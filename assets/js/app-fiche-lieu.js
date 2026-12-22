@@ -64,7 +64,8 @@
     }
     function draw(host, d, shown) {
         const total = GROUPS.reduce((a, [k]) => a + (d.groups[k] || []).length, 0);
-        host.innerHTML = `<p>${esc(T('{a} naissances ou baptêmes, {b} mariages, {c} décès ou sépultures ici.', {a: d.counts.births || 0, b: d.counts.marriages || 0, c: d.counts.deaths || 0}))}${d.more ? ' ' + esc(T('(les 5 000 premiers)')) : ''}</p>
+        host.innerHTML = `<p>${esc(T('{a} naissances ou baptêmes, {b} mariages, {c} décès ou sépultures ici.', {a: d.counts.births || 0, b: d.counts.marriages || 0, c: d.counts.deaths || 0}))}${d.more ? ' ' + esc(T('(les 5 000 premiers)')) : ''}
+            ${ext.mapPlanche && d.place?.id ? `<button type="button" class="button small secondary fl-planche" data-mpl-place="${Number(d.place.id)}" data-mpl-name="${esc(d.place.name || '')}" title="${esc(T('Le lieu sur les fonds anciens, côte à côte, qui bougent ensemble'))}">${esc(T('⊞ Comparer'))}</button>` : ''}</p>
             ${friseHtml(d)}
             <div class="fl-cols">${GROUPS.map(([k, icon, label]) => `<section class="fl-col is-${k}"><h4><span aria-hidden="true">${icon}</span> ${esc(T(label))} <small>${(d.groups[k] || []).length}</small></h4>${listHtml(k, d.groups[k] || [], shown[k])}</section>`).join('')}</div>`;
         return total;

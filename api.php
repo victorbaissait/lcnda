@@ -93,6 +93,7 @@ try {
     if ($isWrite && $action === 'kiosk_exit') {
         kiosk_exit($payload);
     }
+    if ($isWrite && $action === 'website_present_remote') { website_avb_remote(is_array($payload) ? $payload : []); } // 🖥️ télécommande de la présentation du site : un téléphone relié par 🖧 Plusieurs ordinateurs, rien n’est écrit dans la base (lib/website_avance_b.php)
     kiosk_guard((string) $action, $isWrite);
     if (is_string($action) && str_starts_with($action, 'donnees_maj_')) { // 🗂 Données installées : date, vérifier, mettre à jour, ↶ (lib/donnees_maj.php)
         require_once __DIR__ . '/lib/donnees_maj.php';
@@ -337,6 +338,14 @@ try {
         require_once __DIR__ . '/lib/podcasts.php';
         podcasts_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
     }
+    if ($action === 'i2a' || $action === 'i2a_file' || $action === 'i2a_write') { // 💡 idées inattendues 2 (lot a) : vidéothèque, liseuse, répondeur, wiki, roman, messages, mbox, signets (lib/inattendues_2a.php)
+        require_once __DIR__ . '/lib/inattendues_2a.php';
+        i2a_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
+    if ($action === 'musique' || $action === 'musique_file' || $action === 'musique_write') { // 🎵 Ma musique : ses propres fichiers son, listes, liens aux ancêtres, sans connexion (lib/musique.php)
+        require_once __DIR__ . '/lib/musique.php';
+        musique_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
     if (in_array($action, ['photomaps', 'photomap', 'photomap_all', 'photomap_thumb', 'photomap_write', 'photomap_upload'], true)) { // 📸 cartes de photos (lib/photomaps.php)
         require_once __DIR__ . '/lib/photomaps.php';
         photomaps_dispatch($pdo, (string) $action, $isWrite, $payload);
@@ -466,6 +475,26 @@ try {
         require_once __DIR__ . '/lib/suivi_plus2.php';
         sp2_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
     }
+    if ($action === 'carnets_vie' || $action === 'carnets_vie_write') { // 📒 Carnets de la vie : les 25 carnets du quotidien (maison, véhicules, cave, prêts… mon journal) ; confidentiels chiffrés, coins secrets jamais montrés, rien en ligne (lib/carnets_vie.php)
+        require_once __DIR__ . '/lib/carnets_vie.php';
+        cv_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
+    if ($action === 'vie_famille' || $action === 'vie_famille_write') { // 🏡 Vie de famille : fêtes, carnet de deuil, journal de grossesse, toise des enfants, semences transmises ; rien en consultation, rien en ligne (lib/vie_famille.php)
+        require_once __DIR__ . '/lib/vie_famille.php';
+        vf_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
+    if ($action === 'suivi_plus3' || $action === 'suivi_plus3_write') { // 🐾 Animaux, la suite : visite chez le vétérinaire, symptômes, poids cible, litière, pharmacie, comportement, assurance, papiers, budget, professionnels, qui fait quoi, pension, entraînement, concours, dossier du petit, sa vie racontée, carte, une photo par an, dernière demeure (lib/suivi_plus3.php)
+        require_once __DIR__ . '/lib/suivi_plus3.php';
+        sp3_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
+    if ($action === 'inat3' || $action === 'inat3_write') { // 💡 Idées inattendues 3 : urgence mémoire, sauvegarde vers un autre ordinateur de la maison, lieu de prise des photos, ma vie, mes chiffres, défi du jour, médailles, concours des cousins (lib/inattendues3.php ; rien en consultation, rien sur Internet)
+        require_once __DIR__ . '/lib/inattendues3.php';
+        i3_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
+    if ($action === 'gia' || $action === 'gia_write') { // 💡 Grandes idées 1-7 : héritage numérique, volontés funéraires, directives anticipées, papiers à échéance, plan 3-2-1 et empreintes des médias, objets de valeur (lib/grandes_idees_a.php ; contenu chiffré, jamais en consultation)
+        require_once __DIR__ . '/lib/grandes_idees_a.php';
+        gia_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
     if ($action === 'cousinade_v4b' || $action === 'cousinade_v4b_write') { // 🎉 cousinade v4b : budget, programme, tâches, sondage de date, covoiturage et hébergement, carte des invités, souvenirs (lib/cousinade_v4b.php)
         require_once __DIR__ . '/lib/cousinade_v4b.php';
         cousinade_v4b_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
@@ -497,6 +526,10 @@ try {
     if ($action === 'atelier_idees' || $action === 'atelier_idees_write') { // 📜 Atelier, idées 35 à 40 : registre, IIIF, recherche, deux couches, entraîner (lib/atelier_idees.php)
         require_once __DIR__ . '/lib/atelier_idees.php';
         txi_idees_dispatch($pdo, (string) $action, $isWrite, $payload);
+    }
+    if ($action === 'atelier_suite' || $action === 'atelier_suite_write') { // 📚 Atelier de recherche, la suite : PDF, DOI/ISBN, doublons, sources, relecture, Zotero (lib/atelier_plus.php)
+        require_once __DIR__ . '/lib/atelier_plus.php';
+        atelier_suite_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
     }
     if (in_array($action, ['postcards', 'postcard_write'], true)) { // 🏞 cartes postales anciennes (lib/postcards.php)
         require_once __DIR__ . '/lib/postcards.php';
@@ -537,6 +570,8 @@ try {
     if (!$isWrite && in_array($action, ['website_preview', 'website_export', 'website_export_check'], true)) { // 🌐 Mon site web : aperçu isolé, .zip, résumé (lib/website.php)
         website_dispatch($pdo, (string) $action, $_GET);
     }
+    if ($action === 'website_avance') { website_avA_dispatch($pdo, $isWrite, $isWrite ? (is_array($payload) ? $payload : []) : $_GET); } // ✨ site avancé : images légères (AVIF/WebP du navigateur), sous-site d’une branche (lib/website_avance.php)
+    if (in_array($action, ['website_avb', 'website_avb_poll'], true)) { website_avb_dispatch($pdo, (string) $action, $isWrite, $isWrite ? (is_array($payload) ? $payload : []) : $_GET); } // 🌐 site avancé : liens, HTTPS, livre, présentation (lib/website_avance_b.php)
     if ($isWrite && $action === 'website_v5a') { website_v5a_dispatch($pdo, is_array($payload) ? $payload : []); } // 🌳 site familial complet : vérifier, fabriquer le .zip (lib/website_v5a.php)
     if ($isWrite && $action === 'keynote_v5a_privacy') { keynote_v5a_privacy_dispatch($pdo, is_array($payload) ? $payload : []); } // 🎤 page HTML autonome : ce qui peut y paraître, fiches refaites sans personne cachée (lib/slideshows_v5a.php)
     if (in_array($action, ['website_php_run', 'website_live_put', 'website_live'], true)) { // 🐘 pages PHP exécutées à part, aperçu en direct dans un autre navigateur (lib/website_php.php)
@@ -780,6 +815,7 @@ try {
     }
     if ($isWrite && in_array($action, ['l10t_cache_clear', 'l10t_cache_restore'], true)) { require_once __DIR__ . '/lib/lot10_terre_gens.php'; try { json_response(l10t_api_post($pdo, (string) $action, is_array($payload) ? $payload : [])); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], $e instanceof LcndaBadInput ? 422 : 502); } } // ⛰️👥 Sa terre et ses gens (lot 10) : réponses gardées
     if ($isWrite && str_starts_with((string) $action, 'telech_a_')) { require_once __DIR__ . '/lib/telech_a.php'; try { json_response(telech_a_api_post((string) $action, is_array($payload) ? $payload : [])); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], $e instanceof LcndaBadInput ? 422 : 502); } } // 🗺 Le village tel qu'il était (lot A) : cartes OSM hors ligne, réponses gardées (lib/telech_a.php)
+    if ($isWrite && in_array($action, ['dop_wd_names', 'dop_audio', 'dop_book_fetch', 'dop_book_undo', 'dop_cache_clear', 'dop_cache_restore'], true)) { require_once __DIR__ . '/lib/donnees_ouvertes_plus.php'; try { json_response(dop_api_post($pdo, (string) $action, is_array($payload) ? $payload : [])); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], $e instanceof LcndaBadInput ? 422 : 502); } } // 🧭 Données ouvertes en plus (lib/donnees_ouvertes_plus.php) : en ligne seulement sur un clic, jamais pour un invité
     if ($isWrite && in_array($action, ['cplus_keep', 'cplus_keep_undo', 'cplus_cache_clear', 'cplus_cache_restore'], true)) { require_once __DIR__ . '/lib/commune_plus.php'; try { json_response(cplus_api_post($pdo, (string) $action, $payload)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], $e instanceof LcndaBadInput ? 422 : 502); } } // 🪦🖼️⛪📰 Autour du village (lib/commune_plus.php)
     if ($isWrite && in_array($action, ['ed_save', 'ed_delete', 'ed_restore', 'ed_people_save', 'ed_people_delete', 'ed_reg_save', 'ed_reg_delete', 'ed_link'], true)) { require_once __DIR__ . '/lib/edifices.php'; try { json_response(ed_api_post($pdo, (string) $action, is_array($payload) ? $payload : [])); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } } // 🏰⛪ Fiches des édifices (lib/edifices.php)
     if ($isWrite && in_array($action, ['terr_save', 'terr_delete', 'terr_restore'], true)) { require_once __DIR__ . '/lib/territoires.php'; try { json_response(terr_api_post($pdo, (string) $action, $payload)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } } // 🧩 Mes territoires (lib/territoires.php)
@@ -1150,6 +1186,7 @@ try {
         'l10t_person', 'l10t_place', 'l10t_risques', 'l10t_risques_near', 'l10t_nom', 'l10t_marche', 'l10t_parcelle', 'l10t_about' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/lot10_terre_gens.php'; try { json_response(l10t_api_get($pdo, (string) $action, $_GET)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } })(), // ⛰️👥 Sa terre et ses gens (lot 10) : contexte d'une fiche, Géorisques et IGN en ligne (gardé), carte du nom (décès INSEE de l'app)
         'telech_a_clc', 'telech_a_list', 'telech_a_about', 'telech_a_osm_status', 'telech_a_osm_dl_info', 'telech_a_osm_dl_resume' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/telech_a.php'; try { json_response(telech_a_api_get($pdo, (string) $action, $_GET)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🗺🌾 Le village tel qu'il était (lot A) : CORINE 1990→2018 autour d'un lieu (gardé), packs OSM hors ligne
         'telech_a_osm_tile' => (static function () use ($pdo) { require_once __DIR__ . '/lib/telech_a.php'; telech_a_osm_tile_response($pdo); })(), // 🗺 tuile OpenStreetMap hors ligne (SVG dessiné ici)
+        'dop_about', 'dop_cache', 'dop_house', 'dop_bdnb', 'dop_occupations', 'dop_audio_file' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/donnees_ouvertes_plus.php'; try { json_response(dop_api_get($pdo, (string) $action, $_GET)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🧭 Données ouvertes en plus : lecture seule (cache, packs installés)
         'cplus_cemeteries', 'cplus_images', 'cplus_church', 'cplus_newspapers', 'cplus_about', 'cplus_list' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/commune_plus.php'; try { json_response(cplus_api_get($pdo, (string) $action, $_GET)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🪦🖼️⛪📰 Autour du village (lib/commune_plus.php) : en ligne à la demande, gardé sur l'ordinateur
         'cl_streets', 'cl_places', 'cl_about', 'cl_hidden' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/carte_libre.php'; try { json_response(cl_api_get($pdo, (string) $action, $_GET)); } catch (LcndaBadInput $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🗺 Carte libre : rues OpenStreetMap (le cadre seulement), lieux de la famille à l'adresse (BAN : jamais pour un vivant, rien en consultation) (lib/carte_libre.php)
         'commune_hist_event', 'commune_hist_check', 'commune_hist_about' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/commune_histoire.php'; try { json_response(ch_api_get($pdo, (string) $action, $_GET)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🏛 commune qui n'existait pas encore ou plus à la date d'un événement (lib/commune_histoire.php)
@@ -1404,6 +1441,12 @@ function site_defaults_allowed_keys(): array
 {
     // même liste que SITE_DEFAULT_KEYS (assets/js/app.js) : une clé absente d'ici est jetée sans rien dire
     return [
+        'genealogie-donnees-ouvertes-plus', // 🧭 Données ouvertes en plus : sections montrées, langues des noms régionaux, rayons (assets/js/heritage-donnees-ouvertes-plus.js ; rien de confidentiel)
+        'genealogie-reglages-presentation', // 🗂 Présentation des réglages : la nouvelle ou comme avant (assets/js/app-look-nav.js)
+        'genealogie-inattendues-3', // 💡 Idées inattendues 3 : défi du jour, médailles (éteintes au départ), âge de l’urgence mémoire, réglages du livre audio et de mes chiffres (assets/js/heritage-inattendues3.js ; aucun nom de personne)
+        'genealogie-grandes-idees-a', // 💡 Grandes idées 1-7 : jours d’avance des papiers, années avant de refaire une estimation (assets/js/heritage-grandes-idees-a.js ; rien de confidentiel)
+        'genealogie-look-plus', // ✨ Look : texte sélectionné, barres de défilement, contour du clavier, interrupteurs, icônes par endroit, densité par page, langue des impressions (assets/js/app-look-nav.js)
+        'genealogie-nav-sets', // 🧭 Mes réglages de navigation : l’ordre du menu, la colonne, les boutons du haut et l’écran d’ouverture gardés sous un nom (assets/js/app-look-nav.js)
         'genealogie-manques-livres', // 🔢 numérotation des descendants, 📑 tableaux d’ascendance chaînés, 👑 souches : les choix (assets/js/heritage-manques-livres.js)
         'genealogie-onglets-fenetre', 'genealogie-onglets-rangement', // ＋ Ajouter un onglet : l’ancienne ou la nouvelle fenêtre ; thème, groupes pliés, tri, affichage, onglets masqués (assets/js/app-onglets-plus.js)
         'genealogie-widget-picker-all', // ＋ Choisir un widget : « Tout montrer, même grisé » (assets/js/heritage-widget-picker.js)
@@ -1440,6 +1483,9 @@ function site_defaults_allowed_keys(): array
         'genealogie-tout-chercher', // 🔎 Tout chercher : recherches enregistrées (déjà dans SITE_DEFAULT_KEYS)
         'genealogie-fiches-ouvertes', // 👁 historique des fiches ouvertes : noté ou pas (app-tout-chercher-vues.js)
         'genealogie-connexions', // 🧺 Panier et connexions (heritage-connexions.js)
+        'genealogie-musique', // 🎵 Ma musique : habillage, couleurs, disposition, égaliseur, aléatoire, fondu, raccourcis (app-musique.js)
+        'genealogie-inattendues-2a', // 💡 idées inattendues 2 (lot a) : écran de veille, réveil et carillon, liseuse (taille, nuit), vidéothèque (app-inattendues-2a.js)
+        'genealogie-inattendues-2b', // 💡 idées inattendues 2 (lot b) : étiquettes, balade sur la carte ancienne, écran de la cousinade, arbre en 3D, air fredonné, presse du jour (app-inattendues-2b.js)
         'genealogie-paniers-liens', // 🔗 Paniers : les champs du formulaire « Coller un lien » (app-paniers-liens.js)
         'genealogie-polices-favorites', // 🔤 ★ les polices favorites (app-fonts.js)
         'genealogie-jeux-memory-records', // 🏆 meilleurs scores du Memory (app-jeu-memory.js, trésor « 🗺️ Le mémory des lieux »)
@@ -1579,8 +1625,10 @@ function site_defaults_allowed_keys(): array
         'genealogie-page-blocs', // ⚙︎ Disposition des blocs de chaque page et sous-onglet qui n’a pas déjà son rangement (ui-page-blocs.js)
         'genealogie-recueil-onglets', // 🗂 un recueil : ordre des onglets, montrés, onglets à moi (heritage-recueil-onglets.js)
         'genealogie-atelier-registre', // 📚 un registre entier : couleurs des courbes, Liste ou Carte des lieux, ordre du relevé (heritage-atelier-registre.js)
+        'genealogie-atelier-suite', // 📚 Atelier de recherche, la suite : style de citation par projet, couleurs et touches des étiquettes, cotes vues aux archives, Zotero allumé ou non (heritage-research-plus.js ; jamais une clé : elles sont dans 🔑 Mes clés)
         'genealogie-recueils-dossiers', // 📁 Recueils : l’arbre (par service et série | mes dossiers), le dossier choisi, les branches repliées (heritage-recueil-dossiers.js)
         'genealogie-faire-part', 'genealogie-sceau-plus', 'genealogie-photo-compare', // 🧰 outils v2a : faire-part, signatures et sceaux, comparer des photos (heritage-vector-cards.js, heritage-vector-seal.js, heritage-photo-compare.js)
+        'genealogie-etalonnage-pro', // 🎨 Étalonnage pro du montage : aides à l’exposition, forme d’onde ou parade, haute précision (assets/js/heritage-etalonnage-pro.js)
         'genealogie-montage-v3a', 'genealogie-anim-v3a', // 🧰 outils v3a : montage (arrêt sur image, envers, LUT, masques, générique, relief, couleurs, aperçu léger) et Studio d’animation (transitions, particules, texte sur tracé, globe, bandeaux nom) (heritage-montage-v3a.js, heritage-anim-v3a.js)
         'genealogie-tableaux-plus-a', // 🧩 Tableaux plus-a : pression du stylet, barre de téléphone, minuteur, prénom des commentaires, filtres et choix d’export par tableau (heritage-boards-plus-a.js)
         'genealogie-rapports-v4a', 'genealogie-tableaux-v4a', 'genealogie-tableaux-plus-b', // 🧰 outils v4a : rapports (graphique, portraits, couleurs selon le contenu, gestes en lot) et tableaux (traits de famille, rangement, Kanban, votes, liens) (heritage-rapports-v4a.js, heritage-boards-v4a.js)
@@ -1588,10 +1636,15 @@ function site_defaults_allowed_keys(): array
         'genealogie-cousinade-v4b', 'genealogie-transcription-v4b', // 🧰 outils v4b : cousinade (organisation : budget, programme, tâches, sondage, covoiturage, carte, souvenirs, livret) et Atelier de transcription (ALTO / PAGE, lignes, commentaires, relecture, registre entier) (heritage-cousinade-v4b.js, heritage-transcribe-v4b.js)
         'genealogie-site-code', // 🌐 Mon site web : le confort de l’éditeur de code (taille, retour à la ligne, thème, aperçu, morceaux à soi) (heritage-site-web-cm.js)
         'genealogie-presentation-v5a', 'genealogie-site-v5a', // 🧰 outils v5a : présentation (liens, répétition, table lumineuse, commentaires, rechercher, voix off, sous-titres, QR, page HTML, quiz) et site familial complet (personnes, recherche, sitemap, verrou, mentions, langues, actualités, QR) (heritage-keynote-v5a.js, heritage-site-web-v5a.js)
+        'genealogie-site-avance-b', // 🚀 Mon site web → Diffusion et qualité : le dernier onglet ouvert (heritage-site-web-avb.js)
         'genealogie-maison-v5b', // 🧰 outils v5b : maison (façades et styles régionaux, export GLB et OBJ, terrain, mètre 3D, meubles d’après un inventaire, pièces d’après un recensement, QR) (heritage-house-v5b.js)
         'genealogie-retouch-outils', 'genealogie-enquete-outils', // 🧰 outils v3b : retouche (yeux rouges, densité, couleurs, histogramme, objectif, fréquences, découpe, fusion) et enquête (ELA, histogramme, déflouter, visages à plusieurs âges, rapport PDF, son) (heritage-retouch-outils.js, heritage-enquete-photo-outils.js, heritage-enquete-son.js)
+        'genealogie-retouche-pro', // ✨ retouche plus pro : outils (pot, plage de couleurs, N&B, peau, visages, cadre, impression…), règles, grille, repères (heritage-retouche-pro.js)
         'genealogie-suivi-plus', // 🐾 suivi des animaux : gestation, seuils de consanguinité, rappels, catégories de dépenses, visites de ruche
         'genealogie-suivi-plus2', // 🐾 suivi des animaux, encore 20 idées : outils allumés, rythmes des sabots et du toilettage, écart des passages, seuils chaleur et gel
+        'genealogie-suivi-plus3', // 🐾 Animaux, la suite : parties allumées, seuil de la litière, jours des symptômes, marge du poids visé, rappel de la pharmacie
+        'genealogie-carnets-vie', // 📒 Carnets de la vie : carnets montrés sur l’accueil, carnet et onglet ouverts, part des comptes, mode simple ou réglages avancés
+        'genealogie-vie-famille', // 🏡 Vie de famille : fêtes, deuil (dates montrées ou non), grossesse, toise, semences, classe (empreinte du code de l’enseignant), chiffres par génération, vitesse de l’audio-guide
         'genealogie-suivi-soins', // 🩺 🐣 🏡 suivi des animaux : parties montrées (soins, reproduction, tous les jours), rythme des vermifuges, alerte de nourriture, objectif de promenade, âge humain
         'genealogie-suivi-nature', // 🌿 suivi des animaux : site du jardin, date de l’heure de comptage, flou et options de l’export Darwin Core
         'genealogie-carres-villes', 'genealogie-carres-horloge', 'genealogie-carres-perso', 'genealogie-carres-donnees', // 🕰 ⌚ les carrés de la barre du haut (app-carres*.js) : villes, rectangle heure et date, carrés faits maison, petits outils

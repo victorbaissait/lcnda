@@ -321,7 +321,7 @@
         const dlg = opener({eyebrow: T('MENU ⋯'), title: '🔗 ' + T('Choisir mes raccourcis'), wide: true, submitLabel: T('Enregistrer'), body, onSubmit: () => { save(); return true; }});
         dlg.classList.add('av-dialog'); dlg.dataset.avFor = c.key;
         const acts = dlg.querySelector('.modal-actions');
-        acts?.insertAdjacentHTML('afterbegin', `<button type="button" class="button secondary" data-av-reset title="${esc(T('Les raccourcis du départ, proches de cette liste'))}">↺ ${esc(T('Comme au départ'))}</button>`);
+        acts?.insertAdjacentHTML('afterbegin', `<button type="button" class="button secondary" data-av-reset title="${esc(T('Les raccourcis du départ, proches de cette liste'))}">${esc(T('↺ Remettre comme au départ'))}</button>`);
         const q = s => dlg.querySelector(s);
         const order = q('[data-av-order]');
         const drawOrder = () => {

@@ -8,7 +8,7 @@
  *     le dessin écrit lui-même (<desc> de heritage-diagrams-render.js).
  *  Jamais une personne vivante ou confidentielle, jamais « Personne #12 » : les lignes d'une personne (pid, vivante, cachée) ne sont pas
  *  nommées ; un nom de personne d'un dessin de famille non plus (seulement les nombres).
- *  Où elle sert : <title>/<desc> + role="img" aria-labelledby sur le dessin montré dans l'app (ext.diagramsInternals.drawSpec) ;
+ *  Où elle sert : <title>/<desc> et role="img" aria-labelledby sur le dessin montré dans l'app (ext.diagramsInternals.drawSpec) ;
  *  les exports (SVG, PDF par l'impression, documents) ; le PNG garde la phrase dans ses informations (iTXt « Description ») ;
  *  au besoin, une ligne sous le diagramme.
  *  Réglages DANS le diagramme (spec.o.pp, comme ♿ Accessibilité de heritage-diagram-perso-plus.js qui existait déjà) :

@@ -39,7 +39,7 @@ vm.createContext(sb);
 for (const f of ['heritage-diagrams-render.js', 'heritage-diagram-cartes.js', 'heritage-diagram-fond-carte.js']) vm.runInContext(fs.readFileSync(path.join(appRoot, 'assets/js', f), 'utf8'), sb, {filename: f});
 // ✨ les projections surprenantes : d3-geo (assets/vendor/d3-geo) et le pont, chargés comme le ferait l'app à la demande
 for (const f of ['internmap', 'd3-array', 'd3-geo', 'd3-geo-projection', 'd3-geo-polygon']) vm.runInContext(fs.readFileSync(path.join(appRoot, 'assets/vendor/d3-geo', f + '.min.js'), 'utf8'), sb, {filename: f});
-sb.window.d3 = sb.d3; vm.runInContext(fs.readFileSync(path.join(appRoot, 'assets/js/heritage-projections-surprenantes.js'), 'utf8'), sb, {filename: 'heritage-projections-surprenantes.js'});
+sb.window.d3 = sb.d3; vm.runInContext(fs.readFileSync(path.join(appRoot, 'assets/js/heritage-projections-surprenantes.js'), 'utf8'), sb, {filename: 'heritage-projections-surprenantes.js'}); vm.runInContext(fs.readFileSync(path.join(appRoot, 'assets/js/heritage-projections-reserve.js'), 'utf8'), sb, {filename: 'heritage-projections-reserve.js'}); // 🗃 « la réserve » s'ajoute au pont
 const ext = sb.window.LCNDA_EXT, GC = ext.diagramCartes, F = ext.diagramFondCarte, R = ext.diagramRender;
 const RAD = Math.PI / 180, WORLD_V = [-180, -60, 180, 85], EU_V = [-10, 35, 30, 70];
 const KEYS = GC.PROJS.map(p => p[0]);
@@ -47,12 +47,17 @@ const isWorld = k => GC.PROJS.find(p => p[0] === k)[2] === 0;
 const angDiff = (a, b) => Math.abs(((a - b) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI);
 /** une grille de points dans le domaine utile de la projection (le monde, ou autour du centre pour les autres) */
 // les projections faites pour une seule région loin de l'Europe (centre fixe) : leur domaine utile est cette région (projections-villes.html)
-const OWN = {leepacific: {c: [-165, -10], view: [-190, -40, -140, 20]}, usa: {c: [-97, 39], view: [-125, 25, -67, 50]}};
+const OWN = {leepacific: {c: [-165, -10], view: [-190, -40, -140, 20]}, usa: {c: [-97, 39], view: [-125, 25, -67, 50]},
+    // ✨ 🗃 les cartes d'un pays ou d'une région (projections « encore » et « la réserve ») : leur zone, une grille au pas de la zone (s, en degrés)
+    gs50: {c: [-110, 42], view: [-125, 25, -67, 50]}, alaska: {c: [-152, 62], view: [-175, 52, -130, 72], s: 2}, gs48: {c: [-96, 39], view: [-125, 25, -67, 50], s: 2.5},
+    krovak: {c: [16.5, 49.6], view: [12, 47.5, 22.5, 51.5], s: .6}, swiss: {c: [8.2, 46.8], view: [5.9, 45.8, 10.5, 47.8], s: .35}, laborde: {c: [46.8, -19], view: [43, -26, 51, -12], s: 1},
+    reunion: {c: [55.53, -21.12], view: [55.2, -21.4, 55.9, -20.8], s: .2}, nzmg: {c: [172.5, -41], view: [166, -47.5, 179, -34], s: 1}, bipolar: {c: [-80, 12], view: [-130, -55, -35, 70], s: 4},
+    ups: {c: [0, 75], view: [-30, 60, 30, 89], s: 3}, imw: {c: [3, 50], view: [0, 48, 6, 52], s: .3}};
 const viewOf = k => (OWN[k] ? OWN[k].view : isWorld(k) ? WORLD_V : EU_V);
 function gridFor(k) {
     const out = [];
     if (isWorld(k)) { for (let i = -8; i <= 8; i++) for (let j = -8; j <= 8; j++) out.push([i * 21.7 + .3, j * 9.6 + .2]); return {view: WORLD_V, pts: out}; }
-    const c = OWN[k] ? OWN[k].c : [(EU_V[0] + EU_V[2]) / 2, (EU_V[1] + EU_V[3]) / 2], s = GC.GLOBE.has(k) ? 6.5 : OWN[k] ? 3.3 : 4.4;
+    const c = OWN[k] ? OWN[k].c : [(EU_V[0] + EU_V[2]) / 2, (EU_V[1] + EU_V[3]) / 2], s = GC.GLOBE.has(k) ? 6.5 : OWN[k] ? OWN[k].s || 3.3 : 4.4;
     for (let i = -6; i <= 6; i++) for (let j = -6; j <= 6; j++) out.push([c[0] + i * s + .17, c[1] + j * s * .7 + .11]);
     return {view: viewOf(k), pts: out};
 }
@@ -104,7 +109,7 @@ const sandbox = async () => {
                 const [x, y] = pr.p(lo, la); if (!Number.isFinite(x)) continue;
                 const [l2, p2] = pr.inv(x, y); assert.ok(Math.abs(((l2 - lo) % 360 + 540) % 360 - 180) < 1e-5 && Math.abs(p2 - la) < 1e-5, `${k} : ${lo},${la} → ${l2},${p2}`);
             }
-            const [cx, cy] = pr.p(c0, c1); assert.ok(Number.isFinite(cx) && Number.isFinite(cy), `${k} : le centre se voit`);
+            const [cx, cy] = pr.p(c0, c1); assert.ok((Number.isFinite(cx) && Number.isFinite(cy)) || k === 'complexlog', `${k} : le centre se voit`); // 🌀 la spirale : le lieu en est l'œil, jamais dessiné
         }
     });
     await t('équivalentes : deux cases de même surface sur la Terre gardent la même surface (à 1 % près) ; Mercator, non', () => {
@@ -194,7 +199,7 @@ const sandbox = async () => {
                 const spec = await k.resolve({kind: 'choropleth', ...smp, o: {...smp.o, map, frame, proj: p, ...extra}, rows});
                 const t0 = performance.now(), s = R.svg(spec, 900), dt = performance.now() - t0;
                 assert.doesNotMatch(s, /NaN|Infinity|Dessin impossible/, `${map} ${p}`); assert.ok(dt < 1500, `${map} ${p} : ${dt} ms`);
-                assert.ok((s.match(/class="dgm-z"/g) || []).length >= 1 || p === 'gnomonic' || p === 'perspective', `${map} ${p} : des zones coloriées`);
+                assert.ok((s.match(/class="dgm-z"/g) || []).length >= 1 || p === 'gnomonic' || p === 'perspective' || (map === 'monde' && p === 'reunion'), `${map} ${p} : des zones coloriées`); // 🏝 La Réunion n'est pas dans le fond du monde au 1/110 M
                 if (map === 'monde' && p === 'ortho') {
                     const rim = s.match(/<path d="([^"]+)" fill="none" stroke="#8a96a3"[^>]*data-map-rim="1"/); assert.ok(rim, 'le bord du globe');
                     const pts = subpaths(rim[1])[0], xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2, r0 = (Math.max(...xs) - Math.min(...xs)) / 2;

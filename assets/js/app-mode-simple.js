@@ -1070,14 +1070,14 @@
         document.documentElement.classList.remove('ms-open', 'ms-own-cb');
         if (addedKiosk && !document.getElementById('kiosk-banner')) document.body.classList.remove('is-kiosk'); addedKiosk = false; // le mode consultation 🔒 allumé entre-temps garde la sienne
         guard.on = false; const later = guard.deferred.splice(0); later.forEach(fn => { try { fn(); } catch (_) {} });
-        if (fromMode) toast('Mode simple quitté. Tu retrouves l’app normale.');
+        if (fromMode) toast(i18n('Mode grand-parent quitté. Tu retrouves l’app normale.'));
         if (location.hash === '#mode-simple') { try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {} }
         refreshEntry();
     }
     /** l'entrée : la première fois, « Préparer le mode simple » (les réglages) ; ensuite, il démarre tout de suite */
     function enter() {
         const s = read();
-        if (!s.ready) { goSettings(); toast('Première fois : vérifie ces réglages, puis « ▶ Ouvrir le mode simple ».'); return; }
+        if (!s.ready) { goSettings(); toast(i18n('Première fois : vérifie ces réglages, puis « ▶ Ouvrir le mode grand-parent ».')); return; }
         open();
     }
     async function goSettings() {
@@ -1091,9 +1091,9 @@
     function refreshEntry() {
         const s = read(); let b = document.getElementById('mode-simple-open');
         if (!b) { const k = document.getElementById('kiosk-toggle'); if (!k) return; b = document.createElement('button'); b.type = 'button'; b.id = 'mode-simple-open'; b.className = 'screen-tool ms-entry'; k.after(b); }
-        b.innerHTML = '<span aria-hidden="true">🧓</span><span class="ms-entry-t">Mode simple</span>';
-        b.title = 'Mode simple : montrer l’arbre à quelqu’un qui n’est pas à l’aise avec l’ordinateur (gros boutons, rien à modifier)';
-        b.setAttribute('aria-label', 'Mode simple');
+        b.innerHTML = `<span aria-hidden="true">🧓</span><span class="ms-entry-t">${esc(i18n('Mode grand-parent'))}</span>`;
+        b.title = i18n('Mode grand-parent : montrer l’arbre à quelqu’un qui n’est pas à l’aise avec l’ordinateur (gros boutons, rien à modifier)');
+        b.setAttribute('aria-label', i18n('Mode grand-parent'));
         b.hidden = !s.forAll;
     }
     document.addEventListener('click', e => {
@@ -1107,8 +1107,8 @@
     ext.dashboard = ext.dashboard || {};
     ext.dashboard.mode_simple_widget = {load: () => null, render: (index, widget, span) => {
         const body = `<div class="ms-widget"><span class="ms-widget-ico" aria-hidden="true">🧓</span><div><p>Pour montrer l’arbre à quelqu’un qui n’est pas à l’aise avec l’ordinateur : de très gros boutons, seulement l’arbre, les photos et les fiches, et rien qu’on puisse modifier par erreur.</p>
-            <div class="page-actions"><button type="button" class="button" data-ms-open>▶ Démarrer le mode simple</button><button type="button" class="button secondary" data-ms-prepare>⚙️ Préparer</button></div></div></div>`;
-        return A().card ? A().card(index, 'Mode simple', '', body, span) : `<section class="card ${span}">${body}</section>`;
+            <div class="page-actions"><button type="button" class="button" data-ms-open>▶ ${esc(i18n('Démarrer le mode grand-parent'))}</button><button type="button" class="button secondary" data-ms-prepare>⚙️ Préparer</button></div></div></div>`;
+        return A().card ? A().card(index, i18n('Mode grand-parent'), '', body, span) : `<section class="card ${span}">${body}</section>`;
     }};
 
     /* ═════════════════════════ Réglages : Réglages → Accessibilité → 🧓 Mode simple ═════════════════════════ */
@@ -1189,10 +1189,10 @@
         const hidden = s.hiddenPhotos.map(id => D?.M.get(id)).filter(Boolean);
         return `<div class="ms-set">
         <div class="ms-set-main">
-        <section class="maintenance-panel ms-intro"><span class="ms-intro-ico" aria-hidden="true">🧓</span><div><h3>Le mode simple ${UI().badge ? UI().badge('Nouveau', 'blue') : ''}</h3>
+        <section class="maintenance-panel ms-intro"><span class="ms-intro-ico" aria-hidden="true">🧓</span><div><h3>${esc(i18n('Le mode grand-parent'))} ${UI().badge ? UI().badge('Nouveau', 'blue') : ''}</h3>
             <p>De très gros boutons pour regarder l’arbre, les photos et les fiches, sans rien pouvoir modifier ni supprimer par erreur — pour une personne âgée, un enfant, ou n’importe qui qui veut juste regarder.</p>
-            <div class="ms-intro-acts"><button type="button" class="button" data-ms-open="now">▶ Ouvrir le mode simple</button><button type="button" class="button secondary" data-ms-try>${TRY ? 'Fermer l’essai' : '👁 Essayer ici'}</button></div>
-            <div class="ms-topbtn">${tg('data-ms-bool="forAll"', s.forAll, 'Montrer le bouton « 🧓 Mode simple » en haut de l’app', s.forAll ? 'Il est en haut à droite, pour toute personne qui ouvre cette généalogie (sa place : Réglages → Apparence → « Boutons en haut à droite »).' : 'Caché : le mode simple s’ouvre d’ici, ou par le widget du tableau de bord.')}</div>
+            <div class="ms-intro-acts"><button type="button" class="button" data-ms-open="now">▶ ${esc(i18n('Ouvrir le mode grand-parent'))}</button><button type="button" class="button secondary" data-ms-try>${TRY ? 'Fermer l’essai' : '👁 Essayer ici'}</button></div>
+            <div class="ms-topbtn">${tg('data-ms-bool="forAll"', s.forAll, i18n('Montrer le bouton « 🧓 Mode grand-parent » en haut de l’app'), s.forAll ? 'Il est en haut à droite, pour toute personne qui ouvre cette généalogie (sa place : Réglages → Apparence → « Boutons en haut à droite »).' : 'Caché : le mode simple s’ouvre d’ici, ou par le widget du tableau de bord.')}</div>
             <div class="ms-try" data-ms-try-box ${TRY ? '' : 'hidden'}></div></div></section>
 
         <section class="maintenance-panel"><h3><span aria-hidden="true">🔗</span> Tes réglages d’accessibilité valent aussi ici</h3>
@@ -1451,7 +1451,7 @@
     }
     /** appelé par app-access.js : les onglets de page « ♿ Toute l'app » / « 🧓 Mode simple » */
     const tabNow = () => { try { const t = sessionStorage.getItem(TAB_KEY); return t === 'simple' || t === 'motion' ? t : 'app'; } catch (_) { return 'app'; } };
-    function tabsHtml() { const t = tabNow(); return `<div class="segmented ms-pagetabs" role="tablist" aria-label="Accessibilité">${[['app', '♿', 'Toute l’app'], ['motion', '🎞', 'Mouvement'], ['simple', '🧓', 'Mode simple']].map(([k, i, n]) => `<button type="button" role="tab" class="${t === k ? 'is-active' : ''}" aria-selected="${t === k}" data-ms-tab="${k}"><span aria-hidden="true">${i}</span> ${n}${k === 'simple' ? ' <span class="ms-new">Nouveau</span>' : ''}</button>`).join('')}</div>`; }
+    function tabsHtml() { const t = tabNow(); return `<div class="segmented ms-pagetabs" role="tablist" aria-label="Accessibilité">${[['app', '♿', 'Toute l’app'], ['motion', '🎞', 'Mouvement'], ['simple', '🧓', 'Mode grand-parent']].map(([k, i, n]) => `<button type="button" role="tab" class="${t === k ? 'is-active' : ''}" aria-selected="${t === k}" data-ms-tab="${k}"><span aria-hidden="true">${i}</span> ${esc(i18n(n))}${k === 'simple' ? ' <span class="ms-new">Nouveau</span>' : ''}</button>`).join('')}</div>`; }
     function mountTab(page) {
         bindSettings(page);
         if (!page.__msTabs) { page.__msTabs = true; page.addEventListener('click', e => { const b = e.target.closest('[data-ms-tab]'); if (!b) return; try { sessionStorage.setItem(TAB_KEY, b.dataset.msTab); } catch (_) {} ext.maintenance?.accessibilite?.(A().state?.workspaceToken ?? 0, false); }); }
@@ -1478,7 +1478,7 @@
     const keepPrivate = (raw, here) => { const h = clean(here), o = {...(raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {})}; PRIVATE.forEach(k => { o[k] = h[k]; }); return clean(o); };
     ext.modeSimple = {
         open, close, enter, reset, portable, keepPrivate, PRIVATE, isOpen: () => !!FULL, current: () => FULL, settings: read, write, clean, defaults: DEF, eff, ratio, fixColor, contrastRows,
-        renderSettings, mountTab, tabsHtml, tabNow, data: () => D, loadData, makeMode, sha256, checkCode, makeCodeHash,
+        renderSettings, mountTab, tabsHtml, tabNow, setTab: t => { try { sessionStorage.setItem(TAB_KEY, ['app', 'motion', 'simple'].includes(t) ? t : 'app'); } catch (_) {} }, data: () => D, loadData, makeMode, sha256, checkCode, makeCodeHash,
         kin: (v, t) => (D ? relFor(v, t) : ''), kinNoun, refreshEntry,
         debug: () => ({guard: {on: guard.on, blocked: guard.blocked.slice(), deferred: guard.deferred.length}, screen: FULL?.V.screen || '', V: FULL?.V}),
     };

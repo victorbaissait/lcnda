@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 /* Choisit les niveaux de la partie 2 parmi ce que gen.js et climb.js ont trouvé (out/*.jsonl), vérifie tout, et écrit
- * assets/js/app-jeu-cartons2-niveaux.js (compact). Les 400 niveaux d'avant (base400.json) ne changent pas : identifiant,
- * contenu, limites, numéro (560 à 959).
- *  - chapitres 1 à 20 : 80 niveaux ; les 3 d'apprentissage d'avant en tête, puis tout le reste rangé par difficulté ;
- *    nouveaux identifiants p2-cNN-21 … p2-cNN-80 (un chapitre qui n'a pas encore 60 nouveaux candidats reste à 20) ;
- *  - grands mélanges (out/ch21-*) : un seul tas ; les 20 plus durs → 23 « Extrême », les 100 suivants → 22, les 100 suivants → 21 ;
- *    chaque chapitre couvre les 13 mécanismes ; identifiants p2-c21-001 … (tant qu'il n'y a pas 220 candidats : pas de 21 à 23) ;
- *  - numéros : 560 + rang d'avant pour les 400, puis 960, 961… pour les nouveaux, dans l'ordre des chapitres et des identifiants.
- * Pas de doublon (rotations et miroirs compris) : ni entre eux, ni avec les 400, ni avec les 560 niveaux de la partie 1.
- * usage : node tools/cartons2-gen/select.js [fichier de sortie]
+ * assets/js/app-jeu-cartons2-niveaux.js (compact).
+ * Les 1 820 niveaux déjà publiés (base1820.json : la version à 1 820 niveaux, dont les 400 premiers de base400.json) ne changent
+ * pas : identifiant, contenu, limites, numéro (560 à 2379). Chaque chapitre est agrandi à 300 niveaux (WANT) :
+ *  - chapitres 1 à 20 : les 3 d'apprentissage en tête, puis tout le reste (anciens et neufs) rangé par difficulté ; les neufs sont
+ *    pris sur toute l'échelle des candidats (les plus durs compris) ; identifiants p2-cNN-81 … p2-cNN-300 ;
+ *  - grands mélanges (out/ch21-*) : un seul tas de neufs ; les plus durs → 23 « Extrême », les suivants → 22, puis 21 ;
+ *    identifiants p2-c21-101…, p2-c22-101…, p2-c23-021… ; tant qu'il n'y a pas assez de candidats, c'est 23 qui attend ;
+ *  - numéros : ceux des 1 820 ne bougent pas ; les neufs prennent 2380, 2381… dans l'ordre des chapitres et des identifiants
+ *    (la partie 3 commence après).
+ * Pas de doublon (rotations et miroirs compris) : ni entre eux, ni avec les 1 820, ni avec les 560 niveaux de la partie 1.
+ * usage : node tools/cartons2-gen/select.js [--dry] [fichier de sortie]
  */
 'use strict';
 const fs = require('fs');
@@ -18,7 +20,10 @@ const E = require(`${REPO}/assets/js/app-jeu-cartons2-moteur.js`);
 const D = require(`${REPO}/assets/js/app-jeu-defis-moteur.js`); require(`${REPO}/assets/js/app-jeu-defis-niveaux.js`);
 
 const BASE = JSON.parse(fs.readFileSync(path.join(__dirname, 'base400.json'), 'utf8'));
-const OLDCH = BASE.chapters, OLD = BASE.levels.map(l => ({...l, ch: Number(l.id.slice(4, 6)), mech: OLDCH.find(c => c.n === Number(l.id.slice(4, 6))).mech}));
+const OLDCH = BASE.chapters;
+const PUB = JSON.parse(fs.readFileSync(path.join(__dirname, 'base1820.json'), 'utf8')).levels; // les 1 820 publiés : intouchables
+const OLD = PUB.map(l => ({...l, old: true}));
+const WANT = 300;
 const MIXNAMES = [[21, '🧩', 'Grand mélange · difficile'], [22, '⚡', 'Grand mélange · très difficile'], [23, '🔥', 'Extrême']];
 const ALL13 = ['trappe', 'cire', 'sens', 'cotes', 'grand', 'lourd', 'chariot', 'cle', 'dalle', 'monte', 'noir', 'compte', 'deux'];
 const CODE = {trappe: 't', cire: 'c', sens: 's', cotes: 'k', grand: 'g', lourd: 'h', chariot: 'p', cle: 'o', dalle: 'b', monte: 'm', noir: 'n', compte: 'q', deux: 'x'};
@@ -61,71 +66,66 @@ function make(x, id, ch, mech, margin) {
     return lv;
 }
 
-const levels = [], report = [], chapters = OLDCH.map(c => ({...c}));
-let nextNum = 960;
+const levels = [], report = [], chapters = OLDCH.map(c => ({...c, old: 80}));
 const marginAt = rank => (rank <= 3 ? 3 : rank <= 12 ? 2 : rank <= 24 ? 1 : 0);
+const idOf = (n, k) => `p2-c${String(n).padStart(2, '0')}-${String(k).padStart(n > 20 ? 3 : 2, '0')}`;
+/** n candidats pris sur toute l'échelle (le plus facile et le plus dur compris) */
+const spread = (list, n) => { if (list.length <= n) return list.slice(); const pick = new Set(); for (let k = 0; k < n; k++) pick.add(Math.round(k * (list.length - 1) / (n - 1))); for (let i = 0; pick.size < n; i++) pick.add(i); return [...pick].sort((a, b) => a - b).map(i => list[i]); };
 for (const c of OLDCH) {
-    const old = OLD.filter(l => l.ch === c.n).map(l => ({...l}));
-    const learn = old.slice(0, 3), maxLearn = Math.max(...learn.map(l => l.d));
+    const old = OLD.filter(l => l.ch === c.n).sort((a, b) => a.rank - b.rank);
+    const learn = old.slice(0, 3), maxLearn = Math.max(...learn.map(l => l.d)), need = WANT - old.length;
     const pool = uniq(cand.filter(x => x.ch === c.n && x.diff > maxLearn).sort((a, b) => a.diff - b.diff || (a.t + a.o < b.t + b.o ? -1 : 1)));
-    let pick = [];
-    if (pool.length >= 60) { for (let k = 0; k < 60; k++) pick.push(pool[Math.round(k * (pool.length - 1) / 59)]); pick = [...new Set(pick)]; for (const x of pool) { if (pick.length >= 60) break; if (!pick.includes(x)) pick.push(x); } }
-    else console.log(`… chapitre ${c.n} : ${pool.length} nouveaux candidats (60 voulus) : il reste à 20 pour l'instant`);
-    pick.sort((a, b) => a.diff - b.diff);
-    // la place à l'écran : apprentissage, puis tout par difficulté (les anciens gardent leurs limites)
-    const fresh = pick.map((x, k) => ({x, id: `p2-c${String(c.n).padStart(2, '0')}-${String(21 + k).padStart(2, '0')}`, d: x.diff}));
-    const order = [...learn.map(l => ({old: l, d: l.d})), ...[...old.slice(3).map(l => ({old: l, d: l.d})), ...fresh].sort((a, b) => a.d - b.d)];
+    if (pool.length < need) console.log(`… chapitre ${c.n} : ${pool.length} nouveaux candidats (${need} voulus)`);
+    const pick = spread(pool, need).sort((a, b) => a.diff - b.diff);
+    const fresh = pick.map((x, k) => ({x, id: idOf(c.n, old.length + 1 + k), d: x.diff}));
+    // la place à l'écran : apprentissage, puis tout par difficulté (à égalité, l'ancien d'abord ; les anciens gardent leurs limites)
+    const order = [...learn.map(l => ({old: l, d: l.d})), ...[...old.slice(3).map(l => ({old: l, d: l.d})), ...fresh].sort((a, b) => a.d - b.d || (a.old ? 0 : 1) - (b.old ? 0 : 1))];
     order.forEach((o, k) => {
         const rank = k + 1;
-        if (o.old) { const l = o.old; l.rank = rank; l.num = 560 + (c.n - 1) * 20 + (Number(l.id.slice(7, 9)) - 1); levels.push(l); return; }
-        const lv = make(o.x, o.id, c.n, c.mech, marginAt(rank)); lv.rank = rank; o.lv = lv; levels.push(lv);
+        if (o.old) { const l = {...o.old, rank}; levels.push(l); return; }
+        const lv = make(o.x, o.id, c.n, c.mech, marginAt(rank)); lv.rank = rank; levels.push(lv);
     });
-    fresh.forEach(f => { levels.find(y => y.id === f.id).num = nextNum++; });
     const ds = order.map(o => o.d);
-    report.push({n: c.n, name: c.name, count: order.length, cand: cand.filter(x => x.ch === c.n).length, d: [ds[0], ds[ds.length - 1]], avg: Math.round(ds.reduce((a, b) => a + b, 0) / ds.length * 10) / 10});
+    report.push({n: c.n, name: c.name, count: order.length, fresh: fresh.length, cand: cand.filter(x => x.ch === c.n).length, d: [ds[0], ds[ds.length - 1]], oldMax: Math.max(...old.map(l => l.d)), avg: Math.round(ds.reduce((a, b) => a + b, 0) / ds.length * 10) / 10});
 }
 // les grands mélanges : un niveau repris par climb.js (from = sa forme d'avant) remplace celui d'où il vient
 const climbedFrom = new Set(cand.filter(x => x.from).map(x => x.from));
 const mixPool = uniq(cand.filter(x => x.ch >= 21 && x.mech.length >= 3 && !climbedFrom.has(E.canon(x))).sort((a, b) => b.diff - a.diff));
-if (mixPool.length >= 220) {
-    // du plus dur au plus facile : 20 pour le 23, 100 pour le 22, 100 pour le 21 ; variété : un niveau qui ferait passer un mécanisme
-    // au-delà de 55 % du chapitre attend le chapitre suivant
-    const groups = {}, left = mixPool.slice();
-    for (const [n, size] of [[23, 20], [22, 100], [21, 100]]) {
-        const G = groups[n] = [], cnt = {}, cap = Math.floor(size * 0.55);
-        for (let i = 0; i < left.length && G.length < size;) {
-            const x = left[i]; if (x.mech.some(m => (cnt[m] || 0) >= cap)) { i++; continue; }
-            x.mech.forEach(m => { cnt[m] = (cnt[m] || 0) + 1; }); G.push(x); left.splice(i, 1);
-        }
-    }
-    const rest = left;
-    // chaque chapitre couvre les 13 mécanismes : sinon on prend le plus dur qui l'a dans les chapitres plus faciles (ou le reste),
-    // en échange du plus facile dont le chapitre peut se passer
-    for (const [hi, lows] of [[23, [22, 21]], [22, [21]], [21, []]]) {
-        for (const m of ALL13) {
-            const G = groups[hi]; if (G.some(x => x.mech.includes(m))) continue;
-            const srcs = [...lows.map(n => groups[n]), rest], cands = srcs.flatMap(a => a.filter(x => x.mech.includes(m)));
-            const need = n => n !== hi && groups[n] && groups[n].filter(x => x.mech.includes(m)).length <= 1; // ne pas en priver un chapitre qui n'en a qu'un
-            const inn = cands.filter(x => !lows.some(n => need(n) && groups[n].includes(x))).sort((a, b) => b.diff - a.diff)[0];
-            if (!inn) { bad(`chapitre ${hi} : aucun niveau avec ${m}`); continue; }
-            const src = srcs.find(a => a.includes(inn));
-            G.sort((a, b) => b.diff - a.diff);
-            const outIdx = [...G.keys()].reverse().find(i => G[i].mech.every(q => q === m || G.some((y, j) => j !== i && y.mech.includes(q))));
-            const out = G[outIdx]; G[outIdx] = inn; src.splice(src.indexOf(inn), 1, out);
-        }
-    }
+{
+    const oldOf = n => OLD.filter(l => l.ch === n);
+    const need = {21: WANT - oldOf(21).length, 22: WANT - oldOf(22).length, 23: WANT - oldOf(23).length};
+    // les bandes de difficulté (comme le veut tests/test-jeux-cartons2.js) : 21 reste sous le plus dur de 21 d'avant (max21) ;
+    // 22 commence à 0,9 × max21 (on y met les plus faciles de cette bande, pour laisser les plus durs au 23) ; 23 : au-dessus de max21,
+    // les plus durs. 21 et 22 d'abord (ils doivent atteindre 300) ; 23 prend ce qui reste, autant que possible.
+    // Variété : un niveau qui ferait passer un mécanisme au-delà de 55 % des neufs du chapitre passe son tour (repris s'il manque des niveaux).
+    const max21 = Math.max(...oldOf(21).map(l => l.d)), groups = {};
+    const takeFrom = (list, size, n) => {
+        const G = [], cnt = {}, cap = Math.max(3, Math.floor(size * 0.55));
+        for (const x of list) { if (G.length >= size) break; if (x.mech.some(m => (cnt[m] || 0) >= cap)) continue; x.mech.forEach(m => { cnt[m] = (cnt[m] || 0) + 1; }); G.push(x); }
+        for (const x of list) { if (G.length >= size) break; if (!G.includes(x)) G.push(x); }
+        if (G.length < size) console.log(`… chapitre ${n} : ${G.length} neufs (${size} voulus)`);
+        return G;
+    };
+    const asc = mixPool.slice().sort((a, b) => a.diff - b.diff); if (process.env.DBG) console.log("mix", asc.length, asc.filter(x => x.diff >= 0.9 * max21).length, max21);
+    groups[22] = takeFrom(asc.filter(x => x.diff >= 0.9 * max21), need[22], 22);
+    groups[21] = takeFrom(asc.filter(x => x.diff <= max21 && !groups[22].includes(x)).reverse(), need[21], 21);
+    groups[23] = takeFrom(asc.filter(x => x.diff > max21 && !groups[22].includes(x)).reverse(), need[23], 23);
     for (const n of [21, 22, 23]) {
-        const G = groups[n].sort((a, b) => a.diff - b.diff);
-        G.forEach((x, k) => {
-            const id = `p2-c${n}-${String(k + 1).padStart(3, '0')}`;
-            const lv = make(x, id, n, x.mech.slice().sort((a, b) => ALL13.indexOf(a) - ALL13.indexOf(b)), 0); lv.rank = k + 1; lv.mix = true; lv.num = nextNum++; levels.push(lv);
+        const old = oldOf(n), G = groups[n].sort((a, b) => a.diff - b.diff);
+        const fresh = G.map((x, k) => ({x, id: idOf(n, old.length + 1 + k), d: x.diff}));
+        const order = [...old.map(l => ({old: l, d: l.d})), ...fresh].sort((a, b) => a.d - b.d || (a.old ? 0 : 1) - (b.old ? 0 : 1));
+        order.forEach((o, k) => {
+            if (o.old) { levels.push({...o.old, rank: k + 1}); return; }
+            const lv = make(o.x, o.id, n, o.x.mech.slice().sort((a, b) => ALL13.indexOf(a) - ALL13.indexOf(b)), 0); lv.rank = k + 1; lv.mix = true; levels.push(lv);
         });
-        const ds = G.map(x => x.diff), cover = new Set(G.flatMap(x => x.mech));
-        chapters.push({n, icon: MIXNAMES.find(m => m[0] === n)[1], name: MIXNAMES.find(m => m[0] === n)[2], mech: ALL13.slice()});
-        report.push({n, name: MIXNAMES.find(m => m[0] === n)[2], count: G.length, cand: mixPool.length, d: [ds[0], ds[ds.length - 1]], avg: Math.round(ds.reduce((a, b) => a + b, 0) / ds.length * 10) / 10, cover: cover.size});
+        const ds = order.map(o => o.d), all = [...old, ...G], cover = new Set(all.flatMap(x => x.mech));
+        if (cover.size < 13) bad(`chapitre ${n} : ${cover.size} mécanismes sur 13`);
+        chapters.push({n, icon: MIXNAMES.find(m => m[0] === n)[1], name: MIXNAMES.find(m => m[0] === n)[2], mech: ALL13.slice(), old: old.length});
+        report.push({n, name: MIXNAMES.find(m => m[0] === n)[2], count: order.length, fresh: fresh.length, cand: mixPool.length, d: [ds[0], ds[ds.length - 1]], oldMax: Math.max(...old.map(l => l.d)), avg: Math.round(ds.reduce((a, b) => a + b, 0) / ds.length * 10) / 10, cover: cover.size});
     }
-} else console.log(`… grands mélanges : ${mixPool.length} candidats (220 voulus) : pas encore de chapitres 21 à 23`);
-
+}
+// les 1 820 publiés : rien de perdu ni de changé
+for (const b of PUB) { const l = levels.find(x => x.id === b.id); if (!l || l.t !== b.t || l.o !== b.o || l.sol !== b.sol || l.ch !== b.ch || l.pushes !== b.pushes || l.pulls !== b.pulls || l.dark !== b.dark) bad(`${b.id} (déjà publié) : perdu ou changé`); }
 /* ─── le fichier, compact ─── */
 // une ligne de décor ou d'objets : les suites de 4 caractères pareils ou plus → « !c<nombre en base 36> »
 const rle = s => s.replace(/(.)\1{3,}/g, (m, c) => `!${c}${m.length.toString(36)}`);
@@ -148,11 +148,13 @@ const js = `/* LCNDA — 📦 Pousse-cartons des archives, partie 2 « Salles sp
  * (tools/cartons2-gen/gen.js) et non recopiés d'une collection : une salle tirée au hasard, les cases spéciales, les cartons et
  * les emplacements ; le résolveur les vérifie, de petites mutations montent la difficulté, et l'on garde un niveau seulement si
  * ses mécanismes servent vraiment. Doublons écartés (rotations et miroirs compris, partie 1 comprise).
- * Chapitres 1 à 13 : un mécanisme, 14 à 17 : deux, 18 à 20 : trois ou plus (80 niveaux : 3 d'apprentissage, puis de plus en plus
- * durs) ; 21 « Grand mélange · difficile » et 22 « … très difficile » (100), 23 « Extrême » (20) : chaque niveau y mélange
- * 3 mécanismes ou plus (les siens), et chaque chapitre les couvre tous.
+ * Chapitres 1 à 13 : un mécanisme, 14 à 17 : deux, 18 à 20 : trois ou plus (3 d'apprentissage, puis de plus en plus durs) ;
+ * 21 « Grand mélange · difficile », 22 « … très difficile », 23 « Extrême » : chaque niveau y mélange 3 mécanismes ou plus (les
+ * siens), et chaque chapitre les couvre tous. ${chapters.map(c => `${c.n} : ${levels.filter(l => l.ch === c.n).length}`).join(' · ')} niveaux.
  * Les identifiants ne changent jamais (records « p2:<id> ») : p2-cNN-01 … 20 sont les 400 premiers niveaux (numéros 560 à 959),
- * p2-cNN-21 … 80 et p2-c21-001 … les suivants (numéros 960 et plus). Seule la place à l'écran (« Niveau 3-17 ») suit la difficulté.
+ * puis p2-cNN-21 … 80 et p2-c21-001 … 100, p2-c22-001 … 100, p2-c23-001 … 020 (numéros 960 à 2379) ; les niveaux ajoutés ensuite
+ * (p2-cNN-81…, p2-c21-101…, p2-c22-101…, p2-c23-021…) prennent les numéros 2380 et plus. Seule la place à l'écran (« Niveau 3-17 »)
+ * suit la difficulté.
  * Par chapitre : ['ordre à l'écran (numéros des identifiants)', 'niveau 1', 'niveau 2', …] ; un niveau :
  *   'décor;objets;solution;difficulté;extras' — décor et objets en lignes séparées par « | », « !c<n> » = n fois c (n en base 36) ;
  *   solution abrégée (« 3r » = « rrr ») ; extras : q<limite de poussées>, p<tirages>, n<rayon de vue>, m<mécanismes, une lettre chacun>.
@@ -161,9 +163,9 @@ const js = `/* LCNDA — 📦 Pousse-cartons des archives, partie 2 « Salles sp
     'use strict';
     const C = root.LCNDA_CARTONS2 || (typeof require === 'function' ? require('./app-jeu-cartons2-moteur.js') : null);
     if (!C || C.LEVELS) { if (typeof module !== 'undefined' && module.exports) module.exports = C; return; }
-    /* les chapitres : {n, icon, name, mech} */
+    /* les chapitres : {n, icon, name, mech, old (combien de niveaux avant l'agrandissement à 300 : leurs numéros ne bougent pas)} */
     const CHAPTERS = [
-${chapters.map(c => `        {n: ${c.n}, icon: ${q(c.icon)}, name: ${q(c.name)}, mech: [${c.mech.map(q).join(', ')}]},`).join('\n')}
+${chapters.map(c => `        {n: ${c.n}, icon: ${q(c.icon)}, name: ${q(c.name)}, mech: [${c.mech.map(q).join(', ')}], old: ${c.old}},`).join('\n')}
     ];
     const RAW = [
 ${chapLines.join('\n')}
@@ -172,12 +174,16 @@ ${chapLines.join('\n')}
     const unrle = s => s.replace(/!(.)([0-9a-z])/g, (_, c, n) => c.repeat(parseInt(n, 36)));
     C.CHAPTERS = CHAPTERS;
     C.LEVELS = []; C.byCh = new Map();
-    /* les numéros : 560 + (chapitre − 1) × 20 + (rang − 1) pour les 400 premiers ; 960, 961… pour les suivants, dans l'ordre des identifiants */
+    /* les numéros : 560 + (chapitre − 1) × 20 + (rang − 1) pour les 400 premiers ; 960… pour les autres niveaux d'avant l'agrandissement
+     * (dans l'ordre des chapitres et des identifiants) ; puis les niveaux ajoutés (identifiants après « old »), à la suite */
     C.NUM_BASE = 560;
+    const NUMS = CHAPTERS.map((c, k) => new Array(RAW[k].length - 1));
     let num = 960;
+    CHAPTERS.forEach((c, k) => { for (let i = 0; i < NUMS[k].length && i < c.old; i++) NUMS[k][i] = c.n <= 20 && i < 20 ? C.NUM_BASE + (c.n - 1) * 20 + i : num++; });
+    CHAPTERS.forEach((c, k) => { for (let i = c.old; i < NUMS[k].length; i++) NUMS[k][i] = num++; });
     CHAPTERS.forEach((c, k) => {
         const [order, ...list] = RAW[k], ids = list.map((_, i) => \`p2-c\${String(c.n).padStart(2, '0')}-\${String(i + 1).padStart(c.n > 20 ? 3 : 2, '0')}\`);
-        const nums = ids.map((_, i) => (c.n <= 20 && i < 20 ? C.NUM_BASE + (c.n - 1) * 20 + i : num++));
+        const nums = NUMS[k];
         const L = (order ? order.split(',') : []).map((x, r) => {
             const i = Number(x) - 1, [t, o, sol, d, ex = ''] = list[i].split(';');
             const lv = {id: ids[i], ch: c.n, rank: r + 1, mech: c.mech, mix: false, t: unrle(t), o: unrle(o), sol, d: Number(d), pushes: 0, pulls: 0, dark: 0, num: nums[i]};
@@ -194,9 +200,8 @@ ${chapLines.join('\n')}
     if (typeof module !== 'undefined' && module.exports) module.exports = C;
 })(typeof window !== 'undefined' ? window : globalThis);
 `;
-const dest = process.argv[2] || `${REPO}/assets/js/app-jeu-cartons2-niveaux.js`;
-fs.writeFileSync(dest, js);
-fs.writeFileSync(path.join(__dirname, 'report.json'), JSON.stringify(report, null, 1) + '\n');
-console.log(`${total} niveaux écrits (${Math.round(Buffer.byteLength(js) / 1024)} Ko) · ${problems} problème(s) · ${cand.length} candidats`);
-for (const r of report) console.log(`${String(r.n).padStart(2)} ${r.name.slice(0, 60).padEnd(60)} ${String(r.count).padStart(3)} (candidats ${r.cand}) diff ${r.d.join('–')} moy ${r.avg}${r.cover ? ` · mécanismes ${r.cover}` : ''}`);
+const args = process.argv.slice(2), dry = args.includes('--dry'), dest = args.find(a => !a.startsWith('--')) || `${REPO}/assets/js/app-jeu-cartons2-niveaux.js`;
+if (!dry) { fs.writeFileSync(dest, js); fs.writeFileSync(path.join(__dirname, 'report.json'), JSON.stringify(report, null, 1) + '\n'); }
+console.log(`${total} niveaux ${dry ? '(à blanc)' : 'écrits'} (${Math.round(Buffer.byteLength(js) / 1024)} Ko) · ${problems} problème(s) · ${cand.length} candidats`);
+for (const r of report) console.log(`${String(r.n).padStart(2)} ${r.name.slice(0, 40).padEnd(40)} ${String(r.count).padStart(3)} (+${r.fresh}, candidats ${r.cand}) diff ${r.d.join('–')} (avant ≤ ${r.oldMax}) moy ${r.avg}${r.cover ? ` · mécanismes ${r.cover}` : ''}`);
 process.exitCode = problems ? 1 : 0;

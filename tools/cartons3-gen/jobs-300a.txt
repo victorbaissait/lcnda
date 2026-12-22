@@ -1,0 +1,31 @@
+# agrandissement à 300 niveaux par chapitre — chapitres 1 à 14 — usage : nohup ./run3.sh jobs-300a.txt 2 &   (reprend où l'on en était)
+# 1. le bas et le milieu de l'échelle
+chrono 701 100 0.3 1.2 45
+fusion 702 100 0.3 1.2 45
+tapis 703 100 0.3 1.2 45
+tourniquet 704 100 0.3 1.2 45
+fragile 705 100 0.3 1.2 45
+fuite 706 100 0.3 1.2 45
+gardien 707 100 0.3 1.2 45
+reflet 708 100 0.3 1.2 45
+gardien+reflet 709 100 0.3 1.2 45
+tourniquet+reflet 710 100 0.3 1.2 45
+chrono+fuite 711 100 0.3 1.2 45
+chrono+tapis 712 100 0.3 1.2 45
+fusion+gardien 713 100 0.3 1.2 45
+fusion+tourniquet 714 100 0.3 1.2 45
+# 2. le haut de l'échelle, en montée longue
+LONG chrono 751 50 1.3 2.0 50
+LONG fusion 752 50 1.3 2.0 50
+LONG tapis 753 50 1.3 2.0 50
+LONG tourniquet 754 50 1.3 2.0 50
+LONG fragile 755 50 1.3 2.0 50
+LONG fuite 756 50 1.3 2.0 50
+LONG gardien 757 50 1.3 2.0 50
+LONG reflet 758 50 1.3 2.0 50
+LONG gardien+reflet 759 50 1.3 2.0 50
+LONG tourniquet+reflet 760 50 1.3 2.0 50
+LONG chrono+fuite 761 50 1.3 2.0 50
+LONG chrono+tapis 762 50 1.3 2.0 50
+LONG fusion+gardien 763 50 1.3 2.0 50
+LONG fusion+tourniquet 764 50 1.3 2.0 50

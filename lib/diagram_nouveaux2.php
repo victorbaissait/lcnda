@@ -25,7 +25,7 @@ require_once __DIR__ . '/dates_feter.php';      // df_hidden_people
 const DN2_WHAT = ['impasses', 'srcgen', 'progress', 'dna', 'life'];
 const DN2_SRC_TYPES = ['ec', 'par', 'not', 'cens', 'mil', 'aut'];
 
-function dn2_kiosk(): bool { return function_exists('kiosk_state') && !empty(kiosk_state()['on']); }
+function dn2_kiosk(): bool { return (function_exists('kiosk_state') && !empty(kiosk_state()['on'])) || (function_exists('lan_device') && lan_device() !== null); } // 🔒 consultation ou invité du réseau
 
 /** [id => 'living'|'private', faut-il cacher les vivants ?] */
 function dn2_privacy(PDO $pdo, bool $share): array

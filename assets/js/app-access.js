@@ -824,6 +824,10 @@
     /* l'aperçu des couleurs : les vrais messages de l'app (C7, UI.notice) et le vrai portrait (K7, sinon le rond du menu de choix) */
     const demoMsg = (kind, text) => (window.LCNDA_UI?.notice ? window.LCNDA_UI.notice(kind, text) : `<div class="ui-notice ui-notice-${kind}"><span class="ui-notice-ico" aria-hidden="true">${{error: '⛔', ok: '✓', warn: '⚠️'}[kind]}</span><span>${esc(text)}</span></div>`);
     const demoAv = (name, gender, g, ini) => { const old = `<span class="pk-av ${g}" aria-hidden="true">${ini}</span>`; const UI = window.LCNDA_UI; return UI?.avatarOr ? UI.avatarOr({name, gender}, 34, old) : old; };
+    /* ⏱ une seule durée des messages (maquette look-navigation-bilan.html) : celle de Notifications, que « 2 fois plus / 3 fois plus » multiplient, écrite en clair */
+    const regA = () => { try { return A().reglagesA ? !!A().reglagesA() : localStorage.getItem('genealogie-reglages-presentation') !== 'old'; } catch (_) { return true; } };
+    const toastBaseSec = () => { try { const ms = Number(JSON.parse(localStorage.getItem('genealogie-messages') || '{}')?.ms); return ms > 0 ? Math.round(ms / 1000) : 6; } catch (_) { return 6; } };
+    const toastXChoices = () => { const b = toastBaseSec(); return regA() ? [[1, i18n('normal ({a} s)', {a: b})], [2, i18n('2 fois plus · {a} s × 2 = {b} s', {a: b, b: b * 2})], [3, i18n('3 fois plus · {a} s × 3 = {b} s', {a: b, b: b * 3})]] : [[1, 'normal (6 s)'], [2, '2 fois plus (12 s)'], [3, '3 fois plus (18 s)']]; };
     function pageHtml() {
         let pal = []; try { pal = A().getStatsColors?.() || []; } catch (_) {}
         if (!pal.length) pal = ['#e74c3c', '#3498db', '#2ecc71', '#f1c40f'];
@@ -858,10 +862,11 @@
             ${range('ls', 'Espace entre les lettres', {min: 0, max: 0.2, step: 0.01, unit: '%', factor: 100, def: 0})}
             ${range('ws', 'Espace entre les mots', {min: 0, max: 0.5, step: 0.02, unit: '%', factor: 100, def: 0})}
             <p><button type="button" class="link-button" data-a11y-dys>Mettre les espacements conseillés pour la dyslexie</button></p>
-            <h4>Police</h4><div class="a11y-fonts" role="radiogroup" aria-label="Police">${['app', 'legible'].map(fontCard).join('')}
+            ${regA() ? `<div class="a11y-font-moved"><span class="lnv-tag is-fus">${esc(i18n('Raccourcis'))}</span> <span>${esc(i18n('La police et la taille se règlent maintenant à un seul endroit. Ici, des raccourcis qui ouvrent le bon onglet :'))}</span>
+                <p class="a11y-shortcuts"><button type="button" class="button small secondary" data-a11y-go-font>${esc(i18n('Aa Police (Atkinson, OpenDyslexic…) → Thème et couleurs › Texte et liens'))}</button><button type="button" class="button small secondary" data-a11y-go-theme>${esc(i18n('Taille typographique → Thème et couleurs › Texte et liens'))}</button></p></div>` : `<h4>Police</h4><div class="a11y-fonts" role="radiogroup" aria-label="Police">${['app', 'legible'].map(fontCard).join('')}
                 <div class="a11y-font-group" role="group" aria-labelledby="a11y-font-dys"><span class="a11y-font-group-t" id="a11y-font-dys">Pour la dyslexie : choisis celle qui te va</span><div class="a11y-font-pair">${['dys', 'comic'].map(fontCard).join('')}</div></div>${otherCard()}</div>
-            <p class="muted a11y-small">« Atkinson Hyperlegible » et « OpenDyslexic » sont rangées dans l’app (polices libres, licence SIL OFL) : rien à installer, et elles marchent sans internet.</p>
-            <div class="a11y-toggles">${toggle('underline', 'Liens toujours soulignés', 'Pour reconnaître un lien sans compter sur sa couleur.')}</div>
+            <p class="muted a11y-small">« Atkinson Hyperlegible » et « OpenDyslexic » sont rangées dans l’app (polices libres, licence SIL OFL) : rien à installer, et elles marchent sans internet.</p>`}
+            <div class="a11y-toggles">${toggle('underline', 'Liens toujours soulignés', regA() ? i18n('Le même interrupteur que dans « Style des liens » (Thème et couleurs › Texte et liens).') : 'Pour reconnaître un lien sans compter sur sa couleur.')}</div>
         </section>
 
         <section class="maintenance-panel a11y-sec" id="a11y-contrast"><h3>🌓 Contraste</h3>
@@ -879,12 +884,13 @@
             <div class="a11y-toggles">${toggle('focus', 'Contour bien visible autour de l’élément choisi au clavier')}
             ${toggle('big', 'Grandes cibles', 'Boutons, menus, champs et cases à cocher plus grands, plus faciles à toucher ou à cliquer.')}
             ${toggle('cursor', 'Grosse flèche de souris')}</div>
+            ${regA() ? (ext.lookNav?.focusHtml?.() || '') : ''}
         </section>
 
         <section class="maintenance-panel a11y-sec" id="a11y-motion"><h3>🎞 Mouvement</h3>
             <p class="muted">Moins de choses qui bougent : pas d’animations, pas de glissements, pas de défilement animé.${reduceOs ? ' <b>Ton ordinateur demande déjà moins d’animations : c’est respecté.</b>' : ''}</p>
             <div class="a11y-toggles">${toggle('calm', 'Réduire les animations et le défilement animé')}</div>
-            <div class="a11y-row"><span class="a11y-range-lab">Les messages restent affichés</span><div class="segmented a11y-seg" role="radiogroup" aria-label="Durée des messages">${[[1, 'normal (6 s)'], [2, '2 fois plus (12 s)'], [3, '3 fois plus (18 s)']].map(([v, l]) => `<button type="button" class="${P.toastX === v ? 'is-active' : ''}" data-a11y-toastx="${v}" aria-pressed="${P.toastX === v}">${l}</button>`).join('')}</div>
+            <div class="a11y-row"><span class="a11y-range-lab">Les messages restent affichés${regA() ? ` <span class="lnv-tag is-fus">${esc(i18n('Fusionné'))}</span>` : ''}</span><div class="segmented a11y-seg" role="radiogroup" aria-label="Durée des messages">${toastXChoices().map(([v, l]) => `<button type="button" class="${P.toastX === v ? 'is-active' : ''}" data-a11y-toastx="${v}" aria-pressed="${P.toastX === v}">${l}</button>`).join('')}</div>
                 <button type="button" class="button small secondary" data-a11y-trytoast>Essayer</button></div>
         </section>
 
@@ -1025,7 +1031,9 @@
             if (b.dataset.a11yToastx) { P.toastX = Number(b.dataset.a11yToastx); save(); apply(); page.querySelectorAll('[data-a11y-toastx]').forEach(x => { const on = x === b; x.classList.toggle('is-active', on); x.setAttribute('aria-pressed', String(on)); }); return; }
             if (b.hasAttribute('data-a11y-go-theme')) { const st = A().state; if (st) { st.maintenanceTab = 'look_theme'; st.regATab = {...(st.regATab || {}), look_theme: 'Texte et liens'}; } await A().setModule?.('maintenance'); // « Taille typographique » est dans l’onglet « Texte et liens »
                 const f = document.querySelector('#design-form [name="fontScale"]'); if (f) { f.scrollIntoView({block: 'center'}); f.focus({preventScroll: true}); } return; }
-            if (b.hasAttribute('data-a11y-trytoast')) { toast(i18n('Voici un message : il reste {n} secondes environ.', {n: P.toastX === 1 ? 6 : P.toastX === 2 ? 12 : 18})); return; }
+            if (b.hasAttribute('data-a11y-trytoast')) { toast(i18n('Voici un message : il reste {n} secondes environ.', {n: toastBaseSec() * P.toastX})); return; }
+            if (b.hasAttribute('data-a11y-go-font')) { const st = A().state; if (st) { st.maintenanceTab = 'look_theme'; st.regATab = {...(st.regATab || {}), look_theme: 'Texte et liens'}; } await A().setModule?.('maintenance');
+                const f = document.getElementById('lnv-font'); if (f) { f.scrollIntoView({block: 'start'}); f.querySelector('input:checked, input')?.focus({preventScroll: true}); } return; }
             if (b.hasAttribute('data-a11y-try')) { speak('Bonjour ! Voici la voix qui lira tes textes. Jean-Baptiste Martin, né le 7 mai 1784 à Figeac, dans le Lot.'); return; }
             if (b.hasAttribute('data-a11y-stop')) { stop(); return; }
             if (b.hasAttribute('data-a11y-dys')) { P.lh = 1.5; P.ls = 0.12; P.ws = 0.16; save(); apply(); refreshPage(); toast('Espacements conseillés appliqués.'); return; }

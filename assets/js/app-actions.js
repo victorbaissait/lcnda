@@ -289,6 +289,7 @@
             if ('photos' in so && o.photos !== false) st.photos = !!so.photos;
         }
         if (st.paper === 'custom' && !F() && !st.size) st.paper = 'A4';
+        st.pdfKind = prefsAll()._pdfKind === 'pdfa' ? 'pdfa' : 'normal'; // 🗄 PDF normal ou PDF/A (app de bureau), le même pour tous les outils
         const pg = {mode: 'all', pick: '', copies: 1, at: 0, list: [], marked: 0, flow: 0};
         const MAXCOPIES = 50, nPages = () => (pg.marked >= 2 ? pg.marked : pg.flow); // pages marquées [data-k-page], sinon pages mesurées dans l'aperçu
         const remember = () => { if (!o.key) return; prefsSet(o.key, {paper: st.paper, orientation: st.orientation, ...(st.size ? {size: st.size} : {}), opts: Object.fromEntries([...opts.map(x => [x.key, st[x.key]]), ...(o.photos !== false ? [['photos', st.photos]] : [])])}); };
@@ -313,10 +314,11 @@
                 ${o.info ? `<small class="ui-export-info">${esc(o.info)}</small>` : ''}
                 <small class="ui-export-info" data-k-pdfhint hidden>Dans la fenêtre qui s’ouvre, choisis « Enregistrer au format PDF » comme imprimante.</small>
                 ${o.pdf === false || deskPdf() ? '' : '<small class="ui-export-info" data-k-pdfnote>♿ Chrome et Edge font un PDF accessible (titres, descriptions des images) avec « Enregistrer au format PDF ».</small>'}
+                ${o.pdf === false ? '' : deskPdf() ? `<div class="k-print-q k-print-pdfkind" data-k-pdfkind><span class="k-print-qlab">Le PDF</span><div class="k-print-radios" role="radiogroup" aria-label="Sorte de PDF">${[['normal', '📄 PDF normal', '✓ léger, texte balisé (lu à voix haute) · ✗ pas fait pour les archives'], ['pdfa', '🗄 PDF/A pour l’archivage', '✓ fait pour durer (ISO 19005-2, niveau B) : polices, profil de couleur et informations dans le fichier · ✗ un peu plus lourd, rien de joint ni de script']].map(([v, l, h]) => `<label class="radio-line k-print-radio"><input type="radio" name="k-pdfkind" value="${v}" data-k-pdfk${st.pdfKind === v ? ' checked' : ''}><span>${l} <small>${h}</small></span></label>`).join('')}</div></div>` : '<small class="ui-export-info" data-k-pdfanote>🗄 PDF/A pour l’archivage : avec l’app de bureau (ou dans l’atelier de mise en page).</small>'}
             </div><div class="ui-export-side k-print-side"><div class="k-print-prev" data-k-prev aria-label="Aperçu">${UI.spinner ? UI.spinner('Aperçu…') : 'Aperçu…'}</div>
                 <div class="k-print-nav" data-k-nav hidden><button type="button" class="icon-button" data-k-step="-1" aria-label="Page précédente">‹</button><span data-k-pgtxt aria-live="polite"></span><button type="button" class="icon-button" data-k-step="1" aria-label="Page suivante">›</button></div>
                 <small class="ui-export-info k-print-sum" data-k-sum></small></div></div>
-            <div class="modal-actions"><span class="spacer"></span><button type="button" class="button secondary" data-k-x>Annuler</button>${o.pdf === false ? '' : deskPdf() ? '<button type="button" class="button secondary" data-k-pdf data-k-pdfdesk>📄 Enregistrer en PDF accessible</button>' : '<button type="button" class="button secondary" data-k-pdf>⤓ PDF</button>'}<button type="submit" class="button" data-k-go>🖨 Imprimer</button></div></form>`;
+            <div class="modal-actions"><span class="spacer"></span><button type="button" class="button secondary" data-k-x>Annuler</button>${o.pdf === false ? '' : deskPdf() ? `<button type="button" class="button secondary" data-k-pdf data-k-pdfdesk>${st.pdfKind === 'pdfa' ? '🗄 Enregistrer en PDF/A' : '📄 Enregistrer en PDF accessible'}</button>` : '<button type="button" class="button secondary" data-k-pdf>⤓ PDF</button>'}<button type="submit" class="button" data-k-go>🖨 Imprimer</button></div></form>`;
         document.body.appendChild(dlg);
         const $ = s => dlg.querySelector(s), prev = $('[data-k-prev]');
         const cbox = F() ? F().bindBox(dlg.querySelector('[data-k-custom] [data-fmt-box]'), {onChange: v => { const [w, h] = F().inMm(v); st.size = [Math.min(w, h), Math.max(w, h)]; if (st.paper === 'custom') { remember(); later(); } }}) : null;
@@ -461,6 +463,7 @@
         const onOpt = e => {
             const c = e.target.closest('[data-k-opt]'); if (c) { const x = opts.find(y => y.key === c.dataset.kOpt); if (!x) return; st[x.key] = x.type === 'check' ? c.checked : x.type === 'number' ? Number(c.value) : x.choices.find(z => String(z.value) === c.value)?.value ?? c.value; paint(); remember(); later(); return; }
             if (e.target.matches('[data-k-photos]')) { st.photos = e.target.checked; remember(); later(); return; }
+            if (e.target.matches('[data-k-pdfk]')) { st.pdfKind = e.target.value === 'pdfa' ? 'pdfa' : 'normal'; prefsSet('_pdfKind', st.pdfKind); const pb = $('[data-k-pdfdesk]'); if (pb) pb.textContent = i18n(st.pdfKind === 'pdfa' ? '🗄 Enregistrer en PDF/A' : '📄 Enregistrer en PDF accessible'); return; }
             if (e.target.matches('[data-k-copies]')) {
                 const v = Math.round(Number(e.target.value)), m = e.target.value === '' ? '' : copiesProblem(v);
                 pg.copies = Math.max(1, Math.min(MAXCOPIES, v || 1));
@@ -490,11 +493,15 @@
                 if (desk) { // ♿📄 un PDF balisé fait par l'application elle-même (une seule fois, même si plusieurs exemplaires sont demandés)
                     const c0 = pg.copies; pg.copies = 1; const doc = pick(built); pg.copies = c0;
                     const pb = $('[data-k-pdf]'); if (pb) pb.disabled = true;
-                    const r = await window.lcnda.savePdf(doc, {title: o.title || docTitle(doc), paper: st.paper, orientation: st.orientation, size: st.size || null}).catch(e => ({ok: false, error: e?.message || String(e)}));
+                    const r = await window.lcnda.savePdf(doc, {title: o.title || docTitle(doc), paper: st.paper, orientation: st.orientation, size: st.size || null, pdfa: st.pdfKind === 'pdfa'}).catch(e => ({ok: false, error: e?.message || String(e)}));
                     if (pb) pb.disabled = false; btn.disabled = false; st.pdf = false;
                     if (r?.canceled) return; // la fenêtre « Imprimer » reste ouverte
                     if (!r?.ok) { toast(i18n('Le PDF n’a pas pu être enregistré : {e}', {e: r?.error || '?'}), 'error'); return; }
-                    dlg.close(); toast(i18n('📄 PDF accessible enregistré : {name}', {name: r.name || ''}), 'success'); o.onPrint?.({...result, pdf: true}); return;
+                    dlg.close();
+                    // 🗄 PDF/A : vérifié par l'app (electron/pdfa.js → check), pas par un validateur officiel ; on le dit tel quel
+                    if (r.pdfa) toast(r.pdfa.ok ? i18n('🗄 PDF/A-2b enregistré : {name} (vérifié par l’app, pas par un validateur officiel)', {name: r.name || ''}) : i18n('🗄 PDF enregistré, mais pas tout à fait PDF/A : {e}', {e: (r.pdfa.issues || []).join(' ; ') || '?'}), r.pdfa.ok ? 'success' : 'warning');
+                    else toast(i18n('📄 PDF accessible enregistré : {name}', {name: r.name || ''}), 'success');
+                    o.onPrint?.({...result, pdf: true, pdfa: !!r.pdfa}); return;
                 }
                 const doc = pick(built); dlg.close(); await printDoc(doc); // dans un cadre caché : ni onglet, ni fenêtre bloquée
                 o.onPrint?.(result);

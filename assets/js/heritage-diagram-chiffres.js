@@ -476,7 +476,7 @@
     }
 
     /* ═════════ Données prises dans l'arbre ═════════ */
-    const fetchN = (what, extra = {}, spec = null) => A().api('diagram_numbers', {what, ...extra, ...(spec ? window.LCNDA_EXT?.diagramAppOpts?.extra(spec) || {} : {})}); // spec : le groupe de personnes et la période choisis dans « Depuis l'app » (heritage-diagram-options.js)
+    const fetchN = (what, extra = {}, spec = null) => A().api('diagram_numbers', {what, ...extra, ...(spec ? window.LCNDA_EXT?.diagramAppOpts?.extra(spec) || {} : {}), ...(window.LCNDA_EXT?.diagramLiving?.() || {})}); // 👁 vivants=1 : propriétaire seulement (serveur) // spec : le groupe de personnes et la période choisis dans « Depuis l'app » (heritage-diagram-options.js)
     const GENDER = [['', 'tout le monde'], ['female', 'les femmes'], ['male', 'les hommes']];
     const sourceKey = k => String(k || '').split(':');
     /** des valeurs (âges, années) → les lignes d'un histogramme, d'une boîte ou d'un essaim */

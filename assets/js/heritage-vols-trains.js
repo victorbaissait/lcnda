@@ -116,13 +116,14 @@
         const points = [], paths = [];
         list.forEach(it => {
             const st = it.status || {}, s = stateOf(it), col = {green: '#1b7f3b', yellow: '#b26b00', red: '#b3261e', blue: '#2f5dff', grey: '#666'}[s.kind];
-            if (Array.isArray(st.line) && st.line.length > 1) paths.push({coords: st.line, color: col, width: 3, opacity: .7});
-            else if (Number.isFinite(it.dep_lat) && Number.isFinite(it.arr_lat)) paths.push({coords: [[it.dep_lat, it.dep_lon], [it.arr_lat, it.arr_lon]], color: col, width: 2, dashed: true, opacity: .6});
-            if (Number.isFinite(it.arr_lat)) points.push({lat: it.arr_lat, lon: it.arr_lon, label: it.arr_name || tr('Arrivée'), color: '#111', r: 5});
-            if (st.pos && Number.isFinite(st.pos.lat)) points.push({lat: st.pos.lat, lon: st.pos.lon, label: `${it.kind === 'vol' ? '✈️' : '🚆'} ${it.num}${h.ro ? '' : ' · ' + (it.who || '')} · ${st.pos.seen || ''}`, color: col, n: it.kind === 'vol' ? '✈' : '🚆', showLabel: list.length <= 6});
+            const grp = String(it.id), grpLabel = `${it.kind === 'vol' ? '✈️' : '🚆'} ${it.num || ''}${h.ro || !it.who ? '' : ' · ' + it.who}`.trim(); // ⊞ Comparer : un trajet par case
+            if (Array.isArray(st.line) && st.line.length > 1) paths.push({coords: st.line, color: col, width: 3, opacity: .7, grp, grpLabel});
+            else if (Number.isFinite(it.dep_lat) && Number.isFinite(it.arr_lat)) paths.push({coords: [[it.dep_lat, it.dep_lon], [it.arr_lat, it.arr_lon]], color: col, width: 2, dashed: true, opacity: .6, grp, grpLabel});
+            if (Number.isFinite(it.arr_lat)) points.push({lat: it.arr_lat, lon: it.arr_lon, label: it.arr_name || tr('Arrivée'), color: '#111', r: 5, grp, grpLabel});
+            if (st.pos && Number.isFinite(st.pos.lat)) points.push({lat: st.pos.lat, lon: st.pos.lon, label: `${it.kind === 'vol' ? '✈️' : '🚆'} ${it.num}${h.ro ? '' : ' · ' + (it.who || '')} · ${st.pos.seen || ''}`, color: col, n: it.kind === 'vol' ? '✈' : '🚆', showLabel: list.length <= 6, grp, grpLabel});
         });
         if (!ext.miniMap) return '';
-        return ext.miniMap(points, paths, {height: 320, emptyText: tr('Rien à placer sur la carte pour l’instant : la position arrive le jour du voyage.'), ...(h.ro ? {bg: 'offline'} : {})});
+        return ext.miniMap(points, paths, {height: 320, emptyText: tr('Rien à placer sur la carte pour l’instant : la position arrive le jour du voyage.'), ...(h.ro ? {bg: 'offline'} : {}), compare: {kind: 'vols-trains', title: tr('Vols et trains')}});
     }
     function paint(h) {
         const list = trips(h), p = pref(), r = h.ro = ro() || data.ro;

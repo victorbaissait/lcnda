@@ -361,7 +361,7 @@
         .map(([place, from, to, kind]) => ({place, from: String(from), to: String(to), kind}));
 
     /* ═════════ « Depuis l'app » ═════════ */
-    const getV = q => A().api('diagram_vie', {...q, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {})}); // + le groupe de personnes et la période communs
+    const getV = q => A().api('diagram_vie', {...q, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {}), ...(window.LCNDA_EXT?.diagramLiving?.() || {})}); // 👁 vivants=1 : propriétaire seulement (serveur) // + le groupe de personnes et la période communs
     const PK = (name, o = {}) => (window.LCNDA_PICKER?.pickerField ? window.LCNDA_PICKER.pickerField({name, kind: 'person', ...o}) : '');
     const startId = () => Number(A().state?.bootstrap?.startPersonId) || null;
     const rootField = (label = 'Personne de départ') => `<span class="pk-lab">${esc(label)}</span>${PK('dvi_root', {value: startId()})}`;

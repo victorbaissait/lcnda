@@ -10,14 +10,22 @@ declare(strict_types=1);
  *  - jetons et mots de passe sont gardés dans DATA_DIR/site-publish.json (droits 600), hors de la base : ils ne partent ni dans
  *    les sauvegardes de la base, ni dans les exports, ni dans le site ;
  *  - HTTPS seulement, vers api.netlify.com et api.github.com seulement ; pas de redirection suivie ; délais et tailles bornés ;
- *  - FTPS : chiffrement obligatoire (CURLUSESSL_ALL) et certificat du serveur vérifié ; le FTP en clair et le SFTP (clé du
- *    serveur impossible à vérifier simplement ici) ne sont pas proposés ;
+ *  - FTPS : chiffrement obligatoire (CURLUSESSL_ALL) et certificat du serveur vérifié ; le FTP en clair n'est pas proposé ;
+ *  - 🗄️ WebDAV (https seulement ; le NAS de la maison avec la case « serveur de mon réseau ») et SFTP avec une clé : le mot de passe
+ *    WebDAV et la clé SFTP sont rangés chiffrés dans « 🔑 Mes clés » (services site-webdav, site-sftp), jamais ici ; la clé du serveur
+ *    SFTP est OBLIGATOIRE et vérifiée (fichier known_hosts temporaire) : un serveur inconnu est refusé ;
+ *  - 🔁 seulement ce qui a changé : l'empreinte (SHA-256) de chaque fichier publié est gardée par destination ; à la
+ *    republication, seuls les fichiers changés partent et ceux qui ont disparu sont effacés (Netlify : envoi par empreintes ;
+ *    GitHub : un commit sur l'arbre d'avant) ; journal des publications et « ↶ revenir à la publication d'avant » (le site tel
+ *    qu'il était, refabriqué : le filtre des personnes cachées s'applique de nouveau) — DATA_DIR/site-publish-journal/ ;
+ *  - 🌐 nom de domaine : fichier CNAME ajouté pour GitHub Pages ;
  *  - mode consultation : refusé (écriture) ; jeton CSRF comme toute écriture.
  * Essais : LCNDA_PUBLISH_TEST_BASE=http://127.0.0.1:port remplace les deux services par un faux serveur local (tests/test-site-web.js).
  */
 
 const PUB_ZIP_MAX = 50000000;   // octets du site envoyé
 const PUB_FILES_MAX = 2000;
+const PUB_PROVIDERS = ['netlify', 'github', 'ftps', 'webdav', 'sftp'];
 const PUB_ANSWER_MAX = 4000000; // octets d'une réponse lue
 
 function pub_path(): string
@@ -95,7 +103,14 @@ function website_publish_state(PDO $pdo, int $id): array
 {
     $c = pub_read();
     $site = is_array($c['sites'][(string) $id] ?? null) ? $c['sites'][(string) $id] : [];
+    $domain = '';
+    try { [, $st] = website_load($pdo, $id); $domain = (string) ($st['avb']['domain'] ?? ''); } catch (Throwable $_) { $domain = ''; }
+    $w = is_array($c['webdav'] ?? null) ? $c['webdav'] : []; $f = is_array($c['sftp'] ?? null) ? $c['sftp'] : [];
     return ['netlify' => ['has_token' => !empty($c['netlify']['token'])], 'github' => ['has_token' => !empty($c['github']['token'])],
+        'webdav' => ['has' => !empty($w['url']), 'url' => (string) ($w['url'] ?? ''), 'user' => (string) ($w['user'] ?? ''), 'private_ok' => !empty($w['private_ok']), 'has_password' => pub_key($pdo, 'site-webdav') !== ''],
+        'sftp' => ['available' => pub_sftp_ok(), 'has' => !empty($f['host']), 'host' => (string) ($f['host'] ?? ''), 'port' => (int) ($f['port'] ?? 22), 'user' => (string) ($f['user'] ?? ''), 'dir' => (string) ($f['dir'] ?? '/'),
+            'hostkey' => (string) ($f['hostkey_type'] ?? ''), 'has_key' => pub_key($pdo, 'site-sftp') !== ''],
+        'journal' => array_slice(array_reverse(pub_journal_read($id)['entries']), 0, 20), 'domain' => $domain,
         'ftps' => ['available' => pub_ftps_ok(), 'has' => !empty($c['ftps']['host']), 'host' => (string) ($c['ftps']['host'] ?? ''), 'port' => (int) ($c['ftps']['port'] ?? 21), 'user' => (string) ($c['ftps']['user'] ?? ''), 'dir' => (string) ($c['ftps']['dir'] ?? '/'), 'has_password' => !empty($c['ftps']['pass'])],
         'site' => ['netlify_url' => (string) ($site['netlify_url'] ?? ''), 'github_repo' => (string) ($site['github_repo'] ?? ''), 'github_branch' => (string) ($site['github_branch'] ?? 'gh-pages'), 'github_url' => (string) ($site['github_url'] ?? ''),
             'ftps_url' => (string) ($site['ftps_url'] ?? ''), 'last' => (string) ($site['last'] ?? ''), 'last_at' => (string) ($site['last_at'] ?? '')]];
@@ -106,8 +121,47 @@ function website_publish_settings(PDO $pdo, array $d): array
 {
     $c = pub_read();
     $p = (string) ($d['provider'] ?? '');
-    if (!in_array($p, ['netlify', 'github', 'ftps'], true)) { throw new LcndaBadInput('Service inconnu.'); }
-    if (!empty($d['forget'])) { unset($c[$p]); pub_write($c); return ['ok' => true, 'forgot' => $p]; }
+    if (!in_array($p, PUB_PROVIDERS, true)) { throw new LcndaBadInput('Service inconnu.'); }
+    if (!empty($d['forget'])) {
+        unset($c[$p]); pub_write($c);
+        if ($p === 'webdav' || $p === 'sftp') { pub_key_forget($pdo, 'site-' . $p); }
+        return ['ok' => true, 'forgot' => $p];
+    }
+    if ($p === 'webdav') {
+        $priv = !empty($d['private_ok']);
+        $url = website_avb_https($d['url'] ?? '');
+        if ($url === '') { throw new LcndaBadInput('L’adresse WebDAV doit commencer par https:// (exemple : https://nas.maison.example/remote.php/dav/files/moi/site/).'); }
+        $user = mb_substr(trim((string) ($d['user'] ?? '')), 0, 120);
+        if ($user === '' || preg_match('/[\x00-\x1f:]/', $user)) { throw new LcndaBadInput('Donne l’identifiant WebDAV.'); }
+        $pass = (string) ($d['pass'] ?? '');
+        if ($pass !== '') { pub_key_save($pdo, 'site-webdav', $pass); }
+        elseif (pub_key($pdo, 'site-webdav') === '') { throw new LcndaBadInput('Donne le mot de passe WebDAV (un mot de passe d’application, si ton stockage en propose).'); }
+        $c['webdav'] = ['url' => rtrim($url, '/') . '/', 'user' => $user, 'private_ok' => $priv];
+        pub_write($c);
+        return ['ok' => true];
+    }
+    if ($p === 'sftp') {
+        if (!pub_sftp_ok()) { throw new RuntimeException('SFTP n’est pas disponible avec ce PHP (curl sans SFTP).'); }
+        $host = strtolower(trim((string) ($d['host'] ?? '')));
+        if (!preg_match('/^(?=.{3,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/', $host) && !filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) { throw new LcndaBadInput('Le nom du serveur SFTP n’est pas bon (exemple : ssh.mon-hebergeur.fr).'); }
+        $user = mb_substr(trim((string) ($d['user'] ?? '')), 0, 120);
+        if ($user === '' || !preg_match('/^[A-Za-z0-9._@-]{1,120}$/', $user)) { throw new LcndaBadInput('Donne l’identifiant SFTP.'); }
+        $dir = '/' . trim(preg_replace('#[^\w\-./]#u', '', (string) ($d['dir'] ?? '/')) ?? '', '/');
+        if (str_contains($dir, '..')) { throw new LcndaBadInput('Dossier du site incorrect.'); }
+        $old = is_array($c['sftp'] ?? null) ? $c['sftp'] : [];
+        $hk = trim((string) ($d['hostkey'] ?? ''));
+        if ($hk !== '') {
+            if (!preg_match('/(?:^|\s)(ssh-ed25519|ecdsa-sha2-nistp(?:256|384|521)|ssh-rsa)\s+([A-Za-z0-9+\/]{40,2000}={0,3})(?:\s|$)/', $hk, $m) || base64_decode($m[2], true) === false) { throw new LcndaBadInput('La clé du serveur doit ressembler à « ssh-ed25519 AAAA… » (ton hébergeur l’affiche ; ou : ssh-keyscan nom-du-serveur).'); }
+            $old['hostkey_type'] = $m[1]; $old['hostkey'] = $m[2];
+        }
+        if (empty($old['hostkey'])) { throw new LcndaBadInput('Donne la clé publique du serveur : sans elle, impossible de savoir qu’on parle au bon serveur.'); }
+        $key = str_replace("\r", '', trim((string) ($d['key'] ?? '')));
+        if ($key !== '') { pub_key_save($pdo, 'site-sftp', $key); }
+        elseif (pub_key($pdo, 'site-sftp') === '') { throw new LcndaBadInput('Colle ta clé privée SFTP (elle sera rangée chiffrée dans 🔑 Mes clés).'); }
+        $c['sftp'] = ['host' => $host, 'port' => max(1, min(65535, safe_int($d['port'] ?? 22) ?: 22)), 'user' => $user, 'dir' => $dir === '/' ? '/' : $dir . '/', 'hostkey_type' => $old['hostkey_type'], 'hostkey' => $old['hostkey']];
+        pub_write($c);
+        return ['ok' => true];
+    }
     if ($p === 'ftps') {
         $host = strtolower(trim((string) ($d['host'] ?? '')));
         if (!preg_match('/^(?=.{3,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/', $host)) { throw new LcndaBadInput('Le nom du serveur FTP n’est pas bon (exemple : ftp.mon-hebergeur.fr).'); }
@@ -127,34 +181,147 @@ function website_publish_settings(PDO $pdo, array $d): array
     return ['ok' => true];
 }
 
-/** Publier le site enregistré */
+/** Publier le site enregistré (ou, avec revert = n, le site tel qu'il était à la publication n du journal) */
 function website_publish(PDO $pdo, array $d): array
 {
     @set_time_limit(900);
     $id = safe_int($d['id'] ?? 0);
     $p = (string) ($d['provider'] ?? '');
-    if (!in_array($p, ['netlify', 'github', 'ftps'], true)) { throw new LcndaBadInput('Service inconnu.'); }
-    if (!empty($d['token']) || ($p === 'ftps' && !empty($d['host']))) { website_publish_settings($pdo, $d); } // jeton collé en même temps : gardé d'abord
+    if (!in_array($p, PUB_PROVIDERS, true)) { throw new LcndaBadInput('Service inconnu.'); }
+    if (!empty($d['token']) || ($p === 'ftps' && !empty($d['host'])) || ($p === 'webdav' && !empty($d['url'])) || ($p === 'sftp' && !empty($d['host']))) { website_publish_settings($pdo, $d); } // réglages envoyés en même temps : gardés d'abord
     $c = pub_read();
     [$row, $site] = website_load($pdo, $id);
+    $revertOf = null;
+    if (isset($d['revert'])) { // ↶ la publication d'avant : le site d'alors, revérifié et refabriqué (filtre des personnes cachées compris)
+        $revertOf = safe_int($d['revert']);
+        $snap = pub_journal_snapshot($id, $revertOf);
+        if ($snap === null) { throw new LcndaBadInput('Cette publication n’est plus gardée : impossible d’y revenir.'); }
+        [$site] = website_check($snap);
+    }
     $b = website_build($pdo, $site, 'export');
     if (count($b['files']) > PUB_FILES_MAX) { throw new LcndaBadInput('Trop de fichiers pour une publication.'); }
     if (array_sum(array_map('strlen', $b['files'])) > PUB_ZIP_MAX) { throw new LcndaBadInput('Le site est trop lourd pour être publié d’un coup (plus de 50 Mo).'); }
     $files = $b['files']; unset($files['LISEZ-MOI.txt']);
     $mine = is_array($c['sites'][(string) $id] ?? null) ? $c['sites'][(string) $id] : [];
-    $url = match ($p) { 'netlify' => pub_netlify($c, $mine, $files, $row['name']), 'github' => pub_github($c, $mine, $files, $d, $row['name']), 'ftps' => pub_ftps($c, $mine, $files) };
+    $res = match ($p) { 'netlify' => pub_netlify($c, $mine, $files, $row['name']), 'github' => pub_github($c, $mine, $files, $d, $row['name'], (string) ($site['avb']['domain'] ?? '')),
+        'ftps' => pub_ftps($c, $mine, $files), 'webdav' => pub_webdav($pdo, $c, $mine, $files), 'sftp' => pub_sftp($pdo, $c, $mine, $files) };
     $mine['last'] = $p; $mine['last_at'] = date('Y-m-d H:i:s');
     $c = array_replace(pub_read(), ['sites' => array_replace(pub_read()['sites'] ?? [], [(string) $id => $mine])]);
     pub_write($c);
-    log_change($pdo, 'meta', 0, 'update', 'Site web publié (' . $p . ') : ' . $row['name']);
-    return ['ok' => true, 'url' => $url, 'provider' => $p, 'files' => count($files), 'av_note' => (string) ($b['summary']['av_note'] ?? ''), 'av_ffmpeg' => !empty($b['summary']['av_ffmpeg'])]; // 🎬 🎧 vidéos et sons partis avec leurs infos cachées : dit
+    $entry = pub_journal_add($id, ['provider' => $p, 'url' => $res['url'], 'where' => $res['where'], 'total' => count($files), 'sent' => $res['sent'], 'removed' => $res['removed'], 'revert_of' => $revertOf], $site);
+    log_change($pdo, 'meta', 0, 'update', 'Site web publié (' . $p . ($revertOf !== null ? ', retour à une publication d’avant' : '') . ') : ' . $row['name']);
+    return ['ok' => true, 'url' => $res['url'], 'provider' => $p, 'files' => count($files), 'sent' => $res['sent'], 'removed' => $res['removed'], 'unchanged' => count($files) - $res['sent'], 'journal' => $entry,
+        'av_note' => (string) ($b['summary']['av_note'] ?? ''), 'av_ffmpeg' => !empty($b['summary']['av_ffmpeg'])]; // 🎬 🎧 vidéos et sons partis avec leurs infos cachées : dit
 }
 
-function pub_netlify(array $c, array &$mine, array $files, string $name): string
+/* ═════════ 🔁 seulement ce qui a changé ═════════ */
+/** l'empreinte de chaque fichier (SHA-256) */
+function pub_manifest(array $files): array
+{
+    $m = [];
+    foreach ($files as $path => $bytes) { $m[(string) $path] = hash('sha256', (string) $bytes); }
+    ksort($m);
+    return $m;
+}
+/** [changés ou nouveaux, disparus] entre l'empreinte d'avant (null : première fois, tout part) et celle d'aujourd'hui */
+function pub_diff(?array $old, array $new): array
+{
+    if ($old === null) { return [array_keys($new), []]; }
+    $changed = [];
+    foreach ($new as $path => $h) { if (($old[$path] ?? null) !== $h) { $changed[] = (string) $path; } }
+    $removed = array_values(array_map('strval', array_keys(array_diff_key($old, $new))));
+    return [$changed, $removed];
+}
+/** la destination (une empreinte gardée par destination) → [empreinte d'avant, changés, disparus, empreinte d'aujourd'hui] */
+function pub_plan(array $mine, string $target, array $files): array
+{
+    $new = pub_manifest($files);
+    $old = is_array($mine['manifest'][$target] ?? null) ? $mine['manifest'][$target] : null;
+    [$ch, $rm] = pub_diff($old, $new);
+    return [$old, $ch, $rm, $new];
+}
+
+/* ═════════ journal des publications (sans aucun secret) ═════════ */
+function pub_journal_dir(): string { return DATA_DIR . '/site-publish-journal'; }
+function pub_journal_read(int $id): array
+{
+    $f = pub_journal_dir() . '/' . $id . '.json';
+    $j = is_file($f) ? json_decode((string) @file_get_contents($f), true) : null;
+    return is_array($j) && is_array($j['entries'] ?? null) ? $j : ['entries' => [], 'n' => 0];
+}
+function pub_journal_add(int $id, array $e, array $site): array
+{
+    $dir = pub_journal_dir();
+    if (!is_dir($dir)) { @mkdir($dir, 0700, true); }
+    $j = pub_journal_read($id);
+    $n = (int) ($j['n'] ?? 0) + 1;
+    $e = ['n' => $n, 'at' => date('Y-m-d H:i:s')] + $e;
+    $e['snap'] = @file_put_contents($dir . '/' . $id . '-' . $n . '.json', json_encode($site, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX) !== false;
+    $j['n'] = $n; $j['entries'][] = $e; $j['entries'] = array_slice($j['entries'], -40);
+    // les sites d'alors : les 8 dernières publications seulement
+    $keep = array_slice(array_column($j['entries'], 'n'), -8);
+    foreach ($j['entries'] as &$x) { if (!in_array($x['n'], $keep, true) && !empty($x['snap'])) { @unlink($dir . '/' . $id . '-' . $x['n'] . '.json'); $x['snap'] = false; } }
+    unset($x);
+    @file_put_contents($dir . '/' . $id . '.json', json_encode($j, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), LOCK_EX);
+    return $e;
+}
+function pub_journal_snapshot(int $id, int $n): ?array
+{
+    $f = pub_journal_dir() . '/' . $id . '-' . $n . '.json';
+    $j = is_file($f) ? json_decode((string) @file_get_contents($f), true) : null;
+    return is_array($j) ? $j : null;
+}
+
+/* ═════════ les clés (🔑 Mes clés) ═════════ */
+function pub_key(PDO $pdo, string $svc): string
+{
+    if (!function_exists('mes_cles_get')) { require_once __DIR__ . '/mes_cles.php'; }
+    return mes_cles_get($svc, $pdo);
+}
+function pub_key_save(PDO $pdo, string $svc, string $key): void
+{
+    if (!function_exists('mes_cles_write')) { require_once __DIR__ . '/mes_cles.php'; }
+    mes_cles_write($pdo, ['op' => 'save', 'service' => $svc, 'key' => $key]);
+}
+function pub_key_forget(PDO $pdo, string $svc): void
+{
+    if (!function_exists('mes_cles_write')) { require_once __DIR__ . '/mes_cles.php'; }
+    try { mes_cles_write($pdo, ['op' => 'forget', 'id' => 's_' . $svc]); } catch (Throwable $_) { /* déjà oubliée */ }
+}
+function pub_sftp_ok(): bool
+{
+    return function_exists('curl_version') && in_array('sftp', (array) (curl_version()['protocols'] ?? []), true) && defined('CURLOPT_SSH_KNOWNHOSTS');
+}
+function pub_enc_path(string $path): string { return implode('/', array_map('rawurlencode', explode('/', $path))); }
+
+/* ═════════ les services ═════════ */
+function pub_netlify(array $c, array &$mine, array $files, string $name): array
 {
     $tok = (string) ($c['netlify']['token'] ?? '');
     if ($tok === '') { throw new LcndaBadInput('Colle d’abord ton jeton Netlify.'); }
     $h = ['Authorization: Bearer ' . $tok];
+    // 🔁 déjà publié ici : envoi par empreintes (Netlify ne demande que les fichiers qu'il n'a pas) ; refusé : le .zip entier
+    if (!empty($mine['netlify_site_id']) && preg_match('/^[A-Za-z0-9\-]{6,64}$/', (string) $mine['netlify_site_id'])) {
+        [$old, $ch, $rm, $new] = pub_plan($mine, 'netlify:' . $mine['netlify_site_id'], $files);
+        if ($old !== null) {
+            $digest = []; foreach ($files as $path => $bytes) { $digest['/' . $path] = sha1((string) $bytes); }
+            $r = pub_http('POST', pub_base('netlify') . '/sites/' . $mine['netlify_site_id'] . '/deploys', array_merge($h, ['Content-Type: application/json']), json_encode(['files' => $digest], JSON_UNESCAPED_SLASHES), 120);
+            $did = (string) ($r['json']['id'] ?? '');
+            if ($r['code'] < 300 && preg_match('/^[A-Za-z0-9\-]{4,64}$/', $did)) {
+                $need = array_flip(array_map('strval', (array) ($r['json']['required'] ?? []))); $sent = 0;
+                foreach ($files as $path => $bytes) {
+                    $s1 = sha1((string) $bytes); if (!isset($need[$s1])) { continue; }
+                    unset($need[$s1]);
+                    $u = pub_http('PUT', pub_base('netlify') . '/deploys/' . $did . '/files/' . pub_enc_path((string) $path), array_merge($h, ['Content-Type: application/octet-stream']), (string) $bytes, 120);
+                    if ($u['code'] >= 300) { pub_fail($u, 'netlify'); }
+                    $sent++;
+                }
+                $mine['manifest']['netlify:' . $mine['netlify_site_id']] = $new;
+                return ['url' => (string) ($mine['netlify_url'] ?? ''), 'where' => (string) ($mine['netlify_url'] ?? ''), 'sent' => $sent, 'removed' => count($rm)];
+            }
+            if ($r['code'] === 401 || $r['code'] === 403) { pub_fail($r, 'netlify'); }
+        }
+    }
     $zipFile = tempnam(sys_get_temp_dir(), 'pub');
     $zip = new ZipArchive();
     if ($zip->open($zipFile, ZipArchive::OVERWRITE) !== true) { throw new RuntimeException('Impossible de préparer le site.'); }
@@ -174,12 +341,15 @@ function pub_netlify(array $c, array &$mine, array $files, string $name): string
         if ($r['code'] >= 300) { pub_fail($r, 'netlify'); }
         $u = (string) ($r['json']['ssl_url'] ?? $r['json']['url'] ?? $mine['netlify_url'] ?? '');
         if ($u !== '' && preg_match('#^https://[\w.\-]+(/.*)?$#', $u)) { $mine['netlify_url'] = $u; }
-        return (string) ($mine['netlify_url'] ?? '');
+        $key = 'netlify:' . $mine['netlify_site_id'];
+        [, , $rm, $new] = pub_plan($mine, $key, $files);
+        $mine['manifest'][$key] = $new;
+        return ['url' => (string) ($mine['netlify_url'] ?? ''), 'where' => (string) ($mine['netlify_url'] ?? ''), 'sent' => count($files), 'removed' => count($rm)];
     }
     throw new RuntimeException('Netlify n’a pas pu recevoir le site.');
 }
 
-function pub_github(array $c, array &$mine, array $files, array $d, string $name): string
+function pub_github(array $c, array &$mine, array $files, array $d, string $name, string $domain = ''): array
 {
     $tok = (string) ($c['github']['token'] ?? '');
     if ($tok === '') { throw new LcndaBadInput('Colle d’abord ton jeton GitHub.'); }
@@ -205,17 +375,31 @@ function pub_github(array $c, array &$mine, array $files, array $d, string $name
         if (strcasecmp($owner, $login) !== 0) { throw new RuntimeException("Le dépôt {$repo} n’existe pas (ou le jeton ne le voit pas)."); }
         $j('POST', '/user/repos', ['name' => $rname, 'auto_init' => true, 'description' => 'Site fait avec LCNDA'], [201]);
     } elseif ($r['code'] !== 200) { pub_fail($r, 'github'); }
-    // les fichiers → un arbre → un commit sur la branche (créée si besoin) ; .nojekyll : GitHub sert les fichiers tels quels
+    // les fichiers → un arbre → un commit sur la branche (créée si besoin) ; .nojekyll : GitHub sert les fichiers tels quels ; CNAME : ton nom de domaine
     $files['.nojekyll'] = '';
+    if ($domain !== '') { $files['CNAME'] = $domain . "\n"; }
+    $key = 'github:' . strtolower($repo) . '#' . $branch;
+    [$old, $changed, $removed, $new] = pub_plan($mine, $key, $files);
+    $ref = pub_http('GET', $api . "/repos/{$repo}/git/ref/heads/" . $branch, $h, null, 30);
+    $parent = $ref['code'] === 200 ? (string) ($ref['json']['object']['sha'] ?? '') : '';
+    $baseTree = '';
+    if ($old !== null && $parent !== '') { // 🔁 seulement ce qui a changé, posé sur l'arbre du commit d'avant
+        $pc = pub_http('GET', $api . "/repos/{$repo}/git/commits/" . $parent, $h, null, 30);
+        $baseTree = $pc['code'] === 200 && preg_match('/^[0-9a-f]{40,64}$/', (string) ($pc['json']['tree']['sha'] ?? '')) ? (string) $pc['json']['tree']['sha'] : '';
+    }
+    if ($baseTree === '') { $changed = array_map('strval', array_keys($files)); $removed = []; }
     $tree = [];
-    foreach ($files as $path => $bytes) {
-        $blob = $j('POST', "/repos/{$repo}/git/blobs", ['content' => base64_encode($bytes), 'encoding' => 'base64'], [201])['json'];
+    foreach ($changed as $path) {
+        $blob = $j('POST', "/repos/{$repo}/git/blobs", ['content' => base64_encode((string) $files[$path]), 'encoding' => 'base64'], [201])['json'];
         if (!preg_match('/^[0-9a-f]{40,64}$/', (string) ($blob['sha'] ?? ''))) { throw new RuntimeException('Réponse de GitHub illisible.'); }
         $tree[] = ['path' => $path, 'mode' => '100644', 'type' => 'blob', 'sha' => $blob['sha']];
     }
-    $t = $j('POST', "/repos/{$repo}/git/trees", ['tree' => $tree], [201])['json'];
-    $ref = pub_http('GET', $api . "/repos/{$repo}/git/ref/heads/" . $branch, $h, null, 30);
-    $parent = $ref['code'] === 200 ? (string) ($ref['json']['object']['sha'] ?? '') : '';
+    foreach ($removed as $path) { $tree[] = ['path' => $path, 'mode' => '100644', 'type' => 'blob', 'sha' => null]; }
+    if ($baseTree !== '' && !$tree) { // rien n'a changé : pas de commit vide
+        $mine['manifest'][$key] = $new;
+        return ['url' => (string) ($mine['github_url'] ?? ''), 'where' => $repo, 'sent' => 0, 'removed' => 0];
+    }
+    $t = $j('POST', "/repos/{$repo}/git/trees", ['tree' => $tree] + ($baseTree !== '' ? ['base_tree' => $baseTree] : []), [201])['json'];
     $commit = $j('POST', "/repos/{$repo}/git/commits", ['message' => 'Site mis à jour avec LCNDA (' . date('d/m/Y H:i') . ')', 'tree' => (string) ($t['sha'] ?? ''), 'parents' => $parent !== '' ? [$parent] : []], [201])['json'];
     if ($parent !== '') { $j('PATCH', "/repos/{$repo}/git/refs/heads/" . $branch, ['sha' => $commit['sha'] ?? '', 'force' => true]); }
     else { $j('POST', "/repos/{$repo}/git/refs", ['ref' => 'refs/heads/' . $branch, 'sha' => $commit['sha'] ?? ''], [201]); }
@@ -225,29 +409,118 @@ function pub_github(array $c, array &$mine, array $files, array $d, string $name
     $info = pub_http('GET', $api . "/repos/{$repo}/pages", $h, null, 30);
     $url = (string) ($info['json']['html_url'] ?? '');
     if (!preg_match('#^https://[\w.\-]+(/.*)?$#', $url)) { $url = strcasecmp($rname, $owner . '.github.io') === 0 ? "https://{$rname}/" : 'https://' . strtolower($owner) . ".github.io/{$rname}/"; }
-    $mine['github_repo'] = $repo; $mine['github_branch'] = $branch; $mine['github_url'] = $url;
-    return $url;
+    $mine['github_repo'] = $repo; $mine['github_branch'] = $branch; $mine['github_url'] = $url; $mine['manifest'][$key] = $new;
+    return ['url' => $url, 'where' => $repo, 'sent' => count($changed), 'removed' => count($removed)];
 }
 
-function pub_ftps(array $c, array &$mine, array $files): string
+function pub_ftps(array $c, array &$mine, array $files): array
 {
     if (!pub_ftps_ok()) { throw new RuntimeException('Le FTP sécurisé n’est pas disponible avec ce PHP (curl sans FTPS).'); }
     $f = $c['ftps'] ?? null;
     if (!is_array($f) || empty($f['host']) || empty($f['pass'])) { throw new LcndaBadInput('Donne d’abord le serveur, l’identifiant et le mot de passe FTP.'); }
-    foreach ($files as $path => $bytes) {
-        $ch = curl_init('ftp://' . $f['host'] . ':' . (int) $f['port'] . $f['dir'] . implode('/', array_map('rawurlencode', explode('/', $path))));
+    $key = 'ftps:' . $f['host'] . ':' . (int) $f['port'] . $f['dir'];
+    [, $changed, $removed, $new] = pub_plan($mine, $key, $files);
+    $opts = [CURLOPT_USERPWD => $f['user'] . ':' . $f['pass'], CURLOPT_USE_SSL => CURLUSESSL_ALL, CURLOPT_FTPSSLAUTH => CURLFTPAUTH_TLS, CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2,
+        CURLOPT_PROTOCOLS => CURLPROTO_FTP | CURLPROTO_FTPS, CURLOPT_CONNECTTIMEOUT => 15, CURLOPT_TIMEOUT => 120, CURLOPT_RETURNTRANSFER => true];
+    $fail = static function (int $err, string $msg): never {
+        if (in_array($err, [6, 7, 28], true)) { throw new RuntimeException('Le serveur FTP ne répond pas : vérifie son nom et ta connexion.'); }
+        if ($err === 67) { throw new RuntimeException('Le serveur FTP refuse l’identifiant ou le mot de passe.'); }
+        if (in_array($err, [35, 51, 60, 64], true)) { throw new RuntimeException('Le serveur FTP n’a pas de connexion chiffrée valable (TLS) : par sûreté, rien n’est envoyé en clair.'); }
+        throw new RuntimeException('Envoi FTP impossible : ' . mb_substr($msg, 0, 160));
+    };
+    foreach ($changed as $path) {
+        $bytes = (string) $files[$path];
+        $ch = curl_init('ftp://' . $f['host'] . ':' . (int) $f['port'] . $f['dir'] . pub_enc_path($path));
         $in = fopen('php://temp', 'w+b'); fwrite($in, $bytes); rewind($in);
-        curl_setopt_array($ch, [CURLOPT_UPLOAD => true, CURLOPT_INFILE => $in, CURLOPT_INFILESIZE => strlen($bytes), CURLOPT_USERPWD => $f['user'] . ':' . $f['pass'],
-            CURLOPT_USE_SSL => CURLUSESSL_ALL, CURLOPT_FTPSSLAUTH => CURLFTPAUTH_TLS, CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2,
-            CURLOPT_FTP_CREATE_MISSING_DIRS => CURLFTP_CREATE_DIR, CURLOPT_PROTOCOLS => CURLPROTO_FTP | CURLPROTO_FTPS, CURLOPT_CONNECTTIMEOUT => 15, CURLOPT_TIMEOUT => 120, CURLOPT_RETURNTRANSFER => true]);
+        curl_setopt_array($ch, $opts + [CURLOPT_UPLOAD => true, CURLOPT_INFILE => $in, CURLOPT_INFILESIZE => strlen($bytes), CURLOPT_FTP_CREATE_MISSING_DIRS => CURLFTP_CREATE_DIR]);
         $ok = curl_exec($ch); $err = curl_errno($ch); $msg = curl_error($ch); curl_close($ch); fclose($in);
-        if ($ok === false) {
-            if (in_array($err, [6, 7, 28], true)) { throw new RuntimeException('Le serveur FTP ne répond pas : vérifie son nom et ta connexion.'); }
-            if ($err === 67) { throw new RuntimeException('Le serveur FTP refuse l’identifiant ou le mot de passe.'); }
-            if (in_array($err, [35, 51, 60, 64], true)) { throw new RuntimeException('Le serveur FTP n’a pas de connexion chiffrée valable (TLS) : par sûreté, rien n’est envoyé en clair.'); }
-            throw new RuntimeException('Envoi FTP impossible : ' . mb_substr($msg, 0, 160));
+        if ($ok === false) { $fail($err, $msg); }
+    }
+    if ($removed) { // les fichiers disparus du site : effacés (« * » : un fichier déjà absent n'arrête rien)
+        foreach (array_chunk($removed, 50) as $part) {
+            $ch = curl_init('ftp://' . $f['host'] . ':' . (int) $f['port'] . $f['dir']);
+            curl_setopt_array($ch, $opts + [CURLOPT_NOBODY => true, CURLOPT_QUOTE => array_map(static fn($p) => '*DELE ' . $f['dir'] . $p, $part)]);
+            $ok = curl_exec($ch); $err = curl_errno($ch); $msg = curl_error($ch); curl_close($ch);
+            if ($ok === false && $err !== 21) { $fail($err, $msg); }
         }
     }
-    $mine['ftps_url'] = 'ftp://' . $f['host'] . $f['dir'];
-    return '';
+    $mine['ftps_url'] = 'ftp://' . $f['host'] . $f['dir']; $mine['manifest'][$key] = $new;
+    return ['url' => '', 'where' => $f['host'] . $f['dir'], 'sent' => count($changed), 'removed' => count($removed)];
+}
+
+/** 🗄️ WebDAV (https ; le NAS de la maison avec « serveur de mon réseau ») : PUT, MKCOL, DELETE par lib/services_cle_net.php (anti-SSRF) */
+function pub_webdav(PDO $pdo, array $c, array &$mine, array $files): array
+{
+    $w = $c['webdav'] ?? null;
+    if (!is_array($w) || empty($w['url'])) { throw new LcndaBadInput('Donne d’abord l’adresse WebDAV, l’identifiant et le mot de passe.'); }
+    $pass = pub_key($pdo, 'site-webdav');
+    if ($pass === '') { throw new LcndaBadInput('Le mot de passe WebDAV manque (🔑 Mes clés) : retape-le.'); }
+    if (!function_exists('svk_http')) { require_once __DIR__ . '/services_cle_net.php'; }
+    $base = (string) $w['url']; $host = strtolower((string) parse_url($base, PHP_URL_HOST));
+    $key = 'webdav:' . $base;
+    [, $changed, $removed, $new] = pub_plan($mine, $key, $files);
+    $dav = static function (string $method, string $path, ?string $body = null) use ($base, $host, $w, $pass): int {
+        $o = ['method' => $method, 'url' => $base . pub_enc_path($path), 'hosts' => [$host], 'private_ok' => !empty($w['private_ok']), 'basic' => [(string) $w['user'], $pass], 'max' => 1024 * 1024, 'timeout' => 120];
+        if ($body !== null) { $o['body'] = $body; $o['headers'] = ['Content-Type: application/octet-stream']; }
+        return (int) svk_http($o)['code'];
+    };
+    $made = [];
+    foreach ($changed as $path) {
+        $parts = explode('/', $path); array_pop($parts); $acc = '';
+        foreach ($parts as $dir) { $acc .= $dir . '/'; if (!isset($made[$acc])) { $made[$acc] = true; $dav('MKCOL', $acc); } } // 405 : le dossier existe déjà
+        $code = $dav('PUT', $path, (string) $files[$path]);
+        if ($code === 401 || $code === 403) { throw new RuntimeException('Le serveur WebDAV refuse l’identifiant ou le mot de passe.'); }
+        if ($code < 200 || $code >= 300) { throw new RuntimeException('Le serveur WebDAV n’a pas pris « ' . $path . ' » (erreur ' . $code . ').'); }
+    }
+    foreach ($removed as $path) { $dav('DELETE', $path); }
+    $mine['webdav_url'] = $base; $mine['manifest'][$key] = $new;
+    return ['url' => '', 'where' => $host, 'sent' => count($changed), 'removed' => count($removed)];
+}
+
+/** 🗄️ SFTP avec une clé : la clé du serveur vérifiée (known_hosts temporaire), la clé privée dans un fichier temporaire (0600) effacé aussitôt */
+function pub_sftp(PDO $pdo, array $c, array &$mine, array $files): array
+{
+    if (!pub_sftp_ok()) { throw new RuntimeException('SFTP n’est pas disponible avec ce PHP (curl sans SFTP).'); }
+    $f = $c['sftp'] ?? null;
+    if (!is_array($f) || empty($f['host']) || empty($f['hostkey'])) { throw new LcndaBadInput('Donne d’abord le serveur SFTP, l’identifiant et la clé du serveur.'); }
+    $pk = pub_key($pdo, 'site-sftp');
+    if ($pk === '') { throw new LcndaBadInput('La clé SFTP manque (🔑 Mes clés) : colle-la de nouveau.'); }
+    $key = 'sftp:' . $f['host'] . ':' . (int) $f['port'] . $f['dir'];
+    [, $changed, $removed, $new] = pub_plan($mine, $key, $files);
+    $old = umask(0077);
+    $kf = tempnam(sys_get_temp_dir(), 'lck'); $hf = tempnam(sys_get_temp_dir(), 'lch');
+    umask($old);
+    try {
+        @chmod($kf, 0600); @chmod($hf, 0600);
+        file_put_contents($kf, rtrim($pk) . "\n");
+        $hostId = (int) $f['port'] === 22 ? $f['host'] : '[' . $f['host'] . ']:' . (int) $f['port'];
+        file_put_contents($hf, $hostId . ' ' . $f['hostkey_type'] . ' ' . $f['hostkey'] . "\n");
+        $root = 'sftp://' . $f['host'] . ':' . (int) $f['port'];
+        $opts = [CURLOPT_USERNAME => (string) $f['user'], CURLOPT_SSH_AUTH_TYPES => CURLSSH_AUTH_PUBLICKEY, CURLOPT_SSH_PRIVATE_KEYFILE => $kf, CURLOPT_SSH_KNOWNHOSTS => $hf,
+            CURLOPT_PROTOCOLS => CURLPROTO_SFTP, CURLOPT_CONNECTTIMEOUT => 15, CURLOPT_TIMEOUT => 120, CURLOPT_RETURNTRANSFER => true, CURLOPT_PROXY => '', CURLOPT_NOPROXY => '*'];
+        $fail = static function (int $err): never {
+            if (in_array($err, [6, 7, 28], true)) { throw new RuntimeException('Le serveur SFTP ne répond pas : vérifie son nom, son port et ta connexion.'); }
+            if ($err === 60 || $err === 51) { throw new RuntimeException('La clé du serveur SFTP ne correspond pas à celle que tu as donnée : par sûreté, rien n’est envoyé.'); }
+            if ($err === 67) { throw new RuntimeException('Le serveur SFTP refuse la clé (vérifie l’identifiant, et que la clé publique est bien chez l’hébergeur).'); }
+            throw new RuntimeException('Envoi SFTP impossible (erreur ' . $err . ').');
+        };
+        foreach ($changed as $path) {
+            $bytes = (string) $files[$path];
+            $ch = curl_init($root . $f['dir'] . pub_enc_path($path));
+            $in = fopen('php://temp', 'w+b'); fwrite($in, $bytes); rewind($in);
+            curl_setopt_array($ch, $opts + [CURLOPT_UPLOAD => true, CURLOPT_INFILE => $in, CURLOPT_INFILESIZE => strlen($bytes), CURLOPT_FTP_CREATE_MISSING_DIRS => CURLFTP_CREATE_DIR]);
+            $ok = curl_exec($ch); $err = curl_errno($ch); curl_close($ch); fclose($in);
+            if ($ok === false) { $fail($err); }
+        }
+        if ($removed) {
+            $ch = curl_init($root . '/');
+            curl_setopt_array($ch, $opts + [CURLOPT_NOBODY => true, CURLOPT_QUOTE => array_map(static fn($p) => '*rm "' . $f['dir'] . $p . '"', array_slice($removed, 0, 500))]);
+            $ok = curl_exec($ch); $err = curl_errno($ch); curl_close($ch);
+            if ($ok === false && $err !== 21) { $fail($err); }
+        }
+    } finally {
+        @unlink($kf); @unlink($hf);
+    }
+    $mine['sftp_url'] = 'sftp://' . $f['host'] . $f['dir']; $mine['manifest'][$key] = $new;
+    return ['url' => '', 'where' => $f['host'] . $f['dir'], 'sent' => count($changed), 'removed' => count($removed)];
 }

@@ -228,7 +228,7 @@ function carte_vie_data(PDO $pdo, array $get): array
 {
     require_once __DIR__ . '/diagram_cartes2.php';
     $pid = is_scalar($get['person'] ?? null) ? (int) $get['person'] : 0;
-    $base = diagram_cartes2_data($pdo, ['what' => 'story', 'person' => $pid]);
+    $base = diagram_cartes2_data($pdo, ['what' => 'story', 'person' => $pid, 'vivants' => '1']); // la carte d'une fiche : le propriétaire voit ses vivants (jamais en consultation ni pour un invité : dgn_hidden)
     $pid = (int) ($base['id'] ?? 0);
     if (!$pid) { return ['id' => 0, 'name' => '', 'steps' => [], 'missing' => 0]; }
     $hidden = metiers_hidden($pdo);

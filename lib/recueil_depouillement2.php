@@ -556,7 +556,7 @@ function rcdp2_colis_import(PDO $pdo, array $data): array
         $mc->execute([$new]); $okm = $mc->fetchColumn(); $mc->closeCursor(); if (!$okm) { continue; }
         $mi->execute([$did, $new, mb_substr(safe_text((string) $pg), 0, 40)]); $nm++;
     }
-    log_change($pdo, 'archive_digest', $did, 'create', 'Dépouillement reçu dans un colis (' . $n . ' personnes relevées)', null, null);
+    log_change($pdo, 'archive_digest', $did, 'create', 'Dépouillement reçu dans un colis (' . $n . ($n > 1 ? ' personnes relevées)' : ' personne relevée)'), null, null);
     return ['id' => $did, 'people' => $n, 'photos' => $nm];
 }
 function rcdp2_colis_undo(PDO $pdo, array $data): array

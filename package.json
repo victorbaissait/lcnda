@@ -82,6 +82,7 @@
       "electron/ffmpeg.js",
       "electron/app-icon.js",
       "electron/pdf-balise.js",
+      "electron/pdfa.js",
       "electron/build/icon.png",
       "electron/loading.html",
       "electron/spellcheck.js"
@@ -140,7 +141,8 @@
     },
     "win": {
       "target": [
-        "nsis"
+        "nsis",
+        "portable"
       ],
       "artifactName": "LCNDA-${version}-windows-${arch}.${ext}",
       "extraResources": [
@@ -149,6 +151,9 @@
           "to": "vc_redist.x64.exe"
         }
       ]
+    },
+    "portable": {
+      "artifactName": "LCNDA-${version}-windows-${arch}-portable.${ext}"
     },
     "nsis": {
       "oneClick": false,

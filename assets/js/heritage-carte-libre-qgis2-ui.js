@@ -460,7 +460,7 @@
             <div data-q2-dpick></div>
             <div class="q2-scroll" data-q2-dtab></div><p class="cl-mini" data-q2-dmsg aria-live="polite"></p>
             <p class="cl-mini">${esc(T('Clique un nom en haut d’une colonne pour ranger les lignes du plus près au plus loin de ce lieu. En gras : le plus proche de chaque lieu.'))}</p>
-            <div class="clo-row"><span class="cl-sp"></span><button type="button" class="cl-tb" data-q2-dcsv>⤓ CSV</button><button type="button" class="cl-tb" data-q2-dxlsx>⤓ Excel (.xlsx)</button></div>`, {wide: true});
+            <div class="clo-row"><span class="cl-sp"></span><button type="button" class="cl-tb" data-q2-dcsv>⤓ ${esc(T('Exporter en CSV'))}</button><button type="button" class="cl-tb" data-q2-dxlsx>⤓ Excel (.xlsx)</button></div>`, {wide: true});
         let pts = [], chosen = new Set(), res = null, order = null, okRelief = false;
         const msg = t => { d.querySelector('[data-q2-dmsg]').textContent = t; };
         const load = async () => {

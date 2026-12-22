@@ -153,6 +153,7 @@
                 hist[Math.min(63, (0.299 * r + 0.587 * g + 0.114 * b) / 4 | 0)]++;
             }
             vg.globalCompositeOperation = 'source-over';
+            ext.montageGrade?.scopeExtra?.(vg, px, C, R); // 🚦 ligne des tons chair renforcée, part de la peau (heritage-etalonnage-pro.js)
             hg.fillStyle = '#0d0f12'; hg.fillRect(0, 0, 200, 60); const mx = Math.max(1, ...hist); hg.fillStyle = 'rgba(220,226,235,.85)';
             hist.forEach((v, i) => { const h = Math.round(Math.sqrt(v / mx) * 56); hg.fillRect(i * 200 / 64, 60 - h, 200 / 64 - 0.5, h); });
         };

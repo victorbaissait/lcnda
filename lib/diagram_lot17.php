@@ -26,7 +26,7 @@ const DL17_WHAT = ['hidden', 'sources', 'contradictions', 'faces', 'heights', 'h
 const DL17_THUMB_PX = 160;
 const DL17_THUMB_BYTES = 40000;
 
-function dl17_kiosk(): bool { return function_exists('kiosk_state') && !empty(kiosk_state()['on']); }
+function dl17_kiosk(): bool { return (function_exists('kiosk_state') && !empty(kiosk_state()['on'])) || (function_exists('lan_device') && lan_device() !== null); } // 🔒 consultation ou invité du réseau
 
 /** [id => 'living'|'private'] */
 function dl17_hidden(PDO $pdo): array

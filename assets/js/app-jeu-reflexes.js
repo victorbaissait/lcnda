@@ -193,7 +193,7 @@
                     <button type="button" class="jrx-b" data-k="right" aria-label="${esc(i18n('À droite'))}">▶</button>
                     <button type="button" class="jrx-b" data-k="down" aria-label="${esc(i18n('Descendre'))}">▼</button>
                     <button type="button" class="jrx-b" data-k="drop" aria-label="${esc(i18n('Tout en bas'))}">⤓</button>
-                    ${c.hold ? `<button type="button" class="jrx-b" data-k="hold" aria-label="${esc(i18n('Mettre en réserve'))}">📥</button>` : ''}</div>`;
+                    ${c.hold ? `<button type="button" class="jrx-b" data-k="hold" aria-label="${esc(i18n('Mettre en réserve'))}">⇵</button>` : ''}</div>`;
                 host.innerHTML = `${sh.bar([{name: i18n('Score'), score: s.score, color: '#8a6233', on: !over()}])}
                   <div class="goose-game-layout jrx jrx-tombent"><div class="goose-board-wrap jp-wrap">${sh.pauseHtml()}
                     <div class="jrx-stage ${sh.paused ? 'jp-hide' : ''}">

@@ -262,7 +262,7 @@
             const l = lines[Number(i)]; if (!l) return;
             const ids = l.r.ids[l.s];
             try {
-                const res = await api('diagram_cartes2', {what: 'people', ids: ids.join(',')});
+                const res = await api('diagram_cartes2', {what: 'people', ids: ids.join(','), vivants: '1'}); // nommés chez toi seulement (le serveur masque en consultation et pour un invité)
                 ext.whoDialog?.({eyebrow: 'TA FAMILLE ET LA FRANCE', label: `${ind.label} · ${l.r.label}${l.s !== 'all' ? ' · ' + sexName[l.s] : ''}`, n: ids.length, total: l.r.n[l.s] || ids.length, color: '#d9480f', res: {people: res.people || [], truncated: ids.length >= 400}, csvName: `${ind.label} ${l.r.label}`});
             } catch (err) { A().toast(err.message || i18n('Lecture impossible.'), 'error'); }
         });

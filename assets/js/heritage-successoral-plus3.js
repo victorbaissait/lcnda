@@ -205,7 +205,7 @@
             return `<div class="sp3-line"><b>${esc(x.cimetiere)}</b>${x.emplacement ? ` · ${esc(x.emplacement)}` : ''} ${b}</div>
                 <div class="sp3-meta">${esc(optL(K.CONC_DUREE, x.duree))}${x.debut ? ` · ${esc(i18n('depuis le {d}', {d: fmtDate(x.debut)}))}` : ''}${e.computed ? ` · <small>${esc(i18n('échéance calculée'))}</small>` : ''}</div>
                 ${x.titulaire ? `<div class="sp3-meta">${esc(i18n('Titulaire'))} : <span data-sp2-name>${esc(x.titulaire)}</span></div>` : ''}${x.ayants ? `<div class="sp3-meta">${esc(i18n('Ayants droit'))} : <span class="sp3-pre">${esc(x.ayants)}</span></div>` : ''}${note(x)}`; };
-        return box('conc', '', addBtn(D, 'conc'), list(D, 'conc', items, card, 'Aucune concession notée.'), esc(i18n('Le renouvellement se demande à la mairie de la commune du cimetière, en général dans les deux ans après l’échéance.')));
+        return box('conc', '', addBtn(D, 'conc'), list(D, 'conc', items, card, 'Aucune concession notée.'), esc(i18n('Le renouvellement se demande à la mairie de la commune du cimetière, en général dans les deux ans après l’échéance.')) + (window.LCNDA_EXT?.gia ? ` <button type="button" class="link-button" data-gia-go="preparer_apres:funeral">🕊️ ${esc(i18n('Mes volontés funéraires'))}</button>` : ''));
     }
     function panelDette(D) {
         const K = C(), items = D.p3.items.dette || [];

@@ -5,12 +5,13 @@
  * 1. Chaque mécanisme par de petits cas, positifs et négatifs : 🕳️ trappe, 🧴 parquet ciré, ➡️ sens unique, 🏷️ cartons cotés,
  *    🗄️ grand carton, 🪨 carton lourd, 🛒 chariot, 🔑 clé et porte, ⚖️ dalle à bascule, 🛗 monte-charge, 🔦 salle sans lumière,
  *    ⏱️ poussées comptées, 👥 deux archivistes ; le résolveur (le moins de poussées, impossible détecté, cases mortes).
- * 2. Les 1 820 niveaux (app-jeu-cartons2-niveaux.js, faits par tools/cartons2-gen/) : 23 chapitres (1 à 20 : 80 ; 21 et 22 : 100 ;
- *    23 : 20), 13 × 12 au plus, la solution gardée gagne quand on la rejoue avec move, dans la limite de poussées et de tirages ;
+ * 2. Tous les niveaux (app-jeu-cartons2-niveaux.js, faits par tools/cartons2-gen/) : 23 chapitres (1 à 22 : 300 chacun ;
+ *    23 « Extrême » : SIZE23, autant que le générateur en a trouvé de plus durs que tout le chapitre 21), 13 × 12 au plus, la solution gardée gagne quand on la rejoue avec move, dans la limite de poussées et de tirages ;
  *    pas de doublon (rotations et miroirs compris, partie 1 comprise) ; la difficulté monte dans chaque chapitre ; grands mélanges :
  *    3 mécanismes ou plus par niveau, qui servent tous, chaque chapitre les couvre tous, 21 < 22 < 23, et 23 au-dessus de tout ;
  *    💡 répond depuis le départ, en route et hors du chemin, vite.
- * 3. Continuité : les 400 premiers gardent identifiant, contenu, records « p2:<id> » et numéro (560 à 959) ; les nouveaux 960 et plus.
+ * 3. Continuité : les 1 820 niveaux déjà publiés gardent identifiant, contenu, records « p2:<id> » et numéro (560 à 2379, comparés à
+ *    tools/cartons2-gen/base1820.json) ; les nouveaux (300 par chapitre) prennent 2380 et plus.
  * 4. L'écran (app-jeu-cartons2.js) sans navigateur : pages de 20, touches, règles, dessin, brouillard ; chargement à la demande.
  * 5. Le navigateur (php -S + Playwright) : niveaux chargés une fois au passage en partie 2, une salle jouée au clavier, record,
  *    croix de flèches, pages et ✓, partie 1 ↔ 2, reprise après rechargement, 390 px clair et sombre, aucune erreur.
@@ -143,12 +144,12 @@ const play = (s, steps) => [...steps].map(a => C.move(s, a));
         s = P('#######|#     #|# ~~~.#|#######', '||#@$'); r = C.search(s); assert.equal(r.cost, 1, 'une seule poussée'); assert.ok(r.path); assert.ok(C.replay(s, r.path).won);
     });
 
-    console.log('📦 Partie 2 · les 1 820 niveaux');
+    console.log(`📦 Partie 2 · les ${C.LEVELS.length} niveaux`);
     const L = C.LEVELS, CH = C.CHAPTERS, ofCh = n => L.filter(l => l.ch === n);
     const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
-    const MIXED = [21, 22, 23], SIZE = n => (n <= 20 ? 80 : n <= 22 ? 100 : 20);
-    await t('1 820 niveaux, 23 chapitres : 1 à 20 de 80 (1 à 13 : un mécanisme ; 14 à 17 : deux ; 18 à 20 : trois ou plus), 21 et 22 de 100, 23 de 20 (tous les mécanismes)', () => {
-        assert.equal(L.length, 1820); assert.equal(CH.length, 23); assert.deepEqual(CH.map(c => c.n), Array.from({length: 23}, (_, k) => k + 1));
+    const MIXED = [21, 22, 23], SIZE = n => (n <= 22 ? 300 : SIZE23);
+    await t(`${22 * 300 + SIZE23} niveaux, 23 chapitres : 1 à 22 de 300 au moins (1 à 13 : un mécanisme ; 14 à 17 : deux ; 18 à 20 : trois ou plus ; 21 et 22 : les grands mélanges), 23 de ${SIZE23} (tous les mécanismes)`, () => {
+        assert.equal(L.length, 22 * 300 + SIZE23); CH.filter(c => c.n <= 22).forEach(c => assert.ok(ofCh(c.n).length >= 300, `chapitre ${c.n} : au moins 300`)); assert.equal(CH.length, 23); assert.deepEqual(CH.map(c => c.n), Array.from({length: 23}, (_, k) => k + 1));
         for (const c of CH) {
             assert.equal(ofCh(c.n).length, SIZE(c.n), `chapitre ${c.n}`);
             ofCh(c.n).forEach((l, k) => assert.equal(l.rank, k + 1, `${l.id} : rang`));
@@ -225,7 +226,7 @@ const play = (s, steps) => [...steps].map(a => C.move(s, a));
             if (G.length >= 100) assert.ok(Math.max(...Object.values(count)) <= G.length * 0.6, `chapitre ${n} : un mécanisme trop présent ${JSON.stringify(count)}`);
         }
     });
-    await t('pas de doublon : ni entre les 1 820 niveaux, ni avec la partie 1 (rotations et miroirs compris)', () => {
+    await t('pas de doublon : ni entre les niveaux de la partie 2, ni avec la partie 1 (rotations et miroirs compris)', () => {
         const seen = new Map();
         for (const lv of L) { const k = C.canon(lv); assert.ok(!seen.has(k), `${lv.id} = ${seen.get(k)}`); seen.set(k, lv.id); }
         for (const rows of D.soko.LEVELS) {
@@ -290,9 +291,14 @@ const play = (s, steps) => [...steps].map(a => C.move(s, a));
     });
 
     console.log('📦 Partie 2 · identifiants, numéros et records');
-    await t('continuité : les 400 premiers gardent leur identifiant, leur contenu, leurs records « p2:<id> » et leur numéro (560 à 959) ; les nouveaux suivent (960 et plus)', () => {
-        const ids = L.map(l => l.id); assert.equal(new Set(ids).size, 1820);
-        L.forEach(l => { assert.match(l.id, l.ch <= 20 ? /^p2-c\d\d-\d\d$/ : /^p2-c\d\d-\d\d\d$/); assert.equal(Number(l.id.slice(4, 6)), l.ch); });
+    await t('continuité : les 1 820 déjà publiés gardent leur identifiant, leur contenu, leurs records « p2:<id> » et leur numéro (560 à 2379) ; les nouveaux suivent (2380 et plus)', () => {
+        const ids = L.map(l => l.id); assert.equal(new Set(ids).size, L.length);
+        L.forEach(l => { assert.match(l.id, l.ch <= 20 ? /^p2-c\d\d-\d{2,3}$/ : /^p2-c\d\d-\d\d\d$/); assert.equal(Number(l.id.slice(4, 6)), l.ch); });
+        // les 1 820 d'avant (tools/cartons2-gen/base1820.json, tirée du fichier publié) : même identifiant, même salle, même solution, même numéro
+        const B = JSON.parse(require('node:fs').readFileSync(path.join(__dirname, '../tools/cartons2-gen/base1820.json'), 'utf8')).levels;
+        assert.equal(B.length, 1820);
+        for (const b of B) { const l = C.byId.get(b.id); assert.ok(l, `${b.id} a disparu`); assert.equal(l.t, b.t, b.id); assert.equal(l.o, b.o, b.id); assert.equal(l.ch, b.ch, b.id); assert.equal(l.num, b.num, `${b.id} : numéro`); assert.equal(l.sol, b.sol, b.id); }
+        const isOld = new Set(B.map(b => b.id));
         const old = L.filter(l => l.ch <= 20 && Number(l.id.slice(7)) <= 20).sort((a, b) => a.ch - b.ch || (a.id < b.id ? -1 : 1));
         assert.equal(old.length, 400);
         old.forEach((l, k) => assert.equal(l.num, 560 + k, `${l.id} : numéro`));
@@ -300,16 +306,22 @@ const play = (s, steps) => [...steps].map(a => C.move(s, a));
         assert.equal(fp, FINGERPRINT, 'les 400 premiers niveaux ont changé : leurs records « p2:<id> » viseraient un autre niveau');
         // les 3 d'apprentissage d'avant restent en tête de leur chapitre
         for (let n = 1; n <= 20; n++) assert.deepEqual(ofCh(n).slice(0, 3).map(l => l.id), [1, 2, 3].map(k => `p2-c${String(n).padStart(2, '0')}-0${k}`), `chapitre ${n}`);
-        // les nouveaux : identifiants sans trou, numéros 960… dans l'ordre des chapitres puis des identifiants
-        const fresh = L.filter(l => !old.includes(l)).sort((a, b) => a.ch - b.ch || Number(a.id.slice(7)) - Number(b.id.slice(7)));
+        // les 1 420 suivants (publiés ensuite) : numéros 960… dans l'ordre des chapitres puis des identifiants ; leur empreinte
+        const fresh = L.filter(l => isOld.has(l.id) && !old.includes(l)).sort((a, b) => a.ch - b.ch || Number(a.id.slice(7)) - Number(b.id.slice(7)));
         assert.equal(fresh.length, 1420);
         fresh.forEach((l, k) => assert.equal(l.num, 960 + k, `${l.id} : numéro`));
+        // les nouveaux de cette version : après tous ceux d'avant (2380…), dans l'ordre des chapitres puis des identifiants
+        const added = L.filter(l => !isOld.has(l.id)).sort((a, b) => a.ch - b.ch || Number(a.id.slice(7)) - Number(b.id.slice(7)));
+        assert.equal(added.length, L.length - 1820);
+        added.forEach((l, k) => assert.equal(l.num, 2380 + k, `${l.id} : numéro`));
         for (const c of CH) { const ns = ofCh(c.n).map(l => Number(l.id.slice(7))).sort((a, b) => a - b); ns.forEach((x, k) => assert.equal(x, k + 1, `chapitre ${c.n} : identifiants sans trou`)); }
-        assert.equal(C.NUM_BASE, 560); assert.equal(C.numOf('p2-c01-01'), 560); assert.equal(C.numOf('p2-c20-20'), 959); assert.equal(C.numOf('p2-c01-21'), 960); assert.equal(C.idOfNum(2379), 'p2-c23-020'); assert.equal(C.idOfNum(2380), '');
+        assert.equal(C.NUM_BASE, 560); assert.equal(C.numOf('p2-c01-01'), 560); assert.equal(C.numOf('p2-c20-20'), 959); assert.equal(C.numOf('p2-c01-21'), 960); assert.equal(C.idOfNum(2379), 'p2-c23-020'); assert.equal(C.idOfNum(2380), added[0].id); assert.equal(C.idOfNum(560 + L.length), '');
         L.forEach(l => assert.equal(C.idOfNum(C.numOf(l.id)), l.id)); assert.equal(C.recordKey('p2-c03-07'), 'p2:p2-c03-07');
         assert.ok(C.NUM_BASE >= D.soko.count, `la partie 1 a ${D.soko.count} niveaux : les numéros de la partie 2 commencent après`);
         const fp2 = crypto.createHash('sha256').update(fresh.map(l => `${l.id}:${l.t}/${l.o}`).join('\n')).digest('hex').slice(0, 16);
-        assert.equal(fp2, FINGERPRINT2, 'les nouveaux niveaux ont changé : leurs records « p2:<id> » viseraient un autre niveau');
+        assert.equal(fp2, FINGERPRINT2, 'les 1 420 niveaux publiés ensuite ont changé : leurs records « p2:<id> » viseraient un autre niveau');
+        const fp3 = crypto.createHash('sha256').update(added.map(l => `${l.id}:${l.t}/${l.o}`).join('\n')).digest('hex').slice(0, 16);
+        assert.equal(fp3, FINGERPRINT3, `les niveaux ajoutés ont changé (${fp3}) : leurs records « p2:<id> » viseraient un autre niveau`);
     });
 
     console.log('📦 Partie 2 · l’écran (sans navigateur)');
@@ -317,8 +329,8 @@ const play = (s, steps) => [...steps].map(a => C.move(s, a));
         global.window = globalThis; globalThis.LCNDA_CARTONS2 = C;
         require(path.join(__dirname, '../assets/js/app-jeu-cartons2.js'));
         const U = globalThis.LCNDA_CARTONS2_UI; assert.ok(U); assert.equal(U.loaded(), true);
-        assert.equal(U.chapters().length, 23); assert.equal(U.levelsOfChapter(7).length, 80); assert.equal(U.recordKey('p2-c03-07'), 'p2:p2-c03-07');
-        assert.equal(U.PAGE, 20); assert.deepEqual(U.pagesOf(7), [[0, 19], [20, 39], [40, 59], [60, 79]]); assert.equal(U.pagesOf(21).length, 5); assert.deepEqual(U.pagesOf(23), [[0, 19]]);
+        assert.equal(U.chapters().length, 23); assert.equal(U.levelsOfChapter(7).length, 300); assert.equal(U.recordKey('p2-c03-07'), 'p2:p2-c03-07');
+        assert.equal(U.PAGE, 20); assert.equal(U.pagesOf(7).length, 15); assert.deepEqual(U.pagesOf(7)[14], [280, 299]); assert.equal(U.pagesOf(21).length, 15); assert.equal(U.pagesOf(23).length, Math.ceil(SIZE23 / 20)); assert.deepEqual(U.pagesOf(23).at(-1), [20 * Math.floor((SIZE23 - 1) / 20), SIZE23 - 1]);
         C.MECHS.forEach(m => { const h = U.rulesHtml(m); assert.ok(h.length > 60, m); assert.ok(U.MECH[m].tip, m); });
         assert.ok(U.chapterRulesHtml(18).includes('🛒'));
         // la bulle : au premier niveau d'un chapitre ; dans les grands mélanges, à chaque niveau, ses mécanismes
@@ -328,10 +340,10 @@ const play = (s, steps) => [...steps].map(a => C.move(s, a));
         // les chapitres et les pages : « 21–40 ✓ » quand toute la page est réussie
         const ch7 = ofCh(7), solved = id => ch7.slice(20, 40).some(l => l.id === id) || id === ch7[0].id;
         const lh = U.levelsHtml(7, ch7[25].id, solved, 1);
-        assert.ok(lh.includes('>1–20<') && lh.includes('>21–40 ✓<') && lh.includes('>41–60<') && lh.includes('>61–80<'), 'les onglets des pages');
+        assert.ok(lh.includes('>1–20<') && lh.includes('>21–40 ✓<') && lh.includes('>41–60<') && lh.includes('>281–300<'), 'les onglets des pages');
         assert.equal((lh.match(/data-c2-lv=/g) || []).length, 20); assert.ok(lh.includes('>26✓<')); assert.ok(lh.includes(`data-c2-lv="${ch7[39].id}"`)); assert.ok(!lh.includes(`data-c2-lv="${ch7[0].id}"`));
         const chh = U.chaptersHtml(23, () => false); assert.equal((chh.match(/data-c2-ch=/g) || []).length, 23); assert.ok(chh.includes('data-c2-ch="23" aria-pressed="true"'));
-        assert.equal(U.levelsHtml(23, ofCh(23)[0].id).includes('data-c2-page'), false, 'un chapitre de 20 : pas d’onglets');
+        assert.equal((U.levelsHtml(23, ofCh(23)[0].id).match(/data-c2-page=/g) || []).length, Math.ceil(SIZE23 / 20), 'les onglets des pages du chapitre 23');
         // les touches
         const p2 = U.start(L.find(l => l.mech.includes('deux')).id), pc = U.start(L.find(l => l.mech[0] === 'chariot').id), p1 = U.start('p2-c01-01');
         assert.equal(U.keyToAction({key: 'ArrowUp'}, p1), 'u'); assert.equal(U.keyToAction({key: 'Tab'}, p1), ''); assert.equal(U.keyToAction({key: 'Tab'}, p2), 'x');
@@ -351,7 +363,7 @@ const play = (s, steps) => [...steps].map(a => C.move(s, a));
         const n0 = pd.seen.length; for (const a of C.unpack(ld.sol).slice(0, 6)) U.act(pd, a); assert.ok(pd.seen.length >= n0);
         const hint = U.hint(U.start('p2-c10-10')); assert.ok(hint.a && hint.text);
         // niveau suivant : dans l'ordre affiché, puis le chapitre d'après
-        assert.equal(U.nextId(ofCh(4)[10].id), ofCh(4)[11].id); assert.equal(U.nextId(ofCh(4)[79].id), ofCh(5)[0].id); assert.equal(U.nextId(ofCh(23)[19].id), '');
+        assert.equal(U.nextId(ofCh(4)[10].id), ofCh(4)[11].id); assert.equal(U.nextId(ofCh(4)[299].id), ofCh(5)[0].id); assert.equal(U.nextId(ofCh(23).at(-1).id), '');
     });
     await t('chargement à la demande : avant, l’écran attend (identifiants gardés, pas de départ) ; un seul chargement même demandé deux fois ; après, les 23 chapitres', async () => {
         const vm = require('node:vm'), fs = require('node:fs'), read = f => fs.readFileSync(path.join(__dirname, '../assets/js', f), 'utf8');
@@ -364,9 +376,9 @@ const play = (s, steps) => [...steps].map(a => C.move(s, a));
         assert.equal(U.cleanId('n12'), 'p2-c01-01'); assert.equal(U.start('p2-c01-01'), null); assert.equal(U.chapters().length, 0);
         const [a, b] = await Promise.all([U.ensure(), U.ensure()]); assert.ok(a && b); assert.equal(loads, 1, 'un seul chargement');
         assert.equal(await U.ensure(), true); assert.equal(loads, 1);
-        assert.equal(U.loaded(), true); assert.equal(U.chapters().length, 23); assert.equal(U.cleanId('p2-c05-99'), 'p2-c01-01'); assert.equal(U.cleanId('p2-c05-33'), 'p2-c05-33'); assert.ok(U.start('p2-c22-100'));
-        // le fichier des niveaux reste compact
-        const kb = fs.statSync(path.join(__dirname, '../assets/js/app-jeu-cartons2-niveaux.js')).size / 1024; assert.ok(kb < 400, `${kb.toFixed(0)} Ko`);
+        assert.equal(U.loaded(), true); assert.equal(U.chapters().length, 23); assert.equal(U.cleanId('p2-c05-301'), 'p2-c01-01'); assert.equal(U.cleanId('p2-c05-299'), 'p2-c05-299'); assert.equal(U.cleanId('p2-c05-33'), 'p2-c05-33'); assert.ok(U.start('p2-c22-100'));
+        // le fichier des niveaux reste compact (≈ 120 octets par salle ; il n'est chargé qu'au passage en partie 2)
+        const kb = fs.statSync(path.join(__dirname, '../assets/js/app-jeu-cartons2-niveaux.js')).size / 1024; assert.ok(kb < 1500 && kb * 1024 / L.length < 240, `${kb.toFixed(0)} Ko`);
     });
 
     if (process.env.NO_BROWSER) console.log('Navigateur\n  (NO_BROWSER : partie navigateur sautée)'); else await browserPart();
@@ -415,18 +427,22 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
         await J(async () => { document.documentElement.classList.add('a11y-calm'); localStorage.removeItem('lcnda-jeux-famille-v1'); await window.LCNDA_APP.setModule('jeu'); });
         await page.waitForSelector('select[name="variant"]');
 
-        await t('les jeux chargés, les 1 820 niveaux pas encore (fichier à part, à la demande)', async () => {
+        await t('les jeux chargés, les niveaux de la partie 2 pas encore (fichier à part, à la demande)', async () => {
             assert.equal(await J(() => !!window.LCNDA_CARTONS2.LEVELS), false); assert.equal(niv.length, 0);
             assert.equal(await J(() => window.LCNDA_CARTONS2_UI.loaded()), false);
         });
-        await t('choisir « Partie 2 » charge les niveaux une fois : 23 chapitres, 80 salles au chapitre 5', async () => {
+        await t('choisir « Partie 2 » charge les niveaux une fois : 23 chapitres, 300 salles au chapitre 5, par pages de 20', async () => {
             await page.selectOption('select[name="variant"]', 'cartons'); await page.waitForSelector('.jf-cartons #jf-setup-form');
             await page.click('#jf-setup-form [data-jf-seg="part"][data-v="2"]');
             await page.waitForSelector('#jf-setup-form [data-jf-seg="ch2"]', {timeout: 20000});
-            assert.equal(niv.length, 1, 'une seule requête'); assert.equal(await J(() => window.LCNDA_CARTONS2.LEVELS.length), 1820);
+            assert.equal(niv.length, 1, 'une seule requête'); assert.equal(await J(() => window.LCNDA_CARTONS2.LEVELS.length), C.LEVELS.length);
             assert.equal(await page.$$eval('#jf-setup-form [data-jf-seg="ch2"]', l => l.length), 23);
             await page.click('#jf-setup-form [data-jf-seg="ch2"][data-v="5"]');
-            assert.equal(await page.$$eval('#jf-setup-form [data-jf-seg="level2"]', l => l.length), 80);
+            assert.equal(await page.$$eval('#jf-setup-form [data-jf-seg="level2"]', l => l.length), 20, 'une page de 20');
+            assert.equal(await page.$$eval('#jf-setup-form [data-jf-seg="lv2page"]', l => l.length), 15, '15 pages');
+            await (await page.$$('#jf-setup-form [data-jf-seg="lv2page"]'))[14].click();
+            assert.deepEqual(await page.$$eval('#jf-setup-form [data-jf-seg="level2"]', l => [l.length, l[0].textContent.trim(), l.at(-1).textContent.trim()]), [20, '281', '300']);
+            await (await page.$$('#jf-setup-form [data-jf-seg="lv2page"]'))[0].click();
             // revenir en partie 1 puis en partie 2 : pas de nouveau chargement
             await page.click('#jf-setup-form [data-jf-seg="part"][data-v="1"]'); await page.click('#jf-setup-form [data-jf-seg="part"][data-v="2"]');
             await page.waitForSelector('#jf-setup-form [data-jf-seg="ch2"]'); assert.equal(niv.length, 1);
@@ -446,9 +462,9 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
             assert.ok(u.y < d.y - d.h / 2, '↑ au-dessus'); assert.ok(Math.abs(l.y - d.y) < 2 && Math.abs(rr.y - d.y) < 2, '← ↓ → sur une ligne');
             assert.ok(l.x < d.x && d.x < rr.x, '← ↓ →'); assert.ok(Math.abs(u.x - d.x) < 2, '↑ au-dessus de ↓');
         });
-        await t('chapitre 21 : 5 pages de 20, la page 3 montre 41 à 60, la bulle « Dans cette salle » ; une page réussie est cochée', async () => {
+        await t('chapitre 21 : 15 pages de 20, la page 3 montre 41 à 60, la bulle « Dans cette salle » ; une page réussie est cochée', async () => {
             await page.click('[data-c2-ch="21"]');
-            assert.deepEqual(await page.$$eval('[data-c2-page]', l => l.map(b => b.textContent.trim())), ['1–20', '21–40', '41–60', '61–80', '81–100']);
+            assert.deepEqual(await page.$$eval('[data-c2-page]', l => l.map(b => b.textContent.trim())), Array.from({length: 15}, (_, k) => `${20 * k + 1}–${20 * k + 20}`));
             await page.click('[data-c2-page="2"]');
             assert.deepEqual(await page.$$eval('[data-c2-lv]', l => l.map(b => b.textContent.trim())), Array.from({length: 20}, (_, k) => String(41 + k)));
             await page.click('[data-c2-lv]:nth-child(3)'); let g = await game(); assert.equal(g.p2.lv, await J(() => window.LCNDA_CARTONS2.byCh.get(21)[42].id));
@@ -472,7 +488,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
             await page.waitForSelector('.c2-board', {timeout: 20000}); assert.equal((await game()).part, 2); assert.equal((await game()).p2.lv, lv);
             assert.equal(niv.length, 1, 'chargés une seule fois après le rechargement');
         });
-        await t('390 px, clair et sombre : rien ne dépasse ; les 23 onglets des chapitres tiennent, lisibles, sans se chevaucher ; les 5 onglets des pages aussi', async () => {
+        await t('390 px, clair et sombre : rien ne dépasse ; les 23 onglets des chapitres tiennent, lisibles, sans se chevaucher ; les 15 onglets des pages aussi', async () => {
             await page.setViewportSize({width: 390, height: 844});
             for (const theme of ['', 'dark']) {
                 await J(th => { if (th) document.documentElement.dataset.theme = th; else delete document.documentElement.dataset.theme; }, theme); await page.click('[data-c2-ch="21"]');
@@ -482,7 +498,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
                 tabs.forEach((b, k) => { assert.ok(b.x >= 0 && b.x + b.w <= 390, `onglet ${k + 1} dehors`); assert.ok(b.w >= 40 && b.h >= 28, `onglet ${k + 1} : ${b.w}×${b.h}`); assert.ok(b.f >= 12, `onglet ${k + 1} : ${b.f}px`); assert.ok(b.sw <= b.cw + 1, `onglet ${k + 1} : texte coupé`); });
                 for (let i = 0; i < tabs.length; i++) for (let j = i + 1; j < tabs.length; j++) { const a = tabs[i], b = tabs[j]; assert.ok(a.x + a.w <= b.x + 0.5 || b.x + b.w <= a.x + 0.5 || a.y + a.h <= b.y + 0.5 || b.y + b.h <= a.y + 0.5, `onglets ${i + 1} et ${j + 1} se chevauchent`); }
                 const pages = await page.$$eval('[data-c2-page]', l => l.map(b => { const r = b.getBoundingClientRect(); return {x: r.x, w: r.width}; }));
-                assert.equal(pages.length, 5); pages.forEach(b => assert.ok(b.x >= 0 && b.x + b.w <= 390, 'onglet de page dehors'));
+                assert.equal(pages.length, 15); pages.forEach(b => assert.ok(b.x >= 0 && b.x + b.w <= 390, 'onglet de page dehors'));
             }
             await J(() => { delete document.documentElement.dataset.theme; });
         });
@@ -491,4 +507,6 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
 }
 const FINGERPRINT = '7bdf3df8bc204c0d'; // l'empreinte des 400 premiers niveaux (identifiant, décor, objets)
 const FINGERPRINT2 = 'c0400f7474ff6b11'; // l'empreinte des 1 420 suivants
+const FINGERPRINT3 = '__FP3__'; // l'empreinte des niveaux ajoutés pour arriver à 300 par chapitre
+const SIZE23 = __N23__; // le chapitre 23 « Extrême » : autant que le générateur en a trouvé de plus durs que tout le chapitre 21
 const MIX_RULES = {a21: 1.3, a22: 1.1, a23: 1.1, min22: 0.9}; // les grands mélanges : de plus en plus durs (voir le test)

@@ -508,6 +508,14 @@
         return true;
     }
     if (!registerKind()) { let n = 0; const t = setInterval(() => { if (registerKind() || ++n > 60) clearInterval(t); }, 250); }
+    // « Graphique » (heritage-diagram-graphique.js) : des points de départ tout prêts qui règlent les choix de « Depuis l'app »
+    const kinPresets = () => { const G = ext.diagramGraphique; if (!G?.PANELS || G.PANELS.kinall) return; const K = k => `[data-ml-kin="${k}"]`;
+        G.PANELS.kinall = [
+            [T('Jusqu’aux cousins germains, avec ses enfants'), {[K('up')]: '2', [K('down')]: '1', [K('spouses')]: true}],
+            [T('Parents, frères et sœurs seulement'), {[K('up')]: '1', [K('down')]: '0', [K('spouses')]: false}],
+            [T('Jusqu’aux cousins issus de germains, avec les alliés'), {[K('up')]: '3', [K('down')]: '1', [K('spouses')]: true}],
+            [T('Ses descendants sur trois générations, avec les alliés'), {[K('up')]: '1', [K('down')]: '3', [K('spouses')]: true}]]; };
+    kinPresets(); if (typeof document !== 'undefined' && document.readyState !== 'complete') document.addEventListener?.('DOMContentLoaded', kinPresets);
 
     ext.manquesLivres = {labels, sosaMap, chainModel, tableSvg, souches, kinRows, kinLayout, kinRender, kinWord, idx, NUM}; // pour les essais
 })();

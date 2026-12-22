@@ -14,7 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const E = require('./moteur3.js');
 
-const MECH = String(process.argv[2] || 'chrono').split('+');
+let MECH = String(process.argv[2] || 'chrono').split('+'); // let : graft3.js change les mécanismes en cours de route (setMech)
 const SEED = Number(process.argv[3] || 1), COUNT = Number(process.argv[4] || 10);
 const XMIN = Number(process.argv[5] || 0.2), XMAX = Number(process.argv[6] || 1.2), MINUTES = Number(process.argv[7] || 30);
 const has = m => MECH.includes(m);
@@ -413,4 +413,5 @@ if (require.main === module) {
     }
     process.stderr.write(`${MECH.join('+')} FIN ${got}/${COUNT} en ${Math.round((Date.now() - t0) / 1000)} s ${JSON.stringify(fails)}\n`);
 }
-module.exports = {evaluate, needsMech, usesMech, mutate, tighten, randomLevel, params, E};
+module.exports = {evaluate, needsMech, usesMech, mutate, tighten, randomLevel, params, finish, tryParse, analyse, E,
+    setMech: m => { MECH = m.slice(); }, setX: x => { CURX = x; }, reseed: n => { seed = (n >>> 0) || 1; }, has, rnd, ri, pick, shuffle};

@@ -1,11 +1,11 @@
 /* LCNDA — 🎧 Mes podcasts : importer, ranger en dossiers, écouter (maquette VALIDÉE : docs/design/carre-ecouter-podcasts.html, parties 2 à 4).
- *  - « ＋ Importer un podcast » : l'adresse du flux (RSS / Atom ; une page du site : l'app y cherche le flux annoncé), une liste OPML,
+ *  - « ⤒ Importer un podcast » : l'adresse du flux (RSS / Atom ; une page du site : l'app y cherche le flux annoncé), une liste OPML,
  *    ou des fichiers son de l'ordinateur (→ les médias). Le flux est lu PAR LE SERVEUR (lib/podcasts.php : adresses publiques
  *    seulement, tailles et délais bornés, XML sans entités) : seulement sur un geste, ou à l'ouverture de Mes podcasts (réglage).
  *  - « 🎧 Mes podcasts » (Listes → Médias et documents) : dossiers et sous-dossiers sans limite de niveaux, la logique d'arbre de
  *    Graphiques (LCNDA_SIDE_FOLDERS.tree, app-side-folders.js) rangée dans la base ; glisser pour ranger ; ⋯ d'un dossier et d'un
  *    podcast ; épisodes, filtres (nouveaux, pas finis, téléchargés, ⭐), recherche ; ⤓ export OPML. Chaque geste : « ↶ Annuler ».
- *  - « ＋ Importer un podcast… » partout : le carré 🎧, Mes podcasts, une fiche (📰 Dans les médias → « ＋ Un épisode de podcast »),
+ *  - « ⤒ Importer un podcast… » partout : le carré 🎧, Mes podcasts, une fiche (📰 Dans les médias → « ＋ Un épisode de podcast »),
  *    une enquête (bloc « 🎧 Podcasts »), le catalogue des œuvres (une série de sorte « Podcast » : remplir les saisons et épisodes),
  *    les médias (Listes → Audios), le widget « 🎧 Nouveaux épisodes ». « 📎 Rattacher à… » un épisode : une fiche, une enquête,
  *    une œuvre, un lieu.
@@ -222,7 +222,7 @@
         } catch (err) { toast(err.message, 'error'); }
     }
 
-    /* ═════════ ＋ Importer un podcast ═════════ */
+    /* ═════════ ⤒ Importer un podcast ═════════ */
     async function uploadAudio(files, pid) {
         const st = A().state || {}, ids = [];
         for (const f of files) {
@@ -257,7 +257,7 @@
                 ${radios('pc-when', [['open', 'Quand j’ouvre Mes podcasts', 'à jour quand tu en as besoin', '—'], ['click', 'Seulement quand je clique ↻', 'aucune connexion sans toi', 'il faut y penser'], ['daily', 'Une fois par jour, en arrière-plan', 'toujours prêt', 'l’app se connecte toute seule']], P.when)}</details>
             <p class="pc-note">${esc(T('Internet seulement quand tu ajoutes, actualises ou écoutes un podcast : l’app lit le flux que l’émission publie pour ça, avec un nom d’application clair. Pas d’annuaire de podcasts en ligne : on colle l’adresse, ou on importe une liste OPML (exportée par toutes les applis de podcasts). Rien de ta généalogie n’est envoyé.'))}</p>
             <div class="pc-out" data-pc-out aria-live="polite"></div></div>`;
-        ext.openDialog({eyebrow: T('🎧 PODCASTS'), title: T('＋ Importer un podcast'), wide: true, submitLabel: 'Fermer', body, onSubmit: () => true, onOpen: d => {
+        ext.openDialog({eyebrow: T('🎧 PODCASTS'), title: T('⤒ Importer un podcast'), wide: true, submitLabel: 'Fermer', body, onSubmit: () => true, onOpen: d => {
             d.classList.add('pc-dlg'); const $ = s => d.querySelector(s), out = $('[data-pc-out]');
             const say = (h, err = false) => { out.innerHTML = `<p class="${err ? 'pc-err' : 'pc-ok'}">${h}</p>`; };
             d.addEventListener('change', e => { if (e.target.name === 'pc-dl') setPref({dl: e.target.value}); if (e.target.name === 'pc-when') setPref({when: e.target.value}); });
@@ -349,7 +349,7 @@
             let res = {episodes: [], total: 0}; try { res = await papi('episodes', q); } catch (err) { toast(err.message, 'error'); } if (!ok()) return;
             EPS = res.episodes;
             const head = pod ? `<div class="pc-phead">${coverHtml(pod, 'pc-cov is-big')}<div class="pc-pwhat"><p class="pc-crumb"><button type="button" class="link-button" data-pc-back>← ${esc(pod.folder ? folderLabel(pod.folder) : T('Mes podcasts'))}</button></p><h3>${esc(pod.title)}</h3><small>${esc([pod.author, T('{n} épisode(s)', {n: pod.count}), pod.new ? T('{n} nouveau(x)', {n: pod.new}) : ''].filter(Boolean).join(' · '))}</small>${pod.last_error ? `<p class="pc-err">⚠ ${esc(pod.last_error)}</p>` : ''}</div>
-                <div class="pc-pacts">${pod.link ? `<a class="button small secondary" href="${esc(pod.link)}" target="_blank" rel="noopener noreferrer" title="${esc(T('Le site de l’émission'))}">↗</a>` : ''}${r ? '' : `<button type="button" class="button small secondary" data-pc-pmenu="${pod.id}" aria-label="${esc(T('Le podcast « {p} »', {p: pod.title}))}" aria-haspopup="menu">⋯</button>`}</div></div>` : `<p class="pc-crumb"><b>${esc(T('{n} épisode(s)', {n: res.total}))}</b> <button type="button" class="link-button" data-pc-clear>${esc(T('Effacer la recherche'))}</button></p>`;
+                <div class="pc-pacts">${pod.link ? `<a class="button small secondary" href="${esc(pod.link)}" target="_blank" rel="noopener noreferrer" title="${esc(T('Le site de l’émission'))}">↗</a>` : ''}${r ? '' : `<button type="button" class="button small secondary" data-pc-pmenu="${pod.id}" aria-label="${esc(T('Le podcast « {p} »', {p: pod.title}))}" aria-haspopup="menu">⋯</button>`}</div></div>` : `<p class="pc-crumb"><b>${esc(T('{n} épisode(s)', {n: res.total}))}</b> <button type="button" class="link-button" data-pc-clear>${esc(T('Vider la recherche'))}</button></p>`;
             main = `${head}${EPS.length ? `<ul class="pc-eps">${EPS.map(e => epRow(e)).join('')}</ul>${res.total > EPS.length ? `<p class="muted">${esc(T('… et {n} de plus : affine la recherche.', {n: res.total - EPS.length}))}</p>` : ''}` : `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">🎧</span><span class="empty-line-text">${esc(T('Aucun épisode ici.'))}</span></p>`}`;
         } else {
             const sel = U.sel, isF = /^f_/.test(sel);
@@ -358,7 +358,7 @@
             const crumb = isF && F ? `<p class="pc-crumb"><button type="button" class="link-button" data-pc-fsel="">🎧 ${esc(T('Mes podcasts'))}</button>${F.pathOf(d, sel).map((id, i, l) => ` › ${i === l.length - 1 ? `<b>${esc(F.folderById(d, id)?.name)}</b>` : `<button type="button" class="link-button" data-pc-fsel="${esc(id)}">${esc(F.folderById(d, id)?.name)}</button>`}`).join('')}</p>` : '';
             const tile = p => `<div class="pc-tile"${r ? '' : ` draggable="true" data-pc-drag="${p.id}"`}><button type="button" class="pc-tbtn" data-pc-open="${p.id}">${coverHtml(p)}<span class="pc-tw"><b>${esc(p.title)}</b><small>${esc([T('{n} ép.', {n: p.count}), p.new ? T('{n} nouveau(x)', {n: p.new}) : '', p.no_refresh ? '🔕' : '', p.last_error ? '⚠' : ''].filter(Boolean).join(' · '))}</small></span></button>${r ? '' : `<button type="button" class="icon-button small" data-pc-pmenu="${p.id}" aria-label="${esc(T('Le podcast « {p} »', {p: p.title}))}" aria-haspopup="menu">⋯</button>`}</div>`;
             main = `${crumb}${subs.length ? `<div class="pc-subs">${subs.map(f => `<button type="button" class="pc-sub" data-pc-fsel="${esc(f.id)}" data-pc-drop="${esc(f.id)}">${fico(f)} ${esc(f.name)} <small>${count(f.id)}</small></button>`).join('')}${r || !isF ? '' : `<button type="button" class="pc-sub is-add" data-pc-fnewhere>＋ ${esc(T('Sous-dossier'))}</button>`}</div>` : (isF && !r ? `<div class="pc-subs"><button type="button" class="pc-sub is-add" data-pc-fnewhere>＋ ${esc(T('Sous-dossier'))}</button></div>` : '')}
-                ${pods.length ? `<div class="pc-tiles" data-pc-drop="${esc(sel === 'all' ? '' : sel)}">${pods.map(tile).join('')}</div>` : `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📻</span><span class="empty-line-text">${esc(LIB.podcasts.length ? T('Ce dossier est vide : glisse un podcast sur un dossier, ou ⋯ → « Ranger dans… ».') : r ? T('Aucun podcast.') : T('Aucun podcast pour l’instant : « ＋ Importer un podcast… » avec l’adresse de son flux.'))}</span></p>`}`;
+                ${pods.length ? `<div class="pc-tiles" data-pc-drop="${esc(sel === 'all' ? '' : sel)}">${pods.map(tile).join('')}</div>` : `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📻</span><span class="empty-line-text">${esc(LIB.podcasts.length ? T('Ce dossier est vide : glisse un podcast sur un dossier, ou ⋯ → « Ranger dans… ».') : r ? T('Aucun podcast.') : T('Aucun podcast pour l’instant : « ⤒ Importer un podcast… » avec l’adresse de son flux.'))}</span></p>`}`;
         }
         const P = prefs();
         const advanced = r ? '' : `<details class="pc-adv"><summary>⚙️ ${esc(T('Réglages avancés'))} <span aria-hidden="true">▸</span></summary>
@@ -367,7 +367,7 @@
             <h4>${esc(T('Ordre'))}</h4><div class="pc-radios">${[['new', 'Du plus récent au plus ancien', 'les nouveautés d’abord', 'une série se lit à l’envers'], ['old', 'Du plus ancien au plus récent', 'pour les séries à suivre dans l’ordre', 'les nouveautés sont en bas']].map(([v, l, a2, b2]) => `<label><input type="radio" name="pc-order" value="${v}"${P.order === v ? ' checked' : ''}><span><b>${esc(T(l))}</b>${pc(a2, b2)}</span></label>`).join('')}</div>
             <h4>${esc(T('Quand chercher les nouveaux épisodes ?'))}</h4><div class="pc-radios">${[['open', 'Quand j’ouvre Mes podcasts', 'à jour quand tu en as besoin', '—'], ['click', 'Seulement quand je clique ↻', 'aucune connexion sans toi', 'il faut y penser'], ['daily', 'Une fois par jour, en arrière-plan', 'toujours prêt', 'l’app se connecte toute seule']].map(([v, l, a2, b2]) => `<label><input type="radio" name="pc-when" value="${v}"${P.when === v ? ' checked' : ''}><span><b>${esc(T(l))}</b>${pc(a2, b2)}</span></label>`).join('')}</div></details>`;
         const head = UI().pageHeader ? UI().pageHeader({icon: '🎧', title: T('Mes podcasts'), where: T('LISTES'), help: esc(T('Tes podcasts en dossiers et sous-dossiers. Glisse un podcast sur un dossier pour le ranger. ▶ écoute dans le carré 🎧, qui continue quand tu changes d’écran.')),
-            primary: r ? '' : `<button type="button" class="button" data-pc-import>＋ ${esc(T('Importer un podcast…'))}</button>`,
+            primary: r ? '' : `<button type="button" class="button" data-pc-import>⤒ ${esc(T('Importer un podcast…'))}</button>`,
             actions: r ? [] : [`<button type="button" class="button secondary" data-pc-refresh>↻ ${esc(T('Actualiser'))}</button>`, `<button type="button" class="button secondary" data-pc-opmlx>⤓ ${esc(T('Exporter ma liste en OPML'))}</button>`]}) : `<h2>🎧 ${esc(T('Mes podcasts'))}</h2>`;
         ws.innerHTML = `<section class="page pc-page">${head}<p class="pc-status muted" data-pc-status aria-live="polite"></p>
             <div class="pc-layout">${tree}<div class="pc-main" data-pc-main>${bar}${main}</div></div>${advanced}</section>`;
@@ -433,7 +433,7 @@
     async function fillWidget(box) {
         const lim = Math.max(1, Math.min(30, Number(box.dataset.limit) || 6));
         try { await loadLib(); const l = (await papi('new', {limit: lim})).episodes; box._eps = l;
-            box.innerHTML = l.length ? `<ul class="pc-eps is-w">${l.map(e => epRow(e)).join('')}</ul>` : (A().emptyState ? A().emptyState({icon: '🎧', text: T('Aucun nouvel épisode.'), action: ro() ? null : {label: T('＋ Importer un podcast…'), attrs: 'data-pc-wimport'}}) : `<p class="muted">${esc(T('Aucun nouvel épisode.'))}</p>`);
+            box.innerHTML = l.length ? `<ul class="pc-eps is-w">${l.map(e => epRow(e)).join('')}</ul>` : (A().emptyState ? A().emptyState({icon: '🎧', text: T('Aucun nouvel épisode.'), action: ro() ? null : {label: T('⤒ Importer un podcast…'), attrs: 'data-pc-wimport'}}) : `<p class="muted">${esc(T('Aucun nouvel épisode.'))}</p>`);
         } catch (err) { box.innerHTML = `<p class="muted">${esc(err.message)}</p>`; }
     }
     ext.dashboard = ext.dashboard || {}; ext.dashboardConfig = ext.dashboardConfig || {};
@@ -478,7 +478,7 @@
         for (const h of root.querySelectorAll('[data-pc-host]:not([data-pc-on])')) {
             h.dataset.pcOn = '1'; const [type, id] = h.dataset.pcHost.split(':');
             try { await loadLib(); const l = (await papi('links', {type, target_id: Number(id)})).episodes; h._eps = l;
-                h.innerHTML = `${l.length ? `<ul class="pc-eps is-w">${l.map(e => epRow(e)).join('')}</ul>` : `<p class="muted">${esc(T('Aucun épisode rattaché.'))}</p>`}${ro() ? '' : `<p class="pc-row"><button type="button" class="button small secondary" data-pc-hostimp>＋ ${esc(T('Importer un podcast…'))}</button></p>`}`;
+                h.innerHTML = `${l.length ? `<ul class="pc-eps is-w">${l.map(e => epRow(e)).join('')}</ul>` : `<p class="muted">${esc(T('Aucun épisode rattaché.'))}</p>`}${ro() ? '' : `<p class="pc-row"><button type="button" class="button small secondary" data-pc-hostimp>⤒ ${esc(T('Importer un podcast…'))}</button></p>`}`;
                 h.addEventListener('click', ev => { const b = ev.target.closest('[data-pc-play],[data-pc-queue],[data-pc-dl],[data-pc-played],[data-pc-star],[data-pc-attach],[data-pc-more]'); if (b) return epAction(b, h._eps || []);
                     if (ev.target.closest('[data-pc-hostimp]')) importDialog({type, id: Number(id), name: h.dataset.pcName || '', pickLabel: T('Rattacher')}); });
             } catch (err) { h.innerHTML = `<p class="muted">${esc(err.message)}</p>`; }
@@ -507,14 +507,14 @@
         document.querySelectorAll('.ar-dlg [data-sc-series]').forEach(root => {
             const C = root.closest('.ar-dlg')?._C, it = C?.store?.get?.(Number(root.dataset.scSeries)); if (!it || it.data?.skind !== 'podcast' || root.querySelector('[data-pc-series]')) return;
             const head = root.querySelector('.ar-sh'); if (!head) return;
-            const b = document.createElement('button'); b.type = 'button'; b.className = 'button small secondary'; b.dataset.pcSeries = '1'; b.textContent = `＋ ${T('Importer un podcast…')}`;
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'button small secondary'; b.dataset.pcSeries = '1'; b.textContent = `⤒ ${T('Importer un podcast…')}`;
             b.title = T('Lire le flux du podcast : ses saisons et ses épisodes sont ajoutés ici (↶ Annuler possible)');
             b.addEventListener('click', () => importDialog({type: 'artwork', id: it.id, name: it.title, onFill: pid => fillSeries(C, it, pid)}));
             head.appendChild(b);
         });
         // 🖼 les médias : Listes → Audios
         const S = A().state; if (S?.module === 'listes' && S.listType === 'audios') { const h = document.querySelector('#workspace .page-header .page-actions, #workspace .page-actions'); if (h && !h.querySelector('[data-pc-audios]')) {
-            const s = document.createElement('span'); s.dataset.pcAudios = '1'; s.className = 'pc-inline'; s.innerHTML = `<button type="button" class="button secondary" data-pc-golib>🎧 ${esc(T('Mes podcasts'))}</button><button type="button" class="button secondary" data-pc-goimp>＋ ${esc(T('Importer un podcast…'))}</button>`;
+            const s = document.createElement('span'); s.dataset.pcAudios = '1'; s.className = 'pc-inline'; s.innerHTML = `<button type="button" class="button secondary" data-pc-golib>🎧 ${esc(T('Mes podcasts'))}</button><button type="button" class="button secondary" data-pc-goimp>⤒ ${esc(T('Importer un podcast…'))}</button>`;
             s.addEventListener('click', e => { if (e.target.closest('[data-pc-golib]')) openLibrary(); if (e.target.closest('[data-pc-goimp]')) importDialog({type: 'media'}); }); h.appendChild(s); } }
     }
     new MutationObserver(() => { clearTimeout(decoT); decoT = setTimeout(decorate, 250); }).observe(document.documentElement, {childList: true, subtree: true});

@@ -666,6 +666,7 @@
             o[i] = r; o[i + 1] = g; o[i + 2] = b; o[i + 3] = a[i + 3];
         }
         if (st.filters && Object.entries(st.filters).some(([k, v]) => v && k !== 'dust')) rtFilters(dst, st.filters);
+        if (st.pro && ext.rtProApply) ext.rtProApply(dst, st.pro); // ✨ Retouche pro : noir et blanc réglable, LUT, pipette de blanc, désembuer (calques de réglage)
         return dst;
     }
     /** Poussière et rayures : un point (ou un trait fin) très différent de son voisinage est remplacé par la médiane du voisinage.
@@ -1254,6 +1255,7 @@
     }
     function rtDrawOp(c, op, W, H, env = null) {
         c.save();
+        if (ext.rtProOps?.[op.type]) { try { ext.rtProOps[op.type].draw(c, op, W, H, env); } catch (_) {} c.restore(); return; } // ✨ Retouche pro : texte sur un tracé, contour d'un tracé (heritage-retouche-pro.js)
         if (op.type === 'pattern') { // ▩ un motif répété (échelle, angle, décalage) ; dans une sélection : seulement dedans
             const tile = env?.masks?.get(op.mask); if (!tile) { c.restore(); return; }
             const k = (op.scale ?? 1) * W / (op.refW || W), pat = c.createPattern(tile, 'repeat'); pat.setTransform(new DOMMatrix().translate((op.ox || 0) * W, (op.oy || 0) * H).rotate(op.angle || 0).scale(k).scale(op.mirror ? -1 : 1, 1)); // retourné : Image → Symétrie
@@ -1333,7 +1335,7 @@
         if (pts.length > 1) { const l = pts[pts.length - 1]; c.lineTo(l[0] * W, l[1] * H); }
         c.stroke(); c.restore();
     }
-    const rtDrawLayer = (canvas, layer, env = null) => { const c = canvas.getContext('2d'); c.clearRect(0, 0, canvas.width, canvas.height); layer.ops.forEach(op => rtDrawOp(c, op, canvas.width, canvas.height, env)); };
+    const rtDrawLayer = (canvas, layer, env = null) => { const c = canvas.getContext('2d'); c.clearRect(0, 0, canvas.width, canvas.height); layer.ops.forEach(op => rtDrawOp(c, op, canvas.width, canvas.height, env)); if (layer.warp && ext.rtProWarp) ext.rtProWarp(canvas, layer.warp); }; // 🔀 déformation libre (heritage-retouche-pro.js)
     /* ── Masques de calque : blanc = on voit, noir = caché. Faits de coups de pinceau (cacher / montrer) et de sélections ── */
     function rtRenderMask(ops, W, H, masks) {
         const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
@@ -1343,6 +1345,7 @@
             g.save();
             if (op.type === 'sel') { const m = masks?.get(op.mask); if (m) { g.globalCompositeOperation = 'copy'; if (op.invert) { g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'destination-out'; } g.drawImage(m, 0, 0, W, H); } }
             else if (op.type === 'all') { if (op.mode === 'hide') g.clearRect(0, 0, W, H); else g.fillRect(0, 0, W, H); }
+            else if (ext.rtProMaskOps?.[op.type]) ext.rtProMaskOps[op.type](g, op, W, H); // ✒️ masque vectoriel d'après un tracé (heritage-retouche-pro.js)
             else if (op.type === 'gradient') { // ▦ dégradé dans un masque : noir = caché, blanc = montré (dans la sélection seulement, s'il y en a une)
                 const t = rtGradCanvas(op, W, H, true), m = op.clip && masks?.get(op.clip);
                 if (m) { const u = document.createElement('canvas'); u.width = W; u.height = H; const ug = u.getContext('2d'); ug.drawImage(t, 0, 0); ug.globalCompositeOperation = 'destination-in'; ug.drawImage(m, 0, 0, W, H); g.globalCompositeOperation = 'destination-out'; g.drawImage(m, 0, 0, W, H); g.globalCompositeOperation = 'source-over'; g.drawImage(u, 0, 0); }
@@ -1721,7 +1724,7 @@
     /** Une image glissée ou collée dans un outil entre dans les médias (sans fiche) : renvoie {media_id, filename} */
     ext.rtImportImage = async file => rtUploadCopy(file, {title: String(file.name || 'Image importée').replace(/\.[a-z0-9]{2,5}$/i, '')});
     /** ⤓ La fenêtre d'export unique pour une image faite par un outil (PNG, JPG, imprimer ; copie dans les médias) */
-    ext.rtExportImage = ({title = 'Image', render, mediaId = 0, copyTitle = '', png = false, meta = null} = {}) => {
+    ext.rtExportImage = ({title = 'Image', render, mediaId = 0, copyTitle = '', png = false, meta = null, pro = null} = {}) => {
         ext.rtEnsureCss();
         const UI = window.LCNDA_UI; if (!UI?.openExportDialog) return toast('La fenêtre d’export n’est pas encore prête.', 'error');
         let cache = null; const full = async () => (cache = cache || await render());
@@ -1734,7 +1737,9 @@
             else {
                 blob = await canvasBlob(c, type, 0.93);
                 if (type === 'image/webp' && blob.type !== 'image/webp') throw new Error(i18n('Ce navigateur ne sait pas faire du WebP : choisis PNG ou JPG.'));
-                if (meta && type !== 'image/webp') blob = await rtEmbedMeta(blob, await meta());
+                if (type === 'image/avif' && blob.type !== 'image/avif') throw new Error(i18n('Ce navigateur ne sait pas faire de l’AVIF : choisis WebP, PNG ou JPG.'));
+                if (ext.rtProIcc && (type === 'image/png' || type === 'image/jpeg')) blob = await ext.rtProIcc(blob); // 🎛️ le profil sRGB écrit dans le fichier
+                if (meta && type !== 'image/webp' && type !== 'image/avif') blob = await rtEmbedMeta(blob, await meta());
             }
             saveBlobAs(blob, o.filename);
             if (o.saveCopy) { await rtUploadCopy(type === 'image/tiff' ? await canvasBlob(c, 'image/png') : blob, {mediaId, title: copyTitle || title}); toast('Image téléchargée ; une copie est rangée dans les médias.'); } // les médias ne gardent pas le TIFF : une copie en PNG
@@ -1743,6 +1748,7 @@
             preview: async () => { const c = await full(), k = Math.min(1, 360 / Math.max(c.width, c.height)), t = document.createElement('canvas'); t.width = Math.max(1, Math.round(c.width * k)); t.height = Math.max(1, Math.round(c.height * k)); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); return t.toDataURL('image/jpeg', 0.85); },
             formats: [{id: png ? 'png' : 'jpg', run: run(png ? 'image/png' : 'image/jpeg')}, {id: png ? 'jpg' : 'png', run: run(png ? 'image/jpeg' : 'image/png')},
                 {id: 'webp', label: i18n('🌐 WebP'), hint: i18n('léger, pour le web'), ext: 'webp', run: run('image/webp')}, {id: 'tiff', label: i18n('🗂 TIFF'), hint: i18n('sans perte, pour archiver'), ext: 'tif', run: run('image/tiff')},
+                ...(ext.rtProFormats ? ext.rtProFormats({title, pro, run}) : []), // 🪶 AVIF (si le navigateur sait), 🗂 OpenRaster avec les calques (heritage-retouche-pro.js)
                 {id: 'print', run: run('print')}, ...(ext.convertEntry ? [ext.convertEntry({name: `${title}.png`, get: async () => canvasBlob(await full(), 'image/png')})] : [])], // 🔄 tous les formats, plus léger (app-convertir.js)
             // 📄 aussi le PDF, et 📤 vers un outil de l'app (Mise en page, Présentation, Montage…) : la fenêtre d'export commune (app-fiche-exports.js)
             content: {kind: 'image', title, exclude: ['retouch'], image: async mime => { let c = await full(); if (mime === 'image/jpeg') { const w = document.createElement('canvas'); w.width = c.width; w.height = c.height; const g = w.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w.width, w.height); g.drawImage(c, 0, 0); c = w; } return canvasBlob(c, mime, 0.93); }}});
@@ -2063,6 +2069,7 @@
                 ['-'], ['tab:filters', '✨ Filtres rapides et filtres du calque (panneau)'], ['filters:reset', 'Enlever les filtres rapides']]],
             ['Affichage', [['side:toggle', 'Replier / ouvrir le panneau de droite', 'Tab'], ['curtain', '◧ Avant / après en rideau'], ['plus:histo', '📊 Histogramme et pipette d’infos…'], ['-'], ['zoom:in', 'Zoom avant', '+'], ['zoom:out', 'Zoom arrière', '−'], ['zoom:fit', 'Toute l’image', '0'], ['zoom:100', 'Taille réelle', '1']]],
         ];
+        ext.rtProMenus?.(MENUS); // ✨ Retouche pro : ses commandes dans les menus (heritage-retouche-pro.js)
         /** 🌐 un libellé de menu : traduit tel quel, sinon sans son « … » final puis avec */
         const tr = s => { const v = i18n(s); if (v !== s || !/…$/.test(s)) return v; return i18n(s.slice(0, -1)) + '…'; };
         const dlg = document.createElement('dialog'); dlg.className = 'modal h-retouch h-rt2'; dlg.dataset.ownClose = '1'; // il demande lui-même avant de fermer
@@ -2101,7 +2108,7 @@
                         ${rtBaButtons('rt')}</div>
                     <section class="h-rt-versions" data-rt-versions></section>
                 </div>
-                <nav class="h-rt-vtools" data-tbg="rt-vtools" data-tbg-label="Colonne d’outils">${VTOOLS.map(([k, i, l0, key]) => { const sc = key ? key.toUpperCase() : k === 'ellipsesel' ? '⇧M' : '', l = tr(l0); return `<button type="button" data-rt-mode="${k}" data-rt-v title="${esc(sc ? l.replace(` (${sc})`, '') : l)}" data-tb-label="${esc(l)}" data-shortcut="${esc(sc)}">${i}</button>`; }).join('')}<span class="h-rt-fgbg" data-tb-label="Couleurs (premier plan et arrière-plan)"><button type="button" class="h-rt-ccdef" data-rt-ccdef title="Noir et blanc (D)" aria-label="Couleurs par défaut : noir et blanc"><i></i><i></i></button><button type="button" class="h-rt-ccswap" data-rt-ccswap title="Intervertir les deux couleurs (X)" aria-label="Intervertir les couleurs">⤾</button><label class="h-rt-ccbg" title="Couleur d’arrière-plan (fond des formes) : clic pour la changer"><input type="color" value="#ffffff" data-rt-fill2></label><label class="h-rt-ccfg" title="Couleur de premier plan (pinceau, texte, formes) : clic pour la changer"><input type="color" value="#000000" data-rt-color2></label></span></nav>
+                <nav class="h-rt-vtools" data-tbg="rt-vtools" data-tbg-label="Colonne d’outils">${VTOOLS.map(([k, i, l0, key]) => { const sc = key ? key.toUpperCase() : k === 'ellipsesel' ? '⇧M' : '', l = tr(l0); return `<button type="button" data-rt-mode="${k}" data-rt-v title="${esc(sc ? l.replace(` (${sc})`, '') : l)}" data-tb-label="${esc(l)}" data-shortcut="${esc(sc)}">${i}</button>`; }).join('')}${ext.rtProVtools?.() || ''}<span class="h-rt-fgbg" data-tb-label="Couleurs (premier plan et arrière-plan)"><button type="button" class="h-rt-ccdef" data-rt-ccdef title="Noir et blanc (D)" aria-label="Couleurs par défaut : noir et blanc"><i></i><i></i></button><button type="button" class="h-rt-ccswap" data-rt-ccswap title="Intervertir les deux couleurs (X)" aria-label="Intervertir les couleurs">⤾</button><label class="h-rt-ccbg" title="Couleur d’arrière-plan (fond des formes) : clic pour la changer"><input type="color" value="#ffffff" data-rt-fill2></label><label class="h-rt-ccfg" title="Couleur de premier plan (pinceau, texte, formes) : clic pour la changer"><input type="color" value="#000000" data-rt-color2></label></span></nav>
                 <aside class="h-rt-side"><button type="button" class="h-rt-sidetog" data-rt-sidetog title="Replier le panneau (plus de place pour la photo) — Tab">⇥</button><span class="h-rt-resize" data-rt-resize title="Glisser pour élargir ou rétrécir le panneau (double-clic : taille de départ)"></span>
                     <div class="h-rt-tabs" data-tbg="rt-tabs" data-tbg-label="Onglets du panneau de droite"><button type="button" class="is-active" data-rt-tab="adjust" title="Réglages" data-tb-label="🎚 Réglages"><span class="h-rt-ti" aria-hidden="true">🎚</span><span class="h-rt-tl">Réglages</span></button><button type="button" data-rt-tab="filters" title="Filtres" data-tb-label="✨ Filtres"><span class="h-rt-ti" aria-hidden="true">✨</span><span class="h-rt-tl">Filtres</span></button><button type="button" data-rt-tab="layers" title="Calques" data-tb-label="🗂 Calques"><span class="h-rt-ti" aria-hidden="true">🗂</span><span class="h-rt-tl">Calques</span></button><button type="button" data-rt-tab="props" title="Propriétés : Teinte/Saturation, masque, position et taille du calque choisi" data-tb-label="ⓘ Propriétés"><span class="h-rt-ti" aria-hidden="true">ⓘ</span><span class="h-rt-tl">Propriétés</span></button><button type="button" data-rt-tab="char" title="Caractère : police, variante (graisse), taille, interligne, approche…" data-tb-label="🔤 Caractère"><span class="h-rt-ti" aria-hidden="true">🔤</span><span class="h-rt-tl">${i18n('Caractère', {ctx: 'texte'})}</span></button><button type="button" data-rt-tab="pat" title="Motifs : remplir d’un motif, créer les siens" data-tb-label="▩ Motifs"><span class="h-rt-ti" aria-hidden="true">▩</span><span class="h-rt-tl">Motifs</span></button><button type="button" data-rt-tab="brushes" title="Formes de pinceau : préréglages, pas, angle, dispersion, forme d’après une sélection" data-tb-label="🖌 Formes"><span class="h-rt-ti" aria-hidden="true">🖌</span><span class="h-rt-tl">Formes</span></button><button type="button" data-rt-tab="history" title="Historique" data-tb-label="🕘 Historique"><span class="h-rt-ti" aria-hidden="true">🕘</span><span class="h-rt-tl">Historique</span></button><button type="button" data-rt-tab="restore" title="Restaurer une vieille photo, pas à pas" data-tb-label="🧭 Restaurer"><span class="h-rt-ti" aria-hidden="true">🧭</span><span class="h-rt-tl">${i18n('Restaurer', {ctx: 'photo'})}</span></button></div>
                     <div class="h-rt-tools" data-rt-pane="adjust" data-tbg="rt-adjust" data-tbg-label="Panneau Réglages"><div class="h-rt-target" data-rt-target></div><div class="h-rt-presets" data-tb-label="Préréglages">${RT_PRESETS.map(([l], i) => `<button type="button" class="button small secondary" data-rt-preset="${i}">${esc(l)}</button>`).join('')}</div>
@@ -2285,7 +2292,7 @@
         const adjCache = new Map(); // un filtre lourd n'est recalculé que si ses réglages ou ce qui est dessous ont changé
         function applyAdjust(src, n, W, H) {
             const g0 = src.getContext('2d', {willReadFrequently: true}), id = g0.getImageData(0, 0, W, H);
-            const heavy = W === pw && H === ph && (n.st.filters?.chain?.length || n.st.filters?.deglare || n.st.filters?.dust); // seulement l'aperçu ; jamais en pleine taille
+            const heavy = W === pw && H === ph && (n.st.filters?.chain?.length || n.st.filters?.deglare || n.st.filters?.dust || n.st.pro?.dehaze || n.st.pro?.lut); // seulement l'aperçu ; jamais en pleine taille
             let key = '';
             if (heavy) { const u = new Uint32Array(id.data.buffer, id.data.byteOffset, id.data.byteLength >> 2); let h1 = 2166136261, h2 = 0; for (let i = 0; i < u.length; i++) { h1 = Math.imul(h1 ^ u[i], 16777619); h2 = (h2 + u[i] * (i + 1)) >>> 0; } key = JSON.stringify(n.st) + '|' + (h1 >>> 0) + ':' + h2; } // tous les points comptent
             const hit = heavy ? adjCache.get(n.id) : null;
@@ -2388,12 +2395,14 @@
         const commit = label => {
             const snap = snapshot();
             if (hpos >= 0 && JSON.stringify(history[hpos].snap) === JSON.stringify(snap)) return; // rien n'a changé
-            history = history.slice(0, hpos + 1); history.push({label, at: new Date(), snap}); if (history.length > 200) history.shift(); hpos = history.length - 1;
+            history = history.slice(0, hpos + 1); history.push({label, at: new Date(), snap}); if (history.length > 200 && !ext.rtProHist) history.shift(); hpos = history.length - 1;
+            ext.rtProHist?.pack(history, hpos); // 🕘 sans limite : les vieilles étapes compactées, rangées dans le navigateur au besoin (heritage-retouche-pro.js)
             refreshHistory();
         };
         const restore = i => {
             dlg.querySelector('.h-rt-fxpanel')?.remove(); // une fenêtre de filtre ouverte ne vise plus le bon calque
             creaseProp = null; if (idp) { idp = null; if (mode === 'idphoto') setMode('adjust'); }
+            if (history[i]?.stored && ext.rtProHist) { ext.rtProHist.load(history[i]).then(ok => { if (ok && dlg.isConnected) restore(i); }); return; } // une étape rangée dans le navigateur : on la relit
             const s = history[i]?.snap; if (!s) return;
             Object.keys(st).forEach(k => { if (k !== 'strokes') delete st[k]; }); Object.assign(st, rtClone(s.st));
             st.strokes = rtClone(s.strokes);
@@ -2414,6 +2423,7 @@
             const pane = $('[data-rt-pane="history"]');
             pane.innerHTML = `<p class="muted">Clique sur une étape pour revenir à ce moment-là ; les étapes suivantes restent (en gris) tant que tu ne fais rien d’autre.</p><ol class="h-rt-history">${history.map((h, i) => `<li class="${i === hpos ? 'is-current' : i > hpos ? 'is-future' : ''}"><button type="button" data-rt-hist="${i}"><span>${esc(h.label)}</span><small>${h.at.toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit', second: '2-digit'})}</small></button></li>`).join('')}</ol>`;
             pane.querySelector('.is-current')?.scrollIntoView({block: 'nearest'});
+            ext.rtProHistUi?.(dlg, pane); // 📸 instantanés nommés (heritage-retouche-pro.js)
         }
         $('[data-rt-pane="history"]').addEventListener('click', e => { const b = e.target.closest('[data-rt-hist]'); if (b) restore(Number(b.dataset.rtHist)); });
         undoBtn.addEventListener('click', () => restore(hpos - 1));
@@ -2654,6 +2664,7 @@
             marquee: ['sel'], ellipsesel: ['sel'], lasso: ['sel'], polysel: ['sel'], wand: ['wand', 'sel'], crop: ['crop'], persp: ['persp'], shape: ['shape', 'size', 'opacity', 'color', 'swatches'], gradient: ['gradient', 'opacity'], mask: ['size', 'hard', 'opacity', 'maskmode']};
         const optsFor = m => m === 'brush' && maskEdit ? 'mask' : m;
         const setMode = m => {
+            ext.rtProOnMode?.(dlg, m); // ✨ un outil de la retouche pro (pot, plume) laisse la place
             const changed = m !== mode; // le même outil redemandé (rafraîchir) ne change pas d'onglet
             if (leveling) { leveling = false; levelLine = null; wrap.classList.remove('is-leveling'); } // 📐 redresser l'horizon : un autre outil l'arrête
             if (m === 'crop' && mode !== 'crop') startCrop();
@@ -3290,6 +3301,7 @@
         const mctx = document.createElement('canvas').getContext('2d');
         function opBox(op) {
             if (op.type === 'image') return {x: op.x, y: op.y, w: op.w, h: op.h};
+            if (ext.rtProOps?.[op.type]?.box) return ext.rtProOps[op.type].box(op);
             if (op.type === 'shape' || op.type === 'gradient') { const x = Math.min(op.x1, op.x2), y = Math.min(op.y1, op.y2); return {x, y, w: Math.abs(op.x2 - op.x1), h: Math.abs(op.y2 - op.y1)}; }
             if (op.type === 'text') { mctx.save(); const b = rtDrawText(mctx, op, pw, ph, true); mctx.restore(); if (!op.rot) return {x: b.x / pw, y: b.y / ph, w: b.w / pw, h: b.h / ph};
                 // tourné avec l'image : la boîte qui contient le texte tourné autour de son point d'accroche
@@ -3361,6 +3373,7 @@
             else if (op.type === 'text' || op.type === 'image') { op.x += dx; op.y += dy; }
             else if (op.type === 'pixels' || op.type === 'fillmask') { op.dx = (op.dx || 0) + dx; op.dy = (op.dy || 0) + dy; }
             else if (op.points) op.points = op.points.map(([px, py]) => [px + dx, py + dy]);
+            else ext.rtProOps?.[op.type]?.move?.(op, dx, dy); // ✨ texte sur un tracé, contour d'un tracé
         };
         const delMoveSel = () => { const l = moveSel && nodeById(moveSel.layer); if (!l || lockedDeep(l)) return false; l.ops.splice(moveSel.i, 1); moveSel = null; renderLayer(l); draw(); refreshLayers(); const h0 = hpos; commit(i18n('Élément supprimé de « {name} »', {name: l.name})); if (hpos !== h0) undoable(i18n('Élément supprimé de « {name} »', {name: l.name})); return true; }; // H7 : « ↶ Annuler » dans le message
         canvas.addEventListener('dblclick', e => { if (mode === 'polysel') { finishPoly(); return; } if (mode !== 'move') return; const [x, y] = toCanvas(e), h = hitOp(x, y); if (!h) return; const op = nodeById(h.layer).ops[h.i]; if (op.type === 'text') { e.preventDefault(); placeText(op.x * pw, op.y * ph, h); } });
@@ -3461,7 +3474,9 @@
                 if (d.grad === 'm') { const dx = (x - d.x) / pw, dy = (y - d.y) / ph; op.x1 += dx; op.x2 += dx; op.y1 += dy; op.y2 += dy; d.x = x; d.y = y; }
                 else { const [ox, oy] = d.grad === 'a' ? [op.x2 * pw, op.y2 * ph] : [op.x1 * pw, op.y1 * ph], [ex, ey] = e.shiftKey ? snap45(ox, oy, x, y) : [x, y]; if (d.grad === 'a') { op.x1 = ex / pw; op.y1 = ey / ph; } else { op.x2 = ex / pw; op.y2 = ey / ph; } }
                 d.moved = true; gradRefresh(d.gt); return; }
-            if (drag?.move && moveSel) { const l = nodeById(moveSel.layer), op = l?.ops[moveSel.i]; if (!op) return; moveOp(op, (x - drag.x) / pw, (y - drag.y) / ph); drag.x = x; drag.y = y; drag.moved = true; renderLayer(l); draw(); return; }
+            if (drag?.move && moveSel) { const l = nodeById(moveSel.layer), op = l?.ops[moveSel.i]; if (!op) return; let mdx = (x - drag.x) / pw, mdy = (y - drag.y) / ph;
+                if (ext.rtProSnap) { if (drag.b0 === undefined) drag.b0 = opBox(op) || null; if (drag.b0) { drag.rx = (drag.rx || 0) + mdx; drag.ry = (drag.ry || 0) + mdy; const [sx, sy] = ext.rtProSnap(dlg, drag.b0, drag.rx, drag.ry, e); mdx = sx - (drag.ax || 0); mdy = sy - (drag.ay || 0); drag.ax = sx; drag.ay = sy; } } // 🧲 magnétisme : repères, centre, bords
+                moveOp(op, mdx, mdy); drag.x = x; drag.y = y; drag.moved = true; renderLayer(l); draw(); return; }
             if (!painting) return;
             if (painting.tool === 'shape') { const p = painting.preview; let ex = x, ey = y; if (e.shiftKey) { if (['line', 'arrow'].includes(p.kind)) { const a = Math.round(Math.atan2(y - painting.y0, x - painting.x0) / (Math.PI / 4)) * Math.PI / 4, L = Math.hypot(x - painting.x0, y - painting.y0); ex = painting.x0 + Math.cos(a) * L; ey = painting.y0 + Math.sin(a) * L; } else { const s0 = Math.max(Math.abs(x - painting.x0), Math.abs(y - painting.y0)); ex = painting.x0 + Math.sign(x - painting.x0 || 1) * s0; ey = painting.y0 + Math.sign(y - painting.y0 || 1) * s0; } } p.x2 = ex / pw; p.y2 = ey / ph; draw(); return; }
             if (painting.tool === 'gradient' || painting.tool === 'gradmask') { const g = painting, op = g.op || g.preview, [ex, ey] = e.shiftKey ? snap45(g.x0, g.y0, x, y) : [x, y];
@@ -3670,7 +3685,7 @@
         /* ⤓ Exporter (E3) : l'image retouchée, ou l'avant / après ; une copie peut aller dans les médias */
         const docTitle = () => (dlg.querySelector('[data-rt-name]')?.value || '').trim() || item.title || String(item.filename || 'photo').replace(/\.[a-z0-9]+$/i, '');
         const readyFull = () => { if (mode === 'persp') setMode('adjust'); if (mode === 'crop') endCrop(true); };
-        const exportImage = () => { readyFull(); return ext.rtExportImage({title: st.info?.title || docTitle(), mediaId: item.id || 0, copyTitle: i18n('{layer} (retouchée)', {layer: docTitle()}), png: hasAlpha(), render: () => renderFull(), meta: metaOf}); };
+        const exportImage = () => { readyFull(); return ext.rtExportImage({title: st.info?.title || docTitle(), mediaId: item.id || 0, copyTitle: i18n('{layer} (retouchée)', {layer: docTitle()}), png: hasAlpha(), render: () => renderFull(), meta: metaOf, pro: plusCtx}); };
         const exportBA = () => { readyFull(); return ext.rtBeforeAfterExport({title: docTitle(), mediaId: item.id || 0, pos: curtain?.pos ?? 0.5, vertical: curtain?.vertical !== false, getBefore: () => renderBefore(), getAfter: () => renderFull()}); };
         const tick = () => new Promise(r => setTimeout(r, 30));
         const panel = (cls, html) => { dlg.querySelector('.h-rt-fxpanel')?.remove(); const pn = document.createElement('div'); pn.className = `h-rt-fxpanel h-rt-panel2 ${cls}`; pn.innerHTML = html; $('.h-rt-left').appendChild(pn); return pn; };
@@ -3844,7 +3859,14 @@
             // 🗂 PSD (heritage-psd.js) : les calques de pixels (masque appliqué), du bas vers le haut, et l'image telle qu'on la voit
             activeNode: () => nodeById(activeLayer), maskCanvas: n => rtRenderMask(n.mask, pw, ph, masks), // ✨ affiner le bord (heritage-retouch-bord.js)
             psdLayers: () => drawLayers().map(l => ({name: l.name, canvas: l.mask && !l.maskOff ? rtMasked(layerCanvas(l), l.mask, masks) : layerCanvas(l), opacity: l.opacity ?? 1, visible: l.visible !== false, blend: rtBlend(l)})),
-            composite: () => { const pc = photo(); return renderStack(layers, null, {W: pw, H: ph, layer: l => (typeOf(l) === 'photo' ? pc : layerCanvas(l)), mask: n => (n.maskOff ? null : n.mask)}); }};
+            composite: () => { const pc = photo(); return renderStack(layers, null, {W: pw, H: ph, layer: l => (typeOf(l) === 'photo' ? pc : layerCanvas(l)), mask: n => (n.maskOff ? null : n.mask)}); },
+            // ✨ Retouche pro (heritage-retouche-pro.js) : la scène, la sélection, 🪡 remplir selon le contenu, l'historique, l'état
+            canvas, stage, wrap, fullW: () => img.naturalWidth || img.width || pw, st: () => st, layerCanvas: n => layerCanvas(n), maskById: id => masks.get(id), locked: n => !!n && lockedDeep(n), draw: () => draw(), refreshLayers: () => refreshLayers(),
+            combineSel: (c, how = 'new', label = '') => combine(c, how, label),
+            inpaint: (mc, name, label) => { if (!P() || lockedDeep(P())) return false; const s0 = {tool: 'inpaint', mask: addMask(mc), grain: true}, before = new Uint8ClampedArray(srcData.data); rtReplayStrokes(srcData, [s0], masks); patchToLayer(before, name); refreshLayers(); draw(); commit(label); return true; },
+            snapshot: () => rtClone(snapshot()), histLen: () => history.length,
+            applySnap: (s, label) => { history = history.slice(0, hpos + 1); history.push({label, at: new Date(), snap: rtClone(s)}); restore(history.length - 1); ext.rtProHist?.pack(history, hpos); refreshHistory(); }};
+        ext.rtProBind?.(plusCtx);
         /* ── 🔄 Image → Rotation de l'image (comme Photoshop) : tout le document tourne d'un bloc — chaque calque, masque, sélection,
               texte, forme, calque de réglage, la perspective, le recadrage, la zone de travail ; largeur et hauteur échangées, résolution
               gardée ; une seule étape d'historique. Le moteur (étapes, coordonnées, toiles, Exif) : heritage-retouch-rotation.js ── */
@@ -4228,6 +4250,7 @@
             if (k === 'x') { e.preventDefault(); swapColors(); return; } // X : intervertir les deux couleurs (sur un masque : cacher ↔ montrer)
             if (k === 'd' && !e.shiftKey && !e.altKey) { e.preventDefault(); defaultColors(); return; } // D : noir et blanc (sur un masque : cacher)
             if (k === 'm' && e.shiftKey) { setMode('ellipsesel'); return; }
+            if (!e.altKey && ext.rtProKey?.(dlg, k, e)) { e.preventDefault(); return; } // ✨ K : pot de peinture, ⇧P : plume à courbes (heritage-retouche-pro.js)
             const t = VTOOLS.find(x => x[3] === k); if (t && !e.altKey) { pickTool(t[0]); }
         };
         const onKeyUp = e => { if (e.key === ' ') { spaceDown = false; stage.classList.toggle('is-hand', mode === 'hand'); } };
@@ -4341,6 +4364,7 @@
         function finishOut(c) {
             let out = st.board ? rtCanvasSize(c, st.board) : c;
             if (st.size) { const d = dimsOf(), kx = out.width / d.bw; out = rtResample(out, d.ow * kx, d.oh * kx, st.size.method || 'auto'); }
+            if (st.frame && ext.rtProFrame) out = ext.rtProFrame(out, st.frame); // 🖼️ cadre, passe-partout, légende, filigrane (heritage-retouche-pro.js)
             return out;
         }
         /** la zone de travail dessinée autour de la photo (suit le zoom), et une pastille « taille finale » */

@@ -155,7 +155,7 @@
     function mapView(host, o = {}) {
         const app = A();
         host.innerHTML = `<div class="sv-map" style="height:${Number(o.height) || 300}px" data-ctx-off><div class="sv-map-tiles"></div><svg class="sv-map-svg" xmlns="http://www.w3.org/2000/svg"></svg>
-            <div class="sv-map-zoom"><button type="button" class="icon-button small" data-z="1" aria-label="Rapprocher">＋</button><button type="button" class="icon-button small" data-z="-1" aria-label="Éloigner">−</button><button type="button" class="icon-button small" data-z="0" aria-label="Tout voir">⤢</button></div>
+            <div class="sv-map-zoom"><button type="button" class="icon-button small" data-z="1" aria-label="Rapprocher">＋</button><button type="button" class="icon-button small" data-z="-1" aria-label="Éloigner">−</button><button type="button" class="icon-button small" data-z="0" aria-label="Tout voir">⤢</button>${ext.mapPlanche && o.compare !== false ? `<button type="button" class="icon-button small" data-sv-planche aria-label="${esc(i18n('Comparer'))}" title="${esc(i18n('Plusieurs cartes côte à côte, qui bougent ensemble : une période, un fond, une branche ou ce qu’on montre par case'))}">⊞</button>` : ''}</div>
             ${o.bgPicker !== false && app.mapBackgroundSelectHtml ? `<label class="sv-map-bgsel" title="Fond de la carte">🗺 <select data-sv-mapbg aria-label="Fond de la carte">${app.mapBackgroundSelectHtml(o.bg || defaultBg())}</select></label>` : ''}
             <div class="sv-map-pop" hidden></div></div>`;
         const root = host.firstElementChild, tilesEl = root.querySelector('.sv-map-tiles'), svg = root.querySelector('svg'), pop = root.querySelector('.sv-map-pop');
@@ -200,6 +200,7 @@
         root.querySelector('[data-sv-mapbg]')?.addEventListener('change', e => { bg = e.target.value; saveMapPrefs({bg}); draw(); }); // le fond choisi sert ensuite à toutes les cartes du suivi
         root.addEventListener('click', e => {
             if (e.target.closest('.sv-map-bgsel')) return;
+            if (e.target.closest('[data-sv-planche]')) { ext.mapPlanche?.fromSeries({series, polygons, bg, title: o.title || i18n('Suivi des animaux')}); return; } // ⊞ deux promenades, deux saisons (heritage-cartes-comparer.js)
             const zb = e.target.closest('[data-z]');
             if (zb) { const d = Number(zb.dataset.z); if (!d) fit(); else zoomBy(d, W() / 2, H() / 2); draw(); return; }
             const g = e.target.closest('.sv-map-pt');

@@ -234,7 +234,12 @@
         note: i18n('Note'), photo: i18n('📷 Photo'), remove: i18n('Retirer cette photo'), cote: i18n('Cote'), what: i18n('Ce que c’est'), extra_head: i18n('Cote ajoutée sur place'),
         kept: i18n('✓ Gardé dans ce téléphone à {time}'), nostore: i18n('⚠️ Ce navigateur ne garde rien dans la page : enregistre tes résultats après chaque cote.'),
         nophoto: i18n('⚠️ Ce téléphone ne garde pas les photos dans la page : enregistre tes résultats après chaque cote.'), notimage: i18n('⚠️ Ce fichier n’est pas une image.'),
-        empty: i18n('⚠️ Note au moins un résultat avant d’enregistrer.'), saved: i18n('✓ Fichier « {name} » enregistré : rapporte-le dans l’app (⤒ Rapporter les résultats).'), missing: i18n('Des photos manquaient : elles ne sont pas dans le fichier.')});
+        empty: i18n('⚠️ Note au moins un résultat avant d’enregistrer.'), saved: i18n('✓ Fichier « {name} » enregistré : rapporte-le dans l’app (⤒ Rapporter les résultats).'), missing: i18n('Des photos manquaient : elles ne sont pas dans le fichier.'),
+        // 📸 l'assistant de prise de vue (idées inattendues 3)
+        view: i18n('Vue n°'), page: i18n('Page'), expected: i18n('Vue attendue : {n}'), blurry: i18n('📸 Photo floue : reprends-la avant de tourner la page.'),
+        skipped: i18n('Vue sautée ? {n} vue(s) manquent à partir de la vue {from}.'), same: i18n('Même vue que la précédente ({n}) : doublon ?'), view_short: i18n('vue {n}'), blur_short: i18n('floue'),
+        shot_help: i18n('Avant chaque photo, vérifie le numéro de vue : il avance tout seul. Une photo floue ou une vue sautée est signalée.'),
+        blur_label: i18n('Photo floue :'), blur_off: i18n('ne pas vérifier'), blur_low: i18n('tolérant'), blur_normal: i18n('normal'), blur_high: i18n('exigeant')});
     const download = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000); };
     async function exportDialog(id) {
         let d; try { d = await get('visite', {id}); } catch (e) { return toast(e.message, 'error'); }

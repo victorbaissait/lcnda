@@ -95,7 +95,13 @@
         // deux couches ne partagent jamais le même identifiant
         const seen = new Set(); layers.forEach((l, i) => { while (seen.has(l.id)) l.id = `l${i + 1}${Math.random().toString(36).slice(2, 5)}`; seen.add(l.id); });
         return {v: 1, bg: typeof d.bg === 'string' && /^[a-z0-9_-]{1,40}$/.test(d.bg) ? d.bg : '', legend: d.legend !== false, view: v,
-            time: {from: text(t.from, 60), to: text(t.to, 60), mode: t.mode === 'window' ? 'window' : 'cumul', win: Math.round(clamp(t.win, 1, 200, 10)), secs: Math.round(clamp(t.secs, 3, 120, 12))}, layers};
+            time: {from: text(t.from, 60), to: text(t.to, 60), mode: t.mode === 'window' ? 'window' : 'cumul', win: Math.round(clamp(t.win, 1, 200, 10)), secs: Math.round(clamp(t.secs, 3, 120, 12))}, layers,
+            ...(d.planche && typeof d.planche === 'object' ? {planche: cleanPlanche(d.planche)} : {})};
+    }
+    /** ⊞ la planche de comparaison gardée avec la carte (heritage-cartes-comparer.js ; serveur : mcp_clean_planche) */
+    function cleanPlanche(p) {
+        const cells = (Array.isArray(p.cells) ? p.cells : []).slice(0, 6).map(c => ({v: typeof c?.v === 'string' && /^[\w:.=|%~-]{1,80}$/.test(c.v) ? c.v : '', title: text(c?.title, 80)}));
+        return {n: [2, 3, 4, 6].includes(Number(p.n)) ? Number(p.n) : 2, link: ['all', 'pan', 'none'].includes(p.link) ? p.link : 'all', layout: ['grid', 'big', 'rideau'].includes(p.layout) ? p.layout : 'grid', big: Math.round(clamp(p.big, 0, 5, 0)), cells};
     }
     /** une couche neuve de cette sorte (identifiant libre dans la carte) */
     function newLayer(kind, def) {
@@ -211,5 +217,5 @@
         (def?.layers || []).filter(l => l.visible !== false).forEach(l => (data?.layers || []).find(x => x.id === l.id)?.features.forEach(f => { if (f.g === 'p') add(f.c); else if (f.g === 'l') f.c.forEach(add); else f.c[0].forEach(add); }));
         return b;
     }
-    return {KINDS, KIND, SHAPES, CERT_EVENTS, CERT_IMAGES, FILTERS, has, PALETTE, yearsOf, range, cleanDef, cleanLayer, newLayer, forServer, yearsSpan, atTime, countAt, cluster, shapePath, cone, catColors, legend, toGeoJSON, toLayers, bounds};
+    return {KINDS, KIND, SHAPES, CERT_EVENTS, CERT_IMAGES, FILTERS, has, PALETTE, yearsOf, range, cleanDef, cleanLayer, cleanPlanche, newLayer, forServer, yearsSpan, atTime, countAt, cluster, shapePath, cone, catColors, legend, toGeoJSON, toLayers, bounds};
 });

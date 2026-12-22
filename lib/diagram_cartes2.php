@@ -37,6 +37,7 @@ function dc2_people(PDO $pdo, array $ids): array
             if ($out[$p][$k] === null || ($r['gedcom_tag'] === 'BIRT' || $r['gedcom_tag'] === 'DEAT')) { $out[$p][$k] = (int) $r['y']; }
         }
     }
+    foreach ($out as $id => $p) { $h = dgn_hide($pdo, (int) $id); if ($h !== '') { $out[$id] = [dgn_mask_label($h), '', $p[2], null, null, '']; } } // 🔒 vivants et fiches confidentielles : ni nom, ni années, ni métier
     return $out;
 }
 
@@ -59,6 +60,7 @@ function diagram_cartes2_data(PDO $pdo, array $get): array
 {
     $what = (string) ($get['what'] ?? '');
     if (!in_array($what, DC2_WHAT, true)) { throw new InvalidArgumentException('Demande inconnue.'); }
+    dgn_privacy_query(array_map(static fn($v) => is_scalar($v) ? (string) $v : '', $get)); // 🔒 ?vivants=1 : écouté pour le propriétaire seulement
     $year = static fn($v) => is_scalar($v) && is_numeric($v) && (int) $v >= -3000 && (int) $v <= 3000 ? (int) $v : null;
     $from = $year($get['from'] ?? null); $to = $year($get['to'] ?? null);
     $okYear = static fn($y) => ($from === null || ($y !== null && (int) $y >= $from)) && ($to === null || ($y !== null && (int) $y <= $to));
@@ -117,6 +119,7 @@ function diagram_cartes2_data(PDO $pdo, array $get): array
         $pid = dgn_root($pdo, (int) ($get['person'] ?? 0));
         $s = $pdo->prepare('SELECT id, first_name, last_name, gender FROM persons WHERE id=?'); $s->execute([$pid]); $me = $s->fetch();
         if (!$me) { return ['name' => '', 'steps' => []]; }
+        if (($hMe = dgn_hide($pdo, $pid)) !== '') { return ['id' => $pid, 'name' => dgn_mask_label($hMe), 'gender' => (string) $me['gender'], 'steps' => [], 'masked' => true]; } // 🔒 pas le parcours d'une personne masquée
         $fams = $pdo->prepare('SELECT id, partner1_id, partner2_id FROM families WHERE partner1_id=? OR partner2_id=?'); $fams->execute([$pid, $pid]);
         $partner = [];
         foreach ($fams->fetchAll() as $f) { $partner[(int) $f['id']] = (int) $f['partner1_id'] === $pid ? (int) $f['partner2_id'] : (int) $f['partner1_id']; }
@@ -169,6 +172,7 @@ function diagram_cartes2_data(PDO $pdo, array $get): array
         $rows = [];
         foreach ($pairs as [$gp, $gc, $role]) {
             $a = $P[$gp] ?? null; $b = $P[$gc] ?? null; if (!$a || !$b) { continue; }
+            if (dgn_hide($pdo, $gp) !== '' || dgn_hide($pdo, $gc) !== '') { continue; } // 🔒 un parrain ou un filleul masqué : la paire n'est pas montrée (ni comparée)
             $rows[] = ['gp' => $gp, 'gc' => $gc, 'role' => $role, 'gpFirst' => $a[0], 'gpLast' => $a[1], 'gpYear' => $a[3], 'gpG' => $a[2], 'gcFirst' => $b[0], 'gcLast' => $b[1], 'gcYear' => $b[3], 'gcG' => $b[2], 'rel' => $rel($gp, $gc)];
         }
         return ['rows' => $rows, 'truncated' => count($pairs) >= 3000];

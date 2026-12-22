@@ -40,7 +40,7 @@
         const gs = groupsOf(d, by);
         return `<p class="jp-sum"><b>${esc(head)}</b>${d.left_out ? ` <span class="muted">${esc(T('{n} lignes laissées de côté (personnes vivantes ou confidentielles).', {n: d.left_out}))}</span>` : ''}</p>
             ${d.truncated ? notice('warn', T('Beaucoup de modifications : seules les 5 000 premières sont montrées. Choisis une période plus courte.')) : ''}
-            ${gs.length ? `<div class="page-actions"><button type="button" class="button small" data-jp-print>🖨 ${esc(T('Imprimer / PDF'))}</button><button type="button" class="button small secondary" data-jp-csv>⤓ CSV</button></div>
+            ${gs.length ? `<div class="page-actions"><button type="button" class="button small" data-jp-print>🖨 ${esc(T('Imprimer / PDF'))}</button><button type="button" class="button small secondary" data-jp-csv>⤓ ${esc(T('Exporter en CSV'))}</button></div>
             <div class="jp-groups">${gs.map(g => `<details class="jp-group" open><summary><b>${esc(g.name)}</b> <span class="muted">(${g.rows.length})</span></summary><ul>${lines(g)}</ul></details>`).join('')}</div>`
             : `<p class="empty-line">🕘 ${esc(T('Rien n’a changé pendant cette période.'))}</p>`}`;
     }

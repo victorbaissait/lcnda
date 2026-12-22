@@ -606,7 +606,7 @@
             <div class="dtp-slots dtp-l-${esc(plan.layout || 'big2')}">${(plan.slots || []).map((s, i) => `<div class="dtp-slot" data-dtp-slot="${i}">${s.type === 'saved' ? `<div class="dtp-box" data-dtp-box="${Number(s.id)}"></div>${actionsHtml().replace(/data-dtp-act="/g, `data-dtp-id="${Number(s.id)}" data-dtp-act="`)}` : s.type === 'text' ? `<p>${esc(s.text || '')}</p>` : ''}</div>`).join('')}</div>
             ${plan.next ? `<p class="dtp-next">${esc(plan.next)}</p>` : ''}</div>
             <p class="ly-help">${esc(i18n('Ici les diagrammes sont dessinés en direct. Liés, un clic sur une barre ou une part filtre les autres (ceux qui ont une colonne « Nom ») ; dans l’atelier, ils restent des images liées.'))}</p>
-            <div class="modal-actions"><label class="check-row"><input type="checkbox" data-dtp-link${plan.link ? ' checked' : ''}> ${esc(i18n('🔗 Lier ce diagramme aux autres de la même page'))}</label><span class="spacer"></span><button type="button" class="button secondary" data-x>${esc(i18n('Fermer'))}</button></div>`;
+            <div class="modal-actions"><label class="check-row"><input type="checkbox" data-dtp-link${plan.link ? ' checked' : ''}> ${esc(i18n('🔗 Relier ce diagramme aux autres de la même page'))}</label><span class="spacer"></span><button type="button" class="button secondary" data-x>${esc(i18n('Fermer'))}</button></div>`;
         document.body.appendChild(dlg);
         const draw = async () => {
             for (const box of dlg.querySelectorAll('[data-dtp-box]')) {
@@ -666,7 +666,7 @@
                     <label>${esc(i18n('Phrase-titre'))}<input type="text" data-w="titleText" value="${esc(st.titleText)}" placeholder="${esc(i18n('Vide : une phrase faite avec les chiffres de la base'))}"></label>
                     <label>${esc(i18n('Chiffres clés en haut'))}<select data-w="nk">${opt([0, 1, 2, 3, 4].map(n => [n, String(n)]), st.nk)}</select></label>
                     ${Array.from({length: st.nk}, (_, j) => `<select data-kpi="${j}" aria-label="${esc(i18n('Chiffre clé {n}', {n: String(j + 1)}))}">${opt(Object.entries(KPIS).map(([k, x]) => [k, x.label]), st.kpis[j] || GENERIC_KPIS[j])}</select>`).join('')}
-                    ${lookRow()}<label class="check-row"><input type="checkbox" data-w="link"${st.link ? ' checked' : ''}> ${esc(i18n('🔗 Lier ce diagramme aux autres de la même page'))}</label>${pcLine('Un clic dans un diagramme filtre les autres (affiche vivante)', 'Seulement pour les diagrammes qui ont une colonne « Nom »')}`;
+                    ${lookRow()}<label class="check-row"><input type="checkbox" data-w="link"${st.link ? ' checked' : ''}> ${esc(i18n('🔗 Relier ce diagramme aux autres de la même page'))}</label>${pcLine('Un clic dans un diagramme filtre les autres (affiche vivante)', 'Seulement pour les diagrammes qui ont une colonne « Nom »')}`;
             }
             dlg.innerHTML = `<div class="modal-head"><div><span class="eyebrow">📐 ${esc(i18n('MISE EN PAGE'))}</span><h2>${esc(i18n('🧩 Affiche de données'))}</h2></div><button type="button" class="icon-button" data-x aria-label="${esc(i18n('Fermer'))}">×</button></div>
                 <div class="dtp-body">${body}<p class="muted" data-msg aria-live="polite">${esc(st.busy)}</p></div>

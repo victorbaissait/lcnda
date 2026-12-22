@@ -793,6 +793,7 @@
             ${Object.keys(tools).length ? `<button type="button" class="cl-tb" data-cl-cmd="tools" aria-haspopup="menu">🧰 ${esc(T('Outils'))} ▾</button>` : ''}
             <span class="cl-sp"></span><span class="ui-status cl-status" data-ui-status aria-live="polite"></span>
             <button type="button" class="cl-tb" data-cl-cmd="tovector" title="${esc(T('Ouvrir cette carte dans le Dessin vectoriel, pour la retoucher à la main (calques modifiables)'))}" aria-label="${esc(T('Dessin vectoriel'))}">✏</button>
+            ${ext.mapPlanche ? `<button type="button" class="cl-tb" data-cl-cmd="planche" title="${esc(T('Plusieurs cartes côte à côte, qui bougent ensemble : une période, un fond, une branche ou ce qu’on montre par case'))}">${esc(T('⊞ Comparer'))}</button>` : ''}
             <button type="button" class="cl-tb" data-cl-cmd="export" aria-haspopup="menu">⤓ ${esc(T('Exporter'))} ▾</button>
             ${ro ? '' : `<button type="button" class="cl-tb cl-pri" data-cl-cmd="save" data-shortcut="⌘S">💾 ${esc(T('Enregistrer'))}</button>`}
             <button type="button" class="cl-tb cl-x" data-cl-cmd="close" title="${esc(T('Fermer'))}" aria-label="${esc(T('Fermer'))}">×</button></header>
@@ -1107,6 +1108,7 @@
             if (c === 'addbase') return baseMenu(btn);
             if (c === 'oldmap') return oldMapMenu(btn);
             if (c === 'example') { const x = sample(); sel = (x.layers.find(L => L.type === 'points') || {}).id || sel; return mutate(s => { Object.keys(s).forEach(k => delete s[k]); Object.assign(s, clone(x)); }); }
+            if (c === 'planche') { ext.mapPlanche?.fromCarteLibre(clone(spec), name); return; } // ⊞ Comparer : deux calques, deux styles (heritage-cartes-comparer.js)
             if (c === 'tovector') { if (!ext.carteLibreVector?.send) { A().toast?.(T('Le Dessin vectoriel n’est pas chargé.'), 'error'); return; }
                 return Promise.resolve(id ? save() : null).catch(() => {}).then(() => ext.carteLibreVector.send(clone(spec), {id: id || 0, name: name || spec.title || T('Carte')})).then(() => A().toast?.(T('Ouverte dans le Dessin vectoriel : double-clic sur la carte pour revenir ici ; ce que tu changes ici s’y met à jour.'))).catch(e => A().toast?.(e.message || String(e), 'error')); }
             if (c === 'resetpos') return mutate(s => { ['legend', 'scale', 'north', 'title'].forEach(k => { delete s.deco[k].x; delete s.deco[k].y; }); });

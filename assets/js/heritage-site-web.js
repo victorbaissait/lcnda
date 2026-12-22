@@ -64,7 +64,7 @@
     const ROLES = [['header', 'En-tête', 'site-entete'], ['nav', 'Menu', 'site-menu'], ['main', 'Contenu principal', 'contenu'], ['section', 'Section', 'section'], ['footer', 'Pied de page', 'site-pied'], ['div', 'Carte', 'carte']];
     const NAMES = ['En-tête', 'Menu', 'Bandeau', 'Contenu principal', 'Section', 'Texte', 'Carte', 'Galerie', 'Image', 'Colonne', 'Citation', 'Contact', 'Pied de page', 'Vidéo', 'Son', 'Transcription', 'Dessin', 'Document', 'Diaporama'];
     const HELP = {select: 'Clic : choisir un élément (« Ceci est… ») · double-clic sur un texte : l’écrire · glisse un bloc depuis ＋ Blocs', text: 'Clic dans un texte pour l’écrire · Échap : fini · le code suit tout seul', play: '▶ Ton site comme un visiteur : tes scripts tournent, les liens entre pages marchent'};
-    const KIND_LABEL = {menu: 'Menu (tenu à jour)', person: 'Fiche', tree: 'Arbre', timeline: 'Frise', map: 'Carte', chart: 'Chiffres', photos: 'Photos d’une personne', place: 'Gens d’un lieu', diagram: 'Diagramme'};
+    const KIND_LABEL = {menu: 'Menu (tenu à jour)', person: 'Fiche', tree: 'Arbre', timeline: 'Frise', map: 'Carte', chart: 'Chiffres', photos: 'Photos d’une personne', place: 'Gens d’un lieu', diagram: 'Diagramme', arbrevif: 'Arbre interactif', frisevive: 'Frise interactive', mur: 'Mur des descendants', chiffresvifs: 'Chiffres de la famille', pdf: 'Document PDF'};
     /* 🎨 Styles → Espacements : [sélecteur, propriété, nom, valeur de départ (px), maximum] */
     const SPACING = [['.section', 'padding-block', 'Espace en haut et en bas des sections', 40, 160], ['.conteneur', 'padding-inline', 'Marge des côtés du contenu', 20, 120], ['.colonnes, .galerie', 'gap', 'Espace entre colonnes et photos', 24, 80], ['p', 'margin-bottom', 'Espace sous les paragraphes', 17, 60], ['h1, h2, h3', 'margin-bottom', 'Espace sous les titres', 12, 60], ['.carte', 'padding', 'Espace intérieur des cartes', 20, 80]];
     const MAX_HTML = 2000000;
@@ -117,7 +117,7 @@
         const seen = new Set(['style.css', 'script.js', ...pages.map(pageFile)]);
         const files = (Array.isArray(d.files) ? d.files : []).map(f => { const path = cleanPath(f?.path); return {id: String(f?.id || '').replace(/[^\w-]/g, '').slice(0, 24) || `f${newId().slice(1)}`, path, kind: kindOfExt(extOf(path)), content: String(f?.content ?? ''), pages: Array.isArray(f?.pages) ? f.pages.map(String).slice(0, 200) : []}; })
             .filter(f => f.path && !seen.has(f.path) && seen.add(f.path)).slice(0, 300);
-        return {v: 1, settings: {...b.settings, ...(d.settings || {})}, theme: {...b.theme, ...(d.theme || {})}, css: typeof d.css === 'string' ? d.css : b.css, js: typeof d.js === 'string' ? d.js : '', pages, files, frozen, breakpoints: bps, ...(d.v5a && typeof d.v5a === 'object' && !Array.isArray(d.v5a) ? {v5a: d.v5a} : {})}; // v5a : réglages du site familial complet (heritage-site-web-v5a.js)
+        return {v: 1, settings: {...b.settings, ...(d.settings || {})}, theme: {...b.theme, ...(d.theme || {})}, css: typeof d.css === 'string' ? d.css : b.css, js: typeof d.js === 'string' ? d.js : '', pages, files, frozen, breakpoints: bps, ...(d.v5a && typeof d.v5a === 'object' && !Array.isArray(d.v5a) ? {v5a: d.v5a} : {}), ...(d.avb && typeof d.avb === 'object' && !Array.isArray(d.avb) ? {avb: d.avb} : {}), ...(d.avA && typeof d.avA === 'object' && !Array.isArray(d.avA) ? {avA: d.avA} : {})}; // v5a : réglages du site familial complet (heritage-site-web-v5a.js)
     }
 
     /* ═════ 🗺 Les cartes sur leur fond ═════ */
@@ -221,7 +221,9 @@
                             <div class="segmented sw-devices" role="tablist" aria-label="Taille de l’écran" data-sw-devices></div>
                             <span class="spacer"></span>
                             <button type="button" class="button small secondary" data-sw-cmd="compat" title="🧭 Navigateurs : ce qui pourrait ne pas marcher sur Safari, Firefox, un vieux téléphone… et imiter un navigateur" aria-label="Navigateurs">🧭</button>
+                            ${ext.siteAvance ? `<button type="button" class="button small secondary" data-sw-cmd="avA" title="${esc(i18n('Site avancé : thèmes, clair/sombre, fil d’Ariane, plan du site, modèles de pages, visionneuse, images légères, verrou des pages, sous-sites par branche'))}">${esc(i18n('✨ Avancé'))}</button>` : ''}
                             ${ext.siteV5a ? `<button type="button" class="button small secondary" data-sw-cmd="v5a" title="${esc(i18n('Site familial complet : pages de toutes les personnes, index des noms, recherche, sitemap, verrou, mentions légales, langues, actualités, QR code'))}">${esc(i18n('🌳 Familial'))}</button>` : ''}
+                            ${ext.siteAvb ? `<button type="button" class="button small secondary" data-sw-cmd="avb-audit" title="${esc(i18n('♿ Accessibilité : contrastes, textes des images, titres, liens vagues, petits textes — chacun avec « corriger »'))}" aria-label="${esc(i18n('Accessibilité'))}">♿</button><button type="button" class="button small secondary" data-sw-cmd="avb" title="${esc(i18n('Diffusion et qualité : liens, moteurs, langues, hors ligne, visiteurs, auteurs, présentation, livre, nom de domaine'))}">${esc(i18n('🚀 Diffusion'))}</button>` : ''}
                             <button type="button" class="button small secondary" data-sw-cmd="publish" title="Mettre le site en ligne : Netlify, GitHub Pages ou ton hébergement (FTP sécurisé)">📤 Publier</button>
                             <button type="button" class="button small secondary" data-sw-cmd="browser" title="Ouvrir cette page dans un onglet du navigateur, comme un visiteur (isolée de l’app)">↗ Aperçu</button>
                         </div>
@@ -281,7 +283,7 @@
             return {
                 Fichier: () => [{icon: '＋', label: 'Nouveau site…', run: () => chooseTemplate(this.ctx)}, {icon: '📂', label: 'Ouvrir un dossier…', run: () => importFolder(this.ctx)}, {icon: '⤒', label: 'Importer un site (.zip)…', run: () => importZip(this.ctx)}, {icon: '🗂', label: 'Mes sites…', run: () => this.sitesMenu(this.$('[data-sw-sites]') || this.$('.ui-topbar'))}, {icon: '💾', label: 'Enregistrer', shortcut: '⌘S', run: () => this.save()}, {icon: '⧉', label: 'Enregistrer une copie…', run: () => this.saveAs()},
                     {icon: '🕘', label: 'Enregistrer comme nouvelle version', run: () => this.saveVersion()}, {icon: '🕘', label: 'Versions…', run: () => this.versions()}, '-',
-                    {icon: '⤓', label: 'Exporter…', run: () => this.exportDialog()}, ...(ext.siteV5a ? [{icon: '🌳', label: 'Site familial complet…', run: () => ext.siteV5a.open(this)}] : []), {icon: '📤', label: 'Publier en ligne…', run: () => this.publishDialog()}, {icon: '↗', label: 'Ouvrir l’aperçu dans le navigateur', run: () => this.openBrowser()}, '-', {icon: '×', label: 'Fermer', run: () => this.close()}],
+                    {icon: '⤓', label: 'Exporter…', run: () => this.exportDialog()}, ...(ext.siteV5a ? [{icon: '🌳', label: 'Site familial complet…', run: () => ext.siteV5a.open(this)}] : []), ...(ext.siteAvance ? [{icon: '✨', label: 'Site avancé…', run: () => ext.siteAvance.open(this)}] : []), ...(ext.siteAvb ? [{icon: '🚀', label: 'Diffusion et qualité…', run: () => ext.siteAvb.open(this)}, {icon: '📕', label: 'Le site en livre…', run: () => ext.siteAvb.open(this, 'livre')}, {icon: '♿', label: 'Accessibilité…', run: () => ext.siteAvb.audit(this)}] : []), {icon: '📤', label: 'Publier en ligne…', run: () => this.publishDialog()}, {icon: '↗', label: 'Ouvrir l’aperçu dans le navigateur', run: () => this.openBrowser()}, '-', {icon: '×', label: 'Fermer', run: () => this.close()}],
                 Édition: () => [{icon: '↶', label: 'Annuler', shortcut: '⌘Z', disabled: !this.hist.canUndo(), run: () => this.undo()}, {icon: '↷', label: 'Rétablir', shortcut: '⇧⌘Z', disabled: !this.hist.canRedo(), run: () => this.redo()}, '-',
                     {icon: '↑', label: 'Monter l’élément', disabled: !this.sel, run: () => this.move(-1)}, {icon: '↓', label: 'Descendre l’élément', disabled: !this.sel, run: () => this.move(1)}, {icon: '⧉', label: 'Dupliquer l’élément', disabled: !this.sel, run: () => this.duplicate()},
                     {icon: '</>', label: 'Voir l’élément dans le code', disabled: !this.sel, run: () => this.revealInCode(true)}, {icon: '🔎', label: 'Chercher dans tout le site…', shortcut: '⇧⌘F', run: () => this.searchAll()}, '-', {icon: '🗑', label: 'Supprimer l’élément', danger: true, disabled: !this.sel, run: () => this.remove()}],
@@ -317,7 +319,10 @@
                 if (c.swCmd === 'export') return this.exportDialog();
                 if (c.swCmd === 'browser') return this.openBrowser();
                 if (c.swCmd === 'publish') return this.publishDialog();
+                if (c.swCmd === 'avA') return ext.siteAvance?.open(this); // ✨ heritage-site-web-avance.js
                 if (c.swCmd === 'v5a') return ext.siteV5a?.open(this); // 🌳 heritage-site-web-v5a.js
+                if (c.swCmd === 'avb') return ext.siteAvb?.open(this); // 🚀 heritage-site-web-avb.js
+                if (c.swCmd === 'avb-audit') return ext.siteAvb?.audit(this); // ♿ heritage-site-web-avb.js
                 if (c.swCmd === 'compat') return this.compatDialog();
                 if (c.swMode) return this.setMode(c.swMode);
                 if (c.swLeft) { const pane = this.$('[data-sw-leftpane]'); if (b.closest('.sw-rail') && this.left === c.swLeft && !pane.hidden) return this.togglePane('left', false); this.left = c.swLeft; setPref('left', this.left); this.paintLeft(); return this.togglePane('left', true); }
@@ -411,6 +416,7 @@
             doc.querySelectorAll('[data-lc-block]').forEach(el => {
                 const a = k.blockAttrs(el);
                 if (a.kind === 'menu') { el.innerHTML = `<ul class="lc-menu-list">${this.site.pages.map(p => `<li><a href="${esc(pageFile(p))}"${p === this.page() ? ' aria-current="page"' : ''}>${esc(p.name)}</a></li>`).join('')}</ul>`; return; }
+                if (ext.siteAvance?.fill?.(this, el, a)) return; // ✨ 📄 un PDF : ses pages gardées dans le site
                 if (a.kind === 'diagram') { const fz = this.site.frozen[`diagram:${Number(a.diagram) || 0}`]; if (typeof fz === 'string' && fz) el.innerHTML = `<figure class="lc-diagramme">${fz}</figure>`; else { el.innerHTML = '<p class="lc-note">⏳ Je dessine le diagramme…</p>'; this.freezeDiagram(Number(a.diagram) || 0); } return; }
                 if (a.kind === 'map' && a.fond && a.fond !== 'svg') { const mk = mapKey(a), fz = this.site.frozen[mk], pts = this.mapPts.get(ptsKey(a));
                     if (fz?.img && pts) { const live = String(a.vive) === '1' && fz.view ? (this.liveFonds[a.fond] || this.liveFonds.osm) : null;
@@ -473,6 +479,7 @@
         pruneFrozen() {
             const k = K(), used = new Set();
             this.site.pages.forEach(p => k.parse(p.html).querySelectorAll('[data-lc-block="diagram"], [data-lc-block="map"]').forEach(el => { const a = k.blockAttrs(el); used.add(a.kind === 'diagram' ? `diagram:${Number(a.diagram) || 0}` : mapKey(a)); }));
+            ext.siteAvance?.usedFrozen?.(this).forEach(key => used.add(key)); // ✨ les pages des PDF (pdf:…)
             Object.keys(this.site.frozen).forEach(key => { if (!used.has(key)) delete this.site.frozen[key]; });
         }
         async fetchBlocks(list) {
@@ -494,7 +501,7 @@
             css = inlineImages([css, ...this.filesFor('css').map(f => `/* ${f.path} */\n${f.content}`)].join('\n'), this.site.files);
             return css.replace(/url\(\s*(["']?)media\//gi, `url($1${base}`);
         }
-        themeFull() { return `${themeCss(this.site.theme)}\n${this.blocksCss}\n${cadreCss(this.site)}`; }
+        themeFull() { return `${themeCss(this.site.theme)}\n${this.blocksCss}\n${cadreCss(this.site)}${ext.siteAvance ? `\n${ext.siteAvance.previewCss(this.site)}` : ''}`; }
         /** 🖌 le cadre du bloc choisi (data-cadre) ; « Pour tous les blocs » : celui du site (theme.cadre) ; ↶ par l'historique de l'éditeur */
         cadreEdit(anchor) {
             const C = window.LCNDA_EXT?.cadres, s = this.sel; if (!C || !s?.block || this.isPhp()) return;
@@ -534,7 +541,7 @@
             const out = `<!doctype html><html lang="${esc(this.site.settings.lang || 'fr')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="${esc(csp)}">`
                 + (this.imitate && ext.siteCompat ? `<script data-lcb${NS}>try{Object.defineProperty(navigator,'userAgent',{get:function(){return ${JSON.stringify(ext.siteCompat.ua(this.imitate)).replace(/</g, '\\u003c')};}});}catch(e){}<\/script>` : '')
                 + `<style id="lcb-theme">${safe(this.themeFull())}</style><style id="lcb-user">${safe(this.cssFor())}</style><style id="lcb-bridge">${k.BRIDGE_CSS}</style></head><body>${this.fillBlocks(this.pageSrc())}`
-                + `<script data-lcb${NS}>${k.BRIDGE}<\/script>${this.carteJs ? `<script data-lcb${NS}>${safe(this.carteJs)}<\/script>` : ''}${play && this.diapoJs ? `<script data-lcb${NS}>${safe(this.diapoJs)}<\/script>` : ''}${play ? `<script data-lcb${NS}>${k.CONSOLE_HOOK || ''}<\/script>` : ''}`;
+                + `<script data-lcb${NS}>${k.BRIDGE}<\/script>${this.carteJs ? `<script data-lcb${NS}>${safe(this.carteJs)}<\/script>` : ''}${play && this.diapoJs ? `<script data-lcb${NS}>${safe(this.diapoJs)}<\/script>` : ''}${play && ext.siteAvance ? `<script data-lcb${NS}>${safe(ext.siteAvance.playJs(this.site))}<\/script>` : ''}${play ? `<script data-lcb${NS}>${k.CONSOLE_HOOK || ''}<\/script>` : ''}`;
             // 🧾 la console : où commence chacun de tes scripts dans la page de l'aperçu (une erreur « ligne 40 » → script.js ligne 3)
             let all = out; this.consoleMap = [];
             users.forEach(([key, x]) => { const tag = `<script data-lcb${NS}>`, body = safe(x); this.consoleMap.push({key, start: all.length + tag.length, end: all.length + tag.length + body.length}); all += `${tag}${body}<\/script>`; });
@@ -956,6 +963,7 @@
         /* ── les champs (panneaux de gauche et de droite) ── */
         fieldInput(e, final) {
             const t = e.target; if (!this.dlg.contains(t)) return;
+            if (ext.siteAvance?.gridField?.(this, t, final)) return; // ✨ 🧱 la grille
             if (t.dataset.swTh) { const k2 = t.dataset.swTh; this.site.theme[k2] = t.type === 'range' ? Number(t.value) : t.value; this.changed(final); this.pushCss(); return; }
             if (t.dataset.swSp) { const [sel, prop] = t.dataset.swSp.split('|'), sc = this.spScreen || 'all'; this.setSiteDecl(sel, prop, `${t.value}px`, sc === 'all' ? null : this.bp(sc).query, final); const o = t.nextElementSibling; if (o) o.textContent = `${t.value} px`; if (final) this.paintLeft(); return; }
             if (t.matches('[data-sw-pext]') && final) return this.setPageFile(this.page(), this.page().slug, t.value === 'php' ? 'php' : 'html');
@@ -1249,7 +1257,7 @@
                 return U.panelSection({title: i18n('🌳 Bloc de la généalogie : {what}', {what: i18n(KIND_LABEL[s.block] || s.block)}), key: 'sw-block', open: true, body: `<div class="form-grid one-column sw-form">${opts.join('')}</div><p class="sw-hint">Rempli avec ta base, figé à l’export, sans personne vivante ni fiche confidentielle.</p>`});
             };
             const av = s.tag === 'video' ? ['video', i18n('Vidéo'), i18n('🎬 Changer la vidéo…')] : s.tag === 'audio' ? ['audio', i18n('Son'), i18n('🎧 Changer le son…')] : null;
-            const content = this.cdgPanel(s) + (av ? U.panelSection({title: av[1], key: 'sw-av', open: true, body: `<div class="form-grid one-column sw-form"><button type="button" class="button small secondary" data-sw-act="av-change" data-v="${av[0]}">${esc(av[2])}</button><p class="sw-hint">${esc(i18n('Le fichier part avec le site (dossier medias/) à l’export et à la publication.'))}</p></div>`})
+            const content = this.cdgPanel(s) + (ext.siteAvance?.panelHtml?.(this, s) || '') + (av ? U.panelSection({title: av[1], key: 'sw-av', open: true, body: `<div class="form-grid one-column sw-form"><button type="button" class="button small secondary" data-sw-act="av-change" data-v="${av[0]}">${esc(av[2])}</button><p class="sw-hint">${esc(i18n('Le fichier part avec le site (dossier medias/) à l’export et à la publication.'))}</p></div>`})
                 : s.tag === 'img' ? U.panelSection({title: 'Image', key: 'sw-img', open: true, body: `<div class="form-grid one-column sw-form"><button type="button" class="button small secondary" data-sw-act="image">🖼 Changer l’image…</button><label>${i18n('Texte de remplacement (pour qui ne voit pas l’image)')}<input type="text" data-sw-at="alt" value="${esc(s.alt)}" maxlength="200"></label></div>`})
                 : s.tag === 'a' ? U.panelSection({title: 'Lien', key: 'sw-link', open: true, body: `<div class="form-grid one-column sw-form"><label>${i18n('Adresse')}<input type="text" data-sw-at="href" value="${esc(s.href)}" placeholder="page.html, https://…, mailto:…" maxlength="300"></label><div class="sw-chips">${this.site.pages.map(p => `<button type="button" class="sw-chip" data-sw-act="link" data-v="${esc(pageFile(p))}">📄 ${esc(p.name)}</button>`).join('')}</div></div>`}) : '');
             pane.innerHTML = `<div class="sw-this"><button type="button" class="sw-pane-x sw-pane-x-r" data-sw-toggle="panel" title="Cacher ce panneau (la languette sur le bord, ou ◨, le remet)" aria-label="Cacher le panneau Ceci est">⇥</button><small>${i18n('Ceci est')}</small><b data-i18n-off>${esc(s.name || (s.block ? i18n(KIND_LABEL[s.block]) : '') || s.tag)}</b><code>${esc(this.label(s))}</code>${s.text ? `<span class="sw-this-txt" data-i18n-off>« ${esc(s.text.slice(0, 70))}${s.text.length > 70 ? '…' : ''} »</span>` : ''}${this.htmlRefLine(s.tag)}</div>
@@ -1309,6 +1317,7 @@
         async panelAction(act, b) {
             const s = this.sel; if (!s) return;
             if (act === 'cdg-edit' || act === 'cdg-layout') return this.cdgAction(act);
+            if (act.startsWith('avA-')) return ext.siteAvance?.panelAction?.(this, act, b); // ✨ grille, blocs avancés
             if (act === 'up') return this.move(-1); if (act === 'down') return this.move(1); if (act === 'dup') return this.duplicate(); if (act === 'del') return this.remove();
             if (act === 'code') return this.revealInCode(true);
             if (act === 'cadre') return this.cadreEdit(b);
@@ -1759,7 +1768,7 @@
             const C = CODE(), m = this.code?.view ? this.code.view.state.selection.main : null;
             const q0 = initial ?? (m && !m.empty ? this.code.view.state.sliceDoc(m.from, m.to) : '');
             const opts = {cs: false, word: false, regex: false};
-            ext.openDialog({eyebrow: i18n('MON SITE WEB'), title: i18n('🔎 Chercher dans tout le site'), wide: true, submitLabel: i18n('Fermer'),
+            ext.openDialog({eyebrow: i18n('MON SITE WEB'), title: i18n('🔍 Chercher dans tout le site'), wide: true, submitLabel: i18n('Fermer'),
                 body: `<div class="form-grid one-column"><label>${esc(i18n('Chercher'))}<input type="search" data-sall-q spellcheck="false" autocomplete="off" value="${esc(String(q0).includes('\n') ? '' : String(q0).slice(0, 200))}"></label>${this.code?.el.classList.contains('is-readonly') ? '' : `<label>${esc(i18n('Remplacer par'))}<input type="text" data-sall-r spellcheck="false" autocomplete="off"></label>`}</div>
                     <div class="sw-sall-opts">${[['cs', 'Majuscules et minuscules'], ['word', 'Mot entier'], ['regex', 'Expression régulière']].map(([k, l]) => `<label class="ui-toggle"><input type="checkbox" data-sall-o="${k}"><i></i>${esc(i18n(l))}</label>`).join('')}<span class="spacer"></span>${this.code?.el.classList.contains('is-readonly') ? '' : `<button type="button" class="button small" data-sall-all>${esc(i18n('⇄ Tout remplacer'))}</button>`}</div>
                     <p class="sw-hint" data-sall-sum aria-live="polite"></p><div class="sw-sall-res" data-sall-res></div>`,
@@ -1890,9 +1899,9 @@
         async publishDialog() {
             if (!await this.ensureSaved()) return;
             let st; try { st = await api('website_publish_state', {id: this.id}); } catch (e) { return toast(e.message, 'error'); }
-            const U = UI(), last = ['netlify', 'github', 'ftps'].includes(pref('publish', '')) ? pref('publish', '') : (st.site.last || 'netlify');
+            const U = UI(), last = ['netlify', 'github', 'ftps', 'webdav', 'sftp'].includes(pref('publish', '')) ? pref('publish', '') : (st.site.last || 'netlify');
             const kept = has => (has ? 'Jeton gardé sur cet ordinateur (laisse vide pour le garder)' : 'Colle ton jeton ici');
-            const tabs = [['netlify', 'Netlify'], ['github', 'GitHub Pages'], ...(st.ftps.available ? [['ftps', 'FTP sécurisé']] : [])];
+            const tabs = [['netlify', 'Netlify'], ['github', 'GitHub Pages'], ...(st.ftps.available ? [['ftps', 'FTP sécurisé']] : []), ...(ext.siteAvb?.pubTabs?.(st) || [])]; // 🗄️ WebDAV, SFTP : heritage-site-web-avb.js
             const where = st.site.netlify_url || st.site.github_url ? `<p class="sw-hint">${i18n('Déjà en ligne :')} ${[st.site.netlify_url, st.site.github_url].filter(Boolean).map(u => `${window.LCNDA_UI.extLink(u, u)}`).join(' · ')}</p>` : '';
             const body = `${U.notice('info', 'Ton site est envoyé tel qu’à l’export (.zip) : sans personne vivante ni fiche confidentielle. Le jeton ou le mot de passe reste sur cet ordinateur : il n’est jamais montré, ni mis dans une sauvegarde ou dans le site.')}${where}
                 <div class="segmented sw-pubtabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" data-pub-tab="${k}">${esc(l)}</button>`).join('')}</div>
@@ -1907,12 +1916,14 @@
                     <label>${i18n('Identifiant')}<input type="text" name="user" maxlength="120" spellcheck="false" autocomplete="off" value="${esc(st.ftps.user)}"></label>
                     <label>${i18n('Mot de passe')}<input type="password" name="pass" autocomplete="off" placeholder="${st.ftps.has_password ? 'Gardé sur cet ordinateur (laisse vide pour le garder)' : ''}"></label>
                     <label>${i18n('Dossier du site sur le serveur')}<input type="text" name="dir" maxlength="200" spellcheck="false" value="${esc(st.ftps.dir || '/www/')}"></label>${st.ftps.has ? '<button type="button" class="button small secondary" data-pub-forget="ftps">× Oublier cet accès FTP</button>' : ''}</div>` : '<p class="sw-hint">FTP sécurisé : pas disponible avec le PHP de cet ordinateur.</p>'}
+                ${ext.siteAvb?.pubPanes?.(st, this) || ''}
                 <div data-pub-out></div>`;
             let tab = last;
             ext.openDialog({eyebrow: 'MON SITE WEB', title: '📤 Publier en ligne', wide: true, submitLabel: '📤 Publier le site', body,
                 onOpen: d => {
                     const show = t => { tab = t; d.querySelectorAll('[data-pub-tab]').forEach(b => b.classList.toggle('is-active', b.dataset.pubTab === t)); d.querySelectorAll('[data-pub-pane]').forEach(p => { p.hidden = p.dataset.pubPane !== t; }); };
                     show(tabs.some(([k]) => k === tab) ? tab : 'netlify');
+                    ext.siteAvb?.pubOpen?.(d, st, this); // 🔁 journal, ↶ publication d'avant, 🌐 nom de domaine
                     d.addEventListener('click', async e => {
                         const t = e.target.closest('[data-pub-tab]'); if (t) { e.preventDefault(); show(t.dataset.pubTab); setPref('publish', t.dataset.pubTab); return; }
                         if (e.target.closest('[data-sw-ffhelp]')) { e.preventDefault(); ffHelp(); return; } // 🎬 🎧 installer FFmpeg (vidéos et sons avec leurs infos cachées)
@@ -1932,14 +1943,16 @@
                         if (!v('pass') && !st.ftps.has_password) return U.fail(form.elements.pass, '⛔ Donne le mot de passe FTP.');
                         Object.assign(body2, {host: v('host'), port: Number(v('port')) || 21, user: v('user'), pass: v('pass'), dir: v('dir') || '/'});
                     }
+                    if (ext.siteAvb?.pubBody && ext.siteAvb.pubBody(tab, form, st, body2) === false) return false; // 🗄️ WebDAV, SFTP
                     setPref('publish', tab);
                     out.innerHTML = U.spinner ? U.spinner('J’envoie le site…') : '…';
                     try {
                         const r = await post('website_publish', body2), res = r.result || r;
-                        ['token_netlify', 'token_github', 'pass'].forEach(n => { if (form.elements[n]) form.elements[n].value = ''; });
+                        ['token_netlify', 'token_github', 'pass', 'dav_pass', 'sftp_key'].forEach(n => { if (form.elements[n]) form.elements[n].value = ''; });
                         const avWarn = res.av_note ? U.notice('warn', i18n(res.av_note)) + (!res.av_ffmpeg && ffHelpOk() ? `<p>${ffHelpButton()}</p>` : '') : ''; // 🎬 🎧 vidéos et sons partis avec leurs infos cachées
                         out.innerHTML = avWarn + U.notice('ok', res.url ? i18n('Ton site est en ligne ({n} fichiers). Il peut falloir une minute avant qu’il s’affiche.', {n: res.files}) : i18n('Ton site est envoyé ({n} fichiers).', {n: res.files})) + (res.url ? `<p><a class="button small" href="${esc(res.url)}" target="_blank" rel="noopener noreferrer">${i18n('↗ Ouvrir {url}', {url: esc(res.url)})}</a></p>` : '');
                         const cancel = form.querySelector('.modal-actions [data-h-close]'); if (cancel) cancel.textContent = i18n('Fermer');
+                        ext.siteAvb?.pubDone?.(form, res, this); // 🔁 envoyés, inchangés, effacés ; le journal
                         toast('📤 Site publié.', 'success');
                     } catch (e) {
                         out.innerHTML = U.notice('error', e.message);

@@ -381,8 +381,16 @@
     let JOBS = null;
     const waterJobs = () => (JOBS ||= fetch('assets/data/metiers-sites.json', {credentials: 'same-origin'}).then(r => (r.ok ? r.json() : {})).then(j => (Array.isArray(j?.river_jobs) ? j.river_jobs : [])).catch(() => []));
     const tagKind = t => (/^(BIRT|CHR|BAPM)$/.test(t) ? 'b' : /^(MARR|MARB|MARC|ENGA)$/.test(t) ? 'm' : /^(DEAT|BURI|CREM)$/.test(t) ? 'd' : '');
-    async function famRows() {
-        const r = await A().api('cartes_plus7', {what: 'events', ev: 'births,marriages,deaths'}); if (r?.error) throw new Error(r.error);
+    // « Graphique » (heritage-diagram-graphique.js) : des points de départ tout prêts qui règlent ces deux choix
+    const FB_EV = [['births,marriages,deaths', 'Naissances, mariages et décès'], ['births', 'Naissances seulement'], ['marriages', 'Mariages seulement'], ['deaths', 'Décès seulement']];
+    const presets = () => { const G = ext.diagramGraphique; if (G?.PANELS && !G.PANELS[KIND]) G.PANELS[KIND] = [
+        [i18n('Toute la famille au bord de l’eau, avec les métiers de l’eau'), {'[data-fb-ev]': 'births,marriages,deaths', '[data-fb-jobs]': true}],
+        [i18n('Où la famille est née, sans les métiers'), {'[data-fb-ev]': 'births', '[data-fb-jobs]': false}],
+        [i18n('Où la famille s’est mariée'), {'[data-fb-ev]': 'marriages', '[data-fb-jobs]': false}],
+        [i18n('Où la famille est morte, avec les métiers de l’eau'), {'[data-fb-ev]': 'deaths', '[data-fb-jobs]': true}]]; };
+    async function famRows(ev = 'births,marriages,deaths') {
+        if (!FB_EV.some(([v]) => v === ev)) ev = FB_EV[0][0];
+        const r = await A().api('cartes_plus7', {what: 'events', ev}); if (r?.error) throw new Error(r.error);
         const by = new Map();
         (r.rows || []).forEach(([, plc, , tag]) => { const p = r.places?.[plc], kd = tagKind(String(tag)); if (!kd || !p || !Number.isFinite(Number(p[2])) || !Number.isFinite(Number(p[3]))) return;
             const e = by.get(plc) || {name: String(p[0] || '').slice(0, 80), lat: Math.round(Number(p[2]) * 1e4) / 1e4, lon: Math.round(Number(p[3]) * 1e4) / 1e4, b: 0, m: 0, d: 0}; e[kd]++; by.set(plc, e); });
@@ -399,9 +407,12 @@
     }
     const fromApp = {
         html: () => `<div class="h-dg-app cq-app fb-app"><h4>🌊 ${esc(i18n('Ma famille au bord de l’eau'))}</h4><p class="muted">${esc(i18n('Les lieux des naissances, mariages et décès, et les métiers de l’eau trouvés dans les professions. Rien ne part sur Internet ; jamais un vivant ni une fiche confidentielle.'))}</p>
-            <div class="c2-form"><button type="button" class="button small" data-cq-go>${esc(i18n('Prendre ces données'))}</button><p class="muted cq-hint">${esc(i18n('Rien n’est pris tant que tu ne cliques pas.'))}</p><p class="c2-msg" data-cq-msg role="status"></p></div></div>`,
+            <div class="c2-form"><label>${esc(i18n('Lieux de la famille'))}<select data-fb-ev>${FB_EV.map(([v, l]) => `<option value="${v}">${esc(i18n(l))}</option>`).join('')}</select></label>
+            <label class="ui-check"><input type="checkbox" data-fb-jobs checked> ${esc(i18n('🚣 Les métiers de l’eau'))}</label>
+            <button type="button" class="button small" data-cq-go>${esc(i18n('Prendre ces données'))}</button><p class="muted cq-hint">${esc(i18n('Rien n’est pris tant que tu ne cliques pas.'))}</p><p class="c2-msg" data-cq-msg role="status"></p></div></div>`,
         bind: (box, io) => bindGo(box, async () => {
-            const [fam, jobs] = await Promise.all([famRows(), jobRows().catch(() => [])]);
+            const ev = box.querySelector('[data-fb-ev]')?.value || FB_EV[0][0], wantJobs = box.querySelector('[data-fb-jobs]')?.checked !== false;
+            const [fam, jobs] = await Promise.all([famRows(ev), wantJobs ? jobRows().catch(() => []) : []]);
             if (!fam.length) throw new Error(i18n('Aucun lieu avec une position pour ce choix.'));
             const s = io.spec(); s.fam = fam; s.jobs = jobs; io.apply(s);
             return `${pl(fam.length, 'lieu', 'lieux')} · ${pl(jobs.length, 'métier de l’eau', 'métiers de l’eau')}`;
@@ -448,6 +459,7 @@
     P2.add(KIND, {icon: '🌊', label: 'Fleuves et bassins', render: GC.remember(fleuves), noLegend: true, resolve, afterDraw, multi: false, multiWhy: 'Une seule carte des rivières à la fois.',
         grids: [{key: 'fam', label: 'Les lieux de la famille', cols: [C('name', 'Lieu'), C('lat', 'Latitude', 'number', {ph: '44.85'}), C('lon', 'Longitude', 'number', {ph: '0.48'}), C('b', 'Naissances', 'number'), C('m', 'Mariages', 'number'), C('d', 'Décès', 'number')]}],
         options: OPTIONS, sample, fromApp, describe: spec => i18n('Fleuves et bassins : {n}.', {n: pl(famOf(spec).length, 'lieu de la famille', 'lieux de la famille')})});
+    presets(); if (typeof document !== 'undefined' && document.readyState !== 'complete') document.addEventListener?.('DOMContentLoaded', presets);
 
     /* ═════════ 🗺 Carte libre : le calque « 🌊 Fleuves et bassins » (lignes colorées par bassin, épaisseur selon la taille) ═════════ */
     const SOURCE_KEY = 'fleuves_bassins';

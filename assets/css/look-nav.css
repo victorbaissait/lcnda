@@ -1,0 +1,114 @@
+/* ✨ Réglages › Look et Navigation (assets/js/app-look-nav.js ; maquette docs/design/look-navigation-bilan.html)
+   Traits noirs nets, coins carrés, ombre bleue décalée ; rien ne déborde à 390 px. */
+
+/* ═════ Les pastilles « Nouveau », « Déplacé ici », « Fusionné », « Plus clair », « Inchangé » ═════ */
+.lnv-tag { display: inline-block; vertical-align: middle; font-size: 11px; font-weight: 800; line-height: 1.5; padding: 0 6px; border: 2px solid var(--ink, #111); border-radius: 0; background: var(--white, #fff); color: var(--ink, #111); white-space: nowrap; letter-spacing: .02em; }
+.lnv-tag.is-new { background: #fff4c2; }
+.lnv-tag.is-mov { background: #dcecff; }
+.lnv-tag.is-fus { background: #e7dcff; }
+.lnv-tag.is-ren { background: #dcf5e3; }
+.lnv-tag.is-same { background: transparent; color: var(--muted, #555); }
+:root[data-theme="dark"] .lnv-tag { border-color: #e8e8e8; color: #111; }
+:root[data-theme="dark"] .lnv-tag.is-same { color: #ddd; }
+
+/* ═════ Les cartes ajoutées ═════ */
+.lnv-card { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.lnv-card h3 { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.lnv-why { margin: 4px 0 10px; padding: 6px 10px; border-left: 4px solid var(--blue, #0066cc); background: var(--blue-soft, #eef4ff); font-size: 13.5px; overflow-wrap: anywhere; }
+:root[data-theme="dark"] .lnv-why { background: rgba(80, 140, 255, .12); }
+.lnv-radios { display: grid; gap: 4px; margin: 4px 0 10px; }
+.lnv-row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; margin: 6px 0; min-width: 0; }
+.lnv-field { display: flex; flex-direction: column; gap: 3px; font-weight: 700; font-size: 13.5px; min-width: 0; max-width: 100%; }
+.lnv-field select, .lnv-field input[type=text], .lnv-field input[type=search] { max-width: 100%; min-width: 0; }
+.lnv-small { font-size: 12.5px; }
+.lnv-sample { padding: 8px 10px; border: 2px solid var(--ink, #111); background: var(--white, #fff); overflow-wrap: anywhere; }
+:root[data-theme="dark"] .lnv-sample { background: #1d1d1d; border-color: #e8e8e8; }
+.lnv-list { display: grid; gap: 4px; margin: 6px 0; }
+.lnv-li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; padding: 6px 8px; border: 2px solid var(--ink, #111); background: var(--white, #fff); min-width: 0; }
+.lnv-li > span { flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; }
+:root[data-theme="dark"] .lnv-li { background: #1d1d1d; border-color: #e8e8e8; }
+.lnv-saverow { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin: 6px 0; }
+.lnv-ico-demo { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; border: 2px solid var(--ink, #111); background: var(--white, #fff); }
+.lnv-ico-demo svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+:root[data-theme="dark"] .lnv-ico-demo { background: #1d1d1d; border-color: #e8e8e8; }
+.lnv-underline { margin: 0 0 10px; padding: 8px 10px; border: 2px solid var(--ink, #111); box-shadow: 3px 3px 0 var(--blue, #0066cc); }
+.lnv-inline { margin: 6px 0 10px; }
+.a11y-font-moved { margin: 6px 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.a11y-shortcuts { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.a11y-shortcuts .button { white-space: normal; text-align: left; max-width: 100%; }
+.lc-ss-again { margin: 14px 0 6px; }
+
+/* ═════ Les pages « ✓ Les 25 changements » et « 🧾 Où est passé… » ═════ */
+.lnv-bilan-list { display: grid; gap: 6px; padding-left: 26px; margin: 8px 0; }
+.lnv-bilan-list li { overflow-wrap: anywhere; }
+.lnv-bilan-list li .button { margin-left: 4px; }
+.lnv-scroll { max-width: 100%; overflow-x: auto; }
+.lnv-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.lnv-table th, .lnv-table td { border: 2px solid var(--ink, #111); padding: 6px 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.lnv-table th { background: var(--card-head-bg, #f2f2f2); }
+:root[data-theme="dark"] .lnv-table th, :root[data-theme="dark"] .lnv-table td { border-color: #e8e8e8; }
+:root[data-theme="dark"] .lnv-table th { background: #262626; }
+.lnv-ou-q { margin: 6px 0 10px; max-width: 420px; }
+/* sur un téléphone : une ligne = une petite carte (rien ne déborde) */
+@media (max-width: 640px) {
+    .lnv-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .lnv-table, .lnv-table tbody, .lnv-table tr, .lnv-table td { display: block; width: 100%; box-sizing: border-box; }
+    .lnv-table tr { margin: 0 0 8px; border: 2px solid var(--ink, #111); box-shadow: 3px 3px 0 var(--blue, #0066cc); }
+    .lnv-table td { border: 0; border-bottom: 1px solid var(--line-color, #ccc); }
+    .lnv-table td[data-label]::before { content: attr(data-label); display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted, #555); }
+    :root[data-theme="dark"] .lnv-table tr { border-color: #e8e8e8; }
+}
+
+/* ═════ Ce que les réglages changent dans toute l’app ═════ */
+/* 🖍 texte sélectionné */
+:root[data-lnv-sel] ::selection { background: var(--lnv-sel); color: #111; }
+/* barres de défilement */
+:root[data-lnv-sb="fines"], :root[data-lnv-sb="fines"] * { scrollbar-width: thin; scrollbar-color: var(--blue, #0066cc) transparent; }
+:root[data-lnv-sb="epaisses"], :root[data-lnv-sb="epaisses"] * { scrollbar-width: auto; scrollbar-color: #6b6b6b #e4e4e4; }
+:root[data-lnv-sb="epaisses"][data-theme="dark"], :root[data-lnv-sb="epaisses"][data-theme="dark"] * { scrollbar-color: #b5b5b5 #2a2a2a; }
+/* le contour du clavier */
+:root[data-lnv-focus] :focus-visible { outline: var(--lnv-fw, 3px) solid var(--lnv-fc, #055dff) !important; outline-offset: 2px !important; }
+.lnv-focus-demo { outline: var(--lnv-fw, 3px) solid var(--lnv-fc, #055dff); outline-offset: 2px; }
+/* les interrupteurs : taille, couleur, « Oui / Non » */
+:root[data-lnv-sw-size="petite"]:not([data-toggles="check"]) .ui-toggle > i { transform: scale(.8); }
+:root[data-lnv-sw-size="grande"]:not([data-toggles="check"]) .ui-toggle > i { transform: scale(1.25); margin: 0 4px; }
+:root[data-lnv-sw-color] .ui-toggle > input:checked + i { background: var(--lnv-swc) !important; border-color: var(--lnv-swc); }
+:root[data-lnv-sw-text]:not([data-toggles="check"]) .ui-toggle > i { width: 46px; }
+:root[data-lnv-sw-text]:not([data-toggles="check"]) .ui-toggle > i::before { content: var(--lnv-sw-no, "Non"); position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font: 800 8.5px/1 system-ui, sans-serif; font-style: normal; color: #222; }
+:root[data-lnv-sw-text]:not([data-toggles="check"]) .ui-toggle > input:checked + i::before { content: var(--lnv-sw-yes, "Oui"); right: auto; left: 5px; color: #fff; }
+:root[data-lnv-sw-text]:not([data-toggles="check"]) .ui-toggle > input:checked + i::after { left: 29px; }
+/* ✏️ les icônes : épaisseur, un style par endroit */
+.lc-ic.is-emo > svg { display: none; }
+:root[data-lnv-icw] .lc-ic > svg { stroke-width: var(--lnv-icw) !important; }
+:root[data-lnv-ic-bar="trait"] :is(.page-actions, .ui-ph-actions, .action-zone, .person-hero-actions, .toolbar, .icon-action) .lc-ic:has(> svg) > svg,
+:root[data-lnv-ic-side="trait"] .sidebar .lc-ic:has(> svg) > svg,
+:root[data-lnv-ic-fiche="trait"] #workspace .person-page .lc-ic:has(> svg) > svg { display: block; width: var(--lc-ic, 1.1em); height: var(--lc-ic, 1.1em); fill: none; stroke: currentColor; stroke-width: var(--lnv-icw, var(--lc-icw, 1.8)); stroke-linecap: round; stroke-linejoin: round; }
+:root[data-lnv-ic-bar="trait"] :is(.page-actions, .ui-ph-actions, .action-zone, .person-hero-actions, .toolbar, .icon-action) .lc-ic:has(> svg) > .lc-ic-e,
+:root[data-lnv-ic-side="trait"] .sidebar .lc-ic:has(> svg) > .lc-ic-e,
+:root[data-lnv-ic-fiche="trait"] #workspace .person-page .lc-ic:has(> svg) > .lc-ic-e { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+:root[data-lnv-ic-bar="emoji"] :is(.page-actions, .ui-ph-actions, .action-zone, .person-hero-actions, .toolbar, .icon-action) .lc-ic > svg,
+:root[data-lnv-ic-side="emoji"] .sidebar .lc-ic > svg,
+:root[data-lnv-ic-fiche="emoji"] #workspace .person-page .lc-ic > svg { display: none; }
+:root[data-lnv-ic-bar="emoji"] :is(.page-actions, .ui-ph-actions, .action-zone, .person-hero-actions, .toolbar, .icon-action) .lc-ic > .lc-ic-e,
+:root[data-lnv-ic-side="emoji"] .sidebar .lc-ic > .lc-ic-e,
+:root[data-lnv-ic-fiche="emoji"] #workspace .person-page .lc-ic > .lc-ic-e { position: static; width: auto; height: auto; overflow: visible; clip: auto; clip-path: none; }
+
+/* 💬 messages : la taille du texte, « jusqu’à ce que je le ferme » */
+:root[data-toast-size="13"] .toast-region .toast { font-size: 13px; }
+:root[data-toast-size="18"] .toast-region .toast { font-size: 18px; }
+.toast-more { margin-top: 10px; }
+.toast-more .lnv-row, .toast-more-row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; }
+.toast-dur-note { font-size: 12.5px; }
+
+/* ═════ 🗂 Présentation des réglages (carte) et le bandeau « Les réglages ont été rangés autrement » ═════ */
+.lnv-pres .lc-tf-o b { margin-right: 6px; }
+.lnv-annonce { position: relative; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 0 0 14px; padding: 10px 44px 10px 12px; border: 2px solid var(--ink, #111); border-radius: 0; background: #fff4c2; color: #111; box-shadow: 4px 4px 0 var(--blue, #0066cc); min-width: 0; max-width: 100%; box-sizing: border-box; }
+.lnv-annonce p { margin: 0; flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
+.lnv-annonce .muted { color: #3a3a3a; }
+.lnv-annonce-acts { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.lnv-annonce-acts .button { white-space: normal; }
+.lnv-annonce-x { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; padding: 0; border: 2px solid #111; border-radius: 0; background: #fff; color: #111; font-size: 18px; line-height: 1; cursor: pointer; }
+.lnv-annonce-x:focus-visible { outline: 3px solid var(--blue, #0066cc); outline-offset: 2px; }
+:root[data-theme="dark"] .lnv-annonce { background: #3a3210; color: #f2f2f2; border-color: #e8e8e8; }
+:root[data-theme="dark"] .lnv-annonce .muted { color: #d6d6d6; }
+:root[data-theme="dark"] .lnv-annonce-x { background: #1d1d1d; color: #f2f2f2; border-color: #e8e8e8; }

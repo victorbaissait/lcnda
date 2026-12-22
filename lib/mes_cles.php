@@ -53,6 +53,7 @@ const MESCLES_SERVICES = [
     'escriptorium' => ['name' => 'eScriptorium', 'how' => 'header', 'header' => 'Authorization', 'prefix' => 'Token ', 'hosts' => [], 're' => '/^[A-Za-z0-9]{10,200}$/'],
     'libretranslate' => ['name' => 'LibreTranslate', 'how' => 'body', 'param' => 'api_key', 'hosts' => ['libretranslate.com'], 're' => '/^[A-Za-z0-9-]{8,200}$/'],
     'zotero' => ['name' => 'Zotero', 'how' => 'header', 'header' => 'Zotero-API-Key', 'prefix' => '', 'hosts' => ['api.zotero.org'], 're' => '/^[A-Za-z0-9]{10,80}$/'],
+    'zotero_write' => ['name' => 'Zotero (écriture)', 'how' => 'header', 'header' => 'Zotero-API-Key', 'prefix' => '', 'hosts' => ['api.zotero.org'], 're' => '/^[A-Za-z0-9]{10,80}$/'], // 📤 Atelier de recherche : « Renvoyer vers Zotero » (lib/atelier_plus.php), une clé à part qui permet d’écrire
     'webdav' => ['name' => 'WebDAV', 'how' => 'basic', 'hosts' => [], 're' => '/^[\x20-\x7e]{1,300}$/'],
     's3' => ['name' => 'S3', 'how' => 'sigv4', 'hosts' => [], 're' => '/^[\x21-\x7e]{8,200}$/'],
     'ntfy' => ['name' => 'ntfy', 'how' => 'header', 'header' => 'Authorization', 'prefix' => 'Bearer ', 'hosts' => ['ntfy.sh'], 're' => '/^[A-Za-z0-9_-]{8,200}$/'],
@@ -74,6 +75,9 @@ const MESCLES_SERVICES = [
     'smithsonian' => ['name' => 'Smithsonian Open Access', 'how' => 'query', 'param' => 'api_key', 'hosts' => ['api.si.edu'], 're' => '/^[A-Za-z0-9]{20,64}$/'],
     'openverse' => ['name' => 'Openverse', 'how' => 'oauth', 'hosts' => ['api.openverse.org'], 're' => '/^[A-Za-z0-9_-]{4,200}:[\x21-\x7e]{4,300}$/'], // « client_id:client_secret » (facultatif)
     'bhl' => ['name' => 'Biodiversity Heritage Library', 'how' => 'query', 'param' => 'apikey', 'hosts' => ['www.biodiversitylibrary.org'], 're' => '/^[A-Za-z0-9-]{8,80}$/'],
+    // 📤 Mon site web → Publier (lib/website_publish.php) : le mot de passe WebDAV et la clé privée SFTP (jamais dans site-publish.json)
+    'site-webdav' => ['name' => 'Site web : WebDAV', 'how' => 'basic', 'hosts' => [], 're' => '/^[\x20-\x7e]{1,300}$/'],
+    'site-sftp' => ['name' => 'Site web : clé SFTP', 'how' => 'local', 'hosts' => [], 're' => '/^-----BEGIN (OPENSSH|RSA|EC|DSA)? ?PRIVATE KEY-----\n[A-Za-z0-9+\/=\n:, -]{40,8000}\n-----END (OPENSSH|RSA|EC|DSA)? ?PRIVATE KEY-----$/'],
     'fond' => ['name' => 'Fond de carte', 'how' => 'template', 'hosts' => [], 're' => '/^[\x21-\x7e]{4,400}$/', 'many' => true],
 ];
 

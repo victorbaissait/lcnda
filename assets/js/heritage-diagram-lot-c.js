@@ -317,7 +317,7 @@
                 });
             }};
     }
-    const api = q => A().api('diagram_lot_c', q);
+    const api = q => A().api('diagram_lot_c', {...q, ...(window.LCNDA_EXT?.diagramLiving?.() || {})}); // 👁 vivants=1 : propriétaire seulement (serveur)
     const yearOpts = CENSUS_YEARS.filter(y => y >= 1801 && y <= 1999).map(y => [y, String(y)]);
     const sampleTitle = k => { try { return R.KINDS[k].sample().o.title; } catch (_) { return ''; } };
     const FROM = {

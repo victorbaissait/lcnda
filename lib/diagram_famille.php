@@ -79,7 +79,7 @@ function dfa_overlap(PDO $pdo, int $root, int $up, int $down): array
     $root = dgn_root($pdo, $root);
     if (!$root) { return ['root' => 0, 'people' => []]; }
     $up = max(0, min(8, $up)); $down = max(0, min(6, $down));
-    $lives = dmo_lives($pdo); $L = dgn_links($pdo);
+    $lives = dmo_lives_masked($pdo); $L = dgn_links($pdo); // 🔒 vivants et fiches confidentielles : ni nom ni dates
     $list = [$root => [0, 0]];
     foreach (dfa_ancestors($pdo, $root, $up, DFA_MAX_PEOPLE) as $id => [$g, $link]) { $list[$id] = [-$g, $link]; }
     foreach (dfa_descendants($pdo, $root, $down, DFA_MAX_PEOPLE) as $id => [$g, $link]) { if (!isset($list[$id])) { $list[$id] = [$g, $link]; } }
@@ -189,7 +189,7 @@ function dfa_km(float $la1, float $lo1, float $la2, float $lo2): array
 
 function dfa_radius(PDO $pdo, string $scope, int $root): array
 {
-    $lives = dmo_lives($pdo); $keep = dfa_scope($pdo, $scope, $root);
+    $lives = dmo_lives_masked($pdo); // 🔒 un couple dont un des deux est masqué : ni nom ni lieu de naissance (il manque) $keep = dfa_scope($pdo, $scope, $root);
     $mar = []; foreach (dchf_marriages($pdo) as $m) { $mar[$m['id']] = $m['date']; }
     $fams = $pdo->query('SELECT id, partner1_id AS a, partner2_id AS b FROM families WHERE partner1_id IS NOT NULL AND partner2_id IS NOT NULL')->fetchAll();
     $need = [];
@@ -231,7 +231,7 @@ function dfa_implexe(PDO $pdo, int $root, int $gens): array
         $n = (int) $g['generation']; if ($n > $gens) { break; }
         $rows[] = ['gen' => $n, 'theo' => $g['theoretical'] !== null ? (string) $g['theoretical'] : '', 'found' => (int) $g['slots'], 'distinct' => (int) $g['people'], 'ids' => implode(',', $rep[$n] ?? [])];
     }
-    $lives = dmo_lives($pdo);
+    $lives = dmo_lives_masked($pdo); // 🔒
     return ['root' => $root, 'root_name' => $lives[$root]['name'] ?? '', 'rows' => $rows, 'truncated' => !empty($d['truncated'])];
 }
 
@@ -286,7 +286,7 @@ function dfa_months(PDO $pdo, string $scope, int $root, ?int $from, ?int $to): a
 /* ═════════ D7 👶 Espacement des naissances ═════════ */
 function dfa_spacing(PDO $pdo, string $mode, int $mother, int $root, int $top): array
 {
-    $L = dgn_links($pdo); $lives = dmo_lives($pdo); $top = max(1, min(60, $top));
+    $L = dgn_links($pdo); $lives = dmo_lives_masked($pdo); $top = max(1, min(60, $top)); // 🔒 mères et enfants masqués : ni nom ni dates
     $firstMarr = []; foreach (dchf_marriages($pdo) as $m) { foreach ([$m['p1'], $m['p2']] as $p) { if ($p && (!isset($firstMarr[$p]) || $m['date'] < $firstMarr[$p])) { $firstMarr[$p] = $m['date']; } } }
     $isMother = static fn(int $id) => ($L['gender'][$id] ?? '') !== 'male' && count($L['children'][$id] ?? []) > 0;
     if ($mode === 'one') { $mothers = $mother > 0 && isset($lives[$mother]) ? [$mother] : []; }
@@ -318,13 +318,13 @@ const DFA_TAGS = ['BIRT' => 'naissance', 'CHR' => 'baptême', 'BAPM' => 'baptêm
 
 function dfa_places(PDO $pdo, array $ids, int $root, int $gens, string $mode): array
 {
-    $lives = dmo_lives($pdo); $L = dgn_links($pdo); $ids = array_values(array_filter($ids, static fn($i) => $i > 0));
+    $lives = dmo_lives_masked($pdo); $L = dgn_links($pdo); $ids = array_values(array_filter($ids, static fn($i) => $i > 0)); // 🔒
     if (!$ids) {
         $r = dgn_root($pdo, $root);
         if ($mode === 'family') { $ids = [$r]; foreach ($L['children'][$r] ?? [] as $c) { $ids[] = (int) $c; } foreach ($L['parents'][$r] ?? [] as $p) { array_unshift($ids, (int) $p); } }
         else { $ids = [$r]; foreach (dfa_ancestors($pdo, $r, max(1, min(50, $gens)), 126) as $id => $x) { $ids[] = $id; } }
     }
-    $ids = array_values(array_unique(array_filter(array_map('intval', $ids), static fn($i) => isset($lives[$i])))); $ids = array_slice($ids, 0, 80);
+    $ids = array_values(array_unique(array_filter(array_map('intval', $ids), static fn($i) => isset($lives[$i]) && empty($lives[$i]['masked'])))); $ids = array_slice($ids, 0, 80); // 🔒 pas les lieux de vie d'une personne masquée
     if (!$ids) { return ['rows' => [], 'people' => 0]; }
     $in = implode(',', $ids);
     $ev = [];
@@ -371,6 +371,7 @@ function diagram_famille_data(PDO $pdo, array $q): array
     $root = (int) ($q['root'] ?? 0);
     $year = static fn(string $k) => preg_match('/^-?\d{1,4}$/', $q[$k] ?? '') ? (int) $q[$k] : null;
     dgo_request($q); // groupe de personnes et période communs (onglet « Depuis l'app ») : refusés s'ils sont de mauvaise forme
+    dgn_privacy_query($q); // 🔒 ?vivants=1 : écouté pour le propriétaire seulement
     return match ($q['what'] ?? '') {
         'overlap' => dfa_overlap($pdo, $root, (int) ($q['up'] ?? 3), (int) ($q['down'] ?? 3)),
         'survival' => dfa_survival($pdo, $q['by'] ?? 'century', $q['scope'] ?? '', $root),

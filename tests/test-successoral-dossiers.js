@@ -521,9 +521,10 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
                 await w({ op: 'settings_save', settings: { store: '' } });
                 assert.deepEqual(errs, []); await ctx.close();
             });
-            await t('Réglages → Apparence → 🧭 Usage de l’app : « ⚖️ Où ranger les dossiers », les dossiers et où ils sont, les réglages (↶ Annuler)', async () => {
+            // (réglages rangés autrement : « 🧭 Usage de l’app », et ces réglages sous lui, sont dans Menus et colonne → Écrans montrés — « 🧾 Où est passé… »)
+            await t('Réglages → Menus et colonne → Écrans montrés (🧭 Usage de l’app) : « ⚖️ Où ranger les dossiers », les dossiers et où ils sont, les réglages (↶ Annuler)', async () => {
                 const { ctx, pg, errs } = await open(1440, 900, false, '#dashboard');
-                await pg.evaluate(() => { window.LCNDA_APP.state.maintenanceTab = 'design'; window.LCNDA_APP.setModule('maintenance'); });
+                await pg.evaluate(() => { const S = window.LCNDA_APP.state; S.maintenanceTab = 'nav_menus'; S.regATab = {...(S.regATab || {}), nav_menus: 'Écrans montrés'}; window.LCNDA_APP.setModule('maintenance'); });
                 await pg.waitForSelector('#succ-reglages', { timeout: 15000 });
                 const txt = await pg.textContent('#succ-reglages'); assert.match(txt, /Où ranger les dossiers/); assert.match(txt, /2026-014/); assert.match(txt, /Déplacer/); assert.match(txt, /grisées, sans nom/);
                 await pg.locator('#succ-reglages').scrollIntoViewIfNeeded(); await pg.locator('#succ-reglages').screenshot({ path: path.join(UX, 'dos-reglages-1440.png') });

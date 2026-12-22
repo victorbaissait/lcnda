@@ -742,6 +742,12 @@
     };
     if (!reg()) document.addEventListener('DOMContentLoaded', reg);
 
-    ext.mesCartes = {before, sidebar, open, list: loadList, embed, renderSvg, renderPng, layersSvg, state: M, exportGeo, newMap, data: fetchData};
+    /** ⊞ la planche de comparaison (heritage-cartes-comparer.js) : gardée avec la carte, comme le reste (↶ Annuler) */
+    function savePlanche(p) {
+        if (!M.map || readOnly()) return;
+        M.map.def.planche = C().cleanPlanche ? C().cleanPlanche(p || {}) : p;
+        commit(i18n('Planche de comparaison gardée avec la carte'), {data: false});
+    }
+    ext.mesCartes = {before, sidebar, open, list: loadList, embed, renderSvg, renderPng, layersSvg, state: M, exportGeo, newMap, data: fetchData, savePlanche};
     if (S().module === 'carte' && S().mapMode === 'mine' && S().bootstrap) { A().renderSidebar?.(); rerender(); } // la Carte attendait ce fichier
 })();

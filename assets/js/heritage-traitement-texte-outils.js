@@ -418,7 +418,8 @@
                 const ids = [...new Set(ed.bodies().flatMap(b => [...b.querySelectorAll('sup.wp-fn[data-src]')]).map(s => `${s.dataset.src}|${s.dataset.fmt || 'fr'}`))];
                 const todo = ids.filter(k => !bibCache.has(k));
                 if (todo.length && !ed.bibLoading) { ed.bibLoading = true; Promise.all(todo.map(k => { const [id, st] = k.split('|'); return api('source_citations', {source_id: id, only: 1}).then(d => bibCache.set(k, d.items?.[0]?.styles?.[st]?.biblio || d.items?.[0]?.title || '')).catch(() => bibCache.set(k, '')); })).then(() => { ed.bibLoading = false; ed.layoutSoon(0); }); }
-                const list = [...new Set(ids.map(k => bibCache.get(k)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr', {sensitivity: 'base'}));
+                const atbib = ed.bodies().flatMap(b => [...b.querySelectorAll('sup.wp-fn[data-atbib], .wp-atcite[data-atbib]')]).map(s => s.dataset.atbib); // ❝ références de l'Atelier, dans le style du projet (heritage-research-plus.js)
+                const list = [...new Set([...ids.map(k => bibCache.get(k)), ...atbib].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr', {sensitivity: 'base'}));
                 html = `<p class="wp-gen-h">Bibliographie</p>${list.length ? list.map(t => `<p class="wp-gen-b" data-lvl="1">${esc(t)}</p>`).join('') : '<p class="wp-gen-b">(Les sources citées — Insertion → ❝ Source citée — apparaîtront ici.)</p>'}`;
             }
             if (g._k !== html) { const grew = !!g._k && g._k.length !== html.length; g._k = html; g.innerHTML = html; if (withPages && !force && grew) ed.layoutSoon(30); }

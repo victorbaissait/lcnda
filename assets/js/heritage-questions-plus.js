@@ -43,7 +43,35 @@
             if (EVENT.has(w) && AFTER_EVENT.test(next.replace(/^(a|l)'.*$/, '$1'))) return true;
         }
         if (/(^|\s)(le|la|les) plus(\s|$)/.test(t.replace(/'/g, ' ')) || /(^|\s)en moyenne(\s|$)/.test(t)) return true;
-        return false;
+        return isForeignQuestion(words);
+    }
+    /* 🌐 la même question dans 7 autres langues (le serveur la lit : lib/question_i18n.php) — de petits lexiques :
+     *  un mot de question en tête, ou un mot de parenté suivi de « of / de / von / di / van / do / da / z », ou « born in 1850 » */
+    const Q_FIRST = new Set(['who', 'which', 'what', 'when', 'where', 'how', 'whose', 'list', 'show', // en
+        'quien', 'quienes', 'cual', 'cuales', 'cuando', 'donde', 'cuantos', 'cuantas', 'que', // es
+        'wer', 'welche', 'welcher', 'welches', 'wann', 'wo', 'wie', 'wieviele', 'zeige', // de
+        'chi', 'quale', 'quali', 'quando', 'dove', 'quanti', 'quante', 'mostra', // it
+        'quem', 'qual', 'quais', 'onde', 'quantos', 'quantas', // pt
+        'kto', 'ktory', 'ktora', 'ktore', 'ktorzy', 'kiedy', 'gdzie', 'ile', 'jak', 'pokaz', // pl
+        'wie', 'welke', 'wanneer', 'waar', 'hoeveel', 'toon']); // nl
+    const Q_KIN = new Set(['children', 'child', 'sons', 'daughters', 'parents', 'father', 'mother', 'brothers', 'sisters', 'siblings', 'cousins', 'uncles', 'aunts', 'nephews', 'nieces', 'ancestors', 'descendants', 'grandchildren', 'grandparents', 'wife', 'husband', 'spouse', 'godchildren',
+        'hijos', 'hijas', 'padres', 'padre', 'madre', 'hermanos', 'hermanas', 'primos', 'tios', 'sobrinos', 'antepasados', 'descendientes', 'nietos', 'abuelos', 'esposa', 'marido',
+        'kinder', 'sohne', 'tochter', 'eltern', 'vater', 'mutter', 'bruder', 'schwestern', 'geschwister', 'vettern', 'onkel', 'tanten', 'vorfahren', 'nachkommen', 'enkel', 'enkelkinder', 'grosseltern', 'ehefrau', 'ehemann',
+        'figli', 'figlie', 'genitori', 'fratelli', 'sorelle', 'cugini', 'zii', 'nipoti', 'antenati', 'discendenti', 'nonni', 'moglie', 'marito',
+        'filhos', 'filhas', 'pais', 'pai', 'mae', 'irmaos', 'irmas', 'primos', 'tios', 'sobrinhos', 'antepassados', 'descendentes', 'netos', 'avos', 'esposa',
+        'dzieci', 'synowie', 'corki', 'rodzice', 'ojciec', 'matka', 'bracia', 'siostry', 'rodzenstwo', 'kuzyni', 'przodkowie', 'potomkowie', 'wnuki', 'dziadkowie', 'zona', 'maz',
+        'kinderen', 'zonen', 'dochters', 'ouders', 'moeder', 'broers', 'zussen', 'neven', 'nichten', 'ooms', 'tantes', 'voorouders', 'nakomelingen', 'kleinkinderen', 'grootouders', 'vrouw', 'man']);
+    const Q_OF = new Set(['of', 'de', 'del', 'von', 'vom', 'des', 'der', 'di', 'della', 'dello', 'van', 'do', 'da', 'dos', 'das']);
+    const Q_EVENT = /^(born|died|married|baptized|buried|nacidos?|nacidas?|muertos?|casados?|geboren|gestorben|verheiratet|getauft|nati|nate|morti|sposati|nascidos?|nascidas?|mortos?|casados?|urodzeni|urodzone|urodzony|zmarli|zmarly|polubieni|geboren|overleden|getrouwd|gedoopt)$/;
+    const Q_AFTER = /^(in|on|at|before|after|between|during|en|antes|despues|entre|im|in|vor|nach|zwischen|a|nel|nei|prima|dopo|tra|fra|em|no|na|depois|w|we|przed|po|miedzy|op|voor|na|tussen|\d{3,4})$/;
+    function isForeignQuestion(words) {
+        const w = words.map(x => x.replace(/^(.*?)'s$/, '$1').replace(/ł/g, 'l'));
+        if (Q_FIRST.has(w[0]) && w.length >= 3) return true;
+        for (let i = 0; i < w.length - 1; i++) {
+            if (Q_KIN.has(w[i]) && Q_OF.has(w[i + 1])) return true;
+            if (Q_EVENT.test(w[i]) && Q_AFTER.test(w[i + 1])) return true;
+        }
+        return /^(the|los|las|die|gli|le|os|as|de) (most|mas|meisten|piu|mais|meeste)\b/.test(w.join(' ')) || /\b(on average|en promedio|im durchschnitt|in media|em media|srednio|gemiddeld)\b/.test(w.join(' '));
     }
 
     /* ── la réponse courte d'une question (pour la ligne ⌘K) ; le texte est échappé par la liste de app.js ── */

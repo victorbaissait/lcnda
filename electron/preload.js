@@ -63,7 +63,7 @@ contextBridge.exposeInMainWorld('lcnda', {
   openFolder: (dir) => ipcRenderer.invoke('lcnda:open-folder', String(dir || '').slice(0, 1000)),
   /** ♿📄 Enregistrer en PDF accessible (balisé : titres, descriptions des images, langue, sommaire) : le document à imprimer (HTML)
    *  et son format seulement ; le chemin est choisi dans la fenêtre système. → {ok, name, size} | {canceled} | {ok: false, error} */
-  savePdf: (html, o) => ipcRenderer.invoke('lcnda:save-pdf', typeof html === 'string' ? html : '', o && typeof o === 'object' ? { title: String(o.title || '').slice(0, 150), paper: String(o.paper || '').slice(0, 10), orientation: o.orientation === 'landscape' ? 'landscape' : 'portrait', size: Array.isArray(o.size) ? o.size.slice(0, 2).map(Number) : null } : {}),
+  savePdf: (html, o) => ipcRenderer.invoke('lcnda:save-pdf', typeof html === 'string' ? html : '', o && typeof o === 'object' ? { title: String(o.title || '').slice(0, 150), paper: String(o.paper || '').slice(0, 10), orientation: o.orientation === 'landscape' ? 'landscape' : 'portrait', size: Array.isArray(o.size) ? o.size.slice(0, 2).map(Number) : null, pdfa: o.pdfa === true } : {}),
   /** 🌐 Navigateurs installés : [{id: 'safari'|'chrome'|'firefox'|'edge'|'brave'|'opera'|'chromium', name, installed}] */
   listBrowsers: () => ipcRenderer.invoke('lcnda:browsers'),
   /** Ouvre une page de l'application (http://127.0.0.1:port/… : l'aperçu en direct) dans ce navigateur ('default' : celui du système).
@@ -99,7 +99,7 @@ contextBridge.exposeInMainWorld('lcnda', {
     open: () => ipcRenderer.invoke('lcnda:reseau', 'open', {}),
     close: () => ipcRenderer.invoke('lcnda:reseau', 'close', {}),
     newInvite: () => ipcRenderer.invoke('lcnda:reseau', 'invite', {}),
-    accept: (id, kind) => ipcRenderer.invoke('lcnda:reseau', 'accept', { id: String(id || '').slice(0, 64), kind: kind === 'terrain' ? 'terrain' : 'lecture' }),
+    accept: (id, kind) => ipcRenderer.invoke('lcnda:reseau', 'accept', { id: String(id || '').slice(0, 64), kind: ['terrain', 'sauvegarde'].includes(kind) ? kind : 'lecture' }),
     refuse: (id) => ipcRenderer.invoke('lcnda:reseau', 'refuse', { id: String(id || '').slice(0, 64) }),
     remove: (id) => ipcRenderer.invoke('lcnda:reseau', 'remove', { id: String(id || '').slice(0, 64) }),
     undoRemove: (id) => ipcRenderer.invoke('lcnda:reseau', 'undo-remove', { id: String(id || '').slice(0, 64) }),

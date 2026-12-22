@@ -215,11 +215,20 @@ function vm_read_zip(?array $file): array
         $ph = $r['photos'] ?? [];
         if (!is_array($ph) || !array_is_list($ph) || count($ph) > 40) { throw new RuntimeException('Fichier refusé : la liste des photos est mal formée.'); }
         foreach ($ph as $p) { if (!is_string($p) || !isset($photos[$p])) { throw new RuntimeException('Fichier refusé : une photo annoncée manque.'); } }
+        // 📸 l'assistant de prise de vue (idées inattendues 3) : pour chaque photo, sa vue, la page lue, « floue » — facultatif, borné
+        if (isset($r['views'])) {
+            if (!is_array($r['views']) || (array_is_list($r['views']) && $r['views']) || count($r['views']) > 40) { throw new RuntimeException('Fichier refusé : une cote est mal formée.'); }
+            foreach ($r['views'] as $n => $v) {
+                if (!in_array($n, $ph, true) || !is_array($v) || array_diff(array_keys($v), ['view', 'page', 'blur'])) { throw new RuntimeException('Fichier refusé : une cote est mal formée.'); }
+                foreach (['view', 'page'] as $k) { if (isset($v[$k]) && !(is_int($v[$k]) && $v[$k] >= 0 && $v[$k] < 100000)) { throw new RuntimeException('Fichier refusé : une cote est mal formée.'); } }
+                if (isset($v['blur']) && !is_bool($v['blur'])) { throw new RuntimeException('Fichier refusé : une cote est mal formée.'); }
+            }
+        }
         return $r;
     };
     try {
-        foreach ($items as $r) { if (!is_array($r) || !is_int($r['id'] ?? null) || $r['id'] <= 0) { throw new RuntimeException('Fichier refusé : une cote est mal formée.'); } $check($r, ['id', 'result', 'note', 'photos', 'at']); }
-        foreach ($extraL as $r) { if (!is_array($r)) { throw new RuntimeException('Fichier refusé : une cote est mal formée.'); } $check($r, ['cote', 'title', 'note', 'result', 'photos', 'at']); }
+        foreach ($items as $r) { if (!is_array($r) || !is_int($r['id'] ?? null) || $r['id'] <= 0) { throw new RuntimeException('Fichier refusé : une cote est mal formée.'); } $check($r, ['id', 'result', 'note', 'photos', 'at', 'views']); }
+        foreach ($extraL as $r) { if (!is_array($r)) { throw new RuntimeException('Fichier refusé : une cote est mal formée.'); } $check($r, ['cote', 'title', 'note', 'result', 'photos', 'at', 'views']); }
         // la somme calculée par la page sur ce qu'elle a écrit : un fichier modifié à la main est refusé
         if (isset($j['sum']) && vm_fnv((string) json_encode([$items, $extraL], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_LINE_TERMINATORS)) !== $j['sum']) { throw new RuntimeException('Fichier refusé : il a été modifié depuis le téléphone (somme de contrôle).'); }
         foreach ($photos as $n => $idx) { $head = (string) $zip->getFromIndex($idx, 16); if (vm_photo_ok($head) === '') { throw new RuntimeException('Fichier refusé : une photo n’est pas une image.'); } }
@@ -343,7 +352,9 @@ function visite_import(PDO $pdo, array $d, ?array $file): array
                 $bytes = (string) $zip->getFromIndex($photos[$ph], VM_MAX_PHOTO);
                 $k++;
                 $f = vm_store_photo($bytes, '', $files);
-                $title = trim((string) $it['archive_reference']) . ' — ' . $where . (count($r['photos']) > 1 ? ' (' . $k . ')' : '');
+                $vw = $r['views'][$ph] ?? []; // 📸 « vue 123 », « p. 14 », « ⚠ floue » notés par l'assistant de prise de vue
+                $title = trim((string) $it['archive_reference']) . ' — ' . $where . (!empty($vw['view']) ? ' — ' . i18n_t('vue {n}', ['n' => (string) $vw['view']]) : (count($r['photos']) > 1 ? ' (' . $k . ')' : ''))
+                    . (!empty($vw['page']) ? ' · ' . i18n_t('p. {n}', ['n' => (string) $vw['page']]) : '') . (!empty($vw['blur']) ? ' · ⚠ ' . i18n_t('floue') : '');
                 $rec['media'][] = vm_media_insert($pdo, $f['name'], $title, $res === 'partial' && $note === '' ? i18n_t('à trier') : $note, (int) $it['person_id'], $dig);
                 $nMed++;
             }

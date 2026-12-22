@@ -595,6 +595,8 @@
         if (d?.duck && typeof d.duck === 'object') P.duck = {on: d.duck.on !== false, amount: Math.max(0, Math.min(1, Number(d.duck.amount ?? 0.3))), video: !!d.duck.video};
         P.chapters = arr(d?.chapters).filter(c => c && Number.isFinite(Number(c.t))).map(c => ({id: String(c.id || nid('c')).slice(0, 20), t: Math.max(0, Number(c.t)), title: String(c.title || '').slice(0, 120)}));
         ext.montageV3a?.clean(P, d); // 🎨 les LUT du projet, revérifiées (heritage-montage-v3a.js)
+        ext.montagePro?.clean(P, d); // 🎬 montage plus pro : marqueurs, calques de réglage, séquences, chutier, mixage (heritage-montage-pro.js)
+        ext.montageGrade?.clean(P, d); // 🎨 étalonnage pro : étapes, versions A / B, images de référence (heritage-etalonnage-pro.js)
         return P;
     }
     const KIND_OF_LIST = {v2: 'v', texts: 't', audio: 'a'};
@@ -648,6 +650,7 @@
         const tail = chain(master, fx);
         const outGain = ctx.createGain(); outGain.gain.value = fx.mute ? 0 : fx.volume; tail.connect(outGain);
         const dest = out === 'record' ? ctx.createMediaStreamDestination() : null; outGain.connect(dest || ctx.destination);
+        if (out === 'preview') ext.montagePro?.meter(ctx, outGain); // 📶 vumètres
         const els = new Map(); // id du morceau → {el, gain}
         const elFor = (id, src, isAudio, isImage = false, afx = null) => {
             if (!isImage && ext.montageV3a) src = ext.montageV3a.proxySrc(src, out) || src; // 🪶 aperçu léger à l'aperçu seulement (l'export reprend l'original)
@@ -655,8 +658,9 @@
             if (e) { if (!e.img) e.el.pause(); e.el.removeAttribute('src'); }
             if (isImage) { const im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async'; im.src = src; e = {el: im, gain: null, src, img: true}; els.set(id, e); return e; }
             const el = document.createElement(isAudio ? 'audio' : 'video'); el.preload = 'auto'; el.playsInline = true; el.crossOrigin = 'anonymous'; el.src = src; el.muted = false;
-            const node = ctx.createMediaElementSource(el), gain = ctx.createGain(); gain.gain.value = 0; chain(node, afx).connect(gain).connect(master);
-            e = {el, gain, src}; els.set(id, e); return e;
+            const node = ctx.createMediaElementSource(el), gain = ctx.createGain(); gain.gain.value = 0; chain(node, afx).connect(gain);
+            const pro = ext.montagePro ? ext.montagePro.audioChain(ctx, gain, master) : (gain.connect(master), null); // 🎛️ égaliseur et ↔ panoramique (heritage-montage-pro.js)
+            e = {el, gain, src, pro}; els.set(id, e); return e;
         };
         let t = 0, playing = false, t0 = 0, p0 = 0, raf = 0, W = canvas.width, H = canvas.height;
         // ce qui joue au moment t
@@ -669,7 +673,7 @@
             return {L, list};
         }
         let duckLvl = 1;
-        function sync(tt, hard = false) {
+        function sync(tt, hard = false, tol = 0.04) {
             const {list} = active(tt), keep = new Set();
             // la musique baisse toute seule pendant une voix (sons marqués « voix », et si on veut le son des vidéos)
             const D0 = P.duck || {on: true, amount: 0.3}, voice = D0.on !== false && list.some(it => (it.kind === 'a' && it.c.voice && (it.c.vol ?? 1) > 0) || (D0.video && it.kind === 'v1' && !it.x.c.mute && !P.sources[it.x.c.s]?.kind?.startsWith('image') && (it.x.c.vol ?? 1) > 0));
@@ -682,12 +686,13 @@
                 const rate = ext.montageV3a ? ext.montageV3a.rate(c, it.local) : spd(c); if (e.el.playbackRate !== rate) e.el.playbackRate = rate; if (e.el.preservesPitch !== (c.pitch !== false)) e.el.preservesPitch = c.pitch !== false;
                 // hard : caler exactement (mais sans relancer une recherche si on y est déjà : c'est ce qui rendait ▶ lent)
                 const drift = Math.abs(e.el.currentTime - it.local);
-                if ((hard && drift > 0.04) || drift > 0.35) { try { e.el.currentTime = it.local; } catch (_) {} }
+                if ((hard && drift > tol) || drift > 0.35) { try { e.el.currentTime = it.local; } catch (_) {} }
                 // volume (fondus du son, morceau muet ou son détaché)
                 let v = it.kind === 'a' ? (c.vol ?? 1) : (c.mute ? 0 : (c.vol ?? 1));
                 { const len = it.kind === 'v1' ? it.x.end - it.x.at : clen(c), x = tt - (it.kind === 'v1' ? it.x.at : c.at); v *= AE.clipGain(c, x, len, it.local); } // fondus et courbe du volume (moteur son commun)
                 if (it.kind === 'v1' && it.x.cross && tt < it.x.at + it.x.cross) v *= (tt - it.x.at) / it.x.cross; // le son suit le fondu enchaîné
                 if (it.kind === 'a' && !c.voice) v *= duckLvl;
+                if (e.pro) v *= ext.montagePro.audioSync(e.pro, P, c, it.kind === 'v1' ? P.tracks.find(x => x.kind === 'main')?.id : trackOf(P, c, it.kind === 'a' ? 'audio' : 'v2')); // 🔈 solo, muet, panoramique, égaliseur
                 e.gain.gain.value = Math.max(0, v);
                 if (playing && e.el.paused) e.el.play().catch(() => {}); if (!playing && !e.el.paused) e.el.pause();
             }
@@ -710,7 +715,7 @@
             if (tx?.dx || tx?.dy) g.translate(tx.dx || 0, tx.dy || 0);
             if (tx?.s && tx.s !== 1) { g.translate(W / 2, H / 2); g.scale(tx.s, tx.s); g.translate(-W / 2, -H / 2); }
             if (of?.weave) { const u = Math.max(W, H) / 1280, k2 = Math.floor(oldT * 6); g.translate((Math.sin(oldT * 2.1) * 0.6 + (hsh(f, 7) - 0.5) * 0.8) * u * 2.2 * of.amt, (Math.sin(oldT * 1.3 + 1) * 0.5 + (hsh(k2, 8) - 0.5) * 1.6) * u * 2.6 * of.amt); }
-            g.globalAlpha = Math.max(0, Math.min(1, alpha * op)); g.filter = lookFilter(c.look || {}, P.look) + extra; g.globalCompositeOperation = BLENDS.some(b => b[0] === c.blend) ? c.blend : 'source-over';
+            g.globalAlpha = Math.max(0, Math.min(1, alpha * op)); g.filter = ext.montagePro?.raw ? (extra.trim() || 'none') : lookFilter(c.look || {}, P.look) + extra; g.globalCompositeOperation = BLENDS.some(b => b[0] === c.blend) ? c.blend : 'source-over';
             let w, h;
             if (main) {
                 const turn = fx.rotate % 180 !== 0, bw = turn ? H : W, bh = turn ? W : H;
@@ -732,8 +737,11 @@
             const fw = 1 - cl - cr, fh = 1 - ct - cb;
             if (fw > 0.01 && fh > 0.01) {
                 const dx = -w / 2 + w * cl, dy = -h / 2 + h * ct;
-                const v3 = ext.montageV3a?.wants(c, P) ? ext.montageV3a.prep(el, vw, vh, c, P, local, out) : null; // ◀ envers, 🌄 relief, 🎨 LUT, 🎚 couleurs harmonisées, ⬭ masque (heritage-montage-v3a.js)
-                const kf = c.key?.on && ext.montageKey ? ext.montageKey.frame(v3 ? v3.canvas : el, v3 ? v3.w : vw, v3 ? v3.h : vh, c.key) : v3; // 🟩 fond vert (heritage-montage-plus.js)
+                const gi = ext.montageGrade?.wantsIn(c, P) ? ext.montageGrade.prepIn(el, vw, vh, c, P, local, out) : null; // 📷 LOG, 🎞️ couleurs passées : avant tout le reste (heritage-etalonnage-pro.js)
+                const v3 = (ext.montageV3a?.wants(c, P) ? ext.montageV3a.prep(gi ? gi.canvas : el, gi ? gi.w : vw, gi ? gi.h : vh, c, P, local, out) : null) || gi; // ◀ envers, 🌄 relief, 🎨 LUT, 🎚 couleurs harmonisées, ⬭ masque (heritage-montage-v3a.js)
+                const kf0 = c.key?.on && ext.montageKey ? ext.montageKey.frame(v3 ? v3.canvas : el, v3 ? v3.w : vw, v3 ? v3.h : vh, c.key) : v3; // 🟩 fond vert (heritage-montage-plus.js)
+                const kp = ext.montagePro?.wants(c, P) ? ext.montagePro.prep(kf0 ? kf0.canvas : el, kf0 ? kf0.w : vw, kf0 ? kf0.h : vh, c, P, local, out) || kf0 : kf0; // 〰️ courbes, 🪞 miroir, ✏️ masque dessiné, 🙈 visages, 🎞️ restauration (heritage-montage-pro.js)
+                const kf = ext.montageGrade?.wants(c, P) ? ext.montageGrade.prep(kp ? kp.canvas : el, kp ? kp.w : vw, kp ? kp.h : vh, c, P, local, out) || kp : kp; // 🧱 étapes, 🎯 une couleur, 〰️ teintes, 🌫️ rendu film (heritage-etalonnage-pro.js)
                 if (kf) g.drawImage(kf.canvas, kf.w * cl, kf.h * ct, kf.w * fw, kf.h * fh, dx, dy, w * fw, h * fh); else g.drawImage(el, vw * cl, vh * ct, vw * fw, vh * fh, dx, dy, w * fw, h * fh);
                 if (!main && c.border !== false) { g.filter = 'none'; g.globalCompositeOperation = 'source-over'; g.strokeStyle = '#fff'; g.lineWidth = Math.max(2, W / 400) / Math.max(0.1, Math.abs(sc)); g.strokeRect(dx, dy, w * fw, h * fh); }
             }
@@ -872,7 +880,7 @@
                 let tx = null;
                 if (it.x.cross && tt < it.x.at + it.x.cross) tx = trFx(it.x.c.tr?.type, (tt - it.x.at) / it.x.cross, true);
                 else if (nx?.cross && tt >= nx.at) tx = trFx(nx.c.tr?.type, (tt - nx.at) / nx.cross, false);
-                drawClip(e.el, it.x.c, it.local, tx?.alpha ?? 1, true, tx); warmth(it.x.c.look, tx); ext.montageWheels?.paint(g, W, H, it.x.c.look, P.look, tx ? () => region(tx) : null, tx?.alpha ?? 1); clipOld(it.x.c, tx);
+                drawClip(e.el, it.x.c, it.local, tx?.alpha ?? 1, true, tx); if (!ext.montagePro?.raw) { warmth(it.x.c.look, tx); ext.montageWheels?.paint(g, W, H, it.x.c.look, P.look, tx ? () => region(tx) : null, tx?.alpha ?? 1); } clipOld(it.x.c, tx);
             });
             // fondus au noir, au blanc ou à une couleur : fin du morceau d'avant, puis début du suivant
             L.forEach((x, k) => {
@@ -887,7 +895,10 @@
             if (P.fadeEnd && T - tt < 1) { g.save(); g.globalAlpha = 1 - (T - tt); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore(); }
             v2s.filter(it => trackIdx(P, trackOf(P, it.c, 'v2')) <= mainI).forEach(drawV2);
             if (filmOld && (list.some(i => i.kind === 'v1' || i.kind === 'v2'))) oldFilm(filmOld, tt); // vieux film sur tout le film (les titres restent nets, par-dessus)
+            ext.montagePro?.afterVideo(g, W, H, tt, P, out); // 🎚️ calques de réglage : sur les images, sous les titres (heritage-montage-pro.js)
             P.texts.filter(x => tt >= x.at && tt < x.at + x.dur && (!trackHidden(P, trackOf(P, x, 'texts')) || (out === 'preview' && subsAlwaysOn() && isSubText(P, x)))).sort((a, b) => trackIdx(P, trackOf(P, b, 'texts')) - trackIdx(P, trackOf(P, a, 'texts'))).forEach(x => drawText(x, tt));
+            if (out === 'preview' && ext.montageGrade && !ext.montagePro?.raw) ext.montageGrade.overlay(g, W, H, tt, P); // 🚦 aides à l'exposition, 🖥️ deuxième écran (aperçu seulement)
+            if (out === 'preview' && ext.montagePro && !ext.montagePro.raw && ext.montagePro.overlayOn()) ext.montagePro.overlay(g, W, H, tt, P, () => paint(tt)); // ↔️ avant / après, 🔲 grilles et zones (aperçu seulement)
             if (out === 'preview' && api.decorate) { g.save(); api.decorate(g, W, H, tt); g.restore(); } // cadre de l'élément choisi (aperçu seulement)
         }
         const loop = () => {
@@ -918,6 +929,8 @@
             },
             pause() { startTok = 0; playing = false; cancelAnimationFrame(raf); els.forEach(e => { if (!e.img) e.el.pause(); }); },
             redraw() { paint(t); },
+            /** 🖼️ l'image exacte du moment tt (export d'images, export rapide : chaque vidéo calée à l'image près) */
+            async renderAt(tt) { if (playing) api.pause(); t = Math.max(0, Math.min(montageEnd(P), tt)); sync(t, true, 0.001); await ready(); await seeked(); paint(t); },
             /** 📢 le niveau de sortie (volume standard à l'export) : k fois le volume du film, avec un limiteur à −1 dB */
             setLevel(k) { outGain.gain.value = (fx.mute ? 0 : fx.volume) * k; if (k <= 1 || !dest) return; const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.1; outGain.disconnect(); outGain.connect(lim).connect(dest); },
             decorate: null,
@@ -942,6 +955,11 @@
         const sc = height ? height / (ad ? Math.min(Wn, Hn) : Hn) : Math.min(1, 2000 / Math.max(Wn, Hn));
         const cv = document.createElement('canvas'); cv.width = Math.max(2, Math.round(Wn * sc) & ~1); cv.height = Math.max(2, Math.round(Hn * sc) & ~1);
         await ext.montageV3a?.ready(P); // ◀ les images des morceaux à l'envers, préparées avant d'enregistrer
+        if (window.LCNDA_LAZY && !window.LCNDA_LAZY.ready('etalonnage')) await window.LCNDA_LAZY.load('etalonnage'); // 🎨 étalonnage pro (à la demande)
+        if (ext.montageProExport) { // ⚡ export rapide (WebCodecs, heritage-montage-pro-export.js) ; sinon, ou en cas d'échec : l'enregistrement en temps réel ci-dessous
+            try { const fb = await ext.montageProExport.fastRecord(P, mime, onStep, {W: cv.width, H: cv.height, fps, vbr: Math.round(quality * 1e6 * Math.max(0.2, cv.width * cv.height / (1920 * 1080))), abr, level}); if (fb) return fb; }
+            catch (e) { console.warn('export rapide impossible, enregistrement en temps réel', e); }
+        }
         const T = montageEnd(P);
         let finished; const done = new Promise(r => { finished = r; });
         const eng = montageEngine(P, cv, {out: 'record', onTime: (t, end) => { onStep?.(t / T); if (end) finished(); }}); if (level !== 1) eng.setLevel(level);
@@ -1068,8 +1086,10 @@
         return {beats: res.beats.map(t => Math.round((t + from) * 1000) / 1000), bpm: res.bpm};
     }
     ext._montage = {TRANS, shiftOf, analyzeStab, beatsOf, detectBeats, stabAt, layoutV1, projectModel, recordMontage}; // pour les tests
+    ext.montageAV = {montageEngine, montageEnd, aspectDims, layoutV1, clen, trackOf}; // 🎬 montage plus pro : image en cours, suite d'images, export rapide (heritage-montage-pro-export.js)
 
     async function openVideo(media, onDone, start = null, proj = null) {
+        if (window.LCNDA_LAZY && !window.LCNDA_LAZY.ready('etalonnage')) await window.LCNDA_LAZY.load('etalonnage'); // 🎨 étalonnage pro : chargé à la première ouverture d'un montage (app-a-la-demande.js)
         const sources = [];
         if (!proj && (media.id || media.src)) {
             let meta; try { meta = await loadMeta(media.src || url(media.filename)); } catch (e) { toast(e.message, 'error'); return; }
@@ -1151,6 +1171,8 @@
         const $ = s => dl.querySelector(s), cv = $('[data-mt-canvas]');
         dl.__montage = {P, get eng() { return eng; }, get sel() { return sel; }, select: (track, id) => { sel = {track, id}; drawTl(true); }}; // pour les tests (tests/test-montage-more.js)
         ext.montageV3a?.attach(dl, {P, get eng() { return eng; }, get sel() { return sel; }, set sel(v) { sel = v; }, selected: () => selected(), touch: (l, p) => touch(l, p), undoable: m => undoable(m), redraw: () => drawTl(true), nid, layoutV1, pushSource: (o, k) => pushSource(o, k), placeRush: (s0, how, at) => placeRush(s0, how, at), cv, isImg: c => isImg(c), end: () => montageEnd(P), fmt, trackOf: (c, l) => trackOf(P, c, l)}); // 🧰 outils v3a (heritage-montage-v3a.js)
+        ext.montagePro?.attach(dl, {P, get eng() { return eng; }, get sel() { return sel; }, set sel(v) { sel = v; }, selected: () => selected(), touch: (l, p) => touch(l, p), undoable: m => undoable(m), redraw: (p = true) => drawTl(p), nid, layoutV1, placeRush: (s0, how, at) => placeRush(s0, how, at), cv, end: () => montageEnd(P), clen, locAt, addTrack: k => addTrack(k), textTrack: name => { const id = addTrack('t'), tr = P.tracks.find(x => x.id === id); if (tr && name) tr.name = name; return id; }, pxs: () => pxs, off: () => OFF}); // 🎬 montage plus pro (heritage-montage-pro.js)
+        ext.montageGrade?.attach(dl, {P, get eng() { return eng; }, get sel() { return sel; }, set sel(v) { sel = v; }, selected: () => selected(), touch: (l, p) => touch(l, p), undoable: m => undoable(m), redraw: (p = true) => drawTl(p), nid, layoutV1, placeRush: (s0, how, at) => placeRush(s0, how, at), cv, end: () => montageEnd(P), clen, locAt, addTrack: k => addTrack(k), textTrack: name => { const id = addTrack('t'), tr = P.tracks.find(x => x.id === id); if (tr && name) tr.name = name; return id; }, pxs: () => pxs, off: () => OFF}); // 🎨 étalonnage pro (heritage-etalonnage-pro.js)
         // panneau de droite (Élément, Couleurs, Son, Film, Rush) : sa largeur se règle en glissant la poignée, et reste pour la prochaine fois
         const saveSideW = w => { let v = {}; try { v = JSON.parse(localStorage.getItem(MT_KEY) || '{}') || {}; } catch (_) {} v.sideW = w; try { localStorage.setItem(MT_KEY, JSON.stringify(v)); } catch (_) {} };
         $('[data-mt-split]').addEventListener('pointerdown', e => {
@@ -1169,15 +1191,15 @@
         const rebuild = async () => { const t = eng?.t || 0; eng?.destroy(); fitCanvas(); eng = montageEngine(P, cv, {onTime}); eng.decorate = decorate; await eng.seek(t); };
         // 0 : redessiner · 1 : recaler les vidéos · 2 : refaire le moteur (son général, rotation) ; pane=false : on écrit dans le panneau
         // ↶ ↷ : chaque changement du montage (couper, déplacer, régler…) est une étape ; les rushes, eux, restent
-        let hist = [], hpos = -1, histTimer = 0;
-        const snapP = () => JSON.stringify({v1: P.v1, v2: P.v2, texts: P.texts, audio: P.audio, tracks: P.tracks, look: P.look, fx: P.fx, fadeStart: !!P.fadeStart, fadeEnd: !!P.fadeEnd, aspect: P.aspect || '', blurBars: !!P.blurBars, kbAuto: !!P.kbAuto, duck: P.duck || null, chapters: P.chapters || [], old: P.old || null});
-        const record = () => { clearTimeout(histTimer); histTimer = 0; const v = snapP(); if (hist[hpos] === v) return; hist = hist.slice(0, hpos + 1); hist.push(v); if (hist.length > 300) hist.shift(); hpos = hist.length - 1; syncUndo(); };
+        let hist = ext.montagePro?.history() || [], hpos = -1, histTimer = 0; // 🎬 sans limite de 300 : les étapes partagent ce qui n'a pas changé, bornées en mémoire (app-montage-pro-engine.js)
+        const snapP = () => JSON.stringify({v1: P.v1, v2: P.v2, texts: P.texts, audio: P.audio, tracks: P.tracks, look: P.look, fx: P.fx, fadeStart: !!P.fadeStart, fadeEnd: !!P.fadeEnd, aspect: P.aspect || '', blurBars: !!P.blurBars, kbAuto: !!P.kbAuto, duck: P.duck || null, chapters: P.chapters || [], old: P.old || null, ...(ext.montagePro?.snap(P) || {})});
+        const record = () => { clearTimeout(histTimer); histTimer = 0; const v = snapP(); if (hist.at(hpos) === v) return; hist = hist.slice(0, hpos + 1); hist.push(v); if (!hist.unbounded && hist.length > 300) hist.shift(); hpos = hist.length - 1; syncUndo(); };
         const schedHist = () => { clearTimeout(histTimer); histTimer = setTimeout(record, 350); };
         const syncUndo = () => { const u = dl.querySelector('[data-mt-op="undo"]'), r = dl.querySelector('[data-mt-op="redo"]'); if (u) u.disabled = hpos <= 0; if (r) r.disabled = hpos >= hist.length - 1; };
         const undoTo = async i => {
             if (histTimer) record();
             if (i < 0 || i >= hist.length) return toast(i < 0 ? 'Rien à annuler.' : 'Rien à rétablir.');
-            hpos = i; Object.assign(P, JSON.parse(hist[i])); if (sel && !all().some(([tr, c]) => tr === sel.track && c.id === sel.id)) sel = null;
+            hpos = i; Object.assign(P, JSON.parse(hist.at(i))); if (sel && !all().some(([tr, c]) => tr === sel.track && c.id === sel.id)) sel = null;
             dirty = true; const [w, h] = sizeFor(); if (w !== cv.width || h !== cv.height) await rebuild(); drawTl(); drawRush(true); eng?.seek(eng.t); syncUndo();
         };
         /** H7 : enlevé tout de suite, avec « ↶ Annuler » dans le message (au lieu d'une question avant) */
@@ -1192,7 +1214,7 @@
         function drawTl(pane = true) {
             const L = layoutV1(P), T = montageEnd(P), W = Math.max(600, T * pxs + 160);
             const kfMarks = c => { const ts = [...new Set(Object.values(c.kf || {}).flat().map(k => Math.round(k.t * 100) / 100))]; return ts.map(t => `<i class="h-mt-kfm" style="left:${(t - (c.from || 0)) / spd(c) * pxs}px" title="${i18n('Image clé {time}', {time: fmt(t - (c.from || 0))})}"></i>`).join(''); };
-            const block = (tr, c, at, len, label, cls = '') => `<button type="button" class="h-mt-clip ${cls} ${isImg(c) ? 'is-img' : ''} ${sel && sel.track === tr && sel.id === c.id ? 'is-sel' : ''}" style="left:${OFF + at * pxs}px;width:${Math.max(6, len * pxs)}px" data-mt-clip="${tr}:${c.id}" data-i18n-off title="${esc(label)} · ${fmt(at)} → ${fmt(at + len)}">${isImg(c) ? '🖼️ ' : ''}${esc(label)}${kfMarks(c)}${tr === 'audio' ? beatMarks(c) : ''}${envMarks(tr, c, len)}</button>`;
+            const block = (tr, c, at, len, label, cls = '') => `<button type="button" class="h-mt-clip ${cls} ${isImg(c) ? 'is-img' : ''} ${sel && sel.track === tr && sel.id === c.id ? 'is-sel' : ''}" style="left:${OFF + at * pxs}px;width:${Math.max(6, len * pxs)}px" data-mt-clip="${tr}:${c.id}" data-i18n-off title="${esc(label)} · ${fmt(at)} → ${fmt(at + len)}">${isImg(c) ? '🖼️ ' : ''}${esc(label)}${kfMarks(c)}${tr === 'audio' ? beatMarks(c) : ''}${envMarks(tr, c, len)}${ext.montagePro?.tlClip(tr, c, len, pxs, P) || ''}</button>`; // 📶 la forme du son (heritage-montage-pro.js)
             // 📈 la courbe du volume d'un morceau (fondus et points) : vue quand elle existe, ou quand on pose des points sur le morceau choisi
             const envMarks = (tr, c, len) => { if (tr === 'texts' || isImg(c)) return ''; const edit = envEdit && sel && sel.track === tr && sel.id === c.id; if (!edit && !c.env?.length) return '';
                 const sp = spd(c), w = Math.max(6, len * pxs), yOf = v => (100 - Math.min(2, Math.max(0, v)) / 2 * 100).toFixed(1);
@@ -1208,10 +1230,10 @@
                 : tr.kind === 'v' ? P.v2.filter(c => trackOf(P, c, 'v2') === tr.id).map(c => block('v2', c, c.at, clen(c), P.sources[c.s]?.title || 'Incrustation', 'is-v2')).join('')
                 : tr.kind === 't' ? P.texts.filter(x => trackOf(P, x, 'texts') === tr.id).map(x => block('texts', x, x.at, x.dur, x.text.split('\n')[0] || 'Texte', 'is-text')).join('')
                 : P.audio.filter(a => trackOf(P, a, 'audio') === tr.id).map(a => block('audio', a, a.at, clen(a), (a.detached ? '🔊 ' : '🎵 ') + (P.sources[a.s]?.title || 'Son'), 'is-audio')).join('');
-            const laneOf = tr => `<div class="h-mt-lane ${tr.hidden ? 'is-hidden' : ''} ${tr.locked ? 'is-locked' : ''}" data-mt-lane="${tr.id}" data-kind="${tr.kind}"><span class="h-mt-lname"><b title="Double-clic pour renommer" data-mt-tname="${tr.id}">${TRACK_KINDS[tr.kind][0]} ${esc(tr.name)}</b><span class="h-mt-tbtns">${`<button type="button" data-mt-tvis="${tr.id}" title="${tr.hidden ? 'Montrer cette piste' : 'Cacher cette piste (ni vue ni entendue)'}">${tr.hidden ? '🙈' : '👁'}</button>`}<button type="button" data-mt-tlock="${tr.id}" class="${tr.locked ? 'is-on' : ''}" title="${tr.locked ? 'Déverrouiller la piste' : 'Verrouiller la piste (ses éléments ne bougent plus, ne se coupent plus, ne s’enlèvent plus)'}">${tr.locked ? '🔒' : '🔓'}</button><button type="button" data-mt-tup="${tr.id}" title="Monter la piste">↑</button><button type="button" data-mt-tdown="${tr.id}" title="Descendre la piste">↓</button><button type="button" data-mt-tdel="${tr.id}" title="${tr.kind === 'main' ? 'Vider cette piste (elle reste, c’est la piste de base du film)' : 'Supprimer cette piste'}">🗑</button></span></span>${clipsOf(tr)}</div>`;
+            const laneOf = tr => `<div class="h-mt-lane ${tr.hidden ? 'is-hidden' : ''} ${tr.locked ? 'is-locked' : ''}" data-mt-lane="${tr.id}" data-kind="${tr.kind}"><span class="h-mt-lname"><b title="Double-clic pour renommer" data-mt-tname="${tr.id}">${TRACK_KINDS[tr.kind][0]} ${esc(tr.name)}</b><span class="h-mt-tbtns">${ext.montagePro?.laneBtns(tr) || ''}${`<button type="button" data-mt-tvis="${tr.id}" title="${tr.hidden ? 'Montrer cette piste' : 'Cacher cette piste (ni vue ni entendue)'}">${tr.hidden ? '🙈' : '👁'}</button>`}<button type="button" data-mt-tlock="${tr.id}" class="${tr.locked ? 'is-on' : ''}" title="${tr.locked ? 'Déverrouiller la piste' : 'Verrouiller la piste (ses éléments ne bougent plus, ne se coupent plus, ne s’enlèvent plus)'}">${tr.locked ? '🔒' : '🔓'}</button><button type="button" data-mt-tup="${tr.id}" title="Monter la piste">↑</button><button type="button" data-mt-tdown="${tr.id}" title="Descendre la piste">↓</button><button type="button" data-mt-tdel="${tr.id}" title="${tr.kind === 'main' ? 'Vider cette piste (elle reste, c’est la piste de base du film)' : 'Supprimer cette piste'}">🗑</button></span></span>${clipsOf(tr)}</div>`;
             const chaps = (P.chapters || []).map(c => `<button type="button" class="h-mt-chap" style="left:${OFF + c.t * pxs}px" data-mt-chapgo="${c.t}" title="🔖 ${esc(c.title)} (${fmt(c.t)})">🔖<span>${esc(c.title)}</span></button>`).join('');
-            $('[data-mt-tl]').innerHTML = `<div class="h-mt-tlin" style="width:${W}px" data-dnd-off><div class="h-mt-ruler" data-mt-ruler>${ruler}${chaps}</div><div>
-                ${P.tracks.map(laneOf).join('')}</div>
+            $('[data-mt-tl]').innerHTML = `<div class="h-mt-tlin" style="width:${W}px" data-dnd-off><div class="h-mt-ruler" data-mt-ruler>${ruler}${chaps}${ext.montagePro?.tlRuler(P, OFF, pxs) || ''}</div><div>
+                ${P.tracks.map(laneOf).join('')}${ext.montagePro?.tlLanes(P, OFF, pxs) || ''}</div>
                 <div class="h-mt-addtracks"><button type="button" class="button small secondary" data-mt-addtrack="v">＋ Piste vidéo</button><button type="button" class="button small secondary" data-mt-addtrack="t">＋ Piste texte</button><button type="button" class="button small secondary" data-mt-addtrack="a">＋ Piste son</button></div>
                 <i class="h-mt-ph" data-mt-ph style="left:${OFF + (eng?.t || 0) * pxs}px"></i></div>`;
             ext.tbApply?.(dl, 'video'); // pistes rangées ou cachées à sa façon
@@ -1302,7 +1324,7 @@
             else if (sel.track === 'v1') item.innerHTML = `<h4>${isImg(c) ? i18n('🖼️ Photo de la piste 1') : i18n('🎬 Morceau de la piste 1')}</h4><p class="muted" data-i18n-off>${esc(P.sources[c.s]?.title || '')} · ${isImg(c) ? i18n('{time} à l’écran', {time: fmt(c.to - c.from)}) : `${fmt(c.from)} → ${fmt(c.to)}`}</p>
                 ${sec('time', isImg(c) ? `⏱ ${i18n('Durée à l’écran')}` : `⏱ ${i18n('Vitesse')}`, isImg(c) ? imgDur(c) + kbHtml(c) : speedHtml(c))}
                 ${sec('trans', `◇ ${i18n('Transition avant')}`, `<label class="h-avx-row">Transition avant <select data-mt-k="tr.type">${TRANS.map(([k, l]) => `<option value="${k}" ${(c.tr?.type || 'none') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>${c.tr?.type === 'color' ? `<label class="h-avx-row">Couleur du fondu <input type="color" value="${esc(/^#[0-9a-f]{6}$/i.test(c.tr.color || '') ? c.tr.color : '#7a4b22')}" data-mt-k="tr.color"></label>` : ''}${rng('tr.d', 'Durée de la transition', 0.2, 4, 0.1, c.tr?.d ?? 1, ' s')}${P.v1[0] === c && c.tr?.type && c.tr.type !== 'none' ? '<p class="muted">C’est le premier morceau : sa transition ne joue pas (il n’y a rien avant lui).</p>' : ''}`)}
-                ${animBtn(c)}${stabHtml(c)}${ext.montageKey?.html(c, rng, chk) || ''}${ext.montageV3a?.paneHtml(c, P, isImg(c)) || ''}
+                ${animBtn(c)}${stabHtml(c)}${ext.montageKey?.html(c, rng, chk) || ''}${ext.montageV3a?.paneHtml(c, P, isImg(c)) || ''}${ext.montagePro?.paneHtml(c, P, sel.track, isImg(c)) || ''}${ext.montageGrade?.paneHtml(c, P, sel.track, isImg(c)) || ''}
                 ${isImg(c) ? '' : `${sec('sound', `🔊 ${i18n('Volume')}`, `${rng('vol', 'Volume', 0, 2, 0.05, c.vol ?? 1, '%')}<label class="ui-toggle"><input type="checkbox" data-mt-k="mute" ${c.mute ? 'checked' : ''}><i></i>🔇 Sans son</label>${c.detached ? '<p class="muted">🔊 Son séparé : il est sur une piste son, à part.</p>' : '<button type="button" class="button small secondary" data-mt-sep title="Le son passe sur une piste son : on le déplace, le coupe ou le règle à part de l’image">🔊 Séparer le son de l’image</button>'}`)}${envHtml(c)}${clipSound(c)}`}
                 ${inspectorHtml(c, true)}
                 ${sec('color', '🎨 Couleurs de ce morceau', `${lookHtml(c.look || {}, 'look')}<div class="h-mt-quick">${resetBtn('data-mt-lookreset="look"', i18n('Les couleurs et le vieux film de ce morceau reviennent comme au départ'))}</div>`)}${oldHtml(c.old, 'old', 'Vieux film (ce morceau)')}`;
@@ -1311,9 +1333,9 @@
                 ${c.full ? `<label class="h-avx-row">Cadrage <select data-mt-k="fit">${FITS.slice(0, 2).map(([k, l]) => `<option value="${k}" ${(c.fit || 'fit') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}
                 ${sec('time', isImg(c) ? `⏱ ${i18n('Durée à l’écran')}` : `⏱ ${i18n('Vitesse')}`, isImg(c) ? imgDur(c) + kbHtml(c) : speedHtml(c))}${sec('place', `📐 ${i18n('Taille et place')}`, `${c.full ? '' : rng('w', 'Largeur', 10, 300, 1, c.w ?? 35, ' %')}${c.full ? '' : rng('x', 'Position horizontale', -100, 100, 1, c.x ?? 62, ' %') + rng('y', 'Position verticale', -100, 100, 1, c.y ?? 6, ' %')}${trackSel('v2', c)}<label class="ui-toggle"><input type="checkbox" data-mt-k="border" ${c.border !== false ? 'checked' : ''}><i></i>cadre blanc</label><label class="ui-toggle"><input type="checkbox" data-mt-k="fade" ${c.fade !== false ? 'checked' : ''}><i></i>apparaît et disparaît en fondu</label>`)}
                 ${isImg(c) ? '' : sec('sound', `🔊 ${i18n('Volume')}`, rng('vol', 'Volume', 0, 2, 0.05, c.vol ?? 0, '%') + (c.detached ? '<p class="muted">🔊 Son séparé : il est sur une piste son, à part.</p>' : '<button type="button" class="button small secondary" data-mt-sep>🔊 Séparer le son de l’image</button>')) + envHtml(c) + clipSound(c)}
-                ${animBtn(c)}${stabHtml(c)}${ext.montageKey?.html(c, rng, chk) || ''}${ext.montageV3a?.paneHtml(c, P, isImg(c)) || ''}${c.full ? '' : ext.montageTrack?.html(c) || ''}${sec('color', `🎨 ${i18n('Couleurs de cette vidéo')}`, `${lookHtml(c.look || {}, 'look')}<div class="h-mt-quick">${resetBtn('data-mt-lookreset="look"', i18n('Les couleurs et le vieux film de ce morceau reviennent comme au départ'))}</div>`, !!(c.look && Object.keys(c.look).length))}${oldHtml(c.old, 'old', 'Vieux film (cette vidéo)')}
+                ${animBtn(c)}${stabHtml(c)}${ext.montageKey?.html(c, rng, chk) || ''}${ext.montageV3a?.paneHtml(c, P, isImg(c)) || ''}${ext.montagePro?.paneHtml(c, P, sel.track, isImg(c)) || ''}${ext.montageGrade?.paneHtml(c, P, sel.track, isImg(c)) || ''}${c.full ? '' : ext.montageTrack?.html(c) || ''}${sec('color', `🎨 ${i18n('Couleurs de cette vidéo')}`, `${lookHtml(c.look || {}, 'look')}<div class="h-mt-quick">${resetBtn('data-mt-lookreset="look"', i18n('Les couleurs et le vieux film de ce morceau reviennent comme au départ'))}</div>`, !!(c.look && Object.keys(c.look).length))}${oldHtml(c.old, 'old', 'Vieux film (cette vidéo)')}
                 ${inspectorHtml(c, false)}`;
-            else if (sel.track === 'texts') item.innerHTML = `<h4>🔤 Titre / texte</h4>${trackSel('texts', c)}${ext.montageTrack?.html(c) || ''}<label class="h-mt-txt">Texte <textarea rows="3" data-mt-k="text">${esc(c.text)}</textarea></label>
+            else if (sel.track === 'texts') item.innerHTML = `<h4>🔤 Titre / texte</h4>${trackSel('texts', c)}${ext.montageTrack?.html(c) || ''}${ext.montagePro?.paneHtml(c, P, 'texts', false) || ''}<label class="h-mt-txt">Texte <textarea rows="3" data-mt-k="text">${esc(c.text)}</textarea></label>
                 <details class="h-mt-isec" data-mt-sec="anim" open><summary><b>✨ Mouvement</b></summary>
                 <label class="h-avx-row">Entrée <select data-mt-k="anim">${ANIMS.map(([k, l]) => `<option value="${k}" ${(c.anim === 'scroll' ? 'none' : c.anim || 'none') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
                 ${rng('animDur', 'Durée de l’entrée (0 = auto)', 0, 10, 0.1, c.animDur || 0, ' s')}
@@ -1331,7 +1353,7 @@
                     <div class="h-mt-quick">${resetBtn('data-mt-txtreset="outline"')}</div>`, !!(c.stroke || c.shadowC || c.shadowS))}
                 ${sec('band', `▭ ${i18n('Bandeau derrière le texte')}`, c.bg ? `${rng('bgA', i18n('Opacité du bandeau'), 0.1, 1, 0.05, c.bgA ?? 0.75, '%')}${rng('bgR', i18n('Coins arrondis'), 0, 100, 5, c.bgR || 0, ' %')}<div class="h-mt-quick">${resetBtn('data-mt-txtreset="band"')}</div>` : `<p class="ui-hint">${i18n('Allume « bandeau » (Police et couleur) : un fond de couleur derrière le texte, plus ou moins transparent, aux coins droits ou arrondis.')}</p>`, !!c.bg)}`;
             else item.innerHTML = `<h4>${c.voice ? '🎙 Voix' : '🎵 Son'}</h4><p class="muted" data-i18n-off>${esc(P.sources[c.s]?.title || '')} · ${fmt(c.from)} → ${fmt(c.to)}</p>${chk('voice', '🎙 C’est une voix (la musique baisse toute seule pendant qu’elle parle)', c.voice)}${sec('sound', `🔊 ${i18n('Volume')}`, rng('vol', 'Volume', 0, 2, 0.05, c.vol ?? 1, '%'))}${envHtml(c)}
-                ${beatsHtml(c)}${sec('time', `⏱ ${i18n('Vitesse')}`, speedHtml(c) + trackSel('audio', c))}${clipSound(c)}`;
+                ${beatsHtml(c)}${sec('time', `⏱ ${i18n('Vitesse')}`, speedHtml(c) + trackSel('audio', c))}${clipSound(c)}${ext.montagePro?.paneHtml(c, P, 'audio', false) || ''}`;
             $('[data-mt-pane="color"]').innerHTML = `<h4>🎨 Couleurs de tout le film</h4><p class="muted">S’ajoutent aux couleurs de chaque morceau (onglet Élément).</p>${sec('look', `🎨 ${i18n('Couleurs')}`, `${lookHtml(P.look, 'film')}<div class="h-mt-quick">${resetBtn('data-mt-lookreset="film"', i18n('Les couleurs et le vieux film de tout le film reviennent comme au départ'))}</div>`)}${oldHtml(P.old, 'pold', 'Vieux film (tout le film)')}`;
             $('[data-mt-pane="sound"]').innerHTML = `<h4>🔊 Le son de tout le film</h4>${sec('fx', `🔊 ${i18n('Volume et effets')}`, `${rng('fx.volume', 'Volume général', 0, 3, 0.05, P.fx.volume, '%')}${soundFx('fx', P.fx)}${chk('fx.mute', '🔇 Sans le son', P.fx.mute)}<div class="h-mt-quick">${resetBtn('data-mt-fxreset', i18n('Le son de tout le film revient comme au départ (volume, effets)'))}</div>`)}<p class="muted">S’ajoute aux réglages de chaque morceau (onglet 🎯 Élément → « 🔊 Son de ce morceau »).</p>`;
             $('[data-mt-pane="film"]').innerHTML = `<h4>🎞️ Le film</h4>${sec('turn', `⟳ ${i18n('Rotation et fondus')}`, `<div class="h-avx-row"><button type="button" class="button small secondary" data-mt-rot="-90">⟲ 90°</button><button type="button" class="button small secondary" data-mt-rot="90">⟳ 90°</button><small class="muted">${P.fx.rotate ? i18n('tourné de {n}°', {n: P.fx.rotate}) : ''}</small></div>
@@ -2134,13 +2156,13 @@
         };
         // ── Un menu en haut, à côté du titre (comme la Retouche) : tout ce que fait le montage ──
         const MT_MENUS = [
-            ['Fichier', [['proj', '💾 Enregistrer le projet', '⌘S'], ['projas', 'Enregistrer le projet sous un autre nom…', '⇧⌘S'], ['projects', '📂 Projets…'], ['-'], ['export', '⤓ Exporter la vidéo (MP4 / WebM, plusieurs formats)…'], ['subexport', '⤓ Exporter les sous-titres (.srt)'], ['chapcopy', '🔖 Copier les chapitres (pour YouTube)'], ...(ext.sendTo ? [['sendto', i18n('📤 Envoyer vers…')]] : []), ['-'], ['versions', '🕘 Versions…'], ['-'], ['close', 'Fermer']]],
-            ['Édition', [['undo', '↶ Annuler', '⌘Z'], ['redo', '↷ Rétablir', '⇧⌘Z'], ['-'], ['op:split', '✂️ Couper ici', 'B'], ['op:start', '⟦ Commence ici'], ['op:end', '⟧ Finit ici'], ['op:left', '← Avancer le morceau'], ['op:right', 'Reculer le morceau →'], ['-'], ...(ext.montageV3a?.menu('edit') || []), ['op:detach', '🔊 Séparer le son de l’image'], ['op:del', '🗑 Enlever l’élément choisi', '⌫'], ['-'], ['keys', '⌨️ Raccourcis du montage…']]],
-            ['Ajouter', [['import', '⤒ Importer des rushes (vidéos, photos, sons)…'], ['multicam', '🎥 Plusieurs caméras (calées par le son)…'], ['base', '🗂 Un rush de la base…'], ...(ext.openAnimStudio ? [['anim', '🎞 Une carte ou un graphique animé (Studio d’animation)…']] : []), ['-'], ['op:addv1', '＋ Vidéo / photo à la suite'], ['op:addv2', '＋ Incrustation'], ['op:addtext', '＋ Titre / texte'], ['op:adda', '＋ Son / musique'], ['-'], ['op:voice', '🎙 Enregistrer une voix off'], ['op:sub', '💬 Sous-titre ici'], ['subimport', '⤒ Importer des sous-titres (.srt, .vtt)…'], ['op:chapter', '🔖 Chapitre ici'], ['-'], ['tpl:life', '🪄 Modèle « La vie de… »'], ['tpl:family', '🪄 Modèle « Une famille »'], ...(ext.montageV3a?.menu('add') || [])]],
-            ...(ext.montageV3a ? [[i18n('Effets'), ext.montageV3a.menu('fx')]] : []),
+            ['Fichier', [['proj', '💾 Enregistrer le projet', '⌘S'], ['projas', 'Enregistrer le projet sous un autre nom…', '⇧⌘S'], ['projects', '📂 Projets…'], ['-'], ['export', '⤓ Exporter la vidéo (MP4 / WebM, plusieurs formats)…'], ['subexport', '⤓ Exporter les sous-titres (.srt)'], ['chapcopy', '🔖 Copier les chapitres (pour YouTube)'], ...(ext.sendTo ? [['sendto', i18n('📤 Envoyer vers…')]] : []), ...(ext.montagePro?.menu('file') || []), ...(ext.montageGrade?.menu('file') || []), ['-'], ['versions', '🕘 Versions…'], ['-'], ['close', 'Fermer']]],
+            ['Édition', [['undo', '↶ Annuler', '⌘Z'], ['redo', '↷ Rétablir', '⇧⌘Z'], ['-'], ['op:split', '✂️ Couper ici', 'B'], ['op:start', '⟦ Commence ici'], ['op:end', '⟧ Finit ici'], ['op:left', '← Avancer le morceau'], ['op:right', 'Reculer le morceau →'], ['-'], ...(ext.montageV3a?.menu('edit') || []), ...(ext.montagePro?.menu('edit') || []), ['op:detach', '🔊 Séparer le son de l’image'], ['op:del', '🗑 Enlever l’élément choisi', '⌫'], ['-'], ['keys', '⌨️ Raccourcis du montage…']]],
+            ['Ajouter', [['import', '⤒ Importer des rushes (vidéos, photos, sons)…'], ['multicam', '🎥 Plusieurs caméras (calées par le son)…'], ['base', '🗂 Un rush de la base…'], ...(ext.openAnimStudio ? [['anim', '🎞 Une carte ou un graphique animé (Studio d’animation)…']] : []), ['-'], ['op:addv1', '＋ Vidéo / photo à la suite'], ['op:addv2', '＋ Incrustation'], ['op:addtext', '＋ Titre / texte'], ['op:adda', '＋ Son / musique'], ['-'], ['op:voice', '🎙 Enregistrer une voix off'], ['op:sub', '💬 Sous-titre ici'], ['subimport', '⤒ Importer des sous-titres (.srt, .vtt)…'], ['op:chapter', '🔖 Chapitre ici'], ['-'], ['tpl:life', '🪄 Modèle « La vie de… »'], ['tpl:family', '🪄 Modèle « Une famille »'], ...(ext.montageV3a?.menu('add') || []), ...(ext.montagePro?.menu('add') || [])]],
+            ...(ext.montageV3a ? [[i18n('Effets'), [...ext.montageV3a.menu('fx'), ...(ext.montagePro?.menu('fx') || []), ...(ext.montageGrade?.menu('fx') || [])]]] : []),
             ['Pistes', [['track:v', '＋ Piste vidéo'], ['track:t', '＋ Piste texte'], ['track:a', '＋ Piste son']]],
-            ['Lecture', [['play', '▶ Lire / pause', 'Espace'], ['home', '⏮ Au début'], ['-'], ['op:kfprev', '◀ ◆ Image clé précédente'], ['op:kfnext', '◆ ▶ Image clé suivante'], ['-'], ['snap', '🧲 Aimanter (marche / arrêt)']]],
-            ['Affichage', [['tab:rush', '🎞️ Rushes'], ['tab:item', '🎯 Élément choisi'], ['tab:color', '🎨 Couleurs du film'], ['tab:sound', '🔊 Son du film'], ['tab:film', '🎞️ Le film (rotation, fondus)'], ['scope', '🎯 Vectorscope et histogramme'], ['-'], ['zoom:in', 'Zoom avant sur la frise', '⌘+'], ['zoom:out', 'Zoom arrière sur la frise', '⌘−'], ['zoom:0', 'Zoom de départ', '⌘0'], ['-'], ['tbtn:up', 'Boutons des pistes : plus grands'], ['tbtn:down', 'Boutons des pistes : plus petits'], ['tbtn:0', 'Boutons des pistes : taille de départ'], ['tbtn:s', i18n('Boutons des pistes : petits')], ['tbtn:l', i18n('Boutons des pistes : grands')], ['-'], ['secreset', i18n('Sections du panneau de droite : ↺ Remettre comme au départ')], ['-'], ['full', '⛶ Plein écran']]],
+            ['Lecture', [['play', '▶ Lire / pause', 'Espace'], ['home', '⏮ Au début'], ['-'], ['op:kfprev', '◀ ◆ Image clé précédente'], ['op:kfnext', '◆ ▶ Image clé suivante'], ['-'], ['snap', '🧲 Aimanter (marche / arrêt)'], ...(ext.montagePro?.menu('play') || [])]],
+            ['Affichage', [['tab:rush', '🎞️ Rushes'], ['tab:item', '🎯 Élément choisi'], ['tab:color', '🎨 Couleurs du film'], ['tab:sound', '🔊 Son du film'], ['tab:film', '🎞️ Le film (rotation, fondus)'], ['scope', '🎯 Vectorscope et histogramme'], ...(ext.montagePro?.menu('view') || []), ...(ext.montageGrade?.menu('view') || []), ['-'], ['zoom:in', 'Zoom avant sur la frise', '⌘+'], ['zoom:out', 'Zoom arrière sur la frise', '⌘−'], ['zoom:0', 'Zoom de départ', '⌘0'], ['-'], ['tbtn:up', 'Boutons des pistes : plus grands'], ['tbtn:down', 'Boutons des pistes : plus petits'], ['tbtn:0', 'Boutons des pistes : taille de départ'], ['tbtn:s', i18n('Boutons des pistes : petits')], ['tbtn:l', i18n('Boutons des pistes : grands')], ['-'], ['secreset', i18n('Sections du panneau de droite : ↺ Remettre comme au départ')], ['-'], ['full', '⛶ Plein écran']]],
         ];
         const head = dl.querySelector('.modal-head');
         head?.querySelector(':scope > div')?.insertAdjacentHTML('afterend', `<nav class="h-rt-menubar h-mt-menubar">${MT_MENUS.map(([l, items]) => `<details class="h-rt-menu"><summary>${l}</summary><div class="h-rt-menulist">${items.map(([k, t, sc]) => k === '-' ? '<hr>' : `<button type="button" data-mt-cmd="${k}"><span>${esc(t)}</span>${sc ? `<kbd>${sc}</kbd>` : ''}</button>`).join('')}</div></details>`).join('')}</nav>`);
@@ -2158,6 +2180,8 @@
             if (k === 'undo') return undoTo(hpos - 1); if (k === 'redo') return undoTo(hpos + 1);
             if (a === 'op') return q(`[data-mt-op="${v}"]`);
             if (a === 'v3a') return ext.montageV3a?.cmd(v, b); // 🧰 outils v3a (heritage-montage-v3a.js)
+            if (a === 'pro') return ext.montagePro?.cmd(v, b); // 🎬 montage plus pro (heritage-montage-pro.js)
+            if (a === 'grade') return ext.montageGrade?.cmd(v, b); // 🎨 étalonnage pro (heritage-etalonnage-pro.js)
             if (k === 'anim') return ext.openAnimStudio({toMontage: async (m, info = {}) => { const i = await pushSource({src: url(m.filename), title: m.title || m.filename, kind: 'video', media: {...m, kind: 'video', exists: true}, anim: info.animId ? {id: info.animId, title: info.title} : m.anim}, 'video'); if (i !== null && i !== undefined) placeRush(i, 'v1'); drawTl(); toast(i18n('🎞 Animation ajoutée à la fin du film.')); }}); // 🎞 heritage-anim-studio.js : fabriquée, rangée dans les médias, posée au bout
             if (k === 'import') return q('[data-mt-rimport]'); if (k === 'base') { q('[data-mt-tab="rush"]'); return q('[data-mt-rbase]'); }
             if (a === 'track') return q(`[data-mt-addtrack="${v}"]`);

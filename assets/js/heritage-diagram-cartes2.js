@@ -525,7 +525,7 @@
         rows: [['Phtisie', 12], ['Choléra', 7], ['Variole', 4], ['Fièvre typhoïde', 5], ['Croup', 3], ['Vieillesse', 15], ['Apoplexie', 6], ['Maladie de cœur', 4], ['Cancer', 5], ['Fluxion de poitrine', 6], ['Bronchite', 3], ['Mort pour la France', 4], ['Noyade', 2], ['Chute de cheval', 1], ['Suites de couches', 3], ['Convulsions', 5], ['Cirrhose', 2], ['Entérite', 4], ['Inconnue', 6]].map(([label, s0]) => ({label, s0}))});
 
     /* ═════════ « Depuis l'app » ═════════ */
-    const get = q => A().api('diagram_cartes2', {...q, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {})}); // + le groupe de personnes commun (heritage-diagram-options.js)
+    const get = q => A().api('diagram_cartes2', {...q, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {}), ...(window.LCNDA_EXT?.diagramLiving?.() || {})}); // 👁 vivants=1 : propriétaire seulement (serveur) // + le groupe de personnes commun (heritage-diagram-options.js)
     const fname = p => p ? `${p[0] || ''} ${String(p[1] || '').toUpperCase()}`.trim() || 'Sans nom' : '';
     const typeOptions = () => (A()?.state?.bootstrap?.eventTypes || []).filter(t => t && Number(t.id) > 0 && Number(t.is_active ?? 1) !== 0).sort((a, b) => String(a.label).localeCompare(String(b.label), 'fr')).map(t => `<option value="${Number(t.id)}">${esc(t.label)}</option>`).join('');
     /** les lieux de la base sans coordonnées : retrouvés dans les communes (France) par leur code ou leur nom et leur département */

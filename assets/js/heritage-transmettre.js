@@ -165,7 +165,9 @@ ${p.note ? `<p style="white-space:pre-wrap">${esc(p.note)}</p>` : ''}
                 <p class="ui-hint">${pc(T('on sait tout de suite à qui est le paquet'), T('le LISEZ-MOI peut circuler : son nom aussi'))}</p></details>
             <section class="maintenance-panel tm-step"><h3>💾 ${esc(T('Sur une clé USB, sans installer'))}</h3>
                 <p>${esc(T('L’app de bureau peut tourner depuis une clé, avec tes données dessus : pratique chez un cousin.'))}</p>
-                <div class="page-actions"><button type="button" class="button secondary" data-tm-do="usb">💾 ${esc(T('Préparer une clé USB'))}</button></div></section></section>`;
+                <div class="page-actions"><button type="button" class="button secondary" data-tm-do="usb">💾 ${esc(T('Préparer une clé USB'))}</button></div></section>
+            ${ext.gia ? `<section class="maintenance-panel tm-step"><h3>🕊️ ${esc(T('Préparer l’après'))}</h3><p>${esc(T('Tes comptes en ligne, tes volontés, tes directives anticipées, les papiers importants : ce que tes proches auront besoin de savoir.'))}</p>
+                <div class="page-actions"><button type="button" class="button secondary" data-gia-go="preparer_apres:digital">🗝️ ${esc(T('Mon héritage numérique'))}</button><button type="button" class="button secondary" data-gia-go="preparer_apres:funeral">🕊️ ${esc(T('Mes volontés funéraires'))}</button></div></section>` : ''}</section>`;
         const root = ws.querySelector('[data-tm-page]');
         root.addEventListener('input', e => { if (e.target.closest('[data-tm]')) scheduleSave(root); });
         root.addEventListener('change', e => {
@@ -219,7 +221,7 @@ ${p.note ? `<p style="white-space:pre-wrap">${esc(p.note)}</p>` : ''}
         let st = {portable: false}; try { st = await api('portable_status'); } catch (_) {}
         const desktop = !!window.lcnda;
         const steps = [
-            T('Copie sur la clé le programme de l’app, dans la version de l’ordinateur où tu la brancheras (Windows, Mac ou Linux).'),
+            T('Copie sur la clé le programme de l’app, dans la version de l’ordinateur où tu la brancheras (Windows : le fichier « …-windows-x64-portable.exe », un seul fichier sans installation ; Mac ou Linux).'),
             T('À côté du programme, sur la clé, pose le fichier « portable.txt » (bouton ci-dessous) ou crée un dossier vide « LCNDA-donnees ».'),
             T('Ici : Réglages → Export propre → « Sauvegarde complète », protégée par un mot de passe ; copie le .zip sur la clé.'),
             T('Lance l’app depuis la clé, puis écran de démarrage → « Importer un fichier » → ce .zip. Tes données restent alors sur la clé.'),
@@ -227,6 +229,8 @@ ${p.note ? `<p style="white-space:pre-wrap">${esc(p.note)}</p>` : ''}
         ];
         const body = `<div class="tm-usb">
             ${st.portable ? notice('ok', T('L’app tourne en ce moment depuis une clé : tes données sont dans le dossier « {f} », à côté du programme.', {f: st.folder || 'LCNDA-donnees'})) : ''}
+            ${st.refused ? notice('warn', T('Le dossier « {f} » à côté du programme ne peut pas être écrit (clé verrouillée ou protégée) : tes données sont pour l’instant sur cet ordinateur.', {f: st.refused})) : ''}
+            ${st.exe && !st.portable && !st.refused ? notice('info', T('Tu utilises la version portable, mais sans « portable.txt » à côté d’elle : tes données sont sur cet ordinateur. Pose le fichier ci-dessous à côté du .exe, puis relance l’app.')) : ''}
             ${!desktop ? notice('info', T('Le mode portable concerne l’app de bureau (Windows, Mac, Linux).')) : ''}
             <ol class="tm-usb-steps">${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
             <p>${pc(T('rien à installer chez le cousin, ta généalogie dans la poche'), T('une clé se perd et s’abîme : garde aussi une sauvegarde ailleurs'))}</p>

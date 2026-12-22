@@ -245,10 +245,14 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             await page.waitForFunction(() => document.querySelectorAll('#lcd-a1-emb .lcd-stage .lcd-frame').length >= 4, null, {timeout: 15000});
             assert.equal(await page.locator('[data-lcd-go-designs2]').count(), 0, 'plus de lien vers une page disparue');
         });
-        await t('A6 Boutons : à la fin de « Notifications et boutons », après les messages ; choisir « Contour » est gardé', async () => {
-            await page.evaluate(async () => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'look_msgs'; await A.setModule('maintenance'); });
+        await t('A6 Boutons : dans « Formes et tailles » → Boutons (maquette look-navigation-bilan.html ; avant : à la fin de « Notifications et boutons ») ; choisir « Contour » est gardé', async () => {
+            await page.evaluate(async () => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'look_formes'; A.state.regATab = {...(A.state.regATab || {}), look_formes: 'Boutons'}; await A.setModule('maintenance'); });
             await page.waitForSelector('#lc-a6-host #lcd-a6-emb [data-lcd-v="contour"]', {timeout: 15000});
-            assert.ok(await page.evaluate(() => { const a = document.querySelector('.toast-prefs'), b = document.getElementById('lc-a6-host'); return !!(a && b && a.offsetHeight && b.offsetHeight && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)); }), 'visible, après les messages');
+            assert.ok(await page.evaluate(() => { const b = document.getElementById('lc-a6-host'); return !!(b && b.offsetHeight); }), 'visible');
+            await page.evaluate(async () => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'look_msgs'; await A.setModule('maintenance'); }); await page.waitForSelector('.toast-prefs', {timeout: 15000});
+            assert.ok(await page.evaluate(() => { const b = document.getElementById('lc-a6-host'); return !b || !b.offsetHeight; }), 'plus sous les messages');
+            await page.evaluate(async () => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'look_formes'; await A.setModule('maintenance'); });
+            await page.waitForSelector('#lc-a6-host #lcd-a6-emb [data-lcd-v="contour"]', {timeout: 15000});
             await page.click('#lcd-a6-emb [data-lcd-v="contour"]');
             await page.waitForFunction(() => JSON.parse(localStorage.getItem('genealogie-designs') || '{}').a6?.v === 'contour');
             await page.evaluate(() => { localStorage.removeItem('genealogie-designs'); window.LCNDA_DESIGNS?.apply?.(); });

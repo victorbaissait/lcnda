@@ -65,6 +65,8 @@
 :where(.h-cal-miniday)::after { content: ""; position: absolute; inset: -1px; }
 /* interrupteurs (☐ / ◉ dessinés par <i>) : la case est cachée, c'est l'étiquette entière qui se clique ; 24 px de haut au moins */
 :where(.ui-toggle)::before { content: ""; position: absolute; inset: min(0px, calc(50% - 13px)) 0; }
+/* …donc pas de zone élargie sur la case cachée d'un interrupteur (« #workspace label > input » plus haut) : elle couvrait le milieu du ☐ / ◉ */
+:where(.ui-toggle > input)::after { content: none; }
 /* légende de la carte : « ⚙️ Couleurs… » prend le bas de la légende */
 .map-legend .map-legend-sw::after { inset: 0 -3px; } /* (les pastilles de deux lignes se touchent déjà : rien en hauteur) */
 .map-legend .map-legend-cfg::after { inset: -1px -10px -7px; }

@@ -38,7 +38,7 @@ function lan_device(): ?array
     $memo = ['id' => $id, 'name' => mb_substr($name !== '' ? $name : 'Appareil', 0, 40), 'ip' => substr((string) ($_SERVER['HTTP_X_CARNET_DEVICE_IP'] ?? ''), 0, 45),
         'pw' => (string) ($_SERVER['HTTP_X_CARNET_DEVICE_PW'] ?? '') === '1', 'forged' => false,
         // 📱 la sorte, signée par la porte comme le reste : « terrain » (téléphone de terrain, déposer seulement) ou « lecture » (👁)
-        'kind' => (string) ($_SERVER['HTTP_X_CARNET_DEVICE_KIND'] ?? '') === 'terrain' ? 'terrain' : 'lecture'];
+        'kind' => match ((string) ($_SERVER['HTTP_X_CARNET_DEVICE_KIND'] ?? '')) { 'terrain' => 'terrain', 'sauvegarde' => 'sauvegarde', default => 'lecture' }]; // 🖥️ « sauvegarde » : un autre ordinateur LCNDA qui dépose sa copie chiffrée (sauvegarde-recue.php)
     return $memo;
 }
 
@@ -51,7 +51,7 @@ function lan_device_name(): string
 }
 
 /** Écritures permises à un invité : seulement sa propre séance (mot de passe), et les réglages d'affichage (rien n'est écrit). */
-const LAN_GUEST_WRITES = ['glock_unlock', 'glock_lock_now', 'glock_touch', 'save_settings'];
+const LAN_GUEST_WRITES = ['glock_unlock', 'glock_lock_now', 'glock_touch', 'save_settings', 'website_present_remote']; // 🖥️ télécommande de la présentation du site : un code à 6 chiffres, rien dans la base (lib/website_avance_b.php)
 /** Lectures réservées à l'ordinateur principal, en plus de celles du mode consultation (kiosk_blocks) */
 const LAN_GUEST_BLOCKED_READS = ['access_log', 'access_log_csv', 'autobackup_close', 'autobackup_tick', 'autobackup_check', 'lan_note', 'database_profiles',
     'export_sqlite', 'export_full_backup', 'website_live', 'website_live_rev', 'desk_widget_page', 'desk_widget_file',
@@ -77,6 +77,10 @@ function lan_guest_route(string $path): bool
     $d = lan_device();
     if (!$d) { return false; }
     if (!empty($d['forged'])) { return lan_refuse(403, 'Refusé.'); }
+    // 🖥️ un autre ordinateur qui dépose sa sauvegarde chiffrée : UNE seule adresse, /sauvegarde-recue.php (lib/inattendues3.php, i3_rx_main) ;
+    // il ne lit rien de la généalogie (ni l'arbre, ni les médias, ni l'app) et n'a pas besoin du mot de passe de la généalogie
+    if (($d['kind'] ?? '') === 'sauvegarde') { return $path === '/sauvegarde-recue.php' ? false : lan_refuse(403, 'Cet appareil peut seulement déposer une sauvegarde.', ['lan_sauvegarde' => true]); }
+    if ($path === '/sauvegarde-recue.php') { return lan_refuse(403, 'Refusé.'); }
     $terrain = ($d['kind'] ?? '') === 'terrain';
     // 📱 un téléphone de terrain : UNE seule adresse, /terrain.php (liste blanche de ses actions : lib/telephone_wifi.php). Tout le
     // reste lui est refusé, lectures comprises : il ne voit ni l'arbre, ni les médias, ni l'app.

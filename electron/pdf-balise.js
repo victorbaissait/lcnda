@@ -26,7 +26,7 @@ function pdfOptions(o = {}) {
   return { landscape, pageSize, printBackground: true, preferCSSPageSize: true, generateTaggedPDF: true, generateDocumentOutline: true };
 }
 
-/** Ce que la page envoie, nettoyé : {html, title, paper, orientation, size} ou {error}. */
+/** Ce que la page envoie, nettoyé : {html, title, paper, orientation, size, pdfa} ou {error}. */
 function cleanRequest(html, opts) {
   if (typeof html !== 'string' || !html.trim()) return { error: 'Document vide.' };
   if (html.length > MAX_HTML) return { error: 'Document trop gros pour un PDF.' };
@@ -38,6 +38,7 @@ function cleanRequest(html, opts) {
     paper: Object.prototype.hasOwnProperty.call(PAPERS, o.paper) ? o.paper : (o.paper === 'custom' ? 'custom' : 'A4'),
     orientation: o.orientation === 'landscape' ? 'landscape' : 'portrait',
     size: size && size.every(Number.isFinite) ? size : null,
+    pdfa: o.pdfa === true, // 🗄 PDF/A pour l'archivage : le PDF balisé est repris par electron/pdfa.js
   };
 }
 

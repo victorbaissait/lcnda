@@ -546,7 +546,7 @@
                     ${list.length < SH_MAX ? `<button type="button" class="button small secondary cadre-shadd" data-cadre-shadd>${esc(T('＋ Une autre ombre'))}</button>` : ''}` : `<p class="cadre-hint muted">${esc(shMode() === 'off' ? T('Le bloc n’a pas d’ombre.') : T('L’ombre de l’app (ou celle de « Cadres de l’app »).'))}</p>`}</div>
                 ${head ? `<div class="cadre-grp"><h4>${esc(T('En-tête'))}</h4>${seg('head', HEAD, 'Comme maintenant', cur.head)}</div>` : ''}
                 <p class="cadre-sum" data-cadre-sum></p>${typeof opts.extra === 'function' ? opts.extra({...cur}) || '' : ''}
-                <div class="cadre-foot"><button type="button" class="button small secondary" data-cadre-undo ${hist.length ? '' : 'disabled'}>${esc(T('↶ Annuler'))}</button><button type="button" class="button small secondary" data-cadre-reset ${isEmpty(cur) ? 'disabled' : ''}>${esc(T('↺ Comme avant'))}</button>${all ? `<button type="button" class="button small secondary" data-cadre-all>${esc(allLabel || T('Pour tous les blocs de cette page'))}</button>` : ''}<button type="button" class="button small" data-cadre-close>${esc(T('Fermer'))}</button></div>`;
+                <div class="cadre-foot"><button type="button" class="button small secondary" data-cadre-undo ${hist.length ? '' : 'disabled'}>${esc(T('↶ Annuler'))}</button><button type="button" class="button small secondary" data-cadre-reset ${isEmpty(cur) ? 'disabled' : ''}>${esc(T('↺ Remettre comme au départ'))}</button>${all ? `<button type="button" class="button small secondary" data-cadre-all>${esc(allLabel || T('Pour tous les blocs de cette page'))}</button>` : ''}<button type="button" class="button small" data-cadre-close>${esc(T('Fermer'))}</button></div>`;
             live();
         };
         const live = () => {
@@ -861,7 +861,7 @@
     const famLabel = k => T((FAMS.find(x => x[0] === k) || [, ''])[1]);
     function appDraw(box) {
         const S = appRead();
-        box.innerHTML = `<div class="cadres-app-head"><h4>🖌 ${esc(T('Cadres de l’app'))}</h4><button type="button" class="button small secondary" data-cadres-app-reset ${Object.keys(S).length ? '' : 'disabled'}>${esc(T('↺ Comme avant'))}</button></div>
+        box.innerHTML = `<div class="cadres-app-head"><h4>🖌 ${esc(T('Cadres de l’app'))}</h4><button type="button" class="button small secondary" data-cadres-app-reset ${Object.keys(S).length ? '' : 'disabled'}>${esc(T('↺ Remettre comme au départ'))}</button></div>
             <p class="muted">${esc(T('Le trait, les coins et l’ombre de tous les cadres de l’app, puis, si tu veux, de chaque famille de cadres. Un bloc réglé avec son 🖌 garde son propre cadre.'))}</p>
             <div class="cadres-app-pv" aria-label="${esc(T('Aperçu'))}">
                 <div class="card" data-cf-s="card"><div class="card-head"><h3>${esc(T('Une carte'))}</h3></div><p>${esc(T('Les blocs des fiches et du tableau de bord.'))}</p></div>

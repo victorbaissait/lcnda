@@ -389,7 +389,7 @@
         const law = `<p class="sn-law">⚖️ ${esc(i18n('Les règles officielles dépendent de l’espèce et de l’activité : vérifie'))} ${links.length ? links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(i18n(l.label))} ↗</a>`).join(' · ') : `<span class="muted">${esc(i18n('(pas de page service-public.gouv.fr trouvée pour ces espèces : demande à la direction départementale de la protection des populations)'))}</span>`}. ${esc(i18n('L’app ne remplace pas ces obligations.'))}</p>`;
         const tr = r => { const a = names[r.pet_id]; const party = r.party_masked ? '🔒' : esc(r.party || ''); return `<tr class="${REG_IN.has(r.kind) ? 'is-in' : 'is-out'}"><td>${esc(dateFr(r.iso))}</td><td>${esc(i18n(REG_KINDS[r.kind] || r.kind))}</td><td>${a ? `${esc(speciesIcon(a.species))} ${esc(a.title)}` : ''}</td><td>${esc(speciesLabel(r.species || a?.species || ''))}</td><td>${esc(r.ident || '')}</td><td>${r.count || 1}</td><td>${party}${r.party && r.party_private ? ` <small class="muted" title="${esc(i18n('Privé : jamais dans le CSV'))}">🔒</small>` : ''}</td><td>${r.auto ? `<small class="muted">${esc(i18n('d’après la fiche'))}</small>` : `${esc(r.note || '')}${RO() ? '' : ` <button type="button" class="icon-button small sn-noprint" data-sn-reg-edit="${r.id}" aria-label="${esc(i18n('Modifier'))}">✎</button>`}`}</td></tr>`; };
         return `${roNote()}${law}<div class="sn-bar sn-noprint"><label class="sn-inline">${esc(i18n('Année'))} <select data-sn-reg-year><option value="">${esc(i18n('Toutes'))}</option>${years.map(v => `<option${v === y ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
-            ${RO() ? '' : `<button type="button" class="button" data-sn-reg-new>＋ ${esc(i18n('Ligne'))}</button>`}<button type="button" class="button secondary" data-sn-reg-print>🖨 ${esc(i18n('Imprimer (A4)'))}</button><button type="button" class="button secondary" data-sn-reg-csv>⤓ CSV</button></div>
+            ${RO() ? '' : `<button type="button" class="button" data-sn-reg-new>＋ ${esc(i18n('Ligne'))}</button>`}<button type="button" class="button secondary" data-sn-reg-print>🖨 ${esc(i18n('Imprimer (A4)'))}</button><button type="button" class="button secondary" data-sn-reg-csv>⤓ ${esc(i18n('Exporter en CSV'))}</button></div>
             <p class="muted sn-noprint">${esc(i18n('Les naissances, décès et changements de maître des fiches s’ajoutent tout seuls. Les noms des personnes restent privés : jamais dans le CSV, masqués pour les invités.'))}</p>
             ${shown.length ? `<div class="data-table-wrap"><table class="data-table sn-table sn-register"><thead><tr><th>${esc(i18n('Date'))}</th><th>${esc(i18n('Mouvement'))}</th><th>${esc(i18n('Animal'))}</th><th>${esc(i18n('Espèce'))}</th><th>${esc(i18n('Identification'))}</th><th>${esc(i18n('Nombre'))}</th><th>${esc(i18n('Provenance ou destination'))}</th><th>${esc(i18n('Note'))}</th></tr></thead><tbody>${shown.map(tr).join('')}</tbody></table></div>` : (A().empty ? A().empty(i18n('Le registre est vide.'), {icon: '📒'}) : '')}`;
     }
@@ -431,11 +431,12 @@
         const photos = (pet.media || []).filter(m => m.media_type === 'image').slice(0, 8);
         const life = ext.petSectionHtml ? ext.petSectionHtml(pet, 'life') : '';
         const years = [d.birth_date, d.death_date].filter(Boolean).join(' – ');
+        const extra = ext.souvenirExtra ? await ext.souvenirExtra(pet).catch(() => '') : ''; // 📸 une photo par an, 🕊 sa dernière demeure si on l'a voulu (heritage-suivi-plus3.js)
         const html = `<div class="sn-souvenir"><p class="sn-candle">🕯</p><h2>${esc(pet.title)}</h2>${years ? `<p class="sn-years-line">${esc(years)}</p>` : ''}
             ${photos.length ? `<div class="sn-photos">${photos.map(m => `<figure><img src="media/${encodeURIComponent(m.filename)}" alt="${esc(m.title || '')}" loading="lazy">${m.title ? `<figcaption>${esc(m.title)}</figcaption>` : ''}</figure>`).join('')}</div>` : ''}
             ${d.story ? `<h3>${esc(i18n('Son histoire'))}</h3><div class="sn-text">${esc(d.story).replace(/\n/g, '<br>')}</div>` : ''}
             ${d.memories ? `<h3>${esc(i18n('Nos souvenirs'))}</h3><div class="sn-text">${esc(d.memories).replace(/\n/g, '<br>')}</div>` : ''}
-            ${life ? `<h3>${esc(i18n('La frise de sa vie'))}</h3>${life}` : ''}
+            ${life ? `<h3>${esc(i18n('La frise de sa vie'))}</h3>${life}` : ''}${extra}
             ${d.burial ? `<p class="muted">${esc(i18n('Repose : {p}', {p: d.burial}))}</p>` : ''}</div>`;
         return {pet, d, photos, html};
     }

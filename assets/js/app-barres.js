@@ -306,9 +306,9 @@
         const key = row.dataset.barKey; prepare(row);
         const listed = () => { const r = rowOf(key) || row; prepare(r); return plan(r).filter(x => !pageHidden(x.el) && !isBlank(x.el)); };
         const body = `<div class="lc-hh-dlg order-editor bar-cfg"><p class="muted">${esc(T('Pour chaque bouton : « Affiché » (dans la barre), « Dans ⋯ » (dans le menu ⋯) ou « Masqué » (nulle part : on le remet ici). Glisse ⠿, ou ↑ / ↓, pour l’ordre dans la barre ; l’ordre du menu ⋯ se règle plus bas.'))}</p>
-            <div class="lc-hh-dlg-foot"><button type="button" class="button small secondary" data-ui-reset data-bar-reset>↺ ${esc(T('Réinitialiser'))}</button></div>
+            <div class="lc-hh-dlg-foot"><button type="button" class="button small secondary" data-ui-reset data-bar-reset>↺ ${esc(T('Remettre comme au départ'))}</button></div>
             <div class="order-list block-order-list lc-hh-order" data-bar-list></div>
-            <section class="bar-cfg-menu" data-bar-msec><div class="bar-cfg-mhead"><h3>${esc(T('Ordre dans le menu ⋯'))}</h3><button type="button" class="button small secondary" data-bar-mreset title="${esc(T('L’ordre du menu ⋯ redevient celui de la barre'))}">↺ ${esc(T('Revenir au réglage d’origine'))}</button></div>
+            <section class="bar-cfg-menu" data-bar-msec><div class="bar-cfg-mhead"><h3>${esc(T('Ordre dans le menu ⋯'))}</h3><button type="button" class="button small secondary" data-bar-mreset title="${esc(T('L’ordre du menu ⋯ redevient celui de la barre'))}">↺ ${esc(T('Remettre comme au départ'))}</button></div>
             <p class="muted">${esc(T('Glisse ⠿, ou ↑ / ↓, pour ranger ce qui est « Dans ⋯ ». « ⚙ Réorganiser cette barre… » reste toujours en dernier.'))}</p>
             <div class="order-list block-order-list lc-hh-order bar-cfg-mlist" data-bar-mlist></div></section>
             <p class="muted bar-cfg-note">${esc(T('« ⋯ » et « ⚙ Réorganiser cette barre… » restent toujours là. Sur un écran étroit, ce qui ne tient pas sur la ligne passe tout seul dans ⋯.'))}</p></div>`;

@@ -38,6 +38,7 @@
         if (ro() || !L()) return '';
         return `<section class="person-block-config lks" id="${PANEL}" data-lks-off><header><span class="eyebrow">APPARENCE</span><h3 data-help="${esc(t('Le dessin des liens partout dans l’app : la couleur, le trait dessous, un cadre, une icône. Deux réglages séparés : les liens dans l’app (un lieu, une personne, une fiche) et les liens qui sortent de l’app (↗). Les boutons, onglets et menus ne changent pas.'))}" data-help-faq="style des liens">🔗 ${esc(t('Style des liens'))}</h3>
             <p>${esc(t('Deux réglages séparés, appliqués partout dans l’app (fiches, listes, cartes, aide…) en thème clair et sombre. Les boutons, onglets et menus ne changent pas. Sans réglage, les liens restent comme aujourd’hui.'))}</p></header>
+            ${ext.lookNav?.underlineHtml && (window.LCNDA_APP?.reglagesA?.() ?? true) ? ext.lookNav.underlineHtml() : ''}
             <div class="lks-card lks-sticky"><b>${esc(t('Aperçu en direct'))}</b>
                 <div class="lks-preview"><div class="lks-pv lks-pv-l" data-i18n-off><small>${esc(t('Thème clair'))}</small>${sample()}</div><div class="lks-pv lks-pv-d" data-i18n-off><small>${esc(t('Thème sombre'))}</small>${sample()}</div></div></div>
             <div class="segmented lks-tabs" role="tablist" aria-label="${esc(t('Quels liens'))}"><button type="button" role="tab" data-lks-tab="int">🔗 ${esc(t('Liens dans l’app'))}</button><button type="button" role="tab" data-lks-tab="ext">${esc(t('Liens externes'))} ↗</button></div>

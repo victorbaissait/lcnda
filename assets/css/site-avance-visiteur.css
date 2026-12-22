@@ -1,0 +1,26 @@
+/* LCNDA — styles du site EXPORTÉ (copiés sous css/site-plus-lcnda.css) : lecture, présentation, langues, livre d'or, auteur. */
+.lc-avb-bar{position:fixed;left:12px;bottom:12px;z-index:50;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100vw - 24px)}
+.lc-avb-btn{font:600 14px/1.2 system-ui,sans-serif;min-height:40px;padding:8px 12px;border:2px solid #111;background:#fff;color:#111;cursor:pointer;box-shadow:3px 3px 0 #055dff}
+.lc-avb-btn[aria-pressed=true]{background:#055dff;color:#fff}
+.lc-avb-btn:focus-visible{outline:3px solid #055dff;outline-offset:2px}
+.lc-avb-langs{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:6px 12px;font:14px/1.4 system-ui,sans-serif}
+.lc-avb-langs b,.lc-avb-langs a{padding:2px 8px;border:1.5px solid currentColor}
+.lc-avb-auteur,.lc-avb-pied{max-width:var(--lc-largeur,1100px);margin:16px auto;padding:0 16px;font-size:.92em;opacity:.85}
+.lc-avb-small{font-size:.8em}
+.lc-avb-contact{max-width:760px;margin:24px auto;padding:0 16px}
+.lc-avb-form{display:grid;gap:10px;margin:16px 0}.lc-avb-form label{display:grid;gap:4px;font-weight:600}
+.lc-avb-form input,.lc-avb-form textarea{font:inherit;padding:8px;border:2px solid currentColor;background:transparent;color:inherit;max-width:100%;box-sizing:border-box}
+.lc-avb-form button{justify-self:start;font:inherit;font-weight:700;padding:8px 16px;border:2px solid currentColor;cursor:pointer}
+.lc-avb-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.lc-avb-book{list-style:none;padding:0;display:grid;gap:14px}.lc-avb-book blockquote{margin:0;font-style:italic}
+.lc-avb-note{font-size:.9em;opacity:.8}
+.lc-avb-show{position:fixed;inset:0;z-index:1000;background:var(--lc-fond,#fff);color:var(--lc-texte,#111);display:flex;flex-direction:column}
+.lc-avb-stage{flex:1;overflow:auto;font-size:clamp(18px,2.2vw,30px)}
+.lc-avb-ctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px;border-top:2px solid currentColor}
+html.lc-lecture body{font-size:125%!important;line-height:1.75!important;background:#fff!important;color:#111!important;max-width:42em!important;margin:0 auto!important;padding:1em!important}
+html.lc-lecture *{background-image:none!important;box-shadow:none!important;text-shadow:none!important;animation:none!important;transition:none!important}
+html.lc-lecture body *{font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important;color:inherit!important;background-color:transparent!important;float:none!important}
+html.lc-lecture a{text-decoration:underline!important}
+@media (prefers-color-scheme:dark){html.lc-lecture body{background:#111!important;color:#f2f2f2!important}}
+@media print{.lc-avb-bar,.lc-avb-show{display:none!important}}
+@media (prefers-reduced-motion:reduce){.lc-avb-btn{transition:none}}

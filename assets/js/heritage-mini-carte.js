@@ -180,6 +180,7 @@
 .mm-ctl button:focus-visible{outline:3px solid var(--blue-bright,#055dff);outline-offset:1px}
 .mm-ctl button[aria-pressed="true"]{background:var(--ink,#111);color:var(--card-bg,#fff)}
 .mm-ctl .mm-lab{font-size:12.5px;font-weight:600}
+.mm-ctl.mm-ctl-2{display:grid;grid-template-columns:repeat(2,auto);justify-items:end;align-items:start}
 @container (max-width:520px){.mm-ctl .mm-lab{display:none}.mm-ctl{top:6px;right:6px}.mm-ctl button{min-width:32px;height:32px}}
 .mm-credit{position:absolute;z-index:3;right:0;bottom:0;max-width:100%;padding:1px 5px;font-size:10.5px;line-height:1.35;background:rgba(255,255,255,.82);color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mm-credit a{color:inherit}
@@ -239,6 +240,7 @@
                 <button type="button" data-mm-zoom="-1" aria-label="${esc(T('Dézoomer'))}" title="${esc(T('Dézoomer (touche −)'))}">−</button>
                 <button type="button" data-mm-fit aria-label="${esc(T('Tout voir'))}" title="${esc(T('Recadrer sur tous les points'))}"><span aria-hidden="true">⤢</span><span class="mm-lab" aria-hidden="true">${esc(T('Tout voir'))}</span></button>
                 <button type="button" data-mm-nb aria-pressed="false" aria-label="${esc(T('Noir et blanc'))}" title="${esc(T('Fond sobre : contours noirs sur blanc, pour bien lire les points et pour imprimer'))}"><span aria-hidden="true">◐</span><span class="mm-lab" aria-hidden="true">${esc(T('Noir et blanc'))}</span></button>
+                ${ext.mapPlanche && cfg.compare !== false ? `<button type="button" data-mpl-mini aria-label="${esc(T('Comparer'))}" title="${esc(T('Plusieurs cartes côte à côte, qui bougent ensemble : une période, un fond, une branche ou ce qu’on montre par case'))}"><span aria-hidden="true">⊞</span><span class="mm-lab" aria-hidden="true">${esc(T('Comparer'))}</span></button>` : ''}
                 ${ext.carteLibre && cfg.draw !== false ? `<button type="button" data-cl-draw="minimap" aria-label="${esc(T('Dessiner cette carte'))}" title="${esc(T('Ouvrir cette carte dans l’outil de dessin : calques, styles, textes, annotations'))}"><span aria-hidden="true">🖌</span><span class="mm-lab" aria-hidden="true">${esc(T('Dessiner'))}</span></button>` : ''}
             </div>` : ''}<div class="mm-credit" data-mm-credit></div><div class="mm-tip" role="status" hidden></div>`);
             this.ctl = el.querySelector(':scope > .mm-ctl'); this.credit = el.querySelector(':scope > .mm-credit'); this.tip = el.querySelector(':scope > .mm-tip');
@@ -262,7 +264,9 @@
             this.ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { if (!this.el.isConnected) { this.ro.disconnect(); return; } if (this.waitSize) { if (go()) this.waitSize = false; } else this.render(); }) : null;
             this.ro?.observe(el);
         }
-        size() { const w = this.el.clientWidth, h = this.el.clientHeight; this.w = w; this.h = h; return w > 0 && h > 0; }
+        size() { const w = this.el.clientWidth, h = this.el.clientHeight; this.w = w; this.h = h;
+            if (this.ctl && h > 0) this.ctl.classList.toggle('mm-ctl-2', this.ctl.childElementCount * 38 + 12 > h); // une carte basse (téléphone) : les boutons sur deux colonnes, ils restent dans la carte
+            return w > 0 && h > 0; }
         minZ() { return clamp(Math.log2(Math.max(1, this.h) / 256), MIN_Z, 4); } // le monde au moins aussi haut que la carte : pas de bande grise
         /** {west, south, east, north} de ce qu'on voit (est > ouest, même au-delà de 180°) */
         bounds() {

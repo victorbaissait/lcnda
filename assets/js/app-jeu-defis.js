@@ -17,6 +17,10 @@
     const HINTS = [[0, 'Aucun'], [3, '3'], [5, '5'], [10, '10']];
     const cleanHints = v => ([0, 3, 5, 10].includes(Number(v)) ? Number(v) : 3);
     const hintsHtml = (c, h) => `<div class="jf-row"><span class="jf-lab">💡 ${h.esc(i18n('Conseils'))}</span>${h.seg('hints', HINTS.map(([v, t]) => [v, h.esc(i18n(t))]), c.hints)}</div>`;
+    /* 📦 Pousse-cartons (parties 1, 2 et 3) : en plus, « Illimités » (valeur −1 : le compteur ne bloque jamais) */
+    const SOKO_HINTS = [...HINTS, [-1, 'Illimités']];
+    const cleanSokoHints = v => ([-1, 0, 3, 5, 10].includes(Number(v)) ? Number(v) : 3);
+    const sokoHintsHtml = (c, h) => `<div class="jf-row"><span class="jf-lab">💡 ${h.esc(i18n('Conseils'))}</span>${h.seg('hints', SOKO_HINTS.map(([v, t]) => [v, h.esc(i18n(t))]), c.hints)}</div>`;
     const ARROW = {u: '↑', d: '↓', l: '←', r: '→'};
     const DIR_TXT = {u: 'vers le haut', d: 'vers le bas', l: 'vers la gauche', r: 'vers la droite'};
     const KEYS = {ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd'};
@@ -66,13 +70,14 @@
     /** la partie 1 est-elle gagnée (tous les cartons sur un emplacement) ? */
     const won1 = g => !!g.s && Array.isArray(g.s.boxes) && g.s.boxes.every(b => g.s.map[b] === '.');
     let sokoH = null;
-    const lv2Seg = id => { const U = C2(), lv = U.level(U.cleanId(id)); return sokoSeg ? sokoSeg('level2', U.levelsOfChapter(lv.ch).map((l, k) => [l.id, String(k + 1)]), lv.id) : ''; };
-    /** partie 3 : les pages de 20 du chapitre, puis les niveaux de la page */
-    const lv3Seg = id => {
-        const U = C3(), lv = U.level(U.cleanId(id)); if (!sokoSeg || !lv) return '';
-        const L = U.levelsOfChapter(lv.ch), pg = U.pagesOf(lv.ch), k = lv.rank - 1, [a, b] = pg.find(([x, y]) => k >= x && k <= y) || pg[0];
-        return `${pg.length > 1 ? `<div class="jso-pages">${sokoSeg('lv3page', pg.map(([x, y]) => [L[x].id, `${x + 1}–${y + 1}`]), L[a].id)}</div>` : ''}${sokoSeg('level3', L.slice(a, b + 1).map((l, j) => [l.id, String(a + j + 1)]), lv.id)}`;
+    /** parties 2 et 3 : les pages de 20 du chapitre (300 niveaux et plus), puis les niveaux de la page */
+    const pagedSeg = (U, id, pageKey, lvKey) => {
+        const lv = U.level(U.cleanId(id)); if (!sokoSeg || !lv) return '';
+        const L = U.levelsOfChapter(lv.ch), pg = U.pagesOf(lv.ch), k = L.indexOf(lv), [a, b] = pg.find(([x, y]) => k >= x && k <= y) || pg[0];
+        return `${pg.length > 1 ? `<div class="jso-pages">${sokoSeg(pageKey, pg.map(([x, y]) => [L[x].id, `${x + 1}–${y + 1}`]), L[a].id)}</div>` : ''}${sokoSeg(lvKey, L.slice(a, b + 1).map((l, j) => [l.id, String(a + j + 1)]), lv.id)}`;
     };
+    const lv2Seg = id => pagedSeg(C2(), id, 'lv2page', 'level2');
+    const lv3Seg = id => pagedSeg(C3(), id, 'lv3page', 'level3');
  /** 🛠 l'atelier de niveaux (app-jeu-atelier-niveaux.js) : ses deux entrées, en tête des réglages */
     const AT = () => window.LCNDA_ATELIER_NIVEAUX;
     const atelierRow = h => (AT() ? `<div class="jf-row atn-entry"><button type="button" class="button small secondary" data-atn-open="atelier">🛠 ${h.esc(i18n('Atelier de niveaux'))}</button><button type="button" class="button small secondary" data-atn-open="mes">📂 ${h.esc(i18n('Mes niveaux'))}</button><small class="muted">${h.esc(i18n('Fabrique tes propres niveaux, vérifie-les et partage-les.'))}</small></div>` : '');
@@ -81,29 +86,29 @@
         const part = cleanPart(c.part), partRow = atelierRow(h) + (C2() ? `<div class="jf-row"><span class="jf-lab">📦 ${h.esc(i18n(C3() ? 'Partie 1, 2 ou 3' : 'Partie 1 ou 2'))}</span>${h.seg('part', [[1, h.esc(i18n('Partie 1 · Classique'))], [2, h.esc(i18n('Partie 2 · Salles spéciales'))], ...(C3() ? [[3, h.esc(i18n('Partie 3 · Les réserves en mouvement'))]] : [])], part)}</div>` : '');
         if (part === 3 && !C3().loaded()) { // les niveaux de la partie 3 se chargent à la demande, comme ceux de la partie 2
             C3().ensure().then(ok => { if (!ok) return; document.querySelectorAll('[data-c3-wait]').forEach(el => { const box = el.closest('[data-jf-fields]'); if (box && cleanPart(c.part) === 3) box.innerHTML = sokoFields(c, h); }); });
-            return `${partRow}<p class="muted jf-small" data-c3-wait role="status">⏳ ${h.esc(i18n('On prépare les réserves en mouvement…'))}</p>${hintsHtml(c, h)}`;
+            return `${partRow}<p class="muted jf-small" data-c3-wait role="status">⏳ ${h.esc(i18n('On prépare les réserves en mouvement…'))}</p>${sokoHintsHtml(c, h)}`;
         }
         if (part === 3) {
             const U = C3(), lv = U.level(U.cleanId(c.level3));
             return `${partRow}<div class="jf-row"><span class="jf-lab">🏛 ${h.esc(i18n('Commencer à la salle'))}</span>
                 <div class="jso-tiers">${h.seg('ch3', U.chapters().map(x => [x.n, `${x.icon} ${h.esc(x.title)}`]), lv.ch)}</div>
-                <div class="jdf-lvls" data-c3-lvseg>${lv3Seg(lv.id)}</div></div>${hintsHtml(c, h)}`;
+                <div class="jdf-lvls" data-c3-lvseg>${lv3Seg(lv.id)}</div></div>${sokoHintsHtml(c, h)}`;
         }
         if (part === 2 && !C2().loaded()) { // les salles se chargent à la demande : on redessine quand elles sont là
             C2().ensure().then(ok => { if (!ok) return; document.querySelectorAll('[data-c2-wait]').forEach(el => { const box = el.closest('[data-jf-fields]'); if (box && cleanPart(c.part) === 2) box.innerHTML = sokoFields(c, h); }); });
-            return `${partRow}<p class="muted jf-small" data-c2-wait role="status">⏳ ${h.esc(i18n('On prépare les salles spéciales…'))}</p>${hintsHtml(c, h)}`;
+            return `${partRow}<p class="muted jf-small" data-c2-wait role="status">⏳ ${h.esc(i18n('On prépare les salles spéciales…'))}</p>${sokoHintsHtml(c, h)}`;
         }
         if (part === 2) {
             const U = C2(), lv = U.level(U.cleanId(c.level2));
             return `${partRow}<div class="jf-row"><span class="jf-lab">🏛 ${h.esc(i18n('Commencer à la salle'))}</span>
                 <div class="jso-tiers">${h.seg('ch2', U.chapters().map(x => [x.n, `${x.icon} ${h.esc(x.title)}`]), lv.ch)}</div>
-                <div class="jdf-lvls" data-c2-lvseg>${lv2Seg(lv.id)}</div></div>${hintsHtml(c, h)}`;
+                <div class="jdf-lvls" data-c2-lvseg>${lv2Seg(lv.id)}</div></div>${sokoHintsHtml(c, h)}`;
         }
         const tk = E().soko.tierOf(E().soko.posOf(c.level)), N = E().soko.count;
         return `${partRow}<div class="jf-row"><span class="jf-lab">📦 ${h.esc(i18n('Commencer au niveau'))}</span>
                 <div class="jso-tiers">${h.seg('tier', E().soko.TIERS.map((t, k) => [k, `${h.esc(i18n(t.name, {ctx: 'palier'}))} <small>${tierRange(k)}</small>`]), tk)}</div>
                 <div class="jdf-lvls" data-jso-lvseg>${lvSegHtml(c.level)}</div>
-                <label class="jso-go"><span>${h.esc(i18n('Numéro du niveau (1 à {n})', {n: N}))}</span><input type="number" min="1" max="${N}" step="1" inputmode="numeric" value="${numOf(c.level)}" data-jso-num></label></div>${hintsHtml(c, h)}`;
+                <label class="jso-go"><span>${h.esc(i18n('Numéro du niveau (1 à {n})', {n: N}))}</span><input type="number" min="1" max="${N}" step="1" inputmode="numeric" value="${numOf(c.level)}" data-jso-num></label></div>${sokoHintsHtml(c, h)}`;
     }
     J().register({
         key: 'cartons', short: 'Pousse-cartons', icon: '📦', label: '📦 Pousse-cartons des archives', title: 'Pousse-cartons des archives', eyebrow: 'POUSSE-CARTONS',
@@ -112,7 +117,7 @@
         namePh: 'Ex : Le rangement du grenier', fieldsTitle: 'Les niveaux',
         scope: false, players: {min: 1, max: 1, def: 1},
         defaults: () => ({level: 0, hints: 3, part: 1, level2: '', level3: ''}),
-        clean: c => ({...c, level: E().soko.cleanId(c.level), hints: cleanHints(c.hints), part: cleanPart(c.part), level2: cleanLevel2(c.level2), level3: cleanLevel3(c.level3)}), // level : un id (les anciens numéros 0…259 en sont)
+        clean: c => ({...c, level: E().soko.cleanId(c.level), hints: cleanSokoHints(c.hints), part: cleanPart(c.part), level2: cleanLevel2(c.level2), level3: cleanLevel3(c.level3)}), // level : un id (les anciens numéros 0…259 en sont)
         ready: [{k: 'debut', name: 'Pour commencer', hint: 'Niveau 1, avec des conseils', cfg: {level: 0, hints: 10, part: 1}}, {k: 'ruse', name: 'Les plus rusés', hint: 'Niveau 501, sans conseil', cfg: {level: E().soko.idAt(rusePos()), hints: 0, part: 1}},
             ...(C2() ? [{k: 'salles', name: 'Les salles spéciales', hint: 'Partie 2, la première salle, avec des conseils', cfg: {part: 2, level2: C2().first(), hints: 10}}] : []),
             ...(C3() ? [{k: 'reserves', name: 'Les réserves en mouvement', hint: 'Partie 3, la première salle, avec des conseils', cfg: {part: 3, level3: C3().first(), hints: 10}}] : [])],
@@ -122,6 +127,7 @@
             if (k === 'hints') c.hints = Number(v);
             if (k === 'part') { c.part = cleanPart(v); const box = form?.querySelector('[data-jf-fields]'); if (box && sokoH) box.innerHTML = sokoFields(c, sokoH); }
             if (k === 'ch2' && C2()) { const l = C2().levelsOfChapter(Number(v))[0]; if (l) { c.level2 = l.id; const box = form?.querySelector('[data-c2-lvseg]'); if (box) box.innerHTML = lv2Seg(l.id); } }
+            if (k === 'lv2page' && C2()) { c.level2 = cleanLevel2(v); const box = form?.querySelector('[data-c2-lvseg]'); if (box) box.innerHTML = lv2Seg(c.level2); }
             if (k === 'level2') c.level2 = cleanLevel2(v);
             if (k === 'ch3' && C3()) { const l = C3().levelsOfChapter(Number(v))[0]; if (l) { c.level3 = l.id; const box = form?.querySelector('[data-c3-lvseg]'); if (box) box.innerHTML = lv3Seg(l.id); } }
             if (k === 'lv3page' && C3()) { c.level3 = cleanLevel3(v); const box = form?.querySelector('[data-c3-lvseg]'); if (box) box.innerHTML = lv3Seg(c.level3); }
@@ -185,7 +191,7 @@
             const over = () => !!g.finished;
             const sh = Pl.shell(host, g, api, {
                 game: 'cartons', title: 'Pousse-cartons des archives', rulesHtml: SOKO_RULES,
-                canUndo: () => (g.hist || []).length > 0, hints: () => (c.hints ? g.hintsLeft : null), onUndo: undo, onHint: giveHint,
+                canUndo: () => (g.hist || []).length > 0, hints: () => (c.hints < 0 ? Infinity : c.hints ? g.hintsLeft : null), onUndo: undo, onHint: giveHint,
                 onPause: () => { api.save(); draw(); },
                 keys: e => { if (sh.paused || e.ctrlKey || e.metaKey || e.altKey) return false; const d = KEYS[e.key]; if (d) { e.preventDefault(); go(d); return true; } return false; },
             });
@@ -228,12 +234,12 @@
             }
             function restart() { if (!g.s.moves) return; const before = JSON.stringify(g.s); g.s = fresh(); track(null); g.hist = [...(g.hist || []), before].slice(-400); g.finished = false; hint = null; msg = ''; api.save(); draw(); }
             function giveHint() {
-                if (over() || !(g.hintsLeft > 0)) return;
+                if (over() || !(c.hints < 0 || g.hintsLeft > 0)) return;
                 // la solution gardée si on est dessus, sinon le solveur, borné (états et temps) pour ne pas geler l'écran
                 const r = S().hintAt(g.s, cu ? null : g.lv, {max: 150000, ms: 700});
                 if (r.none) { msg = i18n('Plus de solution d’ici : ↶ annule un pas, ↺ recommence le niveau.'); draw(); return; }
                 if (r.unknown) { msg = i18n('Je ne trouve pas de suite depuis ici : ↶ annule ou ↺ recommence.'); draw(); return; }
-                hint = r.d || null; g.hintsLeft--; api.save(); draw();
+                hint = r.d || null; if (!(c.hints < 0)) g.hintsLeft--; api.save(); draw();
             }
             function cellHtml(s, i) {
                 const ch = s.map[i], box = s.boxes.includes(i), me = s.p === i, goal = ch === '.', r = Math.floor(i / s.w), cc = i % s.w;

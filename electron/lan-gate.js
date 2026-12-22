@@ -55,7 +55,11 @@ const MAX_PENDING = 3;                 // demandes en attente en même temps (un
 const SEEN_MS = 2 * 60 * 1000;         // « connecté » = vu depuis moins de 2 min
 const STALE_DAYS = 30;
 const INVITE_ALPHABET = 'ACDEFGHJKMNPQRTUVWXY34679'; // sans 0/O, 1/I/L, 2/Z, 5/S, 8/B
-const KINDS = ['lecture', 'terrain'];  // 👁 lecture seule | 📱 téléphone de terrain (déposer seulement)
+const KINDS = ['lecture', 'terrain', 'sauvegarde'];  // 👁 lecture seule | 📱 téléphone de terrain (déposer seulement) | 🖥️ un autre ordinateur qui dépose sa sauvegarde chiffrée
+/** 🖥️ Les seules actions d'un ordinateur « sauvegarde » (/sauvegarde-recue.php?action=…, lib/inattendues3.php i3_rx_main), avec leur méthode. */
+const BACKUP_ACTIONS = { state: 'GET', put: 'POST', done: 'POST' };
+const BACKUP_MAX_BODY = 4 * 1024 * 1024 + 1024; // un morceau de 4 Mo (PHP vérifie aussi)
+const BACKUP_RATE = { n: 120, ms: 60000 };      // 120 demandes par minute au plus
 /** 📱 Les seules actions qu'un téléphone de terrain peut demander à PHP (/terrain.php?action=…), avec leur méthode. Liste blanche. */
 const TERRAIN_ACTIONS = { state: 'GET', list: 'GET', unlock: 'POST', lock: 'POST', deposit: 'POST', undo: 'POST' };
 const TERRAIN_FILES = ['terrain.js', 'terrain.css', 'i18n.js'];
@@ -393,7 +397,7 @@ class LanGate extends EventEmitter {
         const token = crypto.randomBytes(32).toString('base64url');
         const dur = this.state.settings.duration;
         const dev = { id: crypto.randomBytes(8).toString('hex'), name: r.name, hash: sha256(token), created: now(), lastSeen: 0, lastIp: r.ip, duration: dur,
-            expires: dur === '30j' ? now() + 30 * 86400e3 : 0, kind: kind || (r.wants === 'terrain' ? 'terrain' : 'lecture') };
+            expires: dur === '30j' ? now() + 30 * 86400e3 : 0, kind: kind || (KINDS.includes(r.wants) ? r.wants : 'lecture') };
         this.devices.push(dev); this._saveDevices();
         this.answered.set(r.id, { state: 'accepte', token, at: now(), poll: r.poll, deviceId: dev.id });
         this.fails.refused = 0;
@@ -493,6 +497,7 @@ class LanGate extends EventEmitter {
             return;
         }
         if (dev.kind === 'terrain') { this._terrain(req, res, dev, peer, u, method); return; }
+        if (dev.kind === 'sauvegarde') { this._backup(req, res, dev, peer, u, method); return; }
         this._forward(req, res, dev, peer, u);
     }
 
@@ -546,6 +551,37 @@ class LanGate extends EventEmitter {
         }
         this._forward(req, res, dev, peer, u, `/terrain.php?${q.toString()}`, (status) => { if (action === 'deposit' && status === 200) this.emit('terrain-deposit', { id: dev.id, name: dev.name }); }, inspect);
     }
+    /**
+     * 🖥️ Un autre ordinateur qui dépose sa sauvegarde (déjà chiffrée chez lui) : /sauvegarde-recue.php et ses trois actions, rien d'autre.
+     * Jamais une page web (aucune origine acceptée : ce n'est pas un navigateur), un corps borné, un débit limité.
+     */
+    _backup(req, res, dev, peer, u, method) {
+        const t = now();
+        const hits = (this.rate.get(dev.id) || []).filter((x) => t - x < BACKUP_RATE.ms);
+        hits.push(t); this.rate.set(dev.id, hits);
+        const refuse = (status = 403, error = 'sauvegarde') => { req.resume(); this._send(res, status, { error, lan_sauvegarde: true }); };
+        if (hits.length > BACKUP_RATE.n) { req.resume(); this._send(res, 429, { error: 'flood', lan_sauvegarde: true }, undefined, { 'Retry-After': '60' }); return; }
+        if (req.headers.origin !== undefined || req.headers.referer !== undefined) { refuse(403, 'origin'); return; }
+        if (u.pathname !== '/sauvegarde-recue.php') { refuse(); return; }
+        const action = String(u.searchParams.get('action') || '');
+        if (!Object.prototype.hasOwnProperty.call(BACKUP_ACTIONS, action)) { refuse(); return; }
+        if (BACKUP_ACTIONS[action] !== method) { refuse(405, 'method'); return; }
+        if (method === 'POST') {
+            if (req.headers['transfer-encoding'] !== undefined) { refuse(411, 'length'); return; }
+            const len = Number(req.headers['content-length']);
+            if (req.headers['content-length'] === undefined || !Number.isFinite(len) || len < 0) { refuse(411, 'length'); return; }
+            if (len > (action === 'put' ? BACKUP_MAX_BODY : 1024)) { this._send(res, 413, { error: 'size', lan_sauvegarde: true }, undefined, { Connection: 'close' }); req.socket.destroySoon?.(); return; }
+        }
+        // la demande transmise est refaite ici : l'action et ses quatre paramètres, bornés
+        const q = new URLSearchParams({ action });
+        const name = String(u.searchParams.get('name') || '');
+        if (!/^lcnda-\d{8}-\d{6}-[a-f0-9]{4}\.zip$/.test(name)) { refuse(422, 'name'); return; }
+        q.set('name', name);
+        if (action === 'put') q.set('offset', String(Math.max(0, Math.floor(Number(u.searchParams.get('offset')) || 0))));
+        if (action === 'done') { q.set('sha', String(u.searchParams.get('sha') || '').replace(/[^a-f0-9]/g, '').slice(0, 64)); q.set('keep', String(Math.max(1, Math.min(30, Math.floor(Number(u.searchParams.get('keep')) || 5))))); }
+        this._seen(dev, peer);
+        this._forward(req, res, dev, peer, u, `/sauvegarde-recue.php?${q.toString()}`, (status) => { if (action === 'done' && status === 200) this.emit('backup-received', { id: dev.id, name: dev.name }); });
+    }
     _seen(dev, peer) {
         const t = now(), prev = this.seen.get(dev.id);
         this.seen.set(dev.id, { at: t, ip: peer });
@@ -582,7 +618,7 @@ class LanGate extends EventEmitter {
         headers['x-carnet-device-name'] = encodeURIComponent(dev.name);
         headers['x-carnet-device-ip'] = peer;
         if (this.state.settings.password === 'obligatoire') headers['x-carnet-device-pw'] = '1';
-        headers['x-carnet-device-kind'] = dev.kind === 'terrain' ? 'terrain' : 'lecture'; // signé comme le reste (x-carnet-gate)
+        headers['x-carnet-device-kind'] = KINDS.includes(dev.kind) ? dev.kind : 'lecture'; // signé comme le reste (x-carnet-gate)
         const upstream = http.request({ host: '127.0.0.1', port: target.port, method: req.method, path: pathOverride || (u.pathname + u.search), headers, agent: false }, (up) => {
             const out = {};
             for (const [k, v] of Object.entries(up.headers)) {
@@ -649,7 +685,7 @@ class LanGate extends EventEmitter {
             if (this.requests.size >= MAX_PENDING) { this._send(res, 429, { error: 'busy' }); return; }
             if (this.state.settings.invite === 'demande') { this.invite.used = true; this.fails.invite = 0; }
             const r = { id: crypto.randomBytes(12).toString('hex'), poll: crypto.randomBytes(24).toString('base64url'), name: cleanName(body.name) || 'Appareil', ip: peer, code: sixDigits(), at: t,
-                wants: body.kind === 'terrain' ? 'terrain' : 'lecture' }; // seulement une proposition : la sorte se choisit sur l'ordinateur
+                wants: KINDS.includes(body.kind) ? body.kind : 'lecture' }; // seulement une proposition : la sorte se choisit sur l'ordinateur
             this.requests.set(r.id, r);
             this.emit('request', { id: r.id, name: r.name, ip: r.ip, code: r.code, at: r.at, wants: r.wants });
             this.emit('change');
@@ -727,4 +763,4 @@ class LanGate extends EventEmitter {
     }
 }
 
-module.exports = { LanGate, TERRAIN_ACTIONS, TERRAIN_RATE, TERRAIN_MAX_BODY, SETTINGS, defaultSettings, isPrivateAddress, sameNetwork, pickLanAddress, normalizeIp, cleanName, COOKIE, REQUEST_MS, INVITE_MS, PAUSE_MS, MAX_FAILS };
+module.exports = { LanGate, TERRAIN_ACTIONS, BACKUP_ACTIONS, KINDS, TERRAIN_RATE, TERRAIN_MAX_BODY, SETTINGS, defaultSettings, isPrivateAddress, sameNetwork, pickLanAddress, normalizeIp, cleanName, COOKIE, REQUEST_MS, INVITE_MS, PAUSE_MS, MAX_FAILS };

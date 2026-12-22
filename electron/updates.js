@@ -48,31 +48,31 @@ function compareVersions(a, b) {
   return 0;
 }
 
-/** Façon dont l'app est installée : dmg (Mac), exe (Windows), AppImage ou deb (Linux) */
+/** Façon dont l'app est installée : dmg (Mac), exe (Windows) ou portable (Windows, un seul .exe sans installation), AppImage ou deb (Linux) */
 function currentFormat(platform = process.platform, env = process.env) {
   if (platform === 'darwin') return 'dmg';
-  if (platform === 'win32') return 'exe';
+  if (platform === 'win32') return env && env.PORTABLE_EXECUTABLE_DIR ? 'portable' : 'exe'; // posé par le lanceur de la version portable
   if (platform === 'linux') return env && env.APPIMAGE ? 'AppImage' : 'deb';
   return '';
 }
 
 /**
  * Le bon installateur parmi les fichiers de la version (noms de .github/workflows/build.yml et de package.json → build) :
- * LCNDA-0.9.2-mac-arm64.dmg, LCNDA-0.9.2-mac-x64.dmg, LCNDA-0.9.2-windows-x64.exe,
+ * LCNDA-0.9.2-mac-arm64.dmg, LCNDA-0.9.2-mac-x64.dmg, LCNDA-0.9.2-windows-x64.exe, LCNDA-0.9.2-windows-x64-portable.exe,
  * LCNDA-0.9.2-linux-x86_64.AppImage, LCNDA-0.9.2-linux-arm64.AppImage, LCNDA-0.9.2-linux-amd64.deb, LCNDA-0.9.2-linux-arm64.deb.
  */
 function pickAsset(assets, { platform = process.platform, arch = process.arch, format = currentFormat(platform) } = {}) {
   const list = Array.isArray(assets) ? assets.filter((a) => a && typeof a.name === 'string') : [];
   const a64 = arch === 'arm64';
-  let os, ext, arches;
+  let os, ext, arches, tail = '';
   if (platform === 'darwin') { os = 'mac'; ext = 'dmg'; arches = a64 ? ['arm64'] : ['x64']; }
-  else if (platform === 'win32') { os = 'windows'; ext = 'exe'; arches = a64 ? ['arm64', 'x64'] : ['x64']; } // Windows ARM fait tourner le x64
+  else if (platform === 'win32') { os = 'windows'; ext = 'exe'; arches = a64 ? ['arm64', 'x64'] : ['x64']; tail = format === 'portable' ? '-portable' : ''; } // Windows ARM fait tourner le x64
   else if (platform === 'linux') {
     os = 'linux'; ext = format === 'AppImage' ? 'AppImage' : 'deb';
     arches = ext === 'AppImage' ? (a64 ? ['arm64', 'aarch64'] : ['x86_64', 'x64']) : (a64 ? ['arm64'] : ['amd64', 'x64']);
   } else return null;
   for (const ar of arches) {
-    const re = new RegExp(`^LCNDA-[0-9][0-9A-Za-z.-]*-${os}-${ar}\\.${ext}$`);
+    const re = new RegExp(`^LCNDA-[0-9][0-9A-Za-z.-]*-${os}-${ar}${tail}\\.${ext}$`);
     const hit = list.find((a) => re.test(a.name));
     if (hit) return hit;
   }

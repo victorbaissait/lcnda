@@ -393,7 +393,7 @@ function website_v5a_extend(PDO $pdo, array $site, array &$files, array &$sum, c
     };
     $locked = $sealKey !== '';
     $sitemap = []; // fichiers publics (jamais une page protégée)
-    foreach ($site['pages'] as $i => $p) { $sitemap[] = website_page_file($p, $i); }
+    foreach ($site['pages'] as $i => $p) { if (!function_exists('website_avA_is_locked') || !website_avA_is_locked($site, $i)) { $sitemap[] = website_page_file($p, $i); } } // une page verrouillée (✨) : jamais au sitemap
     $people = ['open' => [], 'hidden' => 0];
     // ── 138 les personnes ──
     if ($v['people']) {
@@ -433,6 +433,7 @@ function website_v5a_extend(PDO $pdo, array $site, array &$files, array &$sum, c
                     $body .= '</ul>';
                 }
                 $body .= '</main>';
+                if (!$locked && function_exists('website_avb_person_jsonld')) { $body .= website_avb_person_jsonld($site, $p, $ev, $nm); } // 🔎 schema.org : décédés seulement, si le propriétaire a choisi d’être trouvé (lib/website_avance_b.php)
                 $file = $dir . $fileOf[$id];
                 if ($mode === 'check') { $S['pages']++; } else { $add($file, website_v5a_doc($site, $st, $lang, $file, $locked ? website_v5a_t($lang, 'locked') : $nm . $tt, $locked ? '' : trim($nm . ' ' . $yrs), $locked ? $lockedMain($lang, substr($body, strlen('<main class="lc5-card lc5-person">'), -strlen('</main>'))) : $body, $locked, $locked ? ['js/verrou-lcnda.js'] : [])); }
                 if (!$locked && $lang === $main) { $sitemap[] = $fileOf[$id]; }
@@ -544,7 +545,7 @@ function website_v5a_dispatch(PDO $pdo, array $q): never
         $langs = array_values(array_unique(array_merge([$main], $v['langs'])));
         $mode = ($q['mode'] ?? '') === 'zip' ? 'export' : 'check';
         $key = ''; $salt = '';
-        if ($v['lock'] && $v['people']) {
+        if ($v['lock'] && ($v['people'] || (function_exists('website_avA_has_locked') && website_avA_has_locked($site)))) { // ✨ aussi les pages écrites à la main qu'on a verrouillées
             $pw = is_string($q['password'] ?? null) ? $q['password'] : '';
             if ($mode === 'export') {
                 if (mb_strlen($pw) < 8 || strlen($pw) > 200) { throw new LcndaBadInput('Le mot de passe du verrou : 8 caractères au moins.'); }

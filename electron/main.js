@@ -37,6 +37,7 @@ const { JeuSalle } = require('./jeu-cousinade-salle'); // 📱 la salle des jeux
 const importFolder = require('./import-folder'); // 📁 Documents → importer un dossier (sans suivre de lien, rien hors du dossier)
 const ffmpeg = require('./ffmpeg'); // 🔄 Convertir : FFmpeg s'il est déjà installé (jamais livré)
 const pdfBalise = require('./pdf-balise'); // ♿📄 PDF accessible (balisé) d'un document imprimé
+const pdfaPost = require('./pdfa'); // 🗄 PDF/A pour l'archivage : le PDF balisé repris (XMP, OutputIntent sRGB, /ID), vérifié par l'app
 const appIcon = require('./app-icon'); // 🎨 couleurs de l'icône : redessinée pendant que l'app est ouverte (jamais les fichiers de l'app)
 
 const APP_TITLE = 'Carnet numérique des ancêtres';
@@ -56,12 +57,28 @@ function portableDataDir(execPath, platform, env, exists) {
   const data = path.join(dir, 'LCNDA-donnees');
   return exists(path.join(dir, 'portable.txt')) || exists(data) ? data : '';
 }
-const PORTABLE_DIR = portableDataDir(process.execPath, process.platform, process.env, p => { try { return fs.existsSync(p); } catch { return false; } });
+// 💾 Le dossier portable doit pouvoir être ÉCRIT (clé verrouillée, CD, dossier protégé) : sinon, repli clair sur le dossier
+// habituel de l'ordinateur, et l'app le dit (portable_status → refused). → {dir, mode: 'normal' | 'portable' | 'readonly', refused}
+// (Essayé par tests/test-windows-portable.js, qui lit cette fonction ici.)
+function chooseUserData(portableDir, fallback, canWrite) {
+  if (!portableDir) return { dir: fallback, mode: 'normal', refused: '' };
+  if (canWrite(portableDir)) return { dir: portableDir, mode: 'portable', refused: '' };
+  return { dir: fallback, mode: 'readonly', refused: portableDir };
+}
+function canWriteDir(dir) {
+  const probe = path.join(dir, `.lcnda-essai-${process.pid}`);
+  try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(probe, 'ok'); fs.unlinkSync(probe); return true; } catch { try { fs.unlinkSync(probe); } catch { /* rien */ } return false; }
+}
+const USER_DATA = chooseUserData(portableDataDir(process.execPath, process.platform, process.env, p => { try { return fs.existsSync(p); } catch { return false; } }),
+  path.join(app.getPath('appData'), 'CarnetNumeriqueAncetres'), canWriteDir);
+const PORTABLE_DIR = USER_DATA.mode === 'portable' ? USER_DATA.dir : '';
 if (PORTABLE_DIR) process.env.LCNDA_PORTABLE_DIR = PORTABLE_DIR; // PHP le lit (lib/transmettre.php, portable_status)
+if (USER_DATA.refused) process.env.LCNDA_PORTABLE_REFUSED = USER_DATA.refused; // dossier portable en lecture seule : données sur l'ordinateur
+if (process.platform === 'win32' && process.env.PORTABLE_EXECUTABLE_DIR) process.env.LCNDA_PORTABLE_EXE = '1'; // la version portable (un seul .exe)
 app.setPath('userData', process.env.CARNET_USER_DATA_DIR
   // Tests : dossier utilisateur séparé (permet aussi de lancer un test pendant qu'une autre fenêtre est ouverte).
   ? path.resolve(process.env.CARNET_USER_DATA_DIR)
-  : PORTABLE_DIR || path.join(app.getPath('appData'), 'CarnetNumeriqueAncetres'));
+  : PORTABLE_DIR || path.join(app.getPath('appData'), 'CarnetNumeriqueAncetres')); // = USER_DATA.dir (repli si la clé ne s'écrit pas)
 
 // Application empaquetée : le code PHP et PHP lui-même sont dans les « resources » (étape 5).
 // En développement : le PHP embarqué de vendor/php/ (npm run fetch:php), sinon celui du système.
@@ -453,7 +470,7 @@ ipcMain.handle('lcnda:reseau', async (event, cmd, arg) => {
     case 'open': return lanOpen();
     case 'close': await gate.close('main'); return { ok: true };
     case 'invite': return gate.newInvite();
-    case 'accept': return gate.accept(id, ['lecture', 'terrain'].includes(arg && arg.kind) ? arg.kind : undefined);
+    case 'accept': return gate.accept(id, ['lecture', 'terrain', 'sauvegarde'].includes(arg && arg.kind) ? arg.kind : undefined);
     case 'refuse': return gate.refuse(id);
     case 'remove': return gate.remove(id);
     case 'undo-remove': return gate.undoRemove(id);
@@ -721,16 +738,24 @@ ipcMain.handle('lcnda:save-pdf', async (event, html, opts) => {
   if (!fromApp(event)) return { ok: false, error: 'Refusé' };
   const req = pdfBalise.cleanRequest(html, opts);
   if (req.error) return { ok: false, error: req.error };
-  const result = await dialog.showSaveDialog(win, { title: 'Enregistrer en PDF accessible', buttonLabel: 'Enregistrer',
+  const result = await dialog.showSaveDialog(win, { title: req.pdfa ? 'Enregistrer en PDF/A (archivage)' : 'Enregistrer en PDF accessible', buttonLabel: 'Enregistrer',
     defaultPath: path.join(app.getPath('documents'), pdfBalise.safeFileName(req.title)), filters: [{ name: 'PDF', extensions: ['pdf'] }] });
   if (result.canceled || !result.filePath) return { canceled: true };
   const file = pdfBalise.pdfTarget(result.filePath);
   if (!file) return { ok: false, error: 'Ce chemin ne convient pas pour un PDF.' };
   try {
-    const pdf = await pdfBalise.renderTaggedPdf(req, { BrowserWindow, tmpDir: app.getPath('temp'), baseUrl: server.origin + '/' });
+    let pdf = await pdfBalise.renderTaggedPdf(req, { BrowserWindow, tmpDir: app.getPath('temp'), baseUrl: server.origin + '/' });
+    let verdict = null;
+    if (req.pdfa) { // 🗄 repris pour PDF/A-2b (electron/pdfa.js), puis vérifié par l'app (pas par un validateur officiel)
+      const PDFLib = require(path.join(APP_ROOT, 'assets', 'vendor', 'pdf-lib', 'pdf-lib.min.js'));
+      const { icc } = require(path.join(APP_ROOT, 'assets', 'js', 'heritage-layout-pdfa.js'));
+      const lang = (/<html\b[^>]*\slang\s*=\s*["']?([a-zA-Z-]{2,12})/i.exec(req.html) || [])[1] || 'fr';
+      pdf = Buffer.from(await pdfaPost.toPdfA(pdf, { PDFLib, icc: icc(), meta: { title: req.title, lang } }));
+      verdict = await pdfaPost.check(pdf, { PDFLib });
+    }
     fs.writeFileSync(file, pdf);
-    return { ok: true, name: path.basename(file), size: pdf.length };
-  } catch (err) { appLog('PDF accessible : ' + err.message); return { ok: false, error: 'Le PDF n’a pas pu être fait : ' + err.message }; }
+    return { ok: true, name: path.basename(file), size: pdf.length, ...(verdict ? { pdfa: { ok: verdict.ok, issues: verdict.issues.slice(0, 8).map((i) => i.msg) } } : {}) };
+  } catch (err) { appLog((req.pdfa ? 'PDF/A : ' : 'PDF accessible : ') + err.message); return { ok: false, error: 'Le PDF n’a pas pu être fait : ' + err.message }; }
 });
 ipcMain.handle('lcnda:browsers', (event) => (fromApp(event) ? browsers.listBrowsers() : []));
 ipcMain.handle('lcnda:open-in-browser', (event, id, url) => {
@@ -873,6 +898,8 @@ ipcMain.handle('lcnda:download-reference', async (event, country) => {
 const UPDATE_TEST = !app.isPackaged && process.env.LCNDA_UPDATE_API ? process.env.LCNDA_UPDATE_API : ''; // essais seulement
 const updateUrls = () => (UPDATE_TEST ? { apiUrl: UPDATE_TEST, downloadPrefix: new URL('/download/', UPDATE_TEST).href, pagePrefix: new URL('/page/', UPDATE_TEST).href } : {});
 const updateFetch = (url, opts) => (typeof net.fetch === 'function' ? net.fetch(url, opts) : fetch(url, opts));
+// 💾 version portable sur une clé : la nouvelle version est posée À CÔTÉ du .exe (sur la clé), sinon dans Téléchargements
+const updateDir = () => (PORTABLE_DIR && process.env.PORTABLE_EXECUTABLE_DIR && canWriteDir(process.env.PORTABLE_EXECUTABLE_DIR) ? process.env.PORTABLE_EXECUTABLE_DIR : app.getPath('downloads'));
 const updateSys = () => ({ platform: process.platform, arch: app.runningUnderARM64Translation ? 'arm64' : process.arch, format: updates.currentFormat() });
 const updatePrefs = () => updates.cleanPrefs(readConfig(paths().configFile).updates);
 function saveUpdatePrefs(p) { const f = paths().configFile; const cfg = readConfig(f); cfg.updates = updates.cleanPrefs(p); writeConfig(f, cfg); }
@@ -904,7 +931,7 @@ ipcMain.handle('lcnda:updates', async (event, cmd, arg) => {
     const sender = event.sender;
     updateState.ctrl = new AbortController();
     updateState.job = (async () => {
-      const r = await updates.download({ fetchImpl: updateFetch, release: prefs.release, sys: updateSys(), dir: app.getPath('downloads'), signal: updateState.ctrl.signal,
+      const r = await updates.download({ fetchImpl: updateFetch, release: prefs.release, sys: updateSys(), dir: updateDir(), signal: updateState.ctrl.signal,
         downloadPrefix: updateUrls().downloadPrefix,
         onProgress: (received, total) => { try { if (!sender.isDestroyed()) sender.send('lcnda:update-progress', { received, total }); } catch { /* fenêtre fermée */ } } });
       if (r.ok) {

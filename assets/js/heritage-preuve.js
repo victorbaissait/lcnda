@@ -247,7 +247,7 @@
     async function schemaOf(c) {
         const K = ext.diagramRender?.KINDS?.proofmap; if (!K || !ext.openDiagramEditor || !c) return;
         try {
-            const r = await A().api('diagram_lot_c', {what: 'proof', id: c.id});
+            const r = await A().api('diagram_lot_c', {what: 'proof', id: c.id, vivants: '1'}); // ton propre dossier : nommé chez toi (le serveur masque en consultation et pour un invité)
             let base = {}; try { base = K.sample() || {}; } catch (_) {}
             const spec = {...base, kind: 'proofmap', rows: r.rows || [], o: {...(base.o || {}), question: r.question || c.question || '', conclusion: r.conclusion || '', certainty: r.certainty || 'tocheck', title: String(r.question || c.question || '').slice(0, 90) || i18n('Schéma de preuve')}};
             document.querySelectorAll('dialog[open]').forEach(x => { try { x.close(); } catch (_) {} });

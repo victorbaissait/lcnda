@@ -223,7 +223,7 @@
         svg += `<path d="M${r2(x + 5)} ${r2(y - 5)}L${r2(x + 10)} ${r2(y)}L${r2(x + 5)} ${r2(y + 5)}L${r2(x)} ${r2(y)}Z" fill="#fff" stroke="#1d1d1f" stroke-width="1.4"/>` + T(x + 15, y, 'mariage', {size: fs * .85}); x += 15 + textW('mariage', fs * .85) + fs * 1.5;
         svg += `<circle cx="${r2(x + 4)}" cy="${r2(y)}" r="3.5" fill="#1d1d1f"/>` + T(x + 12, y, i18n('naissance d’un enfant'), {size: fs * .85});
         const sexes = [...new Set(list.map(p => p.sex))];
-        return {h: y + fs, svg, legend: sexes.map(s => ({label: SEX[s][0] === 'Inconnu' ? 'Sexe inconnu' : SEX[s][0], color: SEX[s][1]})), desc: `${list.length} enfants : de ${fmt(Math.min(...list.filter(p => p.open !== 'unknown').map(p => p.d - p.b)), 0)} à ${fmt(maxAge, 0)} ans.`};
+        return {h: y + fs, svg, legend: sexes.map(s => ({label: SEX[s][0] === 'Inconnu' ? 'Sexe inconnu' : SEX[s][0], color: SEX[s][1]})), desc: `${list.length} ${list.length > 1 ? 'enfants' : 'enfant'} : de ${fmt(Math.min(...list.filter(p => p.open !== 'unknown').map(p => p.d - p.b)), 0)} à ${fmt(maxAge, 0)} ans.`};
     }
     const sampleSib = () => [['Jean', 'h', '1788', '1861', '1812, 1830', '1813, 1815, 1818, 1821'], ['Marie', 'f', '1790', '1790', '', ''], ['Pierre', 'h', '1791', '1813', '', ''], ['Anne', 'f', '1793', '1874', '1815', '1816, 1818, 1820, 1823, 1827'], ['Louis', 'h', '1796', '1832', '1824', '1825'], ['Rose', 'f', '1799', '1891', '1822', '1823, 1826, 1829, 1834'], ['Julien', 'h', '1802', '', '', '']]
         .map(([name, sex, birth, death, marriages, children]) => ({name, sex, birth, death, marriages, children}));
@@ -688,7 +688,7 @@
     }
 
     /* ═════════ « Depuis l'app » : petits outils communs ═════════ */
-    const getM = q => A().api('diagram_more', {...q, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {})}), getG = q => A().api('diagram_genea', q); // getM : + le groupe et la période communs (heritage-diagram-options.js)
+    const getM = q => A().api('diagram_more', {...q, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {}), ...(window.LCNDA_EXT?.diagramLiving?.() || {})}), getG = q => A().api('diagram_genea', {...q, ...(window.LCNDA_EXT?.diagramLiving?.() || {})}); // 👁 vivants=1 si le propriétaire l'a choisi (le serveur masque sinon) // getM : + le groupe et la période communs (heritage-diagram-options.js)
     const PK = (name, o = {}) => (window.LCNDA_PICKER?.pickerField ? window.LCNDA_PICKER.pickerField({name, kind: 'person', ...o}) : '');
     const startId = () => Number(A().state?.bootstrap?.startPersonId) || null;
     const rootField = (label = 'Personne de départ') => `<span class="pk-lab">${esc(label)}</span>${PK('dm_root', {value: startId()})}`;

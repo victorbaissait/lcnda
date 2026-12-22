@@ -295,7 +295,7 @@
         const p = () => g.p2, S = () => p().s;
         const sh = Pl.shell(host, g, api, {
             game: 'cartons', title: 'Pousse-cartons des archives', rulesHtml: () => levelRulesHtml(p().lv),
-            canUndo: () => (p().hist || []).length > 0, hints: () => (c.hints ? g.hintsLeft : null), onUndo: doUndo, onHint: giveHint,
+            canUndo: () => (p().hist || []).length > 0, hints: () => (c.hints < 0 ? Infinity : c.hints ? g.hintsLeft : null), onUndo: doUndo, onHint: giveHint,
             onPause: () => { api.save(); draw(); },
             keys: e => { if (sh.paused) return false; const a = keyToAction(e, p()); if (!a) return false; e.preventDefault(); go(a); return true; },
         });
@@ -333,10 +333,10 @@
         function setLevel(id) { sh.settle(); g.p2 = start(id); g.finished = false; view = level(g.p2.lv).ch; page = pageFor(view); hintA = null; msg = ''; g.ms = 0; g._rec = {}; g.status = i18n('Partie en cours'); api.save(); api.sidebar?.(); draw(); }
         function doRestart() { if (!restart(p())) return; track(null); g.finished = !!p().finished; hintA = null; msg = ''; api.save(); draw(); }
         function giveHint() {
-            if (p().finished || !(g.hintsLeft > 0)) return;
+            if (p().finished || !(c.hints < 0 || g.hintsLeft > 0)) return;
             const h = hint(p());
             if (!h.a) { msg = h.text; draw(); return; }
-            hintA = h.a; msg = ''; g.hintsLeft--; api.save(); draw();
+            hintA = h.a; msg = ''; if (!(c.hints < 0)) g.hintsLeft--; api.save(); draw();
         }
         function draw() {
             const s = S(), lv = level(p().lv), gl = E().goals(s);

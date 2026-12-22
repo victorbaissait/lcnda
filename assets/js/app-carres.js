@@ -5,7 +5,7 @@
  *   - le petit panneau sous un carré (ext.carres.pop) : Échap ou un clic à côté le ferme et rend le focus au carré ;
  *   - le carré « ⋯ » : quand la place manque, les derniers carrés (dans l'ordre choisi) y passent, avant « ? » ; sur un petit écran,
  *     les carrés cachés par la barre repliée y sont aussi ; une seule ligne, toujours ; sa pastille = la somme des pastilles cachées ;
- *   - la liste des réglages par groupes : « 🔎 Chercher un bouton », un groupe à la fois, « Tout cocher / tout décocher » ;
+ *   - la liste des réglages par groupes : « 🔍 Chercher un bouton », un groupe à la fois, « Tout cocher / tout décocher » ;
  *   - 🕰 Heures du monde (tes villes, dans ton ordre, avec son panneau) et ⌚ Heure et date (le rectangle, tout se règle).
  *  Les autres carrés : app-carres-plus.js ; les carrés faits maison : app-carres-perso.js ; l'allure : assets/css/carres.css.
  *  Réglages (localStorage, suivent les défauts du site) : genealogie-carres-villes [{tz, name, country}],
@@ -197,10 +197,10 @@
         let html = '';
         if (many) {
             const groups = [...new Set(items.map(groupOfEl))];
-            html = `<input type="search" class="lc-cr-search" data-cr-more-q placeholder="${esc(T('🔎 Chercher un bouton'))}" aria-label="${esc(T('Chercher un bouton'))}">` +
+            html = `<input type="search" class="lc-cr-search" data-cr-more-q placeholder="${esc(T('🔍 Chercher un bouton'))}" aria-label="${esc(T('Chercher un bouton'))}">` +
                 groups.map(g => `<p class="lc-cr-grp" data-cr-gh="${esc(g)}">${esc(T(g))}</p><ul class="lc-cr-menu" role="menu">${items.map((el, i) => groupOfEl(el) === g ? row(el, i) : '').join('')}</ul>`).join('');
         } else html = `<ul class="lc-cr-menu" role="menu">${items.map(row).join('')}</ul>`;
-        html += `<div class="lc-cr-menu-foot"><button type="button" class="link-button" data-cr-arrange>⚙ ${esc(T('Ranger les boutons…'))}</button></div>`;
+        html += `<div class="lc-cr-menu-foot"><button type="button" class="link-button" data-cr-arrange>⚙️ ${esc(T('Ranger les boutons…'))}</button></div>`;
         const p = pop(moreBtn, {title: `⋯ ${esc(T('Plus de boutons'))}`, body: html, cls: 'lc-cr-morepop', onOpen: el => {
             const btns = () => [...el.querySelectorAll('[role=menuitem]')].filter(b => !b.closest('li').hidden);
             el.addEventListener('click', e => {
@@ -238,7 +238,7 @@
         list.querySelectorAll('.order-row').forEach(r => { r.dataset.crGroup = groupOf(r); if (toolsByKey.has(r.dataset.orderKey)) r.classList.add('lc-cr-row'); });
         const groups = [...new Set([...list.querySelectorAll('.order-row')].map(r => r.dataset.crGroup))];
         const bar = document.createElement('div'); bar.className = 'lc-cr-tools';
-        bar.innerHTML = `<input type="search" data-cr-q placeholder="${esc(T('🔎 Chercher un bouton'))}" aria-label="${esc(T('Chercher un bouton'))}">
+        bar.innerHTML = `<input type="search" data-cr-q placeholder="${esc(T('🔍 Chercher un bouton'))}" aria-label="${esc(T('Chercher un bouton'))}">
             <select data-cr-g aria-label="${esc(T('Groupe'))}"><option value="">${esc(T('Tous les groupes'))}</option>${groups.map(g => `<option value="${esc(g)}">${esc(T(g))}</option>`).join('')}</select>
             <button type="button" class="button small secondary" data-cr-all="1">☑ ${esc(T('Tout cocher'))}</button><button type="button" class="button small secondary" data-cr-all="0">☐ ${esc(T('Tout décocher'))}</button>`;
         list.before(bar);
@@ -500,7 +500,7 @@
             <fieldset><legend>${esc(T('Un clic sur le rectangle'))}</legend>${rad('click', [['pop', 'ouvre le panneau 🕰', true], ['list', 'ouvre 🕰 Heures du monde'], ['none', 'rien']])}</fieldset>
             <fieldset><legend>${esc(T('Sur petit écran (moins de 1180 px)'))}</legend>${rad('small', [['time', 'l’heure seule', true], ['hide', 'caché'], ['same', 'pareil']])}</fieldset>
         </div><div class="lc-cr-prevbox"><span class="lc-cr-lab">${esc(T('Aperçu en direct'))}</span><div class="lc-cr-prevbar"><span class="screen-tool" aria-hidden="true">📝</span><span data-cr-prev></span><span class="screen-tool" aria-hidden="true">?</span></div>
-            <div class="lc-cr-tip" data-cr-tip></div><div class="lc-cr-row"><button type="button" class="button small secondary" data-cr-reset>↺ ${esc(T('Revenir au départ'))}</button><button type="button" class="button small secondary" data-cr-export>⇪ ${esc(T('Exporter ce style'))}</button>${layoutBtn('data-cr-rlayout')}</div>
+            <div class="lc-cr-tip" data-cr-tip></div><div class="lc-cr-row"><button type="button" class="button small secondary" data-cr-reset>↺ ${esc(T('Remettre comme au départ'))}</button><button type="button" class="button small secondary" data-cr-export>⇪ ${esc(T('Exporter ce style'))}</button>${layoutBtn('data-cr-rlayout')}</div>
             <p class="lc-cr-note">${esc(T('Chaque changement s’applique tout de suite à la vraie barre aussi.'))}</p></div></div>`;
         ext.openDialog({eyebrow: T('BOUTONS EN HAUT À DROITE'), title: `⌚ ${T('Heure et date : le rectangle')}`, wide: true, submitLabel: T('Fermer'), onSubmit: () => true, body, onOpen: dg => {
             dg.classList.add('lc-cr-dlg');

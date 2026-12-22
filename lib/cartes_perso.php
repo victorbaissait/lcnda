@@ -205,7 +205,20 @@ function mcp_clean_def(array $d): array
     if (count($raw) > MCP_MAX_LAYERS) { throw new RuntimeException('Trop de couches sur une carte (' . MCP_MAX_LAYERS . ' au plus).'); }
     foreach ($raw as $i => $l) { if (is_array($l) && ($c = mcp_clean_layer($l, $i))) { $layers[] = $c; } }
     return ['v' => 1, 'bg' => is_string($d['bg'] ?? null) && preg_match('/^[a-z0-9_-]{1,40}$/', $d['bg']) ? $d['bg'] : '',
-        'legend' => !array_key_exists('legend', $d) || !empty($d['legend']), 'view' => $view, 'time' => $time, 'layers' => $layers];
+        'legend' => !array_key_exists('legend', $d) || !empty($d['legend']), 'view' => $view, 'time' => $time, 'layers' => $layers]
+        + (is_array($d['planche'] ?? null) ? ['planche' => mcp_clean_planche($d['planche'])] : []);
+}
+
+/** ⊞ la planche de comparaison gardée avec la carte (heritage-cartes-comparer.js ; même nettoyage : cleanPlanche) */
+function mcp_clean_planche(array $p): array
+{
+    $cells = [];
+    foreach (array_slice(is_array($p['cells'] ?? null) ? array_values($p['cells']) : [], 0, 6) as $c) {
+        $v = is_array($c) && is_string($c['v'] ?? null) && preg_match('/^[\w:.=|%~-]{1,80}$/', $c['v']) ? $c['v'] : '';
+        $cells[] = ['v' => $v, 'title' => is_array($c) ? mcp_text($c['title'] ?? '', 80) : ''];
+    }
+    return ['n' => in_array((int) ($p['n'] ?? 2), [2, 3, 4, 6], true) ? (int) $p['n'] : 2, 'link' => in_array($p['link'] ?? '', ['all', 'pan', 'none'], true) ? $p['link'] : 'all',
+        'layout' => in_array($p['layout'] ?? '', ['grid', 'big', 'rideau'], true) ? $p['layout'] : 'grid', 'big' => (int) mcp_num($p['big'] ?? 0, 0, 5, 0), 'cells' => $cells];
 }
 
 function mcp_clean_layer(array $l, int $i): ?array

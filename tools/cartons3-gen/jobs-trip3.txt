@@ -1,0 +1,23 @@
+# trois mécanismes (Grands mélanges II, et III qui mélange 3 ou 4) : graft3.js, montée moyenne — usage : C3_GCLIMB=12 nohup ./run3.sh jobs-trip3.txt 1 &
+GRAFT tourniquet+gardien+reflet 863 15 0.5 1.6 25
+GRAFT chrono+gardien+reflet 863 15 0.5 1.6 25
+GRAFT chrono+tourniquet+reflet 863 15 0.5 1.6 25
+GRAFT fusion+tourniquet+gardien 863 15 0.5 1.6 25
+GRAFT fusion+tourniquet+reflet 863 15 0.5 1.6 25
+GRAFT fusion+gardien+reflet 863 15 0.5 1.6 25
+GRAFT chrono+tapis+gardien 863 15 0.5 1.6 25
+GRAFT chrono+fuite+reflet 863 15 0.5 1.6 25
+GRAFT fragile+fuite+gardien 863 15 0.5 1.6 25
+GRAFT chrono+tapis+fuite 863 15 0.5 1.6 25
+GRAFT chrono+tapis+reflet 863 15 0.5 1.6 25
+GRAFT fusion+tapis+reflet 863 15 0.5 1.6 25
+GRAFT fragile+gardien+reflet 863 15 0.5 1.6 25
+GRAFT tapis+fuite+reflet 863 15 0.5 1.6 25
+GRAFT tourniquet+fuite+gardien 863 15 0.5 1.6 25
+GRAFT chrono+fuite+gardien 863 15 0.5 1.6 25
+GRAFT tapis+gardien+reflet 863 15 0.5 1.6 25
+GRAFT fuite+gardien+reflet 863 15 0.5 1.6 25
+GRAFT tapis+tourniquet+gardien 863 15 0.5 1.6 25
+GRAFT chrono+tourniquet+gardien 863 15 0.5 1.6 25
+GRAFT fragile+tourniquet+reflet 863 15 0.5 1.6 25
+GRAFT fragile+tapis+gardien 863 15 0.5 1.6 25

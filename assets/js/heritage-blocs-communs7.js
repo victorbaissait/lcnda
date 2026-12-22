@@ -210,7 +210,7 @@
     function censusHtml(c, o) {
         const ys = yearsOf(c), rows = arr(c.rows).map((r, i) => [r, i]);
         const t = tools(o, `${ys.length ? addBtn(SPEC.censuss, !rows.length) : ''}${setBtn(!ys.length)}`);
-        if (!ys.length) return empty('🏘', T('Choisis les années des recensements (⚙ Réglages), puis une ligne par personne.')) + t;
+        if (!ys.length) return empty('🏘', T('Choisis les années des recensements (⚙️ Réglages), puis une ligne par personne.')) + t;
         const head = `<tr><th>${esc(T('Personne'))}</th>${ys.map(y => `<th>${y}</th>`).join('')}${o.ro || o.plain ? '' : `<th><span class="sr-only">${esc(T('Actions'))}</span></th>`}</tr>`;
         const body = rows.map(([r, i]) => `<tr><th scope="row">${esc(r.n)}</th>${ys.map(y => { const v = String(obj(r.v)[y] || ''); return `<td class="${v ? '' : 'is-absent'}">${esc(v || '—')}</td>`; }).join('')}${rowTools(o, i)}</tr>`).join('');
         return `<div class="enq-k7-scroll"><table class="enq-k7-tbl enq-k7-census"><thead>${head}</thead><tbody>${body}</tbody></table></div>${rows.length ? '' : empty('👪', T('Une ligne par personne : son âge et son métier à chaque recensement.'))}${t}`;

@@ -217,10 +217,31 @@ function suivi_guess_profile(string $species, string $taxon, string $breed = '')
 
 /* ───────────── lecture ───────────── */
 
+/** les tables lues par suivi_get sont-elles là ? (créées par la migration 65 ; une lecture ne les crée jamais) */
+function suivi_read_ready(PDO $pdo): bool
+{
+    foreach (['animal_profiles', 'animal_marks', 'animal_observations', 'animal_gps', 'animal_gps_imports', 'animal_health', 'track_sites', 'track_counts', 'animal_groups', 'animal_memberships'] as $t) {
+        if (!db_table_exists($pdo, $t)) { return false; }
+    }
+    return true;
+}
+
 function suivi_get(PDO $pdo, array $get): array
 {
-    suivi_schema($pdo);
+    // une lecture n'écrit jamais : pas de suivi_schema ici (CREATE TABLE, ALTER, index : seulement dans suivi_write, en POST)
     $op = (string) ($get['op'] ?? 'overview');
+    if (!suivi_read_ready($pdo)) { // pas encore de tables : rien de noté, réponses vides
+        return match ($op) {
+            'overview' => ['animals' => [], 'observations' => [], 'health' => [], 'sites' => [], 'counts' => [], 'groups' => [], 'members' => [], 'people' => (object) [], 'meteo' => is_file(__DIR__ . '/meteo.php')],
+            'imports' => ['items' => []],
+            'animal', 'gps' => throw new RuntimeException('Animal introuvable.'),
+            'site' => throw new RuntimeException('Site introuvable.'),
+            'group' => throw new RuntimeException('Groupe introuvable.'),
+            'share' => throw new RuntimeException('Rien à partager : aucun suivi noté pour l’instant.'),
+            'plus_animal', 'plus_expenses', 'plus_pastures', 'plus_mating' => suivi_plus_get($pdo, $op, $get),
+            default => throw new RuntimeException('Demande inconnue.'),
+        };
+    }
     return match ($op) {
         'overview' => suivi_overview($pdo),
         'animal' => suivi_animal($pdo, safe_int($get['id'] ?? 0)),

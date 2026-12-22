@@ -1,0 +1,18 @@
+# Grands mélanges IV (4 mécanismes ou plus, plus durs) : graft3.js, montée plus longue — usage : C3_GCLIMB=25 nohup ./run3.sh jobs-graft4.txt 1 &
+# (5 mécanismes : essayés avec graft3.js, graine 841 et 891 — rien en 15 à 20 minutes ; on s’en tient à 4)
+GRAFT chrono+tourniquet+gardien+reflet 842 20 1.0 2.0 50
+GRAFT chrono+tapis+gardien+reflet 842 20 1.0 2.0 50
+GRAFT chrono+fuite+gardien+reflet 842 20 1.0 2.0 50
+GRAFT fusion+tourniquet+gardien+reflet 842 20 1.0 2.0 50
+GRAFT tourniquet+fuite+gardien+reflet 842 20 1.0 2.0 50
+GRAFT tapis+fuite+gardien+reflet 842 20 1.0 2.0 50
+GRAFT chrono+tapis+fuite+reflet 842 20 1.0 2.0 50
+GRAFT chrono+tapis+fuite+gardien 842 20 1.0 2.0 50
+GRAFT fragile+fuite+gardien+reflet 842 20 1.0 2.0 50
+GRAFT tapis+tourniquet+gardien+reflet 842 20 1.0 2.0 50
+GRAFT fusion+tapis+gardien+reflet 842 20 1.0 2.0 50
+GRAFT chrono+tourniquet+fuite+reflet 842 20 1.0 2.0 50
+GRAFT chrono+tourniquet+fuite+gardien 842 20 1.0 2.0 50
+GRAFT fragile+tapis+gardien+reflet 842 20 1.0 2.0 50
+GRAFT fragile+tourniquet+gardien+reflet 842 20 1.0 2.0 50
+GRAFT fusion+gardien+reflet+tapis 842 20 1.0 2.0 50

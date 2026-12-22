@@ -622,7 +622,7 @@
     (ext.dataLists = ext.dataLists || []).push(
         {id: 'ha_batailles', icon: '⚔️', label: T('Batailles et sièges'), group: 'Le monde', source: SRC_TXT.batailles, sourceUrl: SRC_URL.batailles,
             load: async () => (await rowsOf('batailles')).map(b => ({...b, name: b.n, year: b.y, date: b.d || '', end: b.y2, belligerents: b.bel.join(' / '), place: b.loc, placed: T(b.approx ? 'par son lieu' : 'par ses coordonnées'), url: b.frwiki ? wpUrl(b.frwiki) : wdUrl(b.q)})),
-            fields: [{key: 'name', label: T('Bataille'), type: 'text'}, {key: 'date', label: T('Date'), type: 'date'}, {key: 'year', label: T('Année'), type: 'year'}, {key: 'war', label: T('Guerre'), type: 'enum'},
+            fields: [{key: 'name', label: T('Bataille', {ctx: 'histoire'}), type: 'text'}, {key: 'date', label: T('Date'), type: 'date'}, {key: 'year', label: T('Année'), type: 'year'}, {key: 'war', label: T('Guerre'), type: 'enum'},
                 {key: 'belligerents', label: T('Camps'), type: 'text'}, {key: 'place', label: T('Lieu'), type: 'text'}, {key: 'country', label: T('Pays'), type: 'enum'}, {key: 'placed', label: T('Placée'), type: 'enum', values: [T('par ses coordonnées'), T('par son lieu')]}, {key: 'url', label: T('Article'), type: 'url'}],
             period: r => [r.y, r.y2 ?? r.y], geo: r => [r.lat, r.lon], open: r => openCard('batailles', r), timeMap: true}, // ▶ Dans le temps (heritage-guerres-temps.js)
         {id: 'ha_guerres', icon: '🎖', label: T('Guerres'), group: 'Le monde', source: SRC_TXT.guerres, sourceUrl: SRC_URL.guerres,

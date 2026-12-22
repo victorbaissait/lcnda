@@ -824,7 +824,7 @@
     /* ═════════ « Depuis l'app » : petits outils communs ═════════ */
     // couleurs habituelles de l'app (bleu homme, rose femme…) pour les catégories venues de l'arbre
     const KNOWN = {homme: '#4e79a7', femme: '#e15759', inconnu: '#9aa3ad', personne: '#76b7b2', naissance: '#59a14f', bapteme: '#76b7b2', mariage: '#f28e2b', deces: '#5f6b7a', sepulture: '#9c755f'};
-    const get = q => A().api('diagram_genea', {...q, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {})}); // + le groupe de personnes et la période communs (heritage-diagram-options.js)
+    const get = q => A().api('diagram_genea', {...q, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {}), ...(window.LCNDA_EXT?.diagramLiving?.() || {})}); // + le groupe de personnes et la période communs (heritage-diagram-options.js) ; 👁 vivants=1 si le propriétaire l'a choisi (le serveur masque sinon)
     const val = (pane, k) => pane.querySelector(`[data-gn="${k}"]`)?.value || '';
     const rootOf = pane => Number(pane.querySelector('[name="gn_root"]')?.value) || Number(A().state?.bootstrap?.startPersonId) || 0;
     function bindApp(pane, run) {

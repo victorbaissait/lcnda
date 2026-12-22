@@ -57,7 +57,7 @@
     const IMG = ['image'];
     const ACTIONS = {
         rename: {icon: '✎', label: i18n('Renommer'), kinds: ['image', 'doc', 'sheet', 'pdf', 'audio', 'video'], help: i18n('Un nom fixe, une séquence 001, 002…, la date, le titre, la personne ou le lieu.'),
-            def: {pattern: '{nom}', text: '', start: 1, step: 1, digits: 3, find: '', repl: '', cas: 'keep', noAccents: false, spaces: 'keep', title: true}},
+            def: {pattern: '{nom}', text: '', start: 1, step: 1, digits: 3, find: '', repl: '', cas: 'keep', noAccents: false, spaces: 'keep', title: true, folder: ''}},
         resize: {icon: '↔', label: 'Redimensionner', kinds: IMG, help: i18n('Plus grand côté, largeur, hauteur, cadre ou pourcentage.'), def: {by: 'long', long: 1600, w: 1600, h: 1200, pct: 50, keep: true, noUp: true}},
         crop: {icon: '✂️', label: 'Rogner, pivoter, miroir', kinds: IMG, help: i18n('Couper les bords, recadrer au format voulu (centré), tourner d’un quart de tour, retourner.'), def: {margin: 0, ratio: '', rotate: 0, flipH: false, flipV: false}},
         gray: {icon: '◐', label: i18n('Noir et blanc'), kinds: IMG, help: i18n('Gris ou sépia.'), def: {mode: 'gray'}},
@@ -83,13 +83,14 @@
     const OCR_LANGS = ['fra', 'fra+lat', 'eng', 'deu', 'ita', 'spa', 'nld', 'pol', 'por'];
     const RATIOS = [['', i18n('Ne pas recadrer')], ['1:1', i18n('Carré 1:1')], ['4:3', '4:3'], ['3:2', '3:2'], ['16:9', '16:9'], ['3:4', '3:4 (portrait)'], ['2:3', '2:3 (portrait)'], ['9:16', '9:16 (portrait)']];
     const POSITIONS = [['br', i18n('En bas à droite')], ['bl', i18n('En bas à gauche')], ['tr', i18n('En haut à droite')], ['tl', i18n('En haut à gauche')], ['c', i18n('Au milieu')], ['tile', i18n('Répété en biais')]];
-    const TOKENS = [['{texte}', 'Texte'], ['{n}', '001'], ['{nom}', i18n('Nom d’origine')], ['{titre}', 'Titre'], ['{date}', i18n('Date du jour')], ['{annee}', i18n('Année')], ['{personne}', i18n('Personne')], ['{lieu}', i18n('Lieu')]];
+    const TOKENS = [['{texte}', 'Texte'], ['{n}', '001'], ['{nom}', i18n('Nom d’origine')], ['{titre}', 'Titre'], ['{date}', i18n('Date du jour')], ['{annee}', i18n('Année')], ['{personne}', i18n('Personne')], ['{lieu}', i18n('Lieu')], ['{prise}', i18n('Date de prise')], ['{lieu-prise}', i18n('Lieu de prise')]]; // 🗂️ la date et le lieu écrits dans la photo (EXIF, idées inattendues 3)
 
     function cleanParams(type, p = {}) {
         const d = ACTIONS[type].def; p = p && typeof p === 'object' ? p : {};
         switch (type) {
             case 'rename': return {pattern: str(p.pattern ?? d.pattern, 200), text: str(p.text, 80), start: Math.round(clamp(p.start, 0, 999999, 1)), step: Math.round(clamp(p.step, 1, 1000, 1)), digits: Math.round(clamp(p.digits, 1, 6, 3)),
-                find: str(p.find, 80), repl: str(p.repl, 80), cas: oneOf(p.cas, ['keep', 'upper', 'lower', 'title'], 'keep'), noAccents: bool(p.noAccents), spaces: oneOf(p.spaces, ['keep', 'dash', 'under'], 'keep'), title: bool(p.title, true)};
+                find: str(p.find, 80), repl: str(p.repl, 80), cas: oneOf(p.cas, ['keep', 'upper', 'lower', 'title'], 'keep'), noAccents: bool(p.noAccents), spaces: oneOf(p.spaces, ['keep', 'dash', 'under'], 'keep'), title: bool(p.title, true),
+                folder: str(p.folder, 120)}; // 🗂️ ranger dans des dossiers (dans le ZIP) : « {prise:AAAA}/{lieu-prise} »
             case 'resize': return {by: oneOf(p.by, ['long', 'width', 'height', 'box', 'pct'], 'long'), long: Math.round(clamp(p.long, 16, 16000, 1600)), w: Math.round(clamp(p.w, 16, 16000, 1600)), h: Math.round(clamp(p.h, 16, 16000, 1200)),
                 pct: clamp(p.pct, 1, 400, 50), keep: bool(p.keep, true), noUp: bool(p.noUp, true)};
             case 'crop': return {margin: clamp(p.margin, 0, 40, 0), ratio: oneOf(p.ratio, RATIOS.map(r => r[0]), ''), rotate: oneOf(Number(p.rotate) || 0, [0, 90, 180, 270], 0), flipH: bool(p.flipH), flipV: bool(p.flipV)};
@@ -147,11 +148,22 @@
     const today = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1, 2)}-${pad(d.getDate(), 2)}`;
     const titleCase = s => s.toLocaleLowerCase('fr').replace(/(^|[\s\-_'’(])(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase('fr'));
     /** le nom (sans extension) d'un fichier après « Renommer » ; i = sa place dans le lot (0, 1, 2…) */
+    /** 🗂️ la date de prise de vue (EXIF) au format voulu : AAAA (YYYY), AA, MM, JJ (DD), hh, mn ; sans date : '' */
+    const takenFmt = (t, f) => { const d = t && /^\d{4}-\d{2}-\d{2}$/.test(t.date || '') ? t.date : ''; if (!d) return ''; const [y, mo, dd] = d.split('-'), [hh = '', mn = ''] = String(t.time || '').split(':');
+        return String(f || 'AAAA-MM-JJ').replace(/AAAA|YYYY|AA|YY|MM|JJ|DD|hh|mn/g, k => ({AAAA: y, YYYY: y, AA: y.slice(2), YY: y.slice(2), MM: mo, JJ: dd, DD: dd, hh, mn}[k])); };
+    /** 🗂️ {prise}, {prise:AAAA-MM}, {lieu-prise} : la date et le lieu de la photo (item.taken = {date, time}, item.takenPlace = un nom) */
+    const takenTokens = (pattern, item) => String(pattern || '').replace(/\{prise(?::([A-Za-z \-_.]{1,20}))?\}/gi, (m, f) => takenFmt(item.taken, f)).replace(/\{lieu-prise\}/gi, () => item.takenPlace || '');
+    /** 🗂️ le dossier d'un fichier dans le ZIP (« 1987/1987-08 Saint-Clair ») : chaque morceau nettoyé, sans « .. », 3 niveaux au plus */
+    function folderOf(item, p) {
+        p = cleanParams('rename', p); if (!p.folder) return '';
+        const v = {annee: item.year ? String(item.year) : '', personne: item.person || '', lieu: item.place || '', titre: item.title || ''};
+        return takenTokens(p.folder, item).replace(/\{(annee|année|personne|lieu|titre)\}/gi, (m, k) => v[noAccents(k.toLowerCase())] ?? '').split('/').map(x => safeName(x, '')).filter(x => x && x !== '.' && x !== '..').slice(0, 3).join('/') || i18n('Sans date');
+    }
     function renameBase(item, i, p, now = new Date()) {
         p = cleanParams('rename', p);
         const orig = baseOf(item.name || '');
         const val = {texte: p.text, n: pad(p.start + i * p.step, p.digits), nom: orig, titre: item.title || orig, date: today(now), annee: item.year ? String(item.year) : '', personne: item.person || '', lieu: item.place || ''};
-        let s = (p.pattern || '{nom}').replace(/\{(texte|n|nom|titre|date|annee|année|personne|lieu)\}/gi, (m, k) => val[noAccents(k.toLowerCase())] ?? '');
+        let s = takenTokens(p.pattern || '{nom}', item).replace(/\{(texte|n|nom|titre|date|annee|année|personne|lieu)\}/gi, (m, k) => val[noAccents(k.toLowerCase())] ?? '');
         if (p.find) { const re = new RegExp(p.find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'); s = s.replace(re, p.repl); }
         s = s.replace(/\s*([-_])\s*/g, '$1').replace(/([-_ ])[-_ ]+/g, '$1').replace(/^[-_ ]+|[-_ ]+$/g, ''); // pas de « photo--001 » quand un morceau est vide
         if (p.cas === 'upper') s = s.toLocaleUpperCase('fr'); else if (p.cas === 'lower') s = s.toLocaleLowerCase('fr'); else if (p.cas === 'title') s = titleCase(s);
@@ -278,7 +290,7 @@
             if (dupI >= 0 && dupC.p.action === 'skip') mode = 'skip';
             const fm = inPdf && pdfOnly && mode !== 'skip' ? 'pdf' : mode;
             return {i, kind, todo: fm === 'zip' || fm === 'pdf' || fm === 'ocr' || ((!!changed || ops.includes('ocr')) && !['none', 'skip'].includes(fm)), dup: dupI, before: {name: it.name, fmt: fmtLabel(ext0), w: it.w || 0, h: it.h || 0, bytes: it.bytes || 0},
-                after: {name: `${baseName}.${ext}`, base: baseName, ext, fmt: fmtLabel(ext), w, h}, ops, mode: fm, notes, changed: !!changed || inPdf, encode, title: rn && rn.p.title ? baseName : '', gps: !!it.exif?.gps};
+                after: {name: `${baseName}.${ext}`, base: baseName, ext, fmt: fmtLabel(ext), w, h, dir: rn && rn.p.folder && fm === 'zip' ? folderOf(it, rn.p) : ''}, ops, mode: fm, notes, changed: !!changed || inPdf, encode, title: rn && rn.p.title ? baseName : '', gps: !!it.exif?.gps};
         });
         // 📖 une double page coupée : deux lignes (page 1, page 2) ; dans la base, la 2de devient un nouveau média
         for (let k = rows.length - 1; k >= 0; k--) {
@@ -287,6 +299,8 @@
                 mode: part && ['version', 'meta'].includes(r.mode) ? 'new' : r.mode}));
             rows.splice(k, 1, ...two);
         }
+        if (rn && rn.p.folder && out !== 'zip') warnings.push(i18n('Ranger dans des dossiers : seulement dans un ZIP (⤓ Télécharger en ZIP)'));
+        rows.forEach(r => { if (r.after.dir) r.after.name = `${r.after.dir}/${r.after.name}`; }); // 🗂️ « 1987/1987-08-12 Saint-Clair.jpg » dans le ZIP
         if (out === 'zip') { const u = uniqueNames(rows.filter(r => r.mode === 'zip').map(r => r.after.name)); rows.filter(r => r.mode === 'zip').forEach((r, k) => { r.after.name = u[k]; }); }
         const pages = rows.filter(r => r.ops.includes('pdf')).length;
         const pdf = pdfC && pages ? {name: `${safeName(pdfC.p.name, 'Scans')}.pdf`, pages, page: pdfC.p.page, margin: pdfC.p.margin, keep: pdfC.p.keep} : null;
@@ -384,6 +398,6 @@
     }
 
     return {ACTIONS, ORDER, FORMATS, RATIOS, POSITIONS, TOKENS, MIME, STORABLE, KIND_LABEL, KIND_ICON, EXT_KIND, BUILTIN,
-        extOf, baseOf, normExt, kindOf, cleanParams, cleanRecipe, newCard, renameBase, safeName, uniqueNames, noAccents,
+        extOf, baseOf, normExt, kindOf, cleanParams, cleanRecipe, newCard, renameBase, folderOf, takenFmt, safeName, uniqueNames, noAccents,
         cropBox, fitSize, plan, dupOf, OCR_LANGS, exifInfo, stripJpeg, stripPng, hasMeta, sizeText, summary, today};
 });

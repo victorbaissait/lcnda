@@ -37,6 +37,14 @@
 .lio2-txcite { display: inline-block; margin-left: 6px; font-weight: 700; }
 .lio2-focus { outline: 3px solid var(--blue-bright, #055dff); outline-offset: 2px; }
 .lio2-host.is-tx .lio2-panel { margin: 6px 10px; }
+/* 📜 atelier de transcription sur un téléphone : le cadre tient sur une ligne (titre et « 🔗 Relier… ▾ » côte à côte), pour laisser la place
+   à l’image et au texte (onglet Texte : le texte commence juste sous l’image, tests/test-atelier-vague2.js) */
+@media (max-width: 700px) {
+    .lio2-host.is-tx .lio2-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 4px 8px; padding: 4px 8px; box-shadow: 3px 3px 0 rgba(5, 93, 255, .34); }
+    .lio2-host.is-tx .lio2-panel > h4 { margin: 0; font-size: 13px; }
+    .lio2-host.is-tx .lio2-panel > .lio2-line { flex-basis: 100%; margin: 0; }
+    .lio2-host.is-tx .lio2-panel > .lio2-acts { margin-top: 0; }
+}
 @media (max-width: 480px) {
     .lio2-panel { padding: 8px 10px; font-size: 13.5px; }
     .lio2-graves-list li { flex-direction: column; align-items: flex-start; }

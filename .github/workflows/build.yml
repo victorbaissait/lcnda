@@ -80,10 +80,12 @@ jobs:
             os: macos-15
             php: darwin-arm64 darwin-x64
             dist: --mac --arm64 --x64
+          # Windows : l'installateur (nsis) ET la version portable (un seul .exe, sans installation, pour une clé USB :
+          # LCNDA-<version>-windows-x64-portable.exe ; données à côté du .exe si « portable.txt » y est, electron/main.js)
           - name: Windows (x64)
             os: windows-2025
             php: win32-x64
-            dist: --win --x64
+            dist: --win nsis portable --x64
           - name: Linux (x64 + ARM)
             os: ubuntu-22.04
             php: linux-x64 linux-arm64
@@ -128,6 +130,17 @@ jobs:
 
       - name: Fabrication des installateurs
         run: npx electron-builder ${{ matrix.dist }} --publish never
+
+      # 💾 La version portable embarque le même PHP (afterPack, electron/build/hooks.js) et le même composant Microsoft
+      # (resources/vc_redist.x64.exe, proposé par l'app s'il manque) que l'installateur : on vérifie qu'elle est bien là.
+      - name: Version portable présente (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          shopt -s nullglob
+          p=(dist/*-portable.exe); i=(dist/*-windows-x64.exe)
+          test ${#p[@]} -eq 1 && test ${#i[@]} -eq 1 || { echo "Il manque l'installateur ou la version portable"; ls -la dist; exit 1; }
+          ls -la "${p[0]}" "${i[0]}"
 
       - name: Envoi dans le brouillon de version
         if: startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.version, 'v')

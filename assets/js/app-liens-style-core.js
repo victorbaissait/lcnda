@@ -255,6 +255,9 @@
         if (s.h) r += rule(hov, `color:${P.fg(s.h, 'h')}`);
         if (o.t === 'ext' && s.v) { const v = P.fg(s.v, 'v'); r += rule(`${base}:visited, ${o.vis}`, `color:${v}`); }
         if (s.ul) r += ulCss(s.ul, ctx, o.mine.ul);
+        /* 🔗 « Liens toujours soulignés » (Accessibilité, aussi en tête de ce panneau) ne se bat plus avec « Trait dessous » :
+           allumé, il garde le trait choisi (ou « Classique » si « Aucun » était choisi) — maquette docs/design/look-navigation-bilan.html */
+        if (s.ul) { const a = ':root.a11y-underline '; r += ulCss(UL[s.ul]?.u === 'none' ? 'classique' : s.ul, {...ctx, sel: a + base, hov: a + hov}, o.mine.ul); }
         if (s.bx) r += bxCss(s.bx, ctx, o.mine.bx);
         r += icoCss(s, ctx);
         return r;

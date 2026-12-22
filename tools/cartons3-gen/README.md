@@ -111,3 +111,20 @@ d'autres salles. Une fois la partie 3 publiée, n'ajouter des niveaux qu'**à la
   serrées) au-dessus de x = 1, comme pour la fuite et le reflet seuls.
 - Fin du chapitre 16 (après un redémarrage du conteneur) : `./run3.sh jobs-p5d.txt 4` (graine 504 et `tourniquet+gardien+reflet 503`),
   arrêté dès 150/150 au chapitre 16 ; les autres triplets (tapis+fragile+gardien…) ne sortent presque jamais.
+
+## Agrandissement (phase 6) : 300 niveaux par chapitre, Grands mélanges III et IV
+
+- `base-p3-2450.json` garde les 2 450 niveaux publiés avant ; `select3.js` les reprend **tels quels, avec leur identifiant**
+  (les records « p3:<id> » visent toujours le même niveau) et ajoute des niveaux neufs dans chaque chapitre, rangés parmi eux par
+  difficulté (identifiants suivants : p3-c01-151…, p3-c09-151…). Dans les chapitres 1 à 8, les 3 premiers d'avant (ceux qui font
+  découvrir le mécanisme) restent en tête.
+- Deux chapitres de plus, montrés juste après les Grands mélanges II : 18 « Grands mélanges III » et 19 « Grands mélanges IV »,
+  quatre mécanismes à la fois (III : du plus facile au moyen ; IV : les plus durs). 17 « Le dernier inventaire » reste le
+  dernier montré. Seul l'ordre d'affichage change (`CHAPTERS` dans l'ordre 1…16, 18, 19, 17) ; les numéros d'affichage suivent cet
+  ordre, après ceux de la partie 2 (`NUM_BASE` = 560 + le nombre de niveaux de la partie 2).
+- `graft3.js <m1+m2+m3+m4> <graine> <combien> <xmin> <xmax> [minutes]` : part d'un niveau déjà trouvé (C3_FROM=1 ; `out/`, ou
+  publié) qui a une partie des mécanismes, ajoute les autres un par un (gardien, reflet, dates, fuite, tapis, tourniquet,
+  fragile), monte la difficulté (`C3_GCLIMB=<pas>`), puis vérifie avec `needsMech` que chacun des quatre sert. Préfixe `GRAFT`
+  dans `run3.sh`. Cinq mécanismes : essayés (graines 841 et 891), rien en 15 à 20 minutes ; on s'en tient à quatre.
+- Tâches : `jobs-300a.txt` (chapitres 1 à 14), `jobs-300b.txt` (15, 16 et 17), `C3_GCLIMB=6 ./run3.sh jobs-graft3.txt 2` et
+  `jobs-graft3b.txt` (III), `C3_GCLIMB=25 ./run3.sh jobs-graft4.txt 1` (IV).

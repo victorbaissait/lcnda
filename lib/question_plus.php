@@ -106,6 +106,7 @@ function qp_rewrite(PDO $pdo, string $q): array
     $vocab = qp_vocab($pdo); $common = array_flip(QP_COMMON); $names = null;
     $q = (string) preg_replace_callback('/(?<![\p{L}\p{M}])[\p{L}\p{M}]{5,}(?![\p{L}\p{M}])/u', static function ($m) use ($pdo, $vocab, $common, &$names, &$notes) {
         $w = $m[0]; $f = qp_fold($w);
+        if (!empty($GLOBALS['QP_NO_TYPO'])) { return $w; } // une question traduite (lib/question_i18n.php) : pas de « faute » à corriger
         if (isset($vocab[$f]) || isset($common[$f]) || !preg_match('/^[a-z]+$/', $f)) { return $w; }
         $cands = [];
         foreach ($vocab as $v => $_) { if (abs(strlen($v) - strlen($f)) <= 1 && $v[0] === $f[0] && levenshtein($v, $f) === 1) { $cands[] = $v; } }
@@ -124,12 +125,12 @@ function qp_rewrite(PDO $pdo, string $q): array
     $vers = function_exists('rfr_settings') ? (int) (rfr_settings($pdo)['vers'] ?? 5) : 5;
     $q = (string) preg_replace_callback('/(?<![\p{L}])vers\s+(?:l[\'’]an\s+)?(\d{3,4})(?!\d)/iu', static function ($m) use ($vers, &$replace) {
         $y = (int) $m[1]; $a = $y - $vers; $b = $y + $vers;
-        $replace["entre {$a} et {$b}"] = i18n_t('vers {y} ({a}-{b})', ['y' => $y, 'a' => $a, 'b' => $b]);
+        $replace[i18n_t('entre {a} et {b}', ['a' => $a, 'b' => $b])] = i18n_t('vers {y} ({a}-{b})', ['y' => $y, 'a' => $a, 'b' => $b]);
         return "entre {$a} et {$b}";
     }, $q);
     $q = (string) preg_replace_callback('/(?<![\p{L}])(?:(?:dans|pendant|durant)\s+)?(?:les\s+)?ann[ée]es\s+(\d{3})0(?!\d)/iu', static function ($m) use (&$replace) {
         $a = (int) ($m[1] . '0'); $b = $a + 9;
-        $replace["entre {$a} et {$b}"] = i18n_t('dans les années {y} ({a}-{b})', ['y' => $a, 'a' => $a, 'b' => $b]);
+        $replace[i18n_t('entre {a} et {b}', ['a' => $a, 'b' => $b])] = i18n_t('dans les années {y} ({a}-{b})', ['y' => $a, 'a' => $a, 'b' => $b]);
         return "entre {$a} et {$b}";
     }, $q);
     $q = (string) preg_replace('/(?<![\p{L}])de\s+(\d{4})\s+[àa]\s+(\d{4})(?!\d)/iu', 'entre $1 et $2', $q);
@@ -640,7 +641,7 @@ function qp_second(PDO $pdo, string $q): ?array
     if (!$r['total']) { return null; }
     $u = [i18n_t('recherche de nom : « {x} »', ['x' => $rest])];
     if (!empty($r['fallback'])) { $u[] = i18n_t('orthographe proche'); }
-    $ans = preg_match('/^\s*combien\b/iu', $q) ? ($r['total'] === 1 ? '1 fiche répond à la question.' : $r['total'] . ' fiches répondent à la question.') : '';
+    $ans = preg_match('/^\s*combien\b/iu', $q) ? ($r['total'] === 1 ? i18n_t('1 fiche répond à la question.') : i18n_t('{n} fiches répondent à la question.', ['n' => $r['total']])) : '';
     return qm_answer($u, $ans, ['ids' => $r['ids'], 'count' => $r['total']]);
 }
 

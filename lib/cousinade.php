@@ -647,11 +647,12 @@ function cous_options_save(PDO $pdo, array $d): array
 function cousinade_api_get(PDO $pdo, array $g): array
 {
     if (cous_kiosk()) { throw new RuntimeException('Mode consultation : les cousinades (adresses des vivants) ne se montrent pas.'); }
-    if (!cous_ready($pdo)) { cousinade_schema($pdo); }
+    // une lecture n'écrit jamais : sans les tables (pas encore de cousinade), la liste est vide ; elles naissent au premier POST (cousinade_api_post)
+    $ready = cous_ready($pdo);
     $op = scalar_text($g['op'] ?? 'list', 'op');
     return match ($op) {
-        'list' => ['items' => cousinade_list($pdo)],
-        'get' => cousinade_get($pdo, safe_int($g['id'] ?? 0)),
+        'list' => ['items' => $ready ? cousinade_list($pdo) : []],
+        'get' => $ready ? cousinade_get($pdo, safe_int($g['id'] ?? 0)) : throw new LcndaBadInput('Cousinade introuvable.'),
         'preview' => (static function () use ($pdo, $g) {
             $a = safe_int($g['ancestor_id'] ?? 0); $b = safe_int($g['ancestor2_id'] ?? 0);
             if (!cous_person_ok($pdo, $a)) { throw new LcndaBadInput('Choisis l’ancêtre.'); }

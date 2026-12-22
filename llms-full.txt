@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1384 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1608 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -26,7 +26,7 @@ Clique le bouton ❓ Aide en haut, puis « ▶ Visite guidée » en bas de la fe
 
 ### À quoi sert l’écran du premier lancement (« Je veux faire autre chose », base d’exemple) ?
 
-À la toute première ouverture d’une base vide, sous « Créer et ouvrir la base », le lien « Je veux faire autre chose ▾ » propose 9 usages (🌳 généalogie, 🐾 lignée d’animaux, 🔭 recenser des animaux, 🏠 maison ou village, 🎨 artiste, 📚 archives, 🔤 nom de famille, 🏭 entreprise, ✨ souvenirs) : l’app ne montre ensuite que les onglets utiles, sans rien supprimer. Tu peux aussi importer (Hérédis, MacFamilyTree, GEDCOM), « Commencer avec une base vide » ou « 🧪 Essayer avec une base d’exemple » : une famille imaginaire (5 générations, personne né après 1950, aucun vivant) rangée à part dans « Mes généalogies », avec un bandeau « 🧪 Base d’exemple » pour revenir à ta généalogie. Pour changer plus tard : Réglages → Apparence → Menus → « 🧭 Usage de l’app » (plusieurs usages à la fois, « Premier écran à l’ouverture », « 🧭 Revoir le premier lancement »).
+À la toute première ouverture d’une base vide, sous « Créer et ouvrir la base », le lien « Je veux faire autre chose ▾ » propose 9 usages (🌳 généalogie, 🐾 lignée d’animaux, 🔭 recenser des animaux, 🏠 maison ou village, 🎨 artiste, 📚 archives, 🔤 nom de famille, 🏭 entreprise, ✨ souvenirs) : l’app ne montre ensuite que les onglets utiles, sans rien supprimer. Tu peux aussi importer (Hérédis, MacFamilyTree, GEDCOM), « Commencer avec une base vide » ou « 🧪 Essayer avec une base d’exemple » : une famille imaginaire (5 générations, personne né après 1950, aucun vivant) rangée à part dans « Mes généalogies », avec un bandeau « 🧪 Base d’exemple » pour revenir à ta généalogie. Pour changer plus tard : Réglages → « Menus et colonne » → onglet « Écrans montrés » (🧭 Usage de l’app, plusieurs usages à la fois) ; le premier écran et « 🧭 Revoir le premier lancement » sont dans l’onglet « Ouverture ».
 
 ### Quel temps faisait-il le jour d’une naissance, d’un mariage ou d’un décès (météo d’autrefois) ?
 
@@ -324,6 +324,118 @@ Bloc « 🏡 Tous les jours » → « 🎂 Anniversaires et âge » : l’âge e
 
 Bloc « 🏡 Tous les jours » → « 📢 Faire l’affiche » : choisis la photo, écris les signes particuliers, le n° de puce et le contact toi-même. « 🖨 Imprimer (A4) » ou « ⤓ Image PNG ». Pour un chien, un chat ou un furet, un lien ↗ vers le fichier officiel I-CAD pour déclarer la perte : ce n’est qu’un lien, l’app n’envoie et ne poste rien.
 
+### Comment préparer la visite chez le vétérinaire ?
+
+Fiche de l’animal → bloc « 🩺 Visite, symptômes, poids cible » → « ＋ Préparer la prochaine visite » : la date, le motif et tes questions (une par ligne), avec un rappel dans ⏰ Rappels si tu veux. « 🖨 Page à emporter » ajoute tout seul ce qui a changé depuis la dernière visite (poids, symptômes, traitements en cours, vaccins à faire, allergies). Après la visite, « ✓ Après la visite : noter les réponses » garde chaque réponse sous sa question.
+
+### Comment tenir un journal des symptômes de mon animal ?
+
+Bloc « 🩺 Visite, symptômes, poids cible » → « ＋ Aujourd’hui » : appétit, énergie, selles, vomissements et toux sont déjà sur « normal », tu ne changes que ce qui ne va pas (deux clics) et tu peux ajouter une note. La petite courbe montre les derniers jours et « Depuis le … » dit quand ça a commencé.
+
+### Comment suivre le poids visé que le vétérinaire m’a donné ?
+
+Bloc « 🩺 Visite, symptômes, poids cible » → « ＋ Poids visé » : écris le poids donné par le vétérinaire (l’app ne propose jamais de chiffre). Une bande bleue apparaît sur la courbe « 📈 Poids et croissance » et la fiche dit « Encore 1,2 kg à perdre » d’après la dernière pesée. La marge « atteint » se règle dans ⚙️ Réglages des animaux.
+
+### Où noter la litière, la propreté et le comportement de mon animal ?
+
+Bloc « 🩺 Visite, symptômes, poids cible ». « 🧻 Litière et propreté » (chats, lapins, rongeurs, oiseaux, furets) : « ＋ Changement » ou « ＋ Accident », avec la quantité ; un changement brusque est signalé (« 3 fois plus que d’habitude »). « 🧠 Comportement » : la peur ou la réaction, ce qui l’a déclenchée (orage, voiture, autres chiens…) et ce qui a aidé ; on voit s’il progresse. Rien de cela n’apparaît en consultation.
+
+### Comment gérer la pharmacie des animaux de la maison ?
+
+Suivi → « 🏠 Maison ▾ » → « 💊 Pharmacie de la maison » : chaque médicament en réserve, sa quantité, sa date de péremption et l’animal concerné (vide = pour tous). Un rappel arrive dans ⏰ Rappels un mois avant la date (réglable). Sur la fiche, « 💊 En réserve pour lui » montre ce qui le concerne.
+
+### Comment noter le contrat d’assurance santé de mon animal et mes remboursements ?
+
+Fiche → bloc « 🗂 Papiers, assurance et budget » → « ＋ Le contrat » : assureur, date anniversaire, plafond par an, franchise, taux et cotisation. Chaque « ＋ Demande de remboursement » a son état (à envoyer, envoyée, payée, refusée) et son montant ; la fiche dit « Reste 640 € de plafond cette année ». Si l’assurance était écrite à la main dans la fiche, « ➜ En faire un contrat » la reprend sans effacer le champ.
+
+### Quels papiers garder pour mon animal ?
+
+Bloc « 🗂 Papiers, assurance et budget » → « 🗂 Papiers à conserver » : une liste à cocher selon l’espèce (carte d’identification, certificat vétérinaire, attestation de cession, certificat d’engagement et de connaissance pour chiens et chats, passeport, livret du cheval…), avec « 📎 Joindre le scan ». Les règles changent : le lien ↗ Légifrance est marqué « à vérifier » et l’app ne dit pas ce qui est obligatoire.
+
+### Combien vont me coûter mes animaux l’an prochain ?
+
+Bloc « 🗂 Papiers, assurance et budget » → « 💶 Budget prévisionnel » pour un animal, ou Suivi → « 🏠 Maison ▾ » → « 💶 Budget prévisionnel » pour tous : mois par mois sur les 12 mois à venir, d’après les dépenses notées (la moyenne par mois), les soins prévus dans ⏰ Rappels et la cotisation d’assurance. C’est une estimation.
+
+### Comment avoir un carnet du vétérinaire, du toiletteur et de la pension ?
+
+Suivi → « 🏠 Maison ▾ » → « 🧑‍⚕️ Carnet des professionnels » : nom, métier, téléphone, courriel, adresse, et les animaux suivis (un même vétérinaire pour plusieurs animaux). Si des fiches ont un vétérinaire écrit à la main, « ➜ Les reprendre dans le carnet » crée une fiche par nom sans effacer l’ancien champ (↶ Annuler). Le carnet reste sur l’ordinateur : jamais partagé, exporté ni montré en consultation.
+
+### Comment organiser qui fait quoi pour les animaux à la maison ?
+
+Suivi → « 🏠 Maison ▾ » → « 👨‍👩‍👧 Qui fait quoi à la maison » : une tâche, les prénoms dans l’ordre et la règle (toujours la même personne, une semaine chacun, ou un jour chacun). Le planning se lit semaine par semaine et « 🖨 Imprimer pour le frigo ». Il reste sur l’ordinateur.
+
+### Où noter les séjours en pension, les entraînements et les résultats de concours ?
+
+Bloc « 🏨 Pension, entraînement et concours » de la fiche. « ＋ Séjour » : dates, lieu, coût, un mot ; « 📝 Feuille de garde pour la pension » l’imprime en un clic. « ＋ Séance » : durée, intensité, terrain, avec la charge de la semaine et les jours de repos. « ＋ Résultat » : épreuve, note, temps, fautes, classement selon la discipline, et une courbe. Les titres restent dans « Titres ».
+
+### Comment préparer le dossier d’un petit qui part dans sa nouvelle famille ?
+
+Fiche de la mère → bloc « 🐣 Reproduction » → « La portée jour après jour » : le bouton « 🐶 Dossier » de chaque petit prépare une page à remettre (identification, vaccins, poids, alimentation, conseils, pedigree). Tu complètes l’alimentation et les conseils, puis « 🖨 Imprimer le dossier ». Le nom de la nouvelle famille n’y est jamais.
+
+### Comment raconter la vie de mon animal, avec sa carte et une photo par an ?
+
+Bloc « 📖 Sa vie : récit, carte, photos ». « ✍️ Écrire le premier jet » rédige un texte à partir de sa fiche (naissance, arrivée, concours, portées…) : tu le reprends, puis « ➜ Mettre dans son histoire » (page souvenir) ou « 📐 Mettre dans un livre ». « 🗺 Carte de sa vie » montre ses lieux dans l’ordre, avec « 📐 Améliorer dans l’atelier de mise en page ». « 📸 Une photo par an » fait une frise à imprimer, aussi reprise dans la page souvenir.
+
+### Où noter la dernière demeure de mon animal ?
+
+Bloc « 📖 Sa vie : récit, carte, photos » → « 🕊 Sa dernière demeure », replié et jamais ouvert d’office : crémation ou inhumation, lieu (un point sur la carte), date, urne ou plaque. Le champ « Sépulture » de la fiche reste. Coche « Montrer dans la page souvenir » si tu veux qu’elle y figure. Tout cela se cache dans ⚙️ Réglages des animaux → « 🐾 Animaux, la suite ».
+
+### Comment savoir quand ma femelle va mettre bas ?
+
+Note la saillie dans les événements de la fiche : le bloc « 🐣 Naissance prévue » apparaît en haut de la fiche de la mère avec la date prévue et la fenêtre (selon l’espèce), une frise, et un rappel dans ⏰ Rappels (14 jours avant la fenêtre, 7 jours avant la date ou aucun). « Elle a mis bas… » ferme la naissance prévue.
+
+### Comment simuler un accouplement avant de le faire ?
+
+Bloc « 🌳 Pedigree » de la fiche → le bouton qui compare plusieurs partenaires : choisis le père et la mère, l’app calcule la consanguinité du futur petit (le calcul de Wright du pedigree), montre les ancêtres communs en orange et un niveau faible, moyen ou élevé. Rien n’est enregistré.
+
+### Où noter ce que me coûtent mes animaux ?
+
+Bloc « 💶 Dépenses » de la fiche : chaque dépense (vétérinaire, nourriture, matériel, assurance, autre), le coût d’un soin. Le bloc « 💶 Dépenses de tous les animaux » du Suivi ou du tableau de bord fait les comptes de l’année animal par animal, avec ⤓ l’export CSV.
+
+### Comment suivre mes ruches ?
+
+Fais la fiche avec l’espèce « Abeilles (ruche) » : le bloc « 🐝 Ruche » note la reine, les visites (＋ Visite), les récoltes, les traitements et les essaims, avec la ruche d’origine et les ruches filles.
+
+### Comment gérer les pâtures, la rotation et la transhumance ?
+
+Suivi → bloc « 🌾 Pâtures et transhumance » : dessine les parcelles sur la carte hors ligne, note qui est où depuis quand (un animal ou un groupe), la rotation et l’estive ; une frise montre l’occupation de l’année.
+
+### Comment noter la ration de mon animal ?
+
+Partie « 🩺 Santé » de la fiche → « 🥕 Ration » : des versions datées (aliment, quantité, unité, moment de la journée) et le total par jour. Le texte « Alimentation » de la fiche reste et peut être converti en ration.
+
+### Que montrent les blocs « 📊 Retours » et « 🔔 Pas revu depuis… » du suivi ?
+
+« 📊 Retours (recapture) » : la part des animaux vus une année et revus l’année suivante, par cohorte et par site. « 🔔 Pas revu depuis… » : un délai par espèce (bouton « Délais par espèce ») ; les animaux pas revus à temps passent en jaune, puis en rouge au double du délai.
+
+### Comment saisir toute une séance de terrain d’un coup, ou imprimer une fiche de terrain ?
+
+Suivi → « ⚡ Saisie d’une séance » : le lieu, le site, la date et l’observateur une seule fois, puis une ligne par animal vu ; tout s’enregistre d’un coup et « ↶ Annuler » retire toute la séance. « 🖨 Fiche de terrain » imprime les animaux attendus sur un site avec leurs bagues et marques et des cases à cocher.
+
+### Comment imprimer une feuille pour la personne qui garde mon animal ?
+
+Fiche de l’animal → « 🖨 » → « 📝 Feuille de garde » : elle reprend les champs déjà remplis (alimentation, allergies, santé, rappels à venir, habitudes, caractère, vétérinaire), modifiables pour cette impression seulement ; « Pour me joindre » s’écrit à la main.
+
+### Que montre le bloc « 🐦 Premières arrivées de l’année » ?
+
+Dans le Suivi ou le tableau de bord : la date de la première observation de chaque espèce, année après année, une petite courbe et « N jours plus tôt / plus tard qu’en … ».
+
+### Comment chercher une espèce animale dans le catalogue ?
+
+🧰 Données → « 🌾 Champs, bêtes et plantes » → Espèces animales, ou le bouton « 🐾 L’espèce » de la fiche d’un animal : cherche en français ou en latin, ou parcours le catalogue livré par catégorie (compagnie, ferme, faune, oiseaux…) sans Internet ; la fiche de l’espèce donne classification, taille, longévité, statut UICN, photos libres et carte.
+
+### Comment voir le domaine vital d’un animal et rejouer ses déplacements ?
+
+Suivi → la carte des observations en grand : coche « Domaine vital (enveloppe, en hectares) » pour l’enveloppe de ses points et sa surface, et « ▶ Rejouer » fait apparaître les points dans l’ordre, avec un curseur du temps.
+
+### Comment faire un site de suivi et y noter des comptages ?
+
+Listes → « 🐾 Recensement » → un site, ou une observation avec « Site de suivi » : la fiche « 🏞 Site de suivi » montre son contour, les animaux vus ici et « ＋ Nouveau comptage » (date, heure, ce qu’on compte, nombre, observateur), avec la courbe des comptages.
+
+### J’ai supprimé un animal par erreur : comment le récupérer ?
+
+Supprimer un animal enlève sa fiche et tout son suivi, mais c’est rétablissable : Réglages → Journal des modifications → « Restaurer » sur la ligne de la suppression.
+
 ### Comment vérifier qu’il n’y a pas d’erreurs dans ma base ?
 
 Réglages → Qualité des données → « ✅ Contrôle de la base » : une seule liste de ce qui semble impossible ou très rare (né après la mort du père, marié après son décès, mère de 57 ans, 31 février, doublons, lieux mal placés, voyages impossibles, baptême loin du lieu de naissance, inhumation avant le décès, sexe qui ne colle pas avec le numéro Sosa, « entre 1900 et 1800 » écrit à l’envers, date trop longue (une note collée dedans), « -5 » lu comme l’an 5, une personne mariée à son petit-fils ou à son ancêtre, un animal noté parent ou conjoint d’une personne…). La liste « Fusion de doublons » montre les mêmes doublons, avec le même nombre. Pastilles 📅 Dates, 🎂 Âges, 👪 Parents, 👥 Doublons, 📍 Lieux et 🔴 🟠 🟡 avec le nombre trouvé ; « Filtrer ▾ » pour une branche, tes ancêtres (Sosa) ou les descendants de quelqu’un ; « ⤓ CSV » pour travailler aux archives. Sur chaque ligne : « ↗ Fiche » (l’enfant et le parent), « ✎ Corriger » (ouvre l’événement en cause) et « Ce n’est pas une erreur ». Rien n’est changé sans toi.
@@ -466,7 +578,7 @@ Oui : Réglages → Apparence → « Menu des onglets » (en haut ou en bas) et 
 
 ### Peut-on cacher la barre de menu comme le dock d’un Mac ?
 
-Oui : Réglages → Menus, colonne et listes → onglet « Menu » → « 👁 Affichage de la barre ». « Se cache toute seule » : la barre du haut part pour laisser toute la place ; approche la souris du bord du haut de l’écran et elle revient, puis elle repart quand la souris s’en va. « Se cache quand on fait défiler » : elle part quand on descend dans la page et revient dès qu’on remonte un peu. « ⚙️ Réglages avancés » : les deux délais, la hauteur de la zone du haut, la petite languette « ▾ menu », Échap ou Alt, toujours visible sur l’accueil, toucher le haut de l’écran sur tablette et téléphone. Elle revient aussi avec Tab au clavier et reste là tant qu’un menu ou une fenêtre ouverts depuis elle sont ouverts. En mode consultation, elle reste toujours visible.
+Oui : Réglages → Menus et colonne → onglet « Menu » → « 👁 Affichage de la barre ». « Se cache toute seule » : la barre du haut part pour laisser toute la place ; approche la souris du bord du haut de l’écran et elle revient, puis elle repart quand la souris s’en va. « Se cache quand on fait défiler » : elle part quand on descend dans la page et revient dès qu’on remonte un peu. « ⚙️ Réglages avancés » : les deux délais, la hauteur de la zone du haut, la petite languette « ▾ menu », Échap ou Alt, toujours visible sur l’accueil, toucher le haut de l’écran sur tablette et téléphone. Elle revient aussi avec Tab au clavier et reste là tant qu’un menu ou une fenêtre ouverts depuis elle sont ouverts. En mode consultation, elle reste toujours visible.
 
 ### Que veulent dire les couleurs des pastilles (En cours, Terminée, Sosa…) ?
 
@@ -586,11 +698,11 @@ Réglages → Éditeur d’onglets → « ＋ Nouvel onglet ». Pars d’une pag
 
 ### Comment aller vite d’une liste à un autre outil avec le menu ⋯ ?
 
-Dans le ⋯ de la barre d’une liste, « 🔗 Aller vers… » ouvre tes raccourcis : au départ, 4 écrans proches de la liste où tu es (par exemple 🗓 Mon agenda, 🗺️ Carte, 📚 Recueils, 🔎 Recherche) ; un clic y va. « ⚙ Choisir mes raccourcis… » : coche ce que tu veux parmi les onglets, les listes, les outils et diagrammes, les jeux et les réglages (la recherche aide à trouver), choisis « Pour tous les ⋯ » ou « Pour ce ⋯ seulement » (un point bleu marque alors la ligne), puis « Enregistrer » (« ↶ Annuler » juste après). « ⚙️ Réglages avancés » : l’ordre (↑ ↓), un trait de séparation, et la ligne aussi dans les ⋯ des blocs et de la fiche. « ↺ Comme au départ » remet ceux du départ. Au clavier : → ouvre les raccourcis, ← ou Échap les referme. En mode consultation, seuls les écrans à regarder sont proposés.
+Dans le ⋯ de la barre d’une liste, « 🔗 Aller vers… » ouvre tes raccourcis : au départ, 4 écrans proches de la liste où tu es (par exemple 🗓 Mon agenda, 🗺️ Carte, 📚 Recueils, 🔎 Recherche) ; un clic y va. « ⚙ Choisir mes raccourcis… » : coche ce que tu veux parmi les onglets, les listes, les outils et diagrammes, les jeux et les réglages (la recherche aide à trouver), choisis « Pour tous les ⋯ » ou « Pour ce ⋯ seulement » (un point bleu marque alors la ligne), puis « Enregistrer » (« ↶ Annuler » juste après). « ⚙️ Réglages avancés » : l’ordre (↑ ↓), un trait de séparation, et la ligne aussi dans les ⋯ des blocs et de la fiche. « ↺ Remettre comme au départ » remet ceux du départ. Au clavier : → ouvre les raccourcis, ← ou Échap les referme. En mode consultation, seuls les écrans à regarder sont proposés.
 
 ### Comment ajouter un onglet au menu ?
 
-Le petit « ＋ » gris au bout du menu (ou Réglages → Menus, colonne et listes → onglet « Menu » → « ＋ Ajouter un onglet… ») : coche une carte, l’onglet arrive à la fin du menu, avant Réglages (« ↶ Annuler » dans le message). Les cartes « conseillé pour toi » suivent ton usage de l’app. Décocher cache l’onglet ; un raccourci se « Retire » dans « Ordre et noms du menu principal ». Un onglet ajouté à la main n’est jamais caché par un changement d’usage. La case « Montrer le ＋ au bout du menu » l’enlève ; pas de ＋ en mode consultation ni en mode simple. Il y a 68 onglets possibles : Battues, Tableaux, Cousinades, Sources, Lieux, Doutes et preuves… La fenêtre peut aussi se ranger par thèmes (« Essayer la nouvelle » en bas de la fenêtre, ou Réglages → Menus → ⚙️ Réglages avancés) : puces de thèmes, groupes pliés, tri, cartes ou liste serrée, et 👁 « Ne plus me le proposer » (« ↶ Annuler » ; « Montrer aussi ceux que j’ai masqués » les fait revenir).
+Le petit « ＋ » gris au bout du menu (ou Réglages → Menus et colonne → onglet « Menu » → « ＋ Ajouter un onglet… ») : coche une carte, l’onglet arrive à la fin du menu, avant Réglages (« ↶ Annuler » dans le message). Les cartes « conseillé pour toi » suivent ton usage de l’app. Décocher cache l’onglet ; un raccourci se « Retire » dans « Ordre et noms du menu principal ». Un onglet ajouté à la main n’est jamais caché par un changement d’usage. La case « Montrer le ＋ au bout du menu » l’enlève ; pas de ＋ en mode consultation ni en mode simple. Il y a 68 onglets possibles : Battues, Tableaux, Cousinades, Sources, Lieux, Doutes et preuves… La fenêtre peut aussi se ranger par thèmes (« Essayer la nouvelle » en bas de la fenêtre, ou Réglages → Menus → ⚙️ Réglages avancés) : puces de thèmes, groupes pliés, tri, cartes ou liste serrée, et 👁 « Ne plus me le proposer » (« ↶ Annuler » ; « Montrer aussi ceux que j’ai masqués » les fait revenir).
 
 ### Peut-on avoir les recueils ou la fiche d’un village dans le menu du haut ?
 
@@ -784,11 +896,11 @@ Sur le dernier des trois que tu as choisi : « Graphiques », « Diagrammes » o
 
 ### Comment cacher ou remettre l’entrée « Diagrammes » du menu du haut ?
 
-Réglages → Menus, colonne et listes → « Ordre et noms du menu principal » : décoche ou coche « 📈 Diagrammes », puis « Enregistrer ». Elle est visible au départ. Cachée, tes diagrammes restent dans Graphiques → onglet « Diagrammes », et c’est « Graphiques » qui s’allume dans le menu quand tu y es. Rien n’est effacé : diagrammes, dossiers, favoris et corbeille restent.
+Réglages → Menus et colonne → « Ordre et noms du menu principal » : décoche ou coche « 📈 Diagrammes », puis « Enregistrer ». Elle est visible au départ. Cachée, tes diagrammes restent dans Graphiques → onglet « Diagrammes », et c’est « Graphiques » qui s’allume dans le menu quand tu y es. Rien n’est effacé : diagrammes, dossiers, favoris et corbeille restent.
 
 ### Comment ranger mes diagrammes dans des dossiers et sous-dossiers ?
 
-Dans l’onglet 📈 Diagrammes, colonne de gauche, groupe « 📁 Dossiers » : « ＋ Nouveau dossier ». Clique un dossier pour l’ouvrir : en haut, le fil d’Ariane (Diagrammes › 📁 Familles › 📁 MAZAUD) ramène à chaque niveau, et la colonne déplie le dossier ouvert. Dans la page, ses sous-dossiers viennent avant ses diagrammes, en ▦ Vignettes ou en ≡ Liste (le tri vaut pour les deux). « ＋ Nouveau dossier ici » et « ＋ Nouveau diagramme ici » rangent directement dans le dossier ouvert. Glisse un diagramme ou un dossier sur un dossier (vignette, ligne, colonne ou fil d’Ariane) pour l’y ranger ; sans glisser : ⋯ → « Déplacer… ». Le ⋯ d’un dossier sert aussi à le renommer, à lui donner une couleur, à créer un sous-dossier ou à le supprimer (son contenu remonte d’un niveau). Chaque geste se défait avec « ↶ Annuler ». Jusqu’à 12 niveaux et 500 dossiers. Dans ⚙ Réglages de l’onglet, « Dans « Tous » : afficher aussi les dossiers ? » met les dossiers en premier dans « Tous mes diagrammes » (conseillé) ou les cache. En mode consultation, on ouvre les dossiers sans rien ranger.
+Dans l’onglet 📈 Diagrammes, colonne de gauche, groupe « 📁 Dossiers » : « ＋ Nouveau dossier ». Clique un dossier pour l’ouvrir : en haut, le fil d’Ariane (Diagrammes › 📁 Familles › 📁 MAZAUD) ramène à chaque niveau, et la colonne déplie le dossier ouvert. Dans la page, ses sous-dossiers viennent avant ses diagrammes, en ▦ Vignettes ou en ≡ Liste (le tri vaut pour les deux). « ＋ Nouveau dossier ici » et « ＋ Nouveau diagramme ici » rangent directement dans le dossier ouvert. Glisse un diagramme ou un dossier sur un dossier (vignette, ligne, colonne ou fil d’Ariane) pour l’y ranger ; sans glisser : ⋯ → « Déplacer… ». Le ⋯ d’un dossier sert aussi à le renommer, à lui donner une couleur, à créer un sous-dossier ou à le supprimer (son contenu remonte d’un niveau). Chaque geste se défait avec « ↶ Annuler ». Jusqu’à 12 niveaux et 500 dossiers. Dans ⚙️ Réglages de l’onglet, « Dans « Tous » : afficher aussi les dossiers ? » met les dossiers en premier dans « Tous mes diagrammes » (conseillé) ou les cache. En mode consultation, on ouvre les dossiers sans rien ranger.
 
 ### Où sont rangés mes graphiques, et comment en retrouver un ?
 
@@ -920,7 +1032,7 @@ Onglet « ⚙️ Personnaliser » de l’éditeur du diagramme → « ✎ Ranger
 
 ### Comment mettre un cadre autour de chaque section de Personnaliser (l’allure de la liste) ?
 
-Onglet « ⚙️ Personnaliser » de l’éditeur du diagramme → « ✎ Ranger la liste » → « 🖼 Allure de la liste ». Choisis « Sans cadre » (comme avant), « Un trait fin entre les sections », « Un cadre autour de chaque section » ou « Des cartes espacées avec ombre » : chaque choix dit son avantage ✓ et son inconvénient ✗, et les vraies sections, juste dessous, changent tout de suite. « ⚙️ Réglages avancés ▸ » : l’épaisseur du trait (de 0,5 à 8 px, ou Fin, Normal, Épais, Très épais), son style (plein, tirets, pointillés, double, un trait dessiné comme la vague ou les perles, ou un de tes ✏️ traits ; « ✏️ Créer mon trait… » ouvre l’éditeur des traits), sa couleur, le fond des sections, l’ombre des cartes, les coins, l’espace dans et entre les sections, les ★ favoris avec un cadre à part ou séparés par un trait, la section ouverte et celle sous la souris mises en valeur, une couleur par famille de sections, les icônes et la taille des titres ; « 🖌 Tout régler en détail… » ouvre l’éditeur des cadres (chaque côté, chaque coin, jusqu’à 3 ombres), posé par-dessus. « 💾 Garder cette allure » la garde sous un nom, à reprendre d’un clic dans « Mes allures » (✎ Renommer, 🗑 Supprimer, « ↶ Annuler » juste après) ; « ↺ Comme au départ » remet la liste comme avant. Comme le rangement : pour tous les diagrammes ou pour cette sorte seulement, dans les « Réglages par défaut du site », et rien ne change en consultation.
+Onglet « ⚙️ Personnaliser » de l’éditeur du diagramme → « ✎ Ranger la liste » → « 🖼 Allure de la liste ». Choisis « Sans cadre » (comme avant), « Un trait fin entre les sections », « Un cadre autour de chaque section » ou « Des cartes espacées avec ombre » : chaque choix dit son avantage ✓ et son inconvénient ✗, et les vraies sections, juste dessous, changent tout de suite. « ⚙️ Réglages avancés ▸ » : l’épaisseur du trait (de 0,5 à 8 px, ou Fin, Normal, Épais, Très épais), son style (plein, tirets, pointillés, double, un trait dessiné comme la vague ou les perles, ou un de tes ✏️ traits ; « ✏️ Créer mon trait… » ouvre l’éditeur des traits), sa couleur, le fond des sections, l’ombre des cartes, les coins, l’espace dans et entre les sections, les ★ favoris avec un cadre à part ou séparés par un trait, la section ouverte et celle sous la souris mises en valeur, une couleur par famille de sections, les icônes et la taille des titres ; « 🖌 Tout régler en détail… » ouvre l’éditeur des cadres (chaque côté, chaque coin, jusqu’à 3 ombres), posé par-dessus. « 💾 Garder cette allure » la garde sous un nom, à reprendre d’un clic dans « Mes allures » (✎ Renommer, 🗑 Supprimer, « ↶ Annuler » juste après) ; « ↺ Remettre comme au départ » remet la liste comme avant. Comme le rangement : pour tous les diagrammes ou pour cette sorte seulement, dans les « Réglages par défaut du site », et rien ne change en consultation.
 
 ### Comment comparer côte à côte (petits multiples), par sexe, siècle, branche, lieu ou génération ?
 
@@ -1104,7 +1216,7 @@ Réglages → Apparence → « Ordre et noms du menu principal » : le bouton «
 
 ### Je préfère des cases à cocher aux interrupteurs : c’est possible ?
 
-Oui : Réglages → Notifications et boutons → « Interrupteurs » → « Cases à cocher ». Les réglages qui agissent tout de suite sont alors dessinés en cases à cocher partout ; ils marchent de la même façon. « Interrupteurs (conseillé) » remet comme avant.
+Oui : Réglages → Formes et tailles → onglet « Interrupteurs » → « Cases à cocher ». Les réglages qui agissent tout de suite sont alors dessinés en cases à cocher partout ; ils marchent de la même façon. « Interrupteurs (conseillé) » remet comme avant.
 
 ### Comment transcrire un document avec l’outil complet, et lire l’écriture avec l’IA de mon ordinateur ?
 
@@ -1356,7 +1468,7 @@ Jusqu’à 7 niveaux : une cave, le rez-de-chaussée et jusqu’au 5e étage. Da
 
 ### Peut-on montrer la maison en mode simple ?
 
-Oui : Réglages → Accessibilité → 🧓 Mode simple → « Les gros boutons » → « ＋ Ajouter un cadre » → « 🏠 La maison », puis choisis la maison. En mode simple, ce gros bouton montre la maison en 3D qui tourne doucement, avec de gros boutons pour tourner, approcher, changer d’étage et écouter la visite guidée — sans rien pouvoir modifier.
+Oui : Réglages → Accessibilité → 🧓 Mode grand-parent → « Les gros boutons » → « ＋ Ajouter un cadre » → « 🏠 La maison », puis choisis la maison. En mode simple, ce gros bouton montre la maison en 3D qui tourne doucement, avec de gros boutons pour tourner, approcher, changer d’étage et écouter la visite guidée — sans rien pouvoir modifier.
 
 ### Comment faire la vidéo de la visite guidée de la maison ?
 
@@ -1452,11 +1564,11 @@ Coche-les pour faire apparaître à droite l’onglet et le menu du blason ou de
 
 ### Comment griser (ou pas) les lignes que j’ai décochées dans les listes à ranger ?
 
-Réglages → « Menus, colonne et listes » → onglet Colonne → « 👁 Lignes cachées dans les listes à ranger » : « Laisser telles quelles », ou « Les griser » avec le niveau de grisage que tu veux. Ça vaut pour toutes les listes où l’on coche ce qui s’affiche (menus, listes, Réordonner, Personnaliser…).
+Réglages → « Formes et tailles » → onglet Listes → « 👁 Lignes cachées dans les listes à ranger » : « Laisser telles quelles », ou « Les griser » avec le niveau de grisage que tu veux. Ça vaut pour toutes les listes où l’on coche ce qui s’affiche (menus, listes, Réordonner, Personnaliser…).
 
 ### Comment ranger les listes (ou les pages des Réglages) en groupes ?
 
-En bas de la colonne de gauche, « Réordonner » : coche ou décoche « Ranger en groupes ». En groupes : range, renomme, crée ou efface des groupes, change une liste de groupe, choisis si les groupes sont ouverts ou fermés. En une seule liste : range avec ↑ ↓. Chaque façon garde ses réglages, tu les retrouves en changeant. « Mes listes » restent toujours en bas, à part : on les range seulement entre elles. Le même réglage est dans Réglages → « Menus, colonne et listes » → onglet « Listes » (pour les Listes, « Réordonner » y amène directement).
+En bas de la colonne de gauche, « Réordonner » : coche ou décoche « Ranger en groupes ». En groupes : range, renomme, crée ou efface des groupes, change une liste de groupe, choisis si les groupes sont ouverts ou fermés. En une seule liste : range avec ↑ ↓. Chaque façon garde ses réglages, tu les retrouves en changeant. « Mes listes » restent toujours en bas, à part : on les range seulement entre elles.
 
 ### Comment ranger un dessin dans un groupe ou un calque ?
 
@@ -1468,11 +1580,11 @@ Dans l’outil, « ⚙️ Personnaliser » (en haut), ou Réglages → « Montag
 
 ### Que peut-on demander à « Poser une question » ?
 
-Recherche → Poser une question en français, ou directement dans la recherche rapide (⌘K) : une question y est reconnue toute seule, « 🔎 Poser la question » s’affiche en tête, puis la réponse courte (« Petrus MAZAUD : 2 enfants »). Les questions s’écrivent en français. On peut demander : la parenté d’une fiche (enfants, petits-enfants, frères et sœurs, oncles et tantes, neveux et nièces, cousins, beaux-parents, gendres, parrain et marraine…) ; « mes grands-parents », « ma grand-mère paternelle », « mes cousins germains », « mon lien avec Paul Mazaud » (« moi » = la personne de départ) ; « qui est Jean Dupont ? » (résumé et lien vers la fiche) ; des listes avec un lieu, un métier, des dates (« vers 1850 », « années 1850 », « au XIXe siècle »), un OU (« nés à Lille ou à Quimper », « laboureurs ou tisserands ») ou une absence (« sans date de décès », « qui ne sont pas nées à Lille », « sans parents connus », « sans source ») ; « mort à la guerre », « les vivants » ; des calculs (records, moyennes, prénoms les plus fréquents). Les fautes courantes sont comprises (« enfans », « Petrus Mazeau », « à lille », « St Pierre ») et dites dans « J’ai compris ». Un mot qui n’a pas été lu est signalé : « Je n’ai pas tenu compte de : … ». Pour les actes manquants, « où chercher », les doublons ou les dossiers ⚖️ (héritiers, retards, courriers sans réponse), la réponse renvoie à l’outil par un bouton. Réglages → 🔎 Recherche : « Répondre aux questions dans la recherche rapide » (oui ou non).
+Recherche → Poser une question, ou directement dans la recherche rapide (⌘K) : une question y est reconnue toute seule, « 🔎 Poser la question » s’affiche en tête, puis la réponse courte (« Petrus MAZAUD : 2 enfants »). Les questions s’écrivent en français, en anglais, en espagnol, en allemand, en italien, en portugais, en polonais ou en néerlandais : la réponse vient dans la langue de l’app. On peut demander : la parenté d’une fiche (enfants, petits-enfants, frères et sœurs, oncles et tantes, neveux et nièces, cousins, beaux-parents, gendres, parrain et marraine…) ; « mes grands-parents », « ma grand-mère paternelle », « mes cousins germains », « mon lien avec Paul Mazaud » (« moi » = la personne de départ) ; « qui est Jean Dupont ? » (résumé et lien vers la fiche) ; des listes avec un lieu, un métier, des dates (« vers 1850 », « années 1850 », « au XIXe siècle »), un OU (« nés à Lille ou à Quimper », « laboureurs ou tisserands ») ou une absence (« sans date de décès », « qui ne sont pas nées à Lille », « sans parents connus », « sans source ») ; « mort à la guerre », « les vivants » ; des calculs (records, moyennes, prénoms les plus fréquents). Les fautes courantes sont comprises (« enfans », « Petrus Mazeau », « à lille », « St Pierre ») et dites dans « J’ai compris ». Un mot qui n’a pas été lu est signalé : « Je n’ai pas tenu compte de : … ». Pour les actes manquants, « où chercher », les doublons ou les dossiers ⚖️ (héritiers, retards, courriers sans réponse), la réponse renvoie à l’outil par un bouton. Réglages → 🔎 Recherche : « Répondre aux questions dans la recherche rapide » (oui ou non).
 
 ### « Poser une question » sait-il calculer, pas seulement lister ?
 
-Oui (Recherche → Poser une question en français). En plus des listes (« Quels ancêtres étaient boulangers à Lille avant 1850 ? »), il répond aux questions qui demandent un calcul : le lien de parenté entre deux personnes (« Quel est le lien entre Jean Dupont et Marie Durand ? » → cousins issus de germains, oncle à la mode de Bretagne, ancêtres communs, degré civil) ; les records (qui a vécu le plus longtemps, mort le plus jeune, famille la plus nombreuse, marié le plus jeune ou le plus tard, plus grand écart d’âge entre époux, ancêtre le plus ancien) ; les moyennes (âge au mariage, au décès, au premier enfant, enfants par couple) ; les plus fréquents (prénoms, noms, métiers, communes, mois et saisons) ; une personne (« Quand est né… », « Où est mort… », « Quel âge avait… à son mariage », « Quel âge aurait… aujourd’hui ») ; les époques (« Qui a connu la Grande Guerre ? », « Qui avait 20 ans en 1914 ? », « Qui était vivant en 1900 ? ») ; les comptes (« Combien d’ancêtres ai-je ? », par génération). On ajoute « hommes », « femmes », « ancêtres », « au XIXe siècle »… La liste des exemples est sous la case : « Et aussi des questions qui demandent un calcul ».
+Oui (Recherche → Poser une question). En plus des listes (« Quels ancêtres étaient boulangers à Lille avant 1850 ? »), il répond aux questions qui demandent un calcul : le lien de parenté entre deux personnes (« Quel est le lien entre Jean Dupont et Marie Durand ? » → cousins issus de germains, oncle à la mode de Bretagne, ancêtres communs, degré civil) ; les records (qui a vécu le plus longtemps, mort le plus jeune, famille la plus nombreuse, marié le plus jeune ou le plus tard, plus grand écart d’âge entre époux, ancêtre le plus ancien) ; les moyennes (âge au mariage, au décès, au premier enfant, enfants par couple) ; les plus fréquents (prénoms, noms, métiers, communes, mois et saisons) ; une personne (« Quand est né… », « Où est mort… », « Quel âge avait… à son mariage », « Quel âge aurait… aujourd’hui ») ; les époques (« Qui a connu la Grande Guerre ? », « Qui avait 20 ans en 1914 ? », « Qui était vivant en 1900 ? ») ; les comptes (« Combien d’ancêtres ai-je ? », par génération). On ajoute « hommes », « femmes », « ancêtres », « au XIXe siècle »… La liste des exemples est sous la case : « Et aussi des questions qui demandent un calcul ».
 
 ### L’app reconnaît-elle les visages sur les photos ?
 
@@ -1756,7 +1868,7 @@ Réglages → Apparence (« Thème et couleurs ») → cadre « ✍️ Noms et d
 
 ### Comment choisir la page qui s’ouvre au démarrage de l’app ?
 
-Réglages → Navigation → « Menus, colonne et listes » → onglet « Ouverture ». « Là où j’en étais » (au départ) rouvre la dernière page. « Toujours sur : » ouvre le tableau de bord, ta fiche (la personne de départ ⭐), l’arbre centré sur elle, la carte, une fiche précise ou un de tes onglets. Un lien direct (un favori, un QR code) ouvre toujours sa page. En mode consultation et pour les appareils invités, rien ne change. « ↶ Annuler » revient en arrière.
+Réglages → Navigation → « Menus et colonne » → onglet « Ouverture ». « Là où j’en étais » (au départ) rouvre la dernière page. « Toujours sur : » ouvre le tableau de bord, ta fiche (la personne de départ ⭐), l’arbre centré sur elle, la carte, une fiche précise ou un de tes onglets. Un lien direct (un favori, un QR code) ouvre toujours sa page. En mode consultation et pour les appareils invités, rien ne change. « ↶ Annuler » revient en arrière.
 
 ### Comment colorer les lignes de la liste Personnes selon la branche ?
 
@@ -1788,19 +1900,27 @@ Réglages → « Portraits et avatars ». « 1 · La forme » : une seule forme 
 
 ### Comment changer la colonne de gauche (style des entrées, numéros, onglets, largeur, à droite) ?
 
-Réglages → « Menus, colonne et listes » → onglet « Colonne ». « Où ? » : à gauche ou à droite. « Le dessin de la colonne » : « Partir de » Comme avant (au départ) ou Nouveau (numéros qui se suivent, mêmes onglets partout, « Liste | Fiches » au-dessus de la liste), puis chaque choix en image : style des entrées (boutons encadrés par défaut, liste continue, liste aérée, boutons sans ombre, barre de côté, pastilles arrondies, onglets de classeur, cartes avec repère, fond doux), onglets du haut, numéros (qui se suivent, lettres d’origine ou aucun), taille, « Liste | Fiches » et largeur (240 à 420 px). L’aperçu suit chaque clic. Ça vaut pour toutes les colonnes (Personnes, Graphiques, Carte, Enquêtes, Recherche, Comparaison…).
+Réglages → « Menus et colonne » → onglet « Colonne ». « Où ? » : à gauche ou à droite. « Le dessin de la colonne » : « Partir de » Comme avant (au départ) ou Nouveau (numéros qui se suivent, mêmes onglets partout, « Liste | Fiches » au-dessus de la liste), puis chaque choix en image : style des entrées (boutons encadrés par défaut, liste continue, liste aérée, boutons sans ombre, barre de côté, pastilles arrondies, onglets de classeur, cartes avec repère, fond doux), onglets du haut, numéros (qui se suivent, lettres d’origine ou aucun), taille, « Liste | Fiches » et largeur (240 à 420 px). L’aperçu suit chaque clic. Ça vaut pour toutes les colonnes (Personnes, Graphiques, Carte, Enquêtes, Recherche, Comparaison…).
 
 ### Comment changer la forme des éléments de l’app (coins ronds, traits fins, sobre, compact…) ?
 
-Il n’y a plus de page « Designs au choix » : chaque forme est rangée là où on s’en sert. Le style des fiches (traits, ombres, coins : Comme avant, Doux, Papier ancien, Sobre) dans Réglages → « Fiches personnes et animaux », avec la forme de l’en-tête : il ne change que les fiches des personnes et des animaux ; les traits, les coins et les ombres de la colonne de gauche dans « Menus, colonne et listes » → Colonne ; le fond des pages dans « Thème et couleurs » (🧩 Fond des pages) ; les Mouvements dans Réglages → « ♿ Accessibilité » → onglet « 🎞 Mouvement » ; Densité, Icônes et Listes dans Réglages → « Menus, colonne et listes » (un onglet chacun) ; les Boutons à la fin de « Notifications et boutons » ; l’en-tête des fiches dans « Fiches personnes et animaux » → « Forme de l’en-tête » ; les cases des arbres dans Graphiques → « 🎨 Couleurs des stats et des arbres ». Pour chacun : clique la grande carte que tu préfères (👍 / 👎 pour t’aider), puis affine dans « Réglages en plus » ; l’aperçu montre de vrais écrans de l’app avec tes données. C’est gardé tout de suite (« ✓ Enregistré »), avec « ↶ Annuler ». La police, la taille du texte et les couleurs se règlent dans « Thème et couleurs ».
+Il n’y a plus de page « Designs au choix » : chaque forme est rangée là où on s’en sert. Le style des fiches (traits, ombres, coins : Comme avant, Doux, Papier ancien, Sobre) dans Réglages → « Fiches personnes et animaux », avec la forme de l’en-tête : il ne change que les fiches des personnes et des animaux ; les traits, les coins et les ombres de la colonne de gauche dans « Menus et colonne » → Colonne ; le fond des pages dans « Thème et couleurs » (🧩 Fond des pages) ; les Mouvements dans Réglages → « ♿ Accessibilité » → onglet « 🎞 Mouvement » ; Boutons, Interrupteurs, Listes, Icônes et Densité dans Réglages → « Formes et tailles » (un onglet chacun) ; l’en-tête des fiches dans « Fiches personnes et animaux » → « Forme de l’en-tête » ; les cases des arbres dans Graphiques → « 🎨 Couleurs des stats et des arbres ». Pour chacun : clique la grande carte que tu préfères (👍 / 👎 pour t’aider), puis affine dans « Réglages en plus » ; l’aperçu montre de vrais écrans de l’app avec tes données. C’est gardé tout de suite (« ✓ Enregistré »), avec « ↶ Annuler ». La police, la taille du texte et les couleurs se règlent dans « Thème et couleurs ».
 
 ### Où sont passés certains réglages (ordre des listes, des graphiques, bibliothèque des widgets, langue, ADN) ?
 
-Ils sont maintenant là où on s’en sert. L’ordre des listes : Listes → « Réordonner » (une fenêtre). L’ordre des diagrammes et statistiques : Graphiques → « ⠿ Réordonner les graphiques » (sous les couleurs). La bibliothèque des widgets : Tableau de bord → « 🧩 Bibliothèque des widgets » ; les widgets posés : « Réordonner les widgets » et le ✎ de chaque widget. La langue et le calendrier par défaut : Réglages → « Thème et couleurs » → onglet « Langue » ; le lecteur : même page, onglet « Le reste ». L’affichage de l’ADN : ADN → ⚙️ Réglages. L’ordre des pages des Réglages : « Réordonner » en bas de la colonne des Réglages.
+Ils sont maintenant là où on s’en sert. L’ordre des listes : Listes → « Réordonner » (une fenêtre). L’ordre des diagrammes et statistiques : Graphiques → « ⠿ Réordonner les graphiques » (sous les couleurs). La bibliothèque des widgets : Tableau de bord → « 🧩 Bibliothèque des widgets » ; les widgets posés : « Réordonner les widgets » et le ✎ de chaque widget. La langue et le calendrier par défaut : Réglages → « Thème et couleurs » → onglet « Langue, noms, dates, unités » ; le lecteur : Réglages → « Visionneuse et lecteur ». L’affichage de l’ADN : ADN → ⚙️ Réglages. L’ordre des pages des Réglages : « Réordonner » en bas de la colonne des Réglages.
+
+### Où est passé un réglage de Look ou de Navigation (« 🧾 Où est passé… ») ?
+
+Réglages → groupe « Pour vérifier » → « 🧾 Où est passé… » : chaque réglage de Look et de Navigation qui a bougé, avec sa place avant, sa place maintenant et un bouton « ↗ » pour y aller ; tape un mot (police, ouverture, lecteur…) pour ne garder que lui. Rien n’a été retiré et les valeurs déjà choisies sont gardées. Juste au-dessus, « ✓ Les 25 changements » liste ce que la nouvelle présentation a changé : pages fusionnées, déplacées ou renommées, et nouveaux réglages (thème à heures fixes, densité par page, taille des messages…). « Chercher un réglage… », en haut de la colonne des Réglages, connaît aussi les anciens noms.
+
+### Je préfère l’ancienne présentation des réglages, c’est possible ?
+
+Oui. Réglages → groupe « Pour vérifier » → « ✓ Les 25 changements » : en haut, « 🗂 Présentation des réglages » propose « Nouvelle (recommandée) » (un onglet par sujet, « 🧾 Où est passé… », les nouveautés de Look et Navigation) ou « Comme avant » (chaque réglage à sa place habituelle, dans une longue page « Apparence »). Le choix agit tout de suite, avec « ↶ Annuler » ; les valeurs déjà choisies sont gardées dans les deux. Pour revenir à la nouvelle, la même carte est en haut de la page « Apparence ». La première fois qu’on ouvre les Réglages après la mise à jour, un petit bandeau propose aussi « Garder le nouveau », « Revenir à l’ancien » ou « Où est passé… ? » (jamais en mode consultation ni pour un invité du réseau local). Ce choix vaut pour cet appareil ; « 📤 Proposer ces réglages aux autres appareils » le partage aussi.
 
 ### Comment est rangée la page « Thème et couleurs » ?
 
-En onglets, un par sujet, comme « Menus, colonne et listes » : « Thème » (clair ou sombre, le preset, la couleur principale, le fond des blocs de fiche, et « ✎ Mes thèmes »), « Cadres » (🖌 Cadres de l’app et 🖼 Tous les cadres), « Fonds » (🧩 Fond des pages), « Texte et liens » (la police, la taille typographique et 🔗 Style des liens), « Noms, dates, unités » (✍️ Noms et dates, 📏 Unité des distances, ✍️ Accord des mots), « Langue » (🌐 Langue de l’app et le calendrier par défaut), « Icône de l’app » et « Le reste » (le prénom et le nom affichés, le lecteur de sons et de vidéos, et tout réglage qui n’a pas encore d’onglet : rien ne se perd). La liste « Cette personne était… » est dans Réglages → Écrans → « Fiches personnes et animaux » → « Sections et blocs ». Les boutons du bas (« ↺ Remettre comme au départ », « Définir comme défaut du site », « Appliquer les défauts du site » et « 💾 Réglages enregistrés ») valent pour toute la page : ils restent sous chaque onglet. ← → au clavier passe d’un onglet à l’autre ; l’onglet choisi est gardé. Un mot tapé dans « Chercher un réglage… », dans la colonne, ouvre l’onglet qui le contient.
+En onglets, un par sujet, comme « Menus et colonne » : « Thème » (clair ou sombre, le preset, la couleur principale, le fond des blocs de fiche, et « ✎ Mes thèmes »), « Cadres » (🖌 Cadres de l’app et 🖼 Tous les cadres), « Fonds » (🧩 Fond des pages), « Texte et liens » (la police, la taille typographique et 🔗 Style des liens), « Langue, noms, dates, unités » (🌐 Langue de l’app, ✍️ Noms et dates, le calendrier par défaut, 📏 Unité des distances, ✍️ Accord des mots) et « Icône de l’app ». Le prénom et le nom affichés sont dans « Menus et colonne » → « Boutons du haut », le lecteur de sons et de vidéos dans « Visionneuse et lecteur » : rien ne s’est perdu (« 🧾 Où est passé… » le montre). La liste « Cette personne était… » est dans Réglages → Écrans → « Fiches personnes et animaux » → « Sections et blocs ». Les boutons du bas (« ↺ Remettre comme au départ », « 📤 Proposer ces réglages aux autres appareils », « 📥 Prendre les réglages proposés » et « 💾 Réglages enregistrés ») valent pour toute la page : ils restent sous chaque onglet. ← → au clavier passe d’un onglet à l’autre ; l’onglet choisi est gardé. Un mot tapé dans « Chercher un réglage… », dans la colonne, ouvre l’onglet qui le contient.
 
 ### Où régler les cases des arbres (blanches, couleurs homme / femme, avec photo, mini) ?
 
@@ -1832,7 +1952,7 @@ Réglages → « Fiches personnes et animaux » → « En-tête de la fiche » �
 
 ### Comment cacher ou ranger les boutons en haut à droite (écran en deux, nouvelle fenêtre, 🔒, 🧓, 🧮, Mes généalogies) ?
 
-Réglages → Apparence → « Boutons en haut à droite » : décoche un bouton pour le cacher, glisse sa poignée ⠿ (ou Alt + ↑ / ↓) pour changer l’ordre ; c’est gardé tout de suite (« ↶ Annuler » en bas à gauche), et l’aperçu montre la barre du haut. « ↺ Remettre comme au départ » remet l’ordre de l’app, avec tous les boutons sauf 🧓 (caché au départ). Les boutons 🧮 et 🧓 suivent aussi leurs propres interrupteurs (réglages de la calculette ; Réglages → Accessibilité → 🧓 Mode simple) : c’est le même réglage. Gardé avec les 💾 Réglages enregistrés de l’Apparence et les défauts du site.
+Réglages → Apparence → « Boutons en haut à droite » : décoche un bouton pour le cacher, glisse sa poignée ⠿ (ou Alt + ↑ / ↓) pour changer l’ordre ; c’est gardé tout de suite (« ↶ Annuler » en bas à gauche), et l’aperçu montre la barre du haut. « ↺ Remettre comme au départ » remet l’ordre de l’app, avec tous les boutons sauf 🧓 (caché au départ). Les boutons 🧮 et 🧓 suivent aussi leurs propres interrupteurs (réglages de la calculette ; Réglages → Accessibilité → 🧓 Mode grand-parent) : c’est le même réglage. Gardé avec les 💾 Réglages enregistrés de l’Apparence et les défauts du site.
 
 ### Comment afficher l’heure et la date dans la barre du haut (et les garder en plein écran) ?
 
@@ -1848,7 +1968,7 @@ Avec le carré 🎧 Écouter, en haut à droite (Réglages → Apparence → « 
 
 ### Comment importer un podcast ?
 
-« ＋ Importer un podcast… » : dans le carré 🎧 Écouter, dans Listes → 🎧 Mes podcasts, dans Listes → Audios, dans le bloc 📰 Dans les médias d’une fiche (« ＋ Un épisode de podcast »), dans le bloc 🎧 Podcasts d’une enquête, et pour une série de sorte « Podcast » du catalogue des œuvres (ses saisons et épisodes sont alors remplis depuis le flux, avec ↶ Annuler). Colle l’adresse du flux RSS ou Atom, ou simplement la page de l’émission : l’app y cherche le flux qu’elle annonce. Tu peux aussi importer une liste OPML (toutes les applis de podcasts l’exportent) ou des fichiers son de ton ordinateur (ils vont aussi dans les médias). Choisis pour les épisodes : les écouter en ligne (rien sur le disque), télécharger les nouveaux, ou seulement ceux que tu choisis. Il n’y a pas d’annuaire de podcasts en ligne.
+« ⤒ Importer un podcast… » : dans le carré 🎧 Écouter, dans Listes → 🎧 Mes podcasts, dans Listes → Audios, dans le bloc 📰 Dans les médias d’une fiche (« ＋ Un épisode de podcast »), dans le bloc 🎧 Podcasts d’une enquête, et pour une série de sorte « Podcast » du catalogue des œuvres (ses saisons et épisodes sont alors remplis depuis le flux, avec ↶ Annuler). Colle l’adresse du flux RSS ou Atom, ou simplement la page de l’émission : l’app y cherche le flux qu’elle annonce. Tu peux aussi importer une liste OPML (toutes les applis de podcasts l’exportent) ou des fichiers son de ton ordinateur (ils vont aussi dans les médias). Choisis pour les épisodes : les écouter en ligne (rien sur le disque), télécharger les nouveaux, ou seulement ceux que tu choisis. Il n’y a pas d’annuaire de podcasts en ligne.
 
 ### Comment ranger mes podcasts en dossiers ?
 
@@ -1860,7 +1980,7 @@ Seulement quand tu ajoutes ou actualises un podcast, quand tu écoutes un épiso
 
 ### Comment rattacher un épisode de podcast à une fiche, une enquête ou une œuvre ?
 
-Dans 🎧 Mes podcasts, le bouton 📎 d’un épisode : une fiche, une enquête, une œuvre ou un lieu. Pour une fiche, l’app ouvre un nouveau passage dans 📰 Dans les médias (sorte « podcast »), déjà rempli : titre, émission, date, durée, lien ; vérifie-le puis enregistre-le. Pour une enquête, l’épisode apparaît dans le bloc 🎧 Podcasts (à ajouter depuis les blocs de l’enquête). Depuis une fiche ou une enquête, « ＋ Importer un podcast… » permet aussi de choisir directement l’épisode. Les épisodes rattachés gardent leur 📎 dans Mes podcasts ; ✕ les détache.
+Dans 🎧 Mes podcasts, le bouton 📎 d’un épisode : une fiche, une enquête, une œuvre ou un lieu. Pour une fiche, l’app ouvre un nouveau passage dans 📰 Dans les médias (sorte « podcast »), déjà rempli : titre, émission, date, durée, lien ; vérifie-le puis enregistre-le. Pour une enquête, l’épisode apparaît dans le bloc 🎧 Podcasts (à ajouter depuis les blocs de l’enquête). Depuis une fiche ou une enquête, « ⤒ Importer un podcast… » permet aussi de choisir directement l’épisode. Les épisodes rattachés gardent leur 📎 dans Mes podcasts ; ✕ les détache.
 
 ### Comment prendre une couleur n’importe où et la réutiliser ?
 
@@ -1894,6 +2014,74 @@ Sous la photo, « ◧ Rideau » : glisse la ligne, ⇅ change le sens. ⤓ Expor
 
 Retouche → Image → « 🪪 Recadrer en photo d’identité » : les yeux sont mis à l’horizontale, à la même hauteur, en 3:4 ; « Utiliser comme portrait » l’envoie sur la fiche. Pour plusieurs fiches : Outils de modification → Retouche → « 🪪 Portraits d’identité ».
 
+### Comment sélectionner tout le ciel (ou une couleur) d’un coup ?
+
+Retouche → Sélection → « 🎨 Plage de couleurs… » : clique sur la couleur voulue, règle la tolérance en regardant le masque (blanc : sélectionné) ; « ➕ / ➖ » ajoute ou retire une teinte. « Sélectionner » remplace la sélection, ou l’ajoute ou la retire de l’actuelle.
+
+### Comment dessiner un tracé précis avec des courbes ?
+
+Retouche → la ✒️ Plume à courbes (⇧P) : un clic pose un angle, un clic glissé une courbe, un clic sur le premier point ferme ; Entrée termine. Le panneau ✒️ Tracés en fait une sélection, un contour, ou un masque vectoriel net à toutes les tailles.
+
+### Comment écrire un texte le long d’un arc ou d’un cercle ?
+
+Retouche → Calque → « 🔤 Texte sur un tracé… » : choisis ⌒ Arc, ◯ Cercle ou un tracé de la plume, tape le texte, règle taille et position. Il reste modifiable : re-choisis le calque et rouvre la commande.
+
+### Comment remplir une zone d’une couleur avec le pot de peinture ?
+
+Retouche → 🪣 dans la colonne d’outils (touche K) : clique dans la zone ; la tolérance décide jusqu’où la couleur s’étend, « Contigu » s’arrête aux bords. Le remplissage va sur un calque à part et respecte la sélection.
+
+### Comment faire disparaître un objet en le remplaçant par le décor ?
+
+Entoure l’objet (lasso, rectangle…), puis Retouche → Sélection → « 🪡 Remplir selon le contenu » : la zone est refaite d’après ses alentours, sur un calque. ↶ annule ; le tampon peut finir les détails.
+
+### Comment plaquer une image sur un cadre penché ?
+
+Choisis le calque (image posée, texte, dessin), puis Calque → « 🔀 Déformation libre… » : ↗ Incliner, ⧈ Perspective (tirer les 4 coins) ou ▦ Grille pour courber. Le texte reste modifiable.
+
+### Comment appliquer une LUT (.cube) à une photo ?
+
+Retouche → Image → ✨ Retouche pro → « 🧪 LUT (.cube)… » : choisis un fichier .cube (le même que dans le montage vidéo), dose l’intensité. Elle devient un calque de réglage qu’on peut cacher ou supprimer. Fichiers libres seulement.
+
+### Comment faire un noir et blanc réglable, couleur par couleur ?
+
+Retouche → Image → ✨ Retouche pro → « ⚫ Noir et blanc réglable… » : chaque curseur dit combien rouges, jaunes, verts, cyans, bleus et magentas pèsent dans le gris ; des départs tout faits (filtre rouge, infrarouge…) et une teinte sépia en option. C’est un calque de réglage.
+
+### Comment enlever une dominante de couleur avec la pipette de blanc ?
+
+Retouche → Image → ✨ Retouche pro → « ⚪ Pipette de blanc et de gris… » : clique sur un gris ou un blanc qui devrait être neutre (un col, un mur) ; la dominante part. « Gris neutre » garde la luminosité, « Blanc » éclaircit aussi.
+
+### Comment enlever le voile d’une photo délavée ?
+
+Retouche → Image → ✨ Retouche pro → « 🌫️ Désembuer… » : pousse le curseur vers la droite pour retirer la brume ou le voile d’un vieux tirage, vers la gauche pour en ajouter. C’est un calque de réglage : on peut le doser ensuite.
+
+### Comment garder les bonnes couleurs, exporter en AVIF ou en OpenRaster ?
+
+Les PNG et JPG exportés reçoivent un profil sRGB (couleurs justes partout ; réglable dans Fichier → « 🎛️ Profils de couleur et formats ouverts… »). L’AVIF est proposé dans ⤓ Exporter si le navigateur sait l’écrire. Fichier → OpenRaster (.ora) exporte ou importe les calques pour GIMP et Krita.
+
+### Comment adoucir la peau d’un portrait sans effet plastique ?
+
+Retouche → Image → ✨ Retouche pro → « ✨ Peau en un clic… » : un seul curseur ; la texture (le grain) est gardée. « Seulement les visages » limite aux cases trouvées ou posées. Le résultat va sur un calque « ✨ Peau ».
+
+### Comment flouter les visages d’une photo avant de la partager ?
+
+Retouche → Image → ✨ Retouche pro → « 🙈 Flouter les visages, aidé… » : l’ordinateur propose des cases (sur cet ordinateur seulement, personne n’est reconnu), tu valides chacune et en ajoutes en glissant ; flou, gros pixels ou noir. Vérifie toujours toute la photo. Le caviardage à la main reste dans Image.
+
+### Comment afficher des règles, des repères et une grille ?
+
+Retouche → Affichage → « 📏 Règles et repères » : tire un repère depuis une règle, remets-le sur la règle pour l’enlever. « ▦ Grille » et « 🧲 Magnétisme » (les éléments s’accrochent aux repères, au centre, aux bords ; Ctrl pour s’en passer). Unité en px, cm ou mm dans les réglages.
+
+### Comment ajouter un cadre, un passe-partout, une légende ou un filigrane ?
+
+Retouche → Image → ✨ Retouche pro → « 🖼️ Cadre, passe-partout, légende, filigrane… » : marge colorée, cadre, légende sous la photo, filigrane (le même que les traitements par lot). Ils s’ajoutent à l’image finale (export, impression) sans toucher aux calques.
+
+### Comment imprimer une photo en taille réelle (10 × 15, A4…) ?
+
+Retouche → Fichier → « 🖨 Imprimer en taille réelle… » : choisis la taille, le papier et le nombre par page, avec traits de coupe. Dans la fenêtre d’impression, mets l’échelle à 100 % et décoche « Ajuster à la page ». « 📐 Améliorer dans l’atelier de mise en page » pour aller plus loin.
+
+### L’historique de la retouche a-t-il une limite ? Comment garder un instantané ?
+
+Non : au-delà de 200 étapes, les plus anciennes sont compactées puis rangées dans le navigateur, et un clic y ramène toujours. En haut de l’onglet Historique, « 📸 Instantané » garde l’état du moment sous un nom ; un clic dessus y revient.
+
 ### Comment voir mes projets en grandes vignettes ?
 
 Listes → Outils de modification : à côté de « Trier », choisis « Fiches » (une carte par projet) ou « Liste » (le tableau). Le choix est gardé pour chaque outil.
@@ -1908,11 +2096,11 @@ Oui : en mode « Fiches », le menu « Trier » range les cartes comme les colon
 
 ### Comment changer les gros boutons du mode simple ?
 
-Réglages → Accessibilité → onglet « 🧓 Mode simple » → 06 « Ce qu’on montre » → « Les gros boutons ». Pour chaque cadre : ⠿ ou ↑ ↓ pour le ranger, l’interrupteur pour le montrer ou le cacher, ✎ pour changer son nom, sa petite phrase, son icône et sa couleur (↺ remet le cadre comme au départ). « ＋ Ajouter un cadre » : ⭐ Une personne (ouvre sa fiche en phrases), 📸 Un album (ses photos en diaporama) ou 💌 Un mot de la famille (un texte en grand, lu avec 🔊) ; ⧉ pour en faire un autre pareil, × pour le retirer. Juste dessous, « Disposition » : combien par ligne (1 à 4), hauteur, espace, taille du titre et police des cadres. Tout se garde dans les « 💾 Réglages enregistrés » du mode simple.
+Réglages → Accessibilité → onglet « 🧓 Mode grand-parent » → 06 « Ce qu’on montre » → « Les gros boutons ». Pour chaque cadre : ⠿ ou ↑ ↓ pour le ranger, l’interrupteur pour le montrer ou le cacher, ✎ pour changer son nom, sa petite phrase, son icône et sa couleur (↺ remet le cadre comme au départ). « ＋ Ajouter un cadre » : ⭐ Une personne (ouvre sa fiche en phrases), 📸 Un album (ses photos en diaporama) ou 💌 Un mot de la famille (un texte en grand, lu avec 🔊) ; ⧉ pour en faire un autre pareil, × pour le retirer. Juste dessous, « Disposition » : combien par ligne (1 à 4), hauteur, espace, taille du titre et police des cadres. Tout se garde dans les « 💾 Réglages enregistrés » du mode simple.
 
 ### Comment montrer l’arbre à une personne âgée (mode simple) ?
 
-Le « 🧓 Mode simple » : de très gros boutons (🌳 L’arbre, 📷 Les photos, 👥 Les personnes, 📅 Ce jour-là), des phrases lues à voix haute et rien qu’on puisse modifier ou supprimer. Ouvre-le avec le bouton « 🧓 Mode simple » en haut de l’app (caché au départ : coche « Montrer le bouton… » tout en haut de l’onglet « 🧓 Mode simple »), le widget du tableau de bord ou Réglages → Accessibilité → onglet « 🧓 Mode simple » → « ▶ Ouvrir le mode simple ». La première fois, l’app te montre d’abord ses réglages. Pour qu’une tablette s’ouvre toujours dessus : « Ouvrir l’app directement en mode simple » (sur cet appareil), ou l’adresse …/#mode-simple.
+Le « 🧓 Mode grand-parent » : de très gros boutons (🌳 L’arbre, 📷 Les photos, 👥 Les personnes, 📅 Ce jour-là), des phrases lues à voix haute et rien qu’on puisse modifier ou supprimer. Ouvre-le avec le bouton « 🧓 Mode grand-parent » en haut de l’app (caché au départ : coche « Montrer le bouton… » tout en haut de l’onglet « 🧓 Mode grand-parent »), le widget du tableau de bord ou Réglages → Accessibilité → onglet « 🧓 Mode grand-parent » → « ▶ Ouvrir le mode grand-parent ». La première fois, l’app te montre d’abord ses réglages. Pour qu’une tablette s’ouvre toujours dessus : « Ouvrir l’app directement en mode simple » (sur cet appareil), ou l’adresse …/#mode-simple.
 
 ### Comment sortir du mode simple ?
 
@@ -1920,7 +2108,7 @@ Sur l’accueil seulement : garde le doigt appuyé sur « 🔒 Quitter le mode s
 
 ### Comment régler le mode simple (qui regarde, couleurs, taille, voix) ?
 
-Réglages → Accessibilité → onglet « 🧓 Mode simple ». Huit sections avec leur « Pourquoi ? » : qui regarde (pour écrire « ta mère », « ton arrière-petit-fils »), couleurs (le contraste est vérifié en direct, « Corriger » le remonte à 7:1), tailles, police (Atkinson Hyperlegible, Luciole, OpenDyslexic…), voix, ce qu’on montre, diaporama et cadre photo, sortie. L’aperçu à droite montre la tablette. Chaque changement est gardé tout de suite (« ↶ Annuler » en bas à gauche) ; « Ensembles prêts » applique tout d’un coup, « 💾 Réglages enregistrés » garde, exporte et importe tes réglages. Tes réglages de « ♿ Toute l’app » valent aussi ici, sauf si tu choisis « Propre au mode simple ».
+Réglages → Accessibilité → onglet « 🧓 Mode grand-parent ». Huit sections avec leur « Pourquoi ? » : qui regarde (pour écrire « ta mère », « ton arrière-petit-fils »), couleurs (le contraste est vérifié en direct, « Corriger » le remonte à 7:1), tailles, police (Atkinson Hyperlegible, Luciole, OpenDyslexic…), voix, ce qu’on montre, diaporama et cadre photo, sortie. L’aperçu à droite montre la tablette. Chaque changement est gardé tout de suite (« ↶ Annuler » en bas à gauche) ; « Ensembles prêts » applique tout d’un coup, « 💾 Réglages enregistrés » garde, exporte et importe tes réglages. Tes réglages de « ♿ Toute l’app » valent aussi ici, sauf si tu choisis « Propre au mode simple ».
 
 ### Que voit-on dans le mode simple ?
 
@@ -1948,7 +2136,7 @@ Réglages → Accessibilité → « Dictée vocale ». Un 🎤 apparaît dans le
 
 ### Quelle police choisir pour lire plus facilement (dyslexie) ?
 
-Réglages → Accessibilité → Texte → Police. « Très lisible » (Atkinson Hyperlegible) et « OpenDyslexic » sont rangées dans l’app : rien à installer, et elles marchent sans internet. « Comic Sans » est la police de ton ordinateur : si elle manque, l’app prend OpenDyslexic à la place.
+Réglages → Thème et couleurs → onglet « Texte et liens » → Police (Accessibilité → Texte y mène aussi). « Très lisible » (Atkinson Hyperlegible) et « OpenDyslexic » sont rangées dans l’app : rien à installer, et elles marchent sans internet. « Comic Sans » est la police de ton ordinateur : si elle manque, l’app prend OpenDyslexic à la place.
 
 ### Puis-je poser une question avec une date précise ?
 
@@ -2636,6 +2824,122 @@ Listes → Archives et sources → 🏛 Études de notaire (ou ⚖️ Recherche 
 
 🏛 Études de notaire → « 🧩 Regrouper et créer leurs fiches… » : l’app propose de réunir les noms qui se ressemblent (même nom de famille, même ville). Rien ne change avant « Appliquer », le nom tapé reste dans chaque dossier et « ↶ Annuler » défait tout.
 
+### Comment faire l’attestation des héritiers pour la banque (petite succession) ?
+
+Dans le dossier, 🖨 Pour le notaire → « 📎 Documents de plus » → « 📜 Attestation des héritiers pour la banque » : l’attestation est remplie depuis le dossier (le défunt, les héritiers du calcul, leurs adresses connues), avec la liste des pièces à joindre. Tu la relis, tu peux la modifier, puis 🖨 Imprimer ou PDF ; rien n’est envoyé. Le plafond (5 000 €) et l’article L312-1-4 du Code monétaire et financier sont à vérifier sur Légifrance ↗ avant de la faire signer : ils peuvent changer, et ce n’est valable qu’en France.
+
+### Comment préparer un certificat successoral européen ?
+
+🖨 Pour le notaire → « 📎 Documents de plus » → « 🇪🇺 Certificat successoral européen » : les pièces à réunir et un brouillon des rubriques du formulaire officiel (défunt, dernière résidence habituelle, loi applicable, héritiers et parts…), remplis depuis le dossier et ⚖️ Droit et parts. C’est un brouillon : c’est le notaire qui délivre le certificat. Les liens ↗ EUR-Lex ouvrent le règlement (UE) 650/2012 et ses formulaires.
+
+### Comment prouver que j’ai cherché un héritier introuvable ?
+
+Sur la ligne d’un héritier « 🔎 Introuvable » (👥 Héritiers), « 🔎 Attestation » ; ou 🖨 Pour le notaire → « 📎 Documents de plus » → « 🔎 Attestation de recherches infructueuses ». Elle reprend les recherches déjà notées (services, dates, réponses, cotes), toutes ou seulement celles sans résultat (⚙️ Réglages avancés). Elle ne remplace pas une décision de justice (présomption ou déclaration d’absence, lien ↗ Légifrance).
+
+### Comment remettre au notaire un bordereau de pièces numéroté ?
+
+🖨 Pour le notaire → « 📎 Documents de plus » → « 🗂 Bordereau de pièces » : les pièces en main, numérotées P1, P2… comme le tableau de dévolution, avec leur date de délivrance et les renvois de chaque héritier vers ses pièces. « ✓ Noter comme remis aujourd’hui » garde la liste remise : si une pièce arrive ensuite, l’app dit que le bordereau est à refaire.
+
+### Comment faire le rapport de fin de mission ?
+
+🖨 Pour le notaire → « 📎 Documents de plus » → « 🧾 Rapport de fin de mission » : la question posée, les héritiers trouvés et leurs parts, les pièces réunies, les recherches restées sans résultat et le temps passé (que tu peux masquer dans ⚙️ Réglages avancés). Tu le relis puis 🖨 Imprimer ou PDF.
+
+### Comment savoir si les parts ont changé depuis la remise au notaire ?
+
+🖨 Pour le notaire → « 📌 Figer la version remise au notaire » : la version est gardée et datée. Si le calcul change ensuite (une renonciation, un héritier retrouvé), un bandeau dit « 3 parts ont changé depuis le 12 mars » avec la liste des différences, et « 📌 Figer la nouvelle version » quand tu as prévenu le notaire. « ↶ Annuler » défait chaque geste.
+
+### Comment préremplir les héritiers depuis l’acte de notoriété ?
+
+⚖️ Droit et parts → « 📄 Comparer avec l’acte de notoriété » → « 📥 Préremplir depuis l’acte » : choisis une image de l’acte (elle est lue sur ton ordinateur, rien n’est envoyé) ou colle son texte. L’app propose une ligne par héritier avec sa part ; tu corriges, tu décoches ce qui est faux, puis « ✓ Valider les lignes cochées » : elles vont dans la comparaison qui existait déjà.
+
+### Comment suivre le délai de rétractation de 14 jours d’un contrat de révélation ?
+
+✉️ Héritiers contactés → « ⏳ Délai de rétractation de 14 jours » : pour chaque contrat signé, la date de fin, « Ne pas commencer avant le… » et « 🔔 Ajouter un rappel ». Dis où le contrat a été signé (hors du cabinet, à distance, au cabinet) : au cabinet, pas de délai à suivre. À vérifier au cas par cas (Code de la consommation, art. L221-18, lien ↗ Légifrance).
+
+### Jusqu’à quand un héritier peut-il accepter ou renoncer (prescription de 10 ans) ?
+
+🧮 Succession → ✍️ Options des héritiers → « 🕰 Prescription de l’option (10 ans) » : pour chaque héritier, la date limite (10 ans après le décès, art. 780 du Code civil ↗), l’état (option faite, moins d’un an…) et « 🔔 Ajouter l’échéance ». Une sommation (art. 771 ↗) change la date : l’app le signale.
+
+### Comment éviter de révéler la succession avant la signature du contrat ?
+
+Quand tu ranges, imprimes ou écris une lettre à plusieurs héritiers (✉️ Courrier à plusieurs…, 🏠 courrier commun), l’app vérifie pour ceux qui n’ont pas encore signé que la lettre ne contient ni le nom du défunt, ni la commune, ni un montant. S’il y en a, elle les montre et s’arrête ; un mot anodin peut être signalé : « Passer outre et continuer » en un clic.
+
+### Que vérifient les contrôles des dates avant le calcul ?
+
+👥 Héritiers → bandeau « 🧪 Contrôles des dates » : un enfant né plus de 300 jours après le décès de son père, un héritier né après le défunt, un conjoint divorcé compté comme héritier, un divorce daté après le décès. Chaque point a son article ↗ Légifrance ; « ✓ C’est vérifié » lève l’alerte (↶ Annuler).
+
+### Combien d’héritiers dois-je encore m’attendre à trouver ?
+
+👥 Héritiers → « 📈 Combien d’héritiers attendre ? » : une fourchette par branche (« côté maternel, encore 4 à 9 héritiers probables »), d’après la taille moyenne des fratries déjà connues et les générations qui manquent. C’est une estimation, jamais une certitude ; ⚙️ Réglages avancés : une fourchette large ou serrée.
+
+### Un héritier a-t-il déjà été prouvé dans un ancien dossier ?
+
+👥 Héritiers → bandeau « 🔁 Déjà rencontré dans un ancien dossier » : l’app cherche aussi dans tes dossiers clos et archivés (« Jeanne LACOMBE : déjà prouvée dans le dossier DURAND (2024) »). « 🧩 Reprendre la branche » recopie les pièces en main de cet autre dossier avec leur date de délivrance ; celles qui sont trop anciennes sont signalées (⏳ à redemander). « ↶ Annuler » remet tout. Un dossier archivé dans un fichier et retiré doit d’abord être rouvert.
+
+### Comment préparer une enquête pour un héritier introuvable ?
+
+👥 Héritiers → sur la ligne d’un « 🔎 Introuvable » : « 🕵️ Ouvrir une enquête » prépare l’enquête (la question, les dernières traces connues, les pistes à explorer) et la relie au dossier ; ensuite, « 🎯 Préparer une Battue » si besoin. L’app ne cherche rien en ligne sur une personne vivante. « ↶ Annuler » supprime l’enquête créée.
+
+### Pourquoi des héritiers très âgés passent-ils en tête du suivi ?
+
+🗂 Suivi des héritiers : les héritiers de plus de 85 ans sont signalés (⚠️ et leur âge) et remontés en tête de leur colonne : s’ils décèdent avant la signature, c’est un dossier lié de plus. ⚙️ Réglages avancés : les remonter ou seulement les signaler.
+
+### Comment envoyer un seul courrier à des héritiers qui vivent ensemble ?
+
+✉️ Héritiers contactés → « 🏠 Un seul courrier par foyer » : les héritiers à la même adresse sont regroupés. « ✉️ Un courrier commun » : une seule lettre dans l’enveloppe (🖨 Imprimer ou PDF), mais dans le Registre un courrier par héritier, chacun avec son suivi et sa relance. « ↶ Annuler » les retire.
+
+### Comment préparer un appel à un héritier ?
+
+✉️ Héritiers contactés (ou 📞 Échanges) → « 📞 Fiche d’appel » : ce qu’on peut dire, ce qu’on ne dit pas avant signature (le défunt, la commune, un montant, l’étude), les questions à poser à cocher et tes notes. « Ranger la note dans 📞 Échanges » l’enregistre avec la date et la durée.
+
+### Quelles démarches faire après un décès ?
+
+Dans un dossier, 🧭 Aides → « 🕯 Démarches après un décès » (ou, sans dossier, ⋯ de la page des successions) : une liste ordonnée à cocher (mairie, banque, caisses, impôts, notaire). Chaque ligne renvoie à la page officielle ↗ service-public.gouv.fr, car les démarches changent. Rien n’est envoyé ; sans dossier, les cases cochées ne sont pas gardées.
+
+### Comment expliquer la succession à la famille ?
+
+🧭 Aides → « 👪 Expliquer la succession à la famille » → « Préparer la page » : qui hérite, pourquoi, quelle part, en mots simples, avec le petit arbre. Sans montants, sauf si tu choisis « Avec les montants » et tapes l’actif net (jamais gardé). La page montre des personnes vivantes : ne la donne qu’aux proches concernés. 🖨 Imprimer ou PDF, ou 📐 Améliorer dans l’atelier de mise en page.
+
+### Comment voir tout le dossier sur une frise ?
+
+🕓 Journal → « 🗓 Frise du dossier » : le décès, le mandat, les révélations, les signatures, les pièces reçues, la remise au notaire et les échéances ; les retards sont en rouge. 🖨 Imprimer ou PDF, ou « 📐 Améliorer dans l’atelier de mise en page ».
+
+### Quand un héritier renonce ou décède, qui sort et qui entre ?
+
+👥 Héritiers : quand tu changes le statut retenu d’un héritier (renonce, mort avant, mort après, indigne), « 🌳 Qui sort, qui entre » dessine en rouge qui sort, en vert qui entre à sa place, en jaune une part qui change, avec la règle (représentation, accroissement…) et son article ↗ Légifrance. « 📐 Améliorer dans l’atelier de mise en page » pour l’imprimer joliment.
+
+### Que contient la « 🧰 Boîte à outils » d’un dossier de succession ?
+
+Dix outils : 🏦 comptes et contrats oubliés (liste de contrôle, liens ↗ Ciclade et Agira, rien n’est envoyé), 🌍 héritiers à l’étranger (apostille, traduction, consulat), 🏠 biens en indivision (quotes-parts), 🏚 succession vacante (étapes, ↗ service-public), 💼 rentabilité du dossier, 🗄 conservation et purge (RGPD), ⚱️ concessions funéraires, 🧾 dettes et créanciers, 🤝 désaccords entre héritiers (journal daté, médiation) et 🧭 tournée de visites (plan à la commune, aucune adresse envoyée en ligne).
+
+### Que contient l’onglet « 🧮 Succession » d’un dossier ?
+
+🧾 l’inventaire (actif, passif, part de chacun en euros, avec le rapport des donations), 🏡 les biens immobiliers (références cadastrales), 🛡 les assurances-vie (à part de la succession), 🎁 les donations antérieures, ✍️ les options des héritiers (art. 771), 🧒 les mineurs et protégés, 🔮 « Et si… » (rien n’est gardé avant « Appliquer »), 📄 le brouillon de la déclaration 2705 (à recopier, ↗ impots.gouv.fr), 📅 les rendez-vous et 🗺 les pièces à obtenir sur un plan. Dans ⋯ de la page des successions : 📋 modèles de dossier, 📊 rentabilité, 📅 rapport annuel.
+
+### Que contient l’onglet « 🧭 Aides » d’un dossier ?
+
+🔍 autres héritiers possibles (les trous de l’arbre, à cocher « vérifié »), 👵 valeur de l’usufruit (barème de l’art. 669 du CGI ↗, indicatif), 🌐 courriers dans sept langues, 📝 procuration et attestation sur l’honneur (le formulaire officiel de renonciation ↗), et maintenant 🕯 démarches après un décès et 👪 expliquer la succession à la famille. Dans ⋯ de la page des successions : ⏱ délais moyens et 🎓 dossier d’exemple (famille VALOMBRE, fictive, supprimable).
+
+### Que contient l’onglet « 🧷 Compléments » d’un dossier ?
+
+⚖️ cas particuliers (adoption, renonciation, indignité, PACS, attribution préférentielle, Alsace-Moselle ; liens ↗), 💱 anciens francs (↗ Insee), 🌿 l’arbre d’un héritier (sa branche seule), 💬 pourquoi j’hérite (le chemin de parenté), ⏰ relances prêtes, 📮 lire un accusé de réception, 🗒 point d’étape mensuel, 📅 échéances en .ics, 🪪 pièces d’identité, 🏛 demandes aux mairies, 🤝 travailler à deux et 🔒 avant de fermer. Dans ⋯ de la page des successions : 📇 carnet d’adresses, 💸 coût par organisme, 🤝 qui m’envoie des dossiers, 🛡 registre RGPD.
+
+### Comment contrôler l’identité d’un héritier avec ses pièces ?
+
+👥 Héritiers → 🪪 sur la ligne : tu notes ce que dit chaque pièce (acte, carte d’identité), l’app compare avec la fiche et montre les écarts (une lettre, jour et mois inversés, prénom en plus). Pour chaque écart, tu choisis (même personne, à vérifier…), puis « contrôlée ». Rien ne change sur la fiche sans ton clic ; « ↶ Annuler » défait chaque geste.
+
+### Le dossier est-il prêt pour le notaire ?
+
+🖨 Pour le notaire → « 🚦 Prêt pour le notaire » : pour chaque héritier, sept cases (lien prouvé, copies récentes, identité, contact, contrat, option…) et un feu vert, jaune ou rouge ; le même feu dans le tableau des dossiers. Un renonçant est grisé.
+
+### Deux personnes sont mortes le même jour : que faire ?
+
+👥 Héritiers → bandeau « ⚱️ décès le même jour » : l’app montre les deux dévolutions côte à côte (mort avant, mort après). Tu choisis l’ordre retenu (ou « ordre inconnu »), avec une source obligatoire ; c’est noté au journal, et « ↶ Annuler » remet tout. Lien ↗ Légifrance (art. 725-1).
+
+### Comment demander un avis sans montrer de nom (copie anonymisée) ?
+
+Dans le dossier, ⋯ → « 🕶 Copie anonymisée… » (juste sous 🙈 Écran partagé) : Héritier A, B…, le département au lieu de la commune, l’année au lieu de la date, pas de montant. Ta question est vérifiée (anti-fuite) ; « Garder quand même » pour un mot. La page .html ne contient aucun nom ; une ligne au journal, jamais le contenu.
+
 ### Pourquoi l’alerte « ⚠️ Homonymes » apparaît-elle quand j’écris à un héritier ?
 
 Une autre fiche de ta base porte le même nom, née à quelques années près dans le même département : vérifie que tu contactes la bonne personne. « ✓ C’est bien lui que je contacte » le note au 🕓 Journal ; « Ce n’est pas la même personne » fait taire l’alerte pour ces deux fiches.
@@ -2654,7 +2958,11 @@ Recherche → Que manque-t-il ? → « 🗄 Préparer une visite », puis dans L
 
 ### Peut-on poser une question en français ?
 
-Oui : Recherche → Type de recherche → « Poser une question en français », par exemple « Quels ancêtres étaient boulangers à Lille avant 1850 ? ». La recherche peut ensuite être enregistrée. Elle comprend aussi le mariage et les enfants : « Quelles sont les femmes nées avant 1800 en Indre-et-Loire qui se sont mariées après l’âge de 20 ans ayant eu au moins deux enfants ? », « jamais mariées », « remariées », « sans enfant », « avec plus de 5 enfants ». L’âge au mariage, c’est l’année du premier mariage moins l’année de naissance : une fiche sans l’une des deux n’est pas comptée, et l’app le dit.
+Oui : Recherche → Type de recherche → « Poser une question », par exemple « Quels ancêtres étaient boulangers à Lille avant 1850 ? ». La recherche peut ensuite être enregistrée. Elle comprend aussi le mariage et les enfants : « Quelles sont les femmes nées avant 1800 en Indre-et-Loire qui se sont mariées après l’âge de 20 ans ayant eu au moins deux enfants ? », « jamais mariées », « remariées », « sans enfant », « avec plus de 5 enfants ». L’âge au mariage, c’est l’année du premier mariage moins l’année de naissance : une fiche sans l’une des deux n’est pas comptée, et l’app le dit.
+
+### Puis-je poser la question en anglais, espagnol, allemand, italien, portugais, polonais ou néerlandais ?
+
+Oui : Recherche → « Poser une question » comprend aussi « Who was born in Lille before 1850? », « ¿Quiénes nacieron en Lyon? », « Wer wurde in Lille geboren? », « Chi è nato a Lione? », « Quem nasceu em Lille? », « Kto urodził się w Lille? », « Wie is in Lille geboren? », et ⌘K les reconnaît. La langue est devinée toute seule, sans Internet ni IA : l’app récrit la question en français avec des listes de mots (parenté, métiers, dates, siècles, lieux comme « Brittany » ou « Rijsel ») puis répond comme d’habitude. « J’ai compris » commence par « question lue en anglais » (par exemple) et montre tes mots (« bakers (boulanger) ») ; un mot qui n’a pas été lu est signalé avec ton orthographe. La réponse vient dans la langue de l’app (Réglages → Langue), quelle que soit la langue de la question. Les noms et les lieux restent tels qu’ils sont dans tes fiches. Une tournure trop libre ou un nom de famille décliné qui n’est pas dans la base peut ne pas être compris : écris alors plus simplement (« children of Jean Durand », « born in Lille »).
 
 ### Comment chercher un mot dans la page ?
 
@@ -2850,7 +3158,7 @@ Dans la fenêtre « ＋ Coller un lien » : « ⚙️ Réglages avancés » → 
 
 ### Pourquoi les vidéos d’un panier s’ouvrent-elles dans le navigateur et pas dans l’app ?
 
-Pour ta vie privée : le lecteur YouTube est un logiciel propriétaire qui suit qui regarde, et un lecteur intégré se chargerait dès l’ouverture du panier. L’app ne charge donc ni lecteur, ni vignette, ni rien venant de la plateforme : la vidéo s’ouvre dans ton navigateur ↗, seulement quand tu cliques. Même le titre n’est demandé à la plateforme que si tu cliques « 🔎 Chercher le titre sur la plateforme » (Réglages avancés), par son service officiel sans clé. Une vidéo que tu as toi-même en fichier va, elle, dans 🎬 Vidéos.
+Pour ta vie privée : le lecteur YouTube est un logiciel propriétaire qui suit qui regarde, et un lecteur intégré se chargerait dès l’ouverture du panier. L’app ne charge donc ni lecteur, ni vignette, ni rien venant de la plateforme : la vidéo s’ouvre dans ton navigateur ↗, seulement quand tu cliques. Même le titre n’est demandé à la plateforme que si tu cliques « 🔍 Chercher le titre sur la plateforme » (Réglages avancés), par son service officiel sans clé. Une vidéo que tu as toi-même en fichier va, elle, dans 🎬 Vidéos.
 
 ### Comment faire une battue ?
 
@@ -3446,6 +3754,18 @@ Dans une carte des diagrammes : ⚙️ Personnaliser → « 🧭 Projection » �
 
 Au même endroit (⚙️ Personnaliser → « 🧭 Projection » d’une carte des diagrammes, ou « 🌍 Choix de la projection… » dans la Carte libre), rangées dans leurs groupes. « Monde » : Natural Earth II, Wagner IV et VII, Times, Craster parabolique, Boggs (interrompue), Baker dinomique, Hill eucyclique (en œuf), Van der Grinten IV (en pomme), Nell-Hammer, Ginzburg VIII, Larrivée (montgolfière), Eckert I, II, III et V, Goode non coupée, Laskowski, et cinq entrées à variante : « Cylindriques équivalentes » (Lambert 0°, Behrmann 30°, Hobo-Dyer 37,5° ou Balthasart 50°), « Van der Grinten II et III », « Ginzburg IV, V, VI et IX », « McBryde-Thomas (parabolique et sinusoïdale) » et « Foucaut (et sinusoïdale) » : la variante se choisit juste en dessous et reste avec la carte. « Historiques » : Gall stéréographique (1855), Littrow (1833) et Eisenlohr (1870). « Pays et régions » : Chamberlin (cartes des continents), Europe et Afrique (Miller 1953), Océan Pacifique (Lee) et « États-Unis avec Alaska et Hawaï en encart » : trois cartes en une, qu’on ne peut ni faire tourner ni retourner (les boutons sont grisés et la raison est écrite). Chacune dit son avantage et son inconvénient (« ✓ … · ✗ … »). En tout, 102 projections ; les cartes déjà faites ne changent pas.
 
+### Quelles projections de carte ont encore été ajoutées (Airy, Briesemeister, Ptolémée, fuseaux de globe, lignes de portulan…) ?
+
+Au même endroit que les autres (⚙️ Personnaliser → « 🧭 Projection » d’une carte des diagrammes, ou « 🌍 Choix de la projection… » dans la Carte libre). « Monde » : Bromley, Fahey, Briesemeister et McBryde-Thomas quartique (pôles plats). « Globe et vues » : Airy (erreur minimale). « Pays et régions » : Polyconique rectangulaire, États-Unis (stéréographique modifiée GS-50, les 50 États) et Alaska. « Historiques » : Ptolémée 1re et 2e projection (IIe siècle), Ovale d’Ortelius (1570) et Apian (1524). « Surprenantes » : Cahill-Keyes, Hufnagel réglable et Hyperelliptique de Tobler (avec un curseur, surfaces toujours justes), Quartique interrompue, Sinu-Mollweide interrompue, Mollweide interrompue, Azimutale à deux points, Le monde en spirale (logarithme complexe) et « 🌐 Fuseaux pour fabriquer un globe » : 12 fuseaux de 30°, avec « 🖨 Planche à découper » (les lieux de ta famille dessus) pour coller le monde sur une balle. En haut de la liste, « 🔤 Chercher, même par un ancien nom » trouve une projection par son nom d’hier : Sanson-Flamsteed, carte plate, Peters… (dans la Carte libre aussi). Dans « 🧰 Outils de la carte », « 🧭 Lignes de portulan » ajoute les roses des vents et les lignes de cap des cartes marines anciennes, dans la couleur choisie (un décor, pas des routes exactes). Chaque projection dit son avantage et son inconvénient (« ✓ … · ✗ … ») ; les cartes déjà faites ne changent pas.
+
+### Où sont les cartes officielles de mon pays d’origine (Tchéquie, Suisse, Madagascar, La Réunion, Nouvelle-Zélande…) ?
+
+Dans le groupe « Pays et régions » des projections (⚙️ Personnaliser → « 🧭 Projection » d’une carte des diagrammes, ou « 🌍 Choix de la projection… » dans la Carte libre ; « 🔤 Chercher » les trouve aussi par leur sigle : S-JTSK, CH1903, NZMG…). Chacune reprend la projection et les paramètres de la carte officielle du pays : Krovák (Tchéquie et Slovaquie), Mercator oblique (Suisse), Laborde (Madagascar), Gauss-Schreiber (La Réunion), NZMG (Nouvelle-Zélande), Roussilhe (ancienne carte d’Afrique du Nord : centrée sur le lieu choisi), GS-48 (les 48 États des États-Unis), la conique bipolaire oblique (les deux Amériques) et UPS (les régions polaires : le pôle suit le centre de la carte, ou se choisit). Chaque carte se place d’elle-même sur son pays. Dans « Historiques », la « Carte internationale du monde au millionième (1909) » dessine une feuille de 4° sur 6° : celle du centre, ou celle écrite dans « La feuille » (par exemple NM-31 pour Paris). Le calcul se fait sur la sphère, avec les paramètres officiels (NZMG avec sa formule exacte) : parfait pour situer un village et superposer une vieille carte, pas pour un relevé au mètre près. Les formules viennent de PROJ (licence MIT) et de Snyder (USGS, domaine public).
+
+### Quelles familles de projections et quels solides sont proposés (Wagner, Winkel, Putniņš, cube quadrillé, rHEALPix, satellite météo…) ?
+
+Toujours dans « 🧭 Projection » (et « 🌍 Choix de la projection… » de la Carte libre). Des familles, avec la variante choisie juste en dessous et gardée avec la carte : Wagner I, II, III et V ; Winkel I et II ; Putniņš (P2, P3, P3′, P4′, P5, P5′, P6, P6′) ; Urmaev (V et pôles plats) ; Adams (hémisphère dans un carré, monde dans un carré I) ; les coniques d’école (Euler, Murdoch I, II et III, Tissot, Vitkovski I) ; et UPS (pôle Nord ou Sud). Puis Kavraïski V, Nell, Hatano asymétrique, Quartique authalique, Miller compacte, Tobler-Mercator, Cylindrique centrale, Sinusoïdale généralisée, Denoyer semi-elliptique et Bacon globulaire (XIIIe siècle). Des solides : 🧊 Cube sphérique quadrillé (surfaces justes) et 🏰 rHEALPix, le damier, chacun avec « 🖨 Planche à découper » ; 🔺 Icosaèdre à surfaces égales. Et « 🛰 La Terre vue d’un satellite météo » : la vue depuis 35 786 km, au-dessus de l’équateur à la longitude du centre choisi. Dans la Carte libre, la variante par défaut est prise. Chaque projection dit son avantage et son inconvénient (« ✓ … · ✗ … ») ; en tout, l’app propose maintenant 153 projections.
+
 ### Comment choisir les villes écrites sur une carte (les miennes, les grandes villes, les lieux de ma famille) ?
 
 Le bouton « 🏙 Villes affichées… » est sur la 🗺 Carte de l’app (dans la barre d’outils), sur les cartes des diagrammes (barre de cadrage, ou ⚙️ Personnaliser → « 🧭 Projection »), dans la Carte libre (les outils) et dans le widget carte des tableaux. Quatre choix : « Aucune » (comme avant), « Celles que je choisis », « Les grandes villes de la zone » (celles qui tombent dans le cadre) et « Les lieux de ma famille » (jamais un lieu qui ne vient que d’une fiche confidentielle ; les invités ne voient que ce qu’ils ont le droit de voir). Pour choisir : cherche une ville (les lieux de ton arbre, les communes déjà chargées, les 562 grandes villes de l’app, tes listes 🧰 Données avec coordonnées), « 📍 Poser une ville sur la carte » (un clic, puis son nom), ou « 📋 Coller une liste (nom ; latitude ; longitude) ». Chaque ville se retire avec ✕ (« ↶ Annuler » la remet) et peut être mise en gras. « 💾 Enregistrer cette liste de villes » la garde pour la reprendre sur n’importe quelle carte. L’allure : un point et le nom, le nom seul ou une étiquette encadrée ; dans « ⚙️ Réglages avancés ▸ » : la forme du point (rond, carré, étoile, capitale), sa taille, sa couleur, la police et sa taille, le halo, la place du nom (automatique sans chevauchement, à droite, au-dessus), la langue des noms (celle de l’app ou le nom local) et, sur la 🗺 Carte, le zoom à partir duquel les noms s’écrivent. Les villes sont gardées avec la carte, imprimées et exportées ; « 📐 Améliorer dans l’atelier de mise en page » ouvre l’aperçu dans l’atelier.
@@ -3464,7 +3784,7 @@ Dans une carte des diagrammes : ⚙️ Personnaliser → « 🧭 Projection » �
 
 ### Comment emporter ma carte sur le téléphone pour la voir sur place, même sans réseau ?
 
-Carte à dessiner → « 🧰 Outils » → « 📱 Emporter sur le téléphone… » (ou « 📤 Exporter »). « 📄 PDF géolocalisé » : un seul fichier ; ouvert dans une appli de carte libre qui lit les PDF géolocalisés, le point bleu du GPS montre où tu es sur ta propre carte. « 🗺 Carte hors ligne (MBTiles) » : plusieurs niveaux de zoom pour les applis de randonnée libres qui lisent ce format ; l’app estime avant le nombre de tuiles, la taille et le temps, et refuse au-delà de 3 000 tuiles. Les personnes vivantes ou confidentielles ne sont jamais dans le fichier, et ces exports ne sont pas proposés en consultation. Copie le fichier sur le téléphone (câble, clé, partage) puis ouvre-le avec l’appli de ton choix.
+Carte à dessiner → « 🧰 Outils » → « 📱 Emporter sur le téléphone… » (ou « ⤓ Exporter »). « 📄 PDF géolocalisé » : un seul fichier ; ouvert dans une appli de carte libre qui lit les PDF géolocalisés, le point bleu du GPS montre où tu es sur ta propre carte. « 🗺 Carte hors ligne (MBTiles) » : plusieurs niveaux de zoom pour les applis de randonnée libres qui lisent ce format ; l’app estime avant le nombre de tuiles, la taille et le temps, et refuse au-delà de 3 000 tuiles. Les personnes vivantes ou confidentielles ne sont jamais dans le fichier, et ces exports ne sont pas proposés en consultation. Copie le fichier sur le téléphone (câble, clé, partage) puis ouvre-le avec l’appli de ton choix.
 
 ### Il y a plusieurs « Saint-Martin » : comment savoir lequel est le bon ?
 
@@ -3485,6 +3805,18 @@ Sur une carte des diagrammes (Graphiques → Cartes) : « ＋ Données » ; dans
 ### Comment ranger ou masquer les parties de la monographie de commune ?
 
 Graphiques → Monographie de commune → « ⚙︎ Personnaliser » : glisse ⠿ (ou ↑ ↓) pour l’ordre, décoche pour masquer, « ↶ Réinitialiser » pour revenir au départ ; pour toutes les communes ou « seulement pour cette commune ». L’impression et l’export suivent l’ordre choisi ; une partie vide pour cette commune est passée toute seule.
+
+### Comment mettre plusieurs cartes côte à côte, qui bougent ensemble (⊞ Comparer) ?
+
+Sur une carte, le bouton « ⊞ Comparer » ouvre une planche de 2, 3, 4 ou 6 cartes vivantes (choix « Cases »). Chaque case a un seul menu en haut : sa période (siècle, génération, décennie), son fond, sa branche (côté du père, côté de la mère, une branche) ou ce qu’elle montre (naissances, mariages, décès, métiers, un nom) ; le reste est commun. « 🔗 Bouger ensemble » est coché d’office : on glisse ou on zoome une case, les autres suivent, et une petite croix montre le même endroit dans toutes les cases. Les titres des cases se changent en cliquant dessus. On le trouve sur la Carte (et les petites cartes par période), Mes cartes, la carte de la fiche d’une personne (génération par génération), les petites cartes (fiche d’un lieu, vols et trains…), le suivi des animaux, les cartes des Graphiques, la Carte à dessiner, la Battue et le ⋯ des widgets carte du tableau de bord.
+
+### Quelles dispositions et quels réglages a la planche « ⊞ Comparer » ?
+
+« 🧩 Disposition » : grille automatique (2 colonnes sur téléphone), une grande carte et des petites (⋯ d’une case → « Mettre en grand »), ou rideau entre deux cartes (le trait à glisser de « ⇆ Comparer deux époques »). « ⚙️ Réglages avancés ▸ » : déplacement et zoom liés, seulement le déplacement (chaque case garde son zoom) ou rien de lié. « ⤓ Exporter ▾ » donne une image (PNG, JPG) ou un PDF par l’impression, et « 📐 Améliorer dans l’atelier de mise en page » envoie la planche dans l’atelier. Les réglages sont gardés avec la carte dans Mes cartes, sinon dans ce navigateur, pour chaque sorte de carte. En consultation, la planche se regarde sans rien enregistrer et ne montre jamais les personnes vivantes ni les fiches confidentielles cachées.
+
+### Pourquoi seule la case « fond » change sur la carte de la météo d’autrefois ?
+
+La météo d’un jour tient en un lieu, une station et un carreau : elle ne se dessine pas en carte. Sur cette carte, « ⊞ Comparer » montre donc le même endroit sur plusieurs fonds (plan, carte ancienne…) ; les autres choix (période, branche, ce qu’on montre) n’y ont pas de sens.
 
 ## Documents
 
@@ -3538,7 +3870,7 @@ Une photo garde souvent des informations qu’on ne voit pas : date et heure de 
 
 ### Comment masquer le volet Infos du fichier ?
 
-Réglages → Visionneuse d’images → « ℹ️ Infos du fichier sous les images » : Jamais (rien sous les images), Replié (une seule ligne, choisi au départ) ou Ouvert. Ouvert ou fermé d’un clic, c’est retenu pour toutes les images. Même sur « Jamais », le clic droit sur une image garde « ℹ️ Infos du fichier ».
+Réglages → Visionneuse et lecteur → « ℹ️ Infos du fichier sous les images » : Jamais (rien sous les images), Replié (une seule ligne, choisi au départ) ou Ouvert. Ouvert ou fermé d’un clic, c’est retenu pour toutes les images. Même sur « Jamais », le clic droit sur une image garde « ℹ️ Infos du fichier ».
 
 ### Que valent aujourd’hui les sommes et les mesures écrites dans un acte ?
 
@@ -3914,7 +4246,7 @@ Montre l’onglet « 🎨 Catalogue raisonné » : Réglages → Apparence → o
 
 ### Où sont les Trésors de famille (lettres aux descendants, ciel de naissance, gazette…) ?
 
-L’onglet ✨ Trésors est caché au départ : montre-le dans Réglages → Menus, colonne et listes → Menu. Tu y trouves les lettres aux descendants scellées jusqu’à une date, « À ton âge… », dater une photo, le ciel de naissance, la bougie, l’ambiance sonore, la gazette de l’année, la broderie, le jeu des 7 familles, l’arbre à colorier, les passeports et bien d’autres. Leurs listes sont dans Listes → ✨ Trésors de famille, et 13 widgets vont dans le tableau de bord.
+L’onglet ✨ Trésors est caché au départ : montre-le dans Réglages → Menus et colonne → Menu. Tu y trouves les lettres aux descendants scellées jusqu’à une date, « À ton âge… », dater une photo, le ciel de naissance, la bougie, l’ambiance sonore, la gazette de l’année, la broderie, le jeu des 7 familles, l’arbre à colorier, les passeports et bien d’autres. Leurs listes sont dans Listes → ✨ Trésors de famille, et 13 widgets vont dans le tableau de bord.
 
 ### Trésors : comment créer mon propre trésor ?
 
@@ -4280,6 +4612,46 @@ Dans l’atelier « 🪄 Créer son trésor », à gauche, famille « ✨ Un mor
 
 ✨ Trésors → « 🧑‍🏫 Les métiers de la famille en fiches pour l’école » fait une fiche A4 par métier des ancêtres disparus : sa définition (dictionnaire des métiers anciens, sources ↗), ses outils, qui l’a exercé, où et quand, des questions pour la classe et une case pour dessiner. Choisis les ancêtres (ta lignée ou toute la famille), puis imprime.
 
+### Trésors : Comment étiqueter mes boîtes et classeurs d’archives avec un code QR ?
+
+✨ Trésors → « 🏷️ Étiquettes QR des archives ». Chaque boîte est un endroit noté dans « Où » d’un papier de famille ou « Où est-il » d’un objet de famille. Coche les boîtes, choisis ce que le code ouvre (la boîte dans l’app, toujours à jour, ou la liste écrite dans le code, lisible sans réseau) et le format (étiquette de boîte, dos de classeur, petite étiquette), puis 🖨 Imprimer ou 📐 la mise en page. « 📷 Lire une étiquette » montre ce que contient une boîte et ses fiches liées. Les noms d’une personne vivante ne sont jamais imprimés.
+
+### Trésors : Comment me promener avec une carte ancienne sous ma position ?
+
+✨ Trésors → « 🗺️ Balade avec la carte ancienne » sur le téléphone : la carte ancienne calée (Listes → 🗺 Cartes anciennes) s’affiche, « 📍 Me suivre » place ta position dessus et donne le lieu de la famille le plus proche. Ta position n’est jamais envoyée ni gardée. Dans ⚙️ Réglages avancés : la transparence, le fond (la carte seule, le fond hors ligne de l’app, ou le fond de la Carte, chargé en ligne) et les lieux de la famille.
+
+### Trésors : Comment organiser un jeu de piste dans le village pour les enfants ?
+
+✨ Trésors → « 🧭 Jeu de piste dans le village » : écris les étapes (la fontaine, le lavoir…) ; chaque étape reçoit une énigme sur un ancêtre (jamais une personne vivante). On valide une étape avec le code QR posé là (📷 ou en tapant le code), avec la position du téléphone, ou les deux. « 📍 Placer les étapes » sur place ou avec un lieu de la famille, « 🖨 Les codes et la feuille » pour l’organisateur, puis ▶ Jouer : la progression reste dans le téléphone, rien n’est envoyé.
+
+### Trésors : Comment visiter une maison ou une église en photo à 360° ?
+
+✨ Trésors → « 🌐 Visite à 360° » → « ＋ Ajouter une photo à 360° » : une photo sphérique des médias (le mode 360° ou « photosphère » d’un téléphone, deux fois plus large que haute). On tourne dedans en glissant, avec la molette ou les flèches, ou en bougeant le téléphone. « ＋ Un point ici » pose au centre un point qui mène à une fiche ou à une autre photo. En consultation, les points vers des personnes vivantes sont cachés. Le 360° utilise Three.js (licence MIT), livré avec l’app.
+
+### Trésors : Comment projeter un écran pendant la cousinade ?
+
+✨ Trésors → « 📽️ L’écran de la cousinade » sur l’ordinateur branché au projecteur : choisis la cousinade (liste 🎉 Cousinades), puis les écrans — diaporama des ancêtres, arbre qui se remplit des présents (relu toutes les 20 secondes, la présence se coche dans la cousinade), 📱 quiz sur les téléphones, livre d’or, résultats. « ⛶ Projeter » passe en plein écran ; les écrans peuvent défiler tout seuls. Seulement sur l’ordinateur principal, jamais en consultation.
+
+### Trésors : Comment faire un livre d’or de la cousinade écrit depuis les téléphones ?
+
+✨ Trésors → « 🖊️ Livre d’or de la cousinade » → « 📱 Ouvrir le livre aux téléphones » (app installée) : les invités rejoignent la salle sur le wifi de la maison avec le code à 4 chiffres et écrivent leur mot (150 caractères). Rien n’est gardé avant que tu le relises : « ✓ Garder » ou « ✗ Écarter », avec ↶ Annuler. Tu peux aussi écrire un mot avec une photo. Puis 🖨 Imprimer le livre. Rien ne part sur Internet.
+
+### Trésors : Comment faire un album de vignettes des cousins ?
+
+✨ Trésors → « 🃏 L’album des cousins » : choisis l’ancêtre commun ; ses descendants vivants deviennent des vignettes numérotées (photo de la fiche ou initiales). 🖨 Imprimer « L’album à cases » et « Les vignettes à découper ». C’est privé : seulement sur l’ordinateur principal, seulement imprimé (ni export, ni copie dans les médias), jamais en consultation ni pour un invité.
+
+### Trésors : Comment voir l’arbre en 3D ?
+
+✨ Trésors → « 🌳 L’arbre en 3D » : choisis la personne du centre, ses ancêtres au-dessus ou ses descendants en dessous. Glisse pour tourner, molette pour zoomer, clique une personne pour y aller (« 👤 Ouvrir la fiche »). Dans ⚙️ Réglages avancés : le nombre de générations, les vivants (prénom seulement, nom complet ou cachés), les couleurs, la rotation. En consultation et pour un invité, les vivants ne sont jamais envoyés. 🖨 Imprimer et 📐 reprennent l’image affichée. Three.js (MIT).
+
+### Trésors : Comment noter la mélodie d’une chanson que chantait grand-mère ?
+
+✨ Trésors → « 🎼 Noter un air fredonné » : « 🎙 Enregistrer » (chante, fredonne ou siffle, une note à la fois), un fichier son ou un son des médias. Le son est analysé sur l’ordinateur, rien n’est envoyé. Les notes et une partition simple s’affichent : clique une note, ▲ ▼ pour la hauteur, la durée, 𝄽 silence, ＋ ou 🗑, ▶ Écouter. « 💾 Garder cet air », « 🎻 Mettre dans « Instruments et répertoire » », ⤓ MusicXML, MIDI ou SVG, 🖨 Imprimer. C’est approximatif si l’air est chanté faux : corrige-le.
+
+### Trésors : Comment trouver les journaux d’un jour précis dans la commune des ancêtres ?
+
+✨ Trésors → « 📰 Ce jour-là dans la commune » : choisis la commune (un lieu de l’arbre ou tapé) et la date, ou un événement d’une fiche, puis la période (le jour, la semaine qui suit, le mois, l’année). L’app propose des liens ↗ vers Gallica, RetroNews, Europeana et le site des Archives du département, avec la commune et la date déjà remplies. Rien n’est lu ni copié : la lecture se fait sur le site. Les événements de la famille au même endroit s’affichent dessous.
+
 ### Comment traduire un acte écrit en latin ?
 
 Dans l’Atelier de transcription, « 🌐 Traduire » (à côté de « 📖 Aide à la lecture ») montre tout de suite le mot à mot : formules en vert, mots du dictionnaire en bleu, nombres en chiffres. Si la lecture approfondie (Ollama) est installée, la traduction complète s’affiche à côté et les deux lectures sont comparées. « 📋 Garder dans la transcription » range la traduction avec l’acte.
@@ -4362,7 +4734,7 @@ Il se règle maintenant dans Réglages → Apparence → Fiches personnes et ani
 
 ### Où est passée la page « 🎨 Designs au choix » ?
 
-Elle a été retirée : ses réglages sont maintenant là où on s’en sert. Le Style général est devenu le « Style des fiches » (Réglages → Fiches personnes et animaux, avec la forme de l’en-tête) et ne touche plus que les fiches ; la colonne de gauche a ses propres traits, coins et ombres (Menus, colonne et listes → Colonne) ; le fond des pages est dans Thème et couleurs (🧩 Fond des pages) ; les Mouvements dans Accessibilité → 🎞 Mouvement. Le reste de l’app garde son style d’origine. Tes choix sont gardés.
+Elle a été retirée : ses réglages sont maintenant là où on s’en sert. Le Style général est devenu le « Style des fiches » (Réglages → Fiches personnes et animaux, avec la forme de l’en-tête) et ne touche plus que les fiches ; la colonne de gauche a ses propres traits, coins et ombres (Menus et colonne → Colonne) ; le fond des pages est dans Thème et couleurs (🧩 Fond des pages) ; les Mouvements dans Accessibilité → 🎞 Mouvement. Le reste de l’app garde son style d’origine. Tes choix sont gardés.
 
 ### Comment s’écrivent « né », « née », « décédé », « décédée »… pour une personne qui n’est ni homme ni femme ?
 
@@ -4648,6 +5020,142 @@ Listes → Médias (ou la visionneuse) → « 🧩 Assembler des photos » : red
 
 Enquêtes → Atelier de recherche : projets avec dossiers imbriqués, références importées de Zotero, CSL JSON ou EndNote, exports Word, PDF et CSL JSON.
 
+### Comment créer un projet dans l’Atelier de recherche ?
+
+Enquêtes → Atelier → « ＋ Nouveau projet » : un nom, une sorte (thèse, livre, article, exposition…) et un plan de départ, c’est-à-dire des dossiers déjà prêts que tu changes ensuite. « Enregistrer ce plan comme plan de départ » (Exporter…) garde le plan d’un projet pour les suivants.
+
+### Comment ranger les éléments de l’Atelier dans des dossiers ?
+
+Les dossiers s’imbriquent sans limite (« ＋ » sur un dossier pour un sous-dossier, « ✎ » pour le nom, l’icône, la couleur). Un même élément peut être dans plusieurs dossiers : glisse-le sur un dossier, ou « ＋ ranger aussi dans… » dans sa fiche.
+
+### Quelles sortes d’éléments peut-on mettre dans l’Atelier ?
+
+« ＋ Ajouter ▾ » : référence, note, citation, image, personne, lieu, événement, lien, tâche, brouillon, « 🔗 Venant du logiciel » (une fiche, une source, un média de ta base) et « 📚 Revues, livres, documentaires… » (pris dans Listes → Revues, livres et documentaires). Réglages → Atelier de recherche crée tes propres sortes, avec leurs champs.
+
+### À quoi servent les rôles et « Lecture » dans une référence ?
+
+Chaque personne d’une référence a un rôle (auteur, directeur, traducteur, graveur, photographe…) qui met son nom à la bonne place dans la citation. « Lecture » (à lire, en cours, lu, exploité) suit ce qu’il reste à lire ; le jour où elle passe à « lu » est gardé pour « 📊 Mes lectures ».
+
+### Comment noter une citation avec sa page dans l’Atelier ?
+
+« ＋ Ajouter ▾ → Citation » : le texte exact, la référence d’où elle vient, la page ou le folio, la langue et une traduction. La fiche de la référence liste toutes ses citations. Depuis un PDF, « ❝ Citation » le fait tout seul.
+
+### Comment copier une référence ou faire la bibliographie d’un projet ?
+
+« 📋 Citer » dans la fiche copie la référence dans le style du projet. La vue « Bibliographie » rassemble toutes les références (ou celles d’un dossier), prêtes à copier ou à exporter.
+
+### Que sont les vues enregistrées, les favoris, les non classés et la corbeille de l’Atelier ?
+
+Dans la colonne de gauche : « ⭐ Favoris » (l’étoile d’un élément), « Non classés » (dans aucun dossier), « Corbeille » (« Restaurer » remet un élément, « Vider la corbeille » efface pour de bon). Réglages → Atelier de recherche crée des vues enregistrées : un filtre de sortes et d’étiquettes qui reste dans la colonne.
+
+### Que montrent la vue d’ensemble, la chronologie, les personnes et la carte de l’Atelier ?
+
+La vue d’ensemble donne l’avancement (mots écrits sur l’objectif, échéance), les tâches et les widgets du projet. La chronologie range les éléments datés, « Personnes » ceux qui parlent de quelqu’un de ta base, la carte place les lieux et les événements localisés.
+
+### Comment écrire un chapitre dans l’Atelier de recherche ?
+
+« ＋ Ajouter ▾ → Brouillon » : un texte avec son avancement (idée, plan, premier jet…) et un objectif de mots ; « ✍️ Écrire » l’ouvre en grand. Les mots écrits comptent dans l’avancement du projet.
+
+### Quels widgets mettre dans un projet de l’Atelier ?
+
+Vue « 🧩 Widgets » (et, au choix, la vue d’ensemble) → « ＋ Widget » : chronomètre, objectif de mots, compte à rebours, données téléchargées… Le temps du chronomètre compte aussi dans « 📊 Mes lectures ».
+
+### En quels formats exporter un projet de l’Atelier ?
+
+« Exporter… » : plan et textes pour Word (.docx) ou en Markdown (.md), impression ou PDF, références en BibTeX (.bib), RIS (.ris) ou CSL JSON, tableau de tous les éléments (.csv ou tableur), et le projet complet (.json) à réimporter ailleurs.
+
+### Qu’est-ce qui passe quand j’importe un projet depuis Zotero ou EndNote ?
+
+Zotero RDF : les collections et sous-collections deviennent des dossiers, les notes suivent. CSL JSON, EndNote XML, BibTeX et RIS : les références. Les PDF joints ne voyagent pas dans ces exports : ils sont comptés, et « 📎 Rattacher des PDF en lot » les remet ensuite.
+
+### À quoi servent « Prendre depuis… » et « Mettre dans… » dans l’Atelier ?
+
+« 📥 Prendre depuis… » (dans « ＋ Ajouter ▾ » ou la fiche d’un élément) apporte une fiche, un acte, une source, une donnée ou un fichier dans le projet, ou dans l’élément choisi. « Mettre dans… » envoie ce que tu regardes ailleurs dans l’app vers un projet de l’Atelier.
+
+### Comment garder plusieurs réglages de l’Atelier ?
+
+Réglages → Atelier de recherche : les profils gardent les menus de gauche, les sortes d’éléments, les plans et les icônes de dossiers ; on passe de l’un à l’autre, on les exporte et on les réimporte.
+
+### Comment lire un PDF sans quitter l’Atelier de recherche ?
+
+Dans la fiche d’un élément qui a un PDF joint : « 📄 Lire ». Le PDF s’ouvre dans l’Atelier, page par page (◀ ▶, − ＋), et reprend à la dernière page lue sur cet ordinateur.
+
+### Comment surligner un passage d’un PDF pour en faire une citation ?
+
+Dans le lecteur (« 📄 Lire »), sélectionne le passage puis « ❝ Citation » : une citation est créée, liée à la référence, avec la page. « 📝 Note » en fait une note reliée à l’élément. Les passages déjà cités sont surlignés. Un PDF scanné sans texte ne peut pas être surligné.
+
+### Comment chercher un mot dans le texte de mes PDF ?
+
+🧰 Outils → « 🔍 Chercher dans les PDF » : « Lire le texte des PDF » une fois, puis tape un mot ; la page est donnée et un clic ouvre le PDF à cette page. La recherche de la liste trouve aussi ces mots. Le texte reste sur l’ordinateur ; un scan sans texte n’est pas indexé.
+
+### Comment rattacher beaucoup de PDF à mes références d’un coup ?
+
+🧰 Outils → « 📎 Rattacher des PDF en lot » : choisis les fichiers ; pour chacun, la référence la plus proche (titre, auteur, année trouvés dans le nom du fichier) est proposée. Vérifie, change si besoin, valide ; « ↶ Annuler » les retire.
+
+### Comment compléter une référence avec son DOI ou son ISBN ?
+
+Dans le formulaire de la référence, écris le DOI ou l’ISBN puis « 🔎 Compléter par DOI ou ISBN » : Crossref (DOI) ou Open Library (ISBN) remplissent seulement les champs vides, et la source ↗ est montrée. Rien ne part sur internet sans ce clic ; pas en mode consultation.
+
+### Comment ajouter une bibliographie copiée d’un article ou d’un mémoire ?
+
+🧰 Outils → « 📋 Coller une bibliographie » : colle les références, une par ligne (à la française, APA, Chicago, RIS ou BibTeX). L’aperçu montre ce qui est reconnu ; décoche ce qui ne va pas, puis ajoute ; « ↶ Annuler » les retire. Tout est lu sur l’ordinateur.
+
+### Comment trouver et fusionner les références en double ?
+
+🧰 Outils → « 👯 Chercher les doublons » : même DOI, même ISBN ou titre presque pareil. « Fusionner » garde tout des deux (notes, citations, fichiers, dossiers, étiquettes), l’autre va à la corbeille, et « ↶ Annuler » défait tout. « Ce ne sont pas des doublons » met la paire de côté.
+
+### Que sont les « références voisines » ?
+
+Dans la fiche d’une référence, « 💡 Références voisines » montre celles du projet qui ont le même auteur, la même revue, le même dépôt ou la même série de cotes : de quoi ne rien oublier.
+
+### Comment choisir le style de citation (ISO 690, Chicago, APA) ?
+
+🧰 Outils → « 🎨 Style de citation et réglages », pour chaque projet : à la française (celui de l’app), ISO 690, Chicago (notes et bibliographie) ou APA 7. La fiche, « 📋 Citer », la bibliographie et les exports le suivent. Ces styles sont écrits dans l’app d’après leurs règles publiées : rien n’est téléchargé.
+
+### Comment citer une référence de l’Atelier dans le traitement de texte ?
+
+Dans le traitement de texte : Insertion → « ❝ Citer une référence de l’Atelier » : le projet, la référence, la page, puis note de bas de page, note de fin ou dans le texte. Insertion → Bibliographie la reprend toute seule, dans le style du projet.
+
+### Comment faire d’une référence de l’Atelier une source de ma généalogie ?
+
+Dans sa fiche : « 🔗 Utiliser comme source de la généalogie ». La source est créée (ou celle qui existe déjà, même titre et même auteur, est reprise), puis on voit « citée dans N fiches ». Si l’une des deux change, tu choisis laquelle garder ; « ↶ Annuler » est là.
+
+### Comment faire une fiche de lecture dans l’Atelier ?
+
+Dans la fiche d’une référence : « 📑 Fiche de lecture ». Elle est reliée à la référence et prête à remplir : idée principale, ce que ça apporte à mon travail, limites, passages à citer. Ses champs se changent dans Réglages → Atelier de recherche.
+
+### Comment renommer ou supprimer une étiquette partout dans un projet ?
+
+Sous le nuage d’étiquettes : « ✎ Gérer les étiquettes » (ou 🧰 Outils). Renommer change l’étiquette sur tous les éléments du projet, « supprimer partout » l’enlève, et « ↶ Annuler » remet tout comme avant.
+
+### Comment donner une couleur, un emoji ou une touche à une étiquette ?
+
+Dans « ✎ Gérer les étiquettes » : une couleur, un emoji et une touche (une lettre ou un chiffre). Choisis des éléments dans la liste et appuie sur la touche : l’étiquette se pose, ou s’enlève si tous l’ont déjà.
+
+### Comment voir les liens entre mes notes, citations et références ?
+
+🧰 Outils → « 🕸 Carte des liens » : chaque élément est un point ; « voir aussi » en trait plein, citations en pointillé ; ceux qui n’ont aucun lien sont rangés en bas. On filtre par dossier, on clique un point pour l’ouvrir, et « 📐 Améliorer dans l’atelier de mise en page ».
+
+### Comment préparer une visite aux archives depuis l’Atelier ?
+
+🧰 Outils → « 🏛 Préparer une visite aux archives » : les références groupées par dépôt, avec leurs cotes et ce qu’il faut chercher (le début des notes). Coche ce que tu as vu (gardé sur l’ordinateur) ; « 🖨 Imprimer » ; la liste se lit aussi sur téléphone.
+
+### Comment faire un rétroplanning jusqu’à une échéance ?
+
+🧰 Outils → « 📅 Rétroplanning » : la date de remise, puis les étapes et leur durée. Elles sont placées à rebours et deviennent des tâches datées du projet, qu’on retrouve dans l’agenda ; « ↶ Annuler » les retire.
+
+### Comment suivre mes lectures dans l’Atelier ?
+
+🧰 Outils → « 📊 Mes lectures » : les références lues par mois (le jour où la lecture passe à « lu » ou « exploité »), celles à lire et en cours, et le temps des chronomètres des widgets du projet.
+
+### Comment faire relire un brouillon par quelqu’un qui n’a pas l’app ?
+
+🧰 Outils → « 🧑‍🏫 Copie pour un relecteur » : une page .html qui s’ouvre sans internet. Le relecteur écrit sous les paragraphes et renvoie « remarques-relecture.json » ; « ⤒ Importer les remarques du relecteur » les place à côté des paragraphes du brouillon.
+
+### Comment renvoyer mes références de l’Atelier vers Zotero ?
+
+Avancé, éteint au départ : 🧰 Outils → 🎨 Style de citation et réglages → ⚙️ Réglages avancés → « 📤 Renvoyer vers Zotero ». Il faut une clé Zotero qui permet d’écrire, rangée dans « 🔑 Mes clés » → « Zotero (écriture) ». Seules les références choisies partent, sur ton clic et une seule fois ; rien n’est fusionné.
+
 ### Comment savoir dans quelle langue est écrit un acte, ou écrire en cyrillique ou en grec ?
 
 Réglages → Calendrier / mesures → « Alphabets et langues des actes ». « 🔤 Une langue » montre l’alphabet de 40 langues (lettres à accents, lettres anciennes comme le s long ſ, abréviations latines, translittération du cyrillique, du grec, de l’hébreu et de l’arabe) et comment la reconnaître. « 🔎 Quelle langue ? » : tape une lettre ou un mot de l’acte (ł, ő, ж, natus…), les langues possibles s’affichent, les plus probables d’abord. « ⌨️ Cyrillique et grec » : un petit clavier pour écrire un nom, le copier et le lire en lettres latines.
@@ -4704,6 +5212,234 @@ Huit : ✍️ Transcrire un acte ([…], [?], [illisible], [sic], ‸ ajout au-d
 
 En mode « Complet » : « ✏️ Mes familles » → « ＋ Nouvelle famille ». Donne un nom, puis ajoute des signes ou de petits mots tout faits (« feu », « [rature] », « Mᵍʳ ») : tape-les, colle-les, ou écris un nom (« marié ») pour choisir parmi les signes trouvés. ← → changent l’ordre. Tu peux en faire plusieurs ; elles apparaissent en haut du menu, dans le carré, le Studio et le traitement de texte. « ⤓ Partager » donne un petit fichier .lcnda-glyphes ou un code « LCNDA-GLYPHES-1:… » ; chez le cousin, « 📥 Ajouter une famille reçue ». Tout ce qui entre est vérifié : seulement du texte court, jamais de page ni de script. Supprimer se défait avec ↶ Annuler. On ne peut pas inventer un signe qui se tape comme une lettre : pour une marque à toi, une petite image.
 
+### 📒 Carnets de la vie : à quoi servent-ils et où les trouver ?
+
+Listes → 📒 Carnets de la vie (ou ⌘K « carnet »). Ce sont 25 carnets du quotidien, dans l’esprit du 🐾 Suivi des animaux : chaque carnet a des fiches (un véhicule, un bocal, une randonnée…), des entrées datées, des photos et fichiers, des rappels (une fois, chaque année, tous les N mois ou N jours) qui arrivent dans 🗓 Mon agenda et le widget « Carnets de la vie : à venir » du tableau de bord, et ses vues (courbe, carte, planning…). « ⚙️ Choisir mes carnets » cache ceux qui ne t’intéressent pas (rien n’est effacé). Chaque formulaire montre d’abord l’essentiel, le reste est dans « ⚙️ Réglages avancés ▸ ». Tout se retire avec « ↶ Annuler », tout s’imprime, et rien ne part sur Internet.
+
+### 📒 Quels carnets sont confidentiels, et que voient les invités ?
+
+Le carnet de l’aidant, le parcours scolaire, les comptes partagés et mon journal sont confidentiels : leur contenu (et leurs pièces jointes) est chiffré sur cet ordinateur avec la clé de l’app gardée hors de la base, il n’est jamais exporté (GEDCOM, JSON, SQLite, site, colis, présentation) ni montré en mode consultation ou aux invités du réseau local ; dans l’agenda, leurs rappels n’ont qu’un titre neutre. Les invités et la consultation voient les autres carnets en lecture seule, sans le nom des personnes vivantes.
+
+### 🏠 Carnet de la maison : comment suivre une chaudière et la consommation d’eau ?
+
+Carnets de la vie → 🏠 Le carnet de la maison → ＋ Équipement (chaudière, sa garantie, l’intervenant) puis ＋ Rappel « Chaque année » pour l’entretien ; ＋ Compteur, puis ＋ Relevé à chaque index : l’onglet 📈 Consommation dessine la consommation par jour. Le plan de la maison reste dans 🏠 Maisons de famille (bouton en haut du carnet).
+
+### 🚗 Carnet des véhicules : l’app cherche-t-elle le propriétaire ou la plaque ?
+
+Non. Le carnet des véhicules garde l’entretien (vidange, pneus, contrôle technique avec rappel), le kilométrage (courbe 📈) et l’histoire des voitures, motos et tracteurs de la famille avec leurs photos. Il n’a aucun champ de plaque : une plaque ou une immatriculation n’est jamais gardée, et rien n’est cherché en ligne.
+
+### 🫙 Cave et bocaux : comment savoir ce qu’il faut finir ?
+
+Carnets de la vie → 🫙 La cave, les bocaux et les conserves → ＋ Bocal ou bouteille (quantité, « à consommer avant », emplacement). L’onglet ⏳ À finir range tout par date, avec « − 1 » quand on en prend un ; ce qui arrive à échéance s’affiche au tableau de bord. Les étiquettes à imprimer restent dans les Trésors (bouton « 🏷️ Les étiquettes de la famille »).
+
+### 🔁 Les prêts : comment ne plus oublier la perceuse prêtée ?
+
+Carnets de la vie → 🔁 Les prêts → ＋ Prêt : ce qui est prêté, à qui (une fiche ou juste un nom), le jour. Au bout de 30 jours (ou du délai choisi), un rappel doux arrive au tableau de bord ; l’onglet 📤 Pas encore rendus a un bouton « ✓ Rendu ». Depuis 🏕️ Matériel, « 🔁 Prêter » crée le prêt directement. La bibliothèque de la famille garde ses propres prêts de livres.
+
+### 🏕️ Matériel et équipements : comment retrouver la tente avant les vacances ?
+
+Carnets de la vie → 🏕️ Matériel et équipements → ＋ Matériel : où c’est rangé, l’état, l’entretien, pour qui plus tard. L’onglet 🗄️ Où c’est rangé regroupe tout par endroit ; « 🔁 Prêter » sur une fiche le note dans les prêts.
+
+### 📦 Déménagement : la nouvelle adresse s’ajoute-t-elle aux fiches ?
+
+Oui, seulement quand tu le demandes. Dans 📦 Le carnet de déménagement, note les cartons (contenu, pièce d’arrivée), les changements d’adresse et la date (compte à rebours). Ouvre le déménagement → « 🏁 Le déménagement est fait » : choisis qui déménage, et la nouvelle adresse devient un événement « Résidence » de chaque fiche (les domiciles successifs). « ↶ Annuler » ou « Retirer les domiciles ajoutés » retire seulement ceux-là. Le champ de recherche « Quel carton contient… » retrouve un carton.
+
+### 🏖️ Maison de vacances partagée : comment chacun voit-il le planning ?
+
+Dans 🏖️ La maison de vacances partagée, note les séjours (le planning montre les 12 mois et prévient si des dates se chevauchent), les frais (l’onglet « Qui doit quoi » calcule les remboursements), l’inventaire et les consignes. « 📤 Partager » : par un fichier .lccarnet (clé USB, courriel), que l’autre reçoit avec « ⤒ Recevoir » (ce qui est plus récent remplace, ↶ possible), ou par le réseau local de la maison, en lecture seule pour les invités. Rien ne passe par Internet.
+
+### 💶 Comptes partagés : comment équilibrer avec le moins de remboursements ?
+
+Carnets de la vie → 💶 Les comptes partagés → ＋ Compte (les participants séparés par des virgules), puis ＋ Dépense (combien, payé par qui, pour qui ; vide = tout le monde). L’onglet ⚖️ Équilibrer donne le solde de chacun et la liste la plus courte de remboursements (« Lise donne 45 € à Anne »). L’app calcule seulement : elle ne fait jamais de virement. Le carnet est confidentiel. Le budget d’une cousinade a son propre écran, relié par un bouton.
+
+### 👶 Planning de la famille : comment noter qui garde les enfants ?
+
+Carnets de la vie → 👶 Le planning de la famille : ＋ Garde (qui garde, quels enfants, du… au…), ＋ Trajet (le jour de la semaine, l’heure, qui conduit) et ＋ Jour des grands-parents. L’onglet 📅 Les 14 jours montre la quinzaine qui vient et prévient si deux gardes se chevauchent. Il se partage comme la maison de vacances (fichier ou réseau local).
+
+### 🤝 Carnet de l’aidant : que contient-il et qui le voit ?
+
+Pour un parent âgé : médicaments et horaires, rendez-vous, intervenants et numéros utiles, et le relais entre frères et sœurs (🗓 Journal → ＋ Relais : « cette semaine, c’est Paul »). L’onglet 🤝 Cette semaine résume tout. Il est confidentiel : chiffré, jamais exporté, jamais montré aux invités ni en consultation, et ses rappels n’ont qu’un titre neutre dans l’agenda.
+
+### 🎲 Jeux de société : comment connaître le champion de Noël ?
+
+Carnets de la vie → 🎲 Jeux de société → ＋ Jeu (ses règles maison, et si le moins de points gagne), puis ＋ Partie avec les scores « Anne : 12 ; Paul : 9 » et l’occasion. L’onglet 🏆 Champions donne le champion de chaque année, et celui de Noël à part.
+
+### 🏅 Palmarès des vivants : comment garder les records des cousins ?
+
+Carnets de la vie → 🏅 Les palmarès des vivants → ＋ Sportif ou équipe, puis ＋ Résultat (l’épreuve, le temps ou le score, et si le meilleur est le plus petit ou le plus grand). L’onglet 🥇 Records garde le meilleur résultat de chaque épreuve. Les profils sportifs des ancêtres restent sur leurs fiches.
+
+### 🎓 Parcours scolaire : où ranger les bulletins des enfants ?
+
+Carnets de la vie → 🎓 Le parcours scolaire des enfants → ＋ Année scolaire (l’enfant, l’école, la classe, l’enseignant), puis ＋ Bulletin, ＋ Diplôme, ＋ Souvenir et les photos de classe. L’onglet 🧒 Par enfant montre les années à la suite. Il est confidentiel (chiffré, jamais exporté, jamais montré aux invités).
+
+### 🥕 Potager : comment comparer mon pluviomètre à la météo d’autrefois ?
+
+Dans 🥕 Le potager, ajoute une fiche « Jardin » avec sa commune, puis 🗓 Journal → ＋ Relevé météo (pluie, mini, maxi). L’onglet 🌧️ Pluie et températures met tes relevés à côté de la normale de la 🌦 météo d’autrefois installée sur l’ordinateur (rien n’est cherché en ligne ; si elle n’est pas installée, tu vois seulement tes relevés). Les planches se placent sur l’onglet 🗺️ Plan du jardin, et 🧺 Récoltes compare les années.
+
+### 🪴 Plantes de la maison : comment savoir lesquelles arroser ?
+
+Carnets de la vie → 🪴 Les plantes de la maison → ＋ Plante : la pièce, « Arroser tous les … jours », le dernier arrosage, la bouture. L’onglet 💧 À arroser montre les prochaines, avec un bouton « 💧 Arrosée » ; celles du jour arrivent au tableau de bord. Les plantes transmises de la famille ont leur page dans 🏡 Vie de famille (bouton en haut).
+
+### 🎣 Pêche et cueillette : mes coins secrets sont-ils protégés ?
+
+Oui. La position d’un coin est chiffrée à part, floue à l’écran jusqu’au clic (sur cet écran seulement), jamais montrée en consultation ni aux invités, jamais imprimée ni exportée (GEDCOM, site, colis, présentation, cartes). L’onglet 🤫 Coins secrets les montre au clic sur une carte sans fond : rien ne part sur Internet. Les sorties et les prises vont dans 📊 Saison.
+
+### 🥾 Randonnées : comment importer une trace GPX ?
+
+Carnets de la vie → 🥾 Le carnet de randonnées → « ⤒ Importer une trace GPX » : le fichier est lu sur cet ordinateur (rien n’est envoyé), la randonnée est créée avec sa distance, son dénivelé et sa date ; la fiche montre la trace sur la carte et le profil d’altitude. L’onglet 🗺️ Carte réunit toutes les traces et les totaux par année.
+
+### ⛵ Journal de bord : que noter pour un bateau de la famille ?
+
+Carnets de la vie → ⛵ Le journal de bord → ＋ Bateau, puis ＋ Sortie (de… à…, milles, météo, équipage) et ＋ Entretien avec rappels. L’onglet 🧭 Navigations fait le total des milles par année. Aucune immatriculation n’est gardée et rien n’est cherché en ligne.
+
+### 🪵 Bois et forêt : combien de stères sont secs ?
+
+Carnets de la vie → 🪵 Bois et forêt → ＋ Parcelle (sa référence cadastrale, ses essences), puis ＋ Coupe (stères, qui a fendu, ce qui est déjà brûlé, mois de séchage, 24 par défaut). L’onglet 🪵 Bois de chauffage dit combien de stères sont secs et combien sèchent encore. Le cadastre reste dans sa liste (bouton en haut).
+
+### 🪙 Collections : comment noter ce qui manque ?
+
+Carnets de la vie → 🪙 Les collections → ＋ Collection (qui l’a commencée, où elle est, ce qui manque), puis ＋ Pièce avec sa photo, son état, sa provenance. L’onglet 🧩 Ce qui manque réunit les listes de toutes les collections.
+
+### 🎻 Instruments et répertoire : où garder les airs que chacun jouait ?
+
+Carnets de la vie → 🎻 Instruments et répertoire : ＋ Instrument (qui en jouait, d’où il vient, son état, son entretien) et ＋ Air du répertoire (qui le jouait, sur quel instrument, où est la partition). Le carnet de chansons des Trésors est relié par un bouton.
+
+### 🧶 Ouvrages : comment garder qui a tricoté quoi ?
+
+Carnets de la vie → 🧶 Ouvrages : ＋ Ouvrage (pull, quilt, meuble : par qui, pour qui, l’année, la laine ou le bois, le patron) avec ses photos, et ＋ Outil hérité. L’onglet 🧑‍🎨 Par auteur regroupe les ouvrages de chacun.
+
+### ✈️ Carnet de voyages : comment voir tous nos voyages sur une carte ?
+
+Carnets de la vie → ✈️ Le carnet de voyages → ＋ Voyage (du… au…, les étapes choisies parmi les lieux, qui était là, le récit) avec ses photos. L’onglet 🗺️ Carte trace les étapes de chaque voyage, ⏳ Chronologie les range par année. Le carnet de voyage illustré à imprimer reste dans les Trésors (bouton en haut).
+
+### 🎪 Associations et fêtes du village : comment noter qui en faisait partie ?
+
+Carnets de la vie → 🎪 Associations, clubs et fêtes du village → ＋ Association (fanfare, comité des fêtes, club), puis ＋ Membre (qui, rôle, années) ; ＋ Fête du village pour la liste des fêtes. L’onglet 🙋 Membres et fêtes réunit tout. Les profils « bénévole » des fiches restent reliés par un bouton.
+
+### 📔 Mon journal : est-il vraiment privé ?
+
+Oui. Mon journal (un mot par jour, ce que tu veux garder, merci pour…, humeur, un rêve) est chiffré sur cet ordinateur avec la clé de l’app gardée hors de la base ; il n’est jamais exporté, jamais montré aux invités ni en consultation, et son contenu n’apparaît pas dans l’agenda. L’onglet 🕰️ Il y a un an montre ce que tu as écrit le même jour les années d’avant, 🌤️ Humeur la courbe des 90 derniers jours.
+
+### 🎵 Ma musique : qu’est-ce que c’est ?
+
+Un lecteur de musique à part, dans le menu (09 · 🎵 Ma musique, ou ⌘K « musique ») : lecture, file d’attente qu’on réordonne, aléatoire intelligent (jamais le même artiste deux fois de suite), fondu enchaîné, égaliseur, volume égal, minuteur de sommeil, paroles. La bibliothèque se range par albums, artistes, genres, années, favoris, écoutés récemment ou jamais écoutés. Un mini-lecteur reste en bas à droite quand on change d’écran. Tout se passe sur cet ordinateur : rien n’est cherché en ligne.
+
+### 🎵 Comment ajouter mes fichiers de musique ?
+
+Ma musique → « ＋ Ajouter de la musique » : des fichiers (MP3, FLAC, Ogg, Opus, M4A, WAV), recopiés une fois dans l’app ; un dossier de musique, lu sur place sans rien recopier (« ↻ Relire le dossier » après en avoir ajouté) ; ou les sons déjà dans les Médias. Les étiquettes et les pochettes sont lues dans les fichiers. Une étiquette fausse se corrige (⋯ › ✏️ Corriger les étiquettes) : la correction est gardée dans l’app, le fichier n’est pas touché. Pour un MP3 d’un dossier, « ✍️ Écrire aussi dans le fichier » est proposé, avec ↶ Annuler ; pour les autres formats, la correction reste dans l’app.
+
+### 🎵 Comment importer mes listes de lecture d’une autre application ?
+
+Exporte-les depuis ton ancienne application (M3U, M3U8, PLS, XSPF, CSV, ou la bibliothèque XML d’un ancien logiciel de musique), puis Ma musique → « ⤒ Importer des listes ». Chaque morceau est retrouvé par son titre et son artiste (sans accents ni « remastered »), et sa durée à quelques secondes près ; ceux qui ne sont pas dans ta bibliothèque restent dans la liste comme « manquants ». Les listes s’exportent en M3U ou XSPF, ou en ZIP avec les fichiers pour une clé USB.
+
+### 🎵 Comment lier une musique à un ancêtre ?
+
+Sur un morceau : ⋯ › 🌳 Lier à un ancêtre, ou Ma musique → 🌳 Par ancêtre. Choisis la personne et la raison (sa musique préférée, chantée à son mariage, jouée ou chantée par elle, elle dansait dessus, de son pays, de sa jeunesse), avec une note. Sa fiche montre alors « 🎵 Sa musique ». Un morceau sans rapport peut être marqué « sans lien avec la famille ». 📅 Musique de l’année propose les morceaux de l’année de ses 20 ans ; 🎙️ Enregistrements de la famille garde les voix et instruments des proches.
+
+### 📻 La radio de la famille : comment marche-t-elle ?
+
+Ma musique → 📻 Radio de la famille → « Lancer la radio » : les morceaux liés aux ancêtres passent au hasard et, entre deux, une phrase est dite par la voix de cet ordinateur (« Jeanne MAZAUD dansait sur cette valse en 1925 »), ou seulement écrite si tu préfères. Seules les personnes décédées et non confidentielles sont nommées ; les vivantes seulement si tu le choisis, sur cet ordinateur, jamais en consultation ni pour les invités.
+
+### 🎨 Ma musique : comment la personnaliser ?
+
+Ma musique → 🎨 Habillage et réglages : cinq habillages (Classique, Vinyle, Cassette, Poste TSF, Minimal), la couleur et le fond du lecteur, la visualisation (barres, onde, cercle ou rien), les panneaux (pochette, file, paroles, visualisation) qu’on glisse pour les ranger, l’aléatoire, le fondu, le volume égal, l’égaliseur. Les raccourcis (Espace, Alt + flèches…) se changent dans Maintenance › Raccourcis, et les touches multimédia du clavier marchent. Trois widgets du tableau de bord : le mini-lecteur, le morceau de l’ancêtre du jour, la liste en cours.
+
+### 🎧 Écouter ensemble : que voient les invités du réseau de la maison ?
+
+Si tu le permets (🎧 Écouter ensemble), les tablettes et téléphones invités voient ce qui joue sur l’ordinateur principal : le titre, l’artiste, la phrase de la radio. Ils ne peuvent rien changer, ne reçoivent jamais les fichiers, et ne voient jamais un lien avec une personne vivante ou confidentielle. Rien ne passe par Internet.
+
+### 🔒 Ma musique : qu’est-ce qui reste privé ?
+
+Tout reste sur cet ordinateur : aucune pochette ni parole n’est cherchée en ligne. Les liens entre une musique et une personne vivante (ou confidentielle) sont privés : en consultation et pour les invités, ils sont cachés, ainsi que les chemins des dossiers. Retirer un morceau de Ma musique n’efface jamais le fichier, et tout se défait avec ↶ Annuler.
+
+### 🎬 Ma vidéothèque : comment ranger les films de famille ?
+
+Listes → Médias et documents → 🎬 Ma vidéothèque (ou ⌘K « vidéothèque ») : toutes les vidéos des fiches, rangées par année, par personne ou par lieu, avec une recherche. « ✎ Ranger ce film » note l’année, le lieu, qui est à l’écran et des chapitres (une ligne « 2:30 Le repas » par chapitre, ou « ＋ Chapitre ici » pendant la lecture). La lecture reprend là où tu t’étais arrêté ; « À reprendre » liste les films pas finis. Rien ne part sur Internet.
+
+### 📖 Ma liseuse : quels livres peut-on lire ?
+
+Listes → Médias et documents → 📖 Ma liseuse : « ＋ Ajouter un livre » recopie un EPUB ou un PDF de cet ordinateur dans l’app (une seule fois). On y pose des marque-pages, on surligne, on écrit des notes ; taille du texte, 🌙 mode nuit, la lecture reprend à la bonne page. Un livre se lie à un ancêtre (« son livre de chevet », « écrit par cette personne ») ou à un lieu. Les livres protégés contre la copie ne s’ouvrent pas : l’app ne contourne aucune protection. Les scripts et les images en ligne d’un EPUB sont ignorés.
+
+### 🖼️ Écran de veille de la famille : comment l’activer ?
+
+Listes → Recherche et organisation → 🖼️ Écran de veille de la famille : « Quand rien ne bouge depuis quelques minutes », le nombre de minutes et les secondes par photo ; ▶ Essayer maintenant. Les photos des ancêtres défilent en plein écran avec leurs noms, la date et l’anecdote ; un geste ou une touche l’arrête. Jamais une personne confidentielle ; les photos de vivants seulement si tu le choisis (jamais en consultation). Cela marche seulement pendant que l’app est ouverte.
+
+### ☎️ Le répondeur des souvenirs : à quoi sert-il ?
+
+Listes → Médias et documents → ☎️ Répondeur des souvenirs : les voix du 🎧 Mur des voix (Trésors) rangées par thème (la guerre, l’école, les recettes, les fêtes, les chansons…) et par personne. « 🏷 Thèmes » sur un enregistrement (ici ou sur le mur des voix) le range ; « 🎲 Écouter un souvenir au hasard » en lance un. En consultation, les voix des vivants et des personnes confidentielles ne sont pas montrées.
+
+### ⏰ Réveil de la famille : comment être réveillé par la voix d’un proche ?
+
+Listes → Recherche et organisation → ⏰ Réveil et horloge de la famille → « ＋ Ajouter un réveil » : l’heure, les jours, puis le son (une voix du mur des voix, un morceau de 🎵 Ma musique, une petite sonnerie, ou une phrase lue à voix haute). Le carillon peut sonner chaque heure, et l’anniversaire du jour être dit à voix haute. Attention : cela marche seulement pendant que l’app est ouverte et l’ordinateur allumé. Une notification du système est possible si tu l’autorises.
+
+### 📚 Le wiki de la famille : comment relier les pages ?
+
+Listes → Créer et raconter → 📚 Wiki de la famille → « ＋ Nouvelle page » : des pages libres (la maison, le village, la guerre de grand-père). Écris [[Le village]] pour relier une autre page (si elle n’existe pas, un clic la crée), et « @ » puis un nom pour relier une fiche : la fiche montre alors la page dans « Cité dans ». Chaque page montre « Pages qui en parlent ». Retirer une page se défait avec ↶ Annuler.
+
+### ✍️ L’atelier du roman familial : que fait-il ?
+
+Listes → Créer et raconter → ✍️ Atelier du roman familial : un plan en actes et en scènes, les personnages tirés de l’arbre, une chronologie qui calcule l’âge de chacun dans chaque scène (« Jeanne a 12 ans ») et signale une scène avant une naissance ou après un décès, et des versions qu’on garde et qu’on reprend. L’atelier n’écrit rien à ta place. 🖨 imprime le récit, 📐 l’ouvre dans l’atelier de mise en page. Les brouillons ne se montrent pas en consultation.
+
+### 💬 Comment garder les messages d’un proche disparu ?
+
+Listes → Médias et documents → 💬 Messages d’un proche → « ⤒ Importer des messages » : une sauvegarde des SMS du téléphone (fichier XML donné par une application de sauvegarde) ou une conversation exportée en texte par une messagerie, ou du texte collé. On choisit la conversation (ou qui tu es), le titre et le proche. Les messages s’affichent en bulles, avec une recherche, et en livre à imprimer (📐 « Améliorer dans l’atelier de mise en page »). Ils sont confidentiels : jamais en ligne, jamais dans un export, cachés en consultation et pour les invités du réseau.
+
+### 📨 Comment ranger une boîte mail entière (.mbox) ?
+
+Exporte le dossier depuis ta messagerie en .mbox, puis Listes → Médias et documents → 📨 Boîtes mail (.mbox) → « ⤒ Ouvrir une boîte .mbox ». Le fichier est lu par morceaux dans le navigateur (même plusieurs Go) ; coche les messages à garder, cherche par objet ou expéditeur, relie-les à des fiches, puis « 📥 Garder ». Un message seul peut passer par « 📧 Ranger ce mail ». Les mails gardés sont confidentiels, comme les messages.
+
+### 🔗 Signets par ancêtre : comment vérifier qu’un lien marche encore ?
+
+Sur la fiche, bloc « 🔗 Signets » → « ＋ Ajouter un signet » : l’adresse, un nom, une note. Listes → Archives et sources → 🔗 Signets par ancêtre les montre tous. Rien n’est vérifié tout seul : « 🔎 Vérifier » demande la page une fois au site, seulement quand tu cliques (adresses publiques seulement, quelques secondes au plus) et dit « répond », « ne répond plus » ou « a déménagé ». En consultation, les signets sont visibles mais ne se vérifient pas.
+
+### ⏳ Urgence mémoire : à qui poser des questions en premier ?
+
+✨ Trésors → « ⏳ Urgence mémoire » (ou le widget du même nom, à ajouter au tableau de bord) : les proches vivants de 80 ans ou plus (70 ou 90 dans « À partir de quel âge ? ») dont aucun souvenir n’est encore gardé (ni entretien guidé, ni son ou vidéo relié à la fiche, ni questionnaire, ni visite notée), les plus âgés d’abord ; pour ceux déjà commencés, les thèmes de l’entretien guidé qui manquent. « Préparer un entretien » ouvre l’entretien guidé. Seulement pour la personne qui tient la généalogie : rien en consultation, ni pour un appareil invité, ni dans un export.
+
+### 🖥️ Comment envoyer ma sauvegarde à un autre ordinateur de la maison ?
+
+Réglages → 📦 Données → « 🖥️ Sauvegarde vers un autre ordinateur ». Sur l’autre ordinateur (qui a aussi l’app) : Réglages → 🖧 Plusieurs ordinateurs, allume le partage et note son adresse et le code d’invitation ; puis, dans sa page 🖥️ Sauvegarde vers un autre ordinateur, coche « Recevoir les sauvegardes » (coupé au départ). Ici : écris son adresse (seulement le réseau de la maison, 192.168…, 10…, 172.16… : une adresse d’Internet est refusée) et le code, puis « Relier » ; le même code s’affiche des deux côtés, accepte-le là-bas en choisissant « 🖥️ Dépose sa sauvegarde ». « Envoyer une copie maintenant » : la copie est chiffrée ici avant de partir, envoyée par morceaux (un envoi coupé reprend où il s’était arrêté) et vérifiée là-bas, qui garde les 5 dernières (3 ou 10 dans « ⚙️ Réglages avancés ▸ »). L’autre ordinateur ne peut ni l’ouvrir ni rien voir de ta généalogie. Imprime la 🔑 clé de secours : sans elle, personne ne peut ouvrir les copies.
+
+### 📸 Visite aux archives : comment ne pas rater une vue ou rapporter une photo floue ?
+
+Dans la page de visite emportée sur le téléphone (Recherche → Que manque-t-il ? → « 🗄 Préparer une visite » → « 📱 Emporter sur le téléphone »), chaque acte prévu a son numéro de vue et sa page : le numéro avance tout seul à chaque photo. Une photo floue est signalée tout de suite (« reprends-la avant de tourner la page »), comme une vue sautée ou la même vue deux fois. La sensibilité se règle en bas (ne pas vérifier, tolérant, normal, exigeant). Au retour, « ⤒ Rapporter les résultats » range chaque photo sur l’acte prévu, avec « vue 12 · p. 34 » dans son titre (et « ⚠ floue » si besoin). Tout se calcule dans le téléphone, sans réseau.
+
+### 🗂️ Comment ranger mes photos par date et par lieu de prise ?
+
+Listes → 🛠️ Outils de modification → « ⚙️ Traitements par lot » → carte Renommer : {prise:AAAA-MM-JJ} met la date de prise lue dans la photo (EXIF), {lieu-prise} le lieu le plus proche connu de l’app (les lieux de ta base, puis les communes), sans Internet. « 🗂️ Ranger dans des dossiers (ZIP) » : par exemple {prise:AAAA}/{prise:AAAA-MM} {lieu-prise} ; une photo sans date va dans « Sans date ». « Voilà ce qui va se passer » montre chaque nouveau nom avant de lancer ; dans la base, « ↶ Annuler » remet les anciens noms. Les dossiers n’existent que dans un ZIP (⤓ Télécharger en ZIP).
+
+### 📝 Ma vie, racontée par moi : comment écrire mon autobiographie ?
+
+✨ Trésors → « 📝 Ma vie, racontée par moi » : ta propre histoire, période par période (de l’enfance à ce que tu veux transmettre), avec des questions pour aider ; réponds à celles qui te parlent et ajoute les tiennes, et une photo par période. Tout s’enregistre au fur et à mesure. Ensuite : « 🖨 Imprimer mon livre », le texte (.txt) ou l’atelier de mise en page. Privé : rien n’est montré en consultation ni aux invités, et rien n’est partagé.
+
+### 🎧 Le livre audio de la famille : comment avoir un MP3 avec des chapitres ?
+
+✨ Trésors → « 🎧 Le livre audio de la famille » : la biographie de tes ancêtres, un chapitre par personne (jusqu’aux grands-parents, aux arrière-grands-parents, ou tout un livre), lue par la voix de cet ordinateur (« Écouter tout », vitesse réglable). La voix de synthèse ne peut pas être enregistrée : pour un fichier à emporter, enregistre ta propre lecture de chaque chapitre (🎙️). Le MP3 avec chapitres (ou le WAV) contient ces lectures et, si tu coches, les vraies voix des entretiens à la fin de leur chapitre. Les vivants et les fiches confidentielles sont laissés de côté, sauf si tu coches « Inclure les personnes vivantes » (seulement pour toi).
+
+### 🏘️ Comment voir toute une rue, maison par maison, au fil des recensements ?
+
+Graphiques → Nouveau → Lieux → « 🏘️ Toute une rue, maison par maison (recensements) » : les numéros en colonnes, les années de recensement en lignes, le ménage dans chaque case ; les ménages où vit un de tes ancêtres sont surlignés, et on voit la famille changer de maison pendant que les voisins restent. « 🏘️ La rue la plus suivie, et mes ancêtres » la remplit avec les recensements de ta base qui ont une adresse (numéro et rue) ; sinon, saisis les ménages à la main. La rue, le nombre de numéros et la couleur des ancêtres se règlent.
+
+### 🪖 Comment lire une fiche matricule militaire ?
+
+✨ Trésors → « 🪖 Guide de lecture du registre matricule » (aussi depuis le gabarit « Registre militaire » de l’atelier de transcription) : une fiche dessinée, case par case. Clique une case (nom et numéro, classe et bureau de recrutement, état civil, signalement, décision du conseil de révision, détail des services, campagnes, blessures et citations, adresses successives, réserve et libération) pour savoir ce qu’elle dit et ce qu’on en tire. Dessous, les abréviations (R.I., R.I.T., S.X., Réf. n° 1…) avec une recherche. À imprimer, en SVG, ou dans l’atelier de mise en page.
+
+### 📊 Mes chiffres de recherche : que montrent-ils ?
+
+✨ Trésors → « 📊 Mes chiffres de recherche » (et son widget) : ce que tu as fait, mois par mois (fiches, sources, actes, photos, recensements, visites d’archives, entretiens) et le temps noté au ⏱ chronomètre de recherche ; ta meilleure semaine ; la part de mots douteux dans les transcriptions. Le tableau se télécharge (CSV). Tout est compté à partir des dates d’ajout dans la base et reste sur l’ordinateur.
+
+### 🎯 Le défi du jour : comment marche-t-il, et comment le couper ?
+
+✨ Trésors → « 🎯 Le défi du jour » (et son widget) : chaque jour, une petite tâche de dix minutes tirée de ta base (trouver une date de mariage, un portrait, une source, une année de naissance, un décès, des parents, un métier). Les ancêtres de la personne de départ passent d’abord ; jamais une personne vivante ni une fiche confidentielle. « ✓ C’est fait » (avec « ↶ Annuler »), « ↷ Un autre », et les jours de suite. Dans « ⚙️ Réglages avancés ▸ » : les sortes de défis, et « Coupé » pour ne plus rien afficher.
+
+### 🏅 Les médailles : à quoi servent-elles ?
+
+✨ Trésors → « 🏅 Les médailles » : éteintes au départ. Allumées, elles marquent les étapes franchies (dix ancêtres, cinq générations complètes, première source, premier acte en latin, première visite aux archives, un ancêtre né avant 1700, cent heures de recherche…) avec un petit mot quand une nouvelle tombe. Tout est calculé sur cet ordinateur : rien n’est envoyé, rien n’est comparé à d’autres. On les éteint au même endroit.
+
+### 🏆 Comment organiser un concours entre cousins ?
+
+✨ Trésors → « 🏆 Le concours des cousins » → « ＋ Nouveau concours » : un nom, les dates, et ce qu’il y a à gagner. Chaque cousin t’envoie ses trouvailles (un GEDCOM, une branche .zip ou un colis) ; « Compter ses trouvailles » le compare à ta base dans une copie temporaire, puis l’efface : seuls les nombres restent (actes et sources 5 points, ancêtre nouveau 3, photo 2, fait qui complète une fiche 1), rien n’est ajouté à ta généalogie. Le classement se fait tout seul ; « 🖨 » imprime le palmarès. Aucun service en ligne. Pour garder ses trouvailles : 🔀 Fusionner.
+
 ## Sauvegarde et partage
 
 ### Qu’est-ce que « 🔌 Services avec ma clé » ?
@@ -4744,7 +5480,11 @@ Réglages → « 🕊 Transmettre ma généalogie » (aussi depuis Réglages →
 
 ### Peut-on emporter l’app et sa généalogie sur une clé USB, sans rien installer ?
 
-Oui, avec l’app de bureau. Pose un fichier « portable.txt » (ou un dossier vide « LCNDA-donnees ») à côté du programme sur la clé : toutes les données (base, médias, réglages) vont alors dans « LCNDA-donnees », sur la clé, au lieu de l’ordinateur. Les étapes sont dans Réglages → 🕊 Transmettre ma généalogie → « 💾 Préparer une clé USB » (ou la page 🗓 Sauvegarde automatique) : copier le programme, poser portable.txt (bouton ⤓), y mettre ta sauvegarde complète protégée par un mot de passe, puis la rouvrir depuis la clé (« Importer un fichier »). Une clé se perd : chiffre ta sauvegarde ou ta généalogie (🔐). N’ouvre pas la même généalogie sur deux ordinateurs en même temps : l’app le voit (« Généalogie ouverte ailleurs ») ; pour travailler à deux endroits, utilise « 🔄 Deux ordinateurs ».
+Oui, avec l’app de bureau. Windows : prends la version portable, « LCNDA-…-windows-x64-portable.exe » (un seul fichier, rien à installer) ; Mac et Linux : copie le programme (.app, .AppImage). Pose à côté un fichier « portable.txt » (ou un dossier vide « LCNDA-donnees ») : toutes les données (base, médias, réglages) vont alors dans « LCNDA-donnees », sur la clé, au lieu de l’ordinateur. Sans ce fichier, ou si la clé est verrouillée (lecture seule), elles restent sur l’ordinateur, et l’app le dit. Les étapes sont dans Réglages → 🕊 Transmettre ma généalogie → « 💾 Préparer une clé USB » (ou la page 🗓 Sauvegarde automatique) : copier le programme, poser portable.txt (bouton ⤓), y mettre ta sauvegarde complète protégée par un mot de passe, puis la rouvrir depuis la clé (« Importer un fichier »). La version portable de Windows démarre un peu plus lentement (elle se décompresse à chaque lancement) ; s’il manque le composant Microsoft Visual C++, l’app propose de l’installer (il faut alors être administrateur de l’ordinateur). Une clé se perd : chiffre ta sauvegarde ou ta généalogie (🔐). N’ouvre pas la même généalogie sur deux ordinateurs en même temps : l’app le voit (« Généalogie ouverte ailleurs ») ; pour travailler à deux endroits, utilise « 🔄 Deux ordinateurs ».
+
+### Comment enregistrer un document en PDF/A, pour l’archivage ?
+
+Avec l’app de bureau, dans la fenêtre « Imprimer » (fiche, livre de famille, album, liste…) : sous « Le PDF », choisis « 🗄 PDF/A pour l’archivage », puis « 🗄 Enregistrer en PDF/A ». ✓ Fait pour durer (norme ISO 19005-2, niveau B) : polices, profil de couleur sRGB, titre, langue et dates sont dans le fichier, sans chiffrement ni script ; le texte reste balisé et cherchable. ✗ Un peu plus lourd, et rien ne peut y être joint. L’app vérifie ensuite le fichier elle-même (métadonnées, profil de couleur, polices intégrées, ni script ni chiffrement) et le dit : « vérifié par l’app, pas par un validateur officiel ». Pour une preuve officielle, ouvre-le dans veraPDF (logiciel libre et gratuit). Dans un navigateur, l’impression ne sait pas faire de PDF/A : passe par l’app de bureau, par l’atelier de mise en page (« ⤓ Exporter » → 🗄 PDF/A, pages dessinées en image) ou par 🔄 Convertir (PDF → PDF/A).
 
 ### Comment voir tout ce qui a changé entre deux dates (pour la lettre aux cousins) ?
 
@@ -5062,6 +5802,102 @@ Chaque onglet (🎯 Élément, 🎨 Couleurs, 🔊 Son, 🎞️ Film) est fait d
 
 Oui : choisis le titre, onglet 🎯 Élément. « 🔤 Police et couleur » : police (de l’app ou de l’ordinateur), couleur, gras, italique, ombre, bandeau, fondu. « ✒️ Contour et ombre » : un contour de couleur autour des lettres et son épaisseur, la couleur et la force de l’ombre. « ▭ Bandeau derrière le texte » : son opacité et ses coins arrondis. « ✨ Mouvement » : l’entrée (fondu, glisse, machine à écrire…), le mouvement pendant et la sortie ; « 📐 Durée, taille et place » : l’alignement et la place. Tout se voit pareil dans la vidéo exportée.
 
+### Comment faire un fond vert (incrustation) dans le montage ?
+
+Mets la vidéo filmée devant un fond vert (ou bleu) au-dessus, en incrustation « ⛶ Tout l’écran », et le décor (photo d’archive, autre vidéo) dessous, sur la piste 1. Choisis la vidéo du fond vert, onglet 🎯 Élément → « 🟩 Fond vert (incrustation) » : coche « Rendre transparente la couleur du fond », choisis Vert ou Bleu (ou une couleur), puis règle la tolérance, le bord adouci et « Enlever le reflet vert ». Tout se calcule sur l’ordinateur.
+
+### Comment régler les couleurs d’un morceau avec des courbes, une pipette de blanc ou l’exposition ?
+
+Choisis le morceau, onglet 🎯 Élément → « 〰️ Courbes, blanc et exposition » (aussi menu Effets). Tire les points de la courbe (luminosité, rouge, vert ou bleu ; double-clic pour ajouter ou enlever un point), « ⚪ Pipette » puis un clic sur ce qui doit être blanc ou gris sur l’image, et les curseurs Exposition et Teinte (vert ↔ magenta). Affichage → « ↔️ Avant / après » montre l’image sans et avec les réglages, de part et d’autre d’un trait à glisser.
+
+### Comment régler les couleurs de plusieurs morceaux d’un coup (calque de réglage) ?
+
+Ajouter → « 🎚️ Calque de réglage ici » : une bande « 🎚️ Réglages » apparaît sous les pistes. Elle change tout ce qui est dessous pendant sa durée (luminosité, contraste, saturation, teinte, flou, vieux film, exposition) ; les titres restent nets. Glisse la bande pour la déplacer, tire son bord pour l’allonger, clique dessus pour la régler.
+
+### Comment afficher une grille ou les zones de sécurité sur l’aperçu du montage ?
+
+Affichage → « 🔲 Grilles et zones de sécurité… » : tiers, centre, zones télévision (titres jamais rognés) ou cadre téléphone 9:16. Elles ne se voient que sur l’aperçu, jamais dans la vidéo exportée.
+
+### Comment retourner une vidéo comme dans un miroir ?
+
+Choisis le morceau, onglet 🎯 Élément → « 🪞 Miroir » : de gauche à droite ou de haut en bas (aussi Effets → « 🪞 Miroir »).
+
+### Comment flouter ou cacher une forme précise dans une vidéo (masque dessiné) ?
+
+Effets → « ✏️ Masque dessiné… » : dessine la forme à main levée ou point par point sur l’image du moment. Puis, onglet 🎯 Élément, choisis l’effet (flouter, pixelliser, ne garder que l’intérieur, cacher), le bord adouci et, dans ⚙️ Réglages avancés, « Inverser », des formes clés à d’autres moments ou « 🎯 Le masque suit ce qui bouge ».
+
+### Comment flouter des visages dans une vidéo ?
+
+Effets → « 🙈 Flouter des visages… ». Si le navigateur sait trouver les visages, « 🔍 Trouver les visages » les propose ; sinon, glisse sur l’image pour poser une case. Le flou peut suivre chaque visage dans la vidéo. Tout se passe sur l’ordinateur, jamais en ligne : l’outil ne reconnaît personne et ne garde que les cases. Vérifie toujours toute la vidéo : un visage peut être oublié.
+
+### Comment faire un écran partagé ou une image dans l’image ?
+
+Ajouter → « 🖼️ Écran partagé, mosaïque… » : 2 côte à côte, 2 l’un sur l’autre, 3, 4 en grille ou image dans l’image dans un coin. Choisis un rush par case : chaque case devient une incrustation cadrée, posée à la tête de lecture, à régler ensuite comme les autres.
+
+### Comment mettre le nom d’une personne en bas de l’image (bandeau nom) ?
+
+Ajouter → « 🏷️ Bandeaux nom (depuis les fiches)… » : choisis le style et les couleurs, puis les personnes. « Prénom NOM, années · métier » sont pris dans les fiches. Pour une personne vivante ou confidentielle, seul le nom est mis, sauf si tu coches toi-même l’option dans ⚙️ Réglages avancés (jamais en mode consultation ni depuis un autre appareil).
+
+### Comment ralentir puis accélérer dans un même morceau (courbe de vitesse) ?
+
+Choisis le morceau, onglet 🎯 Élément → « 📈 Courbe de vitesse » : ralentir au milieu, accélérer au milieu, ralentir au début ou à la fin… ; dans ⚙️ Réglages avancés, la vitesse et la place de chaque point. Le son suit, comme avec la vitesse simple.
+
+### Comment rendre une voix plus claire avec l’égaliseur du montage ?
+
+Choisis le morceau, onglet 🎯 Élément → « 🎛️ Égaliseur » : des réglages tout faits (voix plus claire, plus chaud, moins de grondement…) ou cinq bandes de −18 à +18 dB, avec la courbe ; fréquence et largeur dans ⚙️ Réglages avancés.
+
+### Comment écouter une seule piste, en couper une, ou mettre un son à gauche ?
+
+Les boutons S (solo) et M (muet) à côté du nom de chaque piste, ou Effets → « 🔈 Mixage : panoramique, solo, muet… » qui règle aussi le panoramique (gauche ↔ droite) et montre les vumètres. L’export suit ces réglages.
+
+### Que sont les ondes sous les morceaux et les petites barres près de ▶ ?
+
+La forme du son de chaque morceau (calculée une fois, gardée sur l’ordinateur) et les vumètres gauche / droite pendant la lecture. Affichage → « 📶 Vumètres » les cache ou les remet.
+
+### Comment enlever les blancs d’une interview dans le montage ?
+
+Édition → « 🤫 Retirer les silences… » : les blancs de la piste Vidéo 1 plus longs que la durée choisie sont listés ; décoche ceux à garder puis « Couper » : la suite se resserre. « ↶ Annuler » dans le message remet tout.
+
+### Comment couper une vidéo en barrant des phrases (montage par le texte) ?
+
+Édition → « 📝 Monter par le texte… » : choisis le morceau puis « 🎙 Transcrire ce morceau » (whisper.cpp, sur l’ordinateur, seulement quand tu cliques). Clique une phrase pour la barrer, puis « Couper les phrases barrées ». La transcription reste dans le projet. Il faut un modèle de transcription déjà choisi (outil 🎙 Transcrire).
+
+### Comment couper une vidéo à chaque changement de plan ?
+
+Édition → « 🎬 Détecter les changements de plan… » : choisis le morceau, « Analyser », règle le seuil en regardant la liste, puis coupe le morceau à chaque plan ou pose seulement des marqueurs 🔖.
+
+### Comment poser des marqueurs avec des notes dans le montage ?
+
+La touche M (ou Ajouter → « 🔖 Marqueur ici ») pose un marqueur à la tête de lecture, sur la règle. Lecture → « 🔖 Les marqueurs et leurs notes… » : une note et une couleur pour chacun ; Lecture → marqueur précédent / suivant pour y aller.
+
+### Comment avancer et reculer vite avec J, K et L ?
+
+L avance, J recule ; appuie plusieurs fois pour aller 2, 4 puis 8 fois plus vite. K arrête ; K tenu avec J ou L avance d’une image. Ces touches se changent dans Édition → « ⌨️ Raccourcis du montage… ». Le ↶ du montage n’a plus de limite de 300 étapes : il garde ce que la mémoire permet.
+
+### Que font slip, slide et roll dans le montage ?
+
+Choisis un morceau de la piste Vidéo 1, onglet 🎯 Élément → « ✂️ Glisse et roulement ». Slip : le contenu glisse, le morceau garde sa place et sa durée. Slide : le morceau se déplace entre ses voisins, qui s’allongent et raccourcissent. Roll : la coupe avec le morceau d’avant se déplace. Le pas (une image, 0,1 s, 0,5 s) est dans ⚙️ Réglages avancés.
+
+### Comment regrouper plusieurs morceaux en une séquence ?
+
+Édition → « 📦 Regrouper en séquence… » : les morceaux qui se suivent deviennent un bloc « 📦 » sous les pistes. Clique le bloc pour l’ouvrir : voir et réordonner ce qu’il contient, l’étalonner d’un coup, le déplacer, le dupliquer ou le dégrouper.
+
+### Comment ranger mes rushes avec des étiquettes et des favoris ?
+
+Affichage → « 🗂️ Chutier… » : ⭐ favori, étiquettes et note pour chaque rush, recherche, et le filtre « Pas encore utilisés » pour retrouver ce qui n’est pas encore dans le montage.
+
+### Comment restaurer un vieux film 8 mm ou Super 8 numérisé ?
+
+Choisis le morceau, onglet 🎯 Élément → « 🎞️ Restaurer un film de famille » : poussières, rayures verticales, image qui sautille, et la vitesse du film (16 ou 18 images/s) pour que les gens ne marchent plus trop vite. « Préparer la restauration » calcule sur l’ordinateur (avec l’avancement et ⛔ Arrêter) ; l’aperçu et l’export utilisent ensuite la version restaurée.
+
+### L’export du montage peut-il aller plus vite que la durée du film ?
+
+Oui, quand le navigateur sait encoder lui-même : chaque image est calculée puis encodée, sans attendre (Fichier → « ⚡ Export rapide… » dit si c’est possible pour ce montage). Le fichier MP4 ou WebM est rangé par mp4-muxer ou webm-muxer, livrés avec l’appli (licence MIT), jamais FFmpeg. Sinon, l’enregistrement en temps réel prend le relais.
+
+### Comment enregistrer une image du montage, ou toute une suite d’images ?
+
+Fichier → « 🖼️ Exporter l’image en cours (PNG) » enregistre l’image à la tête de lecture, à la taille du film. « 🖼️ Exporter une suite d’images (ZIP)… » : choisis le passage et le nombre d’images par seconde, les images PNG numérotées arrivent dans un ZIP.
+
 ### Où retrouver tous mes projets de montage, de son, de retouche et de mise en page ?
 
 Listes → 🛠️ Outils de modification : un onglet par outil (🎬 Montage vidéo, 🎧 Son, 🎚️ Retouche des photos, 📐 Mise en page). Cherche par nom, trie (plus récents, plus anciens, A → Z, Z → A), ouvre, renomme (✎) ou supprime (🗑) un projet, ou commence-en un nouveau.
@@ -5128,7 +5964,7 @@ En bas du bloc Identité : « Masquer sur cette fiche » ou « Masquer sur toute
 
 ### Comment cacher des listes du menu Listes ?
 
-Listes → « Réordonner » (en bas à gauche) : il amène sur Réglages → « Menus, colonne et listes » → onglet « Listes ». L’œil de chaque ligne cache ou montre la liste ; glisse ou utilise ↑ ↓ pour l’ordre.
+Listes → « Réordonner » (en bas à gauche) : une fenêtre s’ouvre, sans quitter Listes. L’œil de chaque ligne cache ou montre la liste ; glisse ou utilise ↑ ↓ pour l’ordre.
 
 ### Comment assembler des sons de zéro ?
 
@@ -5176,7 +6012,7 @@ Dans l’application de bureau, LCNDA regarde tout seul au démarrage (une fois 
 
 ### Changer la langue de l’app
 
-Réglages → Apparence (« Thème et couleurs ») → onglet « Langue » : « 🌐 Langue de l’app ». Trente-deux langues : français, English, Español, Deutsch, Italiano, Português, Polski, Nederlands, Čeština, Svenska, Dansk, Slovenčina, Norsk (bokmål), Română, Suomi, Magyar, Hrvatski, Slovenščina, Lietuvių, Latviešu, Eesti, Íslenska, Türkçe, Lëtzebuergesch, Shqip, Malti, Tiếng Việt, Bahasa Indonesia, Русский, Українська, Ελληνικά, Български ; le choix est gardé tout de suite sur cet ordinateur (« ↶ Annuler » pour revenir), et se fait aussi sur l’écran du premier lancement. Le français reste la langue de référence : les autres traductions sont faites par une IA, pas par une personne. Un bandeau le rappelle en bas à droite, avec « Signaler une erreur » (il ouvre « 🐞 Signaler un problème », déjà rempli « traduction ») ; il se referme d’un clic sur × et revient avec « Remontrer le bandeau ». Toute l’app est traduite : menus, fiches, outils, Réglages et cette FAQ. Tes données (noms, notes, lieux) ne sont jamais traduites.
+Réglages → Apparence (« Thème et couleurs ») → onglet « Langue, noms, dates, unités » : « 🌐 Langue de l’app ». Trente-deux langues : français, English, Español, Deutsch, Italiano, Português, Polski, Nederlands, Čeština, Svenska, Dansk, Slovenčina, Norsk (bokmål), Română, Suomi, Magyar, Hrvatski, Slovenščina, Lietuvių, Latviešu, Eesti, Íslenska, Türkçe, Lëtzebuergesch, Shqip, Malti, Tiếng Việt, Bahasa Indonesia, Русский, Українська, Ελληνικά, Български ; le choix est gardé tout de suite sur cet ordinateur (« ↶ Annuler » pour revenir), et se fait aussi sur l’écran du premier lancement. Le français reste la langue de référence : les autres traductions sont faites par une IA, pas par une personne. Un bandeau le rappelle en bas à droite, avec « Signaler une erreur » (il ouvre « 🐞 Signaler un problème », déjà rempli « traduction ») ; il se referme d’un clic sur × et revient avec « Remontrer le bandeau ». Toute l’app est traduite : menus, fiches, outils, Réglages et cette FAQ. Tes données (noms, notes, lieux) ne sont jamais traduites.
 
 ### Dans quelle langue l’app s’ouvre-t-elle la toute première fois ?
 
@@ -5213,6 +6049,66 @@ Réglages → « 🗑 Corbeille » : tout ce qui a été jeté depuis moins de 3
 ### Dans une fenêtre, quel bouton enregistre ?
 
 Le bouton principal dit « Enregistrer » (ou un verbe précis, comme « Créer la liste ») et ferme la fenêtre. « Appliquer » enregistre en laissant la fenêtre ouverte.
+
+### Comment noter mes comptes en ligne pour mes proches (héritage numérique) ?
+
+Réglages → « 🕊️ Préparer l’après » → « 🗝️ Mon héritage numérique » (ou Je veux… « Noter mes comptes en ligne »). Pour chaque compte (messagerie, photos, réseau social, banque en ligne…) : ce que tu souhaites (fermer, garder en mémoire, transmettre à quelqu’un, laisser tel quel), où trouver l’accès et qui prévenir. Il n’y a jamais de case « mot de passe » : si un texte y ressemble, l’app le refuse et propose d’écrire plutôt où le trouver. Tout est chiffré sur cet ordinateur, jamais dans un export, un site ou un colis, et caché en mode consultation ; « 🖨 Imprimer la liste » donne la feuille à remettre.
+
+### Où écrire mes volontés funéraires ?
+
+Réglages → « 🕊️ Préparer l’après » → « 🕊️ Mes volontés funéraires » : inhumation ou crémation, le lieu, la cérémonie, la musique, un texte à lire, qui prévenir, et s’il existe un contrat obsèques (et où il est rangé). La page reste confidentielle et l’app ne la montre jamais d’elle-même ; « 🖨 Imprimer pour un proche » donne la feuille, et un lien mène aux ⚱️ Concessions funéraires d’un dossier de succession.
+
+### Comment préparer mes directives anticipées ?
+
+Réglages → « 🕊️ Préparer l’après » → « 📋 Directives anticipées » : une page guidée pour écrire avec tes mots ce que tu souhaites pour ta fin de vie et nommer ta personne de confiance. « 🖨 Imprimer pour signer » donne la feuille à dater et signer (ton identité s’écrit à la main). L’app ne donne aucun avis médical et n’envoie rien : parles-en avec ton médecin ; le modèle officiel est sur service-public.fr (lien ↗, ouvert dans le navigateur seulement si tu cliques).
+
+### Comment être prévenu quand un passeport ou une carte d’identité va expirer ?
+
+Réglages → « 🕊️ Préparer l’après » → « 🗂️ Papiers importants » : le papier, à qui il est, où il est rangé et sa date d’expiration (jamais de numéro ni de scan). Les papiers expirés ou qui expirent dans les 60 jours (réglable) apparaissent dans le widget « 🗂️ Papiers à renouveler » du Tableau de bord, que le bouton « Mettre le widget au Tableau de bord » ajoute. Rien n’est montré en mode consultation.
+
+### J’ai reçu un courrier m’annonçant un héritage : est-ce une arnaque ?
+
+Réglages → « 🕊️ Préparer l’après » → « 🛡️ Arnaques à l’héritage » : coche ce que dit le courrier (frais à payer d’avance, urgence et secret, argent à l’étranger, notaire introuvable…) et l’app dit s’il faut se méfier. Un vrai héritage ne demande jamais d’argent d’avance ; un vrai généalogiste successoral est mandaté par un notaire et se paie sur l’héritage. Appelle toi-même le notaire, et demande conseil sur cybermalveillance.gouv.fr. Rien n’est envoyé ni gardé.
+
+### Qu’est-ce que le plan 3-2-1 et comment vérifier que mes photos ne sont pas abîmées ?
+
+Réglages → Sauvegarde → « 💾 Plan 3-2-1 et santé des fichiers » : 3 copies, sur 2 supports, dont 1 hors de la maison. L’app compte ce qu’elle sait (sauvegarde automatique, copie hors de l’ordinateur, copie chez un cousin) et tu coches le reste (clé USB, disque externe, copie chez un proche). « Calculer les empreintes » calcule une empreinte SHA-256 de chaque média, par petits paquets (« ⏸ Pause » puis « ▶ Reprendre ») ; la fois suivante, l’app liste les fichiers modifiés ou disparus, avec « ✓ C’est voulu », « ✕ Oublier » et ↶ Annuler.
+
+### Comment noter la valeur de mes bijoux et objets pour l’assurance ?
+
+Trésors → « 🏺 L’inventaire des objets de famille » → section « 💍 Objets de valeur pour l’assurance » : pour chaque objet, la valeur estimée, la date et l’auteur de l’estimation, la référence de la facture ou du certificat et une photo de détail (poinçon, signature). Une estimation de plus de 5 ans (réglable) est marquée « à refaire ». « 🖨 Fiche pour l’assureur » donne la fiche à imprimer. Les valeurs sont chiffrées, jamais dans un export et cachées en mode consultation.
+
+### Comment organiser une fête de famille (mariage, baptême civil, anniversaire) ?
+
+Listes → 🔎 Recherche et organisation → « 🎉 Fêtes de famille » (ou Je veux… « Organiser une fête de famille ») → « ＋ Nouvelle fête » : la sorte de fête, la date, le lieu et qui est fêté. Les invités se choisissent dans l’arbre (« 👪 Ajouter la famille proche » propose les vivants proches en un clic) ou s’écrivent à la main ; pour chacun, la réponse (oui, non, peut-être, sans réponse) et le nombre de personnes. Les tâches de chacun et le budget (prévu, dépensé, reste) sont sur la même page ; « 🍽 Le plan de table des cousins » ouvre le trésor du même nom et « 📖 Le livret de la fête » s’imprime avec l’arbre des personnes fêtées, ou part dans l’atelier de mise en page (📐). Une cousinade reste dans le module 🎉 Cousinades : la fête n’en est qu’un renvoi. Tout reste sur cet ordinateur, jamais en consultation ni en ligne.
+
+### Où tenir un carnet de deuil ?
+
+Listes → 👥 Personnes et familles → « 🕯️ Carnet de deuil » → « ＋ Ouvrir un carnet » : l’app ne le propose jamais d’elle-même. On y garde des souvenirs, les messages reçus (et si on a remercié), et les dates difficiles des douze mois à venir (anniversaire du départ, six mois, son anniversaire, fêtes de l’année, une date à soi). Par défaut, rien ne s’affiche ailleurs ; on peut choisir une petite ligne discrète, sans nom, au Tableau de bord. Des boutons mènent à « 🕯 Démarches après un décès », « 🕯️ Allumer une bougie » et « 🪦 Le carnet de visite au cimetière ». Confidentiel : jamais en consultation, ni dans un export, ni en ligne.
+
+### Comment tenir un journal de grossesse et créer la fiche du bébé ?
+
+Listes → 👥 Personnes et familles → « 🤰 Journal de grossesse » → « ＋ Nouveau journal » : les parents, la date des dernières règles ou la date présumée ; l’app compte les semaines (SA) et le terme, à confirmer avec la sage-femme. On note les semaines, on garde les échographies (dans le journal seulement, jamais dans les médias ni dans un export) et les prénoms envisagés, avec ceux qui reviennent dans l’arbre. Le jour venu, « 👶 Le bébé est né » crée la fiche, vivante et reliée aux parents, en un clic (↶ Annuler possible), puis mène aux trésors « Les premières fois », « La lettre au futur bébé » et « La lettre “tes ancêtres” ». Données de santé : jamais en consultation ni en ligne.
+
+### Comment suivre la taille et le poids des enfants (la toise) ?
+
+Listes → 👥 Personnes et familles → « 📏 La toise des enfants » : l’enfant (sa fiche ou seulement son prénom), la date, la taille et le poids. La courbe se dessine par âge quand la fiche a une date de naissance, et l’app dit « au même âge, son père mesurait… » si l’on a noté les mesures d’enfance des parents. Jamais de comparaison avec une norme ou un percentile : seulement la famille. Ce sont les mêmes mesures que le trésor « 📏 La toise » ; rien n’est montré en consultation.
+
+### Comment garder la trace des plantes et des semences transmises dans la famille ?
+
+Listes → ✨ Trésors de famille → « 🌱 Semences et plantes transmises » → « ＋ Nouvelle plante » : son nom, sa variété, d’où elle vient (une personne, un lieu), comment elle se transmet (graines, bouture, greffe…) et quand la semer ou la récolter. Chaque don (« de qui, à qui, quand ») dessine l’arbre des boutures, à imprimer ou à mettre en page (📐). Le Tableau de bord rappelle ce qu’on sème ce mois-ci. Les arbres plantés pour les naissances et les plantes des villages d’origine restent dans les Trésors, avec un renvoi. En consultation, les vivants ne sont jamais nommés.
+
+### Comment utiliser l’app en classe avec des élèves ?
+
+Listes → 🛠️ Créer et raconter → « 🏫 Mode classe » : un arbre d’exemple imaginaire (familles MAZAUD, LACOMBE, DURAND et VALOMBRE) et des fiches d’activité par niveau (cycle 2, cycle 3, collège) à imprimer ou mettre en page. « 🎒 Le mode élève » se lance avec un code d’enseignant (gardé en empreinte, jamais en clair) : un écran par-dessus l’app, sans aucune personne réelle, sans réseau, sans rien d’autre de l’app ; l’élève répond aux questions, invente sa famille, et « 📤 Rendre mon travail » télécharge un fichier. On n’en sort qu’avec le code. « 📥 Lire les fichiers des élèves » les relit sur l’ordinateur de l’enseignant.
+
+### Comment voir l’âge moyen au mariage ou au décès, génération par génération ?
+
+Graphiques → Statistiques → « La famille en chiffres, génération par génération » (ou Listes → 🛠️ Créer et raconter → « 📊 La famille en chiffres ») : depuis la personne de départ (Sosa 1 par défaut), ses ancêtres ou ses descendants, génération par génération : âge moyen au mariage (hommes, femmes), au premier enfant, au décès, enfants par personne, distance entre lieux de naissance des parents et des enfants. Quand l’app les a déjà, l’espérance de vie de l’Insee et une table de la Human Mortality Database servent de repère ; rien n’est téléchargé. ⤓ CSV, ⤓ SVG, 🖨 et 📐 atelier. Un invité ne voit jamais les vivants.
+
+### Peut-on parcourir l’arbre à la voix, au clavier (audio-guide) ?
+
+Listes → 👥 Personnes et familles → « 🎧 Audio-guide de l’arbre » : clique dans le cadre, puis flèche haut pour les parents, bas pour les enfants, gauche et droite pour les frères et sœurs, C pour le conjoint, Entrée pour lire la fiche, Espace pour répéter, + et − pour la vitesse, Échap pour se taire. La voix est celle de l’ordinateur (rien n’est envoyé) et chaque phrase est aussi lue par les lecteurs d’écran. En consultation, les vivants sont masqués comme partout.
 
 ## Import et export
 

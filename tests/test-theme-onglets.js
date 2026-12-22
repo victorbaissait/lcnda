@@ -2,7 +2,7 @@
 /**
  * 🎨 Réglages → « Thème et couleurs » en onglets (maquette validée docs/design/theme-couleurs-onglets.html), comme « Menus, colonne et listes ».
  *   flock …/browser.lock node tests/test-theme-onglets.js
- *  1. le code : huit onglets, dans l'ordre, chacun ses morceaux ; « Le reste » reçoit ce qui n'a pas d'onglet ;
+ *  1. le code : sept onglets, dans l'ordre (maquette look-navigation-bilan.html), chacun ses morceaux ; « Le reste » reçoit ce qui n'a pas d'onglet ;
  *  2. dans l'app : chaque cadre dans son onglet et dans lui seul ; les boutons du bas sous chaque onglet, sous ses cadres ;
  *     rien ne se perd (un cadre sans onglet, posé avant ou après coup, va dans « Le reste ») ; l'onglet est gardé ;
  *     ← → Début Fin au clavier ; « Chercher un réglage… » ouvre le bon onglet ; les liens vers un réglage précis aussi ;
@@ -18,33 +18,38 @@ let failed = 0, count = 0;
 const t = async (name, fn) => { try { await fn(); count++; console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n ', e && e.stack || e); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-const TABS = ['Thème', 'Cadres', 'Fonds', 'Texte et liens', 'Noms, dates, unités', 'Langue', 'Icône de l’app', 'Le reste'];
+// maquette look-navigation-bilan.html : « Langue » fusionnée avec « Noms, dates, unités » ; « Le reste » vidé (prénom et nom → Menus et colonne › Boutons du haut ;
+// lecteur → Visionneuse et lecteur) : il ne s’affiche que s’il reçoit un cadre sans onglet (ici, l’essai posé plus bas)
+const TABS = ['Thème', 'Cadres', 'Fonds', 'Texte et liens', 'Langue, noms, dates, unités', 'Icône de l’app', 'Le reste'];
+const LNDU = 'Langue, noms, dates, unités';
 // ce que chaque onglet montre (et que les autres cachent)
 const WHERE = {
-    'Thème': ['#lc-theme-follow', 'f:preset', 'f:blue', 'f:cardBackground', '#my-presets > .item-title-row', '#my-presets > .my-presets-manage'],
+    'Thème': ['#lc-theme-follow', 'f:preset', 'f:blue', 'f:cardBackground', '#my-presets > .item-title-row', '#my-presets > .my-presets-manage', '#lnv-theme-extra'],
     'Cadres': ['[data-cadres-app]', '[data-cadres-all]'],
     'Fonds': ['#lc-fond'],
-    'Texte et liens': ['f:fontFamily', 'f:fontScale', '#lc-liens-panel'],
-    'Noms, dates, unités': ['#lc-noms-dates', '#lc-distances', '#lc-accord'],
-    'Langue': ['f:interfaceLanguage', 'f:defaultCalendar'],
+    'Texte et liens': ['#lnv-font', 'f:fontScale', '#lc-liens-panel'], // la police : #lnv-font (une seule police), qui écrit fontFamily (gardé caché dans le formulaire)
+    'Langue, noms, dates, unités': ['f:interfaceLanguage', '#lnv-print-lang', '#lc-noms-dates', 'f:defaultCalendar', '#lc-distances', '#lc-accord'],
     'Icône de l’app': ['#lc-icone-app'],
-    'Le reste': ['f:ownerFirst', 'f:ownerLast', 'f:avSkipSeconds'],
+    'Le reste': ['#essai-sans-onglet'],
 };
+const GONE = ['f:ownerFirst', 'f:ownerLast', 'f:avSkipSeconds', 'f:fontFamily']; // partis ailleurs (ou remplacés par des cases) : sous aucun onglet de Thème et couleurs
 const FOOT = ['#reset-design', '#save-site-defaults', '#apply-site-defaults', '.lc-theme-foot > .ui-presets'];
 
 (async () => {
     /* ═════ 1. le code ═════ */
     const app = read('assets/js/app.js');
-    await t('le code : huit onglets dans l’ordre de la maquette, le reste dans le dernier, les boutons du bas à part', async () => {
+    await t('le code : sept onglets dans l’ordre de la maquette, le reste dans le dernier, les boutons du bas à part', async () => {
         const m = app.match(/look_theme:\[(\['Thème'[\s\S]*?)\],\n\s*look_portraits:/); assert.ok(m, 'REGLAGES_A_PIECES.look_theme en onglets');
-        assert.deepEqual([...m[1].matchAll(/\['([^']+)',\[\[/g)].map(x => x[1]), TABS);
+        assert.deepEqual([...m[1].matchAll(/\['([^']+)',\[/g)].map(x => x[1]), TABS); // « Le reste » : ['Le reste',[],…] (vide : il reçoit ce qui n’a pas d’onglet)
         assert.match(app, /const last=plan\[plan\.length-1\]\[1\];last\.push\(\.\.\.rest/, 'ce qui n’a pas d’onglet va dans « Le reste »');
         assert.match(app, /foot\.className='lc-theme-foot'/);
-        assert.match(app, /look_theme:\['Thème et couleurs','Le thème et tes thèmes, les cadres, les fonds, le texte et les liens, les noms et les dates, la langue, l’icône\. Un onglet par sujet\.'\]/);
+        assert.match(app, /look_theme:\['Thème et couleurs','Le thème, les cadres, les fonds, le texte et les liens, la langue et l’écriture, l’icône\. Un onglet par sujet\. « Le reste » ne s’affiche que s’il reste quelque chose sans onglet\.'\]/);
         assert.ok(!/la langue tout en haut/.test(app), 'plus de langue déplacée tout en haut');
         assert.match(read('assets/css/ui.css'), /\.lc-theme-foot \{/);
         const tsv = read('assets/i18n/src/reglages.tsv');
         for (const k of ['reglages-onglet|Fonds ¦', 'reglages-onglet|Cadres ¦', 'Texte et liens ¦', 'Noms, dates, unités ¦', 'Le thème et tes thèmes, les cadres']) assert.ok(tsv.includes(k), k);
+        const tsv2 = read('assets/i18n/src/look-navigation.tsv');
+        for (const k of ['Langue, noms, dates, unités ¦', 'Le thème, les cadres, les fonds, le texte et les liens, la langue et l’écriture']) assert.ok(tsv2.includes(k), k);
         assert.equal(JSON.parse(read('assets/i18n/en.json'))['reglages-onglet|Fonds'], 'Backgrounds', '« Fonds » (du papier), pas le fonds d’archives');
     });
 
@@ -66,20 +71,21 @@ const FOOT = ['#reset-design', '#save-site-defaults', '#apply-site-defaults', '.
         return Object.fromEntries(sels.map(s => { const el = q(s); return [s, !!el && el.getClientRects().length > 0]; })); }, sels);
     const ALL = Object.values(WHERE).flat();
     try {
-        await t('huit onglets dans l’ordre, noms courts sur une ligne, le nom complet dans la bulle ; la phrase de la page', async () => {
+        await t('sept onglets dans l’ordre, noms courts sur une ligne, le nom complet dans la bulle ; la phrase de la page', async () => {
             await open('');
             const ts = await tabs();
             assert.deepEqual(ts.map(x => x.label), TABS);
             assert.ok(ts.every(x => x.title.length > 8), 'chaque onglet a son nom complet');
             assert.equal(new Set(ts.map(x => x.top)).size, 1, 'une seule ligne');
             assert.ok(ts[0].on, 'le premier, au départ');
-            assert.match(await page.locator('#workspace .page-header p').first().innerText(), /Le thème et tes thèmes, les cadres, les fonds, le texte et les liens, les noms et les dates, la langue, l’icône\. Un onglet par sujet\./);
+            assert.match(await page.locator('#workspace .page-header p').first().innerText(), /Le thème, les cadres, les fonds, le texte et les liens, la langue et l’écriture, l’icône\. Un onglet par sujet\./);
         });
         await t('chaque cadre dans son onglet et dans lui seul (les boutons du bas sous chacun, tout en bas)', async () => {
             for (const label of TABS) {
                 await click(label);
                 const s = await seen([...ALL, ...FOOT]);
                 for (const sel of ALL) assert.equal(s[sel], WHERE[label].includes(sel), `${label} : ${sel} ${WHERE[label].includes(sel) ? 'doit se voir' : 'ne doit pas se voir'}`);
+                const g = await seen(GONE); for (const sel of GONE) assert.equal(g[sel], false, `${label} : ${sel} n’est plus dans Thème et couleurs`);
                 for (const sel of FOOT) assert.equal(s[sel], true, `${label} : ${sel} sous l’onglet`);
                 const r = await page.evaluate(() => { const pg = document.querySelector('#workspace > .page'), foot = pg.querySelector(':scope > .lc-theme-foot');
                     const blocks = [...pg.children].filter(el => el !== foot && !el.matches('.page-header, .reg-a-tabs, .ui-l6') && el.getClientRects().length);
@@ -93,13 +99,12 @@ const FOOT = ['#reset-design', '#save-site-defaults', '#apply-site-defaults', '.
             await click('Fonds'); await page.locator('#lc-fond .lcf-own').scrollIntoViewIfNeeded(); await sleep(700);
             assert.equal(await page.evaluate(() => !!document.querySelector('#lc-fond .lcf-own .ui-color [data-lcf-own]')), true);
         });
-        await t('« Noms, dates, unités » dans l’ordre de la maquette ; « Langue » : la langue puis le calendrier ; « Le reste » : prénom, nom, lecteur', async () => {
-            await click('Noms, dates, unités');
+        await t('« Langue, noms, dates, unités » : noms et dates, distances, accord dans l’ordre de la maquette ; la langue puis le calendrier', async () => {
+            await click(LNDU);
             const y = await page.evaluate(() => ['#lc-noms-dates', '#lc-distances', '#lc-accord'].map(s => document.querySelector(s).getBoundingClientRect().top));
             assert.ok(y[0] < y[1] && y[1] < y[2], y.join(' < '));
             const order = names => page.evaluate(names => names.map(n => { const r = document.querySelector(`#design-form [name="${n}"]`).closest('label').getBoundingClientRect(); return r.top * 10000 + r.left; }), names);
-            await click('Langue'); let o = await order(['interfaceLanguage', 'defaultCalendar']); assert.ok(o[0] < o[1]);
-            await click('Le reste'); o = await order(['ownerFirst', 'ownerLast', 'avSkipSeconds']); assert.ok(o[0] < o[1] && o[1] < o[2]);
+            const o = await order(['interfaceLanguage', 'defaultCalendar']); assert.ok(o[0] < o[1]);
         });
         await t('rien ne se perd : un cadre sans onglet (posé avec la page ou après coup, ou dans « Mes thèmes ») va dans « Le reste »', async () => {
             await click('Thème');
@@ -138,7 +143,7 @@ const FOOT = ['#reset-design', '#save-site-defaults', '#apply-site-defaults', '.
         await t('« Chercher un réglage… » (la colonne) : la page choisie s’ouvre sur l’onglet qui contient le mot', async () => {
             await click('Thème');
             await B.go('maintenance', {maintenanceTab: 'look_portraits'}); await sleep(900);
-            for (const [word, want] of [['style des liens', 'Texte et liens'], ['accord des mots', 'Noms, dates, unités'], ['fond des pages', 'Fonds'], ['dock', 'Icône de l’app']]) {
+            for (const [word, want] of [['style des liens', 'Texte et liens'], ['accord des mots', LNDU], ['fond des pages', 'Fonds'], ['dock', 'Icône de l’app']]) {
                 await page.fill('[data-mt-search]', word); await sleep(250);
                 await page.evaluate(() => { const pg = document.querySelector('#workspace > .page'); if (pg) pg.dataset.essaiAvant = '1'; });
                 await page.locator('[data-side-value="look_theme"]:visible').first().click();
@@ -158,18 +163,18 @@ const FOOT = ['#reset-design', '#save-site-defaults', '#apply-site-defaults', '.
             }
             await open('Thème');
             assert.equal(await page.evaluate(() => window.LCNDA_APP.regAReveal(document.querySelector('#lc-distances [name="cd_unit"]'))), true);
-            await sleep(200); assert.equal((await tabs()).find(x => x.on).label, 'Noms, dates, unités');
+            await sleep(200); assert.equal((await tabs()).find(x => x.on).label, LNDU);
             assert.equal(await page.evaluate(() => window.LCNDA_APP.regAReveal(document.body)), false, 'rien hors des onglets');
         });
         await t('« ↺ Remettre comme au départ » (en bas) marche toujours, et la page revient sur le même onglet', async () => {
-            await open('Langue');
+            await open(LNDU);
             await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('genealogie-design') || '{}'); d.fontScale = '1.2'; localStorage.setItem('genealogie-design', JSON.stringify(d)); });
             await page.evaluate(() => { const pg = document.querySelector('#workspace > .page'); if (pg) pg.dataset.essaiAvant = '1'; });
             await page.click('.lc-theme-foot #reset-design');
             await page.waitForFunction(() => document.querySelector('#workspace > .page:not([data-essai-avant]) .reg-a-tabs'), null, {timeout: 20000}); await sleep(900);
             assert.ok(['1', undefined].includes(await page.evaluate(() => JSON.parse(localStorage.getItem('genealogie-design') || '{}').fontScale)), 'la taille revient comme au départ');
             assert.equal(await page.evaluate(() => document.documentElement.style.fontSize || '100%'), '100%');
-            assert.equal((await tabs()).find(x => x.on).label, 'Langue');
+            assert.equal((await tabs()).find(x => x.on).label, LNDU);
             assert.deepEqual(await seen(FOOT), Object.fromEntries(FOOT.map(s => [s, true])));
         });
         await t('390 px : pas de défilement de côté, la barre d’onglets défile en elle-même ; chaque onglet', async () => {

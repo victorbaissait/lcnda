@@ -583,7 +583,7 @@
         ['Louis MARTIN', 'Nantes', '1848', '1872'], ['Louis MARTIN', 'Paris', '1872', '1930']].map(([person, place, start, end]) => ({person, place, start, end, county: '', country: 'France', what: ''}));
 
     /* ═════════ « Depuis l'app » : petits outils communs ═════════ */
-    const getF = q => A().api('diagram_famille', {...q, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {})}); // + le groupe de personnes et la période communs (heritage-diagram-options.js)
+    const getF = q => A().api('diagram_famille', {...q, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {}), ...(window.LCNDA_EXT?.diagramLiving?.() || {})}); // 👁 vivants=1 : propriétaire seulement (serveur) // + le groupe de personnes et la période communs (heritage-diagram-options.js)
     const PK = (name, o = {}) => (window.LCNDA_PICKER?.pickerField ? window.LCNDA_PICKER.pickerField({name, kind: 'person', ...o}) : '');
     const startId = () => Number(A().state?.bootstrap?.startPersonId) || null;
     const rootField = (label = 'Personne de départ') => `<span class="pk-lab">${esc(label)}</span>${PK('dfa_root', {value: startId()})}`;

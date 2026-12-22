@@ -12,7 +12,7 @@
  *  🖼 « Allure de la liste » (onglet du panneau ✎) : sans cadre (comme avant), un trait fin entre les sections, un cadre autour de chacune,
  *     des cartes espacées avec ombre ; ⚙️ Réglages avancés (épaisseur 0,5 à 8 px, trait simple, dessiné ou ✏️ à moi, couleur, fond, ombre,
  *     coins, espaces, ★ à part, section ouverte / sous la souris, couleur par famille, icônes, taille des titres, 🖌 tout régler en détail) ;
- *     💾 Mes allures (gardées sous un nom) ; ↺ Comme au départ. Même portée que le rangement (pour tous / pour cette sorte). Rien de réglé =
+ *     💾 Mes allures (gardées sous un nom) ; ↺ Remettre comme au départ. Même portée que le rangement (pour tous / pour cette sorte). Rien de réglé =
  *     la liste exactement comme avant. Maquette : docs/design/ranger-liste-cadres.html. Essai : tests/test-ranger-allure.js.
  *  Ce qui est gardé : localStorage « genealogie-diagram-perso-rangement » = {learn, all: {order, hide, fav, look}, kinds: {sorte: {order, hide, fav, look}}, looks: [{name, look}]}
  *     (Réglages par défaut du site : SITE_DEFAULT_KEYS d'app.js et site_defaults_allowed_keys() d'api.php).

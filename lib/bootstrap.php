@@ -99,6 +99,7 @@ require_once __DIR__ . '/faces.php'; // 🏷️ « Qui est qui ? » : empreintes
 require_once __DIR__ . '/question_more.php'; // 🔎 questions en français qui demandent un calcul (parenté, records, moyennes…)
 require_once __DIR__ . '/question_famille.php'; // 🔎 questions en français : mariage (âge, remariage, célibataires) et nombre d'enfants
 require_once __DIR__ . '/question_plus.php'; // 🔎 questions en français : fautes, dates, « moi », négations, OU, parenté élargie, renvois vers les outils
+require_once __DIR__ . '/question_i18n.php'; // 🌐 « Poser une question » en anglais, espagnol, allemand, italien, portugais, polonais, néerlandais : récrite en français
 require_once __DIR__ . '/collections.php';
 require_once __DIR__ . '/heritage.php';
 require_once __DIR__ . '/heritage_tools.php';

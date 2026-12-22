@@ -23,7 +23,9 @@ declare(strict_types=1);
  * exécuté), exécutées pour l'aperçu dans un PHP à part et isolé (lib/website_php.php). site.breakpoints : gardé pour l'éditeur.
  */
 
-require_once __DIR__ . '/website_v5a.php'; // 🌳 site familial complet : pages de personnes, recherche, sitemap, verrou, mentions, langues, actualités, QR (v5a)
+require_once __DIR__ . '/website_v5a.php';
+require_once __DIR__ . '/website_avance_b.php'; // 🌐 version avancée 14-26 : traductions, hors ligne, moteurs, mesure, livre d’or, auteurs, présentation, liens, livre (lib/website_avance_b.php)
+require_once __DIR__ . '/website_avance.php'; // ✨ site avancé (1re moitié) : grille, blocs avancés, thèmes, fil d’Ariane, arbre et frise interactifs, actes, mur, branches, visionneuse, images légères, verrou étendu // 🌳 site familial complet : pages de personnes, recherche, sitemap, verrou, mentions, langues, actualités, QR (v5a)
 
 const SITE_MAX = 20000000;      // octets de JSON
 const SITE_PAGES_MAX = 60;
@@ -41,7 +43,7 @@ const SITE_FILE_KINDS = ['css' => 'css', 'js' => 'js', 'php' => 'php', 'html' =>
 const SITE_IMAGE_DATA = '#^data:image/(png|jpeg|gif|webp|svg\+xml|x-icon|vnd\.microsoft\.icon|avif);base64,[A-Za-z0-9+/=\s]+$#';
 const SITE_IMG_MAX = 1600;
 const SITE_REDACTED = '[nom retiré]';
-const SITE_BLOCK_KINDS = ['menu', 'person', 'tree', 'timeline', 'map', 'chart', 'photos', 'place', 'diagram'];
+const SITE_BLOCK_KINDS = ['menu', 'person', 'tree', 'timeline', 'map', 'chart', 'photos', 'place', 'diagram', 'arbrevif', 'frisevive', 'mur', 'chiffresvifs', 'pdf']; // les 5 derniers : lib/website_avance.php
 const SITE_FROZEN_MAX = 3500000;
 /** 🎬 🎧 Les vidéos et les sons du site (blocs « Vidéo », « Son ») : copiés dans medias/ sans être réencodés ; leurs infos cachées
  *  (GPS, appareil, dates, ID3) retirées par FFmpeg s'il est déjà installé (website_av_clean), sinon tels quels, et l'export le dit */
@@ -343,6 +345,9 @@ function website_check(mixed $data): array
         if (preg_match('/^diagram:(\d{1,9})$/', $k, $m) && is_string($v) && strlen($v) <= SITE_FROZEN_MAX && preg_match('#data-diagram\s*=\s*["\']?' . $m[1] . '\b#', $allHtml)) {
             $svg = website_svg_clean($v, $removed);
             if ($svg !== '') { $frozen[$k] = $svg; }
+        } elseif (preg_match('/^pdf:(\d{1,9}):(\d{1,2})$/', $k, $m) && is_string($v) && strlen($v) <= SITE_FROZEN_MAX && preg_match('#^data:image/(jpeg|png);base64,[A-Za-z0-9+/=]+$#', $v)
+            && preg_match('#data-media\s*=\s*["\']?' . $m[1] . '\b#', $allHtml)) {
+            $frozen[$k] = $v; // ✨ 📜 une page d'un PDF, dessinée par l'app (pdf.js) : le bloc « pdf » (lib/website_avance.php)
         } elseif (preg_match('/^map:\d{1,9}:(person|ancestors):\d{1,2}:[a-z0-9_]{1,30}$/', $k) && is_array($v) && is_string($v['img'] ?? null) && strlen($v['img']) <= SITE_FROZEN_MAX
             && preg_match('#^data:image/(jpeg|png);base64,[A-Za-z0-9+/=]+$#', $v['img'])) {
             $frozen[$k] = ['img' => $v['img'], 'credit' => mb_substr(safe_text($v['credit'] ?? ''), 0, 200), 'w' => max(100, min(2000, (int) ($v['w'] ?? 760))), 'h' => max(80, min(2000, (int) ($v['h'] ?? 460))),
@@ -351,6 +356,8 @@ function website_check(mixed $data): array
     }
     $clean = ['v' => 1, 'pages' => $pages, 'css' => $cssClean, 'js' => website_js_clean($js), 'theme' => $theme, 'settings' => $settings, 'frozen' => $frozen ?: new stdClass(), 'files' => $files, 'breakpoints' => $bps];
     if (isset($data['v5a']) && function_exists('website_v5a_clean')) { $clean['v5a'] = website_v5a_clean($data['v5a'], $removed); } // 🌳 v5a (lib/website_v5a.php)
+    if (isset($data['avb']) && function_exists('website_avb_clean')) { $clean['avb'] = website_avb_clean($data['avb'], $removed, array_column($pages, 'slug')); } // 🌐 version avancée 14-26 (lib/website_avance_b.php)
+    if (isset($data['avA']) && function_exists('website_avA_clean')) { $clean['avA'] = website_avA_clean($data['avA'], $pages); } // ✨ site avancé (lib/website_avance.php)
     $first = ''; $blocks = 0;
     foreach ($pages as $p) {
         if ($first === '' && preg_match('#<h[1-2]\b[^>]*>(.*?)</h[1-2]>#is', $p['html'], $m)) { $first = mb_substr(trim(html_entity_decode(strip_tags($m[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8')), 0, 120); }
@@ -958,6 +965,7 @@ function website_block_html(PDO $pdo, array $a, callable $img, array $ctx = []):
             foreach (array_slice($who, 0, 300, true) as $id => $what) { $li .= '<li><b>' . website_e(website_name($pv['persons'][$id])) . '</b> ' . website_e(website_years($pv['persons'][$id])) . ' <small>' . website_e(implode(', ', array_unique($what))) . '</small></li>'; }
             return '<div class="lc-lieu"><p class="lc-lieu-tete">' . website_e(count($who) . (count($who) > 1 ? ' personnes liées à ' : ' personne liée à ') . trim($pl['name'] . ($pl['county'] ? ' (' . $pl['county'] . ')' : ''))) . '</p><ul>' . $li . '</ul></div>';
     }
+    if (function_exists('website_avA_block') && ($av = website_avA_block($pdo, $a, $img, $ctx)) !== null) { return $av; } // ✨ arbre et frise interactifs, mur, chiffres, PDF
     return '<p class="lc-note">Bloc inconnu.</p>';
 }
 
@@ -1009,7 +1017,7 @@ function website_blocks_css(): string
 .lc-diapo-num{display:block;text-align:center;font-size:.85em;color:#6b625b;margin-top:.3em}
 @media (prefers-reduced-motion:reduce){.lc-diapo-piste{scroll-behavior:auto}}
 @media (max-width:640px){.lc-fiche{flex-direction:column}.lc-map-list,.lc-lieu ul{columns:1}.lc-tree{grid-template-columns:repeat(var(--lc-gens,3),minmax(140px,1fr))}}
-CSS;
+CSS . (function_exists('website_avA_blocks_css') ? "\n" . website_avA_blocks_css() : ''); // ✨ blocs avancés (lib/website_avance.php)
 }
 
 /**
@@ -1295,7 +1303,8 @@ function website_document(array $site, int $idx, string $body, ?string $css, ?st
         . ($css === null ? "<link rel=\"stylesheet\" href=\"css/style.css\">\n" : '<style>' . str_ireplace('</style', '<\/style', $css) . "</style>\n") . $xc . (function_exists('website_v5a_head') ? website_v5a_head($site, $idx) : '') . "</head>\n<body>\n" . $body . "\n";
     if ($js === null) { $h .= ($live ? "<script src=\"js/carte-lcnda.js\" defer></script>\n" : '') . (!empty($extra['slider']) ? "<script src=\"js/diaporama-lcnda.js\" defer></script>\n" : '') . (trim($site['js']) !== '' ? "<script src=\"js/script.js\" defer></script>\n" : ''); }
     else { if ($live) { $h .= '<script>' . website_js_clean(website_live_map_js()) . "</script>\n"; } if (!empty($extra['slider'])) { $h .= '<script>' . website_js_clean(website_slider_js()) . "</script>\n"; } if (trim($js) !== '') { $h .= '<script>' . website_js_clean($js) . "</script>\n"; } }
-    return $h . $xj . "</body>\n</html>\n";
+    $h .= $xj . "</body>\n</html>\n";
+    return function_exists('website_avA_doc') ? website_avA_doc($site, $idx, $h, $js) : $h; // ✨ thème, clair/sombre, fil d’Ariane, plan, visionneuse
 }
 
 /** 🖌 L'attribut data-cadre="bw:5;bc:rouge;br:12" d'un bloc (le cadre choisi dans l'éditeur) : validé par cadre_clean, réécrit
@@ -1330,7 +1339,7 @@ function website_cadres_css(array $site): string
 /** La feuille complète : couleurs et polices, blocs de la généalogie (et leurs cadres), puis celle de la personne */
 function website_full_css(array $site): string
 {
-    return website_theme_css($site['theme']) . "\n" . website_blocks_css() . "\n" . website_cadres_css($site) . "\n/* Ta feuille de styles */\n" . $site['css'];
+    return website_theme_css($site['theme']) . "\n" . website_blocks_css() . "\n" . website_cadres_css($site) . (function_exists('website_avA_css') ? website_avA_css($site) : '') . "\n/* Ta feuille de styles */\n" . $site['css'];
 }
 
 /** Le site enregistré, relu et revérifié (comme à l'enregistrement) */
@@ -1447,6 +1456,7 @@ function website_build(PDO $pdo, array $site, string $mode = 'export'): array
         $files[$name] = $bytes[0]; $sum['images']++; $sum['bytes'] += strlen($bytes[0]);
         return $assets[$file] = $name;
     };
+    if (function_exists('website_avA_wrap_img')) { website_avA_ctx(['lang' => substr((string) ($site['settings']['lang'] ?? 'fr'), 0, 2), 'mode' => $mode]); $img = website_avA_wrap_img($img); } // ✨ quelle image vient de quel média (images légères, visionneuse)
     // les cartes figées (image envoyée par l'app) : réenregistrées, nom fabriqué
     $c = 0;
     $asset = static function (string $data, string $base) use (&$files, &$sum, &$c, $mode): string {
@@ -1491,6 +1501,7 @@ function website_build(PDO $pdo, array $site, string $mode = 'export'): array
         foreach ($pages as $i => $body) { $pages[$i] = website_add_tracks($body, $vtt); }
         foreach ($extra as $p => $c) { if (!isset($imgs[$p]) && preg_match('/\.(html?|php)$/i', (string) $p)) { $extra[$p] = website_add_tracks($c, $vtt); } }
     }
+    if (function_exists('website_avA_pages')) { website_avA_pages($pdo, $site, $pages, $files, $sum, $mode); } // ✨ images légères, légendes, pages verrouillées, plan du site
     foreach ($pages as $i => $body) {
         $slug = $site['pages'][$i]['slug'];
         $x = ['slider' => website_has_slider($body)];
@@ -1513,6 +1524,8 @@ function website_build(PDO $pdo, array $site, string $mode = 'export'): array
         $files['LISEZ-MOI.html'] = $htm;
     }
     if (function_exists('website_v5a_extend') && website_v5a_state()) { website_v5a_extend($pdo, $site, $files, $sum, $img, $mode); } // 🌳 v5a : le site familial complet (lib/website_v5a.php)
+    if (function_exists('website_avb_extend')) { website_avb_extend($pdo, $site, $files, $sum, $img, $mode); } // 🌐 version avancée 14-26 : après le v5a, sur toutes les pages (lib/website_avance_b.php)
+    if (function_exists('website_avA_final')) { website_avA_final($files); } // 🔒 ce qui est parti dans une page chiffrée ne reste pas en clair
     $sum['av_note'] = website_av_note($sum); // (les pages de personnes du v5a peuvent avoir ajouté des vidéos ou des sons)
     return ['files' => $files, 'summary' => $sum, 'extra' => $extra];
 }
@@ -1578,7 +1591,7 @@ function website_render(PDO $pdo, array $q): array
         $a = array_map(static fn($v) => is_scalar($v) ? mb_substr((string) $v, 0, 200) : '', $a);
         $out[] = website_block_html($pdo, $a, $img, $ctx);
     }
-    return ['html' => $out, 'css' => website_blocks_css(), 'live' => SITE_MAP_LIVE]; // les fonds des cartes interactives : [modèle de tuile, mention, zoom maxi]
+    return ['html' => $out, 'css' => website_blocks_css(), 'live' => SITE_MAP_LIVE] + (function_exists('website_avA_render_info') ? ['avA' => website_avA_render_info()] : []); // les fonds des cartes interactives : [modèle de tuile, mention, zoom maxi]
 }
 
 /** GET website_preview / website_export / website_export_check */

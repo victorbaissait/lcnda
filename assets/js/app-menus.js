@@ -138,7 +138,7 @@
         const setP = p => (o.save ? o.save(p) : savePrefs(id, p));
         const states = o.more ? STATES_MORE : STATES, empty = p => !p.order.length && !p.hidden.length && !p.more.length;
         const body = `<div class="lc-hh-dlg order-editor menu-cfg${o.more ? ' menu-cfg-more' : ''}"><p class="muted">${esc(o.intro || T('Pour chaque ligne : « Affiché » ou « Masqué ». Glisse ⠿, ou ↑ / ↓, pour l’ordre. « ⚙ Réorganiser ce menu… » reste toujours en dernier.'))}</p>
-            <div class="lc-hh-dlg-foot"><button type="button" class="button small secondary" data-ui-reset data-menu-reset title="${esc(T('L’ordre et les lignes du menu tels qu’au départ'))}">↺ ${esc(o.reset || T('Revenir au réglage d’origine'))}</button></div>
+            <div class="lc-hh-dlg-foot"><button type="button" class="button small secondary" data-ui-reset data-menu-reset title="${esc(T('L’ordre et les lignes du menu tels qu’au départ'))}">↺ ${esc(o.reset || T('Remettre comme au départ'))}</button></div>
             <div class="order-list block-order-list lc-hh-order menu-cfg-list" data-menu-list></div>
             <p class="muted menu-cfg-note">${esc(o.note ?? T('Une ligne en rouge (Supprimer, Cacher…) reste en rouge où qu’elle soit. Un trait sépare les groupes du menu.'))}</p></div>`;
         const opener = EXT().openDialog, head = o.head || (title ? T('Réorganiser ce menu') + ' — ' + title : T('Réorganiser ce menu')), eyebrow = o.eyebrow || T('MENU D’ACTIONS');

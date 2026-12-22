@@ -12,6 +12,12 @@
  *   - cartons2 : les niveaux de la partie 2 du 📦 Pousse-cartons (≈ 1 820), demandés par app-jeu-cartons2.js au premier passage en partie 2.
  *   - cartons3 : les niveaux de la partie 3 du 📦 Pousse-cartons (≈ 2 450), demandés par app-jeu-cartons3.js au premier passage en partie 3.
  *   - enqModeles : les 362 modèles d'enquête fournis (guerres, métiers, autres), demandés par heritage-enquete-modeles.js.
+ *   - carnets : 📒 Carnets de la vie (calculs, les 25 carnets, le moteur, leurs vues), demandés par app-carnets-vie.js à la première ouverture.
+ *   - musique : 🎵 Ma musique (lecteur, bibliothèque, listes, radio de la famille), demandés par app-musique.js à la première ouverture.
+ *   - inattendues2b : 💡 idées inattendues 2 (lot b), demandées par app-inattendues-2b.js à la première ouverture d'une de ses pages.
+ *   - inattendues3 : 💡 idées inattendues 3, demandées par app-inattendues3.js à la première ouverture d'une de ses pages ou cartes.
+ *   - inattendues2a : 💡 idées inattendues 2 (lot a), demandées par app-inattendues-2a.js à la première ouverture d'une de ses pages (ou au réveil, à l'écran de veille).
+ *   - etalonnage : 🎨 Étalonnage pro (forme d'onde, une seule couleur, étapes, LOG, couleurs passées, rendu film, LUT…), demandé par heritage-studio-av.js à l'ouverture d'un montage.
  *
  *  ⚠️ Un fichier d'un groupe modifié : incrémenter son ?v= ICI (plus dans index.php).
  *  Essai : tests/test-chargement-perf.js (« modules à la demande »).
@@ -45,7 +51,7 @@
             'app-jeu-plateau4-tablut-moteur.js?v=1', 'app-jeu-plateau4-tablut.js?v=1', 'app-jeu-plateau4-xiangqi-moteur.js?v=1', 'app-jeu-plateau4-xiangqi.js?v=1',
             'app-jeu-plateau5-recherche.js?v=1', 'app-jeu-plateau5.js?v=1', 'app-jeu-plateau5-renard-moteur.js?v=1', 'app-jeu-plateau5-renard.js?v=1', 'app-jeu-plateau5-alquerque-moteur.js?v=1', 'app-jeu-plateau5-alquerque.js?v=1', 'app-jeu-plateau5-shogi-moteur.js?v=1', 'app-jeu-plateau5-shogi.js?v=1',
             'app-jeu-mots3-moteur.js?v=1', 'app-jeu-mots3.js?v=1',
-            'app-jeu-des2-moteur.js?v=1', 'app-jeu-des2.js?v=1', 'app-jeu-reflexes-moteur.js?v=1', 'app-jeu-reflexes.js?v=1', 'app-jeu-des3-moteur.js?v=1', 'app-jeu-des3.js?v=1', 'app-jeu-rebus-moteur.js?v=1', 'app-jeu-rebus.js?v=1',
+            'app-jeu-des2-moteur.js?v=1', 'app-jeu-des2.js?v=1', 'app-jeu-reflexes-moteur.js?v=1', 'app-jeu-reflexes.js?v=2', 'app-jeu-des3-moteur.js?v=1', 'app-jeu-des3.js?v=1', 'app-jeu-rebus-moteur.js?v=1', 'app-jeu-rebus.js?v=1',
             'app-jeu-cartes-regles.js?v=3', 'app-jeu-cartes-regles2.js?v=1', 'app-jeu-cartes-regles3.js?v=1', 'app-jeu-cartes-regles4.js?v=1', 'app-jeu-cartes-regles5.js?v=1', 'app-jeu-cartes-regles6.js?v=1', 'app-jeu-cartes-regles6b.js?v=1', 'app-jeu-cartes-regles6c.js?v=1', 'app-jeu-cartes.js?v=5', 'app-jeu-cartes2.js?v=1', 'app-jeu-cartes3.js?v=1', 'app-jeu-cartes4.js?v=1', 'app-jeu-cartes5.js?v=1', 'app-jeu-cartes6.js?v=1',
             'app-jeu-cousinade-moteur.js?v=1', 'app-jeu-cousinade.js?v=1', 'app-jeu-cousinade-tricheur-moteur.js?v=1', 'app-jeu-cousinade-tricheur.js?v=1',
             'app-jeu-papiers-moteur.js?v=1', 'app-jeu-papiers.js?v=1',
@@ -56,7 +62,19 @@
         // 📦 les 2 450 niveaux de la partie 3 du Pousse-cartons : au premier passage en partie 3 (app-jeu-cartons3.js : ensure())
         cartons3: ['app-jeu-cartons3-niveaux.js?v=3'],
         // 🗂 les 362 modèles d'enquête fournis (≈ 200 Ko), demandés par heritage-enquete-modeles.js à l'ouverture du choix d'un modèle
-        enqModeles: ['enquete-modeles-data-guerres.js?v=1', 'enquete-modeles-data-metiers.js?v=1', 'enquete-modeles-data-autres.js?v=1']
+        enqModeles: ['enquete-modeles-data-guerres.js?v=1', 'enquete-modeles-data-metiers.js?v=1', 'enquete-modeles-data-autres.js?v=1'],
+        // 📒 Carnets de la vie : le moteur, les 25 carnets et leurs vues, à la première ouverture (app-carnets-vie.js : ensure())
+        carnets: ['app-carnets-vie-core.js?v=1', 'heritage-carnets-vie-defs.js?v=1', 'heritage-carnets-vie.js?v=1', 'heritage-carnets-vie-b.js?v=1'],
+        // 🎵 Ma musique : le lecteur (Web Audio, fondu, égaliseur), la bibliothèque, les listes, la radio de la famille (app-musique.js : ensure())
+        musique: ['app-musique-core.js?v=1', 'heritage-musique-lecteur.js?v=1', 'heritage-musique.js?v=1', 'heritage-musique-b.js?v=1'],
+        // 💡 Idées inattendues 2 (lot b) : étiquettes QR, balade, jeu de piste, 360°, cousinade, arbre 3D, air fredonné, presse (app-inattendues-2b.js : ensure())
+        inattendues2b: ['app-inattendues-2b-core.js?v=1', 'heritage-inattendues-2b-terrain.js?v=1', 'heritage-inattendues-2b-fete.js?v=1', 'heritage-inattendues-2b-plus.js?v=1'],
+        // 💡 Idées inattendues 3 : urgence mémoire, ma vie, livre audio, guide matricule, mes chiffres, défi, médailles, concours, sauvegarde réseau (app-inattendues3.js : ensure())
+        inattendues3: ['heritage-inattendues3.js?v=1', 'heritage-inattendues3-b.js?v=1'],
+        // 💡 Idées inattendues 2 (lot a) : vidéothèque, liseuse, répondeur, wiki, roman, messages, mbox, signets, réveil, écran de veille (app-inattendues-2a.js : ensure())
+        inattendues2a: ['app-inattendues-2a-core.js?v=1', 'heritage-inattendues-2a.js?v=1', 'heritage-inattendues-2a-b.js?v=1'],
+        // 🎨 Étalonnage pro du montage vidéo : les calculs et l'écran, à la première ouverture d'un montage (heritage-studio-av.js : openVideo, recordMontage)
+        etalonnage: ['app-etalonnage-engine.js?v=1', 'heritage-etalonnage-pro.js?v=1']
     };
     var base = (function () { var s = document.currentScript && document.currentScript.src; return s ? s.replace(/[^/]*$/, '') : 'assets/js/'; })();
     var files = {}, groups = {};

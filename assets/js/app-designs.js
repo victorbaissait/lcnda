@@ -286,6 +286,8 @@
             const d = G.a2; a['data-lc-density'] = d.v; v['--lc-sp'] = String(d.sp / 100); v['--lc-rowh'] = `${d.rowh}px`;
             if (d.auto) a['data-lc-dauto'] = '1';
         }
+        // ↕ une densité par page (app-look-nav.js, genealogie-look-plus.dens) : seulement sur la vraie page, pas dans les aperçus
+        try { const pd = G === current ? window.LCNDA_EXT?.lookNav?.pageDensity?.() : null; if (pd) { a['data-lc-density'] = pd.v; v['--lc-sp'] = String(pd.sp / 100); v['--lc-rowh'] = `${pd.rowh}px`; } } catch (_) {}
         if (isOn(G, 'a3')) {
             const d = G.a3, b = B('a3'); a['data-lc-icons'] = d.v; v['--lc-ic'] = `${d.ic}px`; v['--lc-icw'] = String(d.icw);
             if (!d.red) a['data-lc-icred'] = 'off';
@@ -451,10 +453,11 @@
         const doc = docRef || root.ownerDocument || document;
         const els = new Set();
         const pick = sel => { try { if (root.matches?.(sel)) els.add(root); root.querySelectorAll(sel).forEach(el => els.add(el)); } catch (_) {} };
-        pick(ACT_SEL); if (mode !== 'deux') pick(RUB_SEL);
+        const icPlaces = !docRef && !!window.LCNDA_EXT?.lookNav?.icPlaces?.();
+        pick(ACT_SEL); if (mode !== 'deux' || icPlaces) pick(RUB_SEL);
         els.forEach(el => {
             if (el.closest('input, textarea, select, [contenteditable], .lcd-keep, [data-lc-ic-off]')) return;
-            if (mode === 'deux' && el.closest(RUB_SEL) && !el.matches(ACT_SEL)) return;
+            if (mode === 'deux' && !icPlaces && el.closest(RUB_SEL) && !el.matches(ACT_SEL)) return;
             const walker = doc.createTreeWalker(el, 4);
             let t = walker.nextNode(), seen = 0;
             while (t && seen < 2) {
@@ -466,11 +469,12 @@
                     const m = txt.match(GLYPH_RE);
                     if (m) {
                         const g = GLYPH_MAP.get(m[2]);
-                        const svg = mode !== 'avant' && !!SV[g.n];
+                        // ✏️ un style par endroit (app-look-nav.js) : le dessin est toujours posé (caché quand l’endroit garde l’émoji)
+                        const svg = !!SV[g.n] && (mode === 'trait' || (mode === 'deux' && el.matches(ACT_SEL))), svgAll = !!SV[g.n] && (svg || icPlaces);
                         const vs = m[0].endsWith('\uFE0F') ? '\uFE0F' : '';
                         const span = doc.createElement('span');
                         span.className = `lc-ic is-${g.n} ${svg ? 'is-svg' : 'is-emo'}`;
-                        span.innerHTML = `<span class="lc-ic-e">${esc(m[2] + vs)}</span>${svg ? svgOf(g.n) : ''}`;
+                        span.innerHTML = `<span class="lc-ic-e">${esc(m[2] + vs)}</span>${svgAll ? svgOf(g.n) : ''}`;
                         t.nodeValue = txt.slice(m[0].length);
                         parent.insertBefore(span, t);
                         if (m[1]) parent.insertBefore(doc.createTextNode(m[1]), span);
@@ -636,10 +640,11 @@
         everDecorated = true;
         if (!root) return;
         const iconsOn = isOn(G, 'a3');
-        const want = iconsOn ? G.a3.v : '';
         const doc = root.ownerDocument || document;
-        if ((icMode.get(doc) || '') !== want) { unwrapIcons(root); icMode.set(doc, want); }
-        if (want) wrapIcons(root, want, doc);
+        const places = doc === document && window.LCNDA_EXT?.lookNav?.icPlaces?.() || ''; // ✏️ un style par endroit : les icônes sont posées même sans A3
+        const want = iconsOn ? G.a3.v : places ? 'avant' : '';
+        if ((icMode.get(doc) || '') !== want + places) { unwrapIcons(root); icMode.set(doc, want + places); }
+        if (want) wrapIcons(root, want, doc === document ? null : doc);
         rowAvatars(root, isOn(G, 'a8') && G.a8.av, ctx.people || A().state?.people);
         treeCards(root, G);
         toastSeconds(root, isOn(G, 'a7') && !G.a7.bar);
@@ -648,7 +653,7 @@
     // sur la page : un seul passage par image, seulement quand un réglage le demande
     let queued = false, mo = null, busy = false, everDecorated = false;
     // ⏱ la page n'est relue (décorations à enlever) que si elle a déjà été décorée : avant, toute la page à chaque image (≈ 0,4 s à l'ouverture)
-    const needsWork = G => isOn(G, 'a3') || (isOn(G, 'a8') && G.a8.av) || a5Live(G) || (isOn(G, 'a7') && !G.a7.bar)
+    const needsWork = G => isOn(G, 'a3') || !!window.LCNDA_EXT?.lookNav?.icPlaces?.() || (isOn(G, 'a8') && G.a8.av) || a5Live(G) || (isOn(G, 'a7') && !G.a7.bar)
         || (everDecorated && document.querySelector('.lc-ic, .lc-row-av, .lc-tree-sosa, .lc-toast-s, [data-lc-title]'));
     function scheduleDecorate() {
         if (queued || typeof requestAnimationFrame !== 'function') return; queued = true;
@@ -1083,7 +1088,7 @@
         const st = A().state; if (st && token !== st.workspaceToken) return;
         const ws = document.getElementById('workspace'); if (!ws) return;
         const G = cur(), opened = openSet();
-        ws.innerHTML = `<section class="page lcd-page"><header class="page-header"><div><span class="eyebrow">RÉGLAGES</span><h2>🎨 Designs au choix</h2><p>Le style général des éléments de l’app (traits, coins, ombres) ; les mouvements se règlent dans Accessibilité → « 🎞 Mouvement » (la forme de l’en-tête des fiches se règle dans Fiches personnes et animaux, les boutons dans Notifications et boutons ; les listes, les icônes et la densité dans Menus, colonne et listes). Pour chacun, tu cliques sur la grande carte que tu préfères, puis tu peux affiner en dessous ; l’aperçu montre de vrais écrans de l’app avec tes données. Tant que tu ne touches à rien, tout reste comme avant.</p></div><div class="page-actions"><button type="button" class="button secondary" data-lcd-reset="all">↺ Remettre comme au départ</button><button type="button" class="button secondary" data-lcd-apparence>🎨 Apparence →</button></div></header>
+        ws.innerHTML = `<section class="page lcd-page"><header class="page-header"><div><span class="eyebrow">RÉGLAGES</span><h2>🎨 Designs au choix</h2><p>Le style général des éléments de l’app (traits, coins, ombres) ; les mouvements se règlent dans Accessibilité → « 🎞 Mouvement » (la forme de l’en-tête des fiches se règle dans Fiches personnes et animaux ; les boutons, les interrupteurs, les listes, les icônes et la densité dans Formes et tailles). Pour chacun, tu cliques sur la grande carte que tu préfères, puis tu peux affiner en dessous ; l’aperçu montre de vrais écrans de l’app avec tes données. Tant que tu ne touches à rien, tout reste comme avant.</p></div><div class="page-actions"><button type="button" class="button secondary" data-lcd-reset="all">↺ Remettre comme au départ</button><button type="button" class="button secondary" data-lcd-apparence>🎨 Apparence →</button></div></header>
             ${tocHtml(G)}
             <div class="lcd-secs">${PAGE_IDS.map(id => sectionShell(id, opened.has(id))).join('')}</div></section>`;
         const box = ws.querySelector('.lcd-page');
@@ -1177,7 +1182,7 @@
         if (!host) return;
         host.innerHTML = '<div class="lcd-merged"><div data-lcd-a4-part></div><div data-lcd-a1-part></div></div>';
         embedFrame(host.querySelector('[data-lcd-a4-part]'), 'a4', 'Forme de l’en-tête', 'Le haut de la fiche. Les traits, les ombres et les coins de la fiche se règlent juste en dessous');
-        embedFrame(host.querySelector('[data-lcd-a1-part]'), 'a1', 'Style des fiches', 'Les traits, les ombres et les coins des fiches (personnes et animaux) seulement : le reste de l’app ne change pas. La colonne de gauche a les siens (Menus, colonne et listes → Colonne)');
+        embedFrame(host.querySelector('[data-lcd-a1-part]'), 'a1', 'Style des fiches', 'Les traits, les ombres et les coins des fiches (personnes et animaux) seulement : le reste de l’app ne change pas. La colonne de gauche a les siens (Menus et colonne → Colonne)');
     };
     /** le cadre « Boutons » (A6) à la fin de Réglages → Notifications et boutons */
     ext.designsA2Frame = host => embedFrame(host, 'a2', 'Densité', 'L’espace dans et entre les blocs, la hauteur des lignes de liste, la marge des boutons. Une colonne de gauche réglée « Compacte » (onglet Colonne) garde sa propre taille : les deux ne s’additionnent pas');
@@ -1192,7 +1197,7 @@
     const goDesigns = () => { const st = A().state; if (st) st.maintenanceTab = 'design_sheets'; A().setModule?.('maintenance'); };
     function apparenceNoteHtml(G) {
         const on = isOn(G, 'a1') ? `<small class="lcd-link-on">${esc(i18n(isModified(G, 'a1') ? 'Style des fiches : {name} (retouché).' : 'Style des fiches : {name}.', {name: i18n(V('a1', G.a1.v).t)}))}</small>` : '';
-        return `<div class="ui-notice ui-notice-info lcd-link" id="lcd-apparence-link"><span class="ui-notice-ic" aria-hidden="true">ℹ️</span><span>La forme des éléments est rangée là où on s’en sert : <button type="button" class="link-button" data-lcd-go-designs>🎨 le style des fiches</button> (traits, coins, ombres) dans Fiches personnes et animaux ; la colonne, la densité, les icônes et les listes dans Menus, colonne et listes ; les boutons dans Notifications et boutons ; les mouvements dans Accessibilité. La police, la taille et les couleurs se règlent ici. ${on}</span></div>`;
+        return `<div class="ui-notice ui-notice-info lcd-link" id="lcd-apparence-link"><span class="ui-notice-ic" aria-hidden="true">ℹ️</span><span>La forme des éléments est rangée là où on s’en sert : <button type="button" class="link-button" data-lcd-go-designs>🎨 le style des fiches</button> (traits, coins, ombres) dans Fiches personnes et animaux ; la colonne dans Menus et colonne ; la densité, les icônes, les listes, les boutons et les interrupteurs dans Formes et tailles ; les mouvements dans Accessibilité. La police, la taille et les couleurs se règlent ici. ${on}</span></div>`;
     }
     ext.afterDesign = ext.afterDesign || [];
     ext.afterDesign.push(() => {
@@ -1203,7 +1208,7 @@
     });
     // A6 Boutons : à la fin de « Notifications et boutons » (juste après les messages), dans les deux présentations des Réglages
     ext.afterDesign.push(() => {
-        const st = A().state; if (!['design', 'look_msgs'].includes(st?.maintenanceTab)) return;
+        const st = A().state; if (!['design', 'look_msgs', 'look_formes'].includes(st?.maintenanceTab)) return; // 🔘 « Formes et tailles » (présentation A)
         const tp = document.querySelector('#workspace .toast-prefs'); if (!tp || document.getElementById('lc-a6-host')) return;
         tp.insertAdjacentHTML('afterend', '<section class="person-block-config lc-a6-host" id="lc-a6-host"><header><span class="eyebrow">BOUTONS</span><h3>Forme des boutons</h3><p>Les boutons secondaires de toute l’app (Annuler, Modifier, ＋ Ajouter…) ; le bouton principal reste plein, à la couleur principale.</p></header><div data-a6-host></div></section>');
         ext.designsA6Frame(document.querySelector('#lc-a6-host [data-a6-host]'));
@@ -1214,7 +1219,7 @@
     const applyToggles = () => { if (togglesMode() === 'check') document.documentElement.dataset.toggles = 'check'; else delete document.documentElement.dataset.toggles; };
     applyToggles();
     ext.afterDesign.push(() => {
-        const st = A().state; if (!['design', 'look_msgs'].includes(st?.maintenanceTab)) return;
+        const st = A().state; if (!['design', 'look_msgs', 'look_formes'].includes(st?.maintenanceTab)) return; // 🔘 « Formes et tailles » (présentation A)
         const at = document.getElementById('lc-a6-host') || document.querySelector('#workspace .toast-prefs'); if (!at || document.getElementById('lc-k16-host')) return;
         const t = (k, v) => (window.LCNDA_I18N?.t ? window.LCNDA_I18N.t(k, v) : k), mode = togglesMode();
         at.insertAdjacentHTML('afterend', `<section class="person-block-config lc-k16-host" id="lc-k16-host"><header><span class="eyebrow">${esc(t('INTERRUPTEURS'))}</span><h3>${esc(t('Réglages qui agissent tout de suite'))}</h3><p>${esc(t('Ils sont montrés comme des interrupteurs ; tu peux préférer des cases à cocher partout. Rien d’autre ne change.'))}</p></header>
@@ -1224,7 +1229,7 @@
     });
     // A8 Listes : dans « Menus, colonne et listes » (onglet Listes), dans les deux présentations des Réglages
     ext.afterDesign.push(() => {
-        const st = A().state; if (!['design', 'nav_menus'].includes(st?.maintenanceTab) || document.getElementById('lc-a8-host')) return;
+        const st = A().state; if (!['design', 'nav_menus', 'look_formes'].includes(st?.maintenanceTab) || document.getElementById('lc-a8-host')) return; // 🔘 « Formes et tailles » (présentation A)
         const at = document.querySelector('#workspace #lc-topbar-buttons') || document.querySelector('#workspace .design-order-grid') || document.querySelector('#workspace > .page > :last-child'); if (!at) return; // après « Boutons en haut à droite » (qui suit l'ordre du menu)
         at.insertAdjacentHTML('afterend', '<section class="person-block-config lc-a8-host" id="lc-a8-host"><header><span class="eyebrow">LISTES</span><h3>Forme des listes</h3><p>Comment se séparent les lignes des listes, de la colonne des personnes et des tableaux.</p></header><div data-a8-host></div></section>'
             + '<section class="person-block-config lc-a3-host" id="lc-a3-host"><header><span class="eyebrow">ICÔNES</span><h3>Icônes</h3><p>Émojis, traits, pictogrammes… les petits dessins des boutons, des barres d’outils et des rubriques.</p></header><div data-a3-host></div></section>'

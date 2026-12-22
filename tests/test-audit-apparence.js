@@ -99,13 +99,15 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             let l = await look(p); assert.equal(l.bg, '#e8f6ed', 'Preset'); assert.equal(l.blue, '#315f9f', 'couleur principale reprise du thème');
             assert.equal((await p.locator('.ui-ph-saved').innerText()).trim(), '✓ Enregistré');
             await set(p, 'blue', '#aa3300'); await set(p, 'fontScale', '1.25'); await set(p, 'fontFamily', 'georgia'); await set(p, 'cardBackground', 'archive');
-            await p.locator('.reg-a-tabs [data-reg-a-tab]', {hasText: 'Le reste'}).first().click(); /* le prénom et le nom affichés : onglet « Le reste » */ await p.fill('#design-form [name="ownerFirst"]', 'Jean<b>x</b>'); await p.waitForTimeout(900);
+            /* le prénom et le nom affichés : Menus et colonne › « Boutons du haut » (maquette look-navigation-bilan.html ; avant : Thème et couleurs › « Le reste ») */
+            await go(p, '#maintenance/nav_menus', 2500); await p.locator('.reg-a-tabs [data-reg-a-tab]', {hasText: 'Boutons du haut'}).first().click(); await p.fill('#design-form [name="ownerFirst"]', 'Jean<b>x</b>'); await p.waitForTimeout(900);
             await p.fill('#design-form [name="ownerLast"]', 'dupont'); await p.waitForTimeout(1200);
             l = await look(p);
             assert.equal(l.blue, '#aa3300'); assert.equal(l.size, '125%'); assert.match(l.font, /georgia/); assert.equal(l.card, '#fff7e5');
             assert.equal(l.first, 'Jean<b>x</b>', 'écrit comme texte'); assert.equal(l.last, 'dupont'); assert.equal(l.title, 'Généalogie Dupont');
             await p.waitForTimeout(2000); await p.reload({waitUntil: 'load'}); await p.waitForTimeout(2500);
             assert.deepEqual(await look(p), l, 'gardé après rechargement');
+            await go(p, '#maintenance/look_theme', 2500); // « ↺ Remettre comme au départ » : en bas de Thème et couleurs
             await p.click('#reset-design'); await p.waitForTimeout(1500);
             l = await look(p); assert.equal(l.blue, start.blue); assert.equal(l.size, '100%'); assert.equal(l.first, 'MA'); assert.equal(l.title, start.title);
             await p.waitForSelector('.toast:has-text("remis comme au départ")', {timeout: 5000});
@@ -114,8 +116,8 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
         await t('« ↶ Annuler » tient même quand l’écran met du temps à se redessiner', async () => {
             const slow = {on: false};
             const p = await open({slowRedraw: slow});
-            await go(p, '#maintenance/look_theme', 2500);
-            await p.locator('.reg-a-tabs [data-reg-a-tab]', {hasText: 'Le reste'}).first().click(); /* le prénom et le nom affichés : onglet « Le reste » */ await p.fill('#design-form [name="ownerLast"]', 'Martin'); await p.waitForTimeout(1500);
+            await go(p, '#maintenance/nav_menus', 2500);
+            await p.locator('.reg-a-tabs [data-reg-a-tab]', {hasText: 'Boutons du haut'}).first().click(); /* le prénom et le nom affichés : Menus et colonne › « Boutons du haut » (maquette look-navigation-bilan.html ; avant : Thème et couleurs › « Le reste ») */ await p.fill('#design-form [name="ownerLast"]', 'Martin'); await p.waitForTimeout(1500);
             assert.equal((await stored(p)).ownerLast, 'Martin');
             slow.on = true;
             await p.locator('.toast button:has-text("Annuler")').last().click();

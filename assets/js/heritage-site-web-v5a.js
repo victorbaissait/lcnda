@@ -135,7 +135,8 @@
             onOpen: d => {
                 d.classList.add('sw5-dlg'); const f = d.querySelector('form');
                 if (fav) d.querySelector('[data-sw5-fav]').appendChild(fav);
-                const pwBox = () => { d.querySelector('[data-sw5-pw]').hidden = !(f.elements.lock.checked && f.elements.people.checked); };
+                const hasLocked = () => (ed.site.avA?.locked || []).length > 0; // ✨ des pages écrites à la main verrouillées (heritage-site-web-avance.js)
+                const pwBox = () => { d.querySelector('[data-sw5-pw]').hidden = !(f.elements.lock.checked && (f.elements.people.checked || hasLocked())); };
                 pwBox(); paintQr(d); f.addEventListener('change', () => { pwBox(); paintQr(d); }); f.elements.url.addEventListener('input', () => paintQr(d));
                 d.querySelector('[data-sw5-ogimg]').addEventListener('click', async () => { const m = await ext.pickImage?.({eyebrow: i18n('MON SITE WEB'), title: i18n('Image de partage (Open Graph)'), filters: false}); if (!m?.filename) return; v.ogImage = m.filename; d.querySelector('[data-sw5-ogname]').textContent = m.filename; d.querySelector('[data-sw5-ogx]').hidden = false; });
                 d.querySelector('[data-sw5-ogx]').addEventListener('click', e => { v.ogImage = ''; d.querySelector('[data-sw5-ogname]').textContent = i18n('aucune'); e.target.hidden = true; });
@@ -154,7 +155,7 @@
                 d.querySelector('[data-sw5-check]').addEventListener('click', async () => { if (!await ready()) return; out.textContent = i18n('Je vérifie…');
                     try { const r = await A().api('website_v5a', {}, {method: 'POST', body: {id: ed.id, mode: 'check'}}); out.innerHTML = summaryHtml(r.summary); ext.siteV5a.lastCheck = r; } catch (e) { out.textContent = e.message; } });
                 d.querySelector('[data-sw5-zip]').addEventListener('click', async () => {
-                    const lock = f.elements.lock.checked && f.elements.people.checked, pw = f.elements.pw.value;
+                    const lock = f.elements.lock.checked && (f.elements.people.checked || hasLocked()), pw = f.elements.pw.value;
                     if (lock && pw.length < 8) return UI().fail?.(f.elements.pw, i18n('⛔ 8 caractères au moins.'));
                     if (lock && pw !== f.elements.pw2.value) return UI().fail?.(f.elements.pw2, i18n('⛔ Les deux mots de passe ne sont pas les mêmes.'));
                     if (!await ready()) return; out.textContent = i18n('Je fabrique le site…');

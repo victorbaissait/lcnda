@@ -202,7 +202,7 @@
     reg({id: 'citation', icon: '💬', label: 'Une citation de la famille', tip: 'Une citation de la famille : une phrase par jour, tirée de tes récits et de tes lettres (personnes décédées seulement)', group: 'Découvrir', pop: true,
         go: a => { let items = [], i = 0, cfg = false;
             const p = pop(a, {title: `💬 ${esc(T('Citation de famille'))}`, wide: true, cls: 'lc-cs-cit', body: loading(),
-                foot: `<button type="button" class="link-button" data-cs-ci-next>↻ ${esc(T('Une autre'))}</button><button type="button" class="link-button" data-cs-ci-src>↗ ${esc(T('La source'))}</button><button type="button" class="link-button" data-cs-ci-cfg>⚙ ${esc(T('Où chercher'))}</button>`});
+                foot: `<button type="button" class="link-button" data-cs-ci-next>↻ ${esc(T('Une autre'))}</button><button type="button" class="link-button" data-cs-ci-src>↗ ${esc(T('La source'))}</button><button type="button" class="link-button" data-cs-ci-cfg>⚙️ ${esc(T('Où chercher'))}</button>`});
             const draw = () => {
                 if (cfg) { const on = citSrc(); p.set(`<p>${esc(T('Où chercher les citations :'))}</p>${CIT_SRC.map(([k, l]) => `<label class="lc-cr-check"><input type="checkbox" data-cs-ci-k="${k}" ${on.includes(k) ? 'checked' : ''} ${readOnly() ? 'disabled' : ''}> ${esc(T(l))}</label>`).join('')}<p class="lc-cr-note">${esc(T('Jamais un vivant ni une fiche confidentielle.'))}</p>`); return; }
                 const it = items[i];

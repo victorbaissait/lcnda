@@ -117,7 +117,7 @@ async function scripts() {
         const wf = src('.github/workflows/metros-monde.yml');
         assert.match(wf, /workflow_dispatch:/); assert.match(wf, /if: github\.event_name != 'push'/, 'l’envoi ne fait que l’enregistrer'); assert.match(wf, /paths: \['\.github\/workflows\/metros-monde\.yml'\]/);
         assert.match(wf, /telech-u-metros/); assert.ok(!/schedule:/.test(wf), 'jamais lancé tout seul');
-        assert.match(src('lib/grands_packs.php'), /'u' => 'telech-u-metros'/); assert.match(src('lib/grands_packs_route.php'), /t\[kluvw\]/);
+        assert.match(src('lib/grands_packs.php'), /'u' => 'telech-u-metros'/); assert.match(src('lib/grands_packs_route.php'), /t\[kluvwy\]/);
         assert.match(src('index.php'), /<script src="assets\/js\/heritage-metros\.js\?v=\d+" defer><\/script>/); assert.match(src('index.php'), /assets\/css\/metros\.css\?v=\d+/);
         for (const l of ['en', 'es', 'de', 'it', 'pt', 'pl', 'nl']) { const d = JSON.parse(src(`assets/i18n/${l}.json`)); for (const k of ['Stations de métro, arrêts de tram et gares (téléchargés)', 'Télécharger {w} (≈ {s})', '🚇 Un vrai réseau (métro, tram) d’une ville téléchargée…', 'Pendant sa vie, près de {p} :']) assert.ok(d[k], `${l} : ${k}`); }
     });

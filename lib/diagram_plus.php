@@ -31,7 +31,7 @@ function dpl_privacy(PDO $pdo, bool $share): array
 {
     static $hidden = null;
     $hidden ??= df_hidden_people($pdo);
-    $kiosk = function_exists('kiosk_state') && !empty(kiosk_state()['on']);
+    $kiosk = (function_exists('kiosk_state') && !empty(kiosk_state()['on'])) || (function_exists('lan_device') && lan_device() !== null); // 🔒 consultation ou invité du réseau
     return [$hidden, $share || $kiosk];
 }
 

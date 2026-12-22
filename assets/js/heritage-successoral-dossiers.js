@@ -352,9 +352,10 @@
             if (b.matches('[data-succ-move]')) { const [g, id] = b.dataset.succMove.split(':'); const base = (IDX.data?.bases || []).find(x => x.id === g); const c = base?.cases.find(x => x.id === Number(id)); if (!base?.active) return openElsewhere(g, c, 'move'); return moveDialog(c); }
         });
     }
-    /** « Changer ce réglage » (avertissement des fiches confidentielles) : Réglages → Apparence, la ligne du réglage montrée */
+    /** « Changer ce réglage » (avertissement des fiches confidentielles) : Réglages → Menus et colonne → Écrans montrés (« Comme avant » : Apparence), la ligne du réglage montrée */
     async function openSetting(which = 'private') {
-        const st = A().state; st.maintenanceTab = 'design'; await A().setModule('maintenance');
+        // présentation A (« Nouvelle ») : ces réglages suivent « 🧭 Usage de l’app », dans Menus et colonne → Écrans montrés
+        const st = A().state, regA = !!A().reglagesA?.(); st.maintenanceTab = regA ? 'nav_menus' : 'design'; if (regA) st.regATab = {...(st.regATab || {}), nav_menus: 'Écrans montrés'}; await A().setModule('maintenance');
         for (let i = 0; i < 60; i++) {
             const el = document.getElementById(which === 'private' ? 'succ-set-private' : String(which).startsWith('sp2-') ? which : 'succ-reglages'); // « sp2-… » : un outil de plus
             if (el) { A().regAReveal?.(el); el.scrollIntoView({behavior: 'smooth', block: 'center'}); el.classList.add('succ-flash'); /* (présentation A : l’onglet qui le contient) */ setTimeout(() => el.classList.remove('succ-flash'), 2400); el.querySelector('input')?.focus({preventScroll: true}); return; }

@@ -93,7 +93,9 @@
     const authorsTxt = list => list.length > 3 ? nameUp(list[0]) + ' et al.' : list.map(nameUp).join(', ').replace(/, ([^,]*)$/, ' et $1');
     const firstAuthor = i => { const c = creatorsOf(i)[0]; return c ? [c.last, c.first].filter(Boolean).join(' ') : ''; };
     /** Référence complète (texte, avec *italique* pour les titres d'ouvrages) */
-    function cite(i, html = true) {
+    /** 🎨 le style choisi pour le projet (ISO 690, Chicago, APA : heritage-research-plus.js) ; sinon la référence à la française ci-dessous */
+    function cite(i, html = true) { const alt = ext.atelierCiteAs?.(i, html); return alt != null ? alt : citeFr(i, html); }
+    function citeFr(i, html = true) {
         const md = html === 'md'; if (md) html = false;
         const d = i.data || {}, it = t => t ? (html ? `<i>${esc(t)}</i>` : md ? `*${t}*` : t) : '', tx = t => t ? (html ? esc(t) : t) : '';
         const auth = authorsTxt(creatorsOf(i, ['auteur', 'graveur', 'photographe', 'illustrateur', 'autre']));
@@ -201,6 +203,9 @@
         });
     }
     ext.atelierRefs = {toBibtex, toRis}; // pour les essais (aller-retour .bib / .ris : tests/test-imports-exports-3b.js)
+    /** 📚 la suite de l'Atelier (heritage-research-plus.js) : ce qu'il lui faut de l'intérieur, sans rien recopier */
+    ext.atelierCore = {P: () => P, st, live, kids, descendants, pathOf, folderOptions: sel => folderOptions(sel), cite, citeFr, shortCite, creatorsOf, firstAuthor, year, CFG: () => CFG, saveCfg, tkey, ti, tl, tentry,
+        REF_KINDS, READ, ROLES, TYPES, reload: keep => reload(keep), render: () => renderProject(S().workspaceToken, true), itemDialog: (type, item, preset) => itemDialog(type, item, preset), customDialog: (key, item) => customDialog(key, item), saveData: (i, patch) => saveData(i, patch)};
     ext.atelier = async token => {
         CFG = loadCfg();
         const v = st();
@@ -337,7 +342,7 @@
         if (typeof node === 'string' && node.startsWith('v_')) items = viewFilter(navEntry(node)?.filter || {}, items);
         if (v.type) items = items.filter(i => tkey(i) === v.type);
         if (v.tags.length) items = items.filter(i => v.tags.every(t => (i.tags || []).includes(t)));
-        if (v.q) { const m = (window.LCNDA_UI?.listMatch?.text || ((q, ...h) => h.join(' ').toLowerCase().includes(String(q).toLowerCase()))); items = items.filter(i => m(v.q, i.title, JSON.stringify(i.data), (i.tags || []).join(' '))); } // C1 : sans accents ni majuscules
+        if (v.q) { const m = (window.LCNDA_UI?.listMatch?.text || ((q, ...h) => h.join(' ').toLowerCase().includes(String(q).toLowerCase()))); const pdf = ext.atelierPdfHits?.(v.q); items = items.filter(i => m(v.q, i.title, JSON.stringify(i.data), (i.tags || []).join(' ')) || pdf?.has(Number(i.id))); } // C1 : sans accents ni majuscules ; 🔍 et le texte des PDF joints (heritage-research-plus.js)
         const s = v.sort, key = i => s.col === 'creator' ? firstAuthor(i) || i.data?.creator || '' : s.col === 'year' ? dateKey(i) : s.col === 'type' ? tl(i) : s.col === 'added' ? i.created_at : i.title;
         return items.sort((a, b) => { const x = String(key(a) || ''), y = String(key(b) || ''); if (!x !== !y) return x ? -1 : 1; return x.localeCompare(y, 'fr', {numeric: true, sensitivity: 'base'}) * s.dir; });
     }
@@ -397,6 +402,7 @@
         }
         bindProject(ws.querySelector('.h-at-open'));
         if (p.kind === 'enquete') { try { ext.liensOutils?.atelierBanner?.(ws.querySelector('.h-at-head'), p, () => reload()); } catch (_) {} } // 🔎 « Il y a aussi une enquête… » (app-liens-outils.js)
+        try { ext.atelierAfterDraw?.(ws.querySelector('.h-at-open')); } catch (e) { console.error(e); } // 📚 la suite : 🧰 Outils, PDF, étiquettes… (heritage-research-plus.js)
     }
 
     /* ─────────── Liste des éléments ─────────── */
@@ -782,6 +788,7 @@
                 cbox?.addEventListener('click', e => { if (e.target.closest('[data-c-del]')) { const r = e.target.closest('.h-at-creator'); if (cbox.children.length > 1) r.remove(); else r.querySelectorAll('input').forEach(x => { x.value = ''; }); } });
                 const wc = dl.querySelector('[data-at-wc]'), ta = dl.querySelector('.h-at-writer');
                 if (wc && ta) { const up = () => { wc.textContent = '— ' + plural((ta.value.match(/[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*/gu) || []).length, 'mot', 'mots'); }; ta.addEventListener('input', up); up(); }
+                try { ext.atelierFormHook?.(dl, type, item); } catch (e) { console.error(e); } // 🔎 Compléter par DOI ou ISBN (heritage-research-plus.js)
             },
             onSubmit: async form => {
                 const f = name => form.querySelector(`[name="${name}"]`);

@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1384 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1608 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -26,7 +26,7 @@ Click the ❓ Help button at the top, then “▶ Guided tour” at the bottom o
 
 ### What is the first-launch screen for (“I want to do something else”, sample database)?
 
-The very first time an empty database is opened, under “Create and open the database”, the link “I want to do something else ▾” offers 9 uses (🌳 genealogy, 🐾 animal lineage, 🔭 counting animals, 🏠 house or village, 🎨 artist, 📚 archives, 🔤 surname, 🏭 company, ✨ memories): the app then only shows the useful tabs, without deleting anything. You can also import (Hérédis, MacFamilyTree, GEDCOM), “Start with an empty database” or “🧪 Try with a sample database”: an imaginary family (5 generations, nobody born after 1950, nobody living) kept separately in “My genealogies”, with a “🧪 Sample database” banner to go back to your genealogy. To change later: Settings → Appearance → Menus → “🧭 How you use the app” (several uses at once, “First screen on opening”, “🧭 See the first launch again”).
+The very first time an empty database is opened, under “Create and open the database”, the link “I want to do something else ▾” offers 9 uses (🌳 genealogy, 🐾 animal lineage, 🔭 counting animals, 🏠 house or village, 🎨 artist, 📚 archives, 🔤 surname, 🏭 company, ✨ memories): the app then only shows the useful tabs, without deleting anything. You can also import (Hérédis, MacFamilyTree, GEDCOM), “Start with an empty database” or “🧪 Try with a sample database”: an imaginary family (5 generations, nobody born after 1950, nobody living) kept separately in “My genealogies”, with a “🧪 Sample database” banner to go back to your genealogy. To change later: Settings → “Menus and column” → “Screens shown” tab (🧭 How you use the app, several uses at once); the first screen and “🧭 See the first launch again” are in the “Opening” tab.
 
 ### What was the weather on the day of a birth, a marriage or a death (weather of the past)?
 
@@ -324,6 +324,118 @@ On a hen’s record (or another poultry bird’s), “🐣 Breeding” block →
 
 “🏡 Everyday” block → “📢 Make the poster”: choose the photo, type the distinctive marks, the microchip number and the contact yourself. “🖨 Print (A4)” or “⤓ PNG image”. For a dog, a cat or a ferret, a ↗ link to the official I-CAD register to report the loss: it is only a link, the app sends and posts nothing.
 
+### How do I prepare a visit to the vet?
+
+Animal’s record → “🩺 Visit, symptoms, target weight” block → “＋ Prepare the next visit”: the date, the reason and your questions (one per line), with a reminder in ⏰ Reminders if you want. “🖨 Page to take along” adds by itself what has changed since the last visit (weight, symptoms, current treatments, vaccines due, allergies). After the visit, “✓ After the visit: note the answers” keeps each answer under its question.
+
+### How do I keep a symptom diary for my animal?
+
+“🩺 Visit, symptoms, target weight” block → “＋ Today”: appetite, energy, stools, vomiting and cough are already set to “normal”, you only change what is wrong (two clicks) and can add a note. The small chart shows the last days and “Since …” says when it started.
+
+### How do I follow the target weight my vet gave me?
+
+“🩺 Visit, symptoms, target weight” block → “＋ Target weight”: enter the weight given by the vet (the app never suggests a figure). A blue band appears on the “📈 Weight and growth” chart and the record says “1.2 kg still to lose” from the last weighing. The “reached” margin is set in ⚙️ Animal settings.
+
+### Where do I note my animal’s litter, house-training and behaviour?
+
+“🩺 Visit, symptoms, target weight” block. “🧻 Litter and house-training” (cats, rabbits, rodents, birds, ferrets): “＋ Change” or “＋ Accident”, with the amount; a sudden change is flagged (“3 times more than usual”). “🧠 Behaviour”: the fear or reaction, what triggered it (storm, car, other dogs…) and what helped; you can see whether it improves. None of this is shown in viewing mode.
+
+### How do I manage the home pharmacy for my animals?
+
+Tracking → “🏠 Home ▾” → “💊 Home pharmacy”: each medicine in stock, its quantity, its expiry date and the animal concerned (empty = for all). A reminder appears in ⏰ Reminders one month before the date (adjustable). On the record, “💊 In stock for it” shows what concerns that animal.
+
+### How do I record my animal’s health insurance policy and claims?
+
+Record → “🗂 Papers, insurance and budget” block → “＋ The policy”: insurer, renewal date, yearly cap, deductible, rate and premium. Each “＋ Claim” has its status (to send, sent, paid, refused) and amount; the record says “€640 of cap left this year”. If the insurance was typed by hand in the record, “➜ Make it a policy” takes it over without erasing the field.
+
+### Which papers should I keep for my animal?
+
+“🗂 Papers, insurance and budget” block → “🗂 Papers to keep”: a checklist by species (identification card, veterinary certificate, transfer certificate, certificate of commitment and knowledge for dogs and cats, passport, equine passport…), with “📎 Attach the scan”. Rules change: the ↗ Légifrance link is marked “to check” and the app does not say what is compulsory.
+
+### How much will my animals cost me next year?
+
+“🗂 Papers, insurance and budget” block → “💶 Budget forecast” for one animal, or Tracking → “🏠 Home ▾” → “💶 Budget forecast” for all: month by month over the next 12 months, based on the recorded expenses (the monthly average), the care planned in ⏰ Reminders and the insurance premium. It is an estimate.
+
+### How do I keep an address book of the vet, groomer and boarding kennel?
+
+Tracking → “🏠 Home ▾” → “🧑‍⚕️ Professionals’ address book”: name, trade, phone, email, address, and the animals they look after (one vet for several animals). If records have a vet typed by hand, “➜ Bring them into the address book” creates one entry per name without erasing the old field (↶ Undo). The address book stays on the computer: never shared, exported or shown in viewing mode.
+
+### How do I organise who does what for the animals at home?
+
+Tracking → “🏠 Home ▾” → “👨‍👩‍👧 Who does what at home”: a task, the first names in order and the rule (always the same person, one week each, or one day each). The schedule reads week by week and “🖨 Print for the fridge”. It stays on the computer.
+
+### Where do I record boarding stays, training sessions and competition results?
+
+The record’s “🏨 Boarding, training and competitions” block. “＋ Stay”: dates, place, cost, a note; “📝 Care sheet for the boarding kennel” prints it in one click. “＋ Session”: duration, intensity, ground, with the weekly load and rest days. “＋ Result”: event, score, time, faults, placing depending on the discipline, and a chart. Titles stay in “Titles”.
+
+### How do I prepare the file of a young animal leaving for its new family?
+
+Mother’s record → “🐣 Breeding” block → “The litter day by day”: each young one’s “🐶 File” button prepares a page to hand over (identification, vaccines, weight, food, advice, pedigree). You complete the food and advice, then “🖨 Print the file”. The new family’s name is never in it.
+
+### How do I tell my animal’s life story, with its map and one photo a year?
+
+“📖 Its life: story, map, photos” block. “✍️ Write the first draft” writes a text from its record (birth, arrival, competitions, litters…): rework it, then “➜ Put in its story” (memorial page) or “📐 Put in a book”. “🗺 Map of its life” shows its places in order, with “📐 Improve in the layout studio”. “📸 One photo a year” makes a printable timeline, also shown on the memorial page.
+
+### Where do I record my animal’s final resting place?
+
+“📖 Its life: story, map, photos” block → “🕊 Final resting place”, folded and never opened by default: cremation or burial, place (a point on the map), date, urn or plaque. The record’s “Burial” field stays. Tick “Show on the memorial page” if you want it there. All of this can be hidden in ⚙️ Animal settings → “🐾 Animals, continued”.
+
+### How do I know when my female will give birth?
+
+Record the mating in the record’s events: the “🐣 Expected birth” block appears at the top of the mother’s record with the expected date and window (depending on the species), a timeline and a reminder in ⏰ Reminders (14 days before the window, 7 days before the date, or none). “She gave birth…” closes the expected birth.
+
+### How do I simulate a mating before doing it?
+
+The record’s “🌳 Pedigree” block → the button that compares several partners: choose the sire and the dam, the app calculates the inbreeding of the future young (Wright’s pedigree calculation), shows the common ancestors in orange and a low, medium or high level. Nothing is saved.
+
+### Where do I record what my animals cost me?
+
+The record’s “💶 Expenses” block: each expense (vet, food, equipment, insurance, other), the cost of a treatment. The “💶 Expenses of all animals” block in Tracking or on the dashboard totals the year animal by animal, with ⤓ CSV export.
+
+### How do I keep track of my beehives?
+
+Create the record with the species “Bees (hive)”: the “🐝 Hive” block records the queen, inspections (＋ Inspection), harvests, treatments and swarms, with the mother hive and daughter hives.
+
+### How do I manage pastures, rotation and transhumance?
+
+Tracking → “🌾 Pastures and transhumance” block: draw the plots on the offline map, note who is where since when (an animal or a group), the rotation and summer grazing; a timeline shows the year’s occupation.
+
+### How do I record my animal’s ration?
+
+The record’s “🩺 Health” part → “🥕 Ration”: dated versions (food, quantity, unit, time of day) and the daily total. The record’s “Food” text stays and can be converted into a ration.
+
+### What do the “📊 Returns” and “🔔 Not seen since…” tracking blocks show?
+
+“📊 Returns (recapture)”: the share of animals seen one year and seen again the next year, by cohort and by site. “🔔 Not seen since…”: a delay per species (“Delays per species” button); animals not seen in time turn yellow, then red at twice the delay.
+
+### How do I enter a whole field session at once, or print a field sheet?
+
+Tracking → “⚡ Session entry”: the place, site, date and observer once, then one line per animal seen; everything is saved at once and “↶ Undo” removes the whole session. “🖨 Field sheet” prints the animals expected on a site with their rings and marks and tick boxes.
+
+### How do I print a sheet for the person looking after my animal?
+
+Animal’s record → “🖨” → “📝 Care sheet”: it takes the fields already filled in (food, allergies, health, upcoming reminders, habits, temperament, vet), editable for this printout only; “How to reach me” is written by hand.
+
+### What does the “🐦 First arrivals of the year” block show?
+
+In Tracking or on the dashboard: the date of the first observation of each species, year after year, a small chart and “N days earlier / later than in …”.
+
+### How do I look up an animal species in the catalogue?
+
+🧰 Data → “🌾 Fields, livestock and plants” → Animal species, or the “🐾 The species” button on an animal’s record: search in French or Latin, or browse the bundled catalogue by category (pets, farm, wildlife, birds…) without Internet; the species card gives classification, size, lifespan, IUCN status, free photos and a map.
+
+### How do I see an animal’s home range and replay its movements?
+
+Tracking → the large observation map: tick “Home range (envelope, in hectares)” for the envelope of its points and its area, and “▶ Replay” makes the points appear in order, with a time slider.
+
+### How do I create a monitoring site and record counts there?
+
+Lists → “🐾 Census” → a site, or an observation with “Monitoring site”: the “🏞 Monitoring site” page shows its outline, the animals seen there and “＋ New count” (date, time, what is counted, number, observer), with the count chart.
+
+### I deleted an animal by mistake: how do I get it back?
+
+Deleting an animal removes its record and all its tracking, but it can be restored: Settings → Change log → “Restore” on the deletion line.
+
 ### How do I check that there are no mistakes in my database?
 
 Settings → Data quality → “✅ Database check”: a single list of what seems impossible or very rare (born after the father’s death, married after their own death, a 57-year-old mother, 31 February, duplicates, misplaced places, impossible journeys, baptism far from the place of birth, burial before death, sex that does not match the Sosa number, “between 1900 and 1800” written backwards, a date that is too long (a note pasted into it), “-5” read as the year 5, a person married to their grandson or to their ancestor, an animal recorded as a person’s parent or spouse…). The “Merge duplicates” list shows the same duplicates, with the same number. Badges 📅 Dates, 🎂 Ages, 👪 Parents, 👥 Duplicates, 📍 Places and 🔴 🟠 🟡 with the number found; “Filter ▾” for a branch, your ancestors (Sosa) or someone’s descendants; “⤓ CSV” to work at the archives. On each line: “↗ Record” (the child and the parent), “✎ Fix” (opens the event concerned) and “This is not a mistake”. Nothing is changed without you.
@@ -466,7 +578,7 @@ Yes: Settings → Appearance → “Tab menu” (top or bottom) and “Side colu
 
 ### Can the menu bar hide like a Mac’s Dock?
 
-Yes: Settings → Menus, column and lists → “Menu” tab → “👁 Bar display”. “Hides by itself”: the top bar slides away to leave all the room; move the mouse to the top edge of the screen and it comes back, then it leaves again when the mouse goes away. “Hides when scrolling”: it leaves when you scroll down the page and comes back as soon as you scroll up a little. “⚙️ Advanced settings”: the two delays, the height of the top zone, the small “▾ menu” tab, Esc or Alt, always visible on the home page, touching the top of the screen on tablet and phone. It also comes back with Tab on the keyboard and stays while a menu or window opened from it is open. In browse-only mode, it always stays visible.
+Yes: Settings → Menus and column → “Menu” tab → “👁 Bar display”. “Hides by itself”: the top bar slides away to leave all the room; move the mouse to the top edge of the screen and it comes back, then it leaves again when the mouse goes away. “Hides when scrolling”: it leaves when you scroll down the page and comes back as soon as you scroll up a little. “⚙️ Advanced settings”: the two delays, the height of the top zone, the small “▾ menu” tab, Esc or Alt, always visible on the home page, touching the top of the screen on tablet and phone. It also comes back with Tab on the keyboard and stays while a menu or window opened from it is open. In browse-only mode, it always stays visible.
 
 ### What do the colours of the badges (In progress, Done, Sosa…) mean?
 
@@ -586,11 +698,11 @@ Settings → Tab editor → “＋ New tab”. Start from an empty composed page
 
 ### How do I jump quickly from a list to another tool with the ⋯ menu?
 
-In the ⋯ of a list’s toolbar, “🔗 Go to…” opens your shortcuts: at first, 4 screens close to the list you are in (for example 🗓 My diary, 🗺️ Map, 📚 Registers, 🔎 Search); one click takes you there. “⚙ Choose my shortcuts…”: tick what you want among the tabs, lists, tools and diagrams, games and settings (the search helps you find them), choose “For every ⋯” or “For this ⋯ only” (a blue dot then marks the line), then “Save” (“↶ Undo” right after). “⚙️ Advanced settings”: the order (↑ ↓), a separator line, and the line also in the ⋯ of blocks and of the record. “↺ As at the start” brings back the starting ones. With the keyboard: → opens the shortcuts, ← or Esc closes them. In viewing mode, only screens to look at are offered.
+In the ⋯ of a list’s toolbar, “🔗 Go to…” opens your shortcuts: at first, 4 screens close to the list you are in (for example 🗓 My diary, 🗺️ Map, 📚 Registers, 🔎 Search); one click takes you there. “⚙ Choose my shortcuts…”: tick what you want among the tabs, lists, tools and diagrams, games and settings (the search helps you find them), choose “For every ⋯” or “For this ⋯ only” (a blue dot then marks the line), then “Save” (“↶ Undo” right after). “⚙️ Advanced settings”: the order (↑ ↓), a separator line, and the line also in the ⋯ of blocks and of the record. “↺ Reset to default” brings back the starting ones. With the keyboard: → opens the shortcuts, ← or Esc closes them. In viewing mode, only screens to look at are offered.
 
 ### How do I add a tab to the menu?
 
-The small grey “＋” at the end of the menu (or Settings → Menus, column and lists → “Menu” tab → “＋ Add a tab…”): tick a card and the tab arrives at the end of the menu, before Settings (“↶ Undo” in the message). The cards “recommended for you” follow how you use the app. Unticking hides the tab; a shortcut is “Removed” in “Order and names of the main menu”. A tab added by hand is never hidden by a change of use. The box “Show the ＋ at the end of the menu” removes it; no ＋ in viewing mode or simple mode. There are 68 possible tabs: Sweeps, Boards, Family reunions, Sources, Places, Doubts and proofs… The window can also be organised by theme (“Try the new one” at the bottom of the window, or Settings → Menus → ⚙️ Advanced settings): theme chips, folded groups, sorting, cards or tight list, and 👁 “Stop suggesting it” (“↶ Undo”; “Also show the ones I hid” brings them back).
+The small grey “＋” at the end of the menu (or Settings → Menus and column → “Menu” tab → “＋ Add a tab…”): tick a card and the tab arrives at the end of the menu, before Settings (“↶ Undo” in the message). The cards “recommended for you” follow how you use the app. Unticking hides the tab; a shortcut is “Removed” in “Order and names of the main menu”. A tab added by hand is never hidden by a change of use. The box “Show the ＋ at the end of the menu” removes it; no ＋ in viewing mode or simple mode. There are 68 possible tabs: Sweeps, Boards, Family reunions, Sources, Places, Doubts and proofs… The window can also be organised by theme (“Try the new one” at the bottom of the window, or Settings → Menus → ⚙️ Advanced settings): theme chips, folded groups, sorting, cards or tight list, and 👁 “Stop suggesting it” (“↶ Undo”; “Also show the ones I hid” brings them back).
 
 ### Can I have the collections or a village record in the top menu?
 
@@ -784,11 +896,11 @@ On the last of the three you chose: “Charts”, “Diagrams” or “Saved”.
 
 ### How do I hide or bring back the “Diagrams” entry of the top menu?
 
-Settings → Menus, column and lists → “Order and names of the main menu”: untick or tick “📈 Diagrams”, then “Save”. It is visible at the start. When hidden, your diagrams stay in Charts → “Diagrams” tab, and “Charts” lights up in the menu while you are there. Nothing is deleted: diagrams, folders, favourites and bin stay.
+Settings → Menus and column → “Order and names of the main menu”: untick or tick “📈 Diagrams”, then “Save”. It is visible at the start. When hidden, your diagrams stay in Charts → “Diagrams” tab, and “Charts” lights up in the menu while you are there. Nothing is deleted: diagrams, folders, favourites and bin stay.
 
 ### How do I sort my diagrams into folders and subfolders?
 
-In the 📈 Diagrams tab, left column, “📁 Folders” group: “＋ New folder”. Click a folder to open it: at the top, the breadcrumb (Diagrams › 📁 Families › 📁 MAZAUD) takes you back to each level, and the column expands the open folder. On the page, its subfolders come before its diagrams, as ▦ Thumbnails or as a ≡ List (the sort applies to both). “＋ New folder here” and “＋ New diagram here” file straight into the open folder. Drag a diagram or a folder onto a folder (thumbnail, row, column or breadcrumb) to file it there; without dragging: ⋯ → “Move…”. A folder’s ⋯ also lets you rename it, give it a colour, create a subfolder or delete it (its content moves up one level). Every action can be undone with “↶ Undo”. Up to 12 levels and 500 folders. In the tab’s ⚙ Settings, “In “All”: also show the folders?” puts the folders first in “All my diagrams” (recommended) or hides them. In read-only mode, you can open folders but not file anything.
+In the 📈 Diagrams tab, left column, “📁 Folders” group: “＋ New folder”. Click a folder to open it: at the top, the breadcrumb (Diagrams › 📁 Families › 📁 MAZAUD) takes you back to each level, and the column expands the open folder. On the page, its subfolders come before its diagrams, as ▦ Thumbnails or as a ≡ List (the sort applies to both). “＋ New folder here” and “＋ New diagram here” file straight into the open folder. Drag a diagram or a folder onto a folder (thumbnail, row, column or breadcrumb) to file it there; without dragging: ⋯ → “Move…”. A folder’s ⋯ also lets you rename it, give it a colour, create a subfolder or delete it (its content moves up one level). Every action can be undone with “↶ Undo”. Up to 12 levels and 500 folders. In the tab’s ⚙️ Settings, “In “All”: also show the folders?” puts the folders first in “All my diagrams” (recommended) or hides them. In read-only mode, you can open folders but not file anything.
 
 ### Where are my charts stored, and how do I find one again?
 
@@ -920,7 +1032,7 @@ In the diagram editor’s “⚙️ Customise” tab → “✎ Arrange the list
 
 ### How do I put a frame around each section of Customise (the look of the list)?
 
-In the diagram editor’s “⚙️ Customise” tab → “✎ Arrange the list” → “🖼 Look of the list”. Choose “Without frame” (as before), “A thin line between the sections”, “A frame around each section” or “Spaced cards with a shadow”: each choice gives its advantage ✓ and its drawback ✗, and the real sections, just below, change right away. “⚙️ Advanced settings ▸”: the line thickness (from 0.5 to 8 px, or Thin, Normal, Thick, Very thick), its style (solid, dashes, dots, double, a drawn line such as the wave or the pearls, or one of your ✏️ lines; “✏️ Create my line…” opens the line editor), its colour, the background of the sections, the shadow of the cards, the corners, the space inside and between the sections, the ★ favourites with their own frame or set apart by a line, the open section and the one under the mouse highlighted, one colour per family of sections, the icons and the size of the titles; “🖌 Fine-tune everything…” opens the frame editor (each side, each corner, up to 3 shadows), laid on top. “💾 Save this look” keeps it under a name, to be taken back in one click from “My looks” (✎ Rename, 🗑 Delete, “↶ Undo” right after); “↺ As at the start” puts the list back as before. Like the arrangement: for all diagrams or for this kind only, part of the “Site default settings”, and nothing changes in view-only mode.
+In the diagram editor’s “⚙️ Customise” tab → “✎ Arrange the list” → “🖼 Look of the list”. Choose “Without frame” (as before), “A thin line between the sections”, “A frame around each section” or “Spaced cards with a shadow”: each choice gives its advantage ✓ and its drawback ✗, and the real sections, just below, change right away. “⚙️ Advanced settings ▸”: the line thickness (from 0.5 to 8 px, or Thin, Normal, Thick, Very thick), its style (solid, dashes, dots, double, a drawn line such as the wave or the pearls, or one of your ✏️ lines; “✏️ Create my line…” opens the line editor), its colour, the background of the sections, the shadow of the cards, the corners, the space inside and between the sections, the ★ favourites with their own frame or set apart by a line, the open section and the one under the mouse highlighted, one colour per family of sections, the icons and the size of the titles; “🖌 Fine-tune everything…” opens the frame editor (each side, each corner, up to 3 shadows), laid on top. “💾 Save this look” keeps it under a name, to be taken back in one click from “My looks” (✎ Rename, 🗑 Delete, “↶ Undo” right after); “↺ Reset to default” puts the list back as before. Like the arrangement: for all diagrams or for this kind only, part of the “Site default settings”, and nothing changes in view-only mode.
 
 ### How do I compare side by side (small multiples), by sex, century, branch, place or generation?
 
@@ -1104,7 +1216,7 @@ Settings → Appearance → “Order and names of the main menu”: the “▾�
 
 ### I prefer checkboxes to switches: is that possible?
 
-Yes: Settings → Notifications and buttons → “Switches” → “Checkboxes”. Settings that apply right away are then drawn as checkboxes everywhere; they work the same way. “Switches (recommended)” puts it back as before.
+Yes: Settings → Shapes and sizes → “Switches” → “Checkboxes”. Settings that apply right away are then drawn as checkboxes everywhere; they work the same way. “Switches (recommended)” puts it back as before.
 
 ### How do I transcribe a document with the full tool, and read the handwriting with the AI on my computer?
 
@@ -1356,7 +1468,7 @@ Up to 7 levels: a cellar, the ground floor and up to the 5th floor. In the museu
 
 ### Can the house be shown in simple mode?
 
-Yes: Settings → Accessibility → 🧓 Simple mode → “The big buttons” → “＋ Add a tile” → “🏠 The house”, then choose the house. In simple mode, this big button shows the house in 3D turning slowly, with big buttons to turn, move closer, change floor and listen to the guided tour — without being able to change anything.
+Yes: Settings → Accessibility → 🧓 Grandparent mode → “The big buttons” → “＋ Add a tile” → “🏠 The house”, then choose the house. In simple mode, this big button shows the house in 3D turning slowly, with big buttons to turn, move closer, change floor and listen to the guided tour — without being able to change anything.
 
 ### How do I make the video of the house’s guided tour?
 
@@ -1452,11 +1564,11 @@ Tick them to show on the right the coat of arms or map tab and menu; unticked, t
 
 ### How do I grey out (or not) the rows I have unticked in lists to arrange?
 
-Settings → “Menus, column and lists” → Column tab → “👁 Hidden rows in lists to arrange”: “Leave them as they are”, or “Grey them out” with the level of grey you want. It applies to all the lists where you tick what is shown (menus, lists, Reorder, Customise…).
+Settings → “Shapes and sizes” → Lists tab → “👁 Hidden rows in lists to arrange”: “Leave them as they are”, or “Grey them out” with the level of grey you want. It applies to all the lists where you tick what is shown (menus, lists, Reorder, Customise…).
 
 ### How do I arrange the lists (or the Settings pages) into groups?
 
-At the bottom of the left column, “Reorder”: tick or untick “Arrange in groups”. In groups: arrange, rename, create or delete groups, move a list to another group, choose whether groups are open or closed. As a single list: arrange with ↑ ↓. Each way keeps its settings, you find them again when switching. “My lists” always stay at the bottom, apart: they can only be arranged among themselves. The same setting is in Settings → “Menus, column and lists” → “Lists” tab (for Lists, “Reorder” takes you straight there).
+At the bottom of the left column, “Reorder”: tick or untick “Arrange in groups”. In groups: arrange, rename, create or delete groups, move a list to another group, choose whether groups are open or closed. As a single list: arrange with ↑ ↓. Each way keeps its settings, you find them again when switching. “My lists” always stay at the bottom, apart: they can only be arranged among themselves.
 
 ### How do I put a drawing into a group or a layer?
 
@@ -1468,11 +1580,11 @@ In the tool, “⚙️ Customise” (at the top), or Settings → “Editing, re
 
 ### What can I ask “Ask a question”?
 
-Search → Ask a question in French, or straight in the quick search (⌘K): a question is recognised on its own, “🔎 Ask the question” shows at the top, then the short answer (“Petrus MAZAUD : 2 enfants”). Questions are written in French. You can ask: a person’s relatives (children, grandchildren, brothers and sisters, uncles and aunts, nephews and nieces, cousins, parents-in-law, sons-in-law, godparents…); “mes grands-parents”, “ma grand-mère paternelle”, “mes cousins germains”, “mon lien avec Paul Mazaud” (“me” = the starting person); “qui est Jean Dupont ?” (summary and link to the record); lists with a place, an occupation, dates (“vers 1850”, “années 1850”, “au XIXe siècle”), an OR (“nés à Lille ou à Quimper”, “laboureurs ou tisserands”) or something missing (“sans date de décès”, “qui ne sont pas nées à Lille”, “sans parents connus”, “sans source”); “mort à la guerre”, “les vivants”; calculations (records, averages, most frequent first names). Common mistakes are understood (“enfans”, “Petrus Mazeau”, “à lille”, “St Pierre”) and shown in “I understood”. A word that was not read is flagged: “I did not take into account: …”. For missing records, “where to look”, duplicates or ⚖️ estate files (heirs, overdue deadlines, letters without a reply), the answer sends you to the tool with a button. Settings → 🔎 Search: “Answer questions in the quick search” (yes or no).
+Search → Ask a question, or straight in the quick search (⌘K): a question is recognised on its own, “🔎 Ask the question” shows at the top, then the short answer (“Petrus MAZAUD : 2 enfants”). Questions can be written in French, English, Spanish, German, Italian, Portuguese, Polish or Dutch: the answer comes in the app’s language. You can ask: a person’s relatives (children, grandchildren, brothers and sisters, uncles and aunts, nephews and nieces, cousins, parents-in-law, sons-in-law, godparents…); “mes grands-parents”, “ma grand-mère paternelle”, “mes cousins germains”, “mon lien avec Paul Mazaud” (“me” = the starting person); “qui est Jean Dupont ?” (summary and link to the record); lists with a place, an occupation, dates (“vers 1850”, “années 1850”, “au XIXe siècle”), an OR (“nés à Lille ou à Quimper”, “laboureurs ou tisserands”) or something missing (“sans date de décès”, “qui ne sont pas nées à Lille”, “sans parents connus”, “sans source”); “mort à la guerre”, “les vivants”; calculations (records, averages, most frequent first names). Common mistakes are understood (“enfans”, “Petrus Mazeau”, “à lille”, “St Pierre”) and shown in “I understood”. A word that was not read is flagged: “I did not take into account: …”. For missing records, “where to look”, duplicates or ⚖️ estate files (heirs, overdue deadlines, letters without a reply), the answer sends you to the tool with a button. Settings → 🔎 Search: “Answer questions in the quick search” (yes or no).
 
 ### Can “Ask a question” calculate, not just list?
 
-Yes (Research → Ask a question in French). Besides lists (“Which ancestors were bakers in Lille before 1850?”), it answers questions that need a calculation: the relationship between two people (“What is the relationship between Jean Dupont and Marie Durand?” → second cousins, cousin once removed, common ancestors, civil degree); records (who lived longest, died youngest, largest family, married youngest or latest, biggest age gap between spouses, oldest ancestor); averages (age at marriage, at death, at first child, children per couple); the most frequent (first names, surnames, occupations, communes, months and seasons); one person (“When was… born”, “Where did… die”, “How old was… at their marriage”, “How old would… be today”); periods (“Who lived through the Great War?”, “Who was 20 in 1914?”, “Who was alive in 1900?”); counts (“How many ancestors do I have?”, by generation). You can add “men”, “women”, “ancestors”, “in the 19th century”… The list of examples is under the box: “And also questions that need a calculation”. The questions are typed in French.
+Yes (Research → Ask a question). Besides lists (“Which ancestors were bakers in Lille before 1850?”), it answers questions that need a calculation: the relationship between two people (“What is the relationship between Jean Dupont and Marie Durand?” → second cousins, cousin once removed, common ancestors, civil degree); records (who lived longest, died youngest, largest family, married youngest or latest, biggest age gap between spouses, oldest ancestor); averages (age at marriage, at death, at first child, children per couple); the most frequent (first names, surnames, occupations, communes, months and seasons); one person (“When was… born”, “Where did… die”, “How old was… at their marriage”, “How old would… be today”); periods (“Who lived through the Great War?”, “Who was 20 in 1914?”, “Who was alive in 1900?”); counts (“How many ancestors do I have?”, by generation). You can add “men”, “women”, “ancestors”, “in the 19th century”… The list of examples is under the box: “And also questions that need a calculation”. The questions are typed in French.
 
 ### Does the app recognise faces in photos?
 
@@ -1756,7 +1868,7 @@ Settings → Appearance (“Theme and colours”) → “✍️ Names and dates�
 
 ### How do I choose the page that opens when the app starts?
 
-Settings → Navigation → “Menus, column and lists” → “Startup” tab. “Where I left off” (the default) reopens the last page. “Always on:” opens the dashboard, your record (the starting person ⭐), the tree centred on them, the map, a specific record or one of your tabs. A direct link (a bookmark, a QR code) always opens its own page. In browse-only mode and on guest devices, nothing changes. “↶ Undo” goes back.
+Settings → Navigation → “Menus and column” → “Startup” tab. “Where I left off” (the default) reopens the last page. “Always on:” opens the dashboard, your record (the starting person ⭐), the tree centred on them, the map, a specific record or one of your tabs. A direct link (a bookmark, a QR code) always opens its own page. In browse-only mode and on guest devices, nothing changes. “↶ Undo” goes back.
 
 ### How do I colour the rows of the People list by branch?
 
@@ -1788,19 +1900,27 @@ Settings → “Portraits and avatars”. “1 · The shape”: one shape for ev
 
 ### How do I change the left column (style of entries, numbers, tabs, width, on the right)?
 
-Settings → “Menus, column and lists” → “Column” tab. “Where?”: left or right. “The column’s design”: “Start from” As before (at first) or New (consecutive numbers, the same tabs everywhere, “List | Cards” above the list), then each choice as a picture: style of entries (framed buttons by default, continuous list, airy list, buttons without shadow, side bar, rounded badges, binder tabs, cards with a marker, soft background), top tabs, numbers (consecutive, original letters or none), size, “List | Cards” and width (240 to 420 px). The preview follows each click. It applies to all the columns (People, Charts, Map, Investigations, Research, Comparison…).
+Settings → “Menus and column” → “Column” tab. “Where?”: left or right. “The column’s design”: “Start from” As before (at first) or New (consecutive numbers, the same tabs everywhere, “List | Cards” above the list), then each choice as a picture: style of entries (framed buttons by default, continuous list, airy list, buttons without shadow, side bar, rounded badges, binder tabs, cards with a marker, soft background), top tabs, numbers (consecutive, original letters or none), size, “List | Cards” and width (240 to 420 px). The preview follows each click. It applies to all the columns (People, Charts, Map, Investigations, Research, Comparison…).
 
 ### How do I change the shape of the app’s elements (rounded corners, thin lines, plain, compact…)?
 
-There is no longer a “Designs to choose from” page: each shape is stored where it is used. The style of records (lines, shadows, corners: As before, Soft, Old paper, Plain) in Settings → “Person and animal records”, with the shape of the header: it only changes the records of people and animals; the lines, corners and shadows of the left column in “Menus, column and lists” → Column; the page background in “Theme and colours” (🧩 Page background); Movements in Settings → “♿ Accessibility” → “🎞 Movement” tab; Density, Icons and Lists in Settings → “Menus, column and lists” (one tab each); Buttons at the end of “Notifications and buttons”; the header of records in “Person and animal records” → “Shape of the header”; the boxes of trees in Charts → “🎨 Colours of statistics and trees”. For each: click the large card you prefer (👍 / 👎 to help you), then fine-tune in “More settings”; the preview shows real screens of the app with your data. It is saved straight away (“✓ Saved”), with “↶ Undo”. The font, the text size and the colours are set in “Theme and colours”.
+There is no longer a “Designs to choose from” page: each shape is stored where it is used. The style of records (lines, shadows, corners: As before, Soft, Old paper, Plain) in Settings → “Person and animal records”, with the shape of the header: it only changes the records of people and animals; the lines, corners and shadows of the left column in “Menus and column” → Column; the page background in “Theme and colours” (🧩 Page background); Movements in Settings → “♿ Accessibility” → “🎞 Movement” tab; Buttons, Switches, Lists, Icons and Density in Settings → “Shapes and sizes” (one tab each); the header of records in “Person and animal records” → “Shape of the header”; the boxes of trees in Charts → “🎨 Colours of statistics and trees”. For each: click the large card you prefer (👍 / 👎 to help you), then fine-tune in “More settings”; the preview shows real screens of the app with your data. It is saved straight away (“✓ Saved”), with “↶ Undo”. The font, the text size and the colours are set in “Theme and colours”.
 
 ### Where have some settings gone (order of lists, of charts, widget library, language, DNA)?
 
-They are now where you use them. The order of the lists: Lists → “Reorder” (a window). The order of diagrams and statistics: Charts → “⠿ Reorder the charts” (under the colours). The widget library: Dashboard → “🧩 Widget library”; the widgets in place: “Reorder the widgets” and the ✎ of each widget. The language and the default calendar: Settings → “Theme and colours” → “Language” tab; the player: same page, “The rest” tab. The DNA display: DNA → ⚙️ Settings. The order of the Settings pages: “Reorder” at the bottom of the Settings column.
+They are now where you use them. The order of the lists: Lists → “Reorder” (a window). The order of diagrams and statistics: Charts → “⠿ Reorder the charts” (under the colours). The widget library: Dashboard → “🧩 Widget library”; the widgets in place: “Reorder the widgets” and the ✎ of each widget. The language and the default calendar: Settings → “Theme and colours” → “Language, names, dates, units” tab; the player: Settings → “Viewer and player”. The DNA display: DNA → ⚙️ Settings. The order of the Settings pages: “Reorder” at the bottom of the Settings column.
+
+### Where did a Look or Navigation setting go (“🧾 Where did it go…”)?
+
+Settings → “To check” group → “🧾 Where did it go…”: every Look and Navigation setting that moved, with where it was, where it is now and a “↗” button to go there; type a word (font, opening, player…) to keep only that one. Nothing was removed and the values already chosen are kept. Just above, “✓ The 25 changes” lists what the new layout changed: pages merged, moved or renamed, and new settings (theme at set times, density per page, message size…). “Search for a setting…”, at the top of the Settings column, also knows the old names.
+
+### I prefer the old settings layout — is that possible?
+
+Yes. Settings → “To check” group → “✓ The 25 changes”: at the top, “🗂 Settings layout” offers “New (recommended)” (one tab per topic, “🧾 Where has it gone…”, the new Look and Navigation features) or “As before” (every setting in its usual place, in one long “Appearance” page). The choice applies straight away, with “↶ Undo”; the values you already chose are kept in both. To go back to the new one, the same card is at the top of the “Appearance” page. The first time you open Settings after the update, a small banner also offers “Keep the new one”, “Go back to the old one” or “Where has it gone…?” (never in view-only mode or for a guest on the local network). This choice applies to this device; “📤 Offer these settings to other devices” shares it too.
 
 ### How is the “Theme and colours” page organised?
 
-In tabs, one per topic, like “Menus, column and lists”: “Theme” (light or dark, the preset, the main colour, the record block background, and “✎ My themes”), “Frames” (🖌 App frames and 🖼 All frames), “Backgrounds” (🧩 Page background), “Text and links” (the font, the text size and 🔗 Link style), “Names, dates, units” (✍️ Names and dates, 📏 Distance unit, ✍️ Word agreement), “Language” (🌐 App language and the default calendar), “App icon” and “The rest” (the first name and surname shown, the audio and video player, and any setting that has no tab yet: nothing gets lost). The “This person was…” list is in Settings → Screens → “Person and animal records” → “Sections and blocks”. The buttons at the bottom (“↺ Reset to default”, “Set as site default”, “Apply site defaults” and “💾 Saved settings”) apply to the whole page: they stay under every tab. ← → on the keyboard moves from one tab to the next; the chosen tab is remembered. A word typed in “Search a setting…”, in the column, opens the tab that contains it.
+In tabs, one per topic, like “Menus and column”: “Theme” (light or dark, the preset, the main colour, the record block background, and “✎ My themes”), “Frames” (🖌 App frames and 🖼 All frames), “Backgrounds” (🧩 Page background), “Text and links” (the font, the text size and 🔗 Link style), “Language, names, dates, units” (🌐 App language, ✍️ Names and dates, the default calendar, 📏 Distance unit, ✍️ Word agreement) and “App icon”. The first name and surname shown are in “Menus and column” → “Top buttons”, the audio and video player in “Viewer and player”: nothing was lost (“🧾 Where did it go…” shows it). The “This person was…” list is in Settings → Screens → “Person and animal records” → “Sections and blocks”. The buttons at the bottom (“↺ Reset to default”, “📤 Offer these settings to other devices”, “📥 Take the offered settings” and “💾 Saved settings”) apply to the whole page: they stay under every tab. ← → on the keyboard moves from one tab to the next; the chosen tab is remembered. A word typed in “Search a setting…”, in the column, opens the tab that contains it.
 
 ### Where do I set the tree boxes (white, male / female colours, with photo, mini)?
 
@@ -1832,7 +1952,7 @@ Settings → “Person and animal records” → “Record header” → Frame: 
 
 ### How do I hide or arrange the buttons at the top right (split screen, new window, 🔒, 🧓, 🧮, My genealogies)?
 
-Settings → Appearance → “Buttons at the top right”: untick a button to hide it, drag its handle ⠿ (or Alt + ↑ / ↓) to change the order; it is kept straight away (“↶ Undo” at the bottom left), and the preview shows the top bar. “↺ Reset to default” puts back the app’s order, with all the buttons except 🧓 (hidden at first). The 🧮 and 🧓 buttons also follow their own switches (calculator settings; Settings → Accessibility → 🧓 Simple mode): it is the same setting. Kept with the 💾 Saved settings of Appearance and the site defaults.
+Settings → Appearance → “Buttons at the top right”: untick a button to hide it, drag its handle ⠿ (or Alt + ↑ / ↓) to change the order; it is kept straight away (“↶ Undo” at the bottom left), and the preview shows the top bar. “↺ Reset to default” puts back the app’s order, with all the buttons except 🧓 (hidden at first). The 🧮 and 🧓 buttons also follow their own switches (calculator settings; Settings → Accessibility → 🧓 Grandparent mode): it is the same setting. Kept with the 💾 Saved settings of Appearance and the site defaults.
 
 ### How do I show the time and date in the top bar (and keep them in full screen)?
 
@@ -1848,7 +1968,7 @@ With the 🎧 Listen square, at the top right (Settings → Appearance → “Bu
 
 ### How do I import a podcast?
 
-“＋ Import a podcast…”: in the 🎧 Listen square, in Lists → 🎧 My podcasts, in Lists → Audio, in the 📰 In the media block of a record (“＋ A podcast episode”), in the 🎧 Podcasts block of an investigation, and for a “Podcast” series in the works catalogue (its seasons and episodes are then filled in from the feed, with ↶ Undo). Paste the address of the RSS or Atom feed, or simply the show’s page: the app looks there for the feed it announces. You can also import an OPML list (every podcast app exports one) or sound files from your computer (they also go into the media). Choose for the episodes: listen online (nothing on the disk), download new ones, or only the ones you choose. There is no online podcast directory.
+“⤒ Import a podcast…”: in the 🎧 Listen square, in Lists → 🎧 My podcasts, in Lists → Audio, in the 📰 In the media block of a record (“＋ A podcast episode”), in the 🎧 Podcasts block of an investigation, and for a “Podcast” series in the works catalogue (its seasons and episodes are then filled in from the feed, with ↶ Undo). Paste the address of the RSS or Atom feed, or simply the show’s page: the app looks there for the feed it announces. You can also import an OPML list (every podcast app exports one) or sound files from your computer (they also go into the media). Choose for the episodes: listen online (nothing on the disk), download new ones, or only the ones you choose. There is no online podcast directory.
 
 ### How do I sort my podcasts into folders?
 
@@ -1860,7 +1980,7 @@ Only when you add or refresh a podcast, when you listen to an episode that is no
 
 ### How do I attach a podcast episode to a record, an investigation or a work?
 
-In 🎧 My podcasts, an episode’s 📎 button: a record, an investigation, a work or a place. For a record, the app opens a new appearance in 📰 In the media (type “podcast”), already filled in: title, show, date, duration, link; check it then save it. For an investigation, the episode appears in the 🎧 Podcasts block (to add from the investigation’s blocks). From a record or an investigation, “＋ Import a podcast…” also lets you pick the episode directly. Attached episodes keep their 📎 in My podcasts; ✕ detaches them.
+In 🎧 My podcasts, an episode’s 📎 button: a record, an investigation, a work or a place. For a record, the app opens a new appearance in 📰 In the media (type “podcast”), already filled in: title, show, date, duration, link; check it then save it. For an investigation, the episode appears in the 🎧 Podcasts block (to add from the investigation’s blocks). From a record or an investigation, “⤒ Import a podcast…” also lets you pick the episode directly. Attached episodes keep their 📎 in My podcasts; ✕ detaches them.
 
 ### How do I pick a colour anywhere and reuse it?
 
@@ -1894,6 +2014,74 @@ Under the photo, “◧ Curtain”: drag the line, ⇅ changes the direction. �
 
 Retouch → Image → “🪪 Crop as an ID photo”: the eyes are made horizontal, at the same height, in 3:4; “Use as portrait” sends it to the record. For several records: Editing tools → Retouch → “🪪 ID portraits”.
 
+### How do I select the whole sky (or one colour) at once?
+
+Retouch → Select → “🎨 Colour range…”: click the colour you want, set the tolerance while watching the mask (white: selected); “➕ / ➖” adds or removes a shade. “Select” replaces the selection, or adds to or subtracts from the current one.
+
+### How do I draw a precise path with curves?
+
+Retouch → the ✒️ Curve pen (⇧P): a click places a corner, a click and drag a curve, a click on the first point closes; Enter finishes. The ✒️ Paths panel turns it into a selection, a stroke, or a vector mask that stays sharp at every size.
+
+### How do I write text along an arc or a circle?
+
+Retouch → Layer → “🔤 Text on a path…”: choose ⌒ Arc, ◯ Circle or a pen path, type the text, set size and position. It stays editable: select the layer again and reopen the command.
+
+### How do I fill an area with a colour using the paint bucket?
+
+Retouch → 🪣 in the tool column (K key): click in the area; the tolerance decides how far the colour spreads, “Contiguous” stops at edges. The fill goes on a separate layer and respects the selection.
+
+### How do I remove an object by replacing it with the background?
+
+Draw around the object (lasso, rectangle…), then Retouch → Select → “🪡 Content-aware fill”: the area is rebuilt from its surroundings, on a layer. ↶ undoes it; the clone stamp can finish the details.
+
+### How do I fit an image onto a tilted frame?
+
+Choose the layer (placed image, text, drawing), then Layer → “🔀 Free transform…”: ↗ Skew, ⧈ Perspective (drag the 4 corners) or ▦ Grid to bend. Text stays editable.
+
+### How do I apply a LUT (.cube) to a photo?
+
+Retouch → Image → ✨ Pro retouching → “🧪 LUT (.cube)…”: choose a .cube file (the same as in the video editor), set the intensity. It becomes an adjustment layer you can hide or delete. Free files only.
+
+### How do I make an adjustable black and white, colour by colour?
+
+Retouch → Image → ✨ Pro retouching → “⚫ Adjustable black and white…”: each slider sets how much reds, yellows, greens, cyans, blues and magentas weigh in the grey; ready-made starting points (red filter, infrared…) and an optional sepia tint. It is an adjustment layer.
+
+### How do I remove a colour cast with the white eyedropper?
+
+Retouch → Image → ✨ Pro retouching → “⚪ White and grey eyedropper…”: click a grey or white that should be neutral (a collar, a wall); the cast goes away. “Neutral grey” keeps the brightness, “White” also brightens.
+
+### How do I remove the haze from a faded photo?
+
+Retouch → Image → ✨ Pro retouching → “🌫️ Dehaze…”: push the slider to the right to remove the mist or veil of an old print, to the left to add some. It is an adjustment layer: you can fine-tune it later.
+
+### How do I keep colours right, export to AVIF or to OpenRaster?
+
+Exported PNG and JPG files get an sRGB profile (colours right everywhere; set in File → “🎛️ Colour profiles and open formats…”). AVIF is offered in ⤓ Export if the browser can write it. File → OpenRaster (.ora) exports or imports layers for GIMP and Krita.
+
+### How do I soften the skin in a portrait without a plastic look?
+
+Retouch → Image → ✨ Pro retouching → “✨ One-click skin…”: a single slider; the texture (grain) is kept. “Faces only” limits it to the boxes found or placed. The result goes on a “✨ Skin” layer.
+
+### How do I blur the faces in a photo before sharing it?
+
+Retouch → Image → ✨ Pro retouching → “🙈 Blur faces, assisted…”: the computer suggests boxes (on this computer only, nobody is recognised), you approve each one and add more by dragging; blur, big pixels or black. Always check the whole photo. Manual redaction stays in Image.
+
+### How do I show rulers, guides and a grid?
+
+Retouch → View → “📏 Rulers and guides”: drag a guide out of a ruler, drop it back on the ruler to remove it. “▦ Grid” and “🧲 Snapping” (items stick to guides, the centre and the edges; Ctrl to do without). Unit in px, cm or mm in the settings.
+
+### How do I add a frame, a mat, a caption or a watermark?
+
+Retouch → Image → ✨ Pro retouching → “🖼️ Frame, mat, caption, watermark…”: coloured margin, frame, caption under the photo, watermark (the same as batch processing). They are added to the final image (export, print) without touching the layers.
+
+### How do I print a photo at actual size (10 × 15, A4…)?
+
+Retouch → File → “🖨 Print at actual size…”: choose the size, the paper and the number per page, with crop marks. In the print dialog, set the scale to 100% and untick “Fit to page”. “📐 Improve in the layout studio” to go further.
+
+### Does the retouching history have a limit? How do I keep a snapshot?
+
+No: beyond 200 steps, the oldest are compacted then stored in the browser, and one click always brings you back. At the top of the History tab, “📸 Snapshot” keeps the current state under a name; clicking it takes you back.
+
 ### How do I see my projects as large thumbnails?
 
 Lists → Editing tools: next to “Sort”, choose “Cards” (one card per project) or “List” (the table). The choice is kept for each tool.
@@ -1908,11 +2096,11 @@ Yes: in “Cards” mode, the “Sort” menu arranges the cards like the column
 
 ### How do I change the big buttons of simple mode?
 
-Settings → Accessibility → “🧓 Simple mode” tab → 06 “What is shown” → “The big buttons”. For each tile: ⠿ or ↑ ↓ to arrange it, the switch to show or hide it, ✎ to change its name, its short sentence, its icon and its colour (↺ resets the tile to default). “＋ Add a tile”: ⭐ A person (opens their record in sentences), 📸 An album (its photos as a slideshow) or 💌 A note from the family (a text in large print, read aloud with 🔊); ⧉ to make another one the same, × to remove it. Just below, “Layout”: how many per row (1 to 4), height, spacing, title size and font of the tiles. Everything is kept in the “💾 Saved settings” of simple mode.
+Settings → Accessibility → “🧓 Grandparent mode” tab → 06 “What is shown” → “The big buttons”. For each tile: ⠿ or ↑ ↓ to arrange it, the switch to show or hide it, ✎ to change its name, its short sentence, its icon and its colour (↺ resets the tile to default). “＋ Add a tile”: ⭐ A person (opens their record in sentences), 📸 An album (its photos as a slideshow) or 💌 A note from the family (a text in large print, read aloud with 🔊); ⧉ to make another one the same, × to remove it. Just below, “Layout”: how many per row (1 to 4), height, spacing, title size and font of the tiles. Everything is kept in the “💾 Saved settings” of simple mode.
 
 ### How do I show the tree to an elderly person (simple mode)?
 
-“🧓 Simple mode”: very big buttons (🌳 The tree, 📷 The photos, 👥 The people, 📅 On this day), sentences read aloud and nothing that can be changed or deleted. Open it with the “🧓 Simple mode” button at the top of the app (hidden at first: tick “Show the button…” at the very top of the “🧓 Simple mode” tab), the dashboard widget or Settings → Accessibility → “🧓 Simple mode” tab → “▶ Open simple mode”. The first time, the app first shows you its settings. So that a tablet always opens on it: “Open the app directly in simple mode” (on this device), or the address …/#mode-simple.
+“🧓 Grandparent mode”: very big buttons (🌳 The tree, 📷 The photos, 👥 The people, 📅 On this day), sentences read aloud and nothing that can be changed or deleted. Open it with the “🧓 Grandparent mode” button at the top of the app (hidden at first: tick “Show the button…” at the very top of the “🧓 Grandparent mode” tab), the dashboard widget or Settings → Accessibility → “🧓 Grandparent mode” tab → “▶ Open grandparent mode”. The first time, the app first shows you its settings. So that a tablet always opens on it: “Open the app directly in simple mode” (on this device), or the address …/#mode-simple.
 
 ### How do I leave simple mode?
 
@@ -1920,7 +2108,7 @@ On the home screen only: keep your finger pressed on “🔒 Leave simple mode�
 
 ### How do I set up simple mode (who is watching, colours, size, voice)?
 
-Settings → Accessibility → “🧓 Simple mode” tab. Eight sections with their “Why?”: who is watching (to write “your mother”, “your great-grandson”), colours (the contrast is checked live, “Fix” raises it to 7:1), sizes, font (Atkinson Hyperlegible, Luciole, OpenDyslexic…), voice, what is shown, slideshow and photo frame, exit. The preview on the right shows the tablet. Each change is kept straight away (“↶ Undo” at the bottom left); “Ready-made sets” applies everything at once, “💾 Saved settings” keeps, exports and imports your settings. Your “♿ Whole app” settings also apply here, unless you choose “Specific to simple mode”.
+Settings → Accessibility → “🧓 Grandparent mode” tab. Eight sections with their “Why?”: who is watching (to write “your mother”, “your great-grandson”), colours (the contrast is checked live, “Fix” raises it to 7:1), sizes, font (Atkinson Hyperlegible, Luciole, OpenDyslexic…), voice, what is shown, slideshow and photo frame, exit. The preview on the right shows the tablet. Each change is kept straight away (“↶ Undo” at the bottom left); “Ready-made sets” applies everything at once, “💾 Saved settings” keeps, exports and imports your settings. Your “♿ Whole app” settings also apply here, unless you choose “Specific to simple mode”.
 
 ### What can you see in simple mode?
 
@@ -1948,7 +2136,7 @@ Settings → Accessibility → “Voice dictation”. A 🎤 appears in the fiel
 
 ### Which font should I choose to read more easily (dyslexia)?
 
-Settings → Accessibility → Text → Font. “Very legible” (Atkinson Hyperlegible) and “OpenDyslexic” are stored in the app: nothing to install, and they work without the Internet. “Comic Sans” is your computer’s font: if it is missing, the app uses OpenDyslexic instead.
+Settings → Theme and colours → “Text and links” tab → Font (Accessibility → Text also leads there). “Very legible” (Atkinson Hyperlegible) and “OpenDyslexic” are stored in the app: nothing to install, and they work without the Internet. “Comic Sans” is your computer’s font: if it is missing, the app uses OpenDyslexic instead.
 
 ### Can I ask a question with a precise date?
 
@@ -2636,6 +2824,122 @@ Lists → Archives and sources → 🏛 Notary offices (or ⚖️ Search for hei
 
 🏛 Notary offices → “🧩 Group them and create their records…”: the app suggests bringing together names that look alike (same surname, same town). Nothing changes before “Apply”, the typed name stays in each file and “↶ Undo” reverses everything.
 
+### How do I make the heirs’ certificate for the bank (small estate)?
+
+In the case, 🖨 For the notary → “📎 More documents” → “📜 Heirs’ certificate for the bank”: the certificate is filled in from the case (the deceased, the heirs from the calculation, their known addresses), with the list of documents to attach. You proofread it, can edit it, then 🖨 Print or PDF; nothing is sent. The ceiling (€5,000) and article L312-1-4 of the French Monetary and Financial Code must be checked on Légifrance ↗ before having it signed: they can change, and it only applies in France.
+
+### How do I prepare a European Certificate of Succession?
+
+🖨 For the notary → “📎 More documents” → “🇪🇺 European Certificate of Succession”: the documents to gather and a draft of the sections of the official form (deceased, last habitual residence, applicable law, heirs and shares…), filled in from the case and ⚖️ Law and shares. It is a draft: the notary issues the certificate. The ↗ EUR-Lex links open Regulation (EU) 650/2012 and its forms.
+
+### How do I prove that I searched for an heir who cannot be found?
+
+On the row of a “🔎 Not found” heir (👥 Heirs), “🔎 Certificate”; or 🖨 For the notary → “📎 More documents” → “🔎 Certificate of unsuccessful searches”. It lists the searches already noted (offices, dates, answers, references), all of them or only those without result (⚙️ Advanced settings). It does not replace a court decision (presumption or declaration of absence, ↗ Légifrance link).
+
+### How do I hand the notary a numbered list of documents?
+
+🖨 For the notary → “📎 More documents” → “🗂 List of documents”: the documents in hand, numbered P1, P2… like the devolution table, with their issue date and cross-references from each heir to their documents. “✓ Mark as handed over today” keeps the list handed over: if a document arrives afterwards, the app says the list must be redone.
+
+### How do I write the end-of-assignment report?
+
+🖨 For the notary → “📎 More documents” → “🧾 End-of-assignment report”: the question asked, the heirs found and their shares, the documents gathered, the searches without result and the time spent (which you can hide in ⚙️ Advanced settings). Proofread it, then 🖨 Print or PDF.
+
+### How do I know whether the shares changed since the hand-over to the notary?
+
+🖨 For the notary → “📌 Freeze the version handed to the notary”: the version is kept and dated. If the calculation changes afterwards (a renunciation, an heir found), a banner says “3 shares have changed since 12 March” with the list of differences, and “📌 Freeze the new version” once you have told the notary. “↶ Undo” reverses each step.
+
+### How do I prefill the heirs from the affidavit of heirship?
+
+⚖️ Law and shares → “📄 Compare with the affidavit of heirship” → “📥 Prefill from the deed”: choose an image of the deed (it is read on your computer, nothing is sent) or paste its text. The app suggests one line per heir with their share; you correct, untick what is wrong, then “✓ Confirm the ticked lines”: they go into the comparison that already existed.
+
+### How do I follow the 14-day withdrawal period of a disclosure contract?
+
+✉️ Heirs contacted → “⏳ 14-day withdrawal period”: for each signed contract, the end date, “Do not start before…” and “🔔 Add a reminder”. Say where the contract was signed (away from the office, at a distance, at the office): at the office, there is no period to follow. To check case by case (French Consumer Code, art. L221-18, ↗ Légifrance link).
+
+### Until when can an heir accept or renounce (10-year time limit)?
+
+🧮 Estate → ✍️ Heirs’ options → “🕰 Time limit for the option (10 years)”: for each heir, the deadline (10 years after the death, art. 780 of the Civil Code ↗), the status (option made, less than a year…) and “🔔 Add the deadline”. A formal notice (art. 771 ↗) changes the date: the app flags it.
+
+### How do I avoid revealing the estate before the contract is signed?
+
+When you file, print or write a letter to several heirs (✉️ Letter to several…, 🏠 joint letter), the app checks, for those who have not signed yet, that the letter contains neither the name of the deceased, nor the town, nor an amount. If it does, it shows them and stops; a harmless word may be flagged: “Override and continue” in one click.
+
+### What do the date checks verify before the calculation?
+
+👥 Heirs → “🧪 Date checks” banner: a child born more than 300 days after their father’s death, an heir born after the deceased, a divorced spouse counted as an heir, a divorce dated after the death. Each point has its ↗ Légifrance article; “✓ It is checked” lifts the alert (↶ Undo).
+
+### How many heirs should I still expect to find?
+
+👥 Heirs → “📈 How many heirs to expect?”: a range per branch (“mother’s side, 4 to 9 more likely heirs”), based on the average size of known sibling groups and the missing generations. It is an estimate, never a certainty; ⚙️ Advanced settings: a wide or narrow range.
+
+### Has an heir already been proven in a former case?
+
+👥 Heirs → “🔁 Already met in a former case” banner: the app also searches your closed and archived cases (“Jeanne LACOMBE: already proven in case DURAND (2024)”). “🧩 Reuse the branch” copies the documents in hand from that other case with their issue date; those that are too old are flagged (⏳ to request again). “↶ Undo” reverses everything. A case archived to a file and removed must be reopened first.
+
+### How do I prepare an investigation for an heir who cannot be found?
+
+👥 Heirs → on the row of a “🔎 Not found” heir: “🕵️ Open an investigation” prepares the investigation (the question, the last known traces, the leads to explore) and links it to the case; then “🎯 Prepare a Sweep” if needed. The app never searches online about a living person. “↶ Undo” deletes the investigation created.
+
+### Why do very old heirs come first in the follow-up?
+
+🗂 Heirs’ follow-up: heirs over 85 are flagged (⚠️ and their age) and moved to the top of their column: if they die before signing, that is one more linked case. ⚙️ Advanced settings: move them up or only flag them.
+
+### How do I send a single letter to heirs who live together?
+
+✉️ Heirs contacted → “🏠 One letter per household”: heirs at the same address are grouped. “✉️ A joint letter”: a single letter in the envelope (🖨 Print or PDF), but in the Register one letter per heir, each with their own follow-up and reminder. “↶ Undo” removes them.
+
+### How do I prepare a call to an heir?
+
+✉️ Heirs contacted (or 📞 Exchanges) → “📞 Call sheet”: what you may say, what you do not say before signature (the deceased, the town, an amount, the notary’s office), questions to tick and your notes. “File the note in 📞 Exchanges” saves it with the date and duration.
+
+### What steps should be taken after a death?
+
+In a case, 🧭 Help → “🕯 Steps after a death” (or, without a case, ⋯ on the estates page): an ordered checklist (town hall, bank, funds, taxes, notary). Each line links to the official page ↗ service-public.gouv.fr, because procedures change. Nothing is sent; without a case, ticked boxes are not kept.
+
+### How do I explain the estate to the family?
+
+🧭 Help → “👪 Explain the estate to the family” → “Prepare the page”: who inherits, why, what share, in plain words, with the small tree. No amounts, unless you choose “With amounts” and type the net assets (never stored). The page shows living people: give it only to the relatives concerned. 🖨 Print or PDF, or 📐 Improve in the layout workshop.
+
+### How do I see the whole case on a timeline?
+
+🕓 Log → “🗓 Case timeline”: the death, the mandate, the disclosures, the signatures, the documents received, the hand-over to the notary and the deadlines; delays are in red. 🖨 Print or PDF, or “📐 Improve in the layout workshop”.
+
+### When an heir renounces or dies, who leaves and who enters?
+
+👥 Heirs: when you change the retained status of an heir (renounces, died before, died after, unworthy), “🌳 Who leaves, who enters” draws in red who leaves, in green who takes their place, in yellow a share that changes, with the rule (representation, accrual…) and its ↗ Légifrance article. “📐 Improve in the layout workshop” to print it nicely.
+
+### What is in the “🧰 Toolbox” of an estate case?
+
+Ten tools: 🏦 forgotten accounts and contracts (checklist, ↗ Ciclade and Agira links, nothing is sent), 🌍 heirs abroad (apostille, translation, consulate), 🏠 jointly owned property (shares), 🏚 vacant estate (steps, ↗ service-public), 💼 case profitability, 🗄 retention and purge (GDPR), ⚱️ burial plots, 🧾 debts and creditors, 🤝 disagreements between heirs (dated log, mediation) and 🧭 visit round (map by town, no address sent online).
+
+### What is in the “🧮 Estate” tab of a case?
+
+🧾 the inventory (assets, liabilities, each share in euros, with gifts brought into account), 🏡 real estate (cadastral references), 🛡 life insurance (outside the estate), 🎁 earlier gifts, ✍️ the heirs’ options (art. 771), 🧒 minors and protected persons, 🔮 “What if…” (nothing is kept before “Apply”), 📄 the draft of form 2705 (to copy, ↗ impots.gouv.fr), 📅 appointments and 🗺 the documents to obtain on a map. In ⋯ on the estates page: 📋 case templates, 📊 profitability, 📅 annual report.
+
+### What is in the “🧭 Help” tab of a case?
+
+🔍 other possible heirs (the gaps in the tree, to tick “checked”), 👵 value of the usufruct (scale of art. 669 of the CGI ↗, indicative), 🌐 letters in seven languages, 📝 power of attorney and sworn statement (the official renunciation form ↗), and now 🕯 steps after a death and 👪 explain the estate to the family. In ⋯ on the estates page: ⏱ average delays and 🎓 example case (VALOMBRE family, fictitious, can be deleted).
+
+### What is in the “🧷 Extras” tab of a case?
+
+⚖️ special cases (adoption, renunciation, unworthiness, PACS, preferential allocation, Alsace-Moselle; ↗ links), 💱 old francs (↗ Insee), 🌿 an heir’s tree (their branch only), 💬 why I inherit (the kinship path), ⏰ ready-made reminders, 📮 read an acknowledgement of receipt, 🗒 monthly progress report, 📅 deadlines as .ics, 🪪 identity documents, 🏛 requests to town halls, 🤝 working as two and 🔒 before closing. In ⋯ on the estates page: 📇 address book, 💸 cost per office, 🤝 who sends me cases, 🛡 GDPR register.
+
+### How do I check an heir’s identity against their documents?
+
+👥 Heirs → 🪪 on the row: you note what each document says (certificate, identity card), the app compares it with the record and shows the differences (one letter, day and month swapped, an extra first name). For each difference you choose (same person, to check…), then “checked”. Nothing changes on the record without your click; “↶ Undo” reverses each step.
+
+### Is the case ready for the notary?
+
+🖨 For the notary → “🚦 Ready for the notary”: for each heir, seven boxes (link proven, recent copies, identity, contact, contract, option…) and a green, yellow or red light; the same light in the cases table. An heir who renounced is greyed out.
+
+### Two people died on the same day: what should I do?
+
+👥 Heirs → “⚱️ died the same day” banner: the app shows both devolutions side by side (died before, died after). You choose the order retained (or “order unknown”), with a mandatory source; it is noted in the log, and “↶ Undo” puts everything back. ↗ Légifrance link (art. 725-1).
+
+### How do I ask for advice without showing any name (anonymised copy)?
+
+In the case, ⋯ → “🕶 Anonymised copy…” (just below 🙈 Shared screen): Heir A, B…, the département instead of the town, the year instead of the date, no amount. Your question is checked (leak check); “Keep anyway” for one word. The .html page contains no name; one line in the log, never the content.
+
 ### Why does the “⚠️ Namesakes” alert appear when I write to an heir?
 
 Another record in your database has the same name, born within a few years in the same département: check that you are contacting the right person. “✓ This is the one I am contacting” notes it in the 🕓 Log; “It is not the same person” silences the alert for these two records.
@@ -2654,7 +2958,11 @@ Research → What is missing? → “🗄 Prepare a visit”, then in Lists → 
 
 ### Can I ask a question in plain words?
 
-Yes: Research → Type of search → “Ask a question in plain words”, for example “Which ancestors were bakers in Lille before 1850?”. The search can then be saved. It also understands marriage and children (write in French): “Quelles sont les femmes nées avant 1800 en Indre-et-Loire qui se sont mariées après l’âge de 20 ans ayant eu au moins deux enfants ?”, “jamais mariées” (never married), “remariées” (remarried), “sans enfant” (no children), “avec plus de 5 enfants” (more than 5 children). Age at marriage is the year of the first marriage minus the year of birth: a record missing either one is not counted, and the app says so.
+Yes: Research → Type of search → “Ask a question”, for example “Which ancestors were bakers in Lille before 1850?”. The search can then be saved. It also understands marriage and children (here in French): “Quelles sont les femmes nées avant 1800 en Indre-et-Loire qui se sont mariées après l’âge de 20 ans ayant eu au moins deux enfants ?”, “jamais mariées” (never married), “remariées” (remarried), “sans enfant” (no children), “avec plus de 5 enfants” (more than 5 children). Age at marriage is the year of the first marriage minus the year of birth: a record missing either one is not counted, and the app says so. The question can also be asked in English, Spanish, German, Italian, Portuguese, Polish or Dutch.
+
+### Can I ask the question in English, Spanish, German, Italian, Portuguese, Polish or Dutch?
+
+Yes: Search → “Ask a question” also understands “Who was born in Lille before 1850?”, “¿Quiénes nacieron en Lyon?”, “Wer wurde in Lille geboren?”, “Chi è nato a Lione?”, “Quem nasceu em Lille?”, “Kto urodził się w Lille?”, “Wie is in Lille geboren?”, and ⌘K recognises them. The language is guessed on its own, with no Internet and no AI: the app rewrites the question in French with word lists (relatives, occupations, dates, centuries, places such as “Brittany” or “Rijsel”) and then answers as usual. “I understood” starts with “question read in English” (for example) and shows your words (“bakers (boulanger)”); a word that was not read is pointed out with your spelling. The answer comes in the app’s language (Settings → Language), whatever the language of the question. Names and places stay as they are in your records. A very free wording, or a declined surname that is not in the database, may not be understood: then write more simply (“children of Jean Durand”, “born in Lille”).
 
 ### How do I search for a word in the page?
 
@@ -2850,7 +3158,7 @@ In the “＋ Paste a link” window: “⚙️ Advanced settings” → “⚙�
 
 ### Why do videos in a basket open in the browser and not in the app?
 
-For your privacy: the YouTube player is proprietary software that tracks who watches, and a built-in player would load as soon as the basket opens. So the app loads no player, no thumbnail and nothing from the platform: the video opens in your browser ↗, only when you click. Even the title is asked from the platform only if you click “🔎 Look up the title on the platform” (Advanced settings), through its official service with no key. A video you have yourself as a file goes into 🎬 Videos instead.
+For your privacy: the YouTube player is proprietary software that tracks who watches, and a built-in player would load as soon as the basket opens. So the app loads no player, no thumbnail and nothing from the platform: the video opens in your browser ↗, only when you click. Even the title is asked from the platform only if you click “🔍 Look up the title on the platform” (Advanced settings), through its official service with no key. A video you have yourself as a file goes into 🎬 Videos instead.
 
 ### How do I run a search sweep?
 
@@ -3446,6 +3754,18 @@ In a diagram map: ⚙️ Customise → “🧭 Projection” → group “✨ Su
 
 In the same place (⚙️ Customise → “🧭 Projection” in a diagram map, or “🌍 Choose the projection…” in the Free map), sorted into their groups. “World”: Natural Earth II, Wagner IV and VII, Times, Craster parabolic, Boggs (interrupted), Baker dinomic, Hill eucyclic (egg), Van der Grinten IV (apple), Nell-Hammer, Ginzburg VIII, Larrivée (hot-air balloon), Eckert I, II, III and V, Goode uninterrupted, Laskowski, and five entries with a variant: “Equal-area cylindricals” (Lambert 0°, Behrmann 30°, Hobo-Dyer 37.5° or Balthasart 50°), “Van der Grinten II and III”, “Ginzburg IV, V, VI and IX”, “McBryde-Thomas (parabolic and sinusoidal)” and “Foucaut (and sinusoidal)”: the variant is chosen just below and stays with the map. “Historical”: Gall stereographic (1855), Littrow (1833) and Eisenlohr (1870). “Countries and regions”: Chamberlin (continent maps), Europe and Africa (Miller 1953), Pacific Ocean (Lee) and “United States with Alaska and Hawaii as insets”: three maps in one, which can be neither rotated nor flipped (the buttons are greyed out and the reason is written). Each one states its advantage and its drawback (“✓ … · ✗ …”). In all, 102 projections; maps already made do not change.
 
+### Which map projections have been added again (Airy, Briesemeister, Ptolemy, globe gores, portolan lines…)?
+
+In the same place as the others (⚙️ Customise → “🧭 Projection” in a diagram map, or “🌍 Choose the projection…” in the Free map). “World”: Bromley, Fahey, Briesemeister and McBryde-Thomas quartic (flat poles). “Globe and views”: Airy (minimum error). “Countries and regions”: Rectangular polyconic, United States (modified stereographic GS-50, all 50 states) and Alaska. “Historical”: Ptolemy 1st and 2nd projection (2nd century), Ortelius oval (1570) and Apian (1524). “Surprising”: Cahill-Keyes, adjustable Hufnagel and Tobler hyperelliptical (with a slider, areas always true), Interrupted quartic, Interrupted Sinu-Mollweide, Interrupted Mollweide, Two-point azimuthal, The world as a spiral (complex logarithm) and “🌐 Gores to make a globe”: 12 gores of 30°, with “🖨 Cut-out sheet” (your family’s places on it) to stick the world onto a ball. At the top of the list, “🔤 Search, even by an old name” finds a projection by its former name: Sanson-Flamsteed, plate carrée, Peters… (in the Free map too). In “🧰 Map tools”, “🧭 Portolan lines” adds the compass roses and rhumb lines of old sea charts, in the chosen colour (a decoration, not exact routes). Each projection states its advantage and drawback (“✓ … · ✗ …”); maps already made do not change.
+
+### Where are the official maps of my country of origin (Czechia, Switzerland, Madagascar, Réunion, New Zealand…)?
+
+In the “Countries and regions” group of projections (⚙️ Customise → “🧭 Projection” in a diagram map, or “🌍 Choose the projection…” in the Free map; “🔤 Search” also finds them by their acronym: S-JTSK, CH1903, NZMG…). Each one uses the projection and parameters of the country’s official map: Krovák (Czechia and Slovakia), oblique Mercator (Switzerland), Laborde (Madagascar), Gauss-Schreiber (Réunion), NZMG (New Zealand), Roussilhe (former map of North Africa: centred on the chosen place), GS-48 (the 48 contiguous United States), the bipolar oblique conic (the two Americas) and UPS (the polar regions: the pole follows the map centre, or can be chosen). Each map places itself over its country. In “Historical”, the “International Map of the World at one millionth (1909)” draws a sheet of 4° by 6°: the one at the centre, or the one typed in “The sheet” (for example NM-31 for Paris). The calculation is done on the sphere, with the official parameters (NZMG with its exact formula): perfect for locating a village and overlaying an old map, not for a survey accurate to the metre. The formulas come from PROJ (MIT licence) and Snyder (USGS, public domain).
+
+### Which families of projections and which solids are offered (Wagner, Winkel, Putniņš, quadrilateralized cube, rHEALPix, weather satellite…)?
+
+Still in “🧭 Projection” (and “🌍 Choose the projection…” in the Free map). Families, with the variant chosen just below and saved with the map: Wagner I, II, III and V; Winkel I and II; Putniņš (P2, P3, P3′, P4′, P5, P5′, P6, P6′); Urmaev (V and flat poles); Adams (hemisphere in a square, world in a square I); the school conics (Euler, Murdoch I, II and III, Tissot, Vitkovsky I); and UPS (North or South Pole). Then Kavrayskiy V, Nell, Hatano asymmetrical, Quartic authalic, Miller compact, Tobler-Mercator, Central cylindrical, Generalised sinusoidal, Denoyer semi-elliptical and Bacon globular (13th century). Solids: 🧊 Quadrilateralized spherical cube (equal area) and 🏰 rHEALPix, the chequerboard, each with “🖨 Cut-out sheet”; 🔺 Equal-area icosahedron. And “🛰 The Earth seen from a weather satellite”: the view from 35,786 km, above the equator at the longitude of the chosen centre. In the Free map, the default variant is used. Each projection states its advantage and drawback (“✓ … · ✗ …”); in all, the app now offers 153 projections.
+
 ### How do I choose the cities written on a map (mine, the big cities, my family’s places)?
 
 The “🏙 Cities shown…” button is on the app’s 🗺 Map (in the toolbar), on diagram maps (framing bar, or ⚙️ Customise → “🧭 Projection”), in the Free map (the tools) and in the map widget of the boards. Four choices: “None” (as before), “The ones I choose”, “The big cities of the area” (those that fall inside the frame) and “My family’s places” (never a place that only comes from a confidential record; guests only see what they are allowed to see). To choose: search for a city (the places in your tree, the towns already loaded, the app’s 562 big cities, your 🧰 Data lists with coordinates), “📍 Place a city on the map” (one click, then its name), or “📋 Paste a list (name; latitude; longitude)”. Each city is removed with ✕ (“↶ Undo” puts it back) and can be made bold. “💾 Save this list of cities” keeps it to reuse on any map. The look: a dot and the name, the name only or a framed label; in “⚙️ Advanced settings ▸”: the dot shape (round, square, star, capital), its size, its colour, the font and its size, the halo, the position of the name (automatic without overlap, to the right, above), the language of names (the app’s or the local name) and, on the 🗺 Map, the zoom from which names are written. The cities are saved with the map, printed and exported; “📐 Improve in the layout workshop” opens the preview in the workshop.
@@ -3464,7 +3784,7 @@ In a diagram map: ⚙️ Customise → “🧭 Projection” → “🧰 Map too
 
 ### How do I take my map on my phone to see it on the spot, even without a network?
 
-Map to draw → “🧰 Tools” → “📱 Take on the phone…” (or “📤 Export”). “📄 Geolocated PDF”: a single file; opened in a free map app that reads geolocated PDFs, the blue GPS dot shows where you are on your own map. “🗺 Offline map (MBTiles)”: several zoom levels for free hiking apps that read this format; the app first estimates the number of tiles, the size and the time, and refuses beyond 3,000 tiles. Living or confidential people are never in the file, and these exports are not offered in viewing mode. Copy the file to the phone (cable, USB stick, sharing) then open it with the app of your choice.
+Map to draw → “🧰 Tools” → “📱 Take on the phone…” (or “⤓ Export”). “📄 Geolocated PDF”: a single file; opened in a free map app that reads geolocated PDFs, the blue GPS dot shows where you are on your own map. “🗺 Offline map (MBTiles)”: several zoom levels for free hiking apps that read this format; the app first estimates the number of tiles, the size and the time, and refuses beyond 3,000 tiles. Living or confidential people are never in the file, and these exports are not offered in viewing mode. Copy the file to the phone (cable, USB stick, sharing) then open it with the app of your choice.
 
 ### There are several “Saint-Martin”: how do I know which is the right one?
 
@@ -3485,6 +3805,18 @@ On a diagram map (Charts → Maps): “＋ Data”; in the vector drawing: Plan 
 ### How do I arrange or hide the parts of the municipality monograph?
 
 Charts → Municipality monograph → “⚙︎ Customize”: drag ⠿ (or ↑ ↓) for the order, untick to hide, “↶ Reset” to go back to the start; for all municipalities or “only for this municipality”. Printing and export follow the chosen order; a part that is empty for this municipality is skipped automatically.
+
+### How do I put several maps side by side that move together (⊞ Compare)?
+
+On a map, the “⊞ Compare” button opens a board of 2, 3, 4 or 6 live maps (“Boxes” choice). Each box has a single menu at the top: its period (century, generation, decade), its background, its branch (father’s side, mother’s side, a branch) or what it shows (births, marriages, deaths, occupations, a surname); everything else is shared. “🔗 Move together” is ticked by default: drag or zoom one box and the others follow, and a small cross marks the same spot in every box. Click a box title to change it. You find it on the Map (and the small maps by period), My maps, the map on a person’s profile (generation by generation), the small maps (place page, flights and trains…), animal tracking, the maps in Charts, the Drawing map, the Search sweep and the ⋯ of dashboard map widgets.
+
+### What layouts and settings does the “⊞ Compare” board have?
+
+“🧩 Layout”: automatic grid (2 columns on a phone), one large map and small ones (⋯ of a box → “Make it the large one”), or a curtain between two maps (the sliding line of “⇆ Compare two periods”). “⚙️ Advanced settings ▸”: panning and zoom linked, panning only (each box keeps its zoom) or nothing linked. “⤓ Export ▾” gives an image (PNG, JPG) or a PDF through printing, and “📐 Improve in the layout workshop” sends the board to the workshop. Settings are saved with the map in My maps, otherwise in this browser, for each kind of map. In viewing mode the board can be looked at without saving anything and never shows living people or hidden confidential records.
+
+### Why does only the background box change on the old-time weather map?
+
+One day’s weather fits in one place, one station and one grid cell: it cannot be drawn as a map. On this map, “⊞ Compare” therefore shows the same spot on several backgrounds (street map, old map…); the other choices (period, branch, what is shown) make no sense there.
 
 ## Documents
 
@@ -3538,7 +3870,7 @@ A photo often keeps information you cannot see: date and time taken, camera and 
 
 ### How do I hide the File info panel?
 
-Settings → Picture viewer → “ℹ️ File info under pictures”: Never (nothing under pictures), Folded (a single line, chosen at the start) or Open. Opened or closed with one click, it is remembered for all pictures. Even on “Never”, right-clicking a picture keeps “ℹ️ File info”.
+Settings → Viewer and player → “ℹ️ File info under pictures”: Never (nothing under pictures), Folded (a single line, chosen at the start) or Open. Opened or closed with one click, it is remembered for all pictures. Even on “Never”, right-clicking a picture keeps “ℹ️ File info”.
 
 ### What are the sums and measures written in a record worth today?
 
@@ -3914,7 +4246,7 @@ Show the “🎨 Catalogue raisonné” tab: Settings → Appearance → menu ta
 
 ### Where are the Family treasures (letters to descendants, birth sky, gazette…)?
 
-The ✨ Treasures tab is hidden at first: show it in Settings → Menus, column and lists → Menu. There you find letters to descendants sealed until a date, “At your age…”, dating a photo, the birth sky, the candle, the sound atmosphere, the gazette of the year, embroidery, the Happy Families game, the colouring tree, the passports and many more. Their lists are in Lists → ✨ Family treasures, and 13 widgets go on the dashboard.
+The ✨ Treasures tab is hidden at first: show it in Settings → Menus and column → Menu. There you find letters to descendants sealed until a date, “At your age…”, dating a photo, the birth sky, the candle, the sound atmosphere, the gazette of the year, embroidery, the Happy Families game, the colouring tree, the passports and many more. Their lists are in Lists → ✨ Family treasures, and 13 widgets go on the dashboard.
 
 ### Treasures: how do I create my own treasure?
 
@@ -4280,6 +4612,46 @@ In the “🪄 Create your treasure” workshop, on the left, family “✨ A pi
 
 ✨ Treasures → “🧑‍🏫 The family’s trades as school sheets” makes one A4 sheet per trade of the deceased ancestors: its definition (dictionary of old trades, sources ↗), its tools, who practised it, where and when, questions for the class and a box to draw in. Choose the ancestors (your line or the whole family), then print.
 
+### Treasures: how do I label my archive boxes and binders with a QR code?
+
+✨ Treasures → “🏷️ QR labels for archives”. Each box is a place written in “Where” of a family paper or “Where is it” of a family object. Tick the boxes, choose what the code opens (the box in the app, always up to date, or the list written in the code, readable without a network) and the format (box label, binder spine, small label), then 🖨 Print or 📐 the page layout. “📷 Read a label” shows what a box holds and its linked records. The names of a living person are never printed.
+
+### Treasures: how do I walk with an old map under my position?
+
+✨ Treasures → “🗺️ Walk with the old map” on the phone: the georeferenced old map (Lists → 🗺 Old maps) is shown, “📍 Follow me” puts your position on it and gives the nearest family place. Your position is never sent or kept. In ⚙️ Advanced settings: transparency, the background (the map alone, the app’s offline background, or the Map background, loaded online) and the family places.
+
+### Treasures: how do I organise a treasure trail in the village for the children?
+
+✨ Treasures → “🧭 Treasure trail in the village”: write the steps (the fountain, the wash house…); each step gets a riddle about an ancestor (never a living person). A step is validated with the QR code placed there (📷 or by typing the code), with the phone’s position, or both. “📍 Place the steps” on site or with a family place, “🖨 Codes and sheet” for the organiser, then ▶ Play: progress stays on the phone, nothing is sent.
+
+### Treasures: how do I visit a house or a church in a 360° photo?
+
+✨ Treasures → “🌐 360° tour” → “＋ Add a 360° photo”: a spherical photo from the media (a phone’s 360° or “photo sphere” mode, twice as wide as it is high). You turn inside it by dragging, with the wheel or the arrow keys, or by moving the phone. “＋ A point here” puts a point at the centre that leads to a record or to another photo. In viewing mode, points to living people are hidden. The 360° view uses Three.js (MIT licence), shipped with the app.
+
+### Treasures: how do I project a screen during the family reunion?
+
+✨ Treasures → “📽️ The family reunion screen” on the computer connected to the projector: choose the reunion (🎉 Family reunions list), then the screens — slideshow of the ancestors, a tree filling with those present (re-read every 20 seconds; attendance is ticked in the reunion), 📱 quiz on the phones, guestbook, results. “⛶ Project” goes full screen; the screens can change by themselves. Only on the main computer, never in viewing mode.
+
+### Treasures: how do I make a family reunion guestbook written from phones?
+
+✨ Treasures → “🖊️ Family reunion guestbook” → “📱 Open the book to phones” (installed app): guests join the room on the home Wi‑Fi with the 4‑digit code and write their message (150 characters). Nothing is kept until you have reviewed it: “✓ Keep” or “✗ Discard”, with ↶ Undo. You can also write a message with a photo. Then 🖨 Print the book. Nothing goes to the Internet.
+
+### Treasures: how do I make a sticker album of the cousins?
+
+✨ Treasures → “🃏 The cousins’ album”: choose the common ancestor; their living descendants become numbered stickers (the record’s photo or initials). 🖨 Print “The album with boxes” and “The stickers to cut out”. It is private: only on the main computer, only printed (no export, no copy in the media), never in viewing mode or for a guest.
+
+### Treasures: how do I see the tree in 3D?
+
+✨ Treasures → “🌳 The 3D tree”: choose the central person, their ancestors above or descendants below. Drag to turn, wheel to zoom, click a person to go there (“👤 Open the record”). In ⚙️ Advanced settings: the number of generations, living people (first name only, full name or hidden), colours, rotation. In viewing mode and for a guest, living people are never sent. 🖨 Print and 📐 use the image on screen. Three.js (MIT).
+
+### Treasures: how do I write down the melody of a song grandmother used to sing?
+
+✨ Treasures → “🎼 Write down a hummed tune”: “🎙 Record” (sing, hum or whistle, one note at a time), a sound file or a sound from the media. The sound is analysed on the computer, nothing is sent. The notes and a simple score appear: click a note, ▲ ▼ for pitch, the duration, 𝄽 rest, ＋ or 🗑, ▶ Listen. “💾 Keep this tune”, “🎻 Put in “Instruments and repertoire””, ⤓ MusicXML, MIDI or SVG, 🖨 Print. It is approximate if the tune is sung out of tune: correct it.
+
+### Treasures: how do I find the newspapers of a given day in my ancestors’ town?
+
+✨ Treasures → “📰 On this day in the town”: choose the town (a place from the tree or typed) and the date, or an event from a record, then the period (the day, the following week, the month, the year). The app offers ↗ links to Gallica, RetroNews, Europeana and the website of the departmental Archives, with the town and date already filled in. Nothing is read or copied: reading happens on the website. Family events at the same place are shown below.
+
 ### How do I translate a record written in Latin?
 
 In the transcription workshop, “🌐 Translate” (next to “📖 Reading help”) shows the word-by-word right away: formulas in green, dictionary words in blue, numbers as figures. If the in-depth reading (Ollama) is installed, the full translation appears alongside and the two readings are compared. “📋 Keep in the transcription” stores the translation with the record.
@@ -4362,7 +4734,7 @@ It is now set in Settings → Appearance → Person and animal records → “He
 
 ### Where has the “🎨 Designs to choose from” page gone?
 
-It has been removed: its settings are now where they are used. The General style has become the “Record style” (Settings → Person and animal records, with the header shape) and now only affects the records; the left column has its own lines, corners and shadows (Menus, column and lists → Column); the page background is in Theme and colours (🧩 Page background); Movements in Accessibility → 🎞 Movement. The rest of the app keeps its original style. Your choices are kept.
+It has been removed: its settings are now where they are used. The General style has become the “Record style” (Settings → Person and animal records, with the header shape) and now only affects the records; the left column has its own lines, corners and shadows (Menus and column → Column); the page background is in Theme and colours (🧩 Page background); Movements in Accessibility → 🎞 Movement. The rest of the app keeps its original style. Your choices are kept.
 
 ### How are words like “born”, “died”… agreed for a person who is neither male nor female?
 
@@ -4648,6 +5020,142 @@ Lists → Media (or the viewer) → “🧩 Assemble photos”: resize, rotate, 
 
 Investigations → Research workshop: projects with nested folders, references imported from Zotero, CSL JSON or EndNote, exports to Word, PDF and CSL JSON.
 
+### How do I create a project in the Research workshop?
+
+Investigations → Workshop → “＋ New project”: a name, a kind (thesis, book, article, exhibition…) and a starting plan, i.e. ready-made folders you then change. “Save this plan as a starting plan” (Export…) keeps a project’s plan for the next ones.
+
+### How do I file Workshop items into folders?
+
+Folders nest without limit (“＋” on a folder for a sub-folder, “✎” for its name, icon and colour). The same item can be in several folders: drag it onto a folder, or use “＋ also file in…” in its record.
+
+### What kinds of items can go into the Workshop?
+
+“＋ Add ▾”: reference, note, quotation, image, person, place, event, link, task, draft, “🔗 From the software” (a record, source or media from your database) and “📚 Journals, books, documentaries…” (taken from Lists → Journals, books and documentaries). Settings → Research workshop creates your own kinds, with their fields.
+
+### What are the roles and “Reading” in a reference for?
+
+Each person in a reference has a role (author, editor, translator, engraver, photographer…) that puts their name in the right place in the citation. “Reading” (to read, in progress, read, used) tracks what is left to read; the day it becomes “read” is kept for “📊 My reading”.
+
+### How do I record a quotation with its page in the Workshop?
+
+“＋ Add ▾ → Quotation”: the exact text, the reference it comes from, the page or folio, the language and a translation. The reference’s record lists all its quotations. From a PDF, “❝ Quotation” does it for you.
+
+### How do I copy a reference or build a project’s bibliography?
+
+“📋 Cite” in the record copies the reference in the project’s style. The “Bibliography” view gathers all references (or those of a folder), ready to copy or export.
+
+### What are saved views, favourites, unfiled items and the Workshop bin?
+
+In the left column: “⭐ Favourites” (an item’s star), “Unfiled” (in no folder), “Bin” (“Restore” brings an item back, “Empty the bin” deletes for good). Settings → Research workshop creates saved views: a filter of kinds and tags that stays in the column.
+
+### What do the overview, timeline, people and map of the Workshop show?
+
+The overview gives progress (words written against the goal, deadline), the project’s tasks and widgets. The timeline orders dated items, “People” those about someone in your database, the map places located places and events.
+
+### How do I write a chapter in the Research workshop?
+
+“＋ Add ▾ → Draft”: a text with its stage (idea, outline, first draft…) and a word goal; “✍️ Write” opens it full size. Words written count towards the project’s progress.
+
+### Which widgets can I put in a Workshop project?
+
+“🧩 Widgets” view (and, if you like, the overview) → “＋ Widget”: stopwatch, word goal, countdown, downloaded data… Stopwatch time also counts in “📊 My reading”.
+
+### In which formats can I export a Workshop project?
+
+“Export…”: outline and texts for Word (.docx) or Markdown (.md), print or PDF, references as BibTeX (.bib), RIS (.ris) or CSL JSON, a table of all items (.csv or spreadsheet), and the complete project (.json) to re-import elsewhere.
+
+### What comes across when I import a project from Zotero or EndNote?
+
+Zotero RDF: collections and sub-collections become folders, notes follow. CSL JSON, EndNote XML, BibTeX and RIS: the references. Attached PDFs do not travel in these exports: they are counted, and “📎 Attach PDFs in bulk” puts them back afterwards.
+
+### What are “Take from…” and “Put into…” for in the Workshop?
+
+“📥 Take from…” (in “＋ Add ▾” or an item’s record) brings a record, an act, a source, a data point or a file into the project, or into the chosen item. “Put into…” sends what you are looking at elsewhere in the app to a Workshop project.
+
+### How do I keep several sets of Workshop settings?
+
+Settings → Research workshop: profiles keep the left menus, item kinds, plans and folder icons; you switch from one to another, export and re-import them.
+
+### How do I read a PDF without leaving the Research workshop?
+
+In the record of an item with an attached PDF: “📄 Read”. The PDF opens in the Workshop, page by page (◀ ▶, − ＋), and resumes at the last page read on this computer.
+
+### How do I highlight a PDF passage to make it a quotation?
+
+In the reader (“📄 Read”), select the passage then “❝ Quotation”: a quotation is created, linked to the reference, with the page. “📝 Note” makes it a note linked to the item. Passages already quoted are highlighted. A scanned PDF without text cannot be highlighted.
+
+### How do I search for a word in the text of my PDFs?
+
+🧰 Tools → “🔍 Search the PDFs”: “Read the text of the PDFs” once, then type a word; the page is given and a click opens the PDF at that page. The list search finds these words too. The text stays on the computer; a scan without text is not indexed.
+
+### How do I attach many PDFs to my references at once?
+
+🧰 Tools → “📎 Attach PDFs in bulk”: choose the files; for each, the closest reference (title, author, year found in the file name) is suggested. Check, change if needed, confirm; “↶ Undo” removes them.
+
+### How do I complete a reference from its DOI or ISBN?
+
+In the reference form, type the DOI or ISBN then “🔎 Complete from DOI or ISBN”: Crossref (DOI) or Open Library (ISBN) fill only the empty fields, and the source ↗ is shown. Nothing goes on the internet without that click; not in kiosk mode.
+
+### How do I add a bibliography copied from an article or a dissertation?
+
+🧰 Tools → “📋 Paste a bibliography”: paste the references, one per line (French style, APA, Chicago, RIS or BibTeX). The preview shows what is recognised; untick what is wrong, then add; “↶ Undo” removes them. Everything is read on the computer.
+
+### How do I find and merge duplicate references?
+
+🧰 Tools → “👯 Find duplicates”: same DOI, same ISBN or almost the same title. “Merge” keeps everything from both (notes, quotations, files, folders, tags), the other goes to the bin, and “↶ Undo” reverts it all. “These are not duplicates” sets the pair aside.
+
+### What are “related references”?
+
+In a reference’s record, “💡 Related references” shows those in the project with the same author, journal, repository or series of shelfmarks: so nothing gets forgotten.
+
+### How do I choose the citation style (ISO 690, Chicago, APA)?
+
+🧰 Tools → “🎨 Citation style and settings”, per project: French style (the app’s own), ISO 690, Chicago (notes and bibliography) or APA 7. The record, “📋 Cite”, the bibliography and exports follow it. These styles are written into the app from their published rules: nothing is downloaded.
+
+### How do I cite a Workshop reference in the word processor?
+
+In the word processor: Insert → “❝ Cite a Workshop reference”: the project, the reference, the page, then footnote, endnote or in the text. Insert → Bibliography picks it up by itself, in the project’s style.
+
+### How do I turn a Workshop reference into a source of my genealogy?
+
+In its record: “🔗 Use as a genealogy source”. The source is created (or the existing one with the same title and author is reused), then you see “cited in N records”. If either one changes, you choose which to keep; “↶ Undo” is there.
+
+### How do I make reading notes in the Workshop?
+
+In a reference’s record: “📑 Reading notes”. They are linked to the reference and ready to fill: main idea, what it brings to my work, limits, passages to quote. Their fields can be changed in Settings → Research workshop.
+
+### How do I rename or delete a tag everywhere in a project?
+
+Under the tag cloud: “✎ Manage tags” (or 🧰 Tools). Renaming changes the tag on every item of the project, “delete everywhere” removes it, and “↶ Undo” puts everything back.
+
+### How do I give a tag a colour, an emoji or a key?
+
+In “✎ Manage tags”: a colour, an emoji and a key (a letter or a digit). Select items in the list and press the key: the tag is added, or removed if they all have it already.
+
+### How do I see the links between my notes, quotations and references?
+
+🧰 Tools → “🕸 Link map”: each item is a dot; “see also” as a solid line, quotations dotted; those without any link are placed at the bottom. Filter by folder, click a dot to open it, and “📐 Improve in the layout workshop”.
+
+### How do I prepare an archive visit from the Workshop?
+
+🧰 Tools → “🏛 Prepare an archive visit”: references grouped by repository, with their shelfmarks and what to look for (the start of the notes). Tick what you have seen (kept on the computer); “🖨 Print”; the list also reads on a phone.
+
+### How do I make a backward plan up to a deadline?
+
+🧰 Tools → “📅 Backward plan”: the due date, then the steps and their length. They are placed backwards and become dated tasks of the project, also found in the diary; “↶ Undo” removes them.
+
+### How do I track my reading in the Workshop?
+
+🧰 Tools → “📊 My reading”: references read per month (the day reading becomes “read” or “used”), those to read and in progress, and the time of the project’s stopwatch widgets.
+
+### How do I get a draft reviewed by someone who doesn’t have the app?
+
+🧰 Tools → “🧑‍🏫 Copy for a reviewer”: an .html page that opens without internet. The reviewer writes under the paragraphs and sends back “remarques-relecture.json”; “⤒ Import the reviewer’s comments” places them next to the draft’s paragraphs.
+
+### How do I send my Workshop references back to Zotero?
+
+Advanced, off by default: 🧰 Tools → 🎨 Citation style and settings → ⚙️ Advanced settings → “📤 Send back to Zotero”. You need a Zotero key that allows writing, stored in “🔑 My keys” → “Zotero (writing)”. Only the chosen references are sent, on your click and only once; nothing is merged.
+
 ### How do I find out what language a record is written in, or write in Cyrillic or Greek?
 
 Settings → Calendar / measures → “Alphabets and languages of records”. “🔤 A language” shows the alphabet of 40 languages (accented letters, old letters such as the long s ſ, Latin abbreviations, transliteration of Cyrillic, Greek, Hebrew and Arabic) and how to recognise it. “🔎 Which language?”: type a letter or a word from the record (ł, ő, ж, natus…), the possible languages are shown, the most likely first. “⌨️ Cyrillic and Greek”: a small keyboard to write a name, copy it and read it in Latin letters.
@@ -4704,6 +5212,234 @@ Eight: ✍️ Transcribe a record ([…], [?], [illisible], [sic], ‸ addition 
 
 In “Complete” mode: “✏️ My families” → “＋ New family”. Give it a name, then add signs or short ready-made words (“late”, “[crossed out]”, “Mᵍʳ”): type them, paste them, or write a name (“married”) to choose among the signs found. ← → change the order. You can make several; they appear at the top of the menu, in the square, the Studio and the word processor. “⤓ Share” gives a small .lcnda-glyphes file or an “LCNDA-GLYPHES-1:…” code; at your cousin’s, “📥 Add a received family”. Everything that comes in is checked: only short text, never a page or a script. Deleting can be undone with ↶ Undo. You cannot invent a sign that is typed like a letter: for your own mark, a small image.
 
+### 📒 Life logbooks: what are they for and where are they?
+
+Lists → 📒 Life logbooks (or ⌘K “logbook”). They are 25 everyday logbooks, in the spirit of 🐾 Animal tracking: each logbook has records (a vehicle, a jar, a hike…), dated entries, photos and files, reminders (once, every year, every N months or N days) that reach 🗓 My calendar and the dashboard widget “Life logbooks: coming up”, and its own views (curve, map, schedule…). “⚙️ Choose my logbooks” hides those you don’t need (nothing is deleted). Each form shows the essentials first, the rest is under “⚙️ Advanced settings ▸”. Everything can be removed with “↶ Undo”, everything prints, and nothing goes onto the Internet.
+
+### 📒 Which logbooks are confidential, and what do guests see?
+
+The carer’s logbook, the children’s schooling, shared accounts and my journal are confidential: their content (and attachments) is encrypted on this computer with the app’s key kept outside the database, never exported (GEDCOM, JSON, SQLite, website, parcel, presentation) and never shown in viewing mode or to local-network guests; in the calendar their reminders only have a neutral title. Guests and viewing mode see the other logbooks read-only, without the names of living people.
+
+### 🏠 House logbook: how do I follow a boiler and water consumption?
+
+Life logbooks → 🏠 The house logbook → ＋ Equipment (boiler, its warranty, the contractor) then ＋ Reminder “Every year” for the service; ＋ Meter, then ＋ Reading at each index: the 📈 Consumption tab draws consumption per day. The house plan stays in 🏠 Family houses (button at the top of the logbook).
+
+### 🚗 Vehicles logbook: does the app look up the owner or the number plate?
+
+No. The vehicles logbook keeps the upkeep (oil change, tyres, inspection with reminder), the mileage (📈 curve) and the story of the family’s cars, motorbikes and tractors with their photos. It has no plate field: a number plate or registration is never stored, and nothing is looked up online.
+
+### 🫙 Cellar and jars: how do I know what needs finishing?
+
+Life logbooks → 🫙 The cellar, jars and preserves → ＋ Jar or bottle (quantity, “best before”, location). The ⏳ To finish tab sorts everything by date, with “− 1” when you take one; what is due appears on the dashboard. Printable labels stay in the Treasures (button “🏷️ The family labels”).
+
+### 🔁 Loans: how do I stop forgetting the drill I lent?
+
+Life logbooks → 🔁 Loans → ＋ Loan: what is lent, to whom (a record or just a name), the day. After 30 days (or the chosen delay) a gentle reminder reaches the dashboard; the 📤 Not yet returned tab has a “✓ Returned” button. From 🏕️ Gear, “🔁 Lend” creates the loan directly. The family library keeps its own book loans.
+
+### 🏕️ Gear and equipment: how do I find the tent before the holidays?
+
+Life logbooks → 🏕️ Gear and equipment → ＋ Gear: where it’s stored, its condition, upkeep, who gets it later. The 🗄️ Where it’s stored tab groups everything by place; “🔁 Lend” on a record notes it in the loans.
+
+### 📦 Moving: is the new address added to the records?
+
+Yes, only when you ask. In 📦 The moving logbook, note the boxes (contents, destination room), the address changes and the date (countdown). Open the move → “🏁 The move is done”: choose who is moving, and the new address becomes a “Residence” event on each record (the successive homes). “↶ Undo” or “Remove the added homes” removes only those. The search field “Which box holds…” finds a box.
+
+### 🏖️ Shared holiday home: how does everyone see the schedule?
+
+In 🏖️ The shared holiday home, note the stays (the schedule shows 12 months and warns when dates overlap), the costs (the “Who owes what” tab calculates repayments), the inventory and instructions. “📤 Share”: with a .lccarnet file (USB stick, email) that the other person receives with “⤒ Receive” (newer changes replace older ones, ↶ possible), or over the home’s local network, read-only for guests. Nothing goes through the Internet.
+
+### 💶 Shared accounts: how do I settle up with as few repayments as possible?
+
+Life logbooks → 💶 Shared accounts → ＋ Account (participants separated by commas), then ＋ Expense (how much, paid by whom, for whom; empty = everyone). The ⚖️ Settle up tab gives each person’s balance and the shortest list of repayments (“Lise gives €45 to Anne”). The app only calculates: it never makes a transfer. The logbook is confidential. A family reunion budget has its own screen, linked by a button.
+
+### 👶 Family schedule: how do I note who looks after the children?
+
+Life logbooks → 👶 The family schedule: ＋ Childcare (who, which children, from… to…), ＋ Trip (day of the week, time, who drives) and ＋ Grandparents’ day. The 📅 The next 14 days tab shows the coming fortnight and warns if two childcare slots overlap. It is shared like the holiday home (file or local network).
+
+### 🤝 Carer’s logbook: what does it hold and who sees it?
+
+For an elderly parent: medicines and times, appointments, care workers and useful numbers, and the hand-over between brothers and sisters (🗓 Journal → ＋ Hand-over: “this week, it’s Paul”). The 🤝 This week tab sums it all up. It is confidential: encrypted, never exported, never shown to guests or in viewing mode, and its reminders only have a neutral title in the calendar.
+
+### 🎲 Board games: how do I find out the Christmas champion?
+
+Life logbooks → 🎲 Board games → ＋ Game (its house rules, and whether fewest points wins), then ＋ Match with the scores “Anne : 12 ; Paul : 9” and the occasion. The 🏆 Champions tab gives each year’s champion, and the Christmas one separately.
+
+### 🏅 Today’s winners: how do I keep the cousins’ records?
+
+Life logbooks → 🏅 Today’s winners → ＋ Athlete or team, then ＋ Result (the event, the time or score, and whether lowest or highest is best). The 🥇 Records tab keeps the best result for each event. The ancestors’ sports profiles stay on their records.
+
+### 🎓 Schooling: where do I keep the children’s school reports?
+
+Life logbooks → 🎓 The children’s schooling → ＋ School year (the child, the school, the class, the teacher), then ＋ Report, ＋ Diploma, ＋ Memory and class photos. The 🧒 By child tab shows the years in order. It is confidential (encrypted, never exported, never shown to guests).
+
+### 🥕 Vegetable garden: how do I compare my rain gauge with the past weather?
+
+In 🥕 The vegetable garden, add a “Garden” record with its town, then 🗓 Journal → ＋ Weather reading (rain, min, max). The 🌧️ Rain and temperatures tab puts your readings next to the normal of the 🌦 past weather installed on the computer (nothing is looked up online; if it isn’t installed you only see your readings). Beds are placed on the 🗺️ Garden plan tab, and 🧺 Harvests compares the years.
+
+### 🪴 House plants: how do I know which ones to water?
+
+Life logbooks → 🪴 House plants → ＋ Plant: the room, “Water every … days”, the last watering, the cutting. The 💧 To water tab shows the next ones, with a “💧 Watered” button; today’s reach the dashboard. The family’s handed-down plants have their page in 🏡 Family life (button at the top).
+
+### 🎣 Fishing and foraging: are my secret spots protected?
+
+Yes. A spot’s position is encrypted separately, blurred on screen until clicked (on this screen only), never shown in viewing mode or to guests, never printed or exported (GEDCOM, website, parcel, presentation, maps). The 🤫 Secret spots tab shows them on click on a map with no background: nothing goes onto the Internet. Outings and catches go into 📊 Season.
+
+### 🥾 Hikes: how do I import a GPX track?
+
+Life logbooks → 🥾 The hiking logbook → “⤒ Import a GPX track”: the file is read on this computer (nothing is sent), the hike is created with its distance, elevation gain and date; the record shows the track on the map and the elevation profile. The 🗺️ Map tab brings all tracks together with yearly totals.
+
+### ⛵ Ship’s log: what should I note for a family boat?
+
+Life logbooks → ⛵ The ship’s log → ＋ Boat, then ＋ Outing (from… to…, miles, weather, crew) and ＋ Upkeep with reminders. The 🧭 Voyages tab totals the miles per year. No registration is stored and nothing is looked up online.
+
+### 🪵 Woods and forest: how many steres are dry?
+
+Life logbooks → 🪵 Woods and forest → ＋ Plot (its land register reference, its tree species), then ＋ Felling (steres, who split them, what is already burnt, months of drying, 24 by default). The 🪵 Firewood tab tells how many steres are dry and how many are still drying. The land register stays in its list (button at the top).
+
+### 🪙 Collections: how do I note what is missing?
+
+Life logbooks → 🪙 Collections → ＋ Collection (who started it, where it is, what is missing), then ＋ Item with its photo, condition and provenance. The 🧩 What’s missing tab gathers the lists of all collections.
+
+### 🎻 Instruments and repertoire: where do I keep the tunes everyone played?
+
+Life logbooks → 🎻 Instruments and repertoire: ＋ Instrument (who played it, where it came from, its condition, its upkeep) and ＋ Repertoire tune (who played it, on which instrument, where the score is). The Treasures’ songbook is linked by a button.
+
+### 🧶 Handiwork: how do I keep track of who knitted what?
+
+Life logbooks → 🧶 Handiwork: ＋ Piece (jumper, quilt, furniture: by whom, for whom, the year, the wool or wood, the pattern) with its photos, and ＋ Inherited tool. The 🧑‍🎨 By maker tab groups each person’s work.
+
+### ✈️ Travel logbook: how do I see all our trips on a map?
+
+Life logbooks → ✈️ The travel logbook → ＋ Trip (from… to…, stops chosen among places, who was there, the story) with its photos. The 🗺️ Map tab draws each trip’s stops, ⏳ Timeline sorts them by year. The printable illustrated travel book stays in the Treasures (button at the top).
+
+### 🎪 Associations and village fêtes: how do I note who belonged?
+
+Life logbooks → 🎪 Associations, clubs and village fêtes → ＋ Association (brass band, festival committee, club), then ＋ Member (who, role, years); ＋ Village fête for the list of fêtes. The 🙋 Members and fêtes tab brings it all together. The records’ “volunteer” profiles stay linked by a button.
+
+### 📔 My journal: is it really private?
+
+Yes. My journal (one word a day, what you want to keep, thanks for…, mood, a dream) is encrypted on this computer with the app’s key kept outside the database; it is never exported, never shown to guests or in viewing mode, and its content doesn’t appear in the calendar. The 🕰️ One year ago tab shows what you wrote on the same day in earlier years, 🌤️ Mood the curve of the last 90 days.
+
+### 🎵 My music: what is it?
+
+A separate music player in the menu (09 · 🎵 My music, or ⌘K “music”): playback, a play queue you can reorder, smart shuffle (never the same artist twice in a row), crossfade, equaliser, even volume, sleep timer, lyrics. The library is sorted by albums, artists, genres, years, favourites, recently played or never played. A mini player stays at the bottom right when you change screen. Everything happens on this computer: nothing is looked up online.
+
+### 🎵 How do I add my music files?
+
+My music → “＋ Add music”: files (MP3, FLAC, Ogg, Opus, M4A, WAV), copied once into the app; a music folder, read in place without copying anything (“↻ Re-read the folder” after adding to it); or the sounds already in Media. Tags and covers are read from the files. A wrong tag can be corrected (⋯ › ✏️ Correct the tags): the correction is kept in the app, the file is not touched. For an MP3 from a folder, “✍️ Also write into the file” is offered, with ↶ Undo; for other formats, the correction stays in the app.
+
+### 🎵 How do I import my playlists from another app?
+
+Export them from your old app (M3U, M3U8, PLS, XSPF, CSV, or the XML library of an old music program), then My music → “⤒ Import lists”. Each track is matched by its title and artist (ignoring accents and “remastered”), and its duration within a few seconds; those not in your library stay in the list as “missing”. Lists export to M3U or XSPF, or to a ZIP with the files for a USB stick.
+
+### 🎵 How do I link music to an ancestor?
+
+On a track: ⋯ › 🌳 Link to an ancestor, or My music → 🌳 By ancestor. Pick the person and the reason (their favourite music, sung at their wedding, played or sung by them, they danced to it, from their country, from their youth), with a note. Their record then shows “🎵 Their music”. An unrelated track can be marked “not linked to the family”. 📅 Music of the year suggests tracks from the year they turned 20; 🎙️ Family recordings keeps the voices and instruments of loved ones.
+
+### 📻 The family radio: how does it work?
+
+My music → 📻 Family radio → “Start the radio”: tracks linked to ancestors play at random and, in between, a sentence is spoken by this computer’s voice (“Jeanne MAZAUD danced to this waltz in 1925”), or only written if you prefer. Only deceased, non-confidential people are named; living ones only if you choose so, on this computer, never in view-only mode or for guests.
+
+### 🎨 My music: how do I personalise it?
+
+My music → 🎨 Look and settings: five looks (Classic, Vinyl, Cassette, Radio set, Minimal), the player’s colour and background, the visualisation (bars, wave, circle or none), the panels (cover, queue, lyrics, visualisation) you drag to arrange, shuffle, crossfade, even volume, equaliser. Shortcuts (Space, Alt + arrows…) are changed in Maintenance › Shortcuts, and the keyboard’s media keys work. Three dashboard widgets: the mini player, today’s ancestor track, the current list.
+
+### 🎧 Listen together: what do guests on the home network see?
+
+If you allow it (🎧 Listen together), guest tablets and phones see what is playing on the main computer: the title, the artist, the radio sentence. They can’t change anything, never receive the files, and never see a link with a living or confidential person. Nothing goes through the Internet.
+
+### 🔒 My music: what stays private?
+
+Everything stays on this computer: no cover or lyrics are looked up online. Links between music and a living (or confidential) person are private: in view-only mode and for guests they are hidden, as are folder paths. Removing a track from My music never deletes the file, and everything can be undone with ↶ Undo.
+
+### 🎬 My video library: how do I sort family films?
+
+Lists → Media and documents → 🎬 My video library (or ⌘K “video library”): all the videos from the records, sorted by year, by person or by place, with a search. “✎ Sort this film” notes the year, the place, who is on screen and chapters (one line “2:30 The meal” per chapter, or “＋ Chapter here” while playing). Playback resumes where you left off; “To resume” lists unfinished films. Nothing goes online.
+
+### 📖 My e-reader: which books can I read?
+
+Lists → Media and documents → 📖 My e-reader: “＋ Add a book” copies an EPUB or PDF from this computer into the app (only once). You can set bookmarks, highlight and write notes; text size, 🌙 night mode, and reading resumes at the right page. A book can be linked to an ancestor (“their bedside book”, “written by this person”) or to a place. Copy-protected books don’t open: the app bypasses no protection. Scripts and online images inside an EPUB are ignored.
+
+### 🖼️ Family screensaver: how do I turn it on?
+
+Lists → Research and organisation → 🖼️ Family screensaver: “When nothing has moved for a few minutes”, the number of minutes and seconds per photo; ▶ Try now. Ancestors’ photos scroll full screen with their names, date and anecdote; a movement or a key stops it. Never a confidential person; photos of living people only if you choose (never in view-only mode). It only works while the app is open.
+
+### ☎️ The memory answering machine: what is it for?
+
+Lists → Media and documents → ☎️ Memory answering machine: the voices from the 🎧 Wall of voices (Treasures) sorted by theme (war, school, recipes, holidays, songs…) and by person. “🏷 Themes” on a recording (here or on the wall of voices) sorts it; “🎲 Listen to a random memory” plays one. In view-only mode, voices of living and confidential people are not shown.
+
+### ⏰ Family alarm: how do I wake up to a loved one’s voice?
+
+Lists → Research and organisation → ⏰ Family alarm clock → “＋ Add an alarm”: the time, the days, then the sound (a voice from the wall of voices, a track from 🎵 My music, a little ringtone, or a sentence read aloud). The chime can ring every hour, and today’s birthday can be said aloud. Note: this only works while the app is open and the computer is on. A system notification is possible if you allow it.
+
+### 📚 The family wiki: how do I link pages?
+
+Lists → Create and tell → 📚 Family wiki → “＋ New page”: free pages (the house, the village, grandfather’s war). Type [[The village]] to link another page (if it doesn’t exist, one click creates it), and “@” then a name to link a record: the record then shows the page under “Cited in”. Each page shows “Pages that mention it”. Removing a page can be undone with ↶ Undo.
+
+### ✍️ The family novel workshop: what does it do?
+
+Lists → Create and tell → ✍️ Family novel workshop: an outline in acts and scenes, characters drawn from the tree, a timeline that works out everyone’s age in each scene (“Jeanne is 12”) and flags a scene before a birth or after a death, and versions you keep and restore. The workshop writes nothing for you. 🖨 prints the story, 📐 opens it in the layout workshop. Drafts are not shown in view-only mode.
+
+### 💬 How do I keep the messages of a loved one who has passed?
+
+Lists → Media and documents → 💬 A loved one’s messages → “⤒ Import messages”: a phone text-message backup (XML file made by a backup app), a chat exported as text by a messaging app, or pasted text. Choose the conversation (or who you are), the title and the loved one. Messages show as bubbles, with a search, and as a printable book (📐 “Improve in the layout workshop”). They are confidential: never online, never in an export, hidden in view-only mode and from network guests.
+
+### 📨 How do I sort a whole mailbox (.mbox)?
+
+Export the folder from your mail program as .mbox, then Lists → Media and documents → 📨 Mailboxes (.mbox) → “⤒ Open an .mbox mailbox”. The file is read in chunks in the browser (even several GB); tick the messages to keep, search by subject or sender, link them to records, then “📥 Keep”. A single message can go through “📧 File this email”. Kept emails are confidential, like messages.
+
+### 🔗 Bookmarks by ancestor: how do I check a link still works?
+
+On the record, “🔗 Bookmarks” block → “＋ Add a bookmark”: the address, a name, a note. Lists → Archives and sources → 🔗 Bookmarks by ancestor shows them all. Nothing is checked automatically: “🔎 Check” asks the site for the page once, only when you click (public addresses only, a few seconds at most) and says “responds”, “no longer responds” or “has moved”. In view-only mode, bookmarks are visible but cannot be checked.
+
+### ⏳ Memory urgency: whom should I ask first?
+
+✨ Treasures → “⏳ Memory urgency” (or the widget of the same name, to add to the dashboard yourself): living relatives aged 80 or over (70 or 90 in “From what age?”) whose memories are not kept yet (no guided interview, no audio or video linked to the profile, no questionnaire, no visit noted), oldest first; for those already started, the guided-interview topics still missing. “Prepare an interview” opens the guided interview. Only for the person who keeps the genealogy: nothing in view-only mode, on a guest device, or in an export.
+
+### 🖥️ How do I send my backup to another computer at home?
+
+Settings → 📦 Data → “🖥️ Backup to another computer”. On the other computer (which also has the app): Settings → 🖧 Several computers, turn sharing on and note its address and the invitation code; then, on its 🖥️ Backup to another computer page, tick “Receive backups” (off at first). Here: type its address (home network only, 192.168…, 10…, 172.16…: an Internet address is refused) and the code, then “Link”; the same code appears on both sides, accept it there by choosing “🖥️ Drops off its backup”. “Send a copy now”: the copy is encrypted here before it leaves, sent in pieces (an interrupted send resumes where it stopped) and checked over there, which keeps the last 5 (3 or 10 in “⚙️ Advanced settings ▸”). The other computer can neither open it nor see anything of your genealogy. Print the 🔑 recovery key: without it, no one can open the copies.
+
+### 📸 Archive visit: how do I avoid missing an image or bringing back a blurry photo?
+
+In the visit page taken on the phone (Research → What is missing? → “🗄 Prepare a visit” → “📱 Take on the phone”), each planned record has its image number and page: the number moves on by itself with each photo. A blurry photo is flagged at once (“retake it before turning the page”), as is a skipped image or the same image twice. Sensitivity is set at the bottom (don’t check, tolerant, normal, strict). Back home, “⤒ Bring back the results” files each photo on the planned record, with “image 12 · p. 34” in its title (and “⚠ blurry” if needed). Everything is computed in the phone, without a network.
+
+### 🗂️ How do I sort my photos by date and place taken?
+
+Lists → 🛠️ Editing tools → “⚙️ Batch processing” → Rename card: {prise:AAAA-MM-JJ} inserts the date taken read from the photo (EXIF), {lieu-prise} the nearest place the app knows (the places in your database, then the communes), without the Internet. “🗂️ Sort into folders (ZIP)”: for example {prise:AAAA}/{prise:AAAA-MM} {lieu-prise}; a photo without a date goes into “Sans date”. “Here is what will happen” shows each new name before you start; in the database, “↶ Undo” restores the old names. Folders only exist in a ZIP (⤓ Download as ZIP).
+
+### 📝 My life, told by me: how do I write my autobiography?
+
+✨ Treasures → “📝 My life, told by me”: your own story, period by period (from childhood to what you want to pass on), with questions to help; answer those that speak to you and add your own, plus a photo per period. Everything is saved as you go. Then: “🖨 Print my book”, the text (.txt) or the layout workshop. Private: nothing is shown in view-only mode or to guests, and nothing is shared.
+
+### 🎧 The family audiobook: how do I get an MP3 with chapters?
+
+✨ Treasures → “🎧 The family audiobook”: your ancestors’ biography, one chapter per person (up to the grandparents, the great-grandparents, or a whole book), read by this computer’s voice (“Listen to it all”, adjustable speed). The synthetic voice cannot be recorded: for a file to take along, record your own reading of each chapter (🎙️). The MP3 with chapters (or the WAV) contains those readings and, if you tick it, the real interview voices at the end of their chapter. Living people and confidential profiles are left out, unless you tick “Include living people” (only for you).
+
+### 🏘️ How do I see a whole street, house by house, across the censuses?
+
+Charts → New → Places → “🏘️ A whole street, house by house (censuses)”: house numbers in columns, census years in rows, the household in each cell; households where one of your ancestors lives are highlighted, and you see the family change houses while the neighbours stay. “🏘️ The most followed street, and my ancestors” fills it with the censuses in your database that have an address (number and street); otherwise, type the households by hand. The street, the number of house numbers and the ancestors’ colour can be set.
+
+### 🪖 How do I read a French military register sheet (fiche matricule)?
+
+✨ Treasures → “🪖 Military register reading guide” (also from the “Military register” template of the transcription workshop): a drawn sheet, box by box. Click a box (name and number, class and recruitment office, civil status, description, draft board decision, details of service, campaigns, wounds and citations, successive addresses, reserve and discharge) to find out what it says and what you can draw from it. Below, the abbreviations (R.I., R.I.T., S.X., Réf. n° 1…) with a search. Printable, as SVG, or in the layout workshop.
+
+### 📊 My research figures: what do they show?
+
+✨ Treasures → “📊 My research figures” (and its widget): what you have done, month by month (profiles, sources, records, photos, censuses, archive visits, interviews) and the time logged with the ⏱ research timer; your best week; the share of uncertain words in transcriptions. The table can be downloaded (CSV). Everything is counted from the dates things were added to the database and stays on the computer.
+
+### 🎯 Today’s challenge: how does it work, and how do I turn it off?
+
+✨ Treasures → “🎯 Today’s challenge” (and its widget): every day, a small ten-minute task drawn from your database (find a marriage date, a portrait, a source, a birth year, a death, parents, an occupation). Ancestors of the starting person come first; never a living person or a confidential profile. “✓ Done” (with “↶ Undo”), “↷ Another one”, and the days in a row. In “⚙️ Advanced settings ▸”: the kinds of challenges, and “Off” to show nothing at all.
+
+### 🏅 Medals: what are they for?
+
+✨ Treasures → “🏅 Medals”: off at first. When on, they mark the milestones reached (ten ancestors, five complete generations, first source, first record in Latin, first archive visit, an ancestor born before 1700, a hundred hours of research…) with a small note when a new one comes. Everything is computed on this computer: nothing is sent, nothing is compared with others. You turn them off in the same place.
+
+### 🏆 How do I run a contest between cousins?
+
+✨ Treasures → “🏆 The cousins’ contest” → “＋ New contest”: a name, the dates, and the prize. Each cousin sends you their finds (a GEDCOM, a .zip branch or a parcel); “Count their finds” compares it with your database in a temporary copy, then deletes it: only the numbers remain (records and sources 5 points, new ancestor 3, photo 2, fact completing a profile 1), nothing is added to your genealogy. The ranking is automatic; “🖨” prints the winners’ list. No online service. To keep their finds: 🔀 Merge.
+
 ## Backup and sharing
 
 ### What is “🔌 Services with my key”?
@@ -4745,6 +5481,10 @@ Settings → “🕊 Pass on my genealogy” (also from Settings → Clean expor
 ### Can I carry the app and my genealogy on a USB stick, without installing anything?
 
 Yes, with the desktop app. Put a file “portable.txt” (or an empty folder “LCNDA-donnees”) next to the program on the stick: all the data (database, media, settings) then goes into “LCNDA-donnees”, on the stick, instead of the computer. The steps are in Settings → 🕊 Pass on my genealogy → “💾 Prepare a USB stick” (or the 🗓 Automatic backup page): copy the program, add portable.txt (⤓ button), put your password-protected full backup on it, then reopen it from the stick (“Import a file”). A stick can be lost: encrypt your backup or your genealogy (🔐). Do not open the same genealogy on two computers at once: the app notices (“Genealogy open elsewhere”); to work in two places, use “🔄 Two computers”.
+
+### Comment enregistrer un document en PDF/A, pour l’archivage ?
+
+Avec l’app de bureau, dans la fenêtre « Imprimer » (fiche, livre de famille, album, liste…) : sous « Le PDF », choisis « 🗄 PDF/A pour l’archivage », puis « 🗄 Enregistrer en PDF/A ». ✓ Fait pour durer (norme ISO 19005-2, niveau B) : polices, profil de couleur sRGB, titre, langue et dates sont dans le fichier, sans chiffrement ni script ; le texte reste balisé et cherchable. ✗ Un peu plus lourd, et rien ne peut y être joint. L’app vérifie ensuite le fichier elle-même (métadonnées, profil de couleur, polices intégrées, ni script ni chiffrement) et le dit : « vérifié par l’app, pas par un validateur officiel ». Pour une preuve officielle, ouvre-le dans veraPDF (logiciel libre et gratuit). Dans un navigateur, l’impression ne sait pas faire de PDF/A : passe par l’app de bureau, par l’atelier de mise en page (« ⤓ Exporter » → 🗄 PDF/A, pages dessinées en image) ou par 🔄 Convertir (PDF → PDF/A).
 
 ### How do I see everything that changed between two dates (for the letter to the cousins)?
 
@@ -5062,6 +5802,102 @@ Each tab (🎯 Item, 🎨 Colours, 🔊 Sound, 🎞️ Film) is made of sections
 
 Yes: choose the title, 🎯 Item tab. “🔤 Font and colour”: font (from the app or the computer), colour, bold, italic, shadow, band, fade. “✒️ Outline and shadow”: a coloured outline around the letters and its thickness, the colour and strength of the shadow. “▭ Band behind the text”: its opacity and rounded corners. “✨ Movement”: the entrance (fade, slide, typewriter…), the movement during and the exit; “📐 Duration, size and position”: the alignment and position. Everything looks the same in the exported video.
 
+### How do I do a green screen (keying) in the video editor?
+
+Put the video shot in front of a green (or blue) screen on top, as a “⛶ Full screen” overlay, and the background (archive photo, other video) below, on track 1. Choose the green-screen video, 🎯 Item tab → “🟩 Green screen (keying)”: tick “Make the background colour transparent”, choose Green or Blue (or any colour), then set the tolerance, the soft edge and “Remove the green spill”. Everything is computed on the computer.
+
+### How do I adjust a clip’s colours with curves, a white eyedropper or exposure?
+
+Choose the clip, 🎯 Item tab → “〰️ Curves, white and exposure” (also the Effects menu). Drag the curve points (luminance, red, green or blue; double-click to add or remove a point), use “⚪ Eyedropper” then click what should be white or grey in the picture, and the Exposure and Tint (green ↔ magenta) sliders. View → “↔️ Before / after” shows the picture without and with the settings, either side of a line you can drag.
+
+### How do I adjust the colours of several clips at once (adjustment layer)?
+
+Add → “🎚️ Adjustment layer here”: a “🎚️ Settings” strip appears under the tracks. It changes everything below it for its duration (brightness, contrast, saturation, hue, blur, old film, exposure); titles stay sharp. Drag the strip to move it, pull its edge to lengthen it, click it to adjust it.
+
+### How do I show a grid or the safe areas on the editor preview?
+
+View → “🔲 Grids and safe areas…”: thirds, centre, TV safe areas (titles never cropped) or a 9:16 phone frame. They only show on the preview, never in the exported video.
+
+### How do I flip a video like a mirror?
+
+Choose the clip, 🎯 Item tab → “🪞 Mirror”: left to right or top to bottom (also Effects → “🪞 Mirror”).
+
+### How do I blur or hide a precise shape in a video (drawn mask)?
+
+Effects → “✏️ Drawn mask…”: draw the shape freehand or point by point on the current frame. Then, in the 🎯 Item tab, choose the effect (blur, pixelate, keep only the inside, hide), the soft edge and, under ⚙️ Advanced settings, “Invert”, key shapes at other moments or “🎯 The mask follows what moves”.
+
+### How do I blur faces in a video?
+
+Effects → “🙈 Blur faces…”. If the browser can find faces, “🔍 Find the faces” suggests them; otherwise drag on the picture to place a box. The blur can follow each face through the video. Everything happens on the computer, never online: the tool recognises no one and keeps only the boxes. Always check the whole video: a face may be missed.
+
+### How do I make a split screen or picture-in-picture?
+
+Add → “🖼️ Split screen, mosaic…”: 2 side by side, 2 stacked, 3, 4 in a grid or picture-in-picture in a corner. Choose footage for each cell: each cell becomes a cropped overlay placed at the playhead, to adjust afterwards like any other.
+
+### How do I put a person’s name at the bottom of the picture (name banner)?
+
+Add → “🏷️ Name banners (from the records)…”: choose the style and colours, then the people. “First name SURNAME, years · occupation” come from the records. For a living or confidential person only the name is shown, unless you tick the option yourself under ⚙️ Advanced settings (never in view-only mode nor from another device).
+
+### How do I slow down then speed up within the same clip (speed curve)?
+
+Choose the clip, 🎯 Item tab → “📈 Speed curve”: slow down in the middle, speed up in the middle, slow down at the start or end…; under ⚙️ Advanced settings, the speed and position of each point. The sound follows, as with simple speed.
+
+### How do I make a voice clearer with the editor’s equaliser?
+
+Choose the clip, 🎯 Item tab → “🎛️ Equaliser”: ready-made settings (clearer voice, warmer, less rumble…) or five bands from −18 to +18 dB, with the curve; frequency and width under ⚙️ Advanced settings.
+
+### How do I listen to a single track, mute one, or put a sound on the left?
+
+The S (solo) and M (mute) buttons next to each track’s name, or Effects → “🔈 Mixing: pan, solo, mute…”, which also sets the pan (left ↔ right) and shows the level meters. The export follows these settings.
+
+### What are the waves under the clips and the small bars near ▶?
+
+The sound shape of each clip (computed once, kept on the computer) and the left / right level meters during playback. View → “📶 Level meters” hides or shows them.
+
+### How do I remove the pauses from an interview in the video editor?
+
+Edit → “🤫 Remove silences…”: silences on the Video 1 track longer than the chosen length are listed; untick those to keep then “Cut”: the rest closes up. “↶ Undo” in the message puts everything back.
+
+### How do I cut a video by striking out sentences (text-based editing)?
+
+Edit → “📝 Edit by text…”: choose the clip then “🎙 Transcribe this clip” (whisper.cpp, on the computer, only when you click). Click a sentence to strike it out, then “Cut the struck sentences”. The transcript stays in the project. A transcription model must already be chosen (🎙 Transcribe tool).
+
+### How do I cut a video at every shot change?
+
+Edit → “🎬 Detect shot changes…”: choose the clip, “Analyse”, set the threshold while watching the list, then cut the clip at each shot or just place 🔖 markers.
+
+### How do I place markers with notes in the video editor?
+
+The M key (or Add → “🔖 Marker here”) places a marker at the playhead, on the ruler. Playback → “🔖 Markers and their notes…”: a note and a colour for each; Playback → previous / next marker to jump to them.
+
+### How do I move quickly forwards and backwards with J, K and L?
+
+L goes forward, J goes back; press several times to go 2, 4 then 8 times faster. K stops; K held with J or L moves one frame. These keys can be changed in Edit → “⌨️ Editor shortcuts…”. The editor’s ↶ no longer has a 300-step limit: it keeps as much as memory allows.
+
+### What do slip, slide and roll do in the video editor?
+
+Choose a clip on the Video 1 track, 🎯 Item tab → “✂️ Slip, slide and roll”. Slip: the content slides, the clip keeps its place and length. Slide: the clip moves between its neighbours, which lengthen and shorten. Roll: the cut with the previous clip moves. The step (one frame, 0.1 s, 0.5 s) is under ⚙️ Advanced settings.
+
+### How do I group several clips into a sequence?
+
+Edit → “📦 Group into a sequence…”: consecutive clips become a “📦” block under the tracks. Click the block to open it: see and reorder what it contains, grade it all at once, move it, duplicate it or ungroup it.
+
+### How do I organise my footage with tags and favourites?
+
+View → “🗂️ Bin…”: ⭐ favourite, tags and a note for each piece of footage, search, and the “Not used yet” filter to find what isn’t in the edit yet.
+
+### How do I restore an old digitised 8 mm or Super 8 film?
+
+Choose the clip, 🎯 Item tab → “🎞️ Restore a home movie”: dust, vertical scratches, jumpy picture, and the film speed (16 or 18 frames/s) so that people no longer walk too fast. “Prepare the restoration” computes on the computer (with progress and ⛔ Stop); the preview and export then use the restored version.
+
+### Can exporting the edit be faster than the length of the film?
+
+Yes, when the browser can encode by itself: each frame is computed then encoded without waiting (File → “⚡ Fast export…” says whether it’s possible for this edit). The MP4 or WebM file is packaged by mp4-muxer or webm-muxer, shipped with the app (MIT licence), never FFmpeg. Otherwise real-time recording takes over.
+
+### How do I save one frame of the edit, or a whole image sequence?
+
+File → “🖼️ Export the current frame (PNG)” saves the frame at the playhead, at the film’s size. “🖼️ Export an image sequence (ZIP)…”: choose the passage and the number of frames per second, and the numbered PNG images arrive in a ZIP.
+
 ### Where do I find all my montage, sound, retouching and layout projects?
 
 Lists → 🛠️ Editing tools: one tab per tool (🎬 Video montage, 🎧 Sound, 🎚️ Photo retouching, 📐 Layout). Search by name, sort (newest, oldest, A → Z, Z → A), open, rename (✎) or delete (🗑) a project, or start a new one.
@@ -5128,7 +5964,7 @@ At the bottom of the Identity block: “Hide on this record” or “Hide on all
 
 ### How do I hide lists in the Lists menu?
 
-Lists → “Reorder” (bottom left): it takes you to Settings → “Menus, column and lists” → “Lists” tab. The eye on each row hides or shows the list; drag or use ↑ ↓ for the order.
+Lists → “Reorder” (bottom left): a window opens, without leaving Lists. The eye on each row hides or shows the list; drag or use ↑ ↓ for the order.
 
 ### How do I assemble sounds from scratch?
 
@@ -5176,7 +6012,7 @@ In the desktop app, LCNDA checks on its own at start-up (at most once a day) the
 
 ### Change the app language
 
-Settings → Appearance (“Theme and colours”) → “Language” tab: “🌐 App language”. Thirty-two languages: français, English, Español, Deutsch, Italiano, Português, Polski, Nederlands, Čeština, Svenska, Dansk, Slovenčina, Norsk (bokmål), Română, Suomi, Magyar, Hrvatski, Slovenščina, Lietuvių, Latviešu, Eesti, Íslenska, Türkçe, Lëtzebuergesch, Shqip, Malti, Tiếng Việt, Bahasa Indonesia, Русский, Українська, Ελληνικά, Български; the choice is kept straight away on this computer (“↶ Undo” to go back), and can also be made on the first-launch screen. French remains the reference language: the other translations are made by an AI, not by a person. A banner reminds you of this at the bottom right, with “Report a mistake” (it opens “🐞 Report a problem”, already filled in with “translation”); it closes with a click on × and comes back with “Show the banner again”. The whole app is translated: menus, records, tools, Settings and this FAQ. Your data (names, notes, places) is never translated.
+Settings → Appearance (“Theme and colours”) → “Language, names, dates, units” tab: “🌐 App language”. Thirty-two languages: français, English, Español, Deutsch, Italiano, Português, Polski, Nederlands, Čeština, Svenska, Dansk, Slovenčina, Norsk (bokmål), Română, Suomi, Magyar, Hrvatski, Slovenščina, Lietuvių, Latviešu, Eesti, Íslenska, Türkçe, Lëtzebuergesch, Shqip, Malti, Tiếng Việt, Bahasa Indonesia, Русский, Українська, Ελληνικά, Български; the choice is kept straight away on this computer (“↶ Undo” to go back), and can also be made on the first-launch screen. French remains the reference language: the other translations are made by an AI, not by a person. A banner reminds you of this at the bottom right, with “Report a mistake” (it opens “🐞 Report a problem”, already filled in with “translation”); it closes with a click on × and comes back with “Show the banner again”. The whole app is translated: menus, records, tools, Settings and this FAQ. Your data (names, notes, places) is never translated.
 
 ### Which language does the app open in the very first time?
 
@@ -5213,6 +6049,66 @@ Settings → “🗑 Bin”: everything thrown away less than 30 days ago (maps,
 ### In a window, which button saves?
 
 The main button says “Save” (or a precise verb, such as “Create the list”) and closes the window. “Apply” saves while leaving the window open.
+
+### How do I note my online accounts for my loved ones (digital legacy)?
+
+Settings → “🕊️ Preparing for afterwards” → “🗝️ My digital legacy” (or I want to… “Note my online accounts”). For each account (email, photos, social network, online banking…): what you would like (close it, keep it as a memorial, pass it on to someone, leave it as it is), where to find the access and who to notify. There is never a “password” box: if a text looks like one, the app refuses it and suggests writing where to find it instead. Everything is encrypted on this computer, never in an export, a website or a parcel, and hidden in view-only mode; “🖨 Print the list” gives the sheet to hand over.
+
+### Where do I write my funeral wishes?
+
+Settings → “🕊️ Preparing for afterwards” → “🕊️ My funeral wishes”: burial or cremation, the place, the ceremony, the music, a text to read, who to notify, and whether a funeral plan exists (and where it is kept). The page stays confidential and the app never shows it on its own; “🖨 Print for a loved one” gives the sheet, and a link leads to the ⚱️ Burial plots of an estate file.
+
+### How do I prepare my advance directives?
+
+Settings → “🕊️ Preparing for afterwards” → “📋 Advance directives”: a guided page to write in your own words what you would like at the end of your life and to name your trusted person. “🖨 Print to sign” gives the sheet to date and sign (your identity is written by hand). The app gives no medical advice and sends nothing: talk to your doctor; the official form is on service-public.fr (↗ link, opened in the browser only if you click).
+
+### How do I get warned when a passport or ID card is about to expire?
+
+Settings → “🕊️ Preparing for afterwards” → “🗂️ Important papers”: the paper, whose it is, where it is kept and its expiry date (never a number or a scan). Papers that have expired or expire within 60 days (adjustable) appear in the Dashboard widget “🗂️ Papers to renew”, which the “Put the widget on the Dashboard” button adds. Nothing is shown in view-only mode.
+
+### I received a letter announcing an inheritance: is it a scam?
+
+Settings → “🕊️ Preparing for afterwards” → “🛡️ Inheritance scams”: tick what the letter says (fees to pay in advance, urgency and secrecy, money abroad, no notary to be found…) and the app tells you whether to be wary. A real inheritance never asks for money in advance; a real probate genealogist is mandated by a notary and is paid from the inheritance. Call the notary yourself, and ask for advice on cybermalveillance.gouv.fr. Nothing is sent or kept.
+
+### What is the 3-2-1 plan and how do I check my photos are not damaged?
+
+Settings → Backup → “💾 3-2-1 plan and file health”: 3 copies, on 2 media, 1 of them away from home. The app counts what it knows (automatic backup, copy off the computer, copy at a cousin’s) and you tick the rest (USB stick, external drive, copy at a relative’s). “Compute the fingerprints” computes a SHA-256 fingerprint of each media file, in small batches (“⏸ Pause” then “▶ Resume”); next time, the app lists changed or missing files, with “✓ That’s intended”, “✕ Forget” and ↶ Undo.
+
+### How do I note the value of my jewellery and objects for insurance?
+
+Treasures → “🏺 The family objects inventory” → section “💍 Valuables for insurance”: for each object, the estimated value, the date and author of the valuation, the invoice or certificate reference and a detail photo (hallmark, signature). A valuation older than 5 years (adjustable) is marked “to redo”. “🖨 Sheet for the insurer” gives the sheet to print. Values are encrypted, never in an export and hidden in view-only mode.
+
+### How do I organise a family celebration (wedding, civil naming ceremony, birthday)?
+
+Lists → 🔎 Research and organisation → “🎉 Family celebrations” (or I want to… “Organise a family celebration”) → “＋ New celebration”: the kind of celebration, the date, the place and who is celebrated. Guests are picked from the tree (“👪 Add close family” suggests the living close relatives in one click) or typed by hand; for each one, the reply (yes, no, maybe, no reply) and the number of people. Everyone’s tasks and the budget (planned, spent, left) are on the same page; “🍽 The cousins’ seating plan” opens the treasure of that name and “📖 The celebration booklet” prints with the tree of the people celebrated, or goes to the layout workshop (📐). A cousin reunion stays in the 🎉 Cousin reunions module: the celebration only links to it. Everything stays on this computer, never in view-only mode or online.
+
+### Where can I keep a grief journal?
+
+Lists → 👥 People and families → “🕯️ Grief journal” → “＋ Open a notebook”: the app never suggests it on its own. You keep memories, the messages received (and whether you thanked people), and the difficult dates of the next twelve months (anniversary of the passing, six months, their birthday, the year’s holidays, a date of your own). By default nothing appears anywhere else; you can choose a small discreet line, without a name, on the Dashboard. Buttons lead to “🕯 Procedures after a death”, “🕯️ Light a candle” and “🪦 The cemetery visit notebook”. Confidential: never in view-only mode, an export or online.
+
+### How do I keep a pregnancy journal and create the baby’s record?
+
+Lists → 👥 People and families → “🤰 Pregnancy journal” → “＋ New journal”: the parents, the date of the last period or the due date; the app counts the weeks and the due date, to be confirmed with the midwife. You note the weeks, keep the ultrasounds (in the journal only, never in the media or an export) and the names being considered, with those that recur in the tree. On the day, “👶 The baby is born” creates the record, living and linked to the parents, in one click (↶ Undo possible), then leads to the treasures “First times”, “The letter to the future baby” and “The ‘your ancestors’ letter”. Health data: never in view-only mode or online.
+
+### How do I track the children’s height and weight (the height chart)?
+
+Lists → 👥 People and families → “📏 The children’s height chart”: the child (their record or just their first name), the date, the height and the weight. The curve is drawn by age when the record has a date of birth, and the app says “at the same age, their father was…” if the parents’ childhood measurements have been noted. Never compared with a norm or a percentile: only the family. These are the same measurements as the “📏 Height chart” treasure; nothing is shown in view-only mode.
+
+### How do I keep track of plants and seeds handed down in the family?
+
+Lists → ✨ Family treasures → “🌱 Handed-down seeds and plants” → “＋ New plant”: its name, variety, where it comes from (a person, a place), how it is passed on (seeds, cutting, graft…) and when to sow or harvest it. Each gift (“from whom, to whom, when”) draws the cuttings tree, to print or lay out (📐). The Dashboard reminds you what to sow this month. Trees planted for births and plants from home villages stay in the Treasures, with a link. In view-only mode, living people are never named.
+
+### How do I use the app in class with pupils?
+
+Lists → 🛠️ Create and tell → “🏫 Classroom mode”: an imaginary example tree (the MAZAUD, LACOMBE, DURAND and VALOMBRE families) and activity sheets by level (ages 6–8, 9–11, 12–15) to print or lay out. “🎒 Pupil mode” starts with a teacher code (stored as a fingerprint, never in plain text): a screen over the app, with no real person, no network and nothing else from the app; pupils answer the questions, invent their family, and “📤 Hand in my work” downloads a file. You can only exit with the code. “📥 Read the pupils’ files” reads them back on the teacher’s computer.
+
+### How do I see the average age at marriage or death, generation by generation?
+
+Graphs → Statistics → “The family in figures, generation by generation” (or Lists → 🛠️ Create and tell → “📊 The family in figures”): from the starting person (Sosa 1 by default), their ancestors or descendants, generation by generation: average age at marriage (men, women), at first child, at death, children per person, distance between the birthplaces of parents and children. When the app already has them, Insee life expectancy and a Human Mortality Database table serve as a benchmark; nothing is downloaded. ⤓ CSV, ⤓ SVG, 🖨 and 📐 workshop. A guest never sees living people.
+
+### Can I browse the tree by voice and keyboard (audio guide)?
+
+Lists → 👥 People and families → “🎧 Tree audio guide”: click in the frame, then up arrow for parents, down for children, left and right for siblings, C for the spouse, Enter to read the record, Space to repeat, + and − for speed, Escape to stop. The voice is the computer’s (nothing is sent) and each sentence is also read by screen readers. In view-only mode, living people are hidden as everywhere.
 
 ## Import and export
 

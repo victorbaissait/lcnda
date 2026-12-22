@@ -53,10 +53,52 @@ function i18n_t(string $text, array $vars = [], string $ctx = ''): string
         }
         if (is_string($v) && $v !== '') { $out = $v; }
     }
+    if ($vars && $out === $text) { $out = i18n_fr_agree($out, $vars); } // le français (ou un texte pas encore traduit) : « 1 personne », pas « 1 personnes »
     if ($vars) {
         $out = (string) preg_replace_callback('/\{([a-z_][a-z0-9_]*)\}/i', static fn ($m) => array_key_exists($m[1], $vars) ? (string) $vars[$m[1]] : $m[0], $out);
     }
     return $out;
+}
+
+/**
+ * 🇫🇷 L'accord en français : « {n} personnes » avec n = 0 ou 1 → « {n} personne » (et les mots accordés qui suivent : « vivante »,
+ * « est »…). Seulement pour un nom connu juste après un nombre {x}. Même règle dans le navigateur : assets/js/app-i18n.js (frAgree).
+ */
+function i18n_fr_agree(string $s, array $vars): string
+{
+    if (!str_contains($s, '{')) { return $s; }
+    static $sing = null, $agree = null;
+    if ($sing === null) {
+        $pairs = static function (string $list): array { $o = []; foreach (preg_split('/\s+/', trim($list)) as $x) { [$a, $b] = explode(':', $x, 2); $o[$a] = $b; } return $o; };
+        $sing = $pairs('personnes:personne enfants:enfant ancêtres:ancêtre fiches:fiche générations:génération vivants:vivant vivantes:vivante descendants:descendant
+            cousins:cousin cousines:cousine frères:frère sœurs:sœur petits-enfants:petit-enfant conjoints:conjoint mariages:mariage sources:source photos:photo
+            événements:événement individus:individu membres:membre invités:invité familles:famille médias:média documents:document actes:acte éléments:élément
+            résultats:résultat notes:note lieux:lieu dates:date années:année jours:jour heures:heure semaines:semaine ans:an liens:lien lignes:ligne pages:page
+            fichiers:fichier dossiers:dossier listes:liste étiquettes:étiquette albums:album images:image cartes:carte questions:question réponses:réponse
+            erreurs:erreur alertes:alerte doublons:doublon couples:couple foyers:foyer branches:branche noms:nom prénoms:prénom métiers:métier villes:ville
+            communes:commune parents:parent témoins:témoin hommes:homme femmes:femme recensements:recensement rappels:rappel pistes:piste enquêtes:enquête
+            hypothèses:hypothèse preuves:preuve étapes:étape mots:mot modèles:modèle versions:version sauvegardes:sauvegarde modifications:modification animaux:animal');
+        $agree = $pairs('vivantes:vivante vivants:vivant confidentielles:confidentielle confidentiels:confidentiel trouvées:trouvée trouvés:trouvé datées:datée datés:daté
+            placées:placée placés:placé connues:connue connus:connu anciennes:ancienne anciens:ancien possibles:possible reliées:reliée reliés:relié relevées:relevée
+            relevés:relevé retrouvées:retrouvée retrouvés:retrouvé introuvables:introuvable proches:proche ajoutées:ajoutée ajoutés:ajouté envoyées:envoyée envoyés:envoyé
+            retirées:retirée retirés:retiré cachées:cachée cachés:caché masquées:masquée masqués:masqué choisies:choisie choisis:choisi supprimées:supprimée supprimés:supprimé
+            créées:créée créés:créé modifiées:modifiée modifiés:modifié liées:liée liés:lié importées:importée importés:importé manquantes:manquante manquants:manquant
+            inconnues:inconnue inconnus:inconnu nées:née nés:né mariées:mariée mariés:marié décédées:décédée décédés:décédé nouvelles:nouvelle nouveaux:nouveau
+            enregistrées:enregistrée enregistrés:enregistré vues:vue vus:vu sont:est ont:a n’ont:n’a portent:porte manquent:manque ou:ou et:et');
+    }
+    return (string) preg_replace_callback('/\{([a-z_][a-z0-9_]*)\}([ \x{00a0}\x{202f}])([\p{L}’\'-]+)((?:[ \x{00a0}][\p{L}’\'-]+){0,4})/iu', static function (array $m) use ($vars, $sing, $agree): string {
+        $one = $sing[$m[3]] ?? null;
+        if ($one === null || !array_key_exists($m[1], $vars)) { return $m[0]; }
+        $raw = $vars[$m[1]];
+        $n = is_int($raw) || is_float($raw) ? (float) $raw : (is_numeric($x = str_replace([' ', "\u{00a0}", "\u{202f}", ','], ['', '', '', '.'], (string) $raw)) ? (float) $x : null);
+        if ($n === null || abs($n) >= 2) { return $m[0]; }
+        $stop = false;
+        $after = (string) preg_replace_callback('/([ \x{00a0}])([\p{L}’\'-]+)/u', static function (array $w) use (&$stop, $agree): string {
+            if ($stop || !isset($agree[$w[2]])) { $stop = true; return $w[0]; }
+            return $w[1] . $agree[$w[2]];
+        }, $m[4]);
+        return '{' . $m[1] . '}' . $m[2] . $one . $after;
+    }, $s);
 }
 
 /** croate (hr) : one (1, 21, 31… sauf 11) | few (2–4, 22–24… sauf 12–14) | other ;

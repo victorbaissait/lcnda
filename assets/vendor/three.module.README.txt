@@ -1,0 +1,3 @@
+three.module.js — Three.js r162 (module ES), https://threejs.org/ — licence MIT (voir three.module.LICENSE).
+Fichier livré tel quel (non modifié). Utilisé par : 🏛️ la pièce des archives (app-piece-archives.js), le musée (lib/museum.php),
+🌐 Visite à 360° et 🌳 L'arbre en 3D (heritage-inattendues-2b-*.js). Chargé à la demande (import()), jamais à l'ouverture.

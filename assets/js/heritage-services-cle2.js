@@ -130,7 +130,7 @@
         dialog({eyebrow: i18n('🔎 FONDS EN LIGNE'), title: i18n('Chercher dans les fonds en ligne'), cls: 'modal-l', body: `
             <div class="sc2-row"><label class="sc2-field">${esc(i18n('Où'))}<select data-sc2-svc>${on.map(x => `<option value="${x}"${x === cur ? ' selected' : ''}>${esc(svcOf(x).icon)} ${esc(i18n(svcOf(x).name))}</option>`).join('')}</select></label>
             <label class="sc2-field sc2-grow">${esc(i18n('Mots cherchés'))}<input type="search" data-sc2-q value="${esc(q)}" placeholder="${esc(i18n('ex. moulin, sabotier, Brive 1900'))}"></label>
-            <button type="button" class="button" data-sc2-go>🔎 ${esc(i18n('Chercher'))}</button></div>
+            <button type="button" class="button" data-sc2-go>🔍 ${esc(i18n('Chercher'))}</button></div>
             <p class="sc2-muted" data-sc2-sends></p><div data-sc2-res></div>`, onOpen: (d, body) => {
             const $ = sel => body.querySelector(sel);
             let page = 1, last = null;

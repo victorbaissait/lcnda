@@ -8,7 +8,7 @@
  * les cache jamais (app-premier.js, usageChanges). « Conseillé pour ton usage » : le tableau usage × onglet (A2) ; plusieurs
  * usages : conseillé pour au moins l'un ; « — » (absent du catalogue) pour tous les usages allumés.
  * Entrées : le ＋ au bout du menu (petit et gris, toujours là ; case « Montrer le ＋ au bout du menu ») et Réglages → Menus,
- * colonne et listes → « Menu » → « ＋ Ajouter un onglet… » au-dessus de « Ordre et noms du menu principal » ; pas de ＋ en
+ * colonne et listes → « Menu » → « ＋ Ajouter un onglet… » sous le titre « Ordre et noms du menu principal » ; pas de ＋ en
  * mode consultation ni en mode simple. A3 : un raccourci se « Retire » dans la liste de l'ordre du menu (↶ Annuler).
  * « ⠿ Ordre du menu » (4e bouton du haut) : les onglets du menu, à glisser (⠿, ou Alt + ↑ / ↓ au clavier) ; le même ordre et le même
  * stockage que Réglages → Menus (genealogie-menu-order, LCNDA_APP.orderedMenuKeys / applyMenuOrder). Chaque ligne a sa case « Afficher dans le menu »
@@ -55,6 +55,8 @@
         {k: 'successoral', th: 'recherche', g: 1, icon: '⚖️', name: 'Recherche d’héritiers', desc: 'Dossiers de succession, pour un notaire.', module: 'successoral', rec: 'PNNNNNNNNYN', pro: true, words: 'succession successions héritier héritiers notaire dossier dossiers de succession généalogiste successoral'},
         /* ── 24 propositions (maquette docs/design/onglets-proposer.html, « Les propositions ») : toujours le même écran, jamais une copie ;
          *    « need » : l'écran vient d'un autre fichier, la carte reste cachée tant qu'il n'est pas là (LCNDA_EXT.<chemin>) ── */
+        {k: 'carnets_vie', th: 'famille', g: 1, icon: '📒', name: 'Carnets de la vie', desc: 'Les 25 carnets du quotidien : maison, véhicules, prêts, potager, randonnées, mon journal…', target: 'list:carnets_vie', need: 'carnetsVie.open', rec: 'PPPPPPPPRPP', isNew: true, words: 'carnet carnets vie quotidien maison voiture prêt prêts cave potager jardin randonnée journal comptes vacances collection'},
+        {k: 'musique', th: 'loisirs', g: 1, icon: '🎵', name: 'Ma musique', desc: 'Ta musique à toi : lecteur, listes, aléatoire, paroles, et le lien avec tes ancêtres (la radio de la famille). Rien en ligne.', module: 'musique', rec: 'PPPPPPPPRPP', isNew: true, words: 'musique morceau chanson album artiste lecteur playlist liste aleatoire paroles radio'},
         {k: 'ecouter', th: 'loisirs', g: 1, icon: '🎧', name: 'Écouter et podcasts', desc: 'Le carré 🎧 et « Mes podcasts » rangés en dossiers.', target: 'list:podcasts', need: 'podcasts.openLibrary', rec: 'PPPPPPPPRPP', isNew: true, words: 'écouter podcast podcasts audio son émission épisode radio'},
         {k: 'vols_trains', th: 'lieux', g: 1, icon: '✈️', name: 'Vols et trains', desc: 'Le suivi des vols et des trains pour les cousinades.', target: 'tool:volstrains', need: 'volsTrains.open', rec: 'PNNPPNPPRNP', isNew: true, words: 'vol vols avion train trains gare aéroport arrivée cousinade voyage'},
         {k: 'battues', th: 'recherche', g: 1, icon: '🔦', name: 'Battues', desc: 'Aujourd’hui caché dans Enquêtes : la liste des battues et leur carte en un clic.', target: 'tool:battues', need: 'shortcuts.openTarget', rec: 'RNNRNRRNNRP', isNew: true, words: 'battue battues commune registre carte dépouiller enquête'},
@@ -124,7 +126,7 @@
     }
     /** la fenêtre à montrer quand la clé est absente : l'ancienne si la base sert déjà (ou après 3 ouvertures sans réponse), la nouvelle pour une nouvelle installation */
     const defaultWin = (used, asked) => (used || asked >= 3 ? 'old' : 'new');
-    const FLAGGED = ['animaux', 'suivi', 'documents', 'catalogue', 'tresors', 'successoral', 'fiches', 'paniers', 'donnees', 'diagrammes', 'adn', 'jeu', 'recueils', 'villages', 'depouillements', 'agenda', 'calendrier']; // cachés au départ tant que leur repère n'est pas posé (app.js, menuHiddenKeys)
+    const FLAGGED = ['animaux', 'suivi', 'documents', 'catalogue', 'tresors', 'successoral', 'fiches', 'paniers', 'donnees', 'diagrammes', 'adn', 'jeu', 'recueils', 'villages', 'depouillements', 'agenda', 'calendrier', 'musique']; // cachés au départ tant que leur repère n'est pas posé (app.js, menuHiddenKeys)
     /** pour les usages allumés : 'shown' (déjà montré par l'usage), 'rec' (conseillé), 'ok' (possible), 'off' (absent du catalogue) */
     function status(item, usages) {
         const set = (Array.isArray(usages) && usages.length ? usages : ['genealogie']).map(u => USAGE_ORDER.indexOf(u)).filter(i => i >= 0);
@@ -479,7 +481,8 @@
                 const bar = doc.createElement('div'); bar.className = 'tp-settings'; bar.dataset.tpSettings = '';
                 bar.innerHTML = `<button type="button" class="button small" data-tab-plus>${esc(i18n('＋ Ajouter un onglet…'))}</button><label class="checkbox-line"><input type="checkbox" data-tp-plus-show ${plusOn() ? 'checked' : ''}> ${esc(i18n('Montrer le ＋ au bout du menu'))}</label><label class="checkbox-line"><input type="checkbox" data-tp-own-last ${ownLast() ? 'checked' : ''}> ${esc(i18n('Mettre mes onglets à la fin du menu'))}</label>`
                     + (kiosk() ? '' : `<details class="tp-adv"><summary>${esc(i18n('⚙️ Réglages avancés'))}</summary><fieldset class="tp-ask"><legend>${esc(i18n('La fenêtre « Ajouter un onglet »'))}</legend>${WINS.map(([v, l, pc]) => `<label class="tp-radio"><input type="radio" name="tp-win-set" value="${v}" ${(winKey() || defaultWin(baseUsed(), rg().asked)) === v ? 'checked' : ''}> <span><b>${esc(i18n(l))}</b> <small class="muted">${esc(i18n(pc))}</small></span></label>`).join('')}</fieldset></details>`);
-                const h = panel.querySelector('h3'); if (h) h.before(bar); else panel.prepend(bar);
+                // sous le titre du cadre (et sa phrase) : le titre reste le premier du cadre (lecteurs d'écran, « Chercher dans cette page », plan de la page)
+                const h = panel.querySelector('h3'), at = h?.nextElementSibling?.matches('p') ? h.nextElementSibling : h; if (at) at.after(bar); else panel.prepend(bar);
             }
             const tabs = Object.fromEntries(ownTabs().map(t => [t.id, t]));
             list.querySelectorAll('.order-row[data-order-key^="ct_"]').forEach(row => {

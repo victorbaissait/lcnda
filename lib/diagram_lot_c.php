@@ -24,6 +24,7 @@ function diagram_lot_c_data(PDO $pdo, array $q): array
 {
     $q = array_map(static fn($v) => is_scalar($v) ? (string) $v : '', $q);
     dgo_request($q); // groupe et période communs : refusés s'ils sont de mauvaise forme
+    dgn_privacy_query($q); // 🔒 ?vivants=1 : écouté pour le propriétaire seulement
     return match ($q['what'] ?? '') {
         'census' => dlc_census($pdo, $q),
         'proofs' => dlc_proofs($pdo, $q),
@@ -104,8 +105,8 @@ function dlc_census(PDO $pdo, array $q): array
         }
     }
     foreach ($ids as $id) {
-        $p = $P[$id]; $name = dlc_name($p);
-        $rows[] = ['person' => $name, 'born' => $by($id) !== null ? (string) $by($id) : '', 'died' => $dy($id) !== null ? (string) $dy($id) : '', 'year' => '', 'status' => '', 'note' => isset($order[$id]) ? 'Sosa ' . $order[$id] : '', 'pid' => $id];
+        $p = $P[$id]; $hid = dgn_hide($pdo, (int) $id); $name = $hid !== '' ? dgn_mask_label($hid) : dlc_name($p); // 🔒 ni nom ni dates d'une personne masquée
+        $rows[] = ['person' => $name, 'born' => $hid === '' && $by($id) !== null ? (string) $by($id) : '', 'died' => $hid === '' && $dy($id) !== null ? (string) $dy($id) : '', 'year' => '', 'status' => '', 'note' => isset($order[$id]) ? 'Sosa ' . $order[$id] : '', 'pid' => $id];
         foreach ($recs as $k => $r) {
             if ((int) explode(':', $k)[0] !== $id) { continue; }
             $st = in_array($r['status'], DLC_STATUS, true) ? $r['status'] : 'todo';
@@ -124,14 +125,14 @@ function dlc_proofs(PDO $pdo, array $q): array
     $cases = [];
     foreach (preuve_list($pdo)['items'] as $c) {
         if (!$in((int) $c['person_id'])) { continue; }
-        $cases[] = ['id' => (int) $c['id'], 'question' => mb_substr((string) $c['question'], 0, 200), 'certainty' => (string) $c['certainty'], 'person' => (string) ($c['person']['name'] ?? $c['person']['title'] ?? ''),
+        $cases[] = ['id' => (int) $c['id'], 'question' => mb_substr((string) $c['question'], 0, 200), 'certainty' => (string) $c['certainty'], 'person' => dgn_shown_name($pdo, (int) $c['person_id'], (string) ($c['person']['name'] ?? $c['person']['title'] ?? '')),
             'n' => (int) $c['n_for'] + (int) $c['n_against'] + (int) $c['n_research'] + (int) $c['n_conflict']];
     }
     $hyps = [];
     if ((bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='hypotheses'")->fetchColumn()) {
         foreach ($pdo->query("SELECT h.id, h.title, h.person_id, h.status, trim(COALESCE(p.first_name,'')||' '||COALESCE(p.last_name,'')) AS name FROM hypotheses h LEFT JOIN persons p ON p.id=h.person_id ORDER BY h.updated_at DESC, h.id DESC LIMIT 1000") as $h) {
             if (!$in((int) $h['person_id'])) { continue; }
-            $hyps[] = ['id' => (int) $h['id'], 'title' => mb_substr((string) $h['title'], 0, 200), 'person' => (string) $h['name'], 'status' => (string) $h['status']];
+            $hyps[] = ['id' => (int) $h['id'], 'title' => mb_substr((string) $h['title'], 0, 200), 'person' => dgn_shown_name($pdo, (int) $h['person_id'], (string) $h['name']), 'status' => (string) $h['status']];
         }
     }
     return ['cases' => $cases, 'hypotheses' => $hyps];
@@ -147,7 +148,7 @@ function dlc_proof(PDO $pdo, int $id): array
         $w = preuve_item_weight($it); // ⚖️ qualité de la source, 🗣 information primaire / secondaire, sorte d'indice (lib/preuve.php)
         $rows[] = ['part' => $it['kind'], 'text' => mb_substr($it['text'], 0, 400), 'source' => mb_substr($src, 0, 200), 'weight' => in_array($it['kind'], ['for', 'against'], true) ? $w : '', 'answer' => '', 'note' => mb_substr($it['resolution'], 0, 300)];
     }
-    $who = trim((string) ($c['person']['name'] ?? $c['person']['title'] ?? ''));
+    $who = dgn_shown_name($pdo, (int) ($c['person_id'] ?? $c['person']['id'] ?? 0), trim((string) ($c['person']['name'] ?? $c['person']['title'] ?? ''))); // 🔒
     return ['rows' => $rows, 'question' => $c['question'], 'conclusion' => $c['conclusion'], 'certainty' => $c['certainty'], 'person' => $who];
 }
 
