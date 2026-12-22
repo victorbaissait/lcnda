@@ -78,7 +78,7 @@
     function capture(c, {down, move = null, up = null, cursor = 'crosshair'}) {
         const el = document.createElement('div'); el.className = 'h-rt-pro-cap'; el.style.cursor = cursor; c.wrap.appendChild(el);
         const fit = () => Object.assign(el.style, {left: c.canvas.offsetLeft + 'px', top: c.canvas.offsetTop + 'px', width: c.canvas.offsetWidth + 'px', height: c.canvas.offsetHeight + 'px'});
-        fit(); const ro = root.ResizeObserver ? new root.ResizeObserver(fit) : null; ro?.observe(c.canvas);
+        fit(); const ro = root.ResizeObserver ? new root.ResizeObserver(fit) : null; ro?.observe(c.canvas); if (c.stage) ro?.observe(c.stage); // la barre d'options déplace la photo : on suit
         let dragging = false; const at = e => posOf(el, e, c.pw, c.ph);
         el.addEventListener('pointerdown', e => { if (e.button !== 0) return; e.preventDefault(); dragging = true; try { el.setPointerCapture(e.pointerId); } catch (_) {} down(...at(e), e); });
         el.addEventListener('pointermove', e => { if (dragging && move) move(...at(e), e); });

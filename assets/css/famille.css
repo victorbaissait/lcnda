@@ -101,3 +101,38 @@ html.fam-hc .fam-read button[aria-pressed="true"] { background: #ffe14d; border-
 html.fam-hc .fam-hint, html.fam-hc .fam-warn, html.fam-hc .fam-note { border: 1.5px solid #fff; }
 html.fam-hc a, html.fam-hc .fam-link { color: #7fd4ff; }
 html.fam-hc .fam-chip.is-living, html.fam-hc .fam-lead, html.fam-hc .fam-muted, html.fam-hc .fam-years, html.fam-hc .fam-sum, html.fam-hc .fam-who { color: #fff; }
+
+/* 💬 La famille commente (app-famille-commente.js, lib/famille_commente.php) : fil, réactions, « Quoi de neuf ? », tableau, page d'un texte */
+.fc:empty { display: none; }
+.fc { border-top: 2px solid var(--fam-ink); margin-top: 20px; }
+.fc-list { list-style: none; margin: 0; padding: 0; }
+.fc-list .fc-list { margin-left: 14px; padding-left: 12px; border-left: 2px solid var(--fam-line); }
+.fc-one { padding: 8px 0; min-width: 0; }
+.fc-top > .fc-one { border-bottom: 1px solid var(--fam-line); }
+.fc-one.is-pending > .fc-text { color: var(--fam-muted); }
+.fc-text { margin: 2px 0; overflow-wrap: anywhere; }
+.fc-quote { margin: 4px 0; padding: 4px 10px; border-left: 3px solid var(--fam-blue); background: var(--fam-blue-bg); overflow-wrap: anywhere; }
+.fc-acts { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.fc-form { margin: 10px 0; }
+.fc-react { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.fc-react button { min-height: 44px; padding: 6px 12px; border: 2px solid var(--fam-ink); background: var(--fam-paper); box-shadow: 3px 3px 0 rgba(5, 93, 255, .28); }
+.fc-react button.is-on { background: var(--fam-ink); color: var(--fam-paper); }
+.fc-who { margin: 2px 0; font-size: .875rem; color: var(--fam-muted); overflow-wrap: anywhere; }
+.fc-image { margin: 10px 0; }
+.fc-image img { max-width: 100%; max-height: 70vh; border: 2px solid var(--fam-ink); display: block; }
+.fc-read { background: var(--fam-bg); border: 1px solid var(--fam-line); padding: 12px 14px; max-width: 70ch; overflow-wrap: anywhere; }
+.fc-since { display: inline-flex; align-items: center; gap: 6px; font-size: .875rem; }
+.fc-since select { width: auto; }
+.fc-notes { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
+.fc-notes li { border: 2px solid var(--fam-ink); background: var(--fam-paper); box-shadow: 4px 4px 0 rgba(5, 93, 255, .28); padding: 10px 12px; min-width: 0; }
+.fc-notes li.is-pinned { background: var(--fam-yel-bg); }
+.fc-pin { font-weight: 700; font-size: .8125rem; color: var(--fam-yel-ink); }
+html.fam-hc .fc-react button.is-on { background: #ffe14d; color: #000; border-color: #ffe14d; }
+@media (max-width: 640px) { .fc-list .fc-list { margin-left: 4px; } }
+@media print {
+  .fam-top, .fam-read, .fam-toast, .fc-noprint { display: none !important; }
+  .fam-body { background: #fff; color: #000; }
+  .fam-card { border: 0; padding: 0; background: #fff; }
+  .fc-news a { color: #000; text-decoration: none; }
+  .fc-news li { break-inside: avoid; }
+}

@@ -3,7 +3,7 @@
  * Onglets, compte à rebours, avant/après, chiffres animés (sauf « réduire les animations »), bandeau d'alerte, haut de page,
  * bouton clair/sombre, visionneuse plein écran, arbre interactif (glisser, zoomer, déplier), frise interactive, actes
  * (image et transcription surlignées ensemble), PDF en pages. Les textes viennent de <html data-lc-av='{…}'> (langue du site).
- * Rien n'est écrit avec innerHTML à partir du contenu. Licence : AGPL-3.0-or-later (comme LCNDA). */
+ * Le contenu n'est jamais réécrit en HTML : seulement textContent et createElement. Licence : AGPL-3.0-or-later (comme LCNDA). */
 (function () {
     'use strict';
     var D = document, H = D.documentElement;

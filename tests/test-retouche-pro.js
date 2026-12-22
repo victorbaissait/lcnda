@@ -250,7 +250,7 @@ echo json_encode($m);`));
             await run('contentFill'); await sleep(1200); assert.ok((await history()).some(s => /Rempli selon le contenu/.test(s)));
         });
         await t('4 🪣 pot de peinture (touche K) : un clic remplit la pelouse, sur un calque « Remplissage »', async () => {
-            await page.keyboard.press('k'); await page.waitForSelector(`${D} .h-rt-pro-bar`); await page.mouse.click(...await at(`${D} .h-rt-pro-cap`, 0.05, 0.95)); await sleep(400);
+            await page.keyboard.press('k'); await page.waitForSelector(`${D} .h-rt-pro-bar`); await page.mouse.click(...await at(`${D} .h-rt-pro-cap`, 0.1, 0.7)); await sleep(400);
             assert.ok((await layerNames()).some(n => /Remplissage/.test(n))); assert.ok((await history()).some(s => /Pot de peinture/.test(s)));
             await page.click(`${D} [data-bk-done]`); assert.equal(await page.$(`${D} .h-rt-pro-cap`), null);
         });

@@ -24,7 +24,7 @@ declare(strict_types=1);
  * Essais : GENEALOGY_TEST=1 + LCNDA_TEST_DOP_DIR (un fichier <étape> par appel ; calls.log) à la place du réseau ; fichier absent = hors ligne.
  */
 
-const DOP_UA = 'LCNDA-genealogie/1.0 (application de bureau ; recherche a la demande ; https://github.com/victorbaissait/lcnda)';
+const DOP_UA = 'LCNDA-genealogie/1.0 (logiciel libre de genealogie ; recherche a la demande, sur un clic)';
 const DOP_HOSTS = ['www.wikidata.org', 'commons.wikimedia.org', 'upload.wikimedia.org', 'ws-export.wmcloud.org'];
 const DOP_TTL = ['names' => 180 * 86400, 'audio' => 365 * 86400];
 const DOP_REG_LANGS = ['br', 'oc', 'eu', 'ca', 'co', 'gsw', 'frp', 'pcd', 'wa', 'nrm', 'vls', 'lij', 'pms', 'de', 'it', 'rm'];

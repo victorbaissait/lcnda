@@ -33,7 +33,7 @@ function house_models_dir(): string
 
 function houses_list(PDO $pdo): array
 {
-    houses_ensure($pdo);
+    if (!db_table_exists($pdo, 'houses')) { return []; } // 🔒 une lecture ne crée rien : sans la table, rien à montrer
     $rows = array_map(static function ($r) {
         $d = json_decode((string) $r['data_json'], true) ?: [];
         $floors = is_array($d['floors'] ?? null) ? $d['floors'] : [];
@@ -180,7 +180,7 @@ function house_clean_links(array $house): array
 
 function house_get(PDO $pdo, int $id): array
 {
-    houses_ensure($pdo);
+    if (!db_table_exists($pdo, 'houses')) { throw new RuntimeException('Maison introuvable.'); } // 🔒 une lecture ne crée rien : sans la table, rien à montrer
     $s = $pdo->prepare('SELECT * FROM houses WHERE id=?'); $s->execute([$id]); $r = $s->fetch();
     if (!$r) { throw new RuntimeException('Maison introuvable.'); }
     // ☀️ les coordonnées du lieu (lumière du jour de la vue 3D) ; sans lieu : la France par défaut, côté navigateur

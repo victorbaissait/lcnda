@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1608 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1662 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -1877,6 +1877,30 @@ Lists → People → “⋯” → “🎨 Colour the rows…”. “No colour�
 ### How do I show distances in miles for an American relative?
 
 Settings → Appearance (“Theme and colours”) → “📏 Distance unit” box. “By the app language” (the default: miles when the app is in English, kilometres otherwise), “Kilometres” or “Miles”; in “⚙️ Advanced settings ▸”, “Show both” (“512 km · 318 mi”). It applies to the map measuring tool, distances and travel times between places, the map radius and trip, “farthest from home” (animal tracking) and the diagrams that show distances. What you type and what is stored stays in kilometres.
+
+### Can my relatives comment on a record or a photo, and reply to each other?
+
+Yes, on the home network, with their family account. Under a record or a photo they write a few words; another relative can reply. Nothing appears before you approve it: Settings → 👪 Family site → “💬 Comments” → “✓ Accept” or “✕ Refuse” (with a short note), and “↶ Undo”. A badge on the bell tells you. For someone you trust, “⚙️ Advanced settings” → “Trusted accounts”: their messages appear at once (off at first). A message naming a living or confidential person always waits, and is never shown to an account that cannot see that person. A 👁 account reads without writing.
+
+### What are the reactions ❤️ 💭 💡 under a record for?
+
+To say something without writing: “❤️ This touches me”, “💭 I remember”, “💡 I didn’t know”. You see the first name of those who reacted, never a number or a ranking. One reaction per person and per page; tapping it again removes it. They wait for your approval, like comments. To close them: Settings → 👪 Family site → “💬 Comments” → “What is open to the family”.
+
+### Can a relative correct a word in a transcription or comment on a story?
+
+Yes. On the family page, at the bottom of a record, “📖 To read and comment on” shows the story, memories, documents and transcriptions. They select a few words in the text, then “💬 Comment on the selected passage”: you see the passage and the remark (“this word is not Jean but Jeanne”). The text itself does not change: you are the one who corrects it. At first, only accounts that can see notes read these texts; “⚙️ Advanced settings” also offers “All accounts” or “Nobody”. A passage naming someone the account cannot see is removed.
+
+### How do I receive comments from relatives who live far away?
+
+By file, with no internet in the app. Settings → Export → “📤 Share with the family…”, tick “💬 Allow comments” (off at first), then send the copy yourself. Your relative opens it in a browser, writes under a record, a photo or a document, and clicks “⤓ Renvoyer mes commentaires”: they send you the small file. At home: Settings → 👪 Family site → “💬 Comments” → “⤒ Import a comments file…”. You see everything first, and accept or refuse one by one; “↶ Undo” removes the import. Comments already received never go into the copy.
+
+### How does a relative see what has changed since their last visit?
+
+On the family page, “🗞️ What’s new?” shows new photos and people, stories, documents, comments and the replies they received, only what their account may see. They can change the period and print the page. For someone who does not come: Settings → 👪 Family site → “💬 Comments” → “🗞️ The “What’s new” sheet”: choose for whom and since when, then “🖨 Print or PDF…” or “📐 Improve in the layout workshop”. The app never sends anything by itself.
+
+### How do I leave a notice for the whole family?
+
+With “📌 Board” on the family page: short notices (280 characters at most), such as “Family party on 14 July”. Your relatives suggest them, you accept them. You write in Settings → 👪 Family site → “💬 Comments” → “📌 Write on the family board”, and you can pin a notice at the top. There are no private messages. The board stays on your computer: it never goes to the public site, the GEDCOM or shared copies.
 
 ### My relatives struggle to read the family page: how do I make the text bigger?
 
@@ -3818,6 +3842,42 @@ On a map, the “⊞ Compare” button opens a board of 2, 3, 4 or 6 live maps (
 
 One day’s weather fits in one place, one station and one grid cell: it cannot be drawn as a map. On this map, “⊞ Compare” therefore shows the same spot on several backgrounds (street map, old map…); the other choices (period, branch, what is shown) make no sense there.
 
+### 🧭 What do the “More open data” add?
+
+Nine more open sources, read on the computer: 👑 who was in power, 🌪️ great storms, 🚂 closed stations and lines, 🧑‍🏭 HISCO-classified occupations, 🏠 age of houses, 🗣️ names in regional languages, 🔊 pronunciation, 📰 old newspapers from 6 countries, 📚 free books. They appear on a deceased person’s page (block “🧭 More open data”), on a village page, in the monograph, in Lists and on maps. Settings → “🧭 More open data”: each part can be turned off (↶ Undo); “About the data” gives the source, licence and date of each file. Internet only on a click, never for a guest or in viewing mode, never for a living or confidential person. All licences: assets/data/dop-LICENCES.txt.
+
+### 👑 How can I find out who was in power at an ancestor’s birth, marriage or death?
+
+On the person’s page (block “🧭 More open data”): the sovereign or head of state of the event’s country, the regime in France, and the year of the reign. Lists → “👑 Who was in power?”: a country, a date, and the timeline since 1500. Facts only (names, offices, dates), from Wikidata, licence CC0 1.0 ↗ https://www.wikidata.org/wiki/Wikidata:Copyright
+
+### 🌪️ Where do the great storms on the page (Lothar, Xynthia…) come from?
+
+From Wikidata (CC0 1.0 ↗ https://www.wikidata.org/wiki/Wikidata:Copyright): European storms since 1500 with their dates, countries and places hit. On the person’s page, those of their lifetime that passed near their places (the radius is set in Settings → 🧭 → “⚙️ Advanced settings ▸”: 50, 150 or 300 km). Also on the map and in Lists → 🧰 Data. Scientific catalogues (XWS ↗ https://www.europeanwindstorms.org/) and the Météo-France list stay as links only: their licence could not be read.
+
+### 🚂 How can I see closed railway stations and lines near a village?
+
+On a village page, in the monograph and on a person’s page: closed stations and halts (OpenStreetMap, ODbL 1.0, “© OpenStreetMap contributors” ↗ https://www.openstreetmap.org/copyright) and closed or dismantled lines of the rail network (SNCF Réseau, “Lignes par statut”, ODbL 1.0 ↗ https://www.data.gouv.fr/datasets/lignes-par-statut). Also as map layers. The files are built on GitHub (OSM: Geofabrik extract, never Overpass).
+
+### 🧑‍🏭 What is the HISCO occupational classification?
+
+HISCO sorts historical occupations into an international classification (Van Leeuwen, Maas and Miles, 2002). Lists → “🧑‍🏭 Classified occupations (HISCO)” shows the occupations in your database and their major group; so does the person’s page. The codes are only put in the app if the licence read on the official repository (IISH Dataverse) is open (CC0, CC BY or CC BY-SA): otherwise, only a link ↗ https://iisg.amsterdam/en/data/data-websites/history-of-work
+
+### 🏠 How can I know the age of a house where an ancestor lived?
+
+Write the address on the fact (birth, residence, census…). The page shows the building’s construction year, floor area and materials, and says whether the house already existed at the time. Lists → “🏠 Age of houses”: an INSEE code and an address. Source: BDNB by CSTB, Licence Ouverte 2.0 ↗ https://www.data.gouv.fr/datasets/base-de-donnees-nationale-des-batiments/ — one pack per département, to install (Settings → 🗂 Data, large packs), then without Internet. The year is often an estimate from land registry files.
+
+### 🗣️ How do I find the Breton, Occitan, Basque or Alsatian name of a village?
+
+On the village page (and in the monograph): its names in regional languages, from Wikidata (CC0 1.0 ↗ https://www.wikidata.org/wiki/Wikidata:Copyright). If the pack is not there yet, “🔍 Search on Wikidata” asks for this municipality (on a click, then kept on the computer). Lists → “🗣️ Names in regional languages” does the reverse: Kemper → Quimper. Official Breton names from KerOfis stay a link ↗ https://www.fr.brezhoneg.bzh/ (no open licence found).
+
+### 🔊 How can I hear how a place name is pronounced?
+
+The 🔊 button next to a place name looks for a recording on Lingua Libre (Wikimedia Commons), only when you click, never for a guest. The app reads the licence of each file and only plays public domain, CC0, CC BY or CC BY-SA; it shows the speaker’s name, the licence and the link to the file page ↗ https://lingualibre.org/ . The sound is then kept on the computer.
+
+### 📰 Where can I search old newspapers from Germany, Scandinavia or Czechia?
+
+On the page of a person who lived in Bavaria, Finland, Norway, Sweden, Denmark or Czechia: digiPress ↗ https://digipress.digitale-sammlungen.de/ , Digi (National Library of Finland), Nasjonalbiblioteket, Svenska tidningar, Mediestream, Kramerius. Links only: each site has its own terms, and no search address could be verified; the button copies “town date” to paste into their search. Also in “🔍 Where to search”.
+
 ## Documents
 
 ### How do I have a record read by an eScriptorium server?
@@ -5440,6 +5500,10 @@ Charts → New → Places → “🏘️ A whole street, house by house (censuse
 
 ✨ Treasures → “🏆 The cousins’ contest” → “＋ New contest”: a name, the dates, and the prize. Each cousin sends you their finds (a GEDCOM, a .zip branch or a parcel); “Count their finds” compares it with your database in a temporary copy, then deletes it: only the numbers remain (records and sources 5 points, new ancestor 3, photo 2, fact completing a profile 1), nothing is added to your genealogy. The ranking is automatic; “🖨” prints the winners’ list. No online service. To keep their finds: 🔀 Merge.
 
+### 📚 How do I add a copyright-free book to My reader?
+
+Lists → “📚 Free books” (also the “📚 Free books” shelf of the reader): search by title, author or theme. A Wikisource book: “⤓ Add to my reader” downloads it through the official EPUB export ↗ https://ws-export.wmcloud.org/ (public-domain text, formatting CC BY-SA 4.0, credits in the file); “↶ Undo” removes it. A Standard Ebooks book (CC0 ↗ https://standardebooks.org/): the file is downloaded from the book’s page. Only authors who died more than 70 years ago; never in viewing mode.
+
 ## Backup and sharing
 
 ### What is “🔌 Services with my key”?
@@ -5480,11 +5544,11 @@ Settings → “🕊 Pass on my genealogy” (also from Settings → Clean expor
 
 ### Can I carry the app and my genealogy on a USB stick, without installing anything?
 
-Yes, with the desktop app. Put a file “portable.txt” (or an empty folder “LCNDA-donnees”) next to the program on the stick: all the data (database, media, settings) then goes into “LCNDA-donnees”, on the stick, instead of the computer. The steps are in Settings → 🕊 Pass on my genealogy → “💾 Prepare a USB stick” (or the 🗓 Automatic backup page): copy the program, add portable.txt (⤓ button), put your password-protected full backup on it, then reopen it from the stick (“Import a file”). A stick can be lost: encrypt your backup or your genealogy (🔐). Do not open the same genealogy on two computers at once: the app notices (“Genealogy open elsewhere”); to work in two places, use “🔄 Two computers”.
+Yes, with the desktop app. Windows: take the portable version, “LCNDA-…-windows-x64-portable.exe” (a single file, nothing to install); Mac and Linux: copy the program (.app, .AppImage). Put a “portable.txt” file next to it (or an empty “LCNDA-donnees” folder): all the data (database, media, settings) then goes into “LCNDA-donnees”, on the stick, instead of the computer. Without that file, or if the stick is locked (read-only), the data stays on the computer, and the app says so. The steps are in Settings → 🕊 Hand down my genealogy → “💾 Prepare a USB stick” (or the 🗓 Automatic backup page): copy the program, add portable.txt (⤓ button), put your full backup protected by a password on it, then reopen it from the stick (“Import a file”). The Windows portable version starts a little more slowly (it unpacks itself at each launch); if the Microsoft Visual C++ component is missing, the app offers to install it (you then need to be an administrator of the computer). A stick gets lost: encrypt your backup or your genealogy (🔐). Do not open the same genealogy on two computers at once: the app notices (“Genealogy open elsewhere”); to work in two places, use “🔄 Two computers”.
 
-### Comment enregistrer un document en PDF/A, pour l’archivage ?
+### How do I save a document as PDF/A, for archiving?
 
-Avec l’app de bureau, dans la fenêtre « Imprimer » (fiche, livre de famille, album, liste…) : sous « Le PDF », choisis « 🗄 PDF/A pour l’archivage », puis « 🗄 Enregistrer en PDF/A ». ✓ Fait pour durer (norme ISO 19005-2, niveau B) : polices, profil de couleur sRGB, titre, langue et dates sont dans le fichier, sans chiffrement ni script ; le texte reste balisé et cherchable. ✗ Un peu plus lourd, et rien ne peut y être joint. L’app vérifie ensuite le fichier elle-même (métadonnées, profil de couleur, polices intégrées, ni script ni chiffrement) et le dit : « vérifié par l’app, pas par un validateur officiel ». Pour une preuve officielle, ouvre-le dans veraPDF (logiciel libre et gratuit). Dans un navigateur, l’impression ne sait pas faire de PDF/A : passe par l’app de bureau, par l’atelier de mise en page (« ⤓ Exporter » → 🗄 PDF/A, pages dessinées en image) ou par 🔄 Convertir (PDF → PDF/A).
+With the desktop app, in the “Print” window (record, family book, album, list…): under “The PDF”, choose “🗄 PDF/A for archiving”, then “🗄 Save as PDF/A”. ✓ Made to last (ISO 19005-2 standard, level B): fonts, sRGB colour profile, title, language and dates are inside the file, with no encryption and no script; the text stays tagged and searchable. ✗ A little heavier, and nothing can be attached. The app then checks the file itself (metadata, colour profile, embedded fonts, no script, no encryption) and says so: “checked by the app, not by an official validator”. For official proof, open it in veraPDF (free and open-source software). In a browser, printing cannot make a PDF/A: use the desktop app, the layout workshop (“⤓ Export” → 🗄 PDF/A, pages drawn as images) or 🔄 Convert (PDF → PDF/A).
 
 ### How do I see everything that changed between two dates (for the letter to the cousins)?
 
@@ -5890,6 +5954,54 @@ View → “🗂️ Bin…”: ⭐ favourite, tags and a note for each piece of 
 
 Choose the clip, 🎯 Item tab → “🎞️ Restore a home movie”: dust, vertical scratches, jumpy picture, and the film speed (16 or 18 frames/s) so that people no longer walk too fast. “Prepare the restoration” computes on the computer (with progress and ⛔ Stop); the preview and export then use the restored version.
 
+### How do I see a video’s waveform and RGB parade?
+
+In the video editor: View → “📊 Waveform and RGB parade”. The parade shows red, green and blue side by side (one colour higher than the others = a colour cast, written below); the waveform shows the brightness from left to right of the picture (black at the bottom, white at the top, from 0 to 100). The small panel follows playback; × closes it. With the vectorscope (View → “🎯 Vectorscope and histogram”), you correct with measurements, not by eye.
+
+### What are the video editor’s false colour and zebra for?
+
+View → “🚦 Exposure aids…”: “False colour” paints each light level in one colour (purple: crushed black, green: middle grey, pink: well-exposed skin tones, red: blown out); “Zebra” stripes whatever is above the chosen threshold (95 % to start); “Colours too strong for a TV” marks with a checkerboard what would go beyond the limits of a television signal. In ⚙️ Advanced settings: a stronger skin-tone line on the vectorscope, with the share of skin falling on it. Preview only: never in the exported video.
+
+### How do I see the edit full size on a second screen or a TV?
+
+View → “🖥️ Preview on a second screen”: a window opens with the picture alone. If the browser can place windows (it may ask your permission), it goes straight to the other screen; otherwise, drag it there. Click “⛶ Full screen” in that window. The settings stay on the main screen and the picture follows playback. If nothing opens, allow pop-ups for the app.
+
+### How do I correct only one colour of a video (the sky, a dress)?
+
+Choose the clip, Effects → “🎯 Correct a single colour” (🎯 Item tab, “🧱 Grading in steps” section). In the step, “🎯 Correct only one colour”: “🎯 Eyedropper”, then click the colour on the picture (or choose it in the colour field); adjust the hue, saturation and brightness tolerances and the soft edge. “View the selection in black and white” shows what is selected (in white). The step’s settings (exposure, saturation, temperature…) then only affect that colour. “Protect skin tones” leaves faces alone; “Invert” corrects everything except it.
+
+### How do I shift a colour or tone down a garish red (hue curves)?
+
+In a “🧱 Grading in steps” step (or Effects → “〰️ Hue curves”): “Hue → hue” shifts a colour (greens towards yellow), “Hue → saturation” strengthens or tones down a colour (a garish red), “Brightness → saturation” desaturates the shadows or highlights. Double-click the curve for a point, then drag it up or down; double-click a point to remove it; “↺ Flat curve” clears everything.
+
+### What is grading in steps in the video editor?
+
+🎯 Item tab → “🧱 Grading in steps” (or the Effects menu): corrections stack up in named steps (1. Balance, 2. Contrast, 3. Sky, 4. Mood…), applied in order. Tick or untick a step to see what it changes, ↑ ↓ to change the order, ✎ to adjust it, 🗑 to remove it (↶ Undo). In the step’s ⚙️ Advanced settings: its strength and its mask, inside or outside the clip’s drawn mask (✏️) or ⬭ mask.
+
+### How do I make a video shot in “LOG” mode (grey and dull) look normal?
+
+Choose the clip, Effects → “📷 LOG video → normal picture”. “LOG turned into a normal picture” applies a generic curve in one click (adjust exposure and contrast). For the exact look, “Imported input LUT”: “⤒ Import a .cube file…” and choose the file supplied by your camera’s manufacturer (the app copies none). This transformation is applied before all the clip’s other settings.
+
+### How do I revive the colours of an old Super 8 film or a slide that has turned red?
+
+Put the playhead on a typical frame, choose the clip, Effects → “🎞️ Revive faded colours”. Choose “Film” or “Slide”, then “🪄 Correct automatically”: each colour is stretched from its darkest to its brightest, then greys are made neutral again. Adjust the strength; in ⚙️ Advanced settings, touch up red, green and blue by hand. A colour that has completely gone cannot come back.
+
+### How do I give recent footage a “film” look?
+
+Effects → “🌫️ Film look (grain, halation, prints)”: an old print (warm 1960s, saturated slide, faded 1970s, bleach skipped, silver black and white) with its strength, grain according to sensitivity (from 50 to 3,200 ISO; it moves from frame to frame and stays the same in the export), a halo around lights and a highlight bloom. Handy to blend today’s footage with period films.
+
+### How do I copy a shot’s grade to the others, or compare two versions?
+
+🎯 Item tab → “📋 Copy, compare, keep”: “📋 Copy the grade”, choose another shot, then “📋 Paste here” (or “Paste on all shots”). “A” and “B”: two versions of the same shot’s grade (“Copy A into B” to start from the same one). “📸 Keep this frame as a reference” sets the current frame aside; “🖼️ Compare with reference stills” shows it next to the chosen shot, side by side or as a wipe. Reference stills are kept in the project (12 at most).
+
+### Can I export an edit’s grade as a .cube LUT file?
+
+Yes: choose the clip, File → “💾 Export the grade as a .cube LUT…”. The file (33 × 33 × 33, an open format) can be read by other editing and photo software, and by the app’s photo editor (“🧪 .cube LUT”). It keeps everything that depends only on colour: LOG input, revived colours, curves and white, steps (even “only one colour”) and print. What depends on a place in the picture is not included (steps with a shape mask, grain, halo): the window says so.
+
+### What is the video editor’s “high-precision processing” for?
+
+View → “🔬 High-precision processing”: pro grading is calculated in floating-point numbers (on the graphics card when the browser can, otherwise more slowly) then lightly dithered before being rounded: no more banding in heavily corrected skies and gradients. The export stays 8-bit; on an old computer, the preview may slow down.
+
 ### Can exporting the edit be faster than the length of the film?
 
 Yes, when the browser can encode by itself: each frame is computed then encoded without waiting (File → “⚡ Fast export…” says whether it’s possible for this edit). The MP4 or WebM file is packaged by mp4-muxer or webm-muxer, shipped with the app (MIT licence), never FFmpeg. Otherwise real-time recording takes over.
@@ -6232,9 +6344,113 @@ No. The genealogy blocks (tree, record, timeline, map, figures, photos) follow t
 
 In “🌐 My website”: “⤓ Export ▾” → “📦 The whole site as .zip” gives a .zip (index.html, the pages, css/, js/, images/ reduced and without GPS data, and a README). Unzip it and open index.html to see it; to put it online, send the whole folder to your web host (OVH, o2switch, Netlify, GitHub Pages…). “🌐 This page only” gives a single .html file, everything inside. “↗ Preview” opens it in a browser tab, like a visitor.
 
+### Does republishing send the whole site every time?
+
+No. In “📤 Publish”, the app keeps a fingerprint of every published file, for each destination: next time, only changed files are sent, and files that disappeared from the site are deleted online (Netlify: upload by fingerprints; GitHub Pages: a commit on top of the previous one; secure FTP, WebDAV, SFTP: file by file). “🔁 Publishing log ▸” lists each upload; “↶ Go back to the previous publication” puts the site back online as it was (rebuilt, without living people or confidential records).
+
+### How do I put my website on my own domain name?
+
+“🚀 Sharing” → “🌐 Domain”: type your name (famille-mazaud.fr). A step-by-step guide is given for GitHub Pages (the app adds the CNAME file), Netlify and your web host (secure FTP, WebDAV, SFTP). When done, “🔒 Check HTTPS” tries the address once, only on that click, and says whether the certificate is valid.
+
+### Can I publish my site to my NAS (WebDAV) or over SFTP with a key?
+
+Yes: “📤 Publish” → WebDAV tab (https:// only; tick “server on my network” for the home NAS) or SFTP (key). The WebDAV password and the SFTP private key are stored encrypted in “🔑 My keys”: never shown, never in a backup, an export or a log. For SFTP, the server’s public key is required: any other server would be refused.
+
+### How do I know whether my site’s links to other sites still work?
+
+“🚀 Sharing” → “🔗 Links” → “Check the links now”. The app’s server tries each address only once, only on that click: never an address on your network or a private device (even after a redirect). Result: ✓ fine, ✗ broken or refused, ? check by hand (a site that refuses robots), with the pages where the link is.
+
+### Can my site be installed on a phone and read without a network?
+
+Yes, in the exported site only: “🚀 Sharing” → “👥 Visitors” → “📱 Installable site, readable offline”. The .zip then contains manifest.webmanifest and a small program (sw.js) that keeps the pages to reread them offline; it carries the export’s fingerprint, so a new version replaces the old one. An https:// address is needed to install it. The app itself is not changed.
+
+### Can I make a book (PDF) with all the pages of my site?
+
+“🚀 Sharing” → “📕 Book” → “Make the book”: all pages, a table of contents, page numbers and the index of names (the people who appear). “🖨 Print or save as PDF”, or “📐 Improve in the layout workshop” to rework it. The hidden-people filter applies.
+
+### How do I check that everyone can read my site (accessibility)?
+
+The ♿ button of “🌐 My website” checks the open page: contrast too low, images without alternative text, headings that skip a level, links with vague text (“click here”), text too small. Each item has “fix” (image text, heading level, a colour that reaches 4.5:1…), and each fix can be undone with ↶. For visitors: “🚀 Sharing” → “👥 Visitors” → “Aa Reading mode” (large text, no decoration).
+
+### Does my site appear in search engines?
+
+Not at first: every page asks not to be indexed (noindex tag and robots.txt). “🚀 Sharing” → “🔎 Search engines” → “Be found by search engines” allows it, with a warning (what is published can be copied and kept for years). Only then, “⚙️ Advanced settings ▸” adds structured data (schema.org) on the pages of deceased people, never living people or confidential records.
+
+### How do I translate my website pages into another language?
+
+“🚀 Sharing” → “🌍 Languages”: tick the languages; a table shows each page (✓ translated, ⚠ to review when the page changed since, ✗ not translated). Click a cell to write the translation, or “🤖 Translate with the online AI…” if the online AI is turned on (a window shows what is sent before sending). The exported site has one page per language (index.en.html…) and a language switcher.
+
+### Can I count visits to my site without tracking visitors?
+
+Nothing is counted at first. “🚀 Sharing” → “👥 Visitors” → “📊 A free (open-source) counting tool that I host”: give the https:// address of your counting tool’s script (installed by you). It is added to the exported pages and allowed in their protection (CSP), and a sentence says so in the legal notice. No other script is added.
+
+### How do I add a guestbook or a contact page to my site?
+
+“🚀 Sharing” → “👥 Visitors” → “✍️ Guestbook and contact” (off at first): a prepared e-mail (your address), or a form sent to the https:// address you choose. Nothing appears by itself: you read the messages received, then copy here the ones to show; names of hidden people are removed.
+
+### Can a cousin write a page of my site?
+
+Yes, by file: “🚀 Sharing” → “🤝 Authors” → “⤓ Export the draft” of a page, send it; they change it and send it back. “⤒ Review a received draft…” shows the differences line by line; you can “✉️ Send back with my comment” or “✓ Accept the draft” (↶ Undo possible). Each page can say “Page written by …”.
+
+### How do I show my site as a slideshow, with my phone as the remote?
+
+“🚀 Sharing” → “🖥️ Slideshow”: tick the “Slideshow” button of the exported site (full screen, one page after another, arrows and Esc). In the app, “▶ Present now” shows a code: a phone connected through “🖧 Several computers” opens the app at the address …#telecommande, types the code and controls ‹ › ⏸. The remote never goes through the published site.
+
 ### Do the videos and sounds on my website keep the GPS location and the device?
 
 No, if FFmpeg (free and open-source software) is installed on this computer: when “🌐 My website” is exported or published, videos and sounds are copied without their hidden details (GPS location, device, dates, title and artist, cover). Nothing is re-encoded: picture and sound stay the same, and your media do not change. The app does not ship FFmpeg: without it, the files go out as they are and the export window says so, with “How to install FFmpeg”. Photos, for their part, are always saved again without GPS.
+
+### How do I make free columns on my website (grid)?
+
+In “🌐 My website”: ＋ Blocks → “✨ Advanced blocks” → “🧱 Grid and columns” (2, 3, 4 or 6 columns). Then select the grid in the preview: on the right, 1 to 6 columns, their widths by dragging the handles (or ← → on the keyboard), “⇔ Equal columns”, the space between them, the alignment, and what they become on phones (stacked, two per row, or as on a computer); “⚙️ Advanced settings ▸” hides a column on phones. ↶ undoes each change.
+
+### Which advanced blocks can I put on my website?
+
+＋ Blocks → “✨ Advanced blocks”: 🗂 tabs, ☰ accordion (questions and answers), 🃏 cards with an image, ⏳ countdown (to the family reunion), ↔️ before / after with a slider (two photos of the same house), ❞ big quote, 🔢 animated numbers (still if the device asks for fewer animations), 📣 alert banner that can be closed and ⬆ “back to top” button. They work on the published site, even opened with a double-click without Internet, with the keyboard and by touch.
+
+### How do I change the whole style of my site in one click, with a light / dark button?
+
+In “🌐 My website”, “✨ Advanced” → “🎨 Ready-made themes”: Archives, Old notebook, Modern, Countryside, Night or High contrast; one click changes the colours, fonts and decoration (↶ Undo at the bottom). Tick “🌗 A light / dark button for visitors”: without a click, the site follows their device setting; with the button, they choose, and their choice is remembered.
+
+### Are there ready-made page templates (place, source, event, object, family reunion)?
+
+Yes: “✨ Advanced” → “🗂️ Page templates”: 📍 a place (with the people in the database who lived there), 📚 a source (the record and its transcription), 🎉 an event, 🏺 a family object (museum style) and 🎪 a family reunion (countdown, programme in tabs, map, sign-up). The page is added to the site, and “↶ Undo” removes it. For a whole site: ＋ New site → “🎪 Family reunion” template.
+
+### How do I add breadcrumbs and a “Site map” page?
+
+“✨ Advanced” → “🧭 Breadcrumbs and site map”: tick the path “Home › … › this page” at the top of each page, and the plan-du-site.html page (kept up to date automatically, linked at the bottom of each page). “⚙️ Advanced settings ▸” says which page sits under which. A locked page 🔒 is marked there, but never in the sitemap.
+
+### How do I put a tree you can drag and zoom on my site?
+
+＋ Blocks → “My genealogy” → “🌳 Interactive tree”: choose the person. On the published site, you drag it (mouse or finger), zoom (＋ −, two fingers, Ctrl + wheel) and expand or collapse each branch; it works without Internet. Living, possibly living or confidential people are “not published” boxes, without their parents.
+
+### How do I put an interactive timeline of the family’s lives on my site?
+
+＋ Blocks → “My genealogy” → “📅 Interactive timeline”: lives side by side (the person and their ancestors, their descendants, or their parents and children), the great events of the time below, and the portrait on hover. You scroll it by dragging and zoom with ＋ −. Only the people who can be shown are in it.
+
+### How do I show a record and its transcription side by side, or a PDF, on my site?
+
+＋ Blocks → “📜 Record: image and text”: the image of the record on the left, the transcription on the right (one line per line); on hover, the line and its strip of the image are highlighted together. “📄 PDF document”: its pages are drawn in the app (pdf.js, shipped with the app) and shown one by one, with the PDF to download. For archive images, check the archive service’s reuse conditions and credit the source: the app reminds you.
+
+### How do I make a wall of all the descendants of an ancestor?
+
+＋ Blocks → “My genealogy” → “👥 Wall of descendants”: all the descendants who can be shown, generation by generation, as a mosaic of portraits (or a fan, “Shape” on the right), with their number, the generations and the surnames. A living, possibly living or confidential person is not on it, nor are their descendants: so the wall may look incomplete.
+
+### How do I make a site for each branch of the family?
+
+“✨ Advanced” → “🌿 One sub-site per branch”: give a name (“MAZAUD side”), choose the starting person and the colours. “⤓ Build the sub-site (.zip)” gives the same site in the branch’s colours, with an “Our branch” page (tree, descendants, timeline). A block set to “Follows the branch” (on the right) takes each branch’s person. Each .zip is published at its own address.
+
+### How do I view the photos of my site large?
+
+“✨ Advanced” → “🔍 Full-screen viewer” (ticked at first): on the published site, clicking a photo opens it full screen, with its caption, date, place and the people (those who can be shown). ← → go to the next one, Esc closes; by touch, you swipe; a double-click zooms.
+
+### How do I make my site’s images lighter?
+
+“✨ Advanced” → “⚡ Lightweight images”: “Several sizes and WebP” puts each photo in 480, 960 and 1600 px, in WebP with a fallback JPEG; the visitor’s phone takes the smallest that is enough. AVIF (even lighter) if the computer can make it, or if this browser prepares it (“⚙️ Advanced settings ▸”). Export takes a little longer.
+
+### Can I password-protect a page I wrote, with its photos?
+
+Yes: “✨ Advanced” → “🔒 Extended lock”: tick the pages to protect (the home page stays open). The password is given when building the site with “🌳 Family”: the page is encrypted (AES-256-GCM), and its photos, videos and documents travel inside it, encrypted too; nothing stays readable beside it. Without a password, the page goes out empty. If it is lost, nobody can read it any more.
 
 ### Where do I put my JavaScript in My website, and is it safe?
 

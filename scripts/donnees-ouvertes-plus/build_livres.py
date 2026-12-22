@@ -33,14 +33,16 @@ def themes(*txt):
 
 
 def wikisource():
-    rows = dop.sparql(f'''SELECT ?e ?art ?eLabel ?aLabel ?ad ?pub (GROUP_CONCAT(DISTINCT ?gl; separator=", ") AS ?genres) WHERE {{
+    # seulement les pages principales (pas de « / » après /wiki/ : un chapitre est une sous-page) ; le genre par l'œuvre (P629 → P136)
+    rows = dop.sparql(f'''SELECT ?e ?art ?eLabel ?aLabel ?ad ?pub ?gLabel WHERE {{
+      ?art schema:isPartOf <https://fr.wikisource.org/> ; schema:about ?e .
+      FILTER(!CONTAINS(SUBSTR(STR(?art), 32), "/"))
       ?e wdt:P31 wd:Q3331189 ; wdt:P407 wd:Q150 ; wdt:P50 ?a .
-      ?art schema:about ?e ; schema:isPartOf <https://fr.wikisource.org/> .
       ?a wdt:P570 ?ad . FILTER(YEAR(?ad) <= {CUTOFF})
       OPTIONAL {{ ?e wdt:P577 ?pub }}
-      OPTIONAL {{ ?e wdt:P136|wdt:P629/wdt:P136 ?g . ?g rdfs:label ?gl . FILTER(LANG(?gl) = "fr") }}
-      SERVICE wikibase:label {{ bd:serviceParam wikibase:language "fr". ?e rdfs:label ?eLabel . ?a rdfs:label ?aLabel . }}
-    }} GROUP BY ?e ?art ?eLabel ?aLabel ?ad ?pub LIMIT 20000''')
+      OPTIONAL {{ ?e wdt:P629 ?w . ?w wdt:P136 ?g }}
+      SERVICE wikibase:label {{ bd:serviceParam wikibase:language "fr". ?e rdfs:label ?eLabel . ?a rdfs:label ?aLabel . ?g rdfs:label ?gLabel . }}
+    }} LIMIT 40000''')
     out = {}
     for b in rows:
         art = dop.val(b, 'art')
@@ -49,9 +51,14 @@ def wikisource():
             continue  # une sous-page (un chapitre) : le livre entier est sa page principale
         q = dop.qid(dop.val(b, 'e'))
         y = dop.day(dop.val(b, 'pub'))[:4]
+        g = dop.val(b, 'gLabel')
+        if q in out:
+            if g and g not in out[q]['genre']:
+                out[q]['genre'] = ', '.join(x for x in (out[q]['genre'], g) if x)[:120]; out[q]['theme'] = themes(page, out[q]['genre'])
+            continue
         out.setdefault(q, {'id': q, 'src': 'ws', 'lang': 'fr', 'title': page, 'author': dop.val(b, 'aLabel'), 'ad': int(dop.day(dop.val(b, 'ad'))[:4] or 0),
-                           'year': int(y) if y.isdigit() else None, 'genre': dop.val(b, 'genres')[:120], 'page': page,
-                           'theme': themes(page, dop.val(b, 'genres'))})
+                           'year': int(y) if y.isdigit() else None, 'genre': g[:120], 'page': page,
+                           'theme': themes(page, g)})
     dop.log(f'Wikisource : {len(out)} livres')
     return list(out.values())
 

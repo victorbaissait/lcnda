@@ -20,7 +20,7 @@ function vector_ensure(PDO $pdo): void
 
 function vector_docs_list(PDO $pdo): array
 {
-    vector_ensure($pdo);
+    if (!db_table_exists($pdo, 'vector_docs')) { return []; } // 🔒 une lecture ne crée rien : sans la table, rien à montrer
     return array_map(static fn($r) => ['id' => (int) $r['id'], 'name' => $r['name'], 'thumb' => $r['thumb'], 'updated_at' => $r['updated_at'], 'objects' => (int) $r['n'], 'layers' => (int) $r['nl'], 'kind' => (string) ($r['kind'] ?? '')],
         $pdo->query("SELECT id, name, thumb, updated_at, (SELECT COUNT(*) FROM json_tree(vector_docs.doc_json, '$.objs') t WHERE t.type = 'object' AND (t.path = '$.objs' OR t.path LIKE '%.children')
             AND COALESCE(json_extract(t.value, '$.type'), '') <> 'group') AS n, COALESCE(json_array_length(doc_json, '$.objs'), 0) AS nl, COALESCE(json_extract(doc_json, '$.kind'), '') AS kind FROM vector_docs ORDER BY updated_at DESC")->fetchAll());
@@ -28,7 +28,7 @@ function vector_docs_list(PDO $pdo): array
 
 function vector_doc_get(PDO $pdo, int $id): array
 {
-    vector_ensure($pdo);
+    if (!db_table_exists($pdo, 'vector_docs')) { throw new RuntimeException('Dessin introuvable.'); } // 🔒 une lecture ne crée rien : sans la table, rien à montrer
     $s = $pdo->prepare('SELECT * FROM vector_docs WHERE id=?'); $s->execute([$id]); $r = $s->fetch();
     if (!$r) { throw new RuntimeException('Dessin introuvable.'); }
     return ['id' => (int) $r['id'], 'name' => $r['name'], 'doc' => json_decode((string) $r['doc_json'], true) ?: new stdClass(), 'updated_at' => $r['updated_at']];

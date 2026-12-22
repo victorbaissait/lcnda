@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1608 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1662 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -1877,6 +1877,30 @@ Listes → Personnes → « ⋯ » → « 🎨 Colorer les lignes… ». « Pas 
 ### Comment voir les distances en miles pour un proche américain ?
 
 Réglages → Apparence (« Thème et couleurs ») → cadre « 📏 Unité des distances ». « Selon la langue de l’app » (au départ : miles quand l’app est en anglais, kilomètres sinon), « Kilomètres » ou « Miles » ; dans « ⚙️ Réglages avancés ▸ », « Montrer les deux » (« 512 km · 318 mi »). Ça vaut pour l’outil de mesure de la carte, les distances et temps de trajet entre lieux, le rayon et le voyage de la carte, « plus loin de la maison » (suivi des animaux) et les diagrammes qui montrent des distances. Ce que tu tapes et ce qui est rangé reste en kilomètres.
+
+### Mes proches peuvent-ils commenter une fiche ou une photo, et se répondre ?
+
+Oui, sur le réseau de la maison, avec leur compte de la famille. Sous une fiche ou une photo, ils écrivent un mot ; un autre proche peut répondre. Rien ne paraît avant ton accord : Réglages → 👪 Site familial → « 💬 Commentaires » → « ✓ Accepter » ou « ✕ Refuser » (avec un petit mot), et « ↶ Annuler ». Une pastille sur la cloche te prévient. Pour quelqu’un de sûr, « ⚙️ Réglages avancés » → « Comptes de confiance » : ses messages paraissent tout de suite (non au départ). Un message qui nomme une personne vivante ou confidentielle attend toujours, et n’est jamais montré à un compte qui ne voit pas cette personne. Un compte 👁 lit sans écrire.
+
+### À quoi servent les réactions ❤️ 💭 💡 sous une fiche ?
+
+À dire quelque chose sans écrire : « ❤️ Ça me touche », « 💭 Je me souviens », « 💡 Je ne savais pas ». On voit le prénom de ceux qui ont réagi, jamais un nombre ni un classement. Une seule réaction par personne et par page ; la toucher encore la retire. Elles attendent ton accord, comme les commentaires. Pour les fermer : Réglages → 👪 Site familial → « 💬 Commentaires » → « Ce qui est ouvert à la famille ».
+
+### Un proche peut-il corriger un mot d’une transcription ou commenter un récit ?
+
+Oui. Sur la page de la famille, en bas d’une fiche, « 📖 À lire et à commenter » montre son récit, les souvenirs, les documents et les transcriptions. Il choisit quelques mots dans le texte, puis « 💬 Commenter le passage choisi » : tu vois le passage et sa remarque (« ce mot n’est pas Jean mais Jeanne »). Le texte lui-même ne change pas : c’est toi qui le corriges. Au départ, seuls les comptes qui voient les notes lisent ces textes ; « ⚙️ Réglages avancés » permet aussi « Tous les comptes » ou « Personne ». Un passage qui nomme quelqu’un que le compte ne voit pas est retiré.
+
+### Comment recevoir les commentaires de la famille qui habite loin ?
+
+Par un fichier, sans internet dans l’app. Réglages → Export → « 📤 Partager avec la famille… », coche « 💬 Permettre de commenter » (décoché au départ), puis envoie la copie toi-même. Ton proche l’ouvre dans son navigateur, écrit sous une fiche, une photo ou un document, et clique sur « ⤓ Renvoyer mes commentaires » : il t’envoie le petit fichier. Chez toi : Réglages → 👪 Site familial → « 💬 Commentaires » → « ⤒ Importer un fichier de commentaires… ». Tu vois tout avant, et tu acceptes ou refuses un par un ; « ↶ Annuler » retire l’import. Les commentaires déjà reçus ne partent jamais dans la copie.
+
+### Comment un proche voit-il ce qui a changé depuis sa dernière visite ?
+
+Sur la page de la famille, « 🗞️ Quoi de neuf ? » montre les nouvelles photos et personnes, les récits, les documents, les commentaires et les réponses qu’on lui a faites, seulement ce que son compte a le droit de voir. Il peut changer la période et imprimer la page. Pour quelqu’un qui ne vient pas : Réglages → 👪 Site familial → « 💬 Commentaires » → « 🗞️ La feuille « Quoi de neuf » » : choisis pour qui et depuis quand, puis « 🖨 Imprimer ou PDF… » ou « 📐 Améliorer dans l’atelier de mise en page ». L’app n’envoie rien toute seule.
+
+### Comment laisser une annonce à toute la famille ?
+
+Avec « 📌 Tableau » sur la page de la famille : de courtes annonces (280 lettres au plus), comme « Fête de famille le 14 juillet ». Tes proches en proposent, tu les acceptes. Toi, tu écris dans Réglages → 👪 Site familial → « 💬 Commentaires » → « 📌 Écrire au tableau de la famille », et tu peux épingler une annonce en haut. Il n’y a pas de messages privés. Le tableau reste sur ton ordinateur : il ne part ni sur le site public, ni dans le GEDCOM, ni dans les copies partagées.
 
 ### Mes proches voient mal la page de la famille : comment grossir le texte ?
 
@@ -3818,6 +3842,42 @@ Sur une carte, le bouton « ⊞ Comparer » ouvre une planche de 2, 3, 4 ou 6 ca
 
 La météo d’un jour tient en un lieu, une station et un carreau : elle ne se dessine pas en carte. Sur cette carte, « ⊞ Comparer » montre donc le même endroit sur plusieurs fonds (plan, carte ancienne…) ; les autres choix (période, branche, ce qu’on montre) n’y ont pas de sens.
 
+### 🧭 Qu’apportent les « Données ouvertes en plus » ?
+
+Neuf sources ouvertes de plus, lues sur l’ordinateur : 👑 qui gouvernait, 🌪️ les grandes tempêtes, 🚂 gares et lignes fermées, 🧑‍🏭 métiers classés HISCO, 🏠 âge des maisons, 🗣️ noms en langues régionales, 🔊 prononciation, 📰 presse ancienne de 6 pays, 📚 livres libres. Elles s’affichent sur la fiche d’une personne décédée (bloc « 🧭 Données ouvertes en plus »), sur la fiche d’un village, dans la monographie, les Listes et les cartes. Réglages → « 🧭 Données ouvertes en plus » : chaque partie s’éteint (↶ Annuler), « À propos des données » donne la source, la licence et la date de chaque fichier. Internet seulement sur un clic, jamais pour un invité ni en consultation, jamais pour une personne vivante ou confidentielle. Toutes les licences : assets/data/dop-LICENCES.txt.
+
+### 👑 Comment savoir qui gouvernait à la naissance, au mariage ou à la mort d’un ancêtre ?
+
+Sur la fiche (bloc « 🧭 Données ouvertes en plus ») : le souverain ou le chef de l’État du pays de l’événement, le régime en France, et l’an du règne. Listes → « 👑 Qui gouvernait ? » : un pays, une date, et la frise depuis 1500. Faits seulement (noms, fonctions, dates), tirés de Wikidata, licence CC0 1.0 ↗ https://www.wikidata.org/wiki/Wikidata:Copyright
+
+### 🌪️ D’où viennent les grandes tempêtes de la fiche (Lothar, Xynthia…) ?
+
+De Wikidata (CC0 1.0 ↗ https://www.wikidata.org/wiki/Wikidata:Copyright) : les tempêtes d’Europe depuis 1500 avec leurs dates, pays et lieux touchés. Sur la fiche, celles de sa vie passées près de ses lieux (le rayon se règle dans Réglages → 🧭 → « ⚙️ Réglages avancés ▸ » : 50, 150 ou 300 km). Aussi sur la carte et dans Listes → 🧰 Données. Les catalogues scientifiques (XWS ↗ https://www.europeanwindstorms.org/) et la liste de Météo-France restent en lien seulement : leur licence n’a pas pu être lue.
+
+### 🚂 Comment voir les gares et lignes de chemin de fer fermées près d’un village ?
+
+Sur la fiche d’un village, dans la monographie et sur la fiche d’une personne : les gares et haltes fermées (OpenStreetMap, ODbL 1.0, « © les contributeurs d’OpenStreetMap » ↗ https://www.openstreetmap.org/copyright) et les lignes fermées ou déposées du réseau ferré (SNCF Réseau, « Lignes par statut », ODbL 1.0 ↗ https://www.data.gouv.fr/datasets/lignes-par-statut). Aussi en couches de carte. Les fichiers sont fabriqués sur GitHub (OSM : extrait Geofabrik, jamais Overpass).
+
+### 🧑‍🏭 Qu’est-ce que la classification HISCO des métiers ?
+
+HISCO range les métiers anciens dans une classification internationale (Van Leeuwen, Maas et Miles, 2002). Listes → « 🧑‍🏭 Métiers classés (HISCO) » montre les métiers de ta base et leur grand groupe ; la fiche aussi. Les codes ne sont mis dans l’app que si la licence lue sur le dépôt officiel (Dataverse de l’IISH) est ouverte (CC0, CC BY ou CC BY-SA) : sinon, seulement un lien ↗ https://iisg.amsterdam/en/data/data-websites/history-of-work
+
+### 🏠 Comment connaître l’âge d’une maison où un ancêtre a vécu ?
+
+Écris l’adresse sur le fait (naissance, résidence, recensement…). La fiche montre l’année de construction du bâtiment, sa surface et ses matériaux, et dit si la maison existait déjà à l’époque. Listes → « 🏠 Âge des maisons » : un code INSEE et une adresse. Source : BDNB du CSTB, Licence Ouverte 2.0 ↗ https://www.data.gouv.fr/datasets/base-de-donnees-nationale-des-batiments/ — un pack par département, à installer (Réglages → 🗂 Données, grands packs), puis sans Internet. L’année est souvent une estimation des fichiers fonciers.
+
+### 🗣️ Comment trouver le nom breton, occitan, basque ou alsacien d’un village ?
+
+Sur la fiche du village (et dans la monographie) : ses noms en langues régionales, tirés de Wikidata (CC0 1.0 ↗ https://www.wikidata.org/wiki/Wikidata:Copyright). Si le paquet n’est pas encore là, « 🔍 Chercher sur Wikidata » le demande pour cette commune (sur un clic, gardé ensuite sur l’ordinateur). Listes → « 🗣️ Noms en langues régionales » fait l’inverse : Kemper → Quimper. Les noms bretons officiels de KerOfis restent un lien ↗ https://www.fr.brezhoneg.bzh/ (aucune licence ouverte trouvée).
+
+### 🔊 Comment écouter la prononciation d’un nom de lieu ?
+
+Le bouton 🔊 à côté d’un nom de lieu cherche un enregistrement sur Lingua Libre (Wikimedia Commons), seulement quand tu cliques, jamais pour un invité. L’app lit la licence de chaque fichier et ne joue que le domaine public, CC0, CC BY ou CC BY-SA ; elle affiche le nom du locuteur, la licence et le lien vers la page du fichier ↗ https://lingualibre.org/ . Le son est ensuite gardé sur l’ordinateur.
+
+### 📰 Où chercher dans la presse ancienne d’Allemagne, de Scandinavie ou de Tchéquie ?
+
+Sur la fiche d’une personne qui a vécu en Bavière, Finlande, Norvège, Suède, Danemark ou Tchéquie : digiPress ↗ https://digipress.digitale-sammlungen.de/ , Digi (Bibliothèque nationale de Finlande), Nasjonalbiblioteket, Svenska tidningar, Mediestream, Kramerius. Liens seulement : chaque site a ses conditions, et aucune adresse de recherche n’a pu être vérifiée ; le bouton copie « commune date » pour la coller dans leur recherche. Aussi dans « 🔍 Où chercher ».
+
 ## Documents
 
 ### Comment faire lire un acte par un serveur eScriptorium ?
@@ -5440,6 +5500,10 @@ Graphiques → Nouveau → Lieux → « 🏘️ Toute une rue, maison par maison
 
 ✨ Trésors → « 🏆 Le concours des cousins » → « ＋ Nouveau concours » : un nom, les dates, et ce qu’il y a à gagner. Chaque cousin t’envoie ses trouvailles (un GEDCOM, une branche .zip ou un colis) ; « Compter ses trouvailles » le compare à ta base dans une copie temporaire, puis l’efface : seuls les nombres restent (actes et sources 5 points, ancêtre nouveau 3, photo 2, fait qui complète une fiche 1), rien n’est ajouté à ta généalogie. Le classement se fait tout seul ; « 🖨 » imprime le palmarès. Aucun service en ligne. Pour garder ses trouvailles : 🔀 Fusionner.
 
+### 📚 Comment ajouter un livre libre de droits dans Ma liseuse ?
+
+Listes → « 📚 Livres libres » (aussi l’étagère « 📚 Livres libres » de la liseuse) : cherche par titre, auteur ou thème. Un livre de Wikisource : « ⤓ Ajouter à ma liseuse » le télécharge par l’export EPUB officiel ↗ https://ws-export.wmcloud.org/ (texte du domaine public, mise en forme CC BY-SA 4.0, crédits dans le fichier) ; « ↶ Annuler » le retire. Un livre de Standard Ebooks (CC0 ↗ https://standardebooks.org/) : le fichier se télécharge sur la page du livre. Seulement des auteurs morts depuis plus de 70 ans ; jamais en consultation.
+
 ## Sauvegarde et partage
 
 ### Qu’est-ce que « 🔌 Services avec ma clé » ?
@@ -5890,6 +5954,54 @@ Affichage → « 🗂️ Chutier… » : ⭐ favori, étiquettes et note pour ch
 
 Choisis le morceau, onglet 🎯 Élément → « 🎞️ Restaurer un film de famille » : poussières, rayures verticales, image qui sautille, et la vitesse du film (16 ou 18 images/s) pour que les gens ne marchent plus trop vite. « Préparer la restauration » calcule sur l’ordinateur (avec l’avancement et ⛔ Arrêter) ; l’aperçu et l’export utilisent ensuite la version restaurée.
 
+### Comment voir la forme d’onde et la parade RVB d’une vidéo ?
+
+Dans le montage : Affichage → « 📊 Forme d’onde et parade RVB ». La parade montre le rouge, le vert et le bleu côte à côte (une couleur plus haute que les autres = une dominante, écrite dessous) ; la forme d’onde, la luminosité de gauche à droite de l’image (en bas le noir, en haut le blanc, de 0 à 100). Le petit panneau suit la lecture ; × le ferme. Avec le vectorscope (Affichage → « 🎯 Vectorscope et histogramme »), on corrige avec des mesures, pas à l’œil.
+
+### À quoi servent les fausses couleurs et les zébrures du montage ?
+
+Affichage → « 🚦 Aides à l’exposition… » : « Fausses couleurs » peint chaque niveau de lumière d’une couleur (violet : noir bouché, vert : gris moyen, rose : tons chair bien exposés, rouge : brûlé) ; « Zébrures » raye ce qui dépasse le seuil choisi (95 % au départ) ; « Couleurs trop fortes pour une télé » marque d’un damier ce qui sortirait des limites d’un signal de télévision. Dans ⚙️ Réglages avancés : la ligne des tons chair renforcée sur le vectorscope, avec la part de la peau qui tombe dessus. Seulement sur l’aperçu : jamais dans la vidéo exportée.
+
+### Comment voir le montage en grand sur un deuxième écran ou une télé ?
+
+Affichage → « 🖥️ Aperçu sur un deuxième écran » : une fenêtre s’ouvre avec l’image seule. Si le navigateur sait placer les fenêtres (il peut te demander la permission), elle va directement sur l’autre écran ; sinon, glisse-la dessus. Clique « ⛶ Plein écran » dans cette fenêtre. Les réglages restent sur l’écran principal et l’image suit la lecture. Si rien ne s’ouvre, autorise les fenêtres pour l’app.
+
+### Comment ne corriger qu’une seule couleur d’une vidéo (le ciel, une robe) ?
+
+Choisis le morceau, Effets → « 🎯 Corriger une seule couleur » (onglet 🎯 Élément, section « 🧱 Étalonnage en étapes »). Dans l’étape, « 🎯 Ne corriger qu’une couleur » : « 🎯 Pipette », puis clique la couleur sur l’image (ou choisis-la dans le champ de couleur) ; règle les tolérances de teinte, de saturation, de luminosité et le bord adouci. « Voir la sélection en noir et blanc » montre ce qui est pris (en blanc). Les réglages de l’étape (exposition, saturation, température…) ne touchent alors que cette couleur. « Protéger les tons chair » laisse les visages tranquilles ; « Inverser » corrige tout sauf elle.
+
+### Comment décaler une couleur ou calmer un rouge criard (courbes de teinte) ?
+
+Dans une étape de « 🧱 Étalonnage en étapes » (ou Effets → « 〰️ Courbes de teinte ») : « Teinte → teinte » décale une couleur (les verts vers le jaune), « Teinte → saturation » renforce ou calme une couleur (un rouge criard), « Luminosité → saturation » désature les ombres ou les hautes lumières. Double-clic sur la courbe pour un point, puis tire-le vers le haut ou le bas ; double-clic sur un point pour l’enlever ; « ↺ Courbe à plat » efface tout.
+
+### Qu’est-ce que l’étalonnage en étapes du montage ?
+
+Onglet 🎯 Élément → « 🧱 Étalonnage en étapes » (ou menu Effets) : les corrections s’empilent en étapes nommées (1. Équilibre, 2. Contraste, 3. Ciel, 4. Ambiance…), appliquées dans l’ordre. Coche ou décoche une étape pour voir ce qu’elle change, ↑ ↓ pour changer l’ordre, ✎ pour la régler, 🗑 pour l’enlever (↶ Annuler). Dans ⚙️ Réglages avancés de l’étape : sa force et son masque, dans ou hors du masque dessiné (✏️) ou du masque ⬭ du morceau.
+
+### Comment rendre normale une vidéo tournée en mode « LOG » (grise et terne) ?
+
+Choisis le morceau, Effets → « 📷 Vidéo LOG → image normale ». « LOG ramené en image normale » applique une courbe générique en un clic (règle l’exposition et le contraste). Pour le rendu exact, « LUT d’entrée importée » : « ⤒ Importer un fichier .cube… » et choisis le fichier fourni par le fabricant de ton appareil (l’app n’en copie aucun). Cette transformation se pose avant tous les autres réglages du morceau.
+
+### Comment raviver les couleurs d’un vieux film Super 8 ou d’une diapositive qui a viré au rouge ?
+
+Place la tête de lecture sur une image typique, choisis le morceau, Effets → « 🎞️ Raviver les couleurs passées ». Choisis « Film » ou « Diapositive », puis « 🪄 Corriger automatiquement » : chaque couleur est étirée de son plus sombre à son plus clair, puis les gris sont remis neutres. Règle la force ; dans ⚙️ Réglages avancés, retouche le rouge, le vert et le bleu à la main. Une couleur complètement disparue ne peut pas revenir.
+
+### Comment donner un rendu « film » à des images récentes ?
+
+Effets → « 🌫️ Rendu film (grain, halo, tirages) » : un tirage ancien (chaud des années 60, diapositive saturée, passé des années 70, sans blanchiment, noir et blanc argentique) avec sa force, du grain selon la sensibilité (de 50 à 3 200 ISO ; il bouge d’une image à l’autre et reste le même à l’export), un halo autour des lumières et un flou des hautes lumières. Pratique pour fondre des images d’aujourd’hui avec les films d’époque.
+
+### Comment copier l’étalonnage d’un plan sur les autres, ou comparer deux versions ?
+
+Onglet 🎯 Élément → « 📋 Copier, comparer, garder » : « 📋 Copier l’étalonnage », choisis un autre plan, puis « 📋 Coller ici » (ou « Coller sur tous les plans »). « A » et « B » : deux versions de l’étalonnage du même plan (« Copier A dans B » pour partir de la même). « 📸 Garder cette image en référence » met l’image en cours de côté ; « 🖼️ Comparer aux références » la montre à côté du plan choisi, côte à côte ou en rideau. Les images de référence sont gardées dans le projet (12 au plus).
+
+### Peut-on exporter l’étalonnage d’un montage en fichier LUT .cube ?
+
+Oui : choisis le morceau, Fichier → « 💾 Exporter l’étalonnage en LUT .cube… ». Le fichier (33 × 33 × 33, format ouvert) se lit dans les autres logiciels de montage et de photo, et dans la retouche photo de l’app (« 🧪 LUT .cube »). Il garde tout ce qui ne dépend que de la couleur : entrée LOG, couleurs ravivées, courbes et blanc, étapes (même « une seule couleur ») et tirage. Ce qui dépend d’un endroit de l’image n’y entre pas (étapes avec un masque de forme, grain, halo) : la fenêtre le signale.
+
+### À quoi sert le « calcul haute précision » du montage ?
+
+Affichage → « 🔬 Calcul haute précision » : l’étalonnage pro est calculé en nombres à virgule (sur la carte graphique quand le navigateur sait le faire, sinon plus lentement) puis légèrement tramé avant d’être arrondi : plus de bandes dans les ciels et les dégradés très corrigés. L’export reste en 8 bits ; sur un vieil ordinateur, l’aperçu peut ralentir.
+
 ### L’export du montage peut-il aller plus vite que la durée du film ?
 
 Oui, quand le navigateur sait encoder lui-même : chaque image est calculée puis encodée, sans attendre (Fichier → « ⚡ Export rapide… » dit si c’est possible pour ce montage). Le fichier MP4 ou WebM est rangé par mp4-muxer ou webm-muxer, livrés avec l’appli (licence MIT), jamais FFmpeg. Sinon, l’enregistrement en temps réel prend le relais.
@@ -6232,9 +6344,113 @@ Non. Les blocs de la généalogie (arbre, fiche, frise, carte, chiffres, photos)
 
 Dans « 🌐 Mon site web » : « ⤓ Exporter ▾ » → « 📦 Tout le site en .zip » donne un .zip (index.html, les pages, css/, js/, images/ réduites et sans données GPS, et un LISEZ-MOI). Décompresse-le et ouvre index.html pour le voir ; pour le mettre en ligne, envoie tout le dossier chez ton hébergeur (OVH, o2switch, Netlify, GitHub Pages…). « 🌐 Cette page seule » donne un seul fichier .html, tout dedans. « ↗ Aperçu » l’ouvre dans un onglet du navigateur, comme un visiteur.
 
+### Ma republication envoie-t-elle tout le site à chaque fois ?
+
+Non. Dans « 📤 Publier », l’app garde l’empreinte de chaque fichier publié, pour chaque destination : à la fois suivante, seuls les fichiers changés partent, et ceux qui ont disparu du site sont effacés en ligne (Netlify : envoi par empreintes ; GitHub Pages : un commit posé sur le précédent ; FTP sécurisé, WebDAV, SFTP : fichier par fichier). « 🔁 Journal des publications ▸ » liste chaque envoi ; « ↶ Revenir à la publication d’avant » remet en ligne le site tel qu’il était (refabriqué, sans personne vivante ni fiche confidentielle).
+
+### Comment mettre mon site web à mon propre nom de domaine ?
+
+« 🚀 Diffusion » → « 🌐 Domaine » : écris ton nom (famille-mazaud.fr). Un guide pas à pas est donné pour GitHub Pages (l’app ajoute le fichier CNAME), Netlify et ton hébergeur (FTP sécurisé, WebDAV, SFTP). Quand c’est fait, « 🔒 Vérifier le HTTPS » essaie l’adresse une fois, seulement sur ce clic, et dit si le certificat est valable.
+
+### Puis-je publier mon site sur mon NAS (WebDAV) ou par SFTP avec une clé ?
+
+Oui : « 📤 Publier » → onglet WebDAV (https:// seulement ; coche « serveur de mon réseau » pour le NAS de la maison) ou SFTP (clé). Le mot de passe WebDAV et la clé privée SFTP sont rangés chiffrés dans « 🔑 Mes clés » : jamais montrés, jamais dans une sauvegarde, un export ou un journal. Pour le SFTP, la clé publique du serveur est obligatoire : un autre serveur serait refusé.
+
+### Comment savoir si les liens de mon site vers d’autres sites marchent encore ?
+
+« 🚀 Diffusion » → « 🔗 Liens » → « Vérifier les liens maintenant ». Le serveur de l’app essaie chaque adresse une seule fois, seulement sur ce clic : jamais une adresse de ton réseau ni d’un appareil privé (même après une redirection). Résultat : ✓ bon, ✗ cassé ou refusé, ? à vérifier à la main (un site qui refuse les robots), avec les pages où est le lien.
+
+### Mon site peut-il s’installer sur un téléphone et se lire sans réseau ?
+
+Oui, dans le site exporté seulement : « 🚀 Diffusion » → « 👥 Visiteurs » → « 📱 Site installable et lisible hors ligne ». Le .zip contient alors manifest.webmanifest et un petit programme (sw.js) qui garde les pages pour les relire sans réseau ; il porte l’empreinte de l’export, donc une nouvelle version remplace l’ancienne. Il faut une adresse https:// pour l’installer. L’app elle-même n’est pas changée.
+
+### Puis-je faire un livre (PDF) avec toutes les pages de mon site ?
+
+« 🚀 Diffusion » → « 📕 Livre » → « Fabriquer le livre » : toutes les pages, un sommaire, les numéros de page et l’index des noms (les personnes qui paraissent). « 🖨 Imprimer ou enregistrer en PDF », ou « 📐 Améliorer dans l’atelier de mise en page » pour le retravailler. Le filtre des personnes cachées s’applique.
+
+### Comment vérifier que mon site se lit bien par tous (accessibilité) ?
+
+Le bouton ♿ de « 🌐 Mon site web » contrôle la page ouverte : contrastes trop faibles, images sans texte de remplacement, titres qui sautent un niveau, liens au texte vague (« cliquez ici »), textes trop petits. Chaque point a « corriger » (texte de l’image, niveau du titre, couleur qui atteint 4,5:1…), et chaque correction s’annule avec ↶. Pour les visiteurs : « 🚀 Diffusion » → « 👥 Visiteurs » → « Aa Mode lecture » (gros texte, sans décor).
+
+### Mon site apparaît-il dans les moteurs de recherche ?
+
+Pas au départ : chaque page demande à ne pas être indexée (balise noindex et robots.txt). « 🚀 Diffusion » → « 🔎 Moteurs » → « Être trouvé par les moteurs de recherche » le permet, avec une mise en garde (ce qui est publié peut être copié et gardé des années). Seulement dans ce cas, « ⚙️ Réglages avancés ▸ » ajoute des données structurées (schema.org) sur les pages des personnes décédées, jamais des vivantes ni des fiches confidentielles.
+
+### Comment traduire mes pages de site web dans une autre langue ?
+
+« 🚀 Diffusion » → « 🌍 Langues » : coche les langues ; un tableau montre chaque page (✓ traduite, ⚠ à revoir quand la page a changé depuis, ✗ pas traduite). Clique une case pour écrire la traduction, ou « 🤖 Traduire avec l’IA en ligne… » si l’IA en ligne est allumée (une fenêtre montre ce qui part avant l’envoi). Le site exporté a une page par langue (index.en.html…) et un sélecteur de langue.
+
+### Puis-je compter les visites de mon site sans pister les visiteurs ?
+
+Rien n’est compté au départ. « 🚀 Diffusion » → « 👥 Visiteurs » → « 📊 Un outil libre de mesure que j’héberge » : donne l’adresse https:// du script de ton outil libre de mesure (installé chez toi). Il est ajouté aux pages exportées et permis dans leur protection (CSP), et une phrase le dit dans les mentions légales. Aucun autre script n’est ajouté.
+
+### Comment ajouter un livre d’or ou une page de contact à mon site ?
+
+« 🚀 Diffusion » → « 👥 Visiteurs » → « ✍️ Livre d’or et contact » (éteint au départ) : un courriel préparé (ton adresse), ou un formulaire envoyé à l’adresse https:// que tu choisis. Rien ne paraît tout seul : tu lis les messages reçus, puis tu recopies ici ceux à afficher ; les noms des personnes cachées en sont retirés.
+
+### Un cousin peut-il écrire une page de mon site ?
+
+Oui, par fichier : « 🚀 Diffusion » → « 🤝 Auteurs » → « ⤓ Exporter le brouillon » d’une page, envoie-le ; il le change et le renvoie. « ⤒ Relire un brouillon reçu… » montre les différences ligne à ligne ; tu peux « ✉️ Renvoyer avec mon commentaire » ou « ✓ Accepter le brouillon » (↶ Annuler possible). Chaque page peut dire « Page écrite par … ».
+
+### Comment montrer mon site en diaporama, avec mon téléphone comme télécommande ?
+
+« 🚀 Diffusion » → « 🖥️ Présentation » : coche le bouton « Présentation » du site exporté (plein écran, les pages l’une après l’autre, flèches et Échap). Dans l’app, « ▶ Présenter maintenant » affiche un code : un téléphone relié par « 🖧 Plusieurs ordinateurs » ouvre l’app à l’adresse …#telecommande, tape le code et commande ‹ › ⏸. La télécommande ne passe jamais par le site publié.
+
 ### Les vidéos et les sons de mon site web gardent-ils le lieu GPS et l’appareil ?
 
 Non, si FFmpeg (un logiciel libre et gratuit) est installé sur cet ordinateur : à l’export ou à la publication de « 🌐 Mon site web », les vidéos et les sons sont recopiés sans leurs infos cachées (lieu GPS, appareil, dates, titre et artiste, pochette). Rien n’est réencodé : l’image et le son restent les mêmes, et tes médias ne changent pas. L’appli ne livre pas FFmpeg : sans lui, les fichiers partent tels quels et la fenêtre d’export le dit, avec « Comment installer FFmpeg ». Les photos, elles, sont toujours réenregistrées sans GPS.
+
+### Comment faire des colonnes libres sur mon site web (grille) ?
+
+Dans « 🌐 Mon site web » : ＋ Blocs → « ✨ Blocs avancés » → « 🧱 Grille et colonnes » (2, 3, 4 ou 6 colonnes). Choisis ensuite la grille dans l’aperçu : à droite, de 1 à 6 colonnes, leurs largeurs en faisant glisser les poignées (ou ← → au clavier), « ⇔ Colonnes égales », l’espace entre elles, l’alignement, et ce qu’elles deviennent sur téléphone (l’une sous l’autre, deux par ligne, ou comme sur ordinateur) ; « ⚙️ Réglages avancés ▸ » cache une colonne sur téléphone. ↶ annule chaque changement.
+
+### Quels blocs avancés puis-je mettre sur mon site web ?
+
+＋ Blocs → « ✨ Blocs avancés » : 🗂 onglets, ☰ accordéon (questions-réponses), 🃏 cartes avec image, ⏳ compte à rebours (jusqu’à la cousinade), ↔️ avant / après à curseur (deux photos d’une même maison), ❞ grande citation, 🔢 chiffres animés (immobiles si l’appareil demande moins d’animations), 📣 bandeau d’alerte qu’on peut fermer et ⬆ bouton « haut de page ». Ils marchent dans le site publié, même ouvert d’un double-clic sans Internet, au clavier et au doigt.
+
+### Comment changer tout le style de mon site d’un clic, avec un bouton clair / sombre ?
+
+Dans « 🌐 Mon site web », « ✨ Avancé » → « 🎨 Thèmes tout faits » : Archives, Carnet ancien, Moderne, Campagne, Nuit ou Grand contraste ; un clic change les couleurs, les polices et le décor (↶ Annuler en bas). Coche « 🌗 Un bouton clair / sombre pour le visiteur » : sans clic, le site suit le réglage de son appareil ; avec le bouton, il choisit, et son choix est retenu.
+
+### Y a-t-il des modèles de pages tout prêts (lieu, source, événement, objet, cousinade) ?
+
+Oui : « ✨ Avancé » → « 🗂️ Modèles de pages » : 📍 un lieu (avec les gens de la base qui y ont vécu), 📚 une source (l’acte et sa transcription), 🎉 un événement, 🏺 un objet de famille (façon musée) et 🎪 une cousinade (compte à rebours, programme en onglets, plan, inscription). La page est ajoutée au site, et « ↶ Annuler » la retire. Pour un site entier : ＋ Nouveau site → modèle « 🎪 Cousinade ».
+
+### Comment ajouter un fil d’Ariane et une page « Plan du site » ?
+
+« ✨ Avancé » → « 🧭 Fil d’Ariane et plan du site » : coche le chemin « Accueil › … › cette page » en haut de chaque page, et la page plan-du-site.html (tenue à jour toute seule, lien en bas de chaque page). « ⚙️ Réglages avancés ▸ » dit quelle page est sous quelle page. Une page verrouillée 🔒 y est marquée, mais jamais dans le sitemap.
+
+### Comment mettre un arbre qu’on peut faire glisser et zoomer sur mon site ?
+
+＋ Blocs → « Ma généalogie » → « 🌳 Arbre interactif » : choisis la personne. Dans le site publié, on le fait glisser (souris ou doigt), on zoome (＋ −, deux doigts, Ctrl + molette) et on déplie ou replie chaque branche ; ça marche sans Internet. Les personnes vivantes, peut-être vivantes ou confidentielles sont des cases « non publié », sans leurs parents.
+
+### Comment mettre une frise interactive des vies de la famille sur mon site ?
+
+＋ Blocs → « Ma généalogie » → « 📅 Frise interactive » : les vies côte à côte (la personne et ses ancêtres, ses descendants, ou ses parents et enfants), les grands événements de l’époque dessous, et le portrait au survol. On la fait défiler en glissant, on zoome avec ＋ −. Seules les personnes qui peuvent paraître y sont.
+
+### Comment montrer un acte et sa transcription côte à côte, ou un PDF, sur mon site ?
+
+＋ Blocs → « 📜 Acte : image et texte » : l’image de l’acte à gauche, la transcription à droite (une ligne par ligne) ; au survol, la ligne et sa bande de l’image sont surlignées ensemble. « 📄 Document PDF » : ses pages sont dessinées dans l’app (pdf.js, livré avec l’app) et montrées une à une, avec le PDF à télécharger. Pour les images d’archives, vérifie les conditions de réutilisation du service d’archives et cite la source : l’app te le rappelle.
+
+### Comment faire un mur de tous les descendants d’un ancêtre ?
+
+＋ Blocs → « Ma généalogie » → « 👥 Mur des descendants » : tous les descendants qui peuvent paraître, génération par génération, en mosaïque de portraits (ou en éventail, à droite « Forme »), avec leur nombre, les générations et les noms de famille. Une personne vivante, peut-être vivante ou confidentielle n’y est pas, ni ses descendants : le mur peut donc paraître incomplet.
+
+### Comment faire un site pour chaque branche de la famille ?
+
+« ✨ Avancé » → « 🌿 Un sous-site par branche » : donne un nom (« Côté MAZAUD »), choisis la personne de départ et les couleurs. « ⤓ Fabriquer le sous-site (.zip) » donne le même site aux couleurs de la branche, avec une page « Notre branche » (arbre, descendants, frise). Un bloc réglé sur « Suit la branche » (à droite) prend la personne de chaque branche. Chaque .zip se publie à sa propre adresse.
+
+### Comment voir les photos de mon site en grand ?
+
+« ✨ Avancé » → « 🔍 Visionneuse plein écran » (cochée au départ) : dans le site publié, un clic sur une photo l’ouvre en plein écran, avec sa légende, sa date, son lieu et les personnes (celles qui peuvent paraître). ← → passent à la suivante, Échap ferme ; au doigt, on glisse ; un double-clic zoome.
+
+### Comment rendre les images de mon site plus légères ?
+
+« ✨ Avancé » → « ⚡ Images légères » : « Plusieurs tailles et WebP » met chaque photo en 480, 960 et 1600 px, en WebP avec un JPEG de secours ; le téléphone du visiteur prend la plus petite qui suffit. AVIF (encore plus léger) si l’ordinateur sait le faire, ou si ce navigateur le prépare (« ⚙️ Réglages avancés ▸ »). L’export prend un peu plus de temps.
+
+### Puis-je protéger par mot de passe une page que j’ai écrite, avec ses photos ?
+
+Oui : « ✨ Avancé » → « 🔒 Verrou étendu » : coche les pages à protéger (l’accueil reste ouvert). Le mot de passe se donne en fabriquant le site par « 🌳 Familial » : la page est chiffrée (AES-256-GCM), et ses photos, vidéos et documents voyagent dedans, chiffrés aussi ; rien ne reste lisible à côté. Sans mot de passe, la page part vide. Si on le perd, personne ne peut plus la lire.
 
 ### Où mettre mon JavaScript dans Mon site web, et est-ce sans danger ?
 

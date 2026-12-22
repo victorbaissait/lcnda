@@ -256,8 +256,8 @@ echo 'ok';`);
                 p.on('request', r => { if (!r.url().startsWith(base) && !/^(data|blob):/.test(r.url())) p.__out.push(r.url()); if (r.method() === 'POST') p.__posts.push(r.url()); });
                 await p.addInitScript(() => { document.addEventListener('securitypolicyviolation', e => { (window.__csp = window.__csp || []).push(e.violatedDirective + ' ' + e.blockedURI); }); });
                 await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
-                await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.setModule && window.LCNDA_EXT?.tresors?.open && window.LCNDA_EXT?.i2b);
-                if (dark) { await p.evaluate(() => { const A = window.LCNDA_APP; localStorage.setItem('genealogie-design', JSON.stringify({...A.readDesignSettings(), preset: 'dark'})); }); await p.reload(); await p.waitForFunction(() => window.LCNDA_EXT?.i2b); }
+                p.setDefaultTimeout(90000); await p.goto(base, {waitUntil: 'domcontentloaded', timeout: 180000}); await p.waitForFunction(() => window.LCNDA_APP?.setModule && window.LCNDA_EXT?.tresors?.open && window.LCNDA_EXT?.i2b, null, {timeout: 180000});
+                if (dark) { await p.evaluate(() => { const A = window.LCNDA_APP; localStorage.setItem('genealogie-design', JSON.stringify({...A.readDesignSettings(), preset: 'dark'})); }); await p.reload({waitUntil: 'domcontentloaded', timeout: 180000}); await p.waitForFunction(() => window.LCNDA_EXT?.i2b, null, {timeout: 180000}); }
                 return {ctx, p};
             };
             const go = async (p, key) => {

@@ -28,3 +28,18 @@
 .cf-jbar { flex-wrap: wrap; gap: 8px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cf-warn { background: #2c2612; color: #f0d276; } }
 :root[data-theme="dark"] .cf-warn { background: #2c2612; color: #f0d276; }
+/* 💬 onglet Commentaires (famille-commente.js) */
+.fcm-text { overflow-wrap: anywhere; margin: 2px 0; }
+.fcm-re { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.fcm-quote { margin: 4px 0; padding: 3px 10px; border-left: 3px solid var(--blue, #055dff); overflow-wrap: anywhere; }
+.fcm-notice { padding: 0; max-width: 640px; }
+.fcm-sheet { flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.fcm-sheet label { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+.fcm-sheet select { min-width: 0; max-width: 100%; }
+.fcm-adv { margin-top: 10px; }
+.fcm-adv summary { cursor: pointer; font-weight: 700; }
+.fcm-adv fieldset { border: 2px solid currentColor; padding: 10px 12px; margin: 10px 0; display: grid; gap: 8px; min-width: 0; }
+.fcm-radio { align-items: flex-start; }
+.fcm-imp { border: 2px solid currentColor; box-shadow: 4px 4px 0 rgba(5, 93, 255, .28); padding: 8px 12px; margin: 0 0 12px; overflow-wrap: anywhere; }
+.fcm-imp p { margin: 4px 0; }
+.fcm-stack { display: grid; gap: 4px; justify-items: start; }

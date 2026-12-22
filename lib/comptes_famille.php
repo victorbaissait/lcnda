@@ -44,10 +44,12 @@ const FC_LIVING = ['caches', 'prenom', 'visibles'];
 /** Les seules actions de la page de la famille (famille.php), avec leur méthode. Liste blanche : tout le reste est refusé. */
 const FC_GUEST_ACTIONS = ['state' => 'GET', 'join' => 'POST', 'login' => 'POST', 'logout' => 'POST', 'search' => 'GET', 'person' => 'GET', 'media' => 'GET',
     'similar' => 'GET', 'mine' => 'GET', 'propose' => 'POST', 'withdraw' => 'POST', 'edit' => 'POST', 'edit_undo' => 'POST',
-    'listes' => 'GET', // 📊 les listes de données partagées depuis l'ordinateur (lib/donnees_plus.php : jamais les vivants)
+    'listes' => 'GET', 'fil' => 'GET', 'page' => 'GET', 'nouveautes' => 'GET', 'tableau' => 'GET', 'commenter' => 'POST', 'reagir' => 'POST', 'annoncer' => 'POST', 'message_retirer' => 'POST', 'visite' => 'POST', // 💬 commentaires, réactions, « Quoi de neuf ? », tableau (lib/famille_commente.php) ; 📊 les listes de données partagées depuis l'ordinateur (lib/donnees_plus.php : jamais les vivants)
     'partages' => 'GET', 'partages_vu' => 'POST', 'partage_retirer' => 'POST']; // 📥 « Ce qu'on m'a partagé » : 🧺 paniers reçus + 📊 listes (lib/partages_famille.php)
 const FC_SETTINGS_KEY = 'lcnda-comptes-famille'; // hors « genealogie-… » : save_settings (et donc un invité) ne peut pas l'écrire
-const FC_SPEC = ['sans_compte' => ['app', 'famille'], 'visites' => ['oui', 'non']];
+const FC_SPEC = ['sans_compte' => ['app', 'famille'], 'visites' => ['oui', 'non'],
+    // 💬 la famille commente (lib/famille_commente.php) ; « textes » : les récits, souvenirs et transcriptions aux comptes qui voient les notes, à tous, ou à personne
+    'commentaires' => ['oui', 'non'], 'reactions' => ['oui', 'non'], 'annonces' => ['oui', 'non'], 'textes' => ['notes', 'tous', 'non']];
 const FC_IDLE_MIN = 60;
 const FC_TRIES = 5;
 const FC_PAUSE = 15 * 60;
@@ -231,7 +233,7 @@ function fc_account_norm(PDO $pdo, array $d, ?array $before = null): array
 function fc_account(PDO $pdo, int $id, bool $withRemoved = false): ?array
 {
     $s = $pdo->prepare('SELECT * FROM fc_accounts WHERE id=?' . ($withRemoved ? '' : ' AND removed_ts=0')); $s->execute([$id]);
-    $r = $s->fetch(PDO::FETCH_ASSOC);
+    $r = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
     return $r ?: null;
 }
 
@@ -355,7 +357,13 @@ function fc_mode(PDO $pdo, array $a, int $id, ?array $scope = null, bool $scopeK
     if (($a['role'] ?? '') === 'gerer') { return 'full'; }
     if (!$scopeKnown) { $scope = fc_scope_ids($pdo, $a); }
     if ($scope !== null && !isset($scope[$id])) { return 'none'; }
-    $h = fc_hidden($pdo)[$id] ?? '';
+    return fc_mode_of($a, $id, $scope, fc_hidden($pdo)[$id] ?? '');
+}
+/** la même règle quand on sait déjà que la fiche existe, sa branche et si elle est cachée ($h : '' | 'living' | 'private') */
+function fc_mode_of(array $a, int $id, ?array $scope, string $h): string
+{
+    if (($a['role'] ?? '') === 'gerer') { return 'full'; }
+    if ($scope !== null && !isset($scope[$id])) { return 'none'; }
     if ($h === 'private') { return 'none'; }
     if ($h === 'living') {
         return match ((string) $a['living']) { 'visibles' => ($a['role'] === 'branche' ? 'full' : 'first'), 'prenom' => 'first', default => 'living' };
@@ -400,6 +408,11 @@ function fc_media_ok(PDO $pdo, array $a, int $mid, ?array $scope): ?array
 {
     $s = $pdo->prepare("SELECT id, title, filename, media_type FROM main.media WHERE id=?"); $s->execute([$mid]); $m = $s->fetch(PDO::FETCH_ASSOC);
     if (!$m || (string) $m['media_type'] !== 'image' || !in_array(strtolower(pathinfo((string) $m['filename'], PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) { return null; }
+    // 🔒 🙈 un document confidentiel ou une image masquée : jamais, quel que soit le rôle (lu ici : main.media passe à côté des vues de vis_shadow)
+    static $vis = [];
+    $k = spl_object_id($pdo);
+    if (!isset($vis[$k])) { require_once __DIR__ . '/visibilite.php'; $vis[$k] = array_fill_keys(vis_conf_ids($pdo, 'media'), true) + array_fill_keys(array_keys(vis_masked($pdo)), true); }
+    if (isset($vis[$k][$mid])) { return null; }
     $who = fc_media_people($pdo, $mid);
     if (!$who) { return null; }
     foreach ($who as $pid) { if ($pid < 0 || fc_mode($pdo, $a, $pid, $scope, true) !== 'full') { return null; } }
@@ -484,7 +497,8 @@ function fc_current(PDO $pdo, array $dev): ?array
     if (!$a || (string) $a['pw_hash'] === '' || (int) $a['gen'] !== (int) ($e['gen'] ?? -1)) { return null; }
     // un appareil relié depuis à un autre compte (connexion d'un autre cousin sur le même appareil) : cette séance ne vaut plus
     $s = $pdo->prepare('SELECT account_id FROM fc_devices WHERE device_id=?'); $s->execute([$dev['id']]);
-    if ((int) $s->fetchColumn() !== (int) $a['id']) { return null; }
+    $linked = (int) $s->fetchColumn(); $s->closeCursor(); // fermé avant les écritures ci-dessous (sinon « database is locked » quand deux demandes arrivent ensemble)
+    if ($linked !== (int) $a['id']) { return null; }
     if (fc_now() - (int) ($e['seen'] ?? 0) >= 20) {
         glock_session_write(static function (): void { if (isset($_SESSION['fc'])) { $_SESSION['fc']['seen'] = fc_now(); } });
         $pdo->prepare('UPDATE fc_accounts SET last_seen_ts=? WHERE id=?')->execute([fc_now(), (int) $a['id']]);
@@ -555,13 +569,14 @@ function fc_guest_main(): never
         $a = fc_current($pdo, $dev);
         if ($action === 'state') {
             $base = ['genealogy' => glock_genealogy_name(), 'g' => glock_key(), 'device' => (string) $dev['name'], 'csrf' => csrf_token(), 'idle_min' => FC_IDLE_MIN, 'logged' => (bool) $a];
+            require_once __DIR__ . '/famille_commente.php';
             if (!$a) {
                 $s = $pdo->prepare('SELECT a.login FROM fc_devices d JOIN fc_accounts a ON a.id=d.account_id AND a.removed_ts=0 WHERE d.device_id=?'); $s->execute([$dev['id']]);
                 fc_json($base + ['login_hint' => (string) ($s->fetchColumn() ?: '')]);
             }
             $start = (int) $pdo->query('SELECT id FROM persons ORDER BY is_start DESC, id LIMIT 1')->fetchColumn();
             $home = fc_mode($pdo, $a, $start) === 'full' ? $start : ((int) $a['scope_person'] > 0 && fc_mode($pdo, $a, (int) $a['scope_person']) === 'full' ? (int) $a['scope_person'] : 0);
-            fc_json($base + ['account' => fc_rights_out($pdo, $a), 'home' => $home]);
+            fc_json($base + ['account' => fc_rights_out($pdo, $a), 'home' => $home, 'famille' => fcm_state($pdo, $a)]);
         }
         if ($action === 'logout') {
             if ($a) { fc_journal_add($pdo, $a, 'deconnexion'); }
@@ -569,7 +584,7 @@ function fc_guest_main(): never
             fc_json(['ok' => true]);
         }
         if (!$a) { header('X-LCNDA-Famille: login'); fc_json(['error' => 'Connecte-toi d’abord (ton identifiant et ton mot de passe).', 'login' => true], 401); }
-        $readOnly = in_array($action, ['search', 'person', 'media', 'similar', 'mine', 'listes', 'partages'], true);
+        $readOnly = in_array($action, ['search', 'person', 'media', 'similar', 'mine', 'listes', 'partages', 'fil', 'page', 'nouveautes', 'tableau'], true);
         // les lectures : sans les événements confidentiels (sauf ⚙ gérer) — jamais avant une écriture (les vues temporaires ne s'écrivent pas)
         if ($readOnly && $a['role'] !== 'gerer' && function_exists('private_events_shadow') && !private_events_shadow($pdo)) { fc_json(['error' => 'Refusé.'], 503); }
         // 🔒 🙈 un élément confidentiel ou une image masquée : jamais sur le site de la famille, quel que soit le rôle (lib/visibilite.php)
@@ -583,6 +598,8 @@ function fc_guest_main(): never
             'listes' => (static function () use ($pdo, $a) { require_once __DIR__ . '/donnees_plus.php'; fc_json(dplus_guest_lists($pdo, $a)); })(), // sa branche seulement
             'partages' => (static function () use ($pdo, $a) { require_once __DIR__ . '/partages_famille.php'; fc_json(pf_guest($pdo, $a)); })(), // repassés au filtre à chaque lecture
             'partages_vu', 'partage_retirer' => (static function () use ($pdo, $a, $action, $payload) { require_once __DIR__ . '/partages_famille.php'; fc_json(pf_guest_write($pdo, $a, $action, is_array($payload) ? $payload : [])); })(),
+            'fil', 'page', 'nouveautes', 'tableau' => (static function () use ($pdo, $a, $action) { require_once __DIR__ . '/famille_commente.php'; fc_json(fcm_guest_read($pdo, $a, $action)); })(), // 💬 avec les droits du lecteur, à chaque lecture
+            'commenter', 'reagir', 'annoncer', 'message_retirer', 'visite' => (static function () use ($pdo, $a, $dev, $action, $payload) { require_once __DIR__ . '/famille_commente.php'; fc_json(fcm_guest_write($pdo, $a, $dev, $action, is_array($payload) ? $payload : [])); })(),
             'propose' => fc_guest_propose($pdo, $a, $dev, is_array($payload) ? $payload : [], false),
             'edit' => fc_guest_propose($pdo, $a, $dev, is_array($payload) ? $payload : [], true),
             'withdraw' => fc_guest_withdraw($pdo, $a, is_array($payload) ? $payload : []),
@@ -620,6 +637,7 @@ function fc_page(): never
         . '<link rel="stylesheet" href="assets/css/famille.css?v=' . $v('assets/css/famille.css') . '">'
         . '<script src="assets/js/app-i18n.js?v=' . $v('assets/js/app-i18n.js') . '"></script></head>'
         . '<body class="fam-body"><main id="fam" class="fam" aria-live="polite"></main>'
+        . '<script src="assets/js/app-famille-commente.js?v=' . $v('assets/js/app-famille-commente.js') . '"></script>'
         . '<script src="assets/js/app-famille.js?v=' . $v('assets/js/app-famille.js') . '"></script></body></html>';
     exit;
 }
@@ -758,6 +776,11 @@ function fc_guest_person(PDO $pdo, array $a, int $id): never
     $mids = array_map('intval', $ml->fetchAll(PDO::FETCH_COLUMN));
     if ((int) ($p['portrait_media_id'] ?? 0)) { array_unshift($mids, (int) $p['portrait_media_id']); }
     foreach (array_unique($mids) as $mid) { if ($m = fc_media_ok($pdo, $a, $mid, $scope)) { $photos[] = ['id' => $mid, 'title' => (string) $m['title']]; } }
+    // 💬 récits, souvenirs, documents et transcriptions à lire ; un titre de photo ne nomme jamais quelqu'un que ce compte ne voit pas
+    require_once __DIR__ . '/famille_commente.php';
+    $more = fcm_person_pages($pdo, $a, $id, $photos);
+    foreach ($photos as &$ph) { $ph['title'] = $more['titles'][$ph['id']] ?? ''; }
+    unset($ph);
     $notes = [];
     if ((int) $a['can_notes'] === 1 || $a['role'] === 'gerer') {
         $names = fc_forbidden_names($pdo, $a, $scope);
@@ -770,7 +793,7 @@ function fc_guest_person(PDO $pdo, array $a, int $id): never
     $mine = $pdo->prepare("SELECT count(*) FROM fc_proposals WHERE account_id=? AND person_id=? AND status='attente'"); $mine->execute([(int) $a['id'], $id]);
     fc_visit($pdo, $a);
     fc_json(['person' => ['id' => $id, 'name' => fc_person_shown($p), 'first_name' => (string) $p['first_name'], 'last_name' => (string) $p['last_name'], 'gender' => (string) $p['gender'],
-        'years' => fc_years($pdo, $id), 'facts' => $facts, 'events' => $events, 'parents' => $parents, 'couples' => $couples, 'photos' => $photos, 'notes' => $notes,
+        'years' => fc_years($pdo, $id), 'facts' => $facts, 'events' => $events, 'parents' => $parents, 'couples' => $couples, 'photos' => $photos, 'pages' => $more['pages'], 'notes' => $notes,
         'locked' => (int) ($p['is_locked'] ?? 0) === 1, 'pending' => (int) $mine->fetchColumn()],
         'can' => ['propose' => fc_can($a, 'proposer'), 'edit' => fc_in_branch($pdo, $a, $id) && (int) ($p['is_locked'] ?? 0) !== 1, 'attach' => (int) $a['can_attach'] === 1]]);
 }
@@ -1273,7 +1296,7 @@ function fc_undo(PDO $pdo, array $ops, string $who): void
 /* ═════════════════ l'ordinateur principal (api.php) ═════════════════ */
 
 /** Les actions de l'API pour l'ordinateur principal (jamais pour un appareil invité : lib/reseau_local.php les refuse aussi). */
-const FC_OWNER_READS = ['fc_state', 'fc_props', 'fc_journal', 'fc_count', 'fc_prop_file', 'fc_publish_preview', 'fc_publish_export'];
+const FC_OWNER_READS = ['fc_state', 'fc_props', 'fc_journal', 'fc_count', 'fc_prop_file', 'fc_comments', 'fc_news_sheet', 'fc_publish_preview', 'fc_publish_export'];
 const FC_OWNER_WRITES = ['fc_write'];
 
 function fc_owner_dispatch(PDO $pdo, string $action, bool $isWrite, array $d): never
@@ -1288,7 +1311,8 @@ function fc_owner_dispatch(PDO $pdo, string $action, bool $isWrite, array $d): n
     try {
         if ($action === 'fc_count' && !fc_has_table($pdo, 'fc_proposals')) { json_response(['pending' => 0]); } // lu à l'ouverture : site familial jamais utilisé, rien à créer pour lire
         fc_schema($pdo);
-        if ($action === 'fc_count') { json_response(['pending' => (int) $pdo->query("SELECT count(*) FROM fc_proposals WHERE status='attente'")->fetchColumn()]); }
+        if ($action === 'fc_count') { require_once __DIR__ . '/famille_commente.php'; json_response(['pending' => (int) $pdo->query("SELECT count(*) FROM fc_proposals WHERE status='attente'")->fetchColumn(), 'comments' => fcm_pending_count($pdo)]); }
+        if ($action === 'fc_comments' || $action === 'fc_news_sheet') { require_once __DIR__ . '/famille_commente.php'; json_response($action === 'fc_comments' ? fcm_owner_state($pdo) : fcm_owner_sheet($pdo, $_GET)); } // 💬 🗞️
         if ($action === 'fc_state') { json_response(fc_owner_state($pdo)); }
         if ($action === 'fc_props') { json_response(fc_owner_props($pdo, in_array($_GET['status'] ?? '', ['attente', 'decidees'], true) ? (string) $_GET['status'] : 'attente')); }
         if ($action === 'fc_journal') { json_response(fc_owner_journal($pdo, $_GET)); }
@@ -1297,7 +1321,7 @@ function fc_owner_dispatch(PDO $pdo, string $action, bool $isWrite, array $d): n
         $op = is_string($d['op'] ?? null) ? (string) $d['op'] : '';
         begin_fc_tx($pdo);
         try {
-            $out = match ($op) {
+            $out = str_starts_with($op, 'fcm_') ? (static function () use ($pdo, $op, $d): array { require_once __DIR__ . '/famille_commente.php'; return fcm_owner_write($pdo, $op, $d); })() : match ($op) { // 💬 fcm_… : lib/famille_commente.php
                 'account_new' => fc_owner_account_new($pdo, $d),
                 'account_save' => fc_owner_account_save($pdo, $d),
                 'account_remove' => fc_owner_account_remove($pdo, (int) ($d['id'] ?? 0), !empty($d['undo'])),
@@ -1313,7 +1337,8 @@ function fc_owner_dispatch(PDO $pdo, string $action, bool $isWrite, array $d): n
             };
             $pdo->commit();
         } catch (Throwable $e) { if ($pdo->inTransaction()) { $pdo->rollBack(); } throw $e; }
-        json_response(['ok' => true] + $out + ['pending' => (int) $pdo->query("SELECT count(*) FROM fc_proposals WHERE status='attente'")->fetchColumn()]);
+        require_once __DIR__ . '/famille_commente.php';
+        json_response(['ok' => true] + $out + ['pending' => (int) $pdo->query("SELECT count(*) FROM fc_proposals WHERE status='attente'")->fetchColumn(), 'comments' => fcm_pending_count($pdo)]);
     } catch (FcRefuse $e) {
         json_response(['error' => $e->getMessage()] + $e->extra, $e->status);
     } catch (LcndaBadInput $e) {
@@ -1436,7 +1461,7 @@ function fc_owner_undo(PDO $pdo, array $d): array
 }
 function fc_owner_journal(PDO $pdo, array $q): array
 {
-    $kinds = ['modifications' => ['modif', 'acceptee', 'annule', 'hors_branche'], 'propositions' => ['proposition', 'refusee', 'retiree'], 'visites' => ['visite', 'connexion', 'deconnexion', 'echec', 'invitation']];
+    $kinds = ['modifications' => ['modif', 'acceptee', 'annule', 'hors_branche'], 'propositions' => ['proposition', 'refusee', 'retiree'], 'commentaires' => ['commentaire', 'annonce', 'com_ok', 'com_non', 'com_sup', 'com_fichier'], 'visites' => ['visite', 'connexion', 'deconnexion', 'echec', 'invitation']];
     $where = []; $args = [];
     $f = is_string($q['filter'] ?? null) ? (string) $q['filter'] : '';
     if (isset($kinds[$f])) { $where[] = 'kind IN (' . implode(',', array_fill(0, count($kinds[$f]), '?')) . ')'; array_push($args, ...$kinds[$f]); }

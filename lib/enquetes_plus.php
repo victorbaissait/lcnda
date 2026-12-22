@@ -793,13 +793,13 @@ function enqp_get(PDO $pdo, array $q): array
 {
     $op = (string) ($q['op'] ?? '');
     if ($op === 'cotes_known') { require_once __DIR__ . '/cotes.php'; return ['known' => (object) cotes_known($pdo)]; } // 🏷 lu à chaque ouverture : rien à créer pour lire (lib/cotes.php)
+    if (in_array($op, ['cote_get', 'cotes_list', 'cotes_known'], true)) { require_once __DIR__ . '/cotes.php'; return match ($op) { 'cote_get' => cote_get($pdo, $q), 'cotes_list' => cotes_list($pdo), 'cotes_known' => ['known' => (object) cotes_known($pdo)] }; } // 🏷 lib/cotes.php // (avant enqp_ensure : une cote se lit sans rien créer)
     enqp_ensure($pdo);
     if ($op === 'detail') { $id = safe_int($q['id'] ?? 0); $ex = enqp_extras($pdo, $id);
         if (is_array($ex['perso']) && is_array($ex['perso']['custom'] ?? null) && function_exists('kiosk_state') && !empty(kiosk_state()['on'])) { $ex['perso']['custom'] = enqp_custom_kiosk($pdo, $ex['perso']['custom']); }
         return ['extras' => $ex, 'negatives' => enqp_negatives($pdo, $id), 'places' => (object) enqp_item_places($pdo, $id)]; }
     if ($op === 'check_negative') { return enqp_check_negative($pdo, $q); }
     if ($op === 'blocks') { require_once __DIR__ . '/enquete_blocs.php'; return enqb_blocks($pdo, $q); } // 🧩 les blocs automatiques de la page (lib/enquete_blocs.php)
-    if (in_array($op, ['cote_get', 'cotes_list', 'cotes_known'], true)) { require_once __DIR__ . '/cotes.php'; return match ($op) { 'cote_get' => cote_get($pdo, $q), 'cotes_list' => cotes_list($pdo), 'cotes_known' => ['known' => (object) cotes_known($pdo)] }; } // 🏷 lib/cotes.php
     if ($op === 'cotes') { $c = $q['cotes'] ?? ''; return ['found' => (object) enqp_cote_lookup($pdo, is_array($c) ? $c : explode('|', (string) $c))]; }
     if ($op === 'kq') { return enqp_kq($pdo, $q); }     // 🔎 bloc « Recherche enregistrée » (enquête et fiches)
     if ($op === 'kin') { return enqp_kin($pdo, $q); }   // 🌳 bloc « Petit arbre »

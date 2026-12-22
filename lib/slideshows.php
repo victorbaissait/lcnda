@@ -27,7 +27,7 @@ function slideshows_ensure(PDO $pdo): void
 
 function slideshows_list(PDO $pdo): array
 {
-    slideshows_ensure($pdo);
+    if (!db_table_exists($pdo, 'slideshows')) { return []; } // 🔒 une lecture ne crée rien : sans la table, rien à montrer
     $out = [];
     foreach ($pdo->query('SELECT id, name, data_json, updated_at FROM slideshows ORDER BY updated_at DESC')->fetchAll() as $r) {
         $d = json_decode((string) $r['data_json'], true) ?: [];
@@ -45,7 +45,7 @@ function slideshows_list(PDO $pdo): array
 
 function slideshow_get(PDO $pdo, int $id): array
 {
-    slideshows_ensure($pdo);
+    if (!db_table_exists($pdo, 'slideshows')) { throw new RuntimeException('Diaporama introuvable.'); } // 🔒 une lecture ne crée rien : sans la table, rien à montrer
     $s = $pdo->prepare('SELECT * FROM slideshows WHERE id=?'); $s->execute([$id]); $r = $s->fetch();
     if (!$r) { throw new RuntimeException('Diaporama introuvable.'); }
     return ['id' => (int) $r['id'], 'name' => $r['name'], 'show' => json_decode((string) $r['data_json'], true) ?: new stdClass(), 'updated_at' => $r['updated_at']];

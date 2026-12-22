@@ -61,7 +61,7 @@ function i18n_t(string $text, array $vars = [], string $ctx = ''): string
 }
 
 /**
- * 🇫🇷 L'accord en français : « {n} personnes » avec n = 0 ou 1 → « {n} personne » (et les mots accordés qui suivent : « vivante »,
+ * 🇫🇷 L'accord en français : « {n} personnes » avec n = 1 → « 1 personne » (et les mots accordés qui suivent : « vivante »,
  * « est »…). Seulement pour un nom connu juste après un nombre {x}. Même règle dans le navigateur : assets/js/app-i18n.js (frAgree).
  */
 function i18n_fr_agree(string $s, array $vars): string
@@ -91,7 +91,7 @@ function i18n_fr_agree(string $s, array $vars): string
         if ($one === null || !array_key_exists($m[1], $vars)) { return $m[0]; }
         $raw = $vars[$m[1]];
         $n = is_int($raw) || is_float($raw) ? (float) $raw : (is_numeric($x = str_replace([' ', "\u{00a0}", "\u{202f}", ','], ['', '', '', '.'], (string) $raw)) ? (float) $x : null);
-        if ($n === null || abs($n) >= 2) { return $m[0]; }
+        if ($n === null || abs($n) < 1 || abs($n) >= 2) { return $m[0]; } // 1 seulement (« 0 fiches » reste comme l’app l’écrit)
         $stop = false;
         $after = (string) preg_replace_callback('/([ \x{00a0}])([\p{L}’\'-]+)/u', static function (array $w) use (&$stop, $agree): string {
             if ($stop || !isset($agree[$w[2]])) { $stop = true; return $w[0]; }

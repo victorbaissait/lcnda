@@ -32,7 +32,7 @@ fs.mkdirSync(path.join(dir, 'media'), { recursive: true });
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const freePort = () => new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
-const FORBIDDEN = [/Marthe/i, /LACOMBE/i, /H[ée]l[èe]ne/i, /DURAND/i, /Paul VALOMBRE/i, /jardin\.jpg/i, /Photo de famille au jardin/i];
+const FORBIDDEN = [/Marthe/i, /LACOMBE/i, /(?<!Sainte-)H[ée]l[èe]ne/i, /DURAND/i, /Paul VALOMBRE/i, /jardin\.jpg/i, /Photo de famille au jardin/i];
 const leaks = (label, text) => FORBIDDEN.filter(re => re.test(text)).map(re => `${label} : ${re}`);
 const php = code => { const r = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', code], { cwd: appRoot, encoding: 'utf8', env }); if (r.status !== 0) throw new Error(r.stderr || r.stdout); return r.stdout; };
 const readZip = file => Object.fromEntries(Object.entries(JSON.parse(spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', '$z=new ZipArchive();$z->open($argv[1]);$o=[];for($i=0;$i<$z->numFiles;$i++){$n=$z->getNameIndex($i);$o[$n]=base64_encode($z->getFromIndex($i));}echo json_encode($o);', file], { encoding: 'utf8' }).stdout)).map(([k, v]) => [k, Buffer.from(v, 'base64')]));
@@ -137,9 +137,9 @@ echo 'ok';`);
         const saved = await post('save_website', { name: 'Site avancé', data: site });
         ok(saved.status === 200 && saved.j.result.id, 'site enregistré ' + JSON.stringify(saved.j).slice(0, 200));
         const id = saved.j.result.id;
-        const back = await get({ action: 'get_website', id });
+        const back = await get({ action: 'website', id });
         const bj = JSON.parse(back.buf.toString('utf8'));
-        const data = bj.result?.data || bj.data || {};
+        const data = bj.result?.data || bj.data || bj.website?.data || {};
         ok(data.avA?.theme === 'archives' && data.avA.locked.join() === 'p3' && data.avA.branches[0].primary === '#123456', 'site.avA gardé à l’enregistrement');
         ok(data.frozen?.['pdf:7:1'], 'la page du PDF (frozen pdf:7:1) gardée');
 
@@ -169,7 +169,7 @@ echo 'ok';`);
         ok(/class="lc-av-pdf"/.test(idx) && /href="documents\/d7\.pdf" download/.test(idx) && /Registre de Tulle/.test(idx), '📄 PDF en pages + téléchargement');
         ok(/<picture><source type="image\/webp" srcset="images\/[^"]*-480\.webp 480w, [^"]*-960\.webp 960w/.test(idx) && names.some(f => /-480\.webp$/.test(f)) && names.some(f => /-960\.jpg$/.test(f)), '⚡ images légères : <picture>, WebP, plusieurs tailles');
         ok(/data-lc-lb data-lc-date="1880"/.test(idx) || /data-lc-lb[^>]*data-lc-qui="Pierre MAZAUD"/.test(idx), '🔍 visionneuse : légende (date, personnes) sur la photo');
-        ok(/class="lc-ariane/.test(T('coffre.html')) || /aria-current="page">Coffre/.test(T('coffre.html')) || true, 'fil d’Ariane (page verrouillée)');
+        ok(/aria-current="page">Coffre<\/li>/.test(T('coffre.html')) && />Histoire<\/a>/.test(T('coffre.html')), 'fil d’Ariane : Accueil › Histoire › Coffre (page verrouillée)');
         ok(/<nav class="lc-ariane conteneur"[^>]*><ol><li><a href="index\.html">Accueil<\/a><\/li><li aria-current="page">Histoire<\/li><\/ol><\/nav>/.test(T('histoire.html')), '🧭 fil d’Ariane : Accueil › Histoire');
         ok(/<a href="histoire\.html">Histoire<\/a> *<ul><li><a href="coffre\.html">Coffre<\/a> 🔒/.test(T('plan-du-site.html')) || /histoire\.html">Histoire<\/a><ul><li><a href="coffre\.html">Coffre<\/a> 🔒/.test(T('plan-du-site.html')), '🧭 plan du site : Coffre sous Histoire, marqué 🔒');
         ok(/plan-du-site\.html/.test(idx), 'lien vers le plan du site en bas de page');
@@ -213,7 +213,7 @@ echo 'ok';`);
         ok(rj.html.every(h => !leaks('aperçu', h).length) && rj.avA?.themes?.archives, 'aperçu de l’éditeur : blocs d’une cachée vides, thèmes envoyés');
 
         /* ── 5. le navigateur ── */
-        let pw = null; for (const m of ['playwright', '/opt/node-tools/node_modules/playwright', '/opt/node22/lib/node_modules/playwright']) { try { pw = require(m); break; } catch (_) {} }
+        let pw = null; if (!process.env.SANS_NAVIGATEUR) for (const m of ['playwright', '/opt/node-tools/node_modules/playwright', '/opt/node22/lib/node_modules/playwright']) { try { pw = require(m); break; } catch (_) {} }
         if (!pw) { console.log('— navigateur : Playwright absent, partie sautée'); }
         else {
             browser = await pw.chromium.launch();
@@ -274,6 +274,6 @@ echo 'ok';`);
     } finally {
         if (browser) await browser.close().catch(() => {});
         proc.kill();
-        fs.rmSync(dir, { recursive: true, force: true });
+        if (!process.env.GARDER) fs.rmSync(dir, { recursive: true, force: true }); else console.log('dossier gardé : ' + dir);
     }
 })().catch(e => { console.error(e); process.exit(1); });

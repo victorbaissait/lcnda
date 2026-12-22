@@ -18,16 +18,22 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else dop.OUT
 LANGS = ['br', 'oc', 'eu', 'ca', 'co', 'gsw', 'frp', 'pcd', 'wa', 'nrm', 'vls', 'lij', 'pms', 'de', 'it', 'rm']
 
 
+def chunked(q):
+    """une grosse question, coupée par le premier chiffre du code INSEE (la réponse entière, ≈ 35 000 lignes, arrive parfois coupée)"""
+    for d in '0123456789':
+        yield from dop.sparql(q.replace('#FILTRE#', f'FILTER(STRSTARTS(?insee, "{d}"))'))
+
+
 def main():
     lic = dop.licence(dop.WIKIDATA_LICENCE)
     fr, qs, names = {}, {}, {}
-    for b in dop.sparql('SELECT ?c ?insee ?l WHERE { ?c wdt:P374 ?insee ; rdfs:label ?l . FILTER(LANG(?l) = "fr") }'):
+    for b in chunked('SELECT ?c ?insee ?l WHERE { ?c wdt:P374 ?insee . #FILTRE# ?c rdfs:label ?l . FILTER(LANG(?l) = "fr") }'):
         i = dop.val(b, 'insee').upper()
         fr.setdefault(i, dop.val(b, 'l')); qs.setdefault(i, dop.qid(dop.val(b, 'c')))
     dop.log(f'communes (nom français) : {len(fr)}')
     for lang in LANGS:
         n = 0
-        for b in dop.sparql(f'SELECT ?insee ?l WHERE {{ ?c wdt:P374 ?insee ; rdfs:label ?l . FILTER(LANG(?l) = "{lang}") }}'):
+        for b in chunked(f'SELECT ?insee ?l WHERE {{ ?c wdt:P374 ?insee . #FILTRE# ?c rdfs:label ?l . FILTER(LANG(?l) = "{lang}") }}'):
             i = dop.val(b, 'insee').upper(); l = dop.val(b, 'l')
             if i in fr and l and l != fr[i]:
                 names.setdefault(i, {}).setdefault(lang, l); n += 1

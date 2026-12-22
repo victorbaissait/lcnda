@@ -60,7 +60,7 @@
     /** opts : {review: true} → la case « 🖊 Demander une relecture » cochée ; {branch: {mode, person, personName}} → la branche déjà choisie (fiche → ⋯) */
     function openShareDialog(opts = {}) {
         const pr = loadPrefs(), t = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s); // 🌐
-        const st = {title: defaultTitle(), branches: opts.branch?.person ? [{mode: opts.branch.mode || 'descendants', person: Number(opts.branch.person), personName: opts.branch.personName || '', partner: 0, generations: 60, spouses: true}] : [], living: pr.living === 'first' ? 'first' : 'hide', photos: pr.photos !== false, docs: pr.docs !== false, notes: pr.notes !== false, review: !!opts.review};
+        const st = {title: defaultTitle(), branches: opts.branch?.person ? [{mode: opts.branch.mode || 'descendants', person: Number(opts.branch.person), personName: opts.branch.personName || '', partner: 0, generations: 60, spouses: true}] : [], living: pr.living === 'first' ? 'first' : 'hide', photos: pr.photos !== false, docs: pr.docs !== false, notes: pr.notes !== false, review: !!opts.review, comments: !!opts.comments};
         let timer = 0, seq = 0, last = null;
         const dlg = ext.openDialog({eyebrow: 'EXPORTER', title: '📤 Partager avec la famille', wide: true, submitLabel: '📤 Fabriquer la copie (.zip)',
             body: `<p class="muted">Une copie de l’arbre en lecture seule : la famille l’ouvre d’un double-clic, sans l’app ni internet, et ne peut rien y changer.</p>
@@ -79,6 +79,8 @@
                     <p class="muted">Une image où figure une personne vivante ou confidentielle ne part jamais.</p></fieldset></div>
                 <fieldset class="h-fs-fs"><legend>${esc(t('🖊 Relecture'))}</legend><label class="checkbox-line"><input type="checkbox" name="review" ${st.review ? 'checked' : ''}> ${esc(t('🖊 Demander une relecture (le cousin peut cocher et commenter chaque fait)'))}</label>
                     <p class="muted">${esc(t('La copie montre alors « ✓ D’accord / ✗ Je pense que c’est faux » sur chaque fait, et « ⤓ Renvoyer mes remarques » : un petit fichier .json à importer dans Questions aux proches → « ⤒ Importer les réponses ».'))}</p></fieldset>
+                <fieldset class="h-fs-fs"><legend>${esc(t('💬 Commentaires'))}</legend><label class="checkbox-line"><input type="checkbox" name="comments" ${st.comments ? 'checked' : ''}> ${esc(t('💬 Permettre de commenter'))}</label>
+                    <p class="muted">${esc(t('Chacun peut écrire un mot sous une fiche, une photo ou un document, puis te renvoyer un petit fichier : Réglages → 👪 Site familial → « 💬 Commentaires ». Les commentaires déjà reçus ne partent jamais dans la copie.'))}</p></fieldset>
                 <section class="h-fs-summary" data-fs-summary aria-live="polite">${UI().spinner?.('Je regarde ce qui partirait…') || ''}</section>`,
             onOpen: d => {
                 const box = d.querySelector('[data-fs-branches]');
@@ -109,6 +111,7 @@
                     if (t.name === 'living') st.living = t.value === 'first' ? 'first' : 'hide';
                     if (['photos', 'docs', 'notes'].includes(t.name)) st[t.name] = t.checked;
                     if (t.name === 'review') { st.review = t.checked; return; } // 🖊 rien ne change dans « Voilà ce qui part »
+                    if (t.name === 'comments') { st.comments = t.checked; return; } // 💬 non plus
                     if (t.name === 'title') st.title = t.value.trim();
                     savePrefs(st); refresh(0);
                 });
@@ -130,6 +133,7 @@
                         const rv = await A().api('pfam_write', {}, {method: 'POST', body: {op: 'review_new', title: st.title || defaultTitle(), branches: params(st).branches}});
                         url.searchParams.set('review', rv.token);
                     }
+                    if (st.comments) url.searchParams.set('comments', (await A().api('fc_write', {}, {method: 'POST', body: {op: 'fcm_copy_new', title: st.title || defaultTitle()}})).token); // 💬 lib/famille_commente.php
                     const r = await fetch(url, {credentials: 'same-origin'});
                     if (!r.ok || !/zip/.test(r.headers.get('content-type') || '')) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'La copie n’a pas pu être fabriquée.'); }
                     const name = (/filename="([^"]+)"/.exec(r.headers.get('content-disposition') || '') || [])[1] || 'arbre-famille.zip';

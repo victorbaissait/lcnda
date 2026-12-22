@@ -344,7 +344,7 @@
         const pf = prefs(), ver = c.gradeVer || 'A', still = (P.gradeStills || []).length;
         out.push(sec('keep', '📋 Copier, comparer, garder', `<div class="etp-row"><span class="etp-ab" role="group" aria-label="${esc(T('Version de l’étalonnage'))}"><button type="button" data-etp-do="ver:A" class="${ver === 'A' ? 'is-on' : ''}" aria-pressed="${ver === 'A'}">A</button><button type="button" data-etp-do="ver:B" class="${ver === 'B' ? 'is-on' : ''}" aria-pressed="${ver === 'B'}">B</button></span>${btn('abcopy', ver === 'A' ? 'Copier A dans B' : 'Copier B dans A')}</div>
             <div class="etp-row">${btn('copy', '📋 Copier l’étalonnage')}${btn('paste', '📋 Coller ici', clipboard ? '' : 'disabled')}${btn('pasteall', '📋 Coller sur tous les plans', clipboard ? '' : 'disabled')}</div>
-            <div class="etp-row">${btn('still', '📸 Garder cette image en référence')}${btn('gallery', still ? `🖼️ Comparer aux références (${still})` : '🖼️ Comparer aux références', still ? '' : 'disabled')}</div>
+            <div class="etp-row">${btn('still', '📸 Garder cette image en référence')}<button type="button" class="button small secondary" data-etp-do="gallery" ${still ? '' : 'disabled'}>${esc(T('🖼️ Comparer aux références'))}${still ? ` (${still})` : ''}</button></div>
             <div class="etp-row">${btn('lut', '💾 Exporter en LUT .cube…')}${c.grade ? btn('reset', '↺ Tout l’étalonnage comme au départ') : ''}</div>
             <p class="etp-note">${esc(pf.hp ? T('🔬 Haute précision allumée (menu Affichage).') : T('🔬 Haute précision : menu Affichage.'))}</p>`, false));
         return out.join('');

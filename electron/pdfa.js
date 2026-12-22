@@ -128,7 +128,7 @@ async function toPdfA(bytes, { PDFLib: L, icc, meta = {} } = {}) {
     const keep = [];
     for (let i = 0; i < annots.size(); i++) {
       const raw = annots.get(i), an = ctx.lookup(raw);
-      if (!(an instanceof L.PDFDict) || FORBIDDEN_ANNOTS.has(nameOf(an.get(N('Subtype'))))) continue;
+      if (!(an instanceof L.PDFDict) || FORBIDDEN_ANNOTS.has(nameOf(an.get(N('Subtype'))))) { if (raw instanceof L.PDFRef) ctx.delete(raw); continue; } // retirée du fichier, pas seulement de la page
       const f = an.lookup(N('F')), fv = f instanceof L.PDFNumber ? f.asNumber() : 0;
       an.set(N('F'), L.PDFNumber.of((fv | 4) & ~(1 | 2 | 32))); // Print ; ni Invisible, ni Hidden, ni NoView
       keep.push(raw);

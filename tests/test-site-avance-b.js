@@ -140,23 +140,24 @@ echo 'ok';`);
     let pw = null; for (const p of ['playwright', '/opt/node22/lib/node_modules/playwright']) { try { pw = require(p); break; } catch (_) {} }
     let browser = null, staticSrv = null;
     try {
-        if (!pw) { console.log('  – navigateur absent : essais serveur sautés'); return; }
-        browser = await pw.chromium.launch();
-        const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
-        await ctx.addInitScript(() => { try { localStorage.setItem('genealogie-edittools-tab', 'website'); } catch (_) {} });
-        const pg = await ctx.newPage(); const errors = [];
-        pg.on('pageerror', e => errors.push('pageerror ' + e.message)); pg.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text())) errors.push('console ' + m.text()); });
-        pg.on('dialog', dl => { errors.push('alert ' + dl.message()); dl.dismiss(); });
-        await pg.goto(base); await pg.waitForFunction(() => window.LCNDA_APP?.setModule && window.LCNDA_EXT?.siteWeb && window.LCNDA_EXT?.siteAvb && window.LCNDA_APP.state.csrf, null, { timeout: 30000 });
-        const api = (action, body, getIt = false) => pg.evaluate(async ({ action, body, getIt }) => { try { const r = getIt ? await window.LCNDA_APP.api(action, body || {}) : await window.LCNDA_APP.api(action, {}, { method: 'POST', body }); return { ok: true, r: r.result || r }; } catch (e) { return { ok: false, e: e.message }; } }, { action, body, getIt });
+        /* l'API comme l'app (cookie de session, jeton CSRF), sans navigateur */
+        let cookie = '';
+        const raw = async (url, opt = {}) => { const r = await fetch(base + url, { ...opt, headers: { ...(opt.headers || {}), ...(cookie ? { cookie } : {}) }, redirect: 'manual' }); const sc = r.headers.getSetCookie?.() || []; if (sc.length) cookie = sc.map(c => c.split(';')[0]).join('; '); return r; };
+        const boot = await (await raw('api.php?action=bootstrap')).json(); const csrf = boot.csrf; assert.ok(csrf, 'jeton CSRF');
+        const call = async (action, body, getIt = false, headers = {}) => {
+            const r = getIt ? await raw('api.php?' + new URLSearchParams({ action, ...Object.fromEntries(Object.entries(body || {}).map(([k, v]) => [k, String(v)])) }), { headers })
+                : await raw('api.php?action=' + action, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf, ...headers }, body: JSON.stringify({ ...(body || {}), csrf }) });
+            let j = null; try { j = await r.json(); } catch (_) { j = null; } return { status: r.status, j };
+        };
+        const api = async (action, body, getIt = false) => { const { status, j } = await call(action, body, getIt); return status < 400 && j && !j.error ? { ok: true, r: j.result || j } : { ok: false, e: (j && j.error) || String(status) }; };
         /** une demande « comme un appareil invité » (en-têtes signés par la porte) */
-        const asGuest = (action, body, method = 'POST') => pg.evaluate(async ({ action, body, method, GATE }) => { const r = await fetch('api.php?action=' + action + (method === 'GET' ? '&' + new URLSearchParams(body) : ''), { method, credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': window.LCNDA_APP.state.csrf, 'X-Carnet-Gate': GATE, 'X-Carnet-Device': 'a1b2c3d4e5f60718' }, ...(method === 'POST' ? { body: JSON.stringify({ ...body, csrf: window.LCNDA_APP.state.csrf }) } : {}) }); let j = null; try { j = await r.json(); } catch (_) {} return { status: r.status, j }; }, { action, body, method, GATE });
-        const zipOf = async (id, file) => { const b64 = await pg.evaluate(async id => { const r = await fetch('api.php?action=website_export&id=' + id + '&format=zip'); const a = new Uint8Array(await r.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode.apply(null, a.subarray(i, i + 32768)); return btoa(s); }, id); fs.writeFileSync(file, Buffer.from(b64, 'base64')); };
+        const asGuest = (action, body, method = 'POST') => call(action, body, method === 'GET', { 'X-Carnet-Gate': GATE, 'X-Carnet-Device': 'a1b2c3d4e5f60718' });
+        const zipOf = async (id, file) => { const r = await raw('api.php?action=website_export&id=' + id + '&format=zip'); assert.strictEqual(r.status, 200, 'export ' + r.status); fs.writeFileSync(file, Buffer.from(await r.arrayBuffer())); };
+        const v5aZip = async id => { const r = await raw('api.php?action=website_v5a', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: JSON.stringify({ id, mode: 'zip', csrf }) }); return { st: r.status, buf: Buffer.from(await r.arrayBuffer()) }; };
 
         /* 2a. 🔗 les liens extérieurs */
         const P = `http://site-public.test:${mockPort}`;
-        const s1 = await pg.evaluate(() => window.LCNDA_EXT.siteWeb.blankSite());
-        s1.settings.title = 'Famille MAZAUD';
+        const s1 = { v: 1, settings: { title: 'Famille MAZAUD', lang: 'fr' }, pages: [{ id: 'p1', name: 'Accueil', slug: 'index', html: '<header class="site-entete"><nav data-lc-block="menu"></nav></header><h1>Bienvenue</h1>', title: '', desc: '' }], css: 'body { font-family: Georgia, serif; }', js: '' };
         s1.pages[0].html += `<section><h2>Liens</h2><a href="${P}/ok">a</a><a href="${P}/ok">a encore</a><a href="${P}/head405">b</a><a href="${P}/vers-prive">c</a><a href="${P}/vers-10">d</a><a href="${P}/vers-ok">e</a><a href="${P}/404">f</a><a href="${P}/gros">g</a><a href="http://127.0.0.1:${mockPort}/direct">h</a><a href="http://169.254.169.254/latest/meta-data/">i</a><a href="http://[::1]:${mockPort}/v6">j</a><p>Jean Mazaud et Lucie Mazaud.</p></section>`;
         s1.pages.push({ id: 'p2', name: 'Histoire', slug: 'histoire', html: '<h1>Histoire</h1><p>Pierre Mazaud.</p>', title: '', desc: '' });
         const sv = await api('save_website', { name: 'Site essai', data: s1 }); ok(sv.ok, 'enregistrer ' + (sv.e || '')); const id = sv.r.id;
@@ -166,7 +167,7 @@ echo 'ok';`);
         eq([by['P/vers-prive'].refused, by['P/vers-10'].refused, by['http://LOCAL/direct'].refused, by['http://169.254.169.254/latest/meta-data/'].refused, by['http://LOCAL6/v6'].refused], [true, true, true, true, true], 'liens : adresse privée, boucle, lien local et redirection vers le privé refusés');
         eq(privateHits, [], 'le faux serveur privé n’a jamais été touché (anti-SSRF, redirections revérifiées)');
         eq(hits.filter(x => x === 'HEAD /ok').length, 2, 'chaque lien une fois (le doublon de /ok n’est pas réessayé ; la 2e fois vient de la redirection /vers-ok)');
-        eq(L.r.links.length, 11, 'une ligne par adresse distincte');
+        eq(L.r.links.length, 10, 'une ligne par adresse distincte');
 
         /* 2b. l'export : noindex au départ, rien d'autre */
         const z0 = path.join(dir, 's0.zip'); await zipOf(id, z0); const f0 = unzip(z0, path.join(dir, 's0')); const R0 = f => fs.readFileSync(path.join(dir, 's0', f), 'utf8');
@@ -198,16 +199,17 @@ echo 'ok';`);
         ok(/outil libre/.test(ix) || f1.some(f => /mentions-legales/.test(f) && /outil libre/.test(R1(f))), 'mesure : dite aux visiteurs (mentions légales ou bas de page)');
         ok(/Allow: \//.test(R1('robots.txt')), 'robots.txt : permis (choix du propriétaire)');
         // schema.org : par le site familial complet (pages des personnes)
-        const zfam = await pg.evaluate(async id => { const r = await fetch('api.php?action=website_v5a', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': window.LCNDA_APP.state.csrf }, body: JSON.stringify({ id, mode: 'zip', csrf: window.LCNDA_APP.state.csrf }) }); const a = new Uint8Array(await r.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode.apply(null, a.subarray(i, i + 32768)); return { st: r.status, b: btoa(s) }; }, id);
-        eq(zfam.st, 200, 'site familial complet fabriqué'); const z2 = path.join(dir, 's2.zip'); fs.writeFileSync(z2, Buffer.from(zfam.b, 'base64')); const f2 = unzip(z2, path.join(dir, 's2'));
+        const zfam = await v5aZip(id);
+        eq(zfam.st, 200, 'site familial complet fabriqué'); const z2 = path.join(dir, 's2.zip'); fs.writeFileSync(z2, zfam.buf); const f2 = unzip(z2, path.join(dir, 's2'));
         const pages2 = f2.filter(f => /\.html$/.test(f)).map(f => fs.readFileSync(path.join(dir, 's2', f), 'utf8'));
         const lds = pages2.flatMap(t => [...t.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].map(m => JSON.parse(m[1])));
         ok(lds.length >= 2 && lds.every(o => o['@type'] === 'Person' && o.deathDate), 'schema.org Person : seulement des personnes décédées (' + lds.map(o => o.name).join(', ') + ')');
         ok(!lds.some(o => /Lucie|Paul|Marie/.test(o.name)), 'schema.org : ni la vivante, ni la confidentielle, ni une personne sans décès connu');
         back.avb.seo = { findable: false, jsonld: true }; await api('save_website', { id, name: 'Site essai', data: back });
-        const zfam2 = await pg.evaluate(async id => { const r = await fetch('api.php?action=website_v5a', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': window.LCNDA_APP.state.csrf }, body: JSON.stringify({ id, mode: 'zip', csrf: window.LCNDA_APP.state.csrf }) }); const a = new Uint8Array(await r.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode.apply(null, a.subarray(i, i + 32768)); return btoa(s); }, id);
-        const z3 = path.join(dir, 's3.zip'); fs.writeFileSync(z3, Buffer.from(zfam2, 'base64')); const f3 = unzip(z3, path.join(dir, 's3'));
+        const zfam2 = await v5aZip(id);
+        const z3 = path.join(dir, 's3.zip'); fs.writeFileSync(z3, zfam2.buf); const f3 = unzip(z3, path.join(dir, 's3'));
         const all3 = f3.filter(f => /\.html$/.test(f)).map(f => fs.readFileSync(path.join(dir, 's3', f), 'utf8'));
+        { const bad = f3.filter(f => /\.html$/.test(f)).filter(f => { const t = fs.readFileSync(path.join(dir, "s3", f), "utf8"); return /<head/.test(t) && !/name="robots" content="noindex/.test(t); }); if (bad.length) console.error("SANS NOINDEX", bad.slice(0, 5), fs.readFileSync(path.join(dir, "s3", bad[0]), "utf8").slice(0, 1500)); }
         ok(!all3.some(t => /application\/ld\+json/.test(t)) && all3.filter(t => /<head/.test(t)).every(t => /name="robots" content="noindex/.test(t)), 'sans « être trouvé » : ni schema.org, et noindex sur toutes les pages');
         back.avb.seo = { findable: true, jsonld: true }; await api('save_website', { id, name: 'Site essai', data: back });
 
@@ -230,7 +232,8 @@ echo 'ok';`);
         const p2 = await api('website_publish', { id, provider: 'netlify' }); ok(p2.ok, 'republier ' + (p2.e || ''));
         ok(mock.calls.some(c => c.u === '/netlify/sites/abc123-site-id/deploys' && /json/.test(c.type)), 'Netlify : envoi par empreintes');
         mock.known = new Set(Object.values(mock.digest)); mock.deployFiles = [];
-        const p3 = await api('website_publish', { id, provider: 'netlify' }); eq([p3.ok, p3.r.sent, mock.deployFiles.length], [true, 0, 0], 'rien n’a changé : aucun fichier envoyé');
+        const dig2 = { ...mock.digest };
+        const p3 = await api('website_publish', { id, provider: 'netlify' }); { const d = Object.keys(mock.digest).filter(k => dig2[k] !== mock.digest[k]); if (d.length) console.error('CHANGÉS', d.join(' ')); } eq([p3.ok, p3.r.sent, mock.deployFiles.length], [true, 0, 0], 'rien n’a changé : aucun fichier envoyé');
         const b2 = (await api('website', { id }, true)).r.data; b2.pages[1].html = '<h1>Histoire</h1><p>Pierre Mazaud, meunier.</p>';
         await api('save_website', { id, name: 'Site essai', data: b2 }); mock.deployFiles = [];
         const p4 = await api('website_publish', { id, provider: 'netlify' }); ok(p4.ok && p4.r.sent >= 1 && p4.r.sent < 6 && mock.deployFiles.includes('histoire.html') && !mock.deployFiles.includes('index.html'), `une page changée : seulement elle (et ce qui en dépend) part (${mock.deployFiles.join(', ')})`);
@@ -254,7 +257,7 @@ echo 'ok';`);
         ok(/https/.test((await api('website_publish_settings', { provider: 'webdav', url: 'http://nas.example/dav/', user: 'v', pass: 'x' })).e || ''), 'WebDAV : http refusé');
         const sft = await api('website_publish_settings', { provider: 'sftp', host: 'ssh.famille-mazaud.example', user: 'victor', dir: '/www', hostkey: 'ssh-ed25519 ' + crypto.randomBytes(51).toString('base64'), key: KEY });
         const st2 = (await api('website_publish_state', { id }, true)).r;
-        if (st2.sftp.available) { ok(sft.ok, 'SFTP : réglé ' + (sft.e || '')); ok(st2.sftp.has_key && st2.sftp.hostkey === 'ssh-ed25519', 'SFTP : clé gardée (montrée seulement « gardée »)'); ok(/clé du serveur/.test((await api('website_publish_settings', { provider: 'sftp', host: 'ssh2.example.org', user: 'v', key: KEY })).e || ''), 'SFTP : sans la clé du serveur, refusé'); }
+        if (st2.sftp.available) { ok(sft.ok, 'SFTP : réglé ' + (sft.e || '')); ok(st2.sftp.has_key && st2.sftp.hostkey === 'ssh-ed25519', 'SFTP : clé gardée (montrée seulement « gardée »)'); { const nk = await api('website_publish_settings', { provider: 'sftp', host: 'ssh2.example.org', user: 'v', key: KEY }); ok(/clé publique du serveur/.test(nk.e || ''), 'SFTP : sans la clé du serveur, refusé ' + JSON.stringify(nk)); } }
         ok(st2.webdav.has_password && !JSON.stringify(st2).includes(DAVPASS) && !JSON.stringify(st2).includes(KEY.slice(40, 80)), 'l’écran ne reçoit jamais le mot de passe ni la clé');
         const keyBit = KEY.split('\n')[1];
         const leaks = walk(dir).filter(f => !/\.sqlite(-wal|-shm)?$/.test(f) && !/\.db$/.test(f)).filter(f => { const t = fs.readFileSync(f).toString('latin1'); return t.includes(DAVPASS) || t.includes(keyBit) || (t.includes(mock.token) && !/site-publish\.json$/.test(f)); });
@@ -268,6 +271,8 @@ echo 'ok';`);
         await api('kiosk_exit', { password: 'secret1' });
         console.log(`✓ serveur : ${n} vérifications`);
 
+        if (!pw || process.env.AVB_NO_BROWSER) { console.log('  – navigateur : sauté'); return; }
+        browser = await pw.chromium.launch();
         /* ═════ 3. Le site exporté, servi sur http://localhost ═════ */
         const sdir = path.join(dir, 's1');
         const types = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', webmanifest: 'application/manifest+json', svg: 'image/svg+xml', png: 'image/png', txt: 'text/plain', json: 'application/json' };
@@ -290,14 +295,20 @@ echo 'ok';`);
         await vctx.close();
 
         /* ═════ 4. Dans l'app ═════ */
+        const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+        await ctx.addInitScript(() => { try { localStorage.setItem('genealogie-edittools-tab', 'website'); } catch (_) {} });
+        const pg = await ctx.newPage(); const errors = [];
+        pg.on('pageerror', e => errors.push('pageerror ' + e.message)); pg.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text())) errors.push('console ' + m.text()); });
+        pg.on('dialog', dl => { errors.push('alert ' + dl.message()); dl.dismiss(); });
+        await pg.goto(base, { waitUntil: 'domcontentloaded', timeout: 120000 }); await pg.waitForFunction(() => window.LCNDA_APP?.setModule && window.LCNDA_EXT?.siteWeb && window.LCNDA_EXT?.siteAvb && window.LCNDA_APP.state.csrf, null, { timeout: 120000 });
         await pg.evaluate(id => window.LCNDA_EXT.siteWeb.open({ id }), id); await pg.waitForSelector('dialog.sw-dlg[open] [data-sw-cmd="avb-audit"]', { timeout: 30000 });
         await pg.evaluate(() => { const ed = window.LCNDA_EXT.siteWeb.current; ed.site.pages[0].html += '<img src="media/ferme-durand.jpg"><h4>Trop bas</h4>'; ed.afterRestore(); ed.changed(true); });
         await pg.click('dialog.sw-dlg[open] [data-sw-cmd="avb-audit"]'); await pg.waitForSelector('dialog[open] [data-avb-audit] [data-avb-fix]');
         const nb = await pg.locator('dialog[open] [data-avb-fix]').count(); ok(nb >= 2, `♿ audit : ${nb} point(s)`);
-        await pg.click('dialog[open] [data-avb-fix]:near(input[value="Ferme durand"])'); await pg.waitForTimeout(200);
+        ok(await pg.evaluate(() => { const li = [...document.querySelectorAll('dialog[open] [data-avb-audit] li')].find(x => x.querySelector('input')?.value === 'Ferme durand'); li?.querySelector('[data-avb-fix]').click(); return !!li; }), '♿ texte proposé d’après le nom du fichier'); await pg.waitForTimeout(200);
         ok(await pg.evaluate(() => /alt="Ferme durand"/.test(window.LCNDA_EXT.siteWeb.current.site.pages[0].html)), '♿ corriger : texte de l’image posé');
-        await pg.click('.toast [data-undo], .ui-toast [data-undo], [data-toast-undo]').catch(() => {});
-        await pg.waitForTimeout(200); ok(await pg.evaluate(() => !/alt="Ferme durand"/.test(window.LCNDA_EXT.siteWeb.current.site.pages[0].html)), '↶ Annuler défait la correction');
+        ok(await pg.evaluate(() => { const b = [...document.querySelectorAll('.toast, .ui-toast')].reverse().filter(x => /accessibilit/i.test(x.textContent)).map(x => [...x.querySelectorAll('button')].find(y => /Annuler/.test(y.textContent))).find(Boolean); b?.click(); return !!b; }), '« ↶ Annuler » proposé');
+        await pg.waitForTimeout(400); ok(await pg.evaluate(() => !/alt="Ferme durand"/.test(window.LCNDA_EXT.siteWeb.current.site.pages[0].html)), '↶ Annuler défait la correction');
         await pg.setViewportSize({ width: 390, height: 844 }); await pg.waitForTimeout(200);
         const fitA = await pg.$eval('dialog[open]:has([data-avb-audit])', d => ({ r: d.getBoundingClientRect().right, vw: innerWidth, sw: d.scrollWidth, cw: d.clientWidth })); ok(fitA.r <= fitA.vw + 1 && fitA.sw <= fitA.cw + 1, '♿ à 390 px : ' + JSON.stringify(fitA));
         await pg.keyboard.press('Escape'); await pg.waitForTimeout(150); await pg.setViewportSize({ width: 1440, height: 900 });
@@ -306,7 +317,7 @@ echo 'ok';`);
         await pg.setViewportSize({ width: 390, height: 844 }); await pg.waitForTimeout(150);
         for (const t of ['moteurs', 'langues', 'visiteurs', 'auteurs']) { await pg.click(`dialog[open] [data-avb-tab="${t}"]`); const o = await pg.$eval('dialog[open]:has([data-avb-tab])', d => ({ r: d.getBoundingClientRect().right, vw: innerWidth, sw: d.scrollWidth, cw: d.clientWidth })); ok(o.r <= o.vw + 1 && o.sw <= o.cw + 1, `🚀 ${t} à 390 px : ${JSON.stringify(o)}`); }
         await pg.click('dialog[open] [data-avb-tab="moteurs"]'); await pg.check('dialog[open] [name=findable][value="0"]'); ok(await pg.isHidden('dialog[open] [data-avb-findwarn]'), 'moteurs : la mise en garde suit le choix');
-        await pg.click('dialog[open] .modal-actions [type=submit], dialog[open] [data-h-submit]').catch(() => {}); await pg.waitForTimeout(200);
+        await pg.evaluate(() => document.querySelector('dialog[open]:has([data-avb-tab]) button[type=submit]')?.click()); await pg.waitForTimeout(300);
         ok(await pg.evaluate(() => window.LCNDA_EXT.siteWeb.current.site.avb?.seo?.findable === false), 'réglage gardé dans le site (avec ↶)');
         await pg.setViewportSize({ width: 1440, height: 900 }); await pg.keyboard.press('Escape').catch(() => {});
         await pg.evaluate(() => window.LCNDA_EXT.siteWeb.current.save()); await pg.waitForTimeout(300);

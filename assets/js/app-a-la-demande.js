@@ -17,6 +17,7 @@
  *   - inattendues2b : 💡 idées inattendues 2 (lot b), demandées par app-inattendues-2b.js à la première ouverture d'une de ses pages.
  *   - inattendues3 : 💡 idées inattendues 3, demandées par app-inattendues3.js à la première ouverture d'une de ses pages ou cartes.
  *   - inattendues2a : 💡 idées inattendues 2 (lot a), demandées par app-inattendues-2a.js à la première ouverture d'une de ses pages (ou au réveil, à l'écran de veille).
+ *   - donneesOuvertesPlus : 🧭 Données ouvertes en plus (calcul et écrans), demandés par app-donnees-ouvertes-plus.js (fiche, village, listes, réglages).
  *   - etalonnage : 🎨 Étalonnage pro (forme d'onde, une seule couleur, étapes, LOG, couleurs passées, rendu film, LUT…), demandé par heritage-studio-av.js à l'ouverture d'un montage.
  *
  *  ⚠️ Un fichier d'un groupe modifié : incrémenter son ?v= ICI (plus dans index.php).
@@ -74,7 +75,9 @@
         // 💡 Idées inattendues 2 (lot a) : vidéothèque, liseuse, répondeur, wiki, roman, messages, mbox, signets, réveil, écran de veille (app-inattendues-2a.js : ensure())
         inattendues2a: ['app-inattendues-2a-core.js?v=1', 'heritage-inattendues-2a.js?v=1', 'heritage-inattendues-2a-b.js?v=1'],
         // 🎨 Étalonnage pro du montage vidéo : les calculs et l'écran, à la première ouverture d'un montage (heritage-studio-av.js : openVideo, recordMontage)
-        etalonnage: ['app-etalonnage-engine.js?v=1', 'heritage-etalonnage-pro.js?v=1']
+        etalonnage: ['app-etalonnage-engine.js?v=1', 'heritage-etalonnage-pro.js?v=1'],
+        // 🧭 Données ouvertes en plus : le calcul et les écrans (app-donnees-ouvertes-plus.js : ensure())
+        donneesOuvertesPlus: ['app-donnees-ouvertes-plus-core.js?v=1', 'heritage-donnees-ouvertes-plus.js?v=1']
     };
     var base = (function () { var s = document.currentScript && document.currentScript.src; return s ? s.replace(/[^/]*$/, '') : 'assets/js/'; })();
     var files = {}, groups = {};

@@ -73,6 +73,37 @@
             el('div', {class: 'fs-rv-row'}, [who, el('span', {id: 'fs-rv-n', class: 'fs-muted'}), el('button', {type: 'button', class: 'fs-btn', onclick: sendBack, text: '⤓ Renvoyer mes remarques'})])]);
     }
 
+    /* ─── 💬 commentaires permis (lib/famille_commente.php) : un mot ou une réaction par page, gardés dans ce navigateur, puis renvoyés dans un fichier ─── */
+    var CM = D.comments || null, CKEY = CM ? 'lcnda-commentaires-' + CM.t : '', said = {}, cfrom = '';
+    if (CM) { try { var s1 = JSON.parse((store() && store().getItem(CKEY)) || 'null'); if (s1 && typeof s1 === 'object') { said = s1.a || {}; cfrom = String(s1.from || '').slice(0, 80); } } catch (e) {} }
+    function ckeep() { try { var s = store(); if (s) s.setItem(CKEY, JSON.stringify({a: said, from: cfrom})); } catch (e) {} }
+    function cList() { var out = []; Object.keys(said).forEach(function (k) { var x = said[k] || {}; if (x.e) out.push({r: k, e: x.e}); if (String(x.c || '').trim()) out.push({r: k, c: String(x.c).trim()}); }); return out; }
+    function cCount(warn) { var c = document.getElementById('fs-cm-n'); if (!c) return; var n = cList().length; c.className = warn && !n ? 'fs-rv-warn' : 'fs-muted'; c.textContent = n ? plural(n, 'commentaire') + ' (dans ce navigateur, pas encore envoyé' + (n > 1 ? 's' : '') + ')' : warn ? 'Écris d’abord un mot sous une fiche ou une photo.' : 'Aucun commentaire pour l’instant'; }
+    function commentBox(key, label) {
+        if (!CM || !key) return null;
+        var x = said[key] || {}, ta = el('textarea', {class: 'fs-rv-c', rows: 2, maxlength: 2000, placeholder: 'Un souvenir, une précision…', 'aria-label': label});
+        ta.value = x.c || '';
+        ta.addEventListener('input', function () { var cur = said[key] || {}; cur.c = ta.value.slice(0, 2000); said[key] = cur; ckeep(); cCount(); });
+        var btns = Object.keys(CM.e || {}).map(function (k) { return el('button', {type: 'button', class: 'fs-rv-b is-ok', 'data-cm': k, text: CM.e[k], onclick: function () { var cur = said[key] || {}; cur.e = cur.e === k ? '' : k; said[key] = cur; ckeep(); paint(); cCount(); }}); });
+        function paint() { btns.forEach(function (b) { b.setAttribute('aria-pressed', (said[key] || {}).e === b.getAttribute('data-cm') ? 'true' : 'false'); }); }
+        paint();
+        return el('div', {class: 'fs-rv fs-cm'}, [el('b', {class: 'fs-cm-t', text: '💬 ' + label})].concat(btns, [ta]));
+    }
+    function commentSend() {
+        var list = cList(); if (!list.length) { cCount(true); return; }
+        var d = new Date(), iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        var blob = new Blob([JSON.stringify({format: 'lcnda-commentaires', v: 1, token: CM.t, from: cfrom, date: iso, items: list}, null, 1)], {type: 'application/json'});
+        var a = el('a', {href: URL.createObjectURL(blob), download: 'commentaires-' + (fold(cfrom || 'famille').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'famille') + '.json'});
+        document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    }
+    function commentBar() {
+        if (!CM) return null;
+        var who = el('input', {type: 'text', maxlength: 80, placeholder: 'Ton prénom', 'aria-label': 'Ton prénom', value: cfrom});
+        who.addEventListener('input', function () { cfrom = who.value.trim(); ckeep(); });
+        return el('section', {class: 'fs-rv-bar fs-cm-bar', 'aria-label': 'Commentaires'}, [el('p', {}, [el('b', {text: '💬 Tu peux commenter'}), ' — écris un mot sous une fiche, une photo ou un document. Rien ne part tout seul : quand tu as fini, clique sur « ⤓ Renvoyer mes commentaires » et envoie le petit fichier à la personne qui tient l’arbre.']),
+            el('div', {class: 'fs-rv-row'}, [who, el('span', {id: 'fs-cm-n', class: 'fs-muted'}), el('button', {type: 'button', class: 'fs-btn', onclick: commentSend, text: '⤓ Renvoyer mes commentaires'})])]);
+    }
+
     function avatar(p, size) {
         var m = p && p.ph !== undefined && media[p.ph] && !media[p.ph].gone ? media[p.ph] : null;
         var box = el('span', {class: 'fs-av fs-av-' + (p && p.s || 'u') + (size ? ' is-' + size : ''), 'aria-hidden': 'true'});
@@ -98,8 +129,9 @@
         app.appendChild(el('header', {class: 'fs-top'}, [el('div', {class: 'fs-brand'}, [el('h1', {text: D.title || 'L’arbre de la famille'}),
             el('p', {text: 'Copie en lecture seule du ' + frDate(D.made) + ' · ' + plural(people.length, 'personne')})]), el('div', {class: 'fs-search'}, [search]), nav]));
         var bar = reviewBar(); if (bar) app.appendChild(bar);
+        var cbar = commentBar(); if (cbar) app.appendChild(cbar);
         app.appendChild(el('main', {class: 'fs-main', id: 'fs-main'}, [main]));
-        counter();
+        counter(); cCount();
         app.appendChild(el('footer', {class: 'fs-foot'}, [el('p', {text: 'Cette copie ne peut pas être modifiée. ' + (D.living === 'first' ? 'Les personnes vivantes n’y apparaissent que par leur prénom' : 'Les personnes vivantes n’y figurent pas') + ', ni les fiches confidentielles. Fait avec LCNDA — Le Carnet numérique des ancêtres.'})]));
         return search;
     }
@@ -172,6 +204,7 @@
         if (ph.length) kids.push(section('📷 Photos', [gallery(ph)]));
         if (docs.length) kids.push(section('📄 Documents', [gallery(docs)]));
         if ((p.no || []).length) kids.push(section('📝 Notes', p.no.map(function (t) { return el('p', {class: 'fs-note', text: t}); })));
+        if (!p.lv && CM && p.ck) kids.push(section('💬 Commentaires', [commentBox(p.ck, 'Ton commentaire sur cette fiche')]));
         shell(el('article', {class: 'fs-person'}, kids), 'person');
         document.title = name(p) + ' — ' + (D.title || 'Arbre');
     }
@@ -183,15 +216,16 @@
     }
     function lightbox(list, cur) {
         var i = Math.max(0, list.indexOf(cur));
-        var img = el('img', {alt: ''}), cap = el('p', {}), tr = el('p', {class: 'fs-note'});
+        var img = el('img', {alt: ''}), cap = el('p', {}), tr = el('p', {class: 'fs-note'}), cbox = el('div', {class: 'fs-cm-box'});
         var close = function () { box.remove(); document.removeEventListener('keydown', key); };
-        var show = function () { var m = list[i]; img.src = m.f; img.alt = m.t; cap.textContent = m.t + (m.y ? ' · ' + m.y : '') + (m.c ? ' · ' + m.c : ''); tr.textContent = m.tr || ''; tr.hidden = !m.tr; };
+        var show = function () { var m = list[i]; img.src = m.f; img.alt = m.t; cap.textContent = m.t + (m.y ? ' · ' + m.y : '') + (m.c ? ' · ' + m.c : ''); tr.textContent = m.tr || ''; tr.hidden = !m.tr;
+            cbox.textContent = ''; [commentBox(m.ck, m.k === 'doc' ? 'Ton commentaire sur ce document' : 'Ton commentaire sur cette photo'), commentBox(m.tk, 'Ton commentaire sur la transcription')].forEach(function (b) { if (b) cbox.appendChild(b); }); };
         var step = function (d) { i = (i + d + list.length) % list.length; show(); };
-        var key = function (e) { if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); };
+        var key = function (e) { if (e.key === 'Escape') close(); if (e.target && e.target.tagName === 'TEXTAREA') return; if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); };
         var box = el('div', {class: 'fs-lightbox', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Image en grand', onclick: function (e) { if (e.target === box) close(); }}, [
             el('button', {type: 'button', class: 'fs-x', 'aria-label': 'Fermer', onclick: close, text: '×'}),
             list.length > 1 ? el('button', {type: 'button', class: 'fs-prev', 'aria-label': 'Image précédente', onclick: function () { step(-1); }, text: '‹'}) : null,
-            el('figure', {}, [img, el('figcaption', {}, [cap, tr])]),
+            el('figure', {}, [img, el('figcaption', {}, [cap, tr, cbox])]),
             list.length > 1 ? el('button', {type: 'button', class: 'fs-next', 'aria-label': 'Image suivante', onclick: function () { step(1); }, text: '›'}) : null]);
         document.body.appendChild(box); document.addEventListener('keydown', key); show(); box.querySelector('.fs-x').focus();
     }

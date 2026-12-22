@@ -1,0 +1,164 @@
+# 🧭 Données ouvertes en plus (docs/design/donnees-ouvertes-plus.html) : refaire les paquets, puis les enregistrer dans la branche lancée.
+#  - 👑 dop-regnes           : régimes de la France, États anciens et souverains depuis 1500 (Wikidata, CC0)
+#  - 🌪️ dop-tempetes         : grandes tempêtes en Europe depuis 1500 (Wikidata, CC0)
+#  - 🗣️ dop-noms-regionaux   : noms des communes en langues régionales (Wikidata, CC0)
+#  - 📚 dop-livres           : catalogue des livres libres (Wikisource via Wikidata, CC0 ; Standard Ebooks, CC0 — API REST de GitHub)
+#  - 🚂 dop-sncf-lignes      : lignes du réseau ferré et leur statut (SNCF Réseau, ODbL ; trouvé par l'API de data.gouv.fr)
+#  - 🧑‍🏭 dop-hisco            : intitulés de métiers et codes HISCO (Dataverse de l'IISH et DataverseNL) — SEULEMENT si la licence
+#                              lue dans la notice est CC0, CC BY ou CC BY-SA ; sinon rien n'est écrit (l'app garde le lien)
+#  - 🏠 ty-bdnb_d<dép.>      : BDNB (CSTB, Licence Ouverte 2.0), un pack par département → version GitHub « donnees-ouvertes-plus-bdnb »
+#                              (grands packs, lot Y, installés à la demande ; jamais dans la branche)
+#  Les gares fermées (th-osm-gares, OSM ODbL) : .github/workflows/osm-france.yml, lot H (extrait Geofabrik, sans Overpass).
+# Chaque script relit la licence de sa source et s'arrête si elle n'est plus ouverte. Puis le sommaire assets/data/manifest.json.
+#
+# Lancer : onglet « Actions » → « Données ouvertes en plus » → « Run workflow » (choisir ce qu'on refait).
+
+name: Données ouvertes en plus
+
+on:
+  workflow_dispatch:
+    inputs:
+      quoi:
+        description: 'tout (sans la BDNB), regnes, tempetes, noms, livres, sncf, hisco, ou bdnb'
+        required: false
+        default: 'tout'
+      departements:
+        description: 'bdnb seulement : départements (ex. « 15 19 29 2A ») ; vide = tous'
+        required: false
+        default: ''
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/donnees-ouvertes-plus.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: donnees-ouvertes-plus
+  cancel-in-progress: false
+
+jobs:
+  petits:
+    # le « push » sert seulement à faire connaître ce travail à GitHub : il ne fabrique rien
+    if: github.event_name != 'push' && github.event.inputs.quoi != 'bdnb'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      QUOI: ${{ github.event.inputs.quoi || 'tout' }}
+      DOP_WDQS_GAP: '20'
+      DOP_GITHUB_TOKEN: ${{ github.token }}
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Ce qui est demandé
+        run: |
+          case " tout regnes tempetes noms livres sncf hisco " in *" $QUOI "*) echo "on refait : $QUOI";; *) echo "::error::inconnu : $QUOI"; exit 1;; esac
+      - name: Dossier de travail
+        run: echo "DOP_RAW=$RUNNER_TEMP/dop-cache" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: "Préférer IPv4 (pas d’IPv6 sur la machine GitHub, « Network is unreachable »)"
+        run: echo 'precedence ::ffff:0:0/96 100' | sudo tee -a /etc/gai.conf
+      - name: Reprendre les réponses déjà téléchargées
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.DOP_RAW }}
+          key: dop-${{ github.run_id }}
+          restore-keys: dop-
+      - name: "👑 Régimes et souverains (Wikidata, CC0)"
+        if: env.QUOI == 'tout' || env.QUOI == 'regnes'
+        continue-on-error: ${{ env.QUOI == 'tout' }}
+        run: python3 -I scripts/donnees-ouvertes-plus/build_regnes.py assets/data
+      - name: "🌪️ Grandes tempêtes (Wikidata, CC0)"
+        if: env.QUOI == 'tout' || env.QUOI == 'tempetes'
+        continue-on-error: ${{ env.QUOI == 'tout' }}
+        run: python3 -I scripts/donnees-ouvertes-plus/build_tempetes.py assets/data
+      - name: "🗣️ Noms en langues régionales (Wikidata, CC0)"
+        if: env.QUOI == 'tout' || env.QUOI == 'noms'
+        continue-on-error: ${{ env.QUOI == 'tout' }}
+        run: python3 -I scripts/donnees-ouvertes-plus/build_noms_regionaux.py assets/data
+      - name: "📚 Livres libres (Wikisource, Standard Ebooks)"
+        if: env.QUOI == 'tout' || env.QUOI == 'livres'
+        continue-on-error: ${{ env.QUOI == 'tout' }}
+        run: python3 -I scripts/donnees-ouvertes-plus/build_livres.py assets/data
+      - name: "🚂 Lignes par statut (SNCF Réseau, ODbL)"
+        if: env.QUOI == 'tout' || env.QUOI == 'sncf'
+        continue-on-error: ${{ env.QUOI == 'tout' }}
+        run: python3 -I scripts/donnees-ouvertes-plus/build_sncf.py assets/data
+      - name: "🧑‍🏭 HISCO (seulement si la licence est ouverte)"
+        if: env.QUOI == 'tout' || env.QUOI == 'hisco'
+        continue-on-error: true
+        run: python3 -I scripts/donnees-ouvertes-plus/build_hisco.py assets/data
+      - name: Garder les réponses pour la prochaine fois
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.DOP_RAW }}
+          key: dop-${{ github.run_id }}
+      - name: Sommaire des données
+        run: node scripts/donnees-manifest.js
+      - name: Enregistrer dans la branche
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/data/dop-*.json.gz assets/data/manifest.json
+          git diff --cached --quiet && { echo "rien de neuf"; exit 0; }
+          git commit -m "Données ouvertes en plus : paquets refaits sur GitHub (Wikidata CC0, SNCF Réseau ODbL, Standard Ebooks CC0, HISCO selon sa licence)"
+          ok=
+          for i in 1 2 3 4 5; do
+            if ! git pull --rebase origin "$GITHUB_REF_NAME"; then
+              git checkout --ours assets/data/manifest.json && node scripts/donnees-manifest.js \
+                && git add assets/data/manifest.json && GIT_EDITOR=true git rebase --continue || { git rebase --abort; sleep 15; continue; }
+            fi
+            git push origin "HEAD:$GITHUB_REF_NAME" && { ok=1; break; }; sleep 15
+          done
+          [ -n "$ok" ] || { echo "::error::pas enregistré dans la branche"; exit 1; }
+
+  bdnb:
+    if: github.event_name != 'push' && github.event.inputs.quoi == 'bdnb'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      DEPS: ${{ github.event.inputs.departements }}
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Les départements demandés
+        run: |
+          case "$DEPS" in *[!0-9ABab\ ]*) echo "::error::départements refusés : $DEPS"; exit 1;; esac
+          echo "départements : ${DEPS:-tous}"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: "Préférer IPv4 (pas d’IPv6 sur la machine GitHub, « Network is unreachable »)"
+        run: echo 'precedence ::ffff:0:0/96 100' | sudo tee -a /etc/gai.conf
+      - name: Faire de la place sur le disque (l'export France de la BDNB pèse ≈ 40 Go compressé ; il est lu en flux)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h "$RUNNER_TEMP"
+      - name: "🏠 BDNB (CSTB, Licence Ouverte 2.0) : un pack par département"
+        timeout-minutes: 330
+        run: python3 -I scripts/donnees-ouvertes-plus/build_bdnb.py gp-sortie "$RUNNER_TEMP/bdnb" $DEPS
+      - name: "📦 Dans la version « donnees-ouvertes-plus-bdnb » (installés à la demande ; rien dans la branche)"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          ls -l gp-sortie/ty-*.json.gz 2>/dev/null || { echo "aucun pack fabriqué : rien à publier"; exit 1; }
+          R=donnees-ouvertes-plus-bdnb
+          mkdir -p gp-final
+          gh release download $R --repo "$GITHUB_REPOSITORY" --dir gp-final --pattern 'telech-y-manifest.json' 2>/dev/null || echo "pas encore de version"
+          LCNDA_GP_SRC=gp-sortie node scripts/grands-packs.js y gp-final
+          gh release view $R --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create $R --repo "$GITHUB_REPOSITORY" --title "Âge des maisons — BDNB par département (lot Y)" --prerelease \
+              --notes "Packs installés à la demande par l'app (🏠 Âge des maisons, ou Réglages → 🗂 Données). Source : CSTB, Base de données nationale des bâtiments (BDNB), Licence Ouverte 2.0 (data.gouv.fr)."
+          if ls gp-final/*.json.gz >/dev/null 2>&1; then gh release upload $R --repo "$GITHUB_REPOSITORY" --clobber gp-final/*.json.gz; fi
+          gh release upload $R --repo "$GITHUB_REPOSITORY" --clobber gp-final/telech-y-manifest.json
+          cat gp-final/telech-y-manifest.json

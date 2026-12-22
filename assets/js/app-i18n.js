@@ -220,7 +220,7 @@
         const a = dict[c[0]], b = dict[c[1]];
         return a == null && b == null ? null : `${typeof a === 'string' ? a : c[0]} · ${typeof b === 'string' ? b : c[1]}`;
     }
-    /* 🇫🇷 L'accord en français : « {n} personnes » avec n = 0 ou 1 → « 1 personne » (et les mots accordés qui suivent : « 1 personne
+    /* 🇫🇷 L'accord en français : « {n} personnes » avec n = 1 → « 1 personne » (et les mots accordés qui suivent : « 1 personne
      * vivante », « 1 personne est… »). Seulement pour un nom connu juste après un nombre {x} ; un texte déjà écrit au singulier ne
      * bouge pas. Même règle côté serveur : lib/i18n.php (i18n_fr_agree). */
     const FR_SING = Object.freeze(Object.fromEntries(('personnes:personne enfants:enfant ancêtres:ancêtre fiches:fiche générations:génération vivants:vivant vivantes:vivante '
@@ -250,7 +250,7 @@
         if (!vars || typeof s !== 'string' || s.indexOf('{') < 0) return s;
         return s.replace(/\{([a-z_][a-z0-9_]*)\}([ \u00a0\u202f])([\p{L}’'-]+)((?:[ \u00a0][\p{L}’'-]+){0,4})/giu, (m, k, sp, noun, rest) => {
             const one = FR_SING[noun]; if (!one || !Object.prototype.hasOwnProperty.call(vars, k)) return m;
-            const n = FR_NUM(vars[k]); if (!Number.isFinite(n) || Math.abs(n) >= 2) return m;
+            const n = FR_NUM(vars[k]); if (!Number.isFinite(n) || Math.abs(n) < 1 || Math.abs(n) >= 2) return m; // 1 seulement (« 0 fiches » reste comme l’app l’écrit)
             let stop = false;
             const after = rest.replace(/([ \u00a0])([\p{L}’'-]+)/gu, (w, sp2, word) => { if (stop) return w; const a = FR_AGREE[word]; if (a == null) { stop = true; return w; } return sp2 + a; });
             return `{${k}}${sp}${one}${after}`;

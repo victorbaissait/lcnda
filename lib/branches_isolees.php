@@ -80,7 +80,6 @@ function bis_origins(PDO $pdo): array
 /** GET isoles_list */
 function bis_list(PDO $pdo, bool $withIds = false): array
 {
-    bis_schema($pdo);
     $t0 = microtime(true);
     $comp = bis_components($pdo);
     $total = array_sum(array_map('count', $comp));
@@ -91,7 +90,7 @@ function bis_list(PDO $pdo, bool $withIds = false): array
         $mainRep = array_key_first($comp); foreach ($comp as $rep => $m) { if (count($m) > count($comp[$mainRep])) { $mainRep = $rep; } }
     }
     $ignored = [];
-    foreach ($pdo->query('SELECT gkey, size, label, created_at FROM isoles_ignored') as $r) { $ignored[(string) $r['gkey']] = $r; }
+    if (db_table_exists($pdo, 'isoles_ignored')) { foreach ($pdo->query('SELECT gkey, size, label, created_at FROM isoles_ignored') as $r) { $ignored[(string) $r['gkey']] = $r; } } // 🔒 une lecture ne crée rien (la table naît au premier « ignorer »)
     $origins = bis_origins($pdo);
     $groups = []; $alone = [];
     foreach ($comp as $rep => $members) {

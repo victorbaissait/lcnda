@@ -56,6 +56,7 @@ const LAN_GUEST_WRITES = ['glock_unlock', 'glock_lock_now', 'glock_touch', 'save
 const LAN_GUEST_BLOCKED_READS = ['access_log', 'access_log_csv', 'autobackup_close', 'autobackup_tick', 'autobackup_check', 'lan_note', 'database_profiles',
     'export_sqlite', 'export_full_backup', 'website_live', 'website_live_rev', 'desk_widget_page', 'desk_widget_file',
     'inbox_list', 'inbox_count', 'inbox_file', 'inbox_settings', // 📥 À trier : seulement sur l'ordinateur principal (lib/telephone_wifi.php)
+    'fc_comments', 'fc_news_sheet', // 💬 🗞️ les commentaires des proches et la feuille « Quoi de neuf » (lib/famille_commente.php)
     'fc_state', 'fc_props', 'fc_journal', 'fc_count', 'fc_prop_file', 'fc_publish_preview', 'fc_publish_export']; // 👪 site familial : comptes, file, journal (lib/comptes_famille.php)
 
 function lan_refuse(int $status, string $error, array $extra = []): bool

@@ -21,11 +21,27 @@ Les installateurs sont publiés dans la page **Releases** de ce dépôt :
 |---|---|---|
 | macOS (Apple Silicon ou Intel) | `LCNDA-…-mac-arm64.dmg` / `…-mac-x64.dmg` | macOS 13 Ventura |
 | Windows (PC x64, et Windows 11 ARM) | `LCNDA-…-windows-x64.exe` | Windows 10 |
+| Windows, version portable (clé USB, sans installation) | `LCNDA-…-windows-x64-portable.exe` | Windows 10 |
 | Linux (x64 ou ARM) | `LCNDA-…-linux-….AppImage` ou `.deb` | distribution récente |
 
 Les versions actuelles ne sont pas encore signées : au premier lancement, macOS demande de l'autoriser dans
 *Réglages Système → Confidentialité et sécurité → Ouvrir quand même*, et Windows affiche « Windows a protégé votre
 ordinateur » (*Informations complémentaires → Exécuter quand même*).
+
+**Version portable (Windows)** : un seul `.exe`, rien à installer. Posé sur une clé USB avec, à côté, un fichier
+`portable.txt` (ou un dossier vide `LCNDA-donnees`), il range toutes les données (base, médias, réglages) dans
+`LCNDA-donnees`, sur la clé. Sans ce fichier, ou si la clé est en lecture seule, les données vont dans le dossier habituel
+de l'ordinateur et l'app le dit (Réglages → 🕊 Transmettre ma généalogie → « 💾 Préparer une clé USB »). Elle démarre un peu
+plus lentement (elle se décompresse à chaque lancement) ; elle embarque le même PHP et le même composant Microsoft Visual C++
+que l'installateur (proposé au lancement s'il manque, droits d'administrateur nécessaires). Mac et Linux : copier le `.app` ou
+l'`.AppImage` sur la clé, avec le même `portable.txt`.
+
+**PDF/A pour l'archivage** : dans la fenêtre « Imprimer » de l'app de bureau, « 🗄 PDF/A pour l'archivage » reprend le PDF
+balisé de Chromium (`electron/pdfa.js`) pour viser PDF/A-2b : métadonnées XMP `pdfaid:part=2`/`conformance=B` identiques
+au dictionnaire d'informations, OutputIntent sRGB (profil ICC fabriqué par l'app, sans fichier d'un tiers), `/ID`, ni
+JavaScript ni action interdite ni fichier joint, annotations imprimables ; polices intégrées par Chromium (celles de l'app
+sont sous licence SIL OFL). L'app vérifie ensuite le fichier elle-même (« vérifié par l'app, pas par un validateur
+officiel ») ; `tests/test-pdfa.js` le fait aussi valider par veraPDF quand il est disponible (`LCNDA_VERAPDF_CP`).
 
 ## GEDCOM : échanger son arbre avec les autres logiciels
 

@@ -45,7 +45,7 @@ const read = f => fs.readFileSync(path.join(appRoot, f), 'utf8');
         const q = E.qualFromPick(40, 110, 220);
         assert.ok(E.matteOf(q, 40 / 255, 110 / 255, 220 / 255) > 0.99, 'la couleur cliquée'); assert.ok(E.matteOf(q, 50 / 255, 120 / 255, 210 / 255) > 0.8, 'une voisine');
         assert.ok(E.matteOf(q, 0.9, 0.2, 0.1) < 0.01, 'le rouge, non'); assert.ok(E.matteOf(q, 0.5, 0.5, 0.5) < 0.05, 'le gris, non');
-        const wide = E.qualClean({ ...q, ht: 120, st: 1, lt: 1 }); const sk = [224 / 255, 172 / 255, 138 / 255];
+        const wide = E.qualClean({ ...q, ht: 180, st: 1, lt: 1 }); const sk = [224 / 255, 172 / 255, 138 / 255];
         assert.ok(E.matteOf(wide, ...sk) > 0.5, 'tolérance large : la peau est prise'); assert.ok(E.matteOf({ ...wide, skin: true }, ...sk) < 0.05, '… sauf si on la protège');
         const d = new Uint8ClampedArray([40, 110, 220, 255, 230, 30, 20, 255]); E.matteImage(d, q); assert.ok(d[0] > 250 && d[4] < 5, `matte ${[...d]}`);
         // la correction ne touche que la couleur choisie
@@ -56,7 +56,7 @@ const read = f => fs.readFileSync(path.join(appRoot, f), 'utf8');
     await t('5 〰️ courbes teinte → teinte, teinte → saturation, luminosité → saturation', () => {
         const o = [0, 0, 0], hsl = [0, 0, 0];
         const hh = E.nodeFn({ id: 'a', hh: [[120, 40]] }); hh(0.2, 0.8, 0.2, o); E.rgb2hsl(...o, hsl); assert.ok(hsl[0] > 150 && hsl[0] < 170, `vert → plus bleu : ${hsl[0]}`);
-        const hs = E.nodeFn({ id: 'a', hs: [[0, 0]] }); hs(0.9, 0.1, 0.1, o); assert.ok(Math.abs(o[0] - o[1]) < 0.02, 'le rouge désaturé'); hs(0.1, 0.1, 0.9, o); E.rgb2hsl(...o, hsl); assert.ok(hsl[1] > 0.5, 'le bleu garde sa saturation');
+        const hs = E.nodeFn({ id: 'a', hs: [[0, 0], [120, 1], [240, 1]] }); hs(0.9, 0.1, 0.1, o); assert.ok(Math.abs(o[0] - o[1]) < 0.02, 'le rouge désaturé'); hs(0.1, 0.1, 0.9, o); E.rgb2hsl(...o, hsl); assert.ok(hsl[1] > 0.5, 'le bleu garde sa saturation');
         const ls = E.nodeFn({ id: 'a', ls: [[0, 0], [0.4, 1]] }); ls(0.2, 0.05, 0.05, o); E.rgb2hsl(...o, hsl); assert.ok(hsl[1] < 0.35, `ombre désaturée ${hsl[1]}`); ls(0.95, 0.6, 0.6, o); E.rgb2hsl(...o, hsl); assert.ok(hsl[1] > 0.7, 'claire : gardée');
         const t1 = E.hcTable('hh', [[0, 30], [180, -30]]); assert.equal(t1.length, 360); assert.ok(Math.abs(t1[0] - 30) < 1e-6 && Math.abs(t1[180] + 30) < 1e-6 && Math.abs(t1[90]) < 1e-3 && Math.abs(t1[270]) < 1e-3, 'circulaire, sans bosse');
         assert.equal(E.hcClean('hs', [[10, 1], [200, 1]]), null, 'à plat : rien');

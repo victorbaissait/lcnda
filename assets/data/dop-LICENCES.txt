@@ -1,0 +1,76 @@
+Données « 🧭 Données ouvertes en plus » (assets/js/heritage-donnees-ouvertes-plus.js, lib/donnees_ouvertes_plus.php)
+==================================================================================================================
+
+Maquette validée : docs/design/donnees-ouvertes-plus.html (9 sources). Licences lues le 22/12/2026 sur la page officielle de
+chaque source ; les scripts de fabrication (scripts/donnees-ouvertes-plus/) relisent la licence à CHAQUE fabrication et
+s'arrêtent si elle n'est plus ouverte. Paquets fabriqués sur GitHub (.github/workflows/donnees-ouvertes-plus.yml), jamais
+dans l'app. Aucune page « grattée », pas d'Overpass : services de requêtes et API officiels, fichiers déposés par les
+producteurs, avec un nom d'outil descriptif (User-Agent). Dans l'app, chaque ligne affichée cite sa source avec un lien ↗.
+
+
+1. dop-regnes.json.gz — 👑 « Qui gouvernait ? » (régimes de la France, États anciens, souverains depuis 1500)
+---------------------------------------------------------------------------------------------------------
+Source : Wikidata (service de requêtes query.wikidata.org) — https://www.wikidata.org/
+Licence : CC0 1.0 — « All structured data from the main, Property, Lexeme, and EntitySchema namespaces is available under
+the Creative Commons CC0 License » (https://www.wikidata.org/wiki/Wikidata:Copyright).
+Faits seulement : noms, fonctions, dates. Complète dp-pouvoir.json.gz (scripts/droit-pouvoir, aussi Wikidata CC0).
+
+2. dop-tempetes.json.gz — 🌪️ Grandes tempêtes en Europe depuis 1500 (hors cyclones tropicaux : tj-cyclones)
+-----------------------------------------------------------------------------------------------------------
+Source : Wikidata (sous-classes de « tempête », Q81054) — licence CC0 1.0 (voir 1).
+Les articles de Wikipédia sont des liens, jamais recopiés.
+En lien seulement : XWS (catalogue scientifique des tempêtes d'Europe) et les tempêtes de Météo-France (licence illisible).
+
+3. dop-noms-regionaux.json.gz — 🗣️ Noms des communes en langues régionales
+-------------------------------------------------------------------------
+Source : Wikidata (libellés br, oc, eu, ca, co, gsw, frp, pcd, wa, nrm, vls, lij, pms, de, it, rm ; P1448 ; P1705) — CC0 1.0.
+En lien seulement : KerOfis (Office public de la langue bretonne, https://www.fr.brezhoneg.bzh/) — aucune licence ouverte
+trouvée pour sa base.
+Dans l'app, sur un clic seulement (jamais pour un invité) : la même question à l'API de Wikidata pour une commune (CC0).
+
+4. dop-livres.json.gz — 📚 Livres libres (catalogue seulement, jamais les livres)
+--------------------------------------------------------------------------------
+a) Wikisource en français — textes du domaine public ; mise en forme des contributeurs sous CC BY-SA 4.0
+   (https://fr.wikisource.org/wiki/Wikisource:Droit_d%E2%80%99auteur). Liste tirée de Wikidata (CC0).
+   Le livre se télécharge sur un clic par l'export EPUB officiel de Wikisource (https://ws-export.wmcloud.org/ ; adresse
+   lue dans le code source de l'outil : ?lang=&page=&format=epub-3) ; les crédits sont dans le fichier EPUB.
+b) Standard Ebooks — CC0 1.0 Universal pour leur travail (LICENSE.md de chaque livre, relu à chaque fabrication) ;
+   textes du domaine public aux États-Unis. Liste tirée de l'API REST de GitHub (organisation « standardebooks »).
+   Le fichier se télécharge sur la page du livre (lien).
+Seulement les auteurs morts depuis plus de 70 ans (domaine public en France).
+
+5. dop-sncf-lignes.json.gz — 🚂 Lignes du réseau ferré national et leur statut
+----------------------------------------------------------------------------
+Source : SNCF Réseau, « Lignes par statut » — https://www.data.gouv.fr/datasets/lignes-par-statut
+Licence : Open Database License (ODbL 1.0) — « odc-odbl » sur data.gouv.fr (relue à chaque fabrication).
+La base produite reste sous ODbL 1.0 ; tracés simplifiés (≈ 150 m).
+th-osm-gares.json.gz — 🚉 Gares et haltes fermées : OpenStreetMap, ODbL 1.0, « © les contributeurs d'OpenStreetMap »
+(https://www.openstreetmap.org/copyright) ; extrait Geofabrik filtré par osmium (.github/workflows/osm-france.yml, lot H).
+Les voies disparues elles-mêmes : th-osm-traces.json.gz (déjà dans l'app, lot H).
+
+6. dop-hisco.json.gz — 🧑‍🏭 Métiers classés (HISCO)
+--------------------------------------------------
+Sources : dépôts Dataverse officiels — IISH « Files from HISCO database » (hdl:10622/JA9B8O) et HSN « Standardized,
+HISCO-coded and classified occupational titles » (doi:10.34894/TCFH8N).
+Licence : lue dans la notice Dataverse de chaque jeu à chaque fabrication ; un jeu n'est pris que sous CC0, CC BY ou
+CC BY-SA. Au 22/12/2026 elle n'a pas pu être lue depuis l'atelier : tant que le paquet n'existe pas, l'app donne
+seulement un lien vers History of Work (https://iisg.amsterdam/en/data/data-websites/history-of-work).
+Référence : Van Leeuwen, Maas et Miles, HISCO, Leuven University Press, 2002.
+
+7. ty-bdnb_d<département>.json.gz — 🏠 Âge des maisons (grands packs, lot Y, installés à la demande)
+--------------------------------------------------------------------------------------------------
+Source : CSTB, Base de données nationale des bâtiments (BDNB) —
+https://www.data.gouv.fr/datasets/base-de-donnees-nationale-des-batiments/ (fichiers « open data », pas l'API).
+Licence : Licence Ouverte / Open Licence 2.0 (Etalab) — « lov2 » sur data.gouv.fr (relue à chaque fabrication).
+L'année de construction vient surtout des fichiers fonciers : souvent une estimation ; l'app le dit.
+
+8. 🔊 Prononciation — Lingua Libre (sur Wikimedia Commons), dans l'app sur un clic seulement
+------------------------------------------------------------------------------------------
+Licence lue pour CHAQUE fichier (extmetadata de Commons) : seuls domaine public, CC0, CC BY et CC BY-SA sont joués ;
+le nom du locuteur, la licence et le lien vers la page du fichier sont affichés. Jamais pour un invité ni en consultation.
+
+9. 📰 Presse ancienne de 6 pays — liens seulement
+-----------------------------------------------
+digiPress (Bavière), Digi (Finlande), Nasjonalbiblioteket (Norvège), Svenska tidningar (Suède), Mediestream (Danemark),
+Kramerius (Tchéquie) : aucune adresse de recherche n'a pu être vérifiée dans leur documentation publique ; l'app ouvre le
+site et met la commune et la date dans le presse-papiers (registre : assets/js/app-sources-ouvertes-8-core.js).

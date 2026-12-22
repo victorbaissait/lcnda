@@ -50,7 +50,7 @@ const t = async (name, fn) => { try { if (before) await before(); await fn(); co
         p.on('console', m => { if (/Content Security Policy|Refused to/i.test(m.text())) csp.push(m.text()); });
         // pas de waitForFunction(eval) : la CSP de l'app interdit eval dans la page ; on interroge depuis Node
         const until = async (fn, arg, opts = {}) => { const t0 = Date.now(), ms = opts.timeout || 30000; for (;;) { if (await p.evaluate(fn, arg).catch(() => false)) return; if (Date.now() - t0 > ms) throw new Error('délai dépassé : ' + String(fn).slice(0, 120)); await p.waitForTimeout(100); } };
-        const resp = await p.goto(base);
+        const resp = await p.goto(base, { timeout: 180000 }); // machine chargée : la page peut mettre plus de 30 s
         await until(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.openMontageProject && window.LCNDA_EXT?.montagePro && window.LCNDA_EXT?.montageProEngine, null, { timeout: 30000 });
         await p.evaluate(id => window.LCNDA_EXT.openMontageProject(id), projId);
         await p.waitForSelector('[data-mt-canvas]'); await until(() => document.querySelector('dialog[open]')?.__montage?.eng);

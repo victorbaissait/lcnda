@@ -167,7 +167,7 @@ function website_avb_body_start(string $html, string $s): string
 }
 function website_avb_is_page(string $path, string $bytes): bool
 {
-    return (bool) preg_match('/\.(html|php)$/i', $path) && !preg_match('#^(lisez-moi\.html|images/|medias/)#i', $path) && stripos($bytes, '</head>') !== false;
+    return (bool) preg_match('/\.(html|php)$/i', $path) && !preg_match('#^(images/|medias/)#i', $path) && stripos($bytes, '</head>') !== false;
 }
 
 /* ═════════ 22 25 23 24 26 20 18 21 : ce qui part dans le site ═════════ */
@@ -175,7 +175,7 @@ function website_avb_extend(PDO $pdo, array $site, array &$files, array &$sum, c
 {
     if ($mode === 'inline') { return; } // l'aperçu dans l'app et la page seule : rien de tout cela
     $slugs = array_column($site['pages'], 'slug');
-    $v = website_avb_clean($site['avb'] ?? [], $_r, $slugs);
+    $_r = 0; $v = website_avb_clean($site['avb'] ?? [], $_r, $slugs);
     $main = in_array($site['settings']['lang'] ?? 'fr', SITE_AVB_LANGS, true) ? (string) $site['settings']['lang'] : 'fr';
     $S = ['tr' => 0, 'untranslated' => 0, 'langs' => $v['tr']['langs'], 'pwa' => false, 'noindex' => !$v['seo']['findable'], 'jsonld' => $v['seo']['findable'] && $v['seo']['jsonld'],
         'stats' => $v['stats']['on'], 'contact' => $v['contact']['on'], 'present' => $v['present']['on'], 'read' => $v['read'], 'authors' => 0, 'files' => []];
@@ -268,6 +268,10 @@ function website_avb_extend(PDO $pdo, array $site, array &$files, array &$sum, c
     foreach ($pages as $path) {
         $up = str_repeat('../', substr_count($path, '/'));
         $h = $files[$path];
+        if (preg_match('#^lisez-moi\.html$#i', $path)) { // le mode d'emploi du .zip : seulement « ne pas indexer »
+            if (!$v['seo']['findable'] && !preg_match('#<meta\s+name="robots"#i', $h)) { $files[$path] = website_avb_in_head($h, "<meta name=\"robots\" content=\"noindex, nofollow\">\n"); }
+            continue;
+        }
         $lang = preg_match('#<html\b[^>]*\blang="([a-z]{2})#i', $h, $mm) && in_array($mm[1], SITE_AVB_LANGS, true) ? $mm[1] : $main;
         if ($contactFile !== '' && $path !== $contactFile) { $h = website_avb_body_end($h, '<p class="lc-avb-pied"><a href="' . website_e($up . $contactFile) . '">' . website_e(website_avb_t($lang, 'contact')) . '</a></p>'); }
         // 23 📊 la mesure des visites : l'outil choisi, permis dans la CSP de la page, et dit
@@ -299,7 +303,7 @@ function website_avb_extend(PDO $pdo, array $site, array &$files, array &$sum, c
     }
     if ($runtime || $contactFile !== '' || $S['authors'] || $groups || ($v['stats']['on'] && !$hasLegal)) {
         $files['css/site-plus-lcnda.css'] = (string) @file_get_contents(APP_ROOT . '/assets/css/site-avance-visiteur.css');
-        if (!$runtime) { foreach ($pages as $path) { $files[$path] = website_avb_in_head($files[$path], '<link rel="stylesheet" href="' . website_e(str_repeat('../', substr_count($path, '/')) . 'css/site-plus-lcnda.css') . "\">\n"); } }
+        if (!$runtime) { foreach ($pages as $path) { if (preg_match('#^lisez-moi\.html$#i', $path)) { continue; } $files[$path] = website_avb_in_head($files[$path], '<link rel="stylesheet" href="' . website_e(str_repeat('../', substr_count($path, '/')) . 'css/site-plus-lcnda.css') . "\">\n"); } }
     }
     if ($runtime) { $files['js/site-plus-lcnda.js'] = (string) @file_get_contents(APP_ROOT . '/assets/js/site-avance-visiteur.js'); }
     // 21 robots.txt (le site familial complet a le sien, choisi dans sa fenêtre)

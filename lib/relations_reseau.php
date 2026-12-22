@@ -180,9 +180,10 @@ function rs_places(PDO $pdo, array $ids): array
 /** GET reseau_person : les relations d'une fiche (les siennes et celles des autres vers elle) */
 function rs_person(PDO $pdo, int $id): array
 {
-    rs_schema($pdo);
-    $st = $pdo->prepare('SELECT * FROM person_relations WHERE person_id=? OR other_id=? ORDER BY COALESCE(year_from, year_to, 9999), id');
-    $st->execute([$id, $id]); $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+    $rows = [];
+    if (db_table_exists($pdo, 'person_relations')) { // 🔒 une lecture ne crée rien (sans la table : aucune relation)
+        $st = $pdo->prepare('SELECT * FROM person_relations WHERE person_id=? OR other_id=? ORDER BY COALESCE(year_from, year_to, 9999), id');
+        $st->execute([$id, $id]); $rows = $st->fetchAll(PDO::FETCH_ASSOC); }
     $people = rs_people($pdo, array_merge([$id], array_column($rows, 'person_id'), array_column($rows, 'other_id')));
     $rows = array_values(array_filter($rows, static fn($r) => isset($people[(int) $r['person_id']]) && ($r['other_id'] === null || isset($people[(int) $r['other_id']])))); // fiche supprimée depuis
     $places = rs_places($pdo, array_column($rows, 'place_id'));
@@ -200,8 +201,7 @@ function rs_type_list(): array
 /** GET reseau_list : toutes les relations (Listes) — une ligne par relation, les deux noms */
 function rs_list(PDO $pdo): array
 {
-    rs_schema($pdo);
-    $rows = $pdo->query('SELECT * FROM person_relations ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+    $rows = db_table_exists($pdo, 'person_relations') ? $pdo->query('SELECT * FROM person_relations ORDER BY id')->fetchAll(PDO::FETCH_ASSOC) : []; // 🔒 une lecture ne crée rien
     $people = rs_people($pdo, array_merge(array_column($rows, 'person_id'), array_column($rows, 'other_id')));
     $rows = array_values(array_filter($rows, static fn($r) => isset($people[(int) $r['person_id']]) && ($r['other_id'] === null || isset($people[(int) $r['other_id']]))));
     $places = rs_places($pdo, array_column($rows, 'place_id'));
@@ -222,9 +222,8 @@ function rs_list(PDO $pdo): array
 /** GET reseau_among : les relations entre des fiches données (génogramme : liens affectifs) */
 function rs_among(PDO $pdo, string $ids): array
 {
-    rs_schema($pdo);
     $list = array_slice(array_values(array_unique(array_filter(array_map('intval', explode(',', $ids))))), 0, 2000);
-    if (count($list) < 2) { return ['links' => []]; }
+    if (count($list) < 2 || !db_table_exists($pdo, 'person_relations')) { return ['links' => []]; } // 🔒 une lecture ne crée rien
     $in = implode(',', $list);
     $out = [];
     foreach ($pdo->query("SELECT id, person_id, other_id, rel_type, rel_label FROM person_relations WHERE other_id IS NOT NULL AND person_id IN ($in) AND other_id IN ($in)") as $r) {

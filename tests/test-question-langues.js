@@ -498,7 +498,7 @@ echo "\n", json_encode($o, JSON_UNESCAPED_UNICODE);`));
                     await ctx.addInitScript(l => { try { if (!sessionStorage.getItem('i18n-test-set')) { localStorage.setItem('lcnda-langue', l); sessionStorage.setItem('i18n-test-set', '1'); } localStorage.setItem('genealogie-last-route', '#tableau-de-bord'); localStorage.setItem('genealogie-visite-guidee', JSON.stringify({never: true, done: true})); } catch (_) {} }, lang);
                     const p = await ctx.newPage();
                     p.on('pageerror', e => errors.push(`${lang} : ${e.message}`)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|favicon/.test(m.text())) errors.push(`${lang} : ${m.text()}`); });
-                    await p.goto(base);
+                    await p.goto(base, {timeout: 90000}); // machine chargée : l'app charge beaucoup de fichiers
                     await p.waitForFunction(l => window.LCNDA_APP?.state && window.LCNDA_EXT?.questionsPlus && window.LCNDA_EXT?.question && window.LCNDA_I18N?.lang === l, lang, {timeout: 30000});
                     // le menu Recherche : « Poser une question » traduit, et les 8 langues écrites chacune dans sa langue
                     await p.evaluate(() => { const st = window.LCNDA_APP.state; st.researchKind = 'text'; window.LCNDA_APP.setModule('recherche'); });
@@ -535,7 +535,7 @@ echo "\n", json_encode($o, JSON_UNESCAPED_UNICODE);`));
             await t('⌘K : les lexiques des 7 langues (vrais et faux positifs)', async () => {
                 const ctx = await browser.newContext(); const p = await ctx.newPage();
                 try {
-                await p.goto(base);
+                await p.goto(base, {timeout: 90000}); // machine chargée : l'app charge beaucoup de fichiers
                 await p.waitForFunction(() => window.LCNDA_EXT?.questionsPlus, null, {timeout: 30000});
                 const yes = ['Who was born in Lille before 1850?', 'the children of Petrus Mazaud', 'Wer wurde in Lyon geboren', 'Quali antenati erano fornai', 'los hijos de Juan', 'Kto urodził się w Lille', 'Welke voorouders waren bakkers', 'Quem nasceu em Lyon', 'born in 1850', 'the most common first names'];
                 const no = ['Jean Dupont', 'Combes', 'Van Dyke', 'Rue de la Paix', 'Who', 'Lille', 'Mazaud Lacombe'];

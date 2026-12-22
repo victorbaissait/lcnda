@@ -223,7 +223,7 @@ echo 'ok';`);
                 const ctx0 = await browser.newContext({viewport: vp, colorScheme: dark ? 'dark' : 'light', ...(headers ? {extraHTTPHeaders: headers} : {})});
                 const ctx = {close: async () => { await ctx0.close().catch(() => {}); await browser.close().catch(() => {}); }};
                 if (!headers) await ctx0.addCookies([{name: cookie.split('=')[0], value: cookie.split('=').slice(1).join('='), url: base}]);
-                const p = await ctx0.newPage();
+                const p = await ctx0.newPage(); p.setDefaultTimeout(90000); p.setDefaultNavigationTimeout(180000); // machine d’essai parfois très chargée
                 p.on('pageerror', e => errors.push('pageerror ' + e.message));
                 p.on('console', m => { if (m.type() === 'error' && !/net::|Failed to load resource|favicon/.test(m.text())) errors.push('console ' + m.text()); });
                 await p.addInitScript(() => { document.addEventListener('securitypolicyviolation', e => { (window.__csp = window.__csp || []).push(e.violatedDirective + ' ' + e.blockedURI); }); });

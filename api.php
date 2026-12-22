@@ -354,7 +354,7 @@ try {
         require_once __DIR__ . '/lib/telephone_wifi.php';
         tw_inbox_dispatch($pdo, (string) $action, $isWrite, $payload);
     }
-    if (in_array($action, ['fc_state', 'fc_props', 'fc_journal', 'fc_count', 'fc_prop_file', 'fc_publish_preview', 'fc_publish_export', 'fc_write'], true)) { // 👪 site familial : comptes, 📨 propositions, 📜 journal, 🌐 publier / relever (lib/comptes_famille.php)
+    if (in_array($action, ['fc_state', 'fc_props', 'fc_journal', 'fc_count', 'fc_prop_file', 'fc_comments', 'fc_news_sheet', 'fc_publish_preview', 'fc_publish_export', 'fc_write'], true)) { // 👪 site familial : comptes, 📨 propositions, 📜 journal, 🌐 publier / relever (lib/comptes_famille.php)
         require_once __DIR__ . '/lib/comptes_famille.php';
         fc_owner_dispatch($pdo, (string) $action, $isWrite, $payload);
     }

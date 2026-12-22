@@ -149,6 +149,7 @@ function website_publish_settings(PDO $pdo, array $d): array
         $dir = '/' . trim(preg_replace('#[^\w\-./]#u', '', (string) ($d['dir'] ?? '/')) ?? '', '/');
         if (str_contains($dir, '..')) { throw new LcndaBadInput('Dossier du site incorrect.'); }
         $old = is_array($c['sftp'] ?? null) ? $c['sftp'] : [];
+        if (($old['host'] ?? '') !== $host || (int) ($old['port'] ?? 22) !== (max(1, min(65535, safe_int($d['port'] ?? 22) ?: 22)))) { unset($old['hostkey'], $old['hostkey_type']); } // un autre serveur : sa clé à lui
         $hk = trim((string) ($d['hostkey'] ?? ''));
         if ($hk !== '') {
             if (!preg_match('/(?:^|\s)(ssh-ed25519|ecdsa-sha2-nistp(?:256|384|521)|ssh-rsa)\s+([A-Za-z0-9+\/]{40,2000}={0,3})(?:\s|$)/', $hk, $m) || base64_decode($m[2], true) === false) { throw new LcndaBadInput('La clé du serveur doit ressembler à « ssh-ed25519 AAAA… » (ton hébergeur l’affiche ; ou : ssh-keyscan nom-du-serveur).'); }
@@ -307,7 +308,7 @@ function pub_netlify(array $c, array &$mine, array $files, string $name): array
             $digest = []; foreach ($files as $path => $bytes) { $digest['/' . $path] = sha1((string) $bytes); }
             $r = pub_http('POST', pub_base('netlify') . '/sites/' . $mine['netlify_site_id'] . '/deploys', array_merge($h, ['Content-Type: application/json']), json_encode(['files' => $digest], JSON_UNESCAPED_SLASHES), 120);
             $did = (string) ($r['json']['id'] ?? '');
-            if ($r['code'] < 300 && preg_match('/^[A-Za-z0-9\-]{4,64}$/', $did)) {
+            if ($r['code'] < 300 && preg_match('/^[A-Za-z0-9\-]{1,64}$/', $did)) {
                 $need = array_flip(array_map('strval', (array) ($r['json']['required'] ?? []))); $sent = 0;
                 foreach ($files as $path => $bytes) {
                     $s1 = sha1((string) $bytes); if (!isset($need[$s1])) { continue; }

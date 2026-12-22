@@ -40,7 +40,7 @@ function pdf_project_name(mixed $v): string
 
 function pdf_projects_list(PDO $pdo): array
 {
-    pdf_projects_ensure($pdo);
+    if (!db_table_exists($pdo, 'pdf_projects')) { return ['projects' => []]; } // 🔒 une lecture ne crée rien : sans la table, rien à montrer
     $out = [];
     foreach ($pdo->query('SELECT p.id, p.name, p.media_id, p.thumb, p.pages, p.data_json, p.updated_at, m.title AS media_title FROM pdf_projects p LEFT JOIN media m ON m.id = p.media_id ORDER BY p.updated_at DESC, p.id DESC') as $r) {
         $d = json_decode((string) $r['data_json'], true);
@@ -53,7 +53,7 @@ function pdf_projects_list(PDO $pdo): array
 
 function pdf_project_get(PDO $pdo, int $id): array
 {
-    pdf_projects_ensure($pdo);
+    if (!db_table_exists($pdo, 'pdf_projects')) { throw new RuntimeException('Projet introuvable.'); } // 🔒 une lecture ne crée rien : sans la table, rien à montrer
     $s = $pdo->prepare('SELECT * FROM pdf_projects WHERE id=?'); $s->execute([$id]); $r = $s->fetch(PDO::FETCH_ASSOC);
     if (!$r) { throw new RuntimeException('Projet introuvable.'); }
     $d = json_decode((string) $r['data_json'], true);

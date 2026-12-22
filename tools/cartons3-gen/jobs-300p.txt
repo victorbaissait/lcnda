@@ -1,0 +1,14 @@
+# chapitres 9 à 14 (paires) : compléter vite, puis le haut de l'échelle ; 5 (fragile) : quelques-uns de plus — usage : nohup ./run3.sh jobs-300p.txt 2 &
+gardien+reflet 721 120 0.3 1.4 50
+tourniquet+reflet 722 120 0.3 1.4 50
+chrono+fuite 723 120 0.3 1.4 50
+chrono+tapis 724 120 0.3 1.4 50
+fusion+gardien 725 120 0.3 1.4 50
+fusion+tourniquet 726 120 0.3 1.4 50
+LONG fragile 755 20 1.3 2.0 30
+LONG gardien+reflet 759 40 1.3 2.0 50
+LONG tourniquet+reflet 760 40 1.3 2.0 50
+LONG chrono+fuite 761 40 1.3 2.0 50
+LONG chrono+tapis 762 40 1.3 2.0 50
+LONG fusion+gardien 763 40 1.3 2.0 50
+LONG fusion+tourniquet 764 40 1.3 2.0 50

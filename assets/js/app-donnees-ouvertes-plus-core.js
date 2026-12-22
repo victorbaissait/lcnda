@@ -117,7 +117,7 @@
     }
     /** les licences qu'on garde (lues sur Commons pour CHAQUE fichier) */
     const OPEN_LICENCE = /^(cc0|cc[- ]by(-sa)?([- ]\d(\.\d)?)?|public domain|pd|domaine public)/i;
-    const llLicenceOk = s => OPEN_LICENCE.test(String(s || '').trim()) && !/nc|nd/i.test(String(s || ''));
+    const llLicenceOk = s => OPEN_LICENCE.test(String(s || '').trim()) && !/\b(nc|nd)\b|-nc|-nd/i.test(String(s || ''));
 
     /* ═════════════ 3. 📰 presse ancienne : 6 pays de plus ═════════════ */
     // home : la page qui s'ouvre (vérifiée : son existence et son adresse, par une recherche sur internet le 22/12/2026) ;

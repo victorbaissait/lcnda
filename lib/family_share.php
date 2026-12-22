@@ -62,7 +62,8 @@ function fs_options(array $q): array
     }
     return ['branches' => $branches, 'crit' => $crit, 'living' => ($q['living'] ?? '') === 'first' ? 'first' : 'hide',
         'photos' => $flag('photos', true), 'docs' => $flag('docs', true), 'notes' => $flag('notes', true), 'title' => mb_substr($title, 0, 120),
-        'review' => preg_match('/^[a-f0-9]{16,40}$/', (string) ($q['review'] ?? '')) ? (string) $q['review'] : '']; // 🖊 relecture demandée (lib/plus_famille.php)
+        'review' => preg_match('/^[a-f0-9]{16,40}$/', (string) ($q['review'] ?? '')) ? (string) $q['review'] : '',
+        'comments' => preg_match('/^[a-f0-9]{20}$/', is_string($q['comments'] ?? null) ? $q['comments'] : '') ? (string) $q['comments'] : '']; // 💬 la copie qu'on peut commenter (lib/famille_commente.php) ; 🖊 relecture demandée (lib/plus_famille.php)
 }
 
 /** Personnes des branches choisies (null = toute la base). */
@@ -137,6 +138,9 @@ function family_share_build(PDO $pdo, array $o): array
     $rv = null;
     if ($o['review'] !== '') { if (!function_exists('pfam_review_secret')) { require_once __DIR__ . '/plus_famille.php'; } $rv = pfam_review_secret($pdo, $o['review']); if (!$rv) { throw new LcndaBadInput('Cette demande de relecture n’existe plus.'); } }
     $rvCount = 0;
+    // 💬 commentaires permis : un repère opaque par page (fiche, photo, document, transcription) ; les commentaires déjà reçus ne partent jamais
+    $cm = null;
+    if (($o['comments'] ?? '') !== '') { require_once __DIR__ . '/comptes_famille.php'; require_once __DIR__ . '/famille_commente.php'; $cm = fcm_copy($pdo, $o['comments']); if (!$cm) { throw new LcndaBadInput('Cette copie à commenter n’existe plus : recommence le partage.'); } }
 
     // événements des personnes (et des couples) qui partent en entier
     $events = $pdo->query("SELECT e.id, e.person_id, e.family_id, e.date_text, e.year, e.title, e.description, t.label AS type_label, t.gedcom_tag, pl.name AS place_name, pl.county, pl.country
@@ -242,6 +246,7 @@ function family_share_build(PDO $pdo, array $o): array
             $item = ['t' => trim((string) $m['title']) ?: ($isDoc ? 'Document' : 'Photo'), 'k' => $isDoc ? 'doc' : 'photo', 'f' => "photos/m{$k}.jpg", 'th' => "photos/t{$k}.jpg", 'y' => trim((string) $m['date_text'])];
             if ($isDoc && trim((string) $m['document_reference']) !== '') { $item['c'] = trim((string) $m['document_reference']); }
             if ($isDoc && trim((string) $m['transcription']) !== '') { $item['tr'] = mb_substr(fs_plain((string) $m['transcription']), 0, 30000); }
+            if ($cm) { $item['ck'] = fcm_key($cm['secret'], 'media', $mid); if (isset($item['tr'])) { $item['tk'] = fcm_key($cm['secret'], 'transcription', $mid); } }
             $media[] = $item;
             $files[] = ['src' => $path, 'n' => $k];
             $sum[$isDoc ? 'docs' : 'photos']++;
@@ -273,6 +278,7 @@ function family_share_build(PDO $pdo, array $o): array
             'b' => trim((string) ($p['birth_date'] ?: $p['bapt_date'] ?: ($p['birth_year'] ?? ''))), 'd' => trim((string) ($p['death_date'] ?: $p['buri_date'] ?: ($p['death_year'] ?? ''))),
             'by' => $p['birth_year'] !== null ? (int) $p['birth_year'] : ($p['bapt_year'] !== null ? (int) $p['bapt_year'] : null), 'dy' => $p['death_year'] !== null ? (int) $p['death_year'] : ($p['buri_year'] !== null ? (int) $p['buri_year'] : null),
             'ev' => $ev, 'par' => $par, 'fam' => $sp];
+        if ($cm) { $row['ck'] = fcm_key($cm['secret'], 'fiche', $id); }
         if (!empty($notesBy[$id])) { $row['no'] = $notesBy[$id]; }
         if (!empty($mediaFor[$id])) { $row['md'] = array_values(array_unique($mediaFor[$id])); }
         $people[] = $row;
@@ -331,6 +337,7 @@ function family_share_build(PDO $pdo, array $o): array
         'people' => array_values($people), 'fams' => $fams, 'media' => $media,
         'counts' => ['people' => $sum['people'], 'living_hidden' => $sum['living_hidden'] + $sum['living_first'], 'private' => $sum['private_removed']]];
     if ($rv) { $data['review'] = ['t' => $rv['token'], 'n' => $rvCount, 'title' => $rv['title']]; $sum['review_facts'] = $rvCount; }
+    if ($cm) { $data['comments'] = ['t' => $cm['token'], 'e' => FCM_REACTIONS]; }
     return ['data' => $data, 'files' => $files, 'summary' => $sum, 'forbidden' => $forbidden, 'num' => $num]; // num : numéro de la copie de chaque fiche (gardé sur l'ordinateur : 👪 Relever, lib/comptes_famille_en_ligne.php)
 }
 

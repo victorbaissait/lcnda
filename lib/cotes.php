@@ -101,8 +101,7 @@ function cote_out(PDO $pdo, array $r): array
 /** la fiche d'une cote (par sa clé, ou une de ses autres écritures) */
 function cote_find(PDO $pdo, string $key): ?array
 {
-    if ($key === '') { return null; }
-    cotes_ensure($pdo);
+    if ($key === '' || !db_table_exists($pdo, 'archive_cotes')) { return null; } // 🔒 une lecture ne crée rien : sans la table, rien à montrer
     $s = $pdo->prepare('SELECT * FROM archive_cotes WHERE cote_key=? OR aliases LIKE ? LIMIT 1'); $s->execute([$key, '%"' . $key . '"%']);
     $r = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
     return $r ?: null;
@@ -124,9 +123,9 @@ function cote_carriers(PDO $pdo, array $keys): array
 
 function cote_get(PDO $pdo, array $q): array
 {
-    cotes_ensure($pdo);
-    $id = safe_int($q['id'] ?? 0);
-    if ($id) { $s = $pdo->prepare('SELECT * FROM archive_cotes WHERE id=?'); $s->execute([$id]); $r = $s->fetch(PDO::FETCH_ASSOC) ?: null; $s->closeCursor(); }
+    $id = safe_int($q['id'] ?? 0); $has = db_table_exists($pdo, 'archive_cotes'); // 🔒 une lecture ne crée rien : sans la table, rien à montrer
+    if (!$has) { $r = null; }
+    elseif ($id) { $s = $pdo->prepare('SELECT * FROM archive_cotes WHERE id=?'); $s->execute([$id]); $r = $s->fetch(PDO::FETCH_ASSOC) ?: null; $s->closeCursor(); }
     else { $r = cote_find($pdo, cote_key((string) ($q['cote'] ?? ''))); }
     $rec = $r ? cote_out($pdo, $r) : null;
     $keys = $rec ? [$rec['key'], ...$rec['aliases']] : [cote_key((string) ($q['cote'] ?? ''))];
@@ -267,7 +266,7 @@ function cotes_known(PDO $pdo): array
 /** 🏷 la liste des cotes : fiches, sources, recueils, et celles écrites dans les enquêtes et les pistes (« non renseignée ») */
 function cotes_list(PDO $pdo): array
 {
-    cotes_ensure($pdo);
+    $hasCotes = db_table_exists($pdo, 'archive_cotes'); // 🔒 une lecture ne crée rien : sans la table, rien à montrer
     $rows = []; $alias = [];
     $row = static function (string $key, string $cote) use (&$rows) {
         if (!isset($rows[$key])) { $rows[$key] = ['key' => $key, 'cote' => $cote, 'record' => null, 'title' => '', 'service' => '', 'series' => '', 'dates' => '', 'doc_type' => '', 'state' => '', 'consulted_on' => '', 'url' => '',
@@ -275,7 +274,7 @@ function cotes_list(PDO $pdo): array
         if ($cote !== '' && !in_array($cote, $rows[$key]['spellings'], true)) { $rows[$key]['spellings'][] = $cote; }
         return $key;
     };
-    foreach ($pdo->query('SELECT * FROM archive_cotes ORDER BY id')->fetchAll(PDO::FETCH_ASSOC) as $r) {
+    foreach ($hasCotes ? $pdo->query('SELECT * FROM archive_cotes ORDER BY id')->fetchAll(PDO::FETCH_ASSOC) : [] as $r) {
         $o = cote_out($pdo, $r); $k = $row($o['key'], $o['cote']);
         $rows[$k] = array_merge($rows[$k], ['cote' => $o['cote'], 'record' => $o['id'], 'title' => $o['title'], 'service' => $o['service'], 'series' => $o['series'], 'dates' => $o['dates'], 'doc_type' => $o['doc_type'], 'state' => $o['state'], 'consulted_on' => $o['consulted_on'], 'url' => $o['url']]);
         foreach ($o['aliases'] as $a) { $alias[$a] = $k; }
