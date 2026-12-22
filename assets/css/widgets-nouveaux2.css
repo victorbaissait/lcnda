@@ -1,0 +1,47 @@
+/* 🧩 Douze nouveaux widgets du tableau de bord (heritage-widgets-nouveaux2.js) : bords noirs nets, coins carrés, ombre bleue décalée ;
+   thème sombre ; rien ne déborde à 390 px. */
+:root { --wn2-ink: #111; --wn2-paper: #fff; --wn2-soft: #eef2fb; --wn2-blue: #055dff; }
+:root[data-theme="dark"] { --wn2-ink: #e8e8e8; --wn2-paper: #1b1d22; --wn2-soft: #262c38; --wn2-blue: #5b93ff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wn2-ink: #e8e8e8; --wn2-paper: #1b1d22; --wn2-soft: #262c38; --wn2-blue: #5b93ff; } }
+
+.wn2-w { display: grid; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.wn2-w p { margin: 0; }
+.wn2-w ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
+.wn2-w .link-button { text-align: left; white-space: normal; }
+.wn2-card { display: grid; gap: 6px; min-width: 0; }
+.wn2-note { font-size: .86em; }
+.wn2-lock { margin: 0; padding: 8px 10px; border: 2px dashed var(--wn2-ink); }
+.wn2-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.wn2-big { font-size: 1.5em; font-weight: 800; line-height: 1.15; }
+.wn2-big .link-button { font-size: inherit; font-weight: inherit; }
+.wn2-strong { font-weight: 700; }
+.wn2-kin { font-size: 1.08em; padding: 6px 8px; border: 2px solid var(--wn2-ink); background: var(--wn2-paper); box-shadow: 3px 3px 0 var(--wn2-blue); }
+.wn2-quote { margin: 0; padding: 6px 10px; border-left: 4px solid var(--wn2-blue); background: var(--wn2-soft); font-style: italic; }
+.wn2-row { display: grid; grid-template-columns: 1.6em minmax(0, 1fr); gap: 6px; align-items: baseline; }
+.wn2-chips { display: flex !important; flex-wrap: wrap; gap: 6px; }
+.wn2-chips li { border: 2px solid var(--wn2-ink); padding: 2px 8px; background: var(--wn2-paper); font-size: .92em; }
+.wn2-cfg { display: grid; gap: 8px; border: 1px solid var(--wn2-ink); padding: 8px 10px; min-width: 0; }
+.wn2-cfg label { min-width: 0; }
+.wn2-cfg select { max-width: 100%; box-sizing: border-box; border-radius: 0; }
+
+/* ✍️ la signature : la zone encadrée de l'image, sans déformation */
+.wn2-sig { position: relative; overflow: hidden; width: 100%; max-height: 160px; border: 2px solid var(--wn2-ink); background: #f4ecd8; box-shadow: 4px 4px 0 var(--wn2-blue); }
+.wn2-sig img { position: absolute; max-width: none; display: block; }
+
+/* 🏠 maison · 🎨 œuvre : une vignette et le texte */
+.wn2-house { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: start; min-width: 0; }
+.wn2-house-txt { display: grid; gap: 4px; min-width: 0; }
+.wn2-thumb { display: grid; place-items: center; width: 96px; height: 96px; padding: 0; border: 2px solid var(--wn2-ink); background: var(--wn2-paper); box-shadow: 3px 3px 0 var(--wn2-blue); border-radius: 0; cursor: pointer; overflow: hidden; }
+.wn2-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.wn2-ico { font-size: 2.6em; cursor: default; }
+
+/* 🪦 sépultures · 📚 à lire */
+.wn2-grave { display: grid; gap: 2px; padding: 6px 8px; border: 2px solid var(--wn2-ink); background: var(--wn2-paper); }
+.wn2-ann { font-size: .92em; font-weight: 700; }
+.wn2-list li { display: flex; gap: 6px; align-items: baseline; min-width: 0; }
+.wn2-fam { padding-top: 4px; border-top: 1px solid var(--wn2-soft); }
+
+@media (max-width: 420px) {
+  .wn2-house { grid-template-columns: 72px minmax(0, 1fr); }
+  .wn2-thumb { width: 72px; height: 72px; }
+}

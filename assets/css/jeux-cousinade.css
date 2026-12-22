@@ -1,0 +1,141 @@
+/* 🎲 Jeux de la cousinade : 📱 Le quiz de la cousinade sur les téléphones, 📖 Le dictionnaire des vieux mots, 🤥 Le tricheur
+ * (app-jeu-cousinade.js, app-jeu-cousinade-tricheur.js). Le look de l'app : bordures noires nettes, coins carrés, ombre bleue décalée. */
+
+/* ── la préparation : options empilées « ✓ avantage · ✗ inconvénient » ── */
+.jcz-setup { display: grid; gap: 10px; }
+.jcz-h { margin: 6px 0 0; font-size: 14px; }
+.jcz-radios { display: grid; gap: 6px; }
+.jcz-radios label { display: flex; gap: 10px; align-items: flex-start; border: 2px solid #111; padding: 8px 10px; cursor: pointer; background: #fff; color: #111; }
+.jcz-radios label:has(input:checked) { border-color: #1d4ed8; box-shadow: 3px 3px 0 #1d4ed8; }
+.jcz-radios input { margin-top: 4px; flex: none; width: 18px; height: 18px; }
+.jcz-radios span { min-width: 0; overflow-wrap: anywhere; }
+.jcz-pc { display: block; font-size: 12.5px; color: #4b5563; }
+.jcz-adv { border: 2px solid #111; padding: 6px 10px; }
+.jcz-adv > summary { cursor: pointer; font-weight: 800; padding: 4px 0; }
+.jcz-adv[open] > summary { margin-bottom: 8px; }
+.jcz-mine { display: grid; gap: 4px; font-weight: 700; }
+.jcz-mine textarea { width: 100%; box-sizing: border-box; font: 14px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; border: 2px solid #111; padding: 6px; resize: vertical; }
+.jcz-kinds { display: grid; gap: 4px; }
+/* le quiz : une seule « personne » à la préparation (l'écran) ; les joueurs entrent avec leur téléphone */
+form:has([data-jcz-kind]) .jf-fs:has([data-jf-players]) { display: none; }
+
+/* ── l'écran de la salle ── */
+.jcz { display: grid; gap: 14px; max-width: 1100px; margin: 0 auto; min-width: 0; padding: 12px 14px 16px 12px; border: 2px solid #111; background: #f7f8fb; color: #111; box-sizing: border-box; }
+.jcz-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.jcz-tools { display: inline-flex; gap: 6px; margin-left: auto; }
+.jcz-strip { margin: 0; padding: 6px 10px; border: 2px solid #111; background: #fff; color: #111; overflow-wrap: anywhere; min-width: 0; }
+.jcz-strip code, .jcz-url { font-weight: 800; }
+.jcz-code-s { font-size: 1.15em; letter-spacing: 2px; }
+.jcz-join { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; border: 2px solid #111; background: #fff; color: #111; padding: 14px; box-shadow: 5px 5px 0 #1d4ed8; }
+.jcz-qr { background: #fff; padding: 6px; border: 2px solid #111; line-height: 0; }
+.jcz-qr svg { width: 180px; height: 180px; display: block; }
+.jcz-steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; font-size: 17px; min-width: 0; overflow-wrap: anywhere; }
+.jcz-code { display: inline-block; font: 800 44px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 8px; padding: 4px 10px; border: 2px solid #111; background: #fff7d6; color: #111; margin-top: 4px; }
+.jcz-box { border: 2px solid #111; padding: 10px 12px; background: #fff; color: #111; min-width: 0; }
+.jcz-box h3 { margin: 0 0 8px; font-size: 16px; }
+.jcz-plist { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.jcz-plist li { display: inline-flex; align-items: center; gap: 4px; border: 2px solid #111; padding: 3px 4px 3px 10px; font-weight: 700; background: #eef3ff; max-width: 100%; }
+.jcz-plist li span { overflow-wrap: anywhere; }
+.jcz-plist li.is-away { opacity: .55; border-style: dashed; }
+.jcz-acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.jcz-msg { max-width: 640px; }
+
+.jcz-stage { border: 2px solid #111; padding: 14px; background: #fff; color: #111; box-shadow: 5px 5px 0 #1d4ed8; display: grid; gap: 12px; min-width: 0; }
+.jcz-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.jcz-num { font-weight: 800; color: #374151; }
+.jcz-left { font: 800 34px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; min-width: 2.2em; text-align: center; border: 2px solid #111; padding: 4px 6px; }
+.jcz-left.is-low { background: #b91c1c; color: #fff; }
+.jcz-q { margin: 0; font-size: clamp(20px, 3.4vw, 36px); line-height: 1.2; overflow-wrap: anywhere; }
+.jcz-word { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: clamp(30px, 6vw, 60px); text-align: center; }
+.jcz-lead { text-align: center; font-size: 18px; margin: 0; }
+.jcz-opts, .jcz-defs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.jcz-opt, .jcz-def { position: relative; display: flex; gap: 10px; align-items: center; border: 2px solid #111; padding: 12px; font-size: clamp(16px, 2.2vw, 24px); font-weight: 700; color: #fff; overflow: hidden; min-width: 0; text-align: left; }
+.jcz-def { font: 700 17px/1.3 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: default; }
+button.jcz-def { cursor: pointer; }
+button.jcz-def:disabled { opacity: .55; cursor: not-allowed; }
+button.jcz-def:focus-visible { outline: 3px solid #111; outline-offset: 3px; }
+.jcz-opt > b, .jcz-def > b { flex: none; display: grid; place-items: center; width: 1.8em; height: 1.8em; background: rgba(0,0,0,.25); }
+.jcz-opt span, .jcz-def span { min-width: 0; overflow-wrap: anywhere; position: relative; z-index: 1; }
+.jcz-def small { display: block; font-weight: 400; font-size: 13px; margin-top: 4px; }
+.jcz-l0 { background: #b91c1c; } .jcz-l1 { background: #1d4ed8; } .jcz-l2 { background: #a16207; } .jcz-l3 { background: #15803d; }
+.jcz-opt.is-bad, .jcz-def.is-bad { opacity: .6; }
+.jcz-opt.is-good, .jcz-def.is-good { box-shadow: 0 0 0 4px #111, 6px 6px 0 4px #fde047; opacity: 1; }
+.jcz-bar { position: absolute; left: 0; bottom: 0; height: 6px; width: var(--w, 0%); background: rgba(255,255,255,.85); }
+.jcz-opt > small { margin-left: auto; font-size: 15px; position: relative; z-index: 1; }
+.jcz-count { text-align: center; font-weight: 700; margin: 0; }
+.jcz-why { margin: 0; padding: 6px 10px; border-left: 4px solid #1d4ed8; background: #eef3ff; color: #111; }
+.jcz-board { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.jcz-board li { display: grid; grid-template-columns: 2.2em 1fr auto; gap: 8px; align-items: center; border: 2px solid #111; padding: 4px 8px; }
+.jcz-nm { overflow-wrap: anywhere; min-width: 0; }
+.jcz-rk { font-weight: 800; text-align: center; }
+.jcz-r1 { background: #fde047; color: #111; } .jcz-r2 { background: #e5e7eb; color: #111; } .jcz-r3 { background: #fed7aa; color: #111; }
+.jcz-podium { display: flex; justify-content: center; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.jcz-pod { display: grid; justify-items: center; gap: 2px; border: 2px solid #111; padding: 10px 14px; min-width: 90px; max-width: 100%; overflow-wrap: anywhere; }
+.jcz-pod span { font: 800 28px/1 system-ui, sans-serif; }
+.jcz-p1 { background: #fde047; color: #111; padding-top: 30px; order: 2; } .jcz-p2 { background: #e5e7eb; color: #111; padding-top: 18px; order: 1; } .jcz-p3 { background: #fed7aa; color: #111; order: 3; }
+.jcz-write { display: grid; gap: 8px; }
+.jcz-write label { display: grid; gap: 4px; font-weight: 700; }
+.jcz-write textarea { width: 100%; box-sizing: border-box; border: 2px solid #111; padding: 8px; font: 17px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; resize: vertical; }
+.jcz-veil { display: grid; justify-items: center; gap: 14px; text-align: center; padding: 40px 12px; border: 2px solid #111; background: #1f2937; color: #fff; }
+.jcz-words { margin: 0; display: grid; gap: 4px; }
+.jcz-words dt { font-weight: 800; font-family: Georgia, 'Times New Roman', serif; }
+.jcz-words dd { margin: 0 0 6px 12px; }
+.jcz-nobridge { max-width: 640px; display: grid; gap: 8px; }
+@media (max-width: 640px) {
+    .jcz-join { grid-template-columns: 1fr; justify-items: center; }
+    .jcz-qr svg { width: 150px; height: 150px; }
+    .jcz-code { font-size: 34px; letter-spacing: 5px; }
+    .jcz-steps { font-size: 15px; }
+    .jcz-left { font-size: 26px; }
+}
+
+/* ── 🤥 Le tricheur ── */
+.ctr-board { display: grid; gap: 12px; padding: 10px; }
+.ctr-seats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.ctr-seat { display: grid; gap: 2px; justify-items: center; border: 2px solid #111; background: #fff; color: #111; padding: 6px 10px; min-width: 96px; max-width: 100%; }
+.ctr-seat .cx-name { overflow-wrap: anywhere; text-align: center; }
+.ctr-seat.is-turn { box-shadow: 3px 3px 0 #1d4ed8; border-color: #1d4ed8; }
+.ctr-seat.is-win { background: #fde047; }
+.ctr-n { display: inline-flex; align-items: center; gap: 6px; }
+.ctr-center { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center; }
+.ctr-pile { position: relative; display: grid; justify-items: center; gap: 2px; }
+.ctr-count { position: absolute; top: -6px; right: -10px; background: #111; color: #fff; font-weight: 800; padding: 0 6px; line-height: 1.5; border: 2px solid #fff; }
+.ctr-empty { display: block; width: var(--cw, 60px); height: var(--ch, 84px); border: 2px dashed #6b7280; }
+.ctr-say { display: grid; gap: 8px; min-width: 0; max-width: 520px; text-align: center; }
+.ctr-want { margin: 0; font-weight: 800; }
+.ctr-claim, .ctr-reveal { border: 2px solid #111; background: #fff; color: #111; padding: 10px; display: grid; gap: 8px; }
+.ctr-claim .jf-big { margin: 0; }
+.ctr-reveal.is-lie { background: #fee2e2; } .ctr-reveal.is-true { background: #dcfce7; }
+.ctr-reveal p { margin: 0; }
+.ctr-shown { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.ctr-doubt { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.ctr-liar { background: #b91c1c; border-color: #111; color: #fff; }
+.ctr .cx-hand { flex-wrap: wrap; gap: 4px; }
+.ctr .cx-hand .pc-card + .pc-card { margin-left: 0; }
+.ctr .cx-hand .pc-card.is-off { opacity: .85; filter: none; }
+.ctr .cx-hand .pc-card.is-hint { outline: 3px dashed #a16207; outline-offset: 2px; }
+.ctr-rank { display: inline-flex; gap: 6px; align-items: center; font-weight: 700; }
+.ctr-rank select { border: 2px solid #111; padding: 4px; }
+
+/* ── mode sombre ── */
+:root[data-theme="dark"] .jcz-radios label, :root[data-theme="dark"] .jcz-adv, :root[data-theme="dark"] .jcz-mine textarea, :root[data-theme="dark"] .jcz-write textarea,
+:root[data-theme="dark"] .jcz-strip, :root[data-theme="dark"] .jcz-join, :root[data-theme="dark"] .jcz-box, :root[data-theme="dark"] .jcz-stage,
+:root[data-theme="dark"] .ctr-seat, :root[data-theme="dark"] .ctr-claim, :root[data-theme="dark"] .ctr-rank select { background: #171b22; color: #eef1f6; border-color: #d8dde6; }
+:root[data-theme="dark"] .jcz { background: #0e1116; color: #eef1f6; border-color: #d8dde6; }
+:root[data-theme="dark"] .jcz-radios label:has(input:checked) { border-color: #5b93ff; box-shadow: 3px 3px 0 #5b93ff; }
+:root[data-theme="dark"] .jcz-join, :root[data-theme="dark"] .jcz-stage { box-shadow: 5px 5px 0 #5b93ff; }
+:root[data-theme="dark"] .jcz-pc, :root[data-theme="dark"] .jcz-num { color: #a4adbd; }
+:root[data-theme="dark"] .jcz-plist li { background: #1d2840; border-color: #d8dde6; }
+:root[data-theme="dark"] .jcz-board li, :root[data-theme="dark"] .jcz-left, :root[data-theme="dark"] .jcz-opt, :root[data-theme="dark"] .jcz-def, :root[data-theme="dark"] .jcz-pod { border-color: #d8dde6; }
+:root[data-theme="dark"] .jcz-why { background: #1d2840; color: #eef1f6; }
+:root[data-theme="dark"] .jcz-opt.is-good, :root[data-theme="dark"] .jcz-def.is-good { box-shadow: 0 0 0 4px #eef1f6, 6px 6px 0 4px #fde047; }
+:root[data-theme="dark"] .ctr-seat.is-turn { border-color: #5b93ff; box-shadow: 3px 3px 0 #5b93ff; }
+:root[data-theme="dark"] .ctr-seat.is-win { background: #5c4d0a; }
+:root[data-theme="dark"] .ctr-reveal.is-lie { background: #4a1a1a; color: #eef1f6; border-color: #d8dde6; }
+:root[data-theme="dark"] .ctr-reveal.is-true { background: #143a22; color: #eef1f6; border-color: #d8dde6; }
+:root[data-theme="dark"] .ctr-count { background: #eef1f6; color: #0e1116; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .jcz-bar { transition: width .5s ease; }
+    .jcz-radios label { transition: box-shadow .12s ease; }
+}

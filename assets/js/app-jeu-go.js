@@ -1,7 +1,7 @@
 /* LCNDA — ⚪ Go sur petit plateau (Jeux de la famille, app-jeu-famille.js ; barre commune app-jeu-plateau.js ; moteur app-jeu-go-moteur.js).
- * Goban 7 × 7, 9 × 9 ou 13 × 13 ; captures, ko, suicide interdit, « passe ». Après deux « passe », on touche les groupes morts
+ * Goban 7 × 7, 9 × 9, 13 × 13 ou 19 × 19 (sur téléphone : « 🔍 Agrandir » et on fait glisser le goban, ou on touche deux fois pour poser) ; captures, ko, suicide interdit, « passe ». Après deux « passe », on touche les groupes morts
  * puis on valide : décompte simple par territoire (cases entourées + prisonniers + komi pour Blanc). À deux sur le même écran
- * ou contre un ordinateur simple (facile, moyen, difficile — il reste faible). ↶ annule, 💡 conseil.
+ * ou contre un ordinateur simple (facile, moyen, difficile — il reste un débutant, environ 25 à 20 kyu, et le dit). ↶ annule, 💡 conseil.
  */
 (() => {
     'use strict';
@@ -20,15 +20,15 @@
         <p>${i18n('Clavier : flèches, Entrée pour poser une pierre, P pour passer. ↶ (⌘Z) défait, 💡 (H) un conseil, Échap pause.')}</p>`;
     J().register({
         key: 'go', short: 'Go sur petit plateau', icon: '⚪', label: '⚪ Go sur petit plateau', title: 'Go sur petit plateau', eyebrow: 'GO',
-        desc: 'Le jeu de go sur un petit goban (9 × 9 ou 13 × 13) : entoure du territoire et capture les pierres de l’autre. À deux ou contre un ordinateur simple.',
+        desc: 'Le jeu de go, du petit goban (7 × 7, 9 × 9, 13 × 13) au grand 19 × 19 : entoure du territoire et capture les pierres de l’autre. À deux ou contre un ordinateur de niveau débutant.',
         rulesHint: 'Deux « passe » de suite finissent la partie ; on marque alors les groupes morts et on compte. Les règles complètes sont dans le « ? » de la partie.',
         namePh: 'Ex : Ma première partie de go', fieldsTitle: 'Le goban',
         scope: false, players: {min: 2, max: 2, def: 2},
         playerExtra: i => ({ai: i === 1 ? 'moyen' : ''}),
         defaults: () => ({n: 9, komi: 6.5, hints: 3}),
-        clean: c => { c.players.forEach(p => { p.ai = P().cleanAi(p.ai); }); return {...c, n: [7, 9, 13].includes(Number(c.n)) ? Number(c.n) : 9, komi: KOMIS.includes(Number(c.komi)) ? Number(c.komi) : 6.5, hints: [0, 3, 5, 10].includes(Number(c.hints)) ? Number(c.hints) : 3}; },
-        ready: [{k: 'p9', name: 'Goban 9 × 9', hint: 'Une partie courte, komi 6,5', cfg: {n: 9, komi: 6.5}}, {k: 'p13', name: 'Goban 13 × 13', hint: 'Plus de place, komi 6,5', cfg: {n: 13, komi: 6.5}}, {k: 'p7', name: 'Pour apprendre', hint: '7 × 7, komi 0,5', cfg: {n: 7, komi: 0.5}}],
-        fieldsHtml: (c, h) => `<div class="jf-row"><span class="jf-lab">${h.esc(i18n('Taille du goban'))}</span>${h.seg('n', [[7, '7 × 7'], [9, '9 × 9'], [13, '13 × 13']], c.n)}</div>
+        clean: c => { c.players.forEach(p => { p.ai = P().cleanAi(p.ai); }); return {...c, n: [7, 9, 13, 19].includes(Number(c.n)) ? Number(c.n) : 9, komi: KOMIS.includes(Number(c.komi)) ? Number(c.komi) : 6.5, hints: [0, 3, 5, 10].includes(Number(c.hints)) ? Number(c.hints) : 3}; },
+        ready: [{k: 'p9', name: 'Goban 9 × 9', hint: 'Une partie courte, komi 6,5', cfg: {n: 9, komi: 6.5}}, {k: 'p13', name: 'Goban 13 × 13', hint: 'Plus de place, komi 6,5', cfg: {n: 13, komi: 6.5}}, {k: 'p7', name: 'Pour apprendre', hint: '7 × 7, komi 0,5', cfg: {n: 7, komi: 0.5}}, {k: 'p19', name: 'Le grand goban 19 × 19', hint: 'Le vrai go, komi 6,5 ; zoom sur téléphone', cfg: {n: 19, komi: 6.5}}],
+        fieldsHtml: (c, h) => `<div class="jf-row"><span class="jf-lab">${h.esc(i18n('Taille du goban'))}</span>${h.seg('n', [[7, '7 × 7'], [9, '9 × 9'], [13, '13 × 13'], [19, '19 × 19']], c.n)}</div>
             <div class="jf-row"><span class="jf-lab">${h.esc(i18n('Komi (points donnés à Blanc)'))}</span>${h.seg('komi', KOMIS.map(k => [k, fmtK(k)]), c.komi)}</div>
             <div class="jf-row"><span class="jf-lab">💡 ${h.esc(i18n('Conseils'))}</span>${h.seg('hints', [[0, h.esc(i18n('Aucun'))], [3, '3'], [5, '5'], [10, '10']], c.hints)}</div>`,
         onSeg: (k, v, c) => { if (k === 'n') c.n = Number(v); if (k === 'komi') c.komi = Number(v); if (k === 'hints') c.hints = Number(v); },
@@ -44,7 +44,7 @@
             const human = col => !seat(col)?.ai;
             const colName = col => i18n(col === 1 ? 'Noir' : 'Blanc');
             const nameOf = col => seat(col)?.name || colName(col);
-            let st = G().replay(n, g.moves), hint = null, busy = false, token = 0, lastMsg = '', lastCap = 0;
+            let st = G().replay(n, g.moves), hint = null, busy = false, token = 0, lastMsg = '', lastCap = 0, zoom = false, pending = -1, scrollKeep = null;
             const over = () => g.phase === 'done';
             const sh = Pl.shell(host, g, api, {
                 game: 'go', title: 'Go sur petit plateau', rulesHtml: RULES,
@@ -108,6 +108,7 @@
                     setTimeout(() => { if (my !== token || !host.isConnected) return; busy = false; if (sh.paused) { draw(); return; } if (r.move < 0) doPass(); else put(r.move); }, Pl.calm() ? 0 : 200);
                 }, Pl.calm() ? 30 : 280);
             }
+            function keepScroll() { const sc = host.querySelector('[data-jgo-scroll]'); scrollKeep = sc ? [sc.scrollLeft, sc.scrollTop] : null; }
             function boardSvg(cell) {
                 const W = n * cell, a = cell / 2, b = W - cell / 2; let l = '';
                 for (let k = 0; k < n; k++) { const p = a + k * cell; l += `<line x1="${a}" y1="${p}" x2="${b}" y2="${p}"/><line x1="${p}" y1="${a}" x2="${p}" y2="${b}"/>`; }
@@ -116,12 +117,15 @@
             }
             function draw() {
                 const play = g.phase === 'play', mine = play && human(st.turn) && !busy && !sh.paused, s = sc(), dead = new Set(g.dead || []), lastI = [...g.moves].reverse().find(m => m >= 0);
-                const cell = Math.max(24, Math.min(54, Math.floor(Math.min(600, (host.clientWidth || 700) - (window.innerWidth < 900 ? 40 : 360)) / (n + 0.3))));
+                // le goban tient dans l'écran ; sur un petit écran, un grand goban a de petites cases : « 🔍 Agrandir » (on le fait glisser)
+                // ou « toucher deux fois » (le premier toucher montre la pierre, le second la pose)
+                const room = Math.min(n >= 19 ? 760 : 600, (host.clientWidth || 700) - (window.innerWidth < 900 ? 24 : 360)), fit = Math.floor(room / (n + 0.3));
+                const small = fit < 26, cell = small && zoom ? 34 : Math.max(small ? 14 : 24, Math.min(54, fit)), twoTap = small && !zoom;
                 api.sub([i18n('Partie {n}', {n: g.round}), `${n} × ${n}`, i18n('komi {k}', {k: fmtK(c.komi)}), i18n('{a} ({ca}) contre {b} ({cb})', {a: nameOf(1), ca: colName(1), b: nameOf(2), cb: colName(2)})].join(' · '));
                 let cells = '';
                 for (let i = 0; i < n * n; i++) {
                     const r = Math.floor(i / n), cc = i % n, v = st.b[i], own = !play ? s.owner[i] : 0, isDead = dead.has(i);
-                    const cls = ['jgo-pt', hint === i ? 'is-hint' : '', mine && !v && G().isLegal(st, i) ? 'is-can' : ''].filter(Boolean).join(' ');
+                    const cls = ['jgo-pt', hint === i ? 'is-hint' : '', mine && !v && G().isLegal(st, i) ? 'is-can' : '', pending === i && mine && !v ? 'is-pending' : ''].filter(Boolean).join(' ');
                     cells += `<button type="button" class="${cls}" data-i="${i}" data-r="${r}" data-c="${cc}" aria-label="${esc(G().name(st, i))}${v ? ` : ${esc(colName(v))}${isDead ? esc(i18n(' (morte)')) : ''}` : own < 0 ? ` : ${esc(i18n('territoire de {c}', {c: colName(-own)}))}` : ''}">${v ? `<span class="jgo-s ${v === 1 ? 'is-b' : 'is-w'} ${isDead ? 'is-dead' : ''} ${i === lastI && play ? 'is-last' : ''}" aria-hidden="true"></span>` : ''}${own < 0 ? `<i class="jgo-ter ${own === -1 ? 'is-b' : 'is-w'}" aria-hidden="true"></i>` : ''}</button>`;
                 }
                 const msg = over() ? (g.final?.resign ? `🏳 ${esc(i18n('{name} gagne par abandon.', {name: nameOf(g.result)}))}` : g.result ? `🏆 ${esc(i18n('{name} gagne de {n} points !', {name: nameOf(g.result), n: fmtK(g.final?.margin ?? s.margin)}))}` : `🤝 ${esc(i18n('Partie nulle'))}`)
@@ -134,7 +138,8 @@
                     <tr class="is-total"><th scope="row">${esc(i18n('Total'))}</th><td>${fmtK(s.total[1])}</td><td>${fmtK(s.total[2])}</td></tr></tbody></table>` : '';
                 host.innerHTML = `${sh.bar([1, 2].map(col => ({name: `${col === 1 ? '●' : '○'} ${nameOf(col)}`, color: col === 1 ? '#1d1d1d' : '#f4f1ea', ai: seat(col)?.ai, on: play && st.turn === col, extra: `<small>${esc(i18n('Prisonniers : {n}', {n: st.caps[col]}))}</small>`})))}
                   <div class="goose-game-layout jgo"><div class="goose-board-wrap jp-wrap">${sh.pauseHtml()}
-                    <div class="jgo-board ${sh.paused ? 'jp-hide' : ''} ${g.phase === 'count' ? 'is-count' : ''}" style="--n:${n};--cell:${cell}px" role="grid" aria-label="${esc(i18n('Le goban'))}">${boardSvg(cell)}<div class="jgo-grid">${cells}</div></div>
+                    ${small ? `<div class="jgo-zoombar ${sh.paused ? 'jp-hide' : ''}"><button type="button" class="button small secondary" data-jgo-zoom aria-pressed="${zoom}">${zoom ? `🔍 ${esc(i18n('Voir tout le goban'))}` : `🔍 ${esc(i18n('Agrandir'))}`}</button><small class="muted">${esc(zoom ? i18n('Fais glisser le goban pour te déplacer.') : i18n('Petites cases : touche deux fois pour poser une pierre.'))}</small></div>` : ''}
+                    <div class="jgo-scroll ${zoom && small ? 'is-zoom' : ''}" data-jgo-scroll><div class="jgo-board ${sh.paused ? 'jp-hide' : ''} ${g.phase === 'count' ? 'is-count' : ''}" style="--n:${n};--cell:${cell}px" role="grid" aria-label="${esc(i18n('Le goban'))}">${boardSvg(cell)}<div class="jgo-grid">${cells}</div></div></div>
                     ${play && !over() ? `<div class="jgo-act ${sh.paused ? 'jp-hide' : ''}"><button type="button" class="button small secondary ${hint === -1 ? 'is-hint' : ''}" data-jgo-pass ${mine ? '' : 'disabled'} data-shortcut="P">✋ ${esc(i18n('Passer', {ctx: 'go'}))}</button></div>` : ''}</div>
                     <aside class="goose-panel jp-panel"><p class="goose-status jf-big" role="status">${msg}</p>
                       ${lastMsg && over() ? `<p class="jp-newrec">${esc(lastMsg)}</p>` : ''}
@@ -144,11 +149,19 @@
                       ${g.phase === 'count' ? `<div class="jgo-act"><button type="button" class="button small" data-jgo-ok>✔ ${esc(i18n('Valider le décompte'))}</button><button type="button" class="button small secondary" data-jgo-resume>▶ ${esc(i18n('Reprendre la partie'))}</button></div>` : ''}
                       ${over() ? `<p class="muted jf-small">${esc(i18n('« ↻ Rejouer » en haut : une revanche, on change de côté.'))}</p>` : ''}
                       ${aiLevel ? Pl.records.html('go', `ia-${aiLevel}-${n}`, i18n('Contre l’ordinateur {level}', {level: i18n(Pl.LEVEL_TXT[aiLevel], {ctx: 'niveau'})})) : ''}
+                      ${aiLevel ? `<p class="muted jf-small">🤖 ${esc(i18n('L’ordinateur reste un débutant (environ 25 à 20 kyu) : bon pour apprendre, vite battu par un joueur de club.'))}</p>` : ''}
                       <p class="muted jf-small">${esc(i18n('Touche une intersection pour poser une pierre. P ou « ✋ Passer » pour passer. ⌘Z annule, H un conseil, Échap pause.'))}</p></aside></div>`;
                 sh.bind();
                 const sig = {signal: api.signal}, grid = host.querySelector('.jgo-grid');
                 Pl.gridNav(grid, api.signal);
-                grid.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; const i = Number(b.dataset.i); if (g.phase === 'count') { toggleDead(i); return; } if (!mine) return; put(i); host.querySelector(`.jgo-grid [data-i="${i}"]`)?.focus({preventScroll: true}); }, sig);
+                grid.addEventListener('click', e => {
+                    const b = e.target.closest('[data-i]'); if (!b) return; const i = Number(b.dataset.i); if (g.phase === 'count') { toggleDead(i); return; } if (!mine) return;
+                    // petites cases au doigt : le premier toucher montre la pierre, le second la pose (le clavier pose tout de suite)
+                    if (twoTap && e.detail !== 0 && pending !== i && !st.b[i]) { pending = i; keepScroll(); draw(); return; }
+                    pending = -1; keepScroll(); put(i); host.querySelector(`.jgo-grid [data-i="${i}"]`)?.focus({preventScroll: true});
+                }, sig);
+                host.querySelector('[data-jgo-zoom]')?.addEventListener('click', () => { zoom = !zoom; pending = -1; scrollKeep = null; draw(); const sc = host.querySelector('[data-jgo-scroll]'), li = [...g.moves].reverse().find(m => m >= 0); if (zoom && sc && li != null) { const pt = host.querySelector(`.jgo-grid [data-i="${li}"]`); if (pt) { sc.scrollLeft = pt.offsetLeft - sc.clientWidth / 2; sc.scrollTop = pt.offsetTop - sc.clientHeight / 2; } } host.querySelector('[data-jgo-zoom]')?.focus(); }, sig);
+                const scr = host.querySelector('[data-jgo-scroll]'); if (scr && scrollKeep) { scr.scrollLeft = scrollKeep[0]; scr.scrollTop = scrollKeep[1]; }
                 host.querySelector('[data-jgo-pass]')?.addEventListener('click', pass, sig);
                 host.querySelector('[data-jgo-ok]')?.addEventListener('click', confirmCount, sig);
                 host.querySelector('[data-jgo-resume]')?.addEventListener('click', resumePlay, sig);

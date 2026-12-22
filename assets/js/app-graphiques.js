@@ -437,7 +437,7 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
         const card=(person,c,extra='')=>{
             const av=lite?'':treeAv(person),own=gpCardParts(person,c);
             const avOwn=av&&own.html&&!/<img|lc-av|td-photo/.test(own.html); // 🖼 Portraits : la photo aussi dans une case du design qui n'en a pas
-            const inner=own.html?(avOwn?av:'')+own.html:`${av}<strong>${escapeHtml(personName(person))}</strong><small>${escapeHtml(years(person))}</small>${lite?'':treeCardExtras(person,tFields)}`;
+            const inner=own.html?(avOwn?av:'')+own.html:`${av}<strong>${escapeHtml(personName(person))}${person.stillborn?` <span class="tree-still" title="${escapeHtml(window.LCNDA_I18N?window.LCNDA_I18N.t('Enfant sans vie'):'Enfant sans vie')}">☆</span>`:''}</strong><small>${escapeHtml(years(person))}</small>${lite?'':treeCardExtras(person,tFields)}`;
             return `<button class="tree-card${extra} gender-${person.gender||'unknown'}${av&&(!own.html||avOwn)?' has-lc-av':''}${own.cls?' '+escapeHtml(own.cls):''}" data-tree-person="${person.id}"${own.style?` style="${escapeHtml(own.style)}"`:''}>${inner}</button>`;
         };
         const partners=(node.partners||[]).map(partner=>`<div class="tree-partner-link"><span aria-hidden="true">∞</span>${card(partner,{...ctx,isRoot:false,sosa:null,nosource:partner.nosource==null?null:!!Number(partner.nosource)},' tree-partner-card')}</div>`).join('');

@@ -37,7 +37,7 @@ $lang = i18n_page_lang();
      * (« lcnda-glock-ping », app-verrou.js) : ils redemandent l'état et se verrouillent aussitôt. */ ?>
     <script<?= csp_nonce_attr() ?>>
     (function () {
-        var KEEP = {'genealogie-design': 1, 'genealogie-bg-photo': 1, 'genealogie-artist-keys': 1, 'genealogie-auto-backup-lock': 1};
+        var KEEP = {'genealogie-design': 1, 'genealogie-bg-photo': 1, 'genealogie-artist-keys': 1, 'genealogie-lot9-cles': 1, 'genealogie-auto-backup-lock': 1}; // 🔑 genealogie-lot9-cles : clés de cet ordinateur (comme genealogie-artist-keys), jusqu’à leur passage dans 🔑 Mes clés
         var SCREEN = {'genealogie-last-route': 1, 'genealogie-baissait-ui-v2': 1, 'genealogie-settings-unsent': 1};
         try {
             var s = window.localStorage, keys = [], i;

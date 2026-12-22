@@ -10,7 +10,8 @@ declare(strict_types=1);
  */
 
 const FAMILY_BOOK_SECTIONS = ['cover' => 'Couverture', 'preface' => 'Préface', 'stats' => 'La famille en chiffres', 'tree' => 'L’arbre',
-    'people' => 'Les fiches', 'chronology' => 'Chronologie', 'places' => 'Les lieux de la famille', 'index' => 'Index des noms', 'epilogue' => 'Mot de la fin'];
+    'people' => 'Les fiches', 'chronology' => 'Chronologie', 'places' => 'Les lieux de la famille', 'index' => 'Index des noms', 'epilogue' => 'Mot de la fin',
+    'tables' => 'Tableaux d’ascendance chaînés']; // 📑 lib/manques_livres.php
 const FAMILY_BOOK_PARTS = ['bio' => 'Biographie', 'family' => 'Famille proche', 'events' => 'Repères chronologiques', 'photos' => 'Photos', 'notes' => 'Notes'];
 const FAMILY_BOOK_FORMATS = ['html', 'doc', 'odt', 'epub', 'md', 'txt', 'csv'];
 
@@ -42,6 +43,9 @@ function family_book_options(array $q): array
         'events' => max(0, min(60, (int) ($q['event_count'] ?? 12))),
         'accent' => $accent,
         'format' => $pick('format', FAMILY_BOOK_FORMATS, 'html'),
+        // 🔢 la numérotation des descendants (d'Aboville, Henry, Meurgey de Tupigny, Pélissier, Register) et 📑 la taille des tableaux chaînés
+        'numbering' => function_exists('numerotation_system') ? numerotation_system((string) ($q['numbering'] ?? 'daboville')) : 'daboville',
+        'tables_per' => (int) ($q['tables_per'] ?? 4) === 5 ? 5 : 4,
     ];
 }
 
@@ -62,10 +66,17 @@ function family_book_model(PDO $pdo, array $o, array $q): array
     $byId = [];
     foreach ($allowed as $p) { $byId[(int) $p['id']] = $p; }
     $life = static fn(array $p) => (display_date($p['birth_date'] ?? '') ?: ($p['birth_year'] ?? '') ?: '?') . ' – ' . (($p['living_status'] ?? '') === 'living' ? '' : (((display_date($p['death_date'] ?? '')) ?: ($p['death_year'] ?? '')) ?: '?'));
-    $numberLabel = static function (int $id) use ($numbers): string {
+    // 🔢 une autre numérotation des descendants (lib/manques_livres.php), calculée sur toute la descendance de la racine
+    $rootId = safe_int($q['root_id'] ?? 0); $alt = [];
+    if (($o['numbering'] ?? 'daboville') !== 'daboville' && in_array($scope, ['descendants', 'both'], true) && $rootId && function_exists('numerotation_labels')) {
+        $dpos = daboville_positions($pdo, $rootId, 200000)['positions'] ?? [];
+        $alt = numerotation_labels($dpos, $o['numbering'], numerotation_genders($pdo, array_values($dpos)));
+    }
+    $numName = $alt ? (NUMEROTATION_NAMES[$o['numbering']] ?? 'd’Aboville') : 'd’Aboville';
+    $numberLabel = static function (int $id) use ($numbers, $alt, $numName): string {
         $parts = [];
         if (!empty($numbers[$id]['sosa'])) $parts[] = 'Sosa ' . implode(', ', $numbers[$id]['sosa']);
-        if (!empty($numbers[$id]['daboville'])) $parts[] = 'd’Aboville ' . implode(', ', $numbers[$id]['daboville']);
+        if (!empty($numbers[$id]['daboville'])) $parts[] = $numName . ' ' . implode(', ', array_map(static fn($n) => $alt[(string) $n] ?? (string) $n, $numbers[$id]['daboville']));
         return implode(' · ', $parts);
     };
 
@@ -138,6 +149,17 @@ function family_book_model(PDO $pdo, array $o, array $q): array
     }
     ksort($tree['ancestors']); foreach ($tree['ancestors'] as &$g) { ksort($g); } unset($g);
     uksort($tree['descendants'], 'strnatcmp');
+    if ($alt) { foreach ($tree['descendants'] as $k => $r) { $tree['descendants'][$k][0] = $alt[(string) $k] ?? $r[0]; } }
+    // 📑 les tableaux d'ascendance chaînés (lib/manques_livres.php) : les fiches que l'export retire restent « Personne non publiée »
+    $tables = null; $tablesInfo = [];
+    if (in_array('tables', $o['sections'], true) && $rootId && in_array($scope, ['ancestors', 'both'], true) && function_exists('tableaux_chaines_model')) {
+        $spos = sosa_positions($pdo, $rootId, 200000)['positions'] ?? [];
+        $spos = array_filter($spos, static fn($s) => (int) $s >= 1 && (int) floor(log((float) $s, 2)) < 40, ARRAY_FILTER_USE_KEY);
+        $tables = tableaux_chaines_model($spos, $o['tables_per']);
+        foreach ($allowed as $p) { $pid = (int) $p['id']; if (isset($tables['index'][$pid])) {
+            $tablesInfo[$pid] = ['name' => full_name($p) ?: 'Personne sans nom', 'sort' => mb_strtolower(($p['last_name'] ?? '') . ' ' . ($p['first_name'] ?? '')),
+                'birth' => trim((string) (display_date($p['birth_date'] ?? '') ?: ($p['birth_year'] ?? ''))), 'death' => ($p['living_status'] ?? '') === 'living' ? '' : trim((string) (display_date($p['death_date'] ?? '') ?: ($p['death_year'] ?? '')))]; } }
+    }
     // Chronologie et lieux
     $chrono = []; $seen = []; $places = [];
     foreach ($people as $p) {
@@ -169,7 +191,7 @@ function family_book_model(PDO $pdo, array $o, array $q): array
     $index = $persons;
     usort($index, static fn($a, $b) => strcoll(mb_strtolower($a['last_name'] . ' ' . $a['first_name']), mb_strtolower($b['last_name'] . ' ' . $b['first_name'])));
     return ['title' => $o['title'] ?: ($branchTitle !== '' ? $branchTitle : 'Généalogie familiale'), 'subtitle' => $o['subtitle'], 'author' => $o['author'], 'date' => date('d/m/Y'),
-        'persons' => $persons, 'tree' => $tree, 'chronology' => $chrono, 'places' => array_values($places), 'stats' => $stats,
+        'persons' => $persons, 'tree' => $tree, 'tables' => $tables, 'tables_info' => $tablesInfo, 'chronology' => $chrono, 'places' => array_values($places), 'stats' => $stats,
         'index' => array_map(static fn($p) => ['id' => $p['id'], 'name' => ($p['last_name'] !== '' ? mb_strtoupper($p['last_name']) . ' ' : '') . $p['first_name'], 'life' => $p['life'], 'number' => $p['number']], $index)];
 }
 
@@ -252,6 +274,9 @@ function family_book_html(array $m, array $o, string $mode = 'html'): string
                     . ($st['from'] ? '<div class="stat"><strong>' . $e($st['from']) . '–' . $e($st['to']) . '</strong>naissances</div>' : '') . ($st['age'] ? '<div class="stat"><strong>' . $e($st['age']) . ' ans</strong>âge moyen au décès</div>' : '')
                     . '<div class="stat"><strong>' . $e($st['places']) . '</strong>lieux</div><div class="stat"><strong>' . $e($st['events']) . '</strong>événements</div></div>'
                     . ($st['surnames'] ? '<h3>Les noms les plus portés</h3><p>' . implode(' · ', array_map(static fn($n, $c) => $e($n) . ' (' . $c . ')', array_keys($st['surnames']), $st['surnames'])) . '</p>' : '') . '</section>';
+                break;
+            case 'tables':
+                if (!empty($m['tables']) && function_exists('tableaux_chaines_html')) { $out .= tableaux_chaines_html($m['tables'], $m['tables_info'], $e); }
                 break;
             case 'tree':
                 if (!$m['tree']['ancestors'] && !$m['tree']['descendants']) { break; }
@@ -342,6 +367,7 @@ function family_book_markdown(array $m, array $o, bool $plain = false): string
                 break;
             case 'chronology': if ($m['chronology']) { $L[] = $h(2, 'Chronologie'); $L[] = implode("\n", array_map(static fn($r) => "- {$r['date']} — {$r['type']} — {$r['who']}" . ($r['place'] !== '' ? " ({$r['place']})" : ''), $m['chronology'])); } break;
             case 'places': if ($m['places']) { $L[] = $h(2, 'Les lieux de la famille'); $L[] = implode("\n", array_map(static fn($r) => "- {$r['place']} : {$r['events']} événement(s), {$r['people']} personne(s)" . ($r['from'] ? ", {$r['from']}–{$r['to']}" : ''), $m['places'])); } break;
+            case 'tables': if (!empty($m['tables']['tables']) && function_exists('tableaux_chaines_markdown')) { $L[] = $h(2, 'Tableaux d’ascendance chaînés'); array_push($L, ...tableaux_chaines_markdown($m['tables'], $m['tables_info'])); } break;
             case 'index': $L[] = $h(2, 'Index des noms'); $L[] = implode("\n", array_map(static fn($r) => "- {$r['name']} ({$r['life']})", $m['index'])); break;
         }
     }

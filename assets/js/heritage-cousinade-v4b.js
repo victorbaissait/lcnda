@@ -157,10 +157,12 @@
         draw(body, d);
     }
     function draw(body, d) {
-        let sub = pref().sub; if (!SUBS.some(s => s[0] === sub)) sub = 'budget';
-        body.innerHTML = `<div class="ui-filters cous-subs cv4-subs" role="tablist">${SUBS.map(([k, l]) => `<button type="button" class="ui-chip${sub === k ? ' is-active' : ''}" role="tab" aria-selected="${sub === k}" data-cv4-sub="${k}">${esc(i18n(l))}</button>`).join('')}</div><div class="cv4-body" data-cv4-body></div>`;
+        const more = (ext.cousinadeSubs || []).filter(x => x && x.key && typeof x.view === 'function'), all = [...SUBS, ...more.map(x => [x.key, x.label])]; // ✈️ 🚆 sous-onglets ajoutés par d’autres fichiers (heritage-vols-trains.js)
+        let sub = pref().sub; if (!all.some(s => s[0] === sub)) sub = 'budget';
+        body.innerHTML = `<div class="ui-filters cous-subs cv4-subs" role="tablist">${all.map(([k, l]) => `<button type="button" class="ui-chip${sub === k ? ' is-active' : ''}" role="tab" aria-selected="${sub === k}" data-cv4-sub="${k}">${esc(i18n(l))}</button>`).join('')}</div><div class="cv4-body" data-cv4-body></div>`;
         const sb = body.querySelector('[data-cv4-body]');
-        ({budget: vBudget, prog: vProg, task: vTask, poll: vPoll, ride: vRide, map: vMap, memory: vMemory, book: vBook})[sub](sb, d);
+        const own = ({budget: vBudget, prog: vProg, task: vTask, poll: vPoll, ride: vRide, map: vMap, memory: vMemory, book: vBook})[sub];
+        if (own) own(sb, d); else more.find(x => x.key === sub).view(sb, d, {ro: ro()});
     }
 
     /* 💶 98. Budget */

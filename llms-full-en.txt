@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1229 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1383 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -102,7 +102,7 @@ Settings → “🌦 Weather of the past”: an “📦 Install” button for ea
 
 ### Where can I see the weather other than on the record?
 
-The “🌦 Weather of their life” block on the record (to switch on in the weather settings: each big day of the life, and curious sentences such as “Born during the coldest week of the winter of 1900–1901 in Agen”); the “🌦 Weather of the past” widget on the dashboard (“100 years ago, on the day Jean and Marie married, it was raining in Auch”) and the ancestors’ badges in “🎂 Dates to celebrate”; Timeline → “🌦 Weather” in the column; the page layout → Object menu → “🌦 Weather box for an event…” (a dynamic object, with its source). Never a living person or a confidential record in the widget.
+The “🌦 Weather of their life” block on the record (to switch on in the weather settings: each big day of the life, and curious sentences such as “Born during the coldest week of the winter of 1900–1901 in Agen”); the “🌦 Weather of the past” widget on the dashboard (“100 years ago, on the day Jean and Marie married, it was raining in Auch”) and the ancestors’ badges in “🎂 Dates to celebrate”; Timeline → “🌦 Weather” in the column; the page layout → Object menu → “🌦 Weather box for an event…” (a dynamic object, with its source). Never a living person or a confidential record in the widget. Outside France, NOAA can give the nearest station that day: see “🌦 Can I get past weather outside France (NOAA)?”.
 
 ### How do I track animals (rings, microchips, GPS collars, sightings)?
 
@@ -136,6 +136,42 @@ In “New sighting”, write “?” for a character you could not read (“7?�
 
 “⤒ Import a track…” (Tracking, the animal’s record, or the “Quick GPS import” block): GPX, KML, GeoJSON, CSV (Movebank export, Tractive, Weenect, Invoxia, Kippy collars…). Step 2: the number of points, “one every N min”, “split into nights”, the animal (suggested automatically if the tag is on its record). Afterwards “↶ Undo” removes the points.
 
+### How do I monitor the nest boxes in my garden?
+
+Animal tracking → ⋯ → “🪺 Nest boxes” → “＋ New nest box” (a monitoring site of type “nest box”). For each year, “＋ Season”: occupied or not, the species, eggs, hatchings, fledglings (dates are in “⚙️ Advanced settings”). Seasons line up as a timeline; “🗑 Delete” can be undone with “↶ Undo”.
+
+### How do I make a list of garden birds?
+
+Animal tracking → ⋯ → “🐦 Garden birds”. The list comes from counts and observations already recorded (nothing is copied): the unit of a count (“blue tits”) gives the species. For each year: the species seen and the largest number seen at once. “▶ Start the counting hour” opens a one-hour counter (last weekend of January by default, or of May).
+
+### How do I record the first swallows each year?
+
+Animal tracking → ⋯ → “🌸 Arrival dates” → “＋ Event to follow” (first swallows, first cuckoo…). Each year, “＋ This year’s date”: the app says how many days earlier or later than the average of earlier years, with a small timeline.
+
+### How do I send my observations to GBIF or an atlas?
+
+Animal tracking → ⋯ → “🧾 Darwin Core export” (or ⤓ Export → Darwin Core). The CSV file follows the open Darwin Core format (TDWG): occurrenceID, eventDate, scientificName, coordinates, count, basisOfRecord = HumanObservation. Coordinates are blurred to 0.1° by default and the observer’s name is left out unless you choose it in “⚙️ Advanced settings”. The app sends nothing: you upload the file yourself.
+
+### How do I monitor an aquarium, terrarium or pond?
+
+Animal tracking → ⋯ → “🐠 Aquarium, terrarium, pond” → “＋ New tank”. “＋ Measurement” for temperature, pH, nitrites… (free units): each measurement has its small curve. “💧 Water change” keeps the date and the share changed. For the family’s reptiles, “＋ Shed” records each shed and the average rhythm.
+
+### How do I keep the register of my animals’ arrivals and departures?
+
+Animal tracking → ⋯ → “📒 Register of arrivals and departures”. Births, deaths and changes of owner from the records are added automatically; “＋ Line” for a purchase, a sale, a transfer. “🖨 Print (A4)” and “⤓ CSV”. People’s names (buyers, owners) stay private: never in the CSV, hidden from guests. The official rules depend on the species and the activity: the ↗ link to service-public.gouv.fr is given when a page exists; the app does not replace these obligations.
+
+### How do I make a memorial page for an animal that has died?
+
+On the record of a deceased animal, the “🕯” button of the Characteristics block (or Animal tracking → ⋯ → “🕯 Memorial page”). The page brings together its photos, its story, your memories and the timeline of its life. “🖨 Print”, or “📐 Improve in the layout studio”: in a new book, or at the end of an existing book such as the family book.
+
+### How do I note things quickly from my phone?
+
+Animal tracking → ⋯ → “📱 Quick entry”: big buttons for an observation, a count, an arrival date and, if these parts are installed, today’s eggs, care given, a walk. Everything goes into tracking. Not for guests or in viewing mode.
+
+### Which widgets exist for nest boxes, the aquarium or arrival dates?
+
+In Tracking and the dashboard, “＋ Choose a widget” → 🐾 Animals family: 🪺 Nest boxes, 🐦 Garden birds, 🌸 Arrival dates, 🐠 Aquarium and, if these parts are installed, 🩺 Upcoming care, 🥚 This week’s eggs, 🚶 Walks.
+
 ### Where can I see the health of an animal in care?
 
 The “🩺 Health” tab of its record: the timeline of states (healthy, injured, ill, in care, released, dead), the weight curve and each event (what it has, why, where, who treated it, care, medicines, weight, photos, outcome). The “🩺 Veterinary follow-up and state” block shows all the animals at a glance, with the most frequent causes of injury.
@@ -151,6 +187,142 @@ Lists → “🐾 Census” (also in the Tracking ⋯): Sightings, Tracked anima
 ### How do I share my animal tracking with someone?
 
 In Tracking (⋯), the Census or an animal’s record: “📤 Share”: one record, chosen animals, a species, a site or all the tracking, with or without the GPS points and the photos. The observers’ names only go if you tick the box. The other person opens it with “⤒ Receive shared tracking…”: they see what will come in, then compare and choose for each difference (mine, theirs, both) before merging; “↶ Undo” puts everything back as before.
+
+### How do I track the farrier’s or hoof trimmer’s visits?
+
+On the record of a horse, donkey or goat, “🧰 Practical notebook” block → “＋ Hoof visit”: the date, trimming or shoeing, who came and the usual interval (8 weeks to start with). The next date is shown and a reminder goes to ⏰ Reminders. The “🐴 Next hoof care and grooming” widget shows overdue visits in red.
+
+### Where do I record grooming or shearing, and the weight of the wool?
+
+“🧰 Practical notebook” block of the record → “＋ Grooming” (dog, cat, rabbit, horse) or “＋ Shearing” (sheep, alpaca): the date, what was done, who, and for shearing the wool weight in kg. The total wool per year is shown; a reminder can warn you next time.
+
+### What is the body condition score?
+
+A score by eye and hand (1 to 9 for dogs, cats and horses; 1 to 5 for farm animals) that says whether the animal is thin, just right or too fat, which weight alone does not tell. It is shown next to the weight curve, with a drawn guide. “＋ Score the condition” to add one. It is not veterinary advice.
+
+### How do I prepare a trip with my dog, cat or ferret?
+
+“🧰 Practical notebook” block → “🧳 Travel checklist”: the country, the departure date, the rabies vaccination and a checklist (microchip, European passport, waiting times…). The app warns you if departure comes too soon after the vaccination and sets reminders. Rules change: always check on the official European Union website (↗ link).
+
+### How do I make an emergency sheet for my animal?
+
+“🧰 Practical notebook” block → “🚑 Emergency sheet”: write your vet, the on-call vet and the veterinary poison centre (copy the number from the official source); the sheet includes the microchip, allergies and treatments. “🖨 Print” puts it on one A4 page. It gives no medical advice.
+
+### How do I follow an incubator?
+
+Tracking → “🧰 Tools ▾” → “🥚 Incubator” → “＋ Set eggs”: the species, the day, the number of eggs. The app shows the current day, candling dates, when to stop turning and the expected hatch (indicative durations: hen about 21 days, quail 17, duck 28, goose 30, adjustable in ⚙️ Animal settings). Reminders arrive in ⏰ Reminders; “🐣 Hatching…” records how many hatched.
+
+### How do I stop forgetting the year’s tasks (shearing, cleaning the henhouse, varroa…)?
+
+Tracking → “🧰 Tools ▾” → “🗓 Yearly task calendar”: start from a template (henhouse, apiary, sheep, horses, dog and cat) and change it as you like, or “＋ Task”. Each task comes back every year; “⏰ Reminders for all” schedules the next date of each one.
+
+### How do I draw the farm plan and see who is where?
+
+Tracking → “🧰 Tools ▾” → “🏠 Site plan”: “✏️ Draw the cells” then drag rectangles (stall, hutch, pen, aviary, pasture). Then drag an animal from one cell to another: the move is dated and “↶ Undo” reverses it. A cell can show a pasture parcel. “📐 Improve in the layout workshop” to print it nicely.
+
+### I foster animals for an association: where do I record them?
+
+Tracking → “🧰 Tools ▾” → “🤝 Foster care”: the animal, the association, arrival, departure, care and what happened next (adopted, returned…). The adopter’s name stays private: never exported, never shown in viewing mode, to guests or in a parcel. “⤓ Export” gives a table without the adopter.
+
+### How do I add all my camera trap photos at once?
+
+Tracking → “🧰 Tools ▾” → “📷 Camera trap photos in bulk”: choose the photos (or a folder in the desktop app). Date and time are read from the photos; they are grouped into passages (adjustable gap). For each passage, type the species seen, then “Create the observations”: they are marked “camera trap”, with the trap number. “↶ Undo” removes them.
+
+### How do I record a footprint, droppings or a call without seeing the animal?
+
+In an observation window, “🐾 Sign” box: choose footprint, droppings, feather or hair, nest or burrow, call heard, food remains, and attach a photo. These signs are counted separately in the “Figures” block.
+
+### How do I record an animal’s song or call?
+
+In an observation window: “🎙 Record” (if the browser may use the microphone) or “⤒ Attach a sound”. The spectrogram (the sound as a picture) is computed on the computer; nothing is sent over the Internet.
+
+### How do I make a field sketch?
+
+In an observation window: “✏️ Sketch” opens a sheet to draw on with your finger or mouse (colours, eraser, ↶ Undo the stroke). “Attach the sketch” adds it to the observation’s media.
+
+### How do I get warned about heat waves or frost for my outdoor animals?
+
+On the record, “🧰 Practical notebook” block: tick “Lives outdoors”. The “🌡 Heat and frost alert” widget reminds you “fresh water, shade” or “shelter, frozen water” when the forecast passes your thresholds (⚙️ Animal settings). It only works if the app’s weather gives forecasts; otherwise it does nothing and sends no request.
+
+### How do I see the family’s animals across the generations?
+
+Tracking → “🧰 Tools ▾” → “🕰 The family’s animals through time”: a timeline by generation, each owner with their animals. Living people are hidden for guests and in viewing mode. “📐 Improve in the layout workshop” to make a nice page of it.
+
+### How do I record the livestock listed in an inventory or a marriage contract?
+
+On the ancestor’s record, “📜 Their ancestors’ livestock” block → “＋ Record livestock”: which animals, how many, the value as written in the deed, the year and the linked deed. The 🐄 button on a linked deed does the same from the deed. You see the farm at each period.
+
+### How do I compare two animals?
+
+“⇆ Compare” button in an animal’s practical notebook, or Tracking → “🧰 Tools ▾” → “⇆ Compare two animals”: pick two; their weight, health, parents, offspring and observations are shown side by side (one under the other on a phone).
+
+### How do I treat or weigh a whole herd at once?
+
+Tracking → “🧰 Tools ▾” → “🐄 Batches”: “＋ New batch” groups animals. Then “🩺 One treatment for all”, “⚖️ Serial weighing” (Enter moves to the next one, big gaps from the last weighing are highlighted) or “🚚 Move the batch”. “↶ Undo” reverses the whole series.
+
+### How do I remember to check my animal’s identification?
+
+“🧰 Practical notebook” block of a dog, cat, ferret or horse: “✓ Checked today” records the check and sets a reminder in one year (address up to date, microchip readable). The ↗ link leads to the official register: I-CAD for dogs, cats and ferrets, IFCE for horses.
+
+### How do I make a booklet for my animal to hand over or print?
+
+“📖 Booklet” button in the practical notebook: identity, health, pedigree, photos and habits in a document to print or save as PDF. Living people (owners, breeder, vet) are only included if you tick the box saying they agree.
+
+### How do I get a reminder for my animal’s vaccine?
+
+On its record, ✎ in Health: write the vaccine with its “Booster” date. When you save, a real reminder appears in ⏰ Reminders and in 🗓️ My calendar (only once, even if you change the date). Dates written earlier are not converted automatically: the “🩺 Care” block offers “⏰ Put them in Reminders” (↶ Undo possible). “✓ Done” on the reminder opens the next vaccine, pre-filled.
+
+### How do I stop forgetting the dewormer or the flea and tick treatment?
+
+“🩺 Care” block on the record → “＋ Dose given”: the kind (dewormer or parasite treatment), the product, the day’s weight and the rhythm (every 3 months, once a year…). The next date is worked out and goes into ⏰ Reminders. The default rhythm is set in ⚙️ Animal settings → Advanced settings.
+
+### How do I follow a treatment lasting several days (tablets morning and evening)?
+
+“🩺 Care” block → “＋ Treatment”: the medicine, the number of doses per day and the number of days. One box per dose: tick it when given. You see what is left and the end date; current treatments also show in the “🩺 Vet follow-up” widget.
+
+### Where do I keep my animal’s prescription or blood test?
+
+“🩺 Care” block → “＋ Prescription or document”: attach a photo or PDF already in your media, or a new file. “＋ Test” for a numeric value (name, value, unit, date): several readings with the same name draw a small curve, like the weight one.
+
+### How do I forecast my bitch’s or mare’s next heat?
+
+“🐣 Breeding” block → “＋ Heat”: note the first day. The next one is forecast from her own cycles, or from an indicative duration for the species (bitch, queen, mare, jenny, cow, goat, ewe, sow): it is marked “indicative”. The mating and expected birth stay in the 🐣 block at the top of the record.
+
+### How do I record a litter’s growth?
+
+“🐣 Breeding” block → “The litter day by day”: one table per litter with each young one’s weights (“⚖ Weigh the litter” for all at once), eyes open, weaning, vaccines and departure. The adopter’s name stays private: never exported nor put in a parcel, hidden from guests and in view-only mode.
+
+### How do I keep my hens’ laying record?
+
+On a hen’s record (or another poultry bird’s), “🐣 Breeding” block → “🥚 Laying record”: today’s eggs in one click, the year’s total and month-by-month chart, and broods (eggs set, indicative hatching date, hatched). This part only shows for poultry.
+
+### How do I track milking for my goat or cow?
+
+“🐣 Breeding” block → “🥛 Milking”: litres in the morning, evening or for the whole day. The lactation curve draws itself; “📐 Improve in the layout studio” to print it nicely. Only for cows, goats and ewes.
+
+### How do I record my dog’s walks?
+
+“🏡 Everyday” block → “＋ Walk”: duration and distance. A GPS track already imported into the tracking counts on its own. The week is summed up in minutes and kilometres, with a goal you can set in ⚙️ Animal settings.
+
+### How do I prepare a sheet for the person looking after my animal?
+
+“🏡 Everyday” block → “🐕 The sheet for the sitter” → “✎ Fill in”: meals, habits, care, outings, what not to do, vet, contacts. “🖨 Print” or “📦 Put in a parcel”. People’s names and contact details only go in the parcel if the “they agree” box is ticked.
+
+### Where do I record my dog’s training and shows?
+
+“🏡 Everyday” block → “🎓 Training”: “＋ Command” (sit, recall…) with where it stands, “＋ Session” for each training session. “🏆 Show” adds the event to the record’s titles and shows, without duplicates (same date and same show).
+
+### How do I know when to buy more kibble?
+
+“🩺 Care” block → “＋ Bag opened”: the opening date, the bag size and the daily ration (or how many days it lasts). The app works out when it will be empty, shows “almost empty” and sets a reminder a few days before (adjustable). The price goes into the tracking’s 💶 expenses.
+
+### How do I see my animal’s age in human years?
+
+“🏡 Everyday” block → “🎂 Birthdays and age”: the exact age (years, months, days) and the next birthday, also in 🗓️ My calendar. For a dog or a cat, an approximate age “in human years”: 15 for the first year, 24 at two, then 4 years per year (cat) or a range of 4 to 6 years per year (dog, because large dogs age faster). It can be hidden in ⚙️ Animal settings.
+
+### How do I make a “Lost pet” poster?
+
+“🏡 Everyday” block → “📢 Make the poster”: choose the photo, type the distinctive marks, the microchip number and the contact yourself. “🖨 Print (A4)” or “⤓ PNG image”. For a dog, a cat or a ferret, a ↗ link to the official I-CAD register to report the loss: it is only a link, the app sends and posts nothing.
 
 ### How do I check that there are no mistakes in my database?
 
@@ -214,7 +386,7 @@ Settings → Import → “⤒ Import a tree…” and choose the GEDCOM-X file,
 
 ### How do I import from Legacy, Family Historian, Ancestral Quest, Reunion, Ancestris, webtrees, Brother’s Keeper, PAF, WikiTree, Geni or GenoPro?
 
-Export a GEDCOM from that software or site, then Settings → Import → “⤒ Import a tree…”. The app recognises the software and keeps its special features: private records (_PRIV) → confidential, Legacy tags (_TAG) and Family Historian flags (_FLGS) → labels, webtrees “to do” → note, Wikidata identifier → record, adoptions (_FREL, _MREL), accents of old Mac or DOS files; other data specific to the software goes into a “Data specific to …” note. GenoPro’s .gno file is not read (no reliable public description): go through its GEDCOM export.
+Export a GEDCOM from that software or site, then Settings → Import → “⤒ Import a tree…”. The app recognises the software and keeps its special features: private records (_PRIV) → confidential, Legacy tags (_TAG) and Family Historian flags (_FLGS) → labels, webtrees “to do” → note, Wikidata identifier → record, adoptions (_FREL, _MREL), accents of old Mac or DOS files; other data specific to the software goes into a “Data specific to …” note, and are also kept whole so the GEDCOM export can give them back as they were. GenoPro’s .gno file is not read (no reliable public description): go through its GEDCOM export.
 
 ### How do I export my tree WITH the photos (GedZip, Gramps package)?
 
@@ -332,6 +504,26 @@ Record → Identity (pencil) → “Blocks to show on the record”: tick the bl
 
 Settings → Widget editor (or “＋ Create a widget” at the bottom of the dashboard column) → “＋ New widget”. Start from scratch (figures, list, chart, statistic, app screen, text, shortcuts), from any element of the app (a list, a diagram, a statistic, a record, the map, a tool), from an app widget (an editable copy, or the same widget dressed with your title, icon and colour), from one of your widgets or from an example. The preview updates while you adjust it. It then appears in the left column of the dashboard; “Share” turns it into a file for someone close to you.
 
+### How do I choose a widget to add?
+
+Dashboard → “✎ Customise” → “＋ Add a widget”: a window shows every widget by family (Dates, Family, Places, Media…), with “⭐ Suggested here” first and a search (“birthday”, “map”, “photo”…). Click a widget to place it. Its height is then set in its ⋯ → Adjust: Auto, 180, 320, 480 or custom. The same window is used wherever you place a widget (profile, investigation, layout workshop).
+
+### Which new widgets give a discovery every day?
+
+In “＋ Add a widget”: 🏆 Family records, 🔤 Surname of the day, 📍 Ancestors nearby, 🎞 A random memory, 🏘 Village of the day, ✍️ Signature of the day, 💌 A family letter, 🏠 A family house, ⛪ A family building, 🛠 An ancestor’s trade, 🎨 A family work, 🧑‍🤝‍🧑 Cousin of the day, 🌍 On this day in history, 🌾 This month, in the old days, 🪦 Graves to visit, 📚 To read, to watch. They never show a living person or a confidential profile; for a guest, only what they are allowed to see.
+
+### Which widgets help me move my research forward?
+
+In “＋ Add a widget”: 🕵️ My ongoing investigations, 🧾 Transcription to resume, 📬 Replies awaited, 🏛 My next archive visit, 🖼 Missing portraits, 📷 Places to photograph, 🔀 Variants to harmonise, 🧺 My basket, 🎙 The question to ask your relatives, 📂 Records opening this year, 🔓 Profiles soon shareable, 🔗 Shares expiring soon — and also 🧾 Research log, 🎉 Next family reunion, 💶 Research budget for the month, 📦 Parcels in progress, ⏳ Countdown, 📖 My family book. In read-only mode, they can only be viewed.
+
+### How do I put a widget on the computer desktop?
+
+With the LCNDA desktop app: the widget’s ⋯ on the dashboard → “🪟 Put on the desktop”. The widget opens in a small frameless window: drag it by its title, it remembers its place. It is read-only: nothing can be changed in it. Right-click the widget: always on top, open LCNDA, close. This is not possible in a browser.
+
+### How do I put widgets on a person’s page or an investigation’s page?
+
+Show the “🧩 Widgets” block (hidden at first, in the page’s list of blocks), then “＋ Widget”. The widgets that can do so adjust themselves to the open person or investigation (timeline, map, ancestors, weather of the day…). They are the same on every profile (and the same on every investigation): change person, they follow. Each widget’s ⋯: Adjust, Move up, Move down, Frame…, Remove, with “↶ Undo”. No block for a living or confidential person; in read-only mode, you can only look.
+
 ### How do I arrange the dashboard into pages and groups?
 
 Dashboard → “Reorder the widgets”. “＋ New page” adds a page (List, Cards, Search…): its buttons appear at the top, under the title; tick the one that opens by default, and “Arrange its widgets” to organise it (widgets added from the left column go onto the page shown). “＋ Group” creates a frame with a title that gathers the widgets that follow it; ▶ makes it a sub-group, with as many levels as you like. The ▾ button to the left of the frame folds or opens the group.
@@ -398,7 +590,7 @@ In the ⋯ of a list’s toolbar, “🔗 Go to…” opens your shortcuts: at f
 
 ### How do I add a tab to the menu?
 
-The small grey “＋” at the end of the menu (or Settings → Menus, column and lists → “Menu” tab → “＋ Add a tab…”): tick a card and the tab arrives at the end of the menu, before Settings (“↶ Undo” in the message). The cards “recommended for you” follow how you use the app. Unticking hides the tab; a shortcut is “Removed” in “Order and names of the main menu”. A tab added by hand is never hidden by a change of use. The box “Show the ＋ at the end of the menu” removes it; no ＋ in viewing mode or simple mode.
+The small grey “＋” at the end of the menu (or Settings → Menus, column and lists → “Menu” tab → “＋ Add a tab…”): tick a card and the tab arrives at the end of the menu, before Settings (“↶ Undo” in the message). The cards “recommended for you” follow how you use the app. Unticking hides the tab; a shortcut is “Removed” in “Order and names of the main menu”. A tab added by hand is never hidden by a change of use. The box “Show the ＋ at the end of the menu” removes it; no ＋ in viewing mode or simple mode. There are 68 possible tabs: Sweeps, Boards, Family reunions, Sources, Places, Doubts and proofs… The window can also be organised by theme (“Try the new one” at the bottom of the window, or Settings → Menus → ⚙️ Advanced settings): theme chips, folded groups, sorting, cards or tight list, and 👁 “Stop suggesting it” (“↶ Undo”; “Also show the ones I hid” brings them back).
 
 ### Can I have the collections or a village record in the top menu?
 
@@ -750,6 +942,14 @@ In “Edit an event”: under the witnesses, “✍️ The person (or the husban
 
 New diagram: “📐 Lexis diagram” (Life and death: years at the bottom, ages on the left, each life as a diagonal, with marriages, children, departures and historical bands), “🔺 Ternary diagram” (Parts: three parts adding up to 100%, for example occupational sectors by municipality, decade or family) and “🕯 Candlesticks” (Figures: wheat price, open, close, low, high, moving average). Others are settings: Curve → “Range” (low and high columns, or “🌳 Data from my tree” → Average and margin); Stacked hills → Shape “Horizon”; Leeds matrix → “Clustering tree on the left”; Parents’ ages → “Only the paternal (or maternal) line”; What you have proved → “One row per ancestor”; Places of residence timeline → “What is followed: marital status” and Axis “Age”; Occupations from father to son → “The same people at several ages”. In “From the app”, choose the group, “＋ Criterion” and the period; everything taken stays editable in the Data tab (rows, values, colours), by hand or by pasting a table.
 
+### What are the great root ancestors of my database (ancestors without known parents who have the most descendants)?
+
+Lists → “👑 The root ancestors of the database”: ancestors whose parents are unknown, ranked by number of descendants in your database (each counted once), with their dates, place, number of generations and the period covered. “How many”: from 10 to 100; ⚙️ Advanced settings: a minimum number of descendants (to leave out spouses who came alone). Clicking the name opens the record; 🪪 opens “The identity card of a branch” (Treasures) for that root; “🏁 View as a striped ranking” turns it into a diagram. A confidential record is never shown there.
+
+### How do I see all of someone’s relatives on a single drawing (ancestors, siblings, uncles, cousins, in-laws)?
+
+Diagrams → ＋ New diagram → Genealogy → “👪 All the relatives (a single drawing)”, then “From the app”: choose the person, how far the cousins go (siblings, first cousins, second cousins…), their descendants and the in-laws (spouses). Parents are above children, couples are linked, each group has its own colour. Clicking a box opens the record. ⚙️ Advanced settings: the cousins’ children, and “Living people and confidential records hidden” (their boxes stay nameless). In view-only mode, living people never appear. Like the other diagrams, it can be exported and improved in the layout studio.
+
 ### Diagrams: how do I make a quarters table, a tree of a name’s variants, pedigree collapse loops or a double fan?
 
 Charts → My diagrams → ＋ New. “🛡️ Quarters table”: the 8, 16 or 32 ancestors of one generation with the coats of arms from their records (Lists → Coats of arms). “🌿 Tree of a name’s variants”: the forms of a name on a year axis, linked to the one they come from. In the existing types: Kinship path → “Pedigree collapse loops” (all paths between the two parents and the inbreeding coefficient); Hourglass → “Two fans” shape; Network → “The whole family, one dot per couple”; Venn → 2 to 8 sets, as crossed bars from 5; Accordion tree → “In circles”; Ancestor grid → “Periodic-table cells”; Pyramid → “A census”; timelines → “Show date uncertainty”; Decorative tree → “Bow tie”. “From the app” fills the table (person, generations, group of people, period, ＋ Criterion); everything can still be edited by hand afterwards.
@@ -780,7 +980,15 @@ Charts → My diagrams → ＋ New → Maps → “🧭 Voyage map”. One row p
 
 ### How can I see on a map the line that splits my family in two, a rate that fades when few people are behind it, or the zones the family leaves from one period to the next?
 
-Charts → My diagrams → ＋ New → Maps. “➗ Dividing lines”: a north–south line and an east–west line split the family’s located events into two halves (or thirds, or quarters), with two edge profiles and a sentence (“Half the family lived south of a line at 46.1° latitude, roughly level with…”); century by century with ▶; the whole family, the ancestors, one side or one name. “🌫 Value and confidence”: by département, region, country or square, the colour follows a value (deaths before age 1, could sign, average age at marriage, longevity) and the strength of the colour follows the number of people behind it; a 3 × 3 square legend. “↗ Shifts”: two periods, one arrow per zone, pointing up in green when there are more family events, down in red when there are fewer, as a number or as a share of the family (“From 1750–1800 to 1850–1900: the family leaves… for…”). Clicking a zone shows its figures; “⚙️ Advanced settings ▸” for the rest; PNG, SVG, PDF export and “📐 Improve in the layout studio”. Never a living person or a confidential record; nothing goes online.
+Charts → My diagrams → ＋ New → Maps. “➗ Dividing lines”: a north–south line and an east–west line split the family’s located events into two halves (or thirds, or quarters), with two edge profiles and a sentence (“Half the family lived south of a line at 46.1° latitude, roughly level with…”); century by century with ▶; the whole family, the ancestors, one side or one name. “🌫 Value and confidence”: by département, region, country or square, the colour follows a value (deaths before age 1, could sign, average age at marriage, longevity) and the strength of the colour follows the number of people behind it; a 3 × 3 square legend. “↗ Shifts”: two periods, one arrow per zone, pointing up in green when there are more family events, down in red when there are fewer, as a number or as a share of the family (“From 1750–1800 to 1850–1900: the family leaves… for…”). Clicking a zone shows its figures; “⚙️ Advanced settings ▸” for the rest; PNG, SVG, PDF export and “📐 Improve in the layout studio”. Never a living person or a confidential record; nothing goes online. New in “➗ The dividing lines”: 🎨 two colours by side (one per part for thirds and quarters), 🔢 the percentages at the end of each line, 🧭 reference lines of your choice (equator, tropics, polar circles, Greenwich meridian, the Paris meridian used before 1911, with their names) and 🌃 the “night lights” look (dark background, glowing dots, bigger where there are more events). Two more maps: “👨‍👩 The border between the two sides” (the straight line that best separates the places of the father’s side from those of the mother’s side, with the share of places on the right side) and “⭕ The half circle” (around the centre of gravity, the smallest circle that holds half of the events, with its radius in km and the place at the centre); century by century with ▶.
+
+### How can I compare my family’s line with the line of all humanity?
+
+Charts → My diagrams → ＋ New → Maps → “🌍 Where humanity lives”: the line that cuts the world’s population in two (north–south, west–east or both; halves, thirds or quarters), from 1975 to 2030 every 5 years (▶ to watch the line move). “🧬 My family on the same map” adds your family’s line, dotted, and the sentence “Your family lived X° further north than humanity”. The same looks as the dividing lines (two colours, percentages, reference lines, night lights) and every projection (Equal Earth recommended: areas are true). The figures come from the European Commission’s GHS-POP population grid (Joint Research Centre, CC BY 4.0 licence), in 0.5° cells; the source is written under the map, with ↗. The file (≈ 2 MB) is downloaded once with “📦 Download” under the map. These are not people from your tree; for your family, never a living person or a confidential record.
+
+### How can I show only a country, a region or my own area on any map?
+
+The “🌍 Area…” button is on every map: diagram maps (“🗺 Framing” bar), Free map, the app’s 🗺 Map, small maps in records and lists (🌍 next to the zoom), the 🗺 A map widget of boards, Animation studio (borders scene). The “Choose the area” window offers the 50 ready-made areas (The whole world, Europe, France and neighbours, Quebec and Acadia…), a search for a country, region, département, province or canton, “⭐ My areas”, “🌳 Around my family” (all places, the father’s or mother’s side, a surname, a person and their ancestors), “▭ Draw a frame” and “💾 Keep this area…” (you give it a name, then it can be used on any map). “⚙️ Advanced settings ▸”: the margin around the area, turning the world to centre the area (diagram maps), hiding or reordering the ready-made areas. The framing is kept with the map (diagrams, Free map, the app’s Map, widget); ↶ Undo right after. In viewing mode you can frame to look, and nothing is saved.
 
 ### How do I make a circle of cells, a striped ranking, a shape that falls apart, or a spiral by day or by hour?
 
@@ -836,11 +1044,11 @@ Artist’s catalogue → 💿 Discography: each record has its type (album, EP, 
 
 ### How do I import a discography from Discogs (or MusicBrainz, Apple Music)?
 
-Catalogue → 💿 Discography → ⤒ Import → Discogs: paste the address of the artist’s page (…discogs.com/artist/…), of an album (…/master/…) or of a record (…/release/…). For an artist, their releases appear to be ticked (appearances unticked); each album comes with its tracks, durations, credits, label, format, covers and the list of its editions. Discogs limits the pace: a little more than one second per record. To search by name, you need a free Discogs token (discogs.com → Settings → Developers) to put in 🔑 Keys. Without a key: MusicBrainz (albums, tracks, editions, covers from the Cover Art Archive), Apple Music (tracks and durations) or Wikidata. The covers are brought into the record’s media (tick box). You need the Internet.
+Catalogue → 💿 Discography → ⤒ Import → Discogs: paste the address of the artist’s page (…discogs.com/artist/…), of an album (…/master/…) or of a record (…/release/…). For an artist, their releases appear to be ticked (appearances unticked); each album comes with its tracks, durations, credits, label, format, covers and the list of its editions. Discogs limits the pace: a little more than one second per record. To search by name, you need a free Discogs token (discogs.com → Settings → Developers) to put in “🔑 My keys” (the 🔑 Keys button of the import: kept encrypted, never shown in full again). Without a key: MusicBrainz (albums, tracks, editions, covers from the Cover Art Archive), Apple Music (tracks and durations) or Wikidata. The covers are brought into the record’s media (tick box). You need the Internet.
 
 ### How do I import a filmography (IMDb, TMDb)?
 
-Catalogue → 🎬 Filmography → ⤒ Import: “Wikidata” with the person’s name, or “An IMDb address” (…imdb.com/name/nm…): IMDb has no free access, but Wikidata links each IMDb entry and gives films, jobs (actor, directing, screenplay, music, cinematography, editing, production), roles, director, length and the film’s IMDb identifier. With a free TMDb key (🔑 Keys), “TMDb” adds posters, summaries, cast, countries and companies. Everything can then be corrected by hand (role, awards, festivals, notes).
+Catalogue → 🎬 Filmography → ⤒ Import: “Wikidata” with the person’s name, or “An IMDb address” (…imdb.com/name/nm…): IMDb has no free access, but Wikidata links each IMDb entry and gives films, jobs (actor, directing, screenplay, music, cinematography, editing, production), roles, director, length and the film’s IMDb identifier. With a free TMDb key (“🔑 My keys”), “TMDb” adds posters, summaries, cast, countries and companies. Everything can then be corrected by hand (role, awards, festivals, notes).
 
 ### How do I add a sculpture, a poster, a play, a concerto… (all the types of works)?
 
@@ -1330,6 +1538,10 @@ Open a proof file: on the record, ⋯ → “🔬 Proof file…” (choose the q
 
 The method of professional genealogists, in 5 steps: search widely (and note what you did not find), cite the source of each clue, weigh each clue (a record written on the day itself is worth more than a memory), explain the conflicts, write your conclusion. The proof file follows these 5 steps; “💡 How to reason?” recalls them in the window.
 
+### In a proof file, what do “primary” or “secondary information” mean (🗣 who knew what)?
+
+It is the third axis for weighing a piece of evidence, next to the quality of the source (original, derivative, authored) and the kind of evidence (direct, indirect, negative): was the informant a witness? Primary: they saw it themselves (the father declaring his child’s birth). Secondary: they repeat what they were told (the age at death, given by a neighbour). Undetermined: we do not know where they got it from. One record can carry both: a death record is primary for the date of death, secondary for the age. In the window of a piece of evidence, “🗣 Who knew what: the information”; “I don’t know” leaves it blank (earlier files stay as they were). The label shows on the evidence, when printing and in the word processor, and weighs in the proof diagram: secondary information counts a little less.
+
 ### What does the small 🛡 badge (Proved, Probable, Assumed, No source) next to the parents mean?
 
 It is the strength of the parent-child link, calculated by the app without changing anything in your database. In order: the proof file for this link if it has a conclusion; otherwise your choice by hand; otherwise the sources. Proved: a birth, baptism or marriage record of the child is cited and it names the parent (same source on the parent’s record, or their name written in the citation). Probable: a source names the parent elsewhere, or the birth record is cited without showing that it names this parent, or the citation is marked “secondary source”. Assumed: sources about the child, but none about this link (or marked unreliable, or a “doubtful” date). No source: nothing cited. Click the badge to see why, open the file or choose the level by hand (↶ Undo).
@@ -1456,7 +1668,19 @@ Overflowing texts, dates and places that contradict the records, impossible date
 
 ### How does the app write a person’s biography?
 
-On the record, the “📖 Biography” block writes their life in French from what the record contains (“Jean naît le 3 mai 1832 à Tulle, fils de…”), without inventing anything, in the feminine or masculine, with “vers 1784” for an approximate date. Choose the length (Short, Normal, Detailed), the tone (Neutral, Warm) and, in “⚙️ What is included”, the occupations, the witnesses, the censuses and the sources (in brackets or as notes). “✎ Edit” then “💾 Keep my version”: your version is used everywhere (family book, page layout with the {biographie} field). “↻ Regenerate” shows what has changed (green: added, red struck through: removed). “Place in ▾” puts it into a Note, a book or a presentation.
+On the record, the “📖 Biography” block writes their life from what the record contains, in French or in the language chosen in the block’s 🌐 menu (English, Spanish, German, Italian, Portuguese, Polish, Dutch) (“Jean naît le 3 mai 1832 à Tulle, fils de…”), without inventing anything, in the feminine or masculine, with “vers 1784” for an approximate date. Choose the length (Short, Normal, Detailed), the tone (Neutral, Warm) and, in “⚙️ What is included”, the occupations, the witnesses, the censuses and the sources (in brackets or as notes) and “✍️ Story sentences…”. “✎ Edit” then “💾 Keep my version”: your version is used everywhere (family book, page layout with the {biographie} field). “↻ Regenerate” shows what has changed (green: added, red struck through: removed). “Place in ▾” puts it into a Note, a book or a presentation.
+
+### How do I choose the sentences of the biography, or write it in another language (✍️ 🌐)?
+
+In the record’s “📖 Biography” block: the 🌐 menu chooses the language of the story (French, English, Spanish, German, Italian, Portuguese, Polish, Dutch), kept with the record. “⚙️ What is included” → “✍️ Story sentences…”: one sentence per kind of event (birth, baptism, marriage, residence, death, burial, and each of your own event types), in each language, with fields: {prénom}, {nom}, {date}, {lieu}, {âge}, {parents}, {conjoint}, {témoins}, {description}, {type}, {il}, {e}. In square brackets, a part that disappears when a field is empty: “[, à {âge} ans]”. Leave it empty to keep the app’s sentence; “↺” puts it back (↶ Undo). One of your own event types that has its sentence also enters the normal story. What you typed (occupations, names of your types, descriptions, places) stays as it is; the “🧒 For a child” tone and the chapters of a life stay in French.
+
+### How do I record a stillborn child or an emergency baptism (ondoiement)?
+
+Two kinds of events are ready to use (they appear in the event list after your first save, and are set in Settings → Event types): “Enfant sans vie” (stillborn child), counted as a death (a record still “To check” becomes “Deceased” by itself: it is not taken for a living person); “Ondoiement”, the emergency baptism given at birth, counted as a baptism. On trees, a small discreet ☆ follows the name of a stillborn child; on the genogram, its symbol is smaller and crossed out, as the convention wants. In GEDCOM, the stillborn child goes out as DEAT with “TYPE Enfant sans vie” and the emergency baptism as CHR with “TYPE Ondoiement”: other programs read them as a death and a baptism. On import, “Stillborn”, “Stillbirth”, “Mort-né”, “ondoyé”… (and the _STILLBORN tag) find these two kinds again.
+
+### How do I turn the spell checker on (or off)?
+
+Settings → Accessibility → “🔤 Spell checker”: On or Off. When it is on, misspelt words are underlined in red in notes, transcriptions and the word processor; a right-click on an underlined word suggests the right spelling and “Add to dictionary”. In the desktop app, the free dictionaries (French, English, Spanish, German, Italian, Portuguese, Polish, Dutch) are shipped with the app: nothing is downloaded. The language follows the app’s, and French is always there. On a Mac, it is the system’s checker; in a browser, the browser’s. For finer proofreading (agreements, repetitions), LanguageTool can be added as one more engine: see “✍️ How do I proofread a story with LanguageTool?”.
 
 ### How do I tell “a day in the life” of an ancestor (⏳)?
 
@@ -1612,7 +1836,31 @@ Settings → Navigation → “Top buttons” → “Top bar info” (below the 
 
 ### What are the squares at the top and how do I show them?
 
-They are small square buttons next to “?”, at the top right: each one opens a small panel or does a single thing. They are all hidden at first. Settings → Appearance → “Buttons at the top right”: tick the ones you want and drag them to arrange them; they are sorted in groups (Time, Display, Tools, Deadlines and alerts, My work, Go fast, Discover…). A few examples: 💾 backup (orange after 7 days without a copy, red after 30), 🔎 Search everything, 👶 a first name, ◔ records to complete, 📎 without a source, 📊 completeness by generation, ▤ density, 🎂 dates to celebrate, ⏮ where I left off, 📌 leads, 🙈 hide living people on screen (a blur, on this computer only: data and exports do not change), 🌙 the moon, 💬 a family quote (stories and letters of deceased people), № a Sosa number, 🗑 the whole bin together, 📛 the name of the day. Most of them only open a screen that already existed (“→” leads to the full screen). When the bar is too full, the others go into “⋯”; on a phone, the ones marked for the phone stay next to “?” and the panel takes the full width. Nothing is sent online. In view-only mode 🔒 and for a guest, you look without changing anything, and never a living person nor a confidential record (💾, 🗑 and 📛 do not appear there).
+They are small square buttons next to “?”, at the top right: each one opens a small panel or does a single thing. They are all hidden at first. Settings → Appearance → “Buttons at the top right”: tick the ones you want and drag them to arrange them; they are sorted in groups (Time, Display, Tools, Deadlines and alerts, My work, Go fast, Discover…). A few examples: 💾 backup (orange after 7 days without a copy, red after 30), 🔎 Search everything, 👶 a first name, ◔ records to complete, 📎 without a source, 📊 completeness by generation, ▤ density, 🎂 dates to celebrate, ⏮ where I left off, 📌 leads, 🙈 hide living people on screen (a blur, on this computer only: data and exports do not change), 🌙 the moon, 💬 a family quote (stories and letters of deceased people), № a Sosa number, 🗑 the whole bin together, 📛 the name of the day, 💧 the eyedropper (pick a colour anywhere and copy its code), 🎧 Listen (a single player that keeps going when you change screens: podcasts, media sounds, period ambience). Most of them only open a screen that already existed (“→” leads to the full screen). When the bar is too full, the others go into “⋯”; on a phone, the ones marked for the phone stay next to “?” and the panel takes the full width. Nothing is sent online. In view-only mode 🔒 and for a guest, you look without changing anything, and never a living person nor a confidential record (💾, 🗑 and 📛 do not appear there).
+
+### How do I listen to a podcast or a sound while I work?
+
+With the 🎧 Listen square, at the top right (Settings → Appearance → “Buttons at the top right”, Tools group; hidden at first). It is a single player for the whole app: the sound keeps going when you change screens. It plays the episodes in 🎧 My podcasts, the sounds in your media (the 🎧＋ button next to a player puts them in the queue), the period ambience, or a sound file dropped on the square. In its panel: ⏮, ↺ 15 s, ▶/⏸, 30 s ↻, ⏭, the speed from 0.5× to 3× (kept for each podcast), 🌙 “Stop in…” (minutes or end of the episode) and the “Up next” queue. It resumes each episode where you stopped, and the computer’s media keys work. Chapters and transcript when the podcast provides them; otherwise “📝 Transcribe” with the local tool (nothing is sent). ⚙️ Advanced settings: the length of the jumps, resuming or not, the keys, lowering the volume while the app reads aloud.
+
+### How do I import a podcast?
+
+“＋ Import a podcast…”: in the 🎧 Listen square, in Lists → 🎧 My podcasts, in Lists → Audio, in the 📰 In the media block of a record (“＋ A podcast episode”), in the 🎧 Podcasts block of an investigation, and for a “Podcast” series in the works catalogue (its seasons and episodes are then filled in from the feed, with ↶ Undo). Paste the address of the RSS or Atom feed, or simply the show’s page: the app looks there for the feed it announces. You can also import an OPML list (every podcast app exports one) or sound files from your computer (they also go into the media). Choose for the episodes: listen online (nothing on the disk), download new ones, or only the ones you choose. There is no online podcast directory.
+
+### How do I sort my podcasts into folders?
+
+Lists → 🎧 My podcasts: folders and subfolders, with no limit on levels, like the chart folders. “＋ Folder” on the left; drag a podcast (or a folder) onto a folder to file it. A folder’s ⋯: ＋ Subfolder, ✎ Rename, 🎨 Colour, 📁 Move, 🗑 Delete (its podcasts move up one level). A podcast’s ⋯: ↻ Refresh, ⤓ Download all, 📁 File in…, 🔕 Stop looking for new ones, 🗑 Remove. Every action can be undone with “↶ Undo”. For each episode: ▶ listen, ＋ up next, ⤓ download, ✓ listened, ⭐ keep, 📎 attach. At the top: the filters (new, not finished, downloaded, ⭐) and the search in titles and descriptions. “⤓ Export my list as OPML” to use it in another app.
+
+### Do podcasts connect to the Internet on their own?
+
+Only when you add or refresh a podcast, when you listen to an episode that is not downloaded, and (default setting) when you open My podcasts to look for new episodes: ⚙️ Advanced settings → “Only when I click ↻” never to connect without you. The feed is read by the app on your computer, with a clear app name and nothing from your genealogy; only public http or https addresses are accepted (never an address on your network), with limited size and time. A feed’s text is cleaned before being shown (no script, no hidden image) and the cover is kept on the computer. Downloaded episodes go with the media or into a separate folder (setting); they can be deleted 30 days after listening, except the ⭐ ones. In view-only mode 🔒 and for a guest: you only listen to what is already downloaded, without import or sorting, and nothing connects.
+
+### How do I attach a podcast episode to a record, an investigation or a work?
+
+In 🎧 My podcasts, an episode’s 📎 button: a record, an investigation, a work or a place. For a record, the app opens a new appearance in 📰 In the media (type “podcast”), already filled in: title, show, date, duration, link; check it then save it. For an investigation, the episode appears in the 🎧 Podcasts block (to add from the investigation’s blocks). From a record or an investigation, “＋ Import a podcast…” also lets you pick the episode directly. Attached episodes keep their 📎 in My podcasts; ✕ detaches them.
+
+### How do I pick a colour anywhere and reuse it?
+
+With the 💧 Eyedropper square, at the top right (Settings → Appearance → “Buttons at the top right” → Tools group: tick 💧 Eyedropper, it is hidden at first). “💧 Pick a colour from the screen”, then click wherever you like: in the desktop app on Mac and Windows, anywhere on the screen (a photo, a website, another program); on Linux, always inside the app window, elsewhere depending on the system; if the browser can’t do it (Firefox, Safari, phone), the button opens the app’s colour picker. You see the colour, its #HEX, rgb() and hsl() codes with “📋 Copy”, the closest name, whether black or white text reads on it, and 7 lighter or darker shades (one click picks one). Every colour you pick or copy goes into the history, THE SAME as the “Recent” colours of the colour window: as soon as you choose a colour elsewhere (theme, frame, diagram, map…), it is there. 24 colours at first (12 or 48 in “⚙️ Advanced settings”). “⭐ Keep this colour” puts it in ⭐ My colours: it comes first everywhere and never goes. Right-click a colour (in the square or the colour window): 📋 Copy the code, ⭐ Keep or Stop keeping, ✎ Name (“MAZAUD blue”, shown as a tooltip), ✕ Remove (↶ Undo). “Clear the history” keeps the ⭐ (↶ Undo). In the advanced settings: the code copied by default (#HEX at first), the contrast as a number, a preview as a colour-blind person sees it, and ⤓ Export / ⤒ Import a .gpl palette (GIMP, Inkscape, Krita). The colours stay on this computer, with the other settings; nothing is sent online. In view-only mode 🔒 and for a guest, you can pick and copy, but nothing is saved.
 
 ### How do I arrange the square buttons at the top of a record, or put them in 2 columns?
 
@@ -1868,7 +2116,7 @@ Lists → Research and organisation → “🎉 Family reunions” → “＋ Ne
 
 ### How do I send the invitations for the family reunion?
 
-“✉️ Invitations” tab: write the text once ({foyer}, {date}, {lieu}… are replaced by themselves); one invitation per household (the descendant, their spouse and their minor children). “🖨 Print the invitations…” (one page per household, the address for a window envelope, “⤓ PDF”), “📝 In the word processor”, “📰 Announcement (drawing)”, “📁 Copy in the media”. “✉️ Email ready” opens your email program with the text: nothing is sent by the app.
+“✉️ Invitations” tab: write the text once ({foyer}, {date}, {lieu}… are replaced by themselves); one invitation per household (the descendant, their spouse and their minor children). “🖨 Print the invitations…” (one page per household, the address for a window envelope, “⤓ PDF”), “📝 In the word processor”, “📰 Announcement (drawing)”, “📁 Copy in the media”. “✉️ Email ready” opens your email program with the text: nothing is sent by the app. With your mailbox connected (🔌 Services with my key → ✉️ SMTP), “✉️ Send from my mailbox…” sends directly, after a test to yourself.
 
 ### How do I make the badges, the big tree and the seating plan for the family reunion?
 
@@ -1984,7 +2232,11 @@ In the 📜 Transcription workshop: File → “⤓ Export” → “🗂 TEI”
 
 ### Which AI model should I choose for the in-depth reading?
 
-In the “🔬 In-depth reading” window, the app recommends the model that suits your computer’s memory (badge “recommended for this computer”). Each model shows its size, the recommended memory, its licence, its 👍 strengths and 👎 weaknesses. “🧪 Other models to try”: models not yet tried by the app (including one for 64 GB computers); compare them on your records with “The two readings side by side” before relying on them. “⚙️ Advanced: other model (Ollama)”: any model already installed in Ollama, if it can read an image. Everything happens on your computer: nothing goes to the Internet.
+In the “🔬 In-depth reading” window, the app recommends the model that suits your computer’s memory (badge “recommended for this computer”). Each model shows its size, the recommended memory, its licence, its 👍 strengths and 👎 weaknesses. “🧪 Other models to try”: models not yet tried by the app (including one for 64 GB computers); compare them on your records with “The two readings side by side” before relying on them. “⚙️ Advanced: other model (Ollama)”: any model already installed in Ollama, if it can read an image. Everything happens on your computer: nothing goes to the Internet. The only exception, if you turned it on yourself: the 🤖 online AI with your own key (Settings → 🤖 AI → ⚙️ Advanced settings, off at first) adds “Read with the online AI…”, which sends nothing without your confirmation.
+
+### Can I use Claude, ChatGPT or Mistral with my own key?
+
+Yes, but it is not the default advice: the AI on your computer (Ollama, free software, free of charge, nothing goes out) stays the choice everywhere. You need a pay-as-you-go “developer” key, not a subscription (Claude Pro or ChatGPT Plus are not enough); you store it in “🔑 My keys”. Then Settings → 🤖 AI → ⚙️ Advanced settings → “🤖 Online AI with your own key”: choose Claude, ChatGPT, Mistral or your own compatible server, a model and a monthly spending limit (required), and tick “I understand” after reading the warnings. From then on, the in-depth reading, the full translation and the summary offer one more button “… with the online AI”. Warnings: these are proprietary services; your documents go to a company, abroad, and are kept under its rules (↗ links on the screen); each sending costs money (estimated price beforehand, monthly counter, cut-off at the limit); before EACH sending a window shows exactly what goes, to whom and how much; the result is marked “🤖 read by an online AI, to be checked” and is never filed as a source or as proof. Refused, with no box to force it: a living or confidential person, a record less than 75 years old, an address, email or phone number in the text, an origins or estate file. Never for guests, in viewing mode or on a kiosk. A log says what went, when, to whom and how much, without the content; the key is never in the page, the backups or the exports. Prices change: the price table can be edited, to be checked ↗ on the official pages.
 
 ### How do I link two different documents (same regiment, same family…)?
 
@@ -2139,6 +2391,14 @@ Charts → Statistics → “Your family and the history of France” (just afte
 At the bottom of the Charts column, “💾 Save the view”: the diagram, the person, the depth and the colours are kept in the “Saved” tab.
 
 ## Research
+
+### How do I reread my Zotero library without exporting a file?
+
+With a free read-only Zotero key (zotero.org → Settings → Feeds/API) and your user ID: Settings → 🔌 Services with my key → 📚 Zotero. Then in the Research workshop, next to “⤒ Import…”, “↻ Reread my Zotero library” puts the new references into the open folder; those already read do not come back. Nothing leaves your database: the app only reads. Importing a file (RIS, BibTeX, CSL JSON) still works without a key.
+
+### Can I search by meaning, not only by words (“died in the war”)?
+
+Yes: Search → Search everything → the “🧠 By meaning” box. It finds in notes and transcriptions what means the same thing, even written differently (“fell on the field of honour”), with the closeness in %. You need Ollama on your computer (as for deep reading and the AI assistant) and a small free model, downloaded only when you ask: “🧠 Set up” → BGE-M3 (MIT licence, recommended for French, 1.2 GB), or in “⚙️ Advanced settings ▸” Nomic Embed Text (Apache-2.0, 274 MB, mainly English). “↻ Update the index” prepares the texts; while the box is ticked, the index also fills in by itself, gently. Without Ollama or the model, the box is greyed out and a sentence says why. Nothing leaves the computer; in viewing mode the box is not offered.
 
 ### Was my family part of a great population movement (rural exodus, emigration…)?
 
@@ -2588,7 +2848,99 @@ In the “＋ Paste a link” window: “⚙️ Advanced settings” → “⚙�
 
 For your privacy: the YouTube player is proprietary software that tracks who watches, and a built-in player would load as soon as the basket opens. So the app loads no player, no thumbnail and nothing from the platform: the video opens in your browser ↗, only when you click. Even the title is asked from the platform only if you click “🔎 Look up the title on the platform” (Advanced settings), through its official service with no key. A video you have yourself as a file goes into 🎬 Videos instead.
 
+### How do I run a search sweep?
+
+A search sweep means searching for a record commune by commune around a starting village. Investigations → 🔦 Search sweep → “＋ New search sweep” (or “＋ New search sweep” from a record, or ⌘K): the title, what you are looking for (birth, marriage, death…), the starting commune and the farthest level (0 to 10). The app takes the neighbouring communes by shared border: level 1 = those touching the start, level 2 = their neighbours, and so on. On the map: colours by level (“Colours” button, with templates) or by progress, the scale, the name on hover, edges with no neighbour (sea, border). For each commune: its status (not started, not finished, finished, explored with doubt), its notes (record type, period, register, result, link, abstract), its linked former communes, its media and its “Online registers” (links to the archives, name to search). Above: the progress (finished communes, registers checked, finished levels), the commune filter, keyboard keys to move from one commune to the next. Also: 🖨 the field sheet to print then “⌨ Copy the sheet”, ⤓ CSV export of the notes, printing, linked people and investigations, 🧩 boards; “Search sweep countries” for communes in neighbouring countries; elsewhere, the “🔍 Already searched” block of the record, the “Map of your research” and the dashboard widgets. The “🗺 On the map” bar adds a background (Cassini, staff map, relief, rivers, roads), levels in km or walking time, “🔥 Where to search first?”, parishes before 1792, names and numbers, replayed progress and the other search sweeps. To go further: “📅 Years” under each commune (a timeline: done, to do, lost registers; the period searched circled), the “Lost registers (gap)” status, the “📚” badges for decennial tables; “🎯 Found!” on a note (the lead, the event and the source prepared), “👥 ＋ Namesake” under a commune, the “Already checked” warning before saving; at the top of the search sweep, “⏱” for time spent, the estimated finish (“At the current pace…”), “📱 Archives mode” for the phone, “🤝 Share communes” with a cousin, “📣 Prepare an announcement” and “🏛 Prepare the visit to the archives”.
+
+### How do I put an old map (Cassini, staff map), the relief or the rivers under the communes of a search sweep?
+
+In the search sweep, “🗺 On the map” bar → “Background”: the Cassini map (18th century), the staff map (19th century) or today’s roads (Plan IGN). “⚙️ Advanced settings ▸”: shaded relief and rivers on top, and how strong the communes’ colour is. The tiles come from the IGN Géoplateforme (Licence Ouverte 2.0); the exact attribution, with its ↗ link, is written under the map. Internet is needed: without it, the map shows the app’s offline background. The choice is kept with the search sweep.
+
+### How do I see the communes of a search sweep in kilometres or in hours of walking?
+
+“🗺 On the map” bar → “Levels”: “By shared border” (the default, useful for registers), “In kilometres” (circles at 5, 10 and 20 km around the centre of the starting commune; the distances can be changed in “⚙️ Advanced settings ▸”) or “In walking time” (each commune coloured by the time on foot from the start, in steps of 30 min, 1 h or 2 h; the time is also written under its name). Walking time follows the slope with the installed relief map (the same calculation as “🥾 Easiest path on foot” in the Drawing map); without relief, it is an estimate at 5 km/h with 30% detours, and the map says so.
+
+### How do I know which commune to search first?
+
+In the search sweep, “🔥 Where to search first?”: the map is coloured where it is most likely, based on the communes where your family already has events (🌳 and their number) and the usual distance between the birthplaces of the spouses in your family, calculated from your database (“80% came from less than 12 km”). The commune suggested next is outlined, with the sentence explaining why, and “See this commune” scrolls to it. It is a help, not a certainty. Confidential records never count; guests and view-only mode: living people do not either.
+
+### How do I see the parishes from before 1792 on a search sweep map?
+
+“🗺 On the map” bar → “⛪ Parishes before 1792”: a zone around each church, like the “Parishes” level of the Map coloured by zones in diagrams, laid over the communes, with the parish name. This layer comes from the pre-Revolution parishes recorded in your places: it only covers the places where you recorded them, not the whole of France; the map says so when there are none in the area.
+
+### How do I write the commune names and the number of registers done on a search sweep map?
+
+“🗺 On the map” bar → “🏷 Names and numbers”: the name of each commune and “3/5 reg.” (registers checked out of those noted) are written on the map, readable when printed; the colour legend is underneath. In “Automatic”, names that would overlap hide themselves (the starting commune and those with notes first); “⚙️ Advanced settings ▸”: “Always, as many as possible” or “Never”.
+
+### How do I replay the progress of a search sweep?
+
+“🗺 On the map” bar → “🎞 Replay the progress”: the map fills in day after day, from the first commune to today (the date of a note and that of the last status change of each commune). ▶ / ❚❚, the slider to go to a day, the speed in “⚙️ Advanced settings ▸”. “🎬 Video” records the film with the diagrams’ video tool, when the browser can do it.
+
+### How do I see several search sweeps on the same map?
+
+“🗺 On the map” bar → “🧭 Other search sweeps”: communes already started or done for another open search sweep are hatched (on hover: the search sweep, its status and its registers), even those outside the search sweep but inside the map frame. Useful to search for two things at once in the same registers. “📐 Improve in the layout workshop” puts the map, with its layers, into a page to lay out.
+
+### How do I see the years already done in each commune of a search sweep?
+
+In the search sweep, each commune has “📅 Years”: a strip with one box per year. Green = done (from your notes “nothing found”, “found”… and their period), grey hatched = lost registers, white = to do; the years you are looking for are outlined in blue (“📅 Period sought” at the top of the search sweep). A click on a box ticks it by hand: done, then lost, then to do, then as calculated (“↶ Undo” in the message). Guests and viewing mode: look only.
+
+### How do I note that a commune has lost its registers?
+
+Choose the state “Lost registers (gap)” in the commune’s list (or in archives mode): a window asks for the years lost (“1793-1802, 1815”) and the cause (“town hall fire in 1871”). The commune counts as done in the progress and the levels, with the mention “🕳 Lost registers” under its name; the lost years are hatched in its strip. “✎ Years and cause” to correct; “↶ Undo” in the message.
+
+### Why does the search sweep suggest the ten-year indexes?
+
+After 1792, each commune has a ten-year index: ten years of births, marriages and deaths at once. Under the strip of years, one badge “📚 1793–02” per decade: “Nothing in the index” marks the ten years as done; “Found in the index” with the year then opens the note for that year’s register, already filled in. The note window also reminds you when the decade’s index is not noted yet. An index can be incomplete: the commune stays “Unfinished” until you set it to “Finished”.
+
+### I found the record during a search sweep: what now?
+
+On the note, “🎯 Found!”: the note becomes “Found”, then a window offers, step by step, the usual windows already filled in (you check and confirm): 1. the lead in the linked investigation; 2. the event (birth, marriage, death…) on the main person’s record, with the note’s images attached; 3. the source (the register, its reference, its link); 4. close the search sweep with a summary (communes searched, registers, time spent) written in its notes. “↩ Back to the search sweep”; each step has its “↶ Undo”.
+
+### How do I note a namesake met during a search sweep?
+
+Under a commune, “👥 ＋ Namesake”: the name (“another Jean MAZAUD”), the date, the reference, the place and a note. The search sweep’s list is in “👥 Namesakes” at the top: ✎ to correct, 🗑 to remove (“↶ Undo”). That way the work is not done twice.
+
+### The search sweep says “Already searched”: what is it?
+
+When you note a register (same commune, same kind of record, overlapping years, or same reference), the app checks your other search sweeps and your investigations’ negative searches (“nothing found”), and tells you before saving: “search sweep “…” (Nothing found, on …)”. The other way round too: in an investigation, a negative search warns when the same reference has already been searched in a search sweep. It is a warning: you can save anyway.
+
+### How do I know how much time I spent on a search sweep?
+
+At the top of the search sweep, “⏱” starts and stops the search sweep’s stopwatch; each commune has its own. Only one runs at a time (starting one stops the other) and the communes’ time counts in the search sweep’s. ↺ resets the search sweep’s time (“↶ Undo”). The time spent is included in the summary when you close the search sweep.
+
+### When will my search sweep be finished?
+
+At the top of the search sweep, when enough communes were done in the last 30 days (at least 3), a sentence says so: “At the current pace, level 3 will be finished around …”, and for the whole search sweep too. Without enough data, nothing is shown: it is only an estimate.
+
+### How do I use a search sweep on my phone at the archives?
+
+At the top of the search sweep, “📱 Archives mode”: a simple screen with big buttons. ◀ ▶ or the list for the commune; the state in one tap; “＋ Note”: the register, the year and the reference, then “Nothing found”, “Found”, “Doubt” or “To search”; “📷 Photo of the page” opens the camera (or a file) and attaches the photo to the last note. The “already searched” warning is there too. Not in guest or viewing mode.
+
+### How do I share communes of a search sweep with a cousin?
+
+At the top of the search sweep, “🤝 Share communes”: choose by level, by side (north, east, south, west from the start) or one by one, then “📦 Prepare the parcel”. The parcel only holds these communes, their notes, their states and their images; no data about living people (not the linked people, nor their names, nor their photos). Your cousin opens the parcel with the app: a preview shows what is added and the differences; “Merge” adds their notes to yours without overwriting anything (a state already noted on your side is kept); “↶ Undo” afterwards. They send you a parcel back the same way.
+
+### How do I ask for help on a forum for a search sweep?
+
+At the top of the search sweep, “📣 Prepare a notice”: a text already written (what you are looking for, around which commune, the communes already done level by level) to read over, as plain text, Markdown or BBCode, and the map of the communes done as an image (“⤓ Download the map (PNG)”, or “📐 Improve in the layout workshop”). The app publishes nothing: you copy and post it yourself. The names of linked living people are replaced, and the app warns if a phone number, an email or an address remains.
+
+### How do I prepare an archive visit from a search sweep?
+
+At the top of the search sweep, “🏛 Prepare the archive visit”: the registers still to be seen (“To search”, “Not online”, “Doubt”, “Incomplete”), sorted by repository and reference; those already online are set aside. “🖨 Print the list”, or “🗄 Prepare the visit to this repository”: the usual visit preparation window opens, filled in, and the visit keeps the search sweep as its source (Lists → Archive visits).
+
 ## Places and maps
+
+### How do I place a foreign place with GeoNames?
+
+Connect GeoNames: Settings → 🔌 Services with my key (a free username, with “Free Web Services” enabled). In “📍 Places to place”, each place then has a “🌍 GeoNames…” button next to the usual search (the Géoplateforme stays): choose the right answer, “📍 Place here”, and “↶ Undo” if you got it wrong. On a place’s page, the “🌍 The place in the world” part gives the region, the kind of place and the old names (🕰 = historic name). Only the place name (or its position) is sent. CC BY 4.0 data, “© GeoNames”; 1,000 searches per hour.
+
+### How do I see today’s street photos (Mapillary)?
+
+With a free Mapillary token (Settings → 🔌 Services with my key). Then a placed place’s page (part “📷 The street today”), the 🏠 House tab (“The house today”) and the “📷 This place today” guide of the photo investigation have a “📷 See street photos” button. Only the position is sent; thumbnails go through the app. Each photo keeps its author, its “View on Mapillary” link and its licence (CC BY-SA in general).
+
+### How do I say that a place is inside another, with dates (hamlet, parish, merged commune)?
+
+On a place’s page (Charts → Places → Commune monograph, or click a place name), the “🪆 Part of…” section shows the path from the place to the top (La Borie ⊂ Naves ⊂ Corrèze ⊂ France): each level can be clicked to go up or down from place to place, and the “in …” box recalculates it for a year (a merged commune is only inside its new commune from the date of the merger; Savoy was in the Kingdom of Sardinia until 1860). “＋ Part of…” and “＋ Contains…” add a link (the “since” and “until” dates are in ⚙️ Advanced settings); “🪄 Suggest” fills it from what the app already knows: the department and country written in the place, the official INSEE history of French communes (mergers, new communes) and GOV if it is installed and the place linked, with a ✓ box per line. Nothing is saved without you and “↶ Undo” reverts everything. The places themselves do not change. In a GEDCOM export no standard tag carries these dates: only a hamlet written without department or country, linked to a commune at the date of the event, goes out with the full place (the commune, then the hamlet last).
 
 ### How do I see what time it is in other cities (world clocks)?
 
@@ -2604,7 +2956,79 @@ Dashboard → “✎ Customise” → add the “🕰 World clocks” widget. In
 
 ### How do I add my own base map?
 
-Settings → Maps → Map backgrounds → “🗺 ＋ Add a base map”: a name and the tile address (https://…/{z}/{x}/{y}.png; {s} for subdomains, {-y} for the TMS format), from a site that allows it without a key. “👁 Try” shows a tile; the base map appears in “My base maps” in every menu. An address with a key is refused (it would be readable in plain text).
+Settings → Maps → Map backgrounds → “🗺 ＋ Add a base map”: a name and the tile address (https://…/{z}/{x}/{y}.png; {s} for subdomains, {-y} for the TMS format), from a site that allows it without a key. “👁 Try” shows a tile; the base map appears in “My base maps” in every menu. Here, an address with a key is refused (it would be readable in plain text). For a base map that needs a key (bought or free): in the same window, “⚙️ Advanced settings ▸” → “🔑 Add a base map with my key” (see “How do I use a base map or a service that needs a key?”).
+
+### 🔑 How do I use a base map or a service that needs a key?
+
+Settings → Maps → Map backgrounds → “🗺 ＋ Add a base map” → “⚙️ Advanced settings ▸” → “🔑 My keys” (off at first: nothing changes until you add something). “🔑 Add a base map with my key”: the tile address with {cle} in place of the key, the key in the hidden field, the attribution required by the provider (mandatory) and the “I have the right…” box; “👁 Try” shows a tile; “📖 Step by step” tells you where to find the address and the key on a provider’s account page. The base map appears in “🔑 My base maps with a key” in every base map menu. Services too: Discogs and TMDb (imports), Europeana and xeno-canto (Sounds and childhood), NARA (United States archives), and a flight source that would require a key. “🗑 Forget the key” at any time (↶ Undo).
+
+### 🔑 Is my key safe? Where is it kept?
+
+It is kept encrypted: in the desktop app, with the system keychain; in the browser, in the database, with a local key stored separately in the data folder (a backup or a copy of the database only carries unreadable text). Once typed, you only see its last 4 characters. It only goes to its provider, through the app: never into the page, nor into an exported map (which falls back to a free base map and says so), nor into the family website, nor into a parcel, nor into a shared backup, nor into the logs. Guest devices, viewing mode and kiosk never see these base maps. The keys the app used to keep in plain text in the browser (Discogs, TMDb, Europeana, xeno-canto) moved there by themselves, then the old copy was erased.
+
+### 🔑 Which other services can I connect (Paperless, Immich, LanguageTool, online collections…)?
+
+⌘K → “services with my key” opens “🔑 Even more services”: Paperless-ngx, Immich, LanguageTool, a transcription server, OpenRouteService (your servers), DPLA, Smithsonian, Openverse, BHL, NOAA, DigitalNZ, Deutsche Digitale Bibliothek, Rijksmuseum and a link to Paris Musées. Each says what it is for, what is sent, its licence ↗ and where to get the key, step by step; the key is stored in “🔑 My keys”. Everything stays off until it is set up. Nothing is sent about a confidential record, nor about a living person (except to your own server, if you tick it); nothing for a guest, in viewing mode or in kiosk mode.
+
+### 📄 How do I have my scans read by my Paperless-ngx server?
+
+“🔑 Even more services” → Paperless-ngx: write your server’s address (and tick “🏠 Server on my network” if it is at home), then store its API token in “🔑 My keys”. “▶ Send a scan”: choose a media item; Paperless reads it (OCR) and the app stores the text in the media’s transcription and its tags in its description, with “↶ Undo”. What is sent: the chosen scan, to your server only. A scan of a living person is refused unless you allow it in the advanced settings; a confidential record, never.
+
+### 🖼 How do I take photos from my Immich albums?
+
+“🔑 Even more services” → Immich: your server’s address, then an API key stored in “🔑 My keys” — create it with read rights only (album.read, asset.read, asset.view, asset.download). “▶ My albums”: choose an album, then “＋ Keep” under a photo: it goes into the media with its source, linked to the open record, with “↶ Undo”. Nothing is sent: the app reads your albums. Nothing is taken from Immich’s face recognition or people.
+
+### ✍️ How do I proofread a story with LanguageTool?
+
+“🔑 Even more services” → LanguageTool: your LanguageTool server’s address (no key), or the “paid service” box and the “email:key” key in “🔑 My keys”. Then a small “✍️ Proofread” button appears under long texts (stories, biographies, books): each remark offers its corrections, and “↩ Put the corrected text back” puts it in place, with “↶ Undo”. It is one more engine beside the spell checker (Settings → Accessibility). What is sent: the proofread text. To the paid service, a text naming a living person is refused; a confidential record, never.
+
+### 🎙 How do I transcribe a long recording on my own server?
+
+“🔑 Even more services” → Transcription on my server: the address of a Speaches (OpenAI-compatible) or whisper-server (whisper.cpp) server, and its key if it has one. In “🎙 Transcribe a recording”, a “🖥 On my server” button appears beside the computer’s whisper: the audio goes to your server and the timed passages come back, to be checked. Handy for long interviews on a more powerful computer. A recording linked to a living person is refused unless you allow it in the advanced settings.
+
+### 🔎 How do I search for free images (Openverse, Smithsonian, Rijksmuseum…) and keep them?
+
+First set up the service in “🔑 Even more services” (a key for Smithsonian, DPLA and BHL; “Switch on” for Openverse, DigitalNZ, the Deutsche Digitale Bibliothek and the Rijksmuseum). Then ⌘K → “Openverse” (or “🔎 Online collections” in “Date by fashion”): choose where to search, type words. Each result keeps its source and licence ↗. “＋ Keep” exists only for an image free for any use (Smithsonian CC0, Openverse free licences): it goes into the media with its source, licence and author, with “↶ Undo”. The others: the record and its link only. What is sent: the search words; the name of a living or confidential person is refused.
+
+### 🇺🇸 How do I search American libraries (DPLA)?
+
+Ask DPLA for a free key (it arrives by email), store it in “🔑 My keys”, then ⌘K → “DPLA”. Newspapers, photos and documents from hundreds of US libraries are shown with their source and a link ↗ to the original. The records are CC0; each document keeps its own rights: the app shows the record and its link, without downloading anything. What is sent: the search words.
+
+### 🏛 What is the Smithsonian key for?
+
+With a free api.data.gov key (the same as for other US public services, stored in “🔑 My keys”), ⌘K → “Smithsonian” searches objects, photos and archives to illustrate an era or a trade. Only images marked CC0 can be kept (“＋ Keep”): they go into the media with their source, with “↶ Undo”. What is sent: the search words.
+
+### 🌿 My ancestors were gardeners: what can I find in the Biodiversity Heritage Library?
+
+Old books on botany, horticulture and farming. Create an account on biodiversitylibrary.org, ask for the free key, store it in “🔑 My keys”, then ⌘K → “botany” or “Biodiversity”. The app shows the books and their link ↗; it downloads nothing, because some books do not allow commercial use (CC BY-NC-SA): check the rights of each. What is sent: the search words.
+
+### 🌦 Can I get past weather outside France (NOAA)?
+
+Yes, where a station existed. “🔑 Even more services” → NOAA: tick “Switch on” (the service’s new address needs no key). Then open the weather of an event dated to the day whose place is on the map: “🌦 NOAA: the nearest station that day” gives the minimum, maximum, rain and snow from a station within 60 km, with its source ↗. What is sent: the rounded position and the date; nothing for a living or confidential person. Public-domain data in the United States, CC0 elsewhere.
+
+### 🚗 How do I work out household trips for a family reunion?
+
+You need your own OpenRouteService server (ORS’s free public service forbids commercial use: it is not offered). “🔑 Even more services” → OpenRouteService: its address, by car, bike or on foot. Then reunion → ⋯ → “🚗 Household trips”: type each household’s starting town — never taken from the records — and the reunion’s place. The app finds the positions on the computer and sends only those positions: each one’s driving time, possible carpools (detour of 20 min at most) and an access plan to print.
+
+### 🌏 What do DigitalNZ, the Deutsche Digitale Bibliothek and the Rijksmuseum offer?
+
+Three collections without a key, to switch on in “🔑 Even more services”: DigitalNZ (New Zealand: only records marked “commercial use allowed” are shown, so not Papers Past, which is for non-commercial use), the Deutsche Digitale Bibliothek (German archives, libraries and museums, CC0 records, “Powered by Deutsche Digitale Bibliothek”) and the Rijksmuseum (Netherlands, CC0). They are searched in “🔎 Online collections”, with the source and licence ↗ of each result. What is sent: the search words.
+
+### 🏛 Why is Paris Musées only a link?
+
+Images of Paris Musées’ public-domain works are CC0, but the terms of their API could not be read. To be safe, the app does not query it: in “Date by fashion”, the “Paris Musées” link ↗ opens their site with the search words, and nothing is sent from the app.
+
+### 🏠 What does “🏠 Server on my network” mean?
+
+For Paperless, Immich, LanguageTool, transcription and OpenRouteService, you write your server’s address. For safety, the app refuses a private address (192.168…, 10…, localhost) and unencrypted http. If your server is at home, tick “⚙️ Advanced settings ▸” → “🏠 Server on my network”: only if it is really yours. The app follows no redirect and never contacts any address other than that one.
+
+### ✈️ How do I follow the flights and trains of the cousins’ reunion guests?
+
+Cousins’ reunion → 🗂 Organisation → “✈️ 🚆 Who arrives when?” → “＋ Add a flight or a train”: the number (AF 347, or the SNCF train number), the date, the guests travelling (or free text), departure and arrival (an airport code like CDG places the point). The table says “not left yet”, “on time”, “+12 min” or “arrived”, the map shows the plane or the train, and a message appears in the app on arrival. “🖨 Who to pick up, and when” prints the list for the welcome desk. For any trip: the ✈️ square (Settings → Appearance → Top-right buttons, Tools group) or the “✈️ Tracked flights and trains” widget. Updated on the day of the trip only, while the page is open, every 1 to 5 minutes (⚙️ Advanced settings); or only when you click ↻.
+
+### ✈️ Where do the positions of planes and trains come from, and what goes out on the Internet?
+
+Planes: adsb.lol, a network of enthusiasts who pick up planes, under the ODbL licence (“Source: adsb.lol” under the map); only the flight’s callsign is sent, never a name; the app keeps neither the registration nor the owner. A plane on the ground or over the oceans is not always picked up: the map shows its last known position, with its time. Trains in France: the real-time data and timetables published by SNCF Voyageurs on transport.data.gouv.fr (ODbL licence); the timetables (a big file) are downloaded once, on request, into the data folder. Without them, a ↗ link to the train’s public page. No OpenSky (non-commercial use only). Guests, viewing mode and kiosk see the table without the names, on the offline base map, and trigger no connection.
 
 ### How do I make a map with my photos and videos?
 
@@ -2776,7 +3200,7 @@ Village record: “🌍 Books and archives on this place…” opens Internet Ar
 
 ### How do I search in England (FreeBMD, FreeCEN), Canada or the United States?
 
-“🔍 Online archives…”: FreeBMD (births, marriages, deaths since 1837) and FreeCEN (censuses 1841-1911) are searched with a form: the name is copied, paste it into the box. Then copy the FreeBMD results page and “🔗 Paste a link”: each line read (quarter, district, volume, page) can be ticked to become an event. In Canada: BAnQ and Library and Archives Canada; in the United States: NARA and Find a Grave (the text copied from a grave suggests the burial, the cemetery and the memorial number).
+“🔍 Online archives…”: FreeBMD (births, marriages, deaths since 1837) and FreeCEN (censuses 1841-1911) are searched with a form: the name is copied, paste it into the box. Then copy the FreeBMD results page and “🔗 Paste a link”: each line read (quarter, district, volume, page) can be ticked to become an event. In Canada: BAnQ and Library and Archives Canada; in the United States: NARA and Find a Grave (the text copied from a grave suggests the burial, the cemetery and the memorial number). With a key: DPLA (United States libraries) and the Smithsonian, in “🔑 Even more services”.
 
 ### How do I search the archives of Nazi persecution (Arolsen) and among the Righteous Among the Nations?
 
@@ -3012,7 +3436,15 @@ Map to draw → “🧰 Tools” → “🌍 Choose the projection…”: “Web
 
 ### Which surprising projections can I use for my maps (Spilhaus, heart, butterfly, little planet…)?
 
-In a diagram map: ⚙️ Customise → “🧭 Projection” → group “✨ Surprising”; in the Free map: “🌍 Choose the projection…”. Twenty projections: Oceans first (Spilhaus style), Icosahedron (Fuller style), Waterman butterfly, Goode interrupted, Goode “whole oceans”, Berghaus star, Peirce quincuncial, Bertin 1953, Nicolosi globular, Lee tetrahedral, Two-point equidistant (or three places, Chamberlin), My village under the magnifying glass (the shrinking world), Tilted satellite view, Werner heart, Two hemispheres (old-atlas style), Armadillo (Raisz), Loximuthal, Atlantis (Bartholomew), Ribbon map and Little planet. Each one states its advantage and its drawback (“✓ … · ✗ …”). Some have extra settings: the two places (or “👪 My places: the first birth and the furthest place”), the satellite’s altitude, tilt and heading, the village magnification, the ribbon’s journey (“👤 The life of the starting person”, or stops added one by one) and its width. The centre is chosen as usual (“Centre of the map” → “On a place” or “Values”). They are computed on your computer (d3 libraries, ISC licence), without the Internet; outlines are cut cleanly at the interruptions.
+In a diagram map: ⚙️ Customise → “🧭 Projection” → group “✨ Surprising”; in the Free map: “🌍 Choose the projection…”. Forty projections. First: Oceans first (Spilhaus style), Icosahedron (Fuller style), Waterman butterfly, Goode interrupted, Goode “whole oceans”, Berghaus star, Peirce quincuncial, Bertin 1953, Nicolosi globular, Lee tetrahedral, Two-point equidistant (or three places, Chamberlin), My village under the magnifying glass (the shrinking world), Tilted satellite view, Werner heart, Two hemispheres (old-atlas style), Armadillo (Raisz), Loximuthal, Atlantis (Bartholomew), Ribbon map and Little planet. Then: 🎲 The world on a die (with “🖨 Cut-out sheet” to make a real die to fold and glue), ⚽ 12-sided ball, 🏰 Battlements (HEALPix), 🔺 The world as a triangle, ⭕ The world in a circle (Lagrange), 🌸 Rounded petals (August), ⬛ Two squares (Guyou), 🔷 Equal-area square (Gringorten), 🌀 Pinwheel (Wiechel), 💗 Adjustable heart (Bottomley, with a slider), 🔮 The world on a ball (Gilbert), 🧭 Towards my village (Hammer: only the readable half is drawn), 🦋 Cahill butterfly (1909), 🦋 Diamond butterfly (Collignon), ⭐ Branched star (Gingery), 🌼 Imago (almost no distortion), 🍊 Pointed peel, 🔻 Conformal triangle (Cox), 🎛 Make your own projection (Wagner, four sliders saved with the map) and 📐 Trimetric: your 3 villages. In all, the app offers 102 projections. Each one states its advantage and its drawback (“✓ … · ✗ …”). Some have extra settings: the two places (or “👪 My places: the first birth and the furthest place”), the satellite’s altitude, tilt and heading, the village magnification, the ribbon’s journey (“👤 The life of the starting person”, or stops added one by one) and its width. The centre is chosen as usual (“Centre of the map” → “On a place” or “Values”). They are computed on your computer (d3 libraries, ISC licence), without the Internet; outlines are cut cleanly at the interruptions.
+
+### What other map projections are offered (Eckert, Ginzburg, equal-area cylindricals, the United States with Alaska…)?
+
+In the same place (⚙️ Customise → “🧭 Projection” in a diagram map, or “🌍 Choose the projection…” in the Free map), sorted into their groups. “World”: Natural Earth II, Wagner IV and VII, Times, Craster parabolic, Boggs (interrupted), Baker dinomic, Hill eucyclic (egg), Van der Grinten IV (apple), Nell-Hammer, Ginzburg VIII, Larrivée (hot-air balloon), Eckert I, II, III and V, Goode uninterrupted, Laskowski, and five entries with a variant: “Equal-area cylindricals” (Lambert 0°, Behrmann 30°, Hobo-Dyer 37.5° or Balthasart 50°), “Van der Grinten II and III”, “Ginzburg IV, V, VI and IX”, “McBryde-Thomas (parabolic and sinusoidal)” and “Foucaut (and sinusoidal)”: the variant is chosen just below and stays with the map. “Historical”: Gall stereographic (1855), Littrow (1833) and Eisenlohr (1870). “Countries and regions”: Chamberlin (continent maps), Europe and Africa (Miller 1953), Pacific Ocean (Lee) and “United States with Alaska and Hawaii as insets”: three maps in one, which can be neither rotated nor flipped (the buttons are greyed out and the reason is written). Each one states its advantage and its drawback (“✓ … · ✗ …”). In all, 102 projections; maps already made do not change.
+
+### How do I choose the cities written on a map (mine, the big cities, my family’s places)?
+
+The “🏙 Cities shown…” button is on the app’s 🗺 Map (in the toolbar), on diagram maps (framing bar, or ⚙️ Customise → “🧭 Projection”), in the Free map (the tools) and in the map widget of the boards. Four choices: “None” (as before), “The ones I choose”, “The big cities of the area” (those that fall inside the frame) and “My family’s places” (never a place that only comes from a confidential record; guests only see what they are allowed to see). To choose: search for a city (the places in your tree, the towns already loaded, the app’s 562 big cities, your 🧰 Data lists with coordinates), “📍 Place a city on the map” (one click, then its name), or “📋 Paste a list (name; latitude; longitude)”. Each city is removed with ✕ (“↶ Undo” puts it back) and can be made bold. “💾 Save this list of cities” keeps it to reuse on any map. The look: a dot and the name, the name only or a framed label; in “⚙️ Advanced settings ▸”: the dot shape (round, square, star, capital), its size, its colour, the font and its size, the halo, the position of the name (automatic without overlap, to the right, above), the language of names (the app’s or the local name) and, on the 🗺 Map, the zoom from which names are written. The cities are saved with the map, printed and exported; “📐 Improve in the layout workshop” opens the preview in the workshop.
 
 ### How do I put south at the top of a map?
 
@@ -3051,6 +3483,14 @@ On a diagram map (Charts → Maps): “＋ Data”; in the vector drawing: Plan 
 Charts → Municipality monograph → “⚙︎ Customize”: drag ⠿ (or ↑ ↓) for the order, untick to hide, “↶ Reset” to go back to the start; for all municipalities or “only for this municipality”. Printing and export follow the chosen order; a part that is empty for this municipality is skipped automatically.
 
 ## Documents
+
+### How do I have a record read by an eScriptorium server?
+
+Settings → 🔌 Services with my key → ✍️ eScriptorium: the server address (university, association, or yours) and the token (your profile’s “API key”, in 🔑 My keys); “🧪 Test the key” shows the models: note the reading model number. In the Transcription workshop, “✍️ eScriptorium” next to “✨ Read” sends the image, waits for the reading and shows the lines; “📋 Put the text into the transcription” puts them in, each with its place on the image (↶ Undo possible). A record linked to a living person is not sent without the service’s box; a confidential record, never. The ALTO and PAGE exports are still there.
+
+### How do I translate a letter in German, Italian, Polish…?
+
+The Latin “🌐 Translate” is still there. For other languages, connect LibreTranslate: Settings → 🔌 Services with my key (the public server with a key, or your own server without one). In the Transcription workshop, “🌐 Other languages” next to “📖 Reading help”: choose the source language (or detected automatically) and the target language; both texts side by side; “📋 Keep in the transcription” stores the translation. The text is sent to the chosen server: refused if it names a living person (unless the service’s box is ticked) or a confidential record.
 
 ### How do I file an email I received in the app?
 
@@ -3144,6 +3584,34 @@ In the game: “🖨 Print” gives the maze on one page, the list of stops, and
 
 Open the Game, choose “🕵️ Ancestors’ Guess Who?” in “Game”. Choose the people (your Sosa ancestors, one generation, a person’s ancestors or the whole genealogy) and the number of portraits. An ancestor is hidden: ask questions (“Is it a woman?”, “Born before 1800?”, “Was she a ploughman?”, “Born in Auch?”, “On your father’s side?”); the portraits that no longer fit are greyed out by themselves. Click a portrait to set it aside yourself. “🎯 I’ll make a guess” when you think you know (a wrong guess counts as 2 questions). With two players, each has their hidden ancestor, drawn at random or chosen in secret by the other. Living people and confidential records are never in the games.
 
+### How do I play “The word in six tries”?
+
+Open the Game, “＋ New game”, then choose “🟩 The word in six tries” in “Game”. Find the hidden word in six tries: a green letter is in the right place, a yellow one is in the word but elsewhere, a grey one is not there. “📅 Word of the day” is the same for the whole family that day; “🎲 Free game” gives as many as you like. Words come from the old words of the records, or the first names or villages of the tree (only those of deceased people). In “⚙️ Advanced settings”: colour-blind mode (shapes in addition to colours). “📋 Copy the result” gives the little squares, never the word.
+
+### How do I play “Neighbouring letters”?
+
+Open the Game, “＋ New game”, then choose “🔠 Neighbouring letters”. A grid of 4 × 4 or 5 × 5 letters and 3 minutes: link letters that touch (diagonals too) to make dictionary words, by tapping the letters, sliding your finger or typing the word. With several players, each plays in turn on the same grid (against the computer if you like), then we compare: a word found by several players scores nothing. At the end, the app shows the words you could have found.
+
+### How do I play “Read the real word of the record”?
+
+Open the Game, “＋ New game”, then choose “✍️ Read the real word of the record”. A word is cut out of the real image of a record you transcribed in the Transcription workshop: read it (4 answers to choose from, or type it). The transcription gives the answer, then the whole line is shown. You need records whose text is linked to the image lines (“✨ Read the record”, deep reading, or an ALTO or PAGE XML file); otherwise the game explains how to get some. Never a recent record or a record involving a living or confidential person.
+
+### Can I play the family arrow words on screen?
+
+Yes: open the Game, “＋ New game”, then choose “📰 Family arrow words”. It is the Treasures grid (trades, birth villages, parents’ first names, spouses’ names, taken from the profiles, never from a living person or a confidential profile), to fill in with the keyboard or the on-screen letters. Tap a clue to choose the word; “✓ Check” shows the wrong letters, “💡” gives a letter. To print it: ✨ Treasures → “➡️ The family arrow words”.
+
+### How does “Think of an ancestor, the app guesses” work?
+
+Open the Game, “＋ New game”, then choose “🔮 Think of an ancestor, the app guesses”. Choose the people (your Sosa ancestors, a generation, the whole genealogy…), think of one of them without saying who, then answer the questions with Yes, No or I don’t know (born before a date, father’s or mother’s side, trade, region, marriages…). Each time the app picks the question that splits best and suggests a name when it thinks it knows. If it is wrong three times, you win. Living people and confidential profiles are never included.
+
+### How do I play “The melody to repeat”?
+
+Open the Game, “＋ New game”, then choose “🎵 The melody to repeat”. Ancestor portraits (or coloured shapes) light up, each with a soft note: repeat the sequence by tapping them in the same order (or with keys 1, 2, 3…); each round adds one note. With several players or against the computer, one mistake and you are out. In “⚙️ Advanced settings”: turn off the sound, the speed, and colour-blind colours with a shape on each cell.
+
+### How do I play “The face memory game”?
+
+Open the Game, “＋ New game”, then choose “👀 The face memory game”. Look carefully at 4 to 16 ancestor portraits, then they hide: one disappears (say who among four) or two swap places (tap both). One point per right answer, over 3, 5 or 10 rounds, alone or taking turns against the computer. In “⚙️ Advanced settings”: the time to look and the first names under the portraits. Never a living person or a confidential profile.
+
 ### How do I play Portrait Memory?
 
 Open the Game, choose “🃏 Portrait Memory”. Choose the kind of pairs (portrait ↔ name, person ↔ village of birth, person ↔ occupation, person ↔ year of birth) and the number of pairs (6 to 24). You turn over two cards; a pair found stays visible and the same player plays again. From 1 to 4 players, with the timer and the number of moves. With the keyboard: arrows then Enter or Space.
@@ -3182,11 +3650,47 @@ One hundred and two more classic patience games, each with its rules in “📖 
 
 ### How do I play cards against the computer (Belote, Tarot, Hearts…)?
 
-Open the Game, choose “🂡 Multiplayer card games” in “Game”, then the game: War, Crazy Eights, Hearts, President, Belote (with 4, you and North against West and East, with declarations), 4-player Tarot (bid, guard, kitty, Excuse, Petit au bout), Rummy (gin, for two) or Crapette (for two). The number of players follows the game; you are the only person at the table, the others are the computer 🤖, each at their level (easy, medium or hard). The rules are in the “?” of the game bar. Click a card in your hand to play it (with the keyboard: ← → then Enter); ↶ undoes your last move (⌘Z), 💡 gives a tip, Esc pauses.
+Open the Game, choose “🂡 Multiplayer card games” in “Game”, then the game: War, Crazy Eights, Hearts, President, Belote (with 4, you and North against West and East, with declarations), 4-player Tarot (bid, guard, kitty, Excuse, Petit au bout), Rummy (gin, for two), Crapette (for two), Cheat (3 to 6, several people can pass the screen around), Coinche, Tarot for 3 and 5, Canasta, or a regional game (Aluette, Truc, Bourré, Jass, Scopa). The number of players follows the game; you are usually the only person at the table, the others are the computer 🤖, each at their level (easy, medium or hard). The rules are in the “?” of the game bar. Click a card in your hand to play it (with the keyboard: ← → then Enter); ↶ undoes your last move (⌘Z), 💡 gives a tip, Esc pauses.
 
 ### Card games: can the Kings, Queens and Jacks have my ancestors’ faces?
 
 Yes: in “New game”, leave “🖼 Kings, Queens and Jacks with my ancestors’ portraits” and choose the people (your Sosa ancestors, a generation, a branch or the whole genealogy). The Kings and (in Tarot) the Knights are men from the oldest generations, the Queens women, the Jacks younger men; their photo is taken from their record. Never a living person or a confidential record. “🤖 The computer bears ancestors’ names” also gives their names to the computer players.
+
+### How do I play Coinche (bidding belote)?
+
+In “🂡 Multiplayer card games”, choose “Belote coinchée”: you and North against West and East. No card is turned up: in turn, each player bids a contract (80 to 160, capot or générale) and a trump, or passes. An opponent can “double” (points doubled), then the contract team can “redouble” (four times). Card play is the same as Belote; scoring is the tournament one (points rounded to the nearest ten, a failed contract = 160 + the contract for the other team). Game to 1000 points, or 2000 in “⚙️ Advanced settings”.
+
+### How do I play Tarot for 3 or 5?
+
+In “🂡 Multiplayer card games”, choose “Tarot for 3 and 5” and set 3 or 5 players. Same contracts and scoring as Tarot for 4. For 3: 24 cards each and 6 in the kitty, the taker alone against two. For 5: 15 cards and 3 in the kitty; the taker calls a King, and whoever holds it becomes the partner without saying so — it is revealed when the King is played. If you hold the called King, the app tells you secretly (🤫). Game of 5 deals.
+
+### How do I learn Canasta?
+
+In “🂡 Multiplayer card games”, choose “Canasta”, for 2 or 4 (in teams). The “📘 Step-by-step help” panel tells you what to do each turn: draw or take the discard pile, lay down melds (3 or more cards of the same rank, with Jokers and 2s as wild cards), then discard a card. It also reminds you of the first meld’s value (50 points at first) and when you can go out. Select cards in your hand, then the button, or click one of your team’s melds to add cards to it. Game to 5000 points, or 2500 to get started.
+
+### Card games: why does the app suggest Aluette, Truc, Bourré, Jass or Scopa?
+
+These are regional card games. In “New game”, the app looks at the places of birth, baptism, death and residence of the chosen people (never a living person or a confidential record): if some come from Vendée, Brittany or Poitou (Aluette), Gascony or Languedoc (Truc), Gironde, Dordogne or Limousin (Bourré), Alsace, Moselle or Switzerland (Jass), Italy, Corsica or Nice (Scopa), that game is suggested first, with “because your ancestors come from…”. The rule is simple: the name of the region or département, or its number, in the place. All these games stay in the list for everyone.
+
+### How do I play Aluette?
+
+A game from Vendée and Brittany, for 4 (you and North against West and East), with Spanish cards drawn by the app (coins, cups, swords, clubs). No trumps and no need to follow suit: the highest card takes the trick. The strongest are Monsieur (3 of coins), Madame (3 of cups), the One-Eyed, the Cow, the two Nines and the two Twos, then the Aces, the Kings… Two equal cards on top: the trick is “spoiled”. The team with the most tricks wins the round. Your partner shows you their big cards with signs, and you can make yours before the first trick.
+
+### How do I play Truc?
+
+A bluffing game from Gascony and Languedoc, for 2 or 4, with 3 cards each. The order is 3, 2, Ace, King, Queen, Jack, 10…; two tricks out of three win the hand. On your turn, “Truc!” raises the stake by one point: the other side accepts, folds or raises. You can also fold. Game to 12 points (or 6). Truc has many variants: the app plays the simplest one, without “envit”.
+
+### How do I play Bourré?
+
+A game from south-west France, for 3 to 6 players, with chips (never money). Everyone puts a chip in the pot and gets 5 cards; the dealer’s last card sets the trump. Say “I play” or “I pass”, exchange cards if you like, then 5 tricks: you must follow suit and go higher, otherwise trump. The most tricks takes the pot; whoever plays without taking a trick is “bourré” and puts back as many chips as the pot. Game of 10 deals (or 5).
+
+### How do I play Jass?
+
+The card game of Switzerland and Alsace, here the “Schieber” (the most played form): 36 cards, 4 players in two teams. The first player chooses the trump, Obenabe (Ace high) or Undenufe (6 high), or “schiebe”: the partner chooses. In trumps, the Jack (Bauer, 20 points) and the 9 (Nell, 14) are the strongest. Last trick 5, all tricks 100 more, Stöck (King and Queen of trumps) 20. Game to 1000 points (or 500). No other declarations in this version.
+
+### How do I play Scopa?
+
+The card game of Italy, Corsica and Nice, for 2 or 4, with 40 Italian cards drawn by the app. Play a card: take a table card of the same value (compulsory), or cards adding up to its value; clearing the table is a “scopa”. When a card can capture in several ways, the app asks you which one. At the end of the deal: one point for most cards, most coins, the 7 of coins (settebello) and the primiera. Game to 11 points (or 21).
 
 ### Patience: how do I undo a move or get help?
 
@@ -3311,6 +3815,70 @@ With the “🐇 More animals” option: rabbits (they multiply and give rations
 ### How do I play battleships or cables?
 
 Open the Game, choose “⚓ Battleships” (against the computer or for two, with ships named after your ancestors) or “🔌 Cables” (turn the cable ends to connect all the stations to the server, with or without wrap-around edges). Games are kept in this browser.
+
+### How do I play the three-tile game?
+
+Open Games, “＋ New game”, then choose “🀄 Three-tile game” in “Game”. Tap a free tile (no higher tile covers it): it goes into the bar, next to its matching tiles, and three matching tiles disappear. Full bar: you lose; empty pile: you win. Set the bar slots (3 to 12, “Other…” up to 20), the layers and the kinds of tiles; the tiles: old-time objects, portraits of your ancestors (never a living person or a confidential record), initials and coats of arms, family trades or places; Easy, Medium, Hard or 60 levels with stars. “⚙️ Advanced settings”: grid size, shape of the pile (pyramid, tree, house, heart, shape of the family tree), number of undos, shuffles and hints, timer, game of the day, soft sounds, large print, colour-blind colours. The game can always be won: ↶ undoes, 🔀 shuffles, 💡 shows a safe move. With the keyboard: arrows, then Enter. The game is kept when you leave and records go to the “🏆 Leaderboard”; in view mode or for a guest, you can play but nothing is saved.
+
+### How do I play “Link the couples”?
+
+Open the Game, “＋ New game”, then choose “💞 Link the couples” in “Game”. Each couple in your tree has both spouses placed on the grid, in the same colour (never a living person or a confidential record; if there are not enough couples, shapes ▲ ■ ★ replace them). Put your finger on a spouse and drag to the other one without crossing the other paths: going back shortens the path, going over another path cuts it. Grids from 5 × 5 to 12 × 12, three levels, only one solution; the rule “whole grid filled” or “linked couples are enough” (easier for children). With the keyboard: arrows, Enter to draw, ⌫ to erase a path. 💡 draws a correct path, ↶ undoes; record = best time.
+
+### How do I play “Three alike in a row”?
+
+Open the Game, “＋ New game”, then choose “💎 Three alike in a row”. Swap two neighbouring objects from the old days (clock, key, candle, letter…) to line up three alike or more: they go away, the ones above fall and the lines follow one another. 4 in a row give a ✦ shiny object (it takes its row or column with it), 5 a 🌟 star (it takes all the objects of one kind). Two ways to play: “🎯 In 30 moves” (the best score is kept as a record) or “🍃 Zen” (endless). There is always a swap left: otherwise the grid is reshuffled. 💡 shows a good swap. It is not the three-tile game: here you swap, nothing is collected.
+
+### How do I play the family reunion quiz on phones?
+
+In the app installed on the computer (connected to the TV), open Games, “＋ New game”, then “📱 Family reunion quiz on phones”. Choose the number of questions, the kinds (dates, places, occupations, family relationships, spouses and children) and the time to answer; “⚙️ Advanced settings”: “📝 My questions”, one per line (“The question? | the right answer | another | another”). “Open the room” shows a QR code, an address and a 4-digit code: everyone on the home Wi-Fi opens the page on their phone, types the code and picks a nickname. The TV shows the question, the countdown and the ranking; the phones show the answers. Questions from the tree never mention a living person or a confidential record. Phones only see the game, never the genealogy: their answers stay in the computer’s memory for the length of the game. The room closes by itself (screen left, 30 min without a question, 4 h, too many wrong codes). From a browser, phones can’t join: play “📺 The dinner quiz” in front of a single screen instead.
+
+### How do I play the old words dictionary?
+
+Open Games, “＋ New game”, then “📖 The old words dictionary”. An old word from the records (“brassier”, “douaire”…) or an old trade appears: everyone makes up a fake definition that sounds true, then they’re all mixed with the real one and everyone votes for the one they think is true (not their own). 2 points if you find the real one, 1 point each time someone else believes your definition. Play on this screen, passing it around (3 to 8, people or the computer, which borrows the meaning of another word), or, in the app installed on the computer, on phones, like the family reunion quiz. The words come from the records reading aid and the list of old trades.
+
+### How do I play Cheat?
+
+Open Games, “＋ New game”, then “🤥 Cheat” (it’s also in “🂡 Multiplayer card games”). 3 to 6 players, people or the computer (easy, medium or hard). The whole deck is dealt. On your turn, choose 1 to 4 cards and “Play”: you announce the requested value (Ace, 2, 3… King, or chosen by the first player on a pile with “Free”), and you may lie. Right after, anyone can shout “Liar!”: the cards are turned over; the liar, or whoever was wrong, picks up the pile. The first with no cards wins. Several people: pass the screen, everyone shows their cards on their turn; “Liar!” has one button per person. The computer bluffs and doubts too, more cleverly at the hard level.
+
+### How do I play “Falling boxes”?
+
+Open the Game, “＋ New game”, then choose “📦 Falling boxes”. Archive boxes in seven shapes fall down: move and turn them to make full lines, which disappear (1 to 4 lines at once: 100 to 800 points, times the level). The level goes up every 10 lines. The next box is shown alongside and the hold keeps one box for later. Keyboard (arrows, Space, C) or big buttons for your finger; the game pauses when you switch tabs. The labels can carry the names of deceased ancestors (never a living person or a confidential record). Guests and the kiosk play without saving anything.
+
+### How do I play “The postman’s snake”?
+
+Open the Game, “＋ New game”, then choose “✉️ The postman’s snake”. The postman moves on his own: change his direction to pick up, in order, the letters of a deceased ancestor’s name. With each letter he grows longer; he must not bite his tail or touch the walls (or, without walls, he goes through one edge to the other). As an option, trap letters make him shorter. Two players on the same keyboard: arrows for one, Z Q S D (or W A S D) for the other; big buttons for your finger. The names never come from a living person or a confidential record.
+
+### How do I play “The brick wall”?
+
+Open the Game, “＋ New game”, then choose “🧱 The brick wall”. Bounce the ball back with the paddle (mouse, finger or arrows) to break the bricks: behind them, a family photo from your media is gradually revealed. You can choose the photo or leave it to chance; a photo showing a living person or a confidential record is never used (if none is possible, a drawn tree replaces it). Settings: speed, number of rows, 3 or 5 lives, strong bricks at the top. The record is the fastest broken wall.
+
+### How do I play liar’s dice?
+
+Open the Game, “＋ New game”, then choose “🎲 Liar’s dice” (2 to 6 players, people or easy, medium or hard computers). Everyone has 5 dice (or 3) hidden under their cup. On your turn, bid “at least so many dice of such a value” on the whole table, higher than the previous bid, or shout “Liar!”: the cups are lifted and whoever was wrong loses a die. The last one with dice left wins. 1s can be wild. When several people play on the same screen, a hand-over screen hides the dice between two players.
+
+### How do I play “Shut the box”?
+
+Open the Game, “＋ New game”, then choose “📦 Shut the box” (1 to 4 players, people or computers). Roll both dice, then close tiles that add up to the roll (for 9: the 9, or 5 and 4, or 6, 2 and 1…). When nothing fits any more, your turn ends and you score the sum of the tiles still open; closing them all scores 0. The lowest total wins. Options: tiles 1 to 9 or 1 to 12, 1, 3 or 5 rounds, a single die when only small tiles are left. Good for getting children to do sums.
+
+### How do I play jacquet?
+
+Open the Game, “＋ New game”, then choose “⚪ Jacquet”, the French cousin of backgammon, for two players or against the computer. Each player’s 15 checkers all start from the same point (the head) and go round in the same direction; there is no hitting: you cannot land on a point where the other player has a checker. Only one checker leaves the head per turn, except on the first turn with a double 6, 4 or 3. A barrier of six points is forbidden until an opposing checker has passed it. The first to bear off all 15 checkers wins (2 points, the march, if the other has borne off none). Old optional rule: the courier. The board and buttons are those of backgammon.
+
+### How do I play four in a row against a strong computer?
+
+Open the Game, “＋ New game”, choose “❌ Tic-tac-toe with your own rules”, then the “🔴 Strong four in a row” set (6 × 7, gravity, line up 4). For one of the two players, choose “🤖 Strong computer”. It looks several moves ahead, knows the openings and spots threats: it easily beats the medium computer. It only plays “strong” with gravity and two players; otherwise it plays like the medium one.
+
+### Can I play go on a big 19 × 19 goban?
+
+Yes: in “⚪ Go on a small board” (which now goes up to the big goban), choose “19 × 19” (or the “The big 19 × 19 goban” set, komi 6.5). On a phone the squares are small: tap an intersection twice to place a stone (the first tap shows it), or “🔍 Zoom in” for big squares and drag the goban around. The computer has been improved a little (it takes corners and large areas better) but is still a beginner, about 25 to 20 kyu: good for learning, quickly beaten by a club player.
+
+### Does the sudoku have variants (killer, jigsaw)?
+
+Yes. In “🧮 Sudoku”, choose “The kind of sudoku”: “Classic”, “Killer (sum cages)” or “Jigsaw (free shapes)”, in 4 × 4, 6 × 6 or 9 × 9 and three levels. Killer sudoku adds dotted cages with their sum in the corner: the digits in a cage add up to that sum, never the same one twice. In jigsaw sudoku, the thick boxes have free shapes (thick lines). Each grid has only one solution (checked by the app). The ready-made sets “Killer sudoku” and “Jigsaw sudoku” prepare them in one click.
+
+### Are there games for toddlers (ages 2 to 5)?
+
+Yes: open the Game, “＋ New game”, then “🧸 For the little ones”. An adult chooses the number of pairs (2 to 6) and the voice, then “▶ Open the little ones’ corner”: a big screen with nothing to read and four big buttons — 🃏 portrait pairs, 🙈 peekaboo (a portrait behind a curtain), 👤 shadows (find the object from the old days), 🫧 bubbles that say the ancestor’s first name (with the computer’s voice if there is one). No timer, never lost, no link to the outside, never a living person or a confidential record. To leave: hold 🔒 down for 2 seconds. You will also find the “For the little ones” sudoku, the toddlers’ picture book and the tree to colour in.
 
 ### How do I play chess, draughts, dominoes or Yahtzee?
 
@@ -4134,6 +4702,26 @@ In “Complete” mode: “✏️ My families” → “＋ New family”. Give 
 
 ## Backup and sharing
 
+### What is “🔌 Services with my key”?
+
+Settings → “🔌 Services with my key”: nine services you connect with your own key, often free: 🌍 GeoNames, 📷 Mapillary, ✍️ eScriptorium, 🌐 LibreTranslate, 📚 Zotero, ☁️ WebDAV or S3 backup copy, 📱 ntfy, 📅 CalDAV calendar and ✉️ email (SMTP). Each stays off until its key is in “🔑 My keys” (stored encrypted, never in a backup or an export). Each card says what is sent, the licence and where to get the key, step by step; “🧪 Test the key” checks it. Nothing about a living person is sent without that service’s box, never a confidential record; guests and viewing mode: nothing. A server at your home (NAS, Nextcloud) needs the “🏠 Server on my network” box (⚙️ Advanced settings).
+
+### How do I send an encrypted copy of my database to my Nextcloud (WebDAV) or an S3 storage?
+
+Settings → 🔌 Services with my key → “☁️ Backup copy on my own storage”: the address, the login, and the app password in 🔑 My keys. The copy is encrypted on this computer BEFORE it leaves (AES-256 ZIP) with a random recovery key: “🔐 Show the recovery key” and write it down on paper, because without it nobody can reopen the copy. Then the copy goes by itself after the automatic backup (at most one every 24 h, the last 5 kept), or with “☁️ Copy now”. The “🛟 Copy outside this computer” block counts it. To reopen it: start screen → “Import a file”, with the recovery key (or 7-Zip).
+
+### How do I get a message on my phone (ntfy)?
+
+Install the ntfy app on the phone, then Settings → 🔌 Services with my key → 📱 ntfy: a channel name (🎲 random), and tick the messages you want: ✈️ 🚆 a tracked flight or train has arrived, 💾 a backup failed, 🎂 a birthday tomorrow. At first there are no names in the messages (“The tracked flight has landed”); “👤 Put names in the messages” adds them, living people’s only with their box, never a confidential record. ⚠️ On the public ntfy.sh server without a token, anyone who knows the channel name reads the messages: pick a long name, or your own server.
+
+### How do I get the birthdays into my online calendar, updated by themselves (CalDAV)?
+
+The .ics file still works. For a calendar that stays up to date: create a separate calendar (“Family”) at Nextcloud, Fastmail…, then Settings → 🔌 Services with my key → 📅 CalDAV: its address, the login, and an app password in 🔑 My keys. The same choices as the .ics (births, marriages, deaths, name days), plus dated reunions; living people only with their box, never confidential records. “↻ Update the calendar now”, then once a day while the app is open: only changed dates are sent again.
+
+### How do I send the reunion invitations directly from the app?
+
+Connect your mailbox: Settings → 🔌 Services with my key → ✉️ SMTP (outgoing server, port, login, your address, and an app password in 🔑 My keys; always an encrypted connection). Then the reunion’s “✉️ Invitations” tab → “✉️ Send from my mailbox…”: the preview, “🧪 Send me a test first” (required), the “I am sending to living people” box, then sending household by household, at most 60 per hour. Each household sent keeps “✓ sent” and the date; only this reunion’s guests can receive.
+
 ### How do I make a backup?
 
 Settings → “🗓 Automatic backup”: “💾 Back up now” (or ⌘⇧B) makes one straight away, and the page sets up the copies made automatically. The full backup with all the media in a single file, password-protected if you like, is in Settings → Clean export.
@@ -4145,6 +4733,18 @@ Settings → “🗓 Automatic backup”. When: every N hours, every day or ever
 ### How do I go back to a backup?
 
 Settings → “🗓 Automatic backup” → “The copies”: each copy shows its date, its size and “CHECKED” (or “DAMAGED”). “↺ Go back to this copy” replaces your genealogy with this one, after a question (it cannot be undone with one click). Your previous database is first kept in the backups, under a name ending in “avant-restauration”, never deleted by itself: you can go back to it the same way. A damaged copy is refused.
+
+### How do I pass on my genealogy to the person who will carry on my research?
+
+Settings → “🕊 Pass on my genealogy” (also from Settings → Clean export and the 🗓 Automatic backup page). An assistant in 4 steps: 1. who will carry on your research (name, relationship, how to reach them: kept in your genealogy, never sent); 2. what the package contains — the tree in GEDCOM 7 with the photos (GedZip), the full backup, the family book in PDF/A (layout studio), the inventory of family heirlooms, a LISEZ-MOI.html page explaining simply how to open everything in 20 years, and a letter to print; each button makes one file, to keep in a single folder; 3. ideas for a deposit (family, genealogy society, departmental archives): advice only; 4. “✓ I have stored the package” and, if you like, a reminder in a year (↶ Undo). “🔒 Without living people” is ticked at the start: the GEDCOM hides them, and the full backup (which always contains them) is then unticked. Nothing is automatic, nothing goes on the Internet.
+
+### Can I carry the app and my genealogy on a USB stick, without installing anything?
+
+Yes, with the desktop app. Put a file “portable.txt” (or an empty folder “LCNDA-donnees”) next to the program on the stick: all the data (database, media, settings) then goes into “LCNDA-donnees”, on the stick, instead of the computer. The steps are in Settings → 🕊 Pass on my genealogy → “💾 Prepare a USB stick” (or the 🗓 Automatic backup page): copy the program, add portable.txt (⤓ button), put your password-protected full backup on it, then reopen it from the stick (“Import a file”). A stick can be lost: encrypt your backup or your genealogy (🔐). Do not open the same genealogy on two computers at once: the app notices (“Genealogy open elsewhere”); to work in two places, use “🔄 Two computers”.
+
+### How do I see everything that changed between two dates (for the letter to the cousins)?
+
+Settings → Change log → at the top, “🗓 What changed between two dates”: choose “from … to …” (or “This month”, “Last month”, “This year”), then “Show”. The list is grouped by person (or by day, in “⚙️ Advanced settings ▸”); “🖨 Print / PDF” and “⤓ CSV” export it. “🔒 Without living people” is ticked at the start: a change touching a living or confidential person is left out and their name is removed from the sentences; in viewing mode it is always so.
 
 ### How do I have my genealogy on two computers (the laptop and the office one)?
 
@@ -4612,6 +5212,14 @@ The main button says “Save” (or a precise verb, such as “Create the list�
 
 ## Import and export
 
+### How do I give my record transcriptions back to my society in Nimègue format?
+
+Open the transcription project (Lists → Transcriptions): at the top, “⤓ Nimègue v3”, next to “⤓ CSV for a society”. The file has the official Nimègue v3 columns for each kind of record (baptisms or births, marriages, burials or deaths, miscellaneous records), the semicolon and the Windows-1252 encoding: what ExpoActes reads, so the society can load it as it is (⚙️ Advanced settings: UTF-8 if you prefer). Each record comes from the transcribed people with their role (child, father, godmother, witness…); records imported from a Nimègue file come back with everything they had (INSEE code, republican date, remarks). The page or image, which has no column in Nimègue, goes into the remarks. Never a living person (or one recorded less than 100 years ago) nor a confidential record: if it is the main person of the record, the whole record is left out. Nothing is sent: the file is saved on this device.
+
+### Does data specific to another program come back when I export to GEDCOM?
+
+Yes. On import, what the app does not read directly under a person, a family or a source (a “_XXX” tag from Family Historian, RootsMagic, Hérédis…, with everything inside it) and unknown records (“0 @X1@ _PLAC”) are kept whole; the import report marks them “🔁 Kept as is”. On GEDCOM export (5.5.1 or 7), the “Give back data specific to other programs” box, ticked, writes them out unchanged (in GEDCOM 7 their tags are declared in the header); the “Data specific to …” note of the same record is then not written twice. Export rules do not change: nothing for a living person or a confidential record, and a pointer to a record that is not in the file is removed. Not for Geneanet or Ancestry. Anything deeper (under an event or a name) is still listed in the import report, without being kept.
+
 ### Why does the export say some records are “to review before publishing”?
 
 Before the GEDCOM “For sharing” and “🌐 For Geneanet”, the app counts the records whose 🛡 Reliability score is below the threshold (without living people or confidential records). “See them” shows them in Lists → People, “Leave them out” removes them from the file, “Export anyway” keeps everything.
@@ -4866,7 +5474,15 @@ On a person’s record, the 📝 button at the top opens a story already filled 
 
 ### How do I organise the family book?
 
-Settings → Clean export → Family book: tick the parts (cover, preface, figures, tree, records, chronology, places, index, closing word) and order them; the same for what each record shows. Choose the style, font, page size, then the format: PDF (through printing), HTML, Word, OpenDocument, ePub (e-reader), Markdown, text or CSV.
+Settings → Clean export → Family book: tick the parts (cover, preface, figures, tree, records, chronology, places, index, closing words, linked ancestor charts) and put them in order; the same for what each record shows. The descendant numbering can be chosen (d’Aboville, Henry, Meurgey de Tupigny, Pélissier, Register). Choose the style, font and page size, then the format: PDF (via printing), HTML, Word, OpenDocument, ePub (e-reader), Markdown, text or CSV.
+
+### How do I number descendants other than with d’Aboville (Henry, Meurgey de Tupigny, Pélissier, Register)?
+
+Lists → “d’Aboville”: under the root, “🔢 Numbering” offers d’Aboville (1.2.3), Henry (123; the 10th child is written X, the 11th A…), modified Henry (1(10)), Meurgey de Tupigny (III-4: the generation in Roman numerals, then a sequence number), Pélissier (letters: a capital for a boy, lower case for a girl) and Register / NGSQ (a running number, the birth rank in Roman numerals, “+” if they have descendants). A sentence explains each one; the d’Aboville number stays written next to it. The family book has the same choice: Settings → Clean export → Family book → “Descendant numbering”.
+
+### How do I print my whole ancestry in linked charts (“continued on chart 7”)?
+
+Lists → “📑 Linked ancestor charts”: choose the starting person and 4 or 5 generations per chart. Each chart is numbered; at the end of a branch, “→ chart n” says where it continues, and each chart says where it comes from; an ancestor who appears twice (pedigree collapse) points to their first Sosa number. A name index at the end. “🖨 Print or PDF…” (one landscape page per chart); “📐 Improve in the layout studio” under each chart; ⚙️ Advanced settings: how far back, places, the index. Living people and confidential records are never named. Also in the family book: the part “📑 Linked ancestor charts”.
 
 ### What is the layout workshop (InDesign style)?
 

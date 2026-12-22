@@ -23,10 +23,13 @@
     const TONES = [['neutral', 'Neutre'], ['warm', 'Chaleureux'], ['child', '🧒 Pour un enfant']]; // 🧒 phrases courtes, mots simples (lib/idees36_a.php)
     const SOURCES = [['none', 'Sans les sources'], ['inline', 'Sources entre parenthèses'], ['notes', 'Sources en notes [1]']];
     const cache = new Map(); // id → dernière réponse (pour « ↻ Regénérer »)
+    // 🌐 la langue du récit (lib/biographie_langues.php) : le nom de chaque langue écrit dans sa langue
+    const LANGS = [['fr', 'Français'], ['en', 'English'], ['es', 'Español'], ['de', 'Deutsch'], ['it', 'Italiano'], ['pt', 'Português'], ['pl', 'Polski'], ['nl', 'Nederlands']];
+    const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m)));
 
     /** Le texte en paragraphes, les notes en liste */
     function textHtml(text) {
-        const [body, notes] = String(text || '').split(/\n\s*Notes :\n/);
+        const [body, notes] = String(text || '').split(/\n\s*(?:Notes|Notas|Anmerkungen|Note|Przypisy|Noten) :\n/); // 🌐 le titre des notes dans la langue du récit
         const paras = body.split(/\n{2,}/).map(p => p.trim()).filter(Boolean).map(p => `<p>${esc(p).replace(/\[(\d+(?:,\d+)*)\]/g, '<sup>[$1]</sup>').replace(/\n/g, '<br>')}</p>`).join('');
         const list = notes ? `<ol class="h-bio-notes">${notes.split('\n').map(l => l.replace(/^\[\d+\]\s*/, '').trim()).filter(Boolean).map(l => `<li>${esc(l)}</li>`).join('')}</ol>` : '';
         return paras + list;
@@ -70,7 +73,9 @@
         const tog = (k, l) => `<label class="ui-toggle"><input type="checkbox" data-bio-flag="${k}" ${o[k] ? 'checked' : ''}><i></i>${l}</label>`;
         const tools = `<div class="h-bio-bar">${tabs('length', LENGTHS, o.length)}${tabs('tone', TONES, o.tone)}
             <details class="h-bio-inc"><summary class="button small secondary">⚙️ Ce qu’on inclut ▾</summary><div class="h-bio-incbox">${tog('jobs', 'Les métiers')}${tog('witnesses', 'Les témoins, parrains et marraines')}${tog('census', 'Les recensements')}
-                <label>Sources <select data-bio-sources>${SOURCES.map(([k, l]) => `<option value="${k}" ${o.sources === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div></details>
+                <label>Sources <select data-bio-sources>${SOURCES.map(([k, l]) => `<option value="${k}" ${o.sources === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+                <button type="button" class="button small secondary" data-bio-phrases title="${esc(T('Choisir la phrase de chaque sorte d’événement, dans chaque langue'))}">✍️ ${esc(T('Phrases du récit…'))}</button></div></details>
+            <label class="h-bio-lang" title="${esc(T('La langue du récit : pour les cousins de l’étranger. Ce que tu as tapé (métiers, lieux, notes) reste tel quel.'))}">🌐 <select data-bio-lang aria-label="${esc(T('Langue du récit'))}">${LANGS.map(([k, l]) => `<option value="${k}" ${(o.lang || 'fr') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
             <span class="h-bio-status">${status}</span></div>`;
         const notice = own && d.changed ? (UI().notice ? UI().notice('info', 'La fiche a changé depuis que tu as gardé ta version. « ↻ Regénérer » montre ce qui a changé.') : '') : '';
         const body = editing
@@ -143,11 +148,13 @@
         else if (b.matches('[data-bio-regen]')) regen(host);
         else if (b.matches('[data-bio-reset]')) keep(host, '');
         else if (b.matches('[data-bio-put]')) putMenu(b, host);
+        else if (b.matches('[data-bio-phrases]')) ext.bioPhrases?.open?.(d?.options?.lang || 'fr', () => load(host, optsOf(host))); // ✍️ app-manques-saisie.js
     });
     document.addEventListener('change', e => {
         const host = e.target.closest?.('[data-bio-host]'); if (!host) return;
         if (e.target.dataset.bioFlag) setOptions(host, {[e.target.dataset.bioFlag]: e.target.checked ? 1 : 0});
         else if (e.target.matches('[data-bio-sources]')) setOptions(host, {sources: e.target.value});
+        else if (e.target.matches('[data-bio-lang]')) setOptions(host, {lang: e.target.value});
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && e.target.matches?.('.h-bio-edit')) { const host = e.target.closest('[data-bio-host]'); const d = cache.get(Number(host.dataset.bioHost)); if (d) { e.stopPropagation(); paint(host, d); } } }, true);
     const scan = () => document.querySelectorAll('[data-bio-host]:not([data-bio-done])').forEach(h => { h.dataset.bioDone = '1'; load(h); });

@@ -290,7 +290,11 @@ const FIXTURE = `0 HEAD
                 // 5.5.1 : lignes de 255 caractères au plus (CONC) ; 7 : jamais de CONC
                 if (v === '5.5.1') { assert.deepEqual(lines551(txt), [], 'lignes trop longues'); assert.match(txt, /^2 CONC /m, 'la longue note est coupée en CONC'); }
                 else assert.doesNotMatch(txt, /^\d+ CONC /m);
-                assert.doesNotMatch(txt, /_FOO|_GEO/, 'ce que l’import n’a pas repris n’est pas réécrit');
+                // 🔁 ce que l'import ne lit pas (« 1 _FOO », l'enregistrement « 0 @X1@ _PLAC » et son « 1 _GEO ») est gardé entier et rendu tel quel
+                assert.match(txt, /^1 _FOO valeur inconnue$/m, 'structure d’un autre logiciel rendue telle quelle');
+                assert.match(txt, /^0 @X\d+@ _PLAC Tulle\n1 _GEO inconnue$/m, 'enregistrement inconnu rendu tel quel');
+                const off = await exportGed(v, '&vendor_raw=0');
+                assert.doesNotMatch(off, /_FOO|_GEO/, 'case « Rendre les données propres aux autres logiciels » décochée : rien n’est réécrit');
             });
         }
 
@@ -343,7 +347,7 @@ const FIXTURE = `0 HEAD
                 assert.deepEqual(again, want, v);
                 const r = st.report;
                 assert.deepEqual(r.rows.filter(x => !x.ok).map(x => x.kind), [], 'rapport d’import : écarts');
-                assert.deepEqual(r.ignored.filter(g => g.category !== 'info'), [], 'rien de non repris');
+                assert.deepEqual(r.ignored.filter(g => g.category !== 'info' && g.category !== 'kept'), [], 'rien de non repris');
                 const jb = one("SELECT * FROM persons WHERE first_name='Jean Baptiste'");
                 assert.deepEqual([jb.height_text, jb.eye_color, jb.living_status, jb.verify_status, jb.reference_number, jb.unique_id, jb.familysearch_id],
                     ['1,62 m', 'bleus', 'deceased', 'checked', '42', 'lcnda-0001-jb', 'LZ2B-7KQ']);
@@ -403,7 +407,8 @@ const FIXTURE = `0 HEAD
             assert.deepEqual(g('INDI › BIRT › AGE').lines, [lineOf('2 AGE 0y')]);
             assert.deepEqual([g('INDI › _FOO').lines, g('INDI › _FOO').example], [[lineOf('1 _FOO valeur inconnue')], 'valeur inconnue']);
             assert.deepEqual(g('INDI › RESI › ADDR › CITY').lines, [lineOf('3 CITY Tulle')]);
-            assert.deepEqual([g('_PLAC').category, g('_PLAC').lines], ['record', [lineOf('0 @X1@ _PLAC Tulle')]]);
+            assert.deepEqual([g('_PLAC').category, g('_PLAC').lines], ['kept', [lineOf('0 @X1@ _PLAC Tulle')]], 'enregistrement inconnu : gardé tel quel (🔁), plus perdu');
+            assert.equal(g('INDI › _FOO').category, 'kept');
             assert.equal(r.ignored.filter(x => x.path.startsWith('_PLAC ›')).length, 0, 'le contenu d’un enregistrement inconnu n’est pas listé à part');
             assert.ok(g('SUBM') === undefined, 'pas de SUBM dans ce fichier');
             assert.deepEqual(r.rows.filter(x => !x.ok).map(x => x.kind), [], 'nombres du fichier = nombres repris');

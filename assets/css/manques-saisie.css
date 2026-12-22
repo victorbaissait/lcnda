@@ -1,0 +1,25 @@
+/* LCNDA — 🔤 correcteur d’orthographe (réglage) et ✍️ phrases du récit (assets/js/app-manques-saisie.js) */
+.lcms-opts{display:grid;gap:8px;margin:8px 0}
+.lcms-opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:2px solid var(--ink,#111);background:var(--card-bg,#fff);cursor:pointer}
+.lcms-opt:has(input:checked){box-shadow:4px 4px 0 var(--blue,#0066cc)}
+.lcms-opt span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lcms-pro{font-size:.86em;color:var(--muted,#555)}
+.lcms-adv{margin-top:8px}
+.lcms-adv>summary{cursor:pointer;font-weight:600;list-style:none}
+.lcms-adv>summary::-webkit-details-marker{display:none}
+.lcms-note{font-size:.88em;color:var(--muted,#555);margin:6px 0}
+.lcms-phrases{display:grid;gap:10px;min-width:0}
+.lcms-lang{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lcms-fields{font-size:.86em;line-height:1.9;overflow-wrap:anywhere}
+.lcms-fields code{border:1px solid var(--ink,#111);padding:0 4px;white-space:nowrap}
+.lcms-ph{display:grid;gap:4px;min-width:0}
+.lcms-ph-l{font-weight:600}
+.lcms-ph textarea{width:100%;box-sizing:border-box;min-width:0;resize:vertical;border:2px solid var(--ink,#111);border-radius:0;padding:6px 8px;font:inherit;background:var(--card-bg,#fff);color:inherit}
+.lcms-ph-st{font-size:.85em}
+.lcms-mine{font-weight:600;color:var(--blue,#0066cc)}
+.h-bio-lang{display:inline-flex;gap:4px;align-items:center}
+.h-bio-lang select{max-width:9.5em}
+.pv-tag[class*="is-info-"]{white-space:normal}
+
+/* sombre : les couleurs viennent des variables de l’app (:root[data-theme="dark"] dans app.css) */
+.tree-still{font-weight:400;opacity:.7}

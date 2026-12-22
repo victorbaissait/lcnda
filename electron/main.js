@@ -12,10 +12,28 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { PhpServer, findPhp, checkPhpAsync, devBundledPhp, SECRET_HEADER } = require('./php-server');
+/**
+ * 🔑 Mes clés : la clé locale (32 octets) qui chiffre les clés personnelles dans la base, gardée chiffrée par le trousseau du
+ * système (safeStorage : Trousseau macOS, DPAPI Windows, libsecret Linux) dans userData/mes-cles.bin ; donnée à PHP seulement
+ * (LCNDA_KEYRING_KEY), jamais à la page. Trousseau absent : '' → PHP garde sa clé dans le fichier local (droits 600).
+ */
+function keyringKey(userData) {
+  try {
+    const { safeStorage } = require('electron');
+    if (!safeStorage || !safeStorage.isEncryptionAvailable()) return '';
+    const f = path.join(userData, 'mes-cles.bin');
+    if (fs.existsSync(f)) { const k = safeStorage.decryptString(fs.readFileSync(f)); return /^[A-Za-z0-9+/]{43}=$/.test(k) ? k : ''; }
+    const k = crypto.randomBytes(32).toString('base64');
+    fs.writeFileSync(f, safeStorage.encryptString(k), { mode: 0o600 });
+    return k;
+  } catch (_) { return ''; }
+}
 const desk = require('./desk-widgets'); // 🪟 widgets sur le bureau
 const browsers = require('./browsers'); // 🌐 ouvrir l'aperçu d'un site dans un navigateur précis
+const spell = require('./spellcheck'); // 🔤 correcteur d'orthographe avec les dictionnaires rangés dans l'app (rien de téléchargé)
 const updates = require('./updates'); // 🔄 mises à jour (dernière version publiée sur GitHub)
 const { LanGate } = require('./lan-gate'); // 🖧 plusieurs ordinateurs : la porte du wifi (coupée au départ)
+const { JeuSalle } = require('./jeu-cousinade-salle'); // 📱 la salle des jeux de la cousinade sur les téléphones (fermée au départ)
 const importFolder = require('./import-folder'); // 📁 Documents → importer un dossier (sans suivre de lien, rien hors du dossier)
 const ffmpeg = require('./ffmpeg'); // 🔄 Convertir : FFmpeg s'il est déjà installé (jamais livré)
 const pdfBalise = require('./pdf-balise'); // ♿📄 PDF accessible (balisé) d'un document imprimé
@@ -25,10 +43,25 @@ const APP_TITLE = 'Carnet numérique des ancêtres';
 app.setName(APP_TITLE);
 // Dossier des données de l'utilisateur : volontairement SANS accents ni espaces (PHP, SQLite et Windows
 // s'entendent mieux ainsi). Mac : ~/Library/Application Support/CarnetNumeriqueAncetres
+// 💾 Sur une clé USB, sans installer : un fichier « portable.txt » ou un dossier « LCNDA-donnees » À CÔTÉ du programme → toutes
+// les données (base, médias, réglages) vont dans « LCNDA-donnees », à côté du programme. « À côté » : Windows portable → le dossier
+// du .exe lancé (PORTABLE_EXECUTABLE_DIR) ; Mac → le dossier qui contient le .app ; Linux AppImage → celui du .AppImage. Sinon rien ne change.
+// (Essayé par tests/test-manques-garder.js, qui lit cette fonction ici.)
+function portableDataDir(execPath, platform, env, exists) {
+  if (!execPath || env.CARNET_USER_DATA_DIR) return '';
+  let dir = path.dirname(execPath);
+  if (platform === 'win32' && env.PORTABLE_EXECUTABLE_DIR) dir = env.PORTABLE_EXECUTABLE_DIR;
+  else if (platform === 'linux' && env.APPIMAGE) dir = path.dirname(env.APPIMAGE);
+  else if (platform === 'darwin') { const i = execPath.indexOf('.app' + path.sep + 'Contents' + path.sep); if (i > 0) dir = path.dirname(execPath.slice(0, i + 4)); }
+  const data = path.join(dir, 'LCNDA-donnees');
+  return exists(path.join(dir, 'portable.txt')) || exists(data) ? data : '';
+}
+const PORTABLE_DIR = portableDataDir(process.execPath, process.platform, process.env, p => { try { return fs.existsSync(p); } catch { return false; } });
+if (PORTABLE_DIR) process.env.LCNDA_PORTABLE_DIR = PORTABLE_DIR; // PHP le lit (lib/transmettre.php, portable_status)
 app.setPath('userData', process.env.CARNET_USER_DATA_DIR
   // Tests : dossier utilisateur séparé (permet aussi de lancer un test pendant qu'une autre fenêtre est ouverte).
   ? path.resolve(process.env.CARNET_USER_DATA_DIR)
-  : path.join(app.getPath('appData'), 'CarnetNumeriqueAncetres'));
+  : PORTABLE_DIR || path.join(app.getPath('appData'), 'CarnetNumeriqueAncetres'));
 
 // Application empaquetée : le code PHP et PHP lui-même sont dans les « resources » (étape 5).
 // En développement : le PHP embarqué de vendor/php/ (npm run fetch:php), sinon celui du système.
@@ -281,10 +314,12 @@ function createWindow() {
   win = new BrowserWindow({
     width: 1440, height: 900, minWidth: 900, minHeight: 600,
     show: false, title: APP_TITLE, backgroundColor: '#fbfbfb',
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, preload: path.join(__dirname, 'preload.js') },
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: true, preload: path.join(__dirname, 'preload.js') },
   });
   win.once('ready-to-show', () => { if (!startHidden) win.show(); });
   win.on('closed', () => { win = null; });
+  // 🔤 clic droit sur un mot souligné : les suggestions du correcteur (electron/spellcheck.js)
+  spell.bind(Menu, win.webContents);
   // La page a planté (mémoire, pilote graphique) : noté dans le journal et rechargée une fois, au lieu d'une fenêtre blanche
   let reloads = 0;
   win.webContents.on('render-process-gone', (_event, details) => {
@@ -396,6 +431,7 @@ function setupLan(p) {
   powerMonitor.on('suspend', async () => {
     try { if (gate && (await gate.sleep())) lanResume = true; } catch (err) { appLog('porte du wifi (veille) : ' + err.message); }
   });
+  powerMonitor.on('suspend', () => { if (salle && salle.isOn) salle.close('veille').catch(() => {}); }); // 📱 la salle des jeux ne se rouvre pas seule
   powerMonitor.on('resume', async () => {
     try {
       if (!gate) return;
@@ -423,6 +459,26 @@ ipcMain.handle('lcnda:reseau', async (event, cmd, arg) => {
     case 'undo-remove': return gate.undoRemove(id);
     case 'remove-phones': return gate.removeKind('terrain'); // ⏻ Retirer tous les téléphones
     case 'settings': return { ok: true, settings: gate.setSettings(arg && typeof arg === 'object' ? arg : {}) };
+    default: return { ok: false, error: 'Refusé' };
+  }
+});
+
+/**
+ * 📱 La salle des jeux de la cousinade (electron/jeu-cousinade-salle.js ; écrans : assets/js/app-jeu-cousinade.js) : un petit
+ * serveur sur le réseau de la maison, SANS chemin vers PHP ni vers la base ; les téléphones n'y voient que le jeu. Seule la grande
+ * fenêtre (fromApp) l'ouvre, lui donne la question et lit les réponses. Fermée à la veille, en quittant, et toute seule (voir le module).
+ */
+let salle = null;
+ipcMain.handle('lcnda:jeu-salle', async (event, cmd, arg) => {
+  if (!fromApp(event)) return { ok: false, error: 'Refusé' };
+  if (!salle) salle = new JeuSalle({ appRoot: APP_ROOT, packaged: app.isPackaged });
+  const a = arg && typeof arg === 'object' ? arg : {};
+  switch (String(cmd || '')) {
+    case 'open': return salle.open({ kind: a.kind === 'dico' ? 'dico' : 'quiz', title: String(a.title || '').slice(0, 80) });
+    case 'close': return salle.close('main');
+    case 'state': return salle.hostState();
+    case 'step': return salle.setStep(a.step);
+    case 'kick': return salle.kick(String(a.id || '').slice(0, 16));
     default: return { ok: false, error: 'Refusé' };
   }
 });
@@ -473,9 +529,90 @@ function openDeskWidget(kind, opts = {}) {
       { label: 'Quitter LCNDA', click: () => app.quit() },
     ]).popup({ window: w });
   });
+  const every = applyDeskLook(w, kind); // ⚙️ transparence, et « Actualiser toutes les… » (pas la calculette)
+  if (every) { const timer = setInterval(() => { if (!w.isDestroyed()) w.webContents.reload(); }, every); w.on('closed', () => clearInterval(timer)); }
   w.once('ready-to-show', () => w.showInactive());
   w.loadURL(server.origin + desk.widgetPath(kind, o)).catch(() => {});
   saveDesk(kind, { ...o, open: true });
+  return true;
+}
+/**
+ * 🪟 Les widgets du tableau de bord sur le bureau (⋯ → 🪟 Mettre sur le bureau) : la fenêtre charge l'application elle-même
+ * dans la vue « un seul widget, lecture seule » (index.php?view={"module":"dashboard","desk":{…}}, heritage-desk-view.js).
+ * Toujours sans preload ni Node, isolée (sandbox) ; la navigation reste sur SA page ; toute demande qui écrit (POST, PUT…)
+ * venant de cette fenêtre est refusée ici même (deskReadOnly, voir onBeforeSendHeaders) ; les liens passent par
+ * « ↗ Ouvrir dans l'app » (la grande fenêtre). Clé dans config.json : « dash:<id du widget> » (plusieurs de la même sorte).
+ */
+const deskReadOnly = new Set(); // webContents.id des fenêtres « un seul widget »
+function deskPrefs() { return desk.cleanPrefs(readConfig(paths().configFile).deskPrefs); }
+function deskDashList() {
+  const cfg = deskConfig();
+  return Object.entries(cfg).filter(([k, c]) => desk.isDashKey(k) && c && desk.cleanDash(c.dash)).map(([k, c]) => {
+    const d = desk.cleanDash(c.dash);
+    return { id: d.id, type: d.type, title: d.title, open: deskWins.has(k), onTop: !!c.onTop, size: desk.cleanDashOptions(c).size || 'medium' };
+  });
+}
+/** Ouvre (ou rouvre) le chemin « ↗ Ouvrir dans l'app » dans la grande fenêtre */
+function openInMainApp(hash) {
+  if (!server) return;
+  if (!win || win.isDestroyed()) { createWindow(); win.loadURL(server.origin + '/index.php' + hash).catch(() => {}); startHidden = false; win.show(); return; }
+  showMain();
+  win.webContents.send('lcnda:command', 'desk-open:' + hash);
+}
+function applyDeskLook(w, kind) {
+  const p = deskPrefs();
+  try { w.setOpacity(1 - p.opacity / 100); } catch { /* pas sur tous les systèmes */ }
+  return kind === 'calc' ? 0 : (desk.REFRESH[p.refresh] || 0); // la calculette n'est jamais rechargée (on y tape)
+}
+function openDeskDash(spec, opts = {}) {
+  const d = desk.cleanDash(spec);
+  if (!server || !d) return false;
+  const key = desk.dashKey(d.id);
+  const saved = deskConfig()[key] || {};
+  const o = { ...desk.cleanDashOptions({ ...saved, ...opts }), title: d.title };
+  const old = deskWins.get(key);
+  if (old && !old.isDestroyed()) { old.deskReplaced = true; old.destroy(); } // refaite à la même place (réglages changés)
+  const { screen } = require('electron');
+  const def = desk.dashDefault(o.size);
+  const bounds = desk.fitBounds(opts.size ? { ...(saved.bounds || {}), width: def.w, height: def.h } : saved.bounds, screen.getAllDisplays(), def, deskWins.size);
+  const w = new BrowserWindow(desk.windowOptions(d.type, o, bounds));
+  const wcId = w.webContents.id;
+  deskWins.set(key, w); deskReadOnly.add(wcId);
+  const url = () => server.origin + desk.dashPath(d, deskPrefs(), { onTop: w.isAlwaysOnTop(), size: (deskConfig()[key] || {}).size || o.size });
+  let t = null, timer = null;
+  const keep = () => { clearTimeout(t); t = setTimeout(() => { if (!w.isDestroyed()) saveDesk(key, { bounds: w.getBounds() }); }, 400); };
+  const refresh = () => { if (!w.isDestroyed()) w.loadURL(url()).catch(() => {}); };
+  const every = applyDeskLook(w, '');
+  if (every) timer = setInterval(refresh, every);
+  w.on('move', keep); w.on('resize', keep);
+  w.on('closed', () => { clearInterval(timer); deskReadOnly.delete(wcId); if (w.deskReplaced) return; if (deskWins.get(key) === w) deskWins.delete(key); if (!quitting) saveDesk(key, { open: false }); });
+  w.webContents.on('will-navigate', (event, to) => { if (!desk.isDashUrl(to, server.origin, d.id)) event.preventDefault(); }); // rien d'autre que sa page
+  w.webContents.on('will-redirect', (event, to) => { if (!desk.isDashUrl(to, server.origin, d.id)) event.preventDefault(); });
+  w.webContents.on('will-frame-navigate', (event) => { if (event.isMainFrame && !desk.isDashUrl(event.url, server.origin, d.id)) event.preventDefault(); });
+  const setSize = (size) => { const s = desk.DASH_SIZES[size]; if (!s) return; w.setSize(s.w, s.h); saveDesk(key, { size, bounds: w.getBounds() }); };
+  const menu = () => {
+    const size = (deskConfig()[key] || {}).size || o.size || 'medium';
+    Menu.buildFromTemplate([
+      { label: '↻ Actualiser', click: refresh },
+      { label: '📌 Toujours au-dessus', type: 'checkbox', checked: w.isAlwaysOnTop(), click: (item) => { w.setAlwaysOnTop(item.checked); saveDesk(key, { onTop: item.checked }); } },
+      { label: 'Taille', submenu: [['small', 'Petite'], ['medium', 'Moyenne'], ['large', 'Grande']].map(([k, label]) => ({ label, type: 'radio', checked: size === k, click: () => setSize(k) })) },
+      { label: '↗ Ouvrir dans l’app', click: () => openInMainApp('#dashboard') },
+      { type: 'separator' },
+      { label: '✕ Retirer du bureau', click: () => w.close() },
+      { type: 'separator' },
+      { label: 'Quitter LCNDA', click: () => app.quit() },
+    ]).popup({ window: w });
+  };
+  // la page n'a pas de pont : ses seules demandes passent par window.open, refusé ici (le ⋯ de la page, « ↗ Ouvrir dans l'app »)
+  w.webContents.setWindowOpenHandler(({ url: to, frameName }) => {
+    if (frameName === 'lcnda-desk-menu') menu();
+    else if (frameName === 'lcnda-desk-open') { const h = desk.openInAppHash(to, server.origin); if (h) openInMainApp(h); }
+    return { action: 'deny' };
+  });
+  w.webContents.on('context-menu', menu);
+  w.once('ready-to-show', () => w.showInactive());
+  w.loadURL(url()).catch(() => {});
+  saveDesk(key, { dash: d, onTop: o.onTop, ...(o.size ? { size: o.size } : {}), open: true });
   return true;
 }
 const AUTOSTART_ARGS = ['--widgets'];
@@ -605,8 +742,25 @@ ipcMain.handle('lcnda:desk-widgets', (event, cmd, kind, opts) => {
   cmd = String(cmd || ''); kind = String(kind || '');
   if (cmd === 'list') {
     const cfg = deskConfig();
-    return { ok: true, platform: process.platform, autostart: getAutostart(),
+    return { ok: true, platform: process.platform, autostart: getAutostart(), prefs: deskPrefs(), dash: deskDashList(),
       widgets: Object.fromEntries(Object.keys(desk.KINDS).map((k) => [k, { open: deskWins.has(k), onTop: !!(cfg[k] && cfg[k].onTop), label: (cfg[k] && cfg[k].label) || '', date: (cfg[k] && cfg[k].date) || '' }])) };
+  }
+  if (cmd === 'prefs') {
+    const p = desk.cleanPrefs({ ...deskPrefs(), ...(opts && typeof opts === 'object' ? opts : {}) });
+    writeConfig(paths().configFile, { ...readConfig(paths().configFile), deskPrefs: p });
+    for (const [k, w] of deskWins) { if (w.isDestroyed()) continue; try { w.setOpacity(1 - p.opacity / 100); } catch { /* ignore */ } if (desk.isDashKey(k)) { const c = deskConfig()[k]; if (c && c.dash) openDeskDash(c.dash, {}); } } // le cadre et l'actualisation : la fenêtre est refaite à la même place
+    return { ok: true, prefs: p };
+  }
+  // 🪟 un widget du tableau de bord : kind = son id (dash-open : opts.dash = le widget)
+  if (cmd === 'dash-open') { const o = opts && typeof opts === 'object' ? opts : {}; return { ok: openDeskDash(o.dash, desk.cleanDashOptions(o)) }; }
+  if (cmd.startsWith('dash-')) {
+    const k = desk.dashKey(kind); const c = deskConfig()[k];
+    if (!desk.isDashKey(k) || !c) return { ok: false, error: 'Widget inconnu.' };
+    if (cmd === 'dash-reopen') return { ok: openDeskDash(c.dash, {}) };
+    if (cmd === 'dash-set') { const o = desk.cleanDashOptions({ ...c, ...(opts && typeof opts === 'object' ? opts : {}) }); saveDesk(k, o); const w = deskWins.get(k); if (w && !w.isDestroyed()) { w.setAlwaysOnTop(o.onTop); if (o.size) { const s2 = desk.DASH_SIZES[o.size]; w.setSize(s2.w, s2.h); } } return { ok: true }; }
+    if (cmd === 'dash-close') { const w = deskWins.get(k); if (w && !w.isDestroyed()) w.close(); saveDesk(k, { open: false }); return { ok: true }; }
+    if (cmd === 'dash-forget') { const w = deskWins.get(k); if (w && !w.isDestroyed()) { w.deskReplaced = true; w.destroy(); } deskWins.delete(k); const p = paths(); const cf = readConfig(p.configFile); const all = { ...(cf.deskWidgets || {}) }; const was = all[k]; delete all[k]; writeConfig(p.configFile, { ...cf, deskWidgets: all }); return { ok: true, was: was ? { dash: was.dash, onTop: !!was.onTop, size: was.size || '' } : null }; }
+    return { ok: false, error: 'Commande inconnue.' };
   }
   if (cmd === 'autostart') { const on = !!(opts && opts.on === true); const ok = setAutostart(on); if (ok) writeConfig(paths().configFile, { ...readConfig(paths().configFile), deskAutostart: on }); return ok ? { ok: true } : { ok: false, error: 'Le démarrage avec l’ordinateur n’a pas pu être réglé.' }; }
   if (!Object.prototype.hasOwnProperty.call(desk.KINDS, kind)) return { ok: false, error: 'Widget inconnu.' };
@@ -818,10 +972,10 @@ function lockNavigation(webContents, origin) {
       return { action: 'allow', overrideBrowserWindowOptions: { width: 1280, height: 860, autoHideMenuBar: true, title: 'Aperçu du site — Échap pour fermer', fullscreenable: false,
         webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, preload: undefined } } };
     }
-    if (desk.isWidgetUrl(url, origin)) return { action: 'deny' }; // un widget s'ouvre seulement par le menu de l'application
+    if (desk.isWidgetUrl(url, origin) || desk.isDashUrl(url, origin)) return { action: 'deny' }; // un widget s'ouvre seulement par le menu de l'application
     if (sameOrigin(url, origin)) {
       return { action: 'allow', overrideBrowserWindowOptions: { width: 1280, height: 860, minWidth: 700, minHeight: 500, backgroundColor: '#fbfbfb',
-        webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, preload: path.join(__dirname, 'preload.js') } } };
+        webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: true, preload: path.join(__dirname, 'preload.js') } } };
     }
     // Fenêtre vide que la page remplit elle-même pour une impression (graphique, feuille de mission aux archives,
     // bordereau de copies) : autorisée, isolée et sans accès au pont de l'application. Avant : bloquée (null).
@@ -872,6 +1026,8 @@ async function boot() {
   const t0 = Date.now();
   const lap = {}; // chronomètre du lancement, écrit dans le journal
   buildMenu(p);
+  // 🔤 avant la première fenêtre : l'adresse des dictionnaires est locale (jamais les serveurs de Google) ; la langue suit plus bas
+  try { spell.setupSession(app, session.defaultSession, '', appLog); } catch (err) { appLog('correcteur : ' + err.message); }
   createWindow();
   // 🎨 les couleurs choisies pour l'icône : tout de suite (Dock, fenêtre), avant même que la page soit là ; chaque nouvelle fenêtre suit
   app.on('browser-window-created', (_event, w) => icons().applyTo(w));
@@ -910,6 +1066,7 @@ async function boot() {
   const testReady = !app.isPackaged ? Number(process.env.LCNDA_TEST_READY_MS) || 0 : 0;
   server = new PhpServer({
     phpPath, appRoot: APP_ROOT, dataDir: p.dataDir, mediaDir: p.mediaDir, sessionDir: p.sessionDir,
+    keyringKey: keyringKey(p.userData), // 🔑 Mes clés : la clé locale qui chiffre les clés personnelles, gardée par le trousseau du système (lib/mes_cles.php)
     logFile: p.logFile, preferredPort: cleanPort(config.port), packaged: app.isPackaged,
     pidFile: path.join(p.userData, 'php-en-cours.json'), // PHP restés d'un lancement interrompu (plantage, coupure) : arrêtés au suivant
     cacheAssets: app.isPackaged || process.env.CARNET_CACHE_ASSETS === '1', // fichiers versionnés (?v=) gardés par la fenêtre
@@ -942,6 +1099,8 @@ async function boot() {
 
   // Chaque requête de la fenêtre porte le secret ; router.php refuse tout le reste.
   session.defaultSession.webRequest.onBeforeSendHeaders({ urls: [server.origin + '/*'] }, (details, callback) => {
+    // 🪟 un widget du tableau de bord posé sur le bureau est en lecture seule : rien qui écrit ne part de sa fenêtre
+    if (deskReadOnly.has(details.webContentsId) && !['GET', 'HEAD'].includes(String(details.method || '').toUpperCase())) return callback({ cancel: true });
     details.requestHeaders[SECRET_HEADER] = server.secret;
     callback({ requestHeaders: details.requestHeaders });
   });
@@ -967,7 +1126,10 @@ async function boot() {
   session.defaultSession.on('will-download', (event, item) => {
     item.setSaveDialogOptions({ defaultPath: path.join(app.getPath('downloads'), item.getFilename()) });
   });
-  app.on('web-contents-created', (_event, contents) => lockNavigation(contents, server.origin));
+  app.on('web-contents-created', (_event, contents) => {
+    lockNavigation(contents, server.origin);
+    spell.bind(Menu, contents); // 🔤 un menu seulement sur un mot souligné (une fois par fenêtre)
+  });
   if (win) lockNavigation(win.webContents, server.origin);
 
   // Mise à jour éventuelle de la structure de la base, avant d'afficher l'interface.
@@ -978,6 +1140,8 @@ async function boot() {
     // la langue choisie dans l'app (cookie lcnda_lang, assets/js/app-i18n.js) : le message « base occupée » arrive traduit
     let lang = '';
     try { lang = ((await session.defaultSession.cookies.get({ name: 'lcnda_lang' }))[0] || {}).value || ''; } catch { /* pas de cookie : français */ }
+    // 🔤 correcteur : dictionnaires rangés dans l'app, adresse de téléchargement locale (jamais les serveurs de Google), langue de l'app
+    try { spell.setup(app, [session.defaultSession, session.fromPartition('persist:lcnda-web')], lang, appLog); } catch (err) { appLog('correcteur : ' + err.message); }
     preparing = server.prepareDatabase({ lang });
     prepared = await preparing;
   } catch (err) {
@@ -1021,7 +1185,7 @@ async function boot() {
   if (!selfTestFile && !prepared.noDatabase) {
     try { if (process.platform === 'darwin' && app.getLoginItemSettings().wasOpenedAtLogin && readConfig(p.configFile).deskAutostart) startHidden = true; } catch { /* ignore */ }
     let opened = 0;
-    for (const [kind, c] of Object.entries(deskConfig())) { try { if (c && c.open && desk.KINDS[kind] && openDeskWidget(kind, c)) opened++; } catch (err) { appLog(`widget ${kind} : ${err.message}`); } }
+    for (const [kind, c] of Object.entries(deskConfig())) { try { if (c && c.open && (desk.KINDS[kind] ? openDeskWidget(kind, c) : desk.isDashKey(kind) && openDeskDash(c.dash, {}))) opened++; } catch (err) { appLog(`widget ${kind} : ${err.message}`); } }
     if (startHidden && !opened) showMain(); // rien à montrer : la grande fenêtre
   } else if (startHidden) showMain();
   if (!selfTestFile && !prepared.noDatabase) {
@@ -1135,6 +1299,7 @@ if (!app.requestSingleInstanceLock()) {
     clearInterval(reminderTimer);
     try { app.setBadgeCount(0); } catch { /* ignore */ }
     // 🖧 la porte du wifi se ferme d'abord (plus personne ne voit rien), puis 🗓 sauvegarde « à la fermeture » si elle est réglée
+    if (salle && salle.isOn) salle.close('quit').catch(() => {}); // 📱 la salle des jeux : fermée tout de suite
     prep.then(() => (gate ? gate.close('quit', { keepWasOpen: true }) : Promise.resolve())).catch(() => {})
       .finally(() => server.closeBackup().finally(() => server.stop().finally(() => app.quit())));
   });

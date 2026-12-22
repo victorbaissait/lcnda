@@ -132,25 +132,37 @@
         <ul><li>${i18n('Touche une case, puis un chiffre (sur le pavé ou au clavier). Le même chiffre une 2e fois l’efface ; ⌫ ou 0 aussi.')}</li>
         <li>${i18n('<b>✏️ Notes</b> : les petits chiffres au crayon pour se souvenir des possibilités (touche N). Ils s’effacent tout seuls autour d’un chiffre posé.')}</li>
         <li>${i18n('Avec « Surligner les erreurs », les chiffres en double et les chiffres faux sont en rouge.')}</li></ul>
-        <p>${i18n('💡 corrige une erreur ou remplit une case sûre. ↶ (⌘Z) annule ; une partie où l’on a annulé ne compte pas pour le record.')}</p>`;
+        <p>${i18n('💡 corrige une erreur ou remplit une case sûre. ↶ (⌘Z) annule ; une partie où l’on a annulé ne compte pas pour le record.')}</p>
+        <ul><li>${i18n('<b>Sudoku tueur</b> : des cages en pointillés, avec leur somme dans le coin. Les chiffres d’une cage font cette somme, sans jamais deux fois le même chiffre.')}</li>
+        <li>${i18n('<b>Sudoku irrégulier</b> : les cases épaisses ont des formes libres (traits épais) ; chaque chiffre une seule fois dans chacune.')}</li></ul>`;
+    // 🧮 les variantes tueur et irrégulier (app-jeu-sudoku-variantes-moteur.js) : même écran, même partie, la variante en plus
+    const SV = () => window.LCNDA_SUDOKU_VAR;
+    const SD_VARIANTS = [['classique', 'Classique', 'les règles que tout le monde connaît', 'rien de nouveau'], ['tueur', 'Tueur (cages à somme)', 'du calcul en plus, très peu de chiffres donnés', 'plus long à résoudre'], ['irregulier', 'Irrégulier (formes libres)', 'les zones ont des formes surprenantes', 'plus dur à lire d’un coup d’œil']];
+    const cleanVariant = v => (SD_VARIANTS.some(x => x[0] === v) ? v : 'classique');
+    const variantTxt = v => i18n((SD_VARIANTS.find(x => x[0] === v) || SD_VARIANTS[0])[1]);
     J().register({
         key: 'sudoku', short: 'Sudoku', icon: '🧮', label: '🧮 Sudoku', title: 'Sudoku', eyebrow: 'SUDOKU',
         desc: 'Chaque chiffre une seule fois par ligne, par colonne et par case épaisse : grilles 4 × 4, 6 × 6 ou 9 × 9, avec des notes au crayon.',
         rulesHint: 'Une case, puis un chiffre ; ✏️ pour les notes. Les règles complètes sont dans le « ? » de la partie.',
         namePh: 'Ex : Le sudoku du café', fieldsTitle: 'La grille',
         scope: false, players: {min: 1, max: 1, def: 1},
-        defaults: () => ({size: 9, level: 'moyen', errors: true, hints: 3}),
-        clean: c => ({...c, size: [4, 6, 9].includes(Number(c.size)) ? Number(c.size) : 9, level: cleanLevel(c.level), errors: c.errors !== false, hints: cleanHints(c.hints)}),
-        ready: [{k: 'petit', name: 'Pour les petits', hint: '4 × 4, facile', cfg: {size: 4, level: 'facile'}}, {k: 'six', name: 'Grille de 6', hint: '6 × 6, moyen', cfg: {size: 6, level: 'moyen'}}, {k: 'classique', name: 'Sudoku classique', hint: '9 × 9, moyen', cfg: {size: 9, level: 'moyen'}}],
-        fieldsHtml: (c, h) => `<div class="jf-row"><span class="jf-lab">${h.esc(i18n('Taille de la grille'))}</span>${h.seg('size', [[4, '4 × 4'], [6, '6 × 6'], [9, '9 × 9']], c.size)}</div>
+        defaults: () => ({size: 9, level: 'moyen', errors: true, hints: 3, variant: 'classique'}),
+        clean: c => ({...c, size: [4, 6, 9].includes(Number(c.size)) ? Number(c.size) : 9, level: cleanLevel(c.level), errors: c.errors !== false, hints: cleanHints(c.hints), variant: cleanVariant(c.variant)}),
+        ready: [{k: 'petit', name: 'Pour les petits', hint: '4 × 4, facile', cfg: {size: 4, level: 'facile', variant: 'classique'}}, {k: 'six', name: 'Grille de 6', hint: '6 × 6, moyen', cfg: {size: 6, level: 'moyen', variant: 'classique'}}, {k: 'classique', name: 'Sudoku classique', hint: '9 × 9, moyen', cfg: {size: 9, level: 'moyen', variant: 'classique'}},
+            {k: 'tueur', name: 'Sudoku tueur', hint: '6 × 6, cages à somme', cfg: {size: 6, level: 'moyen', variant: 'tueur'}}, {k: 'irregulier', name: 'Sudoku irrégulier', hint: '9 × 9, formes libres', cfg: {size: 9, level: 'moyen', variant: 'irregulier'}}],
+        fieldsHtml: (c, h) => `<div class="jsv-radios" role="radiogroup" aria-label="${h.esc(i18n('La sorte de sudoku'))}">${SD_VARIANTS.map(([v, t, yes, no]) => `<label class="jsv-radio"><input type="radio" name="sdvariant" value="${v}" data-jsv-variant ${c.variant === v ? 'checked' : ''}><span><b>${h.esc(i18n(t))}</b><small>✓ ${h.esc(i18n(yes))} · ✗ ${h.esc(i18n(no))}</small></span></label>`).join('')}</div>
+            <div class="jf-row"><span class="jf-lab">${h.esc(i18n('Taille de la grille'))}</span>${h.seg('size', [[4, '4 × 4'], [6, '6 × 6'], [9, '9 × 9']], c.size)}</div>
             <div class="jf-row"><span class="jf-lab">${h.esc(i18n('Niveau'))}</span>${h.seg('level', LEVELS.map(([v, t]) => [v, h.esc(i18n(t))]), c.level)}</div>
             <div class="jf-row"><span class="jf-lab">💡 ${h.esc(i18n('Conseils'))}</span>${h.seg('hints', HINTS(h), c.hints)}</div>
             <div class="jf-checks">${h.toggle('data-jsd-errors', c.errors, i18n('🟥 Surligner les erreurs (chiffres en double ou faux)'))}</div>`,
         onSeg: (k, v, c) => { if (k === 'size') c.size = Number(v); if (k === 'level') c.level = v; if (k === 'hints') c.hints = Number(v); },
-        onChange(t, c) { if (t.matches('[data-jsd-errors]')) c.errors = t.checked; },
-        start: c => ({s: C().sudo.create(c.size, c.level, window.LCNDA_JEUX_LOGIQUE.rng(`${c.seed}:sudoku`)), hist: [], undos: 0, hintsLeft: c.hints, notesMode: false, ms: 0, finished: false, status: i18n('Partie en cours')}),
+        onChange(t, c) { if (t.matches('[data-jsd-errors]')) c.errors = t.checked; if (t.matches('[data-jsv-variant]')) c.variant = cleanVariant(t.value); },
+        start: c => ({s: c.variant && c.variant !== 'classique' && SV() ? SV().create(c.variant, c.size, c.level, window.LCNDA_JEUX_LOGIQUE.rng(`${c.seed}:sudoku-${c.variant}`)) : C().sudo.create(c.size, c.level, window.LCNDA_JEUX_LOGIQUE.rng(`${c.seed}:sudoku`)), hist: [], undos: 0, hintsLeft: c.hints, notesMode: false, ms: 0, finished: false, status: i18n('Partie en cours')}),
         mount(host, g, api) {
-            const {esc} = api, c = g.cfg, Pl = P(), E = C().sudo, s = () => g.s, n = s().n, recKey = `${n}-${c.level}`;
+            const {esc} = api, c = g.cfg, Pl = P(), E = C().sudo, s = () => g.s, n = s().n, vr = s().variant || 'classique', recKey = vr === 'classique' ? `${n}-${c.level}` : `${vr}-${n}-${c.level}`;
+            // tueur : la cage de chaque case, ses bords en pointillés et sa somme dans la première case ; irrégulier : les traits épais suivent les zones
+            const cg = s().cage, cgs = s().cages, zn = s().zone, cgFirst = new Set((cgs || []).map(x => Math.min(...x.cells)));
+            const cageEdges = i => { const r = Math.floor(i / n), k = i % n, z = cg[i], o = []; if (r === 0 || cg[i - n] !== z) o.push('ct'); if (k === n - 1 || cg[i + 1] !== z) o.push('cr'); if (r === n - 1 || cg[i + n] !== z) o.push('cb'); if (k === 0 || cg[i - 1] !== z) o.push('cl'); return o.join(' '); };
             let sel = s().given.indexOf(0), hint = -1, msg = '';
             const over = () => !!g.finished;
             const sh = Pl.shell(host, g, api, {
@@ -187,20 +199,22 @@
                 const st = s(), bad = c.errors ? new Set([...E.conflicts(st), ...E.wrong(st)]) : new Set(), done = over();
                 const avail = Math.max(260, (host.clientWidth || 700) - (window.innerWidth < 900 ? 24 : 360)), cell = Math.max(32, Math.min(56, Math.floor((avail - 10) / n)));
                 const selV = sel >= 0 ? st.v[sel] : -1, peers = sel >= 0 ? new Set(E.peers(st, sel)) : new Set();
-                api.sub([i18n('Grille {n} × {n}', {n}), i18n((LEVELS.find(x => x[0] === c.level) || LEVELS[1])[1])].join(' · '));
+                api.sub([...(vr !== 'classique' ? [variantTxt(vr)] : []), i18n('Grille {n} × {n}', {n}), i18n((LEVELS.find(x => x[0] === c.level) || LEVELS[1])[1])].join(' · '));
                 let cells = '';
                 for (let i = 0; i < n * n; i++) {
                     const r = Math.floor(i / n), k = i % n, v = st.v[i];
                     const cls = ['jsd-c', st.given[i] ? 'is-given' : '', i === sel ? 'is-sel' : peers.has(i) ? 'is-peer' : '', v >= 0 && v === selV && i !== sel ? 'is-same' : '', bad.has(i) && !st.given[i] ? 'is-bad' : '', hint === i ? 'is-hint' : '',
-                        (k + 1) % st.bw === 0 && k < n - 1 ? 'br' : '', (r + 1) % st.bh === 0 && r < n - 1 ? 'bb' : ''].filter(Boolean).join(' ');
-                    const inner = v >= 0 ? `${v + 1}` : st.notes[i] ? `<span class="jsd-notes" style="--nc:${st.bw}">${[...Array(n).keys()].map(d => `<i>${st.notes[i] & (1 << d) ? d + 1 : ''}</i>`).join('')}</span>` : '';
-                    cells += `<button type="button" class="${cls}" data-i="${i}" data-r="${r}" data-c="${k}" tabindex="${i === Math.max(0, sel) ? 0 : -1}" aria-label="${esc(`${v >= 0 ? v + 1 : i18n('Vide')} (${r + 1}, ${k + 1})${st.given[i] ? ` · ${i18n('donné')}` : ''}`)}">${inner}</button>`;
+                        zn ? (k < n - 1 && zn[i + 1] !== zn[i] ? 'br' : '') : (k + 1) % st.bw === 0 && k < n - 1 ? 'br' : '', zn ? (r < n - 1 && zn[i + n] !== zn[i] ? 'bb' : '') : (r + 1) % st.bh === 0 && r < n - 1 ? 'bb' : '', cg ? 'has-cage' : ''].filter(Boolean).join(' ');
+                    const inner = (v >= 0 ? `${v + 1}` : st.notes[i] ? `<span class="jsd-notes" style="--nc:${st.bw}">${[...Array(n).keys()].map(d => `<i>${st.notes[i] & (1 << d) ? d + 1 : ''}</i>`).join('')}</span>` : '')
+                        + (cg ? `<i class="jsv-cage ${cageEdges(i)}" aria-hidden="true"></i>${cgFirst.has(i) ? `<b class="jsv-sum" aria-hidden="true">${cgs[cg[i]].t}</b>` : ''}` : '');
+                    const cageTxt = cg ? ` · ${i18n('cage de somme {t}', {t: cgs[cg[i]].t})}` : '';
+                    cells += `<button type="button" class="${cls}" data-i="${i}" data-r="${r}" data-c="${k}" tabindex="${i === Math.max(0, sel) ? 0 : -1}" aria-label="${esc(`${v >= 0 ? v + 1 : i18n('Vide')} (${r + 1}, ${k + 1})${st.given[i] ? ` · ${i18n('donné')}` : ''}${cageTxt}`)}">${inner}</button>`;
                 }
                 const left = st.v.filter(v => v < 0).length;
                 const status = done ? `🏆 ${esc(i18n('Grille remplie, en {t} !', {t: Pl.fmt(sh.elapsed())}))}` : sh.paused ? `⏸ ${esc(i18n('En pause'))}` : esc(i18n('Cases à remplir : {n}', {n: left}));
                 host.innerHTML = `${sh.bar([{name: c.players[0]?.name || i18n('Joueur {n}', {n: 1}), color: c.players[0]?.color, on: !done}])}
                   <div class="goose-game-layout jct jsd"><div class="goose-board-wrap jp-wrap">${sh.pauseHtml()}
-                    <div class="jsd-board ${sh.paused ? 'jp-hide' : ''} ${done ? 'is-won' : ''}" style="--n:${n};--cell:${cell}px" role="grid" aria-label="${esc(i18n('La grille'))}">${cells}</div>
+                    <div class="jsd-board ${vr !== 'classique' ? `jsv-${vr}` : ''} ${sh.paused ? 'jp-hide' : ''} ${done ? 'is-won' : ''}" style="--n:${n};--cell:${cell}px" role="grid" aria-label="${esc(i18n('La grille'))}">${cells}</div>
                     <div class="jsd-pad ${sh.paused ? 'jp-hide' : ''}" role="group" aria-label="${esc(i18n('Les chiffres'))}">${[...Array(n).keys()].map(d => `<button type="button" class="button small secondary" data-jsd-d="${d}" ${done ? 'disabled' : ''}>${d + 1}</button>`).join('')}
                       <button type="button" class="button small secondary" data-jsd-d="-1" aria-label="${esc(i18n('Effacer'))}" ${done ? 'disabled' : ''}>⌫</button>
                       <button type="button" class="button small ${g.notesMode ? '' : 'secondary'}" data-jsd-notes aria-pressed="${!!g.notesMode}" ${done ? 'disabled' : ''}>✏️ ${esc(i18n('Notes'))}</button></div></div>

@@ -46,12 +46,15 @@ const KEYS = GC.PROJS.map(p => p[0]);
 const isWorld = k => GC.PROJS.find(p => p[0] === k)[2] === 0;
 const angDiff = (a, b) => Math.abs(((a - b) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI);
 /** une grille de points dans le domaine utile de la projection (le monde, ou autour du centre pour les autres) */
+// les projections faites pour une seule région loin de l'Europe (centre fixe) : leur domaine utile est cette région (projections-villes.html)
+const OWN = {leepacific: {c: [-165, -10], view: [-190, -40, -140, 20]}, usa: {c: [-97, 39], view: [-125, 25, -67, 50]}};
+const viewOf = k => (OWN[k] ? OWN[k].view : isWorld(k) ? WORLD_V : EU_V);
 function gridFor(k) {
     const out = [];
     if (isWorld(k)) { for (let i = -8; i <= 8; i++) for (let j = -8; j <= 8; j++) out.push([i * 21.7 + .3, j * 9.6 + .2]); return {view: WORLD_V, pts: out}; }
-    const c = [(EU_V[0] + EU_V[2]) / 2, (EU_V[1] + EU_V[3]) / 2], s = GC.GLOBE.has(k) ? 6.5 : 4.4;
+    const c = OWN[k] ? OWN[k].c : [(EU_V[0] + EU_V[2]) / 2, (EU_V[1] + EU_V[3]) / 2], s = GC.GLOBE.has(k) ? 6.5 : OWN[k] ? 3.3 : 4.4;
     for (let i = -6; i <= 6; i++) for (let j = -6; j <= 6; j++) out.push([c[0] + i * s + .17, c[1] + j * s * .7 + .11]);
-    return {view: EU_V, pts: out};
+    return {view: viewOf(k), pts: out};
 }
 /** la surface d'une case (lon0..lon1, lat0..lat1) une fois projetée (contour finement découpé, formule du lacet) */
 function cellArea(P, lo0, lo1, la0, la1) {
@@ -96,12 +99,12 @@ const sandbox = async () => {
     });
     await t('aller et retour aussi avec un centre déplacé et une rotation du globe (et par fitProj, en pixels)', () => {
         for (const k of KEYS) {
-            const spec = {kind: k, lon: 12.5, lat: 41.9, rot: GC.GLOBE.has(k) ? 25 : NaN}, view = isWorld(k) ? WORLD_V : EU_V, pr = GC.fitProj(spec, view, 800, 3000, true);
-            for (const [lo, la] of [[12.5, 41.9], [2.35, 48.85], [-3.7, 40.4], [21, 52.2], [10.75, 59.9]]) {
+            const [c0, c1] = OWN[k] ? OWN[k].c : [12.5, 41.9], spec = {kind: k, lon: c0, lat: c1, rot: GC.GLOBE.has(k) ? 25 : NaN}, view = viewOf(k), pr = GC.fitProj(spec, view, 800, 3000, true);
+            for (const [lo, la] of OWN[k] ? [OWN[k].c, [c0 + 5.2, c1 + 3.1], [c0 - 7.4, c1 - 2.3]] : [[12.5, 41.9], [2.35, 48.85], [-3.7, 40.4], [21, 52.2], [10.75, 59.9]]) {
                 const [x, y] = pr.p(lo, la); if (!Number.isFinite(x)) continue;
                 const [l2, p2] = pr.inv(x, y); assert.ok(Math.abs(((l2 - lo) % 360 + 540) % 360 - 180) < 1e-5 && Math.abs(p2 - la) < 1e-5, `${k} : ${lo},${la} → ${l2},${p2}`);
             }
-            const [cx, cy] = pr.p(12.5, 41.9); assert.ok(Number.isFinite(cx) && Number.isFinite(cy), `${k} : le centre se voit`);
+            const [cx, cy] = pr.p(c0, c1); assert.ok(Number.isFinite(cx) && Number.isFinite(cy), `${k} : le centre se voit`);
         }
     });
     await t('équivalentes : deux cases de même surface sur la Terre gardent la même surface (à 1 % près) ; Mercator, non', () => {

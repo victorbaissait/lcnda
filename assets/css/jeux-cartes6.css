@@ -1,0 +1,66 @@
+/* LCNDA — 🂡 Jeux de cartes, sixième série (assets/js/app-jeu-cartes6.js : ♣ Belote coinchée, ♠ Tarot à 3 et à 5, ♦ Canasta,
+ * 🗺 Aluette, Truc, Bourre, Jass, Scopa). Les cartes viennent des patiences (jeux-patience.css), la table de jeux-cartes.css, jeux-cartes2.css (.cx2)
+ * et jeux-cartes3.css (.cx3) ; ici ce qui leur est propre : les cartes espagnoles et italiennes, le pli posé en rang, les enchères, l'aide pas à pas,
+ * les réglages en radios. Bordures noires nettes, coins carrés, ombre bleue décalée, thème sombre, rien ne déborde à 390 px. */
+.cx6-center { min-height: calc(var(--ch) * 2); }
+.cx6-trick { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 100%; }
+.cx6-tp { margin: 0; display: grid; justify-items: center; gap: 2px; min-width: 0; }
+.cx6-tp figcaption { font-size: 11.5px; font-weight: 700; max-width: calc(var(--cw) * 1.3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cx6-tp.is-win .pc-card { outline: 3px solid #f2c230; outline-offset: 1px; }
+.cx6-badge { flex-wrap: wrap; }
+.cx6-note { margin: 0; padding: 4px 10px; border: 2px dashed #000; background: #fffbe6; font-size: 13px; max-width: 100%; overflow-wrap: anywhere; }
+.cx6-bids { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; font-size: 13px; }
+.cx6-backs .pc-card + .pc-card { margin-left: calc(var(--cw) * -.6); }
+.cx6-piles { gap: 14px; }
+.cx6-pile { position: relative; display: grid; justify-items: center; gap: 2px; }
+.cx6-pile > small { font-size: 11.5px; font-weight: 700; }
+.cx6-ptext { font-size: 15px; padding: 6px 10px; border: 2px solid #000; background: #fff; box-shadow: 3px 3px 0 var(--blue, #2563eb); }
+.cx6-table { display: grid; justify-items: center; gap: 4px; max-width: 100%; }
+.cx6-table > small, .cx6-melds > small { font-size: 12px; font-weight: 700; }
+.cx6-tcards { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 100%; }
+.cx6-melds { display: grid; gap: 4px; width: 100%; padding: 4px 6px; border: 2px solid #000; background: #fff; }
+.cx6-melds.is-mine { box-shadow: 3px 3px 0 var(--blue, #2563eb); }
+.cx6-mlist { display: flex; flex-wrap: wrap; gap: 6px; }
+.cx6-melds .cx3-meld { --cw: 30px; --ch: 42px; }
+.cx3-meld.cx6-done { border-color: #198754; box-shadow: 3px 3px 0 #198754; }
+.cx6-bid { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cx6-bid select { min-height: 32px; }
+.cx6-suits { display: inline-flex; gap: 4px; }
+.cx6-choice { display: flex; flex-wrap: wrap; gap: 6px; }
+.cx6-coach { border: 2px solid #000; background: #fff; padding: 6px 10px; box-shadow: 3px 3px 0 var(--blue, #2563eb); }
+.cx6-coach summary { cursor: pointer; font-weight: 800; }
+.cx6-coach ol { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; line-height: 1.4; }
+.cx6-coach li.is-now { font-weight: 800; }
+.cx6-coach li.is-tip { list-style: none; margin-left: -16px; color: #0b5d1e; }
+/* les cartes espagnoles et italiennes : deniers (or), coupes (rouge), épées (bleu), bâtons (vert) */
+.cx .pc-card.cx6-l .pc-mid { display: grid; place-items: center; }
+.cx .pc-card.cx6-s0 { color: #8a6100; } .cx .pc-card.cx6-s1 { color: #b42318; } .cx .pc-card.cx6-s2 { color: #1f4fa0; } .cx .pc-card.cx6-s3 { color: #1d6b43; }
+.cx6-ls { display: inline-block; vertical-align: middle; }
+.cx6-joker { display: grid; place-items: center; } .cx6-joker b { font-size: calc(var(--cw) * .42); } .cx6-joker small { font: 700 max(7px, calc(var(--cw) * .14)) system-ui, sans-serif; color: #6b3fa0; }
+/* 🗺 les jeux de la région des ancêtres (préparation) */
+.cx6-regions { display: grid; gap: 6px; margin: 8px 0; padding: 8px; border: 2px solid #000; background: #fff; box-shadow: 3px 3px 0 var(--blue, #2563eb); }
+.cx6-reg { display: grid; gap: 2px; text-align: left; padding: 6px 8px; border: 2px solid #000; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+.cx6-reg small { font-size: 12.5px; opacity: .85; }
+.cx6-reg.is-on { box-shadow: 3px 3px 0 var(--blue, #2563eb); }
+.cx6-reg:focus-visible { outline: 3px solid var(--blue, #2563eb); outline-offset: 2px; }
+/* les réglages : radios empilées « ✓ avantage · ✗ inconvénient » */
+.cx6-adv { margin-top: 8px; }
+.cx6-adv summary { cursor: pointer; font-weight: 700; }
+.cx6-radios { border: 0; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
+.cx6-radios legend { font-weight: 700; padding: 0; margin-bottom: 4px; }
+.cx6-radio { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; border: 2px solid #000; background: #fff; cursor: pointer; }
+.cx6-radio:has(input:checked) { box-shadow: 3px 3px 0 var(--blue, #2563eb); }
+.cx6-radio span { display: grid; gap: 2px; min-width: 0; }
+.cx6-radio small { font-size: 12.5px; }
+.cx6-pro { color: #0b5d1e; } .cx6-con { color: #9a3412; }
+@media (max-width: 600px) {
+  .cx6-tp figcaption { font-size: 10.5px; }
+  .cx6-melds .cx3-meld { --cw: 24px; --ch: 34px; }
+  .cx6-trick { gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .cx6 .pc-card { transition: none !important; } }
+:root[data-theme="dark"] .cx6-note { background: #2b2610; border-color: #8a8a8a; color: #eee; }
+:root[data-theme="dark"] .cx6-ptext, :root[data-theme="dark"] .cx6-melds, :root[data-theme="dark"] .cx6-coach,
+:root[data-theme="dark"] .cx6-regions, :root[data-theme="dark"] .cx6-reg, :root[data-theme="dark"] .cx6-radio { background: #212121; border-color: #8a8a8a; color: #eee; }
+:root[data-theme="dark"] .cx6-coach li.is-tip, :root[data-theme="dark"] .cx6-pro { color: #7ee2a0; }
+:root[data-theme="dark"] .cx6-con { color: #ffb08a; }

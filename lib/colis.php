@@ -68,7 +68,7 @@ function colis_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload)
     try {
         if (!$isWrite) {
             if ($action === 'colis_state') { json_response(colis_state_info($kiosk)); }
-            if ($action === 'colis_carnet') { json_response(colis_carnet($pdo)); }
+            if ($action === 'colis_carnet') { json_response(function_exists('kiosk_state') && !empty(kiosk_state()['on']) ? ['entries' => [], 'stats' => ['sent' => 0, 'recv' => 0, 'photos_sent' => 0, 'photos_recv' => 0, 'peers' => []], 'who_has' => (object) [], 'locked' => true] : colis_carnet($pdo)); } // 🔒 consultation, invité : le carnet des colis (noms des cousins) ne sort pas
             if ($action === 'colis_from') { json_response(colis_from($pdo, (string) ($_GET['colis_id'] ?? ''))); }
             if ($kiosk) { json_response(['error' => 'Mode consultation : on peut regarder un colis, pas en fabriquer.'], 403); }
             if ($action === 'colis_items') { json_response(colis_items($pdo, (string) ($_GET['src'] ?? ''), (string) ($_GET['to'] ?? ''))); }

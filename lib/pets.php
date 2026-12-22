@@ -451,7 +451,7 @@ function delete_pet(PDO $pdo, array $data): array
  * (« _snapshot.pets » d'une fiche, « _pet » d'un animal sans fiche) : « Restaurer » (Journal des modifications, tableau
  * de bord) ou « ↶ Annuler » rend tout, la fiche, l'animal et son suivi. Les tables, dans l'ordre où on les remet. */
 const PET_TRASH_TABLES = ['pet_people', 'animal_profiles', 'animal_marks', 'animal_health', 'animal_memberships', 'animal_gps_imports', 'animal_gps', 'animal_observations',
-    'animal_expenses', 'hive_visits', 'hive_queens', 'hive_harvests', 'hive_swarms', 'animal_rations', 'pasture_moves']; // 💶 🐝 🥕 🌾 lib/suivi_plus.php
+    'animal_expenses', 'hive_visits', 'hive_queens', 'hive_harvests', 'hive_swarms', 'animal_rations', 'pasture_moves', 'animal_care_log']; // 💶 🐝 🥕 🌾 lib/suivi_plus.php
 
 /** ce que la suppression d'un animal efface ou change (pour le rendre tel quel) */
 function pet_trash_snapshot(PDO $pdo, int $id): array

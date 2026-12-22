@@ -362,7 +362,7 @@
                 <p class="ui-hint">${esc(T('Par défaut, le modèle déjà installé pour la lecture des actes (Qwen3-VL 8B) : rien à télécharger, il sait aussi converser.'))}</p>
                 ${sw('openarch', T('Le généalogiste peut interroger Open Archives'), T('nom, prénoms, années partent vers openarch.nl, comme dans « Où chercher » ; jamais pour une personne vivante ou une fiche 🔒'))}
                 ${sw('history', T('Garder les conversations'), T('dans le dossier des données de cet ordinateur, jamais dans la base ni dans les sauvegardes'))}</div>
-            <div class="maintenance-panel is-disabled"><h3>🌐 ${esc(T('Service en ligne'))} <small class="muted">(${esc(T('bientôt'))})</small></h3><p class="muted">${esc(T('Plus tard : Mistral (France) et les services « compatibles OpenAI », avec ta clé personnelle gardée hors de la base, et « voir ce qui va partir » avant chaque envoi. Pas dans cette version : rien ne part.'))}</p></div>
+            ${ext.iaEnLigne ? '<div class="maintenance-panel iael-panel" data-iael-host></div>' : `<div class="maintenance-panel is-disabled"><h3>🌐 ${esc(T('Service en ligne'))} <small class="muted">(${esc(T('bientôt'))})</small></h3><p class="muted">${esc(T('Plus tard : Mistral (France) et les services « compatibles OpenAI », avec ta clé personnelle gardée hors de la base, et « voir ce qui va partir » avant chaque envoi. Pas dans cette version : rien ne part.'))}</p></div>`}
             <div class="maintenance-panel"><h3>${esc(T('Ce qui part, ce qui reste'))}</h3><div class="cplus-scroll"><table class="data-table"><tbody>
                 <tr><td>${esc(T('Vivants (déclarés ou probablement vivants)'))}</td><td>${esc(T('restent sur l’ordinateur ; jamais transmis à l’IA au-delà de « personne vivante »'))}</td></tr>
                 <tr><td>${esc(T('Fiches 🔒 confidentielles, événements 🔒'))}</td><td>${esc(T('restent ; jamais transmis'))}</td></tr>
@@ -373,6 +373,7 @@
             <div class="maintenance-panel"><h3>🤖 ${esc(T('Mes conversations'))}</h3><p>${esc(T('{n} conversation(s) gardée(s) sur cet ordinateur.', {n: convs.total || 0}))}</p>
                 <div class="aia-row"><button type="button" class="button small secondary" data-aia-openpanel>${esc(T('Ouvrir l’assistant'))}</button>${convs.total ? `<button type="button" class="button small secondary" data-aia-clearall>🗑 ${esc(T('Tout effacer'))}</button>` : ''}</div></div>`;
         ext.iaServeur?.mount(host.querySelector('[data-ias-host]'), {onChange: () => { STATUS = null; drawSettings(); }}); // 🖥 Ollama / Unsloth / compatible OpenAI
+        ext.iaEnLigne?.mountSettings(host.querySelector('[data-iael-host]')); // 🤖 IA en ligne avec ta propre clé : éteinte au départ, tout dans ⚙️ Réglages avancés (assets/js/heritage-ia-en-ligne.js)
         host.onclick = async e => {
             const b = e.target.closest('button'); if (!b) return;
             if (b.dataset.aiaMode) { const before = settings(); const n = {...before, mode: b.dataset.aiaMode}; save(n); topbar(); drawSettings(); A().undoToast?.(b.dataset.aiaMode === 'off' ? T('Assistant IA éteint.') : T('Assistant IA : sur cet ordinateur.'), {icon: '🤖', undo: () => { save(before); topbar(); drawSettings(); }}); return; }

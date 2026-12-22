@@ -58,7 +58,7 @@
     }
     ext.outilsB = Object.assign(ext.outilsB || {}, {whisper: {MODELS, HOST, linesOf, pcm16k, store, load, forget, meta, looksLikeModel}});
 
-    function openTranscrire() {
+    function openTranscrire(pre = null) { // pre : {blob, name, media?} — un son déjà choisi (le carré 🎧 Écouter, app-ecouter.js)
         const {T, esc, pc, adv, dialog, toast, size, ro, copy, saveNote, download, safeName, dropZone, pref, setPref} = B();
         const p = pref('transcrire', {lang: 'fr'});
         const LANGS = [['fr', 'Français'], ['auto', 'Deviner la langue'], ['en', 'English'], ['es', 'Español'], ['de', 'Deutsch'], ['it', 'Italiano'], ['pt', 'Português'], ['pl', 'Polski'], ['nl', 'Nederlands'], ['oc', 'Occitan'], ['br', 'Brezhoneg'], ['eu', 'Euskara'], ['ca', 'Català']];
@@ -82,7 +82,7 @@
                 ${ro() ? '' : `<button type="button" class="button small secondary" data-ob-act="note">📝 ${esc(T('Garder en note'))}</button><button type="button" class="button small" data-ob-act="attach" hidden>🎧 ${esc(T('Ranger avec le son'))}</button>`}</div>
                 ${pc('.srt : des sous-titres pour une vidéo', 'les corrections faites ici ne changent pas les heures')}</section>`;
         dialog({title: `🎙 ${T('Transcrire un enregistrement')}`, body, onOpen: (d, root) => {
-            let src = null, media = null, lines = [], running = null, ctx = null, busy = false;
+            let src = pre?.blob || null, media = pre?.media || null, lines = [], running = null, ctx = null, busy = false;
             const $ = s => root.querySelector(s);
             const have = () => meta().models.map(x => x.file);
             const paintModels = () => { const m = meta(), mine = m.models.filter(x => !MODELS.some(y => y.file === x.file));
@@ -161,7 +161,9 @@
                 busy = false; prog.hidden = true; $('[data-ob-act="stop"]').hidden = true; paintModels();
             }
             d.addEventListener('close', () => { try { running?.stop?.(); } catch (_) {} ctx?.release?.().catch?.(() => {}); });
+            if (src) $('[data-ob-src]').textContent = `🎧 ${pre?.name || media?.title || ''}`;
             paintModels();
+            ext.sc2Outils?.txMount?.(root, {getSrc: () => src, getMedia: () => media, setLines: l => { lines = l; paintLines(); }, lang: () => $('[data-ob-lang]').value, stat: (t, c) => stat('[data-ob-tstat]', t, c)}); // 🖥 sur mon serveur (heritage-services-cle2-outils.js)
         }});
     }
     ext.outilsB.openTranscrire = openTranscrire;

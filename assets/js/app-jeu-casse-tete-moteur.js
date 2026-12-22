@@ -127,11 +127,16 @@
     const sudoPeers = (s, i) => {
         const n = s.n, r = Math.floor(i / n), c = i % n, r0 = r - r % s.bh, c0 = c - c % s.bw, out = new Set();
         for (let k = 0; k < n; k++) { out.add(r * n + k); out.add(k * n + c); }
-        for (let a = 0; a < s.bh; a++) for (let b = 0; b < s.bw; b++) out.add((r0 + a) * n + c0 + b);
+        // variantes (app-jeu-sudoku-variantes-moteur.js) : irrégulier = zones libres au lieu des cases épaisses ; tueur = pas deux fois le même chiffre dans une cage
+        if (Array.isArray(s.zone)) { for (let j = 0; j < n * n; j++) if (s.zone[j] === s.zone[i]) out.add(j); }
+        else for (let a = 0; a < s.bh; a++) for (let b = 0; b < s.bw; b++) out.add((r0 + a) * n + c0 + b);
+        if (Array.isArray(s.cage)) for (let j = 0; j < n * n; j++) if (s.cage[j] === s.cage[i]) out.add(j);
         out.delete(i); return [...out];
     };
-    /** les cases en double (même chiffre dans la ligne, la colonne ou la case épaisse) */
-    const sudoConflicts = s => s.v.map((v, i) => (v >= 0 && sudoPeers(s, i).some(j => s.v[j] === v) ? i : -1)).filter(i => i >= 0);
+    /** tueur : les cases des cages pleines dont la somme n'est pas la bonne */
+    const sudoCageBad = s => { const out = []; (Array.isArray(s.cages) ? s.cages : []).forEach(cg => { const vals = cg.cells.map(i => s.v[i]); if (vals.every(v => v >= 0) && vals.reduce((a, v) => a + v + 1, 0) !== cg.t) out.push(...cg.cells); }); return out; };
+    /** les cases en double (même chiffre dans la ligne, la colonne ou la case épaisse), et les cages pleines à la mauvaise somme */
+    const sudoConflicts = s => [...new Set([...s.v.map((v, i) => (v >= 0 && sudoPeers(s, i).some(j => s.v[j] === v) ? i : -1)).filter(i => i >= 0), ...sudoCageBad(s)])];
     /** les cases remplies qui ne sont pas la solution */
     const sudoWrong = s => s.v.map((v, i) => (v >= 0 && v !== s.sol[i] ? i : -1)).filter(i => i >= 0);
     const sudoCands = (s, i) => { if (s.v[i] >= 0) return []; const used = new Set(sudoPeers(s, i).map(j => s.v[j])); return [...Array(s.n).keys()].filter(v => !used.has(v)); };

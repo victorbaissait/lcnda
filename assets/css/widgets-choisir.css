@@ -1,0 +1,75 @@
+/* ＋ Choisir un widget (heritage-widget-picker.js) et 📏 hauteur d'un widget (app-tableau-de-bord.js, Atelier) — maquette widgets-partout, sections 1, 4, 5 */
+
+/* ── la fenêtre ── */
+dialog.h-modal.h-modal-wide.wpk-dialog { width: min(980px, calc(100vw - 24px)); max-width: calc(100vw - 24px); }
+.wpk { display: grid; gap: 10px; min-width: 0; }
+.wpk-search { width: 100%; min-height: 42px; border: 2px solid var(--ink); background: var(--white, #fff); color: var(--ink); padding: 8px 10px; font: inherit; font-size: 16px; }
+.wpk-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.wpk-chip { border: 2px solid var(--ink); background: var(--white, #fff); color: var(--ink); padding: 4px 9px; font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; min-height: 34px; }
+.wpk-chip small { font-weight: 700; opacity: .7; margin-left: 2px; }
+.wpk-chip[aria-pressed="true"] { background: var(--blue); color: var(--on-blue, #fff); }
+.wpk-chip:focus-visible, .wpk-item:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.wpk-all { font-weight: 700; }
+.wpk-all small { display: block; font-weight: 600; }
+.wpk-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 12px; align-items: start; min-width: 0; }
+.wpk-list { display: grid; gap: 6px; max-height: min(52vh, 520px); overflow: auto; padding: 2px 6px 6px 2px; align-content: start; }
+.wpk-item { display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 8px; align-items: center; text-align: left; border: 2px solid var(--ink); background: var(--white, #fff); color: var(--ink); padding: 7px 10px; cursor: pointer; font: inherit; min-height: 44px; }
+.wpk-item b { font-weight: 800; overflow-wrap: anywhere; }
+.wpk-item em { grid-column: 2; font-style: normal; font-size: 12px; color: var(--muted); }
+.wpk-item .wpk-ic { grid-row: 1 / span 2; font-size: 18px; text-align: center; }
+.wpk-item.is-sel { border-color: var(--blue); box-shadow: 3px 3px 0 var(--blue); }
+.wpk-item.is-off { opacity: .55; cursor: not-allowed; border-style: dashed; }
+.wpk-prev { border: 2px solid var(--ink); background: var(--card-bg, #fff); box-shadow: 4px 4px 0 var(--blue); padding: 12px; display: grid; gap: 10px; min-width: 0; align-content: start; }
+.wpk-prev-head { display: flex; gap: 10px; align-items: center; }
+.wpk-prev-head .wpk-ic { font-size: 26px; }
+.wpk-prev-head h3 { margin: 0; font-size: 18px; line-height: 1.2; }
+.wpk-prev-head small { color: var(--muted); font-weight: 700; }
+.wpk-info { margin: 0; }
+.wpk-why { margin: 0; font-weight: 700; }
+.wpk-render-wrap { border: 2px dashed var(--muted); padding: 8px; position: relative; min-width: 0; }
+.wpk-render-lab { position: absolute; top: -10px; left: 8px; background: var(--card-bg, #fff); padding: 0 5px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.wpk-render { max-height: 300px; overflow: hidden; pointer-events: none; min-width: 0; }
+.wpk-render .card { box-shadow: none; margin: 0; }
+.wpk-render .dashboard-widget-tools { display: none; }
+.wpk-add { justify-self: start; }
+.wpk-foot { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; margin: 0; }
+@media (max-width: 700px) {
+    .wpk-main { grid-template-columns: minmax(0, 1fr); }
+    .wpk-list { max-height: 40vh; }
+}
+
+/* ── colonne de gauche : « ＋ Choisir un widget… » en haut ── */
+.dashboard-pick-top { padding: 0 20px 10px; }
+.dashboard-pick-top .button { width: 100%; }
+
+/* ── 📏 la hauteur : Régler (à côté de la largeur) ── */
+.wh-editor { display: grid; gap: 7px; }
+.wh-editor .wh-lab { font-weight: 900; }
+.wh-editor .wh-pc { margin: 0; font-size: 12.5px; }
+.wh-editor .block-widths button { height: auto; min-height: 25px; font-size: 11px; }
+.wh-adv summary { cursor: pointer; font-weight: 800; padding: 4px 0; }
+.wh-adv[open] { display: grid; gap: 8px; }
+.wh-adv .checkbox-line { display: flex !important; flex-wrap: wrap; gap: 6px; align-items: baseline; font-weight: 700 !important; }
+.wh-adv .checkbox-line input { width: auto !important; min-height: 0 !important; }
+.wh-adv .checkbox-line small { flex-basis: 100%; font-weight: 600; }
+.wh-range { display: flex; gap: 10px; align-items: center; }
+.wh-range input[type=range] { flex: 1 1 auto; min-height: 0 !important; border: 0 !important; padding: 0 !important; background: none !important; }
+.wh-range output { font-weight: 900; min-width: 56px; }
+.wh-over { border: 2px solid var(--ink); padding: 6px 10px; margin: 0; display: grid; gap: 6px; }
+.wh-over legend { font-weight: 900; padding: 0 4px; }
+
+/* ── 📏 la hauteur appliquée : la carte garde sa taille, le contenu défile dedans (ou « … Voir tout ») ── */
+.card.wh-fixed, .h-atw.wh-fixed { height: var(--wh); display: flex; flex-direction: column; }
+.card.wh-fixed > .card-head { flex: 0 0 auto; }
+.card.wh-fixed > .card-body, .h-atw.wh-fixed > .h-atw-body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.card.wh-fixed.wh-over-more > .card-body, .h-atw.wh-fixed.wh-over-more > .h-atw-body { overflow: hidden; }
+.card.wh-fixed.wh-open, .h-atw.wh-fixed.wh-open { height: auto; }
+.card.wh-fixed.wh-open > .card-body, .h-atw.wh-fixed.wh-open > .h-atw-body { overflow: visible; }
+.wh-more { flex: 0 0 auto; align-self: flex-start; margin: 4px 15px 10px; font-weight: 800; }
+.card.wh-row, .card.wh-row-mate, .h-atw.wh-row, .h-atw.wh-row-mate { align-self: stretch; }
+.card.wh-row:not(.wh-fixed), .card.wh-row-mate:not(.wh-fixed) { display: flex; flex-direction: column; }
+.card.wh-row:not(.wh-fixed) > .card-body, .card.wh-row-mate:not(.wh-fixed) > .card-body { flex: 1 1 auto; }
+.card.is-editing.wh-fixed { height: auto; }
+
+:root[data-theme="dark"] .wpk-search, :root[data-theme="dark"] .wpk-chip:not([aria-pressed="true"]), :root[data-theme="dark"] .wpk-item { background: #242424; color: #e8e8e8; border-color: #666; }
+:root[data-theme="dark"] .wpk-prev, :root[data-theme="dark"] .wpk-render-lab { background: #1f1f1f; }

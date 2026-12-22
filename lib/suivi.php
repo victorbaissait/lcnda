@@ -748,6 +748,7 @@ function suivi_forget_pet(PDO $pdo, int $id): void
     foreach (['animal_profiles', 'animal_marks', 'animal_health', 'animal_memberships', 'animal_gps', 'animal_gps_imports'] as $t) { $pdo->prepare("DELETE FROM {$t} WHERE pet_id=?")->execute([$id]); }
     $pdo->prepare('UPDATE animal_observations SET pet_id=NULL WHERE pet_id=?')->execute([$id]);
     suivi_plus_forget_pet($pdo, $id); // 💶 🐝 🥕 🌾 lib/suivi_plus.php
+    try { $pdo->prepare('DELETE FROM animal_care_log WHERE pet_id=?')->execute([$id]); } catch (Throwable) { /* 🩺 🐣 🏡 lib/suivi_soins.php : table pas encore créée */ }
 }
 
 /**

@@ -350,6 +350,7 @@
                             ${myLists.length ? `<optgroup label="📑 Mes listes">${myLists.map(l => `<option value="screen|mylist:${Number(l.id)}">${esc((l.icon || '📋') + ' ' + l.name)}</option>`).join('')}</optgroup>` : ''}
                             <optgroup label="👤 Une personne"><option value="screen|person:">Fiche d’une personne…</option></optgroup>
                             ${(() => { const all = catalog().filter(([k]) => !['app_screen', 'tab_note', 'tab_web', 'tab_fiche'].includes(k)); const own = all.filter(([k]) => String(k).startsWith('cw_')); const appW = all.filter(([k]) => !String(k).startsWith('cw_')); return `${own.length ? `<optgroup label="✨ Mes widgets et graphiques">${own.map(([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`).join('')}</optgroup>` : ''}<optgroup label="🧱 Widgets de l’app">${appW.map(([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`).join('')}</optgroup>`; })()}</select></label>
+                        ${ext.widgetPicker ? `<button type="button" class="button small" data-ct-pick>${esc(i18n('＋ Choisir un widget…'))}</button>` : ''}
                         <span class="h-ct-create"><span class="muted">Créer d’abord :</span><button type="button" class="button small secondary" data-ct-go="widget_editor">🧱 un widget</button><button type="button" class="button small secondary" data-ct-go="stats_editor">📊 un graphique</button><button type="button" class="button small secondary" data-ct-go="my_lists">📋 une liste</button><button type="button" class="button small secondary" data-ct-go="block_editor">🧩 un bloc de fiche</button></span></div></section>`}
                 <div class="page-actions"><button type="button" class="button" data-ct-save>Enregistrer</button><button type="button" class="button secondary" data-ct-saveopen>Enregistrer et ouvrir</button><button type="button" class="button secondary" data-ct-back>Annuler</button></div></section>`;
             const ws = app.$('#workspace');
@@ -367,6 +368,17 @@
                 paint();
                 setTimeout(() => { const last = [...ws.querySelectorAll('.h-ct-widgets > li')].pop(); last?.scrollIntoView({block: 'center'}); last?.querySelector('input:not([type=hidden]),textarea')?.focus(); }, 0);
             });
+            // ＋ la fenêtre « Choisir un widget » (heritage-widget-picker.js) : chercher, voir l'aperçu, puis ajouter la pièce
+            ws.querySelector('[data-ct-pick]')?.addEventListener('click', () => ext.widgetPicker.open({where: 'tab', title: t.name || i18n('Mon onglet'), recommended: ['tab_note', 'tab_web', 'tab_fiche', 'app_screen'],
+                onPick: type => {
+                    if (type === 'tab_note') t.widgets.push(note('', '', 6));
+                    else if (type === 'tab_web') t.widgets.push({type: 'tab_web', width: '12', config: {url: '', title: '', height: 800}});
+                    else if (type === 'tab_fiche') t.widgets.push({type: 'tab_fiche', width: '12', config: {sheet: fichesList[0]?.id || 0, title: fichesList[0]?.title || ''}});
+                    else if (type === 'app_screen') t.widgets.push(sc('module:carte', 12, 560, {sidebar: false}));
+                    else t.widgets.push(w(type, ext.customWidgetDefs?.()?.[type]?.width || '6'));
+                    paint();
+                    setTimeout(() => { const last = [...ws.querySelectorAll('.h-ct-widgets > li')].pop(); last?.scrollIntoView({block: 'center'}); last?.querySelector('input:not([type=hidden]),textarea,select')?.focus(); }, 0);
+                }}));
             ws.querySelectorAll('[data-ct-go]').forEach(b => b.addEventListener('click', () => { if (String(t.name || '').trim() || t.widgets.length) { const clean = cleanTab({...t, name: t.name || 'Mon onglet'}), list = tabs(), i = list.findIndex(x => x.id === clean.id); if (i >= 0) list[i] = clean; else list.push(clean); save(list); toast('Onglet gardé : reviens-y dans Réglages → Éditeur d’onglets.'); } S().maintenanceTab = b.dataset.ctGo; A().setModule('maintenance'); }));
             ws.querySelectorAll('[data-ct-width]').forEach(el => el.addEventListener('change', () => { t.widgets[Number(el.dataset.ctWidth)].width = el.value; }));
             // réglages d'une pièce : écran, personne, hauteur, colonne de gauche ; titre et texte d'une note

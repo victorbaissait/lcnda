@@ -1,0 +1,50 @@
+/* 🌍 Zone… sur toutes les cartes (assets/js/heritage-zone-carte.js) : la fenêtre « Choisir la zone », le cadre tracé à la souris */
+dialog.zc-dialog { width: var(--modal-l, min(860px, calc(100vw - 32px))); }
+.zc-body { display: grid; gap: 10px; min-width: 0; }
+.zc-body > input[type=search] { width: 100%; min-width: 0; box-sizing: border-box; }
+.zc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+dialog.zc-dialog .zc-chip { border: var(--line, 2px solid #111); border-radius: 0; background: var(--card-bg, #fff); color: var(--ink, #111); padding: 4px 10px; font: inherit; font-size: 13.5px; cursor: pointer; }
+dialog.zc-dialog .zc-chip[aria-selected="true"] { background: var(--blue-soft, #eaf2ff); box-shadow: var(--shadow-small, 3px 3px 0 #055dff); font-weight: 800; }
+.zc-list { display: flex; flex-wrap: wrap; gap: 6px; max-height: 280px; overflow: auto; padding: 2px 6px 6px 2px; }
+.zc-it { display: inline-flex; align-items: stretch; gap: 2px; max-width: 100%; }
+dialog.zc-dialog .zc-hit { border: var(--line, 2px solid #111); border-radius: 0; background: var(--card-bg, #fff); color: var(--ink, #111); padding: 4px 8px; cursor: pointer; text-align: left; max-width: 100%; overflow-wrap: anywhere; font: inherit; font-size: 13.5px; }
+dialog.zc-dialog .zc-hit small { color: var(--muted); font-weight: 400; }
+dialog.zc-dialog .zc-hit:hover, dialog.zc-dialog .zc-hit:focus-visible { box-shadow: var(--shadow-small, 3px 3px 0 #055dff); }
+.zc-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.zc-row input[type=text] { flex: 1 1 180px; min-width: 0; }
+.zc-fam { border: var(--line, 2px solid #111); padding: 8px; display: grid; gap: 8px; }
+.zc-radios { display: grid; gap: 6px; }
+dialog.zc-dialog .zc-radio { display: flex; gap: 10px; align-items: flex-start; border: var(--line, 2px solid #111); padding: 6px 10px; cursor: pointer; background: var(--card-bg, #fff); }
+.zc-radio:has(input:checked) { box-shadow: var(--shadow-small, 3px 3px 0 #055dff); border-color: var(--blue-bright, #055dff); }
+.zc-radio input { margin-top: 3px; flex: none; }
+.zc-radio b { display: block; }
+.zc-pc { display: block; font-size: 12.5px; color: var(--muted); }
+.zc-ok { color: #1a7f37; } .zc-ko { color: #b42318; }
+.zc-keep { border: var(--line, 2px solid #111); padding: 8px; display: grid; gap: 6px; }
+.zc-keep label { display: grid; gap: 4px; }
+.zc-keep input { width: 100%; min-width: 0; box-sizing: border-box; }
+.zc-adv summary { cursor: pointer; font-weight: 800; padding: 6px 0; }
+.zc-f { display: grid; grid-template-columns: minmax(0, 12em) minmax(0, 1fr) auto; gap: 8px; align-items: center; margin: 6px 0; }
+.zc-f input { min-width: 0; }
+@media (max-width: 520px) { .zc-f { grid-template-columns: minmax(0, 1fr) auto; } .zc-f > span { grid-column: 1 / -1; } }
+.zc-hide { list-style: none; margin: 6px 0; padding: 0; max-height: 220px; overflow: auto; display: grid; gap: 2px; }
+.zc-hide li { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.zc-hide label { min-width: 0; overflow-wrap: anywhere; }
+.zc-an { margin-left: 6px; }
+/* ▭ le cadre tracé à la souris (ou au doigt), posé sur la carte */
+.zc-trace { position: fixed; z-index: 2147483000; cursor: crosshair; background: rgba(5, 93, 255, .06); outline: 2px dashed var(--blue-bright, #055dff); outline-offset: -2px; touch-action: none; }
+.zc-trace-h { position: absolute; left: 8px; top: 8px; max-width: calc(100% - 16px); background: var(--card-bg, #fff); color: var(--ink, #111); border: var(--line, 2px solid #111); padding: 3px 8px; font-size: 13px; pointer-events: none; }
+.zc-rubber { position: absolute; border: 2px solid var(--blue-bright, #055dff); background: rgba(5, 93, 255, .14); pointer-events: none; }
+:root[data-theme=dark] .zc-ok { color: #4ade80; } :root[data-theme=dark] .zc-ko { color: #f87171; }
+:root[data-theme=dark] dialog.zc-dialog .zc-chip[aria-selected="true"] { background: #1d2b45; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .zc-ok { color: #4ade80; } :root:not([data-theme=light]) .zc-ko { color: #f87171; } :root:not([data-theme=light]) dialog.zc-dialog .zc-chip[aria-selected="true"] { background: #1d2b45; } }
+:root[data-theme=dark] dialog.zc-dialog :is(.zc-chip, .zc-hit, .zc-radio) { background: #242424; color: #e8e8e8; border-color: #e8e8e8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) dialog.zc-dialog :is(.zc-chip, .zc-hit, .zc-radio) { background: #242424; color: #e8e8e8; border-color: #e8e8e8; } }
+:root[data-theme=dark] dialog.zc-dialog .zc-chip[aria-selected="true"] { background: #1d2b45; }
+/* 🌍 sur les petites cartes (fiches, listes, widgets) : un bouton à part, en haut à gauche */
+.zc-mmbox { position: absolute; z-index: 4; top: 8px; left: 8px; }
+.person-map-stage.cf-has-panel .zc-mmbox { left: auto; right: 52px; }
+.zc-mmbox button { min-width: 34px; height: 34px; padding: 0 8px; border: 1.5px solid var(--ink, #111); background: var(--card-bg, #fff); color: var(--ink, #111); font: inherit; font-size: 17px; line-height: 1; cursor: pointer; border-radius: 0; box-shadow: 2px 2px 0 var(--blue-bright, #055dff); }
+.zc-mmbox button:focus-visible { outline: 3px solid var(--blue-bright, #055dff); outline-offset: 1px; }
+:root[data-theme=dark] .zc-mmbox button { background: #1d1d1d; color: #eee; border-color: #777; }
+@media print { .zc-mmbox { display: none; } }

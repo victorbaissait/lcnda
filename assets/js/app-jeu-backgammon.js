@@ -1,13 +1,14 @@
 /* LCNDA — 🟤 Backgammon (Jeux de la famille, app-jeu-famille.js ; barre commune app-jeu-plateau.js ; moteur app-jeu-backgammon-moteur.js).
  * Règles complètes (doubles, prises, rentrée, sortie, gammon, backgammon), videau au choix, match en 1, 3, 5 ou 7 points (règle de Crawford).
  * À deux sur le même écran ou contre l'ordinateur (facile, moyen, difficile). Un ancêtre par joueur (prénom ou portrait) sur ses dames.
+ * L'écran sert aussi au ⚪ jacquet (app-jeu-des3.js, moteur app-jeu-jacquet-moteur.js) : window.LCNDA_BACKGAMMON_UI.mount(host, g, api, {E, key, title, rules, board}).
  */
 (() => {
     'use strict';
     const J = () => window.LCNDA_JEUX_FAMILLE, B = () => window.LCNDA_BACKGAMMON, P = () => window.LCNDA_JEUX_PLATEAU, P2 = () => window.LCNDA_JEUX_PLATEAU2;
     if (!J() || !P()) return;
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s);
-    const KINDS = {simple: 'une partie simple', gammon: 'un gammon (×2)', backgammon: 'un backgammon (×3)', refus: 'le videau refusé', abandon: 'abandon'};
+    const KINDS = {simple: 'une partie simple', gammon: 'un gammon (×2)', backgammon: 'un backgammon (×3)', refus: 'le videau refusé', abandon: 'abandon', mars: 'la marche (×2)'};
     const RULES = c => `<p>${i18n('Chacun a <b>15 dames</b>. Les blancs avancent de la flèche 24 vers la flèche 1 (en bas à droite) et les sortent de là ; les noirs font le tour dans l’autre sens.')}</p>
         <ul><li>${i18n('<b>Départ</b> : chacun lance un dé ; le plus fort commence et joue les deux dés.')}</li>
         <li>${i18n('<b>Avancer</b> : chaque dé fait avancer une dame de ce nombre de flèches (une dame peut utiliser les deux dés). Un <b>double</b> se joue quatre fois.')}</li>
@@ -18,7 +19,7 @@
         <li>${i18n('<b>Gagner</b> : le premier qui a sorti ses 15 dames. Si l’autre n’en a sorti aucune : <b>gammon</b> (2 points) ; s’il a encore une dame sur la barre ou dans le jan du gagnant : <b>backgammon</b> (3 points).')}</li>
         ${c.cube ? `<li>${i18n('<b>Le videau</b> : avant de lancer, on peut proposer de doubler la mise. L’autre accepte (il garde alors le videau et lui seul pourra redoubler) ou refuse et perd la partie à la mise d’avant. En match, pas de videau dans la partie qui suit le moment où un joueur arrive à 1 point du but (règle de Crawford).')}</li>` : ''}</ul>
         <p>${i18n('<b>Jouer</b> : touche une dame (ou la barre) puis la flèche d’arrivée (ou glisse-la) ; « Sortie » à droite pour sortir. Clavier : flèches, Entrée. ↶ (⌘Z) défait, 💡 (H) un conseil, Échap pause.')}</p>`;
-    J().register({
+    const DEF = {
         key: 'backgammon', short: 'Backgammon', icon: '🟤', label: '🟤 Backgammon', title: 'Backgammon', eyebrow: 'BACKGAMMON',
         desc: 'Le jacquet anglais : 15 dames, deux dés, des prises, la barre et la sortie. Videau et match au choix. À deux ou contre l’ordinateur.',
         rulesHint: 'Sors tes 15 dames avant l’autre. Les règles complètes sont dans le « ? » de la partie.',
@@ -44,8 +45,8 @@
             const fams = await P2().famPick(c.seed, 2, c.fam);
             return {s, rc: 0, hist: [], fams, hintsLeft: c.hints, score: [0, 0], gameNo: 1, crawford: false, crawfordDone: false, offer: null, result: null, round: 1, ms: 0, finished: false, status: i18n('Partie en cours')};
         },
-        mount(host, g, api) {
-            const {esc} = api, c = g.cfg, Pl = P(), E = B(), L = api.L;
+        mount(host, g, api, o = {}) {
+            const {esc} = api, c = g.cfg, Pl = P(), E = o.E || B(), L = api.L, KEY = o.key || 'backgammon';
             const nameOf = p => c.players[p]?.name || (p ? i18n('Noirs') : i18n('Blancs'));
             const human = p => !c.players[p]?.ai;
             const rnd = () => L.rng(`${c.seed}:${g.gameNo}:${g.rc++}`)();
@@ -55,7 +56,7 @@
             const snap = () => JSON.stringify({s: g.s, rc: g.rc, offer: g.offer});
             const push = () => { g.hist.push(snap()); if (g.hist.length > 200) g.hist.shift(); };
             const sh = Pl.shell(host, g, api, {
-                game: 'backgammon', title: 'Backgammon', rulesHtml: () => RULES(c),
+                game: KEY, title: o.title || 'Backgammon', rulesHtml: () => (o.rules || RULES)(c),
                 canUndo: () => g.hist.length > 0 && !gameOver(), hints: () => (c.hints ? g.hintsLeft : null), onUndo: undo, onHint: giveHint,
                 onPause: () => { api.save(); draw(); },
                 keys: e => { if (e.key === 'Escape' && sel != null) { sel = null; draw(); return true; } return false; },
@@ -69,7 +70,7 @@
                 if (g.score[w] >= c.match) {
                     g.finished = true; g.status = i18n('{name} a gagné', {name: nameOf(w)});
                     const ai = [0, 1].find(p => c.players[p]?.ai);
-                    if (ai != null) { const me = 1 - ai, res = w === me ? 'w' : 'l'; if (Pl.records.add('backgammon', `ia-${c.players[ai].ai}-${c.match}`, res, null, {g}).newBest) lastMsg = i18n('🏆 Nouveau record !'); }
+                    if (ai != null) { const me = 1 - ai, res = w === me ? 'w' : 'l'; if (Pl.records.add(KEY, `ia-${c.players[ai].ai}-${c.match}`, res, null, {g}).newBest) lastMsg = i18n('🏆 Nouveau record !'); }
                 } else g.status = i18n('Partie {n} : {name} marque {p}', {n: g.gameNo, name: nameOf(w), p: points});
                 api.save(); api.sidebar();
             }
@@ -77,7 +78,7 @@
                 const a = g.score[0], b = g.score[1];
                 const crawNow = c.match > 1 && c.cube && !g.crawfordDone && (a === c.match - 1 || b === c.match - 1);
                 g.crawford = crawNow; if (crawNow) g.crawfordDone = true;
-                g.gameNo++; g.rc = 0; g.s = E.create(); E.openingRoll(g.s, L.rng(`${c.seed}:ouverture${g.gameNo}`)); g.hist = []; g.result = null; g.offer = null; flash = '';
+                g.gameNo++; g.rc = 0; g.s = E.create(c); E.openingRoll(g.s, L.rng(`${c.seed}:ouverture${g.gameNo}`)); g.hist = []; g.result = null; g.offer = null; flash = '';
                 g.status = i18n('Partie en cours'); api.save(); api.sidebar(); draw();
             }
             /* ─── les gestes ─── */
@@ -214,9 +215,9 @@
                 const first = s.first && g.hist.length === 0 && !gameOver() ? i18n('Jet d’ouverture : {a} pour les blancs, {b} pour les noirs.', {a: s.first[0], b: s.first[1]}) : '';
                 const aiLevel = [0, 1].map(p => c.players[p]?.ai).find(Boolean);
                 host.innerHTML = `${sh.bar([0, 1].map(p => ({name: `${p ? '●' : '○'} ${nameOf(p)}`, color: p ? '#1d1d1d' : '#f4f1ea', ai: c.players[p].ai, on: !gameOver() && s.turn === p, score: c.match > 1 ? g.score[p] : null, extra: `${P2().famBadge(api, fam(p), c.fam)}<small>${esc(i18n('{n} à parcourir', {n: E.pip(s, p)}))}</small>`})))}
-                  <div class="goose-game-layout jpb"><div class="goose-board-wrap jp-wrap">${sh.pauseHtml()}
+                  <div class="goose-game-layout jpb ${o.cls || ''}"><div class="goose-board-wrap jp-wrap">${sh.pauseHtml()}
                     <div class="jpb-wrap ${sh.paused ? 'jp-hide' : ''}">
-                      <div class="jpb-board" role="group" aria-label="${esc(i18n('Le plateau de backgammon'))}">${cells}<div class="jpb-mid" aria-hidden="true">${dice}${cube}</div></div>
+                      <div class="jpb-board" role="group" aria-label="${esc(i18n(o.board || 'Le plateau de backgammon'))}">${cells}<div class="jpb-mid" aria-hidden="true">${dice}${cube}</div></div>
                       <div class="jpb-act">${act}</div></div></div>
                     <aside class="goose-panel jp-panel"><p class="goose-status jf-big" role="status">${msg}</p>
                       ${lastMsg && g.finished ? `<p class="jp-newrec">${esc(lastMsg)}</p>` : ''}
@@ -225,7 +226,7 @@
                       ${hint ? `<p class="jf-small jpe-news">💡 ${esc(hint.map(m => E.stepText(s, m)).join(' · '))}</p>` : ''}
                       ${c.match > 1 ? `<p class="jf-small"><b>${esc(i18n('Le match'))}</b> : ${esc(nameOf(0))} ${g.score[0]} – ${g.score[1]} ${esc(nameOf(1))} (${esc(i18n('en {n} points', {n: c.match}))})${g.crawford ? ` · ${esc(i18n('partie Crawford'))}` : ''}</p>` : ''}
                       ${g.finished ? `<p class="muted jf-small">${esc(i18n('« ↻ Rejouer » en haut : une revanche.'))}</p>` : ''}
-                      ${aiLevel ? Pl.records.html('backgammon', `ia-${aiLevel}-${c.match}`, i18n('Contre l’ordinateur {level}', {level: i18n(Pl.LEVEL_TXT[aiLevel], {ctx: 'niveau'})})) : ''}
+                      ${aiLevel ? Pl.records.html(KEY, `ia-${aiLevel}-${c.match}`, i18n('Contre l’ordinateur {level}', {level: i18n(Pl.LEVEL_TXT[aiLevel], {ctx: 'niveau'})})) : ''}
                       <p class="muted jf-small">${esc(i18n('Touche une dame puis sa flèche d’arrivée (ou glisse-la). Clavier : flèches, Entrée. ⌘Z annule, H un conseil, Échap pause.'))}</p></aside></div>`;
                 sh.bind();
                 const board = host.querySelector('.jpb-board');
@@ -247,5 +248,7 @@
             api.onCleanup(() => { token++; sh.settle(); sh.stop(); api.save(); });
             draw();
         },
-    });
+    };
+    J().register(DEF);
+    window.LCNDA_BACKGAMMON_UI = {mount: (host, g, api, o) => DEF.mount(host, g, api, o), KINDS};
 })();

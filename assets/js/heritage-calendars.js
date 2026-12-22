@@ -41,7 +41,7 @@
     const GROUPS = {
         genea: [['birth', '👶 Naissances, baptêmes', '#1f9d55'], ['union', '💍 Mariages, unions', '#d6336c'], ['death', '✝️ Décès, sépultures', '#495057'], ['other', '📌 Autres événements', '#1c7ed6']],
         agenda: [['fair', '🎪 Salons et événements', '#e67700'], ['archive_visit', '🏛️ Visites d’archives', '#5f3dc4'], ['reminder', '🔔 Rappels', '#c92a2a'], ['courrier', '✉️ Courriers envoyés', '#868e96'],
-            ['courrier_relance', '📮 Relances de courrier', '#d9480f'], ['field_trip', '🚗 Circuits sur le terrain', '#2b8a3e'], ['budget', '💶 Renouvellements', '#0b7285'], ['atelier_task', '✅ Tâches de l’Atelier', '#1c7ed6'], ['investigation', '🔍 Rappels d’enquête', '#7048e8'], ['request', '🏛 Demandes d’archives', '#364fc7']], // request : lib/liens_outils2.php
+            ['courrier_relance', '📮 Relances de courrier', '#d9480f'], ['field_trip', '🚗 Circuits sur le terrain', '#2b8a3e'], ['budget', '💶 Renouvellements', '#0b7285'], ['atelier_task', '✅ Tâches de l’Atelier', '#1c7ed6'], ['investigation', '🔍 Rappels d’enquête', '#7048e8'], ['request', '🏛 Demandes d’archives', '#364fc7'], ['pet_bday', '🎂 Anniversaires des animaux', '#d6336c']], // request : lib/liens_outils2.php
     };
     /** Sortes d'événements trouvées dans les fiches (chacune sa ligne dans la légende, au lieu de « Autres »). */
     const DYN = {genea: [], agenda: []};
@@ -366,6 +366,7 @@
             if (r.src === 'atelier_task') { st.atelier = {...(st.atelier || {}), project: r.ref, node: 'tasks', sel: [r.id]}; st.enquetesTab = 'atelier'; st.currentBattueId = 0; st.currentInvestigationId = 0; return A().setModule('enquetes'); }
             if (r.src === 'investigation') { st.enquetesTab = 'enquetes'; st.currentBattueId = 0; st.currentInvestigationId = r.ref; return A().setModule('enquetes'); }
             if (r.src === 'request') return ext.liensOutils2?.open ? ext.liensOutils2.open('request', r.id) : (Object.assign(st, {researchKind: 'archive_digest', archiveDigestOpenRequests: true}), A().setModule('recherche')); // 🏛 une demande d'archives (app-liens-outils2.js)
+            if (r.src === 'pet_bday') return ext.openPet?.(r.id); // 🎂 l'anniversaire d'un animal : sa fiche (lib/suivi_soins.php)
             if (r.src === 'field_trip') { st.listType = 'field_trips'; st.hEdit = {list: 'field_trips', id: r.id}; return A().setModule('listes'); }
             st.listType = SRC_LIST[r.src] || 'reminders'; A().setModule('listes');
     };

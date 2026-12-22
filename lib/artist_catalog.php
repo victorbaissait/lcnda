@@ -90,7 +90,8 @@ function artist_remote(array $q): array
     $need = static function (string $re, string $v, string $msg) { if (!preg_match($re, $v)) { throw new RuntimeException($msg); } return $v; };
     switch ($src) {
         case 'discogs':
-            $tok = trim((string) ($q['token'] ?? '')); $hdr = $tok !== '' ? ['Authorization: Discogs token=' . $need('/^[A-Za-z0-9]{10,80}$/', $tok, 'Jeton Discogs incorrect.')] : [];
+            $tok = trim((string) ($q['token'] ?? '')); if ($tok === '') { require_once __DIR__ . '/mes_cles.php'; $tok = mes_cles_get('discogs'); } // 🔑 Mes clés : le jeton est lu ici, jamais envoyé par la page
+            $hdr = $tok !== '' ? ['Authorization: Discogs token=' . $need('/^[A-Za-z0-9]{10,80}$/', $tok, 'Jeton Discogs incorrect.')] : [];
             $base = 'https://api.discogs.com/';
             return match ($what) {
                 'release' => artist_json($base . 'releases/' . $need('/^\d{1,12}$/', $id, 'Numéro de disque Discogs incorrect.'), $hdr),
@@ -142,7 +143,8 @@ function artist_remote(array $q): array
                 default => throw new RuntimeException('Demande Wikidata inconnue.'),
             }];
         case 'tmdb':
-            $key = $need('/^[A-Za-z0-9]{32}$/', trim((string) ($q['key'] ?? '')), 'Clé TMDb manquante ou incorrecte (32 caractères, gratuite sur themoviedb.org → Paramètres → API).');
+            $key = trim((string) ($q['key'] ?? '')); if ($key === '') { require_once __DIR__ . '/mes_cles.php'; $key = mes_cles_get('tmdb'); } // 🔑 Mes clés
+            $key = $need('/^[A-Za-z0-9]{32}$/', $key, 'Clé TMDb manquante ou incorrecte (32 caractères, gratuite sur themoviedb.org → Paramètres → API) : ajoute-la dans 🔑 Mes clés.');
             $tb = 'https://api.themoviedb.org/3/';
             return match ($what) {
                 'search' => artist_json($tb . 'search/person?' . http_build_query(['api_key' => $key, 'query' => $text, 'language' => 'fr-FR'])),

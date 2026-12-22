@@ -93,7 +93,10 @@
         ['enquetes_photo', '📷', 'Enquêtes photo', enq('photo')],
         ['pistes', '📌', 'Pistes (de toutes les enquêtes)', enq('pistes')],
         ['projets', '🛠️', 'Outils de modification (tous les projets)', () => listWith('edit_tools')],
-    ].map(([key, icon, label, run]) => ({key, icon, label, run}));
+        // ✈️ seulement quand heritage-vols-trains.js donne son écran (ext.volsTrains.open) : sinon l'outil n'existe pas (＋ Ajouter un onglet le cache aussi)
+        ['volstrains', '✈️', 'Vols et trains suivis', () => ext.volsTrains?.open?.(), () => typeof ext.volsTrains?.open === 'function'],
+    ].map(([key, icon, label, run, ok]) => ({key, icon, label, run, ok}));
+    const toolOk = t => !t.ok || !!t.ok();
     const ACTION_ICONS = {new_person: '＋', backup_now: '💾', quick_search: '🔍', settings: '🎨', help: '⌨️', print: '🖨️', new_window: '🪟', split: '◫'};
     const ACTION_LABELS = {new_person: '＋ Nouvelle personne', backup_now: 'Sauvegarde tout de suite'};
     function actions() {
@@ -106,7 +109,7 @@
         out.push({key: 'new_widget', icon: '🧱', label: '＋ Nouveau widget', run: () => { S().maintenanceTab = 'widget_editor'; return A().setModule('maintenance'); }});
         return out;
     }
-    const toolOf = key => TOOLS.find(t => t.key === key);
+    const toolOf = key => TOOLS.find(t => t.key === key && toolOk(t));
     const actionOf = key => actions().find(a => a.key === key);
     const editTools = () => { try { return ext.editToolsList?.() || []; } catch (_) { return []; } };
     /* ＋ Créer… : une nouvelle chose dans un « 🛠️ Outil de modification » (mêmes icônes et mots que Listes → Outils de modification) */
@@ -331,7 +334,7 @@
         groups.forEach(([g, items]) => items.forEach(([t, l]) => { if (t === 'module:jeu') return; push(g, t, l, iconOf[g] || (t.startsWith('graph:') ? '🌳' : t.startsWith('stat:') ? '📊' : '🧭'), g); }));
         if (!groups.length && A()?.appModules) Object.entries(A().appModules).filter(([k]) => k !== 'jeu').forEach(([k, v]) => push('Écrans', 'module:' + k, v[1], '🧭', 'Écran'));
         customTabs().forEach(t => push('Onglets à toi', 'tab:' + t.id, t.name || 'Mon onglet', t.icon || '🗂️', 'Onglet à toi'));
-        TOOLS.forEach(t => push('Outils', 'tool:' + t.key, t.label, t.icon, 'Outil'));
+        TOOLS.filter(toolOk).forEach(t => push('Outils', 'tool:' + t.key, t.label, t.icon, 'Outil'));
         actions().forEach(a => push('Actions', 'action:' + a.key, a.label, a.icon, 'Action'));
         // ＋ Créer… en tête : une petite rubrique, à trouver sans chercher
         const create = [];

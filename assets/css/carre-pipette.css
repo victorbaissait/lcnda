@@ -1,0 +1,49 @@
+/* LCNDA — 💧 le carré Pipette (assets/js/app-carre-pipette.js) et, dans la fenêtre commune des couleurs (app-ui.js),
+   ⭐ Mes couleurs, le petit menu du clic droit et le champ « ✎ Nommer ». Bords noirs nets, coins carrés, ombre bleue décalée. */
+.lc-pp [data-pp] { display: grid; gap: 8px; }
+.lc-pp h4 { margin: 6px 0 0; font-size: 14px; }
+.lc-pp h4 small { font-weight: 500; color: var(--muted); font-size: 12px; }
+.lc-pp-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.lc-pp-eye { font-weight: 800; }
+.lc-pp-top { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
+.lc-pp-sw { width: 96px; min-height: 96px; flex: none; border: 2px solid var(--ink); background: var(--c); display: grid; place-items: center; font: 800 26px/1 system-ui, sans-serif; }
+.lc-pp-codes { flex: 1 1 200px; display: grid; gap: 6px; min-width: 0; }
+.lc-pp-code { display: flex; gap: 8px; align-items: center; border: 2px solid var(--ink); padding: 3px 6px; min-width: 0; }
+.lc-pp-code code { font: 600 13px/1.3 ui-monospace, monospace; overflow-wrap: anywhere; min-width: 0; }
+.lc-pp-code.is-def { box-shadow: 3px 3px 0 var(--lc-cr-shadow, #055dff); }
+.lc-pp-code .button { margin-left: auto; flex: none; }
+.lc-pp-name, .lc-pp-wcag { margin: 0; font-size: 13px; }
+.lc-pp-wcag small { color: var(--muted); }
+.lc-pp-shades { display: flex; border: 2px solid var(--ink); }
+.lc-pp-shades button { flex: 1; height: 32px; min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none; background: var(--c); cursor: pointer; }
+.lc-pp-shades button.is-on { outline: 3px solid var(--ink); outline-offset: -5px; }
+.lc-pp-hist { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 6px; }
+.lc-pp-hist button { height: 34px; min-height: 0; min-width: 0; padding: 0; margin: 0; border: 2px solid var(--ink); border-radius: 0; box-shadow: none; background: var(--c); cursor: pointer; position: relative; }
+.lc-pp-hist button.is-on { outline: 3px solid var(--lc-cr-shadow, #055dff); outline-offset: 2px; }
+.lc-pp-hist button.is-fav::after { content: "⭐"; position: absolute; right: -6px; top: -9px; font-size: 12px; line-height: 1; }
+.lc-pp-hist button:focus-visible, .lc-pp-shades button:focus-visible { outline: 3px solid var(--lc-cr-shadow, #055dff); outline-offset: 2px; }
+.lc-pp-dalto { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
+.lc-pp-dalto figure { margin: 0; font-size: 11.5px; color: var(--muted); }
+.lc-pp-dalto span { display: block; height: 30px; border: 2px solid var(--ink); background: var(--c); }
+.lc-pp-adv summary { cursor: pointer; font-weight: 800; padding: 4px 0; }
+.lc-pp-adv fieldset { border: 2px solid var(--ink); margin: 6px 0; padding: 6px 8px; display: grid; gap: 6px; min-width: 0; }
+.lc-pp-adv legend { font-weight: 800; padding: 0 4px; }
+.lc-pp-radio { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+.lc-pp-radio input { margin-top: 3px; flex: none; }
+.lc-pp-radio small { display: block; color: var(--muted); font-size: 12px; }
+.lc-pp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lc-pp-list li { display: flex; gap: 6px; align-items: stretch; }
+.lc-pp-li { flex: 1; display: flex; gap: 8px; align-items: center; min-width: 0; border: 2px solid var(--ink); background: var(--paper, #fff); color: inherit; padding: 5px 8px; text-align: left; cursor: pointer; }
+.lc-pp-li b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lc-pp-li code { font: 12px ui-monospace, monospace; flex: none; }
+.lc-pp-dot { width: 22px; height: 22px; flex: none; border: 2px solid var(--ink); background: var(--c); }
+/* la fenêtre commune des couleurs (et le carré) : le menu du clic droit, posé dans la fenêtre, et le champ du nom */
+.ui-actmenu.ui-cmenu { position: absolute; z-index: 5; min-width: 220px; max-width: calc(100% - 8px); }
+.ui-cname { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px; padding: 6px; border: 2px solid currentColor; box-shadow: 3px 3px 0 var(--lc-cr-shadow, #055dff); }
+.ui-cname input { flex: 1 1 140px; min-width: 0; font-size: 16px; }
+.ui-sw-row.is-mine .ui-sw-btn { position: relative; }
+.ui-sw-row.is-mine .ui-sw-btn::after { content: "⭐"; position: absolute; right: -5px; top: -7px; font-size: 10px; line-height: 1; }
+:root[data-theme="dark"] .ui-actmenu.ui-cmenu { background: #1d2230; color: #eef1f6; border-color: #d8dde6; }
+:root[data-theme="dark"] .ui-actmenu.ui-cmenu .ui-actmenu-i { background: #1d2230; color: inherit; border-color: #3a4150; }
+:root[data-theme="dark"] .ui-actmenu.ui-cmenu .ui-actmenu-i:hover, :root[data-theme="dark"] .ui-actmenu.ui-cmenu .ui-actmenu-i:focus-visible { background: #26304a; }
+.ui-colorbox [data-ui-hist] > small { display: block; font: 700 10.5px/1.2 system-ui, sans-serif; letter-spacing: .08em; color: #777; text-transform: uppercase; margin: 6px 0 5px; }

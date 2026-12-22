@@ -185,7 +185,7 @@ function maz() {
         assert.equal(TP.status(by('tresors'), ['genealogie', 'successoral']), 'rec', 'conseillé pour au moins un usage');
         assert.equal(TP.status(by('adn'), ['lignee', 'recensement']), 'off');
         assert.equal(TP.idOf(by('courriers')), 'ct_addcourriers'); assert.match(TP.idOf(by('ou_chercher')), /^ct_[a-z0-9]{4,24}$/);
-        assert.ok(TP.matches(by('courriers'), 'relance')); assert.ok(TP.matches(by('transcriptions'), 'acte')); assert.ok(TP.matches(by('agenda'), 'AGENDA')); assert.ok(!TP.matches(by('adn'), 'courrier'));
+        assert.ok(TP.matches(by('courriers'), 'relance')); assert.ok(TP.matches(by('transcriptions'), 'acte')); assert.ok(TP.matches(by('mon_agenda'), 'AGENDA')); assert.ok(!TP.matches(by('adn'), 'courrier'));
         assert.equal(TP.CATALOG.filter(x => x.target).every(x => /^(list|maint|stat|search|tool):[a-z_]+$/.test(x.target)), true);
     });
     await t('code : bouton 🔔 réglable (usage successoral), fichiers chargés, migration 93, exports publics sans succ_*', () => {
@@ -369,7 +369,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
                 assert.equal(await dlg.locator('[data-tp-card="documents"] input').isChecked(), false);
                 await shot(pg, 'catalogue-1440');
                 await dlg.locator('[data-tp-q]').fill('relance');
-                assert.deepEqual(await dlg.locator('[data-tp-card]').evaluateAll(els => els.map(e => e.dataset.tpCard)), ['courriers', 'agenda']);
+                assert.deepEqual(await dlg.locator('[data-tp-card]').evaluateAll(els => els.map(e => e.dataset.tpCard)), ['mon_agenda', 'courriers']); // 🗓 Mon agenda est une partie de l’app (groupe 1) depuis que l’ancien raccourci est retiré
                 await dlg.locator('[data-tp-q]').fill('');
                 await dlg.locator('[data-tp-card="documents"] input').check();
                 await toastHas(pg, /Onglet « 📄 Documents » ajouté/);

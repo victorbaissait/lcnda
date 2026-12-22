@@ -1,0 +1,57 @@
+/* LCNDA — 🔑 Services avec ma clé, série 2 (assets/js/heritage-services-cle2.js, heritage-services-cle2-outils.js).
+ * Couleurs : variables de l'app (--ink, --card-bg, --muted, --blue-bright, --blue-soft) ; le mode sombre les suit. Bords nets,
+ * coins carrés, ombre bleue décalée ; rien ne déborde à 390 px. */
+.sc2-dialog .sc2-body { padding: 12px 16px; display: grid; gap: 10px; min-width: 0; }
+.sc2-dialog { max-width: min(860px, calc(100vw - 16px)); }
+.sc2-intro, .sc2-muted { color: var(--muted); font-size: 13px; margin: 0; overflow-wrap: anywhere; }
+.sc2-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+.sc2-card { border: 2px solid var(--ink); background: var(--surface, #fff); color: var(--ink); box-shadow: 4px 4px 0 rgba(5, 93, 255, .28); padding: 10px 12px; display: grid; gap: 6px; min-width: 0; }
+.sc2-head { display: flex; gap: 10px; align-items: flex-start; }
+.sc2-head > div { flex: 1; min-width: 0; }
+.sc2-head h3 { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
+.sc2-head p { margin: 2px 0 0; font-size: 13px; }
+.sc2-ico { font-size: 24px; line-height: 1; flex: none; }
+.sc2-badge { flex: none; border: 1.5px solid var(--ink); padding: 1px 6px; font: 700 11px/1.5 system-ui, sans-serif; max-width: 45%; text-align: center; }
+.sc2-badge.is-on { background: var(--blue-soft); color: var(--blue-bright); border-color: var(--blue-bright); }
+.sc2-sends, .sc2-key p { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+.sc2-lic summary, .sc2-adv summary { cursor: pointer; font-size: 13px; font-weight: 700; }
+.sc2-q { font-style: italic; font-size: 12.5px; margin: 4px 0; overflow-wrap: anywhere; }
+.sc2-field { display: grid; gap: 3px; font-size: 13px; font-weight: 700; min-width: 0; }
+.sc2-field input, .sc2-field select { width: 100%; min-width: 0; box-sizing: border-box; }
+.sc2-pc { margin: 0 0 4px; font-size: 12px; color: var(--muted); }
+.sc2-acts, .sc2-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; min-width: 0; }
+.sc2-grow { flex: 1 1 180px; }
+.sc2-out { margin: 0; font-size: 13px; }
+.sc2-ok { color: #1d7a3e; }
+.sc2-err { color: #b3261e; }
+.sc2-hits, .sc2-albums, .sc2-thumbs, .sc2-lt { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sc2-hit { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 10px; border: 1.5px solid var(--ink); padding: 6px; background: var(--surface, #fff); }
+.sc2-hit img, .sc2-noimg { width: 72px; height: 72px; object-fit: cover; display: grid; place-items: center; font-size: 26px; border: 1px solid #c9ccd3; }
+.sc2-hit b, .sc2-hit small { display: block; overflow-wrap: anywhere; }
+.sc2-hit small { font-size: 12px; color: var(--muted); }
+.sc2-thumbs { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+.sc2-thumbs li { display: grid; gap: 4px; border: 1.5px solid var(--ink); padding: 4px; }
+.sc2-thumbs img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.sc2-lt li { border-left: 4px solid var(--blue-bright); padding: 4px 8px; font-size: 13px; overflow-wrap: anywhere; }
+.sc2-lt-text { width: 100%; box-sizing: border-box; min-height: 140px; }
+.sc2-lt-btn { margin: 4px 0; }
+.sc2-ltline { border-top: 1px solid #e3e5ea; margin-top: 10px; padding-top: 8px; }
+.sc2-noaa { border: 1.5px dashed var(--ink); padding: 6px 8px; margin-top: 10px; }
+.sc2-noaa p { margin: 4px 0 0; font-size: 13px; }
+.sc2-trips { width: 100%; border-collapse: collapse; font-size: 13px; }
+.sc2-trips th, .sc2-trips td { border: 1px solid var(--ink); padding: 4px 6px; text-align: left; }
+.sc2-trips input { width: 100%; min-width: 0; box-sizing: border-box; }
+.sc2-plan h3 { font-size: 14px; margin: 10px 0 4px; }
+.sc2-prog { width: 100%; }
+@media (max-width: 520px) {
+    .sc2-head { flex-wrap: wrap; }
+    .sc2-badge { max-width: 100%; }
+    .sc2-hit { grid-template-columns: 56px minmax(0, 1fr); }
+    .sc2-hit img, .sc2-noimg { width: 56px; height: 56px; }
+}
+/* ═════ Mode sombre automatique (scripts/build-dark-css.py, ne pas modifier à la main) ═════ */
+:root[data-theme="dark"] .sc2-ok{color:#abe3bf}
+:root[data-theme="dark"] .sc2-err{color:#e7aaa7}
+:root[data-theme="dark"] .sc2-hit img,:root[data-theme="dark"] .sc2-noimg{border:1px solid #494b50}
+:root[data-theme="dark"] .sc2-ltline{border-top:1px solid #474a52}
+/* ═════ fin du mode sombre automatique ═════ */

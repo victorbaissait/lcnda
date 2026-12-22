@@ -16,7 +16,8 @@
  * Où : fiche d'une personne, bloc « 🔊 Sons et enfance » (une ligne par sujet, le détail sous « ▸ plus ») ; fiche d'un village et
  * Monographie de commune (💌 📷 🐦 🌼) ; Listes (LCNDA_EXT.dataLists) ; à la demande (LCNDA_EXT.dataSources) ;
  * « Où chercher » (deux sites en plus) ; Réglages → « 🔊 Sons et enfance » (chaque sujet s'éteint, les deux clés, À propos des données).
- * localStorage : « genealogie-lot9-sons-enfance » (sujets), « genealogie-lot9-cles » (clés Europeana, xeno-canto).
+ * localStorage : « genealogie-lot9-sons-enfance » (sujets). Les clés Europeana et xeno-canto sont dans 🔑 Mes clés (chiffrées côté serveur) ;
+ * l’ancienne copie « genealogie-lot9-cles » est migrée puis effacée par heritage-mes-cles.js.
  *   window.LCNDA_EXT.sonsEnfance = {load, core…, personInto, placeInto}   (Node : module.exports = core)
  * Essai : tests/test-lot9-sons-enfance.js
  */
@@ -133,8 +134,10 @@
     const settings = () => { let s = {}; try { s = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (_) { s = {}; } return {...Object.fromEntries(PARTS.map(p => [p[0], true])), ...s}; };
     const on = k => settings()[k] !== false;
     const saveSettings = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (_) {} };
-    const keys = () => { try { return JSON.parse(localStorage.getItem(KEYS) || '{}') || {}; } catch (_) { return {}; } };
-    const saveKeys = k => { try { localStorage.setItem(KEYS, JSON.stringify(k)); } catch (_) {} };
+    // 🔑 les clés Europeana et xeno-canto sont dans « 🔑 Mes clés » (heritage-mes-cles.js, chiffrées côté serveur) : ici seulement
+    // « il y en a une » ; la page envoie une clé vide et le serveur ajoute la bonne (lib/lot9_sons_enfance.php → l9a_key). KEYS : l'ancienne copie, migrée puis effacée.
+    const keys = () => ({eu: !!ext.mesCles?.has?.('europeana'), xc: !!ext.mesCles?.has?.('xenocanto')});
+    void KEYS;
     const nf = n => Number(n || 0).toLocaleString('fr-FR');
     const cap = s => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
     const he = P => (P?.gender === 'female' ? T('elle') : P?.gender === 'male' ? T('il') : T('cette personne'));
@@ -266,7 +269,7 @@
     function euSearch(kind, q) {
         const k = keys().eu; if (!k) return Promise.resolve({ok: false, nokey: true});
         const key = kind + JSON.stringify(q);
-        if (!euMemo.has(key)) euMemo.set(key, api('l9a_eu', {kind, key: k, ...q}).catch(e => { euMemo.delete(key); return {ok: false, message: e.message}; }));
+        if (!euMemo.has(key)) euMemo.set(key, api('l9a_eu', {kind, key: '', ...q}).catch(e => { euMemo.delete(key); return {ok: false, message: e.message}; }));
         return euMemo.get(key);
     }
     function ww1Html(res, placeName, forPerson) {
@@ -438,7 +441,7 @@
         const c = photoCache.get(btn.dataset.l9aKeep); if (!c) return;
         const label = btn.textContent; btn.disabled = true; btn.textContent = T('…');
         try {
-            const res = await post('l9a_keep', {id: c.x.id, key: keys().eu || '', place_name: c.placeName || ''});
+            const res = await post('l9a_keep', {id: c.x.id, key: '', place_name: c.placeName || ''});
             if (!res?.batch) throw new Error(res?.error || T('Impossible de garder cette image.'));
             btn.textContent = T('✓ Dans les médias');
             const undo = async () => { await post('l9a_keep_undo', {batch: res.batch}); if (btn.isConnected) { btn.disabled = false; btn.textContent = label; } };
@@ -449,7 +452,7 @@
         const sci = btn.dataset.l9aXc, hostEl = btn.parentElement?.querySelector(`[data-l9a-xc-host="${CSS.escape(sci)}"]`);
         btn.disabled = true;
         try {
-            const res = await api('l9a_xc', {sci, key: keys().xc || ''});
+            const res = await api('l9a_xc', {sci, key: ''});
             if (!res?.ok) throw new Error(res?.message || T('Pas de connexion à Internet : réessaie quand tu seras connecté.'));
             const r = res.recs?.[0]; if (!r) { if (hostEl) hostEl.innerHTML = `<small class="muted">${esc(T('Pas d’enregistrement trouvé.'))}</small>`; return; }
             if (hostEl) hostEl.innerHTML = `${player(r.file, sci)}<small class="muted">${esc([r.rec, r.loc, r.type].filter(Boolean).join(' · '))} · ${link(r.lic, r.licname || r.lic)} · ${link(r.url, `↗ xeno-canto XC${r.id}`)}</small>`;
@@ -514,7 +517,7 @@
     }
     async function runPlace(kind, ctx, host) {
         const pl = placeOfCtx(ctx.place); if (!pl) { host.innerHTML = emptyLine(T('Choisis un lieu.'), '📍'); return null; }
-        if ((kind === 'ww1' || kind === 'photos') && !keys().eu) { host.innerHTML = emptyLine(T('Il faut ta clé Europeana (gratuite) : Réglages → « 🔊 Sons et enfance ».'), '🔑'); return null; }
+        if ((kind === 'ww1' || kind === 'photos') && !keys().eu) { host.innerHTML = emptyLine(T('Il faut ta clé Europeana (gratuite) : 🔑 Mes clés.'), '🔑'); return null; }
         const html = await placePart(kind, pl, {});
         host.innerHTML = html ? `<div class="hist-life l9a-life">${html}</div>` : '';
         return !!html;
@@ -569,12 +572,10 @@
         ws.innerHTML = `<section class="page cplus-settings l9a-settings" data-l9a-settings-page>${UI().pageHeader ? UI().pageHeader({title: T('Sons et enfance'), icon: '🔊', where: T('Réglages · Données'), help: esc(T('Les disques, les chansons, les livres d’école, les jouets, les marques, les voitures et les recettes de son époque ; les oiseaux, les fleurs, les lettres de 14-18 et les photos de son village. Les listes sont livrées avec l’app ; les sons, les images et les recherches viennent d’Internet.'))}) : `<h2>${esc(T(TAB[2]))}</h2>`}
             <div class="maintenance-panel"><h3>${esc(T('Ce qui s’affiche'))}</h3><p class="muted">${esc(T('Sur la fiche d’une personne (bloc « 🔊 Sons et enfance »), sur la fiche d’un village et dans la monographie de commune. Les listes sont dans Listes.'))}</p>${PARTS.map(tg).join('')}</div>
             <div class="maintenance-panel"><h3>${esc(T('🔑 Tes clés gratuites'))}</h3>
-                <p class="muted">${esc(T('Europeana et xeno-canto demandent une clé à chacun. Elle est gratuite : crée un compte sur leur site, puis colle ta clé ici. Elle reste sur cet ordinateur.'))}</p>
-                <label class="l9a-key">${esc(T('Clé Europeana (lettres de 14-18, photos, sons)'))} <input type="text" autocomplete="off" spellcheck="false" data-l9a-key="eu" value="${esc(k.eu || '')}" placeholder="${esc(T('ta clé'))}"></label>
-                <small class="muted">${link('https://www.europeana.eu/en/apis', T('↗ Demander une clé Europeana (gratuit)'))}</small>
-                <label class="l9a-key">${esc(T('Clé xeno-canto (chants d’oiseaux)'))} <input type="text" autocomplete="off" spellcheck="false" data-l9a-key="xc" value="${esc(k.xc || '')}" placeholder="${esc(T('ta clé'))}"></label>
-                <small class="muted">${link('https://xeno-canto.org/account', T('↗ Ta clé xeno-canto (compte gratuit)'))}</small>
-                <p><button type="button" class="button small" data-l9a-keys-save>${esc(T('Enregistrer les clés'))}</button></p></div>
+                <p class="muted">${esc(T('Europeana et xeno-canto demandent une clé à chacun. Elle est gratuite : crée un compte sur leur site, puis ajoute ta clé dans « 🔑 Mes clés » (gardée chiffrée sur cet ordinateur, jamais affichée en entier).'))}</p>
+                <p>${esc(k.eu ? T('✓ Clé Europeana enregistrée.') : T('Pas encore de clé Europeana.'))} · ${esc(k.xc ? T('✓ Clé xeno-canto enregistrée.') : T('Pas encore de clé xeno-canto.'))}</p>
+                <small class="muted">${link('https://www.europeana.eu/en/apis', T('↗ Demander une clé Europeana (gratuit)'))} · ${link('https://xeno-canto.org/account', T('↗ Ta clé xeno-canto (compte gratuit)'))}</small>
+                <p><button type="button" class="button small" data-mes-cles-open="europeana">🔑 ${esc(T('Mes clés'))}</button></p></div>
             <div class="maintenance-panel"><h3>${esc(T('À propos des données'))}</h3><div class="cplus-scroll"><table class="data-table"><thead><tr><th>${esc(T('Sujet'))}</th><th>${esc(T('Source'))}</th><th>${esc(T('Lignes'))}</th><th>${esc(T('Licence'))}</th><th>${esc(T('Fabriqué le'))}</th></tr></thead><tbody>${rows}
                 <tr><td>${esc(T('💌📷 Europeana'))}</td><td>${link('https://www.europeana.eu', 'Europeana')}</td><td>${esc(T('en ligne'))}</td><td>${esc(T('domaine public, CC0, CC BY, CC BY-SA seulement'))}</td><td></td></tr>
                 <tr><td>${esc(T('🐦🌼 Observations'))}</td><td>${link('https://www.gbif.org', 'GBIF.org')}</td><td>${esc(T('en ligne'))}</td><td>${esc(T('jeux de données CC0 et CC BY 4.0'))}</td><td></td></tr>
@@ -589,13 +590,6 @@
         A().undoToast?.(T(e.target.checked ? '« {p} » s’affiche.' : '« {p} » est caché.', {p: T(PARTS.find(p => p[0] === k)?.[1] || k)}), {undo: () => { const x = settings(); x[k] = was; saveSettings(x); drawSettings(); }});
     });
     document.addEventListener('click', async e => {
-        if (e.target.closest?.('[data-l9a-keys-save]')) {
-            const page = e.target.closest('[data-l9a-settings-page]'); const was = keys(), now = {...was};
-            page.querySelectorAll('[data-l9a-key]').forEach(i => { const v = i.value.trim(); if (v) now[i.dataset.l9aKey] = v; else delete now[i.dataset.l9aKey]; });
-            saveKeys(now); euMemo.clear();
-            A().undoToast?.(T('Clés enregistrées.'), {undo: () => { saveKeys(was); euMemo.clear(); drawSettings(); }});
-            return;
-        }
         if (e.target.closest?.('[data-l9a-cache-clear]')) {
             try {
                 const res = await post('l9a_cache_clear', {});

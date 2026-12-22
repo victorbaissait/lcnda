@@ -36,7 +36,8 @@
         root.querySelectorAll('.investigation-media[draggable="true"]').forEach(el=>el.setAttribute('draggable','false'));
     }
     /** R9 : les mêmes mots d'état partout (À faire · En cours · En pause · Terminé(e)) */
-    const COMMUNE_WORDS={not_started:'À faire',unfinished:'En cours',done:'Terminé',doubt:'Exploré avec doute'};
+    const COMMUNE_WORDS={not_started:'À faire',unfinished:'En cours',done:'Terminé',doubt:'Exploré avec doute',lost:'Registres perdus (lacune)'};
+    const isCommuneDone=s=>s==='done'||s==='lost'; // 🕳 « Registres perdus » compte comme fait, avec la mention (heritage-battue-plus.js)
     const communeWords=st=>Object.fromEntries(Object.keys(st||COMMUNE_WORDS).map(k=>[k,COMMUNE_WORDS[k]||st?.[k]||k]));
     /* ── ⏱ temps passé ── */
     const hm=sec=>{sec=Math.max(0,Math.round(Number(sec)||0));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h?i18n('{h} h {m}',{h,m:String(m).padStart(2,'0')}):m?i18n('{m} min',{m}):i18n('{s} s',{s:sec});};
@@ -355,7 +356,7 @@
             const cote=f.cote.value.trim();if(!cote){warn.hidden=true;return [];}
             let r;try{r=await plusGet('check_negative',{cote,year_from:f.year_from.value,year_to:f.year_to.value,except:n.id||0});}catch(_){return [];}
             const m=r.matches||[];warn.hidden=!m.length;
-            warn.innerHTML=m.length?`<p>⚠️ <b>${escapeHtml(i18n('Déjà parcouru :'))}</b></p><ul>${m.slice(0,5).map(x=>`<li>${escapeHtml(i18n('{cote} ({years}) le {d}, enquête « {title} »',{cote:x.cote,years:yearsText(x)||i18n('années non notées'),d:frDate(x.searched_on),title:x.investigation_title||'?'}))}</li>`).join('')}</ul>`:'';
+            warn.innerHTML=m.length?`<p>⚠️ <b>${escapeHtml(i18n('Déjà parcouru :'))}</b></p><ul>${m.slice(0,5).map(x=>`<li>${escapeHtml(i18n(x.battue_id?'{cote} ({years}) le {d}, battue « {title} »':'{cote} ({years}) le {d}, enquête « {title} »',{cote:x.cote,years:yearsText(x)||i18n('années non notées'),d:frDate(x.searched_on),title:x.investigation_title||'?'}))}</li>`).join('')}</ul>`:'';
             return m;
         };
         dlg.querySelectorAll('[data-enq-neg-cote],[data-enq-neg-y]').forEach(i=>i.addEventListener('input',()=>{clearTimeout(f._t);f._t=setTimeout(check,250);}));
@@ -704,6 +705,7 @@
         <div class="battue-overview-row">${battueCommuneFilterHtml(data.commune_statuses)}${battueLevelProgressHtml(levels,communes)}</div>
         <div class="battue-levels">${levels.map(level=>battueLevelHtml(level,communes.filter(c=>Number(c.level)===level),data)).join('')}</div></section>`;
         bindBattueDetail(data);
+        try{window.LCNDA_EXT?.battueCarte?.mount?.($('.battue-detail'),data,{bounds:battueBounds(communes),w:1000,h:560});}catch(_){} // 🗺 Sur la carte : fond, km/marche, où chercher, paroisses, noms, film, autres battues (heritage-battue-carte.js)
         const page=$('.battue-detail');readOnly(page);pageFind(page,'.battue-commune');
         page.querySelector('[data-enq-export]')?.addEventListener('click',()=>exportList('battue',battueCsvRows(data),b.title));
         page.querySelector('[data-enq-print]')?.addEventListener('click',()=>UI().printPage?.(b.title));
@@ -711,7 +713,7 @@
     /* 🧭 l'avancement : registres parcourus (une annotation qui n'est plus « À chercher ») et communes terminées */
     function battueProgressCounts(communes){
         const items=communes.flatMap(c=>c.items||[]),reg=items.filter(i=>(i.status||'todo')!=='todo').length;
-        const done=communes.filter(c=>(c.commune_status||'not_started')==='done').length,started=communes.filter(c=>(c.commune_status||'not_started')!=='not_started').length;
+        const done=communes.filter(c=>isCommuneDone(c.commune_status||'not_started')).length,started=communes.filter(c=>(c.commune_status||'not_started')!=='not_started').length;
         const pct=(n,t)=>t?Math.round(n*100/t):0;
         return {reg,regAll:items.length,regPct:pct(reg,items.length),done,started,all:communes.length,donePct:pct(done,communes.length)};
     }
@@ -777,14 +779,14 @@
     function battueLevelProgressHtml(levels,communes){
         const rows=levels.map(level=>{
             const list=communes.filter(item=>Number(item.level)===Number(level));
-            const done=list.filter(item=>(item.commune_status||'not_started')==='done').length;
+            const done=list.filter(item=>isCommuneDone(item.commune_status||'not_started')).length;
             const complete=list.length&&done===list.length;
             return `<span class="battue-level-progress ${complete?'is-done':''}" data-battue-level-progress="${level}"><strong>Niveau ${level}</strong><em>${done}/${list.length}</em>${complete?'<b>Terminé</b>':''}</span>`;
         }).join('');
         return `<div class="battue-level-progress-panel"><span class="eyebrow">NIVEAUX TERMINÉS</span><div class="battue-level-progress-list">${rows}</div></div>`;
     }
     function battueLevelHtml(level,communes,data){
-        const done=communes.length&&communes.every(c=>(c.commune_status||'not_started')==='done');
+        const done=communes.length&&communes.every(c=>isCommuneDone(c.commune_status||'not_started'));
         return `<section class="battue-level" data-battue-level="${level}"><div class="section-title"><div><span class="eyebrow">NIVEAU ${level}</span><div class="battue-level-heading" data-battue-level-heading="${level}"><h3>${plural(communes.length,'commune')}</h3>${done?'<span class="battue-level-done">Terminé</span>':''}</div></div></div><div class="battue-commune-list">${communes.map(c=>battueCommuneHtml(c,data)).join('')}</div></section>`;
     }
     function battueItemSortValue(item){const text=String(item.period||item.title||'');const found=text.match(/\d{3,4}/);return found?Number(found[0]):999999;}
@@ -883,13 +885,13 @@
         const communes=(state.currentBattueDetail?.communes||[]).filter(item=>Number(item.level)===Number(level));
         const heading=document.querySelector(`[data-battue-level-heading="${CSS.escape(String(level))}"]`);
         if(!heading)return;
-        const done=communes.length&&communes.every(item=>(item.commune_status||'not_started')==='done');
+        const done=communes.length&&communes.every(item=>isCommuneDone(item.commune_status||'not_started'));
         const badge=heading.querySelector('.battue-level-done');
         if(done&&!badge)heading.insertAdjacentHTML('beforeend','<span class="battue-level-done">Terminé</span>');
         if(!done&&badge)badge.remove();
         const progress=document.querySelector(`[data-battue-level-progress="${CSS.escape(String(level))}"]`);
         if(progress){
-            const doneCount=communes.filter(item=>(item.commune_status||'not_started')==='done').length;
+            const doneCount=communes.filter(item=>isCommuneDone(item.commune_status||'not_started')).length;
             progress.classList.toggle('is-done',!!done);
             const count=progress.querySelector('em');
             if(count)count.textContent=`${doneCount}/${communes.length}`;

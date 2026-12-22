@@ -774,13 +774,18 @@
                 });
             }
             (it.pins || []).forEach(pn => pts.push({lat: pn.lat, lon: pn.lon, label: pn.label || i18n('Repère'), color: pn.color || '#d0021b'}));
+            // 🏙 Villes affichées (heritage-villes-carte.js) : des repères en plus, à la couleur choisie (les grandes villes et les lieux de la famille : autour des points)
+            const VC = ext.villesCarte; if (VC?.active(it.mapCities)) { const c = VC.norm(it.mapCities); if (c.mode !== 'chosen') { try { await VC.warm(c.mode); } catch (_) {} }
+                const bb = pts.length ? [Math.min(...pts.map(q => q.lon)) - 1, Math.min(...pts.map(q => q.lat)) - 1, Math.max(...pts.map(q => q.lon)) + 1, Math.max(...pts.map(q => q.lat)) + 1] : null;
+                (VC.citiesFor(c, bb, 40) || []).forEach(v => pts.push({lat: v.lat, lon: v.lon, label: VC.nameOf(v, c), color: c.color})); }
             return {pts, paths};
         }
         async function fillMap(el, it) {
             const box = el.querySelector('[data-bd-map]'); if (!box) return;
             const {pts, paths} = await mapPoints(it);
             if (!ext.miniMap) { box.innerHTML = `<p class="muted">${esc(i18n('Carte indisponible.'))}</p>`; return; }
-            box.innerHTML = ext.miniMap(pts, paths, {interactive: false, height: Math.round(1000 * Math.max(60, it.h - 30) / Math.max(60, it.w)), emptyText: i18n(it.mapSrc || (it.pins || []).length ? 'Aucun lieu avec ses coordonnées.' : 'Choisis à droite une personne, une famille ou une enquête, ou pose des repères.')});
+            const zv = it.mapZone && ext.zoneCarte?.okBox?.(it.mapZone.box) ? ext.zoneCarte.miniView(it.mapZone.box, Math.max(60, it.w), Math.max(60, it.h - 30)) : null; // 🌍 Zone… (heritage-zone-carte.js)
+            box.innerHTML = ext.miniMap(pts, paths, {interactive: false, ...(zv ? {view: zv} : {}), height: Math.round(1000 * Math.max(60, it.h - 30) / Math.max(60, it.w)), emptyText: i18n(it.mapSrc || (it.pins || []).length ? 'Aucun lieu avec ses coordonnées.' : 'Choisis à droite une personne, une famille ou une enquête, ou pose des repères.')});
         }
         // ── 🔎 ce qui manque : pour les fiches posées, les dates et lieux clés absents (rien sur les vivants ni les fiches confidentielles) ──
         async function fillGaps(el, it) {
@@ -1633,6 +1638,8 @@
                     <label>${esc(i18n('Lieux de…'))} <select data-bd-mapkind>${[['', 'aucune fiche (seulement mes repères)'], ['person', 'une personne'], ['family', 'une personne et sa famille'], ['investigation', 'la personne d’une enquête']].map(([k, l]) => `<option value="${k}" ${String(one.mapSrc || '').split(':')[0] === k ? 'selected' : ''}>${esc(i18n(l))}</option>`).join('')}</select></label>
                     ${one.mapSrc ? `<p class="muted"><small data-bd-mapsrclabel>…</small></p>` : ''}${String(one.mapSrc || '').startsWith('investigation') ? '' : '<button type="button" class="button small secondary" data-bd-mapperson>👤 Choisir la personne</button>'}<div data-bd-mapinvbox ${String(one.mapSrc || '').startsWith('investigation') ? '' : 'hidden'}><span class="pk-lab">Enquête</span>${PKF({name: 'bd_mapinv', kind: 'investigation', value: String(one.mapSrc || '').startsWith('investigation:') ? Number(String(one.mapSrc).split(':')[1]) || null : null})}</div>
                     <label class="ui-toggle"><input type="checkbox" data-bd-check="mapPath" ${one.mapPath ? 'checked' : ''}><i></i><span>relier les lieux dans l’ordre (le parcours)</span></label>
+                    ${ext.villesCarte ? `<p><button type="button" class="button small secondary" data-bd-villes>🏙 ${esc(i18n('Villes affichées…'))}</button></p>` : ''}
+                    ${ext.zoneCarte ? `<p><button type="button" class="button small secondary" data-bd-zone>🌍 ${esc(i18n('Zone…'))}</button>${one.mapZone ? ` <small class="muted">${esc(one.mapZone.name || '')}</small>` : ''}</p>` : ''}
                     <label>Poser un repère</label><input type="search" placeholder="Une commune, un lieu…" data-bd-pinq><div class="h-bd-results" data-bd-pinres></div>
                     ${(one.pins || []).length ? `<ul class="h-bd-pins">${one.pins.map((pn, i) => `<li><span class="h-sw" style="background:${esc(pn.color || '#d0021b')}"></span><input data-bd-pinlabel="${i}" value="${esc(pn.label || '')}"><button type="button" class="h-bd-unlink" data-bd-pindel="${i}" title="${esc(i18n('Enlever ce repère'))}">×</button></li>`).join('')}</ul>` : ''}` : '',
                 data: () => t === 'data' ? `<div class="h-bd-datacfg" data-bd-datacfg></div><div class="h-bd-row"><button type="button" class="button small" data-bd-dataapply>${esc(i18n('✓ Appliquer'))}</button><button type="button" class="button small secondary" data-bd-act="open">${esc(i18n('↗ Ouvrir la liste'))}</button></div>` : '',
@@ -2546,6 +2553,10 @@
             if (e.target.closest('[data-bd-unbend]') && one && !ro()) { delete one.bends; render(); commit(); return; }
             if (e.target.closest('[data-bd-pickperson]') && one && !ro()) { pickPerson(i18n('La personne de la frise'), id0 => { one.person_id = id0; sigs.delete(one.id); render(); commit(); }); return; }
             if (e.target.closest('[data-bd-mapperson]') && one && !ro()) { pickPerson(i18n('Les lieux de…'), id0 => { const k = String(one.mapSrc || '').split(':')[0]; one.mapSrc = `${k === 'family' ? 'family' : 'person'}:${id0}`; sigs.delete(one.id); render(); commit(); }); return; }
+            if (e.target.closest('[data-bd-zone]') && one && !ro()) { const it0 = one, ZC = ext.zoneCarte; ZC?.open?.({title: i18n('🗺 Une carte'), current: () => it0.mapZone?.box || null, // 🌍 heritage-zone-carte.js : le cadrage gardé avec le widget
+                apply: (box, {name}) => { const before = it0.mapZone || null; it0.mapZone = {box, name: name || ''}; sigs.delete(it0.id); render(); commit(); return () => { if (before) it0.mapZone = before; else delete it0.mapZone; sigs.delete(it0.id); render(); commit(); }; },
+                reset: () => { const before = it0.mapZone || null; delete it0.mapZone; sigs.delete(it0.id); render(); commit(); return () => { if (before) it0.mapZone = before; sigs.delete(it0.id); render(); commit(); }; }}); return; }
+            if (e.target.closest('[data-bd-villes]') && one && !ro()) { const it0 = one; ext.villesCarte?.open?.({title: i18n('🗺 Une carte'), get: () => it0.mapCities || null, set: v => { if (v) it0.mapCities = v; else delete it0.mapCities; sigs.delete(it0.id); render(); commit(); }}); return; }
             const pd = e.target.closest('[data-bd-pindel]'); if (pd && one && !ro()) { one.pins.splice(Number(pd.dataset.bdPindel), 1); sigs.delete(one.id); render(); commit(); return; }
             const pa = e.target.closest('[data-bd-pinadd]'); if (pa && one && !ro()) { const r = JSON.parse(pa.dataset.bdPinadd); one.pins = [...(one.pins || []), {lat: r.lat, lon: r.lon, label: r.name, color: '#d0021b'}]; sigs.delete(one.id); render(); commit(); toast(i18n('Repère « {name} » posé.', {name: r.name})); }
         }

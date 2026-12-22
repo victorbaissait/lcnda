@@ -1,0 +1,53 @@
+/* 🧩 Dix nouveaux widgets du tableau de bord (heritage-widgets-nouveaux.js) : bords noirs nets, coins carrés, ombre bleue décalée ;
+   thème sombre ; rien ne déborde à 390 px. */
+:root { --wn-ink: #111; --wn-paper: #fff; --wn-soft: #eef2fb; --wn-blue: #055dff; --wn-warn: #b35c00; --wn-ok: #1a7a35; }
+:root[data-theme="dark"] { --wn-ink: #e8e8e8; --wn-paper: #1b1d22; --wn-soft: #262c38; --wn-blue: #5b93ff; --wn-warn: #ffb35c; --wn-ok: #6fdc8c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wn-ink: #e8e8e8; --wn-paper: #1b1d22; --wn-soft: #262c38; --wn-blue: #5b93ff; --wn-warn: #ffb35c; --wn-ok: #6fdc8c; } }
+
+.wn-w { display: grid; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.wn-w p { margin: 0; }
+.wn-w ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
+.wn-w .link-button { text-align: left; white-space: normal; }
+.wn-note { font-size: .86em; }
+.wn-lock { margin: 0; padding: 8px 10px; border: 2px dashed var(--wn-ink); }
+.wn-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.wn-big { font-size: 1.6em; font-weight: 800; line-height: 1.15; }
+.wn-warn { color: var(--wn-warn); font-weight: 700; }
+.wn-cfg { display: grid; gap: 8px; border: 1px solid var(--wn-ink); padding: 8px 10px; min-width: 0; }
+.wn-cfg label { min-width: 0; }
+.wn-cfg input[type="text"], .wn-cfg input[type="number"], .wn-cfg select { max-width: 100%; box-sizing: border-box; border-radius: 0; }
+
+/* 🏆 records */
+.wn-rec-row { display: grid; grid-template-columns: 2em minmax(0, 1fr); gap: 8px; align-items: center; padding: 6px 8px; border: 2px solid var(--wn-ink); background: var(--wn-paper); }
+.wn-rec-ico { font-size: 1.4em; text-align: center; }
+.wn-rec-txt { display: grid; gap: 1px; min-width: 0; }
+.wn-rec-txt b { font-size: 1.15em; }
+.wn-rec-go { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+
+/* 🔤 nom du jour */
+.wn-nom { display: grid; gap: 6px; }
+.wn-nom-big { font-size: 2em; font-weight: 900; letter-spacing: .02em; line-height: 1.1; }
+
+/* 📍 près d'ici · 🧾 journal · 📦 colis */
+.wn-pres-row, .wn-jr-row { display: grid; grid-template-columns: 1.6em minmax(0, 1fr) auto; gap: 6px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid var(--wn-soft); }
+.wn-pres-txt, .wn-jr-txt { display: grid; gap: 1px; min-width: 0; }
+.wn-km { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+.wn-colis li { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+
+/* 🎞 souvenir */
+.wn-souv { display: grid; gap: 6px; min-width: 0; }
+.wn-souv-desc { font-size: .92em; }
+.wn-media { width: 100%; max-width: 100%; border: 2px solid var(--wn-ink); background: #000; }
+audio.wn-media { background: var(--wn-paper); }
+
+/* 🎉 cousinade · 💶 budget · 📖 livre · ⏳ */
+.wn-chips { display: flex !important; flex-wrap: wrap; gap: 6px; }
+.wn-chips li { border: 2px solid var(--wn-ink); padding: 2px 8px; background: var(--wn-paper); font-size: .92em; }
+.wn-chips li.is-new { box-shadow: 3px 3px 0 var(--wn-blue); font-weight: 700; }
+.wn-tasks li { font-size: .92em; }
+.wn-bar { height: 14px; border: 2px solid var(--wn-ink); background: var(--wn-paper); box-shadow: 3px 3px 0 var(--wn-blue); }
+.wn-bar > span { display: block; height: 100%; background: var(--wn-blue); max-width: 100%; }
+.wn-bar.is-over > span { background: var(--wn-warn); }
+.wn-bud li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px solid var(--wn-soft); }
+.wn-reb { display: grid; gap: 4px; text-align: center; padding: 6px; border: 2px solid var(--wn-ink); box-shadow: 4px 4px 0 var(--wn-blue); background: var(--wn-paper); }
+.wn-reb-label { font-weight: 700; }

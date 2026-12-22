@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/lib/bootstrap.php';
 require __DIR__ . '/lib/gedcom.php';   // import / export GEDCOM
+require_once __DIR__ . '/lib/saisie_manques.php'; // 👶 enfant sans vie, 💧 ondoiement : types prêts à l’emploi, GEDCOM, symbole des arbres
 require __DIR__ . '/lib/heredis.php';  // fichier Hérédis natif (.hmw / .heredis)
 require_once __DIR__ . '/lib/echanges.php'; // ⤓ exports en plus : Pour Geneanet, Gramps (lib/export_gramps.php), GEDCOM-X, .ics, vCard, KML, GeoJSON
 require_once __DIR__ . '/lib/import_autres.php'; // ⤒ RootsMagic (.rmtree, .rmgc) lu directement ; Family Tree Maker (.ftm) refusé avec une phrase claire
@@ -11,6 +12,8 @@ require_once __DIR__ . '/lib/wikidata.php'; // 🌐 identifiant Wikidata d'une f
 require_once __DIR__ . '/lib/htr_correction.php'; // 🪄 corrections proposées après la lecture HTR : le lexique tiré de la base (sans vivants ni fiches confidentielles)
 require_once __DIR__ . '/lib/transcription_actes.php'; // 📜 Transcription d'actes : 🔍 lecture approfondie (Ollama, sur cet ordinateur), « Ce que l'app a trouvé » → la généalogie (+ ↶ Annuler)
 require_once __DIR__ . '/lib/imports_plus.php'; // ⤒ relevés Nimègue / cercles, tableau de personnes, références RIS / BibTeX ↔ sources, lieux KML / GeoJSON
+require_once __DIR__ . '/lib/releves_nimegue.php'; // 📤 rendre ses relevés au cercle au format Nimègue v3 (releve_act_meta, GET releves_nimegue)
+require_once __DIR__ . '/lib/manques_livres.php'; // 🔢 numérotations Henry, Meurgey de Tupigny, Pélissier, Register (liste d'Aboville, livre) ; 📑 tableaux d'ascendance chaînés (livre)
 require __DIR__ . '/lib/backup.php';   // sauvegarde complète (base + médias), ouverture d'une base .db
 require_once __DIR__ . '/lib/picker.php'; // 🔍 menu de choix unique (assets/js/app-picker.js, docs/PICKER.md)
 require_once __DIR__ . '/lib/suivi.php'; // 🐾 Suivi des animaux : marques, observations, GPS, santé, sites, groupes (sortes « pet », « tsite », « agroup » du menu de choix)
@@ -230,6 +233,7 @@ try {
     if ($action === 'bootstrap') { access_log_purge($pdo); } // 📜 les lignes plus vieilles que la durée réglée (une fois par jour)
     if (str_starts_with((string) $action, 'sd_')) { json_response(sd_dispatch($pdo, (string) $action, is_array($payload) ? $payload : [], $isWrite)); } // 🔄 deux ordinateurs
     if (str_starts_with((string) $action, 'bpb_')) { require_once __DIR__ . '/lib/boards_plus_b.php'; bpb_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 🧩 Tableaux, la suite B : fil qui calcule, points communs, modèles dans la base, notes du présentateur, verser dans l'enquête, fiche qui a changé (lib/boards_plus_b.php)
+    if (str_starts_with((string) $action, 'bplus_')) { require_once __DIR__ . '/lib/battue_plus.php'; bplus_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 🔦 Battue, ce qui s'ajoute : années, registres perdus, « Trouvé ! », homonymes, déjà parcouru, temps, prévision, mode archives, partage, annonce, visite (lib/battue_plus.php)
     if (str_starts_with((string) $action, 'i36b_')) { require_once __DIR__ . '/lib/idees36_b.php'; i36b_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 💡 36 idées, lot b : relecture à froid, pistes qui dorment, feuille de terrain, listes comparées, rappels décalés, signatures, coût d'un ancêtre, groupes d'étiquettes, mot pour l'autre ordinateur (lib/idees36_b.php)
     if (str_starts_with((string) $action, 'dplus_')) { require_once __DIR__ . '/lib/donnees_plus.php'; donnees_plus_api($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 📊 Données, en plus : notes, lieux à placer, versions, partages (lib/donnees_plus.php)
     // 🔒 événements confidentiels (lib/heritage_tools.php) : jamais dans un export, le partage ou le site ; cachés en consultation
@@ -325,6 +329,14 @@ try {
         require_once __DIR__ . '/lib/cartes_perso.php';
         cartes_perso_dispatch($pdo, (string) $action, $isWrite, $payload);
     }
+    if ($action === 'svk_status' || $action === 'svk_write') { // 🔑 Services avec ma clé : GeoNames, Mapillary, eScriptorium, LibreTranslate, Zotero, copie WebDAV/S3 chiffrée, ntfy, CalDAV, SMTP (lib/services_cle.php)
+        require_once __DIR__ . '/lib/services_cle.php';
+        svk_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
+    if ($action === 'podcasts' || $action === 'podcasts_write') { // 🎧 Écouter et Mes podcasts : flux lus côté serveur, avec protections (lib/podcasts.php)
+        require_once __DIR__ . '/lib/podcasts.php';
+        podcasts_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
     if (in_array($action, ['photomaps', 'photomap', 'photomap_all', 'photomap_thumb', 'photomap_write', 'photomap_upload'], true)) { // 📸 cartes de photos (lib/photomaps.php)
         require_once __DIR__ . '/lib/photomaps.php';
         photomaps_dispatch($pdo, (string) $action, $isWrite, $payload);
@@ -377,6 +389,10 @@ try {
     if ($action === 'tresor23') { // ✨ Trésors lot 23 : codes commune, photos de maisons et de villages (lib/tresors_lot23.php)
         require_once __DIR__ . '/lib/tresors_lot23.php';
         tresor23_dispatch($pdo, (string) $action, $isWrite, $payload);
+    }
+    if ($action === 'jeu_mots_actes' && !$isWrite) { // ✍️ jeu « Lis le vrai mot de l’acte » : les actes transcrits dont on découpe des mots (lib/jeu_mots_actes.php, lecture seule)
+        require_once __DIR__ . '/lib/jeu_mots_actes.php';
+        json_response(jeu_mots_actes($pdo));
     }
     if ($action === 'tresor25') { // ✨ Trésors lot 25 : code commune, département et gentilé des lieux de l'arbre (lib/tresors_lot25.php)
         require_once __DIR__ . '/lib/tresors_lot25.php';
@@ -438,6 +454,18 @@ try {
         require_once __DIR__ . '/lib/maison_v5b.php';
         maison_v5b_dispatch($pdo, $_GET);
     }
+    if ($action === 'mes_cles' || $action === 'mes_cles_write' || $action === 'mes_cles_tile') { // 🔑 Mes clés : clés personnelles chiffrées, jamais renvoyées au navigateur ; relais des tuiles d’un fond avec clé (lib/mes_cles.php)
+        require_once __DIR__ . '/lib/mes_cles.php';
+        mes_cles_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
+    if ($action === 'vols_trains' || $action === 'vols_trains_write') { // ✈️ 🚆 Qui arrive quand ? : vols (adsb.lol, ODbL) et trains (SNCF, ODbL) suivis (lib/vols_trains.php)
+        require_once __DIR__ . '/lib/vols_trains.php';
+        vols_trains_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
+    if ($action === 'suivi_plus2' || $action === 'suivi_plus2_write') { // 🐾 Suivi des animaux, encore 20 idées : sabots, toilettage, note d’état, couveuse, plan des lieux, accueil, lots, piège photo en lot, bêtes des ancêtres… (lib/suivi_plus2.php)
+        require_once __DIR__ . '/lib/suivi_plus2.php';
+        sp2_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
     if ($action === 'cousinade_v4b' || $action === 'cousinade_v4b_write') { // 🎉 cousinade v4b : budget, programme, tâches, sondage de date, covoiturage et hébergement, carte des invités, souvenirs (lib/cousinade_v4b.php)
         require_once __DIR__ . '/lib/cousinade_v4b.php';
         cousinade_v4b_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
@@ -489,6 +517,18 @@ try {
         ksort($dfQ);
         json_response(calc_cached($pdo, 'dates_feter_' . substr(md5(json_encode(array_diff_key($dfQ, ['today' => 1]))), 0, 12), ['persons', 'events', 'event_types', 'families', 'family_children', 'places'],
             [$dfQ, date('Y-m-d'), function_exists('kiosk_state') && !empty(kiosk_state()['on'])], static fn() => dates_feter_data($pdo, $_GET)));
+    }
+    if (!$isWrite && $action === 'widgets_nouveaux') { // 🧩 dix nouveaux widgets du tableau de bord : nom du jour, ancêtres près d’ici, souvenir, budget, cousinade, livre (lecture seule ; lib/widgets_nouveaux.php)
+        require_once __DIR__ . '/lib/widgets_nouveaux.php';
+        try { json_response(wn_get($pdo, $_GET)); } catch (LcndaBadInput $e) { json_response(['error' => $e->getMessage()], 422); }
+    }
+    if (!$isWrite && $action === 'widgets_nouveaux2') { // 🧩 douze widgets de plus : signature, lettre, maison, édifice, œuvre, cousin du jour, qui vivait, sépultures, à lire (lecture seule ; lib/widgets_nouveaux2.php)
+        require_once __DIR__ . '/lib/widgets_nouveaux2.php';
+        try { json_response(wn2_get($pdo, $_GET)); } catch (LcndaBadInput $e) { json_response(['error' => $e->getMessage()], 422); }
+    }
+    if (!$isWrite && $action === 'widgets_nouveaux3') { // 🧩 nouveaux widgets (2ᵉ moitié des 24) : enquêtes, courriers, visite, portraits, lieux à photographier, question, actes, fiches bientôt montrables (lecture seule ; lib/widgets_nouveaux3.php)
+        require_once __DIR__ . '/lib/widgets_nouveaux3.php';
+        try { json_response(w3_get($pdo, $_GET)); } catch (LcndaBadInput $e) { json_response(['error' => $e->getMessage()], 422); }
     }
     if (!$isWrite && in_array($action, ['family_share_preview', 'family_share_export'], true)) { // 📤 partager avec la famille (lib/family_share.php)
         require_once __DIR__ . '/lib/family_share.php';
@@ -615,9 +655,22 @@ try {
     if (in_array($action, TX_DEEP_ACTIONS, true)) { // 🔍 lecture approfondie (lib/transcription_actes.php) : rien n'est écrit dans la base
         tx_deep_dispatch((string) $action, $isWrite, $payload);
     }
+    if (is_string($action) && preg_match('/^(transm_[a-z]+|portable_status)$/', $action)) { // 🕊 Transmettre ma généalogie, 💾 clé USB (lib/transmettre.php)
+        require_once __DIR__ . '/lib/transmettre.php';
+        transm_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []);
+    }
+    if (!$isWrite && $action === 'jp_changes') { // 🗓 Ce qui a changé entre deux dates (lib/journal_periode.php) : lecture seule
+        require_once __DIR__ . '/lib/journal_periode.php';
+        try { json_response(jp_changes($pdo, $_GET)); } catch (Throwable $e) { json_response(['error' => readable_error_message($e)], 422); }
+    }
+    if (is_string($action) && str_starts_with($action, 'sens_')) { // 🧠 Chercher par le sens (lib/recherche_sens.php) : Ollama sur cet ordinateur, hors de la transaction commune
+        require_once __DIR__ . '/lib/recherche_sens.php';
+        sens_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []);
+    }
     if (in_array($action, IA_SRV_ACTIONS, true)) { // 🖥 Réglages → 🤖 IA : Ollama, Unsloth ou serveur compatible OpenAI, sur cet ordinateur (lib/ia_serveur.php)
         ia_srv_dispatch((string) $action, $isWrite, $payload);
     }
+    if (is_string($action) && str_starts_with($action, 'iael_')) { require_once __DIR__ . '/lib/ia_en_ligne.php'; iael_dispatch($pdo ?? db(), $action, $isWrite, is_array($payload) ? $payload : []); } // 🤖 IA en ligne avec ta propre clé (lib/ia_en_ligne.php) : éteinte au départ, jamais pour les invités ; rien dans la base
     if (is_string($action) && str_starts_with($action, 'aia_')) { // 🤖 Assistant IA (lib/assistant_ia.php) : IA locale (Ollama), pas à pas, hors de la transaction commune ; n'ajoute qu'après un clic
         require_once __DIR__ . '/lib/assistant_ia.php';
         try { json_response($isWrite ? aia_api_post($pdo, $action, is_array($payload) ? $payload : []) : aia_api_get($pdo, $action, $_GET)); }
@@ -651,6 +704,7 @@ try {
     }
     // seulement SES actions : ld_status, ld_query, ld_facet (🧰 Données, lib/listes_donnees.php) et ld_famille (lib/listes_famille.php) ont le même début
     if (is_string($action) && in_array($action, ['ld_groups', 'ld_preview', 'ld_merge', 'ld_merge_safe', 'ld_undo'], true)) { require_once __DIR__ . '/lib/lieux_doublons.php'; ld_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 📍 Lieux en double probables : trouver, fusionner, ↶ (lib/lieux_doublons.php)
+    if (is_string($action) && str_starts_with($action, 'sc2_')) { require_once __DIR__ . '/lib/services_cle2.php'; sc2_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 🔑 Services avec ma clé, série 2 : Paperless, Immich, LanguageTool, transcription, fonds en ligne, NOAA, trajets (lib/services_cle2.php) — rien pour un invité ni en consultation
     if (is_string($action) && str_starts_with($action, 'ukus_')) { require_once __DIR__ . '/lib/archives_ukus.php'; ukus_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 🇬🇧🇺🇸 Où chercher ? → The National Archives, NARA : à la demande, rien pour les vivants ni en consultation (lib/archives_ukus.php)
     if (is_string($action) && str_starts_with($action, 'txaid_')) { require_once __DIR__ . '/lib/transcription_aides.php'; txaid_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 📜 Atelier : mot illisible, signatures, progression (lib/transcription_aides.php)
     if (is_string($action) && str_starts_with($action, 'rt_')) { require_once __DIR__ . '/lib/rapports_traitements.php'; rt_dispatch($pdo, $action, $isWrite, is_array($payload) ? $payload : []); } // 📊 Mes rapports, 🧰 Traitements en lot (lib/rapports_traitements.php)
@@ -846,7 +900,7 @@ try {
         'vault_download' => vault_download($pdo, safe_int($_GET['id'] ?? 0)),
         'age_checks' => json_response(age_checks($pdo)),
         'harmonize_history' => json_response(['items' => harmonize_history($pdo)]),
-        'variant_groups' => json_response(['groups' => variant_groups($pdo, safe_text($_GET['field'] ?? 'occupation'))]),
+        'variant_groups' => json_response(['groups' => !empty(kiosk_state()['on']) ? [] : variant_groups($pdo, safe_text($_GET['field'] ?? 'occupation'))]), // 🔒 consultation, invité : rien (noms, prénoms, métiers et lieux de toute la base, vivants compris)
         'suspicious_places' => json_response(suspicious_places($pdo)),
         'heights_data' => json_response(heights_data($pdo)),
         'resistance' => json_response(resistance_data($pdo, safe_int($_GET['person_id'] ?? 0))),
@@ -935,6 +989,7 @@ try {
         'diagram_cartes2' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_cartes2.php'; json_response(diagram_cartes2_data($pdo, $_GET)); })(), // 🗺️ carte en points, hexagones, carte qui raconte, prénoms transmis, causes de décès (lib/diagram_cartes2.php)
         'ld_famille' => (static function () use ($pdo) { require_once __DIR__ . '/lib/listes_famille.php'; json_response(ld_famille($pdo, !empty($_GET['share']))); })(), // 👪 « Dans la famille » des Listes → Données : lieux placés et qui y a vécu quand (lib/listes_famille.php)
         'diagram_geo' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_cartes.php'; json_response(diagram_geo_data($pdo, $_GET)); })(), // 🗺️ diagrammes « Cartes » : lieux de l'arbre et leurs coordonnées (lib/diagram_cartes.php)
+        'villes_famille' => (static function () use ($pdo) { require_once __DIR__ . '/lib/villes_carte.php'; json_response(vc_family_places($pdo)); })(), // 🏙 Villes affichées : les lieux de la famille (jamais par une fiche confidentielle ; invités : fiches visibles seulement)
         'diagram_lot_c' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_lot_c.php'; json_response(diagram_lot_c_data($pdo, $_GET)); })(), // 📊 grille des recensements, schéma de preuve, arbre de mots, paroisses, carte en étoile (lib/diagram_lot_c.php)
         'prenoms_transmis' => (static function () use ($pdo) { require_once __DIR__ . '/lib/prenoms_france.php'; json_response(prenoms_transmis($pdo, $_GET)); })(), // 👶 Transmission des prénoms (lib/prenoms_france.php)
         'famille_france' => (static function () use ($pdo) { require_once __DIR__ . '/lib/prenoms_france.php'; json_response(famille_france($pdo, $_GET)); })(), // 📊 Ta famille et l'histoire de France (moyennes sourcées : assets/data/moyennes-france.json)
@@ -957,6 +1012,7 @@ try {
         'press_ads' => json_response(press_ads_all($pdo)),
         'topic_sheet_templates' => json_response(['templates' => topic_sheet_templates($pdo)]),
         'biography' => json_response(bio_get($pdo, safe_int($_GET['id'] ?? 0), $_GET)), // 📖 lib/biographie.php
+        'bio_phrases' => json_response(biol_get($pdo, $_GET)), // ✍️ phrases du récit, 🌐 langues (lib/biographie_langues.php)
         'bio_living_mentions' => json_response(bio_living_mentions($pdo)), // 🔒 récits écrits à la main qui nomment un vivant (avertissement du livre)
         'biography_day' => json_response(bio_day($pdo, safe_int($_GET['id'] ?? 0), $_GET)), // ⏳ Une journée dans la vie de… (lib/biographie_journee.php)
         'biography_day_events' => json_response(['events' => bio_day_events($pdo, safe_int($_GET['id'] ?? 0))]), // ⏳ les dates proposées
@@ -1022,7 +1078,7 @@ try {
         'ou_chercher_openarch' => json_response(['error' => 'La recherche Open Archives se demande depuis l’écran (POST, avec le jeton).'], 405), // 🔒 plus en GET : rien d'écrit, rien envoyé à openarchieven.nl sans jeton CSRF (la recherche : POST plus bas)
         'ou_chercher_openarch_record' => json_response(ouc_oa_record($pdo, $_GET)), // 🇳🇱🇧🇪 un acte d'Open Archives : ses personnes
         'preuve' => json_response(preuve_api_get($pdo, $_GET)), // ⚖️ dossiers de preuve et 🛡 solidité des liens (lib/preuve.php)
-        'research_journal' => json_response(research_journal_data($pdo, $_GET)), // 🗓 Journal des recherches (lib/research_journal.php) ; &person_id= : bloc « 🔍 Déjà cherché »
+        'research_journal' => json_response(!empty(kiosk_state()['on']) ? ['rows' => [], 'total' => 0, 'locked' => true] + array_diff_key(research_journal_data($pdo, ['limit' => 1]), ['rows' => 1, 'total' => 1]) : research_journal_data($pdo, $_GET)), // 🔒 consultation, invité : le journal (organisation personnelle, noms) ne sort pas // 🗓 Journal des recherches (lib/research_journal.php) ; &person_id= : bloc « 🔍 Déjà cherché »
         'research_already' => json_response(research_already_data($pdo, $_GET)), // ⚠️ « Déjà dans ton suivi » pendant la saisie
         'archive_services' => json_response(archive_services_data($pdo)), // 🏛 Services d'archives (lib/archive_services.php)
         'archive_service' => json_response(archive_service_data($pdo, safe_int($_GET['id'] ?? 0))),
@@ -1051,8 +1107,12 @@ try {
         'creations' => (static function () use ($pdo) { require_once __DIR__ . '/lib/creations.php'; json_response(creations_api_get($pdo, $_GET)); })(), // 🎨 Listes « Créations et carrières » (lecture seule)
         'onglets' => (static function () use ($pdo) { require_once __DIR__ . '/lib/onglets.php'; json_response(onglets_api_get($pdo, $_GET)); })(), // 📄 Documents et 🎨 Catalogue raisonné : onglets du haut (lecture seule, lib/onglets.php)
         'suivi' => json_response(suivi_get($pdo, $_GET)), // 🐾 Suivi des animaux (lib/suivi.php)
+        'suivi_soins' => (static function () use ($pdo) { require_once __DIR__ . '/lib/suivi_soins.php'; json_response(suivi_soins_get($pdo, $_GET)); })(), // 🩺 🐣 🏡 📢 soins, reproduction, tous les jours (lib/suivi_soins.php, lecture seule)
+        'suivi_nature' => (static function () use ($pdo) { require_once __DIR__ . '/lib/suivi_nature.php'; try { json_response(sn_get($pdo, $_GET)); } catch (RuntimeException $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🌿 nichoirs, dates d’arrivée, aquarium, registre (lib/suivi_nature.php)
         'report_info' => (static function () use ($pdo) { require_once __DIR__ . '/lib/signaler.php'; json_response(report_info($pdo)); })(), // 🐞 Signaler un problème : version, système, nombres seulement (lib/signaler.php)
         'mode_simple_data' => (static function () use ($pdo) { require_once __DIR__ . '/lib/mode_simple.php'; json_response(mode_simple_data($pdo)); })(), // 🧓 Mode simple : personnes, unions, photos (lecture seule, lib/mode_simple.php)
+        'releves_nimegue' => json_response(releves_nimegue($pdo, safe_int($_GET['id'] ?? 0))), // 📤 un dépouillement → actes Nimègue v3 (lib/releves_nimegue.php)
+        'lemb_place', 'lemb_suggest' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/lieux_emboites.php'; json_response(lemb_api_get($pdo, (string) $action, $_GET)); })(), // 🪆 lieux emboîtés (lecture seule)
         'gov_status', 'gov_about', 'gov_search', 'gov_object', 'gov_place', 'gov_events', 'gov_dl_info', 'gov_dl_resume' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/gov.php'; json_response(gov_api_get($pdo, (string) $action, $_GET)); })(), // 🏰 Lieux anciens (GOV) (lib/gov.php)
         'meteo_status', 'meteo_about', 'meteo_events', 'meteo_event', 'meteo_person', 'meteo_point', 'meteo_time', 'meteo_today', 'meteo_place', 'meteo_altitude', 'meteo_dl_info', 'meteo_dl_resume' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/meteo.php'; json_response(meteo_api_get($pdo, (string) $action, $_GET)); })(), // 🌦 Météo d'autrefois (lib/meteo.php) : fichiers à part, lecture seule
         'elections_status', 'elections_person', 'elections_place', 'elections_dl_info', 'elections_dl_resume' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/elections.php'; try { json_response(elections_api_get($pdo, (string) $action, $_GET)); } catch (RuntimeException $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🗳 Élections d'autrefois (lib/elections.php)
@@ -1176,6 +1236,7 @@ try {
         'commune_suggestions' => commune_suggestions_data($pdo),
         'battues' => battues_data($pdo),
         'battue_detail' => battue_detail($pdo, safe_int($_GET['id'] ?? 0)),
+        'battue_carte' => (static function () use ($pdo) { require_once __DIR__ . '/lib/battue_carte.php'; json_response(bcarte_get($pdo, safe_int($_GET['id'] ?? 0))); })(), // 🗺 Sur la carte de la battue : dates, événements de la famille, conjoints, autres battues (lecture seule)
         'changes' => changes_data($pdo),
         'person_history' => person_history_data($pdo),
         'undo_candidate' => json_response(undo_candidate($pdo)),
@@ -1343,6 +1404,14 @@ function site_defaults_allowed_keys(): array
 {
     // même liste que SITE_DEFAULT_KEYS (assets/js/app.js) : une clé absente d'ici est jetée sans rien dire
     return [
+        'genealogie-manques-livres', // 🔢 numérotation des descendants, 📑 tableaux d’ascendance chaînés, 👑 souches : les choix (assets/js/heritage-manques-livres.js)
+        'genealogie-onglets-fenetre', 'genealogie-onglets-rangement', // ＋ Ajouter un onglet : l’ancienne ou la nouvelle fenêtre ; thème, groupes pliés, tri, affichage, onglets masqués (assets/js/app-onglets-plus.js)
+        'genealogie-widget-picker-all', // ＋ Choisir un widget : « Tout montrer, même grisé » (assets/js/heritage-widget-picker.js)
+        'genealogie-vols-trains', // ✈️ 🚆 Qui arrive quand ? : quand suivre, l’intervalle, le temps réel SNCF (assets/js/heritage-vols-trains.js ; aucune clé ici)
+        'genealogie-ecouter', // 🎧 Écouter et Mes podcasts : sauts, reprise, touches, voix, téléchargements, ordre (assets/js/app-ecouter.js, app-podcasts.js)
+        'genealogie-correcteur', // 🔤 Correcteur d’orthographe : actif ou coupé (assets/js/app-manques-saisie.js)
+        'genealogie-villes-listes', 'genealogie-map-villes', // 🏙 Villes affichées sur les cartes : les listes de villes enregistrées, et celles de la 🗺 Carte (assets/js/heritage-villes-carte.js)
+        'genealogie-mes-zones', // 🌍 Zone… sur toutes les cartes : ⭐ mes zones, la marge, tourner le monde, les zones toutes faites cachées ou rangées (assets/js/heritage-zone-carte.js)
         'genealogie-village-fiches', 'genealogie-village-blocs-portee', // ⋯ d’un bloc de la fiche d’un village : rangement propre à une commune, dernier choix de portée (assets/js/village-blocs-menu.js)
         'genealogie-colis', // 📦 Colis : taille des parts, réglages, nom d’envoyeur, brouillon (assets/js/app-colis.js ; jamais le mot de passe)
         'genealogie-aller-vers', // 🔗 « Aller vers… » dans le ⋯ des listes : les raccourcis, pour tous les ⋯ ou un seul (assets/js/app-aller-vers.js)
@@ -1350,6 +1419,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-tournee-animee', // 🚗 « ▶ Rejouer la tournée » : lieux choisis, vitesse, heures par jour, essence, couleur du trait (assets/js/heritage-tournee-animee.js)
         'genealogie-visibilite-raisons', // 🙈 les raisons proposées pour masquer une image (assets/js/app-visibilite.js)
         'genealogie-meteo', // 🌦 Météo d’autrefois
+        'genealogie-fiche-widgets', // 🧩 les widgets du bloc « Widgets » des fiches et des enquêtes
         'genealogie-corbeille-sorte', // 🗑 Corbeille commune : la sorte choisie dans le filtre (assets/js/app-corbeille.js)
         'genealogie-convertir', // 🔄 Convertir, compresser (assets/js/app-convertir.js)
         'genealogie-outils-b', // 🧰 Petits outils, lot B : QR code, palette, compte à rebours, transcription (assets/js/app-outils-b*.js)
@@ -1521,6 +1591,9 @@ function site_defaults_allowed_keys(): array
         'genealogie-maison-v5b', // 🧰 outils v5b : maison (façades et styles régionaux, export GLB et OBJ, terrain, mètre 3D, meubles d’après un inventaire, pièces d’après un recensement, QR) (heritage-house-v5b.js)
         'genealogie-retouch-outils', 'genealogie-enquete-outils', // 🧰 outils v3b : retouche (yeux rouges, densité, couleurs, histogramme, objectif, fréquences, découpe, fusion) et enquête (ELA, histogramme, déflouter, visages à plusieurs âges, rapport PDF, son) (heritage-retouch-outils.js, heritage-enquete-photo-outils.js, heritage-enquete-son.js)
         'genealogie-suivi-plus', // 🐾 suivi des animaux : gestation, seuils de consanguinité, rappels, catégories de dépenses, visites de ruche
+        'genealogie-suivi-plus2', // 🐾 suivi des animaux, encore 20 idées : outils allumés, rythmes des sabots et du toilettage, écart des passages, seuils chaleur et gel
+        'genealogie-suivi-soins', // 🩺 🐣 🏡 suivi des animaux : parties montrées (soins, reproduction, tous les jours), rythme des vermifuges, alerte de nourriture, objectif de promenade, âge humain
+        'genealogie-suivi-nature', // 🌿 suivi des animaux : site du jardin, date de l’heure de comptage, flou et options de l’export Darwin Core
         'genealogie-carres-villes', 'genealogie-carres-horloge', 'genealogie-carres-perso', 'genealogie-carres-donnees', // 🕰 ⌚ les carrés de la barre du haut (app-carres*.js) : villes, rectangle heure et date, carrés faits maison, petits outils
         'genealogie-enquete-modeles-ui', // 🗂 Modèles d’enquête : familles ouvertes et dernière recherche du choix d’un modèle (heritage-enquete-modeles.js)
         'genealogie-pomodoro', // 🍅 UN seul Pomodoro : durées, séance en cours, travail du jour (app-pomodoro.js ; le carré ⏱ Minuteur et le widget de l’Atelier)
@@ -1528,6 +1601,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-glyphes', // Ω Caractères spéciaux : Simple (comme avant) ou Complet, récents, ⭐ favoris, ✏️ mes familles, familles montrées (app-glyphes.js)
         'genealogie-start-screen', // 🚪 Écran d’ouverture : là où j’en étais, ou toujours sur le tableau de bord, ma fiche, l’arbre, la carte, une fiche, un de mes onglets (app-ouverture.js)
         'genealogie-row-colors', 'genealogie-distance-unit', // 🎨 couleurs des lignes de la liste Personnes (app-couleurs-lignes.js) ; 📏 unité des distances, km, miles ou les deux (app-distances.js)
+        'genealogie-pipette', 'genealogie-mes-couleurs', // 💧 le carré Pipette : taille de l’historique des couleurs (12, 24, 48), code copié, contraste, aperçu daltonien ; ⭐ Mes couleurs gardées et nommées (app-carre-pipette.js, app-ui.js)
         'genealogie-icone-app', // 🎨 couleurs de l’icône de l’app : fond, rectangles, trait (app-icone-app.js ; l’app de bureau la redessine, electron/app-icon.js)
     ];
 }
@@ -2817,6 +2891,9 @@ function daboville_list_rows(PDO $pdo, string $like, int $limit, int $offset, in
         $stmt->execute($personIds);
         foreach ($stmt->fetchAll() as $row) $people[(int)$row['id']] = $row;
     }
+    // 🔢 une autre numérotation choisie dans la liste (lib/manques_livres.php) : le numéro d'Aboville reste à côté
+    $altSystem = numerotation_system((string)($_GET['numbering'] ?? 'daboville'));
+    $alt = $altSystem !== 'daboville' ? numerotation_labels($positions, $altSystem, array_map(static fn($p) => (string)($p['gender'] ?? ''), $people)) : [];
     $rows = [];
     foreach ($positions as $number => $personId) {
         $person = $people[(int)$personId] ?? null;
@@ -2825,6 +2902,7 @@ function daboville_list_rows(PDO $pdo, string $like, int $limit, int $offset, in
         if ($like !== '%%' && stripos($name, trim($like, '%')) === false && stripos((string)($person['surname_group'] ?? ''), trim($like, '%')) === false) continue;
         $rows[] = [
             'daboville_number' => (string)$number,
+            'alt_number' => $alt[(string)$number] ?? '',
             'person_id' => (int)$person['id'],
             'person' => $name ?: 'Personne sans nom',
             'birth_date' => $person['birth_date'] ?? '',
@@ -3583,6 +3661,7 @@ function tree_data(PDO $pdo, int $id): never
     if(function_exists('succ_tree_mask'))succ_tree_mask($pdo,$people); // ⚖️ filtre des dossiers : les fiches hors dossier, sans nom (grisées ou cachées)
     if($extra)tree_people_extras($pdo,$people,$extra,$mode,$id,$relations);
     if($ns)tree_people_nosource($pdo,$people,$nsCrit);
+    if(function_exists('manq_mark_stillborn'))manq_mark_stillborn($pdo,$people); // 👶 symbole discret « enfant sans vie » (lib/saisie_manques.php)
     if($repeats){$tree=tree_build_bfs($id,$depth,$people,$relations,$maxNodes,$ctx);$nodeCount=$ctx['persons'];$nodes=$ctx['nodes'];}
     else{$tree=tree_build_dfs($id,$depth,$people,$relations,$maxNodes,$ctx)?:null;$nodeCount=count($ctx['seen']);$nodes=$nodeCount;}
     if($mode==='descendants')attach_tree_partners($tree,$partners,$people);
@@ -8550,6 +8629,7 @@ function import_package(PDO $pdo, ?array $file): never
     // verrou d'écriture pris tout de suite : deux imports lancés ensemble (double clic, deux onglets) passent l'un après l'autre,
     // et ce que l'import ajoute (pour « ↶ Annuler », lib/imports.php) est compté sous ce verrou : jamais les fiches de l'autre
     begin_write_transaction($pdo);
+    if(function_exists('manq_seed_types'))manq_seed_types($pdo); // 👶💧 comme au premier enregistrement (handle_write) : avant ce que l'import ajoute, donc « ↶ Annuler » ne les retire pas
     // le fichier en attente est pris (renommé) sous ce verrou : un second « Importer » du même fichier est refusé
     $pendingPath = '';
     if (!empty($file['pending'])) {
@@ -9734,6 +9814,7 @@ function battue_commune_statuses(): array
         'unfinished'=>'Pas terminé',
         'done'=>'Terminé',
         'doubt'=>'Exploré avec doute',
+        'lost'=>'Registres perdus (lacune)', // 🕳 compte comme fait, avec la mention (lib/battue_plus.php : années et cause)
     ];
 }
 
@@ -10877,6 +10958,7 @@ function handle_write(PDO $pdo, string $action, array $data): never
     try {
         assert_write_target_unlocked($pdo,$action,$data); // fiche verrouillée : rien de ce qui la touche ne change
         assert_person_name_lengths(array_intersect_key($data,['first_name'=>1,'middle_name'=>1,'last_name'=>1])); // tous les noms et prénoms (fiche, variante, recensement, relevé…) : 200 caractères au plus
+        if(function_exists('manq_seed_types'))manq_seed_types($pdo); // 👶💧 une fois par base, au premier enregistrement (lib/saisie_manques.php)
         assert_text_sizes($action,$data); // événements, notes, étiquettes, lieux, sources, médias : des tailles raisonnables (un collage de plusieurs Mo est refusé)
         $result = match ($action) {
             'save_person' => save_person($pdo,$data),
@@ -11002,6 +11084,7 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'socface_undo' => socface_undo($pdo,$data), // 🧾 SocFace : ↶ Annuler un import
             'socface_verify' => socface_verify($pdo,$data), // 🧾 SocFace : « Vérifié sur l'image »
             'socface_fix' => socface_fix($pdo,$data), // 🧾 SocFace : correction d'une lecture choisie dans « 🔍 Vérifier cette ligne » // ✅ ⚙️ Seuils du contrôle
+            'lemb_add', 'lemb_add_many', 'lemb_delete', 'lemb_restore', 'lemb_undo_many' => (static function () use ($pdo, $data, $action) { require_once __DIR__ . '/lib/lieux_emboites.php'; return lemb_api_post($pdo, (string) $action, $data); })(), // 🪆 lieux emboîtés, avec des dates (place_hierarchy, créée ici seulement)
             'gov_place_link', 'gov_place_add', 'gov_place_add_undo' => (static function () use ($pdo, $data, $action) { require_once __DIR__ . '/lib/gov.php'; return gov_api_write($pdo, (string) $action, $data); })(), // 🏰 lieu relié à GOV, « Ajouter ce lieu à ma base » et ↶ Annuler
             'meteo_place_altitude' => (static function () use ($pdo, $data) { require_once __DIR__ . '/lib/meteo.php'; return meteo_place_altitude_save($pdo, $data); })(), // 🌦 ⛰ altitude d’un lieu (saisie ou « ↺ » carte du relief)
             'bulk_group' => bulk_group($pdo,$data),
@@ -11089,6 +11172,7 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'save_topic_sheet' => save_topic_sheet($pdo,$data),
             'save_topic_folders' => save_topic_folders($pdo,$data), // 📁 l'arbre des dossiers des fiches, et le dossier de chaque fiche
             'save_biography' => bio_save($pdo,$data),
+            'bio_phrases_save' => biol_save($pdo,$data), // ✍️ une phrase du récit choisie, ou remise (lib/biographie_langues.php)
             'save_history_event' => world_save_event($pdo,$data),
             'delete_history_event' => world_delete_event($pdo,$data),
             'movement_mark' => mouvements_mark($pdo,$data),
@@ -11114,6 +11198,8 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'restore_workbook_version' => restore_workbook_version($pdo,$data),
             'save_textdoc' => save_textdoc($pdo,$data), // 📝 Traitement de texte
             'suivi_write' => suivi_write($pdo,$data), // 🐾 Suivi des animaux (lib/suivi.php)
+            'suivi_soins_write' => (static function () use ($pdo, $data) { require_once __DIR__ . '/lib/suivi_soins.php'; return suivi_soins_write($pdo, $data); })(), // 🩺 🐣 🏡 soins, reproduction, tous les jours (lib/suivi_soins.php)
+            'suivi_nature_write' => (static function () use ($pdo, $data) { require_once __DIR__ . '/lib/suivi_nature.php'; return sn_write($pdo, $data); })(), // 🌿 nichoirs, dates d’arrivée, aquarium, registre (lib/suivi_nature.php)
             'rename_textdoc' => rename_textdoc($pdo,$data),
             'delete_textdoc' => delete_textdoc($pdo,$data),
             'restore_textdoc' => restore_textdoc($pdo,$data),

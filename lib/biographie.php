@@ -33,6 +33,7 @@ function bio_options(array $o): array
         'witnesses' => $flag($o['witnesses'] ?? null, false),
         'census' => $flag($o['census'] ?? null, true),
         'sources' => $pick($o['sources'] ?? '', BIO_SOURCES, 'none'),
+        'lang' => function_exists('biol_lang') ? biol_lang($o['lang'] ?? 'fr') : 'fr', // 🌐 la langue du récit (lib/biographie_langues.php)
     ];
 }
 
@@ -128,7 +129,7 @@ function bio_facts(PDO $pdo, int $id): array
     $s = $pdo->prepare('SELECT * FROM persons WHERE id=?'); $s->execute([$id]);
     $p = $s->fetch(PDO::FETCH_ASSOC);
     if (!$p) { throw new RuntimeException('Fiche introuvable.'); }
-    $evq = "SELECT e.id, e.scope, e.person_id, e.family_id, e.date_text, e.year, COALESCE(e.is_private,0) AS is_private, e.title, e.description, e.cause, e.address, t.gedcom_tag AS tag, t.label AS type_label,
+    $evq = "SELECT e.id, e.event_type_id, e.scope, e.person_id, e.family_id, e.date_text, e.year, COALESCE(e.is_private,0) AS is_private, e.title, e.description, e.cause, e.address, t.gedcom_tag AS tag, t.label AS type_label,
             pl.name AS place_name, pl.county, pl.country
         FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN places pl ON pl.id=e.place_id";
     $s = $pdo->prepare("$evq WHERE e.person_id=? ORDER BY COALESCE(e.year,9999), e.sort_date, e.id"); $s->execute([$id]);
@@ -217,6 +218,15 @@ function bio_write(array $F, array $o): array
     // 🔒 événement confidentiel : sa phrase commence par 🔒 pour le propriétaire (en consultation et dans les exports, l'événement n'est
     // même pas lu : private_events_shadow) ; bio_strip_private() retire ces phrases d'un texte gardé qui sortirait de l'app
     $lk = static fn(?array $ev): string => $ev && !empty($ev['is_private']) ? BIO_PRIVATE_MARK : '';
+    // ✍️ les phrases à toi (lib/biographie_langues.php) : seulement là où tu en as écrit une ; sinon le texte de toujours
+    $own = (array) ($F['own'] ?? []);
+    $mine = static function (string $key, ?array $ev, array $more = []) use ($own, $first, $full, $f, $m): ?string {
+        if (!isset($own[$key]) || !function_exists('biol_fill')) { return null; }
+        $v = $more + ['first' => $first, 'name' => $full, 'he' => $f ? 'elle' : 'il', 'e' => $f ? 'e' : '', 'date' => $ev ? bio_when($ev['date_text'] ?? '', $ev['year'] ?? null) : '', 'place' => $ev ? bio_place($ev) : '',
+            'description' => $ev ? trim((string) (($ev['description'] ?? '') ?: ($ev['title'] ?? ''))) : '', 'type' => $ev ? trim((string) ($ev['type_label'] ?? '')) : ''];
+        return biol_fill($own[$key], $v, $m ? 0 : ($f ? 1 : 2));
+    };
+    $citeIn = static fn(string $s, string $c) => $c === '' ? $s : (preg_match('/[.!?]$/u', $s) ? mb_substr($s, 0, -1) . $c . mb_substr($s, -1) : $s . $c);
 
     // ── 1. naissance et parents ──
     $birth = $find(['BIRT']); $bapt = $find(['CHR', 'BAPM']);
@@ -229,7 +239,8 @@ function bio_write(array $F, array $o): array
     if ($birth && (trim((string) $birth['date_text']) !== '' || $birth['year'] || $birth['place_name'])) {
         $when = bio_when($birth['date_text'], $birth['year']); $where = bio_place($birth);
         $verb = $warm ? 'voit le jour' : 'naît';
-        $P1[] = $lk($birth) . trim("$full $verb " . trim("$when $where")) . ($parentTxt ? ", $parentTxt" : '') . $cite($srcOf($birth)) . '.';
+        $P1[] = ($x = $mine('birth', $birth, ['parents' => $parentTxt])) !== null ? $lk($birth) . $citeIn($x, $cite($srcOf($birth)))
+            : $lk($birth) . trim("$full $verb " . trim("$when $where")) . ($parentTxt ? ", $parentTxt" : '') . $cite($srcOf($birth)) . '.';
     } elseif ($parentTxt) {
         $P1[] = "$full est " . ($f ? 'la ' : ($m ? 'le ' : 'l’')) . $parentTxt . '.';
     }
@@ -237,7 +248,8 @@ function bio_write(array $F, array $o): array
         $who = $P1 ? $il : $full;
         $s = trim("$who est baptisé$e " . trim(bio_when($bapt['date_text'], $bapt['year']) . ' ' . bio_place($bapt)));
         $wt = $o['witnesses'] ? $witnessText($bapt) : '';
-        $P1[] = $lk($bapt) . $s . ($wt ? " ; sont présents $wt" : '') . $cite($srcOf($bapt)) . '.';
+        $P1[] = ($x = $mine('bapt', $bapt, ['witnesses' => $wt, 'he' => $P1 ? ($f ? 'elle' : 'il') : $full])) !== null ? $lk($bapt) . $citeIn($x, $cite($srcOf($bapt)))
+            : $lk($bapt) . $s . ($wt ? " ; sont présents $wt" : '') . $cite($srcOf($bapt)) . '.';
     } elseif ($bapt && !$P1) {
         $P1[] = $lk($bapt) . "$full est baptisé$e " . trim(bio_when($bapt['date_text'], $bapt['year']) . ' ' . bio_place($bapt)) . '.';
     }
@@ -280,7 +292,8 @@ function bio_write(array $F, array $o): array
             $s = $again . $first . " $verb" . ($spName ?: '') . ' ' . trim("$when $where");
             if ($age && $age[1]) { $s .= ", à {$age[0]} ans"; }
             $wt = $o['witnesses'] && !$short ? $witnessText($marr) : '';
-            $P3[] = $lk($marr) . trim($s) . ($wt ? " ; les témoins sont $wt" : '') . $cite($srcOf($marr)) . '.';
+            $x = $spName !== '' ? $mine('marr', $marr, ['spouse' => $spName, 'age' => $age && $age[1] ? (string) $age[0] : '', 'witnesses' => $wt]) : null;
+            $P3[] = $x !== null ? $lk($marr) . $citeIn($again . $x, $cite($srcOf($marr))) : $lk($marr) . trim($s) . ($wt ? " ; les témoins sont $wt" : '') . $cite($srcOf($marr)) . '.';
         } elseif ($spName) {
             $P3[] = $again . "$first " . ($marr ? "épouse $spName" : "a pour conjoint" . ($sp && ($sp['gender'] ?? '') === 'female' ? 'e' : '') . " $spName") . '.';
         }
@@ -304,6 +317,7 @@ function bio_write(array $F, array $o): array
         foreach (array_slice($homes, 0, $long ? 12 : 4) as $ev) {
             $where = bio_place($ev); if ($where === '' || $where === $last) { continue; }
             $when = bio_when($ev['date_text'], $ev['year']);
+            if (($x = $mine('resi', $ev)) !== null) { $P4[] = $lk($ev) . $citeIn($x, $cite($srcOf($ev))); $last = $where; continue; }
             $P4[] = $lk($ev) . ($when ? bio_cap($when) . ', ' : '') . "$first " . ($last ? 's’installe' : 'habite') . " $where" . (trim((string) $ev['address']) !== '' && $long ? ', ' . trim((string) $ev['address']) : '') . $cite($srcOf($ev)) . '.';
             $last = $where;
         }
@@ -322,11 +336,14 @@ function bio_write(array $F, array $o): array
                 $P4[] = 'On ' . ($f ? 'la' : 'le') . ' retrouve aux recensements de ' . bio_join($years) . '.';
             }
         }
-        if ($long) {
+        if ($long || $own) {
             $skip = ['BIRT', 'CHR', 'BAPM', 'DEAT', 'BURI', 'CREM', 'OCCU', 'RESI', 'CENS'];
             foreach ($F['events'] as $ev) {
                 $tag = strtoupper((string) $ev['tag']); $lab = mb_strtolower(trim((string) $ev['type_label']));
                 if (in_array($tag, $skip, true) || preg_match('/^(profession|métier|metier|domicile|résidence|residence|recensement)/u', $lab)) { continue; }
+                // ✍️ une phrase à toi pour ce type d'événement : il entre aussi dans le récit normal
+                if (($x = $mine('type:' . (int) ($ev['event_type_id'] ?? 0), $ev)) !== null) { $P4[] = $lk($ev) . $citeIn($x, $cite($srcOf($ev))); continue; }
+                if (!$long) { continue; }
                 $when = bio_when($ev['date_text'], $ev['year']); $where = bio_place($ev); $desc = trim((string) ($ev['description'] ?: $ev['title']));
                 if ($when === '' && $where === '' && $desc === '') { continue; }
                 $P4[] = $lk($ev) . bio_cap(trim(($lab !== '' ? $lab : 'événement') . ' ' . trim("$when $where"))) . ($desc !== '' && mb_strtolower($desc) !== $lab ? ' : ' . rtrim($desc, '.') : '') . $cite($srcOf($ev)) . '.';
@@ -344,7 +361,7 @@ function bio_write(array $F, array $o): array
         $s = "$first $verb " . trim(bio_when($death['date_text'], $death['year']) . ' ' . bio_place($death));
         if ($age) { $s .= $age[1] ? ", à {$age[0]} ans" : ($long || $o['length'] === 'normal' ? ", vers {$age[0]} ans" : ''); }
         if ($long && trim((string) $death['cause']) !== '') { $s .= ' (cause notée : ' . mb_strtolower(trim((string) $death['cause'])) . ')'; }
-        $P5[] = $lk($death) . trim($s) . $cite($srcOf($death)) . '.';
+        $P5[] = ($x = $mine('death', $death, ['age' => $age && $age[1] ? (string) $age[0] : ''])) !== null ? $lk($death) . $citeIn($x, $cite($srcOf($death))) : $lk($death) . trim($s) . $cite($srcOf($death)) . '.';
     } elseif (($p['living_status'] ?? '') === 'living' && $bD && !$short) {
         $now = [(int) date('Y'), (int) date('n'), (int) date('j'), false];
         $age = bio_age($bD, $now);
@@ -352,7 +369,7 @@ function bio_write(array $F, array $o): array
     }
     if ($buri && !$short && ($buri['place_name'] || trim((string) $buri['date_text']) !== '')) {
         $kind = strtoupper((string) $buri['tag']) === 'CREM' ? 'incinéré' : 'inhumé';
-        $P5[] = $lk($buri) . ($P5 ? $il : $first) . " est $kind$e " . trim(bio_when($buri['date_text'], $buri['year']) . ' ' . bio_place($buri)) . $cite($srcOf($buri)) . '.';
+        $P5[] = ($x = $mine('buri', $buri, ['he' => $P5 ? mb_strtolower($il) : $first])) !== null ? $lk($buri) . $citeIn($x, $cite($srcOf($buri))) : $lk($buri) . ($P5 ? $il : $first) . " est $kind$e " . trim(bio_when($buri['date_text'], $buri['year']) . ' ' . bio_place($buri)) . $cite($srcOf($buri)) . '.';
     }
     if ($o['sources'] !== 'none' && $F['sources']['person'] && !$short) {
         $c = $cite($F['sources']['person']);
@@ -371,6 +388,14 @@ function bio_write(array $F, array $o): array
 
 function bio_generate(PDO $pdo, int $id, array $options = []): array
 {
+    // 🌐 une autre langue que le français : le générateur de lib/biographie_langues.php (le ton « pour un enfant » et les chapitres restent en français)
+    $lang = function_exists('biol_lang') ? biol_lang($options['lang'] ?? 'fr') : 'fr';
+    if ($lang !== 'fr') { return biol_write(bio_facts($pdo, $id), $options, $lang, biol_own($pdo, $lang)); }
+    if (function_exists('biol_own')) { $F = bio_facts($pdo, $id); $F['own'] = biol_own($pdo, 'fr'); }
+    if (isset($F)) {
+        if (is_file(__DIR__ . '/idees36_a.php')) { require_once __DIR__ . '/idees36_a.php'; return i36a_bio_generate($pdo, $id, $F, $options); }
+        return bio_write($F, $options);
+    }
     // 🧒 le ton « pour un enfant » et 📚 les chapitres d'une vie (lib/idees36_a.php) : la fiche, le livre de famille, la mise en page en profitent
     if (is_file(__DIR__ . '/idees36_a.php')) { require_once __DIR__ . '/idees36_a.php'; return i36a_bio_generate($pdo, $id, bio_facts($pdo, $id), $options); }
     return bio_write(bio_facts($pdo, $id), $options);
@@ -388,7 +413,7 @@ function bio_get(PDO $pdo, int $id, array $q = []): array
     if ($id <= 0) { throw new RuntimeException('Fiche introuvable.'); }
     $row = bio_row($pdo, $id);
     $saved = $row ? (json_decode((string) $row['options_json'], true) ?: []) : [];
-    $o = bio_options(array_intersect_key($q, array_flip(['length', 'tone', 'jobs', 'witnesses', 'census', 'sources'])) + $saved);
+    $o = bio_options(array_intersect_key($q, array_flip(['length', 'tone', 'jobs', 'witnesses', 'census', 'sources', 'lang'])) + $saved);
     $gen = bio_generate($pdo, $id, $o);
     $own = $row && trim((string) $row['text']) !== '' ? (string) $row['text'] : '';
     if ($own !== '' && function_exists('private_events_masked') && private_events_masked()) { $own = bio_strip_private($own); } // 🔒 en consultation
@@ -522,4 +547,5 @@ function recits_schema(PDO $pdo): void
     )");
 }
 
-require_once __DIR__ . '/biographie_journee.php'; // ⏳ « Une journée dans la vie de… » : un mode de ce générateur
+require_once __DIR__ . '/biographie_journee.php';
+require_once __DIR__ . '/biographie_langues.php'; // ✍️ phrases du récit à choisir, 🌐 récit dans d'autres langues // ⏳ « Une journée dans la vie de… » : un mode de ce générateur

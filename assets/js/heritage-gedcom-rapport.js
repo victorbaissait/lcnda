@@ -16,7 +16,7 @@
     const num = n => (window.LCNDA_I18N?.fmtNumber ? window.LCNDA_I18N.fmtNumber(Number(n) || 0) : String(Number(n) || 0));
     const notice = (kind, html) => (UI()?.notice ? UI().notice(kind, html) : `<p class="muted">${html}</p>`);
     const KINDS = {lost: ['⛔', 'Perdu'], privacy: ['🔒', 'Masqué (confidentialité)'], choice: ['⚙️', 'Laissé de côté (tes réglages)'], info: ['ℹ️', 'À savoir']};
-    const CATS = {record: 'Enregistrement non repris', lost: 'Non repris', info: 'Information technique, non reprise'};
+    const CATS = {record: 'Enregistrement non repris', lost: 'Non repris', info: 'Information technique, non reprise', kept: 'Gardé tel quel, rendu à l’export GEDCOM'};
 
     /** télécharge un texte en .txt */
     function saveText(text, name) {
@@ -50,7 +50,7 @@ ${lost}
 
     function formParams(form) {
         const p = {gedcom_version: form.elements.gedcom_version.value, include_living: form.elements.include_living.checked ? '1' : '0', include_media: form.elements.include_media.checked ? '1' : '0',
-            include_notes: form.elements.include_notes.checked ? '1' : '0', include_transcriptions: form.elements.include_transcriptions?.checked === false ? '0' : '1', include_sources: form.elements.include_sources.checked ? '1' : '0',
+            include_notes: form.elements.include_notes.checked ? '1' : '0', include_transcriptions: form.elements.include_transcriptions?.checked === false ? '0' : '1', vendor_raw: form.elements.vendor_raw?.checked === false ? '0' : '1', include_sources: form.elements.include_sources.checked ? '1' : '0',
             share: form.elements.share.checked ? '1' : '0', rel_skip: form.elements.share.checked && form.dataset.relSkip === '1' ? '1' : '0',
             health: form.elements.include_health?.checked && !form.querySelector('[data-sante-export]')?.hidden ? '1' : '0', ...(form._critParams?.() || {})}; // « ＋ Ajouter un critère » (heritage-echanges.js)
         // 🔒 mode confidentialité (même réglage que le téléchargement, lu sur la page)
@@ -91,12 +91,12 @@ ${lost}
     // ─── rapport d'import ───
     function importHtml(rep) {
         const diffs = (rep.rows || []).filter(x => !x.ok).length;
-        const lost = (rep.ignored || []).filter(g => g.category !== 'info');
+        const lost = (rep.ignored || []).filter(g => g.category !== 'info' && g.category !== 'kept');
         const head = !diffs && !lost.length
             ? notice('ok', esc(i18n('Tout a été repris : les nombres du fichier et de LCNDA sont les mêmes.')))
             : notice('warn', esc(i18n('À regarder : {d} écart(s) de nombres, {n} balise(s) non reprise(s).', {d: diffs, n: lost.reduce((s, g) => s + g.count, 0)})));
         const rows = (rep.rows || []).filter(x => x.file || x.imported).map(x => `<tr${x.ok ? '' : ' class="gr-bad"'}><th scope="row">${esc(x.label)}</th><td>${num(x.file)}</td><td>${num(x.imported)}</td><td>${x.ok ? '✓' : '⚠'}${x.why ? ` <span class="muted">${esc(x.why)}</span>` : ''}</td></tr>`).join('');
-        const ign = (rep.ignored || []).map(g => `<li class="gr-k-${g.category === 'info' ? 'info' : 'lost'}"><span class="gr-kind">${g.category === 'info' ? 'ℹ️' : '⛔'} ${esc(i18n(CATS[g.category] || g.category))}</span> <code data-i18n-off>${esc(g.path)}</code> : <b>${num(g.count)}</b>${g.lines?.length ? ` — ${esc(g.lines.length > 1 ? i18n('lignes {list}', {list: g.lines.join(', ')}) : i18n('ligne {n}', {n: g.lines[0]}))}${g.count > g.lines.length ? '…' : ''}` : ''}${g.example ? ` <span class="muted" data-i18n-off>« ${esc(g.example)} »</span>` : ''}</li>`).join('');
+        const ign = (rep.ignored || []).map(g => `<li class="gr-k-${g.category === 'info' || g.category === 'kept' ? 'info' : 'lost'}"><span class="gr-kind">${g.category === 'kept' ? '🔁' : g.category === 'info' ? 'ℹ️' : '⛔'} ${esc(i18n(CATS[g.category] || g.category))}</span> <code data-i18n-off>${esc(g.path)}</code> : <b>${num(g.count)}</b>${g.lines?.length ? ` — ${esc(g.lines.length > 1 ? i18n('lignes {list}', {list: g.lines.join(', ')}) : i18n('ligne {n}', {n: g.lines[0]}))}${g.count > g.lines.length ? '…' : ''}` : ''}${g.example ? ` <span class="muted" data-i18n-off>« ${esc(g.example)} »</span>` : ''}</li>`).join('');
         return `${head}
 <h4>${esc(i18n('Ce qui s’est bien passé'))}</h4>
 <div class="gr-scroll"><table class="gr-table"><thead><tr><th scope="col">${esc(i18n('Sorte'))}</th><th scope="col">${esc(i18n('Dans le fichier'))}</th><th scope="col">${esc(i18n('Repris'))}</th><th scope="col"><span class="sr-only">${esc(i18n('État'))}</span></th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -109,7 +109,7 @@ ${ign ? `<ul class="gr-list">${ign}</ul>` : `<p class="muted">${esc(i18n('Rien :
     ext.gedcomImportReport = (slot, st, name) => {
         const rep = st?.report;
         if (!slot || !rep || !Array.isArray(rep.rows)) return;
-        const lost = (rep.ignored || []).some(g => g.category !== 'info') || rep.rows.some(x => !x.ok);
+        const lost = (rep.ignored || []).some(g => g.category !== 'info' && g.category !== 'kept') || rep.rows.some(x => !x.ok);
         slot.innerHTML = `<details class="gr-report"${lost ? ' open' : ''}><summary>🔎 ${esc(i18n('Rapport de l’import (GEDCOM {v})', {v: rep.version || ''}))}</summary>${importHtml(rep)}</details>`;
         slot.querySelector('[data-gr-txt]')?.addEventListener('click', () => saveText(rep.text || '', `rapport-import-${String(name || 'gedcom').replace(/[^\p{L}\p{N}._-]+/gu, '_').replace(/\.[^.]+$/, '')}-${stamp()}.txt`));
     };

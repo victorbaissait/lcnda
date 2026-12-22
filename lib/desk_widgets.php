@@ -7,6 +7,9 @@ declare(strict_types=1);
  * retenue, au démarrage de l'ordinateur si on le coche) sur GET api.php?action=desk_widget_page&kind=… ; dans un navigateur,
  * GET api.php?action=desk_widget_file&kind=… donne un fichier .html autonome (données figées, à ouvrir d'un double-clic).
  * Interface : assets/js/heritage-desk-widgets.js. Électron : electron/desk-widgets.js.
+ * Les AUTRES widgets du tableau de bord (et les widgets à soi) ne passent pas par ici : dans l'application de bureau, leur fenêtre
+ * charge l'application elle-même dans la vue « un seul widget, lecture seule » (index.php?view={"module":"dashboard","desk":{…}},
+ * assets/js/heritage-desk-view.js) ; dans un navigateur, ils ne se téléchargent pas en fichier (l'interface le dit).
  *
  * Sortes : today (🎂 Ce jour-là : anniversaires du jour et des 7 jours qui viennent, et ce qui s'est passé ce jour-là),
  * ancestor (🌳 un ancêtre, un nouveau chaque jour), photo (📷 photo du jour), countdown (⏳ compte à rebours vers une date).

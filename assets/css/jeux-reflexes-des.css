@@ -1,0 +1,129 @@
+/* LCNDA — 🎯 Jeux de réflexes (📦 Les cartons qui tombent, ✉️ Le serpent du facteur, 🧱 Le mur de briques : app-jeu-reflexes.js)
+ * et 🎲 dés (Les dés menteurs, 📦 Ferme la boîte : app-jeu-des3.js) ; ⚪ jacquet (écran du backgammon) ; ⚪ go 19 × 19 (zoom).
+ * Les dés et la table verte sont ceux du 421 (.jpy-die de jeux-plateau.css, .jpq de jeux-plateau2.css). Ici, seulement ce qui change.
+ * Bords noirs nets, coins carrés, ombre bleue décalée ; mode sombre ; rien ne déborde à 390 px. */
+
+/* ── la préparation : radios empilées « ✓ avantage · ✗ inconvénient », réglages avancés ── */
+.jrx-radios { display: grid; gap: 6px; margin: 8px 0 12px; min-width: 0; }
+.jrx-rlab { font-weight: 800; }
+.jrx-radios label { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; border: 2px solid #000; background: #fff; color: #111; cursor: pointer; min-width: 0; }
+.jrx-radios label:has(input:checked) { box-shadow: 4px 4px 0 #2a7de1; background: #eef4ff; }
+.jrx-radios input { margin-top: 3px; flex: none; }
+.jrx-radios span { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.jrx-pc { color: #444; font-size: 12.5px; }
+.jrx-adv { margin-top: 10px; border: 2px solid #000; padding: 6px 10px; background: #fafafa; color: #111; }
+.jrx-adv > summary { cursor: pointer; font-weight: 700; }
+.jrx-adv-in { padding-top: 6px; }
+.jrx-photo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 10px; min-width: 0; }
+.jrx-photo > span { overflow-wrap: anywhere; min-width: 0; }
+
+/* ── le temps réel : l'aire de jeu, les gros boutons ── */
+.jrx-stage { display: flex; gap: 12px; align-items: flex-start; justify-content: center; flex-wrap: wrap; min-width: 0; }
+.jrx-stage.is-col { flex-direction: column; align-items: center; }
+.jrx-cv { display: block; border: 3px solid #000; box-shadow: 6px 6px 0 #2a7de1; touch-action: none; max-width: 100%; background: #2b2118; }
+.jrx-cv:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.jrx-side { display: grid; gap: 8px; align-content: start; }
+.jrx-box { border: 2px solid #000; background: #f4ead2; color: #3a2a16; padding: 4px 6px; display: grid; justify-items: center; }
+.jrx-box small { font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.jrx-box canvas { width: 72px; height: 56px; }
+.jrx-stats { margin: 0; display: grid; grid-template-columns: auto auto; gap: 2px 10px; font-size: 14px; }
+.jrx-stats dt { font-weight: 700; }
+.jrx-stats dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 800; text-align: right; }
+.jrx-pad { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+.jrx-b { min-width: 54px; min-height: 54px; font-size: 24px; font-weight: 800; border: 3px solid #000; background: #fff; color: #111; box-shadow: 4px 4px 0 #2a7de1; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; display: inline-grid; place-items: center; padding: 0 8px; }
+.jrx-b:active, .jrx-b.is-down { transform: translate(3px, 3px); box-shadow: 1px 1px 0 #2a7de1; background: #eef4ff; }
+.jrx-b:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.jrx-b:disabled { opacity: .45; cursor: default; box-shadow: none; }
+.jrx-b.is-wide { min-width: 120px; font-size: 18px; }
+.jrx-pads { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; }
+.jrx-dpad { display: grid; grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(3, 50px); gap: 4px; margin-top: 12px; }
+.jrx-dpad .jrx-b { min-width: 0; min-height: 0; width: 100%; height: 100%; border-color: var(--pc, #000); }
+.jrx-dpad .is-up { grid-area: 1 / 2; } .jrx-dpad .is-left { grid-area: 2 / 1; } .jrx-dpad .is-right { grid-area: 2 / 3; } .jrx-dpad .is-down { grid-area: 3 / 2; }
+.jrx-word { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; margin: 0 0 8px; font: 800 20px/1.2 system-ui, sans-serif; letter-spacing: .04em; max-width: 100%; }
+.jrx-word span { min-width: 18px; text-align: center; border-bottom: 3px solid transparent; color: #888; }
+.jrx-word span.is-got { color: #198754; }
+.jrx-word span.is-next { color: #b42318; border-bottom-color: #b42318; }
+.jrx-who { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 4px; }
+.jrx-who i, .jrx-cn i { display: inline-block; width: 12px; height: 12px; background: var(--pc); border: 1px solid #000; margin-right: 6px; vertical-align: -1px; }
+.jrx-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; }
+
+/* ── 🎲 les dés menteurs ── */
+.jrx-table { min-width: 0; }
+.jrx-cups { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 6px; }
+.jrx-cup { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; border: 2px solid #000; background: #fff; color: #111; padding: 6px 8px; min-width: 0; }
+.jrx-cup.is-on { box-shadow: 4px 4px 0 #2a7de1; }
+.jrx-cup.is-loser { background: #fde2e1; }
+.jrx-cup.is-out { opacity: .55; }
+.jrx-cn { font-weight: 700; overflow-wrap: anywhere; min-width: 0; display: inline-flex; align-items: center; gap: 2px; }
+.jrx-dice { display: flex; flex-wrap: wrap; gap: 4px; }
+.jrx-die.jpy-die { width: 34px; height: 34px; min-width: 0; padding: 0; cursor: default; }
+.jrx-die.is-hit { outline: 3px solid #198754; outline-offset: 1px; }
+.jrx-hid { display: inline-flex; gap: 4px; }
+.jrx-hid i { display: block; width: 26px; height: 26px; background: #5b3a1e; border: 2px solid #000; border-radius: 0 0 8px 8px; }
+.jrx-last { margin: 0 0 8px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.jrx-last .jpq-mini svg { width: 24px; height: 24px; }
+.jrx-bid { border: 2px solid #000; background: #fffbea; color: #111; padding: 8px; display: grid; gap: 8px; }
+.jrx-q { display: flex; align-items: center; gap: 10px; font-size: 26px; }
+.jrx-q b { min-width: 2ch; text-align: center; }
+.jrx-q .jrx-b { min-width: 46px; min-height: 46px; font-size: 22px; }
+.jrx-faces { display: flex; flex-wrap: wrap; gap: 6px; }
+.jrx-face { width: 48px; height: 48px; padding: 2px; border: 2px solid #000; background: #fff; cursor: pointer; }
+.jrx-face svg { width: 100%; height: 100%; }
+.jrx-face svg rect { fill: #fff; stroke: #111; stroke-width: 4; } .jrx-face svg circle { fill: #111; }
+.jrx-face.is-active { box-shadow: 4px 4px 0 #2a7de1; background: #dbeafe; }
+.jrx-face:disabled { opacity: .35; cursor: default; }
+.jrx-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.jrx-hist { margin: 6px 0; padding-left: 20px; font-size: 13px; max-height: 180px; overflow: auto; }
+
+/* ── 📦 ferme la boîte ── */
+.jrx-box-wood { background: #8a5a2b; border: 3px solid #000; padding: 10px 8px; box-shadow: 6px 6px 0 #2a7de1; margin-bottom: 12px; }
+.jrx-tiles { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+.jrx-tile { width: 42px; height: 58px; border: 2px solid #000; background: #f4ead2; color: #111; font: 800 22px/1 system-ui, sans-serif; cursor: pointer; display: grid; place-items: center; }
+.jrx-tile:disabled { cursor: default; }
+.jrx-tile.is-sel { background: #ffd54a; transform: translateY(-3px); box-shadow: 0 3px 0 #000; }
+.jrx-tile.is-hint { outline: 3px solid #198754; outline-offset: 1px; }
+.jrx-tile.is-down { background: #4a2f16; color: #a07a46; height: 22px; align-self: end; font-size: 13px; }
+.jrx-tile:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+
+/* ── ⚪ le jacquet (écran du backgammon) : pas de barre, pas de prise ── */
+.jpb-jacquet .jpb-bar .jpb-stack { visibility: hidden; }
+
+/* ── ⚪ le go 19 × 19 sur un petit écran ── */
+.jgo-zoombar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.jgo-scroll { max-width: 100%; }
+.jgo-scroll.is-zoom { overflow: auto; max-height: min(78vh, 680px); border: 2px solid #000; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.jgo-scroll.is-zoom .jgo-board { margin: 0; }
+.jgo-pt.is-pending::after { content: ""; width: 86%; height: 86%; border-radius: 50%; background: rgba(29, 78, 216, .45); box-shadow: 0 0 0 2px #1d4ed8; }
+
+/* ── le mode sombre ── */
+:root[data-theme="dark"] .jrx-radios label, :root[data-theme="dark"] .jrx-cup, :root[data-theme="dark"] .jrx-b, :root[data-theme="dark"] .jrx-face { background: #1b1b1b; color: #eee; border-color: #bbb; }
+:root[data-theme="dark"] .jrx-radios label:has(input:checked), :root[data-theme="dark"] .jrx-face.is-active { background: #1e2a44; }
+:root[data-theme="dark"] .jrx-pc { color: #bbb; }
+:root[data-theme="dark"] .jrx-adv, :root[data-theme="dark"] .jrx-bid { background: #222; color: #eee; border-color: #bbb; }
+:root[data-theme="dark"] .jrx-cup.is-loser { background: #4a1d1a; }
+:root[data-theme="dark"] .jrx-face svg rect { fill: #f4f1ea; }
+:root[data-theme="dark"] .jrx-cv { border-color: #bbb; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .jrx-radios label, :root:not([data-theme="light"]) .jrx-cup, :root:not([data-theme="light"]) .jrx-b, :root:not([data-theme="light"]) .jrx-face { background: #1b1b1b; color: #eee; border-color: #bbb; }
+    :root:not([data-theme="light"]) .jrx-radios label:has(input:checked), :root:not([data-theme="light"]) .jrx-face.is-active { background: #1e2a44; }
+    :root:not([data-theme="light"]) .jrx-pc { color: #bbb; }
+    :root:not([data-theme="light"]) .jrx-adv, :root:not([data-theme="light"]) .jrx-bid { background: #222; color: #eee; border-color: #bbb; }
+    :root:not([data-theme="light"]) .jrx-cup.is-loser { background: #4a1d1a; }
+    :root:not([data-theme="light"]) .jrx-face svg rect { fill: #f4f1ea; }
+    :root:not([data-theme="light"]) .jrx-cv { border-color: #bbb; }
+}
+
+/* ── téléphone ── */
+@media (max-width: 560px) {
+    .jrx-cv { box-shadow: 4px 4px 0 #2a7de1; }
+    .jrx-side { grid-auto-flow: column; align-items: start; }
+    .jrx-pad { gap: 6px; }
+    .jrx-b { min-width: 50px; min-height: 52px; }
+    .jrx-dpad { grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(3, 48px); }
+    .jrx-tile { width: 32px; height: 50px; font-size: 18px; }
+    .jrx-tile.is-down { height: 20px; font-size: 11px; }
+    .jrx-face { width: 42px; height: 42px; }
+    .jrx-die.jpy-die { width: 28px; height: 28px; }
+    .jrx-hid i { width: 20px; height: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .jrx-b:active, .jrx-b.is-down, .jrx-tile.is-sel { transform: none; } }

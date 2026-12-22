@@ -62,6 +62,11 @@ function dn1_base(PDO $pdo, bool $share): array
             $health[$p][mb_strtolower($l)] = mb_substr($l, 0, 60);
         }
     }
+    // 👶 enfant sans vie (lib/saisie_manques.php) : un symbole plus petit sur le génogramme
+    $still = [];
+    if (function_exists('manq_type_ids') && ($sbT = manq_type_ids($pdo)['stillbirth'] ?? [])) {
+        foreach ($pdo->query('SELECT DISTINCT person_id FROM events WHERE person_id IS NOT NULL AND event_type_id IN (' . implode(',', array_map('intval', $sbT)) . ')') as $r) { $still[(int) $r['person_id']] = true; }
+    }
     $people = []; $ids = [];
     foreach ($lives as $id => $p) {
         if (count($people) >= DN1_MAX_PEOPLE) { break; }
@@ -74,6 +79,7 @@ function dn1_base(PDO $pdo, bool $share): array
             $row['by'] = $p['b'][0] ?? null; $row['bd'] = $p['b'] && $p['b'][2] > 0 ? dmo_iso($p['b']) : '';
             $row['dy'] = $p['d'][0] ?? null; $row['dd'] = $p['d'] && $p['d'][2] > 0 ? dmo_iso($p['d']) : '';
             $row['occ'] = $occ[$id] ?? ''; $row['bp'] = (int) $p['bp']; $row['dp'] = (int) $p['dp']; $row['sg'] = $signed[$id] ?? null;
+            if (isset($still[$id])) { $row['sb'] = 1; }
             if ($healthOn && !$living && $h === '' && !empty($health[$id])) { $row['hl'] = array_values(array_slice($health[$id], 0, 4)); }
         } elseif ($h === 'private') { $row['s'] = ''; }
         $people[] = $row; $ids[$id] = true;

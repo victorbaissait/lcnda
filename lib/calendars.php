@@ -211,6 +211,7 @@ function my_agenda(PDO $pdo): array
     $safe(function () use ($pdo, $add) { foreach ($pdo->query("SELECT i.id, i.title, i.reminder_due_at, i.reminder_done, i.investigation_id, v.title AS inv FROM investigation_items i JOIN investigations v ON v.id=i.investigation_id WHERE i.reminder_mode<>'none'") as $r) {
         $add(['src' => 'investigation', 'id' => (int) $r['id'], 'title' => (string) $r['title'], 'start' => cal_iso($r['reminder_due_at']), 'end' => '', 'sub' => (string) $r['inv'], 'done' => (bool) $r['reminder_done'], 'ref' => (int) $r['investigation_id']]); } });
     $safe(function () use ($pdo, $add) { require_once __DIR__ . '/liens_outils2.php'; foreach (lio2_agenda_items($pdo) as $e) { $e['start'] = cal_iso($e['start']); $add($e); } }); // 🏛 les demandes d'archives avec une date « pour le » (lib/liens_outils2.php)
+    $safe(function () use ($pdo, $add) { require_once __DIR__ . '/suivi_soins.php'; foreach (ss_agenda_items($pdo) as $e) { $add($e); } }); // 🎂 les anniversaires des animaux en vie (lib/suivi_soins.php)
     usort($out, static fn($a, $b) => [$a['start'], $a['title']] <=> [$b['start'], $b['title']]);
     $projects = [];
     $safe(function () use ($pdo, &$projects) { $projects = $pdo->query('SELECT id, title FROM atelier_projects ORDER BY title COLLATE NOCASE')->fetchAll(); });

@@ -109,6 +109,8 @@
     const GENS = [MORE.map(m => m[0]), (X2()?.MORE || []).map(m => m[0])].filter(g => g.length >= 4);
     MORE.push(...(X2()?.MORE || []));
     MORE.push(['annonces', '📣', 'Mes annonces', 'Les annonces préparées et « Où l’ai-je publiée ? »', '12', 'organize']); // 📣 après GENS : pas une « fournée »
+    const XP = () => ext.enqBlocsPlus || []; // 🧩 des blocs en plus venus d'autres fichiers (heritage-fiche-widgets.js : « 🧩 Widgets »), chargés avant : après GENS, pas une « fournée »
+    XP().forEach(x => MORE.push(...(x.MORE || [])));
     const LIB_SECTIONS = [['person', 'Sur la personne'], ['search', 'Pour chercher'], ['organize', 'Pour s’organiser'], ['conclude', 'Pour conclure']];
     BUILTIN.push(...MORE.map(m => m.slice(0, 5)));
     const BKEYS = BUILTIN.map(b => b[0]);
@@ -701,6 +703,7 @@
     /** le corps d'un bloc en plus (sync : à remplir ; les automatiques reçoivent leurs données) */
     function moreBody(key, e, ctx, o, auto = null) {
         const x2 = X2()?.body?.(key, e, ctx, o, auto, host2()); if (x2 != null) return x2;
+        for (const x of XP()) { const h = x.body?.(key, e, ctx, o, auto); if (h != null) return h; }
         const data = ctx.data, person = auto?.person, name = person?.name || ctx.inv?.person_name || '';
         switch (key) {
             case 'deadlines': return deadlinesHtml(e, data, o);
@@ -1562,6 +1565,7 @@
     function bind(page, ctx) {
         const id = cur.id, ro = kiosk(), e = () => E();
         try { X2()?.bind?.(page, ctx, host2()); } catch (error) { console.error(error); }
+        XP().forEach(x => { try { x.bind?.(page, ctx); } catch (error) { console.error(error); } });
         try { X3()?.bind?.(page, H3()); } catch (error) { console.error(error); }
         page.addEventListener('click', async ev => {
             const t = ev.target.closest('button, [data-enq-org]'); if (!t || !page.contains(t)) return;

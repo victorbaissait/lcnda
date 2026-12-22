@@ -175,7 +175,7 @@ echo json_encode($ids + ['fam' => $fam, 'label' => $lab, 'md' => $md]);`], {cwd:
             await setWidgets(['stats']);
             await p.click('[data-widget-type="stats"] [data-dash-more]'); await p.waitForSelector('.ui-actmenu');
             const a = await p.$$eval('.ui-actmenu .ui-actmenu-i b', l => l.map(x => x.textContent));
-            assert.deepStrictEqual(a, ['Régler', 'Dupliquer', 'Exporter ce widget (PDF)', 'Cadre…', 'Cadre de tous les widgets de la page…', 'Supprimer']); // 🖌 « Cadre… » : heritage-cadres.js
+            assert.deepStrictEqual(a, ['Régler', 'Dupliquer', 'Exporter ce widget (PDF)', 'Cadre…', 'Cadre de tous les widgets de la page…', 'Mettre sur le bureau', 'Supprimer']); // 🖌 « Cadre… » : heritage-cadres.js ; 🪟 « Mettre sur le bureau » : heritage-desk-widgets.js (avant le séparateur)
             await p.click('.ui-actmenu .ui-actmenu-i:has-text("Dupliquer")');
             await p.waitForFunction(() => document.querySelectorAll('[data-widget-type="stats"]').length === 2);
             await p.keyboard.press('Escape');

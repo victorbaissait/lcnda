@@ -67,6 +67,8 @@ function gedcom_report_loss_label(string $code): array
         'date_phrase7' => ['info', i18n_t('Dates simplifiées pour GEDCOM 7 (le texte exact suit dans PHRASE)')],
         'calendar_ext' => ['info', i18n_t('Dates d’un autre calendrier (hébreu, musulman…) : gardées pour LCNDA (_CAL), en clair pour les autres')],
         'media_files_outside' => ['info', i18n_t('Fichiers des médias : le .ged ne contient que leur nom (le paquet GedZip, lui, les contient)')],
+        'vendor_raw_off' => ['choice', i18n_t('Données propres aux autres logiciels non rendues (case « Rendre les données propres aux autres logiciels » décochée)')],
+        'vendor_raw_geneanet' => ['choice', i18n_t('Données propres aux autres logiciels non rendues (fichier pour Geneanet ou Ancestry)')],
         'lcnda_ext' => ['info', i18n_t('Blocs de données propres à LCNDA (_LCNDA) : relus par LCNDA, ignorés par les autres logiciels')],
         default => ['lost', $code],
     };
@@ -312,6 +314,9 @@ function gedcom_unhandled(array $records, string $content, string $producer): ar
         foreach ($nodes as $node) {
             $my = $idx++;
             $what = gedcom_report_classify($path, $node, $producer);
+            // 🔁 gardé entier par l'import (lib/gedcom_brut.php) et rendu à l'export : ni perdu, ni à signaler comme tel
+            if (function_exists('gedraw_collect') && !in_array($node->tag, GEDRAW_SKIP, true) && ($what === 'record' && $node->xref || (in_array($what, ['lost', 'info'], true) && count($path) === 1 && in_array($path[0], ['INDI', 'FAM', 'SOUR'], true))
+                || ($what === 'all' && count($path) === 1 && $path[0] === 'INDI' && ($node->tag[0] ?? '') === '_' && gedcom_report_classify($path, $node, '') === 'lost'))) { $what = 'kept'; }
             if ($what === 'ok') { $walk($node->children, [...$path, $node->tag]); continue; }
             $idx += $size($node->children);
             if ($what === 'all') { continue; }
@@ -339,7 +344,7 @@ function gedcom_unhandled(array $records, string $content, string $producer): ar
             $node++;
         }
     }
-    $order = ['record' => 0, 'lost' => 1, 'info' => 2];
+    $order = ['record' => 0, 'lost' => 1, 'info' => 2, 'kept' => 3];
     $out = array_values($groups);
     usort($out, static fn($a, $b) => [$order[$a['category']] ?? 9, -$a['count'], $a['path']] <=> [$order[$b['category']] ?? 9, -$b['count'], $b['path']]);
     return $out;
@@ -362,7 +367,7 @@ function gedcom_import_report(string $content, array $records, array $stats): ar
         $rows[] = ['kind' => $k, 'label' => gedcom_report_kind_label($k), 'file' => $file[$k], 'imported' => $imported[$k], 'ok' => $same, 'why' => $why];
     }
     $ignored = gedcom_unhandled($records, $content, (string) ($stats['producer'] ?? ''));
-    $lostTags = 0; foreach ($ignored as $g) { if ($g['category'] !== 'info') { $lostTags += $g['count']; } }
+    $lostTags = 0; foreach ($ignored as $g) { if (!in_array($g['category'], ['info', 'kept'], true)) { $lostTags += $g['count']; } }
     if ((int) ($stats['media_missing'] ?? 0) > 0) { $ignored[] = ['path' => 'OBJE › FILE', 'category' => 'lost', 'count' => (int) $stats['media_missing'], 'lines' => [], 'example' => i18n_t('fichier du média introuvable')]; }
     $out = ['kind' => 'import', 'version' => $version, 'rows' => $rows, 'differences' => $diffs, 'ignored' => $ignored, 'ignored_count' => $lostTags];
     $out['text'] = gedcom_report_text($out);
@@ -488,7 +493,7 @@ function gedcom_export_report(PDO $pdo, ?string $keepPath = null): array
         $rows[] = ['kind' => $k, 'label' => gedcom_report_kind_label($k), 'base' => (int) ($base[$k] ?? 0), 'written' => $w, 'file' => $file[$k] ?? 0, 'reread' => $reread[$k] ?? 0, 'ok' => $ok];
     }
     // ce que LCNDA a écrit et que LCNDA ne relit pas : ne devrait jamais arriver (contrôle de l'aller-retour)
-    $unread = array_values(array_filter($report['ignored'] ?? [], static fn($g) => $g['category'] !== 'info'));
+    $unread = array_values(array_filter($report['ignored'] ?? [], static fn($g) => !in_array($g['category'], ['info', 'kept'], true)));
     $problems += count($unread) + count($structure);
     return [
         'ok' => true, 'kind' => 'export', 'version' => $version === '7' ? '7.0' : '5.5.1', 'size' => $size,
@@ -548,7 +553,7 @@ function gedcom_report_text(array $r): string
     } else {
         $o[] = '== ' . i18n_t('Ce qui n’a pas été repris') . ' ==';
         if (!($r['ignored'] ?? [])) { $o[] = i18n_t('Rien : toutes les balises du fichier ont été lues.'); }
-        $cat = ['record' => i18n_t('Enregistrement non repris'), 'lost' => i18n_t('Non repris'), 'info' => i18n_t('Information technique, non reprise')];
+        $cat = ['record' => i18n_t('Enregistrement non repris'), 'lost' => i18n_t('Non repris'), 'info' => i18n_t('Information technique, non reprise'), 'kept' => i18n_t('Gardé tel quel, rendu à l’export GEDCOM')];
         foreach ($r['ignored'] ?? [] as $g) {
             $o[] = '- [' . ($cat[$g['category']] ?? $g['category']) . '] ' . $g['path'] . ' : ' . $g['count']
                 . ($g['lines'] ? ' — ' . (count($g['lines']) > 1 ? i18n_t('lignes {list}', ['list' => implode(', ', $g['lines'])]) : i18n_t('ligne {n}', ['n' => $g['lines'][0]])) . ($g['count'] > count($g['lines']) ? '…' : '') : '')

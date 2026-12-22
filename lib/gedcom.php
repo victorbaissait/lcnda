@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/gedcom_brut.php'; // 🔁 aller-retour : les structures des autres logiciels gardées entières et rendues à l'export
+
 /**
  * Import et export GEDCOM (5.5.1 et 7).
  *
@@ -550,6 +552,10 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
     $includeTr = $sink !== null ? !empty($sink['transcriptions'] ?? true) : export_option_enabled('include_transcriptions', true); // 📄 « Transcriptions des documents » (cochée)
     $includeSources = export_option_enabled('include_sources', true);
     $includeMedia = export_option_enabled('include_media', true);
+    // 🔁 « Rendre les données propres aux autres logiciels » (cochée) : les structures gardées à l'import (lib/gedcom_brut.php)
+    $rawAll = function_exists('gedraw_load') ? gedraw_load($pdo) : null;
+    $raw = $rawAll && !$geneanet && export_option_enabled('vendor_raw', true) ? $rawAll : null;
+    if ($rawAll && !$raw) { $lose($geneanet ? 'vendor_raw_geneanet' : 'vendor_raw_off', count($rawAll['record']) + array_sum(array_map(static fn($k) => array_sum(array_map('count', $rawAll[$k])), ['person', 'family', 'source']))); }
 
     // une très grosse base (100 000 fiches, 300 000 événements) dépasse le réglage habituel de 1 Go : un peu de marge pour l'export
     if (function_exists('memory_for_persons')) { memory_for_persons($pdo, 3); } elseif (function_exists('memory_at_least')) { memory_at_least(2048); }
@@ -601,6 +607,11 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
     }
     $hiddenFamily = [];
     foreach ($families as $f) { if (isset($hidden[(int) ($f['partner1_id'] ?? 0)]) || isset($hidden[(int) ($f['partner2_id'] ?? 0)])) { $hiddenFamily[(int) $f['id']] = true; } }
+    // 🔁 rien d'une fiche masquée ou retirée (même pas le nom de ses balises dans l'en-tête GEDCOM 7)
+    if ($raw) {
+        $raw['person'] = array_filter($raw['person'], static fn($k) => isset($visible[$k]) && !isset($hidden[$k]), ARRAY_FILTER_USE_KEY);
+        $raw['family'] = array_diff_key($raw['family'], $hiddenFamily);
+    }
     // 🐘 Les événements ne sont plus tous gardés en mémoire (200 000 fiches = 700 000 événements : plus de 2 Go, export en
     // erreur) : seulement à qui appartient chaque événement (deux nombres), puis leurs colonnes lues par paquets de fiches /
     // de familles au moment de les écrire (même ordre qu'avant pour chaque fiche : date, année, numéro).
@@ -641,6 +652,7 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
         foreach ($pdo->query('SELECT entity_type,entity_id,title,body FROM notes ORDER BY id') as $n) {
             $body = trim((string) $n['body']); $title = trim((string) $n['title']);
             if (($body === '' && $title === '') || $secret((string) $n['entity_type'], (int) $n['entity_id'])) { continue; }
+            if ($raw && str_starts_with($title, 'Données propres à ') && isset($raw[(string) $n['entity_type']][(int) $n['entity_id']])) { continue; } // 🔁 rendues telles quelles plus bas
             // une note posée ailleurs que sur une fiche, une famille, un événement, une source ou un média : pas de place dans un GEDCOM
             if (!in_array((string) $n['entity_type'], ['person', 'family', 'event', 'source', 'media'], true)) { $lose('notes_other', 1, (string) $n['entity_type'] . ($title !== '' ? ' — ' . $title : '')); continue; }
             // le titre reste lisible par les autres logiciels (1re ligne) et LCNDA le relit à part (_TITL)
@@ -779,7 +791,10 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
         };
     };
     $placeSeen = [];
-    $writeEvent = static function (array $e, string $scope) use ($line, $text, $writeDate, $writeNotes, $writeCitations, $writeMedia, $writeLabels, $includeNotes, $version, $geneanet, $ancestry, $share, $witnesses, $role7, $lcnda, $lose, &$tally, &$placeSeen): void {
+    // 🪆 lieux emboîtés (lib/lieux_emboites.php) : un lieu-dit écrit seul, dans une commune à la date de l'événement → PLAC complet
+    if (!function_exists('lemb_export_index') && is_file(__DIR__ . '/lieux_emboites.php')) { require_once __DIR__ . '/lieux_emboites.php'; }
+    $embIx = function_exists('lemb_export_index') ? lemb_export_index($pdo) : null;
+    $writeEvent = static function (array $e, string $scope) use ($line, $text, $writeDate, $writeNotes, $writeCitations, $writeMedia, $writeLabels, $includeNotes, $version, $geneanet, $ancestry, $share, $witnesses, $role7, $lcnda, $lose, &$tally, &$placeSeen, $pdo, &$embIx): void {
         $tag = strtoupper(trim((string) ($e['gedcom_tag'] ?? '')));
         $standard = $scope === 'person' ? array_merge(GEDCOM_PERSON_EVENT_TAGS, GEDCOM_PERSON_ATTRIBUTE_TAGS) : GEDCOM_FAMILY_EVENT_TAGS;
         $isAttribute = in_array($tag, GEDCOM_PERSON_ATTRIBUTE_TAGS, true);
@@ -793,6 +808,8 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
             $line(1, $tag, $isAttribute ? $title : '');
             if (!$isAttribute && $title !== '') { $line(2, '_TITL', $title); }
             if (in_array($tag, ['FACT', 'IDNO'], true)) { $line(2, 'TYPE', (string) ($e['type_label'] ?: 'Fait')); } // TYPE obligatoire
+            // 👶 enfant sans vie (DEAT) et 💧 ondoiement (CHR) : la balise standard, que tous les logiciels lisent, et le TYPE qui précise (lib/saisie_manques.php)
+            elseif (in_array($tag, ['DEAT', 'CHR', 'BAPM', 'BIRT'], true) && function_exists('manq_kind_of') && manq_kind_of((string) ($e['type_label'] ?? '')) !== '') { $line(2, 'TYPE', (string) $e['type_label']); }
         }
         $calendar = (string) ($e['date_calendar'] ?? 'gregorian');
         $date = trim((string) ($e['date_text'] ?? '')) !== '' ? gedcom_date_out((string) $e['date_text'], $calendar, $version) : (string) ($e['year'] ?? '');
@@ -802,6 +819,7 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
             if (!in_array($calendar, ['', 'gregorian', 'julian', 'republican'], true)) { $line(3, '_CAL', $calendar); $lose('calendar_ext', 1, (string) $e['date_text']); }
         }
         $parts = gedcom_place_parts($e);
+        if ($embIx && ($embParts = lemb_gedcom_parts($pdo, $embIx, $e))) { $parts = $embParts; }
         $plac = $ancestry ? echanges_ancestry_place($parts) : ($geneanet ? echanges_geneanet_place($parts, $e) : gedcom_place_value($parts));
         if ($plac !== '') {
             $line(2, 'PLAC', $plac);
@@ -859,6 +877,13 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
     if ($version === '7') {
         $line(1, 'SCHMA');
         foreach (GEDCOM_LCNDA_TAGS as $t) { $line(2, 'TAG', $t . ' https://github.com/victorbaissait/lcnda#gedcom-' . strtolower(substr($t, 1))); }
+        // 🔁 les balises « _XXX » d'un autre logiciel rendues telles quelles : déclarées aussi (leur sens reste celui de ce logiciel)
+        if ($raw) {
+            $rawTags = [];
+            foreach (['person', 'family', 'source'] as $k) { foreach ($raw[$k] as $ls) { foreach ($ls as $l) { preg_match_all('/^\d+ (?:@[^@]+@ )?(_[A-Za-z0-9_]+)/m', $l, $mm); foreach ($mm[1] as $t) { $rawTags[strtoupper($t)] = true; } } } }
+            foreach ($raw['record'] as $l) { preg_match_all('/^\d+ (?:@[^@]+@ )?(_[A-Za-z0-9_]+)/m', $l, $mm); foreach ($mm[1] as $t) { $rawTags[strtoupper($t)] = true; } }
+            foreach (array_keys($rawTags) as $t) { if (!in_array($t, GEDCOM_LCNDA_TAGS, true)) { $line(2, 'TAG', $t . ' https://github.com/victorbaissait/lcnda#gedcom-autre-logiciel-' . strtolower(substr($t, 1))); } }
+        }
     }
     // la personne de départ (Sosa 1) : « 1 _ROOT @I…@ », comme Family Historian ; relue à l'import (aller-retour)
     $rootId = (int) $pdo->query('SELECT id FROM persons ORDER BY is_start DESC, id LIMIT 1')->fetchColumn();
@@ -876,6 +901,19 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
         $line($level + 2, 'TIME', $m[4] . ':' . $m[5] . ':' . $m[6]);
     };
     unset($eventPerson, $eventFamily, $exported);
+    // 🔁 un renvoi d'une structure gardée : vers ce qui est dans le fichier, sinon null (la ligne est retirée)
+    $rawFam = null;
+    $rawOk = static function (string $k, int $id) use (&$rawFam, $visible, $hidden, $hiddenFamily, $families, $childrenByFamily, $sources, $media, $raw, $geneanet): ?string {
+        if ($k === 'I') { return isset($visible[$id]) && !isset($hidden[$id]) ? '@I' . $id . '@' : null; }
+        if ($k === 'F') {
+            if ($rawFam === null) { $rawFam = []; foreach ($families as $f) { $fi = (int) $f['id']; foreach ([(int) ($f['partner1_id'] ?? 0), (int) ($f['partner2_id'] ?? 0), ...array_keys($childrenByFamily[$fi] ?? [])] as $x) { if (isset($visible[$x])) { $rawFam[$fi] = true; break; } } } }
+            return isset($rawFam[$id]) && !isset($hiddenFamily[$id]) ? '@F' . $id . '@' : null;
+        }
+        if ($k === 'S') { return isset($sources[$id]) ? '@S' . $id . '@' : null; }
+        if ($k === 'M') { return !$geneanet && isset($media[$id]) ? '@M' . $id . '@' : null; }
+        if ($k === 'R') { return isset($raw['record'][$id]) ? '@X' . $id . '@' : null; }
+        return null;
+    };
     $eventsByPerson = []; $chunkEnd = -1;
     foreach ($persons as $pi => $p) {
         $pid = (int) $p['id'];
@@ -1031,6 +1069,7 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
         $writeLabels(1, 'person:' . $pid);
         // ce que la norme n'a pas (statut vivant/décédé, taille, yeux, « Mort pour la France »…) : _LCNDA, relu par LCNDA
         $lcnda(1, $p, GEDCOM_LCNDA_PERSON_FIELDS);
+        foreach ($raw['person'][$pid] ?? [] as $rl) { gedraw_write($out, 1, $rl, $rawOk, $version); $tally['vendor_raw'] = ($tally['vendor_raw'] ?? 0) + 1; } // 🔁
         $writeChan(1, $p['updated_at'] ?? '');
     }
 
@@ -1065,6 +1104,7 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
         $writeCitations(1, 'family:' . $fid);
         $writeMedia(1, 'family:' . $fid);
         $writeLabels(1, 'family:' . $fid);
+        if (!isset($hiddenFamily[$fid])) { foreach ($raw['family'][$fid] ?? [] as $rl) { gedraw_write($out, 1, $rl, $rawOk, $version); $tally['vendor_raw'] = ($tally['vendor_raw'] ?? 0) + 1; } } // 🔁
         $writeUid(1, $f['uid'] ?? '');
     }
 
@@ -1086,6 +1126,7 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
         $writeNotes(1, 'source:' . $sid);
         $writeMedia(1, 'source:' . $sid);
         $lcnda(1, $s, GEDCOM_LCNDA_SOURCE_FIELDS);
+        foreach ($raw['source'][$sid] ?? [] as $rl) { gedraw_write($out, 1, $rl, $rawOk, $version); $tally['vendor_raw'] = ($tally['vendor_raw'] ?? 0) + 1; } // 🔁
         $writeUid(1, $s['uid'] ?? '');
     }
     foreach ($repos as $r) {
@@ -1122,6 +1163,7 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
             elseif ($mediaPrefix === '') { $lose('media_files_outside', 1); }
         }
     }
+    foreach ($raw['record'] ?? [] as $rid => $rl) { gedraw_write($out, 0, $rl, $rawOk, $version, '@X' . $rid . '@'); $tally['vendor_raw'] = ($tally['vendor_raw'] ?? 0) + 1; } // 🔁 enregistrements inconnus (« 0 @X1@ _PLAC »)
     if ($version !== '7') { $line(0, '@U1@', 'SUBM'); $line(1, 'NAME', 'LCNDA'); }
     $line(0, 'TRLR');
     if ($sink !== null) {
@@ -1659,7 +1701,9 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
         $type = ($t = gedimport_child($c, 'TYPE')) ? trim($textOf($t)) : '';
         // types écrits en anglais par Gramps, Ancestry, MyHeritage (« Military Service », « Degree »…) : en français
         if ($type !== '' && function_exists('gramps_event_labels')) { $type = gramps_event_labels()[$type] ?? (gramps_event_labels()[ucwords(strtolower($type))] ?? $type); }
-        $typeId = gedcom_event_type_id($pdo, $typeCache, $scope, $c->tag, in_array($c->tag, ['EVEN', 'FACT'], true) || !in_array($c->tag, array_merge(GEDCOM_PERSON_EVENT_TAGS, GEDCOM_PERSON_ATTRIBUTE_TAGS, GEDCOM_FAMILY_EVENT_TAGS), true) ? $type : ''); // FACT : son TYPE est son nom (« Couleur préférée »)
+        // 👶 enfant sans vie, 💧 ondoiement : BIRT / DEAT / CHR / BAPM / EVEN avec un TYPE qui le dit (ou _STILLBORN) → le type prêt à l'emploi (lib/saisie_manques.php)
+        $manqLabel = $scope === 'person' && function_exists('manq_import_label') ? manq_import_label($c->tag, $type, (bool) gedimport_child($c, '_STILLBORN')) : '';
+        $typeId = $manqLabel !== '' ? manq_ensure_type($pdo, $manqLabel === MANQ_TYPES['stillbirth'][1] ? 'stillbirth' : 'ondoiement') : gedcom_event_type_id($pdo, $typeCache, $scope, $c->tag, in_array($c->tag, ['EVEN', 'FACT'], true) || !in_array($c->tag, array_merge(GEDCOM_PERSON_EVENT_TAGS, GEDCOM_PERSON_ATTRIBUTE_TAGS, GEDCOM_FAMILY_EVENT_TAGS), true) ? $type : ''); // FACT : son TYPE est son nom (« Couleur préférée »)
         $dateNode = gedimport_child($c, 'DATE');
         $dateRaw = $dateNode ? trim($dateNode->value) : '';
         $date = gedcom_date_to_text($dateRaw);
@@ -1915,6 +1959,8 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
     }
     gedimport_rebuild_search($pdo);
     // 🔎 « Ce qui s'est bien passé » / « Ce qui n'a pas été repris » (lib/gedcom_rapport.php)
+    // 🔁 ce que l'import ne lit pas, gardé entier pour être rendu à l'export (lib/gedcom_brut.php)
+    try { gedraw_collect($pdo, $records, ['I' => $personMap, 'F' => $familyMap, 'S' => $sourceMap, 'M' => $mediaMap], (string) ($stats['producer'] ?? ''), $stats); } catch (Throwable) {}
     try { $stats['report'] = gedcom_import_report($content, $records, $stats); } catch (Throwable) {}
     return ['format' => 'gedcom'] + $stats;
 }

@@ -156,7 +156,7 @@
         {k: 'echecs', label: '♟️ Échecs', min: 2, max: 2, age: 8, t: 45}, {k: 'dames', label: '⛀ Dames', min: 2, max: 2, age: 7, t: 30}, {k: 'backgammon', label: '🟤 Backgammon', min: 2, max: 2, age: 8, t: 30},
         {k: 'awale', label: '🌰 Awalé', min: 2, max: 2, age: 7, t: 20}, {k: 'moulin', label: '🔳 Jeu du moulin', min: 2, max: 2, age: 7, t: 15}, {k: 'naval', label: '⚓ Bataille navale', min: 2, max: 2, age: 7, t: 20},
         {k: 'reversi', label: '⚫ Reversi', min: 2, max: 2, age: 7, t: 20}, {k: 'nim', label: '🔥 Nim et Marienbad (allumettes)', min: 2, max: 2, age: 7, t: 10},
-        {k: 'sudoku', label: '🧮 Sudoku', min: 1, max: 1, age: 9, t: 20}, {k: 'patience', label: '🂠 Patiences (jeux de cartes)', min: 1, max: 1, age: 8, t: 15}, {k: 'mahjong', label: '🀄 Le mahjong des ancêtres', min: 1, max: 1, age: 8, t: 15},
+        {k: 'sudoku', label: '🧮 Sudoku', min: 1, max: 1, age: 9, t: 20}, {k: 'patience', label: '🂠 Patiences (jeux de cartes)', min: 1, max: 1, age: 8, t: 15}, {k: 'mahjong', label: '🀄 Le mahjong des ancêtres', min: 1, max: 1, age: 8, t: 15}, {k: 'troistuiles', label: '🀄 Jeu des trois tuiles', min: 1, max: 1, age: 6, t: 10},
         {k: 'puzzle', label: '🧩 Puzzle', min: 1, max: 4, age: 4, t: 30, fam: 1}, {k: 'laby', label: '🌀 Labyrinthe', min: 1, max: 1, age: 5, t: 10}];
     I36.GAMES = GAMES;
     const FAMOK = k => (window.LCNDA_JEUX_FAMILLE?.KEYS || []).includes(k);

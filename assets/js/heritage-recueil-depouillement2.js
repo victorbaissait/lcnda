@@ -200,6 +200,7 @@
                 <button type="button" class="button small secondary" data-rcdp2-streets>🗺 ${esc(T('Les rues'))}</button>
                 ${ro() ? '' : `<button type="button" class="button small secondary" data-rcdp2-cite>❝ ${esc(T('Citer sur les fiches reliées'))}</button>
                 <button type="button" class="button small secondary" data-rcdp2-csv>⤓ ${esc(T('CSV pour un cercle'))}</button>
+                ${ext.releveNimegue ? `<button type="button" class="button small secondary" data-rcdp2-nim title="${esc(T('Le format des relevés des cercles (ExpoActes)'))}">⤓ Nimègue v3</button>` : ''}
                 <button type="button" class="button small secondary" data-rcdp2-colis>📦 ${esc(T('Mettre dans un colis'))}</button>`}
             </div>
             ${sk.length ? `<div class="rcdp2-skip" role="status"><b>⚠ ${esc(T('Vues sans rien de relevé entre deux vues relevées :'))}</b><ul class="rcdp-ul">${sk.map(x => `<li data-rcdp2-sk="${esc(x.page)}"><button type="button" class="link-button" data-open-depouillement="${row.id}" data-depouillement-page="${esc(x.page)}">${esc(T('{v} : rien de relevé, oubli ?', {v: vueOf(x.vue, x.page)}))} ↗</button>${ro() ? '' : ` <button type="button" class="rcdp-x" data-rcdp2-skok="${esc(x.page)}" title="${esc(T('C’est normal : ne plus le signaler'))}" aria-label="${esc(T('C’est normal : ne plus le signaler'))}">✕</button>`}</li>`).join('')}</ul></div>` : ''}</div>`;
@@ -207,6 +208,7 @@
         host.querySelector('[data-rcdp2-streets]').addEventListener('click', () => streetsDialog({id: row.id}, o.title || ''));
         host.querySelector('[data-rcdp2-cite]')?.addEventListener('click', () => citeDialog(row, o.reload));
         host.querySelector('[data-rcdp2-csv]')?.addEventListener('click', () => csvDialog(row));
+        host.querySelector('[data-rcdp2-nim]')?.addEventListener('click', () => ext.releveNimegue?.dialog(row)); // 📤 heritage-releves-nimegue.js
         host.querySelector('[data-rcdp2-colis]')?.addEventListener('click', () => colisDialog(row.id));
         host.querySelectorAll('[data-rcdp2-skok]').forEach(b => b.addEventListener('click', async () => {
             const page = b.dataset.rcdp2Skok;

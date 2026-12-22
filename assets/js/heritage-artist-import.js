@@ -17,7 +17,9 @@
     const sleep = ms => new Promise(r => setTimeout(r, ms));
     const readJ = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && typeof v === 'object' ? v : d; } catch (_) { return d; } };
     const writeJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
-    const KEYS = 'genealogie-artist-keys', keys = () => readJ(KEYS, {});
+    // 🔑 les jetons Discogs et TMDb sont dans « 🔑 Mes clés » (heritage-mes-cles.js, chiffrés côté serveur) : la page n'en a plus
+    // aucune copie, elle envoie un jeton vide et le serveur ajoute le bon (lib/artist_catalog.php → mes_cles_get)
+    const keys = () => ({discogs: '', tmdb: ''}), hasKey = s => !!ext.mesCles?.has?.(s);
     const yearOf = v => (String(v || '').match(/\b(1[0-9]{3}|20[0-9]{2})\b/) || [])[1] || '';
     const msDur = ms => ms ? U.hms(Math.round(ms / 1000)) : '';
     const sameKey = it => `${it.kind}|${String(it.data?.title || it.title || '').toLowerCase().replace(/\W+/g, '')}|${yearOf(it.data?.year || it.data?.date || it.data?.released || it.year)}`;
@@ -67,13 +69,7 @@
     }
     ART.discogsItem = discogsItem;
 
-    ART.editKeys = () => { const toastX = toast;
-            const k = keys();
-            ext.openDialog({eyebrow: 'IMPORTS', title: '🔑 Clés personnelles', submitLabel: 'Enregistrer', body: `<p class="muted">Facultatives. Elles restent dans ce navigateur et ne servent qu’aux imports.</p>
-                <label>Jeton Discogs (pour chercher par nom ; sans lui, colle l’adresse d’une page Discogs)<input name="discogs" value="${esc(k.discogs || '')}" autocomplete="off" placeholder="discogs.com → Paramètres → Développeurs → Générer un jeton"></label>
-                <label>Clé TMDb (filmographies avec affiches)<input name="tmdb" value="${esc(k.tmdb || '')}" autocomplete="off" placeholder="themoviedb.org → Paramètres → API (clé v3, 32 caractères)"></label>`,
-                onSubmit: f => { writeJ(KEYS, {discogs: f.elements.discogs.value.trim(), tmdb: f.elements.tmdb.value.trim()}); toast('Clés enregistrées.'); }});
-    };
+    ART.editKeys = () => { if (ext.mesCles?.open) ext.mesCles.open({focus: 'discogs'}); else toast(i18n('« 🔑 Mes clés » n’est pas chargé.'), 'error'); }; // 🔑 un seul endroit pour les clés
 
     ART.openImport = (C, kind0) => {
         STORE = C.store; const pid = C.pid; let tab = kind0;
@@ -150,7 +146,7 @@
                 else { const r = (await remote({source: 'wikidata', what: 'films', id: qid})).items; candList(res, filmsFromWd(r), 'Filmographie de Wikidata (identifiants IMDb compris).'); }
             }),
             imdb: async (val, res) => { const nm = (val.match(/\b(nm\d{5,10})\b/) || [])[1]; if (!nm) throw new Error('Il faut l’adresse de la personne sur IMDb (…/name/nm…).'); await SEARCH.wd(nm, res); },
-            tmdb: async (val, res) => { const key = keys().tmdb; if (!key) throw new Error('Il faut la clé TMDb (bouton 🔑 Clés). Sans clé : « Wikidata ».');
+            tmdb: async (val, res) => { const key = keys().tmdb; if (!hasKey('tmdb')) throw new Error(i18n('Il faut la clé TMDb (🔑 Mes clés). Sans clé : « Wikidata ».'));
                 const nm = (val.match(/\b(nm\d{5,10})\b/) || [])[1]; let people;
                 if (nm) { const j = await remote({source: 'tmdb', what: 'find', id: nm, key}); people = j.person_results || []; } else people = (await remote({source: 'tmdb', what: 'search', q: val, key})).results || [];
                 const go = async p => { const j = await remote({source: 'tmdb', what: 'credits', id: String(p.id), key}), map = new Map();

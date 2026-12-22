@@ -449,6 +449,8 @@ class PhpServer extends EventEmitter {
       GENEALOGY_BOOT_ID: this.bootId,
       GENEALOGY_GATE_SECRET: this.gateSecret,
     };
+    if (o.keyringKey) env.LCNDA_KEYRING_KEY = o.keyringKey; // 🔑 Mes clés (lib/mes_cles.php) : seulement pour PHP
+    else delete env.LCNDA_KEYRING_KEY;
     if (o.cacheAssets) env.GENEALOGY_ASSET_CACHE = '1'; // lib/i18n.php : le dictionnaire de la langue est lu à part (gardé par la fenêtre)
     else delete env.GENEALOGY_ASSET_CACHE;
     // 🔐 portes de test (horloge avancée, nom d'ordinateur imposé) : jamais transmises au PHP de l'app installée

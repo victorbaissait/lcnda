@@ -306,6 +306,8 @@ function releves_import(PDO $pdo, array $d): array
         foreach ($a['people'] as $pi => $p) {
             $insPerson->execute([$digest, $ids[$pi] ?? null, $p['first'], $p['last'], $p['age'], $p['origin'], $p['job'], $p['label'], $extra . ($p['born'] !== '' ? ' · né(e) ' . $p['born'] : ''), $p['note'], $a['page'], $actKey]);
         }
+        // 📤 ce que la ligne du dépouillement ne garde pas (code INSEE, date républicaine, observations, sexe…) : pour rendre le relevé au cercle (lib/releves_nimegue.php)
+        if (function_exists('rn_meta_put')) { rn_meta_put($pdo, $digest, $actKey, $a); }
     }
     $range = static fn(string $t, int $from): array => [$from, (int) $pdo->query("SELECT COALESCE(MAX(id),0) FROM $t")->fetchColumn()];
     $undo = import_receipt_save($pdo, 'tree', $before, ['label' => $label, 'releves' => ['digests' => $newDigests, 'lines' => $range('archive_digest_transcription_lines', $lines0), 'people' => $range('archive_digest_people', $people0)]]);

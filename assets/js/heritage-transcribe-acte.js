@@ -181,6 +181,7 @@
             // 📑 toutes les pages : la case ▤ « Relier les lignes à l'image » se choisit avant ; chaque page est lue l'une après l'autre dans l'Atelier
             if (ready && o.all) { const out = box.querySelector('[data-txa-out]'); out.innerHTML = '<div class="h-txa-cmp2 is-one" hidden></div>'; o.onCompare?.(out); }
             srvName(box);
+            ext.iaEnLigne?.deep?.(box, o); // 🤖 un choix de plus quand l'IA en ligne est allumée (assets/js/heritage-ia-en-ligne.js) ; sinon rien
         }
         const prog = (on, pct, txt, stoppable = false) => { const p = box.querySelector('[data-txa-prog]'); if (!p) return; p.hidden = !on; p.querySelector('i').style.width = `${Math.max(0, Math.min(100, pct))}%`; p.querySelector('[data-txa-progtxt]').textContent = txt || '';
             const sb = p.querySelector('[data-txa-stop]'); if (sb) { sb.hidden = !(on && stoppable); if (!on) sb.disabled = false; } };

@@ -38,13 +38,15 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
         page.on('pageerror', e => errs.push(e.message));
         await page.goto(base + '#dashboard', {waitUntil: 'load'});
         await page.waitForFunction(() => window.LCNDA_EXT?.tabsPlus && window.LCNDA_EXT?.shortcuts?.chooseTargets && window.LCNDA_APP?.orderedMenuKeys && document.querySelector('.main-nav > .nav-add-tab'), null, {timeout: 30000});
+        // l'ancienne fenêtre (groupes 1 · 2 · 3) : une base neuve aurait la nouvelle fenêtre rangée (tests/test-onglets-plus3.js)
+        await page.evaluate(() => localStorage.setItem('genealogie-onglets-fenetre', 'old'));
         const dlg = page.locator('dialog[open]:has([data-tp-cat])');
         const navKeys = () => page.$$eval('.main-nav > .nav-item', bs => bs.filter(b => b.style.display !== 'none').map(b => b.dataset.board || b.dataset.module));
         const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('genealogie-menu-order') || '[]'));
         const openPlus = async () => { await page.click('.main-nav > .nav-add-tab'); await page.waitForSelector('dialog[open] [data-tp-cat]'); };
         const closeAll = async () => { for (let i = 0; i < 4 && await page.$('dialog[open]'); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); } };
 
-        await t('2 · « ＋ Une autre liste… » : n’importe quelle liste (Recensements) devient un onglet au bout du menu', async () => {
+        await t('2 · « ＋ Une autre liste… » : n’importe quelle liste (Métiers ; Recensements est maintenant une carte du catalogue) devient un onglet au bout du menu', async () => {
             await openPlus();
             const before = await dlg.locator('[data-tp-group="2"] [data-tp-card], [data-tp-group="2"] [data-tp-own-card]').count();
             await dlg.locator('[data-tp-more="list"]').click();
@@ -55,9 +57,9 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             assert.ok(n > 30, 'toutes les listes de l’app : ' + n);
             const targets = await ch.locator('.h-sc-catrow').evaluateAll(rs => rs.length);
             assert.ok(targets > 0);
-            await ch.locator('[data-sc-qslot] input').fill('recensement');
+            await ch.locator('[data-sc-qslot] input').fill('métiers');
             await page.waitForTimeout(300);
-            const row = ch.locator('.h-sc-catrow', {hasText: /Recensements?$/}).first();
+            const row = ch.locator('.h-sc-catrow', {hasText: /Métiers?$/}).first();
             await (await row.count() ? row : ch.locator('.h-sc-catrow').first()).click();
             await ch.locator('[type=submit]').click();
             await page.waitForTimeout(500);

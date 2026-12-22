@@ -1,0 +1,24 @@
+/* 🧩 Le bloc « Widgets » des fiches et des enquêtes (assets/js/heritage-fiche-widgets.js) */
+.fw-host { container-type: inline-size; min-width: 0; }
+.fw-intro { margin: 0 0 12px; font-size: 13.5px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.fw-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.fw-item { min-width: 0; grid-column: span 6; }
+.fw-item.fw-w-12 { grid-column: 1 / -1; }
+.fw-item.fw-w-9 { grid-column: span 9; }
+.fw-item.fw-w-8 { grid-column: span 8; }
+.fw-item.fw-w-4 { grid-column: span 4; }
+.fw-item.fw-w-3 { grid-column: span 3; }
+.fw-item > .card { margin: 0; max-width: 100%; overflow-wrap: anywhere; }
+.fw-item > .card .card-head { flex-wrap: wrap; }
+.fw-more { margin-left: auto; flex: 0 0 29px; }
+.fw-tools { display: flex; justify-content: flex-end; padding: 6px 8px 0; }
+/* « ＋ Widget » : une case en pointillés */
+.fw-add { display: grid; place-items: center; min-height: 92px; border: 2px dashed var(--muted, #5b6270); background: transparent; padding: 12px; }
+.fw-add .button { min-height: 40px; }
+.fw-note { margin: 8px 0; }
+.fw-set .block-widths { margin: 4px 0 10px; }
+.fw-cfg { margin-top: 10px; display: grid; gap: 8px; min-width: 0; }
+.fw-cfg select { max-width: 100%; }
+@container (max-width: 760px) { .fw-item, .fw-item[class*="fw-w-"] { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .fw-item, .fw-item[class*="fw-w-"] { grid-column: 1 / -1; } }
+@media print { .fw-add, .fw-more, .fw-intro { display: none !important; } }

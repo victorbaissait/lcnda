@@ -121,6 +121,51 @@
     const ADV = C('adv', '⚙️ Réglages avancés ▸', 'check', {def: false, src: false});
     const advd = list => list.map(o => ({...o, when: s => !!s.o?.adv && (!o.when || o.when(s))}));
 
+    /* ═════════ L'allure (maquette docs/design/lignes-de-partage.html, section 1) : deux couleurs, pourcentages, repères, lumières de nuit ═════════ */
+    /** 🎨 une couleur par part (du sud au nord, ou d'ouest en est) : les réglages couleur pc1…pc4 */
+    const PART_DEF = ['#2f6fed', '#e8590c', '#7048e8', '#2b8a3e'];
+    const partCols = (o, K) => Array.from({length: K}, (_, i) => color(o['pc' + (i + 1)], PART_DEF[i]));
+    /** 🧭 les lignes de repère : [clé, axe, valeur, nom] (le méridien de Paris : 2° 20′ 14″ E, la référence de la France jusqu'en 1911) */
+    const REFS = [['refEq', 'lat', 0, 'Équateur'], ['refTrop', 'lat', 23.4362, 'Tropique du Cancer'], ['refTrop', 'lat', -23.4362, 'Tropique du Capricorne'], ['refPol', 'lat', 66.5638, 'Cercle polaire arctique'], ['refPol', 'lat', -66.5638, 'Cercle polaire antarctique'],
+        ['refGreen', 'lon', 0, 'Méridien de Greenwich'], ['refParis', 'lon', 2.3372, 'Méridien de Paris (avant 1911)']];
+    /** les repères qui tombent dans la boîte, avec leur nom (fins, en pointillés) */
+    function refLines(o, pr, box, F, fs, night) {
+        const st = night ? '#6b7489' : '#8d939e', tx = night ? '#aab3c5' : '#555b66', hl = night ? 'rgba(7,11,20,.85)' : 'rgba(255,255,255,.88)', sz = clamp(fs * .68, 8, 11); let out = '<g class="cx11-refs">', n = 0;
+        REFS.forEach(([k, axis, v, name]) => { if (o[k] === false) return; const lo = axis === 'lat' ? box[1] : box[0], hi = axis === 'lat' ? box[3] : box[2]; if (v < lo || v > hi) return;
+            const d = geoLine(pr, box, axis, v); if (!d) return; n++;
+            out += `<g class="cx11-ref" data-cx-ref="${esc(name)}"><path d="${d}" fill="none" stroke="${st}" stroke-width="1" stroke-dasharray="${axis === 'lat' ? '5 4' : '2 4'}"/>`;
+            const [x, y] = axis === 'lat' ? pr.p(box[0] + (box[2] - box[0]) * .02, v) : pr.p(v, box[1] + (box[3] - box[1]) * .9);
+            if (Number.isFinite(x)) out += T(axis === 'lat' ? Math.max(4, x) : x + 3, axis === 'lat' ? y + sz + 2 : Math.max(sz + 2, y), i18n(name), {size: sz, weight: 600, fill: tx, halo: hl});
+            out += '</g>'; });
+        return n ? out + '</g>' : '';
+    }
+    /** 🌃 le fond sombre posé sur la carte (les terres restent devinées dessous) */
+    const nightBg = F => `<rect class="cx11-night" width="${r1(F.w)}" height="${r1(F.h)}" fill="#070b14" fill-opacity=".86"/>`;
+    /** 🌃 des points qui brillent : plus gros où il y a plus d'événements au même lieu (G : lieux réunis, colOf(lieu) → couleur) */
+    function glow(F, G, colOf, k = 1) {
+        const base = clamp(F.w / 520, .9, 2.2) * k, mx = Math.max(1, ...G.map(g => g.w)); let a = '', b = '';
+        G.slice().sort((x, y) => x.w - y.w).forEach(g => { const [x, y] = F.pr.p(g.lon, g.lat); if (!Number.isFinite(x) || x < -4 || y < -4 || x > F.w + 4 || y > F.h + 4) return;
+            const r = base * (1 + 3.2 * Math.sqrt(g.w / mx)), c = colOf(g); a += `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r2(r * 2.6)}" fill="${c}" fill-opacity=".14"/>`; b += `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r2(r)}" fill="${c}" fill-opacity=".95"/>`; });
+        return `<g class="cx11-glow">${a}${b}</g>`;
+    }
+    /** 🔢 la part de chaque bande (entre deux lignes) le long d'un axe : V lignes, PW points pesés */
+    function bandShares(PW, axis, V) { const K = V.length + 1, FX = fracs(PW, axis, V, K), T0 = PW.reduce((t, p) => t + p.w, 0) || 1; return Array.from({length: K}, (_, i) => PW.reduce((t, p) => t + p.w * memb(V, p[axis], i, FX), 0) / T0 * 100); }
+    /** 🔢 les pourcentages au bout de chaque ligne : à droite pour les parallèles (au-dessus : la bande du nord, dessous : celle du sud),
+     *  en bas pour les méridiens ; chaque bande écrite une seule fois */
+    function endPcts(PW, L, pr, box, F, fs, cols, ink, halo, right, bottom) {
+        const K = L.lat.length + 1, sz = clamp(fs * .95, 10, 15), two = K === 2; let out = '<g class="cx11-ends">';
+        const sl = bandShares(PW, 'lat', L.lat), so = bandShares(PW, 'lon', L.lon);
+        L.lat.forEach((v, i) => { const [, y] = pr.p((box[0] + box[2]) / 2, v); if (!Number.isFinite(y)) return; const x = F.w - right - 6;
+            const up = sl[i + 1], dn = sl[i], tUp = two ? i18n('{p} au nord', {p: pct(up)}) : pct(up), tDn = two ? i18n('{p} au sud', {p: pct(dn)}) : pct(dn);
+            out += `<g data-cx-end="lat" data-cx-share="${r1(up)}">${T(x, y - 7, tUp, {anchor: 'end', size: sz, weight: 800, fill: cols ? cols.lat[i + 1] : ink, halo})}</g>`;
+            if (i === 0) out += `<g data-cx-end="lat" data-cx-share="${r1(dn)}">${T(x, y + sz + 4, tDn, {anchor: 'end', size: sz, weight: 800, fill: cols ? cols.lat[0] : ink, halo})}</g>`; });
+        L.lon.forEach((v, i) => { const [x] = pr.p(v, (box[1] + box[3]) / 2); if (!Number.isFinite(x)) return; const y = F.h - bottom - 6;
+            const w = so[i], e = so[i + 1], tW = two ? i18n('{p} à l’ouest', {p: pct(w)}) : pct(w), tE = two ? i18n('{p} à l’est', {p: pct(e)}) : pct(e);
+            if (i === 0) out += `<g data-cx-end="lon" data-cx-share="${r1(w)}">${T(x - 6, y, tW, {anchor: 'end', size: sz, weight: 800, fill: cols ? cols.lon[0] : ink, halo})}</g>`;
+            out += `<g data-cx-end="lon" data-cx-share="${r1(e)}">${T(x + 6, y, tE, {size: sz, weight: 800, fill: cols ? cols.lon[i + 1] : ink, halo})}</g>`; });
+        return out + '</g>';
+    }
+
     /* ═════════════════════════ ➗ Les lignes de partage ═════════════════════════ */
     const PARTS = {half: 2, third: 3, quart: 4};
     const MIN_SPLIT = 6;
@@ -133,31 +178,40 @@
         const {box} = boxFor(spec, all), F = frameFor(spec, W, box); if (F.wait) return F.wait;
         if (P0.length < MIN_SPLIT) return empty2('splitlines', spec, W, fs, i18n('Trop peu de données : {n} pour {when}. Il en faut au moins {min} pour tracer des lignes de partage honnêtes.', {n: pl(P0.length, 'événement situé', 'événements situés'), when: bySc ? siecle(at) : i18n('ce choix'), min: String(MIN_SPLIT)}), box);
         const PW = wOf(P0), L = splitLines(PW, K), pr = F.pr, cLine = color(o.cLine, '#c2185b'), cProf = color(o.cProf, '#1d1d1f'), lw = clamp(F.w / 260, 1.8, 3.4);
-        let svg = `<g data-c2-total="${P0.length}" data-cx-parts="${K}" data-cx-lon="${L.lon.map(v => r2(v * 100) / 100).join(',')}" data-cx-lat="${L.lat.map(v => r2(v * 100) / 100).join(',')}"${bySc ? ` data-cx-at="${at}"` : ''}></g>${F.open}`;
-        // les points : ceux du siècle en couleur, les autres en gris
-        if (o.showPts !== false) { if (bySc) svg += dots(F, all.filter(p => !(p.y !== null && p.y >= at && p.y < at + 100)), '#b5bac4'); svg += dots(F, P0, color(o.ptColor, '#2f6fed'), clamp(F.w / 300, 1.6, 3.2)); }
+        // l'allure : 🌃 lumières de nuit, 🎨 deux couleurs (une par part), 🧭 repères — tout coupé par défaut (les diagrammes enregistrés restent les mêmes)
+        const NIGHT = !!o.night, ink = NIGHT ? '#eef1f6' : '#1d1d1f', halo = NIGHT ? 'rgba(7,11,20,.88)' : 'rgba(255,255,255,.9)', haloLine = NIGHT ? '#070b14' : '#ffffff';
+        const lineCol = NIGHT && !o.cLine ? '#ffffff' : cLine, axisC = o.colAxis === 'lon' ? 'lon' : 'lat', PCOL = partCols(o, K), partOf = p => L[axisC].filter(v => p[axisC] > v).length;
+        let svg = `<g data-c2-total="${P0.length}" data-cx-parts="${K}" data-cx-lon="${L.lon.map(v => r2(v * 100) / 100).join(',')}" data-cx-lat="${L.lat.map(v => r2(v * 100) / 100).join(',')}"${bySc ? ` data-cx-at="${at}"` : ''}${NIGHT ? ' data-cx-night="1"' : ''}${o.twoCol ? ` data-cx-two="${axisC}"` : ''}></g>${F.open}`;
+        if (NIGHT) svg += nightBg(F);
+        if (o.refs) svg += refLines(o, pr, box, F, fs, NIGHT);
+        // les points : ceux du siècle en couleur (une couleur par part avec 🎨), les autres en gris ; 🌃 : des lumières, plus grosses où il y a plus d'événements
+        if (o.showPts !== false) { const others = bySc ? all.filter(p => !(p.y !== null && p.y >= at && p.y < at + 100)) : [], one = NIGHT && !o.ptColor ? '#ffd27a' : color(o.ptColor, '#2f6fed');
+            if (NIGHT) { if (others.length) svg += glow(F, group(others), () => '#5d6680', .6); svg += glow(F, group(P0), g => (o.twoCol ? PCOL[partOf(g)] : one)); }
+            else { if (others.length) svg += dots(F, others, '#b5bac4'); if (o.twoCol) PCOL.forEach((c, i) => { svg += `<g data-cx-part="${i}">${dots(F, P0.filter(p => partOf(p) === i), c, clamp(F.w / 300, 1.6, 3.2))}</g>`; }); else svg += dots(F, P0, one, clamp(F.w / 300, 1.6, 3.2)); } }
         // les autres siècles : leurs lignes du milieu, fines et en pointillés
         if (bySc && o.ghosts !== false) Cs.filter(c => c !== at).forEach(c => { const Q = wOf(all.filter(p => p.y !== null && p.y >= c && p.y < c + 100)); if (Q.length < MIN_SPLIT) return; const M = splitLines(Q, 2), lab = String(Math.floor(c / 100) + 1) + 'e';
-            svg += `<g class="cx11-ghost" data-cx-c="${c}"><path d="${geoLine(pr, box, 'lat', M.lat[0])}" fill="none" stroke="${cLine}" stroke-width="${r2(lw * .5)}" stroke-dasharray="4 4" stroke-opacity=".55"/><path d="${geoLine(pr, box, 'lon', M.lon[0])}" fill="none" stroke="${cLine}" stroke-width="${r2(lw * .5)}" stroke-dasharray="4 4" stroke-opacity=".55"/>`;
-            const [gx, gy] = pr.p(M.lon[0], M.lat[0]); if (Number.isFinite(gx)) svg += T(gx + 4, gy - 6, lab, {size: clamp(fs * .7, 8, 11), weight: 700, fill: cLine, halo: 'rgba(255,255,255,.85)'}); svg += '</g>'; });
+            svg += `<g class="cx11-ghost" data-cx-c="${c}"><path d="${geoLine(pr, box, 'lat', M.lat[0])}" fill="none" stroke="${lineCol}" stroke-width="${r2(lw * .5)}" stroke-dasharray="4 4" stroke-opacity=".55"/><path d="${geoLine(pr, box, 'lon', M.lon[0])}" fill="none" stroke="${lineCol}" stroke-width="${r2(lw * .5)}" stroke-dasharray="4 4" stroke-opacity=".55"/>`;
+            const [gx, gy] = pr.p(M.lon[0], M.lat[0]); if (Number.isFinite(gx)) svg += T(gx + 4, gy - 6, lab, {size: clamp(fs * .7, 8, 11), weight: 700, fill: lineCol, halo}); svg += '</g>'; });
         // 📊 les deux profils, en bordure (bas : d'ouest en est ; droite : du nord au sud)
         const ph = clamp(F.h * .13, 26, 80), pw = clamp(F.w * .11, 24, 80), nb = Math.round(clamp(F.w / 14, 18, 60)), bx = new Array(nb).fill(0), by = new Array(nb).fill(0);
         PW.forEach(p => { const [x, y] = pr.p(p.lon, p.lat); if (!Number.isFinite(x)) return; bx[clamp(Math.floor(x / F.w * nb), 0, nb - 1)] += p.w; by[clamp(Math.floor(y / F.h * nb), 0, nb - 1)] += p.w; });
         if (o.profiles !== false) { const mx = Math.max(1, ...bx, ...by), cw = F.w / nb, ch = F.h / nb; let d1 = '', d2 = '';
             bx.forEach((v, i) => { if (v) { const hh = v / mx * (ph - 4); d1 += `M${r1(i * cw + .5)} ${r1(F.h)}h${r2(cw - 1)}v${r2(-hh)}h${r2(-(cw - 1))}z`; } });
             by.forEach((v, i) => { if (v) { const ww = v / mx * (pw - 4); d2 += `M${r1(F.w)} ${r1(i * ch + .5)}v${r2(ch - 1)}h${r2(-ww)}v${r2(-(ch - 1))}z`; } });
-            svg += `<g class="cx11-prof"><rect x="0" y="${r1(F.h - ph)}" width="${r1(F.w)}" height="${r1(ph)}" fill="#ffffff" fill-opacity=".55"/><rect x="${r1(F.w - pw)}" y="0" width="${r1(pw)}" height="${r1(F.h)}" fill="#ffffff" fill-opacity=".55"/><path d="${d1}${d2}" fill="${cProf}" fill-opacity=".72"/></g>`; }
+            svg += `<g class="cx11-prof"><rect x="0" y="${r1(F.h - ph)}" width="${r1(F.w)}" height="${r1(ph)}" fill="${haloLine}" fill-opacity=".55"/><rect x="${r1(F.w - pw)}" y="0" width="${r1(pw)}" height="${r1(F.h)}" fill="${haloLine}" fill-opacity=".55"/><path d="${d1}${d2}" fill="${NIGHT && !o.cProf ? '#9fb4d8' : cProf}" fill-opacity=".72"/></g>`; }
         // les lignes, d'un bord à l'autre
         const HALF = K === 2, fr = (i, n) => (n === 2 ? '½' : n === 3 ? ['⅓', '⅔'][i] : ['¼', '½', '¾'][i]);
-        L.lat.forEach((v, i) => { const d = geoLine(pr, box, 'lat', v), [, y] = pr.p((box[0] + box[2]) / 2, v); svg += `<g class="cx11-line" data-cx-axis="lat" data-cx-v="${r2(v * 100) / 100}"><path d="${d}" fill="none" stroke="#ffffff" stroke-width="${r2(lw + 2.4)}"/><path d="${d}" fill="none" stroke="${cLine}" stroke-width="${r2(lw)}"/>${Number.isFinite(y) ? T(6, y - lw - clamp(fs * .95, 10, 15), HALF ? `${i18n('½ au nord · ½ au sud')} — ${deg(v)}` : `${fr(i, K)} — ${deg(v)}`, {size: clamp(fs * .8, 9, 13), weight: 700, fill: '#1d1d1f', halo: 'rgba(255,255,255,.9)'}) : ''}</g>`; });
-        L.lon.forEach((v, i) => { const d = geoLine(pr, box, 'lon', v), [x] = pr.p(v, (box[1] + box[3]) / 2); svg += `<g class="cx11-line" data-cx-axis="lon" data-cx-v="${r2(v * 100) / 100}"><path d="${d}" fill="none" stroke="#ffffff" stroke-width="${r2(lw + 2.4)}"/><path d="${d}" fill="none" stroke="${cLine}" stroke-width="${r2(lw)}"/>${Number.isFinite(x) ? T(x + lw + 4, 14 + i * clamp(fs * 1.1, 11, 16), HALF ? `${i18n('½ à l’ouest · ½ à l’est')} — ${deg(v)}` : `${fr(i, K)} — ${deg(v)}`, {size: clamp(fs * .8, 9, 13), weight: 700, fill: '#1d1d1f', halo: 'rgba(255,255,255,.9)', anchor: x > F.w * .6 ? 'end' : 'start'}) : ''}</g>`; });
+        L.lat.forEach((v, i) => { const d = geoLine(pr, box, 'lat', v), [, y] = pr.p((box[0] + box[2]) / 2, v); svg += `<g class="cx11-line" data-cx-axis="lat" data-cx-v="${r2(v * 100) / 100}"><path d="${d}" fill="none" stroke="${haloLine}" stroke-width="${r2(lw + 2.4)}"/><path d="${d}" fill="none" stroke="${lineCol}" stroke-width="${r2(lw)}"/>${Number.isFinite(y) ? T(6, y - lw - clamp(fs * .95, 10, 15), HALF ? `${i18n('½ au nord · ½ au sud')} — ${deg(v)}` : `${fr(i, K)} — ${deg(v)}`, {size: clamp(fs * .8, 9, 13), weight: 700, fill: ink, halo}) : ''}</g>`; });
+        L.lon.forEach((v, i) => { const d = geoLine(pr, box, 'lon', v), [x] = pr.p(v, (box[1] + box[3]) / 2); svg += `<g class="cx11-line" data-cx-axis="lon" data-cx-v="${r2(v * 100) / 100}"><path d="${d}" fill="none" stroke="${haloLine}" stroke-width="${r2(lw + 2.4)}"/><path d="${d}" fill="none" stroke="${lineCol}" stroke-width="${r2(lw)}"/>${Number.isFinite(x) ? T(x + lw + 4, 14 + i * clamp(fs * 1.1, 11, 16), HALF ? `${i18n('½ à l’ouest · ½ à l’est')} — ${deg(v)}` : `${fr(i, K)} — ${deg(v)}`, {size: clamp(fs * .8, 9, 13), weight: 700, fill: ink, halo, anchor: x > F.w * .6 ? 'end' : 'start'}) : ''}</g>`; });
+        // 🔢 les pourcentages au bout de chaque ligne (couleur de la part avec 🎨)
+        if (o.pctEnds) { const cc = o.twoCol ? {lat: axisC === 'lat' ? PCOL : Array(K).fill(ink), lon: axisC === 'lon' ? PCOL : Array(K).fill(ink)} : null; svg += endPcts(PW, L, pr, box, F, fs, cc, ink, halo, o.profiles !== false ? pw : 0, o.profiles !== false ? ph : 0); }
         // en moitiés : la part de chaque coin
         // la part d'une case entre les lignes (un lieu posé sur une ligne : partagé pour que chaque part fasse 1 / k)
         const FX = fracs(PW, 'lon', L.lon, K), FY = fracs(PW, 'lat', L.lat, K);
         const cellShare = (lon, lat) => { const i = L.lon.filter(v => lon > v).length, j = L.lat.filter(v => lat > v).length; let s = 0; PW.forEach(p => { s += p.w * memb(L.lon, p.lon, i, FX) * memb(L.lat, p.lat, j, FY); }); const t = PW.reduce((a, p) => a + p.w, 0) || 1; return {share: s / t * 100, n: s, i, j}; };
         if (HALF) { const [cx, cy] = pr.p(L.lon[0], L.lat[0]); if (Number.isFinite(cx)) [[-1, -1, 'nw'], [1, -1, 'ne'], [-1, 1, 'sw'], [1, 1, 'se']].forEach(([sx, sy, k]) => {
             const lon = L.lon[0] + sx * 1e-6, lat = L.lat[0] - sy * 1e-6, c = cellShare(lon, lat), tx = clamp(cx + sx * clamp(F.w * .12, 30, 90), 20, F.w - pw - 20), ty = clamp(cy + sy * clamp(F.h * .1, 22, 70), 20, F.h - ph - 10);
-            svg += `<g class="cx11-quad" data-cx-q="${k}" data-cx-share="${r1(c.share)}">${T(tx, ty, pct(c.share), {anchor: 'middle', size: clamp(fs * 1.05, 11, 17), weight: 800, fill: '#1d1d1f', halo: 'rgba(255,255,255,.9)'})}</g>`; }); }
+            svg += `<g class="cx11-quad" data-cx-q="${k}" data-cx-share="${r1(c.share)}">${T(tx, ty, pct(c.share), {anchor: 'middle', size: clamp(fs * 1.05, 11, 17), weight: 800, fill: ink, halo})}</g>`; }); }
         svg += F.close + credit(F);
         // la phrase : la ligne, et le lieu le plus près d'elle (lieux de la famille, sinon communes de l'app : rien d'Internet)
         const cands = [...(Array.isArray(spec.famPl) ? spec.famPl.map(p => ({lat: num(p[0]), lon: num(p[1]), name: str(p[2], 80)})) : []), ...group(all).map(g => ({lat: g.lat, lon: g.lon, name: g.name}))].filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lon));
@@ -299,7 +353,7 @@
         const pool = late < .45 ? [5, 6, 7, 5, 6, 0, 1, 8, 2] : late < .75 ? [5, 6, 0, 8, 8, 9, 10, 1, 2, 3, 4] : [10, 10, 11, 10, 8, 11, 4, 0, 12, 5, 9], p = PL[pool[Math.floor(rnd() * pool.length)]];
         out.push({name: p[0], lat: String(p[1]), lon: String(p[2]), dep: p[3], year: String(y), surname: NAMES[Math.floor(rnd() * 4)], side: ['p', 'm'][i % 2]}); } return out; };
     const SAMPLES = {
-        splitlines: () => S0('splitlines', {rows: evSample(5), o: {hbLoupe: false}}),
+        splitlines: () => S0('splitlines', {rows: evSample(5), o: {hbLoupe: false, twoCol: true, pctEnds: true}}),
         shiftmap: () => S0('shiftmap', {rows: evSample(7), o: {a1: 1750, a2: 1800, b1: 1850, b2: 1900, hbLoupe: false}}),
         alphamap: () => { const rnd = rnd0(9), rows = []; [[0, 70, .27], [1, 40, .27], [2, 25, .3], [5, 30, .1], [6, 12, .12], [8, 9, .2], [9, 6, .06], [13, 20, .34], [10, 2, .5], [11, 3, 0], [12, 1, 1]].forEach(([i, n, rate]) => { const p = PL[i]; for (let k = 0; k < n; k++) rows.push({name: p[0], lat: String(p[1]), lon: String(p[2]), dep: p[3], v: String(rnd() < rate ? 1 : 0)}); });
             return S0('alphamap', {measure: 'infant', rows, o: {measure: 'infant', hbLoupe: false}}); },
@@ -310,13 +364,25 @@
     const LVL_PC = PC('lvl', {dep: ['des zones connues de tous', 'leurs tailles très différentes'], reg: ['peu de zones, des chiffres plus solides', 'les détails disparaissent'], pays: ['pour une famille qui a voyagé', 'trop grossier pour un seul pays'], grid: ['toutes les zones ont la même taille', 'les carrés ne portent pas de nom connu']}, 'dep');
     const CELL = C('cellKm', 'Taille des carrés', 'select', {choices: [['25', '25 km'], ['10', '10 km'], ['50', '50 km'], ['100', '100 km']], when: s => lvlOf(s.o || {}) === 'grid'});
     const tailAdv = top => [ZONE, C('zoneColor', 'Couleur des terres', 'color', {def: GC.LAND}), ...tail(top).filter(x => x.k !== 'zoneColor')];
+    /* 🎨 🔢 🧭 🌃 l'allure (aussi pour « Où vit l'humanité », heritage-diagram-cartes-plus12.js) */
+    const LOOK_OPTS = [C('twoCol', '🎨 Deux couleurs selon le côté', 'check', {def: false}), PC('twoCol', {0: ['une seule couleur, sobre', 'on ne voit pas qui est de quel côté'], 1: ['on voit tout de suite qui est de quel côté', 'une couleur de plus à lire']}, false),
+        C('pctEnds', '🔢 Les pourcentages au bout de chaque ligne', 'check', {def: false}), PC('pctEnds', {0: ['la carte reste dégagée', 'il faut lire la légende'], 1: ['« 50 % au nord / 50 % au sud » sans lire la légende', 'un peu de place prise']}, false),
+        C('refs', '🧭 Lignes de repère (équateur, tropiques, méridiens…)', 'check', {def: false}), PC('refs', {0: ['rien que la famille', 'difficile de situer la ligne'], 1: ['situe la ligne de la famille', 'une ligne de plus']}, false),
+        C('refEq', 'Équateur', 'check', {def: true, when: s => !!s.o?.refs}), C('refTrop', 'Tropiques', 'check', {def: true, when: s => !!s.o?.refs}), C('refPol', 'Cercles polaires', 'check', {def: true, when: s => !!s.o?.refs}),
+        C('refGreen', 'Méridien de Greenwich', 'check', {def: true, when: s => !!s.o?.refs}), C('refParis', 'Méridien de Paris (avant 1911)', 'check', {def: true, when: s => !!s.o?.refs}),
+        C('night', '🌃 Allure « lumières de nuit »', 'check', {def: false}), PC('night', {0: ['se lit bien sur papier blanc', 'moins spectaculaire'], 1: ['très beau à imprimer ou en fond d’écran', 'moins lisible sur papier blanc']}, false)];
+    const LOOK_ADV = [C('colAxis', 'Les deux couleurs suivent', 'select', {choices: [['lat', 'Le nord et le sud'], ['lon', 'L’ouest et l’est']], when: s => !!s.o?.twoCol}),
+        C('pc1', 'Couleur de la part 1 (sud ou ouest)', 'color', {def: PART_DEF[0], when: s => !!s.o?.twoCol}), C('pc2', 'Couleur de la part 2', 'color', {def: PART_DEF[1], when: s => !!s.o?.twoCol}),
+        C('pc3', 'Couleur de la part 3', 'color', {def: PART_DEF[2], when: s => !!s.o?.twoCol && ['third', 'quart'].includes(s.o?.parts)}), C('pc4', 'Couleur de la part 4', 'color', {def: PART_DEF[3], when: s => !!s.o?.twoCol && s.o?.parts === 'quart'})];
+    const LOOK_KEYS = ['twoCol', 'pctEnds', 'refs', 'refEq', 'refTrop', 'refPol', 'refGreen', 'refParis', 'night', 'colAxis', 'pc1', 'pc2', 'pc3', 'pc4'];
     const OPTS = {
         splitlines: [REC, C('parts', 'Couper en', 'select', {choices: [['half', 'Deux moitiés'], ['third', 'Trois tiers'], ['quart', 'Quatre quarts']]}),
             PC('parts', {half: ['se lit en une seconde, comme une affiche', 'ne dit rien des petits foyers isolés'], third: ['montre le centre et les deux bords', 'trois lignes de plus à lire'], quart: ['le détail : un quart au nord, un quart au sud', 'chargé sur une petite carte']}, 'half'),
             C('bySiecle', 'Siècle par siècle (avec ▶)', 'check', {def: false}), PC('bySiecle', {0: ['toute l’histoire en une fois', 'les déménagements s’annulent'], 1: ['on voit les lignes bouger', 'moins d’événements par siècle']}, false),
             C('surname', 'Un seul nom', 'select', {groups: s => [[i18n('Noms'), [['', i18n('Tous les noms')], ...[...new Set(ptsOf(s).map(p => String(p.surname || '').toUpperCase()).filter(Boolean))].sort().slice(0, 300).map(n => [n, n])]]], search: 'Chercher un nom…', choices: [['', 'Tous les noms']]}),
-            PC('surname', {'': ['toute la famille', 'les grandes branches cachent les petites'], '*': ['une seule branche, bien visible', 'moins d’événements : des lignes moins sûres']}, ''), ADV,
-            ...advd([C('once', 'Chaque lieu compte une fois', 'check', {def: false}), PC('once', {0: ['les gros villages pèsent leur poids', 'un seul lieu très rempli tire la ligne'], 1: ['montre l’étendue de la famille', 'un hameau compte autant qu’une ville']}, false),
+            PC('surname', {'': ['toute la famille', 'les grandes branches cachent les petites'], '*': ['une seule branche, bien visible', 'moins d’événements : des lignes moins sûres']}, ''),
+            ...LOOK_OPTS, ADV,
+            ...advd([...LOOK_ADV, C('once', 'Chaque lieu compte une fois', 'check', {def: false}), PC('once', {0: ['les gros villages pèsent leur poids', 'un seul lieu très rempli tire la ligne'], 1: ['montre l’étendue de la famille', 'un hameau compte autant qu’une ville']}, false),
                 C('profiles', 'Profils en bordure (bas et droite)', 'check', {def: true}), PC('profiles', {1: ['on voit où la famille se tasse', 'prend un peu de place sur la carte'], 0: ['la carte entière', 'on ne voit plus les tassements']}, true),
                 C('ghosts', 'Les autres siècles en pointillés', 'check', {def: true, when: s => !!s.o?.bySiecle}),
                 C('cLine', 'Couleur des lignes', 'color', {def: '#c2185b'}), C('cProf', 'Couleur des profils', 'color', {def: '#1d1d1f'}), C('showPts', 'Montrer les événements', 'check', {def: true}), C('ptColor', 'Couleur des événements', 'color', {def: '#2f6fed', when: s => s.o?.showPts !== false}),
@@ -334,7 +400,7 @@
             ...advd([C('labels', 'Flèches nommées', 'range', {min: 0, max: 20, step: 1, def: 5}), PC('labels', {5: ['on lit les grands mouvements', 'les petites flèches restent sans nom']}, 5), C('shade', 'Teinter les zones', 'check', {def: true}),
                 C('cUp', 'Couleur de « plus »', 'color', {def: '#2b8a3e'}), C('cDown', 'Couleur de « moins »', 'color', {def: '#c92a2a'}), ...tailAdv('Classement « les 5 plus grands glissements »')])],
     };
-    const STYLE_KEYS = ['parts', 'once', 'profiles', 'ghosts', 'cLine', 'cProf', 'showPts', 'ptColor', 'lvl', 'cellKm', 'nFull', 'minN', 'showVal', 'c0', 'c1', 'c2', 'count', 'labels', 'shade', 'cUp', 'cDown', 'hbLoupe', 'hbTop', 'hbPhrase', 'hbPoster', 'hbDark', 'hbZoom', 'hbTopN'];
+    const STYLE_KEYS = [...LOOK_KEYS, 'parts', 'once', 'profiles', 'ghosts', 'cLine', 'cProf', 'showPts', 'ptColor', 'lvl', 'cellKm', 'nFull', 'minN', 'showVal', 'c0', 'c1', 'c2', 'count', 'labels', 'shade', 'cUp', 'cDown', 'hbLoupe', 'hbTop', 'hbPhrase', 'hbPoster', 'hbDark', 'hbZoom', 'hbTopN'];
 
     /* ═════════ Avant de dessiner, après ═════════ */
     async function resolve(spec) {
@@ -344,8 +410,8 @@
         return s;
     }
     /** ➗ ▶ et le curseur des siècles */
-    function centBar(prev, api) {
-        const b = bar(prev, 'cx11-anim'); if (!b) return; b.dataset.kind = 'splitlines'; b._api = api;
+    function centBar(prev, api, kind = 'splitlines') {
+        const b = bar(prev, 'cx11-anim'); if (!b) return; b.dataset.kind = kind; b._api = api;
         const s = api.spec(), Cs = centuries(filterPop(s, ptsOf(s))); if (!s.o?.bySiecle || Cs.length < 2) { clearInterval(b._t); b._t = 0; b.innerHTML = ''; return; }
         if (!b.querySelector('[data-cx-play]')) {
             b.innerHTML = `<button type="button" class="button small secondary" data-cx-play aria-pressed="false">▶ ${esc(i18n('Lecture'))}</button><label class="cx-year cx-dec">${esc(i18n('Siècle'))} <input type="range" data-cx-cent min="0" max="0" step="1" value="0" aria-label="${esc(i18n('Siècle'))}"><output data-cx-centout></output></label>`;
@@ -372,11 +438,12 @@
         b.addEventListener('click', () => { const svg = dlg.querySelector('[data-dg-preview] svg')?.outerHTML || DR.svg(api.spec()); toLayout(svg, api.spec()).catch(e => A()?.toast?.(e?.message || String(e), 'error')); });
         exp.before(b);
         // seulement pour ces trois cartes : caché quand la fenêtre passe à une autre sorte
-        new MutationObserver(() => { b.hidden = !dlg.querySelector('[data-dg-preview] [data-cx-kind="splitlines"], [data-dg-preview] [data-cx-kind="alphamap"], [data-dg-preview] [data-cx-kind="shiftmap"]'); }).observe(prev, {childList: true, subtree: false});
+        new MutationObserver(() => { b.hidden = !dlg.querySelector([...LAYOUT_KINDS].map(k => `[data-dg-preview] [data-cx-kind="${k}"]`).join(', ')); }).observe(prev, {childList: true, subtree: false});
     }
+    const LAYOUT_KINDS = new Set(['splitlines', 'alphamap', 'shiftmap']), CENT_KINDS = new Set(['splitlines']);
     const afterDraw = kind => (prev, api) => {
         P2.H.afterDraw(prev, api); HB.bind(prev, api);
-        if (kind === 'splitlines') centBar(prev, api);
+        if (CENT_KINDS.has(kind)) centBar(prev, api, kind);
         try { layoutButton(prev, api); } catch (_) {}
         if (kiosk()) return; // 💾 les derniers choix d'allure (Réglages enregistrés)
         try { const o = api.spec().o || {}, keep = {}; STYLE_KEYS.forEach(k => { if (o[k] !== undefined && o[k] !== '') keep[k] = o[k]; }); const all = JSON.parse(localStorage.getItem(LS_KEY) || '{}') || {}; all[kind] = keep; localStorage.setItem(LS_KEY, JSON.stringify(all)); } catch (_) {}
@@ -406,5 +473,8 @@
     const PRESETS = {splitlines: POPSET, shiftmap: POPSET, alphamap: MEASURES.map(([k, l]) => [l, {'[data-cq="measure"]': k, '[data-cq="pop"]': 'all'}])};
     const presets = () => { const G = ext.diagramGraphique; if (G?.PANELS) Object.entries(PRESETS).forEach(([k, v]) => { if (!G.PANELS[k]) G.PANELS[k] = v.map(([l, set]) => [i18n(l), set]); }); };
     presets(); if (typeof document !== 'undefined' && document.readyState !== 'complete') document.addEventListener?.('DOMContentLoaded', presets);
-    ext.diagramCartesPlus11 = {core, KINDS: Object.keys(KINDS), ptsOf, toLayout};
+    // pour la vague 12 (heritage-diagram-cartes-plus12.js : frontière entre les côtés, cercle de la moitié, où vit l'humanité) : les mêmes outils, repris
+    const kit = {wq, splitLines, sides, fracs, memb, bandShares, centuries, centAt, filterPop, empty2, geoLine, deg, pct, PC, ADV, advd, pcLine, listAnd, evBind, POP, nameField, plc, S0, evSample, saved, PL,
+        LOOK_OPTS, LOOK_ADV, LOOK_KEYS, STYLE_KEYS, PART_DEF, partCols, refLines, nightBg, glow, endPcts, REFS, afterDraw, resolve, centBar, LAYOUT_KINDS, CENT_KINDS, toLayout, LS_KEY, PRESETS, POPSET};
+    ext.diagramCartesPlus11 = {core, KINDS: Object.keys(KINDS), ptsOf, toLayout, kit};
 })();

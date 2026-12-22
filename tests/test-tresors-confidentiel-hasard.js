@@ -37,6 +37,15 @@ const finish = () => { try { srv?.kill(); } catch (_) {} try { fs.rmSync(tmp, { 
     srv = spawn(phpPath, [...phpRuntimeArgs(phpPath), '-S', `127.0.0.1:${port}`, '-t', appRoot, path.join(appRoot, 'router.php')], { cwd: appRoot, env, stdio: 'ignore' });
     const base = `http://127.0.0.1:${port}/`;
     for (let i = 0; i < 100; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); break; } catch (_) { await new Promise(res => setTimeout(res, 100)); } }
+    // un contrôle fait DANS la page (aucun objet Playwright ne sort) → une liste de fuites (chaînes) ; posé avant le chargement (addInitScript), car la page refuse eval (🛡 CSP)
+        const leaksIn = `(host, words, ids) => {
+            const out = [], low = s => String(s || '').toLowerCase();
+            const txt = low(host.innerText + ' ' + host.textContent);
+            words.forEach(w => { if (txt.includes(low(w))) out.push('texte : ' + w); });
+            host.querySelectorAll('*').forEach(el => [...el.attributes].forEach(a => { const v = low(a.value); words.forEach(w => { if (v.includes(low(w))) out.push('attribut ' + el.tagName.toLowerCase() + '[' + a.name + '] : ' + w); }); }));
+            host.querySelectorAll('[data-h-person]').forEach(b => { if (ids.includes(Number(b.dataset.hPerson))) out.push('lien vers la fiche ' + b.dataset.hPerson); });
+            return out;
+        }`;
     const browser = await pw.chromium.launch(), errors = [];
     try {
         const ctx = await browser.newContext({ viewport: { width: 1400, height: 950 } });
@@ -44,6 +53,7 @@ const finish = () => { try { srv?.kill(); } catch (_) {} try { fs.rmSync(tmp, { 
         const newPage = async () => {
             if (page) await page.close().catch(() => {});
             page = await ctx.newPage();
+            await page.addInitScript({ content: 'window.__lcndaLeaksIn = ' + leaksIn + ';' });
             page.on('pageerror', e => errors.push(e.message));
             page.on('dialog', d => { errors.push('dialogue : ' + d.message()); d.dismiss(); });
         };
@@ -63,15 +73,6 @@ const finish = () => { try { srv?.kill(); } catch (_) {} try { fs.rmSync(tmp, { 
             for (const n of hidden.names) assert.equal(n.homonyms, 0, `${n.full} a un homonyme public : le test ne saurait pas dire si c’est une fuite`);
         });
         const words = () => [...new Set(hidden.names.flatMap(n => [n.full, n.rev, n.name]).filter(s => s && s.length > 3))];
-        // un contrôle fait DANS la page (aucun objet Playwright ne sort) → une liste de fuites (chaînes)
-        const leaksIn = `(host, words, ids) => {
-            const out = [], low = s => String(s || '').toLowerCase();
-            const txt = low(host.innerText + ' ' + host.textContent);
-            words.forEach(w => { if (txt.includes(low(w))) out.push('texte : ' + w); });
-            host.querySelectorAll('*').forEach(el => [...el.attributes].forEach(a => { const v = low(a.value); words.forEach(w => { if (v.includes(low(w))) out.push('attribut ' + el.tagName.toLowerCase() + '[' + a.name + '] : ' + w); }); }));
-            host.querySelectorAll('[data-h-person]').forEach(b => { if (ids.includes(Number(b.dataset.hPerson))) out.push('lien vers la fiche ' + b.dataset.hPerson); });
-            return out;
-        }`;
 
         await t('un trésor à moi plein de morceaux tirés au hasard (quiz, devinette, listes, portraits, trésors de l’app tels quels)', async () => {
             mineId = await page.evaluate(async () => {
@@ -94,7 +95,7 @@ const finish = () => { try { srv?.kill(); } catch (_) {} try { fs.rmSync(tmp, { 
         // 200 graines : Math.random aussi est rejoué pour chaque graine (les trésors de l'app posés tels quels)
         const drawMine = (o) => page.evaluate(async ({ id, seeds, words, ids, leaksIn, out }) => {
             const M = window.LCNDA_EXT.tresorMes; await M.ready(true);
-            const it = M.byId(id), check = eval(leaksIn), real = Math.random, found = [];
+            const it = M.byId(id), check = window.__lcndaLeaksIn, real = Math.random, found = [];
             const host = document.createElement('div'); host.dataset.tmOut = ''; document.body.appendChild(host);
             let quizzes = 0, riddles = 0;
             try {
@@ -183,7 +184,7 @@ const finish = () => { try { srv?.kill(); } catch (_) {} try { fs.rmSync(tmp, { 
             await page.evaluate(id => window.LCNDA_EXT.tresors.open('mt-' + id), mineId);
             await page.waitForSelector(`[data-tr-page="mt-${mineId}"] .tm-blk`, { timeout: 15000 });
             await page.waitForFunction(id => !document.querySelector(`[data-tr-page="mt-${id}"] .tm-async`) || ![...document.querySelectorAll(`[data-tr-page="mt-${id}"] .tm-async`)].some(e => e.querySelector('.ui-spinner, .spinner')), mineId, { timeout: 15000 }).catch(() => {});
-            const found = await page.evaluate(({ id, words, ids, leaksIn }) => eval(leaksIn)(document.querySelector(`[data-tr-page="mt-${id}"]`), words, ids), { id: mineId, words: words(), ids: hidden.ids, leaksIn });
+            const found = await page.evaluate(({ id, words, ids, leaksIn }) => window.__lcndaLeaksIn(document.querySelector(`[data-tr-page="mt-${id}"]`), words, ids), { id: mineId, words: words(), ids: hidden.ids, leaksIn });
             assert.deepEqual(found, []);
             await page.evaluate(() => window.LCNDA_APP.api('kiosk_exit', {}, { method: 'POST', body: { password: 'secret-1234' } }).catch(() => null));
         });

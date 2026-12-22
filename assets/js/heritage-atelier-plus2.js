@@ -258,6 +258,8 @@
                 <div data-ap2-summsg></div>`,
             onOpen: dg => {
                 dg.classList.add('ap2-sumdlg');
+                ext.iaEnLigne?.summary?.(dg, {text: () => plug.area.value, kind: plug.kindNow?.() || '', date: plug.$('[data-tx="date_text"]')?.value || '', place: plug.$('[data-tx="place"]')?.value || '', actId: plug.t.id || 0, mediaId: plug.t.media_id || 0, personIds: (plug.t.data?.people || []).map(x => Number(x.person_id) || 0).filter(Boolean), // 🤖 un choix de plus si l'IA en ligne est allumée
+                    onFill: (r, label) => { F.forEach(([k]) => { const i = dg.querySelector(`[data-ap2-sum="${k}"]`); if (r[k]) { i.value = r[k]; i.classList.add('is-ai'); } }); ai = {model: label}; }});
                 dg.querySelector('[data-ap2-sumai]').addEventListener('click', async e => {
                     const b = e.currentTarget, old = b.innerHTML; if (!plug.area.value.trim()) return A().toast(i18n('Le texte est vide : lis ou écris d’abord l’acte.'), 'error');
                     b.disabled = true; b.innerHTML = `${UI().spinner ? UI().spinner('', {inline: true}) : '…'} ${esc(i18n('L’IA lit l’acte…'))}`;

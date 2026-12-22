@@ -1,0 +1,140 @@
+/* LCNDA — 💞 Relie les couples, 💎 Trois pareils en ligne, 🧮 sudoku tueur et irrégulier, 🧸 le coin des petits
+ * (app-jeu-couples.js, app-jeu-alignes.js, app-jeu-casse-tete.js + app-jeu-sudoku-variantes-moteur.js, app-jeu-petits.js).
+ * Reprend .jct-scroll, .jsd-board (jeux-casse-tete.css). Bordures noires nettes, coins carrés, ombre bleue décalée, mode sombre ;
+ * rien ne déborde à 390 px (les grandes grilles défilent dans leur cadre) ; « Réduire les animations » coupe les mouvements. */
+
+/* ── les choix « ✓ avantage · ✗ inconvénient » en radios empilées ── */
+.jsv-radios { display: grid; gap: 6px; margin: 0 0 10px; }
+.jsv-radio { display: flex; gap: 10px; align-items: flex-start; border: 1px solid #000; padding: 8px 10px; background: #fff; color: #111; cursor: pointer; min-width: 0; }
+.jsv-radio:has(input:checked) { border-width: 2px; box-shadow: 3px 3px 0 #1d4ed8; }
+.jsv-radio input { margin-top: 3px; flex: none; }
+.jsv-radio span { display: grid; gap: 2px; min-width: 0; }
+.jsv-radio small { color: #444; font-size: .85rem; overflow-wrap: anywhere; }
+
+/* ── 🧮 sudoku tueur : cages en pointillés, somme dans le coin ── */
+.jsd-c.has-cage { align-content: center; }
+.jsv-cage { position: absolute; inset: 3px; pointer-events: none; border: 0 dashed #444; }
+.jsv-cage.ct { border-top-width: 1.5px; } .jsv-cage.cr { border-right-width: 1.5px; } .jsv-cage.cb { border-bottom-width: 1.5px; } .jsv-cage.cl { border-left-width: 1.5px; }
+.jsv-cage:not(.ct) { top: -1px; } .jsv-cage:not(.cb) { bottom: -1px; } .jsv-cage:not(.cl) { left: -1px; } .jsv-cage:not(.cr) { right: -1px; }
+.jsv-sum { position: absolute; top: 2px; left: 4px; font-size: clamp(9px, calc(var(--cell) * .22), 13px); font-weight: 900; color: #111; background: #fff; line-height: 1; padding: 0 1px; pointer-events: none; }
+.jsd-c.is-sel .jsv-sum, .jsd-c.is-peer .jsv-sum, .jsd-c.is-same .jsv-sum { background: transparent; }
+.jsv-tueur .jsd-notes { margin-top: 18%; height: 74%; }
+/* irrégulier : les zones se voient aussi par une teinte (une sur deux) */
+.jsv-irregulier .jsd-c.br, .jsv-irregulier .jsd-c.bb { z-index: 1; }
+
+/* ── 💞 Relie les couples ── */
+.jcp-board { display: grid; grid-template-columns: repeat(var(--n), var(--cell)); grid-auto-rows: var(--cell); width: max-content; margin: 0 auto; border: 3px solid #000; background: #fff; box-shadow: 4px 4px 0 #1d4ed8; user-select: none; -webkit-user-select: none; touch-action: none; }
+.jcp-c { position: relative; width: var(--cell); height: var(--cell); padding: 0; margin: 0; border: 1px solid #d6d6d6; background: #fff; display: grid; place-items: center; cursor: pointer; font: inherit; }
+.jcp-c.is-path { background: color-mix(in srgb, var(--cc) 14%, #fff); }
+.jcp-c.is-linked { background: color-mix(in srgb, var(--cc) 24%, #fff); }
+.jcp-arm { position: absolute; background: var(--cc); pointer-events: none; }
+.jcp-u, .jcp-d { left: 50%; width: 30%; transform: translateX(-50%); height: 50%; }
+.jcp-l, .jcp-r { top: 50%; height: 30%; transform: translateY(-50%); width: 50%; }
+.jcp-u { top: 0; } .jcp-d { bottom: 0; } .jcp-l { left: 0; } .jcp-r { right: 0; }
+.jcp-dot { width: 30%; height: 30%; background: var(--cc); position: relative; z-index: 1; }
+.jcp-end { position: relative; z-index: 2; width: 78%; height: 78%; border-radius: 50%; background: var(--cc); color: #fff; border: 2px solid #000; display: grid; place-items: center; font-weight: 900; font-size: calc(var(--cell) * .4); line-height: 1; overflow: hidden; }
+.jcp-end.has-face { background: #fff; border: 3px solid var(--cc); box-shadow: 0 0 0 1px #000; }
+.jcp-end.has-face > * { width: 100% !important; height: 100% !important; }
+.jcp-c.is-drawing .jcp-end { box-shadow: 0 0 0 3px #000; }
+.jcp-c.is-hint { outline: 3px solid #198754; outline-offset: -3px; }
+.jcp-c:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -3px; z-index: 3; }
+.jcp-board.is-won { box-shadow: 4px 4px 0 #198754; }
+.jcp-list { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; max-height: 340px; overflow: auto; }
+.jcp-who { display: flex; gap: 8px; align-items: center; width: 100%; text-align: left; background: #fff; color: #111; border: 1px solid #000; border-left: 8px solid var(--cc); padding: 4px 8px; font: inherit; cursor: pointer; min-width: 0; }
+.jcp-who span { min-width: 0; overflow-wrap: anywhere; }
+.jcp-who i { font-style: normal; color: var(--cc); }
+.jcp-list .is-done .jcp-who { background: color-mix(in srgb, var(--cc) 18%, #fff); font-weight: 700; }
+
+/* ── 💎 Trois pareils en ligne : des carreaux de faïence (rien à voir avec les tuiles empilées des trois tuiles) ── */
+.jal-board { display: grid; grid-template-columns: repeat(var(--n), var(--cell)); grid-auto-rows: var(--cell); width: max-content; margin: 0 auto; border: 3px solid #000; background: #000; gap: 2px; box-shadow: 4px 4px 0 #1d4ed8; user-select: none; -webkit-user-select: none; touch-action: none; }
+.jal-c { position: relative; width: var(--cell); height: var(--cell); padding: 0; margin: 0; border: 0; background: var(--ob); display: grid; place-items: center; cursor: pointer; font-size: calc(var(--cell) * .58); line-height: 1; transition: transform .12s, opacity .2s; }
+.jal-c.is-sel { box-shadow: inset 0 0 0 4px #1d4ed8; transform: scale(.92); }
+.jal-c.is-gone { opacity: .15; transform: scale(.6); }
+.jal-c.is-hint { animation: jal-blink 1s steps(2) infinite; }
+.jal-c.is-bad { animation: jal-no .3s; }
+.jal-c.is-glow { box-shadow: inset 0 0 0 3px #e8a400; }
+.jal-c.is-star { background: #fff7cc; box-shadow: inset 0 0 0 3px #000; }
+.jal-spark { position: absolute; top: 1px; right: 3px; font-style: normal; font-size: calc(var(--cell) * .28); color: #b45309; }
+.jal-c.is-row .jal-spark::after { content: '↔'; } .jal-c.is-col .jal-spark::after { content: '↕'; }
+.jal-c:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -3px; z-index: 2; }
+.jal-board.is-over { opacity: .85; }
+.jal-legend { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.jal-legend li { background: var(--ob); color: #111; border: 1px solid #000; padding: 2px 6px; font-size: .85rem; }
+@keyframes jal-blink { 50% { box-shadow: inset 0 0 0 4px #198754; } }
+@keyframes jal-no { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+/* ── 🧸 Le coin des petits ── */
+.jpt-links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+.jpt-links strong { flex-basis: 100%; }
+.jpt-adult { display: grid; gap: 12px; padding: 8px 0; }
+.jpt-go { font-size: 1.2rem; padding: 14px 22px; justify-self: start; }
+.jpt-faces { display: flex; flex-wrap: wrap; gap: 6px; }
+html.jpt-locked, html.jpt-locked body { overflow: hidden; }
+.jpt-stage { position: fixed; inset: 0; z-index: 99990; background: #fdf8ee; color: #111; display: flex; flex-direction: column; overflow: auto; overscroll-behavior: contain; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.jpt-top { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; }
+.jpt-round { width: 72px; height: 72px; border: 3px solid #000; background: #fff; box-shadow: 4px 4px 0 #1d4ed8; font-size: 36px; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.jpt-lock { position: relative; width: 56px; height: 56px; border: 2px solid #000; background: #fff; font-size: 24px; display: grid; place-items: center; cursor: pointer; padding: 0; opacity: .75; }
+.jpt-ring { position: absolute; left: 0; bottom: 0; height: 5px; width: 0; background: #1d4ed8; }
+.jpt-lock.is-holding .jpt-ring { width: 100%; transition: width 2s linear; }
+.jpt-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 10px 16px 24px; }
+.jpt-home { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; width: min(560px, 100%); }
+.jpt-tile { aspect-ratio: 1; border: 4px solid #000; box-shadow: 6px 6px 0 #1d4ed8; font-size: clamp(56px, 16vw, 110px); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.jpt-t-pairs { background: #fde2df; } .jpt-t-coucou { background: #fff3c4; } .jpt-t-ombres { background: #dbe7ff; } .jpt-t-bulles { background: #d7f0e0; }
+.jpt-tile:focus-visible, .jpt-round:focus-visible, .jpt-lock:focus-visible, .jpt-card:focus-visible, .jpt-obj:focus-visible, .jpt-peek:focus-visible, .jpt-bubble:focus-visible { outline: 4px solid #1d4ed8; outline-offset: 3px; }
+.jpt-pairs { display: grid; grid-template-columns: repeat(var(--cols), var(--sz)); gap: 14px; max-width: 100%; }
+.jpt-card { width: var(--sz); height: var(--sz); border: 4px solid #000; background: #2878c8; box-shadow: 4px 4px 0 #000; display: grid; place-items: center; cursor: pointer; padding: 0; overflow: hidden; transition: transform .25s; }
+.jpt-card.is-up { background: #fff; transform: rotateY(0); }
+.jpt-card.is-found { background: #d7f0e0; box-shadow: 4px 4px 0 #198754; }
+.jpt-back { font-size: calc(var(--sz) * .45); }
+.jpt-emoji { line-height: 1; }
+.jpt-peek { position: relative; width: var(--sz); height: var(--sz); max-width: 90vw; max-height: 70vh; border: 5px solid #7c4a24; background: #fff; overflow: hidden; cursor: pointer; padding: 0; display: grid; place-items: center; }
+.jpt-curtain { position: absolute; top: 0; bottom: 0; width: 51%; background: repeating-linear-gradient(90deg, #b42318 0 14px, #d93636 14px 28px); transition: transform .6s; }
+.jpt-curtain.l { left: 0; } .jpt-curtain.r { right: 0; }
+.jpt-peek.is-open .jpt-curtain.l { transform: translateX(-92%); } .jpt-peek.is-open .jpt-curtain.r { transform: translateX(92%); }
+.jpt-shadow { font-size: calc(var(--sz) * .9); line-height: 1; }
+.jpt-shape { display: inline-block; filter: brightness(0); opacity: .85; transition: filter .4s; }
+.jpt-shape.is-found { filter: none; opacity: 1; }
+.jpt-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+.jpt-obj { width: var(--sz); height: var(--sz); border: 4px solid #000; background: #fff; box-shadow: 4px 4px 0 #1d4ed8; font-size: calc(var(--sz) * .6); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.jpt-obj.is-found { background: #d7f0e0; box-shadow: 4px 4px 0 #198754; }
+.jpt-obj.is-wiggle { animation: jal-no .3s 2; }
+.jpt-cheer { font-size: 72px; animation: jpt-pop .6s; }
+.jpt-bubbles { position: relative; width: 100%; min-height: 60vh; overflow: hidden; }
+.jpt-bubble { position: absolute; left: var(--x); bottom: -20%; width: var(--sz); height: var(--sz); border-radius: 50%; border: 3px solid #2878c8; background: radial-gradient(circle at 30% 30%, #fff, #dbe7ff 70%); display: grid; place-items: center; cursor: pointer; padding: 0; overflow: hidden; animation: jpt-rise 7s linear infinite; animation-delay: calc(var(--d) * -1); }
+.jpt-bubble.is-pop { animation: none; transform: scale(1.25); opacity: 0; transition: transform .3s, opacity .4s; }
+.jpt-bubbles.is-calm { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; align-items: center; }
+.jpt-bubbles.is-calm .jpt-bubble { position: static; animation: none; }
+@keyframes jpt-rise { 0% { transform: translateY(0); } 100% { transform: translateY(-80vh); } }
+@keyframes jpt-pop { 0% { transform: scale(.3); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
+
+/* ── « Réduire les animations » (Accessibilité) ou le réglage du système ── */
+@media (prefers-reduced-motion: reduce) {
+  .jal-c, .jpt-card, .jpt-curtain, .jpt-shape, .jpt-bubble { transition: none !important; }
+  .jal-c.is-hint, .jal-c.is-bad, .jpt-obj.is-wiggle, .jpt-cheer { animation: none !important; }
+  .jal-c.is-hint { box-shadow: inset 0 0 0 4px #198754; }
+  .jpt-bubble { animation: none !important; position: static; }
+  .jpt-bubbles { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+}
+html.a11y-calm .jal-c, html.a11y-calm .jpt-card, html.a11y-calm .jpt-curtain, html.a11y-calm .jpt-shape { transition: none !important; }
+html.a11y-calm .jal-c.is-hint, html.a11y-calm .jal-c.is-bad, html.a11y-calm .jpt-obj.is-wiggle, html.a11y-calm .jpt-cheer { animation: none !important; }
+
+/* ── mode sombre : les grilles gardent leurs couleurs claires (lisibles) ; cadres, textes et fonds suivent ── */
+:root[data-theme="dark"] .jsv-radio { background: #1b1b1b; color: #f2f2f2; border-color: #8a8a8a; }
+:root[data-theme="dark"] .jsv-radio small { color: #c7c7c7; }
+:root[data-theme="dark"] .jcp-board, :root[data-theme="dark"] .jal-board { border-color: #8a8a8a; }
+:root[data-theme="dark"] .jcp-who { background: #1b1b1b; color: #f2f2f2; border-color: #8a8a8a; border-left-color: var(--cc); }
+:root[data-theme="dark"] .jcp-list .is-done .jcp-who { background: color-mix(in srgb, var(--cc) 30%, #1b1b1b); }
+:root[data-theme="dark"] .jpt-stage { background: #15161a; color: #f2f2f2; }
+:root[data-theme="dark"] .jpt-round, :root[data-theme="dark"] .jpt-lock, :root[data-theme="dark"] .jpt-obj { background: #24262c; border-color: #c7c7c7; color: #f2f2f2; }
+:root[data-theme="dark"] .jpt-card { border-color: #c7c7c7; }
+:root[data-theme="dark"] .jpt-card.is-up { background: #24262c; }
+:root[data-theme="dark"] .jpt-shape { filter: brightness(0) invert(1); }
+:root[data-theme="dark"] .jpt-shape.is-found { filter: none; }
+
+/* ── 390 px : les grilles défilent dans leur cadre, les gros boutons rétrécissent ── */
+@media (max-width: 480px) {
+  .jpt-round { width: 60px; height: 60px; font-size: 30px; }
+  .jpt-home { gap: 12px; }
+  .jpt-pairs { gap: 10px; }
+}
+.jal-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

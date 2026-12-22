@@ -220,8 +220,14 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.waitForSelector('[data-l9a-settings-page] table tbody tr', {timeout: 20000});
             const txt = await p.textContent('[data-l9a-settings-page]');
             assert.match(txt, /Internet Archive/); assert.match(txt, /IMSLP/); assert.match(txt, /certificat d’études/); assert.match(txt, /Saint-Ange/);
-            await p.fill('[data-l9a-key="eu"]', 'essaikey'); await p.fill('[data-l9a-key="xc"]', 'essaixc'); await p.click('[data-l9a-keys-save]');
-            assert.deepStrictEqual(await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-lot9-cles'))), {eu: 'essaikey', xc: 'essaixc'});
+            // 🔑 les clés vont dans « 🔑 Mes clés » (chiffrées côté serveur) : plus de champ ici, et l'ancienne copie en clair du navigateur y passe puis disparaît
+            assert.strictEqual(await p.locator('[data-l9a-settings-page] [data-l9a-key]').count(), 0, 'plus de clé tapée ni gardée dans le navigateur');
+            assert.strictEqual(await p.locator('[data-l9a-settings-page] [data-mes-cles-open="europeana"]').count(), 1, 'bouton « 🔑 Mes clés »');
+            if (!(await p.evaluate(() => !!window.LCNDA_EXT?.mesCles))) await p.addScriptTag({url: base + 'assets/js/heritage-mes-cles.js'});
+            await p.waitForFunction(() => window.LCNDA_EXT?.mesCles?.migrate, null, {timeout: 10000});
+            const mig = await p.evaluate(async () => { localStorage.setItem('genealogie-lot9-cles', JSON.stringify({eu: 'essaikey', xc: 'essaixc'})); await window.LCNDA_EXT.mesCles.migrate(); return [localStorage.getItem('genealogie-lot9-cles'), window.LCNDA_EXT.mesCles.has('europeana'), window.LCNDA_EXT.mesCles.has('xenocanto'), JSON.stringify(await window.LCNDA_APP.api('mes_cles'))]; });
+            assert.deepStrictEqual(mig.slice(0, 3), [null, true, true], 'ancienne copie migrée puis effacée');
+            assert.ok(!/essaikey|essaixc/.test(mig[3]), 'la page ne reçoit jamais la clé');
             await p.click('[data-l9a-tg="jouets"] input');
             assert.strictEqual(await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-lot9-sons-enfance')).jouets), false);
             await sleep(300); await p.locator('button:has-text("↶ Annuler")').last().click({timeout: 5000}); await sleep(300);

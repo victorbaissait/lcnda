@@ -599,7 +599,7 @@
                 <div class="tc-opts"><label><input type="checkbox" data-tc-o="accents"${o.accents ? ' checked' : ''}> ${esc(T('Sans tenir compte des accents'))}</label>
                     <label><input type="checkbox" data-tc-o="phon"${o.phon ? ' checked' : ''}> ${esc(T('Sons proches (Mazaud ≈ Mazaut, Masaud)'))}</label>
                     <label title="${esc(T('Une 2e règle phonétique (Daitch-Mokotoff) pour les noms polonais, allemands, yiddish : tout se calcule sur ton ordinateur.'))}"><input type="checkbox" data-tc-o="phon_est"${o.phon_est ? ' checked' : ''}> ${esc(T('🔤 + Europe de l’Est (Schmidt ≈ Szmit, Smit)'))}</label>
-                    <label><input type="checkbox" data-tc-o="word"${o.word ? ' checked' : ''}> ${esc(T('Mot entier seulement'))}</label></div>
+                    <label><input type="checkbox" data-tc-o="word"${o.word ? ' checked' : ''}> ${esc(T('Mot entier seulement'))}</label>${ext.sensSearch?.optHtml?.() || ''}</div>
             </div>
             <div class="tc-box tc-crit" data-tc-crit hidden></div>
             <div class="tc-box tc-help" data-tc-helpbox hidden></div>
@@ -610,6 +610,7 @@
         const form = root.querySelector('[data-tc-form]'), input = form.q;
         cur.crs.suggests = [];
         cur.bar = BAR()?.attach(input, {errBox: root.querySelector('[data-tc-barerr]'), onChange: v => { cur.q = v; scheduleExplain(); }}) || null;
+        ext.sensSearch?.bind?.(root, () => input.value); // 🧠 Par le sens (heritage-recherche-sens.js)
         drawChips(cur.say?.chips || []); drawSay(cur.say); drawCrit(); drawHelp(); drawAlerts(); drawSaved();
         // 🔔 les alertes : refaites une fois par séance, en fond, après le premier dessin
         if (!cur.alertsChecked && VUES()?.alertList(vctx).length) { cur.alertsChecked = true; setTimeout(() => VUES().checkAlerts(vctx).catch(() => {}), 1200); }

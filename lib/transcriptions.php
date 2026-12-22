@@ -258,6 +258,8 @@ function act_transcription_year(?string $text): ?int
  */
 function act_transcriptions_page(PDO $pdo, array $q): array
 {
+    // 🔒 une lecture (GET) ne crée pas la table : sans elle, une page vide
+    if (!db_table_exists($pdo, 'act_transcriptions')) { return ['items' => [], 'total' => 0, 'offset' => 0, 'limit' => 0, 'kinds' => [], 'all' => 0]; }
     act_transcriptions_ensure($pdo);
     $pdo->sqliteCreateFunction('act_year', static fn($v) => act_transcription_year($v === null ? '' : (string) $v), 1);
     $where = []; $args = [];
@@ -308,6 +310,12 @@ function act_transcriptions_page(PDO $pdo, array $q): array
         return ['id' => (int) $r['id'], 'title' => (string) $r['title'], 'kind' => (string) $r['kind'], 'date_text' => (string) $r['date_text'], 'year' => act_transcription_year($r['date_text']), 'place' => (string) $r['place'], 'source' => (string) $r['source'],
             'media_id' => (int) $r['media_id'], 'thumb' => (string) ($r['thumb'] ?? ''), 'updated_at' => (string) $r['updated_at'], 'excerpt' => (string) $r['excerpt'], 'lines' => (int) $r['line_count'], 'zones' => (int) $r['zone_count'], 'people' => $people, 'status' => (string) $r['status']];
     }, $s->fetchAll());
+    // 🔒 mode consultation, appareil invité : pas d'acte relié à une fiche vivante ou confidentielle (ni ses noms, ni son extrait)
+    if ($hidden = act_doc_hidden_ids($pdo)) {
+        $before = count($items);
+        $items = array_values(array_filter($items, static function ($it) use ($hidden) { foreach ($it['people'] as $p) { if ($p['person_id'] > 0 && isset($hidden[$p['person_id']])) { return false; } } return true; }));
+        $total = max(0, $total - ($before - count($items)));
+    }
     // le nombre de chaque sorte d'acte (pour « Filtrer ▾ »), sur toute la base
     $kindCounts = [];
     foreach ($pdo->query('SELECT kind, count(*) AS n FROM act_transcriptions GROUP BY kind')->fetchAll() as $r) { $kindCounts[(string) $r['kind']] = (int) $r['n']; }

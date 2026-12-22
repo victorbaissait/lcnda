@@ -216,6 +216,15 @@ function sa_copy_one(array $t, string $folder, string $kind, int $keep, bool $me
     return ['genealogy' => $t['name'], 'id' => $t['id'], 'file' => $name, 'size' => (int) @filesize($folder . '/' . $name), 'persons' => $check['persons'], 'integrity' => 'ok', 'deleted' => $deleted, 'media_copied' => $copied];
 }
 
+/** 🔑 Services avec ma clé (lib/services_cle_b.php) : 📱 un message si la sauvegarde rate, ☁️ la copie chiffrée en ligne si c'est l'heure */
+function sa_services_cle(array $res, string $kind): void
+{
+    try {
+        if (!function_exists('svk_after_local_backup') && is_file(__DIR__ . '/services_cle.php')) { require_once __DIR__ . '/services_cle.php'; }
+        if (function_exists('svk_after_local_backup')) { svk_after_local_backup($res, $kind); }
+    } catch (Throwable $_) {}
+}
+
 /**
  * Lance une sauvegarde (kind : auto, fermeture, manual). Une seule à la fois (verrou de fichier).
  * $force : même si la base n'a pas changé depuis la dernière copie.
@@ -236,6 +245,7 @@ function sa_run(string $kind, bool $force = false): array
             $state['missing'] = !empty($dir['missing']) ? ['dir' => $dir['dir'], 'since' => (int) ($state['missing']['since'] ?? time())] : null;
             $state['last_error'] = ['time' => time(), 'error' => $dir['error'], 'kind' => $kind];
             sa_write_json(sa_state_path(), $state);
+            sa_services_cle(['ok' => false, 'missing' => !empty($dir['missing'])], $kind);
             return ['ok' => false, 'missing' => !empty($dir['missing']), 'error' => $dir['error'], 'dir' => $dir['dir']];
         }
         $state['missing'] = null;
@@ -261,7 +271,9 @@ function sa_run(string $kind, bool $force = false): array
         }
         $state['last_error'] = $errors ? ['time' => time(), 'error' => implode(' ; ', $errors), 'kind' => $kind] : null;
         sa_write_json(sa_state_path(), $state);
-        return ['ok' => !$errors, 'files' => $done, 'skipped' => $skipped, 'locked' => $locked, 'errors' => $errors, 'error' => $errors ? implode(' ; ', $errors) : null, 'dir' => $dir['dir']];
+        $res = ['ok' => !$errors, 'files' => $done, 'skipped' => $skipped, 'locked' => $locked, 'errors' => $errors, 'error' => $errors ? implode(' ; ', $errors) : null, 'dir' => $dir['dir']];
+        sa_services_cle($res, $kind);
+        return $res;
     } finally {
         flock($lock, LOCK_UN); fclose($lock);
     }

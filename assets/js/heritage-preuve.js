@@ -40,11 +40,12 @@
     const SUBJ = {parent: ['👪', 'Lien parent-enfant'], couple: ['💍', 'Couple'], date: ['📅', 'Date'], place: ['📍', 'Lieu'], identity: ['👥', 'Même personne'], other: ['❓', 'Autre fait']};
     const EVID = {direct: ['Direct', 'l’acte dit la chose en toutes lettres'], indirect: ['Indirect', 'il faut le déduire en rapprochant plusieurs indices'], negative: ['Négatif', 'une absence qui parle (pas d’acte là où il devrait y en avoir)']};
     const QUAL = {original: ['Originale', 'l’acte lui-même, ou sa photo'], derived: ['Dérivée', 'une copie, un relevé, une table, une transcription'], authored: ['Écrite par un auteur', 'un livre, un arbre en ligne, un souvenir de famille']};
+    const INFO = {primary: ['Primaire', 'le déclarant était témoin (le père à la naissance de son enfant)'], secondary: ['Secondaire', 'le déclarant répète ce qu’on lui a dit (l’âge au décès, donné par un voisin)'], unknown: ['Indéterminée', 'on ne sait pas d’où le déclarant le tenait']}; // 🗣 qui savait quoi (lib/preuve.php PREUVE_INFORMATION)
     const KINDS = {for: ['👍', 'Indices pour', 'indice pour'], against: ['👎', 'Indices contre', 'indice contre'], research: ['🔍', 'Recherches faites', 'recherche'], conflict: ['⚡', 'Désaccords entre les sources', 'désaccord']};
     const GUIDE = [
         ['🔎', 'Cherche large', 'Tous les actes qui peuvent répondre : naissance, baptême, mariage, décès, recensements, actes notariés… Note aussi ce que tu n’as pas trouvé.'],
         ['🔖', 'Dis d’où vient chaque indice', 'Chaque indice a sa source (la citation : registre, année, vue, acte).'],
-        ['⚖️', 'Pèse chaque indice', 'Direct ou indirect ? L’acte original, une copie, ou un auteur ? Un acte écrit au moment des faits vaut plus qu’un souvenir.'],
+        ['⚖️', 'Pèse chaque indice', 'Direct ou indirect ? L’acte original, une copie, ou un auteur ? Le déclarant était-il témoin, ou répétait-il ce qu’on lui avait dit ? Un acte écrit au moment des faits par un témoin vaut plus qu’un souvenir.'],
         ['⚡', 'Explique les désaccords', 'Deux sources se contredisent ? Écris pourquoi tu en crois une plus que l’autre.'],
         ['✍', 'Écris ta conclusion', 'En quelques phrases, avec ton niveau de certitude. On peut la revoir si un nouvel acte arrive.'],
     ];
@@ -104,7 +105,7 @@
         };
         const itemHtml = it => `<li class="pv-item is-${esc(it.kind)}" data-pv-item="${it.id}">
             <div class="pv-item-main">${it.text ? `<p class="pv-item-text">${esc(it.text)}</p>` : ''}${refHtml(it)}
-              <div class="pv-item-tags">${it.evidence && EVID[it.evidence] ? `<span class="pv-tag" title="${esc(EVID[it.evidence][1])}">${esc(EVID[it.evidence][0])}</span>` : ''}${it.quality && QUAL[it.quality] ? `<span class="pv-tag" title="${esc(QUAL[it.quality][1])}">Source ${esc(QUAL[it.quality][0].toLowerCase())}</span>` : ''}</div>
+              <div class="pv-item-tags">${it.evidence && EVID[it.evidence] ? `<span class="pv-tag" title="${esc(EVID[it.evidence][1])}">${esc(EVID[it.evidence][0])}</span>` : ''}${it.quality && QUAL[it.quality] ? `<span class="pv-tag" title="${esc(QUAL[it.quality][1])}">Source ${esc(QUAL[it.quality][0].toLowerCase())}</span>` : ''}${it.information && INFO[it.information] ? `<span class="pv-tag is-info-${esc(it.information)}" title="${esc(i18n(INFO[it.information][1]))}">🗣 ${esc(i18n('Information {x}', {x: i18n(INFO[it.information][0]).toLowerCase()}))}</span>` : ''}</div>
               ${it.kind === 'conflict' ? (it.resolution ? `<p class="pv-resol"><b>Résolu :</b> ${esc(it.resolution)}</p>` : `<p class="pv-resol is-open">${badge('Pas encore résolu', 'yellow')}</p>`) : ''}</div>
             ${ro ? '' : `<span class="pv-item-acts"><button type="button" class="icon-button" data-pv-edit="${it.id}" title="Modifier" aria-label="Modifier">✎</button><button type="button" class="icon-button" data-pv-del="${it.id}" title="Retirer du dossier" aria-label="Retirer du dossier">×</button></span>`}</li>`;
         const col = (kind, items) => `<section class="pv-col is-${kind}"><h4><span aria-hidden="true">${KINDS[kind][0]}</span> ${esc(KINDS[kind][1])} <small>${items.length}</small></h4>
@@ -127,7 +128,9 @@
               ${open ? `<p class="ui-hint is-error">⚠️ ${i18n('{count} : explique-les avant de conclure « prouvé ».', {count: plural(open, 'désaccord n’est pas encore résolu', 'désaccords ne sont pas encore résolus')})}</p>` : ''}
               <label class="pv-concl"><span class="pk-lab">✍ Conclusion</span><textarea data-pv-conclusion rows="4" maxlength="20000" placeholder="Ce que tu conclus, et pourquoi : quels indices pèsent le plus, comment les désaccords s’expliquent…" ${ro ? 'readonly' : ''}>${esc(c.conclusion)}</textarea><span class="ui-hint" data-pv-saved>${ro ? 'Lecture seule.' : 'Gardé tout seul.'}</span></label>
               <details class="pv-guide"><summary>💡 Comment raisonner ? (5 étapes)</summary><p>${esc(GUIDE_INTRO)}</p><ol>${GUIDE.map(([i, t, d]) => `<li><b>${i} ${esc(t)}</b> — ${esc(d)}</li>`).join('')}</ol>
-                <p class="ui-hint">Un indice <b>direct</b> : ${esc(EVID.direct[1])} ; <b>indirect</b> : ${esc(EVID.indirect[1])} ; <b>négatif</b> : ${esc(EVID.negative[1])}. Une source <b>originale</b> : ${esc(QUAL.original[1])} ; <b>dérivée</b> : ${esc(QUAL.derived[1])} ; <b>écrite par un auteur</b> : ${esc(QUAL.authored[1])}.</p></details>`;
+                <p class="ui-hint">Un indice <b>direct</b> : ${esc(EVID.direct[1])} ; <b>indirect</b> : ${esc(EVID.indirect[1])} ; <b>négatif</b> : ${esc(EVID.negative[1])}. Une source <b>originale</b> : ${esc(QUAL.original[1])} ; <b>dérivée</b> : ${esc(QUAL.derived[1])} ; <b>écrite par un auteur</b> : ${esc(QUAL.authored[1])}.</p>
+                <p class="ui-hint">🗣 ${esc(i18n('Une information primaire : {a} ; secondaire : {b} ; indéterminée : {c}. Un même acte peut porter les deux : un acte de décès est primaire pour la date du décès, secondaire pour l’âge.', {a: i18n(INFO.primary[1]), b: i18n(INFO.secondary[1]), c: i18n(INFO.unknown[1])}))}</p></details>
+              ${(() => { const fr = by('for'); const hasPrim = fr.some(i => i.information === 'primary'); const allSec = fr.length && fr.every(i => i.information === 'secondary'); return c.certainty === 'proved' && allSec ? `<p class="ui-hint is-error">🗣 ${esc(i18n('Tous les indices pour sont de seconde main : un témoin direct rendrait la conclusion plus solide.'))}</p>` : (fr.length && !hasPrim && fr.some(i => !i.information) ? `<p class="ui-hint">🗣 ${esc(i18n('Astuce : dis pour chaque indice si le déclarant était témoin (information primaire ou secondaire).'))}</p>` : ''); })()}`;
             UI().scan?.(box);
             try { ext.liensOutils?.proofSlot?.(box, c.id); } catch (_) {} // 🤔 venu d'une hypothèse (app-liens-outils.js)
             box.insertAdjacentHTML('beforeend', `<div class="lio2-host" data-lio2-host="proof:${Number(c.id)}"></div>`); // 🔎 les enquêtes reliées à ce dossier (app-liens-outils2.js)
@@ -187,7 +190,7 @@
                 <label><span class="pk-lab">${kind === 'research' ? 'Ce qui a été cherché, et le résultat' : kind === 'conflict' ? 'Le désaccord' : 'L’indice'}</span><textarea name="text" rows="3" maxlength="4000" placeholder="${kind === 'research' ? 'Registres de Naves 1780-1790 : pas de baptême de Jean' : kind === 'conflict' ? 'Le baptême dit 1784, le décès donne 70 ans en 1850' : 'Le baptême nomme « Pierre Martin, laboureur » comme père'}">${esc(it?.text || '')}</textarea></label>
                 <div><span class="pk-lab">${kind === 'research' ? 'Dépouillement du Journal des recherches (facultatif)' : 'Source ou citation (facultatif)'}</span><div data-pv-ref>${field}</div>
                   ${ext.liensOutils2?.choose ? `<div class="lio2-pv-more"><span class="ui-hint">${esc(i18n('Ou une autre pièce :'))}</span> ${[['act_transcription', '📜', 'Acte transcrit'], ['recueil_page', '📚', 'Page de recueil'], ['media', '🖼', 'Média'], ['investigation_item', '🔎', 'Piste d’enquête']].map(([k, ic, l]) => `<button type="button" class="button small secondary" data-pv-more="${k}">${ic} ${esc(i18n(l))}</button>`).join('')}<span data-pv-more-chosen></span></div>` : ''}</div>
-                ${isEv ? `<fieldset class="pv-fs"><legend>Sorte d’indice</legend>${radios('evidence', EVID, it?.evidence || '')}</fieldset><fieldset class="pv-fs"><legend>Qualité de la source</legend>${radios('quality', QUAL, it?.quality || '')}</fieldset>` : ''}
+                ${isEv ? `<fieldset class="pv-fs"><legend>Sorte d’indice</legend>${radios('evidence', EVID, it?.evidence || '')}</fieldset><fieldset class="pv-fs"><legend>Qualité de la source</legend>${radios('quality', QUAL, it?.quality || '')}</fieldset><fieldset class="pv-fs"><legend>🗣 ${esc(i18n('Qui savait quoi : l’information'))}</legend>${radios('information', Object.fromEntries(Object.entries(INFO).map(([k, [l, d]]) => [k, [i18n(l), i18n(d)]])), it?.information || '')}</fieldset>` : ''}
                 ${kind === 'conflict' ? `<label><span class="pk-lab">Comment il se résout</span><textarea name="resolution" rows="3" maxlength="4000" placeholder="L’âge au décès est souvent arrondi : le baptême, écrit le jour même, est plus sûr.">${esc(it?.resolution || '')}</textarea></label>` : ''}
               </div>`,
             onOpen: d => {
@@ -212,7 +215,7 @@
                 let refKind = refId ? (kind === 'research' ? 'digest' : (refItem?.kind === 'source' ? 'source' : 'citation')) : '';
                 if (!refId && dl?._lio2Ref) { refId = Number(dl._lio2Ref.id) || 0; refKind = refId ? dl._lio2Ref.kind : ''; } // 🔗 une autre pièce choisie
                 if (!String(fd.text || '').trim() && !refId) return UI().fail ? UI().fail(form.elements.text, kind === 'research' ? 'Écris ce qui a été cherché, ou choisis un dépouillement.' : kind === 'conflict' ? 'Écris le désaccord.' : 'Écris l’indice, ou choisis sa source.') : false;
-                const body = {case_id: c.id, kind: fd.kind || kind, text: fd.text || '', ref_kind: refKind, ref_id: refId, evidence: fd.evidence || '', quality: fd.quality || '', resolution: fd.resolution || ''};
+                const body = {case_id: c.id, kind: fd.kind || kind, text: fd.text || '', ref_kind: refKind, ref_id: refId, evidence: fd.evidence || '', quality: fd.quality || '', information: fd.information || '', resolution: fd.resolution || ''};
                 if (it) body.id = it.id;
                 const r = await write('save_item', body);
                 if (it && r.prev) undo('✎ Ligne du dossier modifiée', {undo: async () => { await write('save_item', {id: it.id, ...r.prev}); await after?.(); }});
@@ -227,7 +230,7 @@
     function caseHtml(c, ch = {}) {
         const by = k => c.items.filter(i => i.kind === k);
         const ref = it => it.ref ? ` <i>(${esc(it.ref.title)}${it.ref.meta ? ' — ' + esc(it.ref.meta) : ''})</i>` : '';
-        const tags = it => [it.evidence && EVID[it.evidence] ? `indice ${EVID[it.evidence][0].toLowerCase()}` : '', it.quality && QUAL[it.quality] ? `source ${QUAL[it.quality][0].toLowerCase()}` : ''].filter(Boolean).join(', ');
+        const tags = it => [it.evidence && EVID[it.evidence] ? `indice ${EVID[it.evidence][0].toLowerCase()}` : '', it.quality && QUAL[it.quality] ? `source ${QUAL[it.quality][0].toLowerCase()}` : '', it.information && INFO[it.information] ? i18n('information {x}', {x: i18n(INFO[it.information][0]).toLowerCase()}) : ''].filter(Boolean).join(', ');
         const list = (k, empty) => by(k).length ? `<ul>${by(k).map(it => `<li>${esc(it.text || '')}${ref(it)}${tags(it) ? ` <small>[${esc(tags(it))}]</small>` : ''}${k === 'conflict' ? `<br><b>${i18n('Résolution :')}</b> ${esc(it.resolution || i18n('pas encore résolu'))}` : ''}</li>`).join('')}</ul>` : `<p><i>${esc(empty)}</i></p>`;
         const people = [c.person, c.related].filter(Boolean).map(p => `${esc(nm(p))}${p.years ? ` (${esc(p.years)})` : ''}`).join(c.subject === 'parent' ? ' — enfant de — ' : ' et ');
         return `<h1>${esc(c.question)}</h1>

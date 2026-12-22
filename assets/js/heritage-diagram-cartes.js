@@ -189,6 +189,11 @@
             const promise = ext.carteOutils.loadCities().then(data => { store.set(id, {data}); redrawWaiting(); return data; }).catch(e => { store.set(id, {error: e?.message || String(e)}); redrawWaiting(); throw e; });
             store.set(id, {promise}); return promise;
         }
+        if (id === '@villes-famille' && ext.villesCarte?.loadFamily) { // 🏙 « Les lieux de ma famille » (heritage-villes-carte.js, api villes_famille)
+            const h0 = store.get(id); if (h0?.data) return Promise.resolve(h0.data); if (h0?.promise) return h0.promise;
+            const promise = ext.villesCarte.loadFamily().then(data => { store.set(id, {data}); redrawWaiting(); return data; }).catch(e => { store.set(id, {error: e?.message || String(e)}); redrawWaiting(); throw e; });
+            store.set(id, {promise}); return promise;
+        }
         const f = fileOf(id); if (!f) return Promise.reject(new Error('Fond de carte inconnu.'));
         const hit = store.get(id); if (hit?.data) return Promise.resolve(hit.data); if (hit?.promise) return hit.promise;
         const get1 = url => fetch(`${url}?v=${GEO_V}`, {credentials: 'same-origin'}).then(r => { if (!r.ok) throw new Error('Fond de carte introuvable.'); return readGeo(r, f.gz); });
@@ -292,15 +297,90 @@
         ['ribbon', 'Carte en ruban', 4, '✓ un trajet de village en village se lit d’un coup · ✗ on ne voit que ce qui borde le trajet'],
         ['goodeocean', 'Goode « océans entiers »', 4, '✓ va bien avec la carte des océans et les traversées · ✗ les continents coupés'],
         ['planet', 'Petite planète', 4, '✓ très amusante pour une couverture · ✗ purement décorative'],
+        // ✨ 28 de plus (maquette docs/design/projections-villes.html), toutes calculées par d3 (chargé à la demande) ; Eckert I, II, III et V comptent pour une
+        ['cube', '🎲 Le monde sur un dé', 4, '✓ se découpe et se plie en vrai dé (🖨 Planche à découper) · ✗ coupé en 6 morceaux'],
+        ['dodeca', '⚽ Ballon à 12 faces', 4, '✓ très peu déformé · ✗ beaucoup de coupures'],
+        ['healpix', '🏰 En créneaux (HEALPix)', 4, '✓ surfaces justes, look de château fort · ✗ les dents coupent les pôles'],
+        ['collignon', '🔺 Le monde en triangle', 4, '✓ surfaces justes, forme inattendue · ✗ pôles très écrasés'],
+        ['lagrange', '⭕ Le monde dans un cercle (Lagrange)', 4, '✓ angles justes, un rond parfait · ✗ bords très agrandis'],
+        ['august', '🌸 Pétales arrondis (August)', 4, '✓ angles justes, forme de fleur · ✗ grand monde aux bords'],
+        ['guyou', '⬛ Deux carrés (Guyou)', 4, '✓ angles justes, chaque hémisphère dans un carré · ✗ peu connue, déroutante'],
+        ['gringorten', '🔷 Carré équivalent (Gringorten)', 4, '✓ surfaces justes dans un carré · ✗ coins tordus'],
+        ['wiechel', '🌀 Moulinet (Wiechel)', 4, '✓ pôle au centre, en tourbillon · ✗ seulement pour le plaisir'],
+        ['bottomley', '💗 Cœur réglable (Bottomley)', 4, '✓ entre le cœur de Werner et Bonne, un curseur règle la forme · ✗ déforme les bords'],
+        ['gilbert', '🔮 Le monde sur une boule (Gilbert)', 4, '✓ toute la Terre sur un seul globe · ✗ bords écrasés'],
+        ['retro', '🧭 Vers mon village (Hammer)', 4, '✓ depuis n’importe où, la direction exacte de ton village (ou d’un lieu choisi) · ✗ forme très étrange ; elle se replie, seule la moitié lisible est dessinée'],
+        ['naturalearth2', 'Natural Earth II', 0, '✓ plus arrondie que la I, pôles plus doux · ✗ ni surfaces ni angles exacts'],
+        ['wagner7', 'Wagner VII', 0, '✓ surfaces justes, ovale doux · ✗ pôles aplatis'],
+        ['times', 'Times (atlas anglais)', 0, '✓ bonne lecture de l’Europe · ✗ pôles étirés'],
+        ['craster', 'Craster parabolique', 0, '✓ surfaces justes, bords en arcs · ✗ coins pincés'],
+        ['boggs', 'Boggs (interrompue)', 0, '✓ surfaces justes, continents peu déformés · ✗ océans coupés'],
+        ['baker', 'Baker dinomique', 0, '✓ bien pour les régions du milieu · ✗ pôles en pointes'],
+        ['hill', 'Hill eucyclique (en œuf)', 0, '✓ surfaces justes, en forme d’œuf · ✗ peu connue'],
+        ['vandergrinten4', 'Van der Grinten IV (en pomme)', 0, '✓ forme douce · ✗ ni surfaces ni angles exacts'],
+        ['nellhammer', 'Nell-Hammer', 0, '✓ surfaces justes, pôles plats · ✗ large'],
+        ['ginzburg8', 'Ginzburg VIII (atlas d’Europe de l’Est)', 0, '✓ compromis agréable · ✗ peu connue'],
+        ['larrivee', 'Larrivée (montgolfière)', 0, '✓ forme rare et jolie · ✗ pôles très déformés'],
+        ['eckert1', 'Eckert I', 0, '✓ complète Eckert IV et VI · ✗ forme anguleuse'],
+        ['eckert2', 'Eckert II', 0, '✓ surfaces justes, en hexagone · ✗ forme anguleuse'],
+        ['eckert3', 'Eckert III', 0, '✓ pôles en ligne, bords arrondis · ✗ ni surfaces ni angles exacts'],
+        ['eckert5', 'Eckert V', 0, '✓ pôles en ligne, bords en courbe · ✗ ni surfaces ni angles exacts'],
+        ['gallstereo', 'Gall stéréographique (1855)', 3, '✓ la carte des vieux atlas, mers comprises · ✗ ni surfaces ni angles exacts'],
+        ['littrow', 'Littrow (1833)', 3, '✓ angles justes, look d’autrefois · ✗ ne montre qu’une partie du monde'],
+        ['eisenlohr', 'Eisenlohr (1870)', 3, '✓ angles justes, contours arrondis · ✗ peu connue'],
+        ['chamberlin', 'Chamberlin (cartes des continents)', 1, '✓ idéale pour un continent seul (l’Afrique) · ✗ pas pour le monde entier ; son centre ne se change pas'],
+        // ✨ et 19 de plus (« 1 bis · Encore 19 ») ; les familles ont une variante (o.projVar), Wagner ses curseurs (o.projWagner), la trimétrique 3 lieux (o.projPts)
+        ['butterfly', '🦋 Papillon de Cahill (1909)', 4, '✓ huit triangles en ailes, très peu déformé · ✗ océans coupés'],
+        ['collignonfly', '🦋 Papillon en losanges (Collignon)', 4, '✓ surfaces justes, ailes pointues · ✗ formes anguleuses'],
+        ['gingery', '⭐ Étoile à branches (Gingery)', 4, '✓ centre juste, le monde finit en pointes · ✗ bords très tordus'],
+        ['imago', '🌼 Imago (presque sans déformation)', 4, '✓ formes et surfaces presque justes partout · ✗ quelques coupures discrètes'],
+        ['isinu', '🍊 Pelure en pointes', 4, '✓ surfaces justes, continents entiers · ✗ beaucoup de vide'],
+        ['cox', '🔻 Triangle aux angles justes (Cox)', 4, '✓ le monde dans un triangle, formes fidèles · ✗ bords agrandis'],
+        ['wagner', '🎛 Fabrique ta projection (Wagner)', 4, '✓ des curseurs changent la forme : du rond au rectangle · ✗ il faut jouer avec'],
+        ['trimetric', '📐 Trimétrique : tes 3 villages', 4, '✓ tu choisis 3 lieux de ta famille : les distances depuis eux sont presque justes · ✗ pour une région, pas le monde'],
+        ['homolosine', 'Goode non coupée', 0, '✓ le monde d’un seul tenant, surfaces justes · ✗ bords pincés'],
+        ['cylequal', 'Cylindriques équivalentes (Lambert, Behrmann, Hobo-Dyer, Balthasart)', 0, '✓ une famille, un choix : complète Gall-Peters · ✗ formes étirées'],
+        ['wagner4', 'Wagner IV', 0, '✓ surfaces justes, très utilisée en Allemagne · ✗ pôles aplatis'],
+        ['laskowski', 'Laskowski (tri-optimale)', 0, '✓ compromis très étudié · ✗ peu connue'],
+        ['vandergrinten23', 'Van der Grinten II et III', 0, '✓ complète la I et la IV · ✗ pôles agrandis'],
+        ['ginzburg', 'Ginzburg IV, V, VI et IX', 0, '✓ les cartes des atlas d’Europe de l’Est · ✗ se ressemblent entre elles'],
+        ['mcbryde', 'McBryde-Thomas (parabolique et sinusoïdale)', 0, '✓ surfaces justes, pôles plats · ✗ peu connue'],
+        ['foucaut', 'Foucaut (et sinusoïdale)', 0, '✓ surfaces justes (1862) · ✗ bords tirés'],
+        ['millerstereo', 'Europe et Afrique (Miller 1953)', 1, '✓ angles justes, peu déformé sur les deux continents · ✗ seulement cette zone'],
+        ['leepacific', 'Océan Pacifique (Lee)', 1, '✓ pour les branches parties vers le Pacifique · ✗ seulement cette zone'],
+        ['usa', 'États-Unis avec Alaska et Hawaï en encart', 1, '✓ pour les branches émigrées aux États-Unis · ✗ seulement les États-Unis ; trois cartes en une : ni rotation ni Sud en haut'],
     ];
+    /** les familles : leurs variantes (o.projVar) [valeur, nom, ✓, ✗] ; la première est celle par défaut */
+    const PROJ_VARS = {
+        cylequal: [['30', 'Behrmann (30°)', 'le monde en entier peu étiré', 'formes écrasées aux pôles'], ['0', 'Lambert (0°)', 'juste à l’équateur', 'le Nord très écrasé'], ['37.5', 'Hobo-Dyer (37,5°)', 'un bon équilibre', 'l’Afrique étirée en hauteur'], ['50', 'Balthasart (50°)', 'l’Europe peu déformée', 'les tropiques très étirés']],
+        vandergrinten23: [['2', 'Van der Grinten II', 'le monde dans un cercle', 'pôles agrandis'], ['3', 'Van der Grinten III', 'bords plus doux', 'pôles agrandis']],
+        ginzburg: [['4', 'Ginzburg IV', 'ovale doux', 'peu connue'], ['5', 'Ginzburg V', 'plus ronde', 'peu connue'], ['6', 'Ginzburg VI', 'pôles arrondis', 'peu connue'], ['9', 'Ginzburg IX', 'la carte des atlas russes', 'peu connue']],
+        mcbryde: [['parabolic', 'Parabolique', 'bords en arcs', 'pôles plats'], ['sinusoidal', 'Sinusoïdale', 'bords plus droits', 'pôles plats']],
+        foucaut: [['foucaut', 'Foucaut', 'surfaces justes', 'bords tirés'], ['sinusoidal', 'Foucaut sinusoïdale', 'bords plus doux', 'pôles moins nets']],
+    };
+    /** 🎛 les curseurs de « Fabrique ta projection » (geoWagner) : [clé, nom, min, max, pas, défaut] */
+    const WAGNER_PARAMS = [['poleline', 'Longueur de la ligne des pôles', 0, 90, 5, 65], ['parallels', 'Courbure des parallèles', 1, 89, 1, 60], ['inflation', 'Gonflement', 0, 100, 5, 20], ['ratio', 'Rapport largeur / hauteur', 50, 300, 10, 200]];
     /** ✨ les projections de d3 (chargées à la demande) : leur nom court (« Un dé à 20 faces déplié ») */
     const PROJ_TAGS = {spilhaus: 'Les océans d’un seul tenant', fuller: 'Un dé à 20 faces déplié', waterman: 'Huit ailes en papillon', goode: 'Une peau d’orange ouverte', berghaus: 'Le pôle Nord au centre d’une étoile',
         peirce: 'Le monde dans un carré', bertin: 'Un monde penché, très dessiné', nicolosi: 'Une moitié du monde comme une boule', lee: 'Le monde sur une pyramide à 3 faces',
         twopoint: 'Les distances justes depuis deux lieux (trois avec Chamberlin)', village: 'Un lieu énorme au centre, le monde qui rapetisse', satellite: 'La Terre vue de biais, depuis l’espace',
         werner: 'Le monde en forme de cœur', hemispheres: 'Deux disques côte à côte', armadillo: 'La Terre posée comme une carapace', loximuthal: 'Les caps constants depuis un port',
-        atlantis: 'L’Atlantique debout, au milieu', ribbon: 'Une bande qui suit un trajet', goodeocean: 'Chaque océan d’un seul tenant', planet: 'Mon village en haut d’une toute petite Terre'};
+        atlantis: 'L’Atlantique debout, au milieu', ribbon: 'Une bande qui suit un trajet', goodeocean: 'Chaque océan d’un seul tenant', planet: 'Mon village en haut d’une toute petite Terre',
+        cube: 'Le monde déplié sur les 6 faces d’un dé', dodeca: 'Un ballon de football déplié', healpix: 'Des créneaux de château fort', collignon: 'Le monde dans un triangle',
+        lagrange: 'Le monde dans un rond parfait', august: 'Une fleur aux bords arrondis', guyou: 'Deux carrés côte à côte', gringorten: 'Le monde dans un carré, surfaces justes',
+        wiechel: 'Un moulinet autour du pôle', bottomley: 'Un cœur plus ou moins marqué', gilbert: 'Toute la Terre sur une boule', retro: 'D’où qu’on soit, la direction du village',
+        naturalearth2: 'Un ovale très arrondi', wagner7: 'Un ovale doux', times: 'Un rectangle aux coins arrondis', craster: 'Des bords en arcs de parabole',
+        boggs: 'Une peau d’orange, version Boggs', baker: 'Des pôles en pointe', hill: 'Le monde en forme d’œuf', vandergrinten4: 'Le monde en forme de pomme',
+        nellhammer: 'Un ovale aux pôles plats', ginzburg8: 'Un ovale de compromis', larrivee: 'Une montgolfière', eckert1: 'Un hexagone pointu', eckert2: 'Un hexagone aplati',
+        eckert3: 'Un ovale aux pôles plats', eckert5: 'Un ovale aux pôles plats, courbé', gallstereo: 'Le rectangle des vieux atlas', littrow: 'Une moitié du monde, en éventail',
+        eisenlohr: 'Un monde aux bords en vagues', chamberlin: 'Un continent bien proportionné',
+        butterfly: 'Huit triangles en papillon', collignonfly: 'Un papillon en losanges', gingery: 'Une étoile à branches', imago: 'Le monde presque sans déformation',
+        isinu: 'Une pelure en pointes', cox: 'Un triangle aux angles justes', wagner: 'Une forme à régler soi-même', trimetric: 'Les distances justes depuis 3 villages',
+        homolosine: 'Goode d’un seul tenant', cylequal: 'Un rectangle, surfaces justes', wagner4: 'Un ovale, surfaces justes', laskowski: 'Un compromis très étudié',
+        vandergrinten23: 'Le monde dans un cercle', ginzburg: 'Les atlas d’Europe de l’Est', mcbryde: 'Un ovale aux pôles plats', foucaut: 'Un ovale aux bords tirés',
+        millerstereo: 'L’Europe et l’Afrique ensemble', leepacific: 'Le Pacifique au centre', usa: 'Les États-Unis, Alaska et Hawaï en encart'};
     /** ✨ celles qui se règlent en plus : les lieux (équidistante à deux points), la vue de satellite, le grossissement du village, le trajet du ruban */
-    const D3X = new Set(['twopoint', 'satellite', 'village', 'ribbon']);
+    const D3X = new Set(['twopoint', 'satellite', 'village', 'ribbon', 'bottomley', 'wagner', 'trimetric', ...Object.keys(PROJ_VARS)]);
     /** les réglages en plus de ces projections, lus dans o (null s'il n'y en a pas) : {pts: [[lon, lat]…], tilt, alt, rot, k} */
     function projExtra(o, kind) {
         if (!D3X.has(kind)) return null;
@@ -308,6 +388,10 @@
         if (kind === 'twopoint' && Array.isArray(o.projPts)) { const P = o.projPts.map(p => [Number(p?.lon), Number(p?.lat)]).filter(q => Number.isFinite(q[0]) && Number.isFinite(q[1]) && Math.abs(q[0]) <= 180 && Math.abs(q[1]) <= 90).slice(0, o.projThree ? 3 : 2); if (P.length >= 2) x.pts = P; }
         if (kind === 'satellite') { x.tilt = n(o.projTilt); x.alt = n(o.projAlt); x.rot = n(o.projRot); }
         if (kind === 'village') x.k = n(o.projZoom);
+        if (kind === 'bottomley') x.k = n(o.projShape); // 💗 la forme du cœur (5 à 100 %)
+        if (PROJ_VARS[kind] && PROJ_VARS[kind].some(v => v[0] === String(o.projVar))) x.v = String(o.projVar);
+        if (kind === 'wagner' && o.projWagner && typeof o.projWagner === 'object') { const w = {}; WAGNER_PARAMS.forEach(([k]) => { const v = n(o.projWagner[k]); if (v !== undefined) w[k] = v; }); if (Object.keys(w).length) x.w = w; }
+        if (kind === 'trimetric' && Array.isArray(o.projPts)) { const P = o.projPts.map(p => [Number(p?.lon), Number(p?.lat)]).filter(q => Number.isFinite(q[0]) && Number.isFinite(q[1]) && Math.abs(q[0]) <= 180 && Math.abs(q[1]) <= 90).slice(0, 3); if (P.length === 3) x.pts = P; }
         if (kind === 'ribbon') { if (Array.isArray(o.projRoute)) { const P = o.projRoute.map(p => [Number(p?.lon), Number(p?.lat)]).filter(q => Number.isFinite(q[0]) && Number.isFinite(q[1]) && Math.abs(q[0]) <= 180 && Math.abs(q[1]) <= 90).slice(0, 30); if (P.length >= 2) x.pts = P; }
             x.k = n(o.projWidth); }
         Object.keys(x).forEach(k => { if (x[k] === undefined) delete x[k]; });
@@ -324,7 +408,7 @@
         return {key: 'projMix', label: 'Passage d’une projection à l’autre', unit: '%', min: 0, max: 100, step: 1, default: 0, get: s => optNum(s?.o?.projMix), apply: (s, v) => ({...s, o: {...(s.o || {}), projMix: v}})};
     }
     /** d3-geo et ses projections (assets/vendor/d3-geo, licence ISC), puis le pont (heritage-projections-surprenantes.js) : une fois, à la demande */
-    const D3_LIB = '@d3proj', D3_V = 3;
+    const D3_LIB = '@d3proj', D3_V = 4;
     const D3_FILES = ['internmap', 'd3-array', 'd3-geo', 'd3-geo-projection', 'd3-geo-polygon'].map(n => `assets/vendor/d3-geo/${n}.min.js?v=${D3_V}`).concat(`assets/js/heritage-projections-surprenantes.js?v=${D3_V}`);
     const d3Ready = () => !!ext.projSurprenantes?.ready;
     function loadD3Proj() {
@@ -609,7 +693,7 @@
     /** la projection d'un réglage : « kind » (texte) ou {kind, lon, lat, rot, south} (centre en degrés, rotation du globe en degrés, ⬇ sud en haut) */
     function makeProj(spec, view) {
         const P0 = spec && typeof spec === 'object' ? spec : {kind: spec};
-        if (P0.south) { const q = makeProj({...P0, south: false}, view); return q ? flipProj(q) : q; }
+        if (P0.south && P0.kind !== 'usa') { const q = makeProj({...P0, south: false}, view); return q ? flipProj(q) : q; } // 🇺🇸 composite : jamais le sud en haut
         const P = P0; let kind = String(P.kind || 'laea');
         const [w, s, e, n] = view;
         let lam0 = ((w + e) / 2) * RAD, phi0 = clamp((s + n) / 2, -89, 89) * RAD;
@@ -667,7 +751,7 @@
         let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, hidden = 0;
         const add = (x, y) => { if (!Number.isFinite(x) || !Number.isFinite(y)) { hidden++; return; } x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); };
         // ✨ une projection de d3 sur le monde entier (ou au centre fixe : Spilhaus, Fuller, Waterman, Lee) : tout le contour de la Terre
-        const whole = !!P.d3 && (P.fixed || P.own || view[2] - view[0] > 300);
+        const whole = !!P.d3 && !P.region && (P.fixed || P.own || view[2] - view[0] > 300); // 📐 la trimétrique : cadrée sur la région
         if (whole) P.outline().forEach(q => add(q[0], q[1])); else pts.forEach(([lo, la]) => { const [x, y] = P.f(lo * RAD, la * RAD); add(x, y); });
         // un globe dont une part du cadrage est cachée : le disque entier (sinon on ne verrait qu'un morceau)
         if (hidden && P.outline) P.outline().forEach(q => add(q[0], q[1]));
@@ -776,6 +860,7 @@
     function needBases(spec, W, ids) {
         if ((D3P.has(specProjKind(spec?.o)) || MORPH.has(String(spec?.o?.projTo || ''))) && !d3Ready()) ids = [...ids, D3_LIB]; // ✨ une projection de d3 : ses fichiers d'abord (dessin d'attente, puis refait)
         try { const more = ext.carteOutils?.needs?.(spec?.o) || []; if (more.length) ids = [...ids, ...more.filter(x => !ids.includes(x))]; } catch (_) {} // 🧰 les outils de la carte (vraie taille, villes)
+        try { const more = ext.villesCarte?.needs?.(spec?.o?.mapCities) || []; if (more.length) ids = [...ids, ...more.filter(x => !ids.includes(x))]; } catch (_) {} // 🏙 Villes affichées : les grandes villes, les lieux de la famille
         const miss = ids.filter(id => id && (id === D3_LIB ? !d3Ready() : !loaded(id)));
         if (!miss.length) return null;
         const err = miss.map(id => store.get(id)?.error).find(Boolean);
@@ -817,6 +902,7 @@
         if (titled.length) svg += `<g stroke="${pat ? '#222' : line}" stroke-width="${lw}" stroke-linejoin="round">${titled.map(x => `<path class="dgm-z" d="${x.d}" fill="${fillZ(x.f)}"><title>${esc(x.f.title)}</title></path>`).join('')}</g>`;
         if (rim && !bare) svg += `<path d="${rim}" fill="none" stroke="#8a96a3" stroke-width=".8" data-map-rim="1"/>`;
         if (base.communes && o.parentLines !== false) { const ab = pr.awayBoxes || [], d = linesPath(base, pr, w, h, key, !!pr.allOutre, ab.length ? ln => !ab.some(q => ln.bbox[0] >= q[0] - .01 && ln.bbox[2] <= q[2] + .01 && ln.bbox[1] >= q[1] - .01 && ln.bbox[3] <= q[3] + .01) : null); if (d) svg += `<path d="${d}" fill="none" stroke="${color(cqb('parent').c, PARENT_LINE)}" stroke-opacity=".7" stroke-width="${r2(cqw('parent', clamp(lw * 4 * Math.sqrt(Math.min(1, w / 900)), .4, 3)))}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`; }
+        if (!bare && ext.villesCarte) { try { svg += ext.villesCarte.overlayDiagram(o, pr, w, h); } catch (e) { console.error(e); } } // 🏙 Villes affichées (heritage-villes-carte.js : o.mapCities)
         if (!bare && ext.carteOutils) { try { svg += ext.carteOutils.overlay(o, pr, w, h, uid); } catch (e) { console.error(e); } } // 🧰 Tissot, vraie taille, jour et nuit, même latitude (heritage-carte-outils.js)
         if (pr.south && !bare) svg += compassRose(w, h); // ⬇ Sud en haut : la rose des vents montre où est le nord (en bas)
         svg += '</g>';
@@ -1837,10 +1923,11 @@
         let bar = prev.parentElement?.querySelector(':scope > .dgm-bar');
         if (!bar && prev.parentElement) {
             bar = document.createElement('div'); bar.className = 'dgm-bar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Cadrage de la carte');
-            bar.innerHTML = `<span class="dgm-bar-t">🗺 Cadrage</span><button type="button" class="icon-button small" data-dgm="in" title="Zoomer" aria-label="Zoomer">＋</button><button type="button" class="icon-button small" data-dgm="out" title="Dézoomer" aria-label="Dézoomer">−</button><button type="button" class="button small secondary" data-dgm="box" aria-pressed="false" title="Tracer un cadre sur la carte (ou Maj + glisser)">▭ Tracer un cadre</button><button type="button" class="button small secondary" data-dgm="reset" title="Revenir au cadrage de départ">↺ Remettre comme au départ</button><button type="button" class="button small secondary" data-dgm="spin" aria-pressed="false" aria-describedby="dgm-spin-h" title="Glisser fait tourner le monde (le centre de la projection) au lieu de déplacer la carte">🌐 Faire tourner le monde</button><button type="button" class="button small secondary" data-dgm="recentre" hidden>↺ Recentrer</button><small class="muted dgm-bar-h">Molette : zoomer · glisser : déplacer · Maj + glisser : tracer un cadre</small><small class="muted dgm-bar-spin" id="dgm-spin-h" hidden>Glisse la carte pour faire tourner le monde ; au clavier : les flèches sur le bouton « 🌐 » (15° à chaque fois). ✓ très naturel · ✗ on peut se perdre : « ↺ Recentrer » revient au centre automatique.</small>`;
+            bar.innerHTML = `<span class="dgm-bar-t">🗺 Cadrage</span><button type="button" class="icon-button small" data-dgm="in" title="Zoomer" aria-label="Zoomer">＋</button><button type="button" class="icon-button small" data-dgm="out" title="Dézoomer" aria-label="Dézoomer">−</button><button type="button" class="button small secondary" data-dgm="box" aria-pressed="false" title="Tracer un cadre sur la carte (ou Maj + glisser)">▭ Tracer un cadre</button><button type="button" class="button small secondary" data-dgm="reset" title="Revenir au cadrage de départ">↺ Remettre comme au départ</button><button type="button" class="button small secondary" data-dgm="spin" aria-pressed="false" aria-describedby="dgm-spin-h" title="Glisser fait tourner le monde (le centre de la projection) au lieu de déplacer la carte">🌐 Faire tourner le monde</button><button type="button" class="button small secondary" data-dgm="recentre" hidden>↺ Recentrer</button>${kioskOn() ? '' : '<button type="button" class="button small secondary" data-dgm="villes" title="Choisir les villes écrites sur la carte">🏙 Villes affichées…</button>'}<small class="muted dgm-bar-h">Molette : zoomer · glisser : déplacer · Maj + glisser : tracer un cadre</small><small class="muted dgm-bar-spin" id="dgm-spin-h" hidden>Glisse la carte pour faire tourner le monde ; au clavier : les flèches sur le bouton « 🌐 » (15° à chaque fois). ✓ très naturel · ✗ on peut se perdre : « ↺ Recentrer » revient au centre automatique.</small>`;
             prev.before(bar);
             bar.addEventListener('click', e => { const b = e.target.closest('[data-dgm]'); if (!b) return; const a = prev._dgmApi; if (!a) return;
                 if (b.dataset.dgm === 'reset') return a.set({frame: '', view: ''});
+                if (b.dataset.dgm === 'villes') return ext.villesCarte?.openDiagram?.(a, prev); // 🏙 heritage-villes-carte.js
                 if (b.dataset.dgm === 'box') { prev._dgmBox = !prev._dgmBox; b.setAttribute('aria-pressed', String(!!prev._dgmBox)); b.classList.toggle('is-active', !!prev._dgmBox); return; }
                 if (b.dataset.dgm === 'spin') { prev._dgmSpin = !prev._dgmSpin; b.setAttribute('aria-pressed', String(!!prev._dgmSpin)); b.classList.toggle('is-active', !!prev._dgmSpin); spinBar(prev); return; }
                 if (b.dataset.dgm === 'recentre') { if (kioskOn()) return; const o0 = a.spec?.()?.o || {}, before = {projCentre: o0.projCentre, projLon: o0.projLon, projLat: o0.projLat, projPlace: o0.projPlace};
@@ -2598,6 +2685,6 @@
         // 🗂 carte en couches, ▦ motifs, 📐 Jenks, 〰 faisceaux (heritage-diagram-couches.js, cartes-plus4.js) ; pending() : les fonds en cours de chargement
         okFrame, jenks, centreOf, DIVERGE, patternsFor, patternize, bundleFlows, polyPath, cutEnd, pending: () => Promise.allSettled([...store.values()].filter(x => x.promise).map(x => x.promise)),
         zoomsOf, zoomStore, islesCfg, islandGroups, ZOOM_PRESETS, zoomTemplates, writeZoomTemplates, ZT_KEY, // 🔍 zooms et îles ; ☆ mes modèles de zoom
-        mapOf, levelOf, viewOf, baseIdOf, ctxIdOf, needBases, drawBase, attrOf, autoProj, projOf, PROJS, PROJ_GROUPS, PROJ_TAGS, D3P, D3X, projExtra, MORPH, mixOf, morphParam, loadD3Proj, d3Ready, projHintHtml, flipProj, compassRose, isSouth, GLOBE, lambert93, lambert93inv, projChoices, fitView, mapOpts, remember, afterDraw, fillZones, communeOfPlace, zoneAt, RAMPS, rampAt, SEA, LAND, FROM_APP};
+        mapOf, levelOf, viewOf, baseIdOf, ctxIdOf, needBases, drawBase, attrOf, autoProj, projOf, geoOf, PROJS, PROJ_GROUPS, PROJ_TAGS, PROJ_VARS, WAGNER_PARAMS, D3P, D3X, projExtra, MORPH, mixOf, morphParam, loadD3Proj, d3Ready, projHintHtml, flipProj, compassRose, isSouth, GLOBE, lambert93, lambert93inv, projChoices, fitView, mapOpts, remember, afterDraw, fillZones, communeOfPlace, zoneAt, RAMPS, rampAt, SEA, LAND, FROM_APP};
     ext.diagramCartes.zoomTitle = zoomTitle; // 🗂 les noms des zooms dans les Calques (heritage-diagram-calques.js)
 })();

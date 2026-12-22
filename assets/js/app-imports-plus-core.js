@@ -353,8 +353,65 @@
         persons.forEach(p => { delete p.raw; });
         return {persons, families, issues, stats: {...stats, links}};
     }
+    /* ═════════ 📤 Le chemin inverse : actes → fichier Nimègue v3 (comme ExpoActes le lit, et comme rowsToActs le relit) ═════════
+     * Une ligne par acte, sans ligne de titres, « NIMEGUEV3 » en première case, les colonnes de LAYOUT de SA sorte d'acte, le
+     * point-virgule, les fins de ligne CRLF ; l'encodage (Windows-1252) est fait par encodeCp1252. Une case ne peut contenir ni
+     * point-virgule (→ virgule) ni retour à la ligne (→ espace). Ce qui n'a pas de colonne dans la sorte d'acte (la page, un
+     * troisième témoin d'un décès, l'âge d'un enfant…) part dans la remarque de la personne ou dans les observations (COMGEN). */
+    const nimClean = v => String(v ?? '').replace(/[\r\n\t]+/g, ' ').replace(/;/g, ',').replace(/\s+/g, ' ').trim();
+    const NIM_SLOTS = {
+        N: {sujet: [''], pere: ['P_'], mere: ['M_'], parrain: ['T1_'], marraine: ['T2_'], temoin: ['T1_', 'T2_']},
+        M: {epoux: [''], sujet: [''], epouse: ['C_'], pere_epoux: ['P_'], mere_epoux: ['M_'], pere_epouse: ['CP_'], mere_epouse: ['CM_'], temoin: ['T1_', 'T2_', 'T3_', 'T4_']},
+        D: {sujet: [''], pere: ['P_'], mere: ['M_'], conjoint: ['C_'], temoin: ['T1_', 'T2_']},
+        V: {sujet: [''], pere: ['P_'], mere: ['M_'], conjointV: ['C_'], conjoint: ['C_'], temoin: ['T1_', 'T2_', 'T3_', 'T4_']},
+    };
+    function actToNimegueRow(a) {
+        const t = LAYOUT[a.type] ? a.type : 'V', lay = LAYOUT[t], has = new Set(lay), v = {}, extra = [];
+        const insee = nimClean(a.insee), dept = nimClean(a.dept), deptNum = /^(\d{2,3}|2[AB])$/i.test(dept);
+        Object.assign(v, {BIDON: 'NIMEGUEV3', CODCOM: insee, COMMUNE: nimClean(a.commune), CODDEP: deptNum ? dept : insee ? (insee.startsWith('97') ? insee.slice(0, 3) : insee.slice(0, 2)) : '', DEPART: deptNum ? '' : dept,
+            TYPACT: t, DATETXT: nimClean(a.date), DREPUB: nimClean(a.drepub), COTE: nimClean(a.cote), LIBRE: a.no ? `acte ${nimClean(a.no)}` : nimClean(a.libre) || (a.page ? `page ${nimClean(a.page)}` : ''), LIBELLE: nimClean(a.label)});
+        if (a.no && a.libre && fold(a.libre) !== fold(`acte ${a.no}`)) extra.push(nimClean(a.libre));
+        if (a.no && a.page) extra.push(`page ${nimClean(a.page)}`);
+        const used = new Set(), slots = NIM_SLOTS[t];
+        const put = (pre, p) => {
+            used.add(pre);
+            const note = [nimClean(p.note)];
+            const field = (code, val, asNote) => { val = nimClean(val); if (!val) return; if (has.has(pre + code)) v[pre + code] = val; else if (asNote) note.push(asNote(val)); };
+            field('NOM', p.last, x => x); field('PRE', p.first, x => x);
+            if (pre === '' && has.has('SEXE')) v.SEXE = p.sex === 'male' ? 'M' : p.sex === 'female' ? 'F' : '';
+            field('AGE', p.age, x => (/^\d+$/.test(x) ? `${x} ans` : x)); field('DNAIS', p.born, x => `né(e) ${x}`); field('ORI', p.origin, x => `de ${x}`); field('PRO', p.job, x => x);
+            const n = note.filter(Boolean).join(', ');
+            if (n) { if (has.has(pre + 'COM')) v[pre + 'COM'] = n; else extra.push(n); }
+        };
+        for (const p of a.people || []) {
+            if (!(p.first || p.last)) continue;
+            if (p.role === 'ex' && t === 'M') {
+                const wife = /pouse/i.test(p.label || '') ? 'C_' : '';
+                const k = wife ? 'C_EXCON' : 'EXCON';
+                if (!v[k]) { v[k] = nimClean([p.first, p.last].filter(Boolean).join(' ')); if (p.note) v[wife ? 'C_X_COM' : 'EXC_COM'] = nimClean(p.note); continue; }
+            }
+            let cand = slots[p.role] || [];
+            const nth = /(\d)\s*$/.exec(p.label || '');
+            if (p.role === 'temoin' && nth) cand = [`T${nth[1]}_`, ...cand];
+            const pre = cand.find(x => !used.has(x) && lay.includes(x + 'NOM'));
+            if (pre !== undefined) put(pre, p);
+            else extra.push(`${nimClean(p.label || p.role)} : ${nimClean([p.first, p.last].filter(Boolean).join(' '))}`);
+        }
+        v.COMGEN = [nimClean(a.note), ...extra].filter(Boolean).join(' · ');
+        return lay.map(c => v[c] ?? '');
+    }
+    /** actes → texte Nimègue v3 (lignes « NIMEGUEV3;… », CRLF) */
+    const actsToNimegue = acts => (acts || []).map(a => actToNimegueRow(a).join(';')).join('\r\n') + ((acts || []).length ? '\r\n' : '');
+    /** texte → octets Windows-1252 (l'encodage des fichiers Nimègue) ; {bytes, replaced} : les caractères sans équivalent deviennent « ? » */
+    const CP1252_HI = {8364: 128, 8218: 130, 402: 131, 8222: 132, 8230: 133, 8224: 134, 8225: 135, 710: 136, 8240: 137, 352: 138, 8249: 139, 338: 140, 381: 142, 8216: 145, 8217: 146, 8220: 147, 8221: 148, 8226: 149, 8211: 150, 8212: 151, 732: 152, 8482: 153, 353: 154, 8250: 155, 339: 156, 382: 158, 376: 159};
+    function encodeCp1252(text) {
+        const s = String(text ?? '').normalize('NFC'), out = new Uint8Array(s.length); let n = 0, replaced = 0;
+        for (const ch of s) { const c = ch.codePointAt(0); const b = c < 128 || (c >= 160 && c <= 255) ? c : CP1252_HI[c]; if (b === undefined) { out[n++] = 63; replaced++; } else out[n++] = b; }
+        return {bytes: out.slice(0, n), replaced};
+    }
+
     const yearsText = p => { const b = yearOf(p.events?.BIRT?.date || p.events?.CHR?.date), d = yearOf(p.events?.DEAT?.date || p.events?.BURI?.date); return b || d ? `${b || '?'}–${d || ''}` : ''; };
 
     return {LIMITS, fold, isFormula, cell, headAndRows, readTable, splitName, TYPES, LAYOUT, FIELDS, detectNimegue, typeOf, typeFromHead, guessReleveMapping, prepareReleves, rowsToActs, releveGroups, LINKABLE, personText, actTitle, actKind, ROLE,
-        PEOPLE_FIELDS, PCODES, guessPeopleMapping, sexOf, normDate, yearOf, buildPeoplePlan, yearsText};
+        PEOPLE_FIELDS, PCODES, guessPeopleMapping, sexOf, normDate, yearOf, buildPeoplePlan, yearsText, actsToNimegue, actToNimegueRow, encodeCp1252};
 });

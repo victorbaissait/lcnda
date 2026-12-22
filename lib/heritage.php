@@ -1811,7 +1811,8 @@ function offsite_status(PDO $pdo): array
     $days = $last ? (int) floor((time() - (int) $last['time']) / 86400) : null;
     $warnDays = max(1, (int) ($s['warn_days'] ?? 30));
     return ['dirs' => $dirs, 'last' => $last, 'days' => $days, 'warn_days' => $warnDays,
-        'warn' => !$s['dirs'] ? 'none' : ($days === null || $days >= $warnDays ? 'old' : ''), 'suggestions' => offsite_suggestions()];
+        'warn' => !$s['dirs'] && empty($s['remote']) ? 'none' : ($days === null || $days >= $warnDays ? 'old' : ''), 'suggestions' => offsite_suggestions(),
+        'remote' => (string) ($s['remote'] ?? '')]; // ☁️ la copie chiffrée en ligne (🔑 Services avec ma clé, lib/services_cle_b.php) compte aussi
 }
 
 function save_offsite_settings(PDO $pdo, array $data): array

@@ -35,10 +35,12 @@ const get = (url, headers = {}, method = 'GET') => new Promise((res, rej) => { c
 
 (async () => {
     console.log('Fichiers');
-    await t('index.php : app-observateurs.js est le tout premier script (sans defer)', () => {
+    await t('index.php : app-observateurs.js est le tout premier script (sans defer), juste après le seul app-csp.js (🛡 le jeton CSP, voir test-csp.js)', () => {
         const html = read('index.php'), first = html.indexOf('<script');
         assert.ok(first > 0);
-        assert.match(html.slice(first, first + 80), /^<script src="assets\/js\/app-observateurs\.js\?v=\d+"><\/script>/);
+        assert.match(html.slice(first, first + 80), /^<script src="assets\/js\/app-csp\.js\?v=\d+"/, 'seul app-csp.js passe avant');
+        const second = html.indexOf('<script', first + 1);
+        assert.match(html.slice(second, second + 80), /^<script src="assets\/js\/app-observateurs\.js\?v=\d+"><\/script>/);
     });
     await t('⏳ les jeux ne sont plus dans index.php : app-a-la-demande.js les liste (fichiers présents, ?v=), app-jeu.js les demande', () => {
         const html = read('index.php'), lazy = read('assets/js/app-a-la-demande.js');

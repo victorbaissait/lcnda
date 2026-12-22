@@ -12,10 +12,11 @@
     const KEY = 'genealogie-family-book';
     const SECTIONS = [['cover', '📕 Couverture', 'le titre, le sous-titre, l’auteur'], ['preface', '✍️ Préface', 'ton texte d’introduction'], ['stats', '🔢 La famille en chiffres', 'personnes, périodes, noms les plus portés'],
         ['tree', '🌳 L’arbre', 'génération par génération'], ['people', '👤 Les fiches', 'une par personne'], ['chronology', '🗓️ Chronologie', 'toutes les dates de la branche'],
-        ['places', '📍 Les lieux de la famille', 'où, combien, quand'], ['index', '🔤 Index des noms', 'par ordre alphabétique'], ['epilogue', '🖋️ Mot de la fin', 'ton texte de conclusion']];
+        ['places', '📍 Les lieux de la famille', 'où, combien, quand'], ['index', '🔤 Index des noms', 'par ordre alphabétique'], ['epilogue', '🖋️ Mot de la fin', 'ton texte de conclusion'],
+        ['tables', '📑 Tableaux d’ascendance chaînés', 'des tableaux de 4 ou 5 générations reliés par « suite au tableau n », et leur index']]; // 📑 lib/manques_livres.php
     const PARTS = [['bio', '📝 Biographie', 'écrite d’après les événements'], ['family', '👪 Famille proche', 'parents, conjoints, enfants'], ['events', '🗓️ Repères', 'les événements datés'], ['photos', '🖼️ Photos', 'portrait et photos liées'], ['notes', '🗒️ Notes', 'les notes de la fiche']];
     const DEF = {sections: ['cover', 'tree', 'people', 'chronology'], off: ['preface', 'stats', 'places', 'index', 'epilogue'], parts: ['bio', 'family', 'events', 'photos'], partsOff: ['notes'],
-        scope: 'ancestors', generations: 6, title: '', subtitle: '', author: '', preface: '', epilogue: '', theme: 'modern', font: 'sans', paper: 'A4', accent: '', flow: 'page', order: 'book', photo_count: 3, event_count: 12};
+        scope: 'ancestors', generations: 6, title: '', subtitle: '', author: '', preface: '', epilogue: '', theme: 'modern', font: 'sans', paper: 'A4', accent: '', flow: 'page', order: 'book', photo_count: 3, event_count: 12, numbering: 'daboville', tables_per: '4'};
     const FORMATS = [['print', '📖 Ouvrir pour imprimer ou PDF', 'La page s’ouvre : « Imprimer », puis « Enregistrer en PDF ».', true], ['html', '🌐 Page HTML', 'Un fichier à ouvrir dans n’importe quel navigateur, photos comprises.'],
         ['doc', '📝 Word (.doc)', 'À retoucher dans Word ou Pages.'], ['odt', '📄 OpenDocument (.odt)', 'LibreOffice, Word, Pages : texte modifiable.'], ['epub', '📱 ePub (liseuse)', 'Pour une liseuse, un téléphone, une tablette.'],
         ['md', 'Ⓜ️ Markdown', 'Texte structuré, pour un site ou des notes.'], ['txt', '🔤 Texte brut', 'Le texte seul.'], ['csv', '📊 Tableau CSV', 'Les personnes du livre, pour un tableur.']];
@@ -49,6 +50,8 @@
       <div><span class="pk-lab">Personne de départ</span>${(window.LCNDA_PICKER || A()).pickerField({name: 'book_root', kind: 'person', value: start || null})}</div>
       <label>Générations <input type="number" name="generations" min="1" max="30" value="${esc(c.generations)}"></label>
       <label><span data-help="L’ordre de l’arbre suit les numéros Sosa (ancêtres) ou d’Aboville (descendants) : la personne, ses parents, ses grands-parents…">Ordre des fiches</span> ${sel('order', [['book', 'celui de l’arbre (Sosa, d’Aboville)'], ['generation', 'par génération'], ['birth', 'par date de naissance'], ['name', 'par nom (alphabétique)']])}</label>
+      ${(() => { const N = ext.numerotations; const opts = N?.OPTIONS || [['daboville', 'd’Aboville (1.2.3)']]; return `<label><span data-help="${esc(N?.helpAll?.() || '')}">Numérotation des descendants</span> ${sel('numbering', opts.map(([v, l]) => [v, esc(N?.t ? N.t(l) : l)]))}</label>`; })()}
+      <label><span data-help="Pour la partie « 📑 Tableaux d’ascendance chaînés » : toute l’ascendance en tableaux numérotés.">Tableaux chaînés</span> ${sel('tables_per', [['4', '4 générations par tableau'], ['5', '5 générations par tableau']])}</label>
     </div></fieldset>
     <div class="h-book-cols">
       <fieldset><legend>2. Le livre, dans l’ordre</legend>${orderList('sections', SECTIONS, c.sections, c.off)}</fieldset>
@@ -78,7 +81,7 @@
 
     function read(form) {
         const c = load();
-        ['scope', 'generations', 'order', 'title', 'subtitle', 'author', 'preface', 'epilogue', 'theme', 'font', 'paper', 'flow', 'photo_count', 'event_count'].forEach(k => { if (form.elements[k]) c[k] = form.elements[k].value; });
+        ['scope', 'generations', 'order', 'numbering', 'tables_per', 'title', 'subtitle', 'author', 'preface', 'epilogue', 'theme', 'font', 'paper', 'flow', 'photo_count', 'event_count'].forEach(k => { if (form.elements[k]) c[k] = form.elements[k].value; });
         c.accent = form.dataset.accentSet === '1' ? form.elements.accent.value : (c.accent || '');
         const listOf = kind => [...form.querySelectorAll(`[data-book-list="${kind}"] li`)];
         c.sections = listOf('sections').filter(li => li.querySelector('[data-book-on]').checked).map(li => li.dataset.k);
@@ -125,7 +128,7 @@
             if (!c.sections.length) return window.LCNDA_UI.fail(form.querySelector('[name^=sec], [data-sec] input, input[type=checkbox]'), 'Coche au moins une partie du livre.');
             const p = {scope: c.scope, root_id: root, generations: String(Math.max(1, Math.min(30, Number(c.generations) || 6))), sections: c.sections.join(','), parts: c.parts.join(','),
                 title: c.title, subtitle: c.subtitle, author: c.author, preface: c.preface, epilogue: c.epilogue, theme: c.theme, font: c.font, paper: c.paper, flow: c.flow, order: c.order,
-                photo_count: String(c.photo_count), event_count: String(c.event_count), accent: c.accent || ''};
+                photo_count: String(c.photo_count), event_count: String(c.event_count), accent: c.accent || '', numbering: c.numbering === 'daboville' ? '' : (c.numbering || ''), tables_per: c.sections.includes('tables') ? String(c.tables_per || '4') : ''};
             Object.keys(p).forEach(k => { if (p[k] === '') delete p[k]; });
             const kind = f.dataset.bookFormat;
             // 🔒 un récit écrit à la main (« ta version ») sort tel quel : prévenir s'il nomme une personne vivante ou confidentielle

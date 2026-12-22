@@ -56,6 +56,9 @@ function ukus_key_file(): string { return rtrim((string) (defined('SHARED_DATA_D
 function ukus_key_ok(string $k): bool { return (bool) preg_match('/^[A-Za-z0-9._-]{16,200}$/', $k); }
 function ukus_nara_key(): string
 {
+    require_once __DIR__ . '/mes_cles.php'; // 🔑 Mes clés : la clé NARA y est gardée chiffrée (l'ancien fichier en clair y passe au premier enregistrement)
+    $mk = mes_cles_get('nara');
+    if ($mk !== '') { return $mk; }
     $f = ukus_key_file();
     $j = is_file($f) ? json_decode((string) @file_get_contents($f), true) : null;
     $k = is_array($j) && is_string($j['key'] ?? null) ? (string) $j['key'] : '';
@@ -66,16 +69,16 @@ function ukus_nara_key_save(array $d): array
     if (ukus_kiosk()) { throw new RuntimeException(i18n_t('Mode consultation : rien ne peut être modifié.')); }
     $key = trim((string) ($d['key'] ?? ''));
     if (!ukus_key_ok($key)) { throw new LcndaBadInput(i18n_t('Clé illisible : lettres, chiffres, « - _ . », au moins 16 caractères.')); }
-    $f = ukus_key_file();
-    if (!is_dir(dirname($f))) { @mkdir(dirname($f), 0700, true); }
-    if (@file_put_contents($f . '.tmp', json_encode(['key' => $key])) === false || !@rename($f . '.tmp', $f)) { throw new RuntimeException(i18n_t('Écriture impossible dans le dossier des données.')); }
-    @chmod($f, 0600);
+    require_once __DIR__ . '/mes_cles.php'; // 🔑 Mes clés : chiffrée, plus de fichier en clair (mes_cles_save efface l'ancien)
+    $pdo = db(); mes_cles_ensure($pdo); mes_cles_save($pdo, ['service' => 'nara', 'key' => $key]);
     return ['ok' => true, 'nara_key' => true];
 }
 function ukus_nara_key_forget(): array
 {
     if (ukus_kiosk()) { throw new RuntimeException(i18n_t('Mode consultation : rien ne peut être modifié.')); }
     @unlink(ukus_key_file());
+    require_once __DIR__ . '/mes_cles.php';
+    try { $pdo = db(); if (db_table_exists($pdo, MESCLES_TABLE)) { $pdo->prepare("UPDATE mes_cles SET deleted_at=CURRENT_TIMESTAMP WHERE id='s_nara' AND deleted_at IS NULL")->execute(); } } catch (Throwable) {}
     return ['ok' => true, 'nara_key' => false];
 }
 

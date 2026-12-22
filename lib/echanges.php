@@ -502,16 +502,17 @@ function echanges_fold(string $line): string
  * who=all|sosa|branch (root_id = la personne n°1 ou le haut de la branche) ; living=1 : seulement les personnes en vie ;
  * groups=birth,union,death,feast ; alarm=1 : rappel la veille. Les fiches confidentielles ne sont jamais mises.
  */
-function export_ics(PDO $pdo): never
+function echanges_ics_events(PDO $pdo, array $q): array
 {
     require_once __DIR__ . '/calendars.php';
     require_once __DIR__ . '/saints.php';
-    $who = in_array($_GET['who'] ?? 'all', ['all', 'sosa', 'branch'], true) ? (string) ($_GET['who'] ?? 'all') : 'all';
-    $root = (int) ($_GET['root_id'] ?? 0);
-    $groups = array_values(array_intersect(explode(',', (string) ($_GET['groups'] ?? 'birth,union')), ['birth', 'union', 'death', 'feast']));
+    $who = in_array($q['who'] ?? 'all', ['all', 'sosa', 'branch'], true) ? (string) ($q['who'] ?? 'all') : 'all';
+    $root = (int) ($q['root_id'] ?? 0);
+    $groups = array_values(array_intersect(explode(',', (string) ($q['groups'] ?? 'birth,union')), ['birth', 'union', 'death', 'feast']));
     if (!$groups) { throw new RuntimeException('Coche au moins une sorte d’anniversaire.'); }
-    $onlyLiving = ($_GET['living'] ?? '') === '1';
-    $alarm = ($_GET['alarm'] ?? '1') !== '0';
+    $onlyLiving = ($q['living'] ?? '') === '1';
+    $noLiving = ($q['no_living'] ?? '') === '1'; // 📅 agenda synchronisé (lib/services_cle_b.php) : les vivants éteints au départ, même règle que le mode confidentialité
+    $alarm = ($q['alarm'] ?? '1') !== '0';
     $ids = null;
     if ($who !== 'all') {
         if ($root <= 0) { throw new RuntimeException($who === 'sosa' ? 'Aucune personne n°1 (Sosa) : choisis-la dans Réglages → Apparence.' : 'Choisis la personne en haut de la branche.'); }
@@ -525,7 +526,7 @@ function export_ics(PDO $pdo): never
     }
     // 🔒 mode confidentialité (Réglages → Exports) : pas d'anniversaire des personnes vivantes ou probablement vivantes
     // (statut « vivant », ou statut inconnu, né il y a moins de 100 ans et sans décès connu : la règle des autres exports)
-    $privacy = function_exists('export_privacy_enabled') && export_privacy_enabled();
+    $privacy = (function_exists('export_privacy_enabled') && export_privacy_enabled()) || $noLiving;
     $keepPerson = static function (int $id) use ($people, $ids, $onlyLiving, $privacy): bool {
         $p = $people[$id] ?? null;
         if (!$p || (int) $p['is_private'] === 1) { return false; }
@@ -539,10 +540,11 @@ function export_ics(PDO $pdo): never
         return true;
     };
     $stamp = gmdate('Ymd\THis\Z');
-    $lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LCNDA//Genealogie//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' . echanges_ics_text('Anniversaires de la famille')];
+    $events = []; // un événement par UID (lignes non pliées)
     $count = 0; $skipped = 0;
-    $vevent = static function (string $uid, int $y, int $m, int $d, string $summary, string $desc) use (&$lines, $stamp, $alarm, &$count): void {
+    $vevent = static function (string $uid, int $y, int $m, int $d, string $summary, string $desc) use (&$events, $stamp, $alarm, &$count): void {
         $next = (new DateTimeImmutable(sprintf('%04d-%02d-%02d', $y, $m, $d)))->modify('+1 day');
+        $lines = [];
         array_push($lines, 'BEGIN:VEVENT', 'UID:' . $uid, 'DTSTAMP:' . $stamp, 'DTSTART;VALUE=DATE:' . sprintf('%04d%02d%02d', $y, $m, $d), 'DTEND;VALUE=DATE:' . $next->format('Ymd'),
             'SUMMARY:' . echanges_ics_text($summary));
         if ($desc !== '') { $lines[] = 'DESCRIPTION:' . echanges_ics_text($desc); }
@@ -551,6 +553,7 @@ function export_ics(PDO $pdo): never
         $lines[] = 'CATEGORIES:' . echanges_ics_text('Généalogie');
         if ($alarm) { array_push($lines, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' . echanges_ics_text($summary), 'TRIGGER:-P1D', 'END:VALARM'); }
         $lines[] = 'END:VEVENT';
+        $events[$uid] = $lines;
         $count++;
     };
     $label = ['birth' => 'Anniversaire de naissance', 'union' => 'Anniversaire de mariage', 'death' => 'Anniversaire du décès'];
@@ -583,7 +586,17 @@ function export_ics(PDO $pdo): never
             }
         }
     }
+    return ['events' => $events, 'count' => $count, 'skipped' => $skipped, 'who' => $who];
+}
+
+/** ⤓ le fichier .ics des anniversaires (mêmes choix que le .ics de toujours ; le cœur : echanges_ics_events) */
+function export_ics(PDO $pdo): never
+{
+    $r = echanges_ics_events($pdo, $_GET);
+    ['count' => $count, 'skipped' => $skipped, 'who' => $who] = $r;
     if (!$count) { throw new RuntimeException($skipped ? 'Aucune date assez précise : ' . $skipped . ' date(s) n’ont que l’année ou une date approchée (vers, avant…), qu’un calendrier ne sait pas placer.' : 'Personne ne correspond à ce choix.'); }
+    $lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LCNDA//Genealogie//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' . echanges_ics_text('Anniversaires de la famille')];
+    foreach ($r['events'] as $ev) { array_push($lines, ...$ev); }
     $lines[] = 'END:VCALENDAR';
     $body = implode('', array_map('echanges_fold', $lines));
     echanges_send('anniversaires-' . ($who === 'sosa' ? 'ancetres' : ($who === 'all' ? 'famille' : 'branche')) . '.ics', 'text/calendar; charset=utf-8', $body, ['X-LCNDA-Count' => (string) $count, 'X-LCNDA-Skipped' => (string) $skipped]);

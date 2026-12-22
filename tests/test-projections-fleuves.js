@@ -3,7 +3,7 @@
  * ✨ Les projections surprenantes, ⬆/⬇ le sud en haut et 🌊 Fleuves et bassins (maquette docs/design/projections-fleuves.html) :
  *     node tests/test-projections-fleuves.js
  * 1. Sans navigateur (d3-geo de assets/vendor/d3-geo et heritage-projections-surprenantes.js chargés dans un bac à sable) :
- *    le groupe « ✨ Surprenantes » et ses 20 projections, chacune avec « ✓ … · ✗ … » (ni « Dymaxion », ni AuthaGraph, ni Craig) ;
+ *    le groupe « ✨ Surprenantes » et ses 40 projections (20, puis 12 et 8 de plus : docs/design/projections-villes.html), chacune avec « ✓ … · ✗ … » (ni « Dymaxion », ni AuthaGraph, ni Craig) ;
  *    chacune dessine le bord de la Terre et les terres du monde sans NaN, tout dans son cadre (rien qui part à l'infini) et sans
  *    trait parasite qui traverse une coupure (aucun segment plus long que le tiers de la carte) ; l'aller et retour à Paris ;
  *    leurs réglages (deux ou trois lieux, satellite, village, trajet du ruban) ; centre déplacé ; ⬇ Sud en haut : la carte
@@ -67,15 +67,15 @@ function survey(P) {
 }
 
 const sandbox = async () => {
-    await t('le groupe « ✨ Surprenantes » : 20 projections, chacune « ✓ avantage · ✗ inconvénient », d3 prêt', () => {
+    await t('le groupe « ✨ Surprenantes » : 40 projections, chacune « ✓ avantage · ✗ inconvénient », d3 prêt', () => {
         assert.ok(GC.PROJ_GROUPS.some(g => /✨ Surprenantes/.test(g)), GC.PROJ_GROUPS.join());
-        assert.equal(SURPRISE.length, 20, SURPRISE.join());
+        assert.equal(SURPRISE.length, 40, SURPRISE.join());
         for (const k of ['spilhaus', 'fuller', 'waterman', 'goode', 'berghaus', 'peirce', 'bertin', 'nicolosi', 'lee', 'twopoint', 'village', 'satellite', 'werner', 'hemispheres', 'armadillo', 'loximuthal', 'atlantis', 'ribbon', 'goodeocean', 'planet']) {
             assert.ok(SURPRISE.includes(k), k); assert.ok(GC.D3P.has(k), k + ' : calculée par d3'); assert.ok(PS.KEYS.includes(k), k + ' : dans le pont');
         }
         GC.PROJS.filter(p => p[2] === 4).forEach(([k, name, , hint]) => { assert.match(hint, /^✓ \S.* · ✗ \S.*$/, k); assert.doesNotMatch(name + hint, /Dymaxion|AuthaGraph|Craig/i, k); assert.ok(GC.PROJ_TAGS[k], k + ' : nom court'); });
         assert.ok(PS.ready && GC.d3Ready(), 'd3 et le pont chargés');
-        const menu = GC.projChoices(); assert.ok(menu.some(([g, ch]) => /Surprenantes/.test(g) && ch.length === 20), 'le menu');
+        const menu = GC.projChoices(); assert.ok(menu.some(([g, ch]) => /Surprenantes/.test(g) && ch.length === 40), 'le menu');
     });
     await t('chaque projection surprenante : le bord et les terres sans NaN, tout dans le cadre, aucun trait parasite, aller et retour à Paris', () => {
         const bad = [];
@@ -298,7 +298,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
             await t(`🧭 le panneau Projection : ✨ groupe, lieux de l’équidistante, trajet du ruban, ⬆/⬇ (${label})`, async () => {
                 await openFleuves(); await perso();
                 const groups = await p.$$eval('dialog[open] [data-prj-proj] optgroup', g => g.map(x => [x.label, x.children.length]));
-                assert.ok(groups.some(([l, c]) => /Surprenantes/.test(l) && c === 20), JSON.stringify(groups));
+                assert.ok(groups.some(([l, c]) => /Surprenantes/.test(l) && c === 40), JSON.stringify(groups));
                 await p.selectOption('dialog[open] [data-prj-proj]', 'twopoint'); await p.waitForSelector('dialog[open] [data-prj-pt="1"]');
                 assert.match(await p.textContent('dialog[open] [data-prj]'), /✓ .+ · ✗ /);
                 await p.selectOption('dialog[open] [data-prj-proj]', 'ribbon'); await p.waitForSelector('dialog[open] [data-prj-radd]');

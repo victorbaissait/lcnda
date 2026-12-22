@@ -65,10 +65,12 @@
         return geo;
     }
     const VIEWS = {france: [-5.6, 41.2, 10.2, 51.4], europe: [-9.5, 36.5, 19.5, 56.5], napoleon: [-5.6, 40.5, 14.5, 54.6]};
+    /** 🌍 une zone choisie avec « Zone… » (heritage-zone-carte.js) : « box:ouest,sud,est,nord|nom » */
+    const boxView = v => { const m = /^box:([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)/.exec(String(v || '')); if (!m) return null; const b = m.slice(1, 5).map(Number); return b.every(Number.isFinite) && b[2] > b[0] && b[3] > b[1] ? b : null; };
     /** dessine sur un canvas 2d : pays en gris, la France de l'année en couleur, la frontière soulignée ; o = {view, color, sea, land, line, labels} */
     function draw(g, year, W, H, o = {}) {
         const G = o.geo; if (!G) return;
-        const [w0, s0, e0, n0] = VIEWS[o.view] || VIEWS.france, my = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 180 / Math.PI; // en degrés, comme les longitudes
+        const [w0, s0, e0, n0] = boxView(o.view) || VIEWS[o.view] || VIEWS.france, my = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 180 / Math.PI; // en degrés, comme les longitudes
         const sx = W / (e0 - w0), sy = H / (my(n0) - my(s0)), k = Math.min(sx, sy * 1), ox = (W - (e0 - w0) * k) / 2, oy = (H - (my(n0) - my(s0)) * k) / 2;
         const X = lon => ox + (lon - w0) * k, Y = lat => oy + (my(n0) - my(lat)) * k;
         const path = z => { g.beginPath(); z.polys.forEach(pp => pp.forEach(r => { for (let i = 0; i < r.length; i += 2) { const x = X(r[i]), y = Y(r[i + 1]); if (i) g.lineTo(x, y); else g.moveTo(x, y); } g.closePath(); })); };

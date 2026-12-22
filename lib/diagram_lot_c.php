@@ -144,7 +144,7 @@ function dlc_proof(PDO $pdo, int $id): array
     $rows = [];
     foreach ($c['items'] as $it) {
         $src = $it['ref'] ? trim($it['ref']['title'] . ($it['ref']['meta'] ? ' · ' . $it['ref']['meta'] : '')) : '';
-        $w = ['original' => 3, 'derived' => 2, 'authored' => 1][$it['quality']] ?? ($it['evidence'] === 'direct' ? 3 : 2);
+        $w = preuve_item_weight($it); // ⚖️ qualité de la source, 🗣 information primaire / secondaire, sorte d'indice (lib/preuve.php)
         $rows[] = ['part' => $it['kind'], 'text' => mb_substr($it['text'], 0, 400), 'source' => mb_substr($src, 0, 200), 'weight' => in_array($it['kind'], ['for', 'against'], true) ? $w : '', 'answer' => '', 'note' => mb_substr($it['resolution'], 0, 300)];
     }
     $who = trim((string) ($c['person']['name'] ?? $c['person']['title'] ?? ''));

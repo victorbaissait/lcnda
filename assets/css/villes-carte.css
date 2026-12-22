@@ -1,0 +1,35 @@
+/* 🏙 Villes affichées (assets/js/heritage-villes-carte.js) : la fenêtre, le calque de la 🗺 Carte, le clic pour poser une ville */
+dialog.vc-dialog { width: var(--modal-l, min(1040px, calc(100vw - 32px))); }
+.vc-body h3 { font-size: 15px; margin: 12px 0 6px; }
+.vc-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+@media (max-width: 760px) { .vc-split { grid-template-columns: minmax(0, 1fr); } }
+.vc-radios { display: grid; gap: 6px; }
+.vc-radio { display: flex; gap: 10px; align-items: flex-start; border: var(--line); padding: 8px 10px; cursor: pointer; background: var(--card-bg, #fff); }
+.vc-radio:has(input:checked) { box-shadow: var(--shadow-small); border-color: var(--blue-bright, #055dff); }
+.vc-radio input { margin-top: 3px; flex: none; }
+.vc-radio b { display: block; }
+.vc-pc { display: block; font-size: 12.5px; color: var(--muted); }
+.vc-ok { color: #1a7f37; } .vc-ko { color: #b42318; }
+.vc-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.vc-row input[type=search], .vc-row input[type=text] { flex: 1 1 180px; min-width: 0; }
+.vc-res { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; max-height: 180px; overflow: auto; }
+.vc-hit { border: var(--line); background: var(--card-bg, #fff); padding: 4px 8px; cursor: pointer; text-align: left; max-width: 100%; }
+.vc-hit small { color: var(--muted); }
+.vc-hit:hover, .vc-hit:focus-visible { box-shadow: var(--shadow-small); }
+.vc-list { margin: 8px 0; padding-left: 22px; max-height: 220px; overflow: auto; }
+.vc-list li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 2px 0; }
+.vc-list .vc-n { font-weight: 700; overflow-wrap: anywhere; }
+.vc-list small { color: var(--muted); }
+.vc-list .vc-b { margin-left: auto; font-size: 13px; }
+.vc-named { border: var(--line); padding: 8px; margin: 6px 0; }
+.vc-named input { width: 100%; }
+.vc-prev { border: var(--line); background: var(--blue-soft, #eaf2ff); }
+.vc-prev svg { display: block; width: 100%; height: auto; max-height: 300px; }
+.vc-adv summary { cursor: pointer; font-weight: 800; padding: 6px 0; }
+.vc-f { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr); gap: 8px; align-items: center; margin: 6px 0; }
+.vc-f select, .vc-f input { min-width: 0; max-width: 100%; }
+.vc-dialog textarea { width: 100%; font: 14px/1.4 ui-monospace, monospace; }
+svg.vc-svg { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; overflow: visible; }
+.vc-picking, .vc-picking * { cursor: crosshair !important; }
+:root[data-theme=dark] .vc-ok { color: #4ade80; } :root[data-theme=dark] .vc-ko { color: #f87171; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .vc-ok { color: #4ade80; } :root:not([data-theme=light]) .vc-ko { color: #f87171; } }

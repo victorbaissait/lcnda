@@ -75,9 +75,10 @@ function l9a_json(string $step, string $url): array
     if (!is_array($j)) { throw new RuntimeException(i18n_t('Réponse illisible du site.')); }
     return $j;
 }
-function l9a_key(array $q, string $name = 'key'): string
+function l9a_key(array $q, string $name = 'key', string $service = 'europeana'): string
 {
     $k = trim((string) ($q[$name] ?? ''));
+    if ($k === '') { require_once __DIR__ . '/mes_cles.php'; $k = mes_cles_get($service); } // 🔑 Mes clés : la clé est lue ici, la page n'en envoie plus
     return preg_match('/^[A-Za-z0-9_-]{4,80}$/', $k) ? $k : '';
 }
 function l9a_first($v): string { return is_array($v) ? (string) ($v[0] ?? '') : (string) ($v ?? ''); }
@@ -121,7 +122,7 @@ function l9a_eu_url(array $params, string $key): string
 function l9a_eu(array $q): array
 {
     $key = l9a_key($q);
-    if ($key === '') { return ['ok' => false, 'nokey' => true, 'message' => i18n_t('Il faut ta clé Europeana (gratuite) : Réglages → « 🔊 Sons et enfance ».')]; }
+    if ($key === '') { return ['ok' => false, 'nokey' => true, 'message' => i18n_t('Il faut ta clé Europeana (gratuite) : 🔑 Mes clés.')]; }
     $kind = (string) ($q['kind'] ?? '');
     if (!in_array($kind, ['ww1', 'photos', 'sounds'], true)) { throw new LcndaBadInput('Sorte inconnue.'); }
     $name = trim(safe_text($q['name'] ?? '')); $dept = trim(safe_text($q['dept'] ?? ''));
@@ -183,8 +184,8 @@ function l9a_gbif(array $q): array
 /** GET l9a_xc : un ou deux chants de l'espèce, enregistrés en France si possible (qualité A ou B) */
 function l9a_xc(array $q): array
 {
-    $key = l9a_key($q);
-    if ($key === '') { return ['ok' => false, 'nokey' => true, 'message' => i18n_t('Il faut ta clé xeno-canto (gratuite) : Réglages → « 🔊 Sons et enfance ».')]; }
+    $key = l9a_key($q, 'key', 'xenocanto');
+    if ($key === '') { return ['ok' => false, 'nokey' => true, 'message' => i18n_t('Il faut ta clé xeno-canto (gratuite) : 🔑 Mes clés.')]; }
     $sci = trim(safe_text($q['sci'] ?? ''));
     if (!preg_match('/^[A-Z][a-z]+ [a-z-]+$/', $sci)) { throw new LcndaBadInput('Espèce inconnue.'); }
     return l9a_cached('xc', $sci, static function () use ($sci, $key) {
@@ -224,7 +225,7 @@ function l9a_keep(PDO $pdo, array $d): array
     l9a_schema($pdo);
     $id = (string) ($d['id'] ?? ''); $key = l9a_key($d);
     if (!preg_match('~^/[A-Za-z0-9_-]{1,40}/[A-Za-z0-9_.-]{1,200}$~', $id)) { throw new LcndaBadInput('Notice inconnue.'); }
-    if ($key === '') { throw new LcndaBadInput(i18n_t('Il faut ta clé Europeana (gratuite) : Réglages → « 🔊 Sons et enfance ».')); }
+    if ($key === '') { throw new LcndaBadInput(i18n_t('Il faut ta clé Europeana (gratuite) : 🔑 Mes clés.')); }
     $j = l9a_json('eu-record.json', 'https://api.europeana.eu/record/v2' . $id . '.json?wskey=' . rawurlencode($key));
     $o = $j['object'] ?? [];
     $agg = $o['aggregations'][0] ?? []; $proxy = $o['proxies'][0] ?? [];

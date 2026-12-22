@@ -762,7 +762,7 @@
     function modeGuide(api) {
         dlgOpen({eyebrow: T('📅 DATER PAR LA MODE'), title: T('Dater par la mode'), submitLabel: T('Fermer'), body: `<p>${esc(T('Compare coiffes, chapeaux, robes et costumes avec des photos datées de la même région : celles de ta base d’abord (même famille, même village), puis les collections en accès ouvert des musées.'))}</p>
             <div class="ep-row"><button type="button" class="button small secondary" data-md-near>📍 ${esc(T('Mes photos proches'))}</button><button type="button" class="button small secondary" data-md-sis>🧩 ${esc(T('Photos sœurs'))}</button></div>
-            ${api.privacy?.blocked || kiosk() ? '' : `<p>${ext_('https://www.parismuseescollections.paris.fr/fr', 'Paris Musées')} ${ext_('https://www.metmuseum.org/art/collection', 'The Met')} ${ext_('https://www.rijksmuseum.nl/en/rijksstudio', 'Rijksmuseum')}</p>`}
+            ${api.privacy?.blocked || kiosk() ? '' : `<p>${ext.sc2Outils?.fondsHtml ? ext.sc2Outils.fondsHtml(T('mode costume')) : ext_('https://www.parismuseescollections.paris.fr/fr', 'Paris Musées')} ${ext_('https://www.metmuseum.org/art/collection', 'The Met')} ${ext_('https://www.rijksmuseum.nl/en/rijksstudio', 'Rijksmuseum')}</p>`}
             <p class="ui-hint">${esc(T('La mode change lentement et pas partout en même temps : un indice de mode reste « Supposé » ou « Probable », jamais « Prouvé ».'))}</p>`,
             onOpen: dg => dg.addEventListener('click', e => { if (e.target.closest('[data-md-near]')) { dg.close(); nearby(api); } if (e.target.closest('[data-md-sis]')) { dg.close(); sisters(api); } }), onSubmit: () => true});
     }

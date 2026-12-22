@@ -261,11 +261,15 @@ function cx_basket(PDO $pdo, array $q): array
             'dests' => [], 'query' => null, 'sort' => null, 'labels' => [], 'cover' => '', 'pinned' => 0, 'archived' => 0, 'due' => '', 'remind' => 0, 'live' => null, 'view' => '', 'created_at' => '']]] + (cx_str($q['log'] ?? '', 2) === '1' ? ['log' => []] : []);
     }
     $bid = cx_basket_id($pdo, $q['basket_id'] ?? 0);
+    // 🔒 consultation, appareil invité : le panier (organisation personnelle) ne montre pas ce qui touche une fiche cachée
+    $kioskOn = function_exists('kiosk_state') && !empty(kiosk_state()['on']);
     // all=1 : les éléments de TOUS les paniers (chacun avec son basket_id), pour l'arbre 📁 › 🧺 › éléments
     if (cx_str($q['all'] ?? '', 2) === '1') { $s = $pdo->query('SELECT * FROM cx_basket_items ORDER BY basket_id, position, id'); }
     else { $s = $pdo->prepare('SELECT * FROM cx_basket_items WHERE basket_id=? ORDER BY position, id'); $s->execute([$bid]); }
-    $out = ['basket_id' => $bid, 'baskets' => cx_baskets($pdo), 'folders' => cx_folders($pdo), 'items' => array_map('cx_row_out', $s->fetchAll(PDO::FETCH_ASSOC))];
-    if (cx_str($q['log'] ?? '', 2) === '1') { $l = $pdo->prepare('SELECT id, label, created_at, undo_json <> \'\' AS can_undo FROM cx_basket_log WHERE basket_id=? ORDER BY id DESC LIMIT 40'); $l->execute([$bid]); $out['log'] = $l->fetchAll(PDO::FETCH_ASSOC); } // 🧺 l'historique (onglet Paniers)
+    $items = array_map('cx_row_out', $s->fetchAll(PDO::FETCH_ASSOC));
+    if ($kioskOn) { $items = array_values(array_filter($items, static fn($it) => !cx_kiosk_item_hidden($pdo, $it))); }
+    $out = ['basket_id' => $bid, 'baskets' => cx_baskets($pdo), 'folders' => cx_folders($pdo), 'items' => $items];
+    if (!$kioskOn && cx_str($q['log'] ?? '', 2) === '1') { $l = $pdo->prepare('SELECT id, label, created_at, undo_json <> \'\' AS can_undo FROM cx_basket_log WHERE basket_id=? ORDER BY id DESC LIMIT 40'); $l->execute([$bid]); $out['log'] = $l->fetchAll(PDO::FETCH_ASSOC); } // 🧺 l'historique (onglet Paniers)
     return $out;
 }
 

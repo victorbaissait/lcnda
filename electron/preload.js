@@ -2,7 +2,7 @@
 /**
  * Pont minimal entre la page et l'application de bureau (fenêtre isolée, sandbox). La page peut seulement :
  * ouvrir la fenêtre système de choix d'un fichier à importer, puis lancer l'import du fichier choisi ; télécharger les
- * communes d’un pays des battues (code pays seulement) ; poser, retirer ou régler un widget sur le bureau (sorte connue seulement) ;
+ * communes d’un pays des battues (code pays seulement) ; poser, retirer ou régler un widget sur le bureau (sorte connue, ou un widget du tableau de bord : son id, sa sorte et ses réglages, rien d’autre) ;
  * lister les navigateurs installés et y ouvrir une page de l’application (aperçu en direct d’un site ; adresse vérifiée) ;
  * regarder s’il existe une nouvelle version, la télécharger (vérifiée par empreinte) et l’ouvrir ; 🖧 ouvrir ou couper la porte du
  * wifi, accepter ou refuser un appareil, le retirer (seulement des identifiants : ni jeton, ni empreinte, ni adresse choisie).
@@ -14,6 +14,11 @@
  */
 const { contextBridge, ipcRenderer } = require('electron');
 const deskOpts = (o) => (o && typeof o === 'object' ? { onTop: o.onTop === true, label: String(o.label || '').slice(0, 60), date: String(o.date || '').slice(0, 10) } : {});
+// 🪟 un widget du tableau de bord : son id, sa sorte, ses réglages (copie JSON simple, bornée), au-dessus et taille seulement
+const deskJson = (v, max) => { try { const j = JSON.stringify(v && typeof v === 'object' && !Array.isArray(v) ? v : {}); return j.length <= max ? JSON.parse(j) : {}; } catch (_) { return {}; } };
+const deskDash = (d) => (d && typeof d === 'object' ? { id: String(d.id || '').slice(0, 80), type: String(d.type || '').slice(0, 48), cfg: deskJson(d.cfg, 4000), limit: Number(d.limit) || 0, title: String(d.title || '').slice(0, 80) } : {});
+const deskDashOpts = (o) => (o && typeof o === 'object' ? { onTop: o.onTop === true, size: ['small', 'medium', 'large'].includes(o.size) ? o.size : '' } : {});
+const deskPrefs = (p) => (p && typeof p === 'object' ? { refresh: String(p.refresh || '').slice(0, 8), opacity: Number(p.opacity) || 0, cadreMode: p.cadreMode === 'own' ? 'own' : 'same', cadre: deskJson(p.cadre, 2000) } : {});
 
 contextBridge.exposeInMainWorld('lcnda', {
   /** @returns {Promise<{canceled: true} | {token: string, name: string}>} */
@@ -35,6 +40,14 @@ contextBridge.exposeInMainWorld('lcnda', {
     set: (kind, opts) => ipcRenderer.invoke('lcnda:desk-widgets', 'set', String(kind || ''), deskOpts(opts)),
     close: (kind) => ipcRenderer.invoke('lcnda:desk-widgets', 'close', String(kind || ''), {}),
     autostart: (on) => ipcRenderer.invoke('lcnda:desk-widgets', 'autostart', '', { on: on === true }),
+    /** n'importe quel widget du tableau de bord qui se lit sans rien modifier (vue « un seul widget, lecture seule ») */
+    openDash: (dash, opts) => ipcRenderer.invoke('lcnda:desk-widgets', 'dash-open', '', { ...deskDashOpts(opts), dash: deskDash(dash) }),
+    reopenDash: (id) => ipcRenderer.invoke('lcnda:desk-widgets', 'dash-reopen', String(id || '').slice(0, 80), {}),
+    setDash: (id, opts) => ipcRenderer.invoke('lcnda:desk-widgets', 'dash-set', String(id || '').slice(0, 80), deskDashOpts(opts)),
+    closeDash: (id) => ipcRenderer.invoke('lcnda:desk-widgets', 'dash-close', String(id || '').slice(0, 80), {}),
+    forgetDash: (id) => ipcRenderer.invoke('lcnda:desk-widgets', 'dash-forget', String(id || '').slice(0, 80), {}),
+    /** ⚙️ Réglages avancés : actualiser (15m, 1h, 1d, manual), transparence (0 à 40 %), cadre (le même / un autre) */
+    setPrefs: (p) => ipcRenderer.invoke('lcnda:desk-widgets', 'prefs', '', deskPrefs(p)),
   },
   /** 📁 Choisir un dossier de l'ordinateur (fenêtre système) : {canceled: true} | {dir, name}. Rien n'est copié. */
   chooseFolder: () => ipcRenderer.invoke('lcnda:choose-folder'),
@@ -93,5 +106,14 @@ contextBridge.exposeInMainWorld('lcnda', {
     removePhones: () => ipcRenderer.invoke('lcnda:reseau', 'remove-phones', {}),
     setSettings: (s) => ipcRenderer.invoke('lcnda:reseau', 'settings', s && typeof s === 'object' ? Object.fromEntries(Object.entries(s).filter(([k, v]) => typeof k === 'string' && typeof v === 'string').map(([k, v]) => [k.slice(0, 20), v.slice(0, 20)])) : {}),
     onEvent: (callback) => ipcRenderer.on('lcnda:reseau', (_event, e) => callback(e && typeof e === 'object' ? JSON.parse(JSON.stringify(e)) : {})),
+  },
+  /** 📱 La salle des jeux de la cousinade (electron/jeu-cousinade-salle.js) : l'ouvrir, la fermer, lire les joueurs et leurs réponses,
+   *  donner l'étape à montrer aux téléphones (une copie JSON simple, bornée), retirer un joueur. Rien d'autre (aucun accès à la base). */
+  jeuSalle: {
+    open: (o) => ipcRenderer.invoke('lcnda:jeu-salle', 'open', { kind: o && o.kind === 'dico' ? 'dico' : 'quiz', title: String((o && o.title) || '').slice(0, 80) }),
+    close: () => ipcRenderer.invoke('lcnda:jeu-salle', 'close', {}),
+    state: () => ipcRenderer.invoke('lcnda:jeu-salle', 'state', {}),
+    step: (s) => ipcRenderer.invoke('lcnda:jeu-salle', 'step', { step: deskJson(s, 20000) }),
+    kick: (id) => ipcRenderer.invoke('lcnda:jeu-salle', 'kick', { id: String(id || '').slice(0, 16) }),
   },
 });

@@ -88,9 +88,9 @@
     const nightOf = o => (o?.mapNight && typeof o.mapNight === 'object' && instant(o.mapNight.date, o.mapNight.time) ? o.mapNight : null);
     const latOf = o => (o?.mapLat && typeof o.mapLat === 'object' && Number.isFinite(num(o.mapLat.lat)) && Math.abs(num(o.mapLat.lat)) <= 85 ? o.mapLat : null);
     const needs = o => [...(ts(o) ? ['monde-110m'] : []), ...(latOf(o) ? [CITIES_ID] : [])];
-    /** les villes (assets/data/geo/metros-monde.json : nom, pays, lat, lon) */
+    /** les villes (assets/data/geo/metros-monde.json : nom, pays, lat, lon ; ns, w : 🏙 Villes affichées, noms dans les autres langues, les plus grandes d'abord) */
     const loadCities = () => fetch('assets/data/geo/metros-monde.json', {credentials: 'same-origin'}).then(r => { if (!r.ok) throw new Error(i18n('La liste des villes est introuvable.')); return r.json(); })
-        .then(j => (Array.isArray(j?.villes) ? j.villes : []).map(c => ({n: String(c.n || '').slice(0, 60), c: String(c.c || '').slice(0, 3), lat: Number(c.lat), lon: Number(c.lon)})).filter(c => c.n && Number.isFinite(c.lat) && Number.isFinite(c.lon)));
+        .then(j => (Array.isArray(j?.villes) ? j.villes : []).map(c => ({n: String(c.n || '').slice(0, 60), c: String(c.c || '').slice(0, 3), lat: Number(c.lat), lon: Number(c.lon), ns: c.ns && typeof c.ns === 'object' ? c.ns : undefined, w: Number(c.stations) || 0})).filter(c => c.n && Number.isFinite(c.lat) && Number.isFinite(c.lon)));
 
     /* ═════════ le dessin, par-dessus la carte ═════════ */
     const flat = pts => { const a = []; pts.forEach(q => a.push(q[0], q[1])); return a; };

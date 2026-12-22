@@ -98,14 +98,20 @@
                 return rows.length ? `<ul class="h-atw-list">${rows.slice(0, c.n || 10).map(it => `<li class="${it.start < t0 ? 'h-at-late' : ''}"><b>${it.start < t0 ? '⏰ en retard' : dateFr(it.start)}</b> <button type="button" class="link-button" data-atw-agenda="${esc(it.src + ':' + it.id)}">${esc(it.title)}</button>${it.sub ? ` <small class="muted">${esc(it.sub)}</small>` : ''}</li>`).join('')}</ul>`
                     : `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📅</span><span class="empty-line-text">Rien ${w.type === 'reminders' ? 'à te rappeler' : 'de prévu pour ce projet'} d’ici ${c.days} jours.${w.type === 'agenda' && !c.pins.length && !c.word ? ' ⚙ pour épingler des visites, salons…' : ''}</span></p>`; }
             case 'notes': return `<textarea class="h-atw-notes" data-atw-notes rows="6" placeholder="Idées, pistes, choses à ne pas oublier…">${esc(c.text)}</textarea>`;
-            case 'dash': { const d = ext.dashboard?.[c.type]; if (!d) return '<p class="muted">Ce widget n’existe plus.</p>';
+            case 'dash': { const d = ext.dashboard?.[c.type], known = d || A().defaultDashboardBlocks?.some(b => b[0] === c.type);
+                if (!known) return '<p class="muted">Ce widget n’existe plus.</p>';
+                // 🧩 tous les widgets : ceux des autres fichiers, ceux de base de l'app (api('dashboard')) et les miens (app-tableau-de-bord.js : ext.renderOneWidget)
+                if (ext.renderOneWidget) return `<div class="h-atw-dash" data-one-widget>${await ext.renderOneWidget({id: w.id, type: c.type, limit: c.limit || 8, config: c.config || {}}) || ''}</div>`;
+                if (!d) return '<p class="muted">…</p>';
                 const data = await d.load?.([{type: c.type, config: c.config || {}}])?.catch?.(() => null); const html = d.render('·', {id: w.id, type: c.type, limit: c.limit || 8, config: c.config || {}}, '12', data) || '';
                 return `<div class="h-atw-dash">${html}</div>`; }
             case 'donnees': return ext.atelierData ? '' : '<p class="muted">…</p>'; // rempli par mount() (heritage-atelier-donnees.js)
         }
         return '';
     }
-    const dashChoices = () => Object.keys(ext.dashboard || {}).map(k => [k, A().dashboardWidgetLabel?.(k) || k.replace(/_widget$/, '').replace(/_/g, ' ')]);
+    const dashChoices = () => A().orderedDashboardWidgetTypes ? A().orderedDashboardWidgetTypes(true).map(([k, , l]) => [k, l]) : Object.keys(ext.dashboard || {}).map(k => [k, A().dashboardWidgetLabel?.(k) || k.replace(/_widget$/, '').replace(/_/g, ' ')]); // tous les widgets du tableau de bord, et les miens
+    const widgetTitle = w => w.title || (w.type === 'dash' && w.cfg?.type ? A().dashboardWidgetLabel?.(w.cfg.type) : '') || TYPES[w.type]?.[1] || '';
+    const H = () => ext.widgetHeight; // 📏 la hauteur (app-tableau-de-bord.js) : Automatique, Petite, Moyenne, Grande, sur mesure
 
     function settingsDialog(w, after, ctx) {
         const c = {...DEFAULT_CFG[w.type], ...(w.cfg || {})};
@@ -118,10 +124,12 @@
             <label>Seulement ceux qui contiennent le mot <small class="muted">(facultatif)</small><input name="word" value="${esc(c.word)}" placeholder="optique, Bourges…"></label>
             <fieldset class="h-rc-modes"><legend>📌 Épinglés à ce projet (toujours montrés)</legend><div data-atw-pins class="h-rc-results">${window.LCNDA_UI.spinner('Chargement…')}</div></fieldset>`;
         if (w.type === 'dash') body += `<label>Widget<select name="dtype">${dashChoices().map(([k, l]) => `<option value="${k}" ${c.type === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label><label>Nombre d’éléments<input type="number" name="limit" min="1" max="50" value="${c.limit || 8}"></label>`;
+        if (H()) body += H().editorHtml({...w, id: 'atw-' + w.id});
         ext.openDialog({eyebrow: 'WIDGET', title: TYPES[w.type][0] + ' ' + TYPES[w.type][1], submitLabel: 'Enregistrer', body,
-            onOpen: async d => { const box = d.querySelector('[data-atw-pins]'); if (!box) return; const a = await agenda();
+            onOpen: async d => { const hb = d.querySelector('[data-wh-editor]'); if (hb) H()?.bind(hb); const box = d.querySelector('[data-atw-pins]'); if (!box) return; const a = await agenda();
                 box.innerHTML = a.items.filter(it => it.start >= todayIso() || c.pins.includes(it.src + ':' + it.id)).slice(0, 200).map(it => `<label class="checkbox-line"><input type="checkbox" name="pins" value="${esc(it.src + ':' + it.id)}" ${c.pins.includes(it.src + ':' + it.id) ? 'checked' : ''}> ${esc(dateFr(it.start))} — ${esc(it.title)} <small class="muted">${esc(SRC[it.src] || '')}</small></label>`).join('') || '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📅</span><span class="empty-line-text">Rien à venir dans ton agenda.</span></p>'; },
             onSubmit: form => { const fd = new FormData(form); w.title = String(fd.get('title') || '').trim();
+                if (H()) { ['height', 'heightPx', 'heightRow', 'heightOver'].forEach(k => delete w[k]); Object.assign(w, H().clean(H().read(form))); } // 📏
                 if (w.type === 'timer') { w.cfg = {minutes: Math.max(1, Number(fd.get('minutes')) || 25), pomodoro: fd.has('pomodoro')}; if (w.cfg.pomodoro && ext.pomodoro) ext.pomodoro.setCfg({work: w.cfg.minutes}); } // 🍅 un seul réglage
                 if (w.type === 'words') w.cfg = {goal: Math.max(10, Number(fd.get('goal')) || 500)};
                 if (w.type === 'todo') w.cfg = {days: Math.max(1, Number(fd.get('days')) || 14)};
@@ -161,14 +169,27 @@
         const mount = (b, w, edit = false) => ext.atelierData?.mountWidget(b, w, {save, edit, duplicate: cfg => { list.splice(list.indexOf(w) + 1, 0, {id: uid(), type: 'donnees', title: w.title || '', cfg: {...cfg}}); save(); draw(); }}); // 📊 Données téléchargées (⧉ Dupliquer)
         const draw = async () => {
             const cdOn = CD() && !ro(), pc = pageCadre();
-            box.innerHTML = `<div class="h-atw-head"><h4>🧩 Mes widgets</h4>${cdOn ? CD().buttonHtml('data-atw-cadreall', {title: T('Cadre de tous les widgets du projet'), cls: 'button small secondary'}) : ''}<button type="button" class="button small secondary" data-atw-add>＋ Widget</button></div><div class="h-atw-grid">${list.map((w, k) => { const cd = CD() ? CD().attrs(CD().merge(pc, w.cadre)) : {cls: '', css: ''}; return `<section class="h-atw ${['dash', 'agenda', 'donnees'].includes(w.type) ? 'is-wide' : ''} ${cd.cls}" data-atw="${w.id}"${cd.css ? ` style="${cd.css}"` : ''}>
-                <header><b>${TYPES[w.type]?.[0] || '•'} ${esc(w.title || TYPES[w.type]?.[1] || '')}</b><span class="h-rb-tools"><button type="button" class="icon-button" data-atw-move="-1" ${k ? '' : 'disabled'} title="Avancer">←</button><button type="button" class="icon-button" data-atw-move="1" ${k < list.length - 1 ? '' : 'disabled'} title="Reculer">→</button><button type="button" class="icon-button" data-atw-cfg title="Réglages">⚙</button>${cdOn ? CD().buttonHtml('data-atw-cadre', {title: T('Cadre : trait, couleur, coins'), cls: 'icon-button'}) : ''}<button type="button" class="icon-button danger" data-atw-del title="Retirer">✕</button></span></header>
+            box.innerHTML = `<div class="h-atw-head"><h4>🧩 Mes widgets</h4>${cdOn ? CD().buttonHtml('data-atw-cadreall', {title: T('Cadre de tous les widgets du projet'), cls: 'button small secondary'}) : ''}${ro() ? '' : '<button type="button" class="button small secondary" data-atw-add>＋ Widget</button>'}</div><div class="h-atw-grid">${list.map((w, k) => { const cd = CD() ? CD().attrs(CD().merge(pc, w.cadre)) : {cls: '', css: ''}; return `<section class="h-atw ${['dash', 'agenda', 'donnees'].includes(w.type) ? 'is-wide' : ''} ${cd.cls}" data-atw="${w.id}"${cd.css ? ` style="${cd.css}"` : ''}>
+                <header><b>${w.type === 'dash' && !w.title && /^\p{Extended_Pictographic}/u.test(widgetTitle(w)) ? '' : (TYPES[w.type]?.[0] || '•') + ' '}${esc(widgetTitle(w))}</b><span class="h-rb-tools"><button type="button" class="icon-button" data-atw-move="-1" ${k ? '' : 'disabled'} title="Avancer">←</button><button type="button" class="icon-button" data-atw-move="1" ${k < list.length - 1 ? '' : 'disabled'} title="Reculer">→</button><button type="button" class="icon-button" data-atw-cfg title="Réglages">⚙</button>${cdOn ? CD().buttonHtml('data-atw-cadre', {title: T('Cadre : trait, couleur, coins'), cls: 'icon-button'}) : ''}<button type="button" class="icon-button danger" data-atw-del title="Retirer">✕</button></span></header>
                 <div class="h-atw-body" data-atw-body><p class="muted">…</p></div></section>`; }).join('')}</div>`;
+            list.forEach(w => H()?.apply(box.querySelector(`[data-atw="${w.id}"]`), w)); // 📏 la hauteur choisie (⚙)
             for (const w of list) { const b = box.querySelector(`[data-atw="${w.id}"] [data-atw-body]`); try { b.innerHTML = await widgetBody(w, ctx); if (w.type === 'donnees') mount(b, w); } catch (e) { b.innerHTML = `<p class="muted">${esc(e.message)}</p>`; } }
+            H()?.afterRender(box);
         };
+        // ＋ Widget : la fenêtre « Choisir un widget » (heritage-widget-picker.js) : les 9 de l'Atelier en premier (⭐ Conseillés ici), puis tous
+        // les widgets du tableau de bord et les miens, directement (posés comme « Widget du tableau de bord », qui reste pour l'existant)
+        const addFromPicker = () => ext.widgetPicker.open({where: 'atelier', title: T('l’Atelier · {name}', {name: ctx.project.title || ctx.project.name || T('ce projet')}),
+            extra: Object.entries(TYPES).map(([k, [icon, label, info]]) => ({type: k, icon, label, info, family: ['reminders', 'agenda'].includes(k) ? 'dates' : 'outils', ...(k === 'donnees' && ext.atelierData?.DW ? {replaces: ext.atelierData.DW} : {})})), recommended: Object.keys(TYPES),
+            onPick: type => {
+                const nw = TYPES[type] ? {id: uid(), type, cfg: {}} : type === ext.atelierData?.DW ? {id: uid(), type: 'donnees', cfg: {}} : {id: uid(), type: 'dash', cfg: {type, limit: 8}};
+                list.push(nw); save(); draw();
+                A().undoToast?.(T('Widget ajouté.'), {undo: () => { list = list.filter(x => x !== nw); save(); draw(); }});
+                if (['dash', 'agenda'].includes(nw.type) && TYPES[type]) settingsDialog(nw, () => { save(); draw(); }, ctx);
+            }});
         await draw();
         box.addEventListener('click', async e => {
             const sec = e.target.closest('[data-atw]'), w = sec ? list.find(x => x.id === sec.dataset.atw) : null;
+            if (e.target.closest('[data-atw-add]') && ext.widgetPicker && !ro()) return addFromPicker();
             if (e.target.closest('[data-atw-add]')) return ext.openDialog({eyebrow: 'WIDGETS DU PROJET', title: 'Ajouter un widget', submitLabel: 'Fermer', body: `<div class="h-at-exports">${Object.entries(TYPES).map(([k, [ic, l, h]]) => `<button type="button" class="button secondary" data-atw-new="${k}">${ic} ${esc(l)}<small>${esc(h)}</small></button>`).join('')}</div>`,
                 onOpen: d => d.querySelectorAll('[data-atw-new]').forEach(b => b.addEventListener('click', () => { const nw = {id: uid(), type: b.dataset.atwNew, cfg: {}}; list.push(nw); save(); d.close(); draw(); if (['dash', 'agenda'].includes(nw.type)) settingsDialog(nw, () => { save(); draw(); }, ctx); })), onSubmit: () => true});
             if (e.target.closest('[data-atw-cadreall]')) return cadrePage(e.target.closest('[data-atw-cadreall]'));

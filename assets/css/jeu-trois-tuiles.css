@@ -1,0 +1,102 @@
+/* LCNDA — 🀄 Le jeu des trois tuiles (assets/js/app-jeu-trois-tuiles.js). Même allure que les autres jeux : bordures noires nettes,
+ * coins carrés, ombre décalée ; rien ne déborde à 390 px (un grand tas défile dans son cadre) ; mode sombre ; animations coupées
+ * avec « Réduire les animations » ou prefers-reduced-motion. */
+
+.ttu-live { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ── la préparation ── */
+.ttu-setup { display: grid; gap: 8px; }
+.ttu-h { margin: 10px 0 2px; font-size: 15px; }
+.ttu-sls { display: grid; gap: 10px 14px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.ttu-sl { display: grid; gap: 4px; align-content: start; }
+.ttu-sl label { font-size: 14px; }
+.ttu-sl input[type="range"] { width: 100%; }
+.ttu-other { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ttu-other input[type="number"] { width: 6em; min-height: 34px; border: 2px solid #111; padding: 4px 6px; font: inherit; }
+.ttu-radios { display: grid; gap: 6px; }
+.ttu-radios label { display: flex; gap: 10px; align-items: flex-start; border: 2px solid #111; padding: 8px 10px; cursor: pointer; background: #fff; color: #111; }
+.ttu-radios label:has(input:checked) { border-color: #1d4ed8; box-shadow: 3px 3px 0 #1d4ed8; }
+.ttu-radios input { margin-top: 4px; flex: none; width: 18px; height: 18px; }
+.ttu-radios span { min-width: 0; overflow-wrap: anywhere; }
+.ttu-pc { display: block; font-size: 12.5px; color: #4b5563; }
+.ttu-note { border-left: 4px solid #1d4ed8; padding: 4px 8px; background: #eef3ff; color: #111; }
+.ttu-adv { border: 2px solid #111; padding: 6px 10px; }
+.ttu-adv > summary { cursor: pointer; font-weight: 800; padding: 4px 0; }
+.ttu-adv[open] > summary { margin-bottom: 8px; }
+.ttu-checks { display: grid; gap: 6px; margin-top: 8px; }
+.ttu-lvs { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 5px; max-height: 260px; overflow: auto; padding: 2px; }
+.ttu-lv { display: grid; place-items: center; gap: 0; min-height: 44px; padding: 2px; border: 2px solid #111; background: #fff; color: #111; font: inherit; cursor: pointer; line-height: 1.1; }
+.ttu-lv small { font-size: 9px; letter-spacing: -1px; color: #b45309; }
+.ttu-lv.is-on { background: #1d4ed8; color: #fff; box-shadow: 2px 2px 0 #111; }
+.ttu-lv.is-on small { color: #fff; }
+.ttu-lv:disabled { opacity: .45; cursor: default; }
+
+/* le formulaire commun des jeux (.goose-setup) met chaque label en grille et grossit les champs : on garde ici la mise en page de la maquette */
+.goose-setup .ttu-sl label { display: block; font-weight: 700; }
+.goose-setup .ttu-radios label { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; }
+.goose-setup .ttu-radios input { min-height: 0; padding: 0; border: 0; margin: 3px 0 0; }
+.goose-setup .ttu-sl input[type="range"] { min-height: 0; padding: 0; border: 0; background: none; }
+.goose-setup .ttu-other input[type="number"] { min-height: 34px; padding: 4px 6px; }
+.goose-setup .ttu-checks label { font-weight: 700; }
+
+/* ── la partie ── */
+.ttu-game { display: grid; gap: 12px; justify-items: center; padding: 10px; border: 2px solid #111; background: linear-gradient(180deg, #ece6d4, #dbd0b4); box-shadow: 5px 5px 0 #1d4ed8; }
+.ttu-scroll { overflow: auto; max-width: 100%; padding: 4px 0; }
+.ttu-pile { position: relative; margin: 0 auto; }
+.ttu-t { position: absolute; width: var(--w); height: var(--h); padding: 2px; margin: 0; display: grid; place-content: center; justify-items: center; gap: 1px; overflow: hidden; font: inherit; line-height: 1.05; text-align: center; cursor: pointer;
+    background: #fffaf0; color: #111; border: 2px solid #111; border-radius: 0; box-shadow: 2px 3px 0 #8a7b55, 3px 4px 0 #111; touch-action: manipulation; transition: transform .12s; }
+.ttu-t::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--ttu-c, #888); }
+.ttu-t small, .ttu-slot small { font-size: clamp(8px, calc(var(--w) * .19), 12px); font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ttu-e { font-size: calc(var(--w) * .52); line-height: 1; }
+.ttu-e-s { font-size: calc(var(--w) * .32); }
+.ttu-pt img, .ttu-pt .avatar { display: block; }
+.ttu-shield { display: grid; place-items: center; width: calc(var(--w) * .72); height: calc(var(--w) * .8); background: var(--ttu-c, #1d4ed8); color: #fff; font-weight: 900; font-size: calc(var(--w) * .3); clip-path: polygon(0 0, 100% 0, 100% 58%, 50% 100%, 0 58%); }
+.ttu-mk { position: absolute; right: 1px; bottom: 0; font-style: normal; font-weight: 900; font-size: 10px; line-height: 1; color: #111; background: #fff; border: 1px solid #111; padding: 0 2px; }
+.ttu-t.is-blocked { filter: brightness(.66) saturate(.5); cursor: default; box-shadow: 1px 2px 0 #8a7b55, 2px 3px 0 #111; }
+.ttu-t.is-free:hover { transform: translateY(-2px); }
+.ttu-t:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 1px; }
+.ttu-t.is-hint { border-color: #198754; box-shadow: 0 0 0 3px #198754, 3px 4px 0 #111; }
+.ttu-t.is-shake { animation: jp-shake .3s; }
+.ttu-bar { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; width: min(100%, calc(var(--n) * 54px)); padding: 5px; border: 2px solid #111; background: #fff; box-shadow: 3px 3px 0 #111; --w: 40px; }
+.ttu-bar.is-full { border-color: #b42318; box-shadow: 3px 3px 0 #b42318; }
+.ttu-slot { position: relative; aspect-ratio: 1 / 1.12; min-width: 0; border: 2px dashed #6b7280; display: grid; place-content: center; justify-items: center; overflow: hidden; font-size: clamp(14px, 4.4vw, 22px); }
+.ttu-slot.is-f { border-style: solid; border-color: #111; background: #fffaf0; color: #111; }
+.ttu-slot.is-f::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--ttu-c, #888); }
+.ttu-slot .ttu-e { font-size: clamp(14px, 4.4vw, 24px); }
+.ttu-slot .ttu-shield { width: 80%; height: 86%; font-size: clamp(9px, 2.6vw, 13px); }
+.ttu-slot .ttu-pt .avatar, .ttu-slot .ttu-pt img { width: 100% !important; height: auto !important; max-width: 34px; }
+.ttu-slot small { display: none; }
+.ttu-act { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.ttu-act .button { min-height: 40px; }
+.ttu-nochrono .jp-time { display: none; }
+.ttu.is-big .ttu-t small, .ttu.is-big .ttu-slot { font-size: 1.15em; }
+.ttu.is-big .jp-panel { font-size: 1.1em; }
+
+/* les couleurs des sortes (bande en haut, blasons) ; « daltoniens » : la palette Okabe-Ito et une lettre sur chaque sorte */
+[data-c="0"] { --ttu-c: #c0392b; } [data-c="1"] { --ttu-c: #1d4ed8; } [data-c="2"] { --ttu-c: #198754; } [data-c="3"] { --ttu-c: #d97706; }
+[data-c="4"] { --ttu-c: #7c3aed; } [data-c="5"] { --ttu-c: #0f766e; } [data-c="6"] { --ttu-c: #db2777; } [data-c="7"] { --ttu-c: #4b5563; }
+[data-c="8"] { --ttu-c: #92400e; } [data-c="9"] { --ttu-c: #0369a1; } [data-c="10"] { --ttu-c: #65a30d; } [data-c="11"] { --ttu-c: #111; }
+.ttu.is-cb [data-c="0"], .ttu.is-cb [data-c="8"] { --ttu-c: #e69f00; } .ttu.is-cb [data-c="1"], .ttu.is-cb [data-c="9"] { --ttu-c: #56b4e9; }
+.ttu.is-cb [data-c="2"], .ttu.is-cb [data-c="10"] { --ttu-c: #009e73; } .ttu.is-cb [data-c="3"], .ttu.is-cb [data-c="11"] { --ttu-c: #f0e442; }
+.ttu.is-cb [data-c="4"] { --ttu-c: #0072b2; } .ttu.is-cb [data-c="5"] { --ttu-c: #d55e00; } .ttu.is-cb [data-c="6"] { --ttu-c: #cc79a7; } .ttu.is-cb [data-c="7"] { --ttu-c: #000; }
+.ttu.is-cb .ttu-t::before { height: 6px; }
+
+@media (max-width: 520px) {
+    .ttu-game { padding: 6px; box-shadow: 3px 3px 0 #1d4ed8; }
+    .ttu-bar.is-long { grid-template-columns: repeat(var(--half), minmax(0, 1fr)); width: 100%; }
+    .ttu-t { box-shadow: 1px 2px 0 #8a7b55, 2px 3px 0 #111; }
+}
+@media (prefers-reduced-motion: reduce) { .ttu-t { transition: none; } .ttu-t.is-shake { animation: none; } .ttu-t.is-free:hover { transform: none; } }
+html.a11y-calm .ttu-t { transition: none; } html.a11y-calm .ttu-t.is-shake { animation: none; } html.a11y-calm .ttu-t.is-free:hover { transform: none; }
+
+/* ── mode sombre : les tuiles gardent leur ivoire, le cadre et le texte suivent ── */
+:root[data-theme="dark"] .ttu-radios label, :root[data-theme="dark"] .ttu-lv { background: #171b22; color: #eef1f6; border-color: #d8dde6; }
+:root[data-theme="dark"] .ttu-radios label:has(input:checked) { border-color: #5b93ff; box-shadow: 3px 3px 0 #5b93ff; }
+:root[data-theme="dark"] .ttu-pc { color: #a4adbd; }
+:root[data-theme="dark"] .ttu-note { background: #1d2840; color: #eef1f6; }
+:root[data-theme="dark"] .ttu-adv, :root[data-theme="dark"] .ttu-other input[type="number"] { border-color: #d8dde6; background: #171b22; color: #eef1f6; }
+:root[data-theme="dark"] .ttu-lv.is-on { background: #5b93ff; color: #0e1116; }
+:root[data-theme="dark"] .ttu-game { background: linear-gradient(180deg, #2b2618, #1d1a10); border-color: #d8dde6; box-shadow: 5px 5px 0 #5b93ff; }
+:root[data-theme="dark"] .ttu-bar { background: #171b22; border-color: #d8dde6; box-shadow: 3px 3px 0 #5b93ff; }
+:root[data-theme="dark"] .ttu-slot { border-color: #8a93a3; }
+:root[data-theme="dark"] .ttu-slot.is-f, :root[data-theme="dark"] .ttu-t { background: #fffaf0; color: #111; border-color: #111; }

@@ -1,0 +1,122 @@
+/* LCNDA — 🐾 Suivi des animaux, « encore 20 idées » (assets/js/heritage-suivi-plus2.js ; maquette docs/design/suivi-animaux-complet.html, section 2).
+ * Bords noirs nets, coins carrés, ombre bleue décalée ; couleurs par les variables de l'app (--ink, --card-bg, --muted, --blue-bright) ; sombre plus bas. */
+:root { --sp2-line: #d6d9df; --sp2-soft: #f4f6f9; --sp2-ok: #2f9e44; --sp2-low: #e8590c; --sp2-high: #c92a2a; --sp2-shadow: rgba(5, 93, 255, .3); }
+:root[data-theme="dark"] { --sp2-line: #3a3d44; --sp2-soft: #23262c; --sp2-ok: #51cf66; --sp2-low: #ff922b; --sp2-high: #ff6b6b; --sp2-shadow: rgba(77, 159, 255, .3); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sp2-line: #3a3d44; --sp2-soft: #23262c; --sp2-ok: #51cf66; --sp2-low: #ff922b; --sp2-high: #ff6b6b; --sp2-shadow: rgba(77, 159, 255, .3); } }
+
+.sp2-small { font-size: 12.5px; }
+.sp2-warn { color: var(--sp2-low); font-weight: 700; }
+.sp2-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.sp2-span2 { grid-column: 1 / -1; }
+.sp2-form { display: grid; gap: 10px; }
+.sp2-form.form-grid { grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
+.sp2-tool { min-width: 0; }
+.sp2-list { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 3px; }
+.sp2-list li { padding: 3px 0; border-bottom: 1px dashed var(--sp2-line); overflow-wrap: anywhere; }
+.sp2-list li.is-late, .sp2-next.is-late { color: var(--sp2-high); font-weight: 700; }
+.sp2-list li.is-heat { color: var(--sp2-high); }
+.sp2-list li.is-frost { color: var(--blue-bright); }
+.sp2-big { font-size: 1.25rem; margin: 2px 0; }
+.sp2-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+.sp2-chip { display: inline-block; padding: 2px 8px; border: 1.5px solid var(--ink); background: var(--card-bg, #fff); font-size: 12.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp2-chip.is-drag { cursor: grab; touch-action: none; }
+
+/* 🧰 le carnet pratique */
+.sp2-care { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 10px; }
+.sp2-sec { border: 2px solid var(--ink); background: var(--card-bg, #fff); box-shadow: 3px 3px 0 var(--sp2-shadow); padding: 8px 10px; min-width: 0; }
+.sp2-sec h4 { margin: 0 0 4px; font-size: .95rem; }
+.sp2-wool { margin: 4px 0; }
+
+/* ⚖️ note d'état, à côté de la courbe du poids (côte à côte sur grand écran, l'une sous l'autre à 390 px) */
+.sp2-growth-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (max-width: 700px) { .sp2-growth-row { grid-template-columns: 1fr; } }
+.sp2-bcs { border: 2px solid var(--ink); padding: 8px 10px; background: var(--card-bg, #fff); box-shadow: 3px 3px 0 var(--sp2-shadow); }
+.sp2-bcs h4 { margin: 0 0 6px; }
+.sp2-bcs-main { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.sp2-bcs-fig { width: 84px; height: 88px; flex: none; color: var(--ink); }
+.sp2-bcs-spark { width: 100%; max-width: 240px; height: 50px; color: var(--blue-bright); display: block; }
+.sp2-gauge { display: flex; gap: 2px; flex-wrap: wrap; }
+.sp2-g { min-width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid var(--ink); font-size: 12px; font-weight: 700; background: var(--card-bg, #fff); }
+.sp2-g.is-low { border-bottom: 4px solid var(--sp2-low); }
+.sp2-g.is-ok { border-bottom: 4px solid var(--sp2-ok); }
+.sp2-g.is-high { border-bottom: 4px solid var(--sp2-high); }
+.sp2-g.is-on { background: var(--ink); color: var(--card-bg, #fff); }
+.sp2-gauge.is-pick label { cursor: pointer; position: relative; }
+.sp2-gauge.is-pick input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.sp2-gauge.is-pick label:has(input:checked) { background: var(--ink); color: var(--card-bg, #fff); }
+.sp2-gauge.is-pick label:has(input:focus-visible) { outline: 3px solid var(--blue-bright); outline-offset: 1px; }
+.sp2-bcs-pick { border: 0; padding: 0; margin: 0; }
+
+/* 🧳 voyage */
+.sp2-check { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 4px; }
+
+/* 🐄 lots et pesée en série */
+.sp2-lot, .sp2-hatch { border: 2px solid var(--ink); padding: 8px 10px; margin: 8px 0; background: var(--card-bg, #fff); box-shadow: 3px 3px 0 var(--sp2-shadow); }
+.sp2-hatch.is-done { opacity: .8; }
+.sp2-weigh input { width: 7em; }
+.sp2-weigh tr.is-gap td { background: color-mix(in srgb, var(--sp2-low) 18%, transparent); font-weight: 700; }
+
+/* 🥚 couveuse */
+.sp2-bar { height: 12px; border: 1.5px solid var(--ink); background: var(--sp2-soft); margin: 6px 0; }
+.sp2-bar i { display: block; height: 100%; background: var(--blue-bright); }
+.sp2-steps { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 2px; font-size: 13px; }
+.sp2-steps li.is-past { color: var(--muted); text-decoration: line-through; }
+
+/* 🗓 calendrier des travaux */
+.sp2-months { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 10px; }
+.sp2-months h4 { margin: 4px 0; text-transform: capitalize; border-bottom: 2px solid var(--ink); }
+
+/* 🏠 plan des lieux */
+.sp2-plan-svg { width: 100%; height: auto; display: block; border: 2px solid var(--ink); background: var(--sp2-soft); touch-action: none; user-select: none; }
+.sp2-plan-svg.is-edit { cursor: crosshair; }
+.sp2-plan-bg { fill: var(--sp2-soft); }
+.sp2-cell rect { fill: var(--card-bg, #fff); stroke: var(--ink); stroke-width: 2; }
+.sp2-cell.is-parcelle rect { fill: color-mix(in srgb, var(--sp2-ok) 14%, var(--card-bg, #fff)); }
+.sp2-cell.is-over rect { stroke: var(--blue-bright); stroke-width: 4; }
+.sp2-cell-name { font-size: 12px; font-weight: 700; fill: var(--ink); }
+.sp2-more { font-size: 11px; fill: var(--muted); }
+.sp2-pchip { cursor: grab; }
+.sp2-pchip rect { fill: var(--blue-bright); }
+.sp2-pchip text { fill: #fff; font-size: 11px; pointer-events: none; }
+.sp2-pchip:focus { outline: none; }
+.sp2-pchip:focus rect { stroke: var(--ink); stroke-width: 2; }
+.sp2-ghost { fill: var(--blue-bright); fill-opacity: .15; stroke: var(--blue-bright); stroke-dasharray: 4 3; }
+.sp2-tray { margin: 8px 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.sp2-drag { position: fixed; z-index: 10000; pointer-events: none; padding: 2px 8px; border: 2px solid var(--ink); background: var(--blue-bright); color: #fff; box-shadow: 3px 3px 0 var(--sp2-shadow); font-size: 12.5px; }
+.sp2-hist summary { cursor: pointer; font-weight: 700; }
+
+/* 📷 piège photo */
+.sp2-passages { display: grid; gap: 8px; max-height: 55vh; overflow: auto; }
+.sp2-pass { border: 2px solid var(--ink); padding: 6px 8px; background: var(--card-bg, #fff); }
+.sp2-pass header { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sp2-thumbs { display: flex; gap: 4px; align-items: center; margin: 4px 0; flex-wrap: wrap; }
+.sp2-thumbs img { width: 84px; height: 64px; object-fit: cover; border: 1.5px solid var(--ink); }
+
+/* 🎙 ✏️ dans la fenêtre d'une observation */
+.sp2-obsx label { display: grid; gap: 2px; }
+.sp2-spec { width: 100%; max-height: 200px; display: block; border: 2px solid var(--ink); image-rendering: pixelated; margin-top: 6px; }
+.sp2-sketch .sp2-row { gap: 4px; }
+.sp2-sw { width: 26px; height: 26px; border: 2px solid var(--ink); padding: 0; cursor: pointer; }
+.sp2-sw.is-on { outline: 3px solid var(--blue-bright); outline-offset: 1px; }
+.sp2-canvas { width: 100%; height: auto; border: 2px solid var(--ink); background: #fff; touch-action: none; cursor: crosshair; display: block; }
+.sp2-kpi-signs b { color: var(--sp2-low); }
+
+/* 🕰 frise */
+.sp2-fam-scroll { overflow-x: auto; border: 2px solid var(--ink); background: #fff; max-width: 100%; }
+.sp2-fam { display: block; max-width: none; }
+
+/* 📜 bêtes des ancêtres */
+.sp2-beasts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 10px; }
+.sp2-beasts h4 { margin: 0 0 2px; border-bottom: 2px solid var(--ink); }
+
+/* ⇆ comparer */
+.sp2-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+@media (max-width: 600px) { .sp2-cmp { grid-template-columns: 1fr; } }
+.sp2-cmp-col { border: 2px solid var(--ink); padding: 8px 10px; background: var(--card-bg, #fff); box-shadow: 3px 3px 0 var(--sp2-shadow); min-width: 0; }
+.sp2-cmp-col h3 { margin: 0 0 6px; overflow-wrap: anywhere; }
+
+/* ⚙️ réglages */
+.sp2-togs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 4px 12px; }
+.sp2-adv summary { cursor: pointer; font-weight: 700; margin: 8px 0; }
+.sp2-adv .form-grid { grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); }
+.sp2-tools-btn { margin-left: auto; }

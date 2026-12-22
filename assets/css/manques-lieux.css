@@ -1,0 +1,30 @@
+/* 🪆 Lieux emboîtés (heritage-lieux-emboites.js) et 📤 Nimègue v3 (heritage-releves-nimegue.js).
+   Traits noirs nets, coins carrés, ombre bleue décalée ; couleurs par les jetons de l'app (le thème sombre suit). */
+.lemb { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.lemb-chain { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; padding: 8px 10px; border: 2px solid var(--ink, #080808); background: var(--card-bg, #fff); box-shadow: 3px 3px 0 var(--blue, #2f5bea); overflow-wrap: anywhere; }
+.lemb-sep { font-weight: 700; color: var(--muted, #6d6d6d); }
+.lemb-year { margin-left: auto; display: inline-flex; align-items: baseline; gap: 4px; font-size: 13px; }
+.lemb-year input { width: 5.5em; }
+.lemb-kind { display: inline-block; padding: 0 5px; border: 1px solid var(--ink, #080808); font-size: 11px; line-height: 1.5; }
+.lemb-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.lemb-cols section { border: 2px solid var(--ink, #080808); padding: 10px; min-width: 0; background: var(--card-bg, #fff); }
+.lemb-cols h4 { margin: 0 0 6px; font-size: 15px; }
+.lemb-ul, .lemb-sug { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.lemb-li { overflow-wrap: anywhere; }
+.lemb-li.is-past { opacity: .55; }
+.lemb-x { border: 0; background: none; color: inherit; cursor: pointer; padding: 0 4px; font-size: 14px; }
+.lemb-x:hover, .lemb-x:focus-visible { color: #c4122a; }
+.lemb-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.lemb-form { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; padding: 10px; border: 2px solid var(--ink, #080808); background: var(--card-bg, #fff); }
+.lemb-form label { display: flex; flex-direction: column; gap: 2px; font-size: 13px; min-width: 0; }
+.lemb-form input, .lemb-form select { max-width: 100%; }
+.lemb-adv { flex-basis: 100%; }
+.lemb-adv > summary { cursor: pointer; font-weight: 700; }
+.lemb-adv[open] { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+.lemb-adv[open] > summary, .lemb-adv > p { flex-basis: 100%; margin: 0; }
+.lemb-wide { flex: 1 1 200px; }
+.lemb-help { margin: 0; font-size: 12px; }
+.lemb-sug label { display: flex; gap: 8px; align-items: flex-start; overflow-wrap: anywhere; }
+.rn-dlg .rn-pc { display: block; color: var(--muted, #6d6d6d); }
+.rn-adv > summary { cursor: pointer; font-weight: 700; margin: 6px 0; }
+@media (max-width: 480px) { .lemb-year { margin-left: 0; } .lemb-form label { flex: 1 1 100%; } }

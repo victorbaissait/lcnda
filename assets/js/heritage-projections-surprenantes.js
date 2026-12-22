@@ -7,6 +7,13 @@
  *    (rotation [-66,94970198 ; 49,56371678 ; -40,17823482]) ;
  *  · Icosaèdre façon Fuller (geoAirocean ; jamais le nom de marque), Papillon de Waterman, Goode interrompue, Étoile de Berghaus,
  *    Peirce quincunciale, Bertin 1953, Globe de Nicolosi, Tétraèdre de Lee : d3-geo-projection et d3-geo-polygon.
+ *  · et 50 de plus (maquette docs/design/projections-villes.html, sections 1 et 1 bis) : le dé (cube, avec cubeNet() pour la
+ *    « 🖨 Planche à découper »), le ballon à 12 faces, HEALPix, Collignon, Lagrange, August, Guyou, Gringorten, Wiechel, Bottomley
+ *    (curseur), Gilbert, Hammer rétroazimutale (seule la moitié lisible autour du lieu), Natural Earth II, Wagner IV et VII, Times,
+ *    Craster, Boggs interrompue, Baker, Hill, Van der Grinten II à IV, Nell-Hammer, Ginzburg IV à IX, Larrivée, Eckert I, II, III, V,
+ *    Gall stéréographique, Littrow, Eisenlohr, Chamberlin, Cahill, Collignon papillon, Gingery, Imago, sinusoïdale interrompue,
+ *    Cox (inverse par Newton), Wagner à curseurs, trimétrique sur 3 lieux, Goode non coupée, cylindriques équivalentes,
+ *    Laskowski, McBryde-Thomas, Foucaut, Miller 1953, Lee Pacifique, États-Unis avec Alaska et Hawaï (trois cartes en une).
  * Ce fichier fait le pont avec le moteur des cartes de l'app (heritage-diagram-cartes.js, makeProj) : f(λ, φ) → [x, y] (y vers le
  * haut), inv(x, y), cut(anneau) → les morceaux de contour déjà coupés aux interruptions (le découpage de d3 : bords du solide,
  * lobes, demi-sphère cachée — jamais de trait qui traverse une coupure), cutLine(trait) → les morceaux de trait, outlineRings() → le
@@ -132,7 +139,132 @@
         planet: {mk: (l0, p0) => { return d3.geoStereographic().rotate([-l0, -(p0 - 75), 0]).clipAngle(120); }, own: true},
         // 🎞 d'une projection du monde à l'autre en douceur (Studio d'animation, « Passage d'une projection à l'autre ») : x = {from, to, t}
         morph: {mk: (l0, p0, x) => d3.geoProjection(morphRaw(x.from, x.to, x.t)), lat: 0},
+        // ── 28 de plus (maquette docs/design/projections-villes.html) ; spin : le centre tourne avec « Faire tourner le monde » sans perdre le patron ──
+        cube: {mk: () => d3.geoCubic(), spin: true}, // 🎲 le monde sur un dé (d3-geo-polygon ; les faces déjà coupées)
+        dodeca: {mk: () => d3.geoDodecahedral(), spin: true}, // ⚽ ballon à 12 faces
+        healpix: {mk: () => clipBy(d3.geoHealpix(), healpixPolygon())}, // 🏰 en créneaux : les dents coupées aux pôles
+        collignon: {mk: () => d3.geoCollignon()},
+        lagrange: {mk: () => d3.geoLagrange()},
+        august: {mk: () => d3.geoAugust()},
+        guyou: {mk: () => d3.geoGuyou()},
+        // Gringorten : le calcul de d3 s’arrête à 1e-6 près (aller et retour faux de 0,001°) ; gringortenFine (plus bas) refait le même calcul plus finement
+        gringorten: {mk: () => { const fine = gringortenFine; fine.invert = d3.geoGringortenRaw.invert; return d3.geoQuincuncial ? d3.geoQuincuncial(fine) : d3.geoGringortenQuincuncial(); }},
+        wiechel: {mk: () => d3.geoWiechel(), lat: -90}, // 🌀 le pôle Nord au centre du moulinet
+        bottomley: {mk: (l0, p0, x) => d3.geoBottomley().fraction(clampN(x.k, 5, 100, 50) / 100)}, // 💗 x.k : la forme (5 à 100 %)
+        gilbert: {mk: () => d3.geoGilbert()},
+        // 🧭 vers mon village (Hammer rétroazimutale) : le centre = le lieu choisi ; elle se replie au-delà de 90° du lieu : seule la moitié lisible est dessinée
+        retro: {mk: (l0, p0) => { const p = Math.max(-80, Math.min(80, p0)), pj = d3.geoHammerRetroazimuthal().parallel(p).rotate([-l0, 0]);
+            return typeof d3.geoClipPolygon === 'function' ? pj.preclip(d3.geoClipPolygon(d3.geoCircle().center([0, p]).radius(89).precision(2)())) : pj.clipAngle(89); }, own: true, ctr: 89, jumps: true},
+        naturalearth2: {mk: () => d3.geoNaturalEarth2()},
+        wagner7: {mk: () => d3.geoWagner7()},
+        times: {mk: () => d3.geoTimes()},
+        craster: {mk: () => d3.geoCraster()},
+        boggs: {mk: () => { const p = d3.geoInterruptedBoggs(); return clipBy(p, lobesPolygon(p.lobes())); }},
+        baker: {mk: () => d3.geoBaker()},
+        hill: {mk: () => d3.geoHill()},
+        vandergrinten4: {mk: () => d3.geoVanDerGrinten4()},
+        nellhammer: {mk: () => d3.geoNellHammer()},
+        ginzburg8: {mk: () => d3.geoGinzburg8()},
+        larrivee: {mk: () => d3.geoLarrivee()},
+        eckert1: {mk: () => d3.geoEckert1()},
+        eckert2: {mk: () => d3.geoEckert2()},
+        eckert3: {mk: () => d3.geoEckert3()},
+        eckert5: {mk: () => d3.geoEckert5()},
+        gallstereo: {mk: () => d3.geoCylindricalStereographic().parallel(45)}, // Gall 1855 : cylindre sécant à 45°
+        littrow: {mk: () => clipBox(d3.geoLittrow(), 75, 70), box: [75, 70]}, // seulement la partie où elle reste finie (±75° du centre, ±70° de latitude)
+        eisenlohr: {mk: () => d3.geoEisenlohr()},
+        chamberlin: {mk: () => d3.geoChamberlinAfrica(), fixed: true}, // les cartes des continents (Afrique)
+        // ── et 19 de plus (« 1 bis · Encore 19 ») ; x.v : la variante choisie (familles), x.w : les curseurs de Wagner, x.pts : 3 lieux ──
+        butterfly: {mk: () => d3.geoPolyhedralButterfly(), spin: true}, // 🦋 Cahill 1909
+        collignonfly: {mk: () => d3.geoPolyhedralCollignon(), spin: true},
+        gingery: {mk: () => d3.geoGingery(), spin: true, jumps: true},
+        imago: {mk: () => d3.geoImago(), spin: true, upright: true},
+        isinu: {mk: () => { const p = d3.geoInterruptedSinusoidal(); return clipBy(p, lobesPolygon(p.lobes())); }}, // 🍊 pelure en pointes
+        cox: {mk: () => d3.geoCox(), newton: true},
+        // 🎛 fabrique ta projection : les quatre réglages de Wagner (ligne des pôles, parallèles, gonflement, rapport largeur/hauteur)
+        wagner: {mk: (l0, p0, x) => { const w = x.w || {}; return d3.geoWagner().poleline(clampN(w.poleline, 0, 90, 65)).parallels(clampN(w.parallels, 1, 89, 60)).inflation(clampN(w.inflation, 0, 100, 20)).ratio(clampN(w.ratio, 50, 300, 200)); }},
+        // 📐 trimétrique : 3 lieux choisis (sinon trois points autour du centre) ; cadrée sur la région, pas sur le monde
+        trimetric: {mk: (l0, p0, x) => { let P = ptsOr(x, l0, p0, 3); if (P.length < 3) P = [[l0 - 4, p0 - 2], [l0 + 4, p0 - 2], [l0, p0 + 3]]; return d3.geoChamberlin(P[0], P[1], P[2]); }, own: true, region: true, upright: 'pts'},
+        homolosine: {mk: () => d3.geoHomolosine()},
+        cylequal: {mk: (l0, p0, x) => d3.geoCylindricalEqualArea().parallel([0, 30, 37.5, 50].includes(Number(x.v)) ? Number(x.v) : 30)}, // Lambert 0°, Behrmann 30°, Hobo-Dyer 37,5°, Balthasart 50°
+        wagner4: {mk: () => d3.geoWagner4()},
+        laskowski: {mk: () => d3.geoLaskowski()},
+        vandergrinten23: {mk: (l0, p0, x) => (String(x.v) === '3' ? d3.geoVanDerGrinten3() : d3.geoVanDerGrinten2())},
+        ginzburg: {mk: (l0, p0, x) => ({5: d3.geoGinzburg5, 6: d3.geoGinzburg6, 9: d3.geoGinzburg9}[String(x.v)] || d3.geoGinzburg4)()},
+        mcbryde: {mk: (l0, p0, x) => (String(x.v) === 'sinusoidal' ? d3.geoMtFlatPolarSinusoidal() : d3.geoMtFlatPolarParabolic())},
+        foucaut: {mk: (l0, p0, x) => (String(x.v) === 'sinusoidal' ? d3.geoFoucautSinusoidal() : d3.geoFoucaut())},
+        millerstereo: {mk: () => d3.geoModifiedStereographicMiller(), fixed: true}, // Europe et Afrique (1953)
+        leepacific: {mk: () => d3.geoModifiedStereographicLee(), fixed: true, zone: [[-165, -10], 130]}, // océan Pacifique : rien au-delà de 130° de son centre (le cercle de d3), la formule s’y replie
+        // 🇺🇸 composite (trois cartes en une : pas de rotation ni de Sud en haut) ; son contour : les trois cadres
+        usa: {mk: () => d3.geoAlbersUsa(), fixed: true, composite: true, selfcheck: true,
+            outline: [[-125, 24.5, -66.5, 49.5], [-170, 51.5, -130, 71.5], [-160.5, 18.8, -154.7, 22.3]]},
     };
+    /** 🏰 HEALPix : la sphère moins les fentes entre les dents (méridiens −180, −90, 0, 90, au-delà de 41,8° de latitude) */
+    /** Gringorten (carré équivalent) : le calcul de d3-geo-projection (gringortenRaw, © Mike Bostock, licence ISC), à l’identique,
+     *  mais les boucles vont jusqu’à 1e-13 au lieu de 1e-6 : l’aller et retour (avec l’inverse exact de d3) tombe juste. */
+    function gringortenFine(lambda, phi) {
+        const H = Math.PI / 2, Q = Math.PI / 4, EPS = 1e-6, TOL = 1e-13, sL = Math.sign(lambda), sP = Math.sign(phi), cP = Math.cos(phi);
+        const x = Math.cos(lambda) * cP, y = Math.sin(lambda) * cP, z = Math.sin(sP * phi);
+        let L = Math.abs(Math.atan2(y, z)); const F = Math.asin(Math.max(-1, Math.min(1, x)));
+        if (Math.abs(L - H) > EPS) L %= H;
+        const hexa = (n, r) => {
+            if (r === H) return [0, 0];
+            const i = Math.sin(r), a = i * i, c = a * a, f = 1 + c, l = 1 + 3 * c, g = 1 - c, v = Math.asin(1 / Math.sqrt(f)), s = g + a * f * v, pp = (1 - i) / s, d = Math.sqrt(pp), yy = pp * f, R0 = Math.sqrt(yy), b = d * g;
+            if (n === 0) return [0, -(b + a * R0)];
+            const M = Math.cos(r), E = 1 / M, S = 2 * i * M, k = (-s * M - (-3 * a + v * l) * S * (1 - i)) / (s * s), xx = -E * S, C = -E * (a * f * k + pp * l * S), FF = -2 * E * (g * (.5 * k / d) - 2 * a * d * S), zz = 4 * n / Math.PI;
+            let e, o, j;
+            if (n > .222 * Math.PI || (r < Math.PI / 4 && n > .175 * Math.PI)) {
+                e = (b + a * Math.sqrt(yy * (1 + c) - b * b)) / (1 + c); if (n > Math.PI / 4) return [e, e];
+                let hi = e, lo = .5 * e; e = .5 * (lo + hi); o = 60;
+                do { const h = e * (FF + xx * Math.sqrt(yy - e * e)) + C * Math.asin(e / R0) - zz; if (!h) break; if (h < 0) lo = e; else hi = e; e = .5 * (lo + hi); } while (Math.abs(hi - lo) > TOL && --o > 0);
+            } else {
+                e = EPS; o = 30;
+                do { const q = e * e, B = Math.sqrt(yy - q), W = FF + xx * B, I = e * W + C * Math.asin(e / R0) - zz; j = B ? I / (W + (C - xx * q) / B) : 0; e -= j; } while (Math.abs(j) > TOL && --o > 0);
+            }
+            return [e, -b - a * Math.sqrt(yy - e * e)];
+        };
+        const g = hexa(L > Q ? H - L : L, F);
+        if (L > Q) { const t = g[0]; g[0] = -g[1]; g[1] = -t; }
+        g[0] *= sL; g[1] *= -sP; return g;
+    }
+    function healpixPolygon() {
+        const ps = Math.asin(2 / 3) / RAD, E = 1e-3, ring = [], line = pts => { for (let i = 0; i + 1 < pts.length; i++) ring.push(...seg(pts[i], pts[i + 1], 24)); };
+        for (let w = -180; w < 180; w += 90) line([[w + E, ps], [w + E, 90 - E], [w + 90 - E, 90 - E], [w + 90 - E, ps]]);
+        line([[180 - E, ps], [180 - E, -ps]]);
+        for (let w = 180; w > -180; w -= 90) line([[w - E, -ps], [w - E, -90 + E], [w - 90 + E, -90 + E], [w - 90 + E, -ps]]);
+        line([[-180 + E, -ps], [-180 + E, ps]]);
+        ring.push(ring[0].slice());
+        return {type: 'Polygon', coordinates: [ring]};
+    }
+    /** une boîte en degrés autour du centre (±lon, ±lat), gardée dedans (le petit côté pour d3) */
+    function clipBox(pj, lon, lat) {
+        if (typeof d3.geoClipPolygon !== 'function') return pj.clipAngle(Math.min(89, lon));
+        const ring = [], line = pts => { for (let i = 0; i + 1 < pts.length; i++) ring.push(...seg(pts[i], pts[i + 1], 30)); };
+        line([[-lon, -lat], [-lon, lat], [lon, lat], [lon, -lat], [-lon, -lat]]); ring.push(ring[0].slice());
+        const g = {type: 'Polygon', coordinates: [ring]}; if (d3.geoArea(g) > 2 * Math.PI) ring.reverse();
+        return pj.preclip(d3.geoClipPolygon(g));
+    }
+    /** 🎲 le patron du dé (geoCubic) : les 6 faces dépliées en coordonnées de la projection (échelle 1, y vers le haut), et chaque bord du
+     *  contour avec son jumeau (le bord qui le rejoint une fois plié) : une languette de collage sur un bord de chaque paire */
+    function cubeNet(lam0 = 0) {
+        const pj = d3.geoCubic(); const r = pj.rotate(); pj.rotate([r[0] - lam0 / RAD, r[1], r[2]]).scale(1).translate([0, 0]);
+        const inv = d3.geoRotation(pj.rotate()).invert;
+        // les sommets du dé de d3-geo-polygon (cubic.js) : longitudes 0, 90, 180, −90, latitudes ±35,26°
+        const V = [0, 1, 2, 3, 0, 1, 2, 3].map((i, j) => { const lo = i * Math.PI / 2, la = (j < 4 ? 1 : -1) * Math.atan(Math.SQRT1_2); return [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)]; });
+        const FACES = [[0, 1, 2, 3], [4, 7, 6, 5], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]];
+        const ll = v => { const n = Math.hypot(...v); return [Math.atan2(v[1], v[0]) / RAD, Math.asin(v[2] / n) / RAD]; };
+        // la projection tourne la sphère d'abord : un sommet du dé est pris dans le repère tourné, ramené en degrés terrestres
+        const faces = FACES.map(f => { const c = [0, 1, 2].map(j => f.reduce((s, i) => s + V[i][j], 0) / 4);
+            const pts = f.map(i => { const p = V[i].map((v, j) => v * .995 + c[j] * .005); return pj(inv(ll(p))); }).map(q => (q ? [q[0], -q[1]] : null));
+            return {v: f, pts}; }).filter(F => F.pts.every(q => q && Number.isFinite(q[0]) && Number.isFinite(q[1])));
+        const key = (a, b) => (a < b ? `${a}-${b}` : `${b}-${a}`), near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < .12;
+        const edges = [];
+        faces.forEach((F, fi) => F.pts.forEach((p, i) => { const q = F.pts[(i + 1) % 4]; edges.push({fi, k: key(F.v[i], F.v[(i + 1) % 4]), a: p, b: q}); }));
+        // un bord est intérieur (un pli) si une autre face a le même bord au même endroit ; sinon c'est une coupe
+        edges.forEach(e => { e.fold = edges.some(o => o !== e && o.k === e.k && ((near(o.a, e.b) && near(o.b, e.a)) || (near(o.a, e.a) && near(o.b, e.b)))); });
+        const seen = new Set(); edges.filter(e => !e.fold).forEach(e => { e.tab = !seen.has(e.k); seen.add(e.k); });
+        return {faces: faces.map(F => F.pts), edges};
+    }
     /** les formules (d3) des projections du monde de l'app, pour le passage en douceur ; Mercator arrêtée à 85° (sinon l'infini) */
     const MORPH_RAW = {equalearth: () => d3.geoEqualEarthRaw, robinson: () => d3.geoRobinsonRaw, naturalearth: () => d3.geoNaturalEarth1Raw, winkel3: () => d3.geoWinkel3Raw,
         mollweide: () => d3.geoMollweideRaw, hammer: () => d3.geoHammerRaw(2), aitoff: () => d3.geoAitoffRaw, eckert4: () => d3.geoEckert4Raw, eckert6: () => d3.geoEckert6Raw,
@@ -202,11 +334,15 @@
     const KEYS = Object.keys(DEFS);
 
     /** un flux d3 qui range les anneaux (ou les traits) projetés : [x, y, x, y…], y retourné vers le haut */
-    function sink(out, closed) {
+    /** jump > 0 : un saut plus long que jump (d’une pointe à l’autre, Gingery ; le pli de la rétroazimutale) coupe le trait en deux */
+    function sink(out, closed, jump = 0) {
         let cur = null;
+        const flush = () => { if (cur && cur.length >= (closed ? 6 : 4)) out.push(Float64Array.from(cur)); };
         return {
-            point(x, y) { if (cur && Number.isFinite(x) && Number.isFinite(y)) cur.push(x, -y); },
-            lineStart() { cur = []; }, lineEnd() { if (cur && cur.length >= (closed ? 6 : 4)) out.push(Float64Array.from(cur)); cur = null; },
+            point(x, y) { if (!cur || !Number.isFinite(x) || !Number.isFinite(y)) return;
+                if (jump && cur.length >= 2 && Math.hypot(x - cur[cur.length - 2], -y - cur[cur.length - 1]) > jump) { flush(); cur = []; }
+                cur.push(x, -y); },
+            lineStart() { cur = []; }, lineEnd() { flush(); cur = null; },
             polygonStart() {}, polygonEnd() {}, sphere() {},
         };
     }
@@ -226,27 +362,54 @@
     function make(kind, lam0 = 0, phi0 = 0, x = {}) {
         const D = DEFS[kind]; if (!D) return null;
         const pj = D.mk(lam0 / RAD, phi0 / RAD, x || {});
-        if (!D.fixed && !D.own) { const r = pj.rotate(); pj.rotate([-(lam0 / RAD), D.lat ?? r[1], r[2]]); }
+        if (D.spin) { const r = pj.rotate(); pj.rotate([r[0] - lam0 / RAD, r[1], r[2]]); }
+        else if (!D.fixed && !D.own) { const r = pj.rotate(); pj.rotate([-(lam0 / RAD), D.lat ?? r[1], r[2]]); }
         pj.scale(1).translate([0, 0]).precision(.004);
+        // ⬆ le nord en haut au centre de la carte (Imago, la trimétrique : d3 les pose penchées)
+        if (D.upright && typeof pj.angle === 'function') { const P3 = D.upright === 'pts' ? ptsOr(x || {}, lam0 / RAD, phi0 / RAD, 3) : [];
+            const c = P3.length === 3 ? [(P3[0][0] + P3[1][0] + P3[2][0]) / 3, (P3[0][1] + P3[1][1] + P3[2][1]) / 3] : [lam0 / RAD, Math.max(-60, Math.min(60, phi0 / RAD))];
+            for (let k = 0; k < 2; k++) { const p0 = pj(c), p1 = pj([c[0], c[1] + .5]); if (!p0 || !p1) break; const th = Math.atan2(p1[0] - p0[0], -(p1[1] - p0[1])) / RAD; if (Math.abs(th) < 1e-6) break; pj.angle(pj.angle() + th); } }
         const rot = typeof pj.rotate === 'function' ? d3.geoRotation(pj.rotate()) : null, clipA = !rot ? null : D.hemi === 'sat' ? pj.clipAngle() : D.hemi ? 90 : null;
+        const ctr = D.ctr ? [lam0 / RAD, Math.max(-80, Math.min(80, phi0 / RAD))] : null; // 🧭 rétroazimutale : rien au-delà de la moitié lisible
         const f = (l, p) => {
             const lo = l / RAD, la = p / RAD;
+            if (ctr && d3.geoDistance(ctr, [lo, la]) > D.ctr * RAD) return NAN2();
+            if (D.box && (Math.abs(((lo - lam0 / RAD + 540) % 360) - 180) > D.box[0] || Math.abs(la) > D.box[1])) return NAN2(); // Littrow : hors de la partie dessinée
             if (clipA !== null) { const q = rot([lo, la]); if (d3.geoDistance(q, [0, 0]) > clipA * RAD + 1e-9) return NAN2(); }
-            const q = pj([lo, la]); return q && Number.isFinite(q[0]) && Number.isFinite(q[1]) ? [q[0], -q[1]] : NAN2();
+            if (D.zone && d3.geoDistance(D.zone[0], [lo, la]) > D.zone[1] * RAD) return NAN2();
+            const q = pj([lo, la]); if (!q || !Number.isFinite(q[0]) || !Number.isFinite(q[1])) return NAN2();
+            if (D.selfcheck) { const b = pj.invert(q); if (!b || !(Math.abs(((b[0] - lo + 540) % 360) - 180) + Math.abs(b[1] - la) < 1e-6)) return NAN2(); } // 🇺🇸 un point qui tombe dans l’encart d’un autre (le Mexique sur l’Alaska) n’est pas dessiné
+            return [q[0], -q[1]];
         };
-        const inv = (x, y) => { if (!pj.invert) return NAN2(); const q = pj.invert([x, -y]); if (!q || !Number.isFinite(q[0]) || !Number.isFinite(q[1])) return NAN2();
-            const back = pj(q); if (!back || Math.abs(back[0] - x) + Math.abs(back[1] + y) > 1e-3) return NAN2(); // hors de la Terre (un coin vide)
-            return [q[0] * RAD, q[1] * RAD]; };
-        let rings = null;
-        const outlineRings = () => { if (!rings) { rings = []; d3.geoStream({type: 'Sphere'}, pj.stream(sink(rings, true))); } return rings; };
-        return {f, inv, d3: true, kind, fixed: !!D.fixed, own: !!D.own,
-            cut: r => { const g = ringOf(r); if (!g) return []; const out = []; d3.geoStream(g, pj.stream(sink(out, true))); return out; },
+        const inv = (x, y) => { if (!pj.invert && !D.newton) return NAN2(); let q = pj.invert ? pj.invert([x, -y]) : null;
+            if (D.newton && (!q || !Number.isFinite(q[0]) || !Number.isFinite(q[1]) || !pj(q) || Math.abs(pj(q)[0] - x) + Math.abs(pj(q)[1] + y) > 1e-3)) { q = null; // essaie plusieurs départs (le triangle coupe la Terre)
+                for (const la of [0, 50, -50]) { for (let dl = 0; dl < 360 && !q; dl += 30) { const t = [lam0 / RAD + dl, la]; polish(t, x, -y, 30); const b = pj(t); if (b && Math.abs(b[0] - x) + Math.abs(b[1] + y) < 1e-7) q = t; } if (q) break; } } // Cox : d3 n’a pas d’inverse, Newton depuis le centre
+            if (!q || !Number.isFinite(q[0]) || !Number.isFinite(q[1])) return NAN2();
+            polish(q, x, -y); let back = pj(q);
+            const off = b => !b || !(Math.abs(b[0] - x) + Math.abs(b[1] + y) <= 1e-3);
+            if (off(back) && ctr) { q = ctr.slice(); polish(q, x, -y, 8); back = pj(q); } // 🧭 rétroazimutale : près du lieu même, l’inverse de d3 se trompe ; Newton depuis le lieu
+            if (off(back)) return NAN2(); // hors de la Terre (un coin vide)
+            return [(((q[0] + 540) % 360) - 180) * RAD, q[1] * RAD]; };
+        // l’inverse de d3 est parfois approché (papillon de Collignon) : trois pas de Newton le rendent exact
+        const polish = (q, X, Y, n = 3) => { for (let it = 0; it < n; it++) { const p0 = pj(q); if (!p0) return; const ex = p0[0] - X, ey = p0[1] - Y; if (Math.abs(ex) + Math.abs(ey) < 1e-12) return;
+            const h = 1e-6, pa = pj([q[0] + h, q[1]]), pb = pj([q[0], q[1] + h]); if (!pa || !pb) return;
+            const a = (pa[0] - p0[0]) / h, b = (pb[0] - p0[0]) / h, c = (pa[1] - p0[1]) / h, d = (pb[1] - p0[1]) / h, det = a * d - b * c; if (!det || !Number.isFinite(det)) return;
+            const dl = (d * ex - b * ey) / det, dp = (a * ey - c * ex) / det; if (!Number.isFinite(dl) || !Number.isFinite(dp) || Math.abs(dl) + Math.abs(dp) > (n > 3 ? 60 : 1)) return;
+            const k = n > 3 ? Math.min(1, 20 / (Math.abs(dl) + Math.abs(dp))) : 1; q[0] -= dl * k; q[1] = Math.max(-90, Math.min(90, q[1] - dp * k)); } };
+        let rings = null, jl = null;
+        const jumpLen = () => { if (!D.jumps) return 0; if (jl === null) { let b = [Infinity, Infinity, -Infinity, -Infinity]; outlineRings().forEach(r => { for (let i = 0; i + 1 < r.length; i += 2) b = [Math.min(b[0], r[i]), Math.min(b[1], r[i + 1]), Math.max(b[2], r[i]), Math.max(b[3], r[i + 1])]; }); jl = Number.isFinite(b[0]) ? .2 * Math.max(b[2] - b[0], b[3] - b[1]) : 0; } return jl; };
+        const boxRing = ([w, s, e, n]) => { const a = []; for (let i = 0; i <= 20; i++) a.push(w + (e - w) * i / 20, s); for (let i = 0; i <= 20; i++) a.push(e, s + (n - s) * i / 20); for (let i = 0; i <= 20; i++) a.push(e - (e - w) * i / 20, n); for (let i = 0; i <= 20; i++) a.push(w, n - (n - s) * i / 20); return a; };
+        const outlineRings = () => { if (!rings) { rings = [];
+            if (D.outline) D.outline.forEach(b => { const g = ringOf(boxRing(b)); if (g) d3.geoStream(g, pj.stream(sink(rings, true))); }); // 🇺🇸 composite : les cadres des trois cartes
+            else d3.geoStream({type: 'Sphere'}, pj.stream(sink(rings, true))); } return rings; };
+        return {f, inv, d3: true, kind, fixed: !!D.fixed, own: !!D.own, region: !!D.region, composite: !!D.composite,
+            cut: r => { const g = ringOf(r); if (!g) return []; const out = []; d3.geoStream(g, pj.stream(sink(out, true, jumpLen()))); return out; },
             cutLine: a => { const c = []; for (let i = 0; i + 1 < a.length; i += 2) if (Number.isFinite(a[i]) && Number.isFinite(a[i + 1])) c.push([a[i], Math.max(-90, Math.min(90, a[i + 1]))]); if (c.length < 2) return [];
-                const out = []; d3.geoStream({type: 'LineString', coordinates: c}, pj.stream(sink(out, false))); return out; },
+                const out = []; d3.geoStream({type: 'LineString', coordinates: c}, pj.stream(sink(out, false, jumpLen()))); return out; },
             outlineRings,
             outline: () => { const o = []; outlineRings().forEach(r => { for (let i = 0; i < r.length; i += 2) o.push([r[i], r[i + 1]]); }); return o; },
         };
     }
 
-    ext.projSurprenantes = {ready: true, KEYS, MORPH_KEYS, make, morphRaw, adamsSquare, logAzimuthal, SPILHAUS_ROT};
+    ext.projSurprenantes = {ready: true, KEYS, MORPH_KEYS, make, morphRaw, cubeNet, adamsSquare, logAzimuthal, SPILHAUS_ROT};
 })();

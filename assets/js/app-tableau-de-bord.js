@@ -6,8 +6,8 @@
     const ndDate = (t, cal) => (globalThis.LCNDA_NOMS_DATES?.formatDate && t ? globalThis.LCNDA_NOMS_DATES.formatDate(t, {calendar: cal || ''}) : (t ?? '')); // 📅 Noms et dates : sans réglage (en français), la date comme tapée
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m)));
     const {$, $$, api, confirmBox, emptyState, plural, bindWebSearchPanels, bindWebSearchSitesEditors, card, censusStatusText, currentCustomTab, currentDashboardPage, dabovilleNumberFor, dashboardBaseType, dashboardBlockSettings, dashboardGroupItem, dashboardLineageCard, dashboardNewWidget, dashboardNormalizeWidget, dashboardPages, dashboardRecentPeople, dashboardSaintCard, dashboardWidgetInfo, dashboardWidgetLabel, dataRow, debounce, defaultDashboardBlockLimits, defaultDashboardBlocks, defaultDashboardBlockSpans, defaultPersonBlocks, empty, escapeHtml, familyMemoryCardHtml, familyObjectCardHtml, fillLineageWidgets, genderText, generationLabel, isUsableMapCoord, latToY, lifeText, lngToX, mapBackgroundValue, mapTileUrl, mediaPreviewHtml, mediaTypeShortLabelWithIcon, normalizedMediaType, openLightbox, orderedDashboardWidgetTypes, personBlockWidthChoices, personEventMap, personName, placeDisplay, readDesignSettings, readWebSearchSitesEditor, renderSidebar, restoreDoneText, saveDashboardBlockSettings, saveDashboardPages, setModule, sidebarSignal, sosaMap, sosaNumberFor, sosaNumbersText, sosaRootId, state, toast, webSearchPanelHtml, webSearchSettings, webSearchSitesEditor, years} = window.LCNDA_APP;
-    // tableau de bord vide : « ＋ Ajouter un widget » montre la liste des widgets de la colonne de gauche (rouverte si besoin)
-    document.addEventListener('click',event=>{if(!event.target.closest?.('[data-dash-empty-add]'))return;document.getElementById('app')?.classList.remove('sidebar-collapsed');const first=document.querySelector('[data-add-dashboard-widget]');if(first){first.scrollIntoView({behavior:'smooth',block:'center'});first.focus({preventScroll:true});}});
+    // tableau de bord vide : « ＋ Ajouter un widget » ouvre la fenêtre « Choisir un widget »
+    document.addEventListener('click',event=>{if(!event.target.closest?.('[data-dash-empty-add]'))return;openDashPicker();}); // ＋ Ajouter un widget : la fenêtre « Choisir un widget » (repli : la colonne de gauche)
     // 🐾 Le Suivi des animaux (onglet « suivi ») utilise ce même moteur, avec ses pages à lui (app.js : dashboardSpace)
     const isDashModule=()=>state.module==='dashboard'||state.module==='suivi';
     const loc=()=>window.LCNDA_I18N?.locale?.()||'fr-FR';
@@ -19,7 +19,7 @@
         const groups=suivi?[[null,mine],['Autres widgets de l’app',others]]:[[null,others],['🐾 Suivi des animaux',mine]];
         const ro=kiosk(); // R6 : en consultation, la colonne montre les widgets sans « + » ni boutons de rangement
         let n=1;const item=([type,,label])=>`<div class="dashboard-widget-catalog-item"><div><span>${String(++n).padStart(2,'0')}</span><strong>${escapeHtml(label)}</strong></div><div class="dashboard-widget-catalog-actions"><button type="button" data-info-dashboard-widget="${escapeHtml(type)}" aria-label="Infos ${escapeHtml(label)}">i</button>${ro?'':`<button type="button" data-add-dashboard-widget="${escapeHtml(type)}" aria-label="${escapeHtml(i18n('Ajouter {what}',{what:i18n(label)}))}">+</button>`}</div></div>`;
-        content.innerHTML = `<div class="dashboard-widget-catalog"><div class="dashboard-widget-catalog-item dashboard-widget-overview is-active"><div><span>01</span><strong>Vue générale</strong></div></div>${groups.filter(([,items])=>items.length).map(([title,items])=>`${title?`<div class="section-label dashboard-widget-catalog-group">${escapeHtml(title)}</div>`:''}${items.map(item).join('')}`).join('')}</div>`;
+        content.innerHTML = `${ro||window.LCNDA_GUEST||document.documentElement.classList.contains('base-readonly')?'':`<div class="dashboard-pick-top"><button type="button" class="button small" data-dash-pick title="${escapeHtml(i18n('Chercher un widget par son nom ou sa famille, le voir avant de l’ajouter'))}">${escapeHtml(i18n('＋ Choisir un widget…'))}</button></div>`}<div class="dashboard-widget-catalog"><div class="dashboard-widget-catalog-item dashboard-widget-overview is-active"><div><span>01</span><strong>Vue générale</strong></div></div>${groups.filter(([,items])=>items.length).map(([title,items])=>`${title?`<div class="section-label dashboard-widget-catalog-group">${escapeHtml(title)}</div>`:''}${items.map(item).join('')}`).join('')}</div>`;
         footer.innerHTML = ro?`<span class="muted">${escapeHtml(i18n('Mode consultation : rien ne peut être modifié.'))}</span>`:`<div class="dashboard-footer-actions"><button class="button small secondary" id="dashboard-library" title="L’ordre des sortes de widgets dans cette colonne, et celles qu’on cache">🧩 Bibliothèque des widgets</button><button class="button small secondary" id="dashboard-reorder" title="Changer l’ordre des widgets de la vue générale">Réordonner les widgets</button><button class="button small secondary" id="dashboard-create-widget" title="Créer ton propre widget, de zéro ou à partir d’un widget existant">＋ Créer un widget</button></div><span style="display:block;margin-top:9px">Widgets duplicables et configurables.</span>`;
         $$('[data-info-dashboard-widget]',content).forEach(button=>button.addEventListener('click',()=>toast(dashboardWidgetInfo[button.dataset.infoDashboardWidget]||dashboardWidgetLabel(button.dataset.infoDashboardWidget)),{signal:sidebarSignal()}));
         $$('[data-add-dashboard-widget]',content).forEach(button=>button.addEventListener('click',async()=>{
@@ -29,6 +29,7 @@
             toast('Widget ajouté.');
             await renderDashboard();
         },{signal:sidebarSignal()}));
+        $('[data-dash-pick]',content)?.addEventListener('click',()=>openDashPicker(),{signal:sidebarSignal()}); // ＋ la fenêtre « Choisir un widget »
         $('#dashboard-library')?.addEventListener('click',()=>window.LCNDA_APP.openWidgetLibraryDialog(),{signal:sidebarSignal()});
         $('#dashboard-reorder')?.addEventListener('click',()=>openDashboardReorderDialog(),{signal:sidebarSignal()});
         $('#dashboard-create-widget')?.addEventListener('click',()=>{state.maintenanceTab='widget_editor';setModule('maintenance');},{signal:sidebarSignal()});
@@ -38,17 +39,114 @@
     const pageCache=new Map(),PAGE_TTL=120000;
     const pageCacheGet=key=>{const e=pageCache.get(key);return e&&e.w===(state.writeCount||0)&&Date.now()-e.t<PAGE_TTL?e:null;};
     const pageCachePut=(key,v)=>{pageCache.set(key,{...v,w:state.writeCount||0,t:Date.now()});if(pageCache.size>8)pageCache.delete(pageCache.keys().next().value);};
-    async function renderDashboard(token=++state.workspaceToken,{reuse=false}={}){
-        const settings=dashboardBlockSettings();
-        // Widget à soi qui « habille » un widget de l'app : il en reprend les données et l'affichage (titre, icône, couleur, texte à soi)
-        const customDefs=window.LCNDA_EXT?.customWidgetDefs?.()||{};
-        settings.widgets=settings.widgets.map(widget=>{const d=customDefs[widget.type];return d&&d.kind==='app'&&d.base&&defaultDashboardBlocks.some(item=>item[0]===d.base)?{...widget,type:d.base,cwDef:d.id}:widget;});
-        const randomSeedOf=widget=>Number(widget.config?.randomSeed)||Math.abs([...String(widget.id)].reduce((sum,char)=>sum+char.charCodeAt(0),0))+1;
+    // Les demandes au serveur pour ces widgets (personnes choisies, graines du hasard, branche, Sosa) : tableau de bord, onglets, Suivi, et un widget seul
+    const randomSeedOf=widget=>Number(widget.config?.randomSeed)||Math.abs([...String(widget.id)].reduce((sum,char)=>sum+char.charCodeAt(0),0))+1;
+    function dashParamsFor(widgets){
+        const settings={widgets};
         const seedPairs=(types)=>settings.widgets.filter(widget=>types.includes(widget.type)&&widget.config?.personMode!=='specific').map(widget=>`${encodeURIComponent(widget.id)}:${randomSeedOf(widget)}`).join(',');
         const mediaSeedPairs=settings.widgets.filter(widget=>widget.type==='random_media'&&!Number(widget.config?.mediaId)).map(widget=>`${encodeURIComponent(widget.id)}:${randomSeedOf(widget)}`).join(',');
         const selectedPeople=[...new Set(settings.widgets.filter(widget=>['chosen_person','random_person','random_person_map','person_block','person_timeline','kinship_widget','session_goal'].includes(widget.type)&&Number(widget.config?.personId)>0).map(widget=>Number(widget.config.personId)).concat(settings.widgets.filter(widget=>widget.type==='kinship_widget'&&Number(widget.config?.personId2)>0).map(widget=>Number(widget.config.personId2))))];
         const branchName=(settings.widgets.find(widget=>widget.type==='branch_map'&&widget.config?.branchName)?.config?.branchName||'').trim();
         const dashParams={people:selectedPeople.join(','),branch:branchName||undefined,sosa_root_id:sosaRootId()||undefined,person_seeds:seedPairs(['random_person','person_block','person_timeline'])||undefined,media_seeds:mediaSeedPairs||undefined,person_map_seeds:seedPairs(['random_person_map'])||undefined};
+        return dashParams;
+    }
+    async function quizFor(widget,sosaIds){
+        const config=widget.config||{};
+        const personMode=config.personMode==='specific'?'specific':'random';
+        const eventTypeIds=(Array.isArray(config.quizEventTypeIds)?config.quizEventTypeIds:[]).map(Number).filter(Boolean).join(',');
+        try{
+            const result=await api('dashboard_quiz',{
+                seed:randomSeedOf(widget),
+                person_id:personMode==='specific'?(Number(config.personId)||0):0,
+                choices:Math.max(3,Math.min(8,Number(widget.limit||defaultDashboardBlockLimits.person_quiz||4))),
+                event_type_ids:eventTypeIds,
+                sosa_only:config.quizSosaOnly?1:0,
+                sosa_ids:config.quizSosaOnly?sosaIds:''
+            });
+            return result.quiz||null;
+        }catch(_){return null;}
+    }
+    // « Chercher sur internet » : la personne choisie, ou la dernière fiche consultée
+    const webSearchPersonId=widget=>widget.config?.personMode==='specific'?Number(widget.config.personId)||0:Number(dashboardRecentPeople()[0]?.id)||0;
+    function personIdsFor(widgets,data){
+        const settings={widgets};
+        const personBlockIds=[...new Set(settings.widgets.filter(widget=>['person_block','person_timeline'].includes(widget.type)).map(widget=>widget.config?.personMode==='specific'?Number(widget.config.personId):Number(data.widget_people?.[widget.id]?.id||data.random_person?.id)).filter(Boolean))];
+        settings.widgets.filter(widget=>['web_search','family_objects_widget','family_memories_widget','lineage_widget'].includes(widget.type)).forEach(widget=>{const id=webSearchPersonId(widget);if(id&&!personBlockIds.includes(id))personBlockIds.push(id);});
+        return personBlockIds;
+    }
+    /** Les widgets de base (ceux qui lisent api('dashboard')) : type → widget → HTML. ctx : {data, periodData, saintData, progressData, quizData, personBlockDetails, next()} */
+    function baseRenderers({data,periodData,saintData,progressData,quizData,personBlockDetails,next}){
+        const limit=widget=>Math.max(1,Number(widget.limit||defaultDashboardBlockLimits[widget.type]||6));
+        const span=widget=>`span-${widget.width||defaultDashboardBlockSpans[widget.type]||'6'}`;
+        const widgetPerson=widget=>widget.config?.personMode==='specific'||widget.type==='chosen_person'?data.selected_people?.[String(widget.config.personId)]||null:data.widget_people?.[widget.id]||data.random_person;
+        const widgetPersonMap=widget=>widget.config?.personMode==='specific'?data.selected_person_maps?.[String(widget.config.personId)]||{}:data.widget_person_maps?.[widget.id]||data.random_person_map||{};
+        const widgetPersonDetail=widget=>personBlockDetails[widget.config?.personMode==='specific'?Number(widget.config.personId):Number(data.widget_people?.[widget.id]?.id||data.random_person?.id)]||null;
+        return {
+            stats:widget=>dashboardStatsCard(next(),data.stats||{},span(widget),periodData),
+            upcoming:widget=>dashboardUpcomingCard(next(),(data.upcoming||[]).slice(0,limit(widget)),span(widget)),
+            today:widget=>dashboardTodayCard(next(),(data.today||[]).slice(0,limit(widget)),span(widget)),
+            reminders:widget=>dashboardRemindersCard(next(),(data.reminders||[]).slice(0,limit(widget)),span(widget)),
+            recent_changes:widget=>dashboardChangesCard(next(),(data.recent_changes||[]).slice(0,limit(widget)),span(widget)),
+            recent_deletions:widget=>dashboardDeletionsCard(next(),(data.recent_deletions||[]).slice(0,limit(widget)),span(widget)),
+            locked_people:widget=>dashboardLockedPeopleCard(next(),(data.locked_people||[]).slice(0,limit(widget)),span(widget)),
+            recent_people:widget=>dashboardRecentPeopleCard(next(),dashboardRecentPeople().slice(0,limit(widget)),span(widget)),
+            random_person:widget=>dashboardRandomPersonCard(next(),widgetPerson(widget),span(widget),false,widget.id),
+            chosen_person:widget=>dashboardRandomPersonCard(next(),widgetPerson(widget),span(widget),true,widget.id),
+            web_search:widget=>dashboardWebSearchCard(next(),personBlockDetails[webSearchPersonId(widget)]||null,widget,span(widget)),
+            saint_day:widget=>dashboardSaintCard(next(),saintData,span(widget)),
+            lineage_widget:widget=>dashboardLineageCard(next(),widget,span(widget),webSearchPersonId(widget)),
+            research_progress:widget=>dashboardProgressCard(next(),progressData,span(widget),periodData),
+            family_objects_widget:widget=>dashboardCollectionCard(next(),personBlockDetails[webSearchPersonId(widget)]||null,widget,span(widget),'objects'),
+            family_memories_widget:widget=>dashboardCollectionCard(next(),personBlockDetails[webSearchPersonId(widget)]||null,widget,span(widget),'memories'),
+            person_quiz:widget=>dashboardPersonQuizCard(next(),quizData[widget.id],span(widget),widget.id),
+            person_block:widget=>dashboardPersonBlockCard(next(),widgetPersonDetail(widget),widget.config?.personBlockKey||'identity',span(widget),widget.config?.personMode==='specific',widget.id),
+            random_media:widget=>dashboardRandomMediaCard(next(),data.widget_media?.[widget.id]||data.random_media,span(widget),widget.id),
+            favorite_image:widget=>dashboardRandomMediaCard(next(),widget.config?.mediaId?{id:widget.config.mediaId,title:widget.config.mediaTitle,filename:widget.config.mediaFilename,thumbnail:widget.config.mediaThumbnail,media_type:'image',attachment_origin_label:widget.config.mediaOrigin||''}:null,span(widget),widget.id,true),
+            favorites:widget=>dashboardFavoritesCard(next(),(data.favorites||[]).slice(0,limit(widget)),span(widget)),
+            work:widget=>dashboardWorkCard(next(),data.work||{},span(widget)),
+            completion:widget=>dashboardCompletionCard(next(),(data.completion||[]).slice(0,limit(widget)),span(widget)),
+            persons_without_sources:widget=>dashboardPeopleIssueCard(next(),'Personnes sans source',(data.persons_without_sources||[]).slice(0,limit(widget)),span(widget),'Toutes les personnes récentes ont au moins une source.'),
+            events_without_sources:widget=>dashboardEventSourceCard(next(),(data.events_without_sources||[]).slice(0,limit(widget)),span(widget)),
+            events_without_media:widget=>dashboardEventIssueCard(next(),'Événements sans média',(data.events_without_media||[]).slice(0,limit(widget)),span(widget),'Tous les événements récents ont un média.'),
+            recent_media:widget=>dashboardMediaIssueCard(next(),'Derniers médias ajoutés',(data.recent_media||[]).slice(0,limit(widget)),span(widget),'Aucun média.'),
+            media_unlinked:widget=>dashboardMediaIssueCard(next(),'Médias non rattachés',(data.media_unlinked||[]).slice(0,limit(widget)),span(widget),'Aucun média isolé.'),
+            media_to_transcribe:widget=>dashboardMediaIssueCard(next(),'Médias à transcrire',(data.media_to_transcribe||[]).slice(0,limit(widget)),span(widget),'Aucun média à transcrire.'),
+            media_to_identify:widget=>dashboardMediaIssueCard(next(),'Médias à identifier',(data.media_to_identify||[]).slice(0,limit(widget)),span(widget),'Toutes les images récentes ont au moins une zone identifiée.'),
+            signatures_to_compare:widget=>dashboardSignaturesToCompareCard(next(),(data.signatures_to_compare||[]).slice(0,limit(widget)),span(widget)),
+            places_to_complete:widget=>dashboardPlacesToCompleteCard(next(),(data.places_to_complete||[]).slice(0,limit(widget)),span(widget)),
+            branches_less_documented:widget=>dashboardBranchesCard(next(),(data.branches_less_documented||[]).slice(0,limit(widget)),span(widget)),
+            couples_without_marriage:widget=>dashboardCouplesCard(next(),(data.couples_without_marriage||[]).slice(0,limit(widget)),span(widget)),
+            children_missing_parents:widget=>dashboardPeopleIssueCard(next(),'Enfants sans parents complets',(data.children_missing_parents||[]).slice(0,limit(widget)),span(widget),'Aucune fiche récente avec parent manquant.'),
+            consistency_issues:widget=>dashboardConsistencyCard(next(),(data.consistency_issues||[]).slice(0,limit(widget)),span(widget)),
+            baptisms_without_sponsors:widget=>dashboardEventIssueCard(next(),'Baptêmes sans parrain/marraine',(data.baptisms_without_sponsors||[]).slice(0,limit(widget)),span(widget),'Aucun baptême récent sans parrain/marraine.'),
+            sosa_missing_near:widget=>dashboardSosaMissingCard(next(),(data.sosa_missing_near||[]).slice(0,limit(widget)),span(widget)),
+            battue_towns:widget=>dashboardBattueTownsCard(next(),(data.battue_towns||[]).slice(0,limit(widget)),span(widget)),
+            battues_priority:widget=>dashboardBattuesPriorityCard(next(),(data.battues_priority||[]).slice(0,limit(widget)),span(widget)),
+            sources_to_check:widget=>dashboardSourcesToCheckCard(next(),(data.sources_to_check||[]).slice(0,limit(widget)),span(widget)),
+            archive_favorites:widget=>dashboardArchiveFavoritesCard(next(),(data.archive_favorites||[]).slice(0,limit(widget)),span(widget)),
+            daily_research:widget=>dashboardDailyResearchCard(next(),(data.daily_research||[]).slice(0,limit(widget)),span(widget)),
+            reread_items:widget=>dashboardRereadCard(next(),(data.reread_items||[]).slice(0,limit(widget)),span(widget)),
+            sosa_progress:widget=>dashboardSosaProgressCard(next(),data.sosa_progress||{},span(widget)),
+            duplicates:widget=>dashboardDuplicatesCard(next(),(data.duplicates||[]).slice(0,limit(widget)),span(widget)),
+            labels:widget=>dashboardLabelsCard(next(),(data.labels_overview||[]).slice(0,limit(widget)),span(widget)),
+            map_overview:widget=>dashboardMapCard(next(),'Carte globale',data.map_overview||{},span(widget),limit(widget)),
+            branch_map:widget=>dashboardMapCard(next(),`Carte d’une branche${data.branch_map?.branch?` · ${data.branch_map.branch}`:''}`,data.branch_map||{},span(widget),limit(widget)),
+            random_person_map:widget=>dashboardPersonMapCard(next(),widgetPersonMap(widget),span(widget),limit(widget),widget.config?.personMode==='specific',widget.id),
+            person_timeline:widget=>dashboardPersonTimelineCard(next(),widgetPersonDetail(widget),span(widget),limit(widget),widget.config?.personMode==='specific',widget.id),
+            kinship_widget:widget=>dashboardKinshipWidgetCard(next(),data.selected_people?.[String(widget.config?.personId)]||null,data.selected_people?.[String(widget.config?.personId2)]||null,span(widget)),
+            quick_stat:widget=>dashboardQuickStatCard(next(),data,widget.config?.quickStat||'persons',span(widget)),
+            session_goal:widget=>dashboardSessionGoalCard(next(),widget.config?.sessionGoal||'',span(widget),data.selected_people?.[String(widget.config?.personId)]||null),
+            achievements:widget=>dashboardAchievementsCard(next(),data,span(widget)),
+            coverage:widget=>dashboardCoverageCard(next(),data.coverage||{},span(widget)),
+            places:widget=>dashboardPlacesCard(next(),(data.top_places||[]).slice(0,limit(widget)),span(widget))
+        };
+    }
+    async function renderDashboard(token=++state.workspaceToken,{reuse=false}={}){
+        const settings=dashboardBlockSettings();
+        // Widget à soi qui « habille » un widget de l'app : il en reprend les données et l'affichage (titre, icône, couleur, texte à soi)
+        const customDefs=window.LCNDA_EXT?.customWidgetDefs?.()||{};
+        settings.widgets=settings.widgets.map(widget=>{const d=customDefs[widget.type];return d&&d.kind==='app'&&d.base&&defaultDashboardBlocks.some(item=>item[0]===d.base)?{...widget,type:d.base,cwDef:d.id}:widget;});
+        const dashParams=dashParamsFor(settings.widgets); // ⤵ dashParamsFor (plus bas) : aussi pour un widget seul (Atelier, aperçu)
         const cacheKey=JSON.stringify([dashParams,settings.widgets.filter(w=>w.type==='person_quiz').map(w=>[w.id,w.config,w.limit])]);
         const cached=reuse==='page'?pageCacheGet(cacheKey):reuse&&dashboardCache?.key===cacheKey?dashboardCache:null;
         // 🚀 ce qui ne dépend pas des données du tableau de bord part en même temps qu'elles (quiz, saint du jour, bilan de
@@ -63,33 +161,15 @@
         const periodReady=settings.widgets.some(w=>['stats','research_progress','quick_stat'].includes(w.type))?dashApi('period',{days:periodDays()}).catch(()=>null):Promise.resolve(null);
         const quizData=cached?cached.quizData:{};
         const sosaIds=Object.keys(sosaMap()).filter(id=>Number(id)>0&&Number(sosaNumberFor(id))>0).join(',');
-        const quizReady=cached?null:Promise.all(settings.widgets.filter(widget=>widget.type==='person_quiz').map(async widget=>{
-            const config=widget.config||{};
-            const personMode=config.personMode==='specific'?'specific':'random';
-            const eventTypeIds=(Array.isArray(config.quizEventTypeIds)?config.quizEventTypeIds:[]).map(Number).filter(Boolean).join(',');
-            try{
-                const result=await api('dashboard_quiz',{
-                    seed:randomSeedOf(widget),
-                    person_id:personMode==='specific'?(Number(config.personId)||0):0,
-                    choices:Math.max(3,Math.min(8,Number(widget.limit||defaultDashboardBlockLimits.person_quiz||4))),
-                    event_type_ids:eventTypeIds,
-                    sosa_only:config.quizSosaOnly?1:0,
-                    sosa_ids:config.quizSosaOnly?sosaIds:''
-                });
-                quizData[widget.id]=result.quiz||null;
-            }catch(_){quizData[widget.id]=null;}
-        }));
+        const quizReady=cached?null:Promise.all(settings.widgets.filter(widget=>widget.type==='person_quiz').map(async widget=>{quizData[widget.id]=await quizFor(widget,sosaIds);}));
         quizReady?.catch(()=>{}); // une erreur reste lancée plus bas (await), sans « promesse rejetée non attrapée » si la suite s'arrête avant
         let data=cached?cached.data:await api('dashboard',{seed:state.dashboardRandomSeed||Date.now(),...dashParams});
         if(token!==state.workspaceToken||!isDashModule())return;
         if(quizReady)await quizReady;
         if(token!==state.workspaceToken||!isDashModule())return;
         dashboardCache={key:cacheKey,data,quizData};
-        const personBlockIds=[...new Set(settings.widgets.filter(widget=>['person_block','person_timeline'].includes(widget.type)).map(widget=>widget.config?.personMode==='specific'?Number(widget.config.personId):Number(data.widget_people?.[widget.id]?.id||data.random_person?.id)).filter(Boolean))];
+        const personBlockIds=personIdsFor(settings.widgets,data); // les fiches à lire (bloc de fiche, timeline, chercher sur internet…)
         const personBlockDetails={};
-        // « Chercher sur internet » : la personne choisie, ou la dernière fiche consultée
-        const webSearchPersonId=widget=>widget.config?.personMode==='specific'?Number(widget.config.personId)||0:Number(dashboardRecentPeople()[0]?.id)||0;
-        settings.widgets.filter(widget=>['web_search','family_objects_widget','family_memories_widget','lineage_widget'].includes(widget.type)).forEach(widget=>{const id=webSearchPersonId(widget);if(id&&!personBlockIds.includes(id))personBlockIds.push(id);});
         const [saintData,progressData]=await extraReady;
         if(cached&&cached.people)Object.assign(personBlockDetails,cached.people);
         await Promise.all(personBlockIds.filter(id=>!(id in personBlockDetails)).map(async id=>{try{personBlockDetails[id]=await api('person',{id});}catch(_){personBlockDetails[id]=null;}}));
@@ -99,73 +179,11 @@
         currentFilter=filterRes;
         if(filterRes)data=applyPageFilter(data,filterRes);
         let index=1;
-        const limit=widget=>Math.max(1,Number(widget.limit||defaultDashboardBlockLimits[widget.type]||6));
-        const span=widget=>`span-${widget.width||defaultDashboardBlockSpans[widget.type]||'6'}`;
-        const widgetPerson=widget=>widget.config?.personMode==='specific'||widget.type==='chosen_person'?data.selected_people?.[String(widget.config.personId)]||null:data.widget_people?.[widget.id]||data.random_person;
-        const widgetPersonMap=widget=>widget.config?.personMode==='specific'?data.selected_person_maps?.[String(widget.config.personId)]||{}:data.widget_person_maps?.[widget.id]||data.random_person_map||{};
-        const widgetPersonDetail=widget=>personBlockDetails[widget.config?.personMode==='specific'?Number(widget.config.personId):Number(data.widget_people?.[widget.id]?.id||data.random_person?.id)]||null;
-        const blockRenderers={
-            stats:widget=>dashboardStatsCard(String(index++).padStart(2,'0'),data.stats||{},span(widget),periodData),
-            upcoming:widget=>dashboardUpcomingCard(String(index++).padStart(2,'0'),(data.upcoming||[]).slice(0,limit(widget)),span(widget)),
-            today:widget=>dashboardTodayCard(String(index++).padStart(2,'0'),(data.today||[]).slice(0,limit(widget)),span(widget)),
-            reminders:widget=>dashboardRemindersCard(String(index++).padStart(2,'0'),(data.reminders||[]).slice(0,limit(widget)),span(widget)),
-            recent_changes:widget=>dashboardChangesCard(String(index++).padStart(2,'0'),(data.recent_changes||[]).slice(0,limit(widget)),span(widget)),
-            recent_deletions:widget=>dashboardDeletionsCard(String(index++).padStart(2,'0'),(data.recent_deletions||[]).slice(0,limit(widget)),span(widget)),
-            locked_people:widget=>dashboardLockedPeopleCard(String(index++).padStart(2,'0'),(data.locked_people||[]).slice(0,limit(widget)),span(widget)),
-            recent_people:widget=>dashboardRecentPeopleCard(String(index++).padStart(2,'0'),dashboardRecentPeople().slice(0,limit(widget)),span(widget)),
-            random_person:widget=>dashboardRandomPersonCard(String(index++).padStart(2,'0'),widgetPerson(widget),span(widget),false,widget.id),
-            chosen_person:widget=>dashboardRandomPersonCard(String(index++).padStart(2,'0'),widgetPerson(widget),span(widget),true,widget.id),
-            web_search:widget=>dashboardWebSearchCard(String(index++).padStart(2,'0'),personBlockDetails[webSearchPersonId(widget)]||null,widget,span(widget)),
-            saint_day:widget=>dashboardSaintCard(String(index++).padStart(2,'0'),saintData,span(widget)),
-            lineage_widget:widget=>dashboardLineageCard(String(index++).padStart(2,'0'),widget,span(widget),webSearchPersonId(widget)),
-            research_progress:widget=>dashboardProgressCard(String(index++).padStart(2,'0'),progressData,span(widget),periodData),
-            family_objects_widget:widget=>dashboardCollectionCard(String(index++).padStart(2,'0'),personBlockDetails[webSearchPersonId(widget)]||null,widget,span(widget),'objects'),
-            family_memories_widget:widget=>dashboardCollectionCard(String(index++).padStart(2,'0'),personBlockDetails[webSearchPersonId(widget)]||null,widget,span(widget),'memories'),
-            person_quiz:widget=>dashboardPersonQuizCard(String(index++).padStart(2,'0'),quizData[widget.id],span(widget),widget.id),
-            person_block:widget=>dashboardPersonBlockCard(String(index++).padStart(2,'0'),widgetPersonDetail(widget),widget.config?.personBlockKey||'identity',span(widget),widget.config?.personMode==='specific',widget.id),
-            random_media:widget=>dashboardRandomMediaCard(String(index++).padStart(2,'0'),data.widget_media?.[widget.id]||data.random_media,span(widget),widget.id),
-            favorite_image:widget=>dashboardRandomMediaCard(String(index++).padStart(2,'0'),widget.config?.mediaId?{id:widget.config.mediaId,title:widget.config.mediaTitle,filename:widget.config.mediaFilename,thumbnail:widget.config.mediaThumbnail,media_type:'image',attachment_origin_label:widget.config.mediaOrigin||''}:null,span(widget),widget.id,true),
-            favorites:widget=>dashboardFavoritesCard(String(index++).padStart(2,'0'),(data.favorites||[]).slice(0,limit(widget)),span(widget)),
-            work:widget=>dashboardWorkCard(String(index++).padStart(2,'0'),data.work||{},span(widget)),
-            completion:widget=>dashboardCompletionCard(String(index++).padStart(2,'0'),(data.completion||[]).slice(0,limit(widget)),span(widget)),
-            persons_without_sources:widget=>dashboardPeopleIssueCard(String(index++).padStart(2,'0'),'Personnes sans source',(data.persons_without_sources||[]).slice(0,limit(widget)),span(widget),'Toutes les personnes récentes ont au moins une source.'),
-            events_without_sources:widget=>dashboardEventSourceCard(String(index++).padStart(2,'0'),(data.events_without_sources||[]).slice(0,limit(widget)),span(widget)),
-            events_without_media:widget=>dashboardEventIssueCard(String(index++).padStart(2,'0'),'Événements sans média',(data.events_without_media||[]).slice(0,limit(widget)),span(widget),'Tous les événements récents ont un média.'),
-            recent_media:widget=>dashboardMediaIssueCard(String(index++).padStart(2,'0'),'Derniers médias ajoutés',(data.recent_media||[]).slice(0,limit(widget)),span(widget),'Aucun média.'),
-            media_unlinked:widget=>dashboardMediaIssueCard(String(index++).padStart(2,'0'),'Médias non rattachés',(data.media_unlinked||[]).slice(0,limit(widget)),span(widget),'Aucun média isolé.'),
-            media_to_transcribe:widget=>dashboardMediaIssueCard(String(index++).padStart(2,'0'),'Médias à transcrire',(data.media_to_transcribe||[]).slice(0,limit(widget)),span(widget),'Aucun média à transcrire.'),
-            media_to_identify:widget=>dashboardMediaIssueCard(String(index++).padStart(2,'0'),'Médias à identifier',(data.media_to_identify||[]).slice(0,limit(widget)),span(widget),'Toutes les images récentes ont au moins une zone identifiée.'),
-            signatures_to_compare:widget=>dashboardSignaturesToCompareCard(String(index++).padStart(2,'0'),(data.signatures_to_compare||[]).slice(0,limit(widget)),span(widget)),
-            places_to_complete:widget=>dashboardPlacesToCompleteCard(String(index++).padStart(2,'0'),(data.places_to_complete||[]).slice(0,limit(widget)),span(widget)),
-            branches_less_documented:widget=>dashboardBranchesCard(String(index++).padStart(2,'0'),(data.branches_less_documented||[]).slice(0,limit(widget)),span(widget)),
-            couples_without_marriage:widget=>dashboardCouplesCard(String(index++).padStart(2,'0'),(data.couples_without_marriage||[]).slice(0,limit(widget)),span(widget)),
-            children_missing_parents:widget=>dashboardPeopleIssueCard(String(index++).padStart(2,'0'),'Enfants sans parents complets',(data.children_missing_parents||[]).slice(0,limit(widget)),span(widget),'Aucune fiche récente avec parent manquant.'),
-            consistency_issues:widget=>dashboardConsistencyCard(String(index++).padStart(2,'0'),(data.consistency_issues||[]).slice(0,limit(widget)),span(widget)),
-            baptisms_without_sponsors:widget=>dashboardEventIssueCard(String(index++).padStart(2,'0'),'Baptêmes sans parrain/marraine',(data.baptisms_without_sponsors||[]).slice(0,limit(widget)),span(widget),'Aucun baptême récent sans parrain/marraine.'),
-            sosa_missing_near:widget=>dashboardSosaMissingCard(String(index++).padStart(2,'0'),(data.sosa_missing_near||[]).slice(0,limit(widget)),span(widget)),
-            battue_towns:widget=>dashboardBattueTownsCard(String(index++).padStart(2,'0'),(data.battue_towns||[]).slice(0,limit(widget)),span(widget)),
-            battues_priority:widget=>dashboardBattuesPriorityCard(String(index++).padStart(2,'0'),(data.battues_priority||[]).slice(0,limit(widget)),span(widget)),
-            sources_to_check:widget=>dashboardSourcesToCheckCard(String(index++).padStart(2,'0'),(data.sources_to_check||[]).slice(0,limit(widget)),span(widget)),
-            archive_favorites:widget=>dashboardArchiveFavoritesCard(String(index++).padStart(2,'0'),(data.archive_favorites||[]).slice(0,limit(widget)),span(widget)),
-            daily_research:widget=>dashboardDailyResearchCard(String(index++).padStart(2,'0'),(data.daily_research||[]).slice(0,limit(widget)),span(widget)),
-            reread_items:widget=>dashboardRereadCard(String(index++).padStart(2,'0'),(data.reread_items||[]).slice(0,limit(widget)),span(widget)),
-            sosa_progress:widget=>dashboardSosaProgressCard(String(index++).padStart(2,'0'),data.sosa_progress||{},span(widget)),
-            duplicates:widget=>dashboardDuplicatesCard(String(index++).padStart(2,'0'),(data.duplicates||[]).slice(0,limit(widget)),span(widget)),
-            labels:widget=>dashboardLabelsCard(String(index++).padStart(2,'0'),(data.labels_overview||[]).slice(0,limit(widget)),span(widget)),
-            map_overview:widget=>dashboardMapCard(String(index++).padStart(2,'0'),'Carte globale',data.map_overview||{},span(widget),limit(widget)),
-            branch_map:widget=>dashboardMapCard(String(index++).padStart(2,'0'),`Carte d’une branche${data.branch_map?.branch?` · ${data.branch_map.branch}`:''}`,data.branch_map||{},span(widget),limit(widget)),
-            random_person_map:widget=>dashboardPersonMapCard(String(index++).padStart(2,'0'),widgetPersonMap(widget),span(widget),limit(widget),widget.config?.personMode==='specific',widget.id),
-            person_timeline:widget=>dashboardPersonTimelineCard(String(index++).padStart(2,'0'),widgetPersonDetail(widget),span(widget),limit(widget),widget.config?.personMode==='specific',widget.id),
-            kinship_widget:widget=>dashboardKinshipWidgetCard(String(index++).padStart(2,'0'),data.selected_people?.[String(widget.config?.personId)]||null,data.selected_people?.[String(widget.config?.personId2)]||null,span(widget)),
-            quick_stat:widget=>dashboardQuickStatCard(String(index++).padStart(2,'0'),data,widget.config?.quickStat||'persons',span(widget)),
-            session_goal:widget=>dashboardSessionGoalCard(String(index++).padStart(2,'0'),widget.config?.sessionGoal||'',span(widget),data.selected_people?.[String(widget.config?.personId)]||null),
-            achievements:widget=>dashboardAchievementsCard(String(index++).padStart(2,'0'),data,span(widget)),
-            coverage:widget=>dashboardCoverageCard(String(index++).padStart(2,'0'),data.coverage||{},span(widget)),
-            places:widget=>dashboardPlacesCard(String(index++).padStart(2,'0'),(data.top_places||[]).slice(0,limit(widget)),span(widget))
-        };
+        const blockRenderers=baseRenderers({data,periodData,saintData,progressData,quizData,personBlockDetails,next:()=>String(index++).padStart(2,'0')}); // ⤵ baseRenderers : les widgets de base de l’app
         // Widgets ajoutés par assets/js/heritage.js : chacun charge ses données une fois
         await extReady;
         if(token!==state.workspaceToken||!isDashModule())return;
+        const span=widget=>`span-${widget.width||defaultDashboardBlockSpans[widget.type]||'6'}`;
         Object.keys(extDashboard).forEach(type=>{blockRenderers[type]=widget=>extDashboard[type].render(String(index++).padStart(2,'0'),widget,span(widget),extData[type]);});
         const dress=(widget,html)=>widget.cwDef&&window.LCNDA_EXT?.dressWidget?window.LCNDA_EXT.dressWidget(customDefs[widget.cwDef],html):html;
         // Ensembles : un cadre fin, son titre (qui reste quand on le replie) et ses widgets ; les sous-ensembles dedans
@@ -189,7 +207,7 @@
         const dashPagesBar=dashPagesList.length>1?`<div class="segmented dash-pages" role="tablist">${dashPagesList.map(p=>`<button type="button" role="tab" data-dash-page="${escapeHtml(p.id)}" class="${p.id===dashPage.id?'is-active':''}" aria-selected="${p.id===dashPage.id}">${escapeHtml(p.name||'Page')}</button>`).join('')}</div>`:'';
         const suiviHead=state.module==='suivi'?window.LCNDA_EXT?.suivi?.headerHtml?.(dashPage,dashPagesList):''; // 🐾 en-tête du Suivi (titre de la page, ses pages, ses boutons)
         $('#workspace').innerHTML=`<section class="page dashboard-page${ownTab?' custom-tab-page':''}${suiviHead?' sv-page':''}">${suiviHead||dashHeaderHtml(ownTab,dashPage,dashPagesBar)}
-        <div class="card-grid dashboard-grid">${blocks||emptyState({text: ownTab?'Onglet vide':'Aucun widget affiché', icon:'🧩',hint:kiosk()?'':ownTab?'Ajoute des widgets, tes listes ou tes graphiques depuis la colonne de gauche.':'Ajoute-en depuis la colonne de gauche, ou crée le tien.',action:kiosk()?undefined:{label:'＋ Ajouter un widget',attrs:document.querySelector('[data-add-dashboard-widget]')?'data-dash-empty-add':'data-empty-click="#dashboard-create-widget"'}})}</div></section>`;
+        <div class="card-grid dashboard-grid">${blocks||emptyState({text: ownTab?'Onglet vide':'Aucun widget affiché', icon:'🧩',hint:kiosk()?'':ownTab?'Ajoute des widgets, tes listes ou tes graphiques depuis la colonne de gauche.':'Ajoute-en depuis la colonne de gauche, ou crée le tien.',action:kiosk()?undefined:{label:'＋ Ajouter un widget',attrs:'data-dash-empty-add'}})}</div></section>`;
         $$('[data-dash-page]').forEach(b=>b.addEventListener('click',()=>{if(state.module==='suivi')state.suiviPage=b.dataset.dashPage;else state.dashboardPage=b.dataset.dashPage;renderDashboard(++state.workspaceToken,{reuse:'page'});renderSidebar();}));
         bindDashExtras($('#workspace'),{ownTab,suivi:state.module==='suivi'}); // ⋯ et clic droit des widgets, 🖨, ⤓, 🔎 filtre, 🔄 période, widgets en plus
         $$('[data-dash-group-toggle]').forEach(b=>b.addEventListener('click',()=>{const current=dashboardBlockSettings();const g=current.widgets.find(w=>w.id===b.dataset.dashGroupToggle);if(!g)return;g.config={...g.config,collapsed:!g.config?.collapsed};saveDashboardBlockSettings(current);renderDashboard(undefined,{reuse:true});}));
@@ -205,6 +223,8 @@
         $$('[data-cancel-dashboard-widget]').forEach(button=>button.addEventListener('click',async()=>{state.dashboardEditingWidget='';await renderDashboard(undefined,{reuse:true});}));
         $$('[data-save-dashboard-widget]').forEach(button=>button.addEventListener('click',async()=>{saveDashboardWidgetFromEditor(button.dataset.saveDashboardWidget);state.dashboardEditingWidget='';toast('Widget modifié.');await renderDashboard();}));
         $$('.dashboard-widget-back [data-block-width]').forEach(button=>button.addEventListener('click',()=>{const group=button.closest('.block-widths');$$('[data-block-width]',group).forEach(item=>item.setAttribute('aria-pressed',String(item===button)));}));
+        $$('.dashboard-widget-back [data-wh-editor]').forEach(widgetHeightBind); // 📏 hauteur : boutons, sur mesure
+        widgetHeightAfterRender($('#workspace')); // 📏 « Même hauteur pour toute la rangée », « … Voir tout »
         $$('[data-dashboard-quiz-all]').forEach(input=>input.addEventListener('change',()=>{
             const editor=input.closest('[data-dashboard-widget-editor]');
             $$('[data-dashboard-quiz-type]',editor).forEach(typeInput=>{typeInput.disabled=input.checked;if(input.checked)typeInput.checked=false;});
@@ -251,6 +271,7 @@
         section.classList.toggle('is-editing',editing);
         section.dataset.dashboardWidget=widget.id;
         section.dataset.widgetType=widget.type;
+        if(!editing)widgetHeightApply(section,widget); // 📏 la hauteur choisie (Régler) : Petite, Moyenne, Grande, sur mesure
         const header=section.querySelector('.card-head');
         if(header&&tools)header.insertAdjacentHTML('beforeend',tools);
         if(editing)section.insertAdjacentHTML('beforeend',dashboardWidgetEditorPanel(widget));
@@ -269,7 +290,7 @@
         const quizTypes=(state.bootstrap?.eventTypes||[]).filter(type=>Number(type.usage_count)>0).sort((a,b)=>String(a.label||'').localeCompare(String(b.label||''),'fr',{sensitivity:'base'}));
         const quizPanel=widget.type==='person_quiz'?`<label>Nombre de propositions<input type="number" min="3" max="8" data-dashboard-quiz-choices value="${escapeHtml(widget.limit||defaultDashboardBlockLimits.person_quiz||4)}"></label><label class="checkbox-line"><input type="checkbox" data-dashboard-quiz-sosa-only ${widget.config?.quizSosaOnly?'checked':''}> Seulement les SOSA</label><fieldset class="dashboard-quiz-type-editor"><legend>Types d’évènements</legend><label class="checkbox-line"><input type="checkbox" data-dashboard-quiz-all ${quizAll?'checked':''}> Tous</label><div>${quizTypes.map(type=>`<label class="checkbox-line"><input type="checkbox" data-dashboard-quiz-type value="${type.id}" ${quizTypeIds.includes(Number(type.id))?'checked':''} ${quizAll?'disabled':''}> ${escapeHtml(type.label)} <small>${Number(type.usage_count).toLocaleString('fr-FR')}</small></label>`).join('')}</div></fieldset>`:'';
         const sessionGoalPanel=widget.type==='session_goal'?`<label>Objectif<textarea data-dashboard-session-goal rows="3" placeholder="Ex : trouver la date de naissance de Jean Dupont">${escapeHtml(widget.config?.sessionGoal||'')}</textarea></label><div class="dashboard-person-widget-settings">${personPicker('Personne liée (facultatif)','personName','personId')}</div>`:'';
-        return `<div class="dashboard-widget-back" data-dashboard-widget-editor="${escapeHtml(widget.id)}"><div class="dashboard-widget-back-title"><strong>Réglages du widget</strong><span>${escapeHtml(dashboardWidgetLabel(widget.type))}</span></div>${String(widget.type).startsWith('cw_')?(window.LCNDA_EXT?.shortcuts?.panelHtml?.(widget.type)||''):''}<label>Largeur<div class="block-widths dashboard-widget-widths">${personBlockWidthChoices.map(([value,text])=>`<button type="button" data-block-width="${value}" aria-pressed="${String(widget.width)===value?'true':'false'}" title="Largeur ${text}">${text}</button>`).join('')}</div></label>${hasLimit?`<label>Nombre d’éléments<input type="number" min="1" max="80" data-dashboard-widget-limit value="${escapeHtml(widget.limit||defaultDashboardBlockLimits[widget.type])}"></label>`:''}${quizPanel}${widget.type==='person_block'?`<label>Bloc de fiche à afficher<select data-dashboard-person-block-key>${defaultPersonBlocks.map(([key,label])=>`<option value="${escapeHtml(key)}" ${(widget.config?.personBlockKey||'identity')===key?'selected':''}>${escapeHtml(label)}</option>`).join('')}</select></label>`:''}${widget.type==='branch_map'?`<label>Branche / patronyme<input type="text" data-dashboard-branch-name list="dashboard-branch-options" value="${escapeHtml(widget.config?.branchName||'')}" placeholder="Ex : Dupont"><datalist id="dashboard-branch-options">${(state.bootstrap?.surnameGroups||[]).map(group=>`<option value="${escapeHtml(group.name||group)}"></option>`).join('')}</datalist></label>`:''}${widget.type==='quick_stat'?`<label>Statistique affichée<select data-dashboard-quick-stat>${quickStatOptions.map(([key,label])=>`<option value="${escapeHtml(key)}" ${(widget.config?.quickStat||'persons')===key?'selected':''}>${escapeHtml(label)}</option>`).join('')}</select></label>`:''}${sessionGoalPanel}${window.LCNDA_EXT?.dashboardConfig?.[dashboardBaseType(widget.type)]?.html?.(widget)||''}${widget.type==='lineage_widget'?`<div class="dashboard-person-widget-settings"><label>Personne<select data-dashboard-person-mode><option value="last" ${widget.config?.personMode!=='specific'?'selected':''}>Dernière fiche consultée</option><option value="specific" ${widget.config?.personMode==='specific'?'selected':''}>Personne choisie</option></select></label>${personPicker('Choisir une personne','personName','personId')}<label>Afficher<select data-lineage-direction><option value="desc" ${(widget.config?.lineageDirection||'desc')==='desc'?'selected':''}>Les descendants</option><option value="asc" ${widget.config?.lineageDirection==='asc'?'selected':''}>Les ascendants</option><option value="both" ${widget.config?.lineageDirection==='both'?'selected':''}>Les deux</option></select></label><label>Ascendants<select data-lineage-asc>${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${(Number(widget.config?.lineageAsc)||3)===n?'selected':''}>${escapeHtml(generationLabel(n,'asc'))}</option>`).join('')}</select></label><label>Descendants<select data-lineage-desc>${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${(Number(widget.config?.lineageDesc)||2)===n?'selected':''}>${escapeHtml(generationLabel(n,'desc'))}</option>`).join('')}</select></label></div>`:''}${['family_objects_widget','family_memories_widget'].includes(widget.type)?`<div class="dashboard-person-widget-settings"><label>Personne<select data-dashboard-person-mode><option value="last" ${widget.config?.personMode!=='specific'?'selected':''}>Dernière fiche consultée</option><option value="specific" ${widget.config?.personMode==='specific'?'selected':''}>Personne choisie</option></select></label>${personPicker('Choisir une personne','personName','personId')}</div>`:''}${widget.type==='web_search'?`<div class="dashboard-person-widget-settings"><label>Personne<select data-dashboard-person-mode><option value="last" ${widget.config?.personMode!=='specific'?'selected':''}>Dernière fiche consultée</option><option value="specific" ${widget.config?.personMode==='specific'?'selected':''}>Personne choisie</option></select></label>${personPicker('Choisir une personne','personName','personId')}</div>${webSearchSitesEditor(`ws-widget-${widget.id}`,'Sites affichés',widget.config?.sites?webSearchSettings(0,widget.config.sites):webSearchSettings(),{saveButton:false})}`:''}${widget.type==='favorite_image'?`<div class="dashboard-media-field" data-dashboard-media-field><span class="pk-lab">Image favorite</span>${window.LCNDA_PICKER?.mediaField?window.LCNDA_PICKER.mediaField({name:'',types:['image'],title:'Image favorite',okLabel:'Prendre cette image',value:Number(widget.config?.mediaId)?{id:Number(widget.config.mediaId),title:widget.config?.mediaTitle||'',filename:widget.config?.mediaFilename||'',thumb:(widget.config?.mediaThumbnail||widget.config?.mediaFilename)?`media/${encodeURIComponent(widget.config.mediaThumbnail||widget.config.mediaFilename)}`:''}:null}):''}<input type="hidden" data-dashboard-media-search value="${escapeHtml(widget.config?.mediaTitle||'')}"><input type="hidden" data-dashboard-media-id value="${escapeHtml(widget.config?.mediaId||'')}"><input type="hidden" data-dashboard-media-title value="${escapeHtml(widget.config?.mediaTitle||'')}"><input type="hidden" data-dashboard-media-filename value="${escapeHtml(widget.config?.mediaFilename||'')}"><input type="hidden" data-dashboard-media-thumbnail value="${escapeHtml(widget.config?.mediaThumbnail||'')}"></div><label>Provenance affichée<input type="text" data-dashboard-media-origin value="${escapeHtml(widget.config?.mediaOrigin||'')}" placeholder="Ex : Jean Dupont · Enquête"></label>`:''}${personWidget?`<div class="dashboard-person-widget-settings">${widget.type==='chosen_person'?'<input type="hidden" data-dashboard-person-mode value="specific">':`<label>Personne affichée<select data-dashboard-person-mode><option value="random" ${mode==='random'?'selected':''}>Aléatoire</option><option value="specific" ${mode==='specific'?'selected':''}>Personne précise</option></select></label>`}${personPicker('Choisir une personne','personName','personId')}</div>`:''}${secondPersonWidget?`<div class="dashboard-person-widget-settings">${personPicker('Première personne','personName','personId')}${personPicker('Deuxième personne','personName2','personId2')}</div>`:''}<div class="page-actions compact"><button class="button small" type="button" data-save-dashboard-widget="${escapeHtml(widget.id)}">Enregistrer</button><button class="button small secondary" type="button" data-cancel-dashboard-widget="${escapeHtml(widget.id)}">Annuler</button></div></div>`;
+        return `<div class="dashboard-widget-back" data-dashboard-widget-editor="${escapeHtml(widget.id)}"><div class="dashboard-widget-back-title"><strong>Réglages du widget</strong><span>${escapeHtml(dashboardWidgetLabel(widget.type))}</span></div>${String(widget.type).startsWith('cw_')?(window.LCNDA_EXT?.shortcuts?.panelHtml?.(widget.type)||''):''}<label>Largeur<div class="block-widths dashboard-widget-widths">${personBlockWidthChoices.map(([value,text])=>`<button type="button" data-block-width="${value}" aria-pressed="${String(widget.width)===value?'true':'false'}" title="Largeur ${text}">${text}</button>`).join('')}</div></label>${widgetHeightEditorHtml(widget)}${hasLimit?`<label>Nombre d’éléments<input type="number" min="1" max="80" data-dashboard-widget-limit value="${escapeHtml(widget.limit||defaultDashboardBlockLimits[widget.type])}"></label>`:''}${quizPanel}${widget.type==='person_block'?`<label>Bloc de fiche à afficher<select data-dashboard-person-block-key>${defaultPersonBlocks.map(([key,label])=>`<option value="${escapeHtml(key)}" ${(widget.config?.personBlockKey||'identity')===key?'selected':''}>${escapeHtml(label)}</option>`).join('')}</select></label>`:''}${widget.type==='branch_map'?`<label>Branche / patronyme<input type="text" data-dashboard-branch-name list="dashboard-branch-options" value="${escapeHtml(widget.config?.branchName||'')}" placeholder="Ex : Dupont"><datalist id="dashboard-branch-options">${(state.bootstrap?.surnameGroups||[]).map(group=>`<option value="${escapeHtml(group.name||group)}"></option>`).join('')}</datalist></label>`:''}${widget.type==='quick_stat'?`<label>Statistique affichée<select data-dashboard-quick-stat>${quickStatOptions.map(([key,label])=>`<option value="${escapeHtml(key)}" ${(widget.config?.quickStat||'persons')===key?'selected':''}>${escapeHtml(label)}</option>`).join('')}</select></label>`:''}${sessionGoalPanel}${window.LCNDA_EXT?.dashboardConfig?.[dashboardBaseType(widget.type)]?.html?.(widget)||''}${widget.type==='lineage_widget'?`<div class="dashboard-person-widget-settings"><label>Personne<select data-dashboard-person-mode><option value="last" ${widget.config?.personMode!=='specific'?'selected':''}>Dernière fiche consultée</option><option value="specific" ${widget.config?.personMode==='specific'?'selected':''}>Personne choisie</option></select></label>${personPicker('Choisir une personne','personName','personId')}<label>Afficher<select data-lineage-direction><option value="desc" ${(widget.config?.lineageDirection||'desc')==='desc'?'selected':''}>Les descendants</option><option value="asc" ${widget.config?.lineageDirection==='asc'?'selected':''}>Les ascendants</option><option value="both" ${widget.config?.lineageDirection==='both'?'selected':''}>Les deux</option></select></label><label>Ascendants<select data-lineage-asc>${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${(Number(widget.config?.lineageAsc)||3)===n?'selected':''}>${escapeHtml(generationLabel(n,'asc'))}</option>`).join('')}</select></label><label>Descendants<select data-lineage-desc>${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${(Number(widget.config?.lineageDesc)||2)===n?'selected':''}>${escapeHtml(generationLabel(n,'desc'))}</option>`).join('')}</select></label></div>`:''}${['family_objects_widget','family_memories_widget'].includes(widget.type)?`<div class="dashboard-person-widget-settings"><label>Personne<select data-dashboard-person-mode><option value="last" ${widget.config?.personMode!=='specific'?'selected':''}>Dernière fiche consultée</option><option value="specific" ${widget.config?.personMode==='specific'?'selected':''}>Personne choisie</option></select></label>${personPicker('Choisir une personne','personName','personId')}</div>`:''}${widget.type==='web_search'?`<div class="dashboard-person-widget-settings"><label>Personne<select data-dashboard-person-mode><option value="last" ${widget.config?.personMode!=='specific'?'selected':''}>Dernière fiche consultée</option><option value="specific" ${widget.config?.personMode==='specific'?'selected':''}>Personne choisie</option></select></label>${personPicker('Choisir une personne','personName','personId')}</div>${webSearchSitesEditor(`ws-widget-${widget.id}`,'Sites affichés',widget.config?.sites?webSearchSettings(0,widget.config.sites):webSearchSettings(),{saveButton:false})}`:''}${widget.type==='favorite_image'?`<div class="dashboard-media-field" data-dashboard-media-field><span class="pk-lab">Image favorite</span>${window.LCNDA_PICKER?.mediaField?window.LCNDA_PICKER.mediaField({name:'',types:['image'],title:'Image favorite',okLabel:'Prendre cette image',value:Number(widget.config?.mediaId)?{id:Number(widget.config.mediaId),title:widget.config?.mediaTitle||'',filename:widget.config?.mediaFilename||'',thumb:(widget.config?.mediaThumbnail||widget.config?.mediaFilename)?`media/${encodeURIComponent(widget.config.mediaThumbnail||widget.config.mediaFilename)}`:''}:null}):''}<input type="hidden" data-dashboard-media-search value="${escapeHtml(widget.config?.mediaTitle||'')}"><input type="hidden" data-dashboard-media-id value="${escapeHtml(widget.config?.mediaId||'')}"><input type="hidden" data-dashboard-media-title value="${escapeHtml(widget.config?.mediaTitle||'')}"><input type="hidden" data-dashboard-media-filename value="${escapeHtml(widget.config?.mediaFilename||'')}"><input type="hidden" data-dashboard-media-thumbnail value="${escapeHtml(widget.config?.mediaThumbnail||'')}"></div><label>Provenance affichée<input type="text" data-dashboard-media-origin value="${escapeHtml(widget.config?.mediaOrigin||'')}" placeholder="Ex : Jean Dupont · Enquête"></label>`:''}${personWidget?`<div class="dashboard-person-widget-settings">${widget.type==='chosen_person'?'<input type="hidden" data-dashboard-person-mode value="specific">':`<label>Personne affichée<select data-dashboard-person-mode><option value="random" ${mode==='random'?'selected':''}>Aléatoire</option><option value="specific" ${mode==='specific'?'selected':''}>Personne précise</option></select></label>`}${personPicker('Choisir une personne','personName','personId')}</div>`:''}${secondPersonWidget?`<div class="dashboard-person-widget-settings">${personPicker('Première personne','personName','personId')}${personPicker('Deuxième personne','personName2','personId2')}</div>`:''}<div class="page-actions compact"><button class="button small" type="button" data-save-dashboard-widget="${escapeHtml(widget.id)}">Enregistrer</button><button class="button small secondary" type="button" data-cancel-dashboard-widget="${escapeHtml(widget.id)}">Annuler</button></div></div>`;
     }
     function saveDashboardWidgetFromEditor(widgetId){
         const settings=dashboardBlockSettings();
@@ -277,7 +298,8 @@
         const editor=$$('[data-dashboard-widget-editor]').find(node=>node.dataset.dashboardWidgetEditor===widgetId);
         if(!widget||!editor)return;
         const wt=dashboardBaseType(widget.type);
-        widget.width=$('.block-widths [aria-pressed="true"]',editor)?.dataset.blockWidth||widget.width;
+        widget.width=$('[data-block-width][aria-pressed="true"]',editor)?.dataset.blockWidth||widget.width;
+        Object.assign(widget,widgetHeightRead(editor)); // 📏 hauteur
         const limitInput=$('[data-dashboard-widget-limit]',editor);
         if(limitInput)widget.limit=Math.max(1,Math.min(80,Number(limitInput.value)||defaultDashboardBlockLimits[wt]||6));
         const quizChoices=$('[data-dashboard-quiz-choices]',editor);
@@ -577,8 +599,112 @@
         if(UI().menuAt)UI().menuAt(anchor,items,{title:i18n('⤓ Exporter')});else items[0].run();
     }
     ext.tabShortcuts=ext.tabShortcuts||{};
-    const addWidget=()=>{if(kiosk())return;document.getElementById('app')?.classList.remove('sidebar-collapsed');const first=document.querySelector('[data-add-dashboard-widget]');if(first){first.scrollIntoView({behavior:'smooth',block:'center'});first.focus({preventScroll:true});toast(i18n('Choisis un widget dans la colonne de gauche (+).'));}};
+    const addWidgetColumn=()=>{if(kiosk())return;document.getElementById('app')?.classList.remove('sidebar-collapsed');const first=document.querySelector('[data-add-dashboard-widget]');if(first){first.scrollIntoView({behavior:'smooth',block:'center'});first.focus({preventScroll:true});toast(i18n('Choisis un widget dans la colonne de gauche (+).'));}};
+    const addWidget=()=>openDashPicker(); // ＋ Ajouter un widget (⋯, Mod+Maj+N) : la fenêtre « Choisir un widget »
     ext.tabShortcuts.dashboard={new:addWidget,print:dashPrint,export:()=>{const b=$('#workspace [data-dash-export]');if(b)dashExportMenu(b);}};
+
+    /* ── 📏 Hauteur d'un widget (maquette widgets-partout, section 5) : widget.height = '' (automatique, comme avant) | 'small' | 'medium'
+     *    | 'large' | 'custom' (widget.heightPx, 60 à 600 px) ; widget.heightRow : toute la rangée à la même hauteur ; widget.heightOver :
+     *    'scroll' (le contenu défile dans le widget) ou 'more' (« … Voir tout » en bas). Aussi pour l'Atelier (ext.widgetHeight). ── */
+    const WH_PX={small:180,medium:320,large:480};
+    const WH_CHOICES=()=>[['',i18n('Automatique'),i18n('✓ suit le contenu, comme avant · ✗ les rangées ne s’alignent pas')],['small',i18n('Petite'),i18n('✓ une ligne ou deux, prend peu de place · ✗ le reste défile')],['medium',i18n('Moyenne'),i18n('✓ des rangées bien alignées · ✗ une longue liste défile dans le widget')],['large',i18n('Grande'),i18n('✓ pour une carte ou un graphique · ✗ prend de la place')]];
+    const whClamp=v=>Math.max(60,Math.min(600,Math.round(Number(v)||320)));
+    function widgetHeightPx(w){if(!w)return 0;if(w.height==='custom')return whClamp(w.heightPx);return WH_PX[w.height]||0;}
+    /** les champs de hauteur propres (pour enregistrer) */
+    const widgetHeightClean=w=>window.LCNDA_APP.dashboardWidgetHeightFields?.(w)||{};
+    function widgetHeightApply(el,w){
+        if(!el)return;const px=widgetHeightPx(w);
+        el.classList.toggle('wh-fixed',!!px);el.classList.toggle('wh-row',!!w?.heightRow);el.classList.toggle('wh-over-more',!!px&&w?.heightOver==='more');
+        if(px)el.style.setProperty('--wh',`${px}px`);else el.style.removeProperty('--wh');
+    }
+    function widgetHeightEditorHtml(w){
+        const cur=w?.height==='custom'?'custom':(w?.height in WH_PX?w.height:''),px=w?.height==='custom'?whClamp(w.heightPx):(WH_PX[w?.height]||320);
+        const ch=WH_CHOICES(),pc=(ch.find(c=>c[0]===cur)||[,'',i18n('✓ exactement la taille voulue · ✗ plus long à régler')])[2];
+        const id=`wh-${String(w?.id||Math.random()).replace(/[^a-z0-9_-]/gi,'')}`;
+        return `<div class="wh-editor" data-wh-editor><span class="wh-lab" id="${id}-lab">${escapeHtml(i18n('Hauteur'))}</span><div class="block-widths dashboard-widget-widths" role="group" aria-labelledby="${id}-lab">${ch.map(([v,l,p])=>`<button type="button" data-block-height="${v}" aria-pressed="${cur===v?'true':'false'}" title="${escapeHtml(p)}">${escapeHtml(l)}</button>`).join('')}</div>
+            <p class="wh-pc muted" data-wh-pc>${escapeHtml(pc)}</p>
+            <details class="wh-adv"${cur==='custom'||w?.heightRow||w?.heightOver==='more'?' open':''}><summary>${escapeHtml(i18n('⚙️ Réglages avancés ▸'))}</summary>
+            <label class="checkbox-line"><input type="checkbox" data-wh-custom ${cur==='custom'?'checked':''}> ${escapeHtml(i18n('Sur mesure'))} <small class="muted">${escapeHtml(i18n('✓ exactement la taille voulue · ✗ plus long à régler'))}</small></label>
+            <span class="wh-range"><input type="range" min="60" max="600" step="10" value="${px}" data-wh-px aria-label="${escapeHtml(i18n('Hauteur sur mesure, en pixels'))}" ${cur==='custom'?'':'disabled'}><output data-wh-px-out>${px} px</output></span>
+            <label class="checkbox-line"><input type="checkbox" data-wh-row ${w?.heightRow?'checked':''}> ${escapeHtml(i18n('Même hauteur pour toute la rangée'))} <small class="muted">${escapeHtml(i18n('✓ les widgets côte à côte s’alignent · ✗ un petit widget peut garder du blanc'))}</small></label>
+            <fieldset class="wh-over"><legend>${escapeHtml(i18n('Quand le contenu dépasse'))}</legend>
+            <label class="checkbox-line"><input type="radio" name="${id}-over" value="scroll" data-wh-over ${w?.heightOver==='more'?'':'checked'}> ${escapeHtml(i18n('il défile dans le widget'))} <small class="muted">${escapeHtml(i18n('✓ tout reste lisible sur place · ✗ une barre de défilement de plus'))}</small></label>
+            <label class="checkbox-line"><input type="radio" name="${id}-over" value="more" data-wh-over ${w?.heightOver==='more'?'checked':''}> ${escapeHtml(i18n('« … Voir tout » en bas'))} <small class="muted">${escapeHtml(i18n('✓ pas de défilement · ✗ un clic pour voir la suite'))}</small></label></fieldset></details></div>`;
+    }
+    function widgetHeightBind(box){
+        if(!box||box.dataset.whBound)return;box.dataset.whBound='1';
+        const custom=box.querySelector('[data-wh-custom]'),range=box.querySelector('[data-wh-px]'),out=box.querySelector('[data-wh-px-out]'),pcEl=box.querySelector('[data-wh-pc]');
+        const pcs=Object.fromEntries(WH_CHOICES().map(c=>[c[0],c[2]]));
+        box.querySelectorAll('[data-block-height]').forEach(b=>b.addEventListener('click',()=>{box.querySelectorAll('[data-block-height]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(custom)custom.checked=false;if(range){range.disabled=true;if(WH_PX[b.dataset.blockHeight]){range.value=WH_PX[b.dataset.blockHeight];out.textContent=`${range.value} px`;}}if(pcEl)pcEl.textContent=pcs[b.dataset.blockHeight]||'';}));
+        custom?.addEventListener('change',()=>{range.disabled=!custom.checked;if(custom.checked)box.querySelectorAll('[data-block-height]').forEach(x=>x.setAttribute('aria-pressed','false'));else box.querySelector('[data-block-height=""]')?.setAttribute('aria-pressed','true');});
+        range?.addEventListener('input',()=>{out.textContent=`${range.value} px`;});
+    }
+    function widgetHeightRead(box){
+        box=box?.matches?.('[data-wh-editor]')?box:box?.querySelector?.('[data-wh-editor]');if(!box)return {};
+        const custom=box.querySelector('[data-wh-custom]')?.checked,h=custom?'custom':(box.querySelector('[data-block-height][aria-pressed="true"]')?.dataset.blockHeight||'');
+        return {height:h,heightPx:h==='custom'?whClamp(box.querySelector('[data-wh-px]')?.value):undefined,heightRow:!!box.querySelector('[data-wh-row]')?.checked||undefined,heightOver:box.querySelector('[data-wh-over]:checked')?.value==='more'?'more':undefined};
+    }
+    /** après le dessin : les voisins d'un widget « même hauteur pour toute la rangée », et « … Voir tout » quand le contenu dépasse */
+    function widgetHeightAfterRender(root){
+        if(!root)return;
+        root.querySelectorAll('.wh-row-mate').forEach(el=>el.classList.remove('wh-row-mate'));
+        root.querySelectorAll('.wh-row').forEach(el=>{const grid=el.parentElement;if(!grid)return;const top=el.offsetTop;[...grid.children].forEach(c=>{if(c!==el&&c.offsetTop===top&&c.matches('.card, .h-atw'))c.classList.add('wh-row-mate');});});
+        root.querySelectorAll('.wh-over-more').forEach(el=>{let b=el.querySelector(':scope > [data-wh-more]');const body=el.querySelector(':scope > .card-body, :scope > .h-atw-body')||el;const over=body.scrollHeight>body.clientHeight+4||el.classList.contains('wh-open');
+            if(over&&!b){el.insertAdjacentHTML('beforeend',`<button type="button" class="link-button wh-more" data-wh-more aria-expanded="false">${escapeHtml(i18n('… Voir tout'))}</button>`);}else if(!over&&b)b.remove();});
+    }
+    document.addEventListener('click',e=>{const b=e.target.closest?.('[data-wh-more]');if(!b)return;const el=b.parentElement,open=!el.classList.contains('wh-open');el.classList.toggle('wh-open',open);b.setAttribute('aria-expanded',String(open));b.textContent=open?i18n('▴ Réduire'):i18n('… Voir tout');});
+    let whResize=0;window.addEventListener('resize',()=>{clearTimeout(whResize);whResize=setTimeout(()=>{if(isDashModule())widgetHeightAfterRender(document.getElementById('workspace'));},250);});
+    ext.widgetHeight={PX:WH_PX,px:widgetHeightPx,clean:widgetHeightClean,apply:widgetHeightApply,editorHtml:widgetHeightEditorHtml,bind:widgetHeightBind,read:widgetHeightRead,afterRender:widgetHeightAfterRender};
+
+    /* ── 🧩 Un widget seul, hors de la grille (Atelier, aperçu de « Choisir un widget ») : un widget ajouté par un autre fichier (load/render),
+     *    un widget de base de l'app (il lit api('dashboard') pour lui seul, gardé 1 min), ou un widget à soi qui en habille un ── */
+    const oneCache=new Map();
+    async function renderOneWidget(src,{index='·',span='span-12'}={}){
+        const defs=ext.customWidgetDefs?.()||{},d=defs[src?.type];
+        let widget={id:String(src.id||`one-${src.type}`),type:src.type,width:'12',limit:Number(src.limit)||defaultDashboardBlockLimits[dashboardBaseType(src.type)]||0,config:{...(src.config||{})}};
+        const dress=d&&d.kind==='app'&&d.base?d:null;if(dress)widget={...widget,type:d.base};
+        const e=ext.dashboard?.[widget.type];let html='';
+        if(e){let data=null;try{data=e.load?await e.load([widget]):null;}catch(_){data=null;}html=e.render(index,widget,span,data)||'';}
+        else if(defaultDashboardBlocks.some(b=>b[0]===widget.type)){
+            const t=widget.type,params=dashParamsFor([widget]),key=JSON.stringify(params)+'|'+(state.writeCount||0);
+            let hit=oneCache.get(key);if(!hit||Date.now()-hit.t>60000){hit={t:Date.now(),v:await api('dashboard',{seed:state.dashboardRandomSeed||Date.now(),...params})};oneCache.set(key,hit);if(oneCache.size>6)oneCache.delete(oneCache.keys().next().value);}
+            const data=hit.v,sosaIds=t==='person_quiz'?Object.keys(sosaMap()).filter(id=>Number(id)>0&&Number(sosaNumberFor(id))>0).join(','):'';
+            const [saintData,progressData,periodData,quiz]=await Promise.all([t==='saint_day'?api('saint_of_day').catch(()=>null):null,t==='research_progress'?api('research_progress').catch(()=>null):null,['stats','research_progress','quick_stat'].includes(t)?dashApi('period',{days:periodDays()}).catch(()=>null):null,t==='person_quiz'?quizFor(widget,sosaIds):null]);
+            const personBlockDetails={};await Promise.all(personIdsFor([widget],data).map(async id=>{try{personBlockDetails[id]=await api('person',{id});}catch(_){personBlockDetails[id]=null;}}));
+            html=baseRenderers({data,periodData,saintData,progressData,quizData:{[widget.id]:quiz},personBlockDetails,next:()=>index})[t]?.(widget)||'';
+        }
+        if(dress&&html&&ext.dressWidget)html=ext.dressWidget(dress,html);
+        if(html){const box=document.createElement('div');box.innerHTML=html.trim();const c=box.querySelector('.card');if(c){c.classList.add('dashboard-widget');html=box.innerHTML;}} // les couleurs des widgets (sombre compris)
+        return html;
+    }
+    ext.renderOneWidget=renderOneWidget;
+    // les liens des widgets de base dessinés seuls (Atelier) : ouvrir une fiche, une liste, un outil
+    document.addEventListener('click',e=>{
+        const host=e.target.closest?.('[data-one-widget]');if(!host)return;
+        const b=e.target.closest('[data-open-dashboard-person],[data-dashboard-list],[data-dashboard-maintenance],[data-dashboard-module],[data-open-dashboard-map]');if(!b||!host.contains(b))return;
+        if(b.dataset.openDashboardPerson){state.currentPersonId=Number(b.dataset.openDashboardPerson);setModule('personnes');}
+        else if(b.dataset.dashboardList){state.listType=b.dataset.dashboardList;setModule('listes');}
+        else if(b.dataset.dashboardMaintenance){state.maintenanceTab=b.dataset.dashboardMaintenance;setModule('maintenance');}
+        else if(b.dataset.dashboardModule)setModule(b.dataset.dashboardModule);
+        else if(b.hasAttribute('data-open-dashboard-map'))setModule('carte');
+    });
+
+    /* ── ＋ « Choisir un widget » (heritage-widget-picker.js) pour la page ouverte : tableau de bord, une page de Mes onglets, le Suivi ── */
+    function openDashPicker(){
+        if(kiosk()||window.LCNDA_GUEST||document.documentElement.classList.contains('base-readonly'))return; // invités, consultation : lecture seule
+        const P=ext.widgetPicker;if(!P){addWidgetColumn();return;}
+        const tab=currentCustomTab(),suivi=state.module==='suivi',page=currentDashboardPage();
+        const where=tab?'tab':'dashboard';
+        const title=tab?i18n('l’onglet « {name} »',{name:tab.name||i18n('Mon onglet')}):suivi?i18n('le Suivi des animaux · {page}',{page:page?.name||''}):i18n('le tableau de bord · {page}',{page:page?.name||i18n('Vue d’ensemble')});
+        const recommended=suivi?orderedDashboardWidgetTypes(false).map(([t])=>t).filter(isSuiviWidget):tab?['app_screen','tab_note','tab_web','tab_fiche']:[];
+        P.open({where,title,recommended,onPick:async type=>{
+            const settings=dashboardBlockSettings();const before=JSON.parse(JSON.stringify(settings.widgets));const nw=dashboardNewWidget(type);settings.widgets.push(nw);saveDashboardBlockSettings(settings);
+            const undo=window.LCNDA_APP?.undoToast;
+            if(undo)undo(i18n('Widget « {name} » ajouté.',{name:dashboardWidgetLabel(type)}),{undo:async()=>{const now=dashboardBlockSettings();now.widgets=before;saveDashboardBlockSettings(now);await renderDashboard();}});else toast(i18n('Widget ajouté.'));
+            await renderDashboard();
+            setTimeout(()=>{const el=document.querySelector(`[data-dashboard-widget="${CSS.escape(nw.id)}"]`);el?.scrollIntoView({behavior:'smooth',block:'center'});},60);
+        }});
+    }
     /** « ] » et « [ » : page suivante, page précédente (quand on n'écrit pas) */
     document.addEventListener('keydown',e=>{
         if(state.module!=='dashboard'||currentCustomTab()||e.metaKey||e.ctrlKey||e.altKey||!(e.key===']'||e.key==='['))return;

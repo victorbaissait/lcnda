@@ -18,7 +18,13 @@
  * (LCNDA_EXT.shortcuts.chooseTargets, recherche mêlée), devient un raccourci au bout du menu (identifiant fixe ct_p…, tiré de la cible).
  * « Mettre mes onglets à la fin du menu » (genealogie-menu-own-last, coché au départ) : les onglets à soi arrivent au bout, regroupés
  * dans les listes de la fenêtre ; un ordre réglé à la main ne bouge pas (« ⤓ Regrouper mes onglets à la fin » le fait sur demande).
- * Essais : tests/test-onglets-plus-ordre.js, tests/test-successoral-outils.js, tests/test-onglets-plus-montrer.js.
+ * 24 propositions de plus (docs/design/onglets-proposer.html) : 68 entrées. Battues, Tableaux, Atelier ouvrent la partie d'Enquêtes
+ * (tool:battues…), Cousinades et 🎧 Mes podcasts leur liste, ✈️ Vols et trains son outil : « need » cache l'entrée tant que l'écran n'est pas chargé.
+ * Chaque entrée a un thème (th). 🗂 La nouvelle fenêtre rangée (même maquette, « Ranger la fenêtre ») : puces de thèmes, groupes pliés
+ * (« cochés / tous »), tri, cartes ou liste serrée, 👁 « Ne plus me le proposer » ; réglages dans genealogie-onglets-rangement. Le choix de la
+ * fenêtre : genealogie-onglets-fenetre ('old' | 'new' ; absente : l'ancienne si la base sert déjà, la nouvelle sinon, et la question en haut,
+ * 3 ouvertures au plus) ; lien en bas de la fenêtre et Réglages → Menus → ⚙️ Réglages avancés.
+ * Essais : tests/test-onglets-plus-ordre.js, tests/test-successoral-outils.js, tests/test-onglets-plus-montrer.js, tests/test-onglets-plus3.js.
  */
 (function (root, factory) {
     const m = factory();
@@ -30,53 +36,94 @@
     const USAGE_ORDER = ['genealogie', 'lignee', 'recensement', 'maison', 'artiste', 'archives', 'nom', 'entreprise', 'souvenirs', 'successoral', 'diagrammes']; // la 11e lettre de « rec » : 📊 Diagrammes et cartes (app-premier.js)
     // Y = déjà montré par l'usage · R = conseillé · P = possible · N = n'a pas de sens ici (absent du catalogue)
     const CATALOG = [
-        {k: 'documents', g: 1, icon: '📄', name: 'Documents', desc: 'Tes photos, actes, lettres de A à Z, rangés en dossiers.', module: 'documents', rec: 'RPPRRYRRRYP', words: 'document photo acte lettre papier'},
-        {k: 'tresors', g: 1, icon: '✨', name: 'Trésors de famille', desc: 'Lettres à ouvrir plus tard, recettes, musée de famille.', module: 'tresors', rec: 'RPNRPYPPYNP', words: 'trésor souvenir recette musée'},
-        {k: 'fiches', g: 1, icon: '📒', name: 'Fiches', desc: 'Fiches thématiques : un métier, une guerre, un village.', module: 'fiches', rec: 'RPPRPRRRPPP', words: 'fiche thème métier guerre village'},
-        {k: 'paniers', g: 1, icon: '🧺', name: 'Paniers', desc: 'Tes paniers rangés en dossiers, des idées à y mettre, et une recherche qui crée un panier. La pastille 🧺 reste là, même onglet éteint.', module: 'paniers', rec: 'RPPRPRRRPRP', isNew: true, words: 'panier dossier recherche idée rassembler collecter'},
-        {k: 'diagrammes', g: 1, icon: '📈', name: 'Diagrammes', desc: 'Hémicycles, frises de vies, pyramides des âges, flux… tous tes diagrammes au même endroit, sans quitter l’onglet.', module: 'diagrammes', after: 'graphiques', rec: 'RPPRPRRPRRY', isNew: true, words: 'diagramme graphique frise pyramide hémicycle camembert dessin'},
-        {k: 'donnees', g: 1, icon: '📊', name: 'Données', desc: 'Le récap des listes de données, la question en français et les 20 thèmes, dans le menu du haut. Le même écran que Listes → 🧰 Données, pas une copie.', module: 'donnees', rec: 'RPPRPRRPRRY', isNew: true, words: 'données liste récap question thème séisme bataille musée'},
-        {k: 'recueils', g: 1, icon: '📚', name: 'Recueils', desc: 'Tes registres, cahiers et albums photographiés page par page, dans le menu du haut. Le même écran que Listes → Recueils, pas une copie.', module: 'recueils', rec: 'PPPPPPPPPPP', isNew: true, words: 'recueil recueils registre cahier album pages photographiées transcrire'},
-        {k: 'villages', g: 1, icon: '🏘️', name: 'Fiche d’un village', desc: 'Choisis une commune : ses familles, ses métiers, sa population, sa carte. Le même écran que Listes → Fiche d’un village, pas une copie.', module: 'villages', rec: 'PPPPPPPPPPP', isNew: true, words: 'village commune fiche paroisse cassini population'},
-        {k: 'depouillements', g: 1, icon: '📑', name: 'Dépouillements', desc: 'Les registres que tu dépouilles, page par page. Le même écran que Listes → Dépouillements, pas une copie.', module: 'depouillements', rec: 'PPPPPPPPPPP', isNew: true, words: 'dépouillement dépouillements depouillement registre page relevé'},
-        {k: 'mon_agenda', g: 1, icon: '🗓', name: 'Mon agenda', desc: 'Salons, visites d’archives, rappels, au jour, à la semaine, au mois. Le même écran que Listes → Mon agenda, pas une copie.', module: 'agenda', rec: 'PPPPPPPPPPP', isNew: true, words: 'agenda calendrier rendez-vous semaine mois relance relances visites'},
-        {k: 'calendrier', g: 1, icon: '📜', name: 'Calendrier de la famille', desc: 'Les naissances, mariages et décès des fiches, au jour, au mois ou à l’année. Le même écran que Listes → Calendrier de la famille, pas une copie.', module: 'calendrier', rec: 'PPPPPPPPPPP', isNew: true, words: 'calendrier famille anniversaire naissance mariage décès'},
-        {k: 'jeu', g: 1, icon: '🎲', name: 'Jeux', desc: 'Puzzle, labyrinthe, Pousse-cartons, cartes, échecs… tous les jeux de la famille, en un clic depuis le menu.', module: 'jeu', rec: 'PPPPPPPPPPP', isNew: true, words: 'jeu jeux jouer puzzle labyrinthe cartons partie'},
-        {k: 'adn', g: 1, icon: '🧬', name: 'ADN', desc: 'Tes correspondances ADN et leurs liens.', module: 'adn', rec: 'PNNNNNRNPPN', words: 'adn dna correspondance'},
-        {k: 'catalogue', g: 1, icon: '🎨', name: 'Catalogue raisonné', desc: 'Les œuvres d’un artiste, albums, expositions.', module: 'catalogue', rec: 'PNNPYRNPPNN', words: 'artiste œuvre oeuvre exposition album'},
-        {k: 'animaux', g: 1, icon: '🐾', name: 'Animaux', desc: 'Pedigree, portées. (Suivi des animaux : à part.)', module: 'animaux', rec: 'PYYPNNNNPNN', words: 'animal chien chat cheval pedigree portée'},
-        {k: 'suivi', g: 1, icon: '🐾', name: 'Suivi des animaux', desc: 'Baguage, puces, observations, trajets.', module: 'suivi', rec: 'PYYPNNNNPNN', words: 'animal suivi baguage observation'},
-        {k: 'successoral', g: 1, icon: '⚖️', name: 'Recherche d’héritiers', desc: 'Dossiers de succession, pour un notaire.', module: 'successoral', rec: 'PNNNNNNNNYN', pro: true, words: 'succession successions héritier héritiers notaire dossier dossiers de succession généalogiste successoral'},
-        {k: 'courriers', g: 2, icon: '📮', name: 'Courriers', desc: 'Le Registre de courriers : demandes d’actes, relances, réponses.', target: 'list:courriers', where: 'Listes → Archives et sources → Registre de courriers', rec: 'RPNPPRRPPRN', words: 'courrier lettre relance demande acte mairie'},
-        {k: 'transcriptions', g: 2, icon: '📜', name: 'Transcriptions d’actes', desc: 'Tes actes recopiés, mot à mot.', target: 'list:act_transcriptions_list', where: 'Listes → Archives et sources', rec: 'RNNRNPRPNRN', words: 'acte transcription recopie'},
+        {k: 'documents', th: 'famille', g: 1, icon: '📄', name: 'Documents', desc: 'Tes photos, actes, lettres de A à Z, rangés en dossiers.', module: 'documents', rec: 'RPPRRYRRRYP', words: 'document photo acte lettre papier'},
+        {k: 'tresors', th: 'famille', g: 1, icon: '✨', name: 'Trésors de famille', desc: 'Lettres à ouvrir plus tard, recettes, musée de famille.', module: 'tresors', rec: 'RPNRPYPPYNP', words: 'trésor souvenir recette musée'},
+        {k: 'fiches', th: 'creer', g: 1, icon: '📒', name: 'Fiches', desc: 'Fiches thématiques : un métier, une guerre, un village.', module: 'fiches', rec: 'RPPRPRRRPPP', words: 'fiche thème métier guerre village'},
+        {k: 'paniers', th: 'recherche', g: 1, icon: '🧺', name: 'Paniers', desc: 'Tes paniers rangés en dossiers, des idées à y mettre, et une recherche qui crée un panier. La pastille 🧺 reste là, même onglet éteint.', module: 'paniers', rec: 'RPPRPRRRPRP', isNew: true, words: 'panier dossier recherche idée rassembler collecter'},
+        {k: 'diagrammes', th: 'creer', g: 1, icon: '📈', name: 'Diagrammes', desc: 'Hémicycles, frises de vies, pyramides des âges, flux… tous tes diagrammes au même endroit, sans quitter l’onglet.', module: 'diagrammes', after: 'graphiques', rec: 'RPPRPRRPRRY', isNew: true, words: 'diagramme graphique frise pyramide hémicycle camembert dessin'},
+        {k: 'donnees', th: 'creer', g: 1, icon: '📊', name: 'Données', desc: 'Le récap des listes de données, la question en français et les 20 thèmes, dans le menu du haut. Le même écran que Listes → 🧰 Données, pas une copie.', module: 'donnees', rec: 'RPPRPRRPRRY', isNew: true, words: 'données liste récap question thème séisme bataille musée'},
+        {k: 'recueils', th: 'archives', g: 1, icon: '📚', name: 'Recueils', desc: 'Tes registres, cahiers et albums photographiés page par page, dans le menu du haut. Le même écran que Listes → Recueils, pas une copie.', module: 'recueils', rec: 'PPPPPPPPPPP', isNew: true, words: 'recueil recueils registre cahier album pages photographiées transcrire'},
+        {k: 'villages', th: 'lieux', g: 1, icon: '🏘️', name: 'Fiche d’un village', desc: 'Choisis une commune : ses familles, ses métiers, sa population, sa carte. Le même écran que Listes → Fiche d’un village, pas une copie.', module: 'villages', rec: 'PPPPPPPPPPP', isNew: true, words: 'village commune fiche paroisse cassini population'},
+        {k: 'depouillements', th: 'archives', g: 1, icon: '📑', name: 'Dépouillements', desc: 'Les registres que tu dépouilles, page par page. Le même écran que Listes → Dépouillements, pas une copie.', module: 'depouillements', rec: 'PPPPPPPPPPP', isNew: true, words: 'dépouillement dépouillements depouillement registre page relevé'},
+        {k: 'mon_agenda', th: 'recherche', g: 1, icon: '🗓', name: 'Mon agenda', desc: 'Salons, visites d’archives, rappels, au jour, à la semaine, au mois. Le même écran que Listes → Mon agenda, pas une copie.', module: 'agenda', rec: 'PPPPPPPPPPP', isNew: true, words: 'agenda calendrier rendez-vous semaine mois relance relances visites'},
+        {k: 'calendrier', th: 'histoire', g: 1, icon: '📜', name: 'Calendrier de la famille', desc: 'Les naissances, mariages et décès des fiches, au jour, au mois ou à l’année. Le même écran que Listes → Calendrier de la famille, pas une copie.', module: 'calendrier', rec: 'PPPPPPPPPPP', isNew: true, words: 'calendrier famille anniversaire naissance mariage décès'},
+        {k: 'jeu', th: 'loisirs', g: 1, icon: '🎲', name: 'Jeux', desc: 'Puzzle, labyrinthe, Pousse-cartons, cartes, échecs… tous les jeux de la famille, en un clic depuis le menu.', module: 'jeu', rec: 'PPPPPPPPPPP', isNew: true, words: 'jeu jeux jouer puzzle labyrinthe cartons partie'},
+        {k: 'adn', th: 'famille', g: 1, icon: '🧬', name: 'ADN', desc: 'Tes correspondances ADN et leurs liens.', module: 'adn', rec: 'PNNNNNRNPPN', words: 'adn dna correspondance'},
+        {k: 'catalogue', th: 'creer', g: 1, icon: '🎨', name: 'Catalogue raisonné', desc: 'Les œuvres d’un artiste, albums, expositions.', module: 'catalogue', rec: 'PNNPYRNPPNN', words: 'artiste œuvre oeuvre exposition album'},
+        {k: 'animaux', th: 'animaux', g: 1, icon: '🐾', name: 'Animaux', desc: 'Pedigree, portées. (Suivi des animaux : à part.)', module: 'animaux', rec: 'PYYPNNNNPNN', words: 'animal chien chat cheval pedigree portée'},
+        {k: 'suivi', th: 'animaux', g: 1, icon: '🐾', name: 'Suivi des animaux', desc: 'Baguage, puces, observations, trajets.', module: 'suivi', rec: 'PYYPNNNNPNN', words: 'animal suivi baguage observation'},
+        {k: 'successoral', th: 'recherche', g: 1, icon: '⚖️', name: 'Recherche d’héritiers', desc: 'Dossiers de succession, pour un notaire.', module: 'successoral', rec: 'PNNNNNNNNYN', pro: true, words: 'succession successions héritier héritiers notaire dossier dossiers de succession généalogiste successoral'},
+        /* ── 24 propositions (maquette docs/design/onglets-proposer.html, « Les propositions ») : toujours le même écran, jamais une copie ;
+         *    « need » : l'écran vient d'un autre fichier, la carte reste cachée tant qu'il n'est pas là (LCNDA_EXT.<chemin>) ── */
+        {k: 'ecouter', th: 'loisirs', g: 1, icon: '🎧', name: 'Écouter et podcasts', desc: 'Le carré 🎧 et « Mes podcasts » rangés en dossiers.', target: 'list:podcasts', need: 'podcasts.openLibrary', rec: 'PPPPPPPPRPP', isNew: true, words: 'écouter podcast podcasts audio son émission épisode radio'},
+        {k: 'vols_trains', th: 'lieux', g: 1, icon: '✈️', name: 'Vols et trains', desc: 'Le suivi des vols et des trains pour les cousinades.', target: 'tool:volstrains', need: 'volsTrains.open', rec: 'PNNPPNPPRNP', isNew: true, words: 'vol vols avion train trains gare aéroport arrivée cousinade voyage'},
+        {k: 'battues', th: 'recherche', g: 1, icon: '🔦', name: 'Battues', desc: 'Aujourd’hui caché dans Enquêtes : la liste des battues et leur carte en un clic.', target: 'tool:battues', need: 'shortcuts.openTarget', rec: 'RNNRNRRNNRP', isNew: true, words: 'battue battues commune registre carte dépouiller enquête'},
+        {k: 'tableaux', th: 'recherche', g: 1, icon: '🧩', name: 'Tableaux', desc: 'Les tableaux libres (notes, flèches, photos), aujourd’hui dans Enquêtes.', target: 'tool:tableaux', need: 'shortcuts.openTarget', rec: 'RPPRRRRPPRR', isNew: true, words: 'tableau tableaux freeform note flèche photo libre mur'},
+        {k: 'atelier', th: 'creer', g: 1, icon: '📚', name: 'Atelier (projets d’écriture)', desc: 'Les projets de l’Atelier, aujourd’hui dans Enquêtes.', target: 'tool:atelier', need: 'shortcuts.openTarget', rec: 'RPPRRRRPRPP', isNew: true, words: 'atelier projet écriture écrire récit livre chapitre'},
+        {k: 'cousinades', th: 'famille', g: 1, icon: '🎉', name: 'Cousinades', desc: 'L’outil complet : invitations, plan de table, passeports, badges.', target: 'list:cousinades', need: 'cousinade.open', rec: 'RNNPPNRNRNN', isNew: true, words: 'cousinade cousinades fête réunion invitation plan de table badge passeport cousins'},
+        {k: 'courriers', th: 'archives', g: 2, icon: '📮', name: 'Courriers', desc: 'Le Registre de courriers : demandes d’actes, relances, réponses.', target: 'list:courriers', where: 'Listes → Archives et sources → Registre de courriers', rec: 'RPNPPRRPPRN', words: 'courrier lettre relance demande acte mairie'},
+        {k: 'transcriptions', th: 'archives', g: 2, icon: '📜', name: 'Transcriptions d’actes', desc: 'Tes actes recopiés, mot à mot.', target: 'list:act_transcriptions_list', where: 'Listes → Archives et sources', rec: 'RNNRNPRPNRN', words: 'acte transcription recopie'},
         // 🗓 l'ancien raccourci « Mon agenda » (partie 2) est retiré : il faisait doublon avec l'onglet 🗓 Mon agenda de la partie 1
-        {k: 'rappels', g: 2, icon: '⏰', name: 'Rappels', desc: 'Les choses à faire, avec leur date.', target: 'list:reminders', where: 'Listes → Recherche et organisation', rec: 'RPRPPPPRPRP', words: 'rappel tâche à faire'},
-        {k: 'medias', g: 2, icon: '🖼', name: 'Médias', desc: 'Toutes les images, sons, vidéos en tableau.', target: 'list:media', where: 'Listes → Médias et documents', rec: 'PPPPRPPPPPR', words: 'média image photo son vidéo'},
-        {k: 'questions', g: 2, icon: '💬', name: 'Questions aux proches', desc: 'Questionnaires pour recueillir les souvenirs.', target: 'list:family_questions', where: 'Listes → Médias et documents', rec: 'RNNRPPPPRNN', words: 'question questionnaire souvenir proche'},
-        {k: 'maisons', g: 2, icon: '🏠', name: 'Maisons de famille', desc: 'Les maisons, pièce par pièce, et qui y a vécu.', target: 'list:houses', where: 'Listes → Lieux et maisons', rec: 'PNNYPPPPPNP', words: 'maison lieu pièce'},
-        {k: 'vivants', g: 2, icon: '📇', name: 'Répertoire des vivants', desc: 'Adresses et contacts des cousins vivants.', target: 'list:living_contacts', where: 'Listes → Personnes et familles', rec: 'PPNNPNPPPRN', words: 'adresse contact vivant cousin répertoire'},
-        {k: 'archives', g: 2, icon: '🏛', name: 'Archives', desc: 'Les dépôts, leurs cotes, leurs horaires.', target: 'list:archives', where: 'Listes → Archives et sources', rec: 'RNNRPRRPNRN', words: 'archive dépôt cote'},
-        {k: 'visites', g: 2, icon: '🧭', name: 'Visites d’archives', desc: 'Le planificateur : quoi consulter, où, quand.', target: 'list:archive_visits', where: 'Listes → Archives et sources', rec: 'RNNRPRRPNRN', words: 'visite archive planificateur'},
-        {k: 'heritages', g: 2, icon: '📜', name: 'Héritages des ancêtres', desc: 'Qui a hérité de quoi d’après les actes anciens.', target: 'list:successions', where: 'Listes → Médias et documents', rec: 'PNNRNPPNPPN', words: 'héritage héritages et successions succession acte ancien testament partage inventaire'},
-        {k: 'ou_chercher', g: 3, icon: '🌍', name: 'Où chercher ?', desc: 'Les bons sites pour la personne ouverte.', target: 'search:ou_chercher', where: 'Recherche → Type de recherche', rec: 'RNNPNNRNNRN', words: 'chercher site internet recherche'},
-        {k: 'doublons', g: 3, icon: '🧩', name: 'Doublons', desc: 'Trouver et fusionner les fiches en double.', target: 'maint:duplicates', where: 'Réglages → Fusion de doublons', rec: 'PPPPPPRPPPN', words: 'doublon fusion double'},
-        {k: 'controle', g: 3, icon: '✅', name: 'Contrôle de la base', desc: 'Dates impossibles, liens bizarres.', target: 'maint:controle', where: 'Réglages → Contrôle de la base', rec: 'PPPPPPRPPPN', words: 'contrôle erreur date lien'},
-        {k: 'nom', g: 3, icon: '🔤', name: 'Le nom étudié', desc: 'Les porteurs d’un nom, ses variantes.', target: 'stat:surnames', where: 'Graphiques → statistique des noms', rec: 'PNNNNNYNNNN', words: 'nom patronyme variante porteur'},
-        {k: 'entreprise', g: 3, icon: '🏭', name: 'L’entreprise', desc: 'Employeurs, salariés, membres.', target: 'list:employers', where: 'Listes → Employeurs', rec: 'PNNPNPNYNNN', words: 'entreprise employeur salarié association'},
-        {k: 'outil_transcription', g: 3, icon: '📜', name: 'Atelier de transcription', desc: 'Lire et recopier un acte ancien, repérer les noms.', target: 'tool:transcription', where: 'Listes → Outils de modification', rec: 'RRRRPRRPPRN', words: 'transcription acte lire recopier htr écriture'},
-        {k: 'outil_retouche', g: 3, icon: '🎚️', name: 'Retouche des photos', desc: 'Recadrer, éclaircir, redresser une photo.', target: 'tool:retouche', where: 'Listes → Outils de modification', rec: 'RPPPRPPPRPR', words: 'retouche photo recadrer éclaircir'},
-        {k: 'outil_restaurer', g: 3, icon: '🧭', name: 'Restaurer une vieille photo', desc: 'Taches, rayures, couleurs passées.', target: 'tool:restaurer', where: 'Listes → Outils de modification', rec: 'RPPPRPPPRPP', words: 'restaurer vieille photo tache rayure'},
-        {k: 'outil_montage', g: 3, icon: '🎬', name: 'Montage vidéo', desc: 'Un petit film avec tes photos et vidéos.', target: 'tool:montage', where: 'Listes → Outils de modification', rec: 'PPPPRPPPRPP', words: 'montage vidéo film'},
-        {k: 'outil_son', g: 3, icon: '🎧', name: 'Son (nouveau projet)', desc: 'Enregistrer et monter un témoignage.', target: 'tool:son', where: 'Listes → Outils de modification', rec: 'PPPPPPPPRPP', words: 'son audio témoignage enregistrer'},
-        {k: 'outil_dessin', g: 3, icon: '✒️', name: 'Dessin vectoriel', desc: 'Dessiner un plan, un blason, une affiche.', target: 'tool:dessin', where: 'Listes → Outils de modification', rec: 'PPPRRPPPPPY', words: 'dessin vectoriel plan blason'},
-        {k: 'outil_miseenpage', g: 3, icon: '📐', name: 'Atelier de mise en page (livres)', desc: 'Un livre de famille, page par page.', target: 'tool:miseenpage', where: 'Listes → Outils de modification', rec: 'RRPPRPRPRPR', words: 'livre mise en page album'},
-        {k: 'outil_diaporama', g: 3, icon: '🎞️', name: 'Présentation et diaporama', desc: 'Montrer ta recherche en grand.', target: 'tool:diaporama', where: 'Listes → Outils de modification', rec: 'PPPPRPPPRPR', words: 'diaporama présentation'},
-        {k: 'outil_fairepart', g: 3, icon: '📰', name: 'Faire-part et affiches', desc: 'Une cousinade, un anniversaire, une affiche.', target: 'tool:fairepart', where: 'Listes → Outils de modification', rec: 'PPPPPPPPRPR', words: 'faire-part affiche cousinade invitation'},
-        {k: 'outil_sceaux', g: 3, icon: '🔤', name: 'Signatures et sceaux', desc: 'Les signatures relevées dans les actes.', target: 'tool:sceaux', where: 'Listes → Outils de modification', rec: 'PPPPPRPPPPN', words: 'signature sceau'},
-        {k: 'outil_arbre', g: 3, icon: '🌳', name: 'Arbre décoratif', desc: 'Un bel arbre à imprimer ou offrir.', target: 'tool:arbre', where: 'Listes → Outils de modification', rec: 'RRPPPPRPRPN', words: 'arbre décoratif imprimer offrir'},
-        {k: 'outil_assembler', g: 3, icon: '🧷', name: 'Assembler des photos', desc: 'Coller plusieurs photos d’un registre en une.', target: 'tool:assembler', where: 'Listes → Outils de modification', rec: 'PPPPPRPPPPN', words: 'assembler coller photos registre'},
+        {k: 'rappels', th: 'recherche', g: 2, icon: '⏰', name: 'Rappels', desc: 'Les choses à faire, avec leur date.', target: 'list:reminders', where: 'Listes → Recherche et organisation', rec: 'RPRPPPPRPRP', words: 'rappel tâche à faire'},
+        {k: 'medias', th: 'famille', g: 2, icon: '🖼', name: 'Médias', desc: 'Toutes les images, sons, vidéos en tableau.', target: 'list:media', where: 'Listes → Médias et documents', rec: 'PPPPRPPPPPR', words: 'média image photo son vidéo'},
+        {k: 'questions', th: 'famille', g: 2, icon: '💬', name: 'Questions aux proches', desc: 'Questionnaires pour recueillir les souvenirs.', target: 'list:family_questions', where: 'Listes → Médias et documents', rec: 'RNNRPPPPRNN', words: 'question questionnaire souvenir proche'},
+        {k: 'maisons', th: 'lieux', g: 2, icon: '🏠', name: 'Maisons de famille', desc: 'Les maisons, pièce par pièce, et qui y a vécu.', target: 'list:houses', where: 'Listes → Lieux et maisons', rec: 'PNNYPPPPPNP', words: 'maison lieu pièce'},
+        {k: 'vivants', th: 'famille', g: 2, icon: '📇', name: 'Répertoire des vivants', desc: 'Adresses et contacts des cousins vivants.', target: 'list:living_contacts', where: 'Listes → Personnes et familles', rec: 'PPNNPNPPPRN', words: 'adresse contact vivant cousin répertoire'},
+        {k: 'archives', th: 'archives', g: 2, icon: '🏛', name: 'Archives', desc: 'Les dépôts, leurs cotes, leurs horaires.', target: 'list:archives', where: 'Listes → Archives et sources', rec: 'RNNRPRRPNRN', words: 'archive dépôt cote'},
+        {k: 'visites', th: 'archives', g: 2, icon: '🧭', name: 'Visites d’archives', desc: 'Le planificateur : quoi consulter, où, quand.', target: 'list:archive_visits', where: 'Listes → Archives et sources', rec: 'RNNRPRRPNRN', words: 'visite archive planificateur'},
+        {k: 'heritages', th: 'archives', g: 2, icon: '📜', name: 'Héritages des ancêtres', desc: 'Qui a hérité de quoi d’après les actes anciens.', target: 'list:successions', where: 'Listes → Médias et documents', rec: 'PNNRNPPNPPN', words: 'héritage héritages et successions succession acte ancien testament partage inventaire'},
+        {k: 'sources', th: 'archives', g: 2, icon: '🗂', name: 'Sources', desc: 'Toutes les sources citées, avec leurs cotes.', target: 'list:sources_list', where: 'Listes → Archives et sources', rec: 'RRRRRRRRRRR', isNew: true, words: 'source sources cote citation référence preuve'},
+        {k: 'recensements', th: 'archives', g: 2, icon: '🧾', name: 'Recensements', desc: 'Les recensements et les foyers.', target: 'list:census', where: 'Listes → Archives et sources · et aussi : Recensements : tous les foyers', rec: 'RNNRNRRNPRP', isNew: true, words: 'recensement recensements foyer ménage habitants dénombrement'},
+        {k: 'journal', th: 'recherche', g: 2, icon: '📓', name: 'Journal de recherche', desc: 'Ce que tu as fait, jour après jour.', target: 'list:research_journal', where: 'Listes → Archives et sources', rec: 'RPPRPRRPPRP', isNew: true, words: 'journal recherche jour carnet suivi fait'},
+        {k: 'notes', th: 'recherche', g: 2, icon: '🗒', name: 'Notes', desc: 'Toutes les notes, et les « à trier ».', target: 'list:notes_list', where: 'Listes → Recherche et organisation · et aussi : À trier', rec: 'RPPPPPPPRPP', isNew: true, words: 'note notes trier à trier mémo'},
+        {k: 'lieux', th: 'lieux', g: 2, icon: '📍', name: 'Lieux', desc: 'Tous les lieux et lieux précis.', target: 'list:places', where: 'Listes → Lieux et maisons · et aussi : Lieux précis', rec: 'RPPRPPRPPPR', isNew: true, words: 'lieu lieux commune village adresse précis'},
+        {k: 'cartes_anciennes', th: 'lieux', g: 2, icon: '🗺', name: 'Cartes anciennes et cadastre', desc: 'Les plans et cartes anciennes rangés.', target: 'list:old_maps', where: 'Listes → Lieux et maisons · et aussi : Cadastre', rec: 'PNNRPRPNPPR', isNew: true, words: 'carte cartes ancienne plan cadastre cassini napoléonien'},
+        {k: 'sorties', th: 'lieux', g: 2, icon: '🚶', name: 'Sorties sur le terrain', desc: 'Les visites de lieux : cimetières, maisons, villages.', target: 'list:field_trips', where: 'Listes → Lieux et maisons', rec: 'PPPRPPPNPPP', isNew: true, words: 'sortie terrain circuit visite cimetière tombe maison village'},
+        {k: 'familles', th: 'famille', g: 2, icon: '👨‍👩‍👧', name: 'Familles et noms de famille', desc: 'Les couples, les patronymes, leurs variantes.', target: 'list:families_list', where: 'Listes → Familles et couples · et aussi : Noms de famille', rec: 'RNNPNPRNPRP', isNew: true, words: 'famille familles couple mariage nom patronyme variante'},
+        {k: 'sosa', th: 'famille', g: 2, icon: '🔢', name: 'Sosa', desc: 'La liste des ancêtres numérotés.', target: 'list:sosa', where: 'Listes → Personnes et familles', rec: 'RNNPNNPNPPP', isNew: true, words: 'sosa numéro ancêtre ancêtres kekulé ascendance'},
+        {k: 'doutes', th: 'recherche', g: 2, icon: '❓', name: 'Doutes et preuves', desc: 'Les doutes, les dossiers de preuve, les branches fragiles.', target: 'list:doutes', where: 'Listes → Doutes · et aussi : Dossiers de preuve, Branches fragiles', rec: 'RNNPNRRNNRN', isNew: true, words: 'doute doutes preuve dossier branche fragile vérifier hypothèse'},
+        {k: 'budget', th: 'recherche', g: 2, icon: '💶', name: 'Budget de recherche', desc: 'Abonnements, actes commandés, frais.', target: 'list:research_budget', where: 'Listes → Recherche et organisation', rec: 'PNNPNPPPNRN', isNew: true, words: 'budget argent dépense frais abonnement acte commandé'},
+        {k: 'entraide', th: 'recherche', g: 2, icon: '🤝', name: 'Entraide et salons', desc: 'Demandes d’aide, salons et forums de généalogie.', target: 'list:help_requests', where: 'Listes → Demandes d’entraide · et aussi : Salons et événements', rec: 'PNNPNPPNNPN', isNew: true, words: 'entraide aide demande salon salons forum association'},
+        {k: 'histoire', th: 'histoire', g: 2, icon: '🌍', name: 'Histoire', desc: 'Événements du monde, grands mouvements, contexte d’époque.', target: 'list:world_events', where: 'Listes → Histoire · et aussi : Grands mouvements, Épidémies, guerres, hivers', rec: 'PNNRPPPPRPR', isNew: true, words: 'histoire événement monde guerre épidémie époque contexte mouvement'},
+        {k: 'poilus', th: 'histoire', g: 2, icon: '🎖', name: 'Poilus et résistants', desc: 'Les listes des soldats et des résistants de la famille.', target: 'list:poilus_list', where: 'Listes → Poilus 14-18 · et aussi : Résistants', rec: 'RNNPNPPNRNN', isNew: true, words: 'poilu poilus soldat guerre 14-18 résistant résistance militaire'},
+        {k: 'presse', th: 'histoire', g: 2, icon: '📰', name: 'Revue de presse', desc: 'Articles, petites annonces, palmarès.', target: 'list:press_review', where: 'Listes → Revue de presse · et aussi : Petites annonces, Palmarès', rec: 'PNNPRPPRPPN', isNew: true, words: 'presse journal article annonce palmarès gazette'},
+        {k: 'creations', th: 'creer', g: 2, icon: '🎨', name: 'Créations', desc: 'Œuvres et carrières de la famille, par domaine.', target: 'list:creations_all', where: 'Listes → Créations et carrières', rec: 'PNNPRNPPPNP', isNew: true, words: 'création créations œuvre oeuvre carrière artiste musique sport'},
+        {k: 'objets', th: 'famille', g: 2, icon: '🏺', name: 'Objets et souvenirs', desc: 'Les objets de famille et les souvenirs racontés.', target: 'list:family_objects', where: 'Listes → Objets de famille · et aussi : Mémoire familiale', rec: 'PNNRPPPNRNN', isNew: true, words: 'objet objets souvenir souvenirs mémoire héritage meuble bijou'},
+        {k: 'livres', th: 'creer', g: 2, icon: '📖', name: 'Livres', desc: 'Les livres de l’atelier de mise en page.', target: 'list:layout_books', where: 'Listes → Créer et raconter', rec: 'PPPPRPPPRPR', isNew: true, words: 'livre livres mise en page album imprimer'},
+        {k: 'ou_chercher', th: 'recherche', g: 3, icon: '🌍', name: 'Où chercher ?', desc: 'Les bons sites pour la personne ouverte.', target: 'search:ou_chercher', where: 'Recherche → Type de recherche', rec: 'RNNPNNRNNRN', words: 'chercher site internet recherche'},
+        {k: 'doublons', th: 'recherche', g: 3, icon: '🧩', name: 'Doublons', desc: 'Trouver et fusionner les fiches en double.', target: 'maint:duplicates', where: 'Réglages → Fusion de doublons', rec: 'PPPPPPRPPPN', words: 'doublon fusion double'},
+        {k: 'controle', th: 'recherche', g: 3, icon: '✅', name: 'Contrôle de la base', desc: 'Dates impossibles, liens bizarres.', target: 'maint:controle', where: 'Réglages → Contrôle de la base', rec: 'PPPPPPRPPPN', words: 'contrôle erreur date lien'},
+        {k: 'nom', th: 'famille', g: 3, icon: '🔤', name: 'Le nom étudié', desc: 'Les porteurs d’un nom, ses variantes.', target: 'stat:surnames', where: 'Graphiques → statistique des noms', rec: 'PNNNNNYNNNN', words: 'nom patronyme variante porteur'},
+        {k: 'entreprise', th: 'recherche', g: 3, icon: '🏭', name: 'L’entreprise', desc: 'Employeurs, salariés, membres.', target: 'list:employers', where: 'Listes → Employeurs', rec: 'PNNPNPNYNNN', words: 'entreprise employeur salarié association'},
+        {k: 'outil_transcription', th: 'archives', g: 3, icon: '📜', name: 'Atelier de transcription', desc: 'Lire et recopier un acte ancien, repérer les noms.', target: 'tool:transcription', where: 'Listes → Outils de modification', rec: 'RRRRPRRPPRN', words: 'transcription acte lire recopier htr écriture'},
+        {k: 'outil_retouche', th: 'creer', g: 3, icon: '🎚️', name: 'Retouche des photos', desc: 'Recadrer, éclaircir, redresser une photo.', target: 'tool:retouche', where: 'Listes → Outils de modification', rec: 'RPPPRPPPRPR', words: 'retouche photo recadrer éclaircir'},
+        {k: 'outil_restaurer', th: 'creer', g: 3, icon: '🧭', name: 'Restaurer une vieille photo', desc: 'Taches, rayures, couleurs passées.', target: 'tool:restaurer', where: 'Listes → Outils de modification', rec: 'RPPPRPPPRPP', words: 'restaurer vieille photo tache rayure'},
+        {k: 'outil_montage', th: 'creer', g: 3, icon: '🎬', name: 'Montage vidéo', desc: 'Un petit film avec tes photos et vidéos.', target: 'tool:montage', where: 'Listes → Outils de modification', rec: 'PPPPRPPPRPP', words: 'montage vidéo film'},
+        {k: 'outil_son', th: 'creer', g: 3, icon: '🎧', name: 'Son (nouveau projet)', desc: 'Enregistrer et monter un témoignage.', target: 'tool:son', where: 'Listes → Outils de modification', rec: 'PPPPPPPPRPP', words: 'son audio témoignage enregistrer'},
+        {k: 'outil_dessin', th: 'creer', g: 3, icon: '✒️', name: 'Dessin vectoriel', desc: 'Dessiner un plan, un blason, une affiche.', target: 'tool:dessin', where: 'Listes → Outils de modification', rec: 'PPPRRPPPPPY', words: 'dessin vectoriel plan blason'},
+        {k: 'outil_miseenpage', th: 'creer', g: 3, icon: '📐', name: 'Atelier de mise en page (livres)', desc: 'Un livre de famille, page par page.', target: 'tool:miseenpage', where: 'Listes → Outils de modification', rec: 'RRPPRPRPRPR', words: 'livre mise en page album'},
+        {k: 'outil_diaporama', th: 'creer', g: 3, icon: '🎞️', name: 'Présentation et diaporama', desc: 'Montrer ta recherche en grand.', target: 'tool:diaporama', where: 'Listes → Outils de modification', rec: 'PPPPRPPPRPR', words: 'diaporama présentation'},
+        {k: 'outil_fairepart', th: 'creer', g: 3, icon: '📰', name: 'Faire-part et affiches', desc: 'Une cousinade, un anniversaire, une affiche.', target: 'tool:fairepart', where: 'Listes → Outils de modification', rec: 'PPPPPPPPRPR', words: 'faire-part affiche cousinade invitation'},
+        {k: 'outil_sceaux', th: 'archives', g: 3, icon: '🔤', name: 'Signatures et sceaux', desc: 'Les signatures relevées dans les actes.', target: 'tool:sceaux', where: 'Listes → Outils de modification', rec: 'PPPPPRPPPPN', words: 'signature sceau'},
+        {k: 'outil_arbre', th: 'creer', g: 3, icon: '🌳', name: 'Arbre décoratif', desc: 'Un bel arbre à imprimer ou offrir.', target: 'tool:arbre', where: 'Listes → Outils de modification', rec: 'RRPPPPRPRPN', words: 'arbre décoratif imprimer offrir'},
+        {k: 'outil_assembler', th: 'creer', g: 3, icon: '🧷', name: 'Assembler des photos', desc: 'Coller plusieurs photos d’un registre en une.', target: 'tool:assembler', where: 'Listes → Outils de modification', rec: 'PPPPPRPPPPN', words: 'assembler coller photos registre'},
     ];
     const GROUPS = {1: ['Des parties de l’app, cachées au départ', 'Elles existent déjà : cocher les montre dans le menu.'], 2: ['Un raccourci vers une liste', 'Il devient un « onglet à soi » (Éditeur d’onglets).'], 3: ['Un raccourci vers un outil', '']};
+    /* 🗂 « Ranger la fenêtre » (maquette onglets-proposer.html) : les thèmes (champ th de chaque entrée), dans l'ordre des puces */
+    const THEMES = [['famille', '👥', 'Famille'], ['lieux', '📍', 'Lieux'], ['archives', '🏛', 'Archives'], ['recherche', '🔎', 'Recherche'], ['histoire', '📜', 'Histoire'], ['creer', '🛠', 'Créer'], ['loisirs', '🎲', 'Loisirs'], ['animaux', '🐾', 'Animaux']];
+    const SORTS = [['theme', 'Par thème', '✓ on trouve vite · ✗ plus long'], ['az', 'De A à Z', '✓ simple · ✗ mélange les sujets'], ['rec', 'Conseillés d’abord', '✓ pour toi en premier · ✗ les autres plus bas'], ['menu', 'Ceux du menu d’abord', '✓ voir ce qu’on a · ✗ les nouveaux plus bas']];
+    const VIEWS = [['cards', 'En cartes avec la phrase', '✓ on comprend chaque onglet · ✗ long'], ['compact', 'En liste serrée, une ligne chacun', '✓ tout tient sur un écran · ✗ sans explication']];
+    const WIN_KEY = 'genealogie-onglets-fenetre', RG_KEY = 'genealogie-onglets-rangement'; // 'old' | 'new' | absente · {th, fold, sort, view, hidden, showHidden, asked}
+    const WINS = [['old', 'Garder comme aujourd’hui', '✓ rien ne change, on retrouve tout à sa place · ✗ longue avec beaucoup d’onglets'], ['new', 'La nouvelle fenêtre rangée', '✓ thèmes, groupes pliés, tri, masquer · ✗ il faut prendre l’habitude']];
+    /** les préférences de rangement, nettoyées (une valeur inconnue reprend sa valeur de départ) */
+    function cleanRg(v) {
+        const o = v && typeof v === 'object' && !Array.isArray(v) ? v : {}, ths = THEMES.map(t => t[0]), ks = new Set(CATALOG.map(c => c.k));
+        const fold = {}; if (o.fold && typeof o.fold === 'object') Object.entries(o.fold).forEach(([k, x]) => { if (ths.includes(k)) fold[k] = x ? 1 : 0; });
+        return {th: ths.includes(o.th) ? o.th : '', fold, sort: SORTS.some(x => x[0] === o.sort) ? o.sort : 'theme', view: o.view === 'compact' ? 'compact' : 'cards',
+            hidden: Array.isArray(o.hidden) ? [...new Set(o.hidden.filter(k => ks.has(k)))] : [], showHidden: !!o.showHidden, asked: Math.max(0, Math.min(9, Number(o.asked) || 0))};
+    }
+    /** la fenêtre à montrer quand la clé est absente : l'ancienne si la base sert déjà (ou après 3 ouvertures sans réponse), la nouvelle pour une nouvelle installation */
+    const defaultWin = (used, asked) => (used || asked >= 3 ? 'old' : 'new');
     const FLAGGED = ['animaux', 'suivi', 'documents', 'catalogue', 'tresors', 'successoral', 'fiches', 'paniers', 'donnees', 'diagrammes', 'adn', 'jeu', 'recueils', 'villages', 'depouillements', 'agenda', 'calendrier']; // cachés au départ tant que leur repère n'est pas posé (app.js, menuHiddenKeys)
     /** pour les usages allumés : 'shown' (déjà montré par l'usage), 'rec' (conseillé), 'ok' (possible), 'off' (absent du catalogue) */
     function status(item, usages) {
@@ -102,6 +149,14 @@
         const ls = {get(k, d) { try { const v = JSON.parse(win.localStorage.getItem(k) || 'null'); return v ?? d; } catch (_) { return d; } }, raw(k) { try { return win.localStorage.getItem(k); } catch (_) { return null; } },
             put(k, v) { try { if (v == null) win.localStorage.removeItem(k); else win.localStorage.setItem(k, v); } catch (_) {} }};
         const kiosk = () => doc.body?.classList.contains('is-kiosk');
+        /** une entrée dont l'écran vient d'un autre fichier (need : 'podcasts.openLibrary'…) : cachée tant qu'il n'est pas chargé */
+        const ready = item => !item.need || !!String(item.need).split('.').reduce((o, k) => (o == null ? o : o[k]), ext);
+        const rg = () => cleanRg(ls.get(RG_KEY, null));
+        const putRg = patch => ls.put(RG_KEY, JSON.stringify({...rg(), ...patch}));
+        const winKey = () => { const v = ls.raw(WIN_KEY); return v === 'old' || v === 'new' ? v : ''; };
+        /** la base sert déjà : des onglets réglés à la main, ou un usage choisi ailleurs que sur l'écran de premier lancement de cet ordinateur */
+        const baseUsed = () => ownTabs().length > 0 || ['genealogie-menu-order', 'genealogie-menu-added', 'genealogie-menu-icons', 'genealogie-menu-names'].some(k => ls.raw(k) != null)
+            || (ls.raw('genealogie-usage') != null && ls.raw('lcnda-premier-choice') == null);
         const simple = () => doc.documentElement.classList.contains('ms-open');
         const usages = () => { const c = ls.get('genealogie-usage', null); return Array.isArray(c?.usages) && c.usages.length ? c.usages : ['genealogie']; };
         const plusOn = () => ls.raw('genealogie-menu-plus') !== '0';
@@ -232,10 +287,10 @@
         let dlgState = {filter: 'all', q: ''};
         let refreshDialog = () => {};
         const usageName = () => { const list = ext.premierLancement?.usages?.() || []; return usages().map(k => { const u = list.find(x => x.k === k); return u ? `${u.ic} ${i18n(u.short)}` : k; }).join(' · '); };
-        function cardHtml(item, st) {
+        function cardHtml(item, st, o = null) {
             const on = inMenu(item);
             const tags = [st === 'rec' ? `<span class="tp-tag is-rec">${esc(i18n('conseillé pour toi'))}</span>` : '', st === 'shown' ? `<span class="tp-tag is-shown">${esc(i18n('montré par ton usage'))}</span>` : '', item.pro ? `<span class="tp-tag is-pro">${esc(i18n('métier'))}</span>` : '', item.isNew ? `<span class="tp-tag is-new">${esc(i18n('nouveau'))}</span>` : ''].join('');
-            return `<label class="tp-card${on ? ' is-on' : ''}" data-tp-card="${esc(item.k)}"><input type="checkbox" data-tp-item="${esc(item.k)}" ${on ? 'checked' : ''}><span class="tp-ico" aria-hidden="true">${item.icon}</span><span class="tp-txt"><b>${esc(i18n(item.name))}</b><small>${esc(i18n(item.desc))}</small>${item.where ? `<small class="tp-where">${esc(i18n(item.where))}</small>` : ''}${tags ? `<span class="tp-tags">${tags}</span>` : ''}</span></label>`;
+            return `<label class="tp-card${on ? ' is-on' : ''}" data-tp-card="${esc(item.k)}"><input type="checkbox" data-tp-item="${esc(item.k)}" ${on ? 'checked' : ''}><span class="tp-ico" aria-hidden="true">${item.icon}</span><span class="tp-txt"><b>${esc(i18n(item.name))}</b><small>${esc(i18n(item.desc))}</small>${item.where ? `<small class="tp-where">${esc(i18n(item.where))}</small>` : ''}${tags ? `<span class="tp-tags">${tags}</span>` : ''}</span>${o ? `<button type="button" class="tp-hide${o.hidden ? ' is-hidden' : ''}" data-tp-hide="${esc(item.k)}" title="${esc(o.hidden ? i18n('Le proposer de nouveau') : i18n('Ne plus me le proposer'))}" aria-label="${esc(o.hidden ? i18n('Le proposer de nouveau') : i18n('Ne plus me le proposer'))} : ${esc(i18n(item.name))}">${o.hidden ? '↺' : '👁'}</button>` : ''}</label>`;
         }
         function ownCardHtml(t) {
             const on = !t.hidden, d = ext.shortcuts?.describe ? ext.shortcuts.describe(t.target) : null;
@@ -277,7 +332,7 @@
                 ${own.size && !grouped ? `<p><button type="button" class="button small secondary" data-tp-own-group>${esc(i18n('⤓ Regrouper mes onglets à la fin'))}</button></p>` : ''}`;
         }
         function bodyHtml() {
-            const u = usages(), all = CATALOG.map(item => ({item, st: status(item, u)})).filter(x => x.st !== 'off');
+            const u = usages(), all = CATALOG.filter(ready).map(item => ({item, st: status(item, u)})).filter(x => x.st !== 'off');
             const f = dlgState.filter, q = dlgState.q;
             // mes raccourcis hors catalogue : regroupés à la fin de leur groupe (2 · listes, 3 · outils)
             const ownMatch = t => { const w = slug(q).trim(); return !w || w.split(/\s+/).every(x => slug(`${t.name} ${t.target}`).includes(x)); };
@@ -289,22 +344,65 @@
             const more = g => (f === 'all' && g > 1 ? `<p class="tp-more"><button type="button" class="button small secondary" data-tp-more="${g === 2 ? 'list' : 'tool'}">${esc(g === 2 ? i18n('＋ Une autre liste…') : i18n('＋ Un autre outil…'))}</button></p>` : '');
             let groups;
             if (f === 'order') groups = orderHtml();
+            else if (dlgState.mode === 'new') groups = newHtml(all, pick, [...ownPick(2), ...ownPick(3)], more);
             else if (phone && f === 'all' && !q) {
                 const r = pick.filter(x => x.st === 'rec'), rest = pick.filter(x => x.st !== 'rec');
                 groups = `${r.length ? `<section class="tp-group"><h4>${esc(i18n('Conseillés pour toi'))}</h4><div class="tp-cards">${r.map(x => cardHtml(x.item, x.st)).join('')}</div></section>` : ''}<details class="tp-group tp-rest"><summary>${esc(i18n('Tout le reste ▾'))}</summary><div class="tp-cards">${rest.map(x => cardHtml(x.item, x.st)).join('')}${[...ownPick(2), ...ownPick(3)].map(ownCardHtml).join('')}</div>${more(2)}${more(3)}</details>`;
             } else groups = [1, 2, 3].map(g => { const xs = pick.filter(x => x.item.g === g), mine = g > 1 ? ownPick(g) : []; return xs.length || mine.length || (f === 'all' && g > 1) ? `<section class="tp-group" data-tp-group="${g}"><h4>${esc(`${g} · ${i18n(GROUPS[g][0])}`)}</h4>${GROUPS[g][1] ? `<p class="ui-hint">${esc(i18n(GROUPS[g][1]))}</p>` : ''}<div class="tp-cards">${xs.map(x => cardHtml(x.item, x.st)).join('')}${mine.map(ownCardHtml).join('')}</div>${more(g)}</section>` : ''; }).join('');
-            return `<p class="tp-q">${esc(i18n('Qu’est-ce que tu veux avoir sous la main ?'))}</p>
+            const sw = dlgState.mode === 'new' ? ['old', i18n('Revenir à l’ancienne fenêtre')] : ['new', i18n('Essayer la nouvelle')];
+            return `${dlgState.ask ? askHtml() : ''}<p class="tp-q">${esc(i18n('Qu’est-ce que tu veux avoir sous la main ?'))}</p>
                 <p class="tp-usage">${esc(i18n('Ton usage : {u}', {u: usageName()}))} <button type="button" class="link-button" data-tp-usage>${esc(i18n('changer'))}</button></p>
                 <label class="tp-search"${f === 'order' ? ' hidden' : ''}><span class="sr-only">${esc(i18n('Chercher un onglet'))}</span><input type="search" data-tp-q value="${esc(q)}" placeholder="${esc(i18n('🔍 Chercher un onglet… (courrier, acte, agenda)').replace(/^🔍\s*/u, ''))}" autocomplete="off"></label>
                 <div class="segmented tp-filter" role="tablist">${[['all', i18n('Tous')], ['rec', i18n('Conseillés ({n})', {n: rec.length})], ['menu', i18n('Déjà dans le menu ({n})', {n: shown.length + ownOn})], ['order', i18n('⠿ Ordre du menu')]].map(([k, l]) => `<button type="button" role="tab" data-tp-filter="${k}" class="${f === k ? 'is-active' : ''}" aria-selected="${f === k}">${esc(l)}</button>`).join('')}</div>
                 <div class="tp-list">${groups || `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">🔍</span><span class="empty-line-text">${esc(i18n('Aucun onglet ne correspond.'))}</span></p>`}</div>
                 ${f === 'order' ? '' : `<p class="ui-hint">${esc(i18n('Une carte cochée = l’onglet est dans le menu. Cocher l’ajoute à la fin du menu ; décocher le cache (un raccourci est caché, pas effacé).'))}</p>`}
                 <p class="tp-own"><button type="button" class="button small secondary" data-tp-newpage="web">${esc(i18n('🌐 Une page web (archives en ligne) et mes notes…'))}</button> <button type="button" class="button small secondary" data-tp-newpage="fiche">${esc(i18n('📒 Une Fiche comme onglet…'))}</button></p>
-                <p><button type="button" class="button small secondary" data-tp-editor>${esc(i18n('↗ Faire un onglet à moi (Éditeur d’onglets)'))}</button></p>`;
+                <p><button type="button" class="button small secondary" data-tp-editor>${esc(i18n('↗ Faire un onglet à moi (Éditeur d’onglets)'))}</button></p>
+                <p class="tp-winswitch"><button type="button" class="link-button" data-tp-win="${sw[0]}">${esc(sw[1])}</button></p>`;
+        }
+        /* ── 🗂 la nouvelle fenêtre rangée : puces de thèmes, groupes pliés, tri, cartes ou liste serrée, 👁 ne plus proposer ── */
+        const radios = (name, list, cur) => list.map(([v, l, pc]) => `<label class="tp-radio"><input type="radio" name="${name}" value="${v}" ${cur === v ? 'checked' : ''}> <span><b>${esc(i18n(l))}</b> <small class="muted">${esc(i18n(pc))}</small></span></label>`).join('');
+        function askHtml() {
+            return `<fieldset class="tp-ask" data-tp-ask><legend>${esc(i18n('🆕 La fenêtre peut maintenant se ranger par thèmes. Tu préfères ?'))}</legend>${radios('tp-win', WINS, '')}</fieldset>`;
+        }
+        const themeLabel = t => `${t[1]} ${i18n(t[2])}`;
+        /** le groupe est-il plié ? choisi à la main, sinon ouvert seulement s'il a un onglet conseillé ; jamais plié pendant une recherche */
+        const folded = (th, all) => { if (dlgState.q.trim()) return false; const R = rg(); return th in R.fold ? !!R.fold[th] : !all.some(x => x.item.th === th && x.st === 'rec'); };
+        function newHtml(all, pick, mine, more) {
+            const R = rg(), hid = new Set(R.hidden), nHid = all.filter(x => hid.has(x.item.k)).length;
+            const xs = pick.filter(x => (!R.th || x.item.th === R.th) && (R.showHidden || !hid.has(x.item.k)));
+            const card = x => cardHtml(x.item, x.st, {hidden: hid.has(x.item.k)});
+            const chips = `<div class="tp-themes" role="group" aria-label="${esc(i18n('Thèmes'))}">${[['', '', 'Tous'], ...THEMES].map(t => `<button type="button" class="tp-chip" data-tp-th="${t[0]}" aria-pressed="${R.th === t[0]}">${esc(t[0] ? themeLabel(t) : i18n('Tous'))}</button>`).join('')}</div>`;
+            const now = `${i18n((SORTS.find(x => x[0] === R.sort) || SORTS[0])[1])} · ${i18n(R.view === 'compact' ? 'En liste serrée' : 'En cartes')}`;
+            const arrange = `<details class="tp-arrange"${dlgState.arrOpen ? ' open' : ''} data-tp-arrange><summary>${esc(i18n('⚙️ Ranger et afficher'))} <small class="muted">— ${esc(now)}</small></summary>
+                <fieldset><legend>${esc(i18n('Ranger'))}</legend>${radios('tp-sort', SORTS, R.sort)}</fieldset>
+                <fieldset><legend>${esc(i18n('Afficher'))}</legend>${radios('tp-view', VIEWS, R.view)}</fieldset>
+                <label class="checkbox-line"><input type="checkbox" data-tp-showhid ${R.showHidden ? 'checked' : ''}> ${esc(i18n('Montrer aussi ceux que j’ai masqués'))}${nHid ? ` (${nHid})` : ''}</label></details>`;
+            let body;
+            if (R.sort === 'theme') body = THEMES.filter(t => !R.th || t[0] === R.th).map(t => {
+                const v = xs.filter(x => x.item.th === t[0]); if (!v.length) return '';
+                const f = folded(t[0], all), on = v.filter(x => inMenu(x.item)).length;
+                return `<section class="tp-group tp-tgroup" data-tp-tgroup="${t[0]}"><h4><button type="button" class="tp-fold" data-tp-fold="${t[0]}" aria-expanded="${!f}"><span aria-hidden="true">${f ? '▸' : '▾'}</span> ${esc(themeLabel(t))} <small class="tp-count">${esc(i18n('{a} / {b}', {a: on, b: v.length}))}</small></button></h4>${f ? '' : `<div class="tp-cards">${v.map(card).join('')}</div>`}</section>`;
+            }).join('');
+            else {
+                const name = x => i18n(x.item.name), cmp = (a, b) => name(a).localeCompare(name(b), doc.documentElement.lang || 'fr');
+                const key = x => (R.sort === 'rec' ? (x.st === 'rec' ? 0 : 1) : R.sort === 'menu' ? (inMenu(x.item) ? 0 : 1) : 0);
+                const v = xs.slice().sort((a, b) => key(a) - key(b) || cmp(a, b));
+                body = v.length ? `<section class="tp-group"><div class="tp-cards">${v.map(card).join('')}</div></section>` : '';
+            }
+            const own = R.th ? '' : mine.map(ownCardHtml).join('');
+            if (!body) body = `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">🔍</span><span class="empty-line-text">${esc(i18n('Aucun onglet ne correspond.'))}</span></p>`;
+            if (own) body += `<section class="tp-group"><h4>${esc(i18n('🗂 Mes autres raccourcis'))}</h4><div class="tp-cards">${own}</div></section>`;
+            if (body && dlgState.filter === 'all') body += `${more(2)}${more(3)}`;
+            return `${chips}${arrange}<div class="tp-new${R.view === 'compact' ? ' is-compact' : ''}">${body}</div>`;
         }
         function openCatalog() {
             if (kiosk() || simple()) return;
-            dlgState = {filter: 'all', q: ''};
+            // 🆕 la question « ancienne ou nouvelle fenêtre » : tant que la clé est absente, 3 ouvertures au plus ; sans réponse, rien ne change
+            const R0 = rg(), key = winKey(), ask = !key && R0.asked < 3;
+            const mode = key || defaultWin(baseUsed(), R0.asked);
+            if (ask) putRg({asked: R0.asked + 1});
+            dlgState = {filter: 'all', q: '', mode, ask, arrOpen: false};
             const open = ext.openDialog; if (!open) return;
             const d = open({eyebrow: i18n('MENU'), title: i18n('＋ Ajouter un onglet'), wide: true, submitLabel: 'Fermer', onSubmit: () => true, body: `<div class="tp-cat" data-tp-cat>${bodyHtml()}</div>`,
                 onOpen: dlg => {
@@ -315,13 +413,22 @@
                     // Réglages → Menus ouvert derrière : redessiné à la fermeture, pour montrer le même ordre
                     dlg.addEventListener('close', () => { if (orderChanged && doc.getElementById('menu-order') && A()?.state?.module === 'maintenance') A().setModule('maintenance'); });
                     box.addEventListener('input', e => { if (e.target.matches('[data-tp-q]')) { dlgState.q = e.target.value; refreshDialog(); } dlg.dataset.dirty = ''; }); // tout s'applique tout de suite : rien à « enregistrer » en fermant
+                    box.addEventListener('toggle', e => { if (e.target.matches?.('[data-tp-arrange]')) dlgState.arrOpen = e.target.open; }, true);
                     box.addEventListener('change', e => { dlg.dataset.dirty = '';
+                        const t = e.target;
+                        if (t.name === 'tp-win') { setWin(t.value); dlgState.ask = false; refreshDialog(); return; }
+                        if (t.name === 'tp-sort' || t.name === 'tp-view') { putRg(t.name === 'tp-sort' ? {sort: t.value} : {view: t.value}); refreshDialog(); return; }
+                        if (t.matches('[data-tp-showhid]')) { putRg({showHidden: t.checked}); refreshDialog(); return; }
                         const o = e.target.closest('[data-tp-own]'); if (o) { setOwnShown(o.dataset.tpOwn, o.checked); refreshDialog(); return; }
                         if (e.target.closest('[data-tp-own-last]')) { setOwnLast(e.target.checked); refreshDialog(); return; }
                         const v = e.target.closest('[data-tp-vis]'); if (v) { if (!setKeyShown(v.dataset.tpVis, v.checked)) v.checked = !v.checked; refreshDialog(); return; }
                         const c = e.target.closest('[data-tp-item]'); if (!c) return; const item = CATALOG.find(x => x.k === c.dataset.tpItem); if (item) { setShown(item, c.checked); refreshDialog(); } });
                     box.addEventListener('click', e => {
                         const f = e.target.closest('[data-tp-filter]'); if (f) { dlgState.filter = f.dataset.tpFilter; return refreshDialog(); }
+                        const hb = e.target.closest('[data-tp-hide]'); if (hb) { e.preventDefault(); return setOffered(hb.dataset.tpHide, hb.classList.contains('is-hidden')); }
+                        const th = e.target.closest('[data-tp-th]'); if (th) { putRg({th: th.dataset.tpTh}); return refreshDialog(); }
+                        const fo = e.target.closest('[data-tp-fold]'); if (fo) { const k = fo.dataset.tpFold, all = CATALOG.filter(ready).map(item => ({item, st: status(item, usages())})); putRg({fold: {...rg().fold, [k]: folded(k, all) ? 0 : 1}}); return refreshDialog(); }
+                        const sw = e.target.closest('button[data-tp-win]'); if (sw) { setWin(sw.dataset.tpWin); dlgState.ask = false; return refreshDialog(); }
                         const ib = e.target.closest('[data-tp-icon]'); if (ib) { e.preventDefault(); return openIconMenu(ib); }
                         const mo = e.target.closest('[data-tp-more]'); if (mo) { addMore(mo.dataset.tpMore); return; }
                         if (e.target.closest('[data-tp-own-group]')) { const snap = snapshot(); ls.put('genealogie-menu-order', JSON.stringify(ownGrouped(menuKeys()))); A()?.applyMenuOrder?.(); paintPlus(); orderChanged = true; refreshDialog(); A()?.undoToast?.(i18n('Tes onglets sont regroupés à la fin du menu'), {undo: () => { restore(snap); refreshDialog(); }}); return; }
@@ -331,6 +438,20 @@
                     });
                 }});
             return d;
+        }
+        /** 🆕 l'ancienne ou la nouvelle fenêtre (genealogie-onglets-fenetre), avec ↶ Annuler */
+        function setWin(v, quiet = false) {
+            if (v !== 'old' && v !== 'new') return;
+            const prev = ls.raw(WIN_KEY); ls.put(WIN_KEY, v); dlgState.mode = v;
+            doc.querySelectorAll('[data-tp-settings] input[name="tp-win-set"]').forEach(x => { x.checked = x.value === v; });
+            if (!quiet) A()?.undoToast?.(v === 'new' ? i18n('La fenêtre « Ajouter un onglet » est rangée par thèmes') : i18n('La fenêtre « Ajouter un onglet » reste comme avant'), {undo: () => { ls.put(WIN_KEY, prev); dlgState.mode = winKey() || defaultWin(baseUsed(), rg().asked); doc.querySelectorAll('[data-tp-settings] input[name="tp-win-set"]').forEach(x => { x.checked = x.value === winKey(); }); refreshDialog(); }});
+        }
+        /** 👁 « Ne plus me le proposer » : l'onglet reste disponible (« Montrer aussi ceux que j'ai masqués »), ↶ Annuler */
+        function setOffered(k, on) {
+            const item = CATALOG.find(x => x.k === k); if (!item) return;
+            const prev = rg().hidden, next = on ? prev.filter(x => x !== k) : [...new Set([...prev, k])];
+            putRg({hidden: next}); refreshDialog();
+            A()?.undoToast?.(on ? i18n('« {name} » est de nouveau proposé', {name: label(item)}) : i18n('« {name} » n’est plus proposé', {name: label(item)}), {undo: () => { putRg({hidden: prev}); refreshDialog(); }});
         }
         /** la case « Mettre mes onglets à la fin du menu » (fenêtre et Réglages → Menus), avec ↶ Annuler */
         function setOwnLast(on) {
@@ -356,7 +477,8 @@
             const panel = list.closest('section') || list.parentElement;
             if (!panel.querySelector('[data-tp-settings]')) {
                 const bar = doc.createElement('div'); bar.className = 'tp-settings'; bar.dataset.tpSettings = '';
-                bar.innerHTML = `<button type="button" class="button small" data-tab-plus>${esc(i18n('＋ Ajouter un onglet…'))}</button><label class="checkbox-line"><input type="checkbox" data-tp-plus-show ${plusOn() ? 'checked' : ''}> ${esc(i18n('Montrer le ＋ au bout du menu'))}</label><label class="checkbox-line"><input type="checkbox" data-tp-own-last ${ownLast() ? 'checked' : ''}> ${esc(i18n('Mettre mes onglets à la fin du menu'))}</label>`;
+                bar.innerHTML = `<button type="button" class="button small" data-tab-plus>${esc(i18n('＋ Ajouter un onglet…'))}</button><label class="checkbox-line"><input type="checkbox" data-tp-plus-show ${plusOn() ? 'checked' : ''}> ${esc(i18n('Montrer le ＋ au bout du menu'))}</label><label class="checkbox-line"><input type="checkbox" data-tp-own-last ${ownLast() ? 'checked' : ''}> ${esc(i18n('Mettre mes onglets à la fin du menu'))}</label>`
+                    + (kiosk() ? '' : `<details class="tp-adv"><summary>${esc(i18n('⚙️ Réglages avancés'))}</summary><fieldset class="tp-ask"><legend>${esc(i18n('La fenêtre « Ajouter un onglet »'))}</legend>${WINS.map(([v, l, pc]) => `<label class="tp-radio"><input type="radio" name="tp-win-set" value="${v}" ${(winKey() || defaultWin(baseUsed(), rg().asked)) === v ? 'checked' : ''}> <span><b>${esc(i18n(l))}</b> <small class="muted">${esc(i18n(pc))}</small></span></label>`).join('')}</fieldset></details>`);
                 const h = panel.querySelector('h3'); if (h) h.before(bar); else panel.prepend(bar);
             }
             const tabs = Object.fromEntries(ownTabs().map(t => [t.id, t]));
@@ -381,6 +503,7 @@
         });
         doc.addEventListener('change', e => {
             const ol = e.target.closest?.('[data-tp-settings] [data-tp-own-last]'); if (ol) { setOwnLast(ol.checked); return; }
+            if (e.target.name === 'tp-win-set' && e.target.closest('[data-tp-settings]')) { if (!kiosk()) setWin(e.target.value); return; }
             const c = e.target.closest?.('[data-tp-plus-show]'); if (!c) return;
             const prev = ls.raw('genealogie-menu-plus');
             ls.put('genealogie-menu-plus', c.checked ? null : '0'); paintPlus();
@@ -398,7 +521,7 @@
             win.addEventListener('storage', e => { if (/^genealogie-(menu|custom-tabs|usage)/.test(e.key || '')) paintPlus(); });
         };
         if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); else setTimeout(start, 0);
-        ext.tabsPlus = {open: openCatalog, catalog: () => CATALOG.map(x => ({...x})), status, inMenu, setShown: (k, on) => { const it = CATALOG.find(x => x.k === k); if (it) setShown(it, on); }, addMore, ownGrouped, tabIdFor};
+        ext.tabsPlus = {open: openCatalog, catalog: () => CATALOG.map(x => ({...x})), status, inMenu, ready: k => { const it = CATALOG.find(x => x.k === k); return !!it && ready(it); }, setShown: (k, on) => { const it = CATALOG.find(x => x.k === k); if (it && ready(it)) setShown(it, on); }, addMore, ownGrouped, tabIdFor, setWin, win: () => dlgState.mode || winKey() || defaultWin(baseUsed(), rg().asked)};
     }
-    return {CATALOG, USAGE_ORDER, GROUPS, status, idOf, matches, mount};
+    return {CATALOG, USAGE_ORDER, GROUPS, THEMES, SORTS, WIN_KEY, RG_KEY, cleanRg, defaultWin, status, idOf, matches, mount};
 });

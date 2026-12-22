@@ -248,6 +248,7 @@
         });
         box.addEventListener('keydown', e => { const w = e.target.closest('[data-pf-seg]'); if (w && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); hi(w.dataset.pfSeg, w); } });
         let stop = false, timer = 0; box._stop = () => { stop = true; clearTimeout(timer); };
+        ext.iaEnLigne?.translate?.(box.querySelector('.pf-tr-l2'), {text, actId: tx?.get?.()?.id || 0, mediaId: tx?.get?.()?.media_id || 0, personIds: (tx?.get?.()?.data?.people || []).map(x => Number(x.person_id) || 0).filter(Boolean), onText: t => setL2(t)}); // 🤖 un choix de plus si l'IA en ligne est allumée (texte marqué « à vérifier »)
         async function run() {
             l2box.innerHTML = UI().spinner ? UI().spinner(i18n('Traduction en cours (le modèle tourne sur cet ordinateur)…')) : '…';
             let job; try { job = (await api('pfam_write', {}, {method: 'POST', body: {op: 'translate_start', text}})).result; } catch (e) { l2box.innerHTML = UI().notice ? UI().notice('error', e.message) : esc(e.message); return; }

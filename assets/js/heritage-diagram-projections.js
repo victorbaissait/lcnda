@@ -1,7 +1,7 @@
 /* LCNDA — 🧭 La projection des cartes des diagrammes, choisie dans « ⚙️ Personnaliser » (toutes les cartes géographiques de
  * Graphiques → Cartes : carte colorée, migrations, ronds, points, hexagones, cartogramme, carte qui raconte, patronymes, ADN,
  * métiers, lignées, mariages, frontières, anamorphoses…).
- *  · 52 projections rangées en 5 groupes (Monde, Pays et régions, Globe et vues, Historiques, ✨ Surprenantes), chacune avec une phrase simple :
+ *  · 102 projections rangées en 5 groupes (Monde, Pays et régions, Globe et vues, Historiques, ✨ Surprenantes), chacune avec une phrase simple :
  *    ce qu'elle garde juste (surfaces, angles, distances…) et quand la prendre. Les calculs (aller et retour, coupure à la ligne
  *    opposée au centre, face cachée du globe) sont dans heritage-diagram-cartes.js (makeProj, fitProj, projOf) ;
  *  · le centre de la carte : automatique (le milieu du cadrage), sur un lieu (« Tulle », « Tulle 45.27, 1.77 », un lieu de
@@ -27,7 +27,7 @@
     const kiosk = () => typeof document !== 'undefined' && !!document.body?.classList.contains('is-kiosk');
     const NO_PROJ = new Set(['tilegrid', 'azimuthal', 'globe']); // la carte en grille : des carrés abstraits, sans fond ni projection ; le monde vu de mon village et le globe : leur projection est la leur (heritage-diagram-plus40b.js)
     const isGeo = s => R()?.KINDS?.[s?.kind]?.group === 'Cartes' && !NO_PROJ.has(s?.kind) && !!GC()?.PROJS;
-    const KEYS = ['proj', 'projCentre', 'projLon', 'projLat', 'projPlace', 'projRot', 'projSouth', 'projPts', 'projThree', 'projTilt', 'projAlt', 'projZoom', 'projRoute', 'projWidth', 'projTo', 'projMix'];
+    const KEYS = ['proj', 'projCentre', 'projLon', 'projLat', 'projPlace', 'projRot', 'projSouth', 'projPts', 'projThree', 'projTilt', 'projAlt', 'projZoom', 'projRoute', 'projWidth', 'projTo', 'projMix', 'projShape', 'projVar', 'projWagner'];
     const fmt = v => (Math.round(v * 100) / 100).toLocaleString('fr-FR');
     const numOf = v => { if (v === '' || v == null) return NaN; const x = Number(String(v).replace(',', '.').trim()); return Number.isFinite(x) ? x : NaN; };
 
@@ -39,10 +39,11 @@
         const hint = cur ? i18n(cur[3]) : i18n('Automatique : Equal Earth pour le monde, Lambert pour un pays, une région ou l’Europe (comme avant).');
         const hintHtml = cur && G.projHintHtml ? G.projHintHtml(cur[0]) : `<small class="ui-hint">${esc(hint)}</small>`;
         const south = G.isSouth ? G.isSouth(o) : !!o.projSouth;
-        const segBtn = (v, on, label) => `<button type="button" data-prj-south="${v}" aria-pressed="${on}"${on ? ' class="is-active"' : ''}${ro}>${esc(i18n(label))}</button>`;
+        const comp = cur && cur[0] === 'usa'; // 🇺🇸 trois cartes en une : ni rotation ni Sud en haut
+        const segBtn = (v, on, label) => `<button type="button" data-prj-south="${v}" aria-pressed="${on}"${on ? ' class="is-active"' : ''}${ro || (comp ? ' disabled' : '')}>${esc(i18n(label))}</button>`;
         const orient = `<div class="h-dgp-row h-prj-orient"><span>${esc(i18n('Orientation'))}</span><span class="segmented" role="group" aria-label="${esc(i18n('Orientation'))}">${segBtn('', !south, '⬆ Nord en haut')}${segBtn('1', south, '⬇ Sud en haut')}</span></div>
             <p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n(south ? 'un autre regard sur le monde, comme certaines cartes anciennes' : 'la carte comme on a l’habitude de la lire'))} · <b class="h-prj-ko">✗</b> ${esc(i18n(south ? 'déroutant au premier coup d’œil ; les textes restent droits' : 'une habitude, pas une vérité : la Terre n’a pas de haut'))}</p>`;
-        const fixed = cur && cur[0] === 'lambert93', globe = cur && G.GLOBE.has(cur[0]);
+        const fixed = cur && (cur[0] === 'lambert93' || comp), globe = cur && G.GLOBE.has(cur[0]);
         const lon = numOf(o.projLon), lat = numOf(o.projLat), rot = numOf(o.projRot);
         const at = Number.isFinite(lon) && Number.isFinite(lat) ? i18n('Centre : {place}{lat} N, {lon} E', {place: o.projPlace ? `${o.projPlace} · ` : '', lat: fmt(lat), lon: fmt(lon)}) : '';
         return `<div class="h-prj" data-prj>
@@ -58,6 +59,7 @@
             ${cur && G.MORPH?.has(cur[0]) ? morphHtml(cur[0], o, ro) : ''}
             ${globe ? `<label class="h-dgp-row"><span>${esc(i18n('Rotation du globe'))}</span><span class="h-fdc-op"><input type="range" min="-180" max="180" step="5" data-prj-rot value="${Number.isFinite(rot) ? rot : 0}"${ro}><output>${Number.isFinite(rot) ? rot : 0}°</output></span></label>` : ''}
             ${ext.carteOutils ? ext.carteOutils.html(o, ro) : ''}
+            ${ext.villesCarte && !ro ? `<p><button type="button" class="button small secondary" data-prj-villes>🏙 ${esc(i18n('Villes affichées…'))}</button> <small class="ui-hint">${esc(i18n(ext.villesCarte.active(o.mapCities) ? 'des villes sont écrites sur cette carte' : 'aucune ville écrite pour l’instant'))}</small></p>` : ''}
             ${KEYS.some(k => o[k] !== undefined && o[k] !== '') && !ro ? `<p><button type="button" class="link-button" data-prj-reset>${esc(i18n('↺ Projection automatique'))}</button></p>` : ''}
         </div>`;
     }
@@ -66,13 +68,13 @@
     const ALTS = [[500, '500 km (très bas)'], [1500, '1 500 km'], [2500, '2 500 km'], [6000, '6 000 km'], [20000, '20 000 km (très haut)']];
     const ptsOf = o => (Array.isArray(o.projPts) ? o.projPts : []).slice(0, 3);
     function extraHtml(k, o, ro, mode) {
-        const needCtr = ['village', 'satellite', 'loximuthal', 'planet'].includes(k) && mode !== 'place' && mode !== 'values'
+        const needCtr = ['village', 'satellite', 'loximuthal', 'planet', 'retro'].includes(k) && mode !== 'place' && mode !== 'values'
             ? `<p class="ui-hint">${esc(i18n('Choisis le lieu au centre : « Centre de la carte » → « Sur un lieu ».'))}</p>` : '';
-        if (k === 'twopoint') {
-            const P = ptsOf(o), n = o.projThree ? 3 : 2;
+        if (k === 'twopoint' || k === 'trimetric') { // 📐 la trimétrique : toujours trois lieux
+            const tri = k === 'trimetric', P = ptsOf(o), n = tri || o.projThree ? 3 : 2;
             const row = i => `<div class="h-dgp-row h-prj-place"><input type="text" data-prj-pt="${i}" maxlength="80" value="${esc(P[i]?.name || '')}" placeholder="${esc(i18n(i === 0 ? 'Premier lieu : Tulle' : i === 1 ? 'Deuxième lieu : Montréal' : 'Troisième lieu : Alger'))}" aria-label="${esc(i18n('Lieu n° {n}', {n: String(i + 1)}))}"${ro}><button type="button" class="button small secondary" data-prj-ptgo="${i}"${ro}>${esc(i18n('Prendre ce lieu'))}</button></div>`;
             return `<fieldset class="h-prj-extra"><legend>${esc(i18n('Les lieux'))}</legend>${Array.from({length: n}, (_, i) => row(i)).join('')}
-                <label class="checkbox-line"><input type="checkbox" data-prj-three${o.projThree ? ' checked' : ''}${ro}> ${esc(i18n('À trois lieux (Chamberlin)'))}</label>
+                ${tri ? `<p class="ui-hint">${esc(i18n('Choisis 3 lieux de ta famille : la carte se cadre sur la région qu’ils entourent.'))}</p>` : `<label class="checkbox-line"><input type="checkbox" data-prj-three${o.projThree ? ' checked' : ''}${ro}> ${esc(i18n('À trois lieux (Chamberlin)'))}</label>`}
                 <p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n(o.projThree ? 'les distances à peu près justes depuis trois lieux' : 'les distances justes depuis les deux lieux'))} · <b class="h-prj-ko">✗</b> ${esc(i18n(o.projThree ? 'plus aucune distance tout à fait exacte' : 'un seul trajet à la fois'))}</p>
                 <p><button type="button" class="button small secondary" data-prj-fam${ro}>👪 ${esc(i18n('Mes lieux : la première naissance et le lieu le plus loin'))}</button></p>
                 <p class="ui-hint" data-prj-ptmsg role="status"></p></fieldset>`;
@@ -90,6 +92,23 @@
             return `${needCtr}<label class="h-dgp-row"><span>${esc(i18n('Grossissement du centre'))}</span><span class="h-fdc-op"><input type="range" min="5" max="200" step="5" data-prj-zoom value="${z}"${ro}><output>× ${z}</output></span></label>
                 <p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n('fort : les hameaux autour du village se lisent'))} · <b class="h-prj-ko">✗</b> ${esc(i18n('le reste du monde devient un mince anneau'))}</p>`;
         }
+        const G = GC(), V = G.PROJ_VARS?.[k];
+        if (V) { const cur = V.find(v => v[0] === String(o.projVar)) || V[0];
+            return `<fieldset class="h-prj-extra"><legend>${esc(i18n('Variante'))}</legend>${V.map(([v, l, a, b]) => `<label class="checkbox-line"><input type="radio" name="prj-var" data-prj-var value="${esc(v)}"${v === cur[0] ? ' checked' : ''}${ro}> <b>${esc(i18n(l))}</b></label><p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n(a))} · <b class="h-prj-ko">✗</b> ${esc(i18n(b))}</p>`).join('')}</fieldset>`; }
+        if (k === 'wagner') { const w = o.projWagner && typeof o.projWagner === 'object' ? o.projWagner : {};
+            return `<fieldset class="h-prj-extra"><legend>🎛 ${esc(i18n('Ta projection'))}</legend>${(G.WAGNER_PARAMS || []).map(([key, l, mn, mx, st, d]) => { const v = Number.isFinite(numOf(w[key])) ? numOf(w[key]) : d;
+                return `<label class="h-dgp-row"><span>${esc(i18n(l))}</span><span class="h-fdc-op"><input type="range" min="${mn}" max="${mx}" step="${st}" data-prj-wg="${key}" value="${v}"${ro}><output>${v}</output></span></label>`; }).join('')}
+                <p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n('du rond au rectangle, gardé avec la carte'))} · <b class="h-prj-ko">✗</b> ${esc(i18n('ni surfaces ni angles exacts, sauf réglages précis'))}</p>
+                ${Object.keys(w).length && !ro ? `<p><button type="button" class="link-button" data-prj-wgreset>${esc(i18n('↺ Réglages de départ'))}</button></p>` : ''}</fieldset>`; }
+        if (k === 'usa') return `<p class="ui-hint">${esc(i18n('Trois cartes en une (les 48 États, l’Alaska et Hawaï en encart) : on ne peut ni la faire tourner ni mettre le Sud en haut.'))}</p>`;
+        if (k === 'bottomley') { // 💗 la forme du cœur (geoBottomley : fraction)
+            const z = Number.isFinite(numOf(o.projShape)) ? numOf(o.projShape) : 50;
+            return `<label class="h-dgp-row"><span>${esc(i18n('Forme du cœur'))}</span><span class="h-fdc-op"><input type="range" min="5" max="100" step="5" data-prj-shape value="${z}"${ro}><output>${z} %</output></span></label>
+                <p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n('faible : un cœur bien marqué ; fort : presque une sinusoïdale'))} · <b class="h-prj-ko">✗</b> ${esc(i18n('les bords se déforment davantage avec un cœur marqué'))}</p>`;
+        }
+        if (k === 'retro') return `${needCtr}<p class="ui-hint">${esc(i18n('Cette projection se replie sur elle-même au-delà d’un quart de tour de Terre : seule la moitié lisible, autour du lieu choisi, est dessinée.'))}</p>`;
+        if (k === 'cube') return `<p><button type="button" class="button small secondary" data-prj-planche>🖨 ${esc(i18n('Planche à découper'))}</button></p>
+                <p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n('le dé à imprimer, découper, plier et coller, avec ses languettes'))} · <b class="h-prj-ko">✗</b> ${esc(i18n('il faut des ciseaux et de la colle'))}</p>`;
         if (k === 'ribbon') {
             const R = Array.isArray(o.projRoute) ? o.projRoute.slice(0, 30) : [], w = Number.isFinite(numOf(o.projWidth)) ? numOf(o.projWidth) : 300;
             const list = R.length ? `<ol class="h-prj-route">${R.map((p, i) => `<li>${esc(p?.name || '')}${ro ? '' : ` <button type="button" class="link-button" data-prj-rdel="${i}" aria-label="${esc(i18n('Retirer {place} du trajet', {place: String(p?.name || '')}))}">✕</button>`}</li>`).join('')}</ol>`
@@ -185,6 +204,9 @@
             if (t.matches('[data-prj-three]')) return edit(o => { o.projThree = t.checked ? 1 : ''; }, i18n(t.checked ? 'À trois lieux (Chamberlin)' : 'À deux lieux'));
             if (t.matches('[data-prj-alt]')) return edit(o => { o.projAlt = Math.max(200, Math.min(60000, Number(t.value) || 2500)); });
             if (t.matches('[data-prj-tilt]')) return edit(o => { const v = numOf(t.value); o.projTilt = Number.isFinite(v) ? Math.max(0, Math.min(60, v)) : ''; });
+            if (t.matches('[data-prj-var]')) return edit(o => { o.projVar = t.value; }, i18n('Variante choisie'));
+            if (t.matches('[data-prj-wg]')) return edit(o => { const v = numOf(t.value), w = {...(o.projWagner && typeof o.projWagner === 'object' ? o.projWagner : {})}; if (Number.isFinite(v)) w[t.dataset.prjWg] = v; o.projWagner = w; });
+            if (t.matches('[data-prj-shape]')) return edit(o => { const v = numOf(t.value); o.projShape = Number.isFinite(v) ? Math.max(5, Math.min(100, v)) : ''; });
             if (t.matches('[data-prj-zoom]')) return edit(o => { const v = numOf(t.value); o.projZoom = Number.isFinite(v) ? Math.max(2, Math.min(400, v)) : ''; });
             if (t.matches('[data-prj-to]')) { if (t.value) GC().loadD3Proj?.().catch(() => {}); return edit(o => { o.projTo = t.value; if (!t.value) o.projMix = ''; else if (!Number.isFinite(numOf(o.projMix))) o.projMix = 50; }, i18n(t.value ? 'Projection d’arrivée choisie' : 'Plus de passage d’une projection à l’autre')); }
             if (t.matches('[data-prj-mix]')) return edit(o => { const v = numOf(t.value); o.projMix = Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : ''; });
@@ -236,6 +258,8 @@
             A()?.undoToast?.(i18n('Passage montré'), {undo: () => { const o = api.spec().o = api.spec().o || {}; if (before === undefined) delete o.projMix; else o.projMix = before; api.changed(); }});
         };
         el.addEventListener('input', e => { const t = e.target; if (t.matches?.('[data-prj-mix]')) { const out = t.parentElement?.querySelector('output'); if (out) out.textContent = `${t.value} %`; } }, sig);
+        el.addEventListener('input', e => { const t = e.target; if (t.matches?.('[data-prj-wg]')) { const out = t.parentElement?.querySelector('output'); if (out) out.textContent = t.value; } }, sig);
+        el.addEventListener('input', e => { const t = e.target; if (t.matches?.('[data-prj-shape]')) { const out = t.parentElement?.querySelector('output'); if (out) out.textContent = `${t.value} %`; } }, sig);
         el.addEventListener('input', e => { const t = e.target; if (t.matches?.('[data-prj-width]')) { const out = t.parentElement?.querySelector('output'); if (out) out.textContent = `${t.value} km`; } }, sig);
         el.addEventListener('input', e => { const t = e.target; if (t.matches?.('[data-prj-tilt], [data-prj-zoom]')) { const out = t.parentElement?.querySelector('output'); if (out) out.textContent = t.matches('[data-prj-zoom]') ? `× ${t.value}` : `${t.value}°`; } }, sig);
         el.addEventListener('input', e => { const t = e.target; if (t.matches?.('[data-prj-rot]')) { const out = t.parentElement?.querySelector('output'); if (out) out.textContent = `${t.value}°`; } }, sig);
@@ -245,6 +269,9 @@
             const pg = e.target.closest?.('[data-prj-ptgo]'); if (pg) return takePt(Number(pg.dataset.prjPtgo) || 0);
             if (e.target.closest?.('[data-prj-fam]')) return famPts();
             if (e.target.closest?.('[data-prj-play]')) return play();
+            if (e.target.closest?.('[data-prj-villes]')) return ext.villesCarte?.openDiagram?.({spec: api.spec, changed: api.changed}, (() => { const m = (el.closest?.('dialog') || document).querySelector('[data-geo-map]'); return m ? m.parentElement : null; })());
+            if (e.target.closest?.('[data-prj-wgreset]')) return edit(o => { delete o.projWagner; }, i18n('Réglages de départ'));
+            if (e.target.closest?.('[data-prj-planche]')) { const o = api.spec()?.o || {}; return planche(Number.isFinite(numOf(o.projLon)) && o.projCentre ? numOf(o.projLon) : 0).catch(err => A()?.toast?.('⚠ ' + (err?.message || err), 'error')); }
             if (e.target.closest?.('[data-prj-raddgo]')) return addStep();
             if (e.target.closest?.('[data-prj-life]')) return lifePts();
             if (e.target.closest?.('[data-prj-rclear]')) return edit(o => { delete o.projRoute; }, i18n('Trajet vidé'));
@@ -253,10 +280,47 @@
             if (e.target.closest?.('[data-prj-reset]')) return edit(o => { KEYS.forEach(k => delete o[k]); }, i18n('Projection remise en automatique'));
         }, sig);
     }
+    /** 🖨 🎲 la planche à découper du dé : le monde (contours de l'app, monde-110m) sur le patron du dé, les traits de coupe pleins, les plis
+     *  en pointillés, une languette de collage sur un bord de chaque paire (calculées par cubeNet, heritage-projections-surprenantes.js) */
+    async function planche(lon0 = 0, opts = {}) {
+        const G = GC(); if (!G) return null;
+        if (!G.d3Ready?.()) await G.loadD3Proj();
+        const S = ext.projSurprenantes, RAD = Math.PI / 180, P = S.make('cube', lon0 * RAD, 0), net = S.cubeNet(lon0 * RAD);
+        let world = G.loaded?.('monde-110m'); if (!world) { try { world = await G.load('monde-110m'); } catch (_) { world = null; } }
+        const side = Math.hypot(net.faces[0][1][0] - net.faces[0][0][0], net.faces[0][1][1] - net.faces[0][0][1]), tabH = side * .16, tabIn = side * .14;
+        const tabs = [];
+        net.edges.filter(e => e.tab).forEach(e => { const F = net.faces[e.fi], c = [F.reduce((t, q) => t + q[0], 0) / 4, F.reduce((t, q) => t + q[1], 0) / 4];
+            const dx = e.b[0] - e.a[0], dy = e.b[1] - e.a[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L; let nx = -uy, ny = ux;
+            const mx = (e.a[0] + e.b[0]) / 2, my = (e.a[1] + e.b[1]) / 2; if ((mx - c[0]) * nx + (my - c[1]) * ny < 0) { nx = -nx; ny = -ny; }
+            tabs.push([e.a, [e.a[0] + ux * tabIn + nx * tabH, e.a[1] + uy * tabIn + ny * tabH], [e.b[0] - ux * tabIn + nx * tabH, e.b[1] - uy * tabIn + ny * tabH], e.b]); });
+        const all = net.faces.flat().concat(tabs.flat()), x0 = Math.min(...all.map(q => q[0])), x1 = Math.max(...all.map(q => q[0])), y0 = Math.min(...all.map(q => q[1])), y1 = Math.max(...all.map(q => q[1]));
+        const W = 1000, k = W / (x1 - x0), H = Math.round((y1 - y0) * k), X = x => ((x - x0) * k).toFixed(1), Y = y => ((y1 - y) * k).toFixed(1);
+        const poly = pts => 'M' + pts.map(q => `${X(q[0])} ${Y(q[1])}`).join('L') + 'Z';
+        const pieces = a => { let d = ''; for (let i = 0; i + 1 < a.length; i += 2) d += (i ? 'L' : 'M') + X(a[i]) + ' ' + Y(a[i + 1]); return d + 'Z'; };
+        let land = ''; (world?.zones || []).forEach(z => (z.polys || []).forEach(pl => { const r = pl[0]; if (r) P.cut(Float64Array.from(r)).forEach(a => { land += pieces(a); }); }));
+        let grat = ''; for (let lo = -180; lo < 180; lo += 30) { const a = []; for (let la = -90; la <= 90; la += 2) a.push(lo, la); P.cutLine(a).forEach(b => { let d = ''; for (let i = 0; i + 1 < b.length; i += 2) d += (i ? 'L' : 'M') + X(b[i]) + ' ' + Y(b[i + 1]); grat += d; }); }
+        for (let la = -60; la <= 60; la += 30) { const a = []; for (let lo = -180; lo <= 180; lo += 2) a.push(lo, la); P.cutLine(a).forEach(b => { let d = ''; for (let i = 0; i + 1 < b.length; i += 2) d += (i ? 'L' : 'M') + X(b[i]) + ' ' + Y(b[i + 1]); grat += d; }); }
+        const seg = (a, b) => `M${X(a[0])} ${Y(a[1])}L${X(b[0])} ${Y(b[1])}`;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 ${W + 40} ${H + 40}" width="100%" data-planche-de="1" role="img" aria-label="${esc(i18n('Le monde sur un dé : planche à découper'))}">
+            ${tabs.map(t => `<path d="${poly(t)}" fill="#eeeeee" stroke="#111" stroke-width="1.2" data-languette="1"/>`).join('')}
+            ${net.faces.map(F => `<path d="${poly(F)}" fill="#d6e9f8"/>`).join('')}
+            <path d="${land}" fill="#c9b98f" stroke="#6b5a2e" stroke-width=".5"/>
+            <path d="${grat}" fill="none" stroke="#5b7fa6" stroke-width=".4" opacity=".6"/>
+            <path d="${net.edges.filter(e => e.fold).map(e => seg(e.a, e.b)).join('')}" stroke="#111" stroke-width="1" stroke-dasharray="6 4" fill="none" data-pli="1"/>
+            <path d="${net.edges.filter(e => !e.fold && !e.tab).map(e => seg(e.a, e.b)).join('')}" stroke="#111" stroke-width="1.6" fill="none" data-coupe="1"/>
+            </svg>`;
+        if (opts.svgOnly) return svg;
+        const help = i18n('✂ Découpe sur les traits pleins (autour des languettes grises aussi), plie sur les pointillés, puis colle chaque languette sous le bord qui la rejoint.');
+        const doc = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(i18n('Le monde sur un dé'))}</title><style>@page{size:A4 landscape;margin:10mm}body{font:12pt system-ui,sans-serif;margin:0}svg{max-height:170mm}</style></head><body><h1 style="font-size:16pt;margin:0 0 4mm">🎲 ${esc(i18n('Le monde sur un dé'))}</h1><p style="margin:0 0 4mm">${esc(help)}</p>${svg}</body></html>`;
+        const UI = root.LCNDA_UI;
+        if (UI?.openPrintDialog) UI.openPrintDialog({title: i18n('Le monde sur un dé'), icon: '🖨', key: 'planche-de', html: doc, photos: false, orientation: 'landscape'});
+        else A()?.toast?.(i18n('La fenêtre « Imprimer » n’est pas chargée.'), 'error');
+        return svg;
+    }
     (ext.diagramPersoExtra = ext.diagramPersoExtra || []).push({
         id: 'projection', title: `🧭 ${esc(i18n('Projection'))}`, when: isGeo,
         hint: esc(i18n('La façon d’aplatir la Terre sur la carte : surfaces justes, angles justes, distances justes depuis un lieu, globe vu de l’espace, cartes anciennes… Avec son centre et, pour un globe, sa rotation. Gardée avec ce diagramme, et dans ses exports.')),
         html, bind,
     });
-    ext.diagramProjections = {isGeo, NO_PROJ, KEYS, findPlace};
+    ext.diagramProjections = {isGeo, NO_PROJ, KEYS, findPlace, planche};
 })();

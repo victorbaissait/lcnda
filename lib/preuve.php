@@ -14,7 +14,8 @@ declare(strict_types=1);
  * Un dossier (proof_cases) : sujet (parent, couple, date, lieu, même personne, autre), personne, autre personne, événement,
  * question, conclusion écrite, certitude (proved prouvé · probable · possible · refuted réfuté · tocheck à vérifier).
  * Ses lignes (proof_items) : indices POUR et CONTRE (texte, source ou citation, sorte direct / indirect / négatif,
- * qualité originale / dérivée / auteur), recherches faites (dépouillement du Journal), conflits et leur résolution.
+ * qualité originale / dérivée / auteur, 🗣 information primaire / secondaire / indéterminée = le déclarant était-il témoin ?
+ * Colonne proof_items.information ajoutée paresseusement au premier enregistrement ; absente ou vide = « pas encore dit »), recherches faites (dépouillement du Journal), conflits et leur résolution.
  * Supprimer = mis de côté (deleted_at), « ↶ Annuler » le remet ; ménage après 30 jours.
  *
  * Solidité d'un lien parent → enfant : le dossier « parent » prime (sauf « à vérifier »), puis le choix à la main
@@ -32,6 +33,7 @@ const PREUVE_CERTAINTY = ['tocheck', 'proved', 'probable', 'possible', 'refuted'
 const PREUVE_ITEM_KINDS = ['for', 'against', 'research', 'conflict'];
 const PREUVE_EVIDENCE = ['', 'direct', 'indirect', 'negative'];
 const PREUVE_QUALITY = ['', 'original', 'derived', 'authored'];
+const PREUVE_INFORMATION = ['', 'primary', 'secondary', 'unknown']; // 🗣 mêmes mots que le champ « ⚖️ qualité de la preuve » (lib/champs_plus_a.php) ; qui savait quoi : témoin direct, ouï-dire, on ne sait pas
 const SOLIDITE_LEVELS = ['proved', 'probable', 'supposed', 'unsourced', 'refuted'];
 const PREUVE_MAX_ITEMS = 200;
 
@@ -179,7 +181,7 @@ function preuve_item_view(PDO $pdo, array $r): array
         $ref = preuve_ref_more($pdo, $kind, $rid);
     }
     return ['id' => (int) $r['id'], 'kind' => (string) $r['kind'], 'text' => (string) $r['text'], 'ref_kind' => $ref ? $kind : '', 'ref_id' => $ref ? $rid : 0, 'ref' => $ref,
-        'evidence' => (string) $r['evidence'], 'quality' => (string) $r['quality'], 'resolution' => (string) $r['resolution'], 'position' => (int) $r['position'],
+        'evidence' => (string) $r['evidence'], 'quality' => (string) $r['quality'], 'information' => (string) ($r['information'] ?? ''), 'resolution' => (string) $r['resolution'], 'position' => (int) $r['position'],
         'created_at' => (string) $r['created_at'], 'updated_at' => (string) $r['updated_at']];
 }
 
@@ -372,24 +374,27 @@ function preuve_save_item(PDO $pdo, array $d): array
     if (!preuve_ref_ok($pdo, $refKind, $refId)) { throw new LcndaBadInput('La source ou la citation choisie n’existe plus.'); }
     $evidence = in_array(($d['evidence'] ?? ($old['evidence'] ?? '')), PREUVE_EVIDENCE, true) ? (string) ($d['evidence'] ?? $old['evidence'] ?? '') : '';
     $quality = in_array(($d['quality'] ?? ($old['quality'] ?? '')), PREUVE_QUALITY, true) ? (string) ($d['quality'] ?? $old['quality'] ?? '') : '';
+    $information = in_array(($d['information'] ?? ($old['information'] ?? '')), PREUVE_INFORMATION, true) ? (string) ($d['information'] ?? $old['information'] ?? '') : '';
     $resolution = array_key_exists('resolution', $d) ? preuve_text($d['resolution'], 4000) : (string) ($old['resolution'] ?? '');
     if ($text === '' && !$refId) { throw new LcndaBadInput($kind === 'research' ? 'Écris ce qui a été cherché, ou choisis un dépouillement du Journal.' : ($kind === 'conflict' ? 'Écris le désaccord entre les sources.' : 'Écris l’indice, ou choisis sa source.')); }
-    if (!in_array($kind, ['for', 'against'], true)) { $evidence = ''; $quality = $kind === 'research' ? '' : $quality; }
+    if (!in_array($kind, ['for', 'against'], true)) { $evidence = ''; $information = ''; $quality = $kind === 'research' ? '' : $quality; }
     if ($kind !== 'conflict') { $resolution = ''; }
+    preuve_information_col($pdo); // 🗣 colonne créée ici seulement (chemin POST), jamais en lecture
     if ($old) {
-        $pdo->prepare('UPDATE proof_items SET kind=?, text=?, ref_kind=?, ref_id=?, evidence=?, quality=?, resolution=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')
-            ->execute([$kind, $text, $refKind, $refId, $evidence, $quality, $resolution, $id]);
+        $pdo->prepare('UPDATE proof_items SET kind=?, text=?, ref_kind=?, ref_id=?, evidence=?, quality=?, information=?, resolution=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')
+            ->execute([$kind, $text, $refKind, $refId, $evidence, $quality, $information, $resolution, $id]);
     } else {
         $n = (int) $pdo->query("SELECT count(*) FROM proof_items WHERE deleted_at='' AND case_id=" . (int) $c['id'])->fetchColumn();
         if ($n >= PREUVE_MAX_ITEMS) { throw new RuntimeException(i18n_t('Ce dossier a déjà {n} lignes : ouvre-en un autre.', ['n' => PREUVE_MAX_ITEMS])); }
         $pos = (int) $pdo->query('SELECT COALESCE(max(position),0)+1 FROM proof_items WHERE case_id=' . (int) $c['id'])->fetchColumn();
-        $pdo->prepare('INSERT INTO proof_items(case_id, kind, text, ref_kind, ref_id, evidence, quality, resolution, position) VALUES(?,?,?,?,?,?,?,?,?)')
-            ->execute([(int) $c['id'], $kind, $text, $refKind, $refId, $evidence, $quality, $resolution, $pos]);
+        $pdo->prepare('INSERT INTO proof_items(case_id, kind, text, ref_kind, ref_id, evidence, quality, information, resolution, position) VALUES(?,?,?,?,?,?,?,?,?,?)')
+            ->execute([(int) $c['id'], $kind, $text, $refKind, $refId, $evidence, $quality, $information, $resolution, $pos]);
         $id = (int) $pdo->lastInsertId();
     }
     $pdo->prepare('UPDATE proof_cases SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([(int) $c['id']]);
     $s = $pdo->prepare('SELECT * FROM proof_items WHERE id=?'); $s->execute([$id]);
-    $prev = $old ? array_intersect_key($old, array_flip(['kind', 'text', 'ref_kind', 'ref_id', 'evidence', 'quality', 'resolution'])) : null;
+    $prev = $old ? array_intersect_key($old, array_flip(['kind', 'text', 'ref_kind', 'ref_id', 'evidence', 'quality', 'information', 'resolution'])) : null;
+    if ($prev !== null && !isset($prev['information'])) { $prev['information'] = ''; } // ↶ Annuler : un ancien indice revient à « pas encore dit »
     return ['item' => preuve_item_view($pdo, $s->fetch(PDO::FETCH_ASSOC)), 'prev' => $prev, 'created' => !$old];
 }
 
@@ -595,6 +600,27 @@ function solidite_compute(PDO $pdo): array
         if ($rel !== '' && $rel !== 'biological') { $out[$key][] = $rel; }
     }
     return ['links' => $out, 'counts' => $counts];
+}
+
+/** 🗣 proof_items.information (primaire / secondaire / indéterminée) : ajoutée au premier enregistrement d'une ligne (POST seulement). */
+function preuve_information_col(PDO $pdo): void
+{
+    $cols = array_column($pdo->query('PRAGMA table_info(proof_items)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    if (!in_array('information', $cols, true)) { $pdo->exec("ALTER TABLE proof_items ADD COLUMN information TEXT NOT NULL DEFAULT ''"); }
+}
+
+/**
+ * ⚖️ Le poids d'un indice sur 3, des trois axes de la méthode : qualité de la source (originale > dérivée > auteur),
+ * information (primaire = le déclarant était témoin > secondaire = il le tenait d'un autre), sorte d'indice (direct > indirect).
+ * Rien de dit = neutre : les dossiers d'avant gardent leur poids.
+ */
+function preuve_item_weight(array $it): int
+{
+    $w = ['original' => 3, 'derived' => 2, 'authored' => 1][$it['quality'] ?? ''] ?? (($it['evidence'] ?? '') === 'direct' ? 3 : 2);
+    $info = (string) ($it['information'] ?? '');
+    if ($info === 'secondary') { $w--; }
+    if ($info === 'primary' && ($it['quality'] ?? '') === '' && ($it['evidence'] ?? '') !== 'direct') { $w++; }
+    return max(1, min(3, $w));
 }
 
 function preuve_has_col(PDO $pdo, string $table, string $col): bool

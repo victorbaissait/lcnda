@@ -11,7 +11,8 @@ declare(strict_types=1);
 
 // Propres à cet ordinateur : jamais rangés dans la base (verrou d'une sauvegarde en cours, état de navigation).
 // genealogie-artist-keys : jetons personnels (Discogs, TMDb) de cet ordinateur, jamais dans la base (ni dans une sauvegarde).
-const APP_SETTINGS_LOCAL_ONLY = ['genealogie-auto-backup-lock', 'genealogie-baissait-ui-v2', 'genealogie-last-route', 'genealogie-artist-keys', 'genealogie-jeux-palmares', 'genealogie-jeux-plateau-records']; // 🏆 le palmarès des joueurs (heritage-idees36-c2.js) et les records des jeux (app-jeu-plateau.js) : sur cet ordinateur seulement
+// genealogie-lot9-cles : les clés Europeana et xeno-canto de « Sons et enfance », pareil (elles passent maintenant dans 🔑 Mes clés, chiffrées : lib/mes_cles.php).
+const APP_SETTINGS_LOCAL_ONLY = ['genealogie-auto-backup-lock', 'genealogie-baissait-ui-v2', 'genealogie-last-route', 'genealogie-artist-keys', 'genealogie-lot9-cles', 'genealogie-jeux-palmares', 'genealogie-jeux-plateau-records']; // 🏆 le palmarès des joueurs (heritage-idees36-c2.js) et les records des jeux (app-jeu-plateau.js) : sur cet ordinateur seulement
 
 /** Réglages de l'interface : des clés « genealogie-… », valeur texte (JSON) de 2 Mo au plus ; et les réglages de chaque liste
  *  (tri, Liste | Fiches, filtres, colonnes : « lcnda-sort|view|listbar:… », « lcnda-ld:… », la même règle que LIST_KEY dans app.js). */
@@ -43,6 +44,8 @@ function save_app_settings(PDO $pdo, array $data): never
     foreach ($remove as $key) {
         if (is_string($key) && app_setting_key_allowed($key)) { $delete->execute([$key]); $saved++; }
     }
+    // 🔑 des clés copiées ici par une ancienne version (avant qu’elles soient « propres à cet ordinateur ») : effacées, à chaque envoi (sans effet si rien)
+    $pdo->exec("DELETE FROM app_settings WHERE key IN ('genealogie-artist-keys', 'genealogie-lot9-cles')");
     $pdo->commit();
     json_response(['ok' => true, 'saved' => $saved]);
 }

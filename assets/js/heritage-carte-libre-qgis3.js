@@ -706,16 +706,16 @@
         ['laea', 'Surfaces justes (Europe)', 'des surfaces comparables', 'les formes s’étirent sur les bords'], ['equalearth', 'Surfaces justes (monde entier)', 'un planisphère honnête', 'les pays du bord penchent'], ['ortho', 'Globe vu de l’espace', 'beau pour situer un pays', 'on ne voit qu’une moitié de la Terre']];
     /** ✨ les projections surprenantes (celles des cartes des diagrammes, chargées à la demande) : [clé, nom, ✓, ✗] */
     const surprenantes = () => { const G = ext.diagramCartes; if (!G?.PROJS || !G.D3P) return [];
-        return G.PROJS.filter(x => G.D3P.has(x[0])).map(x => { const m = /^✓\s*(.*?)\s*·\s*✗\s*(.*)$/.exec(String(x[3] || '')); return [x[0], x[1], m ? m[1] : '', m ? m[2] : '']; }); };
+        return G.PROJS.filter(x => G.D3P.has(x[0])).map(x => { const m = /^✓\s*(.*?)\s*·\s*✗\s*(.*)$/.exec(String(x[3] || '')); return [x[0], x[1], m ? m[1] : '', m ? m[2] : '', x[2]]; }); };
     const allProjs = () => PROJS.concat(surprenantes());
     /** celles qui se posent sur un lieu (le centre se choisit ici) : le globe, ✨ le village à la loupe, la vue de satellite, la loxodromique */
-    const CENTRED = new Set(['ortho', 'village', 'satellite', 'loximuthal', 'planet', 'ribbon', 'twopoint']);
+    const CENTRED = new Set(['ortho', 'village', 'satellite', 'loximuthal', 'planet', 'ribbon', 'twopoint', 'retro', 'trimetric']);
     function openProj(tool) {
         if (roStop(tool)) return null;
         const s0 = tool.spec(), cur = parseProj(s0.view.projection), curK = WEB.has(cur.kind) ? 'auto' : cur.kind, sur = surprenantes();
         const radio = ([k, l, p, m]) => `<label class="q3-opt"><input type="radio" name="pj" value="${k}"${k === curK ? ' checked' : ''}><b>${esc(T(l))}</b>${pc(p, m)}</label>`;
         const body = `<fieldset class="q3-opts"><legend>${esc(T('Projection'))}</legend>${PROJS.map(radio).join('')}</fieldset>
-            ${sur.length ? `<fieldset class="q3-opts"><legend>${esc(T('✨ Surprenantes'))}</legend>${sur.map(radio).join('')}</fieldset>` : ''}
+            ${(ext.diagramCartes?.PROJ_GROUPS || ['✨ Surprenantes']).map((g, gi, all) => { const l = sur.filter(x => (all.length > 1 ? x[4] === gi : true)); return l.length ? `<fieldset class="q3-opts"><legend>${esc(T(g))}</legend>${l.map(radio).join('')}</fieldset>` : ''; }).join('')}
             <fieldset class="q3-opts"><legend>${esc(T('Orientation'))}</legend><label class="q3-opt"><input type="radio" name="pjs" value=""${cur.south ? '' : ' checked'}><b>${esc(T('⬆ Nord en haut'))}</b>${pc('la carte comme on a l’habitude de la lire', 'une habitude, pas une vérité : la Terre n’a pas de haut')}</label>
             <label class="q3-opt"><input type="radio" name="pjs" value="1"${cur.south ? ' checked' : ''}><b>${esc(T('⬇ Sud en haut'))}</b>${pc('un autre regard sur le monde, comme certaines cartes anciennes', 'déroutant au premier coup d’œil ; les textes restent droits')}</label></fieldset>
             <div class="clo-row" data-q3-ortho${CENTRED.has(curK) ? '' : ' hidden'}><label>${esc(T('Centre du globe'))} <input type="text" name="ctr" list="q3-places2" autocomplete="off" value="${CENTRED.has(cur.kind) && Number.isFinite(cur.lat) ? esc(`${cur.lat}, ${cur.lon}`) : ''}" placeholder="${esc(T('Un lieu, « centre » ou « 45,83, 1,26 »'))}"></label><datalist id="q3-places2"></datalist></div>

@@ -141,6 +141,26 @@ dialog.modal.sw-dlg.is-full { width: 100vw; height: 100vh; max-height: 100vh; ma
 .dw-kind .dw-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
 .dw-count { gap: 6px; }
 .dw-count input { width: 100%; }
+/* 🪟 les widgets du tableau de bord posés sur le bureau, ⚙️ réglages avancés */
+.dw-h { margin: 14px 0 6px; font-size: 15px; }
+.dw-dashes { display: grid; gap: 8px; }
+.dw-dash { border: 2px solid var(--line-color, #d9dce2); padding: 9px 11px; display: grid; gap: 4px; background: var(--card-bg, #fff); }
+.dw-dash.is-open { border-color: var(--blue-bright, #055dff); box-shadow: 3px 3px 0 var(--blue-bright, #055dff); }
+.dw-dash > b { overflow-wrap: anywhere; }
+.dw-dash > small { color: var(--muted, #6b7280); }
+.dw-dash .dw-acts, .dw-adv .dw-acts, [data-dw-dashbox] > .dw-acts, .dw-pick { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 6px; }
+.dw-size select { max-width: 100%; }
+.dw-pick select { max-width: min(100%, 320px); }
+.dw-adv { margin-top: 14px; }
+.dw-adv > summary { cursor: pointer; font-weight: 800; padding: 6px 0; }
+.dw-field { display: grid; gap: 6px; margin: 10px 0 0; border: 0; padding: 0; min-width: 0; }
+.dw-field legend { font-weight: 700; padding: 0; margin-bottom: 4px; }
+.dw-field input[type="range"] { width: min(100%, 320px); }
+.dw-opt { display: flex; gap: 8px; align-items: flex-start; border: 2px solid var(--line-color, #d9dce2); padding: 7px 9px; cursor: pointer; }
+.dw-opt:has(input:checked) { border-color: var(--blue-bright, #055dff); }
+.dw-opt input { margin-top: 3px; flex: none; }
+.dw-opt span { display: grid; min-width: 0; }
+.dw-opt small { color: var(--muted, #6b7280); font-size: 12.5px; }
 @media (max-width: 1100px) {
     .sw-panel { width: 250px; }
 }

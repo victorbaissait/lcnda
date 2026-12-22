@@ -5,6 +5,7 @@
  *   window.LCNDA_EXT.userTiles = {list, add, remove, check, open} */
 (() => {
     'use strict';
+    // 🔑 une adresse avec une clé reste refusée ici ; le mode avancé « 🔑 Mes clés » (heritage-mes-cles.js) la garde chiffrée
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {}, A = () => window.LCNDA_APP;
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -17,7 +18,7 @@
         if (!/^https:\/\/[^\s/]+\.[^\s/]+\//i.test(u)) return T('L’adresse doit commencer par https:// et viser un site.');
         if (!/\{z\}/.test(u) || !/\{x\}/.test(u) || !/\{-?y\}/.test(u)) return T('Il manque {z}, {x} ou {y} dans l’adresse.');
         if (/[{](?!z\}|x\}|-?y\}|s\})/.test(u)) return T('Seuls {z}, {x}, {y}, {-y} et {s} sont compris.');
-        if (/[?&](api_?key|key|access_token|token)=/i.test(u)) return T('Cette adresse contient une clé : l’app n’en garde pas (elle se lirait en clair). Choisis un fond sans clé.');
+        if (/[?&](api_?key|key|access_token|token)=/i.test(u)) return T('Cette adresse contient une clé : l’app n’en garde pas (elle se lirait en clair). Choisis un fond sans clé, ou « ⚙️ Réglages avancés ▸ » → « 🔑 Ajouter un fond avec ma clé ».');
         return '';
     }
     function add({label, url, sub = ''}) {
@@ -38,6 +39,7 @@
                 <label class="span-2">${esc(T('Adresse des tuiles'))}<input data-uft-url maxlength="500" placeholder="https://tile.exemple.org/{z}/{x}/{y}.png"></label>
                 <label>${esc(T('Sous-domaines {s} (facultatif)'))}<input data-uft-sub maxlength="8" placeholder="abc"></label></div>
                 <div class="uft-prev"><span data-uft-msg class="muted"></span><img data-uft-img alt="" hidden></div>
+                ${ext.mesCles && !document.body.classList.contains('is-kiosk') && !window.LCNDA_GUEST ? `<details class="uft-adv"><summary>⚙️ ${esc(T('Réglages avancés'))} ▸</summary><p class="muted">${esc(T('Pour un fond qui demande une clé (achetée ou gratuite) : la clé est gardée chiffrée et ne part que vers son fournisseur, par l’app.'))}</p><p class="ui-hint">${esc(T('✓ satellite, relief… de ton fournisseur · ✗ une carte exportée reprend un fond libre'))}</p><button type="button" class="button small secondary" data-mes-cles-open="">🔑 ${esc(T('Ajouter un fond avec ma clé'))}</button></details>` : ''}
                 <div class="modal-actions"><button type="button" class="button secondary" data-uft-try>👁 ${esc(T('Essayer'))}</button><span class="spacer"></span><button type="button" class="button secondary" data-uft-x>${esc(T('Fermer'))}</button><button type="button" class="button" data-uft-add>＋ ${esc(T('Ajouter'))}</button></div></form>`;
         };
         paint(); dg.showModal();

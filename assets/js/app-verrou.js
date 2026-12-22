@@ -241,6 +241,7 @@
         map_layers: 'Carte en couches', // 🗂 heritage-diagram-couches.js
         map_nearestmap: 'Carte « Le plus proche de… »', // 🗺 heritage-diagram-plus-proche.js
         map_splitlines: 'Les lignes de partage', map_alphamap: 'Chiffre et confiance', map_shiftmap: 'Les glissements', // 🗺️ vague 11 (heritage-diagram-cartes-plus11.js)
+        map_sidesline: 'La frontière entre les deux côtés', map_halfcircle: 'Le cercle de la moitié', map_humanline: 'Où vit l’humanité', // 🗺️ vague 12 (heritage-diagram-cartes-plus12.js)
         map_voyagemap: 'Carte de voyage', // 🧭 heritage-diagram-voyage.js
         succ_move: 'Dossier déplacé vers une autre généalogie', succ_journal_csv: 'Journal du dossier (CSV)', succ_pdf: 'Tableau, arbre ou parts imprimés',
         // ⚖️ outils de plus (lib/successoral_plus2.php)

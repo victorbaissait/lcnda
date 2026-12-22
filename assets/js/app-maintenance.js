@@ -386,6 +386,7 @@
         $('#workspace').innerHTML=`<section class="page">${window.LCNDA_UI.pageHeader({title:i18n(`Modifications`),help:`Les modifications effectuées depuis ce site sont enregistrées ici.`})}<div class="change-filter-bar"><button class="button small${activeFilter==='all'?' is-active':''}" data-change-filter="all">Tous</button>${allActions.map(action=>`<button class="button small${activeFilter===action?' is-active':''}" data-change-filter="${escapeHtml(action)}">${escapeHtml(action)}</button>`).join('')}</div><div class="change-timeline" id="change-list"></div></section>`;
         renderList();
         bindTableLinks();
+        window.LCNDA_EXT?.journalPeriode?.mount?.($('#workspace .page')); // 🗓 Ce qui a changé entre deux dates (heritage-journal-periode.js)
         $$('[data-change-filter]').forEach(btn=>btn.addEventListener('click',()=>{
             activeFilter=btn.dataset.changeFilter;changeShown=50;
             state.changesFilter=activeFilter;

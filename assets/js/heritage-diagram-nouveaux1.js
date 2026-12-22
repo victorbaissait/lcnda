@@ -147,7 +147,7 @@
         const o = spec.o || {}, top = o.gens === 'g4' ? -2 : -1;
         const all = new Map();
         rows(spec).slice(0, 4000).forEach((r, i) => { const id = str(r.id, 60) || String(i + 1); if (all.has(id)) return;
-            all.set(id, {id, name: str(r.name, 120), sex: SEX(r.sex), years: str(r.years, 40), dead: yes(r.dead), fa: str(r.father, 60), mo: str(r.mother, 60), adopted: yes(r.adopted), twin: str(r.twin, 40), health: str(r.health, 120), focus: yes(r.focus), pid: r.pid, i, by: yearOf(String(r.years || '').split(/[–-]/)[0])}); });
+            all.set(id, {id, name: str(r.name, 120), sex: SEX(r.sex), years: str(r.years, 40), dead: yes(r.dead), fa: str(r.father, 60), mo: str(r.mother, 60), adopted: yes(r.adopted), twin: str(r.twin, 40), health: str(r.health, 120), still: yes(r.still), focus: yes(r.focus), pid: r.pid, i, by: yearOf(String(r.years || '').split(/[–-]/)[0])}); });
         const unions = []; const ukey = (a, b) => [a, b].sort().join('|');
         const seenU = new Map();
         const addU = (a, b, st, year) => { if (!a || !b || a === b || !all.has(a) || !all.has(b)) return; const k = ukey(a, b); if (seenU.has(k)) { if (st) seenU.get(k).st = st; return; } const u = {a, b, st: st || 'm', year: str(year, 20), k}; seenU.set(k, u); unions.push(u); };
@@ -262,7 +262,9 @@
         });
         // les symboles : carré (homme), rond (femme), losange (inconnu) ; une croix si décédé ; double contour : la personne choisie
         const healthCol = color(o.healthColor, '#c0392b');
+        const S0 = s; // 👶 enfant sans vie : le symbole en plus petit, barré (la convention du génogramme)
         G.people.forEach(p => {
+            const s = p.still ? S0 * .55 : S0;
             const {x, y} = pos.get(p.id), sh = p.health && showHealth;
             const shape = (r, extra) => p.sex === 'h' ? `<rect x="${r2(x - r)}" y="${r2(y - r)}" width="${r2(r * 2)}" height="${r2(r * 2)}"${extra}/>` : p.sex === 'f' ? `<circle cx="${r2(x)}" cy="${r2(y)}" r="${r2(r)}"${extra}/>` : `<polygon points="${r2(x)},${r2(y - r * 1.2)} ${r2(x + r * 1.2)},${r2(y)} ${r2(x)},${r2(y + r * 1.2)} ${r2(x - r * 1.2)},${r2(y)}"${extra}/>`;
             syms += `<g data-sym="${p.sex || 'u'}"${p.dead ? ' data-dead="1"' : ''}${pidAttr(p.pid)}><title>${esc([p.name, p.years, p.health && showHealth ? '🩺 ' + p.health : ''].filter(Boolean).join(' · '))}</title>`;
@@ -280,7 +282,7 @@
         });
         let h = y0 + (G.levels.length - 1) * rowH + labTop + fs * 2.6 + (showHealth ? fs : 0);
         // la légende des symboles (dessinée : ce sont des formes, pas des couleurs)
-        const used = {h: G.people.some(p => p.sex === 'h'), f: G.people.some(p => p.sex === 'f'), u: G.people.some(p => !p.sex), dead: G.people.some(p => p.dead), u2: G.unions.some(u => u.st === 'u'), s: G.unions.some(u => u.st === 's'), d: G.unions.some(u => u.st === 'd'), tw: G.people.some(p => p.twin), ad: G.people.some(p => p.adopted), he: showHealth && G.people.some(p => p.health)};
+        const used = {h: G.people.some(p => p.sex === 'h'), f: G.people.some(p => p.sex === 'f'), u: G.people.some(p => !p.sex), dead: G.people.some(p => p.dead), u2: G.unions.some(u => u.st === 'u'), s: G.unions.some(u => u.st === 's'), d: G.unions.some(u => u.st === 'd'), tw: G.people.some(p => p.twin), ad: G.people.some(p => p.adopted), he: showHealth && G.people.some(p => p.health), sb: G.people.some(p => p.still)};
         const items = [];
         const ls = fs * .7, lx = (x, y) => [x + ls, y];
         if (o.legendSyms !== false) {
@@ -293,6 +295,7 @@
             if (used.s) items.push([i18n('Séparation'), (x, y) => ln(x, y, x + ls * 3, y) + ln(x + ls * 1.5 - 3, y + 6, x + ls * 1.5 + 3, y - 6)]);
             if (used.d) items.push([i18n('Divorce'), (x, y) => ln(x, y, x + ls * 3, y) + ln(x + ls - 3, y + 6, x + ls + 3, y - 6) + ln(x + ls + 3, y + 6, x + ls + 9, y - 6)]);
             if (used.tw) items.push([i18n('Jumeaux'), (x, y) => ln(x + ls * 1.5, y - ls, x, y + ls) + ln(x + ls * 1.5, y - ls, x + ls * 3, y + ls)]);
+            if (used.sb) { const q = ls * .6; items.push([i18n('Enfant sans vie'), (x, y) => `<rect x="${r2(x + ls - q)}" y="${r2(y - q)}" width="${r2(q * 2)}" height="${r2(q * 2)}" fill="#fff" stroke="currentColor" stroke-width="1.4"/><path d="M${r2(x + ls - q)} ${r2(y - q)}L${r2(x + ls + q)} ${r2(y + q)}M${r2(x + ls + q)} ${r2(y - q)}L${r2(x + ls - q)} ${r2(y + q)}" stroke="currentColor" stroke-width="1.2"/>`]); }
             if (used.ad) items.push([i18n('Adopté'), (x, y) => ln(x + ls * 1.5, y - ls, x + ls * 1.5, y + ls, ' stroke-dasharray="3 3"')]);
             if (used.he) items.push([i18n('Santé notée'), (x, y) => `<rect x="${r2(x)}" y="${r2(y - ls)}" width="${r2(ls * 2)}" height="${r2(ls * 2)}" fill="${mix(healthCol, '#ffffff', .55)}" stroke="currentColor" stroke-width="1.4"/><rect x="${r2(x + ls * .3)}" y="${r2(y)}" width="${r2(ls * 1.4)}" height="${r2(ls * .6)}" fill="${healthCol}"/>`]);
             let x = 0, y = h + fs, legend = '';
@@ -725,7 +728,7 @@
             if (q.keep) [...keep].forEach(x => { if (x !== r && !q.keep(x)) keep.delete(x); });
             // les jumeaux : mêmes parents, même jour de naissance
             const twinKey = id => { const p = D.byId.get(id), pp = par.get(id); return p?.bd && pp ? `${pp.f}|${p.bd}` : ''; }; const tc = new Map(); keep.forEach(id => { const k = twinKey(id); if (k) tc.set(k, (tc.get(k) || 0) + 1); });
-            const rows0 = [...keep].map(id => { const p = D.byId.get(id) || {}, pp = par.get(id); const tk = twinKey(id); return {id: String(id), name: p.n || '?', sex: sx(p), years: yrs(p), dead: p.liv ? '' : '1', father: pp?.fa && keep.has(pp.fa) ? String(pp.fa) : '', mother: pp?.mo && keep.has(pp.mo) ? String(pp.mo) : '', adopted: pp?.ad ? '1' : '', twin: tk && tc.get(tk) > 1 ? tk : '', health: (p.hl || []).join(', '), focus: id === r ? '1' : '', pid: p.pid ? String(p.pid) : ''}; });
+            const rows0 = [...keep].map(id => { const p = D.byId.get(id) || {}, pp = par.get(id); const tk = twinKey(id); return {id: String(id), name: p.n || '?', sex: sx(p), years: yrs(p), dead: p.liv ? '' : '1', father: pp?.fa && keep.has(pp.fa) ? String(pp.fa) : '', mother: pp?.mo && keep.has(pp.mo) ? String(pp.mo) : '', adopted: pp?.ad ? '1' : '', twin: tk && tc.get(tk) > 1 ? tk : '', health: (p.hl || []).join(', '), still: p.sb ? '1' : '', focus: id === r ? '1' : '', pid: p.pid ? String(p.pid) : ''}; });
             const unions = (D.families || []).filter(f => f.a && f.b && keep.has(f.a) && keep.has(f.b)).map(f => ({a: String(f.a), b: String(f.b), status: f.st, year: f.my ? String(f.my) : ''}));
             return {rows: rows0, unions, o: {gens: q.gens || 'g3'}, title: i18n('Génogramme de {name}', {name: D.byId.get(r)?.n || ''}), msg: i18n('{n} personnes prises dans ta base.', {n: rows0.length})}; },
         n1inbreed: (D, q = {}) => { const {par} = links(D), nodes = new Map(); D.people.forEach(p => { const pp = par.get(p.id); nodes.set(p.id, {p: [pp?.fa, pp?.mo].filter(Boolean)}); });
@@ -834,7 +837,7 @@
                 C('center', 'Taille du centre', 'range', {unit: '%', min: 6, max: 40, def: 18}), C('border', 'Traits blancs entre les parts', 'check', {def: true}), H_OPT],
             sample: () => ({o: {title: i18n('Descendance de Jean MAZAUD'), gens: 3, labels: 'name'}, rows: sampleDesc()}), fromApp: appOf('n1descfan')},
         n1genogram: {icon: '🧬', label: 'Génogramme', group: 'Généalogie', render: genogram, noLegend: true, help: 'Trois générations autour d’une personne, avec les symboles du génogramme : mariages, divorces, jumeaux, adoptions, décès.',
-            grids: [{key: 'rows', label: 'Les personnes', cols: [C('id', 'Numéro'), C('name', 'Nom'), C('sex', 'Sexe (h, f)'), C('years', 'Dates'), C('dead', 'Décédé (1)'), C('father', 'Numéro du père'), C('mother', 'Numéro de la mère'), C('adopted', 'Adopté (1)'), C('twin', 'Jumeaux (même lettre)'), C('health', 'Santé (facultatif)'), C('focus', 'Personne choisie (1)')]},
+            grids: [{key: 'rows', label: 'Les personnes', cols: [C('id', 'Numéro'), C('name', 'Nom'), C('sex', 'Sexe (h, f)'), C('years', 'Dates'), C('dead', 'Décédé (1)'), C('father', 'Numéro du père'), C('mother', 'Numéro de la mère'), C('adopted', 'Adopté (1)'), C('twin', 'Jumeaux (même lettre)'), C('still', 'Enfant sans vie (1)'), C('health', 'Santé (facultatif)'), C('focus', 'Personne choisie (1)')]},
                 {key: 'unions', label: 'Les couples', cols: [C('a', 'Numéro A'), C('b', 'Numéro B'), C('status', 'Lien (mariage, union, séparés, divorcés)'), C('year', 'Année')]}],
             options: [C('gens', 'Générations', 'select', {choices: [['g3', 'Parents → enfants (3)'], ['g4', 'Grands-parents → enfants (4)']], def: 'g3'}), C('years', 'Écrire les dates', 'check', {def: true}),
                 C('health', 'Montrer la santé notée', 'check', {def: true}), C('healthColor', 'Couleur de la santé', 'color', {def: '#c0392b'}), C('legendSyms', 'Légende des symboles', 'check', {def: true})],

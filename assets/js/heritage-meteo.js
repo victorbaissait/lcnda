@@ -304,6 +304,7 @@
         const body = dlg.querySelector('[data-wx-body]');
         body.innerHTML = dayHtml(r, s);
         bindDay(body, r, () => dlg.close());
+        ext.sc2Outils?.noaaInto?.(body, r); // 🌦 NOAA, hors de France, sur un clic (heritage-services-cle2-outils.js)
     }
     function bindDay(box, r, close = null) {
         box.addEventListener('click', e => {

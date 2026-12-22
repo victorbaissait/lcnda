@@ -430,6 +430,7 @@
                 if (!data.name && !data.registered_name && !data.call_name) return window.LCNDA_UI.fail(form.elements.name, 'Donne au moins un nom à l’animal.');
                 const saved = await api('save_pet', {}, {method: 'POST', body: {id: p?.id || 0, data, pending_labels: val.pending_labels, make_person: true}});
                 const id = Number(saved.result?.id || saved.id);
+                try { await ext.suiviSoins?.afterPetSave?.(id, p?.data || null, data); } catch (_) { /* ⏰ un rappel de soin qui n'a pas pu se faire ne bloque pas l'enregistrement */ }
                 if (ext.uploadMediaEditor && !onFiche) await ext.uploadMediaEditor(form, 'pet', id);
                 // fiche complète faite à l'instant (case cochée) : ses photos et notes y passent
                 toast('Fiche de l’animal enregistrée.');
@@ -466,6 +467,7 @@
                     <div class="h-pp-add"><input class="h-pp-icon" data-cs-newicon value="🗂️" readonly title="Choisir une icône" aria-label="Icône"><input data-cs-newlabel placeholder="Nouvelle catégorie (ex. Génétique, Dressage)" maxlength="60"><button type="button" class="button small" data-cs-add>＋ Catégorie</button></div></div></section></div></section>`;
             ws.querySelector('[data-presets-slot]')?.replaceWith(frame); frame.refresh();
             ext.suiviPlus?.settingsPanel?.(ws); // 🐾 Suivi : durées de gestation, seuils, catégories de dépenses, choix des visites de ruche
+            ext.suiviSoins?.settingsPanel?.(ws); // 🩺 🐣 🏡 soins, reproduction, tous les jours : parties montrées et réglages avancés (heritage-suivi-soins.js)
         };
         // ce qui est à l'écran → pr
         const collect = () => {
@@ -568,6 +570,8 @@
     };
     // l'identité d'un animal sur sa fiche complète : celle de sa fiche d'animal
     ext.animalIdentityHtml = detail => { const a = detail?.heritage?.animal; if (!a) return ''; return secsOf(a).find(x => x.k === 'identity')?.body || ''; };
+    // 🕯 la page souvenir (heritage-suivi-nature.js) : une partie de la fiche d’un animal (« life » : la frise de sa vie, « story » : son histoire)
+    ext.petSectionHtml = (pet, k) => (pet ? secsOf(pet).find(x => x.k === k)?.body || '' : '');
     // « Modifier » sur la fiche complète d'un animal : son formulaire d'animal (à la bonne partie)
     ext.editAnimalFiche = async (detail, jump = 'pe1') => {
         try {

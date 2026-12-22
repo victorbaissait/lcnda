@@ -12,6 +12,7 @@
     "test:lancement": "node tests/test-lancement-electron.js",
     "fetch:php": "node electron/fetch-php.js",
     "fetch:geo": "node electron/fetch-geo.js",
+    "fetch:dicts": "node electron/fetch-dicts.js",
     "test:migrations": "node tests/test-migrations.js",
     "test:profils": "node tests/test-profils.js",
     "dist:mac": "electron-builder --mac --arm64 --x64",
@@ -82,7 +83,8 @@
       "electron/app-icon.js",
       "electron/pdf-balise.js",
       "electron/build/icon.png",
-      "electron/loading.html"
+      "electron/loading.html",
+      "electron/spellcheck.js"
     ],
     "extraResources": [
       {
@@ -112,6 +114,15 @@
       {
         "from": "LICENSE",
         "to": "LICENSE.txt"
+      },
+      {
+        "from": "electron/dictionaries",
+        "to": "dictionaries",
+        "filter": [
+          "*.bdic",
+          "LICENCE.txt",
+          "LICENSE-hunspell.txt"
+        ]
       }
     ],
     "afterPack": "electron/build/hooks.js",

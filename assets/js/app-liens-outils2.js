@@ -380,7 +380,8 @@
         const cur = page.querySelector('[data-lio2-host^="person:"]');
         if (cur && cur.dataset.lio2Host === `person:${id}`) return;
         cur?.remove();
-        page.insertAdjacentHTML('beforeend', `<div class="lio2-host is-person" data-lio2-host="person:${id}"></div>`);
+        const html = `<div class="lio2-host is-person" data-lio2-host="person:${id}"></div>`, add = page.querySelector(':scope > [data-fbd-addrow]');
+        if (add) add.insertAdjacentHTML('beforebegin', html); else page.insertAdjacentHTML('beforeend', html); // « ＋ Ajouter un bloc » reste tout en bas de la fiche
     }
     (ext.villageSectionDefs = ext.villageSectionDefs || []).push({id: 'lio2_place', host: '[data-lio2-vhost]', icon: '🗺', label: 'Cartes anciennes et fiches thématiques du lieu', group: 'Son histoire'});
     function hostVillage() {

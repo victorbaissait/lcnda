@@ -53,10 +53,12 @@ const FAKE = () => {
             await overview();
             assert.strictEqual(await p.evaluate(() => window.__loads), 0, 'rien n’est lu au démarrage');
             await p.click('.h-atw-box [data-atw-add]');
-            const b = p.locator('dialog[open] [data-atw-new="donnees"]'); await b.waitFor();
-            assert.match(await b.textContent(), /📊 Données téléchargées/); assert.match(await b.textContent(), /séismes, guerres, Tour de France/);
-            assert.ok(await p.$('dialog[open] [data-atw-new="dash"]'), 'le widget du tableau de bord est toujours là');
-            await b.click(); await p.waitForSelector(`${W}-cfg [data-ld-ov-q]`);
+            // la fenêtre « Choisir un widget » (heritage-widget-picker.js) : les sortes de l'Atelier en premier ; un clic = l'aperçu, « ＋ Ajouter ici » l'ajoute
+            const b = p.locator('dialog[open] [data-wpk-t="donnees"]'); await b.waitFor();
+            assert.match(await b.textContent(), /📊\s*Données téléchargées/); await b.click();
+            assert.match(await p.locator('dialog[open] [data-wpk-prev]').textContent(), /séismes, guerres, Tour de France/);
+            assert.ok(await p.$('dialog[open] [data-wpk-t="dash"]'), 'le widget du tableau de bord est toujours là');
+            await p.click('dialog[open] [data-wpk-add]'); await p.waitForSelector(`${W}-cfg [data-ld-ov-q]`);
             assert.strictEqual(await p.$$eval('dialog[open]', a => a.length), 0, 'aucune fenêtre');
             const saved = await p.evaluate(x => JSON.parse(localStorage.getItem('genealogie-atelier-widgets'))[x], String(pid));
             assert.ok(saved.some(w => w.type === 'donnees'));
@@ -299,7 +301,7 @@ const FAKE = () => {
         await t('sans données téléchargées : une phrase calme qui mène à Données', async () => {
             await overview();
             await p.evaluate(() => { const E = window.LCNDA_EXT.dataListsEngine; E.list = () => []; }); // aucune liste ici (rechargé ensuite)
-            await p.click('.h-atw-box [data-atw-add]'); await p.click('dialog[open] [data-atw-new="donnees"]');
+            await p.click('.h-atw-box [data-atw-add]'); await p.click('dialog[open] [data-wpk-t="donnees"]'); await p.click('dialog[open] [data-wpk-add]'); // « Choisir un widget » : l'aperçu, puis « ＋ Ajouter ici »
             await p.waitForFunction(() => [...document.querySelectorAll('.h-atw-box .atd-cfg')].some(x => /Aucune donnée téléchargée/.test(x.textContent)), null, {timeout: 20000});
             const last = p.locator('.h-atw-box .atd-cfg').last();
             assert.ok(await last.locator('[data-atd-gods]').count());
@@ -312,7 +314,7 @@ const FAKE = () => {
             await p.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
             await overview(); await p.waitForSelector(`${W} .atd-big, ${W} .atd-rows li`, {timeout: 20000}).catch(() => {});
             // un widget neuf, réglé à 390 px
-            await p.click('.h-atw-box [data-atw-add]'); await p.click('dialog[open] [data-atw-new="donnees"]'); await p.waitForSelector(`${W}-cfg [data-ldt-pth]`);
+            await p.click('.h-atw-box [data-atw-add]'); await p.click('dialog[open] [data-wpk-t="donnees"]'); await p.click('dialog[open] [data-wpk-add]'); // « Choisir un widget » : l'aperçu, puis « ＋ Ajouter ici » await p.waitForSelector(`${W}-cfg [data-ldt-pth]`);
             const r = await p.evaluate(() => {
                 const vw = document.documentElement.clientWidth, bad = [];
                 document.querySelectorAll('.h-atw-box .atd, .h-atw-box .atd *').forEach(el => { const b = el.getBoundingClientRect(); if (!b.width) return; if (b.right > vw + 0.5 && !el.closest('.ldt-pick-themes')) bad.push(el.className || el.tagName); });

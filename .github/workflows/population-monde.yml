@@ -1,0 +1,85 @@
+# 🌍 Où vit l'humanité : fabriquer assets/data/geo/population-monde.json.gz (scripts/population-monde/build.py) à partir de
+# GHS-POP R2023A (Commission européenne, Centre commun de recherche — Global Human Settlement Layer ; licence CC BY 4.0),
+# grille de 30″ de 1975 à 2030 (tous les 5 ans) téléchargée depuis le serveur officiel du JRC (jeodpp.jrc.ec.europa.eu),
+# additionnée en cases de 0,5° ; puis le sommaire des données (assets/data/manifest.json), et les deux enregistrés dans la
+# branche claude/genealogy-app-github-kbeb2r. L'app le lit dans Diagrammes → 🗺 Cartes → « 🌍 Où vit l'humanité » ; absent, elle
+# propose de le télécharger (🗂 Données, pack « geo »).
+# Une époque à la fois (≈ 0,5 Go par fichier), effacée aussitôt ; compter ≈ 1 h.
+#
+# Lancer : onglet « Actions » → « Population du monde » → « Run workflow » (seulement à la main).
+
+name: Population du monde
+
+on:
+  workflow_dispatch:
+    inputs:
+      epoques:
+        description: 'Époques (années séparées par des virgules, de 1975 à 2030 par pas de 5)'
+        type: string
+        default: '1975,1980,1985,1990,1995,2000,2005,2010,2015,2020,2025,2030'
+      res:
+        description: 'Taille des cases (degrés)'
+        type: choice
+        options: ['0.5', '1', '0.25']
+        default: '0.5'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: population-monde
+  cancel-in-progress: false
+
+env:
+  BRANCHE: claude/genealogy-app-github-kbeb2r
+
+jobs:
+  donnees:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BRANCHE }}
+          fetch-depth: 0   # les dates git des fichiers sans « built » (scripts/donnees-manifest.js)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: "Préférer IPv4 (pas d’IPv6 sur la machine GitHub)"
+        run: echo 'precedence ::ffff:0:0/96 100' | sudo tee -a /etc/gai.conf
+      - name: Outils
+        run: python3 -m pip install --quiet 'numpy>=1.26,<3' 'rasterio>=1.3,<2'
+      - name: Fabriquer la grille (une époque à la fois)
+        timeout-minutes: 280
+        env:
+          EPOQUES: ${{ inputs.epoques }}
+          RES: ${{ inputs.res }}
+        run: |
+          case "$EPOQUES" in *[!0-9,]*) echo "refusé : $EPOQUES"; exit 1;; esac
+          case "$RES" in 0.5|1|0.25) ;; *) echo "refusé : $RES"; exit 1;; esac
+          df -h "$RUNNER_TEMP"
+          python3 scripts/population-monde/build.py --epoques "$EPOQUES" --res "$RES" --cache "$RUNNER_TEMP/ghs-pop" --sortie assets/data/geo/population-monde.json.gz
+          test -s assets/data/geo/population-monde.json.gz
+          ls -l assets/data/geo/population-monde.json.gz
+      - name: Le sommaire des données (assets/data/manifest.json)
+        run: node scripts/donnees-manifest.js --branch "$BRANCHE"
+      - name: Enregistrer dans la branche
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/data/geo/population-monde.json.gz assets/data/manifest.json
+          git diff --cached --quiet && { echo "rien de neuf"; exit 0; }
+          git commit -m "Où vit l’humanité : grille de population GHS-POP R2023A (Commission européenne, JRC ; CC BY 4.0) en cases de ${{ inputs.res }}°, et le sommaire"
+          ok=
+          for i in 1 2 3 4 5; do
+            if ! git pull --rebase origin "$BRANCHE"; then
+              # le sommaire a changé entre-temps (un autre atelier) : on garde celui de la branche et on le refait par-dessus
+              git checkout --ours assets/data/manifest.json && node scripts/donnees-manifest.js --branch "$BRANCHE" \
+                && git add assets/data/manifest.json && GIT_EDITOR=true git rebase --continue || { git rebase --abort; sleep 15; continue; }
+            fi
+            git push origin "HEAD:$BRANCHE" && { ok=1; break; }; sleep 15
+          done
+          [ -n "$ok" ] || { echo "::error::pas enregistré dans la branche"; exit 1; }

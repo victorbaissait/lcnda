@@ -153,9 +153,96 @@
     const RECENT_C = 'genealogie-recent-colors';
     const hex6 = v => { let s = String(v || '').trim().toLowerCase(); if (!s) return ''; if (!s.startsWith('#')) s = `#${s}`; if (/^#[0-9a-f]{3}$/.test(s)) s = `#${s[1]}${s[1]}${s[2]}${s[2]}${s[3]}${s[3]}`; return /^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(s) ? s : null; };
     const colorName = c => APP_COLORS.find(([x]) => x === String(c).slice(0, 7).toLowerCase())?.[1] || '';
-    const recentColors = () => { const a = store.get(RECENT_C, []); return Array.isArray(a) ? a.map(hex6).filter(Boolean).slice(0, 12) : []; };
-    const rememberColor = c => { c = hex6(c); if (!c) return; c = c.slice(0, 7); store.set(RECENT_C, [c, ...recentColors().filter(x => x !== c)].slice(0, 12)); };
+    // 💧 l'historique des couleurs, le même partout (cette fenêtre et le carré 💧 Pipette, app-carre-pipette.js) : 24 au départ
+    // (12 / 24 / 48 : genealogie-pipette.n) ; ⭐ Mes couleurs (genealogie-mes-couleurs [{c, name}]) d'abord, jamais chassées
+    const PIP_K = 'genealogie-pipette', MINE_C = 'genealogie-mes-couleurs';
+    const recentMax = () => { const n = Number(store.get(PIP_K, {})?.n); return [12, 24, 48].includes(n) ? n : 24; };
+    const recentColors = () => { const a = store.get(RECENT_C, []); return Array.isArray(a) ? [...new Set(a.map(x => (hex6(x) || '').slice(0, 7)).filter(Boolean))].slice(0, recentMax()) : []; };
+    const rememberColor = c => { c = hex6(c); if (!c || colorsLocked()) return; /* consultation, invité : rien d'enregistré */ c = c.slice(0, 7); store.set(RECENT_C, [c, ...recentColors().filter(x => x !== c)].slice(0, recentMax())); colorsChanged(); };
+    const myColors = () => { const a = store.get(MINE_C, []), seen = new Set(); return (Array.isArray(a) ? a : []).map(x => ({c: (hex6(typeof x === 'string' ? x : x?.c) || '').slice(0, 7), name: String((x && x.name) || '').replace(/\s+/g, ' ').trim().slice(0, 60)})).filter(x => x.c && !seen.has(x.c) && seen.add(x.c)).slice(0, 200); };
+    const setMyColors = l => { store.set(MINE_C, l.map(x => (x.name ? {c: x.c, name: x.name} : {c: x.c}))); colorsChanged(); };
+    const colorsChanged = () => { try { document.dispatchEvent(new CustomEvent('lcnda:colors')); } catch (_) {} };
+    /** ⭐ d'abord, puis les récentes : [{c, name, fav}] */
+    const colorHistory = () => { const mine = myColors(), set = new Set(mine.map(x => x.c)); return [...mine.map(x => ({...x, fav: true})), ...recentColors().filter(c => !set.has(c)).map(c => ({c, name: '', fav: false}))]; };
+    const cRgb = c => { const n = parseInt(String(c).slice(1, 7), 16); return [n >> 16, n >> 8 & 255, n & 255]; };
+    const colorCodes = c => { c = (hex6(c) || '#000000').slice(0, 7); const [r, g, b] = cRgb(c), R = r / 255, G = g / 255, B = b / 255, mx = Math.max(R, G, B), mn = Math.min(R, G, B), l = (mx + mn) / 2, d = mx - mn;
+        let hh = 0; const s = d ? d / (1 - Math.abs(2 * l - 1)) : 0; if (d) { hh = mx === R ? ((G - B) / d + 6) % 6 : mx === G ? (B - R) / d + 2 : (R - G) / d + 4; hh *= 60; }
+        return {hex: c.toUpperCase(), rgb: `rgb(${r}, ${g}, ${b})`, hsl: `hsl(${Math.round(hh) % 360} ${Math.round(s * 100)}% ${Math.round(l * 100)}%)`}; };
+    const copyFmt = () => { const f = store.get(PIP_K, {})?.fmt; return ['hex', 'rgb', 'hsl'].includes(f) ? f : 'hex'; };
+    /** 📋 copie un texte (ou le code d'une couleur dans le format choisi) ; rend true si c'est fait */
+    async function copyText(t) {
+        try { await navigator.clipboard.writeText(t); return true; } catch (_) {}
+        try { const ta = h('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return !!ok; } catch (_) { return false; }
+    }
+    const copyColor = async (c, fmt = copyFmt()) => { const t = colorCodes(c)[fmt] || colorCodes(c).hex; const ok = await copyText(t); toast(ok ? i18n('✓ Copié : {t}', {t}) : i18n('Copie impossible ici : sélectionne le code et copie-le à la main.'), ok ? 'success' : 'error'); return ok; };
+    const colorsLocked = () => !!(document.body?.classList.contains('is-kiosk') || document.documentElement.classList.contains('base-readonly') || window.LCNDA_GUEST);
+    const RO_C = () => i18n('Mode consultation : on regarde, on ne change rien.');
+    function keepColor(c, on = null, name = null) {
+        if (colorsLocked()) return toast(RO_C());
+        c = (hex6(c) || '').slice(0, 7); if (!c) return; const l = myColors(), i = l.findIndex(x => x.c === c);
+        if (on === null) on = i < 0 || name !== null;
+        if (!on) { if (i >= 0) { l.splice(i, 1); setMyColors(l); } return; }
+        if (i >= 0) { if (name !== null) l[i].name = String(name).replace(/\s+/g, ' ').trim().slice(0, 60); } else l.unshift({c, name: name ? String(name).replace(/\s+/g, ' ').trim().slice(0, 60) : ''});
+        setMyColors(l);
+    }
+    const snapshot = () => { let r = null, m = null; try { r = localStorage.getItem(RECENT_C); m = localStorage.getItem(MINE_C); } catch (_) {} return () => { try { r == null ? localStorage.removeItem(RECENT_C) : localStorage.setItem(RECENT_C, r); m == null ? localStorage.removeItem(MINE_C) : localStorage.setItem(MINE_C, m); } catch (_) {} colorsChanged(); }; };
+    const undoT = (m, undo) => (A().undoToast ? A().undoToast(m, {undo, icon: '🎨'}) : toast(m));
+    function removeColor(c) {
+        if (colorsLocked()) return toast(RO_C());
+        c = (hex6(c) || '').slice(0, 7); const back = snapshot();
+        store.set(RECENT_C, recentColors().filter(x => x !== c)); setMyColors(myColors().filter(x => x.c !== c));
+        undoT(i18n('Couleur {c} retirée', {c: c.toUpperCase()}), back);
+    }
+    function clearColorHistory() {
+        if (colorsLocked()) return toast(RO_C());
+        const back = snapshot(), n = recentColors().length; store.set(RECENT_C, []); colorsChanged();
+        undoT(n ? i18n('Historique vidé : ⭐ Mes couleurs restent') : i18n('L’historique était déjà vide.'), back);
+    }
+    /** le champ « ✎ Nommer » posé dans la fenêtre (jamais prompt()) : host = l'élément où l'écrire */
+    function nameColorField(host, c, done) {
+        host.querySelector(':scope > .ui-cname')?.remove();
+        const cur = myColors().find(x => x.c === c)?.name || '';
+        const f = h('form', 'ui-cname', `${swatch(c)}<input type="text" maxlength="60" data-ui-cname value="${esc(cur)}" placeholder="${esc(i18n('Nom de la couleur (ex. Bleu des MAZAUD)'))}" aria-label="${esc(i18n('Nom de la couleur'))}"><button type="submit" class="button small">${esc(i18n('OK'))}</button><button type="button" class="button small secondary" data-ui-cname-x>${esc(i18n('Annuler'))}</button>`);
+        host.prepend(f);
+        const inp = f.querySelector('input'); inp.focus(); inp.select();
+        f.addEventListener('submit', e => { e.preventDefault(); keepColor(c, true, inp.value); f.remove(); done?.(); });
+        f.querySelector('[data-ui-cname-x]').addEventListener('click', () => { f.remove(); done?.(); });
+    }
+    /** les actions d'une couleur (clic droit) : 📋 Copier · ⭐ Garder / Ne plus garder · ✎ Nommer · ✕ Retirer */
+    function colorMenuItems(c, {host = null, done = null} = {}) {
+        c = (hex6(c) || '').slice(0, 7); const fav = myColors().some(x => x.c === c), ro = colorsLocked();
+        return [{icon: '📋', label: i18n('Copier le code'), help: colorCodes(c)[copyFmt()], run: () => copyColor(c)},
+            ...(ro ? [] : [{icon: '⭐', label: fav ? i18n('Ne plus garder') : i18n('Garder cette couleur'), run: () => keepColor(c, !fav)},
+                {icon: '✎', label: i18n('Nommer'), run: () => (host ? nameColorField(host, c, done) : null)},
+                {icon: '✕', label: i18n('Retirer'), danger: true, run: () => removeColor(c)}])];
+    }
+    /** un petit menu posé DANS une fenêtre (la fenêtre des couleurs ne se ferme pas) ; at = {x, y} */
+    function inlineMenu(host, items, at) {
+        host.querySelector(':scope > .ui-cmenu')?.remove();
+        const m = h('div', 'ui-actmenu ui-cmenu'); m.setAttribute('role', 'menu');
+        m.innerHTML = items.map((it, i) => `<button type="button" role="menuitem" class="ui-actmenu-i${it.danger ? ' is-danger' : ''}" data-i="${i}"><span class="ui-actmenu-ico" aria-hidden="true">${esc(it.icon)}</span><b>${esc(it.label)}</b>${it.help ? `<small>${esc(it.help)}</small>` : ''}</button>`).join('');
+        host.appendChild(m);
+        const r = host.getBoundingClientRect();
+        m.style.left = `${Math.max(4, Math.min(at.x - r.left + host.scrollLeft, host.clientWidth - m.offsetWidth - 4))}px`;
+        m.style.top = `${Math.max(4, Math.min(at.y - r.top + host.scrollTop, host.scrollTop + host.clientHeight - m.offsetHeight - 4))}px`;
+        const off = e => { if (!m.contains(e.target)) close(); }, key = e => { if (e.key === 'Escape' && m.isConnected) { e.preventDefault(); e.stopPropagation(); close(); } };
+        const close = () => { m.remove(); document.removeEventListener('pointerdown', off, true); window.removeEventListener('keydown', key, true); };
+        setTimeout(() => document.addEventListener('pointerdown', off, true)); window.addEventListener('keydown', key, true); // Échap ferme ce menu seulement (window passe avant la fenêtre, écoutée sur document)
+        m.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; close(); items[Number(b.dataset.i)]?.run?.(); });
+        m.addEventListener('contextmenu', e => e.preventDefault());
+        m.querySelector('button')?.focus({preventScroll: true});
+        m.addEventListener('keydown', e => { const bs = [...m.querySelectorAll('button')], k = bs.indexOf(document.activeElement); if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); bs[(k + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length]?.focus(); } });
+        return {close};
+    }
+    /** clic droit (ou touche menu) sur les pastilles [data-c] d'un élément : le menu de la couleur, dans host */
+    function colorContext(root, host, done) {
+        root.addEventListener('contextmenu', e => { const b = e.target.closest('[data-c]'); if (!b || !b.dataset.c || !root.contains(b)) return; e.preventDefault();
+            const r = b.getBoundingClientRect(), at = e.clientX || e.clientY ? {x: e.clientX, y: e.clientY} : {x: r.left + r.width / 2, y: r.bottom};
+            inlineMenu(host, colorMenuItems(b.dataset.c, {host, done}), at); });
+    }
     UI.rememberColor = rememberColor; UI.recentColors = recentColors;
+    UI.colors = {history: colorHistory, mine: myColors, setMine: setMyColors, keep: keepColor, remove: removeColor, clear: clearColorHistory, codes: colorCodes, copy: copyColor, copyText, copyFmt, max: recentMax,
+        menuItems: colorMenuItems, nameField: nameColorField, inlineMenu, context: colorContext, locked: colorsLocked, hex6, KEYS: {recent: RECENT_C, mine: MINE_C, pip: PIP_K}, changed: colorsChanged};
     const swatch = (c, extra = '') => `<span class="ui-sw${c ? '' : ' is-none'}${extra}"${c ? ` style="--c:${esc(c)}"` : ''}></span>`;
     // m : {get, set(v, final), allowNone, alpha} — commun au champ fabriqué et à l'input couleur amélioré
     function colorButton(w, m) {
@@ -226,9 +313,10 @@
         const cur = hex6(m.get()) || '', base = cur.slice(0, 7);
         const box = h('div', 'ui-colorbox'); box._uiFor = btn; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Choisir une couleur');
         const sw = (c, title) => `<button type="button" class="ui-sw-btn${base === c ? ' is-on' : ''}" data-c="${esc(c)}" title="${esc(title || c.toUpperCase())}" aria-label="${esc(title || c.toUpperCase())}">${swatch(c)}</button>`;
-        const rec = recentColors();
+        const histHtml = () => { const all = colorHistory(), mine = all.filter(x => x.fav), rec = all.filter(x => !x.fav);
+            return `${mine.length ? `<small>⭐ ${esc(i18n('Mes couleurs'))}</small><div class="ui-sw-row is-mine">${mine.map(x => sw(x.c, x.name ? `${x.name} · ${x.c.toUpperCase()}` : '')).join('')}</div>` : ''}${rec.length ? `<small>Récentes</small><div class="ui-sw-row">${rec.map(x => sw(x.c)).join('')}</div>` : ''}`; };
         box.innerHTML = `<small>Couleurs de l’app</small><div class="ui-sw-row">${APP_COLORS.map(([c, n]) => sw(c, n)).join('')}${m.allowNone ? `<button type="button" class="ui-sw-btn${cur ? '' : ' is-on'}" data-c="" title="Aucune" aria-label="Aucune">${swatch('')}</button>` : ''}</div>
-            ${rec.length ? `<small>Récentes</small><div class="ui-sw-row">${rec.map(c => sw(c)).join('')}</div>` : ''}
+            <div data-ui-hist title="${esc(i18n('Clic droit sur une couleur : copier, garder, nommer, retirer'))}">${histHtml()}</div>
             <small>Choisir une autre couleur</small><div data-ui-picker></div>
             <div class="ui-colorbox-tools">${window.EyeDropper ? '<button type="button" class="button small secondary" data-ui-eye title="Prendre une couleur n’importe où dans la fenêtre">💧 Pipette</button>' : ''}<span class="ui-num ui-hex"><input type="text" class="ui-num-input" data-ui-hex maxlength="9" spellcheck="false" aria-label="Code de la couleur" value="${esc(base.toUpperCase())}" placeholder="#RRGGBB"></span></div>
             ${m.alpha ? '<div data-ui-alpha></div>' : ''}
@@ -250,6 +338,9 @@
         hx.addEventListener('input', () => { const c = hex6(hx.value); if (c) { apply(c.slice(0, 7), false); picker.set(c.slice(0, 7)); } });
         hx.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const c = hex6(hx.value); if (c) { apply(c.slice(0, 7)); pop.close(); btn.focus(); } } });
         hx.addEventListener('change', () => { const c = hex6(hx.value); if (c) apply(c.slice(0, 7)); });
+        // 💧 ⭐ clic droit sur une couleur de l'historique ; l'historique se redessine quand il change (sans fermer la fenêtre)
+        const histEl = box.querySelector('[data-ui-hist]'), redraw = () => { if (!box.isConnected) { document.removeEventListener('lcnda:colors', redraw); return; } histEl.innerHTML = histHtml(); };
+        colorContext(histEl, box); document.addEventListener('lcnda:colors', redraw);
         box.querySelector('.ui-sw-btn.is-on, .ui-sw-btn')?.focus();
     }
     /** C2 — openColorBox(élément, {get, set(v, final)}) : le cadre des couleurs posé sous n'importe quel élément (les deux carrés de la retouche…) */

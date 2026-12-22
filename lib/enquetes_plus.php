@@ -784,6 +784,8 @@ function enqp_check_negative(PDO $pdo, array $q): array
         $out[] = ['id' => (int) $r['id'], 'investigation_id' => (int) $r['investigation_id'], 'investigation_title' => (string) ($r['investigation_title'] ?? ''), 'repository' => $r['repository'], 'cote' => $r['cote'],
             'year_from' => $a, 'year_to' => (int) $r['year_to'], 'searched_on' => $r['searched_on']];
     }
+    if (!function_exists('bplus_battue_cote_matches')) { require_once __DIR__ . '/battue_plus.php'; } // 🚫 et les registres déjà parcourus dans une battue (même cote)
+    $out = array_merge($out, bplus_battue_cote_matches($pdo, $key, $from, $to));
     return ['matches' => $out];
 }
 

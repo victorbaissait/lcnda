@@ -592,7 +592,7 @@ return `<button type="button" data-open-person="${item.person_id||''}"><span>${e
         const load=src=>new Promise(res=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);setTimeout(()=>res(null),8000);i.src=src;});
         const tiles=async(box,alpha)=>{if(!box)return;const imgs=$$('img.map-tile',box),got=await Promise.all(imgs.map(im=>load(im.src)));ctx.globalAlpha=alpha;got.forEach((im,i)=>{if(im)ctx.drawImage(im,parseFloat(imgs[i].style.left)||0,parseFloat(imgs[i].style.top)||0,256,256);});ctx.globalAlpha=1;};
         await tiles($('#map-tiles'),1);if(state.mapMode==='overlay')await tiles($('#map-tiles-overlay'),(Number(state.mapOverlayOpacity??50))/100);
-        for(const svg of $$('#map-route-layer, #map-gravity-layer, svg.cpl-svg, svg.cav-svg, canvas.cav-canvas',stage)){
+        for(const svg of $$('#map-route-layer, #map-gravity-layer, svg.cpl-svg, svg.cav-svg, canvas.cav-canvas, svg.vc-svg',stage)){ // 🏙 svg.vc-svg : les villes affichées (heritage-villes-carte.js)
             if(svg.tagName==='CANVAS'){try{if(svg.width)ctx.drawImage(svg,0,0,W,H);}catch(_){}continue;} // O–W (heritage-carte-affichages.js)
             if(!svg.innerHTML.trim())continue;const cl=svg.cloneNode(true);cl.setAttribute('xmlns','http://www.w3.org/2000/svg');cl.setAttribute('width',W);cl.setAttribute('height',H);cl.setAttribute('viewBox',`0 0 ${W} ${H}`);
             [...svg.querySelectorAll('path')].forEach((p,i)=>{const cs=getComputedStyle(p),q=cl.querySelectorAll('path')[i];if(q&&!q.getAttribute('stroke')){q.setAttribute('stroke',cs.stroke);q.setAttribute('stroke-width',cs.strokeWidth);q.setAttribute('fill',cs.fill);}});

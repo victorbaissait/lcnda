@@ -77,16 +77,17 @@
             {k: 'dam', name: 'Dame de pique', hint: 'ne ramasse pas les cœurs', cfg: {game: 'dame'}}, {k: 'hui', name: 'Huit américain', hint: 'pour commencer', cfg: {game: 'huit'}},
             {k: 'pre', name: 'Président', hint: 'à quatre, 5 manches', cfg: {game: 'president'}}, {k: 'ram', name: 'Rami (gin)', hint: 'à deux, premier à 100', cfg: {game: 'rami'}},
             {k: 'cra', name: 'Crapette', hint: 'à deux, chacun son jeu', cfg: {game: 'crapette'}}, {k: 'bat', name: 'Bataille', hint: 'pour les petits', cfg: {game: 'bataille'}},
-            {k: 'nai', name: 'Nain jaune', hint: 'de 3 à 8, avec des jetons', cfg: {game: 'nainjaune'}}, {k: 'cor', name: 'Bataille corse', hint: 'à deux sur le même écran', cfg: {game: 'corse'}}, {k: 'pou', name: 'Pouilleux (mistigri)', hint: 'ne garde pas le valet de pique', cfg: {game: 'pouilleux'}}].filter(r => C().get(r.cfg.game)),
+            {k: 'nai', name: 'Nain jaune', hint: 'de 3 à 8, avec des jetons', cfg: {game: 'nainjaune'}}, {k: 'cor', name: 'Bataille corse', hint: 'à deux sur le même écran', cfg: {game: 'corse'}}, {k: 'pou', name: 'Pouilleux (mistigri)', hint: 'ne garde pas le valet de pique', cfg: {game: 'pouilleux'}},
+            {k: 'coi', name: 'Belote coinchée', hint: 'les enchères, la coinche et la surcoinche', cfg: {game: 'coinche'}}, {k: 't35', name: 'Tarot à 3 et à 5', hint: 'à 5, avec l’appel au Roi', cfg: {game: 'tarot35'}}, {k: 'can', name: 'Canasta', hint: 'avec l’aide pas à pas', cfg: {game: 'canasta'}}].filter(r => C().get(r.cfg.game)),
         usable: people => faceCount(people),
         fieldsHtml: (c, h) => `<label class="jfp-pick">${h.esc(i18n('Le jeu'))}<select data-cx-game>${C().GAMES.map(g => `<option value="${h.esc(g.k)}"${g.k === c.game ? ' selected' : ''}>${g.icon} ${h.esc(g.name)}</option>`).join('')}</select></label>
-            <div class="jfp-desc" data-cx-desc>${descHtml(h.esc, c.game)}</div>
+            <div class="jfp-desc" data-cx-desc>${descHtml(h.esc, c.game)}</div><div data-cx-regions></div>
             <div class="jf-row"><span class="jf-lab">${h.esc(i18n('Vitesse de l’ordinateur'))}</span>${h.seg('speed', tl(SPEEDS), c.speed)}</div>
             <div class="jf-row"><span class="jf-lab">${h.esc(i18n('Conseils 💡 par manche'))}</span>${h.seg('hints', tl(HINTS), c.hints)}</div>
             <div class="jf-checks">${h.toggle('data-cx-portraits', c.portraits, i18n('🖼 Les Rois, Dames et Valets avec les portraits de mes ancêtres'))}${h.toggle('data-cx-names', c.names, i18n('🤖 L’ordinateur porte des noms d’ancêtres'))}</div>
             <div data-cx-opts>${optsHtml(c, h)}</div>
             ${CB().fieldHtml(c)}`,
-        bindFields: (form, c, save) => CB().bind(form, c, save),
+        bindFields: (form, c, save, x) => { CB().bind(form, c, save); (window.LCNDA_CARTES_SETUP || []).forEach(f => { try { f(form, c, save, x); } catch (_) { /* une aide en plus : jamais bloquante */ } }); }, // 🗺 app-jeu-cartes6.js : les jeux de la région des ancêtres
         bindPlayers(box, c) {
             // le nombre de joueurs suit le jeu choisi
             const allowed = gameOf(c.game).players, add = box.parentElement?.querySelector('[data-jf-padd]');
@@ -121,7 +122,7 @@
             if (c.names && Pl()?.ancestors) { const list = await Pl().ancestors(c.seed, order.length); names = names.map((n, k) => (k && c.players[order[k]].ai && list[k - 1] ? list[k - 1].name : n)); }
             const seed = `${c.seed}${prev ? 'r' + ((prev.round || 1) + 1) : ''}`;
             const st = C().create(c.game, {n: order.length, levels: order.map(i => c.players[i].ai || 'moyen'), seed, names, opts: gameOf(c.game).ui?.opts ? gameOf(c.game).ui.opts(c, src?.people || [], seed) : undefined});
-            const faces = c.portraits ? pickFaces(src?.people || [], seed, c.game === 'tarot') : null;
+            const faces = c.portraits ? pickFaces(src?.people || [], seed, c.game === 'tarot' || !!gameOf(c.game).tarotFaces) : null;
             return {st, faces, humans: order.map(i => !c.players[i].ai), colors: order.map(i => c.players[i].color), ms: 0, round: (prev?.round || 0) + 1, hintsLeft: c.hints, finished: false, recorded: false, status: gameOf(c.game).name};
         },
         mount(host, g, api) {

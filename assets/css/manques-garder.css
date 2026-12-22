@@ -1,0 +1,69 @@
+/* 🕊 Transmettre ma généalogie, 💾 clé USB (heritage-transmettre.js), 🗓 ce qui a changé entre deux dates (heritage-journal-periode.js),
+ * 🧠 chercher par le sens (heritage-recherche-sens.js) — maquette docs/design/ce-qui-manque.html. Couleurs : les jetons de l'app (sombre compris). */
+
+/* ── ✓ avantage · ✗ inconvénient ── */
+.tm-pc { font-size: 13px; color: var(--muted); }
+.tm-plus { color: var(--green-ink, #1a6b34); font-weight: 700; }
+.tm-minus { color: var(--red-ink, #9a2a2a); font-weight: 700; }
+html[data-theme="dark"] .tm-plus { color: #7ed39a; }
+html[data-theme="dark"] .tm-minus { color: #f0a0a0; }
+
+/* ── 🕊 la page ── */
+.tm-page .tm-step { min-width: 0; }
+.tm-saved-line { margin: 0 0 8px; font-size: 13px; }
+.tm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 14px; }
+.tm-f { display: flex; flex-direction: column; gap: 4px; margin: 8px 0 2px; min-width: 0; }
+.tm-f > span { font-weight: 700; font-size: 13px; }
+.tm-f input, .tm-f textarea { width: 100%; max-width: 100%; box-sizing: border-box; font: inherit; }
+.tm-parts { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.tm-part { border: 2px solid var(--ink); background: var(--card-bg, #fff); box-shadow: 3px 3px 0 var(--blue); padding: 8px 10px; display: grid; gap: 6px; min-width: 0; }
+.tm-part .checkbox-line { align-items: flex-start; }
+.tm-part .checkbox-line > span { min-width: 0; overflow-wrap: anywhere; }
+.tm-part-do { display: flex; flex-wrap: wrap; gap: 6px; }
+.tm-warn { margin: 0; font-size: 13px; font-weight: 700; color: var(--ink); }
+.tm-depots { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin: 6px 0; }
+.tm-depot { display: flex; gap: 8px; align-items: flex-start; border: 2px solid var(--ink); padding: 8px 10px; background: var(--card-bg, #fff); min-width: 0; cursor: pointer; }
+.tm-depot span { display: grid; gap: 3px; min-width: 0; }
+.tm-depot small { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+.tm-depot:has(input:checked) { box-shadow: 3px 3px 0 var(--blue); border-color: var(--blue); }
+.tm-adv > summary { cursor: pointer; font-weight: 800; }
+.tm-usb-steps { margin: 8px 0; padding-left: 20px; display: grid; gap: 6px; }
+.tm-usb .ui-notice { margin: 8px 0; }
+
+/* ── 🗓 entre deux dates (Journal des modifications) ── */
+.jp-box .jp-open > summary { cursor: pointer; list-style: none; }
+.jp-box .jp-open > summary::-webkit-details-marker { display: none; }
+.jp-box .jp-open > summary h3 { display: inline; margin: 0; }
+.jp-box .jp-open > summary::after { content: ' ▸'; font-weight: 800; }
+.jp-box .jp-open[open] > summary::after { content: ' ▾'; }
+.jp-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
+.jp-f { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.jp-f > span { font-weight: 700; font-size: 13px; }
+.jp-quick { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.jp-adv { margin: 6px 0; }
+.jp-adv > summary { cursor: pointer; font-weight: 800; }
+.jp-sum { margin: 10px 0 6px; overflow-wrap: anywhere; }
+.jp-groups { display: grid; gap: 6px; margin-top: 8px; }
+.jp-group { border: 2px solid var(--ink); background: var(--card-bg, #fff); padding: 6px 10px; min-width: 0; }
+.jp-group > summary { cursor: pointer; overflow-wrap: anywhere; }
+.jp-group ul { margin: 6px 0 2px; padding-left: 18px; display: grid; gap: 3px; }
+.jp-group li { overflow-wrap: anywhere; }
+.jp-when { color: var(--muted); font-size: 12.5px; }
+
+/* ── 🧠 par le sens (Tout chercher) ── */
+.sens-opt { display: inline-flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.sens-opt label:has(input:disabled) { opacity: .6; }
+.sens-why { font-size: 12.5px; flex-basis: 100%; }
+.sens-res h3 { margin: 0 0 6px; }
+.sens-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sens-list li { border: 2px solid var(--ink); background: var(--card-bg, #fff); padding: 7px 10px; min-width: 0; }
+.sens-list p { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; }
+.sens-score { float: right; font-weight: 800; font-size: 12.5px; border: 2px solid var(--ink); padding: 0 5px; margin-left: 6px; }
+.sens-model { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; min-width: 0; }
+.sens-model > span { min-width: 0; overflow-wrap: anywhere; }
+.sens-prog { font-weight: 700; margin: 8px 0 0; }
+
+@media (max-width: 480px) {
+    .tm-part-do .button, .jp-row .button { flex: 1 1 auto; }
+    .jp-f, .jp-f input { width: 100%; }
+}

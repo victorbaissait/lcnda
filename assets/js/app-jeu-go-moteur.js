@@ -8,6 +8,10 @@
  * Un coup = une case (0 … n²-1) ou -1 (passer).
  * L'ordinateur (faible, simple) : il prend ce qui peut l'être, sauve ses groupes en atari, évite de se mettre en atari et de
  * boucher ses propres yeux ; le niveau facile joue plus au hasard, le difficile regarde aussi la réponse de l'adversaire.
+ * Sur les grands gobans (13 × 13, 19 × 19) il regarde aussi l'« influence » (qui domine chaque zone vide) : il va vers les grandes
+ * zones encore libres, évite de s'enfoncer seul chez l'autre, et ne considère que les coups proches des pierres (plus les points
+ * des lignes 3 et 4) pour rester rapide. Son niveau reste celui d'un débutant (environ 25 à 20 kyu) : il ne lit ni les échelles
+ * ni la vie et la mort des groupes au-delà d'un coup.
  */
 (function (root) {
     'use strict';
@@ -103,8 +107,31 @@
         for (const [dr, dc] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) { const rr = r + dr, cc = c + dc; if (rr < 0 || cc < 0 || rr >= s.n || cc >= s.n) { edge = true; continue; } if (s.b[rr * s.n + cc] === 3 - me) bad++; }
         return edge ? bad === 0 : bad <= 1;
     }
-    /** la valeur d'un coup pour le camp au trait (o : {level, rand}) */
-    function moveValue(s, i, level, rand) {
+    /** l'influence : pour chaque intersection, la somme des pierres proches (noir +, blanc −), qui baisse avec la distance (jusqu'à 4) */
+    function influence(s) {
+        const n = s.n, out = new Float32Array(n * n);
+        for (let i = 0; i < n * n; i++) {
+            if (!s.b[i]) continue;
+            const sgn = s.b[i] === 1 ? 1 : -1, r0 = Math.floor(i / n), c0 = i % n;
+            for (let r = Math.max(0, r0 - 4); r <= Math.min(n - 1, r0 + 4); r++) for (let c = Math.max(0, c0 - 4); c <= Math.min(n - 1, c0 + 4); c++) {
+                const d = Math.abs(r - r0) + Math.abs(c - c0); if (d <= 4) out[r * n + c] += sgn * (5 - d);
+            }
+        }
+        return out;
+    }
+    /** les coups qu'on regarde : tous sur un petit goban ; sur un grand, ceux près des pierres et les points des lignes 3 et 4 */
+    function candidates(s) {
+        const n = s.n, all = legalMoves(s); if (n < 13) return all;
+        const stones = s.b.filter(Boolean).length; if (!stones) return all.filter(i => { const r = Math.floor(i / n), c = i % n, l = Math.min(r, c, n - 1 - r, n - 1 - c); return l === 2 || l === 3; });
+        return all.filter(i => {
+            const r0 = Math.floor(i / n), c0 = i % n, line = Math.min(r0, c0, n - 1 - r0, n - 1 - c0);
+            if ((line === 2 || line === 3) && stones < n * 3) return true;
+            for (let r = Math.max(0, r0 - 2); r <= Math.min(n - 1, r0 + 2); r++) for (let c = Math.max(0, c0 - 2); c <= Math.min(n - 1, c0 + 2); c++) if (s.b[r * n + c]) return true;
+            return false;
+        });
+    }
+    /** la valeur d'un coup pour le camp au trait (o : {level, rand}) ; ctx : {infl} (grands gobans) */
+    function moveValue(s, i, level, rand, ctx = null) {
         const me = s.turn, opp = 3 - me, n = s.n;
         if (ownEye(s, i, me)) return -100;
         const before = nb(n, i).filter(k => s.b[k] === me).map(k => group(s, k)), oppBefore = nb(n, i).filter(k => s.b[k] === opp).map(k => group(s, k));
@@ -127,6 +154,15 @@
         if (nb(n, i).some(k => s.b[k])) v += 0.6;
         // jouer dans son propre territoire déjà fermé ne sert à rien
         const sc = score(s, [], 0); if (sc.owner[i] === -me) v -= 4; if (sc.owner[i] === -opp && stones > n * 2) v -= 1.5;
+        // grands gobans : l'influence (aller vers les zones libres, ne pas s'enfoncer seul chez l'autre)
+        if (ctx?.infl && n >= 13) {
+            const inf = ctx.infl, sgn = me === 1 ? 1 : -1, here = inf[i] * sgn;
+            let open = 0;
+            for (let r = Math.max(0, r0 - 3); r <= Math.min(n - 1, r0 + 3); r++) for (let c = Math.max(0, c0 - 3); c <= Math.min(n - 1, c0 + 3); c++) { const j = r * n + c; if (!s.b[j] && Math.abs(inf[j]) <= 3) open++; }
+            v += open * (stones < n * 4 ? 0.09 : 0.04);
+            if (here < -8 && !before.length && !r.captured.length) v -= 2.5; // seul au milieu de l'autre
+            if (here > 10 && !oppBefore.length && !r.captured.length) v -= 1.5; // déjà chez soi : inutile
+        }
         // difficile : la réponse de l'adversaire (sa meilleure prise juste après)
         if (level === 'difficile') {
             let worst = 0;
@@ -140,14 +176,15 @@
     function bestMove(s, o = {}) {
         const level = o.level || 'moyen', rand = o.rand || Math.random;
         let best = null;
-        for (const i of legalMoves(s)) { const v = moveValue(s, i, level, rand); if (v > -50 && (!best || v > best.v)) best = {move: i, v}; }
+        const ctx = s.n >= 13 ? {infl: influence(s)} : null;
+        for (const i of candidates(s)) { const v = moveValue(s, i, level, rand, ctx); if (v > -50 && (!best || v > best.v)) best = {move: i, v}; }
         if (!best) return {move: -1};
         // l'adversaire a passé et plus rien d'utile à jouer : on passe aussi
         const threshold = s.passes ? 1.5 : -1;
         if (best.v < threshold && s.b.filter(Boolean).length > s.n * 2) return {move: -1};
         return {move: best.move};
     }
-    const API = {SIZES, create, clone, nb, group, isLegal, play, replay, legalMoves, over, name, stars, score, guessDead, groupOf, ownEye, moveValue, bestMove};
+    const API = {SIZES, create, clone, nb, group, isLegal, play, replay, legalMoves, over, name, stars, score, guessDead, groupOf, ownEye, moveValue, bestMove, influence, candidates};
     if (typeof module !== 'undefined' && module.exports) module.exports = API;
     root.LCNDA_GO = API;
 })(typeof window !== 'undefined' ? window : globalThis);

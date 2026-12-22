@@ -1,6 +1,8 @@
 /* LCNDA — ❌ Morpion à règles libres (Jeux de la famille, app-jeu-famille.js).
  * Grille de 3×3 à 30×30, option « jusqu'à remplir la grille » (on compte les alignements), aligner 3, 4, 5… à la suite, 2 à 6 joueurs, symboles au choix (émoji, lettre ou portrait d'un ancêtre),
  * gravité (« puissance 4 »), diagonales ou pas, grille qui s'agrandit, ordinateur simple ou moyen ; scores de la soirée.
+ * 🔴 Quatre en ligne fort : avec la gravité et deux joueurs, un ordinateur « fort » (minimax alpha-bêta, ouvertures, menaces :
+ * app-jeu-quatre-moteur.js, LCNDA_QUATRE). Sans la gravité ou à plus de deux, il joue comme le moyen.
  */
 (() => {
     'use strict';
@@ -8,7 +10,7 @@
     if (!J()) return;
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s);
     const SYMS = ['❌', '⭕', '⭐', '🌳', '♥', '🔺', '🟦', '🌙', '☀️', '🍀', '🐾', '🎲'];
-    const AIS = [['', '🙂 Une personne'], ['simple', '🤖 Ordinateur (simple)'], ['moyen', '🤖 Ordinateur (moyen)']];
+    const AIS = [['', '🙂 Une personne'], ['simple', '🤖 Ordinateur (simple)'], ['moyen', '🤖 Ordinateur (moyen)'], ['fort', '🤖 Ordinateur fort (avec la gravité, à deux)']];
     const MAXG = 30, MAXS = 30;
     J().register({
         key: 'morpion', short: 'Morpion', icon: '❌', label: '❌ Morpion à règles libres', title: 'Morpion à règles libres', eyebrow: 'MORPION',
@@ -20,11 +22,12 @@
         defaults: () => ({rows: 3, cols: 3, k: 3, gravity: false, diag: true, grow: false, fill: false}),
         clean(c) {
             const rows = Math.max(3, Math.min(MAXS, Number(c.rows) || 3)), cols = Math.max(3, Math.min(MAXS, Number(c.cols) || 3));
-            c.players.forEach((p, i) => { if (!(SYMS.includes(p.sym) || p.sym === 'lettre' || p.sym === 'portrait')) p.sym = SYMS[i % SYMS.length]; p.letter = String(p.letter || '').trim().slice(0, 2).toUpperCase(); p.pid = Number(p.pid) || 0; p.ai = ['simple', 'moyen'].includes(p.ai) ? p.ai : ''; });
+            c.players.forEach((p, i) => { if (!(SYMS.includes(p.sym) || p.sym === 'lettre' || p.sym === 'portrait')) p.sym = SYMS[i % SYMS.length]; p.letter = String(p.letter || '').trim().slice(0, 2).toUpperCase(); p.pid = Number(p.pid) || 0; p.ai = ['simple', 'moyen', 'fort'].includes(p.ai) ? p.ai : ''; });
             return {...c, rows, cols, k: Math.max(3, Math.min(10, c.grow && !c.gravity ? 10 : Math.max(rows, cols), Number(c.k) || 3)), gravity: !!c.gravity, diag: c.diag !== false, grow: !!c.grow && !c.gravity && !c.fill, fill: !!c.fill};
         },
         ready: [{k: 'classic', name: 'Morpion classique', hint: '3×3, aligner 3', cfg: {rows: 3, cols: 3, k: 3, gravity: false, grow: false}},
             {k: 'p4', name: 'Puissance 4', hint: '6 lignes × 7 colonnes, gravité, aligner 4', cfg: {rows: 6, cols: 7, k: 4, gravity: true, grow: false}},
+            {k: 'p4fort', name: '🔴 Quatre en ligne fort', hint: '6 × 7, gravité, aligner 4 : mets « Ordinateur fort » pour un des deux joueurs', cfg: {rows: 6, cols: 7, k: 4, gravity: true, grow: false, fill: false, diag: true}},
             {k: 'gomoku', name: 'Cinq à la suite', hint: '15×15, aligner 5', cfg: {rows: 15, cols: 15, k: 5, gravity: false}},
             {k: 'infini', name: 'Grille sans fin', hint: 'Commence en 5×5 et s’agrandit, aligner 5', cfg: {rows: 5, cols: 5, k: 5, grow: true, gravity: false, fill: false}},
             {k: 'remplir', name: 'Jusqu’à remplir la grille', hint: '10×10, on compte les alignements de 4', cfg: {rows: 10, cols: 10, k: 4, grow: false, gravity: false, fill: true}}],
@@ -100,7 +103,7 @@
                 else g.turn = (g.turn + 1) % P.length;
                 focus = [r, cc]; api.save(); api.sidebar(); draw();
             };
-            const maybeAI = () => { clearTimeout(aiT); if (over() || !P[g.turn]?.ai) return; aiT = setTimeout(() => { if (!host.isConnected || over()) return; const m = L_.morpionAI(g.board, g.turn, {k: c.k, gravity: c.gravity, diag: c.diag, level: P[g.turn].ai, players: P.length}); if (m) play(m[0], m[1]); }, document.documentElement.classList.contains('a11y-calm') ? 150 : 450); };
+            const maybeAI = () => { clearTimeout(aiT); if (over() || !P[g.turn]?.ai) return; aiT = setTimeout(() => { if (!host.isConnected || over()) return; const lv = P[g.turn].ai, Q = window.LCNDA_QUATRE; const m = lv === 'fort' && c.gravity && P.length === 2 && Q ? Q.bestMove(g.board, g.turn, {k: c.k, diag: c.diag, timeMs: 600}) : L_.morpionAI(g.board, g.turn, {k: c.k, gravity: c.gravity, diag: c.diag, level: lv === 'fort' ? 'moyen' : lv, players: P.length}); if (m) play(m[0], m[1]); }, document.documentElement.classList.contains('a11y-calm') ? 150 : 450); };
             const bind = () => {
                 const grid = host.querySelector('.jfx-grid');
                 grid.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b || P[g.turn]?.ai) return; play(Number(b.dataset.r), Number(b.dataset.c)); }, {signal: api.signal});
