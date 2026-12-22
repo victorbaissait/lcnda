@@ -1,0 +1,64 @@
+<title>La famille commente</title>
+<meta name="claude:search" content="Maquette de six fonctions pour que la famille commente et suive les nouveautés sans réseau social : commentaires entre proches, réactions, commentaires sur récits et documents, commentaires par fichier, quoi de neuf, tableau de la famille.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light;--bg:#f4f6fb;--paper:#fff;--ink:#111;--mut:#5b6270;--blue:#055dff;--pale:#e8efff;--line:#111;--new:#b54708;--same:#5b6270;--land:#e9e4d6;--sea:#cfe0f5;--riv:#5b8fd6}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1116;--paper:#171b22;--ink:#eef1f6;--mut:#a4adbd;--blue:#5b93ff;--pale:#1d2840;--line:#d8dde6;--new:#fb923c;--same:#a4adbd;--land:#2a2f38;--sea:#162133;--riv:#4f7fc4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1116;--paper:#171b22;--ink:#eef1f6;--mut:#a4adbd;--blue:#5b93ff;--pale:#1d2840;--line:#d8dde6;--new:#fb923c;--same:#a4adbd;--land:#2a2f38;--sea:#162133;--riv:#4f7fc4}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+.top{background:var(--paper);border-bottom:2px solid var(--line);padding:16px max(4vw,16px)}
+.top h1{font-size:30px;margin:0 0 4px;line-height:1.1}
+.top p{margin:0;color:var(--mut);max-width:75ch}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(4vw,16px);background:var(--paper);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:2}
+.scroll a{flex:none;border:2px solid var(--line);padding:7px 11px;font-weight:800;color:var(--ink);text-decoration:none;background:var(--paper)}
+.scroll a:hover{background:var(--blue);color:#fff}
+main{padding:22px max(4vw,16px) 60px;max-width:1150px}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border:1.5px solid currentColor;vertical-align:middle;white-space:nowrap}
+.t-new{color:var(--new)}.t-same{color:var(--same)}
+.card{background:var(--paper);border:2px solid var(--line);box-shadow:6px 6px 0 var(--blue);padding:18px;margin:0 0 26px;scroll-margin-top:70px}
+.card h2{margin:0 0 6px;font-size:22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;line-height:1.15}
+.card h3{margin:16px 0 6px;font-size:16px}
+.why{font-size:13.5px;background:var(--pale);border-left:4px solid var(--blue);padding:8px 10px;margin:8px 0 12px}
+.was{border:2px dashed var(--mut);padding:10px;font-size:13.5px;color:var(--mut);margin:8px 0}
+.was b{color:var(--ink)}
+.radios{display:grid;gap:8px;margin:8px 0}
+.radios label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);padding:9px 11px;cursor:pointer;background:var(--paper)}
+.radios label:has(input:checked){border-color:var(--blue);box-shadow:3px 3px 0 var(--blue)}
+.radios input{margin-top:4px;flex:none;width:18px;height:18px}
+.pc{display:block;font-size:12.5px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:10px 0}
+.btn{border:2px solid var(--line);background:var(--paper);padding:8px 12px;font-weight:800;cursor:pointer;min-height:40px;box-shadow:3px 3px 0 var(--blue)}
+.btn.pri{background:var(--blue);color:#fff}
+.btn:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+select{border:2px solid var(--line);background:var(--paper);padding:6px 8px;min-height:40px}
+details{margin:10px 0}summary{cursor:pointer;font-weight:800;padding:6px 0}
+.items{margin:4px 0 0;padding-left:18px;color:var(--mut);font-size:13.5px}
+/* la planche */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:2px solid var(--line);padding:8px;background:var(--pale)}
+.bar .sep{flex:1}
+.board{display:grid;gap:8px;margin-top:10px}
+.cell{border:2px solid var(--line);background:var(--paper);position:relative}
+.cell.is-main{box-shadow:4px 4px 0 var(--blue)}
+.cell head,.cell .hd{display:flex;gap:6px;align-items:center;padding:5px 7px;border-bottom:2px solid var(--line);font-size:13px;font-weight:800}
+.cell .hd select{min-height:32px;padding:2px 4px;font-size:13px;flex:1}
+.cell .hd button{border:0;background:none;font-weight:900;cursor:pointer;min-width:32px;min-height:32px}
+.cell svg{display:block;width:100%;height:auto;aspect-ratio:4/3;touch-action:none;cursor:grab;background:var(--sea)}
+.cell .n{position:absolute;left:8px;bottom:6px;font-size:12px;font-weight:800;background:var(--paper);border:1.5px solid var(--line);padding:0 6px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;margin-top:8px;color:var(--mut)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--blue);vertical-align:-1px;margin-right:4px}
+.where{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.where div{border:2px solid var(--line);padding:9px 11px;font-size:13.5px}
+.where b{display:block}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.gh{font-size:15px;letter-spacing:.06em;color:var(--blue);margin:28px 0 10px}.card h3{margin:0 0 6px;font-size:18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.num{display:inline-grid;place-items:center;min-width:28px;height:28px;border:2px solid var(--line);font-size:13px}.pick{display:inline-flex;gap:8px;align-items:center;font-weight:800;border:2px solid var(--line);padding:6px 10px;min-height:40px}.pick input{width:18px;height:18px}.card p{margin:0 0 8px}#n{font-weight:900}</style>
+<div class="top"><h1>La famille commente</h1><p>Inspiré du site que tu m’as montré, mais selon tes règles : tout reste sur le réseau de la maison ou passe par fichier, rien sur internet, toi seul modères, les vivants restent protégés. Beaucoup existe déjà (liste en bas). Voici les 6 qui manquent.</p></div>
+<nav class="scroll"><a href="#g0">Commenter</a><a href="#g1">Se tenir au courant</a><a href="#faq">FAQ</a><a href="#existe">Déjà là</a></nav>
+<main>
+<section class="card" id="faq"><h3>🧹 À corriger d’abord : la FAQ <span class="tag t-new">oubli</span></h3><p>Chaque fonction aura sa question dans la FAQ, traduite dans les 7 langues.</p></section>
+<h2 class="gh" id="g0">Commenter</h2><section class="card"><h3><span class="num">1</span> 💬 Commentaires entre proches <span class="tag t-new">nouveau</span></h3><p>Sur le site familial du réseau de la maison (comptes déjà en place), un proche écrit un commentaire sous une fiche, une photo, un récit ou un document ; les autres proches qui ont le droit de voir cette page le lisent et répondent, en fil. Tu modères : rien ne paraît sans ton accord, ou accord automatique pour les comptes de confiance (réglable).</p><p class="pc">✓ la famille se parle autour des souvenirs · ✗ il faut que l’ordinateur principal soit allumé</p><label class="pick"><input type="checkbox" checked> Je le veux</label></section><section class="card"><h3><span class="num">2</span> ❤️ Réactions <span class="tag t-new">nouveau</span></h3><p>Un petit « ça me touche », « je me souviens », « je ne savais pas » sous chaque photo ou récit, avec qui a réagi. Pas de compteur public, pas de classement.</p><p class="pc">✓ un geste simple pour les plus âgés · ✗ —</p><label class="pick"><input type="checkbox" checked> Je le veux</label></section><section class="card"><h3><span class="num">3</span> 📜 Commenter aussi les récits et les documents <span class="tag t-new">nouveau</span></h3><p>Les propositions existent pour les fiches, souvenirs et photos : elles s’étendent aux récits, aux documents, aux transcriptions d’actes (« ce mot n’est pas « Jean » mais « Jeanne » »).</p><p class="pc">✓ toute la famille relit · ✗ —</p><label class="pick"><input type="checkbox" checked> Je le veux</label></section><section class="card"><h3><span class="num">4</span> 📦 Commentaires par fichier <span class="tag t-new">nouveau</span></h3><p>Pour les cousins loin du réseau de la maison : la copie de branche emportée (lecture seule) permet de commenter n’importe quelle page, et « ⤓ Renvoyer mes commentaires » ; au retour, tu acceptes ou refuses, avec ↶ Annuler. Rien ne passe par internet.</p><p class="pc">✓ marche avec les cousins à l’autre bout du pays · ✗ ce n’est pas instantané</p><label class="pick"><input type="checkbox" checked> Je le veux</label></section><h2 class="gh" id="g1">Se tenir au courant</h2><section class="card"><h3><span class="num">5</span> 🗞️ Quoi de neuf ? <span class="tag t-new">nouveau</span></h3><p>En ouvrant le site familial, chaque proche voit ce qui a changé depuis sa dernière visite : nouvelles photos, nouveaux ancêtres, récits, réponses à ses commentaires — seulement ce qu’il a le droit de voir. Option : une feuille « Quoi de neuf » à imprimer ou à joindre à un courriel que tu envoies toi-même.</p><p class="pc">✓ on revient voir avec plaisir · ✗ aucun envoi automatique (choix volontaire)</p><label class="pick"><input type="checkbox" checked> Je le veux</label></section><section class="card"><h3><span class="num">6</span> 📌 Le tableau de la famille <span class="tag t-new">nouveau</span></h3><p>Un panneau d’annonces sur le site familial : « Cousinade le 14 juillet », « qui reconnaît cette photo ? », « j’ai retrouvé l’acte ! ». Messages courts, épinglés par toi, modérés, sans messagerie privée.</p><p class="pc">✓ un lieu commun, sans réseau social · ✗ pas une messagerie : volontairement simple</p><label class="pick"><input type="checkbox" checked> Je le veux</label></section>
+<section class="card" id="existe"><h3>Déjà dans l’app (rien de recréé) <span class="tag t-same">existait déjà</span></h3><ul class="items"><li>Site familial avec comptes nominatifs et droits (lire, proposer, modifier une branche)</li><li>Propositions modérées : fait, souvenir, photo, nouvelle personne</li><li>Relecture d’une branche par fichier, commentaire par fait</li><li>Questions aux proches par fichier</li><li>Relecture du livre par fichier (commenter, suggérer)</li><li>Livre d’or de la cousinade, du musée et de la maison</li><li>Badge « nouveau » sur les paniers partagés</li></ul></section>
+<p class="pc"><span id="n">6</span> idées cochées.</p>
+</main>
+<script>{const c=()=>document.getElementById('n').textContent=document.querySelectorAll('.pick input:checked').length;document.addEventListener('change',c);}</script>
