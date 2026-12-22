@@ -1,0 +1,176 @@
+<title>Cartes à comparer</title>
+<meta name="claude:search" content="Maquette pour l’app de généalogie : une option « ⊞ Comparer » sur toutes les cartes, qui met 2, 3, 4 ou 6 cartes dans une même planche, chacune avec sa période, son fond ou ses données, et qui bougent ensemble (déplacement et zoom liés). Grille de petites cartes, réglages simples puis avancés, ce qui existait déjà. Aussi : comparateur de cartes, cartes côte à côte, small multiples, planche de cartes.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light;--bg:#f4f6fb;--paper:#fff;--ink:#111;--mut:#5b6270;--blue:#055dff;--pale:#e8efff;--line:#111;--new:#b54708;--same:#5b6270;--land:#e9e4d6;--sea:#cfe0f5;--riv:#5b8fd6}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1116;--paper:#171b22;--ink:#eef1f6;--mut:#a4adbd;--blue:#5b93ff;--pale:#1d2840;--line:#d8dde6;--new:#fb923c;--same:#a4adbd;--land:#2a2f38;--sea:#162133;--riv:#4f7fc4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1116;--paper:#171b22;--ink:#eef1f6;--mut:#a4adbd;--blue:#5b93ff;--pale:#1d2840;--line:#d8dde6;--new:#fb923c;--same:#a4adbd;--land:#2a2f38;--sea:#162133;--riv:#4f7fc4}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+.top{background:var(--paper);border-bottom:2px solid var(--line);padding:16px max(4vw,16px)}
+.top h1{font-size:30px;margin:0 0 4px;line-height:1.1}
+.top p{margin:0;color:var(--mut);max-width:75ch}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(4vw,16px);background:var(--paper);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:2}
+.scroll a{flex:none;border:2px solid var(--line);padding:7px 11px;font-weight:800;color:var(--ink);text-decoration:none;background:var(--paper)}
+.scroll a:hover{background:var(--blue);color:#fff}
+main{padding:22px max(4vw,16px) 60px;max-width:1150px}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border:1.5px solid currentColor;vertical-align:middle;white-space:nowrap}
+.t-new{color:var(--new)}.t-same{color:var(--same)}
+.card{background:var(--paper);border:2px solid var(--line);box-shadow:6px 6px 0 var(--blue);padding:18px;margin:0 0 26px;scroll-margin-top:70px}
+.card h2{margin:0 0 6px;font-size:22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;line-height:1.15}
+.card h3{margin:16px 0 6px;font-size:16px}
+.why{font-size:13.5px;background:var(--pale);border-left:4px solid var(--blue);padding:8px 10px;margin:8px 0 12px}
+.was{border:2px dashed var(--mut);padding:10px;font-size:13.5px;color:var(--mut);margin:8px 0}
+.was b{color:var(--ink)}
+.radios{display:grid;gap:8px;margin:8px 0}
+.radios label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);padding:9px 11px;cursor:pointer;background:var(--paper)}
+.radios label:has(input:checked){border-color:var(--blue);box-shadow:3px 3px 0 var(--blue)}
+.radios input{margin-top:4px;flex:none;width:18px;height:18px}
+.pc{display:block;font-size:12.5px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:10px 0}
+.btn{border:2px solid var(--line);background:var(--paper);padding:8px 12px;font-weight:800;cursor:pointer;min-height:40px;box-shadow:3px 3px 0 var(--blue)}
+.btn.pri{background:var(--blue);color:#fff}
+.btn:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+select{border:2px solid var(--line);background:var(--paper);padding:6px 8px;min-height:40px}
+details{margin:10px 0}summary{cursor:pointer;font-weight:800;padding:6px 0}
+.items{margin:4px 0 0;padding-left:18px;color:var(--mut);font-size:13.5px}
+/* la planche */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:2px solid var(--line);padding:8px;background:var(--pale)}
+.bar .sep{flex:1}
+.board{display:grid;gap:8px;margin-top:10px}
+.cell{border:2px solid var(--line);background:var(--paper);position:relative}
+.cell.is-main{box-shadow:4px 4px 0 var(--blue)}
+.cell head,.cell .hd{display:flex;gap:6px;align-items:center;padding:5px 7px;border-bottom:2px solid var(--line);font-size:13px;font-weight:800}
+.cell .hd select{min-height:32px;padding:2px 4px;font-size:13px;flex:1}
+.cell .hd button{border:0;background:none;font-weight:900;cursor:pointer;min-width:32px;min-height:32px}
+.cell svg{display:block;width:100%;height:auto;aspect-ratio:4/3;touch-action:none;cursor:grab;background:var(--sea)}
+.cell .n{position:absolute;left:8px;bottom:6px;font-size:12px;font-weight:800;background:var(--paper);border:1.5px solid var(--line);padding:0 6px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;margin-top:8px;color:var(--mut)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--blue);vertical-align:-1px;margin-right:4px}
+.where{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.where div{border:2px solid var(--line);padding:9px 11px;font-size:13.5px}
+.where b{display:block}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="top">
+  <h1>Cartes à comparer</h1>
+  <p>Une option « ⊞ Comparer » sur toutes les cartes de l’app : 2, 3, 4 ou 6 cartes dans une même planche, chacune avec sa période, son fond ou ses données. Elles bougent ensemble : on déplace ou on zoome une carte, les autres suivent.</p>
+</div>
+<nav class="scroll">
+  <a href="#planche">La planche</a><a href="#cases">Ce qu’une case change</a><a href="#reglages">Réglages</a><a href="#partout">Partout</a><a href="#existe">Ce qui existe déjà</a>
+</nav>
+
+<main>
+<section class="card" id="planche">
+  <h2>⊞ La planche de comparaison <span class="tag t-new">nouveau</span></h2>
+  <p>Exemple : où vivaient les ancêtres MAZAUD et LACOMBE, siècle par siècle. Glisse une carte ou utilise la molette : toutes suivent.</p>
+  <div class="bar">
+    <b>⊞ Comparer</b>
+    <label>Cases <select id="nb"><option>2</option><option>3</option><option selected>4</option><option>6</option></select></label>
+    <label><input type="checkbox" id="lie" checked> 🔗 Bouger ensemble</label>
+    <span class="sep"></span>
+    <button class="btn" id="zin" aria-label="Zoomer">＋</button><button class="btn" id="zout" aria-label="Dézoomer">－</button>
+    <button class="btn">📐 Améliorer dans l’atelier de mise en page</button>
+    <button class="btn">⤓ Exporter ▾</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="legend"><span><i></i>une naissance</span><span>📍 la case entourée de bleu : celle qu’on règle</span><span>Exemple fictif</span></div>
+</section>
+
+<section class="card" id="cases">
+  <h2>Ce qu’une case peut changer <span class="tag t-new">nouveau</span></h2>
+  <p>En haut de chaque case, un seul menu. On change <b>une chose</b> d’une case à l’autre, le reste est commun : c’est ce qui rend la comparaison lisible.</p>
+  <div class="radios">
+    <label><input type="radio" name="var" checked><span><b>🕰 La période</b> (siècle, génération, décennie)<span class="pc">✓ on voit les déplacements de la famille · ✗ peu de points dans les périodes anciennes</span></span></label>
+    <label><input type="radio" name="var"><span><b>🗺 Le fond</b> (Cassini, État-major, aujourd’hui, photos aériennes…)<span class="pc">✓ le village d’hier et d’aujourd’hui au même endroit · ✗ certains fonds n’existent que pour la France</span></span></label>
+    <label><input type="radio" name="var"><span><b>👪 La branche ou la personne</b> (côté père, côté mère, un cousin…)<span class="pc">✓ deux lignées comparées d’un coup d’œil · ✗ les vivants ne sont jamais montrés aux invités</span></span></label>
+    <label><input type="radio" name="var"><span><b>📊 Ce qu’on montre</b> (naissances, mariages, décès, métiers, noms)<span class="pc">✓ où l’on naît et où l’on meurt, côte à côte · ✗ plus long à préparer sur un grand arbre</span></span></label>
+  </div>
+</section>
+
+<section class="card" id="reglages">
+  <h2>Réglages</h2>
+  <h3>Disposition</h3>
+  <div class="radios">
+    <label><input type="radio" name="dispo" checked><span><b>Grille automatique</b><span class="pc">✓ s’adapte à l’écran (2 colonnes sur téléphone) · ✗ les cases ne sont pas toutes de même forme sur un écran étroit</span></span></label>
+    <label><input type="radio" name="dispo"><span><b>Une grande carte et des petites</b><span class="pc">✓ la carte principale reste lisible · ✗ les petites montrent moins de détails</span></span></label>
+    <label><input type="radio" name="dispo"><span><b>Rideau entre deux cartes</b> (le « ⇆ Comparer deux époques » d’aujourd’hui)<span class="pc">✓ la différence se voit au même endroit · ✗ deux cartes seulement</span></span></label>
+  </div>
+  <details><summary>⚙️ Réglages avancés ▸</summary>
+    <div class="radios">
+      <label><input type="radio" name="lien" checked><span><b>Bouger ensemble : déplacement et zoom</b><span class="pc">✓ on regarde le même endroit partout · ✗ impossible de cadrer une case à part</span></span></label>
+      <label><input type="radio" name="lien"><span><b>Seulement le déplacement</b> (chaque case garde son zoom)<span class="pc">✓ une vue large et une vue serrée · ✗ moins facile à comparer</span></span></label>
+      <label><input type="radio" name="lien"><span><b>Rien de lié</b><span class="pc">✓ chaque case libre · ✗ ce n’est plus vraiment une comparaison</span></span></label>
+    </div>
+    <ul class="items">
+      <li>✚ Le curseur se voit dans toutes les cases (une petite croix au même endroit).</li>
+      <li>Titres des cases modifiables ; même légende et même échelle de couleurs pour toutes.</li>
+      <li>La planche est gardée avec la carte (« Mes cartes ») et se retrouve telle quelle.</li>
+      <li>Export : image, PDF, ou « 📐 Améliorer dans l’atelier de mise en page » pour une affiche.</li>
+    </ul>
+  </details>
+</section>
+
+<section class="card" id="partout">
+  <h2>Partout où il y a une carte</h2>
+  <p>Le bouton « ⊞ Comparer » s’ajoute dans le menu ⋯ (ou la barre d’outils) de chaque carte. Une seule fenêtre commune, la même partout.</p>
+  <div class="where">
+    <div><b>🗺 Carte</b>périodes, branches, fonds, affichages (chaleur, migrations…)</div>
+    <div><b>🗺 Mes cartes</b>une planche gardée avec la carte</div>
+    <div><b>📊 Graphiques → cartes</b>carte colorée, points, hexagones, migrations</div>
+    <div><b>🏘 Fiche d’un lieu</b>le village selon les fonds anciens</div>
+    <div><b>👤 Fiche d’une personne</b>sa vie, génération par génération</div>
+    <div><b>🔦 Battue</b>l’avancement à deux dates</div>
+    <div><b>🐾 Suivi des animaux</b>deux promenades ou deux saisons</div>
+    <div><b>🌦 Météo d’autrefois</b>deux jours ou deux années</div>
+    <div><b>🌊 Fleuves, 🌍 zones, 🗺 projections</b>deux projections ou deux bassins</div>
+    <div><b>✈️ 🚆 Vols et trains</b>deux trajets</div>
+    <div><b>🖌 Carte à dessiner</b>deux calques ou deux états</div>
+    <div><b>🧩 Widgets carte</b>non : trop petit, le widget ouvre la planche</div>
+  </div>
+  <div class="why">Consultation et invités : même planche, en lecture seule, sans les vivants ni les fiches confidentielles. Aucune connexion de plus : les fonds utilisés sont ceux déjà autorisés.</div>
+</section>
+
+<section class="card" id="existe">
+  <h2>Ce qui existe déjà <span class="tag t-same">existait déjà</span></h2>
+  <div class="was"><b>⇆ Comparer deux époques</b> (Carte, Suivi des animaux) : trait à glisser, côte à côte, transparence. Deux fonds, une seule vue. → <b>gardé</b>, il devient la disposition « Rideau » de la planche.</div>
+  <div class="was"><b>🧮 Petites cartes par période</b> (Carte, affichage M) : 4 à 8 vignettes figées. → <b>gardé</b> ; un bouton les ouvre en planche vivante.</div>
+  <div class="was"><b>▦ Répéter le diagramme par…</b> (petits multiples des diagrammes) : → <b>gardé</b> pour l’impression ; la planche ajoute le déplacement et le zoom liés.</div>
+  <div class="was"><b>Planche de villes</b> (Carte à dessiner), <b>avant / après du village</b>, <b>hier / aujourd’hui</b> (Trésors), <b>deux lignées en miroir</b> : → <b>gardés tels quels</b>.</div>
+  <p class="pc">Rien de tout cela ne permettait 3 à 6 cartes vivantes, chacune avec ses propres données, qui bougent ensemble.</p>
+</section>
+</main>
+
+<script>
+{
+const PER=[['XVIIᵉ siècle',[[150,120],[160,130],[140,140]]],['XVIIIᵉ siècle',[[150,125],[175,140],[160,160],[130,110]]],['XIXᵉ siècle',[[170,150],[200,160],[190,175],[150,130],[230,120]]],['XXᵉ siècle',[[220,120],[250,110],[260,150],[200,170],[120,90],[280,180]]],['Côté père',[[150,120],[170,150],[200,160]]],['Côté mère',[[230,120],[250,150],[260,110],[120,95]]]];
+const board=document.getElementById('board'),nb=document.getElementById('nb'),lie=document.getElementById('lie');
+let views=[],main=0;
+const land='M40 60 Q120 20 210 40 Q300 30 340 90 Q370 150 320 210 Q250 270 170 250 Q80 245 50 180 Q20 120 40 60Z';
+const riv='M90 60 Q140 120 180 140 Q230 165 330 200';
+function draw(){
+  const n=+nb.value;board.style.gridTemplateColumns=`repeat(${n<=2?2:n===3?3:innerWidth<640?2:n===4?2:3},minmax(0,1fr))`;
+  while(views.length<n)views.push({x:0,y:0,k:1});
+  board.innerHTML=PER.slice(0,n).map((p,i)=>`<div class="cell${i===main?' is-main':''}" data-i="${i}"><div class="hd"><select aria-label="Ce que montre la case ${i+1}">${PER.map((q,j)=>`<option${j===i?' selected':''}>${q[0]}</option>`).join('')}</select><button aria-label="Plus d’actions">⋯</button></div><svg viewBox="0 0 400 300"><g class="v"><path d="${land}" fill="var(--land)" stroke="var(--line)" stroke-width="1.5"/><path d="${riv}" fill="none" stroke="var(--riv)" stroke-width="3"/>${p[1].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="var(--blue)" stroke="var(--paper)" stroke-width="2"/>`).join('')}<path class="cur" d="M0 0" stroke="var(--new)" stroke-width="2"/></g></svg><span class="n">${p[1].length} naissances</span></div>`).join('');
+  board.querySelectorAll('.cell').forEach(c=>bind(c,+c.dataset.i));apply();
+}
+function apply(){board.querySelectorAll('.cell').forEach(c=>{const v=views[+c.dataset.i];c.querySelector('.v').setAttribute('transform',`translate(${200+v.x} ${150+v.y}) scale(${v.k}) translate(-200 -150)`);});}
+function move(i,f){(lie.checked?views.map((_,j)=>j):[i]).forEach(j=>f(views[j]));apply();}
+function cross(x,y){board.querySelectorAll('.cur').forEach(p=>p.setAttribute('d',x==null?'M0 0':`M${x-8} ${y}H${x+8}M${x} ${y-8}V${y+8}`));}
+function bind(c,i){
+  const svg=c.querySelector('svg');let d=null;
+  c.addEventListener('pointerdown',()=>{if(main!==i){main=i;board.querySelectorAll('.cell').forEach(e=>e.classList.toggle('is-main',+e.dataset.i===i));}});
+  svg.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,s:svg.getBoundingClientRect().width/400};svg.setPointerCapture(e.pointerId);});
+  svg.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect(),s=r.width/400,v=views[i];
+    if(lie.checked){const x=((e.clientX-r.left)/s-200-v.x)/v.k+200,y=((e.clientY-r.top)/s-150-v.y)/v.k+150;cross(x,y);}
+    if(!d)return;const dx=(e.clientX-d.x)/d.s,dy=(e.clientY-d.y)/d.s;d.x=e.clientX;d.y=e.clientY;move(i,v=>{v.x+=dx;v.y+=dy;});});
+  svg.addEventListener('pointerup',()=>d=null);svg.addEventListener('pointerleave',()=>cross(null));
+  svg.addEventListener('wheel',e=>{e.preventDefault();const f=e.deltaY<0?1.15:1/1.15;move(i,v=>{v.k=Math.min(4,Math.max(.6,v.k*f));});},{passive:false});
+}
+document.getElementById('zin').onclick=()=>move(main,v=>{v.k=Math.min(4,v.k*1.2);});
+document.getElementById('zout').onclick=()=>move(main,v=>{v.k=Math.max(.6,v.k/1.2);});
+nb.onchange=draw;addEventListener('resize',draw);draw();
+}
+</script>
