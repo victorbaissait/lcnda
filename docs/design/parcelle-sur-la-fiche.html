@@ -1,0 +1,129 @@
+<title>Parcelle sur la fiche</title>
+<meta name="claude:search" content="Maquette à essayer : relier une parcelle du cadastre à une personne, depuis sa fiche ou depuis la carte. On clique sur une parcelle, on choisit la personne et son rôle, et le bloc « Propriétaire de… » se remplit sur la fiche.">
+<style>
+:root{color-scheme:light;--bg:#f4f6fb;--paper:#fff;--ink:#111;--mut:#5b6270;--blue:#055dff;--pale:#e8efff;--line:#111;--new:#b54708;--same:#5b6270;--land:#e9e4d6;--sea:#cfe0f5;--riv:#5b8fd6}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1116;--paper:#171b22;--ink:#eef1f6;--mut:#a4adbd;--blue:#5b93ff;--pale:#1d2840;--line:#d8dde6;--new:#fb923c;--same:#a4adbd;--land:#2a2f38;--sea:#162133;--riv:#4f7fc4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1116;--paper:#171b22;--ink:#eef1f6;--mut:#a4adbd;--blue:#5b93ff;--pale:#1d2840;--line:#d8dde6;--new:#fb923c;--same:#a4adbd;--land:#2a2f38;--sea:#162133;--riv:#4f7fc4}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+.top{background:var(--paper);border-bottom:2px solid var(--line);padding:16px max(4vw,16px)}
+.top h1{font-size:30px;margin:0 0 4px;line-height:1.1}
+.top p{margin:0;color:var(--mut);max-width:75ch}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(4vw,16px);background:var(--paper);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:2}
+.scroll a{flex:none;border:2px solid var(--line);padding:7px 11px;font-weight:800;color:var(--ink);text-decoration:none;background:var(--paper)}
+.scroll a:hover{background:var(--blue);color:#fff}
+main{padding:22px max(4vw,16px) 60px;max-width:1150px}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border:1.5px solid currentColor;vertical-align:middle;white-space:nowrap}
+.t-new{color:var(--new)}.t-same{color:var(--same)}
+.card{background:var(--paper);border:2px solid var(--line);box-shadow:6px 6px 0 var(--blue);padding:18px;margin:0 0 26px;scroll-margin-top:70px}
+.card h2{margin:0 0 6px;font-size:22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;line-height:1.15}
+.card h3{margin:16px 0 6px;font-size:16px}
+.why{font-size:13.5px;background:var(--pale);border-left:4px solid var(--blue);padding:8px 10px;margin:8px 0 12px}
+.was{border:2px dashed var(--mut);padding:10px;font-size:13.5px;color:var(--mut);margin:8px 0}
+.was b{color:var(--ink)}
+.radios{display:grid;gap:8px;margin:8px 0}
+.radios label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);padding:9px 11px;cursor:pointer;background:var(--paper)}
+.radios label:has(input:checked){border-color:var(--blue);box-shadow:3px 3px 0 var(--blue)}
+.radios input{margin-top:4px;flex:none;width:18px;height:18px}
+.pc{display:block;font-size:12.5px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:10px 0}
+.btn{border:2px solid var(--line);background:var(--paper);padding:8px 12px;font-weight:800;cursor:pointer;min-height:40px;box-shadow:3px 3px 0 var(--blue)}
+.btn.pri{background:var(--blue);color:#fff}
+.btn:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+select{border:2px solid var(--line);background:var(--paper);padding:6px 8px;min-height:40px}
+details{margin:10px 0}summary{cursor:pointer;font-weight:800;padding:6px 0}
+.items{margin:4px 0 0;padding-left:18px;color:var(--mut);font-size:13.5px}
+
+h2 small{font-size:13px;color:var(--mut);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.map{position:relative;border:2px solid var(--line);background:#fde7d3;overflow:hidden}
+.map svg{display:block;width:100%;height:auto}
+.map .p{fill:#fde7d3;stroke:#f08a3c;stroke-width:1.6;cursor:pointer}.map .p:hover,.map .p:focus{fill:#ffd2a8;outline:none}
+.map .p.sel{fill:#ffe45c;stroke:#111;stroke-width:3}.map .p.mine{fill:#b9d0ff;stroke:#055dff;stroke-width:3}
+.map text{font:italic 700 11px Inter,system-ui,sans-serif;fill:#7c3aed;pointer-events:none}.map .r{font:600 12px Inter,system-ui,sans-serif;fill:#555}
+.pop{border:2px solid var(--line);background:var(--paper);box-shadow:4px 4px 0 var(--blue);padding:12px;margin-top:12px}
+.pop b{font-size:16px}.pop small,.mut{color:var(--mut)}
+.pop .x{float:right;border:2px solid var(--line);background:none;width:36px;height:36px;cursor:pointer;font-weight:800}
+.who{display:grid;gap:6px;margin:8px 0}
+.who button{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--paper);padding:8px 10px;min-height:44px;cursor:pointer}
+.who button[aria-pressed=true]{background:var(--pale);box-shadow:3px 3px 0 var(--blue);border-color:var(--blue)}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
+.f label,.full{display:grid;gap:4px;font-weight:700;font-size:13px}
+input[type=text]{border:2px solid var(--line);background:var(--paper);padding:8px;min-height:44px;width:100%}
+.f select{width:100%;min-height:44px}
+.sheet{border:2px solid var(--line);background:var(--bg);padding:12px;display:grid;gap:12px}
+.id{display:flex;gap:12px;align-items:center}.id i{flex:none;width:52px;height:52px;border:2px solid var(--line);background:var(--pale);display:grid;place-items:center;font-style:normal;font-size:24px}
+.blk{border:2px solid var(--line);background:var(--paper);padding:10px 12px}.blk header{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:800}
+.blk.on{box-shadow:4px 4px 0 var(--blue)}
+.line{display:flex;gap:10px;align-items:center;border-top:1.5px solid var(--line);padding:9px 0 2px;margin-top:8px}.line svg{flex:none}
+.empty{border:2px dashed var(--mut);padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;color:var(--mut)}
+.sm{border:2px solid var(--line);background:var(--paper);font-weight:800;padding:6px 10px;min-height:40px;cursor:pointer}
+.menu{border:2px solid var(--line);background:var(--paper);padding:10px;display:grid;gap:8px;box-shadow:4px 4px 0 var(--blue)}
+.menu button{border:2px solid var(--line);background:var(--paper);padding:9px 11px;text-align:left;cursor:pointer;min-height:44px}.menu button.hot{border-color:var(--blue);background:var(--pale)}
+.quick{border:2px solid var(--blue);background:var(--pale);padding:10px}.quick .f{margin:0 0 8px}.menu .quick .btn.pri{background:var(--blue);color:#fff}.menu button b{display:block}.menu button small{color:var(--mut)}
+.toast{position:fixed;left:16px;bottom:16px;max-width:calc(100vw - 32px);background:#111;color:#fff;border:2px solid #fff;padding:10px 14px;display:flex;gap:12px;align-items:center;z-index:5}
+.toast button{background:none;border:2px solid #fff;color:#fff;font-weight:800;min-height:36px;padding:4px 10px;cursor:pointer}
+ol,ul{padding-left:20px;margin:6px 0}li{margin:4px 0}
+</style>
+<div class="top"><h1>🗺 Relier une parcelle à une personne</h1><p>Essaie pour de vrai : clique sur une parcelle, ou tape son numéro sur la fiche, les deux se répondent. Personnes et parcelles inventées.</p></div>
+<main>
+<div class="two">
+<section class="card"><h2>1 · Depuis la carte <span class="tag t-new">nouveau : « 👤 La relier à… »</span></h2>
+<div class="map" id="map"></div><div id="pop" aria-live="polite"></div></section>
+<section class="card" id="fiche"><h2>2 · Depuis la fiche <span class="tag t-new">nouveau : ajouter d’ici</span></h2>
+<div class="sheet" id="sheet"></div></section>
+</div>
+<section class="card"><h2>Quand la fiche n’a encore aucune parcelle</h2>
+<p class="why">Choisis : la fiche du dessus change tout de suite.</p>
+<div class="radios" id="mode">
+<label><input type="radio" name="m" value="menu" checked><span><b>Dans « ＋ Ajouter un bloc »</b>, le bouton qui est déjà en bas de la fiche <span class="tag t-same">je conseille</span><span class="pc">✓ tes fiches restent aussi courtes qu’aujourd’hui · ✗ un clic de plus la première fois</span></span></label>
+<label><input type="radio" name="m" value="line"><span><b>Une petite ligne en pointillé</b>, à la place du bloc<span class="pc">✓ on la voit tout de suite · ✗ une ligne de plus sur chaque fiche sans parcelle</span></span></label>
+</div></section>
+<section class="card"><h2>Ce qui se passe derrière</h2><ul>
+<li><b>La parcelle entre dans ta liste Cadastre</b> avec son contour et sa surface. Si elle y est déjà, elle est seulement reliée, jamais créée deux fois.</li>
+<li><b>Commune + numéro</b> : l’app demande la parcelle au cadastre en ligne (IGN, gratuit, sans compte) ; il faut donc Internet. La commune de naissance ou de résidence est proposée d’avance. Rien n’est relié sans ton clic.</li>
+<li><b>Sans la section</b> (185 au lieu de AB 185), plusieurs parcelles peuvent sortir : tu choisis.</li>
+<li><b>Plusieurs personnes</b> peuvent être reliées à la même parcelle, chacune avec son rôle et ses dates.</li>
+<li><b>« ↶ Annuler »</b> défait le dernier geste.</li>
+<li><b>Tes invités</b> voient la fiche sans ces boutons, et une personne vivante ou confidentielle ne leur est pas montrée comme propriétaire.</li>
+<li><b>« ＋ Ajouter cette parcelle »</b> reste là pour la fiche complète : maison, acte de vente, photos, plan ancien.</li>
+</ul></section>
+<section class="card"><h2>❓ La FAQ</h2><p>Une question « Comment mettre une parcelle sur la fiche d’une personne ? », traduite dans les 7 langues.</p></section>
+</main><div id="toast" aria-live="polite"></div>
+<script>{
+const $=q=>document.querySelector(q),PA=[["AB 151","10,10 120,10 110,90 10,96",2140,"Le Pré du Moulin"],["AB 152","120,10 210,10 205,84 110,90",1720,""],["AB 153","210,10 330,10 318,76 205,84",2380,"Les Combes"],["AB 154","330,10 470,10 470,66 318,76",2650,""],["AB 184","10,126 96,120 90,240 10,240",2090,""],["AB 185","96,120 196,112 200,240 90,240",2860,"Le Clos"],["AB 186","196,112 300,104 312,240 200,240",3010,""],["AB 187","300,104 470,92 470,240 312,240",4420,"La Vigne"],["B 185","20,30 200,10 230,120 60,170",6120,"Le Bois","far"]],
+WHO=[["sosa1","⭐","Paul MAZAUD","Sosa 1, ta personne de départ"],["p2","🕘","Jeanne LACOMBE","fiche ouverte il y a peu · 1848 – 1921"],["p3","🕘","Antoine DURAND","fiche ouverte il y a peu · 1802 – 1871"]],
+RO=["propriétaire","copropriétaire","usufruitier","héritier","locataire","fermier","occupant"];
+let sel=null,step="",who="sosa1",role=RO[0],from="",to="",mode="menu",menu="",links=[],back=[],known=new Set();
+const pts=s=>s.split(" ").map(a=>a.split(",").map(Number)),mid=s=>{const p=pts(s);return[p.reduce((a,b)=>a+b[0],0)/p.length,p.reduce((a,b)=>a+b[1],0)/p.length]},m2=n=>n.toLocaleString("fr-FR")+" m²",E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),nm=k=>WHO.find(w=>w[0]==k)[2];
+const shape=(s,z=40)=>{const p=pts(s),xs=p.map(a=>a[0]),ys=p.map(a=>a[1]),x=Math.min(...xs),y=Math.min(...ys);return '<svg width="'+z+'" height="'+z+'" viewBox="'+[x-4,y-4,Math.max(...xs)-x+8,Math.max(...ys)-y+8]+'" aria-hidden="true"><polygon points="'+s+'" fill="#b9d0ff" stroke="#055dff" stroke-width="4"/></svg>'};
+const drawMap=()=>{$("#map").innerHTML='<svg viewBox="0 0 480 250" role="group" aria-label="Plan cadastral inventé"><rect width="480" height="250" fill="#fff"/>'+PA.map((p,i)=>{if(p[4])return "";const c=mid(p[1]);return '<polygon class="p'+(sel===i?" sel":known.has(i)?" mine":"")+'" data-p="'+i+'" tabindex="0" role="button" aria-label="Parcelle '+p[0]+'" points="'+p[1]+'"/><text x="'+c[0]+'" y="'+c[1]+'" text-anchor="middle">'+p[0].slice(3).padStart(4,"0")+'</text>'}).join("")+'<text class="r" x="40" y="112" transform="rotate(-4 40 112)">Rue du Moulin</text></svg>'};
+const drawPop=()=>{const el=$("#pop");if(sel===null){el.innerHTML='<p class="mut">👆 Clique sur une parcelle (dans l’app : « 📍 Parcelle ici », puis un clic).</p>';return}const p=PA[sel],L=links.filter(l=>l.p===sel);let h='<div class="pop"><button type="button" class="x" data-a="close" aria-label="Fermer">×</button><b>▦ '+p[0]+'</b><br><small>Commune d’exemple · '+m2(p[2])+(p[3]?" · "+p[3]:"")+'</small>'+(L.length?'<br><small>👥 '+L.map(l=>nm(l.w)+" ("+l.r+")").join(", ")+'</small>':"");
+if(step!=="who")h+='<div class="row"><button type="button" class="btn pri" data-a="who">👤 La relier à…</button><button type="button" class="btn" data-a="full">'+(known.has(sel)?"↗ Ouvrir ma fiche":"＋ Ajouter cette parcelle")+'</button></div>';
+else h+='<h3>👤 À qui ?</h3><div class="who">'+WHO.map(w=>'<button type="button" data-w="'+w[0]+'" aria-pressed="'+(who===w[0])+'"><span>'+w[1]+'</span><b>'+w[2]+'</b><small>'+w[3]+'</small></button>').join("")+'</div><label class="full">Une autre personne<input type="text" id="q" placeholder="🔍 Chercher une personne…" autocomplete="off"></label><div class="f"><label>Rôle<select id="role">'+RO.map(r=>'<option'+(r===role?" selected":"")+'>'+r+'</option>').join("")+'</select></label><label>Depuis (facultatif)<input type="text" id="from" value="'+E(from)+'" placeholder="1987"></label><label>Jusqu’à (facultatif)<input type="text" id="to" value="'+E(to)+'" placeholder="aujourd’hui"></label></div><div class="row"><button type="button" class="btn pri" data-a="link">✓ Relier</button><button type="button" class="btn" data-a="back">← Retour</button></div>';
+el.innerHTML=h+'</div>'};
+const ways='<div class="menu"><b>🗺 Ajouter une parcelle à Paul MAZAUD</b><div class="quick"><div class="f"><label>Commune<input type="text" id="com" value="Commune d’exemple" autocomplete="off"></label><label>Numéro<input type="text" id="num" placeholder="AB 185 ou 185" autocomplete="off"></label></div><div id="hits" aria-live="polite"></div></div><b>Ou bien</b><button type="button" data-a="frommap"><b>🗺 Cliquer sur la carte</b><small>la carte s’ouvre, sa fiche est déjà choisie</small></button><button type="button" data-a="list"><b>🔗 Prendre dans ma liste</b><small>une parcelle que tu as déjà notée</small></button><button type="button" data-a="menuoff">Fermer</button></div>';
+const find=()=>{const el=$("#hits");if(!el)return;const q=$("#num").value.toUpperCase().replace(/[^A-Z0-9]/g,""),m=q.match(/^([A-Z]{0,2})0*([1-9][0-9]*)$/);if(!m||!$("#com").value.trim()){el.innerHTML='<small class="mut">Écris le numéro : la parcelle s’affiche toute seule. Dans cet exemple : 185, AB 151…</small>';return}
+const H=PA.map((p,i)=>[p,i]).filter(([p])=>{const[a,b]=p[0].split(" ");return b===m[2]&&(!m[1]||a===m[1])});el.innerHTML=H.length?(H.length>1?'<small><b>'+H.length+' parcelles portent ce numéro</b> : laquelle ?</small>':"")+H.map(([p,i])=>'<div class="line">'+shape(p[1],46)+'<div style="flex:1"><b>'+p[0]+'</b><br><small class="mut">'+[m2(p[2]),p[3]].filter(Boolean).join(" · ")+'</small></div><button type="button" class="btn'+(H.length===1?" pri":"")+'" data-t="'+i+'">✓ La mettre</button></div>').join(""):'<small>Aucune parcelle avec ce numéro. Elle a pu être divisée ou renumérotée : cherche-la sur la carte.</small>'};
+const drawSheet=()=>{const L=links.filter(l=>l.w==="sosa1");let h='<div class="id"><i>👤</i><div><b>Paul MAZAUD</b><br><small class="mut">Sosa 1 · fiche d’exemple</small></div></div><div class="blk"><header>💼 Professions</header><small class="mut">menuisier</small></div>';
+if(L.length)h+='<div class="blk on"><header><span>🗺 '+(L.every(l=>/propri|usufr|héritier/.test(l.r))?"Propriétaire de…":"Parcelles du cadastre")+' ('+L.length+')</span><button type="button" class="sm" data-a="ways">＋ Ajouter</button></header>'+L.map(l=>{const p=PA[l.p],d=l.f&&l.t?l.f+" – "+l.t:l.f?"depuis "+l.f:l.t?"jusqu’à "+l.t:"";return '<div class="line">'+shape(p[1])+'<div><b>'+p[0]+'</b><br><small class="mut">'+E([l.r,d,p[3],m2(p[2])].filter(Boolean).join(" · "))+'</small></div></div>'}).join("")+'</div>';
+else if(mode==="line")h+='<div class="empty"><span>🗺 Aucune parcelle</span><button type="button" class="sm" data-a="ways">＋ Ajouter une parcelle</button></div>';
+if(menu==="ways")h+=ways;
+h+='<div class="blk"><header>🏠 Maisons</header><small class="mut">La maison du bourg</small></div><button type="button" class="sm" data-a="blocks">＋ Ajouter un bloc</button>';
+if(menu==="blocks")h+='<div class="menu"><b>Pas encore utilisés</b>'+(L.length?"":'<button type="button" class="hot" data-a="ways"><b>🗺 Propriétaire de… (cadastre)</b><small>les terres et maisons de cette personne, avec leur contour</small></button>')+'<button type="button" data-a="menuoff"><b>🎁 Objets de famille</b><small>déjà proposé aujourd’hui</small></button></div>';
+$("#sheet").innerHTML=h;find()};
+const draw=()=>{drawMap();drawPop();drawSheet()};let tm;const toast=(s,u)=>{$("#toast").innerHTML='<div class="toast"><span>'+s+'</span>'+(u?'<button type="button" data-a="undo">↶ Annuler</button>':"")+'</div>';clearTimeout(tm);tm=setTimeout(()=>$("#toast").innerHTML="",7000)};
+const keep=()=>{if($("#role")){role=$("#role").value;from=$("#from").value.trim();to=$("#to").value.trim()}};
+const go=(q)=>$(q).scrollIntoView({block:"nearest",behavior:"smooth"});
+const link=(i,w,r,f,t)=>{if(links.some(l=>l.p===i&&l.w===w))return toast(nm(w)+" est déjà relié à "+PA[i][0]+".");back.push([[...links],new Set(known)]);links.push({p:i,w,r,f,t});known.add(i);step="";menu="";from=to="";draw();toast("▦ "+PA[i][0]+" reliée à "+nm(w)+".",true)};
+document.addEventListener("click",e=>{const g=e.target.closest("[data-p]");if(g){keep();sel=+g.dataset.p;if(step!=="who")step="";draw();return}const t=e.target.closest("[data-t]");if(t){link(+t.dataset.t,"sosa1","propriétaire","","");return}const w=e.target.closest("[data-w]");if(w){keep();who=w.dataset.w;drawPop();return}const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+if(a==="close"){sel=null;step="";draw()}else if(a==="who"){step="who";drawPop()}else if(a==="back"){step="";drawPop()}else if(a==="full")toast("Dans l’app : la fiche complète de la parcelle, comme aujourd’hui.");else if(a==="link"){keep();link(sel,who,role,from,to)}
+else if(a==="ways"){menu="ways";drawSheet()}else if(a==="blocks"){menu=menu==="blocks"?"":"blocks";drawSheet()}else if(a==="menuoff"){menu="";drawSheet()}
+else if(a==="frommap"){menu="";who="sosa1";step="who";if(sel===null)sel=5;draw();toast("Clique sur la bonne parcelle, puis « ✓ Relier ».");$("#map").scrollIntoView({block:"start",behavior:"smooth"})}
+else if(a==="list"){const i=[...known].find(i=>!links.some(l=>l.p===i&&l.w==="sosa1"));i===undefined?toast("Ta liste n’a pas d’autre parcelle dans cet exemple."):link(i,"sosa1","propriétaire","","")}
+else if(a==="undo"){const p=back.pop();if(p){links=p[0];known=p[1];draw()}$("#toast").innerHTML=""}});
+document.addEventListener("keydown",e=>{const g=e.target.closest?.("[data-p]");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();keep();sel=+g.dataset.p;draw()}});
+document.addEventListener("input",e=>{if(e.target.id==="num"||e.target.id==="com")find();if(e.target.id==="q"){const q=e.target.value.toLowerCase();document.querySelectorAll("[data-w]").forEach(b=>b.hidden=!!q&&!b.textContent.toLowerCase().includes(q))}});
+$("#mode").addEventListener("change",e=>{mode=e.target.value;menu="";drawSheet()});sel=5;draw()}</script>
