@@ -2728,7 +2728,8 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             if (!button) return;
             if (button.dataset.module === 'dashboard') state.dashboardBoard = button.dataset.board || '';
             if (button.dataset.module === 'personnes' || button.dataset.module === 'animaux') state.scopeSwitch = true; // l'onglet cliqué : sa dernière fiche
-            setModule(button.dataset.module);
+            // 📊 l'entrée « Graphiques » du haut rouvre le dernier des trois onglets choisi, « Diagrammes » compris (app-graphiques-onglets.js)
+            setModule(button.dataset.module==='graphiques'&&state.graphTab==='diagrams'&&Object.prototype.hasOwnProperty.call(modules,'diagrammes')?'diagrammes':button.dataset.module);
         });
         /* ⏱ bouton enfoncé sur « Personnes » : la fiche est déjà demandée (≈ 0,1 s avant le clic) ; le clic reprend la même demande en route (api : API_INFLIGHT) */
         $('.main-nav').addEventListener('pointerdown', event => {
@@ -2830,6 +2831,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         if(state.module==='carte'&&module!=='carte'){hideMapTooltip();const surnameBox=document.getElementById('map-surname-suggestions');if(surnameBox)surnameBox.hidden=true;}
         if(state.hasRendered)saveScrollPosition();
         const keepSnap=viewSnapKeep();
+        if (module==='graphiques'&&state.graphTab==='diagrams') state.graphTab = 'types'; // 📊 une entrée dans Graphiques par un lien (graphique, statistique, diagramme posé) : l'onglet « Graphiques »
         if (!Object.prototype.hasOwnProperty.call(modules, module)) module = 'personnes'; // jamais « constructor », « __proto__ »… (raccourci ou adresse forgés)
         if (module === 'animaux') { state.peopleScope = 'animals'; module = 'personnes'; } else if (module === 'personnes' && !setModuleReal.keepScope) state.peopleScope = '';
         setModuleReal.keepScope = false;

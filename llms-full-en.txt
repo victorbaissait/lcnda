@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1383 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1384 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -777,6 +777,10 @@ In Charts, left column: “＋ 📁 Folder” to the right of “My diagrams” 
 ### Where are my diagrams now that Charts and Diagrams are together?
 
 In two places that open the same screen: the “📈 Diagrams” entry of the top menu, and Charts → the three tabs at the top of the left column. “Charts”: the 19 charts, the 39 statistics, My charts and My diagrams, as before. “Diagrams”: the whole Diagrams screen (＋ New diagram, All my diagrams, ⭐ Favourites, 🕘 Recent, 📁 Folders, Up to date and frozen, 🧩 Templates, 🗑 Bin). “Saved”: your saved views. With the keyboard, ← and → move from one tab to the next. “＋ Create a diagram”, at the bottom of the column, opens the Diagrams tab. A chart that also exists as a diagram (fan, witnesses network, trades from father to son, hourglass, kinship, pedigree collapse, genogram, and several statistics) shows “📊 Also as a diagram”: a new diagram of the same kind opens in the Diagrams tab. Opposite, “🌳 Also as a chart” takes you back to the chart.
+
+### When I come back to Charts, which tab do I land on?
+
+On the last of the three you chose: “Charts”, “Diagrams” or “Saved”. If you were on “Diagrams”, the “Charts” entry in the top menu takes you back to your diagrams. A link that opens a specific chart (a statistic, “I want to…”, a tree from a profile) always opens the “Charts” tab.
 
 ### How do I hide or bring back the “Diagrams” entry of the top menu?
 

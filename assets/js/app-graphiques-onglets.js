@@ -39,7 +39,7 @@
     function select(k, {focus = false} = {}) {
         const st = A().state; if (!st || !TABS.some(t => t[0] === k)) return;
         if (focus) focusSoon(k);
-        if (k === 'diagrams') { if (st.module !== 'diagrammes') return A().setModule?.('diagrammes'); return; }
+        if (k === 'diagrams') { st.graphTab = 'diagrams'; A().persistUiState?.(); if (st.module !== 'diagrammes') return A().setModule?.('diagrammes'); return; } // retenu : revenir dans Graphiques rouvre Diagrammes (app.js setModuleReal)
         st.graphTab = k;
         if (st.module === 'graphiques') { A().persistUiState?.(); return A().renderSidebar?.(); }
         return A().setModule?.('graphiques');

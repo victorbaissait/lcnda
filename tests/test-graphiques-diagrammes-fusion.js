@@ -80,6 +80,20 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
             s = await st(); assert.deepStrictEqual([s.module, s.graphTab, selected(s)], ['graphiques', 'types', 'types']);
         });
 
+        await t('on quitte Graphiques, on y revient par le menu du haut : le dernier des trois onglets choisi (Diagrammes, Enregistrées, Graphiques)', async () => {
+            const back = async () => { await DO(() => window.LCNDA_APP.setModule('personnes')); await idle(); await p.click('.main-nav [data-module="graphiques"]'); await idle(600); return st(); };
+            await goGraph(); await p.click('#sidebar-content .gd-tabs [data-graph-tab="diagrams"]'); await idle();
+            let s = await back(); assert.deepStrictEqual([s.module, selected(s)], ['diagrammes', 'diagrams'], 'Diagrammes retenu');
+            await p.click('#sidebar-content .gd-tabs [data-graph-tab="saved"]'); await idle();
+            s = await back(); assert.deepStrictEqual([s.module, s.graphTab, selected(s)], ['graphiques', 'saved', 'saved'], 'Enregistrées retenu');
+            await p.click('#sidebar-content .gd-tabs [data-graph-tab="types"]'); await idle();
+            s = await back(); assert.deepStrictEqual([s.module, s.graphTab, selected(s)], ['graphiques', 'types', 'types'], 'Graphiques retenu');
+            // un lien vers un graphique précis (Je veux…, statistique…) : l'onglet « Graphiques », même si « Diagrammes » était retenu
+            await p.click('#sidebar-content .gd-tabs [data-graph-tab="diagrams"]'); await idle();
+            await DO(() => { const A = window.LCNDA_APP; A.state.graphMode = 'ancestors'; A.setModule('graphiques'); }); await idle();
+            s = await st(); assert.deepStrictEqual([s.module, s.graphTab, selected(s)], ['graphiques', 'types', 'types']);
+        });
+
         await t('au clavier : → ← Début Fin passent d’un onglet à l’autre, le focus suit (y compris dans la colonne des diagrammes)', async () => {
             await p.focus('#sidebar-content .gd-tabs [data-graph-tab="types"]');
             await p.keyboard.press('ArrowRight'); await idle();

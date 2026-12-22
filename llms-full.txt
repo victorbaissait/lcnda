@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1383 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1384 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -777,6 +777,10 @@ Dans Graphiques, colonne de gauche : « ＋ 📁 Dossier » à droite de « Mes 
 ### Où sont mes diagrammes, maintenant que Graphiques et Diagrammes sont réunis ?
 
 À deux endroits qui ouvrent le même écran : l’entrée « 📈 Diagrammes » du menu du haut, et Graphiques → les trois onglets en haut de la colonne de gauche. « Graphiques » : les 19 graphiques, les 39 statistiques, Mes graphiques et Mes diagrammes, comme avant. « Diagrammes » : tout l’écran Diagrammes (＋ Nouveau diagramme, Tous mes diagrammes, ⭐ Favoris, 🕘 Récents, 📁 Dossiers, À jour et figés, 🧩 Modèles, 🗑 Corbeille). « Enregistrées » : tes vues enregistrées. Au clavier, ← et → passent d’un onglet à l’autre. « ＋ Créer un diagramme », en bas de la colonne, ouvre l’onglet Diagrammes. Un graphique qui existe aussi en diagramme (éventail, réseau des témoins, métiers de père en fils, sablier, liens de parenté, implexe, génogramme, et plusieurs statistiques) montre « 📊 Aussi en diagramme » : un nouveau diagramme de la même sorte s’ouvre dans l’onglet Diagrammes. En face, « 🌳 Aussi en graphique » ramène au graphique.
+
+### Quand je reviens dans Graphiques, sur quel onglet j’arrive ?
+
+Sur le dernier des trois que tu as choisi : « Graphiques », « Diagrammes » ou « Enregistrées ». Si tu étais sur « Diagrammes », l’entrée « Graphiques » du menu du haut te ramène dans tes diagrammes. Un lien qui ouvre un graphique précis (une statistique, « Je veux… », un arbre depuis une fiche) ouvre toujours l’onglet « Graphiques ».
 
 ### Comment cacher ou remettre l’entrée « Diagrammes » du menu du haut ?
 
