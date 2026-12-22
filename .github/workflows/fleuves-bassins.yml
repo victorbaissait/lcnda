@@ -112,9 +112,11 @@ jobs:
             for g in "${GS[@]}"; do
               [ "$OK" = 1 ] || break
               i=$((i + 1)); P="$W/x.osm.pbf"
-              if ! python3 scripts/fleuves-bassins/build.py osm-telecharger "$g" "$P"; then
-                # pays découpé (us, ca) : une région introuvable chez Geofabrik et au GWDG (404) est sautée, le reste du pays continue
-                if [ "${#GS[@]}" -gt 1 ]; then echo "::warning::$c : extrait $g introuvable, sauté"; MANQUE+=("$c:$g"); rm -f "$P"; continue; fi
+              RC=0; python3 scripts/fleuves-bassins/build.py osm-telecharger "$g" "$P" || RC=$?
+              if [ "$RC" != 0 ]; then
+                # pays découpé (us, ca) : une région introuvable partout (404, code 3) est sautée, le reste du pays continue ;
+                # toute autre panne (empreinte différente, réseau) fait rater le pays, pour ne pas déposer un pack incomplet
+                if [ "$RC" = 3 ] && [ "${#GS[@]}" -gt 1 ]; then echo "::warning::$c : extrait $g introuvable, sauté"; MANQUE+=("$c:$g"); rm -f "$P"; continue; fi
                 OK=0; break
               fi
               [ -n "$D" ] || D="$(osmium fileinfo -g header.option.osmosis_replication_timestamp "$P" 2>/dev/null || true)"

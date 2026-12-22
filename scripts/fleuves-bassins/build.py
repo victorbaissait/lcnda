@@ -308,7 +308,11 @@ def main():
             idx = json.load(open(a.index, encoding='utf-8')) if a.index and os.path.exists(a.index) else None
             print('\n'.join(O.extracts_for(a.pays, idx)))
         elif a.quoi == 'osm-telecharger':
-            O.download(a.pays, a.dest)  # ici « pays » est le chemin de l'extrait (europe/belgium)
+            try:
+                O.download(a.pays, a.dest)  # ici « pays » est le chemin de l'extrait (europe/belgium)
+            except O.Absent as e:  # introuvable partout (404) : code 3, le workflow peut sauter cette région ; toute autre panne : code 1
+                print(e, file=sys.stderr)
+                sys.exit(3)
         else:
             if not a.opl or not a.sortie:
                 ap.error('osm : --opl et --sortie sont demandés')

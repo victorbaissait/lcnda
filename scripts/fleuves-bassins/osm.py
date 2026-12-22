@@ -103,6 +103,7 @@ def log(*a):
 
 # ───────── Geofabrik : l'index officiel, l'extrait et son empreinte ─────────
 def _get(url, dest=None, timeout=600):
+    code = None
     for attempt in range(5):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': UA})
@@ -120,10 +121,15 @@ def _get(url, dest=None, timeout=600):
                 return h.hexdigest()
         except Exception as e:  # noqa: BLE001
             log('  erreur', url[:160], e)
-            if getattr(e, 'code', None) == 404:
+            code = getattr(e, 'code', None)
+            if code == 404:
                 break  # absent : inutile d’insister, on passe à l’adresse suivante
             time.sleep(20 * (attempt + 1))
-    raise RuntimeError('téléchargement impossible : ' + url[:160])
+    raise Absent('téléchargement impossible : ' + url[:160]) if code == 404 else RuntimeError('téléchargement impossible : ' + url[:160])
+
+
+class Absent(RuntimeError):
+    """l'adresse répond 404 : l'extrait n'existe pas (pas une panne passagère)"""
 
 
 def index_paths(index):
@@ -193,10 +199,12 @@ def download(path, dest):
     if not re.match(r'^[a-z0-9-]+(/[a-z0-9-]+)*$', path):
         raise ValueError('chemin d’extrait refusé : ' + path)
     last = None
+    absent = True  # toutes les adresses ont répondu 404 → Absent ; sinon (empreinte différente, panne) : RuntimeError
     seg = path.split('/')
     # Geofabrik range certains extraits en « …/yukon/yukon », d’autres en « …/yukon » : on essaie les deux formes
     alts = [path] + (['/'.join(seg[:-1])] if len(seg) > 2 and seg[-1] == seg[-2] else ['/'.join(seg + [seg[-1]])] if len(seg) > 1 else [])
-    for base, path in [(b, p) for p in alts for b in (GEOFABRIK, GWDG)]:
+    # une empreinte différente : Geofabrik publiait les nouveaux extraits pendant le téléchargement → on recommence plus tard (3 fois)
+    for base, path in [(b, p) for _ in range(3) for p in alts for b in (GEOFABRIK, GWDG)]:
         try:
             want = _get(base + path + '-latest.osm.pbf.md5', timeout=60).decode('ascii', 'replace').split()[0].lower()
             if not re.match(r'^[0-9a-f]{32}$', want):
@@ -209,7 +217,11 @@ def download(path, dest):
         except Exception as e:  # noqa: BLE001
             last = e
             log('  ', base, path, ':', e)
-    raise RuntimeError('extrait %s : %s' % (path, last))
+            if not isinstance(e, Absent):
+                absent = False
+                if 'empreinte différente' in str(e):
+                    time.sleep(600)  # laisser Geofabrik finir sa mise à jour du jour
+    raise (Absent if absent else RuntimeError)('extrait %s : %s' % (path, last))
 
 
 # ───────── OPL (osmium cat -f opl,locations_on_ways=true) ─────────
