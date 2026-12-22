@@ -2,257 +2,303 @@
  {
   "n": 1,
   "name": "Les trappes du plancher",
-  "count": 80,
-  "cand": 62,
+  "count": 300,
+  "fresh": 220,
+  "cand": 299,
   "d": [
    7.2,
-   83.4
+   84.1
   ],
-  "avg": 52.6
+  "oldMax": 83.4,
+  "avg": 53.4
  },
  {
   "n": 2,
   "name": "Le parquet ciré",
-  "count": 80,
-  "cand": 62,
+  "count": 300,
+  "fresh": 220,
+  "cand": 302,
   "d": [
    5.2,
    92.7
   ],
-  "avg": 42.4
+  "oldMax": 92.7,
+  "avg": 44.6
  },
  {
   "n": 3,
   "name": "Les sens uniques",
-  "count": 80,
-  "cand": 62,
+  "count": 300,
+  "fresh": 220,
+  "cand": 302,
   "d": [
    5.2,
-   83.8
+   88.5
   ],
-  "avg": 44.4
+  "oldMax": 83.8,
+  "avg": 44.3
  },
  {
   "n": 4,
   "name": "Les cartons cotés",
-  "count": 80,
-  "cand": 62,
+  "count": 300,
+  "fresh": 220,
+  "cand": 292,
   "d": [
    11,
    137.3
   ],
-  "avg": 63.1
+  "oldMax": 137.3,
+  "avg": 60.1
  },
  {
   "n": 5,
   "name": "Le grand carton",
-  "count": 80,
-  "cand": 62,
+  "count": 300,
+  "fresh": 220,
+  "cand": 332,
   "d": [
    3,
-   75.3
+   76.7
   ],
-  "avg": 41.8
+  "oldMax": 75.3,
+  "avg": 41.6
  },
  {
   "n": 6,
   "name": "Le carton lourd",
-  "count": 80,
-  "cand": 62,
+  "count": 300,
+  "fresh": 220,
+  "cand": 332,
   "d": [
    3,
    105.7
   ],
-  "avg": 44.1
+  "oldMax": 105.7,
+  "avg": 45.2
  },
  {
   "n": 7,
   "name": "Le chariot",
-  "count": 80,
-  "cand": 62,
+  "count": 300,
+  "fresh": 220,
+  "cand": 316,
   "d": [
    4.2,
-   81.3
+   82.6
   ],
-  "avg": 50.4
+  "oldMax": 81.3,
+  "avg": 47.3
  },
  {
   "n": 8,
   "name": "Les clés et les portes",
-  "count": 80,
-  "cand": 62,
+  "count": 300,
+  "fresh": 220,
+  "cand": 332,
   "d": [
    4.2,
    102.5
   ],
-  "avg": 42.9
+  "oldMax": 102.5,
+  "avg": 43.4
  },
  {
   "n": 9,
   "name": "Les dalles à bascule",
-  "count": 80,
-  "cand": 62,
+  "count": 300,
+  "fresh": 220,
+  "cand": 322,
   "d": [
    7.2,
-   96.1
+   96.6
   ],
-  "avg": 53.6
+  "oldMax": 96.1,
+  "avg": 54
  },
  {
   "n": 10,
   "name": "Le monte-charge",
-  "count": 80,
-  "cand": 62,
+  "count": 300,
+  "fresh": 220,
+  "cand": 332,
   "d": [
    3,
-   87.7
+   103.5
   ],
-  "avg": 43.2
+  "oldMax": 87.7,
+  "avg": 44.1
  },
  {
   "n": 11,
   "name": "La salle sans lumière",
-  "count": 80,
-  "cand": 62,
+  "count": 300,
+  "fresh": 220,
+  "cand": 332,
   "d": [
    4.2,
-   75.5
+   86.4
   ],
-  "avg": 42.8
+  "oldMax": 75.5,
+  "avg": 44.2
  },
  {
   "n": 12,
   "name": "Les poussées comptées",
-  "count": 80,
-  "cand": 62,
+  "count": 300,
+  "fresh": 220,
+  "cand": 332,
   "d": [
    4.2,
-   75.5
+   84.6
   ],
-  "avg": 41.5
+  "oldMax": 75.5,
+  "avg": 43.5
  },
  {
   "n": 13,
   "name": "Les deux archivistes",
-  "count": 80,
-  "cand": 62,
+  "count": 232,
+  "fresh": 152,
+  "cand": 212,
   "d": [
    12.3,
    75.4
   ],
-  "avg": 45.2
+  "oldMax": 75.4,
+  "avg": 42.5
  },
  {
   "n": 14,
   "name": "Trappes et parquet ciré",
-  "count": 80,
-  "cand": 62,
+  "count": 300,
+  "fresh": 220,
+  "cand": 332,
   "d": [
    13.9,
    98.4
   ],
-  "avg": 50.3
+  "oldMax": 98.4,
+  "avg": 50.6
  },
  {
   "n": 15,
   "name": "Clés et monte-charge",
-  "count": 80,
-  "cand": 62,
+  "count": 300,
+  "fresh": 220,
+  "cand": 305,
   "d": [
    4.2,
    87.6
   ],
-  "avg": 40.2
+  "oldMax": 87.6,
+  "avg": 38
  },
  {
   "n": 16,
   "name": "Sens uniques et cartons cotés",
-  "count": 80,
-  "cand": 62,
+  "count": 271,
+  "fresh": 191,
+  "cand": 253,
   "d": [
    8,
    116.3
   ],
-  "avg": 59.1
+  "oldMax": 116.3,
+  "avg": 56.3
  },
  {
   "n": 17,
   "name": "Dalles et deux archivistes",
-  "count": 80,
-  "cand": 74,
+  "count": 229,
+  "fresh": 149,
+  "cand": 209,
   "d": [
    13,
    71.8
   ],
-  "avg": 47.1
+  "oldMax": 71.8,
+  "avg": 43.8
  },
  {
   "n": 18,
   "name": "Grand mélange : chariot, carton lourd et trappes",
-  "count": 80,
-  "cand": 62,
+  "count": 166,
+  "fresh": 86,
+  "cand": 146,
   "d": [
    12.2,
    95.4
   ],
-  "avg": 60.4
+  "oldMax": 95.4,
+  "avg": 58.7
  },
  {
   "n": 19,
   "name": "Grand mélange : sens uniques, clés et poussées comptées",
-  "count": 80,
-  "cand": 62,
+  "count": 271,
+  "fresh": 191,
+  "cand": 272,
   "d": [
    9.3,
    82.6
   ],
-  "avg": 44.6
+  "oldMax": 82.6,
+  "avg": 43.1
  },
  {
   "n": 20,
   "name": "Grand mélange : grand carton, dalles, deux archivistes, sans lumière",
-  "count": 80,
-  "cand": 76,
+  "count": 148,
+  "fresh": 68,
+  "cand": 143,
   "d": [
    24.5,
    81
   ],
-  "avg": 43
+  "oldMax": 81,
+  "avg": 42.1
  },
  {
   "n": 21,
   "name": "Grand mélange · difficile",
-  "count": 100,
-  "cand": 720,
+  "count": 300,
+  "fresh": 200,
+  "cand": 692,
   "d": [
-   63.4,
+   49.4,
    79.3
   ],
-  "avg": 72.6,
+  "oldMax": 79.3,
+  "avg": 63.5,
   "cover": 13
  },
  {
   "n": 22,
   "name": "Grand mélange · très difficile",
-  "count": 100,
-  "cand": 720,
+  "count": 180,
+  "fresh": 80,
+  "cand": 692,
   "d": [
-   77,
+   71.4,
    112.6
   ],
-  "avg": 89.7,
+  "oldMax": 112.6,
+  "avg": 84.3,
   "cover": 13
  },
  {
   "n": 23,
   "name": "Extrême",
-  "count": 20,
-  "cand": 720,
+  "count": 22,
+  "fresh": 2,
+  "cand": 692,
   "d": [
    92,
    143.3
   ],
-  "avg": 121.5,
+  "oldMax": 143.3,
+  "avg": 119.2,
   "cover": 13
  }
 ]

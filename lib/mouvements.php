@@ -55,6 +55,7 @@ function mouvements_parse_where(string $s): array
 
 function mouvements_own(PDO $pdo): array
 {
+    if (!db_tables_exist($pdo, ['own_movements', 'movement_marks'])) { return []; } // 🔒 une lecture ne crée rien (les tables naissent au premier enregistrement)
     mouvements_ensure($pdo);
     $out = [];
     foreach ($pdo->query('SELECT * FROM own_movements ORDER BY from_year, id')->fetchAll(PDO::FETCH_ASSOC) as $r) {
@@ -162,6 +163,7 @@ function mouvements_match(array $track, array $m): ?array
 
 function mouvements_marks(PDO $pdo): array
 {
+    if (!db_tables_exist($pdo, ['own_movements', 'movement_marks'])) { return []; } // 🔒 une lecture ne crée rien (les tables naissent au premier enregistrement)
     mouvements_ensure($pdo);
     $out = [];
     foreach ($pdo->query('SELECT person_id, movement_id, verdict FROM movement_marks')->fetchAll(PDO::FETCH_ASSOC) as $r) { $out[(int) $r['person_id'] . '|' . $r['movement_id']] = (string) $r['verdict']; }

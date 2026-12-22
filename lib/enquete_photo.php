@@ -1327,7 +1327,8 @@ function ep_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): n
     try {
         // 🔢 lu à chaque ouverture (les pastilles des images) : seulement une lecture, sans les mises à jour de structure de ep_ready
         if (!$isWrite && $action === 'ep' && ($_GET['op'] ?? '') === 'counts') { json_response(db_table_exists($pdo, 'photo_inquiry_images') ? ep_counts($pdo) : ['counts' => [], 'files' => []]); }
-        ep_ready($pdo);
+        if ($isWrite || db_tables_exist($pdo, ['media_same_links', 'photo_inquiries', 'photo_inquiry_clues', 'photo_inquiry_fragments', 'photo_inquiry_hypotheses', 'photo_inquiry_images', 'photo_inquiry_journal', 'photo_inquiry_links', 'photo_inquiry_zooms', 'photo_landmarks', 'photo_photographers'])) { ep_ready($pdo); }
+        else { db_read_shadow($pdo, 'ep_ready'); } // 🔒 une lecture ne crée rien : sans ses tables, des tables temporaires vides (db_read_shadow), la base n’est pas touchée
         if (!$isWrite && $action === 'ep') {
             $op = (string) ($_GET['op'] ?? '');
             if (str_starts_with($op, 'zv_')) { json_response(epv_dispatch_get($pdo, $op)); } // lib/enquete_photo_video.php

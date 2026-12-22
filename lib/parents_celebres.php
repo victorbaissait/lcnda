@@ -631,14 +631,18 @@ function pcel_wt_targets(PDO $pdo): array
 function pcel_about(PDO $pdo): array
 {
     pcel_schema($pdo);
+    return pcel_about_static() + ['cache' => (int) $pdo->query('SELECT count(*) FROM pcel_cache')->fetchColumn(), 'targets' => pcel_wt_targets($pdo), 'job' => pst_job_out(pst_job_last($pdo, 'celeb'))];
+}
+/** les sources et leurs règles (sans rien lire dans la base) */
+function pcel_about_static(): array
+{
     return ['sources' => [
         ['label' => 'Wikidata', 'url' => 'https://www.wikidata.org/', 'licence' => 'CC0 1.0', 'licence_url' => 'https://www.wikidata.org/wiki/Wikidata:Licensing', 'online' => true,
             'what' => i18n_t('Les liens de famille connus (père P22, mère P25, conjoint P26, enfant P40, frère ou sœur P3373) et le nombre d’articles Wikipédia'),
             'rules' => i18n_t('Requêtes une à une, nom de programme reconnaissable, pause si le site le demande (Retry-After, maxlag) ; réponses gardées 60 jours.')],
         ['label' => 'WikiTree', 'url' => 'https://www.wikitree.com/', 'licence' => i18n_t('conditions du site (non relues : site injoignable le 25/11/2026)'), 'licence_url' => 'https://www.wikitree.com/wiki/Help:Terms_of_Service', 'online' => true,
             'what' => i18n_t('Connection Finder (getConnections) entre une fiche WikiTree et une célébrité'),
-            'rules' => i18n_t('Documentation de l’API (github.com/wikitree/wikitree-api, lue le 25/11/2026) : lecture seule, pour des applications qui lisent et affichent ; un identifiant d’application (appId) est demandé. Éteint par défaut ; rien n’est recopié dans l’arbre.')]],
-        'cache' => (int) $pdo->query('SELECT count(*) FROM pcel_cache')->fetchColumn(), 'targets' => pcel_wt_targets($pdo), 'job' => pst_job_out(pst_job_last($pdo, 'celeb'))];
+            'rules' => i18n_t('Documentation de l’API (github.com/wikitree/wikitree-api, lue le 25/11/2026) : lecture seule, pour des applications qui lisent et affichent ; un identifiant d’application (appId) est demandé. Éteint par défaut ; rien n’est recopié dans l’arbre.')]]];
 }
 function pcel_cache_clear(PDO $pdo): array
 {
@@ -649,6 +653,22 @@ function pcel_cache_clear(PDO $pdo): array
 
 function pcel_api_get(PDO $pdo, string $action, array $q): array
 {
+    // 🔒 une lecture ne crée rien : sans tables (rien encore cherché), aucune célébrité, aucune proposition, aucune recherche lancée
+    if (!db_tables_exist($pdo, ['pcel_cache', 'pcel_found', 'pcel_links', 'pcel_wt_found', 'pistes', 'lcnda_bg_jobs'])) {
+        $root = (int) $pdo->query('SELECT id FROM persons ORDER BY is_start DESC, id LIMIT 1')->fetchColumn();
+        return match ($action) {
+            'celeb_list' => ['root' => $root ? pcel_person_name($pdo, $root) : null, 'rows' => [], 'linked' => [], 'job' => null, 'proposals' => []],
+            'celeb_person' => (static function () use ($pdo, $q): array {
+                $id = safe_int($q['id'] ?? 0);
+                if (!person_exists($pdo, $id)) { throw new LcndaBadInput(i18n_t('Fiche introuvable.')); }
+                return ['person_id' => $id, 'results' => [], 'wikitree' => [], 'wikitree_ids' => [], 'can_send' => pst_private_reason(pst_facts($pdo, $id)) === '',
+                    'wikidata_id' => (string) $pdo->query('SELECT COALESCE(wikidata_id,\'\') FROM persons WHERE id=' . $id)->fetchColumn()];
+            })(),
+            'celeb_proposals' => ['rows' => []],
+            'celeb_about' => (static function () use ($pdo): array { $a = pcel_about_static(); $a['cache'] = 0; $a['targets'] = pcel_wt_targets($pdo); $a['job'] = null; return $a; })(),
+            default => throw new LcndaBadInput('Action inconnue.'),
+        };
+    }
     pcel_schema($pdo);
     return match ($action) {
         'celeb_list' => pcel_list($pdo),

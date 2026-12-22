@@ -585,16 +585,21 @@
         const o = spec.o || {}, P = rowsOf(spec, 'rows', 400).map(r => ({a: str(r.activity, 40), w: str(r.who, 40), f: minOf(r.from), t: minOf(r.to)})).filter(p => p.a && ok(p.f) && ok(p.t) && p.f !== p.t);
         if (!P.length) return empty(W, fs, 'Ajoute des moments : l’activité, de (7:30), à (12:00), et qui (facultatif).');
         const lanes = [...new Set(P.map(p => p.w))].slice(0, 6), acts = [...new Set(P.map(p => p.a))], Rr = Math.min(W / 2 - fs * 1.8, 240), r0 = Rr * .35, lw = (Rr - r0) / lanes.length, cx = W / 2, cy = Rr + fs * 1.6, A = m => -90 + m / 4;
-        let svg = `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(Rr)}" fill="#f7f7f4" stroke="${INK}" stroke-width="1.4"/>`;
+        // 🎬 l'heure lue (o.avance) : l'aiguille avance de minuit à minuit, le ciel change de couleur, le moment en cours ressort
+        const AX = ext.animeConstruit, av = AX?.av(o) ?? null, now = av === null ? null : Math.min(1439, av * 1440), inside = p => { const t = p.t > p.f ? p.t : p.t + 1440; return (now >= p.f && now < t) || (now + 1440 >= p.f && now + 1440 < t); };
+        const sky = () => { const d = clamp(Math.sin((now / 60 - 6) / 24 * 2 * Math.PI) * 1.4 + .5, 0, 1), a = [59, 73, 120], b = [207, 232, 250]; return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * d).toString(16).padStart(2, '0')).join(''); };
+        let svg = `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(Rr)}" fill="${now === null ? '#f7f7f4' : sky()}" stroke="${INK}" stroke-width="1.4"/>`;
         if (o.night !== false) svg += `<path d="${arc(cx, cy, r0, Rr, A(21 * 60), A(30 * 60))}" fill="${color(o.nightColor, '#2b3044')}" fill-opacity=".12"/>`;
         P.forEach((p, i) => { const li = lanes.indexOf(p.w); if (li < 0) return; const t = p.t > p.f ? p.t : p.t + 1440, ra = r0 + li * lw, c = pick(spec, acts.indexOf(p.a), '');
-            svg += `<path data-p4-seg="${i}" data-min="${t - p.f}" d="${arc(cx, cy, ra + 1, ra + lw - 1, A(p.f), A(t))}" fill="${c}" stroke="${INK}" stroke-width=".8">${tip(`${p.w ? p.w + ' · ' : ''}${p.a} : ${hhmm(p.f)} → ${hhmm(t)}`)}</path>`;
+            svg += `<path data-p4-seg="${i}" data-min="${t - p.f}" d="${arc(cx, cy, ra + 1, ra + lw - 1, A(p.f), A(t))}" fill="${c}" stroke="${INK}" stroke-width="${now !== null && inside(p) ? 3 : '.8'}"${now !== null && !inside(p) ? ` opacity="${p.f <= now ? .75 : .3}"` : ''}>${tip(`${p.w ? p.w + ' · ' : ''}${p.a} : ${hhmm(p.f)} → ${hhmm(t)}`)}</path>`;
             const mid = A((p.f + t) / 2), [x, y] = polar(cx, cy, ra + lw / 2, mid), len = (t - p.f) / 1440 * 2 * Math.PI * (ra + lw / 2);
             if (o.labels !== false && len > textW(p.a, fs * .62) + 6 && lw > fs * .8) svg += T(x, y, p.a, {size: fs * .62, weight: 700, fill: INK, extra: ' paint-order="stroke" stroke="#ffffff" stroke-width="2.5"'}); });
         for (let h = 0; h < 24; h++) { const [x1, y1] = polar(cx, cy, Rr, A(h * 60)), [x2, y2] = polar(cx, cy, Rr - (h % 6 ? 4 : 9), A(h * 60)), [lx, ly] = polar(cx, cy, Rr + fs * .75, A(h * 60));
             svg += `<line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" stroke="${INK}" stroke-width="${h % 6 ? .8 : 1.6}"/>` + ((W >= 500 || h % 3 === 0) ? T(lx, ly, `${h}`, {size: fs * .66, weight: h % 6 ? 400 : 700, fill: h % 6 ? MUTED : INK}) : ''); }
         if (lanes.length > 1 || lanes[0]) lanes.forEach((w, i) => { svg += T(cx, cy - r0 - (i + .5) * lw, cut(w, fs * 6, Math.min(fs * .6, lw * .7)), {size: Math.min(fs * .6, lw * .7), fill: MUTED, extra: ' paint-order="stroke" stroke="#ffffff" stroke-width="2"'}); });
-        svg += T(cx, cy, i18n('24 heures'), {size: fs * .8, weight: 700});
+        if (now !== null) { const [hx, hy] = polar(cx, cy, Rr, A(now)), [ix, iy] = polar(cx, cy, r0 * .8, A(now)), say = hhmm(Math.floor(now)), on = [...new Set(P.filter(p => lanes.includes(p.w) && inside(p)).map(p => p.a))].slice(0, 3); AX.say([say, ...on].join(' · '));
+            svg += `<line class="dga-now" x1="${r1(ix)}" y1="${r1(iy)}" x2="${r1(hx)}" y2="${r1(hy)}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>` + AX.cap(cx, cy - fs * (on.length ? .7 : 0), say, fs * 1.4, {anchor: 'middle', fill: INK}) + on.map((p, i) => AX.cap(cx, cy + fs * (.55 + i * .85), cut(p, r0 * 1.7, fs * .72), fs * .72, {anchor: 'middle', fill: INK})).join(''); }
+        else svg += T(cx, cy, i18n('24 heures'), {size: fs * .8, weight: 700});
         return {h: 2 * Rr + fs * 3.2, svg, legend: acts.map((a, i) => ({label: a, color: pick(spec, i, '')})), desc: i18n('Horloge de 24 h : {n} moments, {a} activités.', {n: String(P.length), a: String(acts.length)})};
     }
     const sampleClock = () => ({o: {title: i18n('Une journée à la ferme des MAZAUD vers 1880 (exemple inventé)')},

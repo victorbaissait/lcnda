@@ -584,7 +584,7 @@ function fc_guest_main(): never
             fc_json(['ok' => true]);
         }
         if (!$a) { header('X-LCNDA-Famille: login'); fc_json(['error' => 'Connecte-toi d’abord (ton identifiant et ton mot de passe).', 'login' => true], 401); }
-        $readOnly = in_array($action, ['search', 'person', 'media', 'similar', 'mine', 'listes', 'partages', 'fil', 'page', 'nouveautes', 'tableau'], true);
+        $readOnly = in_array($action, ['search', 'person', 'media', 'similar', 'mine', 'listes', 'fil', 'page', 'nouveautes', 'tableau', 'partages'], true);
         // les lectures : sans les événements confidentiels (sauf ⚙ gérer) — jamais avant une écriture (les vues temporaires ne s'écrivent pas)
         if ($readOnly && $a['role'] !== 'gerer' && function_exists('private_events_shadow') && !private_events_shadow($pdo)) { fc_json(['error' => 'Refusé.'], 503); }
         // 🔒 🙈 un élément confidentiel ou une image masquée : jamais sur le site de la famille, quel que soit le rôle (lib/visibilite.php)
@@ -614,7 +614,7 @@ function fc_guest_main(): never
         fc_json(['error' => $e->getMessage()], 422);
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) { $pdo->rollBack(); }
-        error_log('LCNDA famille : ' . get_class($e) . ' ' . $e->getMessage());
+        error_log('LCNDA famille : ' . get_class($e) . ' ' . $e->getMessage() . ' (' . basename($e->getFile()) . ':' . $e->getLine() . ')');
         fc_json(['error' => 'Une erreur est survenue sur l’ordinateur : rien n’a été changé.'], 500);
     }
 }
@@ -738,7 +738,7 @@ function fc_guest_person(PDO $pdo, array $a, int $id): never
 {
     $scope = fc_scope_ids($pdo, $a);
     if (fc_mode($pdo, $a, $id, $scope, true) !== 'full') { fc_json(['error' => 'Fiche introuvable.'], 404); } // la même réponse qu'une fiche qui n'existe pas
-    $s = $pdo->prepare('SELECT * FROM persons WHERE id=?'); $s->execute([$id]); $p = $s->fetch(PDO::FETCH_ASSOC);
+    $s = $pdo->prepare('SELECT * FROM persons WHERE id=?'); $s->execute([$id]); $p = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
     $priv = $a['role'] === 'gerer';
     $facts = [];
     foreach (FC_FIELDS as $f => $type) {
@@ -767,7 +767,7 @@ function fc_guest_person(PDO $pdo, array $a, int $id): never
         foreach ($kids->fetchAll(PDO::FETCH_COLUMN) as $c) { if ($r = fc_rel($pdo, $a, (int) $c, $scope)) { $children[] = $r; } }
         if (!$sp && !$children && $other) { continue; } // un conjoint qu'on ne voit pas, sans enfant montré : rien
         $m = null;
-        if ($sp && !empty($sp['id'])) { $marr->execute([(int) $f['id']]); $mm = $marr->fetch(PDO::FETCH_ASSOC); if ($mm) { $m = ['date' => (string) $mm['date_text'], 'place' => (string) ($mm['place'] ?? '')]; } }
+        if ($sp && !empty($sp['id'])) { $marr->execute([(int) $f['id']]); $mm = $marr->fetch(PDO::FETCH_ASSOC); $marr->closeCursor(); if ($mm) { $m = ['date' => (string) $mm['date_text'], 'place' => (string) ($mm['place'] ?? '')]; } }
         $couples[] = ['spouse' => $sp, 'marriage' => $m, 'children' => $children];
     }
     // photos : seulement celles où TOUT le monde est visible
@@ -791,10 +791,11 @@ function fc_guest_person(PDO $pdo, array $a, int $id): never
         }
     }
     $mine = $pdo->prepare("SELECT count(*) FROM fc_proposals WHERE account_id=? AND person_id=? AND status='attente'"); $mine->execute([(int) $a['id'], $id]);
+    $pending = (int) $mine->fetchColumn(); $mine->closeCursor(); // plus aucune lecture ouverte avant d'écrire la visite (sinon « database is locked »)
     fc_visit($pdo, $a);
     fc_json(['person' => ['id' => $id, 'name' => fc_person_shown($p), 'first_name' => (string) $p['first_name'], 'last_name' => (string) $p['last_name'], 'gender' => (string) $p['gender'],
         'years' => fc_years($pdo, $id), 'facts' => $facts, 'events' => $events, 'parents' => $parents, 'couples' => $couples, 'photos' => $photos, 'pages' => $more['pages'], 'notes' => $notes,
-        'locked' => (int) ($p['is_locked'] ?? 0) === 1, 'pending' => (int) $mine->fetchColumn()],
+        'locked' => (int) ($p['is_locked'] ?? 0) === 1, 'pending' => $pending],
         'can' => ['propose' => fc_can($a, 'proposer'), 'edit' => fc_in_branch($pdo, $a, $id) && (int) ($p['is_locked'] ?? 0) !== 1, 'attach' => (int) $a['can_attach'] === 1]]);
 }
 

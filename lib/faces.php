@@ -35,10 +35,12 @@ function faces_iou(array $a, array $b): float
  *  par « skip: » : elle n'est pas comptée comme analysée, mais n'est pas reproposée d'office. */
 function faces_index(PDO $pdo): array
 {
-    faces_ensure($pdo);
+    $ready = db_tables_exist($pdo, ['face_scans', 'face_prints']); // 🔒 une lecture ne crée rien : sans ses tables, aucune photo encore analysée
+    if ($ready) { faces_ensure($pdo); }
     $media = $pdo->query("SELECT m.id, m.filename, COALESCE(m.thumbnail,'') AS thumbnail, COALESCE(m.title,'') AS title, COALESCE(m.date_text,'') AS date_text,
-            COALESCE(m.created_at,'') AS created_at, COALESCE(m.is_person_photo,0) AS is_person_photo, s.faces AS scanned_faces, COALESCE(s.model,'') AS scan_model
-        FROM media m LEFT JOIN face_scans s ON s.media_id=m.id
+            COALESCE(m.created_at,'') AS created_at, COALESCE(m.is_person_photo,0) AS is_person_photo, " . ($ready ? "s.faces AS scanned_faces, COALESCE(s.model,'') AS scan_model
+        FROM media m LEFT JOIN face_scans s ON s.media_id=m.id" : "NULL AS scanned_faces, '' AS scan_model
+        FROM media m") . "
         WHERE lower(m.filename) GLOB '*.jpg' OR lower(m.filename) GLOB '*.jpeg' OR lower(m.filename) GLOB '*.png' OR lower(m.filename) GLOB '*.webp'
         ORDER BY m.id DESC LIMIT 20000")->fetchAll();
     $add = static function (array &$map, $key, $value): void { $k = (int) $key; if (!isset($map[$k])) { $map[$k] = []; } if (!in_array($value, $map[$k], true)) { $map[$k][] = $value; } };
@@ -62,7 +64,7 @@ function faces_index(PDO $pdo): array
             'year' => $year, 'added' => substr((string) $m['created_at'], 0, 10), 'portrait' => (int) $m['is_person_photo'] === 1 || isset($portraits[$id]),
             'tagged' => $tagged[$id] ?? 0, 'people' => $people[$id] ?? [], 'labels' => $labels[$id] ?? [], 'albums' => array_values(array_filter(array_merge($albums[$id] ?? [], $dir !== '' ? [$dir] : [])))];
     }
-    $prints = $pdo->query("SELECT f.id, f.media_id, f.x, f.y, f.w, f.h, f.score, f.descriptor, f.status, f.tag_id, t.person_id, t.confidence,
+    $prints = !$ready ? [] : $pdo->query("SELECT f.id, f.media_id, f.x, f.y, f.w, f.h, f.score, f.descriptor, f.status, f.tag_id, t.person_id, t.confidence,
             trim(COALESCE(p.first_name,'')||' '||COALESCE(p.last_name,'')) AS person_name
         FROM face_prints f LEFT JOIN media_tags t ON t.id=f.tag_id LEFT JOIN persons p ON p.id=t.person_id ORDER BY f.media_id, f.x")->fetchAll();
     return ['media' => $out, 'face_labels' => $faceLabels,

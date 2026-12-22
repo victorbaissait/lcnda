@@ -270,6 +270,7 @@
             api('website_render', {blocks: '[]'}).then(r => { if (r?.live && typeof r.live === 'object' && !Array.isArray(r.live)) { this._live = r.live; this.pushHtml(); } if (r?.css && !this.blocksCss) { this.blocksCss = r.css; this.pushCss(); } }).catch(() => {}); // styles des blocs, fonds des cartes interactives
             fetch('assets/js/heritage-site-web-diaporama.js?v=1').then(r => (r.ok ? r.text() : '')).then(t => { if (t) this.diapoJs = t; }).catch(() => {}); // 🎞️ les boutons ‹ › du diaporama, en mode ▶ Tester (pas pendant qu'on modifie : ils seraient enregistrés dans la page)
             fetch(document.querySelector('script[src*="site-carte-vive"]')?.src || 'assets/js/site-carte-vive.js?v=2').then(r => (r.ok ? r.text() : '')).then(t => { if (t && !this.carteJs) { this.carteJs = t; if (this.frame) this.reload(); } }).catch(() => {}); // la carte interactive bouge aussi ici // les styles des blocs (menu…), même sans bloc de la généalogie
+            fetch('assets/js/site-course-vive.js?v=1').then(r => (r.ok ? r.text() : '')).then(t => { if (t && !this.courseJs) { this.courseJs = t; if (this.frame && Object.keys(this.site.frozen).some(key => key.startsWith('course:'))) this.reload(); } }).catch(() => {}); // 🎢 une course à manipuler
             this.hist.reset();
             if (this.dirty) U.savedStatus?.(dlg, 'dirty');
             setTimeout(() => this.refreshFrozen().catch(() => {}), 50);
@@ -417,7 +418,8 @@
                 const a = k.blockAttrs(el);
                 if (a.kind === 'menu') { el.innerHTML = `<ul class="lc-menu-list">${this.site.pages.map(p => `<li><a href="${esc(pageFile(p))}"${p === this.page() ? ' aria-current="page"' : ''}>${esc(p.name)}</a></li>`).join('')}</ul>`; return; }
                 if (ext.siteAvance?.fill?.(this, el, a)) return; // ✨ 📄 un PDF : ses pages gardées dans le site
-                if (a.kind === 'diagram') { const fz = this.site.frozen[`diagram:${Number(a.diagram) || 0}`]; if (typeof fz === 'string' && fz) el.innerHTML = `<figure class="lc-diagramme">${fz}</figure>`; else { el.innerHTML = '<p class="lc-note">⏳ Je dessine le diagramme…</p>'; this.freezeDiagram(Number(a.diagram) || 0); } return; }
+                if (a.kind === 'diagram') { const fz = this.site.frozen[`diagram:${Number(a.diagram) || 0}`]; const cz = this.site.frozen[`course:${Number(a.diagram) || 0}`]; // 🎢 une course se lit et répond au survol (site-course-vive.js)
+                    if (typeof fz === 'string' && fz) el.innerHTML = `<figure class="lc-diagramme">${cz?.f ? `<div class="lc-course-vive" data-course="${esc(JSON.stringify(cz))}">${fz}</div>` : fz}</figure>`; else { el.innerHTML = '<p class="lc-note">⏳ Je dessine le diagramme…</p>'; this.freezeDiagram(Number(a.diagram) || 0); } return; }
                 if (a.kind === 'map' && a.fond && a.fond !== 'svg') { const mk = mapKey(a), fz = this.site.frozen[mk], pts = this.mapPts.get(ptsKey(a));
                     if (fz?.img && pts) { const live = String(a.vive) === '1' && fz.view ? (this.liveFonds[a.fond] || this.liveFonds.osm) : null;
                         const img = `<img class="lc-map-img" src="${esc(fz.img)}" alt="Carte des lieux">`;
@@ -438,9 +440,11 @@
             this.dgPending.add(key);
             let svg = '';
             try { svg = String(await ext.diagramSvg?.(id) || ''); } catch (_) { svg = ''; }
+            // 🎢 un diagramme en mouvement : la course à manipuler, relue sans les vivants, à côté de son image fixe
+            let course = null; try { const I = ext.diagramsInternals, d = ext.courseMouvement && await I?.get?.(id); if (d && ext.courseMouvement.on(I.specOf(d))) { const sp = await I.resolveLive(I.specOf(d), {share: true}), P = await ext.courseSorties.packOf(sp, {format: ext.courseMouvement.formatOf(sp), limit: 1.5e6}); if (P) { svg = P.still; delete P.still; delete P.css; course = P; } } } catch (e) { console.error(e); }
             this.dgPending.delete(key);
             if (!/^\s*<svg\b/i.test(svg)) svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 60"><text x="10" y="35" font-size="14">Diagramme introuvable (supprimé ?)</text></svg>';
-            const changed = this.site.frozen[key] !== svg; this.site.frozen[key] = svg;
+            const ck = `course:${id}`, changed = this.site.frozen[key] !== svg || JSON.stringify(this.site.frozen[ck] || null) !== JSON.stringify(course); this.site.frozen[key] = svg; if (course) this.site.frozen[ck] = course; else delete this.site.frozen[ck];
             if (changed) { this.frozenChanged(); this.pushHtml(); }
             return changed;
         }
@@ -478,7 +482,7 @@
         /** ce qui a été figé et ne sert plus (bloc retiré) part à l'enregistrement */
         pruneFrozen() {
             const k = K(), used = new Set();
-            this.site.pages.forEach(p => k.parse(p.html).querySelectorAll('[data-lc-block="diagram"], [data-lc-block="map"]').forEach(el => { const a = k.blockAttrs(el); used.add(a.kind === 'diagram' ? `diagram:${Number(a.diagram) || 0}` : mapKey(a)); }));
+            this.site.pages.forEach(p => k.parse(p.html).querySelectorAll('[data-lc-block="diagram"], [data-lc-block="map"]').forEach(el => { const a = k.blockAttrs(el); used.add(a.kind === 'diagram' ? `diagram:${Number(a.diagram) || 0}` : mapKey(a)); if (a.kind === 'diagram') used.add(`course:${Number(a.diagram) || 0}`); }));
             ext.siteAvance?.usedFrozen?.(this).forEach(key => used.add(key)); // ✨ les pages des PDF (pdf:…)
             Object.keys(this.site.frozen).forEach(key => { if (!used.has(key)) delete this.site.frozen[key]; });
         }
@@ -541,7 +545,7 @@
             const out = `<!doctype html><html lang="${esc(this.site.settings.lang || 'fr')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="${esc(csp)}">`
                 + (this.imitate && ext.siteCompat ? `<script data-lcb${NS}>try{Object.defineProperty(navigator,'userAgent',{get:function(){return ${JSON.stringify(ext.siteCompat.ua(this.imitate)).replace(/</g, '\\u003c')};}});}catch(e){}<\/script>` : '')
                 + `<style id="lcb-theme">${safe(this.themeFull())}</style><style id="lcb-user">${safe(this.cssFor())}</style><style id="lcb-bridge">${k.BRIDGE_CSS}</style></head><body>${this.fillBlocks(this.pageSrc())}`
-                + `<script data-lcb${NS}>${k.BRIDGE}<\/script>${this.carteJs ? `<script data-lcb${NS}>${safe(this.carteJs)}<\/script>` : ''}${play && this.diapoJs ? `<script data-lcb${NS}>${safe(this.diapoJs)}<\/script>` : ''}${play && ext.siteAvance ? `<script data-lcb${NS}>${safe(ext.siteAvance.playJs(this.site))}<\/script>` : ''}${play ? `<script data-lcb${NS}>${k.CONSOLE_HOOK || ''}<\/script>` : ''}`;
+                + `<script data-lcb${NS}>${k.BRIDGE}<\/script>${this.carteJs ? `<script data-lcb${NS}>${safe(this.carteJs)}<\/script>` : ''}${play && this.courseJs ? `<script data-lcb${NS}>${safe(this.courseJs)}<\/script>` : ''}${play && this.diapoJs ? `<script data-lcb${NS}>${safe(this.diapoJs)}<\/script>` : ''}${play && ext.siteAvance ? `<script data-lcb${NS}>${safe(ext.siteAvance.playJs(this.site))}<\/script>` : ''}${play ? `<script data-lcb${NS}>${k.CONSOLE_HOOK || ''}<\/script>` : ''}`;
             // 🧾 la console : où commence chacun de tes scripts dans la page de l'aperçu (une erreur « ligne 40 » → script.js ligne 3)
             let all = out; this.consoleMap = [];
             users.forEach(([key, x]) => { const tag = `<script data-lcb${NS}>`, body = safe(x); this.consoleMap.push({key, start: all.length + tag.length, end: all.length + tag.length + body.length}); all += `${tag}${body}<\/script>`; });
@@ -1341,7 +1345,7 @@
                 else if (ext.openDiagramEditor) d = await new Promise(res => { let id = 0; ext.openDiagramEditor(null, {onSave: x => { id = Number(x) || id; }, onClose: () => res(id ? {id, name: 'Mon diagramme'} : null)}); });
                 if (!d) return; this.setBlockAttr('diagram', String(d.id)); this.setAttr('data-lc-name', `Diagramme ${d.name}`); return;
             }
-            if (act === 'dg-edit') { const id = Number(s.battrs?.diagram) || 0; if (!id || !ext.openDiagramEditor) return; ext.openDiagramEditor(id, {onSave: () => { delete this.site.frozen[`diagram:${id}`]; this.freezeDiagram(id, true); }}); return; }
+            if (act === 'dg-edit') { const id = Number(s.battrs?.diagram) || 0; if (!id || !ext.openDiagramEditor) return; ext.openDiagramEditor(id, {onSave: () => { delete this.site.frozen[`diagram:${id}`]; delete this.site.frozen[`course:${id}`]; this.freezeDiagram(id, true); }}); return; }
             if (act === 'block-place') { const p = await K().pickPlace('Quel lieu ?'); if (!p) return; this.setBlockAttr('place', String(p.id)); if (p.name) this.setAttr('data-lc-name', `Gens de ${p.name}`); }
         }
         setAttrStyle(style) {

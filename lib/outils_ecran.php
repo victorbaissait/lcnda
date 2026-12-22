@@ -320,6 +320,7 @@ function oe_duplicate(PDO $pdo, string $tool, int $id): array
     if ($tool === 'cartelibre' && oe_table_exists($pdo, 'diagram_links')) {
         $pdo->prepare('INSERT OR IGNORE INTO diagram_links(diagram_id, entity_type, entity_id) SELECT ?, entity_type, entity_id FROM diagram_links WHERE diagram_id=?')->execute([$new, $id]);
     }
+    if ($tool === 'cartelibre' && function_exists('csep_after_copy')) { csep_after_copy($pdo, $new); } // 🗂 ses lignes aussi, à part (lib/cartes_separees.php)
     log_change($pdo, 'meta', 0, 'create', 'Projet copié : ' . $row[$nc]);
     return ['id' => $new, 'name' => $row[$nc]];
 }
@@ -332,6 +333,9 @@ function oe_export(PDO $pdo, string $tool, int $id): array
     $row = oe_get_row($pdo, $tool, $id);
     unset($row['id']);
     $out = ['format' => OE_FILE_TYPE, 'version' => 1, 'app' => 'LCNDA', 'tool' => $tool, 'name' => (string) ($row[$nc] ?? ''), 'exported_at' => date('c'), 'row' => $row];
+    if ($tool === 'cartelibre' && ($row['kind'] ?? '') === 'cartelibre') { // 🗂 les lignes rangées à part ; 🔒 vivants et fiches confidentielles ôtés du fichier, et comptés
+        $x = csep_export_map($pdo, $id, (string) $row['spec_json']); $out['row']['spec_json'] = $x['spec_json']; $out['carte'] = ['sets' => $x['sets']]; if ($x['masked']) { $out['masked'] = $x['masked']; }
+    }
     if ($tool === 'audio') {
         $f = basename((string) ($row['work_file'] ?? ''));
         $path = MEDIA_DIR . '/' . $f;
@@ -386,6 +390,7 @@ function oe_import(PDO $pdo, array $d): array
     }
     $id = oe_insert($pdo, $table, $row);
     oe_forget_meta($pdo, $table, $id);
+    if ($tool === 'cartelibre' && ($row['kind'] ?? '') === 'cartelibre') { csep_import_map($pdo, $id, is_array($f['carte'] ?? null) ? $f['carte'] : []); } // 🗂 lignes vérifiées une par une
     if ($tool === 'cousinade' && is_array($f['guests'] ?? null) && oe_table_exists($pdo, 'cousinade_guests')) {
         $gc = array_diff(oe_columns($pdo, 'cousinade_guests'), ['id']);
         foreach (array_slice($f['guests'], 0, 5000) as $g) {

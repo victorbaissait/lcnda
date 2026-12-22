@@ -158,6 +158,10 @@ function periodical_link_search(PDO $pdo, string $q): array
 /** Tout d'un coup (revues, numéros, articles, liens, étiquettes, couvertures) : l'écran trie et filtre lui-même */
 function periodicals_all(PDO $pdo): array
 {
+    if (!db_tables_exist($pdo, ['periodicals', 'periodical_issues', 'periodical_articles', 'periodical_links', 'periodical_types'])) { // 🔒 une lecture ne crée rien : sans ses tables, la même réponse, vide (créées au premier enregistrement)
+        return ['periodicals' => [], 'issues' => [], 'articles' => [], 'kinds' => PERIODICAL_KINDS, 'statuses' => PERIODICAL_STATUSES, 'article_kinds' => PERIODICAL_ARTICLE_KINDS,
+            'families' => PERIODICAL_FAMILIES, 'family_kinds' => PERIODICAL_FAMILY_KINDS, 'family_article_kinds' => PERIODICAL_FAMILY_ARTICLE_KINDS, 'types' => []];
+    }
     periodicals_ensure($pdo);
     $dec = static function (array $r): array { $r['data'] = json_decode((string) $r['data_json'], true) ?: []; unset($r['data_json']); $r['id'] = (int) $r['id']; return $r; };
     $periodicals = array_map($dec, $pdo->query('SELECT * FROM periodicals ORDER BY title COLLATE NOCASE, id')->fetchAll());
@@ -361,6 +365,7 @@ function press_ads_ensure(PDO $pdo): void
 
 function press_ads_all(PDO $pdo): array
 {
+    if (!db_tables_exist($pdo, ['press_ad_rules', 'press_ads', 'periodicals', 'periodical_links'])) { return ['ads' => [], 'rules' => [], 'periodicals' => db_table_exists($pdo, 'periodicals') ? $pdo->query('SELECT id, title FROM periodicals ORDER BY title COLLATE NOCASE')->fetchAll() : [], 'kinds' => PRESS_AD_KINDS, 'statuses' => PRESS_AD_STATUSES]; } // 🔒 une lecture ne crée rien : sans ses tables, la même réponse, vide (créées au premier enregistrement)
     press_ads_ensure($pdo);
     $rules = array_map(static function ($r) { $r['id'] = (int) $r['id']; $r['periodical_id'] = (int) $r['periodical_id']; $r['rules'] = json_decode((string) $r['rules_json'], true) ?: []; unset($r['rules_json']); return $r; },
         $pdo->query('SELECT * FROM press_ad_rules ORDER BY name COLLATE NOCASE, id')->fetchAll());
@@ -430,6 +435,7 @@ function delete_press_item(PDO $pdo, array $data): array
 /* ─── Les types : réglages des quatre de départ, et types à soi (« c_… », qui se comportent comme l'un des quatre) ─── */
 function periodical_types(PDO $pdo): array
 {
+    if (!db_table_exists($pdo, 'periodical_types')) { return []; } // 🔒 une lecture ne crée rien
     periodicals_ensure($pdo);
     $out = [];
     foreach ($pdo->query('SELECT type_key, data_json FROM periodical_types ORDER BY position, type_key')->fetchAll() as $r) {
@@ -468,6 +474,7 @@ function save_periodical_types(PDO $pdo, array $data): array
         if (!$builtin) { $d['name'] = mb_substr(safe_text($t['name'] ?? ''), 0, 60) ?: 'Mon type'; $d['icon'] = mb_substr(safe_text($t['icon'] ?? ''), 0, 8) ?: '📁'; $d['item'] = mb_substr(safe_text($t['item'] ?? ''), 0, 40) ?: 'Élément'; }
         $clean[$key] = $d;
     }
+    periodicals_ensure($pdo); // (un enregistrement : ici seulement, les tables peuvent naître)
     $own = !$pdo->inTransaction(); // api.php en ouvre souvent déjà une
     if ($own) { $pdo->beginTransaction(); }
     try {

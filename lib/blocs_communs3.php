@@ -371,7 +371,7 @@ function enqp3_parishes(PDO $pdo, array $q): array
 /** 🧬 les correspondances ADN rangées dans l'onglet ADN (pour en choisir) ; en consultation, sans leur nom */
 function enqp3_dna_list(PDO $pdo, array $q): array
 {
-    if (!function_exists('dna_ensure')) { return ['list' => []]; }
+    if (!function_exists('dna_ensure') || !dna_ready($pdo)) { return ['list' => []]; } // 🔒 une lecture ne crée rien
     dna_ensure($pdo);
     $k = enqb_kiosk();
     $rows = $pdo->query("SELECT m.id, m.name, m.shared_cm, m.relationship, m.side, k.label AS kit FROM dna_matches m LEFT JOIN dna_kits k ON k.id=m.kit_id ORDER BY m.shared_cm DESC LIMIT 400")->fetchAll(PDO::FETCH_ASSOC);

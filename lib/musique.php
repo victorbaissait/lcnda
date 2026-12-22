@@ -12,15 +12,17 @@ declare(strict_types=1);
  *     est DANS un dossier enregistré (chemin réel vérifié) et s'il a une extension de son ; un invité du réseau n'en reçoit aucun
  *     (il voit seulement « ce qui joue », 🎧 Écouter ensemble).
  *  🏷 Étiquettes : lues dans le navigateur (assets/js/app-musique-core.js) et gardées ici ; une correction est rangée dans la base
- *     (le fichier n'est pas touché) ; « écrire dans le fichier » seulement pour un MP3 (ID3v2.3), sur demande, avec ↶ (l'ancienne
- *     étiquette est gardée : mm_id3_backup).
+ *     (le fichier n'est pas touché) ; « ✍️ écrire dans les fichiers » (MP3, FLAC, Ogg / Opus, M4A, WAV d'un dossier suivi), sur
+ *     demande, propriétaire seulement, vérifié puis remplacé d'un coup, avec ↶ (l'original exact est gardé) : lib/musique_ecrire.php.
  *  🌳 Liens morceau ↔ personnes (plusieurs, avec une raison et une note) : 🔒 en consultation et pour un invité, une personne vivante
  *     (ou « probablement vivante » : statut inconnu, née il y a moins de 100 ans, sans décès) ou confidentielle n'apparaît jamais.
  *  🔒 Une GET n'écrit jamais : les tables sont créées au premier POST (mm_ensure) ; les lectures vérifient db_table_exists.
  *
- *  Tables : mm_tracks, mm_folders, mm_lists, mm_list_items, mm_list_folders, mm_links, mm_state, mm_id3_backup.
- *  Essais : tests/test-musique-core.js (le calcul), tests/test-ma-musique.js (serveur et navigateur).
+ *  Tables : mm_tracks, mm_folders, mm_lists, mm_list_items, mm_list_folders, mm_links, mm_state, mm_id3_backup, mm_write_backup.
+ *  Essais : tests/test-musique-core.js (le calcul), tests/test-ma-musique.js (serveur et navigateur), tests/test-musique-ecrire.js.
  */
+
+require_once __DIR__ . '/musique_ecrire.php';
 
 const MM_EXT = ['mp3', 'flac', 'ogg', 'oga', 'opus', 'm4a', 'mp4', 'aac', 'wav'];
 const MM_TYPES = ['mp3' => 'audio/mpeg', 'flac' => 'audio/flac', 'ogg' => 'audio/ogg', 'oga' => 'audio/ogg', 'opus' => 'audio/ogg', 'm4a' => 'audio/mp4', 'mp4' => 'audio/mp4', 'aac' => 'audio/aac', 'wav' => 'audio/wav'];
@@ -668,6 +670,9 @@ function musique_dispatch(PDO $pdo, string $action, bool $isWrite, array $payloa
                 'now' => mm_now_set($pdo, $payload),
                 'write_id3' => mm_write_id3($pdo, $payload),
                 'write_id3_undo' => mm_write_id3($pdo, $payload, true),
+                'write_check' => mmw_check($pdo, $payload),
+                'write_tags' => mmw_write($pdo, $payload),
+                'write_tags_undo' => mmw_undo($pdo, $payload),
                 default => throw new LcndaBadInput('Opération inconnue.'),
             });
         }

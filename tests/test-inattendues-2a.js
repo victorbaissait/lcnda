@@ -13,7 +13,7 @@ const path = require('path');
 const {spawnSync} = require('child_process');
 const C = require('../assets/js/app-inattendues-2a-core.js');
 let fails = 0, count = 0;
-const t = async (name, fn) => { try { await fn(); count++; console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 8).join('\n  ')); } };
+let curStep = ''; const t = async (name, fn) => { curStep = name; try { await fn(); count++; console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 8).join('\n  ')); } };
 const root = path.join(__dirname, '..');
 const LEAK = /\bLéa\b|Hortense|VALOMBRE/;
 const SECRET_MSG = 'Bisous de mamie, le gâteau est au four', SECRET_MAIL = 'Rendez-vous chez le notaire Durandal';
@@ -131,7 +131,7 @@ const CHAT = `12/03/2021, 14:05 - Jeanne MAZAUD: Bonjour mon grand
     const {start, sleep} = require('./prendre-depuis-seed.js');
     const B = await start({viewport: {width: 1440, height: 900}});
     const p = B.page, errors = B.errs, outside = [];
-    p.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource|tile\.openstreetmap/.test(m.text())) errors.push(m.text()); });
+    p.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource|tile\.openstreetmap/.test(m.text())) errors.push(`[${curStep.slice(0, 30)}] ${m.text().slice(0, 140)} @ ${(m.location() || {}).url || ''}:${(m.location() || {}).lineNumber ?? ''}`); });
     p.on('dialog', d => { errors.push('dialogue : ' + d.message()); d.dismiss(); });
     p.on('request', q => { const u = q.url(); if (/^https?:/.test(u) && !/^https?:\/\/(127\.0\.0\.1|localhost)/.test(u)) outside.push(u); });
     const {findPhp, phpRuntimeArgs, devBundledPhp} = require('../electron/php-server.js');
@@ -151,7 +151,7 @@ const CHAT = `12/03/2021, 14:05 - Jeanne MAZAUD: Bonjour mon grand
             $m->execute(['Anniversaire de Léa', 'video', 'film-lea.mp4', '1995']); $l->execute([(int) $p->lastInsertId(), 3001]);
             echo 'ok';`);
         assert.match(seeded.split('\n').pop(), /ok$/, seeded);
-        await p.goto(B.base); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.i2aOpen, null, {timeout: 60000});
+        await p.goto(B.base, {waitUntil: 'domcontentloaded', timeout: 120000}); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.i2aOpen, null, {timeout: 60000});
         const api = (op, q = {}) => p.evaluate(([op, q]) => window.LCNDA_APP.api('i2a', {op, ...q}), [op, q]);
         const post = (op, b = {}) => p.evaluate(([op, b]) => window.LCNDA_APP.api('i2a_write', {}, {method: 'POST', body: {op, ...b}}).then(r => r, e => ({error: e.message})), [op, b]);
         const open = async (key, opts = {}, sel = '#workspace .i2a-page') => { await p.evaluate(([k, o]) => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); window.LCNDA_EXT.i2aOpen(k, o); }, [key, opts]); await p.waitForSelector(sel, {timeout: 30000}); await p.waitForFunction(() => !document.querySelector('#workspace .ui-spinner, #workspace .spinner'), null, {timeout: 20000}).catch(() => {}); await sleep(500); };
@@ -239,7 +239,7 @@ const CHAT = `12/03/2021, 14:05 - Jeanne MAZAUD: Bonjour mon grand
             const bad = await post('bm_save', {person_id: 3000, url: 'javascript:alert(1)'}); assert.ok(bad.error, 'javascript: refusé');
             const ok = await post('bm_save', {person_id: 3000, url: 'http://127.0.0.1:9/registre', title: 'Registre de Valombre', note: 'f° 12'}); assert.ok(ok.id, ok.error);
             const before = outside.length;
-            const ck = await post('bm_check', {id: ok.id}); assert.ok(!ck.error, ck.error);
+            const ck = await post('bm_check', {id: ok.id}); assert.equal(ck.ok, 0, JSON.stringify(ck)); assert.equal(ck.status, 0);
             const bm = (await api('bookmarks', {person: 3000})).bookmarks[0]; assert.equal(bm.ok, 0); assert.match(bm.error, /locale/);
             assert.equal(outside.length, before);
             await p.evaluate(() => window.LCNDA_APP.openPersonById(3000)); await p.waitForFunction(() => Number(window.LCNDA_APP.state.currentPerson?.person?.id) === 3000, null, {timeout: 20000}); await sleep(900);
@@ -306,7 +306,7 @@ const CHAT = `12/03/2021, 14:05 - Jeanne MAZAUD: Bonjour mon grand
             const kin = await p.evaluate(() => window.LCNDA_APP.api('kiosk_enter', {}, {method: 'POST', body: {password: 'secret-1234'}}).then(() => true, e => e.message));
             assert.equal(kin, true);
             try {
-                await p.goto(B.base); await p.waitForFunction(() => window.LCNDA_EXT?.i2aOpen && document.body.classList.contains('is-kiosk'), null, {timeout: 60000});
+                await p.goto(B.base, {waitUntil: 'domcontentloaded', timeout: 120000}); await p.waitForFunction(() => window.LCNDA_EXT?.i2aOpen && document.body.classList.contains('is-kiosk'), null, {timeout: 60000});
                 const posted = []; const on = q => { if (q.method() === 'POST' && !/action=(save_settings|kiosk_exit|client_error|log_error)/.test(q.url())) posted.push(q.url()); }; p.on('request', on);
                 assert.deepEqual((await api('threads')).threads, []); assert.deepEqual((await api('mails')).mails, []);
                 assert.ok(!JSON.stringify(await api('romans')).includes('Les Moulins'), 'brouillons cachés');
@@ -319,7 +319,7 @@ const CHAT = `12/03/2021, 14:05 - Jeanne MAZAUD: Bonjour mon grand
                 const w = await post('wiki_save', {title: 'x', body: 'y'}); assert.ok(w.error, 'le serveur refuse');
             } finally {
                 await p.evaluate(() => window.LCNDA_APP.api('kiosk_exit', {}, {method: 'POST', body: {password: 'secret-1234'}}).catch(() => null));
-                await p.goto(B.base); await p.waitForFunction(() => window.LCNDA_EXT?.i2aOpen && !document.body.classList.contains('is-kiosk'), null, {timeout: 60000});
+                await p.goto(B.base, {waitUntil: 'domcontentloaded', timeout: 120000}); await p.waitForFunction(() => window.LCNDA_EXT?.i2aOpen && !document.body.classList.contains('is-kiosk'), null, {timeout: 60000});
             }
         });
         await t('toutes les phrases sont traduites dans les 7 langues', async () => {

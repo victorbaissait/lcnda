@@ -188,6 +188,7 @@ function workbook_versions_ready(PDO $pdo): void
 
 function workbook_versions(PDO $pdo, int $wbId): array
 {
+    if (!db_table_exists($pdo, 'workbook_versions')) { return []; } // 🔒 une lecture ne crée rien (la table naît au premier « garder une version »)
     workbook_versions_ready($pdo);
     $s = $pdo->prepare('SELECT id, label, cells, auto, created_at FROM workbook_versions WHERE workbook_id=? ORDER BY id DESC'); $s->execute([$wbId]);
     return array_map(static fn($r) => ['id' => (int) $r['id'], 'label' => (string) $r['label'], 'cells' => (int) $r['cells'], 'auto' => (int) $r['auto'], 'created_at' => $r['created_at']], $s->fetchAll());
@@ -195,6 +196,7 @@ function workbook_versions(PDO $pdo, int $wbId): array
 
 function workbook_version(PDO $pdo, int $id): array
 {
+    if (!db_table_exists($pdo, 'workbook_versions')) { throw new RuntimeException('Version introuvable.'); } // 🔒 une lecture ne crée rien
     workbook_versions_ready($pdo);
     $s = $pdo->prepare('SELECT * FROM workbook_versions WHERE id=?'); $s->execute([$id]); $r = $s->fetch();
     if (!$r) { throw new RuntimeException('Version introuvable.'); }

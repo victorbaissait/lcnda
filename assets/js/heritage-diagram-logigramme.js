@@ -637,28 +637,50 @@
             if (l.stops[l.stops.length - 1]?.name === s) return; l.stops.push({name: s, date: str(r.date, 30), note: str(r.note, 120)}); });
         return lines.filter(l => l.stops.length);
     }
+    /** 🎬 l'horloge du plan : {from, to, keys: [par ligne, un instant par arrêt], word(instant)} si chaque ligne a au moins deux arrêts datés, tous en heures ou tous en années ; sinon null */
+    function metroClock(spec) {
+        const L = metroLines(spec).filter(l => l.stops.length > 1), all = metroLines(spec); if (!L.length) return null;
+        const hour = v => { const m = String(v || '').trim().match(/^(\d{1,2})\s*(?:h|:)\s*(\d{2})?$/i); return m && +m[1] < 48 && +(m[2] || 0) < 60 ? +m[1] * 60 + +(m[2] || 0) : null; }, year = v => { const m = String(v || '').match(/(?<!\d)\d{4}(?!\d)/); return m ? +m[0] : null; };
+        for (const [read, word] of [[hour, m => `${Math.floor(m / 60) % 24} h ${String(Math.floor(m % 60)).padStart(2, '0')}`], [year, y => String(Math.floor(y + 1e-6))]]) {
+            const raw = all.map(l => l.stops.map(s => read(s.date))); if (!all.every((l, i) => l.stops.length < 2 || raw[i].filter(v => v !== null).length > 1)) continue;
+            // un arrêt sans date, ou plus tôt que le précédent : placé entre ses voisins ; avant le premier et après le dernier : leur date
+            const keys = raw.map(r => { let last = -Infinity; const k = r.map(v => (v !== null && v >= last ? (last = v) : null)), out = k.slice(); k.forEach((v, i) => { if (v !== null) return; let a = i - 1, b = i + 1; while (a >= 0 && k[a] === null) a--; while (b < k.length && k[b] === null) b++; out[i] = a < 0 ? (k[b] ?? 0) : b >= k.length ? k[a] : k[a] + (k[b] - k[a]) * (i - a) / (b - a); }); return out; });
+            const flat = keys.filter((_, i) => all[i].stops.length > 1).flat(), from = Math.min(...flat), to = Math.max(...flat); if (to > from) return {from, to, keys, word, guess: true};
+        }
+        return null;
+    }
+    ext.diagramMetroClock = metroClock;
     function metro(spec, W, fs) {
         const o = spec.o || {}, lines = metroLines(spec);
         if (!lines.length) return empty(W, fs, 'Ajoute des lignes (une par famille), puis leurs arrêts dans l’ordre (les lieux).');
         const st = metroLayout(lines), cw = clamp(n0(o.spacing, 100), 40, 300) / 100 * fs * 7.5, tw = fs * 4.2, lw = clamp(n0(o.lineW, 7), 2, 20), own = o.pos && typeof o.pos === 'object' ? o.pos : {};
         const P = new Map(); st.forEach((x, n) => { const p = own[n]; P.set(n, Array.isArray(p) && Number.isFinite(+p[0]) && Number.isFinite(+p[1]) ? {x: +p[0], y: +p[1]} : {x: x.col * cw, y: x.track * tw}); });
         const off = (n, li) => { const ls = st.get(n).lines; const k = ls.indexOf(li); return (k - (ls.length - 1) / 2) * lw * 1.15; };
+        // 🎬 les trains roulent (o.avance) : selon les heures ou les années des arrêts si chaque ligne en a, sinon tous à la même allure
+        const AX = ext.animeConstruit, av = AX?.av(o) ?? null, CK = av === null ? null : metroClock(spec), now = CK ? CK.from + (CK.to - CK.from) * av : null; let locos = ''; const reached = new Set();
         let lsvg = '';
         lines.forEach((l, li) => {
-            let d = '';
-            l.stops.forEach((s, k) => { const p = P.get(s.name), y = p.y + off(s.name, li);
+            let d = ''; const ends = [];
+            l.stops.forEach((s, k) => { if (k) ends[k - 1] = d.length; const p = P.get(s.name), y = p.y + off(s.name, li);
                 if (!k) { d += `M${r2(p.x)} ${r2(y)}`; return; }
                 const q = P.get(l.stops[k - 1].name), qy = q.y + off(l.stops[k - 1].name, li), dx = p.x - q.x, dy = y - qy;
                 if (Math.abs(dy) < .5 || Math.abs(dx) < .5) { d += `L${r2(p.x)} ${r2(y)}`; return; }
                 const diag = Math.min(Math.abs(dy), Math.abs(dx)), sx = Math.sign(dx), sy = Math.sign(dy), flat = (Math.abs(dx) - diag) / 2;
                 if (Math.abs(dy) <= Math.abs(dx)) d += `L${r2(q.x + sx * flat)} ${r2(qy)}L${r2(q.x + sx * (flat + diag))} ${r2(y)}L${r2(p.x)} ${r2(y)}`;
                 else { const fl = (Math.abs(dy) - diag) / 2; d += `L${r2(q.x)} ${r2(qy + sy * fl)}L${r2(p.x)} ${r2(qy + sy * (fl + diag))}L${r2(p.x)} ${r2(y)}`; } });
+            if (av !== null) {
+                const Q = AX.pathPts(d), tot = AX.lenOf(Q), cum = l.stops.map((_, k) => (k === l.stops.length - 1 ? tot : AX.lenOf(AX.pathPts(d.slice(0, ends[k]))))); let L = tot * av, on = l.stops.length > 1;
+                if (CK) { const ks = CK.keys[li], j = ks.findIndex(v => v > now); L = j < 0 ? tot : j === 0 ? 0 : cum[j - 1] + (cum[j] - cum[j - 1]) * (now - ks[j - 1]) / ((ks[j] - ks[j - 1]) || 1); on = on && now >= ks[0]; if (now < ks[0]) L = -1; }
+                l.stops.forEach((s, k) => { if (cum[k] <= L + .5) reached.add(s.name); }); const C = AX.cutPts(Q, L);
+                lsvg += `<g data-lg-line="${li}">${tip(l.name)}<path d="${d}" fill="none" stroke="${l.color}" stroke-opacity=".2" stroke-width="${r2(lw)}" stroke-linejoin="round" stroke-linecap="round"/>${L > 0 ? `<polyline points="${C.pts.map(q => `${r2(q[0])},${r2(q[1])}`).join(' ')}" fill="none" stroke="${l.color}" stroke-width="${r2(lw)}" stroke-linejoin="round" stroke-linecap="round"/>` : ''}</g>`;
+                if (on) locos += `<g class="dga-loco"><circle cx="${r2(C.at[0])}" cy="${r2(C.at[1])}" r="${r2(fs * .95)}" fill="#ffffff" stroke="${l.color}" stroke-width="2.4"/>${T(C.at[0], C.at[1] + fs * .05, '🚇', {size: fs * 1.1})}</g>`;
+                return; }
             lsvg += `<g data-lg-line="${li}">${tip(l.name)}<path d="${d}" fill="none" stroke="${l.color}" stroke-width="${r2(lw)}" stroke-linejoin="round" stroke-linecap="round"/></g>`; });
         let ssvg = '', labs = '', x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, k = 0;
         const fsL = fs * .85, rot = o.labels === 'flat' ? 0 : o.labels === 'tilt' ? -35 : (cw < Math.max(...[...st.keys()].map(n => textW(n, fsL))) + fs ? -35 : 0);
         st.forEach((x, n) => { const p = P.get(n), ls = x.lines, h = (ls.length - 1) * lw * 1.15, r = lw * .85, inter = ls.length > 1;
             const dates = lines.flatMap((l, li) => l.stops.filter(s => s.name === n && s.date).map(s => s.date)), notes = lines.flatMap(l => l.stops.filter(s => s.name === n && s.note).map(s => s.note));
-            ssvg += `<g data-lg-node="${esc(n)}" data-lg-drag="${esc(n)}" data-lg-x="${r1(p.x)}" data-lg-y="${r1(p.y)}" data-lg-text="${esc(n)}">${tip([n, ...dates, ...notes].join(' — '))}`
+            ssvg += `<g data-lg-node="${esc(n)}" data-lg-drag="${esc(n)}" data-lg-x="${r1(p.x)}" data-lg-y="${r1(p.y)}" data-lg-text="${esc(n)}"${av !== null && !reached.has(n) ? ' opacity=".3"' : ''}>${tip([n, ...dates, ...notes].join(' — '))}`
                 + (inter ? `<rect x="${r2(p.x - r * 1.3)}" y="${r2(p.y - h / 2 - r * 1.3)}" width="${r2(r * 2.6)}" height="${r2(h + r * 2.6)}" rx="${r2(r * 1.3)}" fill="#ffffff" stroke="${INK}" stroke-width="${r2(lw * .4)}"/>` : `<circle cx="${r2(p.x)}" cy="${r2(p.y)}" r="${r2(r)}" fill="#ffffff" stroke="${INK}" stroke-width="${r2(lw * .35)}"/>`);
             const up = k++ % 2 === 0 || rot, ly = up ? p.y - h / 2 - r * 1.6 - fs * .5 : p.y + h / 2 + r * 1.6 + fs * .6;
             ssvg += T(p.x, ly, n, {size: fsL, weight: inter ? 800 : 600, anchor: rot ? 'start' : 'middle', rotate: rot, extra: ' paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"'});
@@ -672,7 +694,8 @@
         y1 = ly2 + fs; x1 = Math.max(x1, x0 + legW);
         const bw = x1 - x0, bh = y1 - y0, s = Math.min(1, W / bw);
         const inter = [...st.values()].filter(x => x.lines.length > 1).length;
-        return {h: Math.ceil(bh * s + 2), svg: `<g data-lg-root="metro" data-lg-s="${r2(s)}" transform="translate(${r2((W - bw * s) / 2 - x0 * s)} ${r2(-y0 * s)}) scale(${r2(s)})">${lsvg}${ssvg}${labs}</g>`, legend: [],
+        let clock = ''; if (av !== null) { const w = CK ? CK.word(now) : i18n('Trajet à {p} %', {p: String(Math.round(av * 100))}); AX.say(w); clock = AX.cap(W - fs * .3, fs, w, fs * 1.5) + (CK?.guess ? AX.cap(W - fs * .3, bh * s - fs * .4, i18n('Entre deux arrêts datés, la place est calculée.'), fs * .62, {weight: 400, fill: '#5b6270'}) : ''); }
+        return {h: Math.ceil(bh * s + 2), svg: `<g data-lg-root="metro" data-lg-s="${r2(s)}" transform="translate(${r2((W - bw * s) / 2 - x0 * s)} ${r2(-y0 * s)}) scale(${r2(s)})">${lsvg}${ssvg}${locos}${labs}</g>${clock}`, legend: [],
             desc: i18n('Plan de métro : {l} lignes, {s} arrêts dont {c} correspondances.', {l: lines.length, s: st.size, c: inter})};
     }
 

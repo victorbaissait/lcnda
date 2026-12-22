@@ -74,7 +74,9 @@ const spread = (list, n) => { if (list.length <= n) return list.slice(); const p
 for (const c of OLDCH) {
     const old = OLD.filter(l => l.ch === c.n).sort((a, b) => a.rank - b.rank);
     const learn = old.slice(0, 3), maxLearn = Math.max(...learn.map(l => l.d)), need = WANT - old.length;
-    const pool = uniq(cand.filter(x => x.ch === c.n && x.diff > maxLearn).sort((a, b) => a.diff - b.diff || (a.t + a.o < b.t + b.o ? -1 : 1)));
+    // 18 à 20 (trois mécanismes ou plus) : pas de nouveau sous 25, pour qu'ils restent en moyenne plus durs que les chapitres à un mécanisme
+    const floor = c.n >= 18 ? 25 : -Infinity;
+    const pool = uniq(cand.filter(x => x.ch === c.n && x.diff > maxLearn && x.diff >= floor).sort((a, b) => a.diff - b.diff || (a.t + a.o < b.t + b.o ? -1 : 1)));
     if (pool.length < need) console.log(`… chapitre ${c.n} : ${pool.length} nouveaux candidats (${need} voulus)`);
     const pick = spread(pool, need).sort((a, b) => a.diff - b.diff);
     const fresh = pick.map((x, k) => ({x, id: idOf(c.n, old.length + 1 + k), d: x.diff}));
@@ -95,21 +97,26 @@ const mixPool = uniq(cand.filter(x => x.ch >= 21 && x.mech.length >= 3 && !climb
     const oldOf = n => OLD.filter(l => l.ch === n);
     const need = {21: WANT - oldOf(21).length, 22: WANT - oldOf(22).length, 23: WANT - oldOf(23).length};
     // les bandes de difficulté (comme le veut tests/test-jeux-cartons2.js) : 21 reste sous le plus dur de 21 d'avant (max21) ;
-    // 22 commence à 0,9 × max21 (on y met les plus faciles de cette bande, pour laisser les plus durs au 23) ; 23 : au-dessus de max21,
-    // les plus durs. 21 et 22 d'abord (ils doivent atteindre 300) ; 23 prend ce qui reste, autant que possible.
+    // 22 commence à 0,9 × max21 ; 23 : à partir du plus facile du 23 d'avant, autant que possible.
     // Variété : un niveau qui ferait passer un mécanisme au-delà de 55 % des neufs du chapitre passe son tour (repris s'il manque des niveaux).
     const max21 = Math.max(...oldOf(21).map(l => l.d)), groups = {};
     const takeFrom = (list, size, n) => {
-        const G = [], cnt = {}, cap = Math.max(3, Math.floor(size * 0.55));
-        for (const x of list) { if (G.length >= size) break; if (x.mech.some(m => (cnt[m] || 0) >= cap)) continue; x.mech.forEach(m => { cnt[m] = (cnt[m] || 0) + 1; }); G.push(x); }
-        for (const x of list) { if (G.length >= size) break; if (!G.includes(x)) G.push(x); }
+        // le plafond compte aussi les niveaux d'avant du chapitre : jamais plus de 55 % du chapitre avec un même mécanisme
+        // (s'il manque des candidats, on en prend moins plutôt que de dépasser 60 %)
+        const old = oldOf(n), cnt = {};
+        old.forEach(l => l.mech.forEach(m => { cnt[m] = (cnt[m] || 0) + 1; }));
+        const G = [], fits = (x, r) => x.mech.every(m => (cnt[m] || 0) + 1 <= r * (old.length + G.length + 1));
+        for (const x of list) { if (G.length >= size) break; if (!fits(x, 0.55)) continue; x.mech.forEach(m => { cnt[m] = (cnt[m] || 0) + 1; }); G.push(x); }
+        for (const x of list) { if (G.length >= size) break; if (G.includes(x) || !fits(x, 0.6)) continue; x.mech.forEach(m => { cnt[m] = (cnt[m] || 0) + 1; }); G.push(x); }
         if (G.length < size) console.log(`… chapitre ${n} : ${G.length} neufs (${size} voulus)`);
         return G;
     };
-    const asc = mixPool.slice().sort((a, b) => a.diff - b.diff); if (process.env.DBG) console.log("mix", asc.length, asc.filter(x => x.diff >= 0.9 * max21).length, max21);
-    groups[22] = takeFrom(asc.filter(x => x.diff >= 0.9 * max21), need[22], 22);
-    groups[21] = takeFrom(asc.filter(x => x.diff <= max21 && !groups[22].includes(x)).reverse(), need[21], 21);
-    groups[23] = takeFrom(asc.filter(x => x.diff > max21 && !groups[22].includes(x)).reverse(), need[23], 23);
+    const asc = mixPool.slice().sort((a, b) => a.diff - b.diff);
+    // 23 : au moins aussi dur que le plus facile du 23 d'avant (min23) ; 22 : entre 0,9 × max21 et min23
+    const min23 = Math.min(...oldOf(23).map(l => l.d));
+    groups[23] = takeFrom(asc.filter(x => x.diff >= min23).reverse(), need[23], 23);
+    groups[22] = takeFrom(asc.filter(x => x.diff >= 0.9 * max21 && x.diff < min23), need[22], 22);
+    groups[21] = takeFrom(asc.filter(x => x.diff <= max21 && !groups[22].includes(x) && !groups[23].includes(x)).reverse(), need[21], 21);
     for (const n of [21, 22, 23]) {
         const old = oldOf(n), G = groups[n].sort((a, b) => a.diff - b.diff);
         const fresh = G.map((x, k) => ({x, id: idOf(n, old.length + 1 + k), d: x.diff}));

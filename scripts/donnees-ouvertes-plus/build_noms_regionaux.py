@@ -12,10 +12,25 @@ La base officielle des noms bretons (KerOfis, Office public de la langue bretonn
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import re
+import unicodedata
+
 import dop  # noqa: E402
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else dop.OUT
 LANGS = ['br', 'oc', 'eu', 'ca', 'co', 'gsw', 'frp', 'pcd', 'wa', 'nrm', 'vls', 'lij', 'pms', 'de', 'it', 'rm']
+
+
+OC = {'04', '05', '06', '07', '09', '11', '12', '13', '15', '16', '19', '23', '24', '26', '30', '31', '32', '33', '34', '40', '43', '46', '47', '48', '63', '64', '65', '81', '82', '83', '84', '87', '03', '17', '66'}
+# chaque langue là où on la parle (sinon les Wikipédias en catalan, occitan… donnent un nom à toutes les communes de France : des exonymes)
+WHERE = {'de': {'57', '67', '68'}, 'it': {'2A', '2B', '06', '73', '74'}, 'ca': {'66'}, 'eu': {'64'}, 'co': {'2A', '2B'}, 'br': {'22', '29', '35', '44', '56'},
+         'gsw': {'57', '67', '68', '90'}, 'vls': {'59'}, 'pcd': {'02', '59', '60', '62', '80', '76'}, 'wa': {'08'}, 'nrm': {'14', '27', '50', '61', '76'},
+         'frp': {'01', '38', '39', '42', '69', '71', '73', '74', '25', '70'}, 'lij': {'06'}, 'pms': {'04', '05', '06', '73'}, 'oc': OC, 'rm': set()}
+
+
+def fold(s):
+    s = unicodedata.normalize('NFD', (s or '').lower())
+    return re.sub(r'[^a-z0-9]+', ' ', ''.join(c for c in s if unicodedata.category(c) != 'Mn')).strip()
 
 
 def chunked(q):
@@ -31,18 +46,19 @@ def main():
         i = dop.val(b, 'insee').upper()
         fr.setdefault(i, dop.val(b, 'l')); qs.setdefault(i, dop.qid(dop.val(b, 'c')))
     dop.log(f'communes (nom français) : {len(fr)}')
-    for lang in LANGS:
-        n = 0
-        for b in chunked(f'SELECT ?insee ?l WHERE {{ ?c wdt:P374 ?insee . #FILTRE# ?c rdfs:label ?l . FILTER(LANG(?l) = "{lang}") }}'):
-            i = dop.val(b, 'insee').upper(); l = dop.val(b, 'l')
-            if i in fr and l and l != fr[i]:
-                names.setdefault(i, {}).setdefault(lang, l); n += 1
-        dop.log(f'  {lang} : {n}')
     vals = ' '.join(f'"{x}"' for x in LANGS)
+    # toutes les langues d'un coup, sans les libellés identiques au français (l'allemand et l'italien le sont presque partout) : 10 questions
+    n = {}
+    for b in chunked(f'SELECT ?insee ?l (LANG(?l) AS ?lg) WHERE {{ ?c wdt:P374 ?insee . #FILTRE# ?c rdfs:label ?fr . FILTER(LANG(?fr) = "fr") '
+                     f'?c rdfs:label ?l . FILTER(LANG(?l) IN ({vals.replace(" ", ", ")})) FILTER(STR(?l) != STR(?fr)) }}'):
+        i = dop.val(b, 'insee').upper(); l = dop.val(b, 'l'); lg = dop.val(b, 'lg')
+        if i in fr and l and fold(l) != fold(fr[i]) and (lg not in WHERE or i[:2] in WHERE[lg]):
+            names.setdefault(i, {}).setdefault(lg, l); n[lg] = n.get(lg, 0) + 1
+    dop.log('  ' + ', '.join(f'{k} : {v}' for k, v in sorted(n.items(), key=lambda x: -x[1])))
     for prop in ('P1448', 'P1705'):
         for b in dop.sparql(f'SELECT ?insee ?l (LANG(?l) AS ?lg) WHERE {{ ?c wdt:P374 ?insee ; wdt:{prop} ?l . FILTER(LANG(?l) IN ({vals.replace(" ", ", ")})) }}'):
             i = dop.val(b, 'insee').upper(); l = dop.val(b, 'l'); lg = dop.val(b, 'lg')
-            if i in fr and l and l != fr[i]:
+            if i in fr and l and fold(l) != fold(fr[i]) and (lg not in WHERE or i[:2] in WHERE[lg]):
                 names.setdefault(i, {}).setdefault(lg, l)
     rows = [[i, qs[i], fr[i], names[i]] for i in sorted(names)]
     meta = dop.base_meta('Noms des communes dans les langues régionales (breton, occitan, basque, catalan, corse, alsacien…)', 'Wikidata',

@@ -108,12 +108,14 @@
         const r0 = Rm * clamp(num(o.center) || 18, 6, 40) / 100, ring = (Rm - r0) / depth, by = o.colorBy || 'branch';
         const stroke = o.border === false ? 'none' : '#ffffff', mode = o.labels || 'name';
         const lines = n => mode === 'none' ? [] : mode === 'both' ? [n.name, n.years] : [n.name];
+        const AX = ext.animeConstruit, av = AX?.av(o) ?? null; if (av !== null) AX.sayGen(av, depth + 1); // 🎬 un anneau de plus à chaque génération (o.avance)
         let svg = '';
         for (const s of L.sectors) {
-            const ri = r0 + (s.gen - 1) * ring, b0 = a0 + span * s.a0, b1 = a0 + span * s.a1;
+            const at0 = svg.length, ri = r0 + (s.gen - 1) * ring, b0 = a0 + span * s.a0, b1 = a0 + span * s.a1;
             const fill = by === 'sex' ? mix(SEXCOL[s.n.sex], '#ffffff', .15 + (s.gen - 1) * .08) : by === 'gen' ? pick(spec, s.gen - 1) : mix(pick(spec, s.branch), '#ffffff', Math.min(.6, (s.gen - 1) * .13));
             svg += `<path data-n1d="${s.gen}" d="${wedge(cx, cy, ri, ri + ring, b0, b1)}" fill="${fill}" stroke="${stroke}" stroke-width="${s.gen > 5 ? .5 : 1}" fill-rule="evenodd"${pidAttr(s.n.pid)}><title>${esc(`${s.n.name}${s.n.years ? ' · ' + s.n.years : ''} · ${i18n('génération {n}', {n: s.gen})}`)}</title></path>`;
             svg += wedgeText(cx, cy, ri, ri + ring, b0, b1, lines(s.n), fs * (s.gen > 3 ? .85 : 1), contrast(fill));
+            if (av !== null) svg = svg.slice(0, at0) + AX.pop(AX.prog(av, s.gen - 1, depth), cx, cy, svg.slice(at0));
         }
         const rf = '#8882';
         svg += shape === 'full' ? `<circle cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(r0)}" fill="${rf}"${pidAttr(L.root.pid)}/>` : `<path d="${wedge(cx, cy, 0, r0, a0, a0 + span)}" fill="${rf}"${pidAttr(L.root.pid)}/>`;

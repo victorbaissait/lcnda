@@ -330,7 +330,8 @@ function ann_lead(PDO $pdo, array $d, bool $on): array
 function annonce_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): never
 {
     try {
-        ann_ensure($pdo);
+        if ($isWrite || db_table_exists($pdo, 'annonces')) { ann_ensure($pdo); }
+        else { db_read_shadow($pdo, 'ann_ensure'); } // 🔒 une lecture ne crée rien : sans ses tables, des tables temporaires vides (db_read_shadow), la base n’est pas touchée
         if (!$isWrite && $action === 'annonce') {
             $op = (string) ($_GET['op'] ?? 'list');
             [$scope, $ref] = ann_scope($_GET);

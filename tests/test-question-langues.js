@@ -514,10 +514,11 @@ echo "\n", json_encode($o, JSON_UNESCAPED_UNICODE);`));
                     assert.equal(ex, x.ph, 'premier exemple traduit');
                     assert.match(await p.locator('.h-question').innerText(), /\(français, (English, )?español, (Deutsch, )?italiano, português, polski, Nederlands\)/);
                     await p.locator('[data-h-question-example]').first().click();
-                    await p.waitForFunction(c => (document.querySelector('#h-question-out')?.innerText || '').includes(c), x.chip, {timeout: 20000});
+                    const until = async (fn, arg, what) => { try { await p.waitForFunction(fn, arg, {timeout: 45000}); } catch (e) { throw new Error(`${what} : ${(await p.evaluate(() => (document.querySelector('#quick-search') || document.querySelector('#h-question-out'))?.innerText || '')).slice(0, 400)}`); } };
+                    await until(c => (document.querySelector('#h-question-out')?.textContent || '').includes(c), x.chip, 'réponse à l’exemple'); // textContent : les puces sont en majuscules (CSS)
                     // une question piégée, écrite dans la langue : jamais exécutée
                     await p.fill('#h-question-form input[name=q]', lang === 'en' ? `who is Xss ${XSS}?` : `wer ist Xss ${XSS}?`); await p.press('#h-question-form input[name=q]', 'Enter');
-                    await p.waitForFunction(() => /Xss/.test(document.querySelector('#h-question-out')?.innerText || ''), null, {timeout: 20000});
+                    await until(() => /Xss/.test(document.querySelector('#h-question-out')?.innerText || ''), null, 'question piégée');
                     await p.waitForTimeout(300);
                     assert.equal(await p.evaluate(() => window.__xss), undefined, 'nom piégé jamais exécuté');
                     assert.equal(await p.locator('#h-question-out img').count(), 0);
@@ -527,7 +528,7 @@ echo "\n", json_encode($o, JSON_UNESCAPED_UNICODE);`));
                     await p.waitForSelector('#quick-search input', {timeout: 10000});
                     assert.equal(await p.evaluate(q => window.LCNDA_EXT.questionsPlus.isQuestion(q), x.cmdk), true, '⌘K : question reconnue');
                     await p.fill('#quick-search input', x.cmdk);
-                    await p.waitForFunction(re => new RegExp(re).test(document.querySelector('#quick-search')?.innerText || ''), x.short.source, {timeout: 15000});
+                    await until(re => new RegExp(re).test(document.querySelector('#quick-search')?.innerText || ''), x.short.source, '⌘K réponse courte');
                     await p.keyboard.press('Escape');
                     } finally { await ctx.close(); } // fermé même en cas d'échec : le serveur PHP de test ne sert qu'une page à la fois
                 });

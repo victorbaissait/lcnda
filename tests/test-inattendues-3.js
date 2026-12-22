@@ -6,8 +6,10 @@
  *     en dossiers, la rue maison par maison, mes chiffres (meilleure semaine), le défi du jour (jamais un vivant), les médailles, le
  *     concours (points, classement), l'adresse « de la maison » ; la page de visite (textes, script) ; fichiers sans on…= ni eval ;
  *  2. PHP : la même règle d'adresse que le navigateur (i3_lan_host_ok) — jamais Internet, jamais 127.0.0.1 ;
- *  3. deux ordinateurs (vrai PHP + vraie porte du wifi) : appairage avec le code, réception coupée au départ, copie CHIFFRÉE envoyée par
- *     morceaux, reprise au bon endroit (409), empreinte vérifiée, N copies gardées ; l'appareil « sauvegarde » ne peut rien lire d'autre ;
+ *  3. deux ordinateurs (vrai PHP + vraie porte du wifi) : appairage avec le code, réception coupée au départ, copie COMPLÈTE chiffrée
+ *     fichier par fichier (vide, 5 Mo, accents, doublon), envoi coupé puis repris, rien en clair chez l'autre, retour à une copie dans
+ *     une nouvelle généalogie (ici, là-bas, depuis une clé USB), bloc abîmé, mauvaise clé, N copies gardées sans perdre un bloc utilisé,
+ *     place pleine, actions forgées ; l'appareil « sauvegarde » ne peut rien lire d'autre, un appareil invité ne dépose rien ;
  *  4. navigateur : chaque écran une fois, un GET n'écrit rien, consultation (rien, tout est refusé), 390 px clair et sombre, aucune
  *     requête au-dehors, aucune erreur ; la page de visite signale une photo floue et une vue sautée. */
 'use strict';
@@ -28,7 +30,7 @@ const t = async (name, fn) => { try { await fn(); count++; console.log('✓ ' + 
 const root = path.join(__dirname, '..');
 const src = f => fs.readFileSync(path.join(root, f), 'utf8');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const MINE = ['assets/js/app-inattendues3.js', 'assets/js/app-inattendues3-core.js', 'assets/js/heritage-inattendues3.js', 'assets/js/heritage-inattendues3-b.js', 'assets/js/heritage-diagram-inattendues3.js'];
+const MINE = ['assets/js/app-inattendues3.js', 'assets/js/app-inattendues3-core.js', 'assets/js/heritage-inattendues3.js', 'assets/js/heritage-inattendues3-b.js', 'assets/js/heritage-diagram-inattendues3.js', 'lib/sauvegarde_reseau.php'];
 
 /* ═════ petites fabriques ═════ */
 const CRCT = (() => { const tb = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; tb[n] = c >>> 0; } return tb; })();
@@ -196,7 +198,7 @@ const GED = ['0 HEAD', '1 CHAR UTF-8', '1 GEDC', '2 VERS 5.5.1', '0 @I1@ INDI', 
     await t('🖥️ adresse « de la maison » (PHP, i3_lan_host_ok) : la même réponse que le navigateur', () => {
         const r = spawnSync(php, [...phpRuntimeArgs(php), '-r', 'require "lib/inattendues3.php"; foreach (json_decode($argv[1]) as $h) { echo i3_lan_host_ok($h) ? 1 : 0; }', JSON.stringify(HOSTS.map(h => h[0]))], {cwd: root, encoding: 'utf8'});
         assert.equal(r.status, 0, r.stderr); assert.equal(r.stdout.trim(), HOSTS.map(h => (h[1] ? 1 : 0)).join(''));
-        for (const f of ['lib/inattendues3.php', 'sauvegarde-recue.php', 'lib/reseau_local.php', 'lib/visite_mobile.php']) { const l = spawnSync(php, ['-l', f], {cwd: root, encoding: 'utf8'}); assert.equal(l.status, 0, f + ' ' + l.stdout); }
+        for (const f of ['lib/inattendues3.php', 'lib/sauvegarde_reseau.php', 'sauvegarde-recue.php', 'lib/reseau_local.php', 'lib/visite_mobile.php']) { const l = spawnSync(php, ['-l', f], {cwd: root, encoding: 'utf8'}); assert.equal(l.status, 0, f + ' ' + l.stdout); }
     });
     if (process.env.I3_NODE_ONLY) return finish();
 
@@ -235,7 +237,7 @@ const GED = ['0 HEAD', '1 CHAR UTF-8', '1 GEDC', '2 VERS 5.5.1', '0 @I1@ INDI', 
         const ask = (method, p, {cookie = '', body = null, headers = {}} = {}) => new Promise(resolve => {
             const h = {host: `${HOME.ip}:${gate.port}`, ...headers}; if (cookie) h.cookie = cookie;
             const data = body === null ? null : Buffer.isBuffer(body) ? body : Buffer.from(JSON.stringify(body)); if (data) { h['content-length'] = data.length; h['content-type'] = h['content-type'] || 'application/json'; }
-            const req = http.request({host: '127.0.0.1', port: gate.port, method, path: p, headers: h, agent: false}, res => { const c = []; res.on('data', x => c.push(x)); res.on('end', () => { const b = Buffer.concat(c).toString(); let j = {}; try { j = JSON.parse(b); } catch (_) {} resolve({status: res.statusCode, json: j, text: b}); }); });
+            const req = http.request({host: '127.0.0.1', port: gate.port, method, path: p, headers: h, agent: false}, res => { const c = []; res.on('data', x => c.push(x)); res.on('end', () => { const b = Buffer.concat(c).toString(); let j = {}; try { j = JSON.parse(b); } catch (_) {} resolve({status: res.statusCode, json: j, text: b, headers: res.headers}); }); });
             req.on('error', e => resolve({status: 0, json: {}, text: e.message})); req.end(data || undefined);
         });
         try {
@@ -264,33 +266,132 @@ const GED = ['0 HEAD', '1 CHAR UTF-8', '1 GEDC', '2 VERS 5.5.1', '0 @I1@ INDI', 
                 assert.doesNotMatch(JSON.stringify(await S.get('inat3', '&op=lan')), /token|lcnda_appareil/, 'le jeton ne sort pas de PHP');
             });
             const token = () => JSON.parse(fs.readFileSync(path.join(txDir, 'sauvegarde-reseau.json'), 'utf8')).target.token;
-            await t('🖥️ l’appareil « sauvegarde » ne lit rien d’autre ; un ordinateur invité ne dépose rien ; sans réception allumée : refusé', async () => {
+            const txState = () => JSON.parse(fs.readFileSync(path.join(txDir, 'sauvegarde-reseau.json'), 'utf8'));
+            const rxRoot = () => path.join(rxDir, 'sauvegardes-recues', dev.id);
+            const walk = d => (fs.existsSync(d) ? fs.readdirSync(d, {withFileTypes: true}).flatMap(e => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)])) : []);
+            // l'ordinateur qui envoie : ses photos et documents (noms et contenus connus, pour les chercher en clair chez l'autre)
+            const big = crypto.randomBytes(5 * 1024 * 1024 + 123), photo = Buffer.concat([Buffer.from('JPEGDATA-Germaine-'), crypto.randomBytes(2000)]);
+            const MEDIA = {'vide.txt': Buffer.alloc(0), 'Mariage à Valombre.mp4': big, 'Mémé Germaine.jpg': photo, 'doublon/Mémé Germaine (copie).jpg': photo, 'notes/secret.txt': Buffer.from('CONTENU-SECRET-MAZAUD\n')};
+            for (const [rel, b] of Object.entries(MEDIA)) { const f = path.join(txDir, 'media', rel); fs.mkdirSync(path.dirname(f), {recursive: true}); fs.writeFileSync(f, b); }
+            const pushAll = async (fresh = true, max = 600) => { let r = null, n = 0; do { r = await S.post('inat3_write', {op: 'lan_push', fresh: fresh && n === 0}); assert.equal(r.status, 200, JSON.stringify(r)); n++; } while (!r.result.done && n < max); assert.equal(r.result.done, true, 'envoi fini'); return r.result; };
+            const keyOf = () => txState().key;
+            const keys = k => { const raw = crypto.pbkdf2Sync(k.toUpperCase().replace(/[^A-Z0-9]/g, ''), 'lcnda-sauvegarde-reseau-v1', 150000, 64, 'sha256'); return {mac: raw.subarray(32)}; };
+            const blobId = (k, b) => crypto.createHmac('sha256', keys(k).mac).update(b).digest('hex');
+            const restoreAll = async (P, src, name, key) => {
+                const s0 = await P.post('inat3_write', {op: 'lan_restore_start', ...src, name, key}); assert.equal(s0.status, 200, JSON.stringify(s0)); let r = s0.result, n = 0;
+                while (!r.done && n++ < 200) { const x = await P.post('inat3_write', {op: 'lan_restore_step', key}); assert.equal(x.status, 200, JSON.stringify(x)); r = x.result; }
+                assert.equal(r.done, true); return r;
+            };
+            const sameFiles = (gdir, skip = []) => { for (const [rel, b] of Object.entries(MEDIA)) { if (skip.includes(rel)) continue; const f = path.join(gdir, 'media', rel); assert.ok(fs.existsSync(f), rel); assert.ok(fs.readFileSync(f).equals(b), 'identique : ' + rel); } };
+            const personIn = (dbf, name) => { const r = spawnSync(php, [...phpRuntimeArgs(php), '-r', `$p = new PDO('sqlite:' . $argv[1]); echo (int) $p->query("SELECT count(*) FROM persons WHERE last_name = " . $p->quote($argv[2]))->fetchColumn();`, dbf, name], {encoding: 'utf8'}); return Number(r.stdout.trim()); };
+            const gens = d => { try { return JSON.parse(fs.readFileSync(path.join(d, 'genealogies.json'), 'utf8')).list.length; } catch (_) { return 0; } };
+            let copyName = '';
+            await t('🖥️ la porte : seulement les six actions de la sauvegarde, paramètres vérifiés ; un appareil invité ou une fausse signature : refusé ; réception coupée : refusé', async () => {
                 const ck = `lcnda_appareil=${token()}`;
                 for (const p of ['/api.php?action=bootstrap', '/api.php?action=export_gedcom', '/', '/media.php?id=1', '/terrain.php?action=state']) { const r = await ask('GET', p, {cookie: ck}); assert.equal(r.status, 403, p); assert.doesNotMatch(r.text, /LACOMBE/, p); }
-                const nm = 'lcnda-20261222-101010-abcd.zip';
-                assert.equal((await ask('GET', `/sauvegarde-recue.php?action=state&name=${nm}`, {cookie: ck, headers: {origin: `http://${HOME.ip}:${gate.port}`}})).status, 403, 'jamais une page web');
-                assert.equal((await ask('GET', `/sauvegarde-recue.php?action=state&name=../x.zip`, {cookie: ck})).status, 422, 'nom refusé par la porte');
-                const off = await ask('GET', `/sauvegarde-recue.php?action=state&name=${nm}`, {cookie: ck}); assert.equal(off.status, 403); assert.equal(off.json.off, true);
+                assert.equal((await ask('GET', '/sauvegarde-recue.php?action=info', {cookie: ck, headers: {origin: `http://${HOME.ip}:${gate.port}`}})).status, 403, 'jamais une page web');
+                for (const p of ['action=state&name=lcnda-20261222-101010-abcd.zip', 'action=put&name=x', 'action=done', 'action=../info']) assert.equal((await ask('GET', `/sauvegarde-recue.php?${p}`, {cookie: ck})).status, 403, p);
+                assert.equal((await ask('GET', '/sauvegarde-recue.php?action=get&id=../../genealogy.sqlite&offset=0', {cookie: ck})).status, 422, 'nom de bloc refusé par la porte');
+                assert.equal((await ask('POST', '/sauvegarde-recue.php?action=copy&name=../x', {cookie: ck, body: Buffer.alloc(32)})).status, 422, 'nom de copie refusé');
+                assert.equal((await ask('POST', `/sauvegarde-recue.php?action=part&id=${'a'.repeat(64)}&offset=-1&total=40&sha=${'b'.repeat(64)}`, {cookie: ck, body: Buffer.alloc(40)})).status, 422, 'position refusée');
+                assert.equal((await ask('GET', '/sauvegarde-recue.php?action=bundle', {cookie: ck})).status, 405, 'mauvaise méthode');
+                assert.equal((await ask('POST', '/sauvegarde-recue.php?action=have', {cookie: ck, body: Buffer.alloc(300 * 1024)})).status, 413, 'trop gros');
+                const off = await ask('GET', '/sauvegarde-recue.php?action=info', {cookie: ck}); assert.equal(off.status, 403); assert.equal(off.json.off, true);
                 const push = await S.post('inat3_write', {op: 'lan_push', fresh: true}); assert.equal(push.status, 422); assert.match(push.error, /Recevoir les sauvegardes/);
+                // une fausse signature de la porte, directement au PHP de l'autre ordinateur
+                const forged = await rx.request('/sauvegarde-recue.php?action=info', {headers: {'x-carnet-gate': 'faux', 'x-carnet-device': 'abcdef0123456789', 'x-carnet-device-kind': 'sauvegarde'}});
+                assert.equal(forged.statusCode || forged.status, 403, 'signature fausse');
+                // un appareil invité (👁 lecture) : jamais la page de dépôt
+                const inv = gate.status().invite; const dm = await ask('POST', '/__lan/demande', {body: {name: 'Tablette de Lucie', invite: inv ? inv.code : '', kind: 'lecture'}}); assert.equal(dm.status, 200, dm.text);
+                const acc = gate.accept(dm.json.id, 'lecture'); assert.equal(acc.ok, true);
+                const et = await ask('GET', `/__lan/etat?id=${dm.json.id}&k=${dm.json.poll}`); const gck = String([].concat(et.headers['set-cookie'] || [])[0] || '').split(';')[0]; assert.match(gck, /^lcnda_appareil=/);
+                await R.post('inat3_write', {op: 'lan_receiver', on: true});
+                assert.equal((await ask('GET', '/sauvegarde-recue.php?action=info', {cookie: gck})).status, 403, 'un invité ne dépose rien');
+                assert.equal((await ask('GET', '/sauvegarde-recue.php?action=info', {cookie: ck})).status, 200, 'l’ordinateur accepté, oui');
+                await R.post('inat3_write', {op: 'lan_receiver', on: false});
             });
-            await t('🖥️ copie CHIFFRÉE envoyée et vérifiée ; reprise au bon endroit (409) ; empreinte fausse refusée ; N copies gardées', async () => {
+            await t('🖥️ tout part chiffré : envoi coupé puis repris au bon endroit ; l’autre ordinateur ne voit ni un nom ni un contenu', async () => {
                 const on = await R.post('inat3_write', {op: 'lan_receiver', on: true}); assert.equal(on.result.receive.on, true); assert.equal(on.result.prev.on, false, 'pour ↶ Annuler');
-                const ck = `lcnda_appareil=${token()}`, nm = 'lcnda-20261222-101010-abcd.zip', body = Buffer.from('0123456789');
-                const p1 = await ask('POST', `/sauvegarde-recue.php?action=put&name=${nm}&offset=0`, {cookie: ck, body, headers: {'content-type': 'application/octet-stream'}}); assert.equal(p1.status, 200, p1.text); assert.equal(p1.json.size, 10);
-                assert.equal((await ask('GET', `/sauvegarde-recue.php?action=state&name=${nm}`, {cookie: ck})).json.size, 10);
-                const p2 = await ask('POST', `/sauvegarde-recue.php?action=put&name=${nm}&offset=0`, {cookie: ck, body, headers: {'content-type': 'application/octet-stream'}}); assert.equal(p2.status, 409); assert.equal(p2.json.size, 10);
-                const bad = await ask('POST', `/sauvegarde-recue.php?action=done&name=${nm}&sha=${'0'.repeat(64)}&keep=5`, {cookie: ck, body: Buffer.alloc(0)}); assert.equal(bad.status, 422, bad.text);
-                assert.equal((await S.post('inat3_write', {op: 'lan_settings', keep: 2})).result.keep, 2);
-                for (let k = 0; k < 3; k++) {
-                    let r = null, n = 0; do { r = await S.post('inat3_write', {op: 'lan_push', fresh: n === 0}); assert.equal(r.status, 200, JSON.stringify(r)); n++; } while (!r.result.done && n < 20);
-                    assert.equal(r.result.done, true); await sleep(1100);
+                const st0 = await S.get('inat3', '&op=lan'); assert.equal(st0.send.scope, 'all', 'Tout, par défaut'); assert.equal(st0.estimate.files, 5); assert.ok(st0.estimate.media >= big.length);
+                const sst = txState(); sst.test_step = 0; fs.writeFileSync(path.join(txDir, 'sauvegarde-reseau.json'), JSON.stringify(sst)); // essais : un pas = une chose
+                let r = await S.post('inat3_write', {op: 'lan_push', fresh: true}); assert.equal(r.status, 200, JSON.stringify(r));
+                let n = 0, partSeen = false;
+                while (!r.result.done && n++ < 300) { if (walk(path.join(rxRoot(), 'parts')).some(f => fs.statSync(f).size > 0)) { partSeen = true; break; } r = await S.post('inat3_write', {op: 'lan_push'}); assert.equal(r.status, 200, JSON.stringify(r)); }
+                assert.ok(partSeen, 'le gros fichier part par morceaux');
+                const partSize = walk(path.join(rxRoot(), 'parts')).map(f => fs.statSync(f).size)[0];
+                await R.post('inat3_write', {op: 'lan_receiver', on: false}); // coupure au milieu
+                const cut = await S.post('inat3_write', {op: 'lan_push'}); assert.equal(cut.status, 422); assert.match(cut.error, /Recevoir les sauvegardes/);
+                assert.ok((await S.get('inat3', '&op=lan')).send.upload, 'l’envoi en cours est gardé');
+                await R.post('inat3_write', {op: 'lan_receiver', on: true});
+                r = await S.post('inat3_write', {op: 'lan_push'}); assert.equal(r.status, 200, JSON.stringify(r));
+                const parts = walk(path.join(rxRoot(), 'parts')); assert.ok(!parts.length || fs.statSync(parts[0]).size > partSize, 'repris après le morceau déjà reçu, pas depuis le début');
+                const s2 = txState(); delete s2.test_step; fs.writeFileSync(path.join(txDir, 'sauvegarde-reseau.json'), JSON.stringify(s2));
+                const res = await pushAll(false);
+                assert.equal(res.files, 5); copyName = (await R.get('inat3', '&op=lan')).received[0].name;
+                const blobs = walk(path.join(rxRoot(), 'blobs')); assert.equal(blobs.length, 6, 'la base, le manifeste et 4 contenus (le doublon une seule fois)');
+                assert.ok(blobs.some(f => path.basename(f) === blobId(keyOf(), photo)), 'nom opaque = HMAC du contenu');
+                for (const f of [...walk(rxRoot()), ...walk(path.join(rxDir, 'sauvegardes-recues'))]) {
+                    assert.doesNotMatch(path.relative(rxDir, f), /Mémé|Germaine|Mariage|Valombre|secret|vide\.txt|\.jpg|\.mp4/i, 'nom en clair : ' + f);
+                    const b = fs.readFileSync(f);
+                    for (const needle of ['SECRETVALOMBRE', 'CONTENU-SECRET-MAZAUD', 'JPEGDATA-Germaine', 'Mémé Germaine', 'Mariage à Valombre', 'notes/secret.txt', 'SQLite format']) assert.ok(!b.includes(Buffer.from(needle)), `« ${needle} » en clair dans ${path.relative(rxDir, f)}`);
+                    assert.ok(!b.includes(big.subarray(777777, 777777 + 64)), 'contenu de la vidéo en clair');
                 }
-                const dir = path.join(rxDir, 'sauvegardes-recues', dev.id.replace(/[^a-f0-9]/g, '')); const zips = fs.readdirSync(dir).filter(f => /^lcnda-.*\.zip$/.test(f));
-                assert.equal(zips.length, 2, 'les 2 dernières seulement : ' + zips.join());
-                const z = fs.readFileSync(path.join(dir, zips[0])); assert.equal(z.readUInt32LE(0), 0x04034b50, 'un ZIP'); assert.equal(z.readUInt16LE(6) & 1, 1, 'chiffré');
-                assert.ok(!z.includes(Buffer.from('SECRETVALOMBRE')), 'illisible sans la clé de secours');
-                const st = await S.get('inat3', '&op=lan'); assert.equal(st.send.history.length, 3); assert.ok(st.send.last_ok); assert.equal(st.send.last_error, '');
-                const rl = await R.get('inat3', '&op=lan'); assert.ok(rl.received.length >= 1, JSON.stringify(rl.received)); assert.doesNotMatch(JSON.stringify(rl), /SECRETVALOMBRE/);
+                assert.doesNotMatch(JSON.stringify(await R.get('inat3', '&op=lan')), /SECRETVALOMBRE|Mémé|Mariage/);
+            });
+            await t('🖥️ revenir à une copie sur l’ordinateur qui a reçu : NOUVELLE généalogie, chaque fichier identique (vide, 5 Mo, accents, doublon) ; mauvaise clé : rien n’est fait', async () => {
+                const g0 = gens(rxDir);
+                const bad = await R.post('inat3_write', {op: 'lan_restore_start', source: 'local', device: dev.id, name: copyName, key: 'AAAA-BBBB-CCCC-DDDD-EEEE-FFFF'}); assert.equal(bad.status, 422); assert.match(bad.error, /Clé de secours incorrecte/);
+                assert.equal(gens(rxDir), g0, 'aucune généalogie créée');
+                const r = await restoreAll(R, {source: 'local', device: dev.id}, copyName, keyOf());
+                assert.equal(r.restored, 5); assert.equal(r.n_missing + r.n_damaged + r.n_skipped, 0, JSON.stringify(r));
+                assert.equal(gens(rxDir), g0 + 1); const gdir = path.join(rxDir, 'genealogies', r.gid); sameFiles(gdir);
+                assert.equal(personIn(path.join(gdir, 'genealogy.sqlite'), 'SECRETVALOMBRE'), 1, 'la base revenue');
+                assert.equal(personIn(path.join(rxDir, 'genealogy.sqlite'), 'LACOMBE'), 1, 'la généalogie ouverte n’a pas changé'); assert.equal(personIn(path.join(rxDir, 'genealogy.sqlite'), 'SECRETVALOMBRE'), 0);
+            });
+            await t('🖥️ un bloc abîmé là-bas : signalé et non remis (le reste revient) ; seules les nouveautés repartent', async () => {
+                const second = await pushAll(true); const h = (await S.get('inat3', '&op=lan')).send.history; // la base repart à chaque copie ; la vidéo, non
+                assert.equal(h[0].size, second.sent); assert.ok(second.sent < h[1].size - big.length / 2, `la vidéo ne repart pas : ${second.sent} / ${h[1].size}`); assert.equal(h[0].files, 5);
+                const vid = path.join(rxRoot(), 'blobs', blobId(keyOf(), big).slice(0, 2), blobId(keyOf(), big)); const orig = fs.readFileSync(vid);
+                const t2 = Buffer.from(orig); t2[3 * 1024 * 1024] ^= 0x55; fs.writeFileSync(vid, t2);
+                try {
+                    const r = await restoreAll(R, {source: 'local', device: dev.id}, copyName, keyOf());
+                    assert.equal(r.n_damaged, 1); assert.deepEqual(r.damaged, ['Mariage à Valombre.mp4']); assert.equal(r.restored, 4);
+                    assert.ok(!fs.existsSync(path.join(rxDir, 'genealogies', r.gid, 'media', 'Mariage à Valombre.mp4')), 'jamais un fichier faux');
+                } finally { fs.writeFileSync(vid, orig); }
+            });
+            await t('🖥️ revenir à une copie depuis l’ordinateur qui l’a envoyée (sa clé) ; 💾 copie sur clé USB puis retour « depuis un dossier »', async () => {
+                const r = await restoreAll(S, {source: 'remote'}, copyName, ''); assert.equal(r.restored, 5, JSON.stringify(r)); sameFiles(path.join(txDir, 'genealogies', r.gid));
+                const usb = path.join(tmp, 'CLE-USB'); fs.mkdirSync(usb);
+                let x = await R.post('inat3_write', {op: 'lan_rx_export', start: true, device: dev.id, name: copyName, dir: usb}); let n = 0;
+                while (x.status === 200 && !x.result.done && n++ < 100) x = await R.post('inat3_write', {op: 'lan_rx_export'});
+                assert.equal(x.status, 200, JSON.stringify(x)); assert.equal(x.result.done, true);
+                const bad = await R.post('inat3_write', {op: 'lan_rx_export', start: true, device: dev.id, name: copyName, dir: path.join(rxDir, 'sauvegardes-recues')}); assert.equal(bad.status, 422, 'jamais dans le dossier des copies reçues');
+                const l = await S.post('inat3_write', {op: 'lan_restore_list', source: 'folder', dir: usb}); assert.equal(l.status, 200, JSON.stringify(l)); assert.deepEqual(l.result.copies.map(c => c.name), [copyName]);
+                const u = await restoreAll(S, {source: 'folder', dir: usb}, copyName, keyOf()); assert.equal(u.restored, 5); sameFiles(path.join(txDir, 'genealogies', u.gid));
+                assert.equal((await S.post('inat3_write', {op: 'lan_restore_list', source: 'folder', dir: tmp})).status, 422, 'un dossier sans copie');
+            });
+            await t('🖥️ N copies gardées : un bloc encore utilisé par une copie gardée n’est jamais effacé', async () => {
+                assert.equal((await S.post('inat3_write', {op: 'lan_settings', keep: 2})).result.keep, 2);
+                const sid = blobId(keyOf(), MEDIA['notes/secret.txt']), sf = path.join(rxRoot(), 'blobs', sid.slice(0, 2), sid);
+                fs.rmSync(path.join(txDir, 'media', 'notes', 'secret.txt'));
+                await pushAll(true); // 3 copies faites → 2 gardées ; la 2e utilise encore le document retiré
+                const kept = () => fs.readdirSync(path.join(rxRoot(), 'copies')).filter(f => f.endsWith('.ids'));
+                assert.equal(kept().length, 2); assert.ok(fs.existsSync(sf), 'encore utilisé par une copie gardée');
+                const allIds = () => kept().flatMap(f => { const b = fs.readFileSync(path.join(rxRoot(), 'copies', f)); const o = []; for (let i = 0; i < b.length; i += 32) o.push(b.subarray(i, i + 32).toString('hex')); return o; });
+                for (const id of allIds()) assert.ok(fs.existsSync(path.join(rxRoot(), 'blobs', id.slice(0, 2), id)), 'bloc utilisé présent : ' + id);
+                await sleep(1100); await pushAll(true);
+                assert.equal(kept().length, 2); assert.ok(!fs.existsSync(sf), 'plus utilisé par aucune copie gardée : effacé');
+                for (const id of allIds()) assert.ok(fs.existsSync(path.join(rxRoot(), 'blobs', id.slice(0, 2), id)), 'bloc utilisé présent : ' + id);
+                const st = await S.get('inat3', '&op=lan'); assert.ok(st.send.history.length >= 4); assert.equal(st.send.last_error, '');
+            });
+            await t('🖥️ la place choisie là-bas est prise : message clair, rien n’est abîmé', async () => {
+                await R.post('inat3_write', {op: 'lan_receiver', quota_gb: 1});
+                const fake = path.join(rxDir, 'sauvegardes-recues', '0000000000000000'); fs.mkdirSync(fake, {recursive: true}); fs.writeFileSync(path.join(fake, 'usage.json'), JSON.stringify({bytes: 2 * 1024 ** 3}));
+                fs.writeFileSync(path.join(txDir, 'media', 'nouvelle.jpg'), crypto.randomBytes(5000));
+                let r = null, n = 0; do { r = await S.post('inat3_write', {op: 'lan_push', fresh: n === 0}); n++; } while (r.status === 200 && !r.result.done && n < 20);
+                assert.equal(r.status, 422, JSON.stringify(r)); assert.match(r.error, /plein.*1 Go/);
+                fs.rmSync(fake, {recursive: true}); await R.post('inat3_write', {op: 'lan_receiver', quota_gb: 50});
+                const ok = await pushAll(false); assert.equal(ok.done, true, 'reprend une fois la place libérée');
             });
             await t('🖥️ « Oublier cet ordinateur » se reprend (↶) ; réception recoupée : l’envoi le dit', async () => {
                 const f = await S.post('inat3_write', {op: 'lan_forget'}); assert.equal(f.result.target, null); assert.equal(f.result.prev, true);
@@ -352,7 +453,8 @@ const GED = ['0 HEAD', '1 CHAR UTF-8', '1 GEDC', '2 VERS 5.5.1', '0 @I1@ INDI', 
                 const u = await api('urgence'); assert.equal(u.people[0].name, 'Marcel LACOMBE'); assert.equal(u.people[0].none, true);
                 const g = u.people.find(x => x.name === 'Germaine DURAND'); assert.ok(g && !g.none && g.has.audio === 1); assert.ok(!u.people.some(x => /Lucie|Henri/.test(x.name)));
                 assert.equal((await api('urgence', {age: 90})).people.length, 1);
-                await open('urgence-memoire', '[data-i3-list] .i3-card'); const tx = await text(); assert.match(tx, /Marcel LACOMBE/); assert.match(tx, /Germaine DURAND/);
+                await open('urgence-memoire', '[data-i3-list] .i3-card'); assert.match(await text(), /Marcel LACOMBE/); assert.match(await text(), /Déjà commencé \(1\)/);
+                await p.locator('#workspace details.i3-more > summary').click(); await sleep(300); assert.match(await text(), /Germaine DURAND/);
             });
             await t('📝 ma vie : une réponse gardée toute seule (et relue), « 🖨 » et le texte proposés', async () => {
                 await open('ma-vie', '[data-i3-ans]');
@@ -400,8 +502,10 @@ const GED = ['0 HEAD', '1 CHAR UTF-8', '1 GEDC', '2 VERS 5.5.1', '0 @I1@ INDI', 
             await t('🖥️ Réglages → Sauvegarde vers un autre ordinateur : la page, réception coupée, une adresse d’Internet refusée', async () => {
                 await p.evaluate(() => window.LCNDA_EXT.maintenance.sauvegarde_reseau()); await p.waitForSelector('#workspace [data-i3-pair]', {timeout: 30000}); await sleep(500);
                 assert.equal(await p.$eval('#workspace input[name=i3-rx][value=off]', e => e.checked), true);
+                assert.ok(await p.$('#workspace [data-i3-restore] [data-i3-rfolder]'), '↩ Revenir à une copie, depuis un dossier');
+                assert.match(await text(), /Place prise par les copies reçues/);
                 assert.ok((await post('lan_pair_start', {host: '8.8.8.8:8080'})).error); assert.ok((await post('lan_pair_start', {host: 'exemple.org:80'})).error);
-                assert.ok(!outside.length, outside.join());
+                const out = outside.filter(u => !/tile\.openstreetmap|(commons|thumb|upload)\.wikimedia\.org/.test(u)); assert.ok(!out.length, out.join());
             });
             await t('📸 la page de visite sur le téléphone : photo floue signalée, vue sautée signalée, numéro qui avance', async () => {
                 const T0 = await p.evaluate(() => { const T = window.LCNDA_I18N ? s => window.LCNDA_I18N.t(s) : s => s; return {blurry: T('📸 Photo floue : reprends-la avant de tourner la page.'), skipped: T('Vue sautée ? {n} vue(s) manquent à partir de la vue {from}.')}; });
@@ -440,16 +544,17 @@ const GED = ['0 HEAD', '1 CHAR UTF-8', '1 GEDC', '2 VERS 5.5.1', '0 @I1@ INDI', 
             await t('consultation : rien n’est lu (« locked »), tout est refusé (423), aucun nom de proche âgé à l’écran, rien n’est envoyé', async () => {
                 const kin = await p.evaluate(() => window.LCNDA_APP.api('kiosk_enter', {}, {method: 'POST', body: {password: 'secret-1234'}}).then(() => true, e => e.message)); assert.equal(kin, true);
                 try {
-                    await p.goto(B.base); await p.waitForFunction(() => window.LCNDA_EXT?.i3 && window.LCNDA_EXT?.tresors?.open && document.body.classList.contains('is-kiosk'), null, {timeout: 60000});
+                    await p.goto(B.base, {timeout: 90000}); await p.waitForFunction(() => window.LCNDA_EXT?.i3 && window.LCNDA_EXT?.tresors?.open && document.body.classList.contains('is-kiosk'), null, {timeout: 60000});
                     const posted = []; const on = q => { if (q.method() === 'POST' && !/action=(save_settings|kiosk_exit|client_error|log_error)/.test(q.url())) posted.push(q.url()); }; p.on('request', on);
                     for (const op of ['urgence', 'stats', 'mavie', 'contest', 'lan', 'defi']) { const r = await api(op); assert.equal(r.locked, true, op); assert.doesNotMatch(JSON.stringify(r), /Marcel|matin de neige|Concours/, op); }
                     for (const [k, sel] of [['urgence-memoire', '.i3-page'], ['ma-vie', '.i3-page'], ['concours-cousins', '.i3-page'], ['guide-matricule', '[data-i3-box]']]) { await open(k, sel); await sleep(500); assert.doesNotMatch(await text(), /Marcel LACOMBE|matin de neige|Paul LACOMBE/, k); }
                     p.off('request', on); assert.deepEqual(posted, []);
                     const w = await p.evaluate(async () => { const r = await fetch('api.php?action=inat3_write', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF-Token': window.LCNDA_APP.state.csrf}, body: JSON.stringify({op: 'lan_receiver', on: true, csrf: window.LCNDA_APP.state.csrf})}); return r.status; });
                     assert.ok([403, 423].includes(w), String(w));
+                    for (const op of ['lan_restore_list', 'lan_restore_start', 'lan_rx_export', 'lan_push']) { const st = await p.evaluate(async op => (await fetch('api.php?action=inat3_write', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF-Token': window.LCNDA_APP.state.csrf}, body: JSON.stringify({op, source: 'local', csrf: window.LCNDA_APP.state.csrf})})).status, op); assert.ok([403, 423].includes(st), op + ' ' + st); }
                 } finally {
                     await p.evaluate(() => window.LCNDA_APP.api('kiosk_exit', {}, {method: 'POST', body: {password: 'secret-1234'}}).catch(() => null));
-                    await p.goto(B.base); await p.waitForFunction(() => window.LCNDA_EXT?.i3 && !document.body.classList.contains('is-kiosk'), null, {timeout: 60000});
+                    await p.goto(B.base, {timeout: 90000}); await p.waitForFunction(() => window.LCNDA_EXT?.i3 && !document.body.classList.contains('is-kiosk'), null, {timeout: 60000});
                 }
             });
             await t('aucune requête au-dehors', () => assert.deepEqual(outside.filter(u => !/tile\.openstreetmap|(commons|thumb|upload)\.wikimedia\.org/.test(u)), []));

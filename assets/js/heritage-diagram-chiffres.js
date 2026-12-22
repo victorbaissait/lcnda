@@ -302,12 +302,17 @@
         const left = Math.max(...tk.ticks.map(v => textW(fmt(v), fs * .85))) + 12, plotW = W - left - 6, plotH = clamp(num(o.height) || W * .42, 100, 1600), band = plotW / bars.length;
         const Y = v => plotH - (v - tk.lo) / (tk.hi - tk.lo || 1) * plotH;
         let svg = yAxis(tk, left, 0, plotW, plotH, fs), prevEnd = null;
-        bars.forEach((b, i) => { const x = left + band * i + band * .14, w = band * .72, isTot = !!b.type, col = color(b.color, isTot ? tot : b.v >= 0 ? up : down);
+        // 🎬 marche par marche (o.avance) : chaque hausse ou baisse grandit depuis le total d'avant, le total suit
+        const AX = ext.animeConstruit, av = AX?.av(o) ?? null, full = bars; let bars1 = bars, now = 0, lab1 = '';
+        if (av !== null) { bars1 = bars.map((b, i) => { const k = AX.prog(av, i, bars.length, .15); if (k > 0) { lab1 = b.label; now = b.a + (b.b - b.a) * k; } return {...b, k, b1: b.a + (b.b - b.a) * k}; }); AX.say(`${lab1 ? lab1 + ' · ' : ''}${i18n('total')} : ${fmt(now)}${u}`); }
+        bars1.forEach((b0, i) => { const b = av === null ? b0 : {...b0, b: b0.b1}; if (av !== null && b0.k <= 0) return;
+            const x = left + band * i + band * .14, w = band * .72, isTot = !!b.type, col = color(b.color, isTot ? tot : b.v >= 0 ? up : down);
             if (o.connectors !== false && prevEnd !== null) svg += `<line x1="${r2(x - band * .28)}" y1="${r2(Y(prevEnd))}" x2="${r2(x)}" y2="${r2(Y(prevEnd))}" stroke="currentColor" stroke-opacity=".45" stroke-dasharray="3 3"/>`;
             svg += `<rect x="${r2(x)}" y="${r2(Y(Math.max(b.a, b.b)))}" width="${r2(w)}" height="${r2(Math.max(1, Math.abs(Y(b.a) - Y(b.b))))}" fill="${col}" rx="2">${tip(`${b.label} : ${isTot ? fmt(b.b) : sgn(b.v)}${u}${isTot ? '' : ` → ${fmt(b.b)}`}`)}</rect>`;
-            if (o.values !== false && w > textW(fmt(b.v), fs * .75) * .8) { const txt = isTot || b.type === 'start' ? fmt(b.b) : sgn(b.v), above = isTot || b.v >= 0; svg += T(x + w / 2, above ? Y(Math.max(b.a, b.b)) - fs * .6 : Y(Math.min(b.a, b.b)) + fs * .65, txt, {size: fs * .78, anchor: 'middle', weight: isTot ? 700 : 500}); }
+            if (o.values !== false && w > textW(fmt(b.v), fs * .75) * .8 && (av === null || b0.k > .85)) { const txt = isTot || b.type === 'start' ? fmt(b.b) : sgn(b.v), above = isTot || b.v >= 0; svg += T(x + w / 2, above ? Y(Math.max(b.a, b.b)) - fs * .6 : Y(Math.min(b.a, b.b)) + fs * .65, txt, {size: fs * .78, anchor: 'middle', weight: isTot ? 700 : 500}); }
             prevEnd = b.b; });
-        const L = catLabels(bars.map(b => b.label), left, band, plotH, fs);
+        if (av !== null) { const yy = Y(now), xr = left + plotW; svg += `<line class="dga-now" x1="${r2(left)}" x2="${r2(xr)}" y1="${r2(yy)}" y2="${r2(yy)}" stroke="#dc2626" stroke-width="1.4"/>` + AX.cap(xr, clamp(yy - fs * .9, fs * .8, plotH - fs), `${fmt(now, 0)}${u}`, fs * 1.4, {fill: '#1d1d1f'}); }
+        const L = catLabels(full.map(b => b.label), left, band, plotH, fs);
         return {h: plotH + L.h, svg: svg + L.svg, legend: [{label: 'Hausse', color: up}, {label: 'Baisse', color: down}, {label: 'Total / sous-total', color: tot}]};
     }
 

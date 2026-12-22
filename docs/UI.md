@@ -1741,3 +1741,12 @@ Maquette : `docs/design/petits-outils.html`. Une fenêtre qui **rassemble** les 
 - **😂 Mèmes** (`ext.memes`) : police Anton (SIL OFL, `assets/fonts/anton/`, chargée par FontFace à l’ouverture) ou Impact seulement si installée (mesurée, jamais copiée) ; classique / légende / bulle ; ⤓ PNG / JPG, 💾 médias, 🎞, 📐. Jamais en consultation ni pour un invité ; aucun modèle célèbre.
 - **🔤 Outils texte** (`ext.textTools`) : comparer 2 à 8 textes avec le calcul de « ⚖️ Comparer les lectures » (`ext.txCompare.merge / majority / textOf`, 8 couleurs `COLORS`) et, à deux, `UI.versionsDiff` ; nettoyer, accents, majuscules, compter (`LCNDA_TEXT.wordCount`).
 - **Essai** : `node tests/test-petits-outils-a.js`.
+
+## 🔎 Chercher dans une liste à ranger : `UI.reorderSearch` (app-reorder-search.js, reorder-search.css)
+Toute fenêtre ou page où l’on range, montre ou masque une liste a la même recherche, dès **8 éléments**. Rien à écrire dans l’écran : elle se pose seule au-dessus des listes connues (`RULES`, en tête du fichier).
+- **Une nouvelle liste à ranger** : reprendre une forme connue (`.order-list > .order-row`, `.dashboard-reorder-list > li.dashboard-reorder-row`, `.dgs-plist > li`…), sinon ajouter une ligne à `RULES` (`root`, `row`, et s’il y en a `group` / `head` ou `flat`). À la main : `UI.reorderSearch(liste, {row, group, head, min})` → `.set({q, st})`, `.clear()`, `.active`. Refuser : `data-rs-off`. Un texte de plus à chercher sur une ligne : `data-rs-text`.
+- **Elle cache, c’est tout** (`data-rs-out`) : ne jamais lire ce qui est « visible » pour enregistrer un ordre ; lire toutes les lignes. ↑ ↓ rangent dans l’ordre complet ; glisser est en pause.
+- **États** (Tous / Affichés / Dans ⋯ / Masqués) : lus sur la ligne (choix segmenté, case, classe `is-hidden`…).
+- **Une seule barre de défilement** : la fenêtre (`dialog.rs-win`) ; pas de `max-height` + `overflow` sur la liste dedans.
+- **Noms de « Réorganiser cette barre »** : `data-bar-name="📍 Nom clair"` sur une place qui montre une valeur ou plusieurs boutons ; la clé gardée (`data-bar-item`) n’en dépend jamais.
+- **Essai** : `node tests/test-reorganiser-recherche.js`.

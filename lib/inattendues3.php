@@ -20,8 +20,6 @@ declare(strict_types=1);
  *    fe80::/10) — jamais un nom d'hôte, jamais une adresse publique, jamais une redirection suivie.
  */
 
-const I3_LAN_CHUNK = 4 * 1024 * 1024;          // un morceau envoyé
-const I3_LAN_MAX = 2 * 1024 * 1024 * 1024;      // une copie reçue, au plus
 const I3_CONTEST_MAX = 200 * 1024 * 1024;       // un fichier de cousin, au plus
 
 function i3_ro(): bool
@@ -307,7 +305,8 @@ function i3_json_write(string $f, array $d): void
 /** l'état de l'envoi : la cible appariée (une seule), la clé de secours (mot de passe du ZIP chiffré), les réglages */
 function i3_lan_state(): array
 {
-    $s = i3_json_read(i3_lan_path()) + ['target' => null, 'pending' => null, 'key' => '', 'keep' => 5, 'auto' => 'off', 'upload' => null, 'last_ok' => '', 'last_error' => '', 'history' => []];
+    $s = i3_json_read(i3_lan_path()) + ['target' => null, 'pending' => null, 'key' => '', 'keep' => 5, 'auto' => 'off', 'upload' => null, 'last_ok' => '', 'last_error' => '', 'history' => [], 'scope' => 'all'];
+    $s['scope'] = $s['scope'] === 'db' ? 'db' : 'all'; // « Tout (généalogie, photos, documents) » ou « La généalogie seule »
     $s['keep'] = max(1, min(30, (int) $s['keep'])); $s['auto'] = in_array($s['auto'], ['off', 'day', 'week'], true) ? $s['auto'] : 'off';
     return $s;
 }
@@ -323,7 +322,7 @@ function i3_lan_public(array $s): array
     $t = $s['target'];
     return ['target' => $t ? ['host' => $t['host'], 'port' => $t['port'], 'name' => $t['name'], 'paired_at' => $t['paired_at']] : null,
         'pending' => $s['pending'] ? ['code' => $s['pending']['code'], 'host' => $s['pending']['host'], 'port' => $s['pending']['port'], 'at' => $s['pending']['at']] : null,
-        'has_key' => $s['key'] !== '', 'keep' => $s['keep'], 'auto' => $s['auto'], 'last_ok' => $s['last_ok'], 'last_error' => $s['last_error'], 'history' => array_slice((array) $s['history'], 0, 10),
+        'has_key' => $s['key'] !== '', 'keep' => $s['keep'], 'scope' => $s['scope'], 'auto' => $s['auto'], 'last_ok' => $s['last_ok'], 'last_error' => $s['last_error'], 'history' => array_slice((array) $s['history'], 0, 10),
         'upload' => $s['upload'] ? ['name' => $s['upload']['name'], 'size' => $s['upload']['size'], 'sent' => $s['upload']['sent']] : null];
 }
 /** une requête HTTP vers l'autre ordinateur (adresse vérifiée, aucune redirection suivie, délai court) → [statut, en-têtes, corps] */
@@ -342,7 +341,7 @@ function i3_http(string $host, int $port, string $method, string $path, array $h
     foreach ($headers as $k => $v) { $lines[] = $k . ': ' . preg_replace('/[\r\n]+/', ' ', (string) $v); }
     fwrite($fp, implode("\r\n", $lines) . "\r\n\r\n");
     for ($o = 0, $n = strlen($body); $o < $n; $o += 65536) { if (@fwrite($fp, substr($body, $o, 65536)) === false) { break; } }
-    $raw = ''; while (!feof($fp)) { $c = fread($fp, 65536); if ($c === false || $c === '') { $meta = stream_get_meta_data($fp); if ($meta['timed_out']) { break; } if ($c === false) { break; } } $raw .= (string) $c; if (strlen($raw) > 4 * 1024 * 1024) { break; } }
+    $raw = ''; while (!feof($fp)) { $c = fread($fp, 65536); if ($c === false || $c === '') { $meta = stream_get_meta_data($fp); if ($meta['timed_out']) { break; } if ($c === false) { break; } } $raw .= (string) $c; if (strlen($raw) > 6 * 1024 * 1024) { break; } }
     fclose($fp);
     $pos = strpos($raw, "\r\n\r\n"); if ($pos === false) { throw new RuntimeException('Réponse illisible de l’autre ordinateur.'); }
     $head = explode("\r\n", substr($raw, 0, $pos)); $bodyOut = substr($raw, $pos + 4);
@@ -388,104 +387,18 @@ function i3_lan_pair_poll(): array
     i3_json_write(i3_lan_path(), $s);
     return ['state' => $state] + i3_lan_public($s) + ($state === 'accepte' ? ['key' => $s['key']] : []);
 }
-/** ③ un pas d'envoi (≈ 15 s au plus) : fabrique la copie chiffrée si besoin, demande où l'autre en est, envoie la suite — on rappelle jusqu'à done */
-function i3_lan_push(bool $fresh): array
-{
-    @set_time_limit(120);
-    $s = i3_lan_state(); $t = $s['target'];
-    if (!$t) { throw new LcndaBadInput(i18n_t('Aucun ordinateur apparié : commence par « Relier un ordinateur ».')); }
-    if ($s['key'] === '') { $s['key'] = i3_lan_newkey(); }
-    $dir = i3_lan_dir(); if (!is_dir($dir)) { @mkdir($dir, 0700, true); }
-    $u = $s['upload'];
-    if ($fresh || !$u || !is_file($dir . '/' . $u['name'])) {
-        if ($u && is_file($dir . '/' . $u['name'])) { @unlink($dir . '/' . $u['name']); }
-        if (!function_exists('backup_protected_db_zip')) { require_once __DIR__ . '/backup.php'; }
-        $name = 'lcnda-' . date('Ymd-His') . '-' . bin2hex(random_bytes(2)) . '.zip';
-        backup_protected_db_zip(DB_PATH, $dir . '/' . $name, $s['key']); // 🔒 AES-256 avec la clé de secours : l'autre ordinateur ne peut pas la lire
-        $u = ['name' => $name, 'size' => (int) filesize($dir . '/' . $name), 'sha' => hash_file('sha256', $dir . '/' . $name), 'sent' => 0, 'at' => date('c')];
-        $s['upload'] = $u; i3_json_write(i3_lan_path(), $s);
-    }
-    $file = $dir . '/' . $u['name']; $q = static fn(array $x): string => '/sauvegarde-recue.php?' . http_build_query($x);
-    $fail = static function (string $msg) use (&$s): never { $s['last_error'] = $msg; i3_json_write(i3_lan_path(), $s); throw new LcndaBadInput($msg); };
-    try {
-        [$st, , $body] = i3_http($t['host'], (int) $t['port'], 'GET', $q(['action' => 'state', 'name' => $u['name']]), i3_lan_auth($t));
-        $j = json_decode($body, true) ?: [];
-        if ($st === 401 || $st === 403) { $fail($st === 403 && !empty($j['off']) ? i18n_t('L’autre ordinateur ne reçoit pas les sauvegardes : coche « Recevoir les sauvegardes » sur lui.') : i18n_t('L’autre ordinateur ne reconnaît plus celui-ci : relie-les de nouveau.')); }
-        if ($st !== 200) { $fail(i18n_t('L’autre ordinateur refuse ({code}).', ['code' => (string) $st])); }
-        $off = (int) ($j['size'] ?? 0); if ($off > $u['size']) { $off = 0; }
-        $t0 = microtime(true); $fh = fopen($file, 'rb');
-        try {
-            while ($off < $u['size'] && microtime(true) - $t0 < 15) {
-                fseek($fh, $off); $chunk = (string) fread($fh, I3_LAN_CHUNK);
-                [$st, , $body] = i3_http($t['host'], (int) $t['port'], 'POST', $q(['action' => 'put', 'name' => $u['name'], 'offset' => $off]), i3_lan_auth($t) + ['Content-Type' => 'application/octet-stream'], $chunk, 60);
-                $j = json_decode($body, true) ?: [];
-                if ($st === 409 && isset($j['size'])) { $off = (int) $j['size']; continue; } // reprise : l'autre a déjà ce morceau
-                if ($st !== 200) { $fail(i18n_t('Envoi interrompu ({code}) : il reprendra là où il s’est arrêté.', ['code' => (string) $st])); }
-                $off = (int) ($j['size'] ?? ($off + strlen($chunk)));
-            }
-        } finally { fclose($fh); }
-        $s['upload']['sent'] = $off; $done = false;
-        if ($off >= $u['size']) {
-            [$st, , $body] = i3_http($t['host'], (int) $t['port'], 'POST', $q(['action' => 'done', 'name' => $u['name'], 'sha' => $u['sha'], 'keep' => $s['keep']]), i3_lan_auth($t), '', 120);
-            $j = json_decode($body, true) ?: [];
-            if ($st !== 200) { $s['upload'] = null; @unlink($file); $fail(i18n_t('L’autre ordinateur a refusé la copie (vérification) : elle sera refaite.')); }
-            $done = true; $s['last_ok'] = date('c'); $s['last_error'] = '';
-            array_unshift($s['history'], ['name' => $u['name'], 'size' => $u['size'], 'at' => date('c'), 'kept' => (int) ($j['kept'] ?? 0)]); $s['history'] = array_slice($s['history'], 0, 20);
-            @unlink($file); $s['upload'] = null;
-        }
-        i3_json_write(i3_lan_path(), $s);
-        return ['done' => $done, 'sent' => $done ? $u['size'] : $off, 'size' => $u['size']] + i3_lan_public($s);
-    } catch (LcndaBadInput $e) { throw $e; }
-    catch (Throwable $e) { $s['last_error'] = $e->getMessage(); i3_json_write(i3_lan_path(), $s); throw new LcndaBadInput(i18n_t($e->getMessage()) . ' ' . i18n_t('L’envoi reprendra là où il s’est arrêté.')); }
-}
+/** ③ un pas d'envoi : lib/sauvegarde_reseau.php (tout chiffré ici, fichier par fichier, seulement les nouveaux) */
+function i3_lan_push(bool $fresh): array { require_once __DIR__ . '/sauvegarde_reseau.php'; return sr_push($fresh); }
 /** l'ordinateur qui reçoit : coupé au départ ; ce qu'il garde */
 function i3_rx_state(): array
 {
-    $s = i3_json_read(i3_rx_path()) + ['on' => false, 'keep' => 5];
-    $s['on'] = (bool) $s['on']; $s['keep'] = max(1, min(30, (int) $s['keep']));
+    $s = i3_json_read(i3_rx_path()) + ['on' => false, 'keep' => 5, 'quota_gb' => 50];
+    $s['on'] = (bool) $s['on']; $s['keep'] = max(1, min(30, (int) $s['keep'])); $s['quota_gb'] = max(1, min(10000, (int) $s['quota_gb']));
     return $s;
 }
-function i3_rx_list(): array
-{
-    $out = [];
-    foreach (glob(i3_rx_dir() . '/*/lcnda-*.zip') ?: [] as $f) { $out[] = ['device' => basename(dirname($f)), 'name' => basename($f), 'size' => (int) filesize($f), 'at' => date('c', (int) filemtime($f))]; }
-    usort($out, static fn($a, $b) => strcmp($b['name'], $a['name']));
-    return $out;
-}
+function i3_rx_list(): array { require_once __DIR__ . '/sauvegarde_reseau.php'; return sr_rx_list(); }
 /** la page « sauvegarde-recue.php » : seulement un appareil de la sorte « sauvegarde », accepté sur CET ordinateur, et réception cochée */
-function i3_rx_main(): never
-{
-    $d = function_exists('lan_device') ? lan_device() : null;
-    $rx = i3_rx_state();
-    if (!$d || !empty($d['forged']) || ($d['kind'] ?? '') !== 'sauvegarde') { json_response(['error' => 'Refusé.'], 403); }
-    if (!$rx['on']) { json_response(['error' => 'Réception des sauvegardes coupée sur cet ordinateur.', 'off' => true], 403); }
-    $dev = preg_replace('/[^a-f0-9]/', '', (string) $d['id']); $dir = i3_rx_dir() . '/' . $dev;
-    $name = (string) ($_GET['name'] ?? ''); $action = (string) ($_GET['action'] ?? ''); $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
-    if (!preg_match('/^lcnda-\d{8}-\d{6}-[a-f0-9]{4}\.zip$/', $name)) { json_response(['error' => 'Nom refusé.'], 422); }
-    $part = $dir . '/.' . $name . '.part';
-    if ($action === 'state' && $method === 'GET') { json_response(['size' => is_file($dir . '/' . $name) ? -1 : (is_file($part) ? (int) filesize($part) : 0)]); }
-    if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) { json_response(['error' => 'Dossier impossible à créer.'], 500); }
-    if ($action === 'put' && $method === 'POST') {
-        $have = is_file($part) ? (int) filesize($part) : 0; $off = (int) ($_GET['offset'] ?? -1);
-        if ($off !== $have) { json_response(['size' => $have], 409); }
-        $in = fopen('php://input', 'rb'); $out = fopen($part, 'ab'); $n = 0;
-        while (!feof($in)) { $c = fread($in, 65536); if ($c === false || $c === '') { break; } $n += strlen($c); if ($have + $n > I3_LAN_MAX || $n > I3_LAN_CHUNK + 1024) { fclose($out); fclose($in); json_response(['error' => 'Trop gros.'], 413); } fwrite($out, $c); }
-        fclose($out); fclose($in); clearstatcache(true, $part);
-        json_response(['size' => (int) filesize($part)]);
-    }
-    if ($action === 'done' && $method === 'POST') {
-        if (!is_file($part) || !hash_equals((string) ($_GET['sha'] ?? ''), (string) hash_file('sha256', $part))) { @unlink($part); json_response(['error' => 'Copie abîmée : elle sera renvoyée.'], 422); }
-        $zip = new ZipArchive(); $okZip = $zip->open($part) === true; if ($okZip) { $zip->close(); }
-        if (!$okZip) { @unlink($part); json_response(['error' => 'Ce n’est pas une sauvegarde.'], 422); }
-        rename($part, $dir . '/' . $name);
-        $keep = max(1, min($rx['keep'], (int) ($_GET['keep'] ?? $rx['keep'])));
-        $mine = glob($dir . '/lcnda-*.zip') ?: []; rsort($mine);
-        foreach (array_slice($mine, $keep) as $old) { @unlink($old); }
-        if (function_exists('access_log_add')) { try { access_log_add(null, 'backup', '', null, $name, i18n_t('Sauvegarde reçue de {name}', ['name' => (string) ($d['name'] ?? '?')])); } catch (Throwable $_) {} }
-        json_response(['ok' => true, 'kept' => min(count($mine), $keep)]);
-    }
-    json_response(['error' => 'Demande inconnue.'], 400);
-}
+function i3_rx_main(): never { require_once __DIR__ . '/sauvegarde_reseau.php'; sr_rx_main(); }
 
 /* ═════════ les routes ═════════ */
 function i3_get(PDO $pdo, array $q): array
@@ -499,9 +412,16 @@ function i3_get(PDO $pdo, array $q): array
         'defi' => ['unsourced' => i3_unsourced($pdo)],
         'mavie' => ['doc' => i3_doc_get($pdo, 'mavie')],
         'contest' => i3_contest_get($pdo),
-        'lan' => ['send' => i3_lan_public(i3_lan_state()), 'receive' => i3_rx_state(), 'received' => i3_rx_list()],
+        'lan' => i3_lan_get(),
         default => throw new LcndaBadInput(i18n_t('Demande inconnue.')),
     };
+}
+function i3_lan_get(): array
+{
+    require_once __DIR__ . '/sauvegarde_reseau.php';
+    $rx = i3_rx_state(); $job = i3_json_read(sr_restore_path()); $ex = i3_json_read(sr_export_path());
+    return ['send' => i3_lan_public(i3_lan_state()), 'estimate' => sr_estimate(), 'receive' => $rx + ['used' => sr_rx_used()], 'received' => i3_rx_list(),
+        'restore' => $job ? sr_restore_public($job, false) + ['src' => $job['src'], 'name' => $job['name']] : null, 'export' => $ex ? ['name' => $ex['name'], 'i' => $ex['i'], 'n' => $ex['n'], 'dest' => $ex['dest']] : null];
 }
 function i3_write(PDO $pdo, array $d): array
 {
@@ -549,15 +469,22 @@ function i3_write(PDO $pdo, array $d): array
         case 'lan_key': // la clé de secours, montrée seulement sur cet ordinateur, à la demande (pour l'imprimer)
             $s = i3_lan_state(); if ($s['key'] === '') { $s['key'] = i3_lan_newkey(); i3_json_write(i3_lan_path(), $s); } return ['key' => $s['key']];
         case 'lan_settings':
-            $s = i3_lan_state(); if (isset($d['keep'])) { $s['keep'] = max(1, min(30, (int) $d['keep'])); } if (isset($d['auto'])) { $s['auto'] = in_array($d['auto'], ['off', 'day', 'week'], true) ? $d['auto'] : 'off'; }
+            $s = i3_lan_state(); if (isset($d['keep'])) { $s['keep'] = max(1, min(30, (int) $d['keep'])); } if (isset($d['scope'])) { $s['scope'] = $d['scope'] === 'db' ? 'db' : 'all'; } if (isset($d['auto'])) { $s['auto'] = in_array($d['auto'], ['off', 'day', 'week'], true) ? $d['auto'] : 'off'; }
             i3_json_write(i3_lan_path(), $s); return i3_lan_public($s);
         case 'lan_forget':
             $s = i3_lan_state(); $prev = $s['target']; $s['forgotten'] = $prev; $s['target'] = null; $s['pending'] = null; i3_json_write(i3_lan_path(), $s); return ['prev' => $prev ? true : false] + i3_lan_public($s);
         case 'lan_unforget': // ↶ Annuler « Oublier cet ordinateur »
             $s = i3_lan_state(); if (!empty($s['forgotten']) && !$s['target']) { $s['target'] = $s['forgotten']; } $s['forgotten'] = null; i3_json_write(i3_lan_path(), $s); return i3_lan_public($s);
         case 'lan_receiver':
-            $r = i3_rx_state(); $prev = $r; if (array_key_exists('on', $d)) { $r['on'] = (bool) $d['on']; } if (isset($d['keep'])) { $r['keep'] = max(1, min(30, (int) $d['keep'])); }
+            $r = i3_rx_state(); $prev = $r; if (array_key_exists('on', $d)) { $r['on'] = (bool) $d['on']; } if (isset($d['keep'])) { $r['keep'] = max(1, min(30, (int) $d['keep'])); } if (isset($d['quota_gb'])) { $r['quota_gb'] = max(1, min(10000, (int) $d['quota_gb'])); }
             i3_json_write(i3_rx_path(), $r); return ['receive' => $r, 'prev' => $prev];
+        // ↩ revenir à une copie (dans une NOUVELLE généalogie) · 💾 copier une copie reçue vers un dossier (clé USB) : lib/sauvegarde_reseau.php
+        case 'lan_restore_list': require_once __DIR__ . '/sauvegarde_reseau.php'; return sr_restore_list($d);
+        case 'lan_restore_start': require_once __DIR__ . '/sauvegarde_reseau.php'; return sr_restore_start($d);
+        case 'lan_restore_step': require_once __DIR__ . '/sauvegarde_reseau.php'; return sr_restore_step($d);
+        case 'lan_restore_cancel': require_once __DIR__ . '/sauvegarde_reseau.php'; @unlink(sr_restore_path()); return ['ok' => true];
+        case 'lan_rx_export': require_once __DIR__ . '/sauvegarde_reseau.php'; return sr_export_step($d);
+        case 'lan_rx_export_cancel': require_once __DIR__ . '/sauvegarde_reseau.php'; @unlink(sr_export_path()); return ['ok' => true];
         default: throw new LcndaBadInput(i18n_t('Demande inconnue.'));
     }
 }

@@ -395,14 +395,14 @@
     /* ── 🗺️ carte vectorielle (heritage-vector-map.js) : le curseur du temps joue de A à B ; une image par « état » de la carte (gardée) ── */
     const inlineCache = new Map();
     /** les images « media/… » d'un SVG, mises dedans (un SVG chargé comme image ne va rien chercher dehors) */
-    async function inlineSvg(svg) {
+    async function inlineSvg(svg, {fonts = true} = {}) {
         const refs = [...new Set([...String(svg).matchAll(/href="((?:media\/|api\.php\?)[^"]+)"/g)].map(m => m[1]))]; // les images de la base, les tuiles hors ligne
         for (const r of refs) {
             if (!inlineCache.has(r)) inlineCache.set(r, (async () => { try { const b = await (await fetch(r.replace(/&amp;/g, '&'))).blob(); return await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result)); fr.onerror = () => ok(''); fr.readAsDataURL(b); }); } catch (_) { return ''; } })());
             const d = await inlineCache.get(r); if (/^data:image\//.test(d)) svg = svg.split(`href="${r}"`).join(`href="${d}"`);
         }
         // 🔤 une police embarquée (Très lisible, OpenDyslexic) mise dans le SVG : une image SVG ne voit pas les polices de la page
-        if (root.LCNDA_FONTS?.embedSvg) svg = await root.LCNDA_FONTS.embedSvg(svg);
+        if (fonts && root.LCNDA_FONTS?.embedSvg) svg = await root.LCNDA_FONTS.embedSvg(svg);
         return svg;
     }
     /** un SVG (texte) → {img, w, h} à la bonne taille : environ 2 fois la largeur du film, pour que la caméra reste nette */
@@ -1184,6 +1184,6 @@
         });
     }
 
-    ext.animRender = {sceneParamsOf, normParam, basemap, merc, makeCanvas, XT, elementsOf, LAYER_EL, drawTextLayer, drawShapeLayer, videoTime, kindElements, svgBoxes, dgElsSig, EL_SVG, POS9, animParamsOf, paramAt, paramValue, paramValues, diagramSvgAt, mapYears, houseAt, epochLabel, epochYear, FORMATS, sizeOf, scenesAt, totalDur, durOf, yearAt, makeWarp, camAt, camRect, prepare, drawFrame, autoCaptions, raceData, pyramidData, lineData, fanData, easing, loadPeople, indexPeople, PALETTE, FONT, range, subProject, clearCache: (all = true) => { cache.clear(); subCache.clear(); if (all) { people = null; bgCache.clear(); tileCache.clear(); } }};
+    ext.animRender = {inlineSvg, sceneParamsOf, normParam, basemap, merc, makeCanvas, XT, elementsOf, LAYER_EL, drawTextLayer, drawShapeLayer, videoTime, kindElements, svgBoxes, dgElsSig, EL_SVG, POS9, animParamsOf, paramAt, paramValue, paramValues, diagramSvgAt, mapYears, houseAt, epochLabel, epochYear, FORMATS, sizeOf, scenesAt, totalDur, durOf, yearAt, makeWarp, camAt, camRect, prepare, drawFrame, autoCaptions, raceData, pyramidData, lineData, fanData, easing, loadPeople, indexPeople, PALETTE, FONT, range, subProject, clearCache: (all = true) => { cache.clear(); subCache.clear(); if (all) { people = null; bgCache.clear(); tileCache.clear(); } }};
     if (typeof module === 'object' && module.exports) module.exports = ext.animRender;
 })();

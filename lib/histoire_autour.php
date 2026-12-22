@@ -107,7 +107,8 @@ function ha_life(PDO $pdo, int $id): array
     $pick = static function (array $tags) use ($events): ?int { foreach ($tags as $t) { foreach ($events as $e) { if ($e['tag'] === $t && $e['year'] !== null) { return $e['year']; } } } return null; };
     $text = mb_substr(implode("\n", array_filter(array_map('trim', $texts))), 0, 30000);
     return ['ok' => true, 'person' => ['id' => $id, 'first' => trim((string) ($p['first_name'] ?? '')), 'last' => trim((string) ($p['last_name'] ?? '')), 'gender' => (string) ($p['gender'] ?? 'unknown'),
-            'kind' => (string) ($p['kind'] ?? ''), 'birth' => $pick(['BIRT', 'BAPM', 'CHR']), 'death' => $pick(['DEAT', 'BURI', 'CREM'])],
+            'kind' => (string) ($p['kind'] ?? ''), 'birth' => $pick(['BIRT', 'BAPM', 'CHR']), 'death' => $pick(['DEAT', 'BURI', 'CREM']),
+            'living_status' => (string) ($p['living_status'] ?? ''), 'is_private' => (int) !empty($p['is_private'])], // pour ne rien montrer autour d'une personne vivante ou confidentielle
         'events' => $events, 'places' => array_values(array_map(static function ($pl) { $ys = $pl['years']; $pl['from'] = $ys ? min($ys) : null; $pl['to'] = $ys ? max($ys) : null; unset($pl['years']); return $pl; }, $places)),
         'jobs' => $jobs, 'text' => $text];
 }

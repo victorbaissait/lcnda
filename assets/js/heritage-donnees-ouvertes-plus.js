@@ -236,7 +236,7 @@
         if (kind === 'tempetes') {
             const D = await rowsOf('tempetes'); if (!D.rows.length) return '';
             const list = C.stormsFor(D.rows, [{lat, lon, name, cc: 'FR'}], 1500, C.NOW, radius()).filter(x => x.near);
-            return list.length ? row('🌪️', T('{n} grandes tempêtes sont passées près d’ici depuis 1500.', {n: nf(list.length)}), `${link('https://www.wikidata.org/wiki/Q81054', 'Wikidata')} (CC0)`, more(`<ul class="hist-ul dop-ul">${list.map(stormLi).join('')}</ul>`, list.length)) : '';
+            return list.length ? row('🌪️', list.length === 1 ? T('Une grande tempête est passée près d’ici depuis 1500.') : T('{n} grandes tempêtes sont passées près d’ici depuis 1500.', {n: nf(list.length)}), `${link('https://www.wikidata.org/wiki/Q81054', 'Wikidata')} (CC0)`, more(`<ul class="hist-ul dop-ul">${list.map(stormLi).join('')}</ul>`, list.length)) : '';
         }
         if (kind === 'trains') return railHtml(await railNear(lat, lon), name);
         return '';

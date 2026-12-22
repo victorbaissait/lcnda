@@ -27,5 +27,5 @@
 :root[data-theme="dark"] .dop-bar { stroke: #ddd; }
 :root[data-theme="dark"] .dop-mark { stroke: #ff8a70; }
 html[data-theme="dark"] .dop-book, html[data-theme="dark"] .dop-radio, html[data-theme="dark"] .dop-frise-box, html[data-theme="dark"] .dop-radios { border-color: #ddd; }
-@media (max-width: 600px) { .dop-ul { padding-left: 18px; } .dop-filters label { flex-basis: 100%; } }
+@media (max-width: 600px) { .dop-ul { padding-left: 18px; } .dop-filters label { flex-basis: 100%; } .dop-life { padding-inline: 8px; } }
 @media print { .dop-more:not([open]) { display: none; } .dop-audio { display: none; } }

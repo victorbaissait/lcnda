@@ -206,16 +206,19 @@
         for (let k = 0; k < Math.round(W * H / 2600); k++) svg += `<circle cx="${r1(r() * W)}" cy="${r1(r() * H)}" r="${r1(.3 + r() * .9)}" fill="#ffffff" fill-opacity="${r1(.2 + r() * .6)}"/>`;
         const groups = [...fam.entries()].sort((a, b) => b[1].length - a[1].length).slice(0, 24), n = groups.length, cols = Math.max(1, Math.round(Math.sqrt(n * W / H))), rows = Math.ceil(n / cols), cw = W / cols, ch = H / rows;
         const showNames = o.names === 'all' || (o.names !== 'none' && groups.reduce((s, g) => s + g[1].length, 0) <= 60);
+        // 🎬 les étoiles s'allument dans l'ordre des naissances (o.avance ; sans année : à la fin), un trait suit ses deux étoiles
+        const AX = ext.animeConstruit, av = AX?.av(o) ?? null, ord = new Map(); if (av !== null) { const all = groups.flatMap(g => g[1].slice(0, 40)), key = s => (Number.isFinite(s.born) ? s.born : Infinity); all.sort((a, b) => (key(a) === key(b) ? a.i - b.i : key(a) - key(b))).forEach((s, i) => ord.set(s, i)); const lit = all[clamp(Math.ceil(av * all.length) - 1, 0, all.length - 1)]; AX.say(Number.isFinite(lit.born) ? String(lit.born) : i18n('sans date')); }
+        const ks = s => (av === null ? 1 : AX.prog(av, ord.get(s), ord.size + 2, 2));
         const sparkle = (x, y, s) => `M${r1(x)},${r1(y - s)} Q${r1(x)},${r1(y)} ${r1(x + s)},${r1(y)} Q${r1(x)},${r1(y)} ${r1(x)},${r1(y + s)} Q${r1(x)},${r1(y)} ${r1(x - s)},${r1(y)} Q${r1(x)},${r1(y)} ${r1(x)},${r1(y - s)}Z`;
         groups.forEach(([f, stars], gi) => { const col = gi % cols, row = Math.floor(gi / cols), cx = (col + .5) * cw + (r() - .5) * cw * .15, cy = (row + .5) * ch + (r() - .5) * ch * .12, rad = Math.min(cw, ch) * .36;
             const P = stars.slice(0, 40).map((s, k) => { const a = k * 2.399 + r() * .8, d = rad * Math.sqrt((k + .6) / Math.max(1, Math.min(40, stars.length))) * (.75 + r() * .3); return [clamp(cx + Math.cos(a) * d, 8, W - 8), clamp(cy + Math.sin(a) * d, 8, H - 8)]; });
             svg += `<g data-l17t-const="${gi}">${tip(`${f} : ${stars.length}`)}`;
-            mstEdges(P).forEach(([a, b]) => { svg += `<line x1="${r1(P[a][0])}" y1="${r1(P[a][1])}" x2="${r1(P[b][0])}" y2="${r1(P[b][1])}" stroke="${lineC}" stroke-opacity=".55" stroke-width="1"/>`; });
-            P.forEach(([x, y], k) => { const s = stars[k], sz = clamp(fs * (.25 + s.mag * .13), 2, 12);
+            mstEdges(P).forEach(([a, b]) => { const kl = av === null ? 1 : AX.prog(av, Math.max(ord.get(stars[a]), ord.get(stars[b])) + 2, ord.size + 2, 2); if (kl <= 0) return; svg += `<line${kl < 1 ? AX.dash(kl) : ''} x1="${r1(P[a][0])}" y1="${r1(P[a][1])}" x2="${r1(P[b][0])}" y2="${r1(P[b][1])}" stroke="${lineC}" stroke-opacity=".55" stroke-width="1"/>`; });
+            P.forEach(([x, y], k) => { const s = stars[k], sz = clamp(fs * (.25 + s.mag * .13), 2, 12), at0 = svg.length; if (ks(s) <= 0) return;
                 svg += `<g>${tip(`${s.name}${Number.isFinite(s.born) ? ' (' + s.born + ')' : ''}`)}<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(sz * 1.6)}" fill="${starC}" fill-opacity=".12"/><path d="${sparkle(x, y, sz)}" fill="${starC}"/></g>`;
-                if (showNames) svg += T(x, y + sz + fs * .55, cut(s.name, cw * .45, fs * .55), {size: fs * .55, fill: '#c9d6f2'}); });
-            const top = Math.min(...P.map(p => p[1]));
-            svg += T(cx, Math.max(fs * .8, top - fs * .9), cut(f, cw * .9, fs * .9), {size: fs * .9, weight: 700, fill: '#e8eefc', italic: true, extra: ' letter-spacing="2"'}) + '</g>'; });
+                if (showNames) svg += T(x, y + sz + fs * .55, cut(s.name, cw * .45, fs * .55), {size: fs * .55, fill: '#c9d6f2'}); if (av !== null) svg = svg.slice(0, at0) + AX.pop(ks(s), x, y, svg.slice(at0)); });
+            const top = Math.min(...P.map(p => p[1])), kn = av === null ? 1 : Math.max(...stars.slice(0, 40).map(ks));
+            if (kn > 0) svg += T(cx, Math.max(fs * .8, top - fs * .9), cut(f, cw * .9, fs * .9), {size: fs * .9, weight: 700, fill: '#e8eefc', italic: true, extra: ' letter-spacing="2"' + (kn < 1 ? ` opacity="${r1(kn)}"` : '')}); svg += '</g>'; });
         if (o.banner) svg += T(W / 2, H - fs * 1.1, cut(str(o.banner, 80), W * .9, fs * 1.1), {size: fs * 1.1, weight: 800, fill: starC, extra: ' letter-spacing="3"'});
         return {h: H, svg, legend: [], desc: i18n('Constellation des ancêtres : {n} familles, {m} étoiles.', {n: groups.length, m: groups.reduce((s, g) => s + g[1].length, 0)})};
     }
@@ -274,23 +277,30 @@
         const wood = color(o.ringColor, '#d9b27c'), evc = color(o.eventColor, '#8b3a1a'), rn = rnd('cernes' + b);
         const noise = Array.from({length: 5}, () => [rn() * 6.28, .004 + rn() * .008]);
         const ring = (rad) => { let p = ''; for (let a = 0; a <= 64; a++) { const t = a / 64 * Math.PI * 2, f = 1 + noise.reduce((s, [ph, am], j) => s + am * Math.sin(t * (j + 2) + ph), 0); p += `${a ? 'L' : 'M'}${r1(cx + Math.cos(t) * rad * f)},${r1(S / 2 + Math.sin(t) * rad * f)}`; } return p + 'Z'; };
-        let svg = `<path d="${ring(Rr + fs * .35)}" fill="#6b4424" stroke="${INK}" stroke-width="1.4"/>`, rad = Rr;
-        for (let k = N; k >= 0; k--) { svg += `<path d="${ring(rad)}" fill="${per[k] ? mix(evc, wood, .45) : mix(wood, '#ffffff', (k % 2) * .18)}" stroke="${per[k] ? evc : mix(wood, INK, .35)}" stroke-width="${per[k] ? 1.4 : .5}"/>`; rad -= thick[k] * k0; }
+        // 🎬 l'année lue (o.__an) : l'arbre grossit, un anneau par année ; chaque cerne est tout de suite à sa taille
+        const AX = ext.animeConstruit, Y1 = AX?.an(o) ?? null, K1 = Y1 === null ? N : clamp(Y1 - b, 0, N), kEnd = Math.ceil(K1 - 1e-6), seen = e => Y1 === null || e.k <= K1 + 1e-6;
+        const grown = Y1 === null ? 0 : thick.slice(kEnd + 1).reduce((a, c) => a + c, 0) * k0 + (1 - (kEnd ? K1 - (kEnd - 1) : 1)) * thick[kEnd] * k0;
+        if (Y1 !== null) AX.say(`${Math.floor(Y1 + 1e-6)} · ${i18n('{n} ans', {n: Math.floor(K1 + 1e-6)})}`);
+        let svg = `<path d="${ring(Rr + fs * .35 - grown)}" fill="#6b4424" stroke="${INK}" stroke-width="1.4"/>`, rad = Rr;
+        for (let k = N; k >= 0; k--) { if (k > kEnd) { rad -= thick[k] * k0; continue; } if (Y1 !== null && k === kEnd) { svg += `<path d="${ring(Rr - grown)}" fill="${per[k] ? mix(evc, wood, .45) : mix(wood, '#ffffff', (k % 2) * .18)}" stroke="${per[k] ? evc : mix(wood, INK, .35)}" stroke-width="${per[k] ? 1.4 : .5}"/>`; rad -= thick[k] * k0; continue; } svg += `<path d="${ring(rad)}" fill="${per[k] ? mix(evc, wood, .45) : mix(wood, '#ffffff', (k % 2) * .18)}" stroke="${per[k] ? evc : mix(wood, INK, .35)}" stroke-width="${per[k] ? 1.4 : .5}"/>`; rad -= thick[k] * k0; }
         svg += `<circle cx="${r1(cx)}" cy="${r1(S / 2)}" r="${r1(Math.max(2, fs * .25))}" fill="${evc}"/>`;
         // les moments : un trait depuis leur cerne, le texte en dessous
         const radAt = k => { let rr = fs * .3; for (let j = 0; j <= k; j++) rr += thick[j] * k0; return rr; };
         const shown = labs.sort((a, c) => a.k - c.k).slice(0, clamp(Math.round(n0(o.maxLabels, 14)), 0, 40));
-        shown.forEach((e, j) => { const t = -Math.PI / 2 + (j + .5) / Math.max(1, shown.length) * Math.PI * 2, rr = radAt(e.k) - thick[e.k] * k0 / 2, px = cx + Math.cos(t) * rr, py = S / 2 + Math.sin(t) * rr;
+        if (Y1 !== null) svg += AX.cap(fs * .3, fs * 1.2, i18n('{n} ans', {n: Math.floor(K1 + 1e-6)}), fs * 1.6, {anchor: 'start', fill: INK});
+        shown.forEach((e, j) => { if (!seen(e)) return; const t = -Math.PI / 2 + (j + .5) / Math.max(1, shown.length) * Math.PI * 2, rr = radAt(e.k) - thick[e.k] * k0 / 2, px = cx + Math.cos(t) * rr, py = S / 2 + Math.sin(t) * rr;
             svg += `<circle cx="${r1(px)}" cy="${r1(py)}" r="${r1(fs * .38)}" fill="#ffffff" stroke="${INK}"/>` + T(px, py, String(j + 1), {size: fs * .48, weight: 800}); });
         let y = S + fs * .4; const colW = side ? 0 : W;
         const list = shown.map((e, j) => `${j + 1}. ${e.y} (${e.k} ${i18n('ans')}) : ${e.label}`);
         const cols = W >= fs * 36 ? 2 : 1, lw = W / cols;
-        list.forEach((t, j) => { svg += T((j % cols) * lw, y + Math.floor(j / cols) * fs * 1.15, cut(t, lw - fs * .5, fs * .72), {anchor: 'start', size: fs * .72}); });
+        list.forEach((t, j) => { if (!seen(shown[j])) return; svg += T((j % cols) * lw, y + Math.floor(j / cols) * fs * 1.15, cut(t, lw - fs * .5, fs * .72), {anchor: 'start', size: fs * .72, ...(Y1 !== null && Y1 - shown[j].y < 2 ? {weight: 800, fill: evc} : {})}); });
         y += Math.ceil(list.length / cols) * fs * 1.15 + (colW ? 0 : 0);
         const who = str(o.who, 60), sum = i18n('{w}{n} cernes, un par année ; les années chargées d’événements sont plus épaisses et plus foncées.', {w: who ? who + ' : ' : '', n: N});
         svg += T(0, y + fs * .5, cut(sum, W, fs * .72), {anchor: 'start', size: fs * .72, fill: MUTED, italic: true});
         return {h: y + fs * 1.3, svg, legend: [], desc: i18n('Cernes d’une vie : {n} années, {m} moments.', {n: N, m: ev.length})};
     }
+    /** 🎬 de la naissance au dernier anneau */
+    const ringsTime = {continu: true, at: (s, y) => ({...s, o: {...(s.o || {}), __an: y, __year: y}}), range: spec => { const o = spec.o || {}, b = yOf(o.birth); if (!Number.isFinite(b)) return []; const d0 = yOf(o.death), ys = rowsOf(spec, 'rows', 500).filter(r => str(r.label, 70)).map(r => yOf(r.date)).filter(Number.isFinite), d = Number.isFinite(d0) && d0 >= b ? d0 : Math.max(b + 1, ...ys.map(y => y + 1)); return [b, b + clamp(d - b, 1, 120)]; }};
     const sampleRings = () => ({o: {title: i18n('Les cernes de la vie de Jean MAZAUD (exemple inventé)'), who: 'Jean MAZAUD', birth: 1832, death: 1901}, rows: [
         [1839, 'école du village', 1], [1846, 'berger à l’estive', 1], [1852, 'conscrit, part au régiment', 2], [1859, 'retour au pays', 1], [1860, 'mariage avec Marie LACOMBE', 3], [1861, 'naissance de Pierre', 2], [1863, 'naissance d’Anne', 2],
         [1866, 'achat d’un pré', 1], [1868, 'naissance de Louise', 2], [1870, 'hiver très dur, perte du troupeau', 2], [1881, 'propriétaire de sa ferme', 2], [1889, 'décès de Marie', 3], [1894, 'mariage de Pierre', 1], [1901, 'décès', 1]]
@@ -366,7 +376,7 @@
             help: 'Un thermomètre par personne : la température la plus haute du jour de sa naissance, la plus basse en bleu, la pluie. « Partir des données » lit la 🌦 Météo d’autrefois installée sur l’ordinateur (sinon un message dit comment l’ajouter).',
             grids: [{key: 'rows', label: 'Les naissances', cols: [C('name', 'Nom'), C('date', 'Date'), C('place', 'Lieu'), C('tmin', 'Plus basse', 'number', {unit: '°C'}), C('tmax', 'Plus haute', 'number', {unit: '°C'}), C('rain', 'Pluie', 'number', {unit: 'mm'})]}],
             options: [C('unit', 'Unité', 'select', {choices: [['', '°C'], ['f', '°F']]}), C('sort', 'Ordre', 'select', {choices: [['', 'Comme le tableau'], ['date', 'Par date'], ['warm', 'Du plus chaud au plus froid']]})]},
-        treerings: {icon: '🪵', label: 'Cernes d’arbre d’une vie (un anneau par année)', group: 'Frises', render: treerings, noLegend: true, vector: true, noCrit: true, sample: sampleRings,
+        treerings: {icon: '🪵', label: 'Cernes d’arbre d’une vie (un anneau par année)', group: 'Frises', render: treerings, time: ringsTime, noLegend: true, vector: true, noCrit: true, sample: sampleRings,
             help: 'Une vie comme la coupe d’un tronc : un cerne par année depuis la naissance (au centre), plus épais et plus foncé les années chargées d’événements (mariage, naissances, départs). Les moments sont numérotés et écrits sous le dessin.',
             grids: [{key: 'rows', label: 'Les moments', cols: [C('date', 'Année'), C('label', 'Ce qui s’est passé'), C('weight', 'Importance (1 à 10)', 'number')]}],
             options: [C('who', 'Qui'), C('birth', 'Naissance (année)', 'number'), C('death', 'Décès (année)', 'number'), C('boost', 'Épaisseur des années chargées', 'range', {min: 0, max: 6, step: .5, def: 2}), C('maxLabels', 'Moments numérotés au plus', 'range', {min: 0, max: 40, def: 14}),

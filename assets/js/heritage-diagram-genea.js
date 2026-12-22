@@ -771,36 +771,43 @@
         const ang = t => -Math.PI / 2 + TAU * ((t - t0) / per), rad = t => r0 + gap * ((t - t0) / per);
         const at = (t, off = 0) => P(cx, cy, rad(t) + off, ang(t));
         const kinds = [...new Set(list.filter(x => !x.j).map(x => x.kind).filter(Boolean))], kcol = new Map(kinds.map((k, i) => [k, KNOWN[fold(k)] || pick(spec, i)]));
-        let svg = '';
+        let svg = ''; const Y1 = ext.animeConstruit?.an(o) ?? null, till = Y1 ?? Infinity; // 🎬 l'année lue (o.__an) : la spirale s'enroule jusque-là, chaque chose à sa place
         // la spirale : un trait fin, une spire par période
-        const pts = []; for (let t = t0, end = t0 + turns * per, stp = per / 120; t <= end + 1e-9; t += stp) { const [x, y] = at(t); pts.push(`${r2(x)} ${r2(y)}`); }
+        const pts = []; for (let t = t0, end = Math.min(t0 + turns * per, till), stp = per / 120; t <= end + 1e-9; t += stp) { const [x, y] = at(t); pts.push(`${r2(x)} ${r2(y)}`); }
         svg += `<polyline points="${pts.join(' ')}" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="1"/>`;
         // ＋ les données en plus : une piste chacune, entre deux spires (pointillés de sa couleur), un point par année
         const nS = ser ? ser.length : 1, offS = j => j * gap / nS;
-        if (ser) ser.slice(1).forEach((x, i) => { const j = i + 1, p = []; for (let t = t0, end = t0 + turns * per, stp = per / 120; t <= end + 1e-9; t += stp) { const [px, py] = at(t, offS(j)); p.push(`${r2(px)} ${r2(py)}`); }
+        if (ser) ser.slice(1).forEach((x, i) => { const j = i + 1, p = []; for (let t = t0, end = Math.min(t0 + turns * per, till), stp = per / 120; t <= end + 1e-9; t += stp) { const [px, py] = at(t, offS(j)); p.push(`${r2(px)} ${r2(py)}`); }
             svg += `<polyline class="dg-spiral-track" data-dg-ser="${j}" points="${p.join(' ')}" fill="none" stroke="${x.color}" stroke-opacity=".45" stroke-width="1" stroke-dasharray="3 2"/>`; });
         // repères : les années de début de spire (en haut), et les fractions de la période autour
-        for (let k = 0; k <= turns; k++) { const t = t0 + k * per, [x, y] = at(t); svg += `<circle cx="${r2(x)}" cy="${r2(y)}" r="2" fill="currentColor" fill-opacity=".45"/>`; if (gap > fs * .9 || k % Math.ceil(fs / gap) === 0) svg += T(x + 4, y - 1, String(Math.round(t)), {size: fs * .75, fill: '#777', baseline: 'auto'}); }
+        for (let k = 0; k <= turns; k++) { const t = t0 + k * per, [x, y] = at(t); if (t > till) break; svg += `<circle cx="${r2(x)}" cy="${r2(y)}" r="2" fill="currentColor" fill-opacity=".45"/>`; if (gap > fs * .9 || k % Math.ceil(fs / gap) === 0) svg += T(x + 4, y - 1, String(Math.round(t)), {size: fs * .75, fill: '#777', baseline: 'auto'}); }
         for (let q = 1; q < 10; q++) { if (per % 10 && q % 5) continue; const a = -Math.PI / 2 + TAU * q / 10, [x, y] = P(cx, cy, Rm + fs * .9, a); svg += T(x, y, `+${fmt(per * q / 10, 0)}`, {size: fs * .7, anchor: 'middle', fill: '#999'}); }
         // les segments (vies, périodes) puis les points
         const segs = list.filter(x => x.b != null && x.b > x.a).sort((x, y) => x.a - y.a).slice(0, 1500), lanes = [], laneOf = new Map(), maxL = clamp(Math.floor(gap / nS / 4), 1, 6);
         segs.forEach(s => { let l = lanes.findIndex(e => e <= s.a); if (l < 0) { l = lanes.length < maxL ? lanes.length : lanes.indexOf(Math.min(...lanes)); } lanes[l] = s.b; laneOf.set(s, l); });
         const nL = Math.max(1, Math.min(maxL, lanes.length)), lw = Math.max(1.2, Math.min(clamp(num(o.segWidth) || 6, 1, 30), gap / nS * .8 / nL));
-        segs.forEach(s => { const off = (laneOf.get(s) - (nL - 1) / 2) * lw * 1.1, c = s.color || (s.kind ? kcol.get(s.kind) : pick(spec, 0)), p = [];
-            for (let t = s.a, stp = Math.max(per / (segs.length > 300 ? 60 : 240), (s.b - s.a) / (segs.length > 300 ? 20 : 200)); t <= s.b + 1e-9; t += stp) { const [x, y] = at(Math.min(t, s.b), off); p.push(`${r2(x)} ${r2(y)}`); }
+        segs.forEach(s => { if (s.a > till) return; const off = (laneOf.get(s) - (nL - 1) / 2) * lw * 1.1, end = Math.min(s.b, till), c = s.color || (s.kind ? kcol.get(s.kind) : pick(spec, 0)), p = [];
+            for (let t = s.a, stp = Math.max(per / (segs.length > 300 ? 60 : 240), (s.b - s.a) / (segs.length > 300 ? 20 : 200)); t <= end + 1e-9; t += stp) { const [x, y] = at(Math.min(t, s.b), off); p.push(`${r2(x)} ${r2(y)}`); }
+            if (Y1 !== null && end < s.b) { const [x, y] = at(end, off); p.push(`${r2(x)} ${r2(y)}`); }
             svg += `<polyline points="${p.join(' ')}" fill="none" stroke="${c}" stroke-width="${r2(lw)}" stroke-linecap="round" stroke-opacity=".8"><title>${esc(`${s.label}${s.kind ? ' · ' + s.kind : ''} : ${fmt(s.a, 0)} – ${fmt(s.b, 0)}`)}</title></polyline>`; });
         const pts2 = list.filter(x => (x.b == null || x.b <= x.a) && !x.j), placed = [], maxLab = o.labels === 'none' ? 0 : o.labels === 'all' ? 400 : 40;
         if (ser) ser.slice(1).forEach((x, i) => { const j = i + 1, own = list.filter(p => p.j === j), vmax = Math.max(1, ...own.map(p => p.v)), d0 = clamp(num(o.dot) || 4.5, 1.5, 14);
-            svg += `<g class="dg-spiral-ser" data-dg-ser="${j}">` + own.map(p => { const [px, py] = at(p.a, offS(j)); return `<circle cx="${r2(px)}" cy="${r2(py)}" r="${r2(d0 * (.4 + .9 * Math.sqrt(p.v / vmax)))}" fill="${x.color}" fill-opacity=".85"><title>${esc(`${x.name} · ${fmt(p.a, 0)} : ${fmt(p.v, 0)}`)}</title></circle>`; }).join('') + '</g>'; });
-        pts2.forEach(p => { const c = p.color || (p.kind ? kcol.get(p.kind) : pick(spec, 1)), [x, y] = at(p.a); svg += `<circle cx="${r2(x)}" cy="${r2(y)}" r="${r2(clamp(num(o.dot) || 4.5, 1.5, 14))}" fill="${c}" stroke="#fff" stroke-width="1"><title>${esc(`${p.label}${p.kind ? ' · ' + p.kind : ''} : ${fmt(p.a, 1)}`)}</title></circle>`; });
+            svg += `<g class="dg-spiral-ser" data-dg-ser="${j}">` + own.map(p => { if (p.a > till) return ''; const [px, py] = at(p.a, offS(j)); return `<circle cx="${r2(px)}" cy="${r2(py)}" r="${r2(d0 * (.4 + .9 * Math.sqrt(p.v / vmax)))}" fill="${x.color}" fill-opacity=".85"><title>${esc(`${x.name} · ${fmt(p.a, 0)} : ${fmt(p.v, 0)}`)}</title></circle>`; }).join('') + '</g>'; });
+        pts2.forEach(p => { if (p.a > till) return; const c = p.color || (p.kind ? kcol.get(p.kind) : pick(spec, 1)), [x, y] = at(p.a); svg += `<circle cx="${r2(x)}" cy="${r2(y)}" r="${r2(clamp(num(o.dot) || 4.5, 1.5, 14))}" fill="${c}" stroke="#fff" stroke-width="1"><title>${esc(`${p.label}${p.kind ? ' · ' + p.kind : ''} : ${fmt(p.a, 1)}`)}</title></circle>`; });
         if (maxLab) [...pts2, ...segs].slice(0, 2000).forEach(p => { if (placed.length >= maxLab || !p.label) return; const a = ang(p.a), [x, y] = at(p.a, gap * .35), f = fs * .78, w = textW(p.label, f), right = Math.cos(a) >= 0, bx = right ? x + 4 : x - 4 - w, box = [bx, y - f * .6, w, f * 1.2];
-            if (placed.some(b => box[0] < b[0] + b[2] && box[0] + box[2] > b[0] && box[1] < b[1] + b[3] && box[1] + box[3] > b[1]) || bx < -fs * 1.5 || bx + w > W + fs * 1.5) return; placed.push(box);
+            if (placed.some(b => box[0] < b[0] + b[2] && box[0] + box[2] > b[0] && box[1] < b[1] + b[3] && box[1] + box[3] > b[1]) || bx < -fs * 1.5 || bx + w > W + fs * 1.5) return; placed.push(box); if (p.a > till) return;
             svg += T(right ? x + 4 : x - 4, y, cut(p.label, fs * 14, f), {size: f, anchor: right ? 'start' : 'end'}); });
+        if (Y1 !== null) { const [x, y] = at(clamp(Y1, t0, t0 + turns * per)); svg += `<circle class="gn-now" cx="${r2(x)}" cy="${r2(y)}" r="4" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>`; }
         return {h: cy + Rm + fs * 2, svg, legend: [...kinds.slice(0, 16).map(k => ({label: k, color: kcol.get(k)})), ...(ser ? ser.slice(1).map(x => ({label: x.name, color: x.color})) : [])], desc: i18n('Spirale du temps de {a} à {b}, {per} ans par tour : {n}.', {a: String(Math.round(t0)), b: String(Math.round(t0 + turns * per)), per, n: plural(list.length, 'événement')})};
     }
     const sampleSpiral = () => [['1715', '', 'Mort de Louis XIV', i18n('Histoire')], ['1789', '', 'Révolution', i18n('Histoire')], ['1804', '', 'Code civil', i18n('Histoire')], ['1870', '', 'Guerre de 1870', i18n('Histoire')], ['1914', '1918', 'Grande Guerre', i18n('Histoire')], ['1939', '1945', 'Seconde Guerre mondiale', i18n('Histoire')],
         ['1742', '1801', 'Jean MARTIN', i18n('Vie')], ['1768', '1832', 'Pierre MARTIN', i18n('Vie')], ['1801', '1867', 'Louis MARTIN', i18n('Vie')], ['1830', '1899', 'Rose MARTIN', i18n('Vie')], ['1862', '1931', 'Joseph MARTIN', i18n('Vie')], ['1895', '1972', 'Marie MARTIN', i18n('Vie')], ['1921', '2004', 'René MARTIN', i18n('Vie')],
         ['1792', '', i18n('Mariage à Rennes'), i18n('Famille')], ['1846', '', i18n('Départ pour Nantes'), i18n('Famille')], ['1903', '', i18n('Achat de la ferme'), i18n('Famille')], ['1956', '', i18n('Arrivée à Paris'), i18n('Famille')]].map(([start, end, label, kind]) => ({start, end, label, kind}));
+    /** 🎬 de la première à la dernière date */
+    const spiralTime = {continu: true, at: (s, y) => ({...s, o: {...(s.o || {}), __an: y, __year: y}}), range: spec => {
+        if ((['day', 'week', 'year'].includes(spec.o?.turn) || spec.o?.mode === 'points') && ext.diagramSpiralCycle) return ext.diagramTableau?.spiralRange?.(spec) || [];
+        const o = spec.o || {}, L = rows(spec).slice(0, 7000).flatMap(r => { const a = yearDec(parseDay(r.start)) ?? (r.start !== '' && r.start != null && isNumText(r.start) ? num(r.start) : null); if (a == null) return []; const b = yearDec(parseDay(r.end)); return b != null && b > a ? [a, b] : [a]; }); if (L.length < 2) return [];
+        return [num(o.from) || L.reduce((x, y) => Math.min(x, y)), num(o.to) || L.reduce((x, y) => Math.max(x, y))]; }};
     const spiralApp = {
         html: () => `<div class="h-dg-app gn-app"><h4>🌀 Des vies et des événements de l’app</h4><label>Quoi<select data-gn="what"><option value="lives">Les vies (de la naissance au décès)</option><option value="events">Des événements (points)</option><option value="doy">Les naissances au jour près (un tour par an)</option><option value="photohour">Mes photos, heure par heure (dates EXIF, un tour par jour)</option><option value="workhour">Mes séances de recherche, heure par heure (un tour par jour)</option></select></label>${TYPES_HTML(['birth', 'marriage', 'death'])}${SCOPE_HTML()}
             <button type="button" class="button small" data-gn-go>Prendre ces dates</button><p class="muted" data-gn-msg aria-live="polite"></p></div>`,
@@ -887,7 +894,7 @@
             options: [C('style', 'Plusieurs séries', 'select', {choices: [['side', 'Côte à côte'], ['stack', 'Empilées'], ['overlap', 'Superposées (transparentes)']], def: 'side'}), C('scale', 'Longueur des rayons', 'select', {choices: [['', 'Surface juste (racine carrée)'], ['linear', 'Proportionnelle']]}),
                 C('hole', 'Trou au centre', 'range', {unit: '%', min: 0, max: 60, def: 10}), C('values', 'Écrire les nombres (une seule série)', 'check'), C('short', 'Mois en abrégé', 'check', {def: true}), H_OPT],
             sample: () => ({o: {title: i18n('Naissances, mariages et décès par mois')}, ...sampleRose()})},
-        spiral: {icon: '🌀', label: 'Spirale du temps (une spire par siècle)', group: 'Frises', render: spiral, legend: 'bottom', fromApp: spiralApp,
+        spiral: {icon: '🌀', label: 'Spirale du temps (une spire par siècle)', group: 'Frises', render: spiral, time: spiralTime, legend: 'bottom', fromApp: spiralApp,
             grids: [{key: 'rows', label: 'Les événements (une date = un point ; un début et une fin = un trait)', cols: [C('start', 'Date ou début', 'text', {ph: '1789, 7 mai 1925'}), C('end', 'Fin (facultatif)'), C('label', 'Nom'), C('kind', 'Sorte (couleur)'), C('color', 'Couleur', 'color'), C('value', 'Valeur (taille et couleur des points)', 'number')]}],
             options: [C('turn', 'Un tour de spirale', 'select', {choices: [['', 'Un siècle'], ['decade', 'Une décennie'], ['custom', 'Autant d’années que…'], ['year', 'Un an (le jour de l’année)'], ['week', 'Une semaine'], ['day', 'Un jour (l’heure)']]}),
                 C('mode', 'Dessin', 'select', {choices: [['', 'Traits et points'], ['points', 'Points (taille et couleur selon la valeur)']], when: s => !['day', 'week', 'year'].includes(s.o?.turn)}),

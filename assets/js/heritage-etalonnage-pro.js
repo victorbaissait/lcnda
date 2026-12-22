@@ -47,7 +47,8 @@
 .etp-nodes li{display:flex;flex-wrap:wrap;gap:5px;align-items:center;border:2px solid var(--ink,#111);padding:5px 6px;min-width:0}
 .etp-nodes li.is-edit{border-color:var(--blue,#055dff);box-shadow:3px 3px 0 var(--blue,#055dff)}
 .etp-nodes li.is-off .etp-nname{opacity:.5;text-decoration:line-through}
-.etp-nodes input[type=text]{flex:1 1 110px;min-width:0}
+.etp-nodes input[type=text]{flex:1 1 110px;min-width:0;width:auto;max-width:100%}
+.etp-nbtns{display:flex;gap:4px;flex:none;margin-left:auto}
 .etp-node{border:2px solid var(--blue,#055dff);padding:8px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .etp-svg{display:block;width:100%;max-width:420px;height:auto;border:2px solid var(--ink,#111);touch-action:none;background:#1b1e24}
 .etp-svg .ax{stroke:#fff;opacity:.25}.etp-svg .cv{fill:none;stroke:#fff;stroke-width:2}.etp-svg circle{fill:var(--blue,#055dff);stroke:#fff;stroke-width:1.5;cursor:grab}
@@ -321,7 +322,7 @@
         const cur = nodes.find(n => n.id === ed);
         out.push(sec('nodes', '🧱 Étalonnage en étapes', `<p class="etp-note">${esc(T('Chaque étape fait une chose (1. équilibre, 2. contraste, 3. ciel…) : éteins-la pour voir ce qu’elle change, change l’ordre, ou limite-la à un masque.'))}</p>
             <ol class="etp-nodes">${nodes.map((n, i) => `<li class="${n.id === ed ? 'is-edit' : ''} ${n.on === false ? 'is-off' : ''}"><input type="checkbox" data-etp-k="non.${esc(n.id)}" ${n.on !== false ? 'checked' : ''} aria-label="${esc(T('Étape allumée'))}"><b>${i + 1}.</b><input type="text" class="etp-nname" value="${esc(n.name)}" data-etp-k="nname.${esc(n.id)}" aria-label="${esc(T('Nom de l’étape'))}">
-                <button type="button" class="icon-button small" data-etp-do="edit:${esc(n.id)}" aria-label="${esc(T('Régler cette étape'))}" title="${esc(T('Régler cette étape'))}">✎</button><button type="button" class="icon-button small" data-etp-do="up:${esc(n.id)}" ${i ? '' : 'disabled'} aria-label="${esc(T('Monter'))}" title="${esc(T('Monter'))}">↑</button><button type="button" class="icon-button small" data-etp-do="down:${esc(n.id)}" ${i < nodes.length - 1 ? '' : 'disabled'} aria-label="${esc(T('Descendre'))}" title="${esc(T('Descendre'))}">↓</button><button type="button" class="icon-button small" data-etp-do="del:${esc(n.id)}" aria-label="${esc(T('Enlever'))}" title="${esc(T('Enlever'))}">🗑</button></li>`).join('')}</ol>
+                <span class="etp-nbtns"><button type="button" class="icon-button small" data-etp-do="edit:${esc(n.id)}" aria-label="${esc(T('Régler cette étape'))}" title="${esc(T('Régler cette étape'))}">✎</button><button type="button" class="icon-button small" data-etp-do="up:${esc(n.id)}" ${i ? '' : 'disabled'} aria-label="${esc(T('Monter'))}" title="${esc(T('Monter'))}">↑</button><button type="button" class="icon-button small" data-etp-do="down:${esc(n.id)}" ${i < nodes.length - 1 ? '' : 'disabled'} aria-label="${esc(T('Descendre'))}" title="${esc(T('Descendre'))}">↓</button><button type="button" class="icon-button small" data-etp-do="del:${esc(n.id)}" aria-label="${esc(T('Enlever'))}" title="${esc(T('Enlever'))}">🗑</button></span></li>`).join('')}</ol>
             <div class="etp-row"><select data-etp-newk aria-label="${esc(T('Nom de la nouvelle étape'))}">${nodePresets().map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select>${btn('add', '＋ Ajouter une étape')}</div>
             ${cur ? nodeHtml(c, cur) : ''}
             <p class="etp-pc">✓ ${esc(T('on sait toujours ce qui fait quoi'))} · ✗ ${esc(T('plus technique que les réglages simples'))}</p>`, !!nodes.length));

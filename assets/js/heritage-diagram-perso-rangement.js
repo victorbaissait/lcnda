@@ -89,7 +89,7 @@
         style: STYLE_TOP, notes: ['notes'], refs: ['refs', 'log', 'y2'], facet: ['facet', 'facetCols'], time: ['time'],
         'x:pp-colors': ['palette', 'pp.hatch', 'pp.hl'], 'x:pp-num': ['pp.nf'], 'x:pp-legend': ['pp.legO', 'pp.legT'], 'x:pp-sig': ['pp.sig'], 'x:pp-fx': ['pp.fx'],
         'x:pp-lang': ['pp.lang'], 'x:pp-a11y': ['pp.alt', 'pp.desc', 'pp.dsc'],
-        'x:p2-grad': ['p2.grad'], 'x:p2-bars': ['p2.picto', 'p2.gap', 'p2.inner', 'p2.pgap'], 'x:p2-values': ['p2.rule', 'p2.mark', 'p2.noOverlap'],
+        'x:p2-grad': ['p2.grad'], 'x:p2-bars': ['p2.shape', 'p2.shapeImg', 'p2.picto', 'p2.gap', 'p2.inner', 'p2.pgap'], 'x:p2-values': ['p2.rule', 'p2.mark', 'p2.noOverlap'],
         'x:p2-fonts': ['p2.fontT', 'p2.fontB'], 'x:p2-axes': ['p2.ax'], 'x:p2-image': ['p2.imgK'], 'x:p2-versions': [],
         'x:p3-people': ['p3.portrait', 'p3.placeIc'], 'x:p3-cats': ['p3.order', 'p3.hide', 'p3.ren', 'p3.col'], 'x:p3-print': ['p3.trim', 'p3.proj', 'p3.grow'],
         'x:p3-link': ['p3.link'], 'x:p3-time': ['p3.rep', 'p3.crises', 'p3.ref'], 'x:p3-shapes': ['p3.shapes', 'p3.shapeOf'], 'x:p3-title': ['p3.autoT'],

@@ -576,7 +576,7 @@
         layer.innerHTML = '<div class="cad-layer-tiles"></div><svg class="cad-layer-svg"></svg>';
         stage.insertBefore(layer, document.getElementById('map-overlay') || null);
         const ctl = document.createElement('span');
-        ctl.className = 'cad-ctl';
+        ctl.className = 'cad-ctl'; ctl.dataset.barName = '▦ Parcelles du cadastre et « Parcelle ici »';
         ctl.innerHTML = `<label class="ui-toggle" title="Les parcelles du cadastre d’aujourd’hui (IGN), et les tiennes"><input type="checkbox" data-cad-layer ${S().cadLayer ? 'checked' : ''}><i></i>▦ Parcelles</label><button type="button" class="button small secondary" data-cad-pick aria-pressed="false" title="Clique ensuite sur la carte : la parcelle de cet endroit, à ajouter à ta liste">📍 Parcelle ici</button><small class="muted" data-cad-zhint hidden>zoome pour voir les parcelles</small>`;
         strip.insertBefore(ctl, strip.querySelector('.spacer'));
         pickOn = false;

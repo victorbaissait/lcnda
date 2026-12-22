@@ -877,14 +877,18 @@
         const o = spec.o || {}, M = sosaRows(spec);
         if (!M.size) return empty(W, fs, 'Ajoute les ancêtres : le numéro Sosa (1 pour la personne de départ, 2 son père, 3 sa mère…), le nom et l’année de naissance.');
         const G = clamp(Math.round(num(o.gens)) || Math.max(...[...M.keys()].map(genOf)), 1, 10), bh = fs * 1.7, m = fs * .3, H = G * bh, cP = color(o.paterColor, '#8c3b2a'), cM = color(o.materColor, '#c9813b'), c1 = color(o.rootColor, '#5a4632');
+        // 🎬 la construction (o.avance) : les briques se posent rangée par rangée, de gauche à droite ; les inconnus restent en creux
+        const AX = ext.animeConstruit, av = AX?.av(o) ?? null; let gNow = 0, kNow = 0;
+        const put = (g, k, n, one, falls) => { if (av === null) return one; const q = AX.prog(AX.prog(av, g - 1, G, .15) || 0, k, n, Math.max(1, n / 3)); if (q > .5) { gNow = Math.max(gNow, g); if (falls) kNow++; } return AX.slide(q, one, 0, falls ? -(H - g * bh + bh) : 0); };
         let svg = '', known = 0;
         for (let g = 1; g <= G; g++) { const n = 2 ** (g - 1), bw = (W - 2 * m) / n, y = H - g * bh;
             for (let k = 0; k < n; k++) { const s = n + k, p = M.get(s), x = m + k * bw;
-                if (!p) { if (o.gaps !== false) svg += `<rect data-p25-brick="${s}" data-known="0" x="${r1(x + 1.5)}" y="${r1(y + 1.5)}" width="${r1(bw - 3)}" height="${r1(bh - 3)}" fill="none" stroke="${MUTED}" stroke-width=".6" stroke-dasharray="2 2"/>`; continue; }
+                if (!p) { if (o.gaps !== false) svg += put(g, k, n, `<rect data-p25-brick="${s}" data-known="0" x="${r1(x + 1.5)}" y="${r1(y + 1.5)}" width="${r1(bw - 3)}" height="${r1(bh - 3)}" fill="none" stroke="${MUTED}" stroke-width=".6" stroke-dasharray="2 2"/>`, false); continue; }
                 known++; const c = g === 1 ? c1 : mix(k < n / 2 ? cP : cM, '#ffffff', ((hashN(p.n + s) % 7) / 7) * .25 + (g - 2) * .03);
-                svg += `<g data-p25-brick="${s}" data-known="1">${tip(`${s} · ${p.n || '?'}${ok(p.b) ? ' (' + yw(p.b) + ')' : ''}`)}<rect x="${r1(x + 1.5)}" y="${r1(y + 1.5)}" width="${r1(bw - 3)}" height="${r1(bh - 3)}" fill="${c}" stroke="${INK}" stroke-width=".8"/>`
-                    + (bw > fs * 2.6 ? T(x + bw / 2, y + bh / 2 - (bw > fs * 5 && ok(p.b) ? fs * .22 : 0), cut(p.n, bw - 6, fs * .56), {size: fs * .56, weight: 700, fill: '#ffffff'}) + (bw > fs * 5 && ok(p.b) ? T(x + bw / 2, y + bh / 2 + fs * .42, yw(p.b), {size: fs * .46, fill: '#ffffff'}) : '') : '') + '</g>'; } }
-        const tot = 2 ** G - 1, sum = i18n('{n} ancêtres connus sur {t} places, sur {g} générations ({p}) ; les trous sont les ancêtres encore inconnus.', {n: String(known), t: String(tot), g: String(G), p: pctW(known / tot)});
+                svg += put(g, k, n, `<g data-p25-brick="${s}" data-known="1">${tip(`${s} · ${p.n || '?'}${ok(p.b) ? ' (' + yw(p.b) + ')' : ''}`)}<rect x="${r1(x + 1.5)}" y="${r1(y + 1.5)}" width="${r1(bw - 3)}" height="${r1(bh - 3)}" fill="${c}" stroke="${INK}" stroke-width=".8"/>`
+                    + (bw > fs * 2.6 ? T(x + bw / 2, y + bh / 2 - (bw > fs * 5 && ok(p.b) ? fs * .22 : 0), cut(p.n, bw - 6, fs * .56), {size: fs * .56, weight: 700, fill: '#ffffff'}) + (bw > fs * 5 && ok(p.b) ? T(x + bw / 2, y + bh / 2 + fs * .42, yw(p.b), {size: fs * .46, fill: '#ffffff'}) : '') : '') + '</g>', true); } }
+        if (av !== null) AX.say(i18n('Génération {g} sur {n}', {g: Math.max(1, gNow), n: G}));
+        const tot = 2 ** G - 1, sum = av !== null ? i18n('Génération {g} sur {n}', {g: Math.max(1, gNow), n: G}) + ' · ' + i18n('ancêtres connus : {n}', {n: kNow}) : i18n('{n} ancêtres connus sur {t} places, sur {g} générations ({p}) ; les trous sont les ancêtres encore inconnus.', {n: String(known), t: String(tot), g: String(G), p: pctW(known / tot)});
         svg += `<rect x="0" y="${r1(H)}" width="${r1(W)}" height="${r1(fs * .5)}" fill="${INK}"/>` + sentence(W, H + fs * 1.4, sum, fs, 2);
         return {h: H + fs * 2.8, svg, legend: [{label: i18n('Côté du père'), color: cP}, {label: i18n('Côté de la mère'), color: cM}], desc: sum};
     }

@@ -20,6 +20,8 @@
     const t = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const xesc = v => esc(v).replace(/&#39;/g, '&apos;');
+    /** coupe un texte aux mots en lignes d’au plus n signes (un mot trop long est coupé avec « … ») */
+    const wrapAt = (str, n) => { const out = []; let cur = ''; String(str).split(/\s+/).filter(Boolean).forEach(w => { if (w.length > n) w = w.slice(0, n - 1) + '…'; if (cur && (cur + ' ' + w).length > n) { out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; }); if (cur) out.push(cur); return out; };
 
     /* ═════════ les aides communes (ext.I2B) ═════════ */
     const GUEST = () => !!window.LCNDA_GUEST || document.body.classList.contains('is-lan-guest');
@@ -117,14 +119,17 @@
                     s += `<rect x="${x + 1}" y="${y + 1}" width="${fmt.w - 2}" height="${fmt.h - 2}" fill="none" stroke="#999" stroke-width="0.3" stroke-dasharray="1.5 1.5"/>`;
                     if (fmt === FMT.dos) {
                         s += qrPath(pl.text, x + (fmt.w - fmt.q) / 2, y + 6, fmt.q, dark) + `<text x="${x + fmt.w / 2}" y="${y + fmt.q + 14}" text-anchor="middle" font-size="5.5" font-weight="800" fill="${ink}">${xesc(b.name.slice(0, 22))}</text>`;
-                        lines.slice(0, fmt.lines).forEach((l, j) => { s += `<text x="${x + 4}" y="${y + fmt.q + 24 + j * 6.5}" font-size="3.4" fill="#222">${xesc('• ' + l.slice(0, 30))}</text>`; });
+                        lines.flatMap(l => wrapAt('• ' + l, 24).slice(0, 2).map((x, k) => k ? '   ' + x : x)).slice(0, fmt.lines).forEach((l, j) => { s += `<text x="${x + 4}" y="${y + fmt.q + 24 + j * 6.5}" font-size="3.4" fill="#222" xml:space="preserve">${xesc(l)}</text>`; });
                         if (names.length) s += `<text x="${x + 4}" y="${y + fmt.h - 6}" font-size="3" fill="#555">${xesc('👤 ' + names.slice(0, 3).join(', ').slice(0, 40))}</text>`;
                     } else if (fmt === FMT.petite) {
                         s += qrPath(pl.text, x + 3, y + (fmt.h - fmt.q) / 2, fmt.q, dark) + `<text x="${x + fmt.q + 6}" y="${y + fmt.h / 2}" font-size="4" font-weight="800" fill="${ink}">${xesc(b.name.slice(0, 14))}</text><text x="${x + fmt.q + 6}" y="${y + fmt.h / 2 + 5}" font-size="2.8" fill="#555">${xesc(t('{n} éléments', {n: lines.length}))}</text>`;
                     } else {
                         s += qrPath(pl.text, x + 4, y + 4, fmt.q, dark) + `<text x="${x + fmt.q + 8}" y="${y + 11}" font-size="6" font-weight="800" fill="${ink}">${xesc(b.name.slice(0, 18))}</text>`;
-                        lines.slice(0, fmt.lines).forEach((l, j) => { s += `<text x="${x + fmt.q + 8}" y="${y + 18 + j * 5}" font-size="3.3" fill="#222">${xesc('• ' + l.slice(0, 26))}</text>`; });
-                        if (lines.length > fmt.lines) s += `<text x="${x + fmt.q + 8}" y="${y + 18 + fmt.lines * 5}" font-size="3" fill="#555">${xesc(t('… et {n} de plus', {n: lines.length - fmt.lines}))}</text>`;
+                        // un titre long passe sur deux lignes (coupé aux mots) au lieu d’être tronqué
+                        const rows = []; let shown = 0;
+                        for (const l of lines) { const w = wrapAt('• ' + l, 27).slice(0, 2); if (rows.length + w.length > fmt.lines) break; rows.push(...w.map((x, k) => k ? '   ' + x : x)); shown++; }
+                        rows.forEach((r, j) => { s += `<text x="${x + fmt.q + 8}" y="${y + 18 + j * 4.6}" font-size="3.3" fill="#222" xml:space="preserve">${xesc(r)}</text>`; });
+                        if (lines.length > shown) s += `<text x="${x + fmt.q + 8}" y="${y + 18 + fmt.lines * 4.6}" font-size="3" fill="#555">${xesc(t('… et {n} de plus', {n: lines.length - shown}))}</text>`;
                         if (names.length) s += `<text x="${x + 4}" y="${y + fmt.h - 7}" font-size="3.2" fill="#555">${xesc('👤 ' + names.slice(0, 4).join(', ').slice(0, 70))}</text>`;
                     }
                 });
@@ -241,7 +246,11 @@
             f?.addEventListener('submit', async ev => { ev.preventDefault();
                 const spots = f.elements.spots.value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 30);
                 if (spots.length < 2) return T.fail(f.elements.spots, t('Donne au moins deux étapes.'));
-                const seed = Date.now() % 100000, plan = H?.huntPlan ? H.huntPlan(T, tr, spots, seed) : [];
+                const seed = Date.now() % 100000;
+                // 🔒 un parcours s’imprime et se joue dehors : aucune énigme ne nomme un vivant ni une fiche confidentielle
+                const hidden = tr.people.filter(p => !safe(p)).map(p => T.name(p)).filter(n => n && n.length > 2), clean = st => !hidden.some(n => JSON.stringify(st).includes(n));
+                const pub = {...tr, people: tr.people.filter(safe)}, pad = [...spots, ...spots.map((s, k) => s + ' ' + k), ...spots.map((s, k) => s + ' +' + k)];
+                const plan = (H?.huntPlan ? H.huntPlan(T, pub, pad, seed) : []).filter(clean).slice(0, spots.length);
                 if (plan.length < spots.length) return T.fail(f.elements.spots, t('L’arbre ne donne que {n} énigmes : enlève des étapes.', {n: plan.length}));
                 const how = radioVal(f, 'how') || 'qr', radius = Math.max(10, Math.min(300, Number(f.elements.radius.value) || 40));
                 const steps = plan.map((st, k) => ({spot: spots[k], how, radius, q: st.q, options: st.options.map(o => o.o), answer: st.options.findIndex(o => o.to), why: st.why || ''}));

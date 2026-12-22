@@ -1,7 +1,7 @@
 /* LCNDA — 🎵 Ma musique : les fenêtres et les vues « famille » (chargé à la demande, groupe « musique »).
  *  ＋ Ajouter (fichiers, dossier référencé, sons des médias) · ⤒ Importer des listes (M3U, PLS, XSPF, CSV, bibliothèque XML d'un ancien
  *  logiciel de musique : lues ici, morceaux retrouvés chez soi, les autres gardés « manquants ») · ⤓ Exporter (M3U, XSPF, copier sur
- *  une clé = un ZIP avec les fichiers) · ✏️ Corriger les étiquettes (dans l'app ; « écrire dans le fichier » : MP3 seulement) ·
+ *  une clé = un ZIP avec les fichiers) · ✏️ Corriger les étiquettes (dans l'app ; « ✍️ écrire dans les fichiers » d'un dossier suivi : la liste d'abord, puis l'avancée, un seul ↶) ·
  *  🌳 Lier à un ancêtre · 🎙️ Enregistrements de la famille · 🎂 Musique de l'année · 📻 Radio de la famille · 🎧 Écouter ensemble ·
  *  📃 Listes (dossiers, listes automatiques par règles) · 🎨 Habillage et réglages (habillages, couleurs, disposition, visualisation,
  *  égaliseur, volume égal, fondu, aléatoire, raccourcis, dossiers de musique).
@@ -255,11 +255,11 @@
         const ts = ids.map(M().tr).filter(Boolean), one = ts.length === 1 ? ts[0] : null;
         const same = k => { const v = ts.map(t => t[k] ?? ''); return v.every(x => x === v[0]) ? v[0] : null; };
         const F = [['title', 'Titre'], ['artist', 'Artiste'], ['album', 'Album'], ['album_artist', 'Artiste de l’album'], ['genre', 'Genre'], ['year', 'Année'], ['track_no', 'Numéro de piste', 'track'], ['disc_no', 'Disque', 'disc']];
-        const mp3 = one && (one.ext === 'mp3') && one.src !== 'media';
+        const canW = ts.filter(writable);
         dlg({eyebrow: T('🎵 MA MUSIQUE'), title: one ? T('Corriger : {t}', {t: M().name(one)}) : T('Corriger {n} morceaux', {n: ts.length}),
             body: `<p class="muted">${esc(T('La correction est rangée dans l’app : le fichier n’est pas touché.'))}</p><div class="mm-form">${F.map(([k, l, alias]) => { const v = same(alias || k); return `<label class="mm-field"><span>${esc(T(l))}</span><input name="${k}" ${['year', 'track_no', 'disc_no'].includes(k) ? 'type="number" min="0" max="9999"' : 'type="text"'} value="${esc(v ?? '')}"${v === null ? ` placeholder="${esc(T('— plusieurs valeurs : laisser vide pour ne pas changer —'))}"` : ''}></label>`; }).join('')}
                 <label class="mm-field"><span>${esc(T('Pochette (image)'))}</span><input type="file" name="cover" accept="image/jpeg,image/png,image/webp"></label></div>
-                ${advanced(mp3 ? `<label class="mm-check"><input type="checkbox" name="write"> ${esc(T('✍️ Écrire aussi dans le fichier MP3'))}</label><small class="muted">${esc(T('Seulement pour un MP3 d’un dossier de musique : l’étiquette est remplacée, le son est recopié tel quel. L’ancienne étiquette est gardée (↶ Annuler).'))}</small>` : `<p class="muted">${esc(T('Écrire dans le fichier : seulement pour un seul MP3 d’un dossier de musique. Pour les autres formats, la correction reste dans l’app (plus sûr).'))}</p>`)}`,
+                ${advanced(canW.length ? `<label class="mm-check"><input type="checkbox" name="write"> ${esc(canW.length === 1 ? T('✍️ Écrire aussi dans le fichier') : T('✍️ Écrire aussi dans les fichiers ({n})', {n: canW.length}))}</label><small class="muted">${esc(T(WHY))}</small>` : `<p class="muted">${esc(T('Écrire dans le fichier : seulement pour un morceau d’un dossier de musique suivi (MP3, FLAC, Ogg, Opus, M4A, WAV). Ici, la correction reste dans l’app.'))}</p>`)}`,
             onSubmit: async form => {
                 const patch = {};
                 F.forEach(([k]) => { const el = form.elements[k], v = el.value.trim(); if (v !== '' || (ts.length === 1 && v !== String(same(k === 'track_no' ? 'track' : k === 'disc_no' ? 'disc' : k) ?? ''))) patch[k] = v; });
@@ -267,20 +267,54 @@
                 if (cf) { if (cf.size > 8 * 1048576) throw new Error(T('Image trop lourde (8 Mo au plus).')); patch.cover = await new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = ko; r.readAsDataURL(cf); }); }
                 if (!Object.keys(patch).length) return;
                 const res = await post({op: 'edit', ids, patch});
-                let wrote = false;
-                if (form.elements.write?.checked && one) {
-                    const t = res.tracks[0]; let pic = null;
-                    if (t.cover) { try { const r = await fetch(`media/${t.cover}`); const b = new Uint8Array(await r.arrayBuffer()); pic = {mime: C().sniffImage(b) || 'image/jpeg', data: b}; } catch (_) {} }
-                    const lyr = await A().api('musique', {op: 'lyrics', id: t.id}).catch(() => ({}));
-                    const tag = C().buildId3({title: t.title, artist: t.artist, album: t.album, albumArtist: t.album_artist, genre: t.genre, year: t.year, track: t.track, disc: t.disc, lyrics: lyr.text || '', picture: pic});
-                    try { await post({op: 'write_id3', id: t.id, tag: C().b64(tag)}); wrote = true; } catch (e) { toast(e.message, 'error'); }
+                const undoEdit = async () => { for (const p of res.prev) await post({op: 'edit', ids: [p.id], patch: p.patch, edited: p.edited}); };
+                await refresh();
+                if (form.elements.write?.checked) { setTimeout(() => writeDialog(canW.map(t => t.id), {undoEdit}), 0); return; }
+                A().undoToast?.(T('Étiquettes corrigées (dans l’app)'), {undo: async () => { await undoEdit(); await refresh(); }});
+            }});
+    }
+
+    /* ═════════ ✍️ écrire les étiquettes dans les fichiers : la liste d'abord, puis l'avancée, un seul ↶ pour tous ═════════ */
+    const WEXT = ['mp3', 'flac', 'ogg', 'oga', 'opus', 'm4a', 'mp4', 'wav'];
+    const WHY = 'Les étiquettes de l’app sont écrites dans le fichier ; le son n’est pas touché (vérifié avant de remplacer le fichier). L’original exact est gardé (↶ Annuler).';
+    const writable = t => t && t.src === 'folder' && WEXT.includes(String(t.ext || '').toLowerCase()) && !t.missing;
+    function writeDialog(ids, o = {}) {
+        if (roStop() || !ids.length) return;
+        let ok = [];
+        dlg({eyebrow: T('🎵 MA MUSIQUE'), title: T('✍️ Écrire les étiquettes dans les fichiers'), submitLabel: T('✍️ Écrire'), wide: true,
+            body: `<p class="muted">${esc(T(WHY))}</p><div class="mm-wlist" data-mm-wlist aria-live="polite"><p class="muted">${esc(T('Vérification des fichiers…'))}</p></div><div class="mm-wprog" data-mm-wprog hidden><progress max="1" value="0"></progress> <span></span></div>`,
+            onOpen: async d => {
+                const btn = d.querySelector('[type=submit]'); if (btn) btn.disabled = true;
+                let r; try { r = await post({op: 'write_check', ids}); } catch (e) { d.querySelector('[data-mm-wlist]').innerHTML = `<p class="mm-wno">${esc(e.message)}</p>`; return; }
+                ok = r.items.filter(x => x.ok).map(x => x.id);
+                const no = r.items.filter(x => !x.ok);
+                const row = x => { const t = M().tr(x.id); return `<li class="${x.ok ? 'mm-wok' : 'mm-wno'}" data-mm-wid="${x.id}"><span class="mm-wst">${x.ok ? '✓' : '✗'}</span> <b>${esc(t ? M().name(t) : x.file)}</b>${x.fmt ? ` <small class="muted">${esc(x.fmt.toUpperCase())}</small>` : ''}${x.ok ? '' : `<small>${esc(x.reason)}</small>`}</li>`; };
+                d.querySelector('[data-mm-wlist]').innerHTML = `<p><b>${esc(ok.length === 1 ? T('1 fichier sera modifié') : T('{n} fichiers seront modifiés', {n: ok.length}))}</b>${no.length ? ` · ${esc(no.length === 1 ? T('1 laissé tel quel') : T('{n} laissés tels quels', {n: no.length}))}` : ''}</p><ul class="mm-wul">${r.items.filter(x => x.ok).concat(no).map(row).join('')}</ul>`;
+                if (btn) { btn.disabled = !ok.length; btn.textContent = ok.length ? (ok.length === 1 ? T('✍️ Écrire dans 1 fichier') : T('✍️ Écrire dans {n} fichiers', {n: ok.length})) : T('✍️ Écrire'); }
+            },
+            onSubmit: async form => {
+                if (!ok.length) return false;
+                const list = ok; ok = []; // une seule fois
+                const d = form.closest('dialog'), pr = d.querySelector('[data-mm-wprog]'), bar = pr.querySelector('progress'), lab = pr.querySelector('span');
+                pr.hidden = false; bar.max = list.length; form.querySelectorAll('button').forEach(b => { if (!b.hasAttribute('data-h-close')) b.disabled = true; });
+                const done = [], errs = [];
+                for (const [i, id] of list.entries()) {
+                    const li = d.querySelector(`[data-mm-wid="${id}"]`), t = M().tr(id);
+                    lab.textContent = T('{i} sur {n} : {t}', {i: i + 1, n: list.length, t: t ? M().name(t) : ''});
+                    if (li) li.querySelector('.mm-wst').textContent = '⏳';
+                    try { await post({op: 'write_tags', id}); done.push(id); if (li) li.querySelector('.mm-wst').textContent = '✅'; }
+                    catch (e) { errs.push(e.message); if (li) { li.className = 'mm-wno'; li.querySelector('.mm-wst').textContent = '✗'; li.insertAdjacentHTML('beforeend', `<small>${esc(e.message)}</small>`); } }
+                    bar.value = i + 1;
                 }
                 await refresh();
-                A().undoToast?.(wrote ? T('Étiquettes corrigées, et écrites dans le fichier') : T('Étiquettes corrigées (dans l’app)'), {undo: async () => {
-                    if (wrote) await post({op: 'write_id3_undo', id: one.id}).catch(e => toast(e.message, 'error'));
-                    for (const p of res.prev) await post({op: 'edit', ids: [p.id], patch: p.patch, edited: p.edited});
+                if (errs.length && !done.length) { lab.textContent = T('Aucun fichier modifié.'); if (o.undoEdit) A().undoToast?.(T('Étiquettes corrigées (dans l’app)'), {undo: async () => { await o.undoEdit(); await refresh(); }}); return false; }
+                const msg = (done.length === 1 ? T('Étiquettes écrites dans 1 fichier') : T('Étiquettes écrites dans {n} fichiers', {n: done.length})) + (errs.length ? ' · ' + (errs.length === 1 ? T('1 laissé tel quel') : T('{n} laissés tels quels', {n: errs.length})) : '');
+                A().undoToast?.(msg, {undo: async () => {
+                    try { const u = await post({op: 'write_tags_undo', ids: done}); if (u.errors?.length) toast(u.errors[0].error, 'error'); } catch (e) { toast(e.message, 'error'); }
+                    if (o.undoEdit) await o.undoEdit();
                     await refresh();
                 }});
+                if (errs.length) { lab.textContent = msg; return false; }
             }});
     }
     function lyricsDialog(id) {
@@ -528,6 +562,6 @@
     });
     document.addEventListener('dragend', () => { dragL = -1; });
 
-    Object.assign(ext.musiqueUI, {addDialog, importDialog, exportMenu, zipList, addToList, smartDialog, editDialog, lyricsDialog, linkDialog, familyDialog, eqDialog,
+    Object.assign(ext.musiqueUI, {writeDialog, writable, addDialog, importDialog, exportMenu, zipList, addToList, smartDialog, editDialog, lyricsDialog, linkDialog, familyDialog, eqDialog,
         ancestorsHtml, yearHtml, radioHtml, listsHtml, togetherHtml, settingsHtml, click, change, bindColors, startRadio, radioPool, unlink, listDetail});
 })();

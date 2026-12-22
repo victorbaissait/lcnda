@@ -175,7 +175,9 @@
     }
     /** reconstruit un chapitre : seulement les balises et attributs permis ; liens et images internes ; rien de distant ; aucun script */
     async function chapterDom(ep, path) {
-        const src = await ep.text(path); let doc = new DOMParser().parseFromString(src, 'application/xhtml+xml');
+        // les scripts et les « on…= » retirés AVANT l'analyse (même dans un document inerte, le navigateur les signale à la CSP)
+        const raw = String(await ep.text(path)).replace(/<script\b[\s\S]*?<\/script\s*>/gi, '').replace(/<script\b[^>]*\/>/gi, ''); let src = raw, prev; do { prev = src; src = src.replace(/(<[a-z][^>]*?)\s(on[a-z]+)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, (m, a) => a); } while (src !== prev);
+        let doc = new DOMParser().parseFromString(src, 'application/xhtml+xml');
         if (doc.getElementsByTagName('parsererror').length) doc = new DOMParser().parseFromString(src, 'text/html');
         const body = doc.body || doc.getElementsByTagName('body')[0] || doc.documentElement, K = C(), frag = document.createDocumentFragment(), imgs = [];
         const walk = (node, parent) => {

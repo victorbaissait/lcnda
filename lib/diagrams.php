@@ -44,6 +44,7 @@ function diagram_erase(PDO $pdo, int $id): void
 {
     $pdo->prepare('DELETE FROM diagram_links WHERE diagram_id=?')->execute([$id]);
     $pdo->prepare('DELETE FROM diagrams WHERE id=?')->execute([$id]);
+    if (function_exists('csep_erase_map')) { csep_erase_map($pdo, $id); } // 🗂 ses lignes rangées à part (lib/cartes_separees.php)
     if (function_exists('set_label_links')) { set_label_links($pdo, ['entity_type' => 'diagram', 'entity_id' => $id, 'label_ids' => []]); }
 }
 
@@ -140,6 +141,7 @@ function diagrams_all(PDO $pdo, array $q = []): array
         $s = $pdo->query("SELECT d.* FROM diagrams d WHERE $live ORDER BY " . ($trash && $hasTrash ? 'd.deleted_at DESC' : 'd.position, d.name COLLATE NOCASE'));
     }
     $rows = $s->fetchAll();
+    if (function_exists('csep_guest_specs')) { $rows = csep_guest_specs($pdo, $rows); } // 🔒 consultation : lignes de vivants et de fiches confidentielles ôtées des Cartes à dessiner
     $links = diagram_links_map($pdo, array_map(static fn($r) => (int) $r['id'], $rows));
     $labels = labels_for_entities($pdo, 'diagram', array_map(static fn($r) => (int) $r['id'], $rows));
     return ['diagrams' => array_map(static fn($r) => ['id' => (int) $r['id'], 'name' => $r['name'], 'kind' => $r['kind'], 'spec' => json_decode((string) $r['spec_json'], true) ?: new stdClass(),
@@ -164,6 +166,7 @@ function save_diagram(PDO $pdo, array $data): array
         $pdo->prepare('INSERT INTO diagrams(name, kind, spec_json, position) VALUES(?,?,?,(SELECT COALESCE(MAX(position),0)+10 FROM diagrams))')->execute([$name, $kind, $json]);
         $id = (int) $pdo->lastInsertId();
     }
+    if ($kind === 'cartelibre' && function_exists('csep_after_save')) { csep_after_save($pdo, $id); }
     if (array_key_exists('links', $data)) { diagram_set_links($pdo, $id, is_array($data['links']) ? $data['links'] : []); }
     if (is_array($data['add_link'] ?? null)) { diagram_add_link($pdo, $id, $data['add_link']); }
     if (array_key_exists('label_ids', $data) && function_exists('set_label_links')) { set_label_links($pdo, ['entity_type' => 'diagram', 'entity_id' => $id, 'label_ids' => is_array($data['label_ids']) ? $data['label_ids'] : []]); }

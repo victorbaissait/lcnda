@@ -84,17 +84,18 @@ function i18n_fr_agree(string $s, array $vars): string
             retirées:retirée retirés:retiré cachées:cachée cachés:caché masquées:masquée masqués:masqué choisies:choisie choisis:choisi supprimées:supprimée supprimés:supprimé
             créées:créée créés:créé modifiées:modifiée modifiés:modifié liées:liée liés:lié importées:importée importés:importé manquantes:manquante manquants:manquant
             inconnues:inconnue inconnus:inconnu nées:née nés:né mariées:mariée mariés:marié décédées:décédée décédés:décédé nouvelles:nouvelle nouveaux:nouveau
-            enregistrées:enregistrée enregistrés:enregistré vues:vue vus:vu sont:est ont:a n’ont:n’a portent:porte manquent:manque ou:ou et:et');
+            enregistrées:enregistrée enregistrés:enregistré vues:vue vus:vu seules:seule seuls:seul sont:est ont:a n’ont:n’a portent:porte manquent:manque ou:ou et:et');
     }
-    return (string) preg_replace_callback('/\{([a-z_][a-z0-9_]*)\}([ \x{00a0}\x{202f}])([\p{L}’\'-]+)((?:[ \x{00a0}][\p{L}’\'-]+){0,4})/iu', static function (array $m) use ($vars, $sing, $agree): string {
+    return (string) preg_replace_callback('/\{([a-z_][a-z0-9_]*)\}([ \x{00a0}\x{202f}])([\p{L}’\'-]+)((?:,?[ \x{00a0}][\p{L}’\'-]+){0,4})/iu', static function (array $m) use ($vars, $sing, $agree): string {
         $one = $sing[$m[3]] ?? null;
         if ($one === null || !array_key_exists($m[1], $vars)) { return $m[0]; }
         $raw = $vars[$m[1]];
         $n = is_int($raw) || is_float($raw) ? (float) $raw : (is_numeric($x = str_replace([' ', "\u{00a0}", "\u{202f}", ','], ['', '', '', '.'], (string) $raw)) ? (float) $x : null);
         if ($n === null || abs($n) < 1 || abs($n) >= 2) { return $m[0]; } // 1 seulement (« 0 fiches » reste comme l’app l’écrit)
         $stop = false;
-        $after = (string) preg_replace_callback('/([ \x{00a0}])([\p{L}’\'-]+)/u', static function (array $w) use (&$stop, $agree): string {
-            if ($stop || !isset($agree[$w[2]])) { $stop = true; return $w[0]; }
+        $after = (string) preg_replace_callback('/(,?[ \x{00a0}])([\p{L}’\'-]+)/u', static function (array $w) use (&$stop, $agree): string {
+            // après une virgule, seulement un adjectif ou un participe (« 1 fiche seule, reliée à personne ») : jamais un verbe ni « ou », « et »
+            if ($stop || !isset($agree[$w[2]]) || (str_starts_with($w[1], ',') && in_array($w[2], ['sont', 'ont', 'n’ont', "n'ont", 'portent', 'manquent', 'attendent', 'ou', 'et'], true))) { $stop = true; return $w[0]; }
             return $w[1] . $agree[$w[2]];
         }, $m[4]);
         return '{' . $m[1] . '}' . $m[2] . $one . $after;

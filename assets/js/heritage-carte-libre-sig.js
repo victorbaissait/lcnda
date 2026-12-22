@@ -601,7 +601,7 @@
     }
     /** CSV (point-virgule, pour les tableurs en français) : calque, les champs, longitude, latitude (centre), WKT */
     function toCSV(layers) {
-        const keys = [...new Set(layers.flatMap(L => (L.fc?.features || []).flatMap(f => Object.keys(propsOut(f.properties)))))].slice(0, 200);
+        const keys = [...new Set(layers.flatMap(L => (L.fc?.features || []).flatMap(f => Object.keys(propsOut(f.properties)))))];
         const cell = v => { const s = v == null ? '' : String(v); const s2 = /^[=+\-@\t\r]/.test(s) && !/^[-+]?\d+(?:[.,]\d+)?(?:[eE][-+]?\d+)?$/.test(s) ? `'${s}` : s; return /[;"\n\r]/.test(s2) ? `"${s2.replace(/"/g, '""')}"` : s2; }; // pas de formule glissée dans le tableur
         const rows = [['calque', ...keys, 'longitude', 'latitude', 'wkt'].map(cell).join(';')];
         layers.forEach(L => (L.fc?.features || []).forEach(f => { const p = propsOut(f.properties), c = f.geometry ? centreOf(f.geometry) : null; rows.push([L.name, ...keys.map(k => p[k]), c ? +c[0].toFixed(7) : '', c ? +c[1].toFixed(7) : '', toWKT(f.geometry)].map(cell).join(';')); }));
@@ -674,10 +674,10 @@
         mk('gpkg_spatial_ref_sys', 'CREATE TABLE gpkg_spatial_ref_sys (srs_name TEXT NOT NULL, srs_id INTEGER NOT NULL PRIMARY KEY, organization TEXT NOT NULL, organization_coordsys_id INTEGER NOT NULL, definition TEXT NOT NULL, description TEXT)',
             [[-1, record(['Undefined cartesian SRS', -1, 'NONE', -1, 'undefined', null])], [0, record(['Undefined geographic SRS', 0, 'NONE', 0, 'undefined', null])],
                 [4326, record(['WGS 84 geodetic', 4326, 'EPSG', 4326, 'GEOGCS["WGS 84",DATUM["WGS_1984",SPHEROID["WGS 84",6378137,298.257223563,AUTHORITY["EPSG","7030"]],AUTHORITY["EPSG","6326"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AUTHORITY["EPSG","4326"]]', 'longitude/latitude coordinates in decimal degrees on the WGS 84 spheroid'])]].sort((a, b) => a[0] - b[0]));
-        const contents = [], geomcols = [];
+        const contents = [], geomcols = [], lost = [];
         layers.forEach(L => {
             const feats = (L.fc?.features || []).filter(f => f.geometry); const t = tname(L.name, used);
-            const keys = [...new Set(feats.flatMap(f => Object.keys(propsOut(f.properties))))].filter(k => !/^(fid|geom)$/i.test(k)).slice(0, 100);
+            const keys = [...new Set(feats.flatMap(f => Object.keys(propsOut(f.properties))))].filter(k => !/^(fid|geom)$/i.test(k)); if (keys.length > 100) lost.push(T('« {n} » : trop de colonnes pour ce format ({m} au plus), laissées de côté : {l}', {n: String(L.name || t), m: 100, l: keys.slice(100, 108).join(', ') + (keys.length > 108 ? ` … (${keys.length - 100})` : '')})); keys.length = Math.min(100, keys.length);
             const typ = k => (feats.every(f => { const v = propsOut(f.properties)[k]; return v == null || (typeof v === 'number' && Number.isInteger(v)); }) ? 'INTEGER' : feats.every(f => { const v = propsOut(f.properties)[k]; return v == null || typeof v === 'number'; }) ? 'REAL' : 'TEXT');
             const types = keys.map(typ), gt = (() => { const s = new Set(feats.map(f => f.geometry.type)); return s.size === 1 ? [...s][0].toUpperCase() : 'GEOMETRY'; })();
             mk(t, `CREATE TABLE ${q(t)} (fid INTEGER PRIMARY KEY NOT NULL, geom ${gt}${keys.map((k, i) => `, ${q(k)} ${types[i]}`).join('')})`,
@@ -689,7 +689,7 @@
         // (sans PRIMARY KEY ni UNIQUE sur du texte : pas d'index automatique à écrire ; les lecteurs — QGIS, GDAL — n'en ont pas besoin)
         mk('gpkg_contents', 'CREATE TABLE gpkg_contents (table_name TEXT NOT NULL, data_type TEXT NOT NULL, identifier TEXT, description TEXT DEFAULT \'\', last_change DATETIME NOT NULL DEFAULT (strftime(\'%Y-%m-%dT%H:%M:%fZ\',\'now\')), min_x DOUBLE, min_y DOUBLE, max_x DOUBLE, max_y DOUBLE, srs_id INTEGER)', contents.map((c, i) => [i + 1, c[1]]));
         mk('gpkg_geometry_columns', 'CREATE TABLE gpkg_geometry_columns (table_name TEXT NOT NULL, column_name TEXT NOT NULL, geometry_type_name TEXT NOT NULL, srs_id INTEGER NOT NULL, z TINYINT NOT NULL, m TINYINT NOT NULL)', geomcols.map((r, i) => [i + 1, r]));
-        return sqliteDb(tables, {appId: 0x47504b47, userVersion: 10300});
+        const db = sqliteDb(tables, {appId: 0x47504b47, userVersion: 10300}); if (lost.length) db.lost = lost; return db; // ce qui n'a pas pu passer (à dire à la personne)
     }
     /** 🗃 un vrai fichier SQLite (sans bibliothèque) : tables = [{name, sql, rows: [[rowid, record(…) | [valeurs]]]} | {name, sql, view: true}]
      *  (rowid croissants ; une vue n'a pas de pages) ; appId / userVersion : l'en-tête (GeoPackage : « GPKG », 10300). Sert aussi aux MBTiles. */
@@ -785,7 +785,7 @@
             <p class="cl-mini">${e(T('Zoom actuel : {z}', {z: fr(z, 1)}))}${hid ? ` · <b>${e(T('caché à ce zoom'))}</b>` : ''} <button type="button" class="cl-link" data-sig-cmd="zoom-here"${dis}>${e(T('Visible seulement à partir d’ici'))}</button></p>`);
         // groupe et modèles
         const groups = [...new Set((spec.layers || []).map(x => x.group).filter(Boolean))], M = models().filter(m => m.type === L.type || (m.type === 'source') === (L.type === 'source'));
-        h += sec('sig-groupe', '🗂 Groupe et modèles de style', `<div class="cl-row"><span class="cl-k">${e(T('Groupe'))}</span><input type="text" data-sig-k="group" value="${e(L.group || '')}" list="sig-groups" maxlength="60" placeholder="${e(T('aucun'))}" aria-label="${e(T('Groupe du calque'))}"${dis}><datalist id="sig-groups">${groups.map(g => `<option value="${e(g)}">`).join('')}</datalist></div>
+        h += sec('sig-groupe', '🗂 Groupe et modèles de style', `<div class="cl-row"><span class="cl-k">${e(T('Groupe'))}</span><input type="text" data-sig-k="group" value="${e(L.group || '')}" list="sig-groups" maxlength="120" placeholder="${e(T('aucun ; ou Fond / Eau'))}" aria-label="${e(T('Groupe du calque'))}"${dis}><datalist id="sig-groups">${groups.map(g => `<option value="${e(g)}">`).join('')}</datalist></div>
             <div class="cl-row"><input type="text" data-sig-model-name maxlength="60" placeholder="${e(T('Nom du modèle'))}" aria-label="${e(T('Nom du modèle'))}"${dis}><button type="button" class="cl-tb" data-sig-cmd="model-save"${dis}>＋ ${e(T('Garder ce style comme modèle'))}</button></div>
             ${M.length ? `<ul class="sig-models">${M.map(m => `<li><span>${e(m.label)}</span><button type="button" class="cl-tb" data-sig-cmd="model-apply" data-key="${e(m.key)}"${dis}>${e(T('Appliquer'))}</button><button type="button" class="cl-ib" data-sig-cmd="model-del" data-key="${e(m.key)}" title="${e(T('Retirer le modèle'))}" aria-label="${e(T('Retirer le modèle'))}"${dis}>🗑</button></li>`).join('')}</ul>` : `<p class="cl-mini">${e(T('Aucun modèle pour l’instant.'))}</p>`}`);
         // vieille carte calée

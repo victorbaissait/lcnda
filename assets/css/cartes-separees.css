@@ -1,0 +1,50 @@
+/* 🗂 Cartes séparées (heritage-cartes-separees-ui.js) : onglets sous la Carte à dessiner, tableur, toutes les données, réglages. Bords nets, coins carrés, ombre bleue ; sombre ; 390 px. */
+.csep-bar { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px)); border-top: var(--line, 2px solid #080808); background: var(--white, #fff); min-width: 0; }
+/* la barre est la dernière rangée de .cl-body : le corps va toujours jusqu'au bas de la fenêtre (tests/test-carte-libre-dock-place.js) */
+.cl-body > .csep-bar { grid-column: 1 / -1; order: 9; position: sticky; bottom: 0; z-index: 3; }
+@media (min-width: 1101px) { .cl-tool.csep-on .cl-body { grid-template-rows: minmax(0, 1fr) auto; } }
+.csep-tabs { display: flex; gap: 4px; overflow-x: auto; min-width: 0; flex: 0 1 auto; scrollbar-width: thin; }
+.csep-tab { display: inline-flex; flex: 0 0 auto; border: 2px solid var(--ink, #080808); background: var(--paper, #fbfbfb); max-width: 220px; }
+.csep-tab button { border: 0; background: none; color: inherit; font: inherit; font-weight: 700; min-height: 32px; padding: 4px 9px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.csep-tab .csep-dots { padding: 4px 7px; flex: 0 0 auto; }
+.csep-tab.is-on { background: var(--blue-bright, #055dff); color: #fff; }
+.csep-tab button:focus-visible { outline: 3px solid var(--blue-bright, #055dff); outline-offset: -3px; }
+.csep-tab.is-on button:focus-visible { outline-color: #fff; }
+.csep-pc { display: block; font-size: 12px; font-weight: 400; color: var(--muted, #6d6d6d); }
+.csep-radio { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; border: 2px solid var(--line-color, #d6d6d6); margin: 4px 0; cursor: pointer; min-width: 0; }
+.csep-radio:has(input:checked) { border-color: var(--ink, #080808); background: var(--blue-soft, #eaf2ff); }
+.csep-radio > span { min-width: 0; }
+.csep-set, .csep-target { border: 2px solid var(--ink, #080808); padding: 8px 10px; margin: 0 0 12px; min-width: 0; }
+.csep-set legend, .csep-target legend { font-weight: 800; padding: 0 6px; }
+.csep-target { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.csep-tag { font-size: 11px; font-weight: 700; padding: 1px 6px; background: #ffe58a; color: #111; }
+.csep-list { display: grid; gap: 4px; max-height: 40vh; overflow: auto; }
+.csep-imps, .csep-diff, .csep-rl { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
+.csep-imps > li { border: 2px solid var(--ink, #080808); padding: 8px 10px; min-width: 0; overflow-wrap: anywhere; }
+.csep-rules { border: 2px solid var(--ink, #080808); padding: 6px 10px; margin: 10px 0 0; }
+.csep-rules summary, .csep-dlg summary { font-weight: 700; cursor: pointer; }
+.csep-dlg details[data-adv] { margin: 0 0 12px; }
+.csep-dlg details[data-adv] > .csep-set { margin-top: 10px; }
+.csep-dlg .sig-twrap { max-height: 52vh; }
+.csep-all th.csep-c, .csep-all td.csep-c { text-align: center; max-width: 150px; }
+.csep-all th label { display: inline-flex; gap: 4px; align-items: center; font-weight: 700; max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
+.csep-all input[type="checkbox"] { width: 20px; height: 20px; }
+.csep-sheet .sig-table td { padding: 0; }
+.csep-sheet .sig-table tr.is-ro td { padding: 3px 6px; background: var(--paper, #fbfbfb); color: var(--muted, #6d6d6d); }
+.csep-sheet .sig-table td input { border: 0; background: transparent; color: inherit; font: inherit; width: 100%; min-width: 8ch; min-height: 28px; padding: 3px 6px; field-sizing: content; max-width: 260px; }
+.csep-sheet .sig-table td input:focus { outline: 2px solid var(--blue-bright, #055dff); outline-offset: -2px; background: var(--white, #fff); }
+.csep-num { border: 0; background: none; color: inherit; font: inherit; width: 100%; min-height: 28px; padding: 0 6px; }
+.csep-say:empty { display: none; }
+.csep-say { font-weight: 700; color: inherit; }
+.cl-tool.csep-wide { --sig-side: min(560px, 46vw); }
+.csep-pick input { min-width: 0; max-width: 100%; }
+.csep-imps input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.csep-imps label.cl-tb { position: relative; cursor: pointer; }
+:root[data-theme="dark"] .csep-radio:has(input:checked) { background: #17263f; }
+@media (max-width: 760px) {
+    .csep-bar { flex-wrap: wrap; padding: 6px 8px; gap: 5px; }
+    .csep-tabs { flex: 1 1 100%; }
+    .csep-bar .cl-sp { display: none; }
+    .csep-bar .cl-tb { flex: 1 1 auto; white-space: normal; }
+    .csep-sheet .sig-table td input { min-height: 36px; }
+}

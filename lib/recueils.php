@@ -35,7 +35,7 @@ function recueil_touch(PDO $pdo, int $id): void
 /** Tous les recueils, avec leurs chiffres et la vignette de la première page. */
 function recueils_list(PDO $pdo, string $q = ''): array
 {
-    if (function_exists('recueil_dossiers_ensure')) { recueil_dossiers_ensure($pdo); } // 📁 recueils.folder_id, recueil_folders
+    if (function_exists('recueil_dossiers_ensure') && db_table_exists($pdo, 'recueil_folders')) { recueil_dossiers_ensure($pdo); } // 📁 recueils.folder_id, recueil_folders (// 🔒 une lecture ne crée rien : sans dossiers, rien à créer pour lire)
     $rows = $pdo->query('SELECT * FROM recueils ORDER BY title COLLATE NOCASE, id')->fetchAll();
     $count = static fn(string $sql) => array_column($pdo->query($sql)->fetchAll(PDO::FETCH_NUM), 1, 0);
     $pages = $count('SELECT recueil_id, COUNT(*) FROM recueil_pages GROUP BY recueil_id');

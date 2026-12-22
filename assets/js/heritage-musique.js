@@ -228,7 +228,7 @@
         const bar = `<div class="mm-tbar"><input type="search" class="mm-q" data-mm-q value="${esc(V.q)}" placeholder="${esc(T('Chercher un titre, un artiste, un album…'))}" aria-label="${esc(T('Chercher'))}">
             ${V.filter || ['recent'].includes(V.view) ? '' : `<label class="mm-sort"><span>${esc(T('Trier'))}</span><select data-mm-sort>${[['artist', 'par artiste'], ['title', 'par titre'], ['album', 'par album'], ['year', 'par année'], ['added', 'derniers ajoutés'], ['plays', 'les plus écoutés']].map(([k, l]) => `<option value="${k}"${V.sort === k ? ' selected' : ''}>${esc(T(l))}</option>`).join('')}</select></label>`}
             <button type="button" class="button small" data-mm-act="playall"${list.length ? '' : ' disabled'}>▶ ${esc(T('Tout lire'))}</button><button type="button" class="button small secondary" data-mm-act="shuffleall"${list.length ? '' : ' disabled'}>🔀 ${esc(T('Au hasard'))}</button></div>
-            ${sel.size ? `<div class="mm-selbar" role="toolbar"><b>${esc(T('{n} choisis', {n: sel.size}))}</b><button type="button" class="button small" data-mm-bulk="play">▶ ${esc(T('Lire'))}</button><button type="button" class="button small secondary" data-mm-bulk="next">⤵ ${esc(T('Lire ensuite'))}</button><button type="button" class="button small secondary" data-mm-bulk="queue">＋ ${esc(T('À la file'))}</button>${ro ? '' : `<button type="button" class="button small secondary" data-mm-bulk="tolist">📃 ${esc(T('Dans une liste…'))}</button><button type="button" class="button small secondary" data-mm-bulk="edit">✏️ ${esc(T('Corriger…'))}</button><button type="button" class="button small secondary" data-mm-bulk="link">🌳 ${esc(T('Lier à un ancêtre…'))}</button><button type="button" class="button small secondary" data-mm-bulk="remove">🗑 ${esc(T('Retirer'))}</button>`}<button type="button" class="link-button" data-mm-bulk="none">${esc(T('Rien choisir'))}</button></div>` : ''}`;
+            ${sel.size ? `<div class="mm-selbar" role="toolbar"><b>${esc(T('{n} choisis', {n: sel.size}))}</b><button type="button" class="button small" data-mm-bulk="play">▶ ${esc(T('Lire'))}</button><button type="button" class="button small secondary" data-mm-bulk="next">⤵ ${esc(T('Lire ensuite'))}</button><button type="button" class="button small secondary" data-mm-bulk="queue">＋ ${esc(T('À la file'))}</button>${ro ? '' : `<button type="button" class="button small secondary" data-mm-bulk="tolist">📃 ${esc(T('Dans une liste…'))}</button><button type="button" class="button small secondary" data-mm-bulk="edit">✏️ ${esc(T('Corriger…'))}</button>${[...V.sel].some(i => ext.musiqueUI.writable?.(tr(i))) ? `<button type="button" class="button small secondary" data-mm-bulk="write">✍️ ${esc(T('Dans les fichiers…'))}</button>` : ''}<button type="button" class="button small secondary" data-mm-bulk="link">🌳 ${esc(T('Lier à un ancêtre…'))}</button><button type="button" class="button small secondary" data-mm-bulk="remove">🗑 ${esc(T('Retirer'))}</button>`}<button type="button" class="link-button" data-mm-bulk="none">${esc(T('Rien choisir'))}</button></div>` : ''}`;
         if (!list.length) return bar + emptyLib();
         const max = 600, shown = list.slice(0, max + V.page * max);
         const cur = P().current()?.id;
@@ -251,6 +251,7 @@
         if (!ro) items.push('-',
             {icon: '📃', label: T('Ajouter à une liste…'), run: () => ext.musiqueUI.addToList([id])},
             {icon: '✏️', label: T('Corriger les étiquettes…'), run: () => ext.musiqueUI.editDialog([id])},
+            ...(ext.musiqueUI.writable?.(t) ? [{icon: '✍️', label: T('Écrire les étiquettes dans le fichier…'), help: T('↶ Annuler possible'), run: () => ext.musiqueUI.writeDialog([id])}] : []),
             {icon: '🌳', label: T('Lier à un ancêtre…'), run: () => ext.musiqueUI.linkDialog({trackIds: [id]})},
             {icon: '🎙️', label: t.family ? T('Ce n’est pas un enregistrement de la famille') : T('C’est un enregistrement de la famille…'), run: () => ext.musiqueUI.familyDialog(id)},
             {icon: t.fav ? '☆' : '⭐', label: t.fav ? T('Retirer des favoris') : T('Favori'), run: () => toggleFav(id)},
@@ -357,6 +358,7 @@
         if (k === 'queue') return P().enqueue(ts, 'end');
         if (k === 'tolist') return ext.musiqueUI.addToList(ids);
         if (k === 'edit') return ext.musiqueUI.editDialog(ids);
+        if (k === 'write') return ext.musiqueUI.writeDialog(ids);
         if (k === 'link') return ext.musiqueUI.linkDialog({trackIds: ids});
         if (k === 'remove') return removeTracks(ids);
     }

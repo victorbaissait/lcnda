@@ -323,12 +323,13 @@
         const band = down ? clamp(num(o.band) || fs * 2.6, fs * 1.2, 120) : (W - 2) / depth;
         const H = down ? band * depth : clamp(num(o.height) || Math.max(260, Math.round(W * .7)), 160, 3000), len = down ? W : H;
         const by = o.colorBy || '', stroke = o.border === false ? 'none' : '#ffffff';
+        const AX = ext.animeConstruit, av = AX?.av(o) ?? null; if (av !== null) AX.sayGen(av, depth); // 🎬 génération après génération (o.avance)
         let svg = '', drawn = 0; const legend = [];
         const fillOf = (node, d, base) => { const r = list[node.i] || {}; if (color(r.color, '')) return color(r.color, '');
             if (by === 'gender') return GENDER[r.gender] || GENDER.unknown; if (by === 'gen') return pick(spec, d); return mix(base, '#ffffff', Math.min(.55, Math.max(0, d - 1) * .12)); };
         const draw = (node, d, a0, a1, base) => {
             if (drawn > 5000 || a1 - a0 < .4 || d >= depth) return;
-            const r = list[node.i] || {}, f = fillOf(node, d, base), pid = Number(r.pid) > 0 ? Number(r.pid) : 0;
+            const r = list[node.i] || {}, f = fillOf(node, d, base), pid = Number(r.pid) > 0 ? Number(r.pid) : 0, at0 = svg.length;
             const [x, y, w, h] = down ? [a0, d * band, a1 - a0, band] : [d * band, a0, band, a1 - a0];
             const yr = str(r.year, 12), desc = node.size - 1, t = `${node.name}${yr && !node.name.includes(yr) ? ` (${yr})` : ''}\n${sizeBy === 'desc' ? i18n('{n} · {p} % de la descendance', {n: pl(desc, 'descendant'), p: fmt(100 * node.size / total, 1)}) : `${fmt(node.size, 1)} · ${fmt(100 * node.size / total, 1)} %`}${pid ? '\n' + i18n('Clic : ouvrir la fiche') : ''}`;
             svg += `<g class="c2-ic"${pid ? ` data-c2-pid="${pid}"` : ''}>${tip(t)}<rect x="${r2(x + .5)}" y="${r2(y + .5)}" width="${r2(Math.max(.5, w - 1))}" height="${r2(Math.max(.5, h - 1))}" rx="${w > 8 && h > 8 ? 3 : 0}" fill="${f}" stroke="${stroke}" stroke-width=".8"/>`;
@@ -339,6 +340,7 @@
                 else if (!down && h >= fz * 1.1 && fz >= 5) { const l = cut(lines.join(' · '), w - 8, fz); if (l) svg += T(x + 5, y + h / 2, l, {size: fz, weight: 600, fill: fc}); }
             }
             svg += '</g>'; drawn++;
+            if (av !== null && d) svg = svg.slice(0, at0) + AX.slide(AX.prog(av, d - 1, depth - 1), svg.slice(at0), down ? 0 : -band * .6, down ? -band * .6 : 0);
             const tot = node.kids.reduce((a, k) => a + k.size, 0) || 1, inner = sizeBy === 'value' ? Math.min(1, tot / (node.size || tot)) : 1;
             let a = a0; const kids = o.sort === 'size' ? [...node.kids].sort((p, q) => q.size - p.size) : node.kids;
             kids.forEach((k, i) => { const span = (a1 - a0) * inner * k.size / tot; draw(k, d + 1, a, a + span, d === 0 && roots.length === 1 && by === '' ? pick(spec, i) : base); if (d === 0 && roots.length === 1 && i < 14 && by === '') legend.push({label: k.name, color: pick(spec, i)}); a += span; });

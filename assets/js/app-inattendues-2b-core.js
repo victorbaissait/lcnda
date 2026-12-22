@@ -85,6 +85,12 @@
         const ioi = []; for (let i = 1; i < notes.length; i++) ioi.push(notes[i].start - notes[i - 1].start);
         let b = ioi.length ? median(ioi.filter(x => x > 0.06)) : 0.5; if (!(b > 0)) b = 0.5;
         while (b < 0.3) b *= 2; while (b > 1.2) b /= 2;
+        // affiner : le pas de grille (±12 %) où tombent le mieux les attaques (la médiane seule se trompe de quelques %)
+        // (phase libre : une attaque détectée un peu tard partout ne fausse pas le pas)
+        const on = notes.map(n => n.start - notes[0].start);
+        if (on.length >= 4) { let best = b, bestR = -1;
+            for (let f = 0.88; f <= 1.12001; f += 0.0025) { const u = b * f / 4; let c = 0, s = 0; on.forEach(x => { const a = 2 * Math.PI * x / u; c += Math.cos(a); s += Math.sin(a); }); const R = Math.hypot(c, s) / on.length - Math.abs(f - 1) * 0.05; if (R > bestR) { bestR = R; best = b * f; } }
+            b = best; }
         return b;
     }
     /** notes → partition {bpm, beats, notes: [{m (midi, null = silence), d (en doubles croches)}]} */
@@ -259,7 +265,7 @@
     function boxes(papers = [], objects = []) {
         const by = new Map();
         const put = (where, it) => { const w = String(where || '').trim(); if (!w) return; const k = fold(w); if (!by.has(k)) by.set(k, {name: w, papers: [], objects: [], people: new Map()}); const b = by.get(k); (it.kind === 'paper' ? b.papers : b.objects).push(it); (it.people || []).forEach(p => b.people.set(p.id, p)); };
-        papers.forEach(p => put(p.storage_location, {kind: 'paper', id: p.id, title: [p.class_number, p.title].filter(Boolean).join(' · '), people: p.people || []}));
+        papers.forEach(p => put(p.storage_location, {kind: 'paper', id: p.id, title: p.title ? (p.class_number ? `${p.title} (${p.class_number})` : p.title) : String(p.class_number || ''), people: p.people || []}));
         objects.forEach(o => put(o.location_text, {kind: 'object', id: o.id, title: o.title || '', people: o.people || (o.holder_person ? [o.holder_person] : [])}));
         return [...by.values()].map(b => ({...b, people: [...b.people.values()]})).sort((a, b) => a.name.localeCompare(b.name, 'fr', {numeric: true}));
     }

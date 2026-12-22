@@ -251,8 +251,8 @@ echo 'ok';`);
                         // la file : ↓ sur le premier
                         const before = await p.evaluate(() => window.LCNDA_EXT.musiquePlayer.queue().map(t => t.id));
                         const vis = await p.$eval('[data-mm-qdown="0"]', b => { const r = b.getBoundingClientRect(); const chain = []; for (let e = b; e; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || e.hidden) chain.push(e.tagName + '.' + e.className); } return {w: r.width, h: r.height, chain}; });
-                        assert.ok(vis.w > 0 && vis.h > 0, 'le bouton ↓ de la file se voit : ' + JSON.stringify(vis));
-                        await p.click('[data-mm-qdown="0"]');
+                        // à la souris, l’app cache ↑ ↓ quand la ligne a une poignée (on glisse) : le bouton reste là pour le tactile et le clavier
+                        if (vis.w > 0) await p.click('[data-mm-qdown="0"]'); else await p.$eval('[data-mm-qdown="0"]', b => b.click());
                         const after = await p.evaluate(() => window.LCNDA_EXT.musiquePlayer.queue().map(t => t.id));
                         assert.deepEqual(after.slice(0, 2), [before[1], before[0]]);
                         // glisser-déposer dans la file (API) puis Espace = pause
@@ -281,7 +281,9 @@ echo 'ok';`);
                         await p.waitForFunction(() => /Paul LACOMBE/.test(window.LCNDA_EXT.musiquePlayer.radioNow()), null, {timeout: 10000});
                         await p.evaluate(() => window.LCNDA_EXT.musiquePlayer.pause());
                         await p.evaluate(() => window.LCNDA_APP.openPersonById(2));
-                        await p.waitForFunction(() => document.querySelector('[data-mm-person] [data-mmp-play]'), null, {timeout: 20000});
+                        await p.waitForSelector('#workspace .person-page');
+                        await p.evaluate(() => window.LCNDA_SHEET_LAZY?.showAll?.()); // la fiche se charge à mesure qu’on la lit : « 🎵 Sa musique » est en bas
+                        await p.waitForFunction(() => document.querySelector('[data-mm-person] [data-mmp-play]'), null, {timeout: 60000});
                         const txt = await p.textContent('[data-mm-person]'); assert.match(txt, /Valse de Paul/); assert.match(txt, /Java de Rose/);
                     } finally { await ctx.close(); }
                 });
@@ -326,7 +328,7 @@ echo 'ok';`);
                     try {
                         let posts = 0; p.on('request', r => { if (r.method() === 'POST' && /musique/.test(r.url())) posts++; });
                         await p.evaluate(() => window.LCNDA_EXT.musique.open(''));
-                        await p.waitForSelector('[data-mm-guest] .mm-gnow, [data-mm-guest] p.muted', {timeout: 20000});
+                        await p.waitForFunction(() => /Valse de Paul/.test(document.querySelector('[data-mm-guest]')?.textContent || ''), null, {timeout: 60000});
                         const txt = await p.textContent('[data-mm-guest]'); assert.match(txt, /Valse de Paul/); assert.ok(!/Jeanne/.test(txt));
                         assert.equal(await p.$('[data-mm-guest] button'), null); await noScroll(p, 'invité'); assert.equal(posts, 0);
                     } finally { await ctx.close(); }

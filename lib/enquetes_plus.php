@@ -66,11 +66,17 @@ function enqp_inv_exists(PDO $pdo, int $id): bool
     $s = $pdo->prepare('SELECT 1 FROM investigations WHERE id=?'); $s->execute([$id]); return (bool) $s->fetchColumn();
 }
 
+/** 🔒 les tables de ce fichier sont-elles là ? (une lecture ne les crée jamais : elles naissent au premier enregistrement, enqp_post) */
+function enqp_ready(PDO $pdo): bool
+{
+    return db_tables_exist($pdo, ['investigation_extras', 'investigation_negatives', 'investigation_negative_media']);
+}
+
 function enqp_extras(PDO $pdo, int $id): array
 {
-    enqp_ensure($pdo);
-    $s = $pdo->prepare('SELECT * FROM investigation_extras WHERE investigation_id=?'); $s->execute([$id]);
-    $r = $s->fetch(PDO::FETCH_ASSOC) ?: ['investigation_id' => $id, 'conclusion' => '', 'proof' => '', 'kept_item_ids' => '', 'concluded_at' => '', 'seconds' => 0, 'chrono_started' => ''];
+    $r = false;
+    if (enqp_ready($pdo)) { enqp_ensure($pdo); $s = $pdo->prepare('SELECT * FROM investigation_extras WHERE investigation_id=?'); $s->execute([$id]); $r = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor(); }
+    $r = $r ?: ['investigation_id' => $id, 'conclusion' => '', 'proof' => '', 'kept_item_ids' => '', 'concluded_at' => '', 'seconds' => 0, 'chrono_started' => ''];
     $r['seconds'] = (int) $r['seconds'];
     $r['perso'] = enqp_perso_decode((string) ($r['perso'] ?? ''));
     $r['kept_item_ids'] = array_values(array_filter(array_map('intval', explode(',', (string) $r['kept_item_ids']))));
@@ -735,6 +741,7 @@ function enqp_cote_key(string $s): string
 
 function enqp_negatives(PDO $pdo, int $id): array
 {
+    if (!enqp_ready($pdo)) { return []; } // 🔒 une lecture ne crée rien
     enqp_ensure($pdo);
     $s = $pdo->prepare('SELECT * FROM investigation_negatives WHERE investigation_id=? ORDER BY searched_on DESC, id DESC'); $s->execute([$id]);
     return array_map(static fn($r) => ['id' => (int) $r['id'], 'investigation_id' => (int) $r['investigation_id'], 'repository' => $r['repository'], 'cote' => $r['cote'],
@@ -769,9 +776,9 @@ function enqp_folder_path($v): string
 /** ⚠️ déjà parcouru ? même cote (lettres et chiffres) et des années qui se recouvrent, dans n'importe quelle enquête */
 function enqp_check_negative(PDO $pdo, array $q): array
 {
-    enqp_ensure($pdo);
     $key = enqp_cote_key((string) ($q['cote'] ?? ''));
-    if ($key === '') { return ['matches' => []]; }
+    if ($key === '' || !enqp_ready($pdo)) { return ['matches' => []]; } // 🔒 une lecture ne crée rien
+    enqp_ensure($pdo);
     $from = safe_int($q['year_from'] ?? 0); $to = safe_int($q['year_to'] ?? 0); if ($to && $from > $to) { [$from, $to] = [$to, $from]; }
     $except = safe_int($q['except'] ?? 0);
     $rows = $pdo->query("SELECT n.*, i.title AS investigation_title FROM investigation_negatives n LEFT JOIN investigations i ON i.id=n.investigation_id ORDER BY n.searched_on DESC, n.id DESC")->fetchAll(PDO::FETCH_ASSOC);
@@ -794,7 +801,7 @@ function enqp_get(PDO $pdo, array $q): array
     $op = (string) ($q['op'] ?? '');
     if ($op === 'cotes_known') { require_once __DIR__ . '/cotes.php'; return ['known' => (object) cotes_known($pdo)]; } // 🏷 lu à chaque ouverture : rien à créer pour lire (lib/cotes.php)
     if (in_array($op, ['cote_get', 'cotes_list', 'cotes_known'], true)) { require_once __DIR__ . '/cotes.php'; return match ($op) { 'cote_get' => cote_get($pdo, $q), 'cotes_list' => cotes_list($pdo), 'cotes_known' => ['known' => (object) cotes_known($pdo)] }; } // 🏷 lib/cotes.php // (avant enqp_ensure : une cote se lit sans rien créer)
-    enqp_ensure($pdo);
+    $ready = enqp_ready($pdo); if ($ready) { enqp_ensure($pdo); } // 🔒 une lecture ne crée rien : sans les tables, réponses vides
     if ($op === 'detail') { $id = safe_int($q['id'] ?? 0); $ex = enqp_extras($pdo, $id);
         if (is_array($ex['perso']) && is_array($ex['perso']['custom'] ?? null) && function_exists('kiosk_state') && !empty(kiosk_state()['on'])) { $ex['perso']['custom'] = enqp_custom_kiosk($pdo, $ex['perso']['custom']); }
         return ['extras' => $ex, 'negatives' => enqp_negatives($pdo, $id), 'places' => (object) enqp_item_places($pdo, $id)]; }
@@ -813,7 +820,7 @@ function enqp_get(PDO $pdo, array $q): array
     if ($op === 'pistes') { return enqp_pistes($pdo, $q); } // 📌 toutes les pistes de toutes les enquêtes (Enquêtes → 📌 Pistes)
     if ($op === 'times') { // le temps passé de chaque enquête (la liste)
         $out = [];
-        foreach ($pdo->query('SELECT investigation_id FROM investigation_extras')->fetchAll(PDO::FETCH_COLUMN) as $id) { $e = enqp_extras($pdo, (int) $id); $out[(int) $id] = ['elapsed' => $e['elapsed'], 'running' => $e['running'], 'concluded' => $e['conclusion'] !== '']; }
+        foreach ($ready ? $pdo->query('SELECT investigation_id FROM investigation_extras')->fetchAll(PDO::FETCH_COLUMN) : [] as $id) { $e = enqp_extras($pdo, (int) $id); $out[(int) $id] = ['elapsed' => $e['elapsed'], 'running' => $e['running'], 'concluded' => $e['conclusion'] !== '']; }
         return ['times' => (object) $out];
     }
     throw new RuntimeException('Demande inconnue.');

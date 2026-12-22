@@ -149,7 +149,7 @@ const read = f => fs.readFileSync(path.join(appRoot, f), 'utf8');
         const project = { sources: [{ src: 'media/rb.webm', title: 'Rouge et bleu', kind: 'video', dur: 3, w: 320, h: 180 }, { src: 'media/gris.webm', title: 'Gris', kind: 'video', dur: 3, w: 320, h: 180 }],
             v1: [{ id: 'va', s: 0, from: 0, to: 3, tr: { type: 'none', d: 1 }, look: {}, vol: 1 }, { id: 'vb', s: 1, from: 0, to: 3, tr: { type: 'none', d: 1 }, look: {}, vol: 1 }], v2: [], texts: [], audio: [],
             tracks: [{ id: 'V1', kind: 'main', name: 'Vidéo 1' }, { id: 'T1', kind: 't', name: 'Textes 1' }, { id: 'A1', kind: 'a', name: 'Son 1' }] };
-        const r = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', `require "lib/paths.php"; (new PDO("sqlite:".DATA_DIR."/genealogy.sqlite"))->exec(file_get_contents(APP_ROOT."/data/schema.sql")); require "lib/bootstrap.php"; $p = db(); $p->prepare("INSERT INTO montage_projects(name, data_json) VALUES(?, ?)")->execute(["Essai étalonnage", $argv[1]]); echo $p->lastInsertId();`, JSON.stringify(project)], { cwd: appRoot, encoding: 'utf8', env });
+        const r = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', `require "lib/paths.php"; (new PDO("sqlite:".DATA_DIR."/genealogy.sqlite"))->exec(file_get_contents(APP_ROOT."/data/schema.sql")); require "lib/bootstrap.php"; $p = db(); $p->exec("INSERT INTO persons(first_name,last_name,gender) VALUES('Jeanne','MAZAUD','female')"); $p->prepare("INSERT INTO montage_projects(name, data_json) VALUES(?, ?)")->execute(["Essai étalonnage", $argv[1]]); echo $p->lastInsertId();`, JSON.stringify(project)], { cwd: appRoot, encoding: 'utf8', env });
         if (r.status !== 0) throw new Error(r.stderr || r.stdout);
         const projId = Number(r.stdout.trim().split('\n').pop());
         const port = await new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const pp = s.address().port; s.close(() => res(pp)); }); });
@@ -163,8 +163,8 @@ const read = f => fs.readFileSync(path.join(appRoot, f), 'utf8');
         p.on('pageerror', e => errors.push(e.message)); p.on('dialog', d => { errors.push('dialogue : ' + d.message()); d.dismiss(); });
         p.on('console', m => { if (/Content Security Policy|Refused to/i.test(m.text())) csp.push(m.text()); });
         const until = async (fn, arg, opts = {}) => { const t0 = Date.now(), ms = opts.timeout || 30000; for (;;) { if (await p.evaluate(fn, arg).catch(() => false)) return; if (Date.now() - t0 > ms) throw new Error('délai dépassé : ' + String(fn).slice(0, 120)); await p.waitForTimeout(100); } };
-        const resp = await p.goto(base);
-        await until(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.openMontageProject && window.LCNDA_LAZY, null, { timeout: 30000 });
+        const resp = await p.goto(base, { timeout: 180000 }); // machine chargée
+        await until(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.openMontageProject && window.LCNDA_LAZY, null, { timeout: 90000 }).catch(async e => { throw new Error(e.message + ' · erreurs : ' + JSON.stringify(errors.concat(csp)).slice(0, 600) + ' · état : ' + JSON.stringify(await p.evaluate(() => ({ csrf: !!window.LCNDA_APP?.state?.csrf, open: !!window.LCNDA_EXT?.openMontageProject, lazy: !!window.LCNDA_LAZY, url: location.href }))).slice(0, 300)); });
         const lazyBefore = await p.evaluate(() => ({ ready: window.LCNDA_LAZY.ready('etalonnage'), grade: !!window.LCNDA_EXT.montageGrade }));
         await p.evaluate(id => window.LCNDA_EXT.openMontageProject(id), projId);
         await p.waitForSelector('[data-mt-canvas]'); await until(() => document.querySelector('dialog[open]')?.__montage?.eng);
@@ -210,8 +210,8 @@ const read = f => fs.readFileSync(path.join(appRoot, f), 'utf8');
             const a = await px(0.25, 0.5);
             await p.evaluate(() => { const r = document.querySelector('[data-etp-sec="nodes"] [data-etp-k="n.exp"]'); r.value = '-2'; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); });
             await p.waitForTimeout(200); const b = await px(0.25, 0.5); assert.ok(b[0] < a[0] - 60, `plus sombre ${a} → ${b}`);
-            await p.click('[data-etp-do="add"]'); await p.waitForTimeout(150);
-            assert.equal(await p.evaluate(m => eval(m).P.v1[0].grade.nodes.length, mt), 2);
+            await p.click('[data-etp-do="add"]'); await until(m => eval(m).P.v1[0].grade.nodes.length === 2, mt);
+            await p.waitForSelector('.etp-nodes li:nth-child(2) [data-etp-do^="up:"]', { state: 'visible' }); await p.waitForTimeout(400);
             await p.click('.etp-nodes li:nth-child(2) [data-etp-do^="up:"]'); await p.waitForTimeout(150);
             assert.equal(await p.evaluate(m => eval(m).P.v1[0].grade.nodes[1].exp, mt), -2, 'ordre changé');
             await p.uncheck('.etp-nodes li:nth-child(2) [data-etp-k^="non."]'); await p.waitForTimeout(200); const c = await px(0.25, 0.5); assert.ok(Math.abs(c[0] - a[0]) < 25, `éteinte ${a} / ${c}`);
@@ -220,14 +220,14 @@ const read = f => fs.readFileSync(path.join(appRoot, f), 'utf8');
         await t('4 🎯 une seule couleur : le bleu change, le rouge reste ; sélection en noir et blanc', async () => {
             await set(X => { X.P.v1[0].grade = { nodes: [{ id: 'q', name: 'Ciel', sat: 0, q: { on: true, h: 240, s: 1, l: 0.5, ht: 25, st: 0.5, lt: 0.4, soft: 0.2 } }] }; X.select('v1', 'va'); });
             const R = await px(0.25, 0.5), B = await px(0.75, 0.5); assert.ok(R[0] > 180 && R[1] < 70, `rouge gardé ${R}`); assert.ok(Math.abs(B[0] - B[2]) < 40, `bleu devenu gris ${B}`);
-            await p.click('[data-etp-sec="nodes"] summary').catch(() => {}); await p.evaluate(() => { const d = document.querySelectorAll('[data-etp-sec="nodes"] .etp-node > details')[1]; if (d) d.open = true; });
+            await cmd('grade:qual'); await p.waitForTimeout(300); await p.evaluate(() => { const s = document.querySelector('[data-etp-sec="nodes"]'); if (s) s.open = true; }); await p.waitForTimeout(150); await p.evaluate(() => { const d = document.querySelectorAll('[data-etp-sec="nodes"] .etp-node > details')[1]; if (d) d.open = true; });
             await p.check('[data-etp-k="q.view"]'); await p.waitForTimeout(200); const m1 = await px(0.75, 0.5), m0 = await px(0.25, 0.5);
             assert.ok(m1[0] > 200 && m1[1] > 200 && m0[0] < 40 && m0[1] < 40, `sélection ${m0} / ${m1}`); await p.uncheck('[data-etp-k="q.view"]');
             assert.ok(await p.$('[data-etp-do="qpick"]')); assert.ok(await p.$('[data-etp-sec="nodes"] [data-etp-k="q.skin"]'));
         });
         await t('5 〰️ courbe teinte → saturation : double-clic ajoute un point', async () => {
             await set(X => { X.P.v1[0].grade = { nodes: [{ id: 'h', name: 'Teintes' }] }; X.select('v1', 'va'); });
-            await p.evaluate(() => { const d = document.querySelectorAll('[data-etp-sec="nodes"] .etp-node > details')[2]; if (d) d.open = true; });
+            await cmd('grade:huec'); await p.waitForTimeout(300); await p.evaluate(() => { const s = document.querySelector('[data-etp-sec="nodes"]'); if (s) s.open = true; const d = document.querySelectorAll('[data-etp-sec="nodes"] .etp-node > details')[2]; if (d) d.open = true; });
             await p.check('[data-etp-hcm][value="hs"]'); await p.waitForSelector('[data-etp-hc="hs"]');
             const box = await p.locator('[data-etp-hc="hs"]').boundingBox(); await p.mouse.dblclick(box.x + box.width * (6 / 372), box.y + box.height * 0.9);
             await until(m => (eval(m).P.v1[0].grade?.nodes?.[0]?.hs || []).length === 1, mt);

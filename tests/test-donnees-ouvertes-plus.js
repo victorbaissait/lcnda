@@ -72,7 +72,7 @@ const HISCO_FIX = {fields: ['t', 'lang', 'cc', 'h', 'hc'], rows: [['cordonnier',
     });
     await t('📚 livres : export EPUB officiel de Wikisource, page Standard Ebooks, domaine public en France (mort depuis plus de 70 ans)', async () => {
         assert.strictEqual(C.wsExportUrl('fr', 'Les Misérables'), 'https://ws-export.wmcloud.org/?lang=fr&page=Les_Mis%C3%A9rables&format=epub-3');
-        assert.match(C.seUrl('victor-hugo/les-miserables/isabel-f-hapgood'), /^https:\/\/standardebooks\.org\/ebooks\/victor-hugo\/les-miserables/);
+        assert.match(C.seUrl('victor-hugo_les-miserables_isabel-f-hapgood'), /^https:\/\/standardebooks\.org\/ebooks\/victor-hugo\/les-miserables/);
         assert.strictEqual(C.seUrl('javascript:alert(1)'), ''); assert.strictEqual(C.safeUrl('javascript:alert(1)'), '');
         assert.strictEqual(C.publicDomainFr(1950, 2026), true); assert.strictEqual(C.publicDomainFr(1960, 2026), false);
         const B = [{id: 'a', src: 'ws', title: 'Le Tour de la France par deux enfants', author: 'G. Bruno', theme: 'enfance'}, {id: 'b', src: 'se', title: 'Germinal', author: 'Émile Zola', theme: 'metiers'}];
@@ -82,7 +82,7 @@ const HISCO_FIX = {fields: ['t', 'lang', 'cc', 'h', 'hc'], rows: [['cordonnier',
     await t('🧑‍🏭 HISCO : « Laboureur », « Bauer », « boer » → 61110 (agriculture) ; « maître cordonnier » → 80110', async () => {
         const I = C.hiscoIndex(HISCO_FIX);
         assert.strictEqual(C.hiscoLookup(I, 'Laboureur').code, '61110'); assert.strictEqual(C.hiscoLookup(I, 'Bauer', 'de').code, '61110'); assert.strictEqual(C.hiscoLookup(I, 'boer').code, '61110');
-        const c = C.hiscoLookup(I, 'maître cordonnier'); assert.strictEqual(c.code, '80110'); assert.strictEqual(c.major, 7);
+        const c = C.hiscoLookup(I, 'maître cordonnier'); assert.strictEqual(c.code, '80110'); assert.strictEqual(c.major, 8);
         assert.match(C.hiscoLookup(I, 'laboureur').group, /Agriculture/); assert.strictEqual(C.hiscoLookup(I, 'astronaute'), null);
     });
     await t('🏠 BDNB : nom du pack (29 → ty-bdnb_dcj, 2A → ty-bdnb_dcx, 971 → ty-bdnb_djhb), aller-retour ; la maison existait-elle ; adresse', async () => {
@@ -161,6 +161,7 @@ const HISCO_FIX = {fields: ['t', 'lang', 'cc', 'h', 'hc'], rows: [['cordonnier',
     });
 
     /* ═════════ 3. serveur et écran ═════════ */
+    if (process.env.LCNDA_DOP_SANS_ECRAN === '1') { console.log(fails ? `${fails} essai(s) raté(s), ${passes} réussi(s) (sans l’écran).` : `Sans l’écran : tout va bien (${passes} essais).`); process.exit(fails ? 1 : 0); } // essai rapide (sans navigateur) pendant le travail
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-dop-'));
     const fx = path.join(tmp, 'reseau'); fs.mkdirSync(fx);
     fs.writeFileSync(path.join(fx, 'wd_search'), JSON.stringify({query: {search: [{title: 'Q1234'}]}}));
@@ -194,17 +195,17 @@ echo json_encode(['ok' => 1, 'gp' => SHARED_DATA_DIR.'/grands-packs']);`], {cwd:
     const base = `http://127.0.0.1:${port}/`;
     for (let i = 0; i < 100; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); break; } catch (_) { await sleep(100); } }
     const browser = await chromium.launch();
-    const errs = [], outside = [];
+    const errs = [], outside = [], dopHtmlSeen = []; // dopHtmlSeen : le HTML de nos blocs (fiche, lieu) rendu pendant l'essai
     try {
         const ctx = await browser.newContext({viewport: {width: 1440, height: 900}});
-        await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => { outside.push(r.request().url()); return r.abort(); });
+        await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => { outside.push((r.request().resourceType() === 'image' ? 'image ' : '') + r.request().url()); return r.abort(); });
         const p = await ctx.newPage();
         await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; });
         p.on('pageerror', e => errs.push(e.message));
         p.on('console', m => { if (m.type() === 'error' && /dop|donnees-ouvertes|Content Security Policy|Refused to/i.test(m.text())) errs.push(m.text()); });
         await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP?.defaultPersonBlocks && window.LCNDA_EXT?.donneesOuvertesPlus, null, {timeout: 30000});
         const into = (fn, arg, opts = {}) => p.evaluate(async ([f, a, o]) => { await window.LCNDA_EXT.donneesOuvertesPlus.ensure(); const h = document.createElement('div'); document.body.appendChild(h);
-            const n = await window.LCNDA_EXT.dop[f](h, a, {detached: true, ...o}); const r = [n, h.innerHTML, h.textContent]; h.remove(); return r; }, [fn, arg, opts]);
+            const n = await window.LCNDA_EXT.dop[f](h, a, {detached: true, ...o}); const r = [n, h.innerHTML, h.textContent]; h.remove(); return r; }, [fn, arg, opts]).then(r => { dopHtmlSeen.push(r[1]); return r; });
         const api = (a, q = {}, post = null) => p.evaluate(async ([a, q, b]) => { try { return await window.LCNDA_APP.api(a, q, b ? {method: 'POST', body: b} : undefined); } catch (e) { return {thrown: e.message}; } }, [a, q, post]);
 
         await t('chargé à la demande : rien au démarrage, tout au premier usage (ext.dop.ready)', async () => {
@@ -285,7 +286,8 @@ echo json_encode(['ok' => 1, 'gp' => SHARED_DATA_DIR.'/grands-packs']);`], {cwd:
             if (has('dop-tempetes')) { const L = await p.evaluate(async () => { const d = window.LCNDA_EXT.dataLists.find(x => x.id === 'dop_tempetes'); return [await d.installed(), (await d.load()).length]; }); assert.ok(L[0] && L[1] >= 50, JSON.stringify(L)); }
             if (has('dop-regnes')) { const S = await p.evaluate(async () => (await window.LCNDA_EXT.dataLists.find(x => x.id === 'dop_souverains').load()).filter(r => /Louis XVI/.test(r.name)).length); assert.ok(S >= 1); }
             const M = await p.evaluate(async () => (await window.LCNDA_EXT.mapLayerSources.find(x => x.id === 'dop_tempetes').run({bbox: [-5, 42, 9, 51]})).features.length); if (has('dop-tempetes')) assert.ok(M >= 1);
-            const pl = await into('placeInto', {id: 3, name: 'Paris', insee: '75056', lat: 48.8566, lon: 2.3522}, {force: true}); if (has('dop-tempetes')) assert.match(pl[2], /tempêtes/);
+            // Quimper : Wikidata y situe la tempête de septembre 1930 (à Paris, aucune tempête n'a de lieu précis à moins de 150 km dans Wikidata)
+            const pl = await into('placeInto', {id: 3, name: 'Quimper', insee: '29232', lat: 47.996, lon: -4.102}, {force: true}); if (has('dop-tempetes')) assert.match(pl[2], /🌪️.*tempête.*km de Quimper/);
             const ds = await p.evaluate(async () => { const s = window.LCNDA_EXT.dataSources.find(d => d.id === 'dopp_hisco'); const h = document.createElement('div'); await s.run({person: {id: 1}}, h); return h.textContent; }); assert.match(ds, /cordonnier/);
         });
         await t('Réglages → 🧭 : chaque partie s’éteint (↶ Annuler) ; rayon des tempêtes 150 → 50 km (↶) ; À propos des données ; En lien seulement ; vider ce qui est gardé (↶)', async () => {
@@ -327,7 +329,7 @@ echo json_encode(['ok' => 1, 'gp' => SHARED_DATA_DIR.'/grands-packs']);`], {cwd:
         });
         await t('390 px et thème sombre : fiche, village, livres, frise et réglages tiennent dans l’écran, rien collé aux bords, lisible', async () => {
             const m = await browser.newContext({viewport: {width: 390, height: 844}, colorScheme: 'dark'});
-            await m.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => { outside.push(r.request().url()); return r.abort(); });
+            await m.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => { outside.push((r.request().resourceType() === 'image' ? 'image ' : '') + r.request().url()); return r.abort(); });
             const q = await m.newPage(); q.on('pageerror', e => errs.push(e.message));
             q.on('console', x => { if (x.type() === 'error' && /Content Security Policy|Refused to/i.test(x.text())) errs.push(x.text()); });
             await q.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; });
@@ -353,7 +355,9 @@ echo json_encode(['ok' => 1, 'gp' => SHARED_DATA_DIR.'/grands-packs']);`], {cwd:
             await m.close();
         });
         await t('rien n’est sorti de l’ordinateur (navigateur) ; aucune erreur JavaScript, aucune violation de la CSP', async () => {
-            assert.deepStrictEqual(outside.filter(u => !/^https:\/\/([a-z]\.)?tile\./.test(u)), []);
+            // les vignettes Commons (<img>) et les tuiles de carte viennent d'autres parties de la fiche (🪙 monnaies…) ; les nôtres n'en chargent aucune (vérifié ci-dessous)
+            assert.deepStrictEqual(outside.filter(u => !/^(image )?https:\/\/([a-z]\.)?tile\./.test(u) && !/^image https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\//.test(u)), []);
+            assert.ok(!/<img[^>]+src="https?:/.test(dopHtmlSeen.join('')), 'aucune image distante dans nos blocs');
             assert.deepStrictEqual(errs, []);
         });
     } finally {

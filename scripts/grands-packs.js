@@ -67,7 +67,7 @@ function main() {
             m.packs[v.id] = {...line, variants: {...(line.variants || {}), [v.taille]: e}};
             fs.renameSync(abs, path.join(out, f));
             moved++;
-            console.log(`${v.id} (${v.taille}) : ${(e.size / 1e6).toFixed(1)} Mo, ${e.rows} lignes → version telech-${lot}-donnees`);
+            console.log(`${v.id} (${v.taille}) : ${(e.size / 1e6).toFixed(1)} Mo, ${e.rows} lignes → version ${lot === 'y' ? 'donnees-ouvertes-plus-bdnb' : `telech-${lot}-donnees`}`);
             continue;
         }
         if (!isBig(lot, f, fs.statSync(abs).size)) continue;
@@ -76,7 +76,7 @@ function main() {
         m.packs[id] = {...entryOf(abs, f), ...(old && old.variants ? {variants: old.variants} : {})};
         fs.renameSync(abs, path.join(out, f));
         moved++;
-        console.log(`${id} : ${(m.packs[id].size / 1e6).toFixed(1)} Mo, ${m.packs[id].rows} lignes → version telech-${lot}-donnees`);
+        console.log(`${id} : ${(m.packs[id].size / 1e6).toFixed(1)} Mo, ${m.packs[id].rows} lignes → version ${lot === 'y' ? 'donnees-ouvertes-plus-bdnb' : `telech-${lot}-donnees`}`);
     }
     // une ligne dont le fichier n'est ni ici ni déjà en ligne (le dossier ne contient que ce qui a été téléchargé de la version) reste
     m.version = new Date().toISOString().slice(0, 10);

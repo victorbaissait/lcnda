@@ -150,7 +150,10 @@
             if (!(km >= .05 && km <= 200)) throw new Error(T('La largeur va de 0,05 à 200 km.'));
             O().msg(el, T('Calcul…')); await new Promise(r => setTimeout(r, 20));
             const s0 = tool.spec(), LA = s0.layers.find(L => L.id === f.a), LB = s0.layers.find(L => L.id === f.b), A0 = await dataOfL(tool, f.a), B0 = f.b ? await dataOfL(tool, f.b) : null;
-            const r = Q().buffer(A0, km, {dissolve: !!f.dissolve, points: B0, name: T('À moins de {km} km de « {n} »', {km: fr(km, 2), n: lname(LA)}), maxCells: f.fine ? 1200 : 700});
+            // « ■ Arrêter » : pendant un calcul, l'app verrouille Fermer et × (app.js, is-save-locked)
+            let halt = false; const foot = el.querySelector('.clo-foot'), hb = document.createElement('button'); hb.type = 'button'; hb.className = 'cl-tb'; hb.dataset.q2Stop = '1'; hb.textContent = `■ ${T('Arrêter')}`; hb.addEventListener('click', () => { halt = true; }); foot?.insertBefore(hb, foot.querySelector('[data-clo-x]'));
+            const pct = p => O().msg(el, `${T('Calcul…')} ${Math.round(p * 100)} %`);
+            let r; try { r = await Q().bufferAsync(A0, km, {onProgress: pct, cancelled: () => halt || !el.isConnected, dissolve: !!f.dissolve, points: B0, name: T('À moins de {km} km de « {n} »', {km: fr(km, 2), n: lname(LA)}), maxCells: f.fine ? 1200 : 700}); } catch (e) { if (!e.cancelled) throw e; O().msg(el, T('Calcul arrêté.')); return false; } finally { hb.remove(); }
             if (!r.fc.features.length) throw new Error(T('Rien à entourer dans ce calque.'));
             const color = colorOf(el, 'color', '#2f6bff');
             const L = layer('source', {name: T('Tampon {km} km — {n}', {km: fr(km, 2), n: lname(LA)}), source: null, data: r.fc, style: {role: 'land', fill: color, stroke: color, fillOpacity: .2, strokeWidth: 1.2, labels: false}, meta: {qgis2: {op: 'buffer', km, dissolve: !!f.dissolve, count: !!B0, of: LA.name || lname(LA)}}});
@@ -576,7 +579,7 @@
             }
             if (st.k === 'buffer') {
                 const of = st.of ? zonesByName(s, st.of) : null; const src = of ? await dataOfL(tool, of.id) : await inputData(), pts = of ? await inputData() : null;
-                const r = Q().buffer(src, st.km, {dissolve: st.dissolve, points: pts, name: T('Tampon')}); const color = st.color || '#2f6bff';
+                const r = await Q().bufferAsync(src, st.km, {dissolve: st.dissolve, points: pts, name: T('Tampon')}); const color = st.color || '#2f6bff';
                 const B = layer('source', {name: T('Tampon {km} km — {n}', {km: fr(st.km, 2), n: of ? lname(of) : lname(L)}), source: null, data: r.fc, style: {role: 'land', fill: color, stroke: color, fillOpacity: .2, strokeWidth: 1.2, labels: false}, meta: {qgis2: {op: 'buffer', km: st.km, dissolve: st.dissolve, count: !!pts, ...(of ? {of: of.name} : {})}}});
                 const s2 = tool.spec(); s2.layers.push(B); tool.set(s2); made++; continue;
             }
@@ -661,7 +664,7 @@
 
     /* ═════════════ ⚙️ Réglages avancés ▸ (dans 🧰 Outils) ═════════════ */
     function advMenu(tool) {
-        const btn = tool.el.querySelector('[data-cl-cmd="tools"]'), items = [{icon: '🧪', label: T('Suite d’outils rejouable…'), help: T('enregistrer des étapes, les rejouer sur une autre branche ou un autre village'), run: () => openSuite(tool)}];
+        const btn = tool.el.querySelector('[data-cl-cmd="tools"]'), items = [{icon: '🧪', label: T('Suite d’outils rejouable…'), help: T('enregistrer des étapes, les rejouer sur une autre branche ou un autre village'), run: () => openSuite(tool)}, ...(ext.carteCalculs?.advItems?.(tool) || [])]; // 🔗 modeleur, ⌨️ petits programmes : heritage-carte-calculs.js
         if (UI().menuAt && btn) UI().menuAt(btn, items, {title: T('⚙️ Réglages avancés ▸')}); else openSuite(tool);
     }
 
@@ -687,7 +690,7 @@
         document.addEventListener('change', e => { const s = e.target.closest?.('[data-q2-crs]'); if (!s) return; const tool = CL.current?.(); if (tool) setCrs(tool, s.dataset.q2Crs, s.value); });
         return true;
     }
-    const api = {openBuffer, openJoin, openCrs, setCrs, openWarp, warpImage, openPath, openView, openColor, openProfile, openDist, openSuite, replay, toggleSpider, spiderAt, getR, state: st2, install, TOOLS};
+    const api = {openBuffer, openJoin, openCrs, setCrs, openWarp, warpImage, openPath, openView, openColor, openProfile, openDist, openSuite, replay, toggleSpider, spiderAt, getR, reliefHtml, bindRelief, dataOfL, state: st2, install, TOOLS};
     ext.carteLibreQgis2Ui = api;
     if (!install()) { document.addEventListener('lcnda:carte-libre-ready', install, {once: true}); document.addEventListener('DOMContentLoaded', () => install()); }
 })();

@@ -60,7 +60,7 @@ function multipart(fields = {}, files = []) {
         const rl = read('lib/reseau_local.php');
         assert.match(rl, /if \(fc_device_famille_only\(\(string\) \$d\['id'\]\)\) \{/);
         assert.match(rl, /'fc_state', 'fc_props', 'fc_journal', 'fc_count', 'fc_prop_file', 'fc_publish_preview', 'fc_publish_export'\]/);
-        assert.match(rl, /const LAN_GUEST_WRITES = \['glock_unlock', 'glock_lock_now', 'glock_touch', 'save_settings'\];/, 'les écritures d’un invité dans api.php : inchangées');
+        assert.match(rl, /const LAN_GUEST_WRITES = \['glock_unlock', 'glock_lock_now', 'glock_touch', 'save_settings', 'website_present_remote'\];/, 'les écritures d’un invité dans api.php : la liste exacte (la télécommande du site : code, 8 essais, ordres fixes, rien dans la base — tests/test-site-avance-b.js)');
         assert.match(lib, /if \(function_exists\('lan_device'\) && lan_device\(\)\) \{ json_response\(/, 'défense en profondeur : les actions de l’ordinateur principal refusent un appareil invité');
         assert.match(lib, /fc_pw_hash\(\$pw\) === '' && false/, 'identifiant inconnu : le même temps de calcul');
     });

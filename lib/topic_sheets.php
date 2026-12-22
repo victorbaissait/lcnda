@@ -183,6 +183,7 @@ function topic_folders_clean($raw): array
 }
 function topic_folders_get(PDO $pdo): array
 {
+    if (!db_table_exists($pdo, 'topic_sheet_folders')) { return ['folders' => [], 'of' => (object) []]; } // 🔒 une lecture ne crée rien : les dossiers (et la colonne folder) naissent au premier rangement (POST)
     topic_folders_ensure($pdo);
     $folders = array_map(static fn($r) => ['id' => (string) $r['id'], 'name' => (string) $r['name'], 'parent' => (string) $r['parent'] ?: null], $pdo->query('SELECT id, name, parent FROM topic_sheet_folders ORDER BY position, rowid')->fetchAll(PDO::FETCH_ASSOC));
     $of = [];
@@ -218,8 +219,9 @@ function save_topic_folders(PDO $pdo, array $data): array
 
 function topic_sheets_list(PDO $pdo): array
 {
-    topic_folders_ensure($pdo); // 📁 la colonne folder
-    $rows = array_values(array_filter($pdo->query('SELECT id, title, subtitle, icon, color, data_json, updated_at, folder FROM topic_sheets ORDER BY title COLLATE NOCASE, id')->fetchAll(),
+    $hasFolders = db_table_exists($pdo, 'topic_sheet_folders'); // 🔒 une lecture ne crée rien : sans dossiers, pas de colonne folder à ajouter pour lire
+    if ($hasFolders) { topic_folders_ensure($pdo); } // 📁 la colonne folder
+    $rows = array_values(array_filter($pdo->query('SELECT id, title, subtitle, icon, color, data_json, updated_at, ' . ($hasFolders ? 'folder' : "'' AS folder") . ' FROM topic_sheets ORDER BY title COLLATE NOCASE, id')->fetchAll(),
         static fn($r) => empty((json_decode((string) $r['data_json'], true) ?: [])['template'])));
     $media = heritage_media($pdo, 'topic_sheet', array_column($rows, 'id'));
     $labels = function_exists('collection_labels') ? collection_labels($pdo, 'topic_sheet', array_column($rows, 'id')) : []; // Listes › Fiches thématiques : Filtrer › Étiquette (H10)
@@ -282,7 +284,7 @@ function topic_snapshot(PDO $pdo, int $id, string $reason = 'auto', bool $force 
 function topic_versions_list(PDO $pdo, int $id): array
 {
     try {
-        topic_versions_ensure($pdo);
+        if (!db_table_exists($pdo, 'topic_sheet_versions')) { return []; } // 🔒 une lecture ne crée rien
         $s = $pdo->prepare("SELECT id, title, data_json, reason, saved_at FROM topic_sheet_versions WHERE sheet_id=? AND reason<>'deleted' ORDER BY id DESC LIMIT 60"); $s->execute([$id]);
         return array_map(static function ($v) { $d = json_decode((string) $v['data_json'], true) ?: []; return ['id' => (int) $v['id'], 'title' => (string) $v['title'], 'reason' => (string) $v['reason'], 'saved_at' => (string) $v['saved_at'], 'blocks' => count($d['blocks'] ?? [])]; }, $s->fetchAll(PDO::FETCH_ASSOC));
     } catch (Throwable $e) { return []; }
@@ -414,7 +416,7 @@ function topic_sheet_detail(PDO $pdo, int $id): array
     // 🕘 &version=N : le contenu d'une version gardée (aperçu de la fenêtre « Versions »)
     $vid = safe_int($_GET['version'] ?? 0);
     if ($vid) {
-        topic_versions_ensure($pdo);
+        if (!db_table_exists($pdo, 'topic_sheet_versions')) { throw new RuntimeException('Version introuvable.'); } // 🔒 une lecture ne crée rien
         $v = $pdo->prepare('SELECT * FROM topic_sheet_versions WHERE id=? AND sheet_id=?'); $v->execute([$vid, $id]); $vr = $v->fetch(PDO::FETCH_ASSOC);
         if (!$vr) { throw new RuntimeException('Version introuvable.'); }
         $vd = json_decode((string) $vr['data_json'], true) ?: [];

@@ -19,6 +19,7 @@ function txi_ensure(PDO $pdo): void
 {
     static $done = false;
     if ($done) { return; }
+    if (db_read_request_shadow($pdo, ['act_transcriptions', 'act_transcription_versions', 'act_transcription_deleted', 'atelier_iiif_views', 'atelier_reg_models', 'atelier_fts_state'], __FUNCTION__)) { return; } // 🔒 une lecture (GET) ne crée rien : tables temporaires vides
     act_transcriptions_ensure($pdo);
     $pdo->exec('CREATE TABLE IF NOT EXISTS atelier_iiif_views (id INTEGER PRIMARY KEY AUTOINCREMENT, manifest TEXT NOT NULL, n INTEGER NOT NULL, media_id INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE(manifest, n))');
     $pdo->exec("CREATE TABLE IF NOT EXISTS atelier_reg_models (reg_key TEXT PRIMARY KEY, model TEXT NOT NULL DEFAULT '', label TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");

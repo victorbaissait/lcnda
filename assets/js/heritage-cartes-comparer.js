@@ -80,7 +80,7 @@
 
     /* ═════════ les mots ═════════ */
     const GROUPS = () => ({all: T('Toute la carte'), periode: T('🕰 La période'), fond: T('🗺 Le fond'), branche: T('👪 La branche ou la personne'), montre: T('📊 Ce qu’on montre'),
-        reglage: T('🧭 La projection ou le réglage'), calque: T('🖌 Les calques'), date: T('📅 La date')});
+        reglage: T('🧭 La projection ou le réglage'), carte: T('🗂 Les cartes du classeur'), calque: T('🖌 Les calques'), date: T('📅 La date')});
     const LAY = () => [['grid', T('Grille automatique'), T('s’adapte à l’écran (2 colonnes sur téléphone)'), T('les cases ne sont pas toutes de même forme sur un écran étroit')],
         ['big', T('Une grande carte et des petites'), T('la carte principale reste lisible'), T('les petites montrent moins de détails')],
         ['rideau', T('Rideau entre deux cartes'), T('la différence se voit au même endroit'), T('deux cartes seulement')]];
@@ -126,7 +126,7 @@
                 <details class="mpl-det"><summary>${esc(T('⚙️ Réglages avancés ▸'))}</summary><fieldset class="mpl-radios"><legend class="mpl-lg">${esc(T('Bouger ensemble'))}</legend>${LNK().map(x => radio('mpl-lnk', x, P.link)).join('')}</fieldset>
                     <p class="mpl-hint muted">${esc(T('✚ Le curseur se voit dans toutes les cases : une petite croix au même endroit.'))}</p></details>
             </div>
-            ${src.note ? `<p class="mpl-note">${esc(src.note)}</p>` : ''}
+            ${src.bar || ''}${src.note ? `<p class="mpl-note">${esc(src.note)}</p>` : ''}
             <div class="mpl-board" data-mpl-board></div>
             <div class="mpl-legend" data-mpl-legend></div>
             ${R ? `<p class="mpl-ro muted">${esc(T('Mode consultation : tu regardes, rien n’est enregistré.'))}</p>` : ''}</div>`;
@@ -162,7 +162,7 @@
             const n = nCells(), narrow = (board.clientWidth || dlg.clientWidth || innerWidth) < 640;
             board.className = `mpl-board is-${P.layout}`;
             board.dataset.n = String(n);
-            const cols = P.layout === 'big' ? (narrow ? 2 : 3) : narrow ? 2 : n <= 2 ? 2 : n === 3 ? 3 : n === 4 ? 2 : 3;
+            const cols = src.stack && narrow ? 1 : P.layout === 'big' ? (narrow ? 2 : 3) : narrow ? 2 : n <= 2 ? 2 : n === 3 ? 3 : n === 4 ? 2 : 3;
             board.style.setProperty('--mpl-cols', String(cols));
             if (P.layout === 'rideau') {
                 board.innerHTML = `<div class="mpl-cell is-rid is-sel" data-mpl-cell="0"><div class="mpl-hd mpl-rid-hd"><label class="mpl-rid-l">◀ <select data-mpl-v data-mpl-i="0" aria-label="${esc(T('Ce que montre la case {n}', {n: 1}))}">${optionsHtml(P.cells[0].v)}</select></label><label class="mpl-rid-l"><select data-mpl-v data-mpl-i="1" aria-label="${esc(T('Ce que montre la case {n}', {n: 2}))}">${optionsHtml(P.cells[1].v)}</select> ▶</label></div>
@@ -451,6 +451,7 @@
             else if (b.matches('[data-mpl-export]')) openExport();
             else if (b.matches('[data-mpl-layout]')) toLayout();
         });
+        src.bind?.(dlg, {board, reload: () => { cache.clear(); return loadAll(); }}); // 🗂 cartes d’un classeur : choisir une personne la montre partout (heritage-cartes-separees-ui.js)
         const ro2 = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { const narrow = board.clientWidth < 640; if (narrow !== ro2.narrow) { ro2.narrow = narrow; if (ro2.seen) { paint(); return; } } ro2.seen = true; schedule(); }) : null;
         ro2?.observe(board);
 

@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1662 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1705 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -1561,6 +1561,10 @@ Listes → Outils de modification → 🗺️ Carte → « ＋ Nouvelle carte »
 ### À quoi servent « Mode Blason » et « Mode Carte » en haut du dessin ?
 
 Coche-les pour faire apparaître à droite l’onglet et le menu du blason ou de la carte ; décochés, ils restent cachés pour garder un éditeur simple.
+
+### Comment retrouver vite un bouton ou une ligne dans « Réorganiser cette barre » et les autres listes à ranger ?
+
+Dès qu’une liste à ranger a 8 éléments, la case « 🔎 Chercher un élément » est au-dessus : tape un ou plusieurs mots (sans accents, dans n’importe quel ordre), puis masque, montre ou déplace la ligne trouvée. « Tous, Affichés, Dans ⋯, Masqués » ne montre qu’un état. Chercher ne change ni l’ordre ni ce qui est masqué : pendant la recherche, ↑ ↓ rangent dans l’ordre complet et glisser est en pause. × ou Échap efface la recherche.
 
 ### Comment griser (ou pas) les lignes que j’ai décochées dans les listes à ranger ?
 
@@ -3830,6 +3834,170 @@ Sur une carte des diagrammes (Graphiques → Cartes) : « ＋ Données » ; dans
 
 Graphiques → Monographie de commune → « ⚙︎ Personnaliser » : glisse ⠿ (ou ↑ ↓) pour l’ordre, décoche pour masquer, « ↶ Réinitialiser » pour revenir au départ ; pour toutes les communes ou « seulement pour cette commune ». L’impression et l’export suivent l’ordre choisi ; une partie vide pour cette commune est passée toute seule.
 
+### Carte à dessiner : comment ranger plusieurs cartes dans un classeur, avec des onglets ?
+
+Ouvre une Carte à dessiner : les onglets sont en bas, comme les feuilles d’un tableur. « ＋ Carte » ajoute une carte vierge, une carte que tu as déjà, une copie ou une carte d’après un modèle. Double-clic sur un onglet pour le renommer, glisse-le pour le ranger ; son bouton « ⋯ » duplique, déplace, sort du classeur ou supprime (« ↶ Annuler » la fait revenir de la corbeille). Tes cartes d’avant restent comme elles sont : rien n’oblige à les mettre dans un classeur.
+
+### Carte à dessiner : comment changer les données d’une carte dans son tableur ?
+
+En bas de la carte, « 🧾 Tableur ». Chaque carte a le sien. Change un lieu : le point s’y déplace (un nom de commune ou « latitude, longitude » ; si le lieu est introuvable, l’app le dit et le point ne bouge pas). « ＋ Ligne » ajoute un point, « ＋ Colonne » une colonne, 🗑 retire une ligne (avec « ↶ Annuler »). Tu peux coller un tableau copié ailleurs. Les lignes 🌳 viennent de l’arbre : elles se lisent ici et se changent sur la fiche, que le bouton 🌳 ouvre.
+
+### Carte à dessiner : comment dire que telle donnée va sur telle carte ?
+
+En bas de la carte, « 🎯 Toutes les données » : une ligne par donnée, une case par carte du classeur. La même ligne peut être sur plusieurs cartes sans être copiée : la corriger une fois la corrige partout. La case en haut d’une colonne coche tout ce que la recherche affiche. « Répartir par règle » range tout seul : « les lignes où l’année est avant 1850 vont sur telle carte », y compris les nouvelles et, si tu veux, celles de ton arbre. Une case cochée à la main passe toujours devant la règle.
+
+### Carte à dessiner : comment importer un fichier sur une seule carte, ou sur plusieurs ?
+
+« ＋ Ajouter des données » → un fichier : en bas, « 🗂 Sur quelle carte ? » permet de cocher la carte ouverte, d’autres cartes du classeur ou une nouvelle. « ⚙️ Options de la carte ▾ » → « 📄 Fichiers importés… » montre les fichiers de chaque carte. « 🔄 Remettre à jour… » relit le fichier d’aujourd’hui : ce que tu as corrigé ou ajouté à la main reste, ce que tu as retiré ne revient pas. « 🗑 Retirer cet import » l’enlève de cette carte, avec « ↶ Annuler ».
+
+### Carte à dessiner : comment avoir des réglages communs à toutes les cartes, ou propres à une seule ?
+
+« ⚙️ Options de la carte ▾ » → « ⚙️ Réglages : communs ou propres… ». Pour chaque réglage (fond, taille des points, couleurs, noms, puis légende, projection et format dans les réglages avancés), choisis « Comme les réglages communs » (le changer change toutes les cartes restées communes) ou « Propre à cette carte ». En haut, la liste de tout ce qui diffère dans le classeur, avec « ↩ Revenir au commun ».
+
+### Carte à dessiner : comment voir des cartes différentes côte à côte ?
+
+En bas de la carte, « ⊞ Côte à côte » : 2, 3, 4 ou 6 cartes du classeur, qui se déplacent et zooment ensemble. Écris un nom dans « 👤 Montrer partout », ou clique un point : la même personne est entourée sur toutes les cartes, et chaque case dit combien de fois elle y est. Sur téléphone, les cartes sont l’une sous l’autre.
+
+### Carte à dessiner : comment copier un calque ou des réglages d’une carte à l’autre, ou garder un modèle ?
+
+« ⚙️ Options de la carte ▾ » → « 📋 Copier vers une autre carte… » : un calque, l’allure d’un calque, le cadrage ou tous les réglages, vers une ou plusieurs cartes. Pour un calque, choisis « Les mêmes lignes » (corriger une fois suffit, dans le classeur) ou « Une copie à part ». « 📐 Garder comme modèle… » garde l’allure et les colonnes, avec ou sans les lignes ; « Nouvelle carte d’après ce modèle » s’en sert. Tout se défait avec « ↶ Annuler ».
+
+### Carte à dessiner : quelle taille peut avoir une carte, et que deviennent mes anciennes cartes ?
+
+Les lignes d’une carte sont rangées à part de ses réglages : jusqu’à 200 000 lignes et 120 Mo par carte. Seules les lignes changées sont enregistrées. Une ancienne carte s’ouvre telle quelle ; elle passe au nouveau rangement quand tu l’enregistres, et l’app garde l’ancienne version tant que la nouvelle n’a pas été relue et vérifiée. Si la carte est ouverte dans deux fenêtres, les changements différents sont réunis ; si la même ligne a changé des deux côtés, l’app te demande laquelle garder.
+
+### Carte à dessiner : quels fichiers puis-je ouvrir et enregistrer (Shapefile, GeoPackage, DXF, GeoTIFF…) ?
+
+« ＋ Ajouter des données » ouvre aussi GeoPackage, TopoJSON, GML, DXF, FlatGeobuf et les images GeoTIFF en couleur. Si un dessin DXF ne dit pas où il est, l’app demande son système de coordonnées. Pour enregistrer : « ⤓ Exporter » → « 📂 Shapefile, TopoJSON, GML, DXF… », ou « 🗺️ Image de la carte en GeoTIFF… ». Les personnes vivantes ou confidentielles ne sont jamais dans le fichier.
+
+### Carte à dessiner : comment ajouter les données d’un service officiel (WFS, WMTS, tuiles vectorielles) ?
+
+« 🧰 Outils » → « 🌐 Ajouter un flux WFS, WMTS ou des tuiles vectorielles… ». Colle l’adresse, « 🔎 Lire le service », choisis une couche, écris la source à citer, « ＋ Ajouter à la carte ». Rien ne part tout seul : l’app interroge le site seulement à ton clic et n’envoie que le cadre de la carte. Une adresse qui contient une clé est refusée, car elle serait gardée en clair.
+
+### Carte à dessiner : comment calculer une nouvelle colonne pour toutes les lignes ?
+
+« 🧰 Outils » → « 🧮 Calculatrice de colonnes… ». Choisis le calque, donne un nom à la colonne et écris un calcul, par exemple somme(habitants, commune). « 👁 Aperçu » montre le résultat sans rien changer ; « ✓ Écrire la colonne » l’enregistre pour de vrai, et « ↶ Annuler » la retire. Les lignes qui viennent de l’arbre ne changent pas.
+
+### Carte à dessiner : comment créer un calque avec une question SQL, sans risque ?
+
+« 🧰 Outils » → « 🔎 Couche calculée par une question (SQL)… ». Chaque calque est un tableau ; des exemples sont prêts, comme compter les points dans chaque zone. La question lit seulement une copie des calques, sans personne vivante : elle ne peut rien changer et n’ouvre jamais ta généalogie. Une question trop longue est arrêtée. Le calque peut se remettre à jour tout seul.
+
+### Carte à dessiner : comment faire un formulaire de saisie pour un calque ?
+
+« 🧰 Outils » → « 📝 Formulaire de saisie d’un calque… ». « ✨ Deviner d’après les données » propose les champs. Pour chacun : sa sorte (texte, nombre, année, date, liste de choix, oui ou non), s’il est obligatoire, sa valeur de départ et ses limites. La fiche s’ouvre ensuite à chaque forme dessinée. « 🔍 Contrôler les lignes déjà là » montre celles à corriger.
+
+### Carte à dessiner : comment relier une maison à tous ses habitants (relation une à plusieurs) ?
+
+« 🧰 Outils » → « 🧬 Relations une à plusieurs… ». Choisis le calque des maisons et sa colonne, puis le calque des habitants et la colonne qui dit la même chose (l’adresse, par exemple). Les majuscules et les accents ne comptent pas. Un clic sur une maison montre ses habitants ; l’app dit aussi combien de lignes n’ont pas de correspondance.
+
+### Carte à dessiner : comment modifier une forme déjà dessinée, à la souris, au doigt ou au clavier ?
+
+« 🧰 Outils » → « ✏️ Modifier une forme, dessin de précision… ». Clique une forme, puis glisse un point ; le petit rond au milieu d’un bord en ajoute un. Tu peux aussi bouger un bord, déplacer, couper, faire un trou, ajouter une île ou remodeler un bord. Au clavier : « . » passe au point suivant, les flèches le déplacent, Inser en ajoute un, Suppr le retire. « ↶ Annuler » défait chaque étape.
+
+### Carte à dessiner : comment coller les points entre eux et garder un bord commun à deux parcelles ?
+
+Dans « ✏️ Modifier une forme », ouvre « 🧲 Accrochage et bords partagés ». Choisis à quoi le tracé s’accroche (points, milieux, traits), à quelle distance en pixels, et sur ce calque ou sur tous. Avec « Bords partagés », un point commun à deux formes bouge pour les deux : il n’y a ni vide ni recouvrement. Tes réglages sont retenus.
+
+### Carte à dessiner : comment dessiner avec un angle, une longueur ou des coordonnées exactes ?
+
+Dans « ✏️ Modifier une forme », ouvre « 📐 Angle, longueur, coordonnées ». Écris une longueur en mètres et un angle, ou une latitude et une longitude, puis « 📌 Poser ». Tu peux forcer les angles droits, ou placer un point d’après sa distance à deux points connus, comme sur un vieux plan. « Décaler, simplifier, équerrer » trace une ligne parallèle, enlève des points ou rend droits les angles presque droits.
+
+### Carte à dessiner : comment trouver et réparer les trous, les recouvrements et les formes qui se croisent ?
+
+« 🧰 Outils » → « 🩺 Vérifier et réparer les formes… ». « Vérifier » liste les croisements, recouvrements, vides, doublons et points répétés ; un clic montre l’endroit sur la carte. « 🔧 Réparer » en corrige un, « Tout réparer » corrige ce qui peut l’être et dit ce qui reste à faire à la main. Les trous peut-être voulus sont signalés, jamais bouchés. « ↶ Annuler » remet tout.
+
+### Carte à dessiner : comment savoir si une vieille carte est bien calée, repère par repère ?
+
+« 🧰 Outils » → « 🗺️ Calage précis d’une carte ancienne… ». Le tableau donne l’erreur de chaque repère en mètres, du plus faux au plus juste : décoche ou corrige celui marqué « à revoir ». L’app compare six méthodes, dont Helmert et projective, et conseille la meilleure. Applique, puis « ⤓ Enregistrer en GeoTIFF » pour l’ouvrir ailleurs.
+
+### Carte à dessiner : à quoi sert « 🧩 Réparer les trous » sur un calque Shapefile ?
+
+Le bouton apparaît dans les réglages d’un calque Shapefile importé avant une correction de l’app, si des formes à trous y étaient mal rangées. Le dessin était juste, mais les surfaces et les comptages de points étaient faux. Clique « 🧩 Réparer les trous », puis refais les calculs déjà faits avec ce calque (surfaces, comptes par zone, tampons). « ↶ Annuler » défait la réparation. Un Shapefile importé aujourd’hui n’en a pas besoin.
+
+### Carte à dessiner : comment tracer le contour serré d’un groupe de lieux, ou réunir des communes en cantons ?
+
+« 🧰 Outils » → « Calculs avancés ▸ » → « Contour serré, regrouper, triangles, centres… ». Quatre choix : un contour qui épouse les points, des zones réunies d’après une colonne (le canton, la paroisse), des triangles entre lieux voisins (Delaunay), ou un point au centre de chaque zone. Le résultat est un nouveau calque ; « ↶ Annuler » le retire. Le menu apparaît quand l’app n’est pas en mode simple.
+
+### Carte à dessiner : comment savoir si un nom est vraiment regroupé sur la carte ou si c’est le hasard ?
+
+« 🧰 Outils » → « Calculs avancés ▸ » → « Est-ce un hasard ? Statistiques sur la carte… ». Choisis la question : lieux voisins semblables (Moran), points chauds (Getis-Ord), groupes (DBSCAN), distance de regroupement (K de Ripley), cœur et étirement (ellipse). Pour un nom de famille, compare « La part d’une valeur ». Le résultat est dit en une phrase simple, avec un avertissement quand il y a trop peu de lieux.
+
+### Carte à dessiner : comment estimer une valeur entre mes relevés, et savoir où l’estimation est fragile ?
+
+« 🧰 Outils » → « Calculs avancés ▸ » → « Estimer entre les points, avec l’incertitude (krigeage)… ». Choisis un calque de points et sa colonne chiffrée. L’app pose deux calques : l’estimation, et l’incertitude, cachée au départ (clique son œil). Elle se vérifie seule en cachant chaque point puis en le devinant, et donne l’erreur. Avec des centaines de points, c’est long : « ■ Arrêter » n’ajoute rien à la carte.
+
+### Carte à dessiner : comment refaire en un clic toute une suite de calculs (modeleur) ?
+
+« 🧰 Outils » → « Calculs avancés ▸ » → « Modeleur : relier des boîtes… ». L’exemple compte tes lieux dans un rayon de 10 km. Clique une sortie, puis une entrée, pour relier deux boîtes ; « ☰ Liste (clavier) » fait la même chose sans souris. « 💾 Garder » le retient, et les réglages avancés le rejouent sur plusieurs calques ou reprennent une suite d’outils existante. « Historique des calculs… » garde chaque calcul et sait le rejouer.
+
+### Carte à dessiner : puis-je écrire un petit programme pour ma carte, sans danger ?
+
+Oui : « 🧰 Outils » → « Calculs avancés ▸ » → « Petits programmes… ». Une commande par ligne, par exemple zones = tampon(lieux, km: 10), puis sortie("Autour", zones). La liste des commandes est dans la fenêtre, et une erreur est dite avec le numéro de sa ligne. Un programme ne peut ni lire de fichier, ni aller sur Internet, ni changer l’app : il calcule et propose des calques.
+
+### Carte à dessiner : comment trouver les versants au soleil, l’altitude moyenne des communes ou un bassin versant ?
+
+Il faut le relief installé dans l’app, ou un fichier d’altitudes à toi. « 🧰 Outils » → « Calculs avancés ▸ » → « Calculs sur le relief… » : versants au soleil, plus haut que…, moyenne par zone, tranches d’altitude ou ta formule. « Bassin versant depuis un point… » montre d’où vient l’eau : clique au bord de la rivière. Le relief est précis à environ 100 m : en pays plat, le tracé de l’eau peut se tromper.
+
+### Carte à dessiner : comment savoir jusqu’où on allait en une heure de marche, ou le chemin le plus court ?
+
+Il faut un calque de routes ou de chemins, dessiné ou importé. « 🧰 Outils » → « Calculs avancés ▸ » → « Chemins et zones de temps sur tes routes… ». Choisis à pied, à cheval, en charrette, en diligence, à vélo ou en voiture, puis clique le départ et l’arrivée, ou un seul point pour les zones à 30 min, 1 h et 2 h. Les vitesses se règlent. Le résultat n’est juste que si toutes les routes de l’époque sont dessinées.
+
+### Carte à dessiner : comment animer une carte jour après jour, et que deviennent les dates « vers 1850 » ?
+
+« 🧰 Outils » → « Temps au jour près… » : le curseur avance par siècle, année, mois, jour ou heure. Une date imprécise reste une période : « 1850 » vaut toute l’année et « vers 1850 » dix ans, réglables ; un cercle en pointillé dit « possible, pas sûr ». Les dates républicaines (« 3 floréal an XII ») sont lues. Tu peux aussi attendre d’être sûr pour montrer un point. Dans le Studio, l’animation avance seulement par année.
+
+### Carte à dessiner : comment voir ma carte en 3D sur le relief, ou sur un globe qui tourne ?
+
+« 🧰 Outils » → « Ta carte en 3D ou sur un globe… ». Tous tes calques sont posés sur le relief installé ou sur ton fichier d’altitudes ; la hauteur des montagnes se règle. Le globe convient à une émigration. Glisse pour tourner, ou utilise les flèches. L’image s’enregistre sans les personnes vivantes ou confidentielles. Si le navigateur ne sait pas dessiner en 3D, l’app le dit et la carte à plat reste.
+
+### Carte à dessiner : comment emporter ma carte sur le téléphone et y ajouter des tombes ou des croix avec photo ?
+
+Enregistre la carte, puis « 🧰 Outils » → « Carte de terrain (téléphone)… » → « Envoyer cette carte au téléphone ». À la maison, ouvre la page sur le téléphone et garde-la ouverte : sur place, touche la carte, prends une photo, garde le point, même sans réseau. Au retour du wifi, les points attendent dans la même fenêtre. Par ce wifi, le navigateur refuse la position en direct : l’app utilise ton doigt, des coordonnées écrites ou la position de la photo.
+
+### Carte à dessiner : comment choisir de bonnes classes de couleurs (Jenks, écart-type, densité de points, deux variables) ?
+
+Choisis un calque avec des nombres : panneau « Style » → « 🎨 Classes de couleurs des pros ». Prends la colonne, puis une des quatre façons de couper les classes ; chacune dit son avantage et son inconvénient. Sur l’histogramme, glisse une limite (ou les flèches ← →) pour la placer toi-même. Tu peux aussi semer des points, croiser deux variables, ou mettre des hachures pour imprimer en noir et blanc. Avec trop peu de valeurs, l’app prévient.
+
+### Carte à dessiner : comment tracer une flèche par migration, dans le bon sens, ou régler la taille d’après une colonne ?
+
+Panneau « Style » → « 🎚️ Style piloté par les données ». Sur un calque de trajets, coche « Une flèche au bout de chaque trait » : elle va du départ vers l’arrivée. Pour l’épaisseur, la rotation, la taille, l’opacité ou les couleurs, écris le nom d’une colonne ou une formule, par exemple population / 100, et si tu veux l’écart « de … à ». Laisse vide pour garder le réglage normal.
+
+### Carte à dessiner : comment déplacer un nom à la main, avec un trait jusqu’au lieu ?
+
+Coche d’abord « Écrire les noms » (section Texte), puis panneau « Style » → « 🏷️ Noms placés à la main » → « Déplacer les noms à la souris (ou au doigt) ». Glisse un nom : il garde sa place, et un trait de rappel peut le relier au lieu. Un masque derrière le texte le rend lisible sur un fond chargé. Les noms courbes s’évitent entre eux. « Tous à leur place automatique » revient en arrière.
+
+### Carte à dessiner : comment ajouter un halo ou une ombre, assombrir le reste, ou donner du relief aux bâtiments ?
+
+Panneau « Style » → « ✨ Effets et formes inversées ». « Ajouter un effet » empile autant d’effets que tu veux sur le calque : halo net, lueur, ombres, flou. « Assombrir tout sauf ces zones » fait ressortir ton village. « Bâtiments en faux relief » monte des murs d’après une hauteur ou une colonne ; c’est un effet de dessin, pas une vraie 3D. Dans le PDF vectoriel, les ombres et les flous deviennent des images.
+
+### Carte à dessiner : comment copier le style d’un calque, ou échanger des styles avec QGIS (QML, SLD) ?
+
+Panneau « Style » → « 📋 Styles QGIS ». « Copier le style », puis « Coller le style » : choisis quoi coller et dans quels calques, même d’une autre carte. « QML, SLD… » ouvre ou enregistre un fichier de style, et dit ce qui n’a pas pu passer. Pour garder toute une vue avec ses couleurs et son ordre : « 🧰 Outils » → « Thèmes de calques… ». Les calques se rangent aussi en groupes dans des groupes, par exemple Fond / Eau.
+
+### Carte à dessiner : comment mettre un petit graphique (barres, courbe, étoile) sur chaque lieu ?
+
+Panneau « Style » → « 📊 Barres, courbes, étoiles » → « Un petit graphique à chaque lieu ». Choisis des barres, une courbe ou une étoile, puis les colonnes ; ou coche « Compter les événements par période » pour compter tes naissances ou tes mariages tous les 25 ans, par exemple. Au départ, l’échelle est la même partout : les hauteurs se comparent. Si chaque lieu a sa propre échelle, l’app te rappelle qu’elles ne se comparent plus.
+
+### Carte à dessiner : comment mettre plusieurs cartes, un tableau et une photo sur une seule page ?
+
+« 🧰 Outils » → « Page de plusieurs cartes… ». Ajoute des cadres : carte, « où est-on ? », tableau, photo ou texte ; glisse-les, ou déplace-les avec les flèches du clavier. Chaque cadre carte reste vivant : il suit la carte quand tu la changes, sauf si tu choisis « Figer le cadre actuel ». Enregistre en PDF vectoriel ou en image, ou envoie la page dans l’atelier de mise en page. Les photos doivent être dans tes médias, jamais prises sur Internet.
+
+### Carte à dessiner : comment faire un atlas, avec une page par ferme ou par village ?
+
+« 🧰 Outils » → « Atlas automatique… ». Choisis le calque : la carte se cadre toute seule sur chacune de ses lignes. Écris le titre et le texte une seule fois, avec le nom des colonnes entre accolades. Tu peux ajouter une petite carte « où est-on ? », une photo tirée d’une colonne et un tableau. « Voir la première page » montre le résultat avant de tout faire. Tu peux arrêter en route : aucun fichier n’est alors créé.
+
+### Carte à dessiner : qu’est-ce que le PDF vectoriel avec calques ?
+
+« ⤓ Exporter » → « PDF vectoriel avec calques… ». Les traits et les textes restent nets à toutes les tailles, les textes se cherchent, et chaque calque s’allume ou s’éteint dans un lecteur de PDF qui sait le faire. Les fonds photo, les ombres et les flous restent des images : la liste est donnée à la fin. Les textes passent dans la police Carte LCNDA. Pour une archive PDF/A, passe plutôt par l’atelier de mise en page.
+
+### Carte à dessiner : comment exporter ma carte vers QGIS, ou ouvrir un projet QGIS (.qgz, .qgs) ?
+
+« ⤓ Exporter » → « Exporter vers QGIS » : une carte, ou toutes celles du classeur. Tu reçois un seul .zip : le projet, toutes les données (GeoPackage) et un LISEZMOI avec les sources à citer et ce qui n’a pas pu être converti. Décompresse-le avant d’ouvrir le .qgz. Les personnes vivantes ou confidentielles sont retirées des données aussi. Dans l’autre sens : « 🧰 Outils » → « Ouvrir un projet QGIS (.qgz, .qgs)… », en choisissant aussi ses fichiers de données.
+
+### Carte à dessiner : comment choisir ma projection (code EPSG), lire des coordonnées ou retrouver un endroit d’une carte à l’autre ?
+
+« 🧰 Outils » → « Projection à soi (code EPSG)… » : tape un code ou un nom, ou colle une définition PROJ. L’app propose celles qui sont faites pour l’endroit et prévient si la carte risque d’être déformée. Les fonds en ligne ne se voient qu’en projection du web. La position sous la souris s’affiche en bas : degrés, Lambert-93, UTM ou ta projection. « Repères communs à mes cartes… » garde des endroits à retrouver dans toutes tes cartes, sur cet appareil.
+
 ### Comment mettre plusieurs cartes côte à côte, qui bougent ensemble (⊞ Comparer) ?
 
 Sur une carte, le bouton « ⊞ Comparer » ouvre une planche de 2, 3, 4 ou 6 cartes vivantes (choix « Cases »). Chaque case a un seul menu en haut : sa période (siècle, génération, décennie), son fond, sa branche (côté du père, côté de la mère, une branche) ou ce qu’elle montre (naissances, mariages, décès, métiers, un nom) ; le reste est commun. « 🔗 Bouger ensemble » est coché d’office : on glisse ou on zoome une case, les autres suivent, et une petite croix montre le même endroit dans toutes les cases. Les titres des cases se changent en cliquant dessus. On le trouve sur la Carte (et les petites cartes par période), Mes cartes, la carte de la fiche d’une personne (génération par génération), les petites cartes (fiche d’un lieu, vols et trains…), le suivi des animaux, les cartes des Graphiques, la Carte à dessiner, la Battue et le ⋯ des widgets carte du tableau de bord.
@@ -4019,6 +4187,10 @@ Ouvre le Jeu, choisis « 📅 La bonne date ». Tu reçois un événement de la 
 ### Comment jouer au morpion avec mes propres règles ?
 
 Ouvre le Jeu, choisis « ❌ Morpion à règles libres ». Choisis la grille (de 3×3 à 30×30), combien à la suite pour gagner (3, 4, 5…), si les diagonales comptent, la gravité (les pions tombent, comme au « puissance 4 ») ou une grille qui s’agrandit quand on joue au bord. De 2 à 6 joueurs, chacun avec son symbole (❌ ⭕ ⭐ 🌳 ♥…, une lettre ou le portrait d’un ancêtre) et sa couleur ; un joueur peut être l’ordinateur (simple ou moyen). « ↻ Rejouer » lance une nouvelle manche en gardant les scores de la soirée ; « ↶ Annuler le dernier coup » pour se rattraper. Ensembles prêts : Morpion classique, Puissance 4, Cinq à la suite, Grille sans fin. Option « 🧮 Jouer jusqu’à remplir la grille » : on ne s’arrête pas au premier alignement, chaque alignement compte un point (une suite deux fois plus longue en vaut deux), et le plus de points gagne.
+
+### Pousse-cartons : combien de niveaux, et peut-on avoir des conseils sans limite ?
+
+Trois parties : 560 niveaux classiques, 6 019 salles spéciales (partie 2, 23 chapitres) et 5 252 réserves en mouvement (partie 3, 19 chapitres). Chaque chapitre va du plus facile au plus dur, par pages de 20 ; la plupart ont 300 niveaux. Dans la partie 3, après les Grands mélanges I et II viennent les Grands mélanges III (trois ou quatre mécanismes par salle) et IV (quatre à la fois, plus durs), puis Le dernier inventaire. Dans les réglages de la partie, « 💡 Conseils » propose Aucun, 3, 5, 10 ou Illimités : le bouton affiche alors « 💡 illimités » et donne toujours le pas suivant. Tes records restent attachés à chaque niveau, même quand de nouveaux niveaux viennent se ranger entre eux.
 
 ### Comment créer mon propre niveau ?
 
@@ -5386,7 +5558,7 @@ Un lecteur de musique à part, dans le menu (09 · 🎵 Ma musique, ou ⌘K « m
 
 ### 🎵 Comment ajouter mes fichiers de musique ?
 
-Ma musique → « ＋ Ajouter de la musique » : des fichiers (MP3, FLAC, Ogg, Opus, M4A, WAV), recopiés une fois dans l’app ; un dossier de musique, lu sur place sans rien recopier (« ↻ Relire le dossier » après en avoir ajouté) ; ou les sons déjà dans les Médias. Les étiquettes et les pochettes sont lues dans les fichiers. Une étiquette fausse se corrige (⋯ › ✏️ Corriger les étiquettes) : la correction est gardée dans l’app, le fichier n’est pas touché. Pour un MP3 d’un dossier, « ✍️ Écrire aussi dans le fichier » est proposé, avec ↶ Annuler ; pour les autres formats, la correction reste dans l’app.
+Ma musique → « ＋ Ajouter de la musique » : des fichiers (MP3, FLAC, Ogg, Opus, M4A, WAV), recopiés une fois dans l’app ; un dossier de musique, lu sur place sans rien recopier (« ↻ Relire le dossier » après en avoir ajouté) ; ou les sons déjà dans les Médias. Les étiquettes et les pochettes sont lues dans les fichiers. Une étiquette fausse se corrige (⋯ › ✏️ Corriger les étiquettes) : la correction est gardée dans l’app, le fichier n’est pas touché. Pour un morceau d’un dossier suivi (MP3, FLAC, Ogg, Opus, M4A, WAV), « ✍️ Écrire aussi dans les fichiers » (ou ⋯ › ✍️ Écrire les étiquettes dans le fichier) les écrit dedans : la liste d’abord, puis l’avancée ; le son est vérifié intact avant de remplacer le fichier et l’original exact est gardé pour ↶ Annuler ; un fichier inhabituel (protégé, abîmé, incomplet…) est laissé tel quel.
 
 ### 🎵 Comment importer mes listes de lecture d’une autre application ?
 
@@ -5458,7 +5630,7 @@ Sur la fiche, bloc « 🔗 Signets » → « ＋ Ajouter un signet » : l’adre
 
 ### 🖥️ Comment envoyer ma sauvegarde à un autre ordinateur de la maison ?
 
-Réglages → 📦 Données → « 🖥️ Sauvegarde vers un autre ordinateur ». Sur l’autre ordinateur (qui a aussi l’app) : Réglages → 🖧 Plusieurs ordinateurs, allume le partage et note son adresse et le code d’invitation ; puis, dans sa page 🖥️ Sauvegarde vers un autre ordinateur, coche « Recevoir les sauvegardes » (coupé au départ). Ici : écris son adresse (seulement le réseau de la maison, 192.168…, 10…, 172.16… : une adresse d’Internet est refusée) et le code, puis « Relier » ; le même code s’affiche des deux côtés, accepte-le là-bas en choisissant « 🖥️ Dépose sa sauvegarde ». « Envoyer une copie maintenant » : la copie est chiffrée ici avant de partir, envoyée par morceaux (un envoi coupé reprend où il s’était arrêté) et vérifiée là-bas, qui garde les 5 dernières (3 ou 10 dans « ⚙️ Réglages avancés ▸ »). L’autre ordinateur ne peut ni l’ouvrir ni rien voir de ta généalogie. Imprime la 🔑 clé de secours : sans elle, personne ne peut ouvrir les copies.
+Réglages → 📦 Données → « 🖥️ Sauvegarde vers un autre ordinateur ». Sur l’autre ordinateur (qui a aussi l’app) : Réglages → 🖧 Plusieurs ordinateurs, allume le partage et note son adresse et le code d’invitation ; puis, dans sa page 🖥️ Sauvegarde vers un autre ordinateur, coche « Recevoir les sauvegardes » (coupé au départ). Ici : écris son adresse (seulement le réseau de la maison, 192.168…, 10…, 172.16… : une adresse d’Internet est refusée) et le code, puis « Relier » ; le même code s’affiche des deux côtés, accepte-le là-bas en choisissant « 🖥️ Dépose sa sauvegarde ». Choisis « Tout (généalogie, photos, documents) » ou « La généalogie seule », puis « Envoyer une copie maintenant » : chaque fichier est chiffré ici avant de partir, seuls les nouveaux ou modifiés partent, et un envoi coupé reprend où il s’était arrêté. L’autre ordinateur ne voit ni les noms ni le contenu ; il garde les 5 dernières copies (3 ou 10 dans « ⚙️ Réglages avancés ▸ ») dans la place choisie chez lui (50 Go au départ). « ↩ Revenir à une copie » (sur l’un ou l’autre ordinateur, ou depuis une clé USB faite là-bas avec « 💾 Copier sur une clé USB ») crée une NOUVELLE généalogie, vérifie chaque fichier et liste ce qui manque. Imprime la 🔑 clé de secours : sans elle, personne ne peut ouvrir les copies.
 
 ### 📸 Visite aux archives : comment ne pas rater une vue ou rapporter une photo floue ?
 

@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1662 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1705 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -1561,6 +1561,10 @@ Lists → Editing tools → 🗺️ Map → “＋ New map”: choose the size, 
 ### What are “Coat of arms mode” and “Map mode” at the top of the drawing for?
 
 Tick them to show on the right the coat of arms or map tab and menu; unticked, they stay hidden to keep the editor simple.
+
+### How do I quickly find a button or a line in “Rearrange this bar” and the other lists you can arrange?
+
+As soon as a list you can arrange has 8 items, the box “🔎 Search for an item” is above it: type one or more words (no accents needed, in any order), then hide, show or move the line you found. “All, Shown, In ⋯, Hidden” shows only one state. Searching changes neither the order nor what is hidden: while searching, ↑ ↓ move within the full order and dragging is paused. × or Escape clears the search.
 
 ### How do I grey out (or not) the rows I have unticked in lists to arrange?
 
@@ -3830,6 +3834,170 @@ On a diagram map (Charts → Maps): “＋ Data”; in the vector drawing: Plan 
 
 Charts → Municipality monograph → “⚙︎ Customize”: drag ⠿ (or ↑ ↓) for the order, untick to hide, “↶ Reset” to go back to the start; for all municipalities or “only for this municipality”. Printing and export follow the chosen order; a part that is empty for this municipality is skipped automatically.
 
+### Map to draw: how do I keep several maps in one workbook, with tabs?
+
+Open a Map to draw: the tabs are at the bottom, like the sheets of a spreadsheet. “＋ Map” adds a blank map, a map you already have, a copy, or a map from a template. Double-click a tab to rename it, drag it to move it; its “⋯” button duplicates, moves, takes out of the workbook or deletes (“↶ Undo” brings it back from the trash). Your earlier maps stay as they are: nothing forces you to put them in a workbook.
+
+### Map to draw: how do I change a map’s data in its spreadsheet?
+
+At the bottom of the map, “🧾 Spreadsheet”. Each map has its own. Change a place and the point moves there (a town name or “latitude, longitude”; if the place cannot be found, the app says so and the point stays put). “＋ Row” adds a point, “＋ Column” a column, 🗑 removes a row (with “↶ Undo”). You can paste a table copied elsewhere. 🌳 rows come from the tree: they are read here and changed on the record, which the 🌳 button opens.
+
+### Map to draw: how do I say which data goes on which map?
+
+At the bottom of the map, “🎯 All the data”: one line per item, one box per map of the workbook. The same row can be on several maps without being copied: correcting it once corrects it everywhere. The box at the top of a column ticks everything the search shows. “Assign by rule” sorts by itself: “rows where the year is before 1850 go on this map”, including new ones and, if you wish, those from your tree. A box ticked by hand always comes before the rule.
+
+### Map to draw: how do I import a file onto one map only, or onto several?
+
+“＋ Add data” → a file: at the bottom, “🗂 On which map?” lets you tick the open map, other maps of the workbook or a new one. “⚙️ Map options ▾” → “📄 Imported files…” shows each map’s files. “🔄 Refresh…” reads today’s file again: what you corrected or added by hand stays, what you removed does not come back. “🗑 Remove this import” takes it off this map, with “↶ Undo”.
+
+### Map to draw: how do I have settings common to all maps, or specific to one?
+
+“⚙️ Map options ▾” → “⚙️ Settings: common or specific…”. For each setting (background, point size, colours, names, then legend, projection and size in the advanced settings), choose “Same as the common settings” (changing it changes every map still on common) or “Specific to this map”. At the top is the list of everything that differs in the workbook, with “↩ Back to the common setting”.
+
+### Map to draw: how do I see different maps side by side?
+
+At the bottom of the map, “⊞ Side by side”: 2, 3, 4 or 6 maps of the workbook that move and zoom together. Type a name in “👤 Show everywhere”, or click a point: the same person is circled on every map, and each cell says how many times they appear. On a phone, the maps are one below the other.
+
+### Map to draw: how do I copy a layer or settings from one map to another, or keep a template?
+
+“⚙️ Map options ▾” → “📋 Copy to another map…”: a layer, a layer’s look, the framing or all the settings, to one or several maps. For a layer, choose “The same rows” (correcting once is enough, within the workbook) or “A separate copy”. “📐 Keep as a template…” keeps the look and the columns, with or without the rows; “New map from this template” uses it. Everything can be undone with “↶ Undo”.
+
+### Map to draw: how big can a map be, and what happens to my old maps?
+
+A map’s rows are stored apart from its settings: up to 200,000 rows and 120 MB per map. Only changed rows are saved. An old map opens as it is; it moves to the new storage when you save it, and the app keeps the old version until the new one has been read back and checked. If the map is open in two windows, different changes are merged; if the same row changed on both sides, the app asks which one to keep.
+
+### Drawing map: which files can I open and save (Shapefile, GeoPackage, DXF, GeoTIFF…)?
+
+“＋ Add data” also opens GeoPackage, TopoJSON, GML, DXF, FlatGeobuf and colour GeoTIFF images. If a DXF drawing does not say where it is, the app asks for its coordinate system. To save: “⤓ Export” → “📂 Shapefile, TopoJSON, GML, DXF…”, or “🗺️ Image of the map as GeoTIFF…”. Living or confidential people are never in the file.
+
+### Drawing map: how do I add data from an official service (WFS, WMTS, vector tiles)?
+
+“🧰 Tools” → “🌐 Add a WFS or WMTS feed, or vector tiles…”. Paste the address, “🔎 Read the service”, choose a layer, write the source to credit, then add it to the map. Nothing leaves by itself: the app contacts the site only when you click and sends only the map frame. An address containing a key is refused, because it would be kept in plain text.
+
+### Drawing map: how do I calculate a new column for every row?
+
+“🧰 Tools” → “🧮 Column calculator…”. Choose the layer, name the column and write a calculation, for example somme(habitants, commune). “👁 Preview” shows the result without changing anything; “✓ Write the column” really saves it, and “↶ Undo” removes it. Rows that come from the family tree do not change.
+
+### Drawing map: how do I create a layer with an SQL query, safely?
+
+“🧰 Tools” → “🔎 Layer computed by a query (SQL)…”. Each layer is a table; examples are ready, such as counting the points in each area. The query only reads a copy of the layers, without living people: it cannot change anything and never opens your genealogy. A query that takes too long is stopped. The layer can update itself.
+
+### Drawing map: how do I make an entry form for a layer?
+
+“🧰 Tools” → “📝 Entry form for a layer…”. “✨ Guess from the data” suggests the fields. For each one: its kind (text, number, year, date, choice list, yes or no), whether it is required, its starting value and its limits. The form then opens for each shape you draw. “🔍 Check the existing rows” shows those to correct.
+
+### Drawing map: how do I link a house to everyone who lived there (one-to-many relation)?
+
+“🧰 Tools” → “🧬 One-to-many relations…”. Choose the layer of houses and its column, then the layer of residents and the column that says the same thing (the address, for example). Capitals and accents do not matter. A click on a house shows its residents; the app also says how many rows have no match.
+
+### Drawing map: how do I edit a shape already drawn, with the mouse, a finger or the keyboard?
+
+“🧰 Tools” → “✏️ Edit a shape, precision drawing…”. Click a shape, then drag a point; the small circle in the middle of an edge adds one. You can also move an edge, move the shape, split it, make a hole, add an island or reshape an edge. With the keyboard: “.” goes to the next point, the arrows move it, Insert adds one, Delete removes it. “↶ Undo” reverses each step.
+
+### Drawing map: how do I snap points together and keep an edge shared by two plots?
+
+In “✏️ Edit a shape”, open “🧲 Snapping and shared edges”. Choose what the drawing snaps to (points, midpoints, lines), at what distance in pixels, and on this layer or on all of them. With “Shared edges”, a point common to two shapes moves for both: no gap and no overlap. Your settings are remembered.
+
+### Drawing map: how do I draw with an exact angle, length or coordinates?
+
+In “✏️ Edit a shape”, open “📐 Angle, length, coordinates”. Type a length in metres and an angle, or a latitude and a longitude, then “📌 Place”. You can force right angles, or place a point from its distance to two known points, as on an old plan. “Offset, simplify, square up” draws a parallel line, removes points or makes nearly right angles right.
+
+### Drawing map: how do I find and repair gaps, overlaps and shapes that cross themselves?
+
+“🧰 Tools” → “🩺 Check and repair the shapes…”. The check lists crossings, overlaps, gaps, duplicates and repeated points; a click shows the place on the map. “🔧 Repair” corrects one, “Repair all” corrects what can be and says what is left to do by hand. Holes that may be intended are reported, never filled. “↶ Undo” puts everything back.
+
+### Drawing map: how do I know whether an old map is well positioned, point by point?
+
+“🧰 Tools” → “🗺️ Precise georeferencing of an old map…”. The table gives the error of each control point in metres, from worst to best: untick or correct the one marked “to review”. The app compares six methods, including Helmert and projective, and recommends the best. Apply it, then “⤓ Save as GeoTIFF” to open it elsewhere.
+
+### Drawing map: what is “🧩 Repair the holes” for on a Shapefile layer?
+
+The button appears in the settings of a Shapefile layer imported before a fix in the app, if shapes with holes were stored wrongly in it. The drawing was right, but areas and point counts were wrong. Click “🧩 Repair the holes”, then redo the calculations already made with this layer (areas, counts per zone, buffers). “↶ Undo” reverses the repair. A Shapefile imported today does not need it.
+
+### Map to draw: how do I draw the tight outline of a group of places, or merge municipalities into cantons?
+
+“🧰 Tools” → “Advanced calculations ▸” → “Tight outline, grouping, triangles, centres…”. Four choices: an outline that hugs the points, areas merged by a column (canton, parish), triangles between neighbouring places (Delaunay), or a point at the centre of each area. The result is a new layer; “↶ Undo” removes it. The menu appears when the app is not in simple mode.
+
+### Map to draw: how do I know whether a surname is really clustered on the map or whether it is chance?
+
+“🧰 Tools” → “Advanced calculations ▸” → “Is it chance? Statistics on the map…”. Choose the question: alike neighbours (Moran), hot spots (Getis-Ord), groups (DBSCAN), clustering distance (Ripley’s K), heart and stretch (ellipse). For a surname, compare “The share of one value”. The result is given in one plain sentence, with a warning when there are too few places.
+
+### Map to draw: how do I estimate a value between my readings, and know where the estimate is fragile?
+
+“🧰 Tools” → “Advanced calculations ▸” → “Estimate between the points, with the uncertainty (kriging)…”. Choose a point layer and its column of numbers. The app adds two layers: the estimate, and the uncertainty, hidden at first (click its eye). It checks itself by hiding each point and guessing it, and gives the error. With hundreds of points it takes a while: “■ Stop” adds nothing to the map.
+
+### Map to draw: how do I redo a whole chain of calculations in one click (modeller)?
+
+“🧰 Tools” → “Advanced calculations ▸” → “Modeller: connect boxes…”. The example counts your places within 10 km. Click an output, then an input, to connect two boxes; “☰ List (keyboard)” does the same without a mouse. “💾 Keep” saves it, and the advanced settings replay it on several layers or take over an existing tool sequence. “Calculation history…” keeps every calculation and can replay it.
+
+### Map to draw: can I safely write a small program for my map?
+
+Yes: “🧰 Tools” → “Advanced calculations ▸” → “Small programs…”. One command per line, for example zones = tampon(lieux, km: 10), then sortie("Autour", zones). The list of commands is in the window, and an error is given with its line number. A program cannot read files, go on the internet or change the app: it calculates and offers layers.
+
+### Map to draw: how do I find sunny slopes, the average altitude of municipalities or a catchment area?
+
+You need the relief installed in the app, or an elevation file of your own. “🧰 Tools” → “Advanced calculations ▸” → “Relief calculations…”: sunny slopes, higher than…, average per area, altitude bands or your own formula. “Catchment area from a point…” shows where the water comes from: click beside the river. The relief is accurate to about 100 m: in flat country the path of the water may be wrong.
+
+### Map to draw: how do I know how far people could get in an hour’s walk, or the shortest route?
+
+You need a layer of roads or paths, drawn or imported. “🧰 Tools” → “Advanced calculations ▸” → “Routes and travel-time areas on your roads…”. Choose on foot, on horseback, by cart, stagecoach, bicycle or car, then click the start and the arrival, or a single point for the areas at 30 min, 1 h and 2 h. The speeds can be changed. The result is only right if every road of the period is drawn.
+
+### Map to draw: how do I animate a map day by day, and what happens to dates like “about 1850”?
+
+“🧰 Tools” → “Time to the day…”: the slider moves by century, year, month, day or hour. An imprecise date stays a period: “1850” covers the whole year and “about 1850” ten years, adjustable; a dashed circle means “possible, not certain”. French Republican dates (“3 floréal an XII”) are read. You can also wait until it is certain before showing a point. In the Studio, the animation only moves by year.
+
+### Map to draw: how do I see my map in 3D on the relief, or on a turning globe?
+
+“🧰 Tools” → “Your map in 3D or on a globe…”. All your layers are laid on the installed relief or on your elevation file; the height of the mountains can be set. The globe suits an emigration. Drag to turn, or use the arrow keys. The image is saved without living or confidential people. If the browser cannot draw in 3D, the app says so and the flat map stays.
+
+### Map to draw: how do I take my map on the phone and add graves or crosses with a photo?
+
+Save the map, then “🧰 Tools” → “Field map (phone)…” → “Send this map to the phone”. At home, open the page on the phone and keep it open: on site, touch the map, take a photo, keep the point, even without a network. Back on the wifi, the points wait in the same window. Over that wifi the browser refuses the live position: the app uses your finger, typed coordinates or the photo’s position.
+
+### Map to draw: how do I choose good colour classes (Jenks, standard deviation, dot density, two variables)?
+
+Pick a layer that has numbers: “Style” panel → “🎨 Colour classes like the pros”. Take the column, then one of the four ways to cut the classes; each one states its advantage and its drawback. On the histogram, drag a limit (or use the ← → keys) to place it yourself. You can also scatter dots, cross two variables, or use hatching to print in black and white. With too few values, the app warns you.
+
+### Map to draw: how do I draw one arrow per migration, the right way round, or set the size from a column?
+
+“Style” panel → “🎚️ Style driven by the data”. On a layer of journeys, tick “An arrow at the end of each line”: it goes from departure to arrival. For the thickness, rotation, size, opacity or colours, write the name of a column or a formula, for example population / 100, and if you like the range “from … to”. Leave it empty to keep the normal setting.
+
+### Map to draw: how do I move a name by hand, with a line to the place?
+
+First tick “Write the names” (Text section), then “Style” panel → “🏷️ Names placed by hand” → “Move the names with the mouse (or a finger)”. Drag a name: it keeps its place, and a leader line can link it to the place. A mask behind the text keeps it readable on a busy background. Curved names avoid each other. “All back to their automatic place” goes back.
+
+### Map to draw: how do I add a halo or a shadow, darken the rest, or give relief to the buildings?
+
+“Style” panel → “✨ Effects and inverted shapes”. “Add an effect” stacks as many effects as you like on the layer: sharp halo, glow, shadows, blur. “Darken everything except these areas” makes your village stand out. “Buildings in fake relief” raises walls from a height or a column; it is a drawing effect, not real 3D. In the vector PDF, shadows and blurs become images.
+
+### Map to draw: how do I copy the style of a layer, or exchange styles with QGIS (QML, SLD)?
+
+“Style” panel → “📋 QGIS styles”. “Copy the style”, then “Paste the style”: choose what to paste and into which layers, even from another map. “QML, SLD…” opens or saves a style file, and says what could not come through. To keep a whole view with its colours and its order: “🧰 Tools” → “Layer themes…”. Layers can also be sorted into groups inside groups, for example Background / Water.
+
+### Map to draw: how do I put a small chart (bars, curve, star) on each place?
+
+“Style” panel → “📊 Bars, curves, stars” → “A small chart at each place”. Choose bars, a curve or a star, then the columns; or tick “Count the events by period” to count your births or marriages every 25 years, for example. At first the scale is the same everywhere: heights can be compared. If each place has its own scale, the app reminds you that they no longer can.
+
+### Map to draw: how do I put several maps, a table and a photo on a single page?
+
+“🧰 Tools” → “Page with several maps…”. Add frames: map, “where are we?”, table, photo or text; drag them, or move them with the arrow keys. Each map frame stays live: it follows the map when you change it, unless you choose “Freeze the current frame”. Save as a vector PDF or an image, or send the page to the layout workshop. Photos must be in your media, never taken from the Internet.
+
+### Map to draw: how do I make an atlas, with one page per farm or per village?
+
+“🧰 Tools” → “Automatic atlas…”. Choose the layer: the map frames each of its rows by itself. Write the title and the text only once, with the column names between braces. You can add a small “where are we?” map, a photo taken from a column and a table. “See the first page” shows the result before making them all. You can stop on the way: no file is made then.
+
+### Map to draw: what is the vector PDF with layers?
+
+“⤓ Export” → “Vector PDF with layers…”. Lines and texts stay sharp at every size, texts can be searched, and each layer switches on or off in a PDF reader that supports it. Photo backgrounds, shadows and blurs stay images: the list is given at the end. Texts switch to the Carte LCNDA font. For a PDF/A archive, go through the layout workshop instead.
+
+### Map to draw: how do I export my map to QGIS, or open a QGIS project (.qgz, .qgs)?
+
+“⤓ Export” → “Export to QGIS”: one map, or all those of the workbook. You get a single .zip: the project, all the data (GeoPackage) and a LISEZMOI (read me) with the sources to cite and what could not be converted. Unzip it before opening the .qgz. Living or confidential people are removed from the data too. The other way round: “🧰 Tools” → “Open a QGIS project (.qgz, .qgs)…”, choosing its data files as well.
+
+### Map to draw: how do I choose my projection (EPSG code), read coordinates or find a place again from one map to another?
+
+“🧰 Tools” → “Your own projection (EPSG code)…”: type a code or a name, or paste a PROJ definition. The app suggests those made for the place and warns if the map may be distorted. Online backgrounds only show in the web projection. The position under the mouse is shown at the bottom: degrees, Lambert-93, UTM or your projection. “Bookmarks shared by my maps…” keeps places to find again in all your maps, on this device.
+
 ### How do I put several maps side by side that move together (⊞ Compare)?
 
 On a map, the “⊞ Compare” button opens a board of 2, 3, 4 or 6 live maps (“Boxes” choice). Each box has a single menu at the top: its period (century, generation, decade), its background, its branch (father’s side, mother’s side, a branch) or what it shows (births, marriages, deaths, occupations, a surname); everything else is shared. “🔗 Move together” is ticked by default: drag or zoom one box and the others follow, and a small cross marks the same spot in every box. Click a box title to change it. You find it on the Map (and the small maps by period), My maps, the map on a person’s profile (generation by generation), the small maps (place page, flights and trains…), animal tracking, the maps in Charts, the Drawing map, the Search sweep and the ⋯ of dashboard map widgets.
@@ -4019,6 +4187,10 @@ Open the Game, choose “📅 The right date”. You get a family event (birth, 
 ### How do I play noughts and crosses with my own rules?
 
 Open the Game, choose “❌ Free-rules noughts and crosses”. Choose the grid (from 3×3 to 30×30), how many in a row to win (3, 4, 5…), whether diagonals count, gravity (the pieces drop, as in “Connect 4”) or a grid that grows when you play at the edge. From 2 to 6 players, each with their symbol (❌ ⭕ ⭐ 🌳 ♥…, a letter or an ancestor’s portrait) and their colour; a player can be the computer (simple or medium). “↻ Play again” starts a new round keeping the evening’s scores; “↶ Undo the last move” to make up for a mistake. Ready-made sets: Classic noughts and crosses, Connect 4, Five in a row, Endless grid. “🧮 Play until the grid is full” option: you don’t stop at the first line, each line scores a point (a line twice as long is worth two), and the most points wins.
+
+### Archive box pusher: how many levels, and can I get unlimited hints?
+
+Three parts: 560 classic levels, 6,019 special rooms (part 2, 23 chapters) and 5,252 stores on the move (part 3, 19 chapters). Each chapter goes from the easiest to the hardest, in pages of 20; most have 300 levels. In part 3, after Big mixes I and II come Big mixes III (three or four mechanisms per room) and IV (four at once, harder), then The last inventory. In the game settings, “💡 Hints” offers None, 3, 5, 10 or Unlimited: the button then shows “💡 unlimited” and always gives the next step. Your records stay attached to each level, even when new levels are slotted in between.
 
 ### How do I create my own level?
 
@@ -5386,7 +5558,7 @@ A separate music player in the menu (09 · 🎵 My music, or ⌘K “music”): 
 
 ### 🎵 How do I add my music files?
 
-My music → “＋ Add music”: files (MP3, FLAC, Ogg, Opus, M4A, WAV), copied once into the app; a music folder, read in place without copying anything (“↻ Re-read the folder” after adding to it); or the sounds already in Media. Tags and covers are read from the files. A wrong tag can be corrected (⋯ › ✏️ Correct the tags): the correction is kept in the app, the file is not touched. For an MP3 from a folder, “✍️ Also write into the file” is offered, with ↶ Undo; for other formats, the correction stays in the app.
+My music → “＋ Add music”: files (MP3, FLAC, Ogg, Opus, M4A, WAV), copied once into the app; a music folder, read in place without copying anything (“↻ Re-read the folder” after adding to it); or the sounds already in Media. Tags and covers are read from the files. A wrong tag can be corrected (⋯ › ✏️ Correct the tags): the correction is kept in the app, the file is not touched. For a track from a followed folder (MP3, FLAC, Ogg, Opus, M4A, WAV), “✍️ Also write into the files” (or ⋯ › ✍️ Write the tags into the file…) writes them in: the list first, then the progress; the audio is checked intact before the file is replaced and the exact original is kept for ↶ Undo; an unusual file (protected, damaged, incomplete…) is left as is.
 
 ### 🎵 How do I import my playlists from another app?
 
@@ -5458,7 +5630,7 @@ On the record, “🔗 Bookmarks” block → “＋ Add a bookmark”: the addr
 
 ### 🖥️ How do I send my backup to another computer at home?
 
-Settings → 📦 Data → “🖥️ Backup to another computer”. On the other computer (which also has the app): Settings → 🖧 Several computers, turn sharing on and note its address and the invitation code; then, on its 🖥️ Backup to another computer page, tick “Receive backups” (off at first). Here: type its address (home network only, 192.168…, 10…, 172.16…: an Internet address is refused) and the code, then “Link”; the same code appears on both sides, accept it there by choosing “🖥️ Drops off its backup”. “Send a copy now”: the copy is encrypted here before it leaves, sent in pieces (an interrupted send resumes where it stopped) and checked over there, which keeps the last 5 (3 or 10 in “⚙️ Advanced settings ▸”). The other computer can neither open it nor see anything of your genealogy. Print the 🔑 recovery key: without it, no one can open the copies.
+Settings → 📦 Data → “🖥️ Backup to another computer”. On the other computer (which also has the app): Settings → 🖧 Several computers, turn sharing on and note its address and the invitation code; then, on its 🖥️ Backup to another computer page, tick “Receive backups” (off at first). Here: type its address (home network only, 192.168…, 10…, 172.16…: an Internet address is refused) and the code, then “Link”; the same code shows on both sides, accept it over there by choosing “🖥️ Drops off its backup”. Choose “Everything (family tree, photos, documents)” or “The family tree only”, then “Send a copy now”: each file is encrypted here before it leaves, only new or changed files are sent, and an interrupted transfer resumes where it stopped. The other computer sees neither the names nor the content; it keeps the last 5 copies (3 or 10 in “⚙️ Advanced settings ▸”) within the space chosen on it (50 GB at first). “↩ Go back to a copy” (on either computer, or from a USB stick made over there with “💾 Copy to a USB stick”) creates a NEW family tree, checks every file and lists anything missing. Print the 🔑 recovery key: without it, nobody can open the copies.
 
 ### 📸 Archive visit: how do I avoid missing an image or bringing back a blurry photo?
 

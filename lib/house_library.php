@@ -41,7 +41,7 @@ function house_lib_ensure(PDO $pdo): void
 function house_lib_dispatch(PDO $pdo, string $action, bool $isWrite, array $data): never
 {
     try {
-        house_lib_ensure($pdo);
+        if ($isWrite || house_lib_ready($pdo)) { house_lib_ensure($pdo); } // 🔒 une lecture ne crée rien : les tables naissent au premier envoi
         $get = static fn(string $k) => $_GET[$k] ?? '';
         if (!$isWrite) {
             match ($action) {
@@ -88,8 +88,12 @@ function house_obj_opts(array $d): array
     return array_filter($o, static fn($v) => $v !== '' && $v !== 0);
 }
 
+/** 🔒 les tables de la bibliothèque des maisons sont-elles là ? */
+function house_lib_ready(PDO $pdo): bool { return db_tables_exist($pdo, ['houses', 'house_models', 'house_objects']); }
+
 function house_objects_list(PDO $pdo): array
 {
+    if (!house_lib_ready($pdo)) { return []; } // 🔒 une lecture ne crée rien
     return array_map('house_obj_row', $pdo->query('SELECT * FROM house_objects ORDER BY name COLLATE NOCASE')->fetchAll());
 }
 

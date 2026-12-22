@@ -215,7 +215,12 @@ function cousinade_v4b_dispatch(PDO $pdo, string $action, bool $isWrite, array $
 {
     try {
         if (cous4b_kiosk()) { json_response(['error' => 'Mode consultation : les cousinades (adresses des vivants) ne se montrent pas.'], 403); }
-        cousinade_v4b_ensure($pdo);
+        if ($isWrite) { cousinade_v4b_ensure($pdo); }
+        elseif (cous_ready($pdo) && db_table_exists($pdo, 'cousinade_plan')) { cousinade_v4b_ensure($pdo); } // (rien à créer : déjà là)
+        elseif ($action === 'cousinade_v4b') { // 🔒 une lecture ne crée rien : sans cousinade, rien à lire ; sans plan, un plan vide
+            if (!cous_ready($pdo)) { throw new LcndaBadInput('Cousinade introuvable.'); }
+            if ((string) ($_GET['op'] ?? '') === 'plan') { cous_row($pdo, safe_int($_GET['id'] ?? 0)); json_response(['items' => []]); }
+        }
         if (!$isWrite && $action === 'cousinade_v4b') {
             $id = safe_int($_GET['id'] ?? 0);
             json_response(match ((string) ($_GET['op'] ?? '')) {

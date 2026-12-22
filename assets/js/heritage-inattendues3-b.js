@@ -216,7 +216,7 @@
     };
 
     /* ═════════ 🖥️ Réglages → Sauvegarde vers un autre ordinateur (de la maison) ═════════ */
-    let pollT = 0, pushing = false;
+    let pollT = 0, pushing = false, restoring = false;
     I3.settings = async (ws, token) => {
         const S = A().state || {};
         const head = UI().pageHeader ? UI().pageHeader({where: i18n('Réglages · 📦 Données'), icon: '🖥️', title: i18n('Sauvegarde vers un autre ordinateur'), help: esc(i18n('Une copie chiffrée de ta généalogie, envoyée à un autre ordinateur de la maison qui a l’app (par le wifi ou le câble), jamais par Internet.'))}) : `<h2>🖥️ ${esc(i18n('Sauvegarde vers un autre ordinateur'))}</h2>`;
@@ -224,50 +224,124 @@
         ws.innerHTML = `<section class="page i3-page" data-i3-lan>${head}<div data-i3-lanbody>${spin()}</div></section>`;
         const body = ws.querySelector('[data-i3-lanbody]');
         const alive = () => body.isConnected && (token === undefined || S.workspaceToken === undefined || token === S.workspaceToken);
-        const mb = b => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} Mo` : `${Math.max(1, Math.round(b / 1024))} Ko`);
+        const mb = b => (b >= 1073741824 ? `${(b / 1073741824).toFixed(1)} Go` : b >= 1048576 ? `${(b / 1048576).toFixed(1)} Mo` : `${Math.max(1, Math.round(b / 1024))} Ko`);
+        const desk = () => typeof window.lcnda?.chooseFolder === 'function';
+        let last = null;
+        const copyRow = (c, acts) => `<li class="i3-copy"><span>${esc(frDate(String(c.at || '').slice(0, 10)))} · ${esc(i18n('{n} fichiers', {n: nf(c.files)}))} · ${esc(mb(c.size))}</span> ${acts}</li>`;
         const draw = async () => {
             clearTimeout(pollT);
             let d; try { d = await get('lan'); } catch (e) { body.innerHTML = notice('error', e.message); return; }
             if (!alive()) return; if (d.locked) return locked(body);
-            const s = d.send, rx = d.receive;
+            last = d; const s = d.send, rx = d.receive, est = d.estimate || {db: 0, media: 0, files: 0};
+            const all = est.db + est.media;
             body.innerHTML = `<section class="i3-panel"><h3>⤴ ${esc(i18n('Envoyer ma sauvegarde à un autre ordinateur'))}</h3>
                 ${s.target ? `<p>✓ ${esc(i18n('Relié à « {n} » ({h})', {n: s.target.name, h: `${s.target.host}:${s.target.port}`}))}</p>
+                    <p class="i3-small">${esc(i18n('Que mettre dans la copie ?'))}</p>
+                    ${radios('i3-scope', [['all', 'Tout (généalogie, photos, documents)', i18n('tout revient d’un coup, environ {n}', {n: mb(all)}), 'la première copie est longue et prend de la place là-bas'], ['db', 'La généalogie seule', i18n('rapide et petite, environ {n}', {n: mb(est.db)}), 'sans les photos ni les documents']], s.scope)}
+                    ${s.scope === 'db' ? notice('warn', i18n('Cette copie contient toute ta généalogie, mais pas les photos ni les documents : garde aussi une sauvegarde complète.'))
+                        : notice('info', i18n('Chaque copie contient la généalogie, les photos et les documents ({n} fichiers). Seuls les fichiers nouveaux ou modifiés partent ; chacun est chiffré ici avant de partir : l’autre ordinateur ne voit ni leurs noms ni leur contenu.', {n: nf(est.files)}))}
                     <p class="i3-small">${esc(s.last_ok ? i18n('Dernière copie envoyée : {d}.', {d: frDate(s.last_ok.slice(0, 10))}) : i18n('Aucune copie envoyée pour l’instant.'))}</p>
                     ${s.last_error ? notice('warn', s.last_error) : ''}
                     <div class="i3-prog" data-i3-prog hidden><div class="i3-progbar"><i data-i3-progi></i></div><small data-i3-progt></small></div>
                     <p class="i3-acts"><button type="button" class="button" data-i3-push>${s.upload ? '⏯ ' + esc(i18n('Reprendre l’envoi')) : '⤴ ' + esc(i18n('Envoyer une copie maintenant'))}</button> <button type="button" class="button secondary" data-i3-key>🔑 ${esc(i18n('Voir et imprimer la clé de secours'))}</button></p>
                     <details class="i3-adv"><summary>${esc(i18n('⚙️ Réglages avancés ▸'))}</summary><p class="i3-small">${esc(i18n('Combien de copies l’autre ordinateur garde-t-il ?'))}</p>${radios('i3-keep', [[3, '3 copies', 'peu de place', 'moins de choix pour revenir en arrière'], [5, '5 copies', 'conseillé', ''], [10, '10 copies', 'on remonte loin', 'plus de place prise']], s.keep)}
+                    <p class="i3-small">${esc(i18n('Une photo présente dans plusieurs copies n’est gardée qu’une fois là-bas.'))}</p>
                     <p class="i3-acts"><button type="button" class="button small secondary" data-i3-forget>${esc(i18n('Oublier cet ordinateur'))}</button></p></details>
-                    ${s.history?.length ? `<details class="i3-more"><summary>${esc(i18n('Les derniers envois'))}</summary><ul class="i3-wlist">${s.history.map(h => `<li>${esc(frDate(h.at.slice(0, 10)))} · ${esc(mb(h.size))}</li>`).join('')}</ul></details>` : ''}`
+                    ${s.history?.length ? `<details class="i3-more"><summary>${esc(i18n('Les derniers envois'))}</summary><ul class="i3-wlist">${s.history.map(h => `<li>${esc(frDate(h.at.slice(0, 10)))} · ${esc(h.scope === 'db' ? i18n('La généalogie seule') : i18n('{n} fichiers', {n: nf(h.files || 0)}))} · ${esc(i18n('{n} envoyés', {n: mb(h.size)}))}</li>`).join('')}</ul></details>` : ''}`
                 : s.pending ? `<p class="i3-code">${esc(s.pending.code)}</p><p>${esc(i18n('Vérifie que ce même code s’affiche sur l’autre ordinateur ({h}), puis accepte-le là-bas en choisissant « 🖥️ Dépose sa sauvegarde ».', {h: `${s.pending.host}:${s.pending.port}`}))}</p><p class="i3-small" data-i3-wait>${esc(i18n('En attente de l’autre ordinateur…'))}</p><p class="i3-acts"><button type="button" class="button small secondary" data-i3-forget>${esc(i18n('Abandonner'))}</button></p>`
                 : `<ol class="i3-steps"><li>${esc(i18n('Sur l’autre ordinateur : ouvre l’app, Réglages → 🖧 Plusieurs ordinateurs, allume le partage, et note son adresse et le code d’invitation.'))}</li><li>${esc(i18n('Sur l’autre ordinateur : Réglages → 🖥️ Sauvegarde vers un autre ordinateur → coche « Recevoir les sauvegardes ».'))}</li><li>${esc(i18n('Ici : écris son adresse et le code, puis « Relier ».'))}</li></ol>
                     <form class="i3-row" data-i3-pair data-lc-nosubmit><label class="i3-f">${esc(i18n('Adresse de l’autre ordinateur'))}<input name="host" maxlength="60" placeholder="192.168.1.20:8787" inputmode="url" spellcheck="false" autocomplete="off"></label><label class="i3-f">${esc(i18n('Code d’invitation'))}<input name="invite" maxlength="20" autocomplete="off" spellcheck="false"></label><button type="submit" class="button">${esc(i18n('Relier'))}</button></form>
                     <p class="i3-small">${esc(i18n('Seulement une adresse du réseau de la maison (192.168…, 10…, 172.16…) : une adresse d’Internet est refusée.'))}</p>`}</section>
+                <section class="i3-panel" data-i3-restore><h3>↩ ${esc(i18n('Revenir à une copie'))}</h3>
+                    <p>${esc(i18n('La copie choisie devient une NOUVELLE généalogie (dans 🌳 Mes généalogies) : rien de ce qui existe n’est remplacé. Chaque fichier est vérifié ; ce qui manque est listé.'))}</p>
+                    ${d.restore ? notice('warn', i18n('Un retour à une copie n’est pas fini ({a} sur {b} fichiers).', {a: nf(d.restore.i), b: nf(d.restore.n)})) + `<p class="i3-acts"><button type="button" class="button" data-i3-rgo>⏯ ${esc(i18n('Continuer'))}</button> <button type="button" class="button secondary" data-i3-rstop>${esc(i18n('Arrêter là'))}</button></p>` : ''}
+                    <div data-i3-rprog></div>
+                    <p class="i3-acts">${s.target ? `<button type="button" class="button secondary" data-i3-rlist="remote">🖥️ ${esc(i18n('Les copies gardées sur « {n} »', {n: s.target.name}))}</button> ` : ''}<button type="button" class="button secondary" data-i3-rfolder>📁 ${esc(i18n('Depuis un dossier (clé USB)…'))}</button></p>
+                    <div data-i3-rcopies></div></section>
                 <section class="i3-panel"><h3>⤵ ${esc(i18n('Recevoir les sauvegardes d’un autre ordinateur'))}</h3>
                     ${radios('i3-rx', [['off', 'Ne rien recevoir', 'rien ne peut être déposé ici', ''], ['on', 'Recevoir les sauvegardes', 'cet ordinateur garde une copie de l’autre', 'prend de la place ; seulement les appareils que tu as acceptés']], rx.on ? 'on' : 'off')}
                     ${rx.on ? notice('warn', i18n('Réception allumée : un ordinateur accepté dans 🖧 Plusieurs ordinateurs (sorte « 🖥️ Dépose sa sauvegarde ») peut déposer ici sa copie chiffrée. Il ne voit rien de ta généalogie. Coupe-la quand tu n’en as plus besoin.')) : ''}
-                    ${d.received.length ? `<h4>${esc(i18n('Copies reçues'))}</h4><ul class="i3-wlist">${d.received.map(x => `<li>${esc(x.name)} · ${esc(mb(x.size))} · ${esc(frDate(x.at.slice(0, 10)))}</li>`).join('')}</ul><p class="i3-small">${esc(i18n('Pour revenir à une copie : au démarrage de l’app, « Importer un fichier », puis la clé de secours de l’ordinateur qui l’a envoyée.'))}</p>` : ''}</section>`;
+                    <p class="i3-small">${esc(i18n('Place prise par les copies reçues : {a} sur {b}.', {a: mb(rx.used || 0), b: `${nf(rx.quota_gb)} Go`}))}</p>
+                    <details class="i3-adv"><summary>${esc(i18n('⚙️ Réglages avancés ▸'))}</summary><p class="i3-small">${esc(i18n('Place gardée pour les copies reçues'))}</p>${radios('i3-quota', [[10, '10 Go', 'laisse le disque libre', 'peu de photos'], [50, '50 Go', 'conseillé', ''], [200, '200 Go', 'beaucoup de photos et de vidéos', 'prend beaucoup de place']], rx.quota_gb)}</details>
+                    ${d.export ? notice('warn', i18n('Une copie vers un dossier n’est pas finie ({a} sur {b}).', {a: nf(d.export.i), b: nf(d.export.n)})) + `<p class="i3-acts"><button type="button" class="button" data-i3-xgo>⏯ ${esc(i18n('Continuer'))}</button></p>` : ''}
+                    ${d.received.length ? `<h4>${esc(i18n('Copies reçues'))}</h4><ul class="i3-wlist">${d.received.map(x => copyRow(x, `<span class="i3-copyfrom">${esc(x.device_name || '')}</span> <button type="button" class="button small secondary" data-i3-rpick="${esc(x.name)}" data-i3-src="local" data-i3-dev="${esc(x.device)}">↩ ${esc(i18n('Revenir à cette copie'))}</button> <button type="button" class="button small secondary" data-i3-usb="${esc(x.name)}" data-i3-dev="${esc(x.device)}">💾 ${esc(i18n('Copier sur une clé USB'))}</button>`)).join('')}</ul>
+                        <p class="i3-small">${esc(i18n('Ces copies restent chiffrées : pour les ouvrir, il faut la clé de secours de l’ordinateur qui les a envoyées.'))}</p>` : ''}</section>`;
             if (s.pending) poll();
         };
         const poll = () => { clearTimeout(pollT); pollT = setTimeout(async () => { if (!alive()) return; try { const r = await post('lan_pair_poll'); if (r.state === 'accepte') { toast(i18n('✓ Les deux ordinateurs sont reliés.'), 'success'); if (r.key) showKey(r.key); draw(); return; } if (r.state === 'refuse' || r.state === 'inconnu') { toast(i18n('L’autre ordinateur a refusé, ou la demande a expiré.'), 'error'); draw(); return; } } catch (e) { const w = body.querySelector('[data-i3-wait]'); if (w) w.textContent = e.message; } poll(); }, 2500); };
         function showKey(key) {
             ext.openDialog?.({eyebrow: i18n('SAUVEGARDE'), title: i18n('🔑 La clé de secours'), submitLabel: i18n('🖨 Imprimer'),
                 body: `<p>${esc(i18n('Les copies sont chiffrées avec cette clé. Sans elle, personne ne peut les ouvrir, ni toi : imprime-la et range-la (pas sur l’ordinateur).'))}</p><p class="i3-code">${esc(key)}</p>`,
-                onSubmit: () => { const el = document.createElement('div'); el.innerHTML = `<h1>🔑 ${esc(i18n('Clé de secours de la sauvegarde'))}</h1><p class="i3-code">${esc(key)}</p><p>${esc(i18n('Pour revenir à une copie : au démarrage de l’app, « Importer un fichier », choisir la copie, puis taper cette clé.'))}</p><p>${esc(frDate(today()))}</p>`; TT()?.printNode ? TT().printNode(i18n('Clé de secours'), el, '.i3-code{font:700 20pt monospace;letter-spacing:.1em}') : window.print(); return true; }});
+                onSubmit: () => { const el = document.createElement('div'); el.innerHTML = `<h1>🔑 ${esc(i18n('Clé de secours de la sauvegarde'))}</h1><p class="i3-code">${esc(key)}</p><p>${esc(i18n('Pour revenir à une copie : Réglages → 🖥️ Sauvegarde vers un autre ordinateur → « Revenir à une copie », puis taper cette clé.'))}</p><p>${esc(frDate(today()))}</p>`; TT()?.printNode ? TT().printNode(i18n('Clé de secours'), el, '.i3-code{font:700 20pt monospace;letter-spacing:.1em}') : window.print(); return true; }});
         }
         async function push() {
             if (pushing) return; pushing = true;
             const pr = body.querySelector('[data-i3-prog]'), bar = body.querySelector('[data-i3-progi]'), txt = body.querySelector('[data-i3-progt]'), btn = body.querySelector('[data-i3-push]');
             if (pr) pr.hidden = false; if (btn) btn.disabled = true;
             try {
-                for (let k = 0; k < 2000 && alive(); k++) {
-                    if (txt) txt.textContent = k ? '' : i18n('Préparation de la copie chiffrée…');
+                for (let k = 0; k < 100000 && alive(); k++) {
+                    if (txt && !k) txt.textContent = i18n('Préparation de la copie chiffrée…');
                     const r = await post('lan_push', {fresh: false});
-                    if (bar) bar.style.width = `${Math.round(100 * r.sent / Math.max(1, r.size))}%`; if (txt) txt.textContent = i18n('{a} sur {b}', {a: mb(r.sent), b: mb(r.size)});
-                    if (r.done) { toast(i18n('✓ Copie envoyée à l’autre ordinateur.'), 'success'); break; }
+                    const pc = r.scan ? 100 * r.scan[0] / Math.max(1, r.scan[1]) : 100 * r.sent / Math.max(1, r.size);
+                    if (bar) bar.style.width = `${Math.round(pc)}%`;
+                    if (txt) txt.textContent = r.scan ? i18n('Empreintes des fichiers : {a} sur {b}', {a: nf(r.scan[0]), b: nf(r.scan[1])}) : i18n('{a} sur {b}', {a: mb(r.sent), b: mb(r.size)});
+                    if (r.done) { toast(i18n('✓ Copie envoyée à l’autre ordinateur.'), 'success'); if (r.changed?.length) toast(i18n('{n} fichier(s) modifié(s) pendant l’envoi : ils partiront avec la prochaine copie.', {n: r.changed.length}), 'info'); break; }
                 }
             } catch (e) { toast(e.message, 'error'); }
             pushing = false; if (alive()) draw();
+        }
+        /** une barre de progression (largeur posée par le script : aucun style écrit dans la page) */
+        function progress(box, a, n, label) {
+            if (!box) return;
+            if (!box.querySelector('.i3-prog')) box.innerHTML = '<div class="i3-prog"><div class="i3-progbar"><i></i></div><small></small></div>';
+            box.querySelector('.i3-progbar i').style.width = `${Math.round(100 * a / Math.max(1, n))}%`; box.querySelector('.i3-prog small').textContent = label;
+        }
+        /* ↩ revenir à une copie */
+        const rbox = () => body.querySelector('[data-i3-rcopies]');
+        async function listCopies(src) {
+            const box = rbox(); if (!box) return; box.innerHTML = spin();
+            try {
+                const r = await post('lan_restore_list', src);
+                box.innerHTML = r.copies.length ? `<ul class="i3-wlist">${r.copies.map(c => copyRow(c, `<button type="button" class="button small secondary" data-i3-rpick="${esc(c.name)}" data-i3-src="${esc(src.source)}" data-i3-dev="${esc(src.device || '')}" data-i3-dir="${esc(src.dir || r.dir || '')}">↩ ${esc(i18n('Revenir à cette copie'))}</button>`)).join('')}</ul>` : notice('info', i18n('Aucune copie gardée là.'));
+            } catch (e) { box.innerHTML = notice('error', e.message); }
+        }
+        async function chooseDir(title) {
+            if (desk()) { try { const r = await window.lcnda.chooseFolder(); return r && !r.canceled && r.dir ? String(r.dir) : ''; } catch (e) { toast(e.message, 'error'); return ''; } }
+            return new Promise(res => { ext.openDialog?.({eyebrow: i18n('SAUVEGARDE'), title, submitLabel: i18n('Choisir'), body: `<label class="i3-f">${esc(i18n('Chemin du dossier'))}<input name="dir" maxlength="400" spellcheck="false" autocomplete="off" placeholder="/media/CLE-USB"></label>`, onSubmit: f => { res(f.elements.dir.value.trim()); return true; }}); });
+        }
+        function askKey(src, name) {
+            const mine = src.source === 'remote';
+            ext.openDialog?.({eyebrow: i18n('SAUVEGARDE'), title: i18n('↩ Revenir à une copie'), submitLabel: i18n('Revenir à cette copie'),
+                body: `<p>${esc(i18n('La copie deviendra une nouvelle généalogie : celle qui est ouverte ne change pas.'))}</p><label class="i3-f">${esc(i18n('Clé de secours'))}<input name="key" maxlength="40" spellcheck="false" autocomplete="off" placeholder="ABCD-EFGH-…"></label>${mine ? `<p class="i3-small">${esc(i18n('Laisse vide pour utiliser la clé de cet ordinateur.'))}</p>` : ''}`,
+                onSubmit: async f => {
+                    const key = f.elements.key.value.trim();
+                    if (!key && !mine) { TT()?.fail ? TT().fail(f.elements.key, i18n('La clé de secours manque.')) : toast(i18n('La clé de secours manque.'), 'error'); return false; }
+                    const r = await post('lan_restore_start', {...src, name, key});
+                    restore(key, r); return true;
+                }});
+        }
+        async function restore(key, first) {
+            if (restoring) return; restoring = true;
+            const box = body.querySelector('[data-i3-rprog]'); let r = first;
+            const paint = x => progress(box, x.i, x.n, i18n('{a} sur {b} fichiers', {a: nf(x.i), b: nf(x.n)}));
+            try {
+                while (r && !r.done && alive()) { paint(r); r = await post('lan_restore_step', {key}); }
+                if (r?.done && box) {
+                    const list = (k, title, n) => (n ? `<details class="i3-more"${k === 'damaged' ? ' open' : ''}><summary>${esc(title)} (${nf(n)})</summary><ul class="i3-wlist">${r[k].map(p => `<li>${esc(p)}</li>`).join('')}</ul></details>` : '');
+                    box.innerHTML = `${notice(r.n_missing || r.n_damaged ? 'warn' : 'success', i18n('✓ Nouvelle généalogie « {g} » : {p} personnes, {n} fichiers remis.', {g: r.gname, p: nf(r.persons), n: nf(r.restored)}))}
+                        ${list('missing', i18n('Fichiers absents de la copie'), r.n_missing)}${list('damaged', i18n('Fichiers abîmés (non remis)'), r.n_damaged)}${list('skipped', i18n('Fichiers laissés de côté'), r.n_skipped)}
+                        <p class="i3-acts"><button type="button" class="button" data-i3-open="${esc(r.gid)}">🌳 ${esc(i18n('Ouvrir la nouvelle généalogie'))}</button></p>`;
+                }
+            } catch (e) { toast(e.message, 'error'); }
+            restoring = false;
+        }
+        async function exportUsb(start) {
+            const box = rbox();
+            try {
+                let r = await post('lan_rx_export', start || {});
+                while (!r.done && alive()) { progress(box, r.i, r.n, i18n('{a} sur {b}', {a: nf(r.i), b: nf(r.n)})); r = await post('lan_rx_export', {}); }
+                if (r.done) { toast(i18n('✓ Copie écrite dans « {d} ». Sur le nouvel ordinateur : « Revenir à une copie » → « Depuis un dossier (clé USB) ».', {d: r.dest}), 'success'); draw(); }
+            } catch (e) { toast(e.message, 'error'); }
         }
         body.addEventListener('submit', async e => {
             const f = e.target.closest('[data-i3-pair]'); if (!f) return; e.preventDefault();
@@ -278,12 +352,29 @@
         });
         body.addEventListener('change', async e => {
             if (e.target.name === 'i3-keep') { try { await post('lan_settings', {keep: Number(e.target.value)}); toast(i18n('✓ Gardé')); } catch (err) { toast(err.message, 'error'); } }
+            if (e.target.name === 'i3-scope') { const prev = last?.send?.scope; try { await post('lan_settings', {scope: e.target.value}); draw(); undo(i18n('Contenu de la copie changé.'), async () => { await post('lan_settings', {scope: prev}); draw(); }); } catch (err) { toast(err.message, 'error'); } }
+            if (e.target.name === 'i3-quota') { const prev = last?.receive?.quota_gb; try { await post('lan_receiver', {quota_gb: Number(e.target.value)}); draw(); undo(i18n('Place changée.'), async () => { await post('lan_receiver', {quota_gb: prev}); draw(); }); } catch (err) { toast(err.message, 'error'); } }
             if (e.target.name === 'i3-rx') { try { const r = await post('lan_receiver', {on: e.target.value === 'on'}); draw(); undo(e.target.value === 'on' ? i18n('Réception des sauvegardes allumée.') : i18n('Réception des sauvegardes coupée.'), async () => { await post('lan_receiver', {on: !!r.prev?.on}); draw(); }); } catch (err) { toast(err.message, 'error'); } }
         });
         body.addEventListener('click', async e => {
-            if (e.target.closest('[data-i3-push]')) return push();
-            if (e.target.closest('[data-i3-key]')) { try { const r = await post('lan_key'); showKey(r.key); } catch (err) { toast(err.message, 'error'); } return; }
-            if (e.target.closest('[data-i3-forget]')) { try { const r = await post('lan_forget'); draw(); if (r.prev) undo(i18n('Ordinateur oublié.'), async () => { await post('lan_unforget'); draw(); }); } catch (err) { toast(err.message, 'error'); } }
+            const b = e.target.closest('button'); if (!b) return;
+            if (b.matches('[data-i3-push]')) return push();
+            if (b.matches('[data-i3-key]')) { try { const r = await post('lan_key'); showKey(r.key); } catch (err) { toast(err.message, 'error'); } return; }
+            if (b.matches('[data-i3-forget]')) { try { const r = await post('lan_forget'); draw(); if (r.prev) undo(i18n('Ordinateur oublié.'), async () => { await post('lan_unforget'); draw(); }); } catch (err) { toast(err.message, 'error'); } return; }
+            if (b.matches('[data-i3-rlist]')) return listCopies({source: 'remote'});
+            if (b.matches('[data-i3-rfolder]')) { const dir = await chooseDir(i18n('📁 Depuis un dossier (clé USB)…')); if (dir) listCopies({source: 'folder', dir}); return; }
+            if (b.matches('[data-i3-rpick]')) { const src = {source: b.dataset.i3Src}; if (b.dataset.i3Dev) src.device = b.dataset.i3Dev; if (b.dataset.i3Dir) src.dir = b.dataset.i3Dir; return askKey(src, b.dataset.i3Rpick); }
+            if (b.matches('[data-i3-rgo]')) {
+                ext.openDialog?.({eyebrow: i18n('SAUVEGARDE'), title: i18n('↩ Revenir à une copie'), submitLabel: i18n('Continuer'), body: `<label class="i3-f">${esc(i18n('Clé de secours'))}<input name="key" maxlength="40" spellcheck="false" autocomplete="off"></label>`, onSubmit: f => { restore(f.elements.key.value.trim(), {done: false, i: last?.restore?.i || 0, n: last?.restore?.n || 0}); return true; }});
+                return;
+            }
+            if (b.matches('[data-i3-rstop]')) { try { await post('lan_restore_cancel'); draw(); } catch (err) { toast(err.message, 'error'); } return; }
+            if (b.matches('[data-i3-usb]')) { const dir = await chooseDir(i18n('💾 Copier sur une clé USB')); if (dir) exportUsb({start: true, device: b.dataset.i3Dev, name: b.dataset.i3Usb, dir}); return; }
+            if (b.matches('[data-i3-xgo]')) return exportUsb(null);
+            if (b.matches('[data-i3-open]')) {
+                const id = b.dataset.i3Open; if (ext.switchGenealogy) return ext.switchGenealogy(id);
+                try { await window.LCNDA_SETTINGS_DETACH?.(); await A().api('genealogy_switch', {}, {method: 'POST', body: {id}}); location.href = location.pathname; } catch (err) { toast(err.message, 'error'); }
+            }
         });
         draw();
     };

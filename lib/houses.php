@@ -15,6 +15,7 @@ function houses_ensure(PDO $pdo): void
 {
     static $done = false;
     if ($done) { return; }
+    if (db_read_request_shadow($pdo, ['houses', 'house_models'], __FUNCTION__)) { return; } // 🔒 une lecture (GET) ne crée rien : tables temporaires vides
     // d'abord une simple lecture : écrire (CREATE) pendant la lecture d'une fiche ferait « base verrouillée » quand un enregistrement passe en même temps
     if ((int) $pdo->query("SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('houses','house_models')")->fetchColumn() === 2) { $done = true; return; }
     $pdo->exec("CREATE TABLE IF NOT EXISTS houses (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL DEFAULT '', place_id INTEGER, place_text TEXT NOT NULL DEFAULT '',
@@ -242,6 +243,7 @@ function rename_house(PDO $pdo, array $data): array
 /* ─── objets 3D importés ─── */
 function house_models_list(PDO $pdo): array
 {
+    if (!function_exists('house_lib_ready') || !house_lib_ready($pdo)) { return []; } // 🔒 une lecture ne crée rien
     house_lib_ensure($pdo); // licence, auteur, source, catégorie (lib/house_library.php)
     return array_map(static fn($r) => ['id' => (int) $r['id'], 'name' => $r['name'], 'ext' => $r['ext'], 'size' => (int) $r['size'], 'dims' => json_decode((string) $r['dims_json'], true) ?: new stdClass(), 'thumb' => $r['thumb'], 'created_at' => $r['created_at'],
         'license' => $r['license'], 'author' => $r['author'], 'source' => $r['source'], 'source_url' => $r['source_url'], 'cat' => $r['cat'], 'mtl' => (int) $r['mtl_id']],

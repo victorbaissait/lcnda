@@ -92,6 +92,7 @@ function rs_schema(PDO $pdo): void
 {
     static $done = false;
     if ($done) { return; }
+    if (db_read_request_shadow($pdo, ['person_relations'], __FUNCTION__)) { return; } // 🔒 une lecture (GET, un export…) ne crée rien : table temporaire vide
     $pdo->exec("CREATE TABLE IF NOT EXISTS person_relations (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         person_id INTEGER NOT NULL REFERENCES persons(id) ON DELETE CASCADE,

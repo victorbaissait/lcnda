@@ -74,7 +74,7 @@
         if (!RN() || !EX()) return A().toast(T('Le Studio d’animation n’est pas encore chargé : réessaie dans un instant.'), 'error');
         let P = {id: 0, title: T('Mon film'), data: newProject()};
         if (id) { try { const r = await A().api('anim_project', {id}); P = {id: r.project.id, title: r.project.title, data: {...newProject(), ...(r.project.data || {})}}; } catch (e) { return A().toast(e.message, 'error'); } }
-        else if (diagram?.spec) { P.title = diagram.name || T('Mon diagramme animé'); P.data.scenes = [newScene('diagram', {spec: diagram.spec, name: diagram.name || T('Diagramme'), title: diagram.name || '', ...(Number(diagram.id) > 0 ? {dgId: Number(diagram.id), follow: true} : {})})]; }
+        else if (diagram?.spec) { P.title = diagram.name || T('Mon diagramme animé'); P.data.scenes = [newScene('diagram', {spec: diagram.spec, name: diagram.name || T('Diagramme'), title: diagram.name || '', ...(ext.animeConstruit?.sceneParams?.(diagram.spec) || {}), ...(Number(diagram.id) > 0 ? {dgId: Number(diagram.id), follow: true} : {})})]; }
         else if (scene?.type && TYPES[scene.type]) { P.title = scene.title || T(TYPES[scene.type].label); P.data.scenes = [newScene(scene.type, scene)]; } // 🧩 une scène toute faite (« 🎞 Animer » d'un diagramme de heritage-diagram-cartes-anim.js)
         else if (template && TEMPLATES[template]) { P.data.scenes = TEMPLATES[template](); P.title = P.data.scenes.find(s => s.title)?.title || P.title; }
         else if (image?.filename) { P.title = image.title || T('Mon film'); P.data.scenes = []; }
@@ -313,7 +313,7 @@
                 dg.querySelector('[data-q]').addEventListener('input', e => paint(e.target.value));
                 dg.querySelector('[data-x]').addEventListener('click', () => done(null));
                 dg.addEventListener('cancel', () => done(null));
-                dg.querySelector('[data-l]').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; const d = list.find(x => x.id === Number(b.dataset.id)); done({spec: {...(d.spec || {}), kind: d.kind}, name: d.name, title: d.name, dgId: d.id, follow: true}); });
+                dg.querySelector('[data-l]').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; const d = list.find(x => x.id === Number(b.dataset.id)); done({spec: {...(d.spec || {}), kind: d.kind}, name: d.name, title: d.name, dgId: d.id, follow: true, ...(ext.animeConstruit?.sceneParams?.({...(d.spec || {}), kind: d.kind}) || {})}); });
             });
         }
         function sceneMenu(btn, i) {

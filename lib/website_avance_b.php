@@ -203,6 +203,7 @@ function website_avb_extend(PDO $pdo, array $site, array &$files, array &$sum, c
             foreach (['css', 'js'] as $kind) { foreach (website_page_assets($site, $p['slug'], $kind) as $f) { $x[$kind][$f['path']] = (string) ($files[$f['path']] ?? ''); } }
             $add($tf, website_document($site2, $i, $body, null, null, 'export', $isLive, $x));
             if ($isLive && !isset($files['js/carte-lcnda.js'])) { $files['js/carte-lcnda.js'] = website_live_map_js(); }
+            if (website_has_course($body) && !isset($files['js/course-lcnda.js'])) { $files['js/course-lcnda.js'] = website_course_js(); }
             if ($x['slider'] && !isset($files['js/diaporama-lcnda.js'])) { $files['js/diaporama-lcnda.js'] = website_slider_js(); }
         }
     }

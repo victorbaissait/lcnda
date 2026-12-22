@@ -200,7 +200,7 @@
         const t = {}; let o = 4, last = false;
         while (!last && o + 4 <= b.length) {
             const h = b[o]; last = !!(h & 0x80); const type = h & 0x7f, len = be24(b, o + 1); o += 4;
-            if (o + len > b.length) { if (type === 0 || type === 4) return {tags: t, need: o + len}; break; }
+            if (o + len > b.length) { if (type === 0 || type === 4 || (type === 6 && !t.picture && len <= 16777215)) return {tags: t, need: o + len}; break; }
             const d = b.subarray(o, o + len);
             if (type === 0 && len >= 18) {
                 const sr = (d[10] << 12) | (d[11] << 4) | (d[12] >> 4), ch = ((d[12] >> 1) & 7) + 1;

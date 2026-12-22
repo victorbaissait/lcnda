@@ -19,7 +19,7 @@
     const A = () => window.LCNDA_APP || {}, UI = () => window.LCNDA_UI || {};
     const T = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-    const CSS_V = 1;
+    const CSS_V = 2;
 
     /* ═════════ le reste, chargé à la demande ═════════ */
     let loading = null;

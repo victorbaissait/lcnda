@@ -155,9 +155,13 @@
         const colorBy = o.colorBy || (hasV ? 'value' : pts.some(p => p.kind) ? 'kind' : 'one'), lo = color(o.lowColor, '#ffe08a'), hi = color(o.highColor, '#b2182b');
         const kinds = [...new Set(pts.map(p => p.kind).filter(Boolean))], kcol = k => pick(spec, kinds.indexOf(k), '');
         const star = String(o.star ?? '').trim() !== '' && ok(num(o.star)) ? num(o.star) : null, d0 = clamp(num(o.dot) || 4.5, 1.5, 14);
+        // 🎬 l'instant lu (o.__an, année à virgule) : la spirale s'enroule jusque-là ; upTo = sa place en tours
+        const Y1 = ext.animeConstruit?.an(o) ?? null, upTo = Y1 === null ? Infinity : (() => { const y = Math.floor(Y1), n = leap(y) ? 366 : 365, d = new Date(0); d.setUTCFullYear(y, 0, 1); const day = d.getTime() / 864e5 + (Y1 - y) * n; return (turn === 'year' ? Y1 : turn === 'day' ? day : turn === 'week' ? day / 7 : Y1 / per) - k0; })();
+        const seen = p => Y1 === null || decY(p.s) <= Y1 + 1e-6;
+        if (Y1 !== null && turn !== 'years') ext.animeConstruit.say(dayWord(Y1));
         let svg = '';
         // la spirale (un trait fin) : un tour par période ; trop de tours : des anneaux repères seulement
-        if (turns <= 220) { const p = []; for (let k = 0, n = turns * 90; k <= n; k++) { const key = k0 + Math.floor(k / 90), frac = (k % 90) / 90; p.push(pt(at(key, frac))); } svg += `<polyline points="${p.join(' ')}" fill="none" stroke="currentColor" stroke-opacity=".2" stroke-width="1"/>`; }
+        if (turns <= 220) { const p = []; for (let k = 0, n = turns * 90; k <= n && k / 90 <= upTo; k++) { const key = k0 + Math.floor(k / 90), frac = (k % 90) / 90; p.push(pt(at(key, frac))); } svg += `<polyline points="${p.join(' ')}" fill="none" stroke="currentColor" stroke-opacity=".2" stroke-width="1"/>`; }
         else for (let q = 0; q <= 4; q++) svg += `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(r0 + (Rm - r0) * q / 4)}" fill="none" stroke="currentColor" stroke-opacity=".15"/>`;
         // les repères autour : mois, heures ou jours de la semaine
         const ticksL = turn === 'year' ? MONTHS.map((m, i) => [(new Date(Date.UTC(2001, i, 1)) - Date.UTC(2001, 0, 1)) / 864e5 / 365, i18n(m).slice(0, 3)]) : turn === 'day' ? [0, 3, 6, 9, 12, 15, 18, 21].map(h => [h / 24, `${h} h`])
@@ -166,18 +170,26 @@
             svg += `<line x1="${r1(cx + r0 * .6 * Math.cos(a))}" y1="${r1(cy + r0 * .6 * Math.sin(a))}" x2="${r1(x1)}" y2="${r1(y1)}" stroke="currentColor" stroke-opacity=".08"/>` + T(x2, y2, l, {size: fs * .72, fill: MUTED}); });
         // le début de chaque tour (l'année, le jour) : quelques-uns, sans se toucher
         const gap = (Rm - r0) / turns, every = Math.max(1, Math.ceil(fs * 1.1 / Math.max(gap, .01))), lab = key => (turn === 'year' ? String(key) : turn === 'years' ? String(key * per) : (() => { const dt = new Date(key * (turn === 'week' ? 7 : 1) * 864e5); return dt.toISOString().slice(0, 10); })());
-        for (let key = k0; key <= k1; key += every) { const [x, y] = at(key, 0); svg += T(x + 3, y - fs * .45, lab(key), {size: fs * .62, fill: '#777', anchor: 'start'}); }
+        for (let key = k0; key <= k1 && key - k0 <= upTo; key += every) { const [x, y] = at(key, 0); svg += T(x + 3, y - fs * .45, lab(key), {size: fs * .62, fill: '#777', anchor: 'start'}); }
         // les points : taille et couleur selon la valeur, ★ au-dessus du seuil
         const radOf = p => (hasV && ok(p.v) ? d0 * (.45 + .9 * Math.sqrt(Math.max(0, p.v) / vmax)) : d0);
         const colOf = p => p.color || (colorBy === 'value' && ok(p.v) ? mix(lo, hi, vmax > vmin ? (p.v - vmin) / (vmax - vmin) : 1) : colorBy === 'kind' && p.kind ? kcol(p.kind) : pick(spec, 0, ''));
         const unit = str(o.valueLabel, 40);
-        pts.forEach(p => { const [x, y] = at(p.key, p.frac), deg = r1(p.frac * 360), isStar = star !== null && ok(p.v) && p.v >= star;
+        pts.forEach(p => { if (!seen(p)) return; const [x, y] = at(p.key, p.frac), deg = r1(p.frac * 360), isStar = star !== null && ok(p.v) && p.v >= star;
             const t = `${p.label ? p.label + ' · ' : ''}${p.s.y}-${String(p.s.m).padStart(2, '0')}-${String(p.s.d).padStart(2, '0')}${p.s.hasT ? ` ${String(p.s.h).padStart(2, '0')}:${String(p.s.mi).padStart(2, '0')}` : ''}${p.kind ? ' · ' + p.kind : ''}${ok(p.v) ? ` · ${unit || i18n('valeur')} ${fmt(p.v, 0)}` : ''}`;
             svg += `<g data-sp-pt="1" data-sp-ang="${deg}"${turn === 'year' ? ` data-sp-doy="${p.s.doy}"` : ''}${refAttr(p)}>${isStar ? T(x, y, '★', {size: radOf(p) * 3, fill: colOf(p), weight: 700, extra: ' stroke="#1d1d1f" stroke-width=".6"'}) : `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r2(radOf(p))}" fill="${colOf(p)}" fill-opacity=".85" stroke="#ffffff" stroke-width=".6"/>`}${tip(t)}</g>`; });
         const per2 = {year: i18n('un an'), day: i18n('un jour'), week: i18n('une semaine'), years: i18n('{n} ans', {n: String(per)})}[turn];
         const legend = colorBy === 'value' && hasV ? [{label: `${unit || i18n('valeur')} : ${fmt(vmin, 0)}`, color: lo}, {label: `${unit || i18n('valeur')} : ${fmt(vmax, 0)}`, color: hi}] : colorBy === 'kind' ? kinds.slice(0, 16).map(k => ({label: k, color: kcol(k)})) : [];
         if (star !== null) legend.push({label: i18n('★ : {u} {n} ou plus', {u: unit || i18n('valeur'), n: fmt(star, 0)}), color: hi});
         return {h: cy + Rm + fs * 2.2, svg: `<g data-sp-turn="${turn}">${svg}</g>`, legend, desc: i18n('Spirale : un tour = {per}, {n} points.', {per: per2, n: String(pts.length)})};
+    }
+    const decY = s => s.y + (s.doy - 1 + (s.h * 60 + s.mi) / 1440) / (leap(s.y) ? 366 : 365);
+    /** une année à virgule → « 7 mai 1925 » */
+    const dayWord = v => { const y = Math.floor(v + 1e-9), d = new Date(0); d.setUTCFullYear(y, 0, 1 + Math.floor((v - y) * (leap(y) ? 366 : 365) + 1e-6)); return `${d.getUTCDate()} ${i18n(MONTHS[d.getUTCMonth()])} ${d.getUTCFullYear()}`; };
+    /** 🎬 du premier au dernier point (années à virgule) */
+    function spiralRange(spec) {
+        const years = !['day', 'week', 'year'].includes(spec.o?.turn), L = rowsOf(spec, 'rows', 6000).map(r => stamp(r.start) || (years && /^-?\d{3,4}$/.test(String(r.start || '').trim()) ? stamp(String(r.start).trim() + '-07-01') : null)).filter(Boolean).map(decY);
+        return L.length < 2 ? [] : [L.reduce((a, b) => Math.min(a, b)), L.reduce((a, b) => Math.max(a, b))];
     }
     ext.diagramSpiralCycle = spiralCycle;
     const SPIRAL_SRC = {
@@ -715,5 +727,5 @@
     }
 
     ext.dataPoster = {SUBJECTS, LAYOUTS, KPIS, TITLES, GENERIC_KPIS, wizard, buildDoc, dynHtml, planFromSubject, saveSubjectDiagram, livePreview, actionsHtml, act, facts: f => facts(f)};
-    ext.diagramTableau = {KINDS: Object.keys(NEW), nestOf, stamp, cyclePos, spiralCycle, sfBins, packIn, sfPoly, SR_MAX, SF_MAX};
+    ext.diagramTableau = {KINDS: Object.keys(NEW), nestOf, stamp, cyclePos, spiralCycle, spiralRange, sfBins, packIn, sfPoly, SR_MAX, SF_MAX};
 })();

@@ -188,3 +188,14 @@
   .mm-b { min-width: 38px; min-height: 38px; }
   .mm-eq input { height: 90px; width: 18px; }
 }
+
+/* ✍️ écrire dans les fichiers : la liste, puis l'avancée */
+.mm-wlist { max-height: 46vh; overflow: auto; border: 2px solid currentColor; padding: 8px 10px; }
+.mm-wul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.mm-wul li { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; min-width: 0; overflow-wrap: anywhere; }
+.mm-wul li small:not(.muted) { flex-basis: 100%; color: var(--muted); }
+.mm-wno .mm-wst, .mm-wno > small:not(.muted) { color: var(--danger); }
+.mm-wst { width: 1.4em; flex: none; text-align: center; }
+.mm-wprog { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+.mm-wprog progress { flex: 1 1 160px; height: 14px; }
+.mm-wprog span { overflow-wrap: anywhere; }

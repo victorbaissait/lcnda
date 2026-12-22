@@ -41,6 +41,7 @@ require_once __DIR__ . '/pets.php';
 require_once __DIR__ . '/boards.php'; // tableaux (façon Freeform) // livrets de famille
 require_once __DIR__ . '/topic_sheets.php'; // 📒 Fiches sur un sujet
 require_once __DIR__ . '/diagrams.php';
+require_once __DIR__ . '/cartes_separees.php'; // 🗂 Cartes séparées : lignes des Cartes à dessiner rangées à part, classeurs de cartes
 require_once __DIR__ . '/vector.php';
 require_once __DIR__ . '/workbooks.php'; // 🧾 Tableur : les classeurs (Outils de modification)
 require_once __DIR__ . '/textdocs.php'; // 📝 Traitement de texte : les documents et leurs versions (Outils de modification)
@@ -400,6 +401,77 @@ function db_table_exists(PDO $pdo, string $table): bool
     $s->closeCursor();
     if ($ok) { $seen[$k] = true; }
     return $ok;
+}
+
+/**
+ * 🔒 Une lecture (GET) sur un module dont les tables n'existent pas encore : on ne les crée PAS dans la base. On fait
+ * tourner leur fonction « ensure » sur une copie vide de la structure, en mémoire, puis on recopie les tables (et index)
+ * nouvelles en tables TEMPORAIRES de cette connexion. Les requêtes du module trouvent alors des tables vides, de la bonne
+ * forme, et répondent « rien » ; le fichier de la base n'est pas touché. Les tables naissent pour de bon au premier
+ * enregistrement (POST), qui appelle l'ensure normal (db_table_exists ne regarde que la base, pas ces tables temporaires).
+ * Une colonne ajoutée par ALTER à une table qui existe déjà n'est pas imitée : le module doit s'en passer en lecture.
+ */
+function db_read_shadow(PDO $pdo, callable $ensure): void
+{
+    try {
+        $mem = new PDO('sqlite::memory:');
+        $mem->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $mem->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+        $mainSql = $pdo->query("SELECT type, name, sql FROM main.sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' AND type IN ('table','index') ORDER BY type DESC")->fetchAll(PDO::FETCH_ASSOC);
+        $known = [];
+        foreach ($mainSql as $r) {
+            $known[$r['type'] . ' ' . $r['name']] = true;
+            try { $mem->exec((string) $r['sql']); } catch (Throwable $_) {} // (une table virtuelle d'un module absent : laissée de côté)
+        }
+        $have = [];
+        foreach ($pdo->query("SELECT type || ' ' || name FROM temp.sqlite_master")->fetchAll(PDO::FETCH_COLUMN) as $n) { $have[(string) $n] = true; }
+        $was = $GLOBALS['LCNDA_SHADOWING'] ?? false; $GLOBALS['LCNDA_SHADOWING'] = true;
+        try { $ensure($mem); } catch (Throwable $_) {} // ce qui a pu être créé avant une erreur reste utile
+        finally { $GLOBALS['LCNDA_SHADOWING'] = $was; }
+        $new = $mem->query("SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' AND type IN ('table','index') ORDER BY CASE type WHEN 'table' THEN 0 ELSE 1 END, rowid")->fetchAll(PDO::FETCH_ASSOC);
+        $shadowTables = []; $virtual = [];
+        foreach ($new as $r) { if ($r['type'] === 'table' && preg_match('/^\s*CREATE\s+VIRTUAL\s+TABLE/i', (string) $r['sql'])) { $virtual[] = $r['name'] . '_'; } }
+        foreach ($new as $r) {
+            $k = $r['type'] . ' ' . $r['name'];
+            if (isset($known[$k]) || isset($have[$k])) { continue; }
+            foreach ($virtual as $vp) { if (str_starts_with($r['name'], $vp)) { continue 2; } } // (les tables internes d'une table virtuelle : elle les refait)
+            $sql = (string) $r['sql'];
+            if ($r['type'] === 'table') {
+                if (preg_match('/^\s*CREATE\s+VIRTUAL\s+TABLE\s+/i', $sql)) { $sql = (string) preg_replace('/^\s*CREATE\s+VIRTUAL\s+TABLE\s+(IF\s+NOT\s+EXISTS\s+)?/i', 'CREATE VIRTUAL TABLE IF NOT EXISTS temp.', $sql); }
+                else { $sql = (string) preg_replace('/^\s*CREATE\s+TABLE\s+(IF\s+NOT\s+EXISTS\s+)?/i', 'CREATE TEMP TABLE IF NOT EXISTS ', $sql); }
+                $shadowTables[$r['name']] = true;
+            } else {
+                if (!preg_match('/\bON\s+"?(\w+)"?/i', $sql, $m) || !isset($shadowTables[$m[1]])) { continue; } // un index sur une table de la base : jamais
+                $sql = (string) preg_replace('/^\s*CREATE\s+(UNIQUE\s+)?INDEX\s+(IF\s+NOT\s+EXISTS\s+)?"?(\w+)"?/i', 'CREATE $1INDEX IF NOT EXISTS temp.$3', $sql);
+            }
+            try { $pdo->exec($sql); } catch (Throwable $_) {}
+        }
+    } catch (Throwable $_) {}
+}
+
+/**
+ * 🔒 À mettre en tête d'une fonction « ensure » appelée par beaucoup de lectures : pendant une requête GET (api.php pose
+ * $GLOBALS['LCNDA_READ_REQUEST']), si ses tables manquent, elles sont imitées en tables temporaires (db_read_shadow) au lieu
+ * d'être créées dans la base, et l'ensure s'arrête là (renvoie true). En POST, ou tables déjà là : false, l'ensure continue.
+ *     if (db_read_request_shadow($pdo, ['ma_table'], __FUNCTION__)) { return; }
+ */
+function db_read_request_shadow(PDO $pdo, array $tables, callable $ensure): bool
+{
+    if (empty($GLOBALS['LCNDA_READ_REQUEST']) || !empty($GLOBALS['LCNDA_SHADOWING'])) { return false; }
+    static $shadowed = [];
+    $k = spl_object_id($pdo) . ':' . (is_string($ensure) ? $ensure : spl_object_id((object) $ensure));
+    if (isset($shadowed[$k])) { return true; } // déjà imitées pour cette connexion : rien à refaire
+    if (db_tables_exist($pdo, $tables)) { return false; }
+    db_read_shadow($pdo, $ensure);
+    $shadowed[$k] = true;
+    return true;
+}
+
+/** 🔒 une lecture (GET) ne crée jamais de table : toutes ces tables sont-elles là ? (sinon la lecture répond vide ; la création se fait au premier enregistrement, en POST) */
+function db_tables_exist(PDO $pdo, array $tables): bool
+{
+    foreach ($tables as $t) { if (!db_table_exists($pdo, (string) $t)) { return false; } }
+    return true;
 }
 
 /**

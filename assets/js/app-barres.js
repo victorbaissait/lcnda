@@ -272,15 +272,29 @@
     const rowFor = el => (el && el.matches('.page-header') ? el.querySelector(':scope > .ui-ph-actions') || el : el);
     const rowOf = key => { try { const all = [...document.querySelectorAll(`[data-bar-key="${CSS.escape(key)}"]`)].map(rowFor); return all.find(r => r && !r.matches('.page-header')) || null; } catch (_) { return null; } };
     const refresh = key => { const r = rowOf(key); if (r) { r._barSig = ''; r._barFit = Infinity; arrange(r); } };
+    /* le nom montré dans la fenêtre (jamais la clé gardée, data-bar-item, qui ne change pas) : [icône, nom].
+     * data-bar-name (sur la place, ou sur son enfant) : un nom choisi, pour ce qui montre une valeur (« 3 679 évt » → « Nombre d’événements ») ;
+     * plusieurs boutons dans une place : leurs noms, séparés par « · » ; sans icône : une colonne vide (pas de « • »). */
+    const LEADING = /^((?:(?![\p{L}\p{N}«»"“”'’(\[…]).)+)/u, TRAIL = /\s*[▾▼⌄]\s*$/u;
+    const split = nm => { const t = String(nm || '').replace(/\s+/g, ' ').trim().replace(TRAIL, ''), m = t.match(LEADING); return m && t.length > m[0].length ? [m[0].trim(), t.slice(m[0].length).trim()] : [/[\p{L}\p{N}]/u.test(t) ? '' : t, /[\p{L}\p{N}]/u.test(t) ? t : '']; };
+    function display(el) {
+        const own = el.dataset.barName || el.querySelector(':scope > [data-bar-name]')?.dataset.barName; if (own) return split(T(own));
+        if (!el.matches('button, a, label, details')) {
+            const many = [...el.querySelectorAll('button, a, label')].filter(b => !b.hidden && !b.parentElement.closest('button, a, label') && !b.closest('.bar-mi-k')).map(b => split(textOf(b))).filter(x => x[1].length >= 2);
+            if (many.length > 1) return [many[0][0], [...new Set(many.map(x => x[1]))].join(' · ')];
+        }
+        const [icon, label] = split(nameOf(el)), tx = el.textContent.trim();
+        return [icon || ([...tx].length <= 3 && !/[\p{L}\p{N}]/u.test(tx) ? tx : ''), label || (el.getAttribute('aria-label') || el.title || T('Bouton sans nom')).trim()];
+    }
     function rowHtml(x, i) {
-        const nm = nameOf(x.el), m = nm.match(EMOJI_RE), icon = m ? m[1] : '•', label = m ? nm.slice(m[0].length) : nm;
+        const [icon, label] = display(x.el);
         const seg = `<div class="segmented lc-hh-seg" role="radiogroup" aria-label="${esc(T('Où mettre « {nm} »', {nm: label}))}">${STATES.map(([v, l]) => `<button type="button" role="radio" data-hh-st="${v}" class="${x.st === v ? 'is-active' : ''}" aria-checked="${x.st === v}" tabindex="${x.st === v ? 0 : -1}">${esc(T(l))}</button>`).join('')}</div>`;
-        return `<div class="order-row has-visibility lc-hh-row is-${x.st}" data-order-key="${esc(x.id)}"><span class="order-grip" draggable="true" aria-hidden="true">⠿</span><span class="order-number">${String(i + 1).padStart(2, '0')}</span><span class="lc-hh-ico" aria-hidden="true">${esc(icon)}</span><b>${esc(label)}</b>${seg}<span class="page-actions"><button type="button" class="icon-button small" data-hh-move="-1" title="${esc(T('Monter'))}" aria-label="${esc(T('Monter'))}">↑</button><button type="button" class="icon-button small" data-hh-move="1" title="${esc(T('Descendre'))}" aria-label="${esc(T('Descendre'))}">↓</button></span></div>`;
+        return `<div class="order-row has-visibility lc-hh-row is-${x.st}" data-order-key="${esc(x.id)}" data-rs-text="${esc(x.el.title || '')}"><span class="order-grip" draggable="true" aria-hidden="true">⠿</span><span class="order-number">${String(i + 1).padStart(2, '0')}</span><span class="lc-hh-ico" aria-hidden="true">${esc(icon)}</span><b>${esc(label)}</b>${seg}<span class="page-actions"><button type="button" class="icon-button small" data-hh-move="-1" title="${esc(T('Monter'))}" aria-label="${esc(T('Monter'))}">↑</button><button type="button" class="icon-button small" data-hh-move="1" title="${esc(T('Descendre'))}" aria-label="${esc(T('Descendre'))}">↓</button></span></div>`;
     }
     /** une ligne de l'ordre du ⋯ : ⠿, n°, icône, nom, ↑ / ↓ (pas d'état : tout y est « Dans ⋯ ») */
     function menuRowHtml(x, i) {
-        const nm = nameOf(x.el), m = nm.match(EMOJI_RE), icon = m ? m[1] : '•', label = m ? nm.slice(m[0].length) : nm;
-        return `<div class="order-row lc-hh-row bar-mrow" data-menu-key="${esc(x.id)}"><span class="order-grip" draggable="true" aria-hidden="true">⠿</span><span class="order-number">${String(i + 1).padStart(2, '0')}</span><span class="lc-hh-ico" aria-hidden="true">${esc(icon)}</span><b>${esc(label)}</b><span class="page-actions"><button type="button" class="icon-button small" data-hh-move="-1" title="${esc(T('Monter'))}" aria-label="${esc(T('Monter « {nm} » dans le menu ⋯', {nm: label}))}">↑</button><button type="button" class="icon-button small" data-hh-move="1" title="${esc(T('Descendre'))}" aria-label="${esc(T('Descendre « {nm} » dans le menu ⋯', {nm: label}))}">↓</button></span></div>`;
+        const [icon, label] = display(x.el);
+        return `<div class="order-row lc-hh-row bar-mrow" data-menu-key="${esc(x.id)}" data-rs-text="${esc(x.el.title || '')}"><span class="order-grip" draggable="true" aria-hidden="true">⠿</span><span class="order-number">${String(i + 1).padStart(2, '0')}</span><span class="lc-hh-ico" aria-hidden="true">${esc(icon)}</span><b>${esc(label)}</b><span class="page-actions"><button type="button" class="icon-button small" data-hh-move="-1" title="${esc(T('Monter'))}" aria-label="${esc(T('Monter « {nm} » dans le menu ⋯', {nm: label}))}">↑</button><button type="button" class="icon-button small" data-hh-move="1" title="${esc(T('Descendre'))}" aria-label="${esc(T('Descendre « {nm} » dans le menu ⋯', {nm: label}))}">↓</button></span></div>`;
     }
     /** la liste sans app-apparence.js : les mêmes gestes (états, ↑ / ↓, ⠿) */
     function bindList(list) {
@@ -307,7 +321,7 @@
         const listed = () => { const r = rowOf(key) || row; prepare(r); return plan(r).filter(x => !pageHidden(x.el) && !isBlank(x.el)); };
         const body = `<div class="lc-hh-dlg order-editor bar-cfg"><p class="muted">${esc(T('Pour chaque bouton : « Affiché » (dans la barre), « Dans ⋯ » (dans le menu ⋯) ou « Masqué » (nulle part : on le remet ici). Glisse ⠿, ou ↑ / ↓, pour l’ordre dans la barre ; l’ordre du menu ⋯ se règle plus bas.'))}</p>
             <div class="lc-hh-dlg-foot"><button type="button" class="button small secondary" data-ui-reset data-bar-reset>↺ ${esc(T('Remettre comme au départ'))}</button></div>
-            <div class="order-list block-order-list lc-hh-order" data-bar-list></div>
+            <div class="bar-cfg-main"><div class="order-list block-order-list lc-hh-order" data-bar-list></div></div>
             <section class="bar-cfg-menu" data-bar-msec><div class="bar-cfg-mhead"><h3>${esc(T('Ordre dans le menu ⋯'))}</h3><button type="button" class="button small secondary" data-bar-mreset title="${esc(T('L’ordre du menu ⋯ redevient celui de la barre'))}">↺ ${esc(T('Remettre comme au départ'))}</button></div>
             <p class="muted">${esc(T('Glisse ⠿, ou ↑ / ↓, pour ranger ce qui est « Dans ⋯ ». « ⚙ Réorganiser cette barre… » reste toujours en dernier.'))}</p>
             <div class="order-list block-order-list lc-hh-order bar-cfg-mlist" data-bar-mlist></div></section>
@@ -460,5 +474,5 @@
         else { menu.classList.remove('bar-menu-open'); menu.style.cssText = ''; } }, true);
     window.addEventListener('scroll', e => document.querySelectorAll('[data-bar-key] > details.ui-ph-more[open]').forEach(d => { if (!(e.target instanceof Node && d.contains(e.target))) placeMenu(d); }), true); // (pas quand on fait défiler le menu lui-même)
 
-    UI.bars = {KEY, STATES, prefsOf, savePrefs, prepare, plan, arrange, fit, open, autoKey, readOnly, schedule, nameOf, tool, rich, holds, menuOrder};
+    UI.bars = {KEY, STATES, prefsOf, savePrefs, prepare, plan, arrange, fit, open, autoKey, readOnly, schedule, nameOf, display, tool, rich, holds, menuOrder};
 })();

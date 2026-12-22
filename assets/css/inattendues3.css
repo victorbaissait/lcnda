@@ -90,3 +90,7 @@
     .i3-code { font-size: 1.2rem; }
 }
 @media print { .i3-panel, .i3-card, .i3-tile { box-shadow: none; } }
+/* 🖥️ ↩ les copies (reçues, ou gardées sur l'autre ordinateur) : la date, puis les boutons, qui passent à la ligne sur un téléphone */
+.i3-copy { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.i3-copy > span:first-child { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+.i3-copyfrom { font-size: .85em; opacity: .8; }

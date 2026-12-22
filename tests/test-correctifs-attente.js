@@ -34,15 +34,17 @@ process.on('exit', () => { for (const p of procs) { try { process.kill(-p.pid, '
 const envFor = d => ({ ...process.env, GENEALOGY_DATA_DIR: d, GENEALOGY_MEDIA_DIR: path.join(d, 'media'), GENEALOGY_SKIP_REFERENCE: '1', GENEALOGY_GATE_SECRET: GATE });
 const phpIn = (dir, code) => { const r = spawnSync(php, [...phpRuntimeArgs(php), '-r', `require 'lib/paths.php'; require 'lib/bootstrap.php'; ${code}`], { cwd: appRoot, encoding: 'utf8', env: envFor(dir) }); if (r.status !== 0) throw new Error(r.stderr || r.stdout); return r.stdout.trim().split('\n').pop(); };
 const freePort = () => new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
-async function server(dir) {
+async function server(dir, extraEnv = {}) {
     const port = await freePort();
-    const proc = spawn(php, [...phpRuntimeArgs(php), '-S', `127.0.0.1:${port}`, '-t', appRoot, path.join(appRoot, 'router.php')], { cwd: appRoot, env: envFor(dir), stdio: 'ignore', detached: true });
+    const proc = spawn(php, [...phpRuntimeArgs(php), '-S', `127.0.0.1:${port}`, '-t', appRoot, path.join(appRoot, 'router.php')], { cwd: appRoot, env: { ...envFor(dir), ...extraEnv }, stdio: 'ignore', detached: true });
     procs.push(proc);
     const base = `http://127.0.0.1:${port}/`;
     for (let i = 0; i < 200; i++) { try { await fetch(base + 'robots.txt'); break; } catch (_) { await sleep(100); } }
-    let cookie = ''; await fetch(base).then(r => { cookie = (r.headers.get('set-cookie') || '').split(';')[0]; return r.text(); });
+    let cookie = ''; const html = await fetch(base).then(r => { cookie = (r.headers.get('set-cookie') || '').split(';')[0]; return r.text(); });
     const get = async (q, headers = {}) => { const r = await fetch(base + 'api.php?' + new URLSearchParams(q), { headers: { cookie, ...headers } }); return { status: r.status, body: await r.text() }; };
-    return { base, get, stop: async () => { try { process.kill(-proc.pid, 'SIGTERM'); } catch (_) { /* déjà arrêté */ } procs.splice(procs.indexOf(proc), 1); await sleep(300); } };
+    const csrfM = html.match(/window\.INSTALL_CSRF = ("[^"]*")/); const csrf = csrfM ? JSON.parse(csrfM[1]) : '';
+    const post = async (action, body) => { const r = await fetch(`${base}api.php?action=${action}`, { method: 'POST', headers: { cookie, 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: JSON.stringify({ ...body, csrf }) }); return { status: r.status, body: await r.text() }; };
+    return { base, get, post, stop: async () => { try { process.kill(-proc.pid, 'SIGTERM'); } catch (_) { /* déjà arrêté */ } procs.splice(procs.indexOf(proc), 1); await sleep(300); } };
 }
 
 // la petite famille (fictive) : MAZAUD, LACOMBE, DURAND morts ; Zoé et Ilan VALOMBRE vivants ; « Notaire VALOMBRE » confidentiel
@@ -159,12 +161,15 @@ const LAN = { 'x-carnet-gate': GATE, 'x-carnet-device': '0123456789abcdef', 'x-c
         assert.equal(T('{n} photos n’ont pas encore d’empreinte.', { n: 1 }), '1 photo n’a pas encore d’empreinte.');
         assert.equal(T('{n} mois', { n: 1 }), '1 mois', 'un mot invariable ne bouge pas');
         assert.equal(T('il y a {n} personnes', {}), 'il y a {n} personnes', 'sans valeur : rien ne bouge');
+        assert.equal(T('{n} fiches seules, reliées à personne', { n: 1 }), '1 fiche seule, reliée à personne', 'l’accord passe la virgule (adjectif, participe)');
+        assert.equal(T('{n} fiches seules, reliées à personne', { n: 2 }), '2 fiches seules, reliées à personne');
+        assert.equal(T('{n} fiches trouvées, sont-elles à toi ?', { n: 1 }), '1 fiche trouvée, sont-elles à toi ?', 'après une virgule, jamais un verbe');
         assert.equal(typeof I18N.frAgree, 'function');
     });
     await t('i18n_t() côté serveur : la même règle', async () => {
-        const r = spawnSync(php, [...phpRuntimeArgs(php), '-r', `require 'lib/i18n.php'; echo json_encode([i18n_t('{n} personnes', ['n' => 1]), i18n_t('{n} personnes', ['n' => 3]), i18n_t('👤 {n} personnes des photos (nom, dates, lieux).', ['n' => 1]), i18n_t('{n} personnes vivantes sont là', ['n' => '1'])], JSON_UNESCAPED_UNICODE);`], { cwd: appRoot, encoding: 'utf8' });
+        const r = spawnSync(php, [...phpRuntimeArgs(php), '-r', `require 'lib/i18n.php'; echo json_encode([i18n_t('{n} personnes', ['n' => 1]), i18n_t('{n} personnes', ['n' => 3]), i18n_t('👤 {n} personnes des photos (nom, dates, lieux).', ['n' => 1]), i18n_t('{n} personnes vivantes sont là', ['n' => '1']), i18n_t('{n} fiches seules, reliées à personne', ['n' => 1])], JSON_UNESCAPED_UNICODE);`], { cwd: appRoot, encoding: 'utf8' });
         assert.equal(r.status, 0, r.stderr);
-        assert.deepEqual(JSON.parse(r.stdout.trim().split('\n').pop()), ['1 personne', '3 personnes', '👤 1 personne des photos (nom, dates, lieux).', '1 personne vivante est là']);
+        assert.deepEqual(JSON.parse(r.stdout.trim().split('\n').pop()), ['1 personne', '3 personnes', '👤 1 personne des photos (nom, dates, lieux).', '1 personne vivante est là', '1 fiche seule, reliée à personne']);
     });
 
     /* ═════ 3. Allemand ═════ */
@@ -208,6 +213,67 @@ const LAN = { 'x-carnet-gate': GATE, 'x-carnet-device': '0123456789abcdef', 'x-c
         assert.deepEqual(JSON.parse(out['suivi:plus_expenses'].body).expenses, []); assert.deepEqual(JSON.parse(out['suivi:plus_pastures'].body).parcels, []);
         assert.deepEqual(schema().filter(x => !s0.includes(x)), [], 'créé par une lecture');
         assert.equal(stamp(), f0, 'le fichier de la base a été écrit par une lecture');
+    });
+
+    /* ═════ 4 bis. toutes les lectures de api.php, sur une base neuve : le fichier ne bouge pas ; puis le premier enregistrement crée bien les tables ═════ */
+    await t('toutes les actions GET de api.php (sans op, op=list, op=overview) sur une base neuve : fichier de la base identique octet pour octet ; le premier POST de chaque module corrigé crée ses tables', async () => {
+        const d3 = path.join(tmp, 'audit'); fs.mkdirSync(path.join(d3, 'media'), { recursive: true });
+        phpIn(d3, `init_empty_database(); $p = db(); $p->exec("INSERT INTO persons(first_name,last_name,gender) VALUES('Jeanne','Essai','female'),('Paul','Essai','male')"); $p->exec('PRAGMA wal_checkpoint(TRUNCATE)'); echo 'ok';`);
+        const schema = () => JSON.parse(spawnSync(php, ['-r', `$p=new PDO('sqlite:'.getenv('DB'));$p->exec('PRAGMA query_only=1'); echo json_encode($p->query("SELECT type||' '||name FROM sqlite_master ORDER BY 1")->fetchAll(PDO::FETCH_COLUMN));`], { env: { ...process.env, DB: path.join(d3, 'genealogy.sqlite') }, encoding: 'utf8' }).stdout);
+        const stamp = () => { const h = crypto.createHash('sha256'); for (const f of ['genealogy.sqlite', 'genealogy.sqlite-wal']) { const p = path.join(d3, f); h.update(f + ':'); if (fs.existsSync(p)) h.update(fs.readFileSync(p)); } return h.digest('hex'); };
+        const src = fs.readFileSync(path.join(appRoot, 'api.php'), 'utf8');
+        const actions = [...new Set([...src.matchAll(/^\s+'([a-z0-9_]+)'\s*(?:,\s*'[a-z0-9_]+'\s*)*=>/gm)].map(m => m[1]).concat([...src.matchAll(/\$action === '([a-z0-9_]+)'/g)].map(m => m[1])))];
+        assert.ok(actions.length > 800, `${actions.length} actions trouvées dans api.php`);
+        // écritures voulues, pas des tables : le journal des accès note chaque export / téléchargement / publication (access_log),
+        // et le musée de la famille naît (une ligne) à sa première ouverture. Pour elles : aucune table créée, c'est tout.
+        const JOURNAL = /export|vault_download|offsite_copy_now|website_publish|^museum/;
+        const OPS = ['', 'list', 'overview'];
+        const s0 = schema(), f0 = stamp();
+        const s = await server(d3, { PHP_CLI_SERVER_WORKERS: '4', http_proxy: 'http://127.0.0.1:9', https_proxy: 'http://127.0.0.1:9', HTTP_PROXY: 'http://127.0.0.1:9', HTTPS_PROXY: 'http://127.0.0.1:9' }); // (hors ligne : rien ne part sur Internet)
+        const run = async list => { const q = list.slice(); await Promise.all(Array.from({ length: 4 }, async () => { while (q.length) { const [a, op] = q.shift(); await s.get(op ? { action: a, op } : { action: a }); } })); };
+        const jobs = a => OPS.map(op => [a, op]);
+        let firstWriter = '';
+        try {
+            const reads = actions.filter(a => !JOURNAL.test(a));
+            await run(reads.flatMap(jobs));
+            if (stamp() !== f0) { // qui ? on les reprend une par une (sur la base déjà touchée : le premier qui écrit encore, ou rien)
+                let f = stamp();
+                for (const [a, op] of reads.flatMap(jobs)) { await s.get(op ? { action: a, op } : { action: a }); const g = stamp(); if (g !== f) { firstWriter += ` ${a}${op ? ' op=' + op : ''}`; f = g; } }
+            }
+            assert.equal(stamp(), f0, `une lecture a écrit dans la base (sans compter le journal des exports) — schéma ajouté : ${JSON.stringify(schema().filter(x => !s0.includes(x)))} ; encore en écrivant :${firstWriter || ' (personne au 2e passage : une écriture unique)'}`);
+            assert.deepEqual(schema(), s0, 'aucune table créée par une lecture');
+            await run(actions.filter(a => JOURNAL.test(a)).flatMap(jobs));
+            assert.deepEqual(schema().filter(x => !s0.includes(x)), [], 'le journal des exports et le musée : aucune table créée');
+
+            // le premier enregistrement de chaque module corrigé crée ses tables (réponse sans erreur 500 ; certaines refusent poliment une demande incomplète, les tables sont là quand même)
+            const POSTS = [
+                ['save_vector_doc', { name: 'Essai', doc: { objs: [] } }, ['vector_docs']],
+                ['save_slideshow', { name: 'Essai', show: { slides: [] } }, ['slideshows']],
+                ['save_house', { name: 'Essai', house: { floors: [] } }, ['houses', 'house_models']],
+                ['scan_tool_write', { op: 'save', kind: 'scan', name: 'Essai', data: {} }, ['scan_tool_projects']],
+                ['save_topic_folders', { folders: [{ id: 'f1', name: 'Dossier' }], of: {} }, ['topic_sheet_folders']],
+                ['save_recueil_folder', { name: 'Dossier' }, ['recueil_folders']],
+                ['save_dna_kit', { label: 'Kit', test_type: 'autosomal' }, ['dna_kits', 'dna_matches']],
+                ['save_periodical', { title: 'Revue' }, ['periodicals', 'periodical_types']],
+                ['save_press_ad', { title: 'Annonce' }, ['press_ads']],
+                ['ed_save', { name: 'Église', kind: 'eglise' }, ['sites', 'site_events']],
+                ['reseau_save', { person_id: 1, other_id: 2, rel_type: 'ami' }, ['person_relations']],
+                ['isoles_ignore', { key: 'k', size: 1 }, ['isoles_ignored']],
+                ['annonce_write', { op: 'save' }, ['annonces']],
+                ['cousinade_v4b_write', { op: 'save' }, ['cousinade_plan']],
+                ['tx_v4b_write', { op: 'comment_save', act_id: 1 }, ['act_transcriptions', 'act_tx_comments', 'act_tx_reviews']],
+                ['ep_write', { op: 'save' }, ['photo_inquiry_zooms', 'media_same_links']],
+                ['atelier_actes_write', { op: 'mark' }, ['atelier_registre_marks']],
+            ];
+            for (const [action, body, tables] of POSTS) {
+                const before = schema();
+                for (const tb of tables) { assert.ok(!before.includes('table ' + tb), `${tb} existait avant ${action} (l’essai ne prouverait rien)`); }
+                const r = await s.post(action, body);
+                assert.ok(r.status < 500, `${action} : ${r.status} ${r.body.slice(0, 200)}`);
+                const after = schema();
+                for (const tb of tables) { assert.ok(after.includes('table ' + tb), `${action} (${r.status}) n’a pas créé ${tb}`); }
+            }
+        } finally { await s.stop(); }
     });
 
     console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);

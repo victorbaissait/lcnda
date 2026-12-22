@@ -202,8 +202,10 @@
         const rng = num(o.range) > 0 ? num(o.range) : Math.max(.1, ...[...an.values()].map(Math.abs)), c0 = color(o.coldColor, '#08306b'), c1 = color(o.hotColor, '#67000d');
         const H = clamp(W * .32, 110, 280), bw = W / (b - a + 1);
         let svg = `<rect width="${r1(W)}" height="${r1(H)}" fill="#e8e8e8"/>`;
-        ys.forEach(y => { const v = an.get(y); svg += `<rect data-pp-year="${y}" data-anom="${r2(v)}" x="${r2((y - a) * bw)}" y="0" width="${r2(bw + .4)}" height="${r1(H)}" fill="${div(v / rng, c0, c1)}">${tip(`${y} : ${v >= 0 ? '+' : ''}${fmt(v, 2)} °C`)}</rect>`; });
-        if (o.line) { const yy = v => H / 2 - v / rng * H * .45; svg += `<polyline points="${ys.map(y => pt((y - a + .5) * bw, yy(an.get(y)))).join(' ')}" fill="none" stroke="${INK}" stroke-width="1.6"/>`; }
+        const AX = ext.animeConstruit, Y1 = AX?.an(o) ?? null, seen = y => (Y1 === null ? 1 : clamp(Y1 - y + 1, 0, 1)); // 🎬 l'année lue (o.__an) : une bande après l'autre
+        if (Y1 !== null) { const y = ys.filter(v => v <= Y1 + 1e-6).at(-1); if (ok(y)) AX.say(`${y} : ${an.get(y) >= 0 ? '+' : ''}${fmt(an.get(y), 1)} °C`); }
+        ys.forEach(y => { const v = an.get(y), k = seen(y); if (k <= 0) return; svg += `<rect data-pp-year="${y}" data-anom="${r2(v)}" x="${r2((y - a) * bw)}" y="0" width="${r2((bw + .4) * k)}" height="${r1(H)}" fill="${div(v / rng, c0, c1)}">${tip(`${y} : ${v >= 0 ? '+' : ''}${fmt(v, 2)} °C`)}</rect>`; });
+        if (o.line) { const yy = v => H / 2 - v / rng * H * .45; svg += `<polyline points="${(Y1 === null ? ys : ys.filter(y => y <= Y1 + 1e-6)).map(y => pt((y - a + .5) * bw, yy(an.get(y)))).join(' ')}" fill="none" stroke="${INK}" stroke-width="1.6"/>`; }
         let h = H;
         if (o.labels !== false) { const tk = ticks(a, b, W < 500 ? 4 : 8); tk.ticks.filter(v => v >= a && v <= b).forEach(v => { svg += `<line x1="${r1((v - a + .5) * bw)}" x2="${r1((v - a + .5) * bw)}" y1="${r1(H)}" y2="${r1(H + fs * .3)}" stroke="${INK}"/>` + T((v - a + .5) * bw, H + fs * .95, yw(v), {size: fs * .72, fill: MUTED}); }); h += fs * 1.7; }
         const sc = Array.from({length: 9}, (_, i) => i / 4 - 1), kw = Math.min(W * .6, 300), kx = (W - kw) / 2;
@@ -213,6 +215,9 @@
         svg += lines(W / 2, h + fs * 2.8, wrap(sum, W * .95, fs * .75, 2), fs * .75, {fill: MUTED});
         return {h: h + fs * 4.2, svg, legend: [], desc: sum};
     }
+    /** 🎬 de la première à la dernière année */
+    const TIME_AT = (s, y) => ({...s, o: {...(s.o || {}), __an: y, __year: y}});
+    const stripesTime = {continu: true, at: TIME_AT, range: spec => { const L = rowsOf(spec).filter(r => ok(num(r.year)) && ok(num(r.value))).map(r => Math.round(num(r.year))).filter(y => y > -3000 && y < 3000); return L.length < 3 ? [] : [Math.min(...L), Math.max(...L)]; }};
     const sampleStripes = () => { const r = rnd('bandes'), rows = []; for (let y = 1850; y <= 2024; y++) { const t = 10.6 + (y > 1980 ? (y - 1980) * .035 : 0) + (y > 1900 ? (y - 1900) * .004 : 0) + (r() - .5) * .9; rows.push({year: String(y), value: String(r2(t))}); }
         return {o: {title: i18n('Bandes du climat (exemple inventé)'), refFrom: 1961, refTo: 1990, source: i18n('exemple inventé')}, rows}; };
     async function stripesFrom(spec, key) {
@@ -230,18 +235,25 @@
         const years = [...new Set(pts.map(p => p.y))].sort((a, b) => a - b).slice(-30), Y = new Set(years), P = pts.filter(p => Y.has(p.y));
         const tl = Math.min(...P.map(p => p.t)), th = Math.max(...P.map(p => p.t)), Rr = Math.min(W / 2 - fs * 1.6, 230), cx = W / 2, cy = Rr + fs * 1.4, r0 = Rr * .18;
         const cOld = color(o.oldColor, '#4e79a7'), cNew = color(o.newColor, '#e15759'), cCold = color(o.coldColor, '#2166ac'), cHot = color(o.hotColor, '#b2182b'), spiral = o.layout === 'spiral';
+        // 🎬 le jour lu (o.__an) : la courbe s'enroule jusque-là, l'échelle ne bouge pas
+        const AX = ext.animeConstruit, Y1 = AX?.an(o) ?? null, seen = p => Y1 === null || p.y + (p.i + .5) / yLen(p.y) <= Y1 + 1e-9;
+        if (Y1 !== null) { const y = Math.floor(Y1 + 1e-9), [m, d] = fromDoy(y, Math.min(yLen(y) - 1, Math.floor((Y1 - y) * yLen(y)))); AX.say(`${d} ${MSHORT()[m - 1]} ${y}`); }
         const ang = p => (p.i + .5) / yLen(p.y) * 360 - 90, yc = y => (years.length > 1 ? mix(cOld, cNew, years.indexOf(y) / (years.length - 1)) : cNew);
         let svg = '';
         MSHORT().forEach((m, k) => { const [x1, y1] = polar(cx, cy, Rr, k * 30 - 90), [lx, ly] = polar(cx, cy, Rr + fs * .8, k * 30 + 15 - 90); svg += `<line x1="${r1(cx)}" y1="${r1(cy)}" x2="${r1(x1)}" y2="${r1(y1)}" stroke="${LINE}" stroke-width=".6"/>` + T(lx, ly, W < 520 ? MLETTER()[k] : m, {size: fs * .7, fill: MUTED}); });
         if (spiral) { const band = (Rr - r0) / years.length, rad = p => r0 + (years.indexOf(p.y) + (p.i + .5) / yLen(p.y)) * band, dot = clamp(band * .45, 1, 4);
-            P.forEach(p => { const [x, y] = polar(cx, cy, rad(p), ang(p)); svg += `<rect data-pp-day="${p.y}-${p.i}" x="${r1(x - dot / 2)}" y="${r1(y - dot / 2)}" width="${r1(dot)}" height="${r1(dot)}" fill="${div((p.t - (tl + th) / 2) / ((th - tl) / 2 || 1), cCold, cHot)}"/>`; });
-            [years[0], years.at(-1)].forEach((y, k) => { const [x, yy] = polar(cx, cy, r0 + (years.indexOf(y) + .02) * band, -90); svg += T(x + 3, yy - fs * .4, String(y), {anchor: 'start', size: fs * .68, weight: 700}); }); }
+            P.forEach(p => { if (!seen(p)) return; const [x, y] = polar(cx, cy, rad(p), ang(p)); svg += `<rect data-pp-day="${p.y}-${p.i}" x="${r1(x - dot / 2)}" y="${r1(y - dot / 2)}" width="${r1(dot)}" height="${r1(dot)}" fill="${div((p.t - (tl + th) / 2) / ((th - tl) / 2 || 1), cCold, cHot)}"/>`; });
+            [years[0], years.at(-1)].forEach((y, k) => { if (Y1 !== null && y > Y1) return; const [x, yy] = polar(cx, cy, r0 + (years.indexOf(y) + .02) * band, -90); svg += T(x + 3, yy - fs * .4, String(y), {anchor: 'start', size: fs * .68, weight: 700}); }); }
         else { const rad = t => r0 + (t - tl) / ((th - tl) || 1) * (Rr - r0); ticks(tl, th, 4).ticks.filter(v => v >= tl && v <= th).forEach(v => { svg += `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(rad(v))}" fill="none" stroke="${LINE}" stroke-width=".6"/>` + T(cx + 3, cy - rad(v) - fs * .3, `${fmt(v, 0)}°`, {anchor: 'start', size: fs * .62, fill: MUTED}); });
-            years.forEach(y => { const L = P.filter(p => p.y === y).sort((a, b) => a.i - b.i); svg += `<g data-pp-turn="${y}">${tip(String(y))}<polyline points="${L.map(p => pt(...polar(cx, cy, rad(p.t), ang(p)))).join(' ')}" fill="none" stroke="${yc(y)}" stroke-width="${o.dots ? .5 : 1.3}" stroke-opacity=".85"/>`;
-                if (o.dots) L.forEach(p => { const [x, yy] = polar(cx, cy, rad(p.t), ang(p)); svg += `<rect x="${r1(x - 1)}" y="${r1(yy - 1)}" width="2" height="2" fill="${yc(y)}"/>`; }); svg += '</g>'; }); }
+            years.forEach(y => { const L = P.filter(p => p.y === y && seen(p)).sort((a, b) => a.i - b.i); if (!L.length) return; svg += `<g data-pp-turn="${y}">${tip(String(y))}<polyline points="${L.map(p => pt(...polar(cx, cy, rad(p.t), ang(p)))).join(' ')}" fill="none" stroke="${yc(y)}" stroke-width="${o.dots ? .5 : 1.3}" stroke-opacity=".85"/>`;
+                if (o.dots) L.forEach(p => { const [x, yy] = polar(cx, cy, rad(p.t), ang(p)); svg += `<rect x="${r1(x - 1)}" y="${r1(yy - 1)}" width="2" height="2" fill="${yc(y)}"/>`; }); svg += '</g>'; });
+            if (Y1 !== null) { const p = P.filter(seen).sort((a, b) => a.y - b.y || a.i - b.i).at(-1); if (p) { const [x, yy] = polar(cx, cy, rad(p.t), ang(p)); svg += `<circle class="pp-now" cx="${r1(x)}" cy="${r1(yy)}" r="4" fill="${yc(p.y)}" stroke="${INK}"/>` + AX.cap(cx, cy, `${fmt(p.t, 1)} °C`, fs * .9, {anchor: 'middle', fill: INK}); } } }
         const legend = spiral ? [{label: `${fmt(tl, 0)} °C`, color: cCold}, {label: `${fmt(th, 0)} °C`, color: cHot}] : [{label: String(years[0]), color: yc(years[0])}, ...(years.length > 1 ? [{label: String(years.at(-1)), color: cNew}] : [])];
         return {h: 2 * Rr + fs * 3, svg, legend, desc: i18n('{n} années, {d} jours.', {n: String(years.length), d: fmt(P.length, 0)})};
     }
+    /** 🎬 du premier au dernier jour (années à virgule) */
+    const tempTime = {continu: true, at: TIME_AT, range: spec => { const L = rowsOf(spec, 'rows', 12000).map(r => [ymd(r.date), num(r.temp)]).filter(([d, t]) => d && ok(t)).map(([d]) => d[0] + (doyOf(...d) + 1) / yLen(d[0])); if (L.length < 10) return [];
+        const b = L.reduce((x, y) => Math.max(x, y)), ys = [...new Set(L.map(v => Math.ceil(v - 1e-9) - 1))].sort((x, y) => x - y).slice(-30); return [Math.max(ys[0], L.reduce((x, y) => Math.min(x, y))), b]; }};
     const sampleSpiral = () => { const r = rnd('spirale'), rows = []; for (let y = 2021; y <= 2023; y++) for (let i = 0; i < yLen(y); i++) { const [m, d] = fromDoy(y, i), t = 11 + 8.5 * Math.sin((i - 105) / yLen(y) * 2 * Math.PI) + (y - 2021) * .4 + (r() - .5) * 6;
         rows.push({date: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, temp: String(r1(t))}); } return {o: {title: i18n('Les températures, jour après jour (exemple inventé)')}, rows}; };
     async function spiralFrom(spec) {
@@ -297,7 +309,10 @@
             svg += '</g>'; h += G2.bottom + fs * .6; }
         const tzW = {utc: i18n('heure TU'), solar: i18n('heure solaire du lieu')}[tz] || i18n('heure légale (France), sinon heure solaire');
         const sum = hi ? i18n('{p}, {y} : le jour le plus long dure {a} ({d1}), le plus court {b} ({d2}) — {tz}.', {p: p0.n || `${fmt(p0.lat, 2)}, ${fmt(p0.lon, 2)}`, y: String(Y), a: hm(hi.len), d1: `${hi.d}/${hi.m}`, b: hm(lo.len), d2: `${lo.d}/${lo.m}`, tz: tzW}) : i18n('Jour ou nuit polaire toute l’année.');
-        svg += lines(W / 2, h + fs * .8, wrap(sum, W * .95, fs * .78, 3), fs * .78, {});
+        const AX = ext.animeConstruit, av = AX?.av(o) ?? null; // 🎬 l'année défile (o.avance) : la suite reste voilée, un trait au jour lu
+        if (av !== null) { const dd = days[Math.min(N - 1, Math.floor(av * N))], xd = x(av * N), t = `${dd.d} ${MSHORT()[dd.m - 1]} · ${i18n('{h} de jour', {h: hm(dd.len === 1440 ? 1439 : dd.len)})}`; AX.say(t);
+            svg += `<rect x="${r1(xd)}" y="${r1(G.top)}" width="${r1(Math.max(0, G.L + G.pw - xd))}" height="${r1(h - G.top)}" fill="#ffffff" fill-opacity=".8"/><line class="pp-now" x1="${r1(xd)}" x2="${r1(xd)}" y1="${r1(G.top)}" y2="${r1(h)}" stroke="#dc2626" stroke-width="2"/>` + T(W / 2, h + fs * 1.4, t, {size: fs * 1.2, weight: 800}); }
+        else svg += lines(W / 2, h + fs * .8, wrap(sum, W * .95, fs * .78, 3), fs * .78, {});
         return {h: h + fs * 3.6, svg, legend: [{label: i18n('Jour'), color: cDay}, ...(o.twilight !== false ? [{label: i18n('Aube et crépuscule civils'), color: cTw}] : []), {label: i18n('Nuit'), color: cNight}, ...PL.map((p, k) => ({label: p.n || '—', color: pick(spec, k, k ? '' : '#d9480f')}))], desc: sum};
     }
     const sampleSun = () => ({o: {title: i18n('Le soleil sur l’année'), year: new Date().getFullYear()}, places: [{name: 'Paris', lat: '48.857', lon: '2.352'}, {name: 'Murat', lat: '45.11', lon: '2.87'}, {name: 'Oslo', lat: '59.91', lon: '10.75'}]});
@@ -332,15 +347,17 @@
         const marks = new Map(); rowsOf(spec, 'marks', 400).forEach(r => { const d = ymd(r.date); if (d && d[0] === Y) { const k = `${d[1]}-${d[2]}`; marks.set(k, [...(marks.get(k) || []), str(r.label, 60) || i18n('Date notée')]); } });
         const lw = fs * 2.4, c = (W - lw) / 31, rr = Math.max(2, c * .4), top = fs * 1.4, MS = MSHORT(); let svg = '', fulls = 0;
         [1, 5, 10, 15, 20, 25, 30].forEach(d => { svg += T(lw + (d - .5) * c, fs * .6, String(d), {size: fs * .62, fill: MUTED}); });
+        const AX = ext.animeConstruit, av = AX?.av(o) ?? null, now = av === null ? Infinity : Math.min(yLen(Y) - 1, Math.floor(av * yLen(Y))); let word = ''; // 🎬 l'année défile, nuit après nuit (o.avance)
         for (let m = 1; m <= 12; m++) { const yy = top + (m - .5) * c * 1.15; svg += T(lw - fs * .3, yy, MS[m - 1], {anchor: 'end', size: fs * .68, fill: MUTED});
             const nd = new Date(Date.UTC(Y, m, 0)).getUTCDate();
             for (let d = 1; d <= nd; d++) { const off = o.tz === 'utc' ? 0 : offsetOf('', Y, m, d, 46.5, 2.4), md = moonDay(Y, m, d, off), cx = lw + (d - .5) * c, mm = marks.get(`${m}-${d}`); if (md.key === 'full') fulls++;
-                svg += `<g data-pp-moon="${md.key || 'd'}" data-day="${Y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}">${tip(`${d} ${MS[m - 1]} ${Y}${md.key ? ' — ' + i18n({new: 'nouvelle lune', first: 'premier quartier', full: 'pleine lune', last: 'dernier quartier'}[md.key]) : ''}${mm ? ' · ' + mm.join(' ; ') : ''}`)}${moonGlyph(cx, yy, rr, md.e, lit, dark)}`;
+                const iD = av === null ? 0 : doyOf(Y, m, d); if (iD === now) { word = `${d} ${MS[m - 1]} ${Y} — ${md.key ? i18n({new: 'nouvelle lune', first: 'premier quartier', full: 'pleine lune', last: 'dernier quartier'}[md.key]) : i18n('{p} % éclairée', {p: String(Math.round((1 - Math.cos(md.e * RAD)) * 50))})}`; svg += `<rect class="pp-now" x="${r1(cx - c / 2 - 1)}" y="${r1(yy - c / 2 - 1)}" width="${r1(c + 2)}" height="${r1(c + 2)}" fill="none" stroke="#dc2626" stroke-width="2.4"/>`; }
+                svg += `<g${iD > now ? ' opacity=".13"' : ''} data-pp-moon="${md.key || 'd'}" data-day="${Y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}">${tip(`${d} ${MS[m - 1]} ${Y}${md.key ? ' — ' + i18n({new: 'nouvelle lune', first: 'premier quartier', full: 'pleine lune', last: 'dernier quartier'}[md.key]) : ''}${mm ? ' · ' + mm.join(' ; ') : ''}`)}${moonGlyph(cx, yy, rr, md.e, lit, dark)}`;
                 if (md.key === 'full' || md.key === 'new') svg += `<rect x="${r1(cx - c / 2 + .5)}" y="${r1(yy - c / 2 + .5)}" width="${r1(c - 1)}" height="${r1(c - 1)}" fill="none" stroke="${INK}" stroke-width="${md.key === 'full' ? 1.4 : .6}"/>`;
                 if (mm) svg += `<rect x="${r1(cx - c / 2 + 1.2)}" y="${r1(yy - c / 2 + 1.2)}" width="${r1(c - 2.4)}" height="${r1(c - 2.4)}" fill="none" stroke="${mk}" stroke-width="2"/>`;
                 svg += '</g>'; } }
         const h = top + 12 * c * 1.15 + fs * .4, sum = i18n('{n} pleines lunes en {y} ; heure {tz}.', {n: String(fulls), y: String(Y), tz: tzOff ? i18n('légale (France)') : i18n('TU')}) + (fulls === 13 ? ' ' + i18n('Une « lune bleue » : deux pleines lunes dans un même mois.') : '');
-        svg += lines(W / 2, h + fs * .8, wrap(sum, W * .95, fs * .78, 2), fs * .78, {});
+        if (av !== null) { AX.say(word); svg += T(W / 2, h + fs * 1.1, word, {size: fs * 1.1, weight: 800}); } else svg += lines(W / 2, h + fs * .8, wrap(sum, W * .95, fs * .78, 2), fs * .78, {});
         return {h: h + fs * 2.4, svg, legend: [{label: i18n('Pleine lune (cadre épais)'), color: lit}, {label: i18n('Nouvelle lune (cadre fin)'), color: dark}, ...(marks.size ? [{label: i18n('Date notée'), color: mk}] : [])], desc: sum};
     }
     const sampleMoon = () => ({o: {title: i18n('Les lunes de {y}', {y: String(new Date().getFullYear())}), year: new Date().getFullYear()}, marks: [{date: `${new Date().getFullYear()}-06-21`, label: i18n('Mariage de Jean MAZAUD (exemple)')}]});
@@ -826,11 +843,11 @@
             help: 'Le climat d’un lieu en un coup d’œil : la courbe des températures moyennes et les barres de pluie de chaque mois, à l’échelle de Walter-Lieth (2 mm de pluie pour 1 °C). Quand la courbe passe au-dessus des barres, le mois est sec.',
             grids: [{key: 'rows', label: 'Les mois', cols: [C('month', 'Mois (1 à 12)', 'number'), C('temp', 'Température moyenne', 'number', {unit: '°C'}), C('rain', 'Pluie', 'number', {unit: 'mm'})]}],
             options: [C('place', 'Lieu'), C('period', 'Période'), C('zones', 'Mois secs et humides en couleur', 'check', {def: true}), C('compress', 'Au-dessus de 100 mm, échelle réduite (1 pour 10)', 'check', {def: true}), COLOR('tempColor', 'Couleur des températures', '#c0392b'), COLOR('rainColor', 'Couleur de la pluie', '#2a6fdb'), C('source', 'Source')]},
-        stripes: {icon: '▥', label: 'Bandes du climat (une bande par année, du bleu au rouge)', group: 'Climat et ciel', render: stripes, noLegend: true, sample: sampleStripes,
+        stripes: {icon: '▥', label: 'Bandes du climat (une bande par année, du bleu au rouge)', group: 'Climat et ciel', render: stripes, time: stripesTime, noLegend: true, sample: sampleStripes,
             help: 'Une bande par année, bleue quand l’année a été plus froide que la période de référence, rouge quand elle a été plus chaude. Le réchauffement se lit sans un chiffre. Les séries de l’app (France, Belgique, Suisse, Angleterre depuis 1659) ou la station de la Météo d’autrefois.',
             grids: [{key: 'rows', label: 'Les années', cols: [C('year', 'Année', 'number'), C('value', 'Température ou écart (°C)', 'number')]}],
             options: [C('refFrom', 'Période de référence : de', 'number'), C('refTo', 'à', 'number'), C('range', 'Écart du plus foncé (°C, 0 = automatique)', 'number', {min: 0, max: 10}), C('labels', 'Écrire les années', 'check', {def: true}), C('line', 'Ajouter la courbe', 'check'), COLOR('coldColor', 'Couleur du froid', '#08306b'), COLOR('hotColor', 'Couleur du chaud', '#67000d'), C('source', 'Source')]},
-        tempspiral: {icon: '🌀', label: 'Spirale des températures (un tour par année)', group: 'Climat et ciel', render: tempspiral, legend: 'bottom', sample: sampleSpiral,
+        tempspiral: {icon: '🌀', label: 'Spirale des températures (un tour par année)', group: 'Climat et ciel', render: tempspiral, time: tempTime, legend: 'bottom', sample: sampleSpiral,
             help: 'Un tour par année, un point par jour : en anneaux, la température donne la distance au centre et chaque année a sa couleur ; en spirale, les années s’enroulent vers l’extérieur et la couleur dit la température.',
             grids: [{key: 'rows', label: 'Les jours', cols: [C('date', 'Date (1880-05-03)'), C('temp', 'Température (°C)', 'number')]}],
             options: [C('layout', 'Forme', 'select', {choices: [['', 'Anneaux (rayon = température)'], ['spiral', 'Spirale (couleur = température)']]}), C('dots', 'Un point par jour', 'check'), COLOR('oldColor', 'Couleur des premières années', '#4e79a7'), COLOR('newColor', 'Couleur des dernières années', '#e15759'), COLOR('coldColor', 'Couleur du froid', '#2166ac'), COLOR('hotColor', 'Couleur du chaud', '#b2182b')]},

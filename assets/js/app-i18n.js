@@ -71,7 +71,7 @@
     ]);
     const CODES = LANGS.map(l => l.code);
     const KEY = 'lcnda-langue', COOKIE = 'lcnda_lang', BANNER_KEY = 'lcnda-i18n-banner-closed';
-    const VERSION = 294; // monter avec ?v= de assets/i18n/*.json dans index.php
+    const VERSION = 295; // monter avec ?v= de assets/i18n/*.json dans index.php
     const hasDom = typeof document !== 'undefined' && typeof window !== 'undefined';
     const isCode = c => CODES.includes(String(c || ''));
 
@@ -243,16 +243,17 @@
         + 'liées:liée liés:lié importées:importée importés:importé manquantes:manquante manquants:manquant inconnues:inconnue inconnus:inconnu nées:née nés:né '
         + 'mariées:mariée mariés:marié décédées:décédée décédés:décédé différentes:différente différents:différent uniques:unique nouvelles:nouvelle nouveaux:nouveau '
         + 'enregistrées:enregistrée enregistrés:enregistré vérifiées:vérifiée vérifiés:vérifié rangées:rangée rangés:rangé tirées:tirée tirés:tiré vues:vue vus:vu '
-        + 'restantes:restante restants:restant cochées:cochée cochés:coché sont:est ont:a n’ont:n’a n\'ont:n\'a portent:porte manquent:manque attendent:attend '
+        + 'restantes:restante restants:restant cochées:cochée cochés:coché seules:seule seuls:seul sont:est ont:a n’ont:n’a n\'ont:n\'a portent:porte manquent:manque attendent:attend '
         + 'ou:ou et:et').split(' ').map(x => x.split(':'))));
+    const FR_NO_COMMA = new Set(['sont', 'ont', 'n’ont', "n'ont", 'portent', 'manquent', 'attendent', 'ou', 'et']);
     const FR_NUM = v => (typeof v === 'number' ? v : Number(String(v ?? '').replace(/[\s\u00a0\u202f]/g, '').replace(',', '.')));
     function frAgree(s, vars) {
         if (!vars || typeof s !== 'string' || s.indexOf('{') < 0) return s;
-        return s.replace(/\{([a-z_][a-z0-9_]*)\}([ \u00a0\u202f])([\p{L}’'-]+)((?:[ \u00a0][\p{L}’'-]+){0,4})/giu, (m, k, sp, noun, rest) => {
+        return s.replace(/\{([a-z_][a-z0-9_]*)\}([ \u00a0\u202f])([\p{L}’'-]+)((?:,?[ \u00a0][\p{L}’'-]+){0,4})/giu, (m, k, sp, noun, rest) => {
             const one = FR_SING[noun]; if (!one || !Object.prototype.hasOwnProperty.call(vars, k)) return m;
             const n = FR_NUM(vars[k]); if (!Number.isFinite(n) || Math.abs(n) < 1 || Math.abs(n) >= 2) return m; // 1 seulement (« 0 fiches » reste comme l’app l’écrit)
             let stop = false;
-            const after = rest.replace(/([ \u00a0])([\p{L}’'-]+)/gu, (w, sp2, word) => { if (stop) return w; const a = FR_AGREE[word]; if (a == null) { stop = true; return w; } return sp2 + a; });
+            const after = rest.replace(/(,?[ \u00a0])([\p{L}’'-]+)/gu, (w, sp2, word) => { if (stop) return w; const a = FR_AGREE[word]; if (a == null || (sp2[0] === ',' && FR_NO_COMMA.has(word))) { stop = true; return w; } return sp2 + a; }); // après une virgule : un adjectif ou un participe seulement (« 1 fiche seule, reliée à personne »)
             return `{${k}}${sp}${one}${after}`;
         });
     }

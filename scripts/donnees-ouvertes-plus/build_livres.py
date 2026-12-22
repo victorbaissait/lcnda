@@ -56,7 +56,7 @@ def wikisource():
             if g and g not in out[q]['genre']:
                 out[q]['genre'] = ', '.join(x for x in (out[q]['genre'], g) if x)[:120]; out[q]['theme'] = themes(page, out[q]['genre'])
             continue
-        out.setdefault(q, {'id': q, 'src': 'ws', 'lang': 'fr', 'title': page, 'author': dop.val(b, 'aLabel'), 'ad': int(dop.day(dop.val(b, 'ad'))[:4] or 0),
+        out.setdefault(q, {'id': q, 'src': 'ws', 'lang': 'fr', 'title': (lambda l: l if l and not re.fullmatch(r'Q\d+', l) else page)(dop.val(b, 'eLabel')), 'author': dop.val(b, 'aLabel'), 'ad': int(dop.day(dop.val(b, 'ad'))[:4] or 0),
                            'year': int(y) if y.isdigit() else None, 'genre': g[:120], 'page': page,
                            'theme': themes(page, g)})
     dop.log(f'Wikisource : {len(out)} livres')

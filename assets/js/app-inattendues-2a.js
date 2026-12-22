@@ -56,6 +56,11 @@
         return ext.i2a.render(key, token, go);
     }
     PAGES.forEach(([k]) => { ext.lists[k] = token => render(k, token ?? A().state?.workspaceToken); });
+    /* app-listes.js ne connaît pas ces pages : elles passent par ext.listHandler (enchaîné, comme 🎙 podcasts) */
+    (function chain() {
+        let f = ext.listHandler; for (let n = 0; f && n < 80; n++, f = f._prev) if (f._i2a) return;
+        const prev = ext.listHandler, h = type => (PAGES.some(p => p[0] === type) ? (tok => render(type, tok)) : prev?.(type) || null); h._i2a = true; h._prev = prev; ext.listHandler = h;
+    })();
     function addLists() {
         const app = A(); if (!Array.isArray(app.defaultListTypes)) return false;
         PAGES.forEach(([k, ord, label, g, after]) => {
@@ -110,7 +115,7 @@
     async function drawPersonBm(h) {
         const pid = Number(h.dataset.i2aPbm); let d;
         try { d = await A().api('i2a', {op: 'bookmarks', person: pid}); } catch (_) { return; }
-        const card = h.closest('section.card'); if (!h.isConnected) return;
+        const card = h.closest('section.card'); if (!h.isConnected && !window.LCNDA_SHEET_LAZY?.holds?.(h)) return; /* ⏱ un bloc en attente (app-fiche-lazy.js) se remplit quand même */
         const list = d?.bookmarks || [];
         if (!list.length && RO()) { if (card) card.hidden = true; return; }
         h.innerHTML = `${list.length ? `<ul class="i2a-bm-list">${list.map(b => `<li data-i2a-bm="${b.id}">${RO() ? `<b>${esc(b.title || host(b.url))}</b>` : `<a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer nofollow">${esc(b.title || host(b.url))}</a>`} ${bmState(b)} <small class="muted">${esc(host(b.url))}</small>${b.note ? `<br><small>${esc(b.note)}</small>` : ''}${b.final_url ? `<br><small class="i2a-bad">${esc(T('A déménagé : {u}', {u: b.final_url}))}</small>` : ''}</li>`).join('')}</ul>`

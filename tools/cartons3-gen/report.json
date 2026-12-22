@@ -2,157 +2,177 @@
  {
   "n": 1,
   "name": "Le classement chronologique",
-  "count": 150,
-  "want": 150,
+  "count": 300,
+  "want": 300,
   "min": 13.3,
   "max": 109.1,
-  "avg": 54.1
+  "avg": 51.9
  },
  {
   "n": 2,
   "name": "La fusion des dossiers",
-  "count": 150,
-  "want": 150,
+  "count": 300,
+  "want": 300,
   "min": 11,
   "max": 103.7,
-  "avg": 53.5
+  "avg": 52.1
  },
  {
   "n": 3,
   "name": "Les tapis roulants",
-  "count": 150,
-  "want": 150,
+  "count": 300,
+  "want": 300,
   "min": 13.7,
   "max": 132.8,
-  "avg": 59.8
+  "avg": 57.3
  },
  {
   "n": 4,
   "name": "Les tourniquets",
-  "count": 150,
-  "want": 150,
+  "count": 300,
+  "want": 300,
   "min": 6.6,
   "max": 104,
-  "avg": 50.7
+  "avg": 45.1
  },
  {
   "n": 5,
   "name": "Les cartons fragiles",
-  "count": 150,
-  "want": 150,
+  "count": 300,
+  "want": 300,
   "min": 7,
   "max": 118.6,
-  "avg": 53.7
+  "avg": 51.8
  },
  {
   "n": 6,
   "name": "La fuite d’eau",
-  "count": 150,
-  "want": 150,
+  "count": 300,
+  "want": 300,
   "min": 20.8,
   "max": 101,
-  "avg": 52.5
+  "avg": 50.8
  },
  {
   "n": 7,
   "name": "Le gardien de nuit",
-  "count": 150,
-  "want": 150,
+  "count": 300,
+  "want": 300,
   "min": 14.7,
   "max": 106.9,
-  "avg": 58.1
+  "avg": 55.5
  },
  {
   "n": 8,
   "name": "Le reflet",
-  "count": 150,
-  "want": 150,
+  "count": 300,
+  "want": 300,
   "min": 18.4,
   "max": 136.5,
-  "avg": 57.1
+  "avg": 54.5
  },
  {
   "n": 9,
   "name": "Le gardien et le reflet",
-  "count": 150,
-  "want": 150,
-  "min": 30.7,
+  "count": 300,
+  "want": 300,
+  "min": 17.5,
   "max": 175.8,
-  "avg": 61.2
+  "avg": 54.5
  },
  {
   "n": 10,
   "name": "Tourniquets en miroir",
-  "count": 150,
-  "want": 150,
-  "min": 20.1,
+  "count": 300,
+  "want": 300,
+  "min": 13.6,
   "max": 144.1,
-  "avg": 62.2
+  "avg": 55.4
  },
  {
   "n": 11,
   "name": "Dates et fuite",
-  "count": 150,
-  "want": 150,
-  "min": 31,
+  "count": 278,
+  "want": 300,
+  "min": 29.6,
   "max": 114.5,
-  "avg": 57.4
+  "avg": 54.2
  },
  {
   "n": 12,
   "name": "Le classement sur tapis",
-  "count": 150,
-  "want": 150,
+  "count": 229,
+  "want": 300,
   "min": 26.2,
   "max": 166.7,
-  "avg": 69.7
+  "avg": 64.6
  },
  {
   "n": 13,
   "name": "Les dossiers de nuit",
-  "count": 150,
-  "want": 150,
+  "count": 221,
+  "want": 300,
   "min": 20.1,
   "max": 137.9,
-  "avg": 65.5
+  "avg": 61.2
  },
  {
   "n": 14,
   "name": "Dossiers et tourniquets",
-  "count": 150,
-  "want": 150,
+  "count": 250,
+  "want": 300,
   "min": 13,
   "max": 114.9,
-  "avg": 58.5
+  "avg": 52.2
  },
  {
   "n": 15,
   "name": "Grands mélanges I",
-  "count": 150,
-  "want": 150,
-  "min": 24.5,
+  "count": 300,
+  "want": 300,
+  "min": 15.8,
   "max": 82.8,
-  "avg": 58.5,
-  "combos": "tapis+gardien 15, fragile+fuite 11, tourniquet+fuite 11, fragile+reflet 11, chrono+gardien 10, fuite+gardien 8, tapis+fuite 8, tapis+tourniquet 8, fusion+tapis 8, tapis+fragile 8, chrono+reflet 8, tapis+reflet 7, tourniquet+gardien 7, fuite+reflet 7, fusion+reflet 7, fragile+gardien 6, tourniquet+fragile 6, chrono+tourniquet 4"
+  "avg": 52.3,
+  "combos": "tapis+gardien 27, fragile+fuite 22, tourniquet+fuite 21, chrono+gardien 21, fuite+gardien 20, fragile+reflet 20, tapis+reflet 19, fusion+reflet 18, chrono+reflet 18, tapis+fuite 18, fragile+gardien 17, chrono+tourniquet 16, fuite+reflet 16, tourniquet+gardien 15, tapis+tourniquet 9, fusion+tapis 8, tapis+fragile 8, tourniquet+fragile 7"
  },
  {
   "n": 16,
   "name": "Grands mélanges II",
-  "count": 150,
-  "want": 150,
-  "min": 32.2,
+  "count": 300,
+  "want": 300,
+  "min": 20.8,
   "max": 82.5,
-  "avg": 60.6,
-  "combos": "fusion+tourniquet+reflet 15, fusion+tourniquet+gardien 15, tourniquet+gardien+reflet 15, chrono+tourniquet+reflet 12, chrono+tapis+fuite 12, fusion+tapis+reflet 12, fusion+gardien+reflet 12, chrono+tapis+gardien 11, chrono+fuite+reflet 11, chrono+tapis+tourniquet 11, chrono+gardien+reflet 9, fragile+fuite+gardien 8, tapis+tourniquet+reflet 4, fragile+fuite+reflet 3"
+  "avg": 53.6,
+  "combos": "fusion+gardien+reflet 26, chrono+tapis+fuite 26, fusion+tourniquet+reflet 26, fusion+tourniquet+gardien 24, tourniquet+gardien+reflet 23, fragile+fuite+gardien 22, chrono+tourniquet+reflet 22, chrono+tapis+gardien 22, chrono+gardien+reflet 21, fusion+tapis+reflet 20, chrono+fuite+reflet 18, fragile+gardien+reflet 12, chrono+tapis+tourniquet 11, chrono+tapis+reflet 10, tapis+fuite+reflet 5, chrono+fuite+gardien 4, tapis+tourniquet+reflet 4, fragile+fuite+reflet 3, tourniquet+fuite+gardien 1"
+ },
+ {
+  "n": 18,
+  "name": "Grands mélanges III",
+  "count": 300,
+  "want": 300,
+  "min": 22,
+  "max": 72,
+  "avg": 44.6,
+  "combos": "tapis+fuite+gardien+reflet 24, chrono+tourniquet+fuite+reflet 23, chrono+tapis+fuite+gardien 23, tourniquet+fuite+gardien+reflet 18, chrono+tapis+fuite+reflet 18, fusion+tourniquet+reflet 14, fusion+tourniquet+gardien 14, chrono+fuite+gardien+reflet 13, fusion+tapis+gardien+reflet 13, chrono+tourniquet+gardien+reflet 12, chrono+tapis+gardien+reflet 12, chrono+gardien+reflet 12, fragile+fuite+gardien+reflet 11, chrono+tapis+gardien 11, fusion+tapis+reflet 10, tourniquet+gardien+reflet 9, fusion+gardien+reflet 8, chrono+tourniquet+reflet 8, chrono+fuite+reflet 8, tourniquet+fuite+gardien 7, chrono+tapis+fuite 7, fragile+gardien+reflet 6, chrono+tapis+reflet 5, chrono+fuite+gardien 5, fusion+tourniquet+gardien+reflet 4, fragile+fuite+gardien 4, tapis+fuite+reflet 1"
+ },
+ {
+  "n": 19,
+  "name": "Grands mélanges IV",
+  "count": 300,
+  "want": 300,
+  "min": 44,
+  "max": 148.6,
+  "avg": 53.6,
+  "combos": "fusion+tapis+gardien+reflet 66, fusion+tourniquet+gardien+reflet 40, chrono+tourniquet+gardien+reflet 39, chrono+tapis+gardien+reflet 30, chrono+fuite+gardien+reflet 27, chrono+tapis+fuite+gardien 19, tourniquet+fuite+gardien+reflet 18, tapis+fuite+gardien+reflet 17, chrono+tourniquet+fuite+reflet 12, fragile+fuite+gardien+reflet 12, chrono+tapis+fuite+reflet 11, chrono+tourniquet+fuite+gardien 7, tapis+tourniquet+gardien+reflet 2"
  },
  {
   "n": 17,
   "name": "Le dernier inventaire",
-  "count": 50,
-  "want": 50,
-  "min": 80.3,
+  "count": 74,
+  "want": 300,
+  "min": 74.1,
   "max": 185.8,
-  "avg": 97.1,
-  "combos": "chrono+gardien 7, tapis+tourniquet 7, fusion+tourniquet+gardien 5, chrono+gardien+reflet 4, chrono+tapis 3, fragile+reflet 3, gardien+reflet 3, chrono+tourniquet+reflet 3, fragile+fuite+gardien 2, chrono+fuite 2, chrono+tourniquet 2, fragile+gardien 2, tourniquet+gardien 1, fusion+tourniquet+reflet 1, tourniquet+reflet 1, chrono+tapis+gardien 1, fragile+fuite 1, chrono+tapis+tourniquet 1, tourniquet+gardien+reflet 1"
+  "avg": 94.3,
+  "combos": "chrono+gardien 12, fragile+gardien 8, tapis+tourniquet 8, chrono+tapis+gardien 5, chrono+tourniquet+reflet 5, fusion+tourniquet+gardien 5, gardien+reflet 4, chrono+gardien+reflet 4, tourniquet+gardien+reflet 3, chrono+tapis 3, fragile+reflet 3, chrono+tourniquet 3, fragile+fuite 2, tourniquet+reflet 2, fragile+fuite+gardien 2, chrono+fuite 2, tourniquet+gardien 1, fusion+tourniquet+reflet 1, chrono+tapis+tourniquet 1"
  }
 ]

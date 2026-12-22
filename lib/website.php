@@ -180,6 +180,50 @@ function website_svg_clean(string $svg, int &$removed = 0): string
     return preg_match('#^<svg\b#i', ltrim($svg)) ? $svg : '';
 }
 
+/**
+ * 🎢 Une course à manipuler (assets/js/heritage-diagram-course-sorties.js : pack ; lue par assets/js/site-course-vive.js) : des dessins types,
+ * des textes, des nombres. Tout ce qui n'est pas un dessin simple la refuse en entier (null) : balise inconnue, évènement, adresse.
+ */
+function website_course_clean(array $v): ?array
+{
+    $t = $v['t'] ?? null; $s = $v['s'] ?? null; $f = $v['f'] ?? null;
+    if (!is_array($t) || !is_array($s) || !is_array($f) || !array_is_list($t) || !array_is_list($s) || !array_is_list($f) || count($f) < 2 || count($f) > 700 || count($t) > 700 || count($s) > 60000) { return null; }
+    if (strlen((string) json_encode($v)) > SITE_FROZEN_MAX) { return null; }
+    $slots = []; $nums = [];
+    foreach ($t as $i => $x) {
+        if (!is_string($x) || !preg_match('#^<svg\b[^<>]*>.*</svg>$#su', $x) || preg_match('/&(?!amp;|lt;|gt;|quot;|\#39;)|<[?!]|javascript:|expression\s*\(|@import|https?:/iu', $x)) { return null; }
+        if (preg_match_all('#<(/?)([a-z][\w:-]*)((?:\s+[\w:-]+="[^"<>]*")*)\s*/?>#iu', $x, $tags, PREG_SET_ORDER) !== substr_count($x, '<')) { return null; }
+        foreach ($tags as $g) {
+            if (!preg_match('/^(svg|g|defs|clippath|lineargradient|radialgradient|stop|rect|circle|ellipse|line|polyline|polygon|path|text|tspan|title|desc|image|pattern|mask|use|filter|fe[a-z]+|marker)$/i', $g[2])) { return null; }
+            if (preg_match('/\s(on[\w-]*|src|srcset|formaction|xlink:href)\s*=/i', $g[3]) || preg_match('/\shref\s*=\s*"(?!\#|\x{E003}")/iu', $g[3]) || preg_match('/url\(\s*(?!\#)/i', $g[3])) { return null; }
+        }
+        $slots[$i] = preg_match_all('/[\x{E001}\x{E003}]/u', $x); $nums[$i] = preg_match_all('/\x{E000}/u', $x);
+    }
+    foreach ($s as $x) { if (!is_string($x) || (strlen($x) > 2500 && !preg_match('#^data:image/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$#', $x))) { return null; } }
+    $out = [];
+    foreach ($f as $x) {
+        if (!is_array($x) || !is_int($x[0] ?? null) || !isset($t[$x[0]]) || !is_numeric($x[1] ?? null) || !is_array($x[2] ?? null) || !is_array($x[3] ?? null) || count($x[2]) !== $nums[$x[0]] || count($x[3]) !== $slots[$x[0]]) { return null; }
+        foreach ($x[2] as $n) { if (!is_int($n) && !is_float($n)) { return null; } }
+        foreach ($x[3] as $n) { if (!is_int($n) || !isset($s[$n])) { return null; } }
+        $out[] = [$x[0], $x[1] + 0, array_values($x[2]), array_values($x[3])];
+    }
+    $l = is_array($v['l'] ?? null) ? $v['l'] : [];
+    return ['v' => 1, 'w' => max(100, min(4000, (int) ($v['w'] ?? 1280))), 'h' => max(80, min(8000, (int) ($v['h'] ?? 720))), 'dur' => max(1, min(900, (float) ($v['dur'] ?? 20))), 'hold' => max(0, min(60, (float) ($v['hold'] ?? 2))),
+        't' => $t, 's' => $s, 'f' => $out, 'l' => array_map(static fn($k) => mb_substr(safe_text($l[$k] ?? ''), 0, 60), ['play' => 'play', 'pause' => 'pause', 'year' => 'year'])];
+}
+
+/** Le petit script des courses à manipuler (assets/js/site-course-vive.js), copié dans le site */
+function website_course_js(): string
+{
+    return (string) @file_get_contents(APP_ROOT . '/assets/js/site-course-vive.js');
+}
+
+/** Une page qui a une course à manipuler (bloc 🏛️ diagramme) */
+function website_has_course(string $html): bool
+{
+    return str_contains($html, 'class="lc-course-vive"');
+}
+
 /** Une image envoyée en data: (carte figée) : relue et réenregistrée par GD (sans métadonnées), 2000 px au plus ; [octets, extension] */
 function website_image_from_data(string $data): ?array
 {
@@ -294,7 +338,7 @@ function website_check(mixed $data): array
     }
     // 📁 les fichiers en plus : chemin sûr, sorte d'après l'extension, contenu nettoyé comme la feuille, le script ou une page
     $files = []; $paths = []; $total = 0;
-    $taken = ['css/style.css' => 1, 'js/script.js' => 1, 'js/carte-lcnda.js' => 1, 'js/diaporama-lcnda.js' => 1, 'lisez-moi.txt' => 1, 'lisez-moi.html' => 1];
+    $taken = ['css/style.css' => 1, 'js/script.js' => 1, 'js/carte-lcnda.js' => 1, 'js/diaporama-lcnda.js' => 1, 'js/course-lcnda.js' => 1, 'lisez-moi.txt' => 1, 'lisez-moi.html' => 1];
     foreach ($pages as $i => $p) { $taken[website_page_file($p, $i)] = 1; $taken[($i === 0 ? 'index' : $p['slug']) . '.' . ($p['ext'] === 'php' ? 'html' : 'php')] = 1; }
     $rawFiles = is_array($data['files'] ?? null) ? array_values($data['files']) : [];
     if (count($rawFiles) > SITE_FILES_MAX) { throw new LcndaBadInput('Un site a au plus ' . SITE_FILES_MAX . ' fichiers en plus.'); }
@@ -345,6 +389,8 @@ function website_check(mixed $data): array
         if (preg_match('/^diagram:(\d{1,9})$/', $k, $m) && is_string($v) && strlen($v) <= SITE_FROZEN_MAX && preg_match('#data-diagram\s*=\s*["\']?' . $m[1] . '\b#', $allHtml)) {
             $svg = website_svg_clean($v, $removed);
             if ($svg !== '') { $frozen[$k] = $svg; }
+        } elseif (preg_match('/^course:(\d{1,9})$/', $k, $m) && is_array($v) && preg_match('#data-diagram\s*=\s*["\']?' . $m[1] . '\b#', $allHtml)) {
+            $course = website_course_clean($v); if ($course !== null) { $frozen[$k] = $course; } else { $removed++; } // 🎢 une course à manipuler (heritage-diagram-course-sorties.js)
         } elseif (preg_match('/^pdf:(\d{1,9}):(\d{1,2})$/', $k, $m) && is_string($v) && strlen($v) <= SITE_FROZEN_MAX && preg_match('#^data:image/(jpeg|png);base64,[A-Za-z0-9+/=]+$#', $v)
             && preg_match('#data-media\s*=\s*["\']?' . $m[1] . '\b#', $allHtml)) {
             $frozen[$k] = $v; // ✨ 📜 une page d'un PDF, dessinée par l'app (pdf.js) : le bloc « pdf » (lib/website_avance.php)
@@ -903,6 +949,12 @@ function website_block_html(PDO $pdo, array $a, callable $img, array $ctx = []):
                 $plain = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace('<', ' <', $svg)), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
                 if (website_redact($pdo, $plain)[1] > 0) { return website_hidden_note('Cette illustration'); }
             }
+            $course = $ctx['frozen']['course:' . safe_int($a['diagram'] ?? 0)] ?? null;
+            if (is_array($course) && is_string($svg) && $svg !== '') { // 🎢 la course à manipuler : un seul nom à cacher dans ses textes → rien ne part
+                foreach ($course['s'] as $x) { if (!str_starts_with($x, 'data:image/') && website_redact($pdo, $x)[1] > 0) { return website_hidden_note('Cette illustration'); } }
+                if (website_redact($pdo, implode(' ', array_filter($course['s'], static fn($x) => !str_starts_with($x, 'data:image/'))))[1] > 0) { return website_hidden_note('Cette illustration'); }
+                $svg = '<div class="lc-course-vive" data-course="' . website_e((string) json_encode($course, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) . '">' . $svg . '</div>';
+            }
             return is_string($svg) && $svg !== '' ? '<figure class="lc-diagramme">' . $svg . '</figure>' : '<p class="lc-note">Ce diagramme n’a pas encore été dessiné : ouvre le site dans LCNDA (il se dessine tout seul), puis enregistre.</p>';
         case 'chart':
             $ids = $pid && website_open($pdo, $pid) ? array_keys(h_ancestors($pdo, $pid, 20)) : array_keys($pv['persons']);
@@ -990,6 +1042,7 @@ function website_blocks_css(): string
 .lc-frise-an{font-weight:700;min-width:3.2em}
 .lc-map-img{display:block;width:100%;max-width:760px;height:auto;border-radius:var(--lc-arrondi,8px)}.lc-map-credit{display:block;font-size:.75em;color:#6b625b;margin:.3em 0}
 .lc-carte-vive{position:relative;max-width:760px;aspect-ratio:760/460;overflow:hidden;border-radius:var(--lc-arrondi,8px);background:#e8eef3;touch-action:none}.lc-carte-vive .lc-map-img{position:absolute;inset:0;height:100%}
+.lcc-view{background:#fff;color:#1d1d1f}.lcc-view [tabindex]:focus-visible{outline:2px solid #1d1d1f}.lcc-bar{display:flex;gap:10px;align-items:center;margin:.6em 0}.lcc-play{min-width:48px;min-height:44px;border:1px solid currentColor;border-radius:0;background:none;color:inherit;font-size:18px;cursor:pointer}.lcc-range{flex:1;min-width:0;min-height:32px;accent-color:currentColor}.lcc-year{font-weight:700;font-variant-numeric:tabular-nums;min-width:4ch;text-align:right}.lcc-tip{position:fixed;z-index:50;max-width:min(320px,90vw);padding:6px 9px;background:#1d1d1f;color:#fff;font-size:14px;pointer-events:none}
 .lc-diagramme{margin:0;max-width:900px}.lc-diagramme svg{width:100%;height:auto;display:block}
 .lc-map{margin:0}.lc-map-svg{width:100%;max-width:720px;height:auto;display:block;border-radius:var(--lc-arrondi,8px)}.lc-map-bg{fill:#e8eef3}
 .lc-map-dot{fill:var(--lc-principale,#7a2a2a);fill-opacity:.75;stroke:#fff;stroke-width:1.5}.lc-map-lbl{font:12px sans-serif;fill:#333}
@@ -1303,6 +1356,7 @@ function website_document(array $site, int $idx, string $body, ?string $css, ?st
         . ($css === null ? "<link rel=\"stylesheet\" href=\"css/style.css\">\n" : '<style>' . str_ireplace('</style', '<\/style', $css) . "</style>\n") . $xc . (function_exists('website_v5a_head') ? website_v5a_head($site, $idx) : '') . "</head>\n<body>\n" . $body . "\n";
     if ($js === null) { $h .= ($live ? "<script src=\"js/carte-lcnda.js\" defer></script>\n" : '') . (!empty($extra['slider']) ? "<script src=\"js/diaporama-lcnda.js\" defer></script>\n" : '') . (trim($site['js']) !== '' ? "<script src=\"js/script.js\" defer></script>\n" : ''); }
     else { if ($live) { $h .= '<script>' . website_js_clean(website_live_map_js()) . "</script>\n"; } if (!empty($extra['slider'])) { $h .= '<script>' . website_js_clean(website_slider_js()) . "</script>\n"; } if (trim($js) !== '') { $h .= '<script>' . website_js_clean($js) . "</script>\n"; } }
+    if (website_has_course($body)) { $h .= $js === null ? "<script src=\"js/course-lcnda.js\" defer></script>\n" : '<script>' . website_js_clean(website_course_js()) . "</script>\n"; }
     $h .= $xj . "</body>\n</html>\n";
     return function_exists('website_avA_doc') ? website_avA_doc($site, $idx, $h, $js) : $h; // ✨ thème, clair/sombre, fil d’Ariane, plan, visionneuse
 }
@@ -1514,6 +1568,7 @@ function website_build(PDO $pdo, array $site, string $mode = 'export'): array
     foreach ($site['pages'] as $p) { if (preg_match_all('#\shref\s*=\s*["\']([a-z0-9\-]+\.(?:html|php))(?:[?\#][^"\']*)?["\']#i', website_page_links($site, (string) $p['html']), $mm)) { foreach ($mm[1] as $f) { if (!isset($files[strtolower($f)]) && !isset($extra[strtolower($f)])) { $sum['broken']++; } } } }
     if ($livePages && $mode !== 'inline') { $files['js/carte-lcnda.js'] = website_live_map_js(); }
     if ($mode !== 'inline' && array_filter($pages, 'website_has_slider')) { $files['js/diaporama-lcnda.js'] = website_slider_js(); } // 🎞️ le diaporama : ses boutons ‹ › // la carte interactive : notre petit script, pas de bibliothèque
+    if ($mode !== 'inline' && array_filter($pages, 'website_has_course')) { $files['js/course-lcnda.js'] = website_course_js(); } // 🎢 lecture, curseur, chiffres au survol
     $sum['av_note'] = website_av_note($sum);
     if ($mode !== 'inline') {
         $files['css/style.css'] = $cssRed;

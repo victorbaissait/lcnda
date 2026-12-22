@@ -74,6 +74,7 @@ try {
     $justInitialized = false;
     $action = $_GET['action'] ?? 'bootstrap';
     $isWrite = $_SERVER['REQUEST_METHOD'] !== 'GET';
+    $GLOBALS['LCNDA_READ_REQUEST'] = !$isWrite; // 🔒 une lecture ne crée pas de table (db_read_request_shadow, lib/bootstrap.php)
     $payload = $isWrite ? request_json() : [];
     // Plusieurs généalogies : une fenêtre restée sur une autre généalogie (changée dans une autre fenêtre) ne lit pas celle-ci
     $pageGenealogy = $_SERVER['HTTP_X_GENEALOGY'] ?? (isset($_GET['g']) && is_string($_GET['g']) ? $_GET['g'] : null); // ?g= : liens de téléchargement (exports)
@@ -325,6 +326,11 @@ try {
     if ($action === 'cartes_outils' || $action === 'cartes_outils_write') { // 🧭 Carte : trajets, grande carte à imprimer, relief 3D, mes couches (lib/cartes_outils.php)
         require_once __DIR__ . '/lib/cartes_outils.php';
         cartes_outils_dispatch($pdo, (string) $action, $isWrite, $payload);
+    }
+    if ($action === 'carte_donnees') { // 🖌 Carte à dessiner : question SQL sur les calques (PHP à part, en mémoire, lecture seule), flux WFS / WMTS / tuiles vectorielles au clic (lib/carte_donnees.php) ; n’ouvre pas la base
+        if (!$isWrite) { json_response(['error' => 'Demande refusée.'], 405); }
+        require_once __DIR__ . '/lib/carte_donnees.php';
+        try { json_response(cd_api_post(is_array($payload) ? $payload : [])); } catch (LcndaBadInput $e) { json_response(['error' => $e->getMessage()], 422); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 502); }
     }
     if ($action === 'cartes_perso' || $action === 'cartes_perso_write') { // 🗺 Mes cartes : cartes sur mesure à couches filtrées (lib/cartes_perso.php)
         require_once __DIR__ . '/lib/cartes_perso.php';
@@ -964,6 +970,7 @@ try {
         'periodicals' => json_response(periodicals_all($pdo)),
         'boards_plus_a' => json_response(bpa_get($pdo, $_GET)), // 🔎 chercher dans tous les tableaux, ⏯ historique du rejeu (lib/boards_plus_a.php)
         'diagrams' => json_response(diagrams_all($pdo, $_GET)),
+        'cartes_sep' => csep_get($pdo, $_GET), // 🗂 Cartes séparées : lignes, classeur, règles, modèles (lib/cartes_separees.php ; n’écrit jamais, vivants masqués en consultation)
         'vector_docs' => json_response(['docs' => vector_docs_list($pdo)]),
         'enquetes_plus' => json_response(function_exists('enqm_get_guard') ? enqm_get_guard($pdo, $_GET, static fn() => enqp_get($pdo, $_GET)) : enqp_get($pdo, $_GET)), // 🕵️ lib/enquetes_plus.php (🔐 enquête confidentielle : lib/enquete_modeles.php)
         'enquete_modeles' => json_response(enqm_get($pdo, $_GET)), // 🗂 modèles d’enquête, enquête confidentielle (lib/enquete_modeles.php)
@@ -8354,10 +8361,9 @@ function data_health_report(PDO $pdo): never
     foreach($pdo->query('SELECT filename FROM media_versions')->fetchAll(PDO::FETCH_COLUMN) as $versionFile)$linked[basename((string)$versionFile)]=true; // versions d'une photo retouchée : gardées exprès
     $files=safety_file_candidates();$orphans=array_values(array_filter($files,static fn($file)=>!isset($linked[$file['name']])));
     $counts=[];foreach(['persons','families','events','sources','media','notes'] as $table){try{$counts[$table]=(int)$pdo->query("SELECT count(*) FROM {$table}")->fetchColumn();}catch(Throwable){$counts[$table]=0;}}
-    $pdo->exec('CREATE TABLE IF NOT EXISTS backup_restore_tests (id INTEGER PRIMARY KEY AUTOINCREMENT, backup_name TEXT NOT NULL, integrity TEXT NOT NULL, tested_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)');
-    $pdo->exec('CREATE TABLE IF NOT EXISTS database_comparison_reports (id INTEGER PRIMARY KEY AUTOINCREMENT, source_name TEXT NOT NULL, summary_json TEXT NOT NULL DEFAULT \'{}\', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)');
-    $lastTest=$pdo->query('SELECT backup_name,integrity,tested_at FROM backup_restore_tests ORDER BY id DESC LIMIT 1')->fetch()?:null;
-    $comparisons=$pdo->query('SELECT source_name,summary_json,created_at FROM database_comparison_reports ORDER BY id DESC LIMIT 8')->fetchAll();
+    // 🔒 une lecture ne crée rien : ces deux tables naissent au premier test de sauvegarde, à la première comparaison (POST)
+    $lastTest=db_table_exists($pdo,'backup_restore_tests')?($pdo->query('SELECT backup_name,integrity,tested_at FROM backup_restore_tests ORDER BY id DESC LIMIT 1')->fetch()?:null):null;
+    $comparisons=db_table_exists($pdo,'database_comparison_reports')?$pdo->query('SELECT source_name,summary_json,created_at FROM database_comparison_reports ORDER BY id DESC LIMIT 8')->fetchAll():[];
     foreach($comparisons as &$comparison){$summary=json_decode((string)$comparison['summary_json'],true);$comparison['summary']=is_array($summary)?$summary:[];unset($comparison['summary_json']);}unset($comparison);
     $backups=backup_files(default_backup_dir());
     json_response(['database'=>['key'=>active_database_key(),'size'=>is_file(DB_PATH)?filesize(DB_PATH):0,'integrity'=>safety_integrity($pdo),'counts'=>$counts], 'media'=>['registered'=>count($media),'missing'=>$missing,'orphan_files'=>array_slice($orphans,0,120),'orphan_count'=>count($orphans)], 'backups'=>['files'=>array_slice($backups,0,20),'last_restore_test'=>$lastTest], 'comparisons'=>$comparisons]);
@@ -9792,8 +9798,9 @@ function investigation_detail(PDO $pdo,int $id): never
     // les tables créées à la demande d'abord, avant toute lecture : une lecture laissée ouverte garde une image figée de la base (WAL) ; si une
     // autre requête crée la table entre-temps, « CREATE TABLE IF NOT EXISTS » ne la voit pas, veut écrire sur cette image périmée et
     // échoue tout de suite en « database is locked » (SQLITE_BUSY_SNAPSHOT, sans attendre busy_timeout)
-    ensure_investigation_item_persons($pdo);
-    require_once __DIR__.'/lib/connexions.php';cx_schema($pdo);
+    // 🔒 une lecture ne crée rien : sans ses tables (aucune personne ni pièce encore reliée à une piste), rien à lire ; elles naissent au premier enregistrement
+    $hasIip=db_table_exists($pdo,'investigation_item_persons');
+    require_once __DIR__.'/lib/connexions.php';
     $stmt=$pdo->prepare("SELECT i.*,trim(replace(replace(COALESCE(p.first_name,'')||' '||COALESCE(p.middle_name,'')||' '||COALESCE(p.last_name,''),'  ',' '),'  ',' ')) AS person_name FROM investigations i JOIN persons p ON p.id=i.person_id WHERE i.id=?");$stmt->execute([$id]);$investigation=$stmt->fetch();$stmt->closeCursor(); /* une ligne lue : la lecture se ferme (sinon elle reste ouverte jusqu'à la fin) */if(!$investigation)json_response(['error'=>'Enquête introuvable'],404);
     $items=$pdo->prepare("SELECT ii.*,ade.city_name AS archive_digest_city,ade.city_alias AS archive_digest_alias,ade.archive_reference AS archive_digest_reference,ade.year_text AS archive_digest_year,ade.record_type AS archive_digest_record_type,p.name AS archive_digest_place_name
         FROM investigation_items ii
@@ -9809,9 +9816,11 @@ function investigation_detail(PDO $pdo,int $id): never
             WHERE iiad.investigation_item_id=? ORDER BY ade.year_text COLLATE NOCASE,ade.id");
         $archiveDigests->execute([(int)$itemRow['id']]);
         $itemRow['archive_digests']=$archiveDigests->fetchAll();
-        ensure_investigation_item_persons($pdo);
+        $itemPersonRows=[];
+        if($hasIip){
         $itemPersons=$pdo->prepare("SELECT p.id,trim(replace(replace(COALESCE(p.first_name,'')||' '||COALESCE(p.middle_name,'')||' '||COALESCE(p.last_name,''),'  ',' '),'  ',' ')) AS name FROM investigation_item_persons iip JOIN persons p ON p.id=iip.person_id WHERE iip.investigation_item_id=? ORDER BY iip.position,iip.id");
         $itemPersons->execute([(int)$itemRow['id']]);$itemPersonRows=$itemPersons->fetchAll();
+        }
         $itemRow['linked_person_ids']=implode(',',array_column($itemPersonRows,'id'));
         $itemRow['linked_person_names']=implode('|',array_column($itemPersonRows,'name'));
         if(!empty($itemRow['linked_event_id'])){
@@ -11240,6 +11249,7 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'save_old_trade' => trade_save($pdo,$data),
             'save_periodical' => save_periodical($pdo,$data),
             'save_diagram' => save_diagram($pdo,$data),
+            'cartes_sep_write' => csep_write($pdo,$data), // 🗂 Cartes séparées : enregistrer les lignes changées, classeurs, répartition, modèles (lib/cartes_separees.php)
             'save_vector_doc' => save_vector_doc($pdo,$data),
             'save_workbook' => save_workbook($pdo,$data), // 🧾 Tableur
             'rename_workbook' => rename_workbook($pdo,$data),

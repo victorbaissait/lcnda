@@ -28,7 +28,8 @@ const SO = require('../assets/js/app-sources-ouvertes-core.js');
 const appRoot = path.resolve(__dirname, '..');
 const GATE = 'porte-essai-inattendues-2b';
 let failed = 0, passed = 0;
-const t = async (name, fn) => { try { await fn(); passed++; console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n ', e && e.stack || e); } };
+const ONLY = process.env.I2B_ONLY || ''; // pour déboguer une seule épreuve (par défaut : toutes)
+const t = async (name, fn) => { if (ONLY && !name.includes(ONLY)) return; try { await fn(); passed++; console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n ', e && e.stack || e); } };
 const finish = () => { console.log(`\n${passed} réussi(s), ${failed} échec(s)`); if (failed) process.exit(1); console.log('Tout est bon.'); process.exit(0); };
 
 /* ───────── des airs fabriqués ici : [midi|null, secondes] ───────── */
@@ -283,11 +284,12 @@ echo 'ok';`);
                     try {
                         await go(p, 'etiquettes-archives');
                         const txt = await p.textContent('.i2b-page'); assert.match(txt, /Boîte A/); assert.match(txt, /Classeur bleu/);
-                        const svg = await p.$eval('.i2b-sheet', el => el.innerHTML); assert.match(svg, /Livret de famille de Paul/); assert.match(svg, /Montre de gousset/); assert.match(svg, /Paul LACOMBE/); assert.ok(!/Jeanne MAZAUD/.test(svg), 'pas de vivant');
+                        const svg = await p.$eval('.i2b-sheet', el => el.innerHTML), said = svg.match(/<text[^>]*>[^<]*<\/text>/g)?.join(' ') || svg.slice(0, 300); assert.ok(/Livret de famille de Paul/.test(svg), said); assert.match(svg, /Montre de gousset/); assert.match(svg, /Paul LACOMBE/); assert.ok(!/Jeanne MAZAUD/.test(svg), 'pas de vivant');
                         await p.check('input[name=mode][value=texte]'); await p.check('input[name=fmt][value=dos]');
                         assert.match(await p.$eval('.i2b-sheet', el => el.innerHTML), /viewBox="0 0 210 297"/);
-                        await p.evaluate(() => { history.replaceState(null, '', '#tresors/etiquettes-archives?boite=Bo%C3%AEte%20A'); window.LCNDA_EXT.tresors.open('etiquettes-archives', false); });
-                        await p.waitForSelector('[data-i2b-box]', {timeout: 20000}); assert.match(await p.textContent('[data-i2b-box]'), /Livret de famille de Paul/);
+                        // comme un code QR lu au téléphone : l’adresse de la boîte ouverte telle quelle
+                        await p.goto(base + '#tresors/etiquettes-archives?boite=Bo%C3%AEte%20A', {waitUntil: 'domcontentloaded', timeout: 180000});
+                        await p.waitForSelector('[data-i2b-box]', {timeout: 120000}); assert.match(await p.textContent('[data-i2b-box]'), /Livret de famille de Paul/);
                     } finally { await ctx.close(); }
                 });
                 await t('🎼 air fredonné de bout en bout : un son → les notes et la partition → une note corrigée → gardé (MusicXML, MIDI prêts)', async () => {

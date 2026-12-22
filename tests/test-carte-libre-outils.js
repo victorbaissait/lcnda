@@ -144,7 +144,12 @@ const sandbox = async () => {
         await assert.rejects(O.readFile('rien.json', enc('{"a": 1}')), /GeoJSON/);
         const big = new Uint8Array(61 * 1048576); await assert.rejects(O.readFile('gros.csv', big), /trop gros/i);
         const props = O.parseGeoJSON(JSON.stringify({type: 'Feature', geometry: {type: 'Point', coordinates: [1, 45]}, properties: Object.fromEntries([...Array(80)].map((_, i) => [`c${i}`, 'x'.repeat(900)]).concat([['_zone', 'pirate']]))})).fc.features[0].properties;
-        assert.ok(Object.keys(props).length <= 40); assert.ok(Object.values(props).every(v => String(v).length <= 400)); assert.equal(props._zone, undefined, 'les champs « _ » restent à l’app');
+        assert.ok(Object.keys(props).length <= 40); assert.ok(Object.values(props).every(v => String(v).length === 900), 'un texte de 900 signes reste entier'); assert.equal(props._zone, undefined, 'les champs « _ » restent à l’app');
+        const long = n => enc(JSON.stringify({type: 'FeatureCollection', features: [{type: 'Feature', geometry: {type: 'Point', coordinates: [1, 45]}, properties: {name: 'MAZAUD', note: 'x'.repeat(n)}}]}));
+        const [r1] = await O.readFile('n.geojson', long(20000)), [r2] = await O.readFile('n.geojson', long(20001)); assert.equal(r1.fc.features[0].properties.note.length, 20000); assert.ok(!r1.lost?.length); assert.equal(r2.fc.features[0].properties.note.length, 20000); assert.match(r2.lost.join(), /1 texte\(s\) de plus de .* coupé/, 'coupé : dit');
+        const [k] = await O.readFile('n.kml', enc(`<kml><Placemark><name>MAZAUD</name><description>${'y'.repeat(5000)}</description><Point><coordinates>1,45</coordinates></Point></Placemark></kml>`)); assert.equal(k.fc.features[0].properties.description.length, 5000, 'description KML entière');
+        const tb = O.parseTable([['nom', 'lat', 'lon', 'note'], ['LACOMBE', '45', '1', 'z'.repeat(20005)]]); assert.equal(tb.cut, 1); assert.match((await O.tableToFC(tb, O.guessCols(tb.head))).lost.join(), /coupé/);
+        const lourd = O.fitBudget({type: 'FeatureCollection', features: [...Array(20)].map((_, i) => ({type: 'Feature', geometry: {type: 'Point', coordinates: [1, 45]}, properties: {name: 'L' + i, note: 'x'.repeat(9000)}}))}, 50000); assert.equal(lourd.shortened, 20); assert.equal(lourd.dropped, 0, 'on raccourcit les textes avant de laisser des lignes');
     });
     await t('plusieurs fichiers d’un coup : un calque chacun (nom, couleur, source affichée), « réunir » si mêmes colonnes, poids borné', async () => {
         const rs = await readAll([['lieux.geojson', GEOJSON], ['balade.gpx', GPX], ['eglises.kml', KML]]);

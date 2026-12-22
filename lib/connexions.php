@@ -366,6 +366,7 @@ function cx_item_links(PDO $pdo, int $itemId): array
 /** toutes les pièces des pistes d'une enquête, rangées par piste (pour investigation_detail) */
 function cx_investigation_links(PDO $pdo, int $investigationId): array
 {
+    if (!db_table_exists($pdo, 'investigation_item_links')) { return []; } // 🔒 une lecture ne crée rien (aucune pièce encore reliée)
     cx_schema($pdo);
     $s = $pdo->prepare('SELECT l.* FROM investigation_item_links l JOIN investigation_items ii ON ii.id=l.investigation_item_id WHERE ii.investigation_id=? ORDER BY l.id'); $s->execute([$investigationId]);
     $out = [];

@@ -21,6 +21,7 @@ function act_transcriptions_ensure(PDO $pdo): void
 {
     static $done = false;
     if ($done) { return; }
+    if (db_read_request_shadow($pdo, ['act_transcriptions', 'act_transcription_versions', 'act_transcription_deleted'], __FUNCTION__)) { return; } // 🔒 une lecture (GET) ne crée rien : tables temporaires vides
     $pdo->exec("CREATE TABLE IF NOT EXISTS act_transcriptions (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL DEFAULT '', kind TEXT NOT NULL DEFAULT 'apreciser',
         media_id INTEGER, date_text TEXT NOT NULL DEFAULT '', place TEXT NOT NULL DEFAULT '', source TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '',
         data_json TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
@@ -327,6 +328,7 @@ function act_transcriptions_page(PDO $pdo, array $q): array
 /** les transcriptions d'actes faites sur une image (pour la visionneuse) */
 function act_transcriptions_for_media(PDO $pdo, int $mediaId): array
 {
+    if (!db_tables_exist($pdo, ['act_transcriptions', 'act_transcription_versions', 'act_transcription_deleted'])) { return []; } // 🔒 une lecture ne crée rien : sans ses tables, rien à lire (créées au premier enregistrement)
     act_transcriptions_ensure($pdo);
     $s = $pdo->prepare('SELECT id, title, kind, date_text, place, source, body, data_json, updated_at, media_id FROM act_transcriptions WHERE media_id=? ORDER BY id LIMIT 20'); $s->execute([$mediaId]);
     $rows = $s->fetchAll();

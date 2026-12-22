@@ -62,8 +62,15 @@ function dna_person_ok(PDO $pdo, $id): ?int
     return $s->fetchColumn() ? $id : null;
 }
 
+/** 🔒 les tables ADN sont-elles là ? (une lecture ne les crée jamais : elles naissent au premier test noté, en POST) */
+function dna_ready(PDO $pdo, bool $plus = false): bool
+{
+    return db_tables_exist($pdo, $plus ? ['dna_kits', 'dna_matches', 'dna_segments', 'dna_groups', 'dna_phasing'] : ['dna_kits', 'dna_matches', 'dna_segments', 'dna_groups']);
+}
+
 function dna_all(PDO $pdo, array $q = []): array
 {
+    if (!dna_ready($pdo)) { return ['kits' => [], 'matches' => [], 'segments' => [], 'groups' => []]; } // 🔒 une lecture ne crée rien
     dna_ensure($pdo);
     $pid = safe_int($q['person_id'] ?? 0);
     $names = "trim(COALESCE(p.first_name,'')||' '||COALESCE(p.last_name,''))";
@@ -321,6 +328,7 @@ function delete_dna_group(PDO $pdo, array $d): array
 /** une personne supprimée (to=0) ou fusionnée : ses tests et correspondances suivent */
 function dna_links_person(PDO $pdo, int $from, int $to): void
 {
+    if (!dna_ready($pdo)) { return; } // aucun test ADN : rien à faire suivre (et rien à créer)
     dna_ensure($pdo);
     $pdo->prepare('UPDATE dna_kits SET person_id=? WHERE person_id=?')->execute([$to > 0 ? $to : null, $from]);
     $pdo->prepare('UPDATE dna_matches SET person_id=? WHERE person_id=?')->execute([$to > 0 ? $to : null, $from]);
@@ -367,6 +375,7 @@ function dna_lines(PDO $pdo, int $pid, int $depth = 10): array
  */
 function dna_tree_data(PDO $pdo, int $kitId, int $maxGen = 8): array
 {
+    if (!dna_ready($pdo)) { return ['root' => 0, 'ancestors' => [], 'linked' => []]; } // 🔒 une lecture ne crée rien
     dna_ensure($pdo);
     $maxGen = max(2, min(10, $maxGen));
     $s = $pdo->prepare('SELECT person_id FROM dna_kits WHERE id=?'); $s->execute([$kitId]); $root = (int) $s->fetchColumn();
@@ -491,8 +500,13 @@ function dna_phasing_clean(array $d): array
 
 function dna_plus_get(PDO $pdo, array $q): array
 {
-    dna_plus_ensure($pdo);
     $op = (string) ($q['op'] ?? '');
+    if (!dna_ready($pdo, true)) { // 🔒 une lecture ne crée rien
+        if ($op === 'phasing') { return ['projects' => []]; }
+        if ($op === 'follow_ups') { return ['items' => dna_follow_ups($pdo)]; }
+        throw new RuntimeException('Demande inconnue.');
+    }
+    dna_plus_ensure($pdo);
     if ($op === 'phasing') {
         return ['projects' => array_map(static fn($r) => ['id' => (int) $r['id'], 'name' => $r['name'], 'data' => json_decode((string) $r['data_json'], true) ?: ['siblings' => [], 'segments' => [], 'crossovers' => []], 'updated_at' => $r['updated_at']],
             $pdo->query('SELECT * FROM dna_phasing ORDER BY id')->fetchAll(PDO::FETCH_ASSOC))];

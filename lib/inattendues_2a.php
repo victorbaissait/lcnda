@@ -527,7 +527,7 @@ function i2a_bm_check(PDO $pdo, array $d): array
     }
     $ok = ($code >= 200 && $code < 400) || $code === 416 ? 1 : (in_array($code, [401, 403, 405, 429], true) ? 2 : 0);
     $pdo->prepare('UPDATE i2a_bookmarks SET status=?, ok=?, final_url=?, error=?, checked_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$code, $ok, $final, mb_substr($error, 0, 300), $id]);
-    return ['id' => $id, 'status' => $code, 'ok' => $ok, 'final_url' => $final, 'error' => $error];
+    return ['id' => $id, 'status' => $code, 'ok' => $ok, 'final_url' => $final, 'problem' => $error]; // (« problem », pas « error » : l'app lirait un échec)
 }
 
 /* ═════════ retirer / remettre (↶ Annuler) ═════════ */

@@ -57,9 +57,12 @@ const STALE_DAYS = 30;
 const INVITE_ALPHABET = 'ACDEFGHJKMNPQRTUVWXY34679'; // sans 0/O, 1/I/L, 2/Z, 5/S, 8/B
 const KINDS = ['lecture', 'terrain', 'sauvegarde'];  // 👁 lecture seule | 📱 téléphone de terrain (déposer seulement) | 🖥️ un autre ordinateur qui dépose sa sauvegarde chiffrée
 /** 🖥️ Les seules actions d'un ordinateur « sauvegarde » (/sauvegarde-recue.php?action=…, lib/inattendues3.php i3_rx_main), avec leur méthode. */
-const BACKUP_ACTIONS = { state: 'GET', put: 'POST', done: 'POST' };
-const BACKUP_MAX_BODY = 4 * 1024 * 1024 + 1024; // un morceau de 4 Mo (PHP vérifie aussi)
-const BACKUP_RATE = { n: 120, ms: 60000 };      // 120 demandes par minute au plus
+// info : les copies gardées et la place · have : « lesquels as-tu déjà ? » · bundle : des petits fichiers chiffrés d'un coup ·
+// part : un morceau d'un gros fichier chiffré · copy : la copie (la liste des blocs) · get : une tranche d'un bloc, pour revenir à une copie
+const BACKUP_ACTIONS = { info: 'GET', have: 'POST', bundle: 'POST', part: 'POST', copy: 'POST', get: 'GET' };
+const BACKUP_MAX_BODY = 4 * 1024 * 1024 + 1024; // un envoi de 4 Mo au plus (PHP vérifie aussi)
+const BACKUP_BODY = { have: 256 * 1024, bundle: BACKUP_MAX_BODY, part: BACKUP_MAX_BODY, copy: 4 * 1024 * 1024 };
+const BACKUP_RATE = { n: 240, ms: 60000 };      // 240 demandes par minute au plus (les petites photos partent par paquets de 4 Mo)
 /** 📱 Les seules actions qu'un téléphone de terrain peut demander à PHP (/terrain.php?action=…), avec leur méthode. Liste blanche. */
 const TERRAIN_ACTIONS = { state: 'GET', list: 'GET', unlock: 'POST', lock: 'POST', deposit: 'POST', undo: 'POST' };
 const TERRAIN_FILES = ['terrain.js', 'terrain.css', 'i18n.js'];
@@ -552,7 +555,7 @@ class LanGate extends EventEmitter {
         this._forward(req, res, dev, peer, u, `/terrain.php?${q.toString()}`, (status) => { if (action === 'deposit' && status === 200) this.emit('terrain-deposit', { id: dev.id, name: dev.name }); }, inspect);
     }
     /**
-     * 🖥️ Un autre ordinateur qui dépose sa sauvegarde (déjà chiffrée chez lui) : /sauvegarde-recue.php et ses trois actions, rien d'autre.
+     * 🖥️ Un autre ordinateur qui dépose sa sauvegarde (déjà chiffrée chez lui) : /sauvegarde-recue.php et ses six actions, rien d'autre.
      * Jamais une page web (aucune origine acceptée : ce n'est pas un navigateur), un corps borné, un débit limité.
      */
     _backup(req, res, dev, peer, u, method) {
@@ -570,17 +573,29 @@ class LanGate extends EventEmitter {
             if (req.headers['transfer-encoding'] !== undefined) { refuse(411, 'length'); return; }
             const len = Number(req.headers['content-length']);
             if (req.headers['content-length'] === undefined || !Number.isFinite(len) || len < 0) { refuse(411, 'length'); return; }
-            if (len > (action === 'put' ? BACKUP_MAX_BODY : 1024)) { this._send(res, 413, { error: 'size', lan_sauvegarde: true }, undefined, { Connection: 'close' }); req.socket.destroySoon?.(); return; }
+            if (len > (BACKUP_BODY[action] || 0)) { this._send(res, 413, { error: 'size', lan_sauvegarde: true }, undefined, { Connection: 'close' }); req.socket.destroySoon?.(); return; }
         }
-        // la demande transmise est refaite ici : l'action et ses quatre paramètres, bornés
+        // la demande transmise est refaite ici : l'action et ses paramètres, chacun vérifié et borné (rien d'autre ne passe)
         const q = new URLSearchParams({ action });
-        const name = String(u.searchParams.get('name') || '');
-        if (!/^lcnda-\d{8}-\d{6}-[a-f0-9]{4}\.zip$/.test(name)) { refuse(422, 'name'); return; }
-        q.set('name', name);
-        if (action === 'put') q.set('offset', String(Math.max(0, Math.floor(Number(u.searchParams.get('offset')) || 0))));
-        if (action === 'done') { q.set('sha', String(u.searchParams.get('sha') || '').replace(/[^a-f0-9]/g, '').slice(0, 64)); q.set('keep', String(Math.max(1, Math.min(30, Math.floor(Number(u.searchParams.get('keep')) || 5))))); }
+        const p = (k) => String(u.searchParams.get(k) ?? '');
+        const int = (k, max) => { const v = p(k); if (!/^\d{1,15}$/.test(v)) return null; const n = Number(v); return n <= max ? n : null; };
+        const hex = (k) => (/^[a-f0-9]{64}$/.test(p(k)) ? p(k) : null);
+        if (action === 'copy') {
+            if (!/^lcnda-\d{8}-\d{6}-[a-f0-9]{4}$/.test(p('name'))) { refuse(422, 'name'); return; }
+            q.set('name', p('name')); q.set('keep', String(Math.max(1, Math.min(30, int('keep', 30) || 5))));
+        }
+        if (action === 'part' || action === 'get') {
+            const id = hex('id'), offset = int('offset', 2 ** 37);
+            if (!id || offset === null) { refuse(422, 'param'); return; }
+            q.set('id', id); q.set('offset', String(offset));
+        }
+        if (action === 'part') {
+            const total = int('total', 2 ** 37), sha = hex('sha');
+            if (!total || !sha) { refuse(422, 'param'); return; }
+            q.set('total', String(total)); q.set('sha', sha); if (p('reset') === '1') q.set('reset', '1');
+        }
         this._seen(dev, peer);
-        this._forward(req, res, dev, peer, u, `/sauvegarde-recue.php?${q.toString()}`, (status) => { if (action === 'done' && status === 200) this.emit('backup-received', { id: dev.id, name: dev.name }); });
+        this._forward(req, res, dev, peer, u, `/sauvegarde-recue.php?${q.toString()}`, (status) => { if (action === 'copy' && status === 200) this.emit('backup-received', { id: dev.id, name: dev.name }); });
     }
     _seen(dev, peer) {
         const t = now(), prev = this.seen.get(dev.id);

@@ -356,10 +356,10 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
             assert.equal(last, 429); assert.ok(n <= 40, String(n)); assert.equal((await post(O, 'commenter', { kind: 'fiche', id: 1, text: 'moi, ça passe' })).status, 200);
         });
         await t('G5 la fiche, la venue et le fil demandés ensemble (après 20 s sans rien) : jamais « database is locked »', async () => {
-            for (let k = 0; k < 2; k++) {
+            for (let k = 0; k < 3; k++) {
                 await sleep(21000);
                 const all = await Promise.all([...Array(4)].flatMap(() => [get(N, 'person', '&id=1'), post(N, 'visite'), fil(N, 'fiche', 1), get(N, 'nouveautes')]));
-                assert.deepEqual(all.map(r => r.status), all.map(() => 200), JSON.stringify(all.filter(r => r.status !== 200)));
+                assert.deepEqual(all.map(r => r.status), all.map(() => 200), JSON.stringify(all.filter(r => r.status !== 200)) + fs.readFileSync(path.join(tmp, 'logs', 'php.log'), 'utf8').split('\n').filter(l => /LCNDA famille/.test(l)).join('\n'));
             }
         });
 
