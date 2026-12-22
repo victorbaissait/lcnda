@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1705 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1724 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -1042,6 +1042,34 @@ Onglet « ⚙️ Personnaliser » → « ▦ Petits multiples » → « Répéte
 
 Dès que les données ont des dates (années en catégories, frises, membres d’un groupe, planning…), un curseur ▶ apparaît sous l’aperçu : lecture, vitesse (lente, normale, rapide), boucle, « ⤢ Tout » pour revenir au dessin complet, et « 🎬 Vidéo » (WebM ou MP4, selon le navigateur). L’échelle ne bouge pas pendant la lecture. Avec « Réduire les animations » (Réglages → Accessibilité), la lecture avance d’une étape par seconde, sans glisser. Pour le montrer aussi là où le diagramme est posé : « ⚙️ Personnaliser » → « ▶ Lecture dans le temps ».
 
+### Comment voir mon arbre (papillon, en H, sablier, descendance) ou le mur de briques se construire en vidéo ?
+
+Ouvre un de ces diagrammes et appuie sur ▶ sous l’aperçu : il se construit génération après génération, et chaque case arrive tout de suite à sa place définitive. Le mur de briques se pose rangée par rangée ; les ancêtres inconnus restent en creux. « ⚙️ Personnaliser » → « 🎬 Se construit » règle la durée. « ⤓ Exporter » en fait une vidéo ou un GIF, sans les personnes vivantes ni les fiches confidentielles, et « 🎞 Animer » l’emmène dans le Studio d’animation. L’arbre en éventail et l’arbre 3D s’animent déjà dans le Studio.
+
+### Comment voir avancer toutes les vies ensemble, ou une seule vie cerne par cerne ?
+
+Sur un diagramme de Lexis, ▶ fait avancer toutes les vies en même temps : chacune est un trait qui monte avec l’âge, un rond blanc marque les vivants de l’année, et les guerres passent au moment où elles ont lieu. Seules les personnes dont le décès est connu sont comptées « en vie ». Sur les cernes d’arbre, un anneau se pose par année, avec l’âge ; les années marquantes se colorent en passant.
+
+### Comment voir s’enrouler la spirale du temps, la spirale des températures ou les bandes du climat ?
+
+Appuie sur ▶ sous l’aperçu : les spirales s’enroulent jusqu’à la date lue, et les bandes du climat se posent une par année. L’échelle et les couleurs sont calculées sur toutes les années : elles ne changent pas pendant la lecture. « De » et « À » limitent la période. S’il n’y a pas assez de dates, l’app le dit, avec le nombre de lignes datées.
+
+### Comment animer une constellation de famille ou un graphique en cascade ?
+
+Appuie sur ▶ sous l’aperçu. Dans la constellation, les étoiles s’allument dans l’ordre des naissances, puis les lignes se tracent ; les personnes sans année de naissance arrivent à la fin, et leur nombre est écrit. Dans la cascade, chaque hausse ou baisse se pose à son tour et le total des marches déjà posées s’affiche en grand.
+
+### Comment faire rouler les trains d’un graphique de Marey ou d’un plan de métro ?
+
+Appuie sur ▶ sous l’aperçu : l’heure défile et les trains roulent. Sur le plan, les trains suivent les heures (8 h 30) ou les années écrites dans la colonne des dates, s’il y en a au moins deux par ligne ; sinon ils avancent tous à la même allure, sans horaire. Entre deux gares ou deux arrêts datés, la place du train est calculée, et c’est écrit dans la vidéo.
+
+### Comment faire tourner le cube espace-temps tout seul ?
+
+Appuie sur ▶ sous l’aperçu : le cube se remplit année après année en tournant doucement, et s’arrête à l’angle que tu as choisi. Réglages → « Pendant l’animation, le cube » : un quart de tour, un demi-tour, un tour complet, ou ne tourne pas. Entre deux dates connues, la place est calculée en ligne droite : c’est écrit en bas.
+
+### Comment voir défiler la journée d’un ancêtre, le soleil sur l’année ou les lunes ?
+
+Appuie sur ▶ sous l’aperçu. Sur l’horloge de 24 heures, l’aiguille avance de minuit à minuit, le ciel change de couleur et l’activité du moment s’écrit au centre. Sur le soleil de l’année, un trait avance jour après jour avec la durée du jour. Sur le calendrier des lunes, chaque nuit s’allume avec sa phase.
+
 ### Comment ajouter une moyenne, une médiane ou un objectif sur un graphique ?
 
 Onglet « ⚙️ Personnaliser » → « 📏 Lignes de repère et axes » (colonnes, barres, empilés, courbes, aires) : ＋ Moyenne, ＋ Médiane (calculées toutes seules, sur toutes les séries ou une seule), ＋ Objectif, ＋ Valeur. Au même endroit : « Échelle logarithmique » pour de très grands écarts, et « Deuxième axe (à droite) » pour dessiner une série avec sa propre échelle.
@@ -1121,6 +1149,50 @@ Oui, sauf la retouche en image. Dans l’affiche, chaque diagramme est un cadre 
 ### Diagrammes : comment faire un calendrier cosmique de la famille, la courbe des joies et des peines, l’âge à la perte des parents, le destin selon le rang de naissance, les destins d’une génération, les noms d’une femme, les institutions d’une vie, l’échelle des qualités, un portrait-robot de la lignée ou le fil improbable ?
 
 Graphiques → Mes diagrammes → ＋ Nouveau. 🌌 Calendrier cosmique de la famille (groupe « Frises ») : toute l’histoire connue ramenée à une année, du 1er janvier (le plus ancien moment) au 31 décembre à minuit (aujourd’hui) ; le réglage « Une vie en 24 heures » montre une seule vie sur un cadran. 🎢 Courbe des joies et des peines (« Frises ») : une courbe qui monte avec les mariages et les naissances, descend avec les deuils ; les poids devinés sont marqués « estimé ». 🕯 Âge à la perte des parents (« Couples et familles ») : à quel âge les enfants ont perdu leur père ou leur mère, et la part d’orphelins avant 10 et 20 ans, siècle par siècle. 👶 Le destin selon le rang de naissance (« Couples et familles ») : aînés, cadets et benjamins mariés, morts jeunes, restés au pays ou partis. 🚶 Destins d’une génération (« Couples et familles ») : les personnes nées dans une décennie, en flux vers ce qu’elles sont devenues. 💍 Les noms d’une femme (« Frises ») : son nom de naissance, « épouse X », « veuve X », pour chercher sous le bon nom. 🏥 Les institutions d’une vie (« Frises ») : école, caserne, hôpital, hospice… en pointillé « probable » quand seule une note en parle. 🎖 L’échelle des qualités (« Généalogie ») : sieur, laboureur, journalier… génération par génération, avec un niveau estimé que tu peux corriger. 🧍 Portrait-robot de la lignée (« Généalogie ») : cheveux, yeux et taille des registres matricules et des passeports, jamais de photo ni de visage. 🎲 Le fil improbable (« Généalogie ») : dans chaque fratrie de ta lignée, la part qui a eu des enfants, et l’estimation de ta « chance d’être là ». Pour chacun, « Partir des données » remplit le tableau depuis ta base, sans les vivants ni les fiches confidentielles ; l’onglet Données reste modifiable, et « 📐 Améliorer dans l’atelier de mise en page » ouvre le dessin pour le retoucher.
+
+### Comment faire un diagramme qui bouge avec les années (course de barres, colonnes, courbes, anneau, bulles, carte) ?
+
+Graphiques → Mes diagrammes → « ＋ Nouveau diagramme », groupe « Évolution » : 🏁 course de barres, colonnes qui se dépassent, courbes qui avancent ensemble, anneau et aires, bulles qui voyagent, carte et classement ensemble. Appuie sur ▶ sous le dessin. Tous les onglets habituels restent là (Données, Réglages, Personnaliser…). Une course de barres ou des bulles faites avant ne changent pas : le bouton « ✨ Passer à la nouvelle course », dans « 📊 Partir des données », garde tes chiffres et se défait avec ↶.
+
+### Comment mettre plusieurs données dans une même course, ou un dessin par donnée ?
+
+Dans « 📊 Partir des données » : « ＋ Ajouter une donnée ». Tu peux mêler ton arbre, les listes de l’app, une question écrite, un tableau collé ou un CSV, un classeur du Tableur et un diagramme déjà fait, jusqu’à 24 données. ⚙️ règle chacune à part (qui, période, critères, date), × la retire. « Tout dans la même course » les mélange ; « Un dessin par donnée » en montre quatre au plus, côte à côte ou l’un sous l’autre, avec une seule horloge. Les personnes vivantes et confidentielles ne sont jamais comptées.
+
+### Comment mettre en mouvement un diagramme que j’ai déjà fait ?
+
+Ouvre-le, puis « 🎞 Mettre en mouvement » en haut de l’éditeur. L’app choisit la course qui va le mieux et l’ouvre à part : ton diagramme de départ n’est pas changé. Il faut des années dans ses chiffres (par année, décennie, siècle, une frise…). S’il compte des noms de ton arbre sans année, l’app refait le compte par années. Si aucune date n’existe, elle te le dit et t’explique quoi faire.
+
+### Course : comment comparer des chiffres très différents (%, pour 100 habitants, base 100, total, moyenne) ?
+
+Dans « 📊 Partir des données », partie « Compter » : le nombre, la part en %, pour 100 habitants, base 100 au départ, le total qui s’ajoute, ou la moyenne sur plusieurs années. Pour « 100 habitants », ouvre ⚙️ sur la donnée et dis sa population : un nombre fixe, ou une autre donnée de la course. L’unité et le calcul sont toujours écrits sous le dessin et dans la vidéo.
+
+### Course : quelle date est utilisée pour une liste, et que se passe-t-il quand des années manquent ?
+
+Avec ⚙️ sur une liste, « La date utilisée » montre les dates trouvées, avec leurs années : la date de la liste, la construction, l’ouverture, la fermeture… Tu peux aussi montrer combien existent chaque année, jusqu’à la fermeture. Si la liste n’a pas de date, l’app le dit. Quand des années manquent : avancer en douceur, garder la dernière valeur, ou laisser vide. Les valeurs calculées sont signalées sous le dessin et dans la vidéo, avec ≈ aux années manquantes.
+
+### Comment changer la forme des barres d’un diagramme (rondes, biseautées, flèches, à pastille, images répétées) ?
+
+« ⚙️ Personnaliser » → « 📊 Barres et parts » → « Forme des barres ». Cela marche pour les colonnes et les barres ordinaires comme pour les courses de barres et de colonnes. Avec « Petites images répétées », choisis un pictogramme, une image de l’app ou un fichier. « Espace entre les groupes » règle l’épaisseur. Pour une course, la couleur et l’image de chaque nom se choisissent dans « 📊 Partir des données » → « ⚙️ Réglages avancés ».
+
+### Comment régler la vidéo d’évolution : le rythme, la carte du numéro 1, l’année et les bulles ?
+
+Graphiques → Mes diagrammes → une course (⏩ barres, 🫧 bulles, courbes, colonnes, anneau, carte) → onglet « 🎢 Mouvement ». Le rythme : la durée, un départ et une arrivée en douceur, l’arrêt sur la dernière image. Le numéro 1 : une carte avec son nom, son chiffre et depuis combien d’années il est en tête. L’année : en compteur, en cadran ou en frise. Les bulles : « Proposer les dépassements » en prépare quand un nom passe en tête ; tu relis et tu coches celles que tu gardes. « ⚙️ Réglages avancés » : ralentir certaines années, l’entrée et la sortie des noms. Un ancien diagramme ne change pas tant que tu n’as pas choisi « ✨ Passer à la nouvelle course » (↶ pour revenir).
+
+### Comment placer à la souris le titre, l’année ou une bulle d’une course, en large, en carré et en vertical ?
+
+Dans l’onglet « 🎢 Mouvement », choisis la forme (16:9, carré, 9:16), puis glisse sur l’aperçu le titre, l’année, la carte du premier, les images ou une bulle. Au clavier : Tab, puis les flèches (⇧ pour aller plus vite). Chaque forme garde ses places : la version verticale pour le téléphone ne dérange pas la version large. « ↺ Remettre à leur place » annule tout pour la forme en cours.
+
+### Comment faire une vidéo, un GIF ou des images d’une course, avec un fond transparent ?
+
+« ⤓ Exporter » (ou 🎬 sous l’aperçu) : vidéo MP4 (lue partout), vidéo WebM, GIF animé, ou une image PNG par année dans un .zip. Le fond transparent existe pour le WebM, le GIF et les images, pas pour le MP4. Tout se fabrique dans l’app, sans rien installer ni envoyer ; garde la fenêtre ouverte pendant ce temps. Les personnes vivantes et les fiches confidentielles n’y sont ni nommées ni comptées, et la source reste écrite en bas.
+
+### Comment envoyer une course vers les autres outils de l’app ?
+
+Onglet « 🎢 Mouvement » → « 📤 Envoyer vers… ». Là où ça peut bouger (Studio d’animation, montage, diaporama), c’est le film ; ailleurs (mise en page, livre, affiche, dessin…), c’est l’image de l’année affichée. Vers le Studio d’animation et ton site, un diagramme enregistré reste lié : si tes données changent, il suit quand tu le rafraîchis. « 📐 Améliorer dans l’atelier de mise en page » ouvre directement l’atelier.
+
+### Peut-on mettre sur mon site une course que les visiteurs font avancer eux-mêmes ?
+
+Oui. Dans « 🌐 Mon site web », ajoute le diagramme : une course y devient une page à manipuler, avec lecture, pause, un curseur des années et les chiffres au survol (ou au doigt, ou au clavier). « 🖱 Page à manipuler » dans « ⤓ Exporter » donne la même chose en un seul fichier .html, qui marche sans Internet. Une personne vivante n’y paraît jamais : si son nom reste dans un texte, la course n’est pas publiée et l’app le dit.
 
 ### Comment créer mon propre graphique à partir de données externes (Wikipédia, tableur, image) ?
 
@@ -3681,6 +3753,10 @@ Listes → Dépouillements (onglet « Plan ») ou la fiche d’un village : les 
 ### Comment préparer une sortie sur le terrain ?
 
 Listes → Circuits sur le terrain : les étapes (mairies, cimetières, archives), la logistique et la technique de chacune. Listes → Planificateur de visite d’archives pour les cotes à consulter.
+
+### Comment mettre une parcelle sur la fiche d’une personne ?
+
+Sur sa fiche : « ＋ Ajouter un bloc » → « 🗺 Propriétaire de… (cadastre) ». La commune est proposée d’avance (où la personne a habité, sinon où elle est née) : écris le numéro, « AB 185 » ou « 185 » tout seul. La parcelle s’affiche avec sa forme et sa surface ; si plusieurs portent ce numéro, choisis la bonne dans la liste. Puis « ✓ La mettre ». Tu peux aussi cliquer sur la carte, ou prendre une parcelle de ta liste. Depuis la Carte : « ▦ Parcelles », clique sur la parcelle, « 👤 La relier à… », choisis la personne (Sosa 1 vient en premier), son rôle et les dates. « ↶ Annuler » défait la liaison. Pour voir une ligne « ＋ Ajouter une parcelle » sur les fiches qui n’en ont pas : Réglages → Fiches personnes et animaux → Sections des fiches → Options (éteint au départ). La recherche en ligne marche pour les communes de France. Un invité ne voit ni ces boutons, ni le nom d’un propriétaire vivant ou confidentiel.
 
 ### Comment noter une parcelle du cadastre (une terre, un pré, la maison des ancêtres) ?
 

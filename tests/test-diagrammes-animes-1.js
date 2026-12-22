@@ -1,0 +1,229 @@
+'use strict';
+process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '1';
+/**
+ * 📅 Diagrammes animés 1 à 10 (assets/js/heritage-diagram-anime-temps.js, lib/diagram_anime_temps.php ; maquette docs/design/diagrammes-animes.html)
+ *     node tests/test-diagrammes-animes-1.js     (captures : SHOTS=dossier ; sans navigateur : NO_BROWSER=1 ; port : PORT_ANIME1=21061)
+ *  1. Bac à sable : sans année demandée, le SVG des 12 sortes est identique à celui d'avant ; chaque image se calcule seule, à la même taille, sans NaN ;
+ *     places stables (mots, points, rectangles, lieux, axes) ; valeurs exactes aux dates connues, « calculées » entre deux ; trop peu de données : dit avec
+ *     le nombre ; vivants et confidentiels jamais comptés ; textes piégés ; le film continu ; le remplissage depuis la base.
+ *  2. PHP (petite base : un vivant, une fiche confidentielle) : diagram_epoques ne compte ni ne nomme personne de caché, même avec vivants=1.
+ *  3. Navigateur (sinon sauté) : l'éditeur, ▶, le curseur, 📅 Époque par époque, l'exemple et ↶, « Depuis l'app », 390 px, sombre, aucune erreur.
+ */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const net = require('node:net');
+const path = require('node:path');
+const vm = require('node:vm');
+const { spawn, spawnSync } = require('node:child_process');
+
+const appRoot = path.resolve(__dirname, '..');
+let failed = 0, passed = 0;
+const t = async (name, fn) => { try { await fn(); passed++; console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n ', e && e.stack || e); } };
+const src = f => fs.readFileSync(path.join(appRoot, f), 'utf8');
+const J = x => JSON.parse(JSON.stringify(x));
+const BAD = /Dessin impossible|NaN|undefined|Infinity/;
+const FILES = ['heritage-diagrams-render.js', 'heritage-diagram-genea.js', 'heritage-diagram-chiffres.js', 'heritage-diagram-more.js', 'heritage-diagram-famille.js', 'heritage-diagram-perso.js', 'heritage-diagram-anime-construit.js'];
+const box = more => { const sb = { window: {}, console, setTimeout, clearTimeout, performance, Intl, MutationObserver: class { observe() {} }, CSS: { escape: s => s }, fetch: () => new Promise(() => {}), document: { documentElement: {}, querySelectorAll: () => [], addEventListener() {}, createElement: () => ({}) } };
+    sb.window.LCNDA_APP = { state: { bootstrap: { startPersonId: 1 } } }; vm.createContext(sb); for (const f of [...FILES, ...more]) vm.runInContext(src('assets/js/' + f), sb, { filename: f }); return sb.window.LCNDA_EXT; };
+const old = box([]), ext = box(['heritage-diagram-anime-temps.js']), R = ext.diagramRender, P = ext.diagramPerso, A = ext.animeTemps;
+const KINDS = ['bump', 'radar', 'treemap', 'wordcloud', 'parliament', 'violin', 'histogram', 'boxplot', 'chord', 'network', 'monthrose', 'fasurvie'];
+const plain = s => s.replace(/dgs\d+/g, '');
+const sample = (k, E = ext) => ({ kind: k, ...J(E.diagramRender.KINDS[k].sample()) });
+const demo = k => { const x = J(A.example(k)); return { kind: k, o: { title: x.title, epo: x.epo || {} }, rows: x.rows, ...(x.dated ? { dated: x.dated } : {}), ...(x.series ? { series: x.series } : {}) }; };
+const at = (s, y, W) => plain(R.svg(P.timeInfo(s).at(y), W));
+const size = v => (v.match(/viewBox="([^"]*)"/) || [])[1];
+const cap = v => (v.match(/<g class="dga-cap"><text[^>]*>([^<]*)/) || [])[1];
+
+async function sandbox() {
+    await t('sans année demandée : le SVG de chaque sorte est identique à celui d’avant (exemple, vide, 390 et 900 px)', () => {
+        KINDS.forEach(k => { assert.ok(R.KINDS[k].time, k); [900, 390].forEach(W => assert.equal(plain(R.svg(sample(k), W)), plain(old.diagramRender.svg(sample(k, old), W)), `${k} ${W}`));
+            const d = demo(k); assert.equal(plain(R.svg(d)), plain(old.diagramRender.svg(J(d))), k + ' avec des années : le dessin fixe les ignore');
+            assert.equal(plain(R.svg({ kind: k })), plain(old.diagramRender.svg({ kind: k })), k + ' vide'); });
+    });
+    await t('chaque sorte a son film : curseur, images à la même taille, titre et phrase, sans erreur (900 et 390 px)', () => {
+        KINDS.forEach(k => { const s = demo(k), T = P.timeInfo(s); assert.ok(T && T.to > T.from && T.years.length > 2, k); [900, 390].forEach(W => { const sizes = new Set();
+            for (let i = 0; i <= 12; i++) { const v = at(s, T.from + (T.to - T.from) * i / 12, W); assert.doesNotMatch(v, BAD, `${k} ${W} ${i}`); assert.ok(cap(v), k + ' : la phrase de l’image'); sizes.add(size(v)); }
+            assert.equal(sizes.size, 1, `${k} ${W} : ${[...sizes].join(' / ')}`); }); });
+    });
+    await t('une image se calcule seule : dans l’ordre, à l’envers ou dans un bac à sable neuf, le même dessin', () => {
+        const other = box(['heritage-diagram-anime-temps.js']);
+        KINDS.forEach(k => { const s = demo(k), T = P.timeInfo(s), ys = [.1, .37, .5, .83].map(f => T.from + (T.to - T.from) * f), a = ys.map(y => at(s, y)), b = [...ys].reverse().map(y => at(s, y)).reverse(); assert.deepEqual(a, b, k);
+            assert.equal(plain(other.diagramRender.svg(other.diagramPerso.timeInfo(J(s)).at(ys[2]))), a[2], k + ' : bac à sable neuf'); assert.ok(new Set(a).size > 1, k + ' : ça bouge'); });
+    });
+    await t('le film continu (barre ▶, vidéo, envoi) : le même que celui de l’équipe des constructions', () => {
+        KINDS.forEach(k => { const F = ext.animeConstruit.film(demo(k)); assert.ok(F && F.dur > 0 && F.hold > 0, k); assert.equal(F.secOf(F.yearAt(F.dur / 2)).toFixed(3), (F.dur / 2).toFixed(3)); const r = F.rec(1); assert.ok(r.years.length >= 24 && r.per >= 60); assert.doesNotMatch(F.svg(F.yearAt(F.dur / 3)), BAD, k); assert.match(F.label(F.from + 1), /^\d{4}$/); });
+        assert.equal(ext.animeConstruit.film(sample('radar')), null, 'sans dates : pas de film'); assert.equal(ext.animeConstruit.film({ kind: 'columns' }), null);
+    });
+    await t('« De / À » bornent la lecture', () => { const s = demo('treemap'); s.o.time = { from: 1750, to: 1850 }; const T = P.timeInfo(s); assert.deepEqual([T.from, T.to], [1750, 1850]); assert.deepEqual(J(T.full), [1700, 1900]); });
+    await t('époques reconnues : 1850s, 1850–1860, XIXe s., 19th c., 19. Jh., XVIII w. ; les autres noms, non', () => {
+        const p = s => J(A.period(s)); assert.equal(p('1850s').t, 1850); assert.equal(p('1850–1860').t, 1855); assert.equal(p('de 1850 à 1860').t, 1855); assert.deepEqual([p('XIXe s.').a, p('XIXe s.').b, p('19th c.').t, p('19. Jh.').t, p('XVIII w.').t], [1801, 1900, 1850, 1850, 1750]);
+        ['Hommes', 'Paternelle', '', 'Louis', 'Marie', 'Vitré', 'Classe'].forEach(s => assert.equal(A.period(s), null, s)); assert.equal(A.periods(['1850s', '1850s']), null);
+    });
+    await t('1. classement : à la fin, les mêmes lignes que le dessin fixe ; au milieu, elles s’arrêtent à l’année et le nom suit au bout', () => {
+        const s = demo('bump'), T = P.timeInfo(s), d = v => [...v.matchAll(/<path[^>]* d="(M[^"]*)" fill="none"/g)].map(m => m[1]); assert.deepEqual(d(at(s, T.to)), d(plain(R.svg(s))));
+        const v = at(s, 1865), heads = [...v.matchAll(/class="dga-head"[^>]*><circle cx="([\d.]+)"/g)].map(m => +m[1]); assert.equal(heads.length, 5); assert.equal(new Set(heads.map(x => x.toFixed(0))).size, 1, 'tous à la même année'); assert.ok(d(v).every((p, i) => p.length < d(at(s, T.to))[i].length)); assert.match(v, /Entre 1860s et 1870s : valeurs calculées/);
+        // des colonnes de 25 ans, mal rangées : dit pourquoi
+        assert.match(A.prep({ kind: 'bump', o: {}, series: [{ name: '1900' }, { name: '1850' }], rows: [{ label: 'a', s0: 1, s1: 2 }, { label: 'b', s0: 2, s1: 1 }] }).why, /dans l’ordre/);
+    });
+    await t('2. radar : échelle fixe, valeurs exactes aux dates connues, calculées entre deux (et c’est écrit)', () => {
+        const s = demo('radar'), rings = v => [...v.matchAll(/<polygon points="([^"]*)" fill="none" stroke="currentColor"/g)].map(m => m[1]).join(';'); assert.equal(rings(at(s, 1700)), rings(at(s, 1873)));
+        assert.match(at(s, 1725), /valeurs calculées/); assert.match(at(s, 1725), /calculées, pas relevées/); assert.doesNotMatch(cap(at(s, 1750)), /calculées/); const f = v => v.match(/fill-opacity="\.22"/g).length; assert.equal(f(at(s, 1700)), 1); assert.ok(at(s, 1800).includes('stroke-dasharray="4 3"'), 'la trace des époques passées');
+        s.o.epo = { ghost: false }; assert.ok(!at(s, 1800).includes('stroke-dasharray="4 3"'));
+        // des séries nommées par siècle suffisent
+        const c = { kind: 'radar', o: {}, series: [{ name: 'XVIIIe s.' }, { name: 'XIXe s.' }], rows: ['a', 'b', 'c'].map((label, i) => ({ label, s0: i + 1, s1: 6 - i })) }; assert.deepEqual([P.timeInfo(c).from, P.timeInfo(c).to], [1750, 1850]);
+        // l'ancienne lecture des lignes « 1700 », « 1710 »… reste
+        const y = { kind: 'radar', o: {}, series: [{ name: 'a' }], rows: [1700, 1710, 1720, 1730].map((label, i) => ({ label: String(label), s0: i + 1 })) }; assert.deepEqual(J(P.timeInfo(y).years), J(old.diagramPerso.timeInfo(y).years));
+    });
+    await t('3. rectangles : l’ordre des rangées ne change jamais, les surfaces suivent les valeurs', () => {
+        const s = demo('treemap'), rects = v => [...v.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" fill="[^"]*"><title>([^:]*) : ([\d,]+) %/g)].map(m => ({ x: +m[1], y: +m[2], a: (+m[3] + 2) * (+m[4] + 2), n: m[5], p: +m[6].replace(',', '.') }));
+        const all = [1700, 1760, 1800, 1850, 1900].map(y => rects(at(s, y))); all.forEach(l => { const S = l.reduce((a, r) => a + r.a, 0); l.forEach(r => assert.ok(Math.abs(r.a / S * 100 - r.p) < .4, `${r.n} ${r.a / S * 100} ${r.p}`)); });
+        assert.equal(all[0].find(r => r.n === 'Laboureur').p, 43.8); assert.deepEqual(all[2].map(r => r.n), all[4].map(r => r.n), 'même ordre'); assert.ok(!all[0].some(r => r.n === 'Ouvrier'), 'absent en 1700');
+    });
+    await t('4. mots : chacun garde son centre ; sa taille suit ; absent, il s’efface', () => {
+        const s = demo('wordcloud'), W = v => new Map([...v.matchAll(/translate\(([\d.-]+) ([\d.-]+)\) scale\(([\d.]+)\)"><title>([^:]*) :/g)].map(m => [m[4], { p: m[1] + ' ' + m[2], k: +m[3] }])); const a = W(at(s, 1700)), b = W(at(s, 1875)); a.forEach((x, w) => { if (b.has(w)) assert.equal(x.p, b.get(w).p, w); });
+        assert.equal(a.get('Jean').k, 1); assert.ok(b.get('Jean').k < .8); assert.ok(!a.has('Eugène') && b.has('Eugène')); assert.ok(!W(at(s, 1900)).has('Perrine'));
+    });
+    await t('5. assemblée : sièges exacts à chaque élection, immobiles entre deux, puis un par un ; l’élection affichée est la bonne', () => {
+        const s = demo('parliament'), C = v => { const o = {}; [...v.matchAll(/<circle [^>]*fill="([^"]*)"/g)].forEach(m => { o[m[1]] = (o[m[1]] || 0) + 1; }); return o; }, pos = v => [...v.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)"/g)].map(m => m[1] + ' ' + m[2]).join();
+        assert.deepEqual(C(at(s, 1884)), { '#1f4e9c': 14, '#e0a500': 6, '#d2691e': 3 }); assert.deepEqual(C(at(s, 1892)), { '#1f4e9c': 9, '#e0a500': 7, '#d2691e': 6, '#c22f3d': 1 }); assert.deepEqual(C(at(s, 1885.5)), C(at(s, 1884)));
+        assert.equal(pos(at(s, 1884)), pos(at(s, 1900)), 'mêmes places'); const m = C(at(s, 1887.6)); assert.equal(Object.values(m).reduce((a, b) => a + b), 23); assert.match(cap(at(s, 1887.6)), /1888 : les sièges changent/); assert.match(cap(at(s, 1886)), /1884 : 23 sièges/);
+        s.dated.push({ year: 1904, name: 'Radicaux', seats: '27' }); assert.match(at(s, 1904), /27 sièges/); assert.match(A.prep(s).E.length + '', /6/); assert.match(at(s, 1904), /nombre de sièges change/);
+        assert.match(A.prep(sample('parliament')).why, /années trouvées : 0/);
+    });
+    await t('6. répartitions : de vrais nombres dans la fenêtre, axes fixes, la bosse glisse', () => {
+        for (const k of ['violin', 'histogram', 'boxplot']) { const s = demo(k), n = s.rows.filter(r => +r.year >= 1775 && +r.year < 1825).length; assert.equal(cap(at(s, 1800)), `Entre 1775 et 1824 : ${n} données`, k);
+            const axis = v => [...v.matchAll(/<line x1="[^"]*" (?:y1|x2)="[^"]*"[^>]*stroke-opacity="\.1[^>]*>/g)].map(m => m[0]).join(); assert.equal(axis(at(s, 1720)), axis(at(s, 1880)), k + ' : axe fixe'); }
+        const med = y => +at(demo('boxplot'), y).match(/font-weight="600"[^>]*>([\d,]+)<\/text>/)[1].replace(',', '.'); assert.ok(med(1880) > med(1720) + 5, `${med(1720)} → ${med(1880)}`);
+        const c = sample('violin'), T = P.timeInfo(c); assert.equal(A.prep(c).mode, 'mid'); const v = at(c, T.from + 20); assert.match(v, /valeurs calculées/); assert.ok(v.includes('>calculé<')); assert.doesNotMatch(v, /n = /);
+        const g = demo('violin'); g.rows.forEach((r, i) => { r.group = i % 2 ? 'Hommes' : 'Femmes'; }); const w = at(g, 1800); assert.ok(w.includes('>Hommes<') && w.includes('>Femmes<'), 'un violon par sexe'); g.rows = g.rows.filter(r => r.group === 'Femmes' || +r.year < 1780); assert.doesNotMatch(at(g, 1880), BAD); assert.match(at(g, 1880), /<g opacity="0">/, 'un groupe vide garde sa place, caché');
+        const e = demo('histogram'); e.o.epo = { mode: 'cum' }; assert.equal(cap(at(e, A.prep(e).to)), 'De 1700 à 1899 : 320 données');
+    });
+    await t('7. accord : huit lieux au plus, chacun garde sa place, les rubans s’épaississent', () => {
+        const s = demo('chord'), arcs = v => [...v.matchAll(/<path d="([^"]*)" fill="[^"]*" fill-opacity="[^"]*" data-dmo-arc/g)].map(m => m[1]).join(); assert.equal(arcs(at(s, 1700)), arcs(at(s, 1880))); const rib = v => (v.match(/data-dmo-ribbon/g) || []).length; assert.equal(rib(at(s, 1700)), 5); assert.equal(rib(at(s, 1900)), 8); assert.ok(at(s, 1700).includes('Valombre ↔ Le Bourg : 4 mariages') || at(s, 1700).includes('Le Bourg ↔ Valombre : 4 mariages'));
+        const many = { kind: 'chord', o: { top: 30 }, rows: [], dated: Array.from({ length: 60 }, (_, i) => ({ year: 1700 + i, from: 'V' + (i % 20), to: 'V' + ((i * 7 + 1) % 20), value: 1 })) }; const v = at(many, 1720); assert.equal((v.match(/data-dmo-arc/g) || []).length, 9, 'huit et « Autres »');
+    });
+    await t('8. réseau : les points ne sautent pas, un lien naît à sa date, un lien sans date reste pâle et compté', () => {
+        const s = demo('network'); s.rows.push({ a: 'Jean MAZAUD', b: 'Zoé LACOMBE', kind: 'voisin', year: '' }); const pos = v => new Map([...v.matchAll(/<g data-n="(\d+)"[^>]*transform="translate\(([^)]*)\)/g)].map(m => [m[1], m[2]])), a = pos(at(s, 1800)), b = pos(at(s, 1841)); assert.ok(a.size < b.size); a.forEach((p, i) => assert.equal(p, b.get(i)));
+        const L = v => (v.match(/<line data-e=/g) || []).length; assert.equal(L(at(s, 1791)), 5, 'quatre datés, un sans date'); assert.match(cap(at(s, 1791)), /1791 — liens : 4/); assert.equal(L(at(s, 1841)), 15); assert.match(at(s, 1841), /liens sans date : 1/); assert.ok(!at(s, 1800).includes('data-gn-net'), 'les points ne se tirent pas pendant le film');
+    });
+    await t('9. rose des mois : même échelle toute la période ; mois en lettres, abrégés ou en chiffres', () => {
+        const s = demo('monthrose'), r = v => [...v.matchAll(/<circle [^>]*fill="none" stroke="currentColor"/g)].map(m => m[0]).join(); assert.equal(r(at(s, 1700)), r(at(s, 1900))); s.dated.forEach((x, i) => { x.month = ['1', 'févr.', 'Mars', '4', 'mai', 'juin', '07', 'août', 'sept', 'oct.', '11', 'décembre'][i % 12]; }); assert.equal(A.prep(s).n, 60); assert.doesNotMatch(at(s, 1760), BAD);
+    });
+    await t('10. survie : une courbe qui se soulève, la trace grise des époques passées, les vivants laissés de côté', () => {
+        const s = demo('fasurvie'), d = v => v.match(/<path d="([^"]*)"[^>]*data-dfa-curve/)[1]; assert.notEqual(d(at(s, 1720)), d(at(s, 1880))); assert.ok((at(s, 1880).match(/stroke="#8a8a8a"/g) || []).length >= 3); s.rows.push({ group: 'x', age: '40', dead: '0', year: '1880' }); assert.match(at(s, 1870), /encore en vie ne sont pas comptées/);
+        assert.equal(A.prep(sample('fasurvie')).mode, 'mid', 'les siècles de l’exemple suffisent');
+    });
+    await t('trop peu de données, pas de dates : dit simplement, avec le nombre', () => {
+        assert.match(A.prep(sample('treemap')).why, /avec une année : 0/); assert.match(A.prep(sample('histogram')).why, /avec une année : 0/); assert.equal(P.timeInfo(sample('histogram')), null);
+        const s = demo('violin'); s.rows = s.rows.slice(0, 12); s.o.epo = { win: 10, min: 30 }; assert.match(A.prep(s).why, /Trop peu de données par époque : \d+ au plus pour 10 ans, il en faut 30/);
+        const h = demo('histogram'); h.rows = h.rows.filter(r => +r.year < 1740 || +r.year > 1840); const v = at(h, 1790); assert.match(cap(v), /: 0 données \(trop peu pour conclure\)/); assert.doesNotMatch(v, BAD);
+    });
+    await t('vivants et confidentiels (priv) : ni comptés ni nommés dans aucune image', () => {
+        const s = demo('violin'); const n = cap(at(s, 1800)); s.rows.push(...Array.from({ length: 50 }, () => ({ group: 'Hommes et femmes', value: '30', year: 1800, priv: '1' }))); assert.equal(cap(at(s, 1800)), n);
+        const g = demo('network'); g.rows.push({ a: 'Secret NOMCACHE', b: 'Jean MAZAUD', year: 1800, priv: '1' }); assert.doesNotMatch(at(g, 1841), /NOMCACHE/); const w = demo('wordcloud'); w.dated.push({ year: 1800, word: 'Cache', value: 99, priv: '1' }); assert.doesNotMatch(at(w, 1800), /Cache/);
+    });
+    await t('textes et couleurs piégés : échappés dans chaque image', () => {
+        const TRAP = '<img src=x onerror="window.__xss=1">\'"&'; KINDS.forEach(k => { const s = J(demo(k)); [s.rows, s.dated, s.series].forEach(l => (l || []).forEach((r, i) => Object.keys(r).forEach(c => { if (['label', 'word', 'name', 'group', 'a', 'from', 'serie', 'kind'].includes(c) && !(k === 'bump' && l === s.series)) r[c] = TRAP + (c === 'group' ? '' : r[c]); if (c === 'color') r[c] = 'red" onload="x'; }))); const T = P.timeInfo(s); if (!T) return; [T.from, (T.from + T.to) / 2, T.to].forEach(y => { const v = at(s, y); assert.doesNotMatch(v, /<img|onerror="|onload="/, k); assert.doesNotMatch(v, BAD, k); }); });
+    });
+    await t('données absurdes : jamais d’erreur', () => {
+        KINDS.forEach(k => [{ kind: k, rows: [null, 'x', 4, {}], dated: [null, {}, { year: 'abc' }], series: null, o: null }, { kind: k, o: { epo: { mode: 'zz', win: -5, min: 'x' } }, dated: 'x', rows: [{ year: 1700, value: 1, age: 1, dead: 1, a: 'a', b: 'b' }, { year: 1800, value: 1e300, age: 2, dead: 1, a: 'a', b: 'c' }] }].forEach(s => { const T = P.timeInfo(s); if (T) assert.doesNotMatch(at(s, (T.from + T.to) / 2), /Dessin impossible|NaN/, k); assert.doesNotMatch(R.svg(s), /Dessin impossible/, k); }));
+    });
+    await t('ta note reste, les nôtres s’ajoutent ; la source reste en bas', () => { const s = demo('radar'); s.o.tx = { note: { text: 'Ma note à moi' } }; s.o.source = 'Registres'; const v = at(s, 1725); assert.ok(v.includes('Ma note à moi') && v.includes('pas relevées') && v.includes('Registres')); });
+    await t('6 000 personnes : une image en moins de 200 ms, le réseau de 300 liens posé une fois', () => {
+        const s = { kind: 'histogram', o: { epo: { mode: 'win' } }, rows: Array.from({ length: 6000 }, (_, i) => ({ label: '', value: i * 7 % 95, year: 1600 + i % 320 })) }, T = P.timeInfo(s); T.at(1700); const t0 = Date.now(); for (let i = 0; i < 10; i++) R.svg(T.at(1700 + i)); assert.ok((Date.now() - t0) / 10 < 200, `${(Date.now() - t0) / 10} ms`);
+        const g = { kind: 'network', o: {}, rows: Array.from({ length: 300 }, (_, i) => ({ a: 'P' + i % 90, b: 'P' + (i * 17 + 5) % 90, year: 1700 + i })) }, G = P.timeInfo(g); R.svg(G.at(1750)); const t1 = Date.now(); for (let i = 0; i < 5; i++) R.svg(G.at(1800 + i)); assert.ok((Date.now() - t1) / 5 < 200);
+    });
+    await t('depuis la base : chaque sorte se remplit et s’anime, la source dit que les vivants manquent', () => {
+        const yr = Array.from({ length: 200 }, (_, i) => 1700 + i), lab = yr.map((year, i) => ({ year, label: ['Jean', 'Marie', 'Louis', 'Rose', 'Autres'][i % 5], value: 2 })), R1 = {
+            occupations: lab, firstnames: lab, birthplaces: lab, ages_death: yr.map((year, i) => ({ year, value: i % 90, group: i % 2 ? 'Hommes' : 'Femmes' })), lives: yr.map((year, i) => ({ year, age: i % 90, group: 'Hommes' })), villages: yr.map((year, i) => ({ year, from: 'A' + i % 5, to: 'B' + i % 3, value: 1 })),
+            links: yr.map((year, i) => ({ year: i ? year : '', a: 'Jean MAZAUD ' + i % 20, b: 'Rose DURAND ' + i % 13, kind: 'témoin' })), Mariages: yr.map((year, i) => ({ year, month: i % 12 + 1, value: 1, serie: i % 3 ? 'Mariages' : 'Décès' })) };
+        Object.entries({ radar: 'occupations', treemap: 'birthplaces', wordcloud: 'firstnames', bump: 'firstnames', violin: 'ages_death', histogram: 'ages_death', boxplot: 'ages_death', chord: 'villages', network: 'links', monthrose: 'Mariages', fasurvie: 'lives' }).forEach(([k, w]) => { const s = A.fill(sample(k), w, { rows: J(R1[w]), capped: 1926 }, 'Titre'); const D = A.prep(s); assert.equal(D.why, undefined, k + ' ' + D.why); assert.doesNotMatch(at(s, (D.from + D.to) / 2), BAD, k); assert.doesNotMatch(R.svg(s), BAD, k); assert.match(s.o.source, /sans les personnes vivantes/); });
+        const v = A.fill(sample('violin'), 'ages_death', { rows: J(R1.ages_death) }, 'T'); assert.match(cap(at(v, 1800)), /^Personnes nées entre 1775 et 1824 : 50$/);
+    });
+    await t('⚙️ Personnaliser → 📅 : réglages en clair, avantage et inconvénient ; rien en ligne, aucun on…=', () => {
+        KINDS.forEach(k => { const h = A.html(demo(k)); assert.match(h, /data-epo-ok/, k); assert.doesNotMatch(h, / on\w+=|style=/); assert.doesNotMatch(h, /undefined|NaN/); assert.match(A.html({ kind: k, o: {}, rows: [] }), /data-epo-stop[\s\S]*data-epo-ex/, k); }); assert.match(A.html(demo('violin')), /✓ .* · ✗ /);
+        const f = src('assets/js/heritage-diagram-anime-temps.js'); assert.doesNotMatch(f, /https?:\/\/|\beval\(|\bconfirm\(|\bprompt\(|\balert\(|fiche n°|➕/); assert.doesNotMatch(f, /Personne #/);
+    });
+    await t('branché : index.php (après les sortes), la route, les tableaux « Année », les traductions et la FAQ', () => {
+        const i = src('index.php'); assert.ok(i.indexOf('heritage-diagram-anime-temps.js?v=') > i.indexOf('heritage-diagram-perso.js?v=')); assert.match(src('api.php'), /'diagram_epoques' =>/); assert.ok(R.KINDS.radar.grids.some(g => g.key === 'dated')); assert.ok(R.KINDS.violin.grids[0].cols.some(c => c.k === 'year')); assert.ok(!R.KINDS.arcs.grids[0].cols.some(c => c.k === 'year'), 'les arcs ne changent pas');
+        const tsv = src('assets/i18n/src/anime-temps.tsv'); for (const l of tsv.trim().split('\n')) assert.equal(l.split('¦').length, 8, l.slice(0, 60)); const f = src('assets/js/heritage-diagram-anime-temps.js'), keys = new Set(tsv.split('\n').map(l => l.split(' ¦ ')[0].trim())), miss = [...f.matchAll(/i18n\('((?:[^'\\]|\\.)*)'/g)].map(m => m[1]).filter(s => !keys.has(s)); const other = spawnSync('grep', ['-rhoF', '-f', '-', path.join(appRoot, 'assets/i18n/src')], { input: miss.map(s => s + ' ¦').join('\n') || '\u0001', encoding: 'utf8' }).stdout; assert.deepEqual(miss.filter(s => !other.includes(s + ' ¦')), []);
+        for (const l of ['en', 'es', 'de', 'it', 'pt', 'pl', 'nl']) assert.ok(fs.existsSync(path.join(appRoot, `assets/i18n/faq/src/${l}/anime-temps.tsv`)), l);
+    });
+}
+
+/* ═════ 2 et 3. La base, puis le navigateur ═════ */
+async function serverPart() {
+    let php = null, phpArgs = []; try { const Q = require('../electron/php-server'); php = Q.findPhp([Q.devBundledPhp()]); phpArgs = Q.phpRuntimeArgs(php); } catch (_) {}
+    if (!php) { console.log('— PHP absent : base et navigateur sautés'); return; }
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-anime1-')), dir = path.join(tmp, 'data'); fs.mkdirSync(path.join(dir, 'media'), { recursive: true });
+    const env = { ...process.env, GENEALOGY_DATA_DIR: dir, GENEALOGY_MEDIA_DIR: path.join(dir, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4' };
+    // 200 couples de 1700 à 1899 ; un couple vivant (Zéphirin VIVANTNOM, né en 1990 à Vivantville) et une fiche confidentielle (Ursule SECRETNOM, née en 1800 à Secretville)
+    const seed = spawnSync(php, [...phpArgs, '-r', String.raw`
+require 'lib/paths.php';
+$p = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p = null;
+require 'lib/bootstrap.php'; $pdo = db();
+$t = fn($tag) => (int) $pdo->query("SELECT id FROM event_types WHERE gedcom_tag='$tag' LIMIT 1")->fetchColumn();
+$pl = []; foreach (['Valombre', 'Le Bourg', 'La Forge', 'Vivantville', 'Secretville'] as $n) { $pdo->prepare('INSERT INTO places(name) VALUES(?)')->execute([$n]); $pl[] = (int) $pdo->lastInsertId(); }
+$ins = $pdo->prepare('INSERT INTO persons(first_name,last_name,gender,living_status,is_private,occupation) VALUES(?,?,?,?,?,?)');
+$ev = $pdo->prepare('INSERT INTO events(scope,person_id,family_id,event_type_id,date_text,sort_date,year,place_id,cause) VALUES(?,?,?,?,?,?,?,?,?)');
+$fam = $pdo->prepare('INSERT INTO families(partner1_id,partner2_id) VALUES(?,?)'); $wit = $pdo->prepare('INSERT INTO event_witnesses(event_id,person_id,note) VALUES(?,?,?)');
+$S = ['MAZAUD', 'LACOMBE', 'DURAND', 'VALOMBRE']; $H = ['Jean', 'Pierre', 'Louis']; $F = ['Marie', 'Anne', 'Rose']; $O = ['Laboureur', 'Tisserand', 'Meunier'];
+$one = function ($fn, $ln, $g, $by, $age, $place, $live, $priv, $occ) use ($ins, $ev, $pdo, $t, $pl) { $ins->execute([$fn, $ln, $g, $live ? 'living' : 'deceased', $priv, $occ]); $id = (int) $pdo->lastInsertId(); $d = sprintf('%d-%02d-10', $by, 1 + $by % 12);
+  $ev->execute(['person', $id, null, $t('BIRT'), $d, $d, $by, $pl[$place], null]); if (!$live) { $x = sprintf('%d-%02d-12', $by + $age, 1 + ($by + 5) % 12); $ev->execute(['person', $id, null, $t('DEAT'), $x, $x, $by + $age, $pl[$place], $by % 2 ? 'fièvre' : 'vieillesse']); } return $id; };
+$wed = function ($a, $b, $y, $w, $place) use ($fam, $ev, $wit, $pdo, $t, $pl) { $fam->execute([$a, $b]); $f = (int) $pdo->lastInsertId(); $d = sprintf('%d-11-20', $y); $ev->execute(['family', null, $f, $t('MARR'), $d, $d, $y, $pl[$place], null]); $e = (int) $pdo->lastInsertId(); if ($w) { $wit->execute([$e, $w, 'témoin']); } };
+$prev = 0; for ($i = 0; $i < 200; $i++) { $y = 1700 + $i; $a = $one($H[$i % 3], $S[$i % 4], 'male', $y, 30 + $i % 50, $i % 3, false, 0, $O[$i % 3]); $b = $one($F[$i % 3], $S[($i + 1) % 4], 'female', $y + 2, 40 + $i % 40, ($i + $i % 2) % 3, false, 0, ''); $wed($a, $b, $y + 25, $prev, $i % 3); $prev = $a; }
+$z = $one('Zéphirin', 'VIVANTNOM', 'male', 1990, 0, 3, true, 0, 'Astronaute'); $u = $one('Ursule', 'SECRETNOM', 'female', 1800, 61, 4, false, 1, 'Espionne'); $wed($z, $b, 2015, $u, 3); $wed($a, $u, 1825, $z, 4);
+echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
+    if (seed.status !== 0 || !String(seed.stdout).includes('ok')) throw new Error(seed.stderr || seed.stdout);
+    const port = Number(process.env.PORT_ANIME1) || 21061, base = `http://127.0.0.1:${port}/`;
+    await new Promise((res, rej) => { const s = net.createServer(); s.once('error', rej); s.listen(port, '127.0.0.1', () => s.close(res)); }).catch(() => { throw new Error(`le port ${port} est pris (PORT_ANIME1=…)`); });
+    const proc = spawn(php, [...phpArgs, '-S', `127.0.0.1:${port}`, '-t', appRoot, path.join(appRoot, 'router.php')], { cwd: appRoot, env, stdio: 'ignore' });
+    const SECRET = /VIVANTNOM|Zéphirin|Vivantville|SECRETNOM|Ursule|Secretville|Astronaute|Espionne/i;
+    const get = async (q, code = 200) => { const r = await fetch(base + 'api.php?action=' + q); assert.equal(r.status, code, q); return r.json(); };
+    let browser = null;
+    try {
+        for (let i = 0; i < 150; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); break; } catch (_) { await new Promise(r => setTimeout(r, 100)); } }
+        await t('PHP : chaque donnée a son année ; ni vivant ni fiche confidentielle, comptés ou nommés, même avec vivants=1', async () => {
+            const N = { ages_death: 400, lives: 400, ages_marriage: 400, firstnames: 400, surnames: 400, birthplaces: 400, causes: 400, occupations: 200, villages: 200 };
+            for (const w of [...Object.keys(N), 'months', 'links']) for (const q of ['', '&vivants=1']) { const r = await get(`diagram_epoques&what=${w}${q}`); assert.ok(r.rows.length, w); assert.doesNotMatch(JSON.stringify(r), SECRET, w); if (N[w]) assert.equal(r.total, N[w], w); if (w !== 'links') assert.ok(r.rows.every(x => Number.isInteger(x.year)), w); }
+            assert.equal((await get('diagram_epoques&what=months')).total, 1000, '400 naissances, 400 décès, 200 mariages'); const l = await get('diagram_epoques&what=links'); assert.ok(l.rows.every(x => x.kind === 'témoin' && x.a !== x.b)); assert.equal(new Set(l.rows.map(x => x.a)).size, 199, 'les homonymes sont distingués');
+        });
+        await t('PHP : le sexe, la période, le nombre de noms et « Autres » ; une demande inconnue est refusée ; rien d’écrit', async () => {
+            assert.equal((await get('diagram_epoques&what=lives&gender=male')).total, 200); assert.equal((await get('diagram_epoques&what=lives&gender=male&dg_from=1750&dg_to=1799')).total, 50); const r = await get('diagram_epoques&what=firstnames&top=3'); assert.equal(new Set(r.rows.map(x => x.label)).size, 4); assert.ok(r.rows.some(x => x.label === 'Autres')); assert.ok(!(await get('diagram_epoques&what=firstnames&top=3&others=0')).rows.some(x => x.label === 'Autres'));
+            await get('diagram_epoques&what=../../etc', 422); await get('diagram_epoques&what=lives&gender=x', 422); assert.equal((await get('diagram_epoques&what=lives')).capped, new Date().getFullYear() - 100);
+        });
+        await t('PHP : les anciens boutons (âges, survie) donnent aussi l’année, vide pour une personne cachée', async () => {
+            const a = await get('diagram_numbers&what=ages_death'); assert.equal(a.items.filter(x => x.year === '').length, 1, 'la fiche confidentielle'); const s = await get('diagram_famille&what=survival&by=century&scope=all'); assert.equal(s.rows.filter(x => x.year === '').length, 2, 'la confidentielle et le vivant');
+        });
+        if (process.env.NO_BROWSER) { console.log('— NO_BROWSER : navigateur sauté'); return; }
+        let chromium = null; try { ({ chromium } = require('/opt/node22/lib/node_modules/playwright')); } catch (_) { try { ({ chromium } = require('playwright')); } catch (_) {} }
+        if (!chromium) { console.log('— Playwright absent : navigateur sauté'); return; }
+        browser = await chromium.launch();
+        for (const [label, opts, dark] of [['1440 px', { viewport: { width: 1440, height: 900 } }, false], ['390 px sombre, mouvements réduits', { viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce' }, true]]) {
+            const ctx = await browser.newContext(opts), p = await ctx.newPage(), errors = [], off = [], D = '.h-dg-dlg', V = `${D} [data-dg-preview]`; p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource|ERR_|net::/.test(m.text())) errors.push(m.text()); });
+            await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => { off.push(r.request().url()); return r.abort(); }); await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.bootstrap && window.LCNDA_EXT?.animeTemps && window.LCNDA_EXT?.diagramsInternals && window.LCNDA_EXT?.openDiagramEditor, null, { timeout: 60000 }); if (dark) await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+            const open = (kind, spec) => p.evaluate(([k, s]) => { document.querySelectorAll('dialog[open]').forEach(d => d.remove()); const x = s ? { ...s, kind: k } : { kind: k, ...window.LCNDA_EXT.diagramRender.KINDS[k].sample() }; return window.LCNDA_EXT.openDiagramEditor(null, x); }, [kind, spec || null]).then(() => p.waitForSelector(`${V} svg`, { timeout: 30000 }));
+            const shot = async n => { if (process.env.SHOTS) { fs.mkdirSync(process.env.SHOTS, { recursive: true }); await p.screenshot({ path: path.join(process.env.SHOTS, `${n}-${dark ? 390 : 1440}.png`) }); } };
+            await t(`navigateur : l’éditeur de chaque sorte a sa barre ▶, le curseur change l’image, « Tout » rend le dessin fixe (${label})`, async () => {
+                for (const k of dark ? ['violin', 'parliament', 'chord'] : KINDS) { await open(k, demo(k)); await p.waitForSelector(`${D} .h-dgp-play`, { timeout: 15000 }); const r = await p.evaluate(([v, d]) => { const b = document.querySelector(d + ' .h-dgp-play'), box = document.querySelector(v), i = b.querySelector('input[type=range]'), svg = () => box.querySelector('svg').innerHTML, one = svg(); i.value = String(Number(i.max) / 2); i.dispatchEvent(new Event('input', { bubbles: true })); const mid = svg(); b.querySelector('[data-dgp-all]').click(); return { moved: mid !== one, cap: /dga-cap/.test(mid), back: !/dga-cap/.test(box.innerHTML), year: b.querySelector('output').textContent, wide: document.documentElement.scrollWidth <= innerWidth + 1, anim: !!b.querySelector('[data-dgp-anim]') }; }, [V, D]); assert.ok(r.moved && r.cap && r.back && r.wide && r.anim, `${k} ${JSON.stringify(r)}`); await shot(k); }
+            });
+            await t(`navigateur : ▶ lit, ⏸ arrête (${label})`, async () => { await open('treemap', demo('treemap')); await p.waitForSelector(`${D} .h-dgp-play`); await p.click(`${D} [data-dgp-p]`); await p.waitForFunction(v => /dga-cap/.test(document.querySelector(v)?.innerHTML || ''), V, { timeout: 15000 }); const a = await p.$eval(V, e => e.querySelector('svg').innerHTML); await p.waitForFunction(([v, x]) => document.querySelector(v).querySelector('svg').innerHTML !== x, [V, a], { timeout: 15000 }); await p.click(`${D} [data-dgp-p]`); assert.equal(await p.$eval(`${D} [data-dgp-p]`, e => e.textContent), '▶'); });
+            await t(`navigateur : ⚙️ 📅 Époque par époque — pourquoi, l’exemple, ↶, les réglages (${label})`, async () => {
+                await open('treemap'); await p.click(`${D} [data-dg-tab="perso"]`); const S = `${D} [data-dgp-xsec="epoques"]`; await p.waitForSelector(S); await p.$eval(S, e => { e.open = true; }); assert.match(await p.$eval(S, e => e.textContent), /avec une année : 0/); await p.click(`${S} [data-epo-ex]`); await p.waitForSelector(`${S} [data-epo-ok]`); await p.waitForSelector(`${D} .h-dgp-play`); await shot('epoques'); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+                await p.$eval(`${S} [data-epo="mode"][value="cum"]`, e => { e.checked = true; e.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForFunction(s => document.querySelector(s + ' [data-epo="mode"][value="cum"]')?.checked, S); const u = p.locator('button', { hasText: /Annuler/ }).last(); if (await u.isVisible()) { await u.click(); await p.waitForSelector(`${S} [data-epo-stop]`, { timeout: 10000 }); }
+            });
+            await t(`navigateur : « Depuis l’app » → époque par époque : la base s’anime, sans vivant ni fiche confidentielle (${label})`, async () => {
+                for (const k of dark ? ['fasurvie'] : ['fasurvie', 'wordcloud', 'network', 'bump']) { await open(k); await p.click(`${D} [data-dg-tab="app"]`); const B = `${D} [data-epo-app]`; await p.waitForSelector(B, { state: 'attached', timeout: 15000 }); await p.$eval(B, e => { e.open = true; }); await p.$eval(`${B} [data-epo-go]`, e => e.click()); await p.waitForFunction(([v, d]) => /sans les personnes vivantes/.test(document.querySelector(v)?.textContent.replace(/\s+/g, ' ') || '') && document.querySelector(d + ' .h-dgp-play'), [V, D], { timeout: 20000 }); assert.doesNotMatch(await p.$eval(D, e => e.innerHTML), SECRET, k); await shot('app-' + k); }
+            });
+            await t(`navigateur : aucune erreur JavaScript, rien demandé à Internet pour ces diagrammes (${label})`, () => { assert.deepEqual(errors, []); assert.deepEqual(off.filter(u => !/tile|openstreetmap|geopf/.test(u)), []); });
+            await ctx.close();
+        }
+    } finally { await browser?.close().catch(() => {}); proc.kill(); fs.rmSync(tmp, { recursive: true, force: true }); }
+}
+
+(async () => {
+    await sandbox();
+    try { await serverPart(); } catch (e) { failed++; console.error('✗ base ou navigateur\n ', e && e.stack || e); }
+    console.log(failed ? `\n${failed} échec(s), ${passed} réussite(s)` : `\nTout est bon : ${passed} vérifications`); process.exit(failed ? 1 : 0);
+})();

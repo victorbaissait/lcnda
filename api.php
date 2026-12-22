@@ -1047,6 +1047,7 @@ try {
         'diagram_lot17' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_lot17.php'; json_response(diagram_lot17_data($pdo, $_GET)); })(), // 📊 lot 17 : vivants et fiches confidentielles, sources (UpSet), contradictions, visages, tailles des conscrits, successions (lib/diagram_lot17.php) ; lot 17 ter : dates, maisonnées, terres, dots, carrières, familles recomposées, météo des naissances (lib/diagram_lot17ter.php)
         'diagram_nouveaux2' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_nouveaux2.php'; json_response(diagram_nouveaux2_data($pdo, $_GET)); })(), // 📊 impasses, types de sources par génération, progression, correspondances ADN, infographie d'une vie (lib/diagram_nouveaux2.php)
         'diagram_tableau' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_tableau.php'; json_response(diagram_tableau_data($pdo, $_GET)); })(), // 📊 cercle en alvéoles, spirale au jour/à l'heure, classement strié, forme et chute, affiche de données (lib/diagram_tableau.php) — lecture seule
+        'diagram_epoques' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_anime_temps.php'; json_response(diagram_epoques($pdo, $_GET)); })(), // 📅 diagrammes animés 1 à 10 : la base année par année, jamais un vivant ni une fiche confidentielle (lib/diagram_anime_temps.php)
         'diagram_app_count' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_appcount.php'; json_response(diagram_app_count($pdo, $_GET)); })(), // 📊 « Depuis l'app → Graphique » : compter dans ma base, avec les options communes (lib/diagram_appcount.php, lib/diagram_options.php)
         'person_names' => json_response(person_names($pdo)),
         'picker_search' => json_response(picker_search($pdo, $_GET)),
@@ -11285,6 +11286,8 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'delete_cadastre_parcel' => delete_cadastre_parcel($pdo,$data),
             'restore_cadastre_parcel' => restore_cadastre_parcel($pdo,$data),
             'cadastre_link' => cadastre_link($pdo,$data),
+            'cadastre_attach' => cadastre_attach($pdo,$data), // 👤 une parcelle et une personne en un geste, et son « ↶ Annuler »
+            'cadastre_detach' => cadastre_detach($pdo,$data),
             'save_succession' => save_succession($pdo,$data), // 🏠 Héritages et successions (lib/successions.php)
             'delete_succession' => delete_succession($pdo,$data),
             'restore_succession' => restore_succession($pdo,$data),

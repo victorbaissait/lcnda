@@ -1,0 +1,148 @@
+'use strict';
+process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '1';
+/**
+ * 🎢 Vidéos d'évolution : les six dessins, leurs données, les formes de barres (heritage-diagram-course.js, heritage-diagram-course-donnees.js,
+ * lib/diagram_appcount.php out=course).
+ *     node tests/test-course-diagrammes.js        (captures : SHOTS=dossier ; sans navigateur : NO_BROWSER=1)
+ *  1. Bac à sable : une ancienne course de barres et d'anciennes bulles se dessinent à l'octet près comme avant tant que o.course et o.motion
+ *     manquent ; « ✨ Passer à la nouvelle course » garde les chiffres ; les six sortes à quatre formats et 360 px, sans NaN ; formes de barres,
+ *     aussi sur des colonnes ordinaires ; un dessin par donnée, une seule horloge ; sources écrites, valeurs calculées dites ;
+ *     listes avec et sans date, question, tableau, Tableur, autre diagramme, « 🎞 Mettre en mouvement » ; la recette seule est enregistrée.
+ *  2. Serveur (petite base inventée) : out=course, jamais un vivant ni une fiche confidentielle, critères et groupe suivis.
+ *  3. Navigateur : ajouter des données dans l'éditeur, à 1440 px, 390 px et 390 px en sombre ; ↶ ; rien ne dépasse ; aucune erreur JavaScript.
+ */
+const assert = require('node:assert/strict'), fs = require('node:fs'), os = require('node:os'), net = require('node:net'), path = require('node:path'), vm = require('node:vm');
+const {spawn, spawnSync} = require('node:child_process');
+const {findPhp, devBundledPhp, phpRuntimeArgs} = require('../electron/php-server');
+const appRoot = path.resolve(__dirname, '..'), SHOTS = process.env.SHOTS || '';
+let failed = 0, passed = 0; const t = async (n, f) => { try { await f(); passed++; console.log('✓', n); } catch (e) { failed++; console.error('✗', n, '\n ', e && e.stack || e); } };
+const J = x => JSON.parse(JSON.stringify(x));
+
+/* ─── le bac à sable : deux listes inventées, l'une datée, l'autre non ─── */
+const LISTS = [
+    {id: 'ecoles', icon: '🏫', label: 'Écoles', source: 'Inventaire (exemple)', period: true, geo: true, load() {}, fields: [{key: 'nom', label: 'Nom', type: 'text'}, {key: 'dep', label: 'Département', type: 'enum'}, {key: 'ferme', label: 'Fermeture', type: 'text'}, {key: 'eleves', label: 'Élèves', type: 'number'}],
+        rows: Array.from({length: 60}, (_, i) => ({nom: 'École ' + i, dep: ['Corrèze', 'Cantal', 'Lot'][i % 3], y: 1800 + i, ferme: String(1880 + i), eleves: 10 + i, lat: 45 + i % 3, lon: 1.5}))},
+    {id: 'proverbes', icon: '📜', label: 'Proverbes', load() {}, fields: [{key: 'nom', label: 'Nom', type: 'text'}, {key: 'sorte', label: 'Sorte', type: 'enum'}], rows: Array.from({length: 20}, (_, i) => ({nom: 'P' + i, sorte: i % 2 ? 'a' : 'b'}))},
+];
+const CALLS = [];
+function make(files) {
+    const sb = {window: {}, console, setTimeout, clearTimeout, Intl, performance, MutationObserver: class { observe() {} }, DecompressionStream, Response, Blob, TextDecoder, URL,
+        fetch: async u => { const f = path.join(appRoot, String(u).split('?')[0]); if (!fs.existsSync(f)) throw new Error('hors ligne ' + u); return new Response(fs.readFileSync(f)); },
+        document: {addEventListener() {}, querySelectorAll: () => [], querySelector: () => null, getElementById: () => ({}), createElement: () => ({}), head: {appendChild() {}}, documentElement: {}}};
+    const store = new Map(); sb.localStorage = {getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k)}; sb.window.localStorage = sb.localStorage;
+    sb.window.document = sb.document; sb.window.fetch = sb.fetch; sb.window.addEventListener = () => {};
+    sb.window.LCNDA_APP = {state: {bootstrap: {}}, toast() {}, api: async (a, q) => { CALLS.push([a, q]); return {rows: [['MAZAUD', 1850, 2], ['MAZAUD', 1860, 3], ['DURAND', 1850, 1]], others: [], step: 10, from: 1850, to: 1860, zero: true, geo: {}, keys: 2, no_date: 1, counted: 6, unit: 'count', unit_label: 'naissances'}; }};
+    sb.window.LCNDA_EXT = {dataListsEngine: {list: () => LISTS, shown: () => true, isInstalled: async () => true, blank: () => ({}), periodOf: (d, r) => (d.period ? [r.y, r.y] : null), geoOf: (d, r) => (r.lat ? [r.lat, r.lon] : null), fetchPage: async d => ({all: d.rows, rows: d.rows})}};
+    vm.createContext(sb); for (const f of files) vm.runInContext(fs.readFileSync(path.join(appRoot, 'assets/js', f), 'utf8'), sb, {filename: f}); return sb.window.LCNDA_EXT;
+}
+const BASE = ['heritage-diagrams-render.js', 'heritage-diagram-cartes.js', 'heritage-diagram-options.js', 'heritage-diagram-donnees.js', 'heritage-diagram-lot17.js', 'heritage-diagram-perso.js', 'heritage-diagram-perso-plus2.js'];
+const old = make(BASE), ext = make([...BASE, 'app-course-core.js', 'heritage-diagram-course.js', 'heritage-diagram-course-donnees.js']), X = ext.course, R = ext.diagramRender, CD = ext.courseData;
+const clean = (svg, what) => { assert.match(svg, /^<svg/, what); assert.doesNotMatch(svg, /NaN|undefined|Infinity|\[object/, what); return svg; };
+const src = (id, type, label, more = {}) => ({id, type, label, recipe: {}, meta: {}, ...more});
+
+const sandbox = async () => {
+    await t('anciennes courses et anciennes bulles : à l’octet près comme avant, sans o.course ni o.motion', () => {
+        let n = 0; for (const k of ['barrace', 'bubblemove']) for (const o of [{}, {top: 4}, {cumul: true}, {palette: 'pastel', at: 1900}, {title: 'Mon titre', height: 320}]) for (const W of [900, 640, 390]) for (const y of [undefined, 1850, 1874.5]) {
+            const a = old.diagramRender.KINDS[k].sample(), b = R.KINDS[k].sample(); [a, b].forEach(s => { s.kind = k; s.o = {...s.o, ...o, ...(y ? {__year: y} : {})}; }); assert.equal(R.svg(b, W), old.diagramRender.svg(a, W), `${k} ${JSON.stringify(o)} ${W} ${y}`); n++; }
+        assert.equal(n, 90); for (const k of ['barrace', 'bubblemove']) { const s = R.KINDS[k].sample(); assert.equal(ext.courseDraw.on({kind: k, ...s}), false); assert.deepEqual(J(R.KINDS[k].time.range(s)), J(old.diagramRender.KINDS[k].time.range(s))); }
+    });
+    await t('✨ Passer à la nouvelle course : les chiffres ne changent pas, le top et le cumul sont repris', () => { for (const k of ['barrace', 'bubblemove']) { const s = {...R.KINDS[k].sample(), kind: k}; s.o = {...s.o, top: 4, cumul: k === 'barrace'}; const b = X.upgrade(s); assert.deepEqual(J(b.rows), J(s.rows)); assert.equal(b.o.course.top, 4); if (k === 'barrace') assert.equal(b.o.course.calc, 'cumul'); assert.equal(s.o.course, undefined, 'l’original intact'); clean(R.svg(b, 900), k); } });
+    await t('les six sortes, quatre formats et 360 px, au début, au milieu et à la fin', () => {
+        for (const k of X.KINDS) { const s = k === 'bubblemove' ? X.upgrade({...R.KINDS[k].sample(), kind: k}) : X.sample(k); for (const tt of [0, .31, .5, 1]) { for (const f of Object.keys(X.FORMATS)) { const v = clean(X.svgAt(s, tt, {format: f}), k + f), [w, h] = X.FORMATS[f]; assert.match(v, new RegExp(`viewBox="0 0 ${w} ${h}"`), k + ' ' + f); } clean(X.svgAt(s, tt, {width: 360}), k + ' 360'); } assert.notEqual(X.svgAt(s, 0), X.svgAt(s, .5), k + ' bouge'); }
+    });
+    await t('🔷 cinq formes de barres : dans une course et sur des colonnes et barres ordinaires ; rien ne change sans forme', () => {
+        const base = k => ({kind: k, ...J(R.KINDS[k].sample())}); const SH = Array.isArray(ext.barShapes.SHAPES) ? ext.barShapes.SHAPES : Object.keys(ext.barShapes.SHAPES); assert.equal(SH.length, 5);
+        for (const k of ['columns', 'bars']) { const none = R.svg(base(k), 900); assert.equal(none, old.diagramRender.svg({kind: k, ...J(old.diagramRender.KINDS[k].sample())}, 900)); const seen = new Set([none]); for (const f of SH) { const s = base(k); s.o = {...s.o, p2: {shape: f}}; seen.add(clean(R.svg(s, 900), k + f)); } assert.equal(seen.size, 6, k); }
+        const seen = new Set(); for (const f of ['', ...SH]) { const s = X.sample('barrace'); if (f) s.o.p2 = {shape: f}; seen.add(clean(X.svgAt(s, .5, {format: '16:9'}), f)); } assert.equal(seen.size, 6);
+    });
+    await t('image répétée : seules les images sûres passent', () => { assert.ok(ext.barShapes.okImg('data:image/png;base64,AAAA')); for (const u of ['javascript:alert(1)', 'https://exemple.test/a.png', 'data:text/html,<b>', '../x.png']) assert.ok(!ext.barShapes.okImg(u), u); });
+    await t('un dessin par donnée : quatre cadres au plus, la même année partout, chaque unité, chaque source', () => {
+        const S = ['a', 'b', 'c', 'd', 'e'].map((x, i) => src(x, 'table', 'Donnée ' + x, {meta: {unit: 'unité ' + x, source: 'Source ' + x}})), rows = S.flatMap((s, i) => ['MAZAUD', 'DURAND'].flatMap(n => [1800, 1850].map(y => ({name: n, year: String(y), value: String(i + 1 + (y - 1800) / 10), src: s.id}))));
+        const v = clean(X.svgAt({kind: 'barrace', rows, o: {course: {sources: S, show: 'split'}}}, .5, {format: '16:9'}), 'split'); assert.equal((v.match(/data-crs-split=/g) || []).length, 4); ['a', 'b', 'c', 'd'].forEach(x => { assert.ok(v.includes('unité ' + x), x); assert.ok(v.includes('Source ' + x), x); }); assert.match(v, /valeurs sont calculées/);
+    });
+    await t('🧰 une liste datée : date, colonnes, bornes ; « combien existent » jusqu’à la fermeture', async () => {
+        const s = src('s1', 'list', 'Écoles', {recipe: {cfg: {list: 'ecoles'}}}), r = await CD.compute(s); assert.equal(s.dateField, '_period'); assert.equal(s.recipe.key, 'dep'); assert.deepEqual([...new Set(r.rows.map(x => x.name))].sort(), ['Cantal', 'Corrèze', 'Lot']); assert.equal(r.rows.reduce((a, x) => a + +x.value, 0), 60); assert.ok(r.rows.some(x => x.lat)); assert.ok(r.meta.dates.some(d => d.key === 'ferme')); assert.equal(r.meta.source, 'Inventaire (exemple)');
+        const o = await CD.compute(src('s2', 'list', 'Écoles', {recipe: {cfg: {list: 'ecoles'}, key: '_one', agg: 'open', step: 10}, dateField: '_period', endField: 'ferme'})); const at = y => +o.rows.find(x => +x.year === y).value; assert.equal(at(1800), 10); assert.equal(at(1860), 60); assert.ok(at(1920) < 40);
+        const f = await CD.compute(src('s3', 'list', 'Écoles', {recipe: {cfg: {list: 'ecoles'}, key: '_one'}, dateField: 'ferme'})); assert.equal(Math.min(...f.rows.map(x => +x.year)), 1880, 'l’année de fermeture');
+    });
+    await t('📅 une liste sans date : on dit clairement pourquoi', async () => { await assert.rejects(CD.compute(src('s1', 'list', 'P', {recipe: {cfg: {list: 'proverbes'}}})), /pas de date utilisable/); });
+    await t('🌳 mon arbre : demandé sans les vivants (share=1), avec ses critères ; tenu à jour, la recette seule est enregistrée', async () => {
+        CALLS.length = 0; const s = {kind: 'barrace', rows: [{name: 'A', year: '1800', value: '3', src: 't'}], live: {course: true}, o: {course: {sources: [src('s1', 'tree', 'Naissances', {recipe: {what: 'births', by: 'last_name', pop: 'anc', gens: 5}}), src('t', 'table', 'Main')]}}};
+        const r = await X.resolve(s); assert.equal(CALLS[0][0], 'diagram_app_count'); const q = CALLS[0][1]; assert.equal(q.out, 'course'); assert.equal(q.share, 1); assert.equal(q.dg_pop, 'anc'); assert.deepEqual(J(r.rows.map(x => x.src)), ['s1', 's1', 's1', 't']); assert.equal(r.o.course.sources[0].meta.unit, 'naissances');
+        const k = X.slim(r); assert.deepEqual(J(k.rows.map(x => x.src)), ['t']); assert.equal(r.rows.length, 4); const e = J(k); assert.equal(X.hydrate(e, r), false); assert.equal(e.rows.length, 4); delete r.live; assert.equal(X.slim(r).rows.length, 4, 'figée : les chiffres restent');
+    });
+    await t('une donnée qui ne répond plus garde les autres, et dit pourquoi', async () => { const r = await X.resolve({kind: 'coursecols', rows: [], live: {course: true}, o: {course: {sources: [src('a', 'list', 'P', {recipe: {cfg: {list: 'proverbes'}}}), src('b', 'tree', 'N', {recipe: {what: 'births', by: 'last_name'}})]}}}); assert.equal(r.rows.length, 3); assert.match(r.o.course.sources[0].meta.err, /date/); });
+    await t('🎞 mettre en mouvement : un diagramme daté, un compte refait par années, et le refus expliqué', async () => {
+        const I = ext.diagramsInternals = {resolveLive: async s => s, specOf: d => ({...J(d.spec), kind: d.kind}), get: async id => (id === 7 ? {id: 7, name: 'Mes écoles', kind: 'columns', spec: {series: [{name: 'Écoles'}], rows: [{label: '1800', s0: 2}, {label: '1810', s0: 5}], o: {}}} : null)};
+        let r = await CD.toMotion({kind: 'line', series: [{name: 'Tulle'}], rows: [{label: '1800', s0: 1}, {label: '1810', s0: 5}], o: {title: 'Habitants', unit: 'hab.'}}); assert.ok(r.ok); assert.equal(r.kind, 'courselines'); assert.equal(r.spec.rows.length, 2); clean(X.svgAt(r.spec, .5), 'ligne');
+        r = await CD.toMotion({kind: 'pie', series: [{name: 'n'}], rows: [{label: 'MAZAUD', s0: 5}], live: {q: {what: 'births', by: 'last_name'}}, o: {title: 'Noms'}}); assert.ok(r.ok); assert.equal(r.kind, 'coursering'); assert.ok(r.spec.live.course); assert.equal(r.spec.o.course.sources[0].type, 'tree');
+        r = await CD.toMotion({kind: 'pie', series: [{name: 'n'}], rows: [{label: 'MAZAUD', s0: 5}], o: {}}); assert.equal(r.ok, false); assert.match(r.why, /pas de dates/);
+        const d = await CD.compute(src('s1', 'diagram', 'x', {recipe: {id: 7}})); assert.equal(d.rows.length, 2); assert.equal(d.meta.source, 'Mes écoles'); await assert.rejects(CD.compute(src('s1', 'diagram', 'x', {recipe: {id: 99}})), /n’existe plus/); void I;
+    });
+    await t('la première donnée chasse l’exemple, mais jamais de vrais chiffres', () => {
+        const a = CD.adopt({...X.sample('coursecols')}, true); assert.equal(a.rows.length, 0); assert.equal(a.o.title, undefined);
+        const b = CD.adopt({kind: 'barrace', rows: [{name: 'MAZAUD', year: '1800', value: '4'}, {name: 'MAZAUD', year: '1810', value: '5'}], o: {course: {}}}, true); assert.equal(b.rows.length, 2); assert.equal(b.o.course.sources.length, 1); assert.equal(b.rows[0].src, b.o.course.sources[0].id); assert.match(CD.rowsText(b, 't0'), /^Nom\t1800\t1810\nMAZAUD\t4\t5$/);
+    });
+    await t('🧾 le Tableur : une plage liée est relue', async () => { ext.sheetLink = {cells: async L => (L.wb === 3 ? {cells: [['Nom', '1800', '1810'], ['LACOMBE', '2', '6']], label: 'Classeur'} : null)}; const r = await CD.compute(src('s1', 'table', 'C', {recipe: {sheet: {wb: 3}}})); assert.equal(r.rows.length, 2); await assert.rejects(CD.compute(src('s1', 'table', 'C', {recipe: {sheet: {wb: 4}}})), /introuvable/); });
+    await t('textes piégés : rien ne sort du dessin', () => { const bad = '"><script>alert(1)</script>'; for (const k of X.KINDS) { const s = X.sample(k); s.rows.forEach((r, i) => { if (i < 20) { r.name = bad; r.color = '"onload="x'; r.img = 'javascript:x'; } }); s.o.title = bad; s.o.course.sources = [src('a', 'table', bad, {meta: {unit: bad, source: bad}})]; assert.doesNotMatch(X.svgAt(s, .5), /<script|onload="x|javascript:/, k); } });
+    await t('index.php charge tout, dans l’ordre', () => { const i = fs.readFileSync(path.join(appRoot, 'index.php'), 'utf8'), at = f => { const k = i.indexOf(f + '?v='); assert.ok(k > 0, f); return k; }; const L = ['heritage-diagram-lot17.js', 'heritage-diagram-perso-plus2.js', 'app-course-core.js', 'heritage-diagram-course.js', 'heritage-diagram-course-donnees.js', 'heritage-diagram-course-mouvement.js'].map(at); assert.deepEqual([...L].sort((a, b) => a - b), L); at('assets/css/course.css'); });
+};
+
+/* ═════ 2. et 3. Serveur, navigateur ═════ */
+const SEED = String.raw`
+require 'lib/paths.php';
+$p = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p = null;
+require 'lib/bootstrap.php'; $pdo = db();
+$t = fn($tag) => (int) $pdo->query("SELECT id FROM event_types WHERE gedcom_tag='$tag' LIMIT 1")->fetchColumn();
+$pdo->exec("INSERT INTO places(id,name,county,country,latitude,longitude,admin2_code) VALUES (1,'Tulle','Corrèze','France',45.2694,1.768,'19'),(2,'Naves','Corrèze','France',45.3118,1.7521,'19')");
+$ins = $pdo->prepare('INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start,is_private) VALUES(?,?,?,?,?,?,?)');
+$ev = $pdo->prepare('INSERT INTO events(scope,person_id,family_id,event_type_id,date_text,year,sort_date,place_id,title) VALUES(?,?,?,?,?,?,?,?,?)');
+$N = ['MAZAUD','LACOMBE','DURAND','VALOMBRE'];
+for ($i = 1; $i <= 60; $i++) { $y = 1750 + $i * 2; $ins->execute([$i, $i % 2 ? 'Jean' : 'Marie', $N[$i % 4], $i % 2 ? 'male' : 'female', 'deceased', $i === 1 ? 1 : 0, 0]); $ev->execute(['person', $i, null, $t('BIRT'), (string) $y, $y, (string) $y, 1 + $i % 2, '']); }
+$ins->execute([61,'Paul','VIVANT','male','living',0,0]); $ev->execute(['person',61,null,$t('BIRT'),'1990',1990,'1990',1,'']);
+$ins->execute([62,'Rose','SECRET','female','deceased',0,1]); $ev->execute(['person',62,null,$t('BIRT'),'1850',1850,'1850',1,'']);
+$ins->execute([63,'Anne','MAZAUD','female','living',0,0]); $ev->execute(['person',63,null,$t('BIRT'),'1985',1985,'1985',1,'']);
+$ins->execute([64,'Luc','MAZAUD','male','deceased',0,0]); $ev->execute(['person',64,null,$t('BIRT'),'',null,null,1,'']);
+$pdo->exec("INSERT INTO families(id,partner1_id,partner2_id) VALUES(1,1,2),(2,61,62)"); $ev->execute(['family',null,1,$t('MARR'),'1775',1775,'1775',1,'']); $ev->execute(['family',null,2,$t('MARR'),'2012',2012,'2012',1,'']);
+echo 'ok';`;
+const server = async () => {
+    const php = findPhp([devBundledPhp()]); if (!php) { console.log('— PHP absent : serveur et navigateur sautés'); return; }
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-course-')), env = {...process.env, GENEALOGY_DATA_DIR: dir, GENEALOGY_MEDIA_DIR: path.join(dir, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4'}; fs.mkdirSync(path.join(dir, 'media'));
+    const r = spawnSync(php, [...phpRuntimeArgs(php), '-r', SEED], {cwd: appRoot, encoding: 'utf8', env}); if (r.status !== 0 || !String(r.stdout).includes('ok')) throw new Error(r.stderr || r.stdout);
+    const port = await new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const q = s.address().port; s.close(() => res(q)); }); }), base = `http://127.0.0.1:${port}/`;
+    const proc = spawn(php, [...phpRuntimeArgs(php), '-S', `127.0.0.1:${port}`, '-t', appRoot, path.join(appRoot, 'router.php')], {cwd: appRoot, env, stdio: 'ignore'});
+    try {
+        for (let i = 0; i < 100; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); break; } catch (_) { await new Promise(res => setTimeout(res, 100)); } }
+        let cookie = ''; await fetch(base).then(x => { cookie = (x.headers.get('set-cookie') || '').split(';')[0]; return x.text(); });
+        const cnt = async q => (await fetch(`${base}api.php?action=diagram_app_count&${new URLSearchParams({out: 'course', limit: 0, ...q})}`, {headers: {Cookie: cookie}})).json(), sum = x => x.rows.reduce((a, l) => a + l[2], 0);
+        await t('serveur : naissances par nom et par pas d’années', async () => { const x = await cnt({what: 'births', by: 'last_name', share: 1}); assert.equal(x.error, undefined, x.error); assert.equal(sum(x), 60); assert.equal(x.keys, 4); assert.equal(x.zero, true); assert.equal(x.no_date, 1, 'Luc, sans date'); const y = await cnt({what: 'births', by: 'last_name', share: 1, tstep: 50}); assert.equal(y.step, 50); assert.equal(sum(y), 60); });
+        await t('serveur : share=1 ne compte ni ne nomme un vivant ou une fiche confidentielle, dans aucune mesure', async () => {
+            const a = await cnt({what: 'births', by: 'last_name'}); assert.equal(sum(a), 63, 'à l’écran, sans share, tout'); 
+            for (const what of ['persons', 'births', 'marriages', 'events', 'families', 'p_birth', 'places']) for (const by of ['last_name', 'commune', 'sex', 'first_name']) { const x = await cnt({what, by, share: 1}); assert.doesNotMatch(JSON.stringify(x), /VIVANT|SECRET|Paul|Rose|198[05]|199|201/, what + ' ' + by); }
+        });
+        await t('serveur : par commune avec ses coordonnées ; groupe et critères suivis', async () => { const x = await cnt({what: 'births', by: 'commune', share: 1}); assert.deepEqual(x.geo.Tulle, [45.2694, 1.768]); assert.equal(sum(await cnt({what: 'births', by: 'last_name', share: 1, rules: JSON.stringify([{field: 'gender', value: 'male'}])})), 30); });
+        if (!process.env.NO_BROWSER) await browserPart(base);
+    } finally { proc.kill(); fs.rmSync(dir, {recursive: true, force: true}); }
+};
+async function browserPart(base) {
+    let chromium = null; try { ({chromium} = require('/opt/node22/lib/node_modules/playwright')); } catch (_) { try { ({chromium} = require('playwright')); } catch (_) {} }
+    if (!chromium) { console.log('— Playwright absent : navigateur sauté'); return; }
+    const browser = await chromium.launch();
+    try { for (const [w, dark] of [[1440, false], [390, false], [390, true]]) await t(`navigateur : ${w} px${dark ? ', sombre' : ''}`, async () => {
+        const p = await browser.newPage({viewport: {width: w, height: 900}, colorScheme: dark ? 'dark' : 'light'}), errs = []; p.on('pageerror', e => errs.push(String(e)));
+        await p.goto(base, {waitUntil: 'load'}); await p.waitForFunction(() => window.LCNDA_EXT?.courseData && window.LCNDA_EXT.openDiagramEditor && window.LCNDA_APP?.state?.bootstrap, null, {timeout: 60000}); if (dark) await p.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+        const shot = async n => { if (SHOTS) { fs.mkdirSync(SHOTS, {recursive: true}); await p.screenshot({path: path.join(SHOTS, `course-${n}-${w}${dark ? '-sombre' : ''}.png`)}); } }, spec = () => p.evaluate(() => [...document.querySelectorAll('.h-dg-dlg')].pop()._spec());
+        const click = s => p.evaluate(q => { const e = [...document.querySelectorAll('.h-dg-dlg ' + q)].pop(); if (!e) throw new Error('absent : ' + q); e.click(); }, s);
+        const wide = async n => assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('[data-crs], [data-crs] *')].filter(e => e.offsetParent && !e.closest('textarea, select, .h-crs-nm') && (e.getBoundingClientRect().right > innerWidth + 1 || e.matches('[data-crs]') && e.scrollWidth > e.clientWidth + 2)).slice(0, 4).map(e => e.outerHTML.slice(0, 120))), [], n + ' : rien ne dépasse');
+        await p.evaluate(() => window.LCNDA_EXT.openDiagramEditor(null, {spec: window.LCNDA_EXT.course.sample('coursecols'), name: 'Essai'})); await p.waitForSelector('.h-dg-dlg [data-dg-preview] svg');
+        await click('[data-dg-tab="app"]'); await p.waitForSelector('[data-crs-addbox]'); await wide('ajouter'); await shot('ajouter');
+        await click('[data-crs-new="tree"]'); await p.waitForFunction(() => /\d noms/.test(document.querySelector('[data-crs-status]')?.textContent || ''), null, {timeout: 20000}); let s = await spec(); assert.equal(s.o.course.sources.length, 1); assert.ok(s.live.course); assert.ok(s.rows.every(r => !/VIVANT|SECRET/.test(r.name))); await wide('arbre'); await shot('arbre');
+        await click('[data-crs-open]'); await click('[data-crs-add]'); await click('[data-crs-new="table"]'); await p.fill('.h-dg-dlg [data-crs-text]', 'Nom\t1760\t1860\nTulle\t4\t30'); await click('[data-crs-textok]'); await p.waitForFunction(() => [...document.querySelectorAll('.h-dg-dlg')].pop()._spec().rows.some(r => r.name === 'Tulle'));
+        await click('[data-crs-set="show"][value="split"]'); await p.waitForFunction(() => document.querySelectorAll('[data-dg-preview] [data-crs-split]').length === 2, null, {timeout: 15000}); await wide('deux dessins'); await shot('deux-dessins');
+        await click('[data-crs-src]:last-child [data-crs-del]'); assert.equal((await spec()).o.course.sources.length, 1); await p.evaluate(() => { const b = [...document.querySelectorAll('button')].filter(x => x.offsetParent && /Annuler/.test(x.textContent) && !x.closest('.h-dg-dlg')).pop(); if (!b) throw new Error('pas de ↶ Annuler'); b.click(); }); assert.equal((await spec()).o.course.sources.length, 2, '↶');
+        await click('[data-crs-adv] > summary'); await p.waitForSelector('[data-crs-name]'); await wide('avancés'); await click('[data-crs-adv] > summary');
+        await click('[data-dg-tab="perso"]'); assert.ok(await p.evaluate(() => [...document.querySelectorAll('.h-dg-dlg *')].some(e => /Barres et parts/.test(e.textContent)))); await click('[data-dg-tab="data"]'); await p.waitForSelector('[data-dg-tomotion]', {state: 'attached'});
+        assert.deepEqual(errs, []); await p.close();
+    }); } finally { await browser.close(); }
+}
+(async () => { await sandbox(); await server().catch(e => { failed++; console.error('✗ serveur', e); }); console.log(`\n${passed} réussis, ${failed} ratés`); process.exit(failed ? 1 : 0); })();

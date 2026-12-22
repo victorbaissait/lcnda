@@ -10,6 +10,8 @@
  *    dans le plan des adresses (ext.cadastre.tilesHtml) et dans la liste des fonds (« ign_parcels », app.js) ;
  *  - les blocs « 🗺 Parcelles » d'une maison (ext.housePaneExtras), d'un village ([data-cad-host]) et « 🗺 Propriétaire de… »
  *    sur la fiche d'une personne (ext.personBlocks.parcels).
+ *  - relier une parcelle à une personne (bulle de la Carte, fiche) : heritage-cadastre-relier.js (ext.cadastreRelier).
+ *  Invités et consultation : ni tuiles, ni recherche, ni bouton qui ajoute (aucune connexion à Internet).
  * API : ext.cadastre = {open(id, {dialog}), edit(row, prefill), showOnMap(parcel), tilesHtml(left, top, w, h, z), miniMap(el, o), reload()}.
  */
 (() => {
@@ -22,6 +24,9 @@
     ext.personBlocks = ext.personBlocks || {};
     for (const key of ['mapSetup', 'mapDraw', 'housePaneExtras']) ext[key] = ext[key] || [];
     const esc = v => A().escapeHtml(v ?? '');
+    const GUEST = () => typeof document !== 'undefined' && (!!document.body?.classList.contains('is-kiosk') || !!window.LCNDA_GUEST);
+    const RO = () => GUEST() || document.documentElement.classList.contains('base-readonly');
+    const REL = () => (RO() ? null : ext.cadastreRelier || null); // heritage-cadastre-relier.js
     const S = () => A().state;
     const get = (action, params = {}) => A().api(action, params);
     const post = (action, body) => A().api(action, {}, {method: 'POST', body});
@@ -74,7 +79,7 @@
         return `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=CADASTRALPARCELS.PARCELLAIRE_EXPRESS&STYLE=PCI%20vecteur&TILEMATRIXSET=PM&TILEMATRIX=${z}&TILECOL=${x}&TILEROW=${y}&FORMAT=image/png`;
     }
     function tilesHtml(left, top, w, h, z) {
-        if (z < CAD_MINZ || (typeof navigator !== 'undefined' && navigator.onLine === false)) return '';
+        if (GUEST() || z < CAD_MINZ || (typeof navigator !== 'undefined' && navigator.onLine === false)) return '';
         const zt = Math.min(z, CAD_MAXZ), size = 256 * 2 ** (z - zt), world = 2 ** zt;
         let out = '';
         for (let tx = Math.floor(left / size); tx <= Math.floor((left + w) / size); tx++) for (let ty = Math.floor(top / size); ty <= Math.floor((top + h) / size); ty++) {
@@ -103,7 +108,7 @@
             const {w, h, left, top} = view(); if (!w || !h) { requestAnimationFrame(draw); return; }
             const z = st.zoom, world = 2 ** z, bg = baseBg();
             let t = '';
-            for (let x = Math.floor(left / 256); x <= Math.floor((left + w) / 256); x++) for (let y = Math.floor(top / 256); y <= Math.floor((top + h) / 256); y++) {
+            if (!GUEST()) for (let x = Math.floor(left / 256); x <= Math.floor((left + w) / 256); x++) for (let y = Math.floor(top / 256); y <= Math.floor((top + h) / 256); y++) {
                 if (y < 0 || y >= world) continue;
                 t += `<img draggable="false" referrerpolicy="no-referrer" alt="" src="${A().mapTileUrl(bg, z, ((x % world) + world) % world, y)}" style="left:${Math.round(x * 256 - left)}px;top:${Math.round(y * 256 - top)}px">`;
             }
@@ -437,7 +442,7 @@
                 ${cardSec(`🏠 Maisons <small>(${of('house').length})</small>`, linkRows(of('house'), l => ({thumb: '<span class="ui-card-ico" aria-hidden="true">🏠</span>', name: l.title, open: l.gone ? '' : `data-cad-house="${l.id}"`, lines: [l.role]})) || A().empty('Aucune maison reliée', {icon: '🏠'}))}
                 ${cardSec(`📅 Événements <small>(${of('event').length})</small>`, linkRows(of('event'), l => ({thumb: '<span class="ui-card-ico" aria-hidden="true">📅</span>', name: l.title, open: l.person_id ? `data-cad-person="${l.person_id}"` : '', lines: [l.role]})) || A().empty('Aucun acte relié (vente, partage, succession…)', {icon: '📅'}))}
             </div>
-            ${p.id ? cardSec('🏠 Chaîne des propriétaires (héritages)', `<div data-succ-host="parcel" data-succ-id="${Number(p.id)}" data-succ-name="${esc(p.title || '')}"></div>`) : ''}
+            ${p.id && !GUEST() ? cardSec('🏠 Chaîne des propriétaires (héritages)', `<div data-succ-host="parcel" data-succ-id="${Number(p.id)}" data-succ-name="${esc(p.title || '')}"></div>`) : ''}
             ${cardSec(`🖼 Médias <small>(${media.length})</small>`, media.length ? `<div class="cad-media">${media.map((m, i) => `<button type="button" class="cad-mthumb" data-cad-media="${i}" title="${esc(m.title)}">${m.filename && /image/.test(m.media_type || 'image') ? `<img src="media/${encodeURIComponent(m.thumbnail || m.filename)}" alt="" loading="lazy">` : '<span>📄</span>'}<small>${esc(m.title)}</small></button>`).join('')}</div>`
                 : A().empty('Aucune image : un extrait de matrice, le plan scanné, une photo…', {icon: '🖼', action: {label: '＋ Ajouter des images', attrs: 'data-empty-click="[data-cad-addmedia]"'}}), '<button type="button" class="button small secondary" data-cad-addmedia>＋ Ajouter des images</button>')}
             ${cardSec('🏛 Plan napoléonien et archives', `<p>${i18n('Le plan cadastral « napoléonien » (vers 1810-1850) et ses matrices sont aux <b>archives départementales</b>. Beaucoup les montrent en ligne (conditions de réutilisation propres à chaque département) : télécharge l’image de la section, ajoute-la à tes médias, puis cale-la sur la carte d’aujourd’hui (2 points suffisent, 3 ou plus c’est mieux).')}</p>
@@ -580,8 +585,9 @@
         ctl.innerHTML = `<label class="ui-toggle" title="Les parcelles du cadastre d’aujourd’hui (IGN), et les tiennes"><input type="checkbox" data-cad-layer ${S().cadLayer ? 'checked' : ''}><i></i>▦ Parcelles</label><button type="button" class="button small secondary" data-cad-pick aria-pressed="false" title="Clique ensuite sur la carte : la parcelle de cet endroit, à ajouter à ta liste">📍 Parcelle ici</button><small class="muted" data-cad-zhint hidden>zoome pour voir les parcelles</small>`;
         strip.insertBefore(ctl, strip.querySelector('.spacer'));
         pickOn = false;
+        if (GUEST()) ctl.querySelector('[data-cad-pick]').remove(); // 👀 un invité ne cherche rien en ligne
         ctl.querySelector('[data-cad-layer]').addEventListener('change', e => { S().cadLayer = e.target.checked; lsSet('lcnda-cadastre-layer', e.target.checked); A().drawMap?.(); });
-        ctl.querySelector('[data-cad-pick]').addEventListener('click', e => { pickOn = !pickOn; e.currentTarget.setAttribute('aria-pressed', String(pickOn)); e.currentTarget.classList.toggle('is-active', pickOn); stage.classList.toggle('is-cad-pick', pickOn); if (pickOn) { if (!S().cadLayer) { S().cadLayer = true; ctl.querySelector('[data-cad-layer]').checked = true; } if (S().mapZoom < 16) toast('Zoome sur l’endroit, puis clique sur la parcelle.'); A().drawMap?.(); } });
+        ctl.querySelector('[data-cad-pick]')?.addEventListener('click', e => { pickOn = !pickOn; e.currentTarget.setAttribute('aria-pressed', String(pickOn)); e.currentTarget.classList.toggle('is-active', pickOn); stage.classList.toggle('is-cad-pick', pickOn); if (pickOn) { if (!S().cadLayer) { S().cadLayer = true; ctl.querySelector('[data-cad-layer]').checked = true; } if (S().mapZoom < 16) toast('Zoome sur l’endroit, puis clique sur la parcelle.'); A().drawMap?.(); } });
         let down = null;
         stage.addEventListener('pointerdown', e => { down = pickOn && !e.target.closest('button,a,input,.cad-pop,.map-tooltip') ? {x: e.clientX, y: e.clientY} : null; });
         stage.addEventListener('pointerup', e => {
@@ -593,6 +599,7 @@
         });
         stage.addEventListener('click', e => { const g = e.target.closest?.('[data-cad-poly]'); if (g && !pickOn) { const r = stage.getBoundingClientRect(); savedPop(stage, Number(g.dataset.cadPoly), e.clientX - r.left, e.clientY - r.top); } });
         loadAll().then(() => A().drawMap?.()).catch(() => {});
+        if (REL()?.mapStart(stage) && !pickOn) ctl.querySelector('[data-cad-pick]')?.click(); // 🗺 « Cliquer sur la carte » depuis une fiche : la personne est déjà choisie
     });
     function closePop() { pop?.remove(); pop = null; }
     function popAt(stage, x, y, html) {
@@ -616,6 +623,7 @@
                 <div class="cad-pop-act">${it.existing_id ? `<button type="button" class="button small" data-cad-popopen="${it.existing_id}">↗ Ouvrir ma fiche</button>` : '<button type="button" class="button small" data-cad-popadd>＋ Ajouter cette parcelle</button>'}</div><small class="muted">${esc(ATTR)}</small>` : '<p>Aucune parcelle ici (le cadastre en ligne n’a rien à cet endroit).</p>'}`;
             el.querySelector('.cad-pop-x').addEventListener('click', closePop);
             el.querySelector('[data-cad-popopen]')?.addEventListener('click', () => { closePop(); open(Number(it.existing_id), {dialog: true}); });
+            if (it) REL()?.bindPop(el, it.existing_id ? {parcelId: Number(it.existing_id)} : {parcel: it}, {close: closePop, linked: () => { found = null; }});
             el.querySelector('[data-cad-popadd]')?.addEventListener('click', async () => { closePop(); const res = await edit(null, {parcel: it, insee: it.insee}); found = null; if (res) { await loadAll(true); A().drawMap?.(); open(res.id, {dialog: true}); } });
         } catch (e) { if (pop === el) el.innerHTML = `<button type="button" class="cad-pop-x icon-button small" aria-label="Fermer">×</button>${UI().notice('error', e.message)}`; el.querySelector('.cad-pop-x')?.addEventListener('click', closePop); }
     }
@@ -623,6 +631,7 @@
         const it = (cache || []).find(c => Number(c.id) === id); if (!it) return;
         const el = popAt(stage, x, y, `<b>▦ ${esc(it.title)}${it.commune ? ' · ' + esc(it.commune) : ''}</b><small class="muted">${esc([it.lieu_dit, surfaceText(it.surface_m2)].filter(Boolean).join(' · '))}</small>${ownersOf(it).length ? `<small>${esc(ownersOf(it).map(o => o.name).join(', '))}</small>` : ''}<div class="cad-pop-act"><button type="button" class="button small" data-cad-popopen>↗ Ouvrir</button></div>`);
         el.querySelector('[data-cad-popopen]').addEventListener('click', () => { closePop(); open(id, {dialog: true}); });
+        REL()?.bindPop(el, {parcelId: id}, {close: closePop});
     }
     ext.mapDraw.push(({left, top, z, width, height}) => {
         last = {left, top, z};
@@ -677,13 +686,14 @@
 
     // 👤 la fiche d'une personne : « 🗺 Propriétaire de… »
     ext.personBlocks.parcels = (index, detail) => {
-        const list = detail.heritage?.parcels || [], pid = Number(detail.person?.id) || 0; if (!list.length || !pid) return '';
+        const list = detail.heritage?.parcels || [], pid = Number(detail.person?.id) || 0; if (!pid) return '';
+        if (!list.length) return REL()?.emptyLine(detail) || ''; // « 🗺 Aucune parcelle · ＋ Ajouter une parcelle » (option, éteinte au départ)
         const allOwner = list.every(it => it.mine?.primary || /propri|usufr|héritier/i.test(it.mine?.role || ''));
-        return A().card(index, allOwner ? '🗺 Propriétaire de…' : '🗺 Parcelles du cadastre', list.length, `<div class="cad-pblock">${blockRows(list)}</div>`, 'span-6');
+        return A().card(index, allOwner ? '🗺 Propriétaire de…' : '🗺 Parcelles du cadastre', list.length, `<div class="cad-pblock">${blockRows(list)}</div>`, 'span-6', REL()?.addButton(detail) || '');
     };
     const addBlock = () => { const Lb = A()?.defaultPersonBlocks; if (!Array.isArray(Lb) || Lb.some(b => b[0] === 'parcels')) return; const i = Lb.findIndex(b => b[0] === 'houses'); Lb.splice(i < 0 ? Lb.length : i + 1, 0, ['parcels', '🗺 Propriétaire de… (cadastre)']); };
     const addList = () => { const app = A(); if (app?.defaultListTypes && !app.defaultListTypes.some(x => x[0] === 'cadastre')) app.defaultListTypes.push(['cadastre', '25a', '🗺 Cadastre']); };
     addBlock(); addList(); document.addEventListener('DOMContentLoaded', () => { addBlock(); addList(); }, {once: true});
 
-    ext.cadastre = {open, edit, showOnMap, tilesHtml, miniMap, reload: () => loadAll(true), surfaceText, shapeSvg};
+    ext.cadastre = {open, edit, showOnMap, tilesHtml, miniMap, reload: () => loadAll(true), surfaceText, shapeSvg, changed, titleOf, ROLES, RO};
 })();

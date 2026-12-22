@@ -132,7 +132,7 @@
         out.forEach((s, i) => { s.i = i; s.max = s.pts.reduce((a, p) => Math.max(a, p[1]), 0); if (C.colorBy === 'src') s.color = str(srcs.get(s.src)?.color, 40) || s.color; });
         // la couleur : la sienne, sinon la palette dans l'ordre des plus grands (les premiers ne se ressemblent pas) ; l'image : celle de la ligne, sinon celle choisie pour ce nom
         const O = obj(spec?.o), PALS = ext.diagramRender?.PALETTES || {}, mine = !O.pp?.hl && Array.isArray(O.colors) ? O.colors.filter(c => /^#[0-9a-f]{3,8}$/i.test(String(c))) : [], pal = mine.length ? mine : PALS[O.palette] || PALS.vive || ['#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f', '#edc948', '#b07aa1', '#ff9da7', '#9c755f'];
-        const imgs = obj(obj(O.course).imgs); [...out].sort((a, b) => b.max - a.max || a.i - b.i).forEach((s, k) => { if (!/^#[0-9a-f]{3,8}$/i.test(s.color)) s.color = pal[k % pal.length]; if (!s.img && typeof imgs[s.name] === 'string') s.img = imgs[s.name]; });
+        const imgs = obj(obj(O.course).imgs), cols = obj(obj(O.course).cols); [...out].sort((a, b) => b.max - a.max || a.i - b.i).forEach((s, k) => { if (C.colorBy !== 'src' && /^#[0-9a-f]{6}$/i.test(String(cols[s.name] || ''))) s.color = cols[s.name]; if (!/^#[0-9a-f]{3,8}$/i.test(s.color)) s.color = pal[k % pal.length]; if (!s.img && typeof imgs[s.name] === 'string') s.img = imgs[s.name]; });
         const ys = knots(out), from = C.from ?? (ys.length ? ys[0] : NaN), to = C.to ?? (ys.length ? ys[ys.length - 1] : NaN);
         const units = [...new Set(C.sources.map(s => str(s.meta.unit, 60)).filter(Boolean))], u0 = str(spec?.o?.unit, 60) || (units.length === 1 ? units[0] : '');
         const unit = {pct: '%', per100: T('pour 100 habitants'), base100: T('base 100')}[C.calc] || u0;

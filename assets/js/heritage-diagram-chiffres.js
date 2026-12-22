@@ -111,7 +111,7 @@
             if (!ranks[i].some(r => r)) return;
             const col = pick(spec, i, c.color), dim = hi && !c.label.toLowerCase().includes(hi), op = dim ? .18 : 1;
             let seg = [];
-            const flush = () => { if (seg.length > 1) lines.push(`<path d="${smooth(seg)}" fill="none" stroke="${col}" stroke-width="${r2(Math.max(2, rad * .55))}" stroke-opacity="${op}" stroke-linecap="round"/>`); seg = []; };
+            const flush = () => { if (seg.length > 1) lines.push(`<path${o.__anime !== undefined ? ` data-bn="${i}"` : ''} d="${smooth(seg)}" fill="none" stroke="${col}" stroke-width="${r2(Math.max(2, rad * .55))}" stroke-opacity="${op}" stroke-linecap="round"/>`); seg = []; };
             ranks[i].forEach((r, j) => { if (r) seg.push([X(j), Y(r)]); else flush(); });
             flush();
             ranks[i].forEach((r, j) => { if (!r) return;
@@ -171,7 +171,7 @@
     function histogram(spec, W, fs) {
         const o = spec.o || {}, vals = valuesOf(spec).filter(x => x.w > 0);
         if (!vals.length) return empty(W, fs, 'Ajoute des valeurs (une par ligne) : l’app les range dans les tranches.');
-        let mn = Math.min(...vals.map(x => x.v)), mx = Math.max(...vals.map(x => x.v));
+        let mn = Math.min(...vals.map(x => x.v)), mx = Math.max(...vals.map(x => x.v)); if (Number.isFinite(o.__vmin)) { mn = Math.min(mn, o.__vmin); mx = Math.max(mx, o.__vmax); } // 📅 animé : les mêmes tranches à chaque année (heritage-diagram-anime-temps.js)
         let bw = num(o.bin) > 0 ? num(o.bin) : ticks(mn, mx === mn ? mn + 1 : mx, 12).step;
         if (!(bw > 0) || !Number.isFinite(bw)) bw = 1;
         bw = Math.max(bw, (mx - mn) / 399); // 400 tranches au plus
@@ -179,9 +179,10 @@
         if (start > mn) start = start - Math.ceil((start - mn) / bw) * bw;
         const nb = Math.max(1, Math.floor((mx - start) / bw + 1e-9) + 1), counts = new Array(nb).fill(0), who = Array.from({length: nb}, () => []);
         vals.forEach(x => { const k = clamp(Math.floor((x.v - start) / bw + 1e-9), 0, nb - 1); counts[k] += x.w; if (who[k].length < 6 && x.label) who[k].push(x.label); });
+        if (o.__share) { const n = counts.reduce((a, b) => a + b, 0) || 1; counts.forEach((c, k) => { counts[k] = c / n * 100; }); }
         const ints = vals.every(x => Number.isInteger(x.v)) && Number.isInteger(bw), u = unitOf(o);
         const range = k => { const a = start + k * bw; return ints && bw > 1 ? `${fmt(a)} à ${fmt(a + bw - 1)}${u}` : ints ? `${fmt(a)}${u}` : `${fmt(a)} à ${fmt(a + bw)}${u}`; };
-        const tk = ticks(0, Math.max(1, ...counts), 5), left = Math.max(...tk.ticks.map(v => textW(fmt(v), fs * .85))) + 12;
+        const tk = ticks(0, Math.max(1, o.__cmax || 0, ...counts), 5), left = Math.max(...tk.ticks.map(v => textW(fmt(v), fs * .85))) + 12;
         const plotW = W - left - 8, plotH = clamp(num(o.height) || W * .42, 100, 1600), band = plotW / nb, V = v => plotH - v / (tk.hi || 1) * plotH;
         const col = color(o.barColor, pick(spec, 0)), tot = counts.reduce((a, b) => a + b, 0);
         let svg = yAxis(tk, left, 0, plotW, plotH, fs);
@@ -214,7 +215,7 @@
         vals.forEach(x => { const g = x.group || 'Toutes'; if (!groups.has(g)) { if (groups.size >= 40) return; groups.set(g, []); } groups.get(g).push(x); });
         if (!groups.size) return empty(W, fs, 'Ajoute des valeurs avec leur groupe (siècle, sexe…) : médiane et quartiles sont calculés.');
         const list = [...groups.entries()].map(([name, xs], i) => ({name, xs, st: boxStats(xs.map(x => x.v), o.whiskers), color: pick(spec, o.oneColor ? 0 : i, xs.find(x => x.color)?.color)}));
-        const all = vals.map(x => x.v), tk = ticks(Math.min(...all), Math.max(...all), 5), u = unitOf(o), horiz = o.orient === 'h';
+        const all = vals.map(x => x.v).concat(Number.isFinite(o.__vmin) ? [o.__vmin, o.__vmax] : []), tk = ticks(Math.min(...all), Math.max(...all), 5), u = unitOf(o), horiz = o.orient === 'h';
         const labW = horiz ? Math.min(W * .3, Math.max(...list.map(g => textW(g.name, fs))) + 12) : Math.max(...tk.ticks.map(v => textW(fmt(v), fs * .85))) + 12;
         const plotW = W - labW - 8, n = list.length;
         const plotH = horiz ? n * clamp(fs * 3.2, 24, 90) : clamp(num(o.height) || W * .42, 120, 1600);
@@ -223,6 +224,7 @@
         let svg = horiz ? xAxis(tk, labW, 0, plotW, plotH, fs, v => fmt(v)) : yAxis(tk, labW, 0, plotW, plotH, fs);
         const at = (c, v) => horiz ? [labW + P(v) * plotW, c] : [c, plotH - P(v) * plotH]; // c : milieu de la boîte (en travers)
         list.forEach((g, i) => {
+            if (o.__anime !== undefined) svg += '<!--g-->'; // 📅 animé : un morceau par groupe
             const c = band * (i + .5) + (horiz ? 0 : labW), s = g.st, col = g.color;
             const seg = (v1, v2, c1, c2) => { const [x1, y1] = at(c1, v1), [x2, y2] = at(c2, v2); return `<line x1="${r2(x1)}" y1="${r2(y1)}" x2="${r2(x2)}" y2="${r2(y2)}" stroke="${col}" stroke-width="1.6"/>`; };
             if (o.points) g.xs.slice(0, 2000).forEach((x, k) => { const [px, py] = at(c + (jitter(x.i + k) - .5) * bw * .9, x.v); svg += `<circle cx="${r2(px)}" cy="${r2(py)}" r="${r2(Math.max(1.5, fs * .2))}" fill="${col}" fill-opacity=".45">${tip(`${x.label ? x.label + ' — ' : ''}${fmt(x.v)}${u}`)}</circle>`; });
@@ -236,6 +238,7 @@
             if (horiz) svg += T(labW - 6, c - fs * .3, cut(g.name, labW - 8, fs), {size: fs, anchor: 'end'}) + T(labW - 6, c + fs * .75, `${s.n} val.`, {size: fs * .72, anchor: 'end', fill: '#888'});
             else svg += T(c, plotH + fs, cut(g.name, band - 2, fs * .9), {size: fs * .9, anchor: 'middle'}) + T(c, plotH + fs * 2.1, `${s.n} val.`, {size: fs * .72, anchor: 'middle', fill: '#888'});
         });
+        if (o.__anime !== undefined) svg += '<!--g-->';
         let h = plotH + (horiz ? fs * 1.8 : fs * 2.8);
         if (o.yLabel) { svg += T(horiz ? labW + plotW / 2 : 2, horiz ? h + fs * .3 : -fs * .2, o.yLabel, {size: fs * .85, anchor: horiz ? 'middle' : 'start', weight: 600}); if (horiz) h += fs * 1.4; }
         const pad = horiz ? 0 : fs * (o.yLabel ? 1.4 : .8);
@@ -303,15 +306,15 @@
         const Y = v => plotH - (v - tk.lo) / (tk.hi - tk.lo || 1) * plotH;
         let svg = yAxis(tk, left, 0, plotW, plotH, fs), prevEnd = null;
         // 🎬 marche par marche (o.avance) : chaque hausse ou baisse grandit depuis le total d'avant, le total suit
-        const AX = ext.animeConstruit, av = AX?.av(o) ?? null, full = bars; let bars1 = bars, now = 0, lab1 = '';
-        if (av !== null) { bars1 = bars.map((b, i) => { const k = AX.prog(av, i, bars.length, .15); if (k > 0) { lab1 = b.label; now = b.a + (b.b - b.a) * k; } return {...b, k, b1: b.a + (b.b - b.a) * k}; }); AX.say(`${lab1 ? lab1 + ' · ' : ''}${i18n('total')} : ${fmt(now)}${u}`); }
+        const AX = ext.animeConstruit, av = AX?.av(o) ?? null, full = bars; let bars1 = bars, now = 0, sure = 0, lab1 = '';
+        if (av !== null) { bars1 = bars.map((b, i) => { const k = AX.prog(av, i, bars.length, .15); if (k > 0) { lab1 = b.label; now = b.a + (b.b - b.a) * k; sure = k > .97 ? b.b : b.a; } return {...b, k, b1: b.a + (b.b - b.a) * k}; }); AX.say(`${lab1 ? lab1 + ' · ' : ''}${i18n('total')} : ${fmt(sure)}${u}`); } // le total écrit : celui des marches posées, jamais une valeur entre deux
         bars1.forEach((b0, i) => { const b = av === null ? b0 : {...b0, b: b0.b1}; if (av !== null && b0.k <= 0) return;
             const x = left + band * i + band * .14, w = band * .72, isTot = !!b.type, col = color(b.color, isTot ? tot : b.v >= 0 ? up : down);
             if (o.connectors !== false && prevEnd !== null) svg += `<line x1="${r2(x - band * .28)}" y1="${r2(Y(prevEnd))}" x2="${r2(x)}" y2="${r2(Y(prevEnd))}" stroke="currentColor" stroke-opacity=".45" stroke-dasharray="3 3"/>`;
             svg += `<rect x="${r2(x)}" y="${r2(Y(Math.max(b.a, b.b)))}" width="${r2(w)}" height="${r2(Math.max(1, Math.abs(Y(b.a) - Y(b.b))))}" fill="${col}" rx="2">${tip(`${b.label} : ${isTot ? fmt(b.b) : sgn(b.v)}${u}${isTot ? '' : ` → ${fmt(b.b)}`}`)}</rect>`;
             if (o.values !== false && w > textW(fmt(b.v), fs * .75) * .8 && (av === null || b0.k > .85)) { const txt = isTot || b.type === 'start' ? fmt(b.b) : sgn(b.v), above = isTot || b.v >= 0; svg += T(x + w / 2, above ? Y(Math.max(b.a, b.b)) - fs * .6 : Y(Math.min(b.a, b.b)) + fs * .65, txt, {size: fs * .78, anchor: 'middle', weight: isTot ? 700 : 500}); }
             prevEnd = b.b; });
-        if (av !== null) { const yy = Y(now), xr = left + plotW; svg += `<line class="dga-now" x1="${r2(left)}" x2="${r2(xr)}" y1="${r2(yy)}" y2="${r2(yy)}" stroke="#dc2626" stroke-width="1.4"/>` + AX.cap(xr, clamp(yy - fs * .9, fs * .8, plotH - fs), `${fmt(now, 0)}${u}`, fs * 1.4, {fill: '#1d1d1f'}); }
+        if (av !== null) { const yy = Y(now), xr = left + plotW; svg += `<line class="dga-now" x1="${r2(left)}" x2="${r2(xr)}" y1="${r2(yy)}" y2="${r2(yy)}" stroke="#dc2626" stroke-width="1.4"/>` + AX.cap(xr, clamp(yy - fs * .9, fs * .8, plotH - fs), `${fmt(sure)}${u}`, fs * 1.4, {fill: '#1d1d1f'}); }
         const L = catLabels(full.map(b => b.label), left, band, plotH, fs);
         return {h: plotH + L.h, svg: svg + L.svg, legend: [{label: 'Hausse', color: up}, {label: 'Baisse', color: down}, {label: 'Total / sous-total', color: tot}]};
     }
@@ -492,7 +495,7 @@
         const [what, gender] = sourceKey(key), r = await fetchN(what, gender ? {gender} : {}, spec), items = r.items || [];
         if (!items.length) throw new Error(i18n('Aucune donnée dans l’arbre pour ce choix (dates manquantes ?).'));
         const g = groupBy === 'century' ? x => x.century : groupBy === 'sex' ? x => x.group : () => '';
-        let rows = items.map(x => ({label: x.name, value: x.value, group: g(x)}));
+        let rows = items.map(x => ({label: x.name, value: x.value, group: g(x), ...(spec.kind === 'beeswarm' || x.year === undefined ? {} : x.year ? {year: x.year} : {priv: '1'})})); // 📅 l'année fait bouger le dessin (heritage-diagram-anime-temps.js) ; priv : jamais compté dans l'animation
         if (groupBy === 'century') rows.sort((a, b) => centuryOrder(a.group) - centuryOrder(b.group));
         const lbl = valuesSources().find(([k]) => k === key)?.[1] || '';
         spec.rows = rows; spec.o = {...(spec.o || {}), title: i18n(lbl) + (groupBy === 'century' ? (what === 'ages_marriage' ? i18n(', par siècle du mariage') : i18n(', par siècle de naissance')) : ''), unit: what === 'birth_years' ? '' : i18n('ans', {ctx: 'unite'}), source: i18n('D’après {n} personnes de l’arbre', {n: fmt(r.total || items.length, 0)})};

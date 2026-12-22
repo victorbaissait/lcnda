@@ -311,7 +311,8 @@
         const o = spec.o || {}, g = graphOf(spec);
         if (!g.links.length) return empty(W, fs, 'Ajoute des liens : une personne, une autre, et la sorte de lien (témoin, parrain, voisin…).');
         const nc = nodeColors(spec, g, o.colorBy || 'group'), kc = kindColors(spec, g);
-        const st = netState(g, {...o, groupArr: nc.groups ? Int32Array.from(nc.groups) : null, groupKey: o.colorBy || ''});
+        const st = netState(g, {...o, groupArr: nc.groups ? Int32Array.from(nc.groups) : null, groupKey: (o.colorBy || '') + (o.__anime !== undefined ? '~' : '')});
+        if (o.__anime !== undefined) for (let i = st.iter || 0; st.alpha > .02 && i < 600; i++) netStep(st); // 📅 animé : la place définitive d'abord, les points ne bougent plus (heritage-diagram-anime-temps.js)
         const H = clamp(num(o.height) || Math.round(W * .68), 220, 2400);
         let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
         for (let i = 0; i < st.n; i++) { x0 = Math.min(x0, st.x[i]); x1 = Math.max(x1, st.x[i]); y0 = Math.min(y0, st.y[i]); y1 = Math.max(y1, st.y[i]); }
@@ -717,7 +718,7 @@
         const V = Array.from({length: 12}, () => ser.map(() => 0));
         rows(spec).slice(0, 400).forEach((r, i) => { const m = monthIndex(r.label, i); if (m < 0) return; ser.forEach((_, j) => { V[m][j] += Math.max(0, num(r['s' + j])); }); });
         const style = o.style || 'side', stack = style === 'stack';
-        const max = Math.max(1e-9, ...V.map(v => stack ? v.reduce((a, b) => a + b, 0) : Math.max(...v)));
+        const max = Math.max(1e-9, o.__vmax || 0, ...V.map(v => stack ? v.reduce((a, b) => a + b, 0) : Math.max(...v)));
         if (max <= 1e-9) return empty(W, fs, 'Ajoute des chiffres pour chaque mois (janvier à décembre).');
         const hMax = num(o.height) > 80 ? num(o.height) : 1e9, labR = fs * 2.4, Rm = Math.max(40, Math.min(W / 2, hMax / 2) - labR), cx = W / 2, cy = Rm + labR;
         const r0 = Rm * clamp(num(o.hole) ?? 10, 0, 60) / 100, rr = v => r0 + (Rm - r0) * (o.scale === 'linear' ? v / max : Math.sqrt(v / max));

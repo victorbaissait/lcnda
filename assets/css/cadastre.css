@@ -108,3 +108,37 @@
 :root[data-theme="dark"] .cad-map-zoom button, :root[data-theme="dark"] .cad-map-tog { background: #242424; color: #e8e8e8; border-color: #555; }
 :root[data-theme="dark"] .cad-dl-row { border-bottom-color: #3a3a3a; }
 :root[data-theme="dark"] .cad-dl-row dt, :root[data-theme="dark"] .cad-card .card-head h3 small { color: #aaa; }
+
+/* 👤 relier une parcelle à une personne (heritage-cadastre-relier.js) : la bulle de la Carte, la fenêtre d'ajout, la ligne d'une fiche sans parcelle */
+.cad-pop.is-who { width: 340px; max-height: calc(100% - 16px); overflow-y: auto; overscroll-behavior: contain; }
+.cad-pop [hidden], .cadr [hidden] { display: none; }
+.cadr-who, .cadr, .cadr-people, .cadr-hits { display: grid; gap: 8px; min-width: 0; }
+.cadr-people { gap: 6px; }
+.cadr-people button, .cadr-way { display: grid; gap: 0 8px; min-height: 44px; padding: 7px 10px; border: 2px solid #111; border-radius: 0; background: var(--card-bg); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.cadr-people button { grid-template-columns: 22px minmax(0, 1fr); }
+.cadr-people button > span { grid-row: 1 / 3; align-self: center; }
+.cadr-people button b { padding: 0; overflow-wrap: anywhere; }
+.cadr-people small, .cadr-way small { color: var(--muted); }
+.cadr-people button[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); box-shadow: inset 5px 0 0 var(--blue); }
+.cadr-people button:focus-visible, .cadr-way:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.cadr-way:hover { border-color: var(--blue); }
+.cadr-f { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; align-items: end; }
+.cadr-f.is-ref { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
+.cadr-f label { display: grid; gap: 4px; min-width: 0; font-size: 13px; font-weight: 700; }
+.cadr-f input, .cadr-f select { width: 100%; min-width: 0; min-height: 42px; box-sizing: border-box; }
+.cadr-quick { display: grid; gap: 10px; padding: 12px; border: 2px solid var(--blue); background: var(--blue-soft); min-width: 0; }
+.cadr-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cadr-chips .is-on { border-color: var(--blue); box-shadow: inset 0 -3px 0 var(--blue); }
+.cadr-hits { max-height: 300px; overflow-y: auto; }
+.cadr-hit { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px; border: 2px solid #111; background: var(--card-bg); }
+.cadr-hit small { display: block; }
+.cadr-more summary { min-height: 32px; cursor: pointer; font-weight: 700; }
+.cadr-ok { margin: 4px 0; font-weight: 700; }
+.cadr-for { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 29; display: flex; gap: 10px; align-items: center; width: max-content; max-width: calc(100% - 24px); box-sizing: border-box; padding: 8px 12px; border: 2px solid #111; background: var(--card-bg); color: var(--ink); font-weight: 700; }
+.card.cadr-line { padding: 0; border: 2px dashed var(--muted); background: transparent; box-shadow: none; }
+.cadr-line-in { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; padding: 8px 12px; color: var(--muted); }
+@media (max-width: 480px) { .cadr-f.is-ref { grid-template-columns: minmax(0, 1fr); } .cadr-hit { grid-template-columns: 46px minmax(0, 1fr); } .cadr-hit > :last-child { grid-column: 1 / -1; } }
+@media print { .cadr-line, [data-cadr-add] { display: none !important; } }
+:root[data-theme="dark"] .cadr-people button, :root[data-theme="dark"] .cadr-way, :root[data-theme="dark"] .cadr-hit, :root[data-theme="dark"] .cadr-for { background: #242424; color: #e8e8e8; border-color: #e8e8e8; }
+:root[data-theme="dark"] .cadr-people button[aria-pressed="true"], :root[data-theme="dark"] .cadr-quick { background: #1d2a44; border-color: var(--blue-bright); }
+:root[data-theme="dark"] :is(.cadr-people, .cadr-way) small, :root[data-theme="dark"] .cadr-line-in { color: #b4b4b4; }

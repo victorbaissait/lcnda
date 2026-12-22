@@ -102,7 +102,7 @@ function dfa_survival(PDO $pdo, string $by, string $scope, int $root): array
     if ($by === 'branch' || $by === 'gen') { $scope = 'anc'; $r = dgn_root($pdo, $root); foreach (dgn_sosa($pdo, $r, 30, 120000) as $s => $id) { if (!isset($sosa[$id])) { $sosa[$id] = $s; } } }
     $keep = $scope === 'anc' && $sosa ? dgo_restrict($pdo, array_map(static fn() => true, $sosa)) : dfa_scope($pdo, $scope, $root);
     $now = [(int) date('Y'), (int) date('n'), (int) date('j'), true];
-    $rows = []; $unknown = 0;
+    $rows = []; $unknown = 0; $yearFor = dchf_anim_year($pdo, true);
     foreach ($lives as $id => $p) {
         if ($keep !== null && !isset($keep[$id])) { continue; }
         if (!$p['b']) { continue; }
@@ -120,7 +120,7 @@ function dfa_survival(PDO $pdo, string $by, string $scope, int $root): array
             default => dchf_century($p['b'][0]),
         };
         if ($by === 'branch' && $s <= 1) { continue; }
-        $rows[] = ['group' => $group, 'age' => $age, 'dead' => $dead, 'id' => $id];
+        $rows[] = ['group' => $group, 'age' => $age, 'dead' => $dead, 'id' => $id, 'year' => $dead ? $yearFor((int) $id, $p['b'][0]) : ''];
         if (count($rows) >= 30000) { break; }
     }
     return ['rows' => $rows, 'unknown' => $unknown, 'by' => $by];

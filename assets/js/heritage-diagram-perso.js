@@ -281,7 +281,7 @@
         if (spec.o?.time?.by === 'build' && ext.animeConstruit?.BUILD?.[spec.kind]) return null; // 🎬 « Il se construit » choisi (heritage-diagram-anime-construit.js) : pas d'années à lire
         if (typeof K.time?.range === 'function' && typeof K.time?.at === 'function') {
             try { const [a, b] = K.time.range(spec) || []; if (Number.isFinite(a) && Number.isFinite(b) && b > a) return {from: a, to: b, years: steps(a, b, spec), gen: true, at: y => K.time.at(clone(spec), y)}; } catch (_) {}
-            return null;
+            if (!K.time.orRows) return null; // orRows : radar, rectangles… sans tableau des années, leurs lignes « 1700 », « 1710 »… apparaissent une à une
         }
         const rows = rowsOf(spec);
         // des catégories qui sont des années (« 1700 », « 1710 »…) : elles apparaissent une à une, l'échelle ne bouge pas
@@ -327,7 +327,7 @@
     /** onTime(patch) : De / À / pas changés sous l'aperçu de l'éditeur (gardés dans spec.o.time) ; sans lui (diagramme posé), la lecture change sur place */
     function player(box, spec, {onStop = null, onTime = null} = {}) {
         // 🎢 un diagramme en mouvement (heritage-diagram-course-mouvement.js) : la même barre, mais elle avance en continu, au rythme réglé
-        const CM = ext.courseMouvement, F = CM?.film?.(spec) || ext.animeConstruit?.film?.(spec) || null, AC = !!F?.rec, T = (F ? null : timeInfo(spec)) || F; if (!T || T.years.length < 2) return null;
+        const CM = ext.courseMouvement, F = ext.diagramAnime?.film?.(spec) || CM?.film?.(spec) || ext.animeConstruit?.film?.(spec) || null, AC = !!F?.rec, T = (F ? null : timeInfo(spec)) || F; if (!T || T.years.length < 2) return null;
         const host = box.parentElement; host.querySelector(':scope > .h-dgp-play')?.remove();
         const o = spec.o || {}, tm = o.time || {};
         let i = T.years.length - 1, timer = 0, speed = SPEEDS.find(s => s[0] === (tm.speed || ''))?.[2] || 450, loop = !!tm.loop;
@@ -348,12 +348,13 @@
         let start = () => { if (i >= T.years.length - 1) show(0); pb.textContent = '⏸'; pb.setAttribute('aria-label', i18n('Mettre en pause')); timer = setInterval(tick, calm() ? Math.max(speed, 1200) : speed); };
         if (F) { // en continu : i = la seconde du film ; mouvements réduits : une année à la fois
             const rate = () => (speed > 450 ? .5 : speed < 450 ? 2 : 1), label = sec => { range.value = String(sec); out.textContent = AC ? F.label(F.yearAt(sec)) : fmt(Math.floor(F.yearAt(sec) + 1e-6), 0); }; // AC : un diagramme qui se construit (heritage-diagram-anime-construit.js) dit lui-même où il en est
-            i = AC ? F.dur : CM.posOf(box) ?? F.secOf(CM.stillYear(spec, F)); i = clamp(i, 0, F.dur); if (!AC) label(i); else if (F.build) out.textContent = '100 %'; else out.textContent = fmt(Math.floor(F.to + 1e-6), 0);
-            show = sec => { i = clamp(sec, 0, F.dur); if (!AC) CM.keepPos(box, i); label(i); box.innerHTML = F.svg(F.yearAt(i)); };
+            let first = !!F.mine && F.still < F.dur; // 🎬 heritage-diagram-anime-tous.js : au repos, l'instant qui ressemble au dessin affiché ; ▶ part du début
+            i = F.mine ? F.still : AC ? F.dur : CM.posOf(box) ?? F.secOf(CM.stillYear(spec, F)); i = clamp(i, 0, F.dur); if (!AC || F.mine) label(i); else if (F.build) out.textContent = '100 %'; else out.textContent = fmt(Math.floor(F.to + 1e-6), 0);
+            show = sec => { first = false; i = clamp(sec, 0, F.dur); if (!AC) CM.keepPos(box, i); label(i); box.innerHTML = F.svg(F.yearAt(i)); };
             const cut = () => { cancelAnimationFrame(timer); clearTimeout(timer); timer = 0; };
             stop = () => { cut(); pb.textContent = '▶'; pb.setAttribute('aria-label', i18n('Lire les années')); };
-            start = () => { if (i >= F.dur - .01) show(0); pb.textContent = '⏸'; pb.setAttribute('aria-label', i18n('Mettre en pause'));
-                let last = 0, rest = 0; const end = again => { if (loop) { show(0); rest = 0; return again(); } stop(); onStop?.(); };
+            start = () => { if (first || i >= F.dur - .01) show(0); pb.textContent = '⏸'; pb.setAttribute('aria-label', i18n('Mettre en pause'));
+                let last = 0, rest = 0; const end = again => { if (loop) { show(0); rest = 0; return again(); } stop(); if (!F.chain) onStop?.(); };
                 if (calm()) { const step = () => { if (!bar.isConnected) return cut(); if (i >= F.dur) return end(() => { timer = setTimeout(step, 1200); }); const y = F.yearAt(i), n = F.years.find(v => v > y + 1e-3); show(n === undefined ? F.dur : F.secOf(n)); timer = setTimeout(step, 1200 / rate()); }; timer = setTimeout(step, 600); return; }
                 const go = now => { if (!bar.isConnected || !box.isConnected) return cut(); const d = last ? Math.min(.1, (now - last) / 1000) * rate() : 0; last = now;
                     if (i < F.dur) show(i + d); else if ((rest += d) >= F.hold) return end(() => { timer = requestAnimationFrame(go); });
@@ -364,7 +365,7 @@
         range.addEventListener('input', () => { stop(); show(Number(range.value)); });
         bar.querySelector('[data-dgp-speed]').addEventListener('change', e => { speed = SPEEDS.find(s => s[0] === e.target.value)?.[2] || 450; if (timer) { stop(); start(); } });
         bar.querySelector('[data-dgp-loop]').addEventListener('change', e => { loop = e.target.checked; });
-        bar.querySelector('[data-dgp-all]').addEventListener('click', () => { stop(); if (F && !AC) { show(F.dur); return onStop?.(); } if (AC) { i = F.dur; label(i); box.innerHTML = R().svg(spec); return onStop?.(); } i = T.years.length - 1; range.value = String(i); out.textContent = fmt(T.years[i], 0); box.innerHTML = R().svg(spec); onStop?.(); });
+        bar.querySelector('[data-dgp-all]').addEventListener('click', () => { stop(); if (F && !AC) { show(F.dur); return onStop?.(); } if (AC) { i = F.mine ? F.still : F.dur; label(i); first = !!F.mine && F.still < F.dur; box.innerHTML = R().svg(spec); return onStop?.(); } i = T.years.length - 1; range.value = String(i); out.textContent = fmt(T.years[i], 0); box.innerHTML = R().svg(spec); onStop?.(); });
         // ⏱ De / À / pas : gardés dans le diagramme (éditeur) ou appliqués sur place (diagramme posé)
         const setTime = patch => { stop(); const p = {}; Object.entries(patch).forEach(([k, v]) => { p[k] = v === '' || v === null || !Number.isFinite(Number(v)) ? undefined : Number(v); });
             if (onTime) return onTime(p);
@@ -375,9 +376,9 @@
         const rangeOk = () => { const a = yIn(fromEl), b = yIn(toEl), bad = a !== '' && b !== '' && b <= a; [fromEl, toEl].forEach(x => x.setAttribute('aria-invalid', bad ? 'true' : 'false')); return !bad; };
         [fromEl, toEl].forEach(el => el.addEventListener('change', () => { if (!rangeOk()) { A()?.toast?.(i18n('« À » doit venir après « De ».'), 'error'); return; } setTime({from: yIn(fromEl), to: yIn(toEl)}); }));
         bar.querySelector('[data-dgp-step]').addEventListener('change', e => setTime({step: e.target.value}));
-        bar.querySelector('[data-dgp-video]')?.addEventListener('click', e => (AC ? (stop(), recordVideo(spec, F.rec(speed > 450 ? .5 : speed < 450 ? 2 : 1), speed, e.currentTarget)) : F && ext.courseSorties ? (stop(), ext.courseSorties.openExport({name: spec.o?.title || '', getSpec: () => spec, value: 'mp4'})) : recordVideo(spec, T, speed, e.currentTarget)));
+        bar.querySelector('[data-dgp-video]')?.addEventListener('click', e => (F?.mine ? (stop(), ext.diagramAnime.video(spec)) : AC ? (stop(), (btn => ext.animeConstruit.video(spec, s2 => { const F2 = ext.animeConstruit.film(s2); return F2 && recordVideo(s2, F2.rec(speed > 450 ? .5 : speed < 450 ? 2 : 1), speed, btn); }))(e.currentTarget)) : F && ext.courseSorties ? (stop(), ext.courseSorties.openExport({name: spec.o?.title || '', getSpec: () => spec, value: 'mp4'})) : recordVideo(spec, T, speed, e.currentTarget)));
         bar.querySelector('[data-dgp-anim]')?.addEventListener('click', () => { stop(); ext.openAnimStudio({diagram: {spec: clone(spec), name: spec.title || spec.o?.title || spec.name || ''}}); }); // 🎞 heritage-anim-studio.js
-        bar._stop = stop; bar._show = show; bar._years = T.years; if (AC && F.build) bar.querySelector('.h-dgp-range').hidden = true; if (AC) range.setAttribute('aria-label', i18n('Avancée')); if (F) { bar._seek = sec => { stop(); show(sec); }; bar._film = F; box._courseShown = spec; }
+        bar._stop = stop; bar._show = show; bar._years = T.years; if (AC && F.build) bar.querySelector('.h-dgp-range').hidden = true; if (AC) range.setAttribute('aria-label', i18n('Avancée de la lecture')); if (F) { bar._seek = sec => { stop(); show(sec); }; bar._film = F; box._courseShown = spec; }
         return bar;
     }
     /** 🎬 le moteur vidéo des dessins : chaque image (un <svg> en texte) peinte sur un canevas, enregistrée par le navigateur
@@ -414,7 +415,7 @@
         finally { btn.disabled = false; btn.textContent = old; }
     }
     /** un diagramme posé (page Graphiques, fiche, tableau de bord) : le curseur des années s'il est demandé */
-    function mount(box, spec) { if (!hasDom || !box) return; bulle(box, spec, null); if (!spec?.o?.time?.show) return; player(box, spec); }
+    function mount(box, spec) { if (!hasDom || !box) return; bulle(box, spec, null); ext.diagramAnime?.posed?.(box, spec); if (!spec?.o?.time?.show) return; player(box, spec); }
     /** 💬 la bulle des données (heritage-diagram-bulle.js, chargé à la demande) : retenue sur l'élément tant que le module n'est pas là */
     function bulle(box, spec, api) { try { box._blSpec = spec; box._blApi = api; box.classList.add('h-bl-host'); ext.diagramBulle?.attach?.(box, spec, api); } catch (e) { console.error(e); } }
 
@@ -677,8 +678,10 @@
         // le curseur ▶ des années, sous l'aperçu (les annotations se voient aussi pendant la lecture)
         const shownSpec = shown || api.spec();
         const onTime = patch => { const s = api.spec(); s.o = s.o || {}; const tm = {...(s.o.time || {})}; Object.entries(patch).forEach(([k, v]) => { if (v === undefined) delete tm[k]; else tm[k] = v; }); s.o.time = tm; api.changed(); api.repaintPerso?.(); };
-        if (ext.courseMouvement?.film?.(shownSpec) || ext.animeConstruit?.film?.(shownSpec) || timeInfo(shownSpec)) player(prev, shownSpec, {onStop: () => api.redraw?.(), onTime});
+        const AN = ext.diagramAnime; let bar = null;
+        if (AN?.film?.(shownSpec) || ext.courseMouvement?.film?.(shownSpec) || ext.animeConstruit?.film?.(shownSpec) || timeInfo(shownSpec)) bar = player(prev, shownSpec, {onStop: () => api.redraw?.(), onTime});
         else prev.parentElement?.querySelector(':scope > .h-dgp-play')?.remove();
+        AN?.afterPlayer?.(prev, bar, shownSpec); // 🎬 ce que dit chaque passage ; le film joué dès qu'on le change
         bulle(prev, shownSpec, api);
     }
 

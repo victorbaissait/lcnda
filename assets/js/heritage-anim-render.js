@@ -275,11 +275,15 @@
         // 🎞 une carte qui a une projection d'arrivée (🧭 Projection → « Passer d'une projection à l'autre en douceur ») : le passage, de 0 à 100 %
         const mp = ext.diagramRender?.KINDS?.[spec?.kind]?.group === 'Cartes' ? ext.diagramCartes?.morphParam?.(spec) : null;
         if (mp && !out.some(q => q.key === mp.key)) { const q = normParam(mp); if (q) out.push(q); }
+        // 🎬 l'entrée en scène et les transformations (toutes les sortes) : un réglage qui avance seul (heritage-diagram-anime-tous.js)
+        const an = ext.diagramAnime?.animParam?.(spec); if (an && !out.some(q => q.key === an.key)) { const q = normParam(an); if (q) out.push(q); }
         return out;
     }
+    /** le diagramme d'une scène, avec l'entrée choisie pour elle (scene.entree.how) */
+    const dgOf = s => ext.diagramAnime?.sceneSpec?.(s) || s?.spec;
     /** les réglages qui bougent d'une scène : ceux de son diagramme, ou ceux que déclare sa sorte ajoutée (XT) — la valeur de départ : celle de la scène */
     function sceneParamsOf(s) {
-        if (s?.type === 'diagram') return s.spec ? animParamsOf(s.spec) : [];
+        if (s?.type === 'diagram') return s.spec ? animParamsOf(dgOf(s)) : [];
         const L = XT(s?.type)?.animParams;
         return Array.isArray(L) ? L.map(q => normParam({...q, get: () => num(s[q.key])})).filter(Boolean) : [];
     }
@@ -306,7 +310,7 @@
     }
     /** {key: valeur} pour une scène « diagramme » à l'avancement p (seulement les réglages qui ont des points ◆, ou qui avancent seuls) */
     function paramValues(scene, p, local = 0, list = null) {
-        const out = {}; (list || animParamsOf(scene?.spec)).forEach(P => { const v = paramValue(P, scene?.params?.[P.key], p, local); if (Number.isFinite(v)) out[P.key] = v; });
+        const out = {}; (list || animParamsOf(dgOf(scene))).forEach(P => { const v = paramValue(P, scene?.params?.[P.key], p, local); if (Number.isFinite(v)) out[P.key] = v; });
         return out;
     }
 
@@ -316,13 +320,13 @@
         const P = ext.diagramPerso, R = ext.diagramRender; st.ok = !!(R && scene.spec);
         if (!st.ok) return;
         // préparé comme dans Graphiques : fonds de carte chargés, données suivies relues, tuiles du fond mises dedans (data:)
-        let spec = scene.spec;
+        let spec = dgOf(scene);
         try {
-            const copy = JSON.parse(JSON.stringify(scene.spec)), I = ext.diagramsInternals, kr = R.KINDS?.[copy.kind]?.resolve;
+            const copy = JSON.parse(JSON.stringify(spec)), I = ext.diagramsInternals, kr = R.KINDS?.[copy.kind]?.resolve;
             const out = await withTimeout(I?.resolveLive ? I.resolveLive(copy) : kr ? kr(copy) : Promise.resolve(copy), 25000, null);
             if (out && typeof out === 'object' && out.kind && out.kind !== '_missing') spec = out;
             if (!I?.resolveLive && ext.diagramFondCarte?.isMap?.(spec) && ext.diagramFondCarte.read(spec.o || {}).tile) await withTimeout(ext.diagramFondCarte.prefetch(spec), 15000, null);
-        } catch (_) { spec = scene.spec; }
+        } catch (_) { spec = dgOf(scene); }
         st.spec = spec;
         st.params = animParamsOf(spec);
         const TI = P?.timeInfo?.(spec);

@@ -621,7 +621,7 @@
         bind: (pane, io) => bindApp(pane, async () => {
             const r = await getF({what: 'survival', by: val(pane, 'by'), scope: val(pane, 'scope'), root: rootOf(pane)});
             if (!r.rows?.length) throw new Error('Aucune personne avec une naissance et un décès (ou en vie).');
-            const s = io.spec(); s.rows = r.rows.map(x => ({group: x.group, age: String(x.age), dead: x.dead ? '1' : '0', id: x.id}));
+            const s = io.spec(); s.rows = r.rows.map(x => ({group: x.group, age: String(x.age), dead: x.dead ? '1' : '0', id: x.id, ...(x.year === undefined ? {} : x.year ? {year: x.year} : {priv: '1'}) /* 📅 heritage-diagram-anime-temps.js */}));
             titleIf(s, K.fasurvie.sample(), i18n('Survie par {what}', {what: pane.querySelector('[data-dfa="by"]').selectedOptions[0].textContent.toLowerCase()})); io.apply(s);
             return r.unknown ? i18n('{n} personnes prises dans ta base ({u} sans date de décès laissées de côté).', {n: r.rows.length, u: r.unknown}) : i18n('{n} personnes prises dans ta base.', {n: r.rows.length});
         }),

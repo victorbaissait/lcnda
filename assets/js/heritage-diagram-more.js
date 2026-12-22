@@ -588,6 +588,7 @@
         const NS = 72, bwUser = num(o.bandwidth);
         const rot = Math.max(...G.map(g => textW(g.name, fs * .9))) > slot * .95;
         G.forEach((g, k) => {
+            if (o.__anime !== undefined) svg += '<!--g-->'; // 📅 animé : un morceau par groupe (heritage-diagram-anime-temps.js)
             const cx = labW + slot * (k + .5), c = pick(spec, g.i), sd = Math.sqrt(g.s.reduce((a, v) => a + (v - g.mean) ** 2, 0) / Math.max(1, g.n - 1)), iqr = g.q3 - g.q1;
             const h = bwUser > 0 ? bwUser : Math.max((hi - lo) / 200, 1.06 * Math.min(sd || Infinity, iqr > 0 ? iqr / 1.34 : sd || Infinity) * g.n ** -.2) || (hi - lo) / 20;
             const a = Math.max(lo, g.s[0] - h * 2), b = Math.min(hi, g.s[g.n - 1] + h * 2), xs = [], ds = [];
@@ -817,7 +818,7 @@
         html: () => box('🎻 Des âges de ma base', 'Chaque personne donne une valeur (son âge au décès, ou au mariage), rangée dans une catégorie (son siècle, son sexe).', `<label>Valeur${sel('what', [['ages_death', 'Âge au décès'], ['ages_marriage', 'Âge au mariage']], 'ages_death')}</label><label>Catégorie${sel('by', [['century', 'Siècle'], ['group', 'Sexe']], 'century')}</label>`),
         bind: (pane, io) => bindApp(pane, async () => {
             const what = val(pane, 'what'), by = val(pane, 'by'), r = await A().api('diagram_numbers', {what, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {})}); if (!r.items?.length) throw new Error(i18n('Aucune personne avec les deux dates.'));
-            const s = io.spec(); s.rows = r.items.map(it => ({group: by === 'group' ? it.group : it.century, value: it.value})).sort((a, b) => (by === 'century' ? centuryN(a.group) - centuryN(b.group) : 0));
+            const s = io.spec(); s.rows = r.items.map(it => ({group: by === 'group' ? it.group : it.century, value: it.value, ...(it.year === undefined ? {} : it.year ? {year: it.year} : {priv: '1'}) /* 📅 priv : jamais compté dans l'animation (vivant, confidentiel, né il y a moins de cent ans) */})).sort((a, b) => (by === 'century' ? centuryN(a.group) - centuryN(b.group) : 0));
             s.o = {...s.o, unit: i18n('ans'), yLabel: what === 'ages_marriage' ? i18n('Âge au mariage') : i18n('Âge au décès'), sort: by === 'century' ? '' : s.o.sort}; titleIf(s, K.violin.sample(), i18n({'ages_marriage|group': 'Âge au mariage par sexe', 'ages_marriage|': 'Âge au mariage par siècle', 'ages_death|group': 'Âge au décès par sexe'}[`${what === 'ages_marriage' ? 'ages_marriage' : 'ages_death'}|${by === 'group' ? 'group' : ''}`] || 'Âge au décès par siècle')); io.apply(s);
             return i18n('{n} valeurs prises dans ta base.', {n: r.items.length});
         }),

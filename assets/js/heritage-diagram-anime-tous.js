@@ -1,6 +1,6 @@
 /* LCNDA — 🎬 Diagrammes animés, pour TOUTES les sortes (maquette validée docs/design/diagrammes-animes.html, propositions 21 et 22).
  *  22. 🎬 Entrée en scène : se dessine, pousse, un par un, en fondu ; au choix, à l'écran, dans la vidéo et dans le Studio.
- *      spec.o.entree = {how: 'draw' | 'grow' | 'one' | 'fade', dur (s), order: '' | 'x' | 'rev', show (la jouer là où le diagramme est posé)}
+ *      spec.o.entree = {how: 'draw' | 'grow' | 'one' | 'fade', dur (s), order: '' | 'x' | 'rev', years (puis les années défilent), show (la jouer là où le diagramme est posé)}
  *  21. 🔀 Un diagramme devient un autre : chaque élément garde sa couleur et voyage jusqu'à sa nouvelle place.
  *      spec.o.devient = {list: [{kind} | {id, name}, …], dur (s), hold (s), back (revenir au premier)}
  *      {kind} : les mêmes données sous une autre forme ; {id} : un autre de mes diagrammes. On ne fait voyager les éléments que si les
@@ -10,11 +10,11 @@
  *  instant ne dépend pas de l'image d'avant. Sans film demandé, ou au bout de l'entrée, le SVG est rendu tel quel, au caractère près.
  *  L'instant voyage dans le spec : o.__ent (0 → 1, l'entrée seule) ou o.__film (0 → 1, le film entier) ; ext.diagramRender.svg les comprend.
  *  La lecture est commune : film(spec) → {dur, hold, years, svg(s), label(s)…} pour la barre ▶ de ⚙️ Personnaliser (heritage-diagram-perso.js) ;
- *  animParam(spec) pour le Studio (heritage-anim-render.js). Le film joue aussi le réglage « avance » (animParams, 0 → 1) des sortes qui
- *  se construisent (heritage-diagram-anime-construit.js) et les années de celles qui ont des dates.
- *  Les fonds de carte et les diagrammes choisis sont préparés avant de dessiner : ready(spec, {share}) → spec avec __devs (jamais enregistré) ;
+ *  animParam(spec) pour le Studio (heritage-anim-render.js). Entre l'entrée et les transformations, le film joue les années de celles qui ont
+ *  des dates, ou la construction de celles qui se construisent (heritage-diagram-anime-construit.js : film).
+ *  Les fonds de carte et les diagrammes choisis sont préparés avant de dessiner : ready(spec, {share}) → spec avec [DEVS] (un symbole : jamais écrit en JSON, donc jamais enregistré) ;
  *  share : ce qui sort de l'app, sans les personnes vivantes.
- *  API : ext.diagramAnime = {HOWS, entry, enter, film, animParam, check, convert, targets, ready, posed, section, pane…}
+ *  API : ext.diagramAnime = {HOWS, entry, enter, film, animParam, check, convert, targets, ready, calm, posed, afterPlayer, makeFilm, video, send, extra, html, bind, sceneSpec, sceneParams…}
  *  Essai : tests/test-diagrammes-animes-3.js. Textes : assets/i18n/src/diagrammes-animes-tous.tsv */
 (() => {
     'use strict';
@@ -151,7 +151,7 @@
     const HOWS = ['draw', 'grow', 'one', 'fade'], ORDERS = ['', 'x', 'rev'];
     const HOW_LABEL = {draw: 'Se dessine', grow: 'Pousse', one: 'Un par un', fade: 'En fondu'};
     /** o.entree complet et sûr, ou null */
-    function entry(spec) { const e = spec?.o?.entree; if (!e || typeof e !== 'object' || !HOWS.includes(e.how)) return null; return {how: e.how, dur: clamp(num(e.dur, 2.5), .3, 60), order: ORDERS.includes(e.order) ? e.order : '', show: e.show !== false}; }
+    function entry(spec) { const e = spec?.o?.entree; if (!e || typeof e !== 'object' || !HOWS.includes(e.how)) return null; return {how: e.how, dur: clamp(num(e.dur, 2.5), .3, 60), order: ORDERS.includes(e.order) ? e.order : '', show: e.show !== false, years: e.years !== false}; }
 
     /** le point d'où un morceau pousse, et dans quel sens : les barres de leur pied, les parts de leur centre commun, le reste de son milieu */
     function pivots(units) {
@@ -181,7 +181,7 @@
         } else unitsOf({n: {kids: tree.kids.filter(k => !FIXED.test(attr(k, 'class') || ''))}, m: ID}).forEach(u => units.push(u));
         const marks = units.filter(u => u.title), named = marks.length >= 2, movers = [];
         // le cadre (axes, fond de carte) est déjà là : tout ce qui vient avant le premier élément nommé, et les images de fond
-        let seen = !named, run = [], prev = null; const flush = () => { run.forEach((u, j) => { u.of = run.length <= 3 && prev ? prev : null; u.pos = (j + 1) / run.length; }); run = []; };
+        let seen = !named, run = [], prev = null; const flush = () => { const beside = u => { const a = prev && geoOf(prev), b = geoOf(u); if (!a || !b) return false; const x = (b.x0 + b.x1) / 2, y = (b.y0 + b.y1) / 2, d = 16; return x > a.x0 - d && x < a.x1 + d && y > a.y0 - d && y < a.y1 + d; }; let on = true; run.forEach((u, j) => { on = on && (run.length <= 3 || beside(u)); u.of = prev && on ? prev : null; u.pos = (j + 1) / run.length; }); run = []; };
         units.forEach(u => {
             if (named && u.title) { flush(); seen = true; prev = u; u.mark = true; movers.push(u); return; }
             if (!seen || (!named && u.leaves.length === 1 && u.leaves[0].n.tag === 'image')) { u.frame = true; return; }
@@ -191,8 +191,10 @@
         let M = movers.filter(u => u.mark);
         if (order === 'x') { const cx = u => { const g = geoOf(u); return g ? (g.x0 + g.x1) / 2 : Infinity; }; M = M.map((u, i) => [u, cx(u), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0]); } else if (order === 'rev') M = M.slice().reverse();
         const n = Math.max(1, M.length); M.forEach((u, i) => { u.rk = n > 1 ? i / (n - 1) : 0; });
-        movers.forEach(u => { if (!u.mark) u.rk = u.of ? u.of.rk : u.pos; });
         pivots(movers.filter(u => !isText(u)));
+        // une pile de barres pousse d'un bloc : ses morceaux partent ensemble
+        const piles = new Map(); M.forEach(u => { if (!u.pv?.dir) return; const k = u.pv.dir + Math.round((u.pv.dir === 'v' ? u.pv.x : u.pv.y) * 2); if (!piles.has(k)) piles.set(k, u.rk); u.pile = piles.get(k); });
+        movers.forEach(u => { if (!u.mark) { u.rk = u.of ? u.of.rk : u.pos; u.pile = u.of?.pile; } });
         return {svg, tree, movers, frame: units.filter(u => u.frame), deco, n};
     }
     const wrap = (n, k) => (k >= 1 ? str(n) : k <= 0 ? '' : `<g opacity="${r3(k)}">${str(n)}</g>`);
@@ -226,7 +228,7 @@
         if (!plan || k >= 1) return plan ? plan.svg : ''; k = clamp(k, 0, 1);
         const rep = new Map(), n = plan.n, win = how === 'one' ? Math.max(.08, 1 / n) : how === 'draw' ? .6 : how === 'grow' ? .7 : 1;
         const local = rk => clamp((k - rk * (1 - win)) / win, 0, 1);
-        plan.movers.forEach(u => { const t = local(u.rk); if (t >= 1) return;
+        plan.movers.forEach(u => { const t = local(how === 'grow' ? u.pile ?? u.rk : u.rk); if (t >= 1) return;
             rep.set(u.n, how === 'draw' ? redo(u.n, u.leaves, l => drawn(l, t)) : how === 'grow' ? grown(u, out3(t)) : wrap(u.n, how === 'fade' ? smooth(k) : t)); });
         if (how === 'draw') plan.frame.forEach(u => { const t = clamp(k * 3, 0, 1); if (t < 1 && u.leaves.length < 40) rep.set(u.n, redo(u.n, u.leaves, l => drawn(l, t))); });
         if (how === 'fade') plan.frame.forEach(u => rep.set(u.n, wrap(u.n, smooth(k))));
@@ -238,11 +240,12 @@
     /* ═════════ Dessiner sans le film, avec une petite mémoire ═════════ */
     const TRANSIENT = ['__ent', '__film'], MINE = ['entree', 'devient', ...TRANSIENT];
     const strip = (spec, keys = TRANSIENT) => { const o = {...(spec.o || {})}; keys.forEach(k => delete o[k]); return {...spec, o}; };
+    const DEVS = Symbol('dga-devs'); // les étapes préparées par ready() : [{of, spec}]
     let base = null; // ext.diagramRender.svg d'avant ce fichier
     const mem = []; // les derniers dessins préparés : {spec, o, w, …}
     /** même diagramme ? (les données : le même objet ; les réglages : le même texte) */
     const remember = (spec, w, make) => {
-        const o = JSON.stringify(spec.o || {}), keys = Object.keys(spec), hit = mem.find(m => m.w === w && m.o === o && m.keys.length === keys.length && keys.every(k => k === 'o' || m.spec[k] === spec[k]));
+        const o = JSON.stringify(spec.o || {}), keys = Object.keys(spec), hit = mem.find(m => m.w === w && m.o === o && m.keys.length === keys.length && m.spec[DEVS] === spec[DEVS] && keys.every(k => k === 'o' || m.spec[k] === spec[k]));
         if (hit) { mem.splice(mem.indexOf(hit), 1); mem.push(hit); return hit; }
         const m = {spec, o, w, keys, ...make()}; mem.push(m); if (mem.length > 6) mem.shift(); return m;
     };
@@ -269,7 +272,7 @@
     /** les mêmes données sous une autre forme ; null si cette sorte ne lit pas des noms et des chiffres */
     function convert(spec, kind) {
         const K = R()?.KINDS?.[kind]; if (!K) return null;
-        const s = strip(spec, MINE); delete s.__devs; delete s.live; s.o = clone(s.o); ['notes', 'refs', 'facet', 'time'].forEach(k => delete s.o[k]);
+        const s = strip(spec, MINE); delete s[DEVS]; delete s.live; s.o = clone(s.o); ['notes', 'refs', 'facet', 'time'].forEach(k => delete s.o[k]);
         if (kind === spec.kind) return s;
         if (isTable(kind) && isTable(spec.kind)) return {...s, kind};
         const F = figures(spec); if (!F) return null;
@@ -289,7 +292,7 @@
     function itemsOf(units, F) {
         const out = new Map(); if (!F) return out;
         const L = [...new Set(F.rows.map(r => r.label))].sort((a, b) => b.length - a.length), multi = F.series.length > 1, by = new Map();
-        const nameIn = t => { if (by.has(t)) return by.get(t); const l = L.find(x => t === x || (t.startsWith(x) && /^\s*(?:[:—–(,|·]|-\s)/.test(t.slice(x.length)))) || ''; by.set(t, l); return l; };
+        const ap = x => x.replace(/[’‘ʼ]/g, "'").toLowerCase(), nameIn = t => { if (by.has(t)) return by.get(t); const q = ap(t), l = L.find(x => q === ap(x) || (q.startsWith(ap(x)) && /^\s*(?:[:—–(,|·]|-\s)/.test(t.slice(x.length)))) || ''; by.set(t, l); return l; };
         units.forEach(u => { if (!u.title || !geoOf(u)) return; const l = nameIn(u.title); if (!l) return; let k = l;
             if (multi) { const rest = u.title.slice(l.length), i = F.series.map((s, j) => [s, j]).filter(([s]) => s && rest.includes(s)).sort((a, b) => b[0].length - a[0].length)[0]; if (!i) return; k = `${l}|${i[1]}`; }
             if (!out.has(k)) out.set(k, []); out.get(k).push(u); });
@@ -312,7 +315,7 @@
         const d = drawing(strip(spec, MINE), w), i = d.stage; if (i) return i;
         const tree = parse(d.svg), body = tree && bodyOf(tree, d.last); let m = ID; if (body) { m = matrixOf(attr(body, 'transform')); for (let p = body.up; p && p !== tree; p = p.up) m = mul(matrixOf(attr(p, 'transform')), m); }
         const units = tree ? unitsOf({n: body || tree, m}) : [], vb = (tree && attr(tree, 'viewBox') || '0 0 900 600').match(NUM).map(Number);
-        return (d.stage = {spec, svg: d.svg, tree, body, units, W: vb[2], H: vb[3], items: itemsOf(units, figures(spec))});
+        return (d.stage = {spec, svg: d.svg, tree, body, units, W: vb[2], H: vb[3], items: itemsOf(units, figures(spec)), k: 1, dx: 0});
     }
     const fillOf = u => { const l = u.leaves.find(x => x.n.tag !== 'text' && solid(x.fill)) || u.leaves.find(x => solid(x.fill) && x.fill !== 'currentColor'); return l ? solid(l.fill) : solid(u.leaves[0].stroke); };
     /** la couleur de chaque élément, la même du début à la fin : celle du dessin qui en montre le plus */
@@ -323,7 +326,7 @@
     /** un élément peint d'une couleur (les contours, les textes posés dessus : inchangés) */
     const painted = (u, c) => redo(u.n, u.leaves, l => (c && solid(l.fill) && l.fill !== 'currentColor' ? `<${l.n.tag}${withStyle(l.n, `fill:${esc(c)}`)}${l.n.kids.length ? `>${inner(l.n)}</${l.n.tag}>` : '/>'}` : str(l.n)));
 
-    const N = 48;
+    const N = 64;
     /** le contour d'un élément en N points, dans l'image entière, toujours dans le même sens */
     function outline(u) {
         const l = u.leaves.map(x => ({x, s: shapeOf(x.n)})).filter(q => q.s && q.x.n.tag !== 'text').sort((p, q) => size(q) - size(p))[0] || u.leaves.map(x => ({x, s: shapeOf(x.n)})).find(q => q.s); if (!l) return null;
@@ -331,6 +334,8 @@
         const line = !l.s.closed && !(solid(l.x.fill) && Math.abs(area(sub)) > 1) || l.x.fill === 'none', pts = line && !l.s.closed ? sub.concat(sub.slice(0, -1).reverse()) : sub.concat([sub[0]]);
         let tot = 0; const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(tot += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
         const out = []; let j = 1; for (let i = 0; i < N; i++) { const t = tot * i / N; while (j < pts.length - 1 && cum[j] < t) j++; const a = pts[j - 1], b = pts[j], k = cum[j] > cum[j - 1] ? (t - cum[j - 1]) / (cum[j] - cum[j - 1]) : 0; out.push([lerp(a[0], b[0], k), lerp(a[1], b[1], k)]); }
+        // les coins restent des coins : le point le plus proche de chacun s'y pose
+        if (tot > 0) { const at0 = new Map(); for (let i = 0; i < pts.length - 1; i++) { const a = pts[(i || pts.length - 1) - 1], b = pts[i], c = pts[i + 1], u = [b[0] - a[0], b[1] - a[1]], v = [c[0] - b[0], c[1] - b[1]], n = Math.hypot(...u) * Math.hypot(...v); if (n && (u[0] * v[0] + u[1] * v[1]) / n < .9) at0.set(Math.round(cum[i] / tot * N) % N, b); } if (at0.size <= N / 3) at0.forEach((b, i) => { out[i] = b.slice(0, 2); }); }
         return {pts: area(out) < 0 ? out.reverse() : out, line, text: l.x.n.tag === 'text'};
     }
     const area = p => { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; };
@@ -350,8 +355,8 @@
         all.forEach((k, i) => { const P = a.items.get(k), Q = b.items.get(k), n = Math.max(P.length, Q.length); P.forEach(u => flying.a.add(u.n)); Q.forEach(u => flying.b.add(u.n));
             const most = Math.max(1, Math.floor(FLY_MAX / all.length)), step = Math.max(1, Math.ceil(n / most)); // des milliers de petits carrés : on en fait voyager une partie, le dessin d'arrivée est entier
             for (let j = 0; j < n; j += step) L.push({k, i, p: P[Math.floor(j * P.length / n)], q: Q[Math.floor(j * Q.length / n)]}); });
-        const outs = new Map(), outl = u => { if (!outs.has(u)) outs.set(u, outline(u)); return outs.get(u); };
-        const flights = L.map(f => { const p = outl(f.p), q = outl(f.q); if (!p || !q) return null; const c = colors.get(f.k), pc = c || fillOf(f.p) || '#4e79a7', qc = c || fillOf(f.q) || pc; const ca = mid(p.pts), cb = mid(q.pts);
+        const outs = new Map(), outl = (u, st) => { if (!outs.has(u)) { const q = outline(u); outs.set(u, q && {...q, pts: q.pts.map(([x, y]) => [x * st.k + st.dx, y * st.k])}); } return outs.get(u); };
+        const flights = L.map(f => { const p = outl(f.p, a), q = outl(f.q, b); if (!p || !q) return null; const c = colors.get(f.k), pc = c || fillOf(f.p) || '#4e79a7', qc = c || fillOf(f.q) || pc; const ca = mid(p.pts), cb = mid(q.pts);
             return {...f, p, q: {...q, pts: align(p.pts, q.pts)}, pc, qc, ca, cb, lift: Math.min(60, Math.hypot(ca[0] - cb[0], ca[1] - cb[1]) * .12), rk: all.length > 1 ? f.i / (all.length - 1) : 0, tp: p.text ? f.p : null, tq: q.text ? f.q : null}; }).filter(Boolean);
         const sa = shell(a, flying.a, W, H, tag + 'a'), sb = shell(b, flying.b, W, H, tag + 'b');
         return {ok, check: cmp, flights: flights.length, W, H, frame(k) {
@@ -363,8 +368,8 @@
                 const lw = (f.p.line ? 1 - e : 0) + (f.q.line ? e : 0); let s = `<polygon points="${pts}" fill="${esc(c)}"${f.p.line || f.q.line ? ` fill-opacity="${r3(1 - lw)}" stroke="${esc(c)}" stroke-width="${r2(2.5 * lw)}"` : ''}`;
                 // un mot (nuage de mots) : il voyage lui-même, et sa couleur devient la forme
                 const op = Math.min(f.tp ? clamp(e / .45, 0, 1) : 1, f.tq ? clamp((1 - e) / .45, 0, 1) : 1); s += `${op < 1 ? ` opacity="${r3(op)}"` : ''}/>`;
-                const word = (u, o, c0, to) => { const m = u.m, dx = lerp(c0[0], to[0], o.e) - c0[0], dy = lerp(c0[1], to[1], o.e) - c0[1] - up; return o.v > 0 ? `<g transform="translate(${r2(dx)} ${r2(dy)}) matrix(${m.map(r3).join(' ')})" opacity="${r3(o.v)}">${painted(u, c)}</g>` : ''; };
-                if (f.tp) s += word(f.tp, {e, v: 1 - clamp(e / .6, 0, 1)}, f.ca, f.cb); if (f.tq) s += word(f.tq, {e: 1 - e, v: clamp((e - .4) / .6, 0, 1)}, f.cb, f.ca);
+                const word = (u, o, c0, to, st) => { const m = mul([st.k, 0, 0, st.k, st.dx, 0], u.m), dx = lerp(c0[0], to[0], o.e) - c0[0], dy = lerp(c0[1], to[1], o.e) - c0[1] - up; return o.v > 0 ? `<g transform="translate(${r2(dx)} ${r2(dy)}) matrix(${m.map(r3).join(' ')})" opacity="${r3(o.v)}">${painted(u, c)}</g>` : ''; };
+                if (f.tp) s += word(f.tp, {e, v: 1 - clamp(e / .6, 0, 1)}, f.ca, f.cb, a); if (f.tq) s += word(f.tq, {e: 1 - e, v: clamp((e - .4) / .6, 0, 1)}, f.cb, f.ca, b);
                 return s; }).join('');
             return page(a, W, H, sa.under(va) + sb.under(vb) + `<g data-dga-fly="${flights.length}">${fly}</g>` + sa.over(va) + sb.over(vb), same(a, b));
         }};
@@ -377,8 +382,8 @@
     const bgOf = s => s.tree?.kids.find(isBg);
     const heads = s => (s.tree?.kids || []).filter(n => n.tag && n !== s.body && !SKIP.has(n.tag) && !isBg(n));
     /** ce que les deux dessins ont pareil au même endroit (le titre) : il ne bouge pas */
-    const same = (a, b) => { const t = new Set(heads(b).map(str)); return heads(a).map(str).filter(x => t.has(x)); };
-    const cover = (s, css, body, op) => (op <= 0 ? '' : `<g${cssId(attr(s.tree, 'class') || '') ? ` class="${esc(attr(s.tree, 'class'))}"` : ''} font-family="${attr(s.tree, 'font-family') || ''}" color="${attr(s.tree, 'color') || '#1d1d1f'}" style="color:${attr(s.tree, 'color') || '#1d1d1f'}"${op < 1 ? ` opacity="${r3(op)}"` : ''}>${css}${body}</g>`);
+    const same = (a, b) => { if (a.k !== b.k || a.dx !== b.dx) return []; const t = new Set(heads(b).map(str)); return heads(a).map(str).filter(x => t.has(x)); };
+    const cover = (s, css, body, op) => (op <= 0 ? '' : `<g${cssId(attr(s.tree, 'class') || '') ? ` class="${esc(attr(s.tree, 'class'))}"` : ''} font-family="${attr(s.tree, 'font-family') || ''}" color="${attr(s.tree, 'color') || '#1d1d1f'}" style="color:${attr(s.tree, 'color') || '#1d1d1f'}"${s.k !== 1 || s.dx ? ` transform="translate(${r2(s.dx)} 0) scale(${r3(s.k)})"` : ''}${op < 1 ? ` opacity="${r3(op)}"` : ''}>${css}${body}</g>`);
     const live = s => s.tree.kids.filter(n => n.text === undefined && !['title', 'desc'].includes(n.tag) && !isBg(n));
     /** le dessin entier d'une étape, ses éléments peints de leur couleur */
     function whole(s, colors, tag, op = 1) {
@@ -409,15 +414,17 @@
         return list.length ? {list, dur: clamp(num(d.dur, 2.5), .5, 30), hold: clamp(num(d.hold, 1.2), 0, 30), back: !!d.back} : null;
     }
     /** les diagrammes d'arrivée, dessinables tout de suite : ceux que ready a préparés, sinon les mêmes données sous une autre forme */
-    const stepsOf = (spec, D) => D.list.map((x, i) => { const r = spec.__devs?.[i]; if (r && r.of === (x.id || x.kind)) return r.spec; return x.id ? null : convert(spec, x.kind); });
+    const stepsOf = (spec, D) => D.list.map((x, i) => { const r = spec[DEVS]?.[i]; if (r && r.of === (x.id || x.kind)) return r.spec; return x.id ? null : convert(spec, x.kind); });
     const wOf = spec => clamp(num(spec?.o?.width, 0) || 900, 200, 4000);
     /** les passages d'un diagramme : {W, H, stages, legs: [{ok, frame, check}]} */
     function chain(spec, width) {
         const D = becoming(spec); if (!D) return null; const clean = strip(spec, [...TRANSIENT, 'entree']);
         return remember(clean, `chaine|${width || 0}`, () => {
             const W0 = width || wOf(spec), first = strip(clean, MINE), specs = [first, ...stepsOf(spec, D).filter(Boolean)], fades = D.list.filter((x, i) => stepsOf(spec, D)[i]).map(x => x.fade); if (D.back && specs.length > 1) { specs.push(first); fades.push(false); }
-            const S = specs.map(s => { const {__devs, ...rest} = s; return stage(rest, W0); }).filter(s => s.tree), W = Math.max(...S.map(s => s.W)), H = Math.max(...S.map(s => s.H)), colors = palette(S.filter(s => S.length < 2 || S.some(t => t !== s && compare(s, t).ok)));
-            return {c: {W, H, stages: S, colors, legs: S.slice(1).map((b, i) => passage(S[i], b, W, H, colors, `e${i}`, fades[i]))}};
+            const S = specs.map(s => { const rest = {...s}; delete rest[DEVS]; return stage(rest, W0); }).filter(s => s.tree), W = Math.max(...S.map(s => s.W)), top = Math.max(...S.map(s => s.H)), H = Math.min(top, Math.max(Math.min(...S.map(s => s.H)), Math.round(W * .66))), colors = palette(S.filter(s => S.length < 2 || S.some(t => t !== s && compare(s, t).ok)));
+            // le cadre est le même tout du long ; un dessin plus haut (une carte) est réduit pour y tenir
+            const F = new Map(S.map(s => { const k = Math.min(W / s.W, H / s.H, 1); return [s, {...s, k, dx: (W - s.W * k) / 2}]; }));
+            return {c: {W, H, stages: S, first: F.get(S[0]), colors, legs: S.slice(1).map((b, i) => passage(F.get(S[i]), F.get(b), W, H, colors, `e${i}`, fades[i]))}};
         }).c;
     }
     /** l'explication d'un passage impossible, en clair */
@@ -432,52 +439,49 @@
     /** check(spec A, spec B) → {ok, n, total, why, names, text} */
     function check(a, b, width) { const c = compare(stage(strip(a, MINE), width || wOf(a)), stage(strip(b, MINE), width || wOf(a))), {keys, ...rest} = c; return {...rest, text: whyText(c)}; }
 
-    /** préparer ce qui demande d'attendre (fonds de carte, diagrammes choisis) → une copie avec __devs ; share : pour ce qui sort de l'app */
+    /** préparer ce qui demande d'attendre (fonds de carte, diagrammes choisis) → une copie avec [DEVS] ; share : pour ce qui sort de l'app */
     async function ready(spec, ro = {}) {
         const D = becoming(spec); if (!D) return spec;
-        const I = ext.diagramsInternals, clean = strip(spec, MINE); delete clean.__devs;
+        const I = ext.diagramsInternals, clean = strip(spec, MINE), hide = async s => (ro.share && ext.animeConstruit?.hide ? ext.animeConstruit.hide(s) : s); delete clean[DEVS];
         const devs = await Promise.all(D.list.map(async x => { try {
-            if (x.id) { const d = await I?.get?.(x.id); if (!d) return null; const s = await I.resolveLive(strip({...clone(d.spec || {}), kind: d.kind}, MINE), ro); return s && R().KINDS[s.kind] ? {of: x.id, spec: s} : null; }
-            const s = convert(clean, x.kind); if (!s) return null; const kr = R().KINDS[x.kind].resolve; return {of: x.kind, spec: kr ? (await kr(s, ro)) || s : s};
+            if (x.id) { const d = await I?.get?.(x.id); if (!d) return null; const s = await I.resolveLive(strip({...clone(d.spec || {}), kind: d.kind}, MINE), ro); return s && R().KINDS[s.kind] ? {of: x.id, spec: await hide(s)} : null; }
+            const s = convert(clean, x.kind); if (!s) return null; const kr = R().KINDS[x.kind].resolve; return {of: x.kind, spec: await hide(kr ? (await kr(s, ro)) || s : s)};
         } catch (e) { console.error(e); return null; } }));
-        return {...spec, __devs: devs};
+        return {...spec, [DEVS]: devs};
     }
 
     /* ═════════ Le film : l'entrée, les années (ou l'avancement), les transformations ═════════ */
-    const avanceOf = spec => (R()?.KINDS?.[spec?.kind]?.animParams || []).find(p => p?.key === 'avance') || null;
     const nf = y => String(Math.floor(y + 1e-6));
-    /** film(spec, {years}) → {dur, hold, total, segs, at(s) → {svg, label, year}, svg(s), label(s), years, yearAt, secOf…} ou null s'il n'y a rien à jouer.
-     *  years: false — sans les années (le Studio les fait défiler lui-même) */
+    /** film(spec, {years}) → ce que lit la barre ▶ : {mine, dur, hold, svg(s), label(s), years, yearAt, secOf, segs…} ; null s'il n'y a ni entrée ni transformation.
+     *  years: false — sans les années ni la construction (le Studio les fait défiler lui-même) */
     function film(spec, {years = true, width = 0} = {}) {
         if (!spec?.kind || !R()?.KINDS?.[spec.kind]) return null;
-        const CM = ext.courseMouvement; if (CM?.on?.(spec) && years) return null; // 🎢 une course a déjà son film
-        const e = entry(spec), D = becoming(spec), av = avanceOf(spec); if (!e && !D && !av) return null;
-        const still = strip(spec, MINE), TI = years ? ext.diagramPerso?.timeInfo?.(still) : null, segs = []; let t = 0;
+        const e = entry(spec), D = becoming(spec); if (!e && !D) return null;
+        if (years && ext.courseMouvement?.on?.(spec)) return null; // 🎢 une course a déjà son film, et ses propres entrées
+        const still = strip(spec, MINE), segs = [], w = width || undefined; let t = 0, IN = null, TI = null;
+        if (years) { IN = quiet(() => ext.animeConstruit?.film?.(still)); TI = IN ? null : quiet(() => ext.diagramPerso?.timeInfo?.(still)); if (!(TI?.years?.length > 1)) TI = null; }
+        if (IN?.build && e) IN = null; // elle se construit déjà : l'entrée choisie prend la place
+        if (e && !e.years) { IN = null; TI = null; }
         const add = (kind, dur, x = {}) => { if (dur > 0) { segs.push({kind, t0: t, dur, ...x}); t += dur; } };
-        const C = D ? chain(spec, width) : null;
-        const ys = TI && TI.years?.length > 1 ? TI.years : null, start = ys ? TI.at(ys[0]) : av ? {...still, o: {...still.o, avance: num(av.min, 0)}} : still;
-        if (e) add('enter', e.dur, {e, spec: start}); else if (D && !ys && !av) add('hold', Math.max(.6, D.hold), {spec: start, i: 0});
-        if (av) add('avance', clamp(num(av.dur, 8), 1, 120), {});
-        if (ys) add('years', clamp(ys.length * .45, 4, 60), {});
-        if (C) C.legs.forEach((l, i) => { if (i || av || ys || e) add('hold', D.hold, {i}); add('morph', D.dur, {i}); });
+        const C = D ? quiet(() => chain(spec, width)) : null, ys = TI?.years, legs = C?.legs || [];
+        if (e) add('enter', e.dur, {e}); else if (legs.length && !IN && !TI) add('hold', Math.max(.6, D.hold), {i: 0});
+        if (IN) add('inner', IN.dur); else if (TI) add('years', clamp(ys.length * .45, 4, 60));
+        legs.forEach((l, i) => { if (segs[segs.length - 1]?.kind !== 'hold') add('hold', D.hold, {i}); add('morph', D.dur, {i}); });
         if (!t) return null;
-        const w = width || undefined, words = {enter: () => T('entrée en scène'), morph: g => { const k = C.stages[g.i + 1].spec.kind; return '→ ' + T(R().KINDS[k]?.label || ''); }};
-        /** une image du film toujours à la même taille : avec des transformations, dans leur cadre commun */
-        const fit = svg => { if (!C) return svg; const m = svg.match(/^<svg[^>]*viewBox="0 0 ([\d.]+) ([\d.]+)"[^>]*>/); if (!m || (Number(m[1]) === C.W && Number(m[2]) === C.H)) return svg; return svg.replace(/^<svg[^>]*>/, x => x.replace(/viewBox="[^"]*"/, `viewBox="0 0 ${r2(C.W)} ${r2(C.H)}"`).replace(/\swidth="[^"]*"/, ` width="${r2(C.W)}"`).replace(/\sheight="[^"]*"/, ` height="${r2(C.H)}"`)); };
-        const first = () => C.legs[0].frame(0);
-        const tinted = () => (C && !ys && !av ? first() : null); let tintPlan = null;
-        const img = sec => {
-            sec = clamp(sec, 0, t); const g = segs.find(q => sec < q.t0 + q.dur) || segs[segs.length - 1], k = clamp((sec - g.t0) / g.dur, 0, 1);
-            if (g.kind === 'enter') { const v = tinted(); if (v !== null) { tintPlan ??= planOf(v, bodyAt(v), g.e.order) || {none: true}; return tintPlan.none ? v : frameOf(tintPlan, g.e.how, k); } return fit(enter(g.spec, g.e, k, w)); }
-            if (g.kind === 'avance') { const step = num(av.step, .01) || .01, a = num(av.min, 0), b = num(av.max, 1); return fit(draw({...still, o: {...still.o, avance: k >= 1 ? b : r3(a + Math.round((b - a) * k / step) * step)}}, w)); }
-            if (g.kind === 'years') return fit(draw(TI.at(ys[Math.min(ys.length - 1, Math.floor(k * ys.length))]), w));
-            if (g.kind === 'morph') return C.legs[g.i].frame(k);
-            return C.legs[g.i] ? C.legs[g.i].frame(0) : fit(draw(still, w));
-        };
-        const yearAtSec = sec => { const g = segs.find(q => q.kind === 'years'); if (!g) return NaN; return ys[Math.min(ys.length - 1, Math.max(0, Math.floor((sec - g.t0) / g.dur * ys.length)))]; };
-        const label = sec => { const g = segs.find(q => sec < q.t0 + q.dur) || segs[segs.length - 1]; if (g.kind === 'years' || (g.kind === 'enter' && ys)) return nf(yearAtSec(sec)); if (g.kind === 'avance') return Math.round(clamp((sec - g.t0) / g.dur, 0, 1) * 100) + ' %'; if (g.kind === 'morph') return words.morph(g); if (g.kind === 'enter') return Math.round(clamp((sec - g.t0) / g.dur, 0, 1) * 100) + ' %'; return ''; };
-        const hold = 1.2; // la dernière image reste un peu
-        return {mine: true, spec, segs, dur: t, hold, total: t + hold, chain: C, svg: img, label, hasYears: !!ys, full: TI?.full || (TI ? [TI.from, TI.to] : [0, t]), from: TI ? TI.from : 0, to: TI ? TI.to : t, years: ys || [0, t], yearAt: s => s, secOf: s => s, still: t};
+        /** toutes les images ont la même taille : avec des transformations, celle de leur cadre commun */
+        const fit = svg => { if (!C) return svg; const m = svg.match(/^<svg[^>]*?viewBox="0 0 ([\d.]+) ([\d.]+)"[^>]*>/); if (!m || (Number(m[1]) === C.W && Number(m[2]) === C.H)) return svg; const k = Math.min(C.W / m[1], C.H / m[2], 1);
+            return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${r2(C.W)} ${r2(C.H)}" width="${r2(C.W)}" height="${r2(C.H)}">${bgOf(C.first) ? str(bgOf(C.first)) : ''}${m[0].replace(/\swidth="[^"]*"/, ` x="${r2((C.W - m[1] * k) / 2)}" width="${r2(m[1] * k)}"`).replace(/\sheight="[^"]*"/, ` height="${r2(m[2] * k)}"`)}${svg.slice(m[0].length)}</svg>`; };
+        const first = IN ? () => fit(IN.svg(IN.yearAt(0))) : TI ? () => fit(draw(TI.at(ys[0]), w)) : C ? () => C.legs[0].frame(0) : null; let plan0 = null;
+        const enterAt = (g, k) => { if (!first) return enter(still, g.e, k, w); if (!plan0) { const v = first(); plan0 = {v, p: planOf(v, bodyAt(v), g.e.order)}; } return plan0.p ? frameOf(plan0.p, g.e.how, k) : plan0.v; };
+        const segAt = sec => segs.find(q => sec < q.t0 + q.dur - 1e-9) || segs[segs.length - 1], part = (g, sec) => clamp((sec - g.t0) / g.dur, 0, 1), yk = k => ys[Math.min(ys.length - 1, Math.floor(k * ys.length))];
+        const svg = sec => { sec = clamp(sec, 0, t); const g = segAt(sec), k = part(g, sec);
+            return g.kind === 'enter' ? enterAt(g, k) : g.kind === 'inner' ? fit(IN.svg(IN.yearAt(k * IN.dur))) : g.kind === 'years' ? fit(draw(TI.at(yk(k)), w)) : C.legs[g.i].frame(g.kind === 'morph' ? k : 0); };
+        const label = sec => { const g = segAt(clamp(sec, 0, t)), k = part(g, sec); return g.kind === 'inner' ? IN.label(IN.yearAt(k * IN.dur)) : g.kind === 'years' ? nf(yk(k)) : g.kind === 'enter' ? (TI ? nf(ys[0]) : Math.round(k * 100) + ' %') : T(R().KINDS[C.stages[g.i + (g.kind === 'morph' && k >= .5 ? 1 : 0)].spec.kind]?.label || ''); };
+        // les pas de « Réduire les animations » : une étape à la fois
+        const steps = [0]; segs.forEach(g => { if (g.kind === 'years') ys.forEach((y, i) => steps.push(g.t0 + (i + .5) / ys.length * g.dur)); if (g.kind === 'inner') for (let i = 1; i < 12; i++) steps.push(g.t0 + g.dur * i / 12); steps.push(g.t0 + g.dur); });
+        const Y = TI || (IN && !IN.build ? IN : null), id = x => x;
+        const go = segs.find(g => g.kind === 'morph' || (g.kind === 'hold' && !segs.some(q => q.t0 < g.t0 && q.kind === 'morph'))), rest = go && !becoming(spec).back ? go.t0 : t; // l'instant qui ressemble au dessin fixe
+        return {mine: true, rec: true, build: !Y, still: rest, spec, segs, dur: t, hold: 1.2, total: t + 1.2, chain: C, svg, label, years: [...new Set(steps.map(r3))], from: 0, to: Y ? Y.to : t, full: Y?.full || (Y ? [Y.from, Y.to] : [0, t]), yearAt: id, secOf: id};
     }
     const draw = (spec, w) => (base || R().svg)(spec, w);
     /** où est le corps du dessin dans une image du film (posé par compose, dans un groupe) */
@@ -485,11 +489,146 @@
 
     /** 🎞 le Studio : un seul réglage, qui avance seul (l'entrée, puis les transformations) ; les années restent au Studio */
     function animParam(spec) {
-        const F = quiet(() => film(spec, {years: false})); if (!F || (F.segs.length === 1 && F.segs[0].kind === 'avance')) return null;
+        const F = quiet(() => film(spec, {years: false})); if (!F) return null;
         const only = F.segs.every(s => s.kind === 'enter'), step = 1 / clamp(Math.ceil(F.dur * 25), 20, 1500);
         return {key: '__film', label: only ? 'Entrée en scène' : 'Entrée et transformations', min: 0, max: 1, step, default: 0, get: () => 0, auto: {perSecond: 1 / F.dur}, apply: (s, v) => ({...s, o: {...(s.o || {}), __film: v}})};
     }
     const quiet = f => { try { return f(); } catch (e) { console.error(e); return null; } };
+
+
+    /* ═════════ Dans le Studio d'animation : le diagramme de la scène, avec l'entrée choisie pour cette scène (scene.entree.how) ═════════ */
+    function sceneSpec(scene) {
+        const how = scene?.entree?.how, sp = scene?.spec; if (!sp || !how) return sp;
+        const o = {...(sp.o || {})}; if (how === 'none') delete o.entree; else if (HOWS.includes(how)) o.entree = {...(o.entree || {}), how}; return {...sp, o};
+    }
+    /** à l'ouverture dans le Studio : une scène assez longue pour le film ; sinon ce que prévoit la sorte (la construction) */
+    function sceneParams(spec) { const F = quiet(() => film(spec, {years: false})), old = ext.animeConstruit?.sceneParams?.(spec) || {}; return F ? {dur: Math.ceil(F.dur + 2 + (ext.diagramPerso?.timeInfo?.(strip(spec, MINE)) ? 6 : 0))} : old; }
+
+    /* ═════════ Là où le diagramme est posé : l'entrée se joue une fois, quand il arrive à l'écran ═════════ */
+    const HEAVY = 6e5; // un très gros dessin (carte) : il apparaît en fondu, sans être redessiné à chaque image
+    /** posed(box, spec) : box contient déjà le dessin fini ; il reste dessous, l'entrée se joue sur un calque retiré à la fin → fonction d'arrêt, ou null */
+    function posed(box, spec) {
+        const e = entry(spec), svg = box?.querySelector?.('svg'); if (!e || !e.show || !svg || calm() || ext.courseMouvement?.on?.(spec) || typeof root.IntersectionObserver !== 'function') return null;
+        let lay = null, raf = 0; const stop = () => { root.cancelAnimationFrame(raf); lay?.remove(); lay = null; box.classList.remove('dgt-plays'); svg.style.opacity = ''; }, still = strip(spec, MINE);
+        const play = () => {
+            const light = e.how !== 'fade' && svg.outerHTML.length < HEAVY; let t0 = 0;
+            if (light) { lay = root.document.createElement('div'); lay.className = 'dgt-lay'; lay.setAttribute('aria-hidden', 'true'); }
+            const step = now => { if (!box.isConnected || !svg.isConnected || (t0 && lay && !lay.isConnected)) return stop(); const k = t0 ? (now - t0) / 1000 / e.dur : 0; if (k >= 1) return stop();
+                try { if (light) { lay.innerHTML = enter(still, e, k); if (!t0) { const b = box.getBoundingClientRect(), v = svg.getBoundingClientRect(); Object.assign(lay.style, {left: `${v.left - b.left - box.clientLeft + box.scrollLeft}px`, top: `${v.top - b.top - box.clientTop + box.scrollTop}px`, width: `${v.width}px`}); box.classList.add('dgt-plays'); box.appendChild(lay); } } else svg.style.opacity = String(smooth(k)); } catch (err) { console.error(err); return stop(); }
+                if (!t0) t0 = now; raf = root.requestAnimationFrame(step); };
+            raf = root.requestAnimationFrame(step);
+        };
+        const io = new root.IntersectionObserver(l => { if (l.some(x => x.isIntersecting)) { io.disconnect(); play(); } }, {threshold: .25}); io.observe(box);
+        return () => { io.disconnect(); stop(); };
+    }
+
+    /* ═════════ 🎬 Le film qui sort : relu pour partager (ni vivants, ni confidentiels) ═════════ */
+    const toast = (m, k) => A().toast?.(m, k);
+    const canOut = () => !kiosk() && !!ext.animExport?.encodeFrames && !!ext.diagramsInternals?.exportDialog;
+    async function shared(spec) {
+        const I = ext.diagramsInternals, hide = ext.animeConstruit?.hide; if (!I?.resolveLive || !hide) throw new Error(T('Les diagrammes ne sont pas chargés.'));
+        const {devient, ...o} = spec.o || {}, s = await hide(await I.resolveLive({...spec, o}, {share: true})); return devient ? ready({...s, o: {...s.o, devient}}, {share: true}) : s;
+    }
+    /** makeFilm(spec déjà relu, {kind: 'mp4' | 'webm' | 'gif', big, onProgress, alive}) → {blob, ext} */
+    async function makeFilm(spec, {kind = 'mp4', big = false, onProgress = null, alive = () => true} = {}) {
+        const F = film(spec); if (!F) throw new Error(T('Rien à animer : choisis une entrée ou une transformation.'));
+        const gif = kind === 'gif', [W, H] = ext.animeConstruit.sizeOf(F.svg(F.still), gif ? (big ? 900 : 640) : big ? 1920 : 1280), fps = gif ? clamp(Math.floor(240 / F.total), 4, 12) : 30, inline = ext.animRender?.inlineSvg; let key = '', img = null;
+        return ext.animExport.encodeFrames({W, H, fps, total: F.total, format: kind, onProgress, draw: async (g, sec) => {
+            if (!alive()) throw new Error(T('Arrêté.')); const raw = F.svg(sec);
+            if (raw !== key) { let svg = inline ? await inline(raw) : raw; svg = svg.replace(/^<svg[^>]*>/, x => x.replace(/\s(width|height)="[^"]*"/g, '').replace('<svg', `<svg width="${W}" height="${H}"`)); if (!/^<svg[^>]*\sxmlns=/.test(svg)) svg = svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+                img = await new Promise((yes, no) => { const i = new root.Image(); i.onload = () => yes(i); i.onerror = () => no(new Error(T('Image illisible.'))); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }); key = raw; }
+            g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); g.drawImage(img, 0, 0, W, H); }});
+    }
+    /** « ⤓ Exporter » : trois formats de film (les mêmes noms que ceux des sortes qui se construisent, qu'ils remplacent : le film est alors le tout) */
+    function extra({getSpec}) {
+        const sp = getSpec(); if (!canOut() || !quiet(() => film(sp))) return null;
+        const go = kind => async o => {
+            const doc = root.document, dlg = doc.querySelector('dialog.ui-export[open]'), btn = dlg?.querySelector('[data-ui-go]'), alive = () => !dlg || dlg.isConnected, base = o.base || 'diagramme';
+            const out = await makeFilm(await shared(getSpec()), {kind, big: o.fields?.dgasize === 'big', alive, onProgress: k => { if (btn) btn.textContent = `⏳ ${Math.round(k * 100)} %`; }}); if (!alive()) return;
+            const name = `${base}.${out.ext}`, a = doc.createElement('a'); a.href = URL.createObjectURL(out.blob); a.download = name; doc.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+            if (o.saveCopy && A().importMediaFile) { try { await A().importMediaFile(new File([out.blob], name, {type: out.blob.type}), [kind === 'gif' ? 'image' : 'video']); toast(T('Une copie est rangée dans les médias.')); return; } catch (e) { toast(e.message, 'error'); } }
+            toast(T('✓ C’est prêt : {name}', {name}));
+        };
+        const X = {quality: false, copy: true}, ids = ['dga-mp4', 'dga-webm', 'dga-gif'], fab = '🎬 ' + T('Fabriquer la vidéo');
+        return {fields: [{id: 'dgasize', label: T('Taille'), value: 'normal', options: [['normal', T('Normale')], ['big', T('Grande (1080p, plus lourde)')]], show: id => ids.includes(id)}],
+            formats: [{id: ids[0], label: '🎬 ' + T('Vidéo MP4'), hint: T('le diagramme qui bouge ; lue partout'), ext: 'mp4', goLabel: fab, ...X, run: go('mp4')},
+                {id: ids[1], label: '🎬 ' + T('Vidéo WebM'), hint: T('plus légère'), ext: 'webm', goLabel: fab, ...X, run: go('webm')},
+                {id: ids[2], label: '🎞 ' + T('GIF animé'), hint: T('pour un message ; petit et sans son'), ext: 'gif', goLabel: '🎞 ' + T('Fabriquer le GIF'), ...X, run: go('gif')}]};
+    }
+    const before = ext.diagramExportExtra;
+    ext.diagramExportExtra = o => { const a = before ? before(o) : null, b = quiet(() => extra(o)); if (!b) return a; return {...(a || {}), fields: [...(a?.fields || []).filter(f => f.id !== 'dgasize'), ...b.fields], formats: [...b.formats, ...(a?.formats || []).filter(f => !/^dga-/.test(f.id))]}; };
+    /** le bouton 🎬 : la fenêtre d'export commune */
+    const video = (spec, getSpec = () => spec) => (canOut() ? ext.diagramsInternals.exportDialog(spec.o?.title || '', getSpec, {value: 'dga-mp4'}) : toast(T('Ce navigateur ne sait pas enregistrer de vidéo.'), 'error'));
+    /** 📤 le film vers les outils qui prennent une vidéo (le menu commun) */
+    async function send(spec, anchor) {
+        if (kiosk()) return; const old = anchor?.textContent, back = () => { if (anchor) { anchor.disabled = false; anchor.textContent = old; } }; if (anchor) anchor.disabled = true;
+        try { const s = await shared(spec), cap = await ext.animExport.capabilities(1280, 720), out = await makeFilm(s, {kind: cap.webcodecs && cap.avc ? 'mp4' : 'webm', onProgress: k => { if (anchor) anchor.textContent = `⏳ ${Math.round(k * 100)} %`; }}); back();
+            await ext.sendTo('video', {blob: out.blob}, {title: s.o?.title || T(R().KINDS[s.kind]?.label || 'Diagramme'), anchor}); }
+        catch (e) { toast(e.message || String(e), 'error'); } finally { back(); }
+    }
+
+    /* ═════════ ⚙️ Personnaliser → « 🎬 Entrée et transformation » ═════════ */
+    const HOW_TXT = {'': ['Aucune', 'le diagramme est là tout de suite', 'rien n’attire l’œil'], draw: [HOW_LABEL.draw, 'les traits se tracent, comme au crayon', 'long s’il y a des centaines de traits'], grow: [HOW_LABEL.grow, 'les barres montent, les parts s’ouvrent', 'les tailles sont fausses tant que ça bouge'],
+        one: [HOW_LABEL.one, 'on a le temps de lire chaque élément', 'trop rapide au-delà de 40 éléments'], fade: [HOW_LABEL.fade, 'discret, va avec tout', 'on ne suit pas les éléments']};
+    let shown = null, says = [], playAt = 0, mine = null; // le dernier diagramme dessiné dans l'éditeur, ce que dit chaque passage, « à jouer dès que la barre est là », mes diagrammes
+    const kindName = k => { const D = R().KINDS[k]; return D ? `${D.icon} ${T(D.label)}` : ''; };
+    const radio = (name, v, on, txt, dis, attr) => `<label class="dgt-opt"><input type="radio" name="${name}" value="${v}" ${attr}${on ? ' checked' : ''}${dis ? ' disabled' : ''}><span><b>${esc(T(txt[0]))}</b><small class="muted">✓ ${esc(T(txt[1]))} · ✗ ${esc(T(txt[2]))}</small></span></label>`;
+    const secs = (label, attr, v, d, a, b, step, dis) => `<label class="h-dgp-row"><span>${esc(T(label))}</span><input type="number" min="${a}" max="${b}" step="${step}" value="${esc(v ?? '')}" placeholder="${String(d).replace('.', ',')}" ${attr} data-unit="${esc(T('secondes'))}"${dis}></label>`;
+    function choices(spec) {
+        const K = R().KINDS, by = new Map(); targets(spec).forEach(k => { const g = K[k].group || 'Autres'; if (!by.has(g)) by.set(g, []); by.get(g).push(k); });
+        return `<option value="">${esc(T('＋ Ajouter une étape : choisis une forme'))}</option>${[...by].map(([g, l]) => `<optgroup label="${esc(T('Les mêmes données'))} · ${esc(T(g))}">${l.map(k => `<option value="${k}">${esc(kindName(k))}</option>`).join('')}</optgroup>`).join('')}${mine?.length ? `<optgroup label="${esc(T('Un autre de mes diagrammes'))}">${mine.map(d => `<option value="id:${d.id}">${esc(d.name)}</option>`).join('')}</optgroup>` : ''}`;
+    }
+    const sayHtml = i => { const c = says[i]; return c ? `<p class="ui-hint dgt-say${c.ok ? '' : ' is-no'}">${esc(c.text)}</p>` : ''; };
+    const wayHtml = (x, i, dis) => { const no = says[i] && !says[i].ok; return radio('dgt-way' + i, '', !x.fade && !no, ['Chaque élément voyage', 'on suit chacun des yeux, il garde sa couleur', 'seulement entre les mêmes données'], dis || no, `data-dgt-way="${i}"`) + radio('dgt-way' + i, 'fade', x.fade || no, ['En fondu', 'marche entre deux dessins quelconques', 'on perd de vue qui est qui'], dis, `data-dgt-way="${i}"`); };
+    function html(spec) {
+        const ro = kiosk(), dis = ro ? ' disabled' : '', e = entry(spec), raw = spec.o?.entree || {}, D = becoming(spec), d = spec.o?.devient || {}, any = !!(e || D), TI = quiet(() => ext.diagramPerso?.timeInfo?.(strip(spec, MINE))), full = !D || D.list.length < STEP_MAX;
+        if (ext.courseMouvement?.on?.(spec)) return `<p class="ui-hint">${esc(T('Cette course a déjà ses entrées et son film : onglet 🎢 Mouvement.'))}</p>`;
+        return `<p class="ui-hint">${esc(T('▶ sous l’aperçu joue le film ; 🎬 Vidéo et 🎞 Animer l’emportent. L’image fixe, l’impression et le PDF ne changent pas.'))}</p>
+            <h5 class="dgt-h">${esc(T('Entrée en scène'))}</h5><div class="dgt-opts" role="radiogroup" aria-label="${esc(T('Entrée en scène'))}">${['', ...HOWS].map(h => radio('dgt-how', h, (e?.how || '') === h, HOW_TXT[h], ro, 'data-dgt-how')).join('')}</div>
+            <h5 class="dgt-h">🔀 ${esc(T('Devient un autre diagramme'))}</h5>
+            ${D ? `<ol class="dgt-steps">${D.list.map((x, i) => `<li><div class="dgt-step"><b>${esc(x.id ? mine?.find(m => m.id === x.id)?.name || x.name || T('Un autre de mes diagrammes') : kindName(x.kind))}</b>${ro ? '' : `<button type="button" class="icon-button small" data-dgt-del="${i}" title="${esc(T('Retirer cette étape'))}" aria-label="${esc(T('Retirer cette étape'))}">✕</button>`}</div><div data-dgt-say="${i}">${sayHtml(i)}</div><div class="dgt-opts">${wayHtml(x, i, ro)}</div></li>`).join('')}</ol>` : `<p class="ui-hint">${esc(T('Des barres qui deviennent un camembert, puis une carte : chaque élément garde sa couleur et va jusqu’à sa nouvelle place.'))}</p>`}
+            ${ro || !full ? '' : `<select data-dgt-add aria-label="${esc(T('Ajouter une étape'))}">${choices(spec)}</select>${targets(spec).length ? '' : `<p class="ui-hint">${esc(T('Ce diagramme n’est pas fait de noms et de chiffres : il peut seulement passer en fondu vers un autre de tes diagrammes.'))}</p>`}`}
+            ${any && canOut() ? `<div class="h-dg-gridtools"><button type="button" class="button small secondary" data-dgt-out>🎬 ${esc(T('Vidéo ou GIF'))}</button>${ext.sendTo ? `<button type="button" class="button small secondary" data-dgt-send>📤 ${esc(T('Envoyer le film vers…'))}</button>` : ''}</div>` : ''}
+            ${any ? `<details class="dgt-more"${html.open ? ' open' : ''}><summary>⚙️ ${esc(T('Réglages avancés'))}</summary>
+                ${e ? `${secs('Durée de l’entrée', 'data-dgt-e="dur"', raw.dur, 2.5, .3, 60, .1, dis)}
+                <label class="h-dgp-row"><span>${esc(T('Dans quel ordre'))}</span><select data-dgt-e="order"${dis}>${[['', 'Celui du dessin'], ['x', 'De gauche à droite'], ['rev', 'En commençant par la fin']].map(([v, l]) => `<option value="${v}"${e.order === v ? ' selected' : ''}>${esc(T(l))}</option>`).join('')}</select></label>
+                ${TI?.years?.length > 1 ? `<label class="ui-toggle"><input type="checkbox" data-dgt-e="years"${e.years ? ' checked' : ''}${dis}><i></i>${esc(T('Puis les années défilent'))}</label>` : ''}
+                <label class="ui-toggle"><input type="checkbox" data-dgt-e="show"${e.show ? ' checked' : ''}${dis}><i></i>${esc(T('Jouer l’entrée une fois là où le diagramme est posé (Graphiques, fiches, tableau de bord)'))}</label>` : ''}
+                ${D ? `${secs('Durée d’une transformation', 'data-dgt-d="dur"', d.dur, 2.5, .5, 30, .1, dis)}${secs('Pause sur chaque diagramme', 'data-dgt-d="hold"', d.hold, 1.2, 0, 30, .1, dis)}
+                <label class="ui-toggle"><input type="checkbox" data-dgt-d="back"${D.back ? ' checked' : ''}${dis}><i></i>${esc(T('Revenir au premier diagramme à la fin'))}</label>` : ''}
+                <label class="ui-toggle"><input type="checkbox" data-dgt-bar${spec.o?.time?.show ? ' checked' : ''}${dis}><i></i>${esc(T('Montrer aussi la barre ▶ là où le diagramme est posé (Graphiques, fiches, tableau de bord)'))}</label>
+                ${calm() ? `<p class="ui-hint">${esc(T('« Réduire les animations » est demandé : le film avance par étapes, et l’entrée ne se joue pas toute seule.'))}</p>` : ''}</details>` : ''}`;
+    }
+    function bind(el, api, sig) {
+        const edit = (f, play = true) => { if (kiosk()) return; const s = api.spec(); s.o = s.o || {}; f(s.o); ['entree', 'devient'].forEach(k => { if (s.o[k] && !Object.keys(s.o[k]).length) delete s.o[k]; }); playAt = play ? Date.now() : 0; api.changed(); api.repaintPerso?.(); };
+        const list = o => (Array.isArray(o.devient?.list) ? o.devient.list : []);
+        if (!mine && !kiosk()) { mine = []; Promise.resolve(ext.diagramsInternals?.list?.()).then(l => { mine = (l || []).filter(d => R().KINDS[d.kind] && !/^course/.test(d.kind)).map(d => ({id: Number(d.id), name: d.name || T(R().KINDS[d.kind].label)})); const sel = el.querySelector('[data-dgt-add]'); if (sel) sel.innerHTML = choices(api.spec()); }).catch(() => { mine = null; }); }
+        el.addEventListener('toggle', e => { if (e.target.classList?.contains('dgt-more')) html.open = e.target.open; }, {capture: true, ...sig});
+        el.addEventListener('click', e => {
+            const s = api.spec(), del = e.target.closest('[data-dgt-del]'), out = e.target.closest('[data-dgt-out]'), to = e.target.closest('[data-dgt-send], [data-dga-send]');
+            if (del) { const old = clone(s.o.devient), i = Number(del.dataset.dgtDel); says.splice(i, 1); edit(o => { o.devient = {...o.devient, list: list(o).filter((x, j) => j !== i)}; if (!o.devient.list.length) delete o.devient; }, false); A().undoToast?.(T('Étape retirée.'), {undo: () => edit(o => { o.devient = old; }, false)}); return; }
+            if (out) return void video(s, () => api.spec());
+            if (to && (to.dataset.dgtSend !== undefined || quiet(() => film(s)))) { e.stopImmediatePropagation(); send(s, to); } // « Envoyer le film » des sortes qui se construisent : le film entier, avec l'entrée
+        }, {capture: true, ...sig});
+        el.addEventListener('change', e => {
+            const t = e.target, d = t.dataset || {}; if (!Object.keys(d).some(k => /^dgt/.test(k))) return;
+            if ('dgtHow' in d) return edit(o => { if (t.value) o.entree = {...(o.entree || {}), how: t.value}; else delete o.entree; });
+            if ('dgtAdd' in d) { const v = t.value; if (!v) return; const id = /^id:(\d+)$/.exec(v); says = says.slice(0, list(api.spec().o || {}).length); return edit(o => { o.devient = {...(o.devient || {}), list: [...list(o), id ? {id: Number(id[1]), name: mine?.find(m => m.id === Number(id[1]))?.name || ''} : {kind: v}].slice(0, STEP_MAX)}; }); }
+            if ('dgtWay' in d) return edit(o => { o.devient = {...o.devient, list: list(o).map((x, i) => { if (i !== Number(d.dgtWay)) return x; const {fade, ...y} = x; return t.value === 'fade' ? {...y, fade: true} : y; })}; });
+            if ('dgtBar' in d) return edit(o => { const m = {...(o.time || {})}; if (t.checked) m.show = true; else delete m.show; if (Object.keys(m).length) o.time = m; else delete o.time; }, false);
+            const w = 'dgtE' in d ? 'entree' : 'devient', k = d.dgtE || d.dgtD; if (!k) return;
+            edit(o => { const x = {...(o[w] || {})}, on = k === 'show' || k === 'years'; if (t.type === 'checkbox') { if (t.checked === on) delete x[k]; else x[k] = t.checked; } else if (t.value === '') delete x[k]; else x[k] = k === 'order' ? t.value : clamp(num(t.value, 2.5), Number(t.min), Number(t.max)); o[w] = x; });
+        }, sig);
+    }
+    /** après chaque dessin de l'aperçu (heritage-diagram-perso.js : afterDraw) : ce que dit chaque passage, et le film joué une fois quand on vient de le changer */
+    function afterPlayer(prev, bar, spec) {
+        shown = spec; const C = quiet(() => (becoming(spec) && !ext.courseMouvement?.on?.(spec) ? chain(spec) : null)), D = becoming(spec), was = JSON.stringify(says); let j = 0;
+        const S = D && C ? stepsOf(spec, D) : [];
+        says = D ? D.list.map((x, i) => { if (!S[i]) return {ok: false, text: T(x.id ? 'Ce diagramme est introuvable (supprimé ?) : l’étape est sautée.' : 'Cette forme ne sait pas montrer ces données : l’étape est sautée.')}; const c = C.legs[j++]?.check; return c ? {ok: c.ok, text: whyText(c)} : null; }) : [];
+        if (was !== JSON.stringify(says)) root.document.querySelectorAll('[data-dgt-say]').forEach(b => { const i = Number(b.dataset.dgtSay), box = b.nextElementSibling; b.innerHTML = sayHtml(i); if (D?.list[i] && box) box.innerHTML = wayHtml(D.list[i], i, kiosk()); });
+        if (bar && playAt && Date.now() - playAt < 8000 && !calm()) bar.querySelector('[data-dgp-p]')?.click(); playAt = 0;
+    }
+    (ext.diagramPersoExtra = ext.diagramPersoExtra || []).push({id: 'entree', title: '🎬 ' + T('Entrée en scène, devient un autre'), hint: '', html, bind});
 
     /* ═════════ Le dessin commun comprend l'instant ═════════ */
     let films = [];
@@ -498,7 +637,7 @@
         const f = (spec, ...x) => {
             const o = spec?.o; if (!o || (o.__ent === undefined && o.__film === undefined)) return base(spec, ...x);
             try {
-                if (o.__film !== undefined) { const s = strip(spec), key = JSON.stringify(s.o) + '|' + (x[0] || ''), keys = Object.keys(s); let hit = films.find(m => m.key === key && m.keys.length === keys.length && keys.every(k => k === 'o' || m.s[k] === s[k])); if (!hit) { hit = {key, keys, s, F: film(s, {years: false, width: Number(x[0]) || 0})}; films = [...films.slice(-3), hit]; } if (hit.F) return hit.F.svg(clamp(num(o.__film, 1), 0, 1) * hit.F.dur); return base(s, ...x); }
+                if (o.__film !== undefined) { const s = strip(spec), key = JSON.stringify(s.o) + '|' + (x[0] || ''), keys = Object.keys(s); let hit = films.find(m => m.key === key && m.keys.length === keys.length && m.s[DEVS] === s[DEVS] && keys.every(k => k === 'o' || m.s[k] === s[k])); if (!hit) { hit = {key, keys, s, F: film(s, {years: false, width: Number(x[0]) || 0})}; films = [...films.slice(-3), hit]; } if (hit.F) return hit.F.svg(clamp(num(o.__film, 1), 0, 1) * hit.F.dur); return base(s, ...x); }
                 const e = entry(spec) || {how: 'fade', order: ''}; return enter(spec, e, clamp(num(o.__ent, 1), 0, 1), x[0]);
             } catch (err) { console.error(err); return base(strip(spec), ...x); }
         };
@@ -506,6 +645,6 @@
     }
     install();
 
-    ext.diagramAnime = {HOWS, HOW_LABEL, ORDERS, entry, enter, planOf, frameOf, film, animParam, figures, convert, targets, becoming, chain, check, whyText, ready, calm, kiosk, install, parse, flatten, STEP_MAX};
+    ext.diagramAnime = {HOWS, HOW_LABEL, ORDERS, entry, enter, planOf, frameOf, film, animParam, figures, convert, targets, becoming, chain, check, whyText, ready, calm, kiosk, posed, afterPlayer, shared, makeFilm, extra, video, send, html, bind, sceneSpec, sceneParams, install, parse, flatten, STEP_MAX, DEVS};
     if (typeof module === 'object' && module.exports) module.exports = ext.diagramAnime;
 })();

@@ -96,7 +96,7 @@ function dac_clean(array $q): array
     return ['what' => $what, 'by' => $by, 'series' => $series, 'unit' => $unit, 'value' => $value, 'limit' => $limit, 'rules' => $rules, 'match' => dgo_scalar($q, 'match') === 'any' ? 'any' : 'all',
         'sort' => dac_enum($q, 'sort', ['', 'big', 'small', 'az', 'za', 'natural'], '', 'Tri inconnu.'),
         'others' => dac_bool($q, 'others', true), 'empty' => dac_bool($q, 'empty', false), 'distinct' => dac_bool($q, 'distinct', false),
-        'mval' => trim($mval), 'cert' => $cert, 'out' => dac_enum($q, 'out', ['', 'items', 'ids', 'count', 'dates', 'course'], '', 'Sortie inconnue.'),
+        'mval' => trim($mval), 'cert' => $cert, 'out' => dgo_scalar($q, 'out') === 'course' ? 'course' : dac_enum($q, 'out', ['', 'items', 'ids', 'count', 'dates'], '', 'Sortie inconnue.'),
         'opts' => dgo_clean($q)];
 }
 

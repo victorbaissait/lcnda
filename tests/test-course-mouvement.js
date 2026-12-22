@@ -1,4 +1,4 @@
-/* 🎢 Mouvement (fonctions 13, 14, 16, 17, 18, 19 de docs/design/videos-evolution.html), sans navigateur :
+/* 🎢 Mouvement (fonctions 13, 14, 16, 17, 18, 19 de docs/design/videos-evolution.html), sans navigateur puis, à la fin, dans l'app :
  *  heritage-diagram-course-mouvement.js, heritage-diagram-course-sorties.js, site-course-vive.js, et ce qu'ils ajoutent à heritage-anim-export.js.
  *  Avec les vrais calculs et les vrais dessins (app-course-core.js, heritage-diagram-course.js). Noms inventés seulement. */
 'use strict';
@@ -113,10 +113,98 @@ const place = (svg, k) => { const i = svg.indexOf(`data-course-place="${k}"`); r
         const evil = S.pack([{year: 1, svg: '<svg viewBox="0 0 10 10"><script>alert(1)</script><rect x="1" onclick="a()" style="fill:url(http://x.example/a)"/><image href="http://x.example/a.png"/><text>&lt;b&gt;</text></svg>'}, {year: 2, svg: '<svg viewBox="0 0 10 10"></svg>'}], {}); assert.doesNotMatch(JSON.stringify(evil), /script|alert|onclick|x\.example/); assert.match(V.svgAt(evil, 0, 'u'), /&lt;b&gt;/);
         assert.equal(V.ok({...PK, t: ['<svg><script>1</script></svg>']}), false); assert.equal(V.ok({...PK, t: ['<svg onload="x"></svg>']}), false); assert.equal(V.ok({}), false); assert.equal(V.svgAt({t: ['<image href="\uE003"/>'], s: ['https://x.example/a.png'], f: [[0, 1, [], [0]], [0, 2, [], [0]]], dur: 1}, 0, 'u'), '<image href=""/>');
     });
+    await t('19. le site publié : la course part avec son lecteur ; un vivant ou un paquet douteux ne part pas', async () => {
+        const os = require('node:os'), net = require('node:net'), {spawn, spawnSync} = require('node:child_process'), {findPhp, devBundledPhp, phpRuntimeArgs} = require('../electron/php-server'), php = findPhp([devBundledPhp()]), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-course-'));
+        const env = {...process.env, GENEALOGY_DATA_DIR: dir, GENEALOGY_MEDIA_DIR: path.join(dir, 'media'), GENEALOGY_SKIP_REFERENCE: '1', GENEALOGY_APP_SECRET: 'essai-0123456789'}; fs.mkdirSync(env.GENEALOGY_MEDIA_DIR); let proc = null;
+        try {
+            const r = spawnSync(php, [...phpRuntimeArgs(php), '-r', `require 'lib/paths.php'; $p = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p = null; require 'lib/bootstrap.php'; db()->exec("INSERT INTO persons(first_name,last_name,gender,living_status) VALUES('Zoé','VALOMBRE','female','living')"); echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env}); assert.match(r.stdout, /ok$/, r.stderr);
+            const port = await new Promise(res => { const n = net.createServer(); n.listen(0, '127.0.0.1', () => { const q = n.address().port; n.close(() => res(q)); }); }), base = `http://127.0.0.1:${port}/api.php?action=`, H = {'x-carnet-secret': env.GENEALOGY_APP_SECRET};
+            proc = spawn(php, [...phpRuntimeArgs(php), '-S', `127.0.0.1:${port}`, '-t', appRoot, path.join(appRoot, 'router.php')], {cwd: appRoot, env, stdio: 'ignore'});
+            let boot = null; for (let i = 0; i < 150 && !boot; i++) { try { boot = await fetch(base + 'bootstrap', {headers: H}); } catch (_) { await new Promise(x => setTimeout(x, 100)); } }
+            const cookie = (boot.headers.get('set-cookie') || '').split(';')[0], csrf = (await boot.json()).csrf, P = await S.packOf(race(), {limit: 1.5e6}), still = P.still; delete P.still;
+            const post = async data => { const q = await fetch(base + 'save_website', {method: 'POST', headers: {...H, cookie, 'Content-Type': 'application/json'}, body: JSON.stringify({name: 'Essai', data, csrf})}), v = await q.json(); assert.equal(q.status, 200, JSON.stringify(v).slice(0, 300)); return v.result?.id || v.id; };
+            const site = (c, d = 7) => ({v: 1, pages: [{id: 'a', name: 'Accueil', slug: 'index', html: `<div data-lc-block="diagram" data-diagram="${d}"></div>`}], css: '', js: '', theme: {}, settings: {title: 'Essai'}, frozen: {['diagram:' + d]: still, 'course:7': c}});
+            const out = async c => { const id = await post(site(c)); return (await (await fetch(base + 'website_export&format=html&id=' + id, {headers: {...H, cookie}})).text()); };
+            const good = await out(P), un = v => v.replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'), m = good.match(/class="lc-course-vive" data-course="([^"]*)"/); assert.ok(m, good.slice(0, 600)); const c = JSON.parse(un(m[1]));
+            assert.ok(V.ok(c)); assert.equal(V.svgAt(c, 7.3, 'z'), V.svgAt(J(P), 7.3, 'z'), 'le même dessin après le serveur'); assert.match(good, /Course animée à manipuler/, 'le lecteur est dans la page');
+            const zip = Buffer.from(await (await fetch(base + 'website_export&id=' + await post(site(P)), {headers: {...H, cookie}})).arrayBuffer()); assert.ok(zip.includes('js/course-lcnda.js'), 'le lecteur est dans le .zip');
+            const ch = f => ({...J(P), t: J(P).t.map(f)}); for (const [w, b] of Object.entries({script: ch(x => x.replace('</svg>', '<script>1</script></svg>')), evenement: ch(x => x.replace('<svg', '<svg onload="a()"')), adresse: ch(x => x.replace('</svg>', '<image href="https://x.example/a.png"/></svg>')), renvoi: {...J(P), f: [[99, 1, [], []], [99, 2, [], []]]}})) assert.doesNotMatch(await out(b), /lc-course-vive" data-course/, w);
+            const z = J(P); z.s[z.f[3][3][0]] = 'Zoé VALOMBRE'; const v = await out(z); assert.doesNotMatch(v, /Zoé|lc-course-vive" data-course/, 'une personne vivante nommée : la course ne part pas');
+        } finally { proc?.kill(); fs.rmSync(dir, {recursive: true, force: true}); }
+    });
     await t('le code : un seul lecteur ▶ et un seul bouton vidéo, pas de confirm / prompt / alert, rien en ligne', () => {
         for (const f of ['heritage-diagram-course-mouvement.js', 'heritage-diagram-course-sorties.js', 'site-course-vive.js']) { const s = src('assets/js/' + f); assert.doesNotMatch(s, /\b(confirm|prompt|alert)\(|\beval\(|new Function/, f); assert.doesNotMatch(s.replace(/http:\/\/www\.w3\.org\/\S+/g, ''), /https?:\/\/(?!x)[a-z]/, f); assert.doesNotMatch(s, /➕|Personne #|fiche n°/, f); }
         assert.doesNotMatch(src('assets/js/heritage-diagram-course-mouvement.js'), /MediaRecorder|requestAnimationFrame/); assert.equal((src('assets/js/heritage-diagram-perso.js').match(/data-dgp-video title/g) || []).length, 1);
         const I = src('index.php'), at = f => I.indexOf('assets/js/' + f); assert.ok(at('heritage-diagram-course-mouvement.js') > at('heritage-diagram-course.js') && at('heritage-diagram-course.js') > 0); assert.ok(at('heritage-diagram-course-sorties.js') > at('heritage-diagram-theme-survol.js'));
     });
+    await browserPart();
     console.log(`\n${passed} réussis, ${failed} échoué(s)`); process.exit(failed ? 1 : 0);
 })();
+
+/* ═════ Navigateur (NO_BROWSER=1 pour le sauter) : une base d'essai à part, jamais les données de l'utilisateur ═════ */
+async function browserPart() {
+    if (process.env.NO_BROWSER) return console.log('— NO_BROWSER : navigateur sauté');
+    let chromium = null; try { ({chromium} = require('/opt/node22/lib/node_modules/playwright')); } catch (_) { try { ({chromium} = require('playwright')); } catch (_) {} }
+    if (!chromium) return console.log('— Playwright absent : navigateur sauté');
+    const os = require('node:os'), net = require('node:net'), {spawn, spawnSync} = require('node:child_process'), {findPhp, devBundledPhp, phpRuntimeArgs} = require('../electron/php-server'), php = findPhp([devBundledPhp()]), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-course-nav-')), SH = process.env.SHOTS;
+    const env = {...process.env, GENEALOGY_DATA_DIR: dir, GENEALOGY_MEDIA_DIR: path.join(dir, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4'}; fs.mkdirSync(env.GENEALOGY_MEDIA_DIR);
+    const seed = spawnSync(php, [...phpRuntimeArgs(php), '-r', `require 'lib/paths.php'; $p = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p = null; require 'lib/bootstrap.php'; db()->exec("INSERT INTO persons(first_name,last_name,gender,living_status,is_start) VALUES('Jean','MAZAUD','male','deceased',1)"); echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
+    if (!/ok$/.test(seed.stdout)) throw new Error(seed.stderr || seed.stdout);
+    const port = await new Promise(res => { const n = net.createServer(); n.listen(0, '127.0.0.1', () => { const q = n.address().port; n.close(() => res(q)); }); }), base = `http://127.0.0.1:${port}/`;
+    const proc = spawn(php, [...phpRuntimeArgs(php), '-S', `127.0.0.1:${port}`, '-t', appRoot, path.join(appRoot, 'router.php')], {cwd: appRoot, env, stdio: 'ignore'}), browser = await chromium.launch();
+    try {
+        for (let i = 0; i < 100; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); break; } catch (_) { await new Promise(r => setTimeout(r, 100)); } }
+        for (const [label, opts] of [['1440 px', {viewport: {width: 1440, height: 900}, acceptDownloads: true}], ['390 px sombre, mouvements réduits', {viewport: {width: 390, height: 844}, hasTouch: true, colorScheme: 'dark', reducedMotion: 'reduce', acceptDownloads: true}]]) {
+            const ctx = await browser.newContext(opts), p = await ctx.newPage(), errors = [], big = label === '1440 px', tag = big ? 'grand' : 'petit'; p.setDefaultTimeout(30000);
+            p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource|ERR_|net::/.test(m.text())) errors.push(m.text()); });
+            await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort()); await p.goto(base);
+            await p.waitForFunction(() => window.LCNDA_APP?.state?.bootstrap && window.LCNDA_EXT?.diagramsInternals && window.LCNDA_EXT?.courseSorties?.openExport && window.LCNDA_EXT?.animExport);
+            if (!big) await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+            const shot = async n => { if (SH) { fs.mkdirSync(SH, {recursive: true}); await p.screenshot({path: path.join(SH, `cm-${n}-${tag}.png`)}); } }, D = '.h-dg-dlg ', prev = () => p.$eval(D + '[data-dg-preview]', e => e.innerHTML);
+            const open = async spec => { await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => { try { d.close(); } catch (_) {} d.remove(); })); await p.evaluate(s => window.LCNDA_EXT.openDiagramEditor(null, s), spec); await p.waitForSelector(D + '[data-dg-preview] svg'); };
+            const side = async w => { assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'rien ne déborde : ' + w); const out = await p.$$eval('.h-dg-dlg .cm *', l => l.filter(e => e.offsetParent && e.getBoundingClientRect().right > innerWidth + 1).map(e => e.className || e.tagName).slice(0, 5)); assert.deepEqual(out, [], 'dans l’onglet : ' + w); };
+            await t(`navigateur : l’ancienne course garde son dessin, « ✨ Passer à la nouvelle course », puis ↶ (${label})`, async () => {
+                const s = race(); delete s.o.course; delete s.o.motion; await open(s); const before = await prev(); await p.click(D + '[data-dg-tab="motion"]'); await p.waitForSelector(D + '[data-cm-upgrade]'); assert.equal(await prev(), before);
+                await p.click(D + '[data-cm-upgrade]'); await p.waitForSelector(D + '[data-cm="dur"]'); await p.waitForSelector(D + '[data-course-place="leader"]'); await side('après'); await shot('onglet');
+                await p.evaluate(() => { const b = [...document.querySelectorAll('.toast button, .undo-toast button, [data-undo]')].find(x => /Annuler/.test(x.textContent)); b?.click(); }); await p.waitForSelector(D + '[data-cm-upgrade]', {timeout: 8000});
+            });
+            await t(`navigateur : 13. rythme, 14. bulles proposées puis relues, cadran (${label})`, async () => {
+                await open(race()); await p.click(D + '[data-dg-tab="motion"]'); await p.waitForSelector(D + '[data-cm-sug]');
+                await p.click(D + '[data-cm-sug]'); await p.waitForSelector(D + '[data-cm-sugok]'); await p.click(D + '[data-cm-sugok]'); await p.waitForSelector(D + '.cm-bub'); await p.click(D + '[data-cm-see="0"]'); await p.waitForSelector(D + '[data-course-place="bubble"]');
+                await p.check(D + '[data-cm="ystyle"][value="dial"]'); await p.waitForTimeout(500); assert.doesNotMatch(await prev(), BAD); await side('bulles'); await shot('bulles');
+                await p.click(D + '.cm-adv > summary'); await p.click(D + '[data-cm-sadd]'); await p.waitForSelector(D + '.cm-slow'); await side('avancé'); await shot('avance');
+            });
+            await t(`navigateur : ▶ lit la course, ⏸ l’arrête ; un seul bouton vidéo (${label})`, async () => {
+                const y = () => p.$eval(D + '[data-course-place="year"]', e => e.textContent); assert.equal(await p.$$eval(D + '[data-dgp-video]', l => l.length), 1); assert.equal(await p.$$eval(D + '[data-dgp-p]', l => l.length), 1);
+                await p.click(D + '[data-dgp-p]'); await p.waitForTimeout(1200); const a = await prev(); await p.waitForTimeout(2500); assert.notEqual(await prev(), a, 'ça bouge'); await p.click(D + '[data-dgp-p]'); await p.waitForTimeout(200); const b = await y(); await p.waitForTimeout(900); assert.equal(await y(), b, 'arrêté');
+            });
+            await t(`navigateur : 16. placer à la souris et au clavier, une place par format (${label})`, async () => {
+                await p.click(D + '[data-cm-fmt="1:1"]'); await p.waitForFunction(() => { const v = document.querySelector('.h-dg-dlg [data-dg-preview] svg')?.viewBox.baseVal; return v && v.width === v.height; });
+                const sel = D + '[data-course-place="leader"]', at = () => p.$eval(sel, e => { const s = e.ownerSVGElement.getBoundingClientRect(), r = e.getBoundingClientRect(); return [(r.x - s.x) / s.width, (r.y - s.y) / s.height]; }); await p.locator(sel).scrollIntoViewIfNeeded(); const a = await at(), r = await p.locator(sel).boundingBox();
+                await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down(); await p.mouse.move(r.x + r.width / 2 - 40, r.y + r.height / 2 - 30, {steps: 4}); await p.mouse.up(); await p.waitForTimeout(500); const b = await at(); assert.ok(b[0] < a[0] - .02 && b[1] < a[1] - .02, JSON.stringify([a, b]));
+                await p.focus(sel); await p.keyboard.press('Shift+ArrowRight'); await p.waitForTimeout(600); assert.ok((await at())[0] > b[0] + .01, 'au clavier'); await shot('carre');
+                await p.click(D + '[data-cm-fmt="9:16"]'); await p.waitForFunction(() => { const v = document.querySelector('.h-dg-dlg [data-dg-preview] svg')?.viewBox.baseVal; return v && v.width < v.height; }); await shot('vertical');
+                await p.click(D + '[data-cm-fmt="1:1"]'); await p.waitForSelector(D + '[data-cm-unplace]');
+            });
+            await t(`navigateur : 18. 📤 le menu commun propose les outils (${label})`, async () => {
+                await p.locator(D + '[data-cm-send]').scrollIntoViewIfNeeded(); await p.click(D + '[data-cm-send]'); await p.waitForFunction(() => /Studio d’animation/.test(document.body.innerText)); const txt = await p.evaluate(() => document.body.innerText); assert.match(txt, /en film/); assert.match(txt, /l’image de 18\d\d|le dessin de 18\d\d/); await shot('envoyer'); await p.keyboard.press('Escape');
+            });
+            if (big) await t('navigateur : 17. MP4, WebM et GIF transparents, images, page à manipuler', async () => {
+                const s = race({motion: {dur: 2, hold: .5, leader: {on: true}, year: {on: true, style: 'count'}}});
+                const out = await p.evaluate(async s => { const S = window.LCNDA_EXT.courseSorties, o = {}, b = async x => { const u = new Uint8Array(await x.arrayBuffer()); return {n: u.length, head: [...u.slice(0, 12)]}; };
+                    const alpha = async blob => { const v = document.createElement('video'); v.muted = true; v.src = URL.createObjectURL(blob); await new Promise((r, k) => { v.onloadeddata = r; v.onerror = () => k(new Error('vidéo illisible ' + (v.error?.message || ''))); }); v.currentTime = .5; await new Promise(r => { v.onseeked = r; }); const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; const g = c.getContext('2d'); g.drawImage(v, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let clear = 0, full = 0; for (let i = 3; i < d.length; i += 4) d[i] < 20 ? clear++ : d[i] > 235 && full++; return {w: c.width, h: c.height, clear, full, dur: v.duration}; };
+                    for (const [k, transparent] of [['mp4', false], ['webm', true], ['gif', true]]) { try { const f = await S.makeFilm(s, {kind: k, transparent, size: 'small', fps: 12}); o[k] = {ext: f.ext, ...(await b(f.blob))}; if (k !== 'gif') o[k].v = await alpha(f.blob); else { const i = await createImageBitmap(f.blob), c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let clear = 0; for (let j = 3; j < d.length; j += 4) if (!d[j]) clear++; o[k].clear = clear; } } catch (e) { o[k] = {err: e.message}; } }
+                    o.png = await b(await S.png(s, 1820)); const P = await S.packOf(s, {}); o.page = S.pageHtml(P, await S.playerJs(), {title: 'Course', lang: 'fr'}); return o; }, s);
+                console.log('  ', JSON.stringify({...out, page: out.page.length})); assert.ok(!out.gif.err && out.gif.clear > 1000, 'GIF transparent ' + JSON.stringify(out.gif)); assert.ok(!out.webm.err && out.webm.v.clear > 1000 && out.webm.v.full > 500, 'WebM transparent ' + JSON.stringify(out.webm));
+                if (out.mp4.err) console.log('  — MP4 : ce Chromium n’a pas l’encodeur H.264 (' + out.mp4.err + ')'); else assert.ok(out.mp4.n > 5000);
+                const f = path.join(dir, 'page.html'); fs.writeFileSync(f, out.page); const q = await ctx.newPage(), e2 = []; q.on('pageerror', e => e2.push(e.message)); q.on('console', m => { if (m.type() === 'error') e2.push(m.text()); }); await q.goto('file://' + f);
+                await q.waitForSelector('.lcc-play'); const a = await q.$eval('.lcc-view', e => e.innerHTML); await q.$eval('.lcc-range', r => { r.value = String(Number(r.max) / 3); r.dispatchEvent(new Event('input', {bubbles: true})); }); await q.waitForTimeout(200); assert.notEqual(await q.$eval('.lcc-view', e => e.innerHTML), a); await q.click('.lcc-play'); await q.waitForTimeout(700); if (SH) await q.screenshot({path: path.join(SH, 'cm-page.png')}); assert.deepEqual(e2, []); await q.close();
+            });
+            await t(`navigateur : la fenêtre « ⤓ Exporter » a la vidéo, le GIF et la page (${label})`, async () => {
+                await open(race()); await p.click(D + '[data-dgp-video]'); await p.waitForSelector('dialog.ui-export[open]'); const x = await p.$eval('dialog.ui-export[open]', e => e.innerText); for (const w of ['Vidéo MP4', 'Vidéo WebM', 'GIF animé', 'Une image par année', 'Page à manipuler']) assert.ok(x.includes(w), w); await shot('exporter'); await side('exporter');
+            });
+            await t(`navigateur : aucune erreur dans la console (${label})`, () => assert.deepEqual(errors, []));
+            await ctx.close();
+        }
+    } finally { await browser.close(); proc.kill(); fs.rmSync(dir, {recursive: true, force: true}); }
+}

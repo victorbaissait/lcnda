@@ -704,5 +704,5 @@
         s.addEventListener('click', e => { const b = e.target.closest('[data-dgd-unrecap]'); if (!b) return; const id = Number(b.dataset.dgdUnrecap), before = readJ(K_RECAP, []); writeJ(K_RECAP, before.filter(x => x !== id)); b.closest('.dgd-recap-it')?.remove(); A().undoToast?.(T('Retiré du récap'), {undo: () => { writeJ(K_RECAP, before); s.remove(); recapBlock(); }}); });
     }
 
-    ext.diagramData = {forget: () => { rowsMem.clear(); liveMem.clear(); shareFam = null; }, mount, resolve, frozen, compute, suggestFields, suggestKinds, profileOf, modelOf, applyModel, saveModel, models, GALLERY, kindOf, suggestN, settingHtml, galleryTileHtml, afterEmbed, kmFor, finish, understand, listRows, crossTab, famData, KEYS: {suggest: K_N, km: K_KM, models: K_MOD, recap: K_RECAP}};
+    ext.diagramData = {eligible, listById, numFields, chipsHtml, addFilterHtml, forget: () => { rowsMem.clear(); liveMem.clear(); shareFam = null; }, mount, resolve, frozen, compute, suggestFields, suggestKinds, profileOf, modelOf, applyModel, saveModel, models, GALLERY, kindOf, suggestN, settingHtml, galleryTileHtml, afterEmbed, kmFor, finish, understand, listRows, crossTab, famData, KEYS: {suggest: K_N, km: K_KM, models: K_MOD, recap: K_RECAP}};
 })();

@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1705 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1724 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -1042,6 +1042,34 @@ In the diagram editor’s “⚙️ Customise” tab → “✎ Arrange the list
 
 As soon as the data has dates (years as categories, timelines, members of a group, schedule…), a ▶ slider appears under the preview: play, speed (slow, normal, fast), loop, “⤢ All” to go back to the full drawing, and “🎬 Video” (WebM or MP4, depending on the browser). The scale does not move during playback. With “Reduce animations” (Settings → Accessibility), playback moves one step per second, without sliding. To show it also where the diagram is placed: “⚙️ Customise” → “▶ Playback over time”.
 
+### How do I watch my tree (butterfly, H-shaped, hourglass, descendants) or the brick wall build itself in a video?
+
+Open one of these diagrams and press ▶ under the preview: it builds itself generation after generation, and every box arrives straight at its final place. The brick wall is laid row by row; unknown ancestors stay as gaps. “⚙️ Customise” → “🎬 Builds itself” sets the duration. “⤓ Export” turns it into a video or a GIF, without living people or confidential records, and “🎞 Animate” takes it to the Animation studio. The fan tree and the 3D tree can already be animated in the Studio.
+
+### How do I watch all lives move forward together, or a single life ring by ring?
+
+On a Lexis diagram, ▶ moves all lives forward at once: each is a line rising with age, a white dot marks those alive that year, and wars go by when they happen. Only people whose death is known are counted as “alive”. On the tree rings, one ring is added per year, with the age; the notable years take on color as they pass.
+
+### How do I watch the time spiral, the temperature spiral or the climate stripes wind up?
+
+Press ▶ under the preview: the spirals wind up to the date being read, and the climate stripes are laid one per year. The scale and colors are calculated on all the years: they do not change during playback. “From” and “To” limit the period. If there are not enough dates, the app says so, with the number of dated rows.
+
+### How do I animate a family constellation or a waterfall chart?
+
+Press ▶ under the preview. In the constellation, the stars light up in order of birth, then the lines are drawn; people without a birth year come last, and their number is shown. In the waterfall, each rise or fall is laid in turn and the total of the steps already laid is shown in large type.
+
+### How do I make the trains run on a Marey chart or a metro map?
+
+Press ▶ under the preview: the time goes by and the trains run. On the map, trains follow the times (8:30) or the years written in the date column, if there are at least two per line; otherwise they all move at the same pace, without a timetable. Between two stations or two dated stops, the train’s position is calculated, and the video says so.
+
+### How do I make the space-time cube turn by itself?
+
+Press ▶ under the preview: the cube fills up year after year while turning gently, and stops at the angle you chose. Settings → “During the animation, the cube”: a quarter turn, a half turn, a full turn, or does not turn. Between two known dates, the position is calculated in a straight line: this is written at the bottom.
+
+### How do I watch an ancestor’s day, the sun over the year or the moons go by?
+
+Press ▶ under the preview. On the 24-hour clock, the hand moves from midnight to midnight, the sky changes color and the current activity is written in the center. On the sun of the year, a line moves day by day with the length of daylight. On the moon calendar, each night lights up with its phase.
+
 ### How do I add an average, a median or a target to a chart?
 
 “⚙️ Customise” tab → “📏 Reference lines and axes” (columns, bars, stacked, lines, areas): ＋ Average, ＋ Median (calculated automatically, over all the series or just one), ＋ Target, ＋ Value. In the same place: “Logarithmic scale” for very large differences, and “Second axis (on the right)” to draw a series with its own scale.
@@ -1121,6 +1149,50 @@ Yes, except image retouching. In the poster, each diagram is a frame LINKED to a
 ### Diagrams: how do I make a family cosmic calendar, the curve of joys and sorrows, the age at the loss of parents, fate by birth order, the fates of a generation, a woman’s names, the institutions of a life, the ladder of social titles, a lineage identikit or the improbable thread?
 
 Charts → My diagrams → ＋ New. 🌌 Family cosmic calendar (“Timelines” group): the whole known history squeezed into one year, from 1 January (the oldest moment) to 31 December at midnight (today); the “A life in 24 hours” setting shows a single life on a clock face. 🎢 Curve of joys and sorrows (“Timelines”): a curve that rises with marriages and births and falls with bereavements; guessed weights are marked “estimated”. 🕯 Age at the loss of parents (“Couples and families”): at what age children lost their father or mother, and the share of orphans before 10 and 20, century by century. 👶 Fate by birth order (“Couples and families”): eldest, middle and youngest children who married, died young, stayed home or left. 🚶 Fates of a generation (“Couples and families”): the people born in one decade, flowing towards what became of them. 💍 A woman’s names (“Timelines”): her birth name, “wife of X”, “widow of X”, to search under the right name. 🏥 The institutions of a life (“Timelines”): school, barracks, hospital, almshouse… dotted and “probable” when only a note mentions it. 🎖 The ladder of social titles (“Genealogy”): sieur, ploughman, day labourer… generation by generation, with an estimated level you can correct. 🧍 Lineage identikit (“Genealogy”): hair, eyes and height from military service registers and passports, never a photo or a face. 🎲 The improbable thread (“Genealogy”): in each sibling group of your line, the share who had children, and the estimate of your “chance of being here”. For each one, “Start from data” fills the table from your database, without living people or confidential records; the Data tab stays editable, and “📐 Improve in the layout workshop” opens the drawing for retouching.
+
+### How do I make a diagram that moves with the years (bar race, columns, lines, ring, bubbles, map)?
+
+Charts → My diagrams → “＋ New diagram”, “Trend” group: 🏁 bar race, columns overtaking each other, lines moving forward together, ring and areas, travelling bubbles, map and ranking together. Press ▶ under the drawing. All the usual tabs are still there (Data, Settings, Customize…). A bar race or bubbles made earlier do not change: the “✨ Switch to the new race” button, in “📊 Start from data”, keeps your figures and can be undone with ↶.
+
+### How do I put several data sources in one race, or one drawing per data source?
+
+In “📊 Start from data”: “＋ Add data”. You can mix your tree, the app’s lists, a written question, a pasted table or a CSV, a Spreadsheet workbook and a diagram already made, up to 24 sources. ⚙️ sets each one separately (who, period, criteria, date), × removes it. “Everything in the same race” mixes them; “One drawing per data source” shows four at most, side by side or one below the other, with a single clock. Living and confidential people are never counted.
+
+### How do I set in motion a diagram I have already made?
+
+Open it, then “🎞 Set in motion” at the top of the editor. The app picks the race that suits it best and opens it separately: your original diagram is unchanged. Its figures need years (by year, decade, century, a timeline…). If it counts names from your tree without years, the app counts again by year. If there is no date at all, it says so and explains what to do.
+
+### Race: how do I compare very different figures (%, per 100 inhabitants, base 100, total, average)?
+
+In “📊 Start from data”, “Count” section: the number, the share in %, per 100 inhabitants, base 100 at the start, the running total, or the average over several years. For “100 inhabitants”, open ⚙️ on the data and give its population: a fixed number, or other data in the race. The unit and the calculation are always written under the drawing and in the video.
+
+### Race: which date is used for a list, and what happens when years are missing?
+
+With ⚙️ on a list, “The date used” shows the dates found, with their years: the date of the list, construction, opening, closing… You can also show how many exist each year, until they close. If the list has no date, the app says so. When years are missing: move forward smoothly, keep the last value, or leave empty. Calculated values are noted under the drawing and in the video, with ≈ for missing years.
+
+### How do I change the shape of a diagram’s bars (rounded, bevelled, arrows, dots, repeated images)?
+
+“⚙️ Customize” → “📊 Bars and slices” → “Bar shape”. It works for ordinary columns and bars as well as for bar and column races. With “Small repeated images”, choose a pictogram, an image from the app or a file. “Space between groups” sets the thickness. For a race, the colour and image of each name are chosen in “📊 Start from data” → “⚙️ Advanced settings”.
+
+### How do I set up the evolution video: the pace, the number 1 card, the year and the bubbles?
+
+Charts → My diagrams → a race (⏩ bars, 🫧 bubbles, curves, columns, ring, map) → “🎢 Motion” tab. Pace: the length, a gentle start and finish, the hold on the last image. Number 1: a card with its name, its figure and for how many years it has been in the lead. Year: as a counter, a dial or a timeline. Bubbles: “Suggest the overtakes” prepares some when a name takes the lead; you read them and tick the ones you keep. “⚙️ Advanced settings”: slow down some years, how names come in and go out. An old chart does not change until you choose “✨ Switch to the new race” (↶ to go back).
+
+### How do I place the title, the year or a bubble of a race with the mouse, in wide, square and portrait?
+
+In the “🎢 Motion” tab, choose the shape (16:9, square, 9:16), then drag the title, the year, the leader’s card, the images or a bubble on the preview. With the keyboard: Tab, then the arrows (⇧ to go faster). Each shape keeps its own places: the portrait version for phones does not disturb the wide one. “↺ Put back in place” resets the current shape.
+
+### How do I make a video, a GIF or images of a race, with a transparent background?
+
+“⤓ Export” (or 🎬 under the preview): MP4 video (plays everywhere), WebM video, animated GIF, or one PNG image per year in a .zip. A transparent background exists for WebM, GIF and images, not for MP4. Everything is made in the app, with nothing to install or send; keep the window open meanwhile. Living people and confidential records are neither named nor counted, and the source stays written at the bottom.
+
+### How do I send a race to the other tools of the app?
+
+“🎢 Motion” tab → “📤 Send to…”. Where things can move (Animation studio, video editing, slideshow), it is the film; elsewhere (page layout, book, poster, drawing…), it is the image of the year shown. To the Animation studio and your website, a saved chart stays linked: if your data change, it follows when you refresh it. “📐 Improve in the layout workshop” opens the workshop directly.
+
+### Can I put on my website a race that visitors move themselves?
+
+Yes. In “🌐 My website”, add the chart: a race becomes interactive there, with play, pause, a slider for the years and the figures on hover (or by touch, or with the keyboard). “🖱 Interactive page” in “⤓ Export” gives the same thing in a single .html file that works without the Internet. A living person never appears: if their name is left in a text, the race is not published and the app says so.
 
 ### How do I create my own chart from external data (Wikipedia, spreadsheet, image)?
 
@@ -3681,6 +3753,10 @@ Lists → Surveys (“Plan” tab) or a village record: the households are place
 ### How do I prepare a field trip?
 
 Lists → Field tours: the stops (town halls, cemeteries, archives), the logistics and the practicalities of each. Lists → Archive visit planner for the references to consult.
+
+### How do I put a plot on a person’s record?
+
+On their record: “＋ Add a block” → “🗺 Owner of… (cadastre)”. The municipality is suggested for you (where the person lived, otherwise where they were born): type the number, “AB 185” or just “185”. The plot appears with its shape and its area; if several have this number, choose the right one in the list. Then “✓ Add it”. You can also click on the map, or take a plot from your list. From the Map: “▦ Parcels”, click on the plot, “👤 Link it to…”, choose the person (Sosa 1 comes first), their role and the dates. “↶ Undo” removes the link. To see a line “＋ Add a plot” on the records that have none: Settings → Person and animal records → Record sections → Options (off at first). The online search works for municipalities in France. A guest sees neither these buttons nor the name of a living or confidential owner.
 
 ### How do I note a cadastral parcel (a plot of land, a meadow, the ancestors’ house)?
 
