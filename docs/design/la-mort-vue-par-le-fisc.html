@@ -8,13 +8,13 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 button,select,input,textarea{font:inherit;color:inherit}select,input,textarea{font-weight:400!important}
 [hidden]{display:none!important}
-.top{background:var(--paper);border-bottom:2px solid var(--line);padding:16px max(4vw,16px)}
+.top{background:var(--paper);border-bottom:2px solid var(--line);padding:16px max(4vw,16px,calc((100vw - 1120px)/2))}
 .top h1{font-size:30px;margin:0 0 4px;line-height:1.1}
 .top p{margin:0;color:var(--mut);max-width:75ch}
-.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(4vw,16px);background:var(--paper);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:2}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(4vw,16px,calc((100vw - 1120px)/2));background:var(--paper);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:2}
 .scroll a{flex:none;border:2px solid var(--line);padding:7px 11px;font-weight:800;color:var(--ink);text-decoration:none;background:var(--paper)}
 .scroll a:hover{background:var(--blue);color:#fff}
-main{padding:22px max(4vw,16px) 60px;max-width:1180px}
+main{padding:22px max(4vw,16px,calc((100vw - 1120px)/2)) 60px}
 .tag{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border:1.5px solid currentColor;vertical-align:middle;white-space:nowrap}
 .t-new{color:var(--new)}.t-same{color:var(--same)}
 .card{background:var(--paper);border:2px solid var(--line);box-shadow:6px 6px 0 var(--blue);padding:18px;margin:0 0 26px;scroll-margin-top:70px}
