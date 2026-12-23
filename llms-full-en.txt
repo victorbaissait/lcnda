@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1724 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1731 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -1042,6 +1042,22 @@ In the diagram editor’s “⚙️ Customise” tab → “✎ Arrange the list
 
 As soon as the data has dates (years as categories, timelines, members of a group, schedule…), a ▶ slider appears under the preview: play, speed (slow, normal, fast), loop, “⤢ All” to go back to the full drawing, and “🎬 Video” (WebM or MP4, depending on the browser). The scale does not move during playback. With “Reduce animations” (Settings → Accessibility), playback moves one step per second, without sliding. To show it also where the diagram is placed: “⚙️ Customise” → “▶ Playback over time”.
 
+### How do I make my figures evolve period by period (occupations, first names, villages, ages)?
+
+Open one of these diagrams: changing ranking, radar, treemap, word cloud, violin, histogram, box plot, chord, network, rose of the months or survival curve. In “From the app”, open “Or my database period by period, to animate it”, choose the data and take it. The ▶ button under the preview then runs through the years, 🎬 turns it into a video or a GIF and 🎞 takes it to the Animation Studio. Living people and confidential records are neither counted nor named.
+
+### Period animation: why “calculated values”, and why is the ▶ button sometimes missing?
+
+When your data are surveys (1700, 1750…), the picture between two dates is calculated: the sentence above the drawing and the note at the bottom say so, in the preview and in the video. When each row has its year, each picture counts real data, for example the 50 years around the year shown, and the number is written. The ▶ button is missing when there are not enough dates: “⚙️ Customise” → “📅 Period by period (animation)” says why, with the number, and offers an animated example.
+
+### How do I make the seats of an assembly change from one election to the next?
+
+In the “Assembly” diagram, Data tab, fill in “The elections (for the animation)”: one row per year and per group, with its seats. ▶ shows each election: nothing moves between two dates, then the seats change colour one by one without leaving their place. There are no elections in your genealogy: you type them in yourself (town council, family council, association…).
+
+### In the animated relationship network, what do the pale links mean, and can links disappear with time?
+
+▶ makes each link (witness, godfather, godmother) appear on its date; people always keep the same place. A very pale link has no date: it is there from the start and the note at the bottom says how many there are. In “⚙️ Customise” → “📅 Period by period (animation)”, choose “Links stay” (you see the network being woven) or “Links fade with time”, and how many years a link lasts.
+
 ### How do I watch my tree (butterfly, H-shaped, hourglass, descendants) or the brick wall build itself in a video?
 
 Open one of these diagrams and press ▶ under the preview: it builds itself generation after generation, and every box arrives straight at its final place. The brick wall is laid row by row; unknown ancestors stay as gaps. “⚙️ Customise” → “🎬 Builds itself” sets the duration. “⤓ Export” turns it into a video or a GIF, without living people or confidential records, and “🎞 Animate” takes it to the Animation studio. The fan tree and the 3D tree can already be animated in the Studio.
@@ -1185,6 +1201,14 @@ In the “🎢 Motion” tab, choose the shape (16:9, square, 9:16), then drag t
 ### How do I make a video, a GIF or images of a race, with a transparent background?
 
 “⤓ Export” (or 🎬 under the preview): MP4 video (plays everywhere), WebM video, animated GIF, or one PNG image per year in a .zip. A transparent background exists for WebM, GIF and images, not for MP4. Everything is made in the app, with nothing to install or send; keep the window open meanwhile. Living people and confidential records are neither named nor counted, and the source stays written at the bottom.
+
+### How do I choose how a chart comes on stage (draws itself, grows, one by one, fade)?
+
+Open the chart, then “⚙️ Customize” → “🎬 Entrance, becomes another”. Choose: draws itself, grows, one by one or fade; it plays straight away in front of you. Every kind of chart can do it. “⚙️ Advanced settings” sets the length, the order (that of the drawing, left to right, from the end) and whether to play it where the chart is placed. If the chart has years, they go by afterwards. “⤓ Export” turns it into a video or a GIF; in the Animation studio, each scene can have its own entrance. The still image, printing and the PDF stay the same, and nothing plays by itself if you asked for less motion.
+
+### How do I turn one chart into another in a video (bars that become a pie, then a map)?
+
+“⚙️ Customize” → “🎬 Entrance, becomes another” → “＋ Add a step”: another shape for the same data, or another of your charts (8 steps at most). Each item keeps its colour and travels to its new place. This is only possible if both drawings show the same names with the same figures; otherwise the app says why (different names or figures, with examples) and fades instead. ▶ under the preview plays the film, “⤓ Export” and “📤 Send the film to…” take it out, without living people or confidential records.
 
 ### How do I send a race to the other tools of the app?
 
@@ -1636,7 +1660,7 @@ Tick them to show on the right the coat of arms or map tab and menu; unticked, t
 
 ### How do I quickly find a button or a line in “Rearrange this bar” and the other lists you can arrange?
 
-As soon as a list you can arrange has 8 items, the box “🔎 Search for an item” is above it: type one or more words (no accents needed, in any order), then hide, show or move the line you found. “All, Shown, In ⋯, Hidden” shows only one state. Searching changes neither the order nor what is hidden: while searching, ↑ ↓ move within the full order and dragging is paused. × or Escape clears the search.
+As soon as a list you can arrange has 8 items, the box “🔍 Search for an item” is above it: type one or more words (no accents needed, in any order), then hide, show or move the line you found. “All, Shown, In ⋯, Hidden” shows only one state. Searching changes neither the order nor what is hidden: while searching, ↑ ↓ move within the full order and dragging is paused. × or Escape clears the search.
 
 ### How do I grey out (or not) the rows I have unticked in lists to arrange?
 
@@ -3758,6 +3782,10 @@ Lists → Field tours: the stops (town halls, cemeteries, archives), the logisti
 
 On their record: “＋ Add a block” → “🗺 Owner of… (cadastre)”. The municipality is suggested for you (where the person lived, otherwise where they were born): type the number, “AB 185” or just “185”. The plot appears with its shape and its area; if several have this number, choose the right one in the list. Then “✓ Add it”. You can also click on the map, or take a plot from your list. From the Map: “▦ Parcels”, click on the plot, “👤 Link it to…”, choose the person (Sosa 1 comes first), their role and the dates. “↶ Undo” removes the link. To see a line “＋ Add a plot” on the records that have none: Settings → Person and animal records → Record sections → Options (off at first). The online search works for municipalities in France. A guest sees neither these buttons nor the name of a living or confidential owner.
 
+### How do I choose the maps and colours of the plots block?
+
+On the record, in the plots block: “⚙️ Maps and colours”. First choose how many maps: one per municipality (at first), a single one, one per plot, “I choose” (each plot goes on the map you want, with the name you want) or no map. Then the background (all those of the app, your aligned old maps, or none), and the colour of each plot. “⚙️ Advanced settings ▸”: the name, background and height of each map, the lines, the texts, a specific year (“their lands in 1900”), the order, the width of the block. On the preview, drag a map to frame it. “✓ Keep”: for this record or for all; colours chosen by hand stay. The “⋯” of a map gives its image, the large Map and the layout workshop. Without Internet, the outlines and the list stay, without the background. The total area adds up all periods, unless you choose a year.
+
 ### How do I note a cadastral parcel (a plot of land, a meadow, the ancestors’ house)?
 
 Lists → Places and houses → “🗺 Cadastre” → “＋ Add a parcel”. Choose the commune, write the section (“AB”, “B”) and the number as they appear on the deed, the register or the plan, then “🔍 Search”: the outline, the area (in m² and ares) and the number come by themselves. You can also “🗺 Click on the map”. Then link the owners and occupants (with a role and dates: “from 1834 to 1872”), the house from the House tool, deeds of sale or division, an extract from the register, the scanned plan, a source. The parcel appears on the person’s record (“🗺 Owner of…”), the house’s and the village’s.
@@ -3852,11 +3880,11 @@ Map to draw → “🧰 Tools” → “🌍 Choose the projection…”: “Web
 
 ### Which surprising projections can I use for my maps (Spilhaus, heart, butterfly, little planet…)?
 
-In a diagram map: ⚙️ Customise → “🧭 Projection” → group “✨ Surprising”; in the Free map: “🌍 Choose the projection…”. Forty projections. First: Oceans first (Spilhaus style), Icosahedron (Fuller style), Waterman butterfly, Goode interrupted, Goode “whole oceans”, Berghaus star, Peirce quincuncial, Bertin 1953, Nicolosi globular, Lee tetrahedral, Two-point equidistant (or three places, Chamberlin), My village under the magnifying glass (the shrinking world), Tilted satellite view, Werner heart, Two hemispheres (old-atlas style), Armadillo (Raisz), Loximuthal, Atlantis (Bartholomew), Ribbon map and Little planet. Then: 🎲 The world on a die (with “🖨 Cut-out sheet” to make a real die to fold and glue), ⚽ 12-sided ball, 🏰 Battlements (HEALPix), 🔺 The world as a triangle, ⭕ The world in a circle (Lagrange), 🌸 Rounded petals (August), ⬛ Two squares (Guyou), 🔷 Equal-area square (Gringorten), 🌀 Pinwheel (Wiechel), 💗 Adjustable heart (Bottomley, with a slider), 🔮 The world on a ball (Gilbert), 🧭 Towards my village (Hammer: only the readable half is drawn), 🦋 Cahill butterfly (1909), 🦋 Diamond butterfly (Collignon), ⭐ Branched star (Gingery), 🌼 Imago (almost no distortion), 🍊 Pointed peel, 🔻 Conformal triangle (Cox), 🎛 Make your own projection (Wagner, four sliders saved with the map) and 📐 Trimetric: your 3 villages. In all, the app offers 102 projections. Each one states its advantage and its drawback (“✓ … · ✗ …”). Some have extra settings: the two places (or “👪 My places: the first birth and the furthest place”), the satellite’s altitude, tilt and heading, the village magnification, the ribbon’s journey (“👤 The life of the starting person”, or stops added one by one) and its width. The centre is chosen as usual (“Centre of the map” → “On a place” or “Values”). They are computed on your computer (d3 libraries, ISC licence), without the Internet; outlines are cut cleanly at the interruptions.
+In a diagram map: ⚙️ Customise → “🧭 Projection” → group “✨ Surprising”; in the Free map: “🌍 Choose the projection…”. Fifty-three projections. First: Oceans first (Spilhaus style), Icosahedron (Fuller style), Waterman butterfly, Goode interrupted, Goode “whole oceans”, Berghaus star, Peirce quincuncial, Bertin 1953, Nicolosi globular, Lee tetrahedral, Two-point equidistant (or three places, Chamberlin), My village under the magnifying glass (the shrinking world), Tilted satellite view, Werner heart, Two hemispheres (old-atlas style), Armadillo (Raisz), Loximuthal, Atlantis (Bartholomew), Ribbon map and Little planet. Then: 🎲 The world on a die (with “🖨 Cut-out sheet” to make a real die to fold and glue), ⚽ 12-sided ball, 🏰 Battlements (HEALPix), 🔺 The world as a triangle, ⭕ The world in a circle (Lagrange), 🌸 Rounded petals (August), ⬛ Two squares (Guyou), 🔷 Equal-area square (Gringorten), 🌀 Pinwheel (Wiechel), 💗 Adjustable heart (Bottomley, with a slider), 🔮 The world on a ball (Gilbert), 🧭 Towards my village (Hammer: only the readable half is drawn), 🦋 Cahill butterfly (1909), 🦋 Diamond butterfly (Collignon), ⭐ Branched star (Gingery), 🌼 Imago (almost no distortion), 🍊 Pointed peel, 🔻 Conformal triangle (Cox), 🎛 Make your own projection (Wagner, four sliders saved with the map) and 📐 Trimetric: your 3 villages. And thirteen more, including 🦋 Cahill-Keyes, 🌀 The world as a spiral, 🌐 Gores to make a globe and 🏰 rHEALPix, the chequerboard. In all, the app offers 153 projections. Each one states its advantage and its drawback (“✓ … · ✗ …”). Some have extra settings: the two places (or “👪 My places: the first birth and the furthest place”), the satellite’s altitude, tilt and heading, the village magnification, the ribbon’s journey (“👤 The life of the starting person”, or stops added one by one) and its width. The centre is chosen as usual (“Centre of the map” → “On a place” or “Values”). They are computed on your computer (d3 libraries, ISC licence), without the Internet; outlines are cut cleanly at the interruptions.
 
 ### What other map projections are offered (Eckert, Ginzburg, equal-area cylindricals, the United States with Alaska…)?
 
-In the same place (⚙️ Customise → “🧭 Projection” in a diagram map, or “🌍 Choose the projection…” in the Free map), sorted into their groups. “World”: Natural Earth II, Wagner IV and VII, Times, Craster parabolic, Boggs (interrupted), Baker dinomic, Hill eucyclic (egg), Van der Grinten IV (apple), Nell-Hammer, Ginzburg VIII, Larrivée (hot-air balloon), Eckert I, II, III and V, Goode uninterrupted, Laskowski, and five entries with a variant: “Equal-area cylindricals” (Lambert 0°, Behrmann 30°, Hobo-Dyer 37.5° or Balthasart 50°), “Van der Grinten II and III”, “Ginzburg IV, V, VI and IX”, “McBryde-Thomas (parabolic and sinusoidal)” and “Foucaut (and sinusoidal)”: the variant is chosen just below and stays with the map. “Historical”: Gall stereographic (1855), Littrow (1833) and Eisenlohr (1870). “Countries and regions”: Chamberlin (continent maps), Europe and Africa (Miller 1953), Pacific Ocean (Lee) and “United States with Alaska and Hawaii as insets”: three maps in one, which can be neither rotated nor flipped (the buttons are greyed out and the reason is written). Each one states its advantage and its drawback (“✓ … · ✗ …”). In all, 102 projections; maps already made do not change.
+In the same place (⚙️ Customise → “🧭 Projection” in a diagram map, or “🌍 Choose the projection…” in the Free map), sorted into their groups. “World”: Natural Earth II, Wagner IV and VII, Times, Craster parabolic, Boggs (interrupted), Baker dinomic, Hill eucyclic (egg), Van der Grinten IV (apple), Nell-Hammer, Ginzburg VIII, Larrivée (hot-air balloon), Eckert I, II, III and V, Goode uninterrupted, Laskowski, and five entries with a variant: “Equal-area cylindricals” (Lambert 0°, Behrmann 30°, Hobo-Dyer 37.5° or Balthasart 50°), “Van der Grinten II and III”, “Ginzburg IV, V, VI and IX”, “McBryde-Thomas (parabolic and sinusoidal)” and “Foucaut (and sinusoidal)”: the variant is chosen just below and stays with the map. “Historical”: Gall stereographic (1855), Littrow (1833) and Eisenlohr (1870). “Countries and regions”: Chamberlin (continent maps), Europe and Africa (Miller 1953), Pacific Ocean (Lee) and “United States with Alaska and Hawaii as insets”: three maps in one, which can be neither rotated nor flipped (the buttons are greyed out and the reason is written). Each one states its advantage and its drawback (“✓ … · ✗ …”). In all, 153 projections; maps already made do not change.
 
 ### Which map projections have been added again (Airy, Briesemeister, Ptolemy, globe gores, portolan lines…)?
 
@@ -3968,15 +3996,15 @@ A map’s rows are stored apart from its settings: up to 200,000 rows and 120 MB
 
 ### Drawing map: how do I edit a shape already drawn, with the mouse, a finger or the keyboard?
 
-“🧰 Tools” → “✏️ Edit a shape, precision drawing…”. Click a shape, then drag a point; the small circle in the middle of an edge adds one. You can also move an edge, move the shape, split it, make a hole, add an island or reshape an edge. With the keyboard: “.” goes to the next point, the arrows move it, Insert adds one, Delete removes it. “↶ Undo” reverses each step.
+“🧰 Tools” → “✎ Edit a shape, precision drawing…”. Click a shape, then drag a point; the small circle in the middle of an edge adds one. You can also move an edge, move the shape, split it, make a hole, add an island or reshape an edge. With the keyboard: “.” goes to the next point, the arrows move it, Insert adds one, Delete removes it. “↶ Undo” reverses each step.
 
 ### Drawing map: how do I snap points together and keep an edge shared by two plots?
 
-In “✏️ Edit a shape”, open “🧲 Snapping and shared edges”. Choose what the drawing snaps to (points, midpoints, lines), at what distance in pixels, and on this layer or on all of them. With “Shared edges”, a point common to two shapes moves for both: no gap and no overlap. Your settings are remembered.
+In “✎ Edit a shape”, open “🧲 Snapping and shared edges”. Choose what the drawing snaps to (points, midpoints, lines), at what distance in pixels, and on this layer or on all of them. With “Shared edges”, a point common to two shapes moves for both: no gap and no overlap. Your settings are remembered.
 
 ### Drawing map: how do I draw with an exact angle, length or coordinates?
 
-In “✏️ Edit a shape”, open “📐 Angle, length, coordinates”. Type a length in metres and an angle, or a latitude and a longitude, then “📌 Place”. You can force right angles, or place a point from its distance to two known points, as on an old plan. “Offset, simplify, square up” draws a parallel line, removes points or makes nearly right angles right.
+In “✎ Edit a shape”, open “📐 Angle, length, coordinates”. Type a length in metres and an angle, or a latitude and a longitude, then “📌 Place”. You can force right angles, or place a point from its distance to two known points, as on an old plan. “Offset, simplify, square up” draws a parallel line, removes points or makes nearly right angles right.
 
 ### Drawing map: how do I find and repair gaps, overlaps and shapes that cross themselves?
 
@@ -5694,7 +5722,7 @@ Lists → Media and documents → 💬 A loved one’s messages → “⤒ Impor
 
 ### 📨 How do I sort a whole mailbox (.mbox)?
 
-Export the folder from your mail program as .mbox, then Lists → Media and documents → 📨 Mailboxes (.mbox) → “⤒ Open an .mbox mailbox”. The file is read in chunks in the browser (even several GB); tick the messages to keep, search by subject or sender, link them to records, then “📥 Keep”. A single message can go through “📧 File this email”. Kept emails are confidential, like messages.
+Export the folder from your mail program as .mbox, then Lists → Media and documents → 📨 Mailboxes (.mbox) → “⤒ Open an .mbox mailbox”. The file is read in chunks in the browser (even several GB); tick the messages to keep, search by subject or sender, link them to records, then “💾 Keep the ticked messages”. A single message can go through “📧 File this email”. Kept emails are confidential, like messages.
 
 ### 🔗 Bookmarks by ancestor: how do I check a link still works?
 
@@ -6460,7 +6488,7 @@ Lists → ✨ Family treasures → “🌱 Handed-down seeds and plants” → �
 
 ### How do I use the app in class with pupils?
 
-Lists → 🛠️ Create and tell → “🏫 Classroom mode”: an imaginary example tree (the MAZAUD, LACOMBE, DURAND and VALOMBRE families) and activity sheets by level (ages 6–8, 9–11, 12–15) to print or lay out. “🎒 Pupil mode” starts with a teacher code (stored as a fingerprint, never in plain text): a screen over the app, with no real person, no network and nothing else from the app; pupils answer the questions, invent their family, and “📤 Hand in my work” downloads a file. You can only exit with the code. “📥 Read the pupils’ files” reads them back on the teacher’s computer.
+Lists → 🛠️ Create and tell → “🏫 Classroom mode”: an imaginary example tree (the MAZAUD, LACOMBE, DURAND and VALOMBRE families) and activity sheets by level (ages 6–8, 9–11, 12–15) to print or lay out. “🎒 Pupil mode” starts with a teacher code (stored as a fingerprint, never in plain text): a screen over the app, with no real person, no network and nothing else from the app; pupils answer the questions, invent their family, and “📤 Hand in my work” downloads a file. You can only exit with the code; if it is forgotten, “Forgotten the code?” opens the way out after a 15-minute wait, with a banner the whole class can see. “📥 Read the pupils’ files” reads them back on the teacher’s computer.
 
 ### How do I see the average age at marriage or death, generation by generation?
 

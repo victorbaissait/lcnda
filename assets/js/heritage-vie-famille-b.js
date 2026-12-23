@@ -4,7 +4,8 @@
  *     d'école (🎒 L'exposé pour l'école, 🌱 « Mon premier arbre », 🂡 les métiers en cartes) ; 🧪 la base d'exemple de l'app ;
  *     🎒 le « mode élève » : un écran par-dessus l'app (le reste est inerte, la vraie base n'est jamais montrée), AUCUN réseau
  *     (fetch, XHR, sockets, nouvelles fenêtres coupés), aucune personne réelle à importer ; l'élève rend un fichier (.json) ;
- *     on n'en sort qu'avec le code de l'enseignant (gardé en empreinte SHA-256, jamais en clair). 📥 l'enseignant lit les fichiers rendus.
+ *     on n'en sort qu'avec le code de l'enseignant (gardé en empreinte SHA-256, sur cet ordinateur seulement, jamais en clair) ou, code oublié,
+ *     après 15 minutes d'attente avec un bandeau bien visible. 📥 l'enseignant lit les fichiers rendus.
  *  📊 La famille en chiffres, génération par génération (Graphiques → Statistiques, et Listes) : âge au mariage, au premier enfant,
  *     au décès, nombre d'enfants, distance entre lieux de naissance des parents et des enfants ; comparés, quand l'app les a déjà,
  *     à l'espérance de vie de l'Insee (fichier livré) et aux tables de la Human Mortality Database ouvertes ici — jamais rien de
@@ -53,7 +54,8 @@
             ${sec('🌳', 'L’arbre d’exemple (imaginaire)', `<div class="vf-chart">${exampleSvg()}</div><p class="ui-hint">${esc(T('Les familles MAZAUD, LACOMBE, DURAND et VALOMBRE sont inventées : aucune donnée de ta généalogie n’est utilisée.'))}</p><div class="vf-acts">${btn(`🖨 ${T('Imprimer l’arbre')}`, 'data-vfc-print-tree')}${V().layoutBtn ? V().layoutBtn('data-vfc-layout-tree') : ''}${ext.premierLancement?.openExample && !RO() ? btn(`🧪 ${T('Ouvrir la base d’exemple de l’app')}`, 'data-vfc-example') : ''}</div>`)}
             ${sec('📝', 'Fiches d’activité', `<div><span class="pk-lab">${esc(T('Le niveau'))}</span>${V().radios ? V().radios('vfc-level', LEVEL_OPTS, lv) : ''}</div><ul class="vf-list" data-vfc-sheets>${sheetsList(lv)}</ul>`)}
             ${sec('🎒', 'Le mode élève', `<p>${esc(T('Un écran par-dessus l’app : l’arbre d’exemple, les questions du niveau choisi, et « ma famille imaginaire ». Pas de réseau, aucune personne réelle, rien d’autre de l’app. L’élève rend un fichier ; on en sort avec ton code.'))}</p>
-                <form class="vf-form" data-vfc-start data-lc-nosubmit><label>${esc(T('Ton code d’enseignant (4 caractères au moins)'))}<input type="password" name="code" minlength="4" maxlength="60" autocomplete="new-password"></label>${btn(`▶ ${T('Passer en mode élève')}`, 'data-vfc-go', '')}</form>
+                <form class="vf-form" data-vfc-start data-lc-nosubmit><label>${esc(T('Ton code d’enseignant (4 caractères au moins)'))}<span class="vf-pw"><input type="password" name="code" minlength="4" maxlength="60" autocomplete="new-password"><button type="button" class="icon-button" data-vfc-show aria-pressed="false" aria-label="${esc(T('Montrer le code'))}" title="${esc(T('Montrer le code'))}">👁</button></span></label>${btn(`▶ ${T('Passer en mode élève')}`, 'data-vfc-go', '')}</form>
+                <p class="ui-hint">${esc(T('Note bien ce code. Si tu l’oublies : « Code oublié ? » laisse sortir après 15 minutes d’attente, avec un bandeau que toute la classe voit.'))}</p>
                 <p class="ui-hint">${esc(T('Le code n’est pas gardé en clair : seulement son empreinte, sur cet ordinateur.'))}</p>`)}
             ${sec('📥', 'Les fichiers rendus', `<label class="vf-file">${esc(T('📥 Lire les fichiers des élèves'))}<input type="file" accept=".json,application/json" multiple data-vfc-read></label><p class="ui-hint">${esc(T('Lus sur cet ordinateur seulement : rien n’est gardé ni envoyé.'))}</p><div data-vfc-out></div>`)}
             ${sec('🎒', 'Aussi dans les Trésors', `<div class="vf-acts vf-col">${btn(`🎒 ${T('L’exposé pour l’école')}`, 'data-vf-tresor="expose-ecole"')}${btn(`🌱 ${T('« Mon premier arbre » pour les tout-petits')}`, 'data-vf-tresor="premier-arbre"')}${btn(`🂡 ${T('Les métiers de la famille en cartes à jouer')}`, 'data-vf-tresor="metiers-cartes"')}</div>`)}
@@ -83,7 +85,7 @@
         try { navigator.sendBeacon = saved.beacon; } catch (_) {} try { window.WebSocket = saved.WS; window.EventSource = saved.ES; } catch (_) {}
         saved = null; window.LCNDA_CLASSE_ELEVE = false;
     }
-    let guardObs = null;
+    let guardObs = null, waitTimer = null;
     const keyGuard = e => { const ov = document.getElementById('vf-eleve'); if (ov && !ov.contains(e.target)) { e.stopImmediatePropagation(); e.preventDefault(); } else if (ov && (e.metaKey || e.ctrlKey) && /^[kpfo]$/i.test(e.key)) { e.stopImmediatePropagation(); } };
     function eleveOn() {
         const st = ls.get(ELEVE, null); if (!st?.on || document.getElementById('vf-eleve')) return;
@@ -98,11 +100,27 @@
         drawEleve(ov, st.level || 'c3');
     }
     function eleveOff() {
-        guardObs?.disconnect(); guardObs = null; window.removeEventListener('keydown', keyGuard, true);
+        guardObs?.disconnect(); guardObs = null; window.removeEventListener('keydown', keyGuard, true); clearInterval(waitTimer); waitTimer = null;
         document.getElementById('vf-eleve')?.remove(); document.body.classList.remove('vf-eleve-on');
         document.querySelectorAll('[data-vf-inert]').forEach(el => { el.removeAttribute('inert'); delete el.dataset.vfInert; });
         netOn(); ls.del(ELEVE);
     }
+    /* « Code oublié ? » : 15 minutes avec l'app ouverte (comptées seconde par seconde : changer l'heure de l'ordinateur n'y fait rien ; l'app fermée, le
+     * compte s'arrête), un bandeau rouge tout en haut pendant ce temps ; ensuite on sort sans code. Sans cela, un code oublié fermerait l'app pour toujours. */
+    const WAIT = 900;
+    function drawWait(ov) {
+        clearInterval(waitTimer); waitTimer = null; ov.querySelector('[data-vfe-wait]')?.remove();
+        const st = ls.get(ELEVE, null); if (!st?.on || !Number.isFinite(st.waited)) return;
+        const box = document.createElement('div'); box.className = 'vf-wait'; box.dataset.vfeWait = '';
+        const clock = () => { const s = Math.max(0, Math.ceil(WAIT - st.waited)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+        const fill = () => { box.innerHTML = st.waited >= WAIT ? `<b role="status">🔓 ${esc(T('15 minutes sont passées : on peut sortir sans le code.'))}</b>${btn(T('Sortir'), 'data-vfe-free', '')}`
+            : `<b role="status">⏳ ${esc(T('Quelqu’un demande à sortir sans le code.'))}</b><span>${esc(T('Possible dans'))} <span data-vfe-left>${clock()}</span></span>${btn(T('Annuler'), 'data-vfe-waitx')}`; };
+        fill(); ov.prepend(box); if (st.waited >= WAIT) return;
+        let last = performance.now();
+        waitTimer = setInterval(() => { const now = performance.now(); st.waited += Math.min(5, (now - last) / 1000); last = now; ls.set(ELEVE, st);
+            if (st.waited >= WAIT) { clearInterval(waitTimer); waitTimer = null; fill(); } else { const l = box.querySelector('[data-vfe-left]'); if (l) l.textContent = clock(); } }, 1000);
+    }
+    const leave = () => { eleveOff(); toast(T('Mode élève terminé.'), 'success'); };
     function drawEleve(ov, lv) {
         const dr = ls.get(DRAFT, {}) || {}, sheets = K.SHEETS[lv] || [], inv = Array.isArray(dr.invented) && dr.invented.length ? dr.invented : [{role: T('moi'), first: '', last: '', year: ''}, {role: T('mon père ou ma mère'), first: '', last: '', year: ''}, {role: T('mon autre parent'), first: '', last: '', year: ''}];
         ov.innerHTML = `<div class="vf-eleve-in"><header class="vf-head"><h2>🎒 ${esc(T('Mode élève'))}</h2><p class="muted">${esc(T('Pas de réseau, aucune personne réelle : seulement la famille imaginaire et tes réponses.'))}</p></header>
@@ -112,7 +130,8 @@
             <section class="vf-sec"><h3>✏️ ${esc(T('Ma famille imaginaire'))}</h3><p class="ui-hint">${esc(T('Invente des personnes : n’écris pas les vrais noms de ta famille.'))}</p>
                 <div data-vfe-inv>${inv.map((p, i) => `<div class="vf-3" data-vfe-row="${i}"><input maxlength="40" value="${esc(p.role)}" data-k="role" aria-label="${esc(T('Rôle'))}"><input maxlength="60" value="${esc(p.first)}" data-k="first" aria-label="${esc(T('Prénom'))}" placeholder="${esc(T('Prénom'))}"><input maxlength="4" inputmode="numeric" value="${esc(p.year ?? '')}" data-k="year" aria-label="${esc(T('Année'))}" placeholder="${esc(T('Année'))}"></div>`).join('')}</div>${btn(`＋ ${T('Une personne')}`, 'data-vfe-add')}</section>
             <div class="vf-acts">${btn(`📤 ${T('Rendre mon travail')}`, 'data-vfe-give', '')}</div>
-            <details class="vf-adv"><summary>🔒 ${esc(T('Fin du mode élève (code de l’enseignant)'))} ▸</summary><div class="vf-inline"><input type="password" data-vfe-code maxlength="60" aria-label="${esc(T('Code de l’enseignant'))}" autocomplete="off">${btn(T('Sortir'), 'data-vfe-exit')}</div><p class="vf-err" data-vfe-err aria-live="polite"></p></details></div>`;
+            <details class="vf-adv"><summary>🔒 ${esc(T('Fin du mode élève (code de l’enseignant)'))} ▸</summary><div class="vf-inline"><input type="password" data-vfe-code maxlength="60" aria-label="${esc(T('Code de l’enseignant'))}" autocomplete="off">${btn(T('Sortir'), 'data-vfe-exit')}<button type="button" class="h-tr-link" data-vfe-forgot>${esc(T('Code oublié ?'))}</button></div><p class="vf-err" data-vfe-err aria-live="polite"></p></details></div>`;
+        drawWait(ov);
         const collect = () => { const o = {name: ov.querySelector('[name=name]').value, klass: ov.querySelector('[name=klass]').value, answers: {}, invented: []};
             ov.querySelectorAll('[data-vfe-a]').forEach(t => { if (t.value.trim()) o.answers[t.dataset.vfeA] = t.value; });
             ov.querySelectorAll('[data-vfe-row]').forEach(r => { const g = k => r.querySelector(`[data-k=${k}]`)?.value || ''; o.invented.push({role: g('role'), first: g('first'), year: g('year')}); }); return o; };
@@ -121,7 +140,11 @@
             const t = e.target;
             if (t.closest('[data-vfe-add]')) { const box = ov.querySelector('[data-vfe-inv]'), n = box.children.length; if (n >= 40) return; box.insertAdjacentHTML('beforeend', `<div class="vf-3" data-vfe-row="${n}"><input maxlength="40" data-k="role" aria-label="${esc(T('Rôle'))}"><input maxlength="60" data-k="first" aria-label="${esc(T('Prénom'))}" placeholder="${esc(T('Prénom'))}"><input maxlength="4" inputmode="numeric" data-k="year" aria-label="${esc(T('Année'))}" placeholder="${esc(T('Année'))}"></div>`); return; }
             if (t.closest('[data-vfe-give]')) { const o = collect(), f = K.studentFile({...o, today: today()}); const safe = (f.name || 'eleve').normalize('NFD').replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'eleve'; download(`classe-${safe}-${f.date}.json`, JSON.stringify(f, null, 1), 'application/json'); return; }
-            if (t.closest('[data-vfe-exit]')) { const code = ov.querySelector('[data-vfe-code]').value, P = V().prefs ? V().prefs() : {}; const ok = P.classeHash && await K.hashCode(code) === P.classeHash; if (!ok) { ov.querySelector('[data-vfe-err]').textContent = T('Ce n’est pas le bon code.'); return; } eleveOff(); toast(T('Mode élève terminé.'), 'success'); }
+            if (t.closest('[data-vfe-exit]')) { const code = ov.querySelector('[data-vfe-code]').value, ref = ls.get(ELEVE, null)?.hash || (V().prefs ? V().prefs() : {}).classeHash || ''; // (classeHash : l'ancienne place) ; plus aucun code gardé : rien à demander
+                if (ref && await K.hashCode(code) !== ref) { ov.querySelector('[data-vfe-err]').textContent = T('Ce n’est pas le bon code.'); return; } return leave(); }
+            if (t.closest('[data-vfe-forgot]')) { const st = ls.get(ELEVE, null); if (st?.on && !Number.isFinite(st.waited)) { st.waited = 0; ls.set(ELEVE, st); } drawWait(ov); ov.scrollTop = 0; return; }
+            if (t.closest('[data-vfe-waitx]')) { const st = ls.get(ELEVE, null); if (st) { delete st.waited; ls.set(ELEVE, st); } return drawWait(ov); }
+            if (t.closest('[data-vfe-free]')) { if (ls.get(ELEVE, null)?.waited >= WAIT) return leave(); return; }
         });
     }
     ext.vieFamilleClasse = {on: eleveOn, off: eleveOff, exampleSvg, active: () => !!document.getElementById('vf-eleve')};
@@ -249,7 +272,8 @@
             if (q('[data-vfc-sheet]')) { const sh = sheetOf(q('[data-vfc-sheet]').dataset.vfcSheet); return sh && V().printHtml(T(sh.title), sheetHtml(sh), 'ol li{margin:0 0 4mm}'); }
             if (q('[data-vfc-sheet-layout]')) { const sh = sheetOf(q('[data-vfc-sheet-layout]').dataset.vfcSheetLayout); return sh && V().toLayout(T(sh.title), exampleSvg(), sh.q.map(x => T(x))); }
             if (q('[data-vfc-go]')) { const f = w.querySelector('[data-vfc-start]'), code = f.elements.code.value; if (code.length < 4) return UI().fail ? UI().fail(f.elements.code, T('Choisis un code d’au moins 4 caractères.')) : toast(T('Choisis un code d’au moins 4 caractères.'), 'error');
-                V().setPref?.('classeHash', await K.hashCode(code)); const lv = w.querySelector('[name=vfc-level]:checked')?.value || 'c3'; ls.set(ELEVE, {on: true, level: lv}); f.elements.code.value = ''; return eleveOn(); }
+                const hash = await K.hashCode(code), lv = w.querySelector('[name=vfc-level]:checked')?.value || 'c3'; ls.set(ELEVE, {on: true, level: lv, hash}); V().setPref?.('classeHash', undefined); f.elements.code.value = ''; return eleveOn(); } // l'empreinte reste sur cet ordinateur : ni dans la base, ni dans une sauvegarde, ni dans un fichier de réglages
+            if (q('[data-vfc-show]')) { const b = q('[data-vfc-show]'), i = b.previousElementSibling, on = i.type === 'password'; i.type = on ? 'text' : 'password'; b.setAttribute('aria-pressed', String(on)); return i.focus(); }
             const n = w?.querySelector('[data-vf-chiffres]')?.parentElement;
             if (n?._vfn) {
                 const N = n._vfn, name = `famille-en-chiffres-${today()}`;

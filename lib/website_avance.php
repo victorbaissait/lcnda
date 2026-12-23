@@ -561,7 +561,7 @@ function website_avA_doc(array $site, int $idx, string $h, ?string $js): string
     if ($top !== '' || $crumb !== '') {
         $hasHead = preg_match('#<body>\n\s*<header\b.*?</header>#is', $h, $mm, PREG_OFFSET_CAPTURE);
         if ($hasHead) { $at = $mm[0][1] + strlen($mm[0][0]); $h = substr($h, 0, $at) . "\n" . $crumb . substr($h, $at); $h = (string) preg_replace('#<body>\n#', "<body>\n" . $top, $h, 1); }
-        else { $h = (string) preg_replace('#<body>\n#', "<body>\n" . $top . $crumb . "\n", $h, 1); }
+        else { $h = (string) preg_replace_callback('#<body>\n#', static fn() => "<body>\n" . $top . $crumb . "\n", $h, 1); }
     }
     $foot = $av['plan'] && $js === null && ($page['id'] ?? '') !== 'lc-plan' ? '<p class="lc-av-pied"><a href="plan-du-site.html">' . website_e(website_avA_t($lang, 'plan')) . '</a></p>' . "\n" : '';
     $locked = website_avA_is_locked($site, $idx) && str_contains($h, 'data-lc5-c=');

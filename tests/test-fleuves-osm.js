@@ -158,7 +158,8 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
                     return {osm: g?.getAttribute('data-fb-osm'), src: svg.querySelector('[data-fb-src]')?.getAttribute('data-fb-src'), n: Number(svg.querySelector('[data-fb-rivers]')?.getAttribute('data-fb-rivers')),
                         dash: svg.querySelectorAll('.fb-rivers path[stroke-dasharray]').length, svgTxt: svg.textContent, html: pv.innerHTML, note: document.querySelector('dialog[open] [data-fb-note]').textContent,
                         installed: [...document.querySelectorAll('dialog[open] [data-fb-osm-offer] li')].filter(li => /✓ installé/.test(li.textContent)).map(li => li.dataset.fbOsmCc)}; });
-                assert.equal(r.osm, 'be,de'); assert.ok(['mix', 'osm'].includes(r.src), r.src); assert.ok(r.n >= 4, `${r.n} cours d’eau`); // (à 390 px, le cadre est plus étroit) assert.ok(r.dash >= 1, 'le canal en tirets');
+                assert.equal(r.osm, 'be,de'); assert.ok(['mix', 'osm'].includes(r.src), r.src); assert.ok(r.n >= 4, `${r.n} cours d’eau`); // (à 390 px, le cadre est plus étroit)
+                assert.ok(r.dash >= 1, 'le canal en tirets');
                 assert.doesNotMatch(r.html, /NaN|undefined/);
                 assert.match(r.svgTxt, /© les contributeurs d’OpenStreetMap — ODbL 1\.0/, 'l’attribution dans le dessin (export, atelier)');
                 assert.match(r.note, /© les contributeurs d’OpenStreetMap/); assert.match(r.note, /ODbL 1\.0/);

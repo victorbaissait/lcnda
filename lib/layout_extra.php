@@ -56,16 +56,8 @@ function layout_tree_person(PDO $pdo, int $id): ?array
 /** Les parents d'une personne : [père, mère] (ids, 0 si inconnu) */
 function layout_tree_parents(PDO $pdo, int $id): array
 {
-    $s = $pdo->prepare('SELECT f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE fc.child_id=? ORDER BY CASE WHEN fc.relation_to_partner1=\'biological\' THEN 0 ELSE 1 END, fc.id LIMIT 1');
-    $s->execute([$id]);
-    $f = $s->fetch(PDO::FETCH_NUM);
-    if (!$f) { return [0, 0]; }
-    $a = (int) $f[0]; $b = (int) $f[1];
-    // le père d'abord (partenaire masculin), comme dans un arbre
-    $g = $pdo->prepare('SELECT gender FROM persons WHERE id=?');
-    $gender = static function (int $x) use ($g): string { if (!$x) { return ''; } $g->execute([$x]); return (string) $g->fetchColumn(); };
-    if ($gender($a) === 'female' || ($gender($a) !== 'male' && $gender($b) === 'male')) { [$a, $b] = [$b, $a]; }
-    return [$a, $b];
+    require_once __DIR__ . '/filiation.php';
+    return filiation_parents($pdo, [$id])[$id] ?? [0, 0];
 }
 
 /** GET layout_tree_data&root_id=&mode=asc|desc|both&gens= */

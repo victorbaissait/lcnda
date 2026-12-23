@@ -13,6 +13,7 @@ function faces_ensure(PDO $pdo): void
 {
     static $done = false;
     if ($done) { return; }
+    if (db_read_request_shadow($pdo, ['face_prints', 'face_scans'], __FUNCTION__)) { return; } // 🔒 une lecture (GET) ne crée rien : tables temporaires vides
     $pdo->exec("CREATE TABLE IF NOT EXISTS face_prints (id INTEGER PRIMARY KEY AUTOINCREMENT, media_id INTEGER NOT NULL, x REAL NOT NULL DEFAULT 0, y REAL NOT NULL DEFAULT 0,
         w REAL NOT NULL DEFAULT 0, h REAL NOT NULL DEFAULT 0, score REAL NOT NULL DEFAULT 0, descriptor TEXT NOT NULL DEFAULT '', tag_id INTEGER, status TEXT NOT NULL DEFAULT '',
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");

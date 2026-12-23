@@ -384,9 +384,19 @@ function precise_place_detail(PDO $pdo, string $key, int $radius = 30): array
 
 /* ─── Entretien : liens web ─────────────────────────────────────────── */
 
+/**
+ * Mode consultation ou appareil invité : aucune demande ne part vers un site extérieur (ce qui est déjà gardé sur le disque reste
+ * lisible : les caches sont lus avant). Appelé par lcnda_curl_tls() et link_safe_resolve(), par où passent toutes les demandes.
+ */
+function lcnda_net_guard(): void
+{
+    if (function_exists('kiosk_state') && !empty(kiosk_state()['on'])) { throw new RuntimeException(i18n_t('Mode consultation : rien n’est envoyé à un site extérieur.')); }
+}
+
 /** Sous Windows, PHP n'a pas de liste de certificats : on utilise celle du système (sinon tout site https paraît en défaut). */
 function lcnda_curl_tls(): array
 {
+    lcnda_net_guard();
     return PHP_OS_FAMILY === 'Windows' && defined('CURLSSLOPT_NATIVE_CA') ? [CURLOPT_SSL_OPTIONS => CURLSSLOPT_NATIVE_CA] : [];
 }
 
@@ -446,7 +456,9 @@ function link_safe_resolve(string $url): ?string
     $parts = parse_url($url);
     $scheme = strtolower((string) ($parts['scheme'] ?? ''));
     $host = strtolower(trim((string) ($parts['host'] ?? ''), '[]'));
+    link_unknown_host(false);
     if (!in_array($scheme, ['http', 'https'], true) || $host === '' || isset($parts['user']) || isset($parts['pass'])) return null;
+    lcnda_net_guard(); // avant de demander l'adresse du site (la demande de nom sort aussi de l'ordinateur)
     $port = (int) ($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
     $public = 'link_ip_public';
     if (filter_var($host, FILTER_VALIDATE_IP)) {
@@ -455,11 +467,26 @@ function link_safe_resolve(string $url): ?string
         if ($host === 'localhost' || str_ends_with($host, '.localhost') || str_ends_with($host, '.local') || !str_contains($host, '.')) return null;
         $ips = gethostbynamel($host) ?: [];
         foreach ((@dns_get_record($host, DNS_AAAA) ?: []) as $rec) { if (!empty($rec['ipv6'])) $ips[] = $rec['ipv6']; }
-        if (!$ips) return null;
+        if (!$ips) { link_unknown_host(true); return null; }
         foreach ($ips as $ip) { if (!$public($ip)) return null; }   // un seul enregistrement local suffit à refuser
     }
     $ip = $ips[0];
     return $host . ':' . $port . ':' . (str_contains($ip, ':') ? '[' . $ip . ']' : $ip);
+}
+
+/** Le dernier « non » de link_safe_resolve() vient-il d'un site introuvable (pas de connexion, ou nom qui n'existe pas) et pas d'une adresse refusée ? */
+function link_unknown_host(?bool $set = null): bool
+{
+    static $unknown = false;
+    if ($set !== null) { $unknown = $set; }
+    return $unknown;
+}
+
+/** Quoi dire après ce « non ». $fixed : une adresse écrite dans l'app (l'utilisateur ne peut pas la corriger), et pas une adresse qu'il a tapée. */
+function link_refused_text(bool $fixed = false): string
+{
+    if (!link_unknown_host()) { return i18n_t('Adresse refusée : seulement une adresse publique en http ou https.'); }
+    return $fixed ? i18n_t('Pas de connexion à Internet : réessaie quand tu seras connecté.') : i18n_t('Serveur introuvable : vérifie l’adresse (ou la connexion à Internet).');
 }
 
 /**
@@ -529,16 +556,27 @@ function link_absolute_url(string $base, string $location): string
 /**
  * Contrôle de quelques adresses (20 au plus par appel, en parallèle) : suit les redirections ; si la page ne répond
  * plus, cherche une copie sur Internet Archive (archive.org). Ne modifie aucun lien : le résultat est seulement noté.
- * Les adresses locales (127.0.0.1, réseau de la maison…) ne sont jamais interrogées.
+ * Les adresses locales (127.0.0.1, réseau de la maison…) ne sont jamais interrogées. Hors ligne : rien n'est noté
+ * (sinon tous les liens passeraient pour morts, à la place du résultat de la dernière fois).
  */
 function check_links(PDO $pdo, array $data): array
 {
     $urls = array_slice(array_values(array_unique(array_filter(array_map('strval', (array) ($data['urls'] ?? [])), static fn($u) => (bool) preg_match('#^https?://#i', $u)))), 0, 20);
     if (!$urls || !function_exists('curl_multi_init')) { return ['checked' => []]; }
-    $mh = curl_multi_init(); $handles = []; $refused = [];
+    $out = db_wait_unlocked($pdo, static fn(): array => check_links_ask($urls)); // la base reste libre pendant qu'on attend les sites
+    $save = $pdo->prepare('INSERT INTO link_checks(url,status,final_url,archive_url,error,checked_at) VALUES(?,?,?,?,?,CURRENT_TIMESTAMP)
+        ON CONFLICT(url) DO UPDATE SET status=excluded.status, final_url=excluded.final_url, archive_url=excluded.archive_url, error=excluded.error, checked_at=CURRENT_TIMESTAMP');
+    foreach ($out as $r) { $save->execute([$r['url'], $r['status'] ?: null, $r['final_url'], $r['archive_url'], $r['error']]); }
+    return ['checked' => $out];
+}
+
+/** La partie réseau de check_links() : une ligne par adresse. @throws RuntimeException si rien ne répond, pas même archive.org : pas de connexion */
+function check_links_ask(array $urls): array
+{
+    $mh = curl_multi_init(); $handles = []; $refused = []; $gone = [];
     foreach ($urls as $u) {
         $resolve = link_safe_resolve($u);
-        if ($resolve === null) { $refused[$u] = true; continue; }
+        if ($resolve === null) { if (link_unknown_host()) { $gone[$u] = true; } else { $refused[$u] = true; } continue; } // un nom qui n'existe plus n'est pas une adresse locale
         $ch = curl_init($u);
         curl_setopt_array($ch, link_curl_options($resolve));
         curl_multi_add_handle($mh, $ch);
@@ -554,16 +592,13 @@ function check_links(PDO $pdo, array $data): array
         } while ($running && $status === CURLM_OK);
         while ($info = curl_multi_info_read($mh)) { $results[spl_object_id($info['handle'])] = (int) $info['result']; }
     }
-    $out = [];
-    $save = $pdo->prepare('INSERT INTO link_checks(url,status,final_url,archive_url,error,checked_at) VALUES(?,?,?,?,?,CURRENT_TIMESTAMP)
-        ON CONFLICT(url) DO UPDATE SET status=excluded.status, final_url=excluded.final_url, archive_url=excluded.archive_url, error=excluded.error, checked_at=CURRENT_TIMESTAMP');
+    $out = []; $online = false;
     foreach ($urls as $u) {
         if (isset($refused[$u])) {
-            $error = 'Adresse locale ou introuvable : non vérifiée';
-            $save->execute([$u, null, '', '', $error]);
-            $out[] = ['url' => $u, 'status' => 0, 'ok' => false, 'doubtful' => true, 'final_url' => '', 'archive_url' => '', 'error' => $error];
+            $out[] = ['url' => $u, 'status' => 0, 'ok' => false, 'doubtful' => true, 'final_url' => '', 'archive_url' => '', 'error' => 'Adresse locale ou introuvable : non vérifiée'];
             continue;
         }
+        if (isset($gone[$u])) { $out[] = ['url' => $u, 'status' => 0, 'ok' => false, 'doubtful' => false, 'final_url' => '', 'archive_url' => '', 'error' => (string) curl_strerror(6)]; continue; }
         $ch = $handles[$u];
         $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         $location = (string) (curl_getinfo($ch, CURLINFO_REDIRECT_URL) ?: '');
@@ -590,14 +625,22 @@ function check_links(PDO $pdo, array $data): array
         $ok = ($code >= 200 && $code < 400) || $code === 416; // 416 : la page existe (plage refusée)
         // 401/403/429 : le site refuse les robots ou demande un compte ; la page existe sans doute
         $doubtful = in_array($code, [401, 403, 405, 429], true);
-        $archive = '';
-        if (!$ok && !$doubtful) { $archive = link_archive_copy($u); }
+        $online = $online || $code > 0;
         $finalUrl = $ok && $final !== '' && link_really_moved($u, $final) ? $final : '';
-        $save->execute([$u, $code ?: null, $finalUrl, $archive, $error, ]);
-        $out[] = ['url' => $u, 'status' => $code, 'ok' => $ok, 'doubtful' => $doubtful, 'final_url' => $finalUrl, 'archive_url' => $archive, 'error' => $error];
+        $out[] = ['url' => $u, 'status' => $code, 'ok' => $ok, 'doubtful' => $doubtful, 'final_url' => $finalUrl, 'archive_url' => '', 'error' => $error];
     }
     curl_multi_close($mh);
-    return ['checked' => $out];
+    // les pages qui ne répondent plus : une copie ? (archive.org muet une fois : pas redemandé pour chaque lien, 15 s à chaque fois)
+    $mute = false;
+    foreach ($out as &$r) {
+        if ($r['ok'] || $r['doubtful']) { continue; }
+        $copy = $mute ? null : link_archive_copy($r['url']);
+        if ($copy !== null) { $r['archive_url'] = $copy; $online = true; continue; }
+        if (!$online) { throw new RuntimeException(i18n_t('Pas de connexion à Internet : réessaie quand tu seras connecté.')); }
+        $mute = true; $r['error'] = trim($r['error'] . ' (archive.org ne répond pas)');
+    }
+    unset($r);
+    return $out;
 }
 
 /**
@@ -614,14 +657,15 @@ function link_really_moved(string $from, string $to): bool
     return $pa !== $pb && !str_ends_with($pb, $pa);
 }
 
-/** Copie la plus proche sur Internet Archive (adresse « web.archive.org/web/… »), ou chaîne vide. */
-function link_archive_copy(string $url): string
+/** Copie la plus proche sur Internet Archive (adresse « web.archive.org/web/… »), ou chaîne vide ; null si archive.org n'a pas répondu (on ne sait pas). */
+function link_archive_copy(string $url): ?string
 {
     $ch = curl_init('https://archive.org/wayback/available?url=' . rawurlencode($url));
     curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_USERAGENT => 'LCNDA (verification de liens)'] + lcnda_curl_tls());
     $body = curl_exec($ch);
     unset($ch);
     $data = is_string($body) ? json_decode($body, true) : null;
+    if (!is_array($data)) { return null; }
     $snap = $data['archived_snapshots']['closest'] ?? null;
     return is_array($snap) && !empty($snap['available']) && preg_match('#^https?://web\.archive\.org/#', (string) ($snap['url'] ?? '')) ? (string) $snap['url'] : '';
 }

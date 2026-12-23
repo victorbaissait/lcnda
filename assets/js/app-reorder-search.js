@@ -1,7 +1,7 @@
-/* LCNDA — 🔎 Chercher dans les listes à ranger (« Réorganiser cette barre », « Organiser », « Réordonner »… ; docs/UI.md « Chercher dans une liste à ranger »).
+/* LCNDA — 🔍 Chercher dans les listes à ranger (« Réorganiser cette barre », « Organiser », « Réordonner »… ; docs/UI.md « Chercher dans une liste à ranger »).
  *  Une seule recherche pour toutes les listes où l'on range, montre ou masque : elle se pose toute seule au-dessus de chaque liste connue (RULES, plus bas)
  *  dès qu'elle a 8 éléments. Une nouvelle liste : une ligne dans RULES, ou UI.reorderSearch(liste, {row, group, head}).
- *  - la case « 🔎 Chercher un élément » (UI.searchField, UI.listMatch : sans accents, plusieurs mots, dans n'importe quel ordre) reste collée en haut ;
+ *  - la case « 🔍 Chercher un élément » (UI.searchField, UI.listMatch : sans accents, plusieurs mots, dans n'importe quel ordre) reste collée en haut ;
  *  - « Tous / Affichés / Dans ⋯ / Masqués » avec leurs nombres, quand la liste a des états ;
  *  - elle ne fait que CACHER des lignes à l'écran (attribut data-rs-out) : ni l'ordre, ni ce qui est montré ou masqué, ni la page (rien n'est déplacé).
  *    Ce qui est enregistré est donc le même avec ou sans recherche ; ↑ ↓ agissent sur l'ordre complet, le numéro est la vraie place ;
@@ -117,7 +117,7 @@
             const label = this.o.label || T('Chercher un élément');
             bar.innerHTML = `<div class="rs-line"><span class="rs-field"></span><span class="rs-count" role="status" aria-live="polite"></span></div><div class="rs-states"></div>
                 <p class="rs-note muted" hidden>${esc(T('Glisser est en pause pendant la recherche. ↑ ↓ (ou Alt + ↑ ↓ sur ⠿) marchent : ils rangent dans l’ordre complet, le numéro est la vraie place.'))}</p>
-                <div class="rs-empty empty-line" hidden><span class="empty-line-ico" aria-hidden="true">🔎</span><span class="empty-line-text">${esc(T('Rien ne correspond dans cette liste.'))}</span> <button type="button" class="button small secondary" data-rs-clear>${esc(T('Effacer la recherche'))}</button></div>`;
+                <div class="rs-empty empty-line" hidden><span class="empty-line-ico" aria-hidden="true">🔍</span><span class="empty-line-text">${esc(T('Rien ne correspond dans cette liste.'))}</span> <button type="button" class="button small secondary" data-rs-clear>${esc(T('Vider la recherche'))}</button></div>`;
             const sf = UI.searchField({placeholder: label, label: T('Chercher un élément dans cette liste'), delay: 60, onInput: v => this.set({q: v})});
             bar.querySelector('.rs-field').appendChild(sf); this.input = sf.input; this.input.dataset.rsQ = '';
             this.count = bar.querySelector('.rs-count'); this.states = bar.querySelector('.rs-states'); this.note = bar.querySelector('.rs-note'); this.empty = bar.querySelector('.rs-empty');

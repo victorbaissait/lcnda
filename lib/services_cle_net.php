@@ -165,7 +165,8 @@ function svk_json(array $r): array
 /** XML reçu → DOMDocument, sans DTD ni entités (XXE) */
 function svk_xml(string $xml): DOMDocument
 {
-    if (preg_match('/<!(DOCTYPE|ENTITY)/i', $xml)) { throw new RuntimeException(i18n_t('Réponse XML refusée : elle déclare des entités (sécurité).')); }
+    require_once __DIR__ . '/xml_sur.php';
+    if (preg_match('/<!(DOCTYPE|ENTITY)/i', $xml) || !xml_encoding_plain($xml)) { throw new RuntimeException(i18n_t('Réponse XML refusée : elle déclare des entités (sécurité).')); }
     $d = new DOMDocument();
     $old = libxml_use_internal_errors(true);
     $ok = $xml !== '' && $d->loadXML($xml, LIBXML_NONET | LIBXML_NOCDATA | LIBXML_COMPACT);

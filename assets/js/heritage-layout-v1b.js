@@ -382,7 +382,7 @@
                     const t = L.editEl();
                     if (t) { const r = L.restoreRange(); if (r && t.contains(r.startContainer)) { r.collapse(false); const tmp = document.createElement('span'); tmp.innerHTML = html; const frag = document.createDocumentFragment(); [...tmp.childNodes].forEach(x => frag.appendChild(x)); r.insertNode(frag); } else t.insertAdjacentHTML('beforeend', `<p data-ps="ps-body">${html}</p>`); syncEdit(); L.stopEditing(i18n('Renvoi inséré')); return; }
                     const it = L.one(); if (it?.type !== 'text' || it.auto) { L.msg(i18n('Choisis un bloc de texte, ou clique dans le texte, puis recommence.')); return false; }
-                    it.html = L.sanitize(String(it.html || '').replace(/(<\/p>)\s*$/i, ` (${html})$1`) || `<p data-ps="ps-body">${html}</p>`); L.commit(i18n('Renvoi inséré')); L.render();
+                    it.html = L.sanitize(String(it.html || '').replace(/(<\/p>)\s*$/i, (m, end) => ` (${html})${end}`) || `<p data-ps="ps-body">${html}</p>`); L.commit(i18n('Renvoi inséré')); L.render();
                 }});
             function key(f) { const k = f.kind.value, raw = k === 'n' ? slugOf(f.n.value) : f[k].value; return raw && /^[a-z0-9_-]{1,60}$/i.test(raw) ? `${k}:${raw}` : ''; }
         }

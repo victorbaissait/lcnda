@@ -419,7 +419,7 @@
             while ((m = re.exec(f))) { const a = map[m.index], b = map[m.index + m[0].length]; out.push({row: i, left: s.slice(Math.max(0, a - width), a), hit: s.slice(a, b), right: s.slice(b, b + width), year: str(r.year, 12), source: str(r.source, 90), ref: /^(act|media|person):\d+$/.test(r.ref || '') ? r.ref : ''}); if (!m[0].length) re.lastIndex++; } });
         return out;
     }
-    const cutLeft = (s, max, f) => { s = String(s); if (textW(s, f) <= max) return s; while (s.length > 1 && textW('…' + s, f) > max) s = s.slice(1); return '…' + s; };
+    const cutLeft = (s, max, f) => { s = String(s); if (textW(s, f) <= max) return s; const n = Math.max(2, Math.ceil(max / f / .27) + 2); if (s.length > n) s = s.slice(-n); while (s.length > 1 && textW('…' + s, f) > max) s = s.slice(1); return '…' + s; };
     function kwic(spec, W, fs) {
         const o = spec.o || {}, rows = rowsOf(spec).filter(r => String(r.text ?? '').trim());
         if (!rows.length) return empty(W, fs, TEXTS_EMPTY);

@@ -47,6 +47,8 @@ async function detect({ again = false, dirs = null } = {}) {
   return none;
 }
 
+/** les sortes de fichiers lues : des vidéos entières (pas de liste de lecture, qui ferait lire d'autres fichiers ou des adresses) */
+const CONTAINERS = 'mov,mp4,matroska,webm,avi,ogg,mpeg,mpegts,mpegvideo,m4v,h264,hevc,av1,obu,ivf,asf,flv,mxf,dv,rm,nut,wtv,gif,apng,webp_pipe,mjpeg';
 const num = (v, a, b, d) => { const n = Number(v); return Number.isFinite(n) ? Math.min(b, Math.max(a, n)) : d; };
 /** les arguments, fixés ici : H.264 (libx264 ou l'encodeur de l'ordinateur) + AAC, « faststart » pour la lecture en ligne */
 function mp4Args(inFile, outFile, o = {}, encoders = {}) {
@@ -58,10 +60,10 @@ function mp4Args(inFile, outFile, o = {}, encoders = {}) {
   const fps = [0, 30, 25, 24, 15, 10].includes(Number(o.fps)) ? Number(o.fps) : 0;
   const args = ['-hide_banner', '-nostdin', '-y'];
   if (start > 0) args.push('-ss', start.toFixed(3));
-  args.push('-i', inFile);
+  args.push('-format_whitelist', CONTAINERS, '-i', inFile); // un vrai fichier vidéo : jamais une liste d'adresses déguisée
   if (end > start) args.push('-t', (end - start).toFixed(3));
   const vf = [];
-  if (height) vf.push(`scale=-2:'min(${height},ih)'`);
+  vf.push(height ? `scale=-2:'trunc(min(${height},ih)/2)*2'` : "scale='trunc(iw/2)*2':'trunc(ih/2)*2'"); // le H.264 veut une largeur et une hauteur paires
   vf.push('format=yuv420p');
   args.push('-vf', vf.join(','));
   if (fps) args.push('-r', String(fps));
@@ -75,6 +77,16 @@ function mp4Args(inFile, outFile, o = {}, encoders = {}) {
   return args;
 }
 
+const running = new Map(); // dossier temporaire → le FFmpeg qui y travaille
+/** l'app se ferme pendant une conversion : FFmpeg s'arrête et la copie de la vidéo est effacée */
+function stop() {
+  for (const [dir, child] of running) {
+    try { child.kill('SIGKILL'); } catch (_) {}
+    try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch (_) {}
+  }
+  running.clear();
+}
+
 /** une vidéo → MP4 (H.264 + AAC). bytes : Uint8Array ; o : {ext, height, quality, akbps, start, end, fps} */
 async function toMp4(bytes, o = {}) {
   const f = await detect();
@@ -82,17 +94,20 @@ async function toMp4(bytes, o = {}) {
   const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || []);
   if (!data.length || data.length > MAX_BYTES) return { ok: false, error: 'Fichier vide ou trop gros.' };
   const inExt = /^(mp4|mov|webm|mkv|m4v|ogv|avi)$/.test(String(o.ext || '')) ? String(o.ext) : 'bin';
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-ffmpeg-'));
-  const inFile = path.join(dir, `in.${inExt}`), outFile = path.join(dir, 'out.mp4');
+  let dir = '';
   try {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-ffmpeg-'));
+    const inFile = path.join(dir, `in.${inExt}`), outFile = path.join(dir, 'out.mp4');
     fs.writeFileSync(inFile, data);
     let args; try { args = mp4Args(inFile, outFile, o, f); } catch (e) { return { ok: false, error: e.message }; }
-    const err = await new Promise(res => execFile(f.path, args, { timeout: TIMEOUT_MS, windowsHide: true, maxBuffer: 16 * 1024 * 1024 }, (e, _out, stderr) => res(e ? (String(stderr || '').trim().split('\n').slice(-2).join(' ') || e.message).slice(0, 400) : '')));
+    const err = await new Promise(res => running.set(dir, execFile(f.path, args, { timeout: TIMEOUT_MS, windowsHide: true, maxBuffer: 16 * 1024 * 1024 }, (e, _out, stderr) => res(e ? (String(stderr || '').trim().split('\n').slice(-2).join(' ') || e.message).slice(0, 400) : ''))));
     if (err) return { ok: false, error: err };
     return { ok: true, data: new Uint8Array(fs.readFileSync(outFile)) };
+  } catch (e) { return { ok: false, error: e.message }; // disque plein, dossier temporaire illisible, résultat trop gros
   } finally {
-    try { fs.rmSync(dir, { recursive: true, force: true }); } catch (_) {}
+    running.delete(dir);
+    if (dir) { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (_) {} }
   }
 }
 
-module.exports = { detect, toMp4, mp4Args, candidates };
+module.exports = { detect, toMp4, stop, mp4Args, candidates };

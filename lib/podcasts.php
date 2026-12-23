@@ -97,7 +97,7 @@ function pc_http_get(string $url, int $max, string $accept = '*/*', int $timeout
         if (pc_url_ok($url) === '') { throw new LcndaBadInput(i18n_t('Adresse refusée : seulement une adresse publique en http ou https.')); }
         $test = pc_test_origin_ok($url);
         $resolve = $test ? '' : link_safe_resolve($url);
-        if ($resolve === null) { throw new LcndaBadInput(i18n_t('Adresse refusée : seulement une adresse publique en http ou https.')); }
+        if ($resolve === null) { throw new LcndaBadInput(link_refused_text()); }
         $body = ''; $size = 0; $too = false; $fh = null;
         if ($toFile !== null) { $fh = fopen($toFile, 'wb'); if (!$fh) { throw new RuntimeException(i18n_t('Enregistrement impossible.')); } }
         $ch = curl_init($url);
@@ -117,6 +117,7 @@ function pc_http_get(string $url, int $max, string $accept = '*/*', int $timeout
         if ($too) { throw new LcndaBadInput(i18n_t('Fichier trop gros ({n} Mo au plus).', ['n' => (string) round($max / 1048576)])); }
         if (in_array($code, [301, 302, 303, 307, 308], true) && $loc !== '') { $url = link_absolute_url($url, $loc); continue; }
         if ($code < 200 || $code >= 300) { throw new LcndaBadInput($err !== '' ? i18n_t('Le site ne répond pas : {err}', ['err' => $err]) : i18n_t('Adresse introuvable (erreur {code}).', ['code' => (string) $code])); }
+        if ($err !== '') { throw new LcndaBadInput(i18n_t('Téléchargement interrompu : réessaie.')); } // « 200 », puis la connexion est tombée : ce n'est pas le fichier entier
         return [$body, $url, $type];
     }
     throw new LcndaBadInput(i18n_t('Trop de redirections.'));

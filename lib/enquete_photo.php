@@ -1266,14 +1266,14 @@ function ep_ai_ask(PDO $pdo, array $d): array
 {
     if (ep_kiosk()) { throw new LcndaBadInput(i18n_t('Mode consultation : rien ne peut être modifié.')); }
     $iid = safe_int($d['image_id'] ?? 0);
-    $s = $pdo->prepare('SELECT i.inquiry_id, m.filename, m.media_type FROM photo_inquiry_images i JOIN media m ON m.id=i.media_id WHERE i.id=?'); $s->execute([$iid]); $img = $s->fetch(PDO::FETCH_ASSOC);
+    $s = $pdo->prepare('SELECT i.inquiry_id, m.filename, m.media_type FROM photo_inquiry_images i JOIN media m ON m.id=i.media_id WHERE i.id=?'); $s->execute([$iid]); $img = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
     if (!$img || $img['media_type'] !== 'image' || !$img['filename']) { throw new RuntimeException(i18n_t('Image introuvable.')); }
     $path = MEDIA_DIR . '/' . basename((string) $img['filename']);
     if (!is_file($path)) { throw new RuntimeException(i18n_t('Le fichier de l’image est introuvable.')); }
     $question = ep_text($d['question'] ?? '', 300);
     if ($question === '') { throw new LcndaBadInput(i18n_t('Choisis une question.')); }
     require_once __DIR__ . '/transcription_actes.php';
-    $st = tx_deep_status();
+    $st = db_wait_unlocked($pdo, static fn() => tx_deep_status());
     if (!$st['running']) { throw new LcndaBadInput(i18n_t('L’IA de cet ordinateur (Ollama) n’est pas lancée : ouvre-la, puis réessaie.')); }
     $present = array_values(array_filter(array_merge($st['models'], $st['others'] ?? []), static fn($m) => !empty($m['present'])));
     $model = (string) (array_values(array_filter($present, static fn($m) => !empty($m['recommended'])))[0]['tag'] ?? $present[0]['tag'] ?? '');
@@ -1286,7 +1286,8 @@ function ep_ai_ask(PDO $pdo, array $d): array
         . "- Pour CHAQUE chose vue, donne son cadre sur l'image : box = [x, y, largeur, hauteur], de 0 à 1000 (0,0 = en haut à gauche). Sans cadre, ne la dis pas.\n"
         . "- Si tu ne sais pas, ou si rien n'est sûr, réponds « je ne sais pas » : c'est la réponse attendue.\n"
         . "Réponds en JSON seulement : {\"observations\": [{\"text\": \"…\", \"box\": [x, y, w, h], \"clarity\": \"nette\" ou \"floue\"}], \"unknown\": \"…ce que tu ne peux pas dire…\"}";
-    $r = tx_deep_http('POST', '/api/chat', ['model' => $model, 'stream' => false, 'format' => 'json', 'messages' => [['role' => 'user', 'content' => $prompt, 'images' => [$b64]]], 'options' => ['temperature' => 0]], 240);
+    // jusqu'à 4 minutes de réponse : sans tenir la base (les autres enregistrements passent)
+    $r = db_wait_unlocked($pdo, static fn() => tx_deep_http('POST', '/api/chat', ['model' => $model, 'stream' => false, 'format' => 'json', 'messages' => [['role' => 'user', 'content' => $prompt, 'images' => [$b64]]], 'options' => ['temperature' => 0]], 240));
     $txt = (string) ($r['json']['message']['content'] ?? '');
     if (!$r['ok'] && $txt === '') { throw new RuntimeException(i18n_t('L’IA n’a pas répondu.')); }
     return ep_ai_filter($txt) + ['model' => $model];

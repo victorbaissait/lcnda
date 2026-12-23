@@ -26,6 +26,7 @@ declare(strict_types=1);
 function ro_ensure(PDO $pdo): void
 {
     static $done = false; if ($done) { return; }
+    if (db_read_request_shadow($pdo, ['ro_undo', 'ro_label_rules'], __FUNCTION__)) { return; } // 🔒 une lecture (GET) ne crée rien : tables temporaires vides
     $pdo->exec("CREATE TABLE IF NOT EXISTS ro_undo (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, summary TEXT NOT NULL DEFAULT '',
         payload_json TEXT NOT NULL DEFAULT '{}', undone INTEGER NOT NULL DEFAULT 0, created_at TEXT DEFAULT CURRENT_TIMESTAMP)");
     $pdo->exec("CREATE TABLE IF NOT EXISTS ro_label_rules (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL DEFAULT '', label_id INTEGER NOT NULL,

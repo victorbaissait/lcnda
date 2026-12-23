@@ -88,7 +88,12 @@ function dchf_marriages(PDO $pdo): array
 function dchf_anim_year(PDO $pdo, bool $births): callable
 {
     require_once __DIR__ . '/dates_feter.php'; if (!function_exists('gedcom_share_hidden')) { require_once __DIR__ . '/gedcom.php'; }
-    $hidden = df_hidden_people($pdo); $max = $births ? (int) date('Y') - 100 : PHP_INT_MAX;
+    $hidden = df_hidden_people($pdo);
+    if ($pdo->query("SELECT 1 FROM pragma_table_info('events') WHERE name='is_private'")->fetchColumn()) { // l'âge vient d'un acte confidentiel : pas compté non plus
+        foreach ($pdo->query("SELECT e.person_id AS a, f.partner1_id AS b, f.partner2_id AS c FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN families f ON f.id=e.family_id
+            WHERE COALESCE(e.is_private,0)=1 AND t.gedcom_tag IN ('BIRT','CHR','BAPM','DEAT','BURI'" . ($births ? '' : ",'MARR','MRCI','MRRE','MARB','MARC'") . ')')->fetchAll(PDO::FETCH_NUM) as $r) { foreach ($r as $id) { if ($id) { $hidden[(int) $id] = true; } } }
+    }
+    $max = $births ? (int) date('Y') - 100 : PHP_INT_MAX;
     return static fn(int $id, int $y): string => isset($hidden[$id]) || $y > $max ? '' : (string) $y;
 }
 

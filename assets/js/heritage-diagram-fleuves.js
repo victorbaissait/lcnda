@@ -294,7 +294,7 @@
             const rows = jobs.slice(0, clamp(Math.round(num(o.jobsN) || 12), 3, 40)), c1 = 0, c2 = w * .3, c3 = w * .64, ts = clamp(fs * .8, 9, 12);
             svg += [[c1, 'Métier'], [c2, 'Qui'], [c3, 'Rivière']].map(([x, l]) => T(x, y + ts, i18n(l), {size: ts, weight: 700, fill: panelInk})).join(''); y += ts * 1.7;
             rows.forEach(j => { const nr = nearestRiver(R, j.lon, j.lat, 15), riv = nr?.name ? `${nr.name}${nr.km >= 1 ? ` (${fmt(Math.round(nr.km))} km)` : ''}` : i18n('— (pas de rivière à moins de 15 km)');
-                svg += `<g data-fb-job>${T(c1, y + ts, str(j.job, 26), {size: ts, fill: panelInk})}${T(c2, y + ts, str(j.who, 30), {size: ts, fill: panelInk})}${T(c3, y + ts, str(riv, Math.max(12, Math.floor((w - c3) / (ts * .55)))), {size: ts, fill: panelInk})}</g>`; y += ts * 1.55; });
+                svg += `<g data-fb-job="1">${T(c1, y + ts, str(j.job, 26), {size: ts, fill: panelInk})}${T(c2, y + ts, str(j.who, 30), {size: ts, fill: panelInk})}${T(c3, y + ts, str(riv, Math.max(12, Math.floor((w - c3) / (ts * .55)))), {size: ts, fill: panelInk})}</g>`; y += ts * 1.55; });
             if (jobs.length > rows.length) { svg += T(0, y + ts, i18n('… et {n} autres', {n: fmt(jobs.length - rows.length)}), {size: ts, fill: panelInk}); y += ts * 1.6; }
             y += fs * .6;
         }
@@ -327,7 +327,7 @@
         const dlg = prev?.closest?.('.h-dg-dlg'), exp = dlg?.querySelector('[data-dg-expdlg]'); if (!exp || kiosk() || dlg.querySelector('[data-p7-layout], [data-l18a-layout]')) return;
         const b = document.createElement('button'); b.type = 'button'; b.className = 'button small secondary'; b.dataset.l18aLayout = '1';
         b.textContent = '📐 ' + i18n('Améliorer dans l’atelier de mise en page'); b.title = i18n('Le dessin dans une page, avec un titre et une légende à écrire');
-        b.addEventListener('click', () => { const svg = dlg.querySelector('[data-dg-preview] svg')?.outerHTML || DR.svg(api.spec()), go = ext.diagramPlus7?.toLayout;
+        b.addEventListener('click', () => { const shown = dlg.querySelector('[data-dg-preview] svg'), svg = shown ? new XMLSerializer().serializeToString(shown) : DR.svg(api.spec()), go = ext.diagramPlus7?.toLayout;
             if (!go) { A()?.toast?.(i18n('L’atelier de mise en page n’est pas disponible ici.'), 'error'); return; } go(svg, api.spec()).catch(e => A()?.toast?.(e?.message || String(e), 'error')); });
         exp.before(b);
     }

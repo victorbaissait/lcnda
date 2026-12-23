@@ -120,6 +120,10 @@
 :root[data-theme="dark"] .vf-eleve { background: #111318; }
 .vf-eleve-in { max-width: 860px; margin: 0 auto; padding: 14px 16px 60px; box-sizing: border-box; }
 body.vf-eleve-on { overflow: hidden; }
+.vf-wait { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: center; padding: 10px 16px; background: #b91c1c; color: #fff; border-bottom: 2px solid #111; font-size: 1.05em; }
+.vf-wait [data-vfe-left] { font-variant-numeric: tabular-nums; font-weight: 800; }
+.vf-pw { display: flex; gap: 4px; min-width: 0; }
+.vf-pw input { flex: 1; min-width: 0; }
 
 @media (max-width: 420px) {
     .vf-sec, .vf-head { padding: 8px; box-shadow: 3px 3px 0 var(--vf-shadow); }

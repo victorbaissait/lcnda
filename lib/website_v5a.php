@@ -142,33 +142,14 @@ function website_v5a_people(PDO $pdo): array
  *  (sauf si une personne qui paraît porte le même nom) */
 function website_v5a_forbidden(PDO $pdo, array $open): array
 {
-    $pv = website_privacy($pdo);
-    $fold = static function (string $s): string { $s = mb_strtolower(trim((string) preg_replace('/\s+/u', ' ', $s))); $t = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s); return $t !== false && $t !== '' ? $t : $s; };
-    $shown = [];
-    foreach ($open as $p) { $shown[$fold($p['first_name'] . ' ' . $p['last_name'])] = true; $shown[$fold($p['last_name'] . ' ' . $p['first_name'])] = true; }
-    $out = $pv['forbidden'];
-    foreach ($pv['persons'] as $id => $p) {
-        if (isset($open[$id]) || isset($pv['hidden'][$id])) { continue; }
-        $first = trim((string) $p['first_name']); $last = trim((string) $p['last_name']);
-        if ($first === '' || $last === '') { continue; }
-        $one = trim(preg_split('/\s+/u', $first)[0] ?? '');
-        foreach (array_unique([$first . ' ' . $last, $last . ' ' . $first, $one . ' ' . $last, $last . ' ' . $one]) as $full) {
-            if (mb_strlen($full) >= 5 && !isset($shown[$fold($full)])) { $out[] = $full; }
-        }
-    }
-    $out = array_values(array_unique($out));
-    usort($out, static fn($a, $b) => mb_strlen($b) <=> mb_strlen($a));
-    return $out;
+    require_once __DIR__ . '/noms_caches.php';
+    return noms_caches($pdo, array_diff_key(website_privacy($pdo)['persons'], $open), $open);
 }
 /** un texte écrit à la main : chaque nom de $names devient « [nom retiré] » */
 function website_v5a_redact_names(array $names, string $s): string
 {
-    if ($s === '') { return $s; }
-    foreach ($names as $name) {
-        $re = '/(?<![\p{L}])' . implode('[\s\-]+', array_map(static fn($w) => preg_quote($w, '/'), preg_split('/\s+/u', (string) $name))) . '(?![\p{L}])/iu';
-        $s = (string) preg_replace($re, SITE_REDACTED, $s);
-    }
-    return $s;
+    require_once __DIR__ . '/noms_caches.php';
+    return noms_retirer($s, $names, SITE_REDACTED);
 }
 /** pendant un export v5a : les noms cachés (règle du partage + cl_hidden_people) retirés ; hors export, la règle du partage */
 function website_v5a_redact(PDO $pdo, string $s): string

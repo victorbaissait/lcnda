@@ -70,7 +70,7 @@ function pub_http(string $method, string $url, array $headers = [], ?string $bod
         CURLOPT_FOLLOWLOCATION => false, CURLOPT_CONNECTTIMEOUT => 12, CURLOPT_TIMEOUT => $timeout,
         CURLOPT_PROTOCOLS => $isTest ? CURLPROTO_HTTP : CURLPROTO_HTTPS, CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2,
         CURLOPT_WRITEFUNCTION => static function ($c, $chunk) use (&$buf) { if (strlen($buf) + strlen($chunk) > PUB_ANSWER_MAX) { return 0; } $buf .= $chunk; return strlen($chunk); },
-    ]);
+    ] + lcnda_curl_tls());
     if ($body !== null) { curl_setopt($ch, CURLOPT_POSTFIELDS, $body); }
     $ok = curl_exec($ch);
     $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
@@ -422,7 +422,7 @@ function pub_ftps(array $c, array &$mine, array $files): array
     $key = 'ftps:' . $f['host'] . ':' . (int) $f['port'] . $f['dir'];
     [, $changed, $removed, $new] = pub_plan($mine, $key, $files);
     $opts = [CURLOPT_USERPWD => $f['user'] . ':' . $f['pass'], CURLOPT_USE_SSL => CURLUSESSL_ALL, CURLOPT_FTPSSLAUTH => CURLFTPAUTH_TLS, CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2,
-        CURLOPT_PROTOCOLS => CURLPROTO_FTP | CURLPROTO_FTPS, CURLOPT_CONNECTTIMEOUT => 15, CURLOPT_TIMEOUT => 120, CURLOPT_RETURNTRANSFER => true];
+        CURLOPT_PROTOCOLS => CURLPROTO_FTP | CURLPROTO_FTPS, CURLOPT_CONNECTTIMEOUT => 15, CURLOPT_TIMEOUT => 120, CURLOPT_RETURNTRANSFER => true] + lcnda_curl_tls();
     $fail = static function (int $err, string $msg): never {
         if (in_array($err, [6, 7, 28], true)) { throw new RuntimeException('Le serveur FTP ne répond pas : vérifie son nom et ta connexion.'); }
         if ($err === 67) { throw new RuntimeException('Le serveur FTP refuse l’identifiant ou le mot de passe.'); }

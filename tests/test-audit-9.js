@@ -1,0 +1,258 @@
+#!/usr/bin/env node
+/* 🧮 Audit « les calculs sont-ils justes » : les nombres recalculés à la main, sans navigateur.
+ *  1. 👪 Le père et la mère (lib/filiation.php) : un beau-parent n'est jamais Sosa 2, un parent adoptif ne prend qu'une place
+ *     restée vide, un parent de sexe inconnu prend la place libre — et tous les écrans qui numérotent (Sosa, pastilles,
+ *     cartes perso, « Que manque-t-il ? », tableau de bord) donnent les mêmes numéros.
+ *  2. 🔁 La consanguinité (Wright) : enfant de cousins germains 1/16, de doubles cousins germains 1/8, avec l'implexe ;
+ *     le serveur (filiation_kinship, 🔗 « Fallait-il une dispense ? ») et le navigateur (app-diagram-plus-core.js) d'accord,
+ *     même sur un arbre complet de 13 générations.
+ *  3. 🧬 ADN : la table du Shared cM Project v4 (mars 2020) partout la même, et « 📍 Placer un cousin » met l'ancêtre commun
+ *     plus haut pour une correspondance plus âgée (oncle) que pour une plus jeune (neveu).
+ *  4. 🔗 Les mots des liens : « cousin au 5e degré » en français (compte de l'Église), « degré 4 » dans les autres langues ;
+ *     un parent inconnu ne fait pas un demi-frère.
+ *     node tests/test-audit-9.js
+ */
+'use strict';
+process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '1';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const vm = require('node:vm');
+const {spawnSync} = require('node:child_process');
+const {findPhp, devBundledPhp, phpRuntimeArgs} = require('../electron/php-server');
+
+const root = path.join(__dirname, '..');
+const php = findPhp([devBundledPhp()]) || 'php';
+let fails = 0, done = 0;
+const t = (name, fn) => { try { fn(); done++; console.log('✓ ' + name); } catch (e) { fails++; console.log('✗ ' + name + '\n  ' + String(e && e.stack || e).split('\n').slice(0, 8).join('\n  ')); } };
+
+/* ═════════ une petite base avec les cas qui piègent ═════════ */
+const P = []; // id, prénom, nom, sexe
+const add = (id, first, last, g) => { P.push(`INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start) VALUES(${id},'${first}','${last}','${g}','deceased',${id === 1 ? 1 : 0});`); return id; };
+add(1, 'Enfant', 'MAZAUD', 'male');
+add(2, 'Pierre', 'MAZAUD', 'male'); add(3, 'Marie', 'LACOMBE', 'female');       // les parents de sang
+add(4, 'Louis', 'LACOMBE', 'male');                                             // le beau-père (saisi en premier)
+add(5, 'Jean', 'DURAND', 'male'); add(6, 'Anne', 'DURAND', 'female');           // les parents adoptifs
+add(7, 'Antoine', 'MAZAUD', 'male'); add(8, 'Jeanne', 'VALOMBRE', 'female');    // les parents du père
+add(9, 'Claude', 'LACOMBE', 'unknown'); add(10, 'Rose', 'LACOMBE', 'female');          // le parent de sexe inconnu, et la mère
+add(11, 'Adopté', 'DURAND', 'male'); add(12, 'Beau-fils', 'LACOMBE', 'male');
+const F = [];
+const fam = (id, a, b, kids) => { F.push(`INSERT INTO families(id,partner1_id,partner2_id) VALUES(${id},${a || 'NULL'},${b || 'NULL'});`); kids.forEach(([c, r1, r2], i) => F.push(`INSERT INTO family_children(family_id,child_id,relation_to_partner1,relation_to_partner2,position) VALUES(${id},${c},'${r1}','${r2}',${i + 1});`)); };
+fam(1, 4, 3, [[1, 'step', 'biological']]);        // le beau-père d'abord : il ne doit JAMAIS être Sosa 2
+fam(2, 2, 3, [[1, 'biological', 'biological']]);
+fam(3, 5, 6, [[1, 'adopted', 'adopted'], [11, 'adopted', 'adopted']]); // 11 : adopté seulement → ses parents adoptifs comptent
+fam(4, 7, 8, [[2, 'biological', 'biological']]);
+fam(5, 9, 10, [[3, 'biological', 'biological']]); // 9 : sexe inconnu → il prend la place du père (Sosa 6)
+fam(6, 4, 3, [[12, 'step', 'step']]);             // 12 : deux beaux-parents → aucun ancêtre
+// cousins germains mariés : leur enfant F = 1/16
+let id = 20; const n = (first, last, g) => add(id++, first, last, g);
+const a1 = n('Souche', 'VALOMBRE', 'male'), b1 = n('Souche', 'DURAND', 'female');
+const c1 = n('Fils', 'VALOMBRE', 'male'), d1 = n('Fille', 'VALOMBRE', 'female');
+const e1 = n('Cousin', 'VALOMBRE', 'male'), f1 = n('Cousine', 'MAZAUD', 'female');
+const g1 = n('Époux', 'VALOMBRE', 'male'), h1 = n('Épouse', 'MAZAUD', 'female');
+fam(20, a1, b1, [[c1, 'biological', 'biological'], [d1, 'biological', 'biological']]);
+fam(21, c1, h1, [[e1, 'biological', 'biological']]);
+fam(22, g1, d1, [[f1, 'biological', 'biological']]);
+fam(23, e1, f1, []);                               // le couple de cousins germains
+// doubles cousins germains : deux frères épousent deux sœurs → F = 1/8
+const a2 = n('Aïeul', 'MAZAUD', 'male'), b2 = n('Aïeule', 'MAZAUD', 'female');
+const a3 = n('Aïeul', 'LACOMBE', 'male'), b3 = n('Aïeule', 'LACOMBE', 'female');
+const s1 = n('Frère', 'MAZAUD', 'male'), s2 = n('Frère', 'MAZAUD', 'male');
+const t1 = n('Sœur', 'LACOMBE', 'female'), t2 = n('Sœur', 'LACOMBE', 'female');
+const k1 = n('Double', 'MAZAUD', 'male'), k2 = n('Double', 'MAZAUD', 'female');
+fam(30, a2, b2, [[s1, 'biological', 'biological'], [s2, 'biological', 'biological']]);
+fam(31, a3, b3, [[t1, 'biological', 'biological'], [t2, 'biological', 'biological']]);
+fam(32, s1, t1, [[k1, 'biological', 'biological']]);
+fam(33, s2, t2, [[k2, 'biological', 'biological']]);
+fam(34, k1, k2, []);                               // le couple de doubles cousins germains
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-audit9-'));
+fs.mkdirSync(path.join(dir, 'media'), {recursive: true});
+const sqlFile = path.join(dir, 'base.sql');
+fs.writeFileSync(sqlFile, 'PRAGMA foreign_keys=OFF;\n' + P.join('\n') + '\n' + F.join('\n'));
+const env = {...process.env, GENEALOGY_DATA_DIR: dir, GENEALOGY_MEDIA_DIR: path.join(dir, 'media'), GENEALOGY_SKIP_REFERENCE: '1', http_proxy: 'http://127.0.0.1:9', https_proxy: 'http://127.0.0.1:9'};
+const run = code => { const r = spawnSync(php, [...phpRuntimeArgs(php), '-r', code], {cwd: root, env, encoding: 'utf8', maxBuffer: 1 << 26}); if (r.status !== 0) throw new Error((r.stderr || r.stdout || '').slice(-2000)); return r.stdout; };
+run(`require 'lib/bootstrap.php'; init_empty_database(); db()->exec(file_get_contents(${JSON.stringify(sqlFile)})); echo 'ok';`);
+
+const PHP = JSON.parse(run(`require 'lib/bootstrap.php'; require 'tests/api_functions.php';
+    foreach (['filiation', 'lot_o', 'research', 'cartes_perso', 'research_gaps', 'tableau_de_bord_plus', 'diagram_genea'] as $f) { require_once APP_ROOT . "/lib/\$f.php"; }
+    $pdo = db(); $out = [];
+    $out['filiation'] = filiation_parents($pdo, [1, 11, 12]);
+    $out['sosa_parent_ids'] = sosa_parent_ids($pdo, 1);
+    $out['sosa'] = sosa_positions($pdo, 1)['positions'];
+    $out['mcp_sosa'] = mcp_sosa($pdo);
+    $out['gaps'] = gaps_positions($pdo, 1, 3)['positions'] ?? [];
+    $out['implexe'] = array_map(static fn(\$g) => [\$g['generation'], \$g['slots'], \$g['people']], implexe_data($pdo, 1, 4)['generations']);
+    $out['goals'] = dashplus_goal_values($pdo);
+    $out['progress'] = dashboard_sosa_progress($pdo);
+    $out['dab_beaupere'] = daboville_positions($pdo, 4)['positions'];
+    $out['dab_mere'] = daboville_positions($pdo, 3)['positions'];
+    $out['f_cousins'] = filiation_kinship($pdo, ${e1}, ${f1});
+    $out['f_doubles'] = filiation_kinship($pdo, ${k1}, ${k2});
+    $out['f_inconnus'] = filiation_kinship($pdo, 2, 3);
+    $out['dispense_cousins'] = lo_dispense_pair($pdo, ${e1}, ${f1});
+    $out['dispense_doubles'] = lo_dispense_pair($pdo, ${k1}, ${k2});
+    echo json_encode($out);`));
+
+t('1. 👪 le beau-père n’est jamais le père (Sosa 2), le parent adoptif ne prend qu’une place vide', () => {
+    assert.deepEqual(PHP.filiation['1'], [2, 3], 'l’enfant a ses parents de sang, pas le beau-père saisi en premier');
+    assert.deepEqual(PHP.filiation['11'], [5, 6], 'un enfant seulement adopté a ses parents adoptifs');
+    assert.equal(PHP.filiation['12'], undefined, 'deux beaux-parents : aucun ancêtre');
+    assert.deepEqual(PHP.sosa_parent_ids, [2, 3], 'sosa_parent_ids (liste SOSA, pastilles, arbre) : les mêmes');
+});
+
+t('1b. 👪 un parent de sexe inconnu prend la place libre, et tous les écrans donnent les mêmes numéros', () => {
+    const S = Object.fromEntries(Object.entries(PHP.sosa).map(([k, v]) => [Number(k), Number(v)]));
+    assert.deepEqual(S, {1: 1, 2: 2, 3: 3, 4: 7, 5: 8, 6: 9, 7: 10}, 'Sosa 6 : le parent de sexe inconnu, Sosa 7 : la mère');
+    const petit = {}; Object.keys(S).map(Number).sort((a, b) => a - b).forEach(s => { if (!(S[s] in petit)) petit[S[s]] = s; });
+    const cartes = Object.fromEntries(Object.entries(PHP.mcp_sosa).map(([pid, s]) => [Number(pid), Number(s)]));
+    assert.deepEqual(cartes, petit, 'cartes perso : le plus petit numéro de chaque personne, comme la liste SOSA');
+    assert.deepEqual(Object.fromEntries(Object.entries(PHP.gaps).map(([s, pid]) => [Number(s), Number(pid)])), S, '« Que manque-t-il ? » : les mêmes places');
+    assert.deepEqual(PHP.implexe.slice(0, 3), [[1, 1, 1], [2, 2, 2], [3, 4, 4]], 'implexe : 4 places à la 3e génération malgré le sexe inconnu');
+});
+
+t('1c. 📊 le tableau de bord compte les générations complètes (badge « 5 générations SOSA »)', () => {
+    assert.equal(PHP.goals.generations, 3, '3 générations complètes (1 ; 2-3 ; 4-7)');
+    assert.equal(PHP.goals.sosa, 6, '6 ancêtres connus');
+    assert.equal(PHP.progress.complete_generations, 3, 'dashboard_sosa_progress envoie complete_generations à l’écran');
+});
+
+t('2. 🔁 consanguinité : enfant de cousins germains 1/16, de doubles cousins germains 1/8', () => {
+    assert.equal(PHP.f_cousins, 1 / 16);
+    assert.equal(PHP.f_doubles, 1 / 8, 'les deux boucles comptent (implexe)');
+    assert.equal(PHP.f_inconnus, 0, 'deux personnes sans ancêtre commun : 0');
+    assert.equal(PHP.dispense_cousins.kin.f, 0.0625, '🔗 « Fallait-il une dispense ? » : le même F');
+    assert.equal(PHP.dispense_doubles.kin.f, 0.125, 'doubles cousins : 1/8, pas 1/16');
+    assert.equal(PHP.dispense_cousins.kin.canon, 2); assert.equal(PHP.dispense_cousins.kin.civil, 4);
+});
+
+/* ═════════ le navigateur, sans navigateur ═════════ */
+const sandbox = (files, extra = {}) => {
+    const sb = {window: {}, console, setTimeout, clearTimeout, Intl, MutationObserver: class { observe() {} }, fetch: () => Promise.reject(new Error('hors ligne')),
+        document: {addEventListener() {}, querySelectorAll: () => [], querySelector: () => null, getElementById: () => ({}), createElement: () => ({}), head: {appendChild() {}}, documentElement: {}, body: {classList: {contains: () => false}}}};
+    sb.window.document = sb.document; sb.window.fetch = sb.fetch; sb.localStorage = {getItem: () => null, setItem() {}}; sb.window.localStorage = sb.localStorage;
+    sb.window.LCNDA_EXT = {maintenance: {}}; Object.assign(sb.window, extra);
+    vm.createContext(sb);
+    files.forEach(f => vm.runInContext(fs.readFileSync(path.join(root, 'assets/js', f), 'utf8'), sb, {filename: f}));
+    return sb.window;
+};
+
+t('2b. 🔁 le même F sur un arbre complet de 13 générations (les chemins ne sont plus coupés)', () => {
+    const DP = require('../assets/js/app-diagram-plus-core.js');
+    for (const gens of [8, 13]) {
+        const nodes = {}, max = 2 ** gens;
+        for (let s = 1; s < max; s++) nodes[s] = {p: 2 * s + 1 < max ? [2 * s, 2 * s + 1] : [], sp: [], s: s === 1 ? '' : s % 2 ? 'f' : 'h'};
+        nodes[7].p = nodes[5].p; // les deux grands-mères sont sœurs → F = 1/16
+        const G = DP.normGraph(nodes);
+        assert.equal(DP.inbreeding(G, 1).F, 0.0625, gens + ' générations, sans limite de chemins');
+        assert.equal(DP.inbreeding(G, 1, {maxDepth: 16, maxPaths: 3000}).F, 0.0625, gens + ' générations, comme l’écran (3000 chemins)');
+    }
+});
+
+t('3. 🧬 la table du Shared cM Project v4 (mars 2020), la même dans l’onglet ADN et dans les diagrammes', () => {
+    const attendu = {H1C1R: [224, 62, 469], H2C: [120, 10, 325], '2C2R': [71, 0, 244], '6C': [18, 0, 71], '1C': [866, 396, 1397], FS: [2613, 1613, 3488]};
+    const tables = {
+        adn: sandbox(['heritage-dna.js']).LCNDA_EXT.dnaInternals.SCP,
+        diagrammes: (() => { const src = fs.readFileSync(path.join(root, 'assets/js/heritage-diagram-adn-chiffres.js'), 'utf8'), i = src.indexOf('const SCP_OWN = ['), j = src.indexOf('\n    const SCP =', i);
+            assert.ok(i > 0 && j > i, 'la table des diagrammes'); const sb = {}; vm.createContext(sb); return vm.runInContext(src.slice(i, j).replace('const SCP_OWN =', '') + ';', sb); })()};
+    for (const [nom, SCP] of Object.entries(tables)) {
+        for (const [code, v] of Object.entries(attendu)) {
+            const r = SCP.find(x => x[1] === code); assert.ok(r, nom + ' : ' + code);
+            assert.deepEqual([r[2], r[3], r[4]], v, `${nom} : ${code} (moyenne, minimum, maximum)`);
+        }
+    }
+});
+
+t('3b. 🧬 « Placer un cousin » : l’ancêtre commun est plus haut pour un grand-oncle que pour un petit-neveu', () => {
+    const I = sandbox(['heritage-dna.js']).LCNDA_EXT.dnaInternals;
+    const gen = by => { const r = I.placeMatch({shared_cm: 850, data: {birth_year: by}}, {root_by: 1950, ancestors: []}), g = {};
+        r.list.forEach(x => { const k = Math.floor(Math.log2(x.s)); g[k] = (g[k] || 0) + x.p; }); return g; };
+    const vieux = gen(1890), jeune = gen(2010); // 850 cM : grand-oncle / grand-tante ou petit-neveu / petite-nièce
+    assert.ok((vieux[3] || 0) > 0.25, 'né 60 ans avant : les arrière-grands-parents (3e génération) — ' + JSON.stringify(vieux));
+    assert.ok((jeune[3] || 0) < 0.05, 'né 60 ans après : les parents, pas les arrière-grands-parents — ' + JSON.stringify(jeune));
+    assert.ok((jeune[1] || 0) > (vieux[1] || 0), 'le plus jeune descend d’un couple plus proche');
+});
+
+t('4. 🔗 « cousin au 5e degré » en français (compte de l’Église), « degré 4 » dans les autres langues', () => {
+    const fr = sandbox(['heritage-diagrams-render.js', 'heritage-diagram-lot17.js']).LCNDA_EXT.diagramLot17;
+    assert.equal(fr.kinTerm(5, 5)[0], 'cousin au 5e degré');
+    assert.equal(fr.kinTerm(2, 2)[0], 'cousin germain');
+    const t2 = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m));
+    const en = sandbox(['heritage-diagrams-render.js', 'heritage-diagram-lot17.js'], {LCNDA_I18N: {t: t2, lang: 'en', plural: (n, a, b) => `${n} ${n > 1 ? b : a}`, fmtNumber: n => String(n)}}).LCNDA_EXT.diagramLot17;
+    assert.equal(en.kinTerm(5, 5)[0], 'cousin au 4e degré', 'en anglais, « fourth cousin » : un degré de moins');
+    assert.equal(en.kinTerm(2, 2)[0], 'cousin germain');
+});
+
+t('4b. 🔗 un parent qu’on ne connaît pas ne fait pas un demi-frère', () => {
+    const {kin} = require('../assets/js/app-jeu-famille3-moteur.js');
+    const seul = kin.links([{a: 1, b: 0, c: [2, 3]}]).par;           // le père connu, la mère nulle part
+    assert.equal(kin.of(seul, 2, 3).half, false, 'même père, mère inconnue des deux côtés : frère et sœur');
+    const deux = kin.links([{a: 1, b: 9, c: [2]}, {a: 1, b: 8, c: [3]}]).par; // deux mères connues et différentes
+    assert.equal(kin.of(deux, 2, 3).half, true, 'deux mères connues et différentes : demi-frère');
+});
+
+t('5. 💶 Droits de succession : la représentation suit le lien du représenté (art. 777 et 779 du CGI)', () => {
+    const X = require('../assets/js/heritage-successoral-droit-core.js');
+    // Deux petits-enfants à la place d'un enfant mort : l'abattement de 100 000 € du représenté se divise (art. 779 I)
+    const rows = [{id: 2, role: 'heir', a: 0, b: 1, via: 'chef', share: '1/2', parent: null},
+        {id: 3, role: 'souche', a: 0, b: 1, via: 'chef', share: '1/2', parent: null},
+        {id: 11, role: 'heir', a: 0, b: 2, via: 'repr', share: '1/4', parent: 3},
+        {id: 12, role: 'heir', a: 0, b: 2, via: 'repr', share: '1/4', parent: 3}];
+    const parts = X.abatParts(rows);
+    assert.equal(parts.get(2), 1, 'l’enfant vivant garde tout son abattement');
+    assert.equal(parts.get(11), 0.5, 'deux représentants : la moitié de l’abattement chacun');
+    const d = X.droits(100000, X.lienOf(rows[2]), {abatPart: parts.get(11)});
+    assert.equal(d.abattement, 50000, 'abattement de 50 000 €');
+    assert.equal(d.droits, 8194, '8 194 € de droits (et non 0 avec un abattement entier)');
+    // Un neveu à la place d'un frère mort : tarif et abattement des frères et sœurs (art. 777 ; Cass. 1re civ. 3 oct. 2019, 18-18.736)
+    const nev = {id: 21, role: 'heir', a: 1, b: 2, via: 'repr', deg: 3, share: '1/1', parent: 20};
+    assert.equal(X.lienOf(nev), 'frere', 'le neveu représentant prend la place du frère');
+    const dn = X.droits(100000, X.lienOf(nev), {abatPart: X.abatParts([{id: 20, role: 'souche', via: 'chef', share: '1/1'}, nev]).get(21)});
+    assert.equal(dn.abattement, 15932, 'abattement de 15 932 € (frère ou sœur)');
+    assert.equal(dn.droits, 35388, '35 388 € (35 % puis 45 %), et non 50 618 € (55 %)');
+    // De son propre chef, le neveu reste au tarif des neveux
+    assert.equal(X.lienOf({id: 22, role: 'heir', a: 1, b: 2, via: 'chef', deg: 3}), 'neveu');
+    assert.equal(X.droits(100000, 'neveu').droits, 50618, 'neveu de son chef : 55 %');
+});
+
+t('6. 📅 Le calendrier républicain s’arrête le 31 décembre 1805 (10 nivôse an XIV) partout', () => {
+    const S = require('../assets/js/app-tableur-engine.js');
+    assert.deepEqual(S.gregorianToRepublican(1805, 12, 31), {an: 14, mo: 4, d: 10}, 'le dernier jour');
+    assert.equal(S.gregorianToRepublican(1806, 1, 1), null, 'le 1er janvier 1806 : le grégorien est revenu');
+    assert.equal(S.gregorianToRepublican(1806, 9, 22), null, 'pas de « jour complémentaire an XIV » en 1806');
+    const O = sandbox(['app-lot-o-core.js']).LCNDA_EXT.lotOCore;
+    assert.equal(O.republican(1805, 12, 31).jour, 10, 'lot O : 10 nivôse an XIV');
+    assert.equal(O.republican(1806, 1, 1), null, 'lot O : rien après le 31 décembre 1805');
+    assert.equal(O.republican(1806, 9, 23), null, 'lot O : rien non plus à l’an XV');
+});
+
+t('7. 🕰 L’horloge d’une vie donne le même âge que la fiche', () => {
+    const O = require('../assets/js/app-lot-o-core.js');
+    const ans = (a, b) => O.clockOf(a, b, [], 24).years;
+    assert.equal(ans('1852-02-10', '1921-02-10'), 69, 'mort le jour de ses 69 ans');
+    assert.equal(ans('1852-02-10', '1921-02-09'), 68, 'la veille : 68 ans');
+    assert.equal(ans('1700-01-01', '1800-01-01'), 100, 'cent ans');
+    assert.equal(ans('1900-03-01', '1901-02-28'), 0, 'pas encore un an');
+});
+
+t('8. 📅 Le 8 mai n’était pas férié en 1959 (décret du 11 avril 1959)', () => {
+    const O = require('../assets/js/app-lot-o-core.js');
+    const off = y => O.chome(y, 5, 8).off && O.chome(y, 5, 8).kind === 'ferie';
+    assert.equal(off(1953), true, 'férié par la loi du 20 mars 1953');
+    assert.equal(off(1958), true, '1958 : encore férié');
+    assert.equal(off(1959), false, 'supprimé par le décret du 11 avril 1959');
+    assert.equal(off(1981), false, 'la loi du 2 octobre 1981 ne vaut que pour 1982');
+    assert.equal(off(1982), true, 'férié de nouveau');
+});
+
+t('9. 🔢 d’Aboville : un beau-fils n’est pas un descendant', () => {
+    assert.deepEqual(PHP.dab_beaupere, {1: 4}, 'depuis le beau-père : lui seul, ses beaux-enfants ne descendent pas de lui');
+    const mere = Object.entries(PHP.dab_mere).map(([n, id]) => [n, Number(id)]);
+    assert.deepEqual(mere.find(x => x[1] === 1), ['1.1', 1], 'depuis la mère : son enfant de sang porte 1.1');
+    assert.equal(mere.some(x => x[1] === 12), false, 'son beau-fils (step des deux côtés) n’a pas de numéro');
+});
+
+fs.rmSync(dir, {recursive: true, force: true});
+console.log(`\n${done} essai(s) passé(s), ${fails} échec(s)`);
+process.exit(fails ? 1 : 0);

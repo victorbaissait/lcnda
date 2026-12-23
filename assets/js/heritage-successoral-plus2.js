@@ -607,7 +607,7 @@
                 const s = d.querySelector('svg.sp2-map'); if (!s) return;
                 const c2 = s.cloneNode(true); c2.querySelectorAll('.sp2-map-label').forEach(x => x.remove()); c2.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
                 c2.insertAdjacentHTML('afterbegin', '<style>.sp2-map-bg{fill:#f5f3ee}.sp2-map-grid{stroke:#ddd}.sp2-map-pt circle{fill:#2b5bd7;opacity:.8}.sp2-map-n{fill:#fff;font:700 12px sans-serif}.sp2-map-not rect{fill:#8a5a00}</style>');
-                dl(`carte-heritiers${caseId ? '-' + (cur()?.number || '') : ''}.svg`, new Blob([c2.outerHTML], {type: 'image/svg+xml'}));
+                dl(`carte-heritiers${caseId ? '-' + (cur()?.number || '') : ''}.svg`, new Blob([new XMLSerializer().serializeToString(c2)], {type: 'image/svg+xml'}));
                 post({op: 'p2_print', what: 'map', case_id: caseId || 0}).catch(() => {});
             })});
     }

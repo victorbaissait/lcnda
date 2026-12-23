@@ -444,15 +444,13 @@ function tc_sosa_range(PDO $pdo, int $from, int $to): array
 {
     $root = tc_sosa_root($pdo);
     if (!$root || $to < $from) { return []; }
-    $par = $pdo->prepare("SELECT p.id, p.gender FROM family_children fc JOIN families f ON f.id=fc.family_id JOIN persons p ON p.id IN (f.partner1_id, f.partner2_id) WHERE fc.child_id=?");
+    require_once __DIR__ . '/filiation.php';
     $out = []; $queue = [[$root, 1]]; $guard = 0;
     while ($queue && $guard++ < 100000) {
         [$pid, $n] = array_shift($queue);
         if ($n > $to) { continue; }
         if ($n >= $from) { $out[$pid] = true; }
-        $par->execute([$pid]); $rows = $par->fetchAll(PDO::FETCH_ASSOC); $par->closeCursor();
-        $father = null; $mother = null;
-        foreach ($rows as $r) { if ($r['gender'] === 'female' && !$mother) { $mother = (int) $r['id']; } elseif (!$father && $r['gender'] !== 'female') { $father = (int) $r['id']; } elseif (!$mother) { $mother = (int) $r['id']; } }
+        [$father, $mother] = filiation_parents($pdo, [$pid])[$pid] ?? [0, 0];
         if ($father) { $queue[] = [$father, $n * 2]; }
         if ($mother) { $queue[] = [$mother, $n * 2 + 1]; }
     }

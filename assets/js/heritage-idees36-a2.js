@@ -114,7 +114,7 @@
     }
     document.addEventListener('click', e => {
         const b = e.target.closest?.('[data-i36-lien-more]'); if (!b) return;
-        const box = b.closest('[data-i36-lien]'), svg = box?.querySelector('svg')?.outerHTML || '', lines = [...box.querySelectorAll('p')].map(p => p.textContent.trim());
+        const box = b.closest('[data-i36-lien]'), gauge0 = box?.querySelector('svg'), svg = gauge0 ? new XMLSerializer().serializeToString(gauge0) : '', lines = [...box.querySelectorAll('p')].map(p => p.textContent.trim());
         H().visualMenu?.(b, {id: 'idees36:lien-colle', title: () => T('Le lien colle-t-il ?'), svg: () => svg, lines: () => lines, html: () => `${svg}${lines.map(l => `<p>${esc(l)}</p>`).join('')}`});
     });
     ext.lienColle = {html: lienColle, relCode};

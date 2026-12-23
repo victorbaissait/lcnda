@@ -26,7 +26,9 @@
     const fontOf = o => { const b = o?.p2 && ext.diagramRender?.p2?.font?.(o, 'body'); if (b) return b; const f = String(o?.font || '').replace(/[^\p{L}\p{N} _\-]/gu, '').trim().slice(0, 60); return f ? `'${f}', ${FONT}` : FONT; };
 
     /* ─── Petits outils ─── */
-    const num = v => { if (typeof v === 'number') return Number.isFinite(v) ? v : 0; const n = parseFloat(String(v ?? '').replace(/[\s  ]/g, '').replace(',', '.')); return Number.isFinite(n) ? n : 0; };
+    /** un tableau collé d'un tableur allemand ou anglais : « 1.234,56 », « 1,234.56 », « 1,234,567 » (les milliers par groupes de trois) */
+    const thousands = s => (/^[-+]?\d{1,3}(\.\d{3})+,\d/.test(s) || /^[-+]?\d{1,3}(\.\d{3}){2,}(?!\d)/.test(s) ? s.replace(/\./g, '') : /^[-+]?\d{1,3}(,\d{3})+\.\d/.test(s) || /^[-+]?\d{1,3}(,\d{3}){2,}(?!\d)/.test(s) ? s.replace(/,/g, '') : s);
+    const num = v => { if (typeof v === 'number') return Number.isFinite(v) ? v : 0; let s = String(v ?? '').replace(/[\s  ]/g, ''); if (/[.,]\d{3}[.,]/.test(s)) s = thousands(s); const n = parseFloat(s.replace(',', '.')); return Number.isFinite(n) ? n : 0; };
     const fmt = (n, d = 2) => Number(n || 0).toLocaleString('fr-FR', {maximumFractionDigits: d});
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const r2 = v => Math.round(v * 100) / 100;
@@ -40,9 +42,9 @@
     const contrast = c => { const m = String(c).match(/^#([0-9a-f]{6}|[0-9a-f]{3})\b/i); if (!m) return '#fff'; let h = m[1]; if (h.length === 3) h = h.replace(/./g, x => x + x); const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#1d1d1f' : '#fff'; };
     const T = (x, y, s, {size = 12, anchor = 'start', weight = 400, fill = 'currentColor', rotate = 0, baseline = 'middle', style = ''} = {}) =>
         `<text x="${r2(x)}" y="${r2(y)}" font-size="${r2(size)}" text-anchor="${anchor}" dominant-baseline="${baseline}" font-weight="${weight}" fill="${fill}"${rotate ? ` transform="rotate(${rotate} ${r2(x)} ${r2(y)})"` : ''}${style ? ` font-style="${style}"` : ''}>${esc(s)}</text>`;
-    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s + '…'; };
+    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; /* un texte très long : le gros du surplus d’un coup */ const n = Math.max(2, Math.ceil(max / fs / .27) + 2); if (s.length > n) s = s.slice(0, n); while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s + '…'; };
     function ticks(min, max, count = 5) {
-        if (!(max > min)) max = min + 1;
+        if (!(max > min)) max = min + Math.max(1, Math.abs(min) * 1e-6); // un nombre énorme + 1 reste le même nombre
         const step0 = (max - min) / count, mag = 10 ** Math.floor(Math.log10(step0)), e = step0 / mag;
         const step = (e >= 7.5 ? 10 : e >= 3.5 ? 5 : e >= 1.5 ? 2 : 1) * mag;
         const lo = Math.floor(min / step + 1e-9) * step, hi = Math.ceil(max / step - 1e-9) * step, out = [];
@@ -512,7 +514,7 @@
     function pie(spec, W, fs, mode) {
         const o = spec.o || {}, {cats} = table(spec), items = cats.filter(c => c.v[0] > 0), tot = items.reduce((a, c) => a + c.v[0], 0);
         if (!tot) return {h: 60, svg: T(W / 2, 30, i18n('Ajoute des valeurs positives.'), {anchor: 'middle', size: fs, fill: '#888'})};
-        const half = mode === 'halfdonut', R = Math.min(W / 2 - 4, (num(o.height) || W * (half ? .3 : .42)) / (half ? 1 : 2)), cx = W / 2, cy = half ? R + 4 : R + 4;
+        const half = mode === 'halfdonut', R = Math.min(W / 2 - 4, (Math.max(0, num(o.height)) || W * (half ? .3 : .42)) / (half ? 1 : 2)), cx = W / 2, cy = half ? R + 4 : R + 4;
         const hole = mode === 'pie' ? 0 : clamp(num(o.hole ?? 55), 10, 90) / 100 * R, span = half ? Math.PI : 2 * Math.PI;
         let a = half ? Math.PI : -Math.PI / 2, svg = '';
         const P = (ang, r) => [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
@@ -545,11 +547,11 @@
         const o = spec.o || {}, {series, cats} = table(spec);
         if (cats.length < 3) return {h: 60, svg: T(W / 2, 30, 'Il faut au moins 3 lignes (les axes).', {anchor: 'middle', size: fs, fill: '#888'})};
         const max = num(o.max) || ticks(0, Math.max(...cats.flatMap(c => c.v)), 4).hi || 1;
-        const labW = Math.max(...cats.map(c => textW(c.label, fs))), R = Math.min(W / 2 - labW - 10, num(o.height) / 2 || W * .3), cx = W / 2, cy = R + fs * 1.5;
+        const labW = Math.min(W * .35, Math.max(...cats.map(c => textW(c.label, fs)))), R = Math.min(W / 2 - labW - 10, Math.max(0, num(o.height)) / 2 || W * .3), cx = W / 2, cy = R + fs * 1.5; // des noms trop longs sont coupés : le cercle garde sa place
         const ang = i => -Math.PI / 2 + i * 2 * Math.PI / cats.length;
         let svg = '';
         [.25, .5, .75, 1].forEach(f => { svg += `<polygon points="${cats.map((_, i) => `${r2(cx + R * f * Math.cos(ang(i)))},${r2(cy + R * f * Math.sin(ang(i)))}`).join(' ')}" fill="none" stroke="currentColor" stroke-opacity=".15"/>` + T(cx + 3, cy - R * f, fmt(max * f), {size: fs * .75, fill: '#888'}); });
-        cats.forEach((c, i) => { const x = cx + R * Math.cos(ang(i)), y = cy + R * Math.sin(ang(i)); svg += `<line x1="${cx}" y1="${cy}" x2="${r2(x)}" y2="${r2(y)}" stroke="currentColor" stroke-opacity=".2"/>` + T(cx + (R + 8) * Math.cos(ang(i)), cy + (R + 10) * Math.sin(ang(i)), c.label, {size: fs, anchor: Math.abs(Math.cos(ang(i))) < .2 ? 'middle' : Math.cos(ang(i)) > 0 ? 'start' : 'end'}); });
+        cats.forEach((c, i) => { const x = cx + R * Math.cos(ang(i)), y = cy + R * Math.sin(ang(i)); svg += `<line x1="${cx}" y1="${cy}" x2="${r2(x)}" y2="${r2(y)}" stroke="currentColor" stroke-opacity=".2"/>` + T(cx + (R + 8) * Math.cos(ang(i)), cy + (R + 10) * Math.sin(ang(i)), cut(c.label, labW + .01, fs), {size: fs, anchor: Math.abs(Math.cos(ang(i))) < .2 ? 'middle' : Math.cos(ang(i)) > 0 ? 'start' : 'end'}); });
         series.forEach((s, j) => { svg += `<polygon points="${cats.map((c, i) => { const f = clamp(c.v[j] / max, 0, 1.2); return `${r2(cx + R * f * Math.cos(ang(i)))},${r2(cy + R * f * Math.sin(ang(i)))}`; }).join(' ')}" fill="${s.color}" fill-opacity=".22" stroke="${s.color}" stroke-width="2"><title>${esc(s.name)}</title></polygon>`; });
         return {h: 2 * R + fs * 3, svg, legend: series.length > 1 ? seriesLegend(series) : []};
     }
@@ -586,13 +588,13 @@
         const o = spec.o || {}, {series, cats} = table(spec);
         if (!cats.length) return {h: 60, svg: T(W / 2, 30, i18n('Ajoute des tranches (âges…) et deux séries (hommes, femmes…).'), {anchor: 'middle', size: fs, fill: '#888'})};
         const list = o.firstBottom === false ? cats : [...cats].reverse();
-        const max = ticks(0, Math.max(1, ...cats.flatMap(c => [c.v[0], c.v[1] || 0])), 3).hi, labW = Math.max(...cats.map(c => textW(c.label, fs))) + 14;
+        const len = v => Math.abs(v || 0), max = ticks(0, Math.max(1, ...cats.flatMap(c => [len(c.v[0]), len(c.v[1])])), 3).hi, labW = Math.min(W * .4, Math.max(...cats.map(c => textW(c.label, fs))) + 14); // des valeurs en moins (les hommes, dans un tableur) : la même longueur de barre
         const half = (W - labW) / 2, bh = clamp(fs * 1.7, 10, 30); let svg = '';
         const colL = series[0]?.color, colR = series[1]?.color || pick(spec, 1);
-        list.forEach((c, i) => { const y = i * (bh + 2), wl = c.v[0] / max * half, wr = (c.v[1] || 0) / max * half;
+        list.forEach((c, i) => { const y = i * (bh + 2), wl = len(c.v[0]) / max * half, wr = len(c.v[1]) / max * half;
             svg += `<rect x="${r2(half - wl)}" y="${r2(y)}" width="${r2(wl)}" height="${r2(bh)}" fill="${colL}"><title>${esc(c.label)} — ${esc(series[0]?.name)} : ${fmt(c.v[0])}</title></rect>`;
             svg += `<rect x="${r2(half + labW)}" y="${r2(y)}" width="${r2(wr)}" height="${r2(bh)}" fill="${colR}"><title>${esc(c.label)} — ${esc(series[1]?.name || '')} : ${fmt(c.v[1] || 0)}</title></rect>`;
-            svg += T(half + labW / 2, y + bh / 2, c.label, {size: fs * .9, anchor: 'middle'});
+            svg += T(half + labW / 2, y + bh / 2, cut(c.label, labW - 14 + .01, fs), {size: fs * .9, anchor: 'middle'});
             if (o.values !== false) { if (c.v[0]) svg += T(half - wl - 4, y + bh / 2, fmt(c.v[0]), {size: fs * .78, anchor: 'end'}); if (c.v[1]) svg += T(half + labW + wr + 4, y + bh / 2, fmt(c.v[1]), {size: fs * .78}); } });
         return {h: list.length * (bh + 2), svg, legend: [{label: series[0]?.name || 'Gauche', color: colL}, {label: series[1]?.name || 'Droite', color: colR}]};
     }
@@ -676,7 +678,7 @@
         const o = spec.o || {}, sets = rows(spec, 'sets').map((s, i) => ({name: String(s.name || `Ensemble ${'ABC'[i]}`), color: pick(spec, i, s.color)})).slice(0, 3);
         if (sets.length < 2) return {h: 60, svg: T(W / 2, 30, 'Il faut 2 ou 3 ensembles.', {anchor: 'middle', size: fs, fill: '#888'})};
         const reg = {}; rows(spec).forEach(r => { reg[String(r.region || '').replace(/\s/g, '')] = String(r.value ?? ''); });
-        const R = Math.min(W * (sets.length === 3 ? .24 : .3), num(o.height) / 3 || 220), cx = W / 2, three = sets.length === 3;
+        const R = Math.min(W * (sets.length === 3 ? .24 : .3), Math.max(0, num(o.height)) / 3 || 220), cx = W / 2, three = sets.length === 3;
         const C = three ? [[cx - R * .55, R * 1.05], [cx + R * .55, R * 1.05], [cx, R * 1.95]] : [[cx - R * .6, R * 1.05], [cx + R * .6, R * 1.05]];
         let svg = sets.map((s, i) => `<circle cx="${r2(C[i][0])}" cy="${r2(C[i][1])}" r="${r2(R)}" fill="${s.color}" fill-opacity=".35" stroke="${s.color}" stroke-width="2"><title>${esc(s.name)}</title></circle>`).join('');
         sets.forEach((s, i) => { const dx = C[i][0] - cx, dy = three ? C[i][1] - R * 1.35 : 0, d = Math.hypot(dx, dy) || 1; svg += T(C[i][0] + dx / d * R * .9, (three ? C[i][1] + dy / d * R * .9 : R * .02) + (three ? 0 : 0), s.name, {size: fs * 1.05, anchor: 'middle', weight: 700, baseline: three ? 'middle' : 'hanging'}); });

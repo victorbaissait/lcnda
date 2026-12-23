@@ -133,7 +133,7 @@
         // les images de la lettre en data: (pour une image rangée dans les médias : une image SVG ne lit pas les fichiers du site)
         const inlined = async () => { const box = document.createElement('div'); box.innerHTML = body(); box.querySelectorAll('[contenteditable]').forEach(n => n.removeAttribute('contenteditable'));
             for (const img of box.querySelectorAll('img')) { try { const b = await (await fetch(img.getAttribute('src'))).blob(); img.src = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); }); } catch (_) { img.remove(); } }
-            return box.innerHTML.replace(/<br>/g, '<br/>').replace(/<img([^>]*?)\s*\/?>/g, '<img$1/>'); };
+            return box.innerHTML.replace(/<br>/g, '<br/>').replace(/&nbsp;/g, '&#160;').replace(/<img([^>]*?)\s*\/?>/g, '<img$1/>'); };
         const asSvg = async () => { const el = out.querySelector('.pf-lt'), w = 720, h = Math.ceil((el?.getBoundingClientRect().height || 1000) * w / (el?.getBoundingClientRect().width || w)) + 40;
             return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><foreignObject x="0" y="0" width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml"><style>${LT_CSS}.pf-lt{margin:0 auto}</style>${await inlined()}</div></foreignObject></svg>`; };
         const print = () => ext.tresorPrint(title(), LT_CSS, body().replace(/ contenteditable="true"/g, ''));

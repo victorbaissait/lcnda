@@ -2,7 +2,8 @@
 declare(strict_types=1);
 
 /**
- * 🔎🌐 « Poser une question » dans d'autres langues : anglais, espagnol, allemand, italien, portugais, polonais, néerlandais.
+ * 🔎🌐 « Poser une question » dans d'autres langues : anglais, espagnol, allemand, italien, portugais, polonais, néerlandais ;
+ * et une langue de plus par fichier de lib/question_langues/ (mode d'emploi : lib/question_langues/LISEZMOI.md).
  * Sans Internet ni IA : la question est récrite en français (tables de mots et de tournures, les plus longues d'abord), puis lue
  * par le moteur français d'avant (lib/heritage_links.php, ask_question). La réponse est écrite dans la langue de l'app (i18n_t).
  *
@@ -20,6 +21,42 @@ declare(strict_types=1);
 const QI_LANGS = ['en', 'es', 'de', 'it', 'pt', 'pl', 'nl'];
 /** le nom de chaque langue, en français (clé i18n_t) */
 const QI_LANG_NAMES = ['fr' => 'français', 'en' => 'anglais', 'es' => 'espagnol', 'de' => 'allemand', 'it' => 'italien', 'pt' => 'portugais', 'pl' => 'polonais', 'nl' => 'néerlandais'];
+
+/* ═════ les langues ajoutées ensuite : lib/question_langues/<code>.php, un tableau par langue (LISEZMOI.md à côté) ═════ */
+
+/** toutes les langues lues : les 7 d'ici, puis une par fichier */
+function qi_langs(): array
+{
+    static $l = null;
+    return $l ??= [...QI_LANGS, ...array_values(array_diff(array_map(static fn($f) => basename($f, '.php'), glob(__DIR__ . '/question_langues/[a-z][a-z].php') ?: []), QI_LANGS))];
+}
+/** le tableau d'une langue ajoutée (vide pour les 7 premières et pour un code inconnu) */
+function qi_pack(string $lang): array
+{
+    static $p = [];
+    if (!isset($p[$lang])) { $f = __DIR__ . "/question_langues/{$lang}.php"; $p[$lang] = preg_match('/^[a-z]{2}$/', $lang) && !in_array($lang, QI_LANGS, true) && is_file($f) ? (array) require $f : []; }
+    return $p[$lang];
+}
+/** le nom français d'une langue (clé i18n_t) */
+function qi_lang_name(string $lang): string { return QI_LANG_NAMES[$lang] ?? (string) (qi_pack($lang)['name'] ?? $lang); }
+/** les mots repères de toutes les langues, le français d'abord */
+function qi_markers(): array { static $m = null; if ($m === null) { $m = QI_MARKERS; foreach (qi_langs() as $l) { $m[$l] ??= (string) (qi_pack($l)['markers'] ?? ''); } } return $m; }
+/** les métiers d'une langue : [métier français => formes séparées par « | »] */
+function qi_occ(string $lang): array
+{
+    static $memo = [];
+    if (isset($memo[$lang])) { return $memo[$lang]; }
+    $col = array_search($lang, QI_LANGS, true);
+    return $memo[$lang] = $col === false ? (qi_pack($lang)['occ'] ?? []) : array_filter(array_map(static fn($c) => (string) ($c[$col] ?? ''), QI_OCC));
+}
+/** les noms de lieux étrangers connus, avec ceux de la langue */
+function qi_exonyms(string $lang): array
+{
+    static $memo = [];
+    if (isset($memo[$lang])) { return $memo[$lang]; }
+    $e = QI_EXONYMS; foreach (qi_pack($lang)['exonyms'] ?? [] as $fr => $forms) { $e[$fr] = trim(($e[$fr] ?? '') . ' ' . $forms); }
+    return $memo[$lang] = $e;
+}
 
 /** des mots qui ne servent (presque) que dans une langue, sans accents ni majuscules : pour deviner la langue de la question */
 const QI_MARKERS = [
@@ -178,11 +215,14 @@ function qi_tokens(string $q): array
  * de mots à elle ; égalité entre langues étrangères : celle de l'app ($ui) si elle en est, sinon la première.
  * Les mots qui sont des noms ou des lieux de la base, et les mots en majuscule au milieu de la phrase, ne comptent pas.
  */
-function qi_detect(string $q, string $ui = 'fr', array $nameWords = []): string
+function qi_detect(string $q, string $ui = 'fr', array $nameWords = []): string { return qi_detect_all($q, $ui, $nameWords)[0]; }
+
+/** la langue retenue, puis les langues voisines à égalité (« Hvem er født i Lille? » : danois et norvégien ; clé « near » du fichier) */
+function qi_detect_all(string $q, string $ui = 'fr', array $nameWords = []): array
 {
     static $sets = null, $fr = null, $ambig = null;
     if ($sets === null) {
-        $sets = []; foreach (QI_MARKERS as $l => $s) { $sets[$l] = array_flip(explode(' ', $s)); }
+        $sets = []; foreach (qi_markers() as $l => $s) { $sets[$l] = array_flip(array_filter(explode(' ', (string) preg_replace('/\s+/', ' ', $s)))); }
         // les mots français (les repères, le vocabulaire du moteur, les métiers, les petits mots) : un mot d'une autre langue qui
         // s'écrit aussi en français ne compte pas pour elle
         $fr = $sets['fr'] + array_flip(explode(' ', 'une il elle son ses pour par sur avec sous dans cette ces nos notre vos votre nous vous'
@@ -194,7 +234,7 @@ function qi_detect(string $q, string $ui = 'fr', array $nameWords = []): string
         if (defined('QP_COMMON')) { $fr += array_flip(QP_COMMON); }
         if (defined('QUESTION_OCCUPATIONS')) { foreach (QUESTION_OCCUPATIONS as $o) { $fr[ascii_fold($o)] = true; $fr[ascii_fold($o) . 's'] = true; } }
     }
-    $score = array_fill_keys(array_keys(QI_MARKERS), 0);
+    $score = array_fill_keys(array_keys(qi_markers()), 0);
     foreach (qi_tokens($q) as $i => [$w]) {
         $f = qi_fold($w);
         $upper = (bool) preg_match('/^\p{Lu}/u', $w);
@@ -203,7 +243,7 @@ function qi_detect(string $q, string $ui = 'fr', array $nameWords = []): string
             if ($part === '') { continue; }
             if (isset($ambig[$part])) { continue; }
             if (isset($fr[$part])) { $score['fr']++; }
-            foreach (QI_LANGS as $l) {
+            foreach (qi_langs() as $l) {
                 if (isset($sets[$l][$part])) { $score[$l]++; }
                 elseif (!isset($fr[$part]) && (array_key_exists($part, qi_words($l)) || (strlen($part) > 3 && preg_match(qi_occ_regex($l), $part)))) { $score[$l]++; }
             }
@@ -218,9 +258,10 @@ function qi_detect(string $q, string $ui = 'fr', array $nameWords = []): string
     if (preg_match('/(?<![\p{L}])(?:de|het)\s+\p{Ll}+\s+van(?![\p{L}])/u', $q)) { $score['nl'] += 2; }
     $frScore = $score['fr']; unset($score['fr']);
     $best = max($score);
-    if ($best <= $frScore || $best < 1) { return 'fr'; }
+    if ($best <= $frScore || $best < 1) { return ['fr']; }
     $top = array_keys(array_filter($score, static fn($v) => $v === $best));
-    return in_array($ui, $top, true) ? $ui : $top[0];
+    $one = in_array($ui, $top, true) ? $ui : $top[0];
+    return $one === $ui ? [$one] : [$one, ...array_values(array_intersect($top, qi_pack($one)['near'] ?? []))];
 }
 
 /** le métier au pluriel quand le mot de la question l'est (« bakers » → « boulangers ») */
@@ -230,7 +271,7 @@ function qi_occ_plural(string $fr, string $said, string $lang): string
     if (preg_match('/[sxz]$/', $fr) || str_contains($fr, '-') || str_contains($f, ' ')) { return $fr; }
     $plural = match ($lang) {
         'en' => (bool) preg_match('/(?<!s)s$|men$/', $f), 'es', 'pt' => str_ends_with($f, 's'), 'it' => (bool) preg_match('/i$/', $f),
-        'de' => (bool) preg_match('/(innen|leute|manner)$/', $f), 'nl' => (bool) preg_match('/(s|en)$/', $f), 'pl' => (bool) preg_match('/(owie|cy|rze|ow|ami|ach|i|y)$/', $f), default => false,
+        'de' => (bool) preg_match('/(innen|leute|manner)$/', $f), 'nl' => (bool) preg_match('/(s|en)$/', $f), 'pl' => (bool) preg_match('/(owie|cy|rze|ow|ami|ach|i|y)$/', $f), default => ($x = qi_pack($lang)['occ_plural'] ?? '') !== '' && preg_match($x, $f) === 1,
     };
     return $plural ? $fr . 's' : $fr;
 }
@@ -240,9 +281,9 @@ function qi_occ_regex(string $lang): string
 {
     static $memo = [];
     if (isset($memo[$lang])) { return $memo[$lang]; }
-    $col = array_search($lang, QI_LANGS, true); $w = [];
-    foreach (QI_OCC as $cols) { foreach (explode('|', (string) ($cols[$col] ?? '')) as $x) { if ($x !== '' && !str_contains($x, ' ') && strlen($x) > 3) { $w[] = preg_quote(qi_fold($x), '/'); } } }
-    return $memo[$lang] = '/^(?:' . implode('|', $w) . ')' . QI_OCC_END[$lang] . '$/u';
+    $w = [];
+    foreach (qi_occ($lang) as $forms) { foreach (explode('|', $forms) as $x) { if ($x !== '' && !str_contains($x, ' ') && strlen($x) > 3) { $w[] = preg_quote(qi_fold($x), '/'); } } }
+    return $memo[$lang] = $w ? '/^(?:' . implode('|', $w) . ')' . (QI_OCC_END[$lang] ?? qi_pack($lang)['occ_end'] ?? '') . '$/u' : '/(?!)/';
 }
 
 /** ordinaux et nombres écrits en lettres (sans accents), par langue */
@@ -284,7 +325,8 @@ function qi_rules(string $lang): array
     static $memo = [];
     if (isset($memo[$lang])) { return $memo[$lang]; }
     $Y = '(\d{3,4})'; $N = '(\d{1,3})';
-    $R = [];
+    $R = []; $pack = qi_pack($lang);
+    if (isset($pack['rules'])) { $R = $pack['rules']($Y, $N, (string) ($pack['months'] ?? '')); }
     switch ($lang) {
         case 'en':
             $R = [
@@ -770,7 +812,7 @@ function qi_rules(string $lang): array
     }
     // le siècle (« 18th century », « siglo XVIII », « 18. Jahrhundert », « XVIII secolo », « século XVIII », « XVIII wieku », « 18e eeuw »)
     $rom = '(xxi|xx|xix|xviii|xvii|xvi|xv|xiv|xiii|xii|xi|\d{1,2})';
-    $ord = isset(QI_ORDINALS[$lang]) ? '|' . implode('|', array_map(static fn($k) => str_replace(' ', '[ -]', $k), array_keys(QI_ORDINALS[$lang]))) : '';
+    $ords = qi_ordinals($lang); $ord = $ords ? '|' . implode('|', array_map(static fn($k) => str_replace(' ', '[ -]', $k), array_keys($ords))) : '';
     $cent = match ($lang) {
         'en' => ['(?:in |during )?(?:the )?(?:(\d{1,2})(?:st|nd|rd|th)?' . $ord . ') century'],
         'es' => ['(?:en |durante )?(?:el )?siglo ' . $rom],
@@ -779,23 +821,28 @@ function qi_rules(string $lang): array
         'pt' => ['(?:no |durante o |o )?seculo ' . $rom],
         'pl' => ['(?:w |we )?' . $rom . '\.? (?:wieku|wiek|w\.)'],
         'nl' => ['(?:in |tijdens )?(?:de |het )?(?:(\d{1,2})(?:e|de|ste)?' . $ord . ') eeuw'],
-        default => [],
+        default => isset($pack['century']) ? $pack['century']($rom, $ord) : [],
     };
     array_unshift($R, ...array_map(static fn($re) => [$re, '⟨C⟩'], $cent));
     return $memo[$lang] = $R;
 }
 
+/** les nombres, les ordinaux des siècles et les mois d'une langue */
+function qi_numbers(string $lang): array { return QI_NUMBERS[$lang] ?? qi_pack($lang)['numbers'] ?? []; }
+function qi_ordinals(string $lang): array { return QI_ORDINALS[$lang] ?? qi_pack($lang)['ordinals'] ?? []; }
+function qi_months(string $lang): string { return (string) (QI_MONTHS[$lang] ?? qi_pack($lang)['months'] ?? ''); }
+
 /** « 18 », « xviii », « eighteenth », « ottocento » → 18 */
 function qi_century_num(string $lang, array $m): int
 {
     $romans = ['xi' => 11, 'xii' => 12, 'xiii' => 13, 'xiv' => 14, 'xv' => 15, 'xvi' => 16, 'xvii' => 17, 'xviii' => 18, 'xix' => 19, 'xx' => 20, 'xxi' => 21];
-    $txt = strtolower(trim($m[0]));
+    $txt = mb_strtolower(trim($m[0]));
     foreach (array_slice($m, 1) as $g) {
         $g = strtolower(trim((string) $g)); if ($g === '') { continue; }
         if (ctype_digit($g)) { return (int) $g; }
         if (isset($romans[$g])) { return $romans[$g]; }
     }
-    foreach (QI_ORDINALS[$lang] ?? [] as $w => $n) { if (preg_match('/(?<![a-z])' . str_replace(' ', '[ -]', $w) . '(?![a-z])/', $txt)) { return $n; } }
+    foreach (qi_ordinals($lang) as $w => $n) { if (preg_match('/(?<![\p{L}])' . str_replace(' ', '[ -]', $w) . '(?![\p{L}])/u', $txt)) { return $n; } }
     return 0;
 }
 
@@ -964,13 +1011,13 @@ function qi_words(string $lang): array
             'lien' => 'verwant verwantschap band', 'famille' => 'familie gezin gezinnen families', 'couple' => 'paar paren echtpaar', 'métiers' => 'beroepen beroep', 'lieux' => 'plaatsen plaats', 'communes' => 'steden gemeenten', 'saisons' => 'seizoenen',
             'doublons' => 'dubbelen dubbele duplicaten', 'adultes' => 'volwassenen volwassene', 'premier' => 'eerste', 'plus' => 'meer', 'moins' => 'minder', 'jeune' => 'jong jongste', 'vieux' => 'oud oudste',
         ],
-        default => [],
+        default => qi_pack($lang)['words'] ?? [],
     };
     $map = [];
-    foreach ($W as $fr => $forms) { foreach (explode(' ', $forms) as $f) { if ($f !== '') { $map[$f] ??= $fr; } } }
+    foreach ($W as $fr => $forms) { foreach (preg_split('/\s+/', $forms) as $f) { if ($f !== '') { $map[$f] ??= $fr; } } }
     // les nombres et les mois
-    foreach (QI_NUMBERS[$lang] ?? [] as $w => $n) { $map[$w] ??= (string) $n; }
-    foreach (explode(' ', QI_MONTHS[$lang] ?? '') as $i => $forms) { foreach (explode('|', $forms) as $f) { $map[qi_fold($f)] ??= QI_FR_MONTHS[$i]; } }
+    foreach (qi_numbers($lang) as $w => $n) { $map[$w] ??= (string) $n; }
+    foreach (array_filter(explode(' ', qi_months($lang))) as $i => $forms) { foreach (explode('|', $forms) as $f) { $map[qi_fold($f)] ??= QI_FR_MONTHS[$i]; } }
     return $memo[$lang] = $map;
 }
 
@@ -985,13 +1032,15 @@ function qi_name_base(string $w, string $lang, array $nameWords): ?string
 {
     $f = qi_fold($w);
     if (isset($nameWords[$f])) { return null; }
-    $ends = match ($lang) { 'pl' => ['owie', 'owi', 'ego', 'emu', 'ami', 'em', 'ie', 'ow', 'a', 'u', 'y', 'e', 'i', 'o'], 'en', 'nl', 'de' => ['s', 'es'], 'it', 'es', 'pt' => [], default => [] };
+    $ends = match ($lang) { 'pl' => ['owie', 'owi', 'ego', 'emu', 'ami', 'em', 'ie', 'ow', 'a', 'u', 'y', 'e', 'i', 'o'], 'en', 'nl', 'de' => ['s', 'es'], 'it', 'es', 'pt' => [], default => qi_pack($lang)['name_ends'] ?? [] };
     foreach ($ends as $e) {
         if (strlen($f) > strlen($e) + 2 && str_ends_with($f, $e)) {
             $stem = substr($f, 0, -strlen($e));
             if (isset($nameWords[$stem])) { return mb_substr($w, 0, mb_strlen($w) - mb_strlen($e)); }
         }
     }
+    // une langue ajoutée peut proposer d'autres formes de base (radical changé : « Lacombén » → « lacombe »)
+    if (isset(qi_pack($lang)['name_forms'])) { foreach (qi_pack($lang)['name_forms']($f) as $x) { if (isset($nameWords[$x])) { return mb_convert_case($x, MB_CASE_TITLE); } } }
     return null;
 }
 
@@ -1004,8 +1053,8 @@ function question_to_french(PDO $pdo, string $q, string $ui = 'fr'): array
     $orig = $q;
     $nameWords = function_exists('qp_name_words') ? qp_name_words($pdo) : [];
     $q = trim((string) preg_replace('/\s+/u', ' ', str_replace(['’', '‘', '´', '`', '¿', '¡', '„', '“', '”'], ["'", "'", "'", "'", ' ', ' ', '"', '"', '"'], $q)));
-    $lang = qi_detect($q, $ui, $nameWords);
-    if ($lang === 'fr' || !in_array($lang, QI_LANGS, true)) { return ['lang' => 'fr', 'text' => $orig, 'map' => [], 'original' => $orig]; }
+    [$lang] = $tied = qi_detect_all($q, $ui, $nameWords); $pack = qi_pack($lang);
+    if ($lang === 'fr' || !in_array($lang, qi_langs(), true)) { return ['lang' => 'fr', 'text' => $orig, 'map' => [], 'original' => $orig]; }
 
     // ── 1. les mots : noms et lieux de la base mis de côté (jamais traduits), le reste sans accents et en minuscules
     $store = []; $back = []; // $store : ce qui est mis de côté (noms, lieux, et le français déjà écrit) ; $back : mot sans accents → mot de la question
@@ -1020,8 +1069,13 @@ function question_to_french(PDO $pdo, string $q, string $ui = 'fr'): array
         $q = (string) preg_replace('/(?<![\p{L}])(trent|quarant|cinquant|sessant|settant|ottant|novant)\'(?=\p{L})/iu', '$1a ', $q);
         $q = (string) preg_replace('/(?<![\p{L}])(l|dell|all|nell|sull|dall|quest|un|c|qual|com|cos|dov|quand)\'(?=\p{L})/iu', '$1 ', $q);
     }
+    // une langue ajoutée : l'ordre des mots remis comme en français (« Petrus Mazauds barn » → « barn av Petrus Mazaud »)
+    if (isset($pack['prepare'])) {
+        $isName = static fn(string $w): bool => isset($nameWords[qi_fold($w)]) || qi_name_base($w, $lang, $nameWords) !== null;
+        $q = (string) $pack['prepare']($q, $isName);
+    }
     // « the Duponts », « los Dupont », « die Duponts » : une famille (« les Dupont »), pas un lieu ni un mot de la langue
-    $art = ['en' => 'the', 'es' => 'los|las', 'de' => 'die|den', 'it' => 'i|gli', 'pt' => 'os|as', 'nl' => 'de', 'pl' => ''][$lang];
+    $art = ['en' => 'the', 'es' => 'los|las', 'de' => 'die|den', 'it' => 'i|gli', 'pt' => 'os|as', 'nl' => 'de', 'pl' => ''][$lang] ?? (string) ($pack['article'] ?? '');
     if ($art !== '') {
         $places = function_exists('qp_places') ? qp_places($pdo) : [];
         $last = function_exists('qp_last_names') ? qp_last_names($pdo) : [];
@@ -1029,7 +1083,7 @@ function question_to_french(PDO $pdo, string $q, string $ui = 'fr'): array
             $f = qi_fold($m[1]); $k = function_exists('qp_key') ? qp_key($m[1]) : $f;
             $known = isset($last[$k]) || isset($last[preg_replace('/s$/', '', $k)]);
             if (isset($places[$k]) || array_key_exists($f, qi_words($lang)) || preg_match(qi_occ_regex($lang), $f)) { return $m[0]; }
-            foreach (QI_EXONYMS as $forms) { if (in_array($f, explode(' ', $forms), true)) { return $m[0]; } }
+            foreach (qi_exonyms($lang) as $forms) { if (in_array($f, explode(' ', $forms), true)) { return $m[0]; } }
             if (!$known && (isset($nameWords[$f]) || ($lang === 'de' && !str_ends_with($f, 's')))) { return $m[0]; } // un prénom, un nom commun allemand
             return 'les ' . $m[1];
         }, $q);
@@ -1054,7 +1108,7 @@ function question_to_french(PDO $pdo, string $q, string $ui = 'fr'): array
             $common = $i === 0 && isset(qi_words($lang)[$f]) && !(isset($toks[1]) && preg_match('/^\p{Lu}/u', $toks[1][0]));
             if (!$common) { $out .= $ph($w, true); continue; }
         }
-        $ex = null; foreach (QI_EXONYMS as $fr => $forms) { if (in_array($f, explode(' ', $forms), true)) { $ex = $fr; break; } }
+        $ex = null; foreach (qi_exonyms($lang) as $fr => $forms) { if (in_array($f, explode(' ', $forms), true)) { $ex = $fr; break; } }
         if ($ex !== null) { $back[qi_fold($ex)] = $w; $out .= $ph($ex, true); continue; }
         $back[$f] ??= $w;
         $out .= ($upper && $i > 0 && $lang !== 'de') ? ascii_fold($w) : $f;
@@ -1074,7 +1128,7 @@ function question_to_french(PDO $pdo, string $q, string $ui = 'fr'): array
     $put = static function (string $o, string $matched) use ($note, $ph) { $note($o, $matched); return ' ' . $ph($o) . ' '; };
 
     // ── 2. les dates avec un mois (« December 25, 1950 », « 25 de diciembre », « 25. Dezember », « 25 grudnia ») : écrites en français
-    $mo = []; foreach (explode(' ', QI_MONTHS[$lang]) as $k => $forms) { foreach (explode('|', $forms) as $x) { $mo[qi_fold($x)] = QI_FR_MONTHS[$k]; } }
+    $mo = []; foreach (array_filter(explode(' ', qi_months($lang))) as $k => $forms) { foreach (explode('|', $forms) as $x) { $mo[qi_fold($x)] = QI_FR_MONTHS[$k]; } }
     $mre = '(' . implode('|', array_map(static fn($x) => preg_quote($x, '/'), array_keys($mo))) . ')';
     $mfr = static fn(string $x) => $mo[mb_strtolower($x)] ?? $x;
     $t = (string) preg_replace_callback($B('(\d{1,2})(?:st|nd|rd|th|\.|º|°|e)?(?: de| of| di)? ' . $mre . '(?:,? (?:de |of )?(\d{3,4}))?'), static fn($m) => $put(trim($m[1] . ' ' . $mfr($m[2]) . ' ' . ($m[3] ?? '')), $m[0]), $t);
@@ -1087,15 +1141,15 @@ function question_to_french(PDO $pdo, string $q, string $ui = 'fr'): array
     $agePre = ['en' => ['before|under|younger than' => 'avant', 'after|over|older than|past' => 'après', 'at|aged' => 'à'], 'es' => ['antes de' => 'avant', 'despues de|mas de' => 'après', 'a|con' => 'à'],
         'de' => ['vor|unter' => 'avant', 'nach|uber|mit uber' => 'après', 'mit|im alter von' => 'à'], 'it' => ['prima de(?:i|gli)' => 'avant', 'dopo (?:i|gli)|oltre (?:i|gli)' => 'après', 'a|all\'eta di|ad' => 'à'],
         'pt' => ['antes dos' => 'avant', 'depois dos|apos os' => 'après', 'aos|com' => 'à'], 'pl' => ['przed ukonczeniem|przed' => 'avant', 'po ukonczeniu|po|powyzej' => 'après', 'w wieku|majac' => 'à'],
-        'nl' => ['voor|onder' => 'avant', 'na|boven|ouder dan' => 'après', 'op|met' => 'à']][$lang];
-    $ageWord = ['en' => '(?:years?(?: old)?|yrs?)', 'es' => 'anos(?: de edad)?', 'de' => '(?:jahren?|lebensjahr)', 'it' => 'anni', 'pt' => 'anos(?: de idade)?', 'pl' => '(?:lat|roku zycia|lata)', 'nl' => 'jaar(?: oud)?'][$lang];
-    $ageOf = ['en' => '(?:(?:the )?age (?:of )?)?', 'es' => '(?:la edad de |los )?', 'de' => '(?:dem alter von |dem )?', 'it' => '(?:l\'eta di |eta di )?', 'pt' => '(?:a idade de |idade de )?', 'pl' => '(?:wieku )?', 'nl' => '(?:de leeftijd van |leeftijd van )?'][$lang];
+        'nl' => ['voor|onder' => 'avant', 'na|boven|ouder dan' => 'après', 'op|met' => 'à']][$lang] ?? $pack['age']['pre'] ?? [];
+    $ageWord = ['en' => '(?:years?(?: old)?|yrs?)', 'es' => 'anos(?: de edad)?', 'de' => '(?:jahren?|lebensjahr)', 'it' => 'anni', 'pt' => 'anos(?: de idade)?', 'pl' => '(?:lat|roku zycia|lata)', 'nl' => 'jaar(?: oud)?'][$lang] ?? $pack['age']['word'] ?? '(?!)';
+    $ageOf = ['en' => '(?:(?:the )?age (?:of )?)?', 'es' => '(?:la edad de |los )?', 'de' => '(?:dem alter von |dem )?', 'it' => '(?:l\'eta di |eta di )?', 'pt' => '(?:a idade de |idade de )?', 'pl' => '(?:wieku )?', 'nl' => '(?:de leeftijd van |leeftijd van )?'][$lang] ?? $pack['age']['of'] ?? '';
     foreach ($agePre as $re => $fr) {
         $t = (string) preg_replace_callback($B('(?:' . $re . ') ' . $ageOf . '(\d{1,3})(?: ' . $ageWord . ')' . ($lang === 'en' ? '?' : '')), static fn($m) => $put("{$fr} {$m[1]} ans", $m[0]), $t);
     }
     // les nombres écrits en lettres (« twenty », « zwanzig ») avant les tournures qui attendent un chiffre
-    $nums = QI_NUMBERS[$lang] ?? [];
-    $t = (string) preg_replace_callback('/(?<![\p{L}\p{N}])(' . implode('|', array_keys($nums)) . ')(?![\p{L}\p{N}])/iu', static fn($m) => (string) $nums[mb_strtolower($m[1])], $t);
+    $nums = qi_numbers($lang);
+    if ($nums) $t = (string) preg_replace_callback('/(?<![\p{L}\p{N}])(' . implode('|', array_keys($nums)) . ')(?![\p{L}\p{N}])/iu', static fn($m) => (string) $nums[mb_strtolower($m[1])], $t);
 
     // ── 4. les tournures, dans l'ordre
     foreach (qi_rules($lang) as [$re, $fr]) {
@@ -1106,14 +1160,14 @@ function question_to_french(PDO $pdo, string $q, string $ui = 'fr'): array
         }, $t);
     }
     // ── 5. le participe en fin de phrase (allemand, néerlandais) : juste après le verbe conjugué
-    if (isset(QI_PARTICIPLES[$lang])) {
-        $aux = str_replace(' ', '|', QI_PARTICIPLES[$lang]['aux']); $part = str_replace(' ', '|', QI_PARTICIPLES[$lang]['part']);
+    if ($pp = QI_PARTICIPLES[$lang] ?? $pack['participles'] ?? null) {
+        $aux = str_replace(' ', '|', $pp['aux']); $part = str_replace(' ', '|', $pp['part']);
         $t = (string) preg_replace('/(?<![\p{L}])(' . $aux . ')(?![\p{L}])(.*?)\s+(' . $part . ')\s*([?!.]?)\s*$/iu', '$1 $3 $2 $4', $t);
     }
     // ── 6. les métiers
-    $end = QI_OCC_END[$lang]; $col = array_search($lang, QI_LANGS, true);
-    foreach (QI_OCC as $fr => $cols) {
-        $forms = $cols[$col] ?? ''; if ($forms === '') { continue; }
+    $end = QI_OCC_END[$lang] ?? $pack['occ_end'] ?? '';
+    foreach (qi_occ($lang) as $fr => $forms) {
+        if ($forms === '') { continue; }
         $re = '(?:' . implode('|', array_map(static fn($x) => str_replace('\\ ', '\s+', preg_quote(qi_fold($x), '/')), explode('|', $forms))) . ')' . $end;
         $t = (string) preg_replace_callback($B($re), static fn($m) => $put(qi_occ_plural($fr, $m[0], $lang), $m[0]), $t);
     }
@@ -1144,7 +1198,7 @@ function question_to_french(PDO $pdo, string $q, string $ui = 'fr'): array
     $t = trim((string) preg_replace('/\s+([?!.,])/u', '$1', (string) preg_replace('/\s+/u', ' ', $t)));
     $t = (string) preg_replace('/^[^\p{L}\p{N}]+(?=\p{L})/u', '', $t);
     $t = (string) preg_replace('/(?<![\p{L}])(de|que) (?=[aeiouhâéèêœ]\p{Ll})/u', "$1'", $t); // « de enfants » → « d'enfants »
-    return ['lang' => $lang, 'text' => $t, 'map' => $map, 'original' => $orig];
+    return ['lang' => $lang, 'langs' => $tied, 'text' => $t, 'map' => $map, 'original' => $orig];
 }
 
 /** les mots français de la réponse remis dans les mots de la question (« boulanger » → « bakers »), sinon tels quels */
@@ -1184,7 +1238,7 @@ function qi_century_label(int $n): string
     return match ($lang) {
         'en' => $n . (in_array($n % 100, [11, 12, 13], true) ? 'th' : ([1 => 'st', 2 => 'nd', 3 => 'rd'][$n % 10] ?? 'th')) . ' century',
         'es' => 'siglo ' . $rom, 'de' => $n . '. Jahrhundert', 'it' => $rom . ' secolo', 'pt' => 'século ' . $rom, 'pl' => $rom . ' wiek', 'nl' => $n . 'e eeuw',
-        default => function_exists('i18n_t') ? i18n_t('au {n}e siècle', ['n' => $n]) : "au {$n}e siècle",
+        default => isset(qi_pack($lang)['century_label']) ? strtr(qi_pack($lang)['century_label'], ['{n}' => (string) $n, '{rom}' => $rom]) : (function_exists('i18n_t') ? i18n_t('au {n}e siècle', ['n' => $n]) : "au {$n}e siècle"),
     };
 }
 
@@ -1195,7 +1249,7 @@ function qi_century_ord(int $n): string
     $rom = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI'][$n] ?? (string) $n;
     return match ($lang) {
         'en' => $n . (in_array($n % 100, [11, 12, 13], true) ? 'th' : ([1 => 'st', 2 => 'nd', 3 => 'rd'][$n % 10] ?? 'th')),
-        'es', 'it', 'pt', 'pl' => $rom, 'de' => $n . '.', default => $n . 'e',
+        'es', 'it', 'pt', 'pl' => $rom, 'de' => $n . '.', default => strtr(qi_pack($lang)['century_ord'] ?? '{n}e', ['{n}' => (string) $n, '{rom}' => $rom]),
     };
 }
 
@@ -1211,6 +1265,7 @@ function qi_years(int $y): string { return $y === 1 ? i18n_t('1 an') : i18n_t('{
 function qi_month(int $m): string
 {
     $lang = function_exists('i18n_lang') ? i18n_lang() : 'fr';
+    if ($lang !== 'fr' && isset(qi_pack($lang)['month_names'])) { return explode(' ', qi_pack($lang)['month_names'])[$m - 1] ?? ''; }
     if ($lang === 'fr' || !isset(QI_MONTH_NAMES[$lang])) { return function_exists('i18n_t') ? i18n_t(QI_FR_MONTHS[$m - 1] ?? '') : (QI_FR_MONTHS[$m - 1] ?? ''); }
     return explode(' ', QI_MONTH_NAMES[$lang])[$m - 1] ?? '';
 }
@@ -1230,7 +1285,9 @@ function qi_date(?string $iso, ?int $y = null): string
     if (!$iso) { return $y ? (string) $y : ''; }
     $d = (int) substr($iso, 8, 2); $m = (int) substr($iso, 5, 2); $yy = substr($iso, 0, 4);
     $mn = qi_month($m);
-    return match (function_exists('i18n_lang') ? i18n_lang() : 'fr') {
+    $lang = function_exists('i18n_lang') ? i18n_lang() : 'fr';
+    if (isset(qi_pack($lang)['date'])) { return strtr(qi_pack($lang)['date'], ['{d}' => (string) $d, '{m}' => $mn, '{y}' => $yy]); }
+    return match ($lang) {
         'en' => "{$d} {$mn} {$yy}", 'de' => "{$d}. {$mn} {$yy}", 'es', 'pt' => "{$d} de {$mn} de {$yy}", default => "{$d} {$mn} {$yy}",
     };
 }

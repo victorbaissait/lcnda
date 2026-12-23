@@ -83,7 +83,7 @@ const nodePart = async () => {
         assert.equal(A.film(tab('columns')), null);
         const s = await A.ready(tab('columns', {entree: {how: 'one', dur: 3}, devient: {list: [{kind: 'pie'}], hold: 1, dur: 2}})), F = A.film(s); assert.deepEqual(J(F.segs.map(g => g.kind)), ['enter', 'hold', 'morph']); assert.equal(F.dur, 6); assert.equal(F.still, 3);
         assert.equal(new Set([0, 1.5, 3, 5, 6].map(q => box(F.svg(q)))).size, 1);
-        const b = A.film({...specs.butterfly, o: {...specs.butterfly.o, entree: {how: 'fade'}}}); assert.deepEqual(J(b.segs.map(g => g.kind)), ['enter']); // l'entrée choisie remplace la construction
+        const b = A.film({...specs.butterfly, o: {...specs.butterfly.o, entree: {how: 'fade'}}}); assert.deepEqual(J(b.segs.map(g => g.kind)), ['enter', 'inner']); assert.deepEqual(J(A.film({...specs.butterfly, o: {...specs.butterfly.o, entree: {how: 'fade', years: false}}}).segs.map(g => g.kind)), ['enter']); // l'entrée, puis la construction si on la garde
         const y = A.film({...specs.lexis, o: {...specs.lexis.o, entree: {how: 'draw'}}}); assert.deepEqual(J(y.segs.map(g => g.kind)), ['enter', 'inner']); assert.match(y.label(y.dur), /\d{4}/);
         for (const F2 of [b, y]) for (const q of [0, .3, .6, 1]) assert.ok(!bad(F2.svg(q * F2.dur)));
         const c = Object.keys(K).find(k => ext.courseMouvement?.on?.(specs[k])); if (c) assert.equal(A.film({...specs[c], o: {...specs[c].o, entree: {how: 'fade'}}}), null, 'une course garde son film');
@@ -93,7 +93,7 @@ const nodePart = async () => {
         const P = AR.animParamsOf(s).find(p => p.key === '__film'); assert.ok(P); assert.equal(P.auto.perSecond, .5);
         assert.ok(same(R.svg(P.apply(s, 1)), base(tab('columns')))); assert.ok(!same(R.svg(P.apply(s, .4)), base(s))); assert.equal(AR.paramValues({spec: s}, 0, 1).__film, .5);
         assert.equal(AR.sceneParamsOf({type: 'diagram', spec: tab('columns'), entree: {how: 'one'}}).length, 1); assert.equal(AR.sceneParamsOf({type: 'diagram', spec: s, entree: {how: 'none'}}).length, 0);
-        assert.ok(A.sceneParams(s).dur >= 4); assert.ok(A.sceneParams(specs.butterfly).params?.avance, 'la construction reste');
+        assert.ok(A.sceneParams(s).dur >= 4); assert.ok(A.sceneParams(specs.butterfly).params?.avance, 'la construction reste'); { const q = A.sceneParams({...specs.butterfly, o: {...specs.butterfly.o, entree: {how: 'fade', dur: 2}}}); assert.equal(q.params.avance[0].v, 0); assert.ok(q.params.avance[0].t * q.dur >= 1.9 && q.params.avance[1].t < 1); }
         for (const k of kinds) assert.ok(AR.animParamsOf({...specs[k], o: {...specs[k].o, entree: {how: 'fade'}}}).some(p => p.key === '__film') || ext.courseMouvement?.on?.(specs[k]), k);
     });
     await t('ce qui sort : relu pour partager, les vivants ni nommés ni comptés, même dans le diagramme d’arrivée', async () => {

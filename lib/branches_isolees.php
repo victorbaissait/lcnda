@@ -184,13 +184,15 @@ function bis_link(PDO $pdo, array $d): array
     $own = !$pdo->inTransaction();
     if ($own) { $pdo->beginTransaction(); }
     try {
+        $kin = import_links_before($pdo, [$d['person_id'] ?? 0, $d['related_id'] ?? 0]);
         $r = add_relation($pdo, ['person_id' => $d['person_id'] ?? 0, 'related_id' => $d['related_id'] ?? 0, 'relation_type' => $d['relation_type'] ?? '']);
         $fams = array_map('intval', $pdo->query("SELECT id FROM families WHERE id > $maxFam")->fetchAll(PDO::FETCH_COLUMN));
         $fc = array_map('intval', $pdo->query("SELECT id FROM family_children WHERE id > $maxFc")->fetchAll(PDO::FETCH_COLUMN));
         if (function_exists('pets_sync_parents')) { pets_sync_parents($pdo); }
+        $kin = import_links_changed($pdo, $kin);
         if ($own) { $pdo->commit(); }
     } catch (Throwable $e) { if ($own && $pdo->inTransaction()) { $pdo->rollBack(); } throw $e; }
-    $token = import_receipt_put('isoles_link', ['families' => $fams, 'children' => $fc, 'person_id' => (int) $r['person_id'], 'related_id' => (int) $r['related_id'], 'type' => (string) $r['relation_type']]);
+    $token = import_receipt_put('isoles_link', ['links_before' => $kin, 'families' => $fams, 'children' => $fc, 'person_id' => (int) $r['person_id'], 'related_id' => (int) $r['related_id'], 'type' => (string) $r['relation_type']]);
     return ['ok' => true, 'token' => $token] + $r;
 }
 /** POST isoles_link_undo {token} */
@@ -207,6 +209,7 @@ function bis_link_undo(PDO $pdo, array $d): array
             $e = $pdo->prepare('SELECT count(*) FROM events WHERE family_id=?'); $e->execute([$id]);
             if (!(int) $n->fetchColumn() && !(int) $e->fetchColumn()) { $pdo->prepare('DELETE FROM families WHERE id=?')->execute([$id]); }
         }
+        import_links_restore($pdo, (array) ($r['links_before'] ?? [])); // l'enfant changé de famille retrouve la sienne
         if (function_exists('log_change')) { log_change($pdo, 'person', (int) $r['person_id'], 'remove-relation', 'Branches isolées : lien retiré (↶ Annuler)'); }
         if ($own) { $pdo->commit(); }
     } catch (Throwable $e) { if ($own && $pdo->inTransaction()) { $pdo->rollBack(); } throw $e; }

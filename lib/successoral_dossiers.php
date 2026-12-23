@@ -164,7 +164,7 @@ function succ_backup(PDO $pdo, string $dir, string $why): string
 {
     if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) { throw new RuntimeException('Impossible de créer le dossier de sauvegarde.'); }
     $name = 'genealogie-backup-' . date('Ymd-His') . '-' . bin2hex(random_bytes(2)) . '-avant-' . $why . '.db';
-    $pdo->exec('VACUUM main INTO ' . $pdo->quote($dir . '/' . $name));
+    db_copy_to($pdo, $dir . '/' . $name);
     return $name;
 }
 function succ_dir_of(string $id): string { return $id === '' ? SHARED_DATA_DIR : genealogy_dir($id); }

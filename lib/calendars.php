@@ -277,6 +277,9 @@ function event_date_point(string $text, string $calendar = 'gregorian'): ?array
 function edp_single(string $s, string $cal): ?array
 {
     $approx = (bool) preg_match('/[?~]/', $s);
+    if (preg_match('/\bav(?:ant|\.)? ?j[. -]*c/', $s)) { return null; } // avant J.-C. : jamais l'an 52 après
+    // il manque un chiffre : « 187? », « 186x », « mai 186. » → les années 1870, 1860 (comme « années 1860 »), jamais l'an 187
+    $dec = preg_replace('/(?<!\d)(1\d\d|20\d) ?(?:[x?_*]|\.(?!\d)|-(?! ?\d))(?!\d)/', '${1}0', $s); if ($dec !== null && $dec !== $s) { $s = $dec; $approx = true; }
     $s = trim(preg_replace('/\s+/', ' ', preg_replace('/[?~]/', ' ', $s) ?? $s) ?? $s);
     $qual = "/^(?:le|vers|env\.?|environ|abt\.?|about|est\.?|estimee?|cal\.?|calc\.?|calculee?|circa|ca\.?|c\.|autour de|probablement|avant|av\.|bef\.?|before|apres|ap\.|aft\.?|after|depuis|from|to|jusqu'\s*(?:a|au|en)|int\.?)(?=[\s\d]|$)\s*/";
     for ($i = 0; $i < 3 && preg_match($qual, $s, $m); $i++) { if (trim($m[0]) !== 'le') { $approx = true; } $s = trim(substr($s, strlen($m[0]))); }

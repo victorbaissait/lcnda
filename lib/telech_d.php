@@ -88,6 +88,7 @@ function td_http(string $step, string $url, string $accept = 'application/json',
     if ($code === 429 || $code === 503 || $code === 504) { throw new RuntimeException(i18n_t('Le site est occupé : réessaie dans {n} secondes.', ['n' => (string) max(30, min(600, $retry))])); }
     if ($code === 404) { throw new RuntimeException(i18n_t('Page introuvable.'), 404); }
     if ($code < 200 || $code >= 300) { throw new RuntimeException(i18n_t('Le site répond {code}.', ['code' => (string) $code])); }
+    if ($err !== '') { throw new RuntimeException(i18n_t('Téléchargement interrompu : réessaie.')); } // « 200 », puis la connexion est tombée : ce n'est pas le fichier entier
     return $body;
 }
 function td_json(string $step, string $url, string $accept = 'application/json'): array

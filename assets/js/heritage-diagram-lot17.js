@@ -455,11 +455,12 @@
         if (!j) return i < ascn.length ? tr(ascn[i]) : tr(['ancêtre à la {n}e génération', 'ancêtre à la {n}e génération'], {n: i});
         if (i === 1) return j === 1 ? tr(['frère', 'sœur']) : j === 2 ? tr(['neveu', 'nièce']) : j === 3 ? tr(['petit-neveu', 'petite-nièce']) : j === 4 ? tr(['arrière-petit-neveu', 'arrière-petite-nièce']) : tr(['descendant d’un frère ou d’une sœur', 'descendante d’un frère ou d’une sœur']);
         if (j === 1) return i === 2 ? tr(['oncle', 'tante']) : i === 3 ? tr(['grand-oncle', 'grand-tante']) : i === 4 ? tr(['arrière-grand-oncle', 'arrière-grand-tante']) : tr(['frère ou sœur d’un ancêtre', 'frère ou sœur d’un ancêtre']);
-        const m = Math.min(i, j), d = Math.abs(i - j), base = cous(m) ? tr(cous(m)) : tr(['cousin au {n}e degré', 'cousine au {n}e degré'], {n: m});
+        // en français on compte comme l'Église (issus d'issus de germains = 4e degré) ; les autres langues partent des cousins germains (« Cousin 4. Grades » = fourth cousin)
+        const m = Math.min(i, j), d = Math.abs(i - j), cn = {n: (window.LCNDA_I18N?.lang || 'fr') === 'fr' ? m : m - 1}, base = cous(m) ? tr(cous(m)) : tr(['cousin au {n}e degré', 'cousine au {n}e degré'], cn);
         if (!d) return base;
         if (i === 2 && j === 3) return tr(['petit-cousin (enfant de cousin germain)', 'petite-cousine (enfant de cousin germain)']);
         if (i === 3 && j === 2) return tr(['oncle à la mode de Bretagne', 'tante à la mode de Bretagne']);
-        if (j > i) return [0, 1].map(k => i18n(['enfant de {x}', 'petit-enfant de {x}', 'arrière-petit-enfant de {x}'][Math.min(d, 3) - 1], {x: tr(cous(m) || ['cousin au {n}e degré', 'cousine au {n}e degré'], {n: m})[0]}));
+        if (j > i) return [0, 1].map(k => i18n(['enfant de {x}', 'petit-enfant de {x}', 'arrière-petit-enfant de {x}'][Math.min(d, 3) - 1], {x: tr(cous(m) || ['cousin au {n}e degré', 'cousine au {n}e degré'], cn)[0]}));
         return [0, 1].map(k => base[k] + ' ' + i18n(['d’un parent', 'd’un grand-parent', 'd’un arrière-grand-parent'][Math.min(d, 3) - 1]));
     }
     function kincanon(spec, W, fs) {

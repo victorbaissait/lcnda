@@ -380,6 +380,8 @@ function srcm_merge(PDO $pdo, array $d): array
             if (in_array($k, ['id', 'source_id', 'title'], true) || $v === null || $v === '' || isset($fill[$k])) { continue; }
             if (($tBefore[$k] ?? null) === null || ($tBefore[$k] ?? '') === '') { $fill[$k] = $v; }
         }
+        require_once __DIR__ . '/fusion_fiches.php';
+        $lose['refs'] = ff_move_refs($pdo, 'source', $target, $oid, ['source_models']); // le reste : preuves des hypothèses, dossiers de preuve, pistes, diagrammes, lignes GEDCOM gardées…
         $tm = $pdo->prepare('SELECT 1 FROM source_models WHERE source_id=?'); $tm->execute([$target]);
         if (!$tm->fetchColumn() && $lose['model']) { $pdo->prepare('INSERT INTO source_models(source_id, model, fields_json) VALUES(?,?,?)')->execute([$target, $lose['model']['model'], $lose['model']['fields_json']]); $lose['model_moved'] = true; }
         $pdo->prepare('DELETE FROM source_models WHERE source_id=?')->execute([$oid]);
@@ -408,6 +410,7 @@ function srcm_unmerge(PDO $pdo, array $d): array
         $oid = (int) ($l['row']['id'] ?? 0);
         if (!$oid) { continue; }
         insert_snapshot_row($pdo, 'sources', $l['row']);
+        if (!empty($l['refs'])) { require_once __DIR__ . '/fusion_fiches.php'; ff_put_back($pdo, $l['refs'], $target, $oid, 'source'); }
         $in = static fn(array $ids) => implode(',', array_map('intval', $ids ?: [0]));
         $pdo->exec('UPDATE source_links SET source_record_id=' . $oid . ' WHERE id IN (' . $in($l['links'] ?? []) . ')');
         $pdo->exec('UPDATE label_links SET entity_id=' . $oid . " WHERE entity_type='source' AND id IN (" . $in($l['labels_moved'] ?? []) . ')');

@@ -89,6 +89,7 @@ function l10o_json(string $step, string $url, ?string $post = null): array
 {
     $j = json_decode(l10o_http($step, $url, $post), true);
     if (!is_array($j)) { throw new RuntimeException(i18n_t('Réponse illisible du site.')); }
+    if (!empty($j['remark']) && empty($j['elements'])) { throw new RuntimeException(i18n_t('Le site est très demandé en ce moment : réessaie dans une minute.')); } // OpenStreetMap a abandonné la demande : ce n'est pas « rien ici »
     return $j;
 }
 function l10o_fold(string $s): string

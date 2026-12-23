@@ -234,8 +234,8 @@ function svk_notify(PDO $pdo, string $event, string $anon, string $named = '', a
     if (svk_sent_count($pdo, 'ntfy', time() - 3600) >= 30) { return ['sent' => false, 'why' => 'rate']; }
     $text = svk_txt($anon, 400);
     if ($n['names'] && $named !== '') {
-        $f = svk_people_flags($pdo, $personIds);
-        if (!$f['private'] && (!$f['living'] || $n['allow_living'])) { $text = svk_txt($named, 400); }
+        $why = [envoi_fiches($pdo, $personIds), envoi_texte($pdo, $named)];
+        if (!in_array('private', $why, true) && (!in_array('living', $why, true) || $n['allow_living'])) { $text = svk_txt($named, 400); }
     }
     if ($text === '') { return ['sent' => false, 'why' => 'empty']; }
     $c = svk_ntfy_cfg($pdo, $n); $tok = svk_get_key($pdo, 'ntfy');

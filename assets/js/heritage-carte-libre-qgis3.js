@@ -490,7 +490,7 @@
     function addLayers(tool, add, label) {
         if (SU()?.addLayers) return SU().addLayers(tool, add, {label});
         const s = tool.spec(); s.layers.push(...add); tool.set(s);
-        if (A().undoToast) A().undoToast(label, {undo: () => tool.el.querySelector('[data-cl-cmd="undo"]')?.click()}); else toast(label);
+        tool.undoable(label);
     }
     /** l'avancement et « ■ Arrêter » dans le pied d'une fenêtre ; tick(i, n) rend la main à la page toutes les 30 ms */
     function progress(D, label) {
@@ -732,7 +732,7 @@
             } else { if (prev) { s.view.bbox = prev.bbox; s.view.lock = prev.lock; delete s.view.q3prev; } s.view.projection = k; }
             if (south) s.view.projection += '/sud';
             tool.set(s);
-            const L = allProjs().find(x => x[0] === k) || PROJS[0]; if (A().undoToast) A().undoToast(T('🌍 Projection : {p}', {p: T(L[1])}), {undo: () => tool.el.querySelector('[data-cl-cmd="undo"]')?.click()});
+            const L = allProjs().find(x => x[0] === k) || PROJS[0]; tool.undoable(T('🌍 Projection : {p}', {p: T(L[1])}));
             return true;
         }});
         if (!D) return null;

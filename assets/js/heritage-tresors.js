@@ -147,7 +147,7 @@
         svgPng(svg, width = 2000) {
             return new Promise((res, rej) => { const img = new Image(); img.onload = () => { const k = width / (img.naturalWidth || img.width || width), c = document.createElement('canvas'); c.width = Math.round((img.naturalWidth || width) * k); c.height = Math.round((img.naturalHeight || width) * k);
                 const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => (b ? res(b) : rej(new Error('image impossible'))), 'image/png'); };
-                img.onerror = () => rej(new Error('image impossible')); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+                img.onerror = () => rej(new Error('image impossible')); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(String(svg).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')); });
         },
         canvasPng: cv => new Promise((res, rej) => cv.toBlob(b => (b ? res(b) : rej(new Error('image impossible'))), 'image/png')),
         /** 🖨 imprimer ce qui est à l'écran dans un élément (sans les boutons) : la fenêtre « Imprimer » de l'app (K13) */

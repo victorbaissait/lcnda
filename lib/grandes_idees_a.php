@@ -166,17 +166,38 @@ function gia_due(PDO $pdo, array $g): array
 }
 
 /* ═════════ écrire ═════════ */
+/**
+ * 🔒 ce qu'il y avait avant (pour « ↶ Annuler »). Un texte chiffré sur un autre ordinateur, illisible ici, n'est jamais perdu par un
+ * enregistrement : il est rendu tel quel ({_sealed}, que ↶ remet), et gardé à part dans gia_pages (« garde:… ») pour l'ordinateur d'origine.
+ */
+function gia_prev(PDO $pdo, string $ad, string $what, mixed $old): ?array
+{
+    if ($old === false || $old === null) { return null; }
+    $d = gia_open($ad, (string) $old);
+    if ($d !== null) { return $d; }
+    $pdo->prepare('INSERT INTO gia_pages(kind, sealed) VALUES(?, ?)')->execute(['garde:' . $what . ':' . date('Ymd-His') . '-' . bin2hex(random_bytes(3)), (string) $old]);
+    return ['_sealed' => (string) $old];
+}
+/** le texte chiffré à remettre tel quel (↶ Annuler), '' si ce sont des données ordinaires */
+function gia_put_back(PDO $pdo, mixed $data): string
+{
+    if (!is_array($data) || !is_string($data['_sealed'] ?? null) || !preg_match('/^[kf]1:[A-Za-z0-9+\/=]{40,}$/', $data['_sealed'])) { return ''; }
+    $pdo->prepare("DELETE FROM gia_pages WHERE kind LIKE 'garde:%' AND sealed=?")->execute([$data['_sealed']]); // remis à sa place : plus besoin de la copie gardée à part
+    return $data['_sealed'];
+}
 function gia_item_save(PDO $pdo, array $d): array
 {
     $kind = (string) ($d['kind'] ?? ''); if (!in_array($kind, GIA_ITEM_KINDS, true)) { throw new LcndaBadInput('Sorte de liste manquante ou inconnue.'); }
-    $data = gia_clean($kind, $d['data'] ?? null);
+    $back = safe_int($d['id'] ?? 0) > 0 ? gia_put_back($pdo, $d['data'] ?? null) : '';
+    $data = $back !== '' ? [] : gia_clean($kind, $d['data'] ?? null);
+    if ($back !== '') { $pdo->prepare('UPDATE gia_items SET sealed=?, updated_at=CURRENT_TIMESTAMP WHERE id=? AND kind=?')->execute([$back, safe_int($d['id']), $kind]); return ['id' => safe_int($d['id']), 'prev' => null, 'data' => null]; }
     if ($kind === 'account' && $data['service'] === '') { throw new LcndaBadInput('Donne le nom du service (ex. la messagerie).'); }
     if ($kind === 'paper' && $data['holder'] === '' && $data['label'] === '') { throw new LcndaBadInput('Dis à qui est ce papier.'); }
     $id = safe_int($d['id'] ?? 0); $prev = null;
     if ($id > 0) {
         $s = $pdo->prepare('SELECT sealed, deleted FROM gia_items WHERE id=? AND kind=?'); $s->execute([$id, $kind]); $r = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
         if (!$r) { throw new LcndaBadInput('Élément introuvable.'); }
-        $prev = gia_open($kind, (string) $r['sealed']);
+        $prev = gia_prev($pdo, $kind, $kind . ':' . $id, $r['sealed']);
         $pdo->prepare('UPDATE gia_items SET sealed=?, deleted=0, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([gia_seal($kind, $data), $id]);
     } else {
         $pdo->prepare('INSERT INTO gia_items(kind, sealed) VALUES(?, ?)')->execute([$kind, gia_seal($kind, $data)]);
@@ -195,10 +216,11 @@ function gia_page_save(PDO $pdo, array $d): array
 {
     $kind = (string) ($d['kind'] ?? ''); if (!in_array($kind, GIA_PAGE_KINDS, true)) { throw new LcndaBadInput('Sorte de page manquante ou inconnue.'); }
     $s = $pdo->prepare('SELECT sealed FROM gia_pages WHERE kind=?'); $s->execute([$kind]); $old = $s->fetchColumn(); $s->closeCursor();
-    $prev = $old === false ? null : gia_open('page:' . $kind, (string) $old);
+    $prev = gia_prev($pdo, 'page:' . $kind, $kind, $old);
     if (($d['data'] ?? null) === null) { $pdo->prepare('DELETE FROM gia_pages WHERE kind=?')->execute([$kind]); return ['prev' => $prev, 'data' => null]; }
-    $data = gia_clean($kind, $d['data']);
-    $pdo->prepare('INSERT INTO gia_pages(kind, sealed, updated_at) VALUES(?, ?, CURRENT_TIMESTAMP) ON CONFLICT(kind) DO UPDATE SET sealed=excluded.sealed, updated_at=CURRENT_TIMESTAMP')->execute([$kind, gia_seal('page:' . $kind, $data)]);
+    $back = gia_put_back($pdo, $d['data']);
+    $data = $back !== '' ? null : gia_clean($kind, $d['data']);
+    $pdo->prepare('INSERT INTO gia_pages(kind, sealed, updated_at) VALUES(?, ?, CURRENT_TIMESTAMP) ON CONFLICT(kind) DO UPDATE SET sealed=excluded.sealed, updated_at=CURRENT_TIMESTAMP')->execute([$kind, $back !== '' ? $back : gia_seal('page:' . $kind, $data)]);
     return ['prev' => $prev, 'data' => $data];
 }
 function gia_value_save(PDO $pdo, array $d): array
@@ -208,11 +230,12 @@ function gia_value_save(PDO $pdo, array $d): array
     $s = $pdo->prepare('SELECT 1 FROM family_objects WHERE id=?'); $s->execute([$oid]); $ok = $s->fetchColumn(); $s->closeCursor();
     if (!$ok) { throw new LcndaBadInput('Objet introuvable.'); }
     $s = $pdo->prepare('SELECT sealed FROM gia_values WHERE object_id=?'); $s->execute([$oid]); $old = $s->fetchColumn(); $s->closeCursor();
-    $prev = $old === false ? null : gia_open('value', (string) $old);
+    $prev = gia_prev($pdo, 'value', 'value:' . $oid, $old);
     if (($d['data'] ?? null) === null) { $pdo->prepare('DELETE FROM gia_values WHERE object_id=?')->execute([$oid]); return ['prev' => $prev, 'data' => null]; }
-    $data = gia_clean('value', $d['data']);
-    if ($data['years'] > 30) { $data['years'] = 30; }
-    $pdo->prepare('INSERT INTO gia_values(object_id, sealed, updated_at) VALUES(?, ?, CURRENT_TIMESTAMP) ON CONFLICT(object_id) DO UPDATE SET sealed=excluded.sealed, updated_at=CURRENT_TIMESTAMP')->execute([$oid, gia_seal('value', $data)]);
+    $back = gia_put_back($pdo, $d['data']);
+    $data = $back !== '' ? null : gia_clean('value', $d['data']);
+    if ($data && $data['years'] > 30) { $data['years'] = 30; }
+    $pdo->prepare('INSERT INTO gia_values(object_id, sealed, updated_at) VALUES(?, ?, CURRENT_TIMESTAMP) ON CONFLICT(object_id) DO UPDATE SET sealed=excluded.sealed, updated_at=CURRENT_TIMESTAMP')->execute([$oid, $back !== '' ? $back : gia_seal('value', $data)]);
     return ['prev' => $prev, 'data' => $data];
 }
 

@@ -90,7 +90,7 @@
     const dateTxt = ms => { try { return new Date(Number(ms)).toLocaleDateString(window.LCNDA_I18N?.locale?.() || undefined, {day: 'numeric', month: 'short', year: 'numeric'}); } catch (_) { return ''; } };
     const timeTxt = ms => { try { return new Date(Number(ms)).toLocaleTimeString(window.LCNDA_I18N?.locale?.() || undefined, {hour: '2-digit', minute: '2-digit'}); } catch (_) { return ''; } };
     const phoneUrl = st => `${st.url}/terrain${st.invite ? `#i=${st.invite.code}` : ''}`;
-    const kindTxt = d => (d.kind === 'terrain' ? `📱 ${i18n('téléphone de terrain')} · ${i18n('déposer · liste réduite')}` : `👁 ${i18n('lecture seule')}`);
+    const kindTxt = d => (d.kind === 'terrain' ? `📱 ${i18n('téléphone de terrain')} · ${i18n('déposer · liste réduite')}` : d.kind === 'sauvegarde' ? i18n('🖥️ Dépose sa sauvegarde (rien d’autre)') : `👁 ${i18n('lecture seule')}`);
     const seenTxt = d => (d.connected ? i18n('connecté maintenant') : d.lastSeen ? (UI().whenText ? UI().whenText(new Date(d.lastSeen).toISOString()) : dateTxt(d.lastSeen)) : i18n('jamais venu'));
     const qrHtml = url => { try { return ext.qr?.svg ? ext.qr.svg(url, {quiet: 2}).svg.replace(/width="\d+" height="\d+"/, 'width="132" height="132"') : ''; } catch (_) { return ''; } };
     let genealogyName = '';

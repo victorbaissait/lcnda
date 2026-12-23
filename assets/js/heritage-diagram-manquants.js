@@ -24,7 +24,7 @@
     const pal = spec => R.PALETTES?.[spec.o?.palette] || R.PALETTES?.vive || ['#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f', '#edc948', '#b07aa1', '#ff9da7', '#9c755f', '#bab0ac'];
     const pick = (spec, i) => pal(spec)[((i % pal(spec).length) + pal(spec).length) % pal(spec).length];
     const textW = (s, fs) => [...String(s ?? '')].reduce((w, ch) => w + (/[ilI.,:;'!|]/.test(ch) ? .28 : /[mwMW@]/.test(ch) ? .85 : /[A-Z]/.test(ch) ? .66 : /\s/.test(ch) ? .3 : .55), 0) * fs;
-    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
+    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; const n = Math.max(2, Math.ceil(max / fs / .27) + 2); if (s.length > n) s = s.slice(0, n); while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
     const T = (x, y, s, {size = 12, anchor = 'start', weight = 400, fill = 'currentColor', baseline = 'middle', op = 0, rot = 0} = {}) =>
         `<text x="${r2(x)}" y="${r2(y)}" font-size="${r2(size)}" text-anchor="${anchor}" dominant-baseline="${baseline}" font-weight="${weight}" fill="${esc(fill)}"${op ? ` fill-opacity="${op}"` : ''}${rot ? ` transform="rotate(${r2(rot)} ${r2(x)} ${r2(y)})"` : ''}>${esc(s)}</text>`;
     const tip = s => `<title>${esc(s)}</title>`;
@@ -220,7 +220,7 @@
         const perLine = Math.max(1, Math.floor((W - lw - fs * 3) / (gw + gh * .5))), rough = o.style !== 'neat';
         let svg = '', y = 6, seed = 1; const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280 - .5; };
         list.forEach((r, i) => {
-            const c = o.colorBy === 'row' ? pick(spec, i) : color(o.color, '#1d1d1f'), groups = Math.ceil(r.v / 5), lines = Math.max(1, Math.ceil(groups / perLine));
+            const c = o.colorBy === 'row' ? pick(spec, i) : color(o.color, '#1d1d1f'), all = Math.ceil(r.v / 5), groups = Math.min(all, Math.max(50, Math.floor(8000 / list.length))), lines = Math.max(1, Math.ceil(groups / perLine)); // un nombre énorme : des bâtons jusqu’à une limite, puis « … » (le nombre reste écrit)
             svg += T(lw - 8, y + gh / 2, cut(r.label, lw - 12, fs * .9), {size: fs * .9, anchor: 'end'});
             let g = '';
             for (let k = 0; k < groups; k++) {
@@ -229,6 +229,7 @@
                 if (n === 5) g += `<line x1="${r2(left - 2)}" y1="${r2(top + gh * .8)}" x2="${r2(left + gw + 1)}" y2="${r2(top + gh * .2)}"/>`;
             }
             svg += `<g stroke="${c}" stroke-width="${r2(sw)}" stroke-linecap="round">${tip(`${r.label} : ${r.v}`)}${g}</g>`;
+            if (all > groups) svg += T(lw + (perLine - 1) * (gw + gh * .5) + gw + 4, y + (lines - 1) * (gh + lineGap) + gh / 2, '…', {size: fs * 1.2, weight: 700});
             if (o.values !== false) svg += T(W - 4, y + gh / 2, String(r.v), {size: fs * .85, anchor: 'end', weight: 700, op: .75});
             y += lines * (gh + lineGap) + fs * .5;
         });

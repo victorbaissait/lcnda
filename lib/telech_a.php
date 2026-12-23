@@ -72,13 +72,14 @@ function ta_http(string $step, string $url): string
     curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => false, CURLOPT_FOLLOWLOCATION => false, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_TIMEOUT => 15, CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_USERAGENT => TA_UA, // court : la fiche n'attend jamais longtemps Internet
         CURLOPT_WRITEFUNCTION => static function ($c, $chunk) use (&$body, &$too) { $body .= $chunk; if (strlen($body) > 4_000_000) { $too = true; return 0; } return strlen($chunk); }] + (function_exists('lcnda_curl_tls') ? lcnda_curl_tls() : []));
     curl_exec($ch);
-    $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE); $cut = curl_errno($ch) !== 0;
     unset($ch); $last = microtime(true);
     if ($too) { throw new RuntimeException(i18n_t('Réponse trop grosse.')); }
     if ($code === 0) { throw new RuntimeException(i18n_t('Pas de connexion à Internet : réessaie quand tu seras connecté.')); }
     if ($code === 429 || $code >= 500) { throw new RuntimeException(i18n_t('Le site est très demandé en ce moment : réessaie dans une minute.')); }
     if ($code === 404 || $code === 400) { return ''; } // hors de la couche (mer, frontière) : une tuile vide
     if ($code < 200 || $code >= 300) { throw new RuntimeException(i18n_t('Le site répond {code}.', ['code' => (string) $code])); }
+    if ($cut) { throw new RuntimeException(i18n_t('Téléchargement interrompu : réessaie.')); } // « 200 », puis la connexion est tombée : ce n'est pas la tuile entière
     $rec = (string) getenv('LCNDA_TELECHA_RECORD');
     if ($rec !== '' && is_dir($rec)) { @file_put_contents($rec . '/' . $step, $body); }
     return $body;
@@ -149,7 +150,8 @@ function ta_clc_sample(float $lat, float $lon, string $year, callable $tile, flo
             $cx = max($dx * 256, min($px, $dx * 256 + 256)); $cy = max($dy * 256, min($py, $dy * 256 + 256));
             if (hypot($cx - $px, $cy - $py) > $ro) { continue; }
             $bin = (string) $tile($year, $tx + $dx, $ty + $dy);
-            $im = $bin !== '' ? @imagecreatefromstring($bin) : false; if (!$im) { continue; }
+            if ($bin === '') { continue; } // hors de la couche
+            $im = @imagecreatefromstring($bin); if (!$im) { throw new RuntimeException(i18n_t('Réponse illisible du site.')); } // rien n'est calculé, ni gardé, avec un trou dans la carte
             $tiles++; $W = imagesx($im); $H = imagesy($im); $tc = imageistruecolor($im);
             for ($y = 0; $y < $H; $y++) {
                 for ($x = 0; $x < $W; $x++) {
@@ -298,7 +300,7 @@ function ta_osm_get(string $name, ?array $range = null, int $max = 20 * 1024 * 1
     $url = TA_OSM_DL_BASE . $name;
     for ($hop = 0; $hop < 7; $hop++) {
         $resolve = link_safe_resolve($url);
-        if ($resolve === null) { throw new RuntimeException(i18n_t('Adresse refusée : seulement une adresse publique en http ou https.')); }
+        if ($resolve === null) { throw new RuntimeException(link_refused_text(true)); }
         $body = ''; $too = false;
         $ch = curl_init($url);
         curl_setopt_array($ch, ($resolve !== '' ? [CURLOPT_RESOLVE => [$resolve]] : []) + ($range ? [CURLOPT_RANGE => $range[0] . '-' . $range[1]] : []) + [

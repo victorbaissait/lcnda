@@ -119,7 +119,10 @@
         const ua = upMap(D, a), ub = upMap(D, b); let best = null;
         ua.forEach((da, x) => { const db = ub.get(x); if (db === undefined) return; if (!best || da + db < best.da + best.db || (da + db === best.da + best.db && Math.abs(da - db) < Math.abs(best.da - best.db))) best = {da, db}; });
         if (!best) return null;
-        const n = [...ua].filter(([x, d]) => d === best.da && ub.get(x) === best.db).length, full = Math.min(best.da, best.db) === 0 || n >= 2;
+        // un seul ancêtre commun : « demi » seulement si l'autre parent est connu d'un côté et n'est pas le même (un parent qu'on ne connaît pas ne prouve rien, comme qm_kinship)
+        const com = [...ua].filter(([x, d]) => d === best.da && ub.get(x) === best.db).map(([x]) => x);
+        const kids = (m, d) => [...m].filter(([x, g]) => g === d - 1 && [D.byId.get(x)?.fa, D.byId.get(x)?.mo].includes(com[0])).map(([x]) => D.byId.get(x)), other = p => (p.fa === com[0] ? p.mo : p.fa) || 0;
+        const full = Math.min(best.da, best.db) === 0 || com.length >= 2 || kids(ua, best.da).some(x => kids(ub, best.db).some(y => other(x) === other(y)));
         return {...best, full, code: relCode(best.da, best.db, full)};
     }
     /** le mot de la parenté de b vu de a (« sœur », « oncle », « cousin ») */

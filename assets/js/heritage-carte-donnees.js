@@ -62,7 +62,7 @@
         ['cd-sql', '🔎', 'Couche calculée par une question (SQL)…', 'lecture seule : elle ne peut rien abîmer', t => ext.carteDonneesUi.openSql(t), 'edit'],
         ['cd-form', '📝', 'Formulaire de saisie d’un calque…', 'listes de choix, champs obligatoires, contrôles', t => ext.carteDonneesUi.openForm(t), 'edit'],
         ['cd-rel', '🧬', 'Relations une à plusieurs…', 'une maison et tous ses habitants', t => ext.carteDonneesUi.openRel(t), ''],
-        ['cd-edit', '✏️', 'Modifier une forme, dessin de précision…', 'points, couper, trou, île, bords partagés, accrochage, angles et longueurs', t => ext.carteDessin.openEdit(t), 'edit'],
+        ['cd-edit', '✎', 'Modifier une forme, dessin de précision…', 'points, couper, trou, île, bords partagés, accrochage, angles et longueurs', t => ext.carteDessin.openEdit(t), 'edit'],
         ['cd-check', '🩺', 'Vérifier et réparer les formes…', 'trous, recouvrements, croisements, doublons', t => ext.carteDessin.openCheck(t), 'edit'],
         ['cd-georef', '🗺️', 'Calage précis d’une carte ancienne…', 'l’erreur de chaque repère, Helmert, projective, GeoTIFF', t => ext.carteCalage.openGeoref(t), 'edit'],
     ];

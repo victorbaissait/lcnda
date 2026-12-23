@@ -135,7 +135,7 @@ function cpf_ai_fill(PDO $pdo, array $d): array
     $user = "Champ : « {$label} »" . ($help !== '' ? " ({$help})" : '') . "\n\n" . implode("\n", $lines);
     [$msg, $err] = aia_ollama((string) ($m['tag'] ?? ''), [['role' => 'system', 'content' => $sys], ['role' => 'user', 'content' => $user]], null);
     if ($err !== '') { throw new RuntimeException($err); }
-    $text = trim((string) preg_replace('/[ \t]+/u', ' ', strip_tags((string) ($msg['content'] ?? ''))), " \t\n\"«»");
+    $text = (string) preg_replace(['/[ \t]+/u', '/^[\s"«»]+|[\s"«»]+$/u'], [' ', ''], strip_tags((string) ($msg['content'] ?? ''))); // lettre par lettre : trim() coupait « Zoë » en deux
     if ($text === '' || $text === '?') { throw new RuntimeException(i18n_t('L’assistant ne sait pas : la fiche ne dit rien là-dessus.')); }
     return ['text' => mb_substr($text, 0, 2000)];
 }

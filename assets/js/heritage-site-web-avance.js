@@ -172,7 +172,7 @@
         const last = p.name.split(/\s+/).pop(), title = `Cousinade ${last}`, ctx = {title}, H = (k, x) => K().BLOCKS.find(b => b.key === k).html(ctx, x), pg = (name, slug, parts) => ({name, slug, html: parts.join('\n\n') + '\n', title: '', desc: ''});
         return {settings: {title, tpl: 'cousinade', desc: `La cousinade des descendants de ${p.name}.`}, theme: {primary: '#3d5a2a', accent: '#c9a227', bg: '#f8f7f1', text: '#28301f', font: 'Georgia', headFont: 'Georgia', width: 1100, radius: 14, size: 17}, css: K().BASE_CSS, js: '',
             avA: {...DEF(), theme: 'campagne', toggle: true, crumbs: true, plan: true},
-            pages: [pg('Accueil', 'index', [H('header'), H('hero').replace('Une phrase pour dire de quoi parle ce site.', `Tous les descendants de ${esc(p.name)} se retrouvent !`), ...cousinadeParts(o).slice(0, 2), H('chiffresvifs'), H('footer')]),
+            pages: [pg('Accueil', 'index', [H('header'), H('hero').replace('Une phrase pour dire de quoi parle ce site.', () => `Tous les descendants de ${esc(p.name)} se retrouvent !`), ...cousinadeParts(o).slice(0, 2), H('chiffresvifs'), H('footer')]),
                 pg('Les descendants', 'descendants', [H('header'), H('mur', {p}), H('footer')]),
                 pg('Notre arbre', 'arbre', [H('header'), H('arbrevif', {p}), H('frisevive', {p}), H('footer')]),
                 pg('Inscription', 'inscription', [H('header'), ...cousinadeParts(o).slice(2), H('footer')])]};

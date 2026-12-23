@@ -52,10 +52,10 @@ function qm_rep_to_iso(int $year, int $month, int $day): ?string
     if ($month === 13 && $day > (in_array($year, [3, 7, 11], true) ? 6 : 5)) { return null; }
     return (new DateTime(QM_REP_START[$year]))->modify('+' . (($month - 1) * 30 + $day - 1) . ' days')->format('Y-m-d');
 }
-/** date grégorienne → [an, mois (13 = sans-culottides), jour] pendant le calendrier républicain, sinon null */
+/** date grégorienne → [an, mois (13 = sans-culottides), jour] pendant le calendrier républicain (jusqu'au 31 décembre 1805), sinon null */
 function qm_iso_to_rep(?string $iso): ?array
 {
-    if (!$iso || $iso < QM_REP_START[1] || $iso >= QM_REP_START[15]) { return null; }
+    if (!$iso || $iso < QM_REP_START[1] || $iso > '1805-12-31') { return null; } // le 1er janvier 1806, le calendrier grégorien revient
     for ($y = 14; $y >= 1; $y--) { if ($iso >= QM_REP_START[$y]) { $off = (int) (new DateTime(QM_REP_START[$y]))->diff(new DateTime($iso))->days; return [$y, intdiv($off, 30) + 1, $off % 30 + 1]; } }
     return null;
 }

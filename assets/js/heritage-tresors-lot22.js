@@ -216,7 +216,7 @@
                 : T.empty(i18n('Aucun surnom pour l’instant'), {icon: '🏷', hint: i18n('« Le Grand Jeannot », « la Mère Lacombe », « Toinou »… ajoute ceux dont tu te souviens.')})}</div>`;
             const out = host.querySelector('[data-nick-out]');
             T.actions(host, {print: rows.length ? {attrs: 'data-l21-print', run: () => T.printNode(i18n('Les surnoms de la famille'), out, '.h-l22-cards{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.h-l22-card{border:1px solid #999;padding:3mm;break-inside:avoid}.h-l22-svg svg{width:100%;height:auto}.h-l22-tag{font-size:8pt;color:#555}')} : null,
-                exports: rows.length ? [{icon: '⤓', label: i18n('L’arbre des surnoms (SVG)'), name: 'arbre-des-surnoms.svg', make: async () => H().inline(out.querySelector('[data-nick-tree] svg')?.outerHTML || ''), media: false},
+                exports: rows.length ? [{icon: '⤓', label: i18n('L’arbre des surnoms (SVG)'), name: 'arbre-des-surnoms.svg', make: async () => { const s = out.querySelector('[data-nick-tree] svg'); return H().inline(s ? new XMLSerializer().serializeToString(s) : ''); }, media: false},
                     {icon: '📊', label: i18n('Tableau (CSV)'), name: 'surnoms.csv', make: () => X.csv([[i18n('Personne'), i18n('Le surnom'), i18n('D’où vient ce surnom ?')], ...rows.map(r => [T.name(tr.byId.get(r.pid)), r.nick, r.origin])])}] : []});
         };
         host.addEventListener('submit', async e => { const f = e.target.closest('[data-nick-form]'); if (!f) return; e.preventDefault(); const el = f.elements;

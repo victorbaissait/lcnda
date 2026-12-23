@@ -109,7 +109,8 @@ function br_wp_events(string $title, ?int $century = null, bool $fresh = false):
         $sec = $century !== null ? $pick : ($ev ?: null);
         if (!$sec) { return ['ok' => true, 'title' => $page, 'revid' => $revid, 'items' => []]; }
         $t = br_wp_api(br_step($title . ' s' . (int) $sec['index']), ['action' => 'parse', 'page' => $page, 'prop' => 'text', 'section' => (int) $sec['index'], 'disableeditsection' => 1, 'disabletoc' => 1]);
-        $items = br_wp_items((string) ($t['parse']['text'] ?? ''));
+        if (!is_string($t['parse']['text'] ?? null)) { throw new RuntimeException(i18n_t('Réponse illisible du site.')); }
+        $items = br_wp_items($t['parse']['text']);
         foreach ($items as &$it) { if ($it['sec'] === '' || $century !== null) { $it['sec'] = 'Événements'; } if ($it['a'] === '') { $it['a'] = (string) ($sec['anchor'] ?? ''); } }
         unset($it);
         return ['ok' => true, 'title' => $page, 'revid' => $revid, 'items' => $items];

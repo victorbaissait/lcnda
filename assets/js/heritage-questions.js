@@ -339,7 +339,7 @@
         try { themes = await loadTemplates(); } catch (e) { toast(e.message, 'error'); return; }
         let cur = ed ? (themes[0]?.key || '') : 'mine';
         const first = ed?.person?.title ? ed.person.title.split(/\s+/)[0] : '';
-        const shown = t => (first ? t.replace(/\[Pr[ée]nom\]/gi, first) : t);
+        const shown = t => (first ? t.replace(/\[Pr[ée]nom\]/gi, () => first) : t);
         const checked = new Set();
         const all = () => themes.flatMap(t => t.questions.map(q => ({...q, theme: t.key})));
         const body = `<div class="qp-models"><div class="ui-filters" data-qpm-filters></div><div class="qp-mlist" data-qpm-list></div>

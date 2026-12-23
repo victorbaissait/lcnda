@@ -25,7 +25,9 @@
         }
         return p;
     }
-    function read(buf) {
+    /** un fichier coupé fait lire après sa fin (RangeError) : dit avec des mots */
+    function read(buf) { try { return readRaw(buf); } catch (e) { throw e instanceof RangeError ? new Error(i18n('fichier abîmé ou incomplet')) : e; } }
+    function readRaw(buf) {
         const u = buf instanceof Uint8Array ? buf : new Uint8Array(buf), dv = new DataView(u.buffer, u.byteOffset, u.byteLength); let p = 0;
         const u8 = () => u[p++], u16 = () => { const v = dv.getUint16(p); p += 2; return v; }, i16 = () => { const v = dv.getInt16(p); p += 2; return v; }, u32 = () => { const v = dv.getUint32(p); p += 4; return v; }, i32 = () => { const v = dv.getInt32(p); p += 4; return v; };
         const str = n => { let s = ''; for (let i = 0; i < n; i++) s += String.fromCharCode(u[p + i]); p += n; return s; };
@@ -35,6 +37,8 @@
         if (depth !== 8) throw new Error(i18n('profondeur {n} bits non lue (seulement 8 bits)', {n: depth}));
         if (mode !== 3 && mode !== 1) throw new Error(i18n('seuls les PSD en RVB ou en niveaux de gris sont lus'));
         if (W * H > 60e6 || !W || !H) throw new Error(i18n('image trop grande'));
+        /** ce qu'un plan de w × h points occupe au moins dans le fichier (0 : tel quel ; 1 : PackBits, 128 points pour 2 octets) : vérifié AVANT de prendre la mémoire */
+        const least = (comp, w, h) => (comp === 1 ? h * 2 + h * Math.ceil(w / 128) * 2 : w * h), cut = () => new Error(i18n('fichier abîmé ou incomplet'));
         const skip = () => { const n = u32(); p += n; }; // (« p += u32() » lirait p avant que u32 ne l'avance)
         skip(); // couleurs indexées : rien
         skip(); // ressources de l'image
@@ -61,10 +65,13 @@
                     recs.push({top, left, w: Math.max(0, right - left), h: Math.max(0, bottom - top), chans, blend: BLEND_IN[key] || 'source-over', opacity: opacity / 255, visible: !(flags & 2), name, folder});
                 }
                 for (const r of recs) { // les pixels, canal par canal
-                    const n2 = r.w * r.h, rgba = n2 ? new Uint8ClampedArray(n2 * 4).fill(255) : null;
+                    const n2 = r.w * r.h; let rgba = null; if (n2 > 60e6) throw new Error(i18n('image trop grande'));
                     for (const ch of r.chans) {
                         const start = p, comp = u16(), idx = ch.id === -1 ? 3 : ch.id >= 0 && ch.id <= 2 ? ch.id : -1;
-                        if (rgba && idx >= 0 && (comp === 0 || comp === 1)) {
+                        if (n2 && idx >= 0 && comp !== 0 && comp !== 1) throw new Error(i18n('compression ZIP non lue'));
+                        if (n2 && idx >= 0) {
+                            if (least(comp, r.w, r.h) > Math.min(ch.len, u.length - p)) throw cut();
+                            rgba ||= new Uint8ClampedArray(n2 * 4).fill(255);
                             const plane = new Uint8Array(n2);
                             if (comp === 0) plane.set(u.subarray(p, p + n2));
                             else { let q = p + r.h * 2; for (let y = 0; y < r.h; y++) q = unpack(u, q, r.w, plane, y * r.w); }
@@ -80,9 +87,11 @@
             p = lmEnd;
         }
         // l'image aplatie
-        const comp = u16(), n2 = W * H, rgba = new Uint8ClampedArray(n2 * 4).fill(255), planes = [];
-        if (comp === 1) { let q = p + nch * H * 2; for (let c = 0; c < nch; c++) { const pl = new Uint8Array(n2); for (let y = 0; y < H; y++) q = unpack(u, q, W, pl, y * W); planes.push(pl); } }
-        else if (comp === 0) for (let c = 0; c < nch; c++) planes.push(u.subarray(p + c * n2, p + (c + 1) * n2));
+        const comp = u16(), n2 = W * H, used = Math.min(nch, 4), planes = []; // au plus 4 canaux servent
+        if (!layers.length && comp < 2 && least(comp, W, H) * nch > u.length - p) throw cut();
+        const rgba = new Uint8ClampedArray(n2 * 4).fill(255);
+        if (comp === 1) { let q = p + nch * H * 2; for (let c = 0; c < used; c++) { const pl = new Uint8Array(n2); for (let y = 0; y < H; y++) q = unpack(u, q, W, pl, y * W); planes.push(pl); } }
+        else if (comp === 0) for (let c = 0; c < used; c++) planes.push(u.subarray(p + c * n2, p + (c + 1) * n2));
         else throw new Error(i18n('compression ZIP non lue'));
         const map = mode === 1 ? [0, 0, 0, nch > 1 ? 1 : -1] : [0, 1, 2, nch > 3 ? 3 : -1];
         for (let i = 0; i < n2; i++) for (let c = 0; c < 4; c++) { const s = map[c]; if (s >= 0 && planes[s]) rgba[i * 4 + c] = planes[s][i]; }

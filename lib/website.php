@@ -587,21 +587,8 @@ function website_privacy(PDO $pdo): array
         if (!function_exists('cl_hidden_people')) { require_once __DIR__ . '/carte_libre.php'; }
         foreach (cl_hidden_people($pdo, array_keys($byId)) as $hid => $_) { $hidden[(int) $hid] ??= 'maybe'; } // peut-être vivante : jamais en ligne
     } catch (Throwable $_) { $failed = true; $hidden = array_fill_keys(array_keys($byId), 'failed'); } // fail-closed : personne ne paraît
-    $fold = static function (string $s): string { $s = mb_strtolower(trim((string) preg_replace('/\s+/u', ' ', $s))); $t = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s); return $t !== false && $t !== '' ? $t : $s; };
-    $shown = [];
-    foreach ($all as $p) { if (!isset($hidden[(int) $p['id']])) { $shown[$fold($p['first_name'] . ' ' . $p['last_name'])] = true; $shown[$fold($p['last_name'] . ' ' . $p['first_name'])] = true; } }
-    $forbidden = [];
-    foreach ($hidden as $hid => $_) {
-        $p = $byId[$hid] ?? null; if (!$p) { continue; }
-        $first = trim((string) $p['first_name']); $last = trim((string) $p['last_name']);
-        if ($first === '' || $last === '') { continue; }
-        $one = trim(preg_split('/\s+/u', $first)[0] ?? '');
-        foreach (array_unique([$first . ' ' . $last, $last . ' ' . $first, $one . ' ' . $last, $last . ' ' . $one]) as $full) {
-            if (mb_strlen($full) >= 5 && !isset($shown[$fold($full)])) { $forbidden[] = $full; }
-        }
-    }
-    $forbidden = array_values(array_unique($forbidden));
-    usort($forbidden, static fn($a, $b) => mb_strlen($b) <=> mb_strlen($a));
+    require_once __DIR__ . '/noms_caches.php';
+    $forbidden = noms_caches($pdo, $hidden);
     return $cache = ['hidden' => $hidden, 'persons' => $byId, 'forbidden' => $forbidden, 'failed' => $failed];
 }
 
@@ -680,10 +667,7 @@ function website_media_by_file(PDO $pdo, string $file): ?array
 function website_redact(PDO $pdo, string $html): array
 {
     $n = 0;
-    foreach (website_privacy($pdo)['forbidden'] as $name) {
-        $re = '/(?<![\p{L}])' . implode('[\s\-]+', array_map(static fn($w) => preg_quote($w, '/'), preg_split('/\s+/u', $name))) . '(?![\p{L}])/iu';
-        $html = (string) preg_replace_callback($re, static function () use (&$n) { $n++; return SITE_REDACTED; }, $html);
-    }
+    $html = noms_retirer($html, website_privacy($pdo)['forbidden'], SITE_REDACTED, $n);
     return [$html, $n];
 }
 
@@ -803,15 +787,9 @@ function website_geo(PDO $pdo, string $text): ?array
 /** Les parents (qui paraissent) d'une personne */
 function website_parents(PDO $pdo, int $pid): array
 {
-    $s = $pdo->prepare('SELECT f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE fc.child_id=? ORDER BY fc.id LIMIT 1');
-    $s->execute([$pid]); $r = $s->fetch(PDO::FETCH_ASSOC) ?: [];
-    $pv = website_privacy($pdo); $out = ['father' => 0, 'mother' => 0];
-    foreach ([(int) ($r['partner1_id'] ?? 0), (int) ($r['partner2_id'] ?? 0)] as $id) {
-        if (!$id || !isset($pv['persons'][$id])) { continue; }
-        $g = (string) $pv['persons'][$id]['gender'];
-        if ($g === 'female' && !$out['mother']) { $out['mother'] = $id; } elseif (!$out['father']) { $out['father'] = $id; } elseif (!$out['mother']) { $out['mother'] = $id; }
-    }
-    return $out;
+    require_once __DIR__ . '/filiation.php'; // le même père et la même mère que dans l'app (adoption, beau-parent…)
+    [$fa, $mo] = filiation_parents($pdo, [$pid])[$pid] ?? [0, 0]; $pv = website_privacy($pdo);
+    return ['father' => isset($pv['persons'][$fa]) ? $fa : 0, 'mother' => isset($pv['persons'][$mo]) ? $mo : 0];
 }
 
 /** ♿ la description d'un média écrite pour les lecteurs d'écran (réglage « genealogie-media-alt », fenêtre du média) ; sinon $fallback.

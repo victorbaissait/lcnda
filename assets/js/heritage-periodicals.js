@@ -178,7 +178,8 @@
     function issueCards(rows) {
         if (!rows.length) return (D.issues.length ? A().empty('Rien ne correspond.', {icon: '🔍'}) : A().emptyState({icon: '📰', text: 'Rien pour l’instant', hint: 'Commence par « ＋ Numéro », « ＋ Livre », « ＋ Documentaire » ou « ＋ Épisode », en haut de la page.'}));
         const val = (i, f, bf) => { if (['title', 'periodical_id', 'summary', 'notes'].includes(f.k)) return ''; const c = FIELD_CAT[f.k] || {}, v = c.data || f.k.startsWith('cf_') ? i.data?.[f.k] : i[f.k];
-            if (f.k === 'status') return ''; // déjà en pastille if (f.k === 'rating') return stars(v); if (f.k === 'priority') return '🔥'.repeat(Number(v) || 0); if (c.type === 'check' || f.type === 'check') return v ? fieldLabel(f, bf) : '';
+            if (f.k === 'status') return ''; // déjà en pastille
+            if (f.k === 'rating') return stars(v); if (f.k === 'priority') return '🔥'.repeat(Number(v) || 0); if (c.type === 'check' || f.type === 'check') return v ? fieldLabel(f, bf) : '';
             return v ? (['number', 'date_text', 'creators', 'host', 'channel', 'publisher', 'category', 'duration'].includes(f.k) ? String(v) : `${fieldLabel(f, bf)} : ${v}`) : ''; };
         // K9 : la vignette unique (UI.cardsHtml) : 2 lignes grises (les champs choisis), l'état et les étiquettes en pastilles
         return window.LCNDA_UI.cardsHtml(rows.map(i => { const fm = famOf(i), bf = baseOf(fm), p = pOf(i), m = thumbOf(i), title = bf === 'revue' ? `${p?.title || ''}${i.number ? ' n° ' + i.number : ''}` : i.title;

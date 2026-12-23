@@ -463,7 +463,7 @@
             let body = tiles || '';
             svg.querySelectorAll('.battue-map-shape').forEach(pth => { const st = day ? stateAt(tl, pth.dataset.mapCommune, day) : null;
                 body += `<path d="${pth.getAttribute('d')}" fill="${esc(day ? STATUS_FILL[st] : fillOf(pth))}" fill-opacity="${day ? 1 : esc(getComputedStyle(pth).fillOpacity || 1)}" stroke="#111" stroke-width="1.2"/>`; });
-            if (!day) [gOver, gLabels].forEach(g => { const c = g.cloneNode(true); inlineStyles(g, c); body += c.outerHTML; });
+            if (!day) [gOver, gLabels].forEach(g => { const c = g.cloneNode(true); inlineStyles(g, c); body += new XMLSerializer().serializeToString(c); });
             else body += `<text x="${w - 12}" y="${h - 14}" text-anchor="end" font-family="sans-serif" font-size="26" font-weight="800" fill="#111" stroke="#fff" stroke-width="4" paint-order="stroke">${esc(fmtDay(day))}</text>`;
             return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#ffffff"/>${body}</svg>`;
         }

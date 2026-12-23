@@ -121,7 +121,7 @@
     CP.cmd['map-noplace'] = b => { const l = b.closest('[data-crp-maplist]'); const st = ong()?.store?.(); l.insertAdjacentHTML('beforeend', `<ul class="crp-nlist">${arr(l._noPlace).map(it => `<li><button type="button" class="table-link" data-ong-item="${it.id}">${esc(it.title)}</button> <small class="muted">${esc(CP.label(it))}</small></li>`).join('')}</ul>`); b.remove(); void st; };
     CP.cmd['map-export'] = b => { const pts = b.closest('[data-crp-map]')?.querySelector('[data-crp-mapstage]')?._crp?.points || [];
         download('carte-oeuvres.geojson', JSON.stringify({type: 'FeatureCollection', features: pts.map(p => ({type: 'Feature', geometry: {type: 'Point', coordinates: [p.lon, p.lat]}, properties: {name: p.label, layer: p.layer, works: p.works.length}}))}, null, 1), 'application/geo+json'); };
-    CP.cmd['map-layout'] = b => { const svg = b.closest('[data-crp-map]')?.querySelector('[data-crp-mapstage] svg'); if (svg) CP.toLayout(T('La carte des œuvres'), {svg: svg.outerHTML.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')}, b); };
+    CP.cmd['map-layout'] = b => { const svg = b.closest('[data-crp-map]')?.querySelector('[data-crp-mapstage] svg'); if (svg) CP.toLayout(T('La carte des œuvres'), {svg: new XMLSerializer().serializeToString(svg)}, b); };
     const bindMap = (ws, st) => {
         const r = ws.querySelector('[data-crp-year]');
         r?.addEventListener('input', () => { MAP.year = Number(r.value); ws.querySelector('[data-crp-yv]').textContent = MAP.year; drawMap(ws, st); });

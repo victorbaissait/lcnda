@@ -13,6 +13,7 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { pipeline } = require('node:stream/promises');
 
 const REPO = 'victorbaissait/lcnda';
 const API_URL = `https://api.github.com/repos/${REPO}/releases/latest`;
@@ -89,9 +90,10 @@ function parseSums(text) {
   return out;
 }
 
-/** Une adresse de téléchargement du dépôt (pas d'ailleurs) */
-const okDownload = (url, prefix = DOWNLOAD_PREFIX) => typeof url === 'string' && url.startsWith(prefix) && !/[\s#?]|\.\.\//.test(url.slice(prefix.length));
-const okPage = (url, prefix = PAGE_PREFIX) => typeof url === 'string' && url.startsWith(prefix) && /^[\w./%-]*$/.test(url.slice(prefix.length));
+/** Une adresse de téléchargement du dépôt (pas d'ailleurs), écrite exactement comme elle sera demandée (aucun « .. » caché) */
+const exact = (url) => { try { return typeof url === 'string' && new URL(url).href === url; } catch { return false; } };
+const okDownload = (url, prefix = DOWNLOAD_PREFIX) => exact(url) && url.startsWith(prefix) && !/[\s#?]|\.\.\//.test(url.slice(prefix.length));
+const okPage = (url, prefix = PAGE_PREFIX) => exact(url) && url.startsWith(prefix) && /^[\w./%-]*$/.test(url.slice(prefix.length));
 
 /** Ce qu'on garde de la réponse de GitHub (petit, sans le texte des nouveautés en entier) */
 function slimRelease(raw, { downloadPrefix = DOWNLOAD_PREFIX, pagePrefix = PAGE_PREFIX } = {}) {
@@ -140,7 +142,7 @@ function cleanPrefs(p) {
     skip: parseVersion(o.skip) ? String(o.skip).replace(/^v/, '') : '',
     laterUntil: Number.isFinite(Number(o.laterUntil)) ? Number(o.laterUntil) : 0,
     lastCheck: Number.isFinite(Number(o.lastCheck)) ? Number(o.lastCheck) : 0,
-    release: o.release && typeof o.release === 'object' ? o.release : null,
+    release: o.release && Array.isArray(o.release.assets) ? o.release : null,
   };
 }
 
@@ -218,20 +220,18 @@ async function download({ fetchImpl = globalThis.fetch, release, sys = {}, dir, 
     if (!r.ok || !r.body) throw new Error(`le serveur répond ${r.status}`);
     const total = Number(r.headers.get('content-length')) || asset.size || 0;
     if (total > MAX_SIZE) throw new Error('fichier trop gros');
-    const out = fs.createWriteStream(part);
-    const done = new Promise((resolve, reject) => { out.on('finish', resolve); out.on('error', reject); });
     let last = 0;
-    for await (const chunk of r.body) {
-      const buf = Buffer.from(chunk);
-      received += buf.length;
-      if (received > MAX_SIZE) throw new Error('fichier trop gros');
-      hash.update(buf);
-      if (!out.write(buf)) await new Promise((res) => out.once('drain', res));
-      const t = Date.now();
-      if (t - last > 120) { last = t; onProgress(received, total); }
-    }
-    out.end();
-    await done;
+    await pipeline(async function* () { // disque plein ou arrêt : le fichier est refermé et l'erreur remonte
+      for await (const chunk of r.body) {
+        const buf = Buffer.from(chunk);
+        received += buf.length;
+        if (received > MAX_SIZE) throw new Error('fichier trop gros');
+        hash.update(buf);
+        yield buf;
+        const t = Date.now();
+        if (t - last > 120) { last = t; onProgress(received, total); }
+      }
+    }, fs.createWriteStream(part));
     onProgress(received, total || received);
   } catch (err) {
     try { fs.unlinkSync(part); } catch { /* rien */ }

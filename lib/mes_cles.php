@@ -112,10 +112,15 @@ function mes_cles_master(string $kind, bool $create = false): ?string
     }
     if (!$create) { return null; }
     if (!is_dir(dirname($f))) { @mkdir(dirname($f), 0700, true); }
-    $k = sodium_crypto_aead_xchacha20poly1305_ietf_keygen();
     $old = umask(0077);
+    // deux enregistrements en même temps (deux fenêtres) : une seule clé, sinon ce que l'autre vient de chiffrer avec la sienne serait illisible pour toujours
+    $lock = @fopen($f . '.lock', 'c');
+    if ($lock) { flock($lock, LOCK_EX); clearstatcache(true, $f); }
+    if (is_file($f)) { umask($old); if ($lock) { fclose($lock); } return mes_cles_master($kind); }
+    $k = sodium_crypto_aead_xchacha20poly1305_ietf_keygen();
     $ok = @file_put_contents($f . '.tmp', base64_encode($k)) !== false && @rename($f . '.tmp', $f);
     umask($old);
+    if ($lock) { fclose($lock); }
     if (!$ok) { throw new RuntimeException(i18n_t('Écriture impossible dans le dossier des données.')); }
     @chmod($f, 0600);
     return $k;
@@ -143,6 +148,34 @@ function mes_cles_open(string $id, string $sealed): ?string
     sodium_memzero($master);
     return is_string($p) ? $p : null;
 }
+
+/**
+ * 🔒 Les éléments chiffrés avec la clé de l'ordinateur (carnets confidentiels et coins secrets : lib/carnets_vie.php ; « Préparer l'après » et valeurs des
+ * objets : lib/grandes_idees_a.php). Une sauvegarde les contient, mais jamais leur clé : ailleurs, ils ne se relisent pas, et l'app le dit.
+ * → ['sealed' => combien il y en a, 'unreadable' => combien ne se lisent pas sur cet ordinateur]
+ */
+function mes_cles_sealed_counts(PDO $pdo): array
+{
+    $out = ['sealed' => 0, 'unreadable' => 0];
+    foreach ([
+        'cv_items' => ["SELECT 'carnets-vie:' || carnet AS ad, sealed AS s FROM cv_items WHERE deleted=0 AND sealed<>''", "SELECT 'carnets-vie:spot:' || carnet AS ad, spot AS s FROM cv_items WHERE deleted=0 AND spot<>''"],
+        'gia_items' => ["SELECT 'gia:' || kind AS ad, sealed AS s FROM gia_items WHERE deleted=0 AND sealed<>''"],
+        'gia_pages' => ["SELECT 'gia:page:' || kind AS ad, sealed AS s FROM gia_pages WHERE sealed<>'' AND kind NOT LIKE 'garde:%'"],
+        'gia_values' => ["SELECT 'gia:value' AS ad, sealed AS s FROM gia_values WHERE sealed<>''"],
+    ] as $table => $queries) {
+        if (!db_table_exists($pdo, $table)) { continue; }
+        foreach ($queries as $sql) {
+            $st = $pdo->query($sql);
+            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $out['sealed']++;
+                if (mes_cles_open((string) $r['ad'], (string) $r['s']) === null) { $out['unreadable']++; }
+            }
+            $st->closeCursor();
+        }
+    }
+    return $out;
+}
+
 function mes_cles_hint(string $k): string { return '•••• ' . (strlen($k) > 8 ? substr($k, -4) : ''); }
 
 /* ═════════ lire une clé (pour les autres fichiers PHP) ═════════ */

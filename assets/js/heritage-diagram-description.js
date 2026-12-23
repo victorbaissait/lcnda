@@ -161,7 +161,7 @@
         if (tTag) [tId, tTag] = idOf(tTag, tId); else tTag = `<title id="${tId}">${esc(ttl)}</title>`;
         if (dTag) { // texte du type gardé ; notre phrase ajoutée après, seulement si elle apporte quelque chose
             [dId, dTag] = idOf(dTag, dId);
-            if (phrase && phrase !== old && !old.includes(phrase)) dTag = dTag.replace(/<\/desc>$/, `${old ? ' ' : ''}${esc(phrase)}</desc>`);
+            if (phrase && phrase !== old && !old.includes(phrase)) dTag = dTag.replace(/<\/desc>$/, () => `${old ? ' ' : ''}${esc(phrase)}</desc>`);
         } else dTag = `<desc id="${dId}">${esc(phrase)}</desc>`;
         let h = head.replace(/\sdata-dgd-under="[^"]*"/, '');
         if (!/\srole=/.test(h)) h = h.replace(/^<svg\b/, '<svg role="img"');

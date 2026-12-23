@@ -213,13 +213,15 @@ echo json_encode(['id' => $d['id'], 'fields' => $def['fields'], 'e' => [$e1, $e2
             assert.ok(await p.$('dialog[open] [data-fr-cat="dates"] [data-fr-type="counter"]'), 'ses sortes retournent dans leur catégorie');
             await toastUndo('Catégorie'); await sleep(200);
             assert.ok(await p.$(`dialog[open] [data-fr-cat="${own[0].id}"] [data-fr-type="counter"]`), '↶ Annuler la remet');
-            await p.$eval('dialog[open] [data-fr-reset]', b => b.click()); // (le toast ↶ peut couvrir le bas de la fenêtre) await sleep(200);
+            await p.$eval('dialog[open] [data-fr-reset]', b => b.click()); // (le toast ↶ peut couvrir le bas de la fenêtre)
+            await sleep(200);
             assert.deepStrictEqual((await order()).slice(0, 2), ['text', 'dates'], '↺ rangement d’origine');
             const st = await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-champs-rangement')));
             assert.deepStrictEqual([st.hide, st.hideCats, st.at], [[], [], {}]);
             await toastUndo('Rangement'); await sleep(200);
             assert.deepStrictEqual((await order()).slice(0, 2), ['dates', 'text'], '↶ Annuler le ↺');
-            await p.$eval('dialog[open] [data-fr-reset]', b => b.click()); // (le toast ↶ peut couvrir le bas de la fenêtre) await sleep(200);
+            await p.$eval('dialog[open] [data-fr-reset]', b => b.click()); // (le toast ↶ peut couvrir le bas de la fenêtre)
+            await sleep(200);
             await p.evaluate(() => localStorage.removeItem('genealogie-champs-rangement'));
             await closeDialogs();
         });

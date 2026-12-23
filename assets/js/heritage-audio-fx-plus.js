@@ -390,12 +390,12 @@
     const BWF_DEF = {on: true, originator: 'LCNDA', ref: 'LCNDA', desc: '{titre}', history: '', project: '', ixml: true};
     const bwfSettings = () => { const s = ls(BWF_KEY, {}); return {...BWF_DEF, ...(s && typeof s === 'object' && !Array.isArray(s) ? s : {})}; };
     const ascii = (s, n) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'").replace(/[«»“”]/g, '"').replace(/[^\x20-\x7e]/g, '?').slice(0, n);
-    const xmlEsc = s => String(s ?? '').replace(/[<>&"']/g, c => ({'<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;'}[c]));
+    const xmlEsc = s => String(s ?? '').replace(/[<>&"']/g, c => ({'<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
     let bwfMeta = null; // les étiquettes de l'export en cours (titre, personnes…)
     function bwfChunks(b, tags = null, extra = {}) {
         const st = bwfSettings(), now = new Date(), p2 = n => String(n).padStart(2, '0');
         const title = tags?.title || extra.title || '', people = tags?.artist || '';
-        const desc = String(st.desc || '{titre}').replace(/\{titre\}/g, title || i18n('Son')).replace(/\{personnes\}/g, people).replace(/\{date\}/g, `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}`);
+        const desc = String(st.desc || '{titre}').replace(/\{titre\}/g, () => title || i18n('Son')).replace(/\{personnes\}/g, () => people).replace(/\{date\}/g, `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}`);
         const refId = `${ascii(st.ref || 'LCNDA', 12)}-${now.getFullYear()}${p2(now.getMonth() + 1)}${p2(now.getDate())}${p2(now.getHours())}${p2(now.getMinutes())}${p2(now.getSeconds())}`;
         const hist = `A=PCM,F=${b.sampleRate},W=16,M=${b.numberOfChannels === 1 ? 'mono' : 'stereo'},T=LCNDA${st.history ? ';' + ascii(st.history, 200) : ''}\r\n`;
         const fixed = 602, bext = new Uint8Array(fixed + hist.length + (hist.length % 2)), dv = new DataView(bext.buffer);

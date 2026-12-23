@@ -37,6 +37,7 @@ function ouc_oa_schema(PDO $pdo): void
 {
     static $done = false;
     if ($done) { return; }
+    if (db_read_request_shadow($pdo, ['ouc_oa_cache', 'ouc_oa_marks', 'ouc_oa_searches', 'ouc_oa_adds'], __FUNCTION__)) { return; } // 🔒 une lecture (GET) ne crée rien : tables temporaires vides
     $pdo->exec("CREATE TABLE IF NOT EXISTS ouc_oa_cache (qkey TEXT PRIMARY KEY, body TEXT NOT NULL, fetched_at INTEGER NOT NULL)");
     $pdo->exec("CREATE TABLE IF NOT EXISTS ouc_oa_marks (person_id INTEGER NOT NULL, rec_key TEXT NOT NULL, verdict TEXT NOT NULL DEFAULT 'no', batch TEXT NOT NULL DEFAULT '',
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(person_id, rec_key))");
@@ -107,10 +108,10 @@ function ouc_oa_cached(PDO $pdo, string $method, array $q, bool $fresh = false):
     ksort($q);
     $key = $method . '?' . http_build_query($q);
     if (!$fresh) {
-        $s = $pdo->prepare('SELECT body, fetched_at FROM ouc_oa_cache WHERE qkey=?'); $s->execute([$key]); $r = $s->fetch(PDO::FETCH_ASSOC);
+        $s = $pdo->prepare('SELECT body, fetched_at FROM ouc_oa_cache WHERE qkey=?'); $s->execute([$key]); $r = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
         if ($r && (int) $r['fetched_at'] > time() - OUC_OA_TTL) { $j = json_decode((string) $r['body'], true); if (is_array($j)) { return [$j, true, (int) $r['fetched_at']]; } }
     }
-    $j = ouc_oa_fetch($method, $q);
+    $j = db_wait_unlocked($pdo, static fn() => ouc_oa_fetch($method, $q));
     $pdo->prepare('INSERT INTO ouc_oa_cache(qkey, body, fetched_at) VALUES(?,?,?) ON CONFLICT(qkey) DO UPDATE SET body=excluded.body, fetched_at=excluded.fetched_at')
         ->execute([$key, json_encode($j, JSON_UNESCAPED_UNICODE), time()]);
     // le cache ne grossit pas sans fin : les réponses de plus de 30 jours partent

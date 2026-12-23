@@ -157,13 +157,11 @@ function anim_people(PDO $pdo): array
         }
     }
     foreach ($people as $p) { if ($p['bp']) { $placeIds[$p['bp']] = true; } if ($p['dp']) { $placeIds[$p['dp']] = true; } }
-    // les parents : le premier foyer où la personne est un enfant (biologique d'abord)
-    foreach ($pdo->query("SELECT fc.child_id, f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id ORDER BY (fc.relation_to_partner1='biological') DESC, fc.id") as $r) {
-        $c = (int) $r['child_id']; if (!isset($people[$c]) || $people[$c]['fa'] !== null || $people[$c]['mo'] !== null) { continue; }
-        foreach ([(int) $r['partner1_id'], (int) $r['partner2_id']] as $par) {
-            if (!$par || !isset($people[$par])) { continue; }
-            if ($people[$par]['g'] === 'f') { $people[$c]['mo'] = $par; } else { $people[$c]['fa'] = $people[$c]['fa'] ?? $par; }
-        }
+    // les parents : le même père et la même mère que partout (lib/filiation.php)
+    require_once __DIR__ . '/filiation.php';
+    foreach (filiation_parents($pdo) as $c => [$fa, $mo]) {
+        if (!isset($people[$c])) { continue; }
+        if (isset($people[$fa])) { $people[$c]['fa'] = $fa; } if (isset($people[$mo])) { $people[$c]['mo'] = $mo; }
     }
     $places = [];
     if ($placeIds) {

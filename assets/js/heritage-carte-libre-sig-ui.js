@@ -44,7 +44,7 @@
         if (okBox(bbox)) s.view.bbox = bbox;
         tool.set(s); if (add[0]) tool.select(add[add.length - 1].id);
         const text = label || T('{n} calque(s) ajouté(s)', {n: add.length});
-        if (A().undoToast) A().undoToast(text, {undo: () => { const c = tool.el.querySelector('[data-cl-cmd="undo"]'); if (c && !c.disabled) c.click(); }}); else toast(text);
+        tool.undoable(text);
     }
 
     /* ═════════════ les lieux de l'app (communes, départements, pays) : sans rien demander à Internet ═════════════ */
@@ -276,7 +276,7 @@
                 if (!more.length) throw new Error(T('Ces contours sont déjà dans ce calque.'));
                 tgt.data.features.push(...more); tool.set(s); tool.select(tgt.id);
                 const text = T('{n} contour(s) ajouté(s) à « {c} »', {n: more.length, c: tgt.name});
-                if (A().undoToast) A().undoToast(text, {undo: () => { const c = tool.el.querySelector('[data-cl-cmd="undo"]'); if (c && !c.disabled) c.click(); }}); else toast(text);
+                tool.undoable(text);
                 return true;
             }
             const name = f.how === 'view' ? T('{sorte} du cadre', {sorte: T(CONTOUR_KINDS[kind][1])}) : f.how === 'around' ? T('{sorte} autour de {ville} ({n})', {sorte: T(CONTOUR_KINDS[kind][1]), ville: start.name, n: feats.length}) : (feats.length === 1 ? T('Contour : {n}', {n: feats[0].properties.name}) : T('{sorte} choisies ({n})', {sorte: T(CONTOUR_KINDS[kind][1]), n: feats.length}));

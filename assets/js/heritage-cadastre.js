@@ -10,6 +10,7 @@
  *    dans le plan des adresses (ext.cadastre.tilesHtml) et dans la liste des fonds (« ign_parcels », app.js) ;
  *  - les blocs « 🗺 Parcelles » d'une maison (ext.housePaneExtras), d'un village ([data-cad-host]) et « 🗺 Propriétaire de… »
  *    sur la fiche d'une personne (ext.personBlocks.parcels).
+ *  - le bloc de la fiche d'une personne (cartes, couleurs, réglages) : heritage-cadastre-bloc.js, heritage-cadastre-bloc-reglages.js.
  *  - relier une parcelle à une personne (bulle de la Carte, fiche) : heritage-cadastre-relier.js (ext.cadastreRelier).
  *  Invités et consultation : ni tuiles, ni recherche, ni bouton qui ajoute (aucune connexion à Internet).
  * API : ext.cadastre = {open(id, {dialog}), edit(row, prefill), showOnMap(parcel), tilesHtml(left, top, w, h, z), miniMap(el, o), reload()}.
@@ -77,6 +78,11 @@
     /** les tuiles transparentes des parcelles (IGN, Géoplateforme, sans clé) au-dessus d'un fond ; au-delà du zoom 19, les tuiles du 19 agrandies */
     function cadTileUrl(z, x, y) {
         return `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=CADASTRALPARCELS.PARCELLAIRE_EXPRESS&STYLE=PCI%20vecteur&TILEMATRIXSET=PM&TILEMATRIX=${z}&TILECOL=${x}&TILEROW=${y}&FORMAT=image/png`;
+    }
+    /** les mêmes tuiles pour un cadre dessiné en <svg> (heritage-cadastre-bloc.js) : fr = {k, x0, y0, W, H}, monde de 256 → [{src, x, y, s}] */
+    function cadTiles(fr) {
+        const z = Math.min(CAD_MAXZ, Math.round(Math.log2(fr.k) + .25)); if (GUEST() || z < CAD_MINZ || navigator.onLine === false) return [];
+        return ext.cadastreBloc.tilesFor(fr, z).map(t => ({src: cadTileUrl(t.z, t.x, t.y), x: t.px, y: t.py, s: t.s}));
     }
     function tilesHtml(left, top, w, h, z) {
         if (GUEST() || z < CAD_MINZ || (typeof navigator !== 'undefined' && navigator.onLine === false)) return '';
@@ -646,8 +652,8 @@
     });
 
     /* ═════════ Les blocs : maison, village (lieu), personne ═════════ */
-    function blockRows(items, {mine = true} = {}) {
-        return UI().rowsHtml(items.map(it => ({thumb: '<span class="ui-card-ico" aria-hidden="true">▦</span>', name: `${it.title}${it.commune ? ' · ' + it.commune : ''}`, open: `data-cad-bopen="${it.id}"`,
+    function blockRows(items, {mine = true, thumb = null} = {}) {
+        return UI().rowsHtml(items.map(it => ({thumb: thumb ? thumb(it) : '<span class="ui-card-ico" aria-hidden="true">▦</span>', name: `${it.title}${it.commune ? ' · ' + it.commune : ''}`, open: `data-cad-bopen="${it.id}"`,
             lines: [mine && it.mine ? [it.mine.role, datesText(it.mine)].filter(Boolean).join(', ') : '', [it.lieu_dit, surfaceText(it.surface_m2), it.nature].filter(Boolean).join(' · '),
                 !mine && it.people.length ? it.people.slice(0, 3).map(x => x.name).join(', ') : ''].filter(Boolean)})));
     }
@@ -688,12 +694,12 @@
     ext.personBlocks.parcels = (index, detail) => {
         const list = detail.heritage?.parcels || [], pid = Number(detail.person?.id) || 0; if (!pid) return '';
         if (!list.length) return REL()?.emptyLine(detail) || ''; // « 🗺 Aucune parcelle · ＋ Ajouter une parcelle » (option, éteinte au départ)
-        const allOwner = list.every(it => it.mine?.primary || /propri|usufr|héritier/i.test(it.mine?.role || ''));
-        return A().card(index, allOwner ? '🗺 Propriétaire de…' : '🗺 Parcelles du cadastre', list.length, `<div class="cad-pblock">${blockRows(list)}</div>`, 'span-6', REL()?.addButton(detail) || '');
+        const b = ext.cadastreBloc.html(detail); // les cartes, les couleurs et la liste
+        return A().card(index, b.title, b.count, b.body, 'span-6', REL()?.addButton(detail) || '');
     };
     const addBlock = () => { const Lb = A()?.defaultPersonBlocks; if (!Array.isArray(Lb) || Lb.some(b => b[0] === 'parcels')) return; const i = Lb.findIndex(b => b[0] === 'houses'); Lb.splice(i < 0 ? Lb.length : i + 1, 0, ['parcels', '🗺 Propriétaire de… (cadastre)']); };
     const addList = () => { const app = A(); if (app?.defaultListTypes && !app.defaultListTypes.some(x => x[0] === 'cadastre')) app.defaultListTypes.push(['cadastre', '25a', '🗺 Cadastre']); };
     addBlock(); addList(); document.addEventListener('DOMContentLoaded', () => { addBlock(); addList(); }, {once: true});
 
-    ext.cadastre = {open, edit, showOnMap, tilesHtml, miniMap, reload: () => loadAll(true), surfaceText, shapeSvg, changed, titleOf, ROLES, RO};
+    ext.cadastre = {open, edit, showOnMap, tilesHtml, miniMap, reload: () => loadAll(true), surfaceText, shapeSvg, changed, titleOf, ROLES, RO, ATTR, baseBg, blockRows, cadTiles};
 })();

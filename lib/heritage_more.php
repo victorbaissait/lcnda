@@ -739,6 +739,7 @@ function variant_groups(PDO $pdo, string $field): array
     foreach (variant_sources($field) as $sql) { foreach ($pdo->query($sql) as $r) { $v = trim((string) $r['v']); $counts[$v] = ($counts[$v] ?? 0) + (int) $r['n']; } }
     $byLoose = [];
     foreach ($counts as $v => $n) {
+        $v = (string) $v; // un nom, un lieu ou un métier écrit en chiffres (« 75012 ») : PHP en fait un nombre
         $k = variant_key($v, $field);
         if ($k === '') { continue; }
         // Rapprochement « sonore » (Labourreur → laboureur) seulement pour les métiers et les lieux :
@@ -748,11 +749,12 @@ function variant_groups(PDO $pdo, string $field): array
     // Abréviations (« labour. » → « laboureur ») : rattachées au groupe dont la forme commence pareil
     $groups = $byLoose;
     foreach ($counts as $v => $n) {
+        $v = (string) $v;
         if (!preg_match('/\.$/', $v) || mb_strlen($v) < 4) { continue; }
         $stem = variant_key(rtrim($v, '.'), $field);
         foreach ($groups as $gk => $members) {
             if (isset($members[$v])) { continue; }
-            foreach (array_keys($members) as $m) { if (str_starts_with(variant_key($m, $field), $stem) && variant_key($m, $field) !== $stem) { $groups[$gk][$v] = $n; unset($groups[variant_loose(variant_key($v, $field))][$v]); break 2; } }
+            foreach (array_map('strval', array_keys($members)) as $m) { if (str_starts_with(variant_key($m, $field), $stem) && variant_key($m, $field) !== $stem) { $groups[$gk][$v] = $n; unset($groups[variant_loose(variant_key($v, $field))][$v]); break 2; } }
         }
     }
     $out = [];
@@ -761,12 +763,12 @@ function variant_groups(PDO $pdo, string $field): array
         arsort($members);
         // Forme proposée : la plus fréquente qui n'est ni tout en capitales ni abrégée (sinon remise en casse normale)
         $best = null;
-        foreach ($members as $v => $n) { if (!preg_match('/\.$/', $v) && $v !== mb_strtoupper($v)) { $best = $v; break; } }
+        foreach ($members as $v => $n) { $v = (string) $v; if (!preg_match('/\.$/', $v) && $v !== mb_strtoupper($v)) { $best = $v; break; } }
         if ($best === null) { $best = proper_case((string) array_key_first($members)); }
-        if ($field === 'occupation' && preg_match('/^\p{Lu}/u', $best) && count(array_filter(array_keys($members), static fn($x) => preg_match('/^\p{Ll}/u', $x)))) { $best = mb_strtolower(mb_substr($best, 0, 1)) . mb_substr($best, 1); }
+        if ($field === 'occupation' && preg_match('/^\p{Lu}/u', $best) && count(array_filter(array_keys($members), static fn($x) => preg_match('/^\p{Ll}/u', (string) $x)))) { $best = mb_strtolower(mb_substr($best, 0, 1)) . mb_substr($best, 1); }
         if ($field === 'place') { $best = preg_replace('/^St[ -]/u', 'Saint-', preg_replace('/^Ste[ -]/u', 'Sainte-', $best)); }
         $variants = [];
-        foreach ($members as $v => $n) { $variants[] = ['value' => $v, 'count' => $n]; }
+        foreach ($members as $v => $n) { $variants[] = ['value' => (string) $v, 'count' => $n]; }
         $out[] = ['proposal' => $best, 'variants' => $variants, 'total' => array_sum($members)];
     }
     usort($out, static fn($a, $b) => $b['total'] <=> $a['total']);

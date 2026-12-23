@@ -948,7 +948,7 @@
             const name = nm.slice(0, 80), k = K(), doc = k.parse(this.page().html);
             const head = doc.body.querySelector(':scope > header')?.outerHTML || k.BLOCKS.find(b => b.key === 'header').html({title: this.site.settings.title});
             const foot = [...doc.body.querySelectorAll(':scope > footer')].pop()?.outerHTML || k.BLOCKS.find(b => b.key === 'footer').html({title: this.site.settings.title});
-            const text = k.BLOCKS.find(b => b.key === 'text').html({}).replace('Un titre', esc(name));
+            const text = k.BLOCKS.find(b => b.key === 'text').html({}).replace('Un titre', () => esc(name));
             const mid = bare ? '' : `${text}\n\n`; // bare : sans le texte d'exemple (une page faite pour ce qu'un autre outil envoie)
             const np = {id: newId(), name, slug: this.uniqueSlug(slugOf(name), -1), title: '', desc: '', html: ext === 'php' ? `<?php include 'includes/entete.php'; ?>\n\n${mid}${foot}\n` : `${head}\n\n${mid}${foot}\n`, ext};
             if (md) { np.html = `${head}\n\n${foot}\n`; this.setMd(np, `# ${name}\n\n${i18n('Ton texte ici, en **Markdown** : un titre commence par #, une liste par -, un lien s’écrit [texte](page.html).')}\n`); }

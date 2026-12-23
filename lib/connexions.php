@@ -653,7 +653,7 @@ function cx_fetch_url(array $d): array
         for ($hop = 0; ; $hop++) {
             if ($hop > 5) { throw new RuntimeException('Trop de redirections.'); }
             $resolve = link_safe_resolve($url);
-            if ($resolve === null) { throw new LcndaBadInput('Adresse refusée : seulement une adresse publique en http ou https.'); }
+            if ($resolve === null) { throw new LcndaBadInput(link_refused_text()); }
             $body = ''; $too = false;
             $ch = curl_init($url);
             curl_setopt_array($ch, ($resolve !== '' ? [CURLOPT_RESOLVE => [$resolve]] : []) + [CURLOPT_RETURNTRANSFER => false, CURLOPT_FOLLOWLOCATION => false, CURLOPT_CONNECTTIMEOUT => 15, CURLOPT_TIMEOUT => 60,
@@ -666,6 +666,7 @@ function cx_fetch_url(array $d): array
             if ($too) { throw new LcndaBadInput('Fichier trop gros (plus de 10 Mo).'); }
             if (in_array($code, [301, 302, 303, 307, 308], true) && $loc !== '') { $url = function_exists('link_absolute_url') ? link_absolute_url($url, $loc) : $loc; continue; }
             if ($code < 200 || $code >= 300) { throw new RuntimeException($err !== '' ? 'Pas de connexion : ' . $err : 'Le serveur répond ' . $code . '.'); }
+            if ($err !== '') { throw new RuntimeException('Téléchargement interrompu : réessaie.'); } // « 200 », puis la connexion est tombée : ce n'est pas le fichier entier
             break;
         }
     }

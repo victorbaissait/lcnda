@@ -51,8 +51,20 @@ function vf_iso(mixed $v): string
 function vf_num(mixed $v, float $min, float $max): ?float
 {
     if ($v === null || $v === '') { return null; }
-    $n = is_numeric($v) ? (float) $v : (is_string($v) && is_numeric(str_replace([',', ' '], ['.', ''], $v)) ? (float) str_replace([',', ' '], ['.', ''], $v) : null);
+    if (is_string($v)) { // « 1 200 », « 1.200,50 », « 200 € », « 18 kg » : comme num() de app-carnets-vie-core.js
+        $v = preg_replace('/[\s\x{00A0}\x{202F}\x{2009}\'’]/u', '', $v) ?? ''; $c = strrpos($v, ','); $p = strrpos($v, '.');
+        $v = $c !== false && $p !== false ? ($c > $p ? str_replace(['.', ','], ['', '.'], $v) : str_replace(',', '', $v)) : str_replace(',', '.', $v);
+        $v = preg_match('/^([-+]?(?:\d+(?:\.\d*)?|\.\d+))\D*$/u', $v, $m) ? $m[1] : null;
+    }
+    $n = is_numeric($v) ? (float) $v : null;
     return $n !== null && is_finite($n) && $n >= $min && $n <= $max ? round($n, 2) : null;
+}
+/** un montant tapé : vide = 0 ; ce qui n'est pas un nombre permis est refusé, jamais changé en zéro */
+function vf_amount(mixed $v): float
+{
+    $n = vf_num($v, 0, 10000000);
+    if ($n === null && is_scalar($v) && trim((string) $v) !== '') { throw new RuntimeException('Écris un nombre (par exemple 12 ou 3,5).'); }
+    return $n ?? 0.0;
 }
 function vf_ids(mixed $v, int $max = 50): array { return array_slice(array_values(array_unique(array_filter(array_map('intval', is_array($v) ? $v : [])))), 0, $max); }
 function vf_person_ok(PDO $pdo, int $id): bool { if ($id <= 0) { return false; } $s = $pdo->prepare('SELECT 1 FROM persons WHERE id=?'); $s->execute([$id]); $ok = (bool) $s->fetchColumn(); $s->closeCursor(); return $ok; }
@@ -253,7 +265,7 @@ function vf_clean(PDO $pdo, string $kind, array $d, ?array $old): array
             break;
         case 'fete_budget':
             if ($title === '') { throw new RuntimeException('Dis à quoi sert cette dépense (ex. traiteur).'); }
-            $o = ['planned' => vf_num($in['planned'] ?? null, 0, 10000000) ?? 0, 'spent' => vf_num($in['spent'] ?? null, 0, 10000000) ?? 0, 'who' => $txt('who', 80)];
+            $o = ['planned' => vf_amount($in['planned'] ?? null), 'spent' => vf_amount($in['spent'] ?? null), 'who' => $txt('who', 80)];
             break;
         case 'deuil':
             if (!$pid) { throw new RuntimeException('Choisis la personne disparue.'); }
@@ -371,7 +383,8 @@ function vf_toise_write(PDO $pdo, string $op, array $d): array
         if (!$pid && $child === '') { throw new RuntimeException('Choisis l’enfant (ou écris son prénom).'); }
         $date = vf_iso($d['date'] ?? ''); if ($date === '') { throw new RuntimeException('Donne la date de la mesure.'); }
         $cm = vf_num($d['cm'] ?? null, 20, 250); $kg = vf_num($d['kg'] ?? null, 0.5, 250);
-        if ($cm === null && $kg === null) { throw new RuntimeException('Donne la taille (en cm) ou le poids (en kg).'); }
+        $odd = static fn($x, ?float $n): bool => $n === null && is_scalar($x) && trim((string) $x) !== ''; // « 1,12 » (des mètres), « grande » : on le dit, on ne le perd pas
+        if (($cm === null && $kg === null) || $odd($d['cm'] ?? null, $cm) || $odd($d['kg'] ?? null, $kg)) { throw new RuntimeException('Donne la taille (en cm) ou le poids (en kg).'); }
         $id = safe_int($d['id'] ?? 0);
         if ($id) { $s = $pdo->prepare("SELECT 1 FROM tresor_items WHERE id=? AND kind='height'"); $s->execute([$id]); $ok = $s->fetchColumn(); $s->closeCursor(); if (!$ok) { throw new RuntimeException('Mesure introuvable.'); } }
         $r = tresor_save($pdo, ['id' => $id, 'kind' => 'height', 'person_id' => $pid, 'title' => $child, 'body' => vf_txt($d['note'] ?? '', 80), 'data' => array_filter(['child' => $child, 'date' => $date, 'cm' => $cm, 'kg' => $kg], static fn($v) => $v !== null)]);

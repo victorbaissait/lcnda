@@ -45,11 +45,16 @@ function museum_url(string $relative): string
 /** Le musée de l'utilisateur : créé avec une première salle la première fois qu'on y entre. */
 function museum_own_id(PDO $pdo): int
 {
-    $id = (int) $pdo->query('SELECT id FROM museums WHERE imported=0 ORDER BY id LIMIT 1')->fetchColumn();
-    if ($id) { return $id; }
-    $pdo->prepare('INSERT INTO museums(title, subtitle, intro, settings_json) VALUES(?,?,?,?)')->execute(['Musée de la famille', '', 'Bienvenue dans le musée de notre famille.', json_encode(['guestbook' => true])]);
+    $own = static fn(): int => (int) $pdo->query('SELECT id FROM museums WHERE imported=0 ORDER BY id LIMIT 1')->fetchColumn();
+    if ($id = $own()) { return $id; }
+    // la page demande le musée et la liste des musées en même temps : une seule des deux demandes le crée (avec sa salle, d'un coup)
+    $tx = !$pdo->inTransaction(); if ($tx) { $pdo->beginTransaction(); }
+    $new = $pdo->prepare('INSERT INTO museums(title, subtitle, intro, settings_json) SELECT ?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM museums WHERE imported=0)');
+    $new->execute(['Musée de la famille', '', 'Bienvenue dans le musée de notre famille.', json_encode(['guestbook' => true])]);
+    if (!$new->rowCount()) { if ($tx) { $pdo->commit(); } return $own(); }
     $id = (int) $pdo->lastInsertId();
     $pdo->prepare('INSERT INTO museum_rooms(museum_id, position, name, intro, settings_json) VALUES(?,?,?,?,?)')->execute([$id, 1, 'Les visages de la famille', 'Les portraits de ceux qui nous ont précédés.', json_encode(['size' => 'medium', 'wall' => '#ffffff', 'floor' => 'light'])]);
+    if ($tx) { $pdo->commit(); }
     return $id;
 }
 
@@ -132,10 +137,10 @@ function museum_family_graph(PDO $pdo): array
     static $memo = [];
     $key = spl_object_id($pdo);
     if (isset($memo[$key])) { return $memo[$key]; }
-    $parents = []; $children = [];
-    foreach ($pdo->query('SELECT f.partner1_id AS a, f.partner2_id AS b, c.child_id AS c, COALESCE(pa.gender, \'\') AS ga FROM family_children c JOIN families f ON f.id=c.family_id LEFT JOIN persons pa ON pa.id=f.partner1_id ORDER BY c.family_id, c.position') as $r) {
+    require_once __DIR__ . '/filiation.php';
+    $parents = filiation_parents($pdo); $children = []; // le père d'abord (Sosa pair)
+    foreach ($pdo->query('SELECT f.partner1_id AS a, f.partner2_id AS b, c.child_id AS c FROM family_children c JOIN families f ON f.id=c.family_id ORDER BY c.family_id, c.position') as $r) {
         $c = (int) $r['c']; $a = (int) $r['a']; $b = (int) $r['b'];
-        if (!isset($parents[$c])) { $parents[$c] = $r['ga'] === 'female' ? [$b, $a] : [$a, $b]; } // le père d'abord (Sosa pair)
         foreach ([$a, $b] as $p) { if ($p) { $children[$p][] = $c; } }
     }
     foreach ($children as &$list) { $list = array_values(array_unique($list)); }

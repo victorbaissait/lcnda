@@ -232,7 +232,8 @@ echo 'ok';`);
             const tr0 = await page.$eval('.lc-av-arbre-plan', e => e.style.transform);
             await page.click('.lc-av-arbre .lc-av-boutons button:first-child'); const tr1 = await page.$eval('.lc-av-arbre-plan', e => e.style.transform);
             ok(tr0 !== tr1 && /scale\(1\.25\)/.test(tr1), '🌳 arbre : ＋ zoome ' + tr1);
-            await page.click('.lc-av-arbre .lc-av-boutons button:last-child'); ok(await page.$eval('.lc-av-arbre-plan', e => /scale\(1\)/.test(e.style.transform)), '🌳 arbre : ⟲ recentre'); await page.$eval('.lc-av-arbre', e => e.scrollIntoView({ block: 'start' })); await page.click('.lc-av-arbre .lc-av-dep'); // (le bouton « haut de page », fixe en bas, ne doit pas être sous le doigt) ok(await page.$eval('.lc-av-arbre .lc-av-dep', b => b.getAttribute('aria-expanded') === 'false'), '🌳 arbre : replier une branche');
+            await page.click('.lc-av-arbre .lc-av-boutons button:last-child'); ok(await page.$eval('.lc-av-arbre-plan', e => /scale\(1\)/.test(e.style.transform)), '🌳 arbre : ⟲ recentre'); await page.$eval('.lc-av-arbre', e => e.scrollIntoView({ block: 'start' })); await page.click('.lc-av-arbre .lc-av-dep'); // (le bouton « haut de page », fixe en bas, ne doit pas être sous le doigt)
+            ok(await page.$eval('.lc-av-arbre .lc-av-dep', b => b.getAttribute('aria-expanded') === 'false'), '🌳 arbre : replier une branche');
             await page.click('.lc-av-mode'); ok(await page.evaluate(() => document.documentElement.getAttribute('data-lc-mode') === 'dark'), '🌗 clair / sombre');
             await page.locator('figure.image img').scrollIntoViewIfNeeded(); await page.click('figure.image img');
             ok(await page.$('.lc-lb[role=dialog]') !== null, '🔍 visionneuse ouverte au clic');

@@ -181,7 +181,7 @@
                 await addClip(key, t, S.cursor()); toast(`${title} posée sur la piste « ${t.name} » (et rangée dans les médias).`); }
             catch (e) { toast(e.message, 'error'); }
         }
-        function delSel() { if (!selClip) return; const t = M.tracks.find(x => x.clips.some(c => c.id === selClip)); if (!t) return; const c = t.clips.find(x => x.id === selClip); t.clips = t.clips.filter(x => x !== c); selClip = null; save(i18n('Retirer « {name} »', {name: c.name || i18n('le morceau')})); draw(); A().undoToast?.(i18n('Morceau « {name} » retiré', {name: c.name || i18n('son')}), {undo: () => S.dl._as?.runCmd('undo'), redo: () => S.dl._as?.runCmd('redo')}); }
+        function delSel() { if (!selClip) return; const t = M.tracks.find(x => x.clips.some(c => c.id === selClip)); if (!t) return; const c = t.clips.find(x => x.id === selClip); t.clips = t.clips.filter(x => x !== c); selClip = null; save(i18n('Retirer « {name} »', {name: c.name || i18n('le morceau')})); draw(); S.undoable(i18n('Morceau « {name} » retiré', {name: c.name || i18n('son')})); }
         reload();
         return {draw, reload, mix, tracks: () => M.tracks.filter(t => t.clips.length).map(t => ({id: t.id, name: t.name})), addClip, addRecording, armed: () => M?.tracks.some(t => t.arm), delSel, model: () => M, applyDuck};
     }

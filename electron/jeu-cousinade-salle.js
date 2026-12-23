@@ -122,14 +122,19 @@ class JeuSalle extends EventEmitter {
     get isOn() { return !!this.httpd; }
     get url() { if (!this.address) return ''; return `http://${this.address.family === 6 ? `[${this.address.ip}]` : this.address.ip}:${this.port}`; }
 
-    /** Ouvrir une salle (une autre déjà ouverte est fermée d'abord : nouveau code, joueurs oubliés). */
-    async open({ kind = 'quiz', title = '' } = {}) {
-        if (this.isOn) await this.close('nouvelle');
+    /** Ouvrir une salle (une autre déjà ouverte est fermée d'abord : nouveau code, joueurs oubliés). Une ouverture à la fois (double clic). */
+    async open(o = {}) {
+        while (this._opening) await this._opening.catch(() => {});
+        this._opening = this._open(o);
+        try { return await this._opening; } finally { this._opening = null; }
+    }
+    async _open({ kind = 'quiz', title = '' } = {}) {
+        if (this.isOn) await this._close('nouvelle');
         let address, bind;
         if (this.test) { const ip = normalizeIp(this.test.address.ip); address = { ip, prefix: this.test.address.prefix || 24, family: net.isIPv4(ip) ? 4 : 6 }; bind = this.test.bind || '127.0.0.1'; }
         else { address = pickLanAddress(this.interfaces()); bind = address && address.ip; }
         if (!address || !isPrivateAddress(address.ip)) return { ok: false, error: 'noprivate' };
-        const server = http.createServer((req, res) => this._handle(req, res));
+        const server = http.createServer((req, res) => this._handle(req, res).catch(() => { if (res.headersSent) res.destroy(); else this._send(res, 400, { error: 'body' }); })); // un corps bizarre reçoit une réponse
         server.requestTimeout = 15000; server.headersTimeout = 10000; server.keepAliveTimeout = 5000; server.maxConnections = 128;
         server.on('connection', (socket) => { if (!this._peerOk(this._peer(socket))) socket.destroy(); });
         server.on('clientError', (_e, socket) => { try { socket.destroy(); } catch { /* ignore */ } });
@@ -150,6 +155,10 @@ class JeuSalle extends EventEmitter {
 
     /** @param {string} reason 'main' | 'fin' | 'ecran' (l'écran ne demande plus) | 'duree' | 'inactive' | 'veille' | 'reseau' | 'essais' | 'quit' | 'nouvelle' */
     async close(reason = 'main') {
+        if (this._opening) await this._opening.catch(() => {}); // fermée pendant qu'elle s'ouvre : elle ne reste pas ouverte
+        return this._close(reason);
+    }
+    async _close(reason) {
         clearInterval(this._timer); this._timer = null;
         const server = this.httpd; this.httpd = null;
         this._reset(); this.closedReason = reason;

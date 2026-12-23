@@ -28,8 +28,8 @@ const SO = require('../assets/js/app-sources-ouvertes-core.js');
 const appRoot = path.resolve(__dirname, '..');
 const GATE = 'porte-essai-inattendues-2b';
 let failed = 0, passed = 0;
-const ONLY = process.env.I2B_ONLY || ''; // pour déboguer une seule épreuve (par défaut : toutes)
-const t = async (name, fn) => { if (ONLY && !name.includes(ONLY)) return; try { await fn(); passed++; console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n ', e && e.stack || e); } };
+const ONLY = (process.env.I2B_ONLY || '').split('|').filter(Boolean); let inBrowser = false; // pour déboguer quelques épreuves du navigateur (I2B_ONLY=« a|b ») ; par défaut : toutes
+const t = async (name, fn) => { if (ONLY.length && inBrowser && !ONLY.some(o => name.includes(o))) return; try { await fn(); passed++; console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n ', e && e.stack || e); } };
 const finish = () => { console.log(`\n${passed} réussi(s), ${failed} échec(s)`); if (failed) process.exit(1); console.log('Tout est bon.'); process.exit(0); };
 
 /* ───────── des airs fabriqués ici : [midi|null, secondes] ───────── */
@@ -245,6 +245,7 @@ echo 'ok';`);
         if (!process.env.I2B_SKIP_BROWSER) try { ({chromium} = require('/opt/node22/lib/node_modules/playwright')); } catch (_) { try { ({chromium} = require('playwright')); } catch (__) { /* sauté */ } }
         if (!chromium) console.log('— Playwright absent : partie navigateur sautée');
         else browserDone = (async () => {
+            inBrowser = true;
             const browser = await chromium.launch({args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required']});
             const errors = [];
             const noScroll = async (p, what) => { const o = await p.evaluate(() => ({sw: document.documentElement.scrollWidth, iw: innerWidth})); assert.ok(o.sw <= o.iw + 1, `défilement de côté (${what}) : ${o.sw} > ${o.iw}`); };

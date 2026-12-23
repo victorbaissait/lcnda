@@ -10,7 +10,11 @@
  */
 (function (root) {
     'use strict';
-    const num = v => { const f = typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(/\s/g, '').replace(',', '.')); return Number.isFinite(f) ? f : 0; };
+    /** « 1 234,50 », « 1.234,50 », « 1,234.50 » → « 1234.50 » : avec un point et une virgule, le dernier est celui des décimales */
+    const plain = v => { const s = String(v ?? '').replace(/[\s'’]/g, '').replace(/^[−–]/, '-'), c = s.lastIndexOf(','), d = s.lastIndexOf('.'); return c >= 0 && d >= 0 ? (c > d ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '')) : s.replace(',', '.'); };
+    const num = v => { const f = typeof v === 'number' ? v : parseFloat(plain(v)); return Number.isFinite(f) ? f : 0; };
+    /** un nombre, avec ou sans unité derrière (« 50 € », « 3,5 kg ») ; « environ 50 », « 1/2 » n'en sont pas */
+    const isNum = v => /^[-+]?(\d+(\.\d*)?|\.\d+)\D*$/.test(plain(v));
     const cents = v => Math.round(num(v) * 100);
     const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const okIso = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''));
@@ -164,7 +168,7 @@
     /** un texte cherché dans une fiche (titre et valeurs), sans accents ni majuscules */
     function matches(item, q) { const n = fold(q).trim(); if (!n) return true; const d = {...(item.data || {})}; delete d.track; delete d._p; delete d._pl; delete d._h; return fold(`${item.title || ''} ${JSON.stringify(d)}`).includes(n); }
 
-    const api = {num, cents, iso, okIso, days, addDays, addMonths, fold, balances, transfers, km, gpx, gpxPlain, profile, trackStats, thinPts, nextDue, yearAgo, overlaps,
+    const api = {num, isNum, cents, iso, okIso, days, addDays, addMonths, fold, balances, transfers, km, gpx, gpxPlain, profile, trackStats, thinPts, nextDue, yearAgo, overlaps,
         countdown, consumption, scoresOf, winner, champions, timeVal, bests, woodStock, byMonth, rainMonths, loanState, waterDue, matches};
     root.LCNDA_CARNETS_CORE = api;
     if (typeof module === 'object' && module.exports) module.exports = api;

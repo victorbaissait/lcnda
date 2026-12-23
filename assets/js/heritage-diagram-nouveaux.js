@@ -20,7 +20,7 @@
     const pal = spec => R.PALETTES?.[spec.o?.palette] || R.PALETTES?.vive || ['#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f', '#edc948', '#b07aa1', '#ff9da7', '#9c755f', '#bab0ac'];
     const pick = (spec, i, c) => color(c, pal(spec)[((i % pal(spec).length) + pal(spec).length) % pal(spec).length]);
     const textW = (s, fs) => [...String(s ?? '')].reduce((w, ch) => w + (/[ilI.,:;'!|]/.test(ch) ? .28 : /[mwMW@]/.test(ch) ? .85 : /[A-Z]/.test(ch) ? .66 : /\s/.test(ch) ? .3 : .55), 0) * fs;
-    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
+    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; const n = Math.max(2, Math.ceil(max / fs / .27) + 2); if (s.length > n) s = s.slice(0, n); while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
     const T = (x, y, s, {size = 12, anchor = 'start', weight = 400, fill = 'currentColor', baseline = 'middle', op = 0} = {}) =>
         `<text x="${r2(x)}" y="${r2(y)}" font-size="${r2(size)}" text-anchor="${anchor}" dominant-baseline="${baseline}" font-weight="${weight}" fill="${esc(fill)}"${op ? ` fill-opacity="${op}"` : ''}>${esc(s)}</text>`;
     const tip = s => `<title>${esc(s)}</title>`;
@@ -95,7 +95,7 @@
             return `<text x="${r2(x)}" y="${r2(y)}" font-size="${r2(size)}" text-anchor="middle" dominant-baseline="middle" font-weight="600" fill="${contrast(f)}" transform="rotate(${r2(rot)} ${r2(x)} ${r2(y)})">${esc(t)}</text>`; };
         let svg = '';
         const AX = ext.animeConstruit, av = AX?.av(o) ?? null, kr = rA => (av === null ? 1 : AX.prog(av, Math.round((rA - r0) / ring), G)); if (av !== null) AX.sayGen(av, G + 1); // 🎬 un anneau de plus en haut et en bas
-        const part = (a0, a1, rA, rB, r, f, dashed) => (av === null ? part1(a0, a1, rA, rB, r, f, dashed) : AX.pop(kr(rA), cx, cy, part1(a0, a1, rA, rB, r, f, dashed)));
+        const part = (a0, a1, rA, rB, r, f, dashed) => (av === null ? part1(a0, a1, rA, rB, r, f, dashed) : (rings.push([rA, AX.ringOut(kr(rA), cx, cy, rA, rB, part1(a0, a1, rA, rB, r, f, dashed))]), '')), rings = [];
         const part1 = (a0, a1, rA, rB, r, f, dashed) => `<g>${r ? tip(`${r.name}${r.dates ? ' · ' + r.dates : ''}${r.value ? ' · ' + r.value : ''}${r.note ? ' — ' + r.note : ''}`) : tip(i18n('Ancêtre à trouver'))}<path d="${arc(cx, cy, rA, rB, a0, a1)}" fill="${f}" stroke="#ffffff" stroke-width="1"${dashed ? ' fill-opacity=".25" stroke-dasharray="3 2"' : ''}/>${r ? label(a0, a1, rA, rB, r, f) : ''}</g>`;
         // en haut : de π (à gauche, côté paternel) à 2π (à droite, côté maternel)
         for (let g = 1; g <= G1; g++) { const n = 2 ** g, rA = r0 + (g - 1) * ring, rB = rA + ring - 1;
@@ -106,7 +106,7 @@
         const placeKids = (p, a0, a1, g, branch) => { const ks = kids.get(p) || []; if (!ks.length || g > G2) return; const tot = ks.reduce((a, k) => a + (o.fanSize === 'equal' ? 1 : weight(k)), 0); let a = a0;
             ks.forEach((k, i) => { const w = (a1 - a0) * (o.fanSize === 'equal' ? 1 : weight(k)) / tot, b = g === 1 ? i : branch, rA = r0 + (g - 1) * ring;
                 svg += part(Math.PI - (a + w), Math.PI - a, rA, rA + ring - 1, k, fill(k, 'down', g, b)); placeKids(k, a, a + w, g + 1, b); a += w; }); };
-        placeKids(me, 0, Math.PI, 1, 0);
+        placeKids(me, 0, Math.PI, 1, 0); if (av !== null) svg += rings.sort((a, b) => b[0] - a[0]).map(x => x[1]).join(''); // l'anneau qui pousse sort de derrière les autres
         svg += `<g>${tip(`${me.name}${me.dates ? ' · ' + me.dates : ''}`)}<circle cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(r0 - 1)}" fill="${cMid}"/>${T(cx, cy - (me.dates ? fs * .45 : 0), cut(me.name, r0 * 1.8, fs * .9), {size: fs * .9, anchor: 'middle', weight: 800, fill: contrast(cMid)})}${me.dates ? T(cx, cy + fs * .6, cut(me.dates, r0 * 1.7, fs * .7), {size: fs * .7, anchor: 'middle', fill: contrast(cMid), op: .85}) : ''}</g>`;
         const legend = by === 'value' ? (vals.length ? [{label: fmt(vlo), color: lowC}, {label: fmt(vhi), color: highC}] : []) : by === 'gen' ? [{label: 'Ascendants', color: cUp}, {label: 'La personne', color: cMid}, {label: 'Descendants', color: cDown}]
             : [{label: 'Côté paternel', color: cUp}, {label: 'Côté maternel', color: cMat}, {label: 'La personne', color: cMid}];

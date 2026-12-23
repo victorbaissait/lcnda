@@ -665,7 +665,7 @@
         const commit = (label = '') => { hist = hist.slice(0, hi + 1); hist.push(snapshot()); if (hist.length > 150) hist.shift(); hi = hist.length - 1; dirty = false; markDirty(); status(label ? `✓ ${label}` : ''); render(); };
         const restore = i => { if (i < 0 || i >= hist.length) return; hi = i; doc = cleanDoc(unsnap(hist[hi])); sel = sel.filter(id => byId(id)); nodeSel = null; dirty = false; markDirty(); render(); };
         // H7 : une suppression faite sans question ; « ↶ Annuler » dans le message en bas à gauche (tant que rien d'autre n'a changé depuis)
-        const undoable = message => { const at = hi; A().undoToast?.(message, {undo: () => { if (!dlg.isConnected) throw new Error('le dessin est fermé'); if (hi !== at) throw new Error('d’autres changements ont suivi : utilise ↶ dans la barre de l’outil'); restore(at - 1); }, redo: () => { if (dlg.isConnected && hi === at - 1) restore(at); }}); };
+        const undoable = message => { const at = hist[hi]; A().undoToast?.(message, {undo: () => { if (!dlg.isConnected) throw new Error('le dessin est fermé'); if (hist[hi] !== at) throw new Error('d’autres changements ont suivi : utilise ↶ dans la barre de l’outil'); restore(hi - 1); }, redo: () => { if (dlg.isConnected && hist[hi + 1] === at) restore(hi + 1); }}); }; // l'étape elle-même, pas son numéro (⌘Z puis un autre geste redonne le même numéro)
         /* vue */
         const applyView = () => { world.setAttribute('transform', `translate(${n2(panX)} ${n2(panY)}) scale(${zoom})`); sbar?.sync(); drawPages(); drawUi(); drawGrid(); };
         const fit = () => { const r = stage.getBoundingClientRect(); zoom = clamp(Math.min((r.width - 60) / doc.w, (r.height - 60) / doc.h), 0.02, 40); panX = (r.width - doc.w * zoom) / 2; panY = (r.height - doc.h * zoom) / 2; applyView(); };
@@ -1746,7 +1746,7 @@
             if (saving) return saving;
             saving = (async () => {
                 name = $('[data-vx-name]').value.trim() || 'Mon dessin'; saved('saving');
-                try { const first = !docId, r = await post('save_vector_doc', {id: docId, name, doc, thumb: await thumb()}); docId = Number(r.result?.id || docId); dirty = false; saved('saved'); if (first) note('Rangé dans Listes → Outils de modification'); ctx.onSaved?.(docId); }
+                try { const first = !docId, img = await thumb(), at = hist[hi], r = await post('save_vector_doc', {id: docId, name, doc, thumb: img}); docId = Number(r.result?.id || docId); dirty = hist[hi] !== at; saved(dirty ? 'dirty' : 'saved'); if (first) note('Rangé dans Listes → Outils de modification'); ctx.onSaved?.(docId); }
                 catch (e) { saved('error'); toast(e.message, 'error'); }
             })().finally(() => { saving = null; });
             return saving;

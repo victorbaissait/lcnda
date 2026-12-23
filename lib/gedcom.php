@@ -68,9 +68,15 @@ const GEDCOM_VENDOR_EVENT_TAGS = ['_MILT', '_MDCL', '_DCAUSE', '_DEG', '_ELEC', 
 
 require_once __DIR__ . '/gedcom_rapport.php'; // 🔎 rapports : ce qui est perdu, ce qui s'est bien passé (export et import)
 
+/** Un texte sans caractère de contrôle (copié d'un PDF, d'un vieux logiciel…) : la norme GEDCOM les interdit, l'import les retire aussi */
+function gedcom_printable(string $value): string
+{
+    return preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+/', '', $value) ?? $value;
+}
+
 function gedcom_value(mixed $value): string
 {
-    return trim(preg_replace('/\s+/u', ' ', str_replace(["\r", "\n"], ' ', (string) $value)) ?? '');
+    return trim(preg_replace('/\s+/u', ' ', str_replace(["\r", "\n"], ' ', gedcom_printable((string) $value))) ?? '');
 }
 
 function gedcom_fold(string $value): string
@@ -267,7 +273,9 @@ function gedcom_vendor_date(string $v): string
     if (preg_match('/^(?:bet|btw|between|entre)\.?\s+(.+?)\s+(?:and|&|-|et)\s+(.+)$/iu', $v, $m)) { $v = 'BET ' . $m[1] . ' AND ' . $m[2]; }
     if (preg_match('/^(\d{3,4})\s*[-–]\s*(\d{3,4})$/u', $v, $m)) { $v = 'BET ' . $m[1] . ' AND ' . $m[2]; }
     // ISO « 1850-03-12 » / « 1850-03 », « Mar 12, 1850 » (forme américaine) → « 12 MAR 1850 »
-    $v = preg_replace_callback('/(?<![\d\/])(\d{4})-(\d{2})(?:-(\d{2}))?(?![\d\/])/', static fn($m) => ((isset($m[3]) && (int) $m[3] > 0) ? (int) $m[3] . ' ' : '') . (((int) $m[2] >= 1 && (int) $m[2] <= 12) ? GEDCOM_MONTHS[(int) $m[2] - 1] . ' ' : '') . $m[1], $v) ?? $v;
+    // (mois 13, jour 45, jour sans mois : la date est laissée telle qu'elle est écrite)
+    $v = preg_replace_callback('/(?<![\d\/])(\d{4})-(\d{2})(?:-(\d{2}))?(?![\d\/])/', static fn($m) => (int) $m[2] > 12 || (int) ($m[3] ?? 0) > 31 || ((int) $m[2] === 0 && (int) ($m[3] ?? 0) > 0) ? $m[0]
+        : ((isset($m[3]) && (int) $m[3] > 0) ? (int) $m[3] . ' ' : '') . ((int) $m[2] >= 1 ? GEDCOM_MONTHS[(int) $m[2] - 1] . ' ' : '') . $m[1], $v) ?? $v;
     $v = preg_replace_callback('/\b([A-Za-z]{3,9})\.?\s+(\d{1,2}),\s*(\d{3,4})\b/', static fn($m) => ($mo = gedcom_month_number($m[1])) ? $m[2] . ' ' . GEDCOM_MONTHS[$mo - 1] . ' ' . $m[3] : $m[0], $v) ?? $v;
     // mois écrits en entier ou avec un point (« 12 March 1850 », « 12 Mar. 1850 ») → « 12 MAR 1850 »
     $v = preg_replace_callback('/\b(\p{L}{3,9})\.?(?=\s+\d)/u', static fn($m) => ($mo = gedcom_month_number($m[1])) ? GEDCOM_MONTHS[$mo - 1] : $m[0], $v) ?? $v;
@@ -402,6 +410,7 @@ function gedcom_import_place_id(PDO $pdo, array &$cache, stdClass $placNode, arr
     if ($map = gedimport_child($placNode, 'MAP')) {
         $lat = gedcom_coordinate(($n = gedimport_child($map, 'LATI')) ? $n->value : null);
         $lon = gedcom_coordinate(($n = gedimport_child($map, 'LONG')) ? $n->value : null);
+        if (abs($lat ?? 0) > 90 || abs($lon ?? 0) > 180) { $lat = $lon = null; } // hors du globe : le lieu est gardé, sans ces coordonnées
     }
     $key = gedcom_fold(implode('|', [$p['name'], $p['county'], $p['state'], $p['country'], $p['subdivision']]));
     if (!isset($cache[$key])) {
@@ -517,7 +526,7 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
     // Texte sur plusieurs lignes (CONT) ; en 5.5.1, lignes coupées à 200 caractères (CONC), sans perdre d'espace.
     $text = static function (int $level, string $tag, string $value) use ($out, $version, $geneanet): void {
         if ($geneanet && $tag[0] === '_') { return; }
-        $rows = explode("\n", str_replace(["\r\n", "\r"], "\n", trim($value)));
+        $rows = explode("\n", str_replace(["\r\n", "\r"], "\n", trim(gedcom_printable($value))));
         foreach ($rows as $i => $row) {
             $chunks = $version === '7' || $row === '' ? [$row] : gedcom_conc_chunks($row, 200);
             foreach ($chunks as $j => $chunk) {
@@ -663,8 +672,6 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
     if ($includeSources) {
         foreach ($pdo->query('SELECT * FROM sources ORDER BY id') as $s) {
             $sources[(int) $s['id']] = $s;
-            $agency = trim((string) ($s['agency'] ?? ''));
-            if ($agency !== '' && !isset($repos[gedcom_fold($agency)])) { $repos[gedcom_fold($agency)] = ['id' => count($repos) + 1, 'name' => $agency]; }
         }
         foreach ($pdo->query('SELECT * FROM source_links WHERE source_record_id IS NOT NULL ORDER BY id') as $l) {
             if (!isset($sources[(int) $l['source_record_id']]) || $secret((string) $l['entity_type'], (int) $l['entity_id'])) { continue; }
@@ -677,6 +684,10 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
             $linkedElsewhere = $pdo->query("SELECT DISTINCT source_record_id FROM source_links WHERE source_record_id IS NOT NULL")->fetchAll(PDO::FETCH_COLUMN);
             $allCited = array_fill_keys(array_map('intval', $linkedElsewhere), true);
             foreach (array_keys($sources) as $sid) { if (isset($allCited[$sid]) && !isset($cited[$sid])) { unset($sources[$sid]); } }
+        }
+        foreach ($sources as $s) { // les dépôts des sources gardées
+            $agency = trim((string) ($s['agency'] ?? ''));
+            if ($agency !== '' && !isset($repos[gedcom_fold($agency)])) { $repos[gedcom_fold($agency)] = ['id' => count($repos) + 1, 'name' => $agency]; }
         }
     }
     $mediaByTarget = []; $media = [];
@@ -1241,7 +1252,8 @@ function gedcom_event_type_id(PDO $pdo, array &$cache, string $scope, string $ta
 function gedcom_detect_encoding(string $text): string
 {
     if (str_starts_with($text, "\xFF\xFE") || str_starts_with($text, "\xFE\xFF") || (strlen($text) > 3 && ($text[0] === "\0" || $text[1] === "\0"))) { return 'UTF-16'; }
-    if (str_starts_with($text, "\xEF\xBB\xBF") || mb_check_encoding($text, 'UTF-8')) { return 'UTF-8'; }
+    if (mb_check_encoding($text, 'UTF-8')) { return 'UTF-8'; }
+    if (gedcom_utf8_repair($text, $broken) !== null) { return $broken ? GEDCOM_UTF8_DAMAGED : 'UTF-8'; }
     $char = preg_match('/(?:^|\r)1 CHAR ([^\r\n]+)/m', $text, $m) ? strtoupper(trim($m[1])) : ''; // aussi les fichiers Mac aux lignes finies par « \r » (Reunion)
     if ($char === 'ANSEL') { return gedcom_ansel_mismatch($text) ? GEDCOM_ANSEL_LATIN1 : 'ANSEL'; }
     if (in_array($char, ['IBMPC', 'MSDOS', 'IBM PC', 'CP850', 'DOS'], true)) { return 'MS-DOS (CP850)'; }
@@ -1257,11 +1269,48 @@ function gedcom_text_to_utf8(string $text): string
     }
     $text = preg_replace('/^\xEF\xBB\xBF/', '', $text) ?? $text;
     if (mb_check_encoding($text, 'UTF-8')) { return $text; }
+    if (($fixed = gedcom_utf8_repair($text)) !== null) { return $fixed; }
     $char = preg_match('/(?:^|\r)1 CHAR ([^\r\n]+)/m', $text, $m) ? strtoupper(trim($m[1])) : ''; // aussi les fichiers Mac aux lignes finies par « \r » (Reunion)
     if ($char === 'ANSEL' && !gedcom_ansel_mismatch($text)) { return gedcom_ansel_to_utf8($text); }
     if (in_array($char, ['IBMPC', 'MSDOS', 'IBM PC', 'CP850', 'DOS'], true)) { $out = @mb_convert_encoding($text, 'UTF-8', 'CP850'); if (is_string($out)) { return $out; } }
     if (in_array($char, ['MACINTOSH', 'MAC', 'MACROMAN'], true) && function_exists('iconv')) { $out = @iconv('MACINTOSH', 'UTF-8//TRANSLIT', $text); if (is_string($out) && $out !== '') { return $out; } }
     return (string) @mb_convert_encoding($text, 'UTF-8', 'Windows-1252');
+}
+
+/** Un fichier en UTF-8 dont quelques caractères sont abîmés (fichier coupé, octet perdu) : l'encodage dit par l'analyse, et l'avertissement */
+const GEDCOM_UTF8_DAMAGED = 'UTF-8 (avec des caractères abîmés)';
+const GEDCOM_UTF8_DAMAGED_WARNING = 'Quelques caractères du fichier sont abîmés (fichier coupé, ou mal écrit par le logiciel d’origine) : ils ont été relus au mieux, tout le reste du texte est intact.';
+
+/**
+ * Un texte en UTF-8 où quelques octets ne vont pas (fichier coupé au milieu d'un « é », lettre coupée en deux par une ligne CONC,
+ * mot collé dans un autre encodage) : ces octets-là sont réparés, les autres accents gardés — sinon tout le fichier serait relu en
+ * Windows-1252 (« RenÃ© »). Rend null si le texte n'est pas de l'UTF-8 (plus d'octets faux que de lettres accentuées justes).
+ * $broken : le nombre d'octets faux qui restaient après les lettres recollées.
+ */
+function gedcom_utf8_repair(string $text, ?int &$broken = null): ?string
+{
+    $broken = 0; $good = 0;
+    $utf8 = preg_match('/^\xEF\xBB\xBF|(?:^|[\r\n])1 CHAR UTF-?8/', substr($text, 0, 20000)) === 1;
+    // lettre coupée par une ligne CONC : ses derniers octets, passés à la ligne suivante, sont ramenés
+    $text = preg_replace('/([\xC2-\xDF]|[\xE0-\xEF][\x80-\xBF]?|[\xF0-\xF4][\x80-\xBF]{0,2})(\r\n|\r|\n)([ \t]*\d{1,3}[ \t]+CONC )([\x80-\xBF]{1,3})/', '$1$4$2$3', $text) ?? $text;
+    // fichier coupé au milieu de sa dernière lettre : ce début de lettre ne veut rien dire, il est retiré
+    if (preg_match('/(?:[\xC2-\xDF]|[\xE0-\xEF][\x80-\xBF]?|[\xF0-\xF4][\x80-\xBF]{0,2})\z/', substr($text, -3), $m)) { $text = substr($text, 0, -strlen($m[0])); $broken++; }
+    $out = ''; $n = strlen($text);
+    for ($p = 0; $p < $n; $p = $e) {
+        $e = min($n, $p + strcspn($text, "\r\n", $p) + 1);
+        $line = substr($text, $p, $e - $p);
+        if (!mb_check_encoding($line, 'UTF-8')) {
+            $line = (string) preg_replace_callback('/[\x00-\x7F]++|((?:[\xC2-\xDF][\x80-\xBF]|\xE0[\xA0-\xBF][\x80-\xBF]|\xED[\x80-\x9F][\x80-\xBF]|[\xE1-\xEC\xEE\xEF][\x80-\xBF]{2}|\xF0[\x90-\xBF][\x80-\xBF]{2}|[\xF1-\xF3][\x80-\xBF]{3}|\xF4[\x80-\x8F][\x80-\xBF]{2}))|([\x80-\xFF])/', static function (array $m) use (&$good, &$broken): string {
+                if (isset($m[2])) { $broken++; return (string) mb_convert_encoding($m[2], 'UTF-8', 'Windows-1252'); }
+                if (isset($m[1])) { $good++; }
+                return $m[0];
+            }, $line);
+            if ($broken > 200 && $broken > $good * 4) { return null; } // un vrai fichier Windows : inutile de tout lire
+        } else { $good += (int) preg_match_all('/[\xC2-\xF4]/', $line); }
+        $out .= $line;
+    }
+    if ($broken > $good || ($broken === $good && !$utf8)) { return null; }
+    return mb_check_encoding($out, 'UTF-8') ? $out : mb_scrub($out, 'UTF-8');
 }
 
 const GEDCOM_ANSEL_LATIN1 = 'Windows-1252 (le fichier annonce ANSEL, mais ses accents sont en Latin-1)';
@@ -1354,7 +1403,7 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
     $personsBefore = (int) $pdo->query('SELECT COUNT(*) FROM persons')->fetchColumn(); // pour la personne de départ (Sosa 1), à la fin
     $content = file_get_contents($path);
     if ($content === false) { throw new RuntimeException('Lecture du fichier GEDCOM impossible'); }
-    $anselLatin1 = !mb_check_encoding($content, 'UTF-8') && gedcom_detect_encoding($content) === GEDCOM_ANSEL_LATIN1;
+    $encoding = mb_check_encoding($content, 'UTF-8') ? 'UTF-8' : gedcom_detect_encoding($content);
     $content = gedcom_text_to_utf8($content);
     // caractères de contrôle (octet nul d'un fichier abîmé, fin de fichier DOS « ^Z »…) : retirés, ils casseraient la recherche
     $content = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+/', '', $content) ?? $content;
@@ -1390,11 +1439,11 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
     };
 
     $typeCache = []; $placeCache = []; $groupCache = []; $repoSeen = []; $remoteSeen = [];
-    $personMap = []; $familyMap = []; $sourceMap = []; $mediaMap = []; $dupXref = []; $firstName = [];
+    $personMap = []; $familyMap = []; $sourceMap = []; $mediaMap = []; $dupXref = []; $dupFam = []; $firstName = [];
     $stats = ['persons' => 0, 'families' => 0, 'children_links' => 0, 'events' => 0, 'marriages' => 0, 'notes' => 0,
         'sources' => 0, 'citations' => 0, 'name_variants' => 0, 'media' => 0, 'media_missing' => 0, 'labels' => 0, 'animals' => 0,
         'loops_skipped' => 0, 'witnesses' => 0, 'media_links' => 0, 'portraits' => 0, 'notes_extra' => 0, 'event_descriptions' => 0,
-        'warnings' => $anselLatin1 ? [GEDCOM_ANSEL_LATIN1_WARNING] : []];
+        'warnings' => array_values(array_filter([$encoding === GEDCOM_ANSEL_LATIN1 ? GEDCOM_ANSEL_LATIN1_WARNING : '', $encoding === GEDCOM_UTF8_DAMAGED ? GEDCOM_UTF8_DAMAGED_WARNING : '']))];
     // lignes abîmées : réparées ou laissées de côté, et dit
     if ($parseInfo['joined'] ?? 0) { $stats['warnings'][] = ($parseInfo['joined'] > 1 ? $parseInfo['joined'] . ' lignes sans numéro de niveau (retours à la ligne dans un texte) ont été ajoutées' : '1 ligne sans numéro de niveau (retour à la ligne dans un texte) a été ajoutée') . ' au texte juste au-dessus.'; }
     if ($parseInfo['relevelled'] ?? 0) { $stats['warnings'][] = ($parseInfo['relevelled'] > 1 ? $parseInfo['relevelled'] . ' lignes avaient' : '1 ligne avait') . ' un niveau qui saute (par exemple de 1 à 3) : rattachée' . ($parseInfo['relevelled'] > 1 ? 's' : '') . ' à la ligne du dessus.'; }
@@ -1643,6 +1692,7 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
         // les familles qui citent cet identifiant sont reliées à la première (avertissement à la fin)
         $rec->lcPid = $pid;
         if ($rec->xref && isset($personMap[$rec->xref])) { $dupXref[$rec->xref][] = trim($main['first'] . ' ' . mb_strtoupper($main['last'])) ?: 'sans nom'; }
+        elseif ((string) $rec->xref === '') { $personMap["\0" . $pid] = $pid; } // sans identifiant : gardée, mais un « HUSB » vide ne la désigne pas
         else { $personMap[$rec->xref] = $pid; $firstName[$rec->xref] = trim($main['first'] . ' ' . mb_strtoupper($main['last'])) ?: 'sans nom'; }
         $stats['persons']++;
         if (($k = gedimport_child($rec, '_KIND')) && strtolower(trim($k->value)) === 'animal') {
@@ -1871,15 +1921,20 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
         }
         $insertFamily->execute([$husb, $wife]);
         $fid = (int) $pdo->lastInsertId();
-        $familyMap[(string) $rec->xref] = $fid;
+        $rec->lcFid = $fid;
+        if (isset($familyMap[(string) $rec->xref])) { $dupFam[(string) $rec->xref] = ($dupFam[(string) $rec->xref] ?? 1) + 1; } else { $familyMap[(string) $rec->xref] = $fid; }
         $stats['families']++;
         $position = 0;
         $kids = array_map(static fn($c) => [trim($c->value, '@ '), $c], gedimport_children($rec, 'CHIL'));
         foreach (array_keys($famcOnly[(string) $rec->xref] ?? []) as $x) { $kids[] = [(string) $x, null]; }
+        unset($famcOnly[(string) $rec->xref]); // deux familles au même identifiant : la première seulement, sinon l'enfant aurait deux couples de parents
+        $linked = [];
         foreach ($kids as [$xref, $chil]) {
-            if ($chil === null && isset($personMap[$xref])) { $stats['famc_only_links']++; }
             if (!isset($personMap[$xref])) { continue; }
             $childId = $personMap[$xref];
+            if (isset($linked[$childId])) { continue; } // cité deux fois par la même famille
+            $linked[$childId] = true;
+            if ($chil === null) { $stats['famc_only_links']++; }
             $loop = false;
             foreach ([$husb, $wife] as $parent) {
                 if ($parent !== null && ($parent === $childId || $isAncestor($childId, $parent))) { $loop = true; }
@@ -1915,6 +1970,10 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
         $stats['warnings'][] = $n . ' fiches ont le même identifiant @' . $x . '@ (' . $firstName[$x] . ', ' . implode(', ', array_slice($others, 0, 3)) . ') : toutes sont gardées, chacune avec ses événements ; les familles qui citent @' . $x . '@ sont reliées à la première (' . $firstName[$x] . '). Vérifie les autres.';
     }
     if ($dupXref) { $stats['duplicate_xrefs'] = count($dupXref); }
+    foreach ($dupFam as $x => $n) {
+        if ($x === '' || count($stats['warnings']) >= 60) { continue; }
+        $stats['warnings'][] = $n . ' familles ont le même identifiant @' . $x . '@ : toutes sont gardées ; un enfant qui ne cite cet identifiant que depuis sa fiche est relié à la première. Vérifie les autres.';
+    }
     if ($stats['famc_only_links'] > 0) {
         $n = $stats['famc_only_links'];
         $stats['warnings'][] = $n < 2
@@ -2072,42 +2131,13 @@ function gedimport_vendor_extras(PDO $pdo, stdClass $rec, int $pid, array &$stat
 /**
  * Personnes à masquer dans un export « pour partager » : id => 'living' | 'private'.
  * Confidentielle (is_private) ; vivante déclarée ; ou probablement vivante : ni décès ni inhumation, et née il y a moins de
- * 100 ans (naissance estimée, si elle manque, d'après le mariage, les enfants ou les parents) ; ou décédée depuis
- * l'année limite du mode confidentialité.
+ * 100 ans (naissance estimée, si elle manque, d'après ses actes et ses proches) ; ou décédée depuis l'année limite du mode
+ * confidentialité. La règle est écrite une seule fois : lib/vivants.php.
  */
 function gedcom_share_hidden(PDO $pdo, array $persons, array $families): array
 {
-    $now = (int) date('Y'); $limit = $now - 100; $cutoff = export_death_cutoff_year();
-    $byId = []; foreach ($persons as $p) { $byId[(int) $p['id']] = $p; }
-    $dead = array_fill_keys(array_map('intval', $pdo->query("SELECT DISTINCT e.person_id FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE t.gedcom_tag IN ('DEAT','BURI','CREM') AND e.person_id IS NOT NULL")->fetchAll(PDO::FETCH_COLUMN)), true);
-    $partners = []; $childrenOf = []; $parentsOf = [];
-    $kidsByFamily = [];
-    foreach ($pdo->query('SELECT family_id, child_id FROM family_children') as $c) { $kidsByFamily[(int) $c['family_id']][] = (int) $c['child_id']; }
-    foreach ($families as $f) {
-        foreach ($kidsByFamily[(int) $f['id']] ?? [] as $c) {
-            foreach ([(int) ($f['partner1_id'] ?? 0), (int) ($f['partner2_id'] ?? 0)] as $parent) { if ($parent) { $childrenOf[$parent][] = $c; $parentsOf[$c][] = $parent; } }
-        }
-    }
-    $year = static fn($v): ?int => $v !== null && $v !== '' && (int) $v > 0 ? (int) $v : null;
-    $estimate = static function (int $id) use ($byId, $childrenOf, $parentsOf, $year): ?int {
-        $p = $byId[$id] ?? []; if ($y = $year($p['birth_year'] ?? null)) { return $y; }
-        if ($y = $year($p['marr_year'] ?? null)) { return $y - 25; }
-        $kids = array_filter(array_map(static fn($c) => $year($byId[$c]['birth_year'] ?? null), $childrenOf[$id] ?? []));
-        if ($kids) { return min($kids) - 25; }
-        $parents = array_filter(array_map(static fn($c) => $year($byId[$c]['birth_year'] ?? null), $parentsOf[$id] ?? []));
-        return $parents ? max($parents) + 25 : null;
-    };
-    $hidden = [];
-    foreach ($byId as $id => $p) {
-        if ((int) ($p['is_private'] ?? 0) === 1) { $hidden[$id] = 'private'; continue; }
-        if (($p['living_status'] ?? '') === 'living') { $hidden[$id] = 'living'; continue; }
-        $deathYear = $year($p['death_year'] ?? null);
-        if ($cutoff && $deathYear && $deathYear >= $cutoff) { $hidden[$id] = 'living'; continue; }
-        if (($p['living_status'] ?? '') === 'deceased' || isset($dead[$id]) || $deathYear) { continue; }
-        $born = $estimate($id);
-        if ($born !== null && $born >= $limit) { $hidden[$id] = 'living'; }
-    }
-    return $hidden;
+    require_once __DIR__ . '/vivants.php';
+    return vivants_hidden($pdo, $persons, export_death_cutoff_year());
 }
 
 /**

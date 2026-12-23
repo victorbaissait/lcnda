@@ -116,13 +116,16 @@
         const detail = m.replace(/\s+/g, ' ').slice(0, 220);
         return `${head} ${tip}${detail ? '\n' + i18n('Détail : {d}', {d: detail}) : ''}`;
     }
+    const made = new Set(); // les dessins sortis du moteur (déjà nettoyés)
+    /** un dessin tout prêt venu avec le diagramme (spec.__cdg) : celui du moteur tel quel ; un autre (fichier reçu) repasse d'abord par le même nettoyage */
+    const ready = r => (!r || typeof r !== 'object' || r.p ? null : !r.svg || made.has(r.svg) ? r : {svg: ext.siteKit?.cleanSvg?.(String(r.svg), {prefix: 'cdx'}) || ''});
     const listeners = new Set(); // l'onglet Données ouvert : il montre l'erreur du dernier dessin
     function draw(lang, src, cfg) {
         const key = keyOf(lang, src, cfg), e = cache.get(key); if (e) return e.p || Promise.resolve(e);
         let p;
         if (!SD()?.render) p = Promise.resolve({err: i18n('Le moteur des diagrammes en code n’est pas chargé.')});
         else if (String(src).length > MAX_SRC) p = Promise.resolve({err: i18n('Ce code est trop long : {n} caractères au plus.', {n: '60 000'})});
-        else p = SD().render(lang, src, lang === 'mermaid' ? cfg : null).then(svg => ({svg}), err => ({err: frErr(lang, src, err)}));
+        else p = SD().render(lang, src, lang === 'mermaid' ? cfg : null).then(svg => { made.add(svg); if (made.size > 120) made.delete(made.values().next().value); return {svg}; }, err => ({err: frErr(lang, src, err)}));
         p = p.then(r => { cache.set(key, r); if (cache.size > 80) cache.delete(cache.keys().next().value); redrawWaiting(); return r; });
         cache.set(key, {p}); return p;
     }
@@ -175,7 +178,7 @@
     const wrapLines = (t, n) => String(t).split('\n').flatMap(p => { const out = []; let cur = ''; p.split(/\s+/).forEach(w => { if ((cur + ' ' + w).trim().length > n && cur) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }); if (cur) out.push(cur); return out; }).slice(0, 12);
     function render(spec, W, fs) {
         const o = spec.o || {}, c = cdgOf(spec);
-        let r = spec.__cdg && typeof spec.__cdg === 'object' && !spec.__cdg.p ? spec.__cdg : null;
+        let r = ready(spec.__cdg);
         if (!r) {
             const src = styled(c.lang, c.src, o), cfg = c.lang === 'mermaid' ? mermaidCfg(o) : null, key = keyOf(c.lang, src, cfg), hit = cache.get(key);
             if (hit && !hit.p) r = hit;

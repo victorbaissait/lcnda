@@ -50,12 +50,14 @@
     /* ═════ ⛪ jours chômés ═════ */
     // calendrier républicain : le 1ᵉʳ vendémiaire de chaque année (an I à an XIV)
     const REP_START = [[1792, 9, 22], [1793, 9, 22], [1794, 9, 22], [1795, 9, 23], [1796, 9, 22], [1797, 9, 22], [1798, 9, 22], [1799, 9, 23], [1800, 9, 23], [1801, 9, 23], [1802, 9, 23], [1803, 9, 24], [1804, 9, 23], [1805, 9, 23]];
-    /** la date républicaine (an, mois 1-13, jour) d'un jour entre 1792 et 1805, sinon null */
+    const REP_END = [1805, 12, 31]; // 10 nivôse an XIV : le dernier jour du calendrier républicain (le 1er janvier 1806, le grégorien revient)
+    /** la date républicaine (an, mois 1-13, jour) d'un jour entre le 22 septembre 1792 et le 31 décembre 1805, sinon null */
     function republican(y, m, d) {
         const j = jdn(y, m, d);
+        if (j > jdn(...REP_END)) { return null; }
         for (let i = REP_START.length - 1; i >= 0; i--) {
             const s = jdn(...REP_START[i]);
-            if (j >= s) { const n = j - s; if (i === REP_START.length - 1 && n > 365) return null; return {an: i + 1, mois: Math.floor(n / 30) + 1, jour: (n % 30) + 1}; }
+            if (j >= s) { const n = j - s; return {an: i + 1, mois: Math.floor(n / 30) + 1, jour: (n % 30) + 1}; }
         }
         return null;
     }
@@ -86,7 +88,8 @@
         const fix = [[12, 25, 'Noël', 'concordat', 0], [8, 15, 'l’Assomption', 'concordat', 0], [11, 1, 'la Toussaint', 'concordat', 0], [1, 1, 'le jour de l’An', 'loi', 1810], [7, 14, 'la fête nationale', 'loi', 1880],
             [11, 11, 'l’armistice de 1918', 'loi', 1922], [5, 1, 'la fête du Travail', 'loi', 1947]];
         for (const [mm, dd, name, rule, from] of fix) if (m === mm && d === dd && y >= from) return hit(rule === 'concordat' ? 'fete' : 'ferie', name, rule);
-        if (m === 5 && d === 8 && ((y >= 1953 && y <= 1959) || y >= 1982)) return hit('ferie', 'la victoire de 1945', 'loi');
+        // 8 mai : férié par la loi du 20 mars 1953, supprimé par le décret du 11 avril 1959 (donc plus en 1959), rétabli par la loi du 2 octobre 1981 (à partir de 1982)
+        if (m === 5 && d === 8 && ((y >= 1953 && y <= 1958) || y >= 1982)) return hit('ferie', 'la victoire de 1945', 'loi');
         if (j === e + 39) return hit('fete', 'l’Ascension', 'concordat');
         if (y >= 1886 && j === e + 1) return hit('ferie', 'le lundi de Pâques', 'loi');
         if (y >= 1886 && j === e + 50) return hit('ferie', 'le lundi de Pentecôte', 'loi');
@@ -149,13 +152,21 @@
 
     /* ═════ 🕰 l'horloge d'une vie ═════ */
     const dayNum = iso => { const [y, m, d] = String(iso || '').split('-').map(Number); return y ? jdn(y, m || 7, d || (m ? 15 : 1)) : null; };
+    /** Les années révolues entre deux dates écrites (le jour d'anniversaire compte) ; les dates incomplètes comme dayNum */
+    const fullYears = (from, to) => {
+        const p = s2 => String(s2 || '').split('-').map(Number), [y1, m1, d1] = p(from), [y2, m2, d2] = p(to);
+        if (!y1 || !y2) { return null; }
+        const a1 = m1 || 7, b1 = d1 || (m1 ? 15 : 1), a2 = m2 || 7, b2 = d2 || (m2 ? 15 : 1);
+        return Math.max(0, y2 - y1 - (a2 < a1 || (a2 === a1 && b2 < b1) ? 1 : 0));
+    };
     /** clockOf('1852-02-10', '1921-04-03', [{d, …}], 24) → {years, perHour: {y, m}, marks: [{…, frac, h, min, text}]} ; null sans les deux dates */
     function clockOf(birth, death, events = [], hours = 24) {
         const a = dayNum(birth), b = dayNum(death); if (a == null || b == null || b <= a) return null;
         const span = b - a, years = span / 365.2425, perH = years / hours;
+        const full = fullYears(birth, death); // l'âge révolu, comme sur la fiche (365,2425 jours donnaient un an de moins le jour d'anniversaire)
         const marks = events.map(e => { const j = dayNum(e.d); if (j == null || j < a || j > b) return null; const frac = (j - a) / span, t = frac * hours * 60, h = Math.floor(t / 60), min = Math.round(t - h * 60) % 60;
             return {...e, frac, h: min === 0 && t - h * 60 > 59.5 ? h + 1 : h, min, text: `${min === 0 && t - h * 60 > 59.5 ? h + 1 : h} h ${String(min).padStart(2, '0')}`}; }).filter(Boolean);
-        return {years: Math.floor(years), perHour: {y: Math.floor(perH), m: Math.round((perH % 1) * 12) % 12}, marks};
+        return {years: full === null ? Math.floor(years) : full, perHour: {y: Math.floor(perH), m: Math.round((perH % 1) * 12) % 12}, marks};
     }
     const REP_MONTHS = ['vendémiaire', 'brumaire', 'frimaire', 'nivôse', 'pluviôse', 'ventôse', 'germinal', 'floréal', 'prairial', 'messidor', 'thermidor', 'fructidor', 'jours complémentaires'];
     /** « 30 frimaire an XI » (1792-1805), sinon '' */

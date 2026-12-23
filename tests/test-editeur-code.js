@@ -433,7 +433,8 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
             ok(/Pas lus[\s\S]*\.\.\/piege\.html/.test(r.toasts) && !r.pages.some(p => /piege|absolu/.test(p)), '⤒ .zip : « ../piege.html » et le chemin absolu ne sont pas lus (et on le dit)');
         }
         ok(await page.locator('.sw-dlg [data-ui-menu="Fichier"]').count() >= 1, 'le menu Fichier est là');
-        await page.locator('dialog.sw-dlg[open] [data-ui-menu="Fichier"]').last().click(); // l'éditeur du dessus (le site importé s'est ouvert) ok(await page.locator('.ui-actmenu .ui-actmenu-i', { hasText: 'Importer un site (.zip)' }).count() === 1, '⤒ « Importer un site (.zip)… » dans Fichier'); await page.keyboard.press('Escape');
+        await page.locator('dialog.sw-dlg[open] [data-ui-menu="Fichier"]').last().click(); // l'éditeur du dessus (le site importé s'est ouvert)
+        ok(await page.locator('.ui-actmenu .ui-actmenu-i', { hasText: 'Importer un site (.zip)' }).count() === 1, '⤒ « Importer un site (.zip)… » dans Fichier'); await page.keyboard.press('Escape');
 
         /* ── 👀 lecture seule (consultation), sombre ── */
         const ro = await page.evaluate(async () => {
@@ -447,7 +448,8 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         eq(await page.evaluate(() => window.__ro.value), '<p>VALOMBRE</p>', '👀 consultation : la frappe ne change rien');
         await page.evaluate(() => { window.__ro.destroy(); window.__ro.el.parentElement?.remove(); document.body.classList.remove('is-kiosk'); });
         await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; window.dispatchEvent(new Event('lcnda-site-code-prefs')); });
-        await page.locator('dialog.sw-dlg[open] [data-sw-view="split"]').last().click(); await tab('css'); // l'éditeur du dessus : le site importé await sleep(300);
+        await page.locator('dialog.sw-dlg[open] [data-sw-view="split"]').last().click(); await tab('css'); // l'éditeur du dessus : le site importé
+        await sleep(300);
         const bg = await page.evaluate(() => { const c = getComputedStyle([...document.querySelectorAll('dialog.sw-dlg[open] .swc[data-engine="cm"] .cm-editor')].pop()).backgroundColor; const m = /(\d+), (\d+), (\d+)/.exec(c); return m ? (Number(m[1]) + Number(m[2]) + Number(m[3])) / 3 : 255; });
         ok(bg < 90, `sombre : l’éditeur de code est sombre (${bg})`);
         await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });

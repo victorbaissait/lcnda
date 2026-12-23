@@ -479,9 +479,15 @@ function export_gedcomx(PDO $pdo): never
 
 // ─── Agenda .ics (RFC 5545) ─────────────────────────────────────────────────────────────────
 
+/** Un texte sans caractère de contrôle (copié d'un PDF…) : les normes des agendas et des cartes de contact les interdisent */
+function echanges_printable(string $v): string
+{
+    return preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+/', '', $v) ?? $v;
+}
+
 function echanges_ics_text(string $v): string
 {
-    return str_replace(["\\", "\r\n", "\r", "\n", ',', ';'], ["\\\\", '\\n', '\\n', '\\n', '\\,', '\\;'], $v);
+    return str_replace(["\\", "\r\n", "\r", "\n", ',', ';'], ["\\\\", '\\n', '\\n', '\\n', '\\,', '\\;'], echanges_printable($v));
 }
 
 /** Une ligne pliée à 75 octets (RFC 5545 §3.1 / RFC 6350 §3.2), sans couper un caractère UTF-8 ; fin CRLF. */
@@ -606,7 +612,7 @@ function export_ics(PDO $pdo): never
 
 function echanges_vcard_text(string $v): string
 {
-    return str_replace(["\\", "\r\n", "\r", "\n", ',', ';'], ["\\\\", '\\n', '\\n', '\\n', '\\,', '\\;'], trim($v));
+    return str_replace(["\\", "\r\n", "\r", "\n", ',', ';'], ["\\\\", '\\n', '\\n', '\\n', '\\,', '\\;'], trim(echanges_printable($v)));
 }
 
 /** Un numéro français ou international → « tel:+33612345678 », sinon null (gardé en texte). */

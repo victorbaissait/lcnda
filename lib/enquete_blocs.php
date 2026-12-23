@@ -90,17 +90,8 @@ function enqb_person(PDO $pdo, int $pid): ?array
 function enqb_parents(PDO $pdo, int $pid): array
 {
     if ($pid <= 0) { return [0, 0]; }
-    $s = $pdo->prepare("SELECT f.partner1_id AS a, f.partner2_id AS b FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE fc.child_id=?
-        ORDER BY CASE WHEN fc.relation_to_partner1='biological' THEN 0 ELSE 1 END, fc.id LIMIT 1");
-    $s->execute([$pid]); $r = $s->fetch(PDO::FETCH_ASSOC); if (!$r) { return [0, 0]; }
-    $g = $pdo->prepare('SELECT gender FROM persons WHERE id=?');
-    $father = 0; $mother = 0;
-    foreach ([(int) $r['a'], (int) $r['b']] as $i => $x) {
-        if (!$x) { continue; }
-        $g->execute([$x]); $gen = (string) $g->fetchColumn();
-        if ($gen === 'female' && !$mother) { $mother = $x; } elseif ($gen === 'male' && !$father) { $father = $x; } elseif ($i === 0 && !$father) { $father = $x; } elseif (!$mother) { $mother = $x; } else { $father = $father ?: $x; }
-    }
-    return [$father, $mother];
+    require_once __DIR__ . '/filiation.php';
+    return filiation_parents($pdo, [$pid])[$pid] ?? [0, 0];
 }
 
 function enqb_mini(PDO $pdo, int $pid): ?array

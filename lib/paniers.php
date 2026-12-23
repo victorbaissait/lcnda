@@ -505,7 +505,7 @@ function pn_oembed(array $d): array
         if (!function_exists('link_safe_resolve')) { require_once __DIR__ . '/collections.php'; }
         if (!function_exists('curl_init')) { throw new RuntimeException('Recherche impossible : PHP n’a pas l’extension curl.'); }
         $resolve = link_safe_resolve($ep);
-        if ($resolve === null) { throw new LcndaBadInput('Adresse refusée : seulement une plateforme publique.'); }
+        if ($resolve === null) { throw link_unknown_host() ? new RuntimeException('La plateforme n’a pas répondu : écris le titre toi-même.') : new LcndaBadInput('Adresse refusée : seulement une plateforme publique.'); }
         $body = ''; $too = false; $max = 200000;
         $ch = curl_init($ep);
         curl_setopt_array($ch, ($resolve !== '' ? [CURLOPT_RESOLVE => [$resolve]] : []) + [CURLOPT_RETURNTRANSFER => false, CURLOPT_FOLLOWLOCATION => false, CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_TIMEOUT => 15,

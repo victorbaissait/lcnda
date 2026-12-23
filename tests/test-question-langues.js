@@ -1,7 +1,8 @@
 'use strict';
 process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '1';
 /**
- * 🌐 « Poser une question » dans 8 langues (lib/question_i18n.php) :   node tests/test-question-langues.js
+ * 🌐 « Poser une question » dans d'autres langues (lib/question_i18n.php, lib/question_langues/) :   node tests/test-question-langues.js
+ *    QL_LANGS=sv,da : ces langues seulement ; QL_NO_BROWSER=1 : sans la partie navigateur
  *  1. anglais, espagnol, allemand, italien, portugais, polonais, néerlandais : chaque question donne les mêmes fiches,
  *     les mêmes critères et la même réponse que la question française qui lui correspond (au moins 25 par langue) ;
  *  2. la réponse vient dans la langue de l'app (en-tête X-LCNDA-Lang), avec « question lue en … » ;
@@ -366,6 +367,10 @@ const PAIRS = {
         ["de levenden", "les vivants"]],
 };
 const LANG_NAMES = {en: 'anglais', es: 'espagnol', de: 'allemand', it: 'italien', pt: 'portugais', pl: 'polonais', nl: 'néerlandais'};
+/* les langues ajoutées ensuite : tests/donnees/question-langues/<code>.json {name, chip, pairs: [[question, la même en français]…], ui: [question, puce, réponse, ce qui est compris] (motifs), yes: [⌘K]} */
+const PACKS = {}, packDir = path.join(__dirname, 'donnees/question-langues');
+for (const f of fs.readdirSync(packDir).filter(x => /^[a-z]{2}\.json$/.test(x)).sort()) { const c = f.slice(0, 2), j = JSON.parse(fs.readFileSync(path.join(packDir, f), 'utf8')); PACKS[c] = j; PAIRS[c] = j.pairs; LANG_NAMES[c] = j.name; }
+const ONLY = (process.env.QL_LANGS || '').split(',').filter(Boolean);
 
 /** pose les questions (app en `ui`) ; rend pour chacune : langue lue, texte français, réponse */
 const askAll = (questions, ui = '') => lastJson(php(String.raw`
@@ -387,6 +392,7 @@ const understood = r => (r.u || []).filter(s => !/^question lue en /.test(s)).ma
 (async () => {
     /* ── 1. chaque langue : les mêmes fiches, critères et réponses que le français ── */
     for (const [lang, pairs] of Object.entries(PAIRS)) {
+        if (ONLY.length && !ONLY.includes(lang)) continue;
         assert.ok(pairs.length >= 25, `au moins 25 questions en ${lang}`);
         const res = askAll(pairs.flat());
         await t(`${lang} : ${pairs.length} questions, les mêmes réponses que la question française`, () => {
@@ -402,7 +408,7 @@ const understood = r => (r.u || []).filter(s => !/^question lue en /.test(s)).ma
                     if (JSON.stringify(A.ids) !== JSON.stringify(B.ids)) why.push(`fiches ${A.ids} ≠ ${B.ids}`);
                     if (JSON.stringify(understood(A)) !== JSON.stringify(understood(B))) why.push(`compris ${JSON.stringify(understood(A))} ≠ ${JSON.stringify(understood(B))}`);
                     if (A.a !== B.a) why.push(`réponse « ${A.a} » ≠ « ${B.a} »`);
-                    if (A.qlang !== lang || A.u[0] !== `question lue en ${LANG_NAMES[lang]}`) why.push(`puce de langue ${A.u[0]}`);
+                    if (A.qlang !== lang || A.u[0].replace(/^question lue en /, '').split(' / ')[0] !== LANG_NAMES[lang]) why.push(`puce de langue ${A.u[0]}`);
                     if (B.qlang !== undefined && B.qlang !== null) why.push('question_lang sur une question française');
                 }
                 if (why.length) bad.push(`${A.q} (→ ${A.fr}) : ${why.join(' ; ')}`);
@@ -421,7 +427,9 @@ const understood = r => (r.u || []).filter(s => !/^question lue en /.test(s)).ma
         pl: ['dzieci Petrusa Mazauda', /^pytanie odczytane w języku: polski$/, /^Petrus MAZAUD: 2 dzieci\.$/, /^dzieci: Petrus MAZAUD/],
         nl: ['de kinderen van Petrus Mazaud', /^vraag gelezen in het Nederlands$/, /^Petrus MAZAUD: 2 kinderen\.$/, /^kinderen van Petrus MAZAUD/],
     };
+    for (const [c, j] of Object.entries(PACKS)) { if (j.ui) UI[c] = [j.ui[0], ...j.ui.slice(1).map(x => new RegExp(x, 'u'))]; }
     for (const [lang, [q, chip, answer, what]] of Object.entries(UI)) {
+        if (ONLY.length && !ONLY.includes(lang)) continue;
         await t(`app en ${lang} : « ${q} » répond en ${lang}`, () => {
             const [r] = askAll([q], lang);
             assert.equal(r.lang, lang); assert.ok(!r.err, r.err);
@@ -476,9 +484,21 @@ echo "\n", json_encode($o, JSON_UNESCAPED_UNICODE);`));
         assert.ok(!/<(?!img src=x onerror=window\.__xss=1>)[a-z]/i.test(JSON.stringify(r)), 'aucune autre balise');
     });
 
+    /* ── une question d'une des premières langues n'est jamais prise pour une langue ajoutée (déjà vérifié au 1), ni l'inverse : chaque
+     *    question d'une langue ajoutée posée dans une app en allemand est lue dans la même langue ── */
+    await t('langues ajoutées : la langue lue ne dépend pas de la langue de l’app', () => {
+        const bad = [];
+        for (const [c, j] of Object.entries(PACKS)) {
+            if (ONLY.length && !ONLY.includes(c)) continue;
+            const qs = j.pairs.map(x => x[0]); askAll(qs, 'de').slice(0, qs.length).forEach((r, i) => { if (r.lang !== c) bad.push(`${c} : « ${qs[i]} » lue en ${r.lang}`); });
+        }
+        assert.deepEqual(bad, []);
+    });
+
     /* ── 5. le navigateur ── */
     let pw = null; try { pw = require('/opt/node22/lib/node_modules/playwright'); } catch (_) { try { pw = require('playwright'); } catch (__) { pw = null; } }
-    if (!pw) { console.log('— Playwright absent : partie navigateur sautée'); }
+    if (process.env.QL_NO_BROWSER) { console.log('— QL_NO_BROWSER : partie navigateur sautée'); }
+    else if (!pw) { console.log('— Playwright absent : partie navigateur sautée'); }
     else {
         const port = await new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
         const proc = spawn(phpPath, [...phpRuntimeArgs(phpPath), '-S', `127.0.0.1:${port}`, '-t', appRoot, path.join(appRoot, 'router.php')], {cwd: appRoot, env, stdio: 'ignore'});

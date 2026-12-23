@@ -251,7 +251,7 @@ function village_decades_by_type(array $byType): array
 
 /* ─── 📈 Population de la commune, d'après Wikipédia ─────────────────── */
 
-function wiki_get_json(string $url): array
+function wiki_get_json(string $url, string $site = 'Wikipédia'): array
 {
     if (!function_exists('curl_init')) { throw new RuntimeException('Téléchargement impossible : PHP n’a pas l’extension curl.'); }
     $ch = curl_init($url);
@@ -261,9 +261,9 @@ function wiki_get_json(string $url): array
     $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
     $err = curl_error($ch);
     unset($ch);
-    if ($body === false || $code !== 200) { throw new RuntimeException('Wikipédia ne répond pas' . ($err !== '' ? ' (' . $err . ')' : ($code ? " (erreur {$code})" : '')) . '. Vérifie la connexion à Internet.'); }
+    if ($body === false || $code !== 200) { throw new RuntimeException("{$site} ne répond pas" . ($err !== '' ? ' (' . $err . ')' : ($code ? " (erreur {$code})" : '')) . '. Vérifie la connexion à Internet.'); }
     $json = json_decode((string) $body, true);
-    if (!is_array($json)) { throw new RuntimeException('Réponse de Wikipédia illisible.'); }
+    if (!is_array($json)) { throw new RuntimeException($site === 'Wikipédia' ? 'Réponse de Wikipédia illisible.' : i18n_t('Réponse illisible du site.')); }
     return $json;
 }
 

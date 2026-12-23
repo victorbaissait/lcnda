@@ -87,6 +87,7 @@ const nodePart = async () => {
     await t('🪜 17 : le total écrit est celui des marches posées, jamais une valeur entre deux', () => {
         const s = {kind: 'waterfall', o: {}, rows: [{label: 'Départ', value: 10}, {label: 'Naissances', value: 7}, {label: 'Décès', value: -4}]}, F = A.film(s), seen = []; for (let y = 0; y < 100; y++) { const v = F.label(y).match(/total : (-?[\d.,]+)/)[1]; if (seen.at(-1) !== v) seen.push(v); }
         assert.deepEqual(seen, ['0', '10', '17', '13']);
+        const G = A.film({kind: 'waterfall', o: {}, rows: [{label: 'Naissances', value: 7}, {label: 'Décès', value: -4}, {label: 'En 1850', type: 'total'}, {label: 'Naissances', value: 2}]}), s2 = []; for (let y = 0; y < 100; y++) { const v = G.label(y).match(/total : (-?[\d.,]+)/)[1]; if (s2.at(-1) !== v) s2.push(v); } assert.deepEqual(s2, ['0', '7', '3', '5'], 'un sous-total ne fait pas retomber le total');
     });
     await t('🚂 18 : l’heure défile, le train est à la bonne place, et l’à-peu-près est dit', () => {
         const s = {kind: 'marey', o: {}, stations: J(R.KINDS.marey.sample().stations || []), rows: J(R.KINDS.marey.sample().rows)}, F = A.film(mk('marey')); void s; assert.match(F.label(0), /^\d+ h \d\d$/); const m = y => { const [h, q] = F.label(y).split(' h ').map(Number); return h * 60 + q; }; assert.ok(m(20) < m(50) && m(50) < m(80));
@@ -111,7 +112,20 @@ const nodePart = async () => {
         const s = mk('icicle'); assert.equal(A.mode(s), 'build'); assert.match(A.html(s), /type="radio"/); const old = mk('icicle', {time: {from: 1750, show: true}}); assert.equal(A.mode(old), 'plain'); assert.equal(A.film(old), null); assert.ok(P.timeInfo(old));
         assert.equal(P.timeInfo(mk('icicle', {time: {by: 'build'}})), null); assert.equal(A.film(mk('icicle', {time: {by: 'years'}})), null);
         const q = A.sceneParams(mk('butterfly')); assert.deepEqual(J(q.params.avance.map(x => [x.t, x.v])), [[0, 0], [.85, 1]]); assert.deepEqual(J(A.sceneParams(mk('lexis'))), {}); assert.equal(A.film(mk('butterfly', {time: {dur: 30}})).dur, 30);
+        assert.equal(A.own(mk('butterfly')), true); assert.equal(A.own(mk('columns')), false); if (ext.diagramAnime) { const e = mk('butterfly', {entree: {how: 'fade', dur: 2}}); assert.equal(A.own(e), false); assert.equal(A.film(e), null); assert.ok(ext.diagramAnime.film(e).dur >= 2); }
         assert.equal(A.film(mk('columns')), null); assert.equal(A.mode(mk('columns')), '');
+    });
+    await t('🎞 le Studio : la construction ou les années, jamais les deux à la fois ; un film d’avant lit toujours ses années', async () => {
+        const RN = ext.animRender, at = async (sc, p) => { const r = await RN.diagramSvgAt(sc, 1280, 720, p, p * sc.dur); return [norm(r.svg), r.year]; };
+        for (const k of BUILD) { const spec = mk(k), sc = {id: 'x', type: 'diagram', spec, dur: 10, ...J(A.sceneParams(spec))}, a = await at(sc, .4), b = await at(sc, .86), c = await at(sc, 1); assert.equal(a[1], 'all', k); assert.notEqual(a[0], b[0], k); assert.equal(b[0], c[0], k + ' : bouge encore après la construction'); }
+        for (const o of [{}, {time: {by: 'years'}}]) { const y = await at({id: 'y', type: 'diagram', spec: mk('icicle', o), dur: 10}, .5); assert.equal(typeof y[1], 'number'); }
+    });
+    await t('▶ la barre : le curseur montre l’instant, « ⤢ Tout » rend le dessin complet, l’année au repos sans espace', () => {
+        const fake = () => { const m = {}, on = {}, e = {...el(), innerHTML: '', textContent: '', value: '', isConnected: true, on, querySelector: q => (m[q] ||= fake()), addEventListener: (k, f) => { on[k] = f; }, after() {}}; return e; }, mkEl = sb.document.createElement; sb.document.createElement = fake; sb.cancelAnimationFrame = () => {};
+        try { for (const k of [...BUILD, ...YEARS]) { const s = mk(k), box = {...fake(), parentElement: {querySelector: () => null}}; box.innerHTML = 'au repos'; const bar = P.player(box, s), rg = bar.querySelector('input[type=range]'), out = bar.querySelector('output'), all = bar.querySelector('[data-dgp-all]');
+            assert.equal(box.innerHTML, 'au repos', k); assert.match(out.textContent, BUILD.includes(k) ? /^100 %$/ : /^\d{4}$/, k); rg.value = String(bar._film.dur * .5); rg.on.input(); const mid = norm(box.innerHTML); assert.equal(mid, norm(bar._film.svg(bar._film.yearAt(bar._film.dur * .5))), k); assert.notEqual(mid, norm(R.svg(mk(k))), k);
+            all.on.click(); assert.equal(norm(box.innerHTML), norm(R.svg(mk(k))), k + ' : ⤢ Tout'); assert.equal(Number(rg.value), bar._film.dur, k); } }
+        finally { sb.document.createElement = mkEl; delete sb.cancelAnimationFrame; }
     });
     await t('De / À et la vidéo : des images régulières, du début à la fin', () => {
         const F = A.film(mk('stripes', {time: {from: 1900, to: 1950}})); assert.deepEqual([F.from, F.to], [1900, 1950]); const r = F.rec(1); assert.equal(r.years[0], 1900); assert.equal(r.years.at(-1), 1950); assert.ok(r.per >= 60 && r.per <= 90 && r.years.length <= 421); assert.doesNotMatch(R.svg(r.at(r.years[30])), BAD);

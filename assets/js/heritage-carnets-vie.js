@@ -105,7 +105,7 @@
         if (f.t === 'check') return el.checked;
         if (['persons', 'places'].includes(f.t)) return ids(el.value);
         if (['place', 'house'].includes(f.t)) return ids(el.value)[0] || null;
-        if (f.t === 'num' || f.t === 'money' || f.t === 'rating') { const s = String(el.value).trim(); if (!s) return ''; const n = K.num(s); return Number.isFinite(n) ? n : ''; }
+        if (f.t === 'num' || f.t === 'money' || f.t === 'rating') { const s = String(el.value).trim(); if (!s) return ''; if (!K.isNum(s)) { const m = T('Écris un nombre (par exemple 12 ou 3,5).'); throw UI().invalid ? UI().invalid(el, m) : new Error(m); } return K.num(s); } // jamais un zéro à la place d'un texte
         return String(el.value || '').trim();
     }
     /** les champs simples d'abord, les autres dans « ⚙️ Réglages avancés ▸ » (ouvert si l'un d'eux est rempli) */
@@ -126,7 +126,7 @@
         if (fields.some(f => f.t === 'spot')) {
             const la = String(form.querySelector('[name=spot_lat]')?.value || '').trim(), lo = String(form.querySelector('[name=spot_lon]')?.value || '').trim();
             if (form.querySelector('[name=spot_clear]')?.checked) spot = null;
-            else if (la && lo) { const a = K.num(la), b = K.num(lo); if (Math.abs(a) > 90 || Math.abs(b) > 180 || (!a && !b)) throw new Error(T('Position impossible : une latitude et une longitude.')); spot = {lat: a, lon: b}; }
+            else if (la && lo) { const a = K.num(la), b = K.num(lo), deg = /^[-+−]?\d+([.,]\d+)?°?$/; if (!deg.test(la) || !deg.test(lo) || Math.abs(a) > 90 || Math.abs(b) > 180 || (!a && !b)) throw new Error(T('Position impossible : une latitude et une longitude.')); spot = {lat: a, lon: b}; }
         }
         return {title, data, spot};
     }

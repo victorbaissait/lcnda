@@ -384,7 +384,7 @@
     const layerOf = (doc, it) => doc.layers.find(l => l.id === it.layer) || doc.layers[0];
     /** 🔢 le numéro affiché de la page i (sections en chiffres romains… : heritage-layout-v1b.js) */
     const folioOf = (d, i) => (ext.layoutV1b?.folio ? ext.layoutV1b.folio(d, i) : i + (d.page.start || 1));
-    function tokens(html, ctx) { return html.replace(/\{chapitre\}/g, esc(ctx.chapter || '')).replace(/\{page\}/g, String(ctx.pageNo)).replace(/\{pages\}/g, String(ctx.pages)).replace(/\{titre\}/g, esc(ctx.title || '')).replace(/\{date\}/g, new Date().toLocaleDateString('fr-FR')); }
+    function tokens(html, ctx) { return html.replace(/\{chapitre\}/g, () => esc(ctx.chapter || '')).replace(/\{page\}/g, String(ctx.pageNo)).replace(/\{pages\}/g, String(ctx.pages)).replace(/\{titre\}/g, () => esc(ctx.title || '')).replace(/\{date\}/g, new Date().toLocaleDateString('fr-FR')); }
     /** Habillage : les objets voisins repoussent le texte (zones taillées en flotteurs CSS shape-outside, d'un côté ou des deux) */
     function wrapFloats(doc, it, others) {
         const ins = it.inset || 0, W = px(it.w) - px(ins) * 2, H = px(it.h) - px(ins) * 2; if (W <= 4 || H <= 4) return '';

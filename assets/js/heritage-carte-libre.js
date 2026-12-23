@@ -814,7 +814,8 @@
         let spec = normalize(spec0 || sample()), sel = (spec.layers.find(L => L.type === 'points') || spec.layers[spec.layers.length - 1] || {}).id || '_fond';
         let id = Number(opts.id) || 0, name = opts.name || spec.title || T('Ma carte'), dirty = !id, saving = null, autoT = 0, ctab = 'acc';
         const hist = [], fut = []; let lastKey = '', lastT = 0;
-        const el = document.createElement('dialog'); el.className = 'cl-tool'; el.dataset.ownClose = '1'; // une vraie fenêtre (au-dessus d'une autre fenêtre : l'éditeur des diagrammes) el.setAttribute('aria-label', T('Carte à dessiner')); el.tabIndex = -1;
+        const el = document.createElement('dialog'); el.className = 'cl-tool'; el.dataset.ownClose = '1'; // une vraie fenêtre (au-dessus d'une autre fenêtre : l'éditeur des diagrammes)
+        el.setAttribute('aria-label', T('Carte à dessiner')); el.tabIndex = -1;
         const exps = () => Object.values(exporters);
         el.innerHTML = `<header class="cl-top">
             <span class="cl-ico" aria-hidden="true">🖌</span><input class="cl-name" data-cl-name maxlength="200" value="${esc(name)}" aria-label="${esc(T('Nom de la carte'))}"${ro ? ' readonly' : ''}>
@@ -900,6 +901,9 @@
             if (UI().menuAt) UI().menuAt(anchor, items); else items[0]?.run();
         }
         const panel0 = () => sel === '_fond' || sel === '_deco';
+        /** « ↶ Annuler » dans un message : le même pas que ↶ de la barre, tant que rien d'autre n'a changé depuis */
+        const undoable = (text, before = null) => { const at = hist[hist.length - 1]; if (!A().undoToast) return A().toast?.(text);
+            return A().undoToast(text, {undo: () => { if (hist[hist.length - 1] !== at) throw new Error(T('d’autres changements ont suivi : utilise ↶ dans la barre de l’outil')); before?.(); travel(-1); }}); };
         const travel = d => { const from = d < 0 ? hist : fut, to = d < 0 ? fut : hist; if (!from.length) { A().toast?.(d < 0 ? T('Rien à annuler.') : T('Rien à rétablir.')); return; } to.push(snap()); spec = normalize(unsnap(from.pop())); lastKey = ''; if (!layerOf(sel) && !sel.startsWith('_')) sel = '_fond'; dirty = true; touch(); drawAll(); };
         const undoBtns = () => { $('[data-cl-cmd="undo"]').disabled = !hist.length; $('[data-cl-cmd="redo"]').disabled = !fut.length; };
         /* ── enregistrer : le premier enregistrement crée la carte ; ensuite enregistrée toute seule ── */
@@ -1155,8 +1159,8 @@
             if (c === 'nopersons') return apply('params.persons', []);
             if (c === 'savestyle') { const P = presets(), base = T(P[spec.preset]?.label || 'Mon style'); const nm = UI().freeName ? UI().freeName(T('Mon style'), Object.values(P).map(p => T(p.label))) : `${T('Mon style')} ${myStyles().length + 1}`;
                 const p = readPref(), key = uid('m'); p.styles = [...myStyles(), {key, label: nm, theme: Object.fromEntries(THEME_KEYS.map(k => [k, spec.theme[k]]))}].slice(-20); writePref(p);
-                mutate(s => { s.preset = key; s.modified = false; }); A().undoToast?.(T('« {n} » rejoint les styles tout faits (d’après « {b} »)', {n: nm, b: base}), {undo: () => { const q = readPref(); q.styles = myStyles().filter(x => x.key !== key); writePref(q); travel(-1); }}); return; }
-            if (c === 'delstyle') { const key = spec.preset, old = myStyles(); const q = readPref(); q.styles = old.filter(x => x.key !== key); writePref(q); mutate(s => { s.preset = 'creme'; s.modified = true; }); A().undoToast?.(T('Style retiré'), {undo: () => { const r = readPref(); r.styles = old; writePref(r); travel(-1); }}); return; }
+                mutate(s => { s.preset = key; s.modified = false; }); undoable(T('« {n} » rejoint les styles tout faits (d’après « {b} »)', {n: nm, b: base}), () => { const q = readPref(); q.styles = myStyles().filter(x => x.key !== key); writePref(q); }); return; }
+            if (c === 'delstyle') { const key = spec.preset, old = myStyles(); const q = readPref(); q.styles = old.filter(x => x.key !== key); writePref(q); mutate(s => { s.preset = 'creme'; s.modified = true; }); undoable(T('Style retiré'), () => { const r = readPref(); r.styles = old; writePref(r); }); return; }
             if (c === 'fondimg') { chooseImage().then(u => { if (u) mutate(s => { s.theme.fondImage = u; s.theme.fond = 'image'; }); }); return; }
             if (c === 'layerimg') { chooseImage().then(u => { if (u) mutate(s => { const l = s.layers.find(x => x.id === sel); if (l) l.style.href = u; }); }); return; }
         }
@@ -1172,7 +1176,7 @@
             if (b.hasAttribute('data-cl-lock')) return mutate(s => { if (lid === '_deco') s.deco.locked = !s.deco.locked; else { const l = s.layers.find(x => x.id === lid); if (l) l.locked = !l.locked; } }, '', {panel: false, redraw: false});
             if (b.hasAttribute('data-cl-up') || b.hasAttribute('data-cl-dn')) { const i = spec.layers.findIndex(x => x.id === lid), j = b.hasAttribute('data-cl-up') ? i + 1 : i - 1; if (i < 0 || j < 0 || j >= spec.layers.length) return; mutate(s => { const L = s.layers; [L[i], L[j]] = [L[j], L[i]]; }, '', {panel: false}); el.querySelector(`[data-cl-li="${CSS.escape(lid)}"] [${b.hasAttribute('data-cl-up') ? 'data-cl-up' : 'data-cl-dn'}]`)?.focus(); return; }
             if (b.hasAttribute('data-cl-del')) { const i = spec.layers.findIndex(x => x.id === lid), L = layerOf(lid); if (i < 0) return; mutate(s => { s.layers.splice(i, 1); }); if (sel === lid) { sel = '_fond'; drawAll(); }
-                A().undoToast?.(T('Calque « {n} » supprimé', {n: lname(L)}), {undo: () => travel(-1)}); }
+                undoable(T('Calque « {n} » supprimé', {n: lname(L)})); }
         });
         el.addEventListener('toggle', e => { const d = e.target.closest?.('[data-cl-sec]'); if (!d) return; const p = readPref(); p.open = {...prefOpen(), [d.dataset.clSec]: d.open}; writePref(p); }, true);
         el.addEventListener('keydown', e => {
@@ -1247,7 +1251,7 @@
         /* ── fermer ── */
         async function close({silent = false} = {}) {
             if (!el.isConnected) return;
-            if (!silent && dirty && !ro && id) { try { await save(); } catch (e) { if (e.asked) return; } } // « autre fenêtre » sans réponse : la carte reste ouverte, rien n’est perdu
+            if (!silent && dirty && !ro && id) { try { await save(); } catch (e) { if (e.asked || !await A().confirmBox('Les dernières modifications seront perdues.', {title: 'Fermer sans enregistrer ?', okLabel: 'Fermer sans enregistrer', danger: true})) return; } if (!el.isConnected) return; } // « autre fenêtre » sans réponse, ou serveur arrêté : la carte reste ouverte, rien n’est perdu
             try { el.close(); } catch (_) {} el.remove(); if (!document.querySelector('.cl-tool')) document.documentElement.classList.remove('cl-open');
             if (current === api) current = null;
             if (!silent) opts.onClose?.(id);
@@ -1255,7 +1259,7 @@
         }
         const fillFrom = m => { const D = new Map((m.layers || []).filter(L => L.data).map(L => [L.id, L])); spec.layers.forEach(L => { const x = D.get(L.id); if (L.store && !L.data && x) L.data = x.data; }); if (spec.frozen?.store) spec.frozen.data = {...(m.frozen?.data || {}), ...(spec.frozen.data || {})};
             [...hist, ...fut].forEach(h => { const s = JSON.parse(h.s); s.layers.forEach(L => { const x = D.get(L.id); if (L.store && !h.d[L.id] && x) h.d[L.id] = textOf(x.data); }); }); drawAll(); };
-        const api = {el, opts, live: () => spec, mutate, name: () => name, dirty: () => dirty, pristine: () => !hist.length && !!id && !dirty, filled: () => drawAll(), fill: fillFrom,
+        const api = {el, opts, live: () => spec, mutate, undoable, name: () => name, dirty: () => dirty, pristine: () => !hist.length && !!id && !dirty, filled: () => drawAll(), fill: fillFrom,
             /** remplace la carte montrée sans étape ↶ (relue du serveur, ou réunie avec une autre fenêtre) */
             reset: s => { spec = normalize(s); hist.length = 0; fut.length = 0; dirty = false; if (!layerOf(sel) && !sel.startsWith('_')) sel = '_fond'; drawAll(); status('saved'); }, merge: s => { spec = normalize(s); if (!layerOf(sel) && !sel.startsWith('_')) sel = '_fond'; },
             spec: () => clone(spec), set: s => { mutate(x => { Object.keys(x).forEach(k => delete x[k]); Object.assign(x, normalize(s)); }); }, close, save, id: () => id, select: lid => { sel = lid; drawAll(); }, redraw: () => drawAll(), drawMap: () => drawMap(), sel: () => sel, ro,

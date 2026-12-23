@@ -487,7 +487,10 @@ function website_avb_remote_write(?array $j): void
 /** POST website_present_remote {code, cmd} : SEULEMENT un appareil invité du réseau de la maison ; n'écrit rien dans la base */
 function website_avb_remote(array $d): never
 {
-    if (!function_exists('lan_device') || !lan_device() || !empty(lan_device()['forged'])) { json_response(['error' => 'La télécommande marche seulement depuis un téléphone relié par 🖧 Plusieurs ordinateurs.'], 403); }
+    if (!function_exists('lan_device') || !lan_device() || !empty(lan_device()['forged'])) {
+        if (function_exists('kiosk_guard')) { kiosk_guard('website_present_remote', true); } // l'ordinateur principal en consultation : le refus habituel (423)
+        json_response(['error' => 'La télécommande marche seulement depuis un téléphone relié par 🖧 Plusieurs ordinateurs.'], 403);
+    }
     $j = website_avb_remote_read();
     if (!$j) { json_response(['error' => 'Aucune présentation en cours sur l’ordinateur.'], 404); }
     $cmd = (string) ($d['cmd'] ?? '');

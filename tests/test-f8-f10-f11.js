@@ -113,7 +113,8 @@ function readZip(file) {
         checks.push(['F11 : résumé avant l’export (ce qui part, vivants et confidentielles retirés, photos laissées de côté)', () => {
             const s = out.prev.body.summary;
             assert.equal(out.prev.status, 200); assert.equal(s.people, 4); assert.equal(s.living_hidden, 2); assert.equal(s.private_removed, 1);
-            assert.equal(s.photos, 1); assert.equal(s.media_skipped_hidden, 2); // la photo du vivant et celle du visage nommé (celle de la fiche confidentielle ne touche aucune fiche qui part) assert.ok(s.names_redacted >= 1); assert.equal(out.prev.body.root.name, 'Pierre DUPONT');
+            assert.equal(s.photos, 1); assert.equal(s.media_skipped_hidden, 2); // la photo du vivant et celle du visage nommé (celle de la fiche confidentielle ne touche aucune fiche qui part)
+            assert.ok(s.names_redacted >= 1); assert.equal(out.prev.body.root.name, 'Pierre DUPONT');
         }]);
         checks.push(['F11 : toute la base — aucun vivant, aucune fiche confidentielle, aucune photo de vivant, nom retiré de la note', () => {
             const d = strict(out.zAll);

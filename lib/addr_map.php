@@ -198,7 +198,7 @@ function addr_ban_download(PDO $pdo, array $data): array
     $ch = curl_init(sprintf(ADDR_BAN_URL, $dept));
     curl_setopt_array($ch, [CURLOPT_FILE => $fh, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 5, CURLOPT_CONNECTTIMEOUT => 20, CURLOPT_TIMEOUT => 1800,
         CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_USERAGENT => 'LCNDA (logiciel de genealogie)', CURLOPT_FAILONERROR => true] + (function_exists('lcnda_curl_tls') ? lcnda_curl_tls() : []));
-    $ok = curl_exec($ch); $err = curl_error($ch); unset($ch); fclose($fh);
+    $ok = db_wait_unlocked($pdo, static fn() => curl_exec($ch)); $err = curl_error($ch); unset($ch); fclose($fh);
     if (!$ok || filesize($tmp) < 1000) { @unlink($tmp); throw new RuntimeException('Téléchargement interrompu' . ($err !== '' ? ' (' . $err . ')' : '') . '. Vérifie la connexion à Internet.'); }
     rename($tmp, $final);
     $out = ['dept' => $dept, 'size' => filesize($final)];

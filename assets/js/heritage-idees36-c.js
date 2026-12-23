@@ -297,7 +297,7 @@
         const host = document.createElement('div'); host.innerHTML = svg; const s = host.querySelector('svg'); if (!s) return {svg, n: 0};
         const set = new Set(added.map(x => fold(x)).filter(Boolean)); let n = 0;
         s.querySelectorAll('text').forEach(t => { const f = fold(t.textContent); if (f && [...set].some(x => x && (f === x || (x.length >= 4 && f.includes(x))))) { t.setAttribute('fill', '#1a8a3a'); t.setAttribute('font-weight', '700'); t.setAttribute('class', `${t.getAttribute('class') || ''} i36-added`.trim()); n++; } });
-        return {svg: s.outerHTML, n};
+        return {svg: new XMLSerializer().serializeToString(s), n};
     };
     const isLiveD = d => !!d?.spec?.live;
     const dateOf = d => { const s = String(d.updated_at || d.created_at || ''); const t = s ? new Date(s.replace(' ', 'T') + (/Z|[+-]\d\d:?\d\d$/.test(s) ? '' : 'Z')) : null; return t && !isNaN(t) ? t.toLocaleDateString(window.LCNDA_I18N?.locale?.() || 'fr-FR', {day: 'numeric', month: 'short', year: 'numeric'}) : ''; };

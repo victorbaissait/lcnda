@@ -107,6 +107,7 @@ function cplus_http(string $step, string $url, ?array $post = null, int $max = 6
     if ($code === 0) { throw new RuntimeException(i18n_t('Pas de connexion à Internet : réessaie quand tu seras connecté.') . ($err !== '' ? " ({$err})" : '')); }
     if ($code === 429 || $code === 503 || $code === 504) { throw new RuntimeException(i18n_t('Le site est très demandé en ce moment : réessaie dans une minute.')); }
     if ($code < 200 || $code >= 300) { throw new RuntimeException(i18n_t('Le site répond {code}.', ['code' => (string) $code])); }
+    if ($err !== '') { throw new RuntimeException(i18n_t('Téléchargement interrompu : réessaie.')); } // « 200 », puis la connexion est tombée : ce n'est pas le fichier entier
     if ($rec !== '') { @file_put_contents($rec . '/' . preg_replace('/[^A-Za-z0-9_.-]/', '', $step), $body); }
     return $body;
 }
@@ -115,6 +116,7 @@ function cplus_json(string $step, string $url, ?array $post = null): array
     $j = json_decode(cplus_http($step, $url, $post), true);
     if (!is_array($j)) { throw new RuntimeException(i18n_t('Réponse illisible du site.')); }
     if (isset($j['error']['info'])) { throw new RuntimeException(mb_substr((string) $j['error']['info'], 0, 200)); }
+    if (!empty($j['remark']) && empty($j['elements'])) { throw new RuntimeException(i18n_t('Le site est très demandé en ce moment : réessaie dans une minute.')); } // OpenStreetMap a abandonné la demande : ce n'est pas « rien ici »
     return $j;
 }
 function cplus_wd(string $step, array $q): array { return cplus_json($step, 'https://www.wikidata.org/w/api.php?' . http_build_query($q + ['format' => 'json', 'formatversion' => '2'])); }
@@ -308,7 +310,7 @@ function cplus_images(PDO $pdo, array $q): array
                 'iiextmetadatafilter' => 'DateTimeOriginal|DateTime|Artist|Credit|LicenseShortName|LicenseUrl|UsageTerms|ImageDescription|ObjectName|Categories']);
             foreach ($jj['query']['pages'] ?? [] as $pg) { $pages[(string) ($pg['title'] ?? '')] = $pg; }
         }
-        $j = ['query' => ['pages' => array_values($pages)]];
+        $j = ['query' => ['pages' => array_values($pages)]]; $items = [];
         foreach ($j['query']['pages'] ?? [] as $pg) {
             $ii = $pg['imageinfo'][0] ?? null; if (!$ii || !preg_match('#^image/(jpeg|png|webp|gif|tiff)$#', (string) ($ii['mime'] ?? 'image/jpeg'))) { continue; }
             $md = $ii['extmetadata'] ?? [];

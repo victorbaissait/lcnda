@@ -113,6 +113,7 @@
                 const digest = Number(body.querySelector('[name=ip_digest]')?.value || 0) || 0;
                 const r = await post('releves_import', {acts: st.acts, links, digest_id: digest, label: fs[0].name, format: st.prep.mode === 'csv' ? 'CSV d’un cercle' : 'Nimègue'});
                 undoToken = r.undo; await afterImport();
+                if (r.skipped?.length) A().toast?.(`⚠️ ${r.skipped[0]}${r.skipped.length > 1 ? ` (et ${r.skipped.length - 1} autre${r.skipped.length > 2 ? 's' : ''})` : ''}`, 'error');
                 const bits = [plural(r.acts, 'acte importé', 'actes importés'), r.created ? plural(r.created, 'fiche créée', 'fiches créées') : '', r.linked ? plural(r.linked, 'personne reliée', 'personnes reliées') : ''].filter(Boolean).join(', ');
                 return {message: `${bits}.`, undo: async () => { await post('releves_undo', {token: undoToken}); await afterImport(); }};
             }});

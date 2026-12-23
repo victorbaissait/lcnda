@@ -141,7 +141,11 @@ function tresor_tree(PDO $pdo): array
     foreach ($pdo->query('SELECT family_id, child_id FROM family_children ORDER BY position, id') as $r) {
         $f = $families[(int) $r['family_id']] ?? null; $c = (int) $r['child_id']; if (!$f || !isset($people[$c])) { continue; }
         $families[(int) $r['family_id']]['children'][] = $c;
-        foreach ([$f['a'], $f['b']] as $par) { if ($par && isset($people[$par])) { $people[$c][$people[$par]['gender'] === 'female' ? 'mother' : 'father'] ??= $par; } }
+    }
+    require_once __DIR__ . '/filiation.php'; // le même père et la même mère que partout (adoption, beau-parent…)
+    foreach (filiation_parents($pdo) as $c => [$fa, $mo]) {
+        if (!isset($people[$c])) { continue; }
+        if ($fa && isset($people[$fa])) { $people[$c]['father'] = $fa; } if ($mo && isset($people[$mo])) { $people[$c]['mother'] = $mo; }
     }
     $events = [];
     $hasCause = (bool) $pdo->query("SELECT 1 FROM pragma_table_info('events') WHERE name='cause'")->fetchColumn(); // 🧠 la cause du décès (carte mentale « ses branches »)
@@ -193,7 +197,7 @@ function tresor_share_hidden_all(PDO $pdo): array
     if (!function_exists('gedcom_share_hidden')) { require_once __DIR__ . '/gedcom.php'; }
     $run = static fn() => gedcom_share_hidden($pdo, tresor_share_rows($pdo), $pdo->query('SELECT id, partner1_id, partner2_id FROM families')->fetchAll());
     if (!function_exists('calc_cached')) { return $run(); }
-    return calc_cached($pdo, 'share_hidden', ['persons', 'events', 'event_types', 'families', 'family_children'], [date('Y'), $_GET['death_cutoff_year'] ?? ''], $run);
+    return calc_cached($pdo, 'share_hidden', ['persons', 'events', 'event_types', 'families', 'family_children', 'census_members', 'census_records'], [date('Y'), $_GET['death_cutoff_year'] ?? ''], $run);
 }
 
 /** En consultation : les personnes à ne jamais montrer (vivants déclarés ou probables, fiches confidentielles) [id => true] ; [] sinon */

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* 🔎 Chercher dans les listes à ranger (assets/js/app-reorder-search.js, UI.reorderSearch ; docs/UI.md « Chercher dans une liste à ranger »).
+/* 🔍 Chercher dans les listes à ranger (assets/js/app-reorder-search.js, UI.reorderSearch ; docs/UI.md « Chercher dans une liste à ranger »).
  *  1. Sans navigateur : la logique (accents, plusieurs mots, surlignage, états, ligne gardée), jamais l'ordre ; chargement ; textes traduits.
  *  2. Navigateur : les pages de l'app et des Réglages, et chaque fenêtre ouverte par « Réorganiser / Réordonner / Organiser / Ranger / Colonnes… » :
  *     une liste de 8 éléments ou plus a sa case ; une recherche la réduit, ne déplace rien et n'enregistre rien ; effacer remet tout ;
@@ -85,9 +85,9 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
     const browser = await chromium.launch(), errs = [];
     const READY = () => window.LCNDA_APP?.state?.csrf && window.LCNDA_UI?.reorderSearch && window.LCNDA_UI?.bars && window.LCNDA_EXT?.fiches?.render;
     try {
-        const ctx = await browser.newContext({viewport: {width: 1280, height: 900}}), p = await ctx.newPage(); p.setDefaultTimeout(15000);
+        const ctx = await browser.newContext({viewport: {width: 1280, height: 900}}), p = await ctx.newPage(); p.setDefaultTimeout(30000); p.setDefaultNavigationTimeout(90000);
         p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => { errs.push('dialogue du navigateur : ' + d.message()); d.dismiss().catch(() => {}); });
-        const load = async () => { await p.goto(base); await p.waitForFunction(READY, null, {timeout: 60000}); await sleep(800); };
+        const load = async () => { await p.goto(base, {waitUntil: 'domcontentloaded'}); await p.waitForFunction(READY, null, {timeout: 90000}); await sleep(800); };
         await load();
 
         /** toutes les listes connues à l'écran : la case est là s'il le faut ; une recherche réduit, ne déplace rien, n'enregistre rien ; effacer remet tout */
@@ -125,7 +125,7 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
         });
         const RE = /Réorganiser|Réordonner|Organiser|Ranger|Personnaliser|Colonnes|Boutons de l/.source;
         const found = new Map(), bad = new Set(), tried = new Set();
-        const note = (r, at) => { r.out.forEach(x => { if (!found.has(x.where)) found.set(x.where, {...x, at}); }); r.bad.forEach(x => bad.add(`${at} → ${x}`)); };
+        const note = (r, at) => { r.out.forEach(x => { if (!found.has(x.where)) found.set(x.where, {...x, at}); }); r.bad.forEach(x => { const m = `${at} → ${x}`; if (!bad.has(m)) console.log('  ! ' + m); bad.add(m); }); };
         const closeAll = () => p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); document.querySelectorAll('.ui-actmenu').forEach(m => m.remove()); });
         const visit = async at => {
             note(await check(), at);
@@ -215,7 +215,7 @@ echo json_encode(['fiche' => $fiche, 'inv' => $inv]);`], {cwd: root, encoding: '
             const box = await p.locator(`${DLG} [data-order-key=".cpo-ctl"] .order-grip`).boundingBox(); await p.mouse.move(box.x + 5, box.y + 5); await p.mouse.down(); await p.mouse.move(box.x + 5, box.y + 90, {steps: 5}); await p.mouse.up(); await sleep(300);
             assert.deepStrictEqual((await rows()).map(r => r.k), b4, 'glisser ne range rien');
         });
-        await t('Échap : d’abord la recherche, ensuite la fenêtre ; Entrée ne ferme rien ; × efface ; rien trouvé : « Effacer la recherche »', async () => {
+        await t('Échap : d’abord la recherche, ensuite la fenêtre ; Entrée ne ferme rien ; × efface ; rien trouvé : « Vider la recherche »', async () => {
             await p.focus(Q); await p.keyboard.press('Enter'); await sleep(150); assert.ok(await p.isVisible(DLG));
             await p.keyboard.press('Escape'); await sleep(200); assert.ok(await p.isVisible(DLG)); assert.strictEqual(await p.inputValue(Q), ''); assert.strictEqual((await shown()).length, first.length);
             await type('zzz'); assert.ok(await p.isVisible(`${DLG} .bar-cfg-main .rs-empty`)); await p.click(`${DLG} .bar-cfg-main .rs-empty [data-rs-clear]`); await sleep(200); assert.strictEqual((await shown()).length, first.length);

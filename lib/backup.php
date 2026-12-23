@@ -14,6 +14,10 @@ declare(strict_types=1);
 const BACKUP_MARKER = 'lcnda-sauvegarde.json';
 const BACKUP_MEDIA_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'heic', 'heif', 'tif', 'tiff', 'bmp',
     'pdf', 'mp3', 'm4a', 'aac', 'wav', 'aif', 'aiff', 'aifc', 'ogg', 'flac', 'mov', 'mp4', 'm4v', 'webm', 'avi', 'mkv'];
+/** Ce que l'app range aussi elle-même dans les médias : documents et tableurs (« Lots », traitement de texte), livres EPUB, sons de « Ma musique »,
+ *  courriels d'une enquête, archives faites par « Compresser ». Une sorte ajoutée à un de ces outils s'ajoute ici : sinon une sauvegarde ne la rend pas. */
+const BACKUP_MEDIA_DOCUMENTS = ['docx', 'odt', 'rtf', 'md', 'txt', 'html', 'xlsx', 'ods', 'csv', 'eml', 'epub', 'opus', 'oga', 'ogv',
+    'zip', '7z', 'tar', 'gz', 'bz2', 'xz', 'zst', 'lz4', 'lz', 'lzma', 'z', 'iso', 'cpio', 'warc'];
 
 /**
  * 🔒 Un nom de fichier venu d'un fichier reçu (paquet MacFamilyTree, archive d'un dossier de succession, dossier partagé à deux
@@ -25,7 +29,8 @@ function media_import_name_ok(string $name): bool
 {
     $ext = strtolower(pathinfo(str_replace('\\', '/', $name), PATHINFO_EXTENSION));
     // les documents rangés par « Lots » (lib/lots.php) et le traitement de texte ; un .html n'y est jamais servi comme une page (router.php, .htaccess)
-    return in_array($ext, BACKUP_MEDIA_EXTENSIONS, true) || in_array($ext, ['docx', 'odt', 'rtf', 'md', 'txt', 'html', 'xlsx', 'ods', 'csv'], true);
+    if (in_array($ext, BACKUP_MEDIA_EXTENSIONS, true)) { return true; }
+    return in_array($ext, BACKUP_MEDIA_DOCUMENTS, true) && !preg_match('/\.(php\d?|phtml|pht|phar|phps|svgz?|m?js)\./i', basename(str_replace('\\', '/', $name)));
 }
 
 /** Fichiers de médias à sauvegarder (chemin relatif à MEDIA_DIR ⇒ chemin absolu), sans fichiers cachés. */
@@ -296,6 +301,7 @@ function restore_package_upload(array $file): never
     try {
         $ext = strtolower(pathinfo((string) $file['name'], PATHINFO_EXTENSION));
         $mediaEntries = [];
+        $refused = []; // fichiers de media/ qui ne sont pas repris (une sorte que l'app ne range pas) : dits à la fin, jamais oubliés en silence
         if ($ext === 'zip') {
             $stats['format'] = 'sauvegarde complète';
             $zip = new ZipArchive();
@@ -314,7 +320,10 @@ function restore_package_upload(array $file): never
                 $name = (string) $zip->getNameIndex($i);
                 if (str_ends_with($name, '/') || str_contains($name, '..') || str_contains($name, '\\') || preg_match('#^(/|[A-Za-z]:)#', $name) || preg_match('#(^|/)(__MACOSX|\.)#', $name)) { continue; } // chemins absolus (Mac, Windows) refusés
                 if ($dbEntry === null && preg_match('/\.(db|sqlite)$/i', $name)) { $dbEntry = $i; continue; }
-                if (in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), BACKUP_MEDIA_EXTENSIONS, true)) { $mediaEntries[$i] = $name; }
+                // une photo, un son, un PDF : où qu'il soit dans l'archive ; un document (tableur, livre, courriel…) : seulement celui du dossier media/ (jamais le LISEZ-MOI)
+                $inMedia = (bool) preg_match('#(^|/)media/#', $name);
+                if (in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), BACKUP_MEDIA_EXTENSIONS, true) || ($inMedia && media_import_name_ok($name))) { $mediaEntries[$i] = $name; }
+                elseif ($inMedia) { $refused[] = basename($name); }
             }
             if ($dbEntry === null) { throw new RuntimeException('Aucune base (.db) dans cette archive.'); }
             // Taille une fois décompressée : jamais plus que la place libre (un petit .zip piégé peut gonfler à des Go)
@@ -378,6 +387,10 @@ function restore_package_upload(array $file): never
         foreach ($valid['media_files'] as $name) { if (!is_file(MEDIA_DIR . '/' . $name)) { $missing++; } }
         $stats['media'] = count($valid['media_files']);
         $stats['media_missing'] = $missing;
+        if ($refused) {
+            $stats['warnings'][] = i18n_t('Fichiers de la sauvegarde qui n’ont pas été repris (l’app ne range pas cette sorte de fichier) : {names}. Ils restent dans la sauvegarde.',
+                ['names' => implode(', ', array_slice($refused, 0, 10)) . (count($refused) > 10 ? '… (' . count($refused) . ')' : '')]);
+        }
 
         // Remplace la base vide de l'installation par la base reçue
         foreach ([DB_PATH, DB_PATH . '-wal', DB_PATH . '-shm', DB_PATH . '-journal'] as $old) {
@@ -398,6 +411,13 @@ function restore_package_upload(array $file): never
     // Ouvre la base : mode WAL remis et structure mise à jour (avec copie de sécurité) si elle est ancienne.
     $pdo = db();
     $stats['schema_version'] = (int) $pdo->query('PRAGMA user_version')->fetchColumn();
+    // 🔒 carnets confidentiels, coins secrets… chiffrés ailleurs : gardés, mais illisibles ici ; dit tout de suite, pas découvert plus tard
+    require_once __DIR__ . '/mes_cles.php';
+    try { $sealed = mes_cles_sealed_counts($pdo); } catch (Throwable) { $sealed = ['unreadable' => 0]; }
+    if ($sealed['unreadable'] > 0) {
+        $stats['sealed_unreadable'] = $sealed['unreadable'];
+        $stats['warnings'][] = i18n_t('Éléments chiffrés sur un autre ordinateur (carnets confidentiels, coins secrets, « Préparer l’après ») : {n}. Ils sont gardés tels quels, mais ne se lisent que là-bas : leur clé n’est jamais dans une sauvegarde.', ['n' => $sealed['unreadable']]);
+    }
     json_response(['ok' => true, 'stats' => $stats, 'existing_persons_before' => 0, 'fusion_needed' => false]);
 }
 

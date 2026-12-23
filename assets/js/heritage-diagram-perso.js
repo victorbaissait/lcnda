@@ -327,7 +327,7 @@
     /** onTime(patch) : De / À / pas changés sous l'aperçu de l'éditeur (gardés dans spec.o.time) ; sans lui (diagramme posé), la lecture change sur place */
     function player(box, spec, {onStop = null, onTime = null} = {}) {
         // 🎢 un diagramme en mouvement (heritage-diagram-course-mouvement.js) : la même barre, mais elle avance en continu, au rythme réglé
-        const CM = ext.courseMouvement, F = ext.diagramAnime?.film?.(spec) || CM?.film?.(spec) || ext.animeConstruit?.film?.(spec) || null, AC = !!F?.rec, T = (F ? null : timeInfo(spec)) || F; if (!T || T.years.length < 2) return null;
+        const CM = ext.courseMouvement, F = (ext.animeConstruit?.own?.(spec) ? ext.animeConstruit.film(spec) : ext.diagramAnime?.film?.(spec) || CM?.film?.(spec)) || null, AC = !!F?.rec, T = (F ? null : timeInfo(spec)) || F; if (!T || T.years.length < 2) return null;
         const host = box.parentElement; host.querySelector(':scope > .h-dgp-play')?.remove();
         const o = spec.o || {}, tm = o.time || {};
         let i = T.years.length - 1, timer = 0, speed = SPEEDS.find(s => s[0] === (tm.speed || ''))?.[2] || 450, loop = !!tm.loop;
@@ -346,10 +346,11 @@
         let stop = () => { if (timer) clearInterval(timer); timer = 0; pb.textContent = '▶'; pb.setAttribute('aria-label', i18n('Lire les années')); };
         const tick = () => { if (!box.isConnected || !bar.isConnected) return stop(); if (i >= T.years.length - 1) { if (loop) return show(0); stop(); onStop?.(); return; } show(i + 1); };
         let start = () => { if (i >= T.years.length - 1) show(0); pb.textContent = '⏸'; pb.setAttribute('aria-label', i18n('Mettre en pause')); timer = setInterval(tick, calm() ? Math.max(speed, 1200) : speed); };
+        let label = null, first = false; // aussi pour « ⤢ Tout », plus bas
         if (F) { // en continu : i = la seconde du film ; mouvements réduits : une année à la fois
-            const rate = () => (speed > 450 ? .5 : speed < 450 ? 2 : 1), label = sec => { range.value = String(sec); out.textContent = AC ? F.label(F.yearAt(sec)) : fmt(Math.floor(F.yearAt(sec) + 1e-6), 0); }; // AC : un diagramme qui se construit (heritage-diagram-anime-construit.js) dit lui-même où il en est
-            let first = !!F.mine && F.still < F.dur; // 🎬 heritage-diagram-anime-tous.js : au repos, l'instant qui ressemble au dessin affiché ; ▶ part du début
-            i = F.mine ? F.still : AC ? F.dur : CM.posOf(box) ?? F.secOf(CM.stillYear(spec, F)); i = clamp(i, 0, F.dur); if (!AC || F.mine) label(i); else if (F.build) out.textContent = '100 %'; else out.textContent = fmt(Math.floor(F.to + 1e-6), 0);
+            const rate = () => (speed > 450 ? .5 : speed < 450 ? 2 : 1); label = sec => { range.value = String(sec); out.textContent = AC ? F.label(F.yearAt(sec)) : fmt(Math.floor(F.yearAt(sec) + 1e-6), 0); }; // AC : un diagramme qui se construit (heritage-diagram-anime-construit.js) dit lui-même où il en est
+            first = !!F.mine && F.still < F.dur; // 🎬 heritage-diagram-anime-tous.js : au repos, l'instant qui ressemble au dessin affiché ; ▶ part du début
+            i = F.mine ? F.still : AC ? F.dur : CM.posOf(box) ?? F.secOf(CM.stillYear(spec, F)); i = clamp(i, 0, F.dur); if (!AC || F.mine) label(i); else out.textContent = F.build ? '100 %' : String(Math.floor(F.to + 1e-6));
             show = sec => { first = false; i = clamp(sec, 0, F.dur); if (!AC) CM.keepPos(box, i); label(i); box.innerHTML = F.svg(F.yearAt(i)); };
             const cut = () => { cancelAnimationFrame(timer); clearTimeout(timer); timer = 0; };
             stop = () => { cut(); pb.textContent = '▶'; pb.setAttribute('aria-label', i18n('Lire les années')); };
@@ -679,7 +680,7 @@
         const shownSpec = shown || api.spec();
         const onTime = patch => { const s = api.spec(); s.o = s.o || {}; const tm = {...(s.o.time || {})}; Object.entries(patch).forEach(([k, v]) => { if (v === undefined) delete tm[k]; else tm[k] = v; }); s.o.time = tm; api.changed(); api.repaintPerso?.(); };
         const AN = ext.diagramAnime; let bar = null;
-        if (AN?.film?.(shownSpec) || ext.courseMouvement?.film?.(shownSpec) || ext.animeConstruit?.film?.(shownSpec) || timeInfo(shownSpec)) bar = player(prev, shownSpec, {onStop: () => api.redraw?.(), onTime});
+        if ((ext.animeConstruit?.own?.(shownSpec) ? ext.animeConstruit.film(shownSpec) : AN?.film?.(shownSpec) || ext.courseMouvement?.film?.(shownSpec)) || timeInfo(shownSpec)) bar = player(prev, shownSpec, {onStop: () => api.redraw?.(), onTime});
         else prev.parentElement?.querySelector(':scope > .h-dgp-play')?.remove();
         AN?.afterPlayer?.(prev, bar, shownSpec); // 🎬 ce que dit chaque passage ; le film joué dès qu'on le change
         bulle(prev, shownSpec, api);

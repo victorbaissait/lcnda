@@ -304,6 +304,37 @@ function event_dates_sort_ensure(PDO $pdo): void
     } catch (Throwable $_) { /* base occupée : ce sera fait à la prochaine ouverture */ }
 }
 
+/**
+ * La base ouverte par db() : PDO, avec deux gestes sûrs.
+ *  - Une transaction prend le verrou d'écriture TOUT DE SUITE (sauf pendant une lecture GET, qui n'écrit pas) : sans lui, lire puis
+ *    écrire pendant qu'une autre demande enregistre échoue aussitôt (« database is locked » : en mode WAL, ce qui a été lu n'est plus
+ *    à jour), sans même attendre son tour. Donc rien de long (réseau, IA, programme) dans une transaction : db_wait_unlocked().
+ *  - Un échec grave (disque plein) fait annuler la transaction par SQLite lui-même : rollBack() ne lève pas alors une seconde
+ *    erreur (« no transaction is active ») qui cacherait la vraie et empêcherait la suite du nettoyage.
+ */
+final class LcndaDb extends PDO
+{
+    public function beginTransaction(): bool
+    {
+        $ok = parent::beginTransaction();
+        if ($ok && empty($GLOBALS['LCNDA_READ_REQUEST'])) {
+            try { parent::exec('DELETE FROM main.persons WHERE 0'); }
+            catch (Throwable $e) { if (db_error_is_busy($e)) { $this->rollBack(); throw $e; } } // autre erreur (table absente, base en lecture seule) : la vraie écriture la dira
+        }
+        return $ok;
+    }
+
+    public function rollBack(): bool
+    {
+        try { return parent::rollBack(); }
+        catch (PDOException $e) {
+            if (stripos($e->getMessage(), 'no transaction is active') === false) { throw $e; }
+            try { parent::exec('BEGIN'); parent::rollBack(); } catch (Throwable $_) {} // PDO se croit encore dans la transaction : les remettre d'accord
+            return true;
+        }
+    }
+}
+
 function db(): PDO
 {
     static $pdo = null;
@@ -315,7 +346,7 @@ function db(): PDO
         throw new RuntimeException('La base locale n\'a pas encore été importée.');
     }
 
-    $c = new PDO('sqlite:' . DB_PATH, null, null, [
+    $c = new LcndaDb('sqlite:' . DB_PATH, null, null, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
     ]);
@@ -383,6 +414,20 @@ function db_error_is_busy(Throwable $e): bool
 {
     $code = $e instanceof PDOException ? (int) ($e->errorInfo[1] ?? 0) : 0;
     return $code === 5 || $code === 6 || (bool) preg_match('/database (table )?is locked|SQLITE_BUSY/i', $e->getMessage());
+}
+
+/**
+ * Attendre un site pendant une écriture : le verrou d'écriture de la base, pris par handle_write (api.php), est rendu pendant l'attente
+ * puis repris — sinon une fiche enregistrée en même temps attend elle aussi, puis échoue (« La base est occupée »).
+ * À appeler avant toute écriture de la demande : ce qui précède est validé tout de suite (au plus une table créée à la demande).
+ * Aucune lecture ne doit rester ouverte (closeCursor), sinon l'écriture qui suit est refusée si quelqu'un a écrit pendant l'attente.
+ */
+function db_wait_unlocked(PDO $pdo, callable $wait): mixed
+{
+    if (!$pdo->inTransaction()) { return $wait(); }
+    $pdo->commit();
+    try { return $wait(); }
+    finally { $pdo->beginTransaction(); $pdo->exec('DELETE FROM persons WHERE 0'); } // le verrou, comme begin_write_transaction() (api.php)
 }
 
 /**
@@ -1545,7 +1590,8 @@ function json_response(mixed $data, int $status = 200): never
     if (is_array($data) && isset($data['error']) && is_string($data['error']) && function_exists('i18n_t') && i18n_lang() !== 'fr') { $data['error'] = i18n_t($data['error']); }
     // « ＋ Ajouter un critère » : la réponse dit si les critères ont vraiment servi (lib/diagram_options.php : dgo_people) — la page ne l'annonce qu'alors
     if (!empty($GLOBALS['LCNDA_CRIT_APPLIED']) && is_array($data) && $data && !array_is_list($data)) { $data['_crit_applied'] = true; }
-    $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    // un octet mal codé (vieux fichier importé) devient « � » à l'écran : une seule fiche abîmée ne ferme jamais toute l'application
+    $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
     echo function_exists('vis_json_filter') ? vis_json_filter($json) : $json; // 🙈 jamais le nom de fichier d'une image masquée (lib/visibilite.php)
     exit;
 }
@@ -1941,8 +1987,9 @@ function log_change(PDO $pdo, string $entityType, ?int $entityId, string $action
         $entityId,
         $action,
         $summary,
-        $before ? json_encode($before, JSON_UNESCAPED_UNICODE) : null,
-        $after ? json_encode($after, JSON_UNESCAPED_UNICODE) : null,
+        // sans JSON_INVALID_UTF8_SUBSTITUTE, un seul octet mal codé rendait la copie VIDE : « Restaurer » ne rendait plus rien
+        $before ? json_encode($before, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) : null,
+        $after ? json_encode($after, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) : null,
     ]);
     // ⚖️ une fiche créée pendant que le filtre ⚖️ est actif est rattachée d'office au(x) dossier(s) du filtre (lib/successoral_dossiers.php)
     if ($entityType === 'person' && $action === 'create' && $entityId && !empty($_SERVER['HTTP_X_LCNDA_SUCC']) && function_exists('succ_auto_attach')) { succ_auto_attach($pdo, (int) $entityId); }

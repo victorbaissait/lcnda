@@ -674,6 +674,11 @@ Les cadres posés **sur un enregistrement de la base** (blocs d’une fiche thé
 | `lcnda-reglages-annuler` | session | heritage-studio.js | non | sessionStorage : passager (cet onglet) |
 | `lcnda-reglages-annuler` | local | heritage-studio.js | oui |  |
 | `lcnda-research-forms` | local | app-recherche-outils.js | non | les formulaires de recherche remplis : des brouillons |
+| `lcnda-classe-eleve` | local | heritage-vie-famille-b.js | non | le mode élève allumé sur cet ordinateur (niveau, empreinte du code) |
+| `lcnda-classe-eleve-brouillon` | local | heritage-vie-famille-b.js | non | le travail de l’élève en cours : un brouillon |
+| `lcnda-atelier-pdfpos` | local | heritage-research-plus.js | non | la dernière page lue de chaque PDF |
+| `lcnda-musique-file` | local | app-musique.js, heritage-musique-lecteur.js | non | la file d’écoute en cours |
+| `lcnda-reglages-annonce` | local | app-look-nav.js | non | le bandeau montré une fois |
 | `lcnda-roles-view:*` | local | heritage-scene-actor.js | non | vue d’UN projet |
 | `lcnda-sa-warned` | local | heritage-sauvegarde.js | non | « déjà dit » (date) |
 | `lcnda-saved-search-notified` | session | heritage.js | non | sessionStorage : passager (cet onglet) |

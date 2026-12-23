@@ -408,7 +408,7 @@
         add(is(1, 1) && y >= 1810, T('Jour de l’An')); add(is(...shift(y, em, ed, 0)), T('Pâques')); add(is(...shift(y, em, ed, 1)) && y >= 1886, T('Lundi de Pâques (férié)'));
         add(is(...shift(y, em, ed, 39)), T('Ascension')); add(is(...shift(y, em, ed, 50)) && y >= 1886, T('Lundi de Pentecôte (férié)')); add(is(8, 15), T('Assomption'));
         add(is(11, 1), T('Toussaint')); add(is(12, 25), T('Noël')); add(is(7, 14) && y >= 1880, T('Fête nationale (depuis 1880)')); add(is(11, 11) && y >= 1922, T('Armistice (férié depuis 1922)'));
-        add(is(5, 1) && y >= 1947, T('Fête du Travail (chômée depuis 1947)')); add(is(5, 8) && (y >= 1982 || (y >= 1953 && y <= 1959)), T('Victoire de 1945 (férié)'));
+        add(is(5, 1) && y >= 1947, T('Fête du Travail (chômée depuis 1947)')); add(is(5, 8) && (y >= 1982 || (y >= 1953 && y <= 1958)), T('Victoire de 1945 (férié)')); // supprimé par le décret du 11 avril 1959
         return out;
     }
     const km = (a, b, c, d) => { const r = x => x * Math.PI / 180, dl = r(c - a), dn = r(d - b), h = Math.sin(dl / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(dn / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
@@ -481,7 +481,7 @@
     extend('annoimg', old => ({
         editorHtml: (f, ctx) => `${old.editorHtml ? old.editorHtml(f, ctx) : ''}<label class="checkbox-line span-2"><input type="checkbox" data-be="people" ${f.people ? 'checked' : ''}> 👥 ${esc(T('Photo de groupe : chaque zone peut être une personne de l’app (vignettes nommées)'))}</label>`,
         valueEditorHtml: (f, v, c) => { const h = old.valueEditorHtml(f, v, c); if (!f.people) return h; const map = {}; arr(obj(v).zones).forEach(z => { if (Number(z.p) > 0) map[zkey(z)] = {p: Number(z.p), pn: z.pn || ''}; });
-            return h.replace(/<\/div>\s*$/, `<input type="hidden" data-fxf-zp value="${esc(JSON.stringify(map))}"><div data-fxf-zpeople></div></div>`); },
+            return h.replace(/<\/div>\s*$/, () => `<input type="hidden" data-fxf-zp value="${esc(JSON.stringify(map))}"><div data-fxf-zpeople></div></div>`); },
         bind: (box, f, c) => {
             old.bind?.(box, f, c); if (!f.people) return;
             const host = box.querySelector('[data-fxf-zpeople]'), store = box.querySelector('[data-fxf-zp]'); if (!host || !store) return;
@@ -503,7 +503,7 @@
     extend('beforeafter', old => ({
         editorHtml: (f, ctx) => `${old.editorHtml ? old.editorHtml(f, ctx) : ''}<label class="checkbox-line span-2"><input type="checkbox" data-be="cmp" ${f.cmp ? 'checked' : ''}> ✍️ ${esc(T('Comparer deux écritures ou signatures (côte à côte, ressemblances, différences, avis)'))}</label>`,
         valueEditorHtml: (f, v, c) => { const h = old.valueEditorHtml(f, v, c); if (!f.cmp) return h; const o = obj(v);
-            return h.replace(/<\/div>\s*$/, `<div class="h-fxf-row">${lab('Ressemblances (une par ligne)', `<textarea rows="3" name="${c.name}_same">${esc(arr(o.same).join('\n'))}</textarea>`)}${lab('Différences (une par ligne)', `<textarea rows="3" name="${c.name}_diff">${esc(arr(o.diff).join('\n'))}</textarea>`)}</div>${lab('Mon avis', `<select name="${c.name}_verdict">${VERDICTS.map(([k, l]) => `<option value="${k}" ${(o.verdict || '') === k ? 'selected' : ''}>${esc(k ? T(l) : l)}</option>`).join('')}</select>`)}</div>`); },
+            return h.replace(/<\/div>\s*$/, () => `<div class="h-fxf-row">${lab('Ressemblances (une par ligne)', `<textarea rows="3" name="${c.name}_same">${esc(arr(o.same).join('\n'))}</textarea>`)}${lab('Différences (une par ligne)', `<textarea rows="3" name="${c.name}_diff">${esc(arr(o.diff).join('\n'))}</textarea>`)}</div>${lab('Mon avis', `<select name="${c.name}_verdict">${VERDICTS.map(([k, l]) => `<option value="${k}" ${(o.verdict || '') === k ? 'selected' : ''}>${esc(k ? T(l) : l)}</option>`).join('')}</select>`)}</div>`); },
         readValue: (box, f, c) => { const v = old.readValue(box, f, c); if (!f.cmp || v === undefined) return v; const same = lines(val(box, `${c.name}_same`)?.value), diff = lines(val(box, `${c.name}_diff`)?.value), verdict = val(box, `${c.name}_verdict`)?.value || '';
             return v || same.length || diff.length || verdict ? {...(v || {}), same, diff, verdict} : ''; },
         isEmpty: (f, v) => old.isEmpty(f, v) && !(f.cmp && (arr(obj(v).same).length || arr(obj(v).diff).length || obj(v).verdict)),

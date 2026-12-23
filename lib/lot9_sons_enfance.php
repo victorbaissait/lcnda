@@ -66,6 +66,7 @@ function l9a_http(string $step, string $url, int $max = 8_000_000, string $accep
     if ($code === 0) { throw new RuntimeException(i18n_t('Pas de connexion à Internet : réessaie quand tu seras connecté.') . ($err !== '' ? " ({$err})" : '')); }
     if ($code === 401 || $code === 403) { throw new L9aKeyError(i18n_t('La clé n’est pas acceptée par le site : vérifie-la dans Réglages.')); }
     if ($code < 200 || $code >= 300) { throw new RuntimeException(i18n_t('Le site répond {code}.', ['code' => (string) $code])); }
+    if ($err !== '') { throw new RuntimeException(i18n_t('Téléchargement interrompu : réessaie.')); } // « 200 », puis la connexion est tombée : ce n'est pas le fichier entier
     return $body;
 }
 final class L9aKeyError extends RuntimeException {}

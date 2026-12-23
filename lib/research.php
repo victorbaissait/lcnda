@@ -208,23 +208,8 @@ function research_combine(array $hints): array
  */
 function implexe_data(PDO $pdo, int $rootId, int $maxGen = 40, int $maxSlots = 300000): array
 {
-    $gender = [];
-    foreach ($pdo->query('SELECT id, gender FROM persons') as $row) { $gender[(int) $row['id']] = (string) $row['gender']; }
-    $parents = [];
-    $links = $pdo->query("SELECT fc.child_id, f.partner1_id, f.partner2_id,
-            COALESCE(fc.relation_to_partner1,'biological') AS r1, COALESCE(fc.relation_to_partner2,'biological') AS r2
-        FROM family_children fc JOIN families f ON f.id=fc.family_id ORDER BY fc.id");
-    foreach ($links as $l) {
-        $child = (int) $l['child_id'];
-        foreach ([['partner1_id', 'r1'], ['partner2_id', 'r2']] as [$col, $rel]) {
-            $pid = (int) ($l[$col] ?? 0);
-            if (!$pid || !in_array($l[$rel], ['biological', ''], true)) { continue; }
-            // Père = homme (sinon partenaire 1), mère = femme (sinon partenaire 2) ; une seule mère et un seul père
-            $role = ($gender[$pid] ?? '') === 'male' ? 'father' : (($gender[$pid] ?? '') === 'female' ? 'mother' : ($col === 'partner1_id' ? 'father' : 'mother'));
-            if (!isset($parents[$child][$role])) { $parents[$child][$role] = $pid; }
-        }
-    }
-    $links->closeCursor();
+    require_once __DIR__ . '/filiation.php';
+    $parents = filiation_parents($pdo, null, true); // le même père et la même mère que la liste des Sosa
     $occ = [];       // personne → numéros Sosa
     $bySosa = [];    // numéro Sosa → personne
     $gens = [];      // génération → [places, personnes]
@@ -239,8 +224,9 @@ function implexe_data(PDO $pdo, int $rootId, int $maxGen = 40, int $maxSlots = 3
             $gens[$gen]['people'][$pid] = true;
             if (++$slots >= $maxSlots) { $truncated = true; break 2; }
             if ($gen >= $maxGen) { continue; }
-            if (isset($parents[$pid]['father'])) { $next[] = [$sosa * 2, $parents[$pid]['father'], $gen + 1]; }
-            if (isset($parents[$pid]['mother'])) { $next[] = [$sosa * 2 + 1, $parents[$pid]['mother'], $gen + 1]; }
+            [$father, $mother] = $parents[$pid] ?? [0, 0];
+            if ($father) { $next[] = [$sosa * 2, $father, $gen + 1]; }
+            if ($mother) { $next[] = [$sosa * 2 + 1, $mother, $gen + 1]; }
         }
         $queue = $next;
     }
@@ -386,12 +372,10 @@ function research_sosa_ancestor_ids(PDO $pdo): array
     try { $root = (int) $pdo->query("SELECT value FROM app_settings WHERE key='genealogie-sosa-root'")->fetchColumn(); } catch (Throwable) {}
     if (!$root) { $root = (int) $pdo->query('SELECT id FROM persons WHERE is_start=1 LIMIT 1')->fetchColumn(); }
     if (!$root) { return []; }
-    $parents = [];
-    foreach ($pdo->query('SELECT fc.child_id, f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id') as $r) {
-        foreach (['partner1_id', 'partner2_id'] as $c) { if ($r[$c]) { $parents[(int) $r['child_id']][] = (int) $r[$c]; } }
-    }
+    require_once __DIR__ . '/filiation.php';
+    $parents = filiation_parents($pdo);
     $seen = [$root => true]; $queue = [$root];
-    while ($queue) { $p = array_pop($queue); foreach ($parents[$p] ?? [] as $a) { if (!isset($seen[$a])) { $seen[$a] = true; $queue[] = $a; } } }
+    while ($queue) { $p = array_pop($queue); foreach ($parents[$p] ?? [] as $a) { if ($a && !isset($seen[$a])) { $seen[$a] = true; $queue[] = $a; } } }
     unset($seen[$root]);
     return $seen;
 }

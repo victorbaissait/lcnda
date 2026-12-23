@@ -414,7 +414,7 @@ async function lanPasswordOk() {
 }
 async function lanOpen() {
   if (!gate) return { ok: false, error: 'off' };
-  const r = await gate.open({ passwordOk: await lanPasswordOk() });
+  const r = await gate.open({ passwordOk: lanPasswordOk() }); // la vérification fait partie de l'ouverture : « Tout couper » pendant ce temps coupe vraiment
   if (r.ok) lanNote('lan_open', { label: gate.address ? gate.address.ip : '' });
   return r;
 }
@@ -1315,6 +1315,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on('activate', () => { if (server && (!win || win.isDestroyed() || !win.isVisible())) showMain(); }); // Mac : clic sur l'icône du Dock
   app.whenReady().then(boot).catch((err) => onStrayError('erreur au démarrage', err));
   app.on('window-all-closed', () => app.quit());
+  app.on('will-quit', () => ffmpeg.stop()); // 🔄 une conversion en cours s'arrête, sa copie temporaire est effacée
   app.on('will-quit', () => { if (worldFetch) { try { worldFetch.kill(); fs.rmSync(worldFetch.marker, { force: true }); } catch (_) {} } }); // repris au prochain lancement
   app.on('before-quit', (event) => {
     if (quitting || !server) { quitting = true; return; } // fermé pendant le démarrage : pas de boîte d'erreur ensuite

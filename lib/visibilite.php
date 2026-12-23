@@ -54,6 +54,8 @@ const VIS_KINDS = [
 ];
 /** les lectures pour un diaporama, l'économiseur, la photo du jour, un jeu, un puzzle, un collage, une mosaïque, les trésors : sans image masquée */
 const VIS_NO_MASKED_PREFIXES = ['slideshow', 'image_pick', 'puzzle', 'collage', 'mosaic', 'mosaique', 'tresor', 'desk_widget', 'screensaver', 'ecran_veille', 'random_media', 'jeu_', 'game', 'memory'];
+/** les exports où « Mode confidentialité » (?privacy=1) et « sans les vivants » (?include_living=0) passent par les vues de vis_guests_shadow() */
+const VIS_PRIVACY_EXPORTS = ['export_json', 'export_csv', 'export_csv_global', 'export_family_book', 'export_research_report', 'sources_export'];
 const VIS_IMAGE_EXT = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif', 'tif', 'tiff', 'bmp', 'heic', 'heif'];
 
 /* ═══════════ La table ═══════════ */
@@ -153,6 +155,15 @@ function vis_kiosk(): bool { return function_exists('kiosk_state') && !empty(kio
  */
 function vis_shadow(PDO $pdo, bool $conf = true, bool $masked = true): bool
 {
+    if (!vis_shadow_elements($pdo, $conf, $masked)) { return false; }
+    if (!$conf) { return true; }
+    require_once __DIR__ . '/visibilite_annexes.php'; // les lignes rattachées à un élément caché, dans toutes les autres tables
+    return vis_annex_shadow($pdo);
+}
+
+/** Les éléments eux-mêmes et leurs liens directs (sans les tables annexes : vis_shadow) */
+function vis_shadow_elements(PDO $pdo, bool $conf = true, bool $masked = true): bool
+{
     static $done = [];
     $k = spl_object_id($pdo) . ($conf ? 'c' : '') . ($masked ? 'm' : '');
     if (isset($done[$k])) { return true; }
@@ -173,7 +184,7 @@ function vis_shadow(PDO $pdo, bool $conf = true, bool $masked = true): bool
             'media_links' => "media_id NOT IN $mediaOut AND NOT (entity_type='source' AND entity_id IN {$c('source')})",
             'notes' => "id NOT IN {$c('note')} AND " . $ownOf('entity_id'),
             'sources' => "id NOT IN {$c('source')}",
-            'source_links' => "source_record_id NOT IN {$c('source')} AND NOT (entity_type='media' AND entity_id IN $mediaOut)",
+            'source_links' => "source_record_id NOT IN {$c('source')} AND " . $ownOf('entity_id'),
             'places' => "id NOT IN {$c('place')}",
             'custom_lists' => "id NOT IN {$c('list')}",
             'boards' => "id NOT IN {$c('board')}",
@@ -206,10 +217,19 @@ function vis_shadow(PDO $pdo, bool $conf = true, bool $masked = true): bool
 function vis_shadow_for(PDO $pdo, string $action, bool $isWrite): bool
 {
     $ok = true;
-    if (function_exists('private_events_hidden_for') && private_events_hidden_for($action, $isWrite)) { $ok = vis_shadow($pdo, true, true); }
-    elseif (!$isWrite && vis_no_masked_action($action)) { $ok = vis_shadow($pdo, false, true); }
+    $out = function_exists('private_events_hidden_for') && private_events_hidden_for($action, $isWrite);
+    if ($out) { $ok = vis_shadow_elements($pdo, true, true); }
+    elseif (!$isWrite && vis_no_masked_action($action)) { $ok = vis_shadow_elements($pdo, false, true); }
     // 👀 réglage du propriétaire « Masquer les personnes vivantes et confidentielles » : toute lecture d'un invité (consultation, réseau)
     if ($ok && !$isWrite && vis_kiosk() && vis_guests_hide($pdo)) { $ok = vis_guests_shadow($pdo); }
+    // ⤓ un export « Mode confidentialité » (ou sans les vivants) : ce qui est joint à une fiche laissée de côté part avec elle. Le GEDCOM
+    // et ses cousins (export_plus) font eux-mêmes ce tri, et comptent ce qu'ils retirent (gedcom_share_hidden).
+    elseif ($ok && in_array($action, VIS_PRIVACY_EXPORTS, true)) {
+        require_once __DIR__ . '/vivants.php';
+        $ids = vivants_export_hidden($pdo);
+        if ($ids) { vis_guest_hidden_ids($pdo, $ids); $ok = vis_guests_shadow($pdo); }
+    }
+    if ($ok && $out) { require_once __DIR__ . '/visibilite_annexes.php'; $ok = vis_annex_shadow($pdo); } // en dernier : ce qui est rattaché à tout ce qui vient d'être caché
     return $ok;
 }
 
@@ -249,11 +269,38 @@ function vis_guests_masking(?bool $set = null): bool
     return $on;
 }
 
-/** La condition SQL « cette fiche est cachée aux invités » sur l'alias $a de persons (is_private, living_status, kind restent vrais dans la vue) */
+/**
+ * Les fiches cachées aux invités quand le réglage est allumé : id => 'living' | 'private'. La règle de tout ce qui sort (lib/vivants.php) :
+ * confidentielle, marquée vivante, ou probablement vivante (née il y a moins de 100 ans, sans décès connu) — après un import GEDCOM,
+ * presque aucune fiche n'est marquée « Vivant ». Un animal n'est caché que s'il est confidentiel.
+ */
+function vis_guest_hidden_ids(PDO $pdo, ?array $set = null): array
+{
+    static $memo = [];
+    $k = spl_object_id($pdo);
+    if ($set !== null) { $memo[$k] = $set; } // un export « Mode confidentialité » : ses propres options (vis_shadow_for)
+    if (isset($memo[$k])) { return $memo[$k]; }
+    $run = static function () use ($pdo): array {
+        require_once __DIR__ . '/vivants.php';
+        $kind = vis_has_col($pdo, 'persons', 'kind') ? "COALESCE(kind,'')<>'animal'" : '1';
+        return vivants_hidden($pdo, $pdo->query("SELECT id, living_status, is_private FROM main.persons WHERE COALESCE(is_private,0)=1 OR $kind")->fetchAll(PDO::FETCH_ASSOC));
+    };
+    // gardé tant que les fiches ne changent pas ; tout est lu dans main.* : juste aussi derrière les vues déjà posées
+    return $memo[$k] = function_exists('calc_cached')
+        ? calc_cached($pdo, 'vis_invites', ['persons', 'events', 'event_types', 'families', 'family_children', 'census_members', 'census_records'], [date('Y')], $run, true, true) : $run();
+}
+
+/** La condition SQL « cette fiche est cachée aux invités » sur l'alias $a de persons (temp.vis_hid_person : les n°, posés une fois par requête) */
 function vis_guest_hidden_sql(PDO $pdo, string $a = 'p'): string
 {
-    $kind = vis_has_col($pdo, 'persons', 'kind') ? " AND COALESCE($a.kind,'')<>'animal'" : '';
-    return "(COALESCE($a.is_private,0)=1 OR ($a.living_status='living'$kind))";
+    static $done = [];
+    $k = spl_object_id($pdo);
+    if (!isset($done[$k])) {
+        $pdo->exec('CREATE TEMP TABLE IF NOT EXISTS vis_hid_person (id INTEGER PRIMARY KEY)');
+        $pdo->prepare('INSERT OR IGNORE INTO temp.vis_hid_person(id) SELECT value FROM json_each(?)')->execute([json_encode(array_keys(vis_guest_hidden_ids($pdo)))]);
+        $done[$k] = true;
+    }
+    return "($a.id IN (SELECT id FROM temp.vis_hid_person))";
 }
 
 /** POST vis_guests {hide: 0|1} : seulement le propriétaire (un invité ne peut rien écrire : kiosk_guard / lan_guest_route ; revérifié ici) */
@@ -275,8 +322,9 @@ function vis_guests_shadow(PDO $pdo): bool
         if (!vis_table_exists($pdo, 'persons')) { return $done[$k] = true; }
         $pc = array_column($pdo->query('PRAGMA main.table_info(persons)')->fetchAll(PDO::FETCH_ASSOC), null, 'name');
         if (!isset($pc['is_private'], $pc['living_status'])) { return $done[$k] = true; }
-        $hidOf = static fn(string $a): string => "(COALESCE($a.is_private,0)=1 OR ($a.living_status='living'" . (isset($pc['kind']) ? " AND COALESCE($a.kind,'')<>'animal'" : '') . '))';
-        $HID = '(SELECT hp.id FROM main.persons hp WHERE ' . $hidOf('hp') . ')';
+        $hidOf = static fn(string $a): string => vis_guest_hidden_sql($pdo, $a);
+        $hidOf('p');
+        $HID = '(SELECT id FROM temp.vis_hid_person)';
         if (!$pdo->query("SELECT 1 FROM $HID LIMIT 1")->fetchColumn()) { vis_guests_masking(true); return $done[$k] = true; } // personne à cacher
         $HF = vis_table_exists($pdo, 'families') ? "(SELECT id FROM main.families WHERE partner1_id IN $HID OR partner2_id IN $HID)" : '(SELECT NULL WHERE 0)';
         $HE = "(SELECT id FROM main.events WHERE COALESCE(person_id,0) IN $HID" . (vis_has_col($pdo, 'events', 'family_id') ? " OR COALESCE(family_id,0) IN $HF" : '') . ')';
@@ -294,12 +342,17 @@ function vis_guests_shadow(PDO $pdo): bool
             $pdo->exec("CREATE TEMP VIEW \"$t\" AS SELECT * FROM main.\"$t\" WHERE $where");
         };
         // 1. la fiche elle-même : à sa place, sans rien qui la nomme ou la décrive
-        $keep = ['id', 'gender', 'living_status', 'is_private', 'kind', 'is_start', 'is_locked', 'is_bookmarked', 'spouse_status', 'children_status', 'created_at', 'updated_at', 'outside_genealogy', 'uid'];
+        $keep = ['id', 'gender', 'is_private', 'kind', 'is_start', 'is_locked', 'is_bookmarked', 'spouse_status', 'children_status', 'created_at', 'updated_at', 'outside_genealogy', 'uid'];
         $lab = 'CASE WHEN COALESCE(is_private,0)=1 THEN ' . $pdo->quote(i18n_t('Fiche confidentielle')) . ' ELSE ' . $pdo->quote(i18n_t('Personne vivante')) . ' END';
         $cols = []; $sets = [];
         foreach ($pc as $name => $c) {
             $q = '"' . str_replace('"', '""', (string) $name) . '"';
             if (in_array($name, $keep, true) || preg_match('/^(show_|no_)/', (string) $name)) { $cols[] = $q; continue; }
+            if ($name === 'living_status') { // probablement vivante : « vivante » pour les modules qui cachent les vivants d'eux-mêmes
+                $cols[] = "CASE WHEN COALESCE(is_private,0)=0 AND " . $hidOf('persons_') . " THEN 'living' ELSE $q END AS $q";
+                $sets[] = "$q = CASE WHEN COALESCE(is_private,0)=0 THEN 'living' ELSE $q END";
+                continue;
+            }
             $type = strtoupper((string) $c['type']);
             $blank = $name === 'first_name' ? $lab : ($c['dflt_value'] !== null && $name !== 'surname_group_id' && $name !== 'portrait_media_id' ? (string) $c['dflt_value'] : (preg_match('/INT|REAL|NUM|FLOA|DOUB/', $type) ? 'NULL' : "''"));
             $cols[] = "CASE WHEN " . $hidOf('persons_') . " THEN $blank ELSE $q END AS $q";
@@ -313,8 +366,7 @@ function vis_guests_shadow(PDO $pdo): bool
             $pdo->exec('CREATE TEMP VIEW persons AS SELECT ' . implode(', ', $cols) . " FROM $from AS persons_");
         }
         // 2. ce qui la touche, dans les tables lues par les écrans principaux (les mêmes que private_events_shadow, plus les autres
-        //    noms) : pas une vue sur toute table à person_id — beaucoup de modules y posent un index à la lecture (« views may not be
-        //    indexed ») ; ceux-là cachent déjà eux-mêmes les vivants et les fiches confidentielles en consultation.
+        //    noms) ; toutes les autres tables à person_id, event_id, media_id… : vis_annex_shadow (lib/visibilite_annexes.php), juste après.
         if (vis_table_exists($pdo, 'events')) { $filter('events', "id NOT IN $HE"); } // $HE se lit dans main, pas dans la vue
         if (vis_table_exists($pdo, 'name_variants')) { $filter('name_variants', "COALESCE(person_id,0) NOT IN $HID"); }
         if (vis_table_exists($pdo, 'event_witnesses')) { $filter('event_witnesses', "COALESCE(person_id,0) NOT IN $HID" . (vis_has_col($pdo, 'event_witnesses', 'event_id') ? " AND COALESCE(event_id,0) NOT IN $HE" : '')); }
@@ -327,6 +379,10 @@ function vis_guests_shadow(PDO $pdo): bool
         if (vis_table_exists($pdo, 'media') && vis_table_exists($pdo, 'media_links')) {
             $portrait = isset($pc['portrait_media_id']) ? " OR id IN (SELECT portrait_media_id FROM main.persons hp WHERE portrait_media_id IS NOT NULL AND {$hidOf('hp')} AND portrait_media_id NOT IN (SELECT portrait_media_id FROM main.persons hq WHERE portrait_media_id IS NOT NULL AND NOT {$hidOf('hq')}))" : '';
             $filter('media', "NOT ((id IN (SELECT media_id FROM main.media_links WHERE $ent) AND id NOT IN (SELECT media_id FROM main.media_links WHERE NOT (COALESCE($ent, 0))))$portrait)");
+        }
+        // une source citée seulement pour une fiche cachée (« Acte de naissance de … ») part de même
+        if (vis_table_exists($pdo, 'sources') && vis_has_col($pdo, 'source_links', 'source_record_id')) {
+            $filter('sources', "NOT (id IN (SELECT source_record_id FROM main.source_links WHERE $ent) AND id NOT IN (SELECT source_record_id FROM main.source_links WHERE source_record_id IS NOT NULL AND NOT (COALESCE($ent, 0))))");
         }
         vis_guests_masking(true);
         return $done[$k] = true;
@@ -353,6 +409,7 @@ function vis_request_begin(PDO $pdo, string $action, bool $isWrite, mixed &$payl
     $masked = vis_masked($pdo);
     $GLOBALS['LCNDA_VIS_MASKED_IDS'] = $masked;
     if (!$masked) { return; }
+    if (!is_file(vis_marker_path())) { vis_marker_write($pdo); } // une base restaurée, copiée ou déplacée : le repère de router.php est refait
     $pairs = []; $back = [];
     foreach ($masked as $id => $m) {
         $ph = vis_ph((int) $id);
@@ -437,6 +494,57 @@ function vis_marker_write(PDO $pdo): void
     @file_put_contents($path, json_encode($files, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
 }
 
+/** Le nom d'un fichier de médias tel que l'ordinateur le lit : « //Photo.JPG » est le même fichier (majuscules, accents écrits de deux façons, « ./ ») */
+function vis_file_key(string $relative): string
+{
+    if (!function_exists('ascii_fold')) { require_once __DIR__ . '/text.php'; }
+    $root = realpath(MEDIA_DIR); $real = $root !== false ? realpath($root . '/' . $relative) : false;
+    if ($real !== false && str_starts_with($real, $root . DIRECTORY_SEPARATOR)) { $relative = substr($real, strlen($root) + 1); }
+    return strtolower(ascii_fold(trim((string) preg_replace('#[/\\\\]+#', '/', $relative), '/')));
+}
+
+/**
+ * Les fichiers qu'un invité (consultation, wifi) ne reçoit jamais, même s'il en connaît le nom : ceux des images et documents que ses
+ * écrans ne montrent pas (confidentiels, masqués, joints seulement à un événement ou une source confidentiels ; réglage « Masquer les
+ * personnes… » allumé : joints seulement à une fiche cachée) et leurs anciennes versions. [nom => true] ; null : la base n'a pas
+ * répondu (rien n'est servi). Gardé dans DATA_DIR/cache tant que la base ne change pas.
+ */
+function vis_guest_files(): ?array
+{
+    $db = vis_router_db_path();
+    if (!is_file($db)) { return []; }
+    clearstatcache();
+    $state = []; $last = 0;
+    foreach ([$db, $db . '-wal'] as $f) { $st = @stat($f); $state[] = $st ? [$st['mtime'], $st['size']] : null; $last = max($last, $st ? (int) $st['mtime'] : 0); }
+    $sig = md5(json_encode([$state, date('Y'), MEDIA_DIR, (int) @filemtime(__FILE__), 1]));
+    $file = DATA_DIR . '/cache/vis-fichiers-' . substr(sha1($db), 0, 12) . '.json';
+    $c = is_file($file) ? json_decode((string) @file_get_contents($file), true) : null;
+    if (is_array($c) && ($c['sig'] ?? '') === $sig && is_array($c['files'] ?? null)) { return array_fill_keys($c['files'], true); }
+    try {
+        foreach (['private_events_shadow' => 'heritage_tools', 'i18n_t' => 'i18n', 'vis_annex_hidden' => 'visibilite_annexes'] as $fn => $lib) { if (!function_exists($fn)) { require_once __DIR__ . "/$lib.php"; } }
+        $pdo = new PDO('sqlite:' . $db, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+        $pdo->exec('PRAGMA busy_timeout = 5000');
+        $names = [];
+        if (vis_table_exists($pdo, 'media')) {
+            if (!private_events_shadow($pdo) || !vis_shadow_elements($pdo, true, true) || (vis_guests_hide($pdo) && !vis_guests_shadow($pdo))) { return null; }
+            if (in_array('media', vis_annex_hidden($pdo), true)) {
+                $in = 'IN (SELECT id FROM temp.vis_hid_media)';
+                $sql = ["SELECT filename AS f FROM main.media WHERE id $in", "SELECT thumbnail FROM main.media WHERE id $in"];
+                foreach (['media_versions', 'media_originals'] as $t) { if (vis_has_col($pdo, $t, 'filename')) { $sql[] = "SELECT filename FROM main.$t WHERE media_id $in"; } }
+                $names = array_map('vis_file_key', $pdo->query('SELECT f FROM (' . implode(' UNION ', $sql) . ") WHERE COALESCE(f,'')<>'' EXCEPT SELECT filename FROM media EXCEPT SELECT thumbnail FROM media")->fetchAll(PDO::FETCH_COLUMN));
+            }
+        }
+    } catch (Throwable $e) {
+        error_log('LCNDA : fichiers confidentiels non lus : ' . $e->getMessage());
+        return null;
+    }
+    if ($last < time() - 1 && (is_dir(dirname($file)) || @mkdir(dirname($file), 0775, true))) { // une base écrite à l'instant : relue la prochaine fois
+        $tmp = $file . '.' . bin2hex(random_bytes(4)) . '.tmp';
+        if (@file_put_contents($tmp, (string) json_encode(['sig' => $sig, 'files' => array_values(array_unique($names))])) !== false) { @rename($tmp, $file); } else { @unlink($tmp); }
+    }
+    return array_fill_keys($names, true);
+}
+
 /**
  * router.php, pour /media/… (après le verrou 🔐) : true si la réponse est faite ici (le carré neutre, ou un refus).
  * En consultation et pour un appareil invité : ni fichier confidentiel ni image masquée. Pour moi, dans les modes « code » et
@@ -448,17 +556,17 @@ function vis_router_media(string $relative): bool
         if ((function_exists('lan_device') && lan_device()) || vis_router_kiosk()) { http_response_code(404); header('Cache-Control: no-store'); return true; } // invité : pas même le carré
         vis_router_placeholder((int) $m[1]); return true;
     }
+    $guest = (function_exists('lan_device') && lan_device()) || vis_router_kiosk();
+    $deny = static function (): bool { http_response_code(404); header('Content-Type: text/plain; charset=utf-8'); header('Cache-Control: no-store'); echo 'Introuvable'; return true; };
+    if ($guest) { // d'après la base, pas le repère : il manque après une restauration, une copie ou un déplacement du dossier
+        $hide = vis_guest_files();
+        return $hide === null || isset($hide[vis_file_key($relative)]) ? $deny() : false;
+    }
     $marker = vis_marker_path(vis_router_db_path());
     if (!is_file($marker)) { return false; }
     $files = json_decode((string) @file_get_contents($marker), true);
     if (!is_array($files)) { return false; }
-    $isMasked = in_array($relative, (array) ($files['masked'] ?? []), true);
-    $isConf = in_array($relative, (array) ($files['conf'] ?? []), true);
-    if (!$isMasked && !$isConf) { return false; }
-    $guest = (function_exists('lan_device') && lan_device()) || vis_router_kiosk();
-    $deny = static function (): bool { http_response_code(404); header('Content-Type: text/plain; charset=utf-8'); header('Cache-Control: no-store'); echo 'Introuvable'; return true; };
-    if ($guest) { return $deny(); }
-    if ($isMasked && in_array($files['mode'] ?? 'all', ['code', 'none'], true)) {
+    if (in_array($files['mode'] ?? 'all', ['code', 'none'], true) && in_array(vis_file_key($relative), array_map('vis_file_key', (array) ($files['masked'] ?? [])), true)) {
         $tok = is_string($_GET['vis'] ?? null) ? (string) $_GET['vis'] : '';
         $slot = intdiv(time(), 600);
         if ($tok === '' || vis_secret(false) === '' || !(hash_equals(vis_token($relative, $slot), $tok) || hash_equals(vis_token($relative, $slot - 1), $tok))) { return $deny(); }

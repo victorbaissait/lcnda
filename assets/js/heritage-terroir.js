@@ -170,7 +170,7 @@
         if (want('prenom')) out.push(`<div class="tr-line" data-trr-line="prenom">${meaningHtml(r.prenom, r.prenom?.title || firstWord(r.first))}${meaningHtml(r.nom, (r.last || '').toUpperCase())}</div>`);
         if (want('aoc') && r.aoc) {
             const a = r.aoc.areas[0];
-            out.push(`<div class="tr-line" data-trr-line="aoc">${aocHtml(r.aoc.areas, r.aoc.place).replace(/^<p class="cplus-lead">.*?<\/p>/s, `<p class="cplus-lead">${esc(a.icon)} ${esc(T('{j} dans l’aire {a} ({s})', {j: r.aoc.job, a: a.name, s: signTxt(a)}))}${r.aoc.count > 1 ? ` <small class="muted">${esc(T('— {c}, et {n} autres aires', {c: r.aoc.place, n: r.aoc.count - 1}))}</small>` : ` <small class="muted">— ${esc(r.aoc.place)}</small>`}</p>`)}</div>`);
+            out.push(`<div class="tr-line" data-trr-line="aoc">${aocHtml(r.aoc.areas, r.aoc.place).replace(/^<p class="cplus-lead">.*?<\/p>/s, () => `<p class="cplus-lead">${esc(a.icon)} ${esc(T('{j} dans l’aire {a} ({s})', {j: r.aoc.job, a: a.name, s: signTxt(a)}))}${r.aoc.count > 1 ? ` <small class="muted">${esc(T('— {c}, et {n} autres aires', {c: r.aoc.place, n: r.aoc.count - 1}))}</small>` : ` <small class="muted">— ${esc(r.aoc.place)}</small>`}</p>`)}</div>`);
         }
         if (want('races') && r.races?.items?.length) {
             const f = r.races.items[0], where = r.races.dep_name || r.races.place;

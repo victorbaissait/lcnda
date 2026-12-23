@@ -54,6 +54,7 @@ const OE_TOOLS = [
 function oe_ensure(PDO $pdo): void
 {
     static $done = false; if ($done) { return; }
+    if (db_read_request_shadow($pdo, ['edit_project_meta', 'edit_project_tags'], __FUNCTION__)) { return; } // 🔒 une lecture (GET) ne crée rien : tables temporaires vides
     $pdo->exec("CREATE TABLE IF NOT EXISTS edit_project_meta (tool TEXT NOT NULL, pid INTEGER NOT NULL, fav INTEGER NOT NULL DEFAULT 0,
         tags_json TEXT NOT NULL DEFAULT '[]', opened_at TEXT, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (tool, pid))");
     $pdo->exec("CREATE TABLE IF NOT EXISTS edit_project_tags (name TEXT PRIMARY KEY, color TEXT NOT NULL DEFAULT '#0066cc', position INTEGER NOT NULL DEFAULT 0,

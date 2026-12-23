@@ -334,7 +334,7 @@ function l10t_marche(array $q): array
     $url = 'https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevationLine.json?' . http_build_query(['lon' => $c['lon1'] . '|' . $c['lon2'], 'lat' => $c['lat1'] . '|' . $c['lat2'],
         'resource' => 'ign_rge_alti_wld', 'profile_mode' => 'simple', 'sampling' => $n, 'zonly' => 'false']);
     $r = l10t_cached('marche', implode(',', $c), !empty($q['fresh']), static function () use ($url) {
-        $j = json_decode(l10t_http('alti', $url), true);
+        $j = json_decode(l10t_http('alti', $url), true); if (!is_array($j['elevations'] ?? null)) { throw new RuntimeException(i18n_t('Réponse illisible du site.')); }
         $pts = [];
         foreach ($j['elevations'] ?? [] as $e) { if (is_numeric($e['z'] ?? null) && (float) $e['z'] > -100) { $pts[] = [(float) $e['lat'], (float) $e['lon'], (float) $e['z']]; } }
         if (count($pts) < 2) { throw new RuntimeException(i18n_t('Pas d’altitude pour ces lieux (hors de France ?).')); }
@@ -352,7 +352,7 @@ function l10t_parcelle(PDO $pdo, array $q): array
     if (mb_strlen($ld) < 2 || mb_strlen($ld) > 80) { throw new LcndaBadInput('Écris le nom du lieu-dit (ex. « La Combe »).'); }
     $url = 'https://data.geopf.fr/geocodage/search?' . http_build_query(['q' => $ld, 'index' => 'poi', 'citycode' => $insee, 'limit' => 5]);
     $geo = l10t_cached('parcelle', $insee . ':' . l10t_fold($ld), !empty($q['fresh']), static function () use ($url, $insee) {
-        $j = json_decode(l10t_http('geo', $url), true);
+        $j = json_decode(l10t_http('geo', $url), true); if (!is_array($j['features'] ?? null)) { throw new RuntimeException(i18n_t('Réponse illisible du site.')); }
         $out = [];
         foreach ($j['features'] ?? [] as $f) {
             $p = $f['properties'] ?? []; $co = $f['geometry']['coordinates'] ?? null;

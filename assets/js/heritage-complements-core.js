@@ -192,7 +192,7 @@ load();if(bs)bs.value=S.blur||'normal';idb(function(ok){if(!ok&&!D.photos_off)sa
         const head = [d.center, d.date].filter(Boolean).join(' · ');
         return `<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">`
             + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">`
-            + `<meta name="referrer" content="no-referrer"><title>${esc(T.page_title.replace('{what}', head))}</title><style>${PAGE_CSS}</style></head><body><main>`
+            + `<meta name="referrer" content="no-referrer"><title>${esc(T.page_title.replace('{what}', () => head))}</title><style>${PAGE_CSS}</style></head><body><main>`
             + `<span class="vm-count" id="vm-count" aria-live="polite"></span><h1>🗄 ${esc(head)}</h1>${d.hours ? `<p class="vm-sub">${esc(d.hours)}</p>` : ''}${d.room ? `<p class="vm-sub">${esc(d.room)}</p>` : ''}`
             + `<p class="vm-off">✈️ ${esc(T.offline)}</p>${d.photos_off ? `<p class="vm-sub">🚫📷 ${esc(T.photos_off)}</p>` : `<p class="vm-sub">📸 ${esc(T.shot_help || '')} <label class="vm-num">${esc(T.blur_label || '')}<select id="vm-blur"><option value="off">${esc(T.blur_off || '')}</option><option value="low">${esc(T.blur_low || '')}</option><option value="normal">${esc(T.blur_normal || '')}</option><option value="high">${esc(T.blur_high || '')}</option></select></label></p>`}<div id="vm-list"></div>`
             + `<button type="button" class="vm-btn" id="vm-add">${esc(T.add)}</button></main>`

@@ -208,7 +208,12 @@
             event.preventDefault();
             const button = form.querySelector('[type=submit]');
             if (button) button.disabled = true;
-            try { if (await onSubmit(form) !== false && !form.querySelector('.is-invalid')) dialog.close(); }
+            const w0 = A().writeSeq?.();
+            try {
+                const ok = await onSubmit(form) !== false && !form.querySelector('.is-invalid'), w1 = A().writeSeq?.();
+                // un enregistrement a échoué et aucun n'a réussi (le message l'a déjà dit) : la fenêtre reste ouverte avec ce qui est tapé
+                if (ok && !(w0 && w1.fail !== w0.fail && w1.ok === w0.ok)) dialog.close();
+            }
             catch (error) { if (!window.LCNDA_UI?.showFormError?.(error, form)) toast(error.message, 'error'); } // K1 : sous le champ s'il y en a un
             finally { if (button) button.disabled = false; }
         });

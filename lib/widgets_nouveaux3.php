@@ -380,7 +380,7 @@ function w3_montrables(PDO $pdo, array $q): array
             return $out;
         } finally { if ($saved !== null) { $_GET['death_cutoff_year'] = $saved; } }
     };
-    $soon = function_exists('calc_cached') ? calc_cached($pdo, 'w3_montrables_' . $years, ['persons', 'events', 'event_types', 'families', 'family_children'], [date('Y'), $years], $calc) : $calc();
+    $soon = function_exists('calc_cached') ? calc_cached($pdo, 'w3_montrables_' . $years, ['persons', 'events', 'event_types', 'families', 'family_children', 'census_members', 'census_records'], [date('Y'), $years], $calc) : $calc();
     $priv = w3_hidden($pdo);
     $soon = array_filter(is_array($soon) ? $soon : [], static fn($y, $id) => !isset($priv[(int) $id]), ARRAY_FILTER_USE_BOTH);
     asort($soon, SORT_NUMERIC);

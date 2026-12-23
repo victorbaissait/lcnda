@@ -27,7 +27,7 @@
     const pal = spec => (Array.isArray(spec.o?.colors) && spec.o.colors.length ? spec.o.colors.map(c => color(c, '')).filter(Boolean) : null) || R.PALETTES[spec.o?.palette] || R.PALETTES.vive;
     const pick = (spec, i, c) => { const p = pal(spec); return color(c, p[((i % p.length) + p.length) % p.length]); };
     const textW = (s, fs) => R.textW(s, fs);
-    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
+    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; const n = Math.max(2, Math.ceil(max / fs / .27) + 2); if (s.length > n) s = s.slice(0, n); while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
     const T = (x, y, s, {size = 12, anchor = 'start', weight = 400, fill = 'currentColor', baseline = 'middle', op = 0, halo = ''} = {}) =>
         `<text x="${r2(x)}" y="${r2(y)}" font-size="${r2(size)}" text-anchor="${anchor}" dominant-baseline="${baseline}" font-weight="${weight}" fill="${esc(fill)}"${op ? ` fill-opacity="${op}"` : ''}${halo ? ` stroke="${esc(halo)}" stroke-width="3" stroke-linejoin="round" paint-order="stroke"` : ''}>${esc(s)}</text>`;
     const tip = s => `<title>${esc(s)}</title>`;

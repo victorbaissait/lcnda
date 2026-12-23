@@ -92,17 +92,13 @@ function dgn_links_raw(PDO $pdo): array
 {
     $gender = [];
     foreach ($pdo->query('SELECT id, gender FROM persons') as $r) { $gender[(int) $r['id']] = (string) $r['gender']; }
+    require_once __DIR__ . '/filiation.php'; // le même père et la même mère que partout (adoption, beau-parent…)
     $parents = []; $children = [];
+    foreach (filiation_parents($pdo) as $c => [$fa, $mo]) { if ($fa) { $parents[$c][0] = $fa; } if ($mo) { $parents[$c][1] = $mo; } }
     foreach ($pdo->query('SELECT fc.child_id, f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id ORDER BY fc.position, fc.id') as $l) {
         $c = (int) $l['child_id'];
-        foreach (['partner1_id', 'partner2_id'] as $col) {
-            $p = (int) ($l[$col] ?? 0);
-            if (!$p || $p === $c) { continue; }
-            $role = ($gender[$p] ?? '') === 'male' ? 0 : (($gender[$p] ?? '') === 'female' ? 1 : ($col === 'partner1_id' ? 0 : 1));
-            if (isset($parents[$c][$role])) { $role = 1 - $role; }
-            if (isset($parents[$c][$role])) { continue; }
-            $parents[$c][$role] = $p;
-            if (!in_array($c, $children[$p] ?? [], true)) { $children[$p][] = $c; }
+        foreach ([(int) $l['partner1_id'], (int) $l['partner2_id']] as $p) {
+            if ($p && in_array($p, $parents[$c] ?? [], true) && !in_array($c, $children[$p] ?? [], true)) { $children[$p][] = $c; }
         }
     }
     return ['parents' => $parents, 'children' => $children, 'gender' => $gender];

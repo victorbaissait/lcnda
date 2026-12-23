@@ -189,7 +189,8 @@ function dfa_km(float $la1, float $lo1, float $la2, float $lo2): array
 
 function dfa_radius(PDO $pdo, string $scope, int $root): array
 {
-    $lives = dmo_lives_masked($pdo); // 🔒 un couple dont un des deux est masqué : ni nom ni lieu de naissance (il manque) $keep = dfa_scope($pdo, $scope, $root);
+    $lives = dmo_lives_masked($pdo); // 🔒 un couple dont un des deux est masqué : ni nom ni lieu de naissance (il manque)
+    $keep = dfa_scope($pdo, $scope, $root);
     $mar = []; foreach (dchf_marriages($pdo) as $m) { $mar[$m['id']] = $m['date']; }
     $fams = $pdo->query('SELECT id, partner1_id AS a, partner2_id AS b FROM families WHERE partner1_id IS NOT NULL AND partner2_id IS NOT NULL')->fetchAll();
     $need = [];

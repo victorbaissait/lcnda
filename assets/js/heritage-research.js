@@ -897,10 +897,10 @@
             items: items.map(i => ({id: Number(i.id), type: i.type, title: i.title, data: i.data || {}, tags: i.tags || [], starred: !!Number(i.starred), folders: i.folders})),
             custom_types: CFG.types.filter(t => t.custom && used.has(t.key))};
     }
-    /** Un projet complet reçu apporte ses sortes d'éléments à soi : on les ajoute aux réglages si elles manquent. */
+    /** Un projet complet reçu apporte ses sortes d'éléments à soi : on les ajoute aux réglages si elles manquent (nettoyées comme un réglage importé). */
     function mergeImportedTypes(text) {
         if (!String(text).slice(0, 200).includes('lcnda-atelier-projet')) return;
-        try { const doc = JSON.parse(text); let n = 0; (doc.custom_types || []).forEach(t => { if (t?.key && !CFG.types.some(x => x.key === t.key)) { CFG.types.push({...t, custom: true}); n++; } }); if (n) { saveCfg(); toast(plural(n, 'sorte d’élément ajoutée aux réglages de l’Atelier.', 'sortes d’élément ajoutées aux réglages de l’Atelier.')); } } catch (_) {}
+        try { const doc = JSON.parse(text); let n = 0; cleanCfg({types: (Array.isArray(doc.custom_types) ? doc.custom_types : []).map(t => ({...t, custom: true}))}).types.forEach(t => { if (!CFG.types.some(x => x.key === t.key)) { CFG.types.push(t); n++; } }); if (n) { saveCfg(); toast(plural(n, 'sorte d’élément ajoutée aux réglages de l’Atelier.', 'sortes d’élément ajoutées aux réglages de l’Atelier.')); } } catch (_) {}
     }
     /** Les blocs du document (titres, paragraphes, citations, références) dans l'ordre du plan. */
     function projectBlocks() {

@@ -490,7 +490,7 @@
         if (!p && !d) return '';
         const cert = x => (RANK[x?.certainty] ? x.certainty : 'supposed'), main = cert(p || d);
         const parts = [];
-        if (p) parts.push(t('à {lieu}').replace('{lieu}', p.name.trim()));
+        if (p) parts.push(t('à {lieu}').replace('{lieu}', () => p.name.trim()));
         if (d) { const w = whenText(d.text, t); parts.push(p && RANK[cert(d)] < RANK[main] ? `, ${t(HEDGE[cert(d)])} ${w}` : `${p ? ' ' : ''}${w}`); }
         const tpl = {proven: 'Cette photo a été prise {rest}.', probable: 'Cette photo a sans doute été prise {rest}.', supposed: 'Cette photo a peut-être été prise {rest}.'}[main];
         return t(tpl).replace('{rest}', parts.join(''));

@@ -93,7 +93,7 @@
         let p; try { p = await post('iael_prepare', payload); } catch (e) { toast(e.message, 'error'); return null; }
         if (p.refused) { refusedDialog(p.reason); return null; }
         if (!noAskSession && !(await preflight(p))) { post('iael_cancel', {prep_id: p.prep_id}).catch(() => {}); toast(T('Annulé : rien n’est parti.')); return null; }
-        try { const r = await post('iael_send', {prep_id: p.prep_id}); ST = null; return r; }
+        try { const r = await post('iael_send', {prep_id: p.prep_id}); ST = null; if (r.truncated && payload.task !== 'lire') toast(T('Le texte a été coupé (longueur maximale atteinte).'), 'error'); return r; }
         catch (e) { toast(e.message, 'error'); ST = null; return null; }
     }
 

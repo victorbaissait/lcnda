@@ -1585,7 +1585,7 @@
             if (!blank) { e.v += num(r.s0); e.has = true; } if (r.note) e.notes.push(String(r.note).slice(0, 120)); agg.set(k, e); });
         return {list: [...agg.values()].slice(0, 1500), missing};
     }
-    const cutT = (t, max, f) => { t = String(t); if (textW(t, f) <= max) return t; while (t.length > 1 && textW(t + '…', f) > max) t = t.slice(0, -1); return t + '…'; };
+    const cutT = (t, max, f) => { t = String(t); if (textW(t, f) <= max) return t; const n = Math.max(2, Math.ceil(max / f / .27) + 2); if (t.length > n) t = t.slice(0, n); while (t.length > 1 && textW(t + '…', f) > max) t = t.slice(0, -1); return t + '…'; };
     function parishMap(spec, W, fs) {
         const o = spec.o || {}, need0 = needBases(spec, W, ['fr-departements', 'monde-50m']); if (need0) return need0;
         const deps = loaded('fr-departements'), uid = 'dgm' + (++uidSeq), F = parishesOf(spec);

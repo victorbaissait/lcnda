@@ -34,7 +34,7 @@
     const pal = spec => R.PALETTES[spec.o?.palette] || R.PALETTES.vive;
     const pick = (spec, i, c) => color(c, pal(spec)[((i % pal(spec).length) + pal(spec).length) % pal(spec).length]);
     const textW = (s, fs) => [...String(s ?? '')].reduce((w, ch) => w + (/[ilI.,:;'!|]/.test(ch) ? .28 : /[mwMW@]/.test(ch) ? .85 : /[A-Z]/.test(ch) ? .66 : /\s/.test(ch) ? .3 : .55), 0) * fs;
-    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
+    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; const n = Math.max(2, Math.ceil(max / fs / .27) + 2); if (s.length > n) s = s.slice(0, n); while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
     const T = (x, y, s, {size = 12, anchor = 'start', weight = 400, fill = 'currentColor', rotate = 0, baseline = 'middle', style = '', op = 0} = {}) =>
         `<text x="${r2(x)}" y="${r2(y)}" font-size="${r2(size)}" text-anchor="${anchor}" dominant-baseline="${baseline}" font-weight="${weight}" fill="${fill}"${op ? ` fill-opacity="${op}"` : ''}${rotate ? ` transform="rotate(${r2(rotate)} ${r2(x)} ${r2(y)})"` : ''}${style ? ` font-style="${style}"` : ''}>${esc(s)}</text>`;
     const tip = s => `<title>${esc(s)}</title>`;
@@ -94,9 +94,9 @@
     const SCP_OWN = [['Parent / enfant', 'P', 3485, 2376, 3720], ['Frère ou sœur', 'FS', 2613, 1613, 3488], ['Demi-frère ou demi-sœur', 'HS', 1759, 1160, 2436], ['Grand-parent / petit-enfant', 'GP', 1754, 984, 2462],
         ['Oncle, tante / neveu, nièce', 'AU', 1741, 1201, 2282], ['Arrière-grand-parent', 'GGP', 887, 485, 1486], ['Grand-oncle, grand-tante', 'GAU', 850, 330, 1467], ['Demi-oncle, demi-tante', 'HAU', 871, 492, 1315],
         ['Cousin germain (1C)', '1C', 866, 396, 1397], ['Demi-cousin germain', 'H1C', 449, 156, 979], ['Cousin germain, une génération d’écart (1C1R)', '1C1R', 433, 102, 980], ['Cousin germain, deux générations d’écart (1C2R)', '1C2R', 221, 33, 471],
-        ['Demi-cousin germain, une génération d’écart', 'H1C1R', 224, 57, 530], ['Cousin issu de germain (2C)', '2C', 229, 41, 592], ['Demi-cousin issu de germain', 'H2C', 120, 9, 397], ['Cousin issu de germain, une génération d’écart (2C1R)', '2C1R', 122, 14, 353],
-        ['Cousin issu de germain, deux générations d’écart (2C2R)', '2C2R', 71, 0, 261], ['Cousin au 3e degré (3C, issu d’issu de germain)', '3C', 73, 0, 234], ['Demi-cousin au 3e degré', 'H3C', 48, 0, 168], ['3C1R', '3C1R', 48, 0, 192],
-        ['Cousin au 4e degré (4C)', '4C', 35, 0, 139], ['Cousin au 5e degré (5C)', '5C', 25, 0, 117], ['Cousin au 6e degré ou plus', '6C', 20, 0, 86]];
+        ['Demi-cousin germain, une génération d’écart', 'H1C1R', 224, 62, 469], ['Cousin issu de germain (2C)', '2C', 229, 41, 592], ['Demi-cousin issu de germain', 'H2C', 120, 10, 325], ['Cousin issu de germain, une génération d’écart (2C1R)', '2C1R', 122, 14, 353],
+        ['Cousin issu de germain, deux générations d’écart (2C2R)', '2C2R', 71, 0, 244], ['Cousin au 3e degré (3C, issu d’issu de germain)', '3C', 73, 0, 234], ['Demi-cousin au 3e degré', 'H3C', 48, 0, 168], ['3C1R', '3C1R', 48, 0, 192],
+        ['Cousin au 4e degré (4C)', '4C', 35, 0, 139], ['Cousin au 5e degré (5C)', '5C', 25, 0, 117], ['Cousin au 6e degré ou plus', '6C', 18, 0, 71]];
     const SCP = () => (Array.isArray(ext.dnaInternals?.SCP) && ext.dnaInternals.SCP.length > 10 ? ext.dnaInternals.SCP : SCP_OWN);
     const MAIN_REL = new Set(['P', 'FS', 'HS', 'GP', 'AU', 'GGP', '1C', 'H1C', '1C1R', '2C', '2C1R', '3C', '4C', '5C', '6C']);
     /** les relations possibles pour un nombre de cM, de la plus probable à la moins probable (indicatif, comme l'onglet ADN) */

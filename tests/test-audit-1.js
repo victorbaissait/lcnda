@@ -1,0 +1,237 @@
+'use strict';
+/**
+ * Grand audit, équipe 1 : le serveur PHP et les appareils du wifi. Un essai par défaut corrigé.
+ * Un vrai serveur (electron/php-server.js) et la vraie porte du wifi (electron/lan-gate.js), sur une base temporaire ; rien ne sort
+ * de l'ordinateur (proxy qui ne répond pas).
+ *   node tests/test-audit-1.js
+ */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const http = require('node:http');
+const net = require('node:net');
+const crypto = require('node:crypto');
+const { spawn, spawnSync } = require('node:child_process');
+const root = path.resolve(__dirname, '..');
+const { findPhp, devBundledPhp, phpRuntimeArgs, PhpServer } = require('../electron/php-server');
+const { LanGate, MAX_FAILS } = require('../electron/lan-gate');
+
+let failed = 0;
+const t = async (name, fn) => { try { await fn(); console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n', e && e.stack ? e.stack : e); } };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+(async () => {
+    const phpPath = findPhp([devBundledPhp()]);
+    if (!phpPath) { console.log('— PHP absent, essai sauté'); return; }
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-audit-1-'));
+    const dataDir = path.join(tmp, 'data'), mediaDir = path.join(tmp, 'media'), sessionDir = path.join(tmp, 'sess');
+    for (const d of [dataDir, mediaDir, sessionDir]) fs.mkdirSync(d, { recursive: true });
+    // le « site extérieur » : un proxy sur cet ordinateur qui ne transmet jamais rien ; il coupe tout de suite, ou garde la demande en attente (site lent)
+    const slow = { hold: false, got: 0, socks: new Set(), release() { this.hold = false; for (const c of this.socks) c.destroy(); this.socks.clear(); } };
+    const proxy = net.createServer(c => { slow.got++; c.on('error', () => {}); if (!slow.hold) { c.destroy(); return; } slow.socks.add(c); c.on('close', () => slow.socks.delete(c)); });
+    await new Promise(r => proxy.listen(0, '127.0.0.1', r));
+    const px = `http://127.0.0.1:${proxy.address().port}`;
+    const off = { HTTP_PROXY: px, HTTPS_PROXY: px, http_proxy: px, https_proxy: px };
+    Object.assign(process.env, off, { GENEALOGY_SKIP_REFERENCE: '1' });
+    const php = code => { const r = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', code], { cwd: root, encoding: 'utf8', timeout: 120000, env: { ...process.env, GENEALOGY_DATA_DIR: dataDir, GENEALOGY_MEDIA_DIR: mediaDir } }); if (r.status !== 0) throw new Error(r.stderr || r.stdout); return r.stdout; };
+    const val = q => php(`require 'lib/bootstrap.php'; echo db()->query(${JSON.stringify(q).replace(/\$/g, '\\$')})->fetchColumn();`).trim();
+    php(String.raw`require 'lib/paths.php'; $p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null;
+require 'lib/bootstrap.php'; $pdo = db();
+$pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_start) VALUES(1,'Jean','MAZAUD','male','deceased',1),(2,'Marie','LACOMBE','female','living',0),(3,'Pierre','DURAND','male','deceased',0)");
+$pdo->exec("INSERT INTO museums(id,title) VALUES(5,'Musée MAZAUD')");
+echo 'ok';`);
+
+    const server = new PhpServer({ phpPath, appRoot: root, pool: 4, dataDir, mediaDir, sessionDir, logFile: path.join(tmp, 'php.log') });
+    await server.start();
+    const HOME = { ip: '192.168.1.20', prefix: 24 }; let peer = '192.168.1.34';
+    const gate = new LanGate({ server, dataDir, appRoot: root, test: { bind: '127.0.0.1', address: HOME, peer: () => peer } });
+    const jar = () => { const c = {}; return { header: () => Object.entries(c).map(([k, v]) => `${k}=${v}`).join('; '), take: r => { for (const sc of [].concat(r.headers['set-cookie'] || [])) { const [kv] = sc.split(';'); const i = kv.indexOf('='); c[kv.slice(0, i).trim()] = kv.slice(i + 1).trim(); } } }; };
+    const raw = (port, method, p, { headers = {}, body = null } = {}) => new Promise((resolve, reject) => {
+        const h = { ...headers }; let data = null;
+        if (body !== null) { data = Buffer.isBuffer(body) ? body : JSON.stringify(body); h['content-type'] = h['content-type'] || 'application/json'; h['content-length'] = Buffer.byteLength(data); }
+        const req = http.request({ host: '127.0.0.1', port, method, path: p, headers: h, agent: false }, res => { const ch = []; res.on('data', c => ch.push(c)); res.on('end', () => { const text = Buffer.concat(ch).toString('utf8'); resolve({ status: res.statusCode, headers: res.headers, text, json: () => JSON.parse(text) }); }); });
+        req.on('error', reject); req.setTimeout(60000, () => req.destroy(new Error('timeout'))); req.end(data === null ? undefined : data);
+    });
+    const csrfOf = text => JSON.parse((text.match(/window\.INSTALL_CSRF = ("[^"]*")/) || [])[1] || '""');
+    const mainJar = jar(); let mainCsrf = '';
+    const main = async (method, p, o = {}) => { const r = await raw(server.port, method, p, { ...o, headers: { host: `127.0.0.1:${server.port}`, 'x-carnet-secret': server.secret, cookie: mainJar.header(), ...(o.headers || {}) } }); mainJar.take(r); return r; };
+    const mainPost = async (action, body = {}) => { if (!mainCsrf) mainCsrf = csrfOf((await main('GET', '/')).text); return main('POST', '/api.php?action=' + action, { body: { ...body, csrf: mainCsrf }, headers: { origin: server.origin, 'x-csrf-token': mainCsrf } }); };
+    const origin = () => `http://${HOME.ip}:${gate.port}`;
+    const pair = async (name, { kind, from } = {}) => {
+        if (from) peer = from;
+        const j = jar();
+        const ask = async (method, p, o = {}) => { const r = await raw(gate.port, method, p, { ...o, headers: { host: `${HOME.ip}:${gate.port}`, cookie: j.header(), ...(o.headers || {}) } }); j.take(r); return r; };
+        const q = (await ask('POST', '/__lan/demande', { body: { name, invite: gate.status().invite?.code }, headers: { origin: origin() } })).json();
+        const a = gate.accept(q.id, kind); assert.equal(a.ok, true);
+        await ask('GET', `/__lan/etat?id=${q.id}&k=${q.poll}`);
+        return { ask, id: a.device.id };
+    };
+
+    const count = rs => { const c = {}; for (const r of rs) c[r.status] = (c[r.status] || 0) + 1; return c; };
+    const log = () => { try { return fs.readFileSync(path.join(tmp, 'php.log'), 'utf8'); } catch { return ''; } };
+    /** 🌿 la page de la famille d'un appareil : son jeton, ses envois */
+    const family = async g => { g.fc = (await g.ask('GET', '/famille.php?action=state')).json().csrf; return g; };
+    const famPost = (g, action, body = {}) => g.ask('POST', '/famille.php?action=' + action, { body: { ...body, csrf: g.fc }, headers: { origin: origin(), 'x-csrf-token': g.fc } });
+    const member = async (name, role, from) => {
+        const r = await mainPost('fc_write', { op: 'account_new', name, role }); assert.equal(r.status, 200, r.text); const acc = r.json();
+        const g = await family(await pair('Portable de ' + name, { from }));
+        const j = await famPost(g, 'join', { token: acc.invite.token, password: 'cousin-1234567', password2: 'cousin-1234567' }); assert.equal(j.status, 200, j.text);
+        g.fc = j.json().csrf; g.login = acc.account.login; return g;
+    };
+
+    try {
+        assert.equal((await gate.open({ passwordOk: true })).ok, true);
+        const guest = await pair('Tablette de Marie');
+
+        await t('une lecture ne crée aucune table dans la base : celles d’un outil naissent à son premier enregistrement', async () => {
+            const tables = () => val("SELECT group_concat(name) FROM (SELECT name FROM sqlite_master ORDER BY name)").split(',');
+            await main('GET', '/api.php?action=bootstrap'); const before = tables();
+            for (const q of ['qnote_list', 'dplus_notes', 'dplus_shares', 'esp_plants', 'fc_state', 'fc_props', 'fc_journal', 'ro_label_rules', 'ro_sources', 'rt_meta', 'oe_meta', 'pa_list', 'pa_faces']) {
+                const r = await main('GET', '/api.php?action=' + q); assert.ok(r.status < 500, `${q} : ${r.status} ${r.text.slice(0, 200)}`);
+            }
+            gate.setSettings({ password: 'facultatif' }); assert.equal((await guest.ask('GET', '/famille.php?action=state')).status, 200); gate.setSettings({ password: 'obligatoire' });
+            assert.deepEqual(tables().filter(n => !before.includes(n)), []);
+            assert.equal((await mainPost('qnote_save', { body: 'À vérifier à Tulle' })).status, 200); assert.equal(val('SELECT COUNT(*) FROM quick_notes'), '1');
+            assert.match((await main('GET', '/api.php?action=qnote_list')).text, /Tulle/);
+        });
+
+        await t('🏛️ première ouverture du musée : la page demande le musée et la liste en même temps, un seul musée est créé', async () => {
+            for (let i = 0; i < 5; i++) {
+                val('DELETE FROM museum_rooms WHERE museum_id<>5'); val('DELETE FROM museums WHERE id<>5'); val('UPDATE museums SET imported=1');
+                const rs = await Promise.all(['museum', 'museums', 'museum', 'museums'].map(a => main('GET', '/api.php?action=' + a)));
+                assert.deepEqual(rs.map(r => r.status), [200, 200, 200, 200]); assert.equal(val('SELECT COUNT(*) FROM museums WHERE imported=0'), '1');
+                assert.equal(rs[0].json().museum.rooms.length, 1); assert.equal(rs[2].json().museum.rooms.length, 1);
+            }
+            val('UPDATE museums SET imported=0');
+        });
+
+        await t('une adresse de page suivie d’autre chose (« /api.php/x ») n’existe pas, ni une adresse inventée (« /zzz ») : 404, sur l’ordinateur comme pour un appareil', async () => {
+            const odd = ['/api.php/x?action=bootstrap', '/api.php/x.js?action=bootstrap', '/api.php/?action=bootstrap', '/api.php%2Fx?action=bootstrap', '/API.PHP/x?action=bootstrap', '/index.php/x', '/index.php/media/x.jpg', '/telecharger.php/x', '/upload.php/x', '/famille.php/x', '/zzz', '/x/y?action=bootstrap'];
+            for (const p of odd) {
+                const m = await main('GET', p); assert.equal(m.status, 404, `ordinateur, ${p} → ${m.status}`);
+                const g = await guest.ask('GET', p); assert.equal(g.status, 404, `appareil, ${p} → ${g.status}`);
+                assert.doesNotMatch(g.text, /MAZAUD|INSTALL_CSRF/, p);
+            }
+            for (const p of ['/', '/?x=1', '/index.php', '/api.php?action=bootstrap', '/assets/vendor/zstd/LICENSE', '/__health']) { assert.equal((await main('GET', p)).status, 200, `ordinateur, ${p}`); }
+            // l'appareil : la généalogie n'a pas de mot de passe (réglage conseillé) → rien ne s'ouvre
+            for (const p of ['/', '/index.php', '/api.php?action=bootstrap']) { assert.equal((await guest.ask('GET', p)).status, 423, `appareil, ${p}`); }
+        });
+
+        await t('appareil en lecture seule : la méthode HEAD ne permet rien de plus que POST (livre d’or, sortir de la consultation, copies hors de l’ordinateur)', async () => {
+            gate.setSettings({ password: 'facultatif' });
+            const csrf = csrfOf((await guest.ask('GET', '/')).text); assert.ok(csrf);
+            const head = (action, body = {}) => guest.ask('HEAD', '/api.php?action=' + action, { body: { ...body, csrf }, headers: { 'x-csrf-token': csrf } });
+            assert.equal((await head('museum_sign', { museum_id: 5, name: 'Marie', message: 'Bonjour' })).status, 423);
+            assert.equal(val('SELECT COUNT(*) FROM museum_guestbook'), '0', 'rien dans le livre d’or');
+            const usb = path.join(tmp, 'cle'); fs.mkdirSync(usb);
+            assert.equal((await mainPost('save_offsite_settings', { dirs: [{ path: usb }] })).status, 200);
+            assert.equal((await mainPost('offsite_copy_now', {})).status, 200);
+            const mine = fs.readdirSync(usb); assert.equal(mine.length, 1);
+            assert.equal((await head('offsite_copy_now')).status, 423);
+            assert.deepEqual(fs.readdirSync(usb), mine, 'aucune copie de plus');
+            assert.equal((await mainPost('kiosk_enter', { password: 'secret-1234' })).status, 200);
+            assert.equal((await head('kiosk_exit', { password: 'secret-1234' })).status, 423);
+            assert.equal((await main('GET', '/api.php?action=kiosk_state')).json().on, true, 'l’ordinateur est toujours en consultation');
+            assert.equal((await mainPost('kiosk_exit', { password: 'secret-1234' })).status, 200);
+            assert.equal((await guest.ask('HEAD', '/assets/js/app-i18n.js')).status, 200, 'HEAD sur un fichier de l’app : permis (taille d’un fichier)');
+        });
+
+        const cousins = [];
+        await t('🌿 quatre membres de la famille envoient en même temps : tout arrive (jamais « erreur » parce que quelqu’un d’autre écrit)', async () => {
+            for (let i = 0; i < 4; i++) cousins.push(await member('Cousin ' + (i + 1), 'gerer', '192.168.1.' + (60 + i)));
+            const before = +val('SELECT COUNT(*) FROM fc_proposals');
+            const p = await Promise.all(Array.from({ length: 24 }, (_, i) => famPost(cousins[i % 4], 'propose', { kind: 'note', person: 1, text: 'Souvenir ' + i })));
+            assert.deepEqual(count(p), { 200: 24 }, JSON.stringify(count(p)));
+            assert.equal(+val('SELECT COUNT(*) FROM fc_proposals') - before, 24);
+            const e = await Promise.all([...Array.from({ length: 24 }, (_, i) => famPost(cousins[i % 4], 'edit', { kind: 'note', person: 3, text: 'Note ' + i })),
+                ...Array.from({ length: 8 }, (_, i) => mainPost('add_note', { person_id: 3, title: 'N' + i, body: 'x' }))]);
+            assert.deepEqual(count(e), { 200: 32 }, JSON.stringify(count(e)));
+        });
+
+        await t('🌿 consultation sur l’ordinateur principal : un compte de la famille ne modifie rien non plus (423)', async () => {
+            const name = () => val('SELECT first_name FROM persons WHERE id=1');
+            assert.equal((await mainPost('kiosk_enter', { password: 'secret-1234' })).status, 200);
+            const n = val('SELECT COUNT(*) FROM fc_proposals');
+            assert.equal((await famPost(cousins[0], 'edit', { kind: 'fait', person: 1, field: 'first_name', value: 'Jean-Baptiste' })).status, 423);
+            assert.equal((await famPost(cousins[0], 'propose', { kind: 'note', person: 1, text: 'Souvenir' })).status, 423);
+            assert.equal(name(), 'Jean'); assert.equal(val('SELECT COUNT(*) FROM fc_proposals'), n);
+            assert.equal((await mainPost('kiosk_exit', { password: 'secret-1234' })).status, 200);
+            assert.equal((await famPost(cousins[0], 'edit', { kind: 'fait', person: 1, field: 'first_name', value: 'Jean-Baptiste' })).status, 200); assert.equal(name(), 'Jean-Baptiste');
+        });
+
+        await t('🌿 mot de passe d’un compte : quarante essais en même temps ne donnent pas plus d’essais que cinq, et aucun n’échoue sans être compté', async () => {
+            const x = await family(await pair('Autre appareil', { from: '192.168.1.90' }));
+            const rs = await Promise.all(Array.from({ length: 40 }, (_, i) => famPost(x, 'login', { login: cousins[1].login, password: 'faux-' + i })));
+            const c = count(rs); assert.deepEqual(Object.keys(c).filter(k => !['401', '429'].includes(k)), [], JSON.stringify(c));
+            assert.ok((c[401] || 0) <= 5, JSON.stringify(c)); assert.ok(c[429] >= 35, JSON.stringify(c));
+        });
+
+        await t('📱 trois téléphones envoient des photos pendant que l’ordinateur enregistre : autant de lignes que de fichiers, aucune photo perdue', async () => {
+            const f = path.join(tmp, 'p.jpg');
+            const gd = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', String.raw`if(!function_exists('imagecreatetruecolor'))exit(3); $im=imagecreatetruecolor(2000,1500); for($i=0;$i<2500;$i++){imagefilledellipse($im,rand(0,2000),rand(0,1500),50,50,rand(0,16777215));} imagejpeg($im,$argv[1],85);`, f], { timeout: 60000 });
+            if (gd.status === 3) { console.log('  (PHP sans GD : sauté)'); return; }
+            const jpg = fs.readFileSync(f), phones = [];
+            for (let i = 0; i < 3; i++) { const g = await pair('Téléphone ' + i, { kind: 'terrain', from: '192.168.1.' + (70 + i) }); g.csrf = (await g.ask('GET', '/terrain.php?action=state')).json().csrf; g.batch = crypto.randomBytes(8).toString('hex'); phones.push(g); }
+            const deposit = (g, note) => {
+                const b = '----lcnda' + crypto.randomBytes(8).toString('hex');
+                const body = Buffer.concat([...Object.entries({ batch: g.batch, note, csrf: g.csrf }).map(([k, v]) => Buffer.from(`--${b}\r\nContent-Disposition: form-data; name="${k}"\r\n\r\n${v}\r\n`)),
+                    Buffer.from(`--${b}\r\nContent-Disposition: form-data; name="photo"; filename="photo.jpg"\r\nContent-Type: image/jpeg\r\n\r\n`), jpg, Buffer.from(`\r\n--${b}--\r\n`)]);
+                return g.ask('POST', '/terrain.php?action=deposit', { body, headers: { 'content-type': 'multipart/form-data; boundary=' + b, origin: origin(), 'x-csrf-token': g.csrf } });
+            };
+            let done = false;
+            const own = (async () => { const o = []; while (!done) { o.push(await mainPost('add_note', { person_id: 3, title: 'P', body: 'x' })); await sleep(30); } return o; })();
+            const rs = await Promise.all(Array.from({ length: 12 }, (_, i) => deposit(phones[i % 3], 'Tombe ' + i))); done = true;
+            assert.deepEqual(count(rs), { 200: 12 }, JSON.stringify(count(rs)) + ' ' + (rs.find(r => r.status !== 200) || {}).text);
+            assert.deepEqual(Object.keys(count(await own)), ['200']);
+            assert.equal(val('SELECT COUNT(*) FROM phone_inbox'), '12');
+            assert.equal(fs.readdirSync(path.join(dataDir, 'a-trier')).filter(n => /^[a-f0-9]{32}\.jpg$/.test(n)).length, 12);
+        });
+
+        /** pendant que la demande « action » attend (un site, un programme), une note s'enregistre tout de suite */
+        const meanwhile = async (action, body, begun, release) => {
+            let ended = false; const waiting = mainPost(action, body).catch(() => null).then(r => { ended = true; return r; });
+            for (let i = 0; i < 400 && !begun() && !ended; i++) await sleep(50);
+            assert.ok(begun() && !ended, action + ' : la demande est en attente');
+            const save = mainPost('add_note', { person_id: 3, title: 'Pendant ' + action, body: 'x' }).catch(e => ({ status: 0, text: String(e) }));
+            const r = await Promise.race([save, waiting.then(() => 'la demande a fini avant'), sleep(6000).then(() => 'toujours en attente')]);
+            const still = !ended; release(); const [, end] = await Promise.all([save, waiting]);
+            assert.equal(r.status, 200, `${action} : ${r.text || r}`); assert.ok(still, action); return end;
+        };
+        await t('🌐 pendant qu’un site met longtemps à répondre, une fiche s’enregistre tout de suite dans l’autre fenêtre', async () => {
+            for (const [action, body] of [['lieux_online', { q: 'Tulle' }], ['artist_fetch_image', { url: 'https://upload.wikimedia.org/x.jpg', person_id: 1, title: 'x' }], ['addr_ban_download', { dept: '19' }], ['ou_chercher_openarch', { id: 3 }]]) {
+                slow.hold = true; slow.got = 0; await meanwhile(action, body, () => slow.got, () => slow.release());
+            }
+        });
+
+        await t('✍️ pendant qu’un programme lit une écriture manuscrite, une fiche s’enregistre tout de suite dans l’autre fenêtre', async () => {
+            if (process.platform === 'win32') { console.log('  (Windows : sauté)'); return; }
+            const bin = path.join(dataDir, 'htr/venv/bin'), on = path.join(tmp, 'lecture'), end = path.join(tmp, 'lecture-finie');
+            fs.mkdirSync(bin, { recursive: true }); fs.mkdirSync(path.join(dataDir, 'htr/models'), { recursive: true });
+            fs.writeFileSync(path.join(dataDir, 'htr/models/mccatmus-fr-en.mlmodel'), Buffer.alloc(2000, 'x'));
+            fs.writeFileSync(path.join(bin, 'python3'), `#!/bin/sh\n: > '${on}'\ni=0; while [ ! -f '${end}' ] && [ $i -lt 400 ]; do sleep 0.1; i=$((i+1)); done\necho '{"text":"Jean MAZAUD"}'\n`, { mode: 0o755 }); // un faux lecteur, qui rend son texte quand on le lui dit
+            fs.writeFileSync(path.join(mediaDir, 'acte.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'));
+            val("INSERT INTO media(id,media_type,filename,title) VALUES(900,'image','acte.png','Acte')");
+            const r = await meanwhile('htr_recognize', { media_id: 900 }, () => fs.existsSync(on), () => fs.writeFileSync(end, ''));
+            assert.equal(r.status, 200, r.text); assert.match(r.text, /Jean MAZAUD/);
+        });
+
+        await t('🔁 un autre programme écrit sans arrêt dans la même base : chaque enregistrement attend son tour au lieu d’échouer', async () => {
+            const stop = path.join(tmp, 'assez');
+            const other = spawn(phpPath, [...phpRuntimeArgs(phpPath), '-r', String.raw`$p = new PDO('sqlite:' . $argv[1]); $p->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION); $p->exec('PRAGMA busy_timeout=2000'); for ($i = 0; $i < 60000 && !is_file($argv[2]); $i++) { try { $p->exec('PRAGMA application_id=' . ($i % 2)); } catch (Throwable $e) {} usleep(2000); clearstatcache(); }`, path.join(dataDir, 'genealogy.sqlite'), stop], { stdio: 'ignore' });
+            const gone = new Promise(r => other.on('exit', r));
+            try {
+                const rs = []; for (let i = 0; i < 15; i++) rs.push(await mainPost('suivi_plus2_write', { op: 'hatch_save', species: 'poule', start: '2026-12-0' + (1 + i % 9), eggs: 12, title: 'Couvée ' + i }));
+                assert.deepEqual(count(rs), { 200: 15 }, (rs.find(r => r.status !== 200) || {}).text);
+            } finally { fs.writeFileSync(stop, ''); await gone; }
+        });
+
+        await t('aucune erreur « base occupée » dans le journal du serveur', async () => { assert.equal((log().match(/database is locked/g) || []).length, 0); });
+    } finally {
+        try { await gate.close('fin'); } catch { /* déjà fermée */ }
+        await server.stop(); slow.release(); proxy.close();
+        fs.rmSync(tmp, { recursive: true, force: true });
+    }
+    console.log(failed ? `${failed} échec(s)` : 'test-audit-1 : tout est bon');
+    process.exit(failed ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

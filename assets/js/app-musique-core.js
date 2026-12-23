@@ -642,7 +642,7 @@
     function lineAt(lines, t) { let i = -1; for (let k = 0; k < lines.length; k++) { if (lines[k].t <= t) i = k; else break; } return i; }
 
     /* ═════════ exporter ═════════ */
-    const xesc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'}[c]));
+    const xesc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
     const fileUri = p => (/^\//.test(p) ? 'file://' + encodeURI(p) : /^[A-Za-z]:[\\/]/.test(p) ? 'file:///' + encodeURI(p.replace(/\\/g, '/')) : encodeURI(p));
     /** items : [{title, artist, album, duration, path}] → texte M3U (UTF-8, extension .m3u8) */
     function exportM3U(items, name = '') {

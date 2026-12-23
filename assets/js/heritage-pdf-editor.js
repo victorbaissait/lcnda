@@ -559,7 +559,8 @@
                 const p = rec.project || {}, med = rec.media || {};
                 for (const s of p.sources || []) { const m = med[String(s.media_id)]; if (!m || !m.exists) throw new Error(i18n('Un fichier du projet n’est plus dans les médias.')); st.sources.push(await loadSource({media_id: m.id, kind: s.kind, title: m.title || m.filename, filename: m.filename})); }
                 st.pages = (p.pages || []).filter(pg => st.sources[pg.s] && pg.p < st.sources[pg.s].count).map(pg => ({uid: uid(), s: pg.s, p: pg.p, rot: pg.rot || 0, split: !!pg.split, marks: pg.marks || [], redact: pg.redact || []}));
-                st.form = p.form && typeof p.form === 'object' ? {...p.form} : {}; // PHP rend {"0": …} en liste : [ … ] → {0: …} st.strip = p.opts?.strip !== false;
+                st.form = p.form && typeof p.form === 'object' ? {...p.form} : {}; // PHP rend {"0": …} en liste : [ … ] → {0: …}
+                st.strip = p.opts?.strip !== false;
                 await checkForm();
             } else {
                 const list = medias || (media ? [media] : null);

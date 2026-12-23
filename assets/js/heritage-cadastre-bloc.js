@@ -5,10 +5,10 @@
  *  - Une carte = un seul <svg> : tuiles du fond (A().mapTileUrl) ou plan ancien calé, parcelles voisines (ext.cadastre.cadTiles), contours,
  *    étiquettes, échelle, nord. Le même dessin sert à l'image, à l'impression et à l'atelier de mise en page.
  *  - Léger : le contour des parcelles et les tuiles ne sont demandés que quand la carte arrive à l'écran (ou à l'impression).
- *  - Hors ligne, invité, consultation : contours et liste seulement, sans fond (sauf un plan ancien ou le fond hors ligne, déjà dans l'app).
+ *  - Hors ligne, invité, consultation : contours et liste seulement, sans fond (sauf un plan ancien ou un fond hors ligne, déjà dans l'app).
  *  - Réglages : « genealogie-bloc-parcelles » (toutes les fiches), « genealogie-bloc-parcelles-<n> » (une fiche), et les couleurs choisies à
  *    la main, « genealogie-parcelles-couleurs » ({parcelle: couleur}), qui restent quoi qu'on règle.
- * API : ext.cadastreBloc = {html, paint, mapSvg, …calculs}. Les calculs servent aussi dans Node (tests/test-parcelle-bloc.js).
+ * API : ext.cadastreBloc = {html, paint, redraw, standalone, …calculs}. Les calculs servent aussi dans Node (tests/test-parcelle-bloc.js).
  */
 (() => {
     'use strict';
@@ -69,14 +69,21 @@
         const by = {me: (a, b) => at(a[0]) - at(b[0]), date: (a, b) => (datesOf(a[0])[0] ?? 9999) - (datesOf(b[0])[0] ?? 9999), surf: (a, b) => (b[0].surface_m2 || 0) - (a[0].surface_m2 || 0)}[st.ord];
         return L.sort((a, b) => by(a, b) || a[1] - b[1]).map(x => x[0]);
     }
-    /** les cartes : [{key, name, list}] ; key : com:<insee>, one:, each:<n>, mine:<n> */
-    function groups(list, st, fi, T = s => s) {
-        const G = new Map(), put = (key, name, p) => { if (!G.has(key)) G.set(key, {key, name, list: []}); G.get(key).list.push(p); };
+    const communeOf = p => String(p.insee || p.commune || '').replace(/[<>"&]/g, ' ').slice(0, 120);
+    /** « Je choisis » : la carte de chaque parcelle ({parcelle: n}) ; tant qu'on n'a rien choisi, une carte par commune (dans l'ordre où elles sont entrées dans la liste) */
+    function places(items, fi) {
+        const seen = [], out = {};
+        [...items].sort((a, b) => Number(a.id) - Number(b.id)).forEach(p => { const c = communeOf(p); if (!seen.includes(c)) seen.push(c); out[Number(p.id)] = fi.on[Number(p.id)] || Math.min(seen.indexOf(c) + 1, MAPS_MAX); });
+        return out;
+    }
+    /** les cartes : [{key, name, list}] ; key : com:<insee>, one:, each:<n>, mine:<n> ; items : toutes les parcelles de la fiche, même cachées */
+    function groups(list, st, fi, T = s => s, items = list) {
+        const on = st.lay === 'mine' ? places(items, fi) : null, G = new Map(), put = (key, name, p) => { if (!G.has(key)) G.set(key, {key, name, list: []}); G.get(key).list.push(p); };
         if (st.lay !== 'none') list.forEach(p => {
             if (st.lay === 'one') put('one:', T('Toutes ses parcelles'), p);
             else if (st.lay === 'each') put('each:' + p.id, [p.title, p.lieu_dit || p.commune].filter(Boolean).join(' · '), p);
-            else if (st.lay === 'mine') { const n = Math.min(fi.on[Number(p.id)] || 1, fi.n); put('mine:' + n, T('Carte {n}', {n}), p); }
-            else put('com:' + (p.insee || String(p.commune || '').replace(/[<>"&]/g, ' ').slice(0, 120)), p.commune || T('Sans commune'), p);
+            else if (on) { const n = on[Number(p.id)] || 1; put('mine:' + n, T('Carte {n}', {n, ctx: 'parcelles'}), p); }
+            else put('com:' + communeOf(p), p.commune || T('Sans commune'), p);
         });
         const out = [...G.values()].map(g => ({...g, name: fi.maps[g.key]?.name || g.name}));
         if (st.lay === 'mine') out.sort((a, b) => Number(a.key.slice(5)) - Number(b.key.slice(5)));
@@ -116,8 +123,13 @@
         for (let x = Math.floor(a); x * s < (a * s + fr.W); x++) for (let y = Math.max(0, Math.floor(b)); y < n && y * s < b * s + fr.H; y++) out.push({z, x: ((x % n) + n) % n, y, px: (x - a) * s, py: (y - b) * s, s});
         return out;
     }
+    /** un plan ancien calé {w, h, t: [a, b, c, d, e, f]} se voit-il dans ce cadre ? */
+    function planSeen(plan, fr) {
+        const t = plan.t.map(Number), at = [[0, 0], [plan.w, 0], [0, plan.h], [plan.w, plan.h]].map(([x, y]) => [t[0] * x + t[2] * y + t[4], t[1] * x + t[3] * y + t[5]]), xs = at.map(p => p[0]), ys = at.map(p => p[1]);
+        return Math.max(...xs) > fr.x0 && Math.min(...xs) < fr.x0 + fr.W / fr.k && Math.max(...ys) > fr.y0 && Math.min(...ys) < fr.y0 + fr.H / fr.k;
+    }
     const colorKey = (p, by) => (by === 'role' ? 'r:' + (p.mine?.role || '') : 'n:' + String(p.nature || '').toLowerCase()).slice(0, 90);
-    /** la couleur d'une parcelle ; items : toutes celles de la fiche (la couleur de départ d'une parcelle ne change pas quand on en ajoute une) */
+    /** la couleur d'une parcelle ; items : toutes celles de la fiche (sa couleur de départ suit l'ordre où elles sont entrées dans la liste : dix différentes) */
     function colorOf(p, st, hand, items) {
         if (st.by === 'same') return st.same;
         if (st.by === 'role') return st.cols[colorKey(p, 'role')] || ROLE0[String(p.mine?.role || '').toLowerCase()] || '#6b7280';
@@ -149,7 +161,7 @@
             let fill = c;
             if (st.fill === 'hatch' || st.fill === 'dots') { fill = `url(#${id}-f${i})`; defs.push(`<pattern id="${id}-f${i}" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">${st.fill === 'hatch' ? `<rect width="4" height="9" fill="${c}"/>` : `<circle cx="4.5" cy="4.5" r="2.4" fill="${c}"/>`}</pattern>`); }
             const d = (p.geometry.coordinates || []).map(poly => (poly || []).map(ring => ring.map(([lo, la], j) => `${j ? 'L' : 'M'}${px(X(lo))} ${py(Y(la))}`).join('') + 'Z').join('')).join('');
-            o += `<path class="cadb-poly" ${open} d="${d}" fill="${st.fill === 'none' ? 'transparent' : fill}" fill-rule="evenodd" fill-opacity="${st.fill === 'none' ? 1 : r1(st.op * pal) / 100}" stroke="${st.stc || c}" stroke-opacity="${pal < 1 ? .6 : 1}" stroke-width="${st.sw}" stroke-linejoin="round"${st.dash ? ` stroke-dasharray="${st.dash}"` : ''}>${tip}</path>`;
+            o += `<path class="cadb-poly" ${open} d="${d}" fill="${st.fill === 'none' ? 'transparent' : fill}" fill-rule="evenodd" fill-opacity="${st.fill === 'none' ? 1 : Math.round(st.op * pal) / 100}" stroke="${st.stc || c}" stroke-opacity="${pal < 1 ? .6 : 1}" stroke-width="${st.sw}" stroke-linejoin="round"${st.dash ? ` stroke-dasharray="${st.dash}"` : ''}>${tip}</path>`;
             const t = label(p), hou = st.hou && p.houses?.length;
             if (t) over += `<text class="cadb-lab" x="${x}" y="${r1(y - (hou ? st.fs * .5 : 0))}" text-anchor="middle" dominant-baseline="middle" font-family="${ax(F)}" font-weight="800" font-size="${st.fs}" fill="${st.tcol}" stroke="${light(st.tcol) ? '#111111' : '#ffffff'}" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${ax(t)}</text>`;
             if (hou) over += `<text class="cadb-hou" x="${x}" y="${r1(y + (t ? st.fs * .5 + 14 : 0))}" text-anchor="middle" dominant-baseline="middle" font-size="20">🏠</text>`;
@@ -159,7 +171,7 @@
         if (st.nor) o += `<g class="cadb-nor" transform="translate(${W - 24} 24)"><rect x="-14" y="-16" width="28" height="36" fill="#ffffff" stroke="#111111"/><path d="M0 -12L6 4L0 0L-6 4Z" fill="#111111"/><text y="16" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="10" fill="#111111">N</text></g>`;
         return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${ax(title)}">${defs.length ? `<defs>${defs.join('')}</defs>` : ''}${o}</svg>`;
     }
-    const core = {DEF, PALETTE, MAPS_MAX, cleanStyle, cleanFiche, X, Y, latOf, lonOf, yearOf, holds, undated, pick, groups, spot, frame, viewOf, tilesFor, colorOf, colorKey, total, scaleBar, draw};
+    const core = {DEF, PALETTE, MAPS_MAX, cleanStyle, cleanFiche, X, Y, latOf, lonOf, yearOf, holds, undated, pick, places, groups, spot, frame, viewOf, tilesFor, planSeen, colorOf, colorKey, total, scaleBar, draw};
     if (typeof module !== 'undefined' && module.exports) { module.exports = core; return; }
 
     /* ═════════ Dans la page ═════════ */
@@ -182,8 +194,11 @@
     document.addEventListener('lcnda:oldmap-saved', () => { plans = null; });
 
     const bgOf = (g, st, fi) => { const b = fi.maps[g.key]?.bg || st.bg; return b === 'app' ? C().baseBg() : b; };
+    const ownBg = bg => (Object.prototype.hasOwnProperty.call(ext.mapBackgrounds || {}, bg) ? ext.mapBackgrounds[bg] : null);
+    const LOCAL = /^api\.php\?action=(?:offline_tile|telech_a_osm_tile)\b/; // dessinées par l'app avec ce qu'elle a déjà : jamais Internet (mes_cles_tile, lui, est un relais)
     /** l'adresse d'une tuile, ou '' si ce fond n'en a pas à cet endroit */
-    function tileUrl(bg, z, x, y) { const own = Object.prototype.hasOwnProperty.call(ext.mapBackgrounds || {}, bg) ? ext.mapBackgrounds[bg] : null; if (typeof own?.url === 'function') { let u = ''; try { u = own.url(z, x, y) || ''; } catch (_) {} if (!u) return ''; } return A().mapTileUrl(bg, z, x, y) || ''; }
+    function tileUrl(bg, z, x, y) { const own = ownBg(bg); if (typeof own?.url === 'function') { let u = ''; try { u = own.url(z, x, y) || ''; } catch (_) {} if (!u || LOCAL.test(u)) return u; } return A().mapTileUrl(bg, z, x, y) || ''; }
+    const kept = bg => bg === 'offline' || (!!ownBg(bg) && LOCAL.test(tileUrl(bg, 14, 8264, 5871))); // un fond déjà dans l'app : lui seul se montre hors ligne et aux invités
     /** les tuiles du fond ; un fond qui s'arrête à un zoom plus petit : ses dernières tuiles agrandies */
     function baseTiles(bg, fr) {
         for (let z = Math.max(0, Math.min(19, Math.round(Math.log2(fr.k) + .25))), low = Math.max(0, z - 8); z >= low; z--) {
@@ -203,17 +218,20 @@
         const m = fi.maps[g.key] || {}, H = m.h || st.h, list = g.list, fr = frame(list, W, H, {pad: st.pad, view: m.view || null}); if (!fr) return null;
         const bg = bgOf(g, st, fi), old = /^old:(\d+)$/.exec(bg), off = offline(), credits = [];
         let images = [], cad = [], plan = null;
-        if (old) { const p = (await loadPlans()).find(x => Number(x.id) === Number(old[1])); if (p) { plan = {src: `media/${encodeURIComponent(p.filename)}`, w: p.img_w, h: p.img_h, t: p.transform}; credits.push([[p.title, p.year_text].filter(Boolean).join(', '), '']); } }
-        else if (bg !== 'none' && bg !== 'white' && (!off || bg === 'offline')) {
+        if (old) { const p = (await loadPlans()).find(x => Number(x.id) === Number(old[1])); if (p) { plan = {src: `media/${encodeURIComponent(p.filename)}`, w: Number(p.img_w), h: Number(p.img_h), t: p.transform}; const n = [p.title, p.year_text].filter(Boolean).join(', '); if (planSeen(plan, fr)) credits.push([n, '']); else { plan = null; credits.push([T('« {n} » ne couvre pas cet endroit.', {n}), '']); } } }
+        else if (bg !== 'none' && bg !== 'white' && (!off || kept(bg))) {
             images = baseTiles(bg, fr);
-            if (images.length) { const F = ext.fondsLibres, src = F?.sourcesOf?.(images.map(t => t.src)) || []; (src.length ? src : [bg]).map(attrOf).filter(Boolean).forEach(a => credits.push([a[0], a[1]])); if (!credits.length) credits.push([T('Fond : {n}', {n: bgName(bg)}), '']); }
+            if (images.length) { // l'attribution exacte : celle que le fond donne lui-même, celles de ses tuiles ; sinon au moins son nom
+                const own = ownBg(bg)?.attribution, src = ext.fondsLibres?.sourcesOf?.(images.map(t => t.src)) || []; [].concat(own || []).forEach(a => credits.push([T(a), '']));
+                (src.length ? src : [bg]).map(attrOf).filter(Boolean).forEach(a => credits.push(a)); if (!credits.length) credits.push([T('Fond : {n}', {n: bgName(bg)}), '']);
+            }
         }
         if ((st.nei || bg === 'white') && bg !== 'none' && !off) cad = C().cadTiles(fr);
         if (cad.length || list.some(p => p.geometry)) credits.push([C().ATTR, '']);
         return {fr, credits, svg: draw(list, fr, {st, images, cad, plan, id, title: g.name, col: p => colorOf(p, st, hand, items), label: p => labelOf(p, st), pale: p => st.gone && !st.year && !!p.mine?.to})};
     }
     const bgName = bg => { const s = document.createElement('select'); s.innerHTML = A().mapBackgroundSelectHtml(bg); return s.selectedOptions[0]?.textContent || bg; };
-    const creditHtml = c => c.map(([t, u]) => (u ? UI().extLink(u, t) : esc(t))).join(' · ');
+    const creditHtml = c => c.map(([t, u, warn]) => (warn ? '⚠️ ' : '') + (u ? UI().extLink(u, t) : esc(t))).join(' · ');
 
     /* ═════════ Le bloc ═════════ */
     const nf = n => Number(n).toLocaleString(document.documentElement.lang || 'fr');
@@ -225,7 +243,7 @@
     const FAR = () => T('Ces parcelles sont loin les unes des autres : elles sont montrées par des points. « Une carte par commune » les montre en vrai.');
     /** le contenu du bloc (les cartes se remplissent toutes seules quand elles arrivent à l'écran) ; set : les réglages (l'aperçu de la fenêtre donne les siens) */
     function bodyHtml(pid, items, set, {preview = false} = {}) {
-        const {style: st, fiche: fi, hand} = set, list = pick(items, st, fi), G = groups(list, st, fi, T), RO = C().RO();
+        const {style: st, fiche: fi, hand} = set, list = pick(items, st, fi), G = groups(list, st, fi, T, items), RO = C().RO();
         const nowhere = st.lay !== 'none' ? list.filter(p => p.lat === null || p.lat === undefined).length : 0;
         const fig = g => `<figure class="cadb-m${fi.maps[g.key]?.wide ? ' is-wide' : ''}" data-cadb-key="${esc(g.key)}">${st.cap ? `<figcaption class="cadb-name">${esc(g.name)}</figcaption>` : ''}<div class="cadb-map" style="height:${Number(fi.maps[g.key]?.h || st.h)}px"></div>
             ${preview ? '' : `<button type="button" class="icon-button small cadb-more" data-cadb-more aria-haspopup="menu" aria-label="${esc(T('Cette carte : image, grande Carte…'))}">⋯</button>`}<small class="cadb-attr"></small></figure>`;
@@ -252,7 +270,7 @@
         fig.dataset.w = String(W); const turn = fig.cadbTurn = (fig.cadbTurn || 0) + 1, pid = Number(root.dataset.cadb);
         try {
             const own = live.get(root), items = own?.items || await load(pid), set = own?.set || readAll(pid);
-            const g = groups(pick(items, set.style, set.fiche), set.style, set.fiche, T).find(x => x.key === fig.dataset.cadbKey); if (!g) return;
+            const g = groups(pick(items, set.style, set.fiche), set.style, set.fiche, T, items).find(x => x.key === fig.dataset.cadbKey); if (!g) return;
             const r = await mapSvg(g, W, set, items, `cadb${++nid}`); if (turn !== fig.cadbTurn) return;
             if (!r) { box.innerHTML = `<p class="muted cadb-none">${esc(T('Aucun contour connu pour ces parcelles.'))}</p>`; return; }
             box.innerHTML = r.svg; fig.cadbFrame = r.fr; fig.cadbCredits = r.credits;
@@ -261,7 +279,7 @@
         } catch (e) { fig.dataset.w = ''; if (turn === fig.cadbTurn) box.innerHTML = UI().notice('error', e.message); }
     }
     // une image qui ne vient pas (plan absent, tuile sans repli) : rien plutôt qu'un cadre cassé
-    document.addEventListener('error', e => { const im = e.target; if (im?.tagName?.toLowerCase() === 'image' && im.closest?.('.cadb-map')) setTimeout(() => { if (!im.cadbTry) { im.cadbTry = 1; return; } im.remove(); }, 0); }, true);
+    document.addEventListener('error', e => { const im = e.target; if (im?.tagName?.toLowerCase() === 'image' && im.closest?.('.cadb-map')) { const was = im.getAttribute('href'); setTimeout(() => { if (im.getAttribute('href') === was) im.remove(); }, 0); } }, true); // app.js met d'abord la tuile hors ligne à la place
     const see = new IntersectionObserver(L => L.forEach(x => { if (x.isIntersecting) { x.target.cadbSeen = true; fill(x.target); } }), {rootMargin: '200px'});
     const size = new ResizeObserver(L => L.forEach(x => { const f = x.target.closest('.cadb-m'); if (f?.cadbSeen) requestAnimationFrame(() => fill(f)); }));
     const watch = fig => { if (fig.cadbOn) return; fig.cadbOn = true; see.observe(fig); size.observe(fig.querySelector('.cadb-map')); };
@@ -271,12 +289,15 @@
 
     /** l'aperçu de la fenêtre : le bloc avec des réglages pas encore gardés */
     function paint(host, pid, items, set) { host.innerHTML = bodyHtml(pid, items, set, {preview: true}); live.set(host.firstElementChild, {items, set}); }
-    /** le bloc de la fiche ouverte, redessiné sur place (sans relire la fiche) */
-    function redraw(pid) {
-        const d = A().state.currentPerson, sec = document.querySelector('#workspace .person-page [data-pblock="parcels"]'), old = sec?.querySelector('.cadb'); if (!old || Number(d?.person?.id) !== Number(pid)) return;
-        const r = html(d), h = sec.querySelector('.card-title h3');
-        old.outerHTML = r.body; if (h) h.innerHTML = `${esc(T(r.title))} <small>(${r.count})</small>`;
-        const w = A().personBlockSettings(pid, 'human').widths?.parcels; if (w) sec.className = sec.className.replace(/\bspan-\d+\b/, `span-${w}`);
+    /** le bloc, redessiné sur place (sans relire la fiche) : sur la fiche ouverte, et dans un widget du tableau de bord */
+    async function redraw(pid) {
+        const all = () => [...document.querySelectorAll(`.cadb[data-cadb="${Number(pid)}"]:not([data-cadb-preview])`)]; if (!all().length) return;
+        const d = A().state.currentPerson, items = Number(d?.person?.id) === Number(pid) && d.heritage?.parcels?.length ? d.heritage.parcels : await load(pid).catch(() => []); if (!items.length) return;
+        const r = html({person: {id: pid}, heritage: {parcels: items}}), w = A().personBlockSettings(pid, 'human').widths?.parcels;
+        all().forEach(old => {
+            const sec = old.closest('.person-page [data-pblock="parcels"]'), h = sec?.querySelector('.card-title h3'); old.outerHTML = r.body;
+            if (h) h.innerHTML = `${esc(T(r.title))} <small>(${r.count})</small>`; if (sec && w) sec.className = sec.className.replace(/\bspan-\d+\b/, `span-${w}`);
+        });
     }
 
     /* ═════════ Image, impression, grande Carte, atelier ═════════ */
@@ -305,10 +326,11 @@
     }
     async function print(root) {
         const parts = []; let miss = 0; for (const f of root.querySelectorAll('.cadb-m')) { try { const s = await standalone(f); miss += s.missing; parts.push(`<div class="m">${s.svg}</div>`); } catch (_) { /* une carte sans contour : la liste suffit */ } }
-        const card = root.closest('.card'), head = card?.querySelector('h3')?.textContent || '', who = A().personName(A().state.currentPerson.person);
+        const card = root.closest('.card'), p = A().state.currentPerson?.person, named = Number(p?.id) === Number(root.dataset.cadb) && Number(p.is_private) !== 1 && p.living_status !== 'living'; // une personne vivante ou confidentielle n'est jamais nommée sur le papier
+        const head = [card?.querySelector('h3')?.textContent.trim() || T('Parcelles'), named ? A().personName(p) : ''].filter(Boolean).join(' — ');
         const rows = [...root.querySelectorAll('.cad-pblock .cadb-sw')].map(sw => { const row = sw.closest('.ui-row') || sw.parentElement.parentElement; return `<li><i style="background:${sw.style.background}"></i>${esc(row.innerText.replace(/\s*\n\s*/g, ' · '))}</li>`; }).join('');
         warnMissing(miss);
-        await UI().openPrintDialog({title: `${head} — ${who}`, key: 'parcelles', photos: false, html: () => `<!doctype html><html lang="${esc(document.documentElement.lang || 'fr')}"><head><meta charset="utf-8"><title>${esc(head)}</title><style>body{font:13px/1.45 Inter,system-ui,sans-serif;margin:12mm;color:#111}h1{font-size:20px;margin:0 0 10px}.m{break-inside:avoid;margin:0 0 12px}.m>svg{width:100%;height:auto;border:1px solid #111}ul{list-style:none;padding:0;margin:0}li{padding:4px 0;border-bottom:1px solid #bbb;break-inside:avoid}i{display:inline-block;width:12px;height:12px;border:1px solid #111;margin-right:8px;print-color-adjust:exact;-webkit-print-color-adjust:exact}</style></head><body><h1>${esc(head)} — ${esc(who)}</h1>${parts.join('')}<ul>${rows}</ul><p>${esc(root.querySelector('.cadb-sum')?.innerText || '')}</p></body></html>`});
+        await UI().openPrintDialog({title: head, key: 'parcelles', photos: false, html: () => `<!doctype html><html lang="${esc(document.documentElement.lang || 'fr')}"><head><meta charset="utf-8"><title>${esc(head)}</title><style>body{font:13px/1.45 Inter,system-ui,sans-serif;margin:12mm;color:#111}h1{font-size:20px;margin:0 0 10px}.m{break-inside:avoid;margin:0 0 12px}.m>svg{width:100%;height:auto;border:1px solid #111}ul{list-style:none;padding:0;margin:0}li{padding:4px 0;border-bottom:1px solid #bbb;break-inside:avoid}i{display:inline-block;width:12px;height:12px;border:1px solid #111;margin-right:8px;print-color-adjust:exact;-webkit-print-color-adjust:exact}</style></head><body><h1>${esc(head)}</h1>${parts.join('')}<ul>${rows}</ul><p>${esc(root.querySelector('.cadb-sum')?.innerText || '')}</p></body></html>`});
     }
     document.addEventListener('click', e => {
         const b = e.target.closest?.('[data-cadb-more], [data-cadb-set], [data-cadb-print]'); if (!b) return;

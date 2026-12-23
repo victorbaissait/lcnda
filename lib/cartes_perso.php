@@ -326,31 +326,19 @@ function mcp_ok_coord(mixed $lat, mixed $lon): bool
 }
 function mcp_pt(mixed $lat, mixed $lon): array { return [round((float) $lon, 6), round((float) $lat, 6)]; }
 
-/** les parents d'une personne : [[id, genre, rang dans le couple]] */
-function mcp_parents(PDO $pdo, int $id): array
-{
-    static $st = null;
-    $st ??= $pdo->prepare('SELECT f.partner1_id AS a, f.partner2_id AS b, pa.gender AS ga, pb.gender AS gb FROM family_children fc JOIN families f ON f.id=fc.family_id LEFT JOIN persons pa ON pa.id=f.partner1_id LEFT JOIN persons pb ON pb.id=f.partner2_id WHERE fc.child_id=?');
-    $st->execute([$id]);
-    $o = [];
-    foreach ($st->fetchAll() as $r) {
-        if ((int) $r['a']) { $o[] = [(int) $r['a'], (string) $r['ga'], 1]; }
-        if ((int) $r['b']) { $o[] = [(int) $r['b'], (string) $r['gb'], 2]; }
-    }
-    return $o;
-}
 /** les numéros Sosa des ancêtres de la personne de départ : [id => numéro] */
 function mcp_sosa(PDO $pdo, int $maxGen = 40): array
 {
     $root = (int) $pdo->query('SELECT id FROM persons WHERE is_start=1 LIMIT 1')->fetchColumn();
     if (!$root) { return []; }
+    require_once __DIR__ . '/filiation.php'; // le même père (2n) et la même mère (2n+1) que la liste des Sosa
     $out = [$root => 1]; $level = [[$root, 1]];
     for ($g = 1; $g <= $maxGen && $level; $g++) {
-        $next = [];
+        $next = []; $parents = filiation_parents($pdo, array_column($level, 0));
         foreach ($level as [$pid, $n]) {
-            foreach (mcp_parents($pdo, $pid) as [$par, $gender, $rank]) {
-                $num = $gender === 'female' ? 2 * $n + 1 : ($gender === 'male' ? 2 * $n : ($rank === 1 ? 2 * $n : 2 * $n + 1));
-                if (!isset($out[$par]) && $num < PHP_INT_MAX / 4) { $out[$par] = $num; $next[] = [$par, $num]; }
+            foreach ($parents[$pid] ?? [] as $k => $par) {
+                $num = 2 * $n + $k;
+                if ($par && !isset($out[$par]) && $num < PHP_INT_MAX / 4) { $out[$par] = $num; $next[] = [$par, $num]; }
             }
         }
         $level = $next;

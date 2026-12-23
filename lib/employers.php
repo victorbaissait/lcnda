@@ -208,7 +208,8 @@ function employer_lookup(string $q): array
         CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_USERAGENT => 'LCNDA (logiciel de genealogie)', CURLOPT_FAILONERROR => true] + lcnda_curl_tls());
     $body = curl_exec($ch); $err = curl_error($ch);
     if ($body === false) { throw new RuntimeException('Annuaire des entreprises injoignable' . ($err ? ' : ' . $err : '') . '.'); }
-    $json = json_decode((string) $body, true) ?: [];
+    $json = json_decode((string) $body, true);
+    if (!is_array($json['results'] ?? null)) { throw new RuntimeException(i18n_t('Réponse illisible du site.')); } // ce n'est pas « aucune entreprise »
     $forms = ['1000' => 'Entrepreneur individuel', '5499' => 'SARL', '5710' => 'SAS', '5720' => 'SASU', '5599' => 'SA à conseil d’administration', '5699' => 'SA à directoire',
         '6540' => 'Société civile immobilière', '9220' => 'Association déclarée', '5202' => 'Société en nom collectif', '6599' => 'Société civile', '7344' => 'Établissement public local', '7210' => 'Commune'];
     $out = [];

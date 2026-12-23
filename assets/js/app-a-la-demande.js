@@ -72,13 +72,13 @@
         // 🗂 les 362 modèles d'enquête fournis (≈ 200 Ko), demandés par heritage-enquete-modeles.js à l'ouverture du choix d'un modèle
         enqModeles: ['enquete-modeles-data-guerres.js?v=1', 'enquete-modeles-data-metiers.js?v=1', 'enquete-modeles-data-autres.js?v=1'],
         // 📒 Carnets de la vie : le moteur, les 25 carnets et leurs vues, à la première ouverture (app-carnets-vie.js : ensure())
-        carnets: ['app-carnets-vie-core.js?v=1', 'heritage-carnets-vie-defs.js?v=1', 'heritage-carnets-vie.js?v=1', 'heritage-carnets-vie-b.js?v=1'],
+        carnets: ['app-carnets-vie-core.js?v=1', 'heritage-carnets-vie-defs.js?v=1', 'heritage-carnets-vie.js?v=1', 'heritage-carnets-vie-b.js?v=2'],
         // 🎵 Ma musique : le lecteur (Web Audio, fondu, égaliseur), la bibliothèque, les listes, la radio de la famille (app-musique.js : ensure())
-        musique: ['app-musique-core.js?v=2', 'heritage-musique-lecteur.js?v=1', 'heritage-musique.js?v=2', 'heritage-musique-b.js?v=2'],
+        musique: ['app-musique-core.js?v=3', 'heritage-musique-lecteur.js?v=1', 'heritage-musique.js?v=2', 'heritage-musique-b.js?v=2'],
         // 💡 Idées inattendues 2 (lot b) : étiquettes QR, balade, jeu de piste, 360°, cousinade, arbre 3D, air fredonné, presse (app-inattendues-2b.js : ensure())
-        inattendues2b: ['app-inattendues-2b-core.js?v=2', 'heritage-inattendues-2b-terrain.js?v=2', 'heritage-inattendues-2b-fete.js?v=1', 'heritage-inattendues-2b-plus.js?v=1'],
+        inattendues2b: ['app-inattendues-2b-core.js?v=3', 'heritage-inattendues-2b-terrain.js?v=2', 'heritage-inattendues-2b-fete.js?v=1', 'heritage-inattendues-2b-plus.js?v=1'],
         // 💡 Idées inattendues 3 : urgence mémoire, ma vie, livre audio, guide matricule, mes chiffres, défi, médailles, concours, sauvegarde réseau (app-inattendues3.js : ensure())
-        inattendues3: ['heritage-inattendues3.js?v=1', 'heritage-inattendues3-b.js?v=2'],
+        inattendues3: ['heritage-inattendues3.js?v=1', 'heritage-inattendues3-b.js?v=3'],
         // 💡 Idées inattendues 2 (lot a) : vidéothèque, liseuse, répondeur, wiki, roman, messages, mbox, signets, réveil, écran de veille (app-inattendues-2a.js : ensure())
         inattendues2a: ['app-inattendues-2a-core.js?v=2', 'heritage-inattendues-2a.js?v=2', 'heritage-inattendues-2a-b.js?v=2'],
         // 🎨 Étalonnage pro du montage vidéo : les calculs et l'écran, à la première ouverture d'un montage (heritage-studio-av.js : openVideo, recordMontage)

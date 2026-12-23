@@ -507,7 +507,7 @@ function tw_phone_deposit(PDO $pdo, array $set, array $dev, array $p): never
         $box = $pdo->query("SELECT count(*) AS n, coalesce(sum(size),0) AS b FROM phone_inbox WHERE status='box'")->fetch(PDO::FETCH_ASSOC);
         if ((int) $box['n'] >= $set['boite_max'] || (int) $box['b'] + (int) $f['size'] > TW_BOX_BYTES) { throw new TwRefuse('pleine', '📥 La boîte est pleine sur l’ordinateur : trie-la d’abord.', 507); }
         $s = $pdo->prepare('SELECT count(*) AS n, coalesce(sum(size),0) AS b FROM phone_inbox WHERE batch=? AND device_id=?'); $s->execute([$batch, $dev['id']]);
-        $b = $s->fetch(PDO::FETCH_ASSOC);
+        $b = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor(); // aucune lecture ouverte pendant la vérification de la photo (sinon « database is locked » si quelqu'un écrit pendant ce temps)
         if ((int) $b['n'] >= $set['par_envoi']) { throw new TwRefuse('trop', i18n_t('Trop de photos dans cet envoi ({n} au plus).', ['n' => $set['par_envoi']]), 413); }
         if ((int) $b['b'] + (int) $f['size'] > TW_BATCH_BYTES) { throw new TwRefuse('total', 'Cet envoi est trop gros en tout (200 Mo au plus) : envoie le reste ensuite.', 413); }
         $img = tw_image((string) $f['tmp_name'], (int) $f['size'], $set);

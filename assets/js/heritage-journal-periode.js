@@ -51,7 +51,7 @@
             ${gs.map(g => `<h2>${esc(g.name)}</h2><ul>${g.rows.map(r => `<li><span class="w">${esc(whenText(r.when))}</span> — ${esc(r.action_label)} : ${esc(r.summary || r.label)}</li>`).join('')}</ul>`).join('')}</body></html>`;
     }
     function csv(d) {
-        const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const q = v => `"${String(A().csvSafe ? A().csvSafe(v) : (v ?? '')).replace(/"/g, '""')}"`; // pas de formule glissée dans un tableur
         const rows = [[T('Personne'), T('Quand'), T('Action'), T('Ce qui a changé'), T('Élément')]];
         d.groups.forEach(g => g.rows.forEach(r => rows.push([g.name, r.when, r.action_label, r.summary, r.label])));
         d.others.forEach(r => rows.push(['', r.when, r.action_label, r.summary, r.label]));

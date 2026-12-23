@@ -19,6 +19,7 @@ function qnote_ensure(PDO $pdo): void
 {
     static $done = false;
     if ($done) { return; }
+    if (db_read_request_shadow($pdo, ['quick_notes', 'quick_note_folders'], __FUNCTION__)) { return; } // 🔒 une lecture (GET) ne crée rien : tables temporaires vides
     $pdo->exec("CREATE TABLE IF NOT EXISTS quick_notes (id INTEGER PRIMARY KEY AUTOINCREMENT, body TEXT NOT NULL DEFAULT '',
         folder_id INTEGER NOT NULL DEFAULT 0, pinned INTEGER NOT NULL DEFAULT 0,
         ctx_module TEXT NOT NULL DEFAULT '', ctx_tab TEXT NOT NULL DEFAULT '', ctx_title TEXT NOT NULL DEFAULT '', ctx_hash TEXT NOT NULL DEFAULT '',

@@ -30,6 +30,13 @@
     E.ctx = () => (AC && AC.state !== 'closed') ? AC : (AC = new (window.AudioContext || window.webkitAudioContext)());
     E.decode = async ab => E.ctx().decodeAudioData(ab);
     E.load = async src => { const r = await fetch(src); if (!r.ok) throw new Error('Fichier introuvable.'); return E.decode(await r.arrayBuffer()); };
+    // une cassette d'une heure pèse plus d'un Go par copie : ce que ↶ et les étapes déjà calculées gardent est borné, sinon l'onglet manque de mémoire et s'arrête
+    E.KEEP_BYTES = 1e9;
+    const bytesOf = b => (b?.length || 0) * (b?.numberOfChannels || 0) * 4;
+    /** L'historique : les plus vieilles étapes s'en vont quand les sons différents dépassent E.KEEP_BYTES ; les `keep` derniers sons restent toujours (un réglage sur le même son ne pèse rien) */
+    E.trimHist = (hist, bufOf, keep = 2) => { const seen = new Set(); let n = 0; for (let i = hist.length - 1; i >= 0; i--) { const b = bufOf(hist[i]); if (seen.has(b)) continue; if (seen.size >= keep && n + bytesOf(b) > E.KEEP_BYTES) { hist.splice(0, i + 1); return; } seen.add(b); n += bytesOf(b); } };
+    /** Les étapes calculées : 12 au plus, et pas plus de E.KEEP_BYTES */
+    const trimCache = cache => { let n = 0; for (const b of cache.values()) n += bytesOf(b); for (const k of [...cache.keys()]) { if (cache.size < 2 || (cache.size <= 12 && n <= E.KEEP_BYTES)) return; n -= bytesOf(cache.get(k)); cache.delete(k); } };
 
     /* ═════ Tampons ═════ */
     const mkBuf = (len, ch, sr) => new AudioBuffer({length: Math.max(1, Math.round(len)), numberOfChannels: Math.max(1, ch), sampleRate: sr});
@@ -433,7 +440,7 @@
             key += JSON.stringify([list[i].type, list[i].params, list[i].range || null]) + '|';
             if (cache?.has(key)) { cur = cache.get(key); continue; }
             cur = await applyFx(cur, list[i], {source: source || b, onStep: x => onStep?.((i + x) / list.length)});
-            if (cache) { cache.set(key, cur); if (cache.size > 12) cache.delete(cache.keys().next().value); }
+            if (cache) { cache.set(key, cur); trimCache(cache); }
             onStep?.((i + 1) / list.length);
         }
         return cur === b ? cloneBuf(b) : cur;

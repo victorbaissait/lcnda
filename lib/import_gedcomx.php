@@ -25,6 +25,8 @@ function gedcomx_sniff(string $head): bool
 function gedcomx_xml_to_array(string $xml): array
 {
     $xml = preg_replace('/^\xEF\xBB\xBF/', '', $xml) ?? $xml;
+    require_once __DIR__ . '/xml_sur.php';
+    if (!xml_encoding_plain($xml)) { throw new RuntimeException(XML_ENCODING_REFUSED); }
     if (preg_match('/<!DOCTYPE|<!ENTITY/i', $xml)) { throw new RuntimeException('Ce fichier GEDCOM-X contient un « DOCTYPE » ou des « ENTITY » XML : il est refusé par prudence.'); }
     $dom = new DOMDocument();
     $prev = libxml_use_internal_errors(true);

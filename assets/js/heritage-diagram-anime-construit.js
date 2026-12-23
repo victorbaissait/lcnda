@@ -42,6 +42,8 @@
     const pop = (k, cx, cy, svg) => (k <= 0 ? '' : k >= 1 ? svg : `<g opacity="${r2(Math.min(1, k * 1.5))}" transform="translate(${r2(cx)} ${r2(cy)}) scale(${r2(Math.max(.02, k))}) translate(${r2(-cx)} ${r2(-cy)})">${svg}</g>`);
     /** un morceau qui arrive de (dx, dy), en fondu */
     const slide = (k, svg, dx = 0, dy = 0) => (k <= 0 ? '' : k >= 1 ? svg : `<g opacity="${r2(Math.min(1, k * 1.6))}" transform="translate(${r2(dx * (1 - k))} ${r2(dy * (1 - k))})">${svg}</g>`);
+    /** un anneau (de ri à ro, autour de cx, cy) qui sort de derrière l'anneau d'avant : à dessiner du plus grand au plus petit */
+    const ringOut = (k, cx, cy, ri, ro, svg) => { if (k <= 0) return ''; if (k >= 1) return svg; const z = ri / ro + (1 - ri / ro) * k; return `<g opacity="${r2(Math.min(1, k * 2))}" transform="translate(${r2(cx)} ${r2(cy)}) scale(${Math.round(z * 1e4) / 1e4}) translate(${r2(-cx)} ${r2(-cy)})">${svg}</g>`; };
     /** un trait tracé à la part k (rev : depuis sa fin) */
     const dash = (k, rev = false) => (k >= 1 ? '' : ` pathLength="1" stroke-dasharray="${Math.round(k * 1e4) / 1e4} 2"${rev ? ` stroke-dashoffset="${Math.round((k - 1) * 1e4) / 1e4}"` : ''}`);
     /** les points d'un chemin fait de M et de L */
@@ -68,11 +70,13 @@
     const mode = spec => { const k = spec?.kind; if (YEARS[k]) return 'years'; if (!BUILD[k]) return ''; const by = spec.o?.time?.by; return by === 'build' ? 'build' : by === 'years' || saved(spec.o) ? (dual(spec) ? 'plain' : 'build') : 'build'; };
     /** une entrée en scène ou une transformation demandée (heritage-diagram-anime-tous.js) : son film à elle joue aussi la construction ou les années */
     const scened = spec => { const D = ext.diagramAnime; try { return !!(D?.film && (D.entry?.(spec) || D.becoming?.(spec))); } catch (_) { return false; } };
+    /** cette sorte se lit ici (sans entrée en scène ni transformation demandée) : la barre ▶ prend film(spec), sinon les années de timeInfo */
+    const own = spec => !!(BUILD[spec?.kind] || YEARS[spec?.kind] || ext.animeTemps?.film?.(spec)) && !scened(spec); // 📅 et les époques (heritage-diagram-anime-temps.js) : même barre, même vidéo relue sans les vivants
     /** les étapes d'une construction (0 à 100) pour la lecture pas à pas, mouvements réduits */
     const STAGES = Array.from({length: 13}, (_, i) => Math.round(i / 12 * 1000) / 10);
     /** le film d'un diagramme : {from, to, full, dur, hold, years, yearAt(seconde), secOf(valeur), svg(valeur), label(valeur), build, rec} ; null : rien à construire */
     function film(spec) {
-        const m = mode(spec), R = ext.diagramRender; if (!m) return ext.animeTemps?.film?.(spec) || null; // 📅 propositions 1 à 10 (heritage-diagram-anime-temps.js) : même barre, même vidéo, même envoi
+        const m = mode(spec), R = ext.diagramRender; if (!m) return (!scened(spec) && ext.animeTemps?.film?.(spec)) || null; // 📅 propositions 1 à 10 (heritage-diagram-anime-temps.js) : même barre, même vidéo, même envoi
         if (!R || (m !== 'build' && m !== 'years') || scened(spec)) return null;
         const TI = m === 'years' ? ext.diagramPerso?.timeInfo?.(spec) : null; if (m === 'years' && (!TI || !(TI.to > TI.from))) return null;
         if (m === 'build' && note(spec).stop) return null;
@@ -139,12 +143,12 @@
     /* ═════════ 🎬 Le film qui sort : relu « pour partager » (resolveLive {share: true} : ni vivants, ni confidentiels), rien n'est demandé à Internet ═════════ */
     const T = i18n, toast = (m, k) => root.LCNDA_APP?.toast?.(m, k);
     const shared = async spec => { const I = ext.diagramsInternals; if (!I?.resolveLive) throw new Error(T('Les diagrammes ne sont pas chargés.')); return hide(await I.resolveLive(spec, {share: true})); };
-    let hiddenP = null; // les fiches vivantes ou confidentielles, avec la règle des exports (diagram_lot17?what=hidden&share=1) ; sans réponse, rien ne sort
-    const hiddenIds = () => (hiddenP ||= root.LCNDA_APP.api('diagram_lot17', {what: 'hidden', share: '1'}).then(r => new Set([...(r?.living || []), ...(r?.private || [])].map(Number))).catch(() => { hiddenP = null; throw new Error(T('La vérification des personnes vivantes n’a pas répondu : rien n’est exporté.')); }));
+    let hiddenP = null; // les fiches vivantes ou confidentielles, avec la règle des exports (diagram_lot17?what=hidden&share=1) ; relu à chaque sortie : une fiche peut le devenir pendant que l'app est ouverte ; sans réponse, rien ne sort
+    const hiddenIds = () => (hiddenP ||= root.LCNDA_APP.api('diagram_lot17', {what: 'hidden', share: '1'}).then(r => { hiddenP = null; return new Set([...(r?.living || []), ...(r?.private || [])].map(Number)); }).catch(() => { hiddenP = null; throw new Error(T('La vérification des personnes vivantes n’a pas répondu : rien n’est exporté.')); }));
     /** le diagramme sans les vivants ni les confidentiels : ni nommés, ni comptés ; sous une personne retirée, sa descendance l'est aussi */
     async function hide(spec) {
-        const L = l => (Array.isArray(l) ? l : []).filter(r => r && typeof r === 'object'), all = [...L(spec.rows), ...L(spec.marks)], ids = all.some(r => Number(r.pid) > 0) ? await hiddenIds() : new Set(), masked = new Set(['Personne vivante', T('Personne vivante'), 'Fiche confidentielle', T('Fiche confidentielle')]);
-        const out = r => ids.has(Number(r.pid)) || /^(1|oui|yes|x|vrai|true)$/i.test(String(r.living ?? '')) || masked.has(String(r.name ?? '').trim()), gone = new Set(L(spec.rows).filter(out)), names = new Set();
+        const L = l => (Array.isArray(l) ? l : []).filter(r => r && typeof r === 'object'), all = [...L(spec.rows), ...L(spec.marks)], ids = all.some(r => Number(r.pid) > 0 || Number(r.pa) > 0) ? await hiddenIds() : new Set(), masked = new Set(['Personne vivante', T('Personne vivante'), 'Fiche confidentielle', T('Fiche confidentielle')]);
+        const out = r => ids.has(Number(r.pid)) || ids.has(Number(r.pa)) || ids.has(Number(r.pb)) || /^(1|oui|yes|x|vrai|true)$/i.test(String(r.living ?? '')) || masked.has(String(r.name ?? '').trim()), gone = new Set(L(spec.rows).filter(out)), names = new Set();
         if (!gone.size && !L(spec.marks).some(out)) return spec;
         const key = r => String(r.id || r.name || ''); gone.forEach(r => names.add(key(r)));
         for (let again = true; again;) { again = false; L(spec.rows).forEach(r => { if (!gone.has(r) && r.parent && names.has(String(r.parent))) { gone.add(r); names.add(key(r)); again = true; } }); }
@@ -197,5 +201,5 @@
     Object.keys(BUILD).forEach(k => { const D = K()[k]; if (!D || (D.animParams || []).some(p => p.key === 'avance')) return;
         D.animParams = [...(D.animParams || []), {key: 'avance', label: ['marey', 'metro', 'clock24', 'sunyear', 'moongrid'].includes(k) ? 'Avancée de la lecture' : 'Avancée de la construction', min: 0, max: 1, step: .005, default: 1, dur: BUILD[k]}]; });
 
-    ext.animeConstruit = {BUILD, YEARS, av, an, ease, prog, pop, slide, dash, pathPts, lenOf, cutPts, cap, say, sayGen, film, mode, dual, note, sceneParams, html, sizeOf, hide, makeFilm, openExport, send, video, extra};
+    ext.animeConstruit = {BUILD, YEARS, av, an, ease, prog, pop, ringOut, slide, dash, pathPts, lenOf, cutPts, cap, say, sayGen, film, own, mode, dual, note, sceneParams, html, sizeOf, hide, makeFilm, openExport, send, video, extra};
 })();

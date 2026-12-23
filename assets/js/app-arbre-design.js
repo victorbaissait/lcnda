@@ -658,7 +658,7 @@
     function titleHtmlD(d, o = {}) {
         if (!d.title.on) return '';
         const name = String(o.name || '').trim(), raw = d.title.text || t('Ascendance de {personne}');
-        const txt = raw.replace(/\{personne\}/g, name).replace(/\s+/g, ' ').trim();
+        const txt = raw.replace(/\{personne\}/g, () => name).replace(/\s+/g, ' ').trim();
         return txt ? `<div class="td-title" style="font-size:${d.title.size}px;${d.title.color ? `color:${d.title.color};` : ''}${escA(roleCss(d.font.title, d.font.title.f !== d.font.name.f))}">${esc(txt)}</div>` : '';
     }
     const TD_CLASSES = ['td-on', 'td-l-elbow', 'td-l-straight', 'td-l-curve', 'td-l-bracket', 'td-l-none', 'td-o-up', 'td-o-down', 'td-o-right', 'td-o-fan', 'td-band'];
@@ -1305,7 +1305,7 @@
         async function pickFont(role) {
             fontRole = role; const F = W.LCNDA_FONTS, lab = t(FONT_ROLES.find(x => x[0] === role)?.[1] || '');
             if (!F?.open) { paintPane(); return; }
-            const r = await F.open({value: cfg.font[role].f, format: 'key', sample: role === 'dates' ? '12 mars 1901 – 1975' : role === 'title' ? t('Ascendance de {personne}').replace('{personne}', personName || 'Jeanne MAZAUD') : 'Jeanne MAZAUD', title: t('Police : {what}', {what: lab})});
+            const r = await F.open({value: cfg.font[role].f, format: 'key', sample: role === 'dates' ? '12 mars 1901 – 1975' : role === 'title' ? t('Ascendance de {personne}').replace('{personne}', () => personName || 'Jeanne MAZAUD') : 'Jeanne MAZAUD', title: t('Police : {what}', {what: lab})});
             if (!r || !dlg.isConnected) { paintPane(); return; }
             const k = cleanFontKey(typeof r === 'string' ? r : r.key ?? r.value ?? '');
             snapshot(); cfg.font[role].f = k; commit(t('Police : {what}', {what: lab})); paintPane(); schedule();

@@ -72,7 +72,7 @@
     V.rec_prets = {button: (r, c) => (c.ro || r.data?.back_on ? '' : c.U.btn(`✓ ${c.U.T('Rendu aujourd’hui')}`, `data-cvb-back1="${r.id}"`))};
     /* ═════════ 🏕️ le rangement, 🔁 prêter ═════════ */
     V.rangement = {icon: '🗄️', label: 'Où c’est rangé', render(host, c) {
-        const by = {}; c.recs.forEach(r => { const k = r.data?.where || c.U.T('Sans emplacement'); (by[k] = by[k] || []).push(r); });
+        const by = Object.create(null); c.recs.forEach(r => { const k = r.data?.where || c.U.T('Sans emplacement'); (by[k] = by[k] || []).push(r); });
         const stOpt = c.def.types[0].fields.find(f => f.k === 'state').o;
         host.innerHTML = Object.keys(by).length ? Object.entries(by).sort((a, b) => a[0].localeCompare(b[0])).map(([k, L]) => sec(c, '📍', k, `<ul class="cv-list">${L.map(r => `<li>${open(c, r)}${r.data?.state ? ` <small class="cv-badge cv-st-${c.U.esc(r.data.state)}">${c.U.esc(c.U.T(stOpt.find(o => o[0] === r.data.state)?.[1] || ''))}</small>` : ''}</li>`).join('')}</ul>`)).join('') : c.U.empty('Aucun matériel noté.', '🏕️');
     }};
@@ -105,7 +105,7 @@
         const cd = next?.data?.day ? K.countdown(next.data.day, c.today) : null;
         const head = next ? `<div class="cv-big">${cd == null ? '' : cd > 0 ? c.U.esc(c.U.T('J − {n}', {n: String(cd)})) : cd === 0 ? c.U.esc(c.U.T('C’est aujourd’hui !')) : c.U.esc(c.U.T('Fait il y a {n} jours', {n: String(-cd)}))} · ${open(c, next)}</div>` : c.U.empty('＋ Déménagement : la date, la nouvelle adresse, qui déménage.', '🚚');
         const done = dem.filter(r => r.data?.done).length;
-        const draw = q => { const L = boxes.filter(b => K.matches(b, q)); const by = {}; L.forEach(b => { const k = b.data?.to_room || c.U.T('Pièce d’arrivée à choisir'); (by[k] = by[k] || []).push(b); });
+        const draw = q => { const L = boxes.filter(b => K.matches(b, q)); const by = Object.create(null); L.forEach(b => { const k = b.data?.to_room || c.U.T('Pièce d’arrivée à choisir'); (by[k] = by[k] || []).push(b); });
             return Object.keys(by).length ? Object.entries(by).sort((a, b) => a[0].localeCompare(b[0])).map(([k, l]) => sec(c, '🚪', k, `<ul class="cv-list">${l.map(b => `<li>${b.data?.opened ? '✅' : '📦'} ${open(c, b)}${b.data?.fragile ? ` <small class="cv-badge">${c.U.esc(c.U.T('Fragile'))}</small>` : ''} <small class="muted">${c.U.esc(String(b.data?.content || '').slice(0, 140))}</small></li>`).join('')}</ul>`)).join('') : c.U.empty(q ? 'Aucun carton ne contient ça.' : 'Aucun carton noté.', '📦'); };
         host.innerHTML = `${head}${dem.length ? `<p>✉️ ${c.U.esc(c.U.T('Changements d’adresse : {d} faits sur {n}', {d: String(done), n: String(dem.length)}))}</p>` : ''}
             <label class="cv-filter"><span class="sr-only">${c.U.esc(c.U.T('Quel carton ?'))}</span><input type="search" data-cvb-boxq placeholder="${c.U.esc(c.U.T('🔍 Quel carton contient… (papiers, câbles)'))}"></label><div data-cvb-boxes>${draw('')}</div>`;
@@ -193,7 +193,7 @@
     }};
     /* ═════════ 🎓 les années ═════════ */
     V.annees = {icon: '🧒', label: 'Par enfant', render(host, c) {
-        const by = {}; c.recs.forEach(r => { const k = names(c, r.data?.child) || r.data?.child_text || c.U.T('Sans prénom'); (by[k] = by[k] || []).push(r); });
+        const by = Object.create(null); c.recs.forEach(r => { const k = names(c, r.data?.child) || r.data?.child_text || c.U.T('Sans prénom'); (by[k] = by[k] || []).push(r); });
         host.innerHTML = Object.keys(by).length ? Object.entries(by).map(([k, L]) => sec(c, '🧒', k, `<ol class="cv-timeline">${L.sort((a, b) => String(a.title).localeCompare(String(b.title))).map(r => { const e = c.entsOf(r.id); return `<li><b>${open(c, r)}</b> ${c.U.esc([r.data?.school, r.data?.grade, r.data?.teacher].filter(Boolean).join(' · '))} <small class="muted">${c.U.esc(c.U.T('{b} bulletins · {d} diplômes', {b: String(e.filter(x => x.data?.e === 'bulletin').length), d: String(e.filter(x => x.data?.e === 'diplome').length)}))}</small></li>`; }).join('')}</ol>`)).join('') : c.U.empty('＋ Année scolaire : l’enfant, l’école, la classe.', '🎓');
     }};
     /* ═════════ 🥕 le plan du jardin ═════════ */
@@ -286,7 +286,7 @@
     }};
     /* ═════════ 🧶 par auteur ═════════ */
     V.auteurs = {icon: '🧑‍🎨', label: 'Par auteur', render(host, c) {
-        const by = {}; tTypeRecs(c, 'ouvrage').forEach(r => { const k = names(c, r.data?.who) || c.U.T('Auteur à noter'); (by[k] = by[k] || []).push(r); });
+        const by = Object.create(null); tTypeRecs(c, 'ouvrage').forEach(r => { const k = names(c, r.data?.who) || c.U.T('Auteur à noter'); (by[k] = by[k] || []).push(r); });
         host.innerHTML = Object.keys(by).length ? Object.entries(by).map(([k, L]) => sec(c, '🧶', k, `<ul class="cv-list">${L.map(r => `<li>${open(c, r)} <small class="muted">${c.U.esc([r.data?.year, names(c, r.data?.for) ? c.U.T('pour {n}', {n: names(c, r.data.for)}) : ''].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>`)).join('') : c.U.empty('＋ Ouvrage : ce qui a été fait, par qui, pour qui.', '🧶');
     }};
     /* ═════════ ✈️ les voyages ═════════ */

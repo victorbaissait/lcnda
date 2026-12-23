@@ -351,7 +351,7 @@ function sd_pull(PDO $pdo): array
     $backupDir = DATA_DIR . '/backups';
     if (!is_dir($backupDir)) { @mkdir($backupDir, 0775, true); }
     $pdo->exec('PRAGMA wal_checkpoint(FULL)');
-    $pdo->exec('VACUUM main INTO ' . $pdo->quote($backupDir . '/genealogie-backup-' . date('Ymd-His') . '-' . bin2hex(random_bytes(2)) . '-avant-fusion-dossier.db'));
+    db_copy_to($pdo, $backupDir . '/genealogie-backup-' . date('Ymd-His') . '-' . bin2hex(random_bytes(2)) . '-avant-fusion-dossier.db');
     $old = glob($backupDir . '/genealogie-backup-*-avant-fusion-dossier.db') ?: [];
     usort($old, static fn($a, $b) => filemtime($b) <=> filemtime($a));
     foreach (array_slice($old, 5) as $f) { @unlink($f); }

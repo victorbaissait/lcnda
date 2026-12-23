@@ -142,3 +142,63 @@
 :root[data-theme="dark"] .cadr-people button, :root[data-theme="dark"] .cadr-way, :root[data-theme="dark"] .cadr-hit, :root[data-theme="dark"] .cadr-for { background: #242424; color: #e8e8e8; border-color: #e8e8e8; }
 :root[data-theme="dark"] .cadr-people button[aria-pressed="true"], :root[data-theme="dark"] .cadr-quick { background: #1d2a44; border-color: var(--blue-bright); }
 :root[data-theme="dark"] :is(.cadr-people, .cadr-way) small, :root[data-theme="dark"] .cadr-line-in { color: #b4b4b4; }
+
+/* 🗺 le bloc des parcelles d'une fiche (heritage-cadastre-bloc.js) et sa fenêtre « Cartes et couleurs » (heritage-cadastre-bloc-reglages.js) */
+.cadb { display: grid; gap: 10px; min-width: 0; }
+.cadb [hidden] { display: none; }
+.cadb-maps { display: grid; grid-template-columns: repeat(var(--cadb-side, 1), minmax(0, 1fr)); gap: 12px; min-width: 0; }
+.cadb-m { position: relative; margin: 0; min-width: 0; border: 2px solid #111; background: var(--card-bg); }
+.cadb-m.is-wide { grid-column: 1 / -1; }
+.cadb-name { padding: 6px 44px 6px 10px; border-bottom: 2px solid #111; font-weight: 800; overflow-wrap: anywhere; min-height: 36px; box-sizing: border-box; }
+.cadb-more.icon-button { position: absolute; top: 2px; right: 2px; z-index: 1; }
+.cadb-map { overflow: hidden; background: #fff; }
+.cadb-map > svg { display: block; width: 100%; height: 100%; }
+.cadb-map [data-cad-bopen] { cursor: pointer; }
+.cadb-map .cadb-lab, .cadb-map .cadb-hou, .cadb-map image { pointer-events: none; }
+.cadb-none { padding: 10px; color: #444; }
+.cadb-attr { display: block; padding: 3px 8px; font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+.cadb-attr:empty { display: none; }
+.cadb-sw { display: block; width: 22px; height: 22px; border: 2px solid #111; }
+.cadb-sw.is-gone { opacity: .45; }
+.cadb-sum, .cadb-note { margin: 0; }
+.cadb-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.cadb-set { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; min-width: 0; }
+.cadb-prev { position: sticky; top: 0; max-height: calc(100vh - 230px); overflow-y: auto; min-width: 0; padding: 12px; border: 2px solid #111; background: var(--card-bg); box-sizing: border-box; }
+.cadb-prev .cadb-map { cursor: grab; touch-action: none; user-select: none; }
+.cadb-prev .cadb-map [data-cad-bopen] { cursor: grab; }
+.cadb-ptitle { font-size: 17px; overflow-wrap: anywhere; }
+.cadb-opts, .cadb-opts [data-part], .cadb-lays { display: grid; gap: 10px; min-width: 0; }
+.cadb-opts h3, .cadb-opts h4 { margin: 8px 0 0; }
+.cadb-opts p { margin: 0; }
+.cadb-lays { gap: 6px; }
+.cadb-lays label { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border: 2px solid #111; cursor: pointer; }
+.cadb-lays label:has(input:checked) { border-color: var(--blue); box-shadow: inset 5px 0 0 var(--blue); }
+.cadb-lays input { width: auto; min-height: 0; margin: 3px 0 0; flex: none; }
+.cadb-lays small { display: block; color: var(--muted); }
+.cadb-lays em { font-style: normal; font-size: 11px; font-weight: 800; padding: 1px 6px; border: 1.5px solid currentColor; color: var(--muted); }
+.cadb-g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: start; min-width: 0; }
+.cadb-g2 > label { display: grid; gap: 4px; min-width: 0; font-size: 13px; font-weight: 700; }
+.cadb-g2 > label > output { justify-self: end; margin-top: -22px; font-weight: 400; }
+.cadb-g2 :is(input[type=text], input[type=number], select) { width: 100%; min-width: 0; min-height: 40px; box-sizing: border-box; }
+.cadb-g2 input[type=range] { width: 100%; min-height: 28px; }
+.cadb-row { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.cadb-keys { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.cadb-keys > span { display: inline-flex; gap: 6px; align-items: center; }
+.cadb-pp { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line, #bbb); }
+.cadb-pp.is-off .cadb-ppn { opacity: .5; text-decoration: line-through; }
+.cadb-ppn { flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; }
+.cadb-ppn small { display: block; }
+.cadb-pp > select { width: auto; max-width: 130px; }
+.cadb-ppb { display: inline-flex; gap: 4px; align-items: center; }
+.cadb-one { min-width: 0; margin: 0; padding: 8px 10px 10px; border: 2px solid #111; }
+.cadb-one legend { padding: 0 6px; font-weight: 800; overflow-wrap: anywhere; }
+.cadb-zoom { display: grid; gap: 6px; align-content: start; }
+.cadb-zoom > span { display: flex; gap: 4px; }
+.cadb-ck { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 4px 12px; }
+.cadb-adv > summary { min-height: 36px; cursor: pointer; font-weight: 800; }
+@media (max-width: 800px) { .cadb-set { grid-template-columns: minmax(0, 1fr); } .cadb-prev { max-height: 42vh; z-index: 3; } }
+@media (max-width: 480px) { .cadb-maps { grid-template-columns: minmax(0, 1fr); } }
+@media print { .cadb-acts, .cadb-more, .cadb-m:has(> .cadb-map:empty) { display: none !important; } .cadb-m { break-inside: avoid; } } /* une carte pas encore dessinée : pas de cadre vide sur le papier */
+:root[data-theme="dark"] :is(.cadb-m, .cadb-name, .cadb-sw, .cadb-prev, .cadb-lays label, .cadb-one) { border-color: #e8e8e8; }
+:root[data-theme="dark"] .cadb-lays label:has(input:checked) { border-color: var(--blue-bright); box-shadow: inset 5px 0 0 var(--blue-bright); }
+:root[data-theme="dark"] :is(.cadb-attr, .cadb-lays small, .cadb-lays em) { color: #b4b4b4; }

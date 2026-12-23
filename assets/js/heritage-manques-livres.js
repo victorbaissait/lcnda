@@ -147,7 +147,7 @@
     }
     const dateLine = (tr, p, k, places) => { const y = k === 'b' ? p.bd || p.by : p.dd || p.dy; const pl = places ? commune(tr, k === 'b' ? p.bplace : p.dplace) : ''; if (!y && !pl) return ''; const d = String(y || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return `${k === 'b' ? '°' : '†'} ${d ? `${Number(d[3])}/${d[2]}/${d[1]}` : y || ''}${pl ? (y ? ', ' : '') + pl : ''}`; };
     const textW = (s, fs) => [...String(s ?? '')].reduce((w, ch) => w + (/[ilI.,:;'!|]/.test(ch) ? .28 : /[mwMW@]/.test(ch) ? .85 : /[A-Z]/.test(ch) ? .66 : /\s/.test(ch) ? .3 : .55), 0) * fs;
-    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
+    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; const n = Math.max(2, Math.ceil(max / fs / .27) + 2); if (s.length > n) s = s.slice(0, n); while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
     const TX = (x, y, s, {size = 12, weight = 400, fill = '#1d1d1f', anchor = 'start'} = {}) => `<text x="${r2(x)}" y="${r2(y)}" font-size="${r2(size)}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}" dominant-baseline="middle">${esc(s)}</text>`;
     /** un tableau en SVG (A4 à l'italienne, 1123 × 794) : une colonne par génération, des traits en équerre */
     function tableSvg(t, tr, per, {places = true, accent = '#1f4e79'} = {}) {

@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1724 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1731 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -1042,6 +1042,22 @@ Onglet « ⚙️ Personnaliser » → « ▦ Petits multiples » → « Répéte
 
 Dès que les données ont des dates (années en catégories, frises, membres d’un groupe, planning…), un curseur ▶ apparaît sous l’aperçu : lecture, vitesse (lente, normale, rapide), boucle, « ⤢ Tout » pour revenir au dessin complet, et « 🎬 Vidéo » (WebM ou MP4, selon le navigateur). L’échelle ne bouge pas pendant la lecture. Avec « Réduire les animations » (Réglages → Accessibilité), la lecture avance d’une étape par seconde, sans glisser. Pour le montrer aussi là où le diagramme est posé : « ⚙️ Personnaliser » → « ▶ Lecture dans le temps ».
 
+### Comment faire évoluer mes chiffres époque par époque (métiers, prénoms, villages, âges) ?
+
+Ouvre un de ces diagrammes : classement qui évolue, radar, carte proportionnelle, nuage de mots, violon, histogramme, boîte à moustaches, accord, réseau, rose des mois ou courbe de survie. Dans « Depuis l’app », ouvre « Ou ma base époque par époque, pour l’animer », choisis la donnée et « Prendre ces données ». Le bouton ▶ sous l’aperçu fait alors défiler les années, puis 🎬 en fait une vidéo ou un GIF et 🎞 l’emmène dans le Studio d’animation. Les personnes vivantes et les fiches confidentielles ne sont ni comptées ni nommées.
+
+### Animation des époques : pourquoi « valeurs calculées », et pourquoi le bouton ▶ manque-t-il parfois ?
+
+Quand tes données sont des relevés (1700, 1750…), l’image entre deux dates est calculée : la phrase au-dessus du dessin et la note du bas le disent, dans l’aperçu comme dans la vidéo. Quand chaque ligne a son année, chaque image compte de vraies données, par exemple celles des 50 années autour de l’année lue, et le nombre est écrit. Le bouton ▶ manque quand il n’y a pas assez de dates : « ⚙️ Personnaliser » → « 📅 Époque par époque (animation) » dit pourquoi, avec le nombre, et propose un exemple animé.
+
+### Comment faire changer les sièges d’une assemblée d’une élection à l’autre ?
+
+Dans le diagramme « Assemblée », onglet Données, remplis « Les élections (pour l’animation) » : une ligne par année et par groupe, avec ses sièges. ▶ montre chaque élection : rien ne bouge entre deux dates, puis les sièges changent de couleur un par un, sans quitter leur place. Il n’y a pas d’élections dans ta généalogie : tu les tapes toi-même (conseil municipal, conseil de famille, association…).
+
+### Dans l’animation du réseau de relations, que veulent dire les liens pâles, et peut-on les faire disparaître avec le temps ?
+
+▶ fait apparaître chaque lien (témoin, parrain, marraine) à sa date ; les personnes gardent toujours la même place. Un lien très pâle est un lien sans date : il est là depuis le début et la note du bas dit combien il y en a. Dans « ⚙️ Personnaliser » → « 📅 Époque par époque (animation) », choisis « Les liens restent » (on voit le réseau se tisser) ou « Les liens s’effacent avec le temps », et combien d’années un lien dure.
+
 ### Comment voir mon arbre (papillon, en H, sablier, descendance) ou le mur de briques se construire en vidéo ?
 
 Ouvre un de ces diagrammes et appuie sur ▶ sous l’aperçu : il se construit génération après génération, et chaque case arrive tout de suite à sa place définitive. Le mur de briques se pose rangée par rangée ; les ancêtres inconnus restent en creux. « ⚙️ Personnaliser » → « 🎬 Se construit » règle la durée. « ⤓ Exporter » en fait une vidéo ou un GIF, sans les personnes vivantes ni les fiches confidentielles, et « 🎞 Animer » l’emmène dans le Studio d’animation. L’arbre en éventail et l’arbre 3D s’animent déjà dans le Studio.
@@ -1185,6 +1201,14 @@ Dans l’onglet « 🎢 Mouvement », choisis la forme (16:9, carré, 9:16), pui
 ### Comment faire une vidéo, un GIF ou des images d’une course, avec un fond transparent ?
 
 « ⤓ Exporter » (ou 🎬 sous l’aperçu) : vidéo MP4 (lue partout), vidéo WebM, GIF animé, ou une image PNG par année dans un .zip. Le fond transparent existe pour le WebM, le GIF et les images, pas pour le MP4. Tout se fabrique dans l’app, sans rien installer ni envoyer ; garde la fenêtre ouverte pendant ce temps. Les personnes vivantes et les fiches confidentielles n’y sont ni nommées ni comptées, et la source reste écrite en bas.
+
+### Comment choisir l’entrée en scène d’un diagramme (se dessine, pousse, un par un, en fondu) ?
+
+Ouvre le diagramme, puis « ⚙️ Personnaliser » → « 🎬 Entrée en scène, devient un autre ». Choisis : se dessine, pousse, un par un ou en fondu ; elle se joue aussitôt sous tes yeux. Toutes les sortes de diagrammes la connaissent. « ⚙️ Réglages avancés » règle la durée, l’ordre (celui du dessin, de gauche à droite, par la fin) et s’il faut la jouer là où le diagramme est posé. Si le diagramme a des années, elles défilent ensuite. « ⤓ Exporter » en fait une vidéo ou un GIF ; dans le Studio d’animation, chaque scène peut avoir sa propre entrée. L’image fixe, l’impression et le PDF restent les mêmes, et rien ne se joue tout seul si tu as demandé moins de mouvements.
+
+### Comment transformer un diagramme en un autre dans une vidéo (des barres qui deviennent un camembert, puis une carte) ?
+
+« ⚙️ Personnaliser » → « 🎬 Entrée en scène, devient un autre » → « ＋ Ajouter une étape » : une autre forme des mêmes données, ou un autre de tes diagrammes (8 étapes au plus). Chaque élément garde sa couleur et va jusqu’à sa nouvelle place. C’est possible seulement si les deux dessins montrent les mêmes noms avec les mêmes chiffres ; sinon l’app dit pourquoi (noms ou chiffres différents, avec des exemples) et passe en fondu. ▶ sous l’aperçu joue le film, « ⤓ Exporter » et « 📤 Envoyer le film vers… » le sortent, sans les personnes vivantes ni les fiches confidentielles.
 
 ### Comment envoyer une course vers les autres outils de l’app ?
 
@@ -1636,7 +1660,7 @@ Coche-les pour faire apparaître à droite l’onglet et le menu du blason ou de
 
 ### Comment retrouver vite un bouton ou une ligne dans « Réorganiser cette barre » et les autres listes à ranger ?
 
-Dès qu’une liste à ranger a 8 éléments, la case « 🔎 Chercher un élément » est au-dessus : tape un ou plusieurs mots (sans accents, dans n’importe quel ordre), puis masque, montre ou déplace la ligne trouvée. « Tous, Affichés, Dans ⋯, Masqués » ne montre qu’un état. Chercher ne change ni l’ordre ni ce qui est masqué : pendant la recherche, ↑ ↓ rangent dans l’ordre complet et glisser est en pause. × ou Échap efface la recherche.
+Dès qu’une liste à ranger a 8 éléments, la case « 🔍 Chercher un élément » est au-dessus : tape un ou plusieurs mots (sans accents, dans n’importe quel ordre), puis masque, montre ou déplace la ligne trouvée. « Tous, Affichés, Dans ⋯, Masqués » ne montre qu’un état. Chercher ne change ni l’ordre ni ce qui est masqué : pendant la recherche, ↑ ↓ rangent dans l’ordre complet et glisser est en pause. × ou Échap efface la recherche.
 
 ### Comment griser (ou pas) les lignes que j’ai décochées dans les listes à ranger ?
 
@@ -3758,6 +3782,10 @@ Listes → Circuits sur le terrain : les étapes (mairies, cimetières, archives
 
 Sur sa fiche : « ＋ Ajouter un bloc » → « 🗺 Propriétaire de… (cadastre) ». La commune est proposée d’avance (où la personne a habité, sinon où elle est née) : écris le numéro, « AB 185 » ou « 185 » tout seul. La parcelle s’affiche avec sa forme et sa surface ; si plusieurs portent ce numéro, choisis la bonne dans la liste. Puis « ✓ La mettre ». Tu peux aussi cliquer sur la carte, ou prendre une parcelle de ta liste. Depuis la Carte : « ▦ Parcelles », clique sur la parcelle, « 👤 La relier à… », choisis la personne (Sosa 1 vient en premier), son rôle et les dates. « ↶ Annuler » défait la liaison. Pour voir une ligne « ＋ Ajouter une parcelle » sur les fiches qui n’en ont pas : Réglages → Fiches personnes et animaux → Sections des fiches → Options (éteint au départ). La recherche en ligne marche pour les communes de France. Un invité ne voit ni ces boutons, ni le nom d’un propriétaire vivant ou confidentiel.
 
+### Comment choisir les cartes et les couleurs du bloc des parcelles ?
+
+Sur la fiche, dans le bloc des parcelles : « ⚙️ Cartes et couleurs ». Choisis d’abord combien de cartes : une par commune (au départ), une seule, une par parcelle, « Je choisis » (chaque parcelle va sur la carte que tu veux, avec le nom que tu veux) ou sans carte. Puis le fond (tous ceux de l’app, tes plans anciens calés, ou aucun), et la couleur de chaque parcelle. « ⚙️ Réglages avancés ▸ » : le nom, le fond et la hauteur de chaque carte, les traits, les textes, une année précise (« ses terres en 1900 »), l’ordre, la largeur du bloc. Sur l’aperçu, glisse une carte pour la cadrer. « ✓ Garder » : pour cette fiche ou pour toutes ; les couleurs choisies à la main restent. Le « ⋯ » d’une carte donne son image, la grande Carte et l’atelier de mise en page. Sans Internet, les contours et la liste restent, sans le fond. La surface totale additionne toutes les époques, sauf si tu choisis une année.
+
 ### Comment noter une parcelle du cadastre (une terre, un pré, la maison des ancêtres) ?
 
 Listes → Lieux et maisons → « 🗺 Cadastre » → « ＋ Ajouter une parcelle ». Choisis la commune, écris la section (« AB », « B ») et le numéro tels qu’ils sont sur l’acte, la matrice ou le plan, puis « 🔍 Chercher » : le contour, la surface (en m² et en ares) et le numéro viennent tout seuls. Tu peux aussi « 🗺 Cliquer sur la carte ». Relie ensuite les propriétaires et occupants (avec un rôle et des dates : « de 1834 à 1872 »), la maison de l’outil Maison, les actes de vente ou de partage, un extrait de matrice, le plan scanné, une source. La parcelle apparaît sur la fiche de la personne (« 🗺 Propriétaire de… »), de la maison et du village.
@@ -3852,11 +3880,11 @@ Carte à dessiner → « 🧰 Outils » → « 🌍 Choix de la projection… »
 
 ### Quelles projections surprenantes pour mes cartes (Spilhaus, cœur, papillon, petite planète…) ?
 
-Dans une carte des diagrammes : ⚙️ Personnaliser → « 🧭 Projection » → groupe « ✨ Surprenantes » ; dans la Carte libre : « 🌍 Choix de la projection… ». Quarante projections. D’abord : Océans d’abord (façon Spilhaus), Icosaèdre façon Fuller, Papillon de Waterman, Goode interrompue, Goode « océans entiers », Étoile de Berghaus, Peirce quincunciale, Bertin 1953, Globe de Nicolosi, Tétraèdre de Lee, Équidistante à deux points (ou à trois lieux, Chamberlin), Mon village à la loupe (le monde qui rapetisse), Vue de satellite penchée, Cœur de Werner, Deux hémisphères façon atlas ancien, Armadillo (Raisz), Loxodromique, Atlantis (Bartholomew), Carte en ruban et Petite planète. Puis : 🎲 Le monde sur un dé (avec « 🖨 Planche à découper » pour en faire un vrai dé à plier et coller), ⚽ Ballon à 12 faces, 🏰 En créneaux (HEALPix), 🔺 Le monde en triangle, ⭕ Le monde dans un cercle (Lagrange), 🌸 Pétales arrondis (August), ⬛ Deux carrés (Guyou), 🔷 Carré équivalent (Gringorten), 🌀 Moulinet (Wiechel), 💗 Cœur réglable (Bottomley, avec un curseur), 🔮 Le monde sur une boule (Gilbert), 🧭 Vers mon village (Hammer : seule la moitié lisible est dessinée), 🦋 Papillon de Cahill, 🦋 Papillon en losanges (Collignon), ⭐ Étoile à branches (Gingery), 🌼 Imago, 🍊 Pelure en pointes, 🔻 Triangle aux angles justes (Cox), 🎛 Fabrique ta projection (Wagner, avec quatre curseurs gardés avec la carte) et 📐 Trimétrique : tes 3 villages. En tout, l’app propose 102 projections. Chacune dit son avantage et son inconvénient (« ✓ … · ✗ … »). Certaines se règlent en plus : les deux lieux (ou « 👪 Mes lieux : la première naissance et le lieu le plus loin »), l’altitude, la pente et le cap du satellite, le grossissement du village, le trajet du ruban (« 👤 La vie de la personne de départ », ou des étapes ajoutées une à une) et sa largeur. Le centre se choisit comme d’habitude (« Centre de la carte » → « Sur un lieu » ou « Des valeurs »). Elles sont calculées sur l’ordinateur (bibliothèques d3, licence ISC), sans Internet ; les contours sont coupés proprement aux interruptions.
+Dans une carte des diagrammes : ⚙️ Personnaliser → « 🧭 Projection » → groupe « ✨ Surprenantes » ; dans la Carte libre : « 🌍 Choix de la projection… ». Cinquante-trois projections. D’abord : Océans d’abord (façon Spilhaus), Icosaèdre façon Fuller, Papillon de Waterman, Goode interrompue, Goode « océans entiers », Étoile de Berghaus, Peirce quincunciale, Bertin 1953, Globe de Nicolosi, Tétraèdre de Lee, Équidistante à deux points (ou à trois lieux, Chamberlin), Mon village à la loupe (le monde qui rapetisse), Vue de satellite penchée, Cœur de Werner, Deux hémisphères façon atlas ancien, Armadillo (Raisz), Loxodromique, Atlantis (Bartholomew), Carte en ruban et Petite planète. Puis : 🎲 Le monde sur un dé (avec « 🖨 Planche à découper » pour en faire un vrai dé à plier et coller), ⚽ Ballon à 12 faces, 🏰 En créneaux (HEALPix), 🔺 Le monde en triangle, ⭕ Le monde dans un cercle (Lagrange), 🌸 Pétales arrondis (August), ⬛ Deux carrés (Guyou), 🔷 Carré équivalent (Gringorten), 🌀 Moulinet (Wiechel), 💗 Cœur réglable (Bottomley, avec un curseur), 🔮 Le monde sur une boule (Gilbert), 🧭 Vers mon village (Hammer : seule la moitié lisible est dessinée), 🦋 Papillon de Cahill, 🦋 Papillon en losanges (Collignon), ⭐ Étoile à branches (Gingery), 🌼 Imago, 🍊 Pelure en pointes, 🔻 Triangle aux angles justes (Cox), 🎛 Fabrique ta projection (Wagner, avec quatre curseurs gardés avec la carte) et 📐 Trimétrique : tes 3 villages. Et treize autres, dont 🦋 Cahill-Keyes, 🌀 Le monde en spirale, 🌐 Fuseaux pour fabriquer un globe et 🏰 rHEALPix, le damier. En tout, l’app propose 153 projections. Chacune dit son avantage et son inconvénient (« ✓ … · ✗ … »). Certaines se règlent en plus : les deux lieux (ou « 👪 Mes lieux : la première naissance et le lieu le plus loin »), l’altitude, la pente et le cap du satellite, le grossissement du village, le trajet du ruban (« 👤 La vie de la personne de départ », ou des étapes ajoutées une à une) et sa largeur. Le centre se choisit comme d’habitude (« Centre de la carte » → « Sur un lieu » ou « Des valeurs »). Elles sont calculées sur l’ordinateur (bibliothèques d3, licence ISC), sans Internet ; les contours sont coupés proprement aux interruptions.
 
 ### Quelles autres projections de carte sont proposées (Eckert, Ginzburg, cylindriques équivalentes, les États-Unis avec l’Alaska…) ?
 
-Au même endroit (⚙️ Personnaliser → « 🧭 Projection » d’une carte des diagrammes, ou « 🌍 Choix de la projection… » dans la Carte libre), rangées dans leurs groupes. « Monde » : Natural Earth II, Wagner IV et VII, Times, Craster parabolique, Boggs (interrompue), Baker dinomique, Hill eucyclique (en œuf), Van der Grinten IV (en pomme), Nell-Hammer, Ginzburg VIII, Larrivée (montgolfière), Eckert I, II, III et V, Goode non coupée, Laskowski, et cinq entrées à variante : « Cylindriques équivalentes » (Lambert 0°, Behrmann 30°, Hobo-Dyer 37,5° ou Balthasart 50°), « Van der Grinten II et III », « Ginzburg IV, V, VI et IX », « McBryde-Thomas (parabolique et sinusoïdale) » et « Foucaut (et sinusoïdale) » : la variante se choisit juste en dessous et reste avec la carte. « Historiques » : Gall stéréographique (1855), Littrow (1833) et Eisenlohr (1870). « Pays et régions » : Chamberlin (cartes des continents), Europe et Afrique (Miller 1953), Océan Pacifique (Lee) et « États-Unis avec Alaska et Hawaï en encart » : trois cartes en une, qu’on ne peut ni faire tourner ni retourner (les boutons sont grisés et la raison est écrite). Chacune dit son avantage et son inconvénient (« ✓ … · ✗ … »). En tout, 102 projections ; les cartes déjà faites ne changent pas.
+Au même endroit (⚙️ Personnaliser → « 🧭 Projection » d’une carte des diagrammes, ou « 🌍 Choix de la projection… » dans la Carte libre), rangées dans leurs groupes. « Monde » : Natural Earth II, Wagner IV et VII, Times, Craster parabolique, Boggs (interrompue), Baker dinomique, Hill eucyclique (en œuf), Van der Grinten IV (en pomme), Nell-Hammer, Ginzburg VIII, Larrivée (montgolfière), Eckert I, II, III et V, Goode non coupée, Laskowski, et cinq entrées à variante : « Cylindriques équivalentes » (Lambert 0°, Behrmann 30°, Hobo-Dyer 37,5° ou Balthasart 50°), « Van der Grinten II et III », « Ginzburg IV, V, VI et IX », « McBryde-Thomas (parabolique et sinusoïdale) » et « Foucaut (et sinusoïdale) » : la variante se choisit juste en dessous et reste avec la carte. « Historiques » : Gall stéréographique (1855), Littrow (1833) et Eisenlohr (1870). « Pays et régions » : Chamberlin (cartes des continents), Europe et Afrique (Miller 1953), Océan Pacifique (Lee) et « États-Unis avec Alaska et Hawaï en encart » : trois cartes en une, qu’on ne peut ni faire tourner ni retourner (les boutons sont grisés et la raison est écrite). Chacune dit son avantage et son inconvénient (« ✓ … · ✗ … »). En tout, 153 projections ; les cartes déjà faites ne changent pas.
 
 ### Quelles projections de carte ont encore été ajoutées (Airy, Briesemeister, Ptolémée, fuseaux de globe, lignes de portulan…) ?
 
@@ -3968,15 +3996,15 @@ Les lignes d’une carte sont rangées à part de ses réglages : jusqu’à 200
 
 ### Carte à dessiner : comment modifier une forme déjà dessinée, à la souris, au doigt ou au clavier ?
 
-« 🧰 Outils » → « ✏️ Modifier une forme, dessin de précision… ». Clique une forme, puis glisse un point ; le petit rond au milieu d’un bord en ajoute un. Tu peux aussi bouger un bord, déplacer, couper, faire un trou, ajouter une île ou remodeler un bord. Au clavier : « . » passe au point suivant, les flèches le déplacent, Inser en ajoute un, Suppr le retire. « ↶ Annuler » défait chaque étape.
+« 🧰 Outils » → « ✎ Modifier une forme, dessin de précision… ». Clique une forme, puis glisse un point ; le petit rond au milieu d’un bord en ajoute un. Tu peux aussi bouger un bord, déplacer, couper, faire un trou, ajouter une île ou remodeler un bord. Au clavier : « . » passe au point suivant, les flèches le déplacent, Inser en ajoute un, Suppr le retire. « ↶ Annuler » défait chaque étape.
 
 ### Carte à dessiner : comment coller les points entre eux et garder un bord commun à deux parcelles ?
 
-Dans « ✏️ Modifier une forme », ouvre « 🧲 Accrochage et bords partagés ». Choisis à quoi le tracé s’accroche (points, milieux, traits), à quelle distance en pixels, et sur ce calque ou sur tous. Avec « Bords partagés », un point commun à deux formes bouge pour les deux : il n’y a ni vide ni recouvrement. Tes réglages sont retenus.
+Dans « ✎ Modifier une forme », ouvre « 🧲 Accrochage et bords partagés ». Choisis à quoi le tracé s’accroche (points, milieux, traits), à quelle distance en pixels, et sur ce calque ou sur tous. Avec « Bords partagés », un point commun à deux formes bouge pour les deux : il n’y a ni vide ni recouvrement. Tes réglages sont retenus.
 
 ### Carte à dessiner : comment dessiner avec un angle, une longueur ou des coordonnées exactes ?
 
-Dans « ✏️ Modifier une forme », ouvre « 📐 Angle, longueur, coordonnées ». Écris une longueur en mètres et un angle, ou une latitude et une longitude, puis « 📌 Poser ». Tu peux forcer les angles droits, ou placer un point d’après sa distance à deux points connus, comme sur un vieux plan. « Décaler, simplifier, équerrer » trace une ligne parallèle, enlève des points ou rend droits les angles presque droits.
+Dans « ✎ Modifier une forme », ouvre « 📐 Angle, longueur, coordonnées ». Écris une longueur en mètres et un angle, ou une latitude et une longitude, puis « 📌 Poser ». Tu peux forcer les angles droits, ou placer un point d’après sa distance à deux points connus, comme sur un vieux plan. « Décaler, simplifier, équerrer » trace une ligne parallèle, enlève des points ou rend droits les angles presque droits.
 
 ### Carte à dessiner : comment trouver et réparer les trous, les recouvrements et les formes qui se croisent ?
 
@@ -5694,7 +5722,7 @@ Listes → Médias et documents → 💬 Messages d’un proche → « ⤒ Impor
 
 ### 📨 Comment ranger une boîte mail entière (.mbox) ?
 
-Exporte le dossier depuis ta messagerie en .mbox, puis Listes → Médias et documents → 📨 Boîtes mail (.mbox) → « ⤒ Ouvrir une boîte .mbox ». Le fichier est lu par morceaux dans le navigateur (même plusieurs Go) ; coche les messages à garder, cherche par objet ou expéditeur, relie-les à des fiches, puis « 📥 Garder ». Un message seul peut passer par « 📧 Ranger ce mail ». Les mails gardés sont confidentiels, comme les messages.
+Exporte le dossier depuis ta messagerie en .mbox, puis Listes → Médias et documents → 📨 Boîtes mail (.mbox) → « ⤒ Ouvrir une boîte .mbox ». Le fichier est lu par morceaux dans le navigateur (même plusieurs Go) ; coche les messages à garder, cherche par objet ou expéditeur, relie-les à des fiches, puis « 💾 Garder les messages cochés ». Un message seul peut passer par « 📧 Ranger ce mail ». Les mails gardés sont confidentiels, comme les messages.
 
 ### 🔗 Signets par ancêtre : comment vérifier qu’un lien marche encore ?
 
@@ -6460,7 +6488,7 @@ Listes → ✨ Trésors de famille → « 🌱 Semences et plantes transmises »
 
 ### Comment utiliser l’app en classe avec des élèves ?
 
-Listes → 🛠️ Créer et raconter → « 🏫 Mode classe » : un arbre d’exemple imaginaire (familles MAZAUD, LACOMBE, DURAND et VALOMBRE) et des fiches d’activité par niveau (cycle 2, cycle 3, collège) à imprimer ou mettre en page. « 🎒 Le mode élève » se lance avec un code d’enseignant (gardé en empreinte, jamais en clair) : un écran par-dessus l’app, sans aucune personne réelle, sans réseau, sans rien d’autre de l’app ; l’élève répond aux questions, invente sa famille, et « 📤 Rendre mon travail » télécharge un fichier. On n’en sort qu’avec le code. « 📥 Lire les fichiers des élèves » les relit sur l’ordinateur de l’enseignant.
+Listes → 🛠️ Créer et raconter → « 🏫 Mode classe » : un arbre d’exemple imaginaire (familles MAZAUD, LACOMBE, DURAND et VALOMBRE) et des fiches d’activité par niveau (cycle 2, cycle 3, collège) à imprimer ou mettre en page. « 🎒 Le mode élève » se lance avec un code d’enseignant (gardé en empreinte, jamais en clair) : un écran par-dessus l’app, sans aucune personne réelle, sans réseau, sans rien d’autre de l’app ; l’élève répond aux questions, invente sa famille, et « 📤 Rendre mon travail » télécharge un fichier. On n’en sort qu’avec le code ; s’il est oublié, « Code oublié ? » ouvre la sortie après 15 minutes d’attente, avec un bandeau que toute la classe voit. « 📥 Lire les fichiers des élèves » les relit sur l’ordinateur de l’enseignant.
 
 ### Comment voir l’âge moyen au mariage ou au décès, génération par génération ?
 

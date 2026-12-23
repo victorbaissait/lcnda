@@ -118,7 +118,7 @@
     /** corriger un point de l'audit → {html, css} (ce qui a changé) ; null si plus à sa place */
     function fixOne(item, html, css, value) {
         const at = item.at;
-        if (item.kind === 'alt') { const tag = html.slice(at, at + item.len); if (!/^<img\b/i.test(tag)) return null; const alt = String(value ?? item.guess ?? '').replace(/"/g, '”').trim(); const t2 = /\salt\s*=\s*"[^"]*"/i.test(tag) ? tag.replace(/\salt\s*=\s*"[^"]*"/i, ` alt="${esc(alt)}"`) : tag.replace(/^<img\b/i, `<img alt="${esc(alt)}"`); return {html: html.slice(0, at) + t2 + html.slice(at + item.len), css}; }
+        if (item.kind === 'alt') { const tag = html.slice(at, at + item.len); if (!/^<img\b/i.test(tag)) return null; const alt = String(value ?? item.guess ?? '').replace(/"/g, '”').trim(); const t2 = /\salt\s*=\s*"[^"]*"/i.test(tag) ? tag.replace(/\salt\s*=\s*"[^"]*"/i, () => ` alt="${esc(alt)}"`) : tag.replace(/^<img\b/i, () => `<img alt="${esc(alt)}"`); return {html: html.slice(0, at) + t2 + html.slice(at + item.len), css}; }
         if (item.kind === 'heading') {
             if (!new RegExp(`^<h${item.level}\\b`, 'i').test(html.slice(at))) return null;
             const close = new RegExp(`</h${item.level}\\s*>`, 'i'), rest = html.slice(at + 3), cm = rest.match(close);

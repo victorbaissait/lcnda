@@ -112,34 +112,46 @@ function recueil_iiif_preview(string $url): array
 function recueil_iiif_import(PDO $pdo, array $d): array
 {
     $url = trim((string) ($d['url'] ?? '')); if ($url === '') { throw new LcndaBadInput(i18n_t('Colle l’adresse du registre en ligne.')); }
-    $p = iiif_parse(iiif_get($url, IIIF_MANIFEST_MAX)); $n = count($p['views']);
-    $from = max(1, min($n, safe_int($d['from'] ?? 1) ?: 1)); $to = max($from, min($n, safe_int($d['to'] ?? $n) ?: $n));
-    $done = max(0, safe_int($d['done'] ?? 0)); $total = $to - $from + 1;
     $rid = safe_int($d['recueil_id'] ?? 0); $created = false;
-    if (!$rid) {
-        $r = save_recueil($pdo, ['title' => $p['title'], 'url' => $url, 'first_version' => i18n_t('En ligne (IIIF)'), 'description' => trim(i18n_t('Vues téléchargées depuis {u}', ['u' => $url]) . ($p['attribution'] !== '' ? "\n" . i18n_t('Source : {s}', ['s' => $p['attribution']]) : ''))]);
-        $rid = (int) $r['id']; $created = true;
-    } else { recueil_row($pdo, $rid); }
-    $vid = (int) $pdo->query('SELECT MAX(id) FROM recueil_versions WHERE recueil_id=' . $rid)->fetchColumn();
-    $ids = [];
-    for ($k = $done; $k < $total && count($ids) < IIIF_BATCH; $k++) {
-        $v = $p['views'][$from - 1 + $k];
-        $bytes = iiif_get($v['url'], IIIF_IMAGE_MAX);
-        $ext = iiif_image_ext($bytes);
-        if ($ext === '') { throw new LcndaBadInput(i18n_t('La vue {n} n’est pas une image.', ['n' => $v['label']])); }
-        if (!is_dir(MEDIA_DIR)) { @mkdir(MEDIA_DIR, 0775, true); }
-        $name = bin2hex(random_bytes(16)) . '.' . $ext;
-        if (file_put_contents(MEDIA_DIR . '/' . $name, $bytes) === false) { throw new RuntimeException(i18n_t('Impossible de ranger la photo dans les médias.')); }
-        $pdo->prepare("INSERT INTO media(title, description, media_type, filename, thumbnail) VALUES(?,?,'image',?,?)")
-            ->execute([mb_substr($p['title'] . ' — ' . i18n_t('vue {n}', ['n' => $v['label']]), 0, 300), mb_substr($url, 0, 2000), $name, $name]);
-        $ids[] = (int) $pdo->lastInsertId();
-    }
-    if ($ids) {
-        recueil_add_images($pdo, ['recueil_id' => $rid, 'version_id' => $vid, 'mode' => 'new_pages', 'media_ids' => $ids]);
-        // le nom de chaque vue (« f° 12 », « 23 »…) devient le nom de sa page
-        $pg = $pdo->prepare('SELECT page_id FROM recueil_images WHERE recueil_id=? AND media_id=?');
-        foreach ($ids as $j => $mid) { $pg->execute([$rid, $mid]); $pid = (int) $pg->fetchColumn(); $lab = (string) $p['views'][$from - 1 + $done + $j]['label'];
-            if ($pid && $lab !== '' && !ctype_digit($lab)) { save_recueil_page($pdo, ['id' => $pid, 'label' => $lab]); } }
-    }
+    if ($rid) { recueil_row($pdo, $rid); }
+    // les vues d'abord (le site peut être lent : la base reste libre), les fiches des médias ensuite ; une vue manque : rien de ce lot n'est gardé
+    $files = [];
+    try {
+        [$p, $from, $done, $total] = db_wait_unlocked($pdo, static function () use ($url, $d, &$files): array {
+            $p = iiif_parse(iiif_get($url, IIIF_MANIFEST_MAX)); $n = count($p['views']);
+            $from = max(1, min($n, safe_int($d['from'] ?? 1) ?: 1)); $to = max($from, min($n, safe_int($d['to'] ?? $n) ?: $n));
+            $done = max(0, safe_int($d['done'] ?? 0)); $total = $to - $from + 1;
+            for ($k = $done; $k < $total && count($files) < IIIF_BATCH; $k++) {
+                $v = $p['views'][$from - 1 + $k];
+                $bytes = iiif_get($v['url'], IIIF_IMAGE_MAX);
+                $ext = iiif_image_ext($bytes);
+                if ($ext === '') { throw new LcndaBadInput(i18n_t('La vue {n} n’est pas une image.', ['n' => $v['label']])); }
+                if (!is_dir(MEDIA_DIR)) { @mkdir(MEDIA_DIR, 0775, true); }
+                $name = bin2hex(random_bytes(16)) . '.' . $ext;
+                $files[] = $name;
+                if (file_put_contents(MEDIA_DIR . '/' . $name, $bytes) === false) { throw new RuntimeException(i18n_t('Impossible de ranger la photo dans les médias.')); }
+            }
+            return [$p, $from, $done, $total];
+        });
+        if (!$rid) {
+            $r = save_recueil($pdo, ['title' => $p['title'], 'url' => $url, 'first_version' => i18n_t('En ligne (IIIF)'), 'description' => trim(i18n_t('Vues téléchargées depuis {u}', ['u' => $url]) . ($p['attribution'] !== '' ? "\n" . i18n_t('Source : {s}', ['s' => $p['attribution']]) : ''))]);
+            $rid = (int) $r['id']; $created = true;
+        }
+        $vid = (int) $pdo->query('SELECT MAX(id) FROM recueil_versions WHERE recueil_id=' . $rid)->fetchColumn();
+        $ids = [];
+        foreach ($files as $j => $name) {
+            $v = $p['views'][$from - 1 + $done + $j];
+            $pdo->prepare("INSERT INTO media(title, description, media_type, filename, thumbnail) VALUES(?,?,'image',?,?)")
+                ->execute([mb_substr($p['title'] . ' — ' . i18n_t('vue {n}', ['n' => $v['label']]), 0, 300), mb_substr($url, 0, 2000), $name, $name]);
+            $ids[] = (int) $pdo->lastInsertId();
+        }
+        if ($ids) {
+            recueil_add_images($pdo, ['recueil_id' => $rid, 'version_id' => $vid, 'mode' => 'new_pages', 'media_ids' => $ids]);
+            // le nom de chaque vue (« f° 12 », « 23 »…) devient le nom de sa page
+            $pg = $pdo->prepare('SELECT page_id FROM recueil_images WHERE recueil_id=? AND media_id=?');
+            foreach ($ids as $j => $mid) { $pg->execute([$rid, $mid]); $pid = (int) $pg->fetchColumn(); $lab = (string) $p['views'][$from - 1 + $done + $j]['label'];
+                if ($pid && $lab !== '' && !ctype_digit($lab)) { save_recueil_page($pdo, ['id' => $pid, 'label' => $lab]); } }
+        }
+    } catch (Throwable $e) { foreach ($files as $name) { @unlink(MEDIA_DIR . '/' . $name); } throw $e; }
     return ['recueil_id' => $rid, 'created' => $created, 'done' => $done + count($ids), 'total' => $total, 'media_ids' => $ids, 'title' => $p['title']];
 }

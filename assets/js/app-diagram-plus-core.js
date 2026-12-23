@@ -205,15 +205,18 @@
         const [fa, mo] = G.nodes.get(ps[1])?.s === 'h' && G.nodes.get(ps[0])?.s !== 'h' ? [ps[1], ps[0]] : ps;
         out.father = fa; out.mother = mo;
         const memo = new Map(), busy = new Set();
-        /** chemins d'une personne vers tous ses ancêtres : [ancêtre, [personnes traversées, l'ancêtre exclu]] */
-        const paths = start => { const res = []; const walk = (x, chain, depth) => { if (res.length >= maxPaths || depth > maxDepth) return; res.push([x, chain]); const c2 = [...chain, x]; for (const p of par(x)) if (!c2.includes(p)) walk(p, c2, depth + 1); }; walk(start, [], 0); return res; };
+        /** les personnes par qui on monte de x ou de y jusqu'à un ancêtre commun aux deux (les autres branches ne donnent aucune boucle) */
+        const toCommon = (x, y) => { const A = ancestorsOf(G, x, maxDepth), B = ancestorsOf(G, y, maxDepth), ok = new Set(); let lv = [...A.keys()].filter(q => B.has(q));
+            while (lv.length) { const nx = []; for (const q of lv) { if (ok.has(q)) continue; ok.add(q); for (const k of G.kids.get(q) || []) if (!ok.has(k) && (A.has(k) || B.has(k))) nx.push(k); } lv = nx; } return ok; };
+        /** chemins d'une personne vers ces ancêtres, les plus courts d'abord : [ancêtre, [personnes traversées, l'ancêtre exclu]] */
+        const paths = (start, ok) => { const res = [[start, []]]; for (let k = 0; k < res.length; k++) { const [x, chain] = res[k]; if (chain.length >= maxDepth) continue; const c2 = [...chain, x]; for (const p of par(x)) if (res.length < maxPaths && ok.has(p) && !c2.includes(p)) res.push([p, c2]); } return res; };
         const fOf = x => { // le coefficient d'un ancêtre lui-même (récursif, protégé contre les boucles)
             if (memo.has(x)) return memo.get(x); if (busy.has(x)) return 0; busy.add(x);
             const pp = par(x); let f = 0;
-            if (pp.length >= 2) { const A1 = paths(pp[0]), A2 = paths(pp[1]); for (const [a1, c1] of A1) for (const [a2, c2] of A2) { if (a1 !== a2 || c1.some(q => c2.includes(q))) continue; f += Math.pow(.5, c1.length + c2.length + 1) * (1 + fOf(a1)); } }
+            if (pp.length >= 2) { const ok = toCommon(pp[0], pp[1]), A1 = paths(pp[0], ok), A2 = paths(pp[1], ok); for (const [a1, c1] of A1) for (const [a2, c2] of A2) { if (a1 !== a2 || c1.some(q => c2.includes(q))) continue; f += Math.pow(.5, c1.length + c2.length + 1) * (1 + fOf(a1)); } }
             busy.delete(x); memo.set(x, f); return f;
         };
-        const PF = paths(fa), PM = paths(mo);
+        const up = toCommon(fa, mo), PF = paths(fa, up), PM = paths(mo, up);
         for (const [a1, c1] of PF) for (const [a2, c2] of PM) {
             if (a1 !== a2 || c1.some(q => c2.includes(q))) continue;
             const f = fOf(a1), c = Math.pow(.5, c1.length + c2.length + 1) * (1 + f);

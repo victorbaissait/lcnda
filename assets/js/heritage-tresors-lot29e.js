@@ -436,10 +436,14 @@
 
     /* ═════════ 🔗 10. Les mariages entre cousins ═════════ */
     /** les couples apparentés → [{f, a, b, c: {anc, ga, gb, pathA, pathB}, canon, civil, F, word, disp}] */
-    Z.cousinCouples = (T, tr) => tr.families.map(f => ({f, a: tr.byId.get(f.a), b: tr.byId.get(f.b)})).filter(x => safe(x.a) && safe(x.b)).map(x => ({...x, c: Y().common(tr, x.a.id, x.b.id)}))
+    /** F (Wright) des enfants d'un couple : tous les chemins, implexe compris, comme 💞 Consanguinité couple par couple */
+    const wright = tr => { const D = window.LCNDA_DIAGPLUS; if (!D?.inbreeding) return x => x.c.anc.length * 0.5 ** (x.c.ga + x.c.gb + 1);
+        const G = D.normGraph(Object.fromEntries(tr.people.map(p => [p.id, {p: [p.father, p.mother]}]))), V = 1e11;
+        return x => { G.nodes.set(V, {id: V, p: [x.a.id, x.b.id], sp: [], s: ''}); const F = D.inbreeding(G, V, {maxPaths: 3000}).F; G.nodes.delete(V); return F; }; };
+    Z.cousinCouples = (T, tr) => { const wF = wright(tr); return tr.families.map(f => ({f, a: tr.byId.get(f.a), b: tr.byId.get(f.b)})).filter(x => safe(x.a) && safe(x.b)).map(x => ({...x, c: Y().common(tr, x.a.id, x.b.id)}))
         .filter(x => x.c && x.c.ga > 0 && x.c.gb > 0).map(x => { const canon = Math.max(x.c.ga, x.c.gb), civil = x.c.ga + x.c.gb;
             const disp = (tr.evBy.get('f' + x.f.id) || []).concat(...[x.a, x.b].map(p => tr.evBy.get('p' + p.id) || [])).find(e => /dispens/.test(fold(`${e.what} ${e.label}`)));
-            return {...x, canon, civil, F: x.c.anc.length * 0.5 ** (x.c.ga + x.c.gb + 1), word: Y().cousinWord(x.c.ga, x.c.gb), disp: disp || null}; }).sort((a, b) => (a.f.my || 9999) - (b.f.my || 9999));
+            return {...x, canon, civil, F: wF(x), word: Y().cousinWord(x.c.ga, x.c.gb), disp: disp || null}; }).sort((a, b) => (a.f.my || 9999) - (b.f.my || 9999)); };
     const pathSvg = (T, tr, x, ink) => { const W = 640, colH = 56, n = Math.max(x.c.pathA.length, x.c.pathB.length) + 1, Hh = 40 + (n + 1) * colH, xx = H().x;
         const box = (cx, cy, p, hl) => `<rect x="${cx - 110}" y="${cy - 20}" width="220" height="40" fill="${hl ? ink : '#fff'}" fill-opacity="${hl ? 0.18 : 1}" stroke="#111" stroke-width="${hl ? 2 : 1}"/><text x="${cx}" y="${cy - 3}" text-anchor="middle" font-size="12" font-weight="700">${xx(H().wrap(T.name(p), 30)[0])}</text><text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="10" fill="#555">${xx(T.life(p))}</text>`;
         let s = `<rect width="${W}" height="${Hh}" fill="#fff"/>`; const top = 36, anc = x.c.anc.filter(safe);
@@ -453,13 +457,13 @@
         css(); const tr = await T.tree(), list = Z.cousinCouples(T, tr);
         if (!list.length) { host.innerHTML = T.empty(i18n('Aucun mariage entre parents trouvé dans l’arbre'), {icon: '🔗', hint: i18n('Quand deux époux ont un ancêtre commun dans l’arbre, ils apparaissent ici avec leur lien de parenté.')}); return; }
         const lab = x => `${T.name(x.a)} & ${T.name(x.b)}${x.f.my ? ` (${x.f.my})` : ''}`;
-        const pg = Z.page(host, T, {key: 'mariages-cousins', intro: `<p class="h-l21-note">${esc(i18n('Dans les villages, on se mariait souvent entre parents. Jusqu’au 4e degré (cousins issus de germains, comptés à la manière de l’Église), il fallait une dispense de l’évêque, et parfois de Rome. Leurs enfants descendent alors deux fois des mêmes ancêtres : c’est un « lien double » (on dit aussi « implexe »).'))}</p>`,
+        const pg = Z.page(host, T, {key: 'mariages-cousins', intro: `<p class="h-l21-note">${esc(i18n('Dans les villages, on se mariait souvent entre parents. Jusqu’au 4e degré (cousins issus d’issus de germains, comptés à la manière de l’Église ; le 3e à partir de 1918), il fallait une dispense de l’évêque, et parfois de Rome. Leurs enfants descendent alors deux fois des mêmes ancêtres : c’est un « lien double » (on dit aussi « implexe »).'))}</p>`,
             controls: `<label>${esc(i18n('Le couple'))}<select name="c">${list.map((x, i) => `<option value="${i}">${esc(lab(x))}</option>`).join('')}</select></label>${Z.colorSlot('ink', i18n('La couleur'), '#8e44ad')}`,
             draw: form => { const x = list[Number(form.elements.c.value)] || list[0], ink = Z.color(form, 'ink', '#8e44ad'), anc = x.c.anc.filter(safe);
                 const ancTxt = T.and(anc.map(p => T.name(p))) || i18n('un ancêtre caché');
                 const lines = [i18n('{a} et {b} sont {word} : leur ancêtre commun est {anc}.', {a: T.name(x.a), b: T.name(x.b), word: x.word, anc: ancTxt}),
                     i18n('Au compte de l’Église : parents au {n}e degré. Au compte du Code civil : au {m}e degré.', {n: String(x.canon), m: String(x.civil)}),
-                    x.canon <= 4 ? (x.disp ? i18n('Une dispense est notée : {what}.', {what: x.disp.what || x.disp.label}) : i18n('Il leur a fallu une dispense de consanguinité : le dossier est peut-être aux archives du diocèse.')) : i18n('Trop éloignés pour avoir besoin d’une dispense.'),
+                    (ext.lotOCore?.dispense?.('consang', x.canon, x.civil, x.f.my)?.needed ?? x.canon <= 4) ? (x.disp ? i18n('Une dispense est notée : {what}.', {what: x.disp.what || x.disp.label}) : i18n('Il leur a fallu une dispense de consanguinité : le dossier est peut-être aux archives du diocèse.')) : i18n('Trop éloignés pour avoir besoin d’une dispense.'),
                     x.c.ga === x.c.gb ? i18n('Leurs enfants descendent deux fois de {anc} : {g} générations plus haut, ils ont {n} ancêtres au lieu de {m}.', {anc: ancTxt, g: String(x.c.ga + 1), n: String(2 ** (x.c.ga + 1) - x.c.anc.length), m: String(2 ** (x.c.ga + 1))}) : i18n('Leurs enfants descendent deux fois de {anc}, par deux chemins de longueurs différentes.', {anc: ancTxt}),
                     i18n('Leur coefficient de consanguinité : {f} (1 chance sur {n} d’avoir hérité deux fois du même gène d’un ancêtre commun).', {f: String(Math.round(x.F * 10000) / 10000), n: String(Math.round(1 / x.F))})];
                 const chart = pathSvg(T, tr, x, ink);

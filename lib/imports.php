@@ -13,12 +13,14 @@ declare(strict_types=1);
  *  - ADN : reconnaître un fichier brut de SNP (refusé : vie privée, loi française).
  */
 
+require_once __DIR__ . '/xml_sur.php';
+
 const GRAMPS_MAX_XML = 400 * 1048576;        // XML décompressé : 400 Mo au plus
 const GRAMPS_MAX_TAR_FILES = 20000;
 const GRAMPS_MAX_TAR_TOTAL = 8 * 1073741824;  // 8 Go une fois ouvert
 const IMPORT_RECEIPT_TABLES = ['persons', 'name_variants', 'families', 'family_children', 'events', 'event_witnesses', 'notes',
     'sources', 'source_links', 'media', 'media_links', 'labels', 'label_links', 'places', 'event_types', 'surname_groups', 'pets',
-    'standalone_reminders', 'saved_views', 'census_records']; // 🏠 census_records : foyers relus d'un GEDCOM LCNDA (membres et participants suivent par cascade) ; tâches (Hérédis, MacFamilyTree) et vues de départ (MacFamilyTree) : retirées aussi par « ↶ Annuler »
+    'standalone_reminders', 'saved_views', 'census_records', 'gedcom_raw_extras']; // 🏠 census_records : foyers relus d'un GEDCOM LCNDA (membres et participants suivent par cascade) ; tâches (Hérédis, MacFamilyTree) et vues de départ (MacFamilyTree) : retirées aussi par « ↶ Annuler » ; gedcom_raw_extras : données d'autres logiciels gardées à part (lib/gedcom_brut.php)
 
 /** Retire un dossier temporaire et son contenu (sans suivre les liens). */
 function imports_rmdir(string $dir): void
@@ -72,6 +74,7 @@ function gramps_dom(string $xml): DOMDocument
 {
     $xml = preg_replace('/^\xEF\xBB\xBF/', '', $xml) ?? $xml;
     if (preg_match('/<!ENTITY/i', $xml)) { throw new RuntimeException('Ce fichier contient des « ENTITY » XML : il est refusé par prudence.'); }
+    if (!xml_encoding_plain($xml)) { throw new RuntimeException(XML_ENCODING_REFUSED); }
     // DOCTYPE standard de Gramps : <!DOCTYPE database PUBLIC "…" "…"> (sans [contenu]) → retiré ; tout autre DOCTYPE → refusé
     $xml = preg_replace('/<!DOCTYPE\s+database\s+PUBLIC\s+"[^"\[\]<>]*"\s+"[^"\[\]<>]*"\s*>/i', '', $xml, 1) ?? $xml;
     if (preg_match('/<!DOCTYPE/i', $xml)) { throw new RuntimeException('Ce fichier contient un « DOCTYPE » XML inattendu : il est refusé par prudence.'); }
@@ -96,24 +99,26 @@ function gramps_unpack_gpkg(string $path, string $dest): string
     $free = @disk_free_space($dest);
     $total = 0; $count = 0; $longName = null; $paxPath = null; $grampsFile = null;
     $readExact = static function ($gz, int $n): string { $s = ''; while (strlen($s) < $n) { $c = gzread($gz, min(1048576, $n - strlen($s))); if ($c === false || $c === '') { break; } $s .= $c; } return $s; };
+    $skip = static function ($gz, int $n): void { while ($n > 0) { $c = gzread($gz, min(1048576, $n)); if ($c === false || $c === '') { break; } $n -= strlen($c); } }; // passé par morceaux, rien n'est gardé
     try {
         while (true) {
             $head = $readExact($gz, 512);
             if (strlen($head) < 512 || trim($head, "\0") === '') { break; }
             $name = rtrim(substr($head, 0, 100), "\0");
-            $size = octdec(trim(substr($head, 124, 12), "\0 ")) ?: 0;
+            $size = octdec((string) preg_replace('/[^0-7].*$/s', '', trim(substr($head, 124, 12), "\0 "))) ?: 0;
             $type = $head[156];
             $prefix = rtrim(substr($head, 345, 155), "\0");
             if (substr($head, 257, 5) === 'ustar' && $prefix !== '') { $name = $prefix . '/' . $name; }
             $size = (int) $size;
             $padded = (int) (ceil($size / 512) * 512);
+            if (($type === 'L' || $type === 'x') && $size > 1048576) { throw new RuntimeException('Ce paquet Gramps est anormal (un nom de fichier de plus d’1 Mo) : il n’est pas ouvert.'); }
             if ($type === 'L') { $longName = rtrim($readExact($gz, $padded), "\0"); $longName = substr($longName, 0, $size); continue; }
             if ($type === 'x') { $pax = substr($readExact($gz, $padded), 0, $size); if (preg_match('/\d+ path=([^\n]*)\n/', $pax, $m)) { $paxPath = $m[1]; } continue; }
-            if ($type === 'g') { $readExact($gz, $padded); continue; }
+            if ($type === 'g') { $skip($gz, $padded); continue; }
             if ($longName !== null) { $name = $longName; $longName = null; }
             if ($paxPath !== null) { $name = $paxPath; $paxPath = null; }
             if (!in_array($type, ['0', "\0", '7'], true)) { // dossiers, liens (symboliques ou non), appareils : sautés
-                if ($size > 0) { $readExact($gz, $padded); }
+                if ($size > 0) { $skip($gz, $padded); }
                 continue;
             }
             if (++$count > GRAMPS_MAX_TAR_FILES) { throw new RuntimeException('Ce paquet Gramps contient trop de fichiers : il n’est pas ouvert.'); }
@@ -770,7 +775,7 @@ function import_receipt_begin(PDO $pdo): array
 {
     $max = [];
     foreach (IMPORT_RECEIPT_TABLES as $t) {
-        try { $max[$t] = (int) $pdo->query("SELECT COALESCE(MAX(id),0) FROM \"$t\"")->fetchColumn(); } catch (Throwable) { /* table absente */ }
+        try { $max[$t] = (int) $pdo->query("SELECT COALESCE(MAX(id),0) FROM \"$t\"")->fetchColumn(); } catch (Throwable) { $max[$t] = 0; /* table absente : tout ce qui y sera vient de l'import */ }
     }
     return $max;
 }
@@ -780,10 +785,120 @@ function import_receipt_ranges(PDO $pdo, array $before): array
 {
     $ranges = [];
     foreach ($before as $t => $from) {
-        $to = (int) $pdo->query("SELECT COALESCE(MAX(id),0) FROM \"$t\"")->fetchColumn();
+        try { $to = (int) $pdo->query("SELECT COALESCE(MAX(id),0) FROM \"$t\"")->fetchColumn(); } catch (Throwable) { continue; } // toujours absente
         if ($to > $from) { $ranges[$t] = [$from, $to]; }
     }
     return $ranges;
+}
+
+/**
+ * La base d'un autre logiciel (Hérédis, MacFamilyTree), lue sans faire confiance à ses textes : un texte qui n'est pas de
+ * l'UTF-8 (fichier abîmé, vieux logiciel) est relu, jamais gardé tel quel — la liste où il serait ne pourrait plus s'afficher.
+ *   $src->setAttribute(PDO::ATTR_STATEMENT_CLASS, [ImportSourceStatement::class, []]);
+ */
+final class ImportSourceStatement extends PDOStatement
+{
+    protected function __construct() {}
+    private static function clean(mixed $v): mixed
+    {
+        if (is_string($v)) { return mb_check_encoding($v, 'UTF-8') ? $v : (gedcom_utf8_repair($v) ?? mb_convert_encoding($v, 'UTF-8', 'Windows-1252')); }
+        if (is_array($v)) { foreach ($v as $k => $x) { if (is_string($x) || is_array($x)) { $v[$k] = self::clean($x); } } }
+        return $v;
+    }
+    public function fetch(int $mode = PDO::FETCH_DEFAULT, int $cursorOrientation = PDO::FETCH_ORI_NEXT, int $cursorOffset = 0): mixed { return self::clean(parent::fetch($mode, $cursorOrientation, $cursorOffset)); }
+    public function fetchAll(int $mode = PDO::FETCH_DEFAULT, mixed ...$args): array { return self::clean(parent::fetchAll($mode, ...$args)); }
+    public function fetchColumn(int $column = 0): mixed { return self::clean(parent::fetchColumn($column)); }
+    public function getIterator(): Iterator { while (($r = $this->fetch()) !== false) { yield $r; } }
+}
+
+/** Les liens parent-enfant d'un gros import : $garde($enfant, $père, $mère) dit si le lien est possible (et le retient) ; faux s'il ferait de quelqu'un son propre ancêtre. */
+function import_loop_guard(): Closure
+{
+    $parentsOf = [];
+    return static function (int $child, ?int ...$parents) use (&$parentsOf): bool {
+        $parents = array_values(array_filter($parents)); $stack = $parents; $seen = [];
+        while ($stack) {
+            $x = array_pop($stack);
+            if ($x === $child) { return false; }
+            if (isset($seen[$x])) { continue; }
+            $seen[$x] = true;
+            foreach ($parentsOf[$x] ?? [] as $p) { $stack[] = $p; }
+        }
+        foreach ($parents as $p) { $parentsOf[$child][] = $p; }
+        return true;
+    };
+}
+
+/** Vrai si relier cet enfant à ce parent ferait une boucle : quelqu'un parent de lui-même, ou ancêtre de son propre parent. */
+function import_link_loops(PDO $pdo, int $childId, ?int $parentId): bool
+{
+    return $parentId && ($parentId === $childId || person_is_ancestor_of($pdo, $childId, $parentId));
+}
+function import_loop_message(PDO $pdo, int $childId, int $parentId): string
+{
+    return i18n_t('{who} serait son propre ancêtre : lien avec {parent} non fait.', ['who' => person_label_by_id($pdo, $childId), 'parent' => person_label_by_id($pdo, $parentId)]);
+}
+function import_self_couple_message(PDO $pdo, int $id): string
+{
+    return i18n_t('{who} serait en couple avec sa propre fiche : couple non fait.', ['who' => person_label_by_id($pdo, $id)]);
+}
+
+/**
+ * Un import qui relie des fiches DÉJÀ là peut changer leurs familles : une mère ajoutée remplit la place libre du couple,
+ * ou met l'enfant dans une autre famille (add_parent_child). Les plages d'identifiants ne le voient pas : ces lignes sont
+ * lues avant, comparées après (import_links_changed), gardées dans le reçu et remises par ↶ (import_links_restore).
+ */
+function import_links_before(PDO $pdo, array $personIds): array
+{
+    $rows = ['families' => [], 'family_children' => []];
+    foreach (array_chunk(array_values(array_unique(array_filter(array_map('intval', $personIds)))), 500) as $c) {
+        $in = implode(',', $c);
+        foreach ($pdo->query("SELECT * FROM families WHERE id IN (SELECT family_id FROM family_children WHERE child_id IN ($in))")->fetchAll(PDO::FETCH_ASSOC) as $r) { $rows['families'][(int) $r['id']] = $r; }
+        foreach ($pdo->query("SELECT * FROM family_children WHERE child_id IN ($in)")->fetchAll(PDO::FETCH_ASSOC) as $r) { $rows['family_children'][(int) $r['id']] = $r; }
+    }
+    return $rows;
+}
+
+/** Celles que l'import a changées ou retirées : table → [[la ligne d'avant, la ligne d'après ou null], …] */
+function import_links_changed(PDO $pdo, array $before): array
+{
+    $out = [];
+    foreach ($before as $t => $rows) {
+        foreach (array_chunk($rows, 500, true) as $chunk) {
+            $now = [];
+            foreach ($pdo->query("SELECT * FROM $t WHERE id IN (" . implode(',', array_keys($chunk)) . ')')->fetchAll(PDO::FETCH_ASSOC) as $r) { $now[(int) $r['id']] = $r; }
+            foreach ($chunk as $id => $r) { if (($now[$id] ?? null) != $r) { $out[$t][] = [$r, $now[$id] ?? null]; } }
+        }
+    }
+    return $out;
+}
+
+/** ↶ : les familles et les liens d'avant sont remis, sauf ce qui a été changé à la main depuis l'import. */
+function import_links_restore(PDO $pdo, array $changed): void
+{
+    $one = static function (string $sql, array $p) use ($pdo): int { $s = $pdo->prepare($sql); $s->execute($p); return (int) $s->fetchColumn(); };
+    $person = static fn(mixed $id): ?int => $id && $one('SELECT count(*) FROM persons WHERE id=?', [(int) $id]) ? (int) $id : null;
+    $insert = static function (string $t, array $row) use ($pdo): void {
+        $cols = array_values(array_intersect(array_column($pdo->query("PRAGMA table_info($t)")->fetchAll(PDO::FETCH_ASSOC), 'name'), array_keys($row)));
+        $pdo->prepare("INSERT INTO $t(" . implode(',', $cols) . ') VALUES(' . implode(',', array_fill(0, count($cols), '?')) . ')')->execute(array_map(static fn($c) => $row[$c], $cols));
+    };
+    foreach ((array) ($changed['families'] ?? []) as [$old, $new]) {
+        $old['partner1_id'] = $person($old['partner1_id']); $old['partner2_id'] = $person($old['partner2_id']);
+        if ($new === null) { if (!$one('SELECT count(*) FROM families WHERE id=?', [$old['id']])) { $insert('families', $old); } continue; }
+        // la fiche ajoutée par l'import vient d'être retirée : sa place est déjà vide
+        $pdo->prepare('UPDATE families SET partner1_id=?, partner2_id=? WHERE id=? AND partner1_id IS ? AND partner2_id IS ?')
+            ->execute([$old['partner1_id'], $old['partner2_id'], $old['id'], $person($new['partner1_id']), $person($new['partner2_id'])]);
+    }
+    $free = []; // enfants qui n'ont plus aucun parent : seuls eux retrouvent leur lien d'avant
+    foreach ((array) ($changed['family_children'] ?? []) as [$old, $new]) { $c = (int) $old['child_id']; $free[$c] ??= !$one('SELECT count(*) FROM family_children WHERE child_id=?', [$c]); }
+    foreach ((array) ($changed['family_children'] ?? []) as [$old, $new]) {
+        if ($new !== null) {
+            $pdo->prepare('UPDATE family_children SET relation_to_partner1=?, relation_to_partner2=? WHERE id=? AND relation_to_partner1 IS ? AND relation_to_partner2 IS ?')
+                ->execute([$old['relation_to_partner1'], $old['relation_to_partner2'], $old['id'], $new['relation_to_partner1'], $new['relation_to_partner2']]);
+        } elseif ($free[(int) $old['child_id']] && $person($old['child_id']) && $one('SELECT count(*) FROM families WHERE id=?', [$old['family_id']]) && !$one('SELECT count(*) FROM family_children WHERE id=?', [$old['id']])) {
+            $insert('family_children', $old);
+        }
+    }
 }
 
 /** Garde ce que l'import a ajouté (plages d'identifiants, comptées maintenant ou données) ; renvoie le jeton pour « ↶ Annuler ». */
@@ -841,10 +956,11 @@ function import_undo(PDO $pdo, array $d): array
     $del = static function (string $sql) use ($pdo, &$n): void { $n += (int) $pdo->exec($sql); };
     foreach (['event_witnesses', 'name_variants', 'family_children', 'source_links', 'media_links', 'label_links', 'notes', 'events'] as $t) { if (isset($rg[$t])) { $del("DELETE FROM $t WHERE {$in($t)}"); } }
     if (isset($rg['pets'])) { $del("DELETE FROM pets WHERE {$in('pets')}"); }
-    foreach (['standalone_reminders', 'saved_views'] as $t) { if (isset($rg[$t])) { $del("DELETE FROM $t WHERE {$in($t)}"); } }
+    foreach (['standalone_reminders', 'saved_views', 'gedcom_raw_extras'] as $t) { if (isset($rg[$t])) { $del("DELETE FROM $t WHERE {$in($t)}"); } }
     if (isset($rg['census_records'])) { $del("DELETE FROM census_records WHERE {$in('census_records')}"); }
     if (isset($rg['families'])) { $del("DELETE FROM families WHERE {$in('families')}"); }
     if (isset($rg['persons'])) { $del("DELETE FROM persons WHERE {$in('persons')}"); }
+    if (!empty($r['links_before'])) { import_links_restore($pdo, (array) $r['links_before']); }
     // ce qui sert encore ailleurs reste (lieu cité par un autre événement, source citée, étiquette posée…)
     if (isset($rg['places'])) { $del("DELETE FROM places WHERE {$in('places')} AND id NOT IN (SELECT place_id FROM events WHERE place_id IS NOT NULL)"); }
     if (isset($rg['sources'])) { $del("DELETE FROM sources WHERE {$in('sources')} AND id NOT IN (SELECT source_record_id FROM source_links WHERE source_record_id IS NOT NULL)"); }

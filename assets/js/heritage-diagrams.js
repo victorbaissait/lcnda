@@ -742,7 +742,7 @@
             if (el.dataset.dgSername !== undefined) { spec.series = spec.series || []; const j = Number(el.dataset.dgSername); spec.series[j] = {...(spec.series[j] || {}), name: el.value}; return later(); }
             if (el.dataset.dgSercolor !== undefined) { spec.series = spec.series || []; const j = Number(el.dataset.dgSercolor); spec.series[j] = {...(spec.series[j] || {}), color: el.value}; return later(); }
             if (el.dataset.opt) { const o = [...kindOf().options, ...R().COMMON].find(x => x.k === el.dataset.opt); spec.o = spec.o || {};
-                spec.o[o.k] = o.type === 'check' ? el.checked : ['number', 'range'].includes(o.type) ? (el.value === '' ? '' : Number(el.value)) : el.value;
+                spec.o[o.k] = o.type === 'check' ? el.checked : ['number', 'range'].includes(o.type) ? (/\d/.test(el.value) ? R().num(el.value) : '') : el.value; // « 1,5 » et « 1 000 » comptent comme dans le tableau
                 if (o.k === 'palette') delete spec.o.colors; // une palette nommée remplace celle d'un style (⚙️ Personnaliser)
                 if (o.type === 'range') el.previousElementSibling.textContent = el.value;
                 if (o.type === 'select' || o.type === 'check') { const y = pane.scrollTop; paint(); pane.scrollTop = y; }

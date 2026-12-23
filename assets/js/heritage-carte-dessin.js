@@ -80,7 +80,7 @@
     function openEdit(tool, {lid = '', mode = 'pts'} = {}) {
         lid = lid || H.pickLid(tool, L => L.type === 'source'); if (!lid) { toast(T('Aucun calque de données sur la carte. Dessine d’abord : 🧰 Outils → « Dessiner ».')); return null; }
         const st = {tool, lid, mode, sel: -1, v: null, pts: [], cur: null, snap: snapPref(), drag: null, geom: 'zone', A: null, B: null, take: '', idx: null, hit: null};
-        const d = U().dock(tool, T('✏️ Modifier une forme'), `<div class="clo-row"><label class="sig-inl">${esc(T('Calque'))} <select name="lay">${H.lopts(tool, lid, L => L.type === 'source')}</select></label><label class="sig-inl">${esc(T('Forme'))} <select name="shape"></select></label></div>
+        const d = U().dock(tool, T('✎ Modifier une forme'), `<div class="clo-row"><label class="sig-inl">${esc(T('Calque'))} <select name="lay">${H.lopts(tool, lid, L => L.type === 'source')}</select></label><label class="sig-inl">${esc(T('Forme'))} <select name="shape"></select></label></div>
             <div data-cd-own></div>
             <div class="cd-tools" role="radiogroup" aria-label="${esc(T('Outil'))}">${TOOLS.map(([k, i, l]) => `<button type="button" class="cl-tb" role="radio" data-cd-tool="${k}" aria-checked="false"><span aria-hidden="true">${i}</span> ${esc(T(l))}</button>`).join('')}</div>
             <p class="cl-mini" data-cd-help></p><div data-cd-ctx></div>${msgP}

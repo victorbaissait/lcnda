@@ -41,8 +41,8 @@ function insee_period_label(array $p): string
 function insee_remote_files(PDO $pdo, ?array $resources = null): array
 {
     if ($resources === null) {
-        $json = wiki_get_json(INSEE_DATASET_API); // même téléchargement JSON que pour Wikipédia
-        $resources = $json['resources'] ?? [];
+        $json = wiki_get_json(INSEE_DATASET_API, 'data.gouv.fr'); // même téléchargement JSON que pour Wikipédia
+        $resources = is_array($json['resources'] ?? null) ? $json['resources'] : [];
     }
     $imported = [];
     foreach ($pdo->query('SELECT filename, imported_at FROM insee_deces_imports') as $r) {

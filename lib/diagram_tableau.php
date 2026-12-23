@@ -101,11 +101,11 @@ function dtab_base(PDO $pdo): array
     foreach ($pdo->query("SELECT fc.family_id, fc.child_id, f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id ORDER BY (fc.relation_to_partner1='biological') DESC, fc.id") as $r) {
         $c = (int) $r['child_id']; if (!isset($P[$c])) { continue; }
         foreach ([(int) $r['partner1_id'], (int) $r['partner2_id']] as $par) {
-            if (!$par || !isset($P[$par])) { continue; }
-            if (!in_array($c, $kids[$par] ?? [], true)) { $kids[$par][] = $c; }
-            if ($P[$par]['g'] === 'female') { $P[$c]['mo'] = $P[$c]['mo'] ?: $par; } else { $P[$c]['fa'] = $P[$c]['fa'] ?: $par; }
+            if ($par && isset($P[$par]) && !in_array($c, $kids[$par] ?? [], true)) { $kids[$par][] = $c; }
         }
     }
+    require_once __DIR__ . '/filiation.php'; // le même père et la même mère que partout
+    foreach (filiation_parents($pdo) as $c => [$fa, $mo]) { if (isset($P[$c])) { $P[$c]['fa'] = isset($P[$fa]) ? $fa : 0; $P[$c]['mo'] = isset($P[$mo]) ? $mo : 0; } }
     return $B = ['people' => $P, 'kids' => $kids, 'fams' => $fams];
 }
 

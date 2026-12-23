@@ -377,7 +377,7 @@
                     c.busy?.(T('Photo {n} sur {total}…', {n: i + 1, total: quads.length})); await tick();
                     const q = R().shrinkQuad(quads[i].c, p.val('trim') / 100), im = S.warp(big, q), turned = quads[i].rot ? S.rotate90(im, quads[i].rot / 90) : im;
                     const cv = toCanvas(turned), blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92));
-                    const title = name.replace('{title}', c.title() || T('Scan')).replace('{n}', String(i + 1)).slice(0, 200);
+                    const title = name.replace('{title}', () => c.title() || T('Scan')).replace('{n}', String(i + 1)).slice(0, 200);
                     const r = await ext.rtUploadCopy(blob, {title}); const mid = Number(r?.media_id || r?.id) || 0; if (mid) made.push(mid);
                 }
             } catch (e) { toast(e.message || String(e), 'error'); }

@@ -133,10 +133,13 @@ ok([0, 1, 2, 4].every(i => /consultation|n’ont pas pu/.test(o.guest_net[i].err
 eq(o.guest_write, [true, true], 'invité : aucune écriture');
 console.log(`  ✓ Node et serveur : ${n} vérifications`);
 
-/* ═════ 3. navigateur ═════ */
+/* ═════ 3. navigateur : la file d'attente est longue, alors chaque étape note ses échecs et la suite continue ═════ */
 (async () => {
     let pw = null; if (!process.env.PARCELLE_NODE) for (const p of ['playwright', '/opt/node22/lib/node_modules/playwright']) { try { pw = require(p); break; } catch (_) {} }
     if (!pw) { console.log('  – navigateur : sauté'); return; }
+    const fails = [], bad = m => { fails.push(m); console.log('  ✗ ' + m); };
+    const ok = (c, m) => { n++; if (!c) bad(m); }, eq = (a, b, m) => { let same = true; try { assert.deepStrictEqual(a, b); } catch (_) { same = false; } ok(same, same ? m : `${m} : reçu ${JSON.stringify(a)}, attendu ${JSON.stringify(b)}`); };
+    let ctx0 = null; const step = async (name, f) => { try { await f(); } catch (e) { bad(`${name} : ${String(e.message).split('\n').slice(0, 3).join(' ')}`); } finally { await ctx0?.close().catch(() => {}); ctx0 = null; } };
     const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
     const port = await new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
     const proc = spawn(phpPath, [...phpRuntimeArgs(phpPath), '-S', `127.0.0.1:${port}`, '-t', root, path.join(root, 'router.php')], {cwd: root, env, stdio: 'ignore'});
@@ -146,14 +149,14 @@ console.log(`  ✓ Node et serveur : ${n} vérifications`);
         for (let i = 0; i < 100; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); break; } catch (_) { await new Promise(r => setTimeout(r, 100)); } }
         browser = await pw.chromium.launch();
         const open = async (w, dark, {lang = '', line = false} = {}) => {
-            const ctx = await browser.newContext({viewport: {width: w, height: 860}}), out = [];
+            const ctx = ctx0 = await browser.newContext({viewport: {width: w, height: 860}}), out = [];
             await ctx.route(/^https:\/\//, rt => { out.push(rt.request().url()); rt.fulfill({status: 200, contentType: 'image/png', body: PNG}); });
             await ctx.addInitScript(({dark, lang, line}) => { try {
                 if (dark) { const d = JSON.parse(localStorage.getItem('genealogie-design') || '{}'); d.preset = 'dark'; localStorage.setItem('genealogie-design', JSON.stringify(d)); }
                 if (lang) localStorage.setItem('genealogie-lang', lang);
                 if (line) localStorage.setItem('genealogie-sheet-sections', JSON.stringify({cadLine: true}));
             } catch (_) {} }, {dark, lang, line});
-            const page = await ctx.newPage(); const errors = [];
+            const page = await ctx.newPage(); page.setDefaultTimeout(10000); const errors = [];
             page.on('pageerror', e => errors.push('pageerror ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text())) errors.push('console ' + m.text()); });
             page.on('dialog', d => { errors.push('dialogue du navigateur ' + d.message()); d.dismiss(); });
             await page.goto(base); await page.waitForFunction(() => window.LCNDA_APP?.setModule && window.LCNDA_EXT?.cadastreRelier && window.LCNDA_APP.state.csrf, null, {timeout: 60000});
@@ -167,9 +170,11 @@ console.log(`  ✓ Node et serveur : ${n} vérifications`);
         /** rien ne sort de la fenêtre ou de la bulle, ni de l'écran */
         const fits = async (t, sel, what) => { const r = await t.page.evaluate(sel => { const e = document.querySelector(sel), b = e.getBoundingClientRect(); return [e.scrollWidth - e.clientWidth, Math.round(b.left), Math.round(b.right), innerWidth]; }, sel); ok(r[0] <= 1 && r[1] >= 0 && r[2] <= r[3] + 1, `${what}, ${t.w} px${t.dark ? ' sombre' : ''} : tient en largeur (${r})`); };
         const PB = '#workspace .person-page [data-pblock="parcels"]';
+        /** le bloc arrive à l'écran : la fiche ne dessine les blocs éloignés qu'à ce moment (app-fiche-lazy.js) */
+        const bring = async page => { await page.locator(PB).scrollIntoViewIfNeeded(); await page.evaluate(sel => window.LCNDA_SHEET_LAZY?.show(document.querySelector(sel)), PB); await page.waitForSelector(`${PB} .cadb`); await page.waitForTimeout(500); };
 
         let first = true;
-        for (const [w, dark] of [[1280, false], [390, false], [1280, true], [390, true]]) {
+        for (const [w, dark] of [[1280, false], [390, false], [1280, true], [390, true]]) await step(`${w} px${dark ? ' sombre' : ''}`, async () => {
             const t = await open(w, dark), {page} = t;
             if (first) { ok((await t.api('set_start_person', {person_id: paul})).ok, 'Paul est la personne de départ'); await page.reload(); await page.waitForFunction(() => window.LCNDA_EXT?.cadastreRelier && window.LCNDA_APP.state.csrf && window.LCNDA_APP.state.bootstrap?.startPersonId); }
             if (dark) ok(await page.evaluate(() => document.documentElement.dataset.theme === 'dark'), 'thème sombre posé');
@@ -192,7 +197,7 @@ console.log(`  ✓ Node et serveur : ${n} vérifications`);
             eq((await t.parcels()).length, 0, 'rien n’est relié ni créé sans le clic');
             await dlg.locator('[data-cadr-ref]').press('Enter'); await page.waitForTimeout(500); eq(await dlg.count(), 1, 'Entrée cherche, elle ne ferme pas la fenêtre');
             await dlg.locator('.cadr-more summary').click(); await dlg.locator('[data-cadr-from]').fill('1887'); await fits(t, 'dialog.cadr-dlg', 'fenêtre remplie'); await t.shot('fenetre');
-            await dlg.locator('[data-cadr-put]').click(); await page.waitForSelector(PB); await page.waitForTimeout(600);
+            await dlg.locator('[data-cadr-put]').click(); await page.waitForSelector(PB); await page.waitForTimeout(600); await bring(page);
             const txt = await page.innerText(PB);
             ok(/Propriétaire de…/.test(txt) && /Section AB n° 185 · Tulle/.test(txt) && /depuis 1887/.test(txt), 'le bloc est sur la fiche ' + txt);
             ok(await page.locator(`${PB} [data-cadr-add]`).count() === 1, 'bloc rempli : « ＋ Ajouter »');
@@ -204,7 +209,7 @@ console.log(`  ✓ Node et serveur : ${n} vérifications`);
             await dlg.locator('[data-cadr-ref]').fill('AB 185'); await page.waitForSelector('.cadr-hit');
             ok(/Déjà sur sa fiche/.test(await dlg.locator('.cadr-hit').innerText()) && !(await dlg.locator('[data-cadr-put]').count()), 'déjà reliée : pas de second bouton');
             await dlg.locator('[data-cadr-map]').click(); await page.waitForSelector('.cadr-for', {timeout: 15000}); await page.waitForTimeout(1200);
-            ok(/Paul MAZAUD/.test(await page.innerText('.cadr-for')) && await page.locator('[data-cad-pick][aria-pressed="true"]').count() === 1, 'Carte : la personne est déjà choisie');
+            eq([/Paul Mazaud/i.test(await page.innerText('.cadr-for')), await page.locator('[data-cad-pick][aria-pressed="true"]').count()], [true, 1], 'Carte : la personne est déjà choisie, le clic prêt');
             const st = await page.locator('#map-stage').boundingBox();
             const clickMap = async (dx, dy) => { await page.mouse.click(st.x + st.width / 2 + dx, st.y + st.height / 2 + dy); await page.waitForSelector('.cad-pop .cad-pop-act', {state: 'attached', timeout: 10000}); };
             await clickMap(20, 15); await page.waitForSelector('.cad-pop [data-cadr-p]');
@@ -231,33 +236,33 @@ console.log(`  ✓ Node et serveur : ${n} vérifications`);
             await page.waitForSelector(PB); eq((await t.parcels()).length, 2, '« 🔗 Prendre dans ma liste » : reliée, pas recréée');
             ok(!t.errors.length, `aucune erreur (${w} px${dark ? ' sombre' : ''}) : ${t.errors.join(' | ')}`);
             for (const x of await t.parcels()) await t.api('delete_cadastre_parcel', {id: x.id});
-            await t.ctx.close(); first = false;
-        }
+            first = false;
+        });
 
         // le bloc caché : il revient avec la parcelle, « ↶ Annuler » le recache
-        let t = await open(1280, false);
+        await step('bloc caché', async () => { const t = await open(1280, false); for (const x of await t.parcels()) await t.api('delete_cadastre_parcel', {id: x.id}); // si une étape d'avant s'est arrêtée en route
         await t.page.evaluate(() => { const s = window.LCNDA_APP.personBlockSettings(0, 'human'); s.hidden = [...s.hidden, 'parcels']; window.LCNDA_APP.savePersonBlockSettings(s, 0, 'human'); });
         const hidden = () => t.page.evaluate(() => window.LCNDA_APP.personBlockSettings(0, 'human').hidden.includes('parcels'));
         await t.sheet(paul); await t.page.click('[data-fbd-add-open]'); eq(await t.page.locator('[data-fbd-pick="k:parcels"]').count(), 0, 'caché et vide : une seule carte'); await t.page.click('[data-fbd-pick="cad:parcels"]'); await t.page.waitForSelector('.cadr'); await t.page.waitForTimeout(700);
         await t.page.fill('[data-cadr-ref]', 'AB151'); await t.page.click('[data-cadr-put]'); await t.page.waitForSelector(PB); ok(!(await hidden()), 'le bloc caché est remis');
-        await t.undo(); ok(await hidden(), '« ↶ Annuler » le recache'); await t.ctx.close();
+        await t.undo(); ok(await hidden(), '« ↶ Annuler » le recache'); });
 
         // l'option : la ligne en pointillé
-        for (const [w, dark] of [[1280, false], [390, true]]) {
-            t = await open(w, dark, {line: true}); await t.sheet(paul);
+        for (const [w, dark] of [[1280, false], [390, true]]) await step(`ligne ${w} px`, async () => {
+            const t = await open(w, dark, {line: true}); await t.sheet(paul);
             await t.page.locator('.cadr-line').scrollIntoViewIfNeeded(); ok(/Aucune parcelle/.test(await t.page.innerText('.cadr-line')), 'option allumée : la ligne'); await fits(t, '.cadr-line', 'ligne'); await t.shot('ligne');
-            await t.page.click('.cadr-line [data-cadr-add]'); await t.page.waitForSelector('dialog.cadr-dlg'); ok(!t.errors.length, t.errors.join(' | ')); await t.ctx.close();
-        }
-        t = await open(1280, false); // l'interrupteur, dans les réglages des fiches
+            await t.page.click('.cadr-line [data-cadr-add]'); await t.page.waitForSelector('dialog.cadr-dlg'); ok(!t.errors.length, t.errors.join(' | '));
+        });
+        await step('l’interrupteur', async () => { const t = await open(1280, false); // l'interrupteur, dans les réglages des fiches
         await t.page.evaluate(() => window.LCNDA_SECTIONS.openSheetsPage('fsec-cfg')); await t.page.waitForSelector('[data-fsec-opt-check="cadLine"]', {state: 'attached', timeout: 20000});
-        await t.page.evaluate(() => { const c = document.querySelector('[data-fsec-opt-check="cadLine"]'); if (!c.checked) c.click(); }); ok(await t.page.evaluate(() => window.LCNDA_SECTIONS.opts().cadLine === true), 'l’option se règle et se garde'); await t.ctx.close();
+        await t.page.evaluate(() => { const c = document.querySelector('[data-fsec-opt-check="cadLine"]'); if (!c.checked) c.click(); }); ok(await t.page.evaluate(() => window.LCNDA_SECTIONS.opts().cadLine === true), 'l’option se règle et se garde'); });
 
         // anglais
-        t = await open(1280, false, {lang: 'en'}); await t.sheet(paul); await t.page.evaluate(() => window.LCNDA_EXT.cadastreRelier.openAdd({person: {id: window.LCNDA_APP.state.currentPersonId, title: 'Paul MAZAUD'}})); await t.page.waitForTimeout(900);
-        const en = await t.page.innerText('dialog.cadr-dlg'); ok(/Click on the map/.test(en) && /Take from my list/.test(en) && !/Cliquer|Rôle|Écris/.test(en), 'anglais : ' + en); await t.ctx.close();
+        await step('anglais', async () => { const t = await open(1280, false, {lang: 'en'}); await t.sheet(paul); await t.page.evaluate(() => window.LCNDA_EXT.cadastreRelier.openAdd({person: {id: window.LCNDA_APP.state.currentPersonId, title: 'Paul MAZAUD'}})); await t.page.waitForTimeout(900);
+        const en = await t.page.innerText('dialog.cadr-dlg'); ok(/Click on the map/.test(en) && /Take from my list/.test(en) && !/Cliquer|Rôle|Écris/.test(en), 'anglais : ' + en); });
 
         // consultation : aucun bouton, aucune connexion, ni vivant ni confidentiel
-        t = await open(1280, false, {line: true});
+        await step('consultation', async () => { const t = await open(1280, false, {line: true});
         const lk = (await t.api('cadastre_lookup', {mode: 'ref', insee: '19272', section: 'AB', numero: '185'}, true)).r.parcels[0];
         const at = await t.api('cadastre_attach', {person_id: antoine, parcel: {...lk, commune_name: 'Tulle'}, role: 'propriétaire'}); ok(at.ok, 'une parcelle reliée à une personne vivante');
         const pid = (at.r.result || at.r).parcel_id; ok((await t.api('cadastre_attach', {person_id: jeanne, parcel_id: pid, role: 'propriétaire'})).ok, 'et à Jeanne');
@@ -268,9 +273,9 @@ console.log(`  ✓ Node et serveur : ${n} vérifications`);
         ok(!/DURAND/.test(seen) && /LACOMBE/.test(seen), 'consultation : la personne vivante n’est pas donnée comme propriétaire');
         await t.sheet(paul); eq(await t.page.locator('.cadr-line, [data-cadr-add], [data-fbd-add-open]').count(), 0, 'consultation : ni ligne ni bouton');
         await t.sheet(jeanne); ok(await t.page.locator(PB).count() === 1 && !(await t.page.locator('[data-cadr-add]').count()), 'consultation : le bloc se lit, sans « ＋ Ajouter »');
-        t.out.length = 0; await t.page.click(`${PB} [data-cad-bopen]`); await t.page.waitForSelector('dialog[open] .cad-sheet'); await t.page.waitForTimeout(1200); eq(t.out, [], 'consultation : la fiche de la parcelle n’appelle aucun site');
+        await bring(t.page); t.out.length = 0; await t.page.locator(`${PB} .ui-row-name`).first().click(); await t.page.waitForSelector('dialog[open] .cad-sheet'); await t.page.waitForTimeout(1200); eq(t.out, [], 'consultation : la fiche de la parcelle n’appelle aucun site');
         await t.page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); window.LCNDA_APP.setModule('carte'); }); await t.page.waitForSelector('#cad-layer', {state: 'attached'}); eq(await t.page.locator('[data-cad-pick]').count(), 0, 'consultation : pas de « 📍 Parcelle ici »');
-        ok(!t.errors.length, 'consultation : aucune erreur ' + t.errors.join(' | ')); await t.api('kiosk_exit', {password: 'secret1'}); await t.ctx.close();
-        console.log(`  ✓ navigateur : ${n} vérifications en tout`);
+        ok(!t.errors.length, 'consultation : aucune erreur ' + t.errors.join(' | ')); await t.api('kiosk_exit', {password: 'secret1'}); });
+        console.log(fails.length ? `  ✗ ${fails.length} échec(s) sur ${n} vérifications` : `  ✓ navigateur : ${n} vérifications en tout`); if (fails.length) process.exitCode = 1;
     } finally { if (browser) await browser.close(); proc.kill(); }
 })().catch(e => { console.error(e); process.exitCode = 1; }).finally(() => fs.rmSync(dir, {recursive: true, force: true}));

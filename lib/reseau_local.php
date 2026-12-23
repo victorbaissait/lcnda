@@ -89,9 +89,9 @@ function lan_guest_route(string $path): bool
         return lan_refuse(403, 'Téléphone de terrain : il peut seulement déposer des photos dans 📥 À trier.', ['lan_terrain' => true]);
     }
     $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
-    $read = in_array($method, ['GET', 'HEAD'], true);
     $action = is_string($_GET['action'] ?? null) ? (string) $_GET['action'] : '';
     $lower = strtolower($path);
+    $read = $method === 'GET' || ($method === 'HEAD' && !str_ends_with($lower, '.php')); // pour api.php, tout ce qui n'est pas GET est une écriture ; HEAD ne sert qu'aux fichiers
     // 🔐 réglage conseillé : pas de mot de passe sur cette généalogie = elle ne s'ouvre pas sur un autre appareil
     if ($d['pw'] && ($lower === '/' || str_ends_with($lower, '.php') || str_starts_with($lower, '/media/'))) {
         require_once __DIR__ . '/verrou.php';

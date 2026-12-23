@@ -117,7 +117,8 @@ function ld_refs(PDO $pdo): array
         if ($journal) { continue; }
         foreach ($cols as $c) {
             $idCol = null;
-            if (preg_match('/^(.+)_type$/', $c, $m) && in_array($m[1] . '_id', $cols, true)) { $idCol = $m[1] . '_id'; }
+            if (preg_match('/^(.+)_(?:type|kind)$/', $c, $m) && in_array($m[1] . '_id', $cols, true)) { $idCol = $m[1] . '_id'; }
+            elseif ($c === 'src_kind' && in_array('src_key', $cols, true)) { $idCol = 'src_key'; } // tool_links : l'autre bout du lien
             elseif ($c === 'kind' && in_array('ref_id', $cols, true)) { $idCol = 'ref_id'; }
             if ($idCol && !isset($seen[$idCol])) { $out[] = [$t, $idCol, $c]; }
         }
@@ -326,7 +327,8 @@ function ld_merge_pair(PDO $pdo, int $from, int $to, ?array $refs = null): array
             $rid = (int) $rid;
             try {
                 $pdo->exec("UPDATE {$t} SET {$c}={$to} WHERE rowid={$rid}");
-                $changes[] = [$t, $c, $rid];
+                // (une table rangée par lieu : le n° de ligne est celui du lieu, il vient de changer avec lui)
+                $changes[] = [$t, $c, $rid === $from && !$pdo->query("SELECT 1 FROM {$t} WHERE rowid={$rid}")->fetchColumn() ? $to : $rid];
             } catch (PDOException $e) {
                 if (stripos($e->getMessage(), 'UNIQUE') === false) { throw $e; }
                 // le lieu gardé a déjà la même ligne (même année de population, même étiquette…) : celle du doublon est mise de côté

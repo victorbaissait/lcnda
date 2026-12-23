@@ -203,7 +203,7 @@ echo json_encode(['ok' => 1, 'gp' => SHARED_DATA_DIR.'/grands-packs']);`], {cwd:
         await p.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; });
         p.on('pageerror', e => errs.push(e.message));
         p.on('console', m => { if (m.type() === 'error' && /dop|donnees-ouvertes|Content Security Policy|Refused to/i.test(m.text())) errs.push(m.text()); });
-        await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP?.defaultPersonBlocks && window.LCNDA_EXT?.donneesOuvertesPlus, null, {timeout: 30000});
+        await p.goto(base, {waitUntil: 'domcontentloaded', timeout: 120000}); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP?.defaultPersonBlocks && window.LCNDA_EXT?.donneesOuvertesPlus, null, {timeout: 90000});
         const into = (fn, arg, opts = {}) => p.evaluate(async ([f, a, o]) => { await window.LCNDA_EXT.donneesOuvertesPlus.ensure(); const h = document.createElement('div'); document.body.appendChild(h);
             const n = await window.LCNDA_EXT.dop[f](h, a, {detached: true, ...o}); const r = [n, h.innerHTML, h.textContent]; h.remove(); return r; }, [fn, arg, opts]).then(r => { dopHtmlSeen.push(r[1]); return r; });
         const api = (a, q = {}, post = null) => p.evaluate(async ([a, q, b]) => { try { return await window.LCNDA_APP.api(a, q, b ? {method: 'POST', body: b} : undefined); } catch (e) { return {thrown: e.message}; } }, [a, q, post]);
@@ -309,7 +309,7 @@ echo json_encode(['ok' => 1, 'gp' => SHARED_DATA_DIR.'/grands-packs']);`], {cwd:
         await t('un invité (réseau local) / le mode consultation : aucun bouton qui part sur Internet, et le serveur refuse ; rien ne sort de l’ordinateur', async () => {
             const k = await ctx.newPage(); k.on('pageerror', e => errs.push(e.message));
             await k.addInitScript(() => { window.LCNDA_SHEET_LAZY_OFF = true; });
-            await k.goto(base); await k.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.donneesOuvertesPlus, null, {timeout: 30000});
+            await k.goto(base, {waitUntil: 'domcontentloaded', timeout: 120000}); await k.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.donneesOuvertesPlus, null, {timeout: 90000});
             await k.evaluate(() => { document.body.classList.add('is-kiosk'); window.LCNDA_GUEST = true; });
             const html = await k.evaluate(async () => { await window.LCNDA_EXT.donneesOuvertesPlus.ensure(); const h = document.createElement('div'); document.body.appendChild(h);
                 await window.LCNDA_EXT.dop.placeInto(h, {id: 1, name: 'Quimper', insee: '29232', lat: 47.996, lon: -4.1024}, {force: true, detached: true}); const a = h.innerHTML;

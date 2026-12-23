@@ -57,7 +57,7 @@ function cd_get(string $url, int $max, int $timeout = 25): array
     $refused = i18n_t('Adresse refusée : seulement une adresse publique en http ou https.'); $end = microtime(true) + $timeout;
     for ($hop = 0; $hop < 5; $hop++) {
         if (strlen($url) > 4000 || !preg_match('#^https?://[^\s<>"\'\\\\]+$#i', $url)) { throw new LcndaBadInput($refused); }
-        $resolve = cd_test_ok($url) ? '' : link_safe_resolve($url); if ($resolve === null) { throw new LcndaBadInput($refused); }
+        $resolve = cd_test_ok($url) ? '' : link_safe_resolve($url); if ($resolve === null) { throw new LcndaBadInput(link_refused_text()); }
         $body = ''; $too = false; $ch = curl_init($url);
         curl_setopt_array($ch, ($resolve !== '' ? [CURLOPT_RESOLVE => [$resolve]] : []) + [CURLOPT_RETURNTRANSFER => false, CURLOPT_FOLLOWLOCATION => false, CURLOPT_PROXY => '', CURLOPT_NOPROXY => '*',
             CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_TIMEOUT => max(1, (int) ceil($end - microtime(true))), CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS, CURLOPT_USERAGENT => CD_UA, CURLOPT_ENCODING => '',

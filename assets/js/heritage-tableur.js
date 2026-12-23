@@ -1193,7 +1193,7 @@
                 onSubmit: f => {
                     const q = f.elements.q.value; if (!q) return UI().fail(f.elements.q, i18n('Écris ce qu’il faut chercher.'));
                     const rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), f.elements.case.checked ? 'g' : 'gi'); let n = 0;
-                    this.begin('Remplacer'); (f.elements.all.checked ? this.wb.sheets : [this.S()]).forEach(sh => { for (const k in sh.cells) { const v = sh.cells[k]?.v; if (typeof v === 'string' && rx.test(v)) { rx.lastIndex = 0; const w = v.replace(rx, f.elements.to.value); if (w !== v) { n++; this.put(sh, k, {...sh.cells[k], v: w}); } } rx.lastIndex = 0; } });
+                    this.begin('Remplacer'); (f.elements.all.checked ? this.wb.sheets : [this.S()]).forEach(sh => { for (const k in sh.cells) { const v = sh.cells[k]?.v; if (typeof v === 'string' && rx.test(v)) { rx.lastIndex = 0; const w = v.replace(rx, () => f.elements.to.value); if (w !== v) { n++; this.put(sh, k, {...sh.cells[k], v: w}); } } rx.lastIndex = 0; } });
                     const t = this.commit(); this.render(); if (t) this.undoable(plural(n, 'case modifiée', 'cases modifiées'), t); else toast(i18n('Rien à remplacer.'));
                 }});
         },

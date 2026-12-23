@@ -90,13 +90,6 @@ function fs_plain(string $html): string
     return trim((string) preg_replace("/\n{3,}/", "\n\n", str_replace("\r", '', $t)));
 }
 
-function fs_fold(string $s): string
-{
-    $s = mb_strtolower(trim(preg_replace('/\s+/u', ' ', $s)));
-    $t = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s);
-    return $t !== false && $t !== '' ? $t : $s;
-}
-
 function fs_place(array $r, string $p = ''): string
 {
     return implode(', ', array_values(array_filter(array_map('trim', [(string) ($r[$p . 'place_name'] ?? ''), (string) ($r[$p . 'county'] ?? ''), (string) ($r[$p . 'country'] ?? '')]), static fn($x) => $x !== '' && mb_strtolower($x) !== 'france')));
@@ -306,28 +299,9 @@ function family_share_build(PDO $pdo, array $o): array
     if (!$rootId) { foreach ($people as $row) { if (empty($row['lv'])) { $rootId = array_search($row['i'], $num, true) ?: 0; break; } } }
 
     // noms complets des personnes cachées (sauf homonymes de personnes qui partent) : à retirer de tous les textes
-    $shownNames = [];
-    foreach ($all as $p) { if ($open((int) $p['id'])) { $shownNames[fs_fold($p['first_name'] . ' ' . $p['last_name'])] = true; $shownNames[fs_fold($p['last_name'] . ' ' . $p['first_name'])] = true; } }
-    $forbidden = [];
-    foreach ($hidden as $hid => $why) {
-        $p = $byId[$hid] ?? null; if (!$p) { continue; }
-        $first = trim((string) $p['first_name']); $last = trim((string) $p['last_name']);
-        if ($first === '' || $last === '') { continue; }
-        $one = trim(preg_split('/\s+/u', $first)[0] ?? '');
-        foreach (array_unique([$first . ' ' . $last, $last . ' ' . $first, $one . ' ' . $last, $last . ' ' . $one]) as $full) {
-            if (mb_strlen($full) >= 5 && !isset($shownNames[fs_fold($full)])) { $forbidden[] = $full; }
-        }
-    }
-    $forbidden = array_values(array_unique($forbidden));
-    usort($forbidden, static fn($a, $b) => mb_strlen($b) <=> mb_strlen($a));
-    $redact = static function (string $s) use ($forbidden, &$sum): string {
-        if ($s === '' || !$forbidden) { return $s; }
-        foreach ($forbidden as $name) {
-            $re = '/(?<![\p{L}])' . implode('[\s\-]+', array_map(static fn($w) => preg_quote($w, '/'), preg_split('/\s+/u', $name))) . '(?![\p{L}])/iu';
-            $s = (string) preg_replace_callback($re, static function () use (&$sum) { $sum['names_redacted']++; return FS_REDACTED; }, $s);
-        }
-        return $s;
-    };
+    require_once __DIR__ . '/noms_caches.php';
+    $forbidden = noms_caches($pdo, $hidden, array_filter($num, $open, ARRAY_FILTER_USE_KEY));
+    $redact = static function (string $s) use ($forbidden, &$sum): string { return noms_retirer($s, $forbidden, FS_REDACTED, $sum['names_redacted']); };
     $walk = static function ($v) use (&$walk, $redact) { if (is_string($v)) { return $redact($v); } if (is_array($v)) { foreach ($v as $k => $x) { $v[$k] = $walk($x); } } return $v; };
     $people = array_map(static function ($row) use ($walk) { $keep = ['f' => $row['f'], 'l' => $row['l'] ?? '']; $row = $walk($row); return array_merge($row, $keep); }, $people); // le nom de la fiche elle-même ne bouge pas
     $fams = $walk($fams); $media = $walk($media);
@@ -344,12 +318,9 @@ function family_share_build(PDO $pdo, array $o): array
 /** Dernière vérification : rien de caché dans le paquet ; sinon une erreur et rien n'est envoyé. */
 function family_share_check(array $pkg): void
 {
-    $json = json_encode($pkg['data'], JSON_UNESCAPED_UNICODE);
-    $fold = fs_fold((string) $json);
-    foreach ($pkg['forbidden'] as $name) {
-        if (preg_match('/(?<![\p{L}])' . implode('[\s\-]+', array_map(static fn($w) => preg_quote(fs_fold($w), '/'), preg_split('/\s+/u', $name))) . '(?![\p{L}])/iu', $fold)) {
-            throw new RuntimeException('Contrôle : le nom d’une personne cachée restait dans la copie. Rien n’a été fabriqué.');
-        }
+    require_once __DIR__ . '/noms_caches.php';
+    if (noms_trouver((string) json_encode($pkg['data'], JSON_UNESCAPED_UNICODE), $pkg['forbidden']) !== null) {
+        throw new RuntimeException('Contrôle : le nom d’une personne cachée restait dans la copie. Rien n’a été fabriqué.');
     }
     foreach ($pkg['data']['people'] as $p) {
         if (!empty($p['lv']) && (isset($p['b']) || isset($p['d']) || isset($p['ev']) || isset($p['md']) || isset($p['no']) || isset($p['ph']) || ($p['l'] ?? '') !== '')) {

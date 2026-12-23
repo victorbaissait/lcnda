@@ -69,6 +69,7 @@ const TERRAIN_FILES = ['terrain.js', 'terrain.css', 'i18n.js'];
 const TERRAIN_MAX_BODY = 101 * 1024 * 1024;   // une photo (100 Mo au plus, réglage) et ses champs ; PHP vérifie la taille réglée
 const TERRAIN_SMALL_BODY = 16 * 1024;         // les autres écritures (mot de passe, ↶ Annuler)
 const TERRAIN_RATE = { n: 60, ms: 10000 };    // 60 demandes en 10 s par téléphone, au plus (inondation : 429)
+const BODY_MS = 10000;                        // une demande d'accès (2 Ko au plus) arrive en entier en 10 s
 const PAIR_RATE = { n: 90, ms: 60000 };       // un appareil inconnu : 90 demandes d'accès ou questions « où en est ma demande ? » par minute et par adresse
 
 /** Réglages (Réglages → Données → 🖧 Plusieurs ordinateurs) : la première valeur est la conseillée, réglée au départ. */
@@ -138,7 +139,11 @@ function sameNetwork(peer, local) {
     if (ga && gb) return ga.slice(0, 4).every((x, i) => x === gb[i]);
     return false;
 }
-/** L'adresse privée à écouter : la première IPv4 privée d'une interface active (sinon une IPv6 fd00::/8). null s'il n'y en a pas. */
+/** Une carte réseau « inventée » par un logiciel (machine virtuelle, conteneur, VPN) : les appareils de la maison ne la joignent pas. */
+const isVirtualCard = (name, mac) => /^(docker|br-|veth|virbr|vmnet|vboxnet|utun|tun|tap|wg|ppp|zt|bridge)|vethernet|virtualbox|vmware|hyper-v|\bwsl\b|tailscale|zerotier|hamachi|\bvpn\b|wireguard/i.test(name)
+    || /^(0a:00:27|00:50:56|00:15:5d|02:42)/i.test(String(mac || ''));
+/** L'adresse privée à écouter : la première IPv4 privée d'une interface active (sinon une IPv6 fd00::/8) ; une carte de machine
+ *  virtuelle ou de VPN seulement s'il n'y a rien d'autre. null s'il n'y en a pas. */
 function pickLanAddress(ifaces) {
     const list = [];
     for (const [name, arr] of Object.entries(ifaces || {})) {
@@ -148,10 +153,11 @@ function pickLanAddress(ifaces) {
             if (!isPrivateAddress(ip)) continue;
             const family = net.isIPv4(ip) ? 4 : 6;
             const prefix = Number(String(a.cidr || '').split('/')[1]) || (family === 4 ? 24 : 64);
-            list.push({ ip, family, prefix, iface: name, linkLocal: family === 6 && ip.startsWith('fe80') });
+            list.push({ ip, family, prefix, iface: name, linkLocal: family === 6 && ip.startsWith('fe80'), virtual: isVirtualCard(name, a.mac) });
         }
     }
-    return list.find((a) => a.family === 4) || list.find((a) => !a.linkLocal) || null; // fe80:: seul : non (il faudrait un nom d'interface dans l'adresse)
+    const best = (l) => l.find((a) => a.family === 4) || l.find((a) => !a.linkLocal) || null;
+    return best(list.filter((a) => !a.virtual)) || best(list); // fe80:: seul : non (il faudrait un nom d'interface dans l'adresse)
 }
 
 /* ═════════ Petits outils ═════════ */
@@ -168,7 +174,7 @@ function writeJson(file, data) {
 }
 /** Un nom d'appareil donné par l'appareil lui-même : il peut être faux (on compare le code), jamais de caractère de contrôle. */
 function cleanName(s) {
-    const v = String(s || '').normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g, ' ').replace(/\s+/g, ' ').trim();
+    const v = String(s || '').toWellFormed().normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g, ' ').replace(/\s+/g, ' ').trim();
     return [...v].slice(0, 40).join('');
 }
 function parseCookies(header) {
@@ -264,7 +270,7 @@ class LanGate extends EventEmitter {
                 const s = this.seen.get(d.id);
                 const last = Math.max(Number(d.lastSeen) || 0, s ? s.at : 0);
                 return { id: d.id, name: d.name, created: d.created, lastSeen: last, lastIp: (s && s.ip) || d.lastIp || '', connected: !!(this.isOn && s && t - s.at < SEEN_MS),
-                    duration: d.duration || 'toujours', expires: d.expires || 0, rights: d.kind === 'terrain' ? 'depot' : 'lecture', kind: d.kind === 'terrain' ? 'terrain' : 'lecture', stale: stale && last > 0 ? t - last > STALE_DAYS * 86400e3 : stale && t - (Number(d.created) || t) > STALE_DAYS * 86400e3 };
+                    duration: d.duration || 'toujours', expires: d.expires || 0, rights: d.kind === 'terrain' ? 'depot' : 'lecture', kind: KINDS.includes(d.kind) ? d.kind : 'lecture', stale: stale && last > 0 ? t - last > STALE_DAYS * 86400e3 : stale && t - (Number(d.created) || t) > STALE_DAYS * 86400e3 };
             }),
             connected: this.connectedCount(),
             pauseUntil: this.fails.pauseUntil > t ? this.fails.pauseUntil : 0, pauseReason: this.fails.pauseUntil > t ? this.fails.reason : '',
@@ -282,11 +288,16 @@ class LanGate extends EventEmitter {
 
     /* ─── ouvrir, fermer ─── */
 
-    /** @param {{passwordOk?: boolean}} [o] passwordOk : la généalogie ouverte a un mot de passe (vérifié par main.js auprès de PHP) */
+    /** @param {{passwordOk?: boolean|Promise<boolean>}} [o] passwordOk : la généalogie ouverte a un mot de passe (vérifié par main.js auprès de PHP) */
     async open(o = {}) {
         if (this.isOn) return { ok: true, url: this.url };
+        if (!this._opening) this._opening = this._open(o).finally(() => { this._opening = null; }); // une seule à la fois : un double clic attend la même
+        return this._opening;
+    }
+    async _open(o) {
         this.lastError = ''; this.closedReason = '';
-        if (this.state.settings.password === 'obligatoire' && o.passwordOk === false) return { ok: false, error: 'nopw' };
+        const passwordOk = await o.passwordOk;
+        if (this.state.settings.password === 'obligatoire' && passwordOk === false) return { ok: false, error: 'nopw' };
         let address, bind;
         if (this.test) { address = { ip: normalizeIp(this.test.address.ip), prefix: this.test.address.prefix || 24, family: net.isIPv4(normalizeIp(this.test.address.ip)) ? 4 : 6 }; bind = this.test.bind || '127.0.0.1'; }
         else { address = pickLanAddress(this.interfaces()); bind = address && address.ip; }
@@ -320,6 +331,7 @@ class LanGate extends EventEmitter {
 
     /** @param {string} reason 'main' (⏻ Tout couper) | 'quit' | 'veille' | 'reseau' | … ; keepWasOpen : la fermeture n'est pas un choix (veille, fermeture) */
     async close(reason = 'main', { keepWasOpen = false } = {}) {
+        if (this._opening) await this._opening.catch(() => {}); // coupée pendant qu'elle s'ouvre : elle ne reste pas ouverte
         clearInterval(this._timer); this._timer = null;
         const server = this.httpd;
         this.httpd = null;
@@ -487,7 +499,7 @@ class LanGate extends EventEmitter {
         // une écriture vient de cette même adresse (une page d'un autre site ne peut pas écrire ici)
         const origin = req.headers.origin;
         if (!['GET', 'HEAD'].includes(method) && origin !== undefined && origin !== this.url) { this._send(res, 403, { error: 'origin' }); return; }
-        if (u.pathname.startsWith('/__lan/')) { this._pairing(req, res, u, method, peer); return; }
+        if (u.pathname.startsWith('/__lan/')) { this._pairing(req, res, u, method, peer).catch(() => { if (res.headersSent) res.destroy(); else this._send(res, 400, { error: 'body' }); }); return; }
         const dev = this._deviceFor(req);
         if (!dev) {
             if (method === 'GET' && (u.pathname === '/' || u.pathname === '/index.php')) { this._pairingPage(req, res); return; }
@@ -618,7 +630,7 @@ class LanGate extends EventEmitter {
         const headers = {};
         for (const [k, v] of Object.entries(req.headers)) {
             const key = k.toLowerCase();
-            if (key.startsWith('x-carnet') || ['host', 'origin', 'referer', 'cookie', 'connection', 'proxy-connection', 'keep-alive', 'upgrade', 'forwarded', 'x-forwarded-for', 'x-forwarded-host', 'x-real-ip', 'authorization'].includes(key)) continue;
+            if (key.startsWith('x-carnet') || /[^a-z0-9-]/.test(key) || ['host', 'origin', 'referer', 'cookie', 'connection', 'proxy-connection', 'keep-alive', 'upgrade', 'forwarded', 'x-forwarded-for', 'x-forwarded-host', 'x-real-ip', 'authorization'].includes(key)) continue;
             headers[key] = v;
         }
         const local = `127.0.0.1:${target.port}`;
@@ -662,9 +674,11 @@ class LanGate extends EventEmitter {
     _readBody(req, max = 2048) {
         return new Promise((resolve) => {
             let n = 0; const chunks = [];
-            req.on('data', (c) => { n += c.length; if (n > max) { req.destroy(); resolve(null); } else chunks.push(c); });
-            req.on('end', () => { try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch { resolve(null); } });
-            req.on('error', () => resolve(null));
+            const done = (v) => { clearTimeout(late); resolve(v); };
+            const late = setTimeout(() => { req.destroy(); done(null); }, BODY_MS); // un envoi jamais fini ne garde pas une des places de la porte
+            req.on('data', (c) => { n += c.length; if (n > max) { req.destroy(); done(null); } else chunks.push(c); });
+            req.on('end', () => { try { done(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch { done(null); } });
+            req.on('error', () => done(null));
         });
     }
 

@@ -473,6 +473,7 @@
             let undone = false;
             (A().undoToast || toast)(i18n('✓ Acte ajouté : {what}', {what: parts.join(', ')}), {undo: async () => { if (undone) return {already: true}; await post('act_import_undo', {token: res.undo}); undone = true; ctx.onUndone?.(); }});
             if (res.skipped?.length) toast(i18n('Déjà d’autres parents, lien non fait : {names}', {names: res.skipped.join(', ')}));
+            if (res.loops?.length) toast(res.loops.join(' '), 'error');
         }
         return dlg;
     }

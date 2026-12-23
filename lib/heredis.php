@@ -82,6 +82,7 @@ function heredis_import_into_db(PDO $pdo, string $path, bool $trusted = true): a
     try {
         $src = new PDO('sqlite:file:' . rawurlencode($dbFile) . '?mode=ro&immutable=1', null, null,
             [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+        $src->setAttribute(PDO::ATTR_STATEMENT_CLASS, [ImportSourceStatement::class, []]); // textes relus en UTF-8 (lib/imports.php)
         $tables = $src->query("SELECT name FROM sqlite_master WHERE type='table'")->fetchAll(PDO::FETCH_COLUMN);
     } catch (Throwable) {
         throw new RuntimeException('Ce fichier n’est pas un fichier Hérédis lisible (Hérédis 2019 ou plus récent).');
@@ -96,7 +97,7 @@ function heredis_import_into_db(PDO $pdo, string $path, bool $trusted = true): a
     $txt = static fn($v): string => trim((string) ($v ?? ''));
 
     $stats = ['format' => 'heredis', 'persons' => 0, 'families' => 0, 'events' => 0, 'notes' => 0, 'sources' => 0,
-        'citations' => 0, 'media' => 0, 'media_missing' => 0, 'tasks' => 0, 'labels' => 0, 'witnesses' => 0];
+        'citations' => 0, 'media' => 0, 'media_missing' => 0, 'tasks' => 0, 'labels' => 0, 'witnesses' => 0, 'loops_skipped' => 0];
 
     // Notes : texte simple (sinon RTF converti)
     $notes = [];
@@ -119,7 +120,8 @@ function heredis_import_into_db(PDO $pdo, string $path, bool $trusted = true): a
     $subdivisions = [];
     if ($has('Subdivisions')) { foreach ($rows('SELECT * FROM Subdivisions') as $s) { $subdivisions[(int) $s['CodeID']] = $s; } }
     $placeIds = [];
-    $coord = static fn($v): ?float => ($v === null || abs((float) $v) > 1000) ? null : (float) $v;
+    // (Hérédis écrit 2 000 000 quand il ne sait pas) ; une latitude ou une longitude impossible n'est pas gardée
+    $coord = static fn($v, float $max): ?float => ($v === null || abs((float) $v) > $max) ? null : (float) $v;
     $findPlace = $pdo->prepare("SELECT id FROM places WHERE name=? COLLATE NOCASE AND coalesce(county,'')=? AND coalesce(state,'')=? AND coalesce(country,'')=? AND coalesce(subdivision,'')=? LIMIT 1");
     $insertPlace = $pdo->prepare('INSERT INTO places(name,county,state,country,subdivision,latitude,longitude,description) VALUES(?,?,?,?,?,?,?,?)');
     $placeId = static function (?int $lieu, ?int $sub) use (&$placeIds, $places, $subdivisions, $coord, $findPlace, $insertPlace, $pdo, $txt, $note): ?int {
@@ -133,8 +135,9 @@ function heredis_import_into_db(PDO $pdo, string $path, bool $trusted = true): a
         $findPlace->execute($parts);
         $id = $findPlace->fetchColumn();
         if (!$id) {
-            $lat = $s && $coord($s['Latitude']) !== null ? $coord($s['Latitude']) : $coord($l['Latitude']);
-            $lon = $s && $coord($s['Longitude']) !== null ? $coord($s['Longitude']) : $coord($l['Longitude']);
+            [$lat, $lon] = $s ? [$coord($s['Latitude'], 90), $coord($s['Longitude'], 180)] : [null, null];
+            if ($lat === null || $lon === null) { [$lat, $lon] = [$coord($l['Latitude'], 90), $coord($l['Longitude'], 180)]; }
+            if ($lat === null || $lon === null) { $lat = $lon = null; }
             $insertPlace->execute([...$parts, $lat, $lon, $note($l['XrefNote'] ?? null)]);
             $id = (int) $pdo->lastInsertId();
         }
@@ -181,11 +184,14 @@ function heredis_import_into_db(PDO $pdo, string $path, bool $trusted = true): a
     }
 
     // Unions et enfants
-    $familyMap = [];
+    $familyMap = []; $partners = [];
     $insertFamily = $pdo->prepare('INSERT INTO families(partner1_id,partner2_id) VALUES(?,?)');
     foreach ($rows('SELECT * FROM Unions ORDER BY CodeID') as $u) {
-        $insertFamily->execute([$personMap[(int) $u['XrefEpoux']] ?? null, $personMap[(int) $u['XrefEpouse']] ?? null]);
+        $a = $personMap[(int) $u['XrefEpoux']] ?? null; $b = $personMap[(int) $u['XrefEpouse']] ?? null;
+        if ($a !== null && $a === $b) { $b = null; $stats['loops_skipped']++; } // (même règle que le GEDCOM : gardé une seule fois)
+        $insertFamily->execute([$a, $b]);
         $fid = (int) $pdo->lastInsertId();
+        $partners[$fid] = [$a, $b];
         $familyMap[(int) $u['CodeID']] = $fid;
         $stats['families']++;
         $addNote('family', $fid, $note($u['XrefNote']));
@@ -194,7 +200,7 @@ function heredis_import_into_db(PDO $pdo, string $path, bool $trusted = true): a
     if ($has('OrdreEnfants')) { foreach ($rows('SELECT XrefIndividu, Ordre FROM OrdreEnfants') as $o) { $order[(int) $o['XrefIndividu']] = (float) $o['Ordre']; } }
     $relation = static fn($v): string => match ((int) $v) { 1 => 'adopted', default => 'biological' };
     $insertChild = $pdo->prepare('INSERT INTO family_children(family_id,child_id,relation_to_partner1,relation_to_partner2,position) VALUES(?,?,?,?,?)');
-    $linked = [];
+    $linked = []; $guard = import_loop_guard();
     $parentLinks = $has('LiensIndividuParents') ? $rows('SELECT * FROM LiensIndividuParents') : [];
     $withLink = array_fill_keys(array_map(static fn($l) => (int) $l['XrefIndividu'], $parentLinks), true); // (pas de recherche par personne : trop lent sur 50 000 fiches)
     foreach ($individus as $i) {   // anciennes bases : seul Individus.XrefUnionParents est rempli
@@ -207,6 +213,7 @@ function heredis_import_into_db(PDO $pdo, string $path, bool $trusted = true): a
         $cid = $personMap[(int) $l['XrefIndividu']] ?? null;
         if (!$fid || !$cid || isset($linked[$fid . ':' . $cid])) { continue; }
         $linked[$fid . ':' . $cid] = true;
+        if (!$guard($cid, ...$partners[$fid])) { $stats['loops_skipped']++; continue; } // quelqu'un serait son propre ancêtre
         $insertChild->execute([$fid, $cid, $relation($l['TypePere']), $relation($l['TypeMere']), $order[(int) $l['XrefIndividu']] ?? 0]);
     }
 

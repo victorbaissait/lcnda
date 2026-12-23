@@ -1065,7 +1065,7 @@ function sync_apply(PDO $pdo, array $data): never
     if (!is_array($package) || !is_array($package['changes'] ?? null)) { json_response(['error' => 'Paquet illisible : recharge-le.'], 422); }
     $backupDir = DATA_DIR . '/backups';
     if (!is_dir($backupDir)) { @mkdir($backupDir, 0775, true); }
-    $pdo->exec('VACUUM main INTO ' . $pdo->quote($backupDir . '/genealogie-backup-' . date('Ymd-His') . '-' . bin2hex(random_bytes(2)) . '-avant-fusion-paquet.db'));
+    db_copy_to($pdo, $backupDir . '/genealogie-backup-' . date('Ymd-His') . '-' . bin2hex(random_bytes(2)) . '-avant-fusion-paquet.db');
     $pdo->beginTransaction();
     try {
         $res = sync_apply_core($pdo, $package['changes'], is_array($data['accepted'] ?? null) ? $data['accepted'] : []);

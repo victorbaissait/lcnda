@@ -194,7 +194,7 @@ echo 'ok';`], { cwd: root, encoding: 'utf8', env });
             const s = await session();
             const before = print();
             const guest = await sweep({ ...s.headers, 'x-carnet-gate': GATE, 'x-carnet-device': '0123456789abcdef' }, s.csrf);
-            const okGuest = new Set(['glock_unlock', 'glock_lock_now', 'glock_touch', 'save_settings']); // sa séance, ses réglages d'affichage (rien d'écrit)
+            const okGuest = new Set(['glock_unlock', 'glock_lock_now', 'glock_touch', 'save_settings', 'website_present_remote']); // sa séance, ses réglages d'affichage, la télécommande de la présentation du site (LAN_GUEST_WRITES : un code à 6 chiffres) : rien d'écrit dans la base (vérifié plus bas)
             const passed = Object.entries(guest.byStatus).filter(([k]) => k !== '423').flatMap(([, v]) => v).filter(a => !okGuest.has(a));
             assert.deepEqual(passed, [], 'actions non refusées pour un invité');
             assert.equal(guest.upload, 423);

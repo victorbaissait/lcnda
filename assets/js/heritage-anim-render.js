@@ -329,7 +329,8 @@
         } catch (_) { spec = dgOf(scene); }
         st.spec = spec;
         st.params = animParamsOf(spec);
-        const TI = P?.timeInfo?.(spec);
+        // une scène qui le construit (points ◆ « Avancée ») ne fait pas défiler les années en plus (heritage-diagram-anime-construit.js) ; un film d'avant, sans ces points, lit ses années comme avant
+        const TI = scene.params?.avance?.length && ext.animeConstruit?.mode?.(spec) === 'build' ? null : P?.timeInfo?.(spec);
         st.time = TI && TI.years?.length > 1 ? TI : null;
         if (st.time) { scene._from = st.time.from; scene._to = st.time.to; }
         st.rasters = new Map();

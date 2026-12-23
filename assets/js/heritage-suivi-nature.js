@@ -83,7 +83,8 @@
     const decOf = step => Math.max(0, Math.min(6, Math.round(-Math.log10(step))));
     /** flouter une coordonnée : arrondie à la grille (0,1° ≈ 11 km) */
     const blurCoord = (v, step) => (step > 0 ? Number((Math.round(Number(v) / step) * step).toFixed(decOf(step))) : Number(v));
-    const csvCell = v => { const s = String(v ?? ''); return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    /** une cellule : pas de formule glissée dans un tableur (= + - @ au début, sauf un vrai nombre : même règle que A().csvSafe, app.js) */
+    const csvCell = (v, sep = ',') => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s) && !/^[-+]?\d+(?:[.,]\d+)?(?:[eE][-+]?\d+)?$/.test(s)) s = "'" + s; return /["\r\n]/.test(s) || s.includes(sep) ? `"${s.replace(/"/g, '""')}"` : s; };
     /**
      * toDarwinCore(records, {blur = 0.1, recordedBy = false}) → texte CSV (virgules, UTF-8).
      * record : {id, iso, time, sci, vern, count, lat, lon, locality, by, country}
@@ -142,7 +143,7 @@
         const head = ['Date', 'Mouvement', 'Animal', 'Espèce', 'Identification', 'Nombre', 'Provenance ou destination', 'Note'];
         const body = rows.map(r => [r.iso, (REG_KINDS[r.kind] || r.kind).replace(/^\S+\s/, ''), nameOf(r.pet_id) || '', speciesOf(r.species) || '', r.ident || '', r.count || 1,
             r.party_private || r.auto ? (r.party || r.party_masked ? '(privé)' : '') : (r.party || ''), r.auto ? 'd’après la fiche' : (r.note || '')]);
-        return '\ufeff' + [head, ...body].map(l => l.map(v => { const s = String(v ?? ''); return /[";\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(';')).join('\r\n') + '\r\n';
+        return '\ufeff' + [head, ...body].map(l => l.map(v => csvCell(v, ';')).join(';')).join('\r\n') + '\r\n';
     }
     /** la page officielle qui convient (service-public.gouv.fr), selon l'espèce ; null s'il n'y en a pas */
     function officialLink(species) {
@@ -152,7 +153,7 @@
     }
     /* ── 🐠 les mesures ── */
     function measureSeries(measures, siteId) {
-        const by = {};
+        const by = Object.create(null);
         (measures || []).filter(m => m.site_id === siteId && Number.isFinite(m.value)).forEach(m => { const k = m.param.trim(); (by[k] = by[k] || {param: k, unit: m.unit, pts: []}).pts.push({iso: m.iso, v: m.value}); });
         return Object.values(by).map(s => ({...s, pts: s.pts.sort((a, b) => a.iso.localeCompare(b.iso)), last: s.pts[s.pts.length - 1]}));
     }

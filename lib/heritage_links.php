@@ -495,7 +495,7 @@ function ask_question(PDO $pdo, string $question, int $personId = 0, string $pla
     // (lib/question_i18n.php), lue par le même moteur ; « J'ai compris » le dit, et cite les mots de la personne
     if (mb_strlen($question) > 300) { $question = mb_substr($question, 0, 300); }
     $tr = function_exists('question_to_french') ? question_to_french($pdo, $question, function_exists('i18n_lang') ? i18n_lang() : 'fr') : ['lang' => 'fr', 'map' => []];
-    // rien de compris, l'app dans une autre langue : des exemples dans cette langue (on peut poser la question en 8 langues)
+    // rien de compris, l'app dans une autre langue : des exemples dans cette langue (on peut poser la question en 18 langues)
     $notUnderstood = static function (RuntimeException $e): RuntimeException {
         if (!function_exists('qi_fr') || qi_fr() || !str_starts_with($e->getMessage(), 'Je n’ai pas compris la question.')) { return $e; }
         return new RuntimeException(i18n_t('Je n’ai pas compris la question. Exemples : « {a} », « {b} », « {c} ».', ['a' => i18n_t('Quels ancêtres étaient boulangers à Lille avant 1850 ?'), 'b' => i18n_t('Qui est né le même jour que moi ?'), 'c' => i18n_t('Les Dupont mariés dans le Nord au XVIIIe siècle')]));
@@ -505,7 +505,7 @@ function ask_question(PDO $pdo, string $question, int $personId = 0, string $pla
     try { $r = ask_question_fr($pdo, $tr['text'], $personId, $placeKey); }
     catch (RuntimeException $e) { throw $notUnderstood($e); }
     finally { $GLOBALS['QP_NO_TYPO'] = $prev; if ($prev === null) { unset($GLOBALS['QP_NO_TYPO']); } qi_current_map([]); }
-    $chip = i18n_t('question lue en {lang}', ['lang' => i18n_t(QI_LANG_NAMES[$tr['lang']] ?? $tr['lang'])]);
+    $chip = i18n_t('question lue en {lang}', ['lang' => implode(' / ', array_map(static fn($l) => i18n_t(qi_lang_name($l)), $tr['langs'] ?? [$tr['lang']]))]);
     $r['understood'] = array_merge([$chip], $r['understood'] ?? []);
     if (!empty($r['ignored'])) {
         $back = array_map(static fn($x) => is_string($x) ? qi_back($x, $tr['map']) : $x, $r['ignored']);

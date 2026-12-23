@@ -217,6 +217,7 @@ function cv_get(PDO $pdo, array $q): array
         $r = cv_row($pdo, safe_int($q['id'] ?? 0));
         if (!$r || (string) $r['spot'] === '') { return ['spot' => null]; }
         $p = cv_unseal('spot:' . $r['carnet'], (string) $r['spot']); $d = $p !== null ? json_decode($p, true) : null;
+        if ($p === null) { throw new RuntimeException(i18n_t('Cette position a été chiffrée sur un autre ordinateur : elle ne se lit que là-bas.')); }
         return ['spot' => is_array($d) && isset($d['lat'], $d['lon']) ? ['lat' => (float) $d['lat'], 'lon' => (float) $d['lon']] : null];
     }
     $c = cv_carnet($q['carnet'] ?? '');
@@ -394,12 +395,20 @@ function cv_write(PDO $pdo, array $p): array
     };
 }
 
-/** enregistrer une fiche, une entrée ou un rappel ; rend {id, prev} (prev : l'état d'avant, pour « ↶ Annuler ») */
+/** 🔒 une ligne chiffrée avec la clé d'un autre ordinateur n'est jamais réécrite ici : l'écran la montre vide, l'enregistrer effacerait son contenu */
+function cv_readable(array $r): void
+{
+    if ((string) $r['sealed'] !== '' && cv_unseal((string) $r['carnet'], (string) $r['sealed']) === null) { throw new RuntimeException(i18n_t('Cette ligne a été chiffrée sur un autre ordinateur : elle ne se lit et ne se modifie que là-bas. Rien n’est changé.')); }
+}
+
+/** enregistrer une fiche, une entrée ou un rappel ; rend {id, prev} (prev : l'état d'avant, pour « ↶ Annuler » ; une position secrète
+ *  changée y est telle qu'elle est gardée, chiffrée : spot_was) */
 function cv_save(PDO $pdo, array $p): array
 {
     $id = safe_int($p['id'] ?? 0);
     $old = $id ? cv_row($pdo, $id) : null;
     if ($id && !$old) { throw new RuntimeException('Cette ligne n’existe plus.'); }
+    if ($old) { cv_readable($old); }
     $c = $old ? (string) $old['carnet'] : cv_carnet($p['carnet'] ?? '');
     $kind = $old ? (string) $old['kind'] : (string) ($p['kind'] ?? 'rec');
     if (!in_array($kind, CV_KINDS, true)) { throw new RuntimeException('Sorte de ligne impossible.'); }
@@ -422,6 +431,8 @@ function cv_save(PDO $pdo, array $p): array
             if ($c !== 'peche') { throw new RuntimeException('Seuls les coins de pêche et de cueillette ont une position secrète.'); }
             $spot = cv_seal('spot:' . $c, json_encode(['lat' => round((float) $sp['lat'], 6), 'lon' => round((float) $sp['lon'], 6)]));
         } else { throw new RuntimeException('Position impossible : une latitude et une longitude.'); }
+    } elseif ($old && $c === 'peche' && is_string($p['spot_was'] ?? null) && ($p['spot_was'] === '' || cv_unseal('spot:' . $c, $p['spot_was']) !== null)) {
+        $spot = $p['spot_was']; // ↶ Annuler : la position d'avant, remise telle quelle
     }
     $conf = cv_conf($c);
     $sealed = ''; $tStore = $title; $dStore = cv_json($data);
@@ -434,7 +445,7 @@ function cv_save(PDO $pdo, array $p): array
         $pdo->prepare('INSERT INTO cv_items(carnet, kind, parent_id, d_iso, title, data_json, sealed, spot, uuid) VALUES(?,?,?,?,?,?,?,?,?)')->execute([$c, $kind, $parent, $date, $tStore, $dStore, $sealed, $spot, $uuid]);
         $id = (int) $pdo->lastInsertId();
     }
-    return ['id' => $id, 'prev' => $prev ? ['date' => $prev['date'], 'title' => $prev['title'], 'data' => $prev['data']] : null];
+    return ['id' => $id, 'prev' => $prev ? ['date' => $prev['date'], 'title' => $prev['title'], 'data' => $prev['data']] + ($spot !== (string) $old['spot'] ? ['spot_was' => (string) $old['spot']] : []) : null];
 }
 
 /** retirer une ligne (et tout ce qui lui est rattaché) : « deleted=1 » ; ↶ op restore */
@@ -472,6 +483,7 @@ function cv_add_months(string $iso, int $n): string
 function cv_done(PDO $pdo, int $id, bool $done): array
 {
     $r = cv_row($pdo, $id); if (!$r || $r['kind'] !== 'rem') { throw new RuntimeException('Ce rappel n’existe plus.'); }
+    cv_readable($r);
     $o = cv_out($r); $d = (array) $o['data']; $prev = ['date' => $o['date'], 'title' => $o['title'], 'data' => $o['data']];
     $months = max(0, min(240, (int) ($d['every_months'] ?? 0))); $days = max(0, min(3650, (int) ($d['every_days'] ?? 0)));
     $date = $o['date'];

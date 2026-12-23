@@ -1147,7 +1147,7 @@ function old_map_transform(array $points): ?array
 
 function old_maps_data(PDO $pdo): array
 {
-    $rows = $pdo->query('SELECT o.*, m.filename, m.title AS media_title FROM old_maps o LEFT JOIN media m ON m.id=o.media_id ORDER BY o.title COLLATE NOCASE, o.id')->fetchAll();
+    $rows = $pdo->query('SELECT o.*, m.filename, m.thumbnail, m.title AS media_title FROM old_maps o LEFT JOIN media m ON m.id=o.media_id ORDER BY o.title COLLATE NOCASE, o.id')->fetchAll();
     foreach ($rows as &$r) {
         $r['control_points'] = h_json_list($r['control_points']);
         $r['markers'] = h_json_list($r['markers']);
@@ -1758,6 +1758,7 @@ function offsite_last_file(string $dir): ?array
     $best = null;
     foreach (glob($dir . '/genealogie-*.db') ?: [] as $f) {
         $t = @filemtime($f);
+        if ((int) @filesize($f) === 0) { continue; } // copie ratée (clé pleine) d'une ancienne version : ce n'est pas une copie
         if ($t && (!$best || $t > $best['mtime'])) { $best = ['name' => basename($f), 'mtime' => $t, 'size' => (int) @filesize($f)]; }
     }
     foreach (glob($dir . '/*.lcnda*') ?: [] as $f) {
@@ -1835,6 +1836,7 @@ function save_offsite_settings(PDO $pdo, array $data): array
 function offsite_copy_now(PDO $pdo, array $data): never
 {
     @set_time_limit(0);
+    require_once __DIR__ . '/sauvegarde_auto.php';
     $s = offsite_settings($pdo);
     $only = offsite_expand(safe_text($data['dir'] ?? ''));
     $withMedia = !empty($data['with_media']);
@@ -1851,21 +1853,20 @@ function offsite_copy_now(PDO $pdo, array $data): never
             // deux généalogies sauvegardées sur la même clé ne s'effacent pas l'une l'autre
             if (defined('GENEALOGY_ID') && GENEALOGY_ID !== '') { $dir .= '/genealogie-' . GENEALOGY_ID; if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) { throw new RuntimeException('impossible de créer le sous-dossier de cette généalogie'); } }
             $name = 'genealogie-backup-' . date('Ymd-His') . '-' . bin2hex(random_bytes(2)) . '-hors-ordinateur.db';
-            $pdo->exec('VACUUM main INTO ' . $pdo->quote($dir . '/' . $name));
+            // écrite à côté, vérifiée, puis nommée : une copie coupée (clé pleine, débranchée) ne passe jamais pour une bonne copie
+            $part = $dir . '/.' . $name . '.part';
+            sa_clean_parts($dir);
+            sa_vacuum_into($pdo, $part);
+            $check = sa_verify($part);
+            if (!$check['ok'] || !@rename($part, $dir . '/' . $name)) { @unlink($part); throw new RuntimeException('copie illisible (' . $check['integrity'] . ') : disque ou clé à vérifier'); }
             // On garde les 5 dernières copies de ce dossier
             $files = glob($dir . '/genealogie-backup-*-hors-ordinateur.db') ?: [];
             usort($files, static fn($a, $b) => filemtime($b) <=> filemtime($a));
             foreach (array_slice($files, 5) as $old) { @unlink($old); }
-            $copied = 0;
-            if ($withMedia && is_dir(MEDIA_DIR)) {
-                $target = $dir . '/media';
-                if (!is_dir($target)) { @mkdir($target, 0775, true); }
-                foreach (scandir(MEDIA_DIR) ?: [] as $f) {
-                    if ($f === '.' || $f === '..' || !is_file(MEDIA_DIR . '/' . $f)) { continue; }
-                    $dest = $target . '/' . $f;
-                    if (is_file($dest) && filesize($dest) === filesize(MEDIA_DIR . '/' . $f)) { continue; }
-                    if (@copy(MEDIA_DIR . '/' . $f, $dest)) { $copied++; }
-                }
+            // les médias, sous-dossiers compris (le même miroir que la sauvegarde automatique)
+            [$copied, $failed] = $withMedia ? sa_mirror_media(MEDIA_DIR, $dir . '/media') : [0, []];
+            if ($failed) {
+                $errors[] = ['dir' => $dir, 'error' => i18n_t('la base est copiée, mais pas tous les médias (place insuffisante ou nom refusé dans ce dossier) : {n} — {names}', ['n' => count($failed), 'names' => implode(', ', array_slice($failed, 0, 5))])];
             }
             $done[] = ['dir' => $dir, 'file' => $name, 'size' => (int) @filesize($dir . '/' . $name), 'media_copied' => $copied];
             $s['last'] = ['time' => time(), 'dir' => $dir, 'file' => $name];

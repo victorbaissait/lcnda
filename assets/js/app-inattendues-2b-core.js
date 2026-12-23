@@ -142,7 +142,7 @@
         });
         return out;
     }
-    const xesc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'}[c]));
+    const xesc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
     /** MusicXML 3.1 (partwise) : un format ouvert, lu par les logiciels de partition */
     function musicXml(sc, {title = 'Air', composer = ''} = {}) {
         const ms = measures(sc), L = [];

@@ -57,7 +57,7 @@ function gp_dl_get(string $lot, string $name, ?array $range = null, int $max = 2
     $url = GP_DL_BASE . GP_LOTS[$lot] . '/' . $name;
     for ($hop = 0; $hop < 7; $hop++) {
         $resolve = link_safe_resolve($url);
-        if ($resolve === null) { throw new RuntimeException(i18n_t('Adresse refusée : seulement une adresse publique en http ou https.')); }
+        if ($resolve === null) { throw new RuntimeException(link_refused_text(true)); }
         $body = ''; $too = false;
         $ch = curl_init($url);
         curl_setopt_array($ch, ($resolve !== '' ? [CURLOPT_RESOLVE => [$resolve]] : []) + ($range ? [CURLOPT_RANGE => $range[0] . '-' . $range[1]] : []) + [

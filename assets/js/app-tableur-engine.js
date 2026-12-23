@@ -121,9 +121,9 @@
         const t = Date.UTC(1792, 8, 22) + (days + (mo - 1) * 30 + d - 1) * 864e5, dt = new Date(t);
         return {y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate()};
     }
-    /** grégorien → républicain {an, mo, d} (ou null hors de l'an I à l'an XIV) */
+    /** grégorien → républicain {an, mo, d} (ou null hors du 22 septembre 1792 – 31 décembre 1805, 10 nivôse an XIV) */
     function gregorianToRepublican(y, m, d) {
-        let t = (Date.UTC(y, m - 1, d) - Date.UTC(1792, 8, 22)) / 864e5; if (t < 0) return null;
+        let t = (Date.UTC(y, m - 1, d) - Date.UTC(1792, 8, 22)) / 864e5; if (t < 0 || Date.UTC(y, m - 1, d) > Date.UTC(1805, 11, 31)) return null;
         let an = 1; for (;;) { const len = [3, 7, 11].includes(an) ? 366 : 365; if (t < len) break; t -= len; an++; if (an > 14) return null; }
         return {an, mo: Math.floor(t / 30) + 1, d: (t % 30) + 1};
     }
@@ -1146,7 +1146,7 @@
     /* ═════════ XML : une petite lecture sûre (aucune entité externe, aucun DOCTYPE) ═════════ */
     const XML_ENT = {lt: '<', gt: '>', amp: '&', quot: '"', apos: "'"};
     const xmlDecode = s => (s.indexOf('&') < 0 ? s : s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => { if (e[0] === '#') { const c = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10); return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : ''; } return XML_ENT[e] ?? m; }));
-    const xmlEsc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+    const xmlEsc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '');
     /** texte XML → {n, a, c} ; refuse DOCTYPE et ENTITY (bombes d'entités, fichiers externes) */
     function parseXml(text, {maxNodes = LIMITS.xmlNodes} = {}) {
         const s = String(text);
@@ -1202,16 +1202,20 @@
         return [...parts, ...central, new Uint8Array(e.buffer)];
     }
     const toU8 = d => (typeof d === 'string' ? enc8(d) : d instanceof Uint8Array ? d : new Uint8Array(d));
+    /** Un texte copié d'un PDF ou de Word porte parfois des caractères de contrôle invisibles : le XML les interdit, un seul rend le fichier illisible. */
+    const xmlClean = s => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '');
+    /** le contenu d'un fichier du ZIP : un texte XML fabriqué par l'app est nettoyé ; un fichier déjà en octets (celui de l'utilisateur) n'est jamais touché */
+    const zipData = f => toU8(typeof f.data === 'string' && /\.(xml|xhtml|opf|ncx|rels|svg|kml|gpx|qgs)$/i.test(f.name) ? xmlClean(f.data) : f.data);
     /** ZIP sans compression, tout de suite : files = [{name, data (Uint8Array ou texte)}] → Blob */
     function zipStore(files, type = 'application/zip') {
-        return new Blob(zipParts(files.map(f => { const raw = toU8(f.data); return {name: f.name, body: raw, size: raw.length, crc: crc32(raw), method: 0, date: f.date}; })), {type});
+        return new Blob(zipParts(files.map(f => { const raw = zipData(f); return {name: f.name, body: raw, size: raw.length, crc: crc32(raw), method: 0, date: f.date}; })), {type});
     }
     /** 🗜 niveau Rapide / Maximum, mot de passe AES-256 : le même fabricant, avec zip.js chargé à la demande (app-archives-engine.js) */
     async function zipAdvanced(files, type, {level = 'normal', password = ''} = {}) {
         const Z = await G?.LCNDA_ARCHIVER?._load?.zip?.(); if (!Z) throw new Error(i18n('Le ZIP avec mot de passe n’est pas disponible ici.'));
         const lv = {store: 0, fast: 1, normal: 6, max: 9}[level] ?? 6;
         const w = new Z.ZipWriter(new Z.BlobWriter(type), {password: password || undefined, encryptionStrength: 3, zipCrypto: false, level: lv, useWebWorkers: false});
-        for (const f of files) await w.add(f.name, new Z.Uint8ArrayReader(toU8(f.data)), {level: f.store ? 0 : lv, lastModDate: f.date instanceof Date ? f.date : new Date()});
+        for (const f of files) await w.add(f.name, new Z.Uint8ArrayReader(zipData(f)), {level: f.store ? 0 : lv, lastModDate: f.date instanceof Date ? f.date : new Date()});
         return w.close();
     }
     /** ZIP compressé quand le navigateur sait le faire (deflate) ; f.store garde un fichier tel quel (« mimetype » d'un ePub ou d'un ODS) */
@@ -1220,7 +1224,7 @@
         if (opts && opts.level === 'store') return zipStore(files, type);
         const entries = [];
         for (const f of files) {
-            const raw = toU8(f.data); let body = raw, method = 0;
+            const raw = zipData(f); let body = raw, method = 0;
             if (!f.store && raw.length > 64) { const z = await deflateRaw(raw); if (z && z.length < raw.length) { body = z; method = 8; } }
             entries.push({name: f.name, body, size: raw.length, crc: crc32(raw), method, date: f.date});
         }
@@ -1846,7 +1850,7 @@
         tokenize, parseFormula, formulaMode, serialize, shiftFormula, adjustFormula, renameInFormula, refsOf, cycleAbs, toEnglish, toFrench,
         Calc, parseInput, formatValue, kindOf, sortKey, compareKeys, fillSeries,
         decodeBytes, ENC_LABEL, sniffSep, parseCSV, toCSV, csvSafe, csvCell, parseClipboard,
-        parseXml, xmlEsc, crc32, zipStore, makeZip, unzip, zipSafePath,
+        parseXml, xmlEsc, xmlClean, crc32, zipStore, makeZip, unzip, zipSafePath,
         newWorkbook, newSheet, normalize, compact, cleanStyle, styleId, cleanSheetName, usedRange, matrix, rowsToCells,
         toXlsx, fromXlsx, toOds: toOdsFile, fromOds: fromOdsFile, odsFormula: toOds, odsToFormula: fromOds, toJsonData, fromJson, readFile,
     };

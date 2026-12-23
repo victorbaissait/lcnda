@@ -125,10 +125,13 @@
 
     /* ═════════ 14. Le numéro 1, l'année, les bulles : le décor posé sur l'image ═════════ */
     const HOME = {
-        '16:9': {year: {x: .97, y: .95}, leader: {x: .97, y: .2}, bubble: {x: .66, y: .62}},
-        '1:1': {year: {x: .96, y: .96}, leader: {x: .96, y: .2}, bubble: {x: .6, y: .66}},
-        '9:16': {year: {x: .95, y: .97}, leader: {x: .95, y: .86}, bubble: {x: .5, y: .74}},
+        '16:9': {year: {x: .97, y: .92}, leader: {x: .97, y: .68}, bubble: {x: .56, y: .74}},
+        '1:1': {year: {x: .96, y: .92}, leader: {x: .96, y: .76}, bubble: {x: .5, y: .64}},
+        '9:16': {year: {x: .95, y: .94}, leader: {x: .95, y: .83}, bubble: {x: .5, y: .72}},
     };
+    /** des colonnes : la place libre est en haut à droite (les plus petites sont à droite) */
+    const HOME_COLS = {'16:9': {year: {x: .97, y: .22}, leader: {x: .97, y: .36}}, '1:1': {year: {x: .96, y: .2}, leader: {x: .96, y: .31}}, '9:16': {year: {x: .95, y: .16}, leader: {x: .95, y: .24}}};
+    const homeAt = (kind, f, k) => (kind === 'coursecols' && HOME_COLS[f]?.[k]) || HOME[f][k];
     const wide = (s, fs) => [...String(s)].reduce((w, ch) => w + (/[ilI.,:;'!|]/.test(ch) ? .3 : /[mwMW@]/.test(ch) ? .9 : /[A-Z]/.test(ch) ? .7 : /\s/.test(ch) ? .3 : .57), 0) * fs;
     const cut = (s, max, fs) => { s = String(s ?? ''); if (wide(s, fs) <= max) return s; while (s.length > 1 && wide(s + '…', fs) > max) s = s.slice(0, -1); return s + '…'; };
     const lines = (s, max, fs, n = 3) => { const out = ['']; String(s).split(/\s+/).forEach(w => { const c = out[out.length - 1]; if (c && wide(c + ' ' + w, fs) > max) out.push(w); else out[out.length - 1] = c ? c + ' ' + w : w; }); if (out.length > n) { out.length = n; out[n - 1] = cut(out[n - 1] + ' …', max, fs); } return out.map(l => cut(l, max, fs)); };
@@ -137,7 +140,7 @@
         const m = real(spec), fmt = FORMATS[format] ? format : formatOf(spec), P = m.place[fmt] || {}, o = spec?.o || {}, u = Math.sqrt(W * H) / 960 * clamp(num(o.scale, 1), .6, 2.5), y = Number(state?.year);
         const hex = (v, d) => (/^#[0-9a-f]{3,8}$/i.test(String(v || '')) ? v : d), fg = hex(o.fg, '#1d1d1f'), paper = o.bg === 'custom' ? hex(o.bgColor, '#ffffff') : '#ffffff';
         if (!range) { const F = film(spec); range = F ? [F.from, F.to] : [y, y + 1]; }
-        const at = (k, b) => { const h = HOME[fmt][k], p = b || P[k] || h, z = P[k]?.k || 1; return {X: p.x * W, Y: p.y * H, z}; };
+        const at = (k, b) => { const h = homeAt(spec.kind, fmt, k), p = b || P[k] || h, z = P[k]?.k || 1; return {X: p.x * W, Y: p.y * H, z}; };
         const txt = (x, yy, s, size, {anchor = 'start', weight = 700, op = 1, fill = fg} = {}) => `<text x="${r1(x)}" y="${r1(yy)}" font-size="${r1(size)}" text-anchor="${anchor}" font-weight="${weight}" fill="${fill}"${op < 1 ? ` opacity="${op}"` : ''}>${esc(s)}</text>`;
         const card = (x, yy, w, h) => `<rect x="${r1(x + 4 * u)}" y="${r1(yy + 4 * u)}" width="${r1(w)}" height="${r1(h)}" fill="${fg}" opacity=".22"/><rect x="${r1(x)}" y="${r1(yy)}" width="${r1(w)}" height="${r1(h)}" fill="${paper}" stroke="${fg}" stroke-width="${r1(1.6 * u)}"/>`;
         let out = '';
@@ -262,7 +265,7 @@ const tb = m.bubbles.some(b => b.key) ? tableOf(spec) : null, known = tb ? new S
                 return api.changed(); }
             if (t.dataset.cmB && m.bubbles?.[i]) { m.bubbles[i][t.dataset.cmB] = t.dataset.cmB === 'at' ? num(t.value) : t.value; return api.changed(); }
             if (t.dataset.cmS && m.slow?.[i]) { m.slow[i][t.dataset.cmS] = num(t.value); return api.changed(); }
-            if (t.dataset.cmK) { const f = formatOf(api.spec()), k = t.dataset.cmK, p = placeOf(m, f); p[k] = {...(p[k] || homeOf(api.prev, f, k)), k: num(t.value, 1)}; return api.changed(); }
+            if (t.dataset.cmK) { const f = formatOf(api.spec()), k = t.dataset.cmK, p = placeOf(m, f); p[k] = {...(p[k] || homeOf(api.prev, f, k, api.spec().kind)), k: num(t.value, 1)}; return api.changed(); }
         }, sig);
         el.addEventListener('toggle', e => { if (e.target.matches?.('.cm-adv')) OPEN.adv = e.target.open; }, {capture: true, signal: ac.signal});
         el.addEventListener('click', e => {
@@ -292,8 +295,8 @@ const tb = m.bubbles.some(b => b.key) ? tableOf(spec) : null, known = tb ? new S
     function yearOf(api) { const F = film(shownOf(api)), s = posOf(api.prev); return F ? (s === undefined ? F.to : F.yearAt(s)) : null; }
     const placeOf = (m, f) => { m.place = m.place && typeof m.place === 'object' ? m.place : {}; return (m.place[f] = m.place[f] && typeof m.place[f] === 'object' ? m.place[f] : {}); };
     /** la place d'un élément qu'on n'a pas encore bougé (le titre : là où il est écrit) */
-    function homeOf(prev, f, k) {
-        if (HOME[f][k]) return {...HOME[f][k]}; if (k === 'images') return {x: 0, y: 0};
+    function homeOf(prev, f, k, kind) {
+        if (homeAt(kind, f, k)) return {...homeAt(kind, f, k)}; if (k === 'images') return {x: 0, y: 0};
         const svg = prev?.querySelector('svg'), t = svg?.querySelector('[data-course-place="title"] text'); if (!t) return {x: .5, y: .06};
         const [W, H] = [svg.viewBox.baseVal.width || 1, svg.viewBox.baseVal.height || 1], fr = svg.querySelector('.dgd-fmt'), tr = fr?.transform?.baseVal?.consolidate?.()?.matrix;
         return {x: r3((num(t.getAttribute('x'), 0) + (tr?.e || 0)) / W), y: r3((num(t.getAttribute('y'), 0) + (tr?.f || 0)) / H)};
@@ -307,7 +310,7 @@ const tb = m.bubbles.some(b => b.key) ? tableOf(spec) : null, known = tb ? new S
         /** déplacer de (dx, dy), en part de l'image */
         const put = (g, dx, dy) => { const k = g.dataset.coursePlace, m = M(), f = formatOf(api.spec()), q = v => r3(clamp(v, -.1, 1.1));
             if (k === 'bubble') { const b = m.bubbles?.[Number(g.dataset.courseBubble)]; if (!b) return; const h = b.pos?.[f] || (b.x !== undefined && b.y !== undefined ? b : m.place?.[f]?.bubble?.x !== undefined ? m.place[f].bubble : HOME[f].bubble); b.pos = {...(b.pos || {}), [f]: {x: clamp(q(h.x + dx), 0, 1), y: clamp(q(h.y + dy), 0, 1)}}; }
-            else { const p = placeOf(m, f), h = p[k] || homeOf(prev, f, k); p[k] = {...h, x: q(h.x + dx), y: q(h.y + dy)}; }
+            else { const p = placeOf(m, f), h = p[k] || homeOf(prev, f, k, api.spec().kind); p[k] = {...h, x: q(h.x + dx), y: q(h.y + dy)}; }
             const s = api.spec(); if (!FKEY[s.o.format]) s.o.format = KEYF[f]; // une place vaut pour un format
             api.changed(); };
         prev.addEventListener('pointerdown', e => {

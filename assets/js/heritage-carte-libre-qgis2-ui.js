@@ -43,7 +43,7 @@
     const fmtKmOnly = km => (Number.isFinite(km) ? `${fr(km, km < 10 ? 1 : 0)} km` : '—');
     const fmtKm = km => (globalThis.LCNDA_DIST && Number.isFinite(km) ? globalThis.LCNDA_DIST.wrap(km, fmtKmOnly(km)) : fmtKmOnly(km)); // 📏 km, miles ou les deux (app-distances.js)
     /** « ↶ Annuler » dans le message (le même bouton que la barre de l'outil) */
-    const undoT = (tool, text) => { if (A().undoToast) A().undoToast(text, {undo: () => { const c = tool.el.querySelector('[data-cl-cmd="undo"]'); if (c && !c.disabled) c.click(); }}); else toast(text); };
+    const undoT = (tool, text) => tool.undoable(text);
     /** les couleurs : seulement le champ commun de l'app (UI.colorField) */
     const colorSlot = (name, value) => `<span class="q2-colorslot" data-q2-color="${esc(name)}" data-v="${esc(value)}"></span>`;
     const mountColors = el => el.querySelectorAll('[data-q2-color]').forEach(s => { const f = UI().colorField?.({name: s.dataset.q2Color, value: s.dataset.v, compact: true}); if (f) s.replaceWith(f); else s.outerHTML = `<input type="hidden" name="${esc(s.dataset.q2Color)}" value="${esc(s.dataset.v)}">`; });

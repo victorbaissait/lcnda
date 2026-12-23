@@ -35,6 +35,7 @@ const RT_OPS = ['place_abbrev', 'place_text', 'place_county', 'place_split', 'pl
 function rt_ensure(PDO $pdo): void
 {
     static $done = false; if ($done) { return; }
+    if (db_read_request_shadow($pdo, ['ro_undo', 'ro_label_rules', 'rt_saved'], __FUNCTION__)) { return; } // 🔒 une lecture (GET) ne crée rien : tables temporaires vides
     ro_ensure($pdo);
     $pdo->exec("CREATE TABLE IF NOT EXISTS rt_saved (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL DEFAULT 'report', name TEXT NOT NULL DEFAULT '',
         icon TEXT NOT NULL DEFAULT '', description TEXT NOT NULL DEFAULT '', def_json TEXT NOT NULL DEFAULT '{}', created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP)");
@@ -827,7 +828,7 @@ function rt_backup(PDO $pdo): string
     $dir = DATA_DIR . '/backups';
     if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) { throw new RuntimeException('Impossible de créer le dossier des sauvegardes : rien n’a été changé.'); }
     $name = 'genealogie-backup-' . date('Ymd-His') . '-' . bin2hex(random_bytes(2)) . '-avant-traitement.db';
-    $pdo->exec('VACUUM main INTO ' . $pdo->quote($dir . '/' . $name));
+    db_copy_to($pdo, $dir . '/' . $name);
     $mine = glob($dir . '/genealogie-backup-*-avant-traitement.db') ?: [];
     rsort($mine);
     foreach (array_slice($mine, 10) as $old) { @unlink($old); } // les 10 dernières copies « avant traitement » sont gardées

@@ -67,15 +67,8 @@ function acm_parents(PDO $pdo): array
 {
     static $memo = null;
     if ($memo !== null) { return $memo; }
-    $g = []; foreach ($pdo->query('SELECT id, gender FROM persons') as $p) { $g[(int) $p['id']] = (string) $p['gender']; }
-    $out = [];
-    foreach ($pdo->query("SELECT fc.child_id, f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id ORDER BY fc.id") as $r) {
-        $c = (int) $r['child_id']; if (isset($out[$c])) { continue; }
-        $fa = 0; $mo = 0;
-        foreach (array_filter([(int) $r['partner1_id'], (int) $r['partner2_id']]) as $x) { if (($g[$x] ?? '') === 'female') { $mo = $mo ?: $x; } else { $fa = $fa ?: $x; } }
-        $out[$c] = [$fa, $mo];
-    }
-    return $memo = $out;
+    require_once __DIR__ . '/filiation.php';
+    return $memo = filiation_parents($pdo);
 }
 
 /** 🌠 les déplacements */

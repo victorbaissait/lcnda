@@ -27,7 +27,7 @@
     const pal = spec => DR.PALETTES[spec.o?.palette] || DR.PALETTES.vive;
     const pick = (spec, i, c) => color(c, pal(spec)[((i % pal(spec).length) + pal(spec).length) % pal(spec).length]);
     const textW = (s, fs) => [...String(s ?? '')].reduce((w, ch) => w + (/[ilI.,:;'!|]/.test(ch) ? .28 : /[mwMW@]/.test(ch) ? .85 : /[A-Z]/.test(ch) ? .66 : /\s/.test(ch) ? .3 : .55), 0) * fs;
-    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s + '…'; };
+    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; const n = Math.max(2, Math.ceil(max / fs / .27) + 2); if (s.length > n) s = s.slice(0, n); while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s + '…'; };
     const contrast = c => { const m = String(c).match(/^#([0-9a-f]{6}|[0-9a-f]{3})\b/i); if (!m) return '#fff'; let h = m[1]; if (h.length === 3) h = h.replace(/./g, x => x + x); const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#1d1d1f' : '#fff'; };
     const T = (x, y, s, {size = 12, anchor = 'start', weight = 400, fill = 'currentColor', rotate = 0, baseline = 'middle', style = '', opacity = 1} = {}) =>
         `<text x="${r2(x)}" y="${r2(y)}" font-size="${r2(size)}" text-anchor="${anchor}" dominant-baseline="${baseline}" font-weight="${weight}" fill="${fill}"${opacity < 1 ? ` fill-opacity="${opacity}"` : ''}${rotate ? ` transform="rotate(${rotate} ${r2(x)} ${r2(y)})"` : ''}${style ? ` font-style="${style}"` : ''}>${esc(s)}</text>`;
@@ -248,7 +248,7 @@
     /* ═════════ 🏋️ Haltères (deux valeurs par ligne) ═════════ */
     function dumbbell(spec, W, fs) {
         const o = spec.o || {}, {series, cats} = table(spec), u = unitOf(o);
-        let list = cats.filter(c => c.v[0] !== null || c.v[1] !== null);
+        let list = cats.filter(c => c.v[0] != null || c.v[1] != null); // une seule série : la deuxième valeur manque
         if (!list.length) return empty(W, fs, 'Ajoute des lignes avec deux valeurs (ex. âge du mari, âge de la femme).');
         const gap = c => (c.v[1] ?? 0) - (c.v[0] ?? 0);
         if (o.sort === 'gap') list = [...list].sort((a, b) => gap(b) - gap(a)); else if (o.sort === 'a') list = [...list].sort((a, b) => (b.v[0] ?? 0) - (a.v[0] ?? 0)); else if (o.sort === 'b') list = [...list].sort((a, b) => (b.v[1] ?? 0) - (a.v[1] ?? 0));
@@ -258,7 +258,7 @@
         const ca = series[0]?.color || pick(spec, 0), cb = series[1]?.color || pick(spec, 1), rad = Math.min(rowH * .3, fs * .6);
         let svg = xAxis(tk, labW, 0, plotW, plotH, fs);
         list.forEach((c, i) => {
-            const y = rowH * (i + .5), a = c.v[0], b = c.v[1];
+            const y = rowH * (i + .5), a = c.v[0] ?? null, b = c.v[1] ?? null;
             svg += T(labW - 6, y, cut(c.label, labW - 8, fs), {size: fs, anchor: 'end'});
             if (a !== null && b !== null) svg += `<line x1="${r2(X(a))}" y1="${r2(y)}" x2="${r2(X(b))}" y2="${r2(y)}" stroke="currentColor" stroke-opacity=".3" stroke-width="${r2(rad * .8)}" stroke-linecap="round"/>`;
             [[a, ca, series[0]?.name], [b, cb, series[1]?.name]].forEach(([v, col, name], k) => { if (v === null) return;
@@ -275,7 +275,7 @@
     /* ═════════ ↗️ Pente avant / après ═════════ */
     function slope(spec, W, fs) {
         const o = spec.o || {}, {series, cats} = table(spec), u = unitOf(o);
-        const list = cats.filter(c => c.v[0] !== null && c.v[1] !== null);
+        const list = cats.filter(c => c.v[0] != null && c.v[1] != null);
         if (!list.length) return empty(W, fs, 'Ajoute des lignes avec une valeur « avant » et une valeur « après ».');
         const all = list.flatMap(c => [c.v[0], c.v[1]]); let lo = o.fromZero ? Math.min(0, ...all) : Math.min(...all), hi = Math.max(...all); if (hi === lo) { hi += 1; lo -= 1; }
         const lab = c => `${cut(c.label, W * .26, fs * .9)}`, labW = Math.min(W * .34, Math.max(...list.map(c => textW(lab(c) + ' 99 999', fs * .9))) + 12);
@@ -307,7 +307,7 @@
         let svg = yAxis(tk, left, 0, plotW, plotH, fs), prevEnd = null;
         // 🎬 marche par marche (o.avance) : chaque hausse ou baisse grandit depuis le total d'avant, le total suit
         const AX = ext.animeConstruit, av = AX?.av(o) ?? null, full = bars; let bars1 = bars, now = 0, sure = 0, lab1 = '';
-        if (av !== null) { bars1 = bars.map((b, i) => { const k = AX.prog(av, i, bars.length, .15); if (k > 0) { lab1 = b.label; now = b.a + (b.b - b.a) * k; sure = k > .97 ? b.b : b.a; } return {...b, k, b1: b.a + (b.b - b.a) * k}; }); AX.say(`${lab1 ? lab1 + ' · ' : ''}${i18n('total')} : ${fmt(sure)}${u}`); } // le total écrit : celui des marches posées, jamais une valeur entre deux
+        if (av !== null) { bars1 = bars.map((b, i) => { const k = AX.prog(av, i, bars.length, .15); if (k > 0) { const kept = b.type && i; lab1 = b.label; now = kept ? b.b : b.a + (b.b - b.a) * k; sure = kept || k > .97 ? b.b : b.a; } return {...b, k, b1: b.a + (b.b - b.a) * k}; }); AX.say(`${lab1 ? lab1 + ' · ' : ''}${i18n('total')} : ${fmt(sure)}${u}`); } // le total écrit : celui des marches posées, jamais une valeur entre deux
         bars1.forEach((b0, i) => { const b = av === null ? b0 : {...b0, b: b0.b1}; if (av !== null && b0.k <= 0) return;
             const x = left + band * i + band * .14, w = band * .72, isTot = !!b.type, col = color(b.color, isTot ? tot : b.v >= 0 ? up : down);
             if (o.connectors !== false && prevEnd !== null) svg += `<line x1="${r2(x - band * .28)}" y1="${r2(Y(prevEnd))}" x2="${r2(x)}" y2="${r2(Y(prevEnd))}" stroke="currentColor" stroke-opacity=".45" stroke-dasharray="3 3"/>`;

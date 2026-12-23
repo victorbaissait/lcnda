@@ -311,11 +311,12 @@ function cadastre_archives(string $insee): ?array
 }
 
 /** Les parcelles reliées à une personne, une maison ou un lieu (pour les blocs des fiches) ; pour un lieu, aussi celles de la commune */
-function cadastre_for(PDO $pdo, string $kind, int $id, string $insee = ''): array
+/** $geom : avec le contour (le bloc de la fiche le demande quand une carte arrive à l'écran, « with_geom=1 ») */
+function cadastre_for(PDO $pdo, string $kind, int $id, string $insee = '', bool $geom = false): array
 {
     if (!cadastre_ready($pdo) || !in_array($kind, ['person', 'house', 'place'], true) || ($id <= 0 && $insee === '')) { return []; }
     if ($kind === 'person' && cadastre_guest() && isset(cadastre_hidden_people($pdo)[$id])) { return []; } // 👀 un invité ne sait pas ce que possède une personne vivante ou confidentielle
-    $sql = 'SELECT DISTINCT p.id, p.insee, p.commune_name, p.prefixe, p.section, p.numero, p.lieu_dit, p.surface_m2, p.nature, p.address, p.old_ref, p.lat, p.lon, p.updated_at FROM cadastre_parcels p LEFT JOIN cadastre_parcel_links l ON l.parcel_id=p.id WHERE (l.kind=? AND l.target_id=?)';
+    $sql = 'SELECT DISTINCT p.id, p.insee, p.commune_name, p.prefixe, p.section, p.numero, p.lieu_dit, p.surface_m2, p.nature, p.address, p.old_ref, p.lat, p.lon, p.updated_at' . ($geom ? ', p.geometry_json' : '') . ' FROM cadastre_parcels p LEFT JOIN cadastre_parcel_links l ON l.parcel_id=p.id WHERE (l.kind=? AND l.target_id=?)';
     $params = [$kind, $id];
     if ($kind === 'place' && $insee === '' && $id > 0) { try { $insee = cadastre_place_info($pdo, $id)['insee']; } catch (Throwable $_) {} } // un lieu sans code : la commune de même nom
     if ($kind === 'place') { $sql .= ' OR p.commune_place_id=?'; $params[] = $id; if ($insee !== '') { $sql .= ' OR p.insee=?'; $params[] = $insee; } }
@@ -328,14 +329,14 @@ function cadastre_for(PDO $pdo, string $kind, int $id, string $insee = ''): arra
     $names = cadastre_person_names($pdo, array_map(static fn($x) => $x['kind'] === 'person' ? (int) $x['target_id'] : 0, $links));
     $houses = cadastre_titles($pdo, 'houses', 'name', array_map(static fn($x) => $x['kind'] === 'house' ? (int) $x['target_id'] : 0, $links));
     $by = []; foreach ($links as $x) { $by[(int) $x['parcel_id']][] = $x; }
-    return array_map(static function ($r) use ($by, $names, $houses, $kind, $id) {
+    return array_map(static function ($r) use ($by, $names, $houses, $kind, $id, $geom) {
         $mine = null; $people = []; $hs = [];
         foreach ($by[(int) $r['id']] ?? [] as $x) {
             if ($x['kind'] === 'person') { $people[] = ['id' => (int) $x['target_id'], 'name' => $x['target_id'] ? ($names[(int) $x['target_id']] ?? 'Fiche supprimée') : $x['txt'], 'role' => $x['role'], 'from' => $x['date_from'], 'to' => $x['date_to']]; }
             if ($x['kind'] === 'house') { $hs[] = ['id' => (int) $x['target_id'], 'name' => $houses[(int) $x['target_id']] ?? 'Maison']; }
             if ($x['kind'] === $kind && (int) $x['target_id'] === $id && $mine === null) { $mine = ['role' => $x['role'], 'primary' => (int) $x['is_primary'] === 1, 'from' => $x['date_from'], 'to' => $x['date_to']]; }
         }
-        return ['id' => (int) $r['id'], 'title' => cadastre_title($r), 'commune' => $r['commune_name'], 'insee' => $r['insee'], 'lieu_dit' => $r['lieu_dit'], 'surface_m2' => $r['surface_m2'] === null ? null : (int) $r['surface_m2'],
+        return ($geom ? ['geometry' => json_decode((string) $r['geometry_json'], true) ?: null] : []) + ['id' => (int) $r['id'], 'title' => cadastre_title($r), 'section' => $r['section'], 'numero' => $r['numero'], 'commune' => $r['commune_name'], 'insee' => $r['insee'], 'lieu_dit' => $r['lieu_dit'], 'surface_m2' => $r['surface_m2'] === null ? null : (int) $r['surface_m2'],
             'nature' => $r['nature'], 'address' => $r['address'], 'old_ref' => $r['old_ref'], 'lat' => $r['lat'] === null ? null : (float) $r['lat'], 'lon' => $r['lon'] === null ? null : (float) $r['lon'],
             'updated_at' => $r['updated_at'], 'mine' => $mine, 'people' => $people, 'houses' => $hs];
     }, $rows);
@@ -615,9 +616,11 @@ function cadastre_http(string $url, int $maxBytes = 8000000, int $timeout = 15):
         throw new RuntimeException('Le cadastre en ligne ne répond pas (pas d’Internet ?). Tu peux remplir la parcelle à la main.');
     }
     $cache = cadastre_cache_dir() . '/' . md5($url) . '.json';
+    // une vraie réponse : du JSON, ou le fichier des ventes (CSV) ; une page web (wifi d'hôtel, service en panne) n'est ni rendue, ni gardée 30 jours
+    $real = static fn(string $b): bool => str_contains(substr($b, 0, 2000), 'id_parcelle') || json_decode($b) !== null;
     if (is_file($cache) && filemtime($cache) > time() - CADASTRE_CACHE_DAYS * 86400) {
         $c = json_decode((string) file_get_contents($cache), true);
-        if (is_array($c) && array_key_exists('body', $c)) { return $c['body']; }
+        if (is_array($c) && array_key_exists('body', $c) && ($c['body'] === null || $real((string) $c['body']))) { return $c['body']; }
     }
     if (!function_exists('curl_init')) { throw new RuntimeException('Recherche impossible : PHP n’a pas l’extension curl.'); }
     cadastre_rate_check();
@@ -635,6 +638,7 @@ function cadastre_http(string $url, int $maxBytes = 8000000, int $timeout = 15):
     if ($ok === false || $code >= 400 || $code === 0) {
         throw new RuntimeException($code >= 400 ? 'Le service du cadastre a refusé la demande (code ' . $code . '). Réessaie plus tard, ou remplis la parcelle à la main.' : 'Le cadastre en ligne ne répond pas' . ($err !== '' ? ' (' . $err . ')' : '') . '. Vérifie la connexion à Internet, ou remplis la parcelle à la main.');
     }
+    if (!$real($body)) { throw new RuntimeException('Réponse du cadastre illisible.'); }
     @file_put_contents($cache, json_encode(['body' => $body, 'at' => date('c')]));
     return $body;
 }

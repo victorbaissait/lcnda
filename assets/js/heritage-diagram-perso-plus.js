@@ -185,11 +185,11 @@
         if (!over && !under) return svg;
         // le filigrane image : sous le dessin, au-dessus du fond
         let out = svg;
-        if (under) { const bgm = out.match(/<rect class="(?:dg-bg|dgd-frame)"[^>]*\/>/); out = bgm ? out.replace(bgm[0], bgm[0] + under) : out.replace(HEAD_RE, m => m + under); }
+        if (under) { const bgm = out.match(/<rect class="(?:dg-bg|dgd-frame)"[^>]*\/>/); out = bgm ? out.replace(bgm[0], () => bgm[0] + under) : out.replace(HEAD_RE, m => m + under); }
         if (addH) { const bgc = (out.match(/<rect class="(?:dgd-frame|dg-bg)"[^>]*fill="([^"]+)"/) || [])[1];
             out = out.replace(/viewBox="0 0 [\d.]+ [\d.]+" width="[\d.]+" height="[\d.]+"/, `viewBox="0 0 ${Math.ceil(W)} ${Math.ceil(H2)}" width="${Math.ceil(W)}" height="${Math.ceil(H2)}"`);
             if (bgc) over = `<rect class="dgpp-footbg" x="0" y="${r1(H)}" width="${Math.ceil(W)}" height="${r1(addH + 1)}" fill="${esc(bgc)}"/>` + over; }
-        return out.replace(/<\/svg>\s*$/, over + '</svg>');
+        return out.replace(/<\/svg>\s*$/, () => over + '</svg>');
     }
 
     /* ─── ✨ Effets ─── */

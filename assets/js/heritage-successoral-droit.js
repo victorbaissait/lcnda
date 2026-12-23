@@ -76,7 +76,8 @@
         const L = Number.isFinite(netTyped) ? X.liberalites({net: netTyped, shares: shares.map(s => ({id: s.id, share: s.share, role: s.role})), childrenCount: kids.length, spouseId: spouseRow?.id || 0, donations: m.donations, legs: m.legs, spouseDonation: dr.spouse_donation, usufructAge: dr.spouse_age || 70, t: T}) : null;
         const heirOpts = sel => R.rows.filter(r => r.role !== 'spouse' || true).map(r => `<option value="${r.id}" ${Number(sel) === r.id ? 'selected' : ''}>${esc(r.name)} (${esc(r.kin)})</option>`).join('');
         const dl = X.delais(D.death_iso, {abroad: !!dr.residence && !/^(fr|france)$/i.test(dr.residence)});
-        const tax = L ? L.rows.filter(r => r.aRecevoir > 0).map(r => { const row = rowOf(r.id), lien = row.id ? X.lienOf(row) : 'autre', d = X.droits(r.aRecevoir + r.usufruit, lien, {handicap: dr.handicap.includes(r.id)}); return {r, row, lien, d}; }) : [];
+        const abatP = X.abatParts(R.rows); // en représentation, l'abattement du représenté se partage (art. 779 I du CGI)
+        const tax = L ? L.rows.filter(r => r.aRecevoir > 0).map(r => { const row = rowOf(r.id), lien = row.id ? X.lienOf(row) : 'autre', d = X.droits(r.aRecevoir + r.usufruit, lien, {handicap: dr.handicap.includes(r.id), abatPart: abatP.get(Number(r.id)) ?? 1}); return {r, row, lien, d}; }) : [];
         const LIEN = {conjoint: 'conjoint (exonéré)', enfant: 'ligne directe', parent: 'ligne directe', petitenfant: 'petit-enfant', frere: 'frère ou sœur', neveu: 'neveu ou nièce', parent4: 'parent jusqu’au 4e degré', autre: 'autre'};
         body.innerHTML = `<div class="sd">${notice('warn', esc(T('Calculs indicatifs, à faire vérifier par le notaire. Les montants tapés ici ne sont jamais gardés.')))}
             <section class="sd-sec" data-bloc-key="loi"><h3>⚖️ ${esc(T('La loi appliquée'))}</h3>

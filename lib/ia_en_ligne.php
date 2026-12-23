@@ -31,6 +31,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/paths.php';
 require_once __DIR__ . '/ia_en_ligne_cle.php';
+require_once __DIR__ . '/envoi_prive.php'; // la même règle pour tous les services en ligne
 
 const IAEL_UA = 'LCNDA-genealogie/1 (IA en ligne)';
 const IAEL_ANTHROPIC_VERSION = '2026-10-21'; // l'en-tête des exemples de la documentation officielle (lu le 2026-12-21)
@@ -340,10 +341,10 @@ function iael_http(string $method, string $url, array $headers, ?string $body, a
     if (!function_exists('lcnda_curl_tls')) { require_once __DIR__ . '/collections.php'; }
     curl_setopt_array($ch, $opts + lcnda_curl_tls());
     $ok = curl_exec($ch);
-    $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE); $err = curl_errno($ch);
+    $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE); $err = curl_errno($ch); $sent = $code > 0 || (int) curl_getinfo($ch, CURLINFO_SIZE_UPLOAD) > 0;
     unset($ch);
     if ($too) { return ['ok' => false, 'code' => $code, 'raw' => '', 'error' => 'too_big']; }
-    if ($ok === false) { return ['ok' => false, 'code' => 0, 'raw' => '', 'error' => $err === CURLE_OPERATION_TIMEDOUT ? 'timeout' : 'unreachable']; }
+    if ($ok === false) { return ['ok' => false, 'code' => 0, 'raw' => '', 'error' => $err === CURLE_OPERATION_TIMEDOUT ? 'timeout' : ($sent ? 'cut' : 'unreachable')]; } // cut : la demande est partie, la réponse a été coupée
     return ['ok' => $code >= 200 && $code < 300, 'code' => $code, 'raw' => $raw];
 }
 
@@ -362,6 +363,7 @@ function iael_error_text(array $r, string $key): string
     if ($e === 'timeout') { return i18n_t('Le service n’a pas répondu à temps.'); }
     if ($e === 'unreachable') { return i18n_t('Le service ne répond pas (Internet coupé, ou adresse fausse).'); }
     if ($e === 'too_big') { return i18n_t('Réponse trop longue : arrêtée.'); }
+    if ($e === 'cut') { return i18n_t('Réponse illisible du service.'); }
     $code = (int) ($r['code'] ?? 0);
     if ($code === 401 || $code === 403) { return i18n_t('Clé refusée par le service (HTTP {c}) : vérifie-la dans « 🔑 Mes clés ».', ['c' => $code]); }
     if ($code === 429) { return i18n_t('Le service dit « trop de demandes » ou « crédit épuisé » (HTTP 429).'); }
@@ -382,14 +384,7 @@ function iael_clean_text(string $s, int $max = 60000): string
 
 /* ═════════ 🔒 les refus : vivants, confidentiels, adresses, origines, successions (sans case pour forcer) ═════════ */
 
-function iael_fold(string $s): string
-{
-    $s = mb_strtolower((string) preg_replace('/\s+/u', ' ', $s));
-    $t = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s);
-    return $t !== false && $t !== '' ? $t : $s;
-}
-
-/** les fiches reliées : celles données, celles de l'acte (lib/atelier_plus3.php), celles de l'image (media_links) */
+/** les fiches reliées : celles données, celles de l'acte (lib/atelier_plus3.php), celles de l'image (fiche, événement, couple, visage, portrait) */
 function iael_linked_persons(PDO $pdo, array $d, ?array &$act = null): array
 {
     $ids = [];
@@ -403,17 +398,7 @@ function iael_linked_persons(PDO $pdo, array $d, ?array &$act = null): array
         if ($act) { foreach (txp3_linked_persons($pdo, $act) as $p) { $ids[(int) $p] = true; } }
     }
     $mid = (int) ($d['media_id'] ?? 0) ?: (int) ($act['media_id'] ?? 0);
-    if ($mid > 0) {
-        try {
-            $s = $pdo->prepare("SELECT entity_type, entity_id FROM media_links WHERE media_id=? AND entity_type IN ('person','event')"); $s->execute([$mid]);
-            $rows = $s->fetchAll(PDO::FETCH_ASSOC); $s->closeCursor();
-            foreach ($rows as $r) {
-                if ($r['entity_type'] === 'person') { $ids[(int) $r['entity_id']] = true; continue; }
-                $e = $pdo->prepare('SELECT person_id FROM events WHERE id=?'); $e->execute([(int) $r['entity_id']]); $pid = (int) $e->fetchColumn(); $e->closeCursor();
-                if ($pid > 0) { $ids[$pid] = true; }
-            }
-        } catch (Throwable $_) { /* base sans liens : rien */ }
-    }
+    if ($mid > 0) { foreach (envoi_media_fiches($pdo, $mid) as $p) { $ids[$p] = true; } }
     return array_keys($ids);
 }
 
@@ -443,7 +428,7 @@ function iael_refusal(PDO $pdo, array $d, string $text): string
         if (!function_exists('vis_conf_ids')) { require_once __DIR__ . '/visibilite.php'; }
         try {
             if ($ids && array_intersect($ids, vis_conf_ids($pdo, 'person'))) { return i18n_t('Refusé : une personne vivante ou confidentielle est reliée à ce document. Utilise l’IA de ton ordinateur.'); }
-            if ($mid > 0 && (in_array($mid, vis_conf_ids($pdo, 'media'), true) || isset(vis_masked($pdo)[$mid]))) { return i18n_t('Refusé : cette image est confidentielle ou masquée.'); }
+            if ($mid > 0 && in_array(envoi_media($pdo, $mid), ['image', 'event'], true)) { return i18n_t('Refusé : cette image est confidentielle ou masquée.'); }
         } catch (Throwable $_) { return i18n_t('Refusé : la vérification des personnes vivantes ou confidentielles n’a pas répondu. Rien n’est parti.'); }
     }
     if ($act) { // un acte de naissance, baptême ou mariage de moins de 75 ans peut concerner une personne vivante
@@ -451,11 +436,7 @@ function iael_refusal(PDO $pdo, array $d, string $text): string
         if (txp2_recent($act, (int) date('Y'))) { return i18n_t('Refusé : acte récent (moins de 75 ans), il peut concerner une personne vivante.'); }
     }
     if ($text !== '') {
-        $f = ' ' . iael_fold($text) . ' ';
-        foreach ((array) ($pv['forbidden'] ?? []) as $name) {
-            $n = iael_fold((string) $name);
-            if (mb_strlen($n) >= 5 && preg_match('/(?<![a-z0-9])' . preg_quote($n, '/') . '(?![a-z0-9])/u', $f)) { return i18n_t('Refusé : le texte nomme une personne vivante ou confidentielle de ton arbre.'); }
-        }
+        if (envoi_texte($pdo, $text, true) !== '') { return i18n_t('Refusé : le texte nomme une personne vivante ou confidentielle de ton arbre.'); }
         if (preg_match('/[\w.+-]+@[\w-]+\.[\w.]{2,}/u', $text)) { return i18n_t('Refusé : le texte contient une adresse de courriel.'); }
         if (preg_match('/(?:\+33\s?|\b0)[1-9](?:[\s.-]?\d{2}){4}\b/u', $text)) { return i18n_t('Refusé : le texte contient un numéro de téléphone.'); }
         if (preg_match('/\b\d{1,4}\s*(?:bis|ter)?\s*,?\s+(?:rue|avenue|av\.|boulevard|bd|chemin|all[ée]e|impasse|place|route|quai|cours|square|passage|lotissement|r[ée]sidence|faubourg|sentier|voie)\b/iu', $text)
@@ -631,8 +612,8 @@ function iael_send(array $d): array
         $row = ['at' => date('c'), 'provider' => $cfg['provider'], 'label' => $p['label'], 'host' => (string) $prep['host'], 'model' => $cfg['model'], 'task' => (string) $prep['task'],
             'in' => 0, 'out' => 0, 'cost' => 0.0, 'estimated' => false, 'ok' => false, 'code' => (int) ($r['code'] ?? 0)];
         if (!$r['ok']) {
-            // délai dépassé : le service a peut-être travaillé (et facturé) → compté au plus ; une erreur HTTP n'est pas facturée
-            if (in_array($r['error'] ?? '', ['timeout', 'too_big'], true)) { $row['cost'] = $est; $row['estimated'] = true; }
+            // délai dépassé ou liaison coupée : le service a peut-être travaillé (et facturé) → compté au plus ; une erreur HTTP n'est pas facturée
+            if (in_array($r['error'] ?? '', ['timeout', 'too_big', 'cut'], true)) { $row['cost'] = $est; $row['estimated'] = true; }
             iael_journal_add($row);
             throw new RuntimeException(iael_error_text($r, $key));
         }
@@ -644,8 +625,12 @@ function iael_send(array $d): array
         else { $row['cost'] = $est; $row['estimated'] = true; }
         iael_journal_add($row);
         $text = iael_clean_text(trim($out['text']));
+        // un refus (« HTTP 200 ») ou une réponse sans texte n'est pas une lecture : le dire, sinon la page remplace son texte par du vide
+        $cut = in_array($out['stop'], ['max_tokens', 'length'], true);
+        if (in_array($out['stop'], ['refusal', 'content_filter'], true)) { throw new RuntimeException(i18n_t('Le service a refusé de répondre à cette demande.')); }
+        if ($text === '') { throw new RuntimeException(i18n_t('Le service n’a rendu aucun texte.') . ($cut ? ' ' . i18n_t('Le texte a été coupé (longueur maximale atteinte).') : '')); }
         $res = ['text' => $text, 'provider' => $cfg['provider'], 'provider_label' => $p['label'], 'model' => $cfg['model'], 'cost' => $row['cost'], 'estimated' => $row['estimated'],
-            'currency' => $cfg['currency'], 'truncated' => in_array($out['stop'], ['max_tokens', 'length'], true), 'month' => ['spent' => iael_month_spent(), 'limit' => $cfg['limit']],
+            'currency' => $cfg['currency'], 'truncated' => $cut, 'month' => ['spent' => iael_month_spent(), 'limit' => $cfg['limit']],
             'mark' => i18n_t('🤖 lu par une IA en ligne, à vérifier'), 'task' => (string) $prep['task']];
         if ($prep['task'] === 'resumer') {
             $js = json_decode($text, true);

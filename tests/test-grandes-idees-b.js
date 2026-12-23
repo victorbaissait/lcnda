@@ -324,6 +324,25 @@ echo 'ok';`);
                 assert.equal(await p.evaluate(async () => (await fetch('api.php?action=kiosk_state')).status), 200, 'réseau rendu');
                 await ctx.close();
             });
+            await t('🎒 mode élève, code oublié : le code se montre en le tapant, il reste sur cet ordinateur ; « Code oublié ? » ouvre la sortie après 15 minutes, bandeau visible ; sans aucun code gardé, on n’est pas enfermé', async () => {
+                const { ctx, p } = await open({ width: 390, height: 844 });
+                await page(p, 'vf_classe', '[data-vfc-start]');
+                await p.fill('[data-vfc-start] [name=code]', 'prof42'); await p.click('[data-vfc-show]'); assert.equal(await p.getAttribute('[data-vfc-start] [name=code]', 'type'), 'text');
+                await p.click('[data-vfc-show]'); assert.equal(await p.getAttribute('[data-vfc-start] [name=code]', 'type'), 'password');
+                await p.click('[data-vfc-go]'); await p.waitForSelector('#vf-eleve .vf-eleve-in');
+                const kept = await p.evaluate(() => ({pref: localStorage.getItem('genealogie-vie-famille') || '', st: JSON.parse(localStorage.getItem('lcnda-classe-eleve'))}));
+                assert.ok(!/classeHash|prof42/.test(kept.pref), 'pas dans les réglages copiés dans la base'); assert.match(kept.st.hash, /^[0-9a-f]{64}$/); assert.ok(!JSON.stringify(kept.st).includes('prof42'));
+                await p.click('#vf-eleve details summary'); await p.click('#vf-eleve [data-vfe-forgot]'); await p.waitForSelector('#vf-eleve [data-vfe-left]');
+                assert.match(await p.textContent('#vf-eleve [data-vfe-wait]'), /sans le code.*(15:00|14:5\d)/s); assert.equal(await p.$('#vf-eleve [data-vfe-free]'), null, 'pas de sortie tout de suite');
+                await noScroll(p); await p.waitForTimeout(2300); assert.match(await p.textContent('#vf-eleve [data-vfe-left]'), /^14:5\d$/, 'le temps passe');
+                await p.click('#vf-eleve [data-vfe-waitx]'); assert.equal(await p.$('#vf-eleve [data-vfe-wait]'), null); assert.equal(await p.evaluate(() => 'waited' in JSON.parse(localStorage.getItem('lcnda-classe-eleve'))), false, 'annulé');
+                await p.evaluate(() => { const k = 'lcnda-classe-eleve', s = JSON.parse(localStorage.getItem(k)); s.waited = 898; localStorage.setItem(k, JSON.stringify(s)); });
+                await p.reload(); await p.waitForSelector('#vf-eleve [data-vfe-free]', { timeout: 15000 }); await p.click('#vf-eleve [data-vfe-free]'); await p.waitForTimeout(300);
+                assert.equal(await p.$('#vf-eleve'), null); assert.equal(await p.evaluate(() => localStorage.getItem('lcnda-classe-eleve')), null);
+                await p.evaluate(() => localStorage.setItem('lcnda-classe-eleve', JSON.stringify({on: true, level: 'c3'}))); await p.reload(); await p.waitForSelector('#vf-eleve .vf-eleve-in', { timeout: 10000 }); // l'empreinte perdue (réglages remis à zéro)
+                await p.click('#vf-eleve details summary'); await p.click('#vf-eleve [data-vfe-exit]'); await p.waitForTimeout(400); assert.equal(await p.$('#vf-eleve'), null, 'plus de code gardé : on sort');
+                await ctx.close();
+            });
             await t('🧭 Je veux… : « organiser une fête », « audio guide » trouvés ; widget 🏡 au tableau de bord', async () => {
                 const { ctx, p } = await open({ width: 1280, height: 900 });
                 const found = await p.evaluate(() => { const out = []; for (const f of window.LCNDA_EXT.quickSearchProviders) { try { out.push(...(f('fête') || []).map(x => x.label), ...(f('audio guide') || []).map(x => x.label)); } catch (_) {} } return out.join(' | '); });

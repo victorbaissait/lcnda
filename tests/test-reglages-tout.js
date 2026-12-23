@@ -103,7 +103,8 @@ const REVIEWED_KEPT = {
         const never = ['genealogie-artist-keys', 'genealogie-auto-backup-settings', 'genealogie-auto-backup-lock', 'genealogie-settings-unsent', 'genealogie-settings-profiles', 'genealogie-layout-profiles',
             'genealogie-sosa-root', 'genealogie-sosa-multi', 'genealogie-tx-draft-new', 'genealogie-tx-draft-m12', 'genealogie-tx-cmp-draft-5', 'genealogie-tx-pages-pliees-7', 'genealogie-gov-dl', 'genealogie-meteo-dl',
             'genealogie-bg-photo', 'lcnda-langue', 'lcnda-mode-simple-device', 'lcnda-jeux-dos-image', 'lcnda-journal-erreurs', 'lcnda-faces-job', 'lcnda-relecture-abc', 'lcnda-photomaps-view:12',
-            'lcnda-settings-renamed-v1', 'lcnda-designs-ui-v2', 'lcnda_puzzle-base-v2', 'theme', 'inconnue'];
+            'lcnda-settings-renamed-v1', 'lcnda-designs-ui-v2', 'lcnda_puzzle-base-v2', 'theme', 'inconnue',
+            'lcnda-classe-eleve', 'lcnda-classe-eleve-brouillon', 'lcnda-atelier-pdfpos', 'lcnda-i2b-piste', 'lcnda-musique-file', 'lcnda-reglages-annonce'];
         for (const k of never) assert.equal(R.isAllKey(k), false, k);
         const kept = ['genealogie-design', 'genealogie-side-order', 'lcnda-side-order', 'genealogie-list-hidden', 'genealogie-list-columns', 'lcnda-sort:listes:persons', 'genealogie-shortcuts',
             'genealogie-tx-aide-ia-place', 'genealogie-tx-trouve-mode', 'genealogie-tx-comparer-image', 'genealogie-tx-cmp-mode', 'genealogie-tx-cmp-ma-lecture', 'genealogie-map-options',

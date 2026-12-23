@@ -383,6 +383,11 @@ function ael_link_child(PDO $pdo, int $fid, int $child, array &$made): void
 {
     $s = $pdo->prepare('SELECT count(*) FROM family_children WHERE family_id=? AND child_id=?'); $s->execute([$fid, $child]);
     if ((int) $s->fetchColumn()) { return; }
+    // l'arbre en ligne peut dire l'inverse du tien (homonymes père et fils) : jamais quelqu'un ancêtre de son propre parent
+    $p = $pdo->prepare('SELECT partner1_id, partner2_id FROM families WHERE id=?'); $p->execute([$fid]);
+    foreach ($p->fetch(PDO::FETCH_NUM) ?: [] as $parent) {
+        if (import_link_loops($pdo, $child, (int) $parent)) { throw new LcndaBadInput(import_loop_message($pdo, $child, (int) $parent) . ' ' . i18n_t('Laisse cette ligne de côté (homonymes ?).')); }
+    }
     $pdo->prepare('INSERT INTO family_children(family_id,child_id) VALUES(?,?)')->execute([$fid, $child]);
     $made['children'][] = (int) $pdo->lastInsertId();
 }

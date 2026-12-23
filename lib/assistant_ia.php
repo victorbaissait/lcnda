@@ -1102,7 +1102,7 @@ function aia_rephrase(array $d): array
     $sys = "Tu aides à utiliser un logiciel de généalogie. Réécris la demande en une phrase courte (moins de 12 mots), qui commence par un verbe à l'infinitif, avec les mots de cette liste de choses que le logiciel sait faire. Réponds seulement par la phrase, sans guillemets.\n- " . implode("\n- ", $names);
     [$msg, $err] = aia_ollama((string) $m['tag'], [['role' => 'system', 'content' => $sys], ['role' => 'user', 'content' => $q]], null);
     if ($err !== '') { throw new RuntimeException($err); }
-    $text = trim((string) preg_replace('/\s+/u', ' ', strip_tags((string) ($msg['content'] ?? ''))), " \t\n\"«»");
+    $text = (string) preg_replace(['/\s+/u', '/^[\s"«»]+|[\s"«»]+$/u'], [' ', ''], strip_tags((string) ($msg['content'] ?? ''))); // lettre par lettre : trim() coupait « Zoë » en deux
     return ['text' => mb_substr($text, 0, 160)];
 }
 

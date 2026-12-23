@@ -19,6 +19,7 @@ function dna_ensure(PDO $pdo): void
 {
     static $done = false;
     if ($done) { return; }
+    if (db_read_request_shadow($pdo, ['dna_kits', 'dna_matches', 'dna_segments', 'dna_groups'], __FUNCTION__)) { return; } // 🔒 une lecture (GET) ne crée rien : tables temporaires vides
     $pdo->exec("CREATE TABLE IF NOT EXISTS dna_kits (id INTEGER PRIMARY KEY AUTOINCREMENT, person_id INTEGER, label TEXT NOT NULL DEFAULT '', company TEXT NOT NULL DEFAULT '',
         kit_number TEXT NOT NULL DEFAULT '', test_type TEXT NOT NULL DEFAULT 'autosomal', test_date TEXT NOT NULL DEFAULT '', haplo_y TEXT NOT NULL DEFAULT '', haplo_mt TEXT NOT NULL DEFAULT '',
         data_json TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
@@ -338,18 +339,14 @@ function dna_links_person(PDO $pdo, int $from, int $to): void
 function dna_lines(PDO $pdo, int $pid, int $depth = 10): array
 {
     $depth = max(1, min(14, $depth));
-    // les parents biologiques d'abord (une adoption ne transmet pas l'ADN)
-    $parents = $pdo->prepare("SELECT f.partner1_id, f.partner2_id, p1.gender AS g1, p2.gender AS g2 FROM family_children fc JOIN families f ON f.id=fc.family_id LEFT JOIN persons p1 ON p1.id=f.partner1_id LEFT JOIN persons p2 ON p2.id=f.partner2_id
-        WHERE fc.child_id=? ORDER BY (fc.relation_to_partner1='biological' AND fc.relation_to_partner2='biological') DESC, fc.id LIMIT 1");
+    require_once __DIR__ . '/filiation.php';
     $info = $pdo->prepare("SELECT p.id, p.first_name, p.last_name, p.gender,
         (SELECT COALESCE(NULLIF(e.sort_date,''), CAST(e.year AS TEXT), e.date_text) FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag IN ('BIRT','CHR','BAPM') ORDER BY t.gedcom_tag='BIRT' DESC LIMIT 1) AS birth,
         (SELECT COALESCE(NULLIF(e.sort_date,''), CAST(e.year AS TEXT), e.date_text) FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag IN ('DEAT','BURI') ORDER BY t.gedcom_tag='DEAT' DESC LIMIT 1) AS death
         FROM persons p WHERE p.id=?");
     $one = static function (int $id) use ($info): ?array { $info->execute([$id]); $r = $info->fetch(); return $r ? ['id' => (int) $r['id'], 'name' => trim($r['first_name'] . ' ' . $r['last_name']), 'gender' => $r['gender'], 'birth' => (string) ($r['birth'] ?? ''), 'death' => (string) ($r['death'] ?? '')] : null; };
-    $par = static function (int $id) use ($parents): array { $parents->execute([$id]); $r = $parents->fetch(); if (!$r) { return [null, null]; }
-        $a = $r['partner1_id'] !== null ? (int) $r['partner1_id'] : null; $b = $r['partner2_id'] !== null ? (int) $r['partner2_id'] : null;
-        if ($r['g1'] === 'female' || $r['g2'] === 'male') { [$a, $b] = [$b, $a]; } // [père, mère]
-        return [$a, $b]; };
+    // [père, mère] biologiques seulement (une adoption ne transmet pas l'ADN)
+    $par = static function (int $id) use ($pdo): array { [$a, $b] = filiation_parents($pdo, [$id], true)[$id] ?? [0, 0]; return [$a ?: null, $b ?: null]; };
     $me = $one($pid); if (!$me) { throw new RuntimeException('Personne introuvable.'); }
     $line = static function (int $start, int $k) use ($par, $one, $depth): array { $out = []; $cur = $start; $seen = [];
         for ($g = 1; $g <= $depth; $g++) { $p = $par($cur)[$k]; if (!$p || isset($seen[$p])) { break; } $seen[$p] = true; $out[] = ['gen' => $g] + ($one($p) ?? ['id' => $p, 'name' => '?']); $cur = $p; }

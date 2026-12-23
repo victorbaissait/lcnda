@@ -485,7 +485,7 @@
         const svg = await ext.diagramSvg(it.id); if (!svg) return toast(i18n('Ce diagramme est vide.'), 'error');
         const png = await svgToPng(svg); const P2 = window.LCNDA_PICKER || A();
         const f = new File([T().fromDataUrl(png).data], `diagramme-${it.id}.png`, {type: 'image/png'}); const m = await P2.importMediaFile(f, ['image']);
-        ed.lastRange = range; T2(ed, figureHtml(ed, mediaSrc(m), {mid: m.id, alt: it.title, w: 9999}).replace('</figure>', `<figcaption contenteditable="true">${esc(it.title)}</figcaption></figure>`));
+        ed.lastRange = range; T2(ed, figureHtml(ed, mediaSrc(m), {mid: m.id, alt: it.title, w: 9999}).replace('</figure>', () => `<figcaption contenteditable="true">${esc(it.title)}</figcaption></figure>`));
     }
     const svgToPng = svg => new Promise((res, rej) => { const img = new Image(), url = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml'})); img.onload = () => { const w = img.naturalWidth || 900, h = img.naturalHeight || 600, k = Math.min(2, 1800 / w), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/png')); }; img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Diagramme illisible.')); }; img.src = url; });
     tools.svgToPng = svgToPng;

@@ -19,6 +19,7 @@ function esp_plants_ensure(PDO $pdo): void
 {
     static $done = false;
     if ($done) { return; }
+    if (db_read_request_shadow($pdo, ['plant_links'], __FUNCTION__)) { return; } // 🔒 une lecture (GET) ne crée rien : tables temporaires vides
     // d'abord une simple lecture (écrire pendant la lecture d'une fiche ferait « base verrouillée »)
     if ((int) $pdo->query("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='plant_links'")->fetchColumn() === 1) { $done = true; return; }
     $pdo->exec("CREATE TABLE IF NOT EXISTS plant_links (id INTEGER PRIMARY KEY AUTOINCREMENT, qid TEXT NOT NULL DEFAULT '', label TEXT NOT NULL DEFAULT '', la TEXT NOT NULL DEFAULT '',

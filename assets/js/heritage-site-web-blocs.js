@@ -277,7 +277,7 @@ a { color: var(--lc-principale); }
             const p = await rootPerson(); if (!p) return null;
             const last = p.name.split(/\s+/).pop(); const title = `La famille ${last}`; const ctx = {title};
             return {settings: {title, tpl: 'famille', desc: `Le site de la famille ${last} : son histoire, son arbre, ses photos.`}, theme: theme(), css: BASE_CSS, js: '', pages: [
-                page('Accueil', 'index', [H('header', ctx), H('hero', ctx).replace('Une phrase pour dire de quoi parle ce site.', `Notre histoire, nos ancêtres, nos photos : bienvenue chez les ${last}.`), H('text', ctx).replace('Un titre', 'Notre histoire'), H('chart', ctx), H('footer', ctx)]),
+                page('Accueil', 'index', [H('header', ctx), H('hero', ctx).replace('Une phrase pour dire de quoi parle ce site.', () => `Notre histoire, nos ancêtres, nos photos : bienvenue chez les ${esc(last)}.`), H('text', ctx).replace('Un titre', 'Notre histoire'), H('chart', ctx), H('footer', ctx)]),
                 page('Notre arbre', 'arbre', [H('header', ctx), H('tree', ctx, {p}), H('footer', ctx)]),
                 page('Photos', 'photos', [H('header', ctx), H('photos', ctx, {p}), H('footer', ctx)]),
                 page('Nous écrire', 'contact', [H('header', ctx), H('contact', ctx), H('footer', ctx)]),
@@ -297,7 +297,7 @@ a { color: var(--lc-principale); }
             const pl = await pickPlace('Quel village ?'); if (!pl) return null;
             const name = pl.name.split(',')[0].trim(); const title = name; const ctx = {title};
             return {settings: {title, tpl: 'village', desc: `${name} : son histoire et ses familles.`}, theme: theme({primary: '#3d5a2a', accent: '#c9a227', bg: '#f8f7f1'}), css: BASE_CSS, js: '', pages: [
-                page('Le village', 'index', [H('header', ctx), H('hero', ctx).replace('Une phrase pour dire de quoi parle ce site.', `L’histoire de ${name} et des familles qui y ont vécu.`), H('text', ctx).replace('Un titre', `${name} autrefois`), H('place', ctx, {p: pl}), H('footer', ctx)]),
+                page('Le village', 'index', [H('header', ctx), H('hero', ctx).replace('Une phrase pour dire de quoi parle ce site.', () => `L’histoire de ${esc(name)} et des familles qui y ont vécu.`), H('text', ctx).replace('Un titre', () => `${esc(name)} autrefois`), H('place', ctx, {p: pl}), H('footer', ctx)]),
                 page('Son histoire', 'histoire', [H('header', ctx), H('text', ctx).replace('Un titre', 'Les grandes dates'), H('quote', ctx), H('footer', ctx)]),
                 page('Nous écrire', 'contact', [H('header', ctx), H('contact', ctx), H('footer', ctx)]),
             ]};

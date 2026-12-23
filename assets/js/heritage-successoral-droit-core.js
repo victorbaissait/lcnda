@@ -148,11 +148,33 @@
     /* ═════ 💶 les droits de succession (estimation, art. 777 et 779 du CGI, valeurs de 2024) ═════ */
     const ABAT = {conjoint: Infinity, enfant: 100000, parent: 100000, petitenfant: 1594, frere: 15932, neveu: 7967, autre: 1594, handicap: 159325};
     const BAREME = {ligne: [[8072, .05], [12109, .10], [15932, .15], [552324, .20], [902838, .30], [1805677, .40], [Infinity, .45]], frere: [[24430, .35], [Infinity, .45]], parent4: [[Infinity, .55]], autre: [[Infinity, .60]]};
-    /** le lien fiscal d'un héritier d'après sa ligne du tableau (rôle, a, b, degré) */
-    const lienOf = r => (r.role === 'spouse' ? 'conjoint' : r.a === 0 && r.b === 1 ? 'enfant' : r.a === 0 && r.b >= 2 ? (r.via === 'repr' ? 'enfant' : 'petitenfant') : r.b === 0 && r.a >= 1 ? 'parent' : r.a === 1 && r.b === 1 ? 'frere' : r.a === 1 && r.b === 2 ? 'neveu' : (r.deg || 99) <= 4 ? 'parent4' : 'autre');
-    function droits(montant, lien, {handicap = false, frereExonere = false} = {}) {
+    /**
+     * Le lien fiscal d'un héritier d'après sa ligne du tableau (rôle, a, b, degré, via).
+     * En représentation (via = 'repr'), l'abattement et le tarif suivent le lien du représenté : « enfants vivants ou
+     * représentés » (art. 779 I), « frères et sœurs vivants ou représentés » (art. 777) — Cass. 1re civ. 3 octobre 2019,
+     * n° 18-18.736 : la représentation s'entend de la même façon pour les deux articles.
+     */
+    const lienOf = r => (r.role === 'spouse' ? 'conjoint' : r.a === 0 && r.b === 1 ? 'enfant' : r.a === 0 && r.b >= 2 ? (r.via === 'repr' ? 'enfant' : 'petitenfant') : r.b === 0 && r.a >= 1 ? 'parent' : r.a === 1 && r.b === 1 ? 'frere' : r.a === 1 && r.b >= 2 && r.via === 'repr' ? 'frere' : r.a === 1 && r.b === 2 ? 'neveu' : (r.deg || 99) <= 4 ? 'parent4' : 'autre');
+    /**
+     * La part de l'abattement de chaque héritier (0 à 1) : entre les représentants d'un héritier prédécédé ou
+     * renonçant, l'abattement du représenté se divise d'après les règles de la dévolution légale (art. 779 I du CGI).
+     * rows : les lignes des héritiers (id, via, parent, share) → Map(id → part).
+     */
+    function abatParts(rows) {
+        const list = (rows || []).filter(r => r && r.id != null).map(r => ({...r, id: Number(r.id)})), byId = new Map(list.map(r => [r.id, r]));
+        const souche = r => { let x = r, n = 0; while (x && x.via === 'repr' && x.parent !== null && x.parent !== undefined && n++ < 32) { x = byId.get(Number(x.parent)); } return x && x.id !== r.id ? x.id : null; };
+        const share = r => { try { return num(parse(String(r.share || '0'))); } catch (_) { return 0; } };
+        const tot = new Map();
+        list.forEach(r => { const s = r.via === 'repr' ? souche(r) : null; if (s !== null) { tot.set(s, (tot.get(s) || 0) + share(r)); } });
+        const out = new Map();
+        list.forEach(r => { const s = r.via === 'repr' ? souche(r) : null, t = s === null ? 0 : (tot.get(s) || 0); out.set(r.id, s === null || t <= 0 ? 1 : share(r) / t); });
+        return out;
+    }
+    /** abatPart : la part de l'abattement du représenté qui revient à cet héritier (abatParts) ; 1 = l'abattement entier */
+    function droits(montant, lien, {handicap = false, frereExonere = false, abatPart = 1} = {}) {
         if (lien === 'conjoint' || frereExonere) return {abattement: 0, taxable: 0, droits: 0, exonere: true};
-        const ab = (ABAT[lien] ?? (lien === 'parent4' ? 1594 : ABAT.autre)) + (handicap ? ABAT.handicap : 0), taxable = Math.max(0, montant - ab);
+        const part = Number.isFinite(Number(abatPart)) ? Math.min(1, Math.max(0, Number(abatPart))) : 1;
+        const ab = Math.round((ABAT[lien] ?? (lien === 'parent4' ? 1594 : ABAT.autre)) * part) + (handicap ? ABAT.handicap : 0), taxable = Math.max(0, montant - ab);
         const sc = lien === 'enfant' || lien === 'parent' || lien === 'petitenfant' ? BAREME.ligne : lien === 'frere' ? BAREME.frere : lien === 'parent4' || lien === 'neveu' ? BAREME.parent4 : BAREME.autre; // neveu, nièce : 3e degré, 55 %
         let rest = taxable, low = 0, tax = 0;
         for (const [hi, rate] of sc) { const slice = Math.min(rest, hi - low); if (slice <= 0) break; tax += slice * rate; rest -= slice; low = hi; }
@@ -215,5 +237,5 @@
         return {rows: out, extra};
     }
 
-    return {notoriete, F, parse, str, num, REGIMES, regimeOf, filiationOf, historical, reserveOf, liberalites, regime, ABAT, BAREME, lienOf, droits, delais, cascade, abroad};
+    return {notoriete, F, parse, str, num, REGIMES, regimeOf, filiationOf, historical, reserveOf, liberalites, regime, ABAT, BAREME, lienOf, abatParts, droits, delais, cascade, abroad};
 });

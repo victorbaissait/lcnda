@@ -490,6 +490,8 @@ function atelier_parse_any(string $text): array
     $t = ltrim($text);
     $empty = ['refs' => [], 'notes' => [], 'collections' => [], 'title' => '', 'format' => '', 'files' => 0];
     // XML : jamais de DOCTYPE ni d'ENTITY (bombes d'entités, fichiers lus en douce) — un export Zotero ou EndNote n'en a pas
+    require_once __DIR__ . '/xml_sur.php';
+    if (str_starts_with($t, '<') && !xml_encoding_plain($t)) { throw new RuntimeException(XML_ENCODING_REFUSED); }
     if (str_starts_with($t, '<') && preg_match('/<!DOCTYPE|<!ENTITY/i', $t)) { throw new RuntimeException('Fichier refusé : il contient des déclarations XML (DOCTYPE ou ENTITY) qu’un export de bibliographie n’utilise pas.'); }
     if (str_starts_with($t, '<') && str_contains($t, 'rdf:RDF')) { return ['format' => 'Zotero RDF'] + atelier_parse_zotero_rdf($text) + $empty; }
     if (str_starts_with($t, '<') && preg_match('/<records?\b/i', $t)) { return ['format' => 'EndNote XML', 'refs' => atelier_parse_endnote($text)] + $empty; }

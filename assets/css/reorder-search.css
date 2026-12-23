@@ -1,4 +1,4 @@
-/* LCNDA — 🔎 Chercher dans les listes à ranger (assets/js/app-reorder-search.js ; docs/UI.md).
+/* LCNDA — 🔍 Chercher dans les listes à ranger (assets/js/app-reorder-search.js ; docs/UI.md).
    La case, les choix et la phrase viennent des modèles de l'app (UI.searchField, .segmented, .empty-line) : ici, la place seulement. */
 .rs-on:not(.rs-susp) [data-rs-out] { display: none !important; }
 .rs-bar { position: sticky; top: var(--rs-top, 0px); z-index: 4; box-sizing: border-box; display: grid; gap: 8px; margin: 0 0 10px; padding: 8px 0; background: var(--white, #fff); min-width: 0; max-width: 100%; }

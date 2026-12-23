@@ -120,9 +120,10 @@
 
     /* Mise en forme simple du texte : # titre, ## sous-titre, - liste, 1. liste, **gras**, *italique*, [texte](https://…), > citation */
     function md(src) {
-        const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*(?!\s)(.+?)\*/g, '$1<em>$2</em>').replace(/__(.+?)__/g, '<u>$1</u>')
-            .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, t, u) => `<a href="${u}" target="_blank" rel="noopener noreferrer" title="${u}">↗ ${t}</a>`)
-            .replace(/\[\^(\d{1,2})\]/g, '<sup class="kf-ref"><a href="#kf-fn-$1" data-kf-ref="$1">$1</a></sup>'); // ¹ un renvoi vers le bloc « Notes de bas de page » (heritage-fiches-plus.js)
+        const inline = s => { const urls = []; return esc(s).replace(/\]\((https?:\/\/[^\s)]+)\)/g, (m, u) => `](\ue000${urls.push(u) - 1})`) // l'adresse à part : « * » et « __ » n'y sont pas de la mise en forme
+            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*(?!\s)(.+?)\*/g, '$1<em>$2</em>').replace(/__(.+?)__/g, '<u>$1</u>')
+            .replace(/\[([^\]]+)\]\(\ue000(\d+)\)/g, (m, t, i) => `<a href="${urls[i]}" target="_blank" rel="noopener noreferrer" title="${urls[i]}">↗ ${t}</a>`).replace(/\ue000(\d+)/g, (m, i) => urls[i] ?? m)
+            .replace(/\[\^(\d{1,2})\]/g, '<sup class="kf-ref"><a href="#kf-fn-$1" data-kf-ref="$1">$1</a></sup>'); }; // ¹ un renvoi vers le bloc « Notes de bas de page » (heritage-fiches-plus.js)
         const out = []; let list = null;
         const flush = () => { if (list) { out.push(`<${list.t}>${list.items.map(i => `<li>${i}</li>`).join('')}</${list.t}>`); list = null; } };
         for (const line of String(src || '').split('\n')) {
@@ -507,7 +508,7 @@
             const tools = editing ? `<span class="h-fi-tools">${frameBtn}<button type="button" class="h-bt h-fi-arrow" data-fi-up="${i}" title="Avant">↑</button><button type="button" class="h-bt h-fi-arrow" data-fi-down="${i}" title="Après">↓</button><button type="button" class="h-bt" data-fi-edit="${i}" title="Modifier">✎</button>${b.type === 'divider' && !b.frame ? '' : cb}<button type="button" class="h-bt" data-fi-dup="${i}" title="Dupliquer">⧉</button><button type="button" class="h-bt" data-fi-del="${i}" title="Supprimer">🗑</button></span>`
                 : (['screen'].includes(b.type) ? `<button type="button" class="button small secondary" data-ct-open-screen="${esc(b.target)}" title="Ouvrir en grand">↗</button>` : '') + (kiosk() ? '' : `<button type="button" class="h-bt h-fi-quickedit" data-fi-edit="${i}" title="Modifier">✎</button>`);
             if (b.type === 'divider') return b.frame ? `<div class="cadre-head h-fi-divider is-framed" data-fi-block="${i}" style="${b.color ? `--fi-c:${esc(b.color)}` : ''}"><h3>${esc(b.title || 'Intertitre')}</h3>${tools}</div>` : `<div class="span-12 h-fi-divider" data-fi-block="${i}" style="${b.color ? `--fi-c:${esc(b.color)}` : ''}"><h3>${esc(b.title || 'Intertitre')}</h3>${tools}</div>`;
-            const html = A().card(i + 1, '\u0001', '', blockBody(b), 'span-' + (b.width || '12'), tools).replace('\u0001', `${kindOfB(b)[1]} ${esc(titleOf(b))}`);
+            const html = A().card(i + 1, '\u0001', '', blockBody(b), 'span-' + (b.width || '12'), tools).replace('\u0001', () => `${kindOfB(b)[1]} ${esc(titleOf(b))}`);
             const cd = cadreOf(b);
             return html.replace('<section class="card', `<section data-fi-block="${i}" style="${b.color ? `--fi-c:${esc(b.color)};` : ''}${cd.css}" class="h-fi-block ${b.color ? 'has-color' : ''} ${cd.cls} card`);
         };
@@ -700,7 +701,7 @@
     }
     /** 🧾 la fiche en LaTeX (à partir de son Markdown) : titres, gras, italique, listes, liens ; les caractères spéciaux échappés */
     function sheetLatex(c) {
-        const ex = t => String(t).replace(/\\/g, '\\textbackslash{}').replace(/([#$%&_{}])/g, '\\$1').replace(/~/g, '\\textasciitilde{}').replace(/\^/g, '\\textasciicircum{}');
+        const ex = t => String(t).replace(/\\/g, '\u0000').replace(/([#$%&_{}])/g, '\\$1').replace(/~/g, '\\textasciitilde{}').replace(/\^/g, '\\textasciicircum{}').replace(/\u0000/g, '\\textbackslash{}');
         const inl = t => ex(t).replace(/\*\*(.+?)\*\*/g, '\\textbf{$1}').replace(/\*(.+?)\*/g, '\\emph{$1}').replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, a, u) => `\\href{${u.replace(/\\([#$%&_{}])/g, '$1')}}{${a}}`);
         const out = []; let inList = false;
         for (const line of String(sheetMarkdown(c)).split('\n')) {

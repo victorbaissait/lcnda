@@ -241,6 +241,9 @@
         'lcnda-journal-erreurs', 'lcnda-l10r-mots', 'lcnda-terrain-n', 'lcnda-graphs-ping', 'lcnda-faces-job', // journal, cache, compte, signal, tâche en cours
         'lcnda-media-picker-recent', 'lcnda-mes-cartes-cur', 'lcnda-photomaps-current', // les derniers médias, la carte ouverte : des fiches de cette base
         'lcnda-research-forms', // les formulaires de recherche remplis : des brouillons
+        'lcnda-classe-eleve', 'lcnda-classe-eleve-brouillon', // 🏫 le mode élève allumé sur CET ordinateur (avec l'empreinte du code) et le travail de l'élève en cours : un fichier de réglages ne doit jamais enfermer un autre ordinateur
+        'lcnda-atelier-pdfpos', 'lcnda-i2b-piste', 'lcnda-musique-file', // la dernière page lue de chaque PDF, la partie de piste en cours, la file d'écoute : passager, et lié aux fiches de cette base
+        'lcnda-reglages-annonce', // le bandeau « Réglages » montré une fois : « déjà montré »
         'lcnda-polices-importees', // 📥 la liste des polices importées (app-fonts.js) : une copie de celle du serveur (lib/polices_fichier.php), refaite au démarrage
         'lcnda-succ-chrono', 'lcnda-succ-chrono-act', // le chronomètre des Successions en marche
         'lcnda-premier-choice', 'lcnda-premier-go', 'lcnda-shape-one', 'lcnda-insee-checked', 'lcnda-insee-told', 'lcnda-ael-reminded', // premier lancement, « déjà montré », dates
@@ -2415,7 +2418,7 @@
             hpos = i; syncControls(); refreshLayers(); refreshHistory(); syncCrop();
         };
         // H7 : une suppression faite sans question ; « ↶ Annuler » dans le message en bas à gauche (tant que rien d'autre n'a changé depuis)
-        const undoable = message => { const at = hpos; A().undoToast?.(message, {undo: () => { if (!dlg.isConnected) throw new Error('la retouche est fermée'); if (hpos !== at) throw new Error('d’autres changements ont suivi : utilise ↶ dans la barre de l’outil'); restore(at - 1); }, redo: () => { if (dlg.isConnected && hpos === at - 1) restore(at); }}); };
+        const undoable = message => { const at = history[hpos]; A().undoToast?.(message, {undo: () => { if (!dlg.isConnected) throw new Error('la retouche est fermée'); if (history[hpos] !== at) throw new Error('d’autres changements ont suivi : utilise ↶ dans la barre de l’outil'); restore(hpos - 1); }, redo: () => { if (dlg.isConnected && history[hpos + 1] === at) restore(hpos + 1); }}); }; // l'étape elle-même, pas son numéro (⌘Z puis un autre geste redonne le même numéro)
         const undoBtn = $('[data-rt-undo]'), redoBtn = $('[data-rt-redo]');
         function refreshHistory() {
             try { paintBoard(); } catch (_) {} // 📏 la zone de travail et la taille finale suivent ↶ ↷
@@ -4289,8 +4292,9 @@
             projBusy = true; const btn = $('[data-rt-projsave]'); btn.disabled = true; window.LCNDA_UI?.savedStatus?.(statusEl, 'saving'); lastStatus = 'saving';
             try {
                 const t = document.createElement('canvas'), k = Math.min(1, 320 / Math.max(pw, ph)); t.width = Math.max(1, Math.round(pw * k)); t.height = Math.max(1, Math.round(ph * k)); const tg = t.getContext('2d'); tg.fillStyle = '#fff'; tg.fillRect(0, 0, t.width, t.height); tg.drawImage(canvas, 0, 0, t.width, t.height);
-                const r = await A().api('save_retouch_project', {}, {method: 'POST', body: {id: asNew ? 0 : projId, name, media_id: item.id || 0, source: from, thumb: t.toDataURL('image/jpeg', 0.8), project: await projectData()}});
-                projId = r.result.id; projName = r.result.name; nameIn.value = projName; projKey = curKey(); showProj();
+                const project = await projectData(), key = curKey(); // ce qui part : un geste fait pendant l'envoi reste à enregistrer
+                const r = await A().api('save_retouch_project', {}, {method: 'POST', body: {id: asNew ? 0 : projId, name, media_id: item.id || 0, source: from, thumb: t.toDataURL('image/jpeg', 0.8), project}});
+                projId = r.result.id; projName = r.result.name; nameIn.value = projName; projKey = key; showProj();
             } catch (err) { window.LCNDA_UI?.savedStatus?.(statusEl, 'error'); lastStatus = 'error'; toast(err.message, 'error'); }
             finally { projBusy = false; btn.disabled = false; }
         }

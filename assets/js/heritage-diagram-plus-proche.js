@@ -343,7 +343,7 @@
         const dlg = prev?.closest?.('.h-dg-dlg'), exp = dlg?.querySelector('[data-dg-expdlg]'); if (!exp || kiosk() || dlg.querySelector('[data-p7-layout], [data-l18a-layout], [data-l18b-layout], [data-l18c-layout], [data-pp-layout]')) return;
         const b = document.createElement('button'); b.type = 'button'; b.className = 'button small secondary'; b.dataset.ppLayout = '1';
         b.textContent = '📐 ' + i18n('Améliorer dans l’atelier de mise en page'); b.title = i18n('Le dessin dans une page, avec un titre et une légende à écrire');
-        b.addEventListener('click', () => { const svg = dlg.querySelector('[data-dg-preview] svg')?.outerHTML || DR.svg(api.spec()), go = ext.diagramPlus7?.toLayout;
+        b.addEventListener('click', () => { const shown = dlg.querySelector('[data-dg-preview] svg'), svg = shown ? new XMLSerializer().serializeToString(shown) : DR.svg(api.spec()), go = ext.diagramPlus7?.toLayout;
             if (!go) { A()?.toast?.(i18n('L’atelier de mise en page n’est pas disponible ici.'), 'error'); return; } go(svg, api.spec()).catch(e => A()?.toast?.(e?.message || String(e), 'error')); });
         exp.before(b);
     }

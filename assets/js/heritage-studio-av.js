@@ -220,13 +220,13 @@
             if (asNew || !name) { const n = await A().askText({title: 'Enregistrer le projet son', message: 'Nom du projet (pour le retrouver dans « 📂 Projets… » ou Listes → Outils de modification) :', value: name || media.title || 'Mon son', okLabel: 'Enregistrer'}); if (n === null) return; name = n.trim().slice(0, 160); if (!name) return toast('Donne un nom au projet.', 'error'); }
             projBusy = true; const btn = $('[data-au-saveproj]'), l0 = btn.textContent; btn.disabled = true; UIx().savedStatus?.(dl, 'saving');
             try {
-                const blob = await encodeFlac(buf, x => { btn.textContent = `Préparation… ${Math.round(x * 100)} %`; }); btn.textContent = `Envoi (${(blob.size / 1048576).toFixed(1)} Mo)…`;
+                const sent = buf, blob = await encodeFlac(buf, x => { btn.textContent = `Préparation… ${Math.round(x * 100)} %`; }); btn.textContent = `Envoi (${(blob.size / 1048576).toFixed(1)} Mo)…`;
                 const send = async id => { const fd = new FormData(); fd.append('file', blob, 'projet.flac'); fd.append('id', String(id)); fd.append('name', name); fd.append('media_id', String(media.id || 0)); fd.append('source', proj?.source || media.filename || ''); fd.append('duration', String(buf.duration)); fd.append('data', JSON.stringify({v: 1, mode: 'classic', rack, regions: carryRegions})); fd.append('csrf', S().csrf);
                     const r = await fetch('api.php?action=save_audio_project', {method: 'POST', body: fd, headers: {'X-CSRF-Token': S().csrf}}); return [r, await r.json().catch(() => ({error: 'Réponse illisible du serveur'}))]; };
                 let [r, j] = await send(asNew ? 0 : projId);
                 if (!asNew && projId && /introuvable/i.test(j.error || '')) { [r, j] = await send(0); if (r.ok && !j.error) toast('Ce projet avait été supprimé entre-temps : il est enregistré de nouveau.'); } // supprimé ailleurs (liste, autre fenêtre)
                 if (!r.ok || j.error) throw new Error(j.error || 'Enregistrement impossible.');
-                projId = j.result.id; projName = j.result.name; dirty = false; const ni = $('[data-avx-name]'); if (ni) ni.value = projName; showProj();
+                projId = j.result.id; projName = j.result.name; dirty = buf !== sent; const ni = $('[data-avx-name]'); if (ni) ni.value = projName; showProj(); // changé pendant l'envoi : pas encore enregistré
             } catch (err) { UIx().savedStatus?.(dl, 'error'); toast(err.message, 'error'); }
             finally { projBusy = false; btn.disabled = false; btn.textContent = l0; }
         }
@@ -283,7 +283,7 @@
             $('[data-avx-undo]').disabled = !history.length; $('[data-avx-redo]').disabled = !future.length;
         }
         const clampView = () => { view.dur = Math.max(0.05, Math.min(buf.duration, view.dur)); view.start = Math.max(0, Math.min(buf.duration - view.dur, view.start)); };
-        const setBuf = (nb, keepSel = false) => { history.push({buf, sel, cursor}); if (history.length > 15) history.shift(); future.length = 0; buf = nb; dirty = true; if (!keepSel) sel = null; cursor = Math.min(cursor, buf.duration); if (view.dur > buf.duration || view.start + view.dur > buf.duration) { view.start = 0; view.dur = buf.duration; } clampView(); buildPeaks(); draw(); showProj(); };
+        const setBuf = (nb, keepSel = false) => { history.push({buf, sel, cursor}); if (history.length > 15) history.shift(); AE.trimHist(history, h => h.buf, 1); future.length = 0; buf = nb; dirty = true; if (!keepSel) sel = null; cursor = Math.min(cursor, buf.duration); if (view.dur > buf.duration || view.start + view.dur > buf.duration) { view.start = 0; view.dur = buf.duration; } clampView(); buildPeaks(); draw(); showProj(); };
         buildPeaks(); requestAnimationFrame(() => draw());
         // souris
         const tAt = e => { const r = cv.getBoundingClientRect(); return Math.max(0, Math.min(buf.duration, view.start + (e.clientX - r.left) / r.width * view.dur)); };
@@ -1098,7 +1098,7 @@
         const P = proj ? projectModel(proj.project) : montageModel(sources);
         let projId = proj?.id || 0, projName = proj?.name || '';
         if (!proj && sources.length) P.v1.push({id: nid('v'), s: 0, from: 0, to: sources[0].dur, tr: {type: 'none', d: 1}, look: {}, vol: 1});
-        let sel = P.v1[0] ? {track: 'v1', id: P.v1[0].id} : null, dirty = false, pxs = 40; // pixels par seconde sur la frise
+        let sel = P.v1[0] ? {track: 'v1', id: P.v1[0].id} : null, dirty = false, savingProj = false, pxs = 40; // pixels par seconde sur la frise
         let OFF = 150; // largeur des noms de pistes, à gauche de la frise (plus large si les boutons des pistes sont grands : applyTbtn)
         // une piste libre de ce genre à ce moment-là, sinon une nouvelle
         // toujours les listes du moment (↶ ↷ et la suppression d'un rush remplacent P.v2, P.texts, P.audio)
@@ -1121,7 +1121,7 @@
         const MP = montagePrefs();
         let snapOn = MP.snap; // 🧲 aimanter (retenu dans les réglages du montage)
         const dl = bigDialog({eyebrow: 'MONTAGE VIDÉO', id: 'video', title: projName || media.title || media.filename || 'Nouveau montage',
-            bar: {icon: '🎬', undo: '<span class="ui-topbar-hist"><button type="button" class="icon-button small" data-mt-cmd="undo" data-mt-op="undo" title="Annuler (⌘Z)" data-shortcut="⌘Z" disabled>↶</button><button type="button" class="icon-button small" data-mt-cmd="redo" data-mt-op="redo" title="Rétablir (⇧⌘Z)" data-shortcut="⇧⌘Z" disabled>↷</button></span>', exportAttrs: 'data-mt-export', saveAttrs: 'data-mt-saveproj', saveTitle: 'Enregistrer le projet de montage, pour le rouvrir et continuer plus tard (⌘S)'}, onClose: async () => { eng?.pause(); return !dirty || await A().confirmBox('💾 Enregistrer le projet le garde pour plus tard.', {title: 'Fermer sans enregistrer le projet ?', okLabel: 'Fermer sans enregistrer', danger: true}); },
+            bar: {icon: '🎬', undo: '<span class="ui-topbar-hist"><button type="button" class="icon-button small" data-mt-cmd="undo" data-mt-op="undo" title="Annuler (⌘Z)" data-shortcut="⌘Z" disabled>↶</button><button type="button" class="icon-button small" data-mt-cmd="redo" data-mt-op="redo" title="Rétablir (⇧⌘Z)" data-shortcut="⇧⌘Z" disabled>↷</button></span>', exportAttrs: 'data-mt-export', saveAttrs: 'data-mt-saveproj', saveTitle: 'Enregistrer le projet de montage, pour le rouvrir et continuer plus tard (⌘S)'}, onClose: async () => { eng?.pause(); return !(dirty || savingProj) || await A().confirmBox('💾 Enregistrer le projet le garde pour plus tard.', {title: 'Fermer sans enregistrer le projet ?', okLabel: 'Fermer sans enregistrer', danger: true}); },
             body: `<div class="h-mt">
                 <div class="h-mt-top">
                     <div class="h-mt-stage"><canvas data-mt-canvas width="1280" height="720"></canvas><p class="h-mt-empty" data-mt-empty hidden>Importe tes vidéos et photos dans l’onglet 🎞️ Rush, puis glisse-les sur la frise (ou « ＋ Vidéo / photo à la suite »).</p></div>
@@ -1203,9 +1203,9 @@
             dirty = true; const [w, h] = sizeFor(); if (w !== cv.width || h !== cv.height) await rebuild(); drawTl(); drawRush(true); eng?.seek(eng.t); syncUndo();
         };
         /** H7 : enlevé tout de suite, avec « ↶ Annuler » dans le message (au lieu d'une question avant) */
-        const undoable = msg => { record(); const h = hpos, later = () => new Error('d’autres changements ont suivi : utilise ↶ en haut');
+        const undoable = msg => { record(); const at = hist.at(hpos), later = () => new Error('d’autres changements ont suivi : utilise ↶ en haut'); // l'étape elle-même, pas son numéro (⌘Z puis un autre geste redonne le même numéro)
             if (!A().undoToast) return toast(msg + '.');
-            A().undoToast(msg, {undo: async () => { if (hpos !== h) throw later(); await undoTo(h - 1); }, redo: async () => { if (hpos !== h - 1) throw later(); await undoTo(h); }}); };
+            A().undoToast(msg, {undo: async () => { if (histTimer) record(); if (hist.at(hpos) !== at) throw later(); await undoTo(hpos - 1); }, redo: async () => { if (histTimer) record(); if (hist.at(hpos + 1) !== at) throw later(); await undoTo(hpos + 1); }}); };
         const touch = async (lvl = 1, pane = true) => { dirty = true; schedHist(); const [w, h] = sizeFor(); if (w !== cv.width || h !== cv.height) lvl = 2; if (lvl === 2) { await rebuild(); drawTl(pane); return; } drawTl(pane); if (lvl === 1) eng?.seek(eng.t); else eng?.refresh(); };
         const onTime = (t, end) => { $('[data-mt-cur]').textContent = fmt(t); const ph = $('[data-mt-ph]'); if (ph) ph.style.left = (t * pxs + OFF) + 'px'; if (end) $('[data-mt-play]').textContent = '▶ Lire'; if (!eng?.playing || end) syncInspector(); };
         const all = () => [...P.v1.map(c => ['v1', c]), ...P.v2.map(c => ['v2', c]), ...P.texts.map(c => ['texts', c]), ...P.audio.map(c => ['audio', c])];
@@ -2040,7 +2040,6 @@
         // 💾 Enregistrer le projet : le montage est gardé (Listes → Vidéos → 🎬 Montage, ou 📂 Projets…) ; les rushes importés
         // de l'ordinateur sont d'abord envoyés dans les Médias (un projet ne garde que des médias de la base)
         const showProjName = () => { const el = $('[data-mt-projname]'); if (el) el.textContent = projId ? `🎬 ${projName}` : ''; UIx().savedStatus?.(dl, dirty ? 'dirty' : projId ? 'saved' : ''); };
-        let savingProj = false;
         async function saveProject(asNew = false) {
             if (savingProj) return; eng?.pause();
             let name = ($('[data-avx-name]')?.value || '').trim().slice(0, 160);
@@ -2059,9 +2058,10 @@
                 }
                 btn.textContent = 'Enregistrement…';
                 const send = id => A().api('save_montage_project', {}, {method: 'POST', body: {id, name, project: {...JSON.parse(JSON.stringify(P)), duration: montageEnd(P)}}});
-                let res; try { res = await send(asNew ? 0 : projId); }
+                const was = dirty; dirty = false; // un changement fait pendant l'envoi la remet à vrai
+                let res; try { res = await send(asNew ? 0 : projId).catch(err => { dirty = dirty || was; throw err; }); }
                 catch (err) { if (asNew || !projId || !/introuvable/i.test(err.message || '')) throw err; res = await send(0); toast('Ce projet avait été supprimé entre-temps : il est enregistré de nouveau.'); } // supprimé ailleurs (liste, autre fenêtre)
-                projId = res.result.id; projName = res.result.name; dirty = false; const ni = $('[data-avx-name]'); if (ni) ni.value = projName; showProjName();
+                projId = res.result.id; projName = res.result.name; const ni = $('[data-avx-name]'); if (ni) ni.value = projName; showProjName();
                 if (local.length) toast(local.length > 1 ? i18n('Les {n} fichiers importés sont maintenant dans les Médias.', {n: local.length}) : i18n('Le fichier importé est maintenant dans les Médias.'));
             } catch (err) { UIx().savedStatus?.(dl, 'error'); toast(err.message, 'error'); }
             finally { savingProj = false; btn.disabled = false; btn.textContent = l0; drawRush(true); }

@@ -460,7 +460,6 @@
         if (years && ext.courseMouvement?.on?.(spec)) return null; // 🎢 une course a déjà son film, et ses propres entrées
         const still = strip(spec, MINE), segs = [], w = width || undefined; let t = 0, IN = null, TI = null;
         if (years) { IN = quiet(() => ext.animeConstruit?.film?.(still)); TI = IN ? null : quiet(() => ext.diagramPerso?.timeInfo?.(still)); if (!(TI?.years?.length > 1)) TI = null; }
-        if (IN?.build && e) IN = null; // elle se construit déjà : l'entrée choisie prend la place
         if (e && !e.years) { IN = null; TI = null; }
         const add = (kind, dur, x = {}) => { if (dur > 0) { segs.push({kind, t0: t, dur, ...x}); t += dur; } };
         const C = D ? quiet(() => chain(spec, width)) : null, ys = TI?.years, legs = C?.legs || [];
@@ -502,7 +501,10 @@
         const o = {...(sp.o || {})}; if (how === 'none') delete o.entree; else if (HOWS.includes(how)) o.entree = {...(o.entree || {}), how}; return {...sp, o};
     }
     /** à l'ouverture dans le Studio : une scène assez longue pour le film ; sinon ce que prévoit la sorte (la construction) */
-    function sceneParams(spec) { const F = quiet(() => film(spec, {years: false})), old = ext.animeConstruit?.sceneParams?.(spec) || {}; return F ? {dur: Math.ceil(F.dur + 2 + (ext.diagramPerso?.timeInfo?.(strip(spec, MINE)) ? 6 : 0))} : old; }
+    function sceneParams(spec) { const F = quiet(() => film(spec, {years: false})), old = ext.animeConstruit?.sceneParams?.(spec) || {}; if (!F) return old; const e = entry(spec);
+        // une sorte qui se construit : l'entrée d'abord, la construction ensuite (sauf s'il y a des transformations, qui partent du dessin complet)
+        const own = quiet(() => ext.animeConstruit?.sceneParams?.(strip(spec, MINE))) || {}; if (own.params?.avance && !becoming(spec) && e?.years) { const dur = Math.ceil(F.dur + own.dur + 1); return {dur, params: {avance: [{t: r3(F.dur / dur), v: 0, e: 'linear'}, {t: r3((F.dur + own.dur * .85) / dur), v: 1, e: 'linear'}]}}; }
+        return {dur: Math.ceil(F.dur + 2 + (ext.diagramPerso?.timeInfo?.(strip(spec, MINE)) ? 6 : 0))}; }
 
     /* ═════════ Là où le diagramme est posé : l'entrée se joue une fois, quand il arrive à l'écran ═════════ */
     const HEAVY = 6e5; // un très gros dessin (carte) : il apparaît en fondu, sans être redessiné à chaque image
@@ -581,7 +583,7 @@
     const sayHtml = i => { const c = says[i]; return c ? `<p class="ui-hint dgt-say${c.ok ? '' : ' is-no'}">${esc(c.text)}</p>` : ''; };
     const wayHtml = (x, i, dis) => { const no = says[i] && !says[i].ok; return radio('dgt-way' + i, '', !x.fade && !no, ['Chaque élément voyage', 'on suit chacun des yeux, il garde sa couleur', 'seulement entre les mêmes données'], dis || no, `data-dgt-way="${i}"`) + radio('dgt-way' + i, 'fade', x.fade || no, ['En fondu', 'marche entre deux dessins quelconques', 'on perd de vue qui est qui'], dis, `data-dgt-way="${i}"`); };
     function html(spec) {
-        const ro = kiosk(), dis = ro ? ' disabled' : '', e = entry(spec), raw = spec.o?.entree || {}, D = becoming(spec), d = spec.o?.devient || {}, any = !!(e || D), TI = quiet(() => ext.diagramPerso?.timeInfo?.(strip(spec, MINE))), full = !D || D.list.length < STEP_MAX;
+        const ro = kiosk(), dis = ro ? ' disabled' : '', e = entry(spec), raw = spec.o?.entree || {}, D = becoming(spec), d = spec.o?.devient || {}, any = !!(e || D), TI = quiet(() => ext.diagramPerso?.timeInfo?.(strip(spec, MINE))), build = !!quiet(() => ext.animeConstruit?.film?.(strip(spec, MINE)))?.build, full = !D || D.list.length < STEP_MAX;
         if (ext.courseMouvement?.on?.(spec)) return `<p class="ui-hint">${esc(T('Cette course a déjà ses entrées et son film : onglet 🎢 Mouvement.'))}</p>`;
         return `<p class="ui-hint">${esc(T('▶ sous l’aperçu joue le film ; 🎬 Vidéo et 🎞 Animer l’emportent. L’image fixe, l’impression et le PDF ne changent pas.'))}</p>
             <h5 class="dgt-h">${esc(T('Entrée en scène'))}</h5><div class="dgt-opts" role="radiogroup" aria-label="${esc(T('Entrée en scène'))}">${['', ...HOWS].map(h => radio('dgt-how', h, (e?.how || '') === h, HOW_TXT[h], ro, 'data-dgt-how')).join('')}</div>
@@ -592,7 +594,7 @@
             ${any ? `<details class="dgt-more"${html.open ? ' open' : ''}><summary>⚙️ ${esc(T('Réglages avancés'))}</summary>
                 ${e ? `${secs('Durée de l’entrée', 'data-dgt-e="dur"', raw.dur, 2.5, .3, 60, .1, dis)}
                 <label class="h-dgp-row"><span>${esc(T('Dans quel ordre'))}</span><select data-dgt-e="order"${dis}>${[['', 'Celui du dessin'], ['x', 'De gauche à droite'], ['rev', 'En commençant par la fin']].map(([v, l]) => `<option value="${v}"${e.order === v ? ' selected' : ''}>${esc(T(l))}</option>`).join('')}</select></label>
-                ${TI?.years?.length > 1 ? `<label class="ui-toggle"><input type="checkbox" data-dgt-e="years"${e.years ? ' checked' : ''}${dis}><i></i>${esc(T('Puis les années défilent'))}</label>` : ''}
+                ${build || TI?.years?.length > 1 ? `<label class="ui-toggle"><input type="checkbox" data-dgt-e="years"${e.years ? ' checked' : ''}${dis}><i></i>${esc(T(build ? 'Puis il se construit' : 'Puis les années défilent'))}</label>` : ''}
                 <label class="ui-toggle"><input type="checkbox" data-dgt-e="show"${e.show ? ' checked' : ''}${dis}><i></i>${esc(T('Jouer l’entrée une fois là où le diagramme est posé (Graphiques, fiches, tableau de bord)'))}</label>` : ''}
                 ${D ? `${secs('Durée d’une transformation', 'data-dgt-d="dur"', d.dur, 2.5, .5, 30, .1, dis)}${secs('Pause sur chaque diagramme', 'data-dgt-d="hold"', d.hold, 1.2, 0, 30, .1, dis)}
                 <label class="ui-toggle"><input type="checkbox" data-dgt-d="back"${D.back ? ' checked' : ''}${dis}><i></i>${esc(T('Revenir au premier diagramme à la fin'))}</label>` : ''}

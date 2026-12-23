@@ -252,7 +252,7 @@ function lap_online(PDO $pdo, array $d): array
     if (mb_strlen($q) < 2) { throw new RuntimeException('Le nom du lieu est trop court.'); }
     $base = (string) (getenv('LCNDA_LAP_GEOCODE') ?: LAP_GEOCODE);
     $url = str_starts_with($base, 'file://') ? $base : $base . '?' . http_build_query(['q' => $q, 'index' => 'address', 'type' => 'municipality', 'limit' => 5]);
-    $res = cp_http_get($url, 400000, 15);
+    $res = db_wait_unlocked($pdo, static fn() => cp_http_get($url, 400000, 15));
     if (!$res['ok']) { return ['ok' => false, 'offline' => true, 'props' => [], 'error' => 'Pas de réseau : rien n’a été envoyé.']; }
     $j = json_decode((string) $res['body'], true);
     $props = [];

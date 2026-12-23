@@ -75,6 +75,34 @@ function topic_clean_data(array $b): array
     return $out;
 }
 
+/** ✂️ Un texte ou une liste qui dépasse la place prévue par topic_clean_block : refusé avec sa taille, jamais coupé sans un mot */
+function topic_check_sizes($b): void
+{
+    if (!is_array($b)) { return; }
+    $fmt = static fn(int $n) => number_format($n, 0, ',', ' ');
+    $of = ($t = topic_text($b['title'] ?? '', 60)) !== '' ? ' du bloc « ' . $t . ' »' : '';
+    $len = static fn($v) => is_scalar($v) ? mb_strlen(trim(str_replace("\r", '', (string) $v))) : 0;
+    $text = static function ($v, int $max, string $what, string $how) use ($fmt, $of, $len): void {
+        if (($n = $len($v)) > $max) { throw new RuntimeException($what . $of . ' contient trop de texte (' . $fmt($n) . ' caractères) : ' . $fmt($max) . ' au plus. ' . $how); }
+    };
+    $many = static function ($list, int $max, string $what) use ($fmt, $of): void {
+        if (is_array($list) && count($list) > $max) { throw new RuntimeException('Trop de ' . $what . $of . ' (' . $fmt(count($list)) . ') : ' . $max . ' au plus. Mets la suite dans un autre bloc.'); }
+    };
+    switch ($b['type'] ?? '') {
+        case 'text': $text($b['text'] ?? '', 60000, 'Le texte', 'Mets la suite dans un autre bloc.'); break;
+        case 'quote': $text($b['text'] ?? '', 8000, 'La citation', 'Mets la suite dans un bloc de texte.'); break;
+        case 'people': $many($b['ids'] ?? [], 300, 'personnes'); break;
+        case 'dates':
+            $many($b['rows'] ?? [], 400, 'dates');
+            foreach (is_array($b['rows'] ?? null) ? $b['rows'] : [] as $r) { if (is_array($r)) { $text($r['date'] ?? '', 60, 'Une date', 'Raccourcis-la.'); $text($r['text'] ?? '', 1000, 'Une ligne', 'Raccourcis-la.'); } }
+            break;
+        case 'links':
+            $many($b['rows'] ?? [], 200, 'liens');
+            foreach (is_array($b['rows'] ?? null) ? $b['rows'] : [] as $r) { if (is_array($r)) { $text($r['label'] ?? '', 200, 'Le nom d’un lien', 'Raccourcis-le.'); $text($r['url'] ?? '', 1500, 'L’adresse d’un lien', 'Raccourcis-la.'); $text($r['note'] ?? '', 500, 'La note d’un lien', 'Raccourcis-la.'); } }
+            break;
+    }
+}
+
 /** Un bloc remis d'aplomb (ce qui n'est pas prévu est laissé de côté) */
 function topic_clean_block($b): ?array
 {
@@ -471,6 +499,7 @@ function save_topic_sheet(PDO $pdo, array $data): array
     $icon = topic_text($data['icon'] ?? '📒', 16) ?: '📒';
     $color = preg_match('/^#[0-9a-f]{6}$/i', (string) ($data['color'] ?? '')) ? (string) $data['color'] : '';
     if (is_array($data['blocks'] ?? null) && count($data['blocks']) > 300) { throw new RuntimeException('Trop de blocs dans cette fiche (300 au plus) : retires-en un avant d’en ajouter.'); } // 🙈 jamais de bloc perdu en silence
+    if (is_array($data['blocks'] ?? null)) { array_map('topic_check_sizes', $data['blocks']); } // ✂️ ni de texte coupé
     $blocks = array_values(array_filter(array_map('topic_clean_block', array_slice(is_array($data['blocks'] ?? null) ? $data['blocks'] : [], 0, 300))));
     $blocks = topic_kits_fix($pdo, $blocks); // 🧱 les blocs riches : noms de fichier des images et coordonnées des lieux relus dans la base
     $template = !empty($data['template']);

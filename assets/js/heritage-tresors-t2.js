@@ -142,7 +142,7 @@
     /* ═════════ 🖨 L'impression ═════════ */
     const cssStr = s => `"${String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\r\n]+/g, ' ')}"`;
     const today = () => { try { return new Date().toLocaleDateString(window.LCNDA_I18N?.locale?.() || 'fr-FR', {day: 'numeric', month: 'long', year: 'numeric'}); } catch (_) { return new Date().toISOString().slice(0, 10); } };
-    const fill = (s, title) => String(s || '').replace(/\{titre\}/g, title).replace(/\{date\}/g, today());
+    const fill = (s, title) => String(s || '').replace(/\{titre\}/g, () => title).replace(/\{date\}/g, today());
     /** le nom de famille de la personne de départ (pour la page de garde) */
     let famName = '';
     // (lu seulement quand un écran des Trésors est montré : pas l'arbre entier à chaque démarrage, ni sur l'écran d'installation sans base)

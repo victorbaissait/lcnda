@@ -36,7 +36,7 @@ function sc2_paperless_send(PDO $pdo, array $d): array
 {
     $s = sc2_own($pdo, 'paperless');
     $m = sc2_media_row($pdo, safe_int($d['media_id'] ?? 0));
-    sc2_privacy_check($pdo, sc2_media_people($pdo, (int) $m['id']), '', sc2_living_ok($s));
+    sc2_media_check($pdo, $m, sc2_living_ok($s));
     if (filesize($m['path']) > 60 * 1024 * 1024) { throw new LcndaBadInput(i18n_t('Fichier trop gros pour être envoyé (plus de 60 Mo).')); }
     $title = mb_substr(trim((string) ($m['title'] ?: pathinfo((string) $m['filename'], PATHINFO_FILENAME))), 0, 120);
     $r = sc2_own_http($s, '/api/documents/post_document/', ['method' => 'POST', 'timeout' => 120, 'headers' => ['Authorization: Token ' . $s['key'], 'Accept: application/json'],
@@ -197,7 +197,7 @@ function sc2_transcribe(PDO $pdo, array $d, ?array $file): array
     $mid = safe_int($d['media_id'] ?? 0);
     if ($mid) {
         $m = sc2_media_row($pdo, $mid);
-        sc2_privacy_check($pdo, sc2_media_people($pdo, $mid), '', sc2_living_ok($s));
+        sc2_media_check($pdo, $m, sc2_living_ok($s));
         $path = $m['path']; $name = basename((string) $m['filename']);
     } else {
         if (!$file || (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) { throw new LcndaBadInput(i18n_t('Fichier non reçu.')); }

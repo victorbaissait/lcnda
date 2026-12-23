@@ -4,7 +4,7 @@
  *     node tests/test-projections-villes.js            (la partie navigateur : flock …/browser2.lock node tests/test-projections-villes.js)
  * 1. Sans navigateur (d3-geo de assets/vendor/d3-geo, heritage-projections-surprenantes.js, heritage-diagram-cartes.js et
  *    heritage-villes-carte.js dans un bac à sable) :
- *    · 102 projections en 5 groupes, les 52 anciennes clés gardées, chaque nouvelle avec « ✓ … · ✗ … » et sa forme (PROJ_TAGS) ;
+ *    · 153 projections en 5 groupes, les 52 anciennes clés gardées, chaque nouvelle avec « ✓ … · ✗ … » et sa forme (PROJ_TAGS) ;
  *    · chacune dessine le bord de la Terre et la France sans NaN, tout dans son cadre ; aller et retour près de Paris ;
  *    · ⬇ Sud en haut et rotation (centre à 30° E) sur trois d’entre elles ; les États-Unis (trois cartes en une) refusent les deux ;
  *    · les réglages : cylindriques équivalentes (0, 30, 37,5, 50°), Van der Grinten II / III, Ginzburg IV-IX, McBryde-Thomas,
@@ -50,9 +50,10 @@ const FRANCE = Float64Array.from([-4.5, 48.4, 2.5, 51, 8, 49, 7.5, 43.6, 3, 42.5
 const REGION = {chamberlin: [10, 0], millerstereo: [15, 20], leepacific: [-160, 0], usa: [-98, 39], trimetric: [2, 46]};
 
 const sandbox = async () => {
-    await t('102 projections en 5 groupes ; les anciennes clés restent ; chaque nouvelle a « ✓ … · ✗ … », sa forme et son groupe', () => {
+    await t('153 projections en 5 groupes ; les anciennes clés restent ; chaque nouvelle a « ✓ … · ✗ … », sa forme et son groupe', () => {
         const keys = GC.PROJS.map(p => p[0]);
-        assert.equal(keys.length, 153, String(keys.length)); // 102, puis 21 de plus (« Projections, encore » : tests/test-projections-encore.js), puis 30 (« la réserve » : tests/test-projections-reserve.js) assert.equal(new Set(keys).size, keys.length);
+        assert.equal(keys.length, 153, String(keys.length)); // 102, puis 21 de plus (« Projections, encore » : tests/test-projections-encore.js), puis 30 (« la réserve » : tests/test-projections-reserve.js)
+        assert.equal(new Set(keys).size, keys.length);
         for (const k of OLD) assert.ok(keys.includes(k), 'ancienne clé ' + k);
         for (const k of NEW) {
             const p = GC.PROJS.find(x => x[0] === k); assert.ok(p, k); assert.match(p[3], /✓ \S.* · ✗ \S/, k); assert.ok(GC.PROJ_TAGS[k], k + ' : forme'); assert.ok(GC.D3P.has(k), k + ' : d3');

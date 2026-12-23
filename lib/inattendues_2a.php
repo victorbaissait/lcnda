@@ -521,9 +521,8 @@ function i2a_bm_check(PDO $pdo, array $d): array
         curl_exec($ch);
         $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         $loc = (string) (curl_getinfo($ch, CURLINFO_REDIRECT_URL) ?: '');
-        $error = curl_errno($ch) ? curl_strerror(curl_errno($ch)) : '';
-        unset($ch);
-        if ($loc !== '') { [$code, $to, $hop] = link_follow_redirects($code, $url, $loc); if ($hop !== '') { $error = $hop; } if ($to !== $url && function_exists('link_really_moved') && link_really_moved($url, $to)) { $final = $to; } }
+        unset($ch); // (l'erreur de curl est en anglais : l'écran dit « ne répond plus »)
+        if ($loc !== '') { [$code, $to, $hop] = link_follow_redirects($code, $url, $loc); if (str_starts_with($hop, 'Redirection')) { $error = $hop; } if ($to !== $url && function_exists('link_really_moved') && link_really_moved($url, $to)) { $final = $to; } }
     }
     $ok = ($code >= 200 && $code < 400) || $code === 416 ? 1 : (in_array($code, [401, 403, 405, 429], true) ? 2 : 0);
     $pdo->prepare('UPDATE i2a_bookmarks SET status=?, ok=?, final_url=?, error=?, checked_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$code, $ok, $final, mb_substr($error, 0, 300), $id]);

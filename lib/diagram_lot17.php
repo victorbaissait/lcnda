@@ -54,18 +54,11 @@ function dl17_names(PDO $pdo, bool $mask): array
     return $out;
 }
 
-/** les parents de chacun : [enfant => [père, mère]] (le premier foyer, biologique d'abord — comme anim_people) */
+/** les parents de chacun : [enfant => [père, mère]] (lib/filiation.php) */
 function dl17_parents(PDO $pdo): array
 {
-    $g = []; foreach ($pdo->query('SELECT id, gender FROM persons') as $r) { $g[(int) $r['id']] = (string) $r['gender']; }
-    $out = [];
-    foreach ($pdo->query("SELECT fc.child_id, f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id ORDER BY (fc.relation_to_partner1='biological') DESC, fc.id") as $r) {
-        $c = (int) $r['child_id']; if (isset($out[$c])) { continue; }
-        $fa = 0; $mo = 0;
-        foreach ([(int) $r['partner1_id'], (int) $r['partner2_id']] as $p) { if (!$p) { continue; } if (($g[$p] ?? '') === 'female') { $mo = $mo ?: $p; } else { $fa = $fa ?: $p; } }
-        $out[$c] = [$fa, $mo];
-    }
-    return $out;
+    require_once __DIR__ . '/filiation.php';
+    return filiation_parents($pdo);
 }
 
 /** 🧮 les combinaisons de sortes de sources */
