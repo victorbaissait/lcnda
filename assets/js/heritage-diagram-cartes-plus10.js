@@ -708,7 +708,7 @@
     const POPSET = POP.map(([k, l]) => [l, {'[data-cq="pop"]': k}]);
     // la personne de départ, son père, sa mère (Sosa 1, 2, 3) : pour « Où chercher cet ancêtre ? »
     const sosaIds = k => async () => { const id = startId(); if (!id) return []; if (k === 1) return [id];
-        const r = await A().api('diagram_genea', {what: 'fan', root: id, gens: 3}); const x = (r.rows || []).find(y => Number(y.sosa) === k); return x ? [x.id] : []; };
+        const r = await A().api('diagram_genea', {what: 'fan', root: id, gens: 3, ...(window.LCNDA_EXT?.diagramLiving?.() || {})}); const x = (r.rows || []).find(y => Number(y.sosa) === k); return x ? [x.id] : []; };
     const kitAt = i => async () => { const r = await A().api('cartes_plus', {what: 'dna'}); return String((r.kits || [])[i]?.id ?? ''); };
     const PRESETS = {
         seekmap: [['La personne de départ', {'pk:cxp': sosaIds(1)}], ['Son père', {'pk:cxp': sosaIds(2)}], ['Sa mère', {'pk:cxp': sosaIds(3)}]],

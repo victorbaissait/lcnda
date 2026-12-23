@@ -239,7 +239,7 @@
                 {key: 'title', label: 'Titre', type: 'text', star: true, head: true, ph: 'se remplit tout seul : Joseph MARTIN à Tulle, 14 juillet 1958'},
                 {key: 'date', label: 'Date', type: 'date', star: true},
                 {key: 'show', label: 'Spectacle, programme', type: 'text', star: true, ph: 'Récital, « Le grand show », Nuit du conte…'},
-                {key: 'lineup', label: 'Formation', type: 'text', star: true, ph: 'Joseph Martin et son orchestre'},
+                {key: 'lineup', label: 'Ensemble, orchestre', type: 'text', star: true, ph: 'Joseph Martin et son orchestre'},
                 {key: 'staging', label: 'Mise en scène', short: 'Mise en scène', type: SC.gated('item'), kinds: STAGING_KINDS, gate: gate(['theatre', 'danse', 'orchestre', 'conte', 'autre', 'humour', 'cirque']), star: true, help: '(théâtre, opéra… : cette représentation devient une de ses dates)', roleWord: 'représentation'}]},
             {key: 'setlist', label: 'Setlist, programme', zone: 'main', fields: [{key: 'setlist', label: 'Setlist, programme', secLabel: '📋 Setlist', type: 'setlist', view: 'setlist', star: true, section: true, roleWord: 'dans la setlist'}]},
             {key: 'stage', label: '👥 Sur scène · dans la salle', zone: 'main', fields: [

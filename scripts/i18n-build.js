@@ -7,6 +7,7 @@
  *   - 1re ligne : fr  en  es  de  it  pt  pl  nl   (séparées par une tabulation, ou par « ¦ » entouré d'espaces)
  *   - une ligne par texte : le français exact (la clé), puis les traductions ;
  *   - « ctx|Texte » dans la colonne fr : un même mot traduit autrement selon l'endroit (t('Texte', {ctx: 'ctx'})) ;
+ *   - « mot » et « =mot » peuvent exister tous les deux (le mot seul / le mot compté) : aucun n'efface l'autre ;
  *   - « =mot » dans la colonne fr : un pluriel pour plural(n, 'mot') ; chaque traduction donne ses formes séparées
  *     par « | » : one|other (en, es, de, it, pt, nl, sv, da, nb), one|few|many (pl, cs, sk : 1 | 2 à 4 | 5 et plus),
  *     one|few|other (ro : 1 | 0 et 2 à 19 | 20 et plus, « 20 de persoane ») ; one|other aussi pour fi et hu (hu : le nom reste
@@ -55,7 +56,7 @@ function readFile(file, label) {
     const bad = head.slice(1).filter(c => !LANGS.includes(c));
     if (bad.length) throw new Error(`${label} : langue inconnue dans la 1re ligne (${bad.join(', ')})`);
     lines.slice(1).forEach((l, i) => {
-        if (!l.trim() || /^#/.test(l)) return;
+        if (!l.trim() || /^#(\s|$)/.test(l)) return; // « # commentaire » ; « ## La maison » ou « #nom » sont des textes
         const cells = l.includes('\t') ? l.split('\t') : l.split(' ¦ '); // tabulations, ou « ¦ » entouré d'espaces (plus facile à écrire)
         let key = cells[0], plural = false;
         if (key.startsWith('=')) { plural = true; key = key.slice(1); }
@@ -139,7 +140,11 @@ function build() {
         seen.set(id, `${r.file}:${r.line}`);
         for (const c of LANGS) {
             const v = r.vals[c]; if (!v) continue;
-            out[c][r.key] = r.plural ? forms(c, v) : v;
+            // le même mot écrit seul ET compté (« personne », « 3 personnes ») : les formes, et « word » quand le mot seul se dit autrement
+            const prev = out[c][r.key], had = prev && typeof prev === 'object';
+            if (r.plural) { const f = forms(c, v), w = had ? prev.word : prev; if (w != null && w !== (f.one ?? f.other)) f.word = w; out[c][r.key] = f; }
+            else if (had) { if (v !== (prev.one ?? prev.other)) prev.word = v; else delete prev.word; }
+            else out[c][r.key] = v;
         }
     }
     for (const c of LANGS) {

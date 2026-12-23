@@ -131,7 +131,7 @@ function cpf_ai_fill(PDO $pdo, array $d): array
     $lines = ['Personne : ' . trim($person['first_name'] . ' ' . $person['last_name']) . ($person['occupation'] ? ', ' . $person['occupation'] : '')];
     foreach ($events as $e) { $lines[] = '- ' . $e['label'] . ' : ' . trim(($e['date_text'] ?: (string) $e['year']) . ($e['place'] ? ' à ' . $e['place'] : '') . ($e['description'] ? ' (' . mb_substr((string) $e['description'], 0, 200) . ')' : '')); }
     $m = aia_pick_model('');
-    $sys = "Tu aides à remplir un champ d'une fiche de généalogie. Réponds seulement par la valeur du champ, en français, courte, sans phrase d'introduction. N'invente rien : si les informations ne suffisent pas, réponds exactement « ? ».";
+    $sys = "Tu aides à remplir un champ d'une fiche de généalogie. Réponds seulement par la valeur du champ, en " . I18N_FR_NAMES[i18n_lang()] . ", courte, sans phrase d'introduction. N'invente rien : si les informations ne suffisent pas, réponds exactement « ? ».";
     $user = "Champ : « {$label} »" . ($help !== '' ? " ({$help})" : '') . "\n\n" . implode("\n", $lines);
     [$msg, $err] = aia_ollama((string) ($m['tag'] ?? ''), [['role' => 'system', 'content' => $sys], ['role' => 'user', 'content' => $user]], null);
     if ($err !== '') { throw new RuntimeException($err); }

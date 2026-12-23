@@ -34,12 +34,12 @@ Acte de décès 1884 ¦ Mirties įrašas 1884 ¦ Miršanas ieraksts 1884 ¦ Surm
 l’âge déclaré au décès est souvent approximatif ¦ mirties metu nurodytas amžius dažnai apytikslis ¦ nāves brīdī norādītais vecums bieži ir aptuvens ¦ surmal teatatud vanus on sageli ligikaudne
 Écris le mot de départ (Réglages), par exemple « fils de » ou « veuve de ». ¦ Įrašyk pradinį žodį (Nustatymai), pavyzdžiui, „fils de“ arba „veuve de“. ¦ Uzraksti sākuma vārdu (Iestatījumi), piemēram, “fils de” vai “veuve de”. ¦ Kirjuta lähtesõna (Seaded), näiteks „fils de” või „veuve de”.
 Colle des transcriptions (une par ligne) ou prends-les « Depuis l’app ». ¦ Įklijuok nuorašus (po vieną eilutėje) arba paimk juos „Iš programėlės“. ¦ Ielīmē atšifrējumus (pa vienam rindā) vai ņem tos “No lietotnes”. ¦ Kleebi ärakirjad (üks rea kohta) või võta need „Rakendusest”.
-« {w} » n’est dans aucun de ces textes. ¦ „{w}“ nėra nė viename iš šių tekstų. ¦ “{w}” nav nevienā no šiem tekstiem. ¦ „{w}” pole üheski neist tekstidest.
+« {w} » n’est dans aucun de ces textes. ¦ „{w}“ nėra nė viename iš šių tekstų. ¦ „{w}“ nav nevienā no šiem tekstiem. ¦ „{w}“ pole üheski neist tekstidest.
 … {n} autres ¦ … dar {n} ¦ … vēl {n} ¦ … veel {n}
 Trop de branches : baisse la profondeur ou le nombre de branches (Réglages). ¦ Per daug šakų: sumažink gylį arba šakų skaičių (Nustatymai). ¦ Pārāk daudz zaru: samazini dziļumu vai zaru skaitu (Iestatījumi). ¦ Liiga palju harusid: vähenda sügavust või harude arvu (Seaded).
-« {w} » : {n} fois ¦ „{w}“: {n} kartų ¦ “{w}”: {n} reizes ¦ „{w}”: {n} korda
-Arbre de mots : « {w} » trouvé {n} fois dans {t}. ¦ Žodžių medis: „{w}“ rasta {n} kartų, {t}. ¦ Vārdu koks: “{w}” atrasts {n} reizes, {t}. ¦ Sõnapuu: „{w}” leitud {n} korda, {t}.
-Ce qui suit « {w} » dans les actes ¦ Kas eina po „{w}“ įrašuose ¦ Kas seko pēc “{w}” ierakstos ¦ Mis järgneb sõnale „{w}” kannetes
+« {w} » : {n} fois ¦ „{w}“: {n} kartų ¦ „{w}“: {n} reizes ¦ „{w}“: {n} korda
+Arbre de mots : « {w} » trouvé {n} fois dans {t}. ¦ Žodžių medis: „{w}“ rasta {n} kartų, {t}. ¦ Vārdu koks: „{w}“ atrasts {n} reizes, {t}. ¦ Sõnapuu: „{w}“ leitud {n} korda, {t}.
+Ce qui suit « {w} » dans les actes ¦ Kas eina po „{w}“ įrašuose ¦ Kas seko pēc „{w}“ ierakstos ¦ Mis järgneb sõnale „{w}“ kannetes
 {n} lignes prises dans l’arbre : tu peux les corriger dans l’onglet Données. ¦ Iš medžio paimta eilučių: {n}; jas gali pataisyti skirtuke Duomenys. ¦ No koka paņemtas rindas: {n}; tās vari labot cilnē Dati. ¦ Puust võetud {n} rida: saad neid parandada vahekaardil Andmed.
 🗓️ Les recensements de mon arbre ¦ 🗓️ Mano medžio surašymai ¦ 🗓️ Mana koka tautas skaitīšanas ¦ 🗓️ Minu puu rahvaloendused
 Une ligne par personne, une case par recensement : ce qui est relevé sur les fiches (trouvé, non trouvé…), et « à chercher » pour le reste. Sans groupe choisi : tes ancêtres. ¦ Viena eilutė asmeniui, vienas langelis surašymui: kas pažymėta kortelėse (rasta, nerasta…), o kita „ieškoti“. Nepasirinkus grupės: tavo protėviai. ¦ Viena rinda katrai personai, viena šūna katrai skaitīšanai: kas atzīmēts kartītēs (atrasts, nav atrasts…), pārējais “jāmeklē”. Bez izvēlētas grupas: tavi senči. ¦ Üks rida isiku kohta, üks lahter loenduse kohta: mis on isikukaartidele märgitud (leitud, ei leitud…), ülejäänu „otsida”. Rühma valimata: sinu esivanemad.
@@ -68,9 +68,9 @@ Lettres ¦ Laiškai ¦ Vēstules ¦ Kirjad
 Transcriptions des médias ¦ Medijų nuorašai ¦ Mediju atšifrējumi ¦ Meedia ärakirjad
 Écris le mot de départ (par exemple « fils de »). ¦ Įrašyk pradinį žodį (pavyzdžiui, „fils de“). ¦ Uzraksti sākuma vārdu (piemēram, “fils de”). ¦ Kirjuta lähtesõna (näiteks „fils de”).
 Coche au moins une sorte d’acte. ¦ Pažymėk bent vieną įrašų rūšį. ¦ Atzīmē vismaz vienu ierakstu veidu. ¦ Märgi vähemalt üks kandeliik.
-Ce qui précède « {w} » dans les actes ¦ Kas eina prieš „{w}“ įrašuose ¦ Kas ir pirms “{w}” ierakstos ¦ Mis eelneb sõnale „{w}” kannetes
-« {w} » n’est dans aucune transcription de ce choix ({n} lues). ¦ „{w}“ nėra nė viename šio pasirinkimo nuoraše (perskaityta: {n}). ¦ “{w}” nav nevienā šīs izvēles atšifrējumā (izlasīti: {n}). ¦ „{w}” pole üheski selle valiku ärakirjas (loetud {n}).
-« {w} » : {n} fois, dans {a}. ¦ „{w}“: {n} kartų, {a}. ¦ “{w}”: {n} reizes, {a}. ¦ „{w}”: {n} korda, {a}.
+Ce qui précède « {w} » dans les actes ¦ Kas eina prieš „{w}“ įrašuose ¦ Kas ir pirms „{w}“ ierakstos ¦ Mis eelneb sõnale „{w}“ kannetes
+« {w} » n’est dans aucune transcription de ce choix ({n} lues). ¦ „{w}“ nėra nė viename šio pasirinkimo nuoraše (perskaityta: {n}). ¦ „{w}“ nav nevienā šīs izvēles atšifrējumā (izlasīti: {n}). ¦ „{w}“ pole üheski selle valiku ärakirjas (loetud {n}).
+« {w} » : {n} fois, dans {a}. ¦ „{w}“: {n} kartų, {a}. ¦ „{w}“: {n} reizes, {a}. ¦ „{w}“: {n} korda, {a}.
 Dossier sans question ¦ Byla be klausimo ¦ Lieta bez jautājuma ¦ Küsimuseta toimik
 Aucun dossier pour ce groupe de personnes ¦ Šiai asmenų grupei bylų nėra ¦ Šai personu grupai nav lietu ¦ Selle isikute rühma jaoks pole toimikut
 Ferme l’éditeur, puis clique sur la case pour ouvrir la fiche (bloc « Recensements »). ¦ Uždaryk redaktorių ir spustelėk langelį, kad atidarytum kortelę (blokas „Surašymai“). ¦ Aizver redaktoru, tad noklikšķini uz šūnas, lai atvērtu kartīti (bloks “Tautas skaitīšanas”). ¦ Sulge redaktor, siis klõpsa lahtrit, et avada isikukaart (plokk „Rahvaloendused”).

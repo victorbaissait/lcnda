@@ -237,7 +237,9 @@ async function run(viewport) {
         out.o.reopen = await ev(OK => { const st = window.LCNDA_APP.state, o = JSON.parse(localStorage.getItem(OK) || '{}'); return {z: st.mapZoom, lat: st.mapCenter?.lat, g: st.mapGender, deps: !!o.copDeps, km: !!o.copKm, url: location.href}; }, OK);
         await set({copDeps: false, copKm: false}); await ev(() => { window.LCNDA_APP.state.mapGender = ''; window.LCNDA_PARTS.renderMap(); }); await sleep(900);
         out.o.full = await ev(() => { let n = 0; const b = document.getElementById('map-full'); if (b) b.addEventListener('click', () => n++, {once: true}); window.LCNDA_EXT.carteOptionsPlus.click('copFull'); return {btn: !!b, n}; });
-        await sleep(300); await ev(() => { if (document.fullscreenElement) document.exitFullscreen?.(); document.querySelector('.map-layout')?.classList.remove('is-full'); });
+        // le plein écran arrive quand le navigateur l'accorde (ou le refuse) : on l'attend avant d'en sortir, sinon il se pose après coup sur la colonne
+        await p.waitForFunction(() => document.fullscreenElement || document.querySelector('.map-layout.is-full'), null, {timeout: 8000}).catch(() => {});
+        await ev(async () => { if (document.fullscreenElement) await document.exitFullscreen?.(); document.querySelector('.map-layout')?.classList.remove('is-full'); }); await sleep(300);
 
         /* ═════ ＋ Créer une option ═════ */
         await center(45.6, 1.9, 7);

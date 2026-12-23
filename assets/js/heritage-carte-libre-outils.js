@@ -724,7 +724,7 @@
     /** « Valombre », « 45.83, 1.26 » ou « centre » → {name, lon, lat} */
     async function resolvePlace(txt, spec) {
         const s = String(txt || '').trim(); const bb = spec?.view?.bbox || [0, 0, 0, 0];
-        if (!s || /^(centre|center|centro|mitte|środek|midden)/i.test(fold(s))) return {name: T('le centre de la carte'), lon: (bb[0] + bb[2]) / 2, lat: (bb[1] + bb[3]) / 2};
+        if (!s || /^(centre|center|centro|mitte|srodek|midden)/i.test(fold(s))) return {name: T('le centre de la carte'), lon: (bb[0] + bb[2]) / 2, lat: (bb[1] + bb[3]) / 2};
         const m = s.match(/^\s*(-?\d+(?:[.,]\d+)?)\s*[,; ]\s*(-?\d+(?:[.,]\d+)?)\s*$/); if (m) { const la = +m[1].replace(',', '.'), lo = +m[2].replace(',', '.'); if (Math.abs(la) <= 90 && Math.abs(lo) <= 180) return {name: `${la}, ${lo}`, lon: lo, lat: la}; }
         const list = await familyPlaces(), f = fold(s), hit = list.find(p => fold(p.name) === f) || list.find(p => fold(p.name).startsWith(f)) || list.find(p => fold(p.name).includes(f));
         if (hit) return hit;

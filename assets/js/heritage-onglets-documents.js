@@ -1085,7 +1085,7 @@
             onSubmit: async form => {
                 const f = Object.fromEntries(new FormData(form)); writePref({citeStyle: f.style});
                 try { await navigator.clipboard.writeText(String(f.text || '')); A().toast(T('Citation copiée.'), 'success'); }
-                catch (_) { A().toast(T('Le presse-papiers est fermé : sélectionne le texte et copie-le (⌘C).'), 'error'); }
+                catch (_) { A().toast(T('Le presse-papiers est inaccessible : sélectionne le texte et copie-le (⌘C).'), 'error'); }
             }});
     }
     ext.ongletsCite = copyCitation;

@@ -105,13 +105,13 @@ Une ville qui n’est pas dans la liste ¦ Miestas, kurio nėra sąraše ¦ Pils
 Aucune ville ne correspond. ¦ Neatitinka joks miestas. ¦ Neviena pilsēta neatbilst. ¦ Ükski linn ei sobi.
 Donne un nom à la ville. ¦ Duok miestui pavadinimą. ¦ Dod pilsētai nosaukumu. ¦ Anna linnale nimi.
 Elle y est déjà. ¦ Jis jau yra. ¦ Tā jau ir. ¦ See on juba olemas.
-« {n} » ajoutée. ¦ „{n}“ pridėtas. ¦ “{n}” pievienota. ¦ „{n}“ lisatud.
+« {n} » ajoutée. ¦ „{n}“ pridėtas. ¦ „{n}“ pievienota. ¦ „{n}“ lisatud.
 Carte des fuseaux ¦ Juostų žemėlapis ¦ Joslu karte ¦ Vööndite kaart
 Aucune ville pour l’instant ¦ Kol kas miestų nėra ¦ Pagaidām nav pilsētu ¦ Linnu veel pole
 « ＋ Ajouter une ville » : plus de 200 villes, ou n’importe quel fuseau horaire. ¦ „＋ Pridėti miestą“: daugiau nei 200 miestų arba bet kuri laiko juosta. ¦ “＋ Pievienot pilsētu”: vairāk nekā 200 pilsētu vai jebkura laika josla. ¦ „＋ Lisa linn“: üle 200 linna või ükskõik milline ajavöönd.
 Ici ({z}) : il est {h}. ¦ Čia ({z}): dabar {h}. ¦ Šeit ({z}): pulkstenis ir {h}. ¦ Siin ({z}): kell on {h}.
 Style des horloges ¦ Laikrodžių stilius ¦ Pulksteņu stils ¦ Kellade stiil
-« {n} » retirée ¦ „{n}“ pašalintas ¦ “{n}” noņemta ¦ „{n}“ eemaldatud
+« {n} » retirée ¦ „{n}“ pašalintas ¦ „{n}“ noņemta ¦ „{n}“ eemaldatud
 Aiguilles et chiffres ¦ Rodyklės ir skaitmenys ¦ Rādītāji un cipari ¦ Osutid ja numbrid
 Forme du cadran ¦ Ciferblato forma ¦ Ciparnīcas forma ¦ Sihverplaadi kuju
 Sur le cadran ¦ Ant ciferblato ¦ Uz ciparnīcas ¦ Sihverplaadil
@@ -169,9 +169,9 @@ Année de fin ¦ Pabaigos metai ¦ Beigu gads ¦ Lõpuaasta
 (numéros de départements, villes ou pays, séparés par des virgules) ¦ (departamentų numeriai, miestai ar šalys, atskirti kableliais) ¦ (departamentu numuri, pilsētas vai valstis, atdalītas ar komatiem) ¦ (departemangude numbrid, linnad või riigid, komadega eraldatud)
 Vers où ¦ Kur link ¦ Uz kurieni ¦ Kuhu
 Mouvement ajouté ¦ Migracija pridėta ¦ Migrācija pievienota ¦ Ränne lisatud
-Mouvement « {t} » supprimé ¦ Migracija „{t}“ ištrinta ¦ Migrācija “{t}” dzēsta ¦ Ränne „{t}“ kustutatud
+Mouvement « {t} » supprimé ¦ Migracija „{t}“ ištrinta ¦ Migrācija „{t}“ dzēsta ¦ Ränne „{t}“ kustutatud
 Retiré de ce mouvement ¦ Pašalinta iš šios migracijos ¦ Noņemts no šīs migrācijas ¦ Eemaldatud sellest rändest
-« {t} » ajoutée au montage. ¦ „{t}“ pridėtas į montažą. ¦ “{t}” pievienots montāžai. ¦ „{t}“ lisatud montaaži.
+« {t} » ajoutée au montage. ¦ „{t}“ pridėtas į montažą. ¦ „{t}“ pievienots montāžai. ¦ „{t}“ lisatud montaaži.
 📤 Envoyer vers le Montage vidéo ou le Studio d’animation… ¦ 📤 Siųsti į Vaizdo montažą ar Animacijos studiją… ¦ 📤 Sūtīt uz Video montāžu vai Animācijas studiju… ¦ 📤 Saada Videomontaaži või Animatsioonistuudiosse…
 Image retouchée ¦ Retušuotas vaizdas ¦ Retušēts attēls ¦ Töödeldud pilt
 Sommes et mesures anciennes soulignées : en euros d’aujourd’hui et en mètres au survol (conseillé) ¦ Senosios sumos ir matai pabraukti: užvedus pelę – šiandienos eurais ir metrais (rekomenduojama) ¦ Senās summas un mēri pasvītroti: novietojot peli, šodienas eiro un metros (ieteicams) ¦ Vanad summad ja mõõdud alla joonitud: hiirega üle liikudes tänastes eurodes ja meetrites (soovitatav)
@@ -180,7 +180,7 @@ Ordre de grandeur : indice des prix de l’INSEE après 1901, prix des denrées 
 ≈ € d’aujourd’hui ¦ ≈ € šiandienos verte ¦ ≈ € šodienas vērtībā ¦ ≈ € tänases rahas
 {x} d’aujourd’hui ¦ {x} šiandienos verte ¦ {x} šodienas vērtībā ¦ {x} tänases rahas
 Décès mois par mois ¦ Mirtys pagal mėnesius ¦ Nāves gadījumi pa mēnešiem ¦ Surmad kuude kaupa
-lu dans l’acte « {t} » ¦ perskaityta akte „{t}“ ¦ izlasīts aktā “{t}” ¦ loetud aktist „{t}“
+lu dans l’acte « {t} » ¦ perskaityta akte „{t}“ ¦ izlasīts aktā „{t}“ ¦ loetud aktist „{t}“
 lu dans la note du décès ¦ perskaityta pastaboje apie mirtį ¦ izlasīts piezīmē par nāvi ¦ loetud surma märkmest
 noté sur le décès ¦ pažymėta prie mirties ¦ atzīmēts pie nāves ¦ märgitud surma juurde
 Noter comme cause du décès ¦ Pažymėti kaip mirties priežastį ¦ Atzīmēt kā nāves cēloni ¦ Märgi surma põhjuseks

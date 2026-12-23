@@ -1733,7 +1733,8 @@
  "{n} pièce(s) reçue(s)": "kritt Stécker: {n}",
  "{n} pièces": {
   "one": "{n} Raum",
-  "other": "{n} Raim"
+  "other": "{n} Raim",
+  "word": "{n} Stécker"
  },
  "{n} PIÈCES ({c} × {r})": "{n} STÉCKER ({c} × {r})",
  "{n} pièces au plus : je compte {n}.": "Héchstens {n} Stécker: ech zielen {n}.",
@@ -9610,7 +9611,10 @@
  "Année (ta naissance)": "Joer (deng Gebuert)",
  "Année {y}": "Joer {y}",
  "année à préciser": "Joer fir ze präziséieren",
- "année à voir": "Joer ze kucken",
+ "année à voir": {
+  "one": "Joer ze kucken",
+  "other": "Joer ze kucken"
+ },
  "Année après année, chacun se déplace sur la carte, de sa naissance à sa mort ; le film s’enregistre en vidéo.": "Joer fir Joer beweegt sech jidderee op der Kaart, vu senger Gebuert bis zu sengem Doud; de Film gëtt als Video gespäichert.",
  "Année au 1er janvier depuis 1567": "Joer ab dem 1. Januar zanter 1567",
  "Année de": "Joer vu(n)",
@@ -13168,7 +13172,11 @@
  "calc|Dérivée": "Ofleedung",
  "calc|Étendue": "Spannbreet",
  "calc|Moyenne": "Duerchschnëtt",
- "calcul": "Berechnung",
+ "calcul": {
+  "one": "Rechnung",
+  "other": "Rechnungen",
+  "word": "Berechnung"
+ },
  "Calcul": "Berechnung",
  "Calcul à faire": "Rechnung, déi ze maachen ass",
  "Calcul arrêté : arbre trop grand.": "Berechnung gestoppt: de Bam ass ze grouss.",
@@ -18342,7 +18350,8 @@
  "Créateurs": "Creatoren",
  "création": {
   "one": "Erstellung",
-  "other": "Erstellungen"
+  "other": "Erstellungen",
+  "word": "eege Kreatioun"
  },
  "Création": "Uropféierung",
  "Création de l’image…": "D’Bild gëtt erstallt…",
@@ -19889,7 +19898,8 @@
  "Dépouillée": "Ausgezunn",
  "dépouillement": {
   "one": "Auswäertung",
-  "other": "Auswäertungen"
+  "other": "Auswäertungen",
+  "word": "Auszuch"
  },
  "Dépouillement": "Auszuch",
  "DÉPOUILLEMENT": "AUSZUCH",
@@ -23692,7 +23702,10 @@
  "Fabrique le fichier vidéo (MP4 ou WebM, plusieurs formats d’image) et le range dans les médias : nouvelle version, copie ou nouvelle vidéo": "Mécht de Videofichier (MP4 oder WebM, e puer Bildformater) a leet en an de Medien of: nei Versioun, Kopie oder neie Video",
  "Fabrique une date.": "Mécht en Datum.",
  "fabriqué, vendu": "hiergestallt, verkaaft",
- "fabriquée": "hiergestallt",
+ "fabriquée": {
+  "one": "hiergestallt",
+  "other": "hiergestallt"
+ },
  "Fabriquée par": "Gemaach vun",
  "fabriquée sous forme de": "hiergestallt als",
  "Fabriquer": "Maachen",
@@ -24701,7 +24714,8 @@
  "foire, atelier, dépôt d’archives": "Fouer, Atelier, Archivdepot",
  "fois": {
   "one": "Kéier",
-  "other": "Kéieren"
+  "other": "Kéieren",
+  "word": "Mol"
  },
  "Fois l’habitude": "Mol esou vill wéi soss",
  "Folio (numéro de page)": "Folio (Säitenummer)",
@@ -29903,7 +29917,11 @@
  "Intitulé obligatoire.": "Titel obligatoresch.",
  "Introduction": "Aleedung",
  "Introduction ou aides à la navigation d’une page ou d’une section": "Aféierung oder Navigatiounshëllefe vun enger Säit oder enger Sektioun",
- "introuvable": "net ze fannen",
+ "introuvable": {
+  "one": "net fonnt",
+  "other": "net fonnt",
+  "word": "net ze fannen"
+ },
  "Introuvable": "Net ze fannen",
  "Introuvable : la liste a changé, elle se recharge.": "Net fonnt: d’Lëscht huet geännert, si gëtt nei gelueden.",
  "Introuvable depuis plus d’un an": "Zënter méi wéi engem Joer net ze fannen",
@@ -36890,7 +36908,10 @@
  "Menus, colonne et listes": "Menüen, Kolonn a Lëschten",
  "Mer": "Mier",
  "Mer en couleur": "Mier a Faarf",
- "mère": "Mamm",
+ "mère": {
+  "one": "Mamm",
+  "other": "Mammen"
+ },
  "Mère": "Mamm",
  "Mère : {nm}": "Mamm: {nm}",
  "Mère (dans la base)": "Mamm (an der Datebank)",
@@ -41189,7 +41210,8 @@
  "Partenaires, coéquipiers": "Partner, Ekippekomeroden",
  "parti": {
   "one": "Persoun fort",
-  "other": "Persoune fort"
+  "other": "Persoune fort",
+  "word": "fort"
  },
  "Parti avec": "Fortgaange mat",
  "parti de {nm}": "fortgaangen aus {nm}",
@@ -41279,7 +41301,11 @@
   "other": "Verëffentlechungen"
  },
  "Parution le / prévue le": "Publizéiert den / virgesinn den",
- "pas": "net",
+ "pas": {
+  "one": "Schrëtt",
+  "other": "Schrëtt",
+  "word": "net"
+ },
  "Pas": "Schrëtt",
  "pas :": "net:",
  "Pas (écart entre les empreintes)": "Ofstand (tëscht den Ofdréck)",
@@ -42906,7 +42932,10 @@
  "Plage {range}. La première ligne de chaque groupe reste.": "Beräich {range}. Déi éischt Zeil vun all Grupp bleift.",
  "Plage illisible : écris par exemple A1:C12.": "Beräich net liesbar: schreif zum Beispill A1:C12.",
  "Plaie nettoyée, bandage": "Wonn gebotzt, Verband",
- "plan": "Plang",
+ "plan": {
+  "one": "Plang",
+  "other": "Pläng"
+ },
  "plan « {name} »": "Plang „{name}“",
  "Plan 2D": "2D-Plang",
  "plan à moi": {
@@ -44641,7 +44670,7 @@
  "Québec (Nouvelle-France)": "Québec (Nouvelle-France)",
  "Québec et Acadie": "Québec an Akadien",
  "Queen Anne": "Queen Anne",
- "Quel « {n} » ?": "Wéi eng « {n} »?",
+ "Quel « {n} » ?": "Wéi eng „{n}“?",
  "Quel a été ton premier travail, et combien gagnais-tu ?": "Wat war deng éischt Aarbecht, a wéi vill hues du verdéngt?",
  "Quel âge aurait Jean Dupont aujourd’hui ?": "Wéi al wier de Jean Dupont haut?",
  "Quel âge avait Jean Dupont à son mariage ?": "Wéi al war de Jean Dupont bei sengem Bestietnes?",
@@ -46574,7 +46603,8 @@
  "résine": "Harz",
  "résistant": {
   "one": "Widderstandskämpfer",
-  "other": "Widderstandskämpfer"
+  "other": "Widderstandskämpfer",
+  "word": "Resistenzler"
  },
  "Résistant": "Resistenzler",
  "RÉSISTANT": "WIDDERSTANDSKÄMPFER",
@@ -48728,7 +48758,10 @@
  "Sommeil": "Schlof",
  "Sommes et mesures anciennes soulignées : en euros d’aujourd’hui et en mètres au survol (conseillé)": "Al Zomme a Mooss ënnerstrach: an Euro vun haut an a Meter, wann s de mat der Maus driwwer fiers (recommandéiert)",
  "sommets, voies, cotations, cordées, premières": "Sommeten, Routen, Schwieregkeetsgraden, Seelschaften, Éischtbesteigungen",
- "son": "Toun",
+ "son": {
+  "one": "Toun",
+  "other": "Téin"
+ },
  "Son": "Toun",
  "son : {s}": "Klang: {s}",
  "Son (nouveau projet)": "Toun (neit Projet)",

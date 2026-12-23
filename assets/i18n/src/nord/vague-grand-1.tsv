@@ -100,7 +100,7 @@ ses ascendants ¦ její předkové ¦ hens anor ¦ vedkommendes aner
 {what} de {nm} (créer la fiche ou relier une fiche) ¦ {what} osoby {nm} (vytvořit kartu nebo propojit kartu) ¦ {what} till {nm} (skapa posten eller länka en post) ¦ {what} til {nm} (opret posten eller knyt en post)
 {x} se pose ici ¦ {x} se umístí sem ¦ {x} placeras här ¦ {x} placeres her
 © contributeurs OpenStreetMap ¦ © přispěvatelé OpenStreetMap ¦ © OpenStreetMap-bidragsgivare ¦ © OpenStreetMap-bidragydere
-« {x} » n’a pas encore de position sur la carte. ¦ „{x}“ zatím nemá na mapě polohu. ¦ ”{x}” har ingen position på kartan än. ¦ “{x}” har ingen position på kortet endnu.
+« {x} » n’a pas encore de position sur la carte. ¦ „{x}“ zatím nemá na mapě polohu. ¦ ”{x}” har ingen position på kartan än. ¦ »{x}« har ingen position på kortet endnu.
 Âge {a} – {b} ¦ Věk {a} – {b} ¦ Ålder {a} – {b} ¦ Alder {a} – {b}
 Étiquette : {x} ¦ Štítek: {x} ¦ Etikett: {x} ¦ Etiket: {x}
 à gauche : {x} ¦ vlevo: {x} ¦ till vänster: {x} ¦ til venstre: {x}
@@ -129,8 +129,8 @@ Aucune vue pour l’instant : règle la frise, puis « 💾 Enregistrer la vue �
 Le monde autour… ¦ Svět kolem… ¦ Världen runt omkring… ¦ Verden omkring…
 Chercher dans la frise… (nom, lieu, année) ¦ Hledat na časové ose… (jméno, místo, rok) ¦ Sök i tidslinjen… (namn, plats, år) ¦ Søg i tidslinjen… (navn, sted, år)
 Chronologie de {x} ¦ Chronologie osoby {x} ¦ Kronologi för {x} ¦ Kronologi for {x}
-Vue « {name} » affichée. ¦ Pohled „{name}“ zobrazen. ¦ Vyn ”{name}” visas. ¦ Visningen “{name}” vises.
-Vue « {name} » supprimée ¦ Pohled „{name}“ smazán ¦ Vyn ”{name}” borttagen ¦ Visningen “{name}” slettet
+Vue « {name} » affichée. ¦ Pohled „{name}“ zobrazen. ¦ Vyn ”{name}” visas. ¦ Visningen »{name}« vises.
+Vue « {name} » supprimée ¦ Pohled „{name}“ smazán ¦ Vyn ”{name}” borttagen ¦ Visningen »{name}« slettet
 Partir de cette personne ¦ Začít od této osoby ¦ Utgå från den här personen ¦ Start fra denne person
 Comparer avec la personne de départ ¦ Porovnat s výchozí osobou ¦ Jämför med startpersonen ¦ Sammenlign med startpersonen
 Copier la ligne ¦ Kopírovat řádek ¦ Kopiera raden ¦ Kopiér linjen
@@ -197,7 +197,7 @@ Fiche gardée : ¦ Ponechaná karta: ¦ Behållen post: ¦ Beholdt post:
 Rien à choisir : les deux fiches ne se contredisent pas. ¦ Není co vybírat: karty si neodporují. ¦ Inget att välja: posterna motsäger inte varandra. ¦ Intet at vælge: posterne modsiger ikke hinanden.
 {n} événement(s) présent(s) sur une seule fiche : gardé(s) tel(s) quel(s). ¦ {n} událost(í) jen na jedné kartě: ponechá se beze změny. ¦ {n} händelse(r) bara i en post: behålls som de är. ¦ {n} begivenhed(er) kun i én post: beholdes som de er.
 Fusionner les deux fiches ? ¦ Sloučit obě karty? ¦ Slå ihop de två posterna? ¦ Flet de to poster?
-« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis elle disparaît. Une fusion ne peut pas être annulée. ¦ „{b}“ bude sloučena do „{a}“: vše, co se jí týká, přejde na „{a}“, a pak zmizí. Sloučení nelze vrátit zpět. ¦ ”{b}” slås ihop med ”{a}”: allt som rör den flyttas till ”{a}”, sedan försvinner den. En sammanslagning kan inte ångras. ¦ “{b}” flettes ind i “{a}”: alt, hvad der vedrører den, flyttes til “{a}”, og derefter forsvinder den. En fletning kan ikke fortrydes.
+« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis elle disparaît. Une fusion ne peut pas être annulée. ¦ „{b}“ bude sloučena do „{a}“: vše, co se jí týká, přejde na „{a}“, a pak zmizí. Sloučení nelze vrátit zpět. ¦ ”{b}” slås ihop med ”{a}”: allt som rör den flyttas till ”{a}”, sedan försvinner den. En sammanslagning kan inte ångras. ¦ »{b}« flettes ind i »{a}«: alt, hvad der vedrører den, flyttes til »{a}«, og derefter forsvinder den. En fletning kan ikke fortrydes.
 🔀 Fusionner ¦ 🔀 Sloučit ¦ 🔀 Slå ihop ¦ 🔀 Flet
 Fusion faite, mais une valeur n’a pas pu être reprise : {err} ¦ Sloučení hotovo, ale jednu hodnotu se nepodařilo převzít: {err} ¦ Sammanslagningen klar, men ett värde kunde inte föras över: {err} ¦ Fletningen er udført, men en værdi kunne ikke overføres: {err}
 Fiches fusionnées : {n} événement(s) en double retiré(s) ¦ Karty sloučeny: odebráno {n} duplicitních událostí ¦ Posterna sammanslagna: {n} dubbla händelse(r) borttagna ¦ Posterne flettet: {n} dobbelte begivenhed(er) fjernet
@@ -288,8 +288,8 @@ PDF (bilan imprimable) ¦ PDF (přehled k tisku) ¦ PDF (utskrivbar sammanställ
 Page enregistrée. ¦ Stránka uložena. ¦ Sidan sparad. ¦ Siden er gemt.
 Page filtrée : {what}. ¦ Filtrovaná stránka: {what}. ¦ Filtrerad sida: {what}. ¦ Filtreret side: {what}.
 Page web (.html) ¦ Webová stránka (.html) ¦ Webbsida (.html) ¦ Webside (.html)
-Page « {name} » supprimée, avec {widgets}. ¦ Stránka „{name}“ smazána, s {widgets}. ¦ Sidan ”{name}” borttagen, med {widgets}. ¦ Siden “{name}” slettet, med {widgets}.
-Page « {name} » supprimée. ¦ Stránka „{name}“ smazána. ¦ Sidan ”{name}” borttagen. ¦ Siden “{name}” slettet.
+Page « {name} » supprimée, avec {widgets}. ¦ Stránka „{name}“ smazána, s {widgets}. ¦ Sidan ”{name}” borttagen, med {widgets}. ¦ Siden »{name}« slettet, med {widgets}.
+Page « {name} » supprimée. ¦ Stránka „{name}“ smazána. ¦ Sidan ”{name}” borttagen. ¦ Siden »{name}« slettet.
 Pas assez d’éléments pour un diaporama. ¦ Na prezentaci není dost položek. ¦ Inte tillräckligt med innehåll för ett bildspel. ¦ Ikke nok indhold til et diasshow.
 Pas encore de mariage noté pour ce couple. ¦ Pro tento pár zatím není zapsaný sňatek. ¦ Inget äktenskap antecknat för paret än. ¦ Intet ægteskab noteret for parret endnu.
 Passeport supprimé. ¦ Pas smazán. ¦ Passet borttaget. ¦ Passet slettet.
@@ -322,9 +322,9 @@ Une personne, et le diaporama est prêt : son portrait, chaque étape avec sa da
 Une seule chose concrète à faire, remplie dans le widget : la date de mariage d’un couple, la naissance d’un ancêtre… puis ✓. ¦ Jediná konkrétní věc k udělání, vyplněná ve widgetu: datum sňatku páru, narození předka… a pak ✓. ¦ En enda konkret sak att göra, ifylld i widgeten: ett pars vigseldatum, en anfaders födelse … sedan ✓. ¦ Én konkret ting at gøre, udfyldt i widgetten: et pars vielsesdato, en anes fødsel … derefter ✓.
 Une vie en diaporama ¦ Život v prezentaci ¦ Ett liv i bildspel ¦ Et liv i diasshow
 Widget ¦ Widget ¦ Widget ¦ Widget
-Widget copié vers « {name} ». ¦ Widget zkopírován do „{name}“. ¦ Widgeten kopierad till ”{name}”. ¦ Widget kopieret til “{name}”.
+Widget copié vers « {name} ». ¦ Widget zkopírován do „{name}“. ¦ Widgeten kopierad till ”{name}”. ¦ Widget kopieret til »{name}«.
 Widget dupliqué. ¦ Widget zduplikován. ¦ Widgeten duplicerad. ¦ Widget duplikeret.
-Widget « {name} » supprimé. ¦ Widget „{name}“ smazán. ¦ Widgeten ”{name}” borttagen. ¦ Widget “{name}” slettet.
+Widget « {name} » supprimé. ¦ Widget „{name}“ smazán. ¦ Widgeten ”{name}” borttagen. ¦ Widget »{name}« slettet.
 actes transcrits ¦ přepsané záznamy ¦ transkriberade akter ¦ transskriberede akter
 ajoutés sur {n} mois ¦ přidáno za {n} měsíců ¦ tillagda under {n} månader ¦ tilføjet over {n} måneder
 ancêtres Sosa ¦ předkové Sosa ¦ Sosa-anor ¦ Sosa-aner
@@ -351,31 +351,31 @@ trésor ¦ poklad ¦ skatt ¦ skat
 {who} est né ¦ {who} se narodil ¦ {who} föddes ¦ {who} blev født
 {who} est née ¦ {who} se narodila ¦ {who} föddes ¦ {who} blev født
 {who} se sont mariés ¦ {who} uzavřeli sňatek ¦ {who} gifte sig ¦ {who} blev gift
-« {title} » caché (⚙️ Réglages pour le remontrer). ¦ „{title}“ skryto (⚙️ Nastavení pro opětovné zobrazení). ¦ ”{title}” dold (⚙️ Inställningar för att visa igen). ¦ “{title}” skjult (⚙️ Indstillinger for at vise igen).
-« {title} » retiré des favoris. ¦ „{title}“ odebráno z oblíbených. ¦ ”{title}” borttagen från favoriter. ¦ “{title}” fjernet fra favoritter.
-« {title} » supprimé. ¦ „{title}“ smazáno. ¦ ”{title}” borttagen. ¦ “{title}” slettet.
+« {title} » caché (⚙️ Réglages pour le remontrer). ¦ „{title}“ skryto (⚙️ Nastavení pro opětovné zobrazení). ¦ ”{title}” dold (⚙️ Inställningar för att visa igen). ¦ »{title}« skjult (⚙️ Indstillinger for at vise igen).
+« {title} » retiré des favoris. ¦ „{title}“ odebráno z oblíbených. ¦ ”{title}” borttagen från favoriter. ¦ »{title}« fjernet fra favoritter.
+« {title} » supprimé. ¦ „{title}“ smazáno. ¦ ”{title}” borttagen. ¦ »{title}« slettet.
 À ouvrir ou envoyer tel quel ¦ K otevření nebo odeslání tak, jak je ¦ Att öppna eller skicka som den är ¦ Til at åbne eller sende, som den er
 Écris la date (même approximative). ¦ Napiš datum (i přibližné). ¦ Skriv datumet (även ungefärligt). ¦ Skriv datoen (også omtrentlig).
 Écris le nom du proche. ¦ Napiš jméno blízkého. ¦ Skriv den anhörigas namn. ¦ Skriv den pårørendes navn.
 à {n} ans ¦ ve {n} letech ¦ vid {n} års ålder ¦ som {n}-årig
 ‹ Veille ¦ ‹ Předchozí den ¦ ‹ Dagen innan ¦ ‹ Dagen før
 ↕ Réordonner les widgets ¦ ↕ Přeuspořádat widgety ¦ ↕ Ordna om widgetarna ¦ ↕ Omarrangér widgets
-⏱ C’est parti : « {s} ». ¦ ⏱ Jedeme: „{s}“. ¦ ⏱ Nu kör vi: ”{s}”. ¦ ⏱ Så går det løs: “{s}”.
+⏱ C’est parti : « {s} ». ¦ ⏱ Jedeme: „{s}“. ¦ ⏱ Nu kör vi: ”{s}”. ¦ ⏱ Så går det løs: »{s}«.
 ⏱ Temps de recherche ¦ ⏱ Čas hledání ¦ ⏱ Söktid ¦ ⏱ Søgetid
-⏱ {t} rangées dans « {s} ». ¦ ⏱ {t} uloženo do „{s}“. ¦ ⏱ {t} sparat i ”{s}”. ¦ ⏱ {t} gemt i “{s}”.
+⏱ {t} rangées dans « {s} ». ¦ ⏱ {t} uloženo do „{s}“. ¦ ⏱ {t} sparat i ”{s}”. ¦ ⏱ {t} gemt i »{s}«.
 ▶ Démarrer ¦ ▶ Spustit ¦ ▶ Starta ¦ ▶ Start
 ✉ Envoyé ¦ ✉ Odesláno ¦ ✉ Skickat ¦ ✉ Sendt
 ✓ Mariage ajouté. ¦ ✓ Sňatek přidán. ¦ ✓ Vigseln tillagd. ¦ ✓ Vielsen tilføjet.
 ✓ Naissance ajoutée. ¦ ✓ Narození přidáno. ¦ ✓ Födelsen tillagd. ¦ ✓ Fødslen tilføjet.
 ✕ Tout montrer ¦ ✕ Ukázat vše ¦ ✕ Visa allt ¦ ✕ Vis alt
 ⭐ Favoris ¦ ⭐ Oblíbené ¦ ⭐ Favoriter ¦ ⭐ Favoritter
-⭐ « {title} » dans les favoris. ¦ ⭐ „{title}“ v oblíbených. ¦ ⭐ ”{title}” bland favoriterna. ¦ ⭐ “{title}” i favoritterne.
+⭐ « {title} » dans les favoris. ¦ ⭐ „{title}“ v oblíbených. ¦ ⭐ ”{title}” bland favoriterna. ¦ ⭐ »{title}« i favoritterne.
 ＋ Ajouter un widget ¦ ＋ Přidat widget ¦ ＋ Lägg till en widget ¦ ＋ Tilføj en widget
 ＋ Objectif ¦ ＋ Cíl ¦ ＋ Mål ¦ ＋ Mål
 🎞 Lancer le diaporama ¦ 🎞 Spustit prezentaci ¦ 🎞 Starta bildspelet ¦ 🎞 Start diasshowet
 🎯 Mes objectifs ¦ 🎯 Moje cíle ¦ 🎯 Mina mål ¦ 🎯 Mine mål
 📈 Croissance de la base ¦ 📈 Růst databáze ¦ 📈 Databasens tillväxt ¦ 📈 Databasens vækst
-📌 « {block} » de {name} mis dans le tableau de bord, page « {page} ». ¦ 📌 „{block}“ osoby {name} dáno do přehledu, stránka „{page}“. ¦ 📌 ”{block}” för {name} lagd i översikten, sidan ”{page}”. ¦ 📌 “{block}” for {name} lagt i oversigten, siden “{page}”.
+📌 « {block} » de {name} mis dans le tableau de bord, page « {page} ». ¦ 📌 „{block}“ osoby {name} dáno do přehledu, stránka „{page}“. ¦ 📌 ”{block}” för {name} lagd i översikten, sidan ”{page}”. ¦ 📌 »{block}« for {name} lagt i oversigten, siden »{page}«.
 📚 Atelier ¦ 📚 Dílna ¦ 📚 Verkstad ¦ 📚 Værksted
 📮 Préparer et télécharger ¦ 📮 Připravit a stáhnout ¦ 📮 Förbered och ladda ner ¦ 📮 Forbered og download
 🔎 Filtrer cette page ¦ 🔎 Filtrovat tuto stránku ¦ 🔎 Filtrera sidan ¦ 🔎 Filtrér denne side
@@ -395,7 +395,7 @@ Aucun groupe. ¦ Žádná skupina. ¦ Ingen grupp. ¦ Ingen gruppe.
 Aucun test. ¦ Žádný test. ¦ Inget test. ¦ Ingen test.
 Aucune piste dans cette enquête. ¦ V tomto pátrání není žádná stopa. ¦ Inga spår i den här undersökningen. ¦ Ingen spor i denne undersøgelse.
 Aucune piste. ¦ Žádná stopa. ¦ Inga spår. ¦ Ingen spor.
-Battue « {title} » supprimée ¦ Hromadné pátrání „{title}“ smazáno ¦ Sökinsatsen ”{title}” borttagen ¦ Eftersøgningen “{title}” slettet
+Battue « {title} » supprimée ¦ Hromadné pátrání „{title}“ smazáno ¦ Sökinsatsen ”{title}” borttagen ¦ Eftersøgningen »{title}« slettet
 CONCLUSION ¦ ZÁVĚR ¦ SLUTSATS ¦ KONKLUSION
 Ce que l’enquête a établi ¦ Co pátrání zjistilo ¦ Vad undersökningen har fastställt ¦ Hvad undersøgelsen har fastslået
 Ce qui est reconstitué ¦ Co je zrekonstruováno ¦ Det som är rekonstruerat ¦ Det, der er rekonstrueret
@@ -419,7 +419,7 @@ Conclusion ajoutée sur la fiche de {name} ¦ Závěr přidán na kartu osoby {n
 Conclusion enregistrée ¦ Závěr uložen ¦ Slutsatsen sparad ¦ Konklusionen gemt
 Contrat de mariage chez le notaire ¦ Svatební smlouva u notáře ¦ Äktenskapsförord hos notarie ¦ Ægtepagt hos notar
 Correspondance supprimée ¦ Shoda smazána ¦ Matchningen borttagen ¦ Match slettet
-Correspondance « {name} » supprimée ¦ Shoda „{name}“ smazána ¦ Matchningen ”{name}” borttagen ¦ Matchet “{name}” slettet
+Correspondance « {name} » supprimée ¦ Shoda „{name}“ smazána ¦ Matchningen ”{name}” borttagen ¦ Matchet »{name}« slettet
 Correspondances ADN ¦ Shody DNA ¦ DNA-matchningar ¦ DNA-match
 Correspondances introuvables. ¦ Shody nelze najít. ¦ Matchningarna hittades inte. ¦ Match kunne ikke findes.
 Correspondances montrées ¦ Zobrazené shody ¦ Visade matchningar ¦ Viste match
@@ -435,10 +435,10 @@ Depuis un modèle… ¦ Ze šablony… ¦ Från en mall… ¦ Fra en skabelon…
 Donne au moins la cote ou le fonds parcouru. ¦ Uveď aspoň signaturu nebo prohledaný fond. ¦ Ange åtminstone signum eller det genomsökta arkivbeståndet. ¦ Angiv mindst arkivsignaturen eller det gennemsøgte arkivfond.
 Donner à : {gp} ¦ Dát: {gp} ¦ Ge till: {gp} ¦ Giv til: {gp}
 Dossier de recherche sur ¦ Výzkumná složka o ¦ Forskningsmapp om ¦ Forskningsmappe om
-Dossier « {name} » supprimé ¦ Složka „{name}“ smazána ¦ Mappen ”{name}” borttagen ¦ Mappen “{name}” slettet
+Dossier « {name} » supprimé ¦ Složka „{name}“ smazána ¦ Mappen ”{name}” borttagen ¦ Mappen »{name}« slettet
 Dupliquer l’enquête ¦ Duplikovat pátrání ¦ Duplicera undersökningen ¦ Duplikér undersøgelsen
 Déjà parcouru : ¦ Už prohledáno: ¦ Redan genomsökt: ¦ Allerede gennemsøgt:
-D’après l’enquête « {title} ». ¦ Podle pátrání „{title}“. ¦ Enligt undersökningen ”{title}”. ¦ Ifølge undersøgelsen “{title}”.
+D’après l’enquête « {title} ». ¦ Podle pátrání „{title}“. ¦ Enligt undersökningen ”{title}”. ¦ Ifølge undersøgelsen »{title}«.
 ENQUÊTE ¦ PÁTRÁNÍ ¦ UNDERSÖKNING ¦ UNDERSØGELSE
 En cours : a répondu ¦ Probíhá: odpověděl(a) ¦ Pågår: har svarat ¦ I gang: har svaret
 En cours : arbre échangé ¦ Probíhá: strom vyměněn ¦ Pågår: träd utbytt ¦ I gang: træ udvekslet
@@ -448,8 +448,8 @@ Enquête dupliquée ¦ Pátrání zduplikováno ¦ Undersökningen duplicerad ¦
 Enquête supprimée ¦ Pátrání smazáno ¦ Undersökningen borttagen ¦ Undersøgelsen slettet
 Enquête sur {name} ¦ Pátrání o {name} ¦ Undersökning om {name} ¦ Undersøgelse om {name}
 Enquête vide ¦ Prázdné pátrání ¦ Tom undersökning ¦ Tom undersøgelse
-Enquête « {title} » créée ¦ Pátrání „{title}“ vytvořeno ¦ Undersökningen ”{title}” skapad ¦ Undersøgelsen “{title}” oprettet
-Enquête « {title} » supprimée ¦ Pátrání „{title}“ smazáno ¦ Undersökningen ”{title}” borttagen ¦ Undersøgelsen “{title}” slettet
+Enquête « {title} » créée ¦ Pátrání „{title}“ vytvořeno ¦ Undersökningen ”{title}” skapad ¦ Undersøgelsen »{title}« oprettet
+Enquête « {title} » supprimée ¦ Pátrání „{title}“ smazáno ¦ Undersökningen ”{title}” borttagen ¦ Undersøgelsen »{title}« slettet
 Enregistrer la conclusion ¦ Uložit závěr ¦ Spara slutsatsen ¦ Gem konklusionen
 Ex. AD de la Corrèze, registres paroissiaux de Naves ¦ Např. AD de la Corrèze, farní matriky z Naves ¦ T.ex. AD de la Corrèze, kyrkböcker från Naves ¦ F.eks. AD de la Corrèze, kirkebøger fra Naves
 Ex. Jean DURAND est le fils de Pierre DURAND et de Marie LACOMBE. ¦ Např. Jean DURAND je syn Pierra DURANDA a Marie LACOMBE. ¦ T.ex. Jean DURAND är son till Pierre DURAND och Marie LACOMBE. ¦ F.eks. Jean DURAND er søn af Pierre DURAND og Marie LACOMBE.
@@ -460,7 +460,7 @@ Fonds ou archives ¦ Fond nebo archiv ¦ Arkivbestånd eller arkiv ¦ Arkivfond 
 Force de l’endogamie ¦ Síla endogamie ¦ Endogamins styrka ¦ Endogamiens styrke
 Frères et sœurs testés ¦ Testovaní sourozenci ¦ Testade syskon ¦ Testede søskende
 Glisse une piste ici ¦ Přetáhni sem stopu ¦ Dra ett spår hit ¦ Træk et spor hertil
-Groupe « {name} » supprimé ¦ Skupina „{name}“ smazána ¦ Gruppen ”{name}” borttagen ¦ Gruppen “{name}” slettet
+Groupe « {name} » supprimé ¦ Skupina „{name}“ smazána ¦ Gruppen ”{name}” borttagen ¦ Gruppen »{name}« slettet
 Il en faut au moins trois pour un phasage fiable. ¦ Pro spolehlivé fázování jsou potřeba aspoň tři. ¦ Det behövs minst tre för en tillförlitlig fasning. ¦ Der skal mindst tre til for en pålidelig fasning.
 Impasse ¦ Slepá ulička ¦ Återvändsgränd ¦ Blindgyde
 Imprimer le rapport ¦ Vytisknout zprávu ¦ Skriv ut rapporten ¦ Udskriv rapporten
@@ -475,7 +475,7 @@ L’enquête de ce dossier n’existe plus. ¦ Pátrání z této složky už ne
 L’enquête de cette recherche n’existe plus. ¦ Pátrání tohoto hledání už neexistuje. ¦ Undersökningen för den här sökningen finns inte längre. ¦ Undersøgelsen for denne søgning findes ikke længere.
 L’enquête est terminée. Mettre la conclusion sur la fiche de {name} ? ¦ Pátrání je u konce. Dát závěr na kartu osoby {name}? ¦ Undersökningen är klar. Lägga slutsatsen i posten för {name}? ¦ Undersøgelsen er færdig. Sætte konklusionen i posten for {name}?
 Mes données ¦ Moje data ¦ Mina data ¦ Mine data
-Mettre dans « {col} » ¦ Dát do „{col}“ ¦ Lägg i ”{col}” ¦ Læg i “{col}”
+Mettre dans « {col} » ¦ Dát do „{col}“ ¦ Lägg i ”{col}” ¦ Læg i »{col}«
 Mettre l’enquête dans « Terminées » ¦ Dát pátrání do „Dokončené“ ¦ Lägg undersökningen i ”Avslutade” ¦ Læg undersøgelsen i “Afsluttede”
 Modifier la recherche sans résultat ¦ Upravit bezvýsledné hledání ¦ Ändra sökningen utan resultat ¦ Redigér søgningen uden resultat
 Morceau attribué ¦ Úsek přiřazen ¦ Segmentet tilldelat ¦ Segment tildelt
@@ -500,9 +500,9 @@ Personne cherchée ¦ Hledaná osoba ¦ Sökt person ¦ Eftersøgt person
 Phasage ¦ Fázování ¦ Fasning ¦ Fasning
 Phasage introuvable. ¦ Fázování nelze najít. ¦ Fasningen hittades inte. ¦ Fasningen kunne ikke findes.
 Phasage visuel ¦ Vizuální fázování ¦ Visuell fasning ¦ Visuel fasning
-Phasage « {name} » supprimé ¦ Fázování „{name}“ smazáno ¦ Fasningen ”{name}” borttagen ¦ Fasningen “{name}” slettet
-Piste « {title} » : {col} ¦ Stopa „{title}“: {col} ¦ Spåret ”{title}”: {col} ¦ Sporet “{title}”: {col}
-Plus de relance pour « {name} » ¦ Už žádné připomenutí pro „{name}“ ¦ Ingen mer påminnelse för ”{name}” ¦ Ikke flere påmindelser for “{name}”
+Phasage « {name} » supprimé ¦ Fázování „{name}“ smazáno ¦ Fasningen ”{name}” borttagen ¦ Fasningen »{name}« slettet
+Piste « {title} » : {col} ¦ Stopa „{title}“: {col} ¦ Spåret ”{title}”: {col} ¦ Sporet »{title}«: {col}
+Plus de relance pour « {name} » ¦ Už žádné připomenutí pro „{name}“ ¦ Ingen mer påminnelse för ”{name}” ¦ Ikke flere påmindelser for »{name}«
 Point de recombinaison ajouté ¦ Bod rekombinace přidán ¦ Rekombinationspunkt tillagd ¦ Rekombinationspunkt tilføjet
 Presse locale et courriers de la famille restée au pays ¦ Místní tisk a dopisy rodiny, která zůstala doma ¦ Lokalpress och brev från familjen som stannade kvar ¦ Lokalaviser og breve fra familien, der blev hjemme
 Quand et par où {name} est-il parti, et où s’est-il installé ? ¦ Kdy a kudy {name} odešel a kde se usadil? ¦ När och vägen över var gav sig {name} av, och var bosatte hen sig? ¦ Hvornår og ad hvilken vej rejste {name}, og hvor slog vedkommende sig ned?
@@ -522,7 +522,7 @@ Recherches sans résultat ¦ Bezvýsledná hledání ¦ Sökningar utan resultat
 Registres des consulats ¦ Matriky konzulátů ¦ Konsulatens register ¦ Konsulaternes registre
 Registres parcourus ¦ Prohledané matriky ¦ Genomsökta register ¦ Gennemsøgte registre
 Regrouper et placer ¦ Seskupit a umístit ¦ Gruppera och placera ¦ Gruppér og placér
-Relance de « {name} » le {d} ¦ Připomenutí „{name}“ {d} ¦ Påminnelse till ”{name}” {d} ¦ Påmindelse til “{name}” {d}
+Relance de « {name} » le {d} ¦ Připomenutí „{name}“ {d} ¦ Påminnelse till ”{name}” {d} ¦ Påmindelse til »{name}« {d}
 Relancer dans {n} jours ¦ Připomenout za {n} dní ¦ Påminn om {n} dagar ¦ Påmind om {n} dage
 Relancer {name} (ADN) ¦ Připomenout se {name} (DNA) ¦ Påminn {name} (DNA) ¦ Påmind {name} (DNA)
 Remettre le temps à zéro ¦ Vynulovat čas ¦ Nollställ tiden ¦ Nulstil tiden
@@ -537,7 +537,7 @@ Sépultures de guerre et nécropoles ¦ Válečné hroby a vojenské hřbitovy �
 Tables décennales autour de la naissance ¦ Desetileté rejstříky kolem narození ¦ Tioårsregister kring födelsen ¦ Tiårsregistre omkring fødslen
 Temps remis à zéro ¦ Čas vynulován ¦ Tiden nollställd ¦ Tiden nulstillet
 Terminé : placé dans l’arbre ✓ ¦ Hotovo: umístěno do stromu ✓ ¦ Klar: placerad i trädet ✓ ¦ Færdig: placeret i træet ✓
-Test « {name} » supprimé ¦ Test „{name}“ smazán ¦ Testet ”{name}” borttaget ¦ Testen “{name}” slettet
+Test « {name} » supprimé ¦ Test „{name}“ smazán ¦ Testet ”{name}” borttaget ¦ Testen »{name}« slettet
 Tests entièrement endogames ¦ Zcela endogamní testy ¦ Helt endogama tester ¦ Helt endogame test
 Trouver les parents de… ¦ Najít rodiče osoby… ¦ Hitta föräldrarna till… ¦ Find forældrene til…
 Un point de recombinaison à la position « De » ¦ Bod rekombinace v poloze „Od“ ¦ En rekombinationspunkt vid positionen ”Från” ¦ Et rekombinationspunkt ved positionen “Fra”
@@ -551,7 +551,7 @@ paire notée ¦ zapsaný pár ¦ antecknat par ¦ noteret par
 paires notées ¦ zapsané páry ¦ antecknade par ¦ noterede par
 partagé : {a}–{b} Mb, {cm} cM ¦ sdílené: {a}–{b} Mb, {cm} cM ¦ delat: {a}–{b} Mb, {cm} cM ¦ delt: {a}–{b} Mb, {cm} cM
 un fichier .html à envoyer ¦ soubor .html k odeslání ¦ en .html-fil att skicka ¦ en .html-fil til at sende
-{cote} ({years}) le {d}, enquête « {title} » ¦ {cote} ({years}) {d}, pátrání „{title}“ ¦ {cote} ({years}) den {d}, undersökningen ”{title}” ¦ {cote} ({years}) den {d}, undersøgelsen “{title}”
+{cote} ({years}) le {d}, enquête « {title} » ¦ {cote} ({years}) {d}, pátrání „{title}“ ¦ {cote} ({years}) den {d}, undersökningen ”{title}” ¦ {cote} ({years}) den {d}, undersøgelsen »{title}«
 {m} min ¦ {m} min ¦ {m} min ¦ {m} min
 {n} ajoutées ¦ {n} přidaných ¦ {n} tillagda ¦ {n} tilføjet
 {n} commencées ¦ {n} zahájených ¦ {n} påbörjade ¦ {n} påbegyndt
@@ -564,9 +564,9 @@ un fichier .html à envoyer ¦ soubor .html k odeslání ¦ en .html-fil att ski
 {raw} cM comptés comme {cm} cM ¦ {raw} cM počítáno jako {cm} cM ¦ {raw} cM räknade som {cm} cM ¦ {raw} cM talt som {cm} cM
 « Enregistrer en PDF » dans la fenêtre d’impression ¦ „Uložit jako PDF“ v okně tisku ¦ ”Spara som PDF” i utskriftsfönstret ¦ “Gem som PDF” i udskriftsvinduet
 « Trouver les parents de… », « Retrouver un soldat », « Émigré » : questions et pistes préparées ¦ „Najít rodiče osoby…“, „Najít vojáka“, „Vystěhovalec“: připravené otázky a stopy ¦ ”Hitta föräldrarna till…”, ”Hitta en soldat”, ”Emigrant”: förberedda frågor och spår ¦ “Find forældrene til…”, “Find en soldat”, “Udvandrer”: forberedte spørgsmål og spor
-« {a} » et « {b} » ne se correspondent plus ¦ „{a}“ a „{b}“ už si neodpovídají ¦ ”{a}” och ”{b}” matchar inte längre ¦ “{a}” og “{b}” matcher ikke længere
-« {a} » et « {b} » se correspondent ¦ „{a}“ a „{b}“ si odpovídají ¦ ”{a}” och ”{b}” matchar ¦ “{a}” og “{b}” matcher
-« {name} » a répondu ¦ „{name}“ odpověděl(a) ¦ ”{name}” har svarat ¦ “{name}” har svaret
+« {a} » et « {b} » ne se correspondent plus ¦ „{a}“ a „{b}“ už si neodpovídají ¦ ”{a}” och ”{b}” matchar inte längre ¦ »{a}« og »{b}« matcher ikke længere
+« {a} » et « {b} » se correspondent ¦ „{a}“ a „{b}“ si odpovídají ¦ ”{a}” och ”{b}” matchar ¦ »{a}« og »{b}« matcher
+« {name} » a répondu ¦ „{name}“ odpověděl(a) ¦ ”{name}” har svarat ¦ »{name}« har svaret
 À explorer → En cours → Explorée → Impasse : glisse les pistes d’une colonne à l’autre ¦ K prozkoumání → Probíhá → Prozkoumáno → Slepá ulička: přetahuj stopy z jednoho sloupce do druhého ¦ Att utforska → Pågår → Utforskat → Återvändsgränd: dra spåren från en kolumn till en annan ¦ Skal udforskes → I gang → Udforsket → Blindgyde: træk sporene fra én kolonne til en anden
 À faire : contacter ¦ Udělat: kontaktovat ¦ Att göra: kontakta ¦ Skal gøres: kontakte
 Écris la conclusion. ¦ Napiš závěr. ¦ Skriv slutsatsen. ¦ Skriv konklusionen.
@@ -657,7 +657,7 @@ Ajouter les fiches cochées à une de « Mes listes » ¦ Přidat zaškrtnuté k
 Aucune de « Mes listes » ne contient des personnes : crée-en une dans Listes → Mes listes. ¦ Žádný z „Moje seznamy“ neobsahuje osoby: vytvoř nějaký v Seznamy → Moje seznamy. ¦ Ingen av ”Mina listor” innehåller personer: skapa en i Listor → Mina listor. ¦ Ingen af “Mine lister” indeholder personer: opret en i Lister → Mine lister.
 MES LISTES ¦ MOJE SEZNAMY ¦ MINA LISTOR ¦ MINE LISTER
 Ajouter {n} à une liste ¦ Přidat {n} do seznamu ¦ Lägg till {n} i en lista ¦ Tilføj {n} til en liste
-{n} ajoutées à « {list} » ¦ {n} přidáno do „{list}“ ¦ {n} tillagda i ”{list}” ¦ {n} tilføjet til “{list}”
+{n} ajoutées à « {list} » ¦ {n} přidáno do „{list}“ ¦ {n} tillagda i ”{list}” ¦ {n} tilføjet til »{list}«
 Plus rien ne pourra changer sur ces fiches tant qu’elles sont verrouillées ¦ Na těchto kartách se nic nezmění, dokud jsou zamčené ¦ Inget kan ändras i posterna så länge de är låsta ¦ Intet kan ændres i posterne, så længe de er låst
 Ces fiches pourront de nouveau être modifiées ¦ Tyto karty půjde znovu upravovat ¦ Posterna kan ändras igen ¦ Posterne kan ændres igen
 {n} verrouillées ¦ {n} zamčeno ¦ {n} låsta ¦ {n} låst
@@ -669,7 +669,7 @@ Supprime les lignes cochées ; « ↶ Annuler » les remet ¦ Smaže zaškrtnut�
 {n} laissées de côté : {why} ¦ {n} vynecháno: {why} ¦ {n} hoppades över: {why} ¦ {n} sprunget over: {why}
 {n} supprimées ¦ {n} smazáno ¦ {n} borttagna ¦ {n} slettet
 {n} supprimés ¦ {n} smazáno ¦ {n} borttagna ¦ {n} slettet
-Plus d’actions pour « {name} » ¦ Další akce pro „{name}“ ¦ Fler åtgärder för ”{name}” ¦ Flere handlinger for “{name}”
+Plus d’actions pour « {name} » ¦ Další akce pro „{name}“ ¦ Fler åtgärder för ”{name}” ¦ Flere handlinger for »{name}«
 Copie impossible : choisis le texte et copie-le à la main. ¦ Kopírování nelze: vyber text a zkopíruj ho ručně. ¦ Kopiering inte möjlig: markera texten och kopiera den för hand. ¦ Kopiering ikke mulig: markér teksten og kopiér den manuelt.
 Toutes les sources de ta généalogie : où elles sont gardées, combien de fois elles sont citées, sur quelles fiches. Ouvre une source pour son modèle de citation, ses doublons et « Où est-elle citée ? ». ¦ Všechny zdroje tvé genealogie: kde jsou uložené, kolikrát jsou citované, na kterých kartách. Otevři zdroj a uvidíš jeho citační vzor, duplikáty a „Kde je citován?“. ¦ Alla källor i din släktforskning: var de förvaras, hur många gånger de citeras, i vilka poster. Öppna en källa för dess citatmall, dubbletter och ”Var citeras den?”. ¦ Alle kilderne i din slægtsforskning: hvor de opbevares, hvor mange gange de citeres, i hvilke poster. Åbn en kilde for dens citatskabelon, dubletter og “Hvor er den citeret?”.
 ＋ Nouvelle source ¦ ＋ Nový zdroj ¦ ＋ Ny källa ¦ ＋ Ny kilde
@@ -772,9 +772,9 @@ La recherche, les filtres et le tri de maintenant, sous un nom ¦ Současné hle
 Choisis d’abord une recherche ou un filtre ¦ Nejdřív vyber hledání nebo filtr ¦ Välj först en sökning eller ett filter ¦ Vælg først en søgning eller et filter
 Un nom pour retrouver cette liste filtrée d’un clic. ¦ Název, abys tento filtrovaný seznam našel jedním kliknutím. ¦ Ett namn för att hitta den filtrerade listan med ett klick. ¦ Et navn til at finde denne filtrerede liste med ét klik.
 ex. Les Mazaud nés à Tulle ¦ např. Mazaudovi narození v Tulle ¦ t.ex. Familjen Mazaud född i Tulle ¦ f.eks. Familien Mazaud født i Tulle
-Filtres gardés sous « {name} ». ¦ Filtry uloženy pod „{name}“. ¦ Filtren sparade under ”{name}”. ¦ Filtre gemt under “{name}”.
-Oublier « {name} » ¦ Zapomenout „{name}“ ¦ Glöm ”{name}” ¦ Glem “{name}”
-Filtres « {name} » oubliés ¦ Filtry „{name}“ zapomenuty ¦ Filtren ”{name}” glömda ¦ Filtrene “{name}” glemt
+Filtres gardés sous « {name} ». ¦ Filtry uloženy pod „{name}“. ¦ Filtren sparade under ”{name}”. ¦ Filtre gemt under »{name}«.
+Oublier « {name} » ¦ Zapomenout „{name}“ ¦ Glöm ”{name}” ¦ Glem »{name}«
+Filtres « {name} » oubliés ¦ Filtry „{name}“ zapomenuty ¦ Filtren ”{name}” glömda ¦ Filtrene »{name}« glemt
 Filtres enregistrés ¦ Uložené filtry ¦ Sparade filter ¦ Gemte filtre
 événement coché ¦ zaškrtnutá událost ¦ markerad händelse ¦ markeret begivenhed
 événements cochés ¦ zaškrtnuté události ¦ markerade händelser ¦ markerede begivenheder
@@ -782,7 +782,7 @@ Double-clic pour corriger ¦ Dvojklikem opravíš ¦ Dubbelklicka för att rätt
 Corriger la date ¦ Opravit datum ¦ Rätta datumet ¦ Ret datoen
 Ou double-clic sur la case ¦ Nebo dvojklik na pole ¦ Eller dubbelklicka på rutan ¦ Eller dobbeltklik på feltet
 Nouvelle valeur ¦ Nová hodnota ¦ Nytt värde ¦ Ny værdi
-Corrigé : « {v} » ¦ Opraveno: „{v}“ ¦ Rättat: ”{v}” ¦ Rettet: “{v}”
+Corrigé : « {v} » ¦ Opraveno: „{v}“ ¦ Rättat: ”{v}” ¦ Rettet: »{v}«
 ✓ Terminée le {date} ¦ ✓ Dokončeno {date} ¦ ✓ Klar {date} ¦ ✓ Færdig {date}
 À faire (date passée) ¦ Udělat (termín uplynul) ¦ Att göra (datumet har passerat) ¦ Skal gøres (datoen er overskredet)
 À faire ({n}) ¦ Udělat ({n}) ¦ Att göra ({n}) ¦ Skal gøres ({n})

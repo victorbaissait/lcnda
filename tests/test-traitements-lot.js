@@ -127,8 +127,8 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         browser = await pw.chromium.launch();
         const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
         await ctx.addInitScript(() => { try { localStorage.setItem('genealogie-edittools-tab', 'lot'); } catch (_) {} });
-        const page = await ctx.newPage(); const errors = [];
-        page.on('pageerror', e => errors.push('pageerror ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text())) errors.push('console ' + m.text()); });
+        const page = await ctx.newPage(); const errors = []; let alertes = 0; page.on('dialog', d => { alertes++; d.dismiss().catch(() => {}); });
+        page.on('pageerror', e => errors.push('pageerror ' + e.message)); page.on('console', m => { /* « … blocked » : le navigateur dit qu'il a bloqué le « onerror=… » de la page piégée (page.html), c'est voulu */ if (m.type() === 'error' && !/favicon|Failed to load resource|Executing inline event handler violates.*has been blocked/s.test(m.text())) errors.push('console ' + m.text()); });
         await page.goto(base); await page.waitForFunction(() => window.LCNDA_APP?.setModule && window.LCNDA_EXT?.openBatch && window.LCNDA_BATCH && window.LCNDA_APP.state.csrf, null, { timeout: 60000 });
         /** une image faite par le navigateur (dégradé coloré, w × h) en JPEG ou PNG */
         const makeImage = (w, h, type = 'image/jpeg') => page.evaluate(async ({ w, h, type }) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#c0392b'); g.addColorStop(1, '#2980b9'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#f1c40f'; x.fillRect(w / 4, h / 4, w / 2, h / 2); const b = await new Promise(r => c.toBlob(r, type, .9)); return [...new Uint8Array(await b.arrayBuffer())]; }, { w, h, type }).then(a => Buffer.from(a));
@@ -305,7 +305,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         ok(!(await page.locator('dialog.h-lot[open]').count()), 'Échap ferme la fenêtre');
         await page.waitForSelector('.h-et-page'); await page.waitForTimeout(400);
         ok(/Pour le blog/.test(await page.textContent('.h-et-page')), 'la recette apparaît dans 🛠️ Outils de modification → ⚙️ Traitements par lot');
-        eq(errors, [], 'aucune erreur dans la console');
+        eq(errors, [], 'aucune erreur dans la console'); eq(alertes, 0, 'le script de la page piégée ne s’est jamais lancé');
     } finally {
         if (browser) await browser.close();
         proc.kill();

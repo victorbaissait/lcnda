@@ -460,8 +460,7 @@ function iael_prompt(string $task, array $d, string $text): string
         return pfam_translate_prompt($text);
     }
     if ($task === 'traduire_page') { // 🌍 une page écrite à la main de 🌐 Mon site web → une autre langue (heritage-site-web-avb.js)
-        $names = ['en' => 'anglais', 'es' => 'espagnol', 'de' => 'allemand', 'it' => 'italien', 'pt' => 'portugais', 'pl' => 'polonais', 'nl' => 'néerlandais', 'fr' => 'français'];
-        $l = $names[(string) ($d['lang'] ?? '')] ?? 'anglais';
+        $l = I18N_FR_NAMES[(string) ($d['lang'] ?? '')] ?? 'anglais';
         return "Traduis en {$l} le contenu de cette page web HTML d'un site de famille.\n"
             . "- Garde EXACTEMENT les balises, les attributs, les classes et les adresses ; ne traduis que le texte visible et les attributs alt et title.\n"
             . "- Ne traduis pas les noms de personnes ni de lieux. Les commentaires et les balises <div data-lc-block…> restent tels quels.\n"
@@ -473,7 +472,7 @@ function iael_prompt(string $task, array $d, string $text): string
         . "Réponds seulement par un objet JSON : {\"who\": \"…\", \"what\": \"…\", \"when\": \"…\", \"where\": \"…\"}.\n"
         . "- who : les personnes principales (noms tels qu'écrits) ; what : ce qui se passe (baptême, mariage, sépulture, vente…) ;\n"
         . "- when : la date de l'acte ; where : la paroisse ou la commune.\n"
-        . "- Chaque valeur en une courte ligne, en français ; ce que le texte ne dit pas : \"\". N'invente rien.\n\nTexte de l'acte :\n" . $text;
+        . "- Chaque valeur en une courte ligne, en " . I18N_FR_NAMES[i18n_lang()] . " ; ce que le texte ne dit pas : \"\". N'invente rien.\n\nTexte de l'acte :\n" . $text;
 }
 
 /** l'image (JPEG ou PNG, comme la lecture approfondie) : {b64, mime, w, h} */

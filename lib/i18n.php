@@ -12,6 +12,12 @@ declare(strict_types=1);
 
 const I18N_LANGS = ['fr', 'en', 'es', 'de', 'it', 'pt', 'pl', 'nl', 'cs', 'sv', 'da', 'sk', 'nb', 'ro', 'fi', 'hu', 'hr', 'sl', 'lt', 'lv', 'et', 'is', 'tr', 'lb', 'sq', 'mt', 'vi', 'id', 'ru', 'uk', 'el', 'bg'];
 
+/** le nom en français de chaque langue de l'app (consignes données à une IA : « Réponds en espagnol ») */
+const I18N_FR_NAMES = ['fr' => 'français', 'en' => 'anglais', 'es' => 'espagnol', 'de' => 'allemand', 'it' => 'italien', 'pt' => 'portugais', 'pl' => 'polonais', 'nl' => 'néerlandais', 'cs' => 'tchèque',
+    'sv' => 'suédois', 'da' => 'danois', 'sk' => 'slovaque', 'nb' => 'norvégien', 'ro' => 'roumain', 'fi' => 'finnois', 'hu' => 'hongrois', 'hr' => 'croate', 'sl' => 'slovène', 'lt' => 'lituanien', 'lv' => 'letton',
+    'et' => 'estonien', 'is' => 'islandais', 'tr' => 'turc', 'lb' => 'luxembourgeois', 'sq' => 'albanais', 'mt' => 'maltais', 'vi' => 'vietnamien', 'id' => 'indonésien', 'ru' => 'russe', 'uk' => 'ukrainien',
+    'el' => 'grec', 'bg' => 'bulgare'];
+
 function i18n_lang(): string
 {
     static $lang = null;
@@ -42,6 +48,7 @@ function i18n_t(string $text, array $vars = [], string $ctx = ''): string
     $d = i18n_dict();
     if ($d) {
         $v = ($ctx !== '' && isset($d[$ctx . '|' . $text])) ? $d[$ctx . '|' . $text] : ($d[$text] ?? null);
+        if (is_array($v) && isset($v['word']) && !isset($vars['n'])) { $v = $v['word']; } // le mot seul, quand il se dit autrement que compté (scripts/i18n-build.js)
         if (is_array($v)) {
             $n = isset($vars['n']) && is_numeric($vars['n']) ? (float) $vars['n'] : 1.0;
             // roumain : 1 → one ; 0, 2 à 19 (et 101 à 119…) → few ; 20 et plus → other (« 20 de persoane »), comme Intl.PluralRules('ro')

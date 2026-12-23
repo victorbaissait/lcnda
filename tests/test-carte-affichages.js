@@ -107,6 +107,7 @@ async function run(viewport) {
                 out.century50 = {saved: await ev(OK => JSON.parse(localStorage.getItem(OK) || '{}').period, OK), legend: await legend()};
             }
             if (m === 'prop') { // un clic sur le plus gros cercle : la bulle du lieu, avec des noms
+                if (narrow) { await ev(() => document.getElementById('map-stage').scrollIntoView({block: 'start'})); await sleep(400); } // au téléphone, la carte est sous la colonne : on descend jusqu'à elle, comme au doigt
                 const hit = await ev(() => { const st = document.getElementById('map-stage'), r = st.getBoundingClientRect(); const c = document.getElementById('cav-canvas'); return {x: r.left, y: r.top, w: r.width, h: r.height, c: !!c}; });
                 // le plus gros cercle vraiment visible (dans la fenêtre, pas sous la légende ni sous un bouton)
                 const best = await ev(() => { const d = window.LCNDA_APP.state.mapLastDraw, st = document.getElementById('map-stage'), r = st.getBoundingClientRect();

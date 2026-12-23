@@ -53,7 +53,7 @@ Pistes écartées ({n}) ¦ Odbačeni tragovi ({n}) ¦ Zavržene sledi ({n})
 Piste remise ¦ Trag vraćen ¦ Sled obnovljena
 « Pas la même personne » retenu : cette piste ne reviendra plus ¦ „Nije ista osoba“ zapamćeno: ovaj se trag neće vratiti ¦ „Ni ista oseba“ zapomnjeno: ta sled se ne bo vrnila
 Sur la fiche de {n} : un décès le {d}, source « Fichier des personnes décédées (INSEE) », avec la date du relevé. ¦ Na kartici za {n}: smrt {d}, izvor „Datoteka umrlih osoba (INSEE)“, s datumom provjere. ¦ Na kartici {n}: smrt {d}, vir „Datoteka umrlih oseb (INSEE)“, z datumom preverjanja.
-Dans ce dossier : statut retenu « {s} » ; le calcul est refait. ¦ U ovom predmetu: status „{s}“ zadržan; izračun se ponavlja. ¦ V tej zadevi: status „{s}“ ohranjen; izračun se ponovi.
+Dans ce dossier : statut retenu « {s} » ; le calcul est refait. ¦ U ovom predmetu: status „{s}” zadržan; izračun se ponavlja. ¦ V tej zadevi: status »{s}« ohranjen; izračun se ponovi.
 Ce qui va changer ¦ Što se mijenja ¦ Kaj se spremeni
 {n} marqué(e) décédé(e) (INSEE). Calcul refait. ¦ {n} označen(a) kao preminuo/la (INSEE). Izračun ponovljen. ¦ {n} označen(a) kot umrl(a) (INSEE). Izračun ponovljen.
 Vérifier les décès ¦ Provjeri smrti ¦ Preveri smrti

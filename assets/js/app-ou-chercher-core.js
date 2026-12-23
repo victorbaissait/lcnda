@@ -274,6 +274,10 @@
         so8_e_newspaperarchives: S({countries: ['ch'], base: 0.6, why: pressWhy('ch')}), so8_hemeroteca_bne: S({countries: ['es'], base: 0.5, why: pressWhy('es')}),
         so8_ddb_zeitungen: S({countries: ['de'], base: 0.6, why: pressWhy('de')}), so8_welsh_newspapers: S({countries: ['gb'], from: 1804, to: 1919, base: 0.3, why: pressWhy('gb')}),
         so8_hemeroteca_br: S({countries: ['br'], base: 0.6, why: pressWhy('br')}),
+        so8_digi_fi: S({countries: ['fi'], from: 1771, to: 1939, base: 0.6, why: pressWhy('fi')}), so8_nb_no: S({countries: ['no'], from: 1763, base: 0.6, why: pressWhy('no')}),
+        so8_tidningar_se: S({countries: ['se'], to: 1950, base: 0.6, why: pressWhy('se')}), so8_mediestream_dk: S({countries: ['dk'], from: 1666, to: 1950, base: 0.6, why: pressWhy('dk')}),
+        so8_kramerius_cz: S({countries: ['cz'], from: 1700, to: 1950, base: 0.6, why: pressWhy('cz')}),
+        so8_digipress: S({countries: ['de'], to: 1950, base: 0.4, why: () => T('Les journaux de Bavière : si sa famille vivait à Munich, Augsbourg, Nuremberg…')}),
         // Shoah : ton sobre, seulement si la fiche le dit
         so8_joodsmonument: S({profiles: ['deported', 'jewish'], require: ['profile'], countries: ['nl'], from: 1933, to: 1945, diedIn: [[1940, 1946]], base: 0.3, why: () => T('Sa fiche dit une déportation : les noms des victimes de la Shoah')}),
         so8_gedenkbuch: S({profiles: ['deported', 'jewish'], require: ['profile'], countries: ['de'], from: 1933, to: 1945, diedIn: [[1933, 1946]], base: 0.3, why: () => T('Sa fiche dit une déportation : les noms des victimes de la Shoah')}),

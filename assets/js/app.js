@@ -2383,7 +2383,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
                 const sp = st.start_person;
                 if (sp && sp.name) {
                     const why = {header: 'le fichier la désigne comme personne de départ', sosa: 'elle porte le numéro Sosa 1 dans le fichier', ancestors: 'c’est elle qui a le plus d’ancêtres dans le fichier', first: 'c’est la première fiche du fichier'}[sp.why] || '';
-                    warnHtml = `<p>${i18n('⭐ Personne n°1 (Sosa 1) : <b>{name}</b>{why}. Pour en choisir une autre : Réglages → Apparence → « Numérotation Sosa ».', {name: escapeHtml(sp.name), why: why ? ' — ' + escapeHtml(why) : ''})}</p>` + warnHtml;
+                    warnHtml = `<p>${i18n('⭐ Personne n°1 (Sosa 1) : <b>{name}</b>{why}. Pour en choisir une autre : Réglages → Apparence → « Numérotation Sosa ».', {name: escapeHtml(sp.name), why: why ? ' — ' + escapeHtml(i18n(why)) : ''})}</p>` + warnHtml;
                 }
                 if ((warns.length || (sp && sp.name)) && !missing) { result.innerHTML = `<p>${i18n('Import terminé : {list}.',{list:parts.join(', ')})}</p>${warnHtml}<button type="button" class="button" data-install-continue>Continuer</button>`; result.querySelector('[data-install-continue]').addEventListener('click', () => location.reload()); return; }
                 result.innerHTML = `<p>${i18n('Import terminé : {list}.',{list:parts.join(', ')})}</p>${warnHtml}`

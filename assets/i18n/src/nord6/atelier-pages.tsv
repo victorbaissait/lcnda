@@ -9,7 +9,7 @@ PAGES DU DOCUMENT ¦ DOKUMENTO PUSLAPIAI ¦ DOKUMENTA LAPAS ¦ DOKUMENDI LEHED
 Relier ces pages ¦ Susieti šiuos puslapius ¦ Sasaistīt šīs lapas ¦ Seo need lehed
 Pages reliées : {n} ¦ Susieti puslapiai: {n} ¦ Sasaistītās lapas: {n} ¦ Seotud lehed: {n}
 Page reliée ¦ Puslapis susietas ¦ Lapa sasaistīta ¦ Leht seotud
-Page renommée : « {x} » ¦ Puslapis pervadintas: „{x}“ ¦ Lapa pārdēvēta: “{x}” ¦ Leht ümber nimetatud: „{x}“
+Page renommée : « {x} » ¦ Puslapis pervadintas: „{x}“ ¦ Lapa pārdēvēta: „{x}“ ¦ Leht ümber nimetatud: „{x}“
 Autre nom… ¦ Kitas pavadinimas… ¦ Cits nosaukums… ¦ Muu nimi…
 Par exemple : Plan, Feuillet 2, Suite ¦ Pavyzdžiui: Planas, 2 lapas, Tęsinys ¦ Piemēram: Plāns, 2. lapa, Turpinājums ¦ Näiteks: Plaan, Leht 2, Järg
 Ordre des pages changé ¦ Puslapių tvarka pakeista ¦ Lapu secība mainīta ¦ Lehtede järjekord muudetud
@@ -36,7 +36,7 @@ Cette page fait partie d’un acte en plusieurs pages : son texte se modifie dan
 (page {n}, ligne {line}) ¦ ({n} puslapis, {line} eilutė) ¦ ({n}. lapa, {line}. rinda) ¦ (lehekülg {n}, rida {line})
 page {n}, ligne {line} ¦ {n} puslapis, {line} eilutė ¦ {n}. lapa, {line}. rinda ¦ lehekülg {n}, rida {line}
 # — 3a+ : « Ce que l’app a trouvé » sur toutes les pages (un texte par page), la lecture approfondie de toutes les pages
-« {name} » est sur une autre page : ouvre sa page pour le garder. ¦ „{name}“ yra kitame puslapyje: atidaryk tą puslapį, kad tai išsaugotum. ¦ “{name}” ir citā lapā: atver to lapu, lai to paturētu. ¦ „{name}” on teisel lehel: ava see leht, et see alles jätta.
+« {name} » est sur une autre page : ouvre sa page pour le garder. ¦ „{name}“ yra kitame puslapyje: atidaryk tą puslapį, kad tai išsaugotum. ¦ „{name}“ ir citā lapā: atver to lapu, lai to paturētu. ¦ „{name}“ on teisel lehel: ava see leht, et see alles jätta.
 Un texte par page : la lecture rapide et la lecture d’un imprimé se font page par page ; la lecture approfondie peut lire toutes les pages. ¦ Vienas tekstas puslapiui: greitas skaitymas ir spausdinto teksto skaitymas vyksta puslapis po puslapio; išsamus skaitymas gali perskaityti visus puslapius. ¦ Viens teksts katrai lapai: ātrā lasīšana un iespieduma lasīšana notiek lapu pa lapai; padziļinātā lasīšana var izlasīt visas lapas. ¦ Üks tekst lehe kohta: kiirlugemine ja trükiteksti lugemine käivad leht lehe haaval; põhjalik lugemine oskab lugeda kõiki lehti.
 Lecture approfondie : page {i} sur {n}… ¦ Išsamus skaitymas: puslapis {i} iš {n}… ¦ Padziļinātā lasīšana: lapa {i} no {n}… ¦ Põhjalik lugemine: leht {i}/{n}…
 Lire toutes les pages avec ce modèle ({n}) ¦ Perskaityti visus puslapius šiuo modeliu ({n}) ¦ Izlasīt visas lapas ar šo modeli ({n}) ¦ Loe kõik lehed selle mudeliga ({n})

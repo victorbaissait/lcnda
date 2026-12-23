@@ -12,7 +12,7 @@ Signature — {t} ¦ Подпись — {t} ¦ Підпис — {t}
 L’export Word n’est pas chargé. ¦ Экспорт в Word не загружен. ¦ Експорт у Word не завантажено.
 Éclaircir / restaurer l’image ¦ Осветлить / восстановить изображение ¦ Освітлити / відновити зображення
 le texte mis en page, à ouvrir dans Word ou LibreOffice (.docx) ¦ свёрстанный текст, чтобы открыть в Word или LibreOffice (.docx) ¦ зверстаний текст, щоб відкрити у Word або LibreOffice (.docx)
-Ouvrir cette signature dans « Signatures et sceaux » : le papier s’efface, l’encre devient un tracé net ¦ Открыть эту подпись в « Подписи и печати »: бумага исчезает, чернила становятся чёткой линией ¦ Відкрити цей підпис у « Підписи та печатки »: папір зникає, чорнило стає чіткою лінією
+Ouvrir cette signature dans « Signatures et sceaux » : le papier s’efface, l’encre devient un tracé net ¦ Открыть эту подпись в «Подписи и печати»: бумага исчезает, чернила становятся чёткой линией ¦ Відкрити цей підпис у «Підписи та печатки»: папір зникає, чорнило стає чіткою лінією
 Détourer la signature ¦ Вырезать подпись ¦ Вирізати підпис
 + {n} autres : zoome pour les voir. ¦ + ещё {n}: приблизь, чтобы увидеть. ¦ + ще {n}: наблизь, щоб побачити.
 1 case repérée ¦ 1 отмеченная клетка ¦ 1 позначена клітинка
@@ -37,7 +37,7 @@ Chargement du graphique… ¦ Загрузка графика… ¦ Завант
 Choisis d’abord la personne de départ (Sosa 1). ¦ Сначала выбери исходного человека (Соса 1). ¦ Спочатку вибери вихідну особу (Соса 1).
 Colorer les cases : une étiquette, une branche, ou les fiches sans source ¦ Раскрасить клетки: метка, ветвь или карточки без источника ¦ Розфарбувати клітинки: мітка, гілка або картки без джерела
 Dans cette zone ¦ В этой области ¦ У цій області
-Dans la fenêtre d’impression, choisis « Enregistrer en PDF ». ¦ В окне печати выбери « Сохранить как PDF ». ¦ У вікні друку вибери « Зберегти як PDF ».
+Dans la fenêtre d’impression, choisis « Enregistrer en PDF ». ¦ В окне печати выбери «Сохранить как PDF». ¦ У вікні друку вибери «Зберегти як PDF».
 De {a} à {b} ¦ С {a} по {b} ¦ З {a} по {b}
 Depuis {a} ¦ С {a} ¦ З {a}
 Famille de {nm} ¦ Семья {nm} ¦ Родина {nm}
@@ -46,7 +46,7 @@ GRAPHIQUES ¦ ГРАФИКИ ¦ ГРАФІКИ
 Grand arbre à assembler ¦ Большое дерево для склейки ¦ Велике дерево для склеювання
 Génération {g} : {n}{y} ¦ Поколение {g}: {n}{y} ¦ Покоління {g}: {n}{y}
 Image impossible avec ce fond de carte : choisis PDF. ¦ С этой подложкой карты изображение невозможно: выбери PDF. ¦ З цією підкладкою мапи зображення неможливе: вибери PDF.
-Imprime à 100 % (sans « ajuster à la page »). ¦ Печатай в масштабе 100 % (без « по размеру страницы »). ¦ Друкуй у масштабі 100 % (без « за розміром сторінки »).
+Imprime à 100 % (sans « ajuster à la page »). ¦ Печатай в масштабе 100 % (без «по размеру страницы»). ¦ Друкуй у масштабі 100 % (без «за розміром сторінки»).
 Imprimer ce graphique (⌘P) ¦ Напечатать этот график (⌘P) ¦ Надрукувати цей графік (⌘P)
 Imprimer la carte affichée (⌘P) ¦ Напечатать показанную карту (⌘P) ¦ Надрукувати показану мапу (⌘P)
 Imprimer l’arbre en grand, sur plusieurs feuilles A4 ou A3 à assembler ¦ Напечатать дерево крупно, на нескольких листах A4 или A3 для склейки ¦ Надрукувати дерево великим, на кількох аркушах A4 або A3 для склеювання
@@ -100,7 +100,7 @@ ses ascendants ¦ её предки ¦ її предки
 {what} de {nm} (créer la fiche ou relier une fiche) ¦ {what} — {nm} (создать карточку или связать карточку) ¦ {what} — {nm} (створити картку або пов’язати картку)
 {x} se pose ici ¦ {x} ставится сюда ¦ {x} ставиться сюди
 © contributeurs OpenStreetMap ¦ © участники OpenStreetMap ¦ © учасники OpenStreetMap
-« {x} » n’a pas encore de position sur la carte. ¦ У « {x} » ещё нет положения на карте. ¦ « {x} » ще не має розташування на мапі.
+« {x} » n’a pas encore de position sur la carte. ¦ У «{x}» ещё нет положения на карте. ¦ «{x}» ще не має розташування на мапі.
 Âge {a} – {b} ¦ Возраст {a} – {b} ¦ Вік {a} – {b}
 Étiquette : {x} ¦ Метка: {x} ¦ Мітка: {x}
 à gauche : {x} ¦ слева: {x} ¦ ліворуч: {x}
@@ -125,12 +125,12 @@ Partir de ¦ Начать с ¦ Почати з
 Barres de vie ¦ Полосы жизни ¦ Смуги життя
 Âge à chaque événement ¦ Возраст при каждом событии ¦ Вік під час кожної події
 Anomalies en rouge ¦ Аномалии красным ¦ Аномалії червоним
-Aucune vue pour l’instant : règle la frise, puis « 💾 Enregistrer la vue ». ¦ Пока нет видов: настрой ленту времени, затем « 💾 Сохранить вид ». ¦ Поки немає видів: налаштуй стрічку часу, потім « 💾 Зберегти вигляд ».
+Aucune vue pour l’instant : règle la frise, puis « 💾 Enregistrer la vue ». ¦ Пока нет видов: настрой ленту времени, затем «💾 Сохранить вид». ¦ Поки немає видів: налаштуй стрічку часу, потім «💾 Зберегти вигляд».
 Le monde autour… ¦ Мир вокруг… ¦ Світ навколо…
 Chercher dans la frise… (nom, lieu, année) ¦ Искать на ленте времени… (имя, место, год) ¦ Шукати на стрічці часу… (ім’я, місце, рік)
 Chronologie de {x} ¦ Хронология: {x} ¦ Хронологія: {x}
-Vue « {name} » affichée. ¦ Вид « {name} » показан. ¦ Вигляд « {name} » показано.
-Vue « {name} » supprimée ¦ Вид « {name} » удалён ¦ Вигляд « {name} » видалено
+Vue « {name} » affichée. ¦ Вид «{name}» показан. ¦ Вигляд «{name}» показано.
+Vue « {name} » supprimée ¦ Вид «{name}» удалён ¦ Вигляд «{name}» видалено
 Partir de cette personne ¦ Начать с этого человека ¦ Почати з цієї особи
 Comparer avec la personne de départ ¦ Сравнить с исходным человеком ¦ Порівняти з вихідною особою
 Copier la ligne ¦ Копировать строку ¦ Копіювати рядок
@@ -159,7 +159,7 @@ tableur ¦ электронная таблица ¦ електронна таб�
 🎖 Militaire ¦ 🎖 Военная служба ¦ 🎖 Військова служба
 🏠 Recensements ¦ 🏠 Переписи ¦ 🏠 Переписи
 📌 Autres ¦ 📌 Другое ¦ 📌 Інше
-Aucune vue pour l’instant : choisis les fiches, puis « 💾 Enregistrer la vue ». ¦ Пока нет видов: выбери карточки, затем « 💾 Сохранить вид ». ¦ Поки немає видів: вибери картки, потім « 💾 Зберегти вигляд ».
+Aucune vue pour l’instant : choisis les fiches, puis « 💾 Enregistrer la vue ». ¦ Пока нет видов: выбери карточки, затем «💾 Сохранить вид». ¦ Поки немає видів: вибери картки, потім «💾 Зберегти вигляд».
 Choisir {x} ¦ Выбрать {x} ¦ Вибрати {x}
 Inverser A et B ¦ Поменять местами A и B ¦ Поміняти місцями A і B
 L’acte transcrit ¦ Расшифрованная запись ¦ Транскрибований запис
@@ -197,7 +197,7 @@ Fiche gardée : ¦ Остающаяся карточка: ¦ Картка, що 
 Rien à choisir : les deux fiches ne se contredisent pas. ¦ Выбирать нечего: две карточки не противоречат друг другу. ¦ Вибирати нічого: дві картки не суперечать одна одній.
 {n} événement(s) présent(s) sur une seule fiche : gardé(s) tel(s) quel(s). ¦ Событий только в одной карточке: {n} — сохранены как есть. ¦ Подій лише в одній картці: {n} — збережено як є.
 Fusionner les deux fiches ? ¦ Объединить две карточки? ¦ Об’єднати дві картки?
-« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis elle disparaît. Une fusion ne peut pas être annulée. ¦ « {b} » будет объединена с « {a} »: всё, что её касается, переходит на « {a} », затем она исчезает. Объединение нельзя отменить. ¦ « {b} » буде об’єднано з « {a} »: усе, що її стосується, переходить на « {a} », потім вона зникає. Об’єднання не можна скасувати.
+« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis elle disparaît. Une fusion ne peut pas être annulée. ¦ «{b}» будет объединена с «{a}»: всё, что её касается, переходит на «{a}», затем она исчезает. Объединение нельзя отменить. ¦ «{b}» буде об’єднано з «{a}»: усе, що її стосується, переходить на «{a}», потім вона зникає. Об’єднання не можна скасувати.
 🔀 Fusionner ¦ 🔀 Объединить ¦ 🔀 Об’єднати
 Fusion faite, mais une valeur n’a pas pu être reprise : {err} ¦ Объединение выполнено, но одно значение не удалось перенести: {err} ¦ Об’єднання виконано, але одне значення не вдалося перенести: {err}
 Fiches fusionnées : {n} événement(s) en double retiré(s) ¦ Карточки объединены: убрано повторяющихся событий: {n} ¦ Картки об’єднано: прибрано подій, що повторюються: {n}
@@ -248,17 +248,17 @@ Copier vers… ¦ Копировать в… ¦ Копіювати до…
 Croissance ¦ Рост ¦ Зростання
 Croissance de la base mois par mois ¦ Рост базы по месяцам ¦ Зростання бази за місяцями
 Croissance indisponible. ¦ Рост недоступен. ¦ Зростання недоступне.
-Dans la fenêtre, « ⤓ PDF » ¦ В окне « ⤓ PDF » ¦ У вікні « ⤓ PDF »
+Dans la fenêtre, « ⤓ PDF » ¦ В окне «⤓ PDF» ¦ У вікні «⤓ PDF»
 Date butoir ¦ Крайний срок ¦ Крайній термін
 De cujus (ses ancêtres et descendants) ¦ De cujus (его предки и потомки) ¦ De cujus (його предки й нащадки)
-Des objectifs au long cours (« 8 générations complètes d’ici décembre », « 100 actes transcrits ») avec une barre de progression calculée sur la base et une date butoir. ¦ Долгосрочные цели (« 8 полных поколений к декабрю », « 100 расшифрованных записей ») с полосой прогресса по базе и крайним сроком. ¦ Довгострокові цілі (« 8 повних поколінь до грудня », « 100 транскрибованих записів ») зі смугою прогресу за базою та крайнім терміном.
+Des objectifs au long cours (« 8 générations complètes d’ici décembre », « 100 actes transcrits ») avec une barre de progression calculée sur la base et une date butoir. ¦ Долгосрочные цели («8 полных поколений к декабрю», «100 расшифрованных записей») с полосой прогресса по базе и крайним сроком. ¦ Довгострокові цілі («8 повних поколінь до грудня», «100 транскрибованих записів») зі смугою прогресу за базою та крайнім терміном.
 Des questions sur un ancêtre envoyées en un fichier à un proche ; ses réponses reviennent dans les fiches. ¦ Вопросы о предке, отправленные родственнику одним файлом; ответы возвращаются в карточки. ¦ Питання про предка, надіслані родичеві одним файлом; відповіді повертаються в картки.
 Dossier (enquête) ¦ Досье (расследование) ¦ Досьє (розслідування)
 Démarre le chronomètre quand tu te mets à chercher : le temps passé est rangé par jour et par sujet. ¦ Запускай секундомер, когда начинаешь искать: время раскладывается по дням и темам. ¦ Запускай секундомір, коли починаєш шукати: час розкладається за днями й темами.
 En plein écran : le portrait, chaque étape avec sa date et son lieu, les photos, la carte. Espace = pause, flèches = avant / après, Échap = fin. ¦ На весь экран: портрет, каждый этап с датой и местом, фото, карта. Пробел = пауза, стрелки = назад / вперёд, Esc = конец. ¦ На весь екран: портрет, кожен етап з датою і місцем, фото, мапа. Пробіл = пауза, стрілки = назад / вперед, Esc = кінець.
 Entretien supprimé (le son reste dans les médias). ¦ Интервью удалено (звук остаётся в медиафайлах). ¦ Інтерв’ю видалено (звук лишається в медіафайлах).
 Essaie le lendemain, ou complète les dates exactes des actes. ¦ Попробуй следующий день или дополни точные даты записей. ¦ Спробуй наступний день або доповни точні дати записів.
-Essaie un autre mot : « lettre », « carte », « jeu »… ¦ Попробуй другое слово: « письмо », « открытка », « игра »… ¦ Спробуй інше слово: « лист », « листівка », « гра »…
+Essaie un autre mot : « lettre », « carte », « jeu »… ¦ Попробуй другое слово: «письмо», «открытка», «игра»… ¦ Спробуй інше слово: «лист», «листівка», «гра»…
 Et toi, que sais-tu encore de {name} ? ¦ А что ты ещё знаешь о {name}? ¦ А що ти ще знаєш про {name}?
 Ex. : 8 générations complètes d’ici décembre, 100 actes transcrits. ¦ Напр.: 8 полных поколений к декабрю, 100 расшифрованных записей. ¦ Напр.: 8 повних поколінь до грудня, 100 транскрибованих записів.
 Exporter ce widget (PDF) ¦ Экспортировать этот виджет (PDF) ¦ Експортувати цей віджет (PDF)
@@ -288,8 +288,8 @@ PDF (bilan imprimable) ¦ PDF (итоги для печати) ¦ PDF (підс�
 Page enregistrée. ¦ Страница сохранена. ¦ Сторінку збережено.
 Page filtrée : {what}. ¦ Страница отфильтрована: {what}. ¦ Сторінку відфільтровано: {what}.
 Page web (.html) ¦ Веб-страница (.html) ¦ Вебсторінка (.html)
-Page « {name} » supprimée, avec {widgets}. ¦ Страница « {name} » удалена вместе с {widgets}. ¦ Сторінку « {name} » видалено разом із {widgets}.
-Page « {name} » supprimée. ¦ Страница « {name} » удалена. ¦ Сторінку « {name} » видалено.
+Page « {name} » supprimée, avec {widgets}. ¦ Страница «{name}» удалена вместе с {widgets}. ¦ Сторінку «{name}» видалено разом із {widgets}.
+Page « {name} » supprimée. ¦ Страница «{name}» удалена. ¦ Сторінку «{name}» видалено.
 Pas assez d’éléments pour un diaporama. ¦ Недостаточно элементов для слайд-шоу. ¦ Недостатньо елементів для слайд-шоу.
 Pas encore de mariage noté pour ce couple. ¦ Для этой пары брак ещё не записан. ¦ Для цієї пари шлюб ще не записано.
 Passeport supprimé. ¦ Паспорт удалён. ¦ Паспорт видалено.
@@ -322,9 +322,9 @@ Une personne, et le diaporama est prêt : son portrait, chaque étape avec sa da
 Une seule chose concrète à faire, remplie dans le widget : la date de mariage d’un couple, la naissance d’un ancêtre… puis ✓. ¦ Одно конкретное дело, заполняется прямо в виджете: дата брака пары, рождение предка… затем ✓. ¦ Одна конкретна справа, заповнюється просто у віджеті: дата шлюбу пари, народження предка… потім ✓.
 Une vie en diaporama ¦ Жизнь в слайд-шоу ¦ Життя у слайд-шоу
 Widget ¦ Виджет ¦ Віджет
-Widget copié vers « {name} ». ¦ Виджет скопирован в « {name} ». ¦ Віджет скопійовано до « {name} ».
+Widget copié vers « {name} ». ¦ Виджет скопирован в «{name}». ¦ Віджет скопійовано до «{name}».
 Widget dupliqué. ¦ Виджет продублирован. ¦ Віджет продубльовано.
-Widget « {name} » supprimé. ¦ Виджет « {name} » удалён. ¦ Віджет « {name} » видалено.
+Widget « {name} » supprimé. ¦ Виджет «{name}» удалён. ¦ Віджет «{name}» видалено.
 actes transcrits ¦ расшифрованных записей ¦ транскрибованих записів
 ajoutés sur {n} mois ¦ добавлено за {n} мес. ¦ додано за {n} міс.
 ancêtres Sosa ¦ предков Соса ¦ предків Соса
@@ -351,31 +351,31 @@ trésor ¦ сокровище ¦ скарб
 {who} est né ¦ {who} родился ¦ {who} народився
 {who} est née ¦ {who} родилась ¦ {who} народилася
 {who} se sont mariés ¦ {who} поженились ¦ {who} одружилися
-« {title} » caché (⚙️ Réglages pour le remontrer). ¦ « {title} » скрыт (⚙️ Настройки, чтобы показать снова). ¦ « {title} » сховано (⚙️ Налаштування, щоб показати знову).
-« {title} » retiré des favoris. ¦ « {title} » убран из избранного. ¦ « {title} » прибрано з обраного.
-« {title} » supprimé. ¦ « {title} » удалён. ¦ « {title} » видалено.
+« {title} » caché (⚙️ Réglages pour le remontrer). ¦ «{title}» скрыт (⚙️ Настройки, чтобы показать снова). ¦ «{title}» сховано (⚙️ Налаштування, щоб показати знову).
+« {title} » retiré des favoris. ¦ «{title}» убран из избранного. ¦ «{title}» прибрано з обраного.
+« {title} » supprimé. ¦ «{title}» удалён. ¦ «{title}» видалено.
 À ouvrir ou envoyer tel quel ¦ Открыть или отправить как есть ¦ Відкрити або надіслати як є
 Écris la date (même approximative). ¦ Напиши дату (даже приблизительную). ¦ Напиши дату (навіть приблизну).
 Écris le nom du proche. ¦ Напиши имя родственника. ¦ Напиши ім’я родича.
 à {n} ans ¦ в {n} лет ¦ у {n} років
 ‹ Veille ¦ ‹ Накануне ¦ ‹ Напередодні
 ↕ Réordonner les widgets ¦ ↕ Переупорядочить виджеты ¦ ↕ Змінити порядок віджетів
-⏱ C’est parti : « {s} ». ¦ ⏱ Поехали: « {s} ». ¦ ⏱ Почали: « {s} ».
+⏱ C’est parti : « {s} ». ¦ ⏱ Поехали: «{s}». ¦ ⏱ Почали: «{s}».
 ⏱ Temps de recherche ¦ ⏱ Время поиска ¦ ⏱ Час пошуку
-⏱ {t} rangées dans « {s} ». ¦ ⏱ {t} записано в « {s} ». ¦ ⏱ {t} записано в « {s} ».
+⏱ {t} rangées dans « {s} ». ¦ ⏱ {t} записано в «{s}». ¦ ⏱ {t} записано в «{s}».
 ▶ Démarrer ¦ ▶ Запустить ¦ ▶ Запустити
 ✉ Envoyé ¦ ✉ Отправлено ¦ ✉ Надіслано
 ✓ Mariage ajouté. ¦ ✓ Брак добавлен. ¦ ✓ Шлюб додано.
 ✓ Naissance ajoutée. ¦ ✓ Рождение добавлено. ¦ ✓ Народження додано.
 ✕ Tout montrer ¦ ✕ Показать всё ¦ ✕ Показати все
 ⭐ Favoris ¦ ⭐ Избранное ¦ ⭐ Обране
-⭐ « {title} » dans les favoris. ¦ ⭐ « {title} » в избранном. ¦ ⭐ « {title} » в обраному.
+⭐ « {title} » dans les favoris. ¦ ⭐ «{title}» в избранном. ¦ ⭐ «{title}» в обраному.
 ＋ Ajouter un widget ¦ ＋ Добавить виджет ¦ ＋ Додати віджет
 ＋ Objectif ¦ ＋ Цель ¦ ＋ Мета
 🎞 Lancer le diaporama ¦ 🎞 Запустить слайд-шоу ¦ 🎞 Запустити слайд-шоу
 🎯 Mes objectifs ¦ 🎯 Мои цели ¦ 🎯 Мої цілі
 📈 Croissance de la base ¦ 📈 Рост базы ¦ 📈 Зростання бази
-📌 « {block} » de {name} mis dans le tableau de bord, page « {page} ». ¦ 📌 « {block} » ({name}) помещён на панель управления, страница « {page} ». ¦ 📌 « {block} » ({name}) розміщено на панелі керування, сторінка « {page} ».
+📌 « {block} » de {name} mis dans le tableau de bord, page « {page} ». ¦ 📌 «{block}» ({name}) помещён на панель управления, страница «{page}». ¦ 📌 «{block}» ({name}) розміщено на панелі керування, сторінка «{page}».
 📚 Atelier ¦ 📚 Мастерская ¦ 📚 Майстерня
 📮 Préparer et télécharger ¦ 📮 Подготовить и скачать ¦ 📮 Підготувати й завантажити
 🔎 Filtrer cette page ¦ 🔎 Фильтровать эту страницу ¦ 🔎 Фільтрувати цю сторінку
@@ -395,7 +395,7 @@ Aucun groupe. ¦ Нет групп. ¦ Немає груп.
 Aucun test. ¦ Нет тестов. ¦ Немає тестів.
 Aucune piste dans cette enquête. ¦ В этом расследовании нет зацепок. ¦ У цьому розслідуванні немає зачіпок.
 Aucune piste. ¦ Нет зацепок. ¦ Немає зачіпок.
-Battue « {title} » supprimée ¦ Облава « {title} » удалена ¦ Облаву « {title} » видалено
+Battue « {title} » supprimée ¦ Облава «{title}» удалена ¦ Облаву «{title}» видалено
 CONCLUSION ¦ ЗАКЛЮЧЕНИЕ ¦ ВИСНОВОК
 Ce que l’enquête a établi ¦ Что установило расследование ¦ Що встановило розслідування
 Ce qui est reconstitué ¦ Что восстановлено ¦ Що відновлено
@@ -419,7 +419,7 @@ Conclusion ajoutée sur la fiche de {name} ¦ Заключение добавл�
 Conclusion enregistrée ¦ Заключение сохранено ¦ Висновок збережено
 Contrat de mariage chez le notaire ¦ Брачный договор у нотариуса ¦ Шлюбний договір у нотаріуса
 Correspondance supprimée ¦ Совпадение удалено ¦ Збіг видалено
-Correspondance « {name} » supprimée ¦ Совпадение « {name} » удалено ¦ Збіг « {name} » видалено
+Correspondance « {name} » supprimée ¦ Совпадение «{name}» удалено ¦ Збіг «{name}» видалено
 Correspondances ADN ¦ Совпадения ДНК ¦ Збіги ДНК
 Correspondances introuvables. ¦ Совпадения не найдены. ¦ Збіги не знайдено.
 Correspondances montrées ¦ Показанные совпадения ¦ Показані збіги
@@ -435,10 +435,10 @@ Depuis un modèle… ¦ Из шаблона… ¦ З шаблону…
 Donne au moins la cote ou le fonds parcouru. ¦ Укажи хотя бы шифр или просмотренный фонд. ¦ Вкажи хоча б шифр або переглянутий фонд.
 Donner à : {gp} ¦ Отдать: {gp} ¦ Віддати: {gp}
 Dossier de recherche sur ¦ Исследовательское досье о ¦ Дослідницьке досьє про
-Dossier « {name} » supprimé ¦ Досье « {name} » удалено ¦ Досьє « {name} » видалено
+Dossier « {name} » supprimé ¦ Досье «{name}» удалено ¦ Досьє «{name}» видалено
 Dupliquer l’enquête ¦ Дублировать расследование ¦ Дублювати розслідування
 Déjà parcouru : ¦ Уже просмотрено: ¦ Уже переглянуто:
-D’après l’enquête « {title} ». ¦ По расследованию « {title} ». ¦ За розслідуванням « {title} ».
+D’après l’enquête « {title} ». ¦ По расследованию «{title}». ¦ За розслідуванням «{title}».
 ENQUÊTE ¦ РАССЛЕДОВАНИЕ ¦ РОЗСЛІДУВАННЯ
 En cours : a répondu ¦ В процессе: ответил ¦ Триває: відповів
 En cours : arbre échangé ¦ В процессе: деревьями обменялись ¦ Триває: деревами обмінялися
@@ -448,8 +448,8 @@ Enquête dupliquée ¦ Расследование продублировано �
 Enquête supprimée ¦ Расследование удалено ¦ Розслідування видалено
 Enquête sur {name} ¦ Расследование о {name} ¦ Розслідування про {name}
 Enquête vide ¦ Пустое расследование ¦ Порожнє розслідування
-Enquête « {title} » créée ¦ Расследование « {title} » создано ¦ Розслідування « {title} » створено
-Enquête « {title} » supprimée ¦ Расследование « {title} » удалено ¦ Розслідування « {title} » видалено
+Enquête « {title} » créée ¦ Расследование «{title}» создано ¦ Розслідування «{title}» створено
+Enquête « {title} » supprimée ¦ Расследование «{title}» удалено ¦ Розслідування «{title}» видалено
 Enregistrer la conclusion ¦ Сохранить заключение ¦ Зберегти висновок
 Ex. AD de la Corrèze, registres paroissiaux de Naves ¦ Напр. архив департамента Коррез, приходские книги Нава ¦ Напр. архів департаменту Коррез, парафіяльні книги Нава
 Ex. Jean DURAND est le fils de Pierre DURAND et de Marie LACOMBE. ¦ Напр. Жан ДЮРАН — сын Пьера ДЮРАНА и Мари ЛАКОМБ. ¦ Напр. Жан ДЮРАН — син П’єра ДЮРАНА і Марі ЛАКОМБ.
@@ -460,7 +460,7 @@ Fonds ou archives ¦ Фонд или архив ¦ Фонд або архів
 Force de l’endogamie ¦ Степень эндогамии ¦ Ступінь ендогамії
 Frères et sœurs testés ¦ Протестированные братья и сёстры ¦ Протестовані брати й сестри
 Glisse une piste ici ¦ Перетащи зацепку сюда ¦ Перетягни зачіпку сюди
-Groupe « {name} » supprimé ¦ Группа « {name} » удалена ¦ Групу « {name} » видалено
+Groupe « {name} » supprimé ¦ Группа «{name}» удалена ¦ Групу «{name}» видалено
 Il en faut au moins trois pour un phasage fiable. ¦ Для надёжного фазирования нужно не меньше трёх. ¦ Для надійного фазування потрібно щонайменше троє.
 Impasse ¦ Тупик ¦ Глухий кут
 Imprimer le rapport ¦ Напечатать отчёт ¦ Надрукувати звіт
@@ -475,8 +475,8 @@ L’enquête de ce dossier n’existe plus. ¦ Расследования это
 L’enquête de cette recherche n’existe plus. ¦ Расследования этого поиска больше нет. ¦ Розслідування цього пошуку більше немає.
 L’enquête est terminée. Mettre la conclusion sur la fiche de {name} ? ¦ Расследование завершено. Поместить заключение в карточку {name}? ¦ Розслідування завершено. Помістити висновок у картку {name}?
 Mes données ¦ Мои данные ¦ Мої дані
-Mettre dans « {col} » ¦ Поместить в « {col} » ¦ Помістити в « {col} »
-Mettre l’enquête dans « Terminées » ¦ Поместить расследование в « Завершённые » ¦ Помістити розслідування в « Завершені »
+Mettre dans « {col} » ¦ Поместить в «{col}» ¦ Помістити в «{col}»
+Mettre l’enquête dans « Terminées » ¦ Поместить расследование в «Завершённые» ¦ Помістити розслідування в «Завершені»
 Modifier la recherche sans résultat ¦ Изменить поиск без результата ¦ Змінити пошук без результату
 Morceau attribué ¦ Фрагмент назначен ¦ Фрагмент призначено
 Morceau changé ¦ Фрагмент изменён ¦ Фрагмент змінено
@@ -500,9 +500,9 @@ Personne cherchée ¦ Разыскиваемый человек ¦ Особа, �
 Phasage ¦ Фазирование ¦ Фазування
 Phasage introuvable. ¦ Фазирование не найдено. ¦ Фазування не знайдено.
 Phasage visuel ¦ Визуальное фазирование ¦ Візуальне фазування
-Phasage « {name} » supprimé ¦ Фазирование « {name} » удалено ¦ Фазування « {name} » видалено
-Piste « {title} » : {col} ¦ Зацепка « {title} »: {col} ¦ Зачіпка « {title} »: {col}
-Plus de relance pour « {name} » ¦ Больше не напоминать о « {name} » ¦ Більше не нагадувати про « {name} »
+Phasage « {name} » supprimé ¦ Фазирование «{name}» удалено ¦ Фазування «{name}» видалено
+Piste « {title} » : {col} ¦ Зацепка «{title}»: {col} ¦ Зачіпка «{title}»: {col}
+Plus de relance pour « {name} » ¦ Больше не напоминать о «{name}» ¦ Більше не нагадувати про «{name}»
 Point de recombinaison ajouté ¦ Точка рекомбинации добавлена ¦ Точку рекомбінації додано
 Presse locale et courriers de la famille restée au pays ¦ Местная пресса и письма семьи, оставшейся на родине ¦ Місцева преса й листи родини, що лишилася на батьківщині
 Quand et par où {name} est-il parti, et où s’est-il installé ? ¦ Когда и каким путём {name} уехал и где обосновался? ¦ Коли і яким шляхом {name} поїхав і де оселився?
@@ -522,14 +522,14 @@ Recherches sans résultat ¦ Поиски без результата ¦ Пош�
 Registres des consulats ¦ Реестры консульств ¦ Реєстри консульств
 Registres parcourus ¦ Просмотренные реестры ¦ Переглянуті реєстри
 Regrouper et placer ¦ Сгруппировать и разместить ¦ Згрупувати й розмістити
-Relance de « {name} » le {d} ¦ Напоминание о « {name} » {d} ¦ Нагадування про « {name} » {d}
+Relance de « {name} » le {d} ¦ Напоминание о «{name}» {d} ¦ Нагадування про «{name}» {d}
 Relancer dans {n} jours ¦ Напомнить через {n} дн. ¦ Нагадати через {n} дн.
 Relancer {name} (ADN) ¦ Напомнить {name} (ДНК) ¦ Нагадати {name} (ДНК)
 Remettre le temps à zéro ¦ Обнулить время ¦ Обнулити час
 Retirer ce morceau ¦ Убрать этот фрагмент ¦ Прибрати цей фрагмент
 Retrouver un soldat ¦ Найти солдата ¦ Знайти солдата
 Rien de prérempli ¦ Ничего не заполнено заранее ¦ Нічого не заповнено заздалегідь
-Rien à relancer : sur une correspondance « Contactée », « 🔔 Relancer dans 30 jours ». ¦ Напоминать не о чем: у совпадения « Связались » — « 🔔 Напомнить через 30 дней ». ¦ Нагадувати нема про що: у збігу « Зв’язалися » — « 🔔 Нагадати через 30 днів ».
+Rien à relancer : sur une correspondance « Contactée », « 🔔 Relancer dans 30 jours ». ¦ Напоминать не о чем: у совпадения «Связались» — «🔔 Напомнить через 30 дней». ¦ Нагадувати нема про що: у збігу «Зв’язалися» — «🔔 Нагадати через 30 днів».
 Rubriques de l’ADN ¦ Разделы ДНК ¦ Розділи ДНК
 Segment supprimé ¦ Сегмент удалён ¦ Сегмент видалено
 Sources retenues ¦ Выбранные источники ¦ Вибрані джерела
@@ -537,10 +537,10 @@ Sépultures de guerre et nécropoles ¦ Военные захоронения и
 Tables décennales autour de la naissance ¦ Десятилетние указатели вокруг рождения ¦ Десятирічні покажчики навколо народження
 Temps remis à zéro ¦ Время обнулено ¦ Час обнулено
 Terminé : placé dans l’arbre ✓ ¦ Готово: помещён в дерево ✓ ¦ Готово: розміщено в дереві ✓
-Test « {name} » supprimé ¦ Тест « {name} » удалён ¦ Тест « {name} » видалено
+Test « {name} » supprimé ¦ Тест «{name}» удалён ¦ Тест «{name}» видалено
 Tests entièrement endogames ¦ Полностью эндогамные тесты ¦ Повністю ендогамні тести
 Trouver les parents de… ¦ Найти родителей… ¦ Знайти батьків…
-Un point de recombinaison à la position « De » ¦ Точка рекомбинации в позиции « С » ¦ Точка рекомбінації в позиції « З »
+Un point de recombinaison à la position « De » ¦ Точка рекомбинации в позиции «С» ¦ Точка рекомбінації в позиції «З»
 Une question à résoudre : ses pistes, ses pièces, sa conclusion. ¦ Вопрос, который надо решить: его зацепки, документы, заключение. ¦ Питання, яке треба розв’язати: його зачіпки, документи, висновок.
 Voir ses correspondances ¦ Посмотреть его совпадения ¦ Переглянути його збіги
 années non notées ¦ годы не записаны ¦ роки не записано
@@ -551,7 +551,7 @@ paire notée ¦ записанная пара ¦ записана пара
 paires notées ¦ записанных пар ¦ записаних пар
 partagé : {a}–{b} Mb, {cm} cM ¦ общее: {a}–{b} Мб, {cm} сМ ¦ спільне: {a}–{b} Мб, {cm} сМ
 un fichier .html à envoyer ¦ файл .html для отправки ¦ файл .html для надсилання
-{cote} ({years}) le {d}, enquête « {title} » ¦ {cote} ({years}) {d}, расследование « {title} » ¦ {cote} ({years}) {d}, розслідування « {title} »
+{cote} ({years}) le {d}, enquête « {title} » ¦ {cote} ({years}) {d}, расследование «{title}» ¦ {cote} ({years}) {d}, розслідування «{title}»
 {m} min ¦ {m} мин ¦ {m} хв
 {n} ajoutées ¦ добавлено: {n} ¦ додано: {n}
 {n} commencées ¦ начато: {n} ¦ розпочато: {n}
@@ -562,11 +562,11 @@ un fichier .html à envoyer ¦ файл .html для отправки ¦ фай�
 {n}/{all} ({pct} %) ¦ {n}/{all} ({pct} %) ¦ {n}/{all} ({pct} %)
 {n}/{all} registres parcourus ¦ {n}/{all} реестров просмотрено ¦ {n}/{all} реєстрів переглянуто
 {raw} cM comptés comme {cm} cM ¦ {raw} сМ считаются как {cm} сМ ¦ {raw} сМ рахуються як {cm} сМ
-« Enregistrer en PDF » dans la fenêtre d’impression ¦ « Сохранить как PDF » в окне печати ¦ « Зберегти як PDF » у вікні друку
-« Trouver les parents de… », « Retrouver un soldat », « Émigré » : questions et pistes préparées ¦ « Найти родителей… », « Найти солдата », « Эмигрант »: готовые вопросы и зацепки ¦ « Знайти батьків… », « Знайти солдата », « Емігрант »: готові питання й зачіпки
-« {a} » et « {b} » ne se correspondent plus ¦ « {a} » и « {b} » больше не совпадают ¦ « {a} » і « {b} » більше не збігаються
-« {a} » et « {b} » se correspondent ¦ « {a} » и « {b} » совпадают ¦ « {a} » і « {b} » збігаються
-« {name} » a répondu ¦ « {name} » ответил ¦ « {name} » відповів
+« Enregistrer en PDF » dans la fenêtre d’impression ¦ «Сохранить как PDF» в окне печати ¦ «Зберегти як PDF» у вікні друку
+« Trouver les parents de… », « Retrouver un soldat », « Émigré » : questions et pistes préparées ¦ «Найти родителей…», «Найти солдата», «Эмигрант»: готовые вопросы и зацепки ¦ «Знайти батьків…», «Знайти солдата», «Емігрант»: готові питання й зачіпки
+« {a} » et « {b} » ne se correspondent plus ¦ «{a}» и «{b}» больше не совпадают ¦ «{a}» і «{b}» більше не збігаються
+« {a} » et « {b} » se correspondent ¦ «{a}» и «{b}» совпадают ¦ «{a}» і «{b}» збігаються
+« {name} » a répondu ¦ «{name}» ответил ¦ «{name}» відповів
 À explorer → En cours → Explorée → Impasse : glisse les pistes d’une colonne à l’autre ¦ Изучить → В процессе → Изучена → Тупик: перетаскивай зацепки из столбца в столбец ¦ Дослідити → Триває → Досліджена → Глухий кут: перетягуй зачіпки зі стовпця в стовпець
 À faire : contacter ¦ Сделать: связаться ¦ Зробити: зв’язатися
 Écris la conclusion. ¦ Напиши заключение. ¦ Напиши висновок.
@@ -593,7 +593,7 @@ un fichier .html à envoyer ¦ файл .html для отправки ¦ фай�
 📈 Endogamie ¦ 📈 Эндогамия ¦ 📈 Ендогамія
 📊 Tableur ¦ 📊 Электронная таблица ¦ 📊 Електронна таблиця
 🔔 Relancer le ¦ 🔔 Напомнить ¦ 🔔 Нагадати
-🔔 « Relancer dans… » propose ¦ 🔔 « Напомнить через… » предлагает ¦ 🔔 « Нагадати через… » пропонує
+🔔 « Relancer dans… » propose ¦ 🔔 «Напомнить через…» предлагает ¦ 🔔 «Нагадати через…» пропонує
 🔔 À relancer ¦ 🔔 Напомнить ¦ 🔔 Нагадати
 🗂 Ranger en groupes… ¦ 🗂 Разложить по группам… ¦ 🗂 Розкласти за групами…
 🗑 Supprimer ce phasage ¦ 🗑 Удалить это фазирование ¦ 🗑 Видалити це фазування
@@ -618,12 +618,12 @@ Journal des marches et opérations (JMO) de son régiment ¦ Журнал бое
 Listes de passagers (port de départ, port d’arrivée) ¦ Списки пассажиров (порт отправления, порт прибытия) ¦ Списки пасажирів (порт відправлення, порт прибуття)
 Légère (quelques mariages entre cousins) ¦ Слабая (несколько браков между кузенами) ¦ Слабка (кілька шлюбів між кузенами)
 Moyenne (village ou vallée assez fermés) ¦ Средняя (довольно замкнутая деревня или долина) ¦ Середня (досить замкнене село або долина)
-Nom du phasage (ex. « Fratrie DURAND ») ¦ Название фазирования (напр. « Братья и сёстры ДЮРАН ») ¦ Назва фазування (напр. « Брати й сестри ДЮРАН »)
+Nom du phasage (ex. « Fratrie DURAND ») ¦ Название фазирования (напр. «Братья и сёстры ДЮРАН») ¦ Назва фазування (напр. «Брати й сестри ДЮРАН»)
 Passeports et registres de départ (archives départementales, série M) ¦ Паспорта и реестры отъезда (архивы департаментов, серия M) ¦ Паспорти й реєстри від’їзду (архіви департаментів, серія M)
 Phasage visuel (frères et sœurs) ¦ Визуальное фазирование (братья и сёстры) ¦ Візуальне фазування (брати й сестри)
 Reconstitué (tous) ¦ Восстановлено (все) ¦ Відновлено (усі)
 cM corrigés (endogamie) ¦ Скорректированные сМ (эндогамия) ¦ Скориговані сМ (ендогамія)
-la page affichée (« Enregistrer en PDF ») ¦ показанная страница (« Сохранить как PDF ») ¦ показана сторінка (« Зберегти як PDF »)
+la page affichée (« Enregistrer en PDF ») ¦ показанная страница («Сохранить как PDF») ¦ показана сторінка («Зберегти як PDF»)
 pat. ¦ отц. ¦ батьк.
 mat. ¦ матер. ¦ матер.
 à (Mb) ¦ до (Мб) ¦ до (Мб)
@@ -633,9 +633,9 @@ prioritaire ¦ приоритетно ¦ пріоритетно
 Code ¦ Код ¦ Код
 Fiche de {name} ¦ Карточка {name} ¦ Картка {name}
 tout l’ADN (JSON) ¦ вся ДНК (JSON) ¦ уся ДНК (JSON)
-Aucune paire « Nom A ; Nom B ». ¦ Нет ни одной пары « Имя A ; Имя B ». ¦ Немає жодної пари « Ім’я A ; Ім’я B ».
-Une paire par ligne : « Nom A ; Nom B » (ou une tabulation, une virgule). Les noms tels que sur le site du test. ¦ Одна пара на строку: « Имя A ; Имя B » (или табуляция, запятая). Имена как на сайте теста. ¦ Одна пара на рядок: « Ім’я A ; Ім’я B » (або табуляція, кома). Імена як на сайті тесту.
-Qui correspond avec qui : la base des regroupements (Leeds, grappes). Une case pleine, A et B se correspondent. Clique une case pour l’ajouter ou la retirer ; ou colle la liste « en commun » donnée par la société. ¦ Кто с кем совпадает: основа группировок (Leeds, кластеры). Заполненная клетка — A и B совпадают. Нажми на клетку, чтобы добавить или убрать её; или вставь список « общих » от компании. ¦ Хто з ким збігається: основа групувань (Leeds, кластери). Заповнена клітинка — A і B збігаються. Натисни на клітинку, щоб додати або прибрати її; або встав список « спільних » від компанії.
+Aucune paire « Nom A ; Nom B ». ¦ Нет ни одной пары «Имя A ; Имя B». ¦ Немає жодної пари «Ім’я A ; Ім’я B».
+Une paire par ligne : « Nom A ; Nom B » (ou une tabulation, une virgule). Les noms tels que sur le site du test. ¦ Одна пара на строку: «Имя A ; Имя B» (или табуляция, запятая). Имена как на сайте теста. ¦ Одна пара на рядок: «Ім’я A ; Ім’я B» (або табуляція, кома). Імена як на сайті тесту.
+Qui correspond avec qui : la base des regroupements (Leeds, grappes). Une case pleine, A et B se correspondent. Clique une case pour l’ajouter ou la retirer ; ou colle la liste « en commun » donnée par la société. ¦ Кто с кем совпадает: основа группировок (Leeds, кластеры). Заполненная клетка — A и B совпадают. Нажми на клетку, чтобы добавить или убрать её; или вставь список «общих» от компании. ¦ Хто з ким збігається: основа групувань (Leeds, кластери). Заповнена клітинка — A і B збігаються. Натисни на клітинку, щоб додати або прибрати її; або встав список «спільних» від компанії.
 rubriques ¦ разделы ¦ розділи
 ＋ Correspondances ¦ ＋ Совпадения ¦ ＋ Збіги
 ligne cochée ¦ отмеченная строка ¦ позначений рядок
@@ -653,25 +653,25 @@ ex. À vérifier aux archives ¦ напр. Проверить в архиве ¦
 Étiquette posée sur {n} ¦ Метка поставлена: {n} ¦ Мітку поставлено: {n}
 ({n} verrouillées laissées de côté) ¦ (заблокированных пропущено: {n}) ¦ (заблокованих пропущено: {n})
 Ajouter à Mes listes ¦ Добавить в Мои списки ¦ Додати до Мої списки
-Ajouter les fiches cochées à une de « Mes listes » ¦ Добавить отмеченные карточки в один из « Мои списки » ¦ Додати позначені картки до одного з « Мої списки »
-Aucune de « Mes listes » ne contient des personnes : crée-en une dans Listes → Mes listes. ¦ Ни один из « Мои списки » не содержит людей: создай его в Списки → Мои списки. ¦ Жоден із « Мої списки » не містить людей: створи його в Списки → Мої списки.
+Ajouter les fiches cochées à une de « Mes listes » ¦ Добавить отмеченные карточки в один из «Мои списки» ¦ Додати позначені картки до одного з «Мої списки»
+Aucune de « Mes listes » ne contient des personnes : crée-en une dans Listes → Mes listes. ¦ Ни один из «Мои списки» не содержит людей: создай его в Списки → Мои списки. ¦ Жоден із «Мої списки» не містить людей: створи його в Списки → Мої списки.
 MES LISTES ¦ МОИ СПИСКИ ¦ МОЇ СПИСКИ
 Ajouter {n} à une liste ¦ Добавить {n} в список ¦ Додати {n} до списку
-{n} ajoutées à « {list} » ¦ Добавлено в « {list} »: {n} ¦ Додано до « {list} »: {n}
+{n} ajoutées à « {list} » ¦ Добавлено в «{list}»: {n} ¦ Додано до «{list}»: {n}
 Plus rien ne pourra changer sur ces fiches tant qu’elles sont verrouillées ¦ Пока эти карточки заблокированы, в них ничего нельзя изменить ¦ Поки ці картки заблоковані, у них нічого не можна змінити
 Ces fiches pourront de nouveau être modifiées ¦ Эти карточки снова можно будет изменять ¦ Ці картки знову можна буде змінювати
 {n} verrouillées ¦ Заблокировано: {n} ¦ Заблоковано: {n}
 {n} déverrouillées ¦ Разблокировано: {n} ¦ Розблоковано: {n}
 Les lignes cochées dans un fichier CSV (tableur) ¦ Отмеченные строки в файле CSV (электронная таблица) ¦ Позначені рядки у файлі CSV (електронна таблиця)
 {n} exportées. ¦ Экспортировано: {n}. ¦ Експортовано: {n}.
-Supprime les fiches cochées ; « ↶ Annuler » les remet ¦ Удаляет отмеченные карточки; « ↶ Отменить » возвращает их ¦ Видаляє позначені картки; « ↶ Відмінити » повертає їх
-Supprime les lignes cochées ; « ↶ Annuler » les remet ¦ Удаляет отмеченные строки; « ↶ Отменить » возвращает их ¦ Видаляє позначені рядки; « ↶ Відмінити » повертає їх
+Supprime les fiches cochées ; « ↶ Annuler » les remet ¦ Удаляет отмеченные карточки; «↶ Отменить» возвращает их ¦ Видаляє позначені картки; «↶ Відмінити» повертає їх
+Supprime les lignes cochées ; « ↶ Annuler » les remet ¦ Удаляет отмеченные строки; «↶ Отменить» возвращает их ¦ Видаляє позначені рядки; «↶ Відмінити» повертає їх
 {n} laissées de côté : {why} ¦ Пропущено: {n} — {why} ¦ Пропущено: {n} — {why}
 {n} supprimées ¦ Удалено: {n} ¦ Видалено: {n}
 {n} supprimés ¦ Удалено: {n} ¦ Видалено: {n}
-Plus d’actions pour « {name} » ¦ Другие действия для « {name} » ¦ Інші дії для « {name} »
+Plus d’actions pour « {name} » ¦ Другие действия для «{name}» ¦ Інші дії для «{name}»
 Copie impossible : choisis le texte et copie-le à la main. ¦ Копирование невозможно: выдели текст и скопируй вручную. ¦ Копіювання неможливе: виділи текст і скопіюй вручну.
-Toutes les sources de ta généalogie : où elles sont gardées, combien de fois elles sont citées, sur quelles fiches. Ouvre une source pour son modèle de citation, ses doublons et « Où est-elle citée ? ». ¦ Все источники твоей генеалогии: где они хранятся, сколько раз цитируются, в каких карточках. Открой источник, чтобы увидеть его шаблон цитирования, дубликаты и « Где он цитируется? ». ¦ Усі джерела твоєї генеалогії: де вони зберігаються, скільки разів цитуються, у яких картках. Відкрий джерело, щоб побачити його шаблон цитування, дублікати й « Де воно цитується? ».
+Toutes les sources de ta généalogie : où elles sont gardées, combien de fois elles sont citées, sur quelles fiches. Ouvre une source pour son modèle de citation, ses doublons et « Où est-elle citée ? ». ¦ Все источники твоей генеалогии: где они хранятся, сколько раз цитируются, в каких карточках. Открой источник, чтобы увидеть его шаблон цитирования, дубликаты и «Где он цитируется?». ¦ Усі джерела твоєї генеалогії: де вони зберігаються, скільки разів цитуються, у яких картках. Відкрий джерело, щоб побачити його шаблон цитування, дублікати й «Де воно цитується?».
 ＋ Nouvelle source ¦ ＋ Новый источник ¦ ＋ Нове джерело
 Chercher une source… (titre, auteur, dépôt, cote) ¦ Искать источник… (название, автор, хранилище, шифр) ¦ Шукати джерело… (назва, автор, сховище, шифр)
 Doublons possibles ({n}) ¦ Возможные дубликаты ({n}) ¦ Можливі дублікати ({n})
@@ -684,7 +684,7 @@ Tous les dépôts ¦ Все хранилища ¦ Усі сховища
 Z → A ¦ Я → А ¦ Я → А
 Les moins citées ¦ Наименее цитируемые ¦ Найменш цитовані
 {n} sur {t} ¦ {n} из {t} ¦ {n} із {t}
-Les sources s’ajoutent depuis une fiche (bloc Sources) ou ici avec « ＋ Nouvelle source ». ¦ Источники добавляются из карточки (блок Источники) или здесь через « ＋ Новый источник ». ¦ Джерела додаються з картки (блок Джерела) або тут через « ＋ Нове джерело ».
+Les sources s’ajoutent depuis une fiche (bloc Sources) ou ici avec « ＋ Nouvelle source ». ¦ Источники добавляются из карточки (блок Источники) или здесь через «＋ Новый источник». ¦ Джерела додаються з картки (блок Джерела) або тут через «＋ Нове джерело».
 Aucune source ne correspond ¦ Ни один источник не подходит ¦ Жодне джерело не підходить
 Citations ¦ Цитирования ¦ Цитування
 Même titre ou même lien qu’une autre source ¦ То же название или та же ссылка, что у другого источника ¦ Та сама назва або те саме посилання, що в іншого джерела
@@ -692,18 +692,18 @@ doublon ? ¦ дубликат? ¦ дублікат?
 source cochée ¦ отмеченный источник ¦ позначене джерело
 sources cochées ¦ отмеченных источников ¦ позначених джерел
 Garder une seule des sources cochées : les citations des autres passent dans celle-là ¦ Оставить только один из отмеченных источников: цитирования остальных переходят в него ¦ Залишити лише одне з позначених джерел: цитування інших переходять до нього
-Supprime les sources cochées et leurs citations ; « ↶ Annuler » les remet ¦ Удаляет отмеченные источники и их цитирования; « ↶ Отменить » возвращает их ¦ Видаляє позначені джерела та їх цитування; « ↶ Відмінити » повертає їх
+Supprime les sources cochées et leurs citations ; « ↶ Annuler » les remet ¦ Удаляет отмеченные источники и их цитирования; «↶ Отменить» возвращает их ¦ Видаляє позначені джерела та їх цитування; «↶ Відмінити» повертає їх
 FUSIONNER DES SOURCES ¦ ОБЪЕДИНИТЬ ИСТОЧНИКИ ¦ ОБ’ЄДНАТИ ДЖЕРЕЛА
 Garder une seule source ¦ Оставить один источник ¦ Залишити одне джерело
 ⇄ Fusionner ¦ ⇄ Объединить ¦ ⇄ Об’єднати
-Les citations, étiquettes, médias et notes des autres passent dans la source gardée ; ses cases vides sont complétées. « ↶ Annuler » remet tout comme avant. ¦ Цитирования, метки, медиафайлы и заметки остальных переходят в оставленный источник; его пустые поля дополняются. « ↶ Отменить » возвращает всё как было. ¦ Цитування, мітки, медіафайли й нотатки інших переходять до залишеного джерела; його порожні поля доповнюються. « ↶ Відмінити » повертає все як було.
+Les citations, étiquettes, médias et notes des autres passent dans la source gardée ; ses cases vides sont complétées. « ↶ Annuler » remet tout comme avant. ¦ Цитирования, метки, медиафайлы и заметки остальных переходят в оставленный источник; его пустые поля дополняются. «↶ Отменить» возвращает всё как было. ¦ Цитування, мітки, медіафайли й нотатки інших переходять до залишеного джерела; його порожні поля доповнюються. «↶ Відмінити» повертає все як було.
 {n} fusionnées dans une seule ¦ Объединено в один: {n} ¦ Об’єднано в одне: {n}
 Fusionner avec ses doublons ¦ Объединить с его дубликатами ¦ Об’єднати з його дублікатами
 {n} sources se ressemblent ¦ Похожих источников: {n} ¦ Схожих джерел: {n}
 Copier la citation ¦ Копировать цитату ¦ Копіювати цитату
 Le style classique, à la française ¦ Классический стиль, на французский манер ¦ Класичний стиль, на французький манер
 Exporter (RIS, BibTeX) ¦ Экспорт (RIS, BibTeX) ¦ Експорт (RIS, BibTeX)
-« ↶ Annuler » la remet ¦ « ↶ Отменить » возвращает его ¦ « ↶ Відмінити » повертає його
+« ↶ Annuler » la remet ¦ «↶ Отменить» возвращает его ¦ «↶ Відмінити» повертає його
 Entrée de la liste des sources ¦ Запись в списке источников ¦ Запис у списку джерел
 Première note ¦ Первая сноска ¦ Перша виноска
 Note suivante ¦ Следующая сноска ¦ Наступна виноска
@@ -759,7 +759,7 @@ Voir plus ¦ Показать ещё ¦ Показати ще
 note cochée ¦ отмеченная заметка ¦ позначена нотатка
 notes cochées ¦ отмеченных заметок ¦ позначених нотаток
 notes ¦ заметки ¦ нотатки
-« ↶ Annuler » les remet ¦ « ↶ Отменить » возвращает их ¦ « ↶ Відмінити » повертає їх
+« ↶ Annuler » les remet ¦ «↶ Отменить» возвращает их ¦ «↶ Відмінити» повертає їх
 NOTE ¦ ЗАМЕТКА ¦ НОТАТКА
 SOURCES ¦ ИСТОЧНИКИ ¦ ДЖЕРЕЛА
 Nouvelle source ¦ Новый источник ¦ Нове джерело
@@ -772,9 +772,9 @@ La recherche, les filtres et le tri de maintenant, sous un nom ¦ Текущие
 Choisis d’abord une recherche ou un filtre ¦ Сначала выбери поиск или фильтр ¦ Спочатку вибери пошук або фільтр
 Un nom pour retrouver cette liste filtrée d’un clic. ¦ Имя, чтобы найти этот отфильтрованный список одним щелчком. ¦ Назва, щоб знайти цей відфільтрований список одним натисканням.
 ex. Les Mazaud nés à Tulle ¦ напр. Мазо, родившиеся в Тюле ¦ напр. Мазо, народжені в Тюлі
-Filtres gardés sous « {name} ». ¦ Фильтры сохранены как « {name} ». ¦ Фільтри збережено як « {name} ».
-Oublier « {name} » ¦ Забыть « {name} » ¦ Забути « {name} »
-Filtres « {name} » oubliés ¦ Фильтры « {name} » забыты ¦ Фільтри « {name} » забуто
+Filtres gardés sous « {name} ». ¦ Фильтры сохранены как «{name}». ¦ Фільтри збережено як «{name}».
+Oublier « {name} » ¦ Забыть «{name}» ¦ Забути «{name}»
+Filtres « {name} » oubliés ¦ Фильтры «{name}» забыты ¦ Фільтри «{name}» забуто
 Filtres enregistrés ¦ Сохранённые фильтры ¦ Збережені фільтри
 événement coché ¦ отмеченное событие ¦ позначена подія
 événements cochés ¦ отмеченных событий ¦ позначених подій
@@ -782,7 +782,7 @@ Double-clic pour corriger ¦ Двойной щелчок, чтобы испра�
 Corriger la date ¦ Исправить дату ¦ Виправити дату
 Ou double-clic sur la case ¦ Или двойной щелчок по ячейке ¦ Або подвійне натискання на клітинку
 Nouvelle valeur ¦ Новое значение ¦ Нове значення
-Corrigé : « {v} » ¦ Исправлено: « {v} » ¦ Виправлено: « {v} »
+Corrigé : « {v} » ¦ Исправлено: «{v}» ¦ Виправлено: «{v}»
 ✓ Terminée le {date} ¦ ✓ Выполнено {date} ¦ ✓ Виконано {date}
 À faire (date passée) ¦ Сделать (срок прошёл) ¦ Зробити (термін минув)
 À faire ({n}) ¦ Сделать ({n}) ¦ Зробити ({n})

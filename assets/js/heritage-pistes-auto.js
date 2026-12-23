@@ -169,7 +169,7 @@
             <div class="ui-filters pst-pills" data-pst-pills></div>
             <div class="pst-filters"><input type="search" data-pst-q placeholder="${esc(T('Chercher… (nom, acte, lieu)'))}" value="${esc(filt().q)}">
                 <select data-pst-fsrc><option value="">${esc(T('Toutes les sources'))}</option>${Object.entries(SRC).map(([k, [ic, l]]) => `<option value="${k}" ${filt().src === k ? 'selected' : ''}>${ic} ${esc(T(l))}</option>`).join('')}</select>
-                <select data-pst-min><option value="">${esc(T('Toutes les notes'))}</option>${[60, 70, 80, 90].map(n => `<option value="${n}" ${String(filt().min) === String(n) ? 'selected' : ''}>${esc(T('{n} % et plus', {n}))}</option>`).join('')}</select>
+                <select data-pst-min><option value="">${esc(T('Toutes les notes', {ctx: 'score'}))}</option>${[60, 70, 80, 90].map(n => `<option value="${n}" ${String(filt().min) === String(n) ? 'selected' : ''}>${esc(T('{n} % et plus', {n}))}</option>`).join('')}</select>
                 <select data-pst-sort>${[['score', T('Les plus sûres d’abord')], ['name', T('Par nom')], ['recent', T('Les plus récentes')]].map(([v, l]) => `<option value="${v}" ${filt().sort === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
             <div class="ctl-list pst-list" data-pst-list></div><div data-pst-more></div></section>`;
         paint();

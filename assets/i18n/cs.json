@@ -488,10 +488,10 @@
  "« Mme Caroline Testout » × inconnu": "„Mme Caroline Testout“ × neznámá",
  "« moi » = la personne de départ : {name}": "„já“ = výchozí osoba: {name}",
  "« n » et « ri » se ressemblent": "„n“ a „ri“ jsou si podobné",
- "« né », « décédé »": "« né », « décédé » (mužský rod)",
+ "« né », « décédé »": "„né“, „décédé“ (mužský rod)",
  "« né le 7 mai 1925 à Tulle (Corrèze) »": "„narozen 7. května 1925 v Tulle (Corrèze)“",
- "« né·e », « décédé·e »": "« né·e », « décédé·e » (prostřední tečka)",
- "« né(e) », « décédé(e) », partout": "« né(e) », « décédé(e) », všude",
+ "« né·e », « décédé·e »": "„né·e“, „décédé·e“ (prostřední tečka)",
+ "« né(e) », « décédé(e) », partout": "„né(e)“, „décédé(e)“, všude",
  "« Nouveau » : sections en bandes, ⠿ et 👁.": "„Nový“: oddíly v pruzích, ⠿ a 👁.",
  "« o » ouvert ressemble à « u »": "otevřené „o“ vypadá jako „u“",
  "« Où chercher ? » donne pour {name} les sites et les séries d’archives les plus utiles, et pourquoi.": "„Kde hledat?“ ukáže pro {name} nejužitečnější weby a archivní řady a proč.",
@@ -1816,7 +1816,8 @@
   "one": "{n} místnost",
   "few": "{n} místnosti",
   "many": "{n} místnosti",
-  "other": "{n} místností"
+  "other": "{n} místností",
+  "word": "Dílků: {n}"
  },
  "{n} PIÈCES ({c} × {r})": "DÍLKŮ: {n} ({c} × {r})",
  "{n} pièces au plus : je compte {n}.": "Nejvýš {n} dílků: počítám s {n}.",
@@ -9815,7 +9816,12 @@
  "Année (ta naissance)": "Rok (tvé narození)",
  "Année {y}": "Rok {y}",
  "année à préciser": "rok k upřesnění",
- "année à voir": "rok k prohlédnutí",
+ "année à voir": {
+  "one": "rok k prohlédnutí",
+  "few": "roky k prohlédnutí",
+  "many": "roky k prohlédnutí",
+  "other": "let k prohlédnutí"
+ },
  "Année après année, chacun se déplace sur la carte, de sa naissance à sa mort ; le film s’enregistre en vidéo.": "Rok po roce se každý pohybuje po mapě, od narození do smrti; film se uloží jako video.",
  "Année au 1er janvier depuis 1567": "Rok od 1. ledna od roku 1567",
  "Année de": "Rok od",
@@ -13472,7 +13478,12 @@
  "calc|Dérivée": "Derivace",
  "calc|Étendue": "Rozpětí",
  "calc|Moyenne": "Průměr",
- "calcul": "výpočet",
+ "calcul": {
+  "one": "výpočet",
+  "few": "výpočty",
+  "many": "výpočty",
+  "other": "výpočtů"
+ },
  "Calcul": "Výpočet",
  "Calcul à faire": "Výpočet",
  "Calcul arrêté : arbre trop grand.": "Výpočet zastaven: strom je příliš velký.",
@@ -17313,7 +17324,7 @@
  "Comme les blocs (réglage A1)": "Jako bloky (nastavení A1)",
  "Comme les colonnes": "Jako sloupce",
  "Comme les réglages communs": "Jako společná nastavení",
- "comme on dit « la personne » : « née », « décédée »": "jako u « la personne » (ženský rod): « née », « décédée »",
+ "comme on dit « la personne » : « née », « décédée »": "jako u „la personne“ (ženský rod): „née“, „décédée“",
  "Comme pour l’artiste : ⠿ ou ↑ ↓ pour ranger, 👁 pour cacher, la largeur (toute la ligne, ½, ⅓, ¼, ⅔, ¾) et la couleur du liseré.": "Jako u umělce: ⠿ nebo ↑ ↓ pro řazení, 👁 pro skrytí, šířka (celý řádek, ½, ⅓, ¼, ⅔, ¾) a barva okraje.",
  "Comme pour la reconnaissance individuelle, le texte détecté est toujours <strong>ajouté à la fin</strong> de la transcription existante de chaque document, jamais en remplacement, puis enregistré automatiquement. Uniquement disponible pour les images (pas pour les PDF).": "Stejně jako u jednotlivého rozpoznávání se rozpoznaný text vždy <strong>přidá na konec</strong> stávajícího přepisu každého dokumentu, nikdy ho nenahradí, a pak se automaticky uloží. K dispozici jen pro obrázky (ne pro PDF).",
  "Comme quoi ?": "Jako co?",
@@ -18798,7 +18809,8 @@
   "one": "vytvoření",
   "few": "vytvoření",
   "many": "vytvoření",
-  "other": "vytvoření"
+  "other": "vytvoření",
+  "word": "původní"
  },
  "Création": "Premiéra",
  "Création de l’image…": "Vytvářím obrázek…",
@@ -20382,7 +20394,8 @@
   "one": "excerpce",
   "few": "excerpce",
   "many": "excerpce",
-  "other": "excerpcí"
+  "other": "excerpcí",
+  "word": "výpis"
  },
  "Dépouillement": "Výpis",
  "DÉPOUILLEMENT": "VÝPIS",
@@ -24342,7 +24355,13 @@
  "Fabrique le fichier vidéo (MP4 ou WebM, plusieurs formats d’image) et le range dans les médias : nouvelle version, copie ou nouvelle vidéo": "Vytvoří videosoubor (MP4 nebo WebM, několik formátů obrazu) a uloží ho do médií: nová verze, kopie nebo nové video",
  "Fabrique une date.": "Vytvoří datum.",
  "fabriqué, vendu": "vyrobeno, prodáno",
- "fabriquée": "vyrobeno",
+ "fabriquée": {
+  "one": "vyrobený",
+  "few": "vyrobené",
+  "many": "vyrobené",
+  "other": "vyrobených",
+  "word": "vyrobeno"
+ },
  "Fabriquée par": "Vyrobil(a)",
  "fabriquée sous forme de": "vyráběná jako",
  "Fabriquer": "Vytvořit",
@@ -30746,7 +30765,13 @@
  "Intitulé obligatoire.": "Název je povinný.",
  "Introduction": "Úvod",
  "Introduction ou aides à la navigation d’une page ou d’une section": "Úvod nebo navigační pomůcky stránky či oddílu",
- "introuvable": "nedohledatelný",
+ "introuvable": {
+  "one": "nenalezen",
+  "few": "nenalezeny",
+  "many": "nenalezeny",
+  "other": "nenalezeno",
+  "word": "nedohledatelný"
+ },
  "Introuvable": "Nedohledatelný",
  "Introuvable : la liste a changé, elle se recharge.": "Nenalezeno: seznam se změnil, znovu se načítá.",
  "Introuvable depuis plus d’un an": "Nedohledatelný déle než rok",
@@ -30985,9 +31010,9 @@
  "Je me suis marié·e en {y}.": "V roce {y} jsem uzavřel(a) sňatek.",
  "Je n’ai pas bien entendu. Réessaie, ou utilise le clavier.": "Neslyšel(a) jsem dobře. Zkus to znovu, nebo použij klávesnici.",
  "Je n’ai pas compris de quoi tu parles : essaie avec « naissances », « décès », « âge au décès », « prénoms », « métiers », « d’où viennent », « migrations », « mois », « mariages entre familles »…": "Nerozumím, o čem mluvíš: zkus „narození“, „úmrtí“, „věk při úmrtí“, „křestní jména“, „povolání“, „odkud pocházejí“, „stěhování“, „měsíc“, „sňatky mezi rodinami“…",
- "Je n’ai pas compris la date ou l’âge de la question, alors je ne liste pas tout. Exemples : « Qui est né le 7 mai 1950 ? », « nés en 1924 », « nés en l’an II », « nés un 15 brumaire », « morts à 70 ans », « morts avant leur naissance ».": "Nerozuměl jsem datu nebo věku v otázce, a tak nevypíšu všechno. Příklady (francouzsky): « Qui est né le 7 mai 1950 ? », « nés en 1924 », « nés en l’an II », « nés un 15 brumaire », « morts à 70 ans », « morts avant leur naissance ».",
+ "Je n’ai pas compris la date ou l’âge de la question, alors je ne liste pas tout. Exemples : « Qui est né le 7 mai 1950 ? », « nés en 1924 », « nés en l’an II », « nés un 15 brumaire », « morts à 70 ans », « morts avant leur naissance ».": "Nerozuměl jsem datu nebo věku v otázce, a tak nevypíšu všechno. Příklady (francouzsky): „Qui est né le 7 mai 1950 ?“, „nés en 1924“, „nés en l’an II“, „nés un 15 brumaire“, „morts à 70 ans“, „morts avant leur naissance“.",
  "Je n’ai pas compris la question. Exemples : « {a} », « {b} », « {c} ».": "Otázce nerozumím. Příklady: „{a}“, „{b}“, „{c}“.",
- "Je n’ai pas compris la question. Exemples : « Quels ancêtres étaient boulangers à Lille avant 1850 ? », « Qui est né le même jour que moi ? », « les Dupont mariés dans le Nord au XVIIIe siècle ».": "Nerozuměl jsem otázce. Příklady (francouzsky): « Quels ancêtres étaient boulangers à Lille avant 1850 ? », « Qui est né le même jour que moi ? », « les Dupont mariés dans le Nord au XVIIIe siècle ».",
+ "Je n’ai pas compris la question. Exemples : « Quels ancêtres étaient boulangers à Lille avant 1850 ? », « Qui est né le même jour que moi ? », « les Dupont mariés dans le Nord au XVIIIe siècle ».": "Nerozuměl jsem otázce. Příklady (francouzsky): „Quels ancêtres étaient boulangers à Lille avant 1850 ?“, „Qui est né le même jour que moi ?“, „les Dupont mariés dans le Nord au XVIIIe siècle“.",
  "Je n’ai pas tenu compte de : « {x} ».": "Nezohlednil jsem: „{x}“.",
  "Je n’ai pas trouvé l’acte dans le registre": "Záznam jsem v matrice nenašel",
  "Je n’en peux plus.": "Už nemůžu.",
@@ -37957,7 +37982,12 @@
  "Menus, colonne et listes": "Nabídky, sloupec a seznamy",
  "Mer": "Moře",
  "Mer en couleur": "Moře barevně",
- "mère": "matka",
+ "mère": {
+  "one": "matka",
+  "few": "matky",
+  "many": "matky",
+  "other": "matek"
+ },
  "Mère": "Matka",
  "Mère : {nm}": "Matka: {nm}",
  "Mère (dans la base)": "Matka (v databázi)",
@@ -42774,7 +42804,8 @@
   "one": "nepřítomný",
   "few": "nepřítomní",
   "many": "nepřítomní",
-  "other": "nepřítomných"
+  "other": "nepřítomných",
+  "word": "pryč"
  },
  "Parti avec": "Odjel s",
  "parti de {nm}": "vyplul z {nm}",
@@ -42870,7 +42901,13 @@
   "other": "vydání"
  },
  "Parution le / prévue le": "Vyšlo dne / má vyjít dne",
- "pas": "ne",
+ "pas": {
+  "one": "krok",
+  "few": "kroky",
+  "many": "kroky",
+  "other": "kroků",
+  "word": "ne"
+ },
  "Pas": "Krok",
  "pas :": "ne:",
  "Pas (écart entre les empreintes)": "Rozestup (mezera mezi otisky)",
@@ -44587,7 +44624,13 @@
  "Plage {range}. La première ligne de chaque groupe reste.": "Oblast {range}. Zůstane první řádek každé skupiny.",
  "Plage illisible : écris par exemple A1:C12.": "Nečitelná oblast: napiš například A1:C12.",
  "Plaie nettoyée, bandage": "Rána vyčištěna, obvaz",
- "plan": "osnova",
+ "plan": {
+  "one": "plán",
+  "few": "plány",
+  "many": "plány",
+  "other": "plánů",
+  "word": "osnova"
+ },
  "plan « {name} »": "plán „{name}“",
  "Plan 2D": "2D plán",
  "plan à moi": {
@@ -46381,7 +46424,7 @@
  "Québec (Nouvelle-France)": "Québec (Nová Francie)",
  "Québec et Acadie": "Québec a Akádie",
  "Queen Anne": "Queen Anne",
- "Quel « {n} » ?": "Které « {n} »?",
+ "Quel « {n} » ?": "Které „{n}“?",
  "Quel a été ton premier travail, et combien gagnais-tu ?": "Jaká byla tvoje první práce a kolik jsi vydělával(a)?",
  "Quel âge aurait Jean Dupont aujourd’hui ?": "Kolik let by bylo Jeanu Dupontovi dnes?",
  "Quel âge avait Jean Dupont à son mariage ?": "Kolik let bylo Jeanu Dupontovi při sňatku?",
@@ -48551,7 +48594,8 @@
   "one": "odebraná",
   "few": "odebrané",
   "many": "odebrané",
-  "other": "odebraných"
+  "other": "odebraných",
+  "word": "sejmuta"
  },
  "retirée à l’arrivée": "odstraněna při příchodu",
  "Retirée de la liste.": "Odebráno ze seznamu.",
@@ -49078,7 +49122,7 @@
  "rien ne bouge jamais": "nic se nikdy nehýbe",
  "rien ne change": "nic se nemění",
  "Rien ne change": "Nic se nemění",
- "rien ne change : « né(e) », sauf « Vivante », « Décédée » sur la fiche": "nic se nemění: « né(e) », kromě « Vivante », « Décédée » na kartě",
+ "rien ne change : « né(e) », sauf « Vivante », « Décédée » sur la fiche": "nic se nemění: „né(e)“, kromě „Vivante“, „Décédée“ na kartě",
  "rien ne change dans la base": "v databázi se nic nezmění",
  "Rien ne correspond": "Nic neodpovídá",
  "Rien ne correspond : change les filtres.": "Nic neodpovídá: změň filtry.",
@@ -50633,7 +50677,12 @@
  "Sommeil": "Spánek",
  "Sommes et mesures anciennes soulignées : en euros d’aujourd’hui et en mètres au survol (conseillé)": "Podtržené staré částky a míry: po najetí v dnešních eurech a metrech (doporučeno)",
  "sommets, voies, cotations, cordées, premières": "vrcholy, cesty, klasifikace, lanová družstva, prvovýstupy",
- "son": "zvuk",
+ "son": {
+  "one": "zvuk",
+  "few": "zvuky",
+  "many": "zvuky",
+  "other": "zvuků"
+ },
  "Son": "Zvuk",
  "son : {s}": "zvuk: {s}",
  "Son (nouveau projet)": "Zvuk (nový projekt)",
@@ -51578,7 +51627,7 @@
  "Sur les aires (un ancêtre parti au loin reste hors de l’aire)": "Na prostory (předek, který odešel daleko, zůstane mimo)",
  "sur les calamités agricoles": "o zemědělských pohromách",
  "Sur les colonnes": "Na sloupcích",
- "Sur les fiches d’hommes et de femmes, les mots s’accordent tout seuls : « né le » ou « née le », « décédé » ou « décédée ». Choisis ici comment les écrire pour les autres fiches. Chaque choix est gardé tout de suite.": "Na kartách mužů a žen se slova přizpůsobí sama (francouzsky: « né le » nebo « née le », « décédé » nebo « décédée »). Zde vyber, jak je psát na ostatních kartách. Každá volba se hned uloží.",
+ "Sur les fiches d’hommes et de femmes, les mots s’accordent tout seuls : « né le » ou « née le », « décédé » ou « décédée ». Choisis ici comment les écrire pour les autres fiches. Chaque choix est gardé tout de suite.": "Na kartách mužů a žen se slova přizpůsobí sama (francouzsky: „né le“ nebo „née le“, „décédé“ nebo „décédée“). Zde vyber, jak je psát na ostatních kartách. Každá volba se hned uloží.",
  "Sur les parts": "Na dílech",
  "Sur les routes": "Na cestách",
  "Sur les traces de : {list}": "Po stopách: {list}",
@@ -55224,7 +55273,7 @@
  "Une toile libre, comme un grand tableau de liège : on y pose des notes, des formes, des flèches, des dessins, des photos, des sons, des PDF, des fiches, des écrans de l’app… Chaque tableau peut être libre ou rangé dans une enquête, une battue ou un projet de l’Atelier.": "Volné plátno jako velká korková nástěnka: dáváš na ni poznámky, tvary, šipky, kresby, fotky, zvuky, PDF, karty, obrazovky aplikace… Každá tabule může být volná nebo uložená v pátrání, hromadném pátrání nebo projektu Dílny.",
  "Une toile libre.": "Volné plátno.",
  "Une toilette rapide de temps en temps : l’hygiène baisse moins vite (et un peu d’eau de pluie).": "Občas rychlá očista: hygiena klesá pomaleji (a trochu dešťové vody).",
- "une tournure neutre quand il y en a une (« Naissance le … », « Décès »), sinon « né(e) »": "neutrální obrat, pokud existuje (« Naissance le … », « Décès »), jinak « né(e) »",
+ "une tournure neutre quand il y en a une (« Naissance le … », « Décès »), sinon « né(e) »": "neutrální obrat, pokud existuje („Naissance le …“, „Décès“), jinak „né(e)“",
  "Une transformation": "Přestavba",
  "Une troupe": "Soubor",
  "Une unité": "Jednotka",

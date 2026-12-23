@@ -92,7 +92,7 @@
                 <label class="checkbox-line"><input type="radio" name="living" value="anon" checked> ${esc(T('Anonymes (« Personne vivante »), pour que les branches restent reliées'))}</label>
                 <label class="checkbox-line"><input type="radio" name="living" value="drop"> ${esc(T('Retirés du fichier'))}</label></fieldset>
                 <label class="checkbox-line"><input type="checkbox" name="notes" checked> ${esc(T('Notes'))}</label><label class="checkbox-line"><input type="checkbox" name="sources" checked> ${esc(T('Sources'))}</label>
-                <p class="ui-hint">${esc(T('GEDCOM 5.5.1 en UTF-8 ; lieux au format {p} ; médias : {m}.', {p: X.places, m: X.media}))}</p>
+                <p class="ui-hint">${esc(T('GEDCOM 5.5.1 en UTF-8 ; lieux au format {p} ; médias : {m}.', {p: T(X.places), m: T(X.media)}))}</p>
                 <div class="page-actions"><button type="submit" class="button">${esc(T('⤓ Préparer le fichier pour {s}', {s: s.name}))}</button> ${link(s.help, T('↗ {l}', {l: s.help_label}))}</div></form>
             <ol class="ael-steps">${s.send_steps.map(x => `<li>${esc(T(x))}</li>`).join('')}</ol>
             <h4>${esc(T('⤵ Recevoir ce qui a changé sur {s}', {s: s.name}))}</h4>

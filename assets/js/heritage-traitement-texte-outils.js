@@ -19,7 +19,7 @@
     const esc = v => A().escapeHtml(v ?? '');
     const toast = (...a) => A().toast(...a);
     const api = (...a) => A().api(...a);
-    const plural = (n, w) => (A()?.plural ? A().plural(n, w) : `${n} ${w}${n > 1 ? 's' : ''}`);
+    const plural = (n, w, pl) => (A()?.plural ? A().plural(n, w, pl) : `${n} ${n > 1 ? (pl || w + 's') : w}`);
     const clamp = (v, a, b) => Math.max(a, Math.min(b, Number(v) || 0));
     const nid = p => T().nid(p);
     const R1 = v => Math.round(Number(v) * 10) / 10;
@@ -266,7 +266,7 @@
                 this.commit();
                 f.reverse().forEach(x => { if (this.doc.track) { getSelection().removeAllRanges(); getSelection().addRange(x.r); this.markDeleted(x.r); const s = getSelection(); if (this.lastMark) { s.removeAllRanges(); s.addRange(this.lastMark); s.collapseToEnd(); } if (rep) this.trackInsert(rep); } else { x.r.deleteContents(); if (rep) x.r.insertNode(document.createTextNode(rep)); } });
                 this.bodies().forEach(b => b.normalize()); this.commit(); this.doFind(true); this.layoutSoon(0);
-                this.undoable(i18n(f.length > 1 ? '{n} faits' : '{n} fait', {n: plural(f.length, 'remplacement')}));
+                this.undoable(plural(f.length, 'remplacement fait', 'remplacements faits'));
             },
         });
         tools.installed = true;

@@ -28,7 +28,7 @@ très variable (de 1 500 à 3 000 m² selon le lieu) ¦ çok değişken (yere g�
 de 45 à 50 litres selon le lieu ¦ yere göre 45 ile 50 litre arası
 ≈ : valeur approchée ou variable selon la ville. Sources : loi du 19 frimaire an VIII (pied du roi, toise) et « Tables de comparaison entre les mesures anciennes et celles qui les remplacent » publiées par département (an X – 1812). Pour une commune précise, cherche la table de ton département aux archives départementales. ¦ ≈ : yaklaşık ya da şehre göre değişen değer. Kaynaklar: VIII. yıl 19 Frimaire yasası (pied du roi, toise) ve her département için yayımlanan “Tables de comparaison entre les mesures anciennes et celles qui les remplacent” (X. yıl – 1812). Belirli bir yerleşim yeri için département’ının tablosunu département arşivlerinde ara.
 Âge ↔ date de naissance ¦ Yaş ↔ doğum tarihi
-Les actes donnent souvent l’âge plutôt que la date de naissance. « 32 ans au décès le 12/03/1790 » → né entre deux dates. Ou l’inverse : l’âge exact à une date. ¦ Belgeler çoğu zaman doğum tarihi yerine yaşı verir. « 32 ans au décès le 12/03/1790 » → iki tarih arasında doğmuş. Ya da tersi: bir tarihteki tam yaş.
+Les actes donnent souvent l’âge plutôt que la date de naissance. « 32 ans au décès le 12/03/1790 » → né entre deux dates. Ou l’inverse : l’âge exact à une date. ¦ Belgeler çoğu zaman doğum tarihi yerine yaşı verir. “32 ans au décès le 12/03/1790” → iki tarih arasında doğmuş. Ya da tersi: bir tarihteki tam yaş.
 exact (ans révolus) ¦ tam (dolmuş yıllar)
 « environ » (± 2 ans) ¦ “yaklaşık” (± 2 yıl)
 arrondi (± 5 ans) ¦ yuvarlanmış (± 5 yıl)
@@ -47,7 +47,7 @@ soit {days} de vie ¦ yani {days} yaşam
 Entre {min} et {max} ¦ {min} ile {max} arası
 Une des dates est incomplète. ¦ Tarihlerden biri eksik.
 Écart entre deux dates ¦ İki tarih arasındaki süre
-Combien de temps entre deux actes ? Années, mois, jours, nombre total de jours et de semaines. Une date incomplète (« mars 1790 », « 1802 ») donne un écart minimum et maximum. ¦ İki belge arasında ne kadar zaman var? Yıllar, aylar, günler, toplam gün ve hafta sayısı. Eksik bir tarih (« mars 1790 », « 1802 ») en az ve en çok bir süre verir.
+Combien de temps entre deux actes ? Années, mois, jours, nombre total de jours et de semaines. Une date incomplète (« mars 1790 », « 1802 ») donne un écart minimum et maximum. ¦ İki belge arasında ne kadar zaman var? Yıllar, aylar, günler, toplam gün ve hafta sayısı. Eksik bir tarih (“mars 1790”, “1802”) en az ve en çok bir süre verir.
 9 novembre 1799 ¦ 9 novembre 1799
 Entre deux dates. ¦ İki tarih gir.
 Date non reconnue : écris par exemple 14/07/1789, 14 juillet 1789, juillet 1789 ou 1789. ¦ Tarih anlaşılmadı: örneğin 14/07/1789, 14 juillet 1789, juillet 1789 ya da 1789 yaz.
@@ -103,13 +103,13 @@ lundi, processions dans les champs ¦ pazartesi, tarlalarda alaylar
 jeudi (fêtée le dimanche suivant après 1802) ¦ perşembe (1802’den sonra sonraki pazar kutlanır)
 vendredi ¦ cuma
 Heures canoniques ¦ Kanonik saatler
-Les actes datent parfois à « l’heure de vêpres » ou « à l’issue de la grand-messe ». Les heures de l’Église suivaient le soleil : le jour était coupé en 12 heures, plus longues en été qu’en hiver. ¦ Belgeler bazen « à l’heure de vêpres » ya da « à l’issue de la grand-messe » diye tarihlenir. Kilisenin saatleri güneşi izlerdi: gün 12 saate bölünürdü, yazın kıştan daha uzun.
+Les actes datent parfois à « l’heure de vêpres » ou « à l’issue de la grand-messe ». Les heures de l’Église suivaient le soleil : le jour était coupé en 12 heures, plus longues en été qu’en hiver. ¦ Belgeler bazen “à l’heure de vêpres” ya da “à l’issue de la grand-messe” diye tarihlenir. Kilisenin saatleri güneşi izlerdi: gün 12 saate bölünürdü, yazın kıştan daha uzun.
 (équinoxe) ¦ (ekinoks)
 (jours les plus longs) ¦ (en uzun günler)
 (jours les plus courts) ¦ (en kısa günler)
 vers {time} ¦ {time} civarı
 {winter} en hiver, {summer} en été ¦ kışın {winter}, yazın {summer}
-Écris la mention (« à l’heure de vêpres », « après complies »…) ou lis le tableau. ¦ İbareyi Fransızca yaz (« à l’heure de vêpres », « après complies »…) ya da tabloyu oku.
+Écris la mention (« à l’heure de vêpres », « après complies »…) ou lis le tableau. ¦ İbareyi Fransızca yaz (“à l’heure de vêpres”, “après complies”…) ya da tabloyu oku.
 {hour} en {month} : {time} ¦ {hour}, {month}: {time}
 entre {dec} en décembre et {jun} en juin ¦ aralıkta {dec} ile haziranda {jun} arası
 Heure non reconnue : matines, laudes, prime, tierce, sexte, none, vêpres, complies ou angélus. ¦ Saat anlaşılmadı: matines, laudes, prime, tierce, sexte, none, vêpres, complies ya da angélus.

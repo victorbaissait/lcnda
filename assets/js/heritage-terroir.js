@@ -352,7 +352,7 @@
     }
     function baseHtml(r, busy = false) {
         if (!r?.total) return `${window.LCNDA_APP.empty(T('Pas encore de prénoms dans ta base.'))}`;
-        return `<p>${esc(T('{f} prénoms de ta base ont un sens connu, sur {t}.', {f: r.found, t: r.total}))}${r.left ? ` ${esc(T('{n} n’ont pas encore été cherchés.', {n: r.left}))}` : ''}</p>
+        return `<p>${esc(T('{f} prénoms de ta base ont un sens connu, sur {t}.', {f: r.found, t: r.total}))}${r.left ? ` ${esc(window.LCNDA_I18N.plural(r.left, 'n’a pas encore été cherché.', 'n’ont pas encore été cherchés.'))}` : ''}</p>
             <div class="page-actions"><button type="button" class="button secondary" data-trr-fetch ${r.left && !busy && !kiosk() ? '' : 'disabled'}>${esc(busy ? T('On cherche sur le Wiktionnaire…') : T('📖 Chercher le sens des autres prénoms (en ligne)'))}</button></div>
             <p class="muted"><small>${esc(T('Seuls les prénoms partent sur Internet (jamais ceux des fiches confidentielles ni des personnes vivantes). Les réponses sont gardées sur l’ordinateur.'))}</small></p>`;
     }

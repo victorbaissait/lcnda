@@ -156,8 +156,8 @@ const idx = fs.readFileSync(path.join(appRoot, 'index.php'), 'utf8');
             await p.keyboard.press('b'); await p.waitForTimeout(200);
             assert.equal(await p.evaluate(m => eval(m).P.v1.length, M), 2, 'B ne coupe plus');
             await p.evaluate(async m => { const x = eval(m); x.select('v1', 'va'); await x.eng.seek(1); }, M);
-            await p.keyboard.press('s'); await p.waitForFunction(m => eval(m).P.v1.length === 3, M, { timeout: 3000 });
-            await p.keyboard.press('Control+z'); await p.waitForFunction(m => eval(m).P.v1.length === 2, M);
+            await p.keyboard.press('s'); await p.waitForFunction(m => document.querySelector("dialog.h-avx-montage").__montage.P.v1.length === 3, M, { timeout: 3000 });
+            await p.keyboard.press('Control+z'); await p.waitForFunction(m => document.querySelector("dialog.h-avx-montage").__montage.P.v1.length === 2, M);
             await p.evaluate(() => localStorage.removeItem('genealogie-editor-shortcuts'));
         });
 
@@ -200,7 +200,7 @@ const idx = fs.readFileSync(path.join(appRoot, 'index.php'), 'utf8');
             await p.waitForTimeout(200);
             await shot(p, 'suite-06-polices-1440.png');
             await p.keyboard.press('Enter');
-            await p.waitForFunction(m => eval(m).P.texts.find(x => x.id === 'ta').font === '"DejaVu Sans Mono", sans-serif', M, { timeout: 4000 });
+            await p.waitForFunction(m => document.querySelector("dialog.h-avx-montage").__montage.P.texts.find(x => x.id === 'ta').font === '"DejaVu Sans Mono", sans-serif', M, { timeout: 4000 });
             assert.match(await p.$eval('[data-mt-pane="item"] [data-mt-fontpick]', b => b.textContent), /DejaVu Sans Mono/);
         });
         await t('d) une police glissée dans un projet avec du CSS en plus est remplacée par la police de départ', async () => {

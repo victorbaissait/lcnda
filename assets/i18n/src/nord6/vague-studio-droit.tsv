@@ -598,11 +598,11 @@ Ajoute l’adresse de tuiles d’un site qui permet de s’en servir, sans clé.
 ex. Carte topographique ¦ pvz., Topografinis žemėlapis ¦ piem., Topogrāfiskā karte ¦ nt Topograafiline kaart
 Adresse des tuiles ¦ Plytelių adresas ¦ Flīžu adrese ¦ Kaardiruutude aadress
 Sous-domaines {s} (facultatif) ¦ Subdomenai {s} (nebūtina) ¦ Apakšdomēni {s} (nav obligāti) ¦ Alamdomeenid {s} (valikuline)
-Fond « {n} » retiré ¦ Fonas „{n}“ pašalintas ¦ Pamatne “{n}” noņemta ¦ Aluskaart „{n}“ eemaldatud
+Fond « {n} » retiré ¦ Fonas „{n}“ pašalintas ¦ Pamatne „{n}“ noņemta ¦ Aluskaart „{n}“ eemaldatud
 Chargement d’une tuile… ¦ Įkeliama plytelė… ¦ Ielādē flīzi… ¦ Kaardiruudu laadimine…
 La tuile s’affiche. ¦ Plytelė rodoma. ¦ Flīze tiek parādīta. ¦ Kaardiruut kuvatakse.
 Aucune tuile : vérifie l’adresse (ou le site refuse). ¦ Nė vienos plytelės: patikrink adresą (arba svetainė atsisako). ¦ Nav nevienas flīzes: pārbaudi adresi (vai vietne atsaka). ¦ Ühtegi kaardiruutu pole: kontrolli aadressi (või sait keeldub).
-Fond « {n} » ajouté ¦ Fonas „{n}“ pridėtas ¦ Pamatne “{n}” pievienota ¦ Aluskaart „{n}“ lisatud
+Fond « {n} » ajouté ¦ Fonas „{n}“ pridėtas ¦ Pamatne „{n}“ pievienota ¦ Aluskaart „{n}“ lisatud
 Frontières approchées, d’après les limites d’aujourd’hui ¦ Apytikslės sienos pagal šiandienines ribas ¦ Aptuvenas robežas pēc mūsdienu robežām ¦ Ligikaudsed piirid tänapäevaste piiride järgi
 Lorraine (duché) ¦ Lotaringija (kunigaikštystė) ¦ Lotringa (hercogiste) ¦ Lotring (hertsogkond)
 Avignon et Comtat Venaissin ¦ Avinjonas ir Venesino grafystė ¦ Aviņona un Venesēnas grāfiste ¦ Avignon ja Venaissini krahvkond
@@ -656,7 +656,7 @@ Beaucoup de vues : le téléchargement peut être long. Tu peux l’arrêter, ce
 Téléchargement… ¦ Atsisiunčiama… ¦ Lejupielādē… ¦ Allalaadimine…
 {d} sur {n} ¦ {d} iš {n} ¦ {d} no {n} ¦ {d}/{n}
 Arrêté : {e} ¦ Sustabdyta: {e} ¦ Apturēts: {e} ¦ Peatatud: {e}
-Recueil « {t} » : {n} vues ¦ Rinkinys „{t}“: vaizdų – {n} ¦ Krājums “{t}”: {n} skati ¦ Kogumik „{t}“: {n} vaadet
+Recueil « {t} » : {n} vues ¦ Rinkinys „{t}“: vaizdų – {n} ¦ Krājums „{t}“: {n} skati ¦ Kogumik „{t}“: {n} vaadet
 Pages blanches et photos en double ¦ Tušti puslapiai ir pasikartojančios nuotraukos ¦ Tukšas lapas un dubultas fotogrāfijas ¦ Tühjad lehed ja topeltfotod
 Je regarde les {n} photos… ¦ Žiūriu {n} nuotraukas… ¦ Aplūkoju {n} fotogrāfijas… ¦ Vaatan {n} fotot…
 Faire ce qui est coché ¦ Atlikti tai, kas pažymėta ¦ Izpildīt atzīmēto ¦ Tee märgitu

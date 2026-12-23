@@ -90,7 +90,7 @@ Qui a vu le dossier {n} ¦ Kas matė bylą {n} ¦ Kas redzēja lietu {n} ¦ Kes 
 Qui a vu quoi ¦ Kas ką matė ¦ Kas ko redzēja ¦ Kes mida nägi
 Registre « Qui a vu quoi » (CSV) ¦ Žurnalas „Kas ką matė“ (CSV) ¦ Žurnāls “Kas ko redzēja” (CSV) ¦ Logi „Kes mida nägi” (CSV)
 Retirer le mot de passe ¦ Pašalinti slaptažodį ¦ Noņemt paroli ¦ Eemalda parool
-Retirer le mot de passe de « {name} » ? Elle s’ouvrira sans rien demander, et ses sauvegardes ne seront plus forcément protégées. ¦ Pašalinti genealogijos „{name}“ slaptažodį? Ji atsidarys nieko neklausdama, o jos atsarginės kopijos nebūtinai bus apsaugotos. ¦ Noņemt ģenealoģijas “{name}” paroli? Tā atvērsies neko nejautājot, un tās rezerves kopijas vairs nebūs obligāti aizsargātas. ¦ Kas eemaldada sugupuu „{name}” parool? See avaneb ilma midagi küsimata ja selle varukoopiad ei pruugi enam olla kaitstud.
+Retirer le mot de passe de « {name} » ? Elle s’ouvrira sans rien demander, et ses sauvegardes ne seront plus forcément protégées. ¦ Pašalinti genealogijos „{name}“ slaptažodį? Ji atsidarys nieko neklausdama, o jos atsarginės kopijos nebūtinai bus apsaugotos. ¦ Noņemt ģenealoģijas „{name}“ paroli? Tā atvērsies neko nejautājot, un tās rezerves kopijas vairs nebūs obligāti aizsargātas. ¦ Kas eemaldada sugupuu „{name}“ parool? See avaneb ilma midagi küsimata ja selle varukoopiad ei pruugi enam olla kaitstud.
 Reverrouillée (délai passé ou app relancée) ¦ Vėl užrakinta (baigėsi laikas arba programėlė paleista iš naujo) ¦ Atkal bloķēta (laiks beidzies vai lietotne restartēta) ¦ Uuesti lukus (aeg möödus või rakendus käivitati uuesti)
 Sans ce mot de passe, cette généalogie ne peut plus être ouverte dans l’app : il n’existe pas de porte dérobée, et personne ne peut le retrouver pour toi. ¦ Be šio slaptažodžio šios genealogijos programėlėje nebeįmanoma atidaryti: atsarginių durų nėra ir niekas negali jo surasti už tave. ¦ Bez šīs paroles šo ģenealoģiju lietotnē vairs nevar atvērt: sētas durvju nav, un neviens to nevar atgūt tavā vietā. ¦ Ilma selle paroolita ei saa seda sugupuud rakenduses enam avada: tagaust pole ja keegi ei saa seda sinu eest leida.
 Sauvegarde complète ¦ Visa atsarginė kopija ¦ Pilna rezerves kopija ¦ Täielik varukoopia
@@ -102,7 +102,7 @@ Tableau, arbre ou parts imprimés ¦ Atspausdinta lentelė, medis arba dalys ¦ 
 Tape d’abord le mot de passe actuel. ¦ Pirmiausia įvesk dabartinį slaptažodį. ¦ Vispirms ieraksti pašreizējo paroli. ¦ Sisesta kõigepealt praegune parool.
 Tape le mot de passe. ¦ Įvesk slaptažodį. ¦ Ieraksti paroli. ¦ Sisesta parool.
 Tout le registre ¦ Visas žurnalas ¦ Viss žurnāls ¦ Kogu logi
-Un verrou à l’ouverture de « {name} », sur cet ordinateur et sur les autres. ¦ Užraktas atidarant „{name}“, šiame kompiuteryje ir kituose. ¦ Slēdzene, atverot “{name}”, šajā datorā un citos. ¦ Lukk „{name}” avamisel, selles arvutis ja teistes.
+Un verrou à l’ouverture de « {name} », sur cet ordinateur et sur les autres. ¦ Užraktas atidarant „{name}“, šiame kompiuteryje ir kituose. ¦ Slēdzene, atverot „{name}“, šajā datorā un citos. ¦ Lukk „{name}“ avamisel, selles arvutis ja teistes.
 Verrouiller après ¦ Užrakinti po ¦ Bloķēt pēc ¦ Lukusta pärast
 Verrouiller maintenant ¦ Užrakinti dabar ¦ Bloķēt tagad ¦ Lukusta kohe
 Verrouiller maintenant (généalogie protégée par un mot de passe) ¦ Užrakinti dabar (slaptažodžiu apsaugota genealogija) ¦ Bloķēt tagad (ar paroli aizsargāta ģenealoģija) ¦ Lukusta kohe (parooliga kaitstud sugupuu)
@@ -116,7 +116,7 @@ pour une sauvegarde protégée ¦ apsaugotai kopijai ¦ aizsargātai kopijai ¦ 
 protégée par un mot de passe ¦ apsaugota slaptažodžiu ¦ aizsargāta ar paroli ¦ parooliga kaitstud
 sans rien toucher ¦ neveikiant ¦ bezdarbības ¦ tegevuseta
 très bon ¦ labai geras ¦ ļoti labs ¦ väga hea
-« {name} » est verrouillée ¦ „{name}“ užrakinta ¦ “{name}” ir bloķēta ¦ „{name}” on lukus
+« {name} » est verrouillée ¦ „{name}“ užrakinta ¦ „{name}“ ir bloķēta ¦ „{name}“ on lukus
 📜 Qui a vu quoi ¦ 📜 Kas ką matė ¦ 📜 Kas ko redzēja ¦ 📜 Kes mida nägi
 🔐 Généalogie verrouillée ¦ 🔐 Genealogija užrakinta ¦ 🔐 Ģenealoģija bloķēta ¦ 🔐 Sugupuu lukus
 🔐 Mot de passe de cette généalogie ¦ 🔐 Šios genealogijos slaptažodis ¦ 🔐 Šīs ģenealoģijas parole ¦ 🔐 Selle sugupuu parool

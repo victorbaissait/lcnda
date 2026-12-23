@@ -135,10 +135,16 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             assert.equal(await dlg.locator('[data-tp-q]').isVisible(), false, 'pas de recherche ici');
             assert.ok(await dlg.locator('[data-tp-order] .order-row.is-own .tp-tag.is-own').count() >= 3, '« mon onglet » marqué');
             // glisser « Graphiques » tout en haut
+            // (à la souris, pas à pas : avec tous les onglets, cachés compris, la liste est plus haute que la fenêtre, et dragTo la fait défiler
+            //  bouton enfoncé, sans vrai déplacement : rien ne se glisse)
             const g = dlg.locator('[data-tp-order] .order-row[data-order-key="graphiques"] .order-grip');
             const top = dlg.locator('[data-tp-order] .order-row').first();
-            await g.dragTo(top, {targetPosition: {x: 20, y: 2}});
-            await page.waitForTimeout(400);
+            await top.evaluate(e => { let p = e.parentElement; while (p && !(/auto|scroll/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight + 1)) p = p.parentElement; (p || document.scrollingElement).scrollTop += e.getBoundingClientRect().top - 330; });
+            await page.waitForTimeout(150);
+            const from = await g.boundingBox(), to = await top.boundingBox(), x = from.x + from.width / 2, y0 = from.y + from.height / 2, y1 = to.y + 10;
+            await page.mouse.move(x, y0); await page.mouse.down();
+            for (let i = 1; i <= 16; i++) { await page.mouse.move(x + 4, y0 + (y1 - y0) * i / 16); await page.waitForTimeout(30); }
+            for (let i = 0; i < 6; i++) { await page.mouse.move(x + 4 + i % 2, y1); await page.waitForTimeout(60); } await page.mouse.up(); await page.waitForTimeout(400);
             assert.equal((await rows())[0], 'graphiques', (await rows()).join(','));
             assert.equal((await navKeys())[0], 'graphiques', 'le menu suit');
             assert.equal((await stored())[0], 'graphiques', 'genealogie-menu-order');

@@ -333,7 +333,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env: envFor(dir), maxBuffer: 1 <
                     // le widget
                     await p.evaluate(async () => { const A = window.LCNDA_APP; A.saveDashboardBlockSettings({widgets: [A.dashboardNewWidget('brick_walls', {width: '12', limit: 3})]}); if (A.state.module !== 'dashboard') await A.setModule('dashboard'); else await A.renderDashboard(); });
                     await p.waitForSelector('.dashboard-widget[data-widget-type="brick_walls"] .ouc-w-row', { timeout: 20000 });
-                    assert.match(await p.locator('.dashboard-widget[data-widget-type="brick_walls"] h3').innerText(), /Murs de brique/);
+                    assert.match(await p.locator('.dashboard-widget[data-widget-type="brick_walls"] h3').innerText(), /murs de brique/i); // « 🧱 Je bloque ici (murs de brique) »
                     if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `ouc-widget-${name}.png`) });
                     await noScroll(p);
                     await ctx.close();

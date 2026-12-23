@@ -7,7 +7,7 @@ Lire quand même ¦ Vẫn đọc ¦ Tetap baca
 Cette image ressemble à une capture d’écran ¦ Ảnh này trông giống ảnh chụp màn hình ¦ Gambar ini tampak seperti tangkapan layar
 (boutons et bords gris autour) : la lecture sera moins bonne. Télécharge l’image en grand sur le site des archives, ou recadre sur le texte. ¦ (có nút và viền xám xung quanh): việc đọc sẽ kém hơn. Hãy tải ảnh cỡ lớn từ trang web của lưu trữ, hoặc cắt theo phần chữ. ¦ (ada tombol dan tepi abu-abu di sekelilingnya): pembacaan akan lebih buruk. Unduh gambar ukuran besar dari situs arsip, atau pangkas ke teks.
 La zone qui sera lue ¦ Vùng sẽ được đọc ¦ Area yang akan dibaca
-Le cadre bleu montre la zone qui sera lue. Pour choisir toi-même, dessine une zone (▭) puis « ✨ Lire cette zone ». ¦ Khung xanh cho thấy vùng sẽ được đọc. Để tự chọn, hãy vẽ một vùng (▭) rồi « ✨ Đọc vùng này ». ¦ Bingkai biru menunjukkan area yang akan dibaca. Untuk memilih sendiri, gambar sebuah area (▭) lalu « ✨ Baca area ini ».
+Le cadre bleu montre la zone qui sera lue. Pour choisir toi-même, dessine une zone (▭) puis « ✨ Lire cette zone ». ¦ Khung xanh cho thấy vùng sẽ được đọc. Để tự chọn, hãy vẽ một vùng (▭) rồi “✨ Đọc vùng này”. ¦ Bingkai biru menunjukkan area yang akan dibaca. Untuk memilih sendiri, gambar sebuah area (▭) lalu “✨ Baca area ini”.
 La lecture à la main a donné un texte peu sûr ¦ Việc đọc chữ viết tay cho ra văn bản không chắc chắn ¦ Pembacaan tulisan tangan menghasilkan teks yang kurang pasti
 ({x} % de mots douteux). Souvent à cause des bords de l’écran autour de l’acte, ou d’une écriture trop difficile pour ce modèle. ¦ ({x} % từ đáng ngờ). Thường do viền màn hình quanh văn bản, hoặc chữ viết quá khó với mô hình này. ¦ ({x} % kata meragukan). Sering karena tepi layar di sekitar akta, atau tulisan yang terlalu sulit untuk model ini.
 Recadrer et relire ¦ Cắt và đọc lại ¦ Pangkas dan baca ulang
@@ -26,15 +26,15 @@ rien ne quitte ton ordinateur ; l’app vérifie qu’Ollama ne répond que sur 
 Recherche d’Ollama sur cet ordinateur… ¦ Đang tìm Ollama trên máy tính này… ¦ Mencari Ollama di komputer ini…
 L’adresse d’Ollama n’est pas sur cet ordinateur : la lecture approfondie est refusée. ¦ Địa chỉ của Ollama không nằm trên máy tính này: từ chối đọc chuyên sâu. ¦ Alamat Ollama tidak ada di komputer ini: pembacaan mendalam ditolak.
 Ollama n’est pas encore sur cet ordinateur. ¦ Ollama chưa có trên máy tính này. ¦ Ollama belum ada di komputer ini.
-Installe-le une fois depuis son site (gratuit), lance-le, puis « ↻ Vérifier à nouveau ». ¦ Cài đặt một lần từ trang web của nó (miễn phí), khởi động, rồi « ↻ Kiểm tra lại ». ¦ Pasang sekali dari situsnya (gratis), jalankan, lalu « ↻ Periksa lagi ».
+Installe-le une fois depuis son site (gratuit), lance-le, puis « ↻ Vérifier à nouveau ». ¦ Cài đặt một lần từ trang web của nó (miễn phí), khởi động, rồi “↻ Kiểm tra lại”. ¦ Pasang sekali dari situsnya (gratis), jalankan, lalu “↻ Periksa lagi”.
 Ollama est installé mais ne tourne pas. ¦ Ollama đã được cài nhưng chưa chạy. ¦ Ollama sudah terpasang tetapi tidak berjalan.
-Lance l’application Ollama, puis « ↻ Vérifier à nouveau ». ¦ Khởi động ứng dụng Ollama, rồi « ↻ Kiểm tra lại ». ¦ Jalankan aplikasi Ollama, lalu « ↻ Periksa lagi ».
+Lance l’application Ollama, puis « ↻ Vérifier à nouveau ». ¦ Khởi động ứng dụng Ollama, rồi “↻ Kiểm tra lại”. ¦ Jalankan aplikasi Ollama, lalu “↻ Periksa lagi”.
 Prêt : la lecture se fait sur cet ordinateur, sans Internet. ¦ Sẵn sàng: việc đọc diễn ra trên máy tính này, không cần Internet. ¦ Siap: pembacaan dilakukan di komputer ini, tanpa Internet.
 Télécharger Ollama (ollama.com) ¦ Tải Ollama (ollama.com) ¦ Unduh Ollama (ollama.com)
 Installer la lecture approfondie ¦ Cài đặt đọc chuyên sâu ¦ Pasang pembacaan mendalam
 Lire l’acte avec ce modèle ¦ Đọc văn bản bằng mô hình này ¦ Baca akta dengan model ini
 Vérifier à nouveau ¦ Kiểm tra lại ¦ Periksa lagi
-« 🔍 Essayer aussi la lecture approfondie » sur une page déjà lue montre les deux textes côte à côte, et on garde la meilleure. Relis toujours : un modèle peut se tromper sur les noms. ¦ « 🔍 Thử thêm đọc chuyên sâu » trên trang đã đọc sẽ hiện hai văn bản cạnh nhau, và bạn giữ bản tốt hơn. Luôn đọc lại: mô hình có thể sai tên. ¦ « 🔍 Coba juga pembacaan mendalam » pada halaman yang sudah dibaca menampilkan kedua teks berdampingan, dan kamu simpan yang terbaik. Selalu periksa ulang: model bisa salah pada nama.
+« 🔍 Essayer aussi la lecture approfondie » sur une page déjà lue montre les deux textes côte à côte, et on garde la meilleure. Relis toujours : un modèle peut se tromper sur les noms. ¦ “🔍 Thử thêm đọc chuyên sâu” trên trang đã đọc sẽ hiện hai văn bản cạnh nhau, và bạn giữ bản tốt hơn. Luôn đọc lại: mô hình có thể sai tên. ¦ “🔍 Coba juga pembacaan mendalam” pada halaman yang sudah dibaca menampilkan kedua teks berdampingan, dan kamu simpan yang terbaik. Selalu periksa ulang: model bisa salah pada nama.
 Téléchargement du modèle… {done} sur {total} ¦ Đang tải mô hình… {done} / {total} ¦ Mengunduh model… {done} dari {total}
 Téléchargement du modèle… ¦ Đang tải mô hình… ¦ Mengunduh model…
 Lecture approfondie… {n} s ¦ Đang đọc chuyên sâu… {n} giây ¦ Pembacaan mendalam… {n} dtk
@@ -50,7 +50,7 @@ Conjointe ¦ Vợ ¦ Istri
 Autre personne ¦ Người khác ¦ Orang lain
 {n} ans → née vers {year} ¦ {n} tuổi → sinh khoảng {year} ¦ {n} tahun → lahir sekitar {year}
 {n} ans → né vers {year} ¦ {n} tuổi → sinh khoảng {year} ¦ {n} tahun → lahir sekitar {year}
-Aucune personne trouvée dans le texte : relis-le, puis « 🧭 Repérer ». ¦ Không tìm thấy người nào trong văn bản: đọc lại, rồi « 🧭 Nhận diện ». ¦ Tidak ada orang yang ditemukan dalam teks: periksa ulang, lalu « 🧭 Kenali ».
+Aucune personne trouvée dans le texte : relis-le, puis « 🧭 Repérer ». ¦ Không tìm thấy người nào trong văn bản: đọc lại, rồi “🧭 Nhận diện”. ¦ Tidak ada orang yang ditemukan dalam teks: periksa ulang, lalu “🧭 Kenali”.
 TRANSCRIPTION ¦ CHÉP LẠI ¦ TRANSKRIPSI
 Ce que l’app a trouvé dans l’acte ¦ Những gì ứng dụng tìm thấy trong văn bản ¦ Yang ditemukan aplikasi dalam akta
 Ajouter à la généalogie ¦ Thêm vào phả hệ ¦ Tambahkan ke silsilah
@@ -86,15 +86,15 @@ Relever à nouveau ¦ Trích lại ¦ Ekstrak ulang
 Compris : {date} ¦ Đã hiểu: {date} ¦ Dipahami: {date}
 Les personnes ({n}) ¦ Những người ({n}) ¦ Orang-orang ({n})
 Ce que l’acte ajoute aussi ¦ Văn bản còn bổ sung gì ¦ Yang juga ditambahkan akta
-Naissance estimée d’après l’âge (marquée « estimée ») ¦ Năm sinh ước tính theo tuổi (đánh dấu « ước tính ») ¦ Kelahiran diperkirakan dari usia (ditandai « perkiraan »)
-Décès d’avant l’acte (« feu », « veuve de ») ¦ Người mất trước văn bản (« cố », « góa phụ của ») ¦ Kematian sebelum akta (« almarhum », « janda dari »)
+Naissance estimée d’après l’âge (marquée « estimée ») ¦ Năm sinh ước tính theo tuổi (đánh dấu “ước tính”) ¦ Kelahiran diperkirakan dari usia (ditandai “perkiraan”)
+Décès d’avant l’acte (« feu », « veuve de ») ¦ Người mất trước văn bản (“cố”, “góa phụ của”) ¦ Kematian sebelum akta (“almarhum”, “janda dari”)
 Domiciles ¦ Nơi cư trú ¦ Tempat tinggal
 La source, toute prête ¦ Nguồn, đã sẵn sàng ¦ Sumber, siap pakai
 La même source est déjà dans ta base : elle est reprise au lieu d’en créer une deuxième. ¦ Cùng nguồn này đã có trong cơ sở dữ liệu: sẽ được dùng lại thay vì tạo thêm một nguồn. ¦ Sumber yang sama sudah ada di basis datamu: dipakai ulang alih-alih membuat yang kedua.
 Remplie d’après le champ Source, le nom du fichier et le texte lu autour de l’image. Vérifie avant d’ajouter. ¦ Được điền từ ô Nguồn, tên tệp và chữ đọc được quanh ảnh. Hãy kiểm tra trước khi thêm. ¦ Diisi dari kolom Sumber, nama berkas, dan teks yang terbaca di sekitar gambar. Periksa sebelum menambahkan.
 Remplie d’après le champ Source et le nom du fichier. Vérifie avant d’ajouter. ¦ Được điền từ ô Nguồn và tên tệp. Hãy kiểm tra trước khi thêm. ¦ Diisi dari kolom Sumber dan nama berkas. Periksa sebelum menambahkan.
 Voilà ce qui va entrer dans ta généalogie ¦ Đây là những gì sẽ vào phả hệ của bạn ¦ Inilah yang akan masuk ke silsilahmu
-Rien n’est écrasé : une information différente de la fiche est proposée, jamais imposée. « ↶ Annuler » défait tout l’ajout d’un coup. ¦ Không gì bị ghi đè: thông tin khác với hồ sơ chỉ được đề xuất, không bao giờ áp đặt. « ↶ Hoàn tác » hủy toàn bộ phần thêm trong một lần. ¦ Tidak ada yang ditimpa: informasi yang berbeda dari data hanya diusulkan, tidak pernah dipaksakan. « ↶ Batalkan » membatalkan seluruh penambahan sekaligus.
+Rien n’est écrasé : une information différente de la fiche est proposée, jamais imposée. « ↶ Annuler » défait tout l’ajout d’un coup. ¦ Không gì bị ghi đè: thông tin khác với hồ sơ chỉ được đề xuất, không bao giờ áp đặt. “↶ Hoàn tác” hủy toàn bộ phần thêm trong một lần. ¦ Tidak ada yang ditimpa: informasi yang berbeda dari data hanya diusulkan, tidak pernah dipaksakan. “↶ Batalkan” membatalkan seluruh penambahan sekaligus.
 C’est elle : relier ¦ Đúng là bà ấy: liên kết ¦ Itu dia: tautkan
 C’est lui : relier ¦ Đúng là ông ấy: liên kết ¦ Itu dia: tautkan
 Ce n’est pas elle ¦ Không phải bà ấy ¦ Bukan dia
@@ -112,7 +112,7 @@ Les parents ne sont pas les mêmes : vérifie avant de relier. ¦ Cha mẹ khôn
 La date de naissance de la fiche est gardée (elle est plus précise que l’âge de l’acte). ¦ Ngày sinh trong hồ sơ được giữ (chính xác hơn tuổi ghi trong văn bản). ¦ Tanggal lahir di data dipertahankan (lebih tepat daripada usia di akta).
 ✓ Acte ajouté : {what} ¦ ✓ Đã thêm văn bản: {what} ¦ ✓ Akta ditambahkan: {what}
 Déjà d’autres parents, lien non fait : {names} ¦ Đã có cha mẹ khác, không liên kết: {names} ¦ Sudah punya orang tua lain, tidak ditautkan: {names}
-Un modèle « vision » ouvert qui tourne sur ton ordinateur (Ollama) : lit mieux les écritures difficiles, plus lent ¦ Một mô hình « thị giác » mở chạy trên máy tính của bạn (Ollama): đọc chữ khó tốt hơn, chậm hơn ¦ Model « visi » terbuka yang berjalan di komputermu (Ollama): membaca tulisan sulit lebih baik, lebih lambat
+Un modèle « vision » ouvert qui tourne sur ton ordinateur (Ollama) : lit mieux les écritures difficiles, plus lent ¦ Một mô hình “thị giác” mở chạy trên máy tính của bạn (Ollama): đọc chữ khó tốt hơn, chậm hơn ¦ Model “visi” terbuka yang berjalan di komputermu (Ollama): membaca tulisan sulit lebih baik, lebih lambat
 L’événement, les personnes et leurs liens, la source : relier, comparer ou créer les fiches ¦ Sự kiện, những người và mối liên hệ, nguồn: liên kết, so sánh hoặc tạo hồ sơ ¦ Peristiwa, orang-orang dan hubungannya, sumber: tautkan, bandingkan, atau buat data
 Ce que l’app a trouvé… ¦ Những gì ứng dụng tìm thấy… ¦ Yang ditemukan aplikasi…
 La lecture approfondie n’est pas chargée. ¦ Chưa nạp đọc chuyên sâu. ¦ Pembacaan mendalam belum dimuat.
@@ -136,7 +136,7 @@ Ollama ne répond pas sur cet ordinateur : installe-le (ollama.com), lance-le, p
 Image manquante. ¦ Thiếu ảnh. ¦ Gambar tidak ada.
 Image trop lourde. ¦ Ảnh quá nặng. ¦ Gambar terlalu berat.
 Image trop grande. ¦ Ảnh quá lớn. ¦ Gambar terlalu besar.
-Ce modèle n’est pas encore téléchargé : « 📦 Installer la lecture approfondie ». ¦ Mô hình này chưa được tải về: « 📦 Cài đặt đọc chuyên sâu ». ¦ Model ini belum diunduh: « 📦 Pasang pembacaan mendalam ».
+Ce modèle n’est pas encore téléchargé : « 📦 Installer la lecture approfondie ». ¦ Mô hình này chưa được tải về: “📦 Cài đặt đọc chuyên sâu”. ¦ Model ini belum diunduh: “📦 Pasang pembacaan mendalam”.
 Une fiche à relier n’existe plus : choisis-en une autre. ¦ Một hồ sơ cần liên kết không còn nữa: hãy chọn hồ sơ khác. ¦ Data yang akan ditautkan sudah tidak ada: pilih yang lain.
 Une personne à créer n’a ni prénom ni nom. ¦ Một người cần tạo không có cả tên lẫn họ. ¦ Orang yang akan dibuat tidak punya nama depan maupun nama keluarga.
 Trop de personnes dans un seul acte. ¦ Quá nhiều người trong một văn bản. ¦ Terlalu banyak orang dalam satu akta.

@@ -33,7 +33,7 @@ Boucles plus lointaines pas dessinées : {n} (comptées dans F). ¦ Tolimesnės 
 Branche (paternelle, maternelle) ¦ Šaka (tėvo, motinos) ¦ Atzars (tēva, mātes) ¦ Haru (isa, ema)
 Branche maternelle ¦ Motinos šaka ¦ Mātes atzars ¦ Ema haru
 Branche paternelle ¦ Tėvo šaka ¦ Tēva atzars ¦ Isa haru
-Branche « {name} » ¦ Šaka „{name}“ ¦ Atzars “{name}” ¦ Haru „{name}“
+Branche « {name} » ¦ Šaka „{name}“ ¦ Atzars „{name}“ ¦ Haru „{name}“
 Cases façon tableau périodique ¦ Langeliai kaip periodinė lentelė ¦ Rūtiņas kā periodiskajā tabulā ¦ Lahtrid nagu perioodilisustabelis
 Cases vides pour les ancêtres à trouver ¦ Tušti langeliai nerastiems protėviams ¦ Tukšas rūtiņas neatrastiem senčiem ¦ Tühjad lahtrid leidmata esivanematele
 Ce qu’on dessine ¦ Kas piešiama ¦ Ko zīmē ¦ Mida joonistatakse

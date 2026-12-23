@@ -242,6 +242,7 @@ const RED = 'rgb(208, 24, 47)';
 
     /* ── 3. la règle générale (« À qui ? ») et « 🖼 Tous les cadres » : enlever les règles ── */
     const goDesign = async () => { await closeAll(); await p.evaluate(pg => { Object.keys(localStorage).filter(k => /^genealogie-(person|animal)-blocks/.test(k)).forEach(k => { try { const v = JSON.parse(localStorage.getItem(k)); if (v && v.cadres) { delete v.cadres; localStorage.setItem(k, JSON.stringify(v)); } } catch (_) {} }); localStorage.setItem('genealogie-cadres-pages', JSON.stringify(pg)); localStorage.removeItem('genealogie-cadres-app'); const A = window.LCNDA_APP; A.state.maintenanceTab = 'design'; A.setModule('maintenance'); }, PAGES0);
+        await p.waitForSelector('#workspace .reg-a-tabs [data-reg-a-tab]', {timeout: 30000}); await p.locator('#workspace .reg-a-tabs [data-reg-a-tab]', {hasText: 'Cadres'}).first().click(); // « 🎨 Thème et couleurs » est rangé en onglets
         await p.waitForSelector('#workspace [data-cadres-app-edit="all"]', {timeout: 30000}); await p.waitForSelector('#workspace [data-cadres-all] [data-ca-row]', {timeout: 30000}); await sleep(400); };
     await t('⚙️ règle générale « Tous les cadres, même ceux qui ont leur règle » : le compte, les réglages changés retirés des règles, ↶ remet tout', async () => {
         await retry(async () => {
@@ -306,6 +307,7 @@ const RED = 'rgb(208, 24, 47)';
             await closeAll();
             const PG = {...PAGES0, _blocs: {'c.h-tr-card': {br: 4}}};
             await p.evaluate(pg => { localStorage.setItem('genealogie-cadres-pages', JSON.stringify(pg)); localStorage.setItem('genealogie-cadres-app', JSON.stringify({all: {bw: 2}})); const A = window.LCNDA_APP; A.state.maintenanceTab = 'design'; A.setModule('maintenance'); }, PG);
+            await p.waitForSelector('#workspace .reg-a-tabs [data-reg-a-tab]', {timeout: 30000}); await p.locator('#workspace .reg-a-tabs [data-reg-a-tab]', {hasText: 'Cadres'}).first().click(); // l’onglet « Cadres » de « Thème et couleurs »
             await p.waitForSelector('#workspace [data-cadres-all] [data-ca-sec="bloc"] [data-ca-row]', {timeout: 30000});
             const secs = await p.$$eval('[data-cadres-all] [data-ca-sec]', ss => ss.map(x => [x.dataset.caSec, x.querySelectorAll('[data-ca-row]').length]));
             assert.deepStrictEqual(secs.map(x => x[0]), ['item', 'bloc', 'page', 'app'], 'ordre de priorité');

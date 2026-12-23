@@ -154,7 +154,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             assert.strictEqual((await api('ba_status')).installed, false, '↶ Annuler');
             await p.waitForSelector('.ba-set [data-ba-install]', {timeout: 20000}); await p.click('.ba-set [data-ba-install]');
             await toastWait('Annuaires de Paris installés');
-            await sleep(600);
+            await p.waitForSelector('.ba-set [data-ba-remove]', {timeout: 60000}); // le message du premier essai peut être encore là : on attend le vrai résultat
             const st = await api('ba_status');
             assert.deepStrictEqual([st.installed, st.records, st.from, st.to, st.years, st.books], [true, 201, 1855, 1898, 2, 4]);
             assert.ok(fs.existsSync(path.join(tmp, 'brevets-annuaires', 'ba-annuaires.sqlite')));

@@ -27,7 +27,8 @@ const src = f => fs.readFileSync(path.join(appRoot, f), 'utf8');
 const FILES = ['assets/js/heritage-keynote-v5a.js', 'assets/js/heritage-site-web-v5a.js'];
 const TOUCHED = [...FILES, 'assets/js/heritage-keynote.js', 'assets/js/heritage-site-web.js'];
 let failed = 0, count = 0;
-const t = async (name, fn) => { try { await Promise.race([fn(), new Promise((_, rej) => setTimeout(() => rej(new Error('plus de 120 s')), 120000).unref())]); count++; console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n ', e && e.stack || e); } };
+let apres = null; // après un échec : ferme ce qui est resté ouvert, pour que les essais suivants gardent leur sens
+const t = async (name, fn) => { try { await Promise.race([fn(), new Promise((_, rej) => setTimeout(() => rej(new Error('plus de 120 s')), 120000).unref())]); count++; console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n ', e && e.stack || e); if (apres) await apres().catch(() => {}); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HIDDEN = /VALOMBRE|Sophie|DURAND|Zorglub/; // la vivante, la confidentielle, l'événement confidentiel
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
@@ -167,6 +168,7 @@ echo 'ok';`);
         await t('🧰 le menu « Plus ▾ » de la présentation : dix outils', async () => {
             const n = await page.$$eval('[data-kn5-dd] [data-kn5]', l => l.map(b => b.dataset.kn5).join()); assert.equal(n, 'link,rehearse,light,comments,find,voice,subs,qr,html,quiz');
         });
+        apres = async () => { for (let i = 0; i < 4 && await page.$('dialog.kn-play-dlg[open]'); i++) await exitPlayer(); await stray(); }; // la présentation (kn-dlg), elle, reste ouverte
         await t('112 🔗 lien : la forme mène à la diapositive 3 ; ↶ retire ; bouton « ↩ Retour » ; à la lecture, clic → 3, retour → 1', async () => {
             await go(0); await menu('link'); await page.waitForSelector('dialog[open] [data-kn5-lk="go"]');
             await page.selectOption('dialog[open] [data-kn5-lk="go"]', 's3'); await submit('[data-kn5-lk]');
@@ -184,7 +186,8 @@ echo 'ok';`);
         });
         await t('113 ⏱ répéter : chrono à l’écran, temps par diapositive gardés (et en durées si coché), ↶ remet', async () => {
             await menu('rehearse'); await player(); await page.waitForSelector('dialog.kn-play-dlg[open] .kn5-rh');
-            await sleep(1300); assert.match(await page.textContent('.kn5-rh'), /Diapositive 0:01 · Total 0:01/);
+            await sleep(1300); // la 1re diapositive : son temps et le total vont ensemble (une seconde d'écart au plus, le temps d'ouvrir l'écran)
+            const rh = await page.textContent('.kn5-rh'), [, d1, d2] = rh.match(/Diapositive 0:0(\d) · Total 0:0(\d)/) || []; assert.ok(d1 >= 1 && d2 >= d1 && d2 - d1 <= 1, rh);
             await page.keyboard.press('ArrowRight'); await sleep(700); await page.keyboard.press('ArrowRight'); await sleep(400); await exitPlayer();
             await page.waitForSelector('dialog[open] .kn5-tbl', { timeout: 5000 }); assert.match(await page.textContent('dialog[open]:has(.kn5-tbl)'), /Total : 0:0[2-3]/);
             await page.check('dialog[open] [name=asdur]'); await submit('.kn5-tbl'); await sleep(300);

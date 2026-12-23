@@ -577,7 +577,7 @@
 
     /* ═════════ ⚙️ Les sections ═════════ */
     const ro = () => (kiosk() ? ' disabled' : '');
-    const sel = (attr, list, v) => `<select ${attr}${ro()}>${list.map(([k, l]) => `<option value="${esc(k)}"${String(v ?? '') === String(k) ? ' selected' : ''}>${esc(i18n(l))}</option>`).join('')}</select>`;
+    const sel = (attr, list, v) => `<select ${attr}${ro()}>${list.map(([k, l, ctx]) => `<option value="${esc(k)}"${String(v ?? '') === String(k) ? ' selected' : ''}>${esc(i18n(l, ctx ? {ctx} : undefined))}</option>`).join('')}</select>`;
     const row = (label, ctl) => `<label class="h-dgp-row"><span>${esc(i18n(label))}</span>${ctl}</label>`;
     const rowDiv = (label, ctl) => `<div class="h-dgp-row"><span>${esc(i18n(label))}</span>${ctl}</div>`;
     const tog = (path, on, label) => `<label class="ui-toggle"><input type="checkbox" data-dgp3="${path}"${on ? ' checked' : ''}${ro()}><i></i>${esc(i18n(label))}</label>`;
@@ -626,7 +626,7 @@
         return pane(`${row('Lisser les frontières', `<input type="range" min="0" max="3" step="1" value="${esc(v)}" data-dgp3="smooth" data-unit=""${ro()}>`)}<p class="muted" data-dgp3-smoothl>${esc(i18n(['Comme le fond de carte', 'Un peu lissées', 'Lissées', 'Très lissées (plus léger à exporter)'][v]))}</p>`); }
     function unitHtml(s) { const u = p3Of(s.o).unit || {}, regs = (() => { try { return AF()?.regions?.() || []; } catch (_) { return []; } })();
         return pane(`${row('Valeurs de l’axe', sel('data-dgp3="unit.k"', [['', 'Nombres (comme avant)'], ['lsd', 'Livres, sous, deniers'], ...(regs.length ? [['meas', 'Mesures anciennes']] : [])], u.k))}
-            ${u.k === 'lsd' ? row('Mes chiffres sont en', sel('data-dgp3="unit.base"', [['l', 'Livres'], ['s', 'Sous'], ['d', 'Deniers']], u.base || 'l')) + hint('1 livre = 20 sous = 240 deniers.') : ''}
+            ${u.k === 'lsd' ? row('Mes chiffres sont en', sel('data-dgp3="unit.base"', [['l', 'Livres', 'monnaie'], ['s', 'Sous'], ['d', 'Deniers']], u.base || 'l')) + hint('1 livre = 20 sous = 240 deniers.') : ''}
             ${u.k === 'meas' ? `${row('Région', sel('data-dgp3="unit.reg"', regs.map(r => [r.id, r.label]), u.reg || 'paris'))}${row('Mes chiffres sont en', sel('data-dgp3="unit.u"', [['', '—'], ...unitsOf(u.reg || 'paris').map(x => [x.id, x.label])], u.u))}${tog('unit.metric', !!u.metric, 'Avec l’équivalent en mètres, ares ou litres')}` : ''}
             ${hint('Les mêmes calculs que « Montants et mesures » (le convertisseur d’autrefois).')}`); }
     function cmpHtml(s, el) { const on = !!(el && cmpState.get(dlgOf(el))?.on);

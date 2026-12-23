@@ -95,7 +95,7 @@
                 <button type="button" class="button small secondary danger" data-cf-remove="${a.id}">${esc(i18n('Retirer'))}</button></td></tr>`).join('');
         const sans = DATA.settings.sans_compte;
         body.innerHTML = `<div class="maintenance-panel"><div class="page-actions"><button type="button" class="button" data-cf-new>${esc(i18n('＋ Inviter quelqu’un'))}</button></div>
-            ${DATA.accounts.length ? `<div class="cf-table-wrap"><table class="cf-table"><thead><tr><th>${esc(i18n('Personne'))}</th><th>${esc(i18n('Droits'))}</th><th>${esc(i18n('Sur quelle partie'))}</th><th>${esc(i18n('Vivants'))}</th><th>${esc(i18n('Dernière visite'))}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+            ${DATA.accounts.length ? `<div class="cf-table-wrap"><table class="cf-table"><thead><tr><th>${esc(i18n('Personne'))}</th><th>${esc(i18n('Droits', {ctx: 'autorisations'}))}</th><th>${esc(i18n('Sur quelle partie'))}</th><th>${esc(i18n('Vivants'))}</th><th>${esc(i18n('Dernière visite'))}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
                 : `<p class="ui-hint">${esc(i18n('Aucun compte pour l’instant. Invite un proche : il choisira lui-même son mot de passe.'))}</p>`}
             <p class="ui-hint">${esc(i18n('Les fiches marquées 🔒 confidentielles restent cachées, quel que soit le choix (sauf « ⚙ Gérer »).'))}</p></div>
             <div class="maintenance-panel"><h3>${esc(i18n('Appareils de la maison sans compte'))}</h3><div class="glk-mins" role="radiogroup" aria-label="${esc(i18n('Appareils de la maison sans compte'))}">

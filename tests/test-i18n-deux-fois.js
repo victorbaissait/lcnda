@@ -3,6 +3,7 @@
  *     node tests/test-i18n-deux-fois.js
  * L'app traduit de deux façons : t('Prénom') dans le code, et un « filet » qui traduit les textes français écrits en dur dans la page.
  * En espagnol, « Prénom » donne « Nombre »… qui est aussi un mot français : le filet en faisait « Cantidad ».
+ * Et une phrase française sans traduction reste entière : le modèle « Le {date} » n'avale plus « Le fichier désigne plutôt… » (« On fichier… »).
  * 1. Node : translateText() laisse tranquille ce que t() et plural() viennent de rendre, seul ou au milieu d'un texte ; un mot français jamais rendu reste traduit.
  * 2. Navigateur (Playwright, sinon sauté) : la même chose dans une vraie page, dans les attributs, les boutons, et après un changement de langue.
  */
@@ -39,6 +40,19 @@ const dict = code => JSON.parse(fs.readFileSync(path.join(root, 'assets/i18n', c
         use('en');
         for (let i = 0; i < 20000; i++) I.t('{n} personnes', {n: i});
         assert.equal(I.translateText('Enregistrer'), I.t('Enregistrer'));
+    });
+
+    await t('une phrase sans traduction reste entière : un modèle à trou n’en traduit pas juste le premier mot', () => {
+        I.provide('en', {'Le {date}': 'On {date}', 'Les {name}': 'The {name} family', 'Supprimer {name}': 'Delete {name}', 'Où mettre « {name} »': 'Where to put “{name}”', 'Montrer « {what} »': 'Show “{what}”', 'Ouvrir {what}': 'Open {what}',
+            'la carte': 'the map', 'Hexagone': 'Hexagon', 'Erreur : {err}': 'Error: {err}', '{what} depuis {n} jours': '{what} for {n} days', 'pas revus': 'not seen'}); I.setLang('en');
+        // avant : « On fichier désigne plutôt… », « The dernières actions… family », « Delete ensuite le lieu remplacé »
+        for (const fr of ['Le fichier désigne plutôt une commune', 'Le monde autour', 'Les dernières actions qui peuvent s’annuler, dans toute l’app', 'Les métiers de la lignée', 'Supprimer ensuite le lieu remplacé', 'Ouvrir la vieille armoire', 'comptés à part depuis 30 jours'])
+            assert.equal(I.translateText(fr), null, fr);
+        // un nom, un nom de fichier, une date, un texte entre guillemets, un mot connu de l'app, un message d'erreur : toujours traduits autour
+        for (const [fr, en] of [['Le 12 mars 1850', 'On 12 mars 1850'], ['Les MAZAUD', 'The MAZAUD family'], ['Supprimer Jean de La Fontaine', 'Delete Jean de La Fontaine'], ['Supprimer photo-1900.jpg', 'Delete photo-1900.jpg'],
+            ['Où mettre « les vieux papiers de mamie »', 'Where to put “les vieux papiers de mamie”'], ['Montrer « Hexagone »', 'Show “Hexagon”'], ['Ouvrir la carte', 'Open the map'], ['pas revus depuis 30 jours', 'not seen for 30 days'], ['Erreur : le serveur ne répond pas', 'Error: le serveur ne répond pas']])
+            assert.equal(I.translateText(fr), en, fr);
+        use('es'); use('en');
     });
 
     let playwright = null; try { playwright = require('playwright'); } catch (_) { try { playwright = require('/opt/node22/lib/node_modules/playwright'); } catch (_2) { /* sans navigateur */ } }

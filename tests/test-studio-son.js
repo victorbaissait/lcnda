@@ -304,7 +304,7 @@ const t = async (name, fn) => { try { await fn(); passed++; console.log('✓', n
         await t('Studio : 🎛️ Multipiste (Voix / Musique / Bruitages, M S ●, la musique baisse sous la voix)', async () => {
             await p.evaluate(AS => eval(AS).setMode('multi'), AS); await p.waitForSelector('dialog.h-as [data-am-lane="musique"]');
             await p.evaluate(async ([AS, id]) => { const a = eval(AS), key = 'm' + id; a.files.push({key, title: 'Le petit vin blanc', src: 'media/musique.wav', media: {id, filename: 'musique.wav'}}); await a.multi().addClip(key, a.multi().model().tracks[1], 0); }, [AS, MUS_ID]);
-            await p.check('dialog.h-as [data-am-duck]'); await p.waitForFunction(AS => eval(AS).multi().model().tracks[1].auto.vol.some(q => q.duck), AS, { timeout: 15000 });
+            await p.check('dialog.h-as [data-am-duck]'); await p.waitForFunction(AS => document.querySelector("dialog.h-as")._as.multi().model().tracks[1].auto.vol.some(q => q.duck), AS, { timeout: 15000 });
             const r0 = await p.evaluate(async AS => { const a = eval(AS), E = window.LCNDA_EXT.audioEngine, mix = await a.multi().mix(); return [E.bandEnergy(mix, 780, 820, {t0: 0.3, t1: 1.2}) - E.bandEnergy(mix, 780, 820, {t0: 3, t1: 4})]; }, AS);
             assert.ok(r0[0] > 8, `la musique baisse de ${r0[0]} dB pendant la voix`);
             await p.click('dialog.h-as [data-am-track="musique"] [data-am-m]'); assert.ok(await p.evaluate(AS => eval(AS).multi().model().tracks[1].mute, AS));

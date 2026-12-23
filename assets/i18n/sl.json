@@ -226,8 +226,8 @@
  "« … » (pour le voir)": "»…« (da se vidi)",
  "« … » pour l’écrire.": "»…« za vpis.",
  "« [Prénom] » dans une question devient son prénom.": "»[Prénom]« v vprašanju postane njegovo ime.",
- "« {a} » = {name}": "«{a}« = {name}",
- "« {a} » cherché d’abord": "«{a}« najprej poiskano",
+ "« {a} » = {name}": "»{a}« = {name}",
+ "« {a} » cherché d’abord": "»{a}« najprej poiskano",
  "« {a} » compris comme {b}": "»{a}« razumljeno kot {b}",
  "« {a} » deux fois (pages {x} et {y}) : une photo en double, ou « bis » ?": "»{a}« dvakrat (strani {x} in {y}): podvojena fotografija ali »bis«?",
  "« {a} » et « {b} » ne se correspondent plus": "»{a}« in »{b}« se ne ujemata več",
@@ -488,10 +488,10 @@
  "« Mme Caroline Testout » × inconnu": "»Mme Caroline Testout« × neznano",
  "« moi » = la personne de départ : {name}": "»jaz« = izhodiščna oseba: {name}",
  "« n » et « ri » se ressemblent": "»n« in »ri« sta si podobna",
- "« né », « décédé »": "« né », « décédé » (moški spol)",
+ "« né », « décédé »": "»né«, »décédé« (moški spol)",
  "« né le 7 mai 1925 à Tulle (Corrèze) »": "»rojen 7. maja 1925 v Tullu (Corrèze)«",
- "« né·e », « décédé·e »": "« né·e », « décédé·e » (sredinska pika)",
- "« né(e) », « décédé(e) », partout": "« né(e) », « décédé(e) », povsod",
+ "« né·e », « décédé·e »": "»né·e«, »décédé·e« (sredinska pika)",
+ "« né(e) », « décédé(e) », partout": "»né(e)«, »décédé(e)«, povsod",
  "« Nouveau » : sections en bandes, ⠿ et 👁.": "»Novo«: razdelki v pasovih, ⠿ in 👁.",
  "« o » ouvert ressemble à « u »": "odprti »o« je podoben »u«",
  "« Où chercher ? » donne pour {name} les sites et les séries d’archives les plus utiles, et pourquoi.": "»Kje iskati?« pokaže za {name} najkoristnejše strani in arhivske serije ter zakaj.",
@@ -1816,7 +1816,8 @@
   "one": "{n} prostor",
   "two": "{n} prostora",
   "few": "{n} prostori",
-  "other": "{n} prostorov"
+  "other": "{n} prostorov",
+  "word": "Koščki: {n}"
  },
  "{n} PIÈCES ({c} × {r})": "KOŠČKI: {n} ({c} × {r})",
  "{n} pièces au plus : je compte {n}.": "Največ {n} koščkov: štejem {n}.",
@@ -9815,7 +9816,12 @@
  "Année (ta naissance)": "Leto (tvoje rojstvo)",
  "Année {y}": "Leto {y}",
  "année à préciser": "leto je treba določiti",
- "année à voir": "leto za ogled",
+ "année à voir": {
+  "one": "leto za ogled",
+  "two": "leti za ogled",
+  "few": "leta za ogled",
+  "other": "let za ogled"
+ },
  "Année après année, chacun se déplace sur la carte, de sa naissance à sa mort ; le film s’enregistre en vidéo.": "Leto za letom se vsak premika po zemljevidu, od rojstva do smrti; film se shrani kot video.",
  "Année au 1er janvier depuis 1567": "Leto od 1. januarja od leta 1567",
  "Année de": "Leto",
@@ -13472,7 +13478,12 @@
  "calc|Dérivée": "Odvod",
  "calc|Étendue": "Razpon",
  "calc|Moyenne": "Povprečje",
- "calcul": "izračun",
+ "calcul": {
+  "one": "izračun",
+  "two": "izračuna",
+  "few": "izračuni",
+  "other": "izračunov"
+ },
  "Calcul": "Izračun",
  "Calcul à faire": "Izračun",
  "Calcul arrêté : arbre trop grand.": "Izračun ustavljen: drevo je preveliko.",
@@ -17313,7 +17324,7 @@
  "Comme les blocs (réglage A1)": "Kot bloki (nastavitev A1)",
  "Comme les colonnes": "Kot stolpci",
  "Comme les réglages communs": "Kot skupne nastavitve",
- "comme on dit « la personne » : « née », « décédée »": "kot pri « la personne » (ženski spol): « née », « décédée »",
+ "comme on dit « la personne » : « née », « décédée »": "kot pri »la personne« (ženski spol): »née«, »décédée«",
  "Comme pour l’artiste : ⠿ ou ↑ ↓ pour ranger, 👁 pour cacher, la largeur (toute la ligne, ½, ⅓, ¼, ⅔, ¾) et la couleur du liseré.": "Kot pri umetniku: ⠿ ali ↑ ↓ za razvrščanje, 👁 za skrivanje, širina (cela vrstica, ½, ⅓, ¼, ⅔, ¾) in barva roba.",
  "Comme pour la reconnaissance individuelle, le texte détecté est toujours <strong>ajouté à la fin</strong> de la transcription existante de chaque document, jamais en remplacement, puis enregistré automatiquement. Uniquement disponible pour les images (pas pour les PDF).": "Kot pri posameznem prepoznavanju je zaznano besedilo vedno <strong>dodano na konec</strong> obstoječega prepisa vsakega dokumenta, nikoli namesto njega, nato pa samodejno shranjeno. Na voljo samo za slike (ne za PDF).",
  "Comme quoi ?": "Kot kaj?",
@@ -18798,7 +18809,8 @@
   "one": "ustvarjanje",
   "two": "ustvarjanji",
   "few": "ustvarjanja",
-  "other": "ustvarjanj"
+  "other": "ustvarjanj",
+  "word": "avtorsko"
  },
  "Création": "Krstna izvedba",
  "Création de l’image…": "Ustvarjanje slike …",
@@ -19245,7 +19257,7 @@
  "dans A ou dans B": "v A ali v B",
  "Dans aucun groupe pour l’instant.": "Zaenkrat ni v nobeni skupini.",
  "Dans aucun recueil": "V nobeni zbirki",
- "Dans ce dossier : statut retenu « {s} » ; le calcul est refait.": "V tej zadevi: status „{s}“ ohranjen; izračun se ponovi.",
+ "Dans ce dossier : statut retenu « {s} » ; le calcul est refait.": "V tej zadevi: status »{s}« ohranjen; izračun se ponovi.",
  "Dans cet outil, cette touche sert déjà à « {what} » : ton raccourci passera avant.": "V tem orodju ta tipka že služi za »{what}«: tvoja bližnjica bo imela prednost.",
  "Dans cette généalogie": "V tem rodoslovju",
  "Dans cette zone": "Na tem območju",
@@ -20382,7 +20394,8 @@
   "one": "pregled",
   "two": "pregleda",
   "few": "pregledi",
-  "other": "pregledov"
+  "other": "pregledov",
+  "word": "indeks vpisov"
  },
  "Dépouillement": "Indeks vpisov",
  "DÉPOUILLEMENT": "INDEKS VPISOV",
@@ -24342,7 +24355,13 @@
  "Fabrique le fichier vidéo (MP4 ou WebM, plusieurs formats d’image) et le range dans les médias : nouvelle version, copie ou nouvelle vidéo": "Izdela video datoteko (MP4 ali WebM, več razmerij slike) in jo shrani med medije: nova različica, kopija ali nov video",
  "Fabrique une date.": "Sestavi datum.",
  "fabriqué, vendu": "izdelan, prodan",
- "fabriquée": "izdelano",
+ "fabriquée": {
+  "one": "izdelana",
+  "two": "izdelani",
+  "few": "izdelane",
+  "other": "izdelanih",
+  "word": "izdelano"
+ },
  "Fabriquée par": "Izdelal",
  "fabriquée sous forme de": "izdelan v obliki",
  "Fabriquer": "Izdelaj",
@@ -30746,7 +30765,13 @@
  "Intitulé obligatoire.": "Naziv je obvezen.",
  "Introduction": "Uvod",
  "Introduction ou aides à la navigation d’une page ou d’une section": "Uvod ali pripomočki za navigacijo strani ali razdelka",
- "introuvable": "neizsledljiv",
+ "introuvable": {
+  "one": "manjka",
+  "two": "manjkata",
+  "few": "manjkajo",
+  "other": "manjka",
+  "word": "neizsledljiv"
+ },
  "Introuvable": "Neizsledljiv",
  "Introuvable : la liste a changé, elle se recharge.": "Ni najdeno: seznam se je spremenil, znova se nalaga.",
  "Introuvable depuis plus d’un an": "Neizsledljiv več kot leto dni",
@@ -37957,7 +37982,12 @@
  "Menus, colonne et listes": "Meniji, stolpec in seznami",
  "Mer": "Morje",
  "Mer en couleur": "Obarvano morje",
- "mère": "mati",
+ "mère": {
+  "one": "mati",
+  "two": "materi",
+  "few": "matere",
+  "other": "mater"
+ },
  "Mère": "Mati",
  "Mère : {nm}": "Mati: {nm}",
  "Mère (dans la base)": "Mati (v bazi)",
@@ -42774,7 +42804,8 @@
   "one": "odsotna oseba",
   "two": "odsotni osebi",
   "few": "odsotne osebe",
-  "other": "odsotnih oseb"
+  "other": "odsotnih oseb",
+  "word": "odsotno"
  },
  "Parti avec": "Odšel/odšla z",
  "parti de {nm}": "odplul iz {nm}",
@@ -42870,7 +42901,13 @@
   "other": "izdaj"
  },
  "Parution le / prévue le": "Objavljeno dne / predvideno dne",
- "pas": "ne",
+ "pas": {
+  "one": "korak",
+  "two": "koraka",
+  "few": "koraki",
+  "other": "korakov",
+  "word": "ne"
+ },
  "Pas": "Korak",
  "pas :": "ne:",
  "Pas (écart entre les empreintes)": "Razmik (med odtisi)",
@@ -44587,7 +44624,12 @@
  "Plage {range}. La première ligne de chaque groupe reste.": "Obseg {range}. Prva vrstica vsake skupine ostane.",
  "Plage illisible : écris par exemple A1:C12.": "Neberljiv obseg: vpiši na primer A1:C12.",
  "Plaie nettoyée, bandage": "Rana očiščena, povoj",
- "plan": "načrt",
+ "plan": {
+  "one": "načrt",
+  "two": "načrta",
+  "few": "načrti",
+  "other": "načrtov"
+ },
  "plan « {name} »": "načrt »{name}«",
  "Plan 2D": "2D načrt",
  "plan à moi": {
@@ -46381,7 +46423,7 @@
  "Québec (Nouvelle-France)": "Québec (Nova Francija)",
  "Québec et Acadie": "Québec in Akadija",
  "Queen Anne": "Queen Anne",
- "Quel « {n} » ?": "Kateri « {n} »?",
+ "Quel « {n} » ?": "Kateri »{n}«?",
  "Quel a été ton premier travail, et combien gagnais-tu ?": "Katera je bila tvoja prva služba in koliko si zaslužil/zaslužila?",
  "Quel âge aurait Jean Dupont aujourd’hui ?": "Koliko let bi imel Jean Dupont danes?",
  "Quel âge avait Jean Dupont à son mariage ?": "Koliko let je imel Jean Dupont ob poroki?",
@@ -49078,7 +49120,7 @@
  "rien ne bouge jamais": "nič se nikoli ne premika",
  "rien ne change": "nič se ne spremeni",
  "Rien ne change": "Nič se ne spremeni",
- "rien ne change : « né(e) », sauf « Vivante », « Décédée » sur la fiche": "nič se ne spremeni: « né(e) », razen « Vivante », « Décédée » na zapisu",
+ "rien ne change : « né(e) », sauf « Vivante », « Décédée » sur la fiche": "nič se ne spremeni: »né(e)«, razen »Vivante«, »Décédée« na zapisu",
  "rien ne change dans la base": "v bazi se nič ne spremeni",
  "Rien ne correspond": "Nič se ne ujema",
  "Rien ne correspond : change les filtres.": "Nič se ne ujema: spremeni filtre.",
@@ -50633,7 +50675,12 @@
  "Sommeil": "Spanje",
  "Sommes et mesures anciennes soulignées : en euros d’aujourd’hui et en mètres au survol (conseillé)": "Podčrtani stari zneski in mere: v današnjih evrih in metrih ob premiku miške (priporočeno)",
  "sommets, voies, cotations, cordées, premières": "vrhovi, smeri, ocene težavnosti, naveze, prvenstveni vzponi",
- "son": "zvok",
+ "son": {
+  "one": "zvok",
+  "two": "zvoka",
+  "few": "zvoki",
+  "other": "zvokov"
+ },
  "Son": "Zvok",
  "son : {s}": "zven: {s}",
  "Son (nouveau projet)": "Zvok (nov projekt)",
@@ -51578,7 +51625,7 @@
  "Sur les aires (un ancêtre parti au loin reste hors de l’aire)": "Na prostore (prednik, ki je odšel daleč, ostane zunaj)",
  "sur les calamités agricoles": "o naravnih nesrečah v kmetijstvu",
  "Sur les colonnes": "Na stolpcih",
- "Sur les fiches d’hommes et de femmes, les mots s’accordent tout seuls : « né le » ou « née le », « décédé » ou « décédée ». Choisis ici comment les écrire pour les autres fiches. Chaque choix est gardé tout de suite.": "Na zapisih moških in žensk se besede ujemajo same (v francoščini: « né le » ali « née le », « décédé » ali « décédée »). Tukaj izberi, kako jih pisati za druge zapise. Vsaka izbira se shrani takoj.",
+ "Sur les fiches d’hommes et de femmes, les mots s’accordent tout seuls : « né le » ou « née le », « décédé » ou « décédée ». Choisis ici comment les écrire pour les autres fiches. Chaque choix est gardé tout de suite.": "Na zapisih moških in žensk se besede ujemajo same (v francoščini: »né le« ali »née le«, »décédé« ali »décédée«). Tukaj izberi, kako jih pisati za druge zapise. Vsaka izbira se shrani takoj.",
  "Sur les parts": "Na izsekih",
  "Sur les routes": "Na cestah",
  "Sur les traces de : {list}": "Po sledeh: {list}",
@@ -55224,7 +55271,7 @@
  "Une toile libre, comme un grand tableau de liège : on y pose des notes, des formes, des flèches, des dessins, des photos, des sons, des PDF, des fiches, des écrans de l’app… Chaque tableau peut être libre ou rangé dans une enquête, une battue ou un projet de l’Atelier.": "Prosto platno, kot velika plutovinasta tabla: nanjo postaviš opombe, oblike, puščice, risbe, fotografije, zvoke, PDF-je, zapise, zaslone aplikacije… Vsaka tabla je lahko prosta ali shranjena v preiskavi, sistematičnem iskanju ali projektu Delavnice.",
  "Une toile libre.": "Prosto platno.",
  "Une toilette rapide de temps en temps : l’hygiène baisse moins vite (et un peu d’eau de pluie).": "Hitro umivanje od časa do časa: higiena pada počasneje (in malo deževnice).",
- "une tournure neutre quand il y en a une (« Naissance le … », « Décès »), sinon « né(e) »": "nevtralna besedna zveza, ko obstaja (« Naissance le … », « Décès »), sicer « né(e) »",
+ "une tournure neutre quand il y en a une (« Naissance le … », « Décès »), sinon « né(e) »": "nevtralna besedna zveza, ko obstaja (»Naissance le …«, »Décès«), sicer »né(e)«",
  "Une transformation": "Predelava",
  "Une troupe": "Skupina",
  "Une unité": "Enota",

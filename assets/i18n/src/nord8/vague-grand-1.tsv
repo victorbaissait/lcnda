@@ -12,7 +12,7 @@ Signature — {t} ¦ İmza — {t}
 L’export Word n’est pas chargé. ¦ Word dışa aktarımı yüklenmedi.
 Éclaircir / restaurer l’image ¦ Görüntüyü aydınlat / onar
 le texte mis en page, à ouvrir dans Word ou LibreOffice (.docx) ¦ düzenlenmiş metin, Word veya LibreOffice’te açmak için (.docx)
-Ouvrir cette signature dans « Signatures et sceaux » : le papier s’efface, l’encre devient un tracé net ¦ Bu imzayı « İmzalar ve mühürler »de aç: kâğıt silinir, mürekkep net bir çizgi olur
+Ouvrir cette signature dans « Signatures et sceaux » : le papier s’efface, l’encre devient un tracé net ¦ Bu imzayı “İmzalar ve mühürler”de aç: kâğıt silinir, mürekkep net bir çizgi olur
 Détourer la signature ¦ İmzayı dekupe et
 + {n} autres : zoome pour les voir. ¦ + {n} tane daha: görmek için yakınlaştır.
 1 case repérée ¦ 1 kutu işaretli
@@ -37,7 +37,7 @@ Chargement du graphique… ¦ Grafik yükleniyor…
 Choisis d’abord la personne de départ (Sosa 1). ¦ Önce başlangıç kişisini seç (Sosa 1).
 Colorer les cases : une étiquette, une branche, ou les fiches sans source ¦ Kutuları renklendir: bir etiket, bir kol ya da kaynaksız kartlar
 Dans cette zone ¦ Bu alanda
-Dans la fenêtre d’impression, choisis « Enregistrer en PDF ». ¦ Yazdırma penceresinde « PDF olarak kaydet »i seç.
+Dans la fenêtre d’impression, choisis « Enregistrer en PDF ». ¦ Yazdırma penceresinde “PDF olarak kaydet”i seç.
 De {a} à {b} ¦ {a} ile {b} arası
 Depuis {a} ¦ {a} itibarıyla
 Famille de {nm} ¦ {nm} ailesi
@@ -46,7 +46,7 @@ GRAPHIQUES ¦ GRAFİKLER
 Grand arbre à assembler ¦ Birleştirilecek büyük ağaç
 Génération {g} : {n}{y} ¦ Kuşak {g}: {n}{y}
 Image impossible avec ce fond de carte : choisis PDF. ¦ Bu harita zemininde görüntü olmaz: PDF seç.
-Imprime à 100 % (sans « ajuster à la page »). ¦ %100 ölçekte yazdır (« sayfaya sığdır » olmadan).
+Imprime à 100 % (sans « ajuster à la page »). ¦ %100 ölçekte yazdır (“sayfaya sığdır” olmadan).
 Imprimer ce graphique (⌘P) ¦ Bu grafiği yazdır (⌘P)
 Imprimer la carte affichée (⌘P) ¦ Görüntülenen haritayı yazdır (⌘P)
 Imprimer l’arbre en grand, sur plusieurs feuilles A4 ou A3 à assembler ¦ Ağacı büyük boyutta, birleştirilecek birkaç A4 veya A3 sayfaya yazdır
@@ -100,7 +100,7 @@ ses ascendants ¦ ataları
 {what} de {nm} (créer la fiche ou relier une fiche) ¦ {nm} kişisinin {what} (kartı oluştur ya da bir kart bağla)
 {x} se pose ici ¦ {x} buraya konur
 © contributeurs OpenStreetMap ¦ © OpenStreetMap katkıda bulunanları
-« {x} » n’a pas encore de position sur la carte. ¦ « {x} » henüz haritada bir konuma sahip değil.
+« {x} » n’a pas encore de position sur la carte. ¦ “{x}” henüz haritada bir konuma sahip değil.
 Âge {a} – {b} ¦ Yaş {a} – {b}
 Étiquette : {x} ¦ Etiket: {x}
 à gauche : {x} ¦ solda: {x}
@@ -125,12 +125,12 @@ Partir de ¦ Başlangıç
 Barres de vie ¦ Yaşam çubukları
 Âge à chaque événement ¦ Her olaydaki yaş
 Anomalies en rouge ¦ Tutarsızlıklar kırmızıyla
-Aucune vue pour l’instant : règle la frise, puis « 💾 Enregistrer la vue ». ¦ Henüz görünüm yok: zaman çizelgesini ayarla, sonra « 💾 Görünümü kaydet ».
+Aucune vue pour l’instant : règle la frise, puis « 💾 Enregistrer la vue ». ¦ Henüz görünüm yok: zaman çizelgesini ayarla, sonra “💾 Görünümü kaydet”.
 Le monde autour… ¦ Etraftaki dünya…
 Chercher dans la frise… (nom, lieu, année) ¦ Zaman çizelgesinde ara… (ad, yer, yıl)
 Chronologie de {x} ¦ {x} kronolojisi
-Vue « {name} » affichée. ¦ « {name} » görünümü gösterildi.
-Vue « {name} » supprimée ¦ « {name} » görünümü silindi
+Vue « {name} » affichée. ¦ “{name}” görünümü gösterildi.
+Vue « {name} » supprimée ¦ “{name}” görünümü silindi
 Partir de cette personne ¦ Bu kişiden başla
 Comparer avec la personne de départ ¦ Başlangıç kişisiyle karşılaştır
 Copier la ligne ¦ Satırı kopyala
@@ -159,7 +159,7 @@ tableur ¦ tablo
 🎖 Militaire ¦ 🎖 Askerlik
 🏠 Recensements ¦ 🏠 Nüfus sayımları
 📌 Autres ¦ 📌 Diğer
-Aucune vue pour l’instant : choisis les fiches, puis « 💾 Enregistrer la vue ». ¦ Henüz görünüm yok: kartları seç, sonra « 💾 Görünümü kaydet ».
+Aucune vue pour l’instant : choisis les fiches, puis « 💾 Enregistrer la vue ». ¦ Henüz görünüm yok: kartları seç, sonra “💾 Görünümü kaydet”.
 Choisir {x} ¦ {x} seç
 Inverser A et B ¦ A ile B’yi yer değiştir
 L’acte transcrit ¦ Transkripsiyonu yapılan kayıt
@@ -197,7 +197,7 @@ Fiche gardée : ¦ Tutulan kart:
 Rien à choisir : les deux fiches ne se contredisent pas. ¦ Seçilecek bir şey yok: iki kart çelişmiyor.
 {n} événement(s) présent(s) sur une seule fiche : gardé(s) tel(s) quel(s). ¦ Yalnızca bir kartta bulunan {n} olay: olduğu gibi tutuldu.
 Fusionner les deux fiches ? ¦ İki kart birleştirilsin mi?
-« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis elle disparaît. Une fusion ne peut pas être annulée. ¦ « {b} », « {a} » içine birleştirilecek: onunla ilgili her şey « {a} »ya geçer, sonra o kaybolur. Birleştirme geri alınamaz.
+« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis elle disparaît. Une fusion ne peut pas être annulée. ¦ “{b}”, “{a}” içine birleştirilecek: onunla ilgili her şey “{a}”ya geçer, sonra o kaybolur. Birleştirme geri alınamaz.
 🔀 Fusionner ¦ 🔀 Birleştir
 Fusion faite, mais une valeur n’a pas pu être reprise : {err} ¦ Birleştirme yapıldı, ancak bir değer aktarılamadı: {err}
 Fiches fusionnées : {n} événement(s) en double retiré(s) ¦ Kartlar birleştirildi: {n} yinelenen olay kaldırıldı
@@ -248,17 +248,17 @@ Copier vers… ¦ Şuraya kopyala…
 Croissance ¦ Büyüme
 Croissance de la base mois par mois ¦ Veritabanının aydan aya büyümesi
 Croissance indisponible. ¦ Büyüme kullanılamıyor.
-Dans la fenêtre, « ⤓ PDF » ¦ Pencerede « ⤓ PDF »
+Dans la fenêtre, « ⤓ PDF » ¦ Pencerede “⤓ PDF”
 Date butoir ¦ Son tarih
 De cujus (ses ancêtres et descendants) ¦ De cujus (ataları ve torunları)
-Des objectifs au long cours (« 8 générations complètes d’ici décembre », « 100 actes transcrits ») avec une barre de progression calculée sur la base et une date butoir. ¦ Uzun vadeli hedefler (« aralığa kadar 8 tam kuşak », « 100 transkripsiyonu yapılmış kayıt »), veritabanından hesaplanan bir ilerleme çubuğu ve bir son tarihle.
+Des objectifs au long cours (« 8 générations complètes d’ici décembre », « 100 actes transcrits ») avec une barre de progression calculée sur la base et une date butoir. ¦ Uzun vadeli hedefler (“aralığa kadar 8 tam kuşak”, “100 transkripsiyonu yapılmış kayıt”), veritabanından hesaplanan bir ilerleme çubuğu ve bir son tarihle.
 Des questions sur un ancêtre envoyées en un fichier à un proche ; ses réponses reviennent dans les fiches. ¦ Bir ata hakkındaki sorular tek bir dosyayla bir yakına gönderilir; yanıtları kartlara geri döner.
 Dossier (enquête) ¦ Dosya (inceleme)
 Démarre le chronomètre quand tu te mets à chercher : le temps passé est rangé par jour et par sujet. ¦ Aramaya başladığında kronometreyi başlat: geçen süre güne ve konuya göre kaydedilir.
 En plein écran : le portrait, chaque étape avec sa date et son lieu, les photos, la carte. Espace = pause, flèches = avant / après, Échap = fin. ¦ Tam ekranda: portre, tarih ve yeriyle her adım, fotoğraflar, harita. Boşluk = duraklat, oklar = ileri / geri, Esc = son.
 Entretien supprimé (le son reste dans les médias). ¦ Görüşme silindi (ses medyada kalır).
 Essaie le lendemain, ou complète les dates exactes des actes. ¦ Ertesi günü dene ya da kayıtların kesin tarihlerini tamamla.
-Essaie un autre mot : « lettre », « carte », « jeu »… ¦ Başka bir kelime dene: « mektup », « harita », « oyun »…
+Essaie un autre mot : « lettre », « carte », « jeu »… ¦ Başka bir kelime dene: “mektup”, “harita”, “oyun”…
 Et toi, que sais-tu encore de {name} ? ¦ Peki sen, {name} hakkında daha ne biliyorsun?
 Ex. : 8 générations complètes d’ici décembre, 100 actes transcrits. ¦ Örn.: aralığa kadar 8 tam kuşak, 100 transkripsiyonu yapılmış kayıt.
 Exporter ce widget (PDF) ¦ Bu widget’ı dışa aktar (PDF)
@@ -288,8 +288,8 @@ PDF (bilan imprimable) ¦ PDF (yazdırılabilir özet)
 Page enregistrée. ¦ Sayfa kaydedildi.
 Page filtrée : {what}. ¦ Filtrelenmiş sayfa: {what}.
 Page web (.html) ¦ Web sayfası (.html)
-Page « {name} » supprimée, avec {widgets}. ¦ « {name} » sayfası {widgets} ile birlikte silindi.
-Page « {name} » supprimée. ¦ « {name} » sayfası silindi.
+Page « {name} » supprimée, avec {widgets}. ¦ “{name}” sayfası {widgets} ile birlikte silindi.
+Page « {name} » supprimée. ¦ “{name}” sayfası silindi.
 Pas assez d’éléments pour un diaporama. ¦ Slayt gösterisi için yeterli öğe yok.
 Pas encore de mariage noté pour ce couple. ¦ Bu çift için henüz kayıtlı evlilik yok.
 Passeport supprimé. ¦ Pasaport silindi.
@@ -322,9 +322,9 @@ Une personne, et le diaporama est prêt : son portrait, chaque étape avec sa da
 Une seule chose concrète à faire, remplie dans le widget : la date de mariage d’un couple, la naissance d’un ancêtre… puis ✓. ¦ Yapılacak tek somut şey, widget’ta doldurulur: bir çiftin evlilik tarihi, bir atanın doğumu… sonra ✓.
 Une vie en diaporama ¦ Slayt gösterisinde bir hayat
 Widget ¦ Widget
-Widget copié vers « {name} ». ¦ Widget « {name} » içine kopyalandı.
+Widget copié vers « {name} ». ¦ Widget “{name}” içine kopyalandı.
 Widget dupliqué. ¦ Widget çoğaltıldı.
-Widget « {name} » supprimé. ¦ « {name} » widget’ı silindi.
+Widget « {name} » supprimé. ¦ “{name}” widget’ı silindi.
 actes transcrits ¦ transkripsiyonu yapılmış kayıt
 ajoutés sur {n} mois ¦ {n} ayda eklendi
 ancêtres Sosa ¦ Sosa ataları
@@ -351,31 +351,31 @@ trésor ¦ hazine
 {who} est né ¦ {who} doğdu
 {who} est née ¦ {who} doğdu
 {who} se sont mariés ¦ {who} evlendi
-« {title} » caché (⚙️ Réglages pour le remontrer). ¦ « {title} » gizlendi (yeniden göstermek için ⚙️ Ayarlar).
-« {title} » retiré des favoris. ¦ « {title} » favorilerden çıkarıldı.
-« {title} » supprimé. ¦ « {title} » silindi.
+« {title} » caché (⚙️ Réglages pour le remontrer). ¦ “{title}” gizlendi (yeniden göstermek için ⚙️ Ayarlar).
+« {title} » retiré des favoris. ¦ “{title}” favorilerden çıkarıldı.
+« {title} » supprimé. ¦ “{title}” silindi.
 À ouvrir ou envoyer tel quel ¦ Olduğu gibi açmak ya da göndermek için
 Écris la date (même approximative). ¦ Tarihi yaz (yaklaşık olsa bile).
 Écris le nom du proche. ¦ Yakının adını yaz.
 à {n} ans ¦ {n} yaşında
 ‹ Veille ¦ ‹ Önceki gün
 ↕ Réordonner les widgets ¦ ↕ Widget’ları yeniden sırala
-⏱ C’est parti : « {s} ». ¦ ⏱ Başladı: « {s} ».
+⏱ C’est parti : « {s} ». ¦ ⏱ Başladı: “{s}”.
 ⏱ Temps de recherche ¦ ⏱ Araştırma süresi
-⏱ {t} rangées dans « {s} ». ¦ ⏱ {t}, « {s} » içine kaydedildi.
+⏱ {t} rangées dans « {s} ». ¦ ⏱ {t}, “{s}” içine kaydedildi.
 ▶ Démarrer ¦ ▶ Başlat
 ✉ Envoyé ¦ ✉ Gönderildi
 ✓ Mariage ajouté. ¦ ✓ Evlilik eklendi.
 ✓ Naissance ajoutée. ¦ ✓ Doğum eklendi.
 ✕ Tout montrer ¦ ✕ Tümünü göster
 ⭐ Favoris ¦ ⭐ Favoriler
-⭐ « {title} » dans les favoris. ¦ ⭐ « {title} » favorilerde.
+⭐ « {title} » dans les favoris. ¦ ⭐ “{title}” favorilerde.
 ＋ Ajouter un widget ¦ ＋ Widget ekle
 ＋ Objectif ¦ ＋ Hedef
 🎞 Lancer le diaporama ¦ 🎞 Slayt gösterisini başlat
 🎯 Mes objectifs ¦ 🎯 Hedeflerim
 📈 Croissance de la base ¦ 📈 Veritabanının büyümesi
-📌 « {block} » de {name} mis dans le tableau de bord, page « {page} ». ¦ 📌 {name} kişisinin « {block} » öğesi gösterge paneline kondu, « {page} » sayfası.
+📌 « {block} » de {name} mis dans le tableau de bord, page « {page} ». ¦ 📌 {name} kişisinin “{block}” öğesi gösterge paneline kondu, “{page}” sayfası.
 📚 Atelier ¦ 📚 Atölye
 📮 Préparer et télécharger ¦ 📮 Hazırla ve indir
 🔎 Filtrer cette page ¦ 🔎 Bu sayfayı filtrele
@@ -395,7 +395,7 @@ Aucun groupe. ¦ Grup yok.
 Aucun test. ¦ Test yok.
 Aucune piste dans cette enquête. ¦ Bu incelemede ipucu yok.
 Aucune piste. ¦ İpucu yok.
-Battue « {title} » supprimée ¦ « {title} » taraması silindi
+Battue « {title} » supprimée ¦ “{title}” taraması silindi
 CONCLUSION ¦ SONUÇ
 Ce que l’enquête a établi ¦ İncelemenin ortaya koyduğu
 Ce qui est reconstitué ¦ Yeniden oluşturulan
@@ -419,7 +419,7 @@ Conclusion ajoutée sur la fiche de {name} ¦ Sonuç {name} kartına eklendi
 Conclusion enregistrée ¦ Sonuç kaydedildi
 Contrat de mariage chez le notaire ¦ Noterde evlilik sözleşmesi
 Correspondance supprimée ¦ Eşleşme silindi
-Correspondance « {name} » supprimée ¦ « {name} » eşleşmesi silindi
+Correspondance « {name} » supprimée ¦ “{name}” eşleşmesi silindi
 Correspondances ADN ¦ DNA eşleşmeleri
 Correspondances introuvables. ¦ Eşleşmeler bulunamadı.
 Correspondances montrées ¦ Gösterilen eşleşmeler
@@ -435,10 +435,10 @@ Depuis un modèle… ¦ Bir şablondan…
 Donne au moins la cote ou le fonds parcouru. ¦ En azından taranan katalog numarasını veya fonu belirt.
 Donner à : {gp} ¦ Şuna ver: {gp}
 Dossier de recherche sur ¦ Şununla ilgili araştırma dosyası:
-Dossier « {name} » supprimé ¦ « {name} » dosyası silindi
+Dossier « {name} » supprimé ¦ “{name}” dosyası silindi
 Dupliquer l’enquête ¦ İncelemeyi çoğalt
 Déjà parcouru : ¦ Zaten taranan:
-D’après l’enquête « {title} ». ¦ « {title} » incelemesine göre.
+D’après l’enquête « {title} ». ¦ “{title}” incelemesine göre.
 ENQUÊTE ¦ İNCELEME
 En cours : a répondu ¦ Sürüyor: yanıtladı
 En cours : arbre échangé ¦ Sürüyor: ağaç paylaşıldı
@@ -448,8 +448,8 @@ Enquête dupliquée ¦ İnceleme çoğaltıldı
 Enquête supprimée ¦ İnceleme silindi
 Enquête sur {name} ¦ {name} hakkında inceleme
 Enquête vide ¦ Boş inceleme
-Enquête « {title} » créée ¦ « {title} » incelemesi oluşturuldu
-Enquête « {title} » supprimée ¦ « {title} » incelemesi silindi
+Enquête « {title} » créée ¦ “{title}” incelemesi oluşturuldu
+Enquête « {title} » supprimée ¦ “{title}” incelemesi silindi
 Enregistrer la conclusion ¦ Sonucu kaydet
 Ex. AD de la Corrèze, registres paroissiaux de Naves ¦ Örn. AD de la Corrèze, Naves kilise kayıtları
 Ex. Jean DURAND est le fils de Pierre DURAND et de Marie LACOMBE. ¦ Örn. Jean DURAND, Pierre DURAND ile Marie LACOMBE’un oğludur.
@@ -460,7 +460,7 @@ Fonds ou archives ¦ Fon veya arşiv
 Force de l’endogamie ¦ Akraba evliliğinin gücü
 Frères et sœurs testés ¦ Test edilmiş kardeşler
 Glisse une piste ici ¦ Bir ipucunu buraya sürükle
-Groupe « {name} » supprimé ¦ « {name} » grubu silindi
+Groupe « {name} » supprimé ¦ “{name}” grubu silindi
 Il en faut au moins trois pour un phasage fiable. ¦ Güvenilir bir fazlama için en az üç gerekir.
 Impasse ¦ Çıkmaz
 Imprimer le rapport ¦ Raporu yazdır
@@ -475,8 +475,8 @@ L’enquête de ce dossier n’existe plus. ¦ Bu dosyanın incelemesi artık yo
 L’enquête de cette recherche n’existe plus. ¦ Bu aramanın incelemesi artık yok.
 L’enquête est terminée. Mettre la conclusion sur la fiche de {name} ? ¦ İnceleme tamamlandı. Sonuç {name} kartına konsun mu?
 Mes données ¦ Verilerim
-Mettre dans « {col} » ¦ « {col} » içine koy
-Mettre l’enquête dans « Terminées » ¦ İncelemeyi « Tamamlananlar »a koy
+Mettre dans « {col} » ¦ “{col}” içine koy
+Mettre l’enquête dans « Terminées » ¦ İncelemeyi “Tamamlananlar”a koy
 Modifier la recherche sans résultat ¦ Sonuçsuz aramayı düzenle
 Morceau attribué ¦ Parça atandı
 Morceau changé ¦ Parça değiştirildi
@@ -500,9 +500,9 @@ Personne cherchée ¦ Aranan kişi
 Phasage ¦ Fazlama
 Phasage introuvable. ¦ Fazlama bulunamadı.
 Phasage visuel ¦ Görsel fazlama
-Phasage « {name} » supprimé ¦ « {name} » fazlaması silindi
-Piste « {title} » : {col} ¦ « {title} » ipucu: {col}
-Plus de relance pour « {name} » ¦ « {name} » için artık hatırlatma yok
+Phasage « {name} » supprimé ¦ “{name}” fazlaması silindi
+Piste « {title} » : {col} ¦ “{title}” ipucu: {col}
+Plus de relance pour « {name} » ¦ “{name}” için artık hatırlatma yok
 Point de recombinaison ajouté ¦ Rekombinasyon noktası eklendi
 Presse locale et courriers de la famille restée au pays ¦ Yerel basın ve memlekette kalan aileden mektuplar
 Quand et par où {name} est-il parti, et où s’est-il installé ? ¦ {name} ne zaman ve nereden ayrıldı, nereye yerleşti?
@@ -522,14 +522,14 @@ Recherches sans résultat ¦ Sonuçsuz aramalar
 Registres des consulats ¦ Konsolosluk kayıtları
 Registres parcourus ¦ Taranan kayıtlar
 Regrouper et placer ¦ Grupla ve yerleştir
-Relance de « {name} » le {d} ¦ « {name} » için hatırlatma {d}
+Relance de « {name} » le {d} ¦ “{name}” için hatırlatma {d}
 Relancer dans {n} jours ¦ {n} gün sonra hatırlat
 Relancer {name} (ADN) ¦ {name} kişisine hatırlat (DNA)
 Remettre le temps à zéro ¦ Süreyi sıfırla
 Retirer ce morceau ¦ Bu parçayı kaldır
 Retrouver un soldat ¦ Bir askeri bul
 Rien de prérempli ¦ Önceden doldurulmuş bir şey yok
-Rien à relancer : sur une correspondance « Contactée », « 🔔 Relancer dans 30 jours ». ¦ Hatırlatılacak bir şey yok: « İletişime geçildi » eşleşmesinde « 🔔 30 gün sonra hatırlat ».
+Rien à relancer : sur une correspondance « Contactée », « 🔔 Relancer dans 30 jours ». ¦ Hatırlatılacak bir şey yok: “İletişime geçildi” eşleşmesinde “🔔 30 gün sonra hatırlat”.
 Rubriques de l’ADN ¦ DNA bölümleri
 Segment supprimé ¦ Segment silindi
 Sources retenues ¦ Seçilen kaynaklar
@@ -537,10 +537,10 @@ Sépultures de guerre et nécropoles ¦ Savaş mezarları ve mezarlıklar
 Tables décennales autour de la naissance ¦ Doğum çevresindeki on yıllık dizinler
 Temps remis à zéro ¦ Süre sıfırlandı
 Terminé : placé dans l’arbre ✓ ¦ Tamamlandı: ağaca yerleştirildi ✓
-Test « {name} » supprimé ¦ « {name} » testi silindi
+Test « {name} » supprimé ¦ “{name}” testi silindi
 Tests entièrement endogames ¦ Tamamen akraba evliliğine dayalı testler
 Trouver les parents de… ¦ Ebeveynlerini bul…
-Un point de recombinaison à la position « De » ¦ « Başlangıç » konumunda bir rekombinasyon noktası
+Un point de recombinaison à la position « De » ¦ “Başlangıç” konumunda bir rekombinasyon noktası
 Une question à résoudre : ses pistes, ses pièces, sa conclusion. ¦ Çözülecek bir soru: ipuçları, belgeleri, sonucu.
 Voir ses correspondances ¦ Eşleşmelerini gör
 années non notées ¦ not edilmemiş yıllar
@@ -551,7 +551,7 @@ paire notée ¦ not edilen çift
 paires notées ¦ not edilen çiftler
 partagé : {a}–{b} Mb, {cm} cM ¦ paylaşılan: {a}–{b} Mb, {cm} cM
 un fichier .html à envoyer ¦ gönderilecek bir .html dosyası
-{cote} ({years}) le {d}, enquête « {title} » ¦ {cote} ({years}) {d}, « {title} » incelemesi
+{cote} ({years}) le {d}, enquête « {title} » ¦ {cote} ({years}) {d}, “{title}” incelemesi
 {m} min ¦ {m} dk
 {n} ajoutées ¦ {n} eklendi
 {n} commencées ¦ {n} başlatıldı
@@ -562,11 +562,11 @@ un fichier .html à envoyer ¦ gönderilecek bir .html dosyası
 {n}/{all} ({pct} %) ¦ {n}/{all} (%{pct})
 {n}/{all} registres parcourus ¦ {n}/{all} kayıt tarandı
 {raw} cM comptés comme {cm} cM ¦ {raw} cM, {cm} cM olarak sayıldı
-« Enregistrer en PDF » dans la fenêtre d’impression ¦ Yazdırma penceresinde « PDF olarak kaydet »
-« Trouver les parents de… », « Retrouver un soldat », « Émigré » : questions et pistes préparées ¦ « Ebeveynlerini bul… », « Bir askeri bul », « Göçmen »: hazırlanmış sorular ve ipuçları
-« {a} » et « {b} » ne se correspondent plus ¦ « {a} » ve « {b} » artık eşleşmiyor
-« {a} » et « {b} » se correspondent ¦ « {a} » ve « {b} » eşleşiyor
-« {name} » a répondu ¦ « {name} » yanıtladı
+« Enregistrer en PDF » dans la fenêtre d’impression ¦ Yazdırma penceresinde “PDF olarak kaydet”
+« Trouver les parents de… », « Retrouver un soldat », « Émigré » : questions et pistes préparées ¦ “Ebeveynlerini bul…”, “Bir askeri bul”, “Göçmen”: hazırlanmış sorular ve ipuçları
+« {a} » et « {b} » ne se correspondent plus ¦ “{a}” ve “{b}” artık eşleşmiyor
+« {a} » et « {b} » se correspondent ¦ “{a}” ve “{b}” eşleşiyor
+« {name} » a répondu ¦ “{name}” yanıtladı
 À explorer → En cours → Explorée → Impasse : glisse les pistes d’une colonne à l’autre ¦ Araştırılacak → Sürüyor → Araştırıldı → Çıkmaz: ipuçlarını bir sütundan diğerine sürükle
 À faire : contacter ¦ Yapılacak: iletişime geç
 Écris la conclusion. ¦ Sonucu yaz.
@@ -593,7 +593,7 @@ un fichier .html à envoyer ¦ gönderilecek bir .html dosyası
 📈 Endogamie ¦ 📈 Akraba evliliği
 📊 Tableur ¦ 📊 Tablo
 🔔 Relancer le ¦ 🔔 Şu tarihte hatırlat
-🔔 « Relancer dans… » propose ¦ 🔔 « Şu kadar sonra hatırlat… » önerir
+🔔 « Relancer dans… » propose ¦ 🔔 “Şu kadar sonra hatırlat…” önerir
 🔔 À relancer ¦ 🔔 Hatırlatılacak
 🗂 Ranger en groupes… ¦ 🗂 Gruplara ayır…
 🗑 Supprimer ce phasage ¦ 🗑 Bu fazlamayı sil
@@ -618,12 +618,12 @@ Journal des marches et opérations (JMO) de son régiment ¦ Alayının yürüy�
 Listes de passagers (port de départ, port d’arrivée) ¦ Yolcu listeleri (kalkış limanı, varış limanı)
 Légère (quelques mariages entre cousins) ¦ Hafif (kuzenler arasında birkaç evlilik)
 Moyenne (village ou vallée assez fermés) ¦ Orta (oldukça kapalı köy veya vadi)
-Nom du phasage (ex. « Fratrie DURAND ») ¦ Fazlamanın adı (örn. « DURAND kardeşleri »)
+Nom du phasage (ex. « Fratrie DURAND ») ¦ Fazlamanın adı (örn. “DURAND kardeşleri”)
 Passeports et registres de départ (archives départementales, série M) ¦ Pasaportlar ve ayrılış kayıtları (il arşivleri, M serisi)
 Phasage visuel (frères et sœurs) ¦ Görsel fazlama (kardeşler)
 Reconstitué (tous) ¦ Yeniden oluşturulan (tümü)
 cM corrigés (endogamie) ¦ Düzeltilmiş cM (akraba evliliği)
-la page affichée (« Enregistrer en PDF ») ¦ görüntülenen sayfa (« PDF olarak kaydet »)
+la page affichée (« Enregistrer en PDF ») ¦ görüntülenen sayfa (“PDF olarak kaydet”)
 pat. ¦ baba t.
 mat. ¦ anne t.
 à (Mb) ¦ bitiş (Mb)
@@ -633,9 +633,9 @@ prioritaire ¦ öncelikli
 Code ¦ Kod
 Fiche de {name} ¦ {name} kartı
 tout l’ADN (JSON) ¦ tüm DNA (JSON)
-Aucune paire « Nom A ; Nom B ». ¦ « Ad A ; Ad B » çifti yok.
-Une paire par ligne : « Nom A ; Nom B » (ou une tabulation, une virgule). Les noms tels que sur le site du test. ¦ Her satıra bir çift: « Ad A ; Ad B » (veya bir sekme, bir virgül). Adlar test sitesindeki gibi.
-Qui correspond avec qui : la base des regroupements (Leeds, grappes). Une case pleine, A et B se correspondent. Clique une case pour l’ajouter ou la retirer ; ou colle la liste « en commun » donnée par la société. ¦ Kim kiminle eşleşiyor: gruplamaların temeli (Leeds, kümeler). Dolu kutu, A ile B eşleşiyor. Eklemek veya kaldırmak için bir kutuya tıkla; ya da şirketin verdiği « ortak » listeyi yapıştır.
+Aucune paire « Nom A ; Nom B ». ¦ “Ad A ; Ad B” çifti yok.
+Une paire par ligne : « Nom A ; Nom B » (ou une tabulation, une virgule). Les noms tels que sur le site du test. ¦ Her satıra bir çift: “Ad A ; Ad B” (veya bir sekme, bir virgül). Adlar test sitesindeki gibi.
+Qui correspond avec qui : la base des regroupements (Leeds, grappes). Une case pleine, A et B se correspondent. Clique une case pour l’ajouter ou la retirer ; ou colle la liste « en commun » donnée par la société. ¦ Kim kiminle eşleşiyor: gruplamaların temeli (Leeds, kümeler). Dolu kutu, A ile B eşleşiyor. Eklemek veya kaldırmak için bir kutuya tıkla; ya da şirketin verdiği “ortak” listeyi yapıştır.
 rubriques ¦ bölüm
 ＋ Correspondances ¦ ＋ Eşleşmeler
 ligne cochée ¦ işaretli satır
@@ -653,25 +653,25 @@ ex. À vérifier aux archives ¦ örn. Arşivde kontrol edilecek
 Étiquette posée sur {n} ¦ {n} öğeye etiket kondu
 ({n} verrouillées laissées de côté) ¦ (kilitli {n} öğe dışarıda bırakıldı)
 Ajouter à Mes listes ¦ Listelerime ekle
-Ajouter les fiches cochées à une de « Mes listes » ¦ İşaretli kartları « Listelerim »den birine ekle
-Aucune de « Mes listes » ne contient des personnes : crée-en une dans Listes → Mes listes. ¦ « Listelerim »den hiçbiri kişi içermiyor: Listeler → Listelerim’de bir tane oluştur.
+Ajouter les fiches cochées à une de « Mes listes » ¦ İşaretli kartları “Listelerim”den birine ekle
+Aucune de « Mes listes » ne contient des personnes : crée-en une dans Listes → Mes listes. ¦ “Listelerim”den hiçbiri kişi içermiyor: Listeler → Listelerim’de bir tane oluştur.
 MES LISTES ¦ LİSTELERİM
 Ajouter {n} à une liste ¦ {n} öğeyi bir listeye ekle
-{n} ajoutées à « {list} » ¦ {n} öğe « {list} » listesine eklendi
+{n} ajoutées à « {list} » ¦ {n} öğe “{list}” listesine eklendi
 Plus rien ne pourra changer sur ces fiches tant qu’elles sont verrouillées ¦ Bu kartlar kilitliyken üzerlerinde hiçbir şey değiştirilemez
 Ces fiches pourront de nouveau être modifiées ¦ Bu kartlar yeniden düzenlenebilecek
 {n} verrouillées ¦ {n} kilitlendi
 {n} déverrouillées ¦ {n} kilidi açıldı
 Les lignes cochées dans un fichier CSV (tableur) ¦ İşaretli satırlar bir CSV dosyasında (tablo)
 {n} exportées. ¦ {n} dışa aktarıldı.
-Supprime les fiches cochées ; « ↶ Annuler » les remet ¦ İşaretli kartları siler; « ↶ Geri al » onları geri getirir
-Supprime les lignes cochées ; « ↶ Annuler » les remet ¦ İşaretli satırları siler; « ↶ Geri al » onları geri getirir
+Supprime les fiches cochées ; « ↶ Annuler » les remet ¦ İşaretli kartları siler; “↶ Geri al” onları geri getirir
+Supprime les lignes cochées ; « ↶ Annuler » les remet ¦ İşaretli satırları siler; “↶ Geri al” onları geri getirir
 {n} laissées de côté : {why} ¦ {n} öğe dışarıda bırakıldı: {why}
 {n} supprimées ¦ {n} silindi
 {n} supprimés ¦ {n} silindi
-Plus d’actions pour « {name} » ¦ « {name} » için daha fazla işlem
+Plus d’actions pour « {name} » ¦ “{name}” için daha fazla işlem
 Copie impossible : choisis le texte et copie-le à la main. ¦ Kopyalama olmuyor: metni seç ve elle kopyala.
-Toutes les sources de ta généalogie : où elles sont gardées, combien de fois elles sont citées, sur quelles fiches. Ouvre une source pour son modèle de citation, ses doublons et « Où est-elle citée ? ». ¦ Soy ağacının tüm kaynakları: nerede saklandıkları, kaç kez alıntılandıkları, hangi kartlarda. Alıntı şablonu, kopyaları ve « Nerede alıntılanıyor? » için bir kaynağı aç.
+Toutes les sources de ta généalogie : où elles sont gardées, combien de fois elles sont citées, sur quelles fiches. Ouvre une source pour son modèle de citation, ses doublons et « Où est-elle citée ? ». ¦ Soy ağacının tüm kaynakları: nerede saklandıkları, kaç kez alıntılandıkları, hangi kartlarda. Alıntı şablonu, kopyaları ve “Nerede alıntılanıyor?” için bir kaynağı aç.
 ＋ Nouvelle source ¦ ＋ Yeni kaynak
 Chercher une source… (titre, auteur, dépôt, cote) ¦ Kaynak ara… (başlık, yazar, arşiv, katalog no.)
 Doublons possibles ({n}) ¦ Olası kopyalar ({n})
@@ -684,7 +684,7 @@ Tous les dépôts ¦ Tüm arşivler
 Z → A ¦ Z → A
 Les moins citées ¦ En az alıntılananlar
 {n} sur {t} ¦ {t} içinden {n}
-Les sources s’ajoutent depuis une fiche (bloc Sources) ou ici avec « ＋ Nouvelle source ». ¦ Kaynaklar bir karttan (Kaynaklar bloğu) ya da buradan « ＋ Yeni kaynak » ile eklenir.
+Les sources s’ajoutent depuis une fiche (bloc Sources) ou ici avec « ＋ Nouvelle source ». ¦ Kaynaklar bir karttan (Kaynaklar bloğu) ya da buradan “＋ Yeni kaynak” ile eklenir.
 Aucune source ne correspond ¦ Eşleşen kaynak yok
 Citations ¦ Alıntılar
 Même titre ou même lien qu’une autre source ¦ Başka bir kaynakla aynı başlık veya aynı bağlantı
@@ -692,18 +692,18 @@ doublon ? ¦ kopya mı?
 source cochée ¦ işaretli kaynak
 sources cochées ¦ işaretli kaynak
 Garder une seule des sources cochées : les citations des autres passent dans celle-là ¦ İşaretli kaynaklardan yalnızca birini tut: diğerlerinin alıntıları ona geçer
-Supprime les sources cochées et leurs citations ; « ↶ Annuler » les remet ¦ İşaretli kaynakları ve alıntılarını siler; « ↶ Geri al » onları geri getirir
+Supprime les sources cochées et leurs citations ; « ↶ Annuler » les remet ¦ İşaretli kaynakları ve alıntılarını siler; “↶ Geri al” onları geri getirir
 FUSIONNER DES SOURCES ¦ KAYNAKLARI BİRLEŞTİR
 Garder une seule source ¦ Tek bir kaynak tut
 ⇄ Fusionner ¦ ⇄ Birleştir
-Les citations, étiquettes, médias et notes des autres passent dans la source gardée ; ses cases vides sont complétées. « ↶ Annuler » remet tout comme avant. ¦ Diğerlerinin alıntıları, etiketleri, medyası ve notları tutulan kaynağa geçer; boş alanları doldurulur. « ↶ Geri al » her şeyi eski haline getirir.
+Les citations, étiquettes, médias et notes des autres passent dans la source gardée ; ses cases vides sont complétées. « ↶ Annuler » remet tout comme avant. ¦ Diğerlerinin alıntıları, etiketleri, medyası ve notları tutulan kaynağa geçer; boş alanları doldurulur. “↶ Geri al” her şeyi eski haline getirir.
 {n} fusionnées dans une seule ¦ {n} kaynak tek bir kaynakta birleştirildi
 Fusionner avec ses doublons ¦ Kopyalarıyla birleştir
 {n} sources se ressemblent ¦ {n} kaynak birbirine benziyor
 Copier la citation ¦ Alıntıyı kopyala
 Le style classique, à la française ¦ Klasik Fransız tarzı
 Exporter (RIS, BibTeX) ¦ Dışa aktar (RIS, BibTeX)
-« ↶ Annuler » la remet ¦ « ↶ Geri al » onu geri getirir
+« ↶ Annuler » la remet ¦ “↶ Geri al” onu geri getirir
 Entrée de la liste des sources ¦ Kaynak listesi girdisi
 Première note ¦ İlk not
 Note suivante ¦ Sonraki not
@@ -759,7 +759,7 @@ Voir plus ¦ Daha fazla gör
 note cochée ¦ işaretli not
 notes cochées ¦ işaretli not
 notes ¦ not
-« ↶ Annuler » les remet ¦ « ↶ Geri al » onları geri getirir
+« ↶ Annuler » les remet ¦ “↶ Geri al” onları geri getirir
 NOTE ¦ NOT
 SOURCES ¦ KAYNAKLAR
 Nouvelle source ¦ Yeni kaynak
@@ -772,9 +772,9 @@ La recherche, les filtres et le tri de maintenant, sous un nom ¦ Şu anki arama
 Choisis d’abord une recherche ou un filtre ¦ Önce bir arama ya da filtre seç
 Un nom pour retrouver cette liste filtrée d’un clic. ¦ Bu filtrelenmiş listeyi tek tıkla yeniden bulmak için bir ad.
 ex. Les Mazaud nés à Tulle ¦ örn. Tulle’de doğan Mazaud’lar
-Filtres gardés sous « {name} ». ¦ Filtreler « {name} » adıyla saklandı.
-Oublier « {name} » ¦ « {name} » unut
-Filtres « {name} » oubliés ¦ « {name} » filtreleri unutuldu
+Filtres gardés sous « {name} ». ¦ Filtreler “{name}” adıyla saklandı.
+Oublier « {name} » ¦ “{name}” unut
+Filtres « {name} » oubliés ¦ “{name}” filtreleri unutuldu
 Filtres enregistrés ¦ Kayıtlı filtreler
 événement coché ¦ işaretli olay
 événements cochés ¦ işaretli olay
@@ -782,7 +782,7 @@ Double-clic pour corriger ¦ Düzeltmek için çift tıkla
 Corriger la date ¦ Tarihi düzelt
 Ou double-clic sur la case ¦ Ya da kutuya çift tıkla
 Nouvelle valeur ¦ Yeni değer
-Corrigé : « {v} » ¦ Düzeltildi: « {v} »
+Corrigé : « {v} » ¦ Düzeltildi: “{v}”
 ✓ Terminée le {date} ¦ ✓ {date} tarihinde tamamlandı
 À faire (date passée) ¦ Yapılacak (tarih geçti)
 À faire ({n}) ¦ Yapılacak ({n})

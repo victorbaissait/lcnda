@@ -488,10 +488,10 @@
  "« Mme Caroline Testout » × inconnu": "„Mme Caroline Testout“ × óþekkt",
  "« moi » = la personne de départ : {name}": "„ég“ = upphafsmanneskjan: {name}",
  "« n » et « ri » se ressemblent": "„n“ og „ri“ líkjast",
- "« né », « décédé »": "« né », « décédé » (karlkyn)",
+ "« né », « décédé »": "„né“, „décédé“ (karlkyn)",
  "« né le 7 mai 1925 à Tulle (Corrèze) »": "„né le 7 mai 1925 à Tulle (Corrèze)“",
- "« né·e », « décédé·e »": "« né·e », « décédé·e » (miðpunktur)",
- "« né(e) », « décédé(e) », partout": "« né(e) », « décédé(e) », alls staðar",
+ "« né·e », « décédé·e »": "„né·e“, „décédé·e“ (miðpunktur)",
+ "« né(e) », « décédé(e) », partout": "„né(e)“, „décédé(e)“, alls staðar",
  "« Nouveau » : sections en bandes, ⠿ et 👁.": "„Nýtt“: hlutar sem borðar, ⠿ og 👁.",
  "« o » ouvert ressemble à « u »": "opið „o“ líkist „u“",
  "« Où chercher ? » donne pour {name} les sites et les séries d’archives les plus utiles, et pourquoi.": "„Hvar á að leita?“ sýnir fyrir {name} gagnlegustu vefina og skjalaraðirnar, og hvers vegna.",
@@ -1733,7 +1733,8 @@
  "{n} pièce(s) reçue(s)": "móttekin skjöl: {n}",
  "{n} pièces": {
   "one": "{n} herbergi",
-  "other": "{n} herbergi"
+  "other": "{n} herbergi",
+  "word": "Bitar: {n}"
  },
  "{n} PIÈCES ({c} × {r})": "BITAR: {n} ({c} × {r})",
  "{n} pièces au plus : je compte {n}.": "Í mesta lagi {n} bitar: ég tel {n}.",
@@ -9610,7 +9611,10 @@
  "Année (ta naissance)": "Ár (fæðing þín)",
  "Année {y}": "Árið {y}",
  "année à préciser": "ártal sem þarf að tilgreina",
- "année à voir": "ár til að skoða",
+ "année à voir": {
+  "one": "ár til að skoða",
+  "other": "ár til að skoða"
+ },
  "Année après année, chacun se déplace sur la carte, de sa naissance à sa mort ; le film s’enregistre en vidéo.": "Ár eftir ár færist hver og einn um kortið, frá fæðingu til dauða; myndin er vistuð sem myndband.",
  "Année au 1er janvier depuis 1567": "Árið hefst 1. janúar frá 1567",
  "Année de": "Ár frá",
@@ -13168,7 +13172,10 @@
  "calc|Dérivée": "Afleiða",
  "calc|Étendue": "Spönn",
  "calc|Moyenne": "Meðaltal",
- "calcul": "útreikningur",
+ "calcul": {
+  "one": "útreikningur",
+  "other": "útreikningar"
+ },
  "Calcul": "Útreikningur",
  "Calcul à faire": "Útreikningur til að gera",
  "Calcul arrêté : arbre trop grand.": "Útreikningur stöðvaður: tréð er of stórt.",
@@ -16923,7 +16930,7 @@
  "Comme les blocs (réglage A1)": "Eins og kubbarnir (stilling A1)",
  "Comme les colonnes": "Eins og dálkarnir",
  "Comme les réglages communs": "Eins og sameiginlegu stillingarnar",
- "comme on dit « la personne » : « née », « décédée »": "eins og í « la personne » (kvenkyn): « née », « décédée »",
+ "comme on dit « la personne » : « née », « décédée »": "eins og í „la personne“ (kvenkyn): „née“, „décédée“",
  "Comme pour l’artiste : ⠿ ou ↑ ↓ pour ranger, 👁 pour cacher, la largeur (toute la ligne, ½, ⅓, ¼, ⅔, ¾) et la couleur du liseré.": "Eins og fyrir listamanninn: ⠿ eða ↑ ↓ til að raða, 👁 til að fela, breiddin (öll línan, ½, ⅓, ¼, ⅔, ¾) og litur brúnarinnar.",
  "Comme pour la reconnaissance individuelle, le texte détecté est toujours <strong>ajouté à la fin</strong> de la transcription existante de chaque document, jamais en remplacement, puis enregistré automatiquement. Uniquement disponible pour les images (pas pour les PDF).": "Eins og við staka greiningu er textanum sem finnst alltaf <strong>bætt aftast</strong> við núverandi uppskrift hvers skjals, aldrei í stað hennar, og hann síðan vistaður sjálfkrafa. Aðeins í boði fyrir myndir (ekki PDF).",
  "Comme quoi ?": "Sem hvað?",
@@ -18342,7 +18349,8 @@
  "Créateurs": "Höfundar",
  "création": {
   "one": "nýskráning",
-  "other": "nýskráningar"
+  "other": "nýskráningar",
+  "word": "frumsamið"
  },
  "Création": "Frumflutningur",
  "Création de l’image…": "Bý til myndina…",
@@ -19889,7 +19897,8 @@
  "Dépouillée": "Skráð",
  "dépouillement": {
   "one": "yfirferð",
-  "other": "yfirferðir"
+  "other": "yfirferðir",
+  "word": "skráning"
  },
  "Dépouillement": "Skráning",
  "DÉPOUILLEMENT": "SKRÁNING",
@@ -23692,7 +23701,11 @@
  "Fabrique le fichier vidéo (MP4 ou WebM, plusieurs formats d’image) et le range dans les médias : nouvelle version, copie ou nouvelle vidéo": "Býr til myndbandsskrána (MP4 eða WebM, nokkur myndsnið) og geymir hana í miðlum: ný útgáfa, afrit eða nýtt myndband",
  "Fabrique une date.": "Býr til dagsetningu.",
  "fabriqué, vendu": "framleitt, selt",
- "fabriquée": "framleidd",
+ "fabriquée": {
+  "one": "smíðað",
+  "other": "smíðuð",
+  "word": "framleidd"
+ },
  "Fabriquée par": "Gerð af",
  "fabriquée sous forme de": "framleidd í formi",
  "Fabriquer": "Búa til",
@@ -24701,7 +24714,8 @@
  "foire, atelier, dépôt d’archives": "markaður, verkstæði, skjalasafn",
  "fois": {
   "one": "sinni",
-  "other": "sinnum"
+  "other": "sinnum",
+  "word": "sinnum"
  },
  "Fois l’habitude": "Sinnum það venjulega",
  "Folio (numéro de page)": "Blaðsíðutal (síðunúmer)",
@@ -29903,7 +29917,11 @@
  "Intitulé obligatoire.": "Heiti er nauðsynlegt.",
  "Introduction": "Inngangur",
  "Introduction ou aides à la navigation d’une page ou d’une section": "Inngangur eða leiðsöguhjálp síðu eða hluta",
- "introuvable": "finnst ekki",
+ "introuvable": {
+  "one": "fannst ekki",
+  "other": "fundust ekki",
+  "word": "finnst ekki"
+ },
  "Introuvable": "Finnst ekki",
  "Introuvable : la liste a changé, elle se recharge.": "Finnst ekki: listinn hefur breyst, hann hleðst aftur.",
  "Introuvable depuis plus d’un an": "Hefur ekki fundist í meira en ár",
@@ -36890,7 +36908,10 @@
  "Menus, colonne et listes": "Valmyndir, dálkur og listar",
  "Mer": "Haf",
  "Mer en couleur": "Hafið í lit",
- "mère": "móðir",
+ "mère": {
+  "one": "móðir",
+  "other": "mæður"
+ },
  "Mère": "Móðir",
  "Mère : {nm}": "Móðir: {nm}",
  "Mère (dans la base)": "Móðir (í gagnagrunninum)",
@@ -41189,7 +41210,8 @@
  "Partenaires, coéquipiers": "Félagar, liðsfélagar",
  "parti": {
   "one": "einstaklingur í burtu",
-  "other": "einstaklingar í burtu"
+  "other": "einstaklingar í burtu",
+  "word": "farið"
  },
  "Parti avec": "Fór með",
  "parti de {nm}": "fór frá {nm}",
@@ -41279,7 +41301,11 @@
   "other": "útgáfur"
  },
  "Parution le / prévue le": "Birt / áætluð birting",
- "pas": "ekki",
+ "pas": {
+  "one": "skref",
+  "other": "skref",
+  "word": "ekki"
+ },
  "Pas": "Skref",
  "pas :": "ekki:",
  "Pas (écart entre les empreintes)": "Bil (milli fara)",
@@ -42471,7 +42497,8 @@
  "Photo de la {page}": "Mynd af {page}",
  "photo de la base": {
   "one": "mynd í gagnagrunninum",
-  "other": "myndir í gagnagrunninum"
+  "other": "myndir í gagnagrunninum",
+  "word": "mynd úr gagnagrunninum"
  },
  "Photo de la base": "Mynd úr gagnagrunninum",
  "Photo de la personne": "Mynd af einstaklingnum",
@@ -42906,7 +42933,11 @@
  "Plage {range}. La première ligne de chaque groupe reste.": "Svið {range}. Fyrsta lína hvers hóps er eftir.",
  "Plage illisible : écris par exemple A1:C12.": "Ólæsilegt svið: skrifaðu til dæmis A1:C12.",
  "Plaie nettoyée, bandage": "Sár hreinsað, umbúðir",
- "plan": "efnisgrind",
+ "plan": {
+  "one": "teikning",
+  "other": "teikningar",
+  "word": "efnisgrind"
+ },
  "plan « {name} »": "teikningin „{name}“",
  "Plan 2D": "Tvívíð teikning",
  "plan à moi": {
@@ -44641,7 +44672,7 @@
  "Québec (Nouvelle-France)": "Québec (Nýja-Frakkland)",
  "Québec et Acadie": "Québec og Akadía",
  "Queen Anne": "Queen Anne",
- "Quel « {n} » ?": "Hvaða « {n} »?",
+ "Quel « {n} » ?": "Hvaða „{n}“?",
  "Quel a été ton premier travail, et combien gagnais-tu ?": "Hvert var fyrsta starfið þitt, og hvað þénaðirðu mikið?",
  "Quel âge aurait Jean Dupont aujourd’hui ?": "Hvað væri Jean Dupont gamall í dag?",
  "Quel âge avait Jean Dupont à son mariage ?": "Hvað var Jean Dupont gamall þegar hann gifti sig?",
@@ -46708,7 +46739,8 @@
  "Retire-la, ou ajoute « ( » avant.": "Fjarlægðu hann, eða bættu „(“ við á undan.",
  "retirée": {
   "one": "fjarlægð",
-  "other": "fjarlægðar"
+  "other": "fjarlægðar",
+  "word": "fjarlægt"
  },
  "retirée à l’arrivée": "fjarlægð við komu",
  "Retirée de la liste.": "Fjarlægð af listanum.",
@@ -47229,7 +47261,7 @@
  "rien ne bouge jamais": "ekkert hreyfist nokkurn tíma",
  "rien ne change": "ekkert breytist",
  "Rien ne change": "Ekkert breytist",
- "rien ne change : « né(e) », sauf « Vivante », « Décédée » sur la fiche": "ekkert breytist: « né(e) », nema « Vivante », « Décédée » á spjaldinu",
+ "rien ne change : « né(e) », sauf « Vivante », « Décédée » sur la fiche": "ekkert breytist: „né(e)“, nema „Vivante“, „Décédée“ á spjaldinu",
  "rien ne change dans la base": "ekkert breytist í gagnagrunninum",
  "Rien ne correspond": "Ekkert passar",
  "Rien ne correspond : change les filtres.": "Ekkert passar: breyttu síunum.",
@@ -48728,7 +48760,10 @@
  "Sommeil": "Svefn",
  "Sommes et mesures anciennes soulignées : en euros d’aujourd’hui et en mètres au survol (conseillé)": "Gamlar fjárhæðir og mælieiningar undirstrikaðar: í evrum dagsins í dag og metrum þegar bendillinn fer yfir (mælt með)",
  "sommets, voies, cotations, cordées, premières": "tindar, leiðir, gráður, línuhópar, frumferðir",
- "son": "hljóð",
+ "son": {
+  "one": "hljóð",
+  "other": "hljóð"
+ },
  "Son": "Hljóð",
  "son : {s}": "hljóð: {s}",
  "Son (nouveau projet)": "Hljóð (nýtt verkefni)",
@@ -49646,7 +49681,7 @@
  "Sur les aires (un ancêtre parti au loin reste hors de l’aire)": "Á svæðin (forfaðir sem fór langt er utan svæðis)",
  "sur les calamités agricoles": "um náttúruhamfarir í landbúnaði",
  "Sur les colonnes": "Í dálkunum",
- "Sur les fiches d’hommes et de femmes, les mots s’accordent tout seuls : « né le » ou « née le », « décédé » ou « décédée ». Choisis ici comment les écrire pour les autres fiches. Chaque choix est gardé tout de suite.": "Á spjöldum karla og kvenna beygjast orðin sjálfkrafa (á frönsku: « né le » eða « née le », « décédé » eða « décédée »). Veldu hér hvernig á að skrifa þau á hinum spjöldunum. Hvert val er geymt strax.",
+ "Sur les fiches d’hommes et de femmes, les mots s’accordent tout seuls : « né le » ou « née le », « décédé » ou « décédée ». Choisis ici comment les écrire pour les autres fiches. Chaque choix est gardé tout de suite.": "Á spjöldum karla og kvenna beygjast orðin sjálfkrafa (á frönsku: „né le“ eða „née le“, „décédé“ eða „décédée“). Veldu hér hvernig á að skrifa þau á hinum spjöldunum. Hvert val er geymt strax.",
  "Sur les parts": "Á sneiðunum",
  "Sur les routes": "Á vegunum",
  "Sur les traces de : {list}": "Í fótspor: {list}",
@@ -53251,7 +53286,7 @@
  "Une toile libre, comme un grand tableau de liège : on y pose des notes, des formes, des flèches, des dessins, des photos, des sons, des PDF, des fiches, des écrans de l’app… Chaque tableau peut être libre ou rangé dans une enquête, une battue ou un projet de l’Atelier.": "Frjáls strigi, eins og stór korktafla: þú setur á hana miða, form, örvar, teikningar, myndir, hljóð, PDF, spjöld, skjái appsins… Hver tafla getur verið frjáls eða geymd í athugun, leit eða verkefni Smiðjunnar.",
  "Une toile libre.": "Frjáls strigi.",
  "Une toilette rapide de temps en temps : l’hygiène baisse moins vite (et un peu d’eau de pluie).": "Fljótur þvottur öðru hverju: hreinlætið minnkar hægar (og smá regnvatn).",
- "une tournure neutre quand il y en a une (« Naissance le … », « Décès »), sinon « né(e) »": "hlutlaust orðalag þegar það er til (« Naissance le … », « Décès »), annars « né(e) »",
+ "une tournure neutre quand il y en a une (« Naissance le … », « Décès »), sinon « né(e) »": "hlutlaust orðalag þegar það er til („Naissance le …“, „Décès“), annars „né(e)“",
  "Une transformation": "Breyting",
  "Une troupe": "Leikhópur",
  "Une unité": "Herdeild",

@@ -255,7 +255,7 @@
         if (want('coutume') && pl && L.by && L.by < 1804) { const AR = await loadAR().catch(() => null); out.coutume = coutumeHtml(R, AR, pl, {person: {id: P.id, title: `${P.first || ''} ${P.last || ''}`.trim()}}); }
         if (want('sel')) out.sel = selHtml(R, L);
         if (want('tempsclos')) out.tempsclos = tempsClosHtml(R, P);
-        if (want('dictons') && J && L.birthEv && /^\d{4}-\d\d-\d\d$/.test(L.birthEv.date || '')) { const [, m, d] = L.birthEv.date.split('-').map(Number); out.dictons = dictonsHtml(J, m, d, {who: T(L.birthEv.kind === 'bapt' ? (L.fem ? 'Baptisée' : 'Baptisé') : (L.fem ? 'Née' : 'Né'))}); }
+        if (want('dictons') && J && L.birthEv && /^\d{4}-\d\d-\d\d$/.test(L.birthEv.date || '')) { const [, m, d] = L.birthEv.date.split('-').map(Number); out.dictons = dictonsHtml(J, m, d, {who: T(L.birthEv.kind === 'bapt' ? (L.fem ? 'Baptisée' : 'Baptisé') : (L.fem ? 'Née' : 'Né'), {ctx: 'fait'})}); }
         if (want('vent') && pl) out.vent = ventHtml(R, pl);
         if (want('pays') && pl) out.pays = paysHtml(R, pl);
         return out;

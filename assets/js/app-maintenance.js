@@ -641,10 +641,10 @@
         const sug=st.start_suggested&&Number(st.start_suggested.id)!==cur.id?{id:Number(st.start_suggested.id),name:String(st.start_suggested.name||''),why:st.start_suggested.why}:null;
         let first=true;
         const paint=()=>{
-            const line=first&&st.start_person?i18n('⭐ Personne n°1 (Sosa 1) : <b>{name}</b> — {why}.',{name:escapeHtml(cur.name),why:escapeHtml(WHY[st.start_person.why]||'')})
+            const line=first&&st.start_person?i18n('⭐ Personne n°1 (Sosa 1) : <b>{name}</b> — {why}.',{name:escapeHtml(cur.name),why:escapeHtml(i18n(WHY[st.start_person.why]||''))})
                 :first?i18n('⭐ Ta base avait déjà sa personne n°1 (Sosa 1) : <b>{name}</b>. Elle est gardée.',{name:escapeHtml(cur.name)})
                 :i18n('⭐ Personne n°1 (Sosa 1) : <b>{name}</b>.',{name:escapeHtml(cur.name)});
-            const offer=sug&&sug.id!==cur.id?` ${i18n('Le fichier désigne plutôt <b>{name}</b> ({why}).',{name:escapeHtml(sug.name),why:escapeHtml(WHY[sug.why]||'')})} <button type="button" class="button small secondary" data-start-use>${escapeHtml(i18n('Prendre {name}',{name:sug.name}))}</button>`:'';
+            const offer=sug&&sug.id!==cur.id?` ${i18n('Le fichier désigne plutôt <b>{name}</b> ({why}).',{name:escapeHtml(sug.name),why:escapeHtml(i18n(WHY[sug.why]||''))})} <button type="button" class="button small secondary" data-start-use>${escapeHtml(i18n('Prendre {name}',{name:sug.name}))}</button>`:'';
             slot.innerHTML=UI.notice('info','');const span=slot.querySelector('.ui-notice > span:last-child')||slot; // UI.notice échappe : le texte (déjà échappé) et les boutons mis après
             span.innerHTML=`${line}${offer} <button type="button" class="button small secondary" data-start-change>${escapeHtml(i18n('Changer…'))}</button>`;
             slot.querySelector('[data-start-use]')?.addEventListener('click',()=>use(sug));
@@ -982,7 +982,9 @@ ${window.LCNDA_EXT?.importPlusPanel?.()||''}
             const g=/* « shortcut-presets » : pas de l’apparence */ /^genealogie-shortcut/.test(key)?MC_GROUPS[MC_GROUPS.length-1]:MC_GROUPS.find(x=>x[3].test(key.slice(11)));out.push({key,group:g[0],value:localStorage.getItem(key)});}
         return out.sort((a,b)=>a.key.localeCompare(b.key));
     }
-    const mcName=key=>i18n(MC_PLACES[key]?.[0]||MC_AUTO[key]?.[0]||MC_NAMES[key]||key.replace(/^genealogie-/,'').replace(/-/g,' ').replace(/^./,c=>c.toUpperCase()));
+    /** « genealogie-menu-jeu » : l’onglet Jeux ajouté au menu (ou retiré) → son vrai nom, pas « Menu jeu » */
+    const mcMenuTab=key=>{const k=(key.match(/^genealogie-menu-(\w+)$/)||[])[1],M=window.LCNDA_APP.appModules;return k&&M&&Object.hasOwn(M,k)?M[k][1]:'';};
+    const mcName=key=>{const nm=MC_PLACES[key]?.[0]||MC_AUTO[key]?.[0]||MC_NAMES[key],tab=nm?'':mcMenuTab(key);return tab?i18n('🧭 L’onglet « {name} »',{name:i18n(tab)}):i18n(nm||key.replace(/^genealogie-/,'').replace(/-/g,' ').replace(/^./,c=>c.toUpperCase()));};
     function mcValue(raw){let v;try{v=JSON.parse(raw);}catch(_){v=raw;}
         if(Array.isArray(v))return plural(v.length,'élément');if(v&&typeof v==='object')return plural(Object.keys(v).length,'réglage');
         if(v===true)return i18n('oui');if(v===false)return i18n('non');const t=String(v??'');return t.length>60?t.slice(0,60)+'…':t;}
@@ -992,7 +994,7 @@ ${window.LCNDA_EXT?.importPlusPanel?.()||''}
         if(token!==state.workspaceToken||state.module!=='maintenance'||state.maintenanceTab!=='mes_changements')return;
         const all=changedSettings(),ro=isKiosk(),autoRows=all.filter(r=>MC_AUTO[r.key]),rows=all.filter(r=>!MC_AUTO[r.key]);
         const groups=MC_GROUPS.map(([id,icon,label])=>({id,icon,label,rows:rows.filter(r=>r.group===id)})).filter(g=>g.rows.length);
-        const rowHtml=r=>{const pl=mcPlace(r.key,r.group),n=mcCount(r.value),what=[pl.what?i18n(pl.what):'',n].filter(Boolean).join(' · ')||mcValue(r.value);
+        const rowHtml=r=>{const pl=mcPlace(r.key,r.group),n=mcCount(r.value),what=[pl.what?i18n(pl.what):'',n].filter(Boolean).join(' · ')||(mcMenuTab(r.key)&&!MC_PLACES[r.key]?i18n(/^(0|false|"?non"?)?$/.test(r.value||'')?'Caché':'Montré'):mcValue(r.value));
             return `<li class="mc-row" data-mc-row><span class="mc-name"><b>${escapeHtml(mcName(r.key))}</b><small>${escapeHtml(what)}</small></span>${pl.tab?`<button class="button small secondary" type="button" data-mc-go="${escapeHtml(pl.tab)}" data-mc-sub="${escapeHtml(pl.sub||'')}">${escapeHtml(i18n('↗ Y aller'))}</button>`:''}${ro?'':`<button class="icon-button" type="button" data-mc-reset="${escapeHtml(r.key)}" title="${escapeHtml(i18n('Remettre comme au départ'))}" aria-label="${escapeHtml(i18n('Remettre « {name} » comme au départ',{name:mcName(r.key)}))}">↺</button>`}<details class="mc-tech"><summary title="${escapeHtml(i18n('Le nom technique'))}" aria-label="${escapeHtml(i18n('Le nom technique'))}">⋯</summary><code>${escapeHtml(r.key)}</code></details></li>`;};
         const redo=()=>{if(state.module==='maintenance'&&state.maintenanceTab==='mes_changements')renderMyChanges();};
         const resetKeys=(keys,message)=>{window.LCNDA_APP.undoLocalChange(message,keys,()=>keys.forEach(k=>{try{localStorage.removeItem(k);}catch(_){}}),()=>{afterSettingsReset();redo();});afterSettingsReset();redo();};

@@ -283,7 +283,7 @@ function txp2_summary_ai(array $d): array
         . "Réponds seulement par un objet JSON : {\"who\": \"…\", \"what\": \"…\", \"when\": \"…\", \"where\": \"…\"}.\n"
         . "- who : les personnes principales (noms tels qu'écrits) ; what : ce qui se passe (baptême, mariage, sépulture, vente…) ;\n"
         . "- when : la date de l'acte ; where : la paroisse ou la commune.\n"
-        . "- Chaque valeur en une courte ligne, en français ; ce que le texte ne dit pas : \"\". N'invente rien.\n\nTexte de l'acte :\n" . $text;
+        . "- Chaque valeur en une courte ligne, en " . I18N_FR_NAMES[i18n_lang()] . " ; ce que le texte ne dit pas : \"\". N'invente rien.\n\nTexte de l'acte :\n" . $text;
     $out = '';
     $r = tx_deep_http('POST', '/api/chat', ['model' => $model, 'stream' => true, 'format' => 'json', 'messages' => [['role' => 'user', 'content' => $prompt]], 'options' => ['temperature' => 0]], 180,
         static function (array $j) use (&$out) { $out .= (string) ($j['message']['content'] ?? ''); return true; });

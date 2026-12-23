@@ -9,7 +9,7 @@ Ce réglage ne se change que sur l’ordinateur principal : cet appareil est un 
 Seulement dans l’app de bureau LCNDA, sur l’ordinateur qui garde la généalogie. ¦ Tik LCNDA darbalaukio programoje, kompiuteryje, kuriame saugoma genealogija. ¦ Tikai LCNDA darbvirsmas lietotnē, datorā, kurā glabājas ģenealoģija. ¦ Ainult LCNDA töölauarakenduses, arvutis, kus sugupuu asub.
 ⏻ Tout couper maintenant ¦ ⏻ Viską atjungti dabar ¦ ⏻ Atslēgt visu tagad ¦ ⏻ Katkesta kõik kohe
 ↻ Nouveau code ¦ ↻ Naujas kodas ¦ ↻ Jauns kods ¦ ↻ Uus kood
-Ouvrir « {name} » aux autres ordinateurs de la maison ¦ Atverti „{name}“ kitiems namų kompiuteriams ¦ Atvērt “{name}” citiem mājas datoriem ¦ Ava „{name}” kodu teistele arvutitele
+Ouvrir « {name} » aux autres ordinateurs de la maison ¦ Atverti „{name}“ kitiems namų kompiuteriams ¦ Atvērt „{name}“ citiem mājas datoriem ¦ Ava „{name}“ kodu teistele arvutitele
 Ouvert depuis {time}. Se coupe si cet ordinateur se met en veille, change de réseau ou ferme l’app. ¦ Atverta nuo {time}. Atsijungia, jei šis kompiuteris užmiega, pakeičia tinklą arba uždaro programą. ¦ Atvērts kopš {time}. Atslēdzas, ja šis dators pāriet miega režīmā, maina tīklu vai aizver lietotni. ¦ Avatud alates {time}. Katkeb, kui see arvuti läheb unerežiimi, vahetab võrku või sulgeb rakenduse.
 Coupé : l’app ne répond qu’à cet ordinateur (comme aujourd’hui). ¦ Išjungta: programa atsako tik šiam kompiuteriui (kaip šiandien). ¦ Izslēgts: lietotne atbild tikai šim datoram (kā šodien). ¦ Väljas: rakendus vastab ainult sellele arvutile (nagu praegu).
 Avant d’ouvrir : cette généalogie n’a pas de mot de passe. Il en faut un pour l’ouvrir au réseau. ¦ Prieš atveriant: ši genealogija neturi slaptažodžio. Jo reikia, kad būtų galima atverti tinkle. ¦ Pirms atvēršanas: šai ģenealoģijai nav paroles. Tā ir vajadzīga, lai to atvērtu tīklā. ¦ Enne avamist: sellel sugupuul pole parooli. Võrgus avamiseks on seda vaja.
@@ -44,20 +44,20 @@ Trop tard pour annuler : autorise l’appareil de nouveau. ¦ Per vėlu atšaukt
 🖧 Ouvert aux ordinateurs de la maison. ¦ 🖧 Atverta namų kompiuteriams. ¦ 🖧 Atvērts mājas datoriem. ¦ 🖧 Avatud kodu arvutitele.
 🖧 Coupé : l’app ne répond plus qu’à cet ordinateur. ¦ 🖧 Išjungta: programa dabar atsako tik šiam kompiuteriui. ¦ 🖧 Izslēgts: lietotne tagad atbild tikai šim datoram. ¦ 🖧 Väljas: rakendus vastab nüüd ainult sellele arvutile.
 Adresse copiée ¦ Adresas nukopijuotas ¦ Adrese nokopēta ¦ Aadress kopeeritud
-✓ « {name} » retiré : il ne peut plus se connecter. ¦ ✓ „{name}“ pašalintas: nebegali prisijungti. ¦ ✓ “{name}” noņemta: vairs nevar pieslēgties. ¦ ✓ „{name}” eemaldatud: see ei saa enam ühenduda.
-« {name} » peut de nouveau se connecter. ¦ „{name}“ vėl gali prisijungti. ¦ “{name}” atkal var pieslēgties. ¦ „{name}” saab jälle ühenduda.
+✓ « {name} » retiré : il ne peut plus se connecter. ¦ ✓ „{name}“ pašalintas: nebegali prisijungti. ¦ ✓ „{name}“ noņemta: vairs nevar pieslēgties. ¦ ✓ „{name}“ eemaldatud: see ei saa enam ühenduda.
+« {name} » peut de nouveau se connecter. ¦ „{name}“ vėl gali prisijungti. ¦ „{name}“ atkal var pieslēgties. ¦ „{name}“ saab jälle ühenduda.
 Réglage enregistré ¦ Nustatymas išsaugotas ¦ Iestatījums saglabāts ¦ Seade salvestatud
 Demande refusée. ¦ Užklausa atmesta. ¦ Pieprasījums noraidīts. ¦ Taotlusest keelduti.
-✓ « {name} » autorisé, en lecture seule. ¦ ✓ „{name}“ leistas, tik skaityti. ¦ ✓ “{name}” atļauta, tikai lasīšanai. ¦ ✓ „{name}” lubatud, ainult lugemiseks.
+✓ « {name} » autorisé, en lecture seule. ¦ ✓ „{name}“ leistas, tik skaityti. ¦ ✓ „{name}“ atļauta, tikai lasīšanai. ¦ ✓ „{name}“ lubatud, ainult lugemiseks.
 Demande d’accès ¦ Prieigos užklausa ¦ Piekļuves pieprasījums ¦ Juurdepääsutaotlus
-Un appareil veut ouvrir « {name} » ¦ Įrenginys nori atverti „{name}“ ¦ Ierīce vēlas atvērt “{name}” ¦ Seade soovib avada „{name}”
+Un appareil veut ouvrir « {name} » ¦ Įrenginys nori atverti „{name}“ ¦ Ierīce vēlas atvērt „{name}“ ¦ Seade soovib avada „{name}“
 Nom donné ¦ Nurodytas pavadinimas ¦ Norādītais nosaukums ¦ Antud nimi
 (il peut être faux : compare le code) ¦ (gali būti netikras: palygink kodą) ¦ (var būt neīsts: salīdzini kodu) ¦ (see võib olla vale: võrdle koodi)
 Code affiché ¦ Rodomas kodas ¦ Parādītais kods ¦ Kuvatud kood
 Regarde l’écran de l’appareil : il doit montrer le même code. Sinon, refuse. ¦ Pažiūrėk į įrenginio ekraną: jame turi būti tas pats kodas. Kitaip atmesk. ¦ Paskaties ierīces ekrānā: tajā jābūt tam pašam kodam. Citādi noraidi. ¦ Vaata seadme ekraani: see peab näitama sama koodi. Muidu keeldu.
 Ce qu’il pourra faire : 👁 lecture seule (rien ne peut être modifié depuis cet appareil). Il devra aussi donner le mot de passe de la généalogie. ¦ Ką jis galės daryti: 👁 tik skaityti (iš šio įrenginio nieko negalima pakeisti). Jam taip pat reikės įvesti genealogijos slaptažodį. ¦ Ko tā varēs darīt: 👁 tikai lasīt (no šīs ierīces neko nevar mainīt). Tai būs jāievada arī ģenealoģijas parole. ¦ Mida see teha saab: 👁 ainult lugeda (sellest seadmest ei saa midagi muuta). See peab andma ka sugupuu parooli.
 Sans réponse en 2 minutes, la demande disparaît toute seule (refusée). ¦ Jei per 2 minutes nėra atsakymo, užklausa dingsta savaime (atmesta). ¦ Ja 2 minūtēs nav atbildes, pieprasījums pazūd pats (noraidīts). ¦ Kui 2 minuti jooksul vastust pole, kaob taotlus ise (keeldutud).
-✓ Autoriser « {name} » ¦ ✓ Leisti „{name}“ ¦ ✓ Atļaut “{name}” ¦ ✓ Luba „{name}”
+✓ Autoriser « {name} » ¦ ✓ Leisti „{name}“ ¦ ✓ Atļaut „{name}“ ¦ ✓ Luba „{name}“
 Ouvert aux ordinateurs de la maison · appareils connectés : {n} ¦ Atverta namų kompiuteriams · prisijungę įrenginiai: {n} ¦ Atvērts mājas datoriem · pievienotās ierīces: {n} ¦ Avatud kodu arvutitele · ühendatud seadmed: {n}
 🖧 Rouvrir sur ce réseau ¦ 🖧 Vėl atverti šiame tinkle ¦ 🖧 Atvērt vēlreiz šajā tīklā ¦ 🖧 Ava uuesti selles võrgus
 Autre ordinateur ¦ Kitas kompiuteris ¦ Cits dators ¦ Teine arvuti
@@ -77,11 +77,11 @@ Trop de demandes en même temps : réessaie dans un instant. ¦ Per daug užklau
 Va sur l’ordinateur principal et vérifie qu’il affiche ce code : ¦ Eik prie pagrindinio kompiuterio ir patikrink, ar jis rodo šį kodą: ¦ Ej pie galvenā datora un pārbaudi, vai tas rāda šo kodu: ¦ Mine põhiarvuti juurde ja kontrolli, et see näitab seda koodi:
 Ouverture de la généalogie… Elle demande ensuite son mot de passe : il est vérifié par l’ordinateur principal, jamais gardé ici. ¦ Atveriama genealogija… Paskui ji paprašys slaptažodžio: jį tikrina pagrindinis kompiuteris, čia jis niekada nesaugomas. ¦ Atver ģenealoģiju… Pēc tam tā prasīs paroli: to pārbauda galvenais dators, šeit tā nekad netiek glabāta. ¦ Sugupuu avaneb… Seejärel küsib see parooli: seda kontrollib põhiarvuti, siin seda kunagi ei hoita.
 La demande a expiré (2 minutes sans réponse). Recommence. ¦ Užklausos laikas baigėsi (2 minutės be atsakymo). Pradėk iš naujo. ¦ Pieprasījuma termiņš beidzies (2 minūtes bez atbildes). Sāc no jauna. ¦ Taotlus aegus (2 minutit vastuseta). Alusta uuesti.
-<strong>Appareil invité « {name} »</strong> : lecture seule. La généalogie reste sur l’ordinateur principal ; rien ne peut être modifié depuis cet appareil. ¦ <strong>Svečio įrenginys „{name}“</strong>: tik skaityti. Genealogija lieka pagrindiniame kompiuteryje; iš šio įrenginio nieko negalima pakeisti. ¦ <strong>Viesa ierīce “{name}”</strong>: tikai lasīšanai. Ģenealoģija paliek galvenajā datorā; no šīs ierīces neko nevar mainīt. ¦ <strong>Külalisseade „{name}”</strong>: ainult lugemiseks. Sugupuu jääb põhiarvutisse; sellest seadmest ei saa midagi muuta.
+<strong>Appareil invité « {name} »</strong> : lecture seule. La généalogie reste sur l’ordinateur principal ; rien ne peut être modifié depuis cet appareil. ¦ <strong>Svečio įrenginys „{name}“</strong>: tik skaityti. Genealogija lieka pagrindiniame kompiuteryje; iš šio įrenginio nieko negalima pakeisti. ¦ <strong>Viesa ierīce „{name}“</strong>: tikai lasīšanai. Ģenealoģija paliek galvenajā datorā; no šīs ierīces neko nevar mainīt. ¦ <strong>Külalisseade „{name}“</strong>: ainult lugemiseks. Sugupuu jääb põhiarvutisse; sellest seadmest ei saa midagi muuta.
 Appareil ¦ Įrenginys ¦ Ierīce ¦ Seade
 Il faut un mot de passe ¦ Reikia slaptažodžio ¦ Vajadzīga parole ¦ Parool on vajalik
 Cette généalogie n’a pas de mot de passe : elle ne s’ouvre pas sur un autre appareil. Sur l’ordinateur principal : Réglages → 🔐 Mot de passe de cette généalogie. ¦ Ši genealogija neturi slaptažodžio: kitame įrenginyje ji neatsidaro. Pagrindiniame kompiuteryje: Nustatymai → 🔐 Šios genealogijos slaptažodis. ¦ Šai ģenealoģijai nav paroles: citā ierīcē tā neatveras. Galvenajā datorā: Iestatījumi → 🔐 Šīs ģenealoģijas parole. ¦ Sellel sugupuul pole parooli: teises seadmes see ei avane. Põhiarvutis: Seaded → 🔐 Selle sugupuu parool.
-Appareil invité « {name} » : lecture seule. ¦ Svečio įrenginys „{name}“: tik skaityti. ¦ Viesa ierīce “{name}”: tikai lasīšanai. ¦ Külalisseade „{name}”: ainult lugemiseks.
+Appareil invité « {name} » : lecture seule. ¦ Svečio įrenginys „{name}“: tik skaityti. ¦ Viesa ierīce „{name}“: tikai lasīšanai. ¦ Külalisseade „{name}“: ainult lugemiseks.
 Au prochain lancement de l’app ¦ Kitą kartą paleidus programą ¦ Nākamajā lietotnes palaišanas reizē ¦ Rakenduse järgmisel käivitamisel
 reste coupé, il faut le rouvrir ¦ lieka išjungta, reikia atverti iš naujo ¦ paliek izslēgts, jāatver no jauna ¦ jääb välja, tuleb uuesti avada
 se rouvre tout seul ¦ atsidaro savaime ¦ atveras pats ¦ avaneb ise uuesti

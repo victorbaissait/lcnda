@@ -60,7 +60,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓', name); } ca
         await p.goto(base);
         await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.newMontage && window.LCNDA_EXT?.sendTo && window.LCNDA_EXT?.openAudioStudio && window.LCNDA_EXT?.animExport, null, { timeout: 30000 });
         const M = 'document.querySelector("dialog.h-avx[open]").__montage';
-        const openMontage = async () => { await p.waitForSelector('dialog.h-avx[open] [data-mt-canvas]'); await p.waitForFunction(m => { try { return eval(m)?.eng; } catch (_) { return false; } }, M); };
+        const openMontage = async () => { await p.waitForSelector('dialog.h-avx[open] [data-mt-canvas]'); await p.waitForFunction(m => { try { return document.querySelector("dialog.h-avx[open]").__montage?.eng; } catch (_) { return false; } }, M); };
         const closeAll = () => p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => { d.dispatchEvent(new Event('lcnda-test-close')); d.close(); }); });
         const menuItems = () => p.$$eval('.ui-actmenu-i', bs => bs.map(b => b.textContent.trim()));
         const clickMenu = async re => { await p.waitForSelector('.ui-actmenu-i'); const i = (await menuItems()).findIndex(x => re.test(x)); assert.ok(i >= 0, `pas de « ${re} » dans ${JSON.stringify(await menuItems())}`); await (await p.$$('.ui-actmenu-i'))[i].click(); };
@@ -68,7 +68,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓', name); } ca
         await t('Montage : plusieurs images reçues ({list}) l’une après l’autre sur Vidéo 1, avec un lent zoom', async () => {
             await p.evaluate(list => { window.LCNDA_EXT._montageSeedVisual = { list }; window.LCNDA_EXT.newMontage(); }, IMGS);
             await openMontage();
-            await p.waitForFunction(m => eval(m).P.v1.length === 3, M, { timeout: 15000 });
+            await p.waitForFunction(m => document.querySelector("dialog.h-avx[open]").__montage.P.v1.length === 3, M, { timeout: 15000 });
             const s = await p.evaluate(m => { const P = eval(m).P; return P.v1.map(c => ({ src: P.sources[c.s].src, kind: P.sources[c.s].kind, kb: c.kb, len: c.to - c.from })); }, M);
             assert.deepEqual(s.map(x => x.src), ['media/mazaud.png', 'media/lacombe.png', 'media/durand.png']);
             assert.ok(s.every(x => x.kind === 'image' && x.kb === 'auto' && x.len >= 3 && x.len <= 8), JSON.stringify(s));
@@ -90,7 +90,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓', name); } ca
             assert.ok(buf.includes(Buffer.from('NETSCAPE2.0')), 'tourne en boucle');
             assert.equal(buf[buf.length - 1], 0x3B, 'fin du GIF');
             await p.waitForSelector('dialog.ui-export[open]', { state: 'detached', timeout: 15000 }).catch(() => {});
-            await p.waitForFunction(m => eval(m).eng, M);
+            await p.waitForFunction(m => document.querySelector("dialog.h-avx[open]").__montage.eng, M);
         });
 
         await t('Montage : Fichier → 📤 Envoyer vers… fabrique la vidéo, la range dans les médias, l’envoie au site', async () => {
@@ -118,7 +118,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓', name); } ca
             await closeAll();
             await p.evaluate(s => window.LCNDA_EXT.newMontage(null, { audio: s, subs: [{ start: 0.5, end: 2, text: 'Bonjour, ici MAZAUD' }, { start: 2.5, end: 4.2, text: 'Et LACOMBE' }] }), SOUND);
             await openMontage();
-            await p.waitForFunction(m => eval(m).P.audio.length === 1 && eval(m).P.texts.length === 2, M, { timeout: 15000 });
+            await p.waitForFunction(m => document.querySelector("dialog.h-avx[open]").__montage.P.audio.length === 1 && document.querySelector("dialog.h-avx[open]").__montage.P.texts.length === 2, M, { timeout: 15000 });
             const s = await p.evaluate(m => { const P = eval(m).P; return { a: P.sources[P.audio[0].s], t: P.texts.map(x => ({ at: x.at, dur: x.dur, text: x.text, sub: x.sub, track: P.tracks.find(tr => tr.id === x.track)?.name })) }; }, M);
             assert.equal(s.a.src, 'media/voix.wav'); assert.equal(s.a.mediaId, SND);
             assert.deepEqual(s.t.map(x => [x.at, Math.round(x.dur * 10) / 10, x.text, x.sub, x.track]), [[0.5, 1.5, 'Bonjour, ici MAZAUD', true, 'Sous-titres'], [2.5, 1.7, 'Et LACOMBE', true, 'Sous-titres']]);
@@ -157,7 +157,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓', name); } ca
             assert.equal(await p.$('dialog.confirm-box-dialog[open]'), null, 'le son n’a pas changé : il part tel quel, sans copie');
             await clickMenu(/nouveau montage/);
             await openMontage();
-            await p.waitForFunction(m => eval(m).P.audio.length === 1 && eval(m).P.texts.length === 2, M, { timeout: 15000 });
+            await p.waitForFunction(m => document.querySelector("dialog.h-avx[open]").__montage.P.audio.length === 1 && document.querySelector("dialog.h-avx[open]").__montage.P.texts.length === 2, M, { timeout: 15000 });
             const s = await p.evaluate(m => { const P = eval(m).P; return { a: P.sources[P.audio[0].s].src, t: P.texts.map(x => [x.at, x.text, x.sub]) }; }, M);
             assert.equal(s.a, 'media/voix.wav');
             assert.deepEqual(s.t, [[1, 'Louis DURAND : Bonjour à la famille MAZAUD', true], [3.5, 'On était chez LACOMBE', true]]);

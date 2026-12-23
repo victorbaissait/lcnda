@@ -139,18 +139,33 @@ function filesOf(target) {
 }
 /** même lecture que le filet de la page : le texte entier, sans symbole devant, sans « … », « : », « ▾ » au bout */
 const LEAD = /^[\s\p{Extended_Pictographic}\p{So}\p{Sm}️‍⃣·•]+/u, TRAIL = /[\s…:▾▸→↗]+$/u;
-function translated(dict, s, ctx = '') {
+function translated(dict, s, ctx = '', depth = 0) {
     if (ctx && dict[`${ctx}|${s}`] != null) return true;
     if (dict[s] != null) return true;
     const lead = (s.match(LEAD) || [''])[0], rest = s.slice(lead.length), trail = (rest.match(TRAIL) || [''])[0], core = rest.slice(0, rest.length - trail.length);
     if (dict[rest] != null || dict[core] != null || dict[lead + core] != null) return true;
-    return patternsOf(dict).some(re => re.test(s) || re.test(core));
+    return matchesPattern(dict, s, depth) || (core !== s && matchesPattern(dict, core, depth));
 }
+/** un motif (« {n} personnes », « {a} — {b} ») ne vaut traduction que s'il a assez de lettres à lui, ou si ce qu'il attrape est traduit
+ *  aussi : sans cette règle, « {a} {b} » faisait passer TOUT texte de deux mots pour traduit, et --missing ne trouvait jamais rien. */
 const patCache = new WeakMap();
 function patternsOf(dict) {
     if (patCache.has(dict)) return patCache.get(dict);
-    const list = Object.keys(dict).filter(k => /\{[a-z_][a-z0-9_]*\}/i.test(k) && typeof dict[k] === 'string').map(k => new RegExp('^' + k.replace(/^[a-z0-9-]+\|/, '').split(/(\{[a-z_][a-z0-9_]*\})/i).map(p => (/^\{.*\}$/.test(p) ? '(.+?)' : p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join('') + '$', 'u'));
-    patCache.set(dict, list); return list;
+    const VAR = /(\{[a-z_][a-z0-9_]*\})/i;
+    const list = Object.keys(dict).filter(k => VAR.test(k) && typeof dict[k] === 'string').map(k => k.replace(/^[a-z0-9-]+\|/, '')).map(k => ({
+        re: new RegExp('^' + k.split(VAR).map(p => (/^\{.*\}$/.test(p) ? '(.+?)' : p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join('') + '$', 'u'),
+        letters: k.split(VAR).filter(p => !/^\{.*\}$/.test(p)).join('').replace(/[^\p{L}]/gu, '').length,
+        lit: k.split(VAR).filter(p => !/^\{.*\}$/.test(p)).reduce((m, p) => (p.length > m.length ? p : m), ''),
+    }));
+    // rangés par quatre lettres qui se suivent (les plus rares de chaque motif) : un texte n'essaie que les motifs qui partagent les siennes
+    const count = new Map(), by = new Map(), few = []; list.forEach(p => { p.g = grams(p.lit); p.g.forEach(g => count.set(g, (count.get(g) || 0) + 1)); });
+    list.forEach(p => { if (p.letters < 2) return; const g = [...p.g].sort((a, b) => count.get(a) - count.get(b))[0]; if (!g) { few.push(p); return; } if (!by.has(g)) by.set(g, []); by.get(g).push(p); });
+    const res = {by, few}; patCache.set(dict, res); return res;
+}
+const grams = s => { const o = new Set(); for (let i = 0; i + 4 <= s.length; i++) o.add(s.slice(i, i + 4)); return o; };
+function matchesPattern(dict, s, depth) {
+    const {by, few} = patternsOf(dict), ok = ({re, letters, lit}) => { if (!s.includes(lit)) return false; const m = re.exec(s); return !!m && m.slice(1).every(x => !looksFrench(x) || (letters >= 8 && x.length <= 24 && !/\s/.test(x.trim())) || (depth < 2 && translated(dict, x, '', depth + 1))); };
+    if (few.some(ok)) return true; for (const g of grams(s)) if (by.get(g)?.some(ok)) return true; return false;
 }
 const loadDict = code => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/i18n', `${code}.json`), 'utf8')); } catch (_) { return {}; } };
 

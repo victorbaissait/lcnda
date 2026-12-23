@@ -184,6 +184,7 @@ const RED = 'rgb(208, 24, 47)';
                 localStorage.setItem('genealogie-cadres-pages-noms', JSON.stringify({documents: 'Documents', 'documents|i:cards:ong-card.1': 'img001.png'}));
                 const A = window.LCNDA_APP; A.state.maintenanceTab = 'design'; A.setModule('maintenance');
             });
+            await p.waitForSelector('#workspace .reg-a-tabs [data-reg-a-tab]', {timeout: 30000}); await p.locator('#workspace .reg-a-tabs [data-reg-a-tab]', {hasText: 'Cadres'}).first().click(); // l’onglet « Cadres » de « Thème et couleurs »
             await p.waitForSelector('#workspace [data-cadres-all] [data-ca-row]', {timeout: 30000});
             const cnt = await p.$eval('[data-ca-count]', el => el.textContent);
             assert.match(cnt, /: 1 · .*: 1 · .*: 1/, cnt);
@@ -192,9 +193,10 @@ const RED = 'rgb(208, 24, 47)';
             const ex = '[data-ca-row="documents|i:cards:ong-card.1"]';
             assert.match(await p.$eval(ex, el => el.textContent), /img001\.png/, 'l’exception, avec le nom de la carte');
             assert.ok(await p.$(ex + ' .cadres-all-sw.has-cadre-br'), 'son aperçu');
-            await p.fill('[data-cadres-all] input[type=search]', 'img001'); await sleep(500);
+            await p.fill('[data-cadres-all] input[type=search]', 'img001');
+            await p.waitForFunction(() => document.querySelectorAll('[data-cadres-all] [data-ca-row]').length === 1, null, {timeout: 15000}).catch(() => {}); // la recherche attend la fin de la frappe : le vrai résultat, pas un délai
             assert.strictEqual(await p.$$eval('[data-cadres-all] [data-ca-row]', r => r.length), 1, 'filtre');
-            await p.fill('[data-cadres-all] input[type=search]', ''); await sleep(500);
+            await p.fill('[data-cadres-all] input[type=search]', ''); await p.waitForFunction(() => document.querySelectorAll('[data-cadres-all] [data-ca-row]').length >= 3, null, {timeout: 15000});
             await p.click(ex + ' [data-ca-drop]'); await sleep(300);
             assert.strictEqual(await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-cadres-pages') || '{}').documents), undefined, '↺ Enlever');
             const u = p.locator('.toast.undo .ui-toast-btn').last(); await u.waitFor({timeout: 8000}); await u.click(); await sleep(500);

@@ -399,7 +399,7 @@
     }
 
     /* ═════════ Données prises dans l'arbre ═════════ */
-    const api = (action, q, spec = null) => A().api(action, {...q, ...(spec ? window.LCNDA_EXT?.diagramAppOpts?.extra(spec) || {} : {})}); // spec : le groupe et la période de « Depuis l'app » (heritage-diagram-options.js)
+    const api = (action, q, spec = null) => A().api(action, {...q, ...(spec ? window.LCNDA_EXT?.diagramAppOpts?.extra(spec) || {} : {}), ...(action === 'diagram_numbers' ? window.LCNDA_EXT?.diagramLiving?.() || {} : {})}); // spec : le groupe et la période de « Depuis l'app » (heritage-diagram-options.js) ; 👁 vivants=1 : propriétaire seulement (serveur)
     const plural = (n, w) => (A()?.plural ? A().plural(n, w) : `${fmt(n, 0)} ${w}${n > 1 ? 's' : ''}`);
     const cents = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI', 'XXII'];
     const romanN = s => { const m = String(s).toUpperCase().match(/^([IVXLC]+)E?\b/); if (!m) return 999; const V = {I: 1, V: 5, X: 10, L: 50, C: 100}; let t = 0; [...m[1]].forEach((c, i, a) => { const v = V[c], nx = V[a[i + 1]] || 0; t += v < nx ? -v : v; }); return t; };

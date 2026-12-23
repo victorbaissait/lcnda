@@ -38,7 +38,7 @@ Rien n’est changé dans ta base : la note est recalculée dès qu’un fait ou
 {day} : il y a {n} ans, {a} et {b} se mariaient ¦ {day}: prieš {n} m. susituokė {a} ir {b} ¦ {day}: pirms {n} gadiem salaulājās {a} un {b} ¦ {day}: {n} aastat tagasi abiellusid {a} ja {b}
 {day} : il y a {n} ans naissait {name} ¦ {day}: prieš {n} m. gimė {name} ¦ {day}: pirms {n} gadiem piedzima {name} ¦ {day}: {n} aastat tagasi sündis {name}
 {what} dans l’arbre : {list} ¦ {what} medyje: {list} ¦ {what} kokā: {list} ¦ {what} puus: {list}
-Nouveau dans les médias : « {title} » ¦ Nauja medijose: „{title}“ ¦ Jauns medijos: “{title}” ¦ Uus meedias: „{title}”
+Nouveau dans les médias : « {title} » ¦ Nauja medijose: „{title}“ ¦ Jauns medijos: „{title}“ ¦ Uus meedias: „{title}“
 La lettre des {nm} ¦ {nm} šeimos laiškas ¦ {nm} ģimenes vēstule ¦ Perekond {nm} kiri
 Bonjour à tous ! Voici les nouvelles de la famille ce mois-ci. ¦ Sveiki visi! Štai šio mėnesio šeimos naujienos. ¦ Sveiki visi! Lūk, ģimenes ziņas šajā mēnesī. ¦ Tere kõigile! Siin on perekonna selle kuu uudised.
 Photo : {title} ¦ Nuotrauka: {title} ¦ Fotogrāfija: {title} ¦ Foto: {title}
@@ -57,7 +57,7 @@ LETTRE DE FAMILLE ¦ ŠEIMOS LAIŠKAS ¦ ĢIMENES VĒSTULE ¦ PEREKIRI
 La photo de la lettre ¦ Laiško nuotrauka ¦ Vēstules fotogrāfija ¦ Kirja foto
 Lettre de famille ¦ Šeimos laiškas ¦ Ģimenes vēstule ¦ Perekiri
 La lettre du mois remplie toute seule : anniversaires, dernières découvertes, une photo, un ancêtre à l’honneur. Tout se retouche. ¦ Mėnesio laiškas užpildomas pats: sukaktys, naujausi atradimai, nuotrauka, protėvis dėmesio centre. Viską galima taisyti. ¦ Mēneša vēstule aizpildās pati: jubilejas, jaunākie atklājumi, fotogrāfija, godināmais sencis. Visu var labot. ¦ Kuu kiri täitub ise: tähtpäevad, viimased avastused, foto, esivanem tähelepanu keskmes. Kõike saab muuta.
-Lettre gardée : « {title} » (Listes → Lettres de famille) ¦ Laiškas išsaugotas: „{title}“ (Sąrašai → Šeimos laiškai) ¦ Vēstule saglabāta: “{title}” (Saraksti → Ģimenes vēstules) ¦ Kiri hoitud: „{title}” (Loendid → Perekirjad)
+Lettre gardée : « {title} » (Listes → Lettres de famille) ¦ Laiškas išsaugotas: „{title}“ (Sąrašai → Šeimos laiškai) ¦ Vēstule saglabāta: „{title}“ (Saraksti → Ģimenes vēstules) ¦ Kiri hoitud: „{title}“ (Loendid → Perekirjad)
 💾 Garder ¦ 💾 Išsaugoti ¦ 💾 Saglabāt ¦ 💾 Hoia alles
 Ranger la lettre dans Listes → Lettres de famille ¦ Įdėti laišką į Sąrašai → Šeimos laiškai ¦ Ievietot vēstuli: Saraksti → Ģimenes vēstules ¦ Pane kiri: Loendid → Perekirjad
 PDF ¦ PDF ¦ PDF ¦ PDF
@@ -81,7 +81,7 @@ Supprimer la lettre ¦ Ištrinti laišką ¦ Dzēst vēstuli ¦ Kustuta kiri
 Aucune lettre gardée pour l’instant ¦ Kol kas nėra išsaugotų laiškų ¦ Pagaidām nav saglabātu vēstuļu ¦ Hoitud kirju veel pole
 Fais celle du mois dans ✨ Trésors → « 💌 Lettre de famille », puis « 💾 Garder ». ¦ Padaryk mėnesio laišką: ✨ Lobiai → „💌 Šeimos laiškas“, tada „💾 Išsaugoti“. ¦ Izveido mēneša vēstuli: ✨ Dārgumi → “💌 Ģimenes vēstule”, tad “💾 Saglabāt”. ¦ Tee kuu kiri: ✨ Aarded → „💌 Perekiri”, siis „💾 Hoia alles”.
 💌 Faire la lettre du mois ¦ 💌 Padaryti mėnesio laišką ¦ 💌 Izveidot mēneša vēstuli ¦ 💌 Tee kuu kiri
-Lettre « {title} » supprimée ¦ Laiškas „{title}“ ištrintas ¦ Vēstule “{title}” izdzēsta ¦ Kiri „{title}” kustutatud
+Lettre « {title} » supprimée ¦ Laiškas „{title}“ ištrintas ¦ Vēstule „{title}“ izdzēsta ¦ Kiri „{title}“ kustutatud
 « d’accord », dit {who}. ¦ „sutinku“, sako {who}. ¦ “piekrītu”, saka {who}. ¦ „nõus”, ütleb {who}.
 « faux », dit {who}. ¦ „klaidinga“, sako {who}. ¦ “nepareizi”, saka {who}. ¦ „vale”, ütleb {who}.
 Que faire de cette remarque ? ¦ Ką daryti su šia pastaba? ¦ Ko darīt ar šo piezīmi? ¦ Mida selle märkusega teha?
@@ -93,7 +93,7 @@ Importer les remarques d’une relecture ¦ Importuoti peržiūros pastabas ¦ I
 le fichier « remarques-….json » ¦ failas „remarques-….json“ ¦ fails “remarques-….json” ¦ fail „remarques-….json”
 Le fichier que ton cousin t’a renvoyé avec « ⤓ Renvoyer mes remarques ». ¦ Failas, kurį pusbrolis grąžino mygtuku „⤓ Grąžinti mano pastabas“. ¦ Fails, ko brālēns atsūtīja ar “⤓ Atsūtīt manas piezīmes”. ¦ Fail, mille nõbu saatis nupuga „⤓ Saada mu märkused tagasi”.
 Ce fichier est trop gros pour un fichier de remarques. ¦ Failas per didelis pastabų failui. ¦ Fails ir par lielu piezīmju failam. ¦ Fail on märkuste faili jaoks liiga suur.
-<b>{what}</b> de <b>{who}</b> sur « {title} » ({date}). Pour chaque fait : accepte, refuse ou garde pour plus tard ¦ <b>{what}</b> nuo <b>{who}</b> apie „{title}“ ({date}). Kiekvienam faktui: priimk, atmesk arba palik vėlesniam laikui ¦ <b>{what}</b> no <b>{who}</b> par “{title}” ({date}). Katram faktam: pieņem, noraidi vai atstāj vēlākam ¦ <b>{what}</b> isikult <b>{who}</b> teemal „{title}” ({date}). Iga fakti puhul: nõustu, keeldu või jäta hilisemaks
+<b>{what}</b> de <b>{who}</b> sur « {title} » ({date}). Pour chaque fait : accepte, refuse ou garde pour plus tard ¦ <b>{what}</b> nuo <b>{who}</b> apie „{title}“ ({date}). Kiekvienam faktui: priimk, atmesk arba palik vėlesniam laikui ¦ <b>{what}</b> no <b>{who}</b> par „{title}“ ({date}). Katram faktam: pieņem, noraidi vai atstāj vēlākam ¦ <b>{what}</b> isikult <b>{who}</b> teemal „{title}“ ({date}). Iga fakti puhul: nõustu, keeldu või jäta hilisemaks
 Ces remarques ont <b>déjà été importées</b> ¦ Šios pastabos <b>jau importuotos</b> ¦ Šīs piezīmes <b>jau ir importētas</b> ¦ Need märkused on <b>juba imporditud</b>
 Aucune remarque dans ce fichier ¦ Šiame faile pastabų nėra ¦ Šajā failā nav piezīmju ¦ Selles failis pole märkusi
 {what} sur des faits qui ne sont plus dans la base : mises de côté. ¦ {what} apie faktus, kurių bazėje nebėra: atidėta. ¦ {what} par faktiem, kuru vairs nav datubāzē: atliktas malā. ¦ {what} faktide kohta, mida andmebaasis enam pole: kõrvale pandud.
@@ -109,7 +109,7 @@ Supprimer la relecture ¦ Ištrinti peržiūrą ¦ Dzēst pārskatīšanu ¦ Kus
 Relectures de branche ¦ Šakų peržiūros ¦ Zaru pārskatīšanas ¦ Harude ülevaatused
 ＋ Demander une relecture… ¦ ＋ Paprašyti peržiūros… ¦ ＋ Lūgt pārskatīšanu… ¦ ＋ Palu ülevaatust…
 Aucune relecture : « 📤 Partager avec la famille » avec la case « 🖊 Demander une relecture », ou fiche → ⋯ → « 🖊 Faire relire cette branche… ». ¦ Peržiūrų nėra: „📤 Bendrinti su šeima“ su langeliu „🖊 Paprašyti peržiūros“ arba kortelė → ⋯ → „🖊 Duoti peržiūrėti šią šaką…“. ¦ Nav pārskatīšanu: “📤 Kopīgot ar ģimeni” ar rūtiņu “🖊 Lūgt pārskatīšanu” vai kartīte → ⋯ → “🖊 Dot pārskatīt šo zaru…”. ¦ Ülevaatusi pole: „📤 Jaga perega” märkeruuduga „🖊 Palu ülevaatust” või kaart → ⋯ → „🖊 Lase see haru üle vaadata…”.
-Relecture « {title} » supprimée ¦ Peržiūra „{title}“ ištrinta ¦ Pārskatīšana “{title}” izdzēsta ¦ Ülevaatus „{title}” kustutatud
+Relecture « {title} » supprimée ¦ Peržiūra „{title}“ ištrinta ¦ Pārskatīšana „{title}“ izdzēsta ¦ Ülevaatus „{title}“ kustutatud
 Faire relire cette branche… ¦ Duoti peržiūrėti šią šaką… ¦ Dot pārskatīt šo zaru… ¦ Lase see haru üle vaadata…
 {who} pense que c’est faux : {c} ¦ {who} mano, kad tai klaidinga: {c} ¦ {who} domā, ka tas ir nepareizi: {c} ¦ {who} arvab, et see on vale: {c}
 {who} est d’accord ¦ {who} sutinka ¦ {who} piekrīt ¦ {who} on nõus
@@ -211,8 +211,8 @@ Ces outils ne sont pas encore prêts : relance l’app. ¦ Šie įrankiai dar ne
 Cette demande de relecture n’existe plus. ¦ Šio peržiūros prašymo nebėra. ¦ Šis pārskatīšanas pieprasījums vairs nepastāv. ¦ Seda ülevaatuse palvet enam pole.
 {who} confirme : {fact}. ¦ {who} patvirtina: {fact}. ¦ {who} apstiprina: {fact}. ¦ {who} kinnitab: {fact}.
 Confirmé par {who} : {fact} ¦ Patvirtino {who}: {fact} ¦ Apstiprināja {who}: {fact} ¦ Kinnitas {who}: {fact}
-{who}, relecture « {title} », le {date} ¦ {who}, peržiūra „{title}“, {date} ¦ {who}, pārskatīšana “{title}”, {date} ¦ {who}, ülevaatus „{title}”, {date}
+{who}, relecture « {title} », le {date} ¦ {who}, peržiūra „{title}“, {date} ¦ {who}, pārskatīšana „{title}“, {date} ¦ {who}, ülevaatus „{title}“, {date}
 Relecture d’une branche ¦ Šakos peržiūra ¦ Zara pārskatīšana ¦ Haru ülevaatus
 {who} pense que c’est faux. ¦ {who} mano, kad tai klaidinga. ¦ {who} domā, ka tas ir nepareizi. ¦ {who} arvab, et see on vale.
-relecture « {title} », le {date} ¦ peržiūra „{title}“, {date} ¦ pārskatīšana “{title}”, {date} ¦ ülevaatus „{title}”, {date}
+relecture « {title} », le {date} ¦ peržiūra „{title}“, {date} ¦ pārskatīšana „{title}“, {date} ¦ ülevaatus „{title}“, {date}
 💬 Remarque de {who} ¦ 💬 {who} pastaba ¦ 💬 {who} piezīme ¦ 💬 Märkus: {who}

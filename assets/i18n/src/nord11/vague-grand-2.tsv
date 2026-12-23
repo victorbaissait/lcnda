@@ -1,5 +1,5 @@
 fr ¦ vi ¦ id
-Au bout de combien de jours sans nouvelles un animal est-il « en retard » ? Rouge au double du délai. ¦ Sau bao nhiêu ngày không có tin thì một con vật bị coi là « trễ »? Màu đỏ khi gấp đôi thời hạn. ¦ Setelah berapa hari tanpa kabar seekor hewan dianggap « terlambat »? Merah saat dua kali batas waktu.
+Au bout de combien de jours sans nouvelles un animal est-il « en retard » ? Rouge au double du délai. ¦ Sau bao nhiêu ngày không có tin thì một con vật bị coi là “trễ”? Màu đỏ khi gấp đôi thời hạn. ¦ Setelah berapa hari tanpa kabar seekor hewan dianggap “terlambat”? Merah saat dua kali batas waktu.
 Espèce inconnue ¦ Loài không rõ ¦ Spesies tidak diketahui
 Délais par espèce changés ¦ Đã đổi thời hạn theo loài ¦ Batas waktu per spesies diubah
 Animal (nom, bague…) ¦ Con vật (tên, vòng…) ¦ Hewan (nama, cincin…)
@@ -32,8 +32,8 @@ Date : ____________  Observateur : ____________________  Météo : ____________ 
 SUCCESSIONS ¦ THỪA KẾ ¦ PEWARISAN
 Qui s’en charge ? ¦ Ai phụ trách? ¦ Siapa yang menangani?
 ex. Claire LACOMBE (vide : personne) ¦ vd. Claire LACOMBE (để trống: không ai) ¦ mis. Claire LACOMBE (kosong: tidak ada)
-C’est moi (pour le filtre « Mes dossiers ») ¦ Là tôi (cho bộ lọc « Hồ sơ của tôi ») ¦ Ini aku (untuk filter « Berkasku »)
-Sur cet ordinateur, « moi » = {name}. ¦ Trên máy tính này, « tôi » = {name}. ¦ Di komputer ini, « aku » = {name}.
+C’est moi (pour le filtre « Mes dossiers ») ¦ Là tôi (cho bộ lọc “Hồ sơ của tôi”) ¦ Ini aku (untuk filter “Berkasku”)
+Sur cet ordinateur, « moi » = {name}. ¦ Trên máy tính này, “tôi” = {name}. ¦ Di komputer ini, “aku” = {name}.
 Confié à {who} ¦ Giao cho {who} ¦ Diserahkan ke {who}
 Plus personne n’en est chargé ¦ Không còn ai phụ trách ¦ Tidak ada lagi yang menangani
 Chargé du dossier : ¦ Người phụ trách hồ sơ: ¦ Penanggung jawab berkas:
@@ -50,8 +50,8 @@ rien de trouvé ¦ không tìm thấy gì ¦ tidak ada yang ditemukan
 PIÈCE ¦ GIẤY TỜ ¦ DOKUMEN
 🔎 Lecture automatique — à vérifier ¦ 🔎 Đọc tự động — cần kiểm tra ¦ 🔎 Pembacaan otomatis — perlu diperiksa
 ✍️ Noter au journal ¦ ✍️ Ghi vào nhật ký ¦ ✍️ Catat di jurnal
-Ce que la machine a cru lire sur « {t} ». Décoche ce qui est faux : rien n’est changé dans les fiches. ¦ Những gì máy nghĩ là đã đọc được trên « {t} ». Bỏ chọn những gì sai: không có gì thay đổi trong các hồ sơ. ¦ Apa yang dikira mesin terbaca pada « {t} ». Hapus centang yang salah: tidak ada yang diubah di profil.
-Lecture automatique de la pièce « {p} » (à vérifier) — {line} ¦ Đọc tự động giấy tờ « {p} » (cần kiểm tra) — {line} ¦ Pembacaan otomatis dokumen « {p} » (perlu diperiksa) — {line}
+Ce que la machine a cru lire sur « {t} ». Décoche ce qui est faux : rien n’est changé dans les fiches. ¦ Những gì máy nghĩ là đã đọc được trên “{t}”. Bỏ chọn những gì sai: không có gì thay đổi trong các hồ sơ. ¦ Apa yang dikira mesin terbaca pada “{t}”. Hapus centang yang salah: tidak ada yang diubah di profil.
+Lecture automatique de la pièce « {p} » (à vérifier) — {line} ¦ Đọc tự động giấy tờ “{p}” (cần kiểm tra) — {line} ¦ Pembacaan otomatis dokumen “{p}” (perlu diperiksa) — {line}
 Noté au journal du dossier. ¦ Đã ghi vào nhật ký hồ sơ. ¦ Dicatat di jurnal berkas.
 Lire le texte de l’acte scanné et proposer noms, dates et lieux ¦ Đọc chữ của văn bản đã quét và gợi ý tên, ngày và nơi ¦ Baca teks akta hasil pindaian dan usulkan nama, tanggal, dan tempat
 🔎 Lire la pièce ¦ 🔎 Đọc giấy tờ ¦ 🔎 Baca dokumen
@@ -80,11 +80,11 @@ Aucune différence : la fiche est comme avant cette modification. ¦ Không có 
 Aucune union enregistrée pour cette fiche. ¦ Hồ sơ này chưa ghi cuộc hôn phối nào. ¦ Belum ada pernikahan tercatat untuk profil ini.
 Avant cette modification ¦ Trước lần sửa này ¦ Sebelum perubahan ini
 Caché en mode consultation, dans les exports, les partages et le site. ¦ Ẩn trong chế độ xem, trong bản xuất, khi chia sẻ và trên trang web. ¦ Disembunyikan dalam mode lihat, ekspor, berbagi, dan situs.
-Cet élément n’existe plus : utilise « Restaurer » s’il a été supprimé. ¦ Mục này không còn nữa: hãy dùng « Khôi phục » nếu nó đã bị xóa. ¦ Item ini sudah tidak ada: gunakan « Pulihkan » jika sudah dihapus.
-Cette fiche a {n} {what} : garde la bonne, l’autre devient une « autre version » de ce fait. ¦ Hồ sơ này có {n} {what}: giữ cái đúng, cái kia thành « phiên bản khác » của sự kiện này. ¦ Profil ini punya {n} {what}: simpan yang benar, yang lain menjadi « versi lain » dari fakta ini.
+Cet élément n’existe plus : utilise « Restaurer » s’il a été supprimé. ¦ Mục này không còn nữa: hãy dùng “Khôi phục” nếu nó đã bị xóa. ¦ Item ini sudah tidak ada: gunakan “Pulihkan” jika sudah dihapus.
+Cette fiche a {n} {what} : garde la bonne, l’autre devient une « autre version » de ce fait. ¦ Hồ sơ này có {n} {what}: giữ cái đúng, cái kia thành “phiên bản khác” của sự kiện này. ¦ Profil ini punya {n} {what}: simpan yang benar, yang lain menjadi “versi lain” dari fakta ini.
 Chargement de la fiche familiale… ¦ Đang tải hồ sơ gia đình… ¦ Memuat lembar keluarga…
 Chargement des pesées… ¦ Đang tải các lần cân… ¦ Memuat penimbangan…
-Choisis « ⤓ PDF » pour enregistrer le fichier. ¦ Chọn « ⤓ PDF » để lưu tệp. ¦ Pilih « ⤓ PDF » untuk menyimpan berkas.
+Choisis « ⤓ PDF » pour enregistrer le fichier. ¦ Chọn “⤓ PDF” để lưu tệp. ¦ Pilih “⤓ PDF” untuk menyimpan berkas.
 Confidentialité et recherche ¦ Riêng tư và tìm kiếm ¦ Privasi dan penelusuran
 Courbe de poids ¦ Đường cân nặng ¦ Kurva berat
 Créer la famille ¦ Tạo gia đình ¦ Buat keluarga
@@ -104,7 +104,7 @@ Fiche en JSON ¦ Hồ sơ dạng JSON ¦ Profil dalam JSON
 Fiche familiale ¦ Hồ sơ gia đình ¦ Lembar keluarga
 Fiche familiale de {nm} ¦ Hồ sơ gia đình của {nm} ¦ Lembar keluarga {nm}
 Fiche familiale… ¦ Hồ sơ gia đình… ¦ Lembar keluarga…
-Gardé : l’autre version est notée dans « Date alternative ». ¦ Đã giữ: phiên bản kia được ghi ở « Ngày thay thế ». ¦ Disimpan: versi lainnya dicatat di « Tanggal alternatif ».
+Gardé : l’autre version est notée dans « Date alternative ». ¦ Đã giữ: phiên bản kia được ghi ở “Ngày thay thế”. ¦ Disimpan: versi lainnya dicatat di “Tanggal alternatif”.
 Genre inconnu ¦ Giới tính không rõ ¦ Jenis kelamin tidak diketahui
 Hors Sosa ¦ Ngoài Sosa ¦ Di luar Sosa
 Imprimer la fiche ¦ In hồ sơ ¦ Cetak profil
@@ -124,7 +124,7 @@ Pas encore de pesée : ajoute un poids dans 🩺 Santé. ¦ Chưa có lần cân
 Personnaliser l’export… ¦ Tùy chỉnh bản xuất… ¦ Sesuaikan ekspor…
 Prénom NOM, ou choisis une fiche ¦ Tên HỌ, hoặc chọn một hồ sơ ¦ Nama MARGA, atau pilih profil
 Père, mère, mariage et enfants en une seule saisie ¦ Cha, mẹ, hôn nhân và con cái trong một lần nhập ¦ Ayah, ibu, pernikahan, dan anak dalam satu kali isi
-Père, mère, mariage et enfants en une seule saisie. Pour chaque nom : choisis une fiche existante, ou tape « Prénom NOM » pour en créer une. ¦ Cha, mẹ, hôn nhân và con cái trong một lần nhập. Với mỗi tên: chọn một hồ sơ có sẵn, hoặc gõ « Tên HỌ » để tạo mới. ¦ Ayah, ibu, pernikahan, dan anak dalam satu kali isi. Untuk setiap nama: pilih profil yang ada, atau ketik « Nama MARGA » untuk membuat baru.
+Père, mère, mariage et enfants en une seule saisie. Pour chaque nom : choisis une fiche existante, ou tape « Prénom NOM » pour en créer une. ¦ Cha, mẹ, hôn nhân và con cái trong một lần nhập. Với mỗi tên: chọn một hồ sơ có sẵn, hoặc gõ “Tên HỌ” để tạo mới. ¦ Ayah, ibu, pernikahan, dan anak dalam satu kali isi. Untuk setiap nama: pilih profil yang ada, atau ketik “Nama MARGA” untuk membuat baru.
 Recherche du chemin… ¦ Đang tìm đường… ¦ Mencari jalur…
 Remis : {f} ¦ Đã khôi phục: {f} ¦ Dikembalikan: {f}
 Rien à exporter dans cet écran. ¦ Không có gì để xuất trong màn hình này. ¦ Tidak ada yang bisa diekspor di layar ini.
@@ -175,7 +175,7 @@ parent de ¦ cha/mẹ của ¦ orang tua dari
 🧭 Ton lien avec cette personne ¦ 🧭 Quan hệ của bạn với người này ¦ 🧭 Hubunganmu dengan orang ini
 🧭 personne de départ ¦ 🧭 người gốc ¦ 🧭 orang awal
 Nouveau… dans l’onglet ouvert (une personne dans Personnes) ¦ Mới… trong thẻ đang mở (một người trong Người) ¦ Baru… di tab yang terbuka (satu orang di Orang)
-Annuler la dernière modification d’une fiche (hors d’une case de texte, tout de suite, avec « ↷ Rétablir ») ¦ Hoàn tác lần sửa gần nhất của một hồ sơ (ngoài ô văn bản, ngay lập tức, với « ↷ Làm lại ») ¦ Urungkan perubahan terakhir pada profil (di luar kotak teks, langsung, dengan « ↷ Ulangi »)
+Annuler la dernière modification d’une fiche (hors d’une case de texte, tout de suite, avec « ↷ Rétablir ») ¦ Hoàn tác lần sửa gần nhất của một hồ sơ (ngoài ô văn bản, ngay lập tức, với “↷ Làm lại”) ¦ Urungkan perubahan terakhir pada profil (di luar kotak teks, langsung, dengan “↷ Ulangi”)
 Exporter ce que montre l’onglet ouvert (⤓ Exporter) ¦ Xuất những gì thẻ đang mở hiển thị (⤓ Xuất) ¦ Ekspor apa yang ditampilkan tab terbuka (⤓ Ekspor)
 Chercher dans la colonne de gauche ¦ Tìm trong cột bên trái ¦ Cari di kolom kiri
 Aucune personne ne correspond à ces filtres. ¦ Không có người nào khớp với các bộ lọc này. ¦ Tidak ada orang yang cocok dengan filter ini.
@@ -188,13 +188,13 @@ Date alternative ¦ Ngày thay thế ¦ Tanggal alternatif
 Lieu (n°) ¦ Nơi (số) ¦ Tempat (no.)
 Type (n°) ¦ Loại (số) ¦ Jenis (no.)
 Confidentiel ¦ Riêng tư ¦ Rahasia
-A : « {a} » ({na}) · B : « {b} » ({nb}) → {n} personne(s) {op}. ¦ A: « {a} » ({na}) · B: « {b} » ({nb}) → {n} người {op}. ¦ A: « {a} » ({na}) · B: « {b} » ({nb}) → {n} orang {op}.
+A : « {a} » ({na}) · B : « {b} » ({nb}) → {n} personne(s) {op}. ¦ A: “{a}” ({na}) · B: “{b}” ({nb}) → {n} người {op}. ¦ A: “{a}” ({na}) · B: “{b}” ({nb}) → {n} orang {op}.
 Acte à commander supprimé ¦ Đã xóa giấy tờ cần đặt ¦ Akta untuk dipesan dihapus
 Ajouter à une liste ¦ Thêm vào danh sách ¦ Tambahkan ke daftar
 Apparence (thème, couleurs, police) ¦ Giao diện (chủ đề, màu, phông chữ) ¦ Tampilan (tema, warna, huruf)
 Aucune citation ne contient ce texte. ¦ Không có trích dẫn nào chứa đoạn chữ này. ¦ Tidak ada kutipan yang berisi teks ini.
-Aucune de « Mes listes » ne contient des personnes : crée-en une dans Réglages → Éditeur de listes. ¦ Không có « Danh sách của tôi » nào chứa người: hãy tạo một danh sách trong Cài đặt → Trình chỉnh sửa danh sách. ¦ Tidak ada « Daftar saya » yang berisi orang: buat satu di Pengaturan → Editor daftar.
-Aucune ligne ne contient « {find} ». ¦ Không có dòng nào chứa « {find} ». ¦ Tidak ada baris yang berisi « {find} ».
+Aucune de « Mes listes » ne contient des personnes : crée-en une dans Réglages → Éditeur de listes. ¦ Không có “Danh sách của tôi” nào chứa người: hãy tạo một danh sách trong Cài đặt → Trình chỉnh sửa danh sách. ¦ Tidak ada “Daftar saya” yang berisi orang: buat satu di Pengaturan → Editor daftar.
+Aucune ligne ne contient « {find} ». ¦ Không có dòng nào chứa “{find}”. ¦ Tidak ada baris yang berisi “{find}”.
 Aucune source ne contient ce texte. ¦ Không có nguồn nào chứa đoạn chữ này. ¦ Tidak ada sumber yang berisi teks ini.
 Ce qui est dans une recherche enregistrée et pas dans l’autre (ex. les Sosa nés en Corrèze sans acte de baptême) : pour trouver les trous. ¦ Những gì có trong một tìm kiếm đã lưu mà không có trong cái kia (vd. các Sosa sinh ở Corrèze mà không có giấy rửa tội): để tìm chỗ thiếu. ¦ Apa yang ada di satu pencarian tersimpan tapi tidak di yang lain (mis. Sosa yang lahir di Corrèze tanpa akta baptis): untuk menemukan celah.
 Changer cette ligne ¦ Đổi dòng này ¦ Ubah baris ini
@@ -208,7 +208,7 @@ Choisis où chercher. ¦ Hãy chọn nơi cần tìm. ¦ Pilih di mana mencari.
 Citée ¦ Được trích dẫn ¦ Dikutip
 Cocher {name} ¦ Chọn {name} ¦ Centang {name}
 Comparer deux recherches ¦ So sánh hai tìm kiếm ¦ Bandingkan dua pencarian
-Corrige une faute partout d’un coup (« cultivatr » → « cultivateur »). Tu vois d’abord chaque ligne qui changerait ; décoche celles à garder. « ↶ Annuler » remet tout comme avant. ¦ Sửa một lỗi ở mọi nơi trong một lần (« cultivatr » → « cultivateur »). Bạn sẽ thấy trước mỗi dòng sẽ thay đổi; bỏ chọn những dòng muốn giữ. « ↶ Hoàn tác » trả mọi thứ về như cũ. ¦ Perbaiki salah ketik di mana saja sekaligus (« cultivatr » → « cultivateur »). Kamu lihat dulu setiap baris yang akan berubah; hapus centang yang mau dipertahankan. « ↶ Urungkan » mengembalikan semuanya seperti semula.
+Corrige une faute partout d’un coup (« cultivatr » → « cultivateur »). Tu vois d’abord chaque ligne qui changerait ; décoche celles à garder. « ↶ Annuler » remet tout comme avant. ¦ Sửa một lỗi ở mọi nơi trong một lần (“cultivatr” → “cultivateur”). Bạn sẽ thấy trước mỗi dòng sẽ thay đổi; bỏ chọn những dòng muốn giữ. “↶ Hoàn tác” trả mọi thứ về như cũ. ¦ Perbaiki salah ketik di mana saja sekaligus (“cultivatr” → “cultivateur”). Kamu lihat dulu setiap baris yang akan berubah; hapus centang yang mau dipertahankan. “↶ Urungkan” mengembalikan semuanya seperti semula.
 Dernières recherches vidées ¦ Đã xóa các tìm kiếm gần đây ¦ Pencarian terakhir dikosongkan
 Descriptions des événements ¦ Mô tả sự kiện ¦ Deskripsi peristiwa
 Définition supprimée ¦ Đã xóa định nghĩa ¦ Definisi dihapus
@@ -219,7 +219,7 @@ Ex : cultivateur (vide = effacer) ¦ Vd: cultivateur (để trống = xóa) ¦ M
 Ex : cultivatr ¦ Vd: cultivatr ¦ Mis.: cultivatr
 Ex : registre paroissial, folio 12, Tulle… ¦ Vd: sổ giáo xứ, tờ 12, Tulle… ¦ Mis.: register paroki, folio 12, Tulle…
 Extrait ¦ Trích đoạn ¦ Kutipan
-Fais-les dans « Recherche multicritère », puis « Enregistrer ». ¦ Hãy tạo chúng trong « Tìm kiếm nhiều tiêu chí », rồi « Lưu ». ¦ Buat di « Pencarian multikriteria », lalu « Simpan ».
+Fais-les dans « Recherche multicritère », puis « Enregistrer ». ¦ Hãy tạo chúng trong “Tìm kiếm nhiều tiêu chí”, rồi “Lưu”. ¦ Buat di “Pencarian multikriteria”, lalu “Simpan”.
 Graphiques et tableau de bord ¦ Biểu đồ và bảng điều khiển ¦ Grafik dan dasbor
 Il faut au moins deux recherches enregistrées. ¦ Cần ít nhất hai tìm kiếm đã lưu. ¦ Perlu setidaknya dua pencarian tersimpan.
 Lacune supprimée ¦ Đã xóa chỗ thiếu ¦ Celah dihapus
@@ -257,7 +257,7 @@ Résultats de la recherche ¦ Kết quả tìm kiếm ¦ Hasil pencarian
 Sections ouvertes ou fermées ¦ Các mục mở hoặc đóng ¦ Bagian terbuka atau tertutup
 Seulement les décédés ¦ Chỉ người đã mất ¦ Hanya yang sudah meninggal
 Seulement les vivants ¦ Chỉ người còn sống ¦ Hanya yang masih hidup
-Seules les {n} premières lignes sont montrées ; « Remplacer » change les lignes cochées. ¦ Chỉ hiện {n} dòng đầu; « Thay thế » đổi các dòng đã chọn. ¦ Hanya {n} baris pertama yang ditampilkan; « Ganti » mengubah baris yang dicentang.
+Seules les {n} premières lignes sont montrées ; « Remplacer » change les lignes cochées. ¦ Chỉ hiện {n} dòng đầu; “Thay thế” đổi các dòng đã chọn. ¦ Hanya {n} baris pertama yang ditampilkan; “Ganti” mengubah baris yang dicentang.
 Sources et citations ¦ Nguồn và trích dẫn ¦ Sumber dan kutipan
 Suppression impossible ici. ¦ Không thể xóa ở đây. ¦ Tidak bisa dihapus di sini.
 Tape au moins deux lettres. ¦ Hãy gõ ít nhất hai chữ cái. ¦ Ketik setidaknya dua huruf.
@@ -279,14 +279,14 @@ dans une seule des deux ¦ chỉ trong một trong hai ¦ hanya di salah satu
 {n} cochée(s) sur {t} ¦ Đã chọn {n} trên {t} ¦ {n} dicentang dari {t}
 {n} ligne(s) cochée(s) sur {t} ¦ Đã chọn {n} dòng trên {t} ¦ {n} baris dicentang dari {t}
 {rel} de {name} : {n} personne(s). ¦ {rel} của {name}: {n} người. ¦ {rel} dari {name}: {n} orang.
-« Tous les cousins germains de… », « les descendants vivants de… nés après 1900 » : choisis une personne et un lien. ¦ « Tất cả anh chị em họ của… », « hậu duệ còn sống của… sinh sau 1900 »: hãy chọn một người và một quan hệ. ¦ « Semua sepupu dari… », « keturunan yang masih hidup dari… lahir setelah 1900 »: pilih satu orang dan satu hubungan.
+« Tous les cousins germains de… », « les descendants vivants de… nés après 1900 » : choisis une personne et un lien. ¦ “Tất cả anh chị em họ của…”, “hậu duệ còn sống của… sinh sau 1900”: hãy chọn một người và một quan hệ. ¦ “Semua sepupu dari…”, “keturunan yang masih hidup dari… lahir setelah 1900”: pilih satu orang dan satu hubungan.
 Étiqueter {n} personne(s) ¦ Gắn nhãn cho {n} người ¦ Beri label {n} orang
 ⟳ Recharger la page ¦ ⟳ Tải lại trang ¦ ⟳ Muat ulang halaman
-🏷 « {label} » posée sur {n} personne(s) ¦ 🏷 Đã gắn « {label} » cho {n} người ¦ 🏷 « {label} » dipasang pada {n} orang
+🏷 « {label} » posée sur {n} personne(s) ¦ 🏷 Đã gắn “{label}” cho {n} người ¦ 🏷 “{label}” dipasang pada {n} orang
 🏷 Étiqueter ¦ 🏷 Gắn nhãn ¦ 🏷 Beri label
 📊 Comparer deux recherches ¦ 📊 So sánh hai tìm kiếm ¦ 📊 Bandingkan dua pencarian
 📑 Ajouter à Mes listes ¦ 📑 Thêm vào Danh sách của tôi ¦ 📑 Tambahkan ke Daftar saya
-📑 {n} personne(s) ajoutée(s) à « {list} » ¦ 📑 Đã thêm {n} người vào « {list} » ¦ 📑 {n} orang ditambahkan ke « {list} »
+📑 {n} personne(s) ajoutée(s) à « {list} » ¦ 📑 Đã thêm {n} người vào “{list}” ¦ 📑 {n} orang ditambahkan ke “{list}”
 📚 Sources ({n}) ¦ 📚 Nguồn ({n}) ¦ 📚 Sumber ({n})
 🔁 Chercher et remplacer ¦ 🔁 Tìm và thay thế ¦ 🔁 Cari dan ganti
 🔁 Remplacer ¦ 🔁 Thay thế ¦ 🔁 Ganti
@@ -299,8 +299,8 @@ dans une seule des deux ¦ chỉ trong một trong hai ¦ hanya di salah satu
 🗄 Santé de la base ¦ 🗄 Tình trạng cơ sở dữ liệu ¦ 🗄 Kesehatan basis data
 🧬 Lien de parenté ¦ 🧬 Quan hệ họ hàng ¦ 🧬 Hubungan kekerabatan
 🧾 Sources et citations ¦ 🧾 Nguồn và trích dẫn ¦ 🧾 Sumber dan kutipan
-Lieux « {q} » ¦ Nơi « {q} » ¦ Tempat « {q} »
-Transcriptions « {q} » ¦ Bản chép « {q} » ¦ Transkripsi « {q} »
+Lieux « {q} » ¦ Nơi “{q}” ¦ Tempat “{q}”
+Transcriptions « {q} » ¦ Bản chép “{q}” ¦ Transkripsi “{q}”
 Export impossible : les événements confidentiels n’ont pas pu être retirés. Réessaie dans un instant. ¦ Không thể xuất: không gỡ được các sự kiện riêng tư. Hãy thử lại sau giây lát. ¦ Ekspor gagal: peristiwa rahasia tidak bisa dihapus. Coba lagi sebentar lagi.
 Les événements confidentiels n’ont pas pu être cachés : réessaie dans un instant. ¦ Không ẩn được các sự kiện riêng tư: hãy thử lại sau giây lát. ¦ Peristiwa rahasia tidak bisa disembunyikan: coba lagi sebentar lagi.
 , ni les fiches et événements confidentiels. ¦ , cũng không có các hồ sơ và sự kiện riêng tư. ¦ , juga tanpa profil dan peristiwa rahasia.
@@ -349,8 +349,8 @@ Vierges (jamais envoyées) ¦ Còn trắng (chưa từng gửi) ¦ Kosong (tidak
 Il manque les n° {n} ¦ Thiếu các số {n} ¦ Nomor {n} belum ada
 Il manque le n° {n} ¦ Thiếu số {n} ¦ Nomor {n} belum ada
 cartes ¦ tấm thiệp ¦ kartu
-Marge de « vers » ¦ Biên độ của « khoảng » ¦ Batas « sekitar »
-Portée de « avant » / « après » ¦ Phạm vi của « trước » / « sau » ¦ Jangkauan « sebelum » / « sesudah »
+Marge de « vers » ¦ Biên độ của “khoảng” ¦ Batas “sekitar”
+Portée de « avant » / « après » ¦ Phạm vi của “trước” / “sau” ¦ Jangkauan “sebelum” / “sesudah”
 Longueur d’une vie sans fin connue ¦ Độ dài một đời người khi không biết ngày mất ¦ Panjang hidup tanpa akhir yang diketahui
 Ouvrir dans le Tableur… ¦ Mở trong Bảng tính… ¦ Buka di Spreadsheet…
 🧾 Ouvrir les invités dans le Tableur ¦ 🧾 Mở danh sách khách mời trong Bảng tính ¦ 🧾 Buka tamu di Spreadsheet
@@ -399,8 +399,8 @@ Le dessin vectoriel n’est pas chargé : le PDF ne peut pas être fabriqué. ¦
 Une action de la Retouche ¦ Một thao tác của Chỉnh sửa ảnh ¦ Satu tindakan Retus foto
 Une action enregistrée dans la Retouche des photos (Fichier → Actions), sur chaque image. ¦ Một thao tác đã lưu trong Chỉnh sửa ảnh (Tệp → Thao tác), áp dụng cho từng ảnh. ¦ Tindakan yang disimpan di Retus foto (Berkas → Tindakan), pada setiap gambar.
 aucune action choisie ¦ chưa chọn thao tác nào ¦ belum ada tindakan dipilih
-La Retouche des photos n’est pas chargée : l’action « {name} » ne peut pas se faire. ¦ Chỉnh sửa ảnh chưa được tải: không thể làm thao tác « {name} ». ¦ Retus foto belum dimuat: tindakan « {name} » tidak bisa dijalankan.
-L’action « {name} » de la Retouche n’a rien rendu. ¦ Thao tác « {name} » của Chỉnh sửa ảnh không cho ra gì. ¦ Tindakan « {name} » dari Retus foto tidak menghasilkan apa-apa.
+La Retouche des photos n’est pas chargée : l’action « {name} » ne peut pas se faire. ¦ Chỉnh sửa ảnh chưa được tải: không thể làm thao tác “{name}”. ¦ Retus foto belum dimuat: tindakan “{name}” tidak bisa dijalankan.
+L’action « {name} » de la Retouche n’a rien rendu. ¦ Thao tác “{name}” của Chỉnh sửa ảnh không cho ra gì. ¦ Tindakan “{name}” dari Retus foto tidak menghasilkan apa-apa.
 La Retouche des photos n’est pas chargée : cette étape ne pourra pas se faire. ¦ Chỉnh sửa ảnh chưa được tải: bước này sẽ không làm được. ¦ Retus foto belum dimuat: langkah ini tidak bisa dijalankan.
 Aucune action enregistrée dans la Retouche. Ouvre une photo dans la Retouche, puis Fichier → Actions pour en enregistrer une. ¦ Chưa có thao tác nào được lưu trong Chỉnh sửa ảnh. Hãy mở một ảnh trong Chỉnh sửa ảnh, rồi Tệp → Thao tác để lưu một thao tác. ¦ Belum ada tindakan tersimpan di Retus foto. Buka foto di Retus foto, lalu Berkas → Tindakan untuk menyimpannya.
 L’action ¦ Thao tác ¦ Tindakan
@@ -417,8 +417,8 @@ Le dessin va dans un autre outil : un livre de la Mise en page, une page de mon 
 Créer et envoyer vers… ¦ Tạo và gửi đến… ¦ Buat dan kirim ke…
 ✒️ Placer un dessin vectoriel (arbre, carte, blason…)… ¦ ✒️ Đặt một hình vẽ vector (cây, bản đồ, huy hiệu…)… ¦ ✒️ Tempatkan gambar vektor (pohon, peta, lambang…)…
 Dessin vectoriel placé ¦ Đã đặt hình vẽ vector ¦ Gambar vektor ditempatkan
-✒️ « {name} » placé : modifié dans le Dessin vectoriel, il se met à jour ici (« ↻ Mettre à jour »). ¦ ✒️ Đã đặt « {name} »: khi sửa trong Vẽ vector, nó sẽ cập nhật ở đây (« ↻ Cập nhật »). ¦ ✒️ « {name} » ditempatkan: jika diubah di Gambar vektor, ia diperbarui di sini (« ↻ Perbarui »).
-✒️ Dessin vectoriel <b>lié</b>{state} : modifié dans le Dessin vectoriel, il se redessine ici (« Mettre à jour »). ¦ ✒️ Hình vẽ vector <b>được liên kết</b>{state}: khi sửa trong Vẽ vector, nó sẽ được vẽ lại ở đây (« Cập nhật »). ¦ ✒️ Gambar vektor <b>tertaut</b>{state}: jika diubah di Gambar vektor, ia digambar ulang di sini (« Perbarui »).
+✒️ « {name} » placé : modifié dans le Dessin vectoriel, il se met à jour ici (« ↻ Mettre à jour »). ¦ ✒️ Đã đặt “{name}”: khi sửa trong Vẽ vector, nó sẽ cập nhật ở đây (“↻ Cập nhật”). ¦ ✒️ “{name}” ditempatkan: jika diubah di Gambar vektor, ia diperbarui di sini (“↻ Perbarui”).
+✒️ Dessin vectoriel <b>lié</b>{state} : modifié dans le Dessin vectoriel, il se redessine ici (« Mettre à jour »). ¦ ✒️ Hình vẽ vector <b>được liên kết</b>{state}: khi sửa trong Vẽ vector, nó sẽ được vẽ lại ở đây (“Cập nhật”). ¦ ✒️ Gambar vektor <b>tertaut</b>{state}: jika diubah di Gambar vektor, ia digambar ulang di sini (“Perbarui”).
 ✎ Modifier le dessin ¦ ✎ Sửa hình vẽ ¦ ✎ Ubah gambar
 Le dessin reste tel quel et ne suit plus le Dessin vectoriel ¦ Hình vẽ giữ nguyên và không theo Vẽ vector nữa ¦ Gambar tetap apa adanya dan tidak lagi mengikuti Gambar vektor
 Dessin détaché ¦ Đã tách hình vẽ ¦ Gambar dilepas
@@ -427,7 +427,7 @@ Aucun dessin vectoriel : fais-en un dans Listes → Outils de modification (Dess
 PLACER ¦ ĐẶT ¦ TEMPATKAN
 ✒️ Un dessin vectoriel (arbre, carte, blason…) ¦ ✒️ Một hình vẽ vector (cây, bản đồ, huy hiệu…) ¦ ✒️ Gambar vektor (pohon, peta, lambang…)
 Placer ce dessin ¦ Đặt hình vẽ này ¦ Tempatkan gambar ini
-Le dessin reste lié : modifié dans le Dessin vectoriel, il se met à jour dans le livre (« ↻ Mettre à jour »). Il reste net à toutes les tailles. ¦ Hình vẽ vẫn được liên kết: khi sửa trong Vẽ vector, nó sẽ cập nhật trong sách (« ↻ Cập nhật »). Nó luôn nét ở mọi kích thước. ¦ Gambar tetap tertaut: jika diubah di Gambar vektor, ia diperbarui di buku (« ↻ Perbarui »). Tetap tajam di semua ukuran.
+Le dessin reste lié : modifié dans le Dessin vectoriel, il se met à jour dans le livre (« ↻ Mettre à jour »). Il reste net à toutes les tailles. ¦ Hình vẽ vẫn được liên kết: khi sửa trong Vẽ vector, nó sẽ cập nhật trong sách (“↻ Cập nhật”). Nó luôn nét ở mọi kích thước. ¦ Gambar tetap tertaut: jika diubah di Gambar vektor, ia diperbarui di buku (“↻ Perbarui”). Tetap tajam di semua ukuran.
 Choisis un dessin. ¦ Hãy chọn một hình vẽ. ¦ Pilih gambar.
 Le dessin n’a pas pu être lu. ¦ Không đọc được hình vẽ. ¦ Gambar tidak bisa dibaca.
 📐 Mettre dans un livre ¦ 📐 Đưa vào một cuốn sách ¦ 📐 Masukkan ke buku
@@ -441,7 +441,7 @@ Nouveau livre avec l’image : vérifie, puis enregistre le livre. ¦ Sách mớ
 📱 Livre numérique (.epub) ¦ 📱 Sách điện tử (.epub) ¦ 📱 Buku digital (.epub)
 liseuses : Kobo, Livres, Calibre… ¦ máy đọc sách: Kobo, Sách, Calibre… ¦ e-reader: Kobo, Buku, Calibre…
 La mise en page n’est pas chargée : l’ePub ne peut pas être fait. ¦ Dàn trang chưa được tải: không thể tạo ePub. ¦ Tata letak belum dimuat: ePub tidak bisa dibuat.
-« Envoyer vers… » n’est pas chargé. ¦ « Gửi đến… » chưa được tải. ¦ « Kirim ke… » belum dimuat.
+« Envoyer vers… » n’est pas chargé. ¦ “Gửi đến…” chưa được tải. ¦ “Kirim ke…” belum dimuat.
 Retoucher cette image ¦ Chỉnh sửa ảnh này ¦ Retus gambar ini
 Cette image n’est pas dans les Médias : elle ne peut pas être retouchée. ¦ Ảnh này không có trong Tư liệu: không thể chỉnh sửa. ¦ Gambar ini tidak ada di Media: tidak bisa diretus.
 Image retouchée mise à jour dans le texte. ¦ Ảnh đã chỉnh sửa được cập nhật trong văn bản. ¦ Gambar yang diretus diperbarui di teks.
@@ -471,7 +471,7 @@ La vidéo n’a pas pu être rangée dans les médias. ¦ Không lưu được v
 Le son fini est rangé dans les médias (une copie), puis envoyé. ¦ Âm thanh hoàn chỉnh được lưu vào tư liệu (một bản sao), rồi được gửi. ¦ Suara jadi disimpan di media (satu salinan), lalu dikirim.
 Envoyer le son ? ¦ Gửi âm thanh? ¦ Kirim suara?
 Ranger et envoyer ¦ Lưu và gửi ¦ Simpan dan kirim
-Pas encore de transcription : « ⏱ Insérer l’heure » (⌘T), puis tape ce qui est dit. ¦ Chưa có bản chép: « ⏱ Chèn giờ » (⌘T), rồi gõ những gì được nói. ¦ Belum ada transkripsi: « ⏱ Sisipkan waktu » (⌘T), lalu ketik apa yang diucapkan.
+Pas encore de transcription : « ⏱ Insérer l’heure » (⌘T), puis tape ce qui est dit. ¦ Chưa có bản chép: “⏱ Chèn giờ” (⌘T), rồi gõ những gì được nói. ¦ Belum ada transkripsi: “⏱ Sisipkan waktu” (⌘T), lalu ketik apa yang diucapkan.
 Transcription — {name} ¦ Bản chép — {name} ¦ Transkripsi — {name}
  (avec la transcription en sous-titres) ¦ (kèm bản chép làm phụ đề) ¦ (dengan transkripsi sebagai subtitel)
 La transcription (texte) ¦ Bản chép (văn bản) ¦ Transkripsi (teks)
@@ -681,9 +681,9 @@ Quatorze en colonnes ¦ Mười bốn theo cột ¦ Empat belas dalam kolom
 12 colonnes avec toutes les cartes visibles : enlève deux cartes prises en bas des colonnes qui font 14 (Valet 11, Dame 12, Roi 13). ¦ 12 cột với tất cả các lá đều ngửa: bỏ hai lá lấy ở đáy các cột có tổng 14 (Bồi 11, Đầm 12, Già 13). ¦ 12 kolom dengan semua kartu terbuka: buang dua kartu dari bawah kolom yang jumlahnya 14 (Jack 11, Queen 12, King 13).
 Ramassé et redistribué, sans mélanger. ¦ Đã gom và chia lại, không xáo. ¦ Dikumpulkan dan dibagikan ulang, tanpa dikocok.
 Les tas d’attente sont ramassés dans la pioche. ¦ Các chồng chờ được gom vào chồng bài rút. ¦ Tumpukan tunggu dikumpulkan ke tumpukan kartu.
-Ouvre le Jeu, choisis « 🂠 Patiences (jeux de cartes) » dans « Jeu », puis le jeu parmi 233 patiences rangées par famille (Klondike, FreeCell, Araignée, Yukon, Les quarante voleurs, Châteaux et jardins, jeux de paires). Glisse une carte (ou une suite) sur une autre pile, ou clique-la puis clique où la poser ; double-clic : sur une fondation ; clic sur la pioche : piocher. Dans les jeux de paires (Pyramide, Onze, Treize…), clique les cartes qui vont ensemble. ¦ Mở Trò chơi, chọn « 🂠 Bài xếp (trò chơi bài) » trong « Trò chơi », rồi chọn trò trong 233 kiểu bài xếp được xếp theo họ (Klondike, FreeCell, Nhện, Yukon, Bốn mươi tên trộm, Lâu đài và vườn, trò ghép cặp). Kéo một lá (hoặc một dây) sang chồng khác, hoặc bấm vào nó rồi bấm chỗ muốn đặt; bấm đúp: lên ô nền; bấm vào chồng bài rút: rút bài. Trong các trò ghép cặp (Kim tự tháp, Mười một, Mười ba…), bấm vào các lá đi cùng nhau. ¦ Buka Permainan, pilih « 🂠 Solitaire (permainan kartu) » di « Permainan », lalu pilih permainan di antara 233 solitaire yang dikelompokkan per keluarga (Klondike, FreeCell, Laba-laba, Yukon, Empat puluh pencuri, Kastel dan taman, permainan pasangan). Seret kartu (atau deret) ke tumpukan lain, atau klik lalu klik tempat menaruhnya; klik dua kali: ke fondasi; klik tumpukan kartu: ambil kartu. Dalam permainan pasangan (Piramida, Sebelas, Tiga belas…), klik kartu yang berpasangan.
+Ouvre le Jeu, choisis « 🂠 Patiences (jeux de cartes) » dans « Jeu », puis le jeu parmi 233 patiences rangées par famille (Klondike, FreeCell, Araignée, Yukon, Les quarante voleurs, Châteaux et jardins, jeux de paires). Glisse une carte (ou une suite) sur une autre pile, ou clique-la puis clique où la poser ; double-clic : sur une fondation ; clic sur la pioche : piocher. Dans les jeux de paires (Pyramide, Onze, Treize…), clique les cartes qui vont ensemble. ¦ Mở Trò chơi, chọn “🂠 Bài xếp (trò chơi bài)” trong “Trò chơi”, rồi chọn trò trong 233 kiểu bài xếp được xếp theo họ (Klondike, FreeCell, Nhện, Yukon, Bốn mươi tên trộm, Lâu đài và vườn, trò ghép cặp). Kéo một lá (hoặc một dây) sang chồng khác, hoặc bấm vào nó rồi bấm chỗ muốn đặt; bấm đúp: lên ô nền; bấm vào chồng bài rút: rút bài. Trong các trò ghép cặp (Kim tự tháp, Mười một, Mười ba…), bấm vào các lá đi cùng nhau. ¦ Buka Permainan, pilih “🂠 Solitaire (permainan kartu)” di “Permainan”, lalu pilih permainan di antara 233 solitaire yang dikelompokkan per keluarga (Klondike, FreeCell, Laba-laba, Yukon, Empat puluh pencuri, Kastel dan taman, permainan pasangan). Seret kartu (atau deret) ke tumpukan lain, atau klik lalu klik tempat menaruhnya; klik dua kali: ke fondasi; klik tumpukan kartu: ambil kartu. Dalam permainan pasangan (Piramida, Sebelas, Tiga belas…), klik kartu yang berpasangan.
 Quelles autres patiences sont arrivées ensuite ? ¦ Những kiểu bài xếp nào khác đã được thêm sau đó? ¦ Solitaire apa lagi yang datang kemudian?
-Cent deux patiences classiques de plus, chacune avec ses règles dans « 📖 Les règles » de la partie. Famille Klondike et Canfield : Agnès Bernauer, Thumb and Pouch, Pas seul, Les impasses, Huit fois huit, Spike, Alternance, La harpe, La grande harpe, Acme, Le crapaud américain, Canfield bigarré, La duchesse, La porte. Avec des cases libres : Le pingouin, Baker’s Game (Roi seul), Seahaven détendu, Repair, Ocean Towers, Sept par quatre, Sept par cinq, FreeCell défi, FreeCell super défi. Araignées et gitanes : Le scarabée, Queue de scorpion, Scorpion double, Motif de divorce, La tarentule, Araignée à découvert, La harpe de Milligan, La harpe de Lexington, Brunswick, Carlton, Miss Milligan, Millie, L’île d’Elbe, Le mont Olympe. Yukon : La patience australienne, Canberra, Raw Prawn, Rushdike, La discipline chinoise, Solitaire russe double. Les quarante voleurs et leurs cousins : Ali Baba, Cassim, Rang et file, Les As affairés, La cour, Le carré de Napoléon, L’exil de Napoléon, Deuces, La lune décroissante, Les cinquante fameux, Quarante-neuf, Sans limite, Les petits quarante, Le zèbre, Le congrès, Le parlement, Pair et impair, Le cotillon royal. Châteaux, éventails et jardins : Le treize porte-bonheur, La patience portugaise, Bonne mesure, La cruelle, La persévérance, L’éventail en vagues, L’éventail en boîte, L’éventail fascinant, La lampe de minuit, Shamrocks, La maison dans les bois, La maison sur la colline, Bisley, Le cadran du grand-père, Le mur de pierre, La fleur sauvage, L’échiquier, La place forte, Le fort, L’art du siège, La toile de Pénélope, La citadelle, Les rois exilés, Le bastion, La boîte à thé (et ses versions américaine et anglaise). Paires, suites et calculs : Les trois sommets stricts, Golf double, As en haut (5 colonnes), La baronne, Sir Tommy, Le chat dans le coin, La stratégie, Gizeh, Toutânkhamon, La lune bleue, La lune rouge, Le voisin, Isabelle et Quatorze en colonnes. ¦ Thêm một trăm lẻ hai kiểu bài xếp cổ điển, mỗi kiểu có luật riêng trong « 📖 Luật chơi » của ván. Họ Klondike và Canfield: Agnès Bernauer, Thumb and Pouch, Pas seul, Ngõ cụt, Tám lần tám, Spike, Xen kẽ, Đàn hạc, Đàn hạc lớn, Acme, Cóc Mỹ, Canfield nhiều màu, Nữ công tước, Cánh cổng. Có ô trống: Chim cánh cụt, Baker’s Game (chỉ Già), Seahaven dễ hơn, Repair, Ocean Towers, Bảy nhân bốn, Bảy nhân năm, FreeCell thử thách, FreeCell siêu thử thách. Nhện và gypsy: Bọ hung, Đuôi bọ cạp, Bọ cạp đôi, Lý do ly hôn, Nhện tarantula, Nhện lộ bài, Đàn hạc Milligan, Đàn hạc Lexington, Brunswick, Carlton, Miss Milligan, Millie, Đảo Elba, Núi Olympus. Yukon: Patience kiểu Úc, Canberra, Raw Prawn, Rushdike, Kỷ luật Trung Hoa, Solitaire Nga đôi. Bốn mươi tên trộm và họ hàng: Ali Baba, Cassim, Hàng ngũ, Những lá Át bận rộn, Sân trong, Hình vuông của Napoléon, Napoléon lưu đày, Deuces, Trăng khuyết, Năm mươi nổi tiếng, Bốn mươi chín, Không giới hạn, Bốn mươi nhỏ, Ngựa vằn, Quốc hội, Nghị viện, Chẵn và lẻ, Điệu cotillon hoàng gia. Lâu đài, quạt và vườn: Mười ba may mắn, Patience kiểu Bồ Đào Nha, Đong đầy, Nghiệt ngã, Kiên trì, Quạt sóng, Quạt trong hộp, Quạt mê hoặc, Đèn nửa đêm, Shamrocks, Ngôi nhà trong rừng, Ngôi nhà trên đồi, Bisley, Mặt đồng hồ của ông, Bức tường đá, Hoa dại, Bàn cờ, Thành trì, Pháo đài, Nghệ thuật vây hãm, Tấm vải của Penelope, Thành lũy, Những vị vua lưu vong, Pháo đài góc, Hộp trà (và các phiên bản Mỹ và Anh). Cặp, dây và tính toán: Ba đỉnh núi nghiêm ngặt, Golf đôi, Át lên đầu (5 cột), Nữ nam tước, Sir Tommy, Con mèo trong góc, Chiến lược, Giza, Tutankhamun, Trăng xanh, Trăng đỏ, Hàng xóm, Isabelle và Mười bốn theo cột. ¦ Seratus dua solitaire klasik lagi, masing-masing dengan aturannya di « 📖 Aturan » permainan. Keluarga Klondike dan Canfield: Agnès Bernauer, Thumb and Pouch, Pas seul, Jalan buntu, Delapan kali delapan, Spike, Selang-seling, Harpa, Harpa besar, Acme, Katak Amerika, Canfield beraneka, Duchess, Gerbang. Dengan sel bebas: Penguin, Baker’s Game (hanya King), Seahaven santai, Repair, Ocean Towers, Tujuh kali empat, Tujuh kali lima, FreeCell tantangan, FreeCell super tantangan. Laba-laba dan gipsi: Kumbang, Ekor kalajengking, Kalajengking ganda, Alasan cerai, Tarantula, Laba-laba terbuka, Harpa Milligan, Harpa Lexington, Brunswick, Carlton, Miss Milligan, Millie, Pulau Elba, Gunung Olympus. Yukon: Patience Australia, Canberra, Raw Prawn, Rushdike, Disiplin Tiongkok, Solitaire Rusia ganda. Empat puluh pencuri dan kerabatnya: Ali Baba, Cassim, Barisan, As yang sibuk, Halaman, Alun-alun Napoleon, Pengasingan Napoleon, Deuces, Bulan susut, Lima puluh terkenal, Empat puluh sembilan, Tanpa batas, Empat puluh kecil, Zebra, Kongres, Parlemen, Genap dan ganjil, Kotilyon kerajaan. Kastel, kipas, dan taman: Tiga belas pembawa untung, Patience Portugis, Takaran pas, Si kejam, Ketekunan, Kipas ombak, Kipas dalam kotak, Kipas memesona, Lampu tengah malam, Shamrocks, Rumah di hutan, Rumah di bukit, Bisley, Jam kakek, Tembok batu, Bunga liar, Papan catur, Benteng kota, Benteng, Seni pengepungan, Tenunan Penelope, Benteng utama, Raja-raja buangan, Bastion, Kotak teh (serta versi Amerika dan Inggrisnya). Pasangan, deret, dan hitungan: Tiga puncak ketat, Golf ganda, As di atas (5 kolom), Baroness, Sir Tommy, Kucing di pojok, Strategi, Giza, Tutankhamun, Bulan biru, Bulan merah, Tetangga, Isabelle, dan Empat belas dalam kolom.
+Cent deux patiences classiques de plus, chacune avec ses règles dans « 📖 Les règles » de la partie. Famille Klondike et Canfield : Agnès Bernauer, Thumb and Pouch, Pas seul, Les impasses, Huit fois huit, Spike, Alternance, La harpe, La grande harpe, Acme, Le crapaud américain, Canfield bigarré, La duchesse, La porte. Avec des cases libres : Le pingouin, Baker’s Game (Roi seul), Seahaven détendu, Repair, Ocean Towers, Sept par quatre, Sept par cinq, FreeCell défi, FreeCell super défi. Araignées et gitanes : Le scarabée, Queue de scorpion, Scorpion double, Motif de divorce, La tarentule, Araignée à découvert, La harpe de Milligan, La harpe de Lexington, Brunswick, Carlton, Miss Milligan, Millie, L’île d’Elbe, Le mont Olympe. Yukon : La patience australienne, Canberra, Raw Prawn, Rushdike, La discipline chinoise, Solitaire russe double. Les quarante voleurs et leurs cousins : Ali Baba, Cassim, Rang et file, Les As affairés, La cour, Le carré de Napoléon, L’exil de Napoléon, Deuces, La lune décroissante, Les cinquante fameux, Quarante-neuf, Sans limite, Les petits quarante, Le zèbre, Le congrès, Le parlement, Pair et impair, Le cotillon royal. Châteaux, éventails et jardins : Le treize porte-bonheur, La patience portugaise, Bonne mesure, La cruelle, La persévérance, L’éventail en vagues, L’éventail en boîte, L’éventail fascinant, La lampe de minuit, Shamrocks, La maison dans les bois, La maison sur la colline, Bisley, Le cadran du grand-père, Le mur de pierre, La fleur sauvage, L’échiquier, La place forte, Le fort, L’art du siège, La toile de Pénélope, La citadelle, Les rois exilés, Le bastion, La boîte à thé (et ses versions américaine et anglaise). Paires, suites et calculs : Les trois sommets stricts, Golf double, As en haut (5 colonnes), La baronne, Sir Tommy, Le chat dans le coin, La stratégie, Gizeh, Toutânkhamon, La lune bleue, La lune rouge, Le voisin, Isabelle et Quatorze en colonnes. ¦ Thêm một trăm lẻ hai kiểu bài xếp cổ điển, mỗi kiểu có luật riêng trong “📖 Luật chơi” của ván. Họ Klondike và Canfield: Agnès Bernauer, Thumb and Pouch, Pas seul, Ngõ cụt, Tám lần tám, Spike, Xen kẽ, Đàn hạc, Đàn hạc lớn, Acme, Cóc Mỹ, Canfield nhiều màu, Nữ công tước, Cánh cổng. Có ô trống: Chim cánh cụt, Baker’s Game (chỉ Già), Seahaven dễ hơn, Repair, Ocean Towers, Bảy nhân bốn, Bảy nhân năm, FreeCell thử thách, FreeCell siêu thử thách. Nhện và gypsy: Bọ hung, Đuôi bọ cạp, Bọ cạp đôi, Lý do ly hôn, Nhện tarantula, Nhện lộ bài, Đàn hạc Milligan, Đàn hạc Lexington, Brunswick, Carlton, Miss Milligan, Millie, Đảo Elba, Núi Olympus. Yukon: Patience kiểu Úc, Canberra, Raw Prawn, Rushdike, Kỷ luật Trung Hoa, Solitaire Nga đôi. Bốn mươi tên trộm và họ hàng: Ali Baba, Cassim, Hàng ngũ, Những lá Át bận rộn, Sân trong, Hình vuông của Napoléon, Napoléon lưu đày, Deuces, Trăng khuyết, Năm mươi nổi tiếng, Bốn mươi chín, Không giới hạn, Bốn mươi nhỏ, Ngựa vằn, Quốc hội, Nghị viện, Chẵn và lẻ, Điệu cotillon hoàng gia. Lâu đài, quạt và vườn: Mười ba may mắn, Patience kiểu Bồ Đào Nha, Đong đầy, Nghiệt ngã, Kiên trì, Quạt sóng, Quạt trong hộp, Quạt mê hoặc, Đèn nửa đêm, Shamrocks, Ngôi nhà trong rừng, Ngôi nhà trên đồi, Bisley, Mặt đồng hồ của ông, Bức tường đá, Hoa dại, Bàn cờ, Thành trì, Pháo đài, Nghệ thuật vây hãm, Tấm vải của Penelope, Thành lũy, Những vị vua lưu vong, Pháo đài góc, Hộp trà (và các phiên bản Mỹ và Anh). Cặp, dây và tính toán: Ba đỉnh núi nghiêm ngặt, Golf đôi, Át lên đầu (5 cột), Nữ nam tước, Sir Tommy, Con mèo trong góc, Chiến lược, Giza, Tutankhamun, Trăng xanh, Trăng đỏ, Hàng xóm, Isabelle và Mười bốn theo cột. ¦ Seratus dua solitaire klasik lagi, masing-masing dengan aturannya di “📖 Aturan” permainan. Keluarga Klondike dan Canfield: Agnès Bernauer, Thumb and Pouch, Pas seul, Jalan buntu, Delapan kali delapan, Spike, Selang-seling, Harpa, Harpa besar, Acme, Katak Amerika, Canfield beraneka, Duchess, Gerbang. Dengan sel bebas: Penguin, Baker’s Game (hanya King), Seahaven santai, Repair, Ocean Towers, Tujuh kali empat, Tujuh kali lima, FreeCell tantangan, FreeCell super tantangan. Laba-laba dan gipsi: Kumbang, Ekor kalajengking, Kalajengking ganda, Alasan cerai, Tarantula, Laba-laba terbuka, Harpa Milligan, Harpa Lexington, Brunswick, Carlton, Miss Milligan, Millie, Pulau Elba, Gunung Olympus. Yukon: Patience Australia, Canberra, Raw Prawn, Rushdike, Disiplin Tiongkok, Solitaire Rusia ganda. Empat puluh pencuri dan kerabatnya: Ali Baba, Cassim, Barisan, As yang sibuk, Halaman, Alun-alun Napoleon, Pengasingan Napoleon, Deuces, Bulan susut, Lima puluh terkenal, Empat puluh sembilan, Tanpa batas, Empat puluh kecil, Zebra, Kongres, Parlemen, Genap dan ganjil, Kotilyon kerajaan. Kastel, kipas, dan taman: Tiga belas pembawa untung, Patience Portugis, Takaran pas, Si kejam, Ketekunan, Kipas ombak, Kipas dalam kotak, Kipas memesona, Lampu tengah malam, Shamrocks, Rumah di hutan, Rumah di bukit, Bisley, Jam kakek, Tembok batu, Bunga liar, Papan catur, Benteng kota, Benteng, Seni pengepungan, Tenunan Penelope, Benteng utama, Raja-raja buangan, Bastion, Kotak teh (serta versi Amerika dan Inggrisnya). Pasangan, deret, dan hitungan: Tiga puncak ketat, Golf ganda, As di atas (5 kolom), Baroness, Sir Tommy, Kucing di pojok, Strategi, Giza, Tutankhamun, Bulan biru, Bulan merah, Tetangga, Isabelle, dan Empat belas dalam kolom.
 (suite) ¦ (tiếp) ¦ (lanjutan)
 .pptx : textes, images, formes, tableaux ¦ .pptx: chữ, ảnh, hình, bảng ¦ .pptx: teks, gambar, bentuk, tabel
 Ce texte est vide : rien à mettre en diapositives. ¦ Văn bản này trống: không có gì để đưa vào trang chiếu. ¦ Teks ini kosong: tidak ada yang bisa dijadikan slide.
@@ -776,7 +776,7 @@ Une nouvelle page… ¦ Một trang mới… ¦ Halaman baru…
 📄 Nouvelle page ¦ 📄 Trang mới ¦ 📄 Halaman baru
 Le nom de la page (il apparaît dans le menu) : ¦ Tên của trang (hiện trong menu): ¦ Nama halaman (muncul di menu):
 La vidéo ¦ Video ¦ Videonya
-{what} est sur la page « {page} » de « {site} » ¦ {what} nằm trên trang « {page} » của « {site} » ¦ {what} ada di halaman « {page} » dari « {site} »
+{what} est sur la page « {page} » de « {site} » ¦ {what} nằm trên trang “{page}” của “{site}” ¦ {what} ada di halaman “{page}” dari “{site}”
 vidéos WebM ¦ video WebM ¦ video WebM
 Les iPhone d’avant 2024 ne la lisent pas : préfère le MP4 (H.264), que tout le monde lit. ¦ iPhone trước 2024 không phát được: nên dùng MP4 (H.264), loại ai cũng phát được. ¦ iPhone sebelum 2024 tidak bisa memutarnya: pilih MP4 (H.264), yang bisa diputar semua orang.
 vidéos .mov (QuickTime) ¦ video .mov (QuickTime) ¦ video .mov (QuickTime)
@@ -818,15 +818,15 @@ En faire la musique ¦ Dùng làm nhạc nền ¦ Jadikan musik
 Ce son passe en musique de fond, pour tout le film ¦ Âm thanh này thành nhạc nền cho cả phim ¦ Suara ini menjadi musik latar untuk seluruh film
 Voix retirée. ¦ Đã gỡ giọng nói. ¦ Suara narasi dihapus.
 Le son est maintenant la musique du film. ¦ Âm thanh giờ là nhạc của phim. ¦ Suara ini sekarang musik film.
-Le son est la voix du film (onglet Film). « 🎵 En faire la musique » pour le mettre en fond. ¦ Âm thanh là giọng nói của phim (thẻ Phim). « 🎵 Dùng làm nhạc nền » để đặt nó làm nền. ¦ Suara ini adalah narasi film (tab Film). « 🎵 Jadikan musik » untuk menjadikannya latar.
+Le son est la voix du film (onglet Film). « 🎵 En faire la musique » pour le mettre en fond. ¦ Âm thanh là giọng nói của phim (thẻ Phim). “🎵 Dùng làm nhạc nền” để đặt nó làm nền. ¦ Suara ini adalah narasi film (tab Film). “🎵 Jadikan musik” untuk menjadikannya latar.
 Animer dans le Studio ¦ Làm động trong Studio ¦ Animasikan di Studio
 Le curseur du temps joue tout seul : les objets apparaissent à leur date ¦ Con trỏ thời gian tự chạy: các đối tượng xuất hiện vào đúng thời điểm ¦ Penggeser waktu berjalan sendiri: objek muncul pada tanggalnya
 Le Studio d’animation n’est pas chargé. ¦ Xưởng hoạt hình chưa được tải. ¦ Studio animasi belum dimuat.
-Aucune carte enregistrée : commence par « ＋ Nouvelle carte ». ¦ Chưa có bản đồ nào được lưu: hãy bắt đầu bằng « ＋ Bản đồ mới ». ¦ Belum ada peta tersimpan: mulai dengan « ＋ Peta baru ».
+Aucune carte enregistrée : commence par « ＋ Nouvelle carte ». ¦ Chưa có bản đồ nào được lưu: hãy bắt đầu bằng “＋ Bản đồ mới”. ¦ Belum ada peta tersimpan: mulai dengan “＋ Peta baru”.
 Quelle carte animer ? ¦ Làm động bản đồ nào? ¦ Peta mana yang dianimasikan?
 Les objets qui ont des années (onglet Propriétés) apparaissent à leur date, de la première année à la dernière. ¦ Các đối tượng có năm (thẻ Thuộc tính) xuất hiện vào đúng thời điểm, từ năm đầu tiên đến năm cuối cùng. ¦ Objek yang punya tahun (tab Properti) muncul pada tanggalnya, dari tahun pertama sampai terakhir.
 Un film où le curseur du temps avance tout seul, de la première année à la dernière ¦ Một bộ phim mà con trỏ thời gian tự tiến, từ năm đầu tiên đến năm cuối cùng ¦ Film di mana penggeser waktu maju sendiri, dari tahun pertama sampai terakhir
-Cette carte est trop lourde pour être copiée dans un film : enregistre-la, puis Outils de modification → 🗺️ Carte → « 🎞 Animer dans le Studio ». ¦ Bản đồ này quá nặng để sao chép vào phim: hãy lưu nó, rồi Công cụ chỉnh sửa → 🗺️ Bản đồ → « 🎞 Làm động trong Studio ». ¦ Peta ini terlalu berat untuk disalin ke film: simpan dulu, lalu Alat pengeditan → 🗺️ Peta → « 🎞 Animasikan di Studio ».
+Cette carte est trop lourde pour être copiée dans un film : enregistre-la, puis Outils de modification → 🗺️ Carte → « 🎞 Animer dans le Studio ». ¦ Bản đồ này quá nặng để sao chép vào phim: hãy lưu nó, rồi Công cụ chỉnh sửa → 🗺️ Bản đồ → “🎞 Làm động trong Studio”. ¦ Peta ini terlalu berat untuk disalin ke film: simpan dulu, lalu Alat pengeditan → 🗺️ Peta → “🎞 Animasikan di Studio”.
 Le plan ou la vue 3D dans un autre outil : montage, présentation, mise en page, dessin… ¦ Sơ đồ hoặc góc nhìn 3D trong một công cụ khác: dựng phim, thuyết trình, dàn trang, hình vẽ… ¦ Denah atau tampilan 3D di alat lain: penyuntingan, presentasi, tata letak, gambar…
 🎞 Animer les époques dans le Studio ¦ 🎞 Làm động các thời kỳ trong Studio ¦ 🎞 Animasikan zaman-zaman di Studio
 Animer les époques dans le Studio ¦ Làm động các thời kỳ trong Studio ¦ Animasikan zaman-zaman di Studio

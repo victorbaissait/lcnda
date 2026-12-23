@@ -1784,7 +1784,8 @@
  "{n} pièces": {
   "one": "{n} cameră",
   "few": "{n} camere",
-  "other": "{n} de camere"
+  "other": "{n} de camere",
+  "word": "{n} piese"
  },
  "{n} PIÈCES ({c} × {r})": "{n} PIESE ({c} × {r})",
  "{n} pièces au plus : je compte {n}.": "Cel mult {n} piese: număr {n}.",
@@ -9739,7 +9740,11 @@
  "Année (ta naissance)": "Anul (nașterea ta)",
  "Année {y}": "Anul {y}",
  "année à préciser": "an de precizat",
- "année à voir": "an de văzut",
+ "année à voir": {
+  "one": "an de văzut",
+  "few": "ani de văzut",
+  "other": "de ani de văzut"
+ },
  "Année après année, chacun se déplace sur la carte, de sa naissance à sa mort ; le film s’enregistre en vidéo.": "An după an, fiecare se deplasează pe hartă, de la naștere până la moarte; filmul se înregistrează ca videoclip.",
  "Année au 1er janvier depuis 1567": "Anul începe la 1 ianuarie din 1567",
  "Année de": "Anul de la",
@@ -13353,7 +13358,11 @@
  "calc|Dérivée": "Derivată",
  "calc|Étendue": "Amplitudine",
  "calc|Moyenne": "Media",
- "calcul": "calcul",
+ "calcul": {
+  "one": "calcul",
+  "few": "calcule",
+  "other": "de calcule"
+ },
  "Calcul": "Calcul",
  "Calcul à faire": "Calcul de făcut",
  "Calcul arrêté : arbre trop grand.": "Calcul oprit: arbore prea mare.",
@@ -18604,7 +18613,8 @@
  "création": {
   "one": "creare",
   "few": "creări",
-  "other": "de creări"
+  "other": "de creări",
+  "word": "creație"
  },
  "Création": "Premieră",
  "Création de l’image…": "Se creează imaginea…",
@@ -20171,7 +20181,8 @@
  "dépouillement": {
   "one": "extras",
   "few": "extrase",
-  "other": "de extrase"
+  "other": "de extrase",
+  "word": "indexare"
  },
  "Dépouillement": "Indexare",
  "DÉPOUILLEMENT": "INDEXARE",
@@ -24056,7 +24067,11 @@
  "Fabrique le fichier vidéo (MP4 ou WebM, plusieurs formats d’image) et le range dans les médias : nouvelle version, copie ou nouvelle vidéo": "Face fișierul video (MP4 sau WebM, mai multe formate de imagine) și îl pune în media: versiune nouă, copie sau videoclip nou",
  "Fabrique une date.": "Construiește o dată.",
  "fabriqué, vendu": "fabricat, vândut",
- "fabriquée": "fabricată",
+ "fabriquée": {
+  "one": "fabricată",
+  "few": "fabricate",
+  "other": "de fabricate"
+ },
  "Fabriquée par": "Fabricată de",
  "fabriquée sous forme de": "fabricată sub formă de",
  "Fabriquer": "Creează",
@@ -25116,7 +25131,8 @@
  "fois": {
   "one": "dată",
   "few": "ori",
-  "other": "de ori"
+  "other": "de ori",
+  "word": "ori"
  },
  "Fois l’habitude": "Ori obișnuitul",
  "Folio (numéro de page)": "Folio (numărul paginii)",
@@ -30366,7 +30382,12 @@
  "Intitulé obligatoire.": "Titlul este obligatoriu.",
  "Introduction": "Introducere",
  "Introduction ou aides à la navigation d’une page ou d’une section": "Introducere sau ajutoare de navigare ale unei pagini sau ale unei secțiuni",
- "introuvable": "de negăsit",
+ "introuvable": {
+  "one": "negăsit",
+  "few": "negăsite",
+  "other": "de negăsite",
+  "word": "de negăsit"
+ },
  "Introuvable": "De negăsit",
  "Introuvable : la liste a changé, elle se recharge.": "Negăsit: lista s-a schimbat, se reîncarcă.",
  "Introuvable depuis plus d’un an": "De negăsit de peste un an",
@@ -37486,7 +37507,11 @@
  "Menus, colonne et listes": "Meniuri, coloană și liste",
  "Mer": "Mare",
  "Mer en couleur": "Marea colorată",
- "mère": "mamă",
+ "mère": {
+  "one": "mamă",
+  "few": "mame",
+  "other": "de mame"
+ },
  "Mère": "Mamă",
  "Mère : {nm}": "Mamă: {nm}",
  "Mère (dans la base)": "Mama (în bază)",
@@ -42261,7 +42286,12 @@
   "other": "de apariții"
  },
  "Parution le / prévue le": "Apărut la / prevăzut la",
- "pas": "nu",
+ "pas": {
+  "one": "pas",
+  "few": "pași",
+  "other": "de pași",
+  "word": "nu"
+ },
  "Pas": "Pas",
  "pas :": "pas:",
  "Pas (écart entre les empreintes)": "Pas (distanța dintre amprente)",
@@ -43487,7 +43517,8 @@
  "photo de la base": {
   "one": "fotografie din bază",
   "few": "fotografii din bază",
-  "other": "de fotografii din bază"
+  "other": "de fotografii din bază",
+  "word": "fotografie din baza de date"
  },
  "Photo de la base": "Fotografie din bază",
  "Photo de la personne": "Fotografia persoanei",
@@ -43935,7 +43966,11 @@
  "Plage {range}. La première ligne de chaque groupe reste.": "Zona {range}. Primul rând din fiecare grup rămâne.",
  "Plage illisible : écris par exemple A1:C12.": "Zonă ilizibilă: scrie de exemplu A1:C12.",
  "Plaie nettoyée, bandage": "Rană curățată, bandaj",
- "plan": "plan",
+ "plan": {
+  "one": "plan",
+  "few": "planuri",
+  "other": "de planuri"
+ },
  "plan « {name} »": "planul „{name}”",
  "Plan 2D": "Plan 2D",
  "plan à moi": {
@@ -45704,7 +45739,7 @@
  "Québec (Nouvelle-France)": "Quebec (Noua Franță)",
  "Québec et Acadie": "Québec și Acadia",
  "Queen Anne": "Queen Anne",
- "Quel « {n} » ?": "Care « {n} »?",
+ "Quel « {n} » ?": "Care „{n}”?",
  "Quel a été ton premier travail, et combien gagnais-tu ?": "Care a fost primul tău loc de muncă și cât câștigai?",
  "Quel âge aurait Jean Dupont aujourd’hui ?": "Câți ani ar avea Jean Dupont astăzi?",
  "Quel âge avait Jean Dupont à son mariage ?": "Câți ani avea Jean Dupont la căsătorie?",
@@ -49892,7 +49927,11 @@
  "Sommeil": "Somn",
  "Sommes et mesures anciennes soulignées : en euros d’aujourd’hui et en mètres au survol (conseillé)": "Sume și măsuri vechi subliniate: în euro de azi și în metri la trecerea mouse-ului (recomandat)",
  "sommets, voies, cotations, cordées, premières": "vârfuri, trasee, cotații, coarde, premiere",
- "son": "sunet",
+ "son": {
+  "one": "sunet",
+  "few": "sunete",
+  "other": "de sunete"
+ },
  "Son": "Sunet",
  "son : {s}": "sunet: {s}",
  "Son (nouveau projet)": "Sunet (proiect nou)",

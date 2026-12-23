@@ -129,17 +129,17 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
         });
         await t('fiche : l’offre discrète « 📦 Installer la base … » ; ✕ retenu (genealogie-bases-officielles) et ↶ Annuler', async () => {
             await openPerson(1);
-            await p.waitForSelector('.bo-person [data-bo-offer="mpf"]', {timeout: 20000});
-            assert.ok(await p.$('.bo-person [data-bo-offer="leonore"]'));
+            await p.waitForSelector('#workspace .bo-person [data-bo-offer="mpf"]', {timeout: 20000});
+            assert.ok(await p.$('#workspace .bo-person [data-bo-offer="leonore"]'));
             await p.waitForFunction(() => /Installer la base Morts pour la France \(\d/.test(document.querySelector('[data-bo-offer="mpf"]').textContent), null, {timeout: 20000});
-            await p.click('[data-bo-dismiss="leonore"]'); await p.waitForFunction(() => !document.querySelector('.bo-person [data-bo-offer="leonore"]'), null, {timeout: 10000}).catch(() => {});
-            assert.ok(!(await p.$('.bo-person [data-bo-offer="leonore"]')), 'plus proposée');
+            await p.click('[data-bo-dismiss="leonore"]'); await p.waitForFunction(() => !document.querySelector('#workspace .bo-person [data-bo-offer="leonore"]'), null, {timeout: 10000}).catch(() => {});
+            assert.ok(!(await p.$('#workspace .bo-person [data-bo-offer="leonore"]')), 'plus proposée');
             assert.deepStrictEqual(await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-bases-officielles'))), {dismiss: {leonore: true}});
             await toastClick('ne sera plus proposée');
-            assert.ok(await p.$('.bo-person [data-bo-offer="leonore"]'), '↶ Annuler');
+            assert.ok(await p.$('#workspace .bo-person [data-bo-offer="leonore"]'), '↶ Annuler');
             await openPerson(5);
-            assert.ok(!(await p.$('.bo-person [data-bo-offer="mpf"]')), 'pas d’offre Morts pour la France pour un homme né en 1950');
-            assert.ok(await p.$('.bo-person [data-bo-offer="leonore"]'));
+            assert.ok(!(await p.$('#workspace .bo-person [data-bo-offer="mpf"]')), 'pas d’offre Morts pour la France pour un homme né en 1950');
+            assert.ok(await p.$('#workspace .bo-person [data-bo-offer="leonore"]'));
         });
         await t('serveur : le sommaire (un pack mal décrit écarté) ; par tranches, reprendre, abandonner ; incomplet refusé', async () => {
             const r = await api('bo_dl_info'); assert.deepStrictEqual(Object.keys(r.packs).sort(), ['leonore', 'mpf']); assert.strictEqual(r.packs.mpf.parts.length, 2);
@@ -204,7 +204,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             const d = await api('bo_person', {id: 4});
             assert.strictEqual(d.person.dep, '69'); assert.strictEqual(d.bases.mpf.matches.length, 0);
             await openPerson(4);
-            assert.ok(!(await p.$('.bo-hit')));
+            assert.ok(!(await p.$('#workspace .bo-hit')));
         });
         await t('fiche : « 🏅 Peut-être dans la Léonore » — la cote, le lien vers la notice (Wikidata) ; une femme sous son nom d’épouse', async () => {
             await openPerson(2);

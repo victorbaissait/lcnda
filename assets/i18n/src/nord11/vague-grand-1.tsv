@@ -12,7 +12,7 @@ Signature — {t} ¦ Chữ ký — {t} ¦ Tanda tangan — {t}
 L’export Word n’est pas chargé. ¦ Chưa tải được chức năng xuất Word. ¦ Ekspor Word belum dimuat.
 Éclaircir / restaurer l’image ¦ Làm sáng / phục hồi ảnh ¦ Cerahkan / pulihkan gambar
 le texte mis en page, à ouvrir dans Word ou LibreOffice (.docx) ¦ văn bản đã dàn trang, mở bằng Word hoặc LibreOffice (.docx) ¦ teks yang sudah ditata, untuk dibuka di Word atau LibreOffice (.docx)
-Ouvrir cette signature dans « Signatures et sceaux » : le papier s’efface, l’encre devient un tracé net ¦ Mở chữ ký này trong « Chữ ký và con dấu »: giấy biến mất, mực thành nét rõ ¦ Buka tanda tangan ini di « Tanda tangan dan segel »: kertasnya hilang, tintanya jadi garis yang jelas
+Ouvrir cette signature dans « Signatures et sceaux » : le papier s’efface, l’encre devient un tracé net ¦ Mở chữ ký này trong “Chữ ký và con dấu”: giấy biến mất, mực thành nét rõ ¦ Buka tanda tangan ini di “Tanda tangan dan segel”: kertasnya hilang, tintanya jadi garis yang jelas
 Détourer la signature ¦ Tách chữ ký ra ¦ Potong tanda tangan
 + {n} autres : zoome pour les voir. ¦ + {n} cái khác: phóng to để xem. ¦ + {n} lainnya: perbesar untuk melihatnya.
 1 case repérée ¦ 1 ô được đánh dấu ¦ 1 kotak ditandai
@@ -37,7 +37,7 @@ Chargement du graphique… ¦ Đang tải biểu đồ… ¦ Memuat grafik…
 Choisis d’abord la personne de départ (Sosa 1). ¦ Hãy chọn người xuất phát trước (Sosa 1). ¦ Pilih dulu orang awal (Sosa 1).
 Colorer les cases : une étiquette, une branche, ou les fiches sans source ¦ Tô màu các ô: một nhãn, một nhánh, hoặc các hồ sơ không có nguồn ¦ Warnai kotak: satu label, satu cabang, atau profil tanpa sumber
 Dans cette zone ¦ Trong vùng này ¦ Di area ini
-Dans la fenêtre d’impression, choisis « Enregistrer en PDF ». ¦ Trong cửa sổ in, chọn « Lưu thành PDF ». ¦ Di jendela cetak, pilih « Simpan sebagai PDF ».
+Dans la fenêtre d’impression, choisis « Enregistrer en PDF ». ¦ Trong cửa sổ in, chọn “Lưu thành PDF”. ¦ Di jendela cetak, pilih “Simpan sebagai PDF”.
 De {a} à {b} ¦ Từ {a} đến {b} ¦ Dari {a} sampai {b}
 Depuis {a} ¦ Từ {a} ¦ Sejak {a}
 Famille de {nm} ¦ Gia đình của {nm} ¦ Keluarga {nm}
@@ -46,7 +46,7 @@ GRAPHIQUES ¦ BIỂU ĐỒ ¦ GRAFIK
 Grand arbre à assembler ¦ Cây lớn để ghép ¦ Pohon besar untuk dirakit
 Génération {g} : {n}{y} ¦ Thế hệ {g}: {n}{y} ¦ Generasi {g}: {n}{y}
 Image impossible avec ce fond de carte : choisis PDF. ¦ Không thể tạo ảnh với nền bản đồ này: hãy chọn PDF. ¦ Gambar tidak bisa dengan latar peta ini: pilih PDF.
-Imprime à 100 % (sans « ajuster à la page »). ¦ In ở 100 % (không « vừa với trang »). ¦ Cetak 100 % (tanpa « sesuaikan dengan halaman »).
+Imprime à 100 % (sans « ajuster à la page »). ¦ In ở 100 % (không “vừa với trang”). ¦ Cetak 100 % (tanpa “sesuaikan dengan halaman”).
 Imprimer ce graphique (⌘P) ¦ In biểu đồ này (⌘P) ¦ Cetak grafik ini (⌘P)
 Imprimer la carte affichée (⌘P) ¦ In bản đồ đang hiển thị (⌘P) ¦ Cetak peta yang tampil (⌘P)
 Imprimer l’arbre en grand, sur plusieurs feuilles A4 ou A3 à assembler ¦ In cây khổ lớn, trên nhiều tờ A4 hoặc A3 để ghép lại ¦ Cetak pohon ukuran besar, di beberapa lembar A4 atau A3 untuk dirakit
@@ -100,7 +100,7 @@ ses ascendants ¦ tổ tiên của người đó ¦ leluhurnya
 {what} de {nm} (créer la fiche ou relier une fiche) ¦ {what} của {nm} (tạo hồ sơ hoặc liên kết một hồ sơ) ¦ {what} dari {nm} (buat profil atau tautkan profil)
 {x} se pose ici ¦ {x} đặt vào đây ¦ {x} diletakkan di sini
 © contributeurs OpenStreetMap ¦ © những người đóng góp OpenStreetMap ¦ © kontributor OpenStreetMap
-« {x} » n’a pas encore de position sur la carte. ¦ « {x} » chưa có vị trí trên bản đồ. ¦ « {x} » belum punya posisi di peta.
+« {x} » n’a pas encore de position sur la carte. ¦ “{x}” chưa có vị trí trên bản đồ. ¦ “{x}” belum punya posisi di peta.
 Âge {a} – {b} ¦ Tuổi {a} – {b} ¦ Usia {a} – {b}
 Étiquette : {x} ¦ Nhãn: {x} ¦ Label: {x}
 à gauche : {x} ¦ bên trái: {x} ¦ di kiri: {x}
@@ -125,12 +125,12 @@ Partir de ¦ Bắt đầu từ ¦ Mulai dari
 Barres de vie ¦ Thanh đời người ¦ Batang hidup
 Âge à chaque événement ¦ Tuổi ở mỗi sự kiện ¦ Usia di setiap peristiwa
 Anomalies en rouge ¦ Điểm bất thường màu đỏ ¦ Kejanggalan dalam merah
-Aucune vue pour l’instant : règle la frise, puis « 💾 Enregistrer la vue ». ¦ Chưa có góc nhìn nào: chỉnh dòng thời gian, rồi « 💾 Lưu góc nhìn ». ¦ Belum ada tampilan: atur garis waktu, lalu « 💾 Simpan tampilan ».
+Aucune vue pour l’instant : règle la frise, puis « 💾 Enregistrer la vue ». ¦ Chưa có góc nhìn nào: chỉnh dòng thời gian, rồi “💾 Lưu góc nhìn”. ¦ Belum ada tampilan: atur garis waktu, lalu “💾 Simpan tampilan”.
 Le monde autour… ¦ Thế giới xung quanh… ¦ Dunia di sekitarnya…
 Chercher dans la frise… (nom, lieu, année) ¦ Tìm trong dòng thời gian… (tên, nơi, năm) ¦ Cari di garis waktu… (nama, tempat, tahun)
 Chronologie de {x} ¦ Niên biểu của {x} ¦ Kronologi {x}
-Vue « {name} » affichée. ¦ Đang hiển thị góc nhìn « {name} ». ¦ Tampilan « {name} » ditampilkan.
-Vue « {name} » supprimée ¦ Đã xoá góc nhìn « {name} » ¦ Tampilan « {name} » dihapus
+Vue « {name} » affichée. ¦ Đang hiển thị góc nhìn “{name}”. ¦ Tampilan “{name}” ditampilkan.
+Vue « {name} » supprimée ¦ Đã xoá góc nhìn “{name}” ¦ Tampilan “{name}” dihapus
 Partir de cette personne ¦ Bắt đầu từ người này ¦ Mulai dari orang ini
 Comparer avec la personne de départ ¦ So sánh với người xuất phát ¦ Bandingkan dengan orang awal
 Copier la ligne ¦ Sao chép dòng ¦ Salin baris
@@ -159,7 +159,7 @@ tableur ¦ bảng tính ¦ spreadsheet
 🎖 Militaire ¦ 🎖 Quân sự ¦ 🎖 Militer
 🏠 Recensements ¦ 🏠 Điều tra dân số ¦ 🏠 Sensus
 📌 Autres ¦ 📌 Khác ¦ 📌 Lainnya
-Aucune vue pour l’instant : choisis les fiches, puis « 💾 Enregistrer la vue ». ¦ Chưa có góc nhìn nào: chọn các hồ sơ, rồi « 💾 Lưu góc nhìn ». ¦ Belum ada tampilan: pilih profil, lalu « 💾 Simpan tampilan ».
+Aucune vue pour l’instant : choisis les fiches, puis « 💾 Enregistrer la vue ». ¦ Chưa có góc nhìn nào: chọn các hồ sơ, rồi “💾 Lưu góc nhìn”. ¦ Belum ada tampilan: pilih profil, lalu “💾 Simpan tampilan”.
 Choisir {x} ¦ Chọn {x} ¦ Pilih {x}
 Inverser A et B ¦ Đổi chỗ A và B ¦ Tukar A dan B
 L’acte transcrit ¦ Giấy tờ đã chép ¦ Akta yang ditranskripsi
@@ -197,7 +197,7 @@ Fiche gardée : ¦ Hồ sơ được giữ: ¦ Profil yang disimpan:
 Rien à choisir : les deux fiches ne se contredisent pas. ¦ Không có gì để chọn: hai hồ sơ không mâu thuẫn nhau. ¦ Tidak ada yang perlu dipilih: kedua profil tidak saling bertentangan.
 {n} événement(s) présent(s) sur une seule fiche : gardé(s) tel(s) quel(s). ¦ {n} sự kiện chỉ có trên một hồ sơ: giữ nguyên. ¦ {n} peristiwa hanya ada di satu profil: disimpan apa adanya.
 Fusionner les deux fiches ? ¦ Gộp hai hồ sơ? ¦ Gabungkan kedua profil?
-« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis elle disparaît. Une fusion ne peut pas être annulée. ¦ « {b} » sẽ được gộp vào « {a} »: mọi thứ liên quan sẽ chuyển sang « {a} », rồi nó biến mất. Không thể hoàn tác việc gộp. ¦ « {b} » akan digabungkan ke « {a} »: semua yang terkait pindah ke « {a} », lalu profil itu hilang. Penggabungan tidak bisa diurungkan.
+« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis elle disparaît. Une fusion ne peut pas être annulée. ¦ “{b}” sẽ được gộp vào “{a}”: mọi thứ liên quan sẽ chuyển sang “{a}”, rồi nó biến mất. Không thể hoàn tác việc gộp. ¦ “{b}” akan digabungkan ke “{a}”: semua yang terkait pindah ke “{a}”, lalu profil itu hilang. Penggabungan tidak bisa diurungkan.
 🔀 Fusionner ¦ 🔀 Gộp ¦ 🔀 Gabungkan
 Fusion faite, mais une valeur n’a pas pu être reprise : {err} ¦ Đã gộp, nhưng một giá trị không chuyển được: {err} ¦ Penggabungan selesai, tetapi satu nilai tidak bisa diambil: {err}
 Fiches fusionnées : {n} événement(s) en double retiré(s) ¦ Đã gộp hồ sơ: bỏ {n} sự kiện trùng ¦ Profil digabungkan: {n} peristiwa ganda dihapus
@@ -248,17 +248,17 @@ Copier vers… ¦ Sao chép sang… ¦ Salin ke…
 Croissance ¦ Tăng trưởng ¦ Pertumbuhan
 Croissance de la base mois par mois ¦ Tăng trưởng của cơ sở dữ liệu theo từng tháng ¦ Pertumbuhan basis data bulan demi bulan
 Croissance indisponible. ¦ Không có dữ liệu tăng trưởng. ¦ Pertumbuhan tidak tersedia.
-Dans la fenêtre, « ⤓ PDF » ¦ Trong cửa sổ, « ⤓ PDF » ¦ Di jendela, « ⤓ PDF »
+Dans la fenêtre, « ⤓ PDF » ¦ Trong cửa sổ, “⤓ PDF” ¦ Di jendela, “⤓ PDF”
 Date butoir ¦ Hạn chót ¦ Tenggat
 De cujus (ses ancêtres et descendants) ¦ De cujus (tổ tiên và con cháu của người đó) ¦ De cujus (leluhur dan keturunannya)
-Des objectifs au long cours (« 8 générations complètes d’ici décembre », « 100 actes transcrits ») avec une barre de progression calculée sur la base et une date butoir. ¦ Những mục tiêu dài hạn (« 8 thế hệ đầy đủ trước tháng 12 », « 100 giấy tờ đã chép ») với thanh tiến độ tính trên cơ sở dữ liệu và một hạn chót. ¦ Target jangka panjang (« 8 generasi lengkap sebelum Desember », « 100 akta ditranskripsi ») dengan bilah kemajuan yang dihitung dari basis data dan tenggat.
+Des objectifs au long cours (« 8 générations complètes d’ici décembre », « 100 actes transcrits ») avec une barre de progression calculée sur la base et une date butoir. ¦ Những mục tiêu dài hạn (“8 thế hệ đầy đủ trước tháng 12”, “100 giấy tờ đã chép”) với thanh tiến độ tính trên cơ sở dữ liệu và một hạn chót. ¦ Target jangka panjang (“8 generasi lengkap sebelum Desember”, “100 akta ditranskripsi”) dengan bilah kemajuan yang dihitung dari basis data dan tenggat.
 Des questions sur un ancêtre envoyées en un fichier à un proche ; ses réponses reviennent dans les fiches. ¦ Các câu hỏi về một tổ tiên gửi trong một tệp cho người thân; câu trả lời quay về trong hồ sơ. ¦ Pertanyaan tentang leluhur dikirim dalam satu berkas ke kerabat; jawabannya kembali ke profil.
 Dossier (enquête) ¦ Hồ sơ (cuộc tìm hiểu) ¦ Berkas (penelusuran)
 Démarre le chronomètre quand tu te mets à chercher : le temps passé est rangé par jour et par sujet. ¦ Bật đồng hồ bấm giờ khi bắt đầu tìm: thời gian được xếp theo ngày và theo chủ đề. ¦ Nyalakan stopwatch saat mulai mencari: waktunya dicatat per hari dan per topik.
 En plein écran : le portrait, chaque étape avec sa date et son lieu, les photos, la carte. Espace = pause, flèches = avant / après, Échap = fin. ¦ Toàn màn hình: chân dung, từng chặng với ngày và nơi, ảnh, bản đồ. Phím cách = tạm dừng, mũi tên = trước / sau, Esc = kết thúc. ¦ Layar penuh: potret, setiap tahap dengan tanggal dan tempatnya, foto, peta. Spasi = jeda, panah = maju / mundur, Esc = selesai.
 Entretien supprimé (le son reste dans les médias). ¦ Đã xoá cuộc phỏng vấn (âm thanh vẫn còn trong tư liệu). ¦ Wawancara dihapus (suaranya tetap ada di media).
 Essaie le lendemain, ou complète les dates exactes des actes. ¦ Thử ngày hôm sau, hoặc bổ sung ngày chính xác của các giấy tờ. ¦ Coba hari berikutnya, atau lengkapi tanggal pasti akta.
-Essaie un autre mot : « lettre », « carte », « jeu »… ¦ Thử một từ khác: « thư », « thiệp », « trò chơi »… ¦ Coba kata lain: « surat », « kartu », « permainan »…
+Essaie un autre mot : « lettre », « carte », « jeu »… ¦ Thử một từ khác: “thư”, “thiệp”, “trò chơi”… ¦ Coba kata lain: “surat”, “kartu”, “permainan”…
 Et toi, que sais-tu encore de {name} ? ¦ Còn bạn, bạn còn biết gì về {name}? ¦ Dan kamu, apa lagi yang kamu tahu tentang {name}?
 Ex. : 8 générations complètes d’ici décembre, 100 actes transcrits. ¦ Ví dụ: 8 thế hệ đầy đủ trước tháng 12, 100 giấy tờ đã chép. ¦ Contoh: 8 generasi lengkap sebelum Desember, 100 akta ditranskripsi.
 Exporter ce widget (PDF) ¦ Xuất widget này (PDF) ¦ Ekspor widget ini (PDF)
@@ -288,8 +288,8 @@ PDF (bilan imprimable) ¦ PDF (bản tổng kết để in) ¦ PDF (ringkasan si
 Page enregistrée. ¦ Đã lưu trang. ¦ Halaman disimpan.
 Page filtrée : {what}. ¦ Trang đã lọc: {what}. ¦ Halaman difilter: {what}.
 Page web (.html) ¦ Trang web (.html) ¦ Halaman web (.html)
-Page « {name} » supprimée, avec {widgets}. ¦ Đã xoá trang « {name} », cùng với {widgets}. ¦ Halaman « {name} » dihapus, beserta {widgets}.
-Page « {name} » supprimée. ¦ Đã xoá trang « {name} ». ¦ Halaman « {name} » dihapus.
+Page « {name} » supprimée, avec {widgets}. ¦ Đã xoá trang “{name}”, cùng với {widgets}. ¦ Halaman “{name}” dihapus, beserta {widgets}.
+Page « {name} » supprimée. ¦ Đã xoá trang “{name}”. ¦ Halaman “{name}” dihapus.
 Pas assez d’éléments pour un diaporama. ¦ Không đủ nội dung cho một buổi trình chiếu ảnh. ¦ Tidak cukup isi untuk tayangan slide.
 Pas encore de mariage noté pour ce couple. ¦ Chưa ghi nhận hôn nhân cho cặp này. ¦ Belum ada pernikahan yang dicatat untuk pasangan ini.
 Passeport supprimé. ¦ Đã xoá hộ chiếu. ¦ Paspor dihapus.
@@ -322,9 +322,9 @@ Une personne, et le diaporama est prêt : son portrait, chaque étape avec sa da
 Une seule chose concrète à faire, remplie dans le widget : la date de mariage d’un couple, la naissance d’un ancêtre… puis ✓. ¦ Chỉ một việc cụ thể cần làm, điền ngay trong widget: ngày cưới của một cặp, ngày sinh của một tổ tiên… rồi ✓. ¦ Satu hal nyata yang perlu dilakukan, diisi di widget: tanggal pernikahan pasangan, kelahiran leluhur… lalu ✓.
 Une vie en diaporama ¦ Một cuộc đời qua trình chiếu ảnh ¦ Sebuah kehidupan dalam tayangan slide
 Widget ¦ Widget ¦ Widget
-Widget copié vers « {name} ». ¦ Đã sao chép widget sang « {name} ». ¦ Widget disalin ke « {name} ».
+Widget copié vers « {name} ». ¦ Đã sao chép widget sang “{name}”. ¦ Widget disalin ke “{name}”.
 Widget dupliqué. ¦ Đã nhân bản widget. ¦ Widget diduplikasi.
-Widget « {name} » supprimé. ¦ Đã xoá widget « {name} ». ¦ Widget « {name} » dihapus.
+Widget « {name} » supprimé. ¦ Đã xoá widget “{name}”. ¦ Widget “{name}” dihapus.
 actes transcrits ¦ giấy tờ đã chép ¦ akta ditranskripsi
 ajoutés sur {n} mois ¦ đã thêm trong {n} tháng ¦ ditambahkan dalam {n} bulan
 ancêtres Sosa ¦ tổ tiên Sosa ¦ leluhur Sosa
@@ -351,31 +351,31 @@ trésor ¦ báu vật ¦ harta
 {who} est né ¦ {who} chào đời ¦ {who} lahir
 {who} est née ¦ {who} chào đời ¦ {who} lahir
 {who} se sont mariés ¦ {who} kết hôn ¦ {who} menikah
-« {title} » caché (⚙️ Réglages pour le remontrer). ¦ Đã ẩn « {title} » (⚙️ Cài đặt để hiện lại). ¦ « {title} » disembunyikan (⚙️ Pengaturan untuk menampilkannya lagi).
-« {title} » retiré des favoris. ¦ Đã bỏ « {title} » khỏi yêu thích. ¦ « {title} » dihapus dari favorit.
-« {title} » supprimé. ¦ Đã xoá « {title} ». ¦ « {title} » dihapus.
+« {title} » caché (⚙️ Réglages pour le remontrer). ¦ Đã ẩn “{title}” (⚙️ Cài đặt để hiện lại). ¦ “{title}” disembunyikan (⚙️ Pengaturan untuk menampilkannya lagi).
+« {title} » retiré des favoris. ¦ Đã bỏ “{title}” khỏi yêu thích. ¦ “{title}” dihapus dari favorit.
+« {title} » supprimé. ¦ Đã xoá “{title}”. ¦ “{title}” dihapus.
 À ouvrir ou envoyer tel quel ¦ Để mở hoặc gửi đi nguyên như vậy ¦ Untuk dibuka atau dikirim apa adanya
 Écris la date (même approximative). ¦ Viết ngày (dù chỉ gần đúng). ¦ Tulis tanggalnya (walau perkiraan).
 Écris le nom du proche. ¦ Viết tên người thân. ¦ Tulis nama kerabatnya.
 à {n} ans ¦ lúc {n} tuổi ¦ pada usia {n} tahun
 ‹ Veille ¦ ‹ Hôm trước ¦ ‹ Kemarin
 ↕ Réordonner les widgets ¦ ↕ Sắp xếp lại các widget ¦ ↕ Atur ulang urutan widget
-⏱ C’est parti : « {s} ». ¦ ⏱ Bắt đầu: « {s} ». ¦ ⏱ Mulai: « {s} ».
+⏱ C’est parti : « {s} ». ¦ ⏱ Bắt đầu: “{s}”. ¦ ⏱ Mulai: “{s}”.
 ⏱ Temps de recherche ¦ ⏱ Thời gian tìm kiếm ¦ ⏱ Waktu pencarian
-⏱ {t} rangées dans « {s} ». ¦ ⏱ {t} đã xếp vào « {s} ». ¦ ⏱ {t} dicatat di « {s} ».
+⏱ {t} rangées dans « {s} ». ¦ ⏱ {t} đã xếp vào “{s}”. ¦ ⏱ {t} dicatat di “{s}”.
 ▶ Démarrer ¦ ▶ Bắt đầu ¦ ▶ Mulai
 ✉ Envoyé ¦ ✉ Đã gửi ¦ ✉ Terkirim
 ✓ Mariage ajouté. ¦ ✓ Đã thêm hôn nhân. ¦ ✓ Pernikahan ditambahkan.
 ✓ Naissance ajoutée. ¦ ✓ Đã thêm ngày sinh. ¦ ✓ Kelahiran ditambahkan.
 ✕ Tout montrer ¦ ✕ Hiện tất cả ¦ ✕ Tampilkan semua
 ⭐ Favoris ¦ ⭐ Yêu thích ¦ ⭐ Favorit
-⭐ « {title} » dans les favoris. ¦ ⭐ « {title} » đã vào yêu thích. ¦ ⭐ « {title} » masuk favorit.
+⭐ « {title} » dans les favoris. ¦ ⭐ “{title}” đã vào yêu thích. ¦ ⭐ “{title}” masuk favorit.
 ＋ Ajouter un widget ¦ ＋ Thêm widget ¦ ＋ Tambah widget
 ＋ Objectif ¦ ＋ Mục tiêu ¦ ＋ Target
 🎞 Lancer le diaporama ¦ 🎞 Bắt đầu trình chiếu ảnh ¦ 🎞 Mulai tayangan slide
 🎯 Mes objectifs ¦ 🎯 Mục tiêu của tôi ¦ 🎯 Targetku
 📈 Croissance de la base ¦ 📈 Tăng trưởng cơ sở dữ liệu ¦ 📈 Pertumbuhan basis data
-📌 « {block} » de {name} mis dans le tableau de bord, page « {page} ». ¦ 📌 « {block} » của {name} đã được đặt vào bảng điều khiển, trang « {page} ». ¦ 📌 « {block} » milik {name} dipasang di dasbor, halaman « {page} ».
+📌 « {block} » de {name} mis dans le tableau de bord, page « {page} ». ¦ 📌 “{block}” của {name} đã được đặt vào bảng điều khiển, trang “{page}”. ¦ 📌 “{block}” milik {name} dipasang di dasbor, halaman “{page}”.
 📚 Atelier ¦ 📚 Xưởng ¦ 📚 Bengkel
 📮 Préparer et télécharger ¦ 📮 Chuẩn bị và tải xuống ¦ 📮 Siapkan dan unduh
 🔎 Filtrer cette page ¦ 🔎 Lọc trang này ¦ 🔎 Filter halaman ini
@@ -395,7 +395,7 @@ Aucun groupe. ¦ Không có nhóm nào. ¦ Tidak ada grup.
 Aucun test. ¦ Không có xét nghiệm nào. ¦ Tidak ada tes.
 Aucune piste dans cette enquête. ¦ Không có hướng tìm nào trong cuộc tìm hiểu này. ¦ Tidak ada petunjuk dalam penelusuran ini.
 Aucune piste. ¦ Không có hướng tìm nào. ¦ Tidak ada petunjuk.
-Battue « {title} » supprimée ¦ Đã xoá cuộc tìm kiếm diện rộng « {title} » ¦ Penyisiran « {title} » dihapus
+Battue « {title} » supprimée ¦ Đã xoá cuộc tìm kiếm diện rộng “{title}” ¦ Penyisiran “{title}” dihapus
 CONCLUSION ¦ KẾT LUẬN ¦ KESIMPULAN
 Ce que l’enquête a établi ¦ Những gì cuộc tìm hiểu đã xác lập ¦ Apa yang dipastikan oleh penelusuran
 Ce qui est reconstitué ¦ Những gì đã dựng lại ¦ Apa yang sudah disusun kembali
@@ -419,7 +419,7 @@ Conclusion ajoutée sur la fiche de {name} ¦ Đã thêm kết luận vào hồ 
 Conclusion enregistrée ¦ Đã lưu kết luận ¦ Kesimpulan disimpan
 Contrat de mariage chez le notaire ¦ Hợp đồng hôn nhân tại công chứng viên ¦ Perjanjian pernikahan di notaris
 Correspondance supprimée ¦ Đã xoá người trùng khớp ¦ Kecocokan dihapus
-Correspondance « {name} » supprimée ¦ Đã xoá người trùng khớp « {name} » ¦ Kecocokan « {name} » dihapus
+Correspondance « {name} » supprimée ¦ Đã xoá người trùng khớp “{name}” ¦ Kecocokan “{name}” dihapus
 Correspondances ADN ¦ Người trùng khớp ADN ¦ Kecocokan DNA
 Correspondances introuvables. ¦ Không tìm thấy người trùng khớp. ¦ Kecocokan tidak ditemukan.
 Correspondances montrées ¦ Người trùng khớp đang hiển thị ¦ Kecocokan yang ditampilkan
@@ -435,10 +435,10 @@ Depuis un modèle… ¦ Từ một mẫu… ¦ Dari templat…
 Donne au moins la cote ou le fonds parcouru. ¦ Hãy ghi ít nhất ký hiệu lưu trữ hoặc phông tài liệu đã xem. ¦ Beri setidaknya nomor arsip atau fonds yang ditelusuri.
 Donner à : {gp} ¦ Giao cho: {gp} ¦ Berikan ke: {gp}
 Dossier de recherche sur ¦ Hồ sơ tìm kiếm về ¦ Berkas penelitian tentang
-Dossier « {name} » supprimé ¦ Đã xoá hồ sơ « {name} » ¦ Berkas « {name} » dihapus
+Dossier « {name} » supprimé ¦ Đã xoá hồ sơ “{name}” ¦ Berkas “{name}” dihapus
 Dupliquer l’enquête ¦ Nhân bản cuộc tìm hiểu ¦ Duplikat penelusuran
 Déjà parcouru : ¦ Đã xem qua: ¦ Sudah ditelusuri:
-D’après l’enquête « {title} ». ¦ Theo cuộc tìm hiểu « {title} ». ¦ Berdasarkan penelusuran « {title} ».
+D’après l’enquête « {title} ». ¦ Theo cuộc tìm hiểu “{title}”. ¦ Berdasarkan penelusuran “{title}”.
 ENQUÊTE ¦ CUỘC TÌM HIỂU ¦ PENELUSURAN
 En cours : a répondu ¦ Đang tiến hành: đã trả lời ¦ Berjalan: sudah menjawab
 En cours : arbre échangé ¦ Đang tiến hành: đã trao đổi cây ¦ Berjalan: pohon sudah ditukar
@@ -448,8 +448,8 @@ Enquête dupliquée ¦ Đã nhân bản cuộc tìm hiểu ¦ Penelusuran didupl
 Enquête supprimée ¦ Đã xoá cuộc tìm hiểu ¦ Penelusuran dihapus
 Enquête sur {name} ¦ Cuộc tìm hiểu về {name} ¦ Penelusuran tentang {name}
 Enquête vide ¦ Cuộc tìm hiểu trống ¦ Penelusuran kosong
-Enquête « {title} » créée ¦ Đã tạo cuộc tìm hiểu « {title} » ¦ Penelusuran « {title} » dibuat
-Enquête « {title} » supprimée ¦ Đã xoá cuộc tìm hiểu « {title} » ¦ Penelusuran « {title} » dihapus
+Enquête « {title} » créée ¦ Đã tạo cuộc tìm hiểu “{title}” ¦ Penelusuran “{title}” dibuat
+Enquête « {title} » supprimée ¦ Đã xoá cuộc tìm hiểu “{title}” ¦ Penelusuran “{title}” dihapus
 Enregistrer la conclusion ¦ Lưu kết luận ¦ Simpan kesimpulan
 Ex. AD de la Corrèze, registres paroissiaux de Naves ¦ Ví dụ: Lưu trữ tỉnh Corrèze, sổ giáo xứ Naves ¦ Mis. Arsip Departemen Corrèze, register paroki Naves
 Ex. Jean DURAND est le fils de Pierre DURAND et de Marie LACOMBE. ¦ Ví dụ: Jean DURAND là con trai của Pierre DURAND và Marie LACOMBE. ¦ Mis. Jean DURAND adalah anak laki-laki Pierre DURAND dan Marie LACOMBE.
@@ -460,7 +460,7 @@ Fonds ou archives ¦ Phông tài liệu hoặc kho lưu trữ ¦ Fonds atau arsi
 Force de l’endogamie ¦ Mức độ nội hôn ¦ Kekuatan endogami
 Frères et sœurs testés ¦ Anh chị em đã xét nghiệm ¦ Saudara kandung yang sudah dites
 Glisse une piste ici ¦ Kéo một hướng tìm vào đây ¦ Seret petunjuk ke sini
-Groupe « {name} » supprimé ¦ Đã xoá nhóm « {name} » ¦ Grup « {name} » dihapus
+Groupe « {name} » supprimé ¦ Đã xoá nhóm “{name}” ¦ Grup “{name}” dihapus
 Il en faut au moins trois pour un phasage fiable. ¦ Cần ít nhất ba người để phân pha đáng tin cậy. ¦ Perlu setidaknya tiga untuk fase yang andal.
 Impasse ¦ Ngõ cụt ¦ Jalan buntu
 Imprimer le rapport ¦ In báo cáo ¦ Cetak laporan
@@ -475,8 +475,8 @@ L’enquête de ce dossier n’existe plus. ¦ Cuộc tìm hiểu của hồ sơ
 L’enquête de cette recherche n’existe plus. ¦ Cuộc tìm hiểu của lần tìm kiếm này không còn nữa. ¦ Penelusuran dari pencarian ini sudah tidak ada.
 L’enquête est terminée. Mettre la conclusion sur la fiche de {name} ? ¦ Cuộc tìm hiểu đã xong. Đưa kết luận vào hồ sơ của {name}? ¦ Penelusuran selesai. Taruh kesimpulannya di profil {name}?
 Mes données ¦ Dữ liệu của tôi ¦ Dataku
-Mettre dans « {col} » ¦ Đặt vào « {col} » ¦ Taruh di « {col} »
-Mettre l’enquête dans « Terminées » ¦ Đặt cuộc tìm hiểu vào « Đã xong » ¦ Taruh penelusuran di « Selesai »
+Mettre dans « {col} » ¦ Đặt vào “{col}” ¦ Taruh di “{col}”
+Mettre l’enquête dans « Terminées » ¦ Đặt cuộc tìm hiểu vào “Đã xong” ¦ Taruh penelusuran di “Selesai”
 Modifier la recherche sans résultat ¦ Sửa lần tìm kiếm không có kết quả ¦ Ubah pencarian tanpa hasil
 Morceau attribué ¦ Đã gán đoạn ¦ Potongan ditetapkan
 Morceau changé ¦ Đã đổi đoạn ¦ Potongan diubah
@@ -500,9 +500,9 @@ Personne cherchée ¦ Người được tìm ¦ Orang yang dicari
 Phasage ¦ Phân pha ¦ Fase
 Phasage introuvable. ¦ Không tìm thấy phân pha. ¦ Fase tidak ditemukan.
 Phasage visuel ¦ Phân pha trực quan ¦ Fase visual
-Phasage « {name} » supprimé ¦ Đã xoá phân pha « {name} » ¦ Fase « {name} » dihapus
-Piste « {title} » : {col} ¦ Hướng tìm « {title} »: {col} ¦ Petunjuk « {title} »: {col}
-Plus de relance pour « {name} » ¦ Không nhắc lại nữa cho « {name} » ¦ Tidak ada pengingat lagi untuk « {name} »
+Phasage « {name} » supprimé ¦ Đã xoá phân pha “{name}” ¦ Fase “{name}” dihapus
+Piste « {title} » : {col} ¦ Hướng tìm “{title}”: {col} ¦ Petunjuk “{title}”: {col}
+Plus de relance pour « {name} » ¦ Không nhắc lại nữa cho “{name}” ¦ Tidak ada pengingat lagi untuk “{name}”
 Point de recombinaison ajouté ¦ Đã thêm điểm tái tổ hợp ¦ Titik rekombinasi ditambahkan
 Presse locale et courriers de la famille restée au pays ¦ Báo địa phương và thư từ của gia đình ở lại quê nhà ¦ Koran lokal dan surat dari keluarga yang tetap di kampung halaman
 Quand et par où {name} est-il parti, et où s’est-il installé ? ¦ {name} đã đi khi nào và qua đường nào, và định cư ở đâu? ¦ Kapan dan lewat mana {name} pergi, dan di mana dia menetap?
@@ -522,14 +522,14 @@ Recherches sans résultat ¦ Các lần tìm kiếm không có kết quả ¦ Pe
 Registres des consulats ¦ Sổ của lãnh sự quán ¦ Register konsulat
 Registres parcourus ¦ Các sổ đã xem ¦ Register yang ditelusuri
 Regrouper et placer ¦ Gom nhóm và đặt chỗ ¦ Kelompokkan dan tempatkan
-Relance de « {name} » le {d} ¦ Nhắc lại « {name} » ngày {d} ¦ Pengingat « {name} » pada {d}
+Relance de « {name} » le {d} ¦ Nhắc lại “{name}” ngày {d} ¦ Pengingat “{name}” pada {d}
 Relancer dans {n} jours ¦ Nhắc lại sau {n} ngày ¦ Ingatkan lagi dalam {n} hari
 Relancer {name} (ADN) ¦ Nhắc lại {name} (ADN) ¦ Ingatkan {name} (DNA)
 Remettre le temps à zéro ¦ Đặt lại thời gian về không ¦ Atur ulang waktu ke nol
 Retirer ce morceau ¦ Bỏ đoạn này ¦ Hapus potongan ini
 Retrouver un soldat ¦ Tìm lại một người lính ¦ Temukan seorang prajurit
 Rien de prérempli ¦ Không có gì điền sẵn ¦ Tidak ada yang terisi otomatis
-Rien à relancer : sur une correspondance « Contactée », « 🔔 Relancer dans 30 jours ». ¦ Không có gì để nhắc lại: trên một người trùng khớp « Đã liên hệ », « 🔔 Nhắc lại sau 30 ngày ». ¦ Tidak ada yang perlu diingatkan: pada kecocokan « Sudah dihubungi », « 🔔 Ingatkan lagi dalam 30 hari ».
+Rien à relancer : sur une correspondance « Contactée », « 🔔 Relancer dans 30 jours ». ¦ Không có gì để nhắc lại: trên một người trùng khớp “Đã liên hệ”, “🔔 Nhắc lại sau 30 ngày”. ¦ Tidak ada yang perlu diingatkan: pada kecocokan “Sudah dihubungi”, “🔔 Ingatkan lagi dalam 30 hari”.
 Rubriques de l’ADN ¦ Các mục ADN ¦ Bagian DNA
 Segment supprimé ¦ Đã xoá đoạn ¦ Segmen dihapus
 Sources retenues ¦ Các nguồn đã dùng ¦ Sumber yang dipakai
@@ -537,10 +537,10 @@ Sépultures de guerre et nécropoles ¦ Mộ chiến tranh và nghĩa trang quâ
 Tables décennales autour de la naissance ¦ Bảng mười năm quanh năm sinh ¦ Tabel sepuluh tahunan di sekitar kelahiran
 Temps remis à zéro ¦ Đã đặt lại thời gian về không ¦ Waktu diatur ulang ke nol
 Terminé : placé dans l’arbre ✓ ¦ Xong: đã đặt vào cây ✓ ¦ Selesai: ditempatkan di pohon ✓
-Test « {name} » supprimé ¦ Đã xoá xét nghiệm « {name} » ¦ Tes « {name} » dihapus
+Test « {name} » supprimé ¦ Đã xoá xét nghiệm “{name}” ¦ Tes “{name}” dihapus
 Tests entièrement endogames ¦ Xét nghiệm hoàn toàn nội hôn ¦ Tes yang sepenuhnya endogami
 Trouver les parents de… ¦ Tìm cha mẹ của… ¦ Temukan orang tua…
-Un point de recombinaison à la position « De » ¦ Một điểm tái tổ hợp ở vị trí « Từ » ¦ Titik rekombinasi di posisi « Dari »
+Un point de recombinaison à la position « De » ¦ Một điểm tái tổ hợp ở vị trí “Từ” ¦ Titik rekombinasi di posisi “Dari”
 Une question à résoudre : ses pistes, ses pièces, sa conclusion. ¦ Một câu hỏi cần giải: các hướng tìm, tài liệu, kết luận của nó. ¦ Satu pertanyaan untuk dipecahkan: petunjuknya, dokumennya, kesimpulannya.
 Voir ses correspondances ¦ Xem những người trùng khớp ¦ Lihat kecocokannya
 années non notées ¦ những năm chưa ghi ¦ tahun yang belum dicatat
@@ -551,7 +551,7 @@ paire notée ¦ cặp đã ghi ¦ pasangan dicatat
 paires notées ¦ cặp đã ghi ¦ pasangan dicatat
 partagé : {a}–{b} Mb, {cm} cM ¦ chung: {a}–{b} Mb, {cm} cM ¦ bersama: {a}–{b} Mb, {cm} cM
 un fichier .html à envoyer ¦ một tệp .html để gửi đi ¦ berkas .html untuk dikirim
-{cote} ({years}) le {d}, enquête « {title} » ¦ {cote} ({years}) ngày {d}, cuộc tìm hiểu « {title} » ¦ {cote} ({years}) pada {d}, penelusuran « {title} »
+{cote} ({years}) le {d}, enquête « {title} » ¦ {cote} ({years}) ngày {d}, cuộc tìm hiểu “{title}” ¦ {cote} ({years}) pada {d}, penelusuran “{title}”
 {m} min ¦ {m} phút ¦ {m} mnt
 {n} ajoutées ¦ đã thêm {n} ¦ {n} ditambahkan
 {n} commencées ¦ đã bắt đầu {n} ¦ {n} dimulai
@@ -562,11 +562,11 @@ un fichier .html à envoyer ¦ một tệp .html để gửi đi ¦ berkas .html
 {n}/{all} ({pct} %) ¦ {n}/{all} ({pct} %) ¦ {n}/{all} ({pct} %)
 {n}/{all} registres parcourus ¦ {n}/{all} sổ đã xem ¦ {n}/{all} register ditelusuri
 {raw} cM comptés comme {cm} cM ¦ {raw} cM được tính là {cm} cM ¦ {raw} cM dihitung sebagai {cm} cM
-« Enregistrer en PDF » dans la fenêtre d’impression ¦ « Lưu thành PDF » trong cửa sổ in ¦ « Simpan sebagai PDF » di jendela cetak
-« Trouver les parents de… », « Retrouver un soldat », « Émigré » : questions et pistes préparées ¦ « Tìm cha mẹ của… », « Tìm lại một người lính », « Người di cư »: câu hỏi và hướng tìm soạn sẵn ¦ « Temukan orang tua… », « Temukan seorang prajurit », « Emigran »: pertanyaan dan petunjuk yang sudah disiapkan
-« {a} » et « {b} » ne se correspondent plus ¦ « {a} » và « {b} » không còn trùng khớp ¦ « {a} » dan « {b} » tidak lagi cocok
-« {a} » et « {b} » se correspondent ¦ « {a} » và « {b} » trùng khớp ¦ « {a} » dan « {b} » cocok
-« {name} » a répondu ¦ « {name} » đã trả lời ¦ « {name} » sudah menjawab
+« Enregistrer en PDF » dans la fenêtre d’impression ¦ “Lưu thành PDF” trong cửa sổ in ¦ “Simpan sebagai PDF” di jendela cetak
+« Trouver les parents de… », « Retrouver un soldat », « Émigré » : questions et pistes préparées ¦ “Tìm cha mẹ của…”, “Tìm lại một người lính”, “Người di cư”: câu hỏi và hướng tìm soạn sẵn ¦ “Temukan orang tua…”, “Temukan seorang prajurit”, “Emigran”: pertanyaan dan petunjuk yang sudah disiapkan
+« {a} » et « {b} » ne se correspondent plus ¦ “{a}” và “{b}” không còn trùng khớp ¦ “{a}” dan “{b}” tidak lagi cocok
+« {a} » et « {b} » se correspondent ¦ “{a}” và “{b}” trùng khớp ¦ “{a}” dan “{b}” cocok
+« {name} » a répondu ¦ “{name}” đã trả lời ¦ “{name}” sudah menjawab
 À explorer → En cours → Explorée → Impasse : glisse les pistes d’une colonne à l’autre ¦ Cần khám phá → Đang tiến hành → Đã khám phá → Ngõ cụt: kéo các hướng tìm từ cột này sang cột khác ¦ Untuk ditelusuri → Berjalan → Sudah ditelusuri → Jalan buntu: seret petunjuk dari satu kolom ke kolom lain
 À faire : contacter ¦ Cần làm: liên hệ ¦ Harus dilakukan: hubungi
 Écris la conclusion. ¦ Viết kết luận. ¦ Tulis kesimpulannya.
@@ -593,7 +593,7 @@ un fichier .html à envoyer ¦ một tệp .html để gửi đi ¦ berkas .html
 📈 Endogamie ¦ 📈 Nội hôn ¦ 📈 Endogami
 📊 Tableur ¦ 📊 Bảng tính ¦ 📊 Spreadsheet
 🔔 Relancer le ¦ 🔔 Nhắc lại vào ¦ 🔔 Ingatkan pada
-🔔 « Relancer dans… » propose ¦ 🔔 « Nhắc lại sau… » đề xuất ¦ 🔔 « Ingatkan lagi dalam… » menawarkan
+🔔 « Relancer dans… » propose ¦ 🔔 “Nhắc lại sau…” đề xuất ¦ 🔔 “Ingatkan lagi dalam…” menawarkan
 🔔 À relancer ¦ 🔔 Cần nhắc lại ¦ 🔔 Perlu diingatkan
 🗂 Ranger en groupes… ¦ 🗂 Xếp thành nhóm… ¦ 🗂 Susun dalam grup…
 🗑 Supprimer ce phasage ¦ 🗑 Xoá phân pha này ¦ 🗑 Hapus fase ini
@@ -618,12 +618,12 @@ Journal des marches et opérations (JMO) de son régiment ¦ Nhật ký hành qu
 Listes de passagers (port de départ, port d’arrivée) ¦ Danh sách hành khách (cảng đi, cảng đến) ¦ Daftar penumpang (pelabuhan berangkat, pelabuhan tiba)
 Légère (quelques mariages entre cousins) ¦ Nhẹ (vài cuộc hôn nhân giữa anh chị em họ) ¦ Ringan (beberapa pernikahan antarsepupu)
 Moyenne (village ou vallée assez fermés) ¦ Trung bình (làng hoặc thung lũng khá khép kín) ¦ Sedang (desa atau lembah yang cukup tertutup)
-Nom du phasage (ex. « Fratrie DURAND ») ¦ Tên phân pha (ví dụ « Anh chị em DURAND ») ¦ Nama fase (mis. « Saudara DURAND »)
+Nom du phasage (ex. « Fratrie DURAND ») ¦ Tên phân pha (ví dụ “Anh chị em DURAND”) ¦ Nama fase (mis. “Saudara DURAND”)
 Passeports et registres de départ (archives départementales, série M) ¦ Hộ chiếu và sổ xuất cảnh (lưu trữ tỉnh, loạt M) ¦ Paspor dan register keberangkatan (arsip departemen, seri M)
 Phasage visuel (frères et sœurs) ¦ Phân pha trực quan (anh chị em) ¦ Fase visual (saudara kandung)
 Reconstitué (tous) ¦ Đã dựng lại (tất cả) ¦ Disusun kembali (semua)
 cM corrigés (endogamie) ¦ cM đã hiệu chỉnh (nội hôn) ¦ cM dikoreksi (endogami)
-la page affichée (« Enregistrer en PDF ») ¦ trang đang hiển thị (« Lưu thành PDF ») ¦ halaman yang tampil (« Simpan sebagai PDF »)
+la page affichée (« Enregistrer en PDF ») ¦ trang đang hiển thị (“Lưu thành PDF”) ¦ halaman yang tampil (“Simpan sebagai PDF”)
 pat. ¦ nội ¦ ayah
 mat. ¦ ngoại ¦ ibu
 à (Mb) ¦ đến (Mb) ¦ sampai (Mb)
@@ -633,9 +633,9 @@ prioritaire ¦ ưu tiên ¦ prioritas
 Code ¦ Mã ¦ Kode
 Fiche de {name} ¦ Hồ sơ của {name} ¦ Profil {name}
 tout l’ADN (JSON) ¦ toàn bộ ADN (JSON) ¦ semua DNA (JSON)
-Aucune paire « Nom A ; Nom B ». ¦ Không có cặp « Tên A ; Tên B » nào. ¦ Tidak ada pasangan « Nama A ; Nama B ».
-Une paire par ligne : « Nom A ; Nom B » (ou une tabulation, une virgule). Les noms tels que sur le site du test. ¦ Mỗi dòng một cặp: « Tên A ; Tên B » (hoặc một tab, một dấu phẩy). Tên giống như trên trang web của xét nghiệm. ¦ Satu pasangan per baris: « Nama A ; Nama B » (atau tab, koma). Nama seperti di situs tesnya.
-Qui correspond avec qui : la base des regroupements (Leeds, grappes). Une case pleine, A et B se correspondent. Clique une case pour l’ajouter ou la retirer ; ou colle la liste « en commun » donnée par la société. ¦ Ai trùng khớp với ai: nền tảng của việc gom nhóm (Leeds, chùm). Một ô đầy nghĩa là A và B trùng khớp. Nhấp một ô để thêm hoặc bỏ; hoặc dán danh sách « chung » do công ty cung cấp. ¦ Siapa cocok dengan siapa: dasar pengelompokan (Leeds, klaster). Kotak penuh berarti A dan B cocok. Klik kotak untuk menambah atau menghapusnya; atau tempel daftar « bersama » dari perusahaan tes.
+Aucune paire « Nom A ; Nom B ». ¦ Không có cặp “Tên A ; Tên B” nào. ¦ Tidak ada pasangan “Nama A ; Nama B”.
+Une paire par ligne : « Nom A ; Nom B » (ou une tabulation, une virgule). Les noms tels que sur le site du test. ¦ Mỗi dòng một cặp: “Tên A ; Tên B” (hoặc một tab, một dấu phẩy). Tên giống như trên trang web của xét nghiệm. ¦ Satu pasangan per baris: “Nama A ; Nama B” (atau tab, koma). Nama seperti di situs tesnya.
+Qui correspond avec qui : la base des regroupements (Leeds, grappes). Une case pleine, A et B se correspondent. Clique une case pour l’ajouter ou la retirer ; ou colle la liste « en commun » donnée par la société. ¦ Ai trùng khớp với ai: nền tảng của việc gom nhóm (Leeds, chùm). Một ô đầy nghĩa là A và B trùng khớp. Nhấp một ô để thêm hoặc bỏ; hoặc dán danh sách “chung” do công ty cung cấp. ¦ Siapa cocok dengan siapa: dasar pengelompokan (Leeds, klaster). Kotak penuh berarti A dan B cocok. Klik kotak untuk menambah atau menghapusnya; atau tempel daftar “bersama” dari perusahaan tes.
 rubriques ¦ mục ¦ bagian
 ＋ Correspondances ¦ ＋ Người trùng khớp ¦ ＋ Kecocokan
 ligne cochée ¦ dòng đã chọn ¦ baris dicentang
@@ -653,25 +653,25 @@ ex. À vérifier aux archives ¦ ví dụ: Cần kiểm tra ở kho lưu trữ �
 Étiquette posée sur {n} ¦ Đã gắn nhãn cho {n} ¦ Label dipasang pada {n}
 ({n} verrouillées laissées de côté) ¦ ({n} đang khoá được để riêng) ¦ ({n} yang terkunci dilewati)
 Ajouter à Mes listes ¦ Thêm vào Danh sách của tôi ¦ Tambahkan ke Daftar saya
-Ajouter les fiches cochées à une de « Mes listes » ¦ Thêm các hồ sơ đã chọn vào một trong « Danh sách của tôi » ¦ Tambahkan profil yang dicentang ke salah satu « Daftar saya »
-Aucune de « Mes listes » ne contient des personnes : crée-en une dans Listes → Mes listes. ¦ Không có danh sách nào trong « Danh sách của tôi » chứa người: hãy tạo một danh sách trong Danh sách → Danh sách của tôi. ¦ Tidak ada « Daftar saya » yang berisi orang: buat satu di Daftar → Daftar saya.
+Ajouter les fiches cochées à une de « Mes listes » ¦ Thêm các hồ sơ đã chọn vào một trong “Danh sách của tôi” ¦ Tambahkan profil yang dicentang ke salah satu “Daftar saya”
+Aucune de « Mes listes » ne contient des personnes : crée-en une dans Listes → Mes listes. ¦ Không có danh sách nào trong “Danh sách của tôi” chứa người: hãy tạo một danh sách trong Danh sách → Danh sách của tôi. ¦ Tidak ada “Daftar saya” yang berisi orang: buat satu di Daftar → Daftar saya.
 MES LISTES ¦ DANH SÁCH CỦA TÔI ¦ DAFTAR SAYA
 Ajouter {n} à une liste ¦ Thêm {n} vào một danh sách ¦ Tambahkan {n} ke daftar
-{n} ajoutées à « {list} » ¦ Đã thêm {n} vào « {list} » ¦ {n} ditambahkan ke « {list} »
+{n} ajoutées à « {list} » ¦ Đã thêm {n} vào “{list}” ¦ {n} ditambahkan ke “{list}”
 Plus rien ne pourra changer sur ces fiches tant qu’elles sont verrouillées ¦ Không gì có thể thay đổi trên các hồ sơ này khi chúng đang bị khoá ¦ Tidak ada yang bisa diubah di profil ini selama terkunci
 Ces fiches pourront de nouveau être modifiées ¦ Các hồ sơ này lại có thể được sửa ¦ Profil ini bisa diubah lagi
 {n} verrouillées ¦ Đã khoá {n} ¦ {n} dikunci
 {n} déverrouillées ¦ Đã mở khoá {n} ¦ {n} dibuka kuncinya
 Les lignes cochées dans un fichier CSV (tableur) ¦ Các dòng đã chọn trong một tệp CSV (bảng tính) ¦ Baris yang dicentang dalam berkas CSV (spreadsheet)
 {n} exportées. ¦ Đã xuất {n}. ¦ {n} diekspor.
-Supprime les fiches cochées ; « ↶ Annuler » les remet ¦ Xoá các hồ sơ đã chọn; « ↶ Hoàn tác » sẽ đưa chúng trở lại ¦ Hapus profil yang dicentang; « ↶ Urungkan » mengembalikannya
-Supprime les lignes cochées ; « ↶ Annuler » les remet ¦ Xoá các dòng đã chọn; « ↶ Hoàn tác » sẽ đưa chúng trở lại ¦ Hapus baris yang dicentang; « ↶ Urungkan » mengembalikannya
+Supprime les fiches cochées ; « ↶ Annuler » les remet ¦ Xoá các hồ sơ đã chọn; “↶ Hoàn tác” sẽ đưa chúng trở lại ¦ Hapus profil yang dicentang; “↶ Urungkan” mengembalikannya
+Supprime les lignes cochées ; « ↶ Annuler » les remet ¦ Xoá các dòng đã chọn; “↶ Hoàn tác” sẽ đưa chúng trở lại ¦ Hapus baris yang dicentang; “↶ Urungkan” mengembalikannya
 {n} laissées de côté : {why} ¦ {n} được để riêng: {why} ¦ {n} dilewati: {why}
 {n} supprimées ¦ Đã xoá {n} ¦ {n} dihapus
 {n} supprimés ¦ Đã xoá {n} ¦ {n} dihapus
-Plus d’actions pour « {name} » ¦ Thêm thao tác cho « {name} » ¦ Tindakan lain untuk « {name} »
+Plus d’actions pour « {name} » ¦ Thêm thao tác cho “{name}” ¦ Tindakan lain untuk “{name}”
 Copie impossible : choisis le texte et copie-le à la main. ¦ Không sao chép được: hãy chọn văn bản và sao chép bằng tay. ¦ Tidak bisa menyalin: pilih teksnya dan salin secara manual.
-Toutes les sources de ta généalogie : où elles sont gardées, combien de fois elles sont citées, sur quelles fiches. Ouvre une source pour son modèle de citation, ses doublons et « Où est-elle citée ? ». ¦ Mọi nguồn trong phả hệ của bạn: được lưu giữ ở đâu, được trích dẫn bao nhiêu lần, trên hồ sơ nào. Mở một nguồn để xem mẫu trích dẫn, các bản trùng và « Được trích dẫn ở đâu? ». ¦ Semua sumber silsilahmu: di mana disimpan, berapa kali dikutip, di profil mana. Buka sumber untuk melihat model kutipannya, duplikatnya, dan « Dikutip di mana? ».
+Toutes les sources de ta généalogie : où elles sont gardées, combien de fois elles sont citées, sur quelles fiches. Ouvre une source pour son modèle de citation, ses doublons et « Où est-elle citée ? ». ¦ Mọi nguồn trong phả hệ của bạn: được lưu giữ ở đâu, được trích dẫn bao nhiêu lần, trên hồ sơ nào. Mở một nguồn để xem mẫu trích dẫn, các bản trùng và “Được trích dẫn ở đâu?”. ¦ Semua sumber silsilahmu: di mana disimpan, berapa kali dikutip, di profil mana. Buka sumber untuk melihat model kutipannya, duplikatnya, dan “Dikutip di mana?”.
 ＋ Nouvelle source ¦ ＋ Nguồn mới ¦ ＋ Sumber baru
 Chercher une source… (titre, auteur, dépôt, cote) ¦ Tìm một nguồn… (tiêu đề, tác giả, kho lưu trữ, ký hiệu) ¦ Cari sumber… (judul, penulis, repositori, nomor arsip)
 Doublons possibles ({n}) ¦ Có thể trùng lặp ({n}) ¦ Kemungkinan duplikat ({n})
@@ -684,7 +684,7 @@ Tous les dépôts ¦ Mọi kho lưu trữ ¦ Semua repositori
 Z → A ¦ Z → A ¦ Z → A
 Les moins citées ¦ Ít được trích dẫn nhất ¦ Paling sedikit dikutip
 {n} sur {t} ¦ {n} trên {t} ¦ {n} dari {t}
-Les sources s’ajoutent depuis une fiche (bloc Sources) ou ici avec « ＋ Nouvelle source ». ¦ Nguồn được thêm từ một hồ sơ (khối Nguồn) hoặc ở đây với « ＋ Nguồn mới ». ¦ Sumber ditambahkan dari profil (blok Sumber) atau di sini dengan « ＋ Sumber baru ».
+Les sources s’ajoutent depuis une fiche (bloc Sources) ou ici avec « ＋ Nouvelle source ». ¦ Nguồn được thêm từ một hồ sơ (khối Nguồn) hoặc ở đây với “＋ Nguồn mới”. ¦ Sumber ditambahkan dari profil (blok Sumber) atau di sini dengan “＋ Sumber baru”.
 Aucune source ne correspond ¦ Không có nguồn nào phù hợp ¦ Tidak ada sumber yang cocok
 Citations ¦ Trích dẫn ¦ Kutipan
 Même titre ou même lien qu’une autre source ¦ Cùng tiêu đề hoặc cùng liên kết với một nguồn khác ¦ Judul atau tautan sama dengan sumber lain
@@ -692,18 +692,18 @@ doublon ? ¦ trùng lặp? ¦ duplikat?
 source cochée ¦ nguồn đã chọn ¦ sumber dicentang
 sources cochées ¦ nguồn đã chọn ¦ sumber dicentang
 Garder une seule des sources cochées : les citations des autres passent dans celle-là ¦ Chỉ giữ một trong các nguồn đã chọn: trích dẫn của các nguồn kia chuyển sang nguồn đó ¦ Simpan satu saja dari sumber yang dicentang: kutipan sumber lain pindah ke sumber itu
-Supprime les sources cochées et leurs citations ; « ↶ Annuler » les remet ¦ Xoá các nguồn đã chọn và trích dẫn của chúng; « ↶ Hoàn tác » sẽ đưa chúng trở lại ¦ Hapus sumber yang dicentang beserta kutipannya; « ↶ Urungkan » mengembalikannya
+Supprime les sources cochées et leurs citations ; « ↶ Annuler » les remet ¦ Xoá các nguồn đã chọn và trích dẫn của chúng; “↶ Hoàn tác” sẽ đưa chúng trở lại ¦ Hapus sumber yang dicentang beserta kutipannya; “↶ Urungkan” mengembalikannya
 FUSIONNER DES SOURCES ¦ GỘP NGUỒN ¦ GABUNGKAN SUMBER
 Garder une seule source ¦ Chỉ giữ một nguồn ¦ Simpan satu sumber saja
 ⇄ Fusionner ¦ ⇄ Gộp ¦ ⇄ Gabungkan
-Les citations, étiquettes, médias et notes des autres passent dans la source gardée ; ses cases vides sont complétées. « ↶ Annuler » remet tout comme avant. ¦ Trích dẫn, nhãn, tư liệu và ghi chú của các nguồn kia chuyển sang nguồn được giữ; các ô trống của nó được bổ sung. « ↶ Hoàn tác » đưa mọi thứ về như cũ. ¦ Kutipan, label, media, dan catatan sumber lain pindah ke sumber yang disimpan; kotak kosongnya dilengkapi. « ↶ Urungkan » mengembalikan semuanya seperti semula.
+Les citations, étiquettes, médias et notes des autres passent dans la source gardée ; ses cases vides sont complétées. « ↶ Annuler » remet tout comme avant. ¦ Trích dẫn, nhãn, tư liệu và ghi chú của các nguồn kia chuyển sang nguồn được giữ; các ô trống của nó được bổ sung. “↶ Hoàn tác” đưa mọi thứ về như cũ. ¦ Kutipan, label, media, dan catatan sumber lain pindah ke sumber yang disimpan; kotak kosongnya dilengkapi. “↶ Urungkan” mengembalikan semuanya seperti semula.
 {n} fusionnées dans une seule ¦ Đã gộp {n} thành một ¦ {n} digabungkan menjadi satu
 Fusionner avec ses doublons ¦ Gộp với các bản trùng của nó ¦ Gabungkan dengan duplikatnya
 {n} sources se ressemblent ¦ {n} nguồn giống nhau ¦ {n} sumber mirip
 Copier la citation ¦ Sao chép trích dẫn ¦ Salin kutipan
 Le style classique, à la française ¦ Kiểu cổ điển, theo cách Pháp ¦ Gaya klasik, ala Prancis
 Exporter (RIS, BibTeX) ¦ Xuất (RIS, BibTeX) ¦ Ekspor (RIS, BibTeX)
-« ↶ Annuler » la remet ¦ « ↶ Hoàn tác » đưa nó trở lại ¦ « ↶ Urungkan » mengembalikannya
+« ↶ Annuler » la remet ¦ “↶ Hoàn tác” đưa nó trở lại ¦ “↶ Urungkan” mengembalikannya
 Entrée de la liste des sources ¦ Mục trong danh sách nguồn ¦ Entri daftar sumber
 Première note ¦ Chú thích đầu tiên ¦ Catatan kaki pertama
 Note suivante ¦ Chú thích tiếp theo ¦ Catatan kaki berikutnya
@@ -759,7 +759,7 @@ Voir plus ¦ Xem thêm ¦ Lihat lebih banyak
 note cochée ¦ ghi chú đã chọn ¦ catatan dicentang
 notes cochées ¦ ghi chú đã chọn ¦ catatan dicentang
 notes ¦ ghi chú ¦ catatan
-« ↶ Annuler » les remet ¦ « ↶ Hoàn tác » đưa chúng trở lại ¦ « ↶ Urungkan » mengembalikannya
+« ↶ Annuler » les remet ¦ “↶ Hoàn tác” đưa chúng trở lại ¦ “↶ Urungkan” mengembalikannya
 NOTE ¦ GHI CHÚ ¦ CATATAN
 SOURCES ¦ NGUỒN ¦ SUMBER
 Nouvelle source ¦ Nguồn mới ¦ Sumber baru
@@ -772,9 +772,9 @@ La recherche, les filtres et le tri de maintenant, sous un nom ¦ Tìm kiếm, b
 Choisis d’abord une recherche ou un filtre ¦ Hãy chọn trước một tìm kiếm hoặc một bộ lọc ¦ Pilih dulu pencarian atau filter
 Un nom pour retrouver cette liste filtrée d’un clic. ¦ Một cái tên để tìm lại danh sách đã lọc này chỉ bằng một cú nhấp. ¦ Sebuah nama untuk menemukan daftar terfilter ini dengan satu klik.
 ex. Les Mazaud nés à Tulle ¦ ví dụ: Những người Mazaud sinh ở Tulle ¦ mis. Keluarga Mazaud yang lahir di Tulle
-Filtres gardés sous « {name} ». ¦ Đã giữ bộ lọc dưới tên « {name} ». ¦ Filter disimpan sebagai « {name} ».
-Oublier « {name} » ¦ Quên « {name} » ¦ Lupakan « {name} »
-Filtres « {name} » oubliés ¦ Đã quên bộ lọc « {name} » ¦ Filter « {name} » dilupakan
+Filtres gardés sous « {name} ». ¦ Đã giữ bộ lọc dưới tên “{name}”. ¦ Filter disimpan sebagai “{name}”.
+Oublier « {name} » ¦ Quên “{name}” ¦ Lupakan “{name}”
+Filtres « {name} » oubliés ¦ Đã quên bộ lọc “{name}” ¦ Filter “{name}” dilupakan
 Filtres enregistrés ¦ Bộ lọc đã lưu ¦ Filter tersimpan
 événement coché ¦ sự kiện đã chọn ¦ peristiwa dicentang
 événements cochés ¦ sự kiện đã chọn ¦ peristiwa dicentang
@@ -782,7 +782,7 @@ Double-clic pour corriger ¦ Nhấp đúp để sửa ¦ Klik dua kali untuk mem
 Corriger la date ¦ Sửa ngày ¦ Betulkan tanggal
 Ou double-clic sur la case ¦ Hoặc nhấp đúp vào ô ¦ Atau klik dua kali pada kotaknya
 Nouvelle valeur ¦ Giá trị mới ¦ Nilai baru
-Corrigé : « {v} » ¦ Đã sửa: « {v} » ¦ Dibetulkan: « {v} »
+Corrigé : « {v} » ¦ Đã sửa: “{v}” ¦ Dibetulkan: “{v}”
 ✓ Terminée le {date} ¦ ✓ Xong ngày {date} ¦ ✓ Selesai pada {date}
 À faire (date passée) ¦ Cần làm (đã quá hạn) ¦ Harus dilakukan (tanggal lewat)
 À faire ({n}) ¦ Cần làm ({n}) ¦ Harus dilakukan ({n})

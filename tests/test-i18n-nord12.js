@@ -97,15 +97,16 @@ const slavic = n => { n = Math.abs(n); if (Math.floor(n) !== n) return 'other'; 
         const tu = {ru: 0, uk: 0}, frTu = /(^|[^\p{L}])(tu|te|t’|ton|ta|tes|toi)(?=[^\p{L}]|$)/iu;
         let frTuCount = 0;
         for (const f of fs.readdirSync(DIR).filter(x => x.endsWith('.tsv'))) {
-            fs.readFileSync(path.join(DIR, f), 'utf8').split('\n').slice(1).forEach((l, i) => {
+            const lines = fs.readFileSync(path.join(DIR, f), 'utf8').split('\n'), cols = lines[0].split(' ¦ ').slice(1).map(x => x.trim()); // les langues de ce fichier (son en-tête)
+            lines.slice(1).forEach((l, i) => {
                 if (!l.trim() || l.startsWith('#')) return;
-                const [k, ru = '', uk = '', ...rest] = l.split(' ¦ ');
+                const [k, ...vals] = l.split(' ¦ '), ru = vals[cols.indexOf('ru')] || '', uk = vals[cols.indexOf('uk')] || ''; const rest = vals.slice(cols.length);
                 if (rest.length) bad.push(`${f}:${i + 2} colonnes en trop`);
                 const vars = s => (s.match(/\{[a-z_]+\}/gi) || []).sort().join(' ');
                 const tags = s => (s.match(/<\/?[a-z]+>/gi) || []).sort().join(' ');
                 const plural = k.startsWith('=');
                 if (frTu.test(k)) frTuCount++;
-                for (const [c, v] of [['ru', ru], ['uk', uk]]) {
+                for (const [c, v] of cols.map((c, j) => [c, vals[j] || ''])) {
                     if (!v.trim()) { bad.push(`${f}:${i + 2} [${c}] vide`); continue; }
                     if (!plural && vars(k) !== vars(v)) bad.push(`${f}:${i + 2} [${c}] variables : ${v}`);
                     if (tags(k) !== tags(v)) bad.push(`${f}:${i + 2} [${c}] balises : ${v}`);

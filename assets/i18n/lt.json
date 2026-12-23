@@ -1797,7 +1797,8 @@
   "one": "{n} patalpa",
   "few": "{n} patalpos",
   "other": "{n} patalpų",
-  "many": "{n} patalpų"
+  "many": "{n} patalpų",
+  "word": "Detalių: {n}"
  },
  "{n} PIÈCES ({c} × {r})": "DETALIŲ: {n} ({c} × {r})",
  "{n} pièces au plus : je compte {n}.": "Daugiausia {n} detalių: skaičiuoju {n}.",
@@ -9760,7 +9761,12 @@
  "Année (ta naissance)": "Metai (tavo gimimo)",
  "Année {y}": "{y} m.",
  "année à préciser": "reikia patikslinti metus",
- "année à voir": "verti peržiūrėti metai",
+ "année à voir": {
+  "one": "verti peržiūrėti metai",
+  "few": "verti peržiūrėti metai",
+  "other": "vertų peržiūrėti metų",
+  "many": "vertų peržiūrėti metų"
+ },
  "Année après année, chacun se déplace sur la carte, de sa naissance à sa mort ; le film s’enregistre en vidéo.": "Metai po metų kiekvienas juda žemėlapiu nuo gimimo iki mirties; filmas įrašomas kaip vaizdo įrašas.",
  "Année au 1er janvier depuis 1567": "Metai nuo sausio 1 d. nuo 1567 m.",
  "Année de": "Metai nuo",
@@ -13404,7 +13410,12 @@
  "calc|Dérivée": "Išvestinė",
  "calc|Étendue": "Imties plotis",
  "calc|Moyenne": "Vidurkis",
- "calcul": "skaičiavimas",
+ "calcul": {
+  "one": "skaičiavimas",
+  "few": "skaičiavimai",
+  "other": "skaičiavimų",
+  "many": "skaičiavimų"
+ },
  "Calcul": "Skaičiavimas",
  "Calcul à faire": "Atliktinas skaičiavimas",
  "Calcul arrêté : arbre trop grand.": "Skaičiavimas sustabdytas: medis per didelis.",
@@ -18728,7 +18739,8 @@
   "one": "kūrimas",
   "few": "kūrimai",
   "other": "kūrimų",
-  "many": "kūrimų"
+  "many": "kūrimų",
+  "word": "originalus kūrinys"
  },
  "Création": "Premjera",
  "Création de l’image…": "Kuriamas vaizdas…",
@@ -20309,7 +20321,8 @@
   "one": "peržiūra",
   "few": "peržiūros",
   "other": "peržiūrų",
-  "many": "peržiūrų"
+  "many": "peržiūrų",
+  "word": "įrašų rodyklė"
  },
  "Dépouillement": "Įrašų rodyklė",
  "DÉPOUILLEMENT": "ĮRAŠŲ RODYKLĖ",
@@ -24262,7 +24275,13 @@
  "Fabrique le fichier vidéo (MP4 ou WebM, plusieurs formats d’image) et le range dans les médias : nouvelle version, copie ou nouvelle vidéo": "Sukuria vaizdo failą (MP4 arba WebM, keli vaizdo formatai) ir įdeda jį į mediją: nauja versija, kopija arba naujas vaizdo įrašas",
  "Fabrique une date.": "Sudaro datą.",
  "fabriqué, vendu": "pagamintas, parduotas",
- "fabriquée": "pagaminta",
+ "fabriquée": {
+  "one": "pagamintas",
+  "few": "pagaminti",
+  "other": "pagamintų",
+  "many": "pagamintų",
+  "word": "pagaminta"
+ },
  "Fabriquée par": "Pagamino",
  "fabriquée sous forme de": "pagamintas kaip",
  "Fabriquer": "Sukurti",
@@ -25371,7 +25390,8 @@
   "one": "kartas",
   "few": "kartai",
   "other": "kartų",
-  "many": "kartų"
+  "many": "kartų",
+  "word": "kartų"
  },
  "Fois l’habitude": "Kartų daugiau nei įprasta",
  "Folio (numéro de page)": "Folio (puslapio numeris)",
@@ -29378,7 +29398,8 @@
   "one": "įpėdinis",
   "few": "įpėdiniai",
   "other": "įpėdinių",
-  "many": "įpėdinių"
+  "many": "įpėdinių",
+  "word": "paveldėtojas"
  },
  "Héritier": "Įpėdinis",
  "héritier (adresse connue, au niveau de la commune)": "įpėdinis (adresas žinomas, savivaldybės lygiu)",
@@ -30661,7 +30682,13 @@
  "Intitulé obligatoire.": "Pavadinimas privalomas.",
  "Introduction": "Įvadas",
  "Introduction ou aides à la navigation d’une page ou d’une section": "Puslapio ar skyriaus įžanga ar naršymo pagalba",
- "introuvable": "nerandamas",
+ "introuvable": {
+  "one": "nerastas",
+  "few": "nerasti",
+  "other": "nerasta",
+  "many": "nerasta",
+  "word": "nerandamas"
+ },
  "Introuvable": "Nerandamas",
  "Introuvable : la liste a changé, elle se recharge.": "Nerasta: sąrašas pasikeitė, jis įkeliamas iš naujo.",
  "Introuvable depuis plus d’un an": "Nerandamas ilgiau nei metus",
@@ -37830,7 +37857,12 @@
  "Menus, colonne et listes": "Meniu, stulpelis ir sąrašai",
  "Mer": "Jūra",
  "Mer en couleur": "Spalvota jūra",
- "mère": "motina",
+ "mère": {
+  "one": "motina",
+  "few": "motinos",
+  "other": "motinų",
+  "many": "motinų"
+ },
  "Mère": "Motina",
  "Mère : {nm}": "Motina: {nm}",
  "Mère (dans la base)": "Motina (bazėje)",
@@ -42381,7 +42413,13 @@
   "many": "leidimų"
  },
  "Parution le / prévue le": "Paskelbta / numatyta",
- "pas": "ne",
+ "pas": {
+  "one": "žingsnis",
+  "few": "žingsniai",
+  "other": "žingsnių",
+  "many": "žingsnių",
+  "word": "ne"
+ },
  "Pas": "Žingsnis",
  "pas :": "ne:",
  "Pas (écart entre les empreintes)": "Žingsnis (tarpas tarp atspaudų)",
@@ -44094,7 +44132,13 @@
  "Plage {range}. La première ligne de chaque groupe reste.": "Sritis {range}. Lieka pirmoji kiekvienos grupės eilutė.",
  "Plage illisible : écris par exemple A1:C12.": "Neįskaitoma sritis: parašyk, pavyzdžiui, A1:C12.",
  "Plaie nettoyée, bandage": "Žaizda išvalyta, sutvarstyta",
- "plan": "planas",
+ "plan": {
+  "one": "brėžinys",
+  "few": "brėžiniai",
+  "other": "brėžinių",
+  "many": "brėžinių",
+  "word": "planas"
+ },
  "plan « {name} »": "brėžinys „{name}“",
  "Plan 2D": "2D planas",
  "plan à moi": {
@@ -45879,7 +45923,7 @@
  "Québec (Nouvelle-France)": "Kvebekas (Naujoji Prancūzija)",
  "Québec et Acadie": "Kvebekas ir Akadija",
  "Queen Anne": "Karalienės Onos",
- "Quel « {n} » ?": "Kuris « {n} »?",
+ "Quel « {n} » ?": "Kuris „{n}“?",
  "Quel a été ton premier travail, et combien gagnais-tu ?": "Koks buvo tavo pirmasis darbas ir kiek uždirbdavai?",
  "Quel âge aurait Jean Dupont aujourd’hui ?": "Kiek metų šiandien būtų Jean Dupont?",
  "Quel âge avait Jean Dupont à son mariage ?": "Kiek metų buvo Jean Dupont per vestuves?",
@@ -47878,7 +47922,8 @@
   "one": "rezistentas",
   "few": "rezistentai",
   "other": "rezistentų",
-  "many": "rezistentų"
+  "many": "rezistentų",
+  "word": "pasipriešinimo dalyvis"
  },
  "Résistant": "Pasipriešinimo dalyvis",
  "RÉSISTANT": "REZISTENTAS",
@@ -48020,7 +48065,8 @@
   "one": "pašalinta",
   "few": "pašalintos",
   "other": "pašalintų",
-  "many": "pašalintų"
+  "many": "pašalintų",
+  "word": "nuimta"
  },
  "retirée à l’arrivée": "pašalinama gavus",
  "Retirée de la liste.": "Pašalinta iš sąrašo.",
@@ -50094,7 +50140,12 @@
  "Sommeil": "Miegas",
  "Sommes et mesures anciennes soulignées : en euros d’aujourd’hui et en mètres au survol (conseillé)": "Senosios sumos ir matai pabraukti: užvedus pelę – šiandienos eurais ir metrais (rekomenduojama)",
  "sommets, voies, cotations, cordées, premières": "viršūnės, maršrutai, sudėtingumo kategorijos, ryšiai, pirmieji įkopimai",
- "son": "garsas",
+ "son": {
+  "one": "garsas",
+  "few": "garsai",
+  "other": "garsų",
+  "many": "garsų"
+ },
  "Son": "Garsas",
  "son : {s}": "skambesys: {s}",
  "Son (nouveau projet)": "Garsas (naujas projektas)",

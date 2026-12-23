@@ -34,12 +34,12 @@ Acte de décès 1884 ¦ Akti i vdekjes 1884 ¦ Att tal-mewt 1884
 l’âge déclaré au décès est souvent approximatif ¦ mosha e deklaruar në vdekje shpesh është e përafërt ¦ l-età ddikjarata mal-mewt ħafna drabi hija approssimattiva
 Écris le mot de départ (Réglages), par exemple « fils de » ou « veuve de ». ¦ Shkruaj fjalën fillestare (Cilësimet), për shembull «fils de» ose «veuve de». ¦ Ikteb il-kelma tal-bidu (Settings), pereżempju «fils de» jew «veuve de».
 Colle des transcriptions (une par ligne) ou prends-les « Depuis l’app ». ¦ Ngjit transkriptime (një për rresht) ose merri «Nga aplikacioni». ¦ Waħħal traskrizzjonijiet (waħda għal kull linja) jew ħudhom «Mill-app».
-« {w} » n’est dans aucun de ces textes. ¦ «{w}» nuk gjendet në asnjë nga këto tekste. ¦ «{w}» mhux f’ebda wieħed minn dawn it-testi.
+« {w} » n’est dans aucun de ces textes. ¦ «{w}» nuk gjendet në asnjë nga këto tekste. ¦ “{w}” mhux f’ebda wieħed minn dawn it-testi.
 … {n} autres ¦ … {n} të tjera ¦ … {n} oħrajn
 Trop de branches : baisse la profondeur ou le nombre de branches (Réglages). ¦ Shumë degë: ul thellësinë ose numrin e degëve (Cilësimet). ¦ Wisq fergħat: naqqas il-fond jew l-għadd ta’ fergħat (Settings).
-« {w} » : {n} fois ¦ «{w}»: {n} herë ¦ «{w}»: {n} darba
-Arbre de mots : « {w} » trouvé {n} fois dans {t}. ¦ Pema e fjalëve: «{w}» u gjet {n} herë në {t}. ¦ Siġra tal-kliem: «{w}» instab {n} darba f’{t}.
-Ce qui suit « {w} » dans les actes ¦ Çfarë vjen pas «{w}» në akte ¦ Dak li jiġi wara «{w}» fl-atti
+« {w} » : {n} fois ¦ «{w}»: {n} herë ¦ “{w}”: {n} darba
+Arbre de mots : « {w} » trouvé {n} fois dans {t}. ¦ Pema e fjalëve: «{w}» u gjet {n} herë në {t}. ¦ Siġra tal-kliem: “{w}” instab {n} darba f’{t}.
+Ce qui suit « {w} » dans les actes ¦ Çfarë vjen pas «{w}» në akte ¦ Dak li jiġi wara “{w}” fl-atti
 {n} lignes prises dans l’arbre : tu peux les corriger dans l’onglet Données. ¦ {n} rreshta nga pema: mund t’i korrigjosh te skeda Të dhënat. ¦ {n} ringiela meħuda mis-siġra: tista’ tikkoreġihom fit-tab Data.
 🗓️ Les recensements de mon arbre ¦ 🗓️ Regjistrimet në pemën time ¦ 🗓️ Iċ-ċensimenti fis-siġra tiegħi
 Une ligne par personne, une case par recensement : ce qui est relevé sur les fiches (trouvé, non trouvé…), et « à chercher » pour le reste. Sans groupe choisi : tes ancêtres. ¦ Një rresht për person, një kuti për regjistrim: çfarë është shënuar në skeda (u gjet, nuk u gjet…), dhe «për t’u kërkuar» për të tjerat. Pa grup të zgjedhur: paraardhësit e tu. ¦ Ringiela għal kull persuna, kaxxa għal kull ċensiment: dak li hemm fuq il-fajls (instab, ma nstabx…), u «biex tfittex» għall-bqija. Mingħajr grupp: l-antenati tiegħek.
@@ -68,9 +68,9 @@ Lettres ¦ Letra ¦ Ittri
 Transcriptions des médias ¦ Transkriptimet e mediave ¦ Traskrizzjonijiet tal-midja
 Écris le mot de départ (par exemple « fils de »). ¦ Shkruaj fjalën fillestare (për shembull «fils de»). ¦ Ikteb il-kelma tal-bidu (pereżempju «fils de»).
 Coche au moins une sorte d’acte. ¦ Shëno të paktën një lloj akti. ¦ Immarka mill-inqas tip wieħed ta’ att.
-Ce qui précède « {w} » dans les actes ¦ Çfarë vjen para «{w}» në akte ¦ Dak li jiġi qabel «{w}» fl-atti
-« {w} » n’est dans aucune transcription de ce choix ({n} lues). ¦ «{w}» nuk gjendet në asnjë transkriptim të kësaj zgjedhjeje ({n} të lexuara). ¦ «{w}» mhux f’ebda traskrizzjoni ta’ din l-għażla ({n} moqrija).
-« {w} » : {n} fois, dans {a}. ¦ «{w}»: {n} herë, në {a}. ¦ «{w}»: {n} darba, f’{a}.
+Ce qui précède « {w} » dans les actes ¦ Çfarë vjen para «{w}» në akte ¦ Dak li jiġi qabel “{w}” fl-atti
+« {w} » n’est dans aucune transcription de ce choix ({n} lues). ¦ «{w}» nuk gjendet në asnjë transkriptim të kësaj zgjedhjeje ({n} të lexuara). ¦ “{w}” mhux f’ebda traskrizzjoni ta’ din l-għażla ({n} moqrija).
+« {w} » : {n} fois, dans {a}. ¦ «{w}»: {n} herë, në {a}. ¦ “{w}”: {n} darba, f’{a}.
 Dossier sans question ¦ Dosje pa pyetje ¦ Fajl mingħajr mistoqsija
 Aucun dossier pour ce groupe de personnes ¦ Asnjë dosje për këtë grup personash ¦ L-ebda fajl għal dan il-grupp ta’ persuni
 Ferme l’éditeur, puis clique sur la case pour ouvrir la fiche (bloc « Recensements »). ¦ Mbyll redaktorin, pastaj kliko kutinë për të hapur skedën (blloku «Regjistrimet»). ¦ Agħlaq l-editur, imbagħad ikklikkja l-kaxxa biex tiftaħ il-fajl (blokk «Ċensimenti»).

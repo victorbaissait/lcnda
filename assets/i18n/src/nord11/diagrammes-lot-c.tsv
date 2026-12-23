@@ -34,12 +34,12 @@ Acte de décès 1884 ¦ Giấy chứng tử 1884 ¦ Akta kematian 1884
 l’âge déclaré au décès est souvent approximatif ¦ tuổi khai khi mất thường chỉ ước chừng ¦ usia yang dilaporkan saat meninggal sering kali perkiraan
 Écris le mot de départ (Réglages), par exemple « fils de » ou « veuve de ». ¦ Viết từ khởi đầu (Cài đặt), ví dụ «fils de» hoặc «veuve de». ¦ Tulis kata awal (Pengaturan), misalnya «fils de» atau «veuve de».
 Colle des transcriptions (une par ligne) ou prends-les « Depuis l’app ». ¦ Dán các bản chép (mỗi dòng một bản) hoặc lấy «Từ ứng dụng». ¦ Tempel transkripsi (satu per baris) atau ambil «Dari aplikasi».
-« {w} » n’est dans aucun de ces textes. ¦ «{w}» không có trong văn bản nào. ¦ «{w}» tidak ada di teks mana pun.
+« {w} » n’est dans aucun de ces textes. ¦ “{w}” không có trong văn bản nào. ¦ “{w}” tidak ada di teks mana pun.
 … {n} autres ¦ … {n} từ khác ¦ … {n} lainnya
 Trop de branches : baisse la profondeur ou le nombre de branches (Réglages). ¦ Quá nhiều nhánh: giảm độ sâu hoặc số nhánh (Cài đặt). ¦ Terlalu banyak cabang: kurangi kedalaman atau jumlah cabang (Pengaturan).
-« {w} » : {n} fois ¦ «{w}»: {n} lần ¦ «{w}»: {n} kali
-Arbre de mots : « {w} » trouvé {n} fois dans {t}. ¦ Cây từ: «{w}» tìm thấy {n} lần trong {t}. ¦ Pohon kata: «{w}» ditemukan {n} kali dalam {t}.
-Ce qui suit « {w} » dans les actes ¦ Những gì theo sau «{w}» trong các văn bản ¦ Yang mengikuti «{w}» dalam akta
+« {w} » : {n} fois ¦ “{w}”: {n} lần ¦ “{w}”: {n} kali
+Arbre de mots : « {w} » trouvé {n} fois dans {t}. ¦ Cây từ: “{w}” tìm thấy {n} lần trong {t}. ¦ Pohon kata: “{w}” ditemukan {n} kali dalam {t}.
+Ce qui suit « {w} » dans les actes ¦ Những gì theo sau “{w}” trong các văn bản ¦ Yang mengikuti “{w}” dalam akta
 {n} lignes prises dans l’arbre : tu peux les corriger dans l’onglet Données. ¦ Đã lấy {n} dòng từ cây: bạn có thể sửa trong thẻ Dữ liệu. ¦ {n} baris diambil dari pohon: kamu bisa memperbaikinya di tab Data.
 🗓️ Les recensements de mon arbre ¦ 🗓️ Các cuộc điều tra dân số trong cây của tôi ¦ 🗓️ Sensus di pohon saya
 Une ligne par personne, une case par recensement : ce qui est relevé sur les fiches (trouvé, non trouvé…), et « à chercher » pour le reste. Sans groupe choisi : tes ancêtres. ¦ Mỗi người một dòng, mỗi cuộc điều tra một ô: những gì ghi trên hồ sơ (đã tìm thấy, không tìm thấy…), còn lại là «cần tìm». Không chọn nhóm: tổ tiên của bạn. ¦ Satu baris per orang, satu kotak per sensus: yang tercatat di kartu (ditemukan, tidak ditemukan…), sisanya «perlu dicari». Tanpa kelompok: leluhurmu.
@@ -68,9 +68,9 @@ Lettres ¦ Thư từ ¦ Surat
 Transcriptions des médias ¦ Bản chép của phương tiện ¦ Transkripsi media
 Écris le mot de départ (par exemple « fils de »). ¦ Viết từ khởi đầu (ví dụ «fils de»). ¦ Tulis kata awal (misalnya «fils de»).
 Coche au moins une sorte d’acte. ¦ Đánh dấu ít nhất một loại văn bản. ¦ Centang setidaknya satu jenis akta.
-Ce qui précède « {w} » dans les actes ¦ Những gì đứng trước «{w}» trong các văn bản ¦ Yang mendahului «{w}» dalam akta
-« {w} » n’est dans aucune transcription de ce choix ({n} lues). ¦ «{w}» không có trong bản chép nào của lựa chọn này (đã đọc {n}). ¦ «{w}» tidak ada di transkripsi mana pun dalam pilihan ini ({n} dibaca).
-« {w} » : {n} fois, dans {a}. ¦ «{w}»: {n} lần, trong {a}. ¦ «{w}»: {n} kali, dalam {a}.
+Ce qui précède « {w} » dans les actes ¦ Những gì đứng trước “{w}” trong các văn bản ¦ Yang mendahului “{w}” dalam akta
+« {w} » n’est dans aucune transcription de ce choix ({n} lues). ¦ “{w}” không có trong bản chép nào của lựa chọn này (đã đọc {n}). ¦ “{w}” tidak ada di transkripsi mana pun dalam pilihan ini ({n} dibaca).
+« {w} » : {n} fois, dans {a}. ¦ “{w}”: {n} lần, trong {a}. ¦ “{w}”: {n} kali, dalam {a}.
 Dossier sans question ¦ Hồ sơ không có câu hỏi ¦ Berkas tanpa pertanyaan
 Aucun dossier pour ce groupe de personnes ¦ Không có hồ sơ cho nhóm người này ¦ Tidak ada berkas untuk kelompok orang ini
 Ferme l’éditeur, puis clique sur la case pour ouvrir la fiche (bloc « Recensements »). ¦ Đóng trình chỉnh sửa, rồi bấm vào ô để mở hồ sơ (khối «Điều tra dân số»). ¦ Tutup editor, lalu klik kotak untuk membuka kartu (blok «Sensus»).

@@ -332,6 +332,7 @@
             if (t.dataset.cmK) { const f = formatOf(api.spec()), k = t.dataset.cmK, p = placeOf(m, f); p[k] = {...(p[k] || (k === 'bubble' ? {} : homeOf(api.prev, f, k, api.spec()))), k: num(t.value, 1)}; return api.changed(); }
         }, sig);
         el.addEventListener('toggle', e => { if (e.target.matches?.('.cm-adv')) OPEN.adv = e.target.open; }, {capture: true, signal: ac.signal});
+        el.addEventListener('click', e => { const b = e.target.closest?.('.cm-adv > summary'); if (b) OPEN.adv = !b.parentElement.open; }, {capture: true, signal: ac.signal}); // tout de suite : « toggle » arrive plus tard, un dessin refait entre les deux refermait le volet
         el.addEventListener('click', e => {
             const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
             if ('cmUpgrade' in d) { const before = clone(api.spec()); api.setSpec(upgrade(before)); paint(); undo('✨ Nouvelle course : tes chiffres n’ont pas changé.', before); return; }

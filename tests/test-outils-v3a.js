@@ -228,7 +228,7 @@ echo json_encode(['proj' => (int) $pdo->lastInsertId(), 'media' => $mid]);`));
         await t('13 🎚 harmoniser : le plan rougeâtre ramené vers le gris du plan de référence', async () => {
             await reset(); await select('v1', 'va'); await mcmd('match'); await page.waitForSelector(`${V3} [name=ref]`);
             assert.equal(await page.inputValue(`${V3} [name=ref]`), 'va'); await page.click(`${V3} [data-v3m-ok]`);
-            await page.waitForFunction(m => !!eval(m).P.v1[1].match, M, { timeout: 30000 }); await seek(3.5); const p = await at(0.5, 0.5);
+            await page.waitForFunction(() => !!document.querySelector('dialog[open]')?.__montage?.P?.v1?.[1]?.match, null, { timeout: 30000 }); /* (pas d'eval ici : la page l'interdit dès la 2e lecture) */ await seek(3.5); const p = await at(0.5, 0.5);
             assert.ok(Math.abs(p[0] - p[1]) < 30, `presque gris : ${p}`); await page.evaluate(m => { delete eval(m).P.v1[1].match; }, M);
         });
         await t('11 📜 générique : une personne des fiches, la durée calculée, ajouté à la fin ; il défile dans l’image', async () => {

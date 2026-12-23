@@ -743,7 +743,7 @@ function aia_system_prompt(PDO $pdo, string $proto): string
     $p = "Tu es l’assistant généalogique de l’application LCNDA. Nous sommes le " . date('d/m/Y') . ". $me\n"
         . "Tu ne vois pas la base de données : pour savoir quelque chose, APPELLE LES OUTILS (chercher_personnes, lire_fiche, poser_question…), puis réponds.\n"
         . "Règles :\n"
-        . "1. Réponds en français simple et court.\n"
+        . '1. ' . (i18n_lang() === 'fr' ? 'Réponds en français simple et court.' : 'Réponds en ' . I18N_FR_NAMES[i18n_lang()] . ', en phrases simples et courtes (les outils, eux, parlent français).') . "\n"
         . "2. Chaque fois que tu parles d’une personne, cite sa fiche ainsi : [fiche N] (N = le numéro rendu par un outil). Quand un outil donne une source pour ce fait, cite-la : [source N].\n"
         . "3. N’invente JAMAIS un numéro de fiche ou de source ; ne cite que ce que les outils t’ont rendu.\n"
         . "4. Ce que tu déduis sans preuve : écris « (supposé) » à la fin de la phrase.\n"
@@ -894,7 +894,7 @@ function aia_gen_step(PDO $pdo, array &$conv): void
             $label = i18n_t('🌐 Open Archives');
             if (empty($g['openarch'])) { $turn['steps'][] = ['icon' => '–', 'label' => $label, 'detail' => i18n_t('désactivé dans les réglages : rien n’est parti'), 'where' => 'net']; return; }
             $f = pst_facts($pdo, $pid);
-            if (($why = pst_private_reason($f)) !== '') { $turn['steps'][] = ['icon' => '–', 'label' => $label, 'detail' => i18n_t('rien n’est envoyé pour cette fiche ({w})', ['w' => str_replace('_', ' ', $why)]), 'where' => 'net']; return; }
+            if (($why = pst_private_reason($f)) !== '') { $turn['steps'][] = ['icon' => '–', 'label' => $label, 'detail' => i18n_t('rien n’est envoyé pour cette fiche ({w})', ['w' => i18n_t(['introuvable' => 'fiche introuvable', 'hors_genealogie' => 'hors de la généalogie', 'vivante' => 'personne vivante', 'confidentielle' => 'fiche confidentielle', 'peut_etre_vivante' => 'peut-être vivante'][$why] ?? $why)]), 'where' => 'net']; return; }
             $q = pst_oa_query($f);
             if (!$q) { $turn['steps'][] = ['icon' => '–', 'label' => $label, 'detail' => i18n_t('pas assez pour chercher (nom et années)'), 'where' => 'net']; return; }
             if (!function_exists('ouc_oa_cached')) { require_once __DIR__ . '/ou_chercher_openarch.php'; }
@@ -1024,7 +1024,7 @@ function aia_recit_step(PDO $pdo, array &$conv): void
     } catch (Throwable $_) {}
     $turn['steps'][] = ['icon' => '✓', 'label' => i18n_t('Lire la fiche de {n}', ['n' => $card['nom']]), 'detail' => i18n_t('{e} événement(s), {s} source(s)', ['e' => count($card['evenements']), 's' => count($card['sources'])]), 'where' => 'local'];
     $turn['steps'][] = ['icon' => '✓', 'label' => i18n_t('La biographie de l’app, comme base'), 'detail' => $bio !== '' ? i18n_t('{n} mots', ['n' => str_word_count($bio)]) : i18n_t('vide'), 'where' => 'local'];
-    $prompt = "Écris le récit de vie de la fiche {$pid}, en français, chaleureux mais exact, 2 à 4 paragraphes. Base factuelle (n’invente rien qui la contredise) :\n"
+    $prompt = "Écris le récit de vie de la fiche {$pid}, en " . I18N_FR_NAMES[i18n_lang()] . ", chaleureux mais exact, 2 à 4 paragraphes. Base factuelle (n’invente rien qui la contredise) :\n"
         . "Biographie de l’app : " . ($bio !== '' ? $bio : '(vide)') . "\nFiche (JSON) : " . json_encode($card, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
         . "\n\nCite les fiches [fiche N] et les sources [source N]. Ce qui est imaginé ou déduit (le contexte, les sentiments) : ajoute « (supposé) » à la phrase. Réponds par le texte seul.";
     [$msg, $err] = aia_ollama($conv['model'], [['role' => 'system', 'content' => aia_system_prompt($pdo, 'tools')], ['role' => 'user', 'content' => $prompt]], null);

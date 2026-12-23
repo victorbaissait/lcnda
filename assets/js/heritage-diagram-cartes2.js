@@ -623,7 +623,7 @@
             <button type="button" class="button small" data-c2-go>Prendre la descendance</button><p class="c2-msg" data-c2-msg role="status"></p></div></div>`,
         bind: (pane, io) => bindGo(pane, async () => {
             const root = Number(pane.querySelector('[name="c2_root"]')?.value) || Number(A().state?.bootstrap?.startPersonId) || 0, gens = Number(pane.querySelector('[data-c2="gens"]').value) || 5;
-            const r = await A().api('diagram_genea', {what: 'desc', root, gens}); if ((r.nodes || []).length < 2) throw new Error('Aucun descendant trouvé pour cette personne.');
+            const r = await A().api('diagram_genea', {what: 'desc', root, gens, ...(window.LCNDA_EXT?.diagramLiving?.() || {})}); if ((r.nodes || []).length < 2) throw new Error('Aucun descendant trouvé pour cette personne.');
             const count = new Map(); r.nodes.forEach(n => count.set(n.name, (count.get(n.name) || 0) + 1));
             const label = new Map(r.nodes.map(n => [n.id, count.get(n.name) > 1 ? `${n.name} (${n.year || 'n° ' + n.id})` : n.name])), used = new Set();
             label.forEach((v, k) => { let x = v; if (used.has(x)) x = `${v} · n° ${k}`; used.add(x); label.set(k, x); });

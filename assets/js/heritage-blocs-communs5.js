@@ -368,13 +368,13 @@
     /* ═════════ 📖 Glossaire ═════════ */
     function glossHtml(c, o, H) {
         const terms = arr(c.terms).slice().sort((a, b) => String(a.t).localeCompare(String(b.t), 'fr', {sensitivity: 'base'}));
-        const t = tools(o, btn('data-enq-k5-gl-add=""', `＋ ${esc(T('Un mot'))}`, 'button small'));
+        const t = tools(o, btn('data-enq-k5-gl-add=""', `＋ ${esc(T('Un mot', {ctx: 'glossaire'}))}`, 'button small'));
         if (!terms.length) return empty('📖', T('Aucun mot : les mots difficiles d’un acte ou d’un récit, et leur sens.')) + t;
         return `<dl class="enq-k5-gloss">${terms.map(x => `<div><dt>${esc(x.t)}${o.ro || o.plain ? '' : ` <span class="enq-k-acts">${mini(`data-enq-k5-gl-add="${esc(x.id)}"`, '✎', T('Modifier'))}${mini(`data-enq-k5-gl-del="${esc(x.id)}"`, '×', T('Retirer'))}</span>`}</dt><dd>${esc(x.d)}${x.url ? ` ${srcLink(H, x.url, '', o)}` : ''}</dd></div>`).join('')}</dl>${t}`;
     }
     function glossDialog(H, ref, tid) {
         const r = arr(H.getC(ref)?.terms).find(x => x.id === tid) || {};
-        const dlg = H.dialog('enq-k5-gl-dlg', T('GLOSSAIRE'), `📖 ${T(tid ? 'Modifier le mot' : 'Un mot')}`, `<div class="form-grid enq-k-form"><label class="span-2">${esc(T('Le mot'))}<input name="t" maxlength="80" value="${esc(r.t || '')}" required></label><label class="span-2">${esc(T('Ce qu’il veut dire'))}<textarea name="d" rows="3" maxlength="1000">${esc(r.d || '')}</textarea></label><label class="span-2">${esc(T('Source (lien, facultatif)'))}<input name="url" type="url" maxlength="1000" value="${esc(r.url || '')}" placeholder="https://"></label></div>`);
+        const dlg = H.dialog('enq-k5-gl-dlg', T('GLOSSAIRE'), `📖 ${T(tid ? 'Modifier le mot' : 'Un mot', {ctx: 'glossaire'})}`, `<div class="form-grid enq-k-form"><label class="span-2">${esc(T('Le mot'))}<input name="t" maxlength="80" value="${esc(r.t || '')}" required></label><label class="span-2">${esc(T('Ce qu’il veut dire'))}<textarea name="d" rows="3" maxlength="1000">${esc(r.d || '')}</textarea></label><label class="span-2">${esc(T('Source (lien, facultatif)'))}<input name="url" type="url" maxlength="1000" value="${esc(r.url || '')}" placeholder="https://"></label></div>`);
         dlg.querySelector('form').addEventListener('submit', ev => {
             ev.preventDefault(); const f = ev.target, tt = f.t.value.trim(), u = f.url.value.trim(); if (!tt) return H.fail(f.t, T('Écris le mot.'));
             if (u && !/^https?:\/\/\S+$/i.test(u)) return H.fail(f.url, T('Une adresse qui commence par https://'));

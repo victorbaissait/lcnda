@@ -342,7 +342,7 @@
     CP.cmd['back-prov'] = async b => { const st = dlgStore(b), it = st?.get(Number(b.dataset.id)), m = marksOf(it)[Number(b.dataset.i)]; if (!m) return; b.closest('dialog')?.close();
         await CP.change(it, d => { d.provenance = [...arr(d.provenance), {date: '', mode: m.kind === 'marchand' ? 'vente' : 'autre', owner: '', how: `${m.text} (${T('d’après le dos')})`, price: '', doc: T('Photo « Dos »')}]; }, T('Étape ajoutée à la provenance, marquée « d’après le dos ».')); };
     CP.cmd.backs = b => { const st = CP.curStore(); const l = works(st).filter(dosPhoto); if (!l.length) return toast(T('Aucune photo « Dos » pour l’instant.'));
-        CP.dialog({eyebrow: T('LES DOS'), title: T('Tous les dos'), body: `<div class="crp-sigs">${l.map(it => `<button type="button" class="crp-sig" data-crp="back" data-id="${it.id}"><img src="${esc(src(dosPhoto(it)))}" alt=""><small>${esc(it.title)} · ${esc(plural(marksOf(it).length, T('marque')))}</small></button>`).join('')}</div>`, onOpen: dlg => { dlg._crpStore = st; }}); };
+        CP.dialog({eyebrow: T('LES DOS'), title: T('Tous les dos'), body: `<div class="crp-sigs">${l.map(it => `<button type="button" class="crp-sig" data-crp="back" data-id="${it.id}"><img src="${esc(src(dosPhoto(it)))}" alt=""><small>${esc(it.title)} · ${esc(plural(marksOf(it).length, 'marque'))}</small></button>`).join('')}</div>`, onOpen: dlg => { dlg._crpStore = st; }}); };
 
     /* ═════════ 18 🔬 Examens (rayons X, infrarouge, UV) ═════════ */
     const EXAMS = [['rx', 'Rayons X'], ['ir', 'Infrarouge'], ['uv', 'UV']];

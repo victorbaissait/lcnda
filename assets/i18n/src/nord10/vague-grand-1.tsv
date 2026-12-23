@@ -12,7 +12,7 @@ Signature — {t} ¦ Nënshkrimi — {t} ¦ Firma — {t}
 L’export Word n’est pas chargé. ¦ Eksporti në Word nuk është ngarkuar. ¦ L-esportazzjoni għal Word mhijiex mgħobbija.
 Éclaircir / restaurer l’image ¦ Ndriço / restauro imazhin ¦ Dawwal / irrestawra l-immaġni
 le texte mis en page, à ouvrir dans Word ou LibreOffice (.docx) ¦ teksti i faqosur, për ta hapur në Word ose LibreOffice (.docx) ¦ it-test imqassam, biex tiftħu f’Word jew LibreOffice (.docx)
-Ouvrir cette signature dans « Signatures et sceaux » : le papier s’efface, l’encre devient un tracé net ¦ Hape këtë nënshkrim te « Nënshkrime dhe vula »: letra zhduket, boja bëhet një vijë e qartë ¦ Iftaħ din il-firma f’« Firem u siġilli »: il-karta titħassar, il-linka ssir linja ċara
+Ouvrir cette signature dans « Signatures et sceaux » : le papier s’efface, l’encre devient un tracé net ¦ Hape këtë nënshkrim te «Nënshkrime dhe vula»: letra zhduket, boja bëhet një vijë e qartë ¦ Iftaħ din il-firma f’“Firem u siġilli”: il-karta titħassar, il-linka ssir linja ċara
 Détourer la signature ¦ Prej nënshkrimin ¦ Aqta’ l-firma
 + {n} autres : zoome pour les voir. ¦ + {n} të tjera: zmadho për t’i parë. ¦ + {n} oħra: żuum ’il ġewwa biex tarahom.
 1 case repérée ¦ 1 kuti e shënuar ¦ Kaxxa 1 immarkata
@@ -37,7 +37,7 @@ Chargement du graphique… ¦ Grafiku po ngarkohet… ¦ Il-grafika qed titgħab
 Choisis d’abord la personne de départ (Sosa 1). ¦ Zgjidh më parë personin e nisjes (Sosa 1). ¦ Agħżel l-ewwel il-persuna tal-bidu (Sosa 1).
 Colorer les cases : une étiquette, une branche, ou les fiches sans source ¦ Ngjyros kutitë: një etiketë, një degë ose kartelat pa burim ¦ Ikkulura l-kaxxi: tikketta, fergħa, jew l-iskedi mingħajr sors
 Dans cette zone ¦ Në këtë zonë ¦ F’din iż-żona
-Dans la fenêtre d’impression, choisis « Enregistrer en PDF ». ¦ Në dritaren e printimit, zgjidh « Ruaj si PDF ». ¦ Fit-tieqa tal-ipprintjar, agħżel « Issejvja bħala PDF ».
+Dans la fenêtre d’impression, choisis « Enregistrer en PDF ». ¦ Në dritaren e printimit, zgjidh «Ruaj si PDF». ¦ Fit-tieqa tal-ipprintjar, agħżel “Issejvja bħala PDF”.
 De {a} à {b} ¦ Nga {a} deri në {b} ¦ Minn {a} sa {b}
 Depuis {a} ¦ Që nga {a} ¦ Minn {a}
 Famille de {nm} ¦ Familja e {nm} ¦ Il-familja ta’ {nm}
@@ -46,7 +46,7 @@ GRAPHIQUES ¦ GRAFIKËT ¦ GRAFIĊI
 Grand arbre à assembler ¦ Pemë e madhe për t’u bashkuar ¦ Siġra kbira biex tgħaqqad
 Génération {g} : {n}{y} ¦ Brezi {g}: {n}{y} ¦ Ġenerazzjoni {g}: {n}{y}
 Image impossible avec ce fond de carte : choisis PDF. ¦ Imazhi nuk është i mundur me këtë sfond harte: zgjidh PDF. ¦ Immaġni mhux possibbli b’din il-mappa tal-isfond: agħżel PDF.
-Imprime à 100 % (sans « ajuster à la page »). ¦ Printo në 100 % (pa « përshtat me faqen »). ¦ Ipprintja f’100 % (mingħajr « adatta għall-paġna »).
+Imprime à 100 % (sans « ajuster à la page »). ¦ Printo në 100 % (pa «përshtat me faqen»). ¦ Ipprintja f’100 % (mingħajr “adatta għall-paġna”).
 Imprimer ce graphique (⌘P) ¦ Printo këtë grafik (⌘P) ¦ Ipprintja din il-grafika (⌘P)
 Imprimer la carte affichée (⌘P) ¦ Printo hartën e shfaqur (⌘P) ¦ Ipprintja l-mappa murija (⌘P)
 Imprimer l’arbre en grand, sur plusieurs feuilles A4 ou A3 à assembler ¦ Printo pemën të madhe, në disa fletë A4 ose A3 për t’u bashkuar ¦ Ipprintja s-siġra kbira, fuq diversi folji A4 jew A3 biex tgħaqqad
@@ -100,7 +100,7 @@ ses ascendants ¦ paraardhësit e tij/saj ¦ l-antenati tiegħu/tagħha
 {what} de {nm} (créer la fiche ou relier une fiche) ¦ {what} i/e {nm} (krijo kartelën ose lidh një kartelë) ¦ {what} ta’ {nm} (oħloq l-iskeda jew orbot skeda)
 {x} se pose ici ¦ {x} vendoset këtu ¦ {x} jitqiegħed hawn
 © contributeurs OpenStreetMap ¦ © kontribuuesit e OpenStreetMap ¦ © kontributuri ta’ OpenStreetMap
-« {x} » n’a pas encore de position sur la carte. ¦ « {x} » nuk ka ende pozicion në hartë. ¦ « {x} » għad m’għandux pożizzjoni fuq il-mappa.
+« {x} » n’a pas encore de position sur la carte. ¦ «{x}» nuk ka ende pozicion në hartë. ¦ “{x}” għad m’għandux pożizzjoni fuq il-mappa.
 Âge {a} – {b} ¦ Mosha {a} – {b} ¦ Età {a} – {b}
 Étiquette : {x} ¦ Etiketa: {x} ¦ Tikketta: {x}
 à gauche : {x} ¦ majtas: {x} ¦ fuq ix-xellug: {x}
@@ -125,12 +125,12 @@ Partir de ¦ Nis nga ¦ Ibda minn
 Barres de vie ¦ Shiritat e jetës ¦ Vireg tal-ħajja
 Âge à chaque événement ¦ Mosha në çdo ngjarje ¦ L-età f’kull avveniment
 Anomalies en rouge ¦ Anomalitë me të kuqe ¦ Anomaliji bl-aħmar
-Aucune vue pour l’instant : règle la frise, puis « 💾 Enregistrer la vue ». ¦ Ende asnjë pamje: rregullo vijën kohore, pastaj « 💾 Ruaj pamjen ». ¦ Għad ebda veduta: irranġa l-linja tal-ħin, imbagħad « 💾 Issejvja l-veduta ».
+Aucune vue pour l’instant : règle la frise, puis « 💾 Enregistrer la vue ». ¦ Ende asnjë pamje: rregullo vijën kohore, pastaj «💾 Ruaj pamjen». ¦ Għad ebda veduta: irranġa l-linja tal-ħin, imbagħad “💾 Issejvja l-veduta”.
 Le monde autour… ¦ Bota përreth… ¦ Id-dinja madwar…
 Chercher dans la frise… (nom, lieu, année) ¦ Kërko në vijën kohore… (emër, vend, vit) ¦ Fittex fil-linja tal-ħin… (isem, post, sena)
 Chronologie de {x} ¦ Kronologjia e {x} ¦ Kronoloġija ta’ {x}
-Vue « {name} » affichée. ¦ Pamja « {name} » u shfaq. ¦ Il-veduta « {name} » murija.
-Vue « {name} » supprimée ¦ Pamja « {name} » u fshi ¦ Il-veduta « {name} » tħassret
+Vue « {name} » affichée. ¦ Pamja «{name}» u shfaq. ¦ Il-veduta “{name}” murija.
+Vue « {name} » supprimée ¦ Pamja «{name}» u fshi ¦ Il-veduta “{name}” tħassret
 Partir de cette personne ¦ Nis nga ky person ¦ Ibda minn din il-persuna
 Comparer avec la personne de départ ¦ Krahaso me personin e nisjes ¦ Qabbel mal-persuna tal-bidu
 Copier la ligne ¦ Kopjo rreshtin ¦ Ikkopja l-linja
@@ -159,7 +159,7 @@ tableur ¦ fletë llogaritëse ¦ folja elettronika
 🎖 Militaire ¦ 🎖 Ushtria ¦ 🎖 Militari
 🏠 Recensements ¦ 🏠 Regjistrime të popullsisë ¦ 🏠 Ċensimenti
 📌 Autres ¦ 📌 Të tjera ¦ 📌 Oħrajn
-Aucune vue pour l’instant : choisis les fiches, puis « 💾 Enregistrer la vue ». ¦ Ende asnjë pamje: zgjidh kartelat, pastaj « 💾 Ruaj pamjen ». ¦ Għad ebda veduta: agħżel l-iskedi, imbagħad « 💾 Issejvja l-veduta ».
+Aucune vue pour l’instant : choisis les fiches, puis « 💾 Enregistrer la vue ». ¦ Ende asnjë pamje: zgjidh kartelat, pastaj «💾 Ruaj pamjen». ¦ Għad ebda veduta: agħżel l-iskedi, imbagħad “💾 Issejvja l-veduta”.
 Choisir {x} ¦ Zgjidh {x} ¦ Agħżel {x}
 Inverser A et B ¦ Ndërro A dhe B ¦ Aqleb A u B
 L’acte transcrit ¦ Akti i transkriptuar ¦ L-att traskritt
@@ -197,7 +197,7 @@ Fiche gardée : ¦ Kartela e mbajtur: ¦ Skeda miżmuma:
 Rien à choisir : les deux fiches ne se contredisent pas. ¦ Asgjë për të zgjedhur: dy kartelat nuk kundërshtojnë njëra-tjetrën. ¦ Xejn x’tagħżel: iż-żewġ skedi ma jikkontradixxux lil xulxin.
 {n} événement(s) présent(s) sur une seule fiche : gardé(s) tel(s) quel(s). ¦ {n} ngjarje vetëm në një kartelë: mbahen siç janë. ¦ {n} avveniment(i) fuq skeda waħda biss: miżmuma kif inhuma.
 Fusionner les deux fiches ? ¦ Të bashkohen dy kartelat? ¦ Tgħaqqad iż-żewġ skedi?
-« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis elle disparaît. Une fusion ne peut pas être annulée. ¦ « {b} » do të bashkohet në « {a} »: gjithçka që e lidh kalon te « {a} », pastaj ajo zhduket. Një bashkim nuk mund të zhbëhet. ¦ « {b} » se tingħaqad ma’ « {a} »: kull ma jikkonċernaha jgħaddi fuq « {a} », imbagħad tisparixxi. Għaqda ma tistax titħassar.
+« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis elle disparaît. Une fusion ne peut pas être annulée. ¦ «{b}» do të bashkohet në «{a}»: gjithçka që e lidh kalon te «{a}», pastaj ajo zhduket. Një bashkim nuk mund të zhbëhet. ¦ “{b}” se tingħaqad ma’ “{a}”: kull ma jikkonċernaha jgħaddi fuq “{a}”, imbagħad tisparixxi. Għaqda ma tistax titħassar.
 🔀 Fusionner ¦ 🔀 Bashko ¦ 🔀 Għaqqad
 Fusion faite, mais une valeur n’a pas pu être reprise : {err} ¦ Bashkimi u bë, por një vlerë nuk mund të merrej: {err} ¦ L-għaqda saret, iżda valur wieħed ma setax jinġarr: {err}
 Fiches fusionnées : {n} événement(s) en double retiré(s) ¦ Kartelat u bashkuan: u hoqën {n} ngjarje të dyfishta ¦ Skedi magħquda: tneħħew {n} avveniment(i) doppji
@@ -248,17 +248,17 @@ Copier vers… ¦ Kopjo te… ¦ Ikkopja lil…
 Croissance ¦ Rritja ¦ Tkabbir
 Croissance de la base mois par mois ¦ Rritja e bazës muaj pas muaji ¦ Tkabbir tad-database xahar b’xahar
 Croissance indisponible. ¦ Rritja nuk është e disponueshme. ¦ Tkabbir mhux disponibbli.
-Dans la fenêtre, « ⤓ PDF » ¦ Në dritare, « ⤓ PDF » ¦ Fit-tieqa, « ⤓ PDF »
+Dans la fenêtre, « ⤓ PDF » ¦ Në dritare, «⤓ PDF» ¦ Fit-tieqa, “⤓ PDF”
 Date butoir ¦ Afati ¦ Skadenza
 De cujus (ses ancêtres et descendants) ¦ De cujus (paraardhësit dhe pasardhësit e tij/saj) ¦ De cujus (l-antenati u d-dixxendenti tiegħu/tagħha)
-Des objectifs au long cours (« 8 générations complètes d’ici décembre », « 100 actes transcrits ») avec une barre de progression calculée sur la base et une date butoir. ¦ Objektiva afatgjata (« 8 breza të plotë deri në dhjetor », « 100 akte të transkriptuara ») me një shirit përparimi të llogaritur nga baza dhe një afat. ¦ Għanijiet fit-tul (« 8 ġenerazzjonijiet sħaħ sa Diċembru », « 100 att traskritt ») b’virga tal-progress ikkalkulata mid-database u skadenza.
+Des objectifs au long cours (« 8 générations complètes d’ici décembre », « 100 actes transcrits ») avec une barre de progression calculée sur la base et une date butoir. ¦ Objektiva afatgjata («8 breza të plotë deri në dhjetor», «100 akte të transkriptuara») me një shirit përparimi të llogaritur nga baza dhe një afat. ¦ Għanijiet fit-tul (“8 ġenerazzjonijiet sħaħ sa Diċembru”, “100 att traskritt”) b’virga tal-progress ikkalkulata mid-database u skadenza.
 Des questions sur un ancêtre envoyées en un fichier à un proche ; ses réponses reviennent dans les fiches. ¦ Pyetje për një paraardhës të dërguara në një skedar te një i afërm; përgjigjet e tij kthehen në kartela. ¦ Mistoqsijiet dwar antenat mibgħuta f’fajl wieħed lil qarib; it-tweġibiet tiegħu jerġgħu lura fl-iskedi.
 Dossier (enquête) ¦ Dosja (hetim) ¦ Dossier (investigazzjoni)
 Démarre le chronomètre quand tu te mets à chercher : le temps passé est rangé par jour et par sujet. ¦ Nis kronometrin kur fillon të kërkosh: koha e kaluar renditet sipas ditës dhe temës. ¦ Ibda l-kronometru meta tibda tfittex: il-ħin li tqatta’ jiġi ordnat skont il-jum u s-suġġett.
 En plein écran : le portrait, chaque étape avec sa date et son lieu, les photos, la carte. Espace = pause, flèches = avant / après, Échap = fin. ¦ Në ekran të plotë: portreti, çdo etapë me datën dhe vendin e saj, fotot, harta. Hapësira = pauzë, shigjetat = para / pas, Esc = fund. ¦ Fuq skrin sħiħ: ir-ritratt, kull pass bid-data u l-post tiegħu, ir-ritratti, il-mappa. Spazju = pawża, vleġeġ = ’il quddiem / lura, Esc = tmiem.
 Entretien supprimé (le son reste dans les médias). ¦ Intervista u fshi (zëri mbetet te media). ¦ Intervista mħassra (il-ħoss jibqa’ fil-midja).
 Essaie le lendemain, ou complète les dates exactes des actes. ¦ Provo ditën tjetër, ose plotëso datat e sakta të akteve. ¦ Ipprova l-għada, jew imla d-dati eżatti tal-atti.
-Essaie un autre mot : « lettre », « carte », « jeu »… ¦ Provo një fjalë tjetër: « letër », « hartë », « lojë »… ¦ Ipprova kelma oħra: « ittra », « mappa », « logħba »…
+Essaie un autre mot : « lettre », « carte », « jeu »… ¦ Provo një fjalë tjetër: «letër», «hartë», «lojë»… ¦ Ipprova kelma oħra: “ittra”, “mappa”, “logħba”…
 Et toi, que sais-tu encore de {name} ? ¦ Po ti, çfarë di ende për {name}? ¦ U int, x’taf għadek dwar {name}?
 Ex. : 8 générations complètes d’ici décembre, 100 actes transcrits. ¦ P.sh.: 8 breza të plotë deri në dhjetor, 100 akte të transkriptuara. ¦ Eż.: 8 ġenerazzjonijiet sħaħ sa Diċembru, 100 att traskritt.
 Exporter ce widget (PDF) ¦ Eksporto këtë widget (PDF) ¦ Esporta dan il-widget (PDF)
@@ -288,8 +288,8 @@ PDF (bilan imprimable) ¦ PDF (bilanc i printueshëm) ¦ PDF (rendikont li jista
 Page enregistrée. ¦ Faqja u ruajt. ¦ Paġna ssejvjata.
 Page filtrée : {what}. ¦ Faqe e filtruar: {what}. ¦ Paġna ffiltrata: {what}.
 Page web (.html) ¦ Faqe web (.html) ¦ Paġna web (.html)
-Page « {name} » supprimée, avec {widgets}. ¦ Faqja « {name} » u fshi, me {widgets}. ¦ Il-paġna « {name} » tħassret, flimkien ma’ {widgets}.
-Page « {name} » supprimée. ¦ Faqja « {name} » u fshi. ¦ Il-paġna « {name} » tħassret.
+Page « {name} » supprimée, avec {widgets}. ¦ Faqja «{name}» u fshi, me {widgets}. ¦ Il-paġna “{name}” tħassret, flimkien ma’ {widgets}.
+Page « {name} » supprimée. ¦ Faqja «{name}» u fshi. ¦ Il-paġna “{name}” tħassret.
 Pas assez d’éléments pour un diaporama. ¦ Jo mjaft elemente për një diapozitiv. ¦ M’hemmx biżżejjed elementi għal slajdxow.
 Pas encore de mariage noté pour ce couple. ¦ Ende asnjë martesë e shënuar për këtë çift. ¦ Għad m’hemmx żwieġ imniżżel għal dan il-koppja.
 Passeport supprimé. ¦ Pasaporta u fshi. ¦ Passaport imħassar.
@@ -322,9 +322,9 @@ Une personne, et le diaporama est prêt : son portrait, chaque étape avec sa da
 Une seule chose concrète à faire, remplie dans le widget : la date de mariage d’un couple, la naissance d’un ancêtre… puis ✓. ¦ Një gjë e vetme konkrete për të bërë, e plotësuar në widget: data e martesës së një çifti, lindja e një paraardhësi… pastaj ✓. ¦ Ħaġa konkreta waħda x’tagħmel, mimlija fil-widget: id-data taż-żwieġ ta’ koppja, it-twelid ta’ antenat… imbagħad ✓.
 Une vie en diaporama ¦ Një jetë në diapozitiv ¦ Ħajja f’slideshow
 Widget ¦ Widget ¦ Widget
-Widget copié vers « {name} ». ¦ Widget-i u kopjua te « {name} ». ¦ Widget ikkupjat lil « {name} ».
+Widget copié vers « {name} ». ¦ Widget-i u kopjua te «{name}». ¦ Widget ikkupjat lil “{name}”.
 Widget dupliqué. ¦ Widget-i u dyfishua. ¦ Widget duplikat.
-Widget « {name} » supprimé. ¦ Widget-i « {name} » u fshi. ¦ Widget « {name} » imħassar.
+Widget « {name} » supprimé. ¦ Widget-i «{name}» u fshi. ¦ Widget “{name}” imħassar.
 actes transcrits ¦ akte të transkriptuara ¦ atti traskritti
 ajoutés sur {n} mois ¦ të shtuara gjatë {n} muajve ¦ miżjuda fuq {n} xhur
 ancêtres Sosa ¦ paraardhës Sosa ¦ antenati Sosa
@@ -351,31 +351,31 @@ trésor ¦ thesar ¦ teżor
 {who} est né ¦ {who} lindi ¦ {who} twieled
 {who} est née ¦ {who} lindi ¦ {who} twieldet
 {who} se sont mariés ¦ {who} u martuan ¦ {who} iżżewġu
-« {title} » caché (⚙️ Réglages pour le remontrer). ¦ « {title} » u fsheh (⚙️ Cilësimet për ta rishfaqur). ¦ « {title} » moħbi (⚙️ Issettjar biex terġa’ turih).
-« {title} » retiré des favoris. ¦ « {title} » u hoq nga të preferuarat. ¦ « {title} » imneħħi mill-favoriti.
-« {title} » supprimé. ¦ « {title} » u fshi. ¦ « {title} » imħassar.
+« {title} » caché (⚙️ Réglages pour le remontrer). ¦ «{title}» u fsheh (⚙️ Cilësimet për ta rishfaqur). ¦ “{title}” moħbi (⚙️ Issettjar biex terġa’ turih).
+« {title} » retiré des favoris. ¦ «{title}» u hoq nga të preferuarat. ¦ “{title}” imneħħi mill-favoriti.
+« {title} » supprimé. ¦ «{title}» u fshi. ¦ “{title}” imħassar.
 À ouvrir ou envoyer tel quel ¦ Për ta hapur ose dërguar siç është ¦ Biex tiftaħ jew tibgħat kif inhu
 Écris la date (même approximative). ¦ Shkruaj datën (edhe të përafërt). ¦ Ikteb id-data (anki approssimattiva).
 Écris le nom du proche. ¦ Shkruaj emrin e të afërmit. ¦ Ikteb l-isem tal-qarib.
 à {n} ans ¦ në moshën {n} vjeç ¦ fl-età ta’ {n} sena
 ‹ Veille ¦ ‹ Dita e mëparshme ¦ ‹ Il-jum ta’ qabel
 ↕ Réordonner les widgets ¦ ↕ Rirendit widget-et ¦ ↕ Erġa’ ordna l-widgets
-⏱ C’est parti : « {s} ». ¦ ⏱ Filloi: « {s} ». ¦ ⏱ Bdejna: « {s} ».
+⏱ C’est parti : « {s} ». ¦ ⏱ Filloi: «{s}». ¦ ⏱ Bdejna: “{s}”.
 ⏱ Temps de recherche ¦ ⏱ Koha e kërkimit ¦ ⏱ Ħin tat-tfittxija
-⏱ {t} rangées dans « {s} ». ¦ ⏱ {t} u ruajtën te « {s} ». ¦ ⏱ {t} imqiegħda f’« {s} ».
+⏱ {t} rangées dans « {s} ». ¦ ⏱ {t} u ruajtën te «{s}». ¦ ⏱ {t} imqiegħda f’“{s}”.
 ▶ Démarrer ¦ ▶ Nis ¦ ▶ Ibda
 ✉ Envoyé ¦ ✉ U dërgua ¦ ✉ Mibgħut
 ✓ Mariage ajouté. ¦ ✓ Martesa u shtua. ¦ ✓ Żwieġ miżjud.
 ✓ Naissance ajoutée. ¦ ✓ Lindja u shtua. ¦ ✓ Twelid miżjud.
 ✕ Tout montrer ¦ ✕ Shfaq gjithçka ¦ ✕ Uri kollox
 ⭐ Favoris ¦ ⭐ Të preferuarat ¦ ⭐ Favoriti
-⭐ « {title} » dans les favoris. ¦ ⭐ « {title} » te të preferuarat. ¦ ⭐ « {title} » fil-favoriti.
+⭐ « {title} » dans les favoris. ¦ ⭐ «{title}» te të preferuarat. ¦ ⭐ “{title}” fil-favoriti.
 ＋ Ajouter un widget ¦ ＋ Shto një widget ¦ ＋ Żid widget
 ＋ Objectif ¦ ＋ Objektiv ¦ ＋ Għan
 🎞 Lancer le diaporama ¦ 🎞 Nis diapozitivin ¦ 🎞 Ibda s-slideshow
 🎯 Mes objectifs ¦ 🎯 Objektivat e mia ¦ 🎯 L-għanijiet tiegħi
 📈 Croissance de la base ¦ 📈 Rritja e bazës ¦ 📈 Tkabbir tad-database
-📌 « {block} » de {name} mis dans le tableau de bord, page « {page} ». ¦ 📌 « {block} » i {name} u vendos në panel, faqja « {page} ». ¦ 📌 « {block} » ta’ {name} imqiegħed fil-pannell, paġna « {page} ».
+📌 « {block} » de {name} mis dans le tableau de bord, page « {page} ». ¦ 📌 «{block}» i {name} u vendos në panel, faqja «{page}». ¦ 📌 “{block}” ta’ {name} imqiegħed fil-pannell, paġna “{page}”.
 📚 Atelier ¦ 📚 Punishtja ¦ 📚 Laboratorju
 📮 Préparer et télécharger ¦ 📮 Përgatit dhe shkarko ¦ 📮 Ipprepara u niżżel
 🔎 Filtrer cette page ¦ 🔎 Filtro këtë faqe ¦ 🔎 Iffiltra din il-paġna
@@ -395,7 +395,7 @@ Aucun groupe. ¦ Asnjë grup. ¦ L-ebda grupp.
 Aucun test. ¦ Asnjë test. ¦ L-ebda test.
 Aucune piste dans cette enquête. ¦ Asnjë gjurmë në këtë hetim. ¦ L-ebda pista f’din l-investigazzjoni.
 Aucune piste. ¦ Asnjë gjurmë. ¦ L-ebda pista.
-Battue « {title} » supprimée ¦ Kërkimi në terren « {title} » u fshi ¦ Tfittxija fuq il-post « {title} » imħassra
+Battue « {title} » supprimée ¦ Kërkimi në terren «{title}» u fshi ¦ Tfittxija fuq il-post “{title}” imħassra
 CONCLUSION ¦ PËRFUNDIMI ¦ KONKLUŻJONI
 Ce que l’enquête a établi ¦ Çfarë ka vërtetuar hetimi ¦ Dak li stabbiliet l-investigazzjoni
 Ce qui est reconstitué ¦ Çfarë është rindërtuar ¦ Dak li ġie rikostitwit
@@ -419,7 +419,7 @@ Conclusion ajoutée sur la fiche de {name} ¦ Përfundimi u shtua në kartelën 
 Conclusion enregistrée ¦ Përfundimi u ruajt ¦ Konklużjoni ssejvjata
 Contrat de mariage chez le notaire ¦ Kontratë martese te noteri ¦ Kuntratt taż-żwieġ għand in-nutar
 Correspondance supprimée ¦ Përputhja u fshi ¦ Match imħassar
-Correspondance « {name} » supprimée ¦ Përputhja « {name} » u fshi ¦ Match « {name} » imħassar
+Correspondance « {name} » supprimée ¦ Përputhja «{name}» u fshi ¦ Match “{name}” imħassar
 Correspondances ADN ¦ Përputhjet ADN ¦ Match tad-DNA
 Correspondances introuvables. ¦ Përputhjet nuk u gjetën. ¦ Il-match ma nstabux.
 Correspondances montrées ¦ Përputhjet e shfaqura ¦ Match murija
@@ -435,10 +435,10 @@ Depuis un modèle… ¦ Nga një model… ¦ Minn mudell…
 Donne au moins la cote ou le fonds parcouru. ¦ Jep të paktën kuotën ose fondin e shqyrtuar. ¦ Agħti mill-inqas ir-referenza jew il-fond li għaddejt.
 Donner à : {gp} ¦ Jepi: {gp} ¦ Agħti lil: {gp}
 Dossier de recherche sur ¦ Dosja e kërkimit për ¦ Dossier tar-riċerka dwar
-Dossier « {name} » supprimé ¦ Dosja « {name} » u fshi ¦ Dossier « {name} » imħassar
+Dossier « {name} » supprimé ¦ Dosja «{name}» u fshi ¦ Dossier “{name}” imħassar
 Dupliquer l’enquête ¦ Dyfisho hetimin ¦ Ikkopja l-investigazzjoni
 Déjà parcouru : ¦ Shqyrtuar tashmë: ¦ Diġà mgħoddi:
-D’après l’enquête « {title} ». ¦ Sipas hetimit « {title} ». ¦ Skont l-investigazzjoni « {title} ».
+D’après l’enquête « {title} ». ¦ Sipas hetimit «{title}». ¦ Skont l-investigazzjoni “{title}”.
 ENQUÊTE ¦ HETIM ¦ INVESTIGAZZJONI
 En cours : a répondu ¦ Në vazhdim: u përgjigj ¦ Għaddej: wieġeb
 En cours : arbre échangé ¦ Në vazhdim: pema u shkëmbye ¦ Għaddej: siġra skambjata
@@ -448,8 +448,8 @@ Enquête dupliquée ¦ Hetimi u dyfishua ¦ Investigazzjoni kkupjata
 Enquête supprimée ¦ Hetimi u fshi ¦ Investigazzjoni mħassra
 Enquête sur {name} ¦ Hetim për {name} ¦ Investigazzjoni dwar {name}
 Enquête vide ¦ Hetim bosh ¦ Investigazzjoni vojta
-Enquête « {title} » créée ¦ Hetimi « {title} » u krijua ¦ Investigazzjoni « {title} » maħluqa
-Enquête « {title} » supprimée ¦ Hetimi « {title} » u fshi ¦ Investigazzjoni « {title} » imħassra
+Enquête « {title} » créée ¦ Hetimi «{title}» u krijua ¦ Investigazzjoni “{title}” maħluqa
+Enquête « {title} » supprimée ¦ Hetimi «{title}» u fshi ¦ Investigazzjoni “{title}” imħassra
 Enregistrer la conclusion ¦ Ruaj përfundimin ¦ Issejvja l-konklużjoni
 Ex. AD de la Corrèze, registres paroissiaux de Naves ¦ P.sh. AD de la Corrèze, regjistrat famullitarë të Naves ¦ Eż. AD de la Corrèze, reġistri parrokkjali ta’ Naves
 Ex. Jean DURAND est le fils de Pierre DURAND et de Marie LACOMBE. ¦ P.sh. Jean DURAND është djali i Pierre DURAND dhe Marie LACOMBE. ¦ Eż. Jean DURAND huwa l-iben ta’ Pierre DURAND u Marie LACOMBE.
@@ -460,7 +460,7 @@ Fonds ou archives ¦ Fondi ose arkivi ¦ Fond jew arkivji
 Force de l’endogamie ¦ Forca e endogamisë ¦ Qawwa tal-endogamija
 Frères et sœurs testés ¦ Vëllezër dhe motra të testuar ¦ Aħwa ttestjati
 Glisse une piste ici ¦ Tërhiq një gjurmë këtu ¦ Kaxkar pista hawn
-Groupe « {name} » supprimé ¦ Grupi « {name} » u fshi ¦ Grupp « {name} » imħassar
+Groupe « {name} » supprimé ¦ Grupi «{name}» u fshi ¦ Grupp “{name}” imħassar
 Il en faut au moins trois pour un phasage fiable. ¦ Duhen të paktën tre për një fazim të besueshëm. ¦ Jeħtieġu mill-inqas tlieta għal phasing affidabbli.
 Impasse ¦ Rrugë pa krye ¦ Sqaq agħma
 Imprimer le rapport ¦ Printo raportin ¦ Ipprintja r-rapport
@@ -475,8 +475,8 @@ L’enquête de ce dossier n’existe plus. ¦ Hetimi i kësaj dosjeje nuk ekzis
 L’enquête de cette recherche n’existe plus. ¦ Hetimi i këtij kërkimi nuk ekziston më. ¦ L-investigazzjoni ta’ din it-tfittxija m’għadhiex teżisti.
 L’enquête est terminée. Mettre la conclusion sur la fiche de {name} ? ¦ Hetimi ka përfunduar. Të vendoset përfundimi në kartelën e {name}? ¦ L-investigazzjoni spiċċat. Tpoġġi l-konklużjoni fuq l-iskeda ta’ {name}?
 Mes données ¦ Të dhënat e mia ¦ Id-data tiegħi
-Mettre dans « {col} » ¦ Vendos te « {col} » ¦ Poġġi f’« {col} »
-Mettre l’enquête dans « Terminées » ¦ Vendos hetimin te « Të përfunduara » ¦ Poġġi l-investigazzjoni f’« Lesti »
+Mettre dans « {col} » ¦ Vendos te «{col}» ¦ Poġġi f’“{col}”
+Mettre l’enquête dans « Terminées » ¦ Vendos hetimin te «Të përfunduara» ¦ Poġġi l-investigazzjoni f’“Lesti”
 Modifier la recherche sans résultat ¦ Ndrysho kërkimin pa rezultat ¦ Biddel it-tfittxija mingħajr riżultat
 Morceau attribué ¦ Copa u caktua ¦ Biċċa assenjata
 Morceau changé ¦ Copa u ndryshua ¦ Biċċa mibdula
@@ -500,9 +500,9 @@ Personne cherchée ¦ Personi i kërkuar ¦ Persuna mfittxija
 Phasage ¦ Fazimi ¦ Phasing
 Phasage introuvable. ¦ Fazimi nuk u gjet. ¦ Phasing ma nstabx.
 Phasage visuel ¦ Fazim vizual ¦ Phasing viżiv
-Phasage « {name} » supprimé ¦ Fazimi « {name} » u fshi ¦ Phasing « {name} » imħassar
-Piste « {title} » : {col} ¦ Gjurma « {title} »: {col} ¦ Pista « {title} »: {col}
-Plus de relance pour « {name} » ¦ Pa më kujtesë për « {name} » ¦ M’hemmx aktar tfakkira għal « {name} »
+Phasage « {name} » supprimé ¦ Fazimi «{name}» u fshi ¦ Phasing “{name}” imħassar
+Piste « {title} » : {col} ¦ Gjurma «{title}»: {col} ¦ Pista “{title}”: {col}
+Plus de relance pour « {name} » ¦ Pa më kujtesë për «{name}» ¦ M’hemmx aktar tfakkira għal “{name}”
 Point de recombinaison ajouté ¦ Pika e rikombinimit u shtua ¦ Punt ta’ rikombinazzjoni miżjud
 Presse locale et courriers de la famille restée au pays ¦ Shtypi vendor dhe letrat e familjes që mbeti në vendlindje ¦ Stampa lokali u ittri tal-familja li baqgħet lura f’pajjiżha
 Quand et par où {name} est-il parti, et où s’est-il installé ? ¦ Kur dhe nga ku u nis {name}, dhe ku u vendos? ¦ Meta u minn fejn telaq {name}, u fejn stabbilixxa ruħu?
@@ -522,14 +522,14 @@ Recherches sans résultat ¦ Kërkime pa rezultat ¦ Tfittxijiet mingħajr riżu
 Registres des consulats ¦ Regjistrat e konsullatave ¦ Reġistri tal-konsulati
 Registres parcourus ¦ Regjistrat e shqyrtuar ¦ Reġistri mgħoddija
 Regrouper et placer ¦ Grupo dhe vendos ¦ Iġbor u qiegħed
-Relance de « {name} » le {d} ¦ Kujtesë për « {name} » më {d} ¦ Tfakkira lil « {name} » fil-{d}
+Relance de « {name} » le {d} ¦ Kujtesë për «{name}» më {d} ¦ Tfakkira lil “{name}” fil-{d}
 Relancer dans {n} jours ¦ Kujto pas {n} ditësh ¦ Fakkar fi żmien {n} ijiem
 Relancer {name} (ADN) ¦ Kujto {name} (ADN) ¦ Fakkar lil {name} (DNA)
 Remettre le temps à zéro ¦ Ktheje kohën në zero ¦ Erġa’ ġib il-ħin għal żero
 Retirer ce morceau ¦ Hiq këtë copë ¦ Neħħi din il-biċċa
 Retrouver un soldat ¦ Gjej një ushtar ¦ Sib suldat
 Rien de prérempli ¦ Asgjë e paraplotësuar ¦ Xejn mimli minn qabel
-Rien à relancer : sur une correspondance « Contactée », « 🔔 Relancer dans 30 jours ». ¦ Asgjë për të kujtuar: te një përputhje « E kontaktuar », « 🔔 Kujto pas 30 ditësh ». ¦ Xejn x’tfakkar: fuq match « Ikkuntattjat », « 🔔 Fakkar fi żmien 30 jum ».
+Rien à relancer : sur une correspondance « Contactée », « 🔔 Relancer dans 30 jours ». ¦ Asgjë për të kujtuar: te një përputhje «E kontaktuar», «🔔 Kujto pas 30 ditësh». ¦ Xejn x’tfakkar: fuq match “Ikkuntattjat”, “🔔 Fakkar fi żmien 30 jum”.
 Rubriques de l’ADN ¦ Rubrikat e ADN-së ¦ Taqsimiet tad-DNA
 Segment supprimé ¦ Segmenti u fshi ¦ Segment imħassar
 Sources retenues ¦ Burimet e zgjedhura ¦ Sorsi magħżula
@@ -537,10 +537,10 @@ Sépultures de guerre et nécropoles ¦ Varre lufte dhe nekropole ¦ Oqbra tal-g
 Tables décennales autour de la naissance ¦ Tabelat dhjetëvjeçare rreth lindjes ¦ Tabelli ta’ għaxar snin madwar it-twelid
 Temps remis à zéro ¦ Koha u kthye në zero ¦ Ħin rritornat għal żero
 Terminé : placé dans l’arbre ✓ ¦ Përfunduar: u vendos në pemë ✓ ¦ Lest: imqiegħed fis-siġra ✓
-Test « {name} » supprimé ¦ Testi « {name} » u fshi ¦ Test « {name} » imħassar
+Test « {name} » supprimé ¦ Testi «{name}» u fshi ¦ Test “{name}” imħassar
 Tests entièrement endogames ¦ Teste plotësisht endogame ¦ Testijiet kompletament endogami
 Trouver les parents de… ¦ Gjej prindërit e… ¦ Sib il-ġenituri ta’…
-Un point de recombinaison à la position « De » ¦ Një pikë rikombinimi në pozicionin « Nga » ¦ Punt ta’ rikombinazzjoni fil-pożizzjoni « Minn »
+Un point de recombinaison à la position « De » ¦ Një pikë rikombinimi në pozicionin «Nga» ¦ Punt ta’ rikombinazzjoni fil-pożizzjoni “Minn”
 Une question à résoudre : ses pistes, ses pièces, sa conclusion. ¦ Një pyetje për t’u zgjidhur: gjurmët, dokumentet, përfundimi i saj. ¦ Mistoqsija biex tissolva: it-traċċi, id-dokumenti, il-konklużjoni tagħha.
 Voir ses correspondances ¦ Shih përputhjet e tij/saj ¦ Ara l-match tiegħu/tagħha
 années non notées ¦ vite të pashënuara ¦ snin mhux imniżżla
@@ -551,7 +551,7 @@ paire notée ¦ çift i shënuar ¦ par imniżżel
 paires notées ¦ çifte të shënuara ¦ pari mniżżla
 partagé : {a}–{b} Mb, {cm} cM ¦ e përbashkët: {a}–{b} Mb, {cm} cM ¦ maqsum: {a}–{b} Mb, {cm} cM
 un fichier .html à envoyer ¦ një skedar .html për ta dërguar ¦ fajl .html biex tibagħtu
-{cote} ({years}) le {d}, enquête « {title} » ¦ {cote} ({years}) më {d}, hetimi « {title} » ¦ {cote} ({years}) fil-{d}, investigazzjoni « {title} »
+{cote} ({years}) le {d}, enquête « {title} » ¦ {cote} ({years}) më {d}, hetimi «{title}» ¦ {cote} ({years}) fil-{d}, investigazzjoni “{title}”
 {m} min ¦ {m} min ¦ {m} min
 {n} ajoutées ¦ {n} të shtuara ¦ {n} miżjuda
 {n} commencées ¦ {n} të filluara ¦ {n} mibdija
@@ -562,11 +562,11 @@ un fichier .html à envoyer ¦ një skedar .html për ta dërguar ¦ fajl .html 
 {n}/{all} ({pct} %) ¦ {n}/{all} ({pct} %) ¦ {n}/{all} ({pct} %)
 {n}/{all} registres parcourus ¦ {n}/{all} regjistra të shqyrtuar ¦ {n}/{all} reġistri mgħoddija
 {raw} cM comptés comme {cm} cM ¦ {raw} cM të numëruara si {cm} cM ¦ {raw} cM magħduda bħala {cm} cM
-« Enregistrer en PDF » dans la fenêtre d’impression ¦ « Ruaj si PDF » në dritaren e printimit ¦ « Issejvja bħala PDF » fit-tieqa tal-ipprintjar
-« Trouver les parents de… », « Retrouver un soldat », « Émigré » : questions et pistes préparées ¦ « Gjej prindërit e… », « Gjej një ushtar », « Emigrant »: pyetje dhe gjurmë të përgatitura ¦ « Sib il-ġenituri ta’… », « Sib suldat », « Emigrant »: mistoqsijiet u traċċi ppreparati
-« {a} » et « {b} » ne se correspondent plus ¦ « {a} » dhe « {b} » nuk përputhen më ¦ « {a} » u « {b} » m’għadhomx jaqblu
-« {a} » et « {b} » se correspondent ¦ « {a} » dhe « {b} » përputhen ¦ « {a} » u « {b} » jaqblu
-« {name} » a répondu ¦ « {name} » është përgjigjur ¦ « {name} » wieġeb
+« Enregistrer en PDF » dans la fenêtre d’impression ¦ «Ruaj si PDF» në dritaren e printimit ¦ “Issejvja bħala PDF” fit-tieqa tal-ipprintjar
+« Trouver les parents de… », « Retrouver un soldat », « Émigré » : questions et pistes préparées ¦ «Gjej prindërit e…», «Gjej një ushtar», «Emigrant»: pyetje dhe gjurmë të përgatitura ¦ “Sib il-ġenituri ta’…”, “Sib suldat”, “Emigrant”: mistoqsijiet u traċċi ppreparati
+« {a} » et « {b} » ne se correspondent plus ¦ «{a}» dhe «{b}» nuk përputhen më ¦ “{a}” u “{b}” m’għadhomx jaqblu
+« {a} » et « {b} » se correspondent ¦ «{a}» dhe «{b}» përputhen ¦ “{a}” u “{b}” jaqblu
+« {name} » a répondu ¦ «{name}» është përgjigjur ¦ “{name}” wieġeb
 À explorer → En cours → Explorée → Impasse : glisse les pistes d’une colonne à l’autre ¦ Për t’u eksploruar → Në vazhdim → Eksploruar → Rrugë pa krye: tërhiq gjurmët nga një kolonë te tjetra ¦ Biex tesplora → Għaddej → Esplorata → Sqaq agħma: kaxkar it-traċċi minn kolonna għal oħra
 À faire : contacter ¦ Për t’u bërë: kontakto ¦ X’għandek tagħmel: ikkuntattja
 Écris la conclusion. ¦ Shkruaj përfundimin. ¦ Ikteb il-konklużjoni.
@@ -593,7 +593,7 @@ un fichier .html à envoyer ¦ një skedar .html për ta dërguar ¦ fajl .html 
 📈 Endogamie ¦ 📈 Endogamia ¦ 📈 Endogamija
 📊 Tableur ¦ 📊 Fletë llogaritëse ¦ 📊 Folja elettronika
 🔔 Relancer le ¦ 🔔 Kujto më ¦ 🔔 Fakkar fil-
-🔔 « Relancer dans… » propose ¦ 🔔 « Kujto pas… » propozon ¦ 🔔 « Fakkar fi żmien… » jipproponi
+🔔 « Relancer dans… » propose ¦ 🔔 «Kujto pas…» propozon ¦ 🔔 “Fakkar fi żmien…” jipproponi
 🔔 À relancer ¦ 🔔 Për t’u kujtuar ¦ 🔔 Biex tfakkar
 🗂 Ranger en groupes… ¦ 🗂 Rendit në grupe… ¦ 🗂 Irranġa fi gruppi…
 🗑 Supprimer ce phasage ¦ 🗑 Fshi këtë fazim ¦ 🗑 Ħassar dan il-phasing
@@ -618,12 +618,12 @@ Journal des marches et opérations (JMO) de son régiment ¦ Ditari i marshimeve
 Listes de passagers (port de départ, port d’arrivée) ¦ Listat e pasagjerëve (porti i nisjes, porti i mbërritjes) ¦ Listi tal-passiġġieri (port tat-tluq, port tal-wasla)
 Légère (quelques mariages entre cousins) ¦ E lehtë (disa martesa mes kushërinjve) ¦ Ħafifa (xi żwiġijiet bejn kuġini)
 Moyenne (village ou vallée assez fermés) ¦ Mesatare (fshat ose luginë mjaft e mbyllur) ¦ Medja (raħal jew wied pjuttost magħluq)
-Nom du phasage (ex. « Fratrie DURAND ») ¦ Emri i fazimit (p.sh. « Vëllezërit DURAND ») ¦ Isem tal-phasing (eż. « L-aħwa DURAND »)
+Nom du phasage (ex. « Fratrie DURAND ») ¦ Emri i fazimit (p.sh. «Vëllezërit DURAND») ¦ Isem tal-phasing (eż. “L-aħwa DURAND”)
 Passeports et registres de départ (archives départementales, série M) ¦ Pasaporta dhe regjistra largimi (arkivat departamentale, seria M) ¦ Passaporti u reġistri tat-tluq (arkivji dipartimentali, serje M)
 Phasage visuel (frères et sœurs) ¦ Fazim vizual (vëllezër dhe motra) ¦ Phasing viżiv (aħwa)
 Reconstitué (tous) ¦ I rindërtuar (të gjitha) ¦ Rikostitwit (kollox)
 cM corrigés (endogamie) ¦ cM të korrigjuara (endogamia) ¦ cM ikkoreġuti (endogamija)
-la page affichée (« Enregistrer en PDF ») ¦ faqja e shfaqur (« Ruaj si PDF ») ¦ il-paġna murija (« Issejvja bħala PDF »)
+la page affichée (« Enregistrer en PDF ») ¦ faqja e shfaqur («Ruaj si PDF») ¦ il-paġna murija (“Issejvja bħala PDF”)
 pat. ¦ atës. ¦ pat.
 mat. ¦ nënës. ¦ mat.
 à (Mb) ¦ deri (Mb) ¦ sa (Mb)
@@ -633,9 +633,9 @@ prioritaire ¦ me përparësi ¦ prijoritarja
 Code ¦ Kodi ¦ Kodiċi
 Fiche de {name} ¦ Kartela e {name} ¦ Skeda ta’ {name}
 tout l’ADN (JSON) ¦ e gjithë ADN-ja (JSON) ¦ id-DNA kollha (JSON)
-Aucune paire « Nom A ; Nom B ». ¦ Asnjë çift « Emri A ; Emri B ». ¦ L-ebda par « Isem A ; Isem B ».
-Une paire par ligne : « Nom A ; Nom B » (ou une tabulation, une virgule). Les noms tels que sur le site du test. ¦ Një çift për rresht: « Emri A ; Emri B » (ose një tabulim, një presje). Emrat siç janë në faqen e testit. ¦ Par għal kull linja: « Isem A ; Isem B » (jew tab, virgola). L-ismijiet kif inhuma fuq is-sit tat-test.
-Qui correspond avec qui : la base des regroupements (Leeds, grappes). Une case pleine, A et B se correspondent. Clique une case pour l’ajouter ou la retirer ; ou colle la liste « en commun » donnée par la société. ¦ Kush përputhet me kë: baza e grupimeve (Leeds, grumbuj). Një kuti e plotë, A dhe B përputhen. Kliko një kuti për ta shtuar ose hequr; ose ngjit listën « e përbashkët » që jep kompania. ¦ Min jaqbel ma’ min: il-bażi tal-gruppi (Leeds, clusters). Kaxxa mimlija, A u B jaqblu. Ikklikkja kaxxa biex iżżidha jew tneħħiha; jew waħħal il-lista « komuni » mogħtija mill-kumpanija.
+Aucune paire « Nom A ; Nom B ». ¦ Asnjë çift «Emri A ; Emri B». ¦ L-ebda par “Isem A ; Isem B”.
+Une paire par ligne : « Nom A ; Nom B » (ou une tabulation, une virgule). Les noms tels que sur le site du test. ¦ Një çift për rresht: «Emri A ; Emri B» (ose një tabulim, një presje). Emrat siç janë në faqen e testit. ¦ Par għal kull linja: “Isem A ; Isem B” (jew tab, virgola). L-ismijiet kif inhuma fuq is-sit tat-test.
+Qui correspond avec qui : la base des regroupements (Leeds, grappes). Une case pleine, A et B se correspondent. Clique une case pour l’ajouter ou la retirer ; ou colle la liste « en commun » donnée par la société. ¦ Kush përputhet me kë: baza e grupimeve (Leeds, grumbuj). Një kuti e plotë, A dhe B përputhen. Kliko një kuti për ta shtuar ose hequr; ose ngjit listën «e përbashkët» që jep kompania. ¦ Min jaqbel ma’ min: il-bażi tal-gruppi (Leeds, clusters). Kaxxa mimlija, A u B jaqblu. Ikklikkja kaxxa biex iżżidha jew tneħħiha; jew waħħal il-lista “komuni” mogħtija mill-kumpanija.
 rubriques ¦ rubrika ¦ taqsimiet
 ＋ Correspondances ¦ ＋ Përputhje ¦ ＋ Match
 ligne cochée ¦ rresht i shënuar ¦ linja mmarkata
@@ -653,25 +653,25 @@ ex. À vérifier aux archives ¦ p.sh. Për t’u verifikuar në arkiv ¦ eż. B
 Étiquette posée sur {n} ¦ Etiketa u vendos te {n} ¦ Tikketta mqiegħda fuq {n}
 ({n} verrouillées laissées de côté) ¦ ({n} të kyçura u lanë mënjanë) ¦ ({n} msakkra tħallew barra)
 Ajouter à Mes listes ¦ Shto te Listat e mia ¦ Żid mal-Listi tiegħi
-Ajouter les fiches cochées à une de « Mes listes » ¦ Shto kartelat e shënuara te një nga « Listat e mia » ¦ Żid l-iskedi mmarkati ma’ waħda mil-« Listi tiegħi »
-Aucune de « Mes listes » ne contient des personnes : crée-en une dans Listes → Mes listes. ¦ Asnjë nga « Listat e mia » nuk përmban persona: krijo një te Listat → Listat e mia. ¦ L-ebda waħda mil-« Listi tiegħi » ma fiha persuni: oħloq waħda f’Listi → Listi tiegħi.
+Ajouter les fiches cochées à une de « Mes listes » ¦ Shto kartelat e shënuara te një nga «Listat e mia» ¦ Żid l-iskedi mmarkati ma’ waħda mil-“Listi tiegħi”
+Aucune de « Mes listes » ne contient des personnes : crée-en une dans Listes → Mes listes. ¦ Asnjë nga «Listat e mia» nuk përmban persona: krijo një te Listat → Listat e mia. ¦ L-ebda waħda mil-“Listi tiegħi” ma fiha persuni: oħloq waħda f’Listi → Listi tiegħi.
 MES LISTES ¦ LISTAT E MIA ¦ IL-LISTI TIEGĦI
 Ajouter {n} à une liste ¦ Shto {n} në një listë ¦ Żid {n} ma’ lista
-{n} ajoutées à « {list} » ¦ {n} u shtuan te « {list} » ¦ {n} miżjuda ma’ « {list} »
+{n} ajoutées à « {list} » ¦ {n} u shtuan te «{list}» ¦ {n} miżjuda ma’ “{list}”
 Plus rien ne pourra changer sur ces fiches tant qu’elles sont verrouillées ¦ Asgjë nuk mund të ndryshojë më në këto kartela për sa kohë janë të kyçura ¦ Xejn ma jista’ jinbidel aktar fuq dawn l-iskedi sakemm ikunu msakkra
 Ces fiches pourront de nouveau être modifiées ¦ Këto kartela do të mund të ndryshohen sërish ¦ Dawn l-iskedi jistgħu jerġgħu jinbidlu
 {n} verrouillées ¦ {n} të kyçura ¦ {n} msakkra
 {n} déverrouillées ¦ {n} të shkyçura ¦ {n} miftuħa
 Les lignes cochées dans un fichier CSV (tableur) ¦ Rreshtat e shënuar në një skedar CSV (fletë llogaritëse) ¦ Il-linji mmarkati f’fajl CSV (folja elettronika)
 {n} exportées. ¦ {n} u eksportuan. ¦ {n} esportati.
-Supprime les fiches cochées ; « ↶ Annuler » les remet ¦ Fshin kartelat e shënuara; « ↶ Zhbëj » i rikthen ¦ Iħassar l-iskedi mmarkati; « ↶ Erġa’ lura » jerġa’ jġibhom
-Supprime les lignes cochées ; « ↶ Annuler » les remet ¦ Fshin rreshtat e shënuar; « ↶ Zhbëj » i rikthen ¦ Iħassar il-linji mmarkati; « ↶ Erġa’ lura » jerġa’ jġibhom
+Supprime les fiches cochées ; « ↶ Annuler » les remet ¦ Fshin kartelat e shënuara; «↶ Zhbëj» i rikthen ¦ Iħassar l-iskedi mmarkati; “↶ Erġa’ lura” jerġa’ jġibhom
+Supprime les lignes cochées ; « ↶ Annuler » les remet ¦ Fshin rreshtat e shënuar; «↶ Zhbëj» i rikthen ¦ Iħassar il-linji mmarkati; “↶ Erġa’ lura” jerġa’ jġibhom
 {n} laissées de côté : {why} ¦ {n} u lanë mënjanë: {why} ¦ {n} tħallew barra: {why}
 {n} supprimées ¦ {n} u fshinë ¦ {n} imħassra
 {n} supprimés ¦ {n} u fshinë ¦ {n} imħassra
-Plus d’actions pour « {name} » ¦ Më shumë veprime për « {name} » ¦ Aktar azzjonijiet għal « {name} »
+Plus d’actions pour « {name} » ¦ Më shumë veprime për «{name}» ¦ Aktar azzjonijiet għal “{name}”
 Copie impossible : choisis le texte et copie-le à la main. ¦ Kopjimi nuk është i mundur: zgjidh tekstin dhe kopjoje me dorë. ¦ Kopja mhux possibbli: agħżel it-test u kkopjah bl-idejn.
-Toutes les sources de ta généalogie : où elles sont gardées, combien de fois elles sont citées, sur quelles fiches. Ouvre une source pour son modèle de citation, ses doublons et « Où est-elle citée ? ». ¦ Të gjitha burimet e gjenealogjisë sate: ku ruhen, sa herë citohen, në cilat kartela. Hap një burim për modelin e citimit, dublikatat dhe « Ku citohet? ». ¦ Is-sorsi kollha tal-ġenealoġija tiegħek: fejn jinżammu, kemm-il darba jiġu kkwotati, fuq liema skedi. Iftaħ sors għall-mudell taċ-ċitazzjoni tiegħu, id-duplikati u « Fejn hu kkwotat? ».
+Toutes les sources de ta généalogie : où elles sont gardées, combien de fois elles sont citées, sur quelles fiches. Ouvre une source pour son modèle de citation, ses doublons et « Où est-elle citée ? ». ¦ Të gjitha burimet e gjenealogjisë sate: ku ruhen, sa herë citohen, në cilat kartela. Hap një burim për modelin e citimit, dublikatat dhe «Ku citohet?». ¦ Is-sorsi kollha tal-ġenealoġija tiegħek: fejn jinżammu, kemm-il darba jiġu kkwotati, fuq liema skedi. Iftaħ sors għall-mudell taċ-ċitazzjoni tiegħu, id-duplikati u “Fejn hu kkwotat?”.
 ＋ Nouvelle source ¦ ＋ Burim i ri ¦ ＋ Sors ġdid
 Chercher une source… (titre, auteur, dépôt, cote) ¦ Kërko një burim… (titull, autor, depozitë, kuotë) ¦ Fittex sors… (titlu, awtur, depożitu, referenza)
 Doublons possibles ({n}) ¦ Dublikata të mundshme ({n}) ¦ Duplikati possibbli ({n})
@@ -684,7 +684,7 @@ Tous les dépôts ¦ Të gjitha depozitat ¦ Id-depożiti kollha
 Z → A ¦ Zh → A ¦ Ż → A
 Les moins citées ¦ Më pak të cituarat ¦ L-inqas ikkwotati
 {n} sur {t} ¦ {n} nga {t} ¦ {n} minn {t}
-Les sources s’ajoutent depuis une fiche (bloc Sources) ou ici avec « ＋ Nouvelle source ». ¦ Burimet shtohen nga një kartelë (blloku Burime) ose këtu me « ＋ Burim i ri ». ¦ Is-sorsi jiżdiedu minn skeda (blokk Sorsi) jew hawn b’« ＋ Sors ġdid ».
+Les sources s’ajoutent depuis une fiche (bloc Sources) ou ici avec « ＋ Nouvelle source ». ¦ Burimet shtohen nga një kartelë (blloku Burime) ose këtu me «＋ Burim i ri». ¦ Is-sorsi jiżdiedu minn skeda (blokk Sorsi) jew hawn b’“＋ Sors ġdid”.
 Aucune source ne correspond ¦ Asnjë burim nuk përputhet ¦ L-ebda sors ma jaqbel
 Citations ¦ Citimet ¦ Ċitazzjonijiet
 Même titre ou même lien qu’une autre source ¦ I njëjti titull ose e njëjta lidhje si një burim tjetër ¦ L-istess titlu jew l-istess link ta’ sors ieħor
@@ -692,18 +692,18 @@ doublon ? ¦ dublikatë? ¦ duplikat?
 source cochée ¦ burim i shënuar ¦ sors immarkat
 sources cochées ¦ burime të shënuara ¦ sorsi mmarkati
 Garder une seule des sources cochées : les citations des autres passent dans celle-là ¦ Mbaj vetëm një nga burimet e shënuara: citimet e të tjerave kalojnë te ajo ¦ Żomm sors wieħed biss mis-sorsi mmarkati: iċ-ċitazzjonijiet tal-oħrajn jgħaddu fih
-Supprime les sources cochées et leurs citations ; « ↶ Annuler » les remet ¦ Fshin burimet e shënuara dhe citimet e tyre; « ↶ Zhbëj » i rikthen ¦ Iħassar is-sorsi mmarkati u ċ-ċitazzjonijiet tagħhom; « ↶ Erġa’ lura » jerġa’ jġibhom
+Supprime les sources cochées et leurs citations ; « ↶ Annuler » les remet ¦ Fshin burimet e shënuara dhe citimet e tyre; «↶ Zhbëj» i rikthen ¦ Iħassar is-sorsi mmarkati u ċ-ċitazzjonijiet tagħhom; “↶ Erġa’ lura” jerġa’ jġibhom
 FUSIONNER DES SOURCES ¦ BASHKO BURIMET ¦ GĦAQQAD IS-SORSI
 Garder une seule source ¦ Mbaj një burim të vetëm ¦ Żomm sors wieħed biss
 ⇄ Fusionner ¦ ⇄ Bashko ¦ ⇄ Għaqqad
-Les citations, étiquettes, médias et notes des autres passent dans la source gardée ; ses cases vides sont complétées. « ↶ Annuler » remet tout comme avant. ¦ Citimet, etiketat, media dhe shënimet e të tjerave kalojnë te burimi i mbajtur; fushat e tij bosh plotësohen. « ↶ Zhbëj » i kthen të gjitha si më parë. ¦ Iċ-ċitazzjonijiet, it-tikketti, il-midja u n-noti tal-oħrajn jgħaddu fis-sors miżmum; il-kaxxi vojta tiegħu jimtlew. « ↶ Erġa’ lura » iġib kollox lura kif kien.
+Les citations, étiquettes, médias et notes des autres passent dans la source gardée ; ses cases vides sont complétées. « ↶ Annuler » remet tout comme avant. ¦ Citimet, etiketat, media dhe shënimet e të tjerave kalojnë te burimi i mbajtur; fushat e tij bosh plotësohen. «↶ Zhbëj» i kthen të gjitha si më parë. ¦ Iċ-ċitazzjonijiet, it-tikketti, il-midja u n-noti tal-oħrajn jgħaddu fis-sors miżmum; il-kaxxi vojta tiegħu jimtlew. “↶ Erġa’ lura” iġib kollox lura kif kien.
 {n} fusionnées dans une seule ¦ {n} u bashkuan në një të vetme ¦ {n} magħquda f’wieħed
 Fusionner avec ses doublons ¦ Bashko me dublikatat e tij ¦ Għaqqad mad-duplikati tiegħu
 {n} sources se ressemblent ¦ {n} burime ngjajnë ¦ {n} sorsi jixxiebhu
 Copier la citation ¦ Kopjo citimin ¦ Ikkopja ċ-ċitazzjoni
 Le style classique, à la française ¦ Stili klasik, në mënyrën franceze ¦ L-istil klassiku, bil-mod Franċiż
 Exporter (RIS, BibTeX) ¦ Eksporto (RIS, BibTeX) ¦ Esporta (RIS, BibTeX)
-« ↶ Annuler » la remet ¦ « ↶ Zhbëj » e rikthen ¦ « ↶ Erġa’ lura » jerġa’ jġibu
+« ↶ Annuler » la remet ¦ «↶ Zhbëj» e rikthen ¦ “↶ Erġa’ lura” jerġa’ jġibu
 Entrée de la liste des sources ¦ Hyrje në listën e burimeve ¦ Daħla fil-lista tas-sorsi
 Première note ¦ Shënimi i parë ¦ L-ewwel nota
 Note suivante ¦ Shënimi pasues ¦ In-nota li jmiss
@@ -759,7 +759,7 @@ Voir plus ¦ Shih më shumë ¦ Ara aktar
 note cochée ¦ shënim i shënuar ¦ nota mmarkata
 notes cochées ¦ shënime të shënuara ¦ noti mmarkati
 notes ¦ shënime ¦ noti
-« ↶ Annuler » les remet ¦ « ↶ Zhbëj » i rikthen ¦ « ↶ Erġa’ lura » jerġa’ jġibhom
+« ↶ Annuler » les remet ¦ «↶ Zhbëj» i rikthen ¦ “↶ Erġa’ lura” jerġa’ jġibhom
 NOTE ¦ SHËNIM ¦ NOTA
 SOURCES ¦ BURIMET ¦ SORSI
 Nouvelle source ¦ Burim i ri ¦ Sors ġdid
@@ -772,9 +772,9 @@ La recherche, les filtres et le tri de maintenant, sous un nom ¦ Kërkimi, filt
 Choisis d’abord une recherche ou un filtre ¦ Zgjidh më parë një kërkim ose një filtër ¦ Agħżel l-ewwel tfittxija jew filtru
 Un nom pour retrouver cette liste filtrée d’un clic. ¦ Një emër për ta gjetur këtë listë të filtruar me një klikim. ¦ Isem biex terġa’ ssib din il-lista ffiltrata bi klikk wieħed.
 ex. Les Mazaud nés à Tulle ¦ p.sh. Mazaud-ët e lindur në Tulle ¦ eż. Il-Mazaud imwielda f’Tulle
-Filtres gardés sous « {name} ». ¦ Filtrat u ruajtën me emrin « {name} ». ¦ Filtri miżmuma taħt « {name} ».
-Oublier « {name} » ¦ Harro « {name} » ¦ Insa « {name} »
-Filtres « {name} » oubliés ¦ Filtrat « {name} » u harruan ¦ Filtri « {name} » minsija
+Filtres gardés sous « {name} ». ¦ Filtrat u ruajtën me emrin «{name}». ¦ Filtri miżmuma taħt “{name}”.
+Oublier « {name} » ¦ Harro «{name}» ¦ Insa “{name}”
+Filtres « {name} » oubliés ¦ Filtrat «{name}» u harruan ¦ Filtri “{name}” minsija
 Filtres enregistrés ¦ Filtrat e ruajtur ¦ Filtri ssejvjati
 événement coché ¦ ngjarje e shënuar ¦ avveniment immarkat
 événements cochés ¦ ngjarje të shënuara ¦ avvenimenti mmarkati
@@ -782,7 +782,7 @@ Double-clic pour corriger ¦ Kliko dy herë për të korrigjuar ¦ Ikklikkja dar
 Corriger la date ¦ Korrigjo datën ¦ Ikkoreġi d-data
 Ou double-clic sur la case ¦ Ose kliko dy herë mbi kutinë ¦ Jew ikklikkja darbtejn fuq il-kaxxa
 Nouvelle valeur ¦ Vlerë e re ¦ Valur ġdid
-Corrigé : « {v} » ¦ U korrigjua: « {v} » ¦ Ikkoreġut: « {v} »
+Corrigé : « {v} » ¦ U korrigjua: «{v}» ¦ Ikkoreġut: “{v}”
 ✓ Terminée le {date} ¦ ✓ Përfunduar më {date} ¦ ✓ Lesta fil-{date}
 À faire (date passée) ¦ Për t’u bërë (data ka kaluar) ¦ X’għandek tagħmel (data għaddiet)
 À faire ({n}) ¦ Për t’u bërë ({n}) ¦ X’għandek tagħmel ({n})

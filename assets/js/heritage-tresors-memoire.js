@@ -229,7 +229,7 @@
         });
         const paper = () => { const qs = questions(), p = tr.byId.get(Number(form.elements.who.value));
                 const dayL = new Date().toLocaleDateString(T.lang() !== 'fr' && window.LCNDA_I18N?.locale ? window.LCNDA_I18N.locale() : 'fr-FR');
-                ext.tresorPrint(i18n('Entretien'), 'section{max-width:180mm;margin:10mm auto;background:#fff;padding:14mm;font-family:Georgia,serif}li{margin:0 0 22mm}h2{font-size:13pt;color:#8a6b3a;text-transform:uppercase}', `<section><h1>${p ? i18n('Entretien avec {name}', {name: T.esc(T.name(p))}) : i18n('Entretien')}</h1><p>${i18n('Le {date}', {date: dayL})}</p>${Object.keys(THEMES).filter(k => qs.some(q => q.th === k)).map(k => `<h2>${i18n(THEME_LABEL[k])}</h2><ol>${qs.filter(q => q.th === k).map(q => `<li>${T.esc(q.q)}</li>`).join('')}</ol>`).join('')}</section>`); };
+                ext.tresorPrint(i18n('Entretien', {ctx: 'interview'}), 'section{max-width:180mm;margin:10mm auto;background:#fff;padding:14mm;font-family:Georgia,serif}li{margin:0 0 22mm}h2{font-size:13pt;color:#8a6b3a;text-transform:uppercase}', `<section><h1>${p ? i18n('Entretien avec {name}', {name: T.esc(T.name(p))}) : i18n('Entretien', {ctx: 'interview'})}</h1><p>${i18n('Le {date}', {date: dayL})}</p>${Object.keys(THEMES).filter(k => qs.some(q => q.th === k)).map(k => `<h2>${i18n(THEME_LABEL[k])}</h2><ol>${qs.filter(q => q.th === k).map(q => `<li>${T.esc(q.q)}</li>`).join('')}</ol>`).join('')}</section>`); };
         T.actions(host, {primary: {label: i18n('🎙️ Commencer l’entretien'), attrs: 'data-iv-go', run: () => { if (!form.hidden) form.requestSubmit(); }}, print: {attrs: 'data-iv-paper', title: i18n('Les questions sur papier, avec la place pour noter les réponses'), run: paper}});
         form.addEventListener('submit', async e => {
             e.preventDefault(); const qs = questions(), pid = Number(form.elements.who.value) || 0, p = tr.byId.get(pid);
@@ -254,9 +254,9 @@
                 let media = null;
                 try {
                     if (rec) { await new Promise(r => { rec.onstop = r; rec.stop(); }); stream.getTracks().forEach(t => t.stop());
-                        const blob = new Blob(chunks, {type: rec.mimeType || 'audio/webm'}), title = `${p ? i18n('Entretien avec {name}', {name: T.name(p)}) : i18n('Entretien')} — ${new Date().toLocaleDateString(T.lang() !== 'fr' && window.LCNDA_I18N?.locale ? window.LCNDA_I18N.locale() : 'fr-FR')}`;
+                        const blob = new Blob(chunks, {type: rec.mimeType || 'audio/webm'}), title = `${p ? i18n('Entretien avec {name}', {name: T.name(p)}) : i18n('Entretien', {ctx: 'interview'})} — ${new Date().toLocaleDateString(T.lang() !== 'fr' && window.LCNDA_I18N?.locale ? window.LCNDA_I18N.locale() : 'fr-FR')}`;
                         if (blob.size) { media = await T.upload(blob, 'audio', title, /ogg/.test(blob.type) ? 'entretien.ogg' : 'entretien.webm'); if (pid) await T.post('tresor_write', {op: 'link_media', media_id: media.media_id, person_id: pid}); } }
-                    await T.save({kind: 'interview', person_id: pid || null, title: p ? i18n('Entretien avec {name}', {name: T.name(p)}) : i18n('Entretien'), body: chapters.filter(c => c.note).map(c => `${c.q}\n${c.note}`).join('\n\n'), data: {media_id: media?.media_id || null, chapters, duration: Math.round(dur)}});
+                    await T.save({kind: 'interview', person_id: pid || null, title: p ? i18n('Entretien avec {name}', {name: T.name(p)}) : i18n('Entretien', {ctx: 'interview'}), body: chapters.filter(c => c.note).map(c => `${c.q}\n${c.note}`).join('\n\n'), data: {media_id: media?.media_id || null, chapters, duration: Math.round(dur)}});
                     T.toast(media ? i18n('Entretien enregistré : le son est dans les médias de la fiche.') : i18n('Entretien gardé (sans son).'), 'success');
                 } catch (err) { T.toast(i18n('L’entretien n’a pas pu être enregistré : {err}', {err: err.message}), 'error'); }
                 live.innerHTML = ''; form.hidden = false; drawList();

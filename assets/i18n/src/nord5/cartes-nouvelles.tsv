@@ -24,21 +24,21 @@ Les 300 premiers ; cherche un nom pour voir les autres. ¦ Prvih 300; potraži i
 {a} placés ({b}) · ils apparaissent sur toutes les cartes ¦ Smješteno: {a} ({b}) · pojavljuju se na svim kartama ¦ Umeščeno: {a} ({b}) · prikažejo se na vseh zemljevidih
 {name} placé ({n}) · {where} ¦ {name} smješteno ({n}) · {where} ¦ {name} umeščeno ({n}) · {where}
 {name} placé ({a}, {b}) ¦ {name} smješteno ({a}, {b}) ¦ {name} umeščeno ({a}, {b})
-« {name} » mis de côté (pas un lieu) ¦ „{name}“ odloženo (nije mjesto) ¦ »{name}« odloženo (ni kraj)
-« {name} » remis dans la liste ¦ „{name}“ vraćeno na popis ¦ »{name}« vrnjeno na seznam
+« {name} » mis de côté (pas un lieu) ¦ „{name}” odloženo (nije mjesto) ¦ »{name}« odloženo (ni kraj)
+« {name} » remis dans la liste ¦ „{name}” vraćeno na popis ¦ »{name}« vrnjeno na seznam
 LOIN DU RESTE ¦ DALEKO OD OSTALIH ¦ DALEČ OD OSTALIH
-Placer « {name} » si loin ? ¦ Smjestiti „{name}“ tako daleko? ¦ Umestiti »{name}« tako daleč?
-« {where} » est à {km} km des autres lieux de ces événements. C’est souvent un homonyme. ¦ „{where}“ je {km} km od ostalih mjesta ovih događaja. Često je to istoimeno mjesto. ¦ »{where}« je {km} km od drugih krajev teh dogodkov. Pogosto gre za istoimenski kraj.
+Placer « {name} » si loin ? ¦ Smjestiti „{name}” tako daleko? ¦ Umestiti »{name}« tako daleč?
+« {where} » est à {km} km des autres lieux de ces événements. C’est souvent un homonyme. ¦ „{where}” je {km} km od ostalih mjesta ovih događaja. Često je to istoimeno mjesto. ¦ »{where}« je {km} km od drugih krajev teh dogodkov. Pogosto gre za istoimenski kraj.
 Placer quand même ¦ Ipak smjesti ¦ Vseeno umesti
-Clique sur la carte à l’endroit de « {name} » (Échap pour laisser). ¦ Klikni na karti na mjesto „{name}“ (Esc za odustajanje). ¦ Klikni na zemljevid na mesto »{name}« (Esc za preklic).
+Clique sur la carte à l’endroit de « {name} » (Échap pour laisser). ¦ Klikni na karti na mjesto „{name}” (Esc za odustajanje). ¦ Klikni na zemljevid na mesto »{name}« (Esc za preklic).
 {name} placé à la main (position approchée) ¦ {name} ručno smješteno (približan položaj) ¦ {name} ročno umeščeno (približen položaj)
 Pas de réseau : rien n’a été envoyé. ¦ Nema mreže: ništa nije poslano. ¦ Ni omrežja: nič ni bilo poslano.
-Le service en ligne n’a rien trouvé pour « {name} ». ¦ Mrežna usluga nije ništa pronašla za „{name}“. ¦ Spletna storitev za »{name}« ni našla ničesar.
-{n} de plus pour « {name} » : à toi de choisir. ¦ Još {n} za „{name}“: ti biraš. ¦ Še {n} za »{name}«: izberi sam.
+Le service en ligne n’a rien trouvé pour « {name} ». ¦ Mrežna usluga nije ništa pronašla za „{name}”. ¦ Spletna storitev za »{name}« ni našla ničesar.
+{n} de plus pour « {name} » : à toi de choisir. ¦ Još {n} za „{name}”: ti biraš. ¦ Še {n} za »{name}«: izberi sam.
 EN LIGNE ¦ NA MREŽI ¦ NA SPLETU
 En ligne… ¦ Na mreži… ¦ Na spletu…
-Chercher « {name} » en ligne ? ¦ Tražiti „{name}“ na mreži? ¦ Iskati »{name}« na spletu?
-Seul le nom du lieu « {name} » est envoyé au service de recherche d’adresses de l’IGN (Géoplateforme). Aucun nom de personne, aucune date. ¦ Usluzi za traženje adresa IGN-a (Géoplateforme) šalje se samo naziv mjesta „{name}“. Nikakvo ime osobe, nikakav datum. ¦ Storitvi za iskanje naslovov IGN (Géoplateforme) se pošlje samo ime kraja »{name}«. Nobeno ime osebe, noben datum.
+Chercher « {name} » en ligne ? ¦ Tražiti „{name}” na mreži? ¦ Iskati »{name}« na spletu?
+Seul le nom du lieu « {name} » est envoyé au service de recherche d’adresses de l’IGN (Géoplateforme). Aucun nom de personne, aucune date. ¦ Usluzi za traženje adresa IGN-a (Géoplateforme) šalje se samo naziv mjesta „{name}”. Nikakvo ime osobe, nikakav datum. ¦ Storitvi za iskanje naslovov IGN (Géoplateforme) se pošlje samo ime kraja »{name}«. Nobeno ime osebe, noben datum.
 La réponse est une proposition de plus dans la liste ; tu la choisis ou non. Sans internet : « Pas de réseau : rien n’a été envoyé ». ¦ Odgovor je još jedan prijedlog na popisu; izabereš ga ili ne. Bez interneta: „Nema mreže: ništa nije poslano“. ¦ Odgovor je še en predlog na seznamu; izbereš ga ali ne. Brez interneta: »Ni omrežja: nič ni bilo poslano«.
 Ne plus me demander pour cette séance ¦ Ne pitaj više u ovoj sesiji ¦ V tej seji ne sprašuj več
 Lieu tapé ¦ Upisano mjesto ¦ Vpisan kraj
@@ -72,8 +72,8 @@ Jamais : le bouton est caché ¦ Nikad: gumb je skriven ¦ Nikoli: gumb je skrit
 Un bouton « 🌐 En ligne… » par lieu, avec le message à chaque fois (jamais en lot, jamais toute seule) ¦ Jedan gumb „🌐 Na mreži…“ po mjestu, svaki put s porukom (nikad skupno, nikad samo) ¦ En gumb »🌐 Na spletu…« na kraj, vsakič s sporočilom (nikoli skupaj, nikoli samo)
 Alerte « loin du reste » ¦ Upozorenje „daleko od ostalih“ ¦ Opozorilo »daleč od ostalih«
 À partir de 200 km ¦ Od 200 km ¦ Od 200 km
-Même nom et même département que dans le référentiel des communes : une seule commune « {name} ». Centre de la commune, code INSEE et département repris. ¦ Isti naziv i isti departman kao u popisu općina: samo jedna općina „{name}“. Preuzimaju se središte, INSEE kod i departman. ¦ Isto ime in isti departma kot v seznamu občin: ena sama občina »{name}«. Prevzamejo se središče, koda INSEE in departma.
-Une seule commune « {name} » en France, mais pas de département écrit. ¦ Samo jedna općina „{name}“ u Francuskoj, ali bez upisanog departmana. ¦ Ena sama občina »{name}« v Franciji, a brez vpisanega departmaja.
+Même nom et même département que dans le référentiel des communes : une seule commune « {name} ». Centre de la commune, code INSEE et département repris. ¦ Isti naziv i isti departman kao u popisu općina: samo jedna općina „{name}”. Preuzimaju se središte, INSEE kod i departman. ¦ Isto ime in isti departma kot v seznamu občin: ena sama občina »{name}«. Prevzamejo se središče, koda INSEE in departma.
+Une seule commune « {name} » en France, mais pas de département écrit. ¦ Samo jedna općina „{name}” u Francuskoj, ali bez upisanog departmana. ¦ Ena sama občina »{name}« v Franciji, a brez vpisanega departmaja.
 {n} communes de ce nom en France. Les plus proches des autres lieux de ces événements sont proposées, jamais cochées toutes seules. ¦ Općina tog imena u Francuskoj: {n}. Predlažu se one najbliže ostalim mjestima ovih događaja, nikad same označene. ¦ Občin s tem imenom v Franciji: {n}. Predlagajo se tiste, ki so najbližje drugim krajem teh dogodkov, nikoli same označene.
 {n} communes de ce nom en France : choisis la bonne. ¦ Općina tog imena u Francuskoj: {n}. Izaberi pravu. ¦ Občin s tem imenom v Franciji: {n}. Izberi pravo.
 Lieu-dit connu dans le référentiel (GeoNames) dans la commune de {name}. ¦ Zaselak poznat u popisu (GeoNames) u općini {name}. ¦ Zaselek je znan v seznamu (GeoNames) v občini {name}.
@@ -342,7 +342,7 @@ Habitude ¦ Uobičajeno ¦ Običajno
 À la même époque : {what} — un repère, pas une explication. ¦ U isto vrijeme: {what} – orijentir, a ne objašnjenje. ¦ V istem času: {what} – orientacijska točka, ne razlaga.
 Rien de connu dans cette région à cette date. ¦ Ništa poznato u ovom kraju u to vrijeme. ¦ V tej pokrajini ob tem času ni nič znanega.
 rien de connu dans cette région à cette date ¦ ništa poznato u ovom kraju u to vrijeme ¦ v tej pokrajini ob tem času nič znanega
-cause notée : « {c} » ¦ zabilježeni uzrok: „{c}“ ¦ zapisani vzrok: »{c}«
+cause notée : « {c} » ¦ zabilježeni uzrok: „{c}” ¦ zapisani vzrok: »{c}«
 d’habitude {u} par an ¦ obično {u} godišnje ¦ običajno {u} na leto
 plus de ×5 ¦ više od ×5 ¦ več kot ×5
 ×2,5 à 3 ¦ ×2,5 do 3 ¦ ×2,5 do 3

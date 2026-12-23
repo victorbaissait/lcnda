@@ -105,13 +105,13 @@ Une ville qui n’est pas dans la liste ¦ Město, které není v seznamu ¦ En 
 Aucune ville ne correspond. ¦ Žádné město neodpovídá. ¦ Ingen stad matchar. ¦ Ingen by passer.
 Donne un nom à la ville. ¦ Pojmenuj město. ¦ Ge staden ett namn. ¦ Giv byen et navn.
 Elle y est déjà. ¦ Už tam je. ¦ Den finns redan. ¦ Den er der allerede.
-« {n} » ajoutée. ¦ „{n}“ přidáno. ¦ ”{n}” tillagd. ¦ “{n}” tilføjet.
+« {n} » ajoutée. ¦ „{n}“ přidáno. ¦ ”{n}” tillagd. ¦ »{n}« tilføjet.
 Carte des fuseaux ¦ Mapa pásem ¦ Tidszonskarta ¦ Tidszonekort
 Aucune ville pour l’instant ¦ Zatím žádné město ¦ Inga städer än ¦ Ingen byer endnu
 « ＋ Ajouter une ville » : plus de 200 villes, ou n’importe quel fuseau horaire. ¦ „＋ Přidat město“: přes 200 měst nebo jakékoli časové pásmo. ¦ ”＋ Lägg till en stad”: över 200 städer, eller vilken tidszon som helst. ¦ “＋ Tilføj en by”: over 200 byer eller en hvilken som helst tidszone.
 Ici ({z}) : il est {h}. ¦ Tady ({z}): je {h}. ¦ Här ({z}): klockan är {h}. ¦ Her ({z}): klokken er {h}.
 Style des horloges ¦ Styl hodin ¦ Klockornas stil ¦ Urenes stil
-« {n} » retirée ¦ „{n}“ odebráno ¦ ”{n}” borttagen ¦ “{n}” fjernet
+« {n} » retirée ¦ „{n}“ odebráno ¦ ”{n}” borttagen ¦ »{n}« fjernet
 Aiguilles et chiffres ¦ Ručičky a číslice ¦ Visare och siffror ¦ Visere og tal
 Forme du cadran ¦ Tvar ciferníku ¦ Urtavlans form ¦ Urskivens form
 Sur le cadran ¦ Na ciferníku ¦ På urtavlan ¦ På urskiven
@@ -169,9 +169,9 @@ Année de fin ¦ Koncový rok ¦ Slutår ¦ Slutår
 (numéros de départements, villes ou pays, séparés par des virgules) ¦ (čísla departementů, města nebo země, oddělené čárkami) ¦ (departementsnummer, städer eller länder, åtskilda med kommatecken) ¦ (departementsnumre, byer eller lande, adskilt med kommaer)
 Vers où ¦ Kam ¦ Vart ¦ Hvorhen
 Mouvement ajouté ¦ Pohyb přidán ¦ Rörelse tillagd ¦ Bevægelse tilføjet
-Mouvement « {t} » supprimé ¦ Pohyb „{t}“ smazán ¦ Rörelsen ”{t}” borttagen ¦ Bevægelsen “{t}” slettet
+Mouvement « {t} » supprimé ¦ Pohyb „{t}“ smazán ¦ Rörelsen ”{t}” borttagen ¦ Bevægelsen »{t}« slettet
 Retiré de ce mouvement ¦ Odebráno z tohoto pohybu ¦ Borttagen från den här rörelsen ¦ Fjernet fra denne bevægelse
-« {t} » ajoutée au montage. ¦ „{t}“ přidáno do montáže. ¦ ”{t}” tillagd i montaget. ¦ “{t}” tilføjet til montagen.
+« {t} » ajoutée au montage. ¦ „{t}“ přidáno do montáže. ¦ ”{t}” tillagd i montaget. ¦ »{t}« tilføjet til montagen.
 📤 Envoyer vers le Montage vidéo ou le Studio d’animation… ¦ 📤 Poslat do Video montáže nebo do Studia animace… ¦ 📤 Skicka till Videomontage eller Animationsstudion… ¦ 📤 Send til Videomontage eller Animationsstudiet…
 Image retouchée ¦ Upravený obrázek ¦ Redigerad bild ¦ Redigeret billede
 Sommes et mesures anciennes soulignées : en euros d’aujourd’hui et en mètres au survol (conseillé) ¦ Podtržené staré částky a míry: po najetí v dnešních eurech a metrech (doporučeno) ¦ Gamla belopp och mått understrukna: i dagens euro och meter när du för musen över (rekommenderas) ¦ Gamle beløb og mål understreget: i dagens euro og meter, når du holder musen over (anbefales)
@@ -180,7 +180,7 @@ Ordre de grandeur : indice des prix de l’INSEE après 1901, prix des denrées 
 ≈ € d’aujourd’hui ¦ ≈ € dnes ¦ ≈ € i dag ¦ ≈ € i dag
 {x} d’aujourd’hui ¦ {x} dnešních ¦ {x} i dag ¦ {x} i dag
 Décès mois par mois ¦ Úmrtí měsíc po měsíci ¦ Dödsfall månad för månad ¦ Dødsfald måned for måned
-lu dans l’acte « {t} » ¦ přečteno v záznamu „{t}“ ¦ läst i akten ”{t}” ¦ læst i akten “{t}”
+lu dans l’acte « {t} » ¦ přečteno v záznamu „{t}“ ¦ läst i akten ”{t}” ¦ læst i akten »{t}«
 lu dans la note du décès ¦ přečteno v poznámce k úmrtí ¦ läst i anteckningen om dödsfallet ¦ læst i noten om dødsfaldet
 noté sur le décès ¦ zapsáno u úmrtí ¦ noterat på dödsfallet ¦ noteret på dødsfaldet
 Noter comme cause du décès ¦ Zapsat jako příčinu úmrtí ¦ Notera som dödsorsak ¦ Noter som dødsårsag

@@ -488,10 +488,10 @@
  "« Mme Caroline Testout » × inconnu": "„Mme Caroline Testout” × ismeretlen",
  "« moi » = la personne de départ : {name}": "„én” = a kiinduló személy: {name}",
  "« n » et « ri » se ressemblent": "az „n” és az „ri” hasonlít egymásra",
- "« né », « décédé »": "« né », « décédé » (hímnem)",
+ "« né », « décédé »": "„né”, „décédé” (hímnem)",
  "« né le 7 mai 1925 à Tulle (Corrèze) »": "„született 7 mai 1925-ben Tulle-ban (Corrèze)”",
- "« né·e », « décédé·e »": "« né·e », « décédé·e » (középpont)",
- "« né(e) », « décédé(e) », partout": "« né(e) », « décédé(e) », mindenhol",
+ "« né·e », « décédé·e »": "„né·e”, „décédé·e” (középpont)",
+ "« né(e) », « décédé(e) », partout": "„né(e)”, „décédé(e)”, mindenhol",
  "« Nouveau » : sections en bandes, ⠿ et 👁.": "„Új”: szakaszok sávokban, ⠿ és 👁.",
  "« o » ouvert ressemble à « u »": "a nyitott „o” hasonlít az „u”-ra",
  "« Où chercher ? » donne pour {name} les sites et les séries d’archives les plus utiles, et pourquoi.": "A „Hol keress?” megmutatja: {name} – a leghasznosabb oldalakat és levéltári sorozatokat, és hogy miért.",
@@ -1753,7 +1753,8 @@
  "{n} pièce(s) reçue(s)": "megérkezett iratok: {n}",
  "{n} pièces": {
   "one": "{n} helyiség",
-  "other": "{n} helyiség"
+  "other": "{n} helyiség",
+  "word": "{n} darab"
  },
  "{n} PIÈCES ({c} × {r})": "{n} DARAB ({c} × {r})",
  "{n} pièces au plus : je compte {n}.": "Legfeljebb {n} darab: {n} darabbal számolok.",
@@ -9667,7 +9668,10 @@
  "Année (ta naissance)": "Év (a születésed)",
  "Année {y}": "{y}. év",
  "année à préciser": "pontosítandó évszám",
- "année à voir": "megnézendő év",
+ "année à voir": {
+  "one": "megnézendő év",
+  "other": "megnézendő év"
+ },
  "Année après année, chacun se déplace sur la carte, de sa naissance à sa mort ; le film s’enregistre en vidéo.": "Évről évre mindenki mozog a térképen, a születésétől a haláláig; a film videóként rögzül.",
  "Année au 1er janvier depuis 1567": "Az év január 1-jén kezdődik 1567 óta",
  "Année de": "Évtől",
@@ -11352,7 +11356,7 @@
  "Aucune gazette ne correspond": "Nincs egyező közlöny",
  "Aucune gazette pour l’instant": "Még nincs újság",
  "Aucune génération datée dans cette lignée (il faut la naissance de l’enfant et celle du parent).": "Ebben az ágban nincs keltezett nemzedék (a gyermek és a szülő születése kell).",
- "Aucune hypothèse : une question à trancher (« né à Naves ou à Tulle ? »), avec les preuves pour et contre.": "Nincs hipotézis: egy eldöntendő kérdés (« né à Naves ou à Tulle ? »), a mellette és ellene szóló bizonyítékokkal.",
+ "Aucune hypothèse : une question à trancher (« né à Naves ou à Tulle ? »), avec les preuves pour et contre.": "Nincs hipotézis: egy eldöntendő kérdés („né à Naves ou à Tulle ?”), a mellette és ellene szóló bizonyítékokkal.",
  "Aucune hypothèse pour l’instant": "Még nincs hipotézis",
  "Aucune icône": "Nincs ikon",
  "Aucune identification.": "Nincs azonosítás.",
@@ -13238,7 +13242,10 @@
  "calc|Dérivée": "Derivált",
  "calc|Étendue": "Terjedelem",
  "calc|Moyenne": "Átlag",
- "calcul": "számítás",
+ "calcul": {
+  "one": "számítás",
+  "other": "számítás"
+ },
  "Calcul": "Számítás",
  "Calcul à faire": "Elvégzendő számítás",
  "Calcul arrêté : arbre trop grand.": "A számítás leállt: a fa túl nagy.",
@@ -16248,7 +16255,7 @@
  "choses à vérifier": "ellenőrizendő dolog",
  "choses reportées": "elhalasztott teendő",
  "Chr": "Kr.",
- "Christophe Studeny, « L’invention de la vitesse. France, XVIIIᵉ–XXᵉ siècle » (Gallimard, 1995) : diligences des Messageries roulant jour et nuit vers 1830, malles-poste à près de 10 km/h vers 1845.": "Christophe Studeny, « L’invention de la vitesse. France, XVIIIᵉ–XXᵉ siècle » (Gallimard, 1995): a Messageries éjjel-nappal közlekedő postakocsijai 1830 körül, a gyorspostakocsik közel 10 km/h-val 1845 körül.",
+ "Christophe Studeny, « L’invention de la vitesse. France, XVIIIᵉ–XXᵉ siècle » (Gallimard, 1995) : diligences des Messageries roulant jour et nuit vers 1830, malles-poste à près de 10 km/h vers 1845.": "Christophe Studeny, „L’invention de la vitesse. France, XVIIIᵉ–XXᵉ siècle” (Gallimard, 1995): a Messageries éjjel-nappal közlekedő postakocsijai 1830 körül, a gyorspostakocsik közel 10 km/h-val 1845 körül.",
  "Chrome": "Króm",
  "Chromosome": "Kromoszóma",
  "Chromosome (1 à 22, X)": "Kromoszóma (1–22, X)",
@@ -16918,7 +16925,7 @@
  "Combien de temps ?": "Mennyi ideig?",
  "Combien de temps attendaient les veufs et les veuves avant de se remarier.": "Mennyi ideig vártak az özvegyek, mielőtt újraházasodtak.",
  "Combien de temps avant de se remarier": "Mennyi idő telt el az újraházasodásig",
- "Combien de temps entre deux actes ? Années, mois, jours, nombre total de jours et de semaines. Une date incomplète (« mars 1790 », « 1802 ») donne un écart minimum et maximum.": "Mennyi idő telt el két irat között? Évek, hónapok, napok, a napok és hetek teljes száma. Egy hiányos dátum (« mars 1790 », « 1802 ») minimális és maximális különbséget ad.",
+ "Combien de temps entre deux actes ? Années, mois, jours, nombre total de jours et de semaines. Une date incomplète (« mars 1790 », « 1802 ») donne un écart minimum et maximum.": "Mennyi idő telt el két irat között? Évek, hónapok, napok, a napok és hetek teljes száma. Egy hiányos dátum („mars 1790”, „1802”) minimális és maximális különbséget ad.",
  "Combien de temps la fusion peut être annulée.": "Meddig vonható vissza egy egyesítés.",
  "Combien de valeurs garder, les premières après le tri. 0 = toutes.": "Hány értéket tartsunk meg, a rendezés utáni elsőket. 0 = mind.",
  "Combien de vies au plus": "Legfeljebb hány élet",
@@ -16993,7 +17000,7 @@
  "Comme les blocs (réglage A1)": "Mint a blokkok (A1 beállítás)",
  "Comme les colonnes": "Mint az oszlopok",
  "Comme les réglages communs": "Mint a közös beállítások",
- "comme on dit « la personne » : « née », « décédée »": "mint « la personne » (nőnem): « née », « décédée »",
+ "comme on dit « la personne » : « née », « décédée »": "mint „la personne” (nőnem): „née”, „décédée”",
  "Comme pour l’artiste : ⠿ ou ↑ ↓ pour ranger, 👁 pour cacher, la largeur (toute la ligne, ½, ⅓, ¼, ⅔, ¾) et la couleur du liseré.": "Mint a művésznél: ⠿ vagy ↑ ↓ a rendezéshez, 👁 az elrejtéshez, a szélesség (teljes sor, ½, ⅓, ¼, ⅔, ¾) és a szegély színe.",
  "Comme pour la reconnaissance individuelle, le texte détecté est toujours <strong>ajouté à la fin</strong> de la transcription existante de chaque document, jamais en remplacement, puis enregistré automatiquement. Uniquement disponible pour les images (pas pour les PDF).": "Ahogy az egyedi felismerésnél, a felismert szöveg mindig <strong>a végéhez adódik hozzá</strong> minden dokumentum meglévő átírásának, sosem helyettesíti azt, majd automatikusan mentődik. Csak képeknél érhető el (PDF-nél nem).",
  "Comme quoi ?": "Mint mi?",
@@ -18414,7 +18421,8 @@
  "Créateurs": "Alkotók",
  "création": {
   "one": "létrehozás",
-  "other": "létrehozás"
+  "other": "létrehozás",
+  "word": "saját alkotás"
  },
  "Création": "Ősbemutató",
  "Création de l’image…": "A kép létrehozása…",
@@ -21613,7 +21621,7 @@
  "Écris la conclusion.": "Írd le a következtetést.",
  "Écris la date (même approximative).": "Írd be a dátumot (akár hozzávetőlegesen is).",
  "Écris la deuxième date.": "Írd be a második dátumot.",
- "Écris la mention (« à l’heure de vêpres », « après complies »…) ou lis le tableau.": "Írd be a megjelölést (« à l’heure de vêpres », « après complies »…), vagy olvasd le a táblázatot.",
+ "Écris la mention (« à l’heure de vêpres », « après complies »…) ou lis le tableau.": "Írd be a megjelölést („à l’heure de vêpres”, „après complies”…), vagy olvasd le a táblázatot.",
  "Écris la première date.": "Írd be az első dátumot.",
  "Écris la première ligne : chaque colonne se remplit à la main.": "Írd be az első sort: minden oszlop kézzel töltődik ki.",
  "Écris la question (Réglages), puis les indices : pour, contre, recherches, conflits.": "Írd be a kérdést (Beállítások), majd a nyomokat: mellette, ellene, kutatások, ellentmondások.",
@@ -23775,7 +23783,11 @@
  "Fabrique le fichier vidéo (MP4 ou WebM, plusieurs formats d’image) et le range dans les médias : nouvelle version, copie ou nouvelle vidéo": "Elkészíti a videófájlt (MP4 vagy WebM, több képformátum), és a médiába teszi: új verzió, másolat vagy új videó",
  "Fabrique une date.": "Dátumot állít össze.",
  "fabriqué, vendu": "gyártva, értékesítve",
- "fabriquée": "gyártva",
+ "fabriquée": {
+  "one": "elkészített",
+  "other": "elkészített",
+  "word": "gyártva"
+ },
  "Fabriquée par": "Készítette",
  "fabriquée sous forme de": "ilyen formában gyártva:",
  "Fabriquer": "Elkészítés",
@@ -24096,7 +24108,7 @@
  "Fermer une fenêtre de saisie": "Beviteli ablak bezárása",
  "Fermeture ou vigilance": "Zárva tartás vagy figyelmeztetés",
  "fermier": "haszonbérlő",
- "Fernand Braudel, « Civilisation matérielle, économie et capitalisme » (1979) et « L’identité de la France » (1986) : à pied, 30 à 40 km par jour ; à cheval, 50 à 60 km par jour pour un voyageur qui garde sa monture.": "Fernand Braudel, « Civilisation matérielle, économie et capitalisme » (1979) és « L’identité de la France » (1986): gyalog napi 30–40 km; lóháton napi 50–60 km a lovát megtartó utazónak.",
+ "Fernand Braudel, « Civilisation matérielle, économie et capitalisme » (1979) et « L’identité de la France » (1986) : à pied, 30 à 40 km par jour ; à cheval, 50 à 60 km par jour pour un voyageur qui garde sa monture.": "Fernand Braudel, „Civilisation matérielle, économie et capitalisme” (1979) és „L’identité de la France” (1986): gyalog napi 30–40 km; lóháton napi 50–60 km a lovát megtartó utazónak.",
  "Ferronnerie d’art": "Díszkovácsolás",
  "Ferronnerie, céramique, verre, orfèvrerie, ébénisterie, lutherie, reliure, affiches et objets de design…": "Díszkovácsolás, kerámia, üveg, ötvösség, műasztalosság, hangszerkészítés, könyvkötés, plakátok és designtárgyak…",
  "Ferronnier d’art": "Díszműkovács",
@@ -24786,7 +24798,8 @@
  "foire, atelier, dépôt d’archives": "vásár, műhely, levéltár",
  "fois": {
   "one": "alkalom",
-  "other": "alkalom"
+  "other": "alkalom",
+  "word": "alkalommal"
  },
  "Fois l’habitude": "A szokásos hányszorosa",
  "Folio (numéro de page)": "Oldalszám",
@@ -27643,7 +27656,7 @@
  "Franches, décalées en bleu (comme avant)": "Éles, kékkel eltolva (mint korábban)",
  "Franchise, équipe pro": "Franchise, profi csapat",
  "franco-provençal": "frankoprovanszál",
- "François Caron, « Histoire des chemins de fer en France », t. 1 (1997) : première ligne de voyageurs en 1837 (Paris – Saint-Germain), grandes lignes ouvertes de 1840 à 1860, environ 40 km/h de moyenne arrêts compris vers 1860.": "François Caron, « Histoire des chemins de fer en France », 1. köt. (1997): az első személyszállító vonal 1837-ben (Paris – Saint-Germain), a fővonalak 1840 és 1860 között nyíltak meg, átlagosan kb. 40 km/h a megállókkal együtt 1860 körül.",
+ "François Caron, « Histoire des chemins de fer en France », t. 1 (1997) : première ligne de voyageurs en 1837 (Paris – Saint-Germain), grandes lignes ouvertes de 1840 à 1860, environ 40 km/h de moyenne arrêts compris vers 1860.": "François Caron, „Histoire des chemins de fer en France”, 1. köt. (1997): az első személyszállító vonal 1837-ben (Paris – Saint-Germain), a fővonalak 1840 és 1860 között nyíltak meg, átlagosan kb. 40 km/h a megállókkal együtt 1860 körül.",
  "François et Louise (1889)": "François és Louise (1889)",
  "francs": "frank",
  "Frange frisée sur le front": "Göndör frufru a homlokon",
@@ -28606,7 +28619,7 @@
  "Guitare sur son support": "Gitár az állványán",
  "Gulden ou florin du Rhin (Allemagne, Alsace, Suisse)": "Gulden vagy rajnai forint (Németország, Elzász, Svájc)",
  "gustavien": "gusztáviánus",
- "Guy Arbellot, « La grande mutation des routes de France au milieu du XVIIIᵉ siècle », Annales ESC, 1973, et « Atlas de la Révolution française », t. 1 « Routes et communications » (1987) : les temps de parcours depuis Paris sont presque divisés par deux entre 1765 et 1780 (turgotines).": "Guy Arbellot, « La grande mutation des routes de France au milieu du XVIIIᵉ siècle », Annales ESC, 1973, és « Atlas de la Révolution française », 1. köt. « Routes et communications » (1987): a Párizsból induló menetidők 1765 és 1780 között majdnem a felére csökkennek (turgotines).",
+ "Guy Arbellot, « La grande mutation des routes de France au milieu du XVIIIᵉ siècle », Annales ESC, 1973, et « Atlas de la Révolution française », t. 1 « Routes et communications » (1987) : les temps de parcours depuis Paris sont presque divisés par deux entre 1765 et 1780 (turgotines).": "Guy Arbellot, „La grande mutation des routes de France au milieu du XVIIIᵉ siècle”, Annales ESC, 1973, és „Atlas de la Révolution française”, 1. köt. „Routes et communications” (1987): a Párizsból induló menetidők 1765 és 1780 között majdnem a felére csökkennek (turgotines).",
  "Guyane": "Francia Guyana",
  "H : un indice": "H: egy tipp",
  "H ou Espace": "H vagy szóköz",
@@ -29992,7 +30005,10 @@
  "Intitulé obligatoire.": "A megnevezés kötelező.",
  "Introduction": "Bevezetés",
  "Introduction ou aides à la navigation d’une page ou d’une section": "Oldal vagy szakasz bevezetője vagy navigációs segédletei",
- "introuvable": "nem található",
+ "introuvable": {
+  "one": "nem található",
+  "other": "nem található"
+ },
  "Introuvable": "Nem található",
  "Introuvable : la liste a changé, elle se recharge.": "Nem található: a lista megváltozott, újratöltődik.",
  "Introuvable depuis plus d’un an": "Több mint egy éve nem található",
@@ -33618,7 +33634,7 @@
  "Les actes de moins de 100 ans ne sont en général pas en ligne : il faut les demander à la mairie. Naissances et mariages de moins de 75 ans : copie intégrale réservée à la personne, ses ascendants, descendants et conjoint (sinon extrait sans filiation). Décès : communicables à tous.": "A 100 évnél fiatalabb bejegyzések általában nincsenek fent az interneten: a polgármesteri hivataltól kell kérni őket. A 75 évnél fiatalabb születések és házasságok: teljes másolatot csak a személy maga, a felmenői, leszármazottai és házastársa kaphat (egyébként kivonat a szülők adatai nélkül). Halálesetek: bárki számára hozzáférhetők.",
  "Les actes des notaires de Paris (Archives nationales)": "A párizsi közjegyzők okiratai (Nemzeti Levéltár)",
  "Les actes des notaires parisiens (contrats de mariage, inventaires après décès, testaments). Cote : MC/ET/ + l’étude en chiffres romains + l’article.": "A párizsi közjegyzők okiratai (házassági szerződések, hagyatéki leltárak, végrendeletek). Jelzet: MC/ET/ + az iroda római számmal + a tétel.",
- "Les actes donnent souvent l’âge plutôt que la date de naissance. « 32 ans au décès le 12/03/1790 » → né entre deux dates. Ou l’inverse : l’âge exact à une date.": "Az iratok gyakran az életkort adják meg a születési dátum helyett. « 32 ans au décès le 12/03/1790 » → két dátum között született. Vagy fordítva: a pontos életkor egy adott napon.",
+ "Les actes donnent souvent l’âge plutôt que la date de naissance. « 32 ans au décès le 12/03/1790 » → né entre deux dates. Ou l’inverse : l’âge exact à une date.": "Az iratok gyakran az életkort adják meg a születési dátum helyett. „32 ans au décès le 12/03/1790” → két dátum között született. Vagy fordítva: a pontos életkor egy adott napon.",
  "Les actes manquants": "Hiányzó okiratok",
  "Les actes manquants, regroupés": "Hiányzó anyakönyvek, csoportosítva",
  "Les actes n’ont pas pu être lus.": "Az iratokat nem sikerült beolvasni.",
@@ -37025,7 +37041,10 @@
  "Menus, colonne et listes": "Menük, oszlop és listák",
  "Mer": "Tenger",
  "Mer en couleur": "Színes tenger",
- "mère": "anya",
+ "mère": {
+  "one": "anya",
+  "other": "anya"
+ },
  "Mère": "Anya",
  "Mère : {nm}": "Anya: {nm}",
  "Mère (dans la base)": "Anya (az adatbázisban)",
@@ -41576,7 +41595,8 @@
  "Partenaires, coéquipiers": "Partnerek, csapattársak",
  "parti": {
   "one": "távol lévő",
-  "other": "távol lévő"
+  "other": "távol lévő",
+  "word": "távol"
  },
  "Parti avec": "Vele utazott",
  "parti de {nm}": "indult innen: {nm}",
@@ -41666,7 +41686,11 @@
   "other": "kiadás"
  },
  "Parution le / prévue le": "Megjelent / tervezett megjelenés",
- "pas": "nem",
+ "pas": {
+  "one": "lépés",
+  "other": "lépés",
+  "word": "nem"
+ },
  "Pas": "Lépés",
  "pas :": "nem:",
  "Pas (écart entre les empreintes)": "Térköz (a lenyomatok közti távolság)",
@@ -43299,7 +43323,11 @@
  "Plage {range}. La première ligne de chaque groupe reste.": "{range} tartomány. Minden csoport első sora megmarad.",
  "Plage illisible : écris par exemple A1:C12.": "Olvashatatlan tartomány: írd be például: A1:C12.",
  "Plaie nettoyée, bandage": "Seb kitisztítva, kötés",
- "plan": "vázlat",
+ "plan": {
+  "one": "tervrajz",
+  "other": "tervrajz",
+  "word": "vázlat"
+ },
  "plan « {name} »": "„{name}” tervrajz",
  "Plan 2D": "2D alaprajz",
  "plan à moi": {
@@ -45043,7 +45071,7 @@
  "Québec (Nouvelle-France)": "Québec (Új-Franciaország)",
  "Québec et Acadie": "Québec és Akádia",
  "Queen Anne": "Queen Anne",
- "Quel « {n} » ?": "Melyik « {n} »?",
+ "Quel « {n} » ?": "Melyik „{n}”?",
  "Quel a été ton premier travail, et combien gagnais-tu ?": "Mi volt az első munkád, és mennyit kerestél?",
  "Quel âge aurait Jean Dupont aujourd’hui ?": "Hány éves lenne ma Jean Dupont?",
  "Quel âge avait Jean Dupont à son mariage ?": "Hány éves volt Jean Dupont a házasságkötésekor?",
@@ -47139,7 +47167,8 @@
  "Retire-la, ou ajoute « ( » avant.": "Töröld, vagy tegyél elé egy „(” jelet.",
  "retirée": {
   "one": "eltávolított",
-  "other": "eltávolított"
+  "other": "eltávolított",
+  "word": "eltávolítva"
  },
  "retirée à l’arrivée": "érkezéskor eltávolítva",
  "Retirée de la liste.": "Eltávolítva a listából.",
@@ -47660,7 +47689,7 @@
  "rien ne bouge jamais": "soha semmi nem mozog",
  "rien ne change": "semmi sem változik",
  "Rien ne change": "Semmi sem változik",
- "rien ne change : « né(e) », sauf « Vivante », « Décédée » sur la fiche": "semmi sem változik: « né(e) », kivéve « Vivante », « Décédée » az adatlapon",
+ "rien ne change : « né(e) », sauf « Vivante », « Décédée » sur la fiche": "semmi sem változik: „né(e)”, kivéve „Vivante”, „Décédée” az adatlapon",
  "rien ne change dans la base": "az adatbázisban semmi sem változik",
  "Rien ne correspond": "Nincs egyezés",
  "Rien ne correspond : change les filtres.": "Nincs találat: módosítsd a szűrőket.",
@@ -49167,7 +49196,10 @@
  "Sommeil": "Alvás",
  "Sommes et mesures anciennes soulignées : en euros d’aujourd’hui et en mètres au survol (conseillé)": "Aláhúzott régi összegek és mértékek: mai euróban és méterben, ha föléjük viszed az egeret (ajánlott)",
  "sommets, voies, cotations, cordées, premières": "csúcsok, utak, nehézségi fokok, kötélcsapatok, első megmászások",
- "son": "hang",
+ "son": {
+  "one": "hang",
+  "other": "hang"
+ },
  "Son": "Hang",
  "son : {s}": "hangzás: {s}",
  "Son (nouveau projet)": "Hang (új projekt)",
@@ -50086,7 +50118,7 @@
  "Sur les aires (un ancêtre parti au loin reste hors de l’aire)": "A terekre (a messzire költözött ős a téren kívül marad)",
  "sur les calamités agricoles": "a mezőgazdasági elemi károkról",
  "Sur les colonnes": "Ezekben az oszlopokban",
- "Sur les fiches d’hommes et de femmes, les mots s’accordent tout seuls : « né le » ou « née le », « décédé » ou « décédée ». Choisis ici comment les écrire pour les autres fiches. Chaque choix est gardé tout de suite.": "A férfiak és nők adatlapjain a szavak maguktól egyeznek (franciául: « né le » vagy « née le », « décédé » vagy « décédée »). Itt választhatod ki, hogyan íródjanak a többi adatlapon. Minden választás azonnal megmarad.",
+ "Sur les fiches d’hommes et de femmes, les mots s’accordent tout seuls : « né le » ou « née le », « décédé » ou « décédée ». Choisis ici comment les écrire pour les autres fiches. Chaque choix est gardé tout de suite.": "A férfiak és nők adatlapjain a szavak maguktól egyeznek (franciául: „né le” vagy „née le”, „décédé” vagy „décédée”). Itt választhatod ki, hogyan íródjanak a többi adatlapon. Minden választás azonnal megmarad.",
  "Sur les parts": "A szeleteken",
  "Sur les routes": "Az utakon",
  "Sur les traces de : {list}": "Nyomában: {list}",
@@ -53695,7 +53727,7 @@
  "Une toile libre, comme un grand tableau de liège : on y pose des notes, des formes, des flèches, des dessins, des photos, des sons, des PDF, des fiches, des écrans de l’app… Chaque tableau peut être libre ou rangé dans une enquête, une battue ou un projet de l’Atelier.": "Szabad vászon, mint egy nagy parafatábla: jegyzeteket, alakzatokat, nyilakat, rajzokat, fotókat, hangokat, PDF-eket, adatlapokat, az alkalmazás képernyőit teheted rá… Minden tábla lehet szabad, vagy elhelyezhető egy nyomozásban, egy átfésülésben vagy a Műhely egy projektjében.",
  "Une toile libre.": "Szabad vászon.",
  "Une toilette rapide de temps en temps : l’hygiène baisse moins vite (et un peu d’eau de pluie).": "Egy gyors mosakodás néha: lassabban romlik a higiénia (és kell hozzá egy kis esővíz).",
- "une tournure neutre quand il y en a une (« Naissance le … », « Décès »), sinon « né(e) »": "semleges megfogalmazás, ha van (« Naissance le … », « Décès »), egyébként « né(e) »",
+ "une tournure neutre quand il y en a une (« Naissance le … », « Décès »), sinon « né(e) »": "semleges megfogalmazás, ha van („Naissance le …”, „Décès”), egyébként „né(e)”",
  "Une transformation": "Egy átalakítás",
  "Une troupe": "Egy társulat",
  "Une unité": "Egy alakulat",

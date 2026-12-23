@@ -27,7 +27,8 @@ const { spawn, spawnSync } = require('node:child_process');
 const appRoot = path.resolve(__dirname, '..');
 const src = f => fs.readFileSync(path.join(appRoot, f), 'utf8');
 let failed = 0;
-const t = async (name, fn) => { try { await fn(); console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n ', e && e.stack || e); } };
+const ONLY = (process.env.VD_ONLY || '').split(',').filter(Boolean); // VD_ONLY=2,5 : seulement ces parties (pour les relire une à une)
+const t = async (name, fn) => { if (ONLY.length && !ONLY.includes((name.replace(/^\[[^\]]+\] /, '').match(/^\d/) || [''])[0])) return; try { await fn(); console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n ', e && e.stack || e); } };
 const RK = ['genealogie-research-kind-order', 'genealogie-research-kind-hidden'];
 const STATS_KINDS = ['columns', 'bars', 'stacked', 'stacked100', 'line', 'area', 'pie', 'donut', 'halfdonut', 'waffle', 'treemap', 'funnel', 'radar', 'pyramid', 'heatmap', 'parliament', 'wordcloud', 'pictogram', 'gauge', 'bump', 'stream', 'smallmult', 'marimekko', 'dumbbell', 'slope']; // heritage-diagrams.js : TABLE_KINDS et STAT_KINDS
 
@@ -133,8 +134,10 @@ const STATS_KINDS = ['columns', 'bars', 'stacked', 'stacked100', 'line', 'area',
                 const drag = async (from, to) => { await p.locator(from).first().scrollIntoViewIfNeeded(); const g = await p.locator(from).first().boundingBox(); await p.locator(to).first().scrollIntoViewIfNeeded(); const g2 = await p.locator(from).first().boundingBox(), t2 = await p.locator(to).first().boundingBox();
                     await p.mouse.move(g2.x + g2.width / 2, g2.y + g2.height / 2); await p.mouse.down(); await p.mouse.move(g2.x + 4, g2.y - 10, { steps: 4 }); await p.mouse.move(t2.x + 20, t2.y + 3, { steps: 15 }); await p.mouse.up(); await p.waitForTimeout(400); void g; };
                 await drag('[data-tile-cat="usgs"] .tile-cat-grip', '[data-tile-cat="nls_gb"] .tile-cat-header');
+                await p.waitForFunction(() => /"usgs","nls_gb"/.test(localStorage.getItem('genealogie-tile-cat-order') || ''), null, { timeout: 15000 });
+                await p.waitForFunction(() => { const now = document.querySelector('[data-order-key="etatmajor"] .order-grip'), w = window.__vdGrip || (window.__vdGrip = {}); if (now !== w.el) { w.el = now; w.at = performance.now(); } return !!now && performance.now() - w.at > 900; }, null, { timeout: 15000 }); // la liste redessinée : la même poignée depuis presque une seconde
                 await drag('[data-order-key="etatmajor"] .order-grip', '[data-order-key="ohm"]');
-                await p.waitForFunction(() => /"usgs","nls_gb"/.test(localStorage.getItem('genealogie-tile-cat-order') || '') && (JSON.parse(localStorage.getItem('genealogie-tile-items-historical') || '[]')[0] === 'etatmajor'), null, { timeout: 8000 });
+                await p.waitForFunction(() => /"usgs","nls_gb"/.test(localStorage.getItem('genealogie-tile-cat-order') || '') && (JSON.parse(localStorage.getItem('genealogie-tile-items-historical') || '[]')[0] === 'etatmajor'), null, { timeout: 15000 });
                 const cats = await p.$$eval('#tile-cat-order .tile-cat-block', b => b.map(x => x.dataset.tileCat));
                 assert.ok(cats.indexOf('usgs') < cats.indexOf('nls_gb'), cats.join());
                 for (const box of ['#h-village-maps-config', '#h-addrmap-config']) {
@@ -199,7 +202,7 @@ const STATS_KINDS = ['columns', 'bars', 'stacked', 'stacked100', 'line', 'area',
 
             /* 5 */
             await t(`[${tag}] 5. chaque type de diagramme : « Graphique » avec au moins deux choix dans « Depuis l’app »`, async () => {
-                const kinds = await p.evaluate(() => Object.keys(window.LCNDA_EXT.diagramRender.KINDS));
+                const kinds = (await p.evaluate(() => Object.keys(window.LCNDA_EXT.diagramRender.KINDS))).filter(k => !process.env.VD_KINDS || process.env.VD_KINDS.split(',').includes(k)); // VD_KINDS=a,b : seulement ces sortes
                 for (const k of kinds) {
                     await closeAll(); await p.evaluate(k => { window.LCNDA_EXT.openDiagramEditor(null, { kind: k }); }, k);
                     if (await p.evaluate(k => typeof window.LCNDA_EXT.diagramRender.KINDS[k].openTool === 'function', k)) {
@@ -211,8 +214,8 @@ const STATS_KINDS = ['columns', 'bars', 'stacked', 'stacked100', 'line', 'area',
                         continue;
                     }
                     await p.waitForSelector('dialog[open].h-dg-dlg [data-dg-tab="app"]'); await p.click('dialog[open].h-dg-dlg [data-dg-tab="app"]');
-                    await p.waitForFunction(() => [...document.querySelectorAll('dialog[open] .h-dg-side label')].some(l => /^Graphique/.test(l.textContent.trim()) && [...(l.querySelector('select')?.options || [])].filter(o => o.value && !o.disabled).length >= 2), null, { timeout: 8000 }).catch(() => {}); // « Graphique » des chiffres de l'app : rempli un peu après
-                    const n = await p.evaluate(() => { const pane = document.querySelector('dialog[open] .h-dg-side'); const lab = [...pane.querySelectorAll('label')].find(l => /^Graphique/.test(l.textContent.trim())); const s = lab?.querySelector('select'); return s ? [...s.options].filter(o => o.value && !o.disabled).length : 0; });
+                    await p.waitForFunction(() => document.querySelectorAll('dialog[open] .h-dg-side [data-crs] [data-crs-new]').length >= 2 || [...document.querySelectorAll('dialog[open] .h-dg-side label')].some(l => /^Graphique/.test(l.textContent.trim()) && [...(l.querySelector('select')?.options || [])].filter(o => o.value && !o.disabled).length >= 2), null, { timeout: 8000 }).catch(() => {}); // « Graphique » des chiffres de l'app : rempli un peu après
+                    const n = await p.evaluate(() => { const pane = document.querySelector('dialog[open] .h-dg-side'); const crs = pane.querySelector('[data-crs]'); if (crs) return new Set([...crs.querySelectorAll('[data-crs-new]')].map(x => x.dataset.crsNew)).size; /* 🏁 une course : ses données s’ajoutent une à une (mon arbre, une liste, une question, un tableau…) */ const lab = [...pane.querySelectorAll('label')].find(l => /^Graphique/.test(l.textContent.trim())); const s = lab?.querySelector('select'); return s ? [...s.options].filter(o => o.value && !o.disabled).length : 0; });
                     assert.ok(n >= 2, `${k} : ${n} choix dans « Graphique »`);
                 }
             });
@@ -232,9 +235,14 @@ const STATS_KINDS = ['columns', 'bars', 'stacked', 'stacked100', 'line', 'area',
                 await closeAll();
             });
             await t(`[${tag}] 5. les nouvelles données : nuage, flux, organigramme, frises, cartes de chiffres, barre d’objectif`, async () => {
+                const setLiving = on => p.evaluate(on => window.LCNDA_EXT.diagramTheme.save({ vivants: on }), on);
                 const want = { scatter: ['birth_death', 'couples'], sankey: ['geo:birth_death:county'], orgchart: ['anc:3', 'desc:2'], timeline: ['anc:3', 'kids'], chrono: ['story', 'anc:3'], kpi: ['ancestors', 'quality'], bullet: ['sourced', 'score'] };
+                // une personne vivante est masquée au départ : pas de frise sans date, et l'app dit où l'allumer (« Montrer aussi les vivants (seulement chez toi) »)
+                await closeAll(); await p.evaluate(() => { document.querySelectorAll('.toast').forEach(x => x.remove()); window.LCNDA_EXT.openDiagramEditor(null, { kind: 'timeline' }); }); await p.waitForSelector('dialog[open] [data-dg-tab="app"]'); await p.click('dialog[open] [data-dg-tab="app"]'); await p.selectOption('dialog[open] [data-dg-kapp]', 'kids'); await p.click('dialog[open] [data-dg-kappgo]');
+                await p.waitForFunction(() => [...document.querySelectorAll('.toast')].some(x => /vivantes, donc masquées.*Montrer aussi les vivants/.test(x.textContent)), null, { timeout: 15000 });
+                await setLiving(true);
                 for (const [k, keys] of Object.entries(want)) for (const key of keys) {
-                    await closeAll(); const before = errors.length;
+                    await closeAll(); const before = errors.length; await p.evaluate(() => document.querySelectorAll('.toast').forEach(x => x.remove()));
                     await p.evaluate(k => { window.LCNDA_EXT.openDiagramEditor(null, { kind: k }); }, k); await p.waitForSelector('dialog[open] [data-dg-tab="app"]'); await p.click('dialog[open] [data-dg-tab="app"]');
                     await p.waitForSelector('dialog[open] [data-dg-kapp]'); await p.selectOption('dialog[open] [data-dg-kapp]', key); await p.click('dialog[open] [data-dg-kappgo]');
                     await p.waitForFunction(() => document.querySelector('dialog[open] [data-dg-tab="data"]')?.classList.contains('is-active'), null, { timeout: 15000 }).catch(() => {});
@@ -243,6 +251,7 @@ const STATS_KINDS = ['columns', 'bars', 'stacked', 'stacked100', 'line', 'area',
                     assert.equal(errors.length, before, `${k}:${key} : ${errors.slice(before)}`);
                     if (key === keys[0]) await shot(`5-${k}`);
                 }
+                await setLiving(false);
                 await closeAll();
             });
             await t(`[${tag}] aucune erreur JavaScript`, () => { assert.deepEqual(errors, []); });

@@ -29,7 +29,7 @@
             <p class="sc2-muted">📤 ${esc(i18n('Ce qui part : le texte relu. Refusé s’il nomme une personne vivante, sauf vers ton propre serveur ; jamais une fiche confidentielle.'))}</p>
             <textarea class="sc2-lt-text" data-lt-text rows="8" spellcheck="false">${esc(text0)}</textarea>
             <div class="sc2-row"><select data-lt-lang>${[['fr', 'Français'], ['en-US', 'English'], ['es', 'Español'], ['de-DE', 'Deutsch'], ['it', 'Italiano'], ['pt-PT', 'Português'], ['pl-PL', 'Polski'], ['nl', 'Nederlands'], ['auto', 'Deviner la langue']].map(([v, l]) => `<option value="${v}">${esc(v === 'auto' ? i18n(l) : l)}</option>`).join('')}</select>
-            <button type="button" class="button" data-lt-go>✍️ ${esc(i18n('Relire'))}</button>${ta ? `<button type="button" class="button secondary" data-lt-back>↩ ${esc(i18n('Remettre le texte corrigé'))}</button>` : ''}</div>
+            <button type="button" class="button" data-lt-go>✍️ ${esc(i18n('Relire', {ctx: 'orthographe'}))}</button>${ta ? `<button type="button" class="button secondary" data-lt-back>↩ ${esc(i18n('Remettre le texte corrigé'))}</button>` : ''}</div>
             <ol class="sc2-lt" data-lt-out></ol>`, onOpen: (d, body) => {
             const $ = s => body.querySelector(s); let matches = [];
             const lang = (window.LCNDA_I18N?.lang || 'fr'); const sel = $('[data-lt-lang]'); if ([...sel.options].some(o => o.value.startsWith(lang))) sel.value = [...sel.options].find(o => o.value.startsWith(lang)).value;
@@ -57,7 +57,7 @@
         const ta = e.target;
         if (!(ta instanceof HTMLTextAreaElement) || ta.closest('.sc2-dialog') || ta.readOnly || ta.disabled || (ta.rows || 0) < 4 || !ready('languagetool')) return;
         hideBtn(); target = ta;
-        btn = document.createElement('button'); btn.type = 'button'; btn.className = 'button small secondary sc2-lt-btn'; btn.textContent = `✍️ ${i18n('Relire')}`; btn.title = i18n('Relire avec LanguageTool');
+        btn = document.createElement('button'); btn.type = 'button'; btn.className = 'button small secondary sc2-lt-btn'; btn.textContent = `✍️ ${i18n('Relire', {ctx: 'orthographe'})}`; btn.title = i18n('Relire avec LanguageTool');
         btn.addEventListener('mousedown', ev => ev.preventDefault());
         btn.addEventListener('click', () => { const t = target; hideBtn(); relire(t); });
         ta.insertAdjacentElement('afterend', btn);

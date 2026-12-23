@@ -33,13 +33,13 @@
     const WD_REL = {father: ['son père', 'son père'], mother: ['sa mère', 'sa mère'], spouse: ['son mari', 'sa femme', 'son conjoint'], child: ['son fils', 'sa fille', 'son enfant'], sibling: ['son frère', 'sa sœur', 'son frère ou sa sœur']};
     const wdWord = h => { const w = WD_REL[h.rel] || [h.rel]; return T(w.length === 2 ? w[0] : h.gender === 'male' ? w[0] : h.gender === 'female' ? w[1] : w[2]); };
     function headline(r) {
-        if (!r.degrees) return T('{n} est lui-même dans Wikipédia', {n: r.label});
+        if (!r.degrees) return r.from?.gender === 'female' ? T('{n} est elle-même dans Wikipédia', {n: r.label}) : T('{n} est lui-même dans Wikipédia', {n: r.label});
         return r.by_marriage ? T('Allié(e) de {n}, {d} degrés', {n: r.label, d: r.degrees}) : T('Parent éloigné de {n}, {d} degrés', {n: r.label, d: r.degrees});
     }
     function pathHtml(r) {
         const steps = [`<li><b>${esc(r.from.name)}</b></li>`];
         r.tree.forEach(t => steps.push(`<li><span class="pc-rel">${esc(T(TREE_REL[t.rel] || t.rel))}</span> <button type="button" class="pst-who" data-pc-person="${t.id}">${esc(t.name)}</button> <small class="pc-src">${esc(T('ta fiche'))}</small></li>`));
-        if (r.wikidata.length || r.tree.length) steps.push(`<li class="pc-bridge">${esc(T('= {n} sur Wikidata', {n: r.via.name}))} ${link(r.via.url, `↗ ${r.via.q}`)}</li>`);
+        if (r.wikidata.length || r.tree.length) steps.push(`<li class="pc-bridge">${esc('= ' + T('{n} sur Wikidata', {n: r.via.name}))} ${link(r.via.url, `↗ ${r.via.q}`)}</li>`);
         r.wikidata.forEach(h => steps.push(`<li><span class="pc-rel">${esc(wdWord(h))}</span> <b>${esc(h.label)}</b>${esc(years(h))} <small class="pc-src">${link(h.from_url, T('↗ Wikidata ({p})', {p: h.prop}))}</small></li>`));
         return `<ol class="pc-path">${steps.join('')}</ol>`;
     }

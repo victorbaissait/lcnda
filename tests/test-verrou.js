@@ -50,7 +50,11 @@ const finish = () => { if (failed) { console.error(`\n${failed} test(s) en éche
         const ro = read('router.php'); assert.ok(ro.indexOf('glock_request_blocked()') > 0 && ro.indexOf('glock_request_blocked()') < ro.indexOf('return router_serve_media'));
         // tous les fichiers PHP qu'on peut appeler : ceux de la racine (router.php refuse lib/, data/…) ; les deux pages de présentation n'ont aucun code PHP
         const roots = fs.readdirSync(appRoot).filter(f => f.endsWith('.php')).sort();
-        assert.deepEqual(roots, ['api.php', 'carnet-numerique-des-ancetres-en.php', 'carnet-numerique-des-ancetres.php', 'famille.php', 'index.php', 'router.php', 'telecharger.php', 'terrain.php', 'upload.php'], 'inventaire des points d’entrée à revoir');
+        assert.deepEqual(roots, ['api.php', 'carnet-numerique-des-ancetres-en.php', 'carnet-numerique-des-ancetres.php', 'famille.php', 'index.php', 'router.php', 'sauvegarde-recue.php', 'telecharger.php', 'terrain.php', 'upload.php'], 'inventaire des points d’entrée à revoir');
+        // 🖥️ sauvegarde-recue.php (copies reçues d'un autre ordinateur) : l'appareil accepté d'abord, jamais la généalogie de CET ordinateur (aucune base ouverte), donc rien à verrouiller : des blocs chiffrés sous des noms opaques — essais complets : tests/test-inattendues-3.js
+        const sr = read('lib/sauvegarde_reseau.php'), rx = sr.slice(sr.indexOf('function sr_rx_main'), sr.indexOf('\n}', sr.indexOf('function sr_rx_main')));
+        assert.match(read('sauvegarde-recue.php'), /i3_rx_main\(\)/); assert.doesNotMatch(read('sauvegarde-recue.php'), /\bdb\(/); assert.match(read('lib/inattendues3.php'), /function i3_rx_main\(\): never \{[^}]*sr_rx_main\(\);/);
+        assert.ok(rx.indexOf('lan_device()') >= 0 && rx.indexOf("!== 'sauvegarde'") < rx.indexOf("$_GET['action']") && rx.indexOf("'Refusé.'], 403") < rx.indexOf("$_GET['action']"), 'appareil avant toute demande'); assert.doesNotMatch(rx, /\bdb\(|DATA_DIR\b(?<!SHARED_DATA_DIR)/, 'aucune généalogie ouverte');
         // 👪 famille.php (site familial) : appareil invité signé exigé (jamais la fenêtre principale), liste blanche d'actions, CSRF, et un compte
         // (identifiant + mot de passe choisi) au lieu du mot de passe de la généalogie ; la généalogie doit en avoir un (lib/reseau_local.php) — essais complets : tests/test-comptes-famille.js
         const fc = read('lib/comptes_famille.php'), fm = fc.slice(fc.indexOf('function fc_guest_main'), fc.indexOf('\nfunction ', fc.indexOf('function fc_guest_main') + 10));

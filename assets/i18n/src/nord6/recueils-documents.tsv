@@ -13,16 +13,16 @@ ex. Sancoins ¦ pvz. Sancoins ¦ piem., Sancoins ¦ nt Sancoins
 ex. 1870-1872 ¦ pvz. 1870–1872 ¦ piem., 1870–1872 ¦ nt 1870–1872
 L’ordre des pages ¦ Puslapių tvarka ¦ Lappušu secība ¦ Lehekülgede järjekord
 glisse ⠿ ou utilise ↑ ↓ ¦ tempk ⠿ arba naudok ↑ ↓ ¦ velc ⠿ vai izmanto ↑ ↓ ¦ lohista ⠿ või kasuta ↑ ↓
-Recueil « {t} » fait : {x} ¦ Rinkinys „{t}“ sudarytas: {x} ¦ Krājums “{t}” izveidots: {x} ¦ Kogumik „{t}“ tehtud: {x}
-Recueil « {t} » ¦ Rinkinys „{t}“ ¦ Krājums “{t}” ¦ Kogumik „{t}“
+Recueil « {t} » fait : {x} ¦ Rinkinys „{t}“ sudarytas: {x} ¦ Krājums „{t}“ izveidots: {x} ¦ Kogumik „{t}“ tehtud: {x}
+Recueil « {t} » ¦ Rinkinys „{t}“ ¦ Krājums „{t}“ ¦ Kogumik „{t}“
 Ajouter {x} à un recueil ¦ Pridėti {x} į rinkinį ¦ Pievienot {x} krājumam ¦ Lisa {x} kogumikku
-Ajouter « {t} » à un recueil ¦ Pridėti „{t}“ į rinkinį ¦ Pievienot “{t}” krājumam ¦ Lisa „{t}“ kogumikku
+Ajouter « {t} » à un recueil ¦ Pridėti „{t}“ į rinkinį ¦ Pievienot „{t}“ krājumam ¦ Lisa „{t}“ kogumikku
 Les pages vont à la fin du recueil, dans l’ordre ; un document déjà dans ce recueil n’est pas remis. ¦ Puslapiai keliauja į rinkinio pabaigą, iš eilės; dokumentas, kuris jau yra šiame rinkinyje, nepridedamas dar kartą. ¦ Lappuses nonāk krājuma beigās, secīgi; dokuments, kas jau ir šajā krājumā, netiek pievienots vēlreiz. ¦ Leheküljed lähevad kogumiku lõppu, järjekorras; dokumenti, mis on juba selles kogumikus, uuesti ei lisata.
 Chercher un recueil… ¦ Ieškoti rinkinio… ¦ Meklēt krājumu… ¦ Otsi kogumikku…
 Nouveau recueil avec ces documents… ¦ Naujas rinkinys su šiais dokumentais… ¦ Jauns krājums ar šiem dokumentiem… ¦ Uus kogumik nende dokumentidega…
 Choisis un recueil. ¦ Pasirink rinkinį. ¦ Izvēlies krājumu. ¦ Vali kogumik.
 Rien à ajouter : {x} ¦ Nėra ką pridėti: {x} ¦ Nav ko pievienot: {x} ¦ Pole midagi lisada: {x}
-Ajouté à « {t} » : {x} ¦ Pridėta į „{t}“: {x} ¦ Pievienots krājumam “{t}”: {x} ¦ Lisatud kogumikku „{t}“: {x}
+Ajouté à « {t} » : {x} ¦ Pridėta į „{t}“: {x} ¦ Pievienots krājumam „{t}“: {x} ¦ Lisatud kogumikku „{t}“: {x}
 page {n} ¦ {n} psl. ¦ {n}. lpp. ¦ lk {n}
 Dans les recueils ¦ Rinkiniuose ¦ Krājumos ¦ Kogumikes
 Dans le recueil ¦ Rinkinyje ¦ Krājumā ¦ Kogumikus
@@ -30,7 +30,7 @@ page {n} sur {t} ¦ {n} psl. iš {t} ¦ {n}. lpp. no {t} ¦ lk {n} / {t}
 (une autre page de ce document) ¦ (kitas šio dokumento puslapis) ¦ (cita šī dokumenta lappuse) ¦ (selle dokumendi teine lehekülg)
 📚 Ouvrir le recueil ¦ 📚 Atverti rinkinį ¦ 📚 Atvērt krājumu ¦ 📚 Ava kogumik
 à {n} km autour ¦ {n} km spinduliu ¦ {n} km rādiusā ¦ {n} km raadiuses
-« {x} » n’a pas encore de coordonnées : seuls les documents de ce lieu sont montrés (ajoute-les dans Lieux pour chercher autour). ¦ „{x}“ dar neturi koordinačių: rodomi tik šios vietos dokumentai (pridėk jas skiltyje Vietos, kad ieškotum aplinkui). ¦ “{x}” vēl nav koordinātu: rāda tikai šīs vietas dokumentus (pievieno tās sadaļā Vietas, lai meklētu apkārtnē). ¦ Kohal „{x}“ pole veel koordinaate: näidatakse ainult selle koha dokumente (lisa need Kohtades, et otsida ümbrusest).
+« {x} » n’a pas encore de coordonnées : seuls les documents de ce lieu sont montrés (ajoute-les dans Lieux pour chercher autour). ¦ „{x}“ dar neturi koordinačių: rodomi tik šios vietos dokumentai (pridėk jas skiltyje Vietos, kad ieškotum aplinkui). ¦ „{x}“ vēl nav koordinātu: rāda tikai šīs vietas dokumentus (pievieno tās sadaļā Vietas, lai meklētu apkārtnē). ¦ Kohal „{x}“ pole veel koordinaate: näidatakse ainult selle koha dokumente (lisa need Kohtades, et otsida ümbrusest).
 Dans aucun recueil ¦ Nė viename rinkinyje ¦ Nevienā krājumā ¦ Mitte üheski kogumikus
 p. {n} ¦ {n} psl. ¦ {n}. lpp. ¦ lk {n}
 choisi n° {n} ¦ pasirinkta Nr. {n} ¦ izvēlēts nr. {n} ¦ valitud nr {n}

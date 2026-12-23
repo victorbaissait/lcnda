@@ -1,5 +1,5 @@
 fr ¦ ru ¦ uk
-Au bout de combien de jours sans nouvelles un animal est-il « en retard » ? Rouge au double du délai. ¦ Через сколько дней без вестей животное считается « опаздывающим »? Красным — при двойном сроке. ¦ Через скільки днів без звісток тварина вважається « запізнілою »? Червоним — при подвійному терміні.
+Au bout de combien de jours sans nouvelles un animal est-il « en retard » ? Rouge au double du délai. ¦ Через сколько дней без вестей животное считается «опаздывающим»? Красным — при двойном сроке. ¦ Через скільки днів без звісток тварина вважається «запізнілою»? Червоним — при подвійному терміні.
 Espèce inconnue ¦ Неизвестный вид ¦ Невідомий вид
 Délais par espèce changés ¦ Сроки по видам изменены ¦ Терміни за видами змінено
 Animal (nom, bague…) ¦ Животное (кличка, кольцо…) ¦ Тварина (кличка, кільце…)
@@ -32,8 +32,8 @@ Date : ____________  Observateur : ____________________  Météo : ____________ 
 SUCCESSIONS ¦ НАСЛЕДСТВА ¦ СПАДЩИНИ
 Qui s’en charge ? ¦ Кто этим занимается? ¦ Хто цим займається?
 ex. Claire LACOMBE (vide : personne) ¦ напр. Claire LACOMBE (пусто: никто) ¦ напр. Claire LACOMBE (порожньо: ніхто)
-C’est moi (pour le filtre « Mes dossiers ») ¦ Это я (для фильтра « Мои дела ») ¦ Це я (для фільтра « Мої справи »)
-Sur cet ordinateur, « moi » = {name}. ¦ На этом компьютере « я » = {name}. ¦ На цьому комп’ютері « я » = {name}.
+C’est moi (pour le filtre « Mes dossiers ») ¦ Это я (для фильтра «Мои дела») ¦ Це я (для фільтра «Мої справи»)
+Sur cet ordinateur, « moi » = {name}. ¦ На этом компьютере «я» = {name}. ¦ На цьому комп’ютері «я» = {name}.
 Confié à {who} ¦ Поручено: {who} ¦ Доручено: {who}
 Plus personne n’en est chargé ¦ Больше никто не отвечает ¦ Більше ніхто не відповідає
 Chargé du dossier : ¦ Ответственный за дело: ¦ Відповідальний за справу:
@@ -50,8 +50,8 @@ rien de trouvé ¦ ничего не найдено ¦ нічого не зна�
 PIÈCE ¦ ДОКУМЕНТ ¦ ДОКУМЕНТ
 🔎 Lecture automatique — à vérifier ¦ 🔎 Автоматическое чтение — проверь ¦ 🔎 Автоматичне читання — перевір
 ✍️ Noter au journal ¦ ✍️ Записать в журнал ¦ ✍️ Записати в журнал
-Ce que la machine a cru lire sur « {t} ». Décoche ce qui est faux : rien n’est changé dans les fiches. ¦ Что машина, как ей кажется, прочитала на « {t} ». Сними галочки с неверного: в карточках ничего не меняется. ¦ Що машина, як їй здається, прочитала на « {t} ». Зніми позначки з хибного: у картках нічого не змінюється.
-Lecture automatique de la pièce « {p} » (à vérifier) — {line} ¦ Автоматическое чтение документа « {p} » (проверить) — {line} ¦ Автоматичне читання документа « {p} » (перевірити) — {line}
+Ce que la machine a cru lire sur « {t} ». Décoche ce qui est faux : rien n’est changé dans les fiches. ¦ Что машина, как ей кажется, прочитала на «{t}». Сними галочки с неверного: в карточках ничего не меняется. ¦ Що машина, як їй здається, прочитала на «{t}». Зніми позначки з хибного: у картках нічого не змінюється.
+Lecture automatique de la pièce « {p} » (à vérifier) — {line} ¦ Автоматическое чтение документа «{p}» (проверить) — {line} ¦ Автоматичне читання документа «{p}» (перевірити) — {line}
 Noté au journal du dossier. ¦ Записано в журнал дела. ¦ Записано в журнал справи.
 Lire le texte de l’acte scanné et proposer noms, dates et lieux ¦ Прочитать текст отсканированной записи и предложить имена, даты и места ¦ Прочитати текст відсканованого запису й запропонувати імена, дати й місця
 🔎 Lire la pièce ¦ 🔎 Прочитать документ ¦ 🔎 Прочитати документ
@@ -80,11 +80,11 @@ Aucune différence : la fiche est comme avant cette modification. ¦ Разли�
 Aucune union enregistrée pour cette fiche. ¦ В этой карточке нет ни одного союза. ¦ У цій картці немає жодного союзу.
 Avant cette modification ¦ До этого изменения ¦ До цієї зміни
 Caché en mode consultation, dans les exports, les partages et le site. ¦ Скрыто в режиме просмотра, в экспорте, при обмене и на сайте. ¦ Приховано в режимі перегляду, в експорті, під час поширення й на сайті.
-Cet élément n’existe plus : utilise « Restaurer » s’il a été supprimé. ¦ Этого элемента больше нет: используй « Восстановить », если он был удалён. ¦ Цього елемента більше немає: скористайся « Відновити », якщо його видалено.
-Cette fiche a {n} {what} : garde la bonne, l’autre devient une « autre version » de ce fait. ¦ В этой карточке {n} {what}: оставь верный вариант, другой станет « другой версией » этого факта. ¦ У цій картці {n} {what}: залиш правильний варіант, інший стане « іншою версією » цього факту.
+Cet élément n’existe plus : utilise « Restaurer » s’il a été supprimé. ¦ Этого элемента больше нет: используй «Восстановить», если он был удалён. ¦ Цього елемента більше немає: скористайся «Відновити», якщо його видалено.
+Cette fiche a {n} {what} : garde la bonne, l’autre devient une « autre version » de ce fait. ¦ В этой карточке {n} {what}: оставь верный вариант, другой станет «другой версией» этого факта. ¦ У цій картці {n} {what}: залиш правильний варіант, інший стане «іншою версією» цього факту.
 Chargement de la fiche familiale… ¦ Загрузка семейной карточки… ¦ Завантаження сімейної картки…
 Chargement des pesées… ¦ Загрузка взвешиваний… ¦ Завантаження зважувань…
-Choisis « ⤓ PDF » pour enregistrer le fichier. ¦ Выбери « ⤓ PDF », чтобы сохранить файл. ¦ Обери « ⤓ PDF », щоб зберегти файл.
+Choisis « ⤓ PDF » pour enregistrer le fichier. ¦ Выбери «⤓ PDF», чтобы сохранить файл. ¦ Обери «⤓ PDF», щоб зберегти файл.
 Confidentialité et recherche ¦ Конфиденциальность и поиск ¦ Конфіденційність і пошук
 Courbe de poids ¦ Кривая веса ¦ Крива ваги
 Créer la famille ¦ Создать семью ¦ Створити сім’ю
@@ -104,7 +104,7 @@ Fiche en JSON ¦ Карточка в JSON ¦ Картка в JSON
 Fiche familiale ¦ Семейная карточка ¦ Сімейна картка
 Fiche familiale de {nm} ¦ Семейная карточка: {nm} ¦ Сімейна картка: {nm}
 Fiche familiale… ¦ Семейная карточка… ¦ Сімейна картка…
-Gardé : l’autre version est notée dans « Date alternative ». ¦ Сохранено: другая версия записана в « Альтернативная дата ». ¦ Збережено: іншу версію записано в « Альтернативна дата ».
+Gardé : l’autre version est notée dans « Date alternative ». ¦ Сохранено: другая версия записана в «Альтернативная дата». ¦ Збережено: іншу версію записано в «Альтернативна дата».
 Genre inconnu ¦ Пол неизвестен ¦ Стать невідома
 Hors Sosa ¦ Вне Sosa ¦ Поза Sosa
 Imprimer la fiche ¦ Печать карточки ¦ Друк картки
@@ -124,7 +124,7 @@ Pas encore de pesée : ajoute un poids dans 🩺 Santé. ¦ Взвешивани
 Personnaliser l’export… ¦ Настроить экспорт… ¦ Налаштувати експорт…
 Prénom NOM, ou choisis une fiche ¦ Имя ФАМИЛИЯ или выбери карточку ¦ Ім’я ПРІЗВИЩЕ або обери картку
 Père, mère, mariage et enfants en une seule saisie ¦ Отец, мать, брак и дети за один ввод ¦ Батько, мати, шлюб і діти за одне введення
-Père, mère, mariage et enfants en une seule saisie. Pour chaque nom : choisis une fiche existante, ou tape « Prénom NOM » pour en créer une. ¦ Отец, мать, брак и дети за один ввод. Для каждого имени: выбери существующую карточку или введи « Имя ФАМИЛИЯ », чтобы создать новую. ¦ Батько, мати, шлюб і діти за одне введення. Для кожного імені: обери наявну картку або введи « Ім’я ПРІЗВИЩЕ », щоб створити нову.
+Père, mère, mariage et enfants en une seule saisie. Pour chaque nom : choisis une fiche existante, ou tape « Prénom NOM » pour en créer une. ¦ Отец, мать, брак и дети за один ввод. Для каждого имени: выбери существующую карточку или введи «Имя ФАМИЛИЯ», чтобы создать новую. ¦ Батько, мати, шлюб і діти за одне введення. Для кожного імені: обери наявну картку або введи «Ім’я ПРІЗВИЩЕ», щоб створити нову.
 Recherche du chemin… ¦ Поиск цепочки… ¦ Пошук ланцюжка…
 Remis : {f} ¦ Возвращено: {f} ¦ Повернуто: {f}
 Rien à exporter dans cet écran. ¦ На этом экране нечего экспортировать. ¦ На цьому екрані нічого експортувати.
@@ -175,7 +175,7 @@ parent de ¦ родитель ¦ батько / мати
 🧭 Ton lien avec cette personne ¦ 🧭 Твоё родство с этим человеком ¦ 🧭 Твоя спорідненість із цією особою
 🧭 personne de départ ¦ 🧭 исходный человек ¦ 🧭 вихідна особа
 Nouveau… dans l’onglet ouvert (une personne dans Personnes) ¦ Новое… в открытой вкладке (человек в Люди) ¦ Нове… у відкритій вкладці (особа в Люди)
-Annuler la dernière modification d’une fiche (hors d’une case de texte, tout de suite, avec « ↷ Rétablir ») ¦ Отменить последнее изменение карточки (вне текстового поля, сразу, с « ↷ Вернуть ») ¦ Відмінити останню зміну картки (поза текстовим полем, одразу, з « ↷ Повторити »)
+Annuler la dernière modification d’une fiche (hors d’une case de texte, tout de suite, avec « ↷ Rétablir ») ¦ Отменить последнее изменение карточки (вне текстового поля, сразу, с «↷ Вернуть») ¦ Відмінити останню зміну картки (поза текстовим полем, одразу, з «↷ Повторити»)
 Exporter ce que montre l’onglet ouvert (⤓ Exporter) ¦ Экспортировать то, что показывает открытая вкладка (⤓ Экспорт) ¦ Експортувати те, що показує відкрита вкладка (⤓ Експорт)
 Chercher dans la colonne de gauche ¦ Искать в левой колонке ¦ Шукати в лівій колонці
 Aucune personne ne correspond à ces filtres. ¦ Никто не подходит под эти фильтры. ¦ Ніхто не відповідає цим фільтрам.
@@ -188,13 +188,13 @@ Date alternative ¦ Альтернативная дата ¦ Альтернат�
 Lieu (n°) ¦ Место (№) ¦ Місце (№)
 Type (n°) ¦ Тип (№) ¦ Тип (№)
 Confidentiel ¦ Конфиденциально ¦ Конфіденційно
-A : « {a} » ({na}) · B : « {b} » ({nb}) → {n} personne(s) {op}. ¦ A: « {a} » ({na}) · B: « {b} » ({nb}) → людей: {n} {op}. ¦ A: « {a} » ({na}) · B: « {b} » ({nb}) → осіб: {n} {op}.
+A : « {a} » ({na}) · B : « {b} » ({nb}) → {n} personne(s) {op}. ¦ A: «{a}» ({na}) · B: «{b}» ({nb}) → людей: {n} {op}. ¦ A: «{a}» ({na}) · B: «{b}» ({nb}) → осіб: {n} {op}.
 Acte à commander supprimé ¦ Запись для заказа удалена ¦ Запис для замовлення видалено
 Ajouter à une liste ¦ Добавить в список ¦ Додати до списку
 Apparence (thème, couleurs, police) ¦ Внешний вид (тема, цвета, шрифт) ¦ Вигляд (тема, кольори, шрифт)
 Aucune citation ne contient ce texte. ¦ Ни одна цитата не содержит этот текст. ¦ Жодна цитата не містить цього тексту.
-Aucune de « Mes listes » ne contient des personnes : crée-en une dans Réglages → Éditeur de listes. ¦ Ни в одном из « Мои списки » нет людей: создай список в Настройки → Редактор списков. ¦ У жодному з « Мої списки » немає людей: створи список у Налаштування → Редактор списків.
-Aucune ligne ne contient « {find} ». ¦ Ни одна строка не содержит « {find} ». ¦ Жоден рядок не містить « {find} ».
+Aucune de « Mes listes » ne contient des personnes : crée-en une dans Réglages → Éditeur de listes. ¦ Ни в одном из «Мои списки» нет людей: создай список в Настройки → Редактор списков. ¦ У жодному з «Мої списки» немає людей: створи список у Налаштування → Редактор списків.
+Aucune ligne ne contient « {find} ». ¦ Ни одна строка не содержит «{find}». ¦ Жоден рядок не містить «{find}».
 Aucune source ne contient ce texte. ¦ Ни один источник не содержит этот текст. ¦ Жодне джерело не містить цього тексту.
 Ce qui est dans une recherche enregistrée et pas dans l’autre (ex. les Sosa nés en Corrèze sans acte de baptême) : pour trouver les trous. ¦ То, что есть в одном сохранённом поиске и нет в другом (напр. Sosa, родившиеся в Коррезе, без записи о крещении): чтобы найти пробелы. ¦ Те, що є в одному збереженому пошуку і немає в іншому (напр. Sosa, народжені в Коррезі, без запису про хрещення): щоб знайти прогалини.
 Changer cette ligne ¦ Изменить эту строку ¦ Змінити цей рядок
@@ -208,7 +208,7 @@ Choisis où chercher. ¦ Выбери, где искать. ¦ Обери, де 
 Citée ¦ Цитируется ¦ Цитується
 Cocher {name} ¦ Отметить {name} ¦ Позначити {name}
 Comparer deux recherches ¦ Сравнить два поиска ¦ Порівняти два пошуки
-Corrige une faute partout d’un coup (« cultivatr » → « cultivateur »). Tu vois d’abord chaque ligne qui changerait ; décoche celles à garder. « ↶ Annuler » remet tout comme avant. ¦ Исправь ошибку везде сразу (« cultivatr » → « cultivateur »). Сначала ты видишь каждую строку, которая изменится; сними галочки с тех, что нужно оставить. « ↶ Отменить » вернёт всё как было. ¦ Виправ помилку скрізь одразу (« cultivatr » → « cultivateur »). Спершу ти бачиш кожен рядок, який зміниться; зніми позначки з тих, що треба залишити. « ↶ Відмінити » поверне все як було.
+Corrige une faute partout d’un coup (« cultivatr » → « cultivateur »). Tu vois d’abord chaque ligne qui changerait ; décoche celles à garder. « ↶ Annuler » remet tout comme avant. ¦ Исправь ошибку везде сразу («cultivatr» → «cultivateur»). Сначала ты видишь каждую строку, которая изменится; сними галочки с тех, что нужно оставить. «↶ Отменить» вернёт всё как было. ¦ Виправ помилку скрізь одразу («cultivatr» → «cultivateur»). Спершу ти бачиш кожен рядок, який зміниться; зніми позначки з тих, що треба залишити. «↶ Відмінити» поверне все як було.
 Dernières recherches vidées ¦ Последние поиски очищены ¦ Останні пошуки очищено
 Descriptions des événements ¦ Описания событий ¦ Описи подій
 Définition supprimée ¦ Определение удалено ¦ Визначення видалено
@@ -219,7 +219,7 @@ Ex : cultivateur (vide = effacer) ¦ Напр.: cultivateur (пусто = сте
 Ex : cultivatr ¦ Напр.: cultivatr ¦ Напр.: cultivatr
 Ex : registre paroissial, folio 12, Tulle… ¦ Напр.: приходская книга, лист 12, Тюль… ¦ Напр.: парафіяльна книга, аркуш 12, Тюль…
 Extrait ¦ Отрывок ¦ Уривок
-Fais-les dans « Recherche multicritère », puis « Enregistrer ». ¦ Создай их в « Поиск по нескольким условиям », затем « Сохранить ». ¦ Створи їх у « Пошук за кількома умовами », потім « Зберегти ».
+Fais-les dans « Recherche multicritère », puis « Enregistrer ». ¦ Создай их в «Поиск по нескольким условиям», затем «Сохранить». ¦ Створи їх у «Пошук за кількома умовами», потім «Зберегти».
 Graphiques et tableau de bord ¦ Графики и панель управления ¦ Графіки й панель керування
 Il faut au moins deux recherches enregistrées. ¦ Нужно хотя бы два сохранённых поиска. ¦ Потрібно щонайменше два збережені пошуки.
 Lacune supprimée ¦ Пробел удалён ¦ Прогалину видалено
@@ -257,7 +257,7 @@ Résultats de la recherche ¦ Результаты поиска ¦ Резуль�
 Sections ouvertes ou fermées ¦ Открытые или закрытые разделы ¦ Відкриті або закриті розділи
 Seulement les décédés ¦ Только умершие ¦ Лише померлі
 Seulement les vivants ¦ Только живые ¦ Лише живі
-Seules les {n} premières lignes sont montrées ; « Remplacer » change les lignes cochées. ¦ Показаны только первые строки ({n}); « Заменить » меняет отмеченные строки. ¦ Показано лише перші рядки ({n}); « Замінити » змінює позначені рядки.
+Seules les {n} premières lignes sont montrées ; « Remplacer » change les lignes cochées. ¦ Показаны только первые строки ({n}); «Заменить» меняет отмеченные строки. ¦ Показано лише перші рядки ({n}); «Замінити» змінює позначені рядки.
 Sources et citations ¦ Источники и цитаты ¦ Джерела й цитати
 Suppression impossible ici. ¦ Здесь удалить нельзя. ¦ Тут видалити не можна.
 Tape au moins deux lettres. ¦ Введи хотя бы две буквы. ¦ Введи хоча б дві літери.
@@ -279,14 +279,14 @@ dans une seule des deux ¦ только в одном из двух ¦ лише 
 {n} cochée(s) sur {t} ¦ Отмечено {n} из {t} ¦ Позначено {n} з {t}
 {n} ligne(s) cochée(s) sur {t} ¦ Отмечено строк: {n} из {t} ¦ Позначено рядків: {n} з {t}
 {rel} de {name} : {n} personne(s). ¦ {rel} — {name}: людей: {n}. ¦ {rel} — {name}: осіб: {n}.
-« Tous les cousins germains de… », « les descendants vivants de… nés après 1900 » : choisis une personne et un lien. ¦ « Все двоюродные братья и сёстры… », « живые потомки… родившиеся после 1900 »: выбери человека и родство. ¦ « Усі двоюрідні брати й сестри… », « живі нащадки… народжені після 1900 »: обери особу й спорідненість.
+« Tous les cousins germains de… », « les descendants vivants de… nés après 1900 » : choisis une personne et un lien. ¦ «Все двоюродные братья и сёстры…», «живые потомки… родившиеся после 1900»: выбери человека и родство. ¦ «Усі двоюрідні брати й сестри…», «живі нащадки… народжені після 1900»: обери особу й спорідненість.
 Étiqueter {n} personne(s) ¦ Пометить людей: {n} ¦ Позначити осіб: {n}
 ⟳ Recharger la page ¦ ⟳ Перезагрузить страницу ¦ ⟳ Перезавантажити сторінку
-🏷 « {label} » posée sur {n} personne(s) ¦ 🏷 Метка « {label} » поставлена людям: {n} ¦ 🏷 Мітку « {label} » поставлено особам: {n}
+🏷 « {label} » posée sur {n} personne(s) ¦ 🏷 Метка «{label}» поставлена людям: {n} ¦ 🏷 Мітку «{label}» поставлено особам: {n}
 🏷 Étiqueter ¦ 🏷 Пометить ¦ 🏷 Позначити
 📊 Comparer deux recherches ¦ 📊 Сравнить два поиска ¦ 📊 Порівняти два пошуки
 📑 Ajouter à Mes listes ¦ 📑 Добавить в Мои списки ¦ 📑 Додати до Мої списки
-📑 {n} personne(s) ajoutée(s) à « {list} » ¦ 📑 Добавлено в « {list} » людей: {n} ¦ 📑 Додано до « {list} » осіб: {n}
+📑 {n} personne(s) ajoutée(s) à « {list} » ¦ 📑 Добавлено в «{list}» людей: {n} ¦ 📑 Додано до «{list}» осіб: {n}
 📚 Sources ({n}) ¦ 📚 Источники ({n}) ¦ 📚 Джерела ({n})
 🔁 Chercher et remplacer ¦ 🔁 Найти и заменить ¦ 🔁 Знайти й замінити
 🔁 Remplacer ¦ 🔁 Заменить ¦ 🔁 Замінити
@@ -299,8 +299,8 @@ dans une seule des deux ¦ только в одном из двух ¦ лише 
 🗄 Santé de la base ¦ 🗄 Состояние базы ¦ 🗄 Стан бази
 🧬 Lien de parenté ¦ 🧬 Родство ¦ 🧬 Спорідненість
 🧾 Sources et citations ¦ 🧾 Источники и цитаты ¦ 🧾 Джерела й цитати
-Lieux « {q} » ¦ Места « {q} » ¦ Місця « {q} »
-Transcriptions « {q} » ¦ Расшифровки « {q} » ¦ Транскрипції « {q} »
+Lieux « {q} » ¦ Места «{q}» ¦ Місця «{q}»
+Transcriptions « {q} » ¦ Расшифровки «{q}» ¦ Транскрипції «{q}»
 Export impossible : les événements confidentiels n’ont pas pu être retirés. Réessaie dans un instant. ¦ Экспорт невозможен: не удалось убрать конфиденциальные события. Попробуй ещё раз чуть позже. ¦ Експорт неможливий: не вдалося прибрати конфіденційні події. Спробуй ще раз трохи згодом.
 Les événements confidentiels n’ont pas pu être cachés : réessaie dans un instant. ¦ Не удалось скрыть конфиденциальные события: попробуй ещё раз чуть позже. ¦ Не вдалося приховати конфіденційні події: спробуй ще раз трохи згодом.
 , ni les fiches et événements confidentiels. ¦ , ни конфиденциальных карточек и событий. ¦ , ані конфіденційних карток і подій.
@@ -349,8 +349,8 @@ Vierges (jamais envoyées) ¦ Чистые (не отправлялись) ¦ Ч
 Il manque les n° {n} ¦ Не хватает №: {n} ¦ Бракує №: {n}
 Il manque le n° {n} ¦ Не хватает № {n} ¦ Бракує № {n}
 cartes ¦ открытки ¦ листівки
-Marge de « vers » ¦ Допуск для « около » ¦ Допуск для « близько »
-Portée de « avant » / « après » ¦ Охват « до » / « после » ¦ Охоплення « до » / « після »
+Marge de « vers » ¦ Допуск для «около» ¦ Допуск для «близько»
+Portée de « avant » / « après » ¦ Охват «до» / «после» ¦ Охоплення «до» / «після»
 Longueur d’une vie sans fin connue ¦ Длина жизни без известного конца ¦ Тривалість життя без відомого кінця
 Ouvrir dans le Tableur… ¦ Открыть в Электронной таблице… ¦ Відкрити в Електронній таблиці…
 🧾 Ouvrir les invités dans le Tableur ¦ 🧾 Открыть гостей в Электронной таблице ¦ 🧾 Відкрити гостей в Електронній таблиці
@@ -399,8 +399,8 @@ Le dessin vectoriel n’est pas chargé : le PDF ne peut pas être fabriqué. ¦
 Une action de la Retouche ¦ Действие Ретуши фото ¦ Дія Ретуші фото
 Une action enregistrée dans la Retouche des photos (Fichier → Actions), sur chaque image. ¦ Действие, сохранённое в Ретуши фото (Файл → Действия), для каждого изображения. ¦ Дія, збережена в Ретуші фото (Файл → Дії), для кожного зображення.
 aucune action choisie ¦ действие не выбрано ¦ дію не обрано
-La Retouche des photos n’est pas chargée : l’action « {name} » ne peut pas se faire. ¦ Ретушь фото не загружена: действие « {name} » выполнить нельзя. ¦ Ретуш фото не завантажено: дію « {name} » виконати не можна.
-L’action « {name} » de la Retouche n’a rien rendu. ¦ Действие « {name} » Ретуши ничего не дало. ¦ Дія « {name} » Ретуші нічого не дала.
+La Retouche des photos n’est pas chargée : l’action « {name} » ne peut pas se faire. ¦ Ретушь фото не загружена: действие «{name}» выполнить нельзя. ¦ Ретуш фото не завантажено: дію «{name}» виконати не можна.
+L’action « {name} » de la Retouche n’a rien rendu. ¦ Действие «{name}» Ретуши ничего не дало. ¦ Дія «{name}» Ретуші нічого не дала.
 La Retouche des photos n’est pas chargée : cette étape ne pourra pas se faire. ¦ Ретушь фото не загружена: этот шаг выполнить не получится. ¦ Ретуш фото не завантажено: цей крок виконати не вийде.
 Aucune action enregistrée dans la Retouche. Ouvre une photo dans la Retouche, puis Fichier → Actions pour en enregistrer une. ¦ В Ретуши нет сохранённых действий. Открой фото в Ретуши, затем Файл → Действия, чтобы сохранить действие. ¦ У Ретуші немає збережених дій. Відкрий фото в Ретуші, потім Файл → Дії, щоб зберегти дію.
 L’action ¦ Действие ¦ Дія
@@ -417,8 +417,8 @@ Le dessin va dans un autre outil : un livre de la Mise en page, une page de mon 
 Créer et envoyer vers… ¦ Создать и отправить в… ¦ Створити й надіслати в…
 ✒️ Placer un dessin vectoriel (arbre, carte, blason…)… ¦ ✒️ Вставить векторный рисунок (древо, карта, герб…)… ¦ ✒️ Вставити векторний малюнок (дерево, мапа, герб…)…
 Dessin vectoriel placé ¦ Векторный рисунок вставлен ¦ Векторний малюнок вставлено
-✒️ « {name} » placé : modifié dans le Dessin vectoriel, il se met à jour ici (« ↻ Mettre à jour »). ¦ ✒️ « {name} » вставлен: если изменить его в Векторном рисунке, он обновится здесь (« ↻ Обновить »). ¦ ✒️ « {name} » вставлено: якщо змінити його у Векторному малюнку, він оновиться тут (« ↻ Оновити »).
-✒️ Dessin vectoriel <b>lié</b>{state} : modifié dans le Dessin vectoriel, il se redessine ici (« Mettre à jour »). ¦ ✒️ Векторный рисунок <b>связан</b>{state}: если изменить его в Векторном рисунке, он перерисуется здесь (« Обновить »). ¦ ✒️ Векторний малюнок <b>пов’язаний</b>{state}: якщо змінити його у Векторному малюнку, він перемалюється тут (« Оновити »).
+✒️ « {name} » placé : modifié dans le Dessin vectoriel, il se met à jour ici (« ↻ Mettre à jour »). ¦ ✒️ «{name}» вставлен: если изменить его в Векторном рисунке, он обновится здесь («↻ Обновить»). ¦ ✒️ «{name}» вставлено: якщо змінити його у Векторному малюнку, він оновиться тут («↻ Оновити»).
+✒️ Dessin vectoriel <b>lié</b>{state} : modifié dans le Dessin vectoriel, il se redessine ici (« Mettre à jour »). ¦ ✒️ Векторный рисунок <b>связан</b>{state}: если изменить его в Векторном рисунке, он перерисуется здесь («Обновить»). ¦ ✒️ Векторний малюнок <b>пов’язаний</b>{state}: якщо змінити його у Векторному малюнку, він перемалюється тут («Оновити»).
 ✎ Modifier le dessin ¦ ✎ Изменить рисунок ¦ ✎ Змінити малюнок
 Le dessin reste tel quel et ne suit plus le Dessin vectoriel ¦ Рисунок остаётся как есть и больше не следует за Векторным рисунком ¦ Малюнок лишається як є і більше не стежить за Векторним малюнком
 Dessin détaché ¦ Рисунок отвязан ¦ Малюнок від’єднано
@@ -427,7 +427,7 @@ Aucun dessin vectoriel : fais-en un dans Listes → Outils de modification (Dess
 PLACER ¦ ВСТАВИТЬ ¦ ВСТАВИТИ
 ✒️ Un dessin vectoriel (arbre, carte, blason…) ¦ ✒️ Векторный рисунок (древо, карта, герб…) ¦ ✒️ Векторний малюнок (дерево, мапа, герб…)
 Placer ce dessin ¦ Вставить этот рисунок ¦ Вставити цей малюнок
-Le dessin reste lié : modifié dans le Dessin vectoriel, il se met à jour dans le livre (« ↻ Mettre à jour »). Il reste net à toutes les tailles. ¦ Рисунок остаётся связанным: если изменить его в Векторном рисунке, он обновится в книге (« ↻ Обновить »). Он чёткий в любом размере. ¦ Малюнок лишається пов’язаним: якщо змінити його у Векторному малюнку, він оновиться в книзі (« ↻ Оновити »). Він чіткий у будь-якому розмірі.
+Le dessin reste lié : modifié dans le Dessin vectoriel, il se met à jour dans le livre (« ↻ Mettre à jour »). Il reste net à toutes les tailles. ¦ Рисунок остаётся связанным: если изменить его в Векторном рисунке, он обновится в книге («↻ Обновить»). Он чёткий в любом размере. ¦ Малюнок лишається пов’язаним: якщо змінити його у Векторному малюнку, він оновиться в книзі («↻ Оновити»). Він чіткий у будь-якому розмірі.
 Choisis un dessin. ¦ Выбери рисунок. ¦ Обери малюнок.
 Le dessin n’a pas pu être lu. ¦ Не удалось прочитать рисунок. ¦ Не вдалося прочитати малюнок.
 📐 Mettre dans un livre ¦ 📐 Поместить в книгу ¦ 📐 Помістити в книгу
@@ -441,7 +441,7 @@ Nouveau livre avec l’image : vérifie, puis enregistre le livre. ¦ Новая
 📱 Livre numérique (.epub) ¦ 📱 Электронная книга (.epub) ¦ 📱 Електронна книга (.epub)
 liseuses : Kobo, Livres, Calibre… ¦ читалки: Kobo, Книги, Calibre… ¦ читалки: Kobo, Книги, Calibre…
 La mise en page n’est pas chargée : l’ePub ne peut pas être fait. ¦ Расположение не загружено: ePub создать нельзя. ¦ Розташування не завантажено: ePub створити не можна.
-« Envoyer vers… » n’est pas chargé. ¦ « Отправить в… » не загружено. ¦ « Надіслати в… » не завантажено.
+« Envoyer vers… » n’est pas chargé. ¦ «Отправить в…» не загружено. ¦ «Надіслати в…» не завантажено.
 Retoucher cette image ¦ Ретушировать это изображение ¦ Ретушувати це зображення
 Cette image n’est pas dans les Médias : elle ne peut pas être retouchée. ¦ Этого изображения нет в Медиафайлах: его нельзя ретушировать. ¦ Цього зображення немає в Медіафайлах: його не можна ретушувати.
 Image retouchée mise à jour dans le texte. ¦ Отретушированное изображение обновлено в тексте. ¦ Відретушоване зображення оновлено в тексті.
@@ -471,7 +471,7 @@ La vidéo n’a pas pu être rangée dans les médias. ¦ Не удалось с
 Le son fini est rangé dans les médias (une copie), puis envoyé. ¦ Готовый звук сохраняется в медиафайлы (копия), затем отправляется. ¦ Готовий звук зберігається в медіафайли (копія), потім надсилається.
 Envoyer le son ? ¦ Отправить звук? ¦ Надіслати звук?
 Ranger et envoyer ¦ Сохранить и отправить ¦ Зберегти й надіслати
-Pas encore de transcription : « ⏱ Insérer l’heure » (⌘T), puis tape ce qui est dit. ¦ Расшифровки пока нет: « ⏱ Вставить время » (⌘T), затем введи, что говорят. ¦ Транскрипції поки немає: « ⏱ Вставити час » (⌘T), потім введи, що кажуть.
+Pas encore de transcription : « ⏱ Insérer l’heure » (⌘T), puis tape ce qui est dit. ¦ Расшифровки пока нет: «⏱ Вставить время» (⌘T), затем введи, что говорят. ¦ Транскрипції поки немає: «⏱ Вставити час» (⌘T), потім введи, що кажуть.
 Transcription — {name} ¦ Расшифровка — {name} ¦ Транскрипція — {name}
  (avec la transcription en sous-titres) ¦ (с расшифровкой в субтитрах) ¦ (з транскрипцією в субтитрах)
 La transcription (texte) ¦ Расшифровка (текст) ¦ Транскрипція (текст)
@@ -681,9 +681,9 @@ Quatorze en colonnes ¦ Четырнадцать в колонках ¦ Чоти
 12 colonnes avec toutes les cartes visibles : enlève deux cartes prises en bas des colonnes qui font 14 (Valet 11, Dame 12, Roi 13). ¦ 12 колонок, все карты открыты: убери две карты снизу колонок, дающие 14 (валет 11, дама 12, король 13). ¦ 12 стовпців, усі карти відкриті: прибери дві карти знизу стовпців, що дають 14 (валет 11, дама 12, король 13).
 Ramassé et redistribué, sans mélanger. ¦ Собрано и пересдано, без тасования. ¦ Зібрано й перездано, без тасування.
 Les tas d’attente sont ramassés dans la pioche. ¦ Стопки ожидания собраны в колоду. ¦ Стоси очікування зібрано в колоду.
-Ouvre le Jeu, choisis « 🂠 Patiences (jeux de cartes) » dans « Jeu », puis le jeu parmi 233 patiences rangées par famille (Klondike, FreeCell, Araignée, Yukon, Les quarante voleurs, Châteaux et jardins, jeux de paires). Glisse une carte (ou une suite) sur une autre pile, ou clique-la puis clique où la poser ; double-clic : sur une fondation ; clic sur la pioche : piocher. Dans les jeux de paires (Pyramide, Onze, Treize…), clique les cartes qui vont ensemble. ¦ Открой Игру, выбери « 🂠 Пасьянсы (карточные игры) » в « Игра », затем игру среди 233 пасьянсов, разложенных по семействам (Клондайк, FreeCell, Паук, Юкон, Сорок разбойников, Замки и сады, игры на пары). Перетащи карту (или последовательность) на другую стопку или нажми на неё, а потом туда, куда положить; двойной щелчок — на базу; щелчок по колоде — взять карту. В играх на пары (Пирамида, Одиннадцать, Тринадцать…) нажимай на карты, которые составляют пару. ¦ Відкрий Гру, обери « 🂠 Пасьянси (карткові ігри) » у « Гра », потім гру серед 233 пасьянсів, розкладених за родинами (Клондайк, FreeCell, Павук, Юкон, Сорок розбійників, Замки й сади, ігри на пари). Перетягни карту (або послідовність) на інший стос або натисни на неї, а потім туди, куди покласти; подвійне натискання — на базу; натискання на колоду — взяти карту. В іграх на пари (Піраміда, Одинадцять, Тринадцять…) натискай на карти, що складають пару.
+Ouvre le Jeu, choisis « 🂠 Patiences (jeux de cartes) » dans « Jeu », puis le jeu parmi 233 patiences rangées par famille (Klondike, FreeCell, Araignée, Yukon, Les quarante voleurs, Châteaux et jardins, jeux de paires). Glisse une carte (ou une suite) sur une autre pile, ou clique-la puis clique où la poser ; double-clic : sur une fondation ; clic sur la pioche : piocher. Dans les jeux de paires (Pyramide, Onze, Treize…), clique les cartes qui vont ensemble. ¦ Открой Игру, выбери «🂠 Пасьянсы (карточные игры)» в «Игра», затем игру среди 233 пасьянсов, разложенных по семействам (Клондайк, FreeCell, Паук, Юкон, Сорок разбойников, Замки и сады, игры на пары). Перетащи карту (или последовательность) на другую стопку или нажми на неё, а потом туда, куда положить; двойной щелчок — на базу; щелчок по колоде — взять карту. В играх на пары (Пирамида, Одиннадцать, Тринадцать…) нажимай на карты, которые составляют пару. ¦ Відкрий Гру, обери «🂠 Пасьянси (карткові ігри)» у «Гра», потім гру серед 233 пасьянсів, розкладених за родинами (Клондайк, FreeCell, Павук, Юкон, Сорок розбійників, Замки й сади, ігри на пари). Перетягни карту (або послідовність) на інший стос або натисни на неї, а потім туди, куди покласти; подвійне натискання — на базу; натискання на колоду — взяти карту. В іграх на пари (Піраміда, Одинадцять, Тринадцять…) натискай на карти, що складають пару.
 Quelles autres patiences sont arrivées ensuite ? ¦ Какие ещё пасьянсы появились потом? ¦ Які ще пасьянси з’явилися потім?
-Cent deux patiences classiques de plus, chacune avec ses règles dans « 📖 Les règles » de la partie. Famille Klondike et Canfield : Agnès Bernauer, Thumb and Pouch, Pas seul, Les impasses, Huit fois huit, Spike, Alternance, La harpe, La grande harpe, Acme, Le crapaud américain, Canfield bigarré, La duchesse, La porte. Avec des cases libres : Le pingouin, Baker’s Game (Roi seul), Seahaven détendu, Repair, Ocean Towers, Sept par quatre, Sept par cinq, FreeCell défi, FreeCell super défi. Araignées et gitanes : Le scarabée, Queue de scorpion, Scorpion double, Motif de divorce, La tarentule, Araignée à découvert, La harpe de Milligan, La harpe de Lexington, Brunswick, Carlton, Miss Milligan, Millie, L’île d’Elbe, Le mont Olympe. Yukon : La patience australienne, Canberra, Raw Prawn, Rushdike, La discipline chinoise, Solitaire russe double. Les quarante voleurs et leurs cousins : Ali Baba, Cassim, Rang et file, Les As affairés, La cour, Le carré de Napoléon, L’exil de Napoléon, Deuces, La lune décroissante, Les cinquante fameux, Quarante-neuf, Sans limite, Les petits quarante, Le zèbre, Le congrès, Le parlement, Pair et impair, Le cotillon royal. Châteaux, éventails et jardins : Le treize porte-bonheur, La patience portugaise, Bonne mesure, La cruelle, La persévérance, L’éventail en vagues, L’éventail en boîte, L’éventail fascinant, La lampe de minuit, Shamrocks, La maison dans les bois, La maison sur la colline, Bisley, Le cadran du grand-père, Le mur de pierre, La fleur sauvage, L’échiquier, La place forte, Le fort, L’art du siège, La toile de Pénélope, La citadelle, Les rois exilés, Le bastion, La boîte à thé (et ses versions américaine et anglaise). Paires, suites et calculs : Les trois sommets stricts, Golf double, As en haut (5 colonnes), La baronne, Sir Tommy, Le chat dans le coin, La stratégie, Gizeh, Toutânkhamon, La lune bleue, La lune rouge, Le voisin, Isabelle et Quatorze en colonnes. ¦ Ещё сто два классических пасьянса, у каждого свои правила в « 📖 Правила » партии. Семейство Клондайк и Канфилд: Агнес Бернауэр, Thumb and Pouch, Pas seul, Тупики, Восемь на восемь, Spike, Чередование, Арфа, Большая арфа, Acme, Американская жаба, Пёстрый Канфилд, Герцогиня, Ворота. Со свободными ячейками: Пингвин, Baker’s Game (только король), Облегчённый Seahaven, Repair, Ocean Towers, Семь на четыре, Семь на пять, FreeCell-испытание, FreeCell-супериспытание. Пауки и цыганки: Скарабей, Хвост скорпиона, Двойной скорпион, Повод для развода, Тарантул, Открытый паук, Арфа Миллиган, Арфа Лексингтон, Брансуик, Карлтон, Мисс Миллиган, Милли, Остров Эльба, Гора Олимп. Юкон: Австралийский пасьянс, Канберра, Raw Prawn, Rushdike, Китайская дисциплина, Двойной русский пасьянс. Сорок разбойников и родня: Али-Баба, Касим, Шеренга и колонна, Занятые тузы, Двор, Каре Наполеона, Изгнание Наполеона, Двойки, Убывающая луна, Знаменитые пятьдесят, Сорок девять, Без ограничений, Малые сорок, Зебра, Конгресс, Парламент, Чёт и нечет, Королевский котильон. Замки, веера и сады: Счастливая тринадцатка, Португальский пасьянс, Хорошая мера, Жестокая, Упорство, Веер волнами, Веер в коробке, Чарующий веер, Полуночная лампа, Shamrocks, Дом в лесу, Дом на холме, Бисли, Дедушкины часы, Каменная стена, Дикий цветок, Шахматная доска, Крепость, Форт, Искусство осады, Ткань Пенелопы, Цитадель, Изгнанные короли, Бастион, Чайная шкатулка (и её американская и английская версии). Пары, последовательности и счёт: Строгие три вершины, Двойной гольф, Тузы наверх (5 колонок), Баронесса, Сэр Томми, Кот в углу, Стратегия, Гиза, Тутанхамон, Голубая луна, Красная луна, Сосед, Изабелла и Четырнадцать в колонках. ¦ Ще сто два класичні пасьянси, у кожного свої правила в « 📖 Правила » партії. Родина Клондайк і Канфілд: Агнес Бернауер, Thumb and Pouch, Pas seul, Глухі кути, Вісім на вісім, Spike, Чергування, Арфа, Велика арфа, Acme, Американська жаба, Строкатий Канфілд, Герцогиня, Ворота. З вільними клітинками: Пінгвін, Baker’s Game (лише король), Полегшений Seahaven, Repair, Ocean Towers, Сім на чотири, Сім на п’ять, FreeCell-випробування, FreeCell-супервипробування. Павуки й циганки: Скарабей, Хвіст скорпіона, Подвійний скорпіон, Привід для розлучення, Тарантул, Відкритий павук, Арфа Мілліган, Арфа Лексінгтон, Брансвік, Карлтон, Міс Мілліган, Міллі, Острів Ельба, Гора Олімп. Юкон: Австралійський пасьянс, Канберра, Raw Prawn, Rushdike, Китайська дисципліна, Подвійний російський пасьянс. Сорок розбійників і їхня рідня: Алі-Баба, Касим, Шеренга й колона, Заклопотані тузи, Двір, Каре Наполеона, Вигнання Наполеона, Двійки, Спадний місяць, Славетні п’ятдесят, Сорок дев’ять, Без обмежень, Малі сорок, Зебра, Конгрес, Парламент, Парне й непарне, Королівський котильйон. Замки, віяла й сади: Щаслива тринадцятка, Португальський пасьянс, Добра міра, Жорстока, Наполегливість, Віяло хвилями, Віяло в коробці, Чарівне віяло, Опівнічна лампа, Shamrocks, Дім у лісі, Дім на пагорбі, Біслі, Дідів годинник, Кам’яна стіна, Дика квітка, Шахівниця, Твердиня, Форт, Мистецтво облоги, Полотно Пенелопи, Цитадель, Вигнані королі, Бастіон, Чайна скринька (і її американська та англійська версії). Пари, послідовності й підрахунок: Суворі три вершини, Подвійний гольф, Тузи нагору (5 стовпців), Баронеса, Сер Томмі, Кіт у кутку, Стратегія, Гіза, Тутанхамон, Блакитний місяць, Червоний місяць, Сусід, Ізабелла і Чотирнадцять у стовпцях.
+Cent deux patiences classiques de plus, chacune avec ses règles dans « 📖 Les règles » de la partie. Famille Klondike et Canfield : Agnès Bernauer, Thumb and Pouch, Pas seul, Les impasses, Huit fois huit, Spike, Alternance, La harpe, La grande harpe, Acme, Le crapaud américain, Canfield bigarré, La duchesse, La porte. Avec des cases libres : Le pingouin, Baker’s Game (Roi seul), Seahaven détendu, Repair, Ocean Towers, Sept par quatre, Sept par cinq, FreeCell défi, FreeCell super défi. Araignées et gitanes : Le scarabée, Queue de scorpion, Scorpion double, Motif de divorce, La tarentule, Araignée à découvert, La harpe de Milligan, La harpe de Lexington, Brunswick, Carlton, Miss Milligan, Millie, L’île d’Elbe, Le mont Olympe. Yukon : La patience australienne, Canberra, Raw Prawn, Rushdike, La discipline chinoise, Solitaire russe double. Les quarante voleurs et leurs cousins : Ali Baba, Cassim, Rang et file, Les As affairés, La cour, Le carré de Napoléon, L’exil de Napoléon, Deuces, La lune décroissante, Les cinquante fameux, Quarante-neuf, Sans limite, Les petits quarante, Le zèbre, Le congrès, Le parlement, Pair et impair, Le cotillon royal. Châteaux, éventails et jardins : Le treize porte-bonheur, La patience portugaise, Bonne mesure, La cruelle, La persévérance, L’éventail en vagues, L’éventail en boîte, L’éventail fascinant, La lampe de minuit, Shamrocks, La maison dans les bois, La maison sur la colline, Bisley, Le cadran du grand-père, Le mur de pierre, La fleur sauvage, L’échiquier, La place forte, Le fort, L’art du siège, La toile de Pénélope, La citadelle, Les rois exilés, Le bastion, La boîte à thé (et ses versions américaine et anglaise). Paires, suites et calculs : Les trois sommets stricts, Golf double, As en haut (5 colonnes), La baronne, Sir Tommy, Le chat dans le coin, La stratégie, Gizeh, Toutânkhamon, La lune bleue, La lune rouge, Le voisin, Isabelle et Quatorze en colonnes. ¦ Ещё сто два классических пасьянса, у каждого свои правила в «📖 Правила» партии. Семейство Клондайк и Канфилд: Агнес Бернауэр, Thumb and Pouch, Pas seul, Тупики, Восемь на восемь, Spike, Чередование, Арфа, Большая арфа, Acme, Американская жаба, Пёстрый Канфилд, Герцогиня, Ворота. Со свободными ячейками: Пингвин, Baker’s Game (только король), Облегчённый Seahaven, Repair, Ocean Towers, Семь на четыре, Семь на пять, FreeCell-испытание, FreeCell-супериспытание. Пауки и цыганки: Скарабей, Хвост скорпиона, Двойной скорпион, Повод для развода, Тарантул, Открытый паук, Арфа Миллиган, Арфа Лексингтон, Брансуик, Карлтон, Мисс Миллиган, Милли, Остров Эльба, Гора Олимп. Юкон: Австралийский пасьянс, Канберра, Raw Prawn, Rushdike, Китайская дисциплина, Двойной русский пасьянс. Сорок разбойников и родня: Али-Баба, Касим, Шеренга и колонна, Занятые тузы, Двор, Каре Наполеона, Изгнание Наполеона, Двойки, Убывающая луна, Знаменитые пятьдесят, Сорок девять, Без ограничений, Малые сорок, Зебра, Конгресс, Парламент, Чёт и нечет, Королевский котильон. Замки, веера и сады: Счастливая тринадцатка, Португальский пасьянс, Хорошая мера, Жестокая, Упорство, Веер волнами, Веер в коробке, Чарующий веер, Полуночная лампа, Shamrocks, Дом в лесу, Дом на холме, Бисли, Дедушкины часы, Каменная стена, Дикий цветок, Шахматная доска, Крепость, Форт, Искусство осады, Ткань Пенелопы, Цитадель, Изгнанные короли, Бастион, Чайная шкатулка (и её американская и английская версии). Пары, последовательности и счёт: Строгие три вершины, Двойной гольф, Тузы наверх (5 колонок), Баронесса, Сэр Томми, Кот в углу, Стратегия, Гиза, Тутанхамон, Голубая луна, Красная луна, Сосед, Изабелла и Четырнадцать в колонках. ¦ Ще сто два класичні пасьянси, у кожного свої правила в «📖 Правила» партії. Родина Клондайк і Канфілд: Агнес Бернауер, Thumb and Pouch, Pas seul, Глухі кути, Вісім на вісім, Spike, Чергування, Арфа, Велика арфа, Acme, Американська жаба, Строкатий Канфілд, Герцогиня, Ворота. З вільними клітинками: Пінгвін, Baker’s Game (лише король), Полегшений Seahaven, Repair, Ocean Towers, Сім на чотири, Сім на п’ять, FreeCell-випробування, FreeCell-супервипробування. Павуки й циганки: Скарабей, Хвіст скорпіона, Подвійний скорпіон, Привід для розлучення, Тарантул, Відкритий павук, Арфа Мілліган, Арфа Лексінгтон, Брансвік, Карлтон, Міс Мілліган, Міллі, Острів Ельба, Гора Олімп. Юкон: Австралійський пасьянс, Канберра, Raw Prawn, Rushdike, Китайська дисципліна, Подвійний російський пасьянс. Сорок розбійників і їхня рідня: Алі-Баба, Касим, Шеренга й колона, Заклопотані тузи, Двір, Каре Наполеона, Вигнання Наполеона, Двійки, Спадний місяць, Славетні п’ятдесят, Сорок дев’ять, Без обмежень, Малі сорок, Зебра, Конгрес, Парламент, Парне й непарне, Королівський котильйон. Замки, віяла й сади: Щаслива тринадцятка, Португальський пасьянс, Добра міра, Жорстока, Наполегливість, Віяло хвилями, Віяло в коробці, Чарівне віяло, Опівнічна лампа, Shamrocks, Дім у лісі, Дім на пагорбі, Біслі, Дідів годинник, Кам’яна стіна, Дика квітка, Шахівниця, Твердиня, Форт, Мистецтво облоги, Полотно Пенелопи, Цитадель, Вигнані королі, Бастіон, Чайна скринька (і її американська та англійська версії). Пари, послідовності й підрахунок: Суворі три вершини, Подвійний гольф, Тузи нагору (5 стовпців), Баронеса, Сер Томмі, Кіт у кутку, Стратегія, Гіза, Тутанхамон, Блакитний місяць, Червоний місяць, Сусід, Ізабелла і Чотирнадцять у стовпцях.
 (suite) ¦ (продолжение) ¦ (продовження)
 .pptx : textes, images, formes, tableaux ¦ .pptx: тексты, изображения, фигуры, таблицы ¦ .pptx: тексти, зображення, фігури, таблиці
 Ce texte est vide : rien à mettre en diapositives. ¦ Этот текст пуст: нечего превращать в слайды. ¦ Цей текст порожній: нічого перетворювати на слайди.
@@ -776,7 +776,7 @@ Une nouvelle page… ¦ Новая страница… ¦ Нова сторін�
 📄 Nouvelle page ¦ 📄 Новая страница ¦ 📄 Нова сторінка
 Le nom de la page (il apparaît dans le menu) : ¦ Название страницы (появится в меню): ¦ Назва сторінки (з’явиться в меню):
 La vidéo ¦ Видео ¦ Відео
-{what} est sur la page « {page} » de « {site} » ¦ {what} на странице « {page} » сайта « {site} » ¦ {what} на сторінці « {page} » сайту « {site} »
+{what} est sur la page « {page} » de « {site} » ¦ {what} на странице «{page}» сайта «{site}» ¦ {what} на сторінці «{page}» сайту «{site}»
 vidéos WebM ¦ видео WebM ¦ відео WebM
 Les iPhone d’avant 2024 ne la lisent pas : préfère le MP4 (H.264), que tout le monde lit. ¦ iPhone до 2024 года его не воспроизводят: лучше MP4 (H.264), который читают все. ¦ iPhone до 2024 року його не відтворюють: краще MP4 (H.264), який читають усі.
 vidéos .mov (QuickTime) ¦ видео .mov (QuickTime) ¦ відео .mov (QuickTime)
@@ -818,15 +818,15 @@ En faire la musique ¦ Сделать музыкой ¦ Зробити музи�
 Ce son passe en musique de fond, pour tout le film ¦ Этот звук станет фоновой музыкой для всего фильма ¦ Цей звук стане фоновою музикою для всього фільму
 Voix retirée. ¦ Голос убран. ¦ Голос прибрано.
 Le son est maintenant la musique du film. ¦ Теперь звук — музыка фильма. ¦ Тепер звук — музика фільму.
-Le son est la voix du film (onglet Film). « 🎵 En faire la musique » pour le mettre en fond. ¦ Звук — это голос фильма (вкладка Фильм). « 🎵 Сделать музыкой », чтобы поставить его фоном. ¦ Звук — це голос фільму (вкладка Фільм). « 🎵 Зробити музикою », щоб поставити його тлом.
+Le son est la voix du film (onglet Film). « 🎵 En faire la musique » pour le mettre en fond. ¦ Звук — это голос фильма (вкладка Фильм). «🎵 Сделать музыкой», чтобы поставить его фоном. ¦ Звук — це голос фільму (вкладка Фільм). «🎵 Зробити музикою», щоб поставити його тлом.
 Animer dans le Studio ¦ Анимировать в Студии ¦ Анімувати в Студії
 Le curseur du temps joue tout seul : les objets apparaissent à leur date ¦ Ползунок времени движется сам: объекты появляются в свою дату ¦ Повзунок часу рухається сам: об’єкти з’являються у свою дату
 Le Studio d’animation n’est pas chargé. ¦ Студия анимации не загружена. ¦ Студію анімації не завантажено.
-Aucune carte enregistrée : commence par « ＋ Nouvelle carte ». ¦ Сохранённых карт нет: начни с « ＋ Новая карта ». ¦ Збережених мап немає: почни з « ＋ Нова мапа ».
+Aucune carte enregistrée : commence par « ＋ Nouvelle carte ». ¦ Сохранённых карт нет: начни с «＋ Новая карта». ¦ Збережених мап немає: почни з «＋ Нова мапа».
 Quelle carte animer ? ¦ Какую карту анимировать? ¦ Яку мапу анімувати?
 Les objets qui ont des années (onglet Propriétés) apparaissent à leur date, de la première année à la dernière. ¦ Объекты с годами (вкладка Свойства) появляются в свою дату, от первого года до последнего. ¦ Об’єкти з роками (вкладка Властивості) з’являються у свою дату, від першого року до останнього.
 Un film où le curseur du temps avance tout seul, de la première année à la dernière ¦ Фильм, где ползунок времени движется сам, от первого года до последнего ¦ Фільм, де повзунок часу рухається сам, від першого року до останнього
-Cette carte est trop lourde pour être copiée dans un film : enregistre-la, puis Outils de modification → 🗺️ Carte → « 🎞 Animer dans le Studio ». ¦ Эта карта слишком тяжёлая, чтобы копировать её в фильм: сохрани её, затем Инструменты редактирования → 🗺️ Карта → « 🎞 Анимировать в Студии ». ¦ Ця мапа завелика, щоб копіювати її у фільм: збережи її, потім Інструменти редагування → 🗺️ Мапа → « 🎞 Анімувати в Студії ».
+Cette carte est trop lourde pour être copiée dans un film : enregistre-la, puis Outils de modification → 🗺️ Carte → « 🎞 Animer dans le Studio ». ¦ Эта карта слишком тяжёлая, чтобы копировать её в фильм: сохрани её, затем Инструменты редактирования → 🗺️ Карта → «🎞 Анимировать в Студии». ¦ Ця мапа завелика, щоб копіювати її у фільм: збережи її, потім Інструменти редагування → 🗺️ Мапа → «🎞 Анімувати в Студії».
 Le plan ou la vue 3D dans un autre outil : montage, présentation, mise en page, dessin… ¦ План или 3D-вид в другом инструменте: монтаж, презентация, вёрстка, рисунок… ¦ План або 3D-вигляд в іншому інструменті: монтаж, презентація, верстка, малюнок…
 🎞 Animer les époques dans le Studio ¦ 🎞 Анимировать эпохи в Студии ¦ 🎞 Анімувати епохи в Студії
 Animer les époques dans le Studio ¦ Анимировать эпохи в Студии ¦ Анімувати епохи в Студії

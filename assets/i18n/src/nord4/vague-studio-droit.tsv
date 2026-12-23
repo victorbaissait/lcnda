@@ -598,11 +598,11 @@ Ajoute l’adresse de tuiles d’un site qui permet de s’en servir, sans clé.
 ex. Carte topographique ¦ esim. Topografinen kartta ¦ pl. Topográfiai térkép
 Adresse des tuiles ¦ Karttaruutujen osoite ¦ A csempék címe
 Sous-domaines {s} (facultatif) ¦ Aliverkkotunnukset {s} (valinnainen) ¦ {s} aldomainek (nem kötelező)
-Fond « {n} » retiré ¦ Tausta „{n}” poistettu ¦ „{n}” háttér eltávolítva
+Fond « {n} » retiré ¦ Tausta ”{n}” poistettu ¦ „{n}” háttér eltávolítva
 Chargement d’une tuile… ¦ Ladataan karttaruutua… ¦ Csempe betöltése…
 La tuile s’affiche. ¦ Karttaruutu näkyy. ¦ A csempe megjelenik.
 Aucune tuile : vérifie l’adresse (ou le site refuse). ¦ Ei karttaruutua: tarkista osoite (tai sivusto kieltäytyy). ¦ Nincs csempe: ellenőrizd a címet (vagy a webhely elutasítja).
-Fond « {n} » ajouté ¦ Tausta „{n}” lisätty ¦ „{n}” háttér hozzáadva
+Fond « {n} » ajouté ¦ Tausta ”{n}” lisätty ¦ „{n}” háttér hozzáadva
 Frontières approchées, d’après les limites d’aujourd’hui ¦ Likimääräiset rajat nykyisten rajojen pohjalta ¦ Hozzávetőleges határok a mai határok alapján
 Lorraine (duché) ¦ Lorraine (herttuakunta) ¦ Lotaringia (hercegség)
 Avignon et Comtat Venaissin ¦ Avignon ja Comtat Venaissin ¦ Avignon és Comtat Venaissin
@@ -656,7 +656,7 @@ Beaucoup de vues : le téléchargement peut être long. Tu peux l’arrêter, ce
 Téléchargement… ¦ Ladataan… ¦ Letöltés…
 {d} sur {n} ¦ {d}/{n} ¦ {d}/{n}
 Arrêté : {e} ¦ Pysäytetty: {e} ¦ Leállítva: {e}
-Recueil « {t} » : {n} vues ¦ Kokoelma „{t}”: {n} kuvaa ¦ „{t}” gyűjtemény: {n} felvétel
+Recueil « {t} » : {n} vues ¦ Kokoelma ”{t}”: {n} kuvaa ¦ „{t}” gyűjtemény: {n} felvétel
 Pages blanches et photos en double ¦ Tyhjät sivut ja kaksoiskuvat ¦ Üres oldalak és ismétlődő fotók
 Je regarde les {n} photos… ¦ Tarkastelen {n} kuvaa… ¦ Átnézem a(z) {n} fotót…
 Faire ce qui est coché ¦ Tee valitut ¦ A bejelöltek végrehajtása

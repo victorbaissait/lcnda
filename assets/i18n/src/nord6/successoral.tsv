@@ -842,7 +842,7 @@ Remplacer ta lettre par ce modèle ? ¦ Pakeisti tavo laišką šiuo šablonu? �
 Changer de modèle ¦ Keisti šabloną ¦ Mainīt veidni ¦ Vaheta malli
 Oublier les retouches de la lettre à {name} ? ¦ Pamiršti laiško, skirto {name}, pataisas? ¦ Aizmirst vēstules, kas adresēta {name}, labojumus? ¦ Kas unustad kirja ({name}) parandused?
 Revenir au modèle ¦ Grįžti prie šablono ¦ Atpakaļ pie veidnes ¦ Tagasi malli juurde
-Modèle « {name} » enregistré (Mes modèles, communs à tous les dossiers de cette généalogie) ¦ Šablonas „{name}“ išsaugotas (Mano šablonai, bendri visoms šios genealogijos byloms) ¦ Veidne “{name}” saglabāta (Manas veidnes, kopīgas visām šīs ģenealoģijas lietām) ¦ Mall „{name}” salvestatud (Minu mallid, ühised selle sugupuu kõigile toimikutele)
+Modèle « {name} » enregistré (Mes modèles, communs à tous les dossiers de cette généalogie) ¦ Šablonas „{name}“ išsaugotas (Mano šablonai, bendri visoms šios genealogijos byloms) ¦ Veidne „{name}“ saglabāta (Manas veidnes, kopīgas visām šīs ģenealoģijas lietām) ¦ Mall „{name}“ salvestatud (Minu mallid, ühised selle sugupuu kõigile toimikutele)
 Corrige d’abord le champ inconnu. ¦ Pirma pataisyk nežinomą lauką. ¦ Vispirms izlabo nezināmo lauku. ¦ Paranda kõigepealt tundmatu väli.
 Rangement : {n} sur {m} ¦ Registravimas: {n} iš {m} ¦ Reģistrēšana: {n} no {m} ¦ Registreerimine: {n}/{m}
 {n} rangés dans le Registre de courriers, relance le {d} ¦ {n} įregistruota Korespondencijos registre, priminimas {d} ¦ {n} reģistrēts Vēstuļu reģistrā, atgādinājums {d} ¦ {n} registreeritud Kirjavahetuse registrisse, meeldetuletus {d}
@@ -870,8 +870,8 @@ Taux horaire pour le relevé (facultatif, pas gardé) ¦ Valandinis įkainis ata
 Ligne modifiée ¦ Eilutė pakeista ¦ Rinda mainīta ¦ Rida muudetud
 Temps × taux horaire ({r} € / h) : {s} ¦ Laikas × valandinis įkainis ({r} € / h): {s} ¦ Laiks × stundas likme ({r} € / h): {s} ¦ Aeg × tunnihind ({r} € / h): {s}
 Ajouté depuis « ＋ Ajouter un onglet ». ¦ Pridėta per „＋ Pridėti kortelę“. ¦ Pievienots no “＋ Pievienot cilni”. ¦ Lisatud kohast „＋ Lisa vahekaart”.
-✓ Onglet « {name} » ajouté ¦ ✓ Kortelė „{name}“ pridėta ¦ ✓ Cilne “{name}” pievienota ¦ ✓ Vahekaart „{name}” lisatud
-Onglet « {name} » caché ¦ Kortelė „{name}“ paslėpta ¦ Cilne “{name}” paslēpta ¦ Vahekaart „{name}” peidetud
+✓ Onglet « {name} » ajouté ¦ ✓ Kortelė „{name}“ pridėta ¦ ✓ Cilne „{name}“ pievienota ¦ ✓ Vahekaart „{name}“ lisatud
+Onglet « {name} » caché ¦ Kortelė „{name}“ paslėpta ¦ Cilne „{name}“ paslēpta ¦ Vahekaart „{name}“ peidetud
 conseillé pour toi ¦ rekomenduojama tau ¦ ieteikta tev ¦ soovitatud sulle
 montré par ton usage ¦ rodoma dėl tavo naudojimo ¦ parādīta tava lietojuma dēļ ¦ näidatud sinu kasutuse järgi
 Conseillés pour toi ¦ Rekomenduojama tau ¦ Ieteiktas tev ¦ Soovitatud sulle
@@ -891,7 +891,7 @@ Ajouter un onglet ¦ Pridėti kortelę ¦ Pievienot cilni ¦ Lisa vahekaart
 ＋ Ajouter un onglet… ¦ ＋ Pridėti kortelę… ¦ ＋ Pievienot cilni… ¦ ＋ Lisa vahekaart…
 Montrer le ＋ au bout du menu ¦ Rodyti ＋ meniu gale ¦ Rādīt ＋ izvēlnes beigās ¦ Näita ＋ menüü lõpus
 Retirer ce raccourci du menu (un onglet de l’app ne se retire pas : il se cache) ¦ Pašalinti šią nuorodą iš meniu (programėlės kortelė nepašalinama: ji paslepiama) ¦ Noņemt šo saīsni no izvēlnes (lietotnes cilne netiek noņemta: tā tiek paslēpta) ¦ Eemalda see otsetee menüüst (rakenduse vahekaarti ei eemaldata: see peidetakse)
-Onglet « {name} » retiré du menu ¦ Kortelė „{name}“ pašalinta iš meniu ¦ Cilne “{name}” noņemta no izvēlnes ¦ Vahekaart „{name}” eemaldatud menüüst
+Onglet « {name} » retiré du menu ¦ Kortelė „{name}“ pašalinta iš meniu ¦ Cilne „{name}“ noņemta no izvēlnes ¦ Vahekaart „{name}“ eemaldatud menüüst
 Le ＋ est au bout du menu ¦ ＋ yra meniu gale ¦ ＋ ir izvēlnes beigās ¦ ＋ on menüü lõpus
 Le ＋ n’est plus au bout du menu ¦ ＋ nebėra meniu gale ¦ ＋ vairs nav izvēlnes beigās ¦ ＋ pole enam menüü lõpus
 Recherches : {what} ¦ Paieškos: {what} ¦ Meklējumi: {what} ¦ Uuringud: {what}

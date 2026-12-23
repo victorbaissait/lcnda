@@ -22,8 +22,8 @@ Aucun doute pour l’instant ¦ Kol kas abejonių nėra ¦ Pagaidām šaubu nav 
 Les outils d’origine n’ont rien à vérifier : bravo ! ¦ Pradiniuose įrankiuose nėra ką tikrinti: puiku! ¦ Sākotnējos rīkos nav ko pārbaudīt: lieliski! ¦ Algsetes tööriistades pole midagi kontrollida: tubli!
 vu le {d} ¦ matyta {d} ¦ redzēts {d} ¦ nähtud {d}
 revenu : la chose a changé ¦ grįžo: kažkas pasikeitė ¦ atgriezies: kaut kas mainījies ¦ naasnud: midagi muutus
-👁 « {t} » n’est plus marqué vu. ¦ 👁 „{t}“ nebepažymėta kaip matyta. ¦ 👁 “{t}” vairs nav atzīmēts kā redzēts. ¦ 👁 „{t}” pole enam nähtuks märgitud.
-👁 « {t} » marqué vu. ¦ 👁 „{t}“ pažymėta kaip matyta. ¦ 👁 “{t}” atzīmēts kā redzēts. ¦ 👁 „{t}” märgitud nähtuks.
+👁 « {t} » n’est plus marqué vu. ¦ 👁 „{t}“ nebepažymėta kaip matyta. ¦ 👁 „{t}“ vairs nav atzīmēts kā redzēts. ¦ 👁 „{t}“ pole enam nähtuks märgitud.
+👁 « {t} » marqué vu. ¦ 👁 „{t}“ pažymėta kaip matyta. ¦ 👁 „{t}“ atzīmēts kā redzēts. ¦ 👁 „{t}“ märgitud nähtuks.
 impossible ¦ neįmanoma ¦ neiespējami ¦ võimatu
 impossibles ¦ neįmanomi ¦ neiespējami ¦ võimatud
 curieux ¦ keista ¦ dīvaini ¦ kummaline
@@ -97,7 +97,7 @@ Cote ajoutée sur place ¦ Vietoje pridėtas šifras ¦ Uz vietas pievienots ši
 ⚠️ Ce téléphone ne garde pas les photos dans la page : enregistre tes résultats après chaque cote. ¦ ⚠️ Šis telefonas puslapyje nesaugo nuotraukų: įrašyk rezultatus po kiekvieno šifro. ¦ ⚠️ Šis telefons lapā nesaglabā fotoattēlus: saglabā rezultātus pēc katra šifra. ¦ ⚠️ See telefon ei hoia lehel fotosid: salvesta tulemused pärast iga säilikutähist.
 ⚠️ Ce fichier n’est pas une image. ¦ ⚠️ Šis failas nėra vaizdas. ¦ ⚠️ Šis fails nav attēls. ¦ ⚠️ See fail pole pilt.
 ⚠️ Note au moins un résultat avant d’enregistrer. ¦ ⚠️ Prieš įrašydamas pažymėk bent vieną rezultatą. ¦ ⚠️ Pirms saglabāšanas atzīmē vismaz vienu rezultātu. ¦ ⚠️ Märgi enne salvestamist vähemalt üks tulemus.
-✓ Fichier « {name} » enregistré : rapporte-le dans l’app (⤒ Rapporter les résultats). ¦ ✓ Failas „{name}“ įrašytas: parsinešk jį į programą (⤒ Parsinešti rezultatus). ¦ ✓ Fails “{name}” saglabāts: atnes to lietotnē (⤒ Atnest rezultātus). ¦ ✓ Fail „{name}” salvestatud: too see rakendusse tagasi (⤒ Too tulemused tagasi).
+✓ Fichier « {name} » enregistré : rapporte-le dans l’app (⤒ Rapporter les résultats). ¦ ✓ Failas „{name}“ įrašytas: parsinešk jį į programą (⤒ Parsinešti rezultatus). ¦ ✓ Fails „{name}“ saglabāts: atnes to lietotnē (⤒ Atnest rezultātus). ¦ ✓ Fail „{name}“ salvestatud: too see rakendusse tagasi (⤒ Too tulemused tagasi).
 Des photos manquaient : elles ne sont pas dans le fichier. ¦ Trūko kai kurių nuotraukų: jų nėra faile. ¦ Dažu fotoattēlu trūka: to nav failā. ¦ Mõned fotod puudusid: neid pole failis.
 ⤓ Enregistrer la page ¦ ⤓ Įrašyti puslapį ¦ ⤓ Saglabāt lapu ¦ ⤓ Salvesta leht
 Ce qui part dans la page ¦ Kas patenka į puslapį ¦ Kas nonāk lapā ¦ Mis lehele läheb
@@ -113,7 +113,7 @@ Un seul fichier .html : aucune requête, rien à installer. Mets-le sur le tél�
 iPhone : l’aperçu de l’app Fichiers montre la page mais ne la fait pas marcher (pas de cases à cocher). Ouvre-la avec une app qui lit les pages .html, ou passe par la feuille imprimée et les photos (réglage). Android : Chrome ou Firefox l’ouvrent et la font marcher. ¦ iPhone: programos „Failai“ peržiūra rodo puslapį, bet jo nepaleidžia (nėra žymimųjų langelių). Atidaryk jį programa, kuri skaito .html puslapius, arba naudok atspausdintą lapą ir nuotraukas (nustatymas). Android: Chrome ar Firefox jį atidaro ir paleidžia. ¦ iPhone: lietotnes Faili priekšskatījums rāda lapu, bet to nedarbina (nav izvēles rūtiņu). Atver to ar lietotni, kas lasa .html lapas, vai izmanto izdrukāto lapu un fotoattēlus (iestatījums). Android: Chrome vai Firefox to atver un darbina. ¦ iPhone: rakenduse Failid eelvaade näitab lehte, kuid ei pane seda tööle (märkeruute pole). Ava see rakendusega, mis loeb .html-lehti, või kasuta prinditud lehte ja fotosid (seade). Android: Chrome või Firefox avab selle ja paneb tööle.
 📄 1 fichier, {n} Ko : mets-le sur ton téléphone. ¦ 📄 1 failas, {n} KB: perkelk jį į savo telefoną. ¦ 📄 1 fails, {n} KB: ieliec to savā telefonā. ¦ 📄 1 fail, {n} kB: pane see oma telefoni.
 Résultats de la visite ¦ Apsilankymo rezultatai ¦ Apmeklējuma rezultāti ¦ Külastuse tulemused
-Ce fichier vient d’une autre visite : « {t} ». ¦ Šis failas iš kito apsilankymo: „{t}“. ¦ Šis fails ir no cita apmeklējuma: “{t}”. ¦ See fail on teiselt külastuselt: „{t}”.
+Ce fichier vient d’une autre visite : « {t} ». ¦ Šis failas iš kito apsilankymo: „{t}“. ¦ Šis fails ir no cita apmeklējuma: „{t}“. ¦ See fail on teiselt külastuselt: „{t}“.
 cote retirée de la visite depuis ¦ šifras nuo tada pašalintas iš apsilankymo ¦ šifrs kopš tā laika izņemts no apmeklējuma ¦ säilikutähis on vahepeal külastuselt eemaldatud
 ajoutée sur place : d’abord ajoutée à la visite ¦ pridėta vietoje: pirmiausia įtraukta į apsilankymą ¦ pievienots uz vietas: vispirms pievienots apmeklējumam ¦ lisatud kohapeal: esmalt lisatakse külastusele
 dépouillement déjà relié ¦ aprašas jau susietas ¦ apraksts jau saistīts ¦ läbitöötamine juba seotud

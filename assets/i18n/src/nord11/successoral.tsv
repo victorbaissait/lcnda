@@ -842,7 +842,7 @@ Remplacer ta lettre par ce modèle ? ¦ Thay thư của bạn bằng mẫu này?
 Changer de modèle ¦ Đổi mẫu ¦ Ganti templat
 Oublier les retouches de la lettre à {name} ? ¦ Bỏ các chỉnh sửa của thư gửi {name}? ¦ Lupakan perubahan surat untuk {name}?
 Revenir au modèle ¦ Quay lại mẫu ¦ Kembali ke templat
-Modèle « {name} » enregistré (Mes modèles, communs à tous les dossiers de cette généalogie) ¦ Đã lưu mẫu «{name}» (Mẫu của tôi, dùng chung cho mọi hồ sơ của gia phả này) ¦ Templat «{name}» disimpan (Templatku, dipakai bersama semua berkas di silsilah ini)
+Modèle « {name} » enregistré (Mes modèles, communs à tous les dossiers de cette généalogie) ¦ Đã lưu mẫu “{name}” (Mẫu của tôi, dùng chung cho mọi hồ sơ của gia phả này) ¦ Templat “{name}” disimpan (Templatku, dipakai bersama semua berkas di silsilah ini)
 Corrige d’abord le champ inconnu. ¦ Hãy sửa trường không xác định trước. ¦ Perbaiki dulu kolom yang tidak dikenal.
 Rangement : {n} sur {m} ¦ Đang lưu: {n} / {m} ¦ Mengarsipkan: {n} dari {m}
 {n} rangés dans le Registre de courriers, relance le {d} ¦ Đã lưu {n} vào Sổ thư từ, nhắc lại ngày {d} ¦ {n} diarsipkan di Register surat, pengingat {d}
@@ -870,8 +870,8 @@ Taux horaire pour le relevé (facultatif, pas gardé) ¦ Đơn giá theo giờ c
 Ligne modifiée ¦ Đã sửa dòng ¦ Baris diubah
 Temps × taux horaire ({r} € / h) : {s} ¦ Thời gian × đơn giá theo giờ ({r} € / giờ): {s} ¦ Waktu × tarif per jam ({r} € / jam): {s}
 Ajouté depuis « ＋ Ajouter un onglet ». ¦ Được thêm từ «＋ Thêm thẻ». ¦ Ditambahkan dari «＋ Tambah tab».
-✓ Onglet « {name} » ajouté ¦ ✓ Đã thêm thẻ «{name}» ¦ ✓ Tab «{name}» ditambahkan
-Onglet « {name} » caché ¦ Đã ẩn thẻ «{name}» ¦ Tab «{name}» disembunyikan
+✓ Onglet « {name} » ajouté ¦ ✓ Đã thêm thẻ “{name}” ¦ ✓ Tab “{name}” ditambahkan
+Onglet « {name} » caché ¦ Đã ẩn thẻ “{name}” ¦ Tab “{name}” disembunyikan
 conseillé pour toi ¦ gợi ý cho bạn ¦ disarankan untukmu
 montré par ton usage ¦ hiện theo cách dùng của bạn ¦ ditampilkan oleh penggunaanmu
 Conseillés pour toi ¦ Gợi ý cho bạn ¦ Disarankan untukmu
@@ -891,7 +891,7 @@ Ajouter un onglet ¦ Thêm thẻ ¦ Tambah tab
 ＋ Ajouter un onglet… ¦ ＋ Thêm thẻ… ¦ ＋ Tambah tab…
 Montrer le ＋ au bout du menu ¦ Hiện ＋ ở cuối menu ¦ Tampilkan ＋ di akhir menu
 Retirer ce raccourci du menu (un onglet de l’app ne se retire pas : il se cache) ¦ Gỡ lối tắt này khỏi menu (thẻ của ứng dụng không bị gỡ: chỉ bị ẩn) ¦ Hapus pintasan ini dari menu (tab aplikasi tidak dihapus: hanya disembunyikan)
-Onglet « {name} » retiré du menu ¦ Đã gỡ thẻ «{name}» khỏi menu ¦ Tab «{name}» dihapus dari menu
+Onglet « {name} » retiré du menu ¦ Đã gỡ thẻ “{name}” khỏi menu ¦ Tab “{name}” dihapus dari menu
 Le ＋ est au bout du menu ¦ ＋ ở cuối menu ¦ ＋ ada di akhir menu
 Le ＋ n’est plus au bout du menu ¦ ＋ không còn ở cuối menu ¦ ＋ tidak lagi di akhir menu
 Recherches : {what} ¦ Tìm kiếm: {what} ¦ Penelusuran: {what}

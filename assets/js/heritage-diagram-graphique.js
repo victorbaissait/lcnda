@@ -15,7 +15,13 @@
     const PK = () => window.LCNDA_PICKER;
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const startId = () => Number(A()?.state?.bootstrap?.startPersonId) || 0;
-    const api = (action, q = {}) => A().api(action, q);
+    // 👁 « Montrer aussi les vivants (seulement chez toi) » : joint aux lectures qui savent l'écouter (le serveur ne l'écoute que pour le propriétaire)
+    const LIVE = /^diagram_(genea|people|more|cartes2|numbers|famille|lot_c|vie|bulle)$/;
+    const api = (action, q = {}) => A().api(action, {...q, ...(LIVE.test(action) ? ext.diagramLiving?.() || {} : {})});
+    /** rien à dessiner : le dire quand c'est parce que ces personnes, vivantes, sont masquées */
+    const kiosk = () => !!(window.LCNDA_GUEST || document.body?.classList.contains('is-kiosk'));
+    const why = (list, msg) => (ext.diagramLiving?.().vivants || !(list || []).some(p => p?.masked || p?.living) ? msg : kiosk() ? 'Les personnes vivantes sont masquées, selon les règles de l’app.'
+        : 'Ces personnes sont vivantes, donc masquées dans les diagrammes. Pour les voir chez toi : Réglages → Écrans → « 📊 Diagrammes » → « Montrer aussi les vivants (seulement chez toi) ».');
     const yearOf = v => { const m = String(v || '').match(/-?\d{3,4}/); return m ? Number(m[0]) : null; };
     const dateTxt = v => String(v || '').replace(/-00/g, '').replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3/$2/$1').replace(/^(\d{4})-(\d{2})$/, '$2/$1');
     const NOW = new Date().getFullYear();
@@ -330,24 +336,24 @@
     const APP = {
         timeline: {sources: [['anc:3', 'Mes ancêtres sur 3 générations (parents, grands-parents)'], ['anc:4', 'Mes ancêtres sur 4 générations'], ['anc:5', 'Mes ancêtres sur 5 générations'],
             ['sib', 'La fratrie de la personne de départ'], ['kids', 'Les enfants de la personne de départ'], ['desc:2', 'Ses enfants et petits-enfants']],
-            fill: async (spec, key) => { const [w, n] = key.split(':'); let rows = [], roles = [], title = '';
-                if (w === 'anc') { const r = await fan(Number(n)); const list = r.rows.filter(x => x.sosa < 2 ** Number(n)).sort((a, b) => a.sosa - b.sosa);
+            fill: async (spec, key) => { const [w, n] = key.split(':'); let rows = [], roles = [], title = '', seen = [];
+                if (w === 'anc') { const r = await fan(Number(n)); const list = seen = r.rows.filter(x => x.sosa < 2 ** Number(n)).sort((a, b) => a.sosa - b.sosa);
                     rows = list.map(p => lifeRow(p, genWord(genOf(p.sosa)))).filter(Boolean); roles = [...new Set(list.map(p => genWord(genOf(p.sosa))))].map((role, i) => ({role, color: GEN_COLORS[i % 8]})); title = i18n('Les vies de mes ancêtres ({n} générations)', {n: String(n)}); }
-                else if (w === 'desc') { const r = await api('diagram_genea', {what: 'desc', root: startId(), gens: Number(n) || 2}); const ids = (r.nodes || []).map(x => x.id).slice(0, 120); need(ids.length > 1, i18n('Pas de descendance connue.'));
+                else if (w === 'desc') { const r = await api('diagram_genea', {what: 'desc', root: startId(), gens: Number(n) || 2}); const ids = (r.nodes || []).map(x => x.id).slice(0, 120); need(ids.length > 1, why(r.nodes, 'Pas de descendance connue.'));
                     const pp = await api('diagram_people', {ids: ids.join(','), for: 'edit'}), gen = Object.fromEntries((r.nodes || []).map(x => [x.id, x.gen])); // for=edit : le propriétaire bâtit sa frise (tout, comme ses ancêtres) ; invité ou consultation : vivants et confidentielles ôtés par le serveur
                     rows = (pp.people || []).map(p => lifeRow(p, [i18n('La personne de départ'), i18n('Enfants'), i18n('Petits-enfants'), i18n('Arrière-petits-enfants')][gen[p.id]] || i18n('Descendants'))).filter(Boolean); roles = [i18n('La personne de départ'), i18n('Enfants'), i18n('Petits-enfants')].map((role, i) => ({role, color: GEN_COLORS[i]})); title = i18n('Sa descendance'); }
-                else { const r = await sibs(w === 'kids' ? 'children' : 'siblings'); rows = r.people.map(p => lifeRow(p, p.sex === 'h' ? i18n('Homme') : p.sex === 'f' ? i18n('Femme') : i18n('Vie'))).filter(Boolean); roles = [{role: i18n('Homme'), color: '#4e79a7'}, {role: i18n('Femme'), color: '#e15759'}]; title = r.title || ''; }
-                need(rows.length, i18n('Aucune date de naissance pour ces personnes.'));
+                else { const r = await sibs(w === 'kids' ? 'children' : 'siblings'); seen = r.people; rows = r.people.map(p => lifeRow(p, p.sex === 'h' ? i18n('Homme') : p.sex === 'f' ? i18n('Femme') : i18n('Vie'))).filter(Boolean); roles = [{role: i18n('Homme'), color: '#4e79a7'}, {role: i18n('Femme'), color: '#e15759'}]; title = r.title || ''; }
+                need(rows.length, why(seen, 'Aucune date de naissance pour ces personnes.'));
                 spec.rows = rows; spec.roles = roles; spec.events = spec.events?.filter(e => e.date) || []; spec.o = {...(spec.o || {}), title, order: 'start'}; return spec; }},
         chrono: {sources: [['story', 'La vie de la personne de départ, étape par étape'], ['anc:3', 'Naissances et décès de mes ancêtres (3 générations)'], ['anc:4', 'Naissances et décès de mes ancêtres (4 générations)'],
             ['sib', 'Naissances, mariages et décès de sa fratrie'], ['kids', 'La naissance de ses enfants']],
-            fill: async (spec, key) => { const [w, n] = key.split(':'); let rows = [], title = '';
-                if (w === 'story') { need(startId(), i18n('Choisis d’abord une personne de départ.')); const r = await api('diagram_cartes2', {what: 'story', person: startId()});
+            fill: async (spec, key) => { const [w, n] = key.split(':'); let rows = [], title = '', seen = [];
+                if (w === 'story') { need(startId(), i18n('Choisis d’abord une personne de départ.')); const r = await api('diagram_cartes2', {what: 'story', person: startId()}); seen = [r];
                     rows = (r.steps || []).filter(s => s.date || s.year).map(s => ({date: s.date || String(s.year), label: s.with ? (s.place ? i18n('{what} avec {who} à {place}', {what: s.kind, who: s.with, place: s.place}) : i18n('{what} avec {who}', {what: s.kind, who: s.with})) : s.place ? i18n('{what} à {place}', {what: s.kind, place: s.place}) : s.kind})); title = r.name ? i18n('La vie de {name}', {name: r.name}) : ''; }
-                else if (w === 'anc') { const r = await fan(Number(n)); r.rows.filter(x => x.sosa < 2 ** Number(n)).forEach(p => { if (p.birth) rows.push({date: dateTxt(p.birth), label: i18n('Naissance de {name}', {name: p.name})}); if (p.death) rows.push({date: dateTxt(p.death), label: i18n('Décès de {name}', {name: p.name})}); }); title = i18n('Mes ancêtres : naissances et décès'); }
-                else { const r = await sibs(w === 'kids' ? 'children' : 'siblings'); r.people.forEach(p => { if (p.birth) rows.push({date: dateTxt(p.birth), label: i18n('Naissance de {name}', {name: p.name})});
+                else if (w === 'anc') { const r = await fan(Number(n)); seen = r.rows; r.rows.filter(x => x.sosa < 2 ** Number(n)).forEach(p => { if (p.birth) rows.push({date: dateTxt(p.birth), label: i18n('Naissance de {name}', {name: p.name})}); if (p.death) rows.push({date: dateTxt(p.death), label: i18n('Décès de {name}', {name: p.name})}); }); title = i18n('Mes ancêtres : naissances et décès'); }
+                else { const r = await sibs(w === 'kids' ? 'children' : 'siblings'); seen = r.people; r.people.forEach(p => { if (p.birth) rows.push({date: dateTxt(p.birth), label: i18n('Naissance de {name}', {name: p.name})});
                     if (w === 'sib') { String(p.marriages || '').split(', ').filter(Boolean).slice(0, 2).forEach(m => rows.push({date: dateTxt(m), label: i18n('Mariage de {name}', {name: p.name})})); if (p.death) rows.push({date: dateTxt(p.death), label: i18n('Décès de {name}', {name: p.name})}); } }); title = r.title || ''; }
-                need(rows.length, i18n('Aucune date pour ce choix.'));
+                need(rows.length, why(seen, 'Aucune date pour ce choix.'));
                 rows.sort((a, b) => (yearOf(a.date) ?? 9999) - (yearOf(b.date) ?? 9999)); spec.rows = rows.slice(0, 80); spec.o = {...(spec.o || {}), title}; return spec; }},
         scatter: {sources: [['birth_death', 'Année de naissance et âge au décès (une personne = un point)'], ['marr_death', 'Âge au mariage et âge au décès'], ['couples', 'Âge de l’époux et âge de l’épouse au mariage']],
             fill: async (spec, key) => { let rows = [], xl = '', yl = '', title = '';
@@ -372,7 +378,7 @@
             fill: async (spec, key) => { const [w, n] = key.split(':'); const used = new Map(), uniq = nm => { let k = nm, i = 2; while (used.has(k)) k = `${nm} (${i++})`; used.set(k, 1); return k; }; let rows = [];
                 if (w === 'anc') { const r = await fan(Number(n)), bySosa = new Map(); r.rows.filter(x => x.sosa < 2 ** Number(n)).sort((a, b) => a.sosa - b.sosa).forEach(p => { const nm = uniq(p.name); bySosa.set(p.sosa, nm);
                     rows.push({name: nm, parent: p.sosa > 1 ? bySosa.get(Math.floor(p.sosa / 2)) || '' : '', detail: [p.birth_year, p.death_year].some(Boolean) ? `${p.birth_year || '?'} – ${p.death_year || ''}` : '', color: p.gender === 'female' ? '#e15759' : p.gender === 'male' ? '#4e79a7' : ''}); }); }
-                else { const r = await api('diagram_genea', {what: 'desc', root: startId(), gens: Number(n) || 2}); need((r.nodes || []).length > 1, i18n('Pas de descendance connue.')); const byId = new Map();
+                else { const r = await api('diagram_genea', {what: 'desc', root: startId(), gens: Number(n) || 2}); need((r.nodes || []).length > 1, why(r.nodes, 'Pas de descendance connue.')); const byId = new Map();
                     r.nodes.slice(0, 120).forEach(x => { const nm = uniq(x.name); byId.set(x.id, nm); rows.push({name: nm, parent: x.parent ? byId.get(x.parent) || '' : '', detail: x.year ? `° ${x.year}` : '', color: x.gender === 'female' ? '#e15759' : x.gender === 'male' ? '#4e79a7' : ''}); }); }
                 need(rows.length, i18n('Rien à dessiner pour ce choix.'));
                 spec.rows = rows; spec.o = {...(spec.o || {}), title: w === 'anc' ? i18n('Mes ancêtres ({n} générations)', {n: String(n)}) : i18n('Sa descendance'), oneColor: false}; return spec; }},

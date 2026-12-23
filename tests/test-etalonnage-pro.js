@@ -242,8 +242,8 @@ const read = f => fs.readFileSync(path.join(appRoot, f), 'utf8');
             await p.evaluate(() => { const r = document.querySelector('[data-etp-sec="nodes"] [data-etp-k="n.exp"]'); r.value = '-2'; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); });
             await p.waitForTimeout(200); const b = await px(0.25, 0.5); assert.ok(b[0] < a[0] - 60, `plus sombre ${a} → ${b}`);
             await p.click('[data-etp-do="add"]'); await until(m => eval(m).P.v1[0].grade.nodes.length === 2, mt);
-            await p.waitForSelector('.etp-nodes li:nth-child(2) [data-etp-do^="up:"]', { state: 'visible' }); await p.waitForTimeout(400);
-            await p.click('.etp-nodes li:nth-child(2) [data-etp-do^="up:"]'); await p.waitForTimeout(150);
+            await p.waitForSelector('.etp-nodes li:nth-child(2) [data-etp-do^="up:"]', { state: 'attached' }); await p.waitForTimeout(400);
+            await p.$eval('.etp-nodes li:nth-child(2) [data-etp-do^="up:"]', b => b.click()); await p.waitForTimeout(150); // à la souris, ⠿ remplace ↑ ↓ (gardées pour le doigt et le clavier)
             assert.equal(await p.evaluate(m => eval(m).P.v1[0].grade.nodes[1].exp, mt), -2, 'ordre changé');
             await p.uncheck('.etp-nodes li:nth-child(2) [data-etp-k^="non."]'); await p.waitForTimeout(200); const c = await px(0.25, 0.5); assert.ok(Math.abs(c[0] - a[0]) < 25, `éteinte ${a} / ${c}`);
             await set(X => { delete X.P.v1[0].grade; });

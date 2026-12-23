@@ -105,13 +105,13 @@ Une ville qui n’est pas dans la liste ¦ Một thành phố không có trong d
 Aucune ville ne correspond. ¦ Không có thành phố nào phù hợp. ¦ Tidak ada kota yang cocok.
 Donne un nom à la ville. ¦ Hãy đặt tên cho thành phố. ¦ Beri nama kota.
 Elle y est déjà. ¦ Đã có rồi. ¦ Sudah ada.
-« {n} » ajoutée. ¦ Đã thêm « {n} ». ¦ « {n} » ditambahkan.
+« {n} » ajoutée. ¦ Đã thêm “{n}”. ¦ “{n}” ditambahkan.
 Carte des fuseaux ¦ Bản đồ múi giờ ¦ Peta zona waktu
 Aucune ville pour l’instant ¦ Chưa có thành phố nào ¦ Belum ada kota
-« ＋ Ajouter une ville » : plus de 200 villes, ou n’importe quel fuseau horaire. ¦ « ＋ Thêm một thành phố »: hơn 200 thành phố, hoặc bất kỳ múi giờ nào. ¦ « ＋ Tambah kota »: lebih dari 200 kota, atau zona waktu apa pun.
+« ＋ Ajouter une ville » : plus de 200 villes, ou n’importe quel fuseau horaire. ¦ “＋ Thêm một thành phố”: hơn 200 thành phố, hoặc bất kỳ múi giờ nào. ¦ “＋ Tambah kota”: lebih dari 200 kota, atau zona waktu apa pun.
 Ici ({z}) : il est {h}. ¦ Ở đây ({z}): bây giờ là {h}. ¦ Di sini ({z}): sekarang pukul {h}.
 Style des horloges ¦ Kiểu đồng hồ ¦ Gaya jam
-« {n} » retirée ¦ Đã gỡ « {n} » ¦ « {n} » dihapus
+« {n} » retirée ¦ Đã gỡ “{n}” ¦ “{n}” dihapus
 Aiguilles et chiffres ¦ Kim và số ¦ Jarum dan angka
 Forme du cadran ¦ Hình mặt đồng hồ ¦ Bentuk muka jam
 Sur le cadran ¦ Trên mặt đồng hồ ¦ Di muka jam
@@ -149,7 +149,7 @@ Sur la carte des migrations ¦ Trên bản đồ di cư ¦ Di peta migrasi
 Modifier ce mouvement ¦ Sửa cuộc di chuyển này ¦ Ubah perpindahan ini
 Supprimer ce mouvement ¦ Xóa cuộc di chuyển này ¦ Hapus perpindahan ini
 🌍 Ta famille dans les grands mouvements ¦ 🌍 Gia đình bạn trong các cuộc di cư lớn ¦ 🌍 Keluargamu dalam perpindahan besar
-L’app croise les déplacements de chaque personne (naissance, mariage, résidence, décès…) avec les grandes migrations de l’histoire : même départ, même arrivée, même époque. « Sûr » ou « possible », jamais imposé : c’est toi qui confirmes. ¦ Ứng dụng đối chiếu nơi ở của từng người (sinh, kết hôn, cư trú, mất…) với các cuộc di cư lớn trong lịch sử: cùng nơi đi, cùng nơi đến, cùng thời kỳ. « Chắc chắn » hay « có thể », không bao giờ áp đặt: chính bạn xác nhận. ¦ Aplikasi mencocokkan perpindahan tiap orang (lahir, menikah, tempat tinggal, meninggal…) dengan migrasi besar dalam sejarah: asal sama, tujuan sama, zaman sama. « Pasti » atau « mungkin », tidak pernah dipaksakan: kamu yang mengonfirmasi.
+L’app croise les déplacements de chaque personne (naissance, mariage, résidence, décès…) avec les grandes migrations de l’histoire : même départ, même arrivée, même époque. « Sûr » ou « possible », jamais imposé : c’est toi qui confirmes. ¦ Ứng dụng đối chiếu nơi ở của từng người (sinh, kết hôn, cư trú, mất…) với các cuộc di cư lớn trong lịch sử: cùng nơi đi, cùng nơi đến, cùng thời kỳ. “Chắc chắn” hay “có thể”, không bao giờ áp đặt: chính bạn xác nhận. ¦ Aplikasi mencocokkan perpindahan tiap orang (lahir, menikah, tempat tinggal, meninggal…) dengan migrasi besar dalam sejarah: asal sama, tujuan sama, zaman sama. “Pasti” atau “mungkin”, tidak pernah dipaksakan: kamu yang mengonfirmasi.
 ＋ Ajouter un mouvement ¦ ＋ Thêm một cuộc di chuyển ¦ ＋ Tambah perpindahan
 {n} mouvements où l’on retrouve ta famille ({p}), sur {t}. ¦ {n} cuộc di chuyển có gia đình bạn ({p}), trên tổng {t}. ¦ {n} perpindahan yang melibatkan keluargamu ({p}), dari {t}.
 Aucun déplacement de ta famille ne correspond pour l’instant à un grand mouvement ({t} dans la liste). ¦ Hiện chưa có lần di chuyển nào của gia đình bạn khớp với một cuộc di cư lớn ({t} trong danh sách). ¦ Belum ada perpindahan keluargamu yang cocok dengan perpindahan besar ({t} di daftar).
@@ -169,9 +169,9 @@ Année de fin ¦ Năm kết thúc ¦ Tahun selesai
 (numéros de départements, villes ou pays, séparés par des virgules) ¦ (số tỉnh, thành phố hoặc quốc gia, cách nhau bằng dấu phẩy) ¦ (nomor departemen, kota, atau negara, dipisahkan koma)
 Vers où ¦ Đến đâu ¦ Ke mana
 Mouvement ajouté ¦ Đã thêm cuộc di chuyển ¦ Perpindahan ditambahkan
-Mouvement « {t} » supprimé ¦ Đã xóa cuộc di chuyển « {t} » ¦ Perpindahan « {t} » dihapus
+Mouvement « {t} » supprimé ¦ Đã xóa cuộc di chuyển “{t}” ¦ Perpindahan “{t}” dihapus
 Retiré de ce mouvement ¦ Đã gỡ khỏi cuộc di chuyển này ¦ Dikeluarkan dari perpindahan ini
-« {t} » ajoutée au montage. ¦ Đã thêm « {t} » vào bản dựng. ¦ « {t} » ditambahkan ke montase.
+« {t} » ajoutée au montage. ¦ Đã thêm “{t}” vào bản dựng. ¦ “{t}” ditambahkan ke montase.
 📤 Envoyer vers le Montage vidéo ou le Studio d’animation… ¦ 📤 Gửi đến Dựng video hoặc Xưởng hoạt hình… ¦ 📤 Kirim ke Montase video atau Studio animasi…
 Image retouchée ¦ Ảnh đã chỉnh sửa ¦ Gambar yang diedit
 Sommes et mesures anciennes soulignées : en euros d’aujourd’hui et en mètres au survol (conseillé) ¦ Số tiền và đơn vị đo cũ được gạch chân: rê chuột để xem bằng euro ngày nay và mét (nên dùng) ¦ Jumlah uang dan ukuran lama digarisbawahi: arahkan kursor untuk melihat dalam euro masa kini dan meter (disarankan)
@@ -180,7 +180,7 @@ Ordre de grandeur : indice des prix de l’INSEE après 1901, prix des denrées 
 ≈ € d’aujourd’hui ¦ ≈ € ngày nay ¦ ≈ € masa kini
 {x} d’aujourd’hui ¦ {x} ngày nay ¦ {x} masa kini
 Décès mois par mois ¦ Số người mất theo từng tháng ¦ Kematian per bulan
-lu dans l’acte « {t} » ¦ đọc trong văn bản « {t} » ¦ dibaca di akta « {t} »
+lu dans l’acte « {t} » ¦ đọc trong văn bản “{t}” ¦ dibaca di akta “{t}”
 lu dans la note du décès ¦ đọc trong ghi chú về cái chết ¦ dibaca di catatan kematian
 noté sur le décès ¦ ghi trên mục mất ¦ dicatat pada kematian
 Noter comme cause du décès ¦ Ghi là nguyên nhân cái chết ¦ Catat sebagai penyebab kematian

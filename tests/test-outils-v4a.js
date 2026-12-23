@@ -108,11 +108,13 @@ function wav(sr = 8000, sec = 2) {
         assert.deepEqual(p.rows.map(r => r.mode), ['zip', 'skip', 'zip']); assert.match(p.rows[1].notes.join(' '), /double de « a\.jpg »/);
         assert.deepEqual(B.plan(items, {out: 'zip', cards: [{type: 'dupes', p: {action: 'flag'}}]}, {ham}).rows.map(r => r.mode), ['zip', 'zip', 'zip']);
     });
-    await t('55 🎧 sons : le rack (souffle, blancs, normaliser, fondus) ; un .ogg devient .wav', () => {
+    await t('55 🎧 sons : le rack (souffle, blancs, normaliser, fondus) ; un .ogg reste .ogg (Ogg Opus), un .m4a devient .wav et le dit', () => {
         const E = {FX: {denoise: 1, silences: 1, normalize: 1, fade: 1}, newFx: (type, params) => ({type, params})};
         assert.deepEqual(L4.soundRack({normalize: true, peak: -1, silences: true, silMin: 2, fade: 3, denoise: 40}, E).map(x => x.type), ['denoise', 'silences', 'normalize', 'fade']);
         const p = B.plan([{name: 'cassette.ogg', kind: 'audio'}], {out: 'zip', cards: [{type: 'sound'}]});
-        assert.ok(p.rows[0].ops.includes('sound')); assert.equal(p.rows[0].after.ext, 'wav');
+        assert.ok(p.rows[0].ops.includes('sound')); assert.equal(p.rows[0].after.ext, 'ogg'); // le moteur du son écrit l'Ogg Opus depuis « encodeOpus »
+        const p2 = B.plan([{name: 'cassette.m4a', kind: 'audio'}], {out: 'zip', cards: [{type: 'sound'}]});
+        assert.ok(p2.rows[0].ops.includes('sound')); assert.equal(p2.rows[0].after.ext, 'wav'); assert.match(p2.rows[0].notes.join(' '), /WAV à la place/);
     });
     await t('52 📐 redresser (≈ 2°) et niveaux ; 53 la reliure trouvée ; 56 la netteté creuse les bords', () => {
         const W = 400, H = 300, a = 2 * Math.PI / 180, g = new Uint8ClampedArray(W * H).fill(255);

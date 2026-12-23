@@ -98,14 +98,15 @@ const BASE_ZONES = ['cadre', 'composants', 'colonnes', 'premier', 'touches', 're
     await t('nord11/ : guillemets “…”, mêmes variables {x} et balises que le français, une seule forme de pluriel, rien de vide', () => {
         const bad = [];
         for (const f of fs.readdirSync(DIR).filter(x => x.endsWith('.tsv'))) {
-            fs.readFileSync(path.join(DIR, f), 'utf8').split('\n').slice(1).forEach((l, i) => {
+            const lines = fs.readFileSync(path.join(DIR, f), 'utf8').split('\n'), cols = lines[0].split(' ¦ ').slice(1).map(x => x.trim()); // les langues de ce fichier (son en-tête)
+            lines.slice(1).forEach((l, i) => {
                 if (!l.trim() || l.startsWith('#')) return;
-                const [k, vi = '', id = '', ...rest] = l.split(' ¦ ');
+                const [k, ...vals] = l.split(' ¦ '), id = vals[cols.indexOf('id')] || ''; const rest = vals.slice(cols.length);
                 if (rest.length) bad.push(`${f}:${i + 2} colonnes en trop`);
                 const vars = s => (s.match(/\{[a-z_]+\}/gi) || []).sort().join(' ');
                 const tags = s => (s.match(/<\/?[a-z]+>/gi) || []).sort().join(' ');
                 const plural = k.startsWith('=');
-                for (const [c, v] of [['vi', vi], ['id', id]]) {
+                for (const [c, v] of cols.map((c, j) => [c, vals[j] || ''])) {
                     if (!v.trim()) { bad.push(`${f}:${i + 2} [${c}] vide`); continue; }
                     if (!plural && vars(k) !== vars(v)) bad.push(`${f}:${i + 2} [${c}] variables : ${v}`);
                     if (tags(k) !== tags(v)) bad.push(`${f}:${i + 2} [${c}] balises : ${v}`);

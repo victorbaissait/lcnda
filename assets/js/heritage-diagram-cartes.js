@@ -1982,7 +1982,7 @@
     const STAR_COLORS = {in: '#4e79a7', out: '#f28e2b', emig: '#e15759'};
     async function fillStar(spec, q, hub, links) {
         const extra = Object.fromEntries(Object.entries(q).filter(([k]) => k.startsWith('dg_') || k === 'rules' || k === 'match'));
-        const r = await A().api('diagram_lot_c', {...extra, what: 'star', place: Number(hub.id), links: links.join(',')}), byId = new Map((r.places || []).map(p => [p.id, p]));
+        const r = await A().api('diagram_lot_c', {...extra, what: 'star', place: Number(hub.id), links: links.join(','), ...(window.LCNDA_EXT?.diagramLiving?.() || {})}), byId = new Map((r.places || []).map(p => [p.id, p]));
         const names = new Map(); (r.places || []).forEach(p => { const f = fold(p.name); names.set(f, (names.get(f) || 0) + 1); });
         const label = p => String(names.get(fold(p.name)) > 1 && (p.county || p.country) ? `${p.name} (${p.county || p.country})` : p.name).slice(0, 80);
         const places = {}; let lost = 0;
@@ -1997,7 +1997,7 @@
     async function fillParishes(spec, q) {
         const count = ['births', 'baptisms', 'deaths', 'burials', 'marriages', 'all', 'sourced'].includes(q.what) ? q.what : q.what === 'people' || q.what === 'surnames' ? 'people' : 'events';
         const extra = Object.fromEntries(Object.entries(q).filter(([k]) => k !== 'what' && k !== 'type'));
-        const r = await A().api('diagram_lot_c', {...extra, what: 'parishes', count}), sites = Array.isArray(r?.sites) ? r.sites : [];
+        const r = await A().api('diagram_lot_c', {...extra, what: 'parishes', count, ...(window.LCNDA_EXT?.diagramLiving?.() || {})}), sites = Array.isArray(r?.sites) ? r.sites : [];
         const n = new Map(); sites.forEach(x => { const f = fold(x.name); n.set(f, (n.get(f) || 0) + 1); });
         const places = {}, rows = sites.map(x => { const label = String(n.get(fold(x.name)) > 1 && x.county ? `${x.name} (${x.county})` : x.name).slice(0, 80);
             places[fold(label)] = {lat: Number(x.lat), lon: Number(x.lon), n: label, k: 'par'};

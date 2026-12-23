@@ -488,10 +488,10 @@
  "« Mme Caroline Testout » × inconnu": "”Mme Caroline Testout” × okänd",
  "« moi » = la personne de départ : {name}": "”jag” = startpersonen: {name}",
  "« n » et « ri » se ressemblent": "”n” och ”ri” liknar varandra",
- "« né », « décédé »": "« né », « décédé » (maskulint)",
+ "« né », « décédé »": "”né”, ”décédé” (maskulint)",
  "« né le 7 mai 1925 à Tulle (Corrèze) »": "”född 7 maj 1925 i Tulle (Corrèze)”",
- "« né·e », « décédé·e »": "« né·e », « décédé·e » (mittpunkt)",
- "« né(e) », « décédé(e) », partout": "« né(e) », « décédé(e) », överallt",
+ "« né·e », « décédé·e »": "”né·e”, ”décédé·e” (mittpunkt)",
+ "« né(e) », « décédé(e) », partout": "”né(e)”, ”décédé(e)”, överallt",
  "« Nouveau » : sections en bandes, ⠿ et 👁.": "”Ny”: avsnitt som band, ⠿ och 👁.",
  "« o » ouvert ressemble à « u »": "ett öppet ”o” liknar ”u”",
  "« Où chercher ? » donne pour {name} les sites et les séries d’archives les plus utiles, et pourquoi.": "”Var ska jag leta?” visar för {name} de mest användbara webbplatserna och arkivserierna, och varför.",
@@ -1753,7 +1753,8 @@
  "{n} pièce(s) reçue(s)": "{n} handling(ar) mottagna",
  "{n} pièces": {
   "one": "{n} rum",
-  "other": "{n} rum"
+  "other": "{n} rum",
+  "word": "{n} bitar"
  },
  "{n} PIÈCES ({c} × {r})": "{n} BITAR ({c} × {r})",
  "{n} pièces au plus : je compte {n}.": "Högst {n} bitar: jag räknar med {n}.",
@@ -9667,7 +9668,10 @@
  "Année (ta naissance)": "År (din födelse)",
  "Année {y}": "År {y}",
  "année à préciser": "år att precisera",
- "année à voir": "år att titta på",
+ "année à voir": {
+  "one": "år att titta på",
+  "other": "år att titta på"
+ },
  "Année après année, chacun se déplace sur la carte, de sa naissance à sa mort ; le film s’enregistre en vidéo.": "År efter år förflyttar sig var och en på kartan, från födelse till död; filmen sparas som video.",
  "Année au 1er janvier depuis 1567": "Året från 1 januari sedan 1567",
  "Année de": "År från",
@@ -13238,7 +13242,10 @@
  "calc|Dérivée": "Derivata",
  "calc|Étendue": "Variationsbredd",
  "calc|Moyenne": "Medelvärde",
- "calcul": "beräkning",
+ "calcul": {
+  "one": "beräkning",
+  "other": "beräkningar"
+ },
  "Calcul": "Beräkning",
  "Calcul à faire": "Beräkning att göra",
  "Calcul arrêté : arbre trop grand.": "Beräkningen avbröts: trädet är för stort.",
@@ -16993,7 +17000,7 @@
  "Comme les blocs (réglage A1)": "Som blocken (inställning A1)",
  "Comme les colonnes": "Som kolumnerna",
  "Comme les réglages communs": "Som de gemensamma inställningarna",
- "comme on dit « la personne » : « née », « décédée »": "som i « la personne » (feminint): « née », « décédée »",
+ "comme on dit « la personne » : « née », « décédée »": "som i ”la personne” (feminint): ”née”, ”décédée”",
  "Comme pour l’artiste : ⠿ ou ↑ ↓ pour ranger, 👁 pour cacher, la largeur (toute la ligne, ½, ⅓, ¼, ⅔, ¾) et la couleur du liseré.": "Som för konstnären: ⠿ eller ↑ ↓ för att ordna, 👁 för att dölja, bredden (hela raden, ½, ⅓, ¼, ⅔, ¾) och kantlinjens färg.",
  "Comme pour la reconnaissance individuelle, le texte détecté est toujours <strong>ajouté à la fin</strong> de la transcription existante de chaque document, jamais en remplacement, puis enregistré automatiquement. Uniquement disponible pour les images (pas pour les PDF).": "Precis som vid enskild igenkänning <strong>läggs</strong> den upptäckta texten alltid <strong>till i slutet</strong> av varje dokuments befintliga transkription, aldrig som ersättning, och sparas sedan automatiskt. Endast tillgängligt för bilder (inte för PDF).",
  "Comme quoi ?": "Som vad?",
@@ -18414,7 +18421,8 @@
  "Créateurs": "Skapare",
  "création": {
   "one": "skapande",
-  "other": "skapanden"
+  "other": "skapanden",
+  "word": "egen"
  },
  "Création": "Urpremiär",
  "Création de l’image…": "Skapar bilden…",
@@ -19965,7 +19973,8 @@
  "Dépouillée": "Registrerad",
  "dépouillement": {
   "one": "genomgång",
-  "other": "genomgångar"
+  "other": "genomgångar",
+  "word": "registrering"
  },
  "Dépouillement": "Register",
  "DÉPOUILLEMENT": "REGISTRERING",
@@ -23775,7 +23784,10 @@
  "Fabrique le fichier vidéo (MP4 ou WebM, plusieurs formats d’image) et le range dans les médias : nouvelle version, copie ou nouvelle vidéo": "Skapar videofilen (MP4 eller WebM, flera bildformat) och sparar den bland medierna: ny version, kopia eller ny video",
  "Fabrique une date.": "Skapar ett datum.",
  "fabriqué, vendu": "tillverkad, såld",
- "fabriquée": "tillverkad",
+ "fabriquée": {
+  "one": "tillverkad",
+  "other": "tillverkade"
+ },
  "Fabriquée par": "Tillverkad av",
  "fabriquée sous forme de": "tillverkad i form av",
  "Fabriquer": "Skapa",
@@ -24785,7 +24797,8 @@
  "foire, atelier, dépôt d’archives": "marknad, verkstad, arkiv",
  "fois": {
   "one": "gång",
-  "other": "gånger"
+  "other": "gånger",
+  "word": "gånger"
  },
  "Fois l’habitude": "Gånger det vanliga",
  "Folio (numéro de page)": "Folio (sidnummer)",
@@ -29991,7 +30004,11 @@
  "Intitulé obligatoire.": "Rubrik krävs.",
  "Introduction": "Inledning",
  "Introduction ou aides à la navigation d’une page ou d’une section": "Inledning eller navigeringshjälp för en sida eller ett avsnitt",
- "introuvable": "går inte att hitta",
+ "introuvable": {
+  "one": "hittades inte",
+  "other": "hittades inte",
+  "word": "går inte att hitta"
+ },
  "Introuvable": "Går inte att hitta",
  "Introuvable : la liste a changé, elle se recharge.": "Hittades inte: listan har ändrats, den laddas om.",
  "Introuvable depuis plus d’un an": "Inte hittad på över ett år",
@@ -30214,9 +30231,9 @@
  "Je me suis marié·e en {y}.": "Jag gifte mig {y}.",
  "Je n’ai pas bien entendu. Réessaie, ou utilise le clavier.": "Jag hörde inte riktigt. Försök igen, eller använd tangentbordet.",
  "Je n’ai pas compris de quoi tu parles : essaie avec « naissances », « décès », « âge au décès », « prénoms », « métiers », « d’où viennent », « migrations », « mois », « mariages entre familles »…": "Jag förstod inte vad du menar: prova med ”födslar”, ”dödsfall”, ”ålder vid död”, ”förnamn”, ”yrken”, ”var de kommer ifrån”, ”flyttningar”, ”månad”, ”giftermål mellan släkter”…",
- "Je n’ai pas compris la date ou l’âge de la question, alors je ne liste pas tout. Exemples : « Qui est né le 7 mai 1950 ? », « nés en 1924 », « nés en l’an II », « nés un 15 brumaire », « morts à 70 ans », « morts avant leur naissance ».": "Jag förstod inte datumet eller åldern i frågan, så jag listar inte allt. Exempel (på franska): « Qui est né le 7 mai 1950 ? », « nés en 1924 », « nés en l’an II », « nés un 15 brumaire », « morts à 70 ans », « morts avant leur naissance ».",
+ "Je n’ai pas compris la date ou l’âge de la question, alors je ne liste pas tout. Exemples : « Qui est né le 7 mai 1950 ? », « nés en 1924 », « nés en l’an II », « nés un 15 brumaire », « morts à 70 ans », « morts avant leur naissance ».": "Jag förstod inte datumet eller åldern i frågan, så jag listar inte allt. Exempel (på franska): ”Qui est né le 7 mai 1950 ?”, ”nés en 1924”, ”nés en l’an II”, ”nés un 15 brumaire”, ”morts à 70 ans”, ”morts avant leur naissance”.",
  "Je n’ai pas compris la question. Exemples : « {a} », « {b} », « {c} ».": "Jag förstod inte frågan. Exempel: ”{a}”, ”{b}”, ”{c}”.",
- "Je n’ai pas compris la question. Exemples : « Quels ancêtres étaient boulangers à Lille avant 1850 ? », « Qui est né le même jour que moi ? », « les Dupont mariés dans le Nord au XVIIIe siècle ».": "Jag förstod inte frågan. Exempel (på franska): « Quels ancêtres étaient boulangers à Lille avant 1850 ? », « Qui est né le même jour que moi ? », « les Dupont mariés dans le Nord au XVIIIe siècle ».",
+ "Je n’ai pas compris la question. Exemples : « Quels ancêtres étaient boulangers à Lille avant 1850 ? », « Qui est né le même jour que moi ? », « les Dupont mariés dans le Nord au XVIIIe siècle ».": "Jag förstod inte frågan. Exempel (på franska): ”Quels ancêtres étaient boulangers à Lille avant 1850 ?”, ”Qui est né le même jour que moi ?”, ”les Dupont mariés dans le Nord au XVIIIe siècle”.",
  "Je n’ai pas tenu compte de : « {x} ».": "Jag tog inte hänsyn till: ”{x}”.",
  "Je n’ai pas trouvé l’acte dans le registre": "Jag hittade inte handlingen i registret",
  "Je n’en peux plus.": "Jag orkar inte mer.",
@@ -37024,7 +37041,10 @@
  "Menus, colonne et listes": "Menyer, kolumn och listor",
  "Mer": "Hav",
  "Mer en couleur": "Havet i färg",
- "mère": "mor",
+ "mère": {
+  "one": "mor",
+  "other": "mödrar"
+ },
  "Mère": "Mor",
  "Mère : {nm}": "Mor: {nm}",
  "Mère (dans la base)": "Mor (i databasen)",
@@ -41573,7 +41593,8 @@
  "Partenaires, coéquipiers": "Partner, lagkamrater",
  "parti": {
   "one": "person borta",
-  "other": "personer borta"
+  "other": "personer borta",
+  "word": "borta"
  },
  "Parti avec": "Reste med",
  "parti de {nm}": "avreste från {nm}",
@@ -41663,7 +41684,11 @@
   "other": "utgåvor"
  },
  "Parution le / prévue le": "Publicerad den / planerad den",
- "pas": "inte",
+ "pas": {
+  "one": "steg",
+  "other": "steg",
+  "word": "inte"
+ },
  "Pas": "Steg",
  "pas :": "inte:",
  "Pas (écart entre les empreintes)": "Avstånd (mellan avtrycken)",
@@ -42860,7 +42885,8 @@
  "Photo de la {page}": "Foto av {page}",
  "photo de la base": {
   "one": "foto från databasen",
-  "other": "foton från databasen"
+  "other": "foton från databasen",
+  "word": "foto ur databasen"
  },
  "Photo de la base": "Foto från databasen",
  "Photo de la personne": "Personens foto",
@@ -43295,7 +43321,11 @@
  "Plage {range}. La première ligne de chaque groupe reste.": "Område {range}. Den första raden i varje grupp blir kvar.",
  "Plage illisible : écris par exemple A1:C12.": "Oläsligt område: skriv till exempel A1:C12.",
  "Plaie nettoyée, bandage": "Såret rengjort, förband",
- "plan": "disposition",
+ "plan": {
+  "one": "ritning",
+  "other": "ritningar",
+  "word": "disposition"
+ },
  "plan « {name} »": "ritningen ”{name}”",
  "Plan 2D": "2D-plan",
  "plan à moi": {
@@ -45039,7 +45069,7 @@
  "Québec (Nouvelle-France)": "Québec (Nya Frankrike)",
  "Québec et Acadie": "Québec och Akadien",
  "Queen Anne": "Queen Anne",
- "Quel « {n} » ?": "Vilket « {n} »?",
+ "Quel « {n} » ?": "Vilket ”{n}”?",
  "Quel a été ton premier travail, et combien gagnais-tu ?": "Vilket var ditt första jobb, och hur mycket tjänade du?",
  "Quel âge aurait Jean Dupont aujourd’hui ?": "Hur gammal skulle Jean Dupont vara i dag?",
  "Quel âge avait Jean Dupont à son mariage ?": "Hur gammal var Jean Dupont när han gifte sig?",
@@ -47656,7 +47686,7 @@
  "rien ne bouge jamais": "inget rör sig någonsin",
  "rien ne change": "inget ändras",
  "Rien ne change": "Inget ändras",
- "rien ne change : « né(e) », sauf « Vivante », « Décédée » sur la fiche": "inget ändras: « né(e) », utom « Vivante », « Décédée » på posten",
+ "rien ne change : « né(e) », sauf « Vivante », « Décédée » sur la fiche": "inget ändras: ”né(e)”, utom ”Vivante”, ”Décédée” på posten",
  "rien ne change dans la base": "inget ändras i databasen",
  "Rien ne correspond": "Inget matchar",
  "Rien ne correspond : change les filtres.": "Inget matchar: ändra filtren.",
@@ -49163,7 +49193,10 @@
  "Sommeil": "Sömn",
  "Sommes et mesures anciennes soulignées : en euros d’aujourd’hui et en mètres au survol (conseillé)": "Gamla belopp och mått understrukna: i dagens euro och meter när du för musen över (rekommenderas)",
  "sommets, voies, cotations, cordées, premières": "toppar, leder, graderingar, replag, förstabestigningar",
- "son": "ljud",
+ "son": {
+  "one": "ljud",
+  "other": "ljud"
+ },
  "Son": "Ljud",
  "son : {s}": "ljud: {s}",
  "Son (nouveau projet)": "Ljud (nytt projekt)",
@@ -50082,7 +50115,7 @@
  "Sur les aires (un ancêtre parti au loin reste hors de l’aire)": "På områdena (en ana som flyttade långt bort hamnar utanför)",
  "sur les calamités agricoles": "om jordbrukskatastrofer",
  "Sur les colonnes": "På kolumnerna",
- "Sur les fiches d’hommes et de femmes, les mots s’accordent tout seuls : « né le » ou « née le », « décédé » ou « décédée ». Choisis ici comment les écrire pour les autres fiches. Chaque choix est gardé tout de suite.": "På poster för män och kvinnor böjs orden av sig själva (på franska: « né le » eller « née le », « décédé » eller « décédée »). Välj här hur de ska skrivas på de andra posterna. Varje val sparas direkt.",
+ "Sur les fiches d’hommes et de femmes, les mots s’accordent tout seuls : « né le » ou « née le », « décédé » ou « décédée ». Choisis ici comment les écrire pour les autres fiches. Chaque choix est gardé tout de suite.": "På poster för män och kvinnor böjs orden av sig själva (på franska: ”né le” eller ”née le”, ”décédé” eller ”décédée”). Välj här hur de ska skrivas på de andra posterna. Varje val sparas direkt.",
  "Sur les parts": "På delarna",
  "Sur les routes": "På vägarna",
  "Sur les traces de : {list}": "I fotspåren av: {list}",
@@ -53690,7 +53723,7 @@
  "Une toile libre, comme un grand tableau de liège : on y pose des notes, des formes, des flèches, des dessins, des photos, des sons, des PDF, des fiches, des écrans de l’app… Chaque tableau peut être libre ou rangé dans une enquête, une battue ou un projet de l’Atelier.": "En fri duk, som en stor korktavla: där sätter du anteckningar, former, pilar, teckningar, foton, ljud, PDF:er, poster, appskärmar… Varje tavla kan vara fri eller ligga i en undersökning, en sökinsats eller ett projekt i Verkstaden.",
  "Une toile libre.": "En fri duk.",
  "Une toilette rapide de temps en temps : l’hygiène baisse moins vite (et un peu d’eau de pluie).": "En snabb tvätt då och då: hygienen sjunker långsammare (och lite regnvatten).",
- "une tournure neutre quand il y en a une (« Naissance le … », « Décès »), sinon « né(e) »": "en neutral formulering när det finns en (« Naissance le … », « Décès »), annars « né(e) »",
+ "une tournure neutre quand il y en a une (« Naissance le … », « Décès »), sinon « né(e) »": "en neutral formulering när det finns en (”Naissance le …”, ”Décès”), annars ”né(e)”",
  "Une transformation": "En ombyggnad",
  "Une troupe": "En trupp",
  "Une unité": "Ett förband",

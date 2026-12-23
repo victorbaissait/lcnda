@@ -541,7 +541,8 @@
         const pane = dlg.querySelector('.h-dg-pane'), prev = dlg.querySelector('[data-dg-preview]');
         /* 📈 dans l'onglet : enregistré tout seul (« ✓ Enregistré »), ↶ ↷ (un instantané du nom, des chiffres, des réglages et des liens) */
         let autoT = 0, snapT = 0, ver = 0, saving = null;
-        const snapOf = () => JSON.stringify({name: rec.name, spec: ext.course?.slim ? ext.course.slim(spec) : spec, links: rec.links}); // 🎢 une course tenue à jour : la recette suffit (cent données relues × 80 retours en arrière rempliraient la mémoire)
+        // les tableaux facultatifs (« Les années »…) naissent vides à l'affichage de « Données » : créés avant la photo, sinon ↷ croirait à un changement et se perdrait
+        const snapOf = () => { (kindOf().grids || []).forEach(g => { ensureFixed(g, spec); if (!Array.isArray(spec[g.key])) spec[g.key] = []; }); return JSON.stringify({name: rec.name, spec: ext.course?.slim ? ext.course.slim(spec) : spec, links: rec.links}); }; // 🎢 une course tenue à jour : la recette suffit (cent données relues × 80 retours en arrière rempliraient la mémoire)
         const hist = [snapOf()]; let hi = 0;
         const undoBtns = () => { const u = dlg.querySelector('[data-dg-undo]'), r = dlg.querySelector('[data-dg-redo]'); if (u) u.disabled = hi <= 0; if (r) r.disabled = hi >= hist.length - 1; };
         const snap = () => { clearTimeout(snapT); const j = snapOf(); if (j === hist[hi]) return; hist.splice(hi + 1); hist.push(j); if (hist.length > 80) hist.shift(); hi = hist.length - 1; undoBtns(); };

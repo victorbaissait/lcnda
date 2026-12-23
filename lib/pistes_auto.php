@@ -336,7 +336,7 @@ function pst_bo(PDO $pdo, array $f, string $kind): array
     $out = [];
     foreach ($m as $r) {
         $why = array_map(static fn($w) => pst_check('ok', (string) $w), $r['why']);
-        $title = ($kind === 'leonore' ? i18n_t('Légion d’honneur — ') : i18n_t('Mort pour la France — ')) . trim(mb_strtoupper($r['nom']) . ' ' . $r['prenoms']) . ($r['annee'] ? ' (' . $r['annee'] . ')' : '');
+        $title = ($kind === 'leonore' ? i18n_t('Légion d’honneur') : i18n_t('Mort pour la France')) . ' — ' . trim(mb_strtoupper($r['nom']) . ' ' . $r['prenoms']) . ($r['annee'] ? ' (' . $r['annee'] . ')' : '');
         $out[] = ['src' => $kind, 'key' => $r['key'], 'score' => min(98, 55 + 6 * (int) $r['score']), 'why' => $why, 'title' => $title, 'url' => $r['url'] !== '' ? $r['url'] : $r['home'],
             'data' => ['bo_id' => $r['id'], 'tag' => $kind === 'mpf' ? 'DEAT' : '', 'date' => $r['deces'], 'place' => $r['lieu_deces'], 'archive' => $r['source'] ?: ($kind === 'leonore' ? 'Archives nationales' : 'Mémoire des hommes'), 'licence' => $r['licence'], 'source_url' => $r['source_url'], 'cote' => $r['cote']]];
     }

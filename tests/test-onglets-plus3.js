@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* ＋ Ajouter un onglet : les 24 propositions de plus (docs/design/onglets-proposer.html) et « Ranger la fenêtre ».
- *  1. sans navigateur : 68 entrées, identifiants uniques, chaque liste visée existe (app-listes.js), chaque thème est valide,
+ *  1. sans navigateur : 70 entrées, identifiants uniques, chaque liste visée existe (app-listes.js), chaque thème est valide,
  *     le champ « rec » a 11 lettres Y/R/P/N, les préférences de rangement sont nettoyées ;
  *  2. le navigateur (Playwright) : sans clé et avec une base déjà utilisée → l'ancienne fenêtre et la question ; le choix est gardé ;
  *     un onglet masqué disparaît puis revient ; pendant une recherche tous les groupes s'ouvrent ; cocher 🗂 Sources l'ajoute au menu ;
@@ -21,17 +21,17 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
 
 (async () => {
     const C = TP.CATALOG;
-    await t('68 entrées, identifiants et clés uniques', () => {
-        assert.equal(C.length, 68);
-        assert.equal(new Set(C.map(c => c.k)).size, 68, 'clés uniques');
-        assert.equal(new Set(C.map(TP.idOf)).size, 68, 'identifiants fixes uniques (deux clics ne font jamais deux onglets)');
+    await t('70 entrées, identifiants et clés uniques', () => {
+        assert.equal(C.length, 70);
+        assert.equal(new Set(C.map(c => c.k)).size, 70, 'clés uniques');
+        assert.equal(new Set(C.map(TP.idOf)).size, 70, 'identifiants fixes uniques (deux clics ne font jamais deux onglets)');
         assert.equal(new Set(C.filter(c => c.target).map(c => c.target)).size, C.filter(c => c.target).length, 'une cible = une entrée');
     });
-    await t('chaque liste visée existe (app-listes.js ; 🎧 Mes podcasts : app-podcasts.js)', () => {
-        const listes = fs.readFileSync(path.join(root, 'assets/js/app-listes.js'), 'utf8'), pods = fs.readFileSync(path.join(root, 'assets/js/app-podcasts.js'), 'utf8');
+    await t('chaque liste visée existe (app-listes.js ; 🎧 Mes podcasts : app-podcasts.js ; 📒 Carnets de la vie : app-carnets-vie.js)', () => {
+        const listes = fs.readFileSync(path.join(root, 'assets/js/app-listes.js'), 'utf8'), pods = fs.readFileSync(path.join(root, 'assets/js/app-podcasts.js'), 'utf8'), carnets = fs.readFileSync(path.join(root, 'assets/js/app-carnets-vie.js'), 'utf8');
         C.filter(c => /^list:/.test(c.target || '')).forEach(c => {
             const k = c.target.slice(5);
-            if (k === 'podcasts') assert.match(pods, /const LIST = \['podcasts'/); else assert.ok(listes.includes(`'${k}'`), `${c.k} → ${k} absent de app-listes.js`);
+            if (k === 'podcasts') assert.match(pods, /const LIST = \['podcasts'/); else if (k === 'carnets_vie') assert.match(carnets, /const LIST = 'carnets_vie'/); else assert.ok(listes.includes(`'${k}'`), `${c.k} → ${k} absent de app-listes.js`);
         });
         const outils = fs.readFileSync(path.join(root, 'assets/js/heritage-shortcuts.js'), 'utf8');
         C.filter(c => /^tool:/.test(c.target || '')).forEach(c => assert.ok(outils.includes(`['${c.target.slice(5)}', `), `${c.k} : outil ${c.target} inconnu`));

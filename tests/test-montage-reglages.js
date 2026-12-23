@@ -124,7 +124,7 @@ const t = async (name, fn) => { try { await fn(); count++; console.log('✓', na
             const html = await p.$eval('dialog.h-avx-montage [data-mt-pane="item"]', el => el.innerHTML);
             for (const k of ['afx.comp', 'afx.reverb', 'afx.room', 'afx.pan']) assert.ok(html.includes(`data-mt-k="${k}"`), k);
             await p.$eval('dialog.h-avx-montage [data-mt-k="afx.reverb"]', el => { el.value = '0.3'; el.dispatchEvent(new Event('input', { bubbles: true })); });
-            await p.waitForFunction(m => eval(m).P.audio[0].afx?.reverb === 0.3, M, { timeout: 4000, polling: 100 });
+            await p.waitForFunction(m => document.querySelector("dialog.h-avx-montage[open]").__montage.P.audio[0].afx?.reverb === 0.3, M, { timeout: 4000, polling: 100 });
         });
         await t('2) ↺ Remettre comme au départ : couleurs d’un morceau, son du film (↶ Annuler)', async () => {
             await select('v1', 'va');
@@ -161,7 +161,7 @@ const t = async (name, fn) => { try { await fn(); count++; console.log('✓', na
             const px = () => p.evaluate(() => { const c = document.querySelector('dialog.h-avx-montage [data-mt-canvas]'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let s = 0; for (let i = 0; i < d.length; i += 16) s += d[i] + d[i + 1] + d[i + 2]; return s; });
             const before = await px();
             await p.$eval('dialog.h-avx-montage [data-mt-k="hasstroke"]', el => el.click());
-            await p.waitForFunction(m => eval(m).P.texts[0].stroke === '#000000', M);
+            await p.waitForFunction(m => document.querySelector("dialog.h-avx-montage[open]").__montage.P.texts[0].stroke === '#000000', M);
             await p.waitForSelector('dialog.h-avx-montage [data-mt-k="strokeW"]');
             await p.$eval('dialog.h-avx-montage [data-mt-k="strokeW"]', el => { el.value = '20'; el.dispatchEvent(new Event('input', { bubbles: true })); });
             await p.evaluate(m => eval(m).eng.redraw(), M); await p.waitForTimeout(100);

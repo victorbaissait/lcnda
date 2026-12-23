@@ -105,13 +105,13 @@ Une ville qui n’est pas dans la liste ¦ Grad koji nije na popisu ¦ Mesto, ki
 Aucune ville ne correspond. ¦ Nijedan grad ne odgovara. ¦ Nobeno mesto se ne ujema.
 Donne un nom à la ville. ¦ Daj gradu ime. ¦ Daj mestu ime.
 Elle y est déjà. ¦ Već je tu. ¦ Je že tu.
-« {n} » ajoutée. ¦ „{n}“ dodan. ¦ »{n}« dodano.
+« {n} » ajoutée. ¦ „{n}” dodan. ¦ »{n}« dodano.
 Carte des fuseaux ¦ Karta zona ¦ Zemljevid pasov
 Aucune ville pour l’instant ¦ Još nema gradova ¦ Še ni mest
 « ＋ Ajouter une ville » : plus de 200 villes, ou n’importe quel fuseau horaire. ¦ „＋ Dodaj grad“: više od 200 gradova ili bilo koja vremenska zona. ¦ »＋ Dodaj mesto«: več kot 200 mest ali kateri koli časovni pas.
 Ici ({z}) : il est {h}. ¦ Ovdje ({z}): sada je {h}. ¦ Tu ({z}): ura je {h}.
 Style des horloges ¦ Stil satova ¦ Slog ur
-« {n} » retirée ¦ „{n}“ uklonjen ¦ »{n}« odstranjeno
+« {n} » retirée ¦ „{n}” uklonjen ¦ »{n}« odstranjeno
 Aiguilles et chiffres ¦ Kazaljke i brojke ¦ Kazalci in številke
 Forme du cadran ¦ Oblik brojčanika ¦ Oblika številčnice
 Sur le cadran ¦ Na brojčaniku ¦ Na številčnici
@@ -169,9 +169,9 @@ Année de fin ¦ Završna godina ¦ Končno leto
 (numéros de départements, villes ou pays, séparés par des virgules) ¦ (brojevi departmana, gradovi ili zemlje, odvojeni zarezima) ¦ (številke departmajev, mesta ali države, ločene z vejicami)
 Vers où ¦ Kamo ¦ Kam
 Mouvement ajouté ¦ Selidba dodana ¦ Selitev dodana
-Mouvement « {t} » supprimé ¦ Selidba „{t}“ izbrisana ¦ Selitev »{t}« izbrisana
+Mouvement « {t} » supprimé ¦ Selidba „{t}” izbrisana ¦ Selitev »{t}« izbrisana
 Retiré de ce mouvement ¦ Uklonjeno iz ove selidbe ¦ Odstranjeno iz te selitve
-« {t} » ajoutée au montage. ¦ „{t}“ dodano u montažu. ¦ »{t}« dodano v montažo.
+« {t} » ajoutée au montage. ¦ „{t}” dodano u montažu. ¦ »{t}« dodano v montažo.
 📤 Envoyer vers le Montage vidéo ou le Studio d’animation… ¦ 📤 Pošalji u Montažu videa ili Studio za animaciju… ¦ 📤 Pošlji v Montažo videa ali Animacijski studio…
 Image retouchée ¦ Uređena slika ¦ Obdelana slika
 Sommes et mesures anciennes soulignées : en euros d’aujourd’hui et en mètres au survol (conseillé) ¦ Podcrtani stari iznosi i mjere: u današnjim eurima i metrima kad prijeđeš mišem (preporučeno) ¦ Podčrtani stari zneski in mere: v današnjih evrih in metrih ob premiku miške (priporočeno)
@@ -180,7 +180,7 @@ Ordre de grandeur : indice des prix de l’INSEE après 1901, prix des denrées 
 ≈ € d’aujourd’hui ¦ ≈ € današnje vrijednosti ¦ ≈ € današnje vrednosti
 {x} d’aujourd’hui ¦ {x} današnje vrijednosti ¦ {x} današnje vrednosti
 Décès mois par mois ¦ Smrti po mjesecima ¦ Smrti po mesecih
-lu dans l’acte « {t} » ¦ pročitano u zapisu „{t}“ ¦ prebrano v listini »{t}«
+lu dans l’acte « {t} » ¦ pročitano u zapisu „{t}” ¦ prebrano v listini »{t}«
 lu dans la note du décès ¦ pročitano u bilješci o smrti ¦ prebrano v opombi o smrti
 noté sur le décès ¦ zabilježeno uz smrt ¦ zapisano pri smrti
 Noter comme cause du décès ¦ Zabilježi kao uzrok smrti ¦ Zapiši kot vzrok smrti

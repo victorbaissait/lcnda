@@ -100,7 +100,7 @@ ses ascendants ¦ jo protėviai ¦ viņa senči ¦ tema esivanemad
 {what} de {nm} (créer la fiche ou relier une fiche) ¦ {nm}: {what} (sukurti kortelę arba susieti kortelę) ¦ {nm}: {what} (izveidot kartīti vai sasaistīt kartīti) ¦ {nm}: {what} (loo kaart või seo kaart)
 {x} se pose ici ¦ {x} atsidurs čia ¦ {x} novietosies šeit ¦ {x} paigutub siia
 © contributeurs OpenStreetMap ¦ © OpenStreetMap bendradarbiai ¦ © OpenStreetMap līdzautori ¦ © OpenStreetMapi kaastöölised
-« {x} » n’a pas encore de position sur la carte. ¦ „{x}“ dar neturi padėties žemėlapyje. ¦ “{x}” vēl nav atrašanās vietas kartē. ¦ „{x}“ pole veel kaardil asukohta.
+« {x} » n’a pas encore de position sur la carte. ¦ „{x}“ dar neturi padėties žemėlapyje. ¦ „{x}“ vēl nav atrašanās vietas kartē. ¦ „{x}“ pole veel kaardil asukohta.
 Âge {a} – {b} ¦ Amžius {a} – {b} ¦ Vecums {a} – {b} ¦ Vanus {a} – {b}
 Étiquette : {x} ¦ Žyma: {x} ¦ Birka: {x} ¦ Silt: {x}
 à gauche : {x} ¦ kairėje: {x} ¦ pa kreisi: {x} ¦ vasakul: {x}
@@ -129,8 +129,8 @@ Aucune vue pour l’instant : règle la frise, puis « 💾 Enregistrer la vue �
 Le monde autour… ¦ Pasaulis aplink… ¦ Pasaule apkārt… ¦ Maailm ümberringi…
 Chercher dans la frise… (nom, lieu, année) ¦ Ieškoti laiko juostoje… (vardas, vieta, metai) ¦ Meklēt laika joslā… (vārds, vieta, gads) ¦ Otsi ajateljelt… (nimi, koht, aasta)
 Chronologie de {x} ¦ Chronologija: {x} ¦ Hronoloģija: {x} ¦ Ajajoon: {x}
-Vue « {name} » affichée. ¦ Rodinys „{name}“ parodytas. ¦ Skats “{name}” parādīts. ¦ Vaade „{name}“ kuvatud.
-Vue « {name} » supprimée ¦ Rodinys „{name}“ ištrintas ¦ Skats “{name}” izdzēsts ¦ Vaade „{name}“ kustutatud
+Vue « {name} » affichée. ¦ Rodinys „{name}“ parodytas. ¦ Skats „{name}“ parādīts. ¦ Vaade „{name}“ kuvatud.
+Vue « {name} » supprimée ¦ Rodinys „{name}“ ištrintas ¦ Skats „{name}“ izdzēsts ¦ Vaade „{name}“ kustutatud
 Partir de cette personne ¦ Pradėti nuo šio asmens ¦ Sākt no šīs personas ¦ Alusta sellest isikust
 Comparer avec la personne de départ ¦ Palyginti su pradiniu asmeniu ¦ Salīdzināt ar sākuma personu ¦ Võrdle lähteisikuga
 Copier la ligne ¦ Kopijuoti eilutę ¦ Kopēt rindu ¦ Kopeeri rida
@@ -197,7 +197,7 @@ Fiche gardée : ¦ Paliekama kortelė: ¦ Paturētā kartīte: ¦ Allesjäetav k
 Rien à choisir : les deux fiches ne se contredisent pas. ¦ Nėra ką rinktis: kortelės viena kitai neprieštarauja. ¦ Nav ko izvēlēties: kartītes viena otrai nav pretrunā. ¦ Pole midagi valida: kaardid ei ole vastuolus.
 {n} événement(s) présent(s) sur une seule fiche : gardé(s) tel(s) quel(s). ¦ {n} įvyk.(-iai) tik vienoje kortelėje: paliekama kaip yra. ¦ {n} notikums(-i) tikai vienā kartītē: saglabāts(-i) kā ir. ¦ {n} sündmus(t) ainult ühel kaardil: jäetakse alles nagu on.
 Fusionner les deux fiches ? ¦ Sujungti abi korteles? ¦ Apvienot abas kartītes? ¦ Kas ühendada kaks kaarti?
-« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis elle disparaît. Une fusion ne peut pas être annulée. ¦ „{b}“ bus sujungta į „{a}“: viskas, kas su ja susiję, pereina į „{a}“, tada ji išnyksta. Sujungimo atšaukti negalima. ¦ “{b}” tiks apvienota ar “{a}”: viss, kas uz to attiecas, pāriet uz “{a}”, tad tā pazūd. Apvienošanu nevar atsaukt. ¦ „{b}“ ühendatakse kaardiga „{a}“: kõik, mis seda puudutab, läheb üle kaardile „{a}“, siis see kaob. Ühendamist ei saa tagasi võtta.
+« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis elle disparaît. Une fusion ne peut pas être annulée. ¦ „{b}“ bus sujungta į „{a}“: viskas, kas su ja susiję, pereina į „{a}“, tada ji išnyksta. Sujungimo atšaukti negalima. ¦ „{b}“ tiks apvienota ar „{a}“: viss, kas uz to attiecas, pāriet uz „{a}“, tad tā pazūd. Apvienošanu nevar atsaukt. ¦ „{b}“ ühendatakse kaardiga „{a}“: kõik, mis seda puudutab, läheb üle kaardile „{a}“, siis see kaob. Ühendamist ei saa tagasi võtta.
 🔀 Fusionner ¦ 🔀 Sujungti ¦ 🔀 Apvienot ¦ 🔀 Ühenda
 Fusion faite, mais une valeur n’a pas pu être reprise : {err} ¦ Sujungta, bet vienos reikšmės nepavyko perkelti: {err} ¦ Apvienots, bet vienu vērtību neizdevās pārņemt: {err} ¦ Ühendatud, kuid ühte väärtust ei õnnestunud üle võtta: {err}
 Fiches fusionnées : {n} événement(s) en double retiré(s) ¦ Kortelės sujungtos: pašalinta pasikartojančių įvykių: {n} ¦ Kartītes apvienotas: noņemti {n} dubulti notikumi ¦ Kaardid ühendatud: eemaldatud {n} topeltsündmust
@@ -288,8 +288,8 @@ PDF (bilan imprimable) ¦ PDF (spausdinama suvestinė) ¦ PDF (drukājams pārsk
 Page enregistrée. ¦ Puslapis išsaugotas. ¦ Lapa saglabāta. ¦ Leht salvestatud.
 Page filtrée : {what}. ¦ Puslapis filtruotas: {what}. ¦ Lapa filtrēta: {what}. ¦ Leht filtreeritud: {what}.
 Page web (.html) ¦ Tinklalapis (.html) ¦ Tīmekļa lapa (.html) ¦ Veebileht (.html)
-Page « {name} » supprimée, avec {widgets}. ¦ Puslapis „{name}“ ištrintas kartu su {widgets}. ¦ Lapa “{name}” izdzēsta kopā ar {widgets}. ¦ Leht „{name}“ kustutatud koos: {widgets}.
-Page « {name} » supprimée. ¦ Puslapis „{name}“ ištrintas. ¦ Lapa “{name}” izdzēsta. ¦ Leht „{name}“ kustutatud.
+Page « {name} » supprimée, avec {widgets}. ¦ Puslapis „{name}“ ištrintas kartu su {widgets}. ¦ Lapa „{name}“ izdzēsta kopā ar {widgets}. ¦ Leht „{name}“ kustutatud koos: {widgets}.
+Page « {name} » supprimée. ¦ Puslapis „{name}“ ištrintas. ¦ Lapa „{name}“ izdzēsta. ¦ Leht „{name}“ kustutatud.
 Pas assez d’éléments pour un diaporama. ¦ Per mažai elementų skaidrių rodymui. ¦ Nepietiek elementu slaidrādei. ¦ Slaidiseansiks pole piisavalt elemente.
 Pas encore de mariage noté pour ce couple. ¦ Šiai porai santuoka dar neužrašyta. ¦ Šim pārim laulība vēl nav atzīmēta. ¦ Sellel paaril pole veel abielu märgitud.
 Passeport supprimé. ¦ Pasas ištrintas. ¦ Pase izdzēsta. ¦ Pass kustutatud.
@@ -322,9 +322,9 @@ Une personne, et le diaporama est prêt : son portrait, chaque étape avec sa da
 Une seule chose concrète à faire, remplie dans le widget : la date de mariage d’un couple, la naissance d’un ancêtre… puis ✓. ¦ Vienas konkretus darbas, pildomas valdiklyje: poros santuokos data, protėvio gimimas… tada ✓. ¦ Viens konkrēts darbs, aizpildāms logrīkā: pāra laulības datums, senča dzimšana… tad ✓. ¦ Üksainus konkreetne asi, mis täidetakse vidinas: paari abiellumise kuupäev, esivanema sünd… siis ✓.
 Une vie en diaporama ¦ Gyvenimas skaidrėse ¦ Dzīve slaidrādē ¦ Elu slaidiseansina
 Widget ¦ Valdiklis ¦ Logrīks ¦ Vidin
-Widget copié vers « {name} ». ¦ Valdiklis nukopijuotas į „{name}“. ¦ Logrīks nokopēts uz “{name}”. ¦ Vidin kopeeritud lehele „{name}“.
+Widget copié vers « {name} ». ¦ Valdiklis nukopijuotas į „{name}“. ¦ Logrīks nokopēts uz „{name}“. ¦ Vidin kopeeritud lehele „{name}“.
 Widget dupliqué. ¦ Valdiklis padvigubintas. ¦ Logrīks dublēts. ¦ Vidin dubleeritud.
-Widget « {name} » supprimé. ¦ Valdiklis „{name}“ ištrintas. ¦ Logrīks “{name}” izdzēsts. ¦ Vidin „{name}“ kustutatud.
+Widget « {name} » supprimé. ¦ Valdiklis „{name}“ ištrintas. ¦ Logrīks „{name}“ izdzēsts. ¦ Vidin „{name}“ kustutatud.
 actes transcrits ¦ transkribuoti aktai ¦ pārrakstīti akti ¦ ümberkirjutatud akti
 ajoutés sur {n} mois ¦ pridėta per {n} mėn. ¦ pievienoti {n} mēnešos ¦ lisatud {n} kuu jooksul
 ancêtres Sosa ¦ Sosa protėviai ¦ Sosa senči ¦ Sosa esivanemat
@@ -351,31 +351,31 @@ trésor ¦ lobis ¦ dārgums ¦ aare
 {who} est né ¦ {who} gimė ¦ {who} piedzima ¦ {who} sündis
 {who} est née ¦ {who} gimė ¦ {who} piedzima ¦ {who} sündis
 {who} se sont mariés ¦ {who} susituokė ¦ {who} apprecējās ¦ {who} abiellusid
-« {title} » caché (⚙️ Réglages pour le remontrer). ¦ „{title}“ paslėpta (⚙️ Nustatymai, kad vėl parodytum). ¦ “{title}” paslēpts (⚙️ Iestatījumi, lai to atkal parādītu). ¦ „{title}“ peidetud (⚙️ Seaded, et see uuesti näidata).
-« {title} » retiré des favoris. ¦ „{title}“ pašalinta iš mėgstamų. ¦ “{title}” izņemts no izlases. ¦ „{title}“ eemaldatud lemmikutest.
-« {title} » supprimé. ¦ „{title}“ ištrinta. ¦ “{title}” izdzēsts. ¦ „{title}“ kustutatud.
+« {title} » caché (⚙️ Réglages pour le remontrer). ¦ „{title}“ paslėpta (⚙️ Nustatymai, kad vėl parodytum). ¦ „{title}“ paslēpts (⚙️ Iestatījumi, lai to atkal parādītu). ¦ „{title}“ peidetud (⚙️ Seaded, et see uuesti näidata).
+« {title} » retiré des favoris. ¦ „{title}“ pašalinta iš mėgstamų. ¦ „{title}“ izņemts no izlases. ¦ „{title}“ eemaldatud lemmikutest.
+« {title} » supprimé. ¦ „{title}“ ištrinta. ¦ „{title}“ izdzēsts. ¦ „{title}“ kustutatud.
 À ouvrir ou envoyer tel quel ¦ Atidaryti arba siųsti tokį, koks yra ¦ Atvērt vai sūtīt tādu, kāds tas ir ¦ Avamiseks või saatmiseks sellisena
 Écris la date (même approximative). ¦ Įrašyk datą (net apytikslę). ¦ Ieraksti datumu (pat aptuvenu). ¦ Kirjuta kuupäev (ka ligikaudne).
 Écris le nom du proche. ¦ Įrašyk giminaičio vardą. ¦ Ieraksti radinieka vārdu. ¦ Kirjuta sugulase nimi.
 à {n} ans ¦ {n} m. amžiaus ¦ {n} gadu vecumā ¦ {n}-aastaselt
 ‹ Veille ¦ ‹ Ankstesnė diena ¦ ‹ Iepriekšējā diena ¦ ‹ Eelmine päev
 ↕ Réordonner les widgets ¦ ↕ Pertvarkyti valdiklius ¦ ↕ Pārkārtot logrīkus ¦ ↕ Järjesta vidinad ümber
-⏱ C’est parti : « {s} ». ¦ ⏱ Pradėta: „{s}“. ¦ ⏱ Sākts: “{s}”. ¦ ⏱ Alustatud: „{s}“.
+⏱ C’est parti : « {s} ». ¦ ⏱ Pradėta: „{s}“. ¦ ⏱ Sākts: „{s}“. ¦ ⏱ Alustatud: „{s}“.
 ⏱ Temps de recherche ¦ ⏱ Paieškos laikas ¦ ⏱ Pētniecības laiks ¦ ⏱ Uurimise aeg
-⏱ {t} rangées dans « {s} ». ¦ ⏱ {t} įrašyta į „{s}“. ¦ ⏱ {t} saglabāts “{s}”. ¦ ⏱ {t} salvestatud kohta „{s}“.
+⏱ {t} rangées dans « {s} ». ¦ ⏱ {t} įrašyta į „{s}“. ¦ ⏱ {t} saglabāts „{s}“. ¦ ⏱ {t} salvestatud kohta „{s}“.
 ▶ Démarrer ¦ ▶ Pradėti ¦ ▶ Sākt ¦ ▶ Alusta
 ✉ Envoyé ¦ ✉ Išsiųsta ¦ ✉ Nosūtīts ¦ ✉ Saadetud
 ✓ Mariage ajouté. ¦ ✓ Santuoka pridėta. ¦ ✓ Laulība pievienota. ¦ ✓ Abielu lisatud.
 ✓ Naissance ajoutée. ¦ ✓ Gimimas pridėtas. ¦ ✓ Dzimšana pievienota. ¦ ✓ Sünd lisatud.
 ✕ Tout montrer ¦ ✕ Rodyti viską ¦ ✕ Rādīt visu ¦ ✕ Näita kõiki
 ⭐ Favoris ¦ ⭐ Mėgstami ¦ ⭐ Izlase ¦ ⭐ Lemmikud
-⭐ « {title} » dans les favoris. ¦ ⭐ „{title}“ mėgstamuose. ¦ ⭐ “{title}” izlasē. ¦ ⭐ „{title}“ lemmikutes.
+⭐ « {title} » dans les favoris. ¦ ⭐ „{title}“ mėgstamuose. ¦ ⭐ „{title}“ izlasē. ¦ ⭐ „{title}“ lemmikutes.
 ＋ Ajouter un widget ¦ ＋ Pridėti valdiklį ¦ ＋ Pievienot logrīku ¦ ＋ Lisa vidin
 ＋ Objectif ¦ ＋ Tikslas ¦ ＋ Mērķis ¦ ＋ Eesmärk
 🎞 Lancer le diaporama ¦ 🎞 Paleisti skaidrių rodymą ¦ 🎞 Sākt slaidrādi ¦ 🎞 Käivita slaidiseanss
 🎯 Mes objectifs ¦ 🎯 Mano tikslai ¦ 🎯 Mani mērķi ¦ 🎯 Minu eesmärgid
 📈 Croissance de la base ¦ 📈 Bazės augimas ¦ 📈 Datubāzes pieaugums ¦ 📈 Andmebaasi kasv
-📌 « {block} » de {name} mis dans le tableau de bord, page « {page} ». ¦ 📌 {name} „{block}“ įdėta į prietaisų skydelį, puslapis „{page}“. ¦ 📌 {name} “{block}” ievietots informācijas panelī, lapa “{page}”. ¦ 📌 {name} „{block}“ pandud töölauale, leht „{page}“.
+📌 « {block} » de {name} mis dans le tableau de bord, page « {page} ». ¦ 📌 {name} „{block}“ įdėta į prietaisų skydelį, puslapis „{page}“. ¦ 📌 {name} „{block}“ ievietots informācijas panelī, lapa „{page}“. ¦ 📌 {name} „{block}“ pandud töölauale, leht „{page}“.
 📚 Atelier ¦ 📚 Dirbtuvės ¦ 📚 Darbnīca ¦ 📚 Töökoda
 📮 Préparer et télécharger ¦ 📮 Paruošti ir atsisiųsti ¦ 📮 Sagatavot un lejupielādēt ¦ 📮 Valmista ette ja laadi alla
 🔎 Filtrer cette page ¦ 🔎 Filtruoti šį puslapį ¦ 🔎 Filtrēt šo lapu ¦ 🔎 Filtreeri seda lehte
@@ -395,7 +395,7 @@ Aucun groupe. ¦ Grupių nėra. ¦ Nav grupu. ¦ Gruppe pole.
 Aucun test. ¦ Testų nėra. ¦ Nav testu. ¦ Teste pole.
 Aucune piste dans cette enquête. ¦ Šiame tyrime užuominų nėra. ¦ Šajā izpētē nav pavedienu. ¦ Selles uurimuses pole vihjeid.
 Aucune piste. ¦ Užuominų nėra. ¦ Nav pavedienu. ¦ Vihjeid pole.
-Battue « {title} » supprimée ¦ Šukavimas „{title}“ ištrintas ¦ Ķemmēšana “{title}” izdzēsta ¦ Läbikamm „{title}“ kustutatud
+Battue « {title} » supprimée ¦ Šukavimas „{title}“ ištrintas ¦ Ķemmēšana „{title}“ izdzēsta ¦ Läbikamm „{title}“ kustutatud
 CONCLUSION ¦ IŠVADA ¦ SECINĀJUMS ¦ JÄRELDUS
 Ce que l’enquête a établi ¦ Ką nustatė tyrimas ¦ Ko izpēte noskaidroja ¦ Mida uurimus tuvastas
 Ce qui est reconstitué ¦ Kas atkurta ¦ Kas ir rekonstruēts ¦ Mis on taastatud
@@ -419,7 +419,7 @@ Conclusion ajoutée sur la fiche de {name} ¦ Išvada pridėta į {name} kortel�
 Conclusion enregistrée ¦ Išvada išsaugota ¦ Secinājums saglabāts ¦ Järeldus salvestatud
 Contrat de mariage chez le notaire ¦ Vedybų sutartis pas notarą ¦ Laulības līgums pie notāra ¦ Abieluleping notari juures
 Correspondance supprimée ¦ Atitikmuo ištrintas ¦ Sakritība izdzēsta ¦ Vaste kustutatud
-Correspondance « {name} » supprimée ¦ Atitikmuo „{name}“ ištrintas ¦ Sakritība “{name}” izdzēsta ¦ Vaste „{name}“ kustutatud
+Correspondance « {name} » supprimée ¦ Atitikmuo „{name}“ ištrintas ¦ Sakritība „{name}“ izdzēsta ¦ Vaste „{name}“ kustutatud
 Correspondances ADN ¦ DNR atitikmenys ¦ DNS sakritības ¦ DNA vasted
 Correspondances introuvables. ¦ Atitikmenų nerasta. ¦ Sakritības nav atrastas. ¦ Vasteid ei leitud.
 Correspondances montrées ¦ Rodomi atitikmenys ¦ Parādītās sakritības ¦ Näidatud vasted
@@ -435,10 +435,10 @@ Depuis un modèle… ¦ Iš šablono… ¦ No veidnes… ¦ Mallist…
 Donne au moins la cote ou le fonds parcouru. ¦ Nurodyk bent šifrą arba peržiūrėtą fondą. ¦ Norādi vismaz šifru vai pārskatīto fondu. ¦ Sisesta vähemalt säilikutähis või läbivaadatud fond.
 Donner à : {gp} ¦ Priskirti: {gp} ¦ Piešķirt: {gp} ¦ Määra: {gp}
 Dossier de recherche sur ¦ Tyrimo aplankas apie ¦ Pētījuma mape par ¦ Uurimiskaust teemal
-Dossier « {name} » supprimé ¦ Aplankas „{name}“ ištrintas ¦ Mape “{name}” izdzēsta ¦ Kaust „{name}“ kustutatud
+Dossier « {name} » supprimé ¦ Aplankas „{name}“ ištrintas ¦ Mape „{name}“ izdzēsta ¦ Kaust „{name}“ kustutatud
 Dupliquer l’enquête ¦ Padvigubinti tyrimą ¦ Dublēt izpēti ¦ Dubleeri uurimus
 Déjà parcouru : ¦ Jau peržiūrėta: ¦ Jau pārskatīts: ¦ Juba läbi vaadatud:
-D’après l’enquête « {title} ». ¦ Pagal tyrimą „{title}“. ¦ Saskaņā ar izpēti “{title}”. ¦ Uurimuse „{title}“ põhjal.
+D’après l’enquête « {title} ». ¦ Pagal tyrimą „{title}“. ¦ Saskaņā ar izpēti „{title}“. ¦ Uurimuse „{title}“ põhjal.
 ENQUÊTE ¦ TYRIMAS ¦ IZPĒTE ¦ UURIMUS
 En cours : a répondu ¦ Vyksta: atsakė ¦ Procesā: atbildēja ¦ Käimas: vastas
 En cours : arbre échangé ¦ Vyksta: medžiais pasikeista ¦ Procesā: koki apmainīti ¦ Käimas: puud vahetatud
@@ -448,8 +448,8 @@ Enquête dupliquée ¦ Tyrimas padvigubintas ¦ Izpēte dublēta ¦ Uurimus dubl
 Enquête supprimée ¦ Tyrimas ištrintas ¦ Izpēte izdzēsta ¦ Uurimus kustutatud
 Enquête sur {name} ¦ Tyrimas apie {name} ¦ Izpēte par {name} ¦ Uurimus: {name}
 Enquête vide ¦ Tuščias tyrimas ¦ Tukša izpēte ¦ Tühi uurimus
-Enquête « {title} » créée ¦ Tyrimas „{title}“ sukurtas ¦ Izpēte “{title}” izveidota ¦ Uurimus „{title}“ loodud
-Enquête « {title} » supprimée ¦ Tyrimas „{title}“ ištrintas ¦ Izpēte “{title}” izdzēsta ¦ Uurimus „{title}“ kustutatud
+Enquête « {title} » créée ¦ Tyrimas „{title}“ sukurtas ¦ Izpēte „{title}“ izveidota ¦ Uurimus „{title}“ loodud
+Enquête « {title} » supprimée ¦ Tyrimas „{title}“ ištrintas ¦ Izpēte „{title}“ izdzēsta ¦ Uurimus „{title}“ kustutatud
 Enregistrer la conclusion ¦ Išsaugoti išvadą ¦ Saglabāt secinājumu ¦ Salvesta järeldus
 Ex. AD de la Corrèze, registres paroissiaux de Naves ¦ Pvz. AD de la Corrèze, Naves parapijos metrikų knygos ¦ Piem. AD de la Corrèze, Navas draudzes metriku grāmatas ¦ Nt AD de la Corrèze, Navesi kihelkonna meetrikaraamatud
 Ex. Jean DURAND est le fils de Pierre DURAND et de Marie LACOMBE. ¦ Pvz. Jean DURAND yra Pierre DURAND ir Marie LACOMBE sūnus. ¦ Piem. Jean DURAND ir Pierre DURAND un Marie LACOMBE dēls. ¦ Nt Jean DURAND on Pierre DURAND’i ja Marie LACOMBE poeg.
@@ -460,7 +460,7 @@ Fonds ou archives ¦ Fondas ar archyvas ¦ Fonds vai arhīvs ¦ Fond või arhiiv
 Force de l’endogamie ¦ Endogamijos stiprumas ¦ Endogāmijas stiprums ¦ Endogaamia tugevus
 Frères et sœurs testés ¦ Ištirti broliai ir seserys ¦ Testētie brāļi un māsas ¦ Testitud õed-vennad
 Glisse une piste ici ¦ Tempk užuominą čia ¦ Ievelc pavedienu šeit ¦ Lohista vihje siia
-Groupe « {name} » supprimé ¦ Grupė „{name}“ ištrinta ¦ Grupa “{name}” izdzēsta ¦ Grupp „{name}“ kustutatud
+Groupe « {name} » supprimé ¦ Grupė „{name}“ ištrinta ¦ Grupa „{name}“ izdzēsta ¦ Grupp „{name}“ kustutatud
 Il en faut au moins trois pour un phasage fiable. ¦ Patikimam fazavimui reikia bent trijų. ¦ Uzticamai fāzēšanai vajag vismaz trīs. ¦ Usaldusväärseks faasimiseks on vaja vähemalt kolme.
 Impasse ¦ Aklavietė ¦ Strupceļš ¦ Ummik
 Imprimer le rapport ¦ Spausdinti ataskaitą ¦ Drukāt atskaiti ¦ Prindi aruanne
@@ -475,7 +475,7 @@ L’enquête de ce dossier n’existe plus. ¦ Šio aplanko tyrimo nebėra. ¦ �
 L’enquête de cette recherche n’existe plus. ¦ Šios paieškos tyrimo nebėra. ¦ Šīs meklēšanas izpēte vairs nepastāv. ¦ Selle otsingu uurimust enam pole.
 L’enquête est terminée. Mettre la conclusion sur la fiche de {name} ? ¦ Tyrimas baigtas. Įrašyti išvadą į {name} kortelę? ¦ Izpēte ir pabeigta. Ievietot secinājumu {name} kartītē? ¦ Uurimus on lõpetatud. Kas lisada järeldus isiku {name} kaardile?
 Mes données ¦ Mano duomenys ¦ Mani dati ¦ Minu andmed
-Mettre dans « {col} » ¦ Perkelti į „{col}“ ¦ Ievietot “{col}” ¦ Pane veergu „{col}“
+Mettre dans « {col} » ¦ Perkelti į „{col}“ ¦ Ievietot „{col}“ ¦ Pane veergu „{col}“
 Mettre l’enquête dans « Terminées » ¦ Perkelti tyrimą į „Baigti“ ¦ Ievietot izpēti sadaļā “Pabeigtās” ¦ Pane uurimus veergu „Lõpetatud“
 Modifier la recherche sans résultat ¦ Redaguoti paiešką be rezultato ¦ Rediģēt meklēšanu bez rezultāta ¦ Muuda tulemuseta otsingut
 Morceau attribué ¦ Gabalas priskirtas ¦ Gabals piešķirts ¦ Tükk määratud
@@ -500,9 +500,9 @@ Personne cherchée ¦ Ieškomas asmuo ¦ Meklētā persona ¦ Otsitav isik
 Phasage ¦ Fazavimas ¦ Fāzēšana ¦ Faasimine
 Phasage introuvable. ¦ Fazavimas nerastas. ¦ Fāzēšana nav atrasta. ¦ Faasimist ei leitud.
 Phasage visuel ¦ Vizualus fazavimas ¦ Vizuālā fāzēšana ¦ Visuaalne faasimine
-Phasage « {name} » supprimé ¦ Fazavimas „{name}“ ištrintas ¦ Fāzēšana “{name}” izdzēsta ¦ Faasimine „{name}“ kustutatud
-Piste « {title} » : {col} ¦ Užuomina „{title}“: {col} ¦ Pavediens “{title}”: {col} ¦ Vihje „{title}“: {col}
-Plus de relance pour « {name} » ¦ Nebėra priminimų: „{name}“ ¦ Vairs nav atgādinājumu: “{name}” ¦ Enam meeldetuletusi pole: „{name}“
+Phasage « {name} » supprimé ¦ Fazavimas „{name}“ ištrintas ¦ Fāzēšana „{name}“ izdzēsta ¦ Faasimine „{name}“ kustutatud
+Piste « {title} » : {col} ¦ Užuomina „{title}“: {col} ¦ Pavediens „{title}“: {col} ¦ Vihje „{title}“: {col}
+Plus de relance pour « {name} » ¦ Nebėra priminimų: „{name}“ ¦ Vairs nav atgādinājumu: „{name}“ ¦ Enam meeldetuletusi pole: „{name}“
 Point de recombinaison ajouté ¦ Rekombinacijos taškas pridėtas ¦ Rekombinācijas punkts pievienots ¦ Rekombinatsioonipunkt lisatud
 Presse locale et courriers de la famille restée au pays ¦ Vietinė spauda ir tėvynėje likusios šeimos laiškai ¦ Vietējā prese un dzimtenē palikušās ģimenes vēstules ¦ Kohalik ajakirjandus ja kodumaale jäänud pere kirjad
 Quand et par où {name} est-il parti, et où s’est-il installé ? ¦ Kada ir kokiu keliu {name} išvyko, ir kur įsikūrė? ¦ Kad un pa kuru ceļu {name} aizbrauca, un kur apmetās? ¦ Millal ja mille kaudu {name} lahkus ning kuhu ta elama asus?
@@ -522,7 +522,7 @@ Recherches sans résultat ¦ Paieškos be rezultato ¦ Meklēšanas bez rezultā
 Registres des consulats ¦ Konsulatų registrai ¦ Konsulātu reģistri ¦ Konsulaatide registrid
 Registres parcourus ¦ Peržiūrėti registrai ¦ Pārskatītie reģistri ¦ Läbivaadatud registrid
 Regrouper et placer ¦ Grupuoti ir išdėstyti ¦ Grupēt un izvietot ¦ Rühmita ja paiguta
-Relance de « {name} » le {d} ¦ Priminimas „{name}“ {d} ¦ Atgādinājums “{name}” {d} ¦ Meeldetuletus „{name}“ {d}
+Relance de « {name} » le {d} ¦ Priminimas „{name}“ {d} ¦ Atgādinājums „{name}“ {d} ¦ Meeldetuletus „{name}“ {d}
 Relancer dans {n} jours ¦ Priminti po {n} d. ¦ Atgādināt pēc {n} dienām ¦ Tuleta meelde {n} päeva pärast
 Relancer {name} (ADN) ¦ Priminti: {name} (DNR) ¦ Atgādināt: {name} (DNS) ¦ Tuleta meelde: {name} (DNA)
 Remettre le temps à zéro ¦ Nunulinti laiką ¦ Atiestatīt laiku ¦ Nulli aeg
@@ -537,7 +537,7 @@ Sépultures de guerre et nécropoles ¦ Karo kapai ir kapinės ¦ Kara apbedīju
 Tables décennales autour de la naissance ¦ Dešimtmečio rodyklės apie gimimą ¦ Desmitgades rādītāji ap dzimšanu ¦ Kümnendi registrid sünni ümbert
 Temps remis à zéro ¦ Laikas nunulintas ¦ Laiks atiestatīts ¦ Aeg nullitud
 Terminé : placé dans l’arbre ✓ ¦ Baigta: įdėta į medį ✓ ¦ Pabeigts: ievietots kokā ✓ ¦ Valmis: paigutatud puusse ✓
-Test « {name} » supprimé ¦ Testas „{name}“ ištrintas ¦ Tests “{name}” izdzēsts ¦ Test „{name}“ kustutatud
+Test « {name} » supprimé ¦ Testas „{name}“ ištrintas ¦ Tests „{name}“ izdzēsts ¦ Test „{name}“ kustutatud
 Tests entièrement endogames ¦ Visiškai endogamiški testai ¦ Pilnībā endogāmi testi ¦ Täielikult endogaamsed testid
 Trouver les parents de… ¦ Surasti tėvus… ¦ Atrast vecākus… ¦ Leia vanemad…
 Un point de recombinaison à la position « De » ¦ Rekombinacijos taškas padėtyje „Nuo“ ¦ Rekombinācijas punkts pozīcijā “No” ¦ Rekombinatsioonipunkt asukohas „Alates“
@@ -551,7 +551,7 @@ paire notée ¦ užrašyta pora ¦ atzīmēts pāris ¦ märgitud paar
 paires notées ¦ užrašytos poros ¦ atzīmēti pāri ¦ märgitud paari
 partagé : {a}–{b} Mb, {cm} cM ¦ bendra: {a}–{b} Mb, {cm} cM ¦ kopīgs: {a}–{b} Mb, {cm} cM ¦ jagatud: {a}–{b} Mb, {cm} cM
 un fichier .html à envoyer ¦ siunčiamas .html failas ¦ .html fails nosūtīšanai ¦ saadetav .html-fail
-{cote} ({years}) le {d}, enquête « {title} » ¦ {cote} ({years}) {d}, tyrimas „{title}“ ¦ {cote} ({years}) {d}, izpēte “{title}” ¦ {cote} ({years}) {d}, uurimus „{title}“
+{cote} ({years}) le {d}, enquête « {title} » ¦ {cote} ({years}) {d}, tyrimas „{title}“ ¦ {cote} ({years}) {d}, izpēte „{title}“ ¦ {cote} ({years}) {d}, uurimus „{title}“
 {m} min ¦ {m} min. ¦ {m} min ¦ {m} min
 {n} ajoutées ¦ {n} pridėta ¦ {n} pievienoti ¦ {n} lisatud
 {n} commencées ¦ {n} pradėta ¦ {n} sākti ¦ {n} alustatud
@@ -564,9 +564,9 @@ un fichier .html à envoyer ¦ siunčiamas .html failas ¦ .html fails nosūtī�
 {raw} cM comptés comme {cm} cM ¦ {raw} cM skaičiuojama kaip {cm} cM ¦ {raw} cM skaitīti kā {cm} cM ¦ {raw} cM arvestatud kui {cm} cM
 « Enregistrer en PDF » dans la fenêtre d’impression ¦ „Įrašyti kaip PDF“ spausdinimo lange ¦ “Saglabāt kā PDF” drukāšanas logā ¦ „Salvesta PDF-ina“ printimisaknas
 « Trouver les parents de… », « Retrouver un soldat », « Émigré » : questions et pistes préparées ¦ „Surasti tėvus…“, „Surasti karį“, „Emigrantas“: paruošti klausimai ir užuominos ¦ “Atrast vecākus…”, “Atrast karavīru”, “Emigrants”: sagatavoti jautājumi un pavedieni ¦ „Leia vanemad…“, „Leia sõdur“, „Väljarändaja“: ettevalmistatud küsimused ja vihjed
-« {a} » et « {b} » ne se correspondent plus ¦ „{a}“ ir „{b}“ nebeatitinka ¦ “{a}” un “{b}” vairs nesakrīt ¦ „{a}“ ja „{b}“ ei ole enam vasted
-« {a} » et « {b} » se correspondent ¦ „{a}“ ir „{b}“ atitinka ¦ “{a}” un “{b}” sakrīt ¦ „{a}“ ja „{b}“ on vasted
-« {name} » a répondu ¦ „{name}“ atsakė ¦ “{name}” atbildēja ¦ „{name}“ vastas
+« {a} » et « {b} » ne se correspondent plus ¦ „{a}“ ir „{b}“ nebeatitinka ¦ „{a}“ un „{b}“ vairs nesakrīt ¦ „{a}“ ja „{b}“ ei ole enam vasted
+« {a} » et « {b} » se correspondent ¦ „{a}“ ir „{b}“ atitinka ¦ „{a}“ un „{b}“ sakrīt ¦ „{a}“ ja „{b}“ on vasted
+« {name} » a répondu ¦ „{name}“ atsakė ¦ „{name}“ atbildēja ¦ „{name}“ vastas
 À explorer → En cours → Explorée → Impasse : glisse les pistes d’une colonne à l’autre ¦ Ištirti → Vyksta → Ištirta → Aklavietė: tempk užuominas iš vieno stulpelio į kitą ¦ Jāizpēta → Procesā → Izpētīts → Strupceļš: velc pavedienus no vienas kolonnas uz otru ¦ Uurida → Käimas → Uuritud → Ummik: lohista vihjeid ühest veerust teise
 À faire : contacter ¦ Padaryti: susisiekti ¦ Jādara: sazināties ¦ Teha: võtta ühendust
 Écris la conclusion. ¦ Parašyk išvadą. ¦ Uzraksti secinājumu. ¦ Kirjuta järeldus.
@@ -657,7 +657,7 @@ Ajouter les fiches cochées à une de « Mes listes » ¦ Pridėti pažymėtas k
 Aucune de « Mes listes » ne contient des personnes : crée-en une dans Listes → Mes listes. ¦ Nė viename iš „Mano sąrašų“ nėra asmenų: sukurk sąrašą skiltyje Sąrašai → Mano sąrašai. ¦ Neviens no “Maniem sarakstiem” nesatur personas: izveido to sadaļā Saraksti → Mani saraksti. ¦ Ükski „Minu loenditest“ ei sisalda isikuid: loo üks kohas Loendid → Minu loendid.
 MES LISTES ¦ MANO SĄRAŠAI ¦ MANI SARAKSTI ¦ MINU LOENDID
 Ajouter {n} à une liste ¦ Pridėti {n} į sąrašą ¦ Pievienot {n} sarakstam ¦ Lisa {n} loendisse
-{n} ajoutées à « {list} » ¦ {n} pridėta į „{list}“ ¦ {n} pievienoti “{list}” ¦ {n} lisatud loendisse „{list}“
+{n} ajoutées à « {list} » ¦ {n} pridėta į „{list}“ ¦ {n} pievienoti „{list}“ ¦ {n} lisatud loendisse „{list}“
 Plus rien ne pourra changer sur ces fiches tant qu’elles sont verrouillées ¦ Šiose kortelėse nieko nebus galima keisti, kol jos užrakintos ¦ Šajās kartītēs neko nevarēs mainīt, kamēr tās ir bloķētas ¦ Neid kaarte ei saa muuta, kuni need on lukustatud
 Ces fiches pourront de nouveau être modifiées ¦ Šias korteles vėl bus galima redaguoti ¦ Šīs kartītes atkal varēs rediģēt ¦ Neid kaarte saab jälle muuta
 {n} verrouillées ¦ {n} užrakinta ¦ {n} bloķētas ¦ {n} lukustatud
@@ -669,7 +669,7 @@ Supprime les lignes cochées ; « ↶ Annuler » les remet ¦ Ištrina pažymėt
 {n} laissées de côté : {why} ¦ {n} praleista: {why} ¦ {n} izlaistas: {why} ¦ {n} jäeti kõrvale: {why}
 {n} supprimées ¦ {n} ištrinta ¦ {n} izdzēstas ¦ {n} kustutatud
 {n} supprimés ¦ {n} ištrinta ¦ {n} izdzēsti ¦ {n} kustutatud
-Plus d’actions pour « {name} » ¦ Daugiau veiksmų: „{name}“ ¦ Vairāk darbību: “{name}” ¦ Rohkem toiminguid: „{name}“
+Plus d’actions pour « {name} » ¦ Daugiau veiksmų: „{name}“ ¦ Vairāk darbību: „{name}“ ¦ Rohkem toiminguid: „{name}“
 Copie impossible : choisis le texte et copie-le à la main. ¦ Kopijuoti nepavyko: pažymėk tekstą ir nukopijuok jį ranka. ¦ Kopēšana nav iespējama: atlasi tekstu un nokopē to manuāli. ¦ Kopeerimine ei õnnestu: vali tekst ja kopeeri see käsitsi.
 Toutes les sources de ta généalogie : où elles sont gardées, combien de fois elles sont citées, sur quelles fiches. Ouvre une source pour son modèle de citation, ses doublons et « Où est-elle citée ? ». ¦ Visi tavo genealogijos šaltiniai: kur jie saugomi, kiek kartų cituojami, kuriose kortelėse. Atidaryk šaltinį, kad pamatytum jo citavimo šabloną, dublikatus ir „Kur jis cituojamas?“. ¦ Visi tavas ģenealoģijas avoti: kur tie glabājas, cik reizes tie citēti, kurās kartītēs. Atver avotu, lai redzētu tā citēšanas veidni, dublikātus un “Kur tas citēts?”. ¦ Kõik sinu sugupuu allikad: kus neid hoitakse, mitu korda neile viidatakse, millistel kaartidel. Ava allikas, et näha selle viitemalli, duplikaate ja „Kus sellele viidatakse?“.
 ＋ Nouvelle source ¦ ＋ Naujas šaltinis ¦ ＋ Jauns avots ¦ ＋ Uus allikas
@@ -772,9 +772,9 @@ La recherche, les filtres et le tri de maintenant, sous un nom ¦ Dabartinė pai
 Choisis d’abord une recherche ou un filtre ¦ Pirmiausia pasirink paiešką arba filtrą ¦ Vispirms izvēlies meklēšanu vai filtru ¦ Vali kõigepealt otsing või filter
 Un nom pour retrouver cette liste filtrée d’un clic. ¦ Pavadinimas, kad šį filtruotą sąrašą rastum vienu spustelėjimu. ¦ Nosaukums, lai šo filtrēto sarakstu atrastu ar vienu klikšķi. ¦ Nimi, et see filtreeritud loend ühe klõpsuga leida.
 ex. Les Mazaud nés à Tulle ¦ pvz. Tulle gimę Mazaud ¦ piem. Tullē dzimušie Mazaud ¦ nt Tulles sündinud Mazaud’d
-Filtres gardés sous « {name} ». ¦ Filtrai išsaugoti pavadinimu „{name}“. ¦ Filtri saglabāti ar nosaukumu “{name}”. ¦ Filtrid salvestatud nimega „{name}“.
-Oublier « {name} » ¦ Pamiršti „{name}“ ¦ Aizmirst “{name}” ¦ Unusta „{name}“
-Filtres « {name} » oubliés ¦ Filtrai „{name}“ pamiršti ¦ Filtri “{name}” aizmirsti ¦ Filtrid „{name}“ unustatud
+Filtres gardés sous « {name} ». ¦ Filtrai išsaugoti pavadinimu „{name}“. ¦ Filtri saglabāti ar nosaukumu „{name}“. ¦ Filtrid salvestatud nimega „{name}“.
+Oublier « {name} » ¦ Pamiršti „{name}“ ¦ Aizmirst „{name}“ ¦ Unusta „{name}“
+Filtres « {name} » oubliés ¦ Filtrai „{name}“ pamiršti ¦ Filtri „{name}“ aizmirsti ¦ Filtrid „{name}“ unustatud
 Filtres enregistrés ¦ Išsaugoti filtrai ¦ Saglabātie filtri ¦ Salvestatud filtrid
 événement coché ¦ pažymėtas įvykis ¦ atzīmēts notikums ¦ märgitud sündmus
 événements cochés ¦ pažymėti įvykiai ¦ atzīmēti notikumi ¦ märgitud sündmust
@@ -782,7 +782,7 @@ Double-clic pour corriger ¦ Dukart spustelėk, kad pataisytum ¦ Dubultklikšķ
 Corriger la date ¦ Pataisyti datą ¦ Labot datumu ¦ Paranda kuupäev
 Ou double-clic sur la case ¦ Arba dukart spustelėk langelį ¦ Vai dubultklikšķis uz lodziņa ¦ Või topeltklõps lahtril
 Nouvelle valeur ¦ Nauja reikšmė ¦ Jauna vērtība ¦ Uus väärtus
-Corrigé : « {v} » ¦ Pataisyta: „{v}“ ¦ Labots: “{v}” ¦ Parandatud: „{v}“
+Corrigé : « {v} » ¦ Pataisyta: „{v}“ ¦ Labots: „{v}“ ¦ Parandatud: „{v}“
 ✓ Terminée le {date} ¦ ✓ Baigta {date} ¦ ✓ Pabeigts {date} ¦ ✓ Lõpetatud {date}
 À faire (date passée) ¦ Padaryti (data praėjo) ¦ Jādara (datums pagājis) ¦ Teha (kuupäev möödas)
 À faire ({n}) ¦ Padaryti ({n}) ¦ Jādara ({n}) ¦ Teha ({n})

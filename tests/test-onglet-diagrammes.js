@@ -108,15 +108,17 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
             assert.ok(w > ws * 0.85, `pleine largeur (${w} / ${ws})`);
         });
         await t('modifier → « ✓ Enregistré » tout seul ; ↶ défait, ↷ refait ; « ← Mes diagrammes » revient à la liste', async () => {
-            await p.fill('#workspace [data-dg-name]', 'Pyramide des âges — MAZAUD'); await sleep(1800);
-            assert.strictEqual((await list()).find(d => d.id === D1).name, 'Pyramide des âges — MAZAUD');
+            // enregistré tout seul : on attend le serveur (15 s au plus : un ordinateur occupé met plus d'une seconde), personne ne clique
+            const garde = async want => { let n = ''; for (let i = 0; i < 60; i++) { n = (await list()).find(d => d.id === D1).name; if (n === want) return n; await sleep(250); } return n; };
+            await p.fill('#workspace [data-dg-name]', 'Pyramide des âges — MAZAUD');
+            assert.strictEqual(await garde('Pyramide des âges — MAZAUD'), 'Pyramide des âges — MAZAUD'); await sleep(400);
             assert.match(await p.$eval('#workspace [data-dg-crumb]', e => e.textContent), /Pyramide des âges — MAZAUD$/);
             await p.click('#workspace [data-dg-undo]'); await sleep(1400);
             const back = await p.$eval('#workspace [data-dg-name]', e => e.value); assert.notStrictEqual(back, 'Pyramide des âges — MAZAUD');
-            assert.strictEqual((await list()).find(d => d.id === D1).name, back, '↶ enregistré aussi');
+            assert.strictEqual(await garde(back), back, '↶ enregistré aussi');
             await p.click('#workspace [data-dg-redo]'); await sleep(1400);
             assert.strictEqual(await p.$eval('#workspace [data-dg-name]', e => e.value), 'Pyramide des âges — MAZAUD');
-            assert.strictEqual((await list()).find(d => d.id === D1).name, 'Pyramide des âges — MAZAUD');
+            assert.strictEqual(await garde('Pyramide des âges — MAZAUD'), 'Pyramide des âges — MAZAUD');
             await p.click('#workspace [data-dg-back]'); await idle();
             const s = await st(); assert.deepStrictEqual([s.hash, s.page], ['#diagrammes', 'home']);
             assert.ok(await p.$(`#workspace [data-dgo-card="${D1}"]`), 'la carte');

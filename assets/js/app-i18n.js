@@ -71,7 +71,7 @@
     ]);
     const CODES = LANGS.map(l => l.code);
     const KEY = 'lcnda-langue', COOKIE = 'lcnda_lang', BANNER_KEY = 'lcnda-i18n-banner-closed';
-    const VERSION = 299; // monter avec ?v= de assets/i18n/*.json dans index.php
+    const VERSION = 300; // monter avec ?v= de assets/i18n/*.json dans index.php
     const hasDom = typeof document !== 'undefined' && typeof window !== 'undefined';
     const isCode = c => CODES.includes(String(c || ''));
 
@@ -132,7 +132,8 @@
             const letters = parts.filter(p => !/^\{[a-z_][a-z0-9_]*\}$/i.test(p)).join('').replace(/[^\p{L}]/gu, '').length;
             const wide = names.filter(n => !/^(n|count|nb|total|i|max|min)$/i.test(n)).length;
             if (wide >= 2 && letters < 6) return;
-            patterns.push({re: new RegExp(`^${re}$`, 'u'), names, lit, out: dict[k]});
+            const quoted = names.filter(n => new RegExp(`[«“"„‘][\\s\\u00a0\\u202f]*\\{${n}\\}`, 'u').test(raw)); // « {name} » : ce qui est entre guillemets est toujours un nom, un titre, un texte tapé
+            patterns.push({re: new RegExp(`^${re}$`, 'u'), names, lit, quoted, open: /^\{/.test(raw) && !raw.includes(' : '), out: dict[k]});
         });
     }
     function load(code) {
@@ -193,6 +194,28 @@
         try { return x.toLocaleDateString(locale(), opts); } catch (_) { return x.toISOString().slice(0, 10); }
     }
     function fmtTime(d) { const x = d instanceof Date ? d : new Date(d); if (isNaN(x)) return ''; try { return x.toLocaleTimeString(locale(), {hour: '2-digit', minute: '2-digit'}); } catch (_) { return ''; } }
+    /* 📅 une année n'est pas une quantité : « 1840 », jamais « 1 840 » (ni « 1,840 » en anglais), même passée comme un nombre.
+       {y}, {year}… sont reconnus par leur nom ; {a}, {from}… par leur place dans la phrase française (« en {a} », « de {a} à {b} »,
+       « ({from}–{to}) »), sauf s'il suit ce qu'on compte (« de {a} à {b} km », « {y} ans »). */
+    const SP = '[\\s\\u00a0\\u202f]', Y_NAME = /^(y|yr|year|an|annee)\d?$/i, Y_UNIT = new RegExp(`^${SP}?(?:ans?|années?|mois|jours?|semaines?|heures?|siècles?|km²?|m²?|cm|mm|px|%|°|€)(?!\\p{L})`, 'u'),
+        Y_ONE = new RegExp(`(?:^|[^\\p{L}])(?:en|depuis|vers|avant|après|dès|jusqu[’'](?:en|à)|années?|an|recensement(?: de)?)${SP}$`, 'iu'),
+        Y_END = new RegExp(`^(?:${SP}?[–—\\-→.,;:!?)»”…/·(]|${SP}(?:à|et|ou|au|puis|dans|chez|sur)(?!\\p{L})|$)`, 'u'),
+        Y_PAIR = new RegExp(`(?:(?:^|[^\\p{L}])(?:de|du|entre)${SP}\\{(\\w+)\\}${SP}(?:à|au|et)${SP}\\{(\\w+)\\}|\\{(\\w+)\\}${SP}?[–—\\-→]${SP}?\\{(\\w+)\\})`, 'giu');
+    const ySlots = new Map(); // texte → [[variable, son autre bout éventuel]…]
+    function yearVars(text) {
+        let L = ySlots.get(text); if (L) return L; L = []; let m; const one = /\{(\w+)\}/g;
+        while ((m = one.exec(text))) { const after = text.slice(m.index + m[0].length); if (Y_NAME.test(m[1]) ? !Y_UNIT.test(after) : Y_ONE.test(text.slice(0, m.index)) && Y_END.test(after)) L.push([m[1]]); }
+        Y_PAIR.lastIndex = 0; while ((m = Y_PAIR.exec(text))) { const a = m[1] || m[3], b = m[2] || m[4]; if (Y_END.test(text.slice(m.index + m[0].length))) L.push([a, b], [b, a]); }
+        ySlots.set(text, L); return L;
+    }
+    const isYear = v => typeof v === 'number' && v % 1 === 0 && v >= 1000 && v <= 2100;
+    function asYears(text, vars) {
+        if (!vars || typeof text !== 'string' || text.indexOf('{') < 0) return vars;
+        let any = false; for (const k in vars) if (isYear(vars[k])) { any = true; break; } // presque toujours : rien à faire
+        if (!any) return vars; let out = null;
+        for (const [a, b] of yearVars(text)) if (isYear(vars[a]) && !(b && typeof vars[b] === 'number' && !isYear(vars[b]))) (out = out || {...vars})[a] = String(vars[a]);
+        return out || vars;
+    }
     function interpolate(s, vars) {
         if (!vars || typeof s !== 'string' || s.indexOf('{') < 0) return s;
         return s.replace(/\{([a-z_][a-z0-9_]*)\}/gi, (m, k) => {
@@ -204,7 +227,7 @@
     function pick(v, vars) {
         if (v == null) return null;
         if (typeof v === 'string') return v;
-        if (typeof v === 'object') { const n = vars && vars.n != null ? Number(vars.n) : 1; return v[category(n)] || v.other || v.one || null; }
+        if (typeof v === 'object') { if (v.word != null && !(vars && vars.n != null)) return v.word; /* le mot seul, quand il se dit autrement que compté */ const n = vars && vars.n != null ? Number(vars.n) : 1; return v[category(n)] || v.other || v.one || null; }
         return null;
     }
     /* des noms faits de deux morceaux (« Armoire Louis XV » = « Armoire » + « Louis XV ») : chaque morceau traduit, joints par « · »
@@ -218,7 +241,7 @@
         if (v != null) return v;
         const c = composed[text]; if (!c) return null;
         const a = dict[c[0]], b = dict[c[1]];
-        return a == null && b == null ? null : `${typeof a === 'string' ? a : c[0]} · ${typeof b === 'string' ? b : c[1]}`;
+        return a == null && b == null ? null : `${pick(a) ?? c[0]} · ${pick(b) ?? c[1]}`;
     }
     /* 🇫🇷 L'accord en français : « {n} personnes » avec n = 1 → « 1 personne » (et les mots accordés qui suivent : « 1 personne
      * vivante », « 1 personne est… »). Seulement pour un nom connu juste après un nombre {x} ; un texte déjà écrit au singulier ne
@@ -272,7 +295,7 @@
     }
     /** t('texte français', {vars, ctx}) : le texte dans la langue choisie, sinon le français */
     function t(text, vars) {
-        const s = String(text ?? '');
+        const s = String(text ?? ''); vars = asYears(s, vars);
         if (lang === 'fr') return interpolate(frAgree(s, vars), vars);
         const v = pick(lookup(s, vars && vars.ctx), vars);
         if (v == null) return interpolate(frAgree(s, vars), vars);
@@ -302,6 +325,17 @@
     const LEAD = /^[\s\p{Extended_Pictographic}\p{So}\p{Sm}️‍⃣·•]+/u;
     const TRAIL = /[\s…:▾▸→↗]+$/u;
     const FREE = /^(name|nom|q|who|file|err|n|count|nb|total|h|day|date|year|num)$/i; // variables qui restent telles quelles
+    /* Une variable « libre » ou avec un nombre ne doit pas avaler une phrase française sans traduction : « Le {date} » prenait
+       « Le fichier désigne plutôt… » (→ « On fichier désigne plutôt… »). Un nom, un titre court, une date, un nombre et son unité : oui. */
+    const PARTICLES = new Set('de du des d la le les l et à au aux en sur sous lès lez von van der den ten ter di da do dos das del della y al ben bin ibn dit dite alias'.split(' '));
+    const UNITS = new Set(('janvier février mars avril mai juin juillet août septembre octobre novembre décembre lundi mardi mercredi jeudi vendredi samedi dimanche vendémiaire brumaire '
+        + 'frimaire nivôse pluviôse ventôse germinal floréal prairial messidor thermidor fructidor er ère e h min s km m cm mm kg g ko mo go px n v x').split(' '));
+    const DATES = new Set('le du au de à et ou an vers avant après entre environ ca'.split(' '));
+    const PHRASE = /(^|[^\p{L}])(qui|que|quand|dont|où|est|sont|était|étaient|a|ont|avait|avaient|ne|pas|se|ce|cet|cette|ces|dans|par|pour|avec|sans|plus|il|elle|ils|elles|on|tu|je|nous|vous|son|sa|ses|ton|ta|tes|mon|ma|mes|leur|leurs|si|comme|mais|donc|un|une|été|être|(n|s|qu|c|j|t)[’']\p{Ll}+)(?=$|[^\p{L}’'])/u; // un de ces petits mots : c'est une phrase, pas un nom
+    function prose(v, small) {
+        const low = (v.match(/\p{L}[\p{L}’'-]*/gu) || []).filter(w => /^\p{Ll}/u.test(w) && !/^[dl][’']\p{Lu}/u.test(w) && !UNITS.has(w) && !(small && small.has(w)));
+        return low.length > 1 || PHRASE.test(v) || (low.length === 1 && (!/^[^\p{L}]*\p{Lu}/u.test(v) || /[;:!?…](\s|$)|\.\s+\p{L}/u.test(v)));
+    }
     function matchPattern(s) {
         if (!patterns.length || s.length > 160) return null;
         if (patternCache.has(s)) return patternCache.get(s);
@@ -310,10 +344,19 @@
             if (s.indexOf(p.lit) < 0) continue;
             const m = s.match(p.re); if (!m) continue;
             const vars = {}; p.names.forEach((k, i) => { vars[k] = m[i + 1]; });
+            if (p.open && m[1].includes(' : ')) continue; // « Style : Barre de côté » n'est pas « {km} de côté » : l'étiquette et sa valeur se traduisent à part (translateText)
             // la partie variable est traduite elle aussi (« Ajouter {x} » → « Add Key figures ») ; si elle ne l'est pas, le
             // modèle n'est pas pris (pas de phrase à moitié traduite), sauf pour une variable libre : un nom, un nombre, un texte tapé
             let miss = false;
-            const val = k => { const v = vars[k]; if (!/\p{L}/u.test(v) || FREE.test(k) || /\d/.test(v) || v === s || isMade(v)) return v; const tv = translateText(v); if (tv == null && !known(v)) miss = true; return tv ?? v; };
+            const val = k => {
+                const v = vars[k], num = /\d/.test(v);
+                if (!/\p{L}/u.test(v) || v === s || isMade(v) || k === 'err') return v;
+                if (p.quoted.includes(k)) return FREE.test(k) || num ? v : translateText(v) ?? v; // « {x} » : traduit si l'app connaît le mot, sinon tel quel
+                const date = /^(h|day|date|year|num)$/i.test(k);
+                if (FREE.test(k) && (num || !date)) { if (prose(v, date ? DATES : PARTICLES) && !/^\S+\.\w{2,5}$/.test(v)) miss = true; return v; } // « Jean de La Fontaine », « 12 mars 1850 »
+                if (num && !prose(v, null)) return v; // « Jean MAZAUD (1820–1890) », « 12 km »
+                const tv = translateText(v); if (tv == null && !known(v)) miss = true; return tv ?? v;
+            };
             const res = p.out.replace(/\{([a-z_][a-z0-9_]*)\}/gi, (x, k) => (k in vars ? val(k) : x));
             if (miss) continue;
             out = res;
@@ -347,6 +390,9 @@
                 if (v == null && core && core !== flat) { const c2 = matchPattern(core); if (c2 != null) v = lead + c2 + trail; }
                 // « Listes · Personnes et familles », « 43 personnes · 1 animal » : chaque morceau à part (un nom reste tel quel)
                 if (v == null && flat.indexOf(' · ') > 0) { let any = false; const parts = flat.split(' · ').map(x => { const tx = translateText(x); if (tx != null) any = true; return tx ?? x; }); if (any) v = parts.join(' · '); }
+                // « Taille des entrées : Normale », « Aide : … » : l'étiquette et sa valeur, traduites toutes les deux (jamais une moitié) ; « Notices d’autorité (7) »
+                let i; if (v == null && (i = flat.indexOf(' : ')) > 0) { const a = flat.slice(0, i), b = flat.slice(i + 3), ta = translateText(a), tb = ta == null && !isMade(a) ? null : translateText(b); if ((ta != null || isMade(a)) && (tb != null || isMade(b) || /^#[0-9a-f]{3,8}$/i.test(b) || !prose(b, null))) v = `${ta ?? a}: ${tb ?? b}`; }
+                if (v == null && (i = flat.search(/ (\([\d\s\u00a0\u202f.,/–-]+\)|#[0-9a-f]{6})$/iu)) > 0) { const ta = translateText(flat.slice(0, i)); if (ta != null) v = ta + flat.slice(i); } // « Blanc #FFFFFF »
             }
             if (v != null && v !== flat) res = m[1] + v + m[3];
         }

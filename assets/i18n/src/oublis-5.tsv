@@ -1,0 +1,95 @@
+fr ¦ en ¦ es ¦ de ¦ it ¦ pt ¦ pl ¦ nl
+# ── les mots qui ont deux sens : la clé porte le sens (T('Relire', {ctx: 'orthographe'}))
+orthographe|Relire ¦ Proofread ¦ Revisar ¦ Prüfen ¦ Rileggere ¦ Rever ¦ Sprawdź ¦ Nalezen
+interview|Entretien ¦ Interview ¦ Entrevista ¦ Gespräch ¦ Intervista ¦ Entrevista ¦ Wywiad ¦ Interview
+fait|Baptisé ¦ Baptised ¦ Bautizado ¦ Getauft ¦ Battezzato ¦ Batizado ¦ Ochrzczony ¦ Gedoopt
+autorisations|Droits ¦ Rights ¦ Permisos ¦ Rechte ¦ Diritti ¦ Permissões ¦ Uprawnienia ¦ Rechten
+score|Toutes les notes ¦ All scores ¦ Todas las notas ¦ Alle Bewertungen ¦ Tutti i punteggi ¦ Todas as pontuações ¦ Wszystkie oceny ¦ Alle scores
+bloc|Une partie… ¦ A part… ¦ Una parte… ¦ Ein Teil… ¦ Una parte… ¦ Uma parte… ¦ Część… ¦ Een deel…
+donnees|TABLEAU ¦ TABLE ¦ TABLA ¦ TABELLE ¦ TABELLA ¦ TABELA ¦ TABELA ¦ TABEL
+glossaire|Un mot ¦ A word ¦ Una palabra ¦ Ein Wort ¦ Una parola ¦ Uma palavra ¦ Słowo ¦ Een woord
+Livres ¦ Books ¦ Libros ¦ Bücher ¦ Libri ¦ Livros ¦ Książki ¦ Boeken
+Formation ¦ Training ¦ Formación ¦ Ausbildung ¦ Formazione ¦ Formação ¦ Wykształcenie ¦ Opleiding
+Ensemble, orchestre ¦ Ensemble, orchestra ¦ Conjunto, orquesta ¦ Ensemble, Orchester ¦ Complesso, orchestra ¦ Conjunto, orquestra ¦ Zespół, orkiestra ¦ Ensemble, orkest
+# ── les sortes d'événements livrées avec une généalogie neuve
+Mission ¦ Mission ¦ Misión ¦ Mission ¦ Missione ¦ Missão ¦ Misja ¦ Missie
+Photographie (œuvre) ¦ Photograph (artwork) ¦ Fotografía (obra) ¦ Fotografie (Werk) ¦ Fotografia (opera) ¦ Fotografia (obra) ¦ Fotografia (dzieło) ¦ Foto (werk)
+Peinture (œuvre) ¦ Painting (artwork) ¦ Pintura (obra) ¦ Gemälde (Werk) ¦ Pittura (opera) ¦ Pintura (obra) ¦ Obraz (dzieło) ¦ Schilderij (werk)
+Livre (publication) ¦ Book (publication) ¦ Libro (publicación) ¦ Buch (Veröffentlichung) ¦ Libro (pubblicazione) ¦ Livro (publicação) ¦ Książka (publikacja) ¦ Boek (publicatie)
+Film (réalisation) ¦ Film (directed) ¦ Película (dirección) ¦ Film (Regie) ¦ Film (regia) ¦ Filme (realização) ¦ Film (reżyseria) ¦ Film (regie)
+Sculpture (œuvre) ¦ Sculpture (artwork) ¦ Escultura (obra) ¦ Skulptur (Werk) ¦ Scultura (opera) ¦ Escultura (obra) ¦ Rzeźba (dzieło) ¦ Beeldhouwwerk (werk)
+Théâtre (pièce) ¦ Theatre (play) ¦ Teatro (obra) ¦ Theater (Stück) ¦ Teatro (opera) ¦ Teatro (peça) ¦ Teatr (sztuka) ¦ Theater (stuk)
+Poème (publication) ¦ Poem (publication) ¦ Poema (publicación) ¦ Gedicht (Veröffentlichung) ¦ Poesia (pubblicazione) ¦ Poema (publicação) ¦ Wiersz (publikacja) ¦ Gedicht (publicatie)
+Vidéo (œuvre) ¦ Video (artwork) ¦ Vídeo (obra) ¦ Video (Werk) ¦ Video (opera) ¦ Vídeo (obra) ¦ Wideo (dzieło) ¦ Video (werk)
+Arts plastiques (œuvre) ¦ Visual arts (artwork) ¦ Artes plásticas (obra) ¦ Bildende Kunst (Werk) ¦ Arti figurative (opera) ¦ Artes plásticas (obra) ¦ Sztuki plastyczne (dzieło) ¦ Beeldende kunst (werk)
+Danse (spectacle) ¦ Dance (show) ¦ Danza (espectáculo) ¦ Tanz (Aufführung) ¦ Danza (spettacolo) ¦ Dança (espetáculo) ¦ Taniec (spektakl) ¦ Dans (voorstelling)
+Scène / spectacle (rôle) ¦ Stage / show (role) ¦ Escena / espectáculo (papel) ¦ Bühne / Aufführung (Rolle) ¦ Scena / spettacolo (ruolo) ¦ Palco / espetáculo (papel) ¦ Scena / spektakl (rola) ¦ Toneel / voorstelling (rol)
+Incinération ¦ Cremation ¦ Incineración ¦ Feuerbestattung ¦ Cremazione ¦ Cremação ¦ Kremacja ¦ Crematie
+Jugement de naissance ¦ Birth judgment ¦ Sentencia de nacimiento ¦ Geburtsurteil ¦ Sentenza di nascita ¦ Sentença de nascimento ¦ Wyrok ustalający urodzenie ¦ Geboortevonnis
+Confirmation ¦ Confirmation ¦ Confirmación ¦ Firmung / Konfirmation ¦ Cresima ¦ Crisma ¦ Bierzmowanie ¦ Vormsel
+Bar Mitzvah ¦ Bar mitzvah ¦ Bar Mitzvá ¦ Bar Mizwa ¦ Bar mitzvah ¦ Bar Mitzvá ¦ Bar micwa ¦ Bar mitswa
+Bas Mitzvah ¦ Bat mitzvah ¦ Bat Mitzvá ¦ Bat Mizwa ¦ Bat mitzvah ¦ Bat Mitzvá ¦ Bat micwa ¦ Bat mitswa
+Circoncision ¦ Circumcision ¦ Circuncisión ¦ Beschneidung ¦ Circoncisione ¦ Circuncisão ¦ Obrzezanie ¦ Besnijdenis
+Ordination ¦ Ordination ¦ Ordenación ¦ Priesterweihe / Ordination ¦ Ordinazione ¦ Ordenação ¦ Święcenia ¦ Wijding
+Excommunication ¦ Excommunication ¦ Excomunión ¦ Exkommunikation ¦ Scomunica ¦ Excomunhão ¦ Ekskomunika ¦ Excommunicatie
+Incorporation militaire ¦ Military enlistment ¦ Incorporación militar ¦ Einberufung zum Militär ¦ Incorporazione militare ¦ Incorporação militar ¦ Wcielenie do wojska ¦ Inlijving in het leger
+Récompense militaire ¦ Military award ¦ Condecoración militar ¦ Militärische Auszeichnung ¦ Ricompensa militare ¦ Condecoração militar ¦ Odznaczenie wojskowe ¦ Militaire onderscheiding
+Prisonnier de guerre ¦ Prisoner of war ¦ Prisionero de guerra ¦ Kriegsgefangener ¦ Prigioniero di guerra ¦ Prisioneiro de guerra ¦ Jeniec wojenny ¦ Krijgsgevangene
+Immigration ¦ Immigration ¦ Inmigración ¦ Einwanderung ¦ Immigrazione ¦ Imigração ¦ Imigracja ¦ Immigratie
+Titre de noblesse ¦ Title of nobility ¦ Título nobiliario ¦ Adelstitel ¦ Titolo nobiliare ¦ Título de nobreza ¦ Tytuł szlachecki ¦ Adellijke titel
+Fausse-couche ¦ Miscarriage ¦ Aborto espontáneo ¦ Fehlgeburt ¦ Aborto spontaneo ¦ Aborto espontâneo ¦ Poronienie ¦ Miskraam
+Transaction foncière ¦ Land transaction ¦ Transacción de tierras ¦ Grundstücksgeschäft ¦ Transazione fondiaria ¦ Transação de terras ¦ Transakcja gruntowa ¦ Grondtransactie
+Mariage civil ¦ Civil marriage ¦ Matrimonio civil ¦ Zivile Trauung ¦ Matrimonio civile ¦ Casamento civil ¦ Ślub cywilny ¦ Burgerlijk huwelijk
+Licence de mariage ¦ Marriage licence ¦ Licencia matrimonial ¦ Heiratserlaubnis ¦ Licenza di matrimonio ¦ Licença de casamento ¦ Zezwolenie na ślub ¦ Huwelijksvergunning
+Accord de mariage ¦ Marriage settlement ¦ Acuerdo matrimonial ¦ Heiratsabrede ¦ Accordo matrimoniale ¦ Acordo de casamento ¦ Umowa małżeńska ¦ Huwelijksovereenkomst
+Fiançailles ¦ Engagement ¦ Compromiso matrimonial ¦ Verlobung ¦ Fidanzamento ¦ Noivado ¦ Zaręczyny ¦ Verloving
+Condamnation ¦ Conviction ¦ Condena ¦ Verurteilung ¦ Condanna ¦ Condenação ¦ Skazanie ¦ Veroordeling
+Exemplaire ¦ Copy ¦ Ejemplar ¦ Exemplar ¦ Esemplare ¦ Exemplar ¦ Egzemplarz ¦ Exemplaar
+Œuvre d’art ¦ Work of art ¦ Obra de arte ¦ Kunstwerk ¦ Opera d’arte ¦ Obra de arte ¦ Dzieło sztuki ¦ Kunstwerk
+Film, spectacle ¦ Film, show ¦ Película, espectáculo ¦ Film, Aufführung ¦ Film, spettacolo ¦ Filme, espetáculo ¦ Film, spektakl ¦ Film, voorstelling
+Organisation ¦ Organisation ¦ Organización ¦ Organisation ¦ Organizzazione ¦ Organização ¦ Organizacja ¦ Organisatie
+Organisations ¦ Organisations ¦ Organizaciones ¦ Organisationen ¦ Organizzazioni ¦ Organizações ¦ Organizacje ¦ Organisaties
+Enregistrements ¦ Recordings ¦ Grabaciones ¦ Aufnahmen ¦ Registrazioni ¦ Gravações ¦ Nagrania ¦ Opnamen
+Profils ¦ Profiles ¦ Perfiles ¦ Profile ¦ Profili ¦ Perfis ¦ Profile ¦ Profielen
+# ── trouvés par le recomptage
+🧭 L’onglet « {name} » ¦ 🧭 The “{name}” tab ¦ 🧭 La pestaña «{name}» ¦ 🧭 Der Reiter „{name}“ ¦ 🧭 La scheda «{name}» ¦ 🧭 O separador «{name}» ¦ 🧭 Karta „{name}” ¦ 🧭 Het tabblad ‘{name}’
+Les journaux de Bavière : si sa famille vivait à Munich, Augsbourg, Nuremberg… ¦ The newspapers of Bavaria: if their family lived in Munich, Augsburg, Nuremberg… ¦ Los periódicos de Baviera: si su familia vivía en Múnich, Augsburgo, Núremberg… ¦ Die Zeitungen aus Bayern: falls die Familie in München, Augsburg, Nürnberg… lebte ¦ I giornali della Baviera: se la sua famiglia viveva a Monaco, Augusta, Norimberga… ¦ Os jornais da Baviera: se a sua família vivia em Munique, Augsburgo, Nuremberga… ¦ Gazety z Bawarii: jeśli rodzina mieszkała w Monachium, Augsburgu, Norymberdze… ¦ De kranten van Beieren: als de familie in München, Augsburg, Neurenberg… woonde
+{n} est elle-même dans Wikipédia ¦ {n} is herself in Wikipedia ¦ {n} está ella misma en Wikipedia ¦ {n} steht selbst in der Wikipedia ¦ {n} è lei stessa su Wikipedia ¦ {n} está ela própria na Wikipédia ¦ {n} sama jest w Wikipedii ¦ {n} staat zelf in Wikipedia
+fiche introuvable ¦ record not found ¦ ficha no encontrada ¦ Eintrag nicht gefunden ¦ scheda non trovata ¦ ficha não encontrada ¦ nie znaleziono karty ¦ fiche niet gevonden
+hors de la généalogie ¦ outside the genealogy ¦ fuera de la genealogía ¦ außerhalb der Genealogie ¦ fuori dalla genealogia ¦ fora da genealogia ¦ poza genealogią ¦ buiten de genealogie
+peut-être vivante ¦ may be living ¦ quizá viva ¦ lebt vielleicht noch ¦ forse vivente ¦ talvez viva ¦ być może żyje ¦ leeft misschien nog
+d’Europe de l’Ouest ¦ of Western Europe ¦ de Europa Occidental ¦ aus Westeuropa ¦ dell’Europa occidentale ¦ da Europa Ocidental ¦ Europy Zachodniej ¦ uit West-Europa
+d’Europe du Nord ¦ of Northern Europe ¦ del norte de Europa ¦ aus Nordeuropa ¦ dell’Europa settentrionale ¦ da Europa do Norte ¦ Europy Północnej ¦ uit Noord-Europa
+d’Europe centrale ¦ of Central Europe ¦ de Europa Central ¦ aus Mitteleuropa ¦ dell’Europa centrale ¦ da Europa Central ¦ Europy Środkowej ¦ uit Midden-Europa
+d’Europe du Sud et des Balkans ¦ of Southern Europe and the Balkans ¦ del sur de Europa y los Balcanes ¦ aus Südeuropa und vom Balkan ¦ dell’Europa meridionale e dei Balcani ¦ do sul da Europa e dos Balcãs ¦ Europy Południowej i Bałkanów ¦ uit Zuid-Europa en de Balkan
+d’Europe de l’Est ¦ of Eastern Europe ¦ de Europa del Este ¦ aus Osteuropa ¦ dell’Europa orientale ¦ da Europa de Leste ¦ Europy Wschodniej ¦ uit Oost-Europa
+des Amériques ¦ of the Americas ¦ de América ¦ aus Amerika ¦ delle Americhe ¦ das Américas ¦ obu Ameryk ¦ uit Amerika
+d’Asie ¦ of Asia ¦ de Asia ¦ aus Asien ¦ dell’Asia ¦ da Ásia ¦ Azji ¦ uit Azië
+d’Afrique ¦ of Africa ¦ de África ¦ aus Afrika ¦ dell’Africa ¦ de África ¦ Afryki ¦ uit Afrika
+d’Océanie ¦ of Oceania ¦ de Oceanía ¦ aus Ozeanien ¦ dell’Oceania ¦ da Oceânia ¦ Oceanii ¦ uit Oceanië
+est le père ou la mère de ¦ is the father or mother of ¦ es el padre o la madre de ¦ ist Vater oder Mutter von ¦ è il padre o la madre di ¦ é o pai ou a mãe de ¦ to ojciec lub matka: ¦ is de vader of moeder van
+est l’enfant de ¦ is the child of ¦ es hijo o hija de ¦ ist das Kind von ¦ è figlio o figlia di ¦ é filho ou filha de ¦ to dziecko: ¦ is het kind van
+est le conjoint de ¦ is the spouse of ¦ es el cónyuge de ¦ ist verheiratet mit ¦ è il coniuge di ¦ é o cônjuge de ¦ to małżonek lub małżonka: ¦ is de partner van
+liens seulement (Geneanet ne reçoit pas les fichiers) ¦ links only (Geneanet doesn’t take the files) ¦ solo enlaces (Geneanet no recibe los archivos) ¦ nur Links (Geneanet nimmt keine Dateien an) ¦ solo link (Geneanet non riceve i file) ¦ só ligações (a Geneanet não recebe os ficheiros) ¦ tylko linki (Geneanet nie przyjmuje plików) ¦ alleen links (Geneanet neemt geen bestanden aan)
+aucun (Ancestry ne reprend pas les médias d’un GEDCOM) ¦ none (Ancestry doesn’t take media from a GEDCOM) ¦ ninguno (Ancestry no toma los medios de un GEDCOM) ¦ keine (Ancestry übernimmt keine Medien aus einer GEDCOM-Datei) ¦ nessuno (Ancestry non riprende i media di un GEDCOM) ¦ nenhum (o Ancestry não aceita os média de um GEDCOM) ¦ brak (Ancestry nie przejmuje mediów z pliku GEDCOM) ¦ geen (Ancestry neemt geen media uit een GEDCOM over)
+« [Lieu-dit] - Commune, code INSEE, département, région, pays » ¦ “[Locality] - Municipality, INSEE code, department, region, country” ¦ «[Paraje] - Municipio, código INSEE, departamento, región, país» ¦ „[Flurname] - Gemeinde, INSEE-Code, Département, Region, Land“ ¦ «[Località] - Comune, codice INSEE, dipartimento, regione, paese» ¦ «[Lugar] - Município, código INSEE, departamento, região, país» ¦ „[Przysiółek] - Gmina, kod INSEE, departament, region, kraj” ¦ ‘[Gehucht] - Gemeente, INSEE-code, departement, regio, land’
+« Commune, département, région, pays » ¦ “Municipality, department, region, country” ¦ «Municipio, departamento, región, país» ¦ „Gemeinde, Département, Region, Land“ ¦ «Comune, dipartimento, regione, paese» ¦ «Município, departamento, região, país» ¦ „Gmina, departament, region, kraj” ¦ ‘Gemeente, departement, regio, land’
+Barre de côté ¦ Side bar ¦ Barra lateral ¦ Seitenbalken ¦ Barra laterale ¦ Barra lateral ¦ Pasek z boku ¦ Zijbalk
+Fond doux ¦ Soft background ¦ Fondo suave ¦ Sanfter Hintergrund ¦ Sfondo tenue ¦ Fundo suave ¦ Łagodne tło ¦ Zachte achtergrond
+Choisir l’image A ¦ Choose image A ¦ Elegir la imagen A ¦ Bild A wählen ¦ Scegli l’immagine A ¦ Escolher a imagem A ¦ Wybierz obraz A ¦ Afbeelding A kiezen
+Choisir l’image B ¦ Choose image B ¦ Elegir la imagen B ¦ Bild B wählen ¦ Scegli l’immagine B ¦ Escolher a imagem B ¦ Wybierz obraz B ¦ Afbeelding B kiezen
+le fichier la désigne comme personne de départ ¦ the file names this person as the starting person ¦ el archivo la señala como persona de partida ¦ die Datei nennt sie als Ausgangsperson ¦ il file la indica come persona di partenza ¦ o ficheiro indica-a como pessoa de partida ¦ plik wskazuje ją jako osobę początkową ¦ het bestand wijst deze persoon aan als beginpersoon
+elle porte le numéro Sosa 1 dans le fichier ¦ this person is Sosa no. 1 in the file ¦ lleva el número Sosa 1 en el archivo ¦ sie hat in der Datei die Kekulé-Nummer 1 ¦ ha il numero Sosa 1 nel file ¦ tem o número Sosa 1 no ficheiro ¦ ma w pliku numer Sosy 1 ¦ deze persoon heeft in het bestand kwartiernummer 1
+c’est elle qui a le plus d’ancêtres dans le fichier ¦ this person has the most ancestors in the file ¦ es quien tiene más ancestros en el archivo ¦ sie hat die meisten Vorfahren in der Datei ¦ è chi ha più antenati nel file ¦ é quem tem mais antepassados no ficheiro ¦ ma w pliku najwięcej przodków ¦ deze persoon heeft de meeste voorouders in het bestand
+c’est la première fiche du fichier ¦ it’s the first record in the file ¦ es la primera ficha del archivo ¦ es ist der erste Eintrag der Datei ¦ è la prima scheda del file ¦ é a primeira ficha do ficheiro ¦ to pierwsza karta w pliku ¦ het is de eerste fiche van het bestand
+c’est la première fiche du fichier (il n’a aucun lien de famille) ¦ it’s the first record in the file (which has no family links) ¦ es la primera ficha del archivo (no tiene ningún vínculo familiar) ¦ es ist der erste Eintrag der Datei (sie enthält keine Familienverbindungen) ¦ è la prima scheda del file (che non ha legami di famiglia) ¦ é a primeira ficha do ficheiro (que não tem ligações de família) ¦ to pierwsza karta w pliku (nie ma w nim żadnych więzów rodzinnych) ¦ het is de eerste fiche van het bestand (het bevat geen familiebanden)
+# ── les mots comptés
+=marque ¦ mark|marks ¦ marca|marcas ¦ Markierung|Markierungen ¦ segno|segni ¦ marca|marcas ¦ znak|znaki|znaków ¦ merk|merken
+=remplacement fait ¦ replacement made|replacements made ¦ sustitución hecha|sustituciones hechas ¦ Ersetzung vorgenommen|Ersetzungen vorgenommen ¦ sostituzione fatta|sostituzioni fatte ¦ substituição feita|substituições feitas ¦ wykonana zamiana|wykonane zamiany|wykonanych zamian ¦ vervanging gedaan|vervangingen gedaan
+=n’a pas encore été cherché. ¦ hasn’t been searched yet.|haven’t been searched yet. ¦ aún no se ha buscado.|aún no se han buscado. ¦ wurde noch nicht gesucht.|wurden noch nicht gesucht. ¦ non è ancora stato cercato.|non sono ancora stati cercati. ¦ ainda não foi pesquisado.|ainda não foram pesquisados. ¦ nie został jeszcze sprawdzony.|nie zostały jeszcze sprawdzone.|nie zostało jeszcze sprawdzonych. ¦ is nog niet opgezocht.|zijn nog niet opgezocht.
+=ligne à décider ¦ row to decide on|rows to decide on ¦ línea por decidir|líneas por decidir ¦ Zeile zu entscheiden|Zeilen zu entscheiden ¦ riga da decidere|righe da decidere ¦ linha por decidir|linhas por decidir ¦ wiersz do rozstrzygnięcia|wiersze do rozstrzygnięcia|wierszy do rozstrzygnięcia ¦ regel om over te beslissen|regels om over te beslissen
+=changement ajouté ¦ change added|changes added ¦ cambio añadido|cambios añadidos ¦ Änderung hinzugefügt|Änderungen hinzugefügt ¦ modifica aggiunta|modifiche aggiunte ¦ alteração adicionada|alterações adicionadas ¦ zmiana dodana|zmiany dodane|zmian dodanych ¦ wijziging toegevoegd|wijzigingen toegevoegd
+=changement nouveau ou différent ¦ new or different change|new or different changes ¦ cambio nuevo o diferente|cambios nuevos o diferentes ¦ neue oder andere Änderung|neue oder andere Änderungen ¦ modifica nuova o diversa|modifiche nuove o diverse ¦ alteração nova ou diferente|alterações novas ou diferentes ¦ nowa lub inna zmiana|nowe lub inne zmiany|nowych lub innych zmian ¦ nieuwe of andere wijziging|nieuwe of andere wijzigingen
+=changement depuis ¦ change since then|changes since then ¦ cambio desde entonces|cambios desde entonces ¦ Änderung seitdem|Änderungen seitdem ¦ modifica da allora|modifiche da allora ¦ alteração desde então|alterações desde então ¦ zmiana od tego czasu|zmiany od tego czasu|zmian od tego czasu ¦ wijziging sindsdien|wijzigingen sindsdien
+=nouveau décès possible ¦ possible new death|possible new deaths ¦ nueva defunción posible|nuevas defunciones posibles ¦ möglicher neuer Sterbefall|mögliche neue Sterbefälle ¦ nuovo decesso possibile|nuovi decessi possibili ¦ novo óbito possível|novos óbitos possíveis ¦ możliwy nowy zgon|możliwe nowe zgony|możliwych nowych zgonów ¦ mogelijk nieuw overlijden|mogelijke nieuwe overlijdens
+Ces personnes sont vivantes, donc masquées dans les diagrammes. Pour les voir chez toi : Réglages → Écrans → « 📊 Diagrammes » → « Montrer aussi les vivants (seulement chez toi) ». ¦ These people are living, so they are hidden in diagrams. To see them on your own device: Settings → Screens → “📊 Diagrams” → “Also show living people (only on your own device)”. ¦ Estas personas están vivas, por eso están ocultas en los diagramas. Para verlas en tu equipo: Ajustes → Pantallas → «📊 Diagramas» → «Mostrar también a las personas vivas (solo en tu equipo)». ¦ Diese Personen leben noch und sind deshalb in den Diagrammen verborgen. Um sie bei dir zu sehen: Einstellungen → Bildschirme → „📊 Diagramme“ → „Auch lebende Personen zeigen (nur bei dir)“. ¦ Queste persone sono viventi, quindi nascoste nei diagrammi. Per vederle sul tuo dispositivo: Impostazioni → Schermate → «📊 Diagrammi» → «Mostra anche i viventi (solo sul tuo dispositivo)». ¦ Estas pessoas estão vivas, por isso estão ocultas nos diagramas. Para as veres no teu dispositivo: Definições → Ecrãs → «📊 Diagramas» → «Mostrar também as pessoas vivas (só no teu dispositivo)». ¦ Te osoby żyją, dlatego są ukryte na diagramach. Aby zobaczyć je u siebie: Ustawienia → Ekrany → „📊 Diagramy” → „Pokazuj też osoby żyjące (tylko u ciebie)”. ¦ Deze personen leven nog en zijn daarom verborgen in de diagrammen. Om ze bij jou te zien: Instellingen → Schermen → ‘📊 Diagrammen’ → ‘Ook levende personen tonen (alleen bij jou)’.

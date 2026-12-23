@@ -12,7 +12,7 @@ Signature — {t} ¦ Υπογραφή — {t} ¦ Подпис — {t}
 L’export Word n’est pas chargé. ¦ Η εξαγωγή σε Word δεν έχει φορτωθεί. ¦ Експортът към Word не е зареден.
 Éclaircir / restaurer l’image ¦ Φωτεινότερη / αποκατάσταση εικόνας ¦ Изсветли / възстанови изображението
 le texte mis en page, à ouvrir dans Word ou LibreOffice (.docx) ¦ το σελιδοποιημένο κείμενο, για άνοιγμα σε Word ή LibreOffice (.docx) ¦ оформеният текст, за отваряне в Word или LibreOffice (.docx)
-Ouvrir cette signature dans « Signatures et sceaux » : le papier s’efface, l’encre devient un tracé net ¦ Άνοιξε αυτή την υπογραφή στο « Υπογραφές και σφραγίδες »: το χαρτί σβήνεται, το μελάνι γίνεται καθαρή γραμμή ¦ Отвори този подпис в « Подписи и печати »: хартията изчезва, мастилото става ясна линия
+Ouvrir cette signature dans « Signatures et sceaux » : le papier s’efface, l’encre devient un tracé net ¦ Άνοιξε αυτή την υπογραφή στο «Υπογραφές και σφραγίδες»: το χαρτί σβήνεται, το μελάνι γίνεται καθαρή γραμμή ¦ Отвори този подпис в „Подписи и печати“: хартията изчезва, мастилото става ясна линия
 Détourer la signature ¦ Απομόνωση της υπογραφής ¦ Изрежи подписа
 + {n} autres : zoome pour les voir. ¦ + {n} ακόμα: μεγέθυνε για να τα δεις. ¦ + още {n}: приближи, за да ги видиш.
 1 case repérée ¦ 1 επισημασμένο κουτί ¦ 1 отбелязано поле
@@ -37,7 +37,7 @@ Chargement du graphique… ¦ Φόρτωση γραφήματος… ¦ Заре
 Choisis d’abord la personne de départ (Sosa 1). ¦ Διάλεξε πρώτα το αρχικό άτομο (Sosa 1). ¦ Първо избери началния човек (Соса 1).
 Colorer les cases : une étiquette, une branche, ou les fiches sans source ¦ Χρωμάτισε τα κουτιά: μια ετικέτα, έναν κλάδο ή τις καρτέλες χωρίς πηγή ¦ Оцвети полетата: етикет, клон или картоните без източник
 Dans cette zone ¦ Σε αυτή την περιοχή ¦ В тази област
-Dans la fenêtre d’impression, choisis « Enregistrer en PDF ». ¦ Στο παράθυρο εκτύπωσης, διάλεξε « Αποθήκευση ως PDF ». ¦ В прозореца за печат избери « Запази като PDF ».
+Dans la fenêtre d’impression, choisis « Enregistrer en PDF ». ¦ Στο παράθυρο εκτύπωσης, διάλεξε «Αποθήκευση ως PDF». ¦ В прозореца за печат избери „Запази като PDF“.
 De {a} à {b} ¦ Από {a} έως {b} ¦ От {a} до {b}
 Depuis {a} ¦ Από {a} ¦ От {a}
 Famille de {nm} ¦ Οικογένεια του/της {nm} ¦ Семейство на {nm}
@@ -46,7 +46,7 @@ GRAPHIQUES ¦ ΓΡΑΦΗΜΑΤΑ ¦ ГРАФИКИ
 Grand arbre à assembler ¦ Μεγάλο δέντρο για συναρμολόγηση ¦ Голямо дърво за сглобяване
 Génération {g} : {n}{y} ¦ Γενιά {g}: {n}{y} ¦ Поколение {g}: {n}{y}
 Image impossible avec ce fond de carte : choisis PDF. ¦ Δεν γίνεται εικόνα με αυτό το υπόβαθρο χάρτη: διάλεξε PDF. ¦ С този фон на картата не става изображение: избери PDF.
-Imprime à 100 % (sans « ajuster à la page »). ¦ Εκτύπωσε στο 100 % (χωρίς « προσαρμογή στη σελίδα »). ¦ Печатай на 100 % (без « побиране в страницата »).
+Imprime à 100 % (sans « ajuster à la page »). ¦ Εκτύπωσε στο 100 % (χωρίς «προσαρμογή στη σελίδα»). ¦ Печатай на 100 % (без „побиране в страницата“).
 Imprimer ce graphique (⌘P) ¦ Εκτύπωση αυτού του γραφήματος (⌘P) ¦ Отпечатай тази графика (⌘P)
 Imprimer la carte affichée (⌘P) ¦ Εκτύπωση του χάρτη που εμφανίζεται (⌘P) ¦ Отпечатай показаната карта (⌘P)
 Imprimer l’arbre en grand, sur plusieurs feuilles A4 ou A3 à assembler ¦ Εκτύπωση του δέντρου σε μεγάλο μέγεθος, σε πολλά φύλλα A4 ή A3 για συναρμολόγηση ¦ Отпечатай дървото в голям формат, на няколко листа A4 или A3 за сглобяване
@@ -100,7 +100,7 @@ ses ascendants ¦ οι πρόγονοί της ¦ нейните предци
 {what} de {nm} (créer la fiche ou relier une fiche) ¦ {what} του/της {nm} (δημιουργία καρτέλας ή σύνδεση καρτέλας) ¦ {what} на {nm} (създай картон или свържи картон)
 {x} se pose ici ¦ {x} μπαίνει εδώ ¦ {x} се поставя тук
 © contributeurs OpenStreetMap ¦ © συντελεστές του OpenStreetMap ¦ © сътрудници на OpenStreetMap
-« {x} » n’a pas encore de position sur la carte. ¦ Το « {x} » δεν έχει ακόμα θέση στον χάρτη. ¦ « {x} » още няма позиция на картата.
+« {x} » n’a pas encore de position sur la carte. ¦ Το «{x}» δεν έχει ακόμα θέση στον χάρτη. ¦ „{x}“ още няма позиция на картата.
 Âge {a} – {b} ¦ Ηλικία {a} – {b} ¦ Възраст {a} – {b}
 Étiquette : {x} ¦ Ετικέτα: {x} ¦ Етикет: {x}
 à gauche : {x} ¦ αριστερά: {x} ¦ вляво: {x}
@@ -125,12 +125,12 @@ Partir de ¦ Ξεκίνα από ¦ Започни от
 Barres de vie ¦ Μπάρες ζωής ¦ Ленти на живота
 Âge à chaque événement ¦ Ηλικία σε κάθε γεγονός ¦ Възраст при всяко събитие
 Anomalies en rouge ¦ Ανωμαλίες με κόκκινο ¦ Аномалии в червено
-Aucune vue pour l’instant : règle la frise, puis « 💾 Enregistrer la vue ». ¦ Καμία προβολή ακόμα: ρύθμισε την ταινία χρόνου, μετά « 💾 Αποθήκευση προβολής ». ¦ Засега няма изгледи: настрой времевата лента, после « 💾 Запази изгледа ».
+Aucune vue pour l’instant : règle la frise, puis « 💾 Enregistrer la vue ». ¦ Καμία προβολή ακόμα: ρύθμισε την ταινία χρόνου, μετά «💾 Αποθήκευση προβολής». ¦ Засега няма изгледи: настрой времевата лента, после „💾 Запази изгледа“.
 Le monde autour… ¦ Ο κόσμος γύρω… ¦ Светът наоколо…
 Chercher dans la frise… (nom, lieu, année) ¦ Αναζήτηση στην ταινία χρόνου… (όνομα, τόπος, έτος) ¦ Търси във времевата лента… (име, място, година)
 Chronologie de {x} ¦ Χρονολόγιο του/της {x} ¦ Хронология на {x}
-Vue « {name} » affichée. ¦ Η προβολή « {name} » εμφανίζεται. ¦ Изгледът « {name} » е показан.
-Vue « {name} » supprimée ¦ Η προβολή « {name} » διαγράφηκε ¦ Изгледът « {name} » е изтрит
+Vue « {name} » affichée. ¦ Η προβολή «{name}» εμφανίζεται. ¦ Изгледът „{name}“ е показан.
+Vue « {name} » supprimée ¦ Η προβολή «{name}» διαγράφηκε ¦ Изгледът „{name}“ е изтрит
 Partir de cette personne ¦ Ξεκίνα από αυτό το άτομο ¦ Започни от този човек
 Comparer avec la personne de départ ¦ Σύγκριση με το αρχικό άτομο ¦ Сравни с началния човек
 Copier la ligne ¦ Αντιγραφή γραμμής ¦ Копирай реда
@@ -159,7 +159,7 @@ tableur ¦ υπολογιστικό φύλλο ¦ електронна табл�
 🎖 Militaire ¦ 🎖 Στρατιωτικά ¦ 🎖 Военна служба
 🏠 Recensements ¦ 🏠 Απογραφές ¦ 🏠 Преброявания
 📌 Autres ¦ 📌 Άλλα ¦ 📌 Други
-Aucune vue pour l’instant : choisis les fiches, puis « 💾 Enregistrer la vue ». ¦ Καμία προβολή ακόμα: διάλεξε τις καρτέλες, μετά « 💾 Αποθήκευση προβολής ». ¦ Засега няма изгледи: избери картоните, после « 💾 Запази изгледа ».
+Aucune vue pour l’instant : choisis les fiches, puis « 💾 Enregistrer la vue ». ¦ Καμία προβολή ακόμα: διάλεξε τις καρτέλες, μετά «💾 Αποθήκευση προβολής». ¦ Засега няма изгледи: избери картоните, после „💾 Запази изгледа“.
 Choisir {x} ¦ Επιλογή {x} ¦ Избери {x}
 Inverser A et B ¦ Αντιστροφή A και B ¦ Размени A и B
 L’acte transcrit ¦ Η μεταγραμμένη πράξη ¦ Преписаният акт
@@ -197,7 +197,7 @@ Fiche gardée : ¦ Καρτέλα που κρατιέται: ¦ Запазен �
 Rien à choisir : les deux fiches ne se contredisent pas. ¦ Τίποτα για επιλογή: οι δύο καρτέλες δεν αντιφάσκουν. ¦ Няма какво да избираш: двата картона не си противоречат.
 {n} événement(s) présent(s) sur une seule fiche : gardé(s) tel(s) quel(s). ¦ {n} γεγονότα μόνο σε μία καρτέλα: κρατήθηκαν όπως είναι. ¦ {n} събития само в един картон: запазени както са.
 Fusionner les deux fiches ? ¦ Συγχώνευση των δύο καρτελών; ¦ Да се обединят ли двата картона?
-« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis elle disparaît. Une fusion ne peut pas être annulée. ¦ Η « {b} » θα συγχωνευθεί στην « {a} »: ό,τι την αφορά περνά στην « {a} », μετά εξαφανίζεται. Η συγχώνευση δεν αναιρείται. ¦ « {b} » ще бъде обединен в « {a} »: всичко, което го засяга, минава към « {a} », после той изчезва. Обединяването не може да се отмени.
+« {b} » sera fusionnée dans « {a} » : tout ce qui la concerne passe sur « {a} », puis elle disparaît. Une fusion ne peut pas être annulée. ¦ Η «{b}» θα συγχωνευθεί στην «{a}»: ό,τι την αφορά περνά στην «{a}», μετά εξαφανίζεται. Η συγχώνευση δεν αναιρείται. ¦ „{b}“ ще бъде обединен в „{a}“: всичко, което го засяга, минава към „{a}“, после той изчезва. Обединяването не може да се отмени.
 🔀 Fusionner ¦ 🔀 Συγχώνευση ¦ 🔀 Обедини
 Fusion faite, mais une valeur n’a pas pu être reprise : {err} ¦ Η συγχώνευση έγινε, αλλά μια τιμή δεν μπόρεσε να μεταφερθεί: {err} ¦ Обединяването е направено, но една стойност не можа да се пренесе: {err}
 Fiches fusionnées : {n} événement(s) en double retiré(s) ¦ Οι καρτέλες συγχωνεύθηκαν: αφαιρέθηκαν {n} διπλά γεγονότα ¦ Картоните са обединени: премахнати {n} повтарящи се събития
@@ -248,17 +248,17 @@ Copier vers… ¦ Αντιγραφή σε… ¦ Копирай в…
 Croissance ¦ Ανάπτυξη ¦ Растеж
 Croissance de la base mois par mois ¦ Ανάπτυξη της βάσης μήνα με μήνα ¦ Растеж на базата месец по месец
 Croissance indisponible. ¦ Η ανάπτυξη δεν είναι διαθέσιμη. ¦ Растежът не е наличен.
-Dans la fenêtre, « ⤓ PDF » ¦ Στο παράθυρο, « ⤓ PDF » ¦ В прозореца « ⤓ PDF »
+Dans la fenêtre, « ⤓ PDF » ¦ Στο παράθυρο, «⤓ PDF» ¦ В прозореца „⤓ PDF“
 Date butoir ¦ Προθεσμία ¦ Краен срок
 De cujus (ses ancêtres et descendants) ¦ De cujus (οι πρόγονοι και οι απόγονοί του) ¦ De cujus (предците и потомците му)
-Des objectifs au long cours (« 8 générations complètes d’ici décembre », « 100 actes transcrits ») avec une barre de progression calculée sur la base et une date butoir. ¦ Μακροπρόθεσμοι στόχοι (« 8 πλήρεις γενιές ως τον Δεκέμβριο », « 100 μεταγραμμένες πράξεις ») με μπάρα προόδου υπολογισμένη στη βάση και προθεσμία. ¦ Дългосрочни цели (« 8 пълни поколения до декември », « 100 преписани акта ») с лента за напредък, изчислена по базата, и краен срок.
+Des objectifs au long cours (« 8 générations complètes d’ici décembre », « 100 actes transcrits ») avec une barre de progression calculée sur la base et une date butoir. ¦ Μακροπρόθεσμοι στόχοι («8 πλήρεις γενιές ως τον Δεκέμβριο», «100 μεταγραμμένες πράξεις») με μπάρα προόδου υπολογισμένη στη βάση και προθεσμία. ¦ Дългосрочни цели („8 пълни поколения до декември“, „100 преписани акта“) с лента за напредък, изчислена по базата, и краен срок.
 Des questions sur un ancêtre envoyées en un fichier à un proche ; ses réponses reviennent dans les fiches. ¦ Ερωτήσεις για έναν πρόγονο σε ένα αρχείο προς έναν συγγενή· οι απαντήσεις του επιστρέφουν στις καρτέλες. ¦ Въпроси за предец, изпратени с един файл на близък; отговорите се връщат в картоните.
 Dossier (enquête) ¦ Φάκελος (έρευνα) ¦ Досие (разследване)
 Démarre le chronomètre quand tu te mets à chercher : le temps passé est rangé par jour et par sujet. ¦ Ξεκίνα το χρονόμετρο όταν αρχίζεις να ψάχνεις: ο χρόνος καταγράφεται ανά ημέρα και ανά θέμα. ¦ Пусни хронометъра, когато започнеш да търсиш: времето се подрежда по дни и по теми.
 En plein écran : le portrait, chaque étape avec sa date et son lieu, les photos, la carte. Espace = pause, flèches = avant / après, Échap = fin. ¦ Σε πλήρη οθόνη: το πορτρέτο, κάθε στάδιο με την ημερομηνία και τον τόπο του, οι φωτογραφίες, ο χάρτης. Διάστημα = παύση, βέλη = πίσω / μπροστά, Esc = τέλος. ¦ На цял екран: портретът, всеки етап с датата и мястото си, снимките, картата. Интервал = пауза, стрелки = назад / напред, Esc = край.
 Entretien supprimé (le son reste dans les médias). ¦ Η συνέντευξη διαγράφηκε (ο ήχος μένει στα πολυμέσα). ¦ Интервюто е изтрито (звукът остава в медиите).
 Essaie le lendemain, ou complète les dates exactes des actes. ¦ Δοκίμασε την επόμενη μέρα ή συμπλήρωσε τις ακριβείς ημερομηνίες των πράξεων. ¦ Опитай следващия ден или допълни точните дати на актовете.
-Essaie un autre mot : « lettre », « carte », « jeu »… ¦ Δοκίμασε άλλη λέξη: « γράμμα », « κάρτα », « παιχνίδι »… ¦ Опитай друга дума: « писмо », « картичка », « игра »…
+Essaie un autre mot : « lettre », « carte », « jeu »… ¦ Δοκίμασε άλλη λέξη: «γράμμα», «κάρτα», «παιχνίδι»… ¦ Опитай друга дума: „писмо“, „картичка“, „игра“…
 Et toi, que sais-tu encore de {name} ? ¦ Κι εσύ, τι άλλο ξέρεις για {name}; ¦ А ти какво още знаеш за {name}?
 Ex. : 8 générations complètes d’ici décembre, 100 actes transcrits. ¦ Π.χ.: 8 πλήρεις γενιές ως τον Δεκέμβριο, 100 μεταγραμμένες πράξεις. ¦ Напр.: 8 пълни поколения до декември, 100 преписани акта.
 Exporter ce widget (PDF) ¦ Εξαγωγή αυτού του widget (PDF) ¦ Експортирай този уиджет (PDF)
@@ -288,8 +288,8 @@ PDF (bilan imprimable) ¦ PDF (απολογισμός για εκτύπωση) �
 Page enregistrée. ¦ Η σελίδα αποθηκεύτηκε. ¦ Страницата е запазена.
 Page filtrée : {what}. ¦ Φιλτραρισμένη σελίδα: {what}. ¦ Филтрирана страница: {what}.
 Page web (.html) ¦ Ιστοσελίδα (.html) ¦ Уеб страница (.html)
-Page « {name} » supprimée, avec {widgets}. ¦ Η σελίδα « {name} » διαγράφηκε, μαζί με {widgets}. ¦ Страницата « {name} » е изтрита заедно с {widgets}.
-Page « {name} » supprimée. ¦ Η σελίδα « {name} » διαγράφηκε. ¦ Страницата « {name} » е изтрита.
+Page « {name} » supprimée, avec {widgets}. ¦ Η σελίδα «{name}» διαγράφηκε, μαζί με {widgets}. ¦ Страницата „{name}“ е изтрита заедно с {widgets}.
+Page « {name} » supprimée. ¦ Η σελίδα «{name}» διαγράφηκε. ¦ Страницата „{name}“ е изтрита.
 Pas assez d’éléments pour un diaporama. ¦ Δεν υπάρχουν αρκετά στοιχεία για προβολή διαφανειών. ¦ Няма достатъчно елементи за слайдшоу.
 Pas encore de mariage noté pour ce couple. ¦ Δεν έχει καταγραφεί ακόμα γάμος για αυτό το ζευγάρι. ¦ За тази двойка още няма записан брак.
 Passeport supprimé. ¦ Το διαβατήριο διαγράφηκε. ¦ Паспортът е изтрит.
@@ -322,9 +322,9 @@ Une personne, et le diaporama est prêt : son portrait, chaque étape avec sa da
 Une seule chose concrète à faire, remplie dans le widget : la date de mariage d’un couple, la naissance d’un ancêtre… puis ✓. ¦ Ένα μόνο συγκεκριμένο πράγμα να κάνεις, συμπληρωμένο στο widget: η ημερομηνία γάμου ενός ζευγαριού, η γέννηση ενός προγόνου… μετά ✓. ¦ Едно конкретно нещо за правене, попълва се в уиджета: датата на брака на двойка, раждането на предец… после ✓.
 Une vie en diaporama ¦ Μια ζωή σε προβολή διαφανειών ¦ Един живот в слайдшоу
 Widget ¦ Widget ¦ Уиджет
-Widget copié vers « {name} ». ¦ Το widget αντιγράφηκε στο « {name} ». ¦ Уиджетът е копиран в « {name} ».
+Widget copié vers « {name} ». ¦ Το widget αντιγράφηκε στο «{name}». ¦ Уиджетът е копиран в „{name}“.
 Widget dupliqué. ¦ Το widget αντιγράφηκε. ¦ Уиджетът е дублиран.
-Widget « {name} » supprimé. ¦ Το widget « {name} » διαγράφηκε. ¦ Уиджетът « {name} » е изтрит.
+Widget « {name} » supprimé. ¦ Το widget «{name}» διαγράφηκε. ¦ Уиджетът „{name}“ е изтрит.
 actes transcrits ¦ μεταγραμμένες πράξεις ¦ преписани акта
 ajoutés sur {n} mois ¦ προστέθηκαν σε {n} μήνες ¦ добавени за {n} месеца
 ancêtres Sosa ¦ πρόγονοι Sosa ¦ предци Соса
@@ -351,31 +351,31 @@ trésor ¦ θησαυρός ¦ съкровище
 {who} est né ¦ Ο {who} γεννήθηκε ¦ {who} е роден
 {who} est née ¦ Η {who} γεννήθηκε ¦ {who} е родена
 {who} se sont mariés ¦ Οι {who} παντρεύτηκαν ¦ {who} сключиха брак
-« {title} » caché (⚙️ Réglages pour le remontrer). ¦ Το « {title} » κρύφτηκε (⚙️ Ρυθμίσεις για να ξαναφανεί). ¦ « {title} » е скрит (⚙️ Настройки, за да се покаже пак).
-« {title} » retiré des favoris. ¦ Το « {title} » αφαιρέθηκε από τα αγαπημένα. ¦ « {title} » е махнат от любими.
-« {title} » supprimé. ¦ Το « {title} » διαγράφηκε. ¦ « {title} » е изтрит.
+« {title} » caché (⚙️ Réglages pour le remontrer). ¦ Το «{title}» κρύφτηκε (⚙️ Ρυθμίσεις για να ξαναφανεί). ¦ „{title}“ е скрит (⚙️ Настройки, за да се покаже пак).
+« {title} » retiré des favoris. ¦ Το «{title}» αφαιρέθηκε από τα αγαπημένα. ¦ „{title}“ е махнат от любими.
+« {title} » supprimé. ¦ Το «{title}» διαγράφηκε. ¦ „{title}“ е изтрит.
 À ouvrir ou envoyer tel quel ¦ Για άνοιγμα ή αποστολή ως έχει ¦ За отваряне или изпращане както е
 Écris la date (même approximative). ¦ Γράψε την ημερομηνία (έστω κατά προσέγγιση). ¦ Напиши датата (дори приблизителна).
 Écris le nom du proche. ¦ Γράψε το όνομα του συγγενή. ¦ Напиши името на близкия.
 à {n} ans ¦ σε ηλικία {n} ετών ¦ на {n} години
 ‹ Veille ¦ ‹ Προηγούμενη μέρα ¦ ‹ Предния ден
 ↕ Réordonner les widgets ¦ ↕ Αναδιάταξη των widget ¦ ↕ Пренареди уиджетите
-⏱ C’est parti : « {s} ». ¦ ⏱ Ξεκινάμε: « {s} ». ¦ ⏱ Тръгваме: « {s} ».
+⏱ C’est parti : « {s} ». ¦ ⏱ Ξεκινάμε: «{s}». ¦ ⏱ Тръгваме: „{s}“.
 ⏱ Temps de recherche ¦ ⏱ Χρόνος αναζήτησης ¦ ⏱ Време за търсене
-⏱ {t} rangées dans « {s} ». ¦ ⏱ {t} καταγράφηκαν στο « {s} ». ¦ ⏱ {t} записани в « {s} ».
+⏱ {t} rangées dans « {s} ». ¦ ⏱ {t} καταγράφηκαν στο «{s}». ¦ ⏱ {t} записани в „{s}“.
 ▶ Démarrer ¦ ▶ Έναρξη ¦ ▶ Старт
 ✉ Envoyé ¦ ✉ Στάλθηκε ¦ ✉ Изпратено
 ✓ Mariage ajouté. ¦ ✓ Ο γάμος προστέθηκε. ¦ ✓ Бракът е добавен.
 ✓ Naissance ajoutée. ¦ ✓ Η γέννηση προστέθηκε. ¦ ✓ Раждането е добавено.
 ✕ Tout montrer ¦ ✕ Εμφάνιση όλων ¦ ✕ Покажи всичко
 ⭐ Favoris ¦ ⭐ Αγαπημένα ¦ ⭐ Любими
-⭐ « {title} » dans les favoris. ¦ ⭐ Το « {title} » στα αγαπημένα. ¦ ⭐ « {title} » е в любими.
+⭐ « {title} » dans les favoris. ¦ ⭐ Το «{title}» στα αγαπημένα. ¦ ⭐ „{title}“ е в любими.
 ＋ Ajouter un widget ¦ ＋ Προσθήκη widget ¦ ＋ Добави уиджет
 ＋ Objectif ¦ ＋ Στόχος ¦ ＋ Цел
 🎞 Lancer le diaporama ¦ 🎞 Έναρξη προβολής διαφανειών ¦ 🎞 Пусни слайдшоуто
 🎯 Mes objectifs ¦ 🎯 Οι στόχοι μου ¦ 🎯 Моите цели
 📈 Croissance de la base ¦ 📈 Ανάπτυξη της βάσης ¦ 📈 Растеж на базата
-📌 « {block} » de {name} mis dans le tableau de bord, page « {page} ». ¦ 📌 Το « {block} » του/της {name} μπήκε στον πίνακα ελέγχου, σελίδα « {page} ». ¦ 📌 « {block} » на {name} е сложен в таблото, страница « {page} ».
+📌 « {block} » de {name} mis dans le tableau de bord, page « {page} ». ¦ 📌 Το «{block}» του/της {name} μπήκε στον πίνακα ελέγχου, σελίδα «{page}». ¦ 📌 „{block}“ на {name} е сложен в таблото, страница „{page}“.
 📚 Atelier ¦ 📚 Εργαστήριο ¦ 📚 Работилница
 📮 Préparer et télécharger ¦ 📮 Προετοιμασία και λήψη ¦ 📮 Подготви и изтегли
 🔎 Filtrer cette page ¦ 🔎 Φιλτράρισμα αυτής της σελίδας ¦ 🔎 Филтрирай тази страница
@@ -395,7 +395,7 @@ Aucun groupe. ¦ Καμία ομάδα. ¦ Няма групи.
 Aucun test. ¦ Κανένα τεστ. ¦ Няма тестове.
 Aucune piste dans cette enquête. ¦ Κανένα στοιχείο έρευνας σε αυτή την έρευνα. ¦ Няма следи в това разследване.
 Aucune piste. ¦ Κανένα στοιχείο έρευνας. ¦ Няма следи.
-Battue « {title} » supprimée ¦ Το χτένισμα « {title} » διαγράφηκε ¦ Претърсването « {title} » е изтрито
+Battue « {title} » supprimée ¦ Το χτένισμα «{title}» διαγράφηκε ¦ Претърсването „{title}“ е изтрито
 CONCLUSION ¦ ΣΥΜΠΕΡΑΣΜΑ ¦ ЗАКЛЮЧЕНИЕ
 Ce que l’enquête a établi ¦ Τι απέδειξε η έρευνα ¦ Какво установи разследването
 Ce qui est reconstitué ¦ Τι ανασυνθέθηκε ¦ Какво е възстановено
@@ -419,7 +419,7 @@ Conclusion ajoutée sur la fiche de {name} ¦ Το συμπέρασμα προσ
 Conclusion enregistrée ¦ Το συμπέρασμα αποθηκεύτηκε ¦ Заключението е запазено
 Contrat de mariage chez le notaire ¦ Προγαμιαίο συμβόλαιο στον συμβολαιογράφο ¦ Брачен договор при нотариус
 Correspondance supprimée ¦ Η αντιστοιχία διαγράφηκε ¦ Съвпадението е изтрито
-Correspondance « {name} » supprimée ¦ Η αντιστοιχία « {name} » διαγράφηκε ¦ Съвпадението « {name} » е изтрито
+Correspondance « {name} » supprimée ¦ Η αντιστοιχία «{name}» διαγράφηκε ¦ Съвпадението „{name}“ е изтрито
 Correspondances ADN ¦ Αντιστοιχίες DNA ¦ ДНК съвпадения
 Correspondances introuvables. ¦ Οι αντιστοιχίες δεν βρέθηκαν. ¦ Съвпаденията не са намерени.
 Correspondances montrées ¦ Αντιστοιχίες που εμφανίζονται ¦ Показани съвпадения
@@ -435,10 +435,10 @@ Depuis un modèle… ¦ Από πρότυπο… ¦ От шаблон…
 Donne au moins la cote ou le fonds parcouru. ¦ Δώσε τουλάχιστον την ταξινομική ένδειξη ή το αρχείο που εξέτασες. ¦ Дай поне сигнатурата или прегледания фонд.
 Donner à : {gp} ¦ Απόδοση σε: {gp} ¦ Дай на: {gp}
 Dossier de recherche sur ¦ Φάκελος έρευνας για ¦ Изследователско досие за
-Dossier « {name} » supprimé ¦ Ο φάκελος « {name} » διαγράφηκε ¦ Досието « {name} » е изтрито
+Dossier « {name} » supprimé ¦ Ο φάκελος «{name}» διαγράφηκε ¦ Досието „{name}“ е изтрито
 Dupliquer l’enquête ¦ Αντιγραφή της έρευνας ¦ Дублирай разследването
 Déjà parcouru : ¦ Ήδη εξετάστηκαν: ¦ Вече прегледано:
-D’après l’enquête « {title} ». ¦ Σύμφωνα με την έρευνα « {title} ». ¦ Според разследването « {title} ».
+D’après l’enquête « {title} ». ¦ Σύμφωνα με την έρευνα «{title}». ¦ Според разследването „{title}“.
 ENQUÊTE ¦ ΕΡΕΥΝΑ ¦ РАЗСЛЕДВАНЕ
 En cours : a répondu ¦ Σε εξέλιξη: απάντησε ¦ В ход: отговори
 En cours : arbre échangé ¦ Σε εξέλιξη: έγινε ανταλλαγή δέντρων ¦ В ход: разменени дървета
@@ -448,8 +448,8 @@ Enquête dupliquée ¦ Η έρευνα αντιγράφηκε ¦ Разслед�
 Enquête supprimée ¦ Η έρευνα διαγράφηκε ¦ Разследването е изтрито
 Enquête sur {name} ¦ Έρευνα για τον/την {name} ¦ Разследване за {name}
 Enquête vide ¦ Κενή έρευνα ¦ Празно разследване
-Enquête « {title} » créée ¦ Η έρευνα « {title} » δημιουργήθηκε ¦ Разследването « {title} » е създадено
-Enquête « {title} » supprimée ¦ Η έρευνα « {title} » διαγράφηκε ¦ Разследването « {title} » е изтрито
+Enquête « {title} » créée ¦ Η έρευνα «{title}» δημιουργήθηκε ¦ Разследването „{title}“ е създадено
+Enquête « {title} » supprimée ¦ Η έρευνα «{title}» διαγράφηκε ¦ Разследването „{title}“ е изтрито
 Enregistrer la conclusion ¦ Αποθήκευση συμπεράσματος ¦ Запази заключението
 Ex. AD de la Corrèze, registres paroissiaux de Naves ¦ Π.χ. Αρχεία του νομού Corrèze, ενοριακά μητρώα του Naves ¦ Напр. архив на департамент Корез, енорийски регистри на Нав
 Ex. Jean DURAND est le fils de Pierre DURAND et de Marie LACOMBE. ¦ Π.χ. Ο Jean DURAND είναι γιος του Pierre DURAND και της Marie LACOMBE. ¦ Напр. Жан ДЮРАН е син на Пиер ДЮРАН и Мари ЛАКОМБ.
@@ -460,7 +460,7 @@ Fonds ou archives ¦ Αρχείο ή αρχειακή συλλογή ¦ Фонд
 Force de l’endogamie ¦ Ένταση της ενδογαμίας ¦ Сила на ендогамията
 Frères et sœurs testés ¦ Αδέλφια που έκαναν τεστ ¦ Тествани братя и сестри
 Glisse une piste ici ¦ Σύρε ένα στοιχείο έρευνας εδώ ¦ Плъзни следа тук
-Groupe « {name} » supprimé ¦ Η ομάδα « {name} » διαγράφηκε ¦ Групата « {name} » е изтрита
+Groupe « {name} » supprimé ¦ Η ομάδα «{name}» διαγράφηκε ¦ Групата „{name}“ е изтрита
 Il en faut au moins trois pour un phasage fiable. ¦ Χρειάζονται τουλάχιστον τρία για αξιόπιστη φασικοποίηση. ¦ Трябват поне трима за надеждно фазиране.
 Impasse ¦ Αδιέξοδο ¦ Задънена улица
 Imprimer le rapport ¦ Εκτύπωση αναφοράς ¦ Отпечатай доклада
@@ -475,8 +475,8 @@ L’enquête de ce dossier n’existe plus. ¦ Η έρευνα αυτού του
 L’enquête de cette recherche n’existe plus. ¦ Η έρευνα αυτής της αναζήτησης δεν υπάρχει πια. ¦ Разследването на това търсене вече не съществува.
 L’enquête est terminée. Mettre la conclusion sur la fiche de {name} ? ¦ Η έρευνα ολοκληρώθηκε. Να μπει το συμπέρασμα στην καρτέλα του/της {name}; ¦ Разследването приключи. Да се сложи ли заключението в картона на {name}?
 Mes données ¦ Τα δεδομένα μου ¦ Моите данни
-Mettre dans « {col} » ¦ Τοποθέτηση στο « {col} » ¦ Сложи в « {col} »
-Mettre l’enquête dans « Terminées » ¦ Τοποθέτηση της έρευνας στις « Ολοκληρωμένες » ¦ Сложи разследването в « Приключени »
+Mettre dans « {col} » ¦ Τοποθέτηση στο «{col}» ¦ Сложи в „{col}“
+Mettre l’enquête dans « Terminées » ¦ Τοποθέτηση της έρευνας στις «Ολοκληρωμένες» ¦ Сложи разследването в „Приключени“
 Modifier la recherche sans résultat ¦ Επεξεργασία αναζήτησης χωρίς αποτέλεσμα ¦ Промени търсенето без резултат
 Morceau attribué ¦ Το κομμάτι αποδόθηκε ¦ Парчето е присвоено
 Morceau changé ¦ Το κομμάτι άλλαξε ¦ Парчето е сменено
@@ -500,9 +500,9 @@ Personne cherchée ¦ Άτομο που αναζητείται ¦ Търсен �
 Phasage ¦ Φασικοποίηση ¦ Фазиране
 Phasage introuvable. ¦ Η φασικοποίηση δεν βρέθηκε. ¦ Фазирането не е намерено.
 Phasage visuel ¦ Οπτική φασικοποίηση ¦ Визуално фазиране
-Phasage « {name} » supprimé ¦ Η φασικοποίηση « {name} » διαγράφηκε ¦ Фазирането « {name} » е изтрито
-Piste « {title} » : {col} ¦ Στοιχείο έρευνας « {title} »: {col} ¦ Следа « {title} »: {col}
-Plus de relance pour « {name} » ¦ Τέλος οι υπενθυμίσεις για « {name} » ¦ Без повече напомняния за « {name} »
+Phasage « {name} » supprimé ¦ Η φασικοποίηση «{name}» διαγράφηκε ¦ Фазирането „{name}“ е изтрито
+Piste « {title} » : {col} ¦ Στοιχείο έρευνας «{title}»: {col} ¦ Следа „{title}“: {col}
+Plus de relance pour « {name} » ¦ Τέλος οι υπενθυμίσεις για «{name}» ¦ Без повече напомняния за „{name}“
 Point de recombinaison ajouté ¦ Το σημείο ανασυνδυασμού προστέθηκε ¦ Точката на рекомбинация е добавена
 Presse locale et courriers de la famille restée au pays ¦ Τοπικός τύπος και γράμματα της οικογένειας που έμεινε στον τόπο ¦ Местна преса и писма от семейството, останало в родината
 Quand et par où {name} est-il parti, et où s’est-il installé ? ¦ Πότε και από πού έφυγε ο {name}, και πού εγκαταστάθηκε; ¦ Кога и откъде е заминал {name} и къде се е установил?
@@ -522,14 +522,14 @@ Recherches sans résultat ¦ Αναζητήσεις χωρίς αποτέλεσ�
 Registres des consulats ¦ Μητρώα προξενείων ¦ Регистри на консулствата
 Registres parcourus ¦ Μητρώα που εξετάστηκαν ¦ Прегледани регистри
 Regrouper et placer ¦ Ομαδοποίηση και τοποθέτηση ¦ Групирай и постави
-Relance de « {name} » le {d} ¦ Υπενθύμιση για « {name} » στις {d} ¦ Напомняне за « {name} » на {d}
+Relance de « {name} » le {d} ¦ Υπενθύμιση για «{name}» στις {d} ¦ Напомняне за „{name}“ на {d}
 Relancer dans {n} jours ¦ Υπενθύμιση σε {n} ημέρες ¦ Напомни след {n} дни
 Relancer {name} (ADN) ¦ Υπενθύμιση στον/στην {name} (DNA) ¦ Напомни на {name} (ДНК)
 Remettre le temps à zéro ¦ Μηδενισμός χρόνου ¦ Нулирай времето
 Retirer ce morceau ¦ Αφαίρεση αυτού του κομματιού ¦ Махни това парче
 Retrouver un soldat ¦ Εντοπισμός ενός στρατιώτη ¦ Намери войник
 Rien de prérempli ¦ Τίποτα προσυμπληρωμένο ¦ Нищо предварително попълнено
-Rien à relancer : sur une correspondance « Contactée », « 🔔 Relancer dans 30 jours ». ¦ Τίποτα για υπενθύμιση: σε μια αντιστοιχία « Έγινε επαφή », « 🔔 Υπενθύμιση σε 30 ημέρες ». ¦ Няма какво да се напомня: при съвпадение « Потърсен » — « 🔔 Напомни след 30 дни ».
+Rien à relancer : sur une correspondance « Contactée », « 🔔 Relancer dans 30 jours ». ¦ Τίποτα για υπενθύμιση: σε μια αντιστοιχία «Έγινε επαφή», «🔔 Υπενθύμιση σε 30 ημέρες». ¦ Няма какво да се напомня: при съвпадение „Потърсен“ — „🔔 Напомни след 30 дни“.
 Rubriques de l’ADN ¦ Ενότητες DNA ¦ Раздели за ДНК
 Segment supprimé ¦ Το τμήμα διαγράφηκε ¦ Сегментът е изтрит
 Sources retenues ¦ Πηγές που κρατήθηκαν ¦ Избрани източници
@@ -537,10 +537,10 @@ Sépultures de guerre et nécropoles ¦ Πολεμικοί τάφοι και ν�
 Tables décennales autour de la naissance ¦ Δεκαετείς πίνακες γύρω από τη γέννηση ¦ Десетгодишни таблици около раждането
 Temps remis à zéro ¦ Ο χρόνος μηδενίστηκε ¦ Времето е нулирано
 Terminé : placé dans l’arbre ✓ ¦ Ολοκληρώθηκε: τοποθετήθηκε στο δέντρο ✓ ¦ Готово: поставен в дървото ✓
-Test « {name} » supprimé ¦ Το τεστ « {name} » διαγράφηκε ¦ Тестът « {name} » е изтрит
+Test « {name} » supprimé ¦ Το τεστ «{name}» διαγράφηκε ¦ Тестът „{name}“ е изтрит
 Tests entièrement endogames ¦ Πλήρως ενδογαμικά τεστ ¦ Изцяло ендогамни тестове
 Trouver les parents de… ¦ Εύρεση των γονέων του/της… ¦ Намери родителите на…
-Un point de recombinaison à la position « De » ¦ Ένα σημείο ανασυνδυασμού στη θέση « Από » ¦ Точка на рекомбинация в позиция « От »
+Un point de recombinaison à la position « De » ¦ Ένα σημείο ανασυνδυασμού στη θέση «Από» ¦ Точка на рекомбинация в позиция „От“
 Une question à résoudre : ses pistes, ses pièces, sa conclusion. ¦ Μια ερώτηση προς επίλυση: τα στοιχεία της, τα τεκμήριά της, το συμπέρασμά της. ¦ Въпрос за решаване: следите, документите, заключението му.
 Voir ses correspondances ¦ Δες τις αντιστοιχίες του ¦ Виж съвпаденията му
 années non notées ¦ έτη που δεν σημειώθηκαν ¦ незаписани години
@@ -551,7 +551,7 @@ paire notée ¦ καταγεγραμμένο ζεύγος ¦ записана д
 paires notées ¦ καταγεγραμμένα ζεύγη ¦ записани двойки
 partagé : {a}–{b} Mb, {cm} cM ¦ κοινό: {a}–{b} Mb, {cm} cM ¦ общо: {a}–{b} Mb, {cm} cM
 un fichier .html à envoyer ¦ ένα αρχείο .html για αποστολή ¦ файл .html за изпращане
-{cote} ({years}) le {d}, enquête « {title} » ¦ {cote} ({years}) στις {d}, έρευνα « {title} » ¦ {cote} ({years}) на {d}, разследване « {title} »
+{cote} ({years}) le {d}, enquête « {title} » ¦ {cote} ({years}) στις {d}, έρευνα «{title}» ¦ {cote} ({years}) на {d}, разследване „{title}“
 {m} min ¦ {m} λεπτά ¦ {m} мин
 {n} ajoutées ¦ {n} προστέθηκαν ¦ {n} добавени
 {n} commencées ¦ {n} ξεκίνησαν ¦ {n} започнати
@@ -562,11 +562,11 @@ un fichier .html à envoyer ¦ ένα αρχείο .html για αποστολή
 {n}/{all} ({pct} %) ¦ {n}/{all} ({pct} %) ¦ {n}/{all} ({pct} %)
 {n}/{all} registres parcourus ¦ {n}/{all} μητρώα εξετάστηκαν ¦ {n}/{all} прегледани регистъра
 {raw} cM comptés comme {cm} cM ¦ {raw} cM μετρήθηκαν ως {cm} cM ¦ {raw} cM се броят като {cm} cM
-« Enregistrer en PDF » dans la fenêtre d’impression ¦ « Αποθήκευση ως PDF » στο παράθυρο εκτύπωσης ¦ « Запази като PDF » в прозореца за печат
-« Trouver les parents de… », « Retrouver un soldat », « Émigré » : questions et pistes préparées ¦ « Εύρεση των γονέων του/της… », « Εντοπισμός ενός στρατιώτη », « Μετανάστης »: έτοιμες ερωτήσεις και στοιχεία έρευνας ¦ « Намери родителите на… », « Намери войник », « Емигрант »: подготвени въпроси и следи
-« {a} » et « {b} » ne se correspondent plus ¦ Οι « {a} » και « {b} » δεν αντιστοιχούν πια ¦ « {a} » и « {b} » вече не съвпадат
-« {a} » et « {b} » se correspondent ¦ Οι « {a} » και « {b} » αντιστοιχούν ¦ « {a} » и « {b} » съвпадат
-« {name} » a répondu ¦ Ο/Η « {name} » απάντησε ¦ « {name} » отговори
+« Enregistrer en PDF » dans la fenêtre d’impression ¦ «Αποθήκευση ως PDF» στο παράθυρο εκτύπωσης ¦ „Запази като PDF“ в прозореца за печат
+« Trouver les parents de… », « Retrouver un soldat », « Émigré » : questions et pistes préparées ¦ «Εύρεση των γονέων του/της…», «Εντοπισμός ενός στρατιώτη», «Μετανάστης»: έτοιμες ερωτήσεις και στοιχεία έρευνας ¦ „Намери родителите на…“, „Намери войник“, „Емигрант“: подготвени въпроси и следи
+« {a} » et « {b} » ne se correspondent plus ¦ Οι «{a}» και «{b}» δεν αντιστοιχούν πια ¦ „{a}“ и „{b}“ вече не съвпадат
+« {a} » et « {b} » se correspondent ¦ Οι «{a}» και «{b}» αντιστοιχούν ¦ „{a}“ и „{b}“ съвпадат
+« {name} » a répondu ¦ Ο/Η «{name}» απάντησε ¦ „{name}“ отговори
 À explorer → En cours → Explorée → Impasse : glisse les pistes d’une colonne à l’autre ¦ Προς εξέταση → Σε εξέλιξη → Εξετάστηκε → Αδιέξοδο: σύρε τα στοιχεία από στήλη σε στήλη ¦ За проучване → В ход → Проучена → Задънена улица: плъзгай следите от колона в колона
 À faire : contacter ¦ Προς ενέργεια: επαφή ¦ За правене: свържи се
 Écris la conclusion. ¦ Γράψε το συμπέρασμα. ¦ Напиши заключението.
@@ -593,7 +593,7 @@ un fichier .html à envoyer ¦ ένα αρχείο .html για αποστολή
 📈 Endogamie ¦ 📈 Ενδογαμία ¦ 📈 Ендогамия
 📊 Tableur ¦ 📊 Υπολογιστικό φύλλο ¦ 📊 Електронна таблица
 🔔 Relancer le ¦ 🔔 Υπενθύμιση στις ¦ 🔔 Напомни на
-🔔 « Relancer dans… » propose ¦ 🔔 Το « Υπενθύμιση σε… » προτείνει ¦ 🔔 « Напомни след… » предлага
+🔔 « Relancer dans… » propose ¦ 🔔 Το «Υπενθύμιση σε…» προτείνει ¦ 🔔 „Напомни след…“ предлага
 🔔 À relancer ¦ 🔔 Για υπενθύμιση ¦ 🔔 За напомняне
 🗂 Ranger en groupes… ¦ 🗂 Τακτοποίηση σε ομάδες… ¦ 🗂 Подреди в групи…
 🗑 Supprimer ce phasage ¦ 🗑 Διαγραφή αυτής της φασικοποίησης ¦ 🗑 Изтрий това фазиране
@@ -618,12 +618,12 @@ Journal des marches et opérations (JMO) de son régiment ¦ Ημερολόγι�
 Listes de passagers (port de départ, port d’arrivée) ¦ Κατάλογοι επιβατών (λιμάνι αναχώρησης, λιμάνι άφιξης) ¦ Списъци на пътници (пристанище на заминаване, пристанище на пристигане)
 Légère (quelques mariages entre cousins) ¦ Ελαφριά (μερικοί γάμοι μεταξύ ξαδέλφων) ¦ Слаба (няколко брака между братовчеди)
 Moyenne (village ou vallée assez fermés) ¦ Μέτρια (αρκετά κλειστό χωριό ή κοιλάδα) ¦ Средна (доста затворено село или долина)
-Nom du phasage (ex. « Fratrie DURAND ») ¦ Όνομα φασικοποίησης (π.χ. « Αδέλφια DURAND ») ¦ Име на фазирането (напр. « Братя и сестри ДЮРАН »)
+Nom du phasage (ex. « Fratrie DURAND ») ¦ Όνομα φασικοποίησης (π.χ. «Αδέλφια DURAND») ¦ Име на фазирането (напр. „Братя и сестри ДЮРАН“)
 Passeports et registres de départ (archives départementales, série M) ¦ Διαβατήρια και μητρώα αναχωρήσεων (αρχεία του νομού, σειρά M) ¦ Паспорти и регистри за заминаване (архиви на департаментите, серия M)
 Phasage visuel (frères et sœurs) ¦ Οπτική φασικοποίηση (αδέλφια) ¦ Визуално фазиране (братя и сестри)
 Reconstitué (tous) ¦ Ανασυντέθηκαν (όλα) ¦ Възстановени (всички)
 cM corrigés (endogamie) ¦ Διορθωμένα cM (ενδογαμία) ¦ Коригирани cM (ендогамия)
-la page affichée (« Enregistrer en PDF ») ¦ η σελίδα που εμφανίζεται (« Αποθήκευση ως PDF ») ¦ показаната страница (« Запази като PDF »)
+la page affichée (« Enregistrer en PDF ») ¦ η σελίδα που εμφανίζεται («Αποθήκευση ως PDF») ¦ показаната страница („Запази като PDF“)
 pat. ¦ πατρ. ¦ бащ.
 mat. ¦ μητρ. ¦ майч.
 à (Mb) ¦ έως (Mb) ¦ до (Mb)
@@ -633,9 +633,9 @@ prioritaire ¦ προτεραιότητα ¦ приоритетно
 Code ¦ Κωδικός ¦ Код
 Fiche de {name} ¦ Καρτέλα του/της {name} ¦ Картон на {name}
 tout l’ADN (JSON) ¦ όλο το DNA (JSON) ¦ цялата ДНК (JSON)
-Aucune paire « Nom A ; Nom B ». ¦ Κανένα ζεύγος « Όνομα A ; Όνομα B ». ¦ Няма двойка « Име A ; Име B ».
-Une paire par ligne : « Nom A ; Nom B » (ou une tabulation, une virgule). Les noms tels que sur le site du test. ¦ Ένα ζεύγος ανά γραμμή: « Όνομα A ; Όνομα B » (ή ένα tab, ένα κόμμα). Τα ονόματα όπως στον ιστότοπο του τεστ. ¦ По една двойка на ред: « Име A ; Име B » (или табулация, запетая). Имената както на сайта на теста.
-Qui correspond avec qui : la base des regroupements (Leeds, grappes). Une case pleine, A et B se correspondent. Clique une case pour l’ajouter ou la retirer ; ou colle la liste « en commun » donnée par la société. ¦ Ποιος αντιστοιχεί με ποιον: η βάση των ομαδοποιήσεων (Leeds, συστάδες). Γεμάτο κουτί σημαίνει ότι A και B αντιστοιχούν. Κάνε κλικ σε ένα κουτί για να το προσθέσεις ή να το αφαιρέσεις· ή επικόλλησε τη λίστα « κοινών » που δίνει η εταιρεία. ¦ Кой с кого съвпада: основата на групиранията (Leeds, клъстери). Пълно поле означава, че A и B съвпадат. Щракни поле, за да го добавиш или махнеш; или постави списъка « общи » от компанията.
+Aucune paire « Nom A ; Nom B ». ¦ Κανένα ζεύγος «Όνομα A ; Όνομα B». ¦ Няма двойка „Име A ; Име B“.
+Une paire par ligne : « Nom A ; Nom B » (ou une tabulation, une virgule). Les noms tels que sur le site du test. ¦ Ένα ζεύγος ανά γραμμή: «Όνομα A ; Όνομα B» (ή ένα tab, ένα κόμμα). Τα ονόματα όπως στον ιστότοπο του τεστ. ¦ По една двойка на ред: „Име A ; Име B“ (или табулация, запетая). Имената както на сайта на теста.
+Qui correspond avec qui : la base des regroupements (Leeds, grappes). Une case pleine, A et B se correspondent. Clique une case pour l’ajouter ou la retirer ; ou colle la liste « en commun » donnée par la société. ¦ Ποιος αντιστοιχεί με ποιον: η βάση των ομαδοποιήσεων (Leeds, συστάδες). Γεμάτο κουτί σημαίνει ότι A και B αντιστοιχούν. Κάνε κλικ σε ένα κουτί για να το προσθέσεις ή να το αφαιρέσεις· ή επικόλλησε τη λίστα «κοινών» που δίνει η εταιρεία. ¦ Кой с кого съвпада: основата на групиранията (Leeds, клъстери). Пълно поле означава, че A и B съвпадат. Щракни поле, за да го добавиш или махнеш; или постави списъка „общи“ от компанията.
 rubriques ¦ ενότητες ¦ раздели
 ＋ Correspondances ¦ ＋ Αντιστοιχίες ¦ ＋ Съвпадения
 ligne cochée ¦ επιλεγμένη γραμμή ¦ отметнат ред
@@ -653,25 +653,25 @@ ex. À vérifier aux archives ¦ π.χ. Προς έλεγχο στα αρχεί�
 Étiquette posée sur {n} ¦ Η ετικέτα μπήκε σε {n} ¦ Етикетът е сложен на {n}
 ({n} verrouillées laissées de côté) ¦ ({n} κλειδωμένες παραλείφθηκαν) ¦ ({n} заключени са пропуснати)
 Ajouter à Mes listes ¦ Προσθήκη στις Λίστες μου ¦ Добави в Моите списъци
-Ajouter les fiches cochées à une de « Mes listes » ¦ Προσθήκη των επιλεγμένων καρτελών σε μία από τις « Λίστες μου » ¦ Добави отметнатите картони в един от « Моите списъци »
-Aucune de « Mes listes » ne contient des personnes : crée-en une dans Listes → Mes listes. ¦ Καμία από τις « Λίστες μου » δεν περιέχει άτομα: φτιάξε μία στο Λίστες → Οι λίστες μου. ¦ Нито един от « Моите списъци » не съдържа хора: създай такъв в Списъци → Моите списъци.
+Ajouter les fiches cochées à une de « Mes listes » ¦ Προσθήκη των επιλεγμένων καρτελών σε μία από τις «Λίστες μου» ¦ Добави отметнатите картони в един от „Моите списъци“
+Aucune de « Mes listes » ne contient des personnes : crée-en une dans Listes → Mes listes. ¦ Καμία από τις «Λίστες μου» δεν περιέχει άτομα: φτιάξε μία στο Λίστες → Οι λίστες μου. ¦ Нито един от „Моите списъци“ не съдържа хора: създай такъв в Списъци → Моите списъци.
 MES LISTES ¦ ΟΙ ΛΙΣΤΕΣ ΜΟΥ ¦ МОИТЕ СПИСЪЦИ
 Ajouter {n} à une liste ¦ Προσθήκη {n} σε λίστα ¦ Добави {n} в списък
-{n} ajoutées à « {list} » ¦ {n} προστέθηκαν στο « {list} » ¦ {n} добавени в « {list} »
+{n} ajoutées à « {list} » ¦ {n} προστέθηκαν στο «{list}» ¦ {n} добавени в „{list}“
 Plus rien ne pourra changer sur ces fiches tant qu’elles sont verrouillées ¦ Τίποτα δεν θα μπορεί να αλλάξει σε αυτές τις καρτέλες όσο είναι κλειδωμένες ¦ Нищо няма да може да се променя в тези картони, докато са заключени
 Ces fiches pourront de nouveau être modifiées ¦ Αυτές οι καρτέλες θα μπορούν ξανά να αλλάξουν ¦ Тези картони отново ще могат да се променят
 {n} verrouillées ¦ {n} κλειδώθηκαν ¦ {n} заключени
 {n} déverrouillées ¦ {n} ξεκλειδώθηκαν ¦ {n} отключени
 Les lignes cochées dans un fichier CSV (tableur) ¦ Οι επιλεγμένες γραμμές σε αρχείο CSV (υπολογιστικό φύλλο) ¦ Отметнатите редове във файл CSV (електронна таблица)
 {n} exportées. ¦ {n} εξήχθησαν. ¦ {n} експортирани.
-Supprime les fiches cochées ; « ↶ Annuler » les remet ¦ Διαγράφει τις επιλεγμένες καρτέλες· το « ↶ Αναίρεση » τις επαναφέρει ¦ Изтрива отметнатите картони; « ↶ Отмени » ги връща
-Supprime les lignes cochées ; « ↶ Annuler » les remet ¦ Διαγράφει τις επιλεγμένες γραμμές· το « ↶ Αναίρεση » τις επαναφέρει ¦ Изтрива отметнатите редове; « ↶ Отмени » ги връща
+Supprime les fiches cochées ; « ↶ Annuler » les remet ¦ Διαγράφει τις επιλεγμένες καρτέλες· το «↶ Αναίρεση» τις επαναφέρει ¦ Изтрива отметнатите картони; „↶ Отмени“ ги връща
+Supprime les lignes cochées ; « ↶ Annuler » les remet ¦ Διαγράφει τις επιλεγμένες γραμμές· το «↶ Αναίρεση» τις επαναφέρει ¦ Изтрива отметнатите редове; „↶ Отмени“ ги връща
 {n} laissées de côté : {why} ¦ {n} παραλείφθηκαν: {why} ¦ {n} пропуснати: {why}
 {n} supprimées ¦ {n} διαγράφηκαν ¦ {n} изтрити
 {n} supprimés ¦ {n} διαγράφηκαν ¦ {n} изтрити
-Plus d’actions pour « {name} » ¦ Περισσότερες ενέργειες για « {name} » ¦ Още действия за « {name} »
+Plus d’actions pour « {name} » ¦ Περισσότερες ενέργειες για «{name}» ¦ Още действия за „{name}“
 Copie impossible : choisis le texte et copie-le à la main. ¦ Αδύνατη η αντιγραφή: επίλεξε το κείμενο και αντέγραψέ το με το χέρι. ¦ Копирането е невъзможно: избери текста и го копирай ръчно.
-Toutes les sources de ta généalogie : où elles sont gardées, combien de fois elles sont citées, sur quelles fiches. Ouvre une source pour son modèle de citation, ses doublons et « Où est-elle citée ? ». ¦ Όλες οι πηγές της γενεαλογίας σου: πού φυλάσσονται, πόσες φορές αναφέρονται, σε ποιες καρτέλες. Άνοιξε μια πηγή για το πρότυπο παραπομπής της, τα διπλότυπά της και το « Πού αναφέρεται; ». ¦ Всички източници на родословието ти: къде се пазят, колко пъти са цитирани, в кои картони. Отвори източник за модела му на цитиране, дубликатите му и « Къде е цитиран? ».
+Toutes les sources de ta généalogie : où elles sont gardées, combien de fois elles sont citées, sur quelles fiches. Ouvre une source pour son modèle de citation, ses doublons et « Où est-elle citée ? ». ¦ Όλες οι πηγές της γενεαλογίας σου: πού φυλάσσονται, πόσες φορές αναφέρονται, σε ποιες καρτέλες. Άνοιξε μια πηγή για το πρότυπο παραπομπής της, τα διπλότυπά της και το «Πού αναφέρεται;». ¦ Всички източници на родословието ти: къде се пазят, колко пъти са цитирани, в кои картони. Отвори източник за модела му на цитиране, дубликатите му и „Къде е цитиран?“.
 ＋ Nouvelle source ¦ ＋ Νέα πηγή ¦ ＋ Нов източник
 Chercher une source… (titre, auteur, dépôt, cote) ¦ Αναζήτηση πηγής… (τίτλος, συγγραφέας, αποθετήριο, ταξινομική ένδειξη) ¦ Търси източник… (заглавие, автор, хранилище, сигнатура)
 Doublons possibles ({n}) ¦ Πιθανά διπλότυπα ({n}) ¦ Възможни дубликати ({n})
@@ -684,7 +684,7 @@ Tous les dépôts ¦ Όλα τα αποθετήρια ¦ Всички храни
 Z → A ¦ Ω → Α ¦ Я → А
 Les moins citées ¦ Οι λιγότερο αναφερόμενες ¦ Най-малко цитирани
 {n} sur {t} ¦ {n} από {t} ¦ {n} от {t}
-Les sources s’ajoutent depuis une fiche (bloc Sources) ou ici avec « ＋ Nouvelle source ». ¦ Οι πηγές προστίθενται από μια καρτέλα (ενότητα Πηγές) ή εδώ με το « ＋ Νέα πηγή ». ¦ Източниците се добавят от картон (блок Източници) или тук с « ＋ Нов източник ».
+Les sources s’ajoutent depuis une fiche (bloc Sources) ou ici avec « ＋ Nouvelle source ». ¦ Οι πηγές προστίθενται από μια καρτέλα (ενότητα Πηγές) ή εδώ με το «＋ Νέα πηγή». ¦ Източниците се добавят от картон (блок Източници) или тук с „＋ Нов източник“.
 Aucune source ne correspond ¦ Καμία πηγή δεν ταιριάζει ¦ Няма подходящ източник
 Citations ¦ Παραπομπές ¦ Цитирания
 Même titre ou même lien qu’une autre source ¦ Ίδιος τίτλος ή ίδιος σύνδεσμος με άλλη πηγή ¦ Същото заглавие или същата връзка като друг източник
@@ -692,18 +692,18 @@ doublon ? ¦ διπλότυπο; ¦ дубликат?
 source cochée ¦ επιλεγμένη πηγή ¦ отметнат източник
 sources cochées ¦ επιλεγμένες πηγές ¦ отметнати източника
 Garder une seule des sources cochées : les citations des autres passent dans celle-là ¦ Κράτα μόνο μία από τις επιλεγμένες πηγές: οι παραπομπές των άλλων περνούν σε αυτήν ¦ Запази само един от отметнатите източници: цитиранията на другите минават в него
-Supprime les sources cochées et leurs citations ; « ↶ Annuler » les remet ¦ Διαγράφει τις επιλεγμένες πηγές και τις παραπομπές τους· το « ↶ Αναίρεση » τις επαναφέρει ¦ Изтрива отметнатите източници и цитиранията им; « ↶ Отмени » ги връща
+Supprime les sources cochées et leurs citations ; « ↶ Annuler » les remet ¦ Διαγράφει τις επιλεγμένες πηγές και τις παραπομπές τους· το «↶ Αναίρεση» τις επαναφέρει ¦ Изтрива отметнатите източници и цитиранията им; „↶ Отмени“ ги връща
 FUSIONNER DES SOURCES ¦ ΣΥΓΧΩΝΕΥΣΗ ΠΗΓΩΝ ¦ ОБЕДИНИ ИЗТОЧНИЦИ
 Garder une seule source ¦ Κράτα μία μόνο πηγή ¦ Запази само един източник
 ⇄ Fusionner ¦ ⇄ Συγχώνευση ¦ ⇄ Обедини
-Les citations, étiquettes, médias et notes des autres passent dans la source gardée ; ses cases vides sont complétées. « ↶ Annuler » remet tout comme avant. ¦ Οι παραπομπές, οι ετικέτες, τα πολυμέσα και οι σημειώσεις των άλλων περνούν στην πηγή που κρατήθηκε· τα κενά πεδία της συμπληρώνονται. Το « ↶ Αναίρεση » τα επαναφέρει όλα όπως πριν. ¦ Цитиранията, етикетите, медиите и бележките на другите минават в запазения източник; празните му полета се допълват. « ↶ Отмени » връща всичко както преди.
+Les citations, étiquettes, médias et notes des autres passent dans la source gardée ; ses cases vides sont complétées. « ↶ Annuler » remet tout comme avant. ¦ Οι παραπομπές, οι ετικέτες, τα πολυμέσα και οι σημειώσεις των άλλων περνούν στην πηγή που κρατήθηκε· τα κενά πεδία της συμπληρώνονται. Το «↶ Αναίρεση» τα επαναφέρει όλα όπως πριν. ¦ Цитиранията, етикетите, медиите и бележките на другите минават в запазения източник; празните му полета се допълват. „↶ Отмени“ връща всичко както преди.
 {n} fusionnées dans une seule ¦ {n} συγχωνεύθηκαν σε μία ¦ {n} обединени в един
 Fusionner avec ses doublons ¦ Συγχώνευση με τα διπλότυπά της ¦ Обедини с дубликатите му
 {n} sources se ressemblent ¦ {n} πηγές μοιάζουν ¦ {n} източника си приличат
 Copier la citation ¦ Αντιγραφή παραπομπής ¦ Копирай цитата
 Le style classique, à la française ¦ Το κλασικό ύφος, γαλλικού τύπου ¦ Класическият стил, по френски
 Exporter (RIS, BibTeX) ¦ Εξαγωγή (RIS, BibTeX) ¦ Експорт (RIS, BibTeX)
-« ↶ Annuler » la remet ¦ Το « ↶ Αναίρεση » την επαναφέρει ¦ « ↶ Отмени » го връща
+« ↶ Annuler » la remet ¦ Το «↶ Αναίρεση» την επαναφέρει ¦ „↶ Отмени“ го връща
 Entrée de la liste des sources ¦ Καταχώριση στη λίστα πηγών ¦ Запис в списъка с източници
 Première note ¦ Πρώτη υποσημείωση ¦ Първа бележка
 Note suivante ¦ Επόμενη υποσημείωση ¦ Следваща бележка
@@ -759,7 +759,7 @@ Voir plus ¦ Δες περισσότερα ¦ Виж още
 note cochée ¦ επιλεγμένη σημείωση ¦ отметната бележка
 notes cochées ¦ επιλεγμένες σημειώσεις ¦ отметнати бележки
 notes ¦ σημειώσεις ¦ бележки
-« ↶ Annuler » les remet ¦ Το « ↶ Αναίρεση » τις επαναφέρει ¦ « ↶ Отмени » ги връща
+« ↶ Annuler » les remet ¦ Το «↶ Αναίρεση» τις επαναφέρει ¦ „↶ Отмени“ ги връща
 NOTE ¦ ΣΗΜΕΙΩΣΗ ¦ БЕЛЕЖКА
 SOURCES ¦ ΠΗΓΕΣ ¦ ИЗТОЧНИЦИ
 Nouvelle source ¦ Νέα πηγή ¦ Нов източник
@@ -772,9 +772,9 @@ La recherche, les filtres et le tri de maintenant, sous un nom ¦ Η τρέχο�
 Choisis d’abord une recherche ou un filtre ¦ Διάλεξε πρώτα μια αναζήτηση ή ένα φίλτρο ¦ Първо избери търсене или филтър
 Un nom pour retrouver cette liste filtrée d’un clic. ¦ Ένα όνομα για να βρίσκεις αυτή τη φιλτραρισμένη λίστα με ένα κλικ. ¦ Име, за да намираш този филтриран списък с едно щракване.
 ex. Les Mazaud nés à Tulle ¦ π.χ. Οι Mazaud που γεννήθηκαν στο Tulle ¦ напр. Мазо, родени в Тюл
-Filtres gardés sous « {name} ». ¦ Τα φίλτρα κρατήθηκαν ως « {name} ». ¦ Филтрите са запазени като « {name} ».
-Oublier « {name} » ¦ Διαγραφή του « {name} » ¦ Забрави « {name} »
-Filtres « {name} » oubliés ¦ Τα φίλτρα « {name} » διαγράφηκαν ¦ Филтрите « {name} » са забравени
+Filtres gardés sous « {name} ». ¦ Τα φίλτρα κρατήθηκαν ως «{name}». ¦ Филтрите са запазени като „{name}“.
+Oublier « {name} » ¦ Διαγραφή του «{name}» ¦ Забрави „{name}“
+Filtres « {name} » oubliés ¦ Τα φίλτρα «{name}» διαγράφηκαν ¦ Филтрите „{name}“ са забравени
 Filtres enregistrés ¦ Αποθηκευμένα φίλτρα ¦ Запазени филтри
 événement coché ¦ επιλεγμένο γεγονός ¦ отметнато събитие
 événements cochés ¦ επιλεγμένα γεγονότα ¦ отметнати събития
@@ -782,7 +782,7 @@ Double-clic pour corriger ¦ Διπλό κλικ για διόρθωση ¦ Дв
 Corriger la date ¦ Διόρθωση ημερομηνίας ¦ Поправи датата
 Ou double-clic sur la case ¦ Ή διπλό κλικ στο κελί ¦ Или двойно щракване върху клетката
 Nouvelle valeur ¦ Νέα τιμή ¦ Нова стойност
-Corrigé : « {v} » ¦ Διορθώθηκε: « {v} » ¦ Поправено: « {v} »
+Corrigé : « {v} » ¦ Διορθώθηκε: «{v}» ¦ Поправено: „{v}“
 ✓ Terminée le {date} ¦ ✓ Ολοκληρώθηκε στις {date} ¦ ✓ Завършено на {date}
 À faire (date passée) ¦ Προς ενέργεια (η ημερομηνία πέρασε) ¦ За правене (срокът е изтекъл)
 À faire ({n}) ¦ Προς ενέργεια ({n}) ¦ За правене ({n})

@@ -68,6 +68,19 @@ const LANGS = ['en', 'es', 'de', 'it', 'pt', 'pl', 'nl'];
         I.setLang('de', {persist: false}); assert.equal(I.fmtNumber(1234.5), '1.234,5'); assert.ok(/Nov/.test(I.fmtDate(new Date(2026, 10, 10))));
         I.setLang('fr', {persist: false});
     });
+    await t('une année reste une année (« 1840 »), une quantité s’écrit selon la langue (« 1 840 »)', () => {
+        const nb = s => s.replace(/[\u202f\u00a0]/g, ' ');
+        I.setLang('fr', {persist: false});
+        for (const [k, v, want] of [['l’image de {y}', {y: 1840}, 'l’image de 1840'], ['{n} vies, de {a} à {b}.', {n: 1840, a: 1780, b: 1905}, '1 840 vies, de 1780 à 1905.'], ['altitudes de {a} à {b} m', {a: 1200, b: 1850}, 'altitudes de 1 200 à 1 850 m'],
+            ['({from}–{to})', {from: 1771, to: 1939}, '(1771–1939)'], ['{a} naissances sur {b}', {a: 1200, b: 1900}, '1 200 naissances sur 1 900'], ['environ {y} ans', {y: 1500}, 'environ 1 500 ans'], ['Sosa {n}', {n: 1024}, 'Sosa 1 024'], ['depuis {n} jours', {n: 1500}, 'depuis 1 500 jours']]) assert.equal(nb(I.t(k, v)), want, k);
+    });
+    await t('le filet : « étiquette : valeur » et « texte (7) » en entier, une phrase jamais à moitié', () => {
+        I.setLang('en', {persist: false});
+        assert.equal(I.translateText('Style des entrées : Barre de côté'), 'Entry style: Side bar');
+        assert.equal(I.translateText('Mariage (7)'), 'Marriage (7)');
+        assert.equal(I.translateText('Style des entrées : Truc inconnu de tous'), null, 'l’étiquette seule ne suffit pas');
+        I.setLang('fr', {persist: false});
+    });
     await t('le filet de la page : symbole devant, « … » au bout, modèles {x}, « a · b »', () => {
         I.setLang('de', {persist: false});
         assert.equal(I.translateText('＋ Ajouter une personne…'), '＋ Person hinzufügen…');

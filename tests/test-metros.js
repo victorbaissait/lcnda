@@ -485,9 +485,9 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await p.waitForFunction(() => window.LCNDA_EXT.metros.isInstalled('tu-metro_fr_valombre'), null, {timeout: 20000});
         });
         await t('consultation : sommaire en ligne pas lu, aucun téléchargement, pas de bouton ; les packs installés restent lisibles ; rien hors de 127.0.0.1 ; aucune erreur', async () => {
-            const before = outside.length;
+            const kOut = []; // les demandes de cette page-ci seulement (la fiche de l'autre page, restée ouverte, montre encore ses pièces de monnaie)
             fs.writeFileSync(path.join(tmp, 'consultation.json'), JSON.stringify({hash: 'x', since: '2026-12-05'}));
-            const k = await ctx.newPage(); k.on('pageerror', e => errs.push(e.message));
+            const k = await ctx.newPage(); k.on('pageerror', e => errs.push(e.message)); k.on('request', r => { if (/^https?:\/\/(?!127\.0\.0\.1)/.test(r.url())) kOut.push(r.url()); });
             await k.goto(base); await k.waitForFunction(() => window.LCNDA_EXT?.metros && window.LCNDA_EXT?.grandsPacks, null, {timeout: 60000});
             const r = await k.evaluate(async () => { const M = window.LCNDA_EXT.metros; const info = await window.LCNDA_APP.api('gp_dl_info'); let start = null;
                 try { start = await window.LCNDA_APP.api('gp_dl_start', {}, {method: 'POST', body: {id: 'tu-metro_fr_valombre'}}); } catch (e) { start = {error: String(e.message || e)}; }
@@ -498,9 +498,9 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             await k.evaluate(() => window.LCNDA_EXT.metros.catalogDialog()); await k.waitForSelector('dialog[open] [data-mtr-cat-search]');
             assert.match(await k.$eval('dialog[open]', d => d.textContent), /Mode consultation : rien ne se télécharge/); assert.equal(await k.$('dialog[open] [data-mtr-install]'), null);
             await k.close(); fs.unlinkSync(path.join(tmp, 'consultation.json'));
-            // en consultation : aucune requête hors de l'ordinateur (sauf les tuiles de la carte de la fiche encore ouverte) ; ailleurs, rien de ce qui touche aux métros (les tuiles du fond de
+            // en consultation : aucune requête hors de l'ordinateur (sauf les tuiles d'un fond de carte) ; ailleurs, rien de ce qui touche aux métros (les tuiles du fond de
             // carte et les vignettes des pièces de monnaie de la fiche viennent d'autres modules de l'app, et sont bloquées ici)
-            assert.deepEqual(outside.slice(before).filter(u => !/^https:\/\/tile\.openstreetmap\.org\//.test(u)), [], 'rien sur Internet en consultation');
+            assert.deepEqual(kOut.filter(u => !/^https:\/\/tile\.openstreetmap\.org\//.test(u)), [], 'rien sur Internet en consultation');
             assert.deepEqual(outside.filter(u => /valombre|mazaud|lacombe|durand|Q9000|tu-metro|tu-gares|telech-u|github|wikidata\.org|geofabrik|overpass|citylines|mobilitydatabase/i.test(u)), [], 'rien sur Internet pour les métros'); assert.deepEqual(errs, [], 'aucune erreur JS');
         });
         await t('la liste des réseaux avec des centaines de villes : continents, pays, badges métro / tram, recherche, filtres, tri ; 390 px clair et sombre', async () => {

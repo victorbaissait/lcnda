@@ -38,7 +38,7 @@ Rien n’est changé dans ta base : la note est recalculée dès qu’un fait ou
 {day} : il y a {n} ans, {a} et {b} se mariaient ¦ {day}: před {n} lety se vzali {a} a {b} ¦ {day}: för {n} år sedan gifte sig {a} och {b} ¦ {day}: for {n} år siden blev {a} og {b} gift
 {day} : il y a {n} ans naissait {name} ¦ {day}: před {n} lety se narodil(a) {name} ¦ {day}: för {n} år sedan föddes {name} ¦ {day}: for {n} år siden blev {name} født
 {what} dans l’arbre : {list} ¦ {what} ve stromu: {list} ¦ {what} i trädet: {list} ¦ {what} i træet: {list}
-Nouveau dans les médias : « {title} » ¦ Nové v médiích: „{title}“ ¦ Nytt i medierna: ”{title}” ¦ Nyt i medierne: “{title}”
+Nouveau dans les médias : « {title} » ¦ Nové v médiích: „{title}“ ¦ Nytt i medierna: ”{title}” ¦ Nyt i medierne: »{title}«
 La lettre des {nm} ¦ Dopis rodiny {nm} ¦ Familjen {nm}s brev ¦ Familien {nm}s brev
 Bonjour à tous ! Voici les nouvelles de la famille ce mois-ci. ¦ Ahoj všem! Tady jsou rodinné novinky tohoto měsíce. ¦ Hej allihop! Här är familjens nyheter den här månaden. ¦ Hej alle sammen! Her er familiens nyheder denne måned.
 Photo : {title} ¦ Fotografie: {title} ¦ Foto: {title} ¦ Foto: {title}
@@ -57,7 +57,7 @@ LETTRE DE FAMILLE ¦ RODINNÝ DOPIS ¦ FAMILJEBREV ¦ FAMILIEBREV
 La photo de la lettre ¦ Fotografie dopisu ¦ Brevets foto ¦ Brevets foto
 Lettre de famille ¦ Rodinný dopis ¦ Familjebrev ¦ Familiebrev
 La lettre du mois remplie toute seule : anniversaires, dernières découvertes, une photo, un ancêtre à l’honneur. Tout se retouche. ¦ Dopis měsíce se vyplní sám: výročí, nejnovější objevy, fotografie, předek v centru pozornosti. Vše lze upravit. ¦ Månadens brev fylls i av sig självt: födelsedagar, senaste upptäckter, ett foto, en anfader i fokus. Allt kan ändras. ¦ Månedens brev udfylder sig selv: fødselsdage, seneste opdagelser, et foto, en stamfar i fokus. Alt kan rettes.
-Lettre gardée : « {title} » (Listes → Lettres de famille) ¦ Dopis uložen: „{title}“ (Seznamy → Rodinné dopisy) ¦ Brevet sparat: ”{title}” (Listor → Familjebrev) ¦ Brevet gemt: “{title}” (Lister → Familiebreve)
+Lettre gardée : « {title} » (Listes → Lettres de famille) ¦ Dopis uložen: „{title}“ (Seznamy → Rodinné dopisy) ¦ Brevet sparat: ”{title}” (Listor → Familjebrev) ¦ Brevet gemt: »{title}« (Lister → Familiebreve)
 💾 Garder ¦ 💾 Uložit ¦ 💾 Spara ¦ 💾 Gem
 Ranger la lettre dans Listes → Lettres de famille ¦ Uložit dopis do Seznamy → Rodinné dopisy ¦ Lägg brevet i Listor → Familjebrev ¦ Læg brevet i Lister → Familiebreve
 PDF ¦ PDF ¦ PDF ¦ PDF
@@ -81,7 +81,7 @@ Supprimer la lettre ¦ Smazat dopis ¦ Radera brevet ¦ Slet brevet
 Aucune lettre gardée pour l’instant ¦ Zatím žádný uložený dopis ¦ Inga sparade brev ännu ¦ Ingen breve gemt endnu
 Fais celle du mois dans ✨ Trésors → « 💌 Lettre de famille », puis « 💾 Garder ». ¦ Vytvoř dopis měsíce v ✨ Poklady → „💌 Rodinný dopis“ a pak „💾 Uložit“. ¦ Gör månadens i ✨ Skatter → ”💌 Familjebrev”, sedan ”💾 Spara”. ¦ Lav månedens i ✨ Skatte → “💌 Familiebrev”, derefter “💾 Gem”.
 💌 Faire la lettre du mois ¦ 💌 Vytvořit dopis měsíce ¦ 💌 Gör månadens brev ¦ 💌 Lav månedens brev
-Lettre « {title} » supprimée ¦ Dopis „{title}“ smazán ¦ Brevet ”{title}” raderat ¦ Brevet “{title}” slettet
+Lettre « {title} » supprimée ¦ Dopis „{title}“ smazán ¦ Brevet ”{title}” raderat ¦ Brevet »{title}« slettet
 « d’accord », dit {who}. ¦ „souhlasím“, říká {who}. ¦ ”håller med”, säger {who}. ¦ “enig”, siger {who}.
 « faux », dit {who}. ¦ „špatně“, říká {who}. ¦ ”fel”, säger {who}. ¦ “forkert”, siger {who}.
 Que faire de cette remarque ? ¦ Co s touto poznámkou? ¦ Vad ska göras med anmärkningen? ¦ Hvad skal der ske med bemærkningen?
@@ -93,7 +93,7 @@ Importer les remarques d’une relecture ¦ Importovat poznámky z revize ¦ Imp
 le fichier « remarques-….json » ¦ soubor „remarques-….json“ ¦ filen ”remarques-….json” ¦ filen “remarques-….json”
 Le fichier que ton cousin t’a renvoyé avec « ⤓ Renvoyer mes remarques ». ¦ Soubor, který ti bratranec poslal tlačítkem „⤓ Poslat mé poznámky“. ¦ Filen som din kusin skickade tillbaka med ”⤓ Skicka tillbaka mina anmärkningar”. ¦ Filen, din fætter sendte tilbage med “⤓ Send mine bemærkninger tilbage”.
 Ce fichier est trop gros pour un fichier de remarques. ¦ Tento soubor je na soubor poznámek příliš velký. ¦ Filen är för stor för en anmärkningsfil. ¦ Filen er for stor til en bemærkningsfil.
-<b>{what}</b> de <b>{who}</b> sur « {title} » ({date}). Pour chaque fait : accepte, refuse ou garde pour plus tard ¦ <b>{what}</b> od <b>{who}</b> k „{title}“ ({date}). U každého faktu: přijmi, odmítni nebo nech na později ¦ <b>{what}</b> från <b>{who}</b> om ”{title}” ({date}). För varje faktum: godta, avvisa eller spara till senare ¦ <b>{what}</b> fra <b>{who}</b> om “{title}” ({date}). For hver fakta: godkend, afvis eller gem til senere
+<b>{what}</b> de <b>{who}</b> sur « {title} » ({date}). Pour chaque fait : accepte, refuse ou garde pour plus tard ¦ <b>{what}</b> od <b>{who}</b> k „{title}“ ({date}). U každého faktu: přijmi, odmítni nebo nech na později ¦ <b>{what}</b> från <b>{who}</b> om ”{title}” ({date}). För varje faktum: godta, avvisa eller spara till senare ¦ <b>{what}</b> fra <b>{who}</b> om »{title}« ({date}). For hver fakta: godkend, afvis eller gem til senere
 Ces remarques ont <b>déjà été importées</b> ¦ Tyto poznámky <b>už byly importovány</b> ¦ Anmärkningarna har <b>redan importerats</b> ¦ Bemærkningerne er <b>allerede importeret</b>
 Aucune remarque dans ce fichier ¦ V tomto souboru nejsou žádné poznámky ¦ Inga anmärkningar i filen ¦ Ingen bemærkninger i filen
 {what} sur des faits qui ne sont plus dans la base : mises de côté. ¦ {what} k faktům, které už v databázi nejsou: odloženo. ¦ {what} om fakta som inte längre finns i databasen: lagda åt sidan. ¦ {what} om fakta, der ikke længere er i databasen: lagt til side.
@@ -109,7 +109,7 @@ Supprimer la relecture ¦ Smazat revizi ¦ Radera granskningen ¦ Slet gennemlæ
 Relectures de branche ¦ Revize větví ¦ Granskningar av grenar ¦ Gennemlæsninger af grene
 ＋ Demander une relecture… ¦ ＋ Požádat o revizi… ¦ ＋ Be om en granskning… ¦ ＋ Bed om en gennemlæsning…
 Aucune relecture : « 📤 Partager avec la famille » avec la case « 🖊 Demander une relecture », ou fiche → ⋯ → « 🖊 Faire relire cette branche… ». ¦ Žádná revize: „📤 Sdílet s rodinou“ se zaškrtnutím „🖊 Požádat o revizi“, nebo karta → ⋯ → „🖊 Nechat zkontrolovat tuto větev…“. ¦ Ingen granskning: ”📤 Dela med familjen” med rutan ”🖊 Be om en granskning”, eller kort → ⋯ → ”🖊 Låt granska den här grenen…”. ¦ Ingen gennemlæsning: “📤 Del med familien” med feltet “🖊 Bed om en gennemlæsning”, eller kort → ⋯ → “🖊 Få denne gren gennemlæst…”.
-Relecture « {title} » supprimée ¦ Revize „{title}“ smazána ¦ Granskningen ”{title}” raderad ¦ Gennemlæsningen “{title}” slettet
+Relecture « {title} » supprimée ¦ Revize „{title}“ smazána ¦ Granskningen ”{title}” raderad ¦ Gennemlæsningen »{title}« slettet
 Faire relire cette branche… ¦ Nechat zkontrolovat tuto větev… ¦ Låt granska den här grenen… ¦ Få denne gren gennemlæst…
 {who} pense que c’est faux : {c} ¦ {who} si myslí, že je to špatně: {c} ¦ {who} tror att det är fel: {c} ¦ {who} mener, at det er forkert: {c}
 {who} est d’accord ¦ {who} souhlasí ¦ {who} håller med ¦ {who} er enig
@@ -211,8 +211,8 @@ Ces outils ne sont pas encore prêts : relance l’app. ¦ Tyto nástroje ješt�
 Cette demande de relecture n’existe plus. ¦ Tato žádost o revizi už neexistuje. ¦ Begäran om granskning finns inte längre. ¦ Anmodningen om gennemlæsning findes ikke længere.
 {who} confirme : {fact}. ¦ {who} potvrzuje: {fact}. ¦ {who} bekräftar: {fact}. ¦ {who} bekræfter: {fact}.
 Confirmé par {who} : {fact} ¦ Potvrdil(a) {who}: {fact} ¦ Bekräftat av {who}: {fact} ¦ Bekræftet af {who}: {fact}
-{who}, relecture « {title} », le {date} ¦ {who}, revize „{title}“, {date} ¦ {who}, granskning ”{title}”, {date} ¦ {who}, gennemlæsning “{title}”, {date}
+{who}, relecture « {title} », le {date} ¦ {who}, revize „{title}“, {date} ¦ {who}, granskning ”{title}”, {date} ¦ {who}, gennemlæsning »{title}«, {date}
 Relecture d’une branche ¦ Revize větve ¦ Granskning av en gren ¦ Gennemlæsning af en gren
 {who} pense que c’est faux. ¦ {who} si myslí, že je to špatně. ¦ {who} tror att det är fel. ¦ {who} mener, at det er forkert.
-relecture « {title} », le {date} ¦ revize „{title}“, {date} ¦ granskning ”{title}”, {date} ¦ gennemlæsning “{title}”, {date}
+relecture « {title} », le {date} ¦ revize „{title}“, {date} ¦ granskning ”{title}”, {date} ¦ gennemlæsning »{title}«, {date}
 💬 Remarque de {who} ¦ 💬 Poznámka od {who} ¦ 💬 Anmärkning från {who} ¦ 💬 Bemærkning fra {who}

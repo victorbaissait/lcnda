@@ -46,7 +46,7 @@ Ses courriers ¦ Jo laiškai ¦ Tā vēstules ¦ Selle kirjad
 ＋ Courrier à l’étude ¦ ＋ Laiškas biurui ¦ ＋ Vēstule birojam ¦ ＋ Kiri büroole
 ＋ {n} courriers plus anciens · tout voir dans le Registre ¦ ＋ {n} senesni laiškai · viską žiūrėk Registre ¦ ＋ {n} vecākas vēstules · visu skaties Reģistrā ¦ ＋ {n} vanemat kirja · vaata kõiki Registrist
 Aucun courrier relié à cette étude. ¦ Su šiuo biuru nesusietas joks laiškas. ¦ Ar šo biroju nav saistīta neviena vēstule. ¦ Selle bürooga pole seotud ühtegi kirja.
-« {name} » retiré de l’étude ¦ „{name}“ pašalintas iš biuro ¦ “{name}” izņemts no biroja ¦ „{name}” eemaldatud büroost
+« {name} » retiré de l’étude ¦ „{name}“ pašalintas iš biuro ¦ „{name}“ izņemts no biroja ¦ „{name}“ eemaldatud büroost
 Réponse reçue le {d} ¦ Atsakymas gautas {d} ¦ Atbilde saņemta {d} ¦ Vastus saadud {d}
 Courrier remis en attente ¦ Laiškas vėl laukia ¦ Vēstule atkal gaida ¦ Kiri jälle ootel
 Vide : le courrier repasse « en attente ». ¦ Tuščia: laiškas vėl „laukia“. ¦ Tukšs: vēstule atkal “gaida”. ¦ Tühi: kiri on jälle „ootel”.
@@ -66,7 +66,7 @@ Notaire chargé du dossier ¦ Už bylą atsakingas notaras ¦ Par lietu atbildī
 ancien ¦ buvęs ¦ bijušais ¦ endine
 Choisi parmi les notaires de l’étude, ou laissé vide. ¦ Pasirinktas iš biuro notarų arba paliktas tuščias. ¦ Izvēlēts no biroja notāriem vai atstāts tukšs. ¦ Valitud büroo notarite seast või jäetud tühjaks.
 ✓ Notaire du dossier : {who}. Ligne au 🕓 Journal du dossier. ¦ ✓ Bylos notaras: {who}. Eilutė bylos 🕓 Žurnale. ¦ ✓ Lietas notārs: {who}. Rinda lietas 🕓 Žurnālā. ¦ ✓ Toimiku notar: {who}. Rida toimiku 🕓 Logis.
-même nom « {n} » ¦ tas pats vardas „{n}“ ¦ tas pats vārds “{n}” ¦ sama nimi „{n}”
+même nom « {n} » ¦ tas pats vardas „{n}“ ¦ tas pats vārds „{n}“ ¦ sama nimi „{n}“
 même ville ¦ tas pats miestas ¦ tā pati pilsēta ¦ sama linn
 même ville que le défunt ¦ tas pats miestas kaip mirusiojo ¦ tā pati pilsēta kā mirušajam ¦ sama linn mis lahkunul
 initiale {i} ¦ inicialas {i} ¦ iniciālis {i} ¦ initsiaal {i}

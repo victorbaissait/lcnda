@@ -842,7 +842,7 @@ Remplacer ta lettre par ce modèle ? ¦ Ta zëvendësoj letrën tënde me këtë
 Changer de modèle ¦ Ndrysho modelin ¦ Ibdel il-mudell
 Oublier les retouches de la lettre à {name} ? ¦ Të harroj ndryshimet e letrës për {name}? ¦ Ninsew ir-ritokki tal-ittra lil {name}?
 Revenir au modèle ¦ Kthehu te modeli ¦ Lura għall-mudell
-Modèle « {name} » enregistré (Mes modèles, communs à tous les dossiers de cette généalogie) ¦ Modeli «{name}» u ruajt (Modelet e mia, të përbashkëta për të gjitha dosjet e kësaj gjenealogjie) ¦ Mudell «{name}» issejvjat (Il-mudelli tiegħi, komuni għall-fajls kollha ta’ din il-ġenealoġija)
+Modèle « {name} » enregistré (Mes modèles, communs à tous les dossiers de cette généalogie) ¦ Modeli «{name}» u ruajt (Modelet e mia, të përbashkëta për të gjitha dosjet e kësaj gjenealogjie) ¦ Mudell “{name}” issejvjat (Il-mudelli tiegħi, komuni għall-fajls kollha ta’ din il-ġenealoġija)
 Corrige d’abord le champ inconnu. ¦ Korrigjo fillimisht fushën e panjohur. ¦ L-ewwel ikkoreġi l-qasam mhux magħruf.
 Rangement : {n} sur {m} ¦ Arkivimi: {n} nga {m} ¦ Arkivjar: {n} minn {m}
 {n} rangés dans le Registre de courriers, relance le {d} ¦ {n} u arkivuan në Regjistrin e letërkëmbimit, kujtesë më {d} ¦ {n} arkivjati fir-Reġistru tal-korrispondenza, tfakkira fil-{d}
@@ -870,8 +870,8 @@ Taux horaire pour le relevé (facultatif, pas gardé) ¦ Tarifa për orë për p
 Ligne modifiée ¦ Rreshti u ndryshua ¦ Linja mibdula
 Temps × taux horaire ({r} € / h) : {s} ¦ Koha × tarifa për orë ({r} € / orë): {s} ¦ Ħin × rata kull siegħa ({r} € / siegħa): {s}
 Ajouté depuis « ＋ Ajouter un onglet ». ¦ Shtuar nga «＋ Shto një skedë». ¦ Miżjud minn «＋ Żid tab».
-✓ Onglet « {name} » ajouté ¦ ✓ Skeda «{name}» u shtua ¦ ✓ It-tab «{name}» miżjud
-Onglet « {name} » caché ¦ Skeda «{name}» u fsheh ¦ It-tab «{name}» moħbi
+✓ Onglet « {name} » ajouté ¦ ✓ Skeda «{name}» u shtua ¦ ✓ It-tab “{name}” miżjud
+Onglet « {name} » caché ¦ Skeda «{name}» u fsheh ¦ It-tab “{name}” moħbi
 conseillé pour toi ¦ e këshilluar për ty ¦ rakkomandat għalik
 montré par ton usage ¦ e shfaqur nga përdorimi yt ¦ muri mill-użu tiegħek
 Conseillés pour toi ¦ Të këshilluara për ty ¦ Rakkomandati għalik
@@ -891,7 +891,7 @@ Ajouter un onglet ¦ Shto një skedë ¦ Żid tab
 ＋ Ajouter un onglet… ¦ ＋ Shto një skedë… ¦ ＋ Żid tab…
 Montrer le ＋ au bout du menu ¦ Shfaq ＋ në fund të menysë ¦ Uri l-＋ fl-aħħar tal-menu
 Retirer ce raccourci du menu (un onglet de l’app ne se retire pas : il se cache) ¦ Hiqe këtë shkurtore nga menyja (një skedë e aplikacionit nuk hiqet: fshihet) ¦ Neħħi dan ix-shortcut mill-menu (tab tal-app ma jitneħħiex: jinħeba)
-Onglet « {name} » retiré du menu ¦ Skeda «{name}» u hoq nga menyja ¦ It-tab «{name}» imneħħi mill-menu
+Onglet « {name} » retiré du menu ¦ Skeda «{name}» u hoq nga menyja ¦ It-tab “{name}” imneħħi mill-menu
 Le ＋ est au bout du menu ¦ ＋ është në fund të menysë ¦ Il-＋ jinsab fl-aħħar tal-menu
 Le ＋ n’est plus au bout du menu ¦ ＋ nuk është më në fund të menysë ¦ Il-＋ m’għadux fl-aħħar tal-menu
 Recherches : {what} ¦ Kërkime: {what} ¦ Riċerki: {what}

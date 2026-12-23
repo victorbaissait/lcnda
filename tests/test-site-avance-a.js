@@ -273,9 +273,9 @@ echo 'ok';`);
             await ap.click('dialog[open] [data-sva-theme="nuit"]'); await sleep(200);
             ok(await ap.evaluate(() => window.LCNDA_EXT.siteWeb.current.site.avA.theme === 'nuit' && window.LCNDA_EXT.siteWeb.current.site.theme.bg === '#15171c'), 'app : thème « Nuit » appliqué');
             await ap.setViewportSize({ width: 390, height: 800 }); await sleep(200);
-            const d = await ap.$eval('dialog[open]', e => ({ r: e.getBoundingClientRect().right, w: innerWidth, sw: e.scrollWidth, cw: e.clientWidth }));
+            const d = await ap.$eval('dialog.sva-dlg[open]', e => ({ r: e.getBoundingClientRect().right, w: innerWidth, sw: e.scrollWidth, cw: e.clientWidth }));
             ok(d.r <= d.w + 1 && d.sw <= d.cw + 1, 'app 390 px : la fenêtre tient ' + JSON.stringify(d));
-            await ap.evaluate(() => document.querySelector('dialog[open]').close()); await sleep(300);
+            await ap.evaluate(() => document.querySelector('dialog.sva-dlg[open]').close()); await sleep(300); // la fenêtre « ✨ Avancé » (l’éditeur du site est ouvert dessous)
             ok(await ap.evaluate(() => [...document.querySelectorAll('.toast, .ui-toast')].some(t => /Réglages du site avancé changés/.test(t.textContent))), 'app : « ↶ Annuler » proposé');
             ok(aerr.length === 0, 'app : aucune erreur, aucune CSP refusée, aucun dialogue natif ' + aerr.join(' | '));
             await actx.close();

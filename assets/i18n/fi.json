@@ -488,10 +488,10 @@
  "« Mme Caroline Testout » × inconnu": "”Mme Caroline Testout” × tuntematon",
  "« moi » = la personne de départ : {name}": "”minä” = lähtöhenkilö: {name}",
  "« n » et « ri » se ressemblent": "”n” ja ”ri” muistuttavat toisiaan",
- "« né », « décédé »": "« né », « décédé » (maskuliini)",
+ "« né », « décédé »": "”né”, ”décédé” (maskuliini)",
  "« né le 7 mai 1925 à Tulle (Corrèze) »": "”syntynyt 7 mai 1925 Tullessa (Corrèze)”",
- "« né·e », « décédé·e »": "« né·e », « décédé·e » (välipiste)",
- "« né(e) », « décédé(e) », partout": "« né(e) », « décédé(e) », kaikkialla",
+ "« né·e », « décédé·e »": "”né·e”, ”décédé·e” (välipiste)",
+ "« né(e) », « décédé(e) », partout": "”né(e)”, ”décédé(e)”, kaikkialla",
  "« Nouveau » : sections en bandes, ⠿ et 👁.": "”Uusi”: osiot nauhoina, ⠿ ja 👁.",
  "« o » ouvert ressemble à « u »": "avoin ”o” muistuttaa ”u”:ta",
  "« Où chercher ? » donne pour {name} les sites et les séries d’archives les plus utiles, et pourquoi.": "”Mistä etsiä?” näyttää henkilölle {name} hyödyllisimmät sivustot ja arkistosarjat sekä syyn.",
@@ -1753,7 +1753,8 @@
  "{n} pièce(s) reçue(s)": "saatuja asiakirjoja: {n}",
  "{n} pièces": {
   "one": "{n} huone",
-  "other": "{n} huonetta"
+  "other": "{n} huonetta",
+  "word": "{n} palaa"
  },
  "{n} PIÈCES ({c} × {r})": "{n} PALAA ({c} × {r})",
  "{n} pièces au plus : je compte {n}.": "Enintään {n} palaa: käytän lukua {n}.",
@@ -9667,7 +9668,10 @@
  "Année (ta naissance)": "Vuosi (oma syntymäsi)",
  "Année {y}": "Vuosi {y}",
  "année à préciser": "vuosi tarkennettava",
- "année à voir": "tarkasteltava vuosi",
+ "année à voir": {
+  "one": "tarkasteltava vuosi",
+  "other": "tarkasteltavaa vuotta"
+ },
  "Année après année, chacun se déplace sur la carte, de sa naissance à sa mort ; le film s’enregistre en vidéo.": "Vuosi vuodelta jokainen liikkuu kartalla syntymästä kuolemaan; elokuva tallentuu videoksi.",
  "Année au 1er janvier depuis 1567": "Vuosi alkaa 1. tammikuuta vuodesta 1567",
  "Année de": "Vuosi alkaen",
@@ -11352,7 +11356,7 @@
  "Aucune gazette ne correspond": "Mikään lehti ei vastaa",
  "Aucune gazette pour l’instant": "Ei vielä lehtiä",
  "Aucune génération datée dans cette lignée (il faut la naissance de l’enfant et celle du parent).": "Tällä linjalla ei ole päivättyä sukupolvea (tarvitaan lapsen ja vanhemman syntymä).",
- "Aucune hypothèse : une question à trancher (« né à Naves ou à Tulle ? »), avec les preuves pour et contre.": "Ei hypoteeseja: ratkaistava kysymys (« né à Naves ou à Tulle ? ») puolesta ja vastaan puhuvine todisteineen.",
+ "Aucune hypothèse : une question à trancher (« né à Naves ou à Tulle ? »), avec les preuves pour et contre.": "Ei hypoteeseja: ratkaistava kysymys (”né à Naves ou à Tulle ?”) puolesta ja vastaan puhuvine todisteineen.",
  "Aucune hypothèse pour l’instant": "Ei vielä hypoteeseja",
  "Aucune icône": "Ei kuvaketta",
  "Aucune identification.": "Ei tunnistusta.",
@@ -13238,7 +13242,11 @@
  "calc|Dérivée": "Derivaatta",
  "calc|Étendue": "Vaihteluväli",
  "calc|Moyenne": "Keskiarvo",
- "calcul": "laskenta",
+ "calcul": {
+  "one": "lasku",
+  "other": "laskua",
+  "word": "laskenta"
+ },
  "Calcul": "Laskutoimitus",
  "Calcul à faire": "Laskettava lasku",
  "Calcul arrêté : arbre trop grand.": "Laskenta keskeytetty: puu on liian suuri.",
@@ -16248,7 +16256,7 @@
  "choses à vérifier": "tarkistettavaa",
  "choses reportées": "siirrettyä asiaa",
  "Chr": "Kr",
- "Christophe Studeny, « L’invention de la vitesse. France, XVIIIᵉ–XXᵉ siècle » (Gallimard, 1995) : diligences des Messageries roulant jour et nuit vers 1830, malles-poste à près de 10 km/h vers 1845.": "Christophe Studeny, « L’invention de la vitesse. France, XVIIIᵉ–XXᵉ siècle » (Gallimard, 1995): Messageries-yhtiön postivaunut kulkevat yötä päivää noin 1830, postikiitovaunut lähes 10 km/h noin 1845.",
+ "Christophe Studeny, « L’invention de la vitesse. France, XVIIIᵉ–XXᵉ siècle » (Gallimard, 1995) : diligences des Messageries roulant jour et nuit vers 1830, malles-poste à près de 10 km/h vers 1845.": "Christophe Studeny, ”L’invention de la vitesse. France, XVIIIᵉ–XXᵉ siècle” (Gallimard, 1995): Messageries-yhtiön postivaunut kulkevat yötä päivää noin 1830, postikiitovaunut lähes 10 km/h noin 1845.",
  "Chrome": "Kromi",
  "Chromosome": "Kromosomi",
  "Chromosome (1 à 22, X)": "Kromosomi (1–22, X)",
@@ -16918,7 +16926,7 @@
  "Combien de temps ?": "Kuinka kauan?",
  "Combien de temps attendaient les veufs et les veuves avant de se remarier.": "Kuinka kauan lesket odottivat ennen uutta avioliittoa.",
  "Combien de temps avant de se remarier": "Kuinka kauan ennen uutta avioliittoa",
- "Combien de temps entre deux actes ? Années, mois, jours, nombre total de jours et de semaines. Une date incomplète (« mars 1790 », « 1802 ») donne un écart minimum et maximum.": "Kuinka paljon aikaa kahden asiakirjan välillä? Vuodet, kuukaudet, päivät, päivien ja viikkojen kokonaismäärä. Epätäydellinen päivämäärä (« mars 1790 », « 1802 ») antaa pienimmän ja suurimman välin.",
+ "Combien de temps entre deux actes ? Années, mois, jours, nombre total de jours et de semaines. Une date incomplète (« mars 1790 », « 1802 ») donne un écart minimum et maximum.": "Kuinka paljon aikaa kahden asiakirjan välillä? Vuodet, kuukaudet, päivät, päivien ja viikkojen kokonaismäärä. Epätäydellinen päivämäärä (”mars 1790”, ”1802”) antaa pienimmän ja suurimman välin.",
  "Combien de temps la fusion peut être annulée.": "Kuinka kauan yhdistämisen voi perua.",
  "Combien de valeurs garder, les premières après le tri. 0 = toutes.": "Montako arvoa säilytetään, ensimmäiset lajittelun jälkeen. 0 = kaikki.",
  "Combien de vies au plus": "Enintään montako elämää",
@@ -16993,7 +17001,7 @@
  "Comme les blocs (réglage A1)": "Kuten lohkot (asetus A1)",
  "Comme les colonnes": "Kuten sarakkeet",
  "Comme les réglages communs": "Samoin kuin yhteiset asetukset",
- "comme on dit « la personne » : « née », « décédée »": "kuten « la personne » (feminiini): « née », « décédée »",
+ "comme on dit « la personne » : « née », « décédée »": "kuten ”la personne” (feminiini): ”née”, ”décédée”",
  "Comme pour l’artiste : ⠿ ou ↑ ↓ pour ranger, 👁 pour cacher, la largeur (toute la ligne, ½, ⅓, ¼, ⅔, ¾) et la couleur du liseré.": "Kuten taiteilijalla: ⠿ tai ↑ ↓ järjestämiseen, 👁 piilottamiseen, leveys (koko rivi, ½, ⅓, ¼, ⅔, ¾) ja reunuksen väri.",
  "Comme pour la reconnaissance individuelle, le texte détecté est toujours <strong>ajouté à la fin</strong> de la transcription existante de chaque document, jamais en remplacement, puis enregistré automatiquement. Uniquement disponible pour les images (pas pour les PDF).": "Kuten yksittäisessä tunnistuksessa, tunnistettu teksti <strong>lisätään aina loppuun</strong> kunkin dokumentin olemassa olevaan litterointiin, ei koskaan sen tilalle, ja tallennetaan automaattisesti. Käytettävissä vain kuville (ei PDF-tiedostoille).",
  "Comme quoi ?": "Minä?",
@@ -18414,7 +18422,8 @@
  "Créateurs": "Luojat",
  "création": {
   "one": "luonti",
-  "other": "luontia"
+  "other": "luontia",
+  "word": "alkuperäinen"
  },
  "Création": "Kantaesitys",
  "Création de l’image…": "Luodaan kuvaa…",
@@ -19965,7 +19974,8 @@
  "Dépouillée": "Indeksoitu",
  "dépouillement": {
   "one": "läpikäynti",
-  "other": "läpikäyntiä"
+  "other": "läpikäyntiä",
+  "word": "indeksointi"
  },
  "Dépouillement": "Indeksointi",
  "DÉPOUILLEMENT": "INDEKSOINTI",
@@ -21613,7 +21623,7 @@
  "Écris la conclusion.": "Kirjoita johtopäätös.",
  "Écris la date (même approximative).": "Kirjoita päivämäärä (vaikka likimääräinen).",
  "Écris la deuxième date.": "Kirjoita toinen päivämäärä.",
- "Écris la mention (« à l’heure de vêpres », « après complies »…) ou lis le tableau.": "Kirjoita maininta (« à l’heure de vêpres », « après complies »…) tai lue taulukko.",
+ "Écris la mention (« à l’heure de vêpres », « après complies »…) ou lis le tableau.": "Kirjoita maininta (”à l’heure de vêpres”, ”après complies”…) tai lue taulukko.",
  "Écris la première date.": "Kirjoita ensimmäinen päivämäärä.",
  "Écris la première ligne : chaque colonne se remplit à la main.": "Kirjoita ensimmäinen rivi: jokainen sarake täytetään käsin.",
  "Écris la question (Réglages), puis les indices : pour, contre, recherches, conflits.": "Kirjoita kysymys (Asetukset) ja sitten vihjeet: puolesta, vastaan, haut, ristiriidat.",
@@ -23775,7 +23785,10 @@
  "Fabrique le fichier vidéo (MP4 ou WebM, plusieurs formats d’image) et le range dans les médias : nouvelle version, copie ou nouvelle vidéo": "Tekee videotiedoston (MP4 tai WebM, useita kuvasuhteita) ja tallentaa sen mediaan: uusi versio, kopio tai uusi video",
  "Fabrique une date.": "Muodostaa päivämäärän.",
  "fabriqué, vendu": "valmistettu, myyty",
- "fabriquée": "valmistettu",
+ "fabriquée": {
+  "one": "valmistettu",
+  "other": "valmistettua"
+ },
  "Fabriquée par": "Valmistaja",
  "fabriquée sous forme de": "valmistettu muodossa",
  "Fabriquer": "Tee",
@@ -24096,7 +24109,7 @@
  "Fermer une fenêtre de saisie": "Sulje syöttöikkuna",
  "Fermeture ou vigilance": "Sulkeminen tai huomioitavaa",
  "fermier": "vuokraviljelijä",
- "Fernand Braudel, « Civilisation matérielle, économie et capitalisme » (1979) et « L’identité de la France » (1986) : à pied, 30 à 40 km par jour ; à cheval, 50 à 60 km par jour pour un voyageur qui garde sa monture.": "Fernand Braudel, « Civilisation matérielle, économie et capitalisme » (1979) ja « L’identité de la France » (1986): jalan 30–40 km päivässä; ratsain 50–60 km päivässä matkustajalle, joka pitää saman ratsun.",
+ "Fernand Braudel, « Civilisation matérielle, économie et capitalisme » (1979) et « L’identité de la France » (1986) : à pied, 30 à 40 km par jour ; à cheval, 50 à 60 km par jour pour un voyageur qui garde sa monture.": "Fernand Braudel, ”Civilisation matérielle, économie et capitalisme” (1979) ja ”L’identité de la France” (1986): jalan 30–40 km päivässä; ratsain 50–60 km päivässä matkustajalle, joka pitää saman ratsun.",
  "Ferronnerie d’art": "Taidetaonta",
  "Ferronnerie, céramique, verre, orfèvrerie, ébénisterie, lutherie, reliure, affiches et objets de design…": "Takomotyöt, keramiikka, lasi, kultasepäntyöt, puusepäntyöt, soitinrakennus, kirjansidonta, julisteet ja muotoiluesineet…",
  "Ferronnier d’art": "Taideseppä",
@@ -24786,7 +24799,8 @@
  "foire, atelier, dépôt d’archives": "markkinat, työpaja, arkisto",
  "fois": {
   "one": "kerta",
-  "other": "kertaa"
+  "other": "kertaa",
+  "word": "kertaa"
  },
  "Fois l’habitude": "Kertaa tavallinen",
  "Folio (numéro de page)": "Sivunumero",
@@ -24817,8 +24831,8 @@
  "Fond : {src}": "Pohjakartta: {src}",
  "Fond : clic pour choisir la couleur": "Täyttö: valitse väri napsauttamalla",
  "Fond : dose seulement le contenu du calque, pas ses effets (ombre, lueur, contour). À 0 %, il ne reste que les effets.": "Täyttö: heikentää vain tason sisältöä, ei sen tehosteita (varjo, hehku, ääriviiva). 0 %:ssa jäljelle jäävät vain tehosteet.",
- "Fond « {n} » ajouté": "Tausta „{n}” lisätty",
- "Fond « {n} » retiré": "Tausta „{n}” poistettu",
+ "Fond « {n} » ajouté": "Tausta ”{n}” lisätty",
+ "Fond « {n} » retiré": "Tausta ”{n}” poistettu",
  "Fond (le contenu seulement, pas les effets)": "Täyttö (vain sisältö, ei tehosteita)",
  "Fond à comparer": "Verrattava pohjakartta",
  "Fond à points": "Pistetausta",
@@ -27643,7 +27657,7 @@
  "Franches, décalées en bleu (comme avant)": "Terävät, siirretty sinisellä (kuten ennen)",
  "Franchise, équipe pro": "Franchise, ammattilaisjoukkue",
  "franco-provençal": "frankoprovensaali",
- "François Caron, « Histoire des chemins de fer en France », t. 1 (1997) : première ligne de voyageurs en 1837 (Paris – Saint-Germain), grandes lignes ouvertes de 1840 à 1860, environ 40 km/h de moyenne arrêts compris vers 1860.": "François Caron, « Histoire des chemins de fer en France », osa 1 (1997): ensimmäinen henkilöliikenteen rata 1837 (Paris – Saint-Germain), päälinjat avattiin 1840–1860, keskinopeus noin 40 km/h pysähdykset mukaan lukien noin 1860.",
+ "François Caron, « Histoire des chemins de fer en France », t. 1 (1997) : première ligne de voyageurs en 1837 (Paris – Saint-Germain), grandes lignes ouvertes de 1840 à 1860, environ 40 km/h de moyenne arrêts compris vers 1860.": "François Caron, ”Histoire des chemins de fer en France”, osa 1 (1997): ensimmäinen henkilöliikenteen rata 1837 (Paris – Saint-Germain), päälinjat avattiin 1840–1860, keskinopeus noin 40 km/h pysähdykset mukaan lukien noin 1860.",
  "François et Louise (1889)": "François ja Louise (1889)",
  "francs": "frangia",
  "Frange frisée sur le front": "Kiharat otsatukat",
@@ -28606,7 +28620,7 @@
  "Guitare sur son support": "Kitara telineessään",
  "Gulden ou florin du Rhin (Allemagne, Alsace, Suisse)": "Guldeni tai Reinin floriini (Saksa, Elsass, Sveitsi)",
  "gustavien": "kustavilainen",
- "Guy Arbellot, « La grande mutation des routes de France au milieu du XVIIIᵉ siècle », Annales ESC, 1973, et « Atlas de la Révolution française », t. 1 « Routes et communications » (1987) : les temps de parcours depuis Paris sont presque divisés par deux entre 1765 et 1780 (turgotines).": "Guy Arbellot, « La grande mutation des routes de France au milieu du XVIIIᵉ siècle », Annales ESC, 1973, ja « Atlas de la Révolution française », osa 1 « Routes et communications » (1987): matka-ajat Pariisista lähes puolittuvat vuosina 1765–1780 (turgotines).",
+ "Guy Arbellot, « La grande mutation des routes de France au milieu du XVIIIᵉ siècle », Annales ESC, 1973, et « Atlas de la Révolution française », t. 1 « Routes et communications » (1987) : les temps de parcours depuis Paris sont presque divisés par deux entre 1765 et 1780 (turgotines).": "Guy Arbellot, ”La grande mutation des routes de France au milieu du XVIIIᵉ siècle”, Annales ESC, 1973, ja ”Atlas de la Révolution française”, osa 1 ”Routes et communications” (1987): matka-ajat Pariisista lähes puolittuvat vuosina 1765–1780 (turgotines).",
  "Guyane": "Ranskan Guayana",
  "H : un indice": "H: vihje",
  "H ou Espace": "H tai välilyönti",
@@ -29992,7 +30006,10 @@
  "Intitulé obligatoire.": "Otsikko on pakollinen.",
  "Introduction": "Johdanto",
  "Introduction ou aides à la navigation d’une page ou d’une section": "Sivun tai osion johdanto tai navigointiapu",
- "introuvable": "ei löydy",
+ "introuvable": {
+  "one": "ei löydy",
+  "other": "ei löydy"
+ },
  "Introuvable": "Ei löydy",
  "Introuvable : la liste a changé, elle se recharge.": "Ei löydy: luettelo on muuttunut, se ladataan uudelleen.",
  "Introuvable depuis plus d’un an": "Ei löytynyt yli vuoteen",
@@ -33618,7 +33635,7 @@
  "Les actes de moins de 100 ans ne sont en général pas en ligne : il faut les demander à la mairie. Naissances et mariages de moins de 75 ans : copie intégrale réservée à la personne, ses ascendants, descendants et conjoint (sinon extrait sans filiation). Décès : communicables à tous.": "Alle 100 vuotta vanhat asiakirjat eivät yleensä ole verkossa: ne on pyydettävä kunnalta (mairie). Alle 75 vuotta vanhat syntymät ja avioliitot: täydellinen jäljennös vain henkilölle itselleen, hänen esivanhemmilleen, jälkeläisilleen ja puolisolleen (muuten ote ilman vanhempia). Kuolemat: kaikkien saatavilla.",
  "Les actes des notaires de Paris (Archives nationales)": "Pariisin notaarien asiakirjat (kansallisarkisto)",
  "Les actes des notaires parisiens (contrats de mariage, inventaires après décès, testaments). Cote : MC/ET/ + l’étude en chiffres romains + l’article.": "Pariisin notaarien asiakirjat (avioehdot, perukirjat, testamentit). Arkistotunnus: MC/ET/ + toimisto roomalaisin numeroin + asiakirja.",
- "Les actes donnent souvent l’âge plutôt que la date de naissance. « 32 ans au décès le 12/03/1790 » → né entre deux dates. Ou l’inverse : l’âge exact à une date.": "Asiakirjoissa annetaan usein ikä syntymäajan sijaan. « 32 ans au décès le 12/03/1790 » → syntynyt kahden päivämäärän välillä. Tai päinvastoin: tarkka ikä tiettynä päivänä.",
+ "Les actes donnent souvent l’âge plutôt que la date de naissance. « 32 ans au décès le 12/03/1790 » → né entre deux dates. Ou l’inverse : l’âge exact à une date.": "Asiakirjoissa annetaan usein ikä syntymäajan sijaan. ”32 ans au décès le 12/03/1790” → syntynyt kahden päivämäärän välillä. Tai päinvastoin: tarkka ikä tiettynä päivänä.",
  "Les actes manquants": "Puuttuvat asiakirjat",
  "Les actes manquants, regroupés": "Puuttuvat asiakirjat, ryhmiteltyinä",
  "Les actes n’ont pas pu être lus.": "Asiakirjoja ei voitu lukea.",
@@ -37025,7 +37042,10 @@
  "Menus, colonne et listes": "Valikot, sarake ja luettelot",
  "Mer": "Meri",
  "Mer en couleur": "Meri värillisenä",
- "mère": "äiti",
+ "mère": {
+  "one": "äiti",
+  "other": "äitiä"
+ },
  "Mère": "Emä",
  "Mère : {nm}": "Äiti: {nm}",
  "Mère (dans la base)": "Emä (tietokannassa)",
@@ -41576,7 +41596,8 @@
  "Partenaires, coéquipiers": "Kumppanit, joukkuetoverit",
  "parti": {
   "one": "poissa oleva",
-  "other": "poissa olevaa"
+  "other": "poissa olevaa",
+  "word": "poissa"
  },
  "Parti avec": "Lähti yhdessä",
  "parti de {nm}": "lähti paikasta {nm}",
@@ -41666,7 +41687,11 @@
   "other": "julkaisua"
  },
  "Parution le / prévue le": "Julkaistu / suunniteltu julkaisu",
- "pas": "ei",
+ "pas": {
+  "one": "askel",
+  "other": "askelta",
+  "word": "ei"
+ },
  "Pas": "Askel",
  "pas :": "ei:",
  "Pas (écart entre les empreintes)": "Väli (jälkien välinen etäisyys)",
@@ -42864,7 +42889,8 @@
  "Photo de la {page}": "Kuva: {page}",
  "photo de la base": {
   "one": "kuva tietokannasta",
-  "other": "kuvaa tietokannasta"
+  "other": "kuvaa tietokannasta",
+  "word": "tietokannan kuva"
  },
  "Photo de la base": "Kuva tietokannasta",
  "Photo de la personne": "Henkilön valokuva",
@@ -43299,7 +43325,11 @@
  "Plage {range}. La première ligne de chaque groupe reste.": "Alue {range}. Kunkin ryhmän ensimmäinen rivi jää.",
  "Plage illisible : écris par exemple A1:C12.": "Aluetta ei voi lukea: kirjoita esimerkiksi A1:C12.",
  "Plaie nettoyée, bandage": "Haava puhdistettu, side",
- "plan": "suunnitelma",
+ "plan": {
+  "one": "piirustus",
+  "other": "piirustusta",
+  "word": "suunnitelma"
+ },
  "plan « {name} »": "piirustus ”{name}”",
  "Plan 2D": "2D-pohjapiirros",
  "plan à moi": {
@@ -45043,7 +45073,7 @@
  "Québec (Nouvelle-France)": "Québec (Uusi-Ranska)",
  "Québec et Acadie": "Québec ja Akadia",
  "Queen Anne": "Queen Anne",
- "Quel « {n} » ?": "Mikä « {n} »?",
+ "Quel « {n} » ?": "Mikä ”{n}”?",
  "Quel a été ton premier travail, et combien gagnais-tu ?": "Mikä oli ensimmäinen työsi, ja paljonko ansaitsit?",
  "Quel âge aurait Jean Dupont aujourd’hui ?": "Minkä ikäinen Jean Dupont olisi tänään?",
  "Quel âge avait Jean Dupont à son mariage ?": "Minkä ikäinen Jean Dupont oli naimisiin mennessään?",
@@ -45922,7 +45952,7 @@
  "Recueil": "Kokoelma",
  "Recueil · double-clic pour l’ouvrir": "Kokoelma · avaa kaksoisnapsautuksella",
  "Recueil « {t} »": "Kokoelma ”{t}”",
- "Recueil « {t} » : {n} vues": "Kokoelma „{t}”: {n} kuvaa",
+ "Recueil « {t} » : {n} vues": "Kokoelma ”{t}”: {n} kuvaa",
  "Recueil « {t} » fait : {x}": "Kokoelma ”{t}” tehty: {x}",
  "Recueil créé : ajoute maintenant tes photos.": "Kokoelma luotu: lisää nyt kuvasi.",
  "Recueil de poésie": "Runokokoelma",
@@ -47660,7 +47690,7 @@
  "rien ne bouge jamais": "mikään ei koskaan liiku",
  "rien ne change": "mikään ei muutu",
  "Rien ne change": "Mikään ei muutu",
- "rien ne change : « né(e) », sauf « Vivante », « Décédée » sur la fiche": "mikään ei muutu: « né(e) », paitsi « Vivante », « Décédée » kortilla",
+ "rien ne change : « né(e) », sauf « Vivante », « Décédée » sur la fiche": "mikään ei muutu: ”né(e)”, paitsi ”Vivante”, ”Décédée” kortilla",
  "rien ne change dans la base": "tietokannassa ei muutu mitään",
  "Rien ne correspond": "Mikään ei täsmää",
  "Rien ne correspond : change les filtres.": "Mikään ei täsmää: muuta suodattimia.",
@@ -49167,7 +49197,10 @@
  "Sommeil": "Uni",
  "Sommes et mesures anciennes soulignées : en euros d’aujourd’hui et en mètres au survol (conseillé)": "Vanhat rahasummat ja mitat alleviivattuina: tämän päivän euroina ja metreinä, kun viet osoittimen päälle (suositeltu)",
  "sommets, voies, cotations, cordées, premières": "huiput, reitit, vaikeusasteet, köysistöt, ensinousut",
- "son": "ääni",
+ "son": {
+  "one": "ääni",
+  "other": "ääntä"
+ },
  "Son": "Ääni",
  "son : {s}": "äänne: {s}",
  "Son (nouveau projet)": "Ääni (uusi projekti)",
@@ -50086,7 +50119,7 @@
  "Sur les aires (un ancêtre parti au loin reste hors de l’aire)": "Alueisiin (kauas lähtenyt esivanhempi jää alueen ulkopuolelle)",
  "sur les calamités agricoles": "maatalouden luonnontuhoista",
  "Sur les colonnes": "Sarakkeissa",
- "Sur les fiches d’hommes et de femmes, les mots s’accordent tout seuls : « né le » ou « née le », « décédé » ou « décédée ». Choisis ici comment les écrire pour les autres fiches. Chaque choix est gardé tout de suite.": "Miesten ja naisten korteilla sanat taipuvat itsestään (ranskaksi: « né le » tai « née le », « décédé » tai « décédée »). Valitse tässä, miten ne kirjoitetaan muille korteille. Jokainen valinta tallennetaan heti.",
+ "Sur les fiches d’hommes et de femmes, les mots s’accordent tout seuls : « né le » ou « née le », « décédé » ou « décédée ». Choisis ici comment les écrire pour les autres fiches. Chaque choix est gardé tout de suite.": "Miesten ja naisten korteilla sanat taipuvat itsestään (ranskaksi: ”né le” tai ”née le”, ”décédé” tai ”décédée”). Valitse tässä, miten ne kirjoitetaan muille korteille. Jokainen valinta tallennetaan heti.",
  "Sur les parts": "Siivuissa",
  "Sur les routes": "Teillä",
  "Sur les traces de : {list}": "Jäljillä: {list}",
@@ -53695,7 +53728,7 @@
  "Une toile libre, comme un grand tableau de liège : on y pose des notes, des formes, des flèches, des dessins, des photos, des sons, des PDF, des fiches, des écrans de l’app… Chaque tableau peut être libre ou rangé dans une enquête, une battue ou un projet de l’Atelier.": "Vapaa piirtoalusta kuin suuri korkkitaulu: siihen voi asettaa muistilappuja, muotoja, nuolia, piirroksia, kuvia, ääniä, PDF-tiedostoja, kortteja, sovelluksen näkymiä… Jokainen taulu voi olla vapaa tai sijoitettu selvitykseen, laajaan hakuun tai Pajan projektiin.",
  "Une toile libre.": "Vapaa piirtoalusta.",
  "Une toilette rapide de temps en temps : l’hygiène baisse moins vite (et un peu d’eau de pluie).": "Nopea pesu silloin tällöin: hygienia laskee hitaammin (ja vähän sadevettä).",
- "une tournure neutre quand il y en a une (« Naissance le … », « Décès »), sinon « né(e) »": "neutraali ilmaus, kun sellainen on (« Naissance le … », « Décès »), muuten « né(e) »",
+ "une tournure neutre quand il y en a une (« Naissance le … », « Décès »), sinon « né(e) »": "neutraali ilmaus, kun sellainen on (”Naissance le …”, ”Décès”), muuten ”né(e)”",
  "Une transformation": "Muutos",
  "Une troupe": "Teatteriryhmä",
  "Une unité": "Joukko-osasto",
