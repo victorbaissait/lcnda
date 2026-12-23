@@ -351,6 +351,25 @@ $p->exec("INSERT INTO tresor_items(id,kind,title,data_json,open_at) VALUES(51,'l
             php("require 'lib/bootstrap.php'; db()->exec('DELETE FROM museum_items WHERE media_id>50');");
             const d = (await post('keynote_v5a_privacy', { ids: [1], files: ['r5-secret51.jpg', 'r5-secret52.jpg', 'r5-secret53.jpg', 'r5-jardin.jpg'] })).json(); assert.deepEqual([...d.refused].sort(), ['r5-secret51.jpg', 'r5-secret52.jpg', 'r5-secret53.jpg']);
         });
+        await t('🔐 le site de la famille (comptes, même « gérer ») et les envois : ces photos ne se donnent pas', async () => {
+            const out = php(`require 'lib/bootstrap.php'; $p = db(); require_once 'lib/comptes_famille.php'; require_once 'lib/envoi_prive.php';
+foreach (['lire', 'gerer'] as $role) { $a = ['id' => 0, 'role' => $role, 'scope_kind' => 'tout', 'scope_person' => 0, 'living' => 'caches', 'can_notes' => 1]; echo $role, ':', implode(',', array_filter(range(51, 57), static fn($i) => fc_media_ok($p, $a, $i, null) !== null)), ' '; }
+echo 'refus d’envoi:', implode(',', array_filter(range(51, 57), static fn($i) => envoi_media($p, $i) === 'image'));`);
+            assert.equal(out.trim(), 'lire:54 gerer:54 refus d’envoi:51,52,53,55,56,57');
+        });
+        await t('🔐 🤝 travail à deux : le paquet part sans ces photos, et ne les annonce pas « supprimées »', async () => {
+            const st = await post('sync_start', { author: 'Moi' }); assert.equal(st.status, 200, st.text.slice(0, 200));
+            php(`require 'lib/bootstrap.php'; db()->exec("UPDATE media SET title=title || ' (relu)' WHERE id BETWEEN 51 AND 57");`);
+            const r = await get('sync_export'); assert.equal(r.status, 200, r.text.slice(0, 200)); assert.doesNotMatch(r.text, SEALED);
+            const c = r.json().changes; assert.deepEqual(c.filter(x => x.op === 'delete'), []); assert.deepEqual(c.filter(x => x.tbl.startsWith('media')).map(x => x.tbl + ':' + x.op + ':' + (x.after?.title || '')), ['media:update:Le jardin clos (relu)']);
+        });
+        await t('🤝 travail à deux : un lieu confidentiel n’est pas donné, et ne vide pas celui que l’autre a déjà', async () => {
+            const st = await post('sync_start', { author: 'Moi' }); assert.equal(st.status, 200, st.text.slice(0, 200));
+            const [id, name] = JSON.parse(php(`require 'lib/bootstrap.php'; echo json_encode(db()->query("SELECT e.place_id, p.name FROM events e JOIN element_visibility v ON v.entity_type='place' AND v.entity_id=e.place_id AND v.confidential=1 JOIN places p ON p.id=e.place_id")->fetch(PDO::FETCH_NUM));`));
+            const send = async sql => { php(`require 'lib/bootstrap.php'; db()->exec(${JSON.stringify(sql)});`); const r = await get('sync_export'); assert.equal(r.status, 200, r.text.slice(0, 200)); assert.ok(!r.text.includes(name), 'le nom du lieu'); return r.json().changes.filter(x => x.tbl === 'events'); };
+            assert.deepEqual((await send("UPDATE media SET title=title || ' !' WHERE id=54")).map(x => [x.before.place_id, x.after.place_id]), []); // rien n'y a été changé
+            for (const _ of [1, 2]) { const c = await send(`UPDATE events SET description=COALESCE(description,'') || ' relu' WHERE place_id=${id}`); assert.ok(c.length); for (const x of c) assert.ok(x.after.place_id && x.after.place_id === x.before.place_id, 'le lieu est gardé'); }
+        });
         seal(false);
         await t('📊 un diagramme qui sort : ni nom, ni date d’une personne cachée ; les autres lignes entières', async () => {
             const spec = { kind: 'timeline', viv: 1, o: { title: 'Autour de Hélène DURAND' }, rows: [{ name: 'Hélène DURAND', start: '3 mai 1985', end: '', job: 'Dentiste' }, { name: 'Louis MAZAUD', start: '1850', end: '1920', note: 'Vu par Helene Durand' }, { name: 'H. D.', pid: 4, start: '1985' }] };

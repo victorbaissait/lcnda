@@ -280,6 +280,15 @@ function validate_restore_database(string $path): array
         throw new RuntimeException('Ce fichier n’est pas une base du Carnet numérique des ancêtres (tables absentes : ' . implode(', ', $missing) . ').');
     }
     $check = null;
+    try { return validate_restore_content($path); }
+    catch (PDOException $e) { // lisible au début, abîmée plus loin : la phrase parle de cette sauvegarde, pas de la généalogie ouverte
+        if (!in_array((int) ($e->errorInfo[1] ?? 0), [11, 26], true)) { throw $e; }
+        throw new RuntimeException(i18n_t('Cette sauvegarde est abîmée (clé USB ou disque qui s’use ?) : sa base ne peut pas être ouverte. Essaie une autre sauvegarde.'), 0, $e);
+    }
+}
+
+function validate_restore_content(string $path): array
+{
     backup_strip_triggers($path);
     $check = new PDO('sqlite:' . $path, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     $version = (int) $check->query('PRAGMA user_version')->fetchColumn();

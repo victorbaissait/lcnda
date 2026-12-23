@@ -171,7 +171,7 @@
             eyebrow: 'LANGUE', title: l.id ? 'Modifier la langue' : 'Langue parlée',
             body: `<div class="form-grid"><label>Langue<input name="language" list="h-lang-list" value="${esc(l.language || '')}" required placeholder="breton, flamand, occitan…">${langDatalist()}</label><label>Certitude${certaintySelect(l.certainty)}</label>
                 <label class="span-2 checkbox-line"><input type="checkbox" name="to_descendants" ${l.id && !Number(l.to_descendants) ? '' : 'checked'}> Aussi pour toute sa descendance (sauf ceux qui ont leurs propres langues ou qui refusent l’héritage)</label>
-                <label class="span-2">Note<input name="note" value="${esc(l.note || '')}" placeholder="Parlait breton à la maison, français à l’école…"></label></div>
+                <label class="span-2">${i18n('Note')}<input name="note" value="${esc(l.note || '')}" placeholder="Parlait breton à la maison, français à l’école…"></label></div>
                 <p class="muted">Un doute entre deux langues ? Ajoute les deux, chacune avec « doute ».</p>`,
             onSubmit: async form => { const v = A().formObject(form); await api('save_person_language', {}, {method: 'POST', body: {...v, id: l.id || 0, person_id: personId, to_descendants: form.to_descendants.checked ? 1 : 0}}); toast('Langue enregistrée.'); await refresh(); },
         });
@@ -509,7 +509,7 @@
                 <div class="form-grid"><label>Titre<input name="title" value="${esc(filmTitle())}"></label><label>Nom de famille seulement (facultatif)<input name="surname" placeholder="Dupont"></label>
                 <label>De l’année<input type="number" name="from" placeholder="auto"></label><label>À l’année<input type="number" name="to" placeholder="auto"></label>
                 <label>Durée de la vidéo<select name="seconds"><option value="20">20 secondes</option><option value="40" selected>40 secondes</option><option value="60">1 minute</option><option value="90">1 min 30</option><option value="120">2 minutes</option></select></label>
-                <label>Format<select name="size"><option value="1280x720">Paysage 1280 × 720 (écran, réunion)</option><option value="1080x1080">Carré 1080 × 1080 (messages)</option><option value="720x1280">Portrait 720 × 1280 (téléphone)</option></select></label>
+                <label>${i18n('Format')}<select name="size"><option value="1280x720">Paysage 1280 × 720 (écran, réunion)</option><option value="1080x1080">Carré 1080 × 1080 (messages)</option><option value="720x1280">Portrait 720 × 1280 (téléphone)</option></select></label>
                 <label class="span-2 checkbox-line"><input type="checkbox" name="online" checked> Fond de carte détaillé (Internet) — sinon, fond hors ligne</label></div>
                 ${ext.openAnimStudio ? `<p><button type="button" class="link-button" data-h-film-studio>🎞 ${i18n('Plus de réglages (couleurs, caméra qui suit, légendes, musique, voix, GIF) : ouvrir dans le Studio d’animation')}</button></p>` : ''}
                 <div class="h-film-preview" hidden><canvas></canvas><div class="h-progress"><span></span></div><p class="muted" data-h-film-status></p></div>`,

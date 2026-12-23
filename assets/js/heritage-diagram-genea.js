@@ -139,7 +139,7 @@
         html: () => `<div class="h-dg-app gn-app"><h4>🪭 Mes ancêtres (numéros Sosa)</h4><p class="muted">Chaque case reçoit un ancêtre et se colore selon ce que tu choisis. Les cases vides sont les ancêtres pas encore trouvés.</p>
             <span class="pk-lab">Personne au centre</span>${A().pickerField ? A().pickerField({name: 'gn_root', kind: 'person', value: Number(A().state?.bootstrap?.startPersonId) || null}) : ''}
             <label>Générations<select data-gn="gens">${[3, 4, 5, 6, 7, 8, 9, 10].map(n => `<option value="${n}" ${n === 5 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-            <label>Colorer selon<select data-gn="by"><option value="score">Taux de recherche (dates, lieux, mariage, source)</option><option value="state">Région de naissance</option><option value="county">Département de naissance</option><option value="country">Pays de naissance</option><option value="birth_place">Commune de naissance</option><option value="occupation">Métier</option><option value="century">Siècle de naissance</option><option value="last">Nom de famille</option><option value="gender">Sexe</option>${window.LCNDA_EXT?.diagramPlus7?.fanX ? `<option value="xchr">${esc(i18n('Peut transmettre le chromosome X'))}</option>` : ''}</select></label>
+            <label>Colorer selon<select data-gn="by"><option value="score">Taux de recherche (dates, lieux, mariage, source)</option><option value="state">Région de naissance</option><option value="county">Département de naissance</option><option value="country">Pays de naissance</option><option value="birth_place">Commune de naissance</option><option value="occupation">Métier</option><option value="century">Siècle de naissance</option><option value="last">Nom de famille</option><option value="gender">${i18n('Sexe')}</option>${window.LCNDA_EXT?.diagramPlus7?.fanX ? `<option value="xchr">${esc(i18n('Peut transmettre le chromosome X'))}</option>` : ''}</select></label>
             <button type="button" class="button small" data-gn-go>Prendre mes ancêtres</button><p class="muted" data-gn-msg aria-live="polite"></p></div>`,
         bind: (pane, io) => bindApp(pane, async () => {
             const by = val(pane, 'by');
@@ -686,7 +686,7 @@
         return out;
     }
     const TYPES_HTML = (def = ['birth']) => `<fieldset class="gn-types"><legend>Événements</legend>${[['birth', 'Naissances'], ['bapt', 'Baptêmes'], ['marriage', 'Mariages'], ['death', 'Décès'], ['burial', 'Sépultures']].map(([k, l]) => `<label class="checkbox-line"><input type="checkbox" data-gn-type value="${k}" ${def.includes(k) ? 'checked' : ''}> ${l}</label>`).join('')}</fieldset>`;
-    const SCOPE_HTML = () => `<label>Qui<select data-gn="scope"><option value="all">Toute ma base</option><option value="ancestors">Les ancêtres d’une personne</option></select></label><span class="pk-lab">Personne (pour ses ancêtres)</span>${PICK_ROOT()}`;
+    const SCOPE_HTML = () => `<label>${i18n('Qui')}<select data-gn="scope"><option value="all">Toute ma base</option><option value="ancestors">Les ancêtres d’une personne</option></select></label><span class="pk-lab">Personne (pour ses ancêtres)</span>${PICK_ROOT()}`;
     const typesOf = pane => [...pane.querySelectorAll('[data-gn-type]:checked')].map(c => c.value);
     const TYPE_FR = {birth: 'Naissances', bapt: 'Baptêmes', marriage: 'Mariages', death: 'Décès', burial: 'Sépultures'};
     const calApp = {

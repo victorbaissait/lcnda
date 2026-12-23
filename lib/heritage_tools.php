@@ -703,6 +703,15 @@ function sync_where(string $t): string
     return $t === 'places' ? ' WHERE id IN (SELECT place_id FROM events WHERE place_id IS NOT NULL)' : '';
 }
 
+/** 🔒 Un lien vers une ligne cachée ici (un lieu confidentiel) : l'autre garde celui qu'il a déjà, ni donné ni vidé ; rien s'il ne l'a jamais reçu */
+function sync_hidden_ref(PDO $pdo, string $t, string $uid, string $col, string $ref, int $id): ?string
+{
+    $s = $pdo->prepare("SELECT 1 FROM main.{$ref} WHERE id=?"); $s->execute([$id]); $there = $s->fetchColumn(); $s->closeCursor();
+    if (!$there) { return null; } // effacée pour de bon
+    $s = $pdo->prepare('SELECT row_json FROM sync_snapshot WHERE tbl=? AND uid=?'); $s->execute([$t, $uid]); $old = json_decode((string) $s->fetchColumn(), true); $s->closeCursor();
+    return is_array($old) && is_string($old[$col] ?? null) && $old[$col] !== '' ? $old[$col] : null;
+}
+
 /** Toutes les lignes partagées, sous une forme « portable » (liens par uid, type d'événement par son code). */
 function sync_portable_rows(PDO $pdo): array
 {
@@ -717,7 +726,7 @@ function sync_portable_rows(PDO $pdo): array
         foreach ($pdo->query('SELECT uid, ' . implode(',', array_map(static fn($c) => '"' . $c . '"', $cols)) . " FROM {$t}" . sync_where($t)) as $r) {
             $uid = (string) $r['uid']; unset($r['uid']);
             if ($uid === '') { continue; }
-            foreach (SYNC_REFS[$t] ?? [] as $col => $ref) { $r[$col] = $r[$col] ? ($uidOf[$ref][(int) $r[$col]] ?? null) : null; }
+            foreach (SYNC_REFS[$t] ?? [] as $col => $ref) { $r[$col] = $r[$col] ? ($uidOf[$ref][(int) $r[$col]] ?? sync_hidden_ref($pdo, $t, $uid, $col, $ref, (int) $r[$col])) : null; }
             if ($t === 'events') { $et = $types[(int) $r['event_type_id']] ?? null; $r['event_type_id'] = $et ? ['slug' => $et['slug'], 'label' => $et['label'], 'scope' => $et['scope'], 'tag' => $et['gedcom_tag']] : null; }
             if (isset(SYNC_ENTITY[$t])) {
                 $map = SYNC_ENTITY[$t];

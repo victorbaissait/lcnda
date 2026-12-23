@@ -63,7 +63,7 @@
                         <details ${v.view_lat !== null && v.view_lat !== undefined ? 'open' : ''}><summary>Préciser le point d’où la vue a été prise</summary><div class="form-grid">
                             <label>Latitude<input name="view_lat" inputmode="decimal" value="${v.view_lat ?? ''}" placeholder="45.1588"></label><label>Longitude<input name="view_lon" inputmode="decimal" value="${v.view_lon ?? ''}" placeholder="1.5321"></label></div>
                             <small class="muted">Vide = le lieu montré. Tu peux copier les coordonnées depuis la Carte (clic droit) ou un site de cartes.</small></details></fieldset>
-                    <label class="span-2">Notes<textarea name="notes" rows="2" maxlength="8000">${esc(v.notes || '')}</textarea></label>
+                    <label class="span-2">${i18n('Notes')}<textarea name="notes" rows="2" maxlength="8000">${esc(v.notes || '')}</textarea></label>
                 </div></div>`,
             onDelete: isNew ? null : async () => { await removeCard(v); after?.(); return true; },
             onOpen: d => {

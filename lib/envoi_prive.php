@@ -79,7 +79,7 @@ function envoi_media_fiches(PDO $pdo, int $mediaId): array
 function envoi_media(PDO $pdo, int $mediaId): string
 {
     if (!function_exists('vis_conf_ids')) { require_once __DIR__ . '/visibilite.php'; }
-    if (in_array($mediaId, vis_conf_ids($pdo, 'media'), true) || isset(vis_masked($pdo)[$mediaId])) { return 'image'; }
+    if (in_array($mediaId, vis_conf_ids($pdo, 'media'), true) || isset(vis_masked($pdo)[$mediaId]) || isset(vis_never_media($pdo)[$mediaId])) { return 'image'; }
     if (!function_exists('website_has_private_events')) { require_once __DIR__ . '/website.php'; }
     if (website_has_private_events($pdo)) {
         $s = $pdo->prepare("SELECT 1 FROM main.media_links ml JOIN main.events e ON e.id=ml.entity_id WHERE ml.entity_type='event' AND ml.media_id=? AND e.is_private=1 LIMIT 1");

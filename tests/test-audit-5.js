@@ -105,6 +105,10 @@ const put = (d, rel, text) => { const f = path.join(d, 'media', rel); fs.mkdirSy
       const j = (await s.get('carnets_vie', { op: 'all', carnet: 'journal' })).data.items[0]; assert.equal(j.unreadable, true); assert.equal(j.title, '');
       for (const body of [{ op: 'save', id: id.journal, title: '', data: {} }, { op: 'done', id: id.rappel, done: true }]) { const x = await s.post('carnets_vie_write', body); assert.equal(x.status, 422, JSON.stringify(x.data)); assert.match(x.data.error, /autre ordinateur/); }
       const sp = await s.get('carnets_vie', { op: 'spot', id: id.coin }); assert.match(String(sp.data.error), /autre ordinateur/, 'pas « Aucune position gardée »');
+      // une position chiffrée là-bas n'est jamais remplacée ni enlevée ici ; le reste de la fiche se corrige, et « ↶ Annuler » la laisse intacte
+      for (const spot of [{ lat: 45.5, lon: 3.5 }, null]) { const mv = await s.post('carnets_vie_write', { op: 'save', id: id.coin, title: 'Le coin aux cèpes', data: { t: 'coin' }, spot }); assert.equal(mv.status, 422, JSON.stringify(mv.data)); assert.match(mv.data.error, /autre ordinateur.*ajoute un nouveau coin/); assert.equal(sealed(b), before); }
+      const mv = await s.post('carnets_vie_write', { op: 'save', id: id.coin, title: 'Le coin aux girolles', data: { t: 'coin' } }); assert.equal(mv.status, 200, JSON.stringify(mv.data)); assert.equal(sealed(b), before, 'corriger le nom ne touche pas à la position');
+      const un = await s.post('carnets_vie_write', { op: 'save', id: id.coin, ...mv.data.result.prev }); assert.equal(un.status, 200); assert.equal(sealed(b), before);
       // une page réécrite ici : « ↶ Annuler » remet le texte chiffré d’origine, et sans ↶ il reste gardé à part
       const p = await s.post('gia_write', { op: 'page_save', kind: 'funeral', data: { mode: 'inhumation' } }); assert.equal(p.status, 200);
       assert.equal(q(b, `SELECT count(*) n FROM gia_pages WHERE kind LIKE 'garde:%'`)[0].n, 1);
@@ -699,6 +703,19 @@ const put = (d, rel, text) => { const f = path.join(d, 'media', rel); fs.mkdirSy
     open('copie-1'); await drop(); assert.ok(fs.existsSync(file), 'la première généalogie montre encore cet objet');
     open(''); await withServer(d, async s => assert.equal((await s.raw('house_model', { id: 1 })).status, 200));
     await drop(); assert.ok(!fs.existsSync(file), 'plus personne ne s’en sert : le fichier part');
+  });
+  await step('Une copie ou une sauvegarde abîmée : l’app parle d’elle, jamais de ta généalogie, qui va bien', async () => {
+    const d = base('autre', `for($i=0;$i<4000;$i++)$pdo->exec("INSERT INTO notes(entity_type,entity_id,title,body) VALUES('person',1,'Souvenir $i','".str_repeat('page ',40)."')"); $pdo->exec("PRAGMA wal_checkpoint(TRUNCATE)");`);
+    const bak = path.join(d, 'backups'); fs.mkdirSync(bak, { recursive: true }); const whole = fs.readFileSync(path.join(d, 'genealogy.sqlite'));
+    const bad = { 'genealogie-backup-20200101-000000-aa01-auto.db': Buffer.from('pas une base'), 'genealogie-backup-20200102-000000-aa02-auto.db': whole.subarray(0, Math.floor(whole.length / 2 / 4096) * 4096), 'genealogie-backup-20200103-000000-aa03-auto.db': Buffer.concat([whole.subarray(0, 4096), Buffer.alloc(whole.length - 4096, 7)]) };
+    for (const [n, b] of Object.entries(bad)) fs.writeFileSync(path.join(bak, n), b);
+    const told = (what, n, r) => { const say = `${what}, ${n} : ${JSON.stringify(r.data).slice(0, 300)}`; assert.equal(r.status, 422, say); assert.match(r.data.error, /abîmée|lisible/, say); assert.doesNotMatch(r.data.error, /ta généalogie est abîmé|SQLSTATE/, say); };
+    await withServer(d, async s => {
+      for (const n of Object.keys(bad)) for (const [what, r] of [['revenir à cette copie', await s.post('autobackup_restore', { name: n })], ['comparer', await s.get('compare_database', { source: 'backup:' + n })]]) told(what, n, r);
+      for (const n of Object.keys(bad)) { const r = await s.post('test_backup_restore', { backup_name: n }); assert.equal(r.status, 200, n + JSON.stringify(r.data)); assert.notEqual(r.data.result.integrity, 'ok', n); assert.doesNotMatch(r.data.result.integrity, /SQLSTATE/); }
+      assert.equal(q(d, 'SELECT count(*) n FROM persons')[0].n, 3); assert.equal((await s.get('bootstrap')).status, 200); assert.equal((await s.get('autobackup_status', { check: 1 })).data.damaged, false);
+    });
+    await withServer(dir('autre-vide'), async s => { for (const n of Object.keys(bad)) told('ouvrir la sauvegarde sur un ordinateur neuf', n, await s.upload('import_package', path.join(bak, n), n)); });
   });
   await step('Tables créées à la première utilisation : plusieurs premiers enregistrements en même temps passent tous', async () => {
     const d = base('ensemble'); await withServer(d, async s => {

@@ -418,7 +418,7 @@ function fc_media_ok(PDO $pdo, array $a, int $mid, ?array $scope): ?array
     // 🔒 🙈 un document confidentiel ou une image masquée : jamais, quel que soit le rôle (lu ici : main.media passe à côté des vues de vis_shadow)
     static $vis = [];
     $k = spl_object_id($pdo);
-    if (!isset($vis[$k])) { require_once __DIR__ . '/visibilite.php'; $vis[$k] = array_fill_keys(vis_conf_ids($pdo, 'media'), true) + array_fill_keys(array_keys(vis_masked($pdo)), true); }
+    if (!isset($vis[$k])) { require_once __DIR__ . '/visibilite.php'; $vis[$k] = array_fill_keys(vis_conf_ids($pdo, 'media'), true) + array_fill_keys(array_keys(vis_masked($pdo)), true) + vis_never_media($pdo); } // (🔐 et la photo d'un dossier protégé, d'une lettre scellée)
     if (isset($vis[$k][$mid])) { return null; }
     $who = fc_media_people($pdo, $mid);
     if (!$who) { return null; }

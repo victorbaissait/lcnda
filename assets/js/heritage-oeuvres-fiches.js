@@ -160,7 +160,7 @@
     const MODE = {};
     const calHtml = (dates, y, m) => { const first = new Date(y, m, 1), off = (first.getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate(), on = new Set(dates.filter(d => d.y === y && d.m === m).map(d => d.d));
         return `<div class="oe-cal">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<span class="h">${x}</span>`).join('')}${'<span></span>'.repeat(off)}${Array.from({length: n}, (_, i) => `<span class="${on.has(i + 1) ? 'on' : ''}">${i + 1}</span>`).join('')}</div><small class="ar-g">${esc(MONTHS[m])} ${y}</small>`; };
-    const repTable = (st, reps, withMes = false) => `<div class="ar-scroll"><table class="ar-t oe-ctable"><thead><tr><th>Date</th>${withMes ? '<th>Mise en scène</th>' : ''}<th>Lieu</th><th>Salle</th><th>Spect.</th><th>Note</th></tr></thead><tbody>${reps.map(r => { const d = r.data || {};
+    const repTable = (st, reps, withMes = false) => `<div class="ar-scroll"><table class="ar-t oe-ctable"><thead><tr><th>${i18n('Date')}</th>${withMes ? '<th>Mise en scène</th>' : ''}<th>Lieu</th><th>Salle</th><th>Spect.</th><th>${i18n('Note')}</th></tr></thead><tbody>${reps.map(r => { const d = r.data || {};
         return `<tr class="is-click" data-ar-row-open="${r.id}"><td>${esc(d.date || r.year || '')}</td>${withMes ? `<td>${esc(U.refTitle(d.staging))}</td>` : ''}<td>${d.place ? `📍 ${esc(U.placeTitle(d.place))}` : ''}</td><td>${esc(d.venue || '')}</td><td>${esc(d.spectators || '')}</td><td>${d.tag ? badge(lab(REPTAG, d.tag), 'b') : ''} ${esc(d.note || '')}</td></tr>`; }).join('')}</tbody></table></div>`;
     function stagingsHtml(st, it, mode) {
         const mes = OE.childrenOf(st, it, 'o_mes', 'play').sort((a, b) => (Number(a.year) || 9999) - (Number(b.year) || 9999));

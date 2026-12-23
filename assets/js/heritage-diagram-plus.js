@@ -688,7 +688,7 @@
     };
     const leedsApp = {
         html: () => box('🧬 Mes correspondances ADN', 'Depuis l’onglet ADN : les correspondances d’un test et leurs « correspondances en commun ». La méthode de Leeds range celles de 90 à 400 cM (cousins de 2e et 3e degré) en groupes de couleur, souvent un par grand-parent.',
-            `<label>Test${sel('kit', [['', 'Tous mes tests']])}</label><label>De<input data-dpl="lo" type="number" data-unit="cM" value="90" min="0" max="4000"></label><label>à<input data-dpl="hi" type="number" data-unit="cM" value="400" min="0" max="4000"></label>`),
+            `<label>Test${sel('kit', [['', 'Tous mes tests']])}</label><label>${i18n('De')}<input data-dpl="lo" type="number" data-unit="cM" value="90" min="0" max="4000"></label><label>à<input data-dpl="hi" type="number" data-unit="cM" value="400" min="0" max="4000"></label>`),
         bind: (pane, io) => {
             A().api('dna', {}).then(d => { const s = v(pane, 'kit'); if (!s) return; (d.kits || []).forEach(k => { const o = document.createElement('option'); o.value = String(k.id); o.textContent = `${k.label || k.person_name || 'Test'}${k.company ? ' (' + k.company + ')' : ''}`; s.appendChild(o); }); }).catch(() => {});
             bindGo(pane, async () => {

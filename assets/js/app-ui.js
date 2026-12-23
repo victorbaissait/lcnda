@@ -318,7 +318,7 @@
         box.innerHTML = `<small>Couleurs de l’app</small><div class="ui-sw-row">${APP_COLORS.map(([c, n]) => sw(c, n)).join('')}${m.allowNone ? `<button type="button" class="ui-sw-btn${cur ? '' : ' is-on'}" data-c="" title="Aucune" aria-label="Aucune">${swatch('')}</button>` : ''}</div>
             <div data-ui-hist title="${esc(i18n('Clic droit sur une couleur : copier, garder, nommer, retirer'))}">${histHtml()}</div>
             <small>Choisir une autre couleur</small><div data-ui-picker></div>
-            <div class="ui-colorbox-tools">${window.EyeDropper ? '<button type="button" class="button small secondary" data-ui-eye title="Prendre une couleur n’importe où dans la fenêtre">💧 Pipette</button>' : ''}<span class="ui-num ui-hex"><input type="text" class="ui-num-input" data-ui-hex maxlength="9" spellcheck="false" aria-label="Code de la couleur" value="${esc(base.toUpperCase())}" placeholder="#RRGGBB"></span></div>
+            <div class="ui-colorbox-tools">${window.EyeDropper ? '<button type="button" class="button small secondary" data-ui-eye title="Prendre une couleur n’importe où dans la fenêtre">💧 ' + i18n('Pipette') + '</button>' : ''}<span class="ui-num ui-hex"><input type="text" class="ui-num-input" data-ui-hex maxlength="9" spellcheck="false" aria-label="Code de la couleur" value="${esc(base.toUpperCase())}" placeholder="#RRGGBB"></span></div>
             ${m.alpha ? '<div data-ui-alpha></div>' : ''}
             <div class="ui-colorbox-acts"><button type="button" class="button small secondary" data-ui-cancel title="Remettre la couleur d’avant">Annuler</button><button type="button" class="button small" data-ui-ok>OK</button></div>`;
         const pop = popup(btn, box);
@@ -760,7 +760,7 @@
         let cur = ok(value) ? value : (key ? UI.viewOf(key, dflt, more) : dflt);
         const w = h('span', 'segmented ui-viewtoggle');
         w.setAttribute('role', 'group'); w.setAttribute('aria-label', i18n('Affichage des {what}', {what: i18n(what)}));
-        w.innerHTML = `<button type="button" data-view="list" title="En liste : une ligne par élément (vignette, nom, détails, date)">Liste</button><button type="button" data-view="cards" title="En fiches : une carte par élément, avec une grande vignette">Fiches</button>${(Array.isArray(extra) ? extra : []).map(([v, l, t]) => `<button type="button" data-view="${esc(v)}"${t ? ` title="${esc(i18n(t))}"` : ''}>${esc(i18n(l))}</button>`).join('')}`;
+        w.innerHTML = `<button type="button" data-view="list" title="En liste : une ligne par élément (vignette, nom, détails, date)">${i18n('Liste')}</button><button type="button" data-view="cards" title="En fiches : une carte par élément, avec une grande vignette">${i18n('Fiches')}</button>${(Array.isArray(extra) ? extra : []).map(([v, l, t]) => `<button type="button" data-view="${esc(v)}"${t ? ` title="${esc(i18n(t))}"` : ''}>${esc(i18n(l))}</button>`).join('')}`;
         const paint = () => w.querySelectorAll('button').forEach(b => UI.segMark(b, b.dataset.view === cur));
         w.set = (v, silent = false) => { const nv = ok(v) ? v : 'list'; if (nv === cur) return; cur = nv; if (key) UI.setView(key, cur, more); paint(); if (!silent) onChange?.(cur); };
         Object.defineProperty(w, 'value', {get: () => cur});
@@ -1375,7 +1375,7 @@
         let cur = fm.find(f => f.id === value) || fm[0], base = safe(defaultName || title);
         const dlg = h('dialog', 'modal ui-export');
         dlg.innerHTML = `<form method="dialog"><div class="modal-head"><div><span class="eyebrow">EXPORTER</span><h2>⤓ ${esc(title)}</h2></div><button type="button" class="icon-button" data-ui-x aria-label="Fermer">×</button></div>
-            <div class="ui-export-body"><div class="ui-export-main"><div class="ui-export-formats" role="radiogroup" aria-label="Format">${fm.map(f => `<button type="button" role="radio" class="ui-export-fmt" data-fmt="${esc(f.id)}">${esc(f.label)}<small>${esc(f.hint)}</small></button>`).join('')}</div>
+            <div class="ui-export-body"><div class="ui-export-main"><div class="ui-export-formats" role="radiogroup" aria-label="${i18n('Format')}">${fm.map(f => `<button type="button" role="radio" class="ui-export-fmt" data-fmt="${esc(f.id)}">${esc(f.label)}<small>${esc(f.hint)}</small></button>`).join('')}</div>
             <div data-ui-q></div>
             ${fields.length ? `<div class="ui-export-fields">${fields.map(f => `<label class="ui-export-field" data-ui-field="${esc(f.id)}"><span class="ui-export-lab">${esc(f.label)}</span><select data-ui-fsel="${esc(f.id)}">${(f.options || []).map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(f.value ?? '') ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`).join('')}</div>` : ''}
             ${bleed ? '<label class="checkbox-line ui-export-check" data-ui-bleedrow><input type="checkbox" data-ui-bleed> <span data-help="La marge de 3 à 5 mm qui sera coupée par l’imprimeur, pour que les images aillent jusqu’au bord." data-help-faq="fond perdu">Fond perdu et traits de coupe (imprimeur)</span></label>' : ''}

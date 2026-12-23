@@ -167,7 +167,8 @@ function sa_verify(string $file): array
         $c = null;
         return ['ok' => $ok, 'integrity' => $ok ? 'ok' : mb_substr(implode(' ; ', $rows), 0, 200), 'persons' => $persons];
     } catch (Throwable $e) {
-        return ['ok' => false, 'integrity' => 'illisible : ' . mb_substr($e->getMessage(), 0, 150), 'persons' => null];
+        // « detail » : le message de la base, pour l'app (sa_damaged) ; à l'écran il ferait dire que ta généalogie est abîmée, alors que c'est ce fichier-là
+        return ['ok' => false, 'integrity' => 'illisible', 'detail' => mb_substr($e->getMessage(), 0, 150), 'persons' => null];
     }
 }
 
@@ -562,7 +563,7 @@ function sa_damaged(): bool
 {
     if (!is_file(DB_PATH)) { return false; }
     $v = sa_verify(DB_PATH);
-    return !$v['ok'] && (!str_starts_with($v['integrity'], 'illisible') || (bool) preg_match('/malformed|not a database|no such table/i', $v['integrity']));
+    return !$v['ok'] && (!isset($v['detail']) || (bool) preg_match('/malformed|not a database|no such table/i', $v['detail']));
 }
 
 /** Actions de la sauvegarde automatique, avant db() (la base peut être remplacée, ou fermée). */

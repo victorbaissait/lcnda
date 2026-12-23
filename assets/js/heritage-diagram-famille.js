@@ -792,7 +792,7 @@
     /* ═════════ Un clic : la fiche, ou la liste des personnes concernées ═════════ */
     async function peopleDialog(ids, title, inEditor) {
         const dlg = document.createElement('dialog'); dlg.className = 'modal small-modal choose-list-dialog dfa-people';
-        dlg.innerHTML = `<div class="modal-head"><div><span class="eyebrow">DIAGRAMME</span><h2>${esc(title || i18n('Personnes'))}</h2><p>${esc(plural(ids.length, 'personne'))} — ${esc(inEditor ? i18n('ferme l’éditeur pour ouvrir une fiche') : i18n('un clic ouvre la fiche'))}</p></div><button type="button" class="icon-button" data-x aria-label="Fermer">×</button></div><div class="choose-list" data-dfa-list>${window.LCNDA_UI.spinner('Chargement des personnes…')}</div><div class="modal-actions"><span class="spacer"></span><button type="button" class="button secondary" data-x>Fermer</button></div>`;
+        dlg.innerHTML = `<div class="modal-head"><div><span class="eyebrow">${i18n('DIAGRAMME')}</span><h2>${esc(title || i18n('Personnes'))}</h2><p>${esc(plural(ids.length, 'personne'))} — ${esc(inEditor ? i18n('ferme l’éditeur pour ouvrir une fiche') : i18n('un clic ouvre la fiche'))}</p></div><button type="button" class="icon-button" data-x aria-label="Fermer">×</button></div><div class="choose-list" data-dfa-list>${window.LCNDA_UI.spinner('Chargement des personnes…')}</div><div class="modal-actions"><span class="spacer"></span><button type="button" class="button secondary" data-x>Fermer</button></div>`;
         document.body.appendChild(dlg);
         dlg.addEventListener('close', () => dlg.remove());
         dlg.addEventListener('click', e => {

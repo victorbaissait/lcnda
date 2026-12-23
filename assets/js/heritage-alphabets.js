@@ -263,7 +263,7 @@
                 <div data-abc-guess-out aria-live="polite">${guessHtml('')}</div></div>
             <div class="h-abc-pane" role="tabpanel" id="h-abc-pane-keys" aria-labelledby="h-abc-tab-keys"${active === 'keys' ? '' : ' hidden'}>
                 <div data-abc-keys-out>${keysHtml(false)}</div>
-                <label class="h-abc-text-label">Texte<textarea data-abc-text rows="3" dir="auto" spellcheck="false" placeholder="${esc(i18n('Clique sur les lettres, ou tape ici'))}"></textarea></label>
+                <label class="h-abc-text-label">${i18n('Texte')}<textarea data-abc-text rows="3" dir="auto" spellcheck="false" placeholder="${esc(i18n('Clique sur les lettres, ou tape ici'))}"></textarea></label>
                 <div class="h-abc-actions"><button type="button" class="button small" data-abc-copy>📋 ${i18n('Copier')}</button><button type="button" class="button small secondary" data-abc-back title="${esc(i18n('Effacer la dernière lettre'))}" aria-label="${esc(i18n('Effacer la dernière lettre'))}">⌫</button><button type="button" class="button small secondary" data-abc-clear>Vider</button></div>
                 <div class="h-abc-trbar"><label>${i18n('Cyrillique en')} <select data-abc-sys><option value="fr">${i18n('français courant')}</option><option value="iso">ISO 9 (savante)</option></select></label>
                     <label>Langue <select data-abc-cyrlang><option value="auto">automatique</option><option value="ru">russe</option><option value="uk">ukrainien</option><option value="be">${i18n('biélorusse')}</option><option value="bg">bulgare</option><option value="sr">serbe</option></select></label>

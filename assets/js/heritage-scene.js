@@ -151,7 +151,7 @@
         let songNo = 0;
         const html = rows.map((r, i) => {
             const ref = U.ref(r.work), title = ref ? U.refChip(r.work, ref.iid ? (ART.defs[ref.kind]?.icon || '🎵') : (g.kinds === MUSIC_KINDS ? '🎵' : '🎭')) : '';
-            const mk = ref && !ref.iid && !mini && SC.isSong(r) && it.id && (!it.person_id || it.person_id === store.pid) ? ` <button type="button" class="ar-linkbtn sc-mk" data-sl-mk="${i}" title="Créer la fiche de ce ${esc(g.item)} (titre seul), et y relier cette ligne">＋ fiche</button>` : '';
+            const mk = ref && !ref.iid && !mini && SC.isSong(r) && it.id && (!it.person_id || it.person_id === store.pid) ? ` <button type="button" class="ar-linkbtn sc-mk" data-sl-mk="${i}" title="Créer la fiche de ce ${esc(g.item)} (titre seul), et y relier cette ligne">＋ ${i18n('fiche')}</button>` : '';
             const notes = [];
             if (r.first) notes.push('<span class="ar-badge b">1re fois en public</span>');
             if (r.last) notes.push('<span class="ar-badge">dernière fois</span>');
@@ -177,7 +177,7 @@
         });
         let out = html, hiddenN = collapse ? main - 6 : 0;
         if (collapse) { const at = html.findIndex(h => h.includes(' sl-mid')); if (at >= 0) out = [...html.slice(0, at), `<tr class="sc-fold"><td class="n">5–${main - 2}</td><td colspan="3"><button type="button" class="ar-linkbtn" data-sl-expand>▸ ${esc(plural(hiddenN, g.item, g.items))} de plus (tout voir)</button></td></tr>`, ...html.slice(at)]; }
-        return `<div class="ar-scroll"><table class="ar-t sc-setlist">${mini ? '' : `<thead><tr><th>#</th><th>${esc(cap(g.item))}</th><th>Notes</th><th></th></tr></thead>`}<tbody>${out.join('')}</tbody></table></div>`;
+        return `<div class="ar-scroll"><table class="ar-t sc-setlist">${mini ? '' : `<thead><tr><th>#</th><th>${esc(cap(g.item))}</th><th>${i18n('Notes')}</th><th></th></tr></thead>`}<tbody>${out.join('')}</tbody></table></div>`;
     }
     SC.setlistHtml = setlistHtml;
     const slCount = it => { const r = SC.rowsOf(it); return {songs: r.filter(x => songT(x.t)).length, enc: r.filter(x => x.t === 'encore').length}; };
@@ -192,7 +192,7 @@
     ART.views.sc_count = {read: () => '', text: (ctx, it) => { const c = slCount(it), g = SC.genreOf(it); return c.songs + c.enc ? plural(c.songs + c.enc, g.item, g.items) : ''; }};
     /** horaires : début – fin, et la durée calculée (« 20 h 45 – 22 h 17 · 1 h 32 ») */
     T.sc_times = {label: 'Horaires', badge: '🕘', value: d => ({start: d.start ?? '', end: d.end ?? ''}),
-        edit: (f, v) => `<div class="sc-times"><input class="ar-in" data-t="start" value="${esc(v.start)}" placeholder="début : 20 h 45" aria-label="Début"> – <input class="ar-in" data-t="end" value="${esc(v.end)}" placeholder="fin : 22 h 17" aria-label="Fin"></div>`,
+        edit: (f, v) => `<div class="sc-times"><input class="ar-in" data-t="start" value="${esc(v.start)}" placeholder="début : 20 h 45" aria-label="Début"> – <input class="ar-in" data-t="end" value="${esc(v.end)}" placeholder="fin : 22 h 17" aria-label="${i18n('Fin')}"></div>`,
         collect: (el, f, draft) => { draft.start = el.querySelector('[data-t="start"]').value.trim().slice(0, 40); draft.end = el.querySelector('[data-t="end"]').value.trim().slice(0, 40); },
         read: (f, v) => { const d = SC.durMin({data: v}); return `${esc([v.start, v.end].filter(Boolean).join(' – '))}${d != null ? ` <small class="ar-g">· ${esc(SC.hm(d))}</small>` : ''}`; },
         text: (f, v) => { const d = SC.durMin({data: v}); return [[v.start, v.end].filter(Boolean).join(' – '), d != null ? SC.hm(d) : ''].filter(Boolean).join(' · '); }, empty: v => !v || (!v.start && !v.end)};
@@ -288,7 +288,7 @@
         read: (ctx, it) => { const l = SC.tourDates(ctx.store, it.id), mine = !it.person_id || it.person_id === ctx.store.pid;
             const add = mine && it.id ? `<button type="button" class="button small secondary" data-sc-newdate="${it.id}">＋ Ajouter une date</button>` : '';
             if (!l.length) return `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📅</span><span class="empty-line-text">Aucune date pour l’instant.</span></p>${add}`;
-            return `<div class="ar-scroll"><table class="ar-t sc-dates"><thead><tr><th>#</th><th>Date</th><th>Ville</th><th>Salle</th><th>Titres</th><th>Spectateurs</th></tr></thead><tbody>${l.map((c, i) => { const n = slCount(c);
+            return `<div class="ar-scroll"><table class="ar-t sc-dates"><thead><tr><th>#</th><th>${i18n('Date')}</th><th>Ville</th><th>Salle</th><th>Titres</th><th>Spectateurs</th></tr></thead><tbody>${l.map((c, i) => { const n = slCount(c);
                 return `<tr class="is-click" data-ar-row-open="${c.id}"><td class="n">${i + 1}</td><td>${esc(SC.dayLabel(SC.dayOf(c.data.date), 'short') || c.data.date || '')}</td><td>${esc(SC.cityOf(c))}</td><td>${esc(c.data.venue || '')}</td><td>${n.songs + n.enc || ''}</td><td>${esc(c.data.audience || '')}</td></tr>`; }).join('')}</tbody></table></div>${add}`; },
         meta: (ctx, it) => { const l = SC.tourDates(ctx.store, it.id); return l.length ? esc([plural(l.length, 'date'), it.data?.planned && i18n('{n} prévues', {n: it.data.planned}), plural(new Set(l.map(SC.cityOf).filter(Boolean)).size, 'ville')].filter(Boolean).join(' · ')) : ''; },
         text: (ctx, it) => { const n = SC.tourDates(ctx.store, it.id).length; return n ? plural(n, 'date') : ''; }};
@@ -361,7 +361,7 @@
             if (!l.length) return `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📅</span><span class="empty-line-text">Aucune représentation notée.</span></p>${add}`;
             const cities = new Set(l.map(SC.cityOf).filter(Boolean)), ys = l.map(c => SC.dayOf(c.data?.date)?.y || Number(c.year)).filter(Boolean);
             return `<p class="ar-sum">${esc([plural(l.length, 'représentation'), ys.length && [Math.min(...ys), Math.max(...ys)].filter((v, i, a) => a.indexOf(v) === i).join(' – '), cities.size && plural(cities.size, 'ville')].filter(Boolean).join(' · '))}</p>
-                <div class="ar-scroll"><table class="ar-t"><thead><tr><th>Date</th><th>Ville</th><th>Salle</th><th>Rôles du soir</th></tr></thead><tbody>${l.slice(0, 200).map(c => `<tr class="is-click" data-ar-row-open="${c.id}"><td>${esc(SC.dayLabel(SC.dayOf(c.data?.date), 'short') || c.year || '')}</td><td>${esc(SC.cityOf(c))}</td><td>${esc(c.data?.venue || '')}</td><td>${ART.arr(c.data?.cast_night).filter(r => r.status === 'remplacant' || r.status === 'doublure').length ? '<span class="ar-badge w">remplacement</span>' : ''}</td></tr>`).join('')}</tbody></table></div>${add}`; },
+                <div class="ar-scroll"><table class="ar-t"><thead><tr><th>${i18n('Date')}</th><th>Ville</th><th>Salle</th><th>Rôles du soir</th></tr></thead><tbody>${l.slice(0, 200).map(c => `<tr class="is-click" data-ar-row-open="${c.id}"><td>${esc(SC.dayLabel(SC.dayOf(c.data?.date), 'short') || c.year || '')}</td><td>${esc(SC.cityOf(c))}</td><td>${esc(c.data?.venue || '')}</td><td>${ART.arr(c.data?.cast_night).filter(r => r.status === 'remplacant' || r.status === 'doublure').length ? '<span class="ar-badge w">remplacement</span>' : ''}</td></tr>`).join('')}</tbody></table></div>${add}`; },
         meta: (ctx, it) => { const n = it.id ? SC.performancesOf(ctx.store, it.id).length : 0; return n ? esc(plural(n, 'représentation')) : ''; },
         text: (ctx, it) => { const n = it.id ? SC.performancesOf(ctx.store, it.id).length : 0; return n ? plural(n, 'représentation') : ''; }};
     /** à appeler (ou laissé faire) une fois toutes les définitions chargées : les sortes des autres outils rejoignent nos listes */

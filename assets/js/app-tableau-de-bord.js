@@ -1043,7 +1043,7 @@
     }
     function dashboardDailyResearchCard(index,items,spanClass){
         const body=dashboardListRows(items,'Aucune action prioritaire pour le moment.',item=>`<article class="dashboard-row"><div><strong>${escapeHtml(item.title||'À traiter')}</strong><small>${escapeHtml(item.origin||'')} ${item.status_label?`· ${escapeHtml(item.status_label)}`:''}</small></div>${item.person_id?`<button class="button small secondary" data-open-dashboard-person="${item.person_id}">Ouvrir</button>`:`<button class="button small secondary" data-dashboard-module="recherche">Voir</button>`}</article>`);
-        return card(index,'Liste de travail quotidienne',items.length,body,spanClass,`<button class="button small secondary" data-dashboard-module="recherche">Recherche</button>`);
+        return card(index,'Liste de travail quotidienne',items.length,body,spanClass,`<button class="button small secondary" data-dashboard-module="recherche">${i18n('Recherche')}</button>`);
     }
     function dashboardArchiveFavoritesCard(index,items,spanClass){
         const body=dashboardListRows(items,'Aucune archive disponible.',item=>`<article class="dashboard-row"><div><strong>${escapeHtml(`${item.code||''} · ${item.name||item.department||'Archives'}`)}</strong><small>${escapeHtml(item.search_url||item.url||'Lien à vérifier')}</small></div>${item.search_url||item.url?`${window.LCNDA_UI.extLink(window.LCNDA_APP.safeUrl?.(item.search_url||item.url)||'', '', {cls: 'button small secondary'})}`:''}</article>`);
@@ -1161,14 +1161,14 @@
         return card(index,'Rappels',items.length,body,spanClass,`<button class="button small secondary" data-dashboard-list="reminders">Tous</button>`);
     }
     function dashboardChangesCard(index,items,spanClass){
-        return card(index,'Dernières modifications',items.length,dashboardChangeRows(items,false),spanClass,`<button class="button small secondary" data-dashboard-maintenance="changes">Journal</button>`);
+        return card(index,'Dernières modifications',items.length,dashboardChangeRows(items,false),spanClass,`<button class="button small secondary" data-dashboard-maintenance="changes">${i18n('Journal')}</button>`);
     }
     function dashboardDeletionsCard(index,items,spanClass){
-        return card(index,'Dernières suppressions',items.length,dashboardChangeRows(items,true),spanClass,`<button class="button small secondary" data-dashboard-maintenance="changes">Journal</button>`);
+        return card(index,'Dernières suppressions',items.length,dashboardChangeRows(items,true),spanClass,`<button class="button small secondary" data-dashboard-maintenance="changes">${i18n('Journal')}</button>`);
     }
     function dashboardChangeRows(items,restore){
         if(!items.length)return empty(restore?'Aucune suppression récente.':'Aucune modification récente.',{icon:'🕘'});
-        return `<div class="dashboard-list">${items.map(row=>`<article class="dashboard-row"><div><strong>${escapeHtml(row.summary||row.action||'Modification')}</strong><small>${window.LCNDA_UI?.when?.(row.created_at)||escapeHtml(row.created_at||'')} · ${escapeHtml(row.entity_label||row.entity_type||'')}</small></div>${restore&&row.restore_available?`<button class="button small secondary" data-dashboard-restore="${row.id}">Restaurer</button>`:restore&&row.restore_blocked?`<button class="button small secondary is-disabled" disabled title="${escapeHtml(row.restore_block_reason||'Restauration bloquée')}">Restaurer</button>`:''}</article>`).join('')}</div>`;
+        return `<div class="dashboard-list">${items.map(row=>`<article class="dashboard-row"><div><strong>${escapeHtml(row.summary||row.action||'Modification')}</strong><small>${window.LCNDA_UI?.when?.(row.created_at)||escapeHtml(row.created_at||'')} · ${escapeHtml(row.entity_label||row.entity_type||'')}</small></div>${restore&&row.restore_available?`<button class="button small secondary" data-dashboard-restore="${row.id}">${i18n('Restaurer')}</button>`:restore&&row.restore_blocked?`<button class="button small secondary is-disabled" disabled title="${escapeHtml(row.restore_block_reason||'Restauration bloquée')}">${i18n('Restaurer')}</button>`:''}</article>`).join('')}</div>`;
     }
     function dashboardRandomPersonCard(index,person,spanClass,isSpecific=false,widgetId=''){
         const body=person?`<div class="dashboard-person">${window.LCNDA_UI?.avatarOn?.()?window.LCNDA_UI.avatar({...person,name:personName(person),photo:person.portrait?`media/${encodeURIComponent(person.portrait)}`:''},48):`<div class="avatar">${escapeHtml((person.first_name||person.last_name||'?').slice(0,2).toUpperCase())}</div>`}<div><h4>${escapeHtml(personName(person))}</h4><p>${escapeHtml(years(person))}</p>${person.surname_group?`<small>Groupe : ${escapeHtml(person.surname_group)}</small>`:''}</div></div>`:empty('Aucune personne disponible.',{icon:'👥'});

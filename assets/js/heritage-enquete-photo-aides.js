@@ -316,7 +316,7 @@
     function compassSvg(sunAz, facing) {
         const pt = (a, r) => [50 + r * Math.sin(a * Math.PI / 180), 50 - r * Math.cos(a * Math.PI / 180)];
         const [sx, sy] = pt(sunAz, 38), [fx, fy] = pt(facing, 34);
-        return `<svg class="ep-compass" viewBox="0 0 100 100" width="120" height="120" role="img" aria-label="${esc(T('Le soleil et la direction de la photo'))}"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" opacity=".3"/><text x="50" y="12" text-anchor="middle" font-size="9">N</text><text x="91" y="53" text-anchor="middle" font-size="9">E</text><text x="50" y="96" text-anchor="middle" font-size="9">S</text><text x="9" y="53" text-anchor="middle" font-size="9">O</text>
+        return `<svg class="ep-compass" viewBox="0 0 100 100" width="120" height="120" role="img" aria-label="${esc(T('Le soleil et la direction de la photo'))}"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" opacity=".3"/><text x="50" y="12" text-anchor="middle" font-size="9">N</text><text x="91" y="53" text-anchor="middle" font-size="9">${T('E')}</text><text x="50" y="96" text-anchor="middle" font-size="9">S</text><text x="9" y="53" text-anchor="middle" font-size="9">${T('O')}</text>
             <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="6" fill="#f5b400"/><line x1="50" y1="50" x2="${fx.toFixed(1)}" y2="${fy.toFixed(1)}" stroke="#055dff" stroke-width="3" marker-end="url(#epc)"/><defs><marker id="epc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#055dff"/></marker></defs></svg>`;
     }
     /** ☀️ ombres de plusieurs photos : même jour, même heure ? */

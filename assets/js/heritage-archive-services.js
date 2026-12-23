@@ -49,7 +49,7 @@
                         <label class="span-2">Nom du service<input name="name" required maxlength="200" value="${esc(r.name)}" placeholder="Archives départementales de la Corrèze" data-error="Donne le nom du service d’archives."></label>
                         <label>Sigle <small>(comme tu l’écris dans tes recherches)</small><input name="short_name" maxlength="60" value="${esc(r.short_name)}" placeholder="AD 19"></label>
                         <label>Sorte<select name="kind">${opt(Object.entries(KINDS), r.kind || 'other')}</select></label>
-                        <label>Département <small>(si c’est en France)</small><select name="dept_code"><option value="">—</option>${opt(DEPTS.map(d => [d.code, `${d.code} · ${d.department}`]), r.dept_code)}</select></label>
+                        <label>${i18n('Département')} <small>(si c’est en France)</small><select name="dept_code"><option value="">—</option>${opt(DEPTS.map(d => [d.code, `${d.code} · ${d.department}`]), r.dept_code)}</select></label>
                         <label>Ville<input name="city" maxlength="120" value="${esc(r.city)}" placeholder="Tulle"></label>
                         <label class="span-2">Adresse<textarea name="address" rows="2" maxlength="500" placeholder="Rue, code postal, ville">${esc(r.address)}</textarea></label>
                         <label class="span-2">Horaires<textarea name="opening_hours" rows="2" maxlength="1000" placeholder="Du mardi au vendredi, 9 h – 17 h ; réservation des documents la veille…">${esc(r.opening_hours)}</textarea></label>
@@ -59,7 +59,7 @@
                         <label>E-mail<input name="email" type="email" maxlength="200" value="${esc(r.email)}"></label>
                         <label class="span-2">Séries <small>(une par ligne : « 3 E — Notaires », « 4 E — État civil », « 2 Mi — Microfilms »)</small> ${ext.seriesArchives?.link({site: r.website_url, name: r.name}) || ''}<textarea name="series_text" rows="4" maxlength="8000" placeholder="3 E — Notaires&#10;4 E — État civil&#10;6 M — Recensements">${esc(r.series_text)}</textarea></label>
                         <label class="span-2">Autres noms <small>(ceux que tu as pu écrire dans tes dépouillements, séparés par des virgules : tout ce qui y a été consulté s’affichera sur la fiche)</small><input name="aliases" maxlength="1000" value="${esc(r.aliases)}" placeholder="AD Corrèze, Archives de Tulle"></label>
-                        <label class="span-2">Notes<textarea name="notes" rows="3" maxlength="8000" placeholder="Salle de lecture, carte de lecteur, appareil photo autorisé…">${esc(r.notes)}</textarea></label>
+                        <label class="span-2">${i18n('Notes')}<textarea name="notes" rows="3" maxlength="8000" placeholder="Salle de lecture, carte de lecteur, appareil photo autorisé…">${esc(r.notes)}</textarea></label>
                     </div>`,
                 onOpen: d => {
                     const f = d.querySelector('form');
@@ -248,8 +248,8 @@
         }
         const linkId = Number(form.elements.link_id?.value) || 0, sid = Number(form.elements.id?.value) || 0;
         const src = (S().currentPerson?.sources || []).find(s => (linkId && Number(s.link_id) === linkId) || (!linkId && sid && Number(s.id) === sid)) || {};
-        box.innerHTML = `<legend>🏛 Service d’archives <small>(facultatif)</small></legend><div class="h-asv-source-grid"><div class="h-asv-source-svc"><span class="pk-lab">Service</span>${P().pickerField({name: 'archive_service_id', kind: 'archive_service', allowCreate: true, value: Number(src.archive_service_id) || null})}</div>
-            <label>Série ${ext.seriesArchives?.link() || ''}<input name="archive_series" maxlength="120" value="${esc(src.archive_series || '')}" placeholder="3 E"></label><label>Cote<input name="archive_cote" maxlength="200" value="${esc(src.archive_cote || '')}" placeholder="3 E 12/4"></label></div>
+        box.innerHTML = `<legend>🏛 Service d’archives <small>(facultatif)</small></legend><div class="h-asv-source-grid"><div class="h-asv-source-svc"><span class="pk-lab">${i18n('Service')}</span>${P().pickerField({name: 'archive_service_id', kind: 'archive_service', allowCreate: true, value: Number(src.archive_service_id) || null})}</div>
+            <label>Série ${ext.seriesArchives?.link() || ''}<input name="archive_series" maxlength="120" value="${esc(src.archive_series || '')}" placeholder="3 E"></label><label>${i18n('Cote')}<input name="archive_cote" maxlength="200" value="${esc(src.archive_cote || '')}" placeholder="3 E 12/4"></label></div>
             <p class="muted">Tout ce qui vient de ce service se retrouve sur sa fiche (Listes → Services d’archives), rangé par série.</p>`;
         const fill = () => { const c = form.elements.archive_cote?.value || '', s = form.elements.archive_series; const m = c.match(/^\s*(\d{0,3})\s*([A-Za-z]{1,4})(?=$|[\s\d/._-])/); if (s && !s.value.trim() && m) s.value = `${m[1] ? m[1] + ' ' : ''}${m[2].toUpperCase()}`; };
         form.elements.archive_cote?.addEventListener('change', fill);

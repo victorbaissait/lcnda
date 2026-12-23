@@ -533,19 +533,19 @@ echo "\n", json_encode($o, JSON_UNESCAPED_UNICODE);`));
                     p.on('pageerror', e => errors.push(`${lang} : ${e.message}`)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|favicon/.test(m.text())) errors.push(`${lang} : ${m.text()}`); });
                     await p.goto(base, {timeout: 90000}); // machine chargée : l'app charge beaucoup de fichiers
                     await p.waitForFunction(l => window.LCNDA_APP?.state && window.LCNDA_EXT?.questionsPlus && window.LCNDA_EXT?.question && window.LCNDA_I18N?.lang === l, lang, {timeout: 30000});
-                    // le menu Recherche : « Poser une question » traduit, et les 8 langues écrites chacune dans sa langue
+                    // le menu Recherche : « Poser une question » traduit, les six premières langues écrites chacune dans la sienne, et leur nombre (18) ; toutes sur l'écran, plus bas
                     await p.evaluate(() => { const st = window.LCNDA_APP.state; st.researchKind = 'text'; window.LCNDA_APP.setModule('recherche'); });
                     await p.waitForSelector('[data-rk-pick="question"]', {timeout: 20000});
                     const item = await p.locator('[data-rk-pick="question"]').innerText();
                     assert.ok(item.includes(x.item), 'entrée du menu : ' + item);
-                    assert.match(item, x.help); assert.match(item, /en français/); assert.match(item, /Nederlands/);
+                    assert.match(item, x.help); assert.match(item, /français, English/); assert.match(item, /\(18\)/);
                     // l'écran : texte d'aide, champ et exemples traduits ; un clic sur un exemple répond dans la langue
                     await p.evaluate(() => { const st = window.LCNDA_APP.state; st.hQuestion = ''; st.researchKind = 'question'; window.LCNDA_APP.setModule('recherche'); });
                     await p.waitForSelector('#h-question-form input[name=q]', {timeout: 20000});
                     assert.equal(await p.getAttribute('#h-question-form input[name=q]', 'placeholder'), x.ph);
                     const ex = await p.locator('[data-h-question-example]').first().getAttribute('data-h-question-example');
                     assert.equal(ex, x.ph, 'premier exemple traduit');
-                    assert.match(await p.locator('.h-question').innerText(), /\(français, (English, )?español, (Deutsch, )?italiano, português, polski, Nederlands\)/);
+                    assert.match(await p.locator('.h-question').innerText(), /\(français, (English, )?español, (Deutsch, )?italiano, português, polski, Nederlands, română, čeština, slovenščina, magyar, українська, srpski, svenska, norsk, dansk, suomi\)/);
                     await p.locator('[data-h-question-example]').first().click();
                     const until = async (fn, arg, what) => { try { await p.waitForFunction(fn, arg, {timeout: 45000}); } catch (e) { throw new Error(`${what} : ${(await p.evaluate(() => (document.querySelector('#quick-search') || document.querySelector('#h-question-out'))?.innerText || '')).slice(0, 400)}`); } };
                     await until(c => (document.querySelector('#h-question-out')?.textContent || '').includes(c), x.chip, 'réponse à l’exemple'); // textContent : les puces sont en majuscules (CSS)

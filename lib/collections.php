@@ -464,7 +464,8 @@ function link_safe_resolve(string $url): ?string
     if (filter_var($host, FILTER_VALIDATE_IP)) {
         return $public($host) ? '' : null;            // adresse écrite en chiffres : rien à figer
     } else {
-        if ($host === 'localhost' || str_ends_with($host, '.localhost') || str_ends_with($host, '.local') || !str_contains($host, '.')) return null;
+        $bare = rtrim($host, '.'); // « localhost. » avec son point : le même nom
+        if ($bare === 'localhost' || str_ends_with($bare, '.localhost') || str_ends_with($bare, '.local') || !str_contains($bare, '.')) return null;
         if (preg_match('/\.(\d+|0x[0-9a-f]*)\.?$/', $host)) return null; // « 0x7f.0.0.1 », « 127.1 » : une adresse écrite autrement, pas un nom de site
         $ips = gethostbynamel($host) ?: [];
         foreach ((@dns_get_record($host, DNS_AAAA) ?: []) as $rec) { if (!empty($rec['ipv6'])) $ips[] = $rec['ipv6']; }

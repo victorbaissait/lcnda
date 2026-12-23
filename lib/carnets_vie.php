@@ -426,13 +426,14 @@ function cv_save(PDO $pdo, array $p): array
     $spot = $old ? (string) $old['spot'] : '';
     if (array_key_exists('spot', $p)) {
         $sp = $p['spot'];
+        if ($spot !== '' && cv_unseal('spot:' . $c, $spot) === null) { throw new RuntimeException(i18n_t('Cette position a été chiffrée sur un autre ordinateur : elle ne se lit et ne se change que là-bas. Rien n’est changé. Pour noter un autre endroit ici, ajoute un nouveau coin.')); } // 🔒 comme une ligne de carnet : jamais réécrite ici
         if ($sp === null || $sp === '' || $sp === false) { $spot = ''; }
         elseif (is_array($sp) && is_numeric($sp['lat'] ?? null) && is_numeric($sp['lon'] ?? null) && abs((float) $sp['lat']) <= 90 && abs((float) $sp['lon']) <= 180) {
             if ($c !== 'peche') { throw new RuntimeException('Seuls les coins de pêche et de cueillette ont une position secrète.'); }
             $spot = cv_seal('spot:' . $c, json_encode(['lat' => round((float) $sp['lat'], 6), 'lon' => round((float) $sp['lon'], 6)]));
         } else { throw new RuntimeException('Position impossible : une latitude et une longitude.'); }
-    } elseif ($old && $c === 'peche' && is_string($p['spot_was'] ?? null) && ($p['spot_was'] === '' || cv_unseal('spot:' . $c, $p['spot_was']) !== null)) {
-        $spot = $p['spot_was']; // ↶ Annuler : la position d'avant, remise telle quelle
+    } elseif ($old && $c === 'peche' && is_string($p['spot_was'] ?? null) && ($p['spot_was'] === '' || cv_unseal('spot:' . $c, $p['spot_was']) !== null || preg_match('/^[kf]1:[A-Za-z0-9+\/=]{40,}$/', $p['spot_was']))) {
+        $spot = $p['spot_was']; // ↶ Annuler : la position d'avant, remise telle quelle (même chiffrée sur un autre ordinateur, donc illisible ici)
     }
     $conf = cv_conf($c);
     $sealed = ''; $tStore = $title; $dStore = cv_json($data);

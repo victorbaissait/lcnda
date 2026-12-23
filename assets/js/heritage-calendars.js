@@ -207,7 +207,7 @@
         const alts = A().converterCalendarOptions.filter(([t]) => t !== 'gregorian');
         ext.openDialog({eyebrow: 'RÉGLAGES DU CALENDRIER', title: key === 'genea' ? 'Calendrier de la famille' : 'Mon agenda', wide: true, // K2 : chaque changement est gardé tout de suite, « Fermer » seul en bas
             body: `<div class="form-grid"><label>La semaine commence le<select name="weekStart">${[[1, 'lundi (France, Europe)'], [0, 'dimanche (Amériques, Japon…)'], [6, 'samedi (Moyen-Orient)']].map(([v, l]) => `<option value="${v}" ${p.weekStart === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-                <label>Style<select name="style">${[['classique', 'Classique'], ['papier', 'Papier ancien'], ['aere', 'Aéré'], ['compact', 'Compact'], ['contraste', 'Contrasté'], ['couleur', 'Cases colorées']].map(([v, l]) => `<option value="${v}" ${p.style === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+                <label>${i18n('Style')}<select name="style">${[['classique', 'Classique'], ['papier', 'Papier ancien'], ['aere', 'Aéré'], ['compact', 'Compact'], ['contraste', 'Contrasté'], ['couleur', 'Cases colorées']].map(([v, l]) => `<option value="${v}" ${p.style === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
                 <label>Taille du texte<select name="size">${[['petit', 'Petite'], ['normal', 'Normale'], ['grand', 'Grande']].map(([v, l]) => `<option value="${v}" ${p.size === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
                 <label>Vue de départ<select name="view">${VIEWS.map(([v, l]) => `<option value="${v}" ${p.view === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
                 <label>Éléments par case du mois<input type="number" name="max" min="1" max="20" value="${p.max}"></label></div>
@@ -317,13 +317,13 @@
                 <div class="form-grid"><label class="span-2" data-k="all">Titre<input name="title" placeholder="Salon de généalogie de Bourges"></label>
                 <label data-k="courrier">Destinataire<input name="destinataire" placeholder="Mairie de Saint-Amand-Montrond"></label>
                 <label data-k="archive_visit">Centre d’archives<input name="archive_center" placeholder="Archives départementales du Cher"></label>
-                <label data-k="all">Date<input type="date" name="start" value="${esc(date || '')}"></label>
+                <label data-k="all">${i18n('Date')}<input type="date" name="start" value="${esc(date || '')}"></label>
                 <label data-k="fair field_trip">Jusqu’au <small class="muted">(facultatif)</small><input type="date" name="end"></label>
                 <label data-k="fair archive_visit field_trip">Lieu<input name="place" placeholder="Bourges"></label>
                 <label data-k="fair">Horaires<input name="hours" placeholder="9 h – 18 h"></label>
                 <label data-k="reminder">Catégorie<input name="category" placeholder="Archives, Famille…"></label>
                 <label data-k="atelier_task">Projet<select name="project">${projects.map(pr => `<option value="${pr.id}">${esc(pr.title)}</option>`).join('') || '<option value="">(aucun projet)</option>'}</select></label>
-                <label class="span-2" data-k="archive_visit reminder courrier">Notes<textarea name="notes" rows="3"></textarea></label></div>`,
+                <label class="span-2" data-k="archive_visit reminder courrier">${i18n('Notes')}<textarea name="notes" rows="3"></textarea></label></div>`,
             onOpen: d => { const sync = () => { const k = d.querySelector('[name=kind]').value; d.querySelectorAll('[data-k]').forEach(el => { el.hidden = !(el.dataset.k === 'all' || el.dataset.k.split(' ').includes(k)); }); d.querySelector('[name=title]').closest('label').firstChild.textContent = k === 'courrier' ? 'Objet' : 'Titre'; };
                 d.querySelector('[name=kind]').addEventListener('change', sync); sync(); },
             onSubmit: async form => {

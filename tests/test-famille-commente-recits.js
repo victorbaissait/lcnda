@@ -119,7 +119,7 @@ require 'lib/bootstrap.php'; $pdo = db(); require_once 'lib/gedcom.php'; require
 $api = file_get_contents('api.php'); $at = strpos($api, 'function person_select(): string'); eval(substr($api, $at, strpos($api, "\n}\n", $at) + 3 - $at)); $at = strpos($api, 'function export_death_cutoff_year(): ?int'); eval(substr($api, $at, strpos($api, "\n}\n", $at) + 3 - $at)); // les deux seules fonctions d'api.php dont la copie a besoin
 $cut = json_decode($argv[2], true)['cutoff'] ?? ''; if ($cut !== '') { $_GET['death_cutoff_year'] = $cut; }
 require $argv[1].'/famille_commente.php'; require $argv[1].'/family_share.php';
-private_events_shadow($pdo); vis_shadow($pdo, true, true);
+private_events_shadow($pdo); vis_shadow($pdo, true, true, false); // les mêmes vues que fc_publish_build : les photos des dossiers 🔐 sont retirées et comptées par family_share_build
 $o = json_decode($argv[2], true);
 if ($argv[3] !== '') { echo json_encode(fcm_import_read($pdo, ['file' => file_get_contents($argv[3])])); return; }
 $p = family_share_build($pdo, fs_options($o + ['photos' => '1', 'docs' => '1', 'notes' => '1', 'recits' => '1'])); $c = '';

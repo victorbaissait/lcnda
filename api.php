@@ -8437,7 +8437,9 @@ function test_backup_restore(PDO $pdo,array $data): array
 {
     $path=safety_backup_file(safe_text($data['backup_name']??''));if(!$path)throw new RuntimeException('Sauvegarde introuvable.');
     $temporary=tempnam(sys_get_temp_dir(),'genealogy-restore-test-');if($temporary===false||!@copy($path,$temporary))throw new RuntimeException('Impossible de créer la copie temporaire de restauration.');
-    try{$test=new PDO('sqlite:'.$temporary,null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);$integrity=safety_integrity($test);$hasPersons=(int)$test->query("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='persons'")->fetchColumn()===1;}finally{@unlink($temporary);}
+    try{$test=new PDO('sqlite:'.$temporary,null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);$integrity=safety_integrity($test);$hasPersons=(int)$test->query("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='persons'")->fetchColumn()===1;}
+    catch(PDOException $e){$integrity='illisible';$hasPersons=true;} // cette sauvegarde est abîmée : c'est la réponse du test, pas une erreur de ta généalogie
+    finally{@unlink($temporary);}
     $status=$integrity==='ok'&&$hasPersons?'ok':$integrity.($hasPersons?'':' · table persons absente');
     $pdo->exec('CREATE TABLE IF NOT EXISTS backup_restore_tests (id INTEGER PRIMARY KEY AUTOINCREMENT, backup_name TEXT NOT NULL, integrity TEXT NOT NULL, tested_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)');
     $pdo->prepare('INSERT INTO backup_restore_tests(backup_name,integrity) VALUES(?,?)')->execute([basename($path),$status]);
@@ -8475,7 +8477,9 @@ function safety_database_snapshot(PDO $pdo): array
 function compare_database_data(PDO $pdo,string $source): never
 {
     $target=safety_comparison_source($source);if(!$target)json_response(['error'=>'Base ou sauvegarde de comparaison introuvable.'],422);
-    try{$other=new PDO('sqlite:'.$target['path'],null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);$current=safety_database_snapshot($pdo);$reference=safety_database_snapshot($other);}catch(Throwable $e){json_response(['error'=>'Comparaison impossible : '.$e->getMessage()],422);}
+    $current=safety_database_snapshot($pdo);
+    try{$other=new PDO('sqlite:'.$target['path'],null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);$reference=safety_database_snapshot($other);}
+    catch(Throwable $e){json_response(['error'=>in_array((int)($e->errorInfo[1]??0),[11,26],true)?'Ce fichier n’est pas une base SQLite lisible.':'Comparaison impossible : '.$e->getMessage()],422);} // 11, 26 : l'autre fichier est abîmé, pas ta généalogie
     $added=[];$removed=[];$changed=[];
     foreach($current['people'] as $key=>$row){if(!isset($reference['people'][$key])){$added[]=$row;continue;}$old=$reference['people'][$key];if((string)($row['birth_year']??'')!==(string)($old['birth_year']??'')||(string)($row['death_year']??'')!==(string)($old['death_year']??''))$changed[]=['name'=>$row['name'],'before'=>['birth_year'=>$old['birth_year']??null,'death_year'=>$old['death_year']??null],'after'=>['birth_year'=>$row['birth_year']??null,'death_year'=>$row['death_year']??null]];}
     foreach($reference['people'] as $key=>$row)if(!isset($current['people'][$key]))$removed[]=$row;

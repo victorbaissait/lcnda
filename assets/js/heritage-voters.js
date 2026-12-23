@@ -70,7 +70,7 @@
         if (!votes.length) return '';
         const years = votes.map(v => Number(v.year)).filter(Boolean);
         return `<h5>${plural(votes.length, 'vote noté', 'votes notés')}${years.length ? ` (${Math.min(...years)}${Math.max(...years) !== Math.min(...years) ? '–' + Math.max(...years) : ''})` : ''}</h5>
-            <div class="data-table-wrap"><table class="data-table sortable-table" data-sortbar="vote"><thead><tr><th><button data-sort-column="0">Date</button></th><th><button data-sort-column="1">Élection</button></th><th>Tour</th><th><button data-sort-column="3">Lieu</button></th><th>Tampon, case</th><th>Remarque</th></tr></thead><tbody>
+            <div class="data-table-wrap"><table class="data-table sortable-table" data-sortbar="vote"><thead><tr><th><button data-sort-column="0">${i18n('Date')}</button></th><th><button data-sort-column="1">Élection</button></th><th>${i18n('Tour')}</th><th><button data-sort-column="3">Lieu</button></th><th>Tampon, case</th><th>Remarque</th></tr></thead><tbody>
             ${votes.map(v => `<tr><td data-sort-value="${esc(v.sort_key || v.year || 9999)}">${esc(v.date_text || '—')}</td><td data-sort-value="${esc(v.election_label || '')}">${esc(v.election_label || elections[v.election] || '—')}</td><td>${Number(v.round) ? `${v.round}${Number(v.round) === 1 ? 'er' : 'e'} tour` : ''}</td><td data-sort-value="${esc(v.place_text || '')}">${esc(v.place_text || '')}</td><td>${esc(v.stamp || '')}</td><td>${esc(v.note || '')}</td></tr>`).join('')}</tbody></table></div>`;
     }
     function voterHtml(d, person, world) {
@@ -103,7 +103,7 @@
     });
 
     /* ─── Fenêtre de saisie ─── */
-    const cardRow = (c = {}) => `<fieldset class="h-voter-row"><legend>Carte</legend><div class="form-grid">
+    const cardRow = (c = {}) => `<fieldset class="h-voter-row"><legend>${i18n('Carte')}</legend><div class="form-grid">
         <label>Commune${ext.placeField ? ext.placeField('c_commune', c.commune, c.lat, c.lon, 'Halluin') : `<input name="c_commune" value="${esc(c.commune || '')}">`}</label>
         <label>Pays<input name="c_country" value="${esc(c.country || '')}" placeholder="France"></label>
         <label>Délivrée le<input name="c_issued" value="${esc(c.issued || '')}" placeholder="3 mars 1919"></label>
@@ -121,9 +121,9 @@
         <label class="span-2">Source, cote<input name="c_source" value="${esc(c.source || '')}" placeholder="papiers de famille ; AD Nord 3 M 123 (listes électorales)"></label>
         <label class="span-2">Remarques<textarea name="c_note" rows="2">${esc(c.note || '')}</textarea></label></div>
         <div class="h-row-actions"><button type="button" class="icon-button danger" data-h-voter-del title="Retirer cette carte">×</button></div></fieldset>`;
-    const voteRow = (v = {}) => `<div class="h-voter-vote"><input name="v_date" data-ui-date="nocal" value="${esc(v.date_text || '')}" placeholder="11 mai 1924" aria-label="Date">
+    const voteRow = (v = {}) => `<div class="h-voter-vote"><input name="v_date" data-ui-date="nocal" value="${esc(v.date_text || '')}" placeholder="11 mai 1924" aria-label="${i18n('Date')}">
         <select name="v_election" aria-label="Élection"><option value="">Élection…</option>${Object.entries(elections).map(([k, l]) => `<option value="${k}" ${v.election === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
-        <select name="v_round" aria-label="Tour"><option value="0">—</option><option value="1" ${Number(v.round) === 1 ? 'selected' : ''}>1er tour</option><option value="2" ${Number(v.round) === 2 ? 'selected' : ''}>2e tour</option></select>
+        <select name="v_round" aria-label="${i18n('Tour')}"><option value="0">—</option><option value="1" ${Number(v.round) === 1 ? 'selected' : ''}>1er tour</option><option value="2" ${Number(v.round) === 2 ? 'selected' : ''}>2e tour</option></select>
         <input name="v_place" value="${esc(v.place_text || '')}" placeholder="Lieu (si autre)" aria-label="Lieu"><input name="v_stamp" value="${esc(v.stamp || '')}" placeholder="Tampon, case n°" aria-label="Tampon">
         <input name="v_note" value="${esc(v.note || '')}" placeholder="Remarque" aria-label="Remarque"><button type="button" class="icon-button danger" data-h-vote-del title="Retirer">×</button></div>`;
     async function openVoterDialog(personId) {
@@ -134,7 +134,7 @@
         ext.openDialog({
             eyebrow: 'CARTES D’ÉLECTEUR', title: 'Cartes d’électeur et votes', wide: true, labels: ['voter', d.labels],
             body: `<p class="muted">Une carte par période ou par commune. Les dates de vote sont souvent tamponnées au dos (une case par élection).</p>
-                <div data-h-voter-cards>${(d.cards.length ? d.cards : [{}]).map(cardRow).join('')}</div><button type="button" class="button small secondary" data-h-voter-addcard>＋ Carte</button>
+                <div data-h-voter-cards>${(d.cards.length ? d.cards : [{}]).map(cardRow).join('')}</div><button type="button" class="button small secondary" data-h-voter-addcard>＋ ${i18n('Carte')}</button>
                 <h4>Les dates où la personne a voté</h4>
                 <div class="h-voter-votes" data-h-voter-votes>${d.votes.map(voteRow).join('')}</div>
                 <p><button type="button" class="button small secondary" data-h-voter-addvote>＋ Vote</button> <button type="button" class="link-button" data-h-voter-many>Ajouter plusieurs dates d’un coup…</button></p>

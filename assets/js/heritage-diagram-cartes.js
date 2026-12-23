@@ -2714,7 +2714,7 @@
         let i = 0;
         const body = groups.map(g => `<div class="pk-grp${g.t ? ' gray' : ''}" role="presentation">${esc(i18n(g.L.name))}</div>` + g.items.map(it => { const n = i++, on = n === AC.on, title = acMark(it.title, qq), hit = title.includes('<mark>');
             return `<div class="pk-item pk-row${on ? ' on' : ''}" role="option" id="${lid}-${n}" data-i="${n}" data-row="${n}" aria-selected="${on}">${acSym(it)}<div class="pk-txt"><div class="pk-name">${title}</div>${it.meta ? `<div class="pk-meta">${hit ? esc(it.meta) : acMark(it.meta, qq, 3)}</div>` : ''}</div><span class="pk-badge2${it.cur ? ' blue' : ''}">${esc(it.kind)}</span></div>`; }).join('')).join('');
-        AC.el.querySelector('.pk-list').innerHTML = (items.length ? `<div class="pk-head"><span>${esc(acFound(items.length))}</span><span>↑ ↓ Entrée</span></div>` : '')
+        AC.el.querySelector('.pk-list').innerHTML = (items.length ? `<div class="pk-head"><span>${esc(acFound(items.length))}</span><span>↑ ↓ ${i18n('Entrée')}</span></div>` : '')
             + `<div class="pk-scroll" role="listbox" id="${lid}" aria-label="${esc(i18n('Zones proposées'))}">${body}${!items.length && !loading ? `<div class="pk-empty">${i18n('{none} pour « {q} ». Vérifie l’orthographe', {none: esc(i18n('Aucun lieu')), q: esc(q)})}.</div>` : ''}</div>`
             + (loading ? `<div class="pk-loading" data-dgm-acload><span class="pk-spin"></span> ${esc(i18n('chargement des communes…'))}</div>` : '')
             + (hasCom && C.here.lv !== 'com' && ctx.toCom ? `<div class="pk-hint">${esc(i18n('Une ville compte dans {where} sur cette carte.', {where: C.here.word[2]}))} <button type="button" class="link-button" data-dgm-tocom>${esc(i18n('Colorer les villes elles-mêmes'))}</button></div>` : '');

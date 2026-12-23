@@ -123,7 +123,7 @@
         const header = UI().pageHeader({title: 'Journal des recherches', where: where === 'recherche' ? 'Recherche' : undefined,
             help: 'Tout ce que tu as déjà cherché, du plus récent au plus ancien : pour ne pas chercher deux fois au même endroit.',
             primary: '<button type="button" class="button" data-rj-new-digest>＋ Nouveau dépouillement</button>',
-            actions: ['<button type="button" class="button secondary" data-rj-csv>⤓ Exporter</button>', '<button type="button" class="button secondary" data-rj-visits>🗄️ Visites d’archives</button>'],
+            actions: ['<button type="button" class="button secondary" data-rj-csv>⤓ ' + i18n('Exporter') + '</button>', '<button type="button" class="button secondary" data-rj-visits>🗄️ Visites d’archives</button>'],
             more: [ext.textDocTools ? '<button type="button" data-rj-report title="Un compte rendu des recherches montrées (avec les filtres), dans le traitement de texte">📝 Compte rendu</button>' : '']});
         ws.innerHTML = `<section class="page h-rj">${header}<div data-rj-bar></div><div data-rj-list>${UI().spinner('Chargement du journal…')}</div></section>`;
         let data;
@@ -186,7 +186,7 @@
         const pid = Number(detail.person?.id || detail.id) || 0;
         if (!pid || detail.person?.kind === 'animal') return '';
         return A().card(index, '🔍 Déjà cherché', '', `<div class="h-rj-person" data-rj-person="${pid}">${UI()?.spinner ? UI().spinner('Chargement…') : ''}</div>`, 'span-12',
-            `<button type="button" class="button small secondary" data-rj-person-journal="${pid}" title="Tout le journal des recherches, filtré sur cette personne">🗓 Journal</button>`);
+            `<button type="button" class="button small secondary" data-rj-person-journal="${pid}" title="Tout le journal des recherches, filtré sur cette personne">🗓 ${i18n('Journal')}</button>`);
     };
     async function fillPersonBlock(el) {
         el.dataset.rjDone = '1';

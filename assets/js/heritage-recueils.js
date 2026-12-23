@@ -415,7 +415,7 @@
                     ${cur?.media_transcription && !p.transcription.trim() ? `<button type="button" class="link-button" data-rc-usemedia>↧ Reprendre la transcription déjà faite sur cette photo</button>` : ''}
                     ${cur && ext.openActTranscriber && !document.body.classList.contains('is-kiosk') ? `<button type="button" class="button small secondary h-rc-txopen" data-rc-txopen title="${esc(i18n('L’outil complet : zones sur l’image, lecture automatique de l’écriture, repérage des noms, versions ; le texte revient ici'))}">📜 ${esc(i18n('Ouvrir dans l’Atelier de transcription'))}</button>` : ''}
                     <button type="button" class="link-button h-rc-totable" data-rc-totable>📊 ${p.table ? 'Voir le tableau de la page' : 'Une liste à transposer ? Faire un tableau'} ↓</button>
-                    <label>Notes<textarea data-rc-field="notes" rows="4" placeholder="Abréviations, mots incertains, ce qu’il reste à vérifier…">${esc(p.notes)}</textarea></label>
+                    <label>${i18n('Notes')}<textarea data-rc-field="notes" rows="4" placeholder="Abréviations, mots incertains, ce qu’il reste à vérifier…">${esc(p.notes)}</textarea></label>
                     <div class="h-rc-sideactions"><button type="button" class="button small secondary" data-rc-pagemove="-1" ${idx ? '' : 'disabled'}>↑ Avancer la page</button><button type="button" class="button small secondary" data-rc-pagemove="1" ${next ? '' : 'disabled'}>↓ Reculer la page</button><button type="button" class="button small secondary" data-rc-insert>＋ Page après</button><button type="button" class="button small secondary" data-rc-linkpage title="Relier cette page à une fiche, un village, une enquête, un projet de l’Atelier, une battue">🔗 Relier la page…</button><button type="button" class="button small secondary danger" data-rc-delpage>Supprimer la page</button></div>
                     ${(() => { const ls = D.links.filter(l => l.from_num ? p.num >= l.from_num && p.num <= (l.to_num || l.from_num) : true); const chips = [...new Set(ls.map(l => `<span class="h-rc-chip">${esc(l.type_label)} · ${esc(l.label)}${l.from_num ? '' : ` <small>${i18n('(tout le recueil)')}</small>`}</span>`))]; return chips.length ? `<p class="h-rc-pagelinks"><b>🔗 Cette page est rattachée à :</b> ${chips.join(' ')}</p>` : ''; })()}
                     <p class="muted h-rc-hint">Supprimer une page ne supprime pas ses photos : elles passent « à ranger ».</p>
@@ -776,8 +776,8 @@
     }
     function versionDialog(v) {
         dialog({eyebrow: 'RECUEIL', title: v ? 'Version' : 'Nouvelle série de photos', submitLabel: 'Enregistrer',
-            body: `<div class="form-grid"><label>Nom<input name="name" required value="${esc(v?.name || '')}" placeholder="Photos ${new Date().getFullYear()}"></label><label>Date<input name="date_text" value="${esc(v?.date_text || '')}" placeholder="mars 2015"></label>
-                <label class="span-2">Notes<textarea name="notes" rows="3" placeholder="Appareil, conditions, pages manquantes…">${esc(v?.notes || '')}</textarea></label></div>`,
+            body: `<div class="form-grid"><label>Nom<input name="name" required value="${esc(v?.name || '')}" placeholder="Photos ${new Date().getFullYear()}"></label><label>${i18n('Date')}<input name="date_text" value="${esc(v?.date_text || '')}" placeholder="mars 2015"></label>
+                <label class="span-2">${i18n('Notes')}<textarea name="notes" rows="3" placeholder="Appareil, conditions, pages manquantes…">${esc(v?.notes || '')}</textarea></label></div>`,
             onSubmit: async form => { const f = Object.fromEntries(new FormData(form)); await run('save_recueil_version', {...f, id: v?.id || 0, recueil_id: D.recueil.id}, 'Version enregistrée.'); },
         });
     }
@@ -791,7 +791,7 @@
     const linkPages = l => l.from_num ? (l.to_num && l.to_num !== l.from_num ? `pages ${l.from_num} à ${l.to_num}` : `page ${l.from_num}`) : 'tout le recueil';
     function paintLinks(body) {
         body.innerHTML = `<p class="muted">Rattache tout le recueil, ou seulement quelques pages, à une fiche, un village, une enquête, un projet de l’Atelier ou une battue. Le recueil y apparaît, avec les pages concernées.</p>
-            ${D.links.length ? `<div class="data-table-wrap"><table class="data-table h-rc-ltable"><thead><tr><th>Rattaché à</th><th>Sorte</th><th>Pages</th><th>Note</th><th></th></tr></thead><tbody>${D.links.map(l => `<tr><td>${linkLabel(l)}</td><td>${esc(l.type_label)}</td><td>${esc(linkPages(l))}</td><td>${esc(l.note)}</td>
+            ${D.links.length ? `<div class="data-table-wrap"><table class="data-table h-rc-ltable"><thead><tr><th>Rattaché à</th><th>Sorte</th><th>Pages</th><th>${i18n('Note')}</th><th></th></tr></thead><tbody>${D.links.map(l => `<tr><td>${linkLabel(l)}</td><td>${esc(l.type_label)}</td><td>${esc(linkPages(l))}</td><td>${esc(l.note)}</td>
                 <td class="h-rc-actions"><span class="inline-actions"><button type="button" class="button small secondary" data-rc-ledit="${l.id}">Modifier</button><button type="button" class="icon-button danger" data-rc-ldel="${l.id}" title="Retirer">🗑</button></span></td></tr>`).join('')}</tbody></table></div>` : A().empty('Rattaché à rien pour l’instant.')}
             <div class="page-actions h-rc-lnew"><button type="button" class="button" data-rc-lnew>🔗 Relier</button></div>`;
         body.querySelector('[data-rc-lnew]').addEventListener('click', () => linkDialog(null));

@@ -462,7 +462,7 @@
             body: `<p class="muted">${i18n('Colle ici ce que {nm} t’a répondu. Si c’est le contenu d’un fichier de réponses (.json), il est lu comme le fichier.', {nm: esc(greet(ed) || i18n('ton proche'))})}</p>
                 <label>Elle répond à<select name="qid"><option value="free">Tout le message (une seule réponse)</option>${qs.map((q, i) => `<option value="${esc(q.id)}">${i + 1}. ${esc(q.text.length > 90 ? q.text.slice(0, 90) + '…' : q.text)}</option>`).join('')}</select></label>
                 <label>Le texte reçu<textarea name="text" rows="9" required maxlength="20000" data-error="Colle le texte de la réponse."></textarea></label>
-                <div class="form-grid"><label>De<input name="from" maxlength="120" value="${esc(ed.answered_by || (ed.recipient && typeof ed.recipient === 'object' ? ed.recipient.title : String(ed.recipient || '').replace(/^txt:/, '')))}"></label><label>Reçue le<input type="date" name="date" value="${today()}"></label></div>`,
+                <div class="form-grid"><label>${i18n('De')}<input name="from" maxlength="120" value="${esc(ed.answered_by || (ed.recipient && typeof ed.recipient === 'object' ? ed.recipient.title : String(ed.recipient || '').replace(/^txt:/, '')))}"></label><label>Reçue le<input type="date" name="date" value="${today()}"></label></div>`,
             onSubmit: form => {
                 const text = form.elements.text.value.trim();
                 if (!text) return UI().fail(form.elements.text, 'Colle le texte de la réponse.');

@@ -600,7 +600,7 @@
         // une liste, un seul numéro ou « 7,8 » : avant, sans liste (ou avec un seul numéro) la fenêtre affichait « Cannot read properties of undefined »
         ids = (Array.isArray(ids) ? ids : ids == null ? [] : String(ids).split(',')).map(Number).filter(n => Number.isInteger(n) && n > 0).slice(0, 300);
         const dlg = document.createElement('dialog'); dlg.className = 'modal small-modal dac-people';
-        dlg.innerHTML = `<div class="modal-head"><div><span class="eyebrow">📊 DIAGRAMME</span><h2>${esc(title || i18n('Les personnes'))}</h2></div><button type="button" class="icon-button" data-x aria-label="Fermer">×</button></div>
+        dlg.innerHTML = `<div class="modal-head"><div><span class="eyebrow">📊 ${i18n('DIAGRAMME')}</span><h2>${esc(title || i18n('Les personnes'))}</h2></div><button type="button" class="icon-button" data-x aria-label="Fermer">×</button></div>
             <div class="dac-people-list" data-list>${window.LCNDA_UI.spinner('Chargement des personnes…')}</div><div class="modal-actions"><span class="spacer"></span><button type="button" class="button secondary" data-x>Fermer</button></div>`;
         document.body.appendChild(dlg);
         dlg.addEventListener('close', () => dlg.remove());

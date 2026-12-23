@@ -308,7 +308,7 @@
                 primary: ro() ? '' : '<button type="button" class="button" data-ong-edit>✎ Modifier</button>',
                 actions: ['<button type="button" class="button secondary" data-ong-open-cat>↗ Ouvrir dans le catalogue</button>'],
                 more: ['<button type="button" data-ong-artist-page>🎨 Page de l’artiste</button>', '<button type="button" data-ong-export>⤓ Exporter la fiche</button>', ...(ext.catPlus?.itemMore?.(store, it) || [])]})}
-            <button type="button" class="button small secondary ong-back" data-ong-back>← Liste</button>
+            <button type="button" class="button small secondary ong-back" data-ong-back>← ${T('Liste')}</button>
             ${ro() ? `<p class="ong-ro">${UI().badge ? UI().badge(kiosk() ? '🔒 Consultation' : '🔒 Fiche verrouillée', 'grey') : ''}</p>` : ''}
             <div class="ong-arhost ar-ro">${ART().readHtml(store, it)}</div>${it.kind === 'track_work' || song ? appsHtml(s2) : ''}</section>`;
         ext.catPlus?.afterItem?.(ws, store, it); // 🎨 catalogue raisonné, en plus (heritage-catalogue-plus.js) : prêts, certificat, arbre, palette…
@@ -317,7 +317,7 @@
         ws.innerHTML = `<section class="page ong-page ong-catpage" data-ong-page="catalogue">
             ${UI().pageHeader({where: crumb('Chansons'), icon: '🎵', title: song.title, help: esc([song.year ? `Chanson de ${song.year}` : 'Chanson', `sur ${plural(song.apps.length, 'album')}`].join(', ') + '.'), detail: true,
                 primary: ro() ? '' : '<button type="button" class="button" data-ong-new-song>＋ Créer la fiche du morceau</button>'})}
-            <button type="button" class="button small secondary ong-back" data-ong-back>← Liste</button>
+            <button type="button" class="button small secondary ong-back" data-ong-back>← ${T('Liste')}</button>
             ${A().empty ? A().empty('Ce titre n’a pas encore sa fiche de morceau (paroles, compositeur, enregistrements) : il vient des pistes des disques.', {icon: '🎵'}) : ''}
             ${appsHtml(song)}</section>`;
     }

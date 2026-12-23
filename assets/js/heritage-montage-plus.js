@@ -189,7 +189,7 @@
     const keyHtml = (c, rng, chk) => { const k = c.key || {}; return `<details class="h-mt-isec h-mt-key" ${k.on ? 'open' : ''}><summary><b>🟩 Fond vert (incrustation)</b></summary>
         ${chk('key.on', 'Rendre transparente la couleur du fond (fond vert ou bleu) : ce qui est dessous se voit', k.on)}
         <label class="h-avx-row">Couleur du fond <input type="color" data-mt-k="key.color" value="${/^#[0-9a-f]{6}$/i.test(k.color || '') ? k.color : '#00ff00'}"></label>
-        <div class="h-mt-quick"><button type="button" data-mt-keycol="#00ff00">Vert</button><button type="button" data-mt-keycol="#0047bb">Bleu</button></div>
+        <div class="h-mt-quick"><button type="button" data-mt-keycol="#00ff00">${i18n('Vert')}</button><button type="button" data-mt-keycol="#0047bb">${i18n('Bleu')}</button></div>
         ${rng('key.tol', 'Tolérance', 0, 1, 0.01, k.tol ?? 0.3, '%')}${rng('key.soft', 'Bord adouci', 0, 1, 0.01, k.soft ?? 0.15, '%')}${chk('key.spill', 'Enlever le reflet vert sur le sujet (cheveux, bords)', k.spill !== false)}
         <p class="muted">Mets la vidéo du fond vert au-dessus (incrustation, tout l’écran), et le décor (photo d’archive, autre vidéo) dessous, sur la piste 1.</p></details>`; };
     ext.montageKey = {keyPixels, frame: keyFrame, html: keyHtml};

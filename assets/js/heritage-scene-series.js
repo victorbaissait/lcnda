@@ -80,7 +80,7 @@
                 <small class="ar-g">${tot ? `${esc(plural(tot, `${w.e} coché`, `${w.es} cochés`))} : ${esc(label)}` : `ou coche-les dans la liste ☑ (Maj+clic : une plage)`}</small></div>
             <label class="sc-fld"><span>Au générique</span><input class="ar-in" data-sp="credit" value="${esc(D.credit)}" placeholder="${esc(whoName)}"></label>
             <label class="sc-fld"><span>Cachet par ${esc(w.e)}</span><input class="ar-in" data-sp="fee" value="${esc(D.fee)}" placeholder="1 200 F"></label>
-            <label class="sc-fld"><span>Note</span><input class="ar-in" data-sp="note" value="${esc(D.note)}"></label>
+            <label class="sc-fld"><span>${i18n('Note')}</span><input class="ar-in" data-sp="note" value="${esc(D.note)}"></label>
             <p class="ar-note">Sur la fiche de ${esc(whoShort)} : « ${esc([D.mode === 'job' ? (D.job || 'métier') : (RKINDS.find(r => r[0] === D.rkind) || [, ''])[1], label].filter(Boolean).join(' · ') || '…')} ».</p></div>
             ${mine ? `<div class="sc-pf">${D.saved ? '<button type="button" class="button small secondary danger" data-sc-pdel>Retirer</button>' : ''}<span class="spacer"></span><button type="button" class="button small secondary" data-sc-pcancel>Annuler</button><button type="button" class="button small" data-sc-psave>💾 Enregistrer</button></div>` : ''}</aside>`;
         return `<div class="sc-tree"><div class="sc-tmain">

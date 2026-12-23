@@ -194,7 +194,7 @@
                     <label>Sorte<select name="pp_kind">${Object.entries(KINDS).map(([k, l]) => `<option value="${k}" ${it().kind === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
                     <label>Date de prise de vue<input name="pp_date" data-ui-date="nocal" maxlength="120" value="${esc(it().date_text || '')}" placeholder="vers 1905, entre 1900 et 1910…"></label>
                     <label class="pp-span">Éditeur ou photographe<input name="pp_author" maxlength="300" value="${esc(it().author || '')}" placeholder="Éd. Lévy et fils, ND Phot., studio Nadar…"></label>
-                    <label class="pp-span">Notes<textarea name="pp_notes" rows="2" maxlength="8000" placeholder="Ce qu’on voit : enseignes, clocher, légende imprimée…">${esc(it().notes || '')}</textarea></label>
+                    <label class="pp-span">${i18n('Notes')}<textarea name="pp_notes" rows="2" maxlength="8000" placeholder="Ce qu’on voit : enseignes, clocher, légende imprimée…">${esc(it().notes || '')}</textarea></label>
                 </div>
                 <div class="pp-actions">
                     <button type="button" class="button small" data-pp-cmp title="Une photo d’aujourd’hui prise du même endroit : rideau à faire glisser, fondu, recalage">🪟 Comparer avec aujourd’hui</button>

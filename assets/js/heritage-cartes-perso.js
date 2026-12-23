@@ -316,7 +316,7 @@
     }
     function timeHtml() {
         const sp = span(); if (!sp) return '<span class="mcp-time muted">Pas de dates sur cette carte</span>';
-        return `<span class="mcp-time" role="group" aria-label="Curseur du temps"><button type="button" class="icon-button small" data-mcp-play aria-label="Lire" title="Faire défiler le temps">▶</button><input type="range" data-mcp-t min="${sp[0]}" max="${sp[1]}" step="1" value="${M.t ?? sp[1]}" aria-label="Année"><b data-mcp-tl>${M.t === null ? 'Toutes les années' : M.t}</b><button type="button" class="button small secondary" data-mcp-tall title="Toutes les années d’un coup">Tout</button></span>`;
+        return `<span class="mcp-time" role="group" aria-label="Curseur du temps"><button type="button" class="icon-button small" data-mcp-play aria-label="${i18n('Lire')}" title="Faire défiler le temps">▶</button><input type="range" data-mcp-t min="${sp[0]}" max="${sp[1]}" step="1" value="${M.t ?? sp[1]}" aria-label="Année"><b data-mcp-tl>${M.t === null ? 'Toutes les années' : M.t}</b><button type="button" class="button small secondary" data-mcp-tall title="Toutes les années d’un coup">Tout</button></span>`;
     }
     function syncTime() {
         const box = document.querySelector('.mcp-time'); if (!box) return;
@@ -373,7 +373,7 @@
         if (has('pets')) h += row('Animaux', pk(`mcp_a_${l.id}`, 'pet', f.pets, true), 'Vide = tous.');
         if (has('layers')) h += row('Couches', pk(`mcp_c_${l.id}`, 'maplayer', f.layers, true), 'Vide = toutes mes couches.');
         if (has('voyages')) h += row('', tg('Avec les voyages notés (départs, émigration)', f.voyages, 'data-mcp-fb="voyages"'));
-        h += `<div class="mcp-sec">Style</div>`;
+        h += `<div class="mcp-sec">${i18n('Style')}</div>`;
         h += row('Couleur', `<span data-mcp-color></span>`);
         h += row('Forme', `<select data-mcp-s="shape">${C().SHAPES.map(([v, lab]) => `<option value="${v}"${s.shape === v ? ' selected' : ''}>${esc(lab)}</option>`).join('')}</select>`);
         h += row('Taille', `<span class="mcp-c3"><input type="range" min="4" max="40" data-mcp-s="size" value="${s.size}" aria-label="Taille" data-dflt="10"><input type="number" min="4" max="40" data-unit="px" data-mcp-s="size" value="${s.size}" aria-label="Taille"></span>`);
@@ -392,7 +392,7 @@
             <div class="mcp-pbody">${isReady(M.map) ? (UI().notice ? UI().notice('info', 'Carte prête : au premier changement, elle est gardée dans Mes cartes.') : '') : ''}
             <label class="mcp-full">Nom<input type="text" data-mcp-m="name" maxlength="80" value="${esc(M.map.name)}" ${ro ? 'disabled' : ''}></label>
             <label class="mcp-full">Description<textarea data-mcp-m="description" rows="2" maxlength="1000" ${ro ? 'disabled' : ''}>${esc(M.map.description || '')}</textarea></label>
-            <div class="mcp-row"><span class="mcp-lab">Fond</span><div class="mcp-val"><select data-mcp-d="bg"><option value="">Celui de la Carte</option>${bgSel.replace(/ selected/g, '').replace(`value="${def.bg}"`, `value="${def.bg}" selected`)}</select></div></div>
+            <div class="mcp-row"><span class="mcp-lab">${i18n('Fond')}</span><div class="mcp-val"><select data-mcp-d="bg"><option value="">Celui de la Carte</option>${bgSel.replace(/ selected/g, '').replace(`value="${def.bg}"`, `value="${def.bg}" selected`)}</select></div></div>
             <div class="mcp-row"><span class="mcp-lab">Période</span><div class="mcp-val mcp-period"><input type="text" data-ui-date data-mcp-t2="from" value="${esc(def.time.from)}" placeholder="Du… (1800)"><input type="text" data-ui-date data-mcp-t2="to" value="${esc(def.time.to)}" placeholder="Au… (1950)"></div></div>
             <div class="mcp-row"><span class="mcp-lab">Le temps ▶</span><div class="mcp-val">${seg('mode', def.time.mode, [['cumul', 'Tout jusqu’à l’année'], ['window', 'Une fenêtre']], 'data-mcp-tm')}${def.time.mode === 'window' ? `<input type="number" min="1" max="200" data-unit="ans" data-mcp-t2="win" value="${def.time.win}" aria-label="Largeur de la fenêtre">` : ''}<input type="number" min="3" max="120" data-unit="s" data-mcp-t2="secs" value="${def.time.secs}" aria-label="Durée de la lecture"></div></div>
             <div class="mcp-row"><span class="mcp-lab"></span><div class="mcp-val">${tg('Légende sur la carte', def.legend, 'data-mcp-db="legend"')}</div></div>
@@ -722,7 +722,7 @@
     // le widget « 🗺 Une de mes cartes » du tableau de bord
     const wcfg = w => ({mapId: w?.config?.mapId ?? null, mapName: String(w?.config?.mapName || ''), height: Number(w?.config?.height) || 360});
     ext.dashboardConfig.custommap_widget = {
-        html: w => { const c = wcfg(w); return `<fieldset class="mcp-wcfg"><div data-mcp-wpk><span class="pk-lab">Carte</span>${P().pickerField({name: 'mcpw_map', hiddenName: false, kind: 'custommap', value: c.mapId ? {id: c.mapId, title: c.mapName || 'Carte'} : null})}<input type="hidden" data-mcpw="map" value="${esc(c.mapId ?? '')}"><input type="hidden" data-mcpw="name" value="${esc(c.mapName)}"></div>
+        html: w => { const c = wcfg(w); return `<fieldset class="mcp-wcfg"><div data-mcp-wpk><span class="pk-lab">${i18n('Carte')}</span>${P().pickerField({name: 'mcpw_map', hiddenName: false, kind: 'custommap', value: c.mapId ? {id: c.mapId, title: c.mapName || 'Carte'} : null})}<input type="hidden" data-mcpw="map" value="${esc(c.mapId ?? '')}"><input type="hidden" data-mcpw="name" value="${esc(c.mapName)}"></div>
             <label>Hauteur <select data-mcpw="height">${[[260, 'petite'], [360, 'moyenne'], [520, 'grande']].map(([v, l]) => `<option value="${v}"${c.height === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label></fieldset>`; },
         read: ed => { const v = ed.querySelector('[data-mcpw=map]')?.value || ''; return {mapId: /^\d+$/.test(v) ? Number(v) : v || null, mapName: ed.querySelector('[data-mcpw=name]')?.value || '', height: Number(ed.querySelector('[data-mcpw=height]')?.value) || 360}; },
     };
