@@ -204,7 +204,7 @@
         ext.openDialog({eyebrow: `🏛 ${s.name}`, title: i18n('Courrier à l’étude'), submitLabel: i18n('📮 Ranger dans le Registre de courriers'),
             body: `<div class="form-grid"><label class="span-2">${esc(i18n('Objet'))}<input name="objet" maxlength="300" required placeholder="${esc(i18n('état des recherches'))}"></label>
                 <label>${esc(i18n('Envoyé le'))}<input type="date" name="date_envoi" value="${today()}"></label><label>${esc(i18n('Relance dans (jours)'))}<input type="number" name="relance" min="0" max="365" value="30"></label>
-                ${cases.length ? `<label class="span-2">${esc(i18n('Dossier'))}<select name="case_id"><option value="">—</option>${cases.filter(c => !c.closed).map(c => `<option value="${c.id}">${esc(`${c.number} · ${c.title}`)}</option>`).join('')}</select></label>` : ''}</div>`,
+                ${cases.length ? `<label class="span-2">${esc(i18n('Dossier', {ctx: 'affaire'}))}<select name="case_id"><option value="">—</option>${cases.filter(c => !c.closed).map(c => `<option value="${c.id}">${esc(`${c.number} · ${c.title}`)}</option>`).join('')}</select></label>` : ''}</div>`,
             onSubmit: async f => {
                 if (!f.objet.value.trim()) return UI().fail(f.objet, i18n('L’objet du courrier est obligatoire.'));
                 const r = await post({op: 'etude_courrier_save', service_id: s.id, objet: f.objet.value, date_envoi: f.date_envoi.value, relance: Number(f.relance.value) || 0, case_id: Number(f.case_id?.value) || 0});

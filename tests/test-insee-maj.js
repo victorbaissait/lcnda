@@ -51,7 +51,7 @@ function mkSite(site, files, extra = []) {
 }
 const V1 = [
     {name: 'deces-2022.zip', y: 2022, n: 700, zip: true},
-    {name: 'deces-2023.txt', y: 2023, n: 1500, first: 'BAISSAIT'},
+    {name: 'deces-2023.txt', y: 2023, n: 1500, first: 'VALOMBRE'},
     {name: 'deces-2024.txt', y: 2024, n: 2000, sha1: false},
     {name: 'deces-2025-m01.txt', y: 2025, m: 1, n: 300},
     {name: 'deces-2025-m02.txt', y: 2025, m: 2, n: 300},
@@ -143,8 +143,8 @@ echo json_encode(array_map(fn($f) => [$f['key'], $f['new'], $f['superseded']], $
         assert.strictEqual(sql(tmp, site, 'SELECT count(*) FROM insee_deces')[0][0], V1_ROWS, 'pas une ligne en double');
         assert.deepStrictEqual(sql(tmp, site, "SELECT filename, inserted_count, length(file_hash) FROM insee_deces_imports ORDER BY id"),
             [['deces-2022.zip', 700, 64], ['deces-2023.txt', 1500, 64], ['deces-2024.txt', 2000, 64], ['deces-2025-m01.txt', 300, 64], ['deces-2025-m02.txt', 300, 64]]);
-        assert.deepStrictEqual(sql(tmp, site, "SELECT nom, prenom, prenoms, sexe, date_naissance, commune_naissance, date_deces, code_lieu_deces, numero_acte_deces FROM insee_deces WHERE nom='BAISSAIT'"),
-            [['BAISSAIT', 'JEAN', 'JEAN', 'M', '19430412', 'HALLUIN', '20230101', '59350', '0']]);
+        assert.deepStrictEqual(sql(tmp, site, "SELECT nom, prenom, prenoms, sexe, date_naissance, commune_naissance, date_deces, code_lieu_deces, numero_acte_deces FROM insee_deces WHERE nom='VALOMBRE'"),
+            [['VALOMBRE', 'JEAN', 'JEAN', 'M', '19430412', 'HALLUIN', '20230101', '59350', '0']]);
         assert.deepStrictEqual(fs.readdirSync(path.join(tmp, 'insee-maj')).filter(f => !f.startsWith('.')), ['liste.json'], 'les fichiers téléchargés sont effacés');
         const s2 = php(tmp, site, `${J}insee_maj_status($pdo, [])${JE}`);
         assert.strictEqual(s2.job, null); assert.strictEqual(s2.installed.rows, V1_ROWS); assert.strictEqual(s2.online.missing, 0);
@@ -271,7 +271,7 @@ echo json_encode(['n' => $n, 'b' => $b, 'est' => INSEE_MAJ_ROW_BYTES]);`);
             await p.waitForFunction(() => /Tout est installé et à jour/.test(document.querySelector('[data-im-box]')?.textContent || ''), null, {timeout: 15000});
         });
         await t('la recherche dans l’index des décès marche toujours', async () => {
-            const r = await api('insee_search', {nom: 'BAISSAIT', limit: 10, offset: 0});
+            const r = await api('insee_search', {nom: 'VALOMBRE', limit: 10, offset: 0});
             assert.strictEqual(r.total, 1); assert.strictEqual(r.rows[0].prenom, 'JEAN'); assert.strictEqual(r.rows[0].date_deces, '20230101');
         });
         await t('🆕 à l’ouverture (une fois par jour) : « Nouveau fichier des décès » → « ⤓ Mettre à jour » → les mois de 2025 remplacés', async () => {
@@ -341,11 +341,11 @@ echo json_encode(['n' => $n, 'b' => $b, 'est' => INSEE_MAJ_ROW_BYTES]);`);
             const r = await p.evaluate(async () => {
                 const src = (window.LCNDA_EXT.dataSources || []).find(d => d.id === 'insee_deces');
                 const host = document.createElement('div');
-                await src.run({person: {first_name: 'Jean Pierre', last_name: 'Baissait', birth_year: 1943}}, host);
+                await src.run({person: {first_name: 'Jean Pierre', last_name: 'Valombre', birth_year: 1943}}, host);
                 return {needs: src.needs, group: src.group, installed: await src.installed(), text: host.textContent};
             });
             assert.deepStrictEqual(r.needs, ['person']); assert.strictEqual(r.group, 'La personne'); assert.strictEqual(r.installed, true);
-            assert.match(r.text, /1 correspondance dans le fichier des décès/); assert.match(r.text, /BAISSAIT/);
+            assert.match(r.text, /1 correspondance dans le fichier des décès/); assert.match(r.text, /VALOMBRE/);
         });
         await t('mode consultation : on voit ce qui est installé, aucun bouton pour installer, rien n’est écrit', async () => {
             assert.ok(!(await post('kiosk_enter', {password: '1234'})).error);
@@ -357,7 +357,7 @@ echo json_encode(['n' => $n, 'b' => $b, 'est' => INSEE_MAJ_ROW_BYTES]);`);
             const r = await post('insee_maj_start', {years: 'all'}); assert.strictEqual(r.status, 423);
             assert.strictEqual((await post('insee_maj_remove_year', {year: 2022})).status, 423);
             assert.ok((await api('insee_maj_status')).installed.rows > 0, 'la lecture marche');
-            assert.strictEqual((await api('insee_search', {nom: 'BAISSAIT', limit: 10, offset: 0})).total, 1);
+            assert.strictEqual((await api('insee_search', {nom: 'VALOMBRE', limit: 10, offset: 0})).total, 1);
         });
         await t('pas d’erreur JavaScript', async () => { assert.deepStrictEqual(errs, []); });
     } finally {

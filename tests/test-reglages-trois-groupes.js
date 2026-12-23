@@ -60,18 +60,21 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
         // une page en onglets : ce qui se voit sous l'un ou l'autre
         const seenAllTabs = async () => { const all = new Set(), n = await page.locator('[data-reg-a-tab]').count(); for (let i = 0; i < Math.max(1, n); i++) { if (n) { await page.click(`[data-reg-a-tab="${i}"]`); await page.waitForTimeout(150); } (await seen()).forEach(x => all.add(x)); } return [...all]; };
         const tabFields = async label => { await page.locator('.reg-a-tabs [data-reg-a-tab]', {hasText: label}).first().click(); await page.waitForTimeout(200); return (await seen()).filter(x => x.startsWith('f:')); };
+        const tabSeen = async label => { await page.locator('.reg-a-tabs [data-reg-a-tab]', {hasText: label}).first().click(); await page.waitForTimeout(200); return seen(); };
 
         await t('par défaut : trois groupes Look, Navigation, Écrans, sans la page « Apparence » d’avant', async () => {
             const g = await page.evaluate(() => [...document.querySelectorAll('.mt-group .mt-glabel')].map(x => x.textContent));
-            assert.deepEqual(g.slice(0, 3), ['Look', 'Navigation', 'Écrans']);
+            assert.deepEqual(g.slice(0, 4), ['Look', 'Navigation', 'Pour vérifier', 'Écrans']); // 🧾 « Pour vérifier » (✓ Les 25 changements, Où est passé…) : après Navigation, comme dans la maquette look-navigation-bilan.html
             assert.equal(await page.locator('[data-side-value="design"]').count(), 0);
             assert.ok(await page.locator('[data-side-value="look_theme"]').count());
         });
         await t('Thème et couleurs : les champs du look (dont prénom et nom du logo), Mes thèmes, et pas les menus ni les fiches', async () => {
             await go('look_theme'); const s = await seenAllTabs(); // en onglets (Thème, Cadres, Fonds, Texte et liens…) : tout ce qu'ils montrent
-            for (const f of ['f:preset', 'f:blue', 'f:fontFamily', 'f:fontScale', 'f:cardBackground', 'f:ownerFirst', 'f:ownerLast', 'f:interfaceLanguage', 'f:defaultCalendar', 'f:avSkipSeconds']) assert.ok(s.includes(f), f);
+            for (const f of ['f:preset', 'f:blue', 'f:fontScale', 'f:cardBackground', 'f:interfaceLanguage', 'f:defaultCalendar']) assert.ok(s.includes(f), f);
             assert.ok(has(s, /Mes thèmes/));
-            for (const f of ['f:navPosition', 'f:avatarShape', 'f:eventDisplayMode']) assert.ok(!s.includes(f), f);
+            assert.ok(has(s, /^🔤 La police et la taille/), 'la police : une seule, dans « Texte et liens » (elle écrit fontFamily, gardé caché)');
+            // maquette look-navigation-bilan.html : prénom et nom du logo → Menus et colonne › Boutons du haut ; le lecteur → Visionneuse et lecteur ; la police → les cases « 🔤 La police et la taille »
+            for (const f of ['f:navPosition', 'f:avatarShape', 'f:eventDisplayMode', 'f:fontFamily', 'f:ownerFirst', 'f:ownerLast', 'f:avSkipSeconds']) assert.ok(!s.includes(f), f);
             assert.ok(!has(s, /Ordre et noms du menu principal|Formes des avatars|Messages après une action/));
         });
         await t('Portraits et avatars : une seule forme (avec « Gérer les formes »), puis le portrait ; plus la colonne de gauche', async () => {
@@ -99,33 +102,41 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             assert.ok(await page.locator('#lc-portraits [data-lck-shape="shp_nuage"].is-active').count(), 'la tuile de sa forme est choisie');
             assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('genealogie-design') || '{}').avatarShape), 'shp_nuage');
         });
-        await t('Notifications et boutons : les messages, puis la forme des boutons (A6, venue de Designs au choix)', async () => {
-            assert.match(await page.locator('[data-side-value="look_msgs"]').first().innerText(), /Notifications et boutons/);
-            await go('look_msgs'); await page.waitForSelector('#lc-a6-host #lcd-a6-emb [data-lcd-v]', {timeout: 15000});
-            const s = await seen(); assert.ok(has(s, /Messages après une action/)); assert.ok(has(s, /Forme des boutons/)); assert.ok(!has(s, /Mes thèmes/));
+        await t('Notifications : les messages ; la forme des boutons (A6) dans « Formes et tailles » → Boutons (maquette look-navigation-bilan.html)', async () => {
+            const lab = await page.locator('[data-side-value="look_msgs"]').first().innerText(); assert.match(lab, /Notifications/); assert.doesNotMatch(lab, /boutons/);
+            await go('look_msgs'); let s = await seen(); assert.ok(has(s, /Messages après une action/)); assert.ok(!has(s, /Forme des boutons/)); assert.ok(!has(s, /Mes thèmes/));
+            await go('look_formes'); s = await tabSeen('Boutons'); await page.waitForSelector('#lc-a6-host #lcd-a6-emb [data-lcd-v]', {timeout: 15000});
+            s = await seen(); assert.ok(has(s, /Forme des boutons/)); assert.ok(!has(s, /Messages après une action|Mes thèmes/));
         });
         await t('Langue, dates et lecteur : un réglage changé ici est enregistré', async () => {
-            await go('look_theme'); // dans Thème et couleurs, en onglets : 🌐 la langue puis le calendrier dans « Langue » ; le lecteur après « Nom affiché », dans « Le reste »
-            assert.deepEqual(await tabFields('Le reste'), ['f:ownerFirst', 'f:ownerLast', 'f:avSkipSeconds']);
-            assert.deepEqual(await tabFields('Langue'), ['f:interfaceLanguage', 'f:defaultCalendar'], 'la langue en premier');
+            // maquette look-navigation-bilan.html : « Le reste » vidé — prénom et nom → Menus et colonne › Boutons du haut ; le lecteur → Visionneuse et lecteur
+            await go('nav_menus'); assert.deepEqual(await tabFields('Boutons du haut'), ['f:ownerFirst', 'f:ownerLast']);
+            await go('viewer_prefs'); assert.ok(await page.locator('#lb-av-skip [data-lb-av-skip]').isVisible(), '⏯ Lecteur audio / vidéo : avancer et reculer de');
+            await go('look_theme'); // dans Thème et couleurs, en onglets : 🌐 la langue puis le calendrier dans « Langue, noms, dates, unités »
+            assert.equal(await page.locator('.reg-a-tabs [data-reg-a-tab]', {hasText: 'Le reste'}).count(), 0, '« Le reste » vide : caché');
+            assert.deepEqual(await tabFields('Langue, noms, dates, unités'), ['f:interfaceLanguage', 'f:defaultCalendar'], 'la langue en premier');
             const v = await page.evaluate(() => { const sel = document.querySelector('select[name="defaultCalendar"]'); return [...sel.options].map(o => o.value).find(x => x !== sel.value); });
             await page.selectOption('select[name="defaultCalendar"]', v); await page.waitForTimeout(900);
             assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('genealogie-design') || '{}').defaultCalendar), v);
         });
-        await t('Menus, colonne et listes : noms courts sur une ligne, un onglet par sujet, chacun ses cadres', async () => {
-            assert.match(await page.locator('[data-side-value="nav_menus"]').first().innerText(), /Menus, colonne et listes/);
+        await t('Menus et colonne : noms courts sur une ligne, un onglet par sujet, chacun ses cadres (maquette look-navigation-bilan.html : Listes, Icônes, Densité → Formes et tailles)', async () => {
+            assert.match(await page.locator('[data-side-value="nav_menus"]').first().innerText(), /Menus et colonne/);
             await go('nav_menus');
             const tabs = await page.locator('[data-reg-a-tab]').allTextContents();
-            assert.deepEqual(tabs, ['Menu', 'Colonne', 'Listes', 'Icônes', 'Densité', 'Boutons du haut', 'Ouverture']); // 🚪 Ouverture : l’écran d’ouverture (app-ouverture.js, tests/test-reglages-ouverture-theme.js) // Listes = la forme des listes (A8) ; l'ordre des listes : dans Listes → Réordonner ; l'ordre des pages : Réglages → Réordonner ; // les types de recherche : dans Recherche → Réordonner ; les graphiques : dans Graphiques → ⠿ Réordonner
-            assert.equal(await page.locator('[data-reg-a-tab="1"]').getAttribute('title'), 'La colonne de gauche : où, son dessin, les lignes cachées');
+            assert.deepEqual(tabs, ['Menu', 'Écrans montrés', 'Colonne', 'Boutons du haut', 'Ouverture']); // 🚪 Ouverture : l’écran d’ouverture (app-ouverture.js, tests/test-reglages-ouverture-theme.js) // Listes = la forme des listes (A8) ; l'ordre des listes : dans Listes → Réordonner ; l'ordre des pages : Réglages → Réordonner ; // les types de recherche : dans Recherche → Réordonner ; les graphiques : dans Graphiques → ⠿ Réordonner
+            assert.equal(await page.locator('[data-reg-a-tab="2"]').getAttribute('title'), 'La colonne de gauche : où, son dessin');
             assert.equal(await page.evaluate(() => new Set([...document.querySelectorAll('[data-reg-a-tab]')].map(b => Math.round(b.getBoundingClientRect().top))).size), 1, 'une seule ligne');
-            let s = await seen(); assert.ok(has(s, /Ordre et noms du menu principal/)); assert.ok(s.includes('f:navPosition')); assert.ok(!s.includes('f:sidebarPosition')); assert.ok(!s.includes('f:ownerFirst')); assert.ok(!has(s, /Ordre des listes/));
-            await page.click('[data-reg-a-tab="1"]'); s = await seen(); assert.ok(has(s, /^Colonne de gauche/)); assert.ok(has(s, /Lignes cachées/)); assert.ok(!has(s, /menu principal/));
-            await page.click('[data-reg-a-tab="2"]'); await page.waitForSelector('#lc-a8-host .lcd-embed'); s = await seen(); assert.ok(has(s, /Forme des listes/)); assert.ok(!has(s, /^Colonne de gauche|menu principal/));
-            for (let i = 0; i < 6; i++) { await page.click(`[data-reg-a-tab="${i}"]`); s = await seen(); assert.ok(!has(s, /Types de recherche|Graphiques — |Ordre des listes|Ordre des pages/), `onglet ${i}`); assert.equal(has(s, /Forme des listes/), i === 2, `forme des listes, onglet ${i}`); }
+            // « Où est le menu » : des cases ✓ · ✗ qui écrivent navPosition et brandDisplay (gardés cachés dans le formulaire)
+            await page.click('[data-reg-a-tab="0"]'); await page.waitForFunction(() => { const h = [...document.querySelectorAll('#workspace h3')].find(x => /^Ordre et noms du menu principal/.test(x.textContent.trim())); return !!h && !!h.closest('section').getClientRects().length; }, null, {timeout: 10000}).catch(() => {});
+            let s = await seen(); assert.ok(await page.evaluate(() => { const h = [...document.querySelectorAll('#workspace h3')].find(x => /^Ordre et noms du menu principal/.test(x.textContent.trim())); return !!h && !!h.closest('section').getClientRects().length; }), 'Ordre et noms du menu principal (sous « ⚙️ Réglages avancés »)'); assert.ok(has(s, /^Où est le menu/)); assert.ok(!s.includes('f:navPosition')); assert.ok(!s.includes('f:sidebarPosition')); assert.ok(!s.includes('f:ownerFirst')); assert.ok(!has(s, /Ordre des listes/));
+            await page.click('[data-reg-a-tab="1"]'); s = await seen(); assert.ok(await page.locator('#lc-usage').isVisible(), '🧭 Usage de l’app'); assert.ok(!has(s, /menu principal|^Colonne de gauche/));
+            await page.click('[data-reg-a-tab="2"]'); s = await seen(); assert.ok(has(s, /^Colonne de gauche/)); assert.ok(!has(s, /Lignes cachées/)); assert.ok(!has(s, /menu principal/));
+            for (let i = 0; i < 5; i++) { await page.click(`[data-reg-a-tab="${i}"]`); s = await seen(); assert.ok(!has(s, /Types de recherche|Graphiques — |Ordre des listes|Ordre des pages/), `onglet ${i}`); assert.ok(!has(s, /Forme des listes/), `forme des listes, onglet ${i}`); }
+            await go('look_formes'); assert.deepEqual(await page.locator('[data-reg-a-tab]').allTextContents(), ['Boutons', 'Interrupteurs', 'Listes', 'Icônes', 'Densité']);
+            s = await tabSeen('Listes'); await page.waitForSelector('#lc-a8-host .lcd-embed'); s = await seen(); assert.ok(has(s, /Forme des listes/)); assert.ok(has(s, /Lignes cachées/)); assert.ok(!has(s, /^Colonne de gauche|menu principal/));
         });
         await t('Colonne : « Où ? », « Partir de », 9 styles d’entrées posés sur la vraie colonne, aperçu', async () => {
-            await go('nav_menus'); await page.click('[data-reg-a-tab="1"]');
+            await go('nav_menus'); await page.click('[data-reg-a-tab="2"]'); // « Colonne » : 3ᵉ onglet (après « Écrans montrés », maquette look-navigation-bilan.html)
             const n = await page.locator('#lc-colonne [data-lck-c="style"]').count(); assert.equal(n, 9);
             assert.ok(await page.locator('#lc-colonne [data-lck-c="style"][data-v="boutons"].is-active').count(), 'boutons encadrés par défaut');
             await page.click('#lc-colonne [data-lck-cmode="nouveau"]'); await page.waitForTimeout(250);
@@ -171,13 +182,18 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
         });
         await t('aucun cadre de l’ancienne page « Apparence » ne se perd', async () => {
             const all = new Set();
-            for (const k of ['look_theme', 'look_portraits', 'look_msgs', 'look_layouts', 'nav_menus', 'design_sheets', 'design_maps']) {
+            for (const k of ['look_theme', 'look_portraits', 'look_formes', 'look_msgs', 'look_layouts', 'nav_menus', 'design_sheets', 'design_maps']) {
                 await go(k); const n = await page.locator('[data-reg-a-tab]').count();
                 for (let i = 0; i < Math.max(1, n); i++) { if (n) { await page.click(`[data-reg-a-tab="${i}"]`); await page.waitForTimeout(150); } (await seen()).forEach(x => all.add(x)); }
             }
             await page.evaluate(async () => { window.LCNDA_APP.setReglagesA(false); window.LCNDA_APP.renderSidebar(); await window.LCNDA_APP.renderMaintenance(); }); await page.waitForTimeout(1300); // plus de bouton : l'ancienne présentation par le code
             await go('design'); const old = await seen();
-            const lost = old.filter(x => !all.has(x) && !/Ordre des listes|Ordre des pages|Types de recherche|Graphiques — |Bibliothèque des widgets|Widgets posés|TABLEAU DE BORD|dashboard/i.test(x)); // rangés dans Recherche → Réordonner, Graphiques → ⠿ Réordonner, Tableau de bord → 🧩 Bibliothèque et Réordonner les widgets
+            // maquette look-navigation-bilan.html : ces champs d’avant sont remplacés par des cases (ils restent cachés dans le formulaire, et les cases les écrivent)
+            const REPL = {'f:navPosition': /^Où est le menu/, 'f:brandDisplay': /^Où est le menu/, 'f:fontFamily': /^🔤 La police et la taille/};
+            for (const [f, re] of Object.entries(REPL)) assert.ok([...all].some(x => re.test(x)), f + ' → ' + re);
+            const tagless = x => x.replace(/\s+(Fusionné|Nouveau|Plus clair|Déplacé ici|Inchangé)$/, ''); // la pastille de la maquette au bout du titre
+            const allN = new Set([...all].map(tagless));
+            const lost = old.filter(x => !allN.has(x) && !REPL[x] && x !== 'f:avSkipSeconds' && !/Ordre des listes|Ordre des pages|Types de recherche|Graphiques — |Bibliothèque des widgets|Widgets posés|TABLEAU DE BORD|dashboard/i.test(x)); // rangés dans Recherche → Réordonner, Graphiques → ⠿ Réordonner, Tableau de bord → 🧩 Bibliothèque et Réordonner les widgets ; avSkipSeconds : Visionneuse et lecteur (vu plus haut)
             assert.deepEqual(lost, []);
         });
         await t('présentation d’avant : la page « Apparence » entière, puis retour aux trois groupes', async () => {

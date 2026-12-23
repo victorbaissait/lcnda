@@ -100,7 +100,7 @@
         actions: (ctx, it) => it.id ? `<button type="button" class="button small secondary" data-ar-cmd="edit">＋ Ajouter une étape</button>` : '',
         read: (ctx, it, f, v) => { const l = v || []; return `<div class="ar-tl">${l.map((s, i) => `<div class="ar-ev ${['vente', 'achat'].includes(s.mode) ? 'sale' : ''} ${i === l.length - 1 ? 'now' : ''}"><b>${esc(s.date || '?')}</b> · ${esc(lab(STEP, s.mode) || '')}${s.owner ? ` ${U.personChip(s.owner, '', ctx)}` : ''} ${s.price ? `<span class="ar-price">${esc(U.money(s.price))}</span>` : ''} <span class="ar-g">${esc(s.how || '')}</span>${s.doc ? ` <span class="ar-ochip"><i>📄</i>${esc(s.doc)}</span>` : ''}</div>`).join('')}</div>`; },
     };
-    ART.views.states = {read: (ctx, it, f, v) => `<div class="ar-tl ar-tl-s">${(v || []).map((s, i, l) => `<div class="ar-ev ${i === l.length - 1 ? 'now' : ''}"><b>${esc(s.date || '?')}</b> · ${esc(s.state || '')}${s.by ? ` <span class="ar-g">par</span> ${U.personChip(s.by, '', ctx)}` : ''}${s.doc ? ` <span class="ar-g">(📄 ${esc(s.doc)})</span>` : ''}</div>`).join('')}</div>`};
+    ART.views.states = {read: (ctx, it, f, v) => `<div class="ar-tl ar-tl-s">${(v || []).map((s, i, l) => `<div class="ar-ev ${i === l.length - 1 ? 'now' : ''}"><b>${esc(s.date || '?')}</b> · ${esc(s.state || '')}${s.by ? ` <span class="ar-g">${i18n('par')}</span> ${U.personChip(s.by, '', ctx)}` : ''}${s.doc ? ` <span class="ar-g">(📄 ${esc(s.doc)})</span>` : ''}</div>`).join('')}</div>`};
     /* expositions : chaque exposition est une fiche, reliée à toutes ses œuvres */
     ART.views.exhibitions = {
         meta: () => 'chaque exposition est une fiche, reliée à toutes ses œuvres',

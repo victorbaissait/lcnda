@@ -24,7 +24,7 @@
     const pal = spec => R.PALETTES?.[spec.o?.palette] || R.PALETTES?.vive || ['#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f', '#edc948', '#b07aa1', '#ff9da7', '#9c755f', '#bab0ac'];
     const pick = (spec, i) => pal(spec)[((i % pal(spec).length) + pal(spec).length) % pal(spec).length];
     const textW = (s, fs) => [...String(s ?? '')].reduce((w, ch) => w + (/[ilI.,:;'!|]/.test(ch) ? .28 : /[mwMW@]/.test(ch) ? .85 : /[A-Z]/.test(ch) ? .66 : /\s/.test(ch) ? .3 : .55), 0) * fs;
-    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
+    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; const n = Math.max(2, Math.ceil(max / fs / .27) + 2); if (s.length > n) s = s.slice(0, n); while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
     const T = (x, y, s, {size = 12, anchor = 'start', weight = 400, fill = 'currentColor', baseline = 'middle', op = 0, rot = 0} = {}) =>
         `<text x="${r2(x)}" y="${r2(y)}" font-size="${r2(size)}" text-anchor="${anchor}" dominant-baseline="${baseline}" font-weight="${weight}" fill="${esc(fill)}"${op ? ` fill-opacity="${op}"` : ''}${rot ? ` transform="rotate(${r2(rot)} ${r2(x)} ${r2(y)})"` : ''}>${esc(s)}</text>`;
     const tip = s => `<title>${esc(s)}</title>`;
@@ -187,8 +187,9 @@
 
     /* ═════════ 🌿 Tige et feuilles : chaque valeur écrite (tige = les dizaines, feuille = l'unité) ═════════ */
     function stemleaf(spec, W, fs) {
-        const o = spec.o || {}, unit = [1, 10, 100].includes(n0(o.unit)) ? n0(o.unit) : 10, list = rowsOf(spec).map(r => ({g: str(r.group, 30), v: num(r.value)})).filter(r => Number.isFinite(r.v));
+        const o = spec.o || {}, list = rowsOf(spec).map(r => ({g: str(r.group, 30), v: num(r.value)})).filter(r => Number.isFinite(r.v)); let unit = [1, 10, 100].includes(n0(o.unit)) ? n0(o.unit) : 10;
         if (!list.length) return empty(W, fs, 'Une ligne par valeur (un âge au décès, un nombre d’enfants…) ; deux groupes : dos à dos.');
+        for (const vs = list.map(r => r.v), span = Math.max(...vs) - Math.min(...vs); span / unit > 1000;) unit *= 10; // un nombre énorme (une faute de frappe) : des tiges plus larges, jamais des millions de lignes
         const groups = [...new Set(list.map(r => r.g))].slice(0, 2), two = groups.length === 2 && o.back !== false;
         const leafOf = v => Math.floor(Math.abs(v) / (unit / 10)) % 10, stemOf = v => Math.floor(v / unit);
         const stems = []; const s0 = Math.min(...list.map(r => stemOf(r.v))), s1 = Math.max(...list.map(r => stemOf(r.v))); for (let s = s0; s <= s1; s++) stems.push(s);
@@ -220,7 +221,7 @@
         const perLine = Math.max(1, Math.floor((W - lw - fs * 3) / (gw + gh * .5))), rough = o.style !== 'neat';
         let svg = '', y = 6, seed = 1; const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280 - .5; };
         list.forEach((r, i) => {
-            const c = o.colorBy === 'row' ? pick(spec, i) : color(o.color, '#1d1d1f'), groups = Math.ceil(r.v / 5), lines = Math.max(1, Math.ceil(groups / perLine));
+            const c = o.colorBy === 'row' ? pick(spec, i) : color(o.color, '#1d1d1f'), all = Math.ceil(r.v / 5), groups = Math.min(all, Math.max(50, Math.floor(8000 / list.length))), lines = Math.max(1, Math.ceil(groups / perLine)); // un nombre énorme : des bâtons jusqu’à une limite, puis « … » (le nombre reste écrit)
             svg += T(lw - 8, y + gh / 2, cut(r.label, lw - 12, fs * .9), {size: fs * .9, anchor: 'end'});
             let g = '';
             for (let k = 0; k < groups; k++) {
@@ -229,6 +230,7 @@
                 if (n === 5) g += `<line x1="${r2(left - 2)}" y1="${r2(top + gh * .8)}" x2="${r2(left + gw + 1)}" y2="${r2(top + gh * .2)}"/>`;
             }
             svg += `<g stroke="${c}" stroke-width="${r2(sw)}" stroke-linecap="round">${tip(`${r.label} : ${r.v}`)}${g}</g>`;
+            if (all > groups) svg += T(lw + (perLine - 1) * (gw + gh * .5) + gw + 4, y + (lines - 1) * (gh + lineGap) + gh / 2, '…', {size: fs * 1.2, weight: 700});
             if (o.values !== false) svg += T(W - 4, y + gh / 2, String(r.v), {size: fs * .85, anchor: 'end', weight: 700, op: .75});
             y += lines * (gh + lineGap) + fs * .5;
         });
@@ -272,9 +274,10 @@
             H = 8 + Math.ceil(k / across) * step;
         } else {
             const cw = Math.max(perRow * step + fs, (W - 8) / Math.max(1, cols.length)), base = clamp(n0(o.height) || 0, 0, 1600);
-            let maxRows = 0; const stacks = cols.map(c => { const items = []; groups.forEach(g => { const n = Math.round(list.filter(r => r.col === c && r.g === g).reduce((s, r) => s + r.v, 0) / per); for (let i = 0; i < n; i++) items.push(g); }); maxRows = Math.max(maxRows, Math.ceil(items.length / perRow)); return items; });
+            // 3 000 points au plus par colonne (une population tapée ici en demanderait des millions) ; le nombre écrit au-dessus reste le vrai
+            let maxRows = 0; const stacks = cols.map(c => { const items = []; let all = 0; groups.forEach(g => { const n = Math.round(list.filter(r => r.col === c && r.g === g).reduce((s, r) => s + r.v, 0) / per); all += n; for (let i = 0; i < n && items.length < 3000; i++) items.push(g); }); maxRows = Math.max(maxRows, Math.ceil(items.length / perRow)); return {items, all}; });
             const bottom = Math.max(base - fs * 2, maxRows * step + 6);
-            stacks.forEach((items, ci) => { const x0 = 4 + ci * cw + (cw - perRow * step) / 2; items.slice(0, 3000).forEach((g, i) => { svg += dot(x0 + (i % perRow) * step, bottom - (Math.floor(i / perRow) + 1) * step, colOf(g), tip(`${cols[ci]} · ${g}`)); }); svg += T(4 + ci * cw + cw / 2, bottom + fs * .9, cut(cols[ci], cw - 4, fs * .78), {size: fs * .78, anchor: 'middle'}) + (o.values !== false ? T(4 + ci * cw + cw / 2, bottom - (Math.ceil(items.length / perRow)) * step - fs * .6, String(items.length * per), {size: fs * .72, anchor: 'middle', op: .7}) : ''); });
+            stacks.forEach(({items, all}, ci) => { const x0 = 4 + ci * cw + (cw - perRow * step) / 2; items.forEach((g, i) => { svg += dot(x0 + (i % perRow) * step, bottom - (Math.floor(i / perRow) + 1) * step, colOf(g), tip(`${cols[ci]} · ${g}`)); }); svg += T(4 + ci * cw + cw / 2, bottom + fs * .9, cut(cols[ci], cw - 4, fs * .78), {size: fs * .78, anchor: 'middle'}) + (o.values !== false ? T(4 + ci * cw + cw / 2, bottom - (Math.ceil(items.length / perRow)) * step - fs * .6, String(all * per), {size: fs * .72, anchor: 'middle', op: .7}) : ''); });
             H = bottom + fs * 1.8;
         }
         return {h: Math.max(n0(o.height), H), svg, legend: groups.filter(g => g !== '·').map(g => ({label: g, color: colOf(g)})), desc: per > 1 ? i18n('Un point = {n}.', {n: String(per)}) : i18n('Un point = une personne.')};
@@ -475,6 +478,9 @@
     const critView = (D, pane) => { const ids = pane?._critIds; if (!ids) return D; pane._critUsed = true;
         return {...D, people: (D.people || []).filter(p => ids.has(Number(p.id))), couples: (D.couples || []).filter(([a, b]) => ids.has(Number(a)) || ids.has(Number(b)))}; };
     const loadBase = async () => (base ||= A().api('anim_people').then(d => ({...d, byId: new Map((d.people || []).map(p => [p.id, p]))})).catch(e => { base = null; throw e; }));
+    /** un nom écrit dans un tableau part avec le diagramme (export, site, envoi) : jamais celui d'un vivant ni d'une fiche confidentielle → p => bool */
+    const namedOf = async () => { let h = null; try { const r = await A().api('diagram_lot17', {what: 'hidden', share: '1'}); h = new Set([...(r?.living || []), ...(r?.private || [])].map(Number)); } catch (_) { /* pas de réponse : on juge aux dates */ }
+        const lim = new Date().getFullYear() - 100; return p => (h ? !h.has(Number(p.id)) : Number.isFinite(p.dy) || (Number.isFinite(p.by) && p.by < lim)); };
     const ROMAN = n => [['M', 1000], ['CM', 900], ['D', 500], ['CD', 400], ['C', 100], ['XC', 90], ['L', 50], ['XL', 40], ['X', 10], ['IX', 9], ['V', 5], ['IV', 4], ['I', 1]].reduce((s, [r, v]) => { while (n >= v) { s += r; n -= v; } return s; }, '');
     const century = y => (Number.isFinite(y) ? i18n('{c}e siècle', {c: ROMAN(Math.floor((y - 1) / 100) + 1)}) : '');
     const placeName = (D, id) => (id && D.places[id] ? D.places[id][0] : '');
@@ -488,10 +494,10 @@
     const sel = (k, opts, def = '') => `<select data-dgm="${k}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(def) ? 'selected' : ''}>${esc(i18n(l))}</option>`).join('')}</select>`;
     const val = (pane, k) => pane.querySelector(`[data-dgm="${k}"]`)?.value || '';
     const appBox = (title, intro, inner) => `<div class="h-dg-app dmo-app"><h4>${esc(i18n(title))}</h4><p class="muted">${esc(i18n(intro))}</p>${inner}<label>${esc(i18n('Au plus'))} <input type="number" data-dgm="top" value="12" min="2" max="60"></label><button type="button" class="button small" data-dgm-go>${esc(i18n('Prendre dans ma base'))}</button><p class="muted" data-dgm-msg aria-live="polite"></p></div>`;
-    const bind = run => (pane, io) => {
+    const bind = (run, names = false) => (pane, io) => {
         const btn = pane.querySelector('[data-dgm-go]'), msg = pane.querySelector('[data-dgm-msg]'); if (!btn) return;
         btn.addEventListener('click', async () => { btn.disabled = true; if (msg) msg.textContent = i18n('Lecture de ta généalogie…');
-            try { if (pane._critReady) await pane._critReady; const D = critView(await loadBase(), pane); const s = io.spec(); const t = run(D, pane, s); io.apply(s); A().toast?.(t || i18n('Données prises dans ta base.')); if (msg?.isConnected) msg.textContent = ''; } catch (e) { if (msg) msg.textContent = '⚠️ ' + (e.message || e); } finally { btn.disabled = false; } });
+            try { if (pane._critReady) await pane._critReady; const D0 = critView(await loadBase(), pane), named = names ? await namedOf() : null, D = named ? {...D0, people: (D0.people || []).filter(named)} : D0, left = D0.people.length - D.people.length; const s = io.spec(); const t = run(D, pane, s) + (left ? ' ' + i18n('Personnes vivantes ou confidentielles : laissées de côté.') : ''); io.apply(s); A().toast?.(t || i18n('Données prises dans ta base.')); if (msg?.isConnected) msg.textContent = ''; } catch (e) { if (msg) msg.textContent = '⚠️ ' + (e.message || e); } finally { btn.disabled = false; } });
     };
     const topN = (pane, d = 12) => clamp(Math.round(n0(val(pane, 'top')) || d), 2, 60);
     const people = D => (D.people || []);
@@ -508,11 +514,11 @@
         uncertain: {html: () => appBox('⏳ Les dates approchées de ma base', 'Les naissances et décès écrits « vers », « avant », « après », « entre » (et les dates sûres, si tu veux).', `<label>${esc(i18n('Montrer'))}${sel('what', [['fuzzy', 'Seulement les dates approchées'], ['all', 'Toutes les dates']], 'fuzzy')}</label>`),
             bind: bind((D, pane, s) => { const fz = val(pane, 'what') !== 'all', n = topN(pane, 30), rows = [];
                 people(D).forEach(p => { const nm = [p.f, String(p.l || '').toUpperCase()].filter(Boolean).join(' '); [['bt', 'naissance'], ['dt', 'décès']].forEach(([k, w]) => { const t = p[k]; if (!t) return; const f = fuzzy(t); if (f && (!fz || f.kind !== 'sure')) rows.push({label: `${nm}, ${i18n(w)}`, date: t, end: '', note: ''}); }); });
-                if (!rows.length) throw new Error(i18n('Aucune date approchée dans ta base.')); s.rows = rows.slice(0, n); s.o = {...(s.o || {}), sort: 'date'}; return i18n('{n} dates prises dans ta base.', {n: String(s.rows.length)}); })},
+                if (!rows.length) throw new Error(i18n('Aucune date approchée dans ta base.')); s.rows = rows.slice(0, n); s.o = {...(s.o || {}), sort: 'date'}; return i18n('{n} dates prises dans ta base.', {n: String(s.rows.length)}); }, true)},
         lifespans: {html: () => appBox('📏 Des vies de ma base', 'Une barre par personne, de sa naissance à son décès.', `<label>${esc(i18n('Couleur selon'))}${dimSel('g', 'surname')}</label><label>${esc(i18n('Un seul nom de famille (facultatif)'))}<input data-dgm="sur" maxlength="60"></label>`),
             bind: bind((D, pane, s) => { const g = val(pane, 'g'), sur = val(pane, 'sur').trim().toUpperCase(), n = topN(pane, 40);
                 const list = people(D).filter(p => Number.isFinite(p.by) && (!sur || String(p.l || '').toUpperCase() === sur)).sort((a, b) => a.by - b.by).slice(0, n); if (!list.length) throw new Error(i18n('Aucune personne avec une année de naissance.'));
-                s.rows = list.map(p => ({name: [p.f, String(p.l || '').toUpperCase()].filter(Boolean).join(' '), from: p.by, to: Number.isFinite(p.dy) ? p.dy : '', group: g ? DIMS[g][1](D, p) : ''})); s.o = {...(s.o || {}), sort: 'birth'}; return i18n('{n} vies prises dans ta base.', {n: String(list.length)}); })},
+                s.rows = list.map(p => ({name: [p.f, String(p.l || '').toUpperCase()].filter(Boolean).join(' '), from: p.by, to: Number.isFinite(p.dy) ? p.dy : '', group: g ? DIMS[g][1](D, p) : ''})); s.o = {...(s.o || {}), sort: 'birth'}; return i18n('{n} vies prises dans ta base.', {n: String(list.length)}); }, true)},
         density: {html: () => appBox('〰️ Des âges de ma base', 'Une valeur par personne (âge au décès), une courbe par groupe.', `<label>${esc(i18n('Groupes'))}${dimSel('g', 'century')}</label>`),
             bind: bind((D, pane, s) => { const g = val(pane, 'g'), keep = new Set(topKeys(people(D).map(p => (g ? DIMS[g][1](D, p) : '·')), topN(pane, 4)).map(x => x[0]));
                 const rows = people(D).filter(p => Number.isFinite(p.by) && Number.isFinite(p.dy) && p.dy >= p.by).map(p => ({group: g ? DIMS[g][1](D, p) : i18n('Tous'), value: p.dy - p.by})).filter(r => !g || keep.has(r.group)); if (rows.length < 3) throw new Error(i18n('Pas assez de personnes avec les deux dates.'));
@@ -609,5 +615,5 @@
             sample: sampleTimetable},
     };
     for (const [k, kind] of Object.entries(KINDS)) { if (FROM[k]) kind.fromApp = FROM[k]; if (!R.KINDS[k]) R.KINDS[k] = kind; }
-    ext.diagramManquants = {KINDS: Object.keys(KINDS), fuzzy, kde, DIMS, loadBase, reset: () => { base = null; }};
+    ext.diagramManquants = {KINDS: Object.keys(KINDS), fuzzy, kde, DIMS, loadBase, namedOf, reset: () => { base = null; }};
 })();

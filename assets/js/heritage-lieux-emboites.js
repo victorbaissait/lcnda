@@ -41,9 +41,9 @@
                 <label class="lemb-year">${esc(T('en', {ctx: 'lemb'}))} <input type="text" inputmode="numeric" maxlength="4" size="5" data-lemb-year value="${esc(d.year ?? '')}" placeholder="${esc(T('aujourd’hui'))}"></label></nav>
             <div class="lemb-cols">
                 <section><h4>${esc(T('Fait partie de…'))}</h4>${d.parents.length ? `<ul class="lemb-ul">${d.parents.map(l => lineHtml(l, 'up')).join('')}</ul>` : `<p class="muted">${esc(T('Rattaché à rien pour l’instant.'))}</p>`}</section>
-                <section><h4>${esc(T('Contient…'))}</h4>${d.children.length ? `<ul class="lemb-ul">${d.children.map(l => lineHtml(l, 'down')).join('')}</ul>` : `<p class="muted">${esc(T('Aucun lieu dedans pour l’instant.'))}</p>`}</section>
+                <section><h4>${esc(T('Contient…'))}</h4>${d.children.length ? `<ul class="lemb-ul">${d.children.map(l => lineHtml(l, 'down')).join('')}</ul>` : `${window.LCNDA_APP.empty(T('Aucun lieu dedans pour l’instant.'))}`}</section>
             </div>
-            ${ro() ? '' : `<div class="lemb-actions"><button type="button" class="button small" data-lemb-suggest>🪄 ${esc(T('Proposer'))}</button>
+            ${ro() ? '' : `<div class="lemb-actions"><button type="button" class="button small" data-lemb-suggest>🪄 ${esc(T('Proposer', {ctx: 'diagramme'}))}</button>
                 <button type="button" class="button small secondary" data-lemb-add="up">＋ ${esc(T('Fait partie de…'))}</button>
                 <button type="button" class="button small secondary" data-lemb-add="down">＋ ${esc(T('Contient…'))}</button></div><div data-lemb-form hidden></div>`}
             <p class="muted lemb-help">${esc(T('Les lignes grisées ne valent pas à cette année. Exemple : une commune fusionnée est dans sa commune nouvelle depuis la date de la fusion.'))}</p></div>`;

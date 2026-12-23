@@ -40,7 +40,7 @@ function conv_gedcom_text(?array $file): string
 /** la version annoncée par le fichier (« 2 VERS 7.0 » sous « 1 GEDC ») */
 function conv_gedcom_version(string $text): string
 {
-    return preg_match('/^1 GEDC\s*$(?:\R[2-9][^\r\n]*)*?\R2 VERS ([0-9.]+)/mu', $text, $m) ? $m[1] : '';
+    return preg_match('/(*ANYCRLF)^[ \t]*1[ \t]+GEDC[ \t]*$(?:\R[ \t]*[2-9][^\r\n]*)*?\R[ \t]*2[ \t]+VERS[ \t]+([0-9.]+)/mu', $text, $m) ? $m[1] : '';
 }
 
 function conv_gedcom(PDO $pdo, ?array $file, string $target): never
@@ -52,8 +52,8 @@ function conv_gedcom(PDO $pdo, ?array $file, string $target): never
     $name = mb_substr(preg_replace('/[\x00-\x1f\x7f<>:"\/\\\\|?*]+/u', '', $name) ?? 'genealogie', 0, 80);
     if ($target === 'utf8') {
         $from = gedcom_detect_encoding($raw);
-        $out = preg_replace('/^1 CHAR [^\r\n]*/m', '1 CHAR UTF-8', $text, 1) ?? $text;
-        if (!preg_match('/^1 CHAR /m', $out) && conv_gedcom_version($out) !== '7' && !str_starts_with(conv_gedcom_version($out), '7')) { $out = preg_replace('/^(0 HEAD[^\r\n]*\R)/', "$1" . "1 CHAR UTF-8\n", $out, 1) ?? $out; }
+        $out = preg_replace('/(*ANYCRLF)^([ \t]*1[ \t]+CHAR[ \t]+)[^\r\n]*/m', '${1}UTF-8', $text, 1) ?? $text; // aussi en retrait, ou aux lignes finies par « \r »
+        if (!preg_match('/(*ANYCRLF)^[ \t]*1[ \t]+CHAR[ \t]/m', $out) && conv_gedcom_version($out) !== '7' && !str_starts_with(conv_gedcom_version($out), '7')) { $out = preg_replace('/^(0 HEAD[^\r\n]*\R)/', '${1}' . "1 CHAR UTF-8\n", $out, 1) ?? $out; }
         conv_send($out, $name . '-utf8.ged', 'text/plain; charset=utf-8', ['X-Conv-From' => rawurlencode($from)]);
     }
     // le vrai import, dans une base vide en mémoire

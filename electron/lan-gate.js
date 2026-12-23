@@ -55,13 +55,21 @@ const MAX_PENDING = 3;                 // demandes en attente en même temps (un
 const SEEN_MS = 2 * 60 * 1000;         // « connecté » = vu depuis moins de 2 min
 const STALE_DAYS = 30;
 const INVITE_ALPHABET = 'ACDEFGHJKMNPQRTUVWXY34679'; // sans 0/O, 1/I/L, 2/Z, 5/S, 8/B
-const KINDS = ['lecture', 'terrain'];  // 👁 lecture seule | 📱 téléphone de terrain (déposer seulement)
+const KINDS = ['lecture', 'terrain', 'sauvegarde'];  // 👁 lecture seule | 📱 téléphone de terrain (déposer seulement) | 🖥️ un autre ordinateur qui dépose sa sauvegarde chiffrée
+/** 🖥️ Les seules actions d'un ordinateur « sauvegarde » (/sauvegarde-recue.php?action=…, lib/inattendues3.php i3_rx_main), avec leur méthode. */
+// info : les copies gardées et la place · have : « lesquels as-tu déjà ? » · bundle : des petits fichiers chiffrés d'un coup ·
+// part : un morceau d'un gros fichier chiffré · copy : la copie (la liste des blocs) · get : une tranche d'un bloc, pour revenir à une copie
+const BACKUP_ACTIONS = { info: 'GET', have: 'POST', bundle: 'POST', part: 'POST', copy: 'POST', get: 'GET' };
+const BACKUP_MAX_BODY = 4 * 1024 * 1024 + 1024; // un envoi de 4 Mo au plus (PHP vérifie aussi)
+const BACKUP_BODY = { have: 256 * 1024, bundle: BACKUP_MAX_BODY, part: BACKUP_MAX_BODY, copy: 4 * 1024 * 1024 };
+const BACKUP_RATE = { n: 240, ms: 60000 };      // 240 demandes par minute au plus (les petites photos partent par paquets de 4 Mo)
 /** 📱 Les seules actions qu'un téléphone de terrain peut demander à PHP (/terrain.php?action=…), avec leur méthode. Liste blanche. */
 const TERRAIN_ACTIONS = { state: 'GET', list: 'GET', unlock: 'POST', lock: 'POST', deposit: 'POST', undo: 'POST' };
 const TERRAIN_FILES = ['terrain.js', 'terrain.css', 'i18n.js'];
 const TERRAIN_MAX_BODY = 101 * 1024 * 1024;   // une photo (100 Mo au plus, réglage) et ses champs ; PHP vérifie la taille réglée
 const TERRAIN_SMALL_BODY = 16 * 1024;         // les autres écritures (mot de passe, ↶ Annuler)
 const TERRAIN_RATE = { n: 60, ms: 10000 };    // 60 demandes en 10 s par téléphone, au plus (inondation : 429)
+const BODY_MS = 10000;                        // une demande d'accès (2 Ko au plus) arrive en entier en 10 s
 const PAIR_RATE = { n: 90, ms: 60000 };       // un appareil inconnu : 90 demandes d'accès ou questions « où en est ma demande ? » par minute et par adresse
 
 /** Réglages (Réglages → Données → 🖧 Plusieurs ordinateurs) : la première valeur est la conseillée, réglée au départ. */
@@ -131,7 +139,11 @@ function sameNetwork(peer, local) {
     if (ga && gb) return ga.slice(0, 4).every((x, i) => x === gb[i]);
     return false;
 }
-/** L'adresse privée à écouter : la première IPv4 privée d'une interface active (sinon une IPv6 fd00::/8). null s'il n'y en a pas. */
+/** Une carte réseau « inventée » par un logiciel (machine virtuelle, conteneur, VPN) : les appareils de la maison ne la joignent pas. */
+const isVirtualCard = (name, mac) => /^(docker|br-|veth|virbr|vmnet|vboxnet|utun|tun|tap|wg|ppp|zt|bridge)|vethernet|virtualbox|vmware|hyper-v|\bwsl\b|tailscale|zerotier|hamachi|\bvpn\b|wireguard/i.test(name)
+    || /^(0a:00:27|00:50:56|00:15:5d|02:42)/i.test(String(mac || ''));
+/** L'adresse privée à écouter : la première IPv4 privée d'une interface active (sinon une IPv6 fd00::/8) ; une carte de machine
+ *  virtuelle ou de VPN seulement s'il n'y a rien d'autre. null s'il n'y en a pas. */
 function pickLanAddress(ifaces) {
     const list = [];
     for (const [name, arr] of Object.entries(ifaces || {})) {
@@ -141,10 +153,11 @@ function pickLanAddress(ifaces) {
             if (!isPrivateAddress(ip)) continue;
             const family = net.isIPv4(ip) ? 4 : 6;
             const prefix = Number(String(a.cidr || '').split('/')[1]) || (family === 4 ? 24 : 64);
-            list.push({ ip, family, prefix, iface: name, linkLocal: family === 6 && ip.startsWith('fe80') });
+            list.push({ ip, family, prefix, iface: name, linkLocal: family === 6 && ip.startsWith('fe80'), virtual: isVirtualCard(name, a.mac) });
         }
     }
-    return list.find((a) => a.family === 4) || list.find((a) => !a.linkLocal) || null; // fe80:: seul : non (il faudrait un nom d'interface dans l'adresse)
+    const best = (l) => l.find((a) => a.family === 4) || l.find((a) => !a.linkLocal) || null;
+    return best(list.filter((a) => !a.virtual)) || best(list); // fe80:: seul : non (il faudrait un nom d'interface dans l'adresse)
 }
 
 /* ═════════ Petits outils ═════════ */
@@ -154,14 +167,18 @@ const safeEqual = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(
 function readJson(file, fallback) { try { const v = JSON.parse(fs.readFileSync(file, 'utf8')); return v && typeof v === 'object' ? v : fallback; } catch { return fallback; } }
 function writeJson(file, data) {
     fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
-    const tmp = file + '.' + process.pid + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify(data, null, 1), { mode: 0o600 });
-    fs.renameSync(tmp, file);
+    const tmp = file + '.' + process.pid + '.tmp', text = JSON.stringify(data, null, 1);
+    try { fs.writeFileSync(tmp, text, { mode: 0o600 }); fs.renameSync(tmp, file); }
+    catch (e) { // fichier tenu par l'antivirus, disque plein : écrit sur place (disque plein : seulement si la place déjà prise suffit)
+        try { fs.rmSync(tmp, { force: true }); } catch { /* tenu lui aussi */ }
+        if (e.code === 'ENOSPC' && Buffer.byteLength(text) > fs.statSync(file).size) throw e;
+        fs.writeFileSync(file, text, { mode: 0o600 });
+    }
     try { fs.chmodSync(file, 0o600); } catch { /* Windows */ }
 }
 /** Un nom d'appareil donné par l'appareil lui-même : il peut être faux (on compare le code), jamais de caractère de contrôle. */
 function cleanName(s) {
-    const v = String(s || '').normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g, ' ').replace(/\s+/g, ' ').trim();
+    const v = String(s || '').toWellFormed().normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g, ' ').replace(/\s+/g, ' ').trim();
     return [...v].slice(0, 40).join('');
 }
 function parseCookies(header) {
@@ -230,7 +247,7 @@ class LanGate extends EventEmitter {
         return out;
     }
     _saveState() { try { writeJson(this.settingsFile, this.state); } catch (e) { this.lastError = e.message; } }
-    _saveDevices() { try { writeJson(this.devicesFile, { devices: this.devices }); this._dirty = false; } catch (e) { this.lastError = e.message; } }
+    _saveDevices() { try { writeJson(this.devicesFile, { devices: this.devices }); this._dirty = false; } catch (e) { this.lastError = e.message; this._dirty = true; } } // pas écrit : réessayé (_tick, close), un appareil retiré ne revient pas
     _dropTemporary() {
         const before = this.devices.length;
         this.devices = this.devices.filter((d) => d.duration !== 'fermeture' && !(d.expires && d.expires < now()));
@@ -257,7 +274,7 @@ class LanGate extends EventEmitter {
                 const s = this.seen.get(d.id);
                 const last = Math.max(Number(d.lastSeen) || 0, s ? s.at : 0);
                 return { id: d.id, name: d.name, created: d.created, lastSeen: last, lastIp: (s && s.ip) || d.lastIp || '', connected: !!(this.isOn && s && t - s.at < SEEN_MS),
-                    duration: d.duration || 'toujours', expires: d.expires || 0, rights: d.kind === 'terrain' ? 'depot' : 'lecture', kind: d.kind === 'terrain' ? 'terrain' : 'lecture', stale: stale && last > 0 ? t - last > STALE_DAYS * 86400e3 : stale && t - (Number(d.created) || t) > STALE_DAYS * 86400e3 };
+                    duration: d.duration || 'toujours', expires: d.expires || 0, rights: d.kind === 'terrain' ? 'depot' : 'lecture', kind: KINDS.includes(d.kind) ? d.kind : 'lecture', stale: stale && last > 0 ? t - last > STALE_DAYS * 86400e3 : stale && t - (Number(d.created) || t) > STALE_DAYS * 86400e3 };
             }),
             connected: this.connectedCount(),
             pauseUntil: this.fails.pauseUntil > t ? this.fails.pauseUntil : 0, pauseReason: this.fails.pauseUntil > t ? this.fails.reason : '',
@@ -275,11 +292,16 @@ class LanGate extends EventEmitter {
 
     /* ─── ouvrir, fermer ─── */
 
-    /** @param {{passwordOk?: boolean}} [o] passwordOk : la généalogie ouverte a un mot de passe (vérifié par main.js auprès de PHP) */
+    /** @param {{passwordOk?: boolean|Promise<boolean>}} [o] passwordOk : la généalogie ouverte a un mot de passe (vérifié par main.js auprès de PHP) */
     async open(o = {}) {
         if (this.isOn) return { ok: true, url: this.url };
+        if (!this._opening) this._opening = this._open(o).finally(() => { this._opening = null; }); // une seule à la fois : un double clic attend la même
+        return this._opening;
+    }
+    async _open(o) {
         this.lastError = ''; this.closedReason = '';
-        if (this.state.settings.password === 'obligatoire' && o.passwordOk === false) return { ok: false, error: 'nopw' };
+        const passwordOk = await o.passwordOk;
+        if (this.state.settings.password === 'obligatoire' && passwordOk === false) return { ok: false, error: 'nopw' };
         let address, bind;
         if (this.test) { address = { ip: normalizeIp(this.test.address.ip), prefix: this.test.address.prefix || 24, family: net.isIPv4(normalizeIp(this.test.address.ip)) ? 4 : 6 }; bind = this.test.bind || '127.0.0.1'; }
         else { address = pickLanAddress(this.interfaces()); bind = address && address.ip; }
@@ -313,6 +335,7 @@ class LanGate extends EventEmitter {
 
     /** @param {string} reason 'main' (⏻ Tout couper) | 'quit' | 'veille' | 'reseau' | … ; keepWasOpen : la fermeture n'est pas un choix (veille, fermeture) */
     async close(reason = 'main', { keepWasOpen = false } = {}) {
+        if (this._opening) await this._opening.catch(() => {}); // coupée pendant qu'elle s'ouvre : elle ne reste pas ouverte
         clearInterval(this._timer); this._timer = null;
         const server = this.httpd;
         this.httpd = null;
@@ -393,7 +416,7 @@ class LanGate extends EventEmitter {
         const token = crypto.randomBytes(32).toString('base64url');
         const dur = this.state.settings.duration;
         const dev = { id: crypto.randomBytes(8).toString('hex'), name: r.name, hash: sha256(token), created: now(), lastSeen: 0, lastIp: r.ip, duration: dur,
-            expires: dur === '30j' ? now() + 30 * 86400e3 : 0, kind: kind || (r.wants === 'terrain' ? 'terrain' : 'lecture') };
+            expires: dur === '30j' ? now() + 30 * 86400e3 : 0, kind: kind || (KINDS.includes(r.wants) ? r.wants : 'lecture') };
         this.devices.push(dev); this._saveDevices();
         this.answered.set(r.id, { state: 'accepte', token, at: now(), poll: r.poll, deviceId: dev.id });
         this.fails.refused = 0;
@@ -480,7 +503,7 @@ class LanGate extends EventEmitter {
         // une écriture vient de cette même adresse (une page d'un autre site ne peut pas écrire ici)
         const origin = req.headers.origin;
         if (!['GET', 'HEAD'].includes(method) && origin !== undefined && origin !== this.url) { this._send(res, 403, { error: 'origin' }); return; }
-        if (u.pathname.startsWith('/__lan/')) { this._pairing(req, res, u, method, peer); return; }
+        if (u.pathname.startsWith('/__lan/')) { this._pairing(req, res, u, method, peer).catch(() => { if (res.headersSent) res.destroy(); else this._send(res, 400, { error: 'body' }); }); return; }
         const dev = this._deviceFor(req);
         if (!dev) {
             if (method === 'GET' && (u.pathname === '/' || u.pathname === '/index.php')) { this._pairingPage(req, res); return; }
@@ -493,6 +516,8 @@ class LanGate extends EventEmitter {
             return;
         }
         if (dev.kind === 'terrain') { this._terrain(req, res, dev, peer, u, method); return; }
+        if (dev.kind === 'sauvegarde') { this._backup(req, res, dev, peer, u, method); return; }
+        if (method === 'GET' && u.pathname === '/terrain') { this._send(res, 302, '', 'text/plain; charset=utf-8', { Location: '/' }); return; } // 📱 venu par le QR code, accepté en « 👁 lecture seule » : l'app
         this._forward(req, res, dev, peer, u);
     }
 
@@ -546,6 +571,49 @@ class LanGate extends EventEmitter {
         }
         this._forward(req, res, dev, peer, u, `/terrain.php?${q.toString()}`, (status) => { if (action === 'deposit' && status === 200) this.emit('terrain-deposit', { id: dev.id, name: dev.name }); }, inspect);
     }
+    /**
+     * 🖥️ Un autre ordinateur qui dépose sa sauvegarde (déjà chiffrée chez lui) : /sauvegarde-recue.php et ses six actions, rien d'autre.
+     * Jamais une page web (aucune origine acceptée : ce n'est pas un navigateur), un corps borné, un débit limité.
+     */
+    _backup(req, res, dev, peer, u, method) {
+        const t = now();
+        const hits = (this.rate.get(dev.id) || []).filter((x) => t - x < BACKUP_RATE.ms);
+        hits.push(t); this.rate.set(dev.id, hits);
+        const refuse = (status = 403, error = 'sauvegarde') => { req.resume(); this._send(res, status, { error, lan_sauvegarde: true }); };
+        if (hits.length > BACKUP_RATE.n) { req.resume(); this._send(res, 429, { error: 'flood', lan_sauvegarde: true }, undefined, { 'Retry-After': '60' }); return; }
+        if (req.headers.origin !== undefined || req.headers.referer !== undefined) { refuse(403, 'origin'); return; }
+        if (u.pathname !== '/sauvegarde-recue.php') { refuse(); return; }
+        const action = String(u.searchParams.get('action') || '');
+        if (!Object.prototype.hasOwnProperty.call(BACKUP_ACTIONS, action)) { refuse(); return; }
+        if (BACKUP_ACTIONS[action] !== method) { refuse(405, 'method'); return; }
+        if (method === 'POST') {
+            if (req.headers['transfer-encoding'] !== undefined) { refuse(411, 'length'); return; }
+            const len = Number(req.headers['content-length']);
+            if (req.headers['content-length'] === undefined || !Number.isFinite(len) || len < 0) { refuse(411, 'length'); return; }
+            if (len > (BACKUP_BODY[action] || 0)) { this._send(res, 413, { error: 'size', lan_sauvegarde: true }, undefined, { Connection: 'close' }); req.socket.destroySoon?.(); return; }
+        }
+        // la demande transmise est refaite ici : l'action et ses paramètres, chacun vérifié et borné (rien d'autre ne passe)
+        const q = new URLSearchParams({ action });
+        const p = (k) => String(u.searchParams.get(k) ?? '');
+        const int = (k, max) => { const v = p(k); if (!/^\d{1,15}$/.test(v)) return null; const n = Number(v); return n <= max ? n : null; };
+        const hex = (k) => (/^[a-f0-9]{64}$/.test(p(k)) ? p(k) : null);
+        if (action === 'copy') {
+            if (!/^lcnda-\d{8}-\d{6}-[a-f0-9]{4}$/.test(p('name'))) { refuse(422, 'name'); return; }
+            q.set('name', p('name')); q.set('keep', String(Math.max(1, Math.min(30, int('keep', 30) || 5))));
+        }
+        if (action === 'part' || action === 'get') {
+            const id = hex('id'), offset = int('offset', 2 ** 37);
+            if (!id || offset === null) { refuse(422, 'param'); return; }
+            q.set('id', id); q.set('offset', String(offset));
+        }
+        if (action === 'part') {
+            const total = int('total', 2 ** 37), sha = hex('sha');
+            if (!total || !sha) { refuse(422, 'param'); return; }
+            q.set('total', String(total)); q.set('sha', sha); if (p('reset') === '1') q.set('reset', '1');
+        }
+        this._seen(dev, peer);
+        this._forward(req, res, dev, peer, u, `/sauvegarde-recue.php?${q.toString()}`, (status) => { if (action === 'copy' && status === 200) this.emit('backup-received', { id: dev.id, name: dev.name }); });
+    }
     _seen(dev, peer) {
         const t = now(), prev = this.seen.get(dev.id);
         this.seen.set(dev.id, { at: t, ip: peer });
@@ -567,7 +635,7 @@ class LanGate extends EventEmitter {
         const headers = {};
         for (const [k, v] of Object.entries(req.headers)) {
             const key = k.toLowerCase();
-            if (key.startsWith('x-carnet') || ['host', 'origin', 'referer', 'cookie', 'connection', 'proxy-connection', 'keep-alive', 'upgrade', 'forwarded', 'x-forwarded-for', 'x-forwarded-host', 'x-real-ip', 'authorization'].includes(key)) continue;
+            if (key.startsWith('x-carnet') || /[^a-z0-9-]/.test(key) || ['host', 'origin', 'referer', 'cookie', 'connection', 'proxy-connection', 'keep-alive', 'upgrade', 'forwarded', 'x-forwarded-for', 'x-forwarded-host', 'x-real-ip', 'authorization'].includes(key)) continue;
             headers[key] = v;
         }
         const local = `127.0.0.1:${target.port}`;
@@ -582,7 +650,7 @@ class LanGate extends EventEmitter {
         headers['x-carnet-device-name'] = encodeURIComponent(dev.name);
         headers['x-carnet-device-ip'] = peer;
         if (this.state.settings.password === 'obligatoire') headers['x-carnet-device-pw'] = '1';
-        headers['x-carnet-device-kind'] = dev.kind === 'terrain' ? 'terrain' : 'lecture'; // signé comme le reste (x-carnet-gate)
+        headers['x-carnet-device-kind'] = KINDS.includes(dev.kind) ? dev.kind : 'lecture'; // signé comme le reste (x-carnet-gate)
         const upstream = http.request({ host: '127.0.0.1', port: target.port, method: req.method, path: pathOverride || (u.pathname + u.search), headers, agent: false }, (up) => {
             const out = {};
             for (const [k, v] of Object.entries(up.headers)) {
@@ -611,9 +679,11 @@ class LanGate extends EventEmitter {
     _readBody(req, max = 2048) {
         return new Promise((resolve) => {
             let n = 0; const chunks = [];
-            req.on('data', (c) => { n += c.length; if (n > max) { req.destroy(); resolve(null); } else chunks.push(c); });
-            req.on('end', () => { try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch { resolve(null); } });
-            req.on('error', () => resolve(null));
+            const done = (v) => { clearTimeout(late); resolve(v); };
+            const late = setTimeout(() => { req.destroy(); done(null); }, BODY_MS); // un envoi jamais fini ne garde pas une des places de la porte
+            req.on('data', (c) => { n += c.length; if (n > max) { req.destroy(); done(null); } else chunks.push(c); });
+            req.on('end', () => { try { done(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch { done(null); } });
+            req.on('error', () => done(null));
         });
     }
 
@@ -649,7 +719,7 @@ class LanGate extends EventEmitter {
             if (this.requests.size >= MAX_PENDING) { this._send(res, 429, { error: 'busy' }); return; }
             if (this.state.settings.invite === 'demande') { this.invite.used = true; this.fails.invite = 0; }
             const r = { id: crypto.randomBytes(12).toString('hex'), poll: crypto.randomBytes(24).toString('base64url'), name: cleanName(body.name) || 'Appareil', ip: peer, code: sixDigits(), at: t,
-                wants: body.kind === 'terrain' ? 'terrain' : 'lecture' }; // seulement une proposition : la sorte se choisit sur l'ordinateur
+                wants: KINDS.includes(body.kind) ? body.kind : 'lecture' }; // seulement une proposition : la sorte se choisit sur l'ordinateur
             this.requests.set(r.id, r);
             this.emit('request', { id: r.id, name: r.name, ip: r.ip, code: r.code, at: r.at, wants: r.wants });
             this.emit('change');
@@ -727,4 +797,4 @@ class LanGate extends EventEmitter {
     }
 }
 
-module.exports = { LanGate, TERRAIN_ACTIONS, TERRAIN_RATE, TERRAIN_MAX_BODY, SETTINGS, defaultSettings, isPrivateAddress, sameNetwork, pickLanAddress, normalizeIp, cleanName, COOKIE, REQUEST_MS, INVITE_MS, PAUSE_MS, MAX_FAILS };
+module.exports = { LanGate, TERRAIN_ACTIONS, BACKUP_ACTIONS, KINDS, TERRAIN_RATE, TERRAIN_MAX_BODY, SETTINGS, defaultSettings, isPrivateAddress, sameNetwork, pickLanAddress, normalizeIp, cleanName, COOKIE, REQUEST_MS, INVITE_MS, PAUSE_MS, MAX_FAILS };

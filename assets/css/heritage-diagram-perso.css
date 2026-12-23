@@ -236,3 +236,7 @@ button.h-bl-it{cursor:pointer}button.h-bl-it:hover,button.h-bl-it:focus-visible{
 .h-dgp.is-dgr-edit:not(.is-dgl-live)>.h-dgl-sep,.h-dgp.is-search>.h-dgl-sep{display:none}
 @media (prefers-reduced-motion:reduce){.h-dgp[data-dgl]>details,.h-dgp[data-dgl]>details>summary{transition:none}}
 @media (max-width:420px){.h-dgl-opt{padding:8px}.h-dgl-row .button{flex:1 1 auto}}
+/* 🔤 Chercher une projection par son nom, même ancien (heritage-diagram-projections.js) ; 🌐 les boutons des fuseaux */
+.h-dgp-row.h-prj-find{grid-template-columns:1fr}.h-prj-find input{width:100%;min-width:0}
+.h-prj-foundlist{list-style:none;margin:4px 0 8px;padding:0;display:grid;gap:2px;min-width:0}.h-prj-foundlist li{overflow-wrap:anywhere}.h-prj-foundlist .link-button{min-height:28px;text-align:left}
+.h-prj-btns{display:flex;flex-wrap:wrap;gap:6px;min-width:0}.h-prj-btns .button{margin:0;white-space:normal;text-align:left}

@@ -190,7 +190,7 @@
                 const t = e.target.closest?.('[data-el-on]'); if (!t || !ws.querySelector('.el-set')) return;
                 save({...settings(), on: !!t.checked}); register(); cache.clear();
                 const on = !!t.checked;
-                A().undoToast?.(on ? i18n('🗳 Élections d’autrefois allumées : le bloc apparaît sur les fiches.') : i18n('🗳 Élections d’autrefois éteintes.'), {undo: () => { save({...settings(), on: !on}); register(); draw(); }});
+                A().undoToast?.(on ? i18n('🗳 Élections d’autrefois allumées : le bloc apparaît sur les fiches.') : i18n('🗳 Élections d’autrefois éteintes.'), {undo: () => { save({...settings(), on: !on}); register(); redraw(); }});
             });
             ws.addEventListener('click', async e => {
                 if (!ws.querySelector('.el-set')) return;

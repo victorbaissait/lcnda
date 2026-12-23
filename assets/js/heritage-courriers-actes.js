@@ -50,7 +50,7 @@
         const dlg = ext.openDialog({eyebrow: 'COURRIER TOUT PRÊT', title: '📮 Demander l’acte', wide: true, submitLabel: '📮 Ranger dans les courriers suivis',
             body: `<div class="cl-grid"><div class="cl-side">
                 <span class="pk-lab">Personne</span>${P().pickerField({name: 'person_id', kind: 'person', animals: false, value: b ? {id: b.context.person.id, title: b.context.person.name, kind: 'person'} : null})}
-                <div class="form-grid"><label>Acte<select name="act">${opt(ACTS, st.act)}</select></label><label>Ce que tu demandes<select name="what">${opt(WHATS, st.what)}</select></label></div>
+                <div class="form-grid"><label>${i18n('Acte')}<select name="act">${opt(ACTS, st.act)}</select></label><label>Ce que tu demandes<select name="what">${opt(WHATS, st.what)}</select></label></div>
                 <label>Ton lien avec la personne<select name="relation">${opt(RELS, st.relation || 'descendant')}</select></label>
                 <div data-cl-legal></div>
                 ${ext.connexions && ext.connexions.enabled?.() !== false ? `<label data-cl-piste hidden>🕵️ Piste qui attend cet acte<select name="cx_piste"><option value="">— aucune —</option></select></label>` : ''}

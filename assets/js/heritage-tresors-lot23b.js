@@ -34,7 +34,7 @@
         tr.families.forEach(f => { const a = tr.byId.get(f.a), b = tr.byId.get(f.b); if (f.md && ok(a) && ok(b)) out.push({d: f.md, kind: 'm', id: 'm' + f.id, text: i18n('Mariage de {a} et {b} ({year})', {a: T.name(a), b: T.name(b), year: f.md.slice(0, 4)})}); });
         return out.map(e => ({...e, m: Number(e.d.slice(5, 7)), day: Number(e.d.slice(8, 10))})).filter(e => e.m && e.day).sort((a, b) => a.m - b.m || a.day - b.day);
     };
-    X.ics = (days, name) => { const e = s => String(s).replace(/[\\;,]/g, c => '\\' + c), st = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    X.ics = (days, name) => { const e = s => String(s).replace(/[\\;,]/g, c => '\\' + c).replace(/\r\n|\r|\n/g, '\\n').replace(/[\u0000-\u001f\u007f]/g, ''), st = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
         return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LCNDA//Tresors//FR', `X-WR-CALNAME:${e(name)}`, ...days.flatMap(d => ['BEGIN:VEVENT', `UID:l23-${d.id}@lcnda`, `DTSTAMP:${st}`, `DTSTART;VALUE=DATE:${d.d.replace(/-/g, '')}`, 'RRULE:FREQ=YEARLY', `SUMMARY:${e(({b: '🎂 ', m: '💍 ', d: '🕯 '}[d.kind]) + d.text)}`, 'TRANSP:TRANSPARENT', 'END:VEVENT']), 'END:VCALENDAR'].join('\r\n') + '\r\n'; };
     X.enhance('calendrier-perpetuel', {id: 'souvenirs', icon: '🕯', title: 'Les jours de souvenir des disparus', note: 'Le calendrier perpétuel existait déjà. En plus : les naissances, mariages et décès des seuls disparus, mois par mois, à mettre dans l’agenda (fichier .ics qui revient chaque année).', render: async (box, T) => {
         const tr = await T.tree(), all = X.memDays(T, tr), ic = {b: '🎂', m: '💍', d: '🕯'};

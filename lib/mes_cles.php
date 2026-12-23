@@ -53,6 +53,7 @@ const MESCLES_SERVICES = [
     'escriptorium' => ['name' => 'eScriptorium', 'how' => 'header', 'header' => 'Authorization', 'prefix' => 'Token ', 'hosts' => [], 're' => '/^[A-Za-z0-9]{10,200}$/'],
     'libretranslate' => ['name' => 'LibreTranslate', 'how' => 'body', 'param' => 'api_key', 'hosts' => ['libretranslate.com'], 're' => '/^[A-Za-z0-9-]{8,200}$/'],
     'zotero' => ['name' => 'Zotero', 'how' => 'header', 'header' => 'Zotero-API-Key', 'prefix' => '', 'hosts' => ['api.zotero.org'], 're' => '/^[A-Za-z0-9]{10,80}$/'],
+    'zotero_write' => ['name' => 'Zotero (écriture)', 'how' => 'header', 'header' => 'Zotero-API-Key', 'prefix' => '', 'hosts' => ['api.zotero.org'], 're' => '/^[A-Za-z0-9]{10,80}$/'], // 📤 Atelier de recherche : « Renvoyer vers Zotero » (lib/atelier_plus.php), une clé à part qui permet d’écrire
     'webdav' => ['name' => 'WebDAV', 'how' => 'basic', 'hosts' => [], 're' => '/^[\x20-\x7e]{1,300}$/'],
     's3' => ['name' => 'S3', 'how' => 'sigv4', 'hosts' => [], 're' => '/^[\x21-\x7e]{8,200}$/'],
     'ntfy' => ['name' => 'ntfy', 'how' => 'header', 'header' => 'Authorization', 'prefix' => 'Bearer ', 'hosts' => ['ntfy.sh'], 're' => '/^[A-Za-z0-9_-]{8,200}$/'],
@@ -74,6 +75,9 @@ const MESCLES_SERVICES = [
     'smithsonian' => ['name' => 'Smithsonian Open Access', 'how' => 'query', 'param' => 'api_key', 'hosts' => ['api.si.edu'], 're' => '/^[A-Za-z0-9]{20,64}$/'],
     'openverse' => ['name' => 'Openverse', 'how' => 'oauth', 'hosts' => ['api.openverse.org'], 're' => '/^[A-Za-z0-9_-]{4,200}:[\x21-\x7e]{4,300}$/'], // « client_id:client_secret » (facultatif)
     'bhl' => ['name' => 'Biodiversity Heritage Library', 'how' => 'query', 'param' => 'apikey', 'hosts' => ['www.biodiversitylibrary.org'], 're' => '/^[A-Za-z0-9-]{8,80}$/'],
+    // 📤 Mon site web → Publier (lib/website_publish.php) : le mot de passe WebDAV et la clé privée SFTP (jamais dans site-publish.json)
+    'site-webdav' => ['name' => 'Site web : WebDAV', 'how' => 'basic', 'hosts' => [], 're' => '/^[\x20-\x7e]{1,300}$/'],
+    'site-sftp' => ['name' => 'Site web : clé SFTP', 'how' => 'local', 'hosts' => [], 're' => '/^-----BEGIN (OPENSSH|RSA|EC|DSA)? ?PRIVATE KEY-----\n[A-Za-z0-9+\/=\n:, -]{40,8000}\n-----END (OPENSSH|RSA|EC|DSA)? ?PRIVATE KEY-----$/'],
     'fond' => ['name' => 'Fond de carte', 'how' => 'template', 'hosts' => [], 're' => '/^[\x21-\x7e]{4,400}$/', 'many' => true],
 ];
 
@@ -104,14 +108,23 @@ function mes_cles_master(string $kind, bool $create = false): ?string
     $f = mes_cles_keyfile();
     if (is_file($f)) {
         $b = base64_decode(trim((string) @file_get_contents($f)), true);
-        return is_string($b) && strlen($b) === SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES ? $b : null;
+        if (is_string($b) && strlen($b) === SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_KEYBYTES) { return $b; }
     }
     if (!$create) { return null; }
     if (!is_dir(dirname($f))) { @mkdir(dirname($f), 0700, true); }
-    $k = sodium_crypto_aead_xchacha20poly1305_ietf_keygen();
     $old = umask(0077);
+    // deux enregistrements en même temps (deux fenêtres) : une seule clé, sinon ce que l'autre vient de chiffrer avec la sienne serait illisible pour toujours
+    $lock = @fopen($f . '.lock', 'c');
+    if ($lock) { flock($lock, LOCK_EX); clearstatcache(true, $f); }
+    if (is_file($f) && ($k = mes_cles_master($kind)) !== null) { umask($old); if ($lock) { fclose($lock); } return $k; }
+    if (is_file($f)) { // vide ou abîmée (coupure de courant) : ce qu'elle protégeait ne se lit plus ; gardée à côté, sinon plus rien ne s'enregistrerait
+        $raw = @file_get_contents($f);
+        if ($raw === false || !@rename($f, $f . '.abimee-' . date('Ymd-His'))) { umask($old); if ($lock) { fclose($lock); } throw new RuntimeException(i18n_t($raw === false ? 'Lecture impossible.' : 'Écriture impossible dans le dossier des données.')); }
+    }
+    $k = sodium_crypto_aead_xchacha20poly1305_ietf_keygen();
     $ok = @file_put_contents($f . '.tmp', base64_encode($k)) !== false && @rename($f . '.tmp', $f);
     umask($old);
+    if ($lock) { fclose($lock); }
     if (!$ok) { throw new RuntimeException(i18n_t('Écriture impossible dans le dossier des données.')); }
     @chmod($f, 0600);
     return $k;
@@ -139,6 +152,36 @@ function mes_cles_open(string $id, string $sealed): ?string
     sodium_memzero($master);
     return is_string($p) ? $p : null;
 }
+
+/**
+ * 🔒 Les éléments chiffrés avec la clé de l'ordinateur (carnets confidentiels et coins secrets : lib/carnets_vie.php ; « Préparer l'après » et valeurs des
+ * objets : lib/grandes_idees_a.php). Une sauvegarde les contient, mais jamais leur clé : ailleurs, ils ne se relisent pas, et l'app le dit.
+ * → ['sealed' => combien il y en a, 'unreadable' => combien ne se lisent pas sur cet ordinateur]
+ */
+function mes_cles_sealed_counts(PDO $pdo): array
+{
+    $out = ['sealed' => 0, 'unreadable' => 0];
+    foreach ([
+        'cv_items' => ["SELECT 'carnets-vie:' || carnet AS ad, sealed AS s FROM cv_items WHERE deleted=0 AND sealed<>''", "SELECT 'carnets-vie:spot:' || carnet AS ad, spot AS s FROM cv_items WHERE deleted=0 AND spot<>''"],
+        // les pièces jointes : comptées une par une, lues d'après leur page (même clé ; ouvrir chaque photo serait long)
+        'cv_files' => ["SELECT 'carnets-vie:' || f.carnet AS ad, i.sealed AS s FROM cv_files f JOIN cv_items i ON i.id=f.item_id WHERE f.deleted=0 AND i.deleted=0 AND i.sealed<>''"],
+        'gia_items' => ["SELECT 'gia:' || kind AS ad, sealed AS s FROM gia_items WHERE deleted=0 AND sealed<>''"],
+        'gia_pages' => ["SELECT 'gia:page:' || kind AS ad, sealed AS s FROM gia_pages WHERE sealed<>'' AND kind NOT LIKE 'garde:%'"],
+        'gia_values' => ["SELECT 'gia:value' AS ad, sealed AS s FROM gia_values WHERE sealed<>''"],
+    ] as $table => $queries) {
+        if (!db_table_exists($pdo, $table)) { continue; }
+        foreach ($queries as $sql) {
+            $st = $pdo->query($sql);
+            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $out['sealed']++;
+                if (mes_cles_open((string) $r['ad'], (string) $r['s']) === null) { $out['unreadable']++; }
+            }
+            $st->closeCursor();
+        }
+    }
+    return $out;
+}
+
 function mes_cles_hint(string $k): string { return '•••• ' . (strlen($k) > 8 ? substr($k, -4) : ''); }
 
 /* ═════════ lire une clé (pour les autres fichiers PHP) ═════════ */
@@ -199,14 +242,15 @@ function mes_cles_ip_public(string $ip): bool
     return (bool) filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)
         && !preg_match('/^(0\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|169\.254\.|fe80:|fc|fd|::ffff:)/i', $ip);
 }
-/** les adresses IP d'un hôte, toutes publiques, sinon [] */
-function mes_cles_resolve(string $host): array
+/** les adresses IP d'un hôte, toutes publiques, sinon [] ($known : le nom a-t-il été trouvé ? non = pas de connexion, ou nom qui n'existe pas) */
+function mes_cles_resolve(string $host, ?bool &$known = null): array
 {
+    $known = true;
     if (getenv('GENEALOGY_TEST') === '1' && getenv('LCNDA_MESCLES_TEST_LOOPBACK') === '1' && preg_match('/\.test$/', $host)) { return ['127.0.0.1']; } // essais : *.test → le faux site local
     $ips = [];
     foreach (@dns_get_record($host, DNS_A | DNS_AAAA) ?: [] as $r) { if (!empty($r['ip'])) { $ips[] = $r['ip']; } if (!empty($r['ipv6'])) { $ips[] = $r['ipv6']; } }
     if (!$ips) { $ips = @gethostbynamel($host) ?: []; }
-    if (!$ips) { return []; }
+    $known = $ips !== [];
     foreach ($ips as $ip) { if (!mes_cles_ip_public($ip)) { return []; } }
     return $ips;
 }
@@ -225,8 +269,8 @@ function mes_cles_http(string $url, array $allowHosts, array $headers = [], arra
     if (!in_array($host, array_map('strtolower', $allowHosts), true)) { throw new RuntimeException(i18n_t('Adresse refusée : ce n’est pas le site enregistré.')); }
     if (filter_var($host, FILTER_VALIDATE_IP) || !str_contains($host, '.')) { throw new RuntimeException(i18n_t('Adresse refusée.')); }
     $port = (int) ($p['port'] ?? ($scheme === 'https' ? 443 : 80));
-    $ips = mes_cles_resolve($host);
-    if (!$ips) { throw new RuntimeException(i18n_t('Adresse refusée : ce site n’est pas sur Internet public.')); }
+    $ips = mes_cles_resolve($host, $known);
+    if (!$ips) { throw new RuntimeException($known ? i18n_t('Adresse refusée : ce site n’est pas sur Internet public.') : i18n_t('Serveur introuvable : vérifie l’adresse (ou la connexion à Internet).')); }
     $max = (int) ($o['max'] ?? MESCLES_TILE_MAX); $body = ''; $over = false; $got = 0;
     $fh = isset($o['to']) ? @fopen((string) $o['to'], 'wb') : null; // un gros fichier (horaires) : écrit au fil de l'eau
     if (isset($o['to']) && !$fh) { throw new RuntimeException(i18n_t('Écriture impossible dans le dossier des données.')); }
@@ -238,12 +282,12 @@ function mes_cles_http(string $url, array $allowHosts, array $headers = [], arra
         CURLOPT_HTTPHEADER => array_merge(['User-Agent: LCNDA-genealogie/1.0 (logiciel de genealogie installe chez soi)'], $headers),
         CURLOPT_RETURNTRANSFER => false, CURLOPT_HEADER => false, CURLOPT_SSL_VERIFYPEER => true,
         CURLOPT_WRITEFUNCTION => static function ($c, $chunk) use (&$body, &$over, &$got, $max, $fh) { $got += strlen($chunk); if ($got > $max) { $over = true; return 0; } if ($fh) { return (int) fwrite($fh, $chunk); } $body .= $chunk; return strlen($chunk); },
-    ]);
+    ] + lcnda_curl_tls());
     if (defined('CURLOPT_PROXY')) { curl_setopt($ch, CURLOPT_PROXY, ''); } // jamais par un relais du système : l'IP vérifiée est celle qu'on joint
     $ok = curl_exec($ch);
     $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE); $type = (string) curl_getinfo($ch, CURLINFO_CONTENT_TYPE); $err = curl_error($ch);
     curl_close($ch);
-    if ($fh) { fclose($fh); }
+    if ($fh) { fclose($fh); if ($over || $ok === false) { @unlink((string) $o['to']); } } // un gros fichier à moitié reçu ne reste pas sur le disque
     if ($over) { throw new RuntimeException(i18n_t('Réponse trop grosse.')); }
     if ($ok === false) { throw new RuntimeException($clean(i18n_t('Le site ne répond pas : {e}', ['e' => $err]))); }
     return ['code' => $code, 'body' => $body, 'type' => $type];
@@ -343,6 +387,8 @@ function mes_cles_write(PDO $pdo, array $d): array
     $op = (string) ($d['op'] ?? '');
     mes_cles_ensure($pdo);
     mes_cles_purge_settings($pdo);
+    // une clé oubliée : sa ligne chiffrée reste une heure (↶ Annuler), puis elle est effacée pour de bon
+    $pdo->exec("DELETE FROM mes_cles WHERE deleted_at IS NOT NULL AND deleted_at < datetime('now', '-1 hour')");
     switch ($op) {
         case 'save': return mes_cles_save($pdo, $d);
         case 'forget':
@@ -350,8 +396,6 @@ function mes_cles_write(PDO $pdo, array $d): array
             $st = $pdo->prepare('UPDATE mes_cles SET deleted_at=CURRENT_TIMESTAMP WHERE id=? AND deleted_at IS NULL');
             $st->execute([$id]);
             if ($st->rowCount() < 1) { throw new LcndaBadInput(i18n_t('Clé introuvable.')); }
-            // la ligne chiffrée reste une heure (↶ Annuler), puis elle est effacée pour de bon
-            $pdo->exec("DELETE FROM mes_cles WHERE deleted_at IS NOT NULL AND deleted_at < datetime('now', '-1 hour')");
             if (str_starts_with($id, 'f_')) { mes_cles_cache_forget($id); }
             return ['ok' => true, 'id' => $id];
         case 'restore':
@@ -360,7 +404,7 @@ function mes_cles_write(PDO $pdo, array $d): array
             $st->execute([$id]);
             return ['ok' => true, 'restored' => $st->rowCount() > 0];
         case 'migrate': return mes_cles_migrate($pdo, $d);
-        case 'try': return mes_cles_try($d);
+        case 'try': return mes_cles_try($d, $pdo);
         default: throw new LcndaBadInput(i18n_t('Demande inconnue.'));
     }
 }
@@ -397,8 +441,8 @@ function mes_cles_save(PDO $pdo, array $d): array
         if (empty($s['free_header'])) { $hdr = ''; }
         $label = $s['name'];
     }
-    $st = $pdo->prepare('SELECT secret, hint, deleted_at FROM mes_cles WHERE id=?'); $st->execute([$id]); $old = $st->fetch(PDO::FETCH_ASSOC); $st->closeCursor();
-    if ($key === '' && (!$old || $old['deleted_at'] !== null)) { throw new LcndaBadInput(i18n_t('Tape la clé.')); }
+    $st = $pdo->prepare('SELECT secret, hint, host, deleted_at FROM mes_cles WHERE id=?'); $st->execute([$id]); $old = $st->fetch(PDO::FETCH_ASSOC); $st->closeCursor();
+    if ($key === '' && (!$old || $old['deleted_at'] !== null || ($service === 'fond' && (string) $old['host'] !== $host))) { throw new LcndaBadInput(i18n_t('Tape la clé.')); }
     $secret = $key !== '' ? mes_cles_seal($id, $key) : (string) $old['secret'];
     $hint = $key !== '' ? mes_cles_hint($key) : (string) $old['hint'];
     $pdo->prepare('INSERT INTO mes_cles(id, service, label, url_tpl, host, attribution, header_name, secret, hint, rights, updated_at, deleted_at) VALUES(?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP,NULL)
@@ -440,13 +484,17 @@ function mes_cles_purge_settings(PDO $pdo): void
 }
 
 /** 👁 Essayer : une tuile du fond (adresse et clé tapées, rien n'est gardé) → {ok, image: data:…} */
-function mes_cles_try(array $d): array
+function mes_cles_try(array $d, ?PDO $pdo = null): array
 {
     $tpl = trim((string) ($d['url_tpl'] ?? '')); $key = trim((string) ($d['key'] ?? '')); $hdr = trim((string) ($d['header_name'] ?? ''));
     $why = mes_cles_check_tpl($tpl, $hdr !== '');
     if ($why !== '') { return ['ok' => false, 'message' => $why]; }
     if ($hdr !== '' && !preg_match('/^[A-Za-z][A-Za-z0-9-]{1,40}$/', $hdr)) { return ['ok' => false, 'message' => i18n_t('Nom d’en-tête illisible.')]; }
-    if ($key === '' && ($id = (string) ($d['id'] ?? '')) !== '') { $key = mes_cles_get($id); }
+    if ($key === '') { // la clé enregistrée de ce fond, seulement si l'adresse vise toujours le même site
+        $pdo ??= db(); mes_cles_ensure($pdo);
+        $st = $pdo->prepare("SELECT id FROM mes_cles WHERE id=? AND service='fond' AND host=? AND deleted_at IS NULL"); $st->execute([(string) ($d['id'] ?? ''), mes_cles_host_of($tpl)]);
+        $id = (string) $st->fetchColumn(); $st->closeCursor(); if ($id !== '') { $key = mes_cles_get($id, $pdo); }
+    }
     if ($key === '' || !preg_match(MESCLES_SERVICES['fond']['re'], $key)) { return ['ok' => false, 'message' => i18n_t('Tape la clé.')]; }
     try { $r = mes_cles_http(mes_cles_tile_url($tpl, 5, 16, 11, $key, $hdr !== ''), [mes_cles_host_of($tpl)], $hdr !== '' ? [$hdr . ': ' . $key] : [], ['secret' => $key]); }
     catch (Throwable $e) { return ['ok' => false, 'message' => $e->getMessage()]; }

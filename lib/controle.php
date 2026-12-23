@@ -128,7 +128,8 @@ function controle_signature(PDO $pdo, array $th): string
     unset($th['banner']);
     $ch = ''; // 🏛 le contrôle des communes de l'époque, allumé ou éteint (Réglages)
     try { $ch = (string) ($pdo->query("SELECT value FROM app_settings WHERE key='genealogie-commune-histoire'")->fetchColumn() ?: ''); } catch (Throwable $_) {}
-    return md5(json_encode([$row, $th, CONTROLE_VERSION, $ch]));
+    $vis = function_exists('vis_filter_sig') ? vis_filter_sig($pdo) : ''; // 🙈 un invité ne relit pas le résultat de l'ordinateur (il contient des noms), ni l'inverse
+    return md5(json_encode($vis === '' ? [$row, $th, CONTROLE_VERSION, $ch] : [$row, $th, CONTROLE_VERSION, $ch, $vis]));
 }
 function controle_signature_row(PDO $pdo): array
 {
@@ -886,8 +887,8 @@ function controle_scope_ids(PDO $pdo, string $scope): array
     }
     if (preg_match('/^desc:(\d+)$/', $scope, $m)) {
         $children = [];
-        foreach ($pdo->query('SELECT f.partner1_id, f.partner2_id, fc.child_id FROM family_children fc JOIN families f ON f.id=fc.family_id') as $r) {
-            foreach ([(int) $r['partner1_id'], (int) $r['partner2_id']] as $p) { if ($p) { $children[$p][] = (int) $r['child_id']; } }
+        foreach ($pdo->query('SELECT f.partner1_id, f.partner2_id, fc.child_id, fc.relation_to_partner1 AS r1, fc.relation_to_partner2 AS r2 FROM family_children fc JOIN families f ON f.id=fc.family_id') as $r) { // un beau-fils n'est pas un descendant (h_not_blood)
+            foreach ([[(int) $r['partner1_id'], $r['r1']], [(int) $r['partner2_id'], $r['r2']]] as [$p, $rel]) { if ($p && !in_array($rel, ['step', 'foster'], true)) { $children[$p][] = (int) $r['child_id']; } }
         }
         $seen = [(int) $m[1] => true]; $queue = [(int) $m[1]];
         while ($queue && count($seen) < 200000) { $x = array_shift($queue); foreach ($children[$x] ?? [] as $c) { if (!isset($seen[$c])) { $seen[$c] = true; $queue[] = $c; } } }

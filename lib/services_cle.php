@@ -25,6 +25,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/services_cle_cles.php';
 require_once __DIR__ . '/services_cle_net.php';
 require_once __DIR__ . '/services_cle_b.php';
+require_once __DIR__ . '/envoi_prive.php'; // 🔒 ce qui ne part jamais : la même règle pour tous les services en ligne
 
 const SVK_OPT_KEY = 'lcnda-services-cle';
 const SVK_ZOTERO_KEY = 'lcnda-services-cle-zotero';
@@ -91,6 +92,8 @@ function svk_options_patch(PDO $pdo, array $patch): array
             if ($k === 's3_prefix') { $s = trim((string) preg_replace('/[^A-Za-z0-9_\/-]/', '', $s), '/'); }
             if ($k === 's3_region' && !preg_match('/^[a-z0-9-]{1,40}$/', $s)) { $s = 'us-east-1'; }
             if ($k === 'host' && $s !== '' && !preg_match('/^[A-Za-z0-9.-]{1,253}$|^\[[0-9a-fA-F:]+\]$|^\d{1,3}(\.\d{1,3}){3}$/', $s)) { throw new LcndaBadInput(i18n_t('Nom de serveur invalide.')); }
+            // une autre adresse, un autre agenda : ce qui a été envoyé à l'ancien n'est pas dans le nouveau
+            if ($svc === 'caldav' && $k === 'url' && $s !== $o[$svc][$k] && db_table_exists($pdo, 'svk_caldav')) { $pdo->exec('DELETE FROM svk_caldav'); }
             $o[$svc][$k] = $s;
         }
     }
@@ -165,44 +168,26 @@ function svk_people_flags(PDO $pdo, array $ids): array
     return ['living' => $living, 'private' => $private];
 }
 
-/** un document (média) peut-il partir ? null = oui, sinon la raison */
+/** un document (média) peut-il partir ? null = oui, sinon la raison (la règle commune : lib/envoi_prive.php) */
 function svk_media_check(PDO $pdo, int $mid, bool $allowLiving): ?string
 {
-    $ids = [];
-    $q = $pdo->prepare("SELECT entity_id FROM media_links WHERE media_id=? AND entity_type='person'"); $q->execute([$mid]); $ids = array_merge($ids, $q->fetchAll(PDO::FETCH_COLUMN));
-    try {
-        $q = $pdo->prepare("SELECT e.person_id, f.partner1_id, f.partner2_id, COALESCE(e.is_private,0) AS ep FROM media_links ml JOIN events e ON e.id=ml.entity_id LEFT JOIN families f ON f.id=e.family_id WHERE ml.media_id=? AND ml.entity_type='event'");
-        $q->execute([$mid]);
-        foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) { if ((int) $r['ep'] === 1) { return i18n_t('Ce document est relié à un événement confidentiel : il ne part jamais.'); } $ids[] = $r['person_id']; $ids[] = $r['partner1_id']; $ids[] = $r['partner2_id']; }
-    } catch (Throwable $_) {}
-    $f = svk_people_flags($pdo, $ids);
-    if ($f['private']) { return i18n_t('Ce document est relié à une fiche confidentielle : il ne part jamais.'); }
-    if ($f['living'] && !$allowLiving) { return i18n_t('Ce document est relié à une personne vivante : rien ne part (case « personnes vivantes » de ce service décochée).'); }
-    return null;
+    return match (envoi_media($pdo, $mid)) {
+        'image' => i18n_t('Refusé : cette image est confidentielle ou masquée.'),
+        'event' => i18n_t('Ce document est relié à un événement confidentiel : il ne part jamais.'),
+        'private' => i18n_t('Ce document est relié à une fiche confidentielle : il ne part jamais.'),
+        'living' => $allowLiving ? null : i18n_t('Ce document est relié à une personne vivante : rien ne part (case « personnes vivantes » de ce service décochée).'),
+        default => null,
+    };
 }
 
 /** un texte cite-t-il une personne vivante ou une fiche confidentielle (prénom et nom) ? null = il peut partir */
 function svk_text_check(PDO $pdo, string $text, bool $allowLiving): ?string
 {
-    $fold = static fn(string $s) => strtolower(function_exists('ascii_fold') ? ascii_fold($s) : $s);
-    $t = ' ' . preg_replace('/[^a-z0-9]+/', ' ', $fold($text)) . ' ';
-    $hasPriv = (bool) $pdo->query("SELECT 1 FROM pragma_table_info('persons') WHERE name='is_private'")->fetchColumn();
-    $sql = "SELECT p.id, p.first_name, p.last_name FROM persons p WHERE " . ($hasPriv ? 'COALESCE(p.is_private,0)=1 OR ' : '') . "p.living_status='living'
-        OR (COALESCE(p.living_status,'')<>'deceased' AND NOT EXISTS(SELECT 1 FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag IN ('DEAT','BURI','CREM'))
-            AND (SELECT MIN(e.year) FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag IN ('BIRT','CHR','BAPM')) > " . ((int) date('Y') - 100) . ")";
-    $hits = [];
-    foreach ($pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC) as $p) {
-        $first = trim((string) preg_split('/\s+/u', trim((string) $p['first_name']))[0]); $last = trim((string) $p['last_name']);
-        if (mb_strlen($first) < 2 || mb_strlen($last) < 2) { continue; }
-        $a = ' ' . trim((string) preg_replace('/[^a-z0-9]+/', ' ', $fold($first))) . ' ' . trim((string) preg_replace('/[^a-z0-9]+/', ' ', $fold($last))) . ' ';
-        $b = ' ' . trim((string) preg_replace('/[^a-z0-9]+/', ' ', $fold($last))) . ' ' . trim((string) preg_replace('/[^a-z0-9]+/', ' ', $fold($first))) . ' ';
-        if (str_contains($t, $a) || str_contains($t, $b)) { $hits[] = (int) $p['id']; }
-    }
-    if (!$hits) { return null; }
-    $f = svk_people_flags($pdo, $hits);
-    if ($f['private']) { return i18n_t('Ce texte cite une fiche confidentielle : il ne part jamais.'); }
-    if ($f['living'] && !$allowLiving) { return i18n_t('Ce texte cite une personne vivante : rien ne part (case « personnes vivantes » de ce service décochée).'); }
-    return null;
+    return match (envoi_texte($pdo, $text)) {
+        'private' => i18n_t('Ce texte cite une fiche confidentielle : il ne part jamais.'),
+        'living' => $allowLiving ? null : i18n_t('Ce texte cite une personne vivante : rien ne part (case « personnes vivantes » de ce service décochée).'),
+        default => null,
+    };
 }
 
 /* ═════════ 🌍 GeoNames ═════════ */
@@ -384,6 +369,7 @@ function svk_escr_req(array $c, string $method, string $path, mixed $body = null
     $r = svk_http(['method' => $method, 'url' => $url, 'hosts' => [$c['host']], 'private_ok' => $c['private_ok'], 'max' => 8 * 1024 * 1024, 'timeout' => 120, 'headers' => $h, 'body' => $body]);
     if ($r['code'] < 200 || $r['code'] >= 300) { throw new RuntimeException(svk_http_error($r['code'])); }
     $j = json_decode($r['body'], true);
+    if (!is_array($j) && ($method === 'GET' || trim($r['body']) !== '')) { throw new RuntimeException(i18n_t('Réponse illisible du service.')); }
     return is_array($j) ? $j : [];
 }
 

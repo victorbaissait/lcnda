@@ -43,7 +43,7 @@ if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
 
 $root = realpath(__DIR__);
 $excludedDirectories = ['.git', '.agents', '.codex', '.openai', 'media', 'node_modules', 'dist', 'backups'];
-$excludedFiles = ['.DS_Store', '.env', '.env.local'];
+$excludedFiles = ['.DS_Store', '.env', '.env.local', 'site-defaults.json']; // site-defaults.json : les réglages gardés par l'utilisateur (recherches, fonds de carte et leurs clés…)
 $iterator = new RecursiveIteratorIterator(
     new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS),
     RecursiveIteratorIterator::LEAVES_ONLY

@@ -851,7 +851,7 @@ function rcdp_village(PDO $pdo, string $key, int $placeId, string $name): array
         $total += $n; $done += $c;
         $recs[] = ['id' => $rid, 'title' => (string) $r['title'], 'icon' => (string) ($r['icon'] ?: '📚'), 'pct' => $n ? (int) round($c / $n * 100) : 0];
     }
-    usort($recs, static fn($a, $b) => strcasecmp($a['title'], $b['title']));
+    usort($recs, static fn($a, $b) => fold_cmp((string) $a['title'], (string) $b['title']));
     return ['recueils' => $recs, 'digests' => array_map(static fn($d) => ['id' => (int) $d['id'], 'title' => rcdp_digest_title($d)], $digests),
         'pct' => $total ? (int) round($done / $total * 100) : 0, 'pages' => $total];
 }

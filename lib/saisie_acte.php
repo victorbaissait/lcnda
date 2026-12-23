@@ -61,8 +61,7 @@ function sacte_kiosk(): bool { return function_exists('kiosk_state') && !empty(k
 function sacte_fold(string $s): string
 {
     $s = mb_strtolower(trim((string) preg_replace('/\s+/u', ' ', $s)));
-    $t = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s);
-    return trim((string) preg_replace('/[^a-z0-9]+/', ' ', $t !== false && $t !== '' ? $t : $s));
+    return trim((string) preg_replace('/[^a-z0-9]+/', ' ', ascii_fold($s)));
 }
 
 function sacte_txt(mixed $v, int $max = 300): string

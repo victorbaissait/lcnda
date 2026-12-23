@@ -37,6 +37,7 @@ const { JeuSalle } = require('./jeu-cousinade-salle'); // 📱 la salle des jeux
 const importFolder = require('./import-folder'); // 📁 Documents → importer un dossier (sans suivre de lien, rien hors du dossier)
 const ffmpeg = require('./ffmpeg'); // 🔄 Convertir : FFmpeg s'il est déjà installé (jamais livré)
 const pdfBalise = require('./pdf-balise'); // ♿📄 PDF accessible (balisé) d'un document imprimé
+const pdfaPost = require('./pdfa'); // 🗄 PDF/A pour l'archivage : le PDF balisé repris (XMP, OutputIntent sRGB, /ID), vérifié par l'app
 const appIcon = require('./app-icon'); // 🎨 couleurs de l'icône : redessinée pendant que l'app est ouverte (jamais les fichiers de l'app)
 
 const APP_TITLE = 'Carnet numérique des ancêtres';
@@ -56,12 +57,28 @@ function portableDataDir(execPath, platform, env, exists) {
   const data = path.join(dir, 'LCNDA-donnees');
   return exists(path.join(dir, 'portable.txt')) || exists(data) ? data : '';
 }
-const PORTABLE_DIR = portableDataDir(process.execPath, process.platform, process.env, p => { try { return fs.existsSync(p); } catch { return false; } });
+// 💾 Le dossier portable doit pouvoir être ÉCRIT (clé verrouillée, CD, dossier protégé) : sinon, repli clair sur le dossier
+// habituel de l'ordinateur, et l'app le dit (portable_status → refused). → {dir, mode: 'normal' | 'portable' | 'readonly', refused}
+// (Essayé par tests/test-windows-portable.js, qui lit cette fonction ici.)
+function chooseUserData(portableDir, fallback, canWrite) {
+  if (!portableDir) return { dir: fallback, mode: 'normal', refused: '' };
+  if (canWrite(portableDir)) return { dir: portableDir, mode: 'portable', refused: '' };
+  return { dir: fallback, mode: 'readonly', refused: portableDir };
+}
+function canWriteDir(dir) {
+  const probe = path.join(dir, `.lcnda-essai-${process.pid}`);
+  try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(probe, 'ok'); fs.unlinkSync(probe); return true; } catch { try { fs.unlinkSync(probe); } catch { /* rien */ } return false; }
+}
+const USER_DATA = chooseUserData(portableDataDir(process.execPath, process.platform, process.env, p => { try { return fs.existsSync(p); } catch { return false; } }),
+  path.join(app.getPath('appData'), 'CarnetNumeriqueAncetres'), canWriteDir);
+const PORTABLE_DIR = USER_DATA.mode === 'portable' ? USER_DATA.dir : '';
 if (PORTABLE_DIR) process.env.LCNDA_PORTABLE_DIR = PORTABLE_DIR; // PHP le lit (lib/transmettre.php, portable_status)
+if (USER_DATA.refused) process.env.LCNDA_PORTABLE_REFUSED = USER_DATA.refused; // dossier portable en lecture seule : données sur l'ordinateur
+if (process.platform === 'win32' && process.env.PORTABLE_EXECUTABLE_DIR) process.env.LCNDA_PORTABLE_EXE = '1'; // la version portable (un seul .exe)
 app.setPath('userData', process.env.CARNET_USER_DATA_DIR
   // Tests : dossier utilisateur séparé (permet aussi de lancer un test pendant qu'une autre fenêtre est ouverte).
   ? path.resolve(process.env.CARNET_USER_DATA_DIR)
-  : PORTABLE_DIR || path.join(app.getPath('appData'), 'CarnetNumeriqueAncetres'));
+  : PORTABLE_DIR || path.join(app.getPath('appData'), 'CarnetNumeriqueAncetres')); // = USER_DATA.dir (repli si la clé ne s'écrit pas)
 
 // Application empaquetée : le code PHP et PHP lui-même sont dans les « resources » (étape 5).
 // En développement : le PHP embarqué de vendor/php/ (npm run fetch:php), sinon celui du système.
@@ -78,6 +95,7 @@ let startHidden = process.argv.includes('--widgets') && !selfTestFile;
 let server = null;
 let win = null;
 let quitting = false;
+let closed = false; // tout est rangé (pages fermées, sauvegarde faite, PHP arrêté) : l'application peut partir
 let preparing = null; // mise à jour de la base en cours (prepareDatabase) : quitter attend qu'elle soit finie
 
 function paths() {
@@ -397,7 +415,7 @@ async function lanPasswordOk() {
 }
 async function lanOpen() {
   if (!gate) return { ok: false, error: 'off' };
-  const r = await gate.open({ passwordOk: await lanPasswordOk() });
+  const r = await gate.open({ passwordOk: lanPasswordOk() }); // la vérification fait partie de l'ouverture : « Tout couper » pendant ce temps coupe vraiment
   if (r.ok) lanNote('lan_open', { label: gate.address ? gate.address.ip : '' });
   return r;
 }
@@ -453,7 +471,7 @@ ipcMain.handle('lcnda:reseau', async (event, cmd, arg) => {
     case 'open': return lanOpen();
     case 'close': await gate.close('main'); return { ok: true };
     case 'invite': return gate.newInvite();
-    case 'accept': return gate.accept(id, ['lecture', 'terrain'].includes(arg && arg.kind) ? arg.kind : undefined);
+    case 'accept': return gate.accept(id, ['lecture', 'terrain', 'sauvegarde'].includes(arg && arg.kind) ? arg.kind : undefined);
     case 'refuse': return gate.refuse(id);
     case 'remove': return gate.remove(id);
     case 'undo-remove': return gate.undoRemove(id);
@@ -616,11 +634,13 @@ function openDeskDash(spec, opts = {}) {
   return true;
 }
 const AUTOSTART_ARGS = ['--widgets'];
+/** Windows et Mac : ce qui se lance avec l'ordinateur. Version portable : son .exe, pas la copie déballée dans un dossier temporaire et effacée en la fermant */
+const autostartItem = () => ({ ...(process.env.PORTABLE_EXECUTABLE_FILE ? { path: process.env.PORTABLE_EXECUTABLE_FILE } : {}), args: AUTOSTART_ARGS });
 function autostartFile() { return path.join(app.getPath('home'), '.config', 'autostart', 'lcnda-widgets.desktop'); }
 function getAutostart() {
   try {
     if (process.platform === 'linux') return fs.existsSync(autostartFile());
-    return !!app.getLoginItemSettings({ args: AUTOSTART_ARGS }).openAtLogin;
+    return !!app.getLoginItemSettings(autostartItem()).openAtLogin;
   } catch { return false; }
 }
 function setAutostart(on) {
@@ -633,7 +653,7 @@ function setAutostart(on) {
       fs.writeFileSync(f, desk.linuxAutostartEntry({ exec: process.env.APPIMAGE || process.execPath, args, name: APP_TITLE }));
       return true;
     }
-    app.setLoginItemSettings({ openAtLogin: !!on, args: AUTOSTART_ARGS }); // Mac : les arguments sont ignorés (wasOpenedAtLogin, voir boot)
+    app.setLoginItemSettings({ openAtLogin: !!on, ...autostartItem() }); // Mac : les arguments sont ignorés (wasOpenedAtLogin, voir boot)
     return true;
   } catch { return false; }
 }
@@ -721,16 +741,24 @@ ipcMain.handle('lcnda:save-pdf', async (event, html, opts) => {
   if (!fromApp(event)) return { ok: false, error: 'Refusé' };
   const req = pdfBalise.cleanRequest(html, opts);
   if (req.error) return { ok: false, error: req.error };
-  const result = await dialog.showSaveDialog(win, { title: 'Enregistrer en PDF accessible', buttonLabel: 'Enregistrer',
+  const result = await dialog.showSaveDialog(win, { title: req.pdfa ? 'Enregistrer en PDF/A (archivage)' : 'Enregistrer en PDF accessible', buttonLabel: 'Enregistrer',
     defaultPath: path.join(app.getPath('documents'), pdfBalise.safeFileName(req.title)), filters: [{ name: 'PDF', extensions: ['pdf'] }] });
   if (result.canceled || !result.filePath) return { canceled: true };
   const file = pdfBalise.pdfTarget(result.filePath);
   if (!file) return { ok: false, error: 'Ce chemin ne convient pas pour un PDF.' };
   try {
-    const pdf = await pdfBalise.renderTaggedPdf(req, { BrowserWindow, tmpDir: app.getPath('temp'), baseUrl: server.origin + '/' });
+    let pdf = await pdfBalise.renderTaggedPdf(req, { BrowserWindow, tmpDir: app.getPath('temp'), baseUrl: server.origin + '/' });
+    let verdict = null;
+    if (req.pdfa) { // 🗄 repris pour PDF/A-2b (electron/pdfa.js), puis vérifié par l'app (pas par un validateur officiel)
+      const PDFLib = require(path.join(APP_ROOT, 'assets', 'vendor', 'pdf-lib', 'pdf-lib.min.js'));
+      const { icc } = require(path.join(APP_ROOT, 'assets', 'js', 'heritage-layout-pdfa.js'));
+      const lang = (/<html\b[^>]*\slang\s*=\s*["']?([a-zA-Z-]{2,12})/i.exec(req.html) || [])[1] || 'fr';
+      pdf = Buffer.from(await pdfaPost.toPdfA(pdf, { PDFLib, icc: icc(), meta: { title: req.title, lang } }));
+      verdict = await pdfaPost.check(pdf, { PDFLib });
+    }
     fs.writeFileSync(file, pdf);
-    return { ok: true, name: path.basename(file), size: pdf.length };
-  } catch (err) { appLog('PDF accessible : ' + err.message); return { ok: false, error: 'Le PDF n’a pas pu être fait : ' + err.message }; }
+    return { ok: true, name: path.basename(file), size: pdf.length, ...(verdict ? { pdfa: { ok: verdict.ok, issues: verdict.issues.slice(0, 8).map((i) => i.msg) } } : {}) };
+  } catch (err) { appLog((req.pdfa ? 'PDF/A : ' : 'PDF accessible : ') + err.message); return { ok: false, error: 'Le PDF n’a pas pu être fait : ' + err.message }; }
 });
 ipcMain.handle('lcnda:browsers', (event) => (fromApp(event) ? browsers.listBrowsers() : []));
 ipcMain.handle('lcnda:open-in-browser', (event, id, url) => {
@@ -873,6 +901,8 @@ ipcMain.handle('lcnda:download-reference', async (event, country) => {
 const UPDATE_TEST = !app.isPackaged && process.env.LCNDA_UPDATE_API ? process.env.LCNDA_UPDATE_API : ''; // essais seulement
 const updateUrls = () => (UPDATE_TEST ? { apiUrl: UPDATE_TEST, downloadPrefix: new URL('/download/', UPDATE_TEST).href, pagePrefix: new URL('/page/', UPDATE_TEST).href } : {});
 const updateFetch = (url, opts) => (typeof net.fetch === 'function' ? net.fetch(url, opts) : fetch(url, opts));
+// 💾 version portable sur une clé : la nouvelle version est posée À CÔTÉ du .exe (sur la clé), sinon dans Téléchargements
+const updateDir = () => (PORTABLE_DIR && process.env.PORTABLE_EXECUTABLE_DIR && canWriteDir(process.env.PORTABLE_EXECUTABLE_DIR) ? process.env.PORTABLE_EXECUTABLE_DIR : app.getPath('downloads'));
 const updateSys = () => ({ platform: process.platform, arch: app.runningUnderARM64Translation ? 'arm64' : process.arch, format: updates.currentFormat() });
 const updatePrefs = () => updates.cleanPrefs(readConfig(paths().configFile).updates);
 function saveUpdatePrefs(p) { const f = paths().configFile; const cfg = readConfig(f); cfg.updates = updates.cleanPrefs(p); writeConfig(f, cfg); }
@@ -904,7 +934,7 @@ ipcMain.handle('lcnda:updates', async (event, cmd, arg) => {
     const sender = event.sender;
     updateState.ctrl = new AbortController();
     updateState.job = (async () => {
-      const r = await updates.download({ fetchImpl: updateFetch, release: prefs.release, sys: updateSys(), dir: app.getPath('downloads'), signal: updateState.ctrl.signal,
+      const r = await updates.download({ fetchImpl: updateFetch, release: prefs.release, sys: updateSys(), dir: updateDir(), signal: updateState.ctrl.signal,
         downloadPrefix: updateUrls().downloadPrefix,
         onProgress: (received, total) => { try { if (!sender.isDestroyed()) sender.send('lcnda:update-progress', { received, total }); } catch { /* fenêtre fermée */ } } });
       if (r.ok) {
@@ -913,7 +943,7 @@ ipcMain.handle('lcnda:updates', async (event, cmd, arg) => {
         return { ok: true, name: r.name, size: r.size, sha256: r.sha256 };
       }
       return r;
-    })().finally(() => { updateState.job = null; updateState.ctrl = null; });
+    })().catch((err) => ({ ok: false, error: 'Téléchargement impossible : ' + err.message })).finally(() => { updateState.job = null; updateState.ctrl = null; });
     return updateState.job;
   }
   if (cmd === 'cancel') { try { updateState.ctrl?.abort(); } catch { /* rien */ } return { ok: true }; }
@@ -960,7 +990,7 @@ function openSideWindow(url) {
 
 /** La fenêtre ne peut afficher que l'application ; tout lien externe s'ouvre dans le navigateur. */
 function lockNavigation(webContents, origin) {
-  const external = (url) => { if (/^https?:/i.test(url) || /^mailto:[\w.+-]*@?[\w.-]*\?/i.test(url)) shell.openExternal(url); }; // ✉️ mailto : « Signaler un problème » (app-signaler.js)
+  const external = (url) => { if (/^https?:/i.test(url) || /^mailto:/i.test(url)) shell.openExternal(url); }; // ✉️ mailto : tous les courriels de l'app (services d'archives, courriers, cousinade…), avec ou sans objet
   const sideSafe = (url) => /^https?:/i.test(url) && !sameOrigin(url, origin);
   webContents.setWindowOpenHandler(({ url, frameName }) => {
     // dans la fenêtre « à côté » : un lien « nouvel onglet » s'ouvre dans cette même fenêtre (jamais l'app, jamais d'onglets en rafale)
@@ -990,6 +1020,13 @@ function lockNavigation(webContents, origin) {
   webContents.on('will-redirect', sideGuard);
   webContents.on('will-frame-navigate', (event) => { if (sideWindows.has(webContents) && !sideSafe(event.url)) event.preventDefault(); });
   watchSitePreview(webContents, origin);
+  // Une saisie pas encore enregistrée retient la page (assets/js/app.js, « beforeunload ») : un navigateur demande alors s'il faut
+  // partir ; Electron ne dit rien et ne fait rien. La question est posée ici (fermer, quitter, recharger).
+  webContents.on('will-prevent-unload', (event) => {
+    const choice = dialog.showMessageBoxSync(BrowserWindow.fromWebContents(webContents), { type: 'question', title: APP_TITLE, message: 'Partir sans enregistrer ?',
+      detail: 'Ce que tu as tapé dans cette page n’est pas encore enregistré.', buttons: ['Rester', 'Partir sans enregistrer'], defaultId: 0, cancelId: 0, noLink: true });
+    if (choice === 1) event.preventDefault(); // partir quand même
+  });
   webContents.on('will-navigate', (event, url) => {
     if (sideWindows.has(webContents)) { if (!sideSafe(url)) event.preventDefault(); return; } // le site consulté navigue librement, sans jamais charger l'application
     if (sameOrigin(url, origin) || url.split('#')[0] === LOADING_URL) return;
@@ -1181,6 +1218,7 @@ async function boot() {
   booted = true;
   appLog(`lancement : PHP vérifié en ${lap.php} ms, ${server.poolSize} PHP prêts à ${lap.server} ms, base prête à ${lap.base} ms, page chargée à ${lap.page ?? '—'} ms`
     + ` (${Math.round(process.uptime() * 1000)} ms depuis l'ouverture du programme)${prepared.noDatabase ? ' ; pas encore de généalogie' : ''}`);
+  if (quitting) return; // fermée pendant la préparation de la base : plus aucune fenêtre ne s'ouvre pendant que l'app se range
   // 🪟 les widgets laissés sur le bureau la dernière fois ; Mac : ouvert au démarrage de la session = les widgets seulement
   if (!selfTestFile && !prepared.noDatabase) {
     try { if (process.platform === 'darwin' && app.getLoginItemSettings().wasOpenedAtLogin && readConfig(p.configFile).deskAutostart) startHidden = true; } catch { /* ignore */ }
@@ -1281,26 +1319,51 @@ async function selfTest(outFile) {
   app.exit(0);
 }
 
+/**
+ * Ferme les fenêtres (la grande après celles qu'elle a ouvertes, puis les widgets du bureau). false : une page est restée, la
+ * personne ne veut pas perdre sa saisie (will-prevent-unload).
+ */
+async function closePages() {
+  const desks = [...deskWins.values()], pages = BrowserWindow.getAllWindows().filter((w) => w !== win && !desks.includes(w));
+  for (const w of [...pages, win, ...desks]) {
+    if (!w || w.isDestroyed()) continue;
+    const gone = await new Promise((resolve) => {
+      w.once('closed', () => resolve(true));
+      w.webContents.on('will-prevent-unload', (event) => { if (!event.defaultPrevented) resolve(false); }); // après la question de lockNavigation
+      setTimeout(() => resolve(true), 10000); // page bloquée : on ferme quand même
+      w.close();
+    });
+    if (!gone) return false;
+  }
+  return true;
+}
+
 if (!app.requestSingleInstanceLock()) {
   app.quit(); // une seule fenêtre à la fois : deux instances se disputeraient la même base
 } else {
   app.on('second-instance', () => { if (quitting) return; if (win && !win.isDestroyed()) { startHidden = false; if (win.isMinimized()) win.restore(); win.show(); win.focus(); } else showMain(); });
-  app.on('activate', () => { if (server && (!win || win.isDestroyed() || !win.isVisible())) showMain(); }); // Mac : clic sur l'icône du Dock
+  app.on('activate', () => { if (server && !quitting && (!win || win.isDestroyed() || !win.isVisible())) showMain(); }); // Mac : clic sur l'icône du Dock
   app.whenReady().then(boot).catch((err) => onStrayError('erreur au démarrage', err));
   app.on('window-all-closed', () => app.quit());
+  app.on('will-quit', () => ffmpeg.stop()); // 🔄 une conversion en cours s'arrête, sa copie temporaire est effacée
   app.on('will-quit', () => { if (worldFetch) { try { worldFetch.kill(); fs.rmSync(worldFetch.marker, { force: true }); } catch (_) {} } }); // repris au prochain lancement
   app.on('before-quit', (event) => {
-    if (quitting || !server) { quitting = true; return; } // fermé pendant le démarrage : pas de boîte d'erreur ensuite
+    if (closed || fatalShown || !server) { quitting = true; return; } // fermé pendant le démarrage : pas de boîte d'erreur ensuite
     event.preventDefault();
+    if (quitting) return; // « Quitter » une 2e fois : la fermeture est en cours (base, sauvegarde), PHP ne s'arrête pas au milieu
     quitting = true;
-    appLog('fermeture de l’application');
-    // fenêtre fermée pendant la mise à jour de la base : on la laisse finir (arrêter PHP au milieu la laisserait à moitié faite)
-    const prep = preparing ? (appLog('fermeture : on attend la fin de la mise à jour de la base'), preparing.catch(() => {})) : Promise.resolve();
-    clearInterval(reminderTimer);
-    try { app.setBadgeCount(0); } catch { /* ignore */ }
-    // 🖧 la porte du wifi se ferme d'abord (plus personne ne voit rien), puis 🗓 sauvegarde « à la fermeture » si elle est réglée
-    if (salle && salle.isOn) salle.close('quit').catch(() => {}); // 📱 la salle des jeux : fermée tout de suite
-    prep.then(() => (gate ? gate.close('quit', { keepWasOpen: true }) : Promise.resolve())).catch(() => {})
-      .finally(() => server.closeBackup().finally(() => server.stop().finally(() => app.quit())));
+    // les pages d'abord, PHP encore en marche : ce qu'elles enregistrent en se fermant passe, et une saisie peut retenir la fermeture
+    closePages().then((gone) => {
+      if (!gone) { quitting = false; return; }
+      appLog('fermeture de l’application');
+      // fenêtre fermée pendant la mise à jour de la base : on la laisse finir (arrêter PHP au milieu la laisserait à moitié faite)
+      const prep = preparing ? (appLog('fermeture : on attend la fin de la mise à jour de la base'), preparing.catch(() => {})) : Promise.resolve();
+      clearInterval(reminderTimer);
+      try { app.setBadgeCount(0); } catch { /* ignore */ }
+      // 🖧 la porte du wifi se ferme d'abord (plus personne ne voit rien), puis 🗓 sauvegarde « à la fermeture » si elle est réglée
+      if (salle && salle.isOn) salle.close('quit').catch(() => {}); // 📱 la salle des jeux : fermée tout de suite
+      prep.then(() => (gate ? gate.close('quit', { keepWasOpen: true }) : Promise.resolve())).catch(() => {})
+        .finally(() => server.closeBackup().finally(() => server.stop().finally(() => { closed = true; app.quit(); })));
+    });
   });
 }

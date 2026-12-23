@@ -22,7 +22,7 @@
     const notice = (k, html) => `<div class="ui-notice ui-notice-${k}" role="${k === 'error' ? 'alert' : 'status'}"><span class="ui-notice-ico" aria-hidden="true">${{info: 'ℹ️', warn: '⚠️', error: '⛔', ok: '✅'}[k] || 'ℹ️'}</span><span>${html}</span></div>`;
     const link = (url, label) => url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>` : '';
     const money = (v, cur) => `${Number(v || 0).toLocaleString(document.documentElement.lang || 'fr', {minimumFractionDigits: 2, maximumFractionDigits: 4})} ${cur || 'USD'}`;
-    const TASK = {lire: '🔬 Lecture approfondie', traduire: '🌐 Traduction complète', resumer: '🧾 Résumé', modeles: '↻ Liste des modèles'};
+    const TASK = {lire: '🔬 Lecture approfondie', traduire: '🌐 Traduction complète', resumer: '🧾 Résumé', modeles: '↻ Liste des modèles', traduire_page: '🌍 Traduction d’une page du site'};
     const PC = { // ✓ avantage · ✗ inconvénient, pour chaque fournisseur
         claude: ['très bon pour lire les écritures anciennes et les images', 'entreprise américaine, service propriétaire'],
         chatgpt: ['très répandu, beaucoup de modèles', 'entreprise américaine, service propriétaire'],
@@ -93,7 +93,7 @@
         let p; try { p = await post('iael_prepare', payload); } catch (e) { toast(e.message, 'error'); return null; }
         if (p.refused) { refusedDialog(p.reason); return null; }
         if (!noAskSession && !(await preflight(p))) { post('iael_cancel', {prep_id: p.prep_id}).catch(() => {}); toast(T('Annulé : rien n’est parti.')); return null; }
-        try { const r = await post('iael_send', {prep_id: p.prep_id}); ST = null; return r; }
+        try { const r = await post('iael_send', {prep_id: p.prep_id}); ST = null; if (r.truncated && payload.task !== 'lire') toast(T('Le texte a été coupé (longueur maximale atteinte).'), 'error'); return r; }
         catch (e) { toast(e.message, 'error'); ST = null; return null; }
     }
 

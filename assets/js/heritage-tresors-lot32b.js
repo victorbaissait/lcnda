@@ -152,11 +152,11 @@
                     ${h.lines(x + 65, y + 46, h.wrap(i18n('La famille de {name} vous remercie de votre présence et de vos messages.', {name: T.name(p)}), 44).slice(0, 3), 4.2, 1.35, 'text-anchor="middle"')}<text x="${x + 65}" y="${y + 80}" font-size="3.6" text-anchor="middle" fill="#555">${h.x(T.life(p))}</text>${motif(m, x, y + 88, 130, ink)}`), 2, 2, 130, 95, {land: true});
                 return {pages: [h.a4(cover + fold, true), h.a4(inside + fold, true), ...cards], land: true, title: i18n('Le livret de cérémonie de {name}', {name: T.name(p)}), name: 'livret-ceremonie', person: p}; }});
         c.form.addEventListener('input', e => { if (!e.target.closest('[data-l31-keep]') || ro()) return; const id = Number(c.form.elements.who.value), all = W.ici('livret', {}); all[id] = {steps: c.form.elements.steps.value, text: c.form.elements.text.value}; W.setIci('livret', all); clearTimeout(c.form._lvt); c.form._lvt = setTimeout(c.redraw, 500); });
-        host.addEventListener('click', async e => { if (!e.target.closest('[data-lv-ad]') || ro()) return; const p = c.last?.person; if (!p) return;
+        host.addEventListener('click', async e => { const b = e.target.closest('[data-lv-ad]'); if (!b || b._busy || ro()) return; const p = c.last?.person; if (!p) return; b._busy = true; // double clic : un seul avis
             try { const r = W.res(await W.post('save_press_ad', {title: i18n('Remerciements — {name}', {name: T.name(p)}), kind: 'remerciements', status: 'draft', persons: [p.id],
                     body: i18n('La famille de {name} remercie toutes les personnes qui se sont associées à sa peine.', {name: T.name(p)})}));
                 W.undo(i18n('L’avis est dans la liste Petites annonces (brouillon).'), async () => { await W.post('delete_press_item', {id: r.id, what: 'ad'}); });
-            } catch (err) { T.toast(err.message || String(err), 'error'); } });
+            } catch (err) { T.toast(err.message || String(err), 'error'); } finally { b._busy = false; } });
     }
     F.push({key: 'livret-ceremonie', group: 'memoire', icon: '💐', title: 'Le livret de cérémonie', desc: 'Pour une personne disparue : un livret plié en A5 (portrait, déroulé, un texte) et des cartes de remerciement assorties ; l’avis de remerciements se prépare dans les Petites annonces.', render: renderLivret});
     ext.tresorRelated['livret-ceremonie'] = [[i18n('🕊️ La page hommage'), () => ext.tresors.open('hommage')], [i18n('💐 Les cartes de remerciement'), () => ext.tresors.open('cartes-merci')]];
@@ -219,10 +219,10 @@
             if (e.target.closest('[data-vs-ok]')) { const v = e.target.closest('[data-vs]').querySelector('[data-vs-name]').value.trim(), old = s.title; if (!v) return;
                 const put = t => W.post('save_field_trip_stop', {...s, title: t});
                 try { await put(v); await loadTrip(); W.undo(i18n('Étape renommée.'), async () => { await put(old); await loadTrip(); }); } catch (err) { T.toast(err.message || String(err), 'error'); } return; }
-            if (e.target.closest('[data-vs-mail]')) { const town = s.place_text || s.title;
+            const mail = e.target.closest('[data-vs-mail]'); if (mail && !mail._busy) { const town = s.place_text || s.title; mail._busy = true;
                 try { const r = W.res(await W.post('save_courrier', {organisme: s.kind === 'archives' ? 'archives' : 'mairie', destinataire: s.kind === 'archives' ? i18n('Archives — {place}', {place: town}) : i18n('Mairie de {place}', {place: town}),
                         objet: i18n('Visite prévue pour une recherche de famille ({trip})', {trip: trip.title}), statut: 'en_attente'}));
-                    W.undo(i18n('Le courrier est dans le Registre de courriers.'), async () => { await W.post('delete_courrier', {id: r.id}); }); } catch (err) { T.toast(err.message || String(err), 'error'); } } });
+                    W.undo(i18n('Le courrier est dans le Registre de courriers.'), async () => { await W.post('delete_courrier', {id: r.id}); }); } catch (err) { T.toast(err.message || String(err), 'error'); } finally { mail._busy = false; } } });
         const pages = () => { if (!trip) return []; const stops = (trip.stops || []).filter(stopSafe);
             return W.textPage(trip.title, [{t: i18n('{n} étape(s)', {n: String(stops.length)})}, ...stops.flatMap((s, i) => [{h: `${i + 1}. ${s.title || ''}`}, {t: [s.place_text, s.address, s.opening_hours].filter(Boolean).join(' · ')}, ...(s.to_photograph ? [{t: '📷 ' + s.to_photograph}] : []), {t: Number(s.done) ? '☑' : '☐'}])]); };
         T.actions(host, {print: {attrs: 'data-l21-print', title: i18n('Le carnet de route (aperçu, ⤓ PDF)'), run: () => { const p = pages(); if (!p.length) return T.toast(i18n('Rien à imprimer.'), 'error'); H().print(i18n('Le voyage aux sources'), p); }},

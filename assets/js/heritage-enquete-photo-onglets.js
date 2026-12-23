@@ -52,7 +52,7 @@
         const entries = lay.all.map(([key, label]) => ({key, g: 0, icon: '', label: String(label)}));
         return M.open('ep:tabs', entries, T('Onglets de l’enquête photo'), {more: true, prefs, save, key: KEY, eyebrow: T('ENQUÊTE PHOTO'), head: T('⚙ Réorganiser les onglets'),
             intro: T('Pour chaque onglet : « Affiché », « Dans ⋯ » (il s’ouvre depuis le ⋯ au bout des onglets) ou « Masqué ». Glisse ⠿, ou ↑ / ↓, pour l’ordre. Gardé pour toutes les enquêtes photo.'),
-            note: T('L’onglet ouvert reste toujours visible, même masqué, tant qu’il est ouvert.'), reset: T('Réinitialiser'), label: T('Onglets de l’enquête photo'), onChange: redraw});
+            note: T('L’onglet ouvert reste toujours visible, même masqué, tant qu’il est ouvert.'), reset: T('Remettre comme au départ'), label: T('Onglets de l’enquête photo'), onChange: redraw});
     }
     function menu(btn, lay, {ro = false, go = () => {}, redraw = () => {}} = {}) {
         const items = lay.more.map(([k, l]) => ({key: 'tab:' + k, icon: '', label: String(l), run: () => go(k)}));

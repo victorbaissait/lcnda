@@ -1,0 +1,158 @@
+fr ¦ ru ¦ uk
+# Mots à deux sens : le même mot français, une autre traduction selon l’endroit (« contexte|Mot », ou le mot avec son pictogramme)
+# Jeux : une partie qu’on joue (pas la partie d’un morceau)
+↺ Nouvelle partie ¦ ↺ Новая игра ¦ ↺ Нова гра
+🔄 Nouvelle partie ¦ 🔄 Новая игра ¦ 🔄 Нова гра
+▶ Nouvelle partie ¦ ▶ Новая игра ¦ ▶ Нова гра
+🔁 Nouvelle partie ¦ 🔁 Новая игра ¦ 🔁 Нова гра
+# Réglages avancés (pas « avancé d’un cran »)
+✨ Avancé ¦ ✨ Дополнительно ¦ ✨ Додатково
+# Coupé = éteint, arrêté (pas « coupé » du blason)
+correcteur|Coupé ¦ Выключено ¦ Вимкнено
+eteint|Coupé ¦ Выключено ¦ Вимкнено
+# Rendu : un objet prêté est rendu ; un travail est à rendre (pas le rendu d’une image)
+pret|Rendu ¦ Возвращено ¦ Повернуто
+echeance|Rendu ¦ Сдача ¦ Здача
+# Vierge = vide, à remplir (pas la constellation)
+vide|Vierge ¦ Пустой ¦ Порожній
+# Lire, lecture : un texte, un document (pas un son ni une vidéo)
+texte|Lire ¦ Читать ¦ Читати
+👁 Lire ¦ 👁 Чтение ¦ 👁 Читання
+📖 Lire ¦ 📖 Читать ¦ 📖 Читати
+texte|Lecture ¦ Чтение ¦ Читання
+theatre|Lecture ¦ Читка ¦ Читка
+# Diffusion : faire connaître un site ; passer à la télévision (pas la lumière diffuse)
+🚀 Diffusion ¦ 🚀 Распространение ¦ 🚀 Поширення
+tele|Diffusion ¦ Показ ¦ Показ
+# Indice : ce qui met sur la voie (le mot seul) ; un coup de pouce dans un jeu ; le petit chiffre en bas (typographie)
+typo|Indice ¦ Нижний индекс ¦ Нижній індекс
+jeu|Indice ¦ Подсказка ¦ Підказка
+💡 Un indice ¦ 💡 Подсказка ¦ 💡 Підказка
+# Planche à découper aux ciseaux (pas celle de la cuisine)
+papier|Planche à découper ¦ Лист для вырезания ¦ Аркуш для вирізання
+# Reçu : un envoi, un document est arrivé (le mot seul) ; un compagnon est reçu, admis
+compagnon|Reçu ¦ Принят ¦ Прийнятий
+# Séjour : passer quelques jours quelque part (pas la pièce de la maison)
+visite|Séjour ¦ Пребывание ¦ Перебування
+＋ Séjour ¦ ＋ Пребывание ¦ ＋ Перебування
+# Personne = aucun (pas « une personne »)
+aucun|Personne ¦ Никто ¦ Ніхто
+# Genre : celui d’un film, d’un livre, d’une musique ; une sorte (le mot seul : homme ou femme)
+oeuvre|Genre ¦ Жанр ¦ Жанр
+sorte|Genre ¦ Тип ¦ Тип
+# Les rangs d’une espèce animale ou végétale : genre, classe, ordre, famille
+taxon|Genre ¦ Род ¦ Рід
+taxon|Classe ¦ Класс ¦ Клас
+taxon|Ordre ¦ Отряд ¦ Ряд
+taxon|Famille ¦ Семейство ¦ Родина
+# Ordre : appris à un chien ; ordre religieux (le mot seul : l’ordre dans lequel on range)
+＋ Ordre ¦ ＋ Команда ¦ ＋ Команда
+🎓 Ordre ¦ 🎓 Команда ¦ 🎓 Команда
+religion|Ordre ¦ Орден ¦ Орден
+# Chaleur : celle d’une chienne ; une carte de chaleur (le mot seul : la chaleur des couleurs)
+＋ Chaleur ¦ ＋ Течка ¦ ＋ Тічка
+🌡 Chaleur ¦ 🌡 Течка ¦ 🌡 Тічка
+carto|Chaleur ¦ Тепловая карта ¦ Теплова карта
+# Scène : celle d’un film ou d’un récit (le mot seul : la scène du théâtre)
+film|Scène ¦ Сцена ¦ Сцена
+# Saison : d’une série, d’un sport ou d’un théâtre, d’un nichoir (le mot seul : la saison de l’année)
+serie|Saison ¦ Сезон ¦ Сезон
+serie|Saisons ¦ Сезоны ¦ Сезони
+sport|Saison ¦ Сезон ¦ Сезон
+nid|Saison ¦ Сезон ¦ Сезон
+# Tableau : celui où l’on épingle (enquête, annonces) ; une peinture (le mot seul : lignes et colonnes)
+enquete|Tableau ¦ Доска ¦ Дошка
+📌 Tableau ¦ 📌 Доска объявлений ¦ 📌 Дошка оголошень
+🖼 Tableau ¦ 🖼 Картина ¦ 🖼 Картина
+peinture|Tableau ¦ Картина ¦ Картина
+# Palmarès : les gagnants d’un concours ; les meilleurs scores (le mot seul : les prix reçus par une personne)
+gagnants|Palmarès ¦ Победители ¦ Переможці
+scores|Palmarès ¦ Лучшие результаты ¦ Найкращі результати
+# Rejouer : refaire un calcul (le mot seul : rejouer une partie ; « forme|Rejouer » : revoir une animation)
+calcul|Rejouer ¦ Запустить снова ¦ Запустити знову
+# Instantané : une copie à un moment donné (le mot seul : tout de suite)
+copie|Instantané ¦ Снимок ¦ Знімок
+📸 Instantané ¦ 📸 Снимок ¦ 📸 Знімок
+# La feuille : la feuille de marque du Yams (le mot seul : la feuille de papier)
+yams|La feuille ¦ Таблица очков ¦ Таблиця очок
+# Diapositive : la photo sur film (le mot seul : la page d’une présentation)
+photo|Diapositive ¦ Диапозитив ¦ Діапозитив
+# Présentation : un diaporama ; qui présente une émission ; quelques mots pour présenter (le mot seul : la disposition à l’écran)
+🖥️ Présentation ¦ 🖥️ Презентация ¦ 🖥️ Презентація
+emission|Présentation ¦ Ведущие ¦ Ведучі
+texte|Présentation ¦ Введение ¦ Вступ
+# Dossier : une affaire (succession, preuve) ; les papiers d’un animal (le mot seul : le dossier où l’on range des fichiers)
+affaire|Dossier ¦ Дело ¦ Справа
+animal|Dossier ¦ Документы ¦ Документи
+# Proposer : l’app ou un cousin fait une proposition (le mot seul : proposer une réponse dans un jeu)
+✎ Proposer ¦ ✎ Предложить ¦ ✎ Запропонувати
+# Remplir : un formulaire, une salle (le mot seul : remplir de couleur)
+✎ Remplir ¦ ✎ Заполнить ¦ ✎ Заповнити
+＋ Remplir ¦ ＋ Заполнить ¦ ＋ Заповнити
+champ|Remplir ¦ Заполнить ¦ Заповнити
+salle|Remplir ¦ Заполнить ¦ Заповнити
+# Poser : poser des cartes sur la table (le mot seul : insérer)
+jeu|Poser ¦ Выложить ¦ Викласти
+# Analyse : une prise de sang (le mot seul : l’analyse en mathématiques)
+＋ Analyse ¦ ＋ Анализ ¦ ＋ Аналіз
+🧪 Analyse ¦ 🧪 Анализ ¦ 🧪 Аналіз
+# Nouveau site : un site web (« ＋ Nouveau site » seul : un lieu où l’on suit des animaux)
+web|＋ Nouveau site ¦ ＋ Новый сайт ¦ ＋ Новий сайт
+# arrivé : à destination, en avion ou en train (le mot seul : a fini la course)
+voyage|arrivé ¦ прибыл ¦ прибув
+# Classe : celle de l’école ; une catégorie (le mot seul : l’année de recrutement des soldats)
+ecole|Classe ¦ Класс ¦ Клас
+Classe : ¦ Класс: ¦ Клас:
+sorte|Classe ¦ Класс ¦ Клас
+# Capitale : la ville (le mot seul : la première lettre en majuscule)
+⭑ Capitale ¦ ⭑ Столица ¦ ⭑ Столиця
+# Carnet : le carnet d’adresses des soignants (le mot seul : les nouvelles de la famille dans un journal)
+🧑‍⚕️ Carnet ¦ 🧑‍⚕️ Записная книжка ¦ 🧑‍⚕️ Записник
+# Couverture : celle d’un livre (le mot seul : celle d’un toit)
+Couverture… ¦ Обложка… ¦ Обкладинка…
+# Entrée, Sortie : les deux dates du ticket de caisse d’une vie (le mot seul « Entrée » : la touche du clavier)
+ticket|Entrée ¦ Вход ¦ Вхід
+ticket|Sortie ¦ Выход ¦ Вихід
+# Fin : un trait fin (le mot seul : la fin)
+trait|Fin ¦ Тонкий ¦ Тонкий
+# Garde : qui garde l’animal (le mot seul : tiens, dans un exercice)
+🐕 Garde ¦ 🐕 Присмотр ¦ 🐕 Догляд
+# Lancer : démarrer (le mot seul : lancer les dés)
+▶ Lancer ¦ ▶ Запустить ¦ ▶ Запустити
+# mesure : prendre une mesure (le mot seul : la mesure en musique)
+projet|mesure ¦ измерение ¦ вимірювання
+# pièces : celles d’une maison (le mot seul : celles d’un puzzle)
+maison|pièce ¦ комната ¦ кімната
+maison|pièces ¦ комнат ¦ кімнат
+# Portée : les petits d’une chienne (le mot seul : jusqu’où ça va)
+＋ Portée ¦ ＋ Помёт ¦ ＋ Приплід
+# Signe : la personne signe (le mot seul : le signe)
+perfo|Signe ¦ Подписывает ¦ Підписує
+# deniers : la couleur des cartes (le mot seul : la monnaie)
+carte|deniers ¦ монеты ¦ монети
+# Le lien : l’adresse à envoyer (le mot seul : le lien de parenté)
+🔗 Le lien ¦ 🔗 Ссылка ¦ 🔗 Посилання
+# Le plan de métro des familles : lignes, noms de lignes, correspondances (les mots seuls : lignes d’un tableau, nom de famille, ressemblances)
+metro|Ligne ¦ Линия ¦ Лінія
+metro|Lignes ¦ Линии ¦ Лінії
+metro|Les lignes ¦ Линии ¦ Лінії
+metro|Nom ¦ Название ¦ Назва
+metro|Correspondances ¦ Пересадки ¦ Пересадки
+# Mélanger : les cartes, les pièces (le mot seul : mélanger des couleurs)
+mahjong|Mélanger ¦ Перемешать ¦ Перемішати
+🔀 Mélanger ¦ 🔀 Перемешать ¦ 🔀 Перемішати
+🔄 Mélanger ¦ 🔄 Перемешать ¦ 🔄 Перемішати
+# Nouveau plan : le plan des lieux où vivent les animaux (le mot seul : le plan d’un texte)
+＋ Nouveau plan ¦ ＋ Новый план ¦ ＋ Новий план
+# Annuler : revenir en arrière (le mot seul : renoncer)
+cartons3|Annuler ¦ Отменить ¦ Скасувати
+# Page de garde : la première page (les mots seuls : la feuille collée sous la couverture)
+📕 Page de garde ¦ 📕 Титульная страница ¦ 📕 Титульна сторінка
+📕 Page de garde… ¦ 📕 Титульная страница… ¦ 📕 Титульна сторінка…
+# Ranger : mettre dans l’ordre (le mot seul : mettre à sa place)
+↕ Ranger ¦ ↕ Упорядочить ¦ ↕ Упорядкувати
+# Bataille : une vraie bataille (le mot seul : le jeu de cartes)
+histoire|Bataille ¦ Битва ¦ Битва
+roman|Acte {n} ¦ Акт {n} ¦ Дія {n}
+depart|revenu ¦ вернулся ¦ повернувся
+depart|resté ¦ остался ¦ залишився

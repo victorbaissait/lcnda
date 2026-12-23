@@ -82,7 +82,7 @@
         const kind = kindOf(c.catalog?.kind || opts.kind || (c.kingdom === 'Plantae' ? 'plante' : 'animal'));
         const n = c.names || {}, st = c.status, code = st ? iucnCode(st.qid) : '';
         const facts = (c.facts || []).map(f => `<div><dt>${esc(T(f.label))}${f.sex ? ` <small class="muted">(${esc(f.sex)})</small>` : ''}</dt><dd>${esc(fmtFact(f))}</dd></div>`).join('');
-        const cls = (c.classification || []).map(x => `<li><span class="muted">${esc(T(x.rank))}</span> ${x.key ? ext_('https://www.gbif.org/species/' + x.key, x.name) : esc(x.name)}</li>`).join('');
+        const cls = (c.classification || []).map(x => `<li><span class="muted">${esc(T(x.rank, {ctx: 'taxon'}))}</span> ${x.key ? ext_('https://www.gbif.org/species/' + x.key, x.name) : esc(x.name)}</li>`).join('');
         const wp = c.wikipedia;
         const srcs = Object.values(c.sources || {}).map(s => `<li>${ext_(s.url, s.label)} — ${esc(s.licence)}</li>`).join('');
         const pet = opts.petId && kind === 'animal' ? `<div class="esp-petbar"><button type="button" class="button" data-esp-setpet="${esc(c.qid)}" data-esp-label="${esc(n.fr || n.la)}">✓ ${esc(T('C’est l’espèce de {nm}', {nm: opts.petName || T('cet animal')}))}</button></div>` : '';

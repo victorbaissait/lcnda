@@ -6,6 +6,8 @@ Geofabrik de la France filtré par osmium, lu par scripts/osm-france/osm_local.p
  - th-osm-kiosques    : leisure=bandstand, amenity=bandstand, et les kiosques dont le nom dit « musique » ;
  - th-osm-halles      : amenity=marketplace bâti ou couvert (building=*, covered=yes), bâtiments nommés « Halle(s)… », « Marché couvert… » ;
  - th-osm-eclusieres  : bâtiments nommés « Maison éclusière », « Maison de l'éclusier », et les « Gare d'eau » ;
+ - th-osm-gares       : gares et haltes fermées — disused:railway=station|halt, abandoned:railway=station|halt, railway=station + disused=yes,
+                        historic=railway_station (🧭 Données ouvertes en plus) ;
  - th-osm-traces      : voies ferrées et de tramway disparues — railway=abandoned|disused|razed et abandoned:railway=*,
                         razed:railway=*, disused:railway=* — tracés SIMPLIFIÉS (Douglas-Peucker, ~150 m ; 4 décimales) pour rester petits.
 Rien n'est gardé au-delà de 15 Mo par fichier. Lancer : python3 -I scripts/telech-h/build_osm.py [dossier de sortie] [sujet…]
@@ -27,9 +29,12 @@ Q = {
     'eclusieres': [('maison', 'nwr["building"]["name"~"[Mm]aison ([ée]clusi[èe]re|de l.[ée]clusier|d.[ée]clusier)"]'), ('maison', 'nwr["historic"]["name"~"[Mm]aison ([ée]clusi|de l.[ée]clusier)"]'),
                    ('gare', 'nwr["name"~"^[Gg]are d.[Ee]au"]')],
     'traces': [('ligne', 'way["railway"~"^(abandoned|disused|razed)$"]'), ('ligne', 'way["abandoned:railway"]'), ('ligne', 'way["razed:railway"]'), ('ligne', 'way["disused:railway"]')],
+    # 🚂 gares et haltes fermées (🧭 Données ouvertes en plus, heritage-donnees-ouvertes-plus.js « Chemins de fer d'autrefois »)
+    'gares': [('gare', 'nwr["disused:railway"="station"]'), ('gare', 'nwr["abandoned:railway"="station"]'), ('gare', 'nwr["railway"="station"]["disused"="yes"]'),
+              ('gare', 'nwr["historic"="railway_station"]'), ('halte', 'nwr["disused:railway"="halt"]'), ('halte', 'nwr["abandoned:railway"="halt"]')],
 }
 WHAT = {'kiosques': 'Kiosques à musique (OpenStreetMap)', 'halles': 'Halles et marchés couverts (OpenStreetMap)', 'eclusieres': 'Maisons éclusières et gares d’eau (OpenStreetMap)',
-        'traces': 'Voies ferrées et de tramway disparues, tracés simplifiés (OpenStreetMap)'}
+        'traces': 'Voies ferrées et de tramway disparues, tracés simplifiés (OpenStreetMap)', 'gares': 'Gares et haltes de chemin de fer fermées (OpenStreetMap)'}
 
 
 OPL = os.environ.get('OSM_OPL')  # extrait Geofabrik filtré par osmium (.github/workflows/osm-france.yml) : plus d'Overpass

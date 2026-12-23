@@ -52,6 +52,8 @@ function premier_csrf_for(string $id): string
 {
     $s = (string) ($_SESSION['csrf'] ?? '');
     if ($s === '') { return ''; }
+    $base = $id === '' ? substr(premier_genealogy_db_path(''), strlen(SHARED_DATA_DIR) + 1) : 'genealogy.sqlite'; // « Base active »
+    if ($base !== 'genealogy.sqlite') { $id = '|data/' . $base; }
     return $id === '' ? $s : substr(hash_hmac('sha256', 'genealogy:' . $id, $s), 0, 48);
 }
 
@@ -149,8 +151,9 @@ function premier_example_open(): array
     if ($id === '') {
         require_once __DIR__ . '/exemple.php';
         $id = (string) genealogy_action('genealogy_create', ['name' => EXEMPLE_NAME])['id'];
-        $reg = genealogies_registry();
     }
+    $lock = genealogies_registry_lock();
+    $reg = genealogies_registry();
     foreach ($reg['list'] as &$g) {
         if ($g['id'] === $id) { $g['example'] = true; $g['from'] = GENEALOGY_ID; }
     }
@@ -200,6 +203,7 @@ function premier_example_leave(): array
 {
     $entry = premier_example_entry();
     if (!$entry) { throw new RuntimeException('Ce n’est pas la base d’exemple.'); }
+    $lock = genealogies_registry_lock();
     $reg = genealogies_registry();
     $from = (string) ($entry['from'] ?? '');
     if ($from !== '' && !in_array($from, array_column($reg['list'], 'id'), true)) { $from = ''; }

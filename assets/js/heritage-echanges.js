@@ -99,7 +99,7 @@
                 <fieldset class="h-rc-modes"><legend>Les vivants et les fiches confidentielles (toujours cachés)</legend>
                 <label class="checkbox-line"><input type="radio" name="living" value="anon" checked> Anonymes (« Personne vivante »), pour que les branches restent reliées</label>
                 <label class="checkbox-line"><input type="radio" name="living" value="drop"> Retirés du fichier</label></fieldset>
-                <label class="checkbox-line"><input type="checkbox" name="include_notes" checked> Notes</label><label class="checkbox-line"><input type="checkbox" name="include_sources" checked> Sources</label>`,
+                <label class="checkbox-line"><input type="checkbox" name="include_notes" checked> ${T('Notes')}</label><label class="checkbox-line"><input type="checkbox" name="include_sources" checked> Sources</label>`,
             run: form => download('export_gedcom', {target: 'geneanet', gedcom_version: '5.5.1', share: '1', living: form.querySelector('[name=living]:checked').value, include_living: '1', include_media: '1',
                 include_notes: form.elements.include_notes.checked ? '1' : '0', include_sources: form.elements.include_sources.checked ? '1' : '0', rel_skip: form.dataset.relSkip === '1' ? '1' : '0'}, {noun: 'fichier'})},
         gramps: {icon: '🌳', title: 'Vers Gramps', what: 'fichier .gramps',
@@ -122,7 +122,7 @@
             onOpen: bindShare, run: form => download('export_plus', {format: 'geojson', ...shareParams(form)}, {noun: 'lieu', many: 'lieux', skippedText: n => `${plural(n, 'lieu', 'lieux')} sans coordonnées laissé${n > 1 ? 's' : ''} de côté`})},
         obsidian: {icon: '🗒', title: 'Pour Obsidian (notes Markdown)', what: 'dossier de notes',
             body: () => `<p>Un dossier (fichier .zip) de notes Markdown à ouvrir comme « coffre » dans Obsidian (ou Logseq, Zettlr…) : une note par personne (identité, événements, sources, notes) et une par lieu, reliées par des liens <code>[[…]]</code> vers les parents, les enfants, les conjoints et les lieux. La « vue graphique » d’Obsidian montre alors toute la famille.</p>${scopeBlock()}
-                <fieldset class="h-rc-modes"><legend>Dans chaque note</legend><label class="checkbox-line"><input type="checkbox" name="sources" checked> Sources</label><label class="checkbox-line"><input type="checkbox" name="notes" checked> Notes</label></fieldset>${shareBlock(true)}`,
+                <fieldset class="h-rc-modes"><legend>Dans chaque note</legend><label class="checkbox-line"><input type="checkbox" name="sources" checked> Sources</label><label class="checkbox-line"><input type="checkbox" name="notes" checked> ${T('Notes')}</label></fieldset>${shareBlock(true)}`,
             onOpen: dl => { bindShare(dl); bindScope(dl); }, run: form => { const sc = scopeParams(form); if (!sc) return false;
                 return download('export_plus', {format: 'obsidian', ...sc, ...shareParams(form), sources: form.elements.sources.checked ? '1' : '0', notes: form.elements.notes.checked ? '1' : '0'}, {noun: 'note de personne', many: 'notes de personnes', feminine: true}); }},
         graphml: {icon: '🕸', title: 'Réseau familial (GraphML)', what: 'GraphML',

@@ -623,7 +623,7 @@
             if (it.stamp && STAMP_C[it.stamp]) { const [l, cc] = STAMP_C[it.stamp]; s += `<g transform="translate(${(x + w - 6).toFixed(1)} ${(y + 4).toFixed(1)}) rotate(-12)"><rect x="-90" y="-2" width="86" height="21" fill="none" stroke="${cc}" stroke-width="2"/><text x="-47" y="13" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="${cc}">${esc(i18n(l).toUpperCase())}</text></g>`; }
             out.push(`<g data-kind="${esc(it.type)}"${rot}${op}>${s}</g>`);
         }
-        return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><title>${esc(P.title())}</title><rect width="100%" height="100%" fill="#ffffff"/>\n${out.join('\n')}\n</svg>`;
+        return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><title>${esc(P.title())}</title><rect width="100%" height="100%" fill="#ffffff"/>\n${out.join('\n')}\n</svg>`.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
     }
 
     /* ═════ 🛡 9. le bandeau des vivants (dans la fenêtre d'export) · les formats en plus ═════ */

@@ -20,7 +20,7 @@
     const pal = spec => R.PALETTES?.[spec.o?.palette] || R.PALETTES?.vive || ['#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f', '#edc948', '#b07aa1', '#ff9da7', '#9c755f', '#bab0ac'];
     const pick = (spec, i, c) => color(c, pal(spec)[((i % pal(spec).length) + pal(spec).length) % pal(spec).length]);
     const textW = (s, fs) => [...String(s ?? '')].reduce((w, ch) => w + (/[ilI.,:;'!|]/.test(ch) ? .28 : /[mwMW@]/.test(ch) ? .85 : /[A-Z]/.test(ch) ? .66 : /\s/.test(ch) ? .3 : .55), 0) * fs;
-    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
+    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; const n = Math.max(2, Math.ceil(max / fs / .27) + 2); if (s.length > n) s = s.slice(0, n); while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
     const T = (x, y, s, {size = 12, anchor = 'start', weight = 400, fill = 'currentColor', baseline = 'middle', op = 0} = {}) =>
         `<text x="${r2(x)}" y="${r2(y)}" font-size="${r2(size)}" text-anchor="${anchor}" dominant-baseline="${baseline}" font-weight="${weight}" fill="${esc(fill)}"${op ? ` fill-opacity="${op}"` : ''}>${esc(s)}</text>`;
     const tip = s => `<title>${esc(s)}</title>`;
@@ -45,19 +45,23 @@
         if (o.shape === 'fans') return doubleFan(spec, list, W, fs);
         const gens = [...new Set(list.map(r => r.gen))].sort((a, b) => a - b), rowH = clamp(num(o.rowHeight) || fs * 3.4, fs * 2.2, 140), gap = clamp(num(o.gap) || fs * 1.6, 6, 100);
         const top = clamp(num(o.top), 0, 40) || 4, cUp = color(o.upColor, '#4e79a7'), cDown = color(o.downColor, '#59a14f'), cMid = color(o.midColor, '#e15759');
+        // 🎬 la construction (o.avance) : la personne, puis une génération de plus en haut et en bas
+        const AX = ext.animeConstruit, av = AX?.av(o) ?? null, far = Math.max(1, ...gens.map(Math.abs)), kg = g => (av === null || !g ? 1 : AX.prog(av, Math.abs(g) - 1, far)); if (av !== null) AX.sayGen(av, far + 1);
         let svg = '', y = top; const pos = new Map(), lw = o.genLabels !== false && W > 420 ? fs * 6.2 : 0, AW = W - lw; // la place des noms de générations, à gauche
         gens.forEach(g => {
             const row = list.filter(r => r.gen === g), n = row.length, bw = Math.min(AW * .4, Math.max(fs * 4, (AW - 8) / n - 6)), total = n * bw + (n - 1) * 6, x0 = lw + (AW - total) / 2;
             row.forEach((r, i) => { const x = x0 + i * (bw + 6), c = g < 0 ? cUp : g > 0 ? cDown : cMid, ink = contrast(c);
+                const at0 = svg.length;
                 svg += `<g>${tip(`${r.name}${r.dates ? ' · ' + r.dates : ''}${r.note ? ' — ' + r.note : ''}`)}<rect x="${r2(x)}" y="${r2(y)}" width="${r2(bw)}" height="${r2(rowH)}" rx="${r2(clamp(num(o.radius ?? 6), 0, 30))}" fill="${c}" fill-opacity="${g === 0 ? 1 : .88}"/>`
                     + T(x + bw / 2, y + rowH * (r.dates && rowH > fs * 2.6 ? .38 : .5), cut(r.name, bw - 8, fs * (g === 0 ? 1 : .9)), {size: fs * (g === 0 ? 1 : .9), anchor: 'middle', weight: g === 0 ? 700 : 600, fill: ink})
                     + (r.dates && rowH > fs * 2.6 ? T(x + bw / 2, y + rowH * .72, cut(r.dates, bw - 8, fs * .75), {size: fs * .75, anchor: 'middle', fill: ink, op: .85}) : '') + '</g>';
+                if (av !== null) svg = svg.slice(0, at0) + AX.pop(kg(g) * 2 - 1, x + bw / 2, y + rowH / 2, svg.slice(at0));
                 pos.set(r, [x + bw / 2, y]); });
-            if (lw) svg += T(4, y + rowH / 2, g === 0 ? '' : g < 0 ? (-g === 1 ? i18n('Parents') : -g === 2 ? i18n('Grands-parents') : i18n('Gén. {g}', {g: String(g)})) : (g === 1 ? i18n('Enfants') : g === 2 ? i18n('Petits-enfants') : i18n('Gén. +{g}', {g: String(g)})), {size: fs * .7, op: .6});
+            if (lw && kg(g) > .5) svg += T(4, y + rowH / 2, g === 0 ? '' : g < 0 ? (-g === 1 ? i18n('Parents') : -g === 2 ? i18n('Grands-parents') : i18n('Gén. {g}', {g: String(g)})) : (g === 1 ? i18n('Enfants') : g === 2 ? i18n('Petits-enfants') : i18n('Gén. +{g}', {g: String(g)})), {size: fs * .7, op: .6});
             y += rowH + gap;
         });
         if (o.links !== false) { const mid = list.find(r => r.gen === 0), [mx, my] = pos.get(mid); let lines = '';
-            list.filter(r => r.gen !== 0).forEach(r => { const [x, yy] = pos.get(r); const fromY = r.gen < 0 ? yy + rowH : yy; const toY = r.gen < 0 ? my : my + rowH; lines += `<path d="M${r2(x)} ${r2(fromY)}C${r2(x)} ${r2((fromY + toY) / 2)} ${r2(mx)} ${r2((fromY + toY) / 2)} ${r2(mx)} ${r2(toY)}" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="1.2"/>`; });
+            list.filter(r => r.gen !== 0).forEach(r => { const [x, yy] = pos.get(r); const fromY = r.gen < 0 ? yy + rowH : yy; const toY = r.gen < 0 ? my : my + rowH, k = kg(r.gen) * 2; if (k <= 0) return; lines += `<path${k < 1 ? AX.dash(k, true) : ''} d="M${r2(x)} ${r2(fromY)}C${r2(x)} ${r2((fromY + toY) / 2)} ${r2(mx)} ${r2((fromY + toY) / 2)} ${r2(mx)} ${r2(toY)}" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="1.2"/>`; });
             svg = lines + svg; }
         const up = list.filter(r => r.gen < 0).length, down = list.filter(r => r.gen > 0).length;
         return {h: Math.max(num(o.height) || 0, y - gap + 4), svg, legend: [{label: 'Ascendants', color: cUp}, {label: 'La personne', color: cMid}, {label: 'Descendants', color: cDown}], desc: `Sablier : ${up} ascendant${up > 1 ? 's' : ''} au-dessus, ${down} descendant${down > 1 ? 's' : ''} au-dessous.`};
@@ -90,7 +94,9 @@
             const t = cut(r.name, room, size); if (!t) return '';
             return `<text x="${r2(x)}" y="${r2(y)}" font-size="${r2(size)}" text-anchor="middle" dominant-baseline="middle" font-weight="600" fill="${contrast(f)}" transform="rotate(${r2(rot)} ${r2(x)} ${r2(y)})">${esc(t)}</text>`; };
         let svg = '';
-        const part = (a0, a1, rA, rB, r, f, dashed) => `<g>${r ? tip(`${r.name}${r.dates ? ' · ' + r.dates : ''}${r.value ? ' · ' + r.value : ''}${r.note ? ' — ' + r.note : ''}`) : tip(i18n('Ancêtre à trouver'))}<path d="${arc(cx, cy, rA, rB, a0, a1)}" fill="${f}" stroke="#ffffff" stroke-width="1"${dashed ? ' fill-opacity=".25" stroke-dasharray="3 2"' : ''}/>${r ? label(a0, a1, rA, rB, r, f) : ''}</g>`;
+        const AX = ext.animeConstruit, av = AX?.av(o) ?? null, kr = rA => (av === null ? 1 : AX.prog(av, Math.round((rA - r0) / ring), G)); if (av !== null) AX.sayGen(av, G + 1); // 🎬 un anneau de plus en haut et en bas
+        const part = (a0, a1, rA, rB, r, f, dashed) => (av === null ? part1(a0, a1, rA, rB, r, f, dashed) : (rings.push([rA, AX.ringOut(kr(rA), cx, cy, rA, rB, part1(a0, a1, rA, rB, r, f, dashed))]), '')), rings = [];
+        const part1 = (a0, a1, rA, rB, r, f, dashed) => `<g>${r ? tip(`${r.name}${r.dates ? ' · ' + r.dates : ''}${r.value ? ' · ' + r.value : ''}${r.note ? ' — ' + r.note : ''}`) : tip(i18n('Ancêtre à trouver'))}<path d="${arc(cx, cy, rA, rB, a0, a1)}" fill="${f}" stroke="#ffffff" stroke-width="1"${dashed ? ' fill-opacity=".25" stroke-dasharray="3 2"' : ''}/>${r ? label(a0, a1, rA, rB, r, f) : ''}</g>`;
         // en haut : de π (à gauche, côté paternel) à 2π (à droite, côté maternel)
         for (let g = 1; g <= G1; g++) { const n = 2 ** g, rA = r0 + (g - 1) * ring, rB = rA + ring - 1;
             for (let i = 0; i < n; i++) { const s0 = n + i, r = slot.get(s0), a0 = Math.PI + Math.PI * i / n, a1 = a0 + Math.PI / n, side = i < n / 2 ? 'pat' : 'mat';
@@ -100,7 +106,7 @@
         const placeKids = (p, a0, a1, g, branch) => { const ks = kids.get(p) || []; if (!ks.length || g > G2) return; const tot = ks.reduce((a, k) => a + (o.fanSize === 'equal' ? 1 : weight(k)), 0); let a = a0;
             ks.forEach((k, i) => { const w = (a1 - a0) * (o.fanSize === 'equal' ? 1 : weight(k)) / tot, b = g === 1 ? i : branch, rA = r0 + (g - 1) * ring;
                 svg += part(Math.PI - (a + w), Math.PI - a, rA, rA + ring - 1, k, fill(k, 'down', g, b)); placeKids(k, a, a + w, g + 1, b); a += w; }); };
-        placeKids(me, 0, Math.PI, 1, 0);
+        placeKids(me, 0, Math.PI, 1, 0); if (av !== null) svg += rings.sort((a, b) => b[0] - a[0]).map(x => x[1]).join(''); // l'anneau qui pousse sort de derrière les autres
         svg += `<g>${tip(`${me.name}${me.dates ? ' · ' + me.dates : ''}`)}<circle cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(r0 - 1)}" fill="${cMid}"/>${T(cx, cy - (me.dates ? fs * .45 : 0), cut(me.name, r0 * 1.8, fs * .9), {size: fs * .9, anchor: 'middle', weight: 800, fill: contrast(cMid)})}${me.dates ? T(cx, cy + fs * .6, cut(me.dates, r0 * 1.7, fs * .7), {size: fs * .7, anchor: 'middle', fill: contrast(cMid), op: .85}) : ''}</g>`;
         const legend = by === 'value' ? (vals.length ? [{label: fmt(vlo), color: lowC}, {label: fmt(vhi), color: highC}] : []) : by === 'gen' ? [{label: 'Ascendants', color: cUp}, {label: 'La personne', color: cMid}, {label: 'Descendants', color: cDown}]
             : [{label: 'Côté paternel', color: cUp}, {label: 'Côté maternel', color: cMat}, {label: 'La personne', color: cMid}];

@@ -116,6 +116,8 @@
     for (const key of ['personBlocks', 'dashboard', 'dashboardConfig']) ext[key] = ext[key] || {};
     const A = () => root.LCNDA_APP, UI = () => root.LCNDA_UI || {}, P = () => root.LCNDA_PICKER, SV = () => root.LCNDA_SUIVI;
     const i18n = (s, v) => (root.LCNDA_I18N ? root.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m))); // 🌐 docs/I18N.md
+    /** l'heure d'un passage devant le piège photo, dans la langue de l'app */
+    const passAt = t => { const L = root.LCNDA_I18N, d = new Date(t); return L?.fmtDate ? `${L.fmtDate(d, {day: '2-digit', month: '2-digit', year: 'numeric'})} ${L.fmtTime(d)}` : d.toLocaleString('fr-FR').slice(0, 16); };
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const api = (...a) => A().api(...a);
     const toast = (...a) => A().toast(...a);
@@ -143,6 +145,8 @@
         ['family', '🕰 Les animaux de la famille à travers le temps', '✓ un lien avec la généalogie · ✗ —'], ['beasts', '📜 Les bêtes des ancêtres', '✓ la ferme d’autrefois · ✗ à saisir à la main'],
         ['compare', '⇆ Comparer deux animaux', '✓ choisir un reproducteur · ✗ —'], ['lots', '🐄 Les lots', '✓ gros gain de temps · ✗ —'],
         ['ident', '🔔 L’identification à jour', '✓ un animal perdu est retrouvé · ✗ —'], ['livret', '📖 Le livret de l’animal', '✓ tout en un document · ✗ —']];
+    /** 🌡 l'alerte ne se montre (outil, widget, seuils, « vit dehors ») que si la météo de l'app sait prévoir : sinon elle ne dirait jamais rien */
+    const canForecast = () => typeof ext.meteo?.forecast === 'function';
     function prefs() {
         let v = {}; try { v = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (_) { v = {}; }
         const num = (x, d, a, b) => { const n = Number(x); return Number.isFinite(n) && n >= a && n <= b ? n : d; };
@@ -209,14 +213,14 @@
         const nextLine = (kind, weeks, rkey) => { const l = lastOf(care, kind), r = rem[`${rkey}:${id}`]; const n = r?.due || (l ? nextDue(l.iso, l.data?.weeks || weeks) : ''); return n ? `<p class="sp2-next ${n < today() ? 'is-late' : ''}">${esc(i18n('Prochaine fois : {d}', {d: dFr(n)}))}${r ? ` <small>${esc(i18n('🔔 dans ⏰ Rappels'))}</small>` : ''}</p>` : ''; };
         if (p.on.hoof && SHOW.hoof(d)) {
             const list = care.filter(c => c.kind === 'hoof');
-            sec.push(`<section class="sp2-sec"><h4>${esc(i18n('🐴 Sabots : maréchal-ferrant et parage'))}</h4>${nextLine('hoof', p.hoofWeeks, 'hoof')}${list.length ? `<ul class="sp2-list">${list.slice(0, 6).map(visitRow).join('')}</ul>` : `<p class="muted">${esc(i18n('Aucune visite notée.'))}</p>`}${ro ? '' : `<button type="button" class="button small" data-sp2-care-new="hoof" data-sp2-pet="${id}">${esc(i18n('＋ Visite des sabots'))}</button>`}</section>`);
+            sec.push(`<section class="sp2-sec"><h4>${esc(i18n('🐴 Sabots : maréchal-ferrant et parage'))}</h4>${nextLine('hoof', p.hoofWeeks, 'hoof')}${list.length ? `<ul class="sp2-list">${list.slice(0, 6).map(visitRow).join('')}</ul>` : `${window.LCNDA_APP.empty(i18n('Aucune visite notée.'))}`}${ro ? '' : `<button type="button" class="button small" data-sp2-care-new="hoof" data-sp2-pet="${id}">${esc(i18n('＋ Visite des sabots'))}</button>`}</section>`);
         }
         if (p.on.groom && (SHOW.groom(d) || SHOW.shear(d))) {
             const list = care.filter(c => c.kind === 'groom' || c.kind === 'shear'), wool = care.filter(c => c.kind === 'shear' && c.data?.wool_kg != null);
             const byYear = {}; wool.forEach(c => { const y = (c.iso || '').slice(0, 4); byYear[y] = (byYear[y] || 0) + Number(c.data.wool_kg); });
             sec.push(`<section class="sp2-sec"><h4>${esc(SHOW.shear(d) ? i18n('✂️ Tonte et toilettage') : i18n('✂️ Toilettage'))}</h4>${nextLine(SHOW.shear(d) && !SHOW.groom(d) ? 'shear' : 'groom', p.groomWeeks, SHOW.shear(d) && !SHOW.groom(d) ? 'shear' : 'groom')}
                 ${Object.keys(byYear).length ? `<p class="sp2-wool">🧶 ${Object.entries(byYear).sort().slice(-4).map(([y, k]) => `${esc(y)} : <b>${esc(String(Math.round(k * 10) / 10).replace('.', ','))} kg</b>`).join(' · ')}</p>` : ''}
-                ${list.length ? `<ul class="sp2-list">${list.slice(0, 6).map(visitRow).join('')}</ul>` : `<p class="muted">${esc(i18n('Aucune séance notée.'))}</p>`}
+                ${list.length ? `<ul class="sp2-list">${list.slice(0, 6).map(visitRow).join('')}</ul>` : `${window.LCNDA_APP.empty(i18n('Aucune séance notée.'))}`}
                 ${ro ? '' : `<div class="sp2-row">${SHOW.groom(d) ? `<button type="button" class="button small" data-sp2-care-new="groom" data-sp2-pet="${id}">${esc(i18n('＋ Toilettage'))}</button>` : ''}${SHOW.shear(d) ? `<button type="button" class="button small" data-sp2-care-new="shear" data-sp2-pet="${id}">${esc(i18n('＋ Tonte'))}</button>` : ''}</div>`}</section>`);
         }
         if (p.on.ident && SHOW.ident(d)) {
@@ -232,7 +236,7 @@
             sec.push(`<section class="sp2-sec"><h4>${esc(i18n('🧳 Préparer un voyage'))}</h4><p>${t.country ? esc(i18n('{c}, départ le {d}', {c: t.country, d: t.go ? dFr(t.go) : '?'})) : esc(i18n('Aucun voyage en préparation.'))} <small class="muted">${esc(i18n('{n} sur {t} cochés', {n: done, t: TRAVEL.length}))}</small></p>
                 <button type="button" class="button small secondary" data-sp2-travel="${id}">${esc(i18n('🧳 La liste du voyage'))}</button></section>`);
         }
-        if (p.on.alert && SHOW.outdoor(d)) {
+        if (p.on.alert && canForecast() && SHOW.outdoor(d)) {
             const on = !!info.docs?.outdoor?.on;
             sec.push(`<section class="sp2-sec"><h4>${esc(i18n('🌡 Dehors'))}</h4>${ro ? `<p>${esc(on ? i18n('Vit dehors.') : i18n('Vit à l’abri.'))}</p>` : UI().toggleHtml ? UI().toggleHtml(i18n('Vit dehors (pour l’alerte chaleur et gel)'), {checked: on, attrs: `data-sp2-outdoor="${id}"`}) : `<label class="checkbox-line"><input type="checkbox" data-sp2-outdoor="${id}" ${on ? 'checked' : ''}> ${esc(i18n('Vit dehors (pour l’alerte chaleur et gel)'))}</label>`}</section>`);
         }
@@ -288,7 +292,7 @@
         const list = (info.care || []).filter(c => c.kind === 'bcs').sort((a, b) => (a.iso || '').localeCompare(b.iso || ''));
         const last = list[list.length - 1];
         const spark = list.length > 1 ? (() => { const W = 220, H = 50, x = i => 6 + i * (W - 12) / (list.length - 1), y = s => H - 6 - (Number(s) - 1) / ((c => c)(list[0].data?.scale || scale) - 1) * (H - 12); return `<svg class="sp2-bcs-spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(i18n('Les notes dans le temps'))}"><path d="${list.map((c, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(c.data?.score).toFixed(1)}`).join(' ')}" fill="none" stroke="currentColor" stroke-width="2"/>${list.map((c, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(c.data?.score).toFixed(1)}" r="3"><title>${esc(`${frOf(c.iso)} : ${c.data?.score}`)}</title></circle>`).join('')}</svg>`; })() : '';
-        h.innerHTML = `<div class="sp2-bcs"><h4>${esc(i18n('⚖️ Note d’état corporel'))}</h4>${last ? `<div class="sp2-bcs-main">${bcsFigure(last.data.score, last.data.scale || scale)}<div><p class="sp2-big"><b>${esc(String(last.data.score).replace('.', ','))}</b> / ${last.data.scale || scale}</p>${bcsGauge(last.data.score, last.data.scale || scale)}<p>${esc(i18n(bcsWords(last.data.score, last.data.scale || scale)))}</p><p class="muted">${esc(i18n('Le {d}', {d: dFr(last.iso)}))}</p></div></div>${spark}` : `<p class="muted">${esc(i18n('Pas encore de note. Elle dit ce que le poids ne dit pas : maigre, juste bien ou trop gras.'))}</p>`}
+        h.innerHTML = `<div class="sp2-bcs"><h4>${esc(i18n('⚖️ Note d’état corporel'))}</h4>${last ? `<div class="sp2-bcs-main">${bcsFigure(last.data.score, last.data.scale || scale)}<div><p class="sp2-big"><b>${esc(String(last.data.score).replace('.', ','))}</b> / ${last.data.scale || scale}</p>${bcsGauge(last.data.score, last.data.scale || scale)}<p>${esc(i18n(bcsWords(last.data.score, last.data.scale || scale)))}</p><p class="muted">${esc(i18n('Le {d}', {d: dFr(last.iso)}))}</p></div></div>${spark}` : `${window.LCNDA_APP.empty(i18n('Pas encore de note. Elle dit ce que le poids ne dit pas : maigre, juste bien ou trop gras.'))}`}
             <p class="muted sp2-small">${esc(i18n('Échelle de 1 à {n} ; une note d’œil et de main, à refaire au même moment de l’année. Pas un avis vétérinaire.', {n: scale}))}</p>
             ${ro ? '' : `<button type="button" class="button small" data-sp2-bcs-new="${id}">${esc(i18n('＋ Noter l’état'))}</button>`}</div>`;
     };
@@ -585,7 +589,7 @@
             box.querySelector('[data-pl-sel]')?.addEventListener('change', e => { cur = Number(e.target.value); pastures = null; run(draw(false)); });
             box.querySelector('[data-pl-new]')?.addEventListener('click', async () => { const n = await A().askText({title: i18n('Nouveau plan'), value: i18n('La ferme'), okLabel: i18n('Créer')}); if (!n?.trim()) return; const r = await post('plan_save', {name: n.trim(), cells: [], w: 600, h: 400}); cur = r.id; editing = true; await draw(); undo(i18n('Plan créé.'), async () => { await post('delete', {type: 'plan', id: r.id}); await draw(); }); });
             box.querySelector('[data-pl-edit]')?.addEventListener('click', () => { editing = !editing; run(draw(false)); });
-            box.querySelector('[data-pl-layout]')?.addEventListener('click', () => { const s = box.querySelector('[data-sp2-svg]'); if (!s || !ext.suiviPlus?.toLayout) return toast(i18n('L’atelier de mise en page n’est pas disponible ici.'), 'error'); const c = s.cloneNode(true); c.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); c.setAttribute('font-family', 'Arial, Helvetica, sans-serif'); c.insertAdjacentHTML('afterbegin', '<style>.sp2-plan-bg{fill:#fff}.sp2-cell rect{fill:#eef3ff;stroke:#111;stroke-width:2}.sp2-pchip rect{fill:#055dff}.sp2-pchip text{fill:#fff;font-size:11px}.sp2-cell-name{font-size:12px;font-weight:700}.sp2-more{font-size:11px}</style>'); dlg.close(); run(ext.suiviPlus.toLayout(c.outerHTML, pl.name, i18n('Plan des lieux au {d}', {d: dFr(today())}))); });
+            box.querySelector('[data-pl-layout]')?.addEventListener('click', () => { const s = box.querySelector('[data-sp2-svg]'); if (!s || !ext.suiviPlus?.toLayout) return toast(i18n('L’atelier de mise en page n’est pas disponible ici.'), 'error'); const c = s.cloneNode(true); c.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); c.setAttribute('font-family', 'Arial, Helvetica, sans-serif'); c.insertAdjacentHTML('afterbegin', '<style>.sp2-plan-bg{fill:#fff}.sp2-cell rect{fill:#eef3ff;stroke:#111;stroke-width:2}.sp2-pchip rect{fill:#055dff}.sp2-pchip text{fill:#fff;font-size:11px}.sp2-cell-name{font-size:12px;font-weight:700}.sp2-more{font-size:11px}</style>'); dlg.close(); run(ext.suiviPlus.toLayout(new XMLSerializer().serializeToString(c), pl.name, i18n('Plan des lieux au {d}', {d: dFr(today())}))); });
             const svg = box.querySelector('[data-sp2-svg]'); if (!svg || !pl || RO()) return;
             if (editing) {
                 let start = null, ghost = null;
@@ -637,7 +641,7 @@
                 if (b.dataset.fNew !== undefined) return run(fosterEdit(null, draw));
                 if (b.dataset.fEdit) return run(fosterEdit(f, draw));
                 if (b.dataset.fDel) return run(delWithUndo('foster', f.id, i18n('Accueil supprimé.'), () => run(draw())));
-                if (b.dataset.fCsv !== undefined) return run(get('foster_csv').then(r => { const a = Object.assign(document.createElement('a'), {href: URL.createObjectURL(new Blob([r.csv], {type: 'text/csv;charset=utf-8'})), download: r.filename}); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }));
+                if (b.dataset.fCsv !== undefined) return run(get('foster_csv').then(/* cellules déjà protégées côté serveur : sp2_foster_csv, même règle que csvSafe */ r => { const a = Object.assign(document.createElement('a'), {href: URL.createObjectURL(new Blob([r.csv], {type: 'text/csv;charset=utf-8'})), download: r.filename}); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }));
             };
         };
         run(draw());
@@ -705,7 +709,7 @@
             groups = groupPassages(photos, Number(form.elements.gap.value));
             const noExif = photos.filter(x => x.fromFile).length, prev = dlg.querySelector('[data-t-prev]');
             prev.innerHTML = `<p><b>${esc(i18n('{n} photos, {g} passages', {n: photos.length, g: groups.length}))}</b>${noExif ? ` · <span class="sp2-warn">${esc(i18n('{n} sans date dans la photo : date du fichier prise', {n: noExif}))}</span>` : ''}</p><p class="muted" data-t-prog></p>
-                <div class="sp2-passages">${groups.map((g, i) => `<section class="sp2-pass"><header><b>${esc(new Date(g.t0).toLocaleString('fr-FR', {dateStyle: 'short', timeStyle: 'short'}))}</b> · ${esc(i18n('{n} photo(s)', {n: g.items.length}))} <label class="checkbox-line"><input type="checkbox" data-t-skip="${i}"> ${esc(i18n('ne pas garder'))}</label></header>
+                <div class="sp2-passages">${groups.map((g, i) => `<section class="sp2-pass"><header><b>${esc(passAt(g.t0))}</b> · ${esc(i18n('{n} photo(s)', {n: g.items.length}))} <label class="checkbox-line"><input type="checkbox" data-t-skip="${i}"> ${esc(i18n('ne pas garder'))}</label></header>
                     <div class="sp2-thumbs">${g.items.slice(0, 3).map(it => `<img alt="" data-t-thumb="${esc(it.name)}">`).join('')}${g.items.length > 3 ? `<span>+${g.items.length - 3}</span>` : ''}</div>
                     <div class="form-grid"><label>${esc(i18n('Espèce vue'))}<input data-t-sp="${i}" maxlength="80" list="sp2-trap-species" placeholder="${esc(i18n('Renard roux, chevreuil…'))}"></label><label>${esc(i18n('Combien'))}<input type="number" min="0" max="10000" data-t-n="${i}"></label><div data-t-pet="${i}"><span class="pk-lab">${esc(i18n('L’animal (s’il a une fiche)'))}</span>${P().pickerField({name: '', hiddenName: false, kind: 'pet'})}</div></div></section>`).join('')}</div>
                 <datalist id="sp2-trap-species">${['Renard roux', 'Chevreuil', 'Sanglier', 'Blaireau', 'Fouine', 'Hérisson', 'Chat', 'Cerf élaphe', 'Lièvre', 'Écureuil roux'].map(s => `<option value="${esc(i18n(s))}">`).join('')}</datalist>`;
@@ -771,7 +775,7 @@
     async function specOfField(field, host) {
         const MP = root.LCNDA_MEDIA_PICKER, ids = MP?.mediaValue?.(field) || [];
         const items = ids.length && MP?.loadMedia ? await MP.loadMedia(ids) : [], au = items.find(m => m.media_type === 'audio');
-        if (!au) { host.innerHTML = `<p class="muted">${esc(i18n('Aucun son dans cette observation.'))}</p>`; return; }
+        if (!au) { host.innerHTML = `${window.LCNDA_APP.empty(i18n('Aucun son dans cette observation.'))}`; return; }
         const r = await fetch(mediaUrl(au.filename)); if (!r.ok) { host.innerHTML = `<p class="muted">${esc(i18n('Ce son n’a pas pu être lu ici.'))}</p>`; return; }
         await specOf(await r.arrayBuffer(), host);
     }
@@ -848,7 +852,7 @@
     };
     FILL.beasts = async h => {
         const pid = Number(h.dataset.sp2Id), B = await get('beasts', {person_id: pid}), ro = RO();
-        if (!B.items.length) { h.innerHTML = `<p class="muted">${esc(i18n('Aucune bête relevée. Dans un inventaire après décès, un contrat de mariage ou un recensement agricole, note les animaux cités : on voit la ferme à chaque époque.'))}</p>`; return; }
+        if (!B.items.length) { h.innerHTML = `${window.LCNDA_APP.empty(i18n('Aucune bête relevée. Dans un inventaire après décès, un contrat de mariage ou un recensement agricole, note les animaux cités : on voit la ferme à chaque époque.'))}`; return; }
         const by = {}; B.items.forEach(x => { const k = x.year ? String(x.year) : (x.date || '?'); (by[k] = by[k] || []).push(x); });
         h.innerHTML = `<div class="sp2-beasts">${Object.entries(by).sort(([a], [b]) => a.localeCompare(b)).map(([k, list]) => `<section><h4>${esc(k)}</h4><ul class="sp2-list">${list.map(x => `<li><b>${x.count ?? '?'}</b> ${esc(x.species)}${x.value ? ` · ${esc(x.value)}` : ''}${x.act_id ? ` · 📜 ${esc(B.acts?.[x.act_id] || i18n('acte'))}` : ''}${x.note ? ` <small class="muted">${esc(x.note)}</small>` : ''}${ro ? '' : ` <button type="button" class="icon-button small" data-sp2-beast-edit="${x.id}" data-sp2-person="${pid}" aria-label="${esc(i18n('Modifier'))}">✎</button><button type="button" class="icon-button small" data-sp2-beast-del="${x.id}" data-sp2-person="${pid}" aria-label="${esc(i18n('Supprimer'))}">🗑</button>`}</li>`).join('')}</ul></section>`).join('')}</div>`;
         h._items = B.items;
@@ -915,7 +919,7 @@
         ['sv_alert2', '🌡 Alerte chaleur et gel', '🌡', '4', 'Pour les animaux qui vivent dehors, si la météo de l’app a des prévisions : eau fraîche et ombre, ou abri et eau gelée.', 'alert']];
     function registerWidgets() {
         const app = A(); if (!app?.defaultDashboardBlocks) return;
-        WIDGETS.forEach(([k, l, , w, info]) => { if (!app.defaultDashboardBlocks.some(x => x[0] === k)) app.defaultDashboardBlocks.push([k, l]); if (app.defaultDashboardBlockSpans) app.defaultDashboardBlockSpans[k] = w; if (app.dashboardWidgetInfo) app.dashboardWidgetInfo[k] = info; });
+        WIDGETS.filter(x => x[0] !== 'sv_alert2' || canForecast()).forEach(([k, l, , w, info]) => { if (!app.defaultDashboardBlocks.some(x => x[0] === k)) app.defaultDashboardBlocks.push([k, l]); if (app.defaultDashboardBlockSpans) app.defaultDashboardBlockSpans[k] = w; if (app.dashboardWidgetInfo) app.dashboardWidgetInfo[k] = info; });
         ext.widgetFamilies = Object.assign(ext.widgetFamilies || {}, Object.fromEntries(WIDGETS.map(x => [x[0], 'animals'])));
     }
     registerWidgets(); document.addEventListener('DOMContentLoaded', registerWidgets, {once: true});
@@ -948,14 +952,14 @@
         const cols = ws?.querySelector?.('.h-pp-cols'); if (!cols || ws.querySelector('[data-sp2-settings]')) return;
         const p = prefs(), tog = (k, l, sub) => (UI().toggleHtml ? UI().toggleHtml(i18n(l), {checked: p.on[k], attrs: `data-sp2-on="${k}"`, sub: i18n(sub)}) : `<label class="checkbox-line"><input type="checkbox" data-sp2-on="${k}" ${p.on[k] ? 'checked' : ''}> ${esc(i18n(l))} <small>${esc(i18n(sub))}</small></label>`);
         const sec = document.createElement('section'); sec.className = 'maintenance-panel sp2-settings'; sec.dataset.sp2Settings = '1';
-        sec.innerHTML = `<h3>${esc(i18n('🧰 Encore 20 outils du suivi'))}</h3><p class="muted">${esc(i18n('Coche ceux que tu veux voir. Ils s’affichent selon l’espèce (pas de sabots pour un chat).'))}</p><div class="sp2-togs">${FEATURES.map(([k, l, s]) => tog(k, l, s)).join('')}</div>
+        sec.innerHTML = `<h3>${esc(i18n('🧰 D’autres outils du suivi'))}</h3><p class="muted">${esc(i18n('Coche ceux que tu veux voir. Ils s’affichent selon l’espèce (pas de sabots pour un chat).'))}</p><div class="sp2-togs">${FEATURES.filter(([k]) => k !== 'alert' || canForecast()).map(([k, l, s]) => tog(k, l, s)).join('')}</div>
             <details class="sp2-adv"><summary>${esc(i18n('⚙️ Réglages avancés ▸'))}</summary><div class="form-grid">
             <label>${esc(i18n('Sabots : rythme habituel'))}<input type="number" min="1" max="52" data-sp2-n="hoofWeeks" value="${p.hoofWeeks}" data-unit="${esc(i18n('semaines'))}"></label>
             <label>${esc(i18n('Toilettage : rythme habituel'))}<input type="number" min="1" max="52" data-sp2-n="groomWeeks" value="${p.groomWeeks}" data-unit="${esc(i18n('semaines'))}"></label>
             <label>${esc(i18n('Piège photo : écart entre deux passages'))}<input type="number" min="0" max="240" data-sp2-n="trapGap" value="${p.trapGap}" data-unit="min"></label>
             <label>${esc(i18n('Pesée en série : écart mis en avant'))}<input type="number" min="1" max="100" data-sp2-n="gapPct" value="${p.gapPct}" data-unit="%"></label>
-            <label>${esc(i18n('Alerte chaleur à partir de'))}<input type="number" min="15" max="50" data-sp2-n="heat" value="${p.heat}" data-unit="°C"></label>
-            <label>${esc(i18n('Alerte gel en dessous de'))}<input type="number" min="-30" max="10" data-sp2-n="frost" value="${p.frost}" data-unit="°C"></label>
+            ${!canForecast() ? '' : `<label>${esc(i18n('Alerte chaleur à partir de'))}<input type="number" min="15" max="50" data-sp2-n="heat" value="${p.heat}" data-unit="°C"></label>
+            <label>${esc(i18n('Alerte gel en dessous de'))}<input type="number" min="-30" max="10" data-sp2-n="frost" value="${p.frost}" data-unit="°C"></label>`}
             ${Object.entries(INCUB).map(([k, [dd, ic, l]]) => `<label>${ic} ${esc(i18n('Incubation : {sp}', {sp: i18n(l).toLowerCase()}))}<input type="number" min="10" max="60" data-sp2-inc="${k}" value="${p.incub[k] || dd}" data-unit="${esc(i18n('jours'))}"></label>`).join('')}</div></details>`;
         cols.appendChild(sec);
         const collect = () => {

@@ -27,7 +27,7 @@
     const pal = spec => (Array.isArray(spec.o?.colors) && spec.o.colors.length ? spec.o.colors : null) || R.PALETTES?.[spec.o?.palette] || R.PALETTES?.vive || ['#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f', '#edc948'];
     const pick = (spec, i, c) => { const p = pal(spec); return color(c, color(p[((i % p.length) + p.length) % p.length], '#4e79a7')); };
     const textW = (s, fs) => [...String(s ?? '')].reduce((w, ch) => w + (/[ilI.,:;'!|]/.test(ch) ? .28 : /[mwMW@]/.test(ch) ? .85 : /[A-Z]/.test(ch) ? .66 : /\s/.test(ch) ? .3 : .55), 0) * fs;
-    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
+    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; const n = Math.max(2, Math.ceil(max / fs / .27) + 2); if (s.length > n) s = s.slice(0, n); while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
     const T = (x, y, s, {size = 12, anchor = 'start', weight = 400, fill = 'currentColor', baseline = 'middle', op = 0, rotate = 0} = {}) =>
         `<text x="${r2(x)}" y="${r2(y)}" font-size="${r2(size)}" text-anchor="${anchor}" dominant-baseline="${baseline}" font-weight="${weight}" fill="${esc(fill)}"${op ? ` fill-opacity="${op}"` : ''}${rotate ? ` transform="rotate(${r2(rotate)} ${r2(x)} ${r2(y)})"` : ''}>${esc(s)}</text>`;
     const tip = s => `<title>${esc(s)}</title>`;
@@ -227,6 +227,7 @@
         if (list.length < 2) return empty(W, fs, 'Ajoute au moins deux périodes : la date et le prix (clôture).');
         const hl = o.method === 'hl', lo0 = Math.min(...list.map(r => hl ? r.low : r.close)), hi0 = Math.max(...list.map(r => hl ? r.high : r.close));
         let box = Math.abs(num(o.box)) || autoBox(lo0, hi0); if ((hi0 - lo0) / box > 400) box = autoBox(lo0, hi0);
+        box = Math.max(box, Math.abs(lo0) / 1e12, Math.abs(hi0) / 1e12); // des nombres de 17 chiffres : compter case par case ne finirait jamais
         const rev = clamp(Math.round(num(o.rev) || 3), 1, 9), cols = pnf(list, box, rev, hl);
         if (!cols.length) return empty(W, fs, 'Le prix bouge moins d’une case : prends une case plus petite.');
         const minL = Math.min(...cols.map(c => Math.min(c.from, c.to))), maxL = Math.max(...cols.map(c => Math.max(c.from, c.to))), levels = maxL - minL + 1;

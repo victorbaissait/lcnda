@@ -172,15 +172,8 @@ function collage_people_rows(PDO $pdo, array $ids): array
 /** les parents d'une fiche : [père, mère] (0 si inconnu) */
 function collage_parents(PDO $pdo, int $id): array
 {
-    $q = $pdo->prepare("SELECT p.id, p.gender FROM family_children fc JOIN families f ON f.id=fc.family_id JOIN persons p ON p.id IN (f.partner1_id, f.partner2_id) WHERE fc.child_id=? ORDER BY fc.family_id LIMIT 4");
-    $q->execute([$id]);
-    $father = 0; $mother = 0; $any = [];
-    foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) {
-        $pid = (int) $r['id']; $any[] = $pid;
-        if ($r['gender'] === 'male' && !$father) { $father = $pid; } elseif ($r['gender'] === 'female' && !$mother) { $mother = $pid; }
-    }
-    foreach ($any as $pid) { if (!$father && $pid !== $mother) { $father = $pid; } elseif (!$mother && $pid !== $father) { $mother = $pid; } }
-    return [$father, $mother];
+    require_once __DIR__ . '/filiation.php';
+    return filiation_parents($pdo, [$id])[$id] ?? [0, 0];
 }
 
 function collage_family(PDO $pdo, array $q): array

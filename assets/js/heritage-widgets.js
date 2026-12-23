@@ -377,7 +377,7 @@
             return `<div class="h-cw-tiles">${entries.map(([v, n], i) => `<div style="flex:${Math.max(1, Math.round(Math.min(n, max * 1.5) / max * 100))} 1 ${Math.max(56, Math.round(Math.sqrt(Math.min(n, max * 1.5) / max) * 420))}px;min-height:${Math.max(56, Math.round(Math.sqrt(Math.min(n, max * 1.5) / max) * 140))}px;background:${col(v, i)}" title="${esc(v)} : ${fmt(n)}"${hit(i)}><strong>${fmt(n)}</strong><span>${esc(v)}</span></div>`).join('')}</div>`;
         }
         if (d.style === 'table') {
-            return `<table class="data-table h-cw-table"><thead><tr><th>Valeur</th><th>Nombre</th><th>Part</th></tr></thead><tbody>${entries.map(([v, n], i) => `<tr${hit(i)}><td><i class="h-cw-dot" style="background:${col(v, i)}"></i>${esc(v)}</td><td>${fmt(n)}</td><td>${pct(n)} %</td></tr>`).join('')}</tbody></table>`;
+            return `<table class="data-table h-cw-table"><thead><tr><th>Valeur</th><th>${i18n('Nombre')}</th><th>${i18n('Part')}</th></tr></thead><tbody>${entries.map(([v, n], i) => `<tr${hit(i)}><td><i class="h-cw-dot" style="background:${col(v, i)}"></i>${esc(v)}</td><td>${fmt(n)}</td><td>${pct(n)} %</td></tr>`).join('')}</tbody></table>`;
         }
         return `<ul class="h-bars h-cw-bars">${entries.map(([v, n], i) => `<li${hit(i)} title="${esc(v)} : ${fmt(n)} — ${i18n('cliquer pour voir qui')}"${over(v, n, i) ? ' class="is-over"' : ''}><span class="h-bar-label">${esc(v)}</span><span class="h-bar"><i style="width:${w(v, n, i)}%;background:${col(v, i)}"></i></span><span>${fmt(n)}</span></li>`).join('')}</ul>`;
     }
@@ -758,13 +758,13 @@
                 if (posed) ext.forgetMyGraph?.(d.id);
                 const settings = A().dashboardBlockSettings(); A().saveDashboardBlockSettings(settings); // les exemplaires posés partent (type inconnu)
             };
-            if (!posed && A().undoLocalChange) A().undoLocalChange(i18n('Widget « {name} » supprimé.', {name: d.name || i18n('Mon widget')}), [KEY, 'genealogie-dashboard-blocks'], drop, () => backToList());
+            if (!posed && A().undoLocalChange) A().undoLocalChange(i18n('Widget « {name} » supprimé.', {name: d.name || i18n('Mon widget')}), [KEY, 'genealogie-dashboard-blocks'], drop, () => { if (!editing && S().module === 'maintenance' && S().maintenanceTab === (mode === 'stats' ? 'stats_editor' : 'widget_editor')) backToList(); });
             else { drop(); toast('Widget supprimé.'); }
             backToList();
         }));
         ws.querySelector('[data-cw-import]').addEventListener('change', async e => {
             const file = e.target.files[0]; if (!file) return;
-            try { const d = importDef(JSON.parse(await file.text())); if (mode === 'stats') d.inStats = true; saveDefs([...defs(), d]); toast(mode === 'stats' ? i18n('« {name} » importé : il est dans Graphiques → « Mes graphiques ».', {name: d.name}) : i18n('Widget « {name} » importé : ajoute-le au tableau de bord.', {name: d.name})); backToList(); }
+            try { const d = importDef(await file.text().then(JSON.parse).catch(() => null)); if (mode === 'stats') d.inStats = true; saveDefs([...defs(), d]); toast(mode === 'stats' ? i18n('« {name} » importé : il est dans Graphiques → « Mes graphiques ».', {name: d.name}) : i18n('Widget « {name} » importé : ajoute-le au tableau de bord.', {name: d.name})); backToList(); }
             catch (error) { toast('Fichier de widget illisible : ' + error.message, 'error'); }
         });
     }
@@ -1081,7 +1081,7 @@
                 <label>Nés à partir du <small>(date précise ou année, facultatif)</small><input data-cw-statnum="statFrom" value="${esc(d.statFrom || '')}" placeholder="12 mars 1750 ou 1700"></label>
                 <label>jusqu’au<input data-cw-statnum="statTo" value="${esc(d.statTo || '')}" placeholder="31/12/1850 ou 1900"></label>
                 ${APP_STAT_AS_CHART[d.statType] ? `<p class="span-2"><button type="button" class="button small" data-cw-tochart>＋ Ajouter d’autres conditions (métier, lieu et km, mariage, nombre d’enfants, durée de vie, divorce, voyage…)</button></p>` : '<p class="span-2 muted">Cette statistique garde ses seuls filtres (années, sexe, lignée).</p>'}
-                <label>Sexe <select data-cw-statgender>${[['', 'tous'], ['female', 'femmes'], ['male', 'hommes'], ['unknown', 'non renseigné']].map(([k, l]) => `<option value="${k}" ${(d.statGender || '') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+                <label>${i18n('Sexe')} <select data-cw-statgender>${[['', 'tous'], ['female', 'femmes'], ['male', 'hommes'], ['unknown', 'non renseigné']].map(([k, l]) => `<option value="${k}" ${(d.statGender || '') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
                 <label class="checkbox-line"><input type="checkbox" data-cw-statlineage ${d.statLineage ? 'checked' : ''}> seulement mes ancêtres (lignée Sosa)</label>
                 ${drawHtml(d)}
                 <label class="checkbox-line span-2"><input type="checkbox" data-cw-skipempty ${d.skipEmpty !== false ? 'checked' : ''}> ne pas montrer les valeurs vides</label></div>`;
@@ -1115,8 +1115,8 @@
                 : `<div data-j-rows>${(d.steps || []).map(row).join('')}</div><button type="button" class="button small secondary" data-j-add>＋ Étape</button><p class="muted">Dates libres (« 12 mars 1943 », « vers 1850 »…) ; avec des dates complètes, l’app compte les jours et les durées. Le lieu choisi dans la liste se place sur la carte.</p>`}`;
         }
         if (d.kind === 'diagram') { const items = ext.diagramItems?.() || [];
-            return `<div class="form-grid"><label class="span-2">Diagramme<select data-cw-diagram><option value="">— choisir —</option>${items.map(([id, l]) => `<option value="${id}" ${Number(d.diagramId) === Number(id) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label><p class="span-2"><button type="button" class="button small secondary" data-cw-dgnew>＋ Nouveau diagramme</button> ${Number(d.diagramId) ? '<button type="button" class="button small secondary" data-cw-dgedit>✎ Modifier ce diagramme</button>' : ''}</p><p class="span-2 muted">Le widget montre toujours la dernière version du diagramme (Graphiques → Mes diagrammes).</p></div>`; }
-        if (d.kind === 'text') return `<label>Texte<textarea rows="6" data-cw-text placeholder="Un pense-bête, une citation… Les émojis marchent 🌳">${esc(d.text || '')}</textarea></label>`;
+            return `<div class="form-grid"><label class="span-2">${i18n('Diagramme')}<select data-cw-diagram><option value="">— choisir —</option>${items.map(([id, l]) => `<option value="${id}" ${Number(d.diagramId) === Number(id) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label><p class="span-2"><button type="button" class="button small secondary" data-cw-dgnew>＋ Nouveau diagramme</button> ${Number(d.diagramId) ? '<button type="button" class="button small secondary" data-cw-dgedit>✎ Modifier ce diagramme</button>' : ''}</p><p class="span-2 muted">Le widget montre toujours la dernière version du diagramme (Graphiques → Mes diagrammes).</p></div>`; }
+        if (d.kind === 'text') return `<label>${i18n('Texte')}<textarea rows="6" data-cw-text placeholder="Un pense-bête, une citation… Les émojis marchent 🌳">${esc(d.text || '')}</textarea></label>`;
         if (d.kind === 'links' && ext.shortcuts) return ext.shortcuts.editorHtml(d); // 🔗 heritage-shortcuts.js
         if (d.kind === 'links') {
             const app = A(), opt = (v, l, cur) => `<option value="${esc(v)}" ${cur === v ? 'selected' : ''}>${esc(l)}</option>`;
@@ -1154,7 +1154,7 @@
             <div class="page-actions"><button type="button" class="button" data-cw-save>Enregistrer</button>${root.inStats ? '<button type="button" class="button secondary" data-cw-savegraph>Enregistrer et ouvrir dans Graphiques</button>' : ''}${root._existing ? '' : '<button type="button" class="button secondary" data-cw-saveadd>Enregistrer et ajouter au tableau de bord</button>'}<button type="button" class="button secondary" data-cw-cancel>Annuler</button></div>
             </div><aside class="h-cw-preview"><h3>Aperçu <button type="button" class="link-button" data-cw-refresh>actualiser</button></h3><div class="card-grid" data-cw-preview></div></aside></div></section>`;
         const ws = A().$('#workspace');
-        const again = () => renderEditor(token);
+        const again = () => { if (editing === root && isCurrent(token)) renderEditor(token); }; // un vieux « ↶ Annuler » ne dessine rien par-dessus un autre écran
         let previewTimer = 0;
         const preview = () => { clearTimeout(previewTimer); previewTimer = setTimeout(async () => {
             const box = ws.querySelector('[data-cw-preview]'); if (!box) return;
@@ -1516,7 +1516,7 @@
         const d = defs().find(x => x.id === id);
         const ws = A().$('#workspace');
         if (!d) { ws.innerHTML = `<section class="page">${header('MES GRAPHIQUES', 'Graphique introuvable', 'Il a peut-être été supprimé.')}</section>`; return; }
-        ws.innerHTML = `<section class="page">${header('MES GRAPHIQUES', `${d.icon ? d.icon + ' ' : ''}${d.name || 'Mon graphique'}`, d.note ? nl(d.note) : '', '<button type="button" class="button" data-cs-edit>✎ Modifier</button>' + (window.LCNDA_SIDE_FOLDERS && !kioskOn() ? window.LCNDA_SIDE_FOLDERS.rangeButtonHtml('graph', d.id, d.name || 'Mon graphique') : '') + '<span class="h-cs-export"><button type="button" class="button small secondary" data-cs-export="dialog" title="Image PNG ou JPG, PDF, impression, tableau CSV">⤓ Exporter</button></span><button type="button" class="button secondary" data-cs-dash>＋ Tableau de bord</button>')}<div class="card-grid">${window.LCNDA_UI.spinner('Calcul…')}</div></section>`;
+        ws.innerHTML = `<section class="page">${header('MES GRAPHIQUES', `${d.icon ? d.icon + ' ' : ''}${d.name || 'Mon graphique'}`, d.note ? nl(d.note) : '', '<button type="button" class="button" data-cs-edit>✎ Modifier</button>' + (window.LCNDA_SIDE_FOLDERS && !kioskOn() ? window.LCNDA_SIDE_FOLDERS.rangeButtonHtml('graph', d.id, d.name || 'Mon graphique') : '') + '<span class="h-cs-export"><button type="button" class="button small secondary" data-cs-export="dialog" title="Image PNG ou JPG, PDF, impression, tableau CSV">⤓ ' + i18n('Exporter') + '</button></span><button type="button" class="button secondary" data-cs-dash>＋ Tableau de bord</button>')}<div class="card-grid">${window.LCNDA_UI.spinner('Calcul…')}</div></section>`;
         const datas = await loadData(d);
         if (token !== S().workspaceToken || S().module !== 'graphiques') return;
         // le titre et le texte sont déjà en haut de la page : la carte ne les répète pas

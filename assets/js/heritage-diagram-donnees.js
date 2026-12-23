@@ -409,6 +409,7 @@
     function modelOf(spec, name = '') {
         const o = spec?.o || {}, fo = {};
         FORMAT_KEYS.forEach(k => { const v = o[k]; if (v === undefined || v === '' || v === null) return; if (typeof v === 'number' || typeof v === 'boolean') fo[k] = v; else if (k === 'colors' && Array.isArray(v)) fo[k] = v.filter(c => /^#[0-9a-f]{3,8}$/i.test(String(c))).slice(0, 16); else if (typeof v === 'string' && v.length <= 40 && /^[\p{L}\p{N} #._:-]*$/u.test(v)) fo[k] = v; });
+        const rd = ext.refaireCore?.looksOnly?.(o.rd); if (rd) fo.rd = rd; // 🎨 « Refaire le dessin » : ce qui vaut pour tous les morceaux pareils, le titre, la légende… (jamais un texte réécrit, une image, ni la clé d'un seul morceau : elle dit son nom)
         const data = {}, c = spec?.live?.data || {};
         RECIPE_KEYS.forEach(k => { const v = c[k]; if (v === undefined || v === null || v === '') return; if (['fam', 'famOnly', 'live'].includes(k)) data[k] = !!v; else if (k === 'km' || k === 'bin') data[k] = Number(v) || 0; else if (['from', 'to'].includes(k)) { if (/^-?\d{1,4}$/.test(String(v))) data[k] = String(v); } else if (/^[a-z0-9_:.-]{1,80}$/i.test(String(v))) data[k] = String(v); });
         if (data.src === 'ask') data.src = 'list'; // la question peut contenir un lieu, un nom : seulement la liste trouvée
@@ -566,7 +567,7 @@
             if (t.dataset.dgdMap) { c[t.dataset.dgdMap] = t.value; if (t.dataset.dgdMap === 'color' && c.gal === 'bars') run(); else run(); return; }
             if (t.dataset.dgdTwo !== undefined) { const v = t.value; if (!v) delete c.two; else c.two = v === 'births' ? {src: 'births'} : {src: 'list', list: v}; if (c.two) c.gal = 'lines'; run(); return; }
             if (t.hasAttribute('data-dgd-live')) { c.live = t.checked; run(); return; }
-            if (t.hasAttribute('data-dgd-modimp') && t.files?.[0]) { try { const j = JSON.parse(await t.files[0].text()); const list = j.lcnda_diagram_models === 1 ? j.models : [j]; let n = 0; list.forEach(m => { if (m?.lcnda_diagram_model === 1) { const clean = modelOf({kind: m.kind, o: m.o, live: {data: m.data}}, m.name); const all = models().filter(x => x.name !== clean.name); all.unshift(clean); writeJ(K_MOD, all.slice(0, 40)); n++; } }); if (!n) throw new Error(T('Ce fichier n’est pas un modèle de diagramme.')); toast(T('Modèles ajoutés à ⭐ Mes modèles : {n}.', {n})); paint(); } catch (err) { toast(err.message || String(err), 'error'); } }
+            if (t.hasAttribute('data-dgd-modimp') && t.files?.[0]) { try { const j = await t.files[0].text().then(JSON.parse).catch(() => null); const list = j?.lcnda_diagram_models === 1 && Array.isArray(j.models) ? j.models : [j]; let n = 0; list.forEach(m => { if (m?.lcnda_diagram_model === 1) { const clean = modelOf({kind: m.kind, o: m.o, live: {data: m.data}}, m.name); const all = models().filter(x => x.name !== clean.name); all.unshift(clean); writeJ(K_MOD, all.slice(0, 40)); n++; } }); if (!n) throw new Error(T('Ce fichier n’est pas un modèle de diagramme.')); toast(T('Modèles ajoutés à ⭐ Mes modèles : {n}.', {n})); paint(); } catch (err) { toast(err.message || String(err), 'error'); } }
             if (t.dataset.dgdFkey !== undefined) { const h = box.querySelector('[data-dgd-addf]'); h.innerHTML = await addFilterHtml(listById(c.list), c, t.value); }
         });
         box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('[data-dgd-ask]')) { e.preventDefault(); e.stopPropagation(); ask(); } });
@@ -630,7 +631,7 @@
     }
     function useHtml(c) {
         return `<label class="ui-toggle"><input type="checkbox" data-dgd-live${c.live !== false ? ' checked' : ''}><i></i>${esc(T('Tenir à jour'))}</label><p class="ui-hint">${esc(T('Dans l’app, il suit tes nouvelles données. Ce qui part (PNG, SVG, PDF, Studio, présentation) garde ses chiffres et sa date, sans les personnes vivantes.'))}</p>
-            <div class="dgd-use"><button type="button" class="button small secondary" data-dgd-poser>📄 ${esc(T('Poser dans…'))}</button><button type="button" class="button small secondary" data-dgd-export>⤓ ${esc(T('Exporter'))}</button><button type="button" class="button small secondary" data-dgd-send="anim-new">🎬 ${esc(T('Studio'))}</button><button type="button" class="button small secondary" data-dgd-send="keynote">🖥 ${esc(T('Présentation'))}</button><button type="button" class="button small secondary" data-dgd-send="">📤 ${esc(T('Envoyer vers…'))}</button></div>`;
+            <div class="dgd-use"><button type="button" class="button small secondary" data-dgd-poser>📄 ${esc(T('Poser dans…'))}</button><button type="button" class="button small secondary" data-dgd-export>⤓ ${esc(T('Exporter'))}</button><button type="button" class="button small secondary" data-dgd-send="anim-new">🎬 ${esc(T('Studio'))}</button><button type="button" class="button small secondary" data-dgd-send="keynote">🖥 ${esc(T('Présentation', {ctx: 'forme'}))}</button><button type="button" class="button small secondary" data-dgd-send="">📤 ${esc(T('Envoyer vers…'))}</button></div>`;
     }
     function srcLinks(d, c) {
         const two = c.two?.list ? listById(c.two.list) : null;
@@ -704,5 +705,5 @@
         s.addEventListener('click', e => { const b = e.target.closest('[data-dgd-unrecap]'); if (!b) return; const id = Number(b.dataset.dgdUnrecap), before = readJ(K_RECAP, []); writeJ(K_RECAP, before.filter(x => x !== id)); b.closest('.dgd-recap-it')?.remove(); A().undoToast?.(T('Retiré du récap'), {undo: () => { writeJ(K_RECAP, before); s.remove(); recapBlock(); }}); });
     }
 
-    ext.diagramData = {forget: () => { rowsMem.clear(); liveMem.clear(); shareFam = null; }, mount, resolve, frozen, compute, suggestFields, suggestKinds, profileOf, modelOf, applyModel, saveModel, models, GALLERY, kindOf, suggestN, settingHtml, galleryTileHtml, afterEmbed, kmFor, finish, understand, listRows, crossTab, famData, KEYS: {suggest: K_N, km: K_KM, models: K_MOD, recap: K_RECAP}};
+    ext.diagramData = {eligible, listById, numFields, chipsHtml, addFilterHtml, forget: () => { rowsMem.clear(); liveMem.clear(); shareFam = null; }, mount, resolve, frozen, compute, suggestFields, suggestKinds, profileOf, modelOf, applyModel, saveModel, models, GALLERY, kindOf, suggestN, settingHtml, galleryTileHtml, afterEmbed, kmFor, finish, understand, listRows, crossTab, famData, KEYS: {suggest: K_N, km: K_KM, models: K_MOD, recap: K_RECAP}};
 })();

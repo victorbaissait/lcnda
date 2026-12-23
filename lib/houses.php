@@ -15,6 +15,7 @@ function houses_ensure(PDO $pdo): void
 {
     static $done = false;
     if ($done) { return; }
+    if (db_read_request_shadow($pdo, ['houses', 'house_models'], __FUNCTION__)) { return; } // 🔒 une lecture (GET) ne crée rien : tables temporaires vides
     // d'abord une simple lecture : écrire (CREATE) pendant la lecture d'une fiche ferait « base verrouillée » quand un enregistrement passe en même temps
     if ((int) $pdo->query("SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('houses','house_models')")->fetchColumn() === 2) { $done = true; return; }
     $pdo->exec("CREATE TABLE IF NOT EXISTS houses (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL DEFAULT '', place_id INTEGER, place_text TEXT NOT NULL DEFAULT '',
@@ -33,7 +34,7 @@ function house_models_dir(): string
 
 function houses_list(PDO $pdo): array
 {
-    houses_ensure($pdo);
+    if (!db_table_exists($pdo, 'houses')) { return []; } // 🔒 une lecture ne crée rien : sans la table, rien à montrer
     $rows = array_map(static function ($r) {
         $d = json_decode((string) $r['data_json'], true) ?: [];
         $floors = is_array($d['floors'] ?? null) ? $d['floors'] : [];
@@ -180,7 +181,7 @@ function house_clean_links(array $house): array
 
 function house_get(PDO $pdo, int $id): array
 {
-    houses_ensure($pdo);
+    if (!db_table_exists($pdo, 'houses')) { throw new RuntimeException('Maison introuvable.'); } // 🔒 une lecture ne crée rien : sans la table, rien à montrer
     $s = $pdo->prepare('SELECT * FROM houses WHERE id=?'); $s->execute([$id]); $r = $s->fetch();
     if (!$r) { throw new RuntimeException('Maison introuvable.'); }
     // ☀️ les coordonnées du lieu (lumière du jour de la vue 3D) ; sans lieu : la France par défaut, côté navigateur
@@ -242,6 +243,7 @@ function rename_house(PDO $pdo, array $data): array
 /* ─── objets 3D importés ─── */
 function house_models_list(PDO $pdo): array
 {
+    if (!function_exists('house_lib_ready') || !house_lib_ready($pdo)) { return []; } // 🔒 une lecture ne crée rien
     house_lib_ensure($pdo); // licence, auteur, source, catégorie (lib/house_library.php)
     return array_map(static fn($r) => ['id' => (int) $r['id'], 'name' => $r['name'], 'ext' => $r['ext'], 'size' => (int) $r['size'], 'dims' => json_decode((string) $r['dims_json'], true) ?: new stdClass(), 'thumb' => $r['thumb'], 'created_at' => $r['created_at'],
         'license' => $r['license'], 'author' => $r['author'], 'source' => $r['source'], 'source_url' => $r['source_url'], 'cat' => $r['cat'], 'mtl' => (int) $r['mtl_id']],
@@ -266,7 +268,8 @@ function house_model_upload(PDO $pdo, ?array $file, array $post): never
     };
     if (!$ok) { json_response(['error' => 'Ce fichier ne ressemble pas à un fichier ' . strtoupper($ext) . '.'], 422); }
     $name = bin2hex(random_bytes(16)) . '.' . $ext;
-    if (!move_uploaded_file((string) $file['tmp_name'], house_models_dir() . '/' . $name)) { json_response(['error' => 'Enregistrement impossible.'], 500); }
+    require_once __DIR__ . '/fichier_recu.php';
+    if (!received_file_keep((string) $file['tmp_name'], house_models_dir() . '/' . $name)) { json_response(['error' => 'Enregistrement impossible.'], 500); }
     $title = mb_substr(safe_text($post['name'] ?? ''), 0, 120) ?: pathinfo((string) $file['name'], PATHINFO_FILENAME);
     $dims = json_decode((string) ($post['dims'] ?? '{}'), true); $dims = is_array($dims) ? array_map(static fn($v) => is_numeric($v) ? round((float) $v, 2) : 0, array_intersect_key($dims, ['w' => 1, 'd' => 1, 'h' => 1])) : [];
     $thumb = (string) ($post['thumb'] ?? ''); if (strlen($thumb) > 200000 || !preg_match('#^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$#', $thumb)) { $thumb = ''; }
@@ -285,11 +288,27 @@ function house_model_file(PDO $pdo, int $id): never
     readfile($path); exit;
 }
 
+/** Ces fichiers sont rangés ensemble pour toutes les généalogies de l'ordinateur : l'objet d'une copie remise à côté est aussi celui de la première. Une autre généalogie s'en sert-elle ? (illisible : oui, dans le doute le fichier reste) */
+function house_model_used_elsewhere(string $file): bool
+{
+    require_once __DIR__ . '/sauvegarde_auto.php';
+    foreach (sa_targets(true) as $t) {
+        if ($t['db'] === DB_PATH) { continue; }
+        try {
+            $c = new PDO('sqlite:' . $t['db'], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+            if (!$c->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='house_models'")->fetchColumn()) { continue; }
+            $s = $c->prepare('SELECT 1 FROM house_models WHERE filename=?'); $s->execute([$file]);
+            if ($s->fetchColumn()) { return true; }
+        } catch (Throwable) { return true; }
+    }
+    return false;
+}
+
 function delete_house_model(PDO $pdo, array $data): array
 {
     houses_ensure($pdo);
     $s = $pdo->prepare('SELECT filename FROM house_models WHERE id=?'); $s->execute([safe_int($data['id'] ?? 0)]); $f = $s->fetchColumn();
-    if ($f) { @unlink(house_models_dir() . '/' . basename((string) $f)); }
+    if ($f && !house_model_used_elsewhere((string) $f)) { @unlink(house_models_dir() . '/' . basename((string) $f)); }
     $pdo->prepare('DELETE FROM house_models WHERE id=?')->execute([safe_int($data['id'] ?? 0)]);
     return ['ok' => true];
 }

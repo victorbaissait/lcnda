@@ -96,3 +96,6 @@ dialog.bar-cfg-dlg .lc-hh-order .ord-row .ord-arrow { display: inline-flex !impo
 .ui-ph-menu > .bar-mi :is(.graph-zoom-control, label:has(> input[type="range"])) { display: flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; }
 .ui-ph-menu > .bar-mi input[type="range"] { flex: 1 1 auto; min-width: 50px; width: auto; }
 .ui-ph-menu > .bar-mi output { flex: none; }
+/* le nom juste après l'icône : numéro, icône (une colonne, vide s'il n'y en a pas), nom, tout à gauche */
+.lc-hh-dlg .lc-hh-order .order-row.lc-hh-row > .lc-hh-ico { flex: 0 0 26px; width: 26px; min-width: 0; }
+.lc-hh-dlg .lc-hh-order .order-row.lc-hh-row > .order-number { flex: 0 0 auto; min-width: 20px; font-variant-numeric: tabular-nums; }

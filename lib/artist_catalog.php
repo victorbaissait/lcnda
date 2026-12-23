@@ -25,7 +25,7 @@ function artist_ensure(PDO $pdo): void
 /** nettoie récursivement ce qu'envoie le navigateur : clés simples, textes bornés, listes bornées */
 function artist_clean(mixed $v, int $depth = 0): mixed
 {
-    if ($depth > 6) { return null; }
+    if ($depth > 20) { return null; } // un réglage enregistré, ou les colonnes d'un tableau, sont rangés à une dizaine de niveaux
     if (is_array($v)) {
         $out = []; $i = 0;
         foreach ($v as $k => $x) {
@@ -197,7 +197,7 @@ function artist_fetch_image(PDO $pdo, array $d): array
     $url = trim((string) ($d['url'] ?? '')); $personId = safe_int($d['person_id'] ?? 0);
     for ($i = 0; $i < 4; $i++) {
         if (!artist_img_host_ok($url)) { throw new RuntimeException('Image refusée : seules les images de Discogs, MusicBrainz/Cover Art Archive, Open Library, Wikimedia, TMDb et Apple sont rapatriées.'); }
-        $r = artist_http($url, ['Accept: image/*'], 15_000_000);
+        $r = db_wait_unlocked($pdo, static fn() => artist_http($url, ['Accept: image/*'], 15_000_000));
         if ($r['code'] >= 300 && $r['code'] < 400 && $r['location'] !== '') { $url = $r['location']; continue; }
         if ($r['code'] >= 400) { throw new RuntimeException("Image introuvable ({$r['code']})."); }
         return artist_store_image($pdo, $personId, $r['body'], (string) ($d['title'] ?? ''), 'Rapatriée de ' . parse_url($url, PHP_URL_HOST) . ' le ' . date('d/m/Y'));

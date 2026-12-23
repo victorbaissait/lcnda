@@ -156,7 +156,7 @@
         const r = await wapi('lieux', {root: rootId() || undefined, limit: limitOf(w), place_id: c.place || undefined, city: city || undefined});
         setSmall(box, r.total ? `(${nf(r.total)})` : '');
         if (!r.items.length) { box.innerHTML = empty(i18n('Aucun lieu d’ancêtre direct sans image.'), {icon: '📷', hint: i18n('Les lieux viennent des naissances, mariages et décès de tes ancêtres directs.')}); return; }
-        const head = r.center ? (r.near20 ? plural(r.near20, '{n} lieu à moins de 20 km de {c}', '{n} lieux à moins de 20 km de {c}').replace('{c}', r.center.name) : i18n('Du plus proche au plus loin de {c}', {c: r.center.name}))
+        const head = r.center ? (r.near20 ? plural(r.near20, '{n} lieu à moins de 20 km de {c}', '{n} lieux à moins de 20 km de {c}').replace('{c}', () => r.center.name) : i18n('Du plus proche au plus loin de {c}', {c: r.center.name}))
             : (r.city_unknown ? i18n('« {city} » n’est pas un lieu placé sur la carte : les lieux sont rangés par ancêtre, du plus proche au plus lointain.', {city}) : i18n('Rangés par ancêtre, du plus proche au plus lointain (choisis « chez moi » avec le crayon ✎ pour les distances).'));
         layoutOn(box, i18n('📷 Lieux à photographier'), () => r.items.map(x => `${x.name}${x.county ? ` (${x.county})` : ''}${x.km != null ? ` — ${kmTxt(x.km)}` : ''}`));
         box.innerHTML = `<p class="muted wn-note">${esc(head)}</p><ul>${r.items.map(x => row('📷', `<button type="button" class="link-button" data-w3-place="${x.id}" data-name="${esc(x.name)}"><b>${esc(x.name)}</b>${x.county ? ` <small>(${esc(x.county)})</small>` : ''}</button>`,

@@ -94,7 +94,8 @@ function htr_http_get(string $url, ?string $dest = null, array $opt = []): array
             $done += strlen($chunk);
             if ($done > $max) { fclose($in); if ($out) { fclose($out); @unlink((string) $dest); } throw new RuntimeException('Fichier plus gros que prévu : refusé.', 413); }
             hash_update($sha, $chunk); hash_update($md5, $chunk);
-            if ($out) { fwrite($out, $chunk); } else { $body .= $chunk; }
+            if (!$out) { $body .= $chunk; }
+            elseif (fwrite($out, $chunk) !== strlen($chunk)) { fclose($in); fclose($out); @unlink((string) $dest); throw new RuntimeException('Pas assez de place sur le disque.', 507); } // l'empreinte est celle de ce qui arrive, pas de ce qui est écrit
             if (isset($opt['progress']) && microtime(true) - $last > 0.5) { $last = microtime(true); ($opt['progress'])($done, max($length, 0)); }
         }
         fclose($in);

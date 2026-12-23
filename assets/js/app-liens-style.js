@@ -38,13 +38,14 @@
         if (ro() || !L()) return '';
         return `<section class="person-block-config lks" id="${PANEL}" data-lks-off><header><span class="eyebrow">APPARENCE</span><h3 data-help="${esc(t('Le dessin des liens partout dans l’app : la couleur, le trait dessous, un cadre, une icône. Deux réglages séparés : les liens dans l’app (un lieu, une personne, une fiche) et les liens qui sortent de l’app (↗). Les boutons, onglets et menus ne changent pas.'))}" data-help-faq="style des liens">🔗 ${esc(t('Style des liens'))}</h3>
             <p>${esc(t('Deux réglages séparés, appliqués partout dans l’app (fiches, listes, cartes, aide…) en thème clair et sombre. Les boutons, onglets et menus ne changent pas. Sans réglage, les liens restent comme aujourd’hui.'))}</p></header>
+            ${ext.lookNav?.underlineHtml && (window.LCNDA_APP?.reglagesA?.() ?? true) ? ext.lookNav.underlineHtml() : ''}
             <div class="lks-card lks-sticky"><b>${esc(t('Aperçu en direct'))}</b>
                 <div class="lks-preview"><div class="lks-pv lks-pv-l" data-i18n-off><small>${esc(t('Thème clair'))}</small>${sample()}</div><div class="lks-pv lks-pv-d" data-i18n-off><small>${esc(t('Thème sombre'))}</small>${sample()}</div></div></div>
             <div class="segmented lks-tabs" role="tablist" aria-label="${esc(t('Quels liens'))}"><button type="button" role="tab" data-lks-tab="int">🔗 ${esc(t('Liens dans l’app'))}</button><button type="button" role="tab" data-lks-tab="ext">${esc(t('Liens externes'))} ↗</button></div>
             <p class="lks-note" data-lks-tabnote></p>
             <div class="lks-card"><h4>⭐ ${esc(t('Tout prêts et mes styles'))} <span class="lks-sp"></span><button type="button" class="button small secondary" data-lks-stopen>💾 ${esc(t('Enregistrer ce style…'))}</button></h4>
                 <div class="lks-presets" data-lks-prelist></div>
-                <div class="lks-saverow" data-lks-saverow hidden><label class="lks-lab-col">${esc(t('Nom du style'))}<input type="text" maxlength="40" data-lks-stname></label><button type="button" class="button small" data-lks-stsave>💾 ${esc(t('Garder ce style'))}</button></div>
+                <div class="lks-saverow" data-lks-saverow hidden><label class="lks-lab-col">${esc(t('Nom du style'))}<input type="text" maxlength="40" data-lks-stname></label><button type="button" class="button small" data-lks-stsave>💾 ${esc(t('Enregistrer ce style'))}</button></div>
                 <div class="lks-mine" data-lks-mine="st"></div>
                 <p class="lks-note">${esc(t('Un tout prêt règle d’un coup les couleurs, le trait, le cadre et l’icône. Tu peux ensuite tout changer.'))}</p></div>
             <div class="lks-card"><h4>🎨 ${esc(t('Couleurs et texte'))}</h4><div class="lks-grid">
@@ -62,7 +63,7 @@
                     ${sel('u_when', 'Quand', [['always', 'Toujours'], ['hover', 'Seulement au survol'], ['nohover', 'Disparaît au survol']])}
                     ${sel('u_anim', 'Animation', [['none', 'Aucune'], ['draw', 'Se dessine au survol'], ['grow', 'Grossit au survol']])}
                 </div><div class="lks-bp">${esc(t('Exemple :'))} <a class="lks-bprev" id="lks-ulprev" tabindex="0">Saint-Amand-Montrond</a></div>
-                <div class="lks-row lks-keep"><label class="lks-lab-col">${esc(t('Nom de mon trait'))}<input type="text" maxlength="40" data-lks-name="ul"></label><button type="button" class="button small" data-lks-keep="ul">💾 ${esc(t('Garder ce trait'))}</button></div></div></div>
+                <div class="lks-row lks-keep"><label class="lks-lab-col">${esc(t('Nom de mon trait'))}<input type="text" maxlength="40" data-lks-name="ul"></label><button type="button" class="button small" data-lks-keep="ul">💾 ${esc(t('Enregistrer ce trait'))}</button></div></div></div>
             <div class="lks-card"><h4>🔲 ${esc(t('Cadre'))} ${rs('bx', 'Cadre')}<span class="lks-sp"></span><button type="button" class="button small secondary" data-lks-open="bx">✏️ ${esc(t('Créer le mien'))}</button></h4>
                 <div class="lks-choices" data-lks-choices="bx"></div><div class="lks-mine" data-lks-mine="bx"></div>
                 <div class="lks-builder" data-lks-builder="bx" hidden><b>✏️ ${esc(t('Mon cadre'))}</b><div class="lks-grid">
@@ -74,7 +75,7 @@
                     ${range('b_r', 'Coins', 0, 20, 0)}${range('b_p', 'Marge intérieure', 0, 12, 5)}
                     ${sel('b_hov', 'Au survol', [['none', 'Rien'], ['inv', 'Couleurs inversées'], ['lift', 'Se soulève'], ['fill', 'Se remplit']])}
                 </div><div class="lks-bp">${esc(t('Exemple :'))} <a class="lks-bprev" id="lks-bxprev" tabindex="0">Jean MAZAUD</a></div>
-                <div class="lks-row lks-keep"><label class="lks-lab-col">${esc(t('Nom de mon cadre'))}<input type="text" maxlength="40" data-lks-name="bx"></label><button type="button" class="button small" data-lks-keep="bx">💾 ${esc(t('Garder ce cadre'))}</button></div></div></div>
+                <div class="lks-row lks-keep"><label class="lks-lab-col">${esc(t('Nom de mon cadre'))}<input type="text" maxlength="40" data-lks-name="bx"></label><button type="button" class="button small" data-lks-keep="bx">💾 ${esc(t('Enregistrer ce cadre'))}</button></div></div></div>
             <div class="lks-card"><h4>🔣 ${esc(t('Icône'))} ${rs('ico', 'Icône')}</h4><div class="lks-grid">
                 <label class="lks-lab-col">${esc(t('Icône choisie'))}<span class="lks-row lks-icorow"><input type="text" maxlength="6" data-lks-i="ico" placeholder="${esc(t('Tape ou colle une icône ou un texte'))}"><button type="button" class="button small secondary" data-lks-pick>🔣 ${esc(t('Choisir…'))}</button></span></label>
                 <label class="lks-lab-col">${esc(t('Place'))}<select data-lks-i="ip"><option value="none">${esc(t('Aucune icône'))}</option><option value="after">${esc(t('Après'))}</option><option value="before">${esc(t('Avant'))}</option><option value="both">${esc(t('Avant et après'))}</option></select></label>
@@ -83,7 +84,7 @@
                 <label class="lks-chk"><input type="checkbox" data-lks-i="ihov">${esc(t('Seulement au survol'))}</label>
             </div><div class="lks-emo-host" data-lks-emo-host></div>
             <p class="lks-note">${esc(t('Les liens dans l’app et les liens externes ont chacun leur icône. Les liens externes de l’app commencent déjà par ↗.'))}</p></div>
-            <div class="lks-row lks-foot"><button type="button" class="button small secondary" data-lks-resetall title="${esc(t('Tout remettre par défaut'))}">${esc(t('↺ Remettre comme au départ'))}</button><span class="lks-note">${esc(t('Chaque réglage a aussi son ↺. Tout est gardé dans « 💾 Réglages enregistrés ».'))}</span></div>
+            <div class="lks-row lks-foot"><button type="button" class="button small secondary" data-lks-resetall title="${esc(t('Tous les liens, d’un coup'))}">${esc(t('↺ Remettre comme au départ'))}</button><span class="lks-note">${esc(t('Chaque réglage a aussi son ↺. Tout est gardé dans « 💾 Réglages enregistrés ».'))}</span></div>
             <style data-lks-swcss></style><style data-lks-bcss></style>
         </section>`;
     }

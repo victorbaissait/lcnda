@@ -314,7 +314,8 @@ const FAKE = () => {
             await p.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
             await overview(); await p.waitForSelector(`${W} .atd-big, ${W} .atd-rows li`, {timeout: 20000}).catch(() => {});
             // un widget neuf, réglé à 390 px
-            await p.click('.h-atw-box [data-atw-add]'); await p.click('dialog[open] [data-wpk-t="donnees"]'); await p.click('dialog[open] [data-wpk-add]'); // « Choisir un widget » : l'aperçu, puis « ＋ Ajouter ici » await p.waitForSelector(`${W}-cfg [data-ldt-pth]`);
+            await p.click('.h-atw-box [data-atw-add]'); await p.click('dialog[open] [data-wpk-t="donnees"]'); await p.click('dialog[open] [data-wpk-add]'); // « Choisir un widget » : l'aperçu, puis « ＋ Ajouter ici »
+            await p.waitForSelector(`${W}-cfg [data-ldt-pth]`);
             const r = await p.evaluate(() => {
                 const vw = document.documentElement.clientWidth, bad = [];
                 document.querySelectorAll('.h-atw-box .atd, .h-atw-box .atd *').forEach(el => { const b = el.getBoundingClientRect(); if (!b.width) return; if (b.right > vw + 0.5 && !el.closest('.ldt-pick-themes')) bad.push(el.className || el.tagName); });

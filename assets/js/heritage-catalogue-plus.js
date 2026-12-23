@@ -197,7 +197,7 @@
             ...R.dups.map(x => `<li class="crp-nrow is-dup"><b>${x.n}</b><span>${esc(T('{k} fiches portent {n}', {k: x.items.length, n: P(x.n)}))} : ${x.items.map(i => `« ${esc(i.title)} »`).join(' · ')}</span><span class="crp-nact"><button type="button" class="button small secondary" data-crp="compare-works" data-a="${x.items[0].id}" data-b="${x.items[1].id}">◧ ${esc(T('Comparer'))}</button></span></li>`),
             ...R.skip.map(n => `<li class="crp-nrow is-skip"><b>${n}</b><span>${esc(T('Marqué « sauté exprès » le {d} : n’apparaît plus comme un trou.', {d: R.skipped.get(String(n))?.at || ''}))}</span>${ro ? '' : `<span class="crp-nact"><button type="button" class="button small secondary" data-crp="num-unskip" data-n="${n}">${esc(T('Défaire'))}</button></span>`}</li>`)];
         CP.dialog({eyebrow: T('CATALOGUE'), title: `🔢 ${T('Numéros manquants du catalogue')}`, body: `<div class="crp-numbers" data-crp-pid="${st.pid}"><p><b>${esc(head)}</b></p><div class="crp-strip">${strip.join('')}</div>
-            <ul class="crp-nlist">${rows.join('') || `<li>${esc(T('Aucun trou, aucun doublon : la suite est complète.'))}</li>`}</ul>
+            <ul class="crp-nlist">${rows.join('') || `<li>${window.LCNDA_APP.empty(T('Aucun trou, aucun doublon : la suite est complète.'), {icon: '✓'})}</li>`}</ul>
             ${R.extra.length ? `<p class="muted">${esc(T('Comptés à part (jamais comme un trou) : {l}.', {l: R.extra.slice(0, 30).map(x => catNo(x.it)).join(', ')}))}</p>` : ''}
             <p class="muted">${esc(T('La suite est celle du champ « Catalogue raisonné » ; l’inventaire de famille n’est pas compté.'))}</p></div>`});
     };

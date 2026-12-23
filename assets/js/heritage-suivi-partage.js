@@ -1,7 +1,7 @@
 /* LCNDA — 🐾 📤 Suivi des animaux : partager et fusionner (serveur : lib/suivi_share.php).
  * Partager : une fiche, des animaux choisis, une espèce, un site ou tout le suivi → un fichier « .lcsuivi » (un ZIP fait par
  * le moteur commun LCNDA_SHEET.makeZip : suivi.json + medias/… + LISEZ-MOI.txt). Jamais les propriétaires ; les noms des
- * observateurs seulement si on coche la case.
+ * observateurs seulement si on coche la case ; sans « Les points GPS », les photos partent aussi sans leur position (EXIF).
  * Recevoir : la fenêtre « ⤒ Importer » (K13, 3 étapes) : « Voilà ce qui va entrer » (nouveaux animaux, lignes nouvelles,
  * doublons écartés, conflits) ; s'il y a des conflits, l'écran de fusion (même aspect que « Fusion de doublons » : merge-row,
  * « Garder le mien / Prendre le sien / Garder les deux », « Tout garder le mien / Tout prendre le sien », « N conflits
@@ -19,6 +19,7 @@
     const SPECIES = ['oiseau', 'chat', 'chien', 'cheval', 'ferme', 'poisson', 'reptile', 'sauvage', 'marin', 'lapin', 'rongeur', 'autre'];
 
     /* ═════════ 📤 Partager ═════════ */
+    /** une photo sans EXIF (position GPS, appareil, date), sans la réencoder ; son sens (orientation) est gardé */
     async function openShare({scope = 'all', ids = [], species = '', site = 0} = {}) {
         if (U().RO()) return U().toast('Mode consultation : pas de partage.');
         const dlg = ext.openDialog({eyebrow: '🐾 SUIVI DES ANIMAUX', title: '📤 Partager le suivi', submitLabel: '📤 Partager',
@@ -38,7 +39,7 @@
                 const pkg = await U().api('suivi', {op: 'share', ...q});
                 if (!pkg.animals?.length && !pkg.sites?.length && !pkg.free_observations?.length) { U().toast('Rien à partager avec ces choix.', 'error'); return false; }
                 const files = [{name: 'suivi.json', data: JSON.stringify(pkg)}, {name: 'LISEZ-MOI.txt', data: `Suivi des animaux partagé depuis LCNDA le ${new Date().toLocaleDateString('fr-FR')}.\r\n${pkg.animals.length} animaux · ${pkg.animals.reduce((n, a) => n + a.observations.length, 0)} observations.\r\nPour l’ouvrir : dans l’app, Suivi des animaux → ⋯ → « ⤒ Recevoir un suivi partagé… ».\r\n`}];
-                for (const m of pkg.media || []) { try { const r = await fetch(m.url); if (r.ok) files.push({name: m.file, data: new Uint8Array(await r.arrayBuffer())}); } catch (_) { /* un média absent : il reste dans le fichier sans image */ } }
+                for (const m of pkg.media || []) { try { const r = await fetch(m.url); if (r.ok) { const u8 = new Uint8Array(await r.arrayBuffer()); files.push({name: m.file, data: q.gps ? u8 : window.LCNDA_BATCH.noMeta(u8)}); } } catch (_) { /* un média absent : il reste dans le fichier sans image */ } }
                 const blob = await X().makeZip(files, 'application/zip');
                 const name = q.scope === 'pets' && pkg.animals.length === 1 ? pkg.animals[0].name : q.scope === 'species' ? (q.taxon || ext.speciesLabel?.(q.species) || q.species) : q.scope === 'site' ? 'site' : 'tout';
                 const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (A().safeExportFilename ? A().safeExportFilename(`Suivi des animaux — ${name}`) : `Suivi des animaux - ${name}`) + '.lcsuivi'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);

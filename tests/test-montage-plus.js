@@ -77,7 +77,7 @@ const t = async (name, fn) => { try { await fn(); count++; console.log('✓', na
         await p.waitForSelector('[data-mt-canvas]'); await p.waitForFunction(() => document.querySelector('dialog[open]')?.__montage?.eng);
         const M = 'document.querySelector("dialog[open]").__montage';
         const px = () => p.evaluate(() => { const c = document.querySelector('[data-mt-canvas]'); return [...c.getContext('2d').getImageData(c.width >> 1, c.height >> 1, 1, 1).data].slice(0, 3); });
-        await p.evaluate(async m => { await eval(m).eng.seek(1); }, M);
+        await p.evaluate(async m => { await document.querySelector('dialog[open]').__montage.eng.seek(1); }, M);
 
         await t('🎨 roues de couleur (tout le film) : tirer « Tons moyens » vers le bleu bleuit l’image ; double-clic : retour', async () => {
             const g0 = await px(); assert.ok(Math.abs(g0[0] - g0[2]) < 12, `gris au départ : ${g0}`);
@@ -87,49 +87,49 @@ const t = async (name, fn) => { try { await fn(); count++; console.log('✓', na
             // le bleu : à 240° (sens inverse des aiguilles depuis la droite), donc en bas à gauche à l'écran
             const bx = b.x + b.w / 2 + Math.cos(240 * Math.PI / 180) * b.w * 0.45, by = b.y + b.h / 2 - Math.sin(240 * Math.PI / 180) * b.h * 0.45;
             await p.mouse.move(b.x + b.w / 2, b.y + b.h / 2); await p.mouse.down(); await p.mouse.move(bx, by, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(300);
-            const cw = await p.evaluate(m => eval(m).P.look.cw, M); assert.ok(cw?.mid, 'gardé dans le projet');
+            const cw = await p.evaluate(m => document.querySelector('dialog[open]').__montage.P.look.cw, M); assert.ok(cw?.mid, 'gardé dans le projet');
             const c = await px(); assert.ok(c[2] > c[0] + 15, `bleuie : ${c}`);
             await p.dblclick(`[data-mt-pane="color"] [data-mt-wheel="film.cw.mid"] .h-mt-wheel-disc`); await p.waitForTimeout(300);
             const g1 = await px(); assert.ok(Math.abs(g1[0] - g1[2]) < 12, `revenu au gris : ${g1}`);
         });
         await t('🎨 roues d’un morceau : ombres vers le rouge (écran) — l’image rougit', async () => {
-            await p.evaluate(m => { const M = eval(m); M.P.v1[0].look = { cw: { sh: '1,0', hi: '0.8,0' } }; M.eng.redraw(); }, M);
+            await p.evaluate(m => { const M = document.querySelector('dialog[open]').__montage; M.P.v1[0].look = { cw: { sh: '1,0', hi: '0.8,0' } }; M.eng.redraw(); }, M);
             const c = await px(); assert.ok(c[0] > c[2] + 15, `rougie : ${c}`);
-            await p.evaluate(m => { const M = eval(m); M.P.v1[0].look = {}; M.eng.redraw(); }, M);
+            await p.evaluate(m => { const M = document.querySelector('dialog[open]').__montage; M.P.v1[0].look = {}; M.eng.redraw(); }, M);
         });
         await t('🟩 fond vert : l’incrustation verte devient transparente (le gris de la piste 1 se voit), le sujet rouge reste', async () => {
-            await p.evaluate(async m => { const M = eval(m); M.P.v2.push({ id: 'vk', s: 1, from: 0, to: 3, at: 0, full: true, fit: 'fit', vol: 0, track: 'V2' }); M.P.tracks.unshift({ id: 'V2', kind: 'v', name: 'Vidéo 2' }); }, M);
-            await p.evaluate(async m => { const M = eval(m); await M.eng.refresh(); await M.eng.seek(1); }, M); await p.waitForTimeout(300);
+            await p.evaluate(async m => { const M = document.querySelector('dialog[open]').__montage; M.P.v2.push({ id: 'vk', s: 1, from: 0, to: 3, at: 0, full: true, fit: 'fit', vol: 0, track: 'V2' }); M.P.tracks.unshift({ id: 'V2', kind: 'v', name: 'Vidéo 2' }); }, M);
+            await p.evaluate(async m => { const M = document.querySelector('dialog[open]').__montage; await M.eng.refresh(); await M.eng.seek(1); }, M); await p.waitForTimeout(300);
             const at = (x, y) => p.evaluate(([x, y]) => { const c = document.querySelector('[data-mt-canvas]'); return [...c.getContext('2d').getImageData(Math.round(x * c.width), Math.round(y * c.height), 1, 1).data].slice(0, 3); }, [x, y]);
             const g0 = await at(0.1, 0.1); assert.ok(g0[1] > 200 && g0[0] < 80, `vert avant : ${g0}`);
-            await p.evaluate(m => { const M = eval(m); M.P.v2[0].key = { on: true, color: '#00ff00' }; M.eng.redraw(); }, M); await p.waitForTimeout(200);
+            await p.evaluate(m => { const M = document.querySelector('dialog[open]').__montage; M.P.v2[0].key = { on: true, color: '#00ff00' }; M.eng.redraw(); }, M); await p.waitForTimeout(200);
             const g1 = await at(0.1, 0.1), red = await at(0.5, 0.5); assert.ok(Math.abs(g1[0] - g1[1]) < 25 && g1[1] < 180, `le gris dessous : ${g1}`); assert.ok(red[0] > 150 && red[1] < 90, `le rouge reste : ${red}`);
-            await p.evaluate(m => { const M = eval(m); M.P.v2 = []; M.eng.redraw(); }, M);
+            await p.evaluate(m => { const M = document.querySelector('dialog[open]').__montage; M.P.v2 = []; M.eng.redraw(); }, M);
         });
         await t('🎯 suivre ce qui bouge : un titre posé sur le carré rouge le suit pendant qu’il avance', async () => {
-            await p.evaluate(async m => { const M = eval(m); M.P.v1[0].s = 2; M.P.texts.push({ id: 'tx', at: 0, dur: 3, text: 'ICI', size: 5, x: 50, y: 20, track: 'T1' }); await M.eng.refresh(); await M.eng.seek(0.2); }, M);
-            await p.evaluate(m => { eval(m).select('texts', 'tx'); }, M); await p.click('[data-mt-tab="item"]'); await p.waitForSelector('[data-mt-pane="item"] [data-mt-trk="pick"]');
-            await p.evaluate(async m => { await eval(m).eng.seek(0.2); }, M);
+            await p.evaluate(async m => { const M = document.querySelector('dialog[open]').__montage; M.P.v1[0].s = 2; M.P.texts.push({ id: 'tx', at: 0, dur: 3, text: 'ICI', size: 5, x: 50, y: 20, track: 'T1' }); await M.eng.refresh(); await M.eng.seek(0.2); }, M);
+            await p.evaluate(m => { document.querySelector('dialog[open]').__montage.select('texts', 'tx'); }, M); await p.click('[data-mt-tab="item"]'); await p.waitForSelector('[data-mt-pane="item"] [data-mt-trk="pick"]');
+            await p.evaluate(async m => { await document.querySelector('dialog[open]').__montage.eng.seek(0.2); }, M);
             await p.evaluate(() => document.querySelector('[data-mt-pane="item"] [data-mt-trk="pick"]').click());
             const b = await p.$eval('[data-mt-canvas]', c => { const r = c.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
             await p.mouse.click(b.x + b.w * (32 + 12) / 320, b.y + b.h * 82 / 180);
-            await p.waitForFunction(m => eval(m).P.texts.find(x => x.id === 'tx').track?.length > 10, M, { timeout: 60000 });
-            const tr = await p.evaluate(m => eval(m).P.texts.find(x => x.id === 'tx').track, M), a = tr[0], z = tr.at(-1);
+            await p.waitForFunction(m => document.querySelector('dialog[open]').__montage.P.texts.find(x => x.id === 'tx').track?.length > 10, M, { timeout: 60000 });
+            const tr = await p.evaluate(m => document.querySelector('dialog[open]').__montage.P.texts.find(x => x.id === 'tx').track, M), a = tr[0], z = tr.at(-1);
             assert.ok(Math.abs(a.x - 44 / 320 * 100) < 4, `départ ${a.x}`); assert.ok(z.x - a.x > 40, `il avance : ${a.x} → ${z.x}`); assert.ok(Math.abs(z.y - a.y) < 4, 'à la même hauteur');
             const want = 20 + 2.9 * 60 + 12; assert.ok(Math.abs(z.x - want / 320 * 100) < 6, `arrivée ${z.x} (≈ ${(want / 320 * 100).toFixed(1)})`);
-            await p.evaluate(m => { const M = eval(m); M.P.texts = M.P.texts.filter(x => x.id !== 'tx'); M.P.v1[0].s = 0; }, M);
+            await p.evaluate(m => { const M = document.querySelector('dialog[open]').__montage; M.P.texts = M.P.texts.filter(x => x.id !== 'tx'); M.P.v1[0].s = 0; }, M);
         });
         await t('🎥 plusieurs caméras : calées par le son (1,5 s), montées à tour de rôle, le son d’une seule caméra', async () => {
-            const n0 = await p.evaluate(m => eval(m).P.v1.length, M);
+            const n0 = await p.evaluate(m => document.querySelector('dialog[open]').__montage.P.v1.length, M);
             await p.evaluate(() => document.querySelector('dialog[open] [data-mt-cmd="multicam"]').click()); await p.waitForSelector('dialog[open] [name="cam"]');
             await p.$$eval('dialog[open] [name="cam"]', l => l.forEach(i => { i.checked = ['3', '4'].includes(i.value); }));
             await p.selectOption('dialog[open] [name="mode"]', 'turn'); await p.fill('dialog[open] [name="every"]', '2');
-            await p.click('dialog[open] button[type="submit"]'); await p.waitForFunction(([m, n0]) => eval(m).P.v1.length > n0, [M, n0], { timeout: 60000 });
-            const r = await p.evaluate(([m, n0]) => { const P = eval(m).P; return { v: P.v1.slice(n0).map(c => [c.s, c.from, c.to, c.mute]), a: P.audio.at(-1) }; }, [M, n0]);
+            await p.click('dialog[open] button[type="submit"]'); await p.waitForFunction(([m, n0]) => document.querySelector('dialog[open]').__montage.P.v1.length > n0, [M, n0], { timeout: 60000 });
+            const r = await p.evaluate(([m, n0]) => { const P = document.querySelector('dialog[open]').__montage.P; return { v: P.v1.slice(n0).map(c => [c.s, c.from, c.to, c.mute]), a: P.audio.at(-1) }; }, [M, n0]);
             assert.deepEqual(r.v.map(x => x[0]).slice(0, 3), [3, 4, 3], 'à tour de rôle'); assert.ok(r.v.every(x => x[3]), 'les images sans leur son');
             const b = r.v[1]; assert.ok(Math.abs(b[1] - (r.v[0][2] - 1.5)) < 0.08, `caméra B calée : ${b[1]} (A finit à ${r.v[0][2]})`);
             assert.equal(r.a.s, 3); assert.ok(Math.abs(r.a.from - 1.5) < 0.08, `son de A à partir de 1,5 s : ${r.a.from}`);
-            await p.evaluate(([m, n0]) => { const P = eval(m).P; P.v1.splice(n0); P.audio.pop(); }, [M, n0]);
+            await p.evaluate(([m, n0]) => { const P = document.querySelector('dialog[open]').__montage.P; P.v1.splice(n0); P.audio.pop(); }, [M, n0]);
         });
         await t('🎯 vectorscope : Affichage → le panneau s’ouvre et dessine ; une 2e fois le ferme', async () => {
             await p.evaluate(() => document.querySelector('dialog[open] [data-mt-cmd="scope"]').click());
@@ -139,7 +139,7 @@ const t = async (name, fn) => { try { await fn(); count++; console.log('✓', na
             await p.evaluate(() => document.querySelector('dialog[open] [data-mt-cmd="scope"]').click()); assert.equal(await p.$('.h-mt-scope'), null);
         });
         await t('📢 volume standard : le mélange hors ligne est mesuré (sinus de ffmpeg à 1/8 × 0,2 : −32 dB de crête, en stéréo ≈ −32 LUFS) et le gain amène à −14', async () => {
-            const m = await p.evaluate(m => window.LCNDA_EXT.montageLoud.gainFor(eval(m).P, -14), M);
+            const m = await p.evaluate(m => window.LCNDA_EXT.montageLoud.gainFor(document.querySelector('dialog[open]').__montage.P, -14), M);
             assert.ok(Math.abs(m.lufs + 32) < 1.5, `mesuré ${m.lufs}`); assert.ok(Math.abs(m.after + 14) < 0.2 || m.limited, `après ${m.after}`);
         });
         await t('📢 volume standard : un réglage de départ (Réglages → Montage), proposé à l’export', async () => {

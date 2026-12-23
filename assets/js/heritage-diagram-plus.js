@@ -31,7 +31,7 @@
     const pal = spec => R.PALETTES[spec.o?.palette] || R.PALETTES.vive;
     const pick = (spec, i, c) => color(c, pal(spec)[((i % pal(spec).length) + pal(spec).length) % pal(spec).length]);
     const textW = (s, fs) => [...String(s ?? '')].reduce((w, ch) => w + (/[ilI.,:;'!|]/.test(ch) ? .28 : /[mwMW@]/.test(ch) ? .85 : /[A-Z]/.test(ch) ? .66 : /\s/.test(ch) ? .3 : .55), 0) * fs;
-    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
+    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; const n = Math.max(2, Math.ceil(max / fs / .27) + 2); if (s.length > n) s = s.slice(0, n); while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
     const wrap = (s, max, fs, maxLines = 4) => { const out = []; let cur = ''; for (const w of String(s ?? '').split(/\s+/)) { const t = cur ? cur + ' ' + w : w; if (textW(t, fs) > max && cur) { out.push(cur); cur = w; } else cur = t; } if (cur) out.push(cur); return out.length > maxLines ? [...out.slice(0, maxLines - 1), cut(out.slice(maxLines - 1).join(' '), max, fs)] : out; };
     const T = (x, y, s, {size = 12, anchor = 'start', weight = 400, fill = 'currentColor', rotate = 0, baseline = 'middle', style = '', op = 0, halo = ''} = {}) =>
         `<text x="${r1(x)}" y="${r1(y)}" font-size="${r2(size)}" text-anchor="${anchor}" dominant-baseline="${baseline}" font-weight="${weight}" fill="${fill}"${op ? ` fill-opacity="${op}"` : ''}${rotate ? ` transform="rotate(${r2(rotate)} ${r1(x)} ${r1(y)})"` : ''}${style ? ` font-style="${style}"` : ''}${halo ? ` stroke="${halo}" stroke-width="${r2(size / 4)}" stroke-linejoin="round" paint-order="stroke"` : ''}>${esc(s)}</text>`;
@@ -688,7 +688,7 @@
     };
     const leedsApp = {
         html: () => box('🧬 Mes correspondances ADN', 'Depuis l’onglet ADN : les correspondances d’un test et leurs « correspondances en commun ». La méthode de Leeds range celles de 90 à 400 cM (cousins de 2e et 3e degré) en groupes de couleur, souvent un par grand-parent.',
-            `<label>Test${sel('kit', [['', 'Tous mes tests']])}</label><label>De<input data-dpl="lo" type="number" data-unit="cM" value="90" min="0" max="4000"></label><label>à<input data-dpl="hi" type="number" data-unit="cM" value="400" min="0" max="4000"></label>`),
+            `<label>Test${sel('kit', [['', 'Tous mes tests']])}</label><label>${i18n('De')}<input data-dpl="lo" type="number" data-unit="cM" value="90" min="0" max="4000"></label><label>à<input data-dpl="hi" type="number" data-unit="cM" value="400" min="0" max="4000"></label>`),
         bind: (pane, io) => {
             A().api('dna', {}).then(d => { const s = v(pane, 'kit'); if (!s) return; (d.kits || []).forEach(k => { const o = document.createElement('option'); o.value = String(k.id); o.textContent = `${k.label || k.person_name || 'Test'}${k.company ? ' (' + k.company + ')' : ''}`; s.appendChild(o); }); }).catch(() => {});
             bindGo(pane, async () => {

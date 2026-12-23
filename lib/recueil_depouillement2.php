@@ -447,7 +447,7 @@ function rcdp2_streets(PDO $pdo, int $did, string $key, int $placeId, string $na
         $out[] = ['name' => $st['name'], 'households' => count($st['households']), 'lat' => $p ? $p[0] : null, 'lon' => $p ? $p[1] : null, 'from' => $p ? $p[2] : '',
             'digest_id' => (int) array_key_first($st['digests']), 'page' => (string) reset($st['digests'])];
     }
-    usort($out, static fn($a, $b) => $b['households'] <=> $a['households'] ?: strcasecmp($a['name'], $b['name']));
+    usort($out, static fn($a, $b) => $b['households'] <=> $a['households'] ?: fold_cmp((string) $a['name'], (string) $b['name']));
     return ['streets' => array_slice($out, 0, 400), 'placed' => count(array_filter($out, static fn($x) => $x['lat'] !== null)), 'insee' => $insee];
 }
 
@@ -556,7 +556,7 @@ function rcdp2_colis_import(PDO $pdo, array $data): array
         $mc->execute([$new]); $okm = $mc->fetchColumn(); $mc->closeCursor(); if (!$okm) { continue; }
         $mi->execute([$did, $new, mb_substr(safe_text((string) $pg), 0, 40)]); $nm++;
     }
-    log_change($pdo, 'archive_digest', $did, 'create', 'Dépouillement reçu dans un colis (' . $n . ' personnes relevées)', null, null);
+    log_change($pdo, 'archive_digest', $did, 'create', 'Dépouillement reçu dans un colis (' . $n . ($n > 1 ? ' personnes relevées)' : ' personne relevée)'), null, null);
     return ['id' => $did, 'people' => $n, 'photos' => $nm];
 }
 function rcdp2_colis_undo(PDO $pdo, array $data): array

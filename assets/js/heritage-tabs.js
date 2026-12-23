@@ -148,7 +148,7 @@
         return A().card(index, c.title || 'Note', '', text ? `<div class="h-cw-text">${text}</div>` : A().empty('Texte vide : écris-le avec le crayon ✎.'), span);
     }};
     ext.dashboardConfig.tab_note = {
-        html: wd => `<fieldset class="h-ct-wcfg"><legend>Texte libre</legend><label>Titre<input data-ctn="title" value="${esc(wd.config?.title || '')}" placeholder="À faire cette semaine"></label><label>Texte<textarea data-ctn="text" rows="5">${esc(wd.config?.text || '')}</textarea></label></fieldset>`,
+        html: wd => `<fieldset class="h-ct-wcfg"><legend>Texte libre</legend><label>Titre<input data-ctn="title" value="${esc(wd.config?.title || '')}" placeholder="À faire cette semaine"></label><label>${i18n('Texte')}<textarea data-ctn="text" rows="5">${esc(wd.config?.text || '')}</textarea></label></fieldset>`,
         read: ed => ({title: str(ed.querySelector('[data-ctn="title"]')?.value, 120), text: str(ed.querySelector('[data-ctn="text"]')?.value, 8000)}),
     };
     /* 🌐 une page web (archives en ligne) dans un cadre, avec des notes à côté ; 📒 une Fiche comme page d'onglet */
@@ -241,13 +241,13 @@
         ws.querySelectorAll('[data-ct-del]').forEach(b => b.addEventListener('click', async () => {
             const t = find(b.dataset.ctDel);
             // H7 : supprimé tout de suite (ses widgets, listes et graphiques restent), « ↶ Annuler » le remet
-            const before = JSON.parse(JSON.stringify(list)), again = () => { if (S().module === 'maintenance') refresh(); };
+            const before = JSON.parse(JSON.stringify(list)), after = before.filter(x => x.id !== t.id), again = () => { if (S().module === 'maintenance') refresh(); };
             save(list.filter(x => x.id !== t.id)); refresh();
-            A().undoToast?.(`Onglet « ${t.name || 'Mon onglet'} » supprimé`, {undo: () => { save(before); again(); }, redo: () => { save(before.filter(x => x.id !== t.id)); again(); }});
+            A().undoToast?.(`Onglet « ${t.name || 'Mon onglet'} » supprimé`, {undo: () => { save(window.LCNDA_UI.undoOnly(tabs(), after, before)); again(); }, redo: () => { save(tabs().filter(x => x.id !== t.id)); again(); }});
         }));
         ws.querySelector('[data-ct-import]').addEventListener('change', async e => {
             const file = e.target.files[0]; if (!file) return;
-            try { const t = importTab(JSON.parse(await file.text())); save([...tabs(), t]); toast(`Onglet « ${t.name} » importé : il est dans la barre du haut.`); refresh(); }
+            try { const t = importTab(await file.text().then(JSON.parse).catch(() => null)); save([...tabs(), t]); toast(`Onglet « ${t.name} » importé : il est dans la barre du haut.`); refresh(); }
             catch (error) { toast('Fichier d’onglet illisible : ' + error.message, 'error'); }
         });
     };
@@ -311,7 +311,7 @@
                 <label class="checkbox-line"><input type="checkbox" data-ct-p="sidebar" ${c.sidebar ? 'checked' : ''}> avec sa colonne de gauche (ses menus)</label></div>`;
         } else if (x.type === 'tab_note') {
             kind = '📝 Texte'; label = c.title || 'Texte libre';
-            settings = `<div class="form-grid h-ct-piece-set"><label>Titre<input data-ct-p="title" value="${esc(c.title || '')}" placeholder="À faire cette semaine"></label><label class="span-2">Texte<textarea data-ct-p="text" rows="3" placeholder="Une note, une consigne, des liens à suivre…">${esc(c.text || '')}</textarea></label></div>`;
+            settings = `<div class="form-grid h-ct-piece-set"><label>Titre<input data-ct-p="title" value="${esc(c.title || '')}" placeholder="À faire cette semaine"></label><label class="span-2">${i18n('Texte')}<textarea data-ct-p="text" rows="3" placeholder="Une note, une consigne, des liens à suivre…">${esc(c.text || '')}</textarea></label></div>`;
         } else if (x.type === 'tab_web') {
             kind = '🌐 ' + i18n('Page web'); label = c.title || c.url || i18n('Page web');
             settings = `<div class="form-grid h-ct-piece-set"><label class="span-2">${esc(i18n('Adresse'))}<input data-ct-p="url" type="url" value="${esc(c.url || '')}" placeholder="https://archives.example.fr/…"></label><label>${esc(i18n('Titre'))} <small>(${esc(i18n('facultatif'))})</small><input data-ct-p="title" value="${esc(c.title || '')}"></label>

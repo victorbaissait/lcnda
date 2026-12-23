@@ -169,7 +169,7 @@
             },
             exportOne: p => {
                 downloadText(`mise-en-page-${slug(p.name)}.lcnda-apparence.json`, JSON.stringify({type: 'lcnda-mise-en-page', version: 1, name: p.name, saved: p.saved, settings: p.settings}, null, 1));
-                toast(i18n('Fichier prêt : envoie-le à l’autre personne, elle l’importe dans Réglages → Apparence.'));
+                toast(i18n('Fichier prêt : envoie-le à l’autre personne, elle l’importe dans ses Réglages, cadre « Réglages enregistrés : l’Apparence ».'));
             },
             importOne: async () => {
                 const text = await pickFile('.json,application/json');
@@ -241,6 +241,9 @@
         'lcnda-journal-erreurs', 'lcnda-l10r-mots', 'lcnda-terrain-n', 'lcnda-graphs-ping', 'lcnda-faces-job', // journal, cache, compte, signal, tâche en cours
         'lcnda-media-picker-recent', 'lcnda-mes-cartes-cur', 'lcnda-photomaps-current', // les derniers médias, la carte ouverte : des fiches de cette base
         'lcnda-research-forms', // les formulaires de recherche remplis : des brouillons
+        'lcnda-classe-eleve', 'lcnda-classe-eleve-brouillon', // 🏫 le mode élève allumé sur CET ordinateur (avec l'empreinte du code) et le travail de l'élève en cours : un fichier de réglages ne doit jamais enfermer un autre ordinateur
+        'lcnda-atelier-pdfpos', 'lcnda-i2b-piste', 'lcnda-musique-file', // la dernière page lue de chaque PDF, la partie de piste en cours, la file d'écoute : passager, et lié aux fiches de cette base
+        'lcnda-reglages-annonce', // le bandeau « Réglages » montré une fois : « déjà montré »
         'lcnda-polices-importees', // 📥 la liste des polices importées (app-fonts.js) : une copie de celle du serveur (lib/polices_fichier.php), refaite au démarrage
         'lcnda-succ-chrono', 'lcnda-succ-chrono-act', // le chronomètre des Successions en marche
         'lcnda-premier-choice', 'lcnda-premier-go', 'lcnda-shape-one', 'lcnda-insee-checked', 'lcnda-insee-told', 'lcnda-ael-reminded', // premier lancement, « déjà montré », dates
@@ -377,7 +380,7 @@
                 if (!await A().confirmBox(i18n('Tous les réglages de l’app seront remplacés (pense à enregistrer les réglages actuels si tu veux les garder). Tes données ne bougent pas. L’écran va se recharger.'), {title: i18n('Appliquer l’ensemble « {name} » ?', {name: p.name}), okLabel: i18n('Appliquer')})) return false;
                 toast(i18n('Ensemble « {name} » appliqué.', {name: p.name})); applyAll(p.settings, {layoutOnly: !!p.layoutOnly, keep: Array.isArray(p.keep) ? p.keep : [], reg: Number(p.reg) || 1, name: p.name}); return false;
             },
-            exportOne: p => { downloadText(`reglages-${slug(p.name)}.lcnda-reglages.json`, fileOf(p.name, p.saved, portableAll(p.settings), p.reg || 1)); toast(i18n('Fichier prêt : il s’importe dans Réglages → Apparence → « Mes ensembles de réglages ».')); },
+            exportOne: p => { downloadText(`reglages-${slug(p.name)}.lcnda-reglages.json`, fileOf(p.name, p.saved, portableAll(p.settings), p.reg || 1)); toast(i18n('Fichier prêt : il s’importe dans les Réglages, cadre « Réglages enregistrés : toute l’app ».')); },
             importOne: async () => {
                 const text = await pickFile('.json,application/json');
                 if (text === null) return false;
@@ -666,6 +669,7 @@
             o[i] = r; o[i + 1] = g; o[i + 2] = b; o[i + 3] = a[i + 3];
         }
         if (st.filters && Object.entries(st.filters).some(([k, v]) => v && k !== 'dust')) rtFilters(dst, st.filters);
+        if (st.pro && ext.rtProApply) ext.rtProApply(dst, st.pro); // ✨ Retouche pro : noir et blanc réglable, LUT, pipette de blanc, désembuer (calques de réglage)
         return dst;
     }
     /** Poussière et rayures : un point (ou un trait fin) très différent de son voisinage est remplacé par la médiane du voisinage.
@@ -1254,6 +1258,7 @@
     }
     function rtDrawOp(c, op, W, H, env = null) {
         c.save();
+        if (ext.rtProOps?.[op.type]) { try { ext.rtProOps[op.type].draw(c, op, W, H, env); } catch (_) {} c.restore(); return; } // ✨ Retouche pro : texte sur un tracé, contour d'un tracé (heritage-retouche-pro.js)
         if (op.type === 'pattern') { // ▩ un motif répété (échelle, angle, décalage) ; dans une sélection : seulement dedans
             const tile = env?.masks?.get(op.mask); if (!tile) { c.restore(); return; }
             const k = (op.scale ?? 1) * W / (op.refW || W), pat = c.createPattern(tile, 'repeat'); pat.setTransform(new DOMMatrix().translate((op.ox || 0) * W, (op.oy || 0) * H).rotate(op.angle || 0).scale(k).scale(op.mirror ? -1 : 1, 1)); // retourné : Image → Symétrie
@@ -1333,7 +1338,7 @@
         if (pts.length > 1) { const l = pts[pts.length - 1]; c.lineTo(l[0] * W, l[1] * H); }
         c.stroke(); c.restore();
     }
-    const rtDrawLayer = (canvas, layer, env = null) => { const c = canvas.getContext('2d'); c.clearRect(0, 0, canvas.width, canvas.height); layer.ops.forEach(op => rtDrawOp(c, op, canvas.width, canvas.height, env)); };
+    const rtDrawLayer = (canvas, layer, env = null) => { const c = canvas.getContext('2d'); c.clearRect(0, 0, canvas.width, canvas.height); layer.ops.forEach(op => rtDrawOp(c, op, canvas.width, canvas.height, env)); if (layer.warp && ext.rtProWarp) ext.rtProWarp(canvas, layer.warp); }; // 🔀 déformation libre (heritage-retouche-pro.js)
     /* ── Masques de calque : blanc = on voit, noir = caché. Faits de coups de pinceau (cacher / montrer) et de sélections ── */
     function rtRenderMask(ops, W, H, masks) {
         const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
@@ -1343,6 +1348,7 @@
             g.save();
             if (op.type === 'sel') { const m = masks?.get(op.mask); if (m) { g.globalCompositeOperation = 'copy'; if (op.invert) { g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'destination-out'; } g.drawImage(m, 0, 0, W, H); } }
             else if (op.type === 'all') { if (op.mode === 'hide') g.clearRect(0, 0, W, H); else g.fillRect(0, 0, W, H); }
+            else if (ext.rtProMaskOps?.[op.type]) ext.rtProMaskOps[op.type](g, op, W, H); // ✒️ masque vectoriel d'après un tracé (heritage-retouche-pro.js)
             else if (op.type === 'gradient') { // ▦ dégradé dans un masque : noir = caché, blanc = montré (dans la sélection seulement, s'il y en a une)
                 const t = rtGradCanvas(op, W, H, true), m = op.clip && masks?.get(op.clip);
                 if (m) { const u = document.createElement('canvas'); u.width = W; u.height = H; const ug = u.getContext('2d'); ug.drawImage(t, 0, 0); ug.globalCompositeOperation = 'destination-in'; ug.drawImage(m, 0, 0, W, H); g.globalCompositeOperation = 'destination-out'; g.drawImage(m, 0, 0, W, H); g.globalCompositeOperation = 'source-over'; g.drawImage(u, 0, 0); }
@@ -1721,7 +1727,7 @@
     /** Une image glissée ou collée dans un outil entre dans les médias (sans fiche) : renvoie {media_id, filename} */
     ext.rtImportImage = async file => rtUploadCopy(file, {title: String(file.name || 'Image importée').replace(/\.[a-z0-9]{2,5}$/i, '')});
     /** ⤓ La fenêtre d'export unique pour une image faite par un outil (PNG, JPG, imprimer ; copie dans les médias) */
-    ext.rtExportImage = ({title = 'Image', render, mediaId = 0, copyTitle = '', png = false, meta = null} = {}) => {
+    ext.rtExportImage = ({title = 'Image', render, mediaId = 0, copyTitle = '', png = false, meta = null, pro = null} = {}) => {
         ext.rtEnsureCss();
         const UI = window.LCNDA_UI; if (!UI?.openExportDialog) return toast('La fenêtre d’export n’est pas encore prête.', 'error');
         let cache = null; const full = async () => (cache = cache || await render());
@@ -1734,7 +1740,9 @@
             else {
                 blob = await canvasBlob(c, type, 0.93);
                 if (type === 'image/webp' && blob.type !== 'image/webp') throw new Error(i18n('Ce navigateur ne sait pas faire du WebP : choisis PNG ou JPG.'));
-                if (meta && type !== 'image/webp') blob = await rtEmbedMeta(blob, await meta());
+                if (type === 'image/avif' && blob.type !== 'image/avif') throw new Error(i18n('Ce navigateur ne sait pas faire de l’AVIF : choisis WebP, PNG ou JPG.'));
+                if (ext.rtProIcc && (type === 'image/png' || type === 'image/jpeg')) blob = await ext.rtProIcc(blob); // 🎛️ le profil sRGB écrit dans le fichier
+                if (meta && type !== 'image/webp' && type !== 'image/avif') blob = await rtEmbedMeta(blob, await meta());
             }
             saveBlobAs(blob, o.filename);
             if (o.saveCopy) { await rtUploadCopy(type === 'image/tiff' ? await canvasBlob(c, 'image/png') : blob, {mediaId, title: copyTitle || title}); toast('Image téléchargée ; une copie est rangée dans les médias.'); } // les médias ne gardent pas le TIFF : une copie en PNG
@@ -1743,6 +1751,7 @@
             preview: async () => { const c = await full(), k = Math.min(1, 360 / Math.max(c.width, c.height)), t = document.createElement('canvas'); t.width = Math.max(1, Math.round(c.width * k)); t.height = Math.max(1, Math.round(c.height * k)); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); return t.toDataURL('image/jpeg', 0.85); },
             formats: [{id: png ? 'png' : 'jpg', run: run(png ? 'image/png' : 'image/jpeg')}, {id: png ? 'jpg' : 'png', run: run(png ? 'image/jpeg' : 'image/png')},
                 {id: 'webp', label: i18n('🌐 WebP'), hint: i18n('léger, pour le web'), ext: 'webp', run: run('image/webp')}, {id: 'tiff', label: i18n('🗂 TIFF'), hint: i18n('sans perte, pour archiver'), ext: 'tif', run: run('image/tiff')},
+                ...(ext.rtProFormats ? ext.rtProFormats({title, pro, run}) : []), // 🪶 AVIF (si le navigateur sait), 🗂 OpenRaster avec les calques (heritage-retouche-pro.js)
                 {id: 'print', run: run('print')}, ...(ext.convertEntry ? [ext.convertEntry({name: `${title}.png`, get: async () => canvasBlob(await full(), 'image/png')})] : [])], // 🔄 tous les formats, plus léger (app-convertir.js)
             // 📄 aussi le PDF, et 📤 vers un outil de l'app (Mise en page, Présentation, Montage…) : la fenêtre d'export commune (app-fiche-exports.js)
             content: {kind: 'image', title, exclude: ['retouch'], image: async mime => { let c = await full(); if (mime === 'image/jpeg') { const w = document.createElement('canvas'); w.width = c.width; w.height = c.height; const g = w.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w.width, w.height); g.drawImage(c, 0, 0); c = w; } return canvasBlob(c, mime, 0.93); }}});
@@ -1849,7 +1858,7 @@
         dlg.innerHTML = `<div class="modal-head"><div><span class="eyebrow">RETOUCHE · PHOTO D’IDENTITÉ</span><h2>🪪 Portraits de plusieurs fiches</h2></div><button type="button" class="icon-button" data-x aria-label="Fermer">×</button></div>
             <div class="h-idp-body"><p class="muted">Choisis les fiches : pour chacune, l’app prend son portrait (ou sa première photo), trouve le visage et le cadre au même format que les autres (yeux à la même hauteur). Tu vérifies, puis « Utiliser comme portraits » : chaque photo recadrée entre dans les médias de sa fiche et devient son portrait (l’ancien reste).</p>
             <div class="h-idp-people">${P?.pickerField ? P.pickerField({name: 'idp_people', kind: 'person', multiple: true}) : ''}</div>
-            <div class="h-idp-opts"><label>Format <select data-idp-ratio>${IDP_RATIOS.map(([v, l]) => `<option value="${v}" ${Number(v) === p.ratio ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+            <div class="h-idp-opts"><label>${i18n('Format')} <select data-idp-ratio>${IDP_RATIOS.map(([v, l]) => `<option value="${v}" ${Number(v) === p.ratio ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
                 <label data-help="${esc(i18n('De combien le cadre dépasse autour du visage : petit = visage serré, grand = épaules et un peu de fond.'))}">Marge autour du visage <input type="range" min="0" max="100" value="${p.margin}" data-idp-margin data-unit="%"></label>
                 <label data-help="${esc(i18n('La hauteur des yeux dans le cadre, depuis le haut : la même pour tous les portraits, ils s’alignent quand on les met côte à côte.'))}">Hauteur des yeux <input type="range" min="25" max="60" value="${Math.round(p.eye * 100)}" data-idp-eye data-unit="%"></label>
                 <button type="button" class="button" data-idp-go>🔍 Préparer les portraits</button></div>
@@ -2063,6 +2072,7 @@
                 ['-'], ['tab:filters', '✨ Filtres rapides et filtres du calque (panneau)'], ['filters:reset', 'Enlever les filtres rapides']]],
             ['Affichage', [['side:toggle', 'Replier / ouvrir le panneau de droite', 'Tab'], ['curtain', '◧ Avant / après en rideau'], ['plus:histo', '📊 Histogramme et pipette d’infos…'], ['-'], ['zoom:in', 'Zoom avant', '+'], ['zoom:out', 'Zoom arrière', '−'], ['zoom:fit', 'Toute l’image', '0'], ['zoom:100', 'Taille réelle', '1']]],
         ];
+        ext.rtProMenus?.(MENUS); // ✨ Retouche pro : ses commandes dans les menus (heritage-retouche-pro.js)
         /** 🌐 un libellé de menu : traduit tel quel, sinon sans son « … » final puis avec */
         const tr = s => { const v = i18n(s); if (v !== s || !/…$/.test(s)) return v; return i18n(s.slice(0, -1)) + '…'; };
         const dlg = document.createElement('dialog'); dlg.className = 'modal h-retouch h-rt2'; dlg.dataset.ownClose = '1'; // il demande lui-même avant de fermer
@@ -2079,15 +2089,15 @@
                 <label data-o="brush" data-tb-label="Sorte de pinceau">Sorte <select data-rt-brushtype>${RT_BRUSHES.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select></label>
                 <label data-o="color">Couleur <input type="color" value="#000000" data-rt-color></label>
                 <span data-o="swatches" class="h-rt-swatches" data-tb-label="Couleurs rapides">${['#d0021b', '#f5a623', '#f8e71c', '#7ed321', '#2a7de1', '#9013fe', '#ffffff', '#000000', '#e2b195', '#c98f78', '#8fb3d9', '#6f8f4e', '#8b5a2b', '#c9a227', '#7a4b6b'].map(c => `<button type="button" style="background:${c}" data-rt-swatch="${c}" aria-label="${c}"></button>`).join('')}</span>
-                <span data-o="font" data-tb-label="Police" class="h-rt-fontrow">Police <button type="button" class="button small secondary" data-rt-fontpick title="Choisir la police (celles de l’app et de l’ordinateur)">${esc(RT_FONTS[0][1])} ▾</button></span>
+                <span data-o="font" data-tb-label="Police" class="h-rt-fontrow">${i18n('Police')} <button type="button" class="button small secondary" data-rt-fontpick title="Choisir la police (celles de l’app et de l’ordinateur)">${esc(RT_FONTS[0][1])} ▾</button></span>
                 <label data-o="font" class="ui-toggle" data-tb-label="Contour du texte"><input type="checkbox" data-rt-halo checked><i></i><span>contour</span></label><input data-o="font" type="color" value="#ffffff" data-rt-halocolor title="Couleur du contour" data-tb-label="Couleur du contour"><label data-o="font" data-tb-label="Épaisseur du contour">épaisseur <input type="range" min="1" max="8" value="1" data-rt-halow></label>
                 <label data-o="font" class="ui-toggle" data-tb-label="Ombre du texte"><input type="checkbox" data-rt-shadow><i></i><span>ombre</span></label><input data-o="font" type="color" value="#000000" data-rt-shadowcolor title="Couleur de l’ombre" data-tb-label="Couleur de l’ombre">
                 <span data-o="clone" class="h-rt-clone" data-tb-label="Tampon : endroit à recopier, aligné"><button type="button" class="button small" data-rt-pick>🎯 Choisir l’endroit à recopier</button><label class="ui-toggle" data-help="${esc(i18n('Coché : l’endroit recopié suit le pinceau d’un trait à l’autre. Décoché : chaque trait repart du même endroit.'))}"><input type="checkbox" data-rt-aligned checked><i></i><span>aligné</span></label></span>
                 <span data-o="repair" class="h-rt-cropops" data-tb-label="Réparer : grain, repérer les plis"><label class="ui-toggle" data-help="${esc(i18n('Coché : un peu du grain de la photo autour est remis dans la zone réparée, pour qu’elle ne paraisse pas trop lisse.'))}"><input type="checkbox" data-rt-rgrain checked><i></i><span>garder le grain</span></label><button type="button" class="button small secondary" data-rt-cmd="repair:detect" title="Trouver tout seul les lignes fines (plis, rayures) et proposer de les combler">🔍 Repérer les plis</button></span>
-                <label data-o="textstyle" class="ui-toggle" data-tb-label="Texte gras"><input type="checkbox" data-rt-bold><i></i><span><b>Gras</b></span></label><label data-o="textstyle" class="ui-toggle" data-tb-label="Texte italique"><input type="checkbox" data-rt-italic><i></i><span><i>Italique</i></span></label>
-                <label data-o="shape" data-tb-label="Forme (rectangle, ellipse, flèche…)">Forme <select data-rt-shape><option value="rect">Rectangle</option><option value="round">Rectangle arrondi</option><option value="ellipse">Ellipse</option><option value="line">Ligne</option><option value="arrow">Flèche</option></select></label>
-                <label data-o="shape" class="ui-toggle" data-tb-label="Forme remplie"><input type="checkbox" data-rt-fillon><i></i><span>remplie</span></label><label data-o="shape" data-tb-label="Couleur de fond des formes">Fond <input type="color" value="#ffffff" data-rt-fill></label>
-                <label data-o="wand" data-tb-label="Baguette : tolérance" data-help="${esc(i18n('Jusqu’où une couleur peut s’écarter de celle cliquée pour être prise : petit = la même teinte seulement, grand = des teintes voisines aussi.'))}">Tolérance <input type="range" min="1" max="100" value="24" data-rt-tol> <output data-rt-tol-out>24</output></label><label data-o="wand" class="ui-toggle" data-tb-label="Baguette : contiguë"><input type="checkbox" data-rt-contig checked><i></i><span>contiguë</span></label><button type="button" data-o="wand" class="button small" data-rt-cmd="sel:subject" data-tb-label="Sélectionner le sujet" title="Le fond est reconnu sur les bords de la photo ; la tolérance règle jusqu’où il va">🎯 Sujet</button>
+                <label data-o="textstyle" class="ui-toggle" data-tb-label="Texte gras"><input type="checkbox" data-rt-bold><i></i><span><b>${i18n('Gras')}</b></span></label><label data-o="textstyle" class="ui-toggle" data-tb-label="Texte italique"><input type="checkbox" data-rt-italic><i></i><span><i>Italique</i></span></label>
+                <label data-o="shape" data-tb-label="Forme (rectangle, ellipse, flèche…)">${i18n('Forme')} <select data-rt-shape><option value="rect">Rectangle</option><option value="round">Rectangle arrondi</option><option value="ellipse">${i18n('Ellipse')}</option><option value="line">Ligne</option><option value="arrow">Flèche</option></select></label>
+                <label data-o="shape" class="ui-toggle" data-tb-label="Forme remplie"><input type="checkbox" data-rt-fillon><i></i><span>remplie</span></label><label data-o="shape" data-tb-label="Couleur de fond des formes">${i18n('Fond')} <input type="color" value="#ffffff" data-rt-fill></label>
+                <label data-o="wand" data-tb-label="Baguette : tolérance" data-help="${esc(i18n('Jusqu’où une couleur peut s’écarter de celle cliquée pour être prise : petit = la même teinte seulement, grand = des teintes voisines aussi.'))}">Tolérance <input type="range" min="1" max="100" value="24" data-rt-tol> <output data-rt-tol-out>24</output></label><label data-o="wand" class="ui-toggle" data-tb-label="Baguette : contiguë"><input type="checkbox" data-rt-contig checked><i></i><span>contiguë</span></label><button type="button" data-o="wand" class="button small" data-rt-cmd="sel:subject" data-tb-label="Sélectionner le sujet" title="Le fond est reconnu sur les bords de la photo ; la tolérance règle jusqu’où il va">🎯 ${i18n('Sujet')}</button>
                 <span data-o="sel" class="h-rt-selops" data-tb-label="Actions de la sélection"><small class="muted">⇧ ajouter · ⌥ enlever</small><button type="button" class="button small secondary" data-rt-cmd="sel:all">Tout</button><button type="button" class="button small secondary" data-rt-cmd="sel:none">Aucune</button><button type="button" class="button small secondary" data-rt-cmd="sel:invert">Inverser</button><button type="button" class="button small secondary" data-rt-cmd="sel:feather">Contour progressif</button><button type="button" class="button small secondary" data-rt-cmd="sel:copy">→ Calque</button><button type="button" class="button small secondary" data-rt-cmd="sel:fill">Remplir</button><button type="button" class="button small secondary" data-rt-cmd="sel:clear">Effacer</button><button type="button" class="button small secondary" data-rt-cmd="mask:sel">Masque</button><button type="button" class="button small secondary" data-rt-cmd="sel:crop">Recadrer</button></span>
                 <span data-o="crop" class="h-rt-cropops" data-tb-label="Recadrage : proportions, redresser"><label>Proportions <select data-rt-ratio><option value="">Libres</option><option value="orig">Celles de la photo</option><option value="1">Carré 1:1</option><option value="1.3333">4:3</option><option value="0.75">3:4</option><option value="1.5">3:2</option><option value="0.6667">2:3</option><option value="1.7778">16:9</option><option value="0.7071">A4 portrait</option><option value="1.4142">A4 paysage</option></select></label><label>Redresser <input type="range" min="-45" max="45" step="0.5" value="0" data-rt-angle> <output data-rt-angle-out>0°</output></label><button type="button" class="button small secondary" data-rt-cmd="straighten:auto" title="Trouve l’angle des grandes lignes (horizon, murs, cadres)">📐 Auto</button><button type="button" class="button small" data-rt-cmd="cropok">✓ Valider</button><button type="button" class="button small secondary" data-rt-cmd="cropclear">Annuler le recadrage</button></span>
                 <span data-o="persp" class="h-rt-cropops" data-tb-label="Perspective"><small class="muted">Place les 4 coins sur les coins de ce qui doit devenir rectangulaire (la photo, le document, la façade).</small><button type="button" class="button small" data-rt-cmd="persp:ok">✓ Valider</button><button type="button" class="button small secondary" data-rt-cmd="persp:reset">Coins aux bords</button><button type="button" class="button small secondary" data-rt-cmd="persp:cancel">Annuler</button></span>
@@ -2101,7 +2111,7 @@
                         ${rtBaButtons('rt')}</div>
                     <section class="h-rt-versions" data-rt-versions></section>
                 </div>
-                <nav class="h-rt-vtools" data-tbg="rt-vtools" data-tbg-label="Colonne d’outils">${VTOOLS.map(([k, i, l0, key]) => { const sc = key ? key.toUpperCase() : k === 'ellipsesel' ? '⇧M' : '', l = tr(l0); return `<button type="button" data-rt-mode="${k}" data-rt-v title="${esc(sc ? l.replace(` (${sc})`, '') : l)}" data-tb-label="${esc(l)}" data-shortcut="${esc(sc)}">${i}</button>`; }).join('')}<span class="h-rt-fgbg" data-tb-label="Couleurs (premier plan et arrière-plan)"><button type="button" class="h-rt-ccdef" data-rt-ccdef title="Noir et blanc (D)" aria-label="Couleurs par défaut : noir et blanc"><i></i><i></i></button><button type="button" class="h-rt-ccswap" data-rt-ccswap title="Intervertir les deux couleurs (X)" aria-label="Intervertir les couleurs">⤾</button><label class="h-rt-ccbg" title="Couleur d’arrière-plan (fond des formes) : clic pour la changer"><input type="color" value="#ffffff" data-rt-fill2></label><label class="h-rt-ccfg" title="Couleur de premier plan (pinceau, texte, formes) : clic pour la changer"><input type="color" value="#000000" data-rt-color2></label></span></nav>
+                <nav class="h-rt-vtools" data-tbg="rt-vtools" data-tbg-label="Colonne d’outils">${VTOOLS.map(([k, i, l0, key]) => { const sc = key ? key.toUpperCase() : k === 'ellipsesel' ? '⇧M' : '', l = tr(l0); return `<button type="button" data-rt-mode="${k}" data-rt-v title="${esc(sc ? l.replace(` (${sc})`, '') : l)}" data-tb-label="${esc(l)}" data-shortcut="${esc(sc)}">${i}</button>`; }).join('')}${ext.rtProVtools?.() || ''}<span class="h-rt-fgbg" data-tb-label="Couleurs (premier plan et arrière-plan)"><button type="button" class="h-rt-ccdef" data-rt-ccdef title="Noir et blanc (D)" aria-label="Couleurs par défaut : noir et blanc"><i></i><i></i></button><button type="button" class="h-rt-ccswap" data-rt-ccswap title="Intervertir les deux couleurs (X)" aria-label="Intervertir les couleurs">⤾</button><label class="h-rt-ccbg" title="Couleur d’arrière-plan (fond des formes) : clic pour la changer"><input type="color" value="#ffffff" data-rt-fill2></label><label class="h-rt-ccfg" title="Couleur de premier plan (pinceau, texte, formes) : clic pour la changer"><input type="color" value="#000000" data-rt-color2></label></span></nav>
                 <aside class="h-rt-side"><button type="button" class="h-rt-sidetog" data-rt-sidetog title="Replier le panneau (plus de place pour la photo) — Tab">⇥</button><span class="h-rt-resize" data-rt-resize title="Glisser pour élargir ou rétrécir le panneau (double-clic : taille de départ)"></span>
                     <div class="h-rt-tabs" data-tbg="rt-tabs" data-tbg-label="Onglets du panneau de droite"><button type="button" class="is-active" data-rt-tab="adjust" title="Réglages" data-tb-label="🎚 Réglages"><span class="h-rt-ti" aria-hidden="true">🎚</span><span class="h-rt-tl">Réglages</span></button><button type="button" data-rt-tab="filters" title="Filtres" data-tb-label="✨ Filtres"><span class="h-rt-ti" aria-hidden="true">✨</span><span class="h-rt-tl">Filtres</span></button><button type="button" data-rt-tab="layers" title="Calques" data-tb-label="🗂 Calques"><span class="h-rt-ti" aria-hidden="true">🗂</span><span class="h-rt-tl">Calques</span></button><button type="button" data-rt-tab="props" title="Propriétés : Teinte/Saturation, masque, position et taille du calque choisi" data-tb-label="ⓘ Propriétés"><span class="h-rt-ti" aria-hidden="true">ⓘ</span><span class="h-rt-tl">Propriétés</span></button><button type="button" data-rt-tab="char" title="Caractère : police, variante (graisse), taille, interligne, approche…" data-tb-label="🔤 Caractère"><span class="h-rt-ti" aria-hidden="true">🔤</span><span class="h-rt-tl">${i18n('Caractère', {ctx: 'texte'})}</span></button><button type="button" data-rt-tab="pat" title="Motifs : remplir d’un motif, créer les siens" data-tb-label="▩ Motifs"><span class="h-rt-ti" aria-hidden="true">▩</span><span class="h-rt-tl">Motifs</span></button><button type="button" data-rt-tab="brushes" title="Formes de pinceau : préréglages, pas, angle, dispersion, forme d’après une sélection" data-tb-label="🖌 Formes"><span class="h-rt-ti" aria-hidden="true">🖌</span><span class="h-rt-tl">Formes</span></button><button type="button" data-rt-tab="history" title="Historique" data-tb-label="🕘 Historique"><span class="h-rt-ti" aria-hidden="true">🕘</span><span class="h-rt-tl">Historique</span></button><button type="button" data-rt-tab="restore" title="Restaurer une vieille photo, pas à pas" data-tb-label="🧭 Restaurer"><span class="h-rt-ti" aria-hidden="true">🧭</span><span class="h-rt-tl">${i18n('Restaurer', {ctx: 'photo'})}</span></button></div>
                     <div class="h-rt-tools" data-rt-pane="adjust" data-tbg="rt-adjust" data-tbg-label="Panneau Réglages"><div class="h-rt-target" data-rt-target></div><div class="h-rt-presets" data-tb-label="Préréglages">${RT_PRESETS.map(([l], i) => `<button type="button" class="button small secondary" data-rt-preset="${i}">${esc(l)}</button>`).join('')}</div>
@@ -2121,7 +2131,7 @@
                     <div class="h-rt-tools h-rt-pats" data-rt-pane="pat" hidden></div>
                     <div class="h-rt-tools h-rt-brushes" data-rt-pane="brushes" hidden></div>
                     <div class="h-rt-tools h-rt-char" data-rt-pane="char" hidden>
-                        <div class="h-rt-chpages" role="tablist" aria-label="Texte">${[['char', 'Caractère'], ['para', '¶ Paragraphe'], ['glyph', 'Ω Glyphes']].map(([k, l], i) => `<button type="button" role="tab" data-rt-chpage="${k}" class="${i ? '' : 'is-on'}">${l}</button>`).join('')}</div>
+                        <div class="h-rt-chpages" role="tablist" aria-label="${i18n('Texte')}">${[['char', 'Caractère'], ['para', '¶ Paragraphe'], ['glyph', 'Ω Glyphes']].map(([k, l], i) => `<button type="button" role="tab" data-rt-chpage="${k}" class="${i ? '' : 'is-on'}">${l}</button>`).join('')}</div>
                         <p class="muted h-rt-chfor" data-rt-chfor>Pour les prochains textes. Choisis un texte avec ➤ pour le changer.</p>
                         <div data-chp="char">
                         <button type="button" class="h-rt-chfam" data-rt-chfont title="Police (famille)"><span data-rt-chfamname>Arial</span> ▾</button>
@@ -2136,8 +2146,8 @@
                             <label title="Décalage vertical (au-dessus de la ligne de base si positif)"><span class="h-rt-chi">A↑</span><input type="number" min="-2000" max="2000" step="1" data-rt-ch="shift"><small>px</small></label>
                             <label title="Couleur du texte"><span class="h-rt-chi">Couleur</span><input type="color" data-rt-ch="color"></label>
                         </div>
-                        <div class="h-rt-chtogs" role="group" aria-label="Style">
-                            <button type="button" data-rt-chtog="caps:all" title="Toutes capitales"><b>TT</b></button><button type="button" data-rt-chtog="caps:small" title="Petites capitales"><b>Tᴛ</b></button><button type="button" data-rt-chtog="pos:sup" title="Exposant">T¹</button><button type="button" data-rt-chtog="pos:sub" title="Indice">T₁</button><button type="button" data-rt-chtog="under" title="Souligné"><u>T</u></button><button type="button" data-rt-chtog="strike" title="Barré"><s>T</s></button>
+                        <div class="h-rt-chtogs" role="group" aria-label="${i18n('Style')}">
+                            <button type="button" data-rt-chtog="caps:all" title="Toutes capitales"><b>TT</b></button><button type="button" data-rt-chtog="caps:small" title="Petites capitales"><b>Tᴛ</b></button><button type="button" data-rt-chtog="pos:sup" title="Exposant">T¹</button><button type="button" data-rt-chtog="pos:sub" title="${esc(i18n('Indice', {ctx: 'typo'}))}">T₁</button><button type="button" data-rt-chtog="under" title="Souligné"><u>T</u></button><button type="button" data-rt-chtog="strike" title="Barré"><s>T</s></button>
                         </div>
                         <div class="h-rt-chtogs" role="group" aria-label="Alignement"><button type="button" data-rt-chalign="left" title="Aligné à gauche">⟸ gauche</button><button type="button" data-rt-chalign="center" title="Centré">≡ centre</button><button type="button" data-rt-chalign="right" title="Aligné à droite">droite ⟹</button></div>
                         <label class="h-rt-chline" title="Lissage des bords des lettres">Lissage <select data-rt-ch="aa"><option value="smooth">Lissé</option><option value="none">Aucun (bords nets, pixels)</option></select></label>
@@ -2285,7 +2295,7 @@
         const adjCache = new Map(); // un filtre lourd n'est recalculé que si ses réglages ou ce qui est dessous ont changé
         function applyAdjust(src, n, W, H) {
             const g0 = src.getContext('2d', {willReadFrequently: true}), id = g0.getImageData(0, 0, W, H);
-            const heavy = W === pw && H === ph && (n.st.filters?.chain?.length || n.st.filters?.deglare || n.st.filters?.dust); // seulement l'aperçu ; jamais en pleine taille
+            const heavy = W === pw && H === ph && (n.st.filters?.chain?.length || n.st.filters?.deglare || n.st.filters?.dust || n.st.pro?.dehaze || n.st.pro?.lut); // seulement l'aperçu ; jamais en pleine taille
             let key = '';
             if (heavy) { const u = new Uint32Array(id.data.buffer, id.data.byteOffset, id.data.byteLength >> 2); let h1 = 2166136261, h2 = 0; for (let i = 0; i < u.length; i++) { h1 = Math.imul(h1 ^ u[i], 16777619); h2 = (h2 + u[i] * (i + 1)) >>> 0; } key = JSON.stringify(n.st) + '|' + (h1 >>> 0) + ':' + h2; } // tous les points comptent
             const hit = heavy ? adjCache.get(n.id) : null;
@@ -2388,12 +2398,14 @@
         const commit = label => {
             const snap = snapshot();
             if (hpos >= 0 && JSON.stringify(history[hpos].snap) === JSON.stringify(snap)) return; // rien n'a changé
-            history = history.slice(0, hpos + 1); history.push({label, at: new Date(), snap}); if (history.length > 200) history.shift(); hpos = history.length - 1;
+            history = history.slice(0, hpos + 1); history.push({label, at: new Date(), snap}); if (history.length > 200 && !ext.rtProHist) history.shift(); hpos = history.length - 1;
+            ext.rtProHist?.pack(history, hpos); // 🕘 sans limite : les vieilles étapes compactées, rangées dans le navigateur au besoin (heritage-retouche-pro.js)
             refreshHistory();
         };
         const restore = i => {
             dlg.querySelector('.h-rt-fxpanel')?.remove(); // une fenêtre de filtre ouverte ne vise plus le bon calque
             creaseProp = null; if (idp) { idp = null; if (mode === 'idphoto') setMode('adjust'); }
+            if (history[i]?.stored && ext.rtProHist) { ext.rtProHist.load(history[i]).then(ok => { if (ok && dlg.isConnected) restore(i); }); return; } // une étape rangée dans le navigateur : on la relit
             const s = history[i]?.snap; if (!s) return;
             Object.keys(st).forEach(k => { if (k !== 'strokes') delete st[k]; }); Object.assign(st, rtClone(s.st));
             st.strokes = rtClone(s.strokes);
@@ -2406,7 +2418,7 @@
             hpos = i; syncControls(); refreshLayers(); refreshHistory(); syncCrop();
         };
         // H7 : une suppression faite sans question ; « ↶ Annuler » dans le message en bas à gauche (tant que rien d'autre n'a changé depuis)
-        const undoable = message => { const at = hpos; A().undoToast?.(message, {undo: () => { if (!dlg.isConnected) throw new Error('la retouche est fermée'); if (hpos !== at) throw new Error('d’autres changements ont suivi : utilise ↶ dans la barre de l’outil'); restore(at - 1); }, redo: () => { if (dlg.isConnected && hpos === at - 1) restore(at); }}); };
+        const undoable = message => { const at = history[hpos]; A().undoToast?.(message, {undo: () => { if (!dlg.isConnected) throw new Error('la retouche est fermée'); if (history[hpos] !== at) throw new Error('d’autres changements ont suivi : utilise ↶ dans la barre de l’outil'); restore(hpos - 1); }, redo: () => { if (dlg.isConnected && history[hpos + 1] === at) restore(hpos + 1); }}); }; // l'étape elle-même, pas son numéro (⌘Z puis un autre geste redonne le même numéro)
         const undoBtn = $('[data-rt-undo]'), redoBtn = $('[data-rt-redo]');
         function refreshHistory() {
             try { paintBoard(); } catch (_) {} // 📏 la zone de travail et la taille finale suivent ↶ ↷
@@ -2414,6 +2426,7 @@
             const pane = $('[data-rt-pane="history"]');
             pane.innerHTML = `<p class="muted">Clique sur une étape pour revenir à ce moment-là ; les étapes suivantes restent (en gris) tant que tu ne fais rien d’autre.</p><ol class="h-rt-history">${history.map((h, i) => `<li class="${i === hpos ? 'is-current' : i > hpos ? 'is-future' : ''}"><button type="button" data-rt-hist="${i}"><span>${esc(h.label)}</span><small>${h.at.toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit', second: '2-digit'})}</small></button></li>`).join('')}</ol>`;
             pane.querySelector('.is-current')?.scrollIntoView({block: 'nearest'});
+            ext.rtProHistUi?.(dlg, pane); // 📸 instantanés nommés (heritage-retouche-pro.js)
         }
         $('[data-rt-pane="history"]').addEventListener('click', e => { const b = e.target.closest('[data-rt-hist]'); if (b) restore(Number(b.dataset.rtHist)); });
         undoBtn.addEventListener('click', () => restore(hpos - 1));
@@ -2440,7 +2453,7 @@
                 ${maskBtns(n.id, n.mask)}
                 ${t !== 'adjust' ? `<button type="button" class="h-rt-eye" data-rt-llock title="${n.locked ? 'Déverrouiller' : 'Verrouiller'}">${n.locked ? '🔒' : '🔓'}</button>` : ''}
                 <span class="h-rt-lmoves"><button type="button" class="icon-button small" data-rt-lmove="top" title="Mettre au premier plan" aria-label="Mettre au premier plan">⇈</button><button type="button" class="icon-button small" data-rt-lmove="1" title="Monter d’un cran" aria-label="Monter d’un cran">↑</button><button type="button" class="icon-button small" data-rt-lmove="-1" title="Descendre d’un cran" aria-label="Descendre d’un cran">↓</button><button type="button" class="icon-button small" data-rt-lmove="bottom" title="Mettre à l’arrière-plan" aria-label="Mettre à l’arrière-plan">⇊</button>${t !== 'group' ? '<button type="button" class="icon-button small" data-rt-ldup title="Dupliquer">⧉</button>' : ''}<button type="button" class="icon-button small" data-rt-ldel title="${t === 'group' ? 'Supprimer le groupe (ce qu’il contient reste)' : t === 'photo' ? 'Retirer la photo des calques (⌘Z pour la remettre)' : 'Supprimer'}">✕</button></span>
-                <div class="h-rt-lmore">${t !== 'adjust' ? `<label class="h-rt-lblend" title="Mode de fusion : comment le calque se mélange à ce qui est dessous">Fusion <select data-rt-lblend>${RT_BLENDS.map(([v, l]) => `<option value="${v}" ${rtBlend(n) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}<label class="h-rt-lopac">Opacité <input type="range" min="0" max="100" value="${Math.round((n.opacity ?? 1) * 100)}" data-rt-lopac></label>${t !== 'adjust' && t !== 'group' ? `<label class="h-rt-lopac" title="Fond : dose seulement le contenu du calque, pas ses effets (ombre, lueur, contour). À 0 %, il ne reste que les effets.">Fond <input type="range" min="0" max="100" value="${Math.round((n.fill ?? 1) * 100)}" data-rt-lfill></label><button type="button" class="h-rt-lfxbtn${Object.values(rtLfx(n)).some(x => x.on) ? ' is-on' : ''}" data-rt-lstyle title="Effets du calque : ombre portée, lueur externe, contour, incrustation de couleur">fx</button>` : ''}${into}</div>
+                <div class="h-rt-lmore">${t !== 'adjust' ? `<label class="h-rt-lblend" title="Mode de fusion : comment le calque se mélange à ce qui est dessous">${i18n('Fusion')} <select data-rt-lblend>${RT_BLENDS.map(([v, l]) => `<option value="${v}" ${rtBlend(n) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}<label class="h-rt-lopac">Opacité <input type="range" min="0" max="100" value="${Math.round((n.opacity ?? 1) * 100)}" data-rt-lopac></label>${t !== 'adjust' && t !== 'group' ? `<label class="h-rt-lopac" title="Fond : dose seulement le contenu du calque, pas ses effets (ombre, lueur, contour). À 0 %, il ne reste que les effets.">${i18n('Fond')} <input type="range" min="0" max="100" value="${Math.round((n.fill ?? 1) * 100)}" data-rt-lfill></label><button type="button" class="h-rt-lfxbtn${Object.values(rtLfx(n)).some(x => x.on) ? ' is-on' : ''}" data-rt-lstyle title="Effets du calque : ombre portée, lueur externe, contour, incrustation de couleur">fx</button>` : ''}${into}</div>
                 ${n.smart && n.ops?.some(o => o.type === 'image') ? `<div class="h-rt-smart"><span class="h-rt-smartb" title="Objet dynamique : agrandir, réduire, tourner sans perte (l’image d’origine est gardée)">🧩 Objet dynamique</span><button type="button" class="link-button" data-rt-smart="replace" title="Une autre image à la même place, même taille, même rotation">Remplacer…</button><button type="button" class="link-button" data-rt-smart="orig" title="Remettre l’image à sa taille d’origine (et droite)">Taille d’origine</button><button type="button" class="link-button" data-rt-smart="filter" title="Un calque de filtres juste au-dessus, qui ne touche que cette image : on peut le régler, le doser, le cacher">✨ Filtre dynamique</button><button type="button" class="link-button" data-rt-smart="raster" title="Figer l’image en pixels, à la taille où elle est (plus d’agrandissement sans perte)">Pixelliser</button></div>` : ''}
                 ${n.gradLayer && n.ops?.some(o => o.type === 'gradient') ? (() => { const g0 = [...n.ops].reverse().find(o => o.type === 'gradient'); return `<div class="h-rt-smart"><span class="h-rt-gsw" style="background:${rtGradCss(g0.stops)}" title="${esc(RT_GKINDS.find(k => k[0] === g0.kind)?.[2] || 'Dégradé')}"></span><button type="button" class="link-button" data-rt-gedit title="Couleurs, transparence, forme, préréglages">▦ Modifier le dégradé…</button></div>`; })() : ''}
                 ${n.patLayer && n.ops?.some(o => o.type === 'pattern') ? '<div class="h-rt-smart"><button type="button" class="link-button" data-rt-patedit title="Motif, échelle, angle, décalage">▩ Modifier le motif…</button></div>' : ''}
@@ -2654,6 +2667,7 @@
             marquee: ['sel'], ellipsesel: ['sel'], lasso: ['sel'], polysel: ['sel'], wand: ['wand', 'sel'], crop: ['crop'], persp: ['persp'], shape: ['shape', 'size', 'opacity', 'color', 'swatches'], gradient: ['gradient', 'opacity'], mask: ['size', 'hard', 'opacity', 'maskmode']};
         const optsFor = m => m === 'brush' && maskEdit ? 'mask' : m;
         const setMode = m => {
+            ext.rtProOnMode?.(dlg, m); // ✨ un outil de la retouche pro (pot, plume) laisse la place
             const changed = m !== mode; // le même outil redemandé (rafraîchir) ne change pas d'onglet
             if (leveling) { leveling = false; levelLine = null; wrap.classList.remove('is-leveling'); } // 📐 redresser l'horizon : un autre outil l'arrête
             if (m === 'crop' && mode !== 'crop') startCrop();
@@ -2850,7 +2864,7 @@
             let rec = []; try { rec = JSON.parse(ls(GL_RECENT, '[]')); } catch (_) {} lsSet(GL_RECENT, JSON.stringify([c, ...rec.filter(x => x !== c)].slice(0, 16)));
             if (editingTA) { const ta = editingTA.ta; ta.focus(); ta.setRangeText(c, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); renderGlyphs(); return; }
             const t = selText(); if (t && !lockedDeep(t.l)) { t.op.text += c; renderLayer(t.l); draw(); commit(i18n('Glyphe {what} ajouté', {what: c})); renderGlyphs(); return; }
-            navigator.clipboard?.writeText(c).then(() => toast(i18n('« {what} » copié : colle-le dans un texte (⌘V).', {what: c})), () => toast('Choisis d’abord un texte (outil T).', 'error')); renderGlyphs();
+            window.LCNDA_UI?.colors?.copyText?.(c).then(ok => (ok ? toast(i18n('« {what} » copié : colle-le dans un texte (⌘V).', {what: c})) : toast('Choisis d’abord un texte (outil T).', 'error'))); renderGlyphs();
         }
         loadFaces().then(() => syncChar()); chPage(ls('genealogie-retouch-chpage', 'char') || 'char');
         $('[data-rt-shape]').addEventListener('change', e => { shapeKind = e.target.value; });
@@ -2903,8 +2917,8 @@
                 ${gr ? '<div class="h-rt-pbtns"><button type="button" class="button small secondary" data-pl-go="grad">▦ Modifier le dégradé…</button></div>' : ''}
                 ${pat ? '<div class="h-rt-pbtns"><button type="button" class="button small secondary" data-pl-go="pat">▩ Modifier le motif…</button></div>' : ''}
                 <label class="h-rt-slider"><span>Opacité <output>${Math.round((n.opacity ?? 1) * 100)} %</output></span><input type="range" min="0" max="100" value="${Math.round((n.opacity ?? 1) * 100)}" data-pl="opacity"></label>
-                <label class="h-rt-slider"><span>Fond <output>${Math.round((n.fill ?? 1) * 100)} %</output></span><input type="range" min="0" max="100" value="${Math.round((n.fill ?? 1) * 100)}" data-pl="fill"></label>
-                <label class="h-rt-pline">Fusion <select data-pl="blend">${RT_BLENDS.map(([v, l]) => `<option value="${v}" ${rtBlend(n) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+                <label class="h-rt-slider"><span>${i18n('Fond')} <output>${Math.round((n.fill ?? 1) * 100)} %</output></span><input type="range" min="0" max="100" value="${Math.round((n.fill ?? 1) * 100)}" data-pl="fill"></label>
+                <label class="h-rt-pline">${i18n('Fusion')} <select data-pl="blend">${RT_BLENDS.map(([v, l]) => `<option value="${v}" ${rtBlend(n) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
                 <div class="h-rt-pbtns"><button type="button" class="link-button" data-pl-go="fx">fx Effets…</button><button type="button" class="link-button" data-pl-go="hs" title="Un calque de réglage juste au-dessus, qui ne touche que ce calque">🎨 Teinte/Saturation sur ce calque</button></div></section>`;
         }
         function renderProps() {
@@ -3063,7 +3077,7 @@
             pane.innerHTML = `<p class="muted">Clic sur une forme : le pinceau 🖌 la prend. La taille se règle en haut (ou [ et ]).</p>
                 <div class="h-rt-bgrid">${pres.map(p => `<span class="h-rt-bpre${p.id === tipPreset ? ' is-on' : ''}"><button type="button" data-tp-pre="${esc(p.id)}" title="${esc(p.name)}" aria-label="${esc(p.name)}"><canvas width="96" height="34" data-tp-cv="${esc(p.id)}"></canvas><small>${esc(p.name)}</small></button>${p.user ? `<button type="button" class="h-rt-gpredel" data-tp-del="${esc(p.id)}" title="Supprimer" aria-label="Supprimer">×</button>` : ''}</span>`).join('')}</div>
                 <canvas class="h-rt-bprev" width="300" height="70" data-tp-prev></canvas>
-                <label class="h-rt-pline">Forme <select data-tp="shape">${RT_TIP_SHAPES.map(([k, l]) => `<option value="${k}" ${t.shape === k ? 'selected' : ''} ${k === 'custom' && !t.customUrl ? 'disabled' : ''}>${esc(i18n(l, {ctx: 'pinceau'}))}</option>`).join('')}</select></label>
+                <label class="h-rt-pline">${i18n('Forme')} <select data-tp="shape">${RT_TIP_SHAPES.map(([k, l]) => `<option value="${k}" ${t.shape === k ? 'selected' : ''} ${k === 'custom' && !t.customUrl ? 'disabled' : ''}>${esc(i18n(l, {ctx: 'pinceau'}))}</option>`).join('')}</select></label>
                 <details class="h-rt-lsec" open><summary><b>Forme de la pointe</b></summary>${sl('hard', 'Dureté', 0, 100)}${sl('spacing', 'Pas (écart entre les empreintes)', 1, 300, ' %', 'Petit : un trait continu. Grand : des empreintes séparées (étoiles, feuilles).')}${sl('angle', 'Angle', -180, 180, '°')}${sl('round', 'Arrondi', 2, 100, ' %', 'À 100 % la forme est entière ; plus bas, elle est aplatie (plume, pinceau plat).')}<label class="ui-toggle"><input type="checkbox" data-tp="follow" ${t.follow ? 'checked' : ''}><i></i><span>l’angle suit le trait</span></label></details>
                 <details class="h-rt-lsec" ${t.sj || t.aj || t.scatter || t.count > 1 ? 'open' : ''}><summary><b>Dynamique et dispersion</b></summary>${sl('sj', 'Variation de taille', 0, 100)}${sl('aj', 'Variation d’angle', 0, 100)}${sl('scatter', 'Dispersion', 0, 400)}${sl('count', 'Nombre par empreinte', 1, 8, '')}</details>
                 <details class="h-rt-lsec" ${t.oj || t.cj || t.flow < 100 ? 'open' : ''}><summary><b>Transfert et couleur</b></summary>${sl('flow', 'Flux (chaque empreinte)', 1, 100)}${sl('oj', 'Variation d’opacité', 0, 100)}${sl('cj', 'Variation de couleur', 0, 100)}</details>
@@ -3138,7 +3152,7 @@
                 <small class="muted">Clic sur la barre : un arrêt de plus · glisse un arrêt pour le déplacer, vers le bas pour l’enlever</small>
                 <div class="h-rt-gstop" data-g-stop></div>
                 <div class="h-rt-gform">
-                    <label>Forme <select data-g="kind">${opt(RT_GKINDS.map(([k, i, l]) => [k, `${i} ${l}`]), w.kind)}</select></label>
+                    <label>${i18n('Forme')} <select data-g="kind">${opt(RT_GKINDS.map(([k, i, l]) => [k, `${i} ${l}`]), w.kind)}</select></label>
                     <label data-help="${esc(i18n('Classique : comme avant. Perceptuel : un passage plus égal à l’œil, sans zone grise ni trop sombre au milieu. Par les teintes : en passant par les couleurs de l’arc-en-ciel.'))}">Mélange <select data-g="interp">${opt([['rgb', 'Classique (RVB)'], ['oklab', 'Perceptuel (plus doux)'], ['hsl', 'Par les teintes']], w.interp)}</select></label>
                     <label>Au-delà des bouts <select data-g="repeat">${opt([['none', 'Couleur des bouts'], ['repeat', 'Répéter'], ['mirror', 'Répéter en miroir']], w.repeat)}</select></label>
                     ${live && !live.mask ? `<label class="h-rt-slider"><span>Opacité <output>${Math.round(w.opacity * 100)} %</output></span><input type="range" min="0" max="100" value="${Math.round(w.opacity * 100)}" data-g="opacity"></label>` : ''}
@@ -3290,6 +3304,7 @@
         const mctx = document.createElement('canvas').getContext('2d');
         function opBox(op) {
             if (op.type === 'image') return {x: op.x, y: op.y, w: op.w, h: op.h};
+            if (ext.rtProOps?.[op.type]?.box) return ext.rtProOps[op.type].box(op);
             if (op.type === 'shape' || op.type === 'gradient') { const x = Math.min(op.x1, op.x2), y = Math.min(op.y1, op.y2); return {x, y, w: Math.abs(op.x2 - op.x1), h: Math.abs(op.y2 - op.y1)}; }
             if (op.type === 'text') { mctx.save(); const b = rtDrawText(mctx, op, pw, ph, true); mctx.restore(); if (!op.rot) return {x: b.x / pw, y: b.y / ph, w: b.w / pw, h: b.h / ph};
                 // tourné avec l'image : la boîte qui contient le texte tourné autour de son point d'accroche
@@ -3361,6 +3376,7 @@
             else if (op.type === 'text' || op.type === 'image') { op.x += dx; op.y += dy; }
             else if (op.type === 'pixels' || op.type === 'fillmask') { op.dx = (op.dx || 0) + dx; op.dy = (op.dy || 0) + dy; }
             else if (op.points) op.points = op.points.map(([px, py]) => [px + dx, py + dy]);
+            else ext.rtProOps?.[op.type]?.move?.(op, dx, dy); // ✨ texte sur un tracé, contour d'un tracé
         };
         const delMoveSel = () => { const l = moveSel && nodeById(moveSel.layer); if (!l || lockedDeep(l)) return false; l.ops.splice(moveSel.i, 1); moveSel = null; renderLayer(l); draw(); refreshLayers(); const h0 = hpos; commit(i18n('Élément supprimé de « {name} »', {name: l.name})); if (hpos !== h0) undoable(i18n('Élément supprimé de « {name} »', {name: l.name})); return true; }; // H7 : « ↶ Annuler » dans le message
         canvas.addEventListener('dblclick', e => { if (mode === 'polysel') { finishPoly(); return; } if (mode !== 'move') return; const [x, y] = toCanvas(e), h = hitOp(x, y); if (!h) return; const op = nodeById(h.layer).ops[h.i]; if (op.type === 'text') { e.preventDefault(); placeText(op.x * pw, op.y * ph, h); } });
@@ -3461,7 +3477,9 @@
                 if (d.grad === 'm') { const dx = (x - d.x) / pw, dy = (y - d.y) / ph; op.x1 += dx; op.x2 += dx; op.y1 += dy; op.y2 += dy; d.x = x; d.y = y; }
                 else { const [ox, oy] = d.grad === 'a' ? [op.x2 * pw, op.y2 * ph] : [op.x1 * pw, op.y1 * ph], [ex, ey] = e.shiftKey ? snap45(ox, oy, x, y) : [x, y]; if (d.grad === 'a') { op.x1 = ex / pw; op.y1 = ey / ph; } else { op.x2 = ex / pw; op.y2 = ey / ph; } }
                 d.moved = true; gradRefresh(d.gt); return; }
-            if (drag?.move && moveSel) { const l = nodeById(moveSel.layer), op = l?.ops[moveSel.i]; if (!op) return; moveOp(op, (x - drag.x) / pw, (y - drag.y) / ph); drag.x = x; drag.y = y; drag.moved = true; renderLayer(l); draw(); return; }
+            if (drag?.move && moveSel) { const l = nodeById(moveSel.layer), op = l?.ops[moveSel.i]; if (!op) return; let mdx = (x - drag.x) / pw, mdy = (y - drag.y) / ph;
+                if (ext.rtProSnap) { if (drag.b0 === undefined) drag.b0 = opBox(op) || null; if (drag.b0) { drag.rx = (drag.rx || 0) + mdx; drag.ry = (drag.ry || 0) + mdy; const [sx, sy] = ext.rtProSnap(dlg, drag.b0, drag.rx, drag.ry, e); mdx = sx - (drag.ax || 0); mdy = sy - (drag.ay || 0); drag.ax = sx; drag.ay = sy; } } // 🧲 magnétisme : repères, centre, bords
+                moveOp(op, mdx, mdy); drag.x = x; drag.y = y; drag.moved = true; renderLayer(l); draw(); return; }
             if (!painting) return;
             if (painting.tool === 'shape') { const p = painting.preview; let ex = x, ey = y; if (e.shiftKey) { if (['line', 'arrow'].includes(p.kind)) { const a = Math.round(Math.atan2(y - painting.y0, x - painting.x0) / (Math.PI / 4)) * Math.PI / 4, L = Math.hypot(x - painting.x0, y - painting.y0); ex = painting.x0 + Math.cos(a) * L; ey = painting.y0 + Math.sin(a) * L; } else { const s0 = Math.max(Math.abs(x - painting.x0), Math.abs(y - painting.y0)); ex = painting.x0 + Math.sign(x - painting.x0 || 1) * s0; ey = painting.y0 + Math.sign(y - painting.y0 || 1) * s0; } } p.x2 = ex / pw; p.y2 = ey / ph; draw(); return; }
             if (painting.tool === 'gradient' || painting.tool === 'gradmask') { const g = painting, op = g.op || g.preview, [ex, ey] = e.shiftKey ? snap45(g.x0, g.y0, x, y) : [x, y];
@@ -3621,7 +3639,7 @@
                     <p class="muted">${i18n('Une action garde les réglages de la photo (exposition, niveaux, courbe, teinte, filtres, poussière, colorisation…) et ses calques de réglage sans masque. On la remet sur une autre photo, ou sur plusieurs d’un coup : chacune reçoit une <b>nouvelle version</b>, l’original est gardé.')}</p>
                     <div class="h-rt-actnew"><input data-actname placeholder="Nom de l’action (ex. « Photos de l’album 1930 »)" maxlength="80"><button type="button" class="button small" data-actadd>＋ Enregistrer les réglages actuels</button><button type="button" class="button small secondary" data-actimport title="Reprendre un réglage exporté (fichier .json)">⤒ Importer un réglage</button></div>
                     ${list.length ? `<ol class="h-rt-actlist">${list.map((a, i) => `<li data-i="${i}"><strong>${esc(a.name)}</strong><small class="muted">${(a.adj || []).length ? `${A().plural(a.adj.length, 'calque de réglage', 'calques de réglage')} · ` : ''}${new Date(a.at || Date.now()).toLocaleDateString('fr-FR')}</small>
-                        <span><button type="button" class="button small secondary" data-acthere>Sur cette photo</button><button type="button" class="button small" data-actbatch>Sur plusieurs photos…</button><button type="button" class="button small secondary" data-actexp title="Enregistrer cette action dans un fichier, pour la garder ou la donner">⤓ Exporter</button><button type="button" class="icon-button danger" data-actdel title="Supprimer">🗑</button></span></li>`).join('')}</ol>` : A().emptyState({icon: '⏺', text: 'Aucune action enregistrée pour l’instant', hint: '« ＋ Enregistrer les réglages actuels » les garde pour les rejouer sur d’autres photos.'})}
+                        <span><button type="button" class="button small secondary" data-acthere>Sur cette photo</button><button type="button" class="button small" data-actbatch>Sur plusieurs photos…</button><button type="button" class="button small secondary" data-actexp title="Enregistrer cette action dans un fichier, pour la garder ou la donner">⤓ ${i18n('Exporter')}</button><button type="button" class="icon-button danger" data-actdel title="Supprimer">🗑</button></span></li>`).join('')}</ol>` : A().emptyState({icon: '⏺', text: 'Aucune action enregistrée pour l’instant', hint: '« ＋ Enregistrer les réglages actuels » les garde pour les rejouer sur d’autres photos.'})}
                     <div data-batch></div>
                     <div class="modal-actions"><span class="spacer"></span><button type="button" class="button secondary" data-x>Fermer</button></div>`;
             };
@@ -3670,7 +3688,7 @@
         /* ⤓ Exporter (E3) : l'image retouchée, ou l'avant / après ; une copie peut aller dans les médias */
         const docTitle = () => (dlg.querySelector('[data-rt-name]')?.value || '').trim() || item.title || String(item.filename || 'photo').replace(/\.[a-z0-9]+$/i, '');
         const readyFull = () => { if (mode === 'persp') setMode('adjust'); if (mode === 'crop') endCrop(true); };
-        const exportImage = () => { readyFull(); return ext.rtExportImage({title: st.info?.title || docTitle(), mediaId: item.id || 0, copyTitle: i18n('{layer} (retouchée)', {layer: docTitle()}), png: hasAlpha(), render: () => renderFull(), meta: metaOf}); };
+        const exportImage = () => { readyFull(); return ext.rtExportImage({title: st.info?.title || docTitle(), mediaId: item.id || 0, copyTitle: i18n('{layer} (retouchée)', {layer: docTitle()}), png: hasAlpha(), render: () => renderFull(), meta: metaOf, pro: plusCtx}); };
         const exportBA = () => { readyFull(); return ext.rtBeforeAfterExport({title: docTitle(), mediaId: item.id || 0, pos: curtain?.pos ?? 0.5, vertical: curtain?.vertical !== false, getBefore: () => renderBefore(), getAfter: () => renderFull()}); };
         const tick = () => new Promise(r => setTimeout(r, 30));
         const panel = (cls, html) => { dlg.querySelector('.h-rt-fxpanel')?.remove(); const pn = document.createElement('div'); pn.className = `h-rt-fxpanel h-rt-panel2 ${cls}`; pn.innerHTML = html; $('.h-rt-left').appendChild(pn); return pn; };
@@ -3810,7 +3828,7 @@
             pn.innerHTML = `<header><b>🪪 Photo d’identité</b><small>Les yeux à l’horizontale, toujours à la même hauteur : tous les portraits faits ainsi ont le même format.</small></header>
                 <canvas class="h-idp-prev" data-idp-prev></canvas>
                 <p class="muted" data-idp-src>${f ? (f.source === 'model' ? '✓ Yeux trouvés sur le visage.' : '✓ D’après l’identification de la photo : ajuste les ronds sur les yeux.') : '⚠️ Visage non trouvé : glisse les deux ronds sur les yeux.'}${idp.personName ? ` Personne : <b>${esc(idp.personName)}</b>.` : ''}</p>
-                <label>Format <select data-idp-ratio>${IDP_RATIOS.map(([v, l]) => `<option value="${v}" ${Number(v) === p.ratio ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+                <label>${i18n('Format')} <select data-idp-ratio>${IDP_RATIOS.map(([v, l]) => `<option value="${v}" ${Number(v) === p.ratio ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
                 <label data-help="${esc(i18n('De combien le cadre dépasse autour du visage : petit = visage serré, grand = épaules et un peu de fond.'))}">Marge autour du visage <input type="range" min="0" max="100" value="${p.margin}" data-idp-margin data-unit="%"></label>
                 <label data-help="${esc(i18n('La hauteur des yeux dans le cadre, depuis le haut : la même pour tous les portraits, ils s’alignent quand on les met côte à côte.'))}">Hauteur des yeux <input type="range" min="25" max="60" value="${Math.round(p.eye * 100)}" data-idp-eye data-unit="%"></label>
                 <div class="h-rt-panelbtns"><button type="button" class="link-button" data-idp-batch>Plusieurs fiches…</button><span class="spacer"></span><button type="button" class="button small secondary" data-idp-cancel>Annuler</button><button type="button" class="button small secondary" data-idp-ok>✓ Recadrer</button><button type="button" class="button small" data-idp-use>👤 Utiliser comme portrait…</button></div>`;
@@ -3844,7 +3862,14 @@
             // 🗂 PSD (heritage-psd.js) : les calques de pixels (masque appliqué), du bas vers le haut, et l'image telle qu'on la voit
             activeNode: () => nodeById(activeLayer), maskCanvas: n => rtRenderMask(n.mask, pw, ph, masks), // ✨ affiner le bord (heritage-retouch-bord.js)
             psdLayers: () => drawLayers().map(l => ({name: l.name, canvas: l.mask && !l.maskOff ? rtMasked(layerCanvas(l), l.mask, masks) : layerCanvas(l), opacity: l.opacity ?? 1, visible: l.visible !== false, blend: rtBlend(l)})),
-            composite: () => { const pc = photo(); return renderStack(layers, null, {W: pw, H: ph, layer: l => (typeOf(l) === 'photo' ? pc : layerCanvas(l)), mask: n => (n.maskOff ? null : n.mask)}); }};
+            composite: () => { const pc = photo(); return renderStack(layers, null, {W: pw, H: ph, layer: l => (typeOf(l) === 'photo' ? pc : layerCanvas(l)), mask: n => (n.maskOff ? null : n.mask)}); },
+            // ✨ Retouche pro (heritage-retouche-pro.js) : la scène, la sélection, 🪡 remplir selon le contenu, l'historique, l'état
+            canvas, stage, wrap, fullW: () => img.naturalWidth || img.width || pw, st: () => st, layerCanvas: n => layerCanvas(n), maskById: id => masks.get(id), locked: n => !!n && lockedDeep(n), draw: () => draw(), refreshLayers: () => refreshLayers(),
+            combineSel: (c, how = 'new', label = '') => combine(c, how, label),
+            inpaint: (mc, name, label) => { if (!P() || lockedDeep(P())) return false; const s0 = {tool: 'inpaint', mask: addMask(mc), grain: true}, before = new Uint8ClampedArray(srcData.data); rtReplayStrokes(srcData, [s0], masks); patchToLayer(before, name); refreshLayers(); draw(); commit(label); return true; },
+            snapshot: () => rtClone(snapshot()), histLen: () => history.length,
+            applySnap: (s, label) => { history = history.slice(0, hpos + 1); history.push({label, at: new Date(), snap: rtClone(s)}); restore(history.length - 1); ext.rtProHist?.pack(history, hpos); refreshHistory(); }};
+        ext.rtProBind?.(plusCtx);
         /* ── 🔄 Image → Rotation de l'image (comme Photoshop) : tout le document tourne d'un bloc — chaque calque, masque, sélection,
               texte, forme, calque de réglage, la perspective, le recadrage, la zone de travail ; largeur et hauteur échangées, résolution
               gardée ; une seule étape d'historique. Le moteur (étapes, coordonnées, toiles, Exif) : heritage-retouch-rotation.js ── */
@@ -4228,6 +4253,7 @@
             if (k === 'x') { e.preventDefault(); swapColors(); return; } // X : intervertir les deux couleurs (sur un masque : cacher ↔ montrer)
             if (k === 'd' && !e.shiftKey && !e.altKey) { e.preventDefault(); defaultColors(); return; } // D : noir et blanc (sur un masque : cacher)
             if (k === 'm' && e.shiftKey) { setMode('ellipsesel'); return; }
+            if (!e.altKey && ext.rtProKey?.(dlg, k, e)) { e.preventDefault(); return; } // ✨ K : pot de peinture, ⇧P : plume à courbes (heritage-retouche-pro.js)
             const t = VTOOLS.find(x => x[3] === k); if (t && !e.altKey) { pickTool(t[0]); }
         };
         const onKeyUp = e => { if (e.key === ' ') { spaceDown = false; stage.classList.toggle('is-hand', mode === 'hand'); } };
@@ -4266,8 +4292,9 @@
             projBusy = true; const btn = $('[data-rt-projsave]'); btn.disabled = true; window.LCNDA_UI?.savedStatus?.(statusEl, 'saving'); lastStatus = 'saving';
             try {
                 const t = document.createElement('canvas'), k = Math.min(1, 320 / Math.max(pw, ph)); t.width = Math.max(1, Math.round(pw * k)); t.height = Math.max(1, Math.round(ph * k)); const tg = t.getContext('2d'); tg.fillStyle = '#fff'; tg.fillRect(0, 0, t.width, t.height); tg.drawImage(canvas, 0, 0, t.width, t.height);
-                const r = await A().api('save_retouch_project', {}, {method: 'POST', body: {id: asNew ? 0 : projId, name, media_id: item.id || 0, source: from, thumb: t.toDataURL('image/jpeg', 0.8), project: await projectData()}});
-                projId = r.result.id; projName = r.result.name; nameIn.value = projName; projKey = curKey(); showProj();
+                const project = await projectData(), key = curKey(); // ce qui part : un geste fait pendant l'envoi reste à enregistrer
+                const r = await A().api('save_retouch_project', {}, {method: 'POST', body: {id: asNew ? 0 : projId, name, media_id: item.id || 0, source: from, thumb: t.toDataURL('image/jpeg', 0.8), project}});
+                projId = r.result.id; projName = r.result.name; nameIn.value = projName; projKey = key; showProj();
             } catch (err) { window.LCNDA_UI?.savedStatus?.(statusEl, 'error'); lastStatus = 'error'; toast(err.message, 'error'); }
             finally { projBusy = false; btn.disabled = false; }
         }
@@ -4341,6 +4368,7 @@
         function finishOut(c) {
             let out = st.board ? rtCanvasSize(c, st.board) : c;
             if (st.size) { const d = dimsOf(), kx = out.width / d.bw; out = rtResample(out, d.ow * kx, d.oh * kx, st.size.method || 'auto'); }
+            if (st.frame && ext.rtProFrame) out = ext.rtProFrame(out, st.frame); // 🖼️ cadre, passe-partout, légende, filigrane (heritage-retouche-pro.js)
             return out;
         }
         /** la zone de travail dessinée autour de la photo (suit le zoom), et une pastille « taille finale » */
@@ -4587,9 +4615,9 @@
     function blankCanvasDialog(done) {
             const SIZES = [['1920x1080', 'Écran 16:9 — 1920 × 1080'], ['1080x1080', 'Carré — 1080 × 1080'], ['1240x1754', 'A4 portrait (150 dpi) — 1240 × 1754'], ['1754x1240', 'A4 paysage (150 dpi) — 1754 × 1240'], ['2480x3508', 'A4 portrait (300 dpi) — 2480 × 3508'], ['1500x2100', 'Carte postale — 1500 × 2100'], ['custom', 'Autre taille…']];
             ext.openDialog({eyebrow: 'RETOUCHE', title: '⬜ Partir d’un canevas vide', submitLabel: 'Créer et ouvrir',
-                body: `<div class="form-grid"><label class="span-2">Format<select name="size">${SIZES.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select></label>
+                body: `<div class="form-grid"><label class="span-2">${i18n('Format')}<select name="size">${SIZES.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select></label>
                     <label>Largeur<input data-unit="px" type="number" name="w" value="1920" min="16" max="8000"></label><label>Hauteur<input data-unit="px" type="number" name="h" value="1080" min="16" max="8000"></label>
-                    <label>Fond<select name="bg"><option value="white">Blanc</option><option value="transparent">Transparent</option><option value="color">Une couleur…</option></select></label><label>Couleur du fond<input type="color" name="color" value="#f3ece4"></label>
+                    <label>${i18n('Fond')}<select name="bg"><option value="white">Blanc</option><option value="transparent">Transparent</option><option value="color">Une couleur…</option></select></label><label>Couleur du fond<input type="color" name="color" value="#f3ece4"></label>
                     <label class="span-2">Nom<input name="title" value="Canevas" maxlength="200"></label></div><p class="muted">Le canevas est ajouté aux Médias ; on y met ensuite des calques, des groupes, du texte, des formes, des photos (Sélection → calque)…</p>`,
                 onOpen: d => { const sz = d.querySelector('[name=size]'), w = d.querySelector('[name=w]'), h = d.querySelector('[name=h]'); sz.addEventListener('change', () => { if (sz.value !== 'custom') { const [a, b] = sz.value.split('x'); w.value = a; h.value = b; } }); [w, h].forEach(x => x.addEventListener('input', () => { sz.value = SIZES.find(([k]) => k === `${w.value}x${h.value}`)?.[0] || 'custom'; })); },
                 onSubmit: async form => {

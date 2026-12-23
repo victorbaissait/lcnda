@@ -115,7 +115,7 @@ function dvi_infant(PDO $pdo, int $step, string $scope, int $root): array
 function dvi_siblings(PDO $pdo, int $adult, int $top, string $scope, int $root): array
 {
     $adult = max(10, min(25, $adult)); $top = max(3, min(60, $top));
-    $keep = dfa_scope($pdo, $scope, $root); $lives = dmo_lives($pdo); $rows = [];
+    $keep = dfa_scope($pdo, $scope, $root); $lives = dmo_lives_masked($pdo, false); /* 🔒 noms masqués */ $rows = [];
     foreach (dvi_families($pdo) as $fid => $f) {
         $kids = $f[3]; if (!$kids) { continue; }
         [$h, $w] = dvi_couple($f, $lives);
@@ -160,7 +160,7 @@ function dvi_seasons(PDO $pdo, int $step, string $scope, int $root): array
 /* ═════════ D27 💔 Veuvage et remariage ═════════ */
 function dvi_widow(PDO $pdo, string $scope, int $root): array
 {
-    $keep = dfa_scope($pdo, $scope, $root); $lives = dmo_lives($pdo); $byPerson = [];
+    $keep = dfa_scope($pdo, $scope, $root); $lives = dmo_lives_masked($pdo, false); /* 🔒 noms masqués */ $byPerson = [];
     foreach (dvi_families($pdo) as $fid => $f) {
         if (!$f[2]) { continue; }
         foreach ([[$f[0], $f[1]], [$f[1], $f[0]]] as [$p, $s]) { if ($p && $s) { $byPerson[$p][] = [$f[2], $s]; } }
@@ -184,7 +184,7 @@ function dvi_widow(PDO $pdo, string $scope, int $root): array
 /* ═════════ D28 ⏳ Durée des mariages ═════════ */
 function dvi_duration(PDO $pdo, string $scope, int $root): array
 {
-    $keep = dfa_scope($pdo, $scope, $root); $lives = dmo_lives($pdo); $rows = []; $open = 0;
+    $keep = dfa_scope($pdo, $scope, $root); $lives = dmo_lives_masked($pdo, false); /* 🔒 noms masqués */ $rows = []; $open = 0;
     foreach (dvi_families($pdo) as $fid => $f) {
         if (!$f[2] || !$f[0] || !$f[1]) { continue; }
         if ($keep !== null && !isset($keep[$f[0]]) && !isset($keep[$f[1]])) { continue; }
@@ -203,7 +203,7 @@ function dvi_duration(PDO $pdo, string $scope, int $root): array
 /* ═════════ D29 👴 Âge des parents à chaque naissance ═════════ */
 function dvi_parentage(PDO $pdo, string $scope, int $root): array
 {
-    $keep = dfa_scope($pdo, $scope, $root); $lives = dmo_lives($pdo); $L = dgn_links($pdo); $rows = [];
+    $keep = dfa_scope($pdo, $scope, $root); $lives = dmo_lives_masked($pdo, false); /* 🔒 noms masqués */ $L = dgn_links($pdo); $rows = [];
     foreach ($lives as $id => $p) {
         if (!$p['b'] || !dvi_keep($keep, $id) || !dgo_year_ok($p['b'][0])) { continue; }
         $fa = $L['parents'][$id][0] ?? 0; $mo = $L['parents'][$id][1] ?? 0;
@@ -243,7 +243,7 @@ function dvi_prenup(PDO $pdo, int $limit, int $step, string $scope, int $root): 
 /* ═════════ D31 💑 Écart d'âge entre époux ═════════ */
 function dvi_agegap(PDO $pdo, string $scope, int $root): array
 {
-    $keep = dfa_scope($pdo, $scope, $root); $lives = dmo_lives($pdo); $rows = [];
+    $keep = dfa_scope($pdo, $scope, $root); $lives = dmo_lives_masked($pdo, false); /* 🔒 noms masqués */ $rows = [];
     foreach (dvi_families($pdo) as $fid => $f) {
         if (!$f[0] || !$f[1]) { continue; }
         if ($keep !== null && !isset($keep[$f[0]]) && !isset($keep[$f[1]])) { continue; }
@@ -263,7 +263,7 @@ function dvi_cradle(PDO $pdo, int $root, int $gens, string $ref, int $place): ar
 {
     $root = dgn_root($pdo, $root); $gens = max(2, min(50, $gens));
     if (!$root) { return ['rows' => [], 'ref' => '']; }
-    $lives = dmo_lives($pdo); $coords = [];
+    $lives = dmo_lives_masked($pdo, false); /* 🔒 noms masqués */ $coords = [];
     foreach ($pdo->query('SELECT id, name, latitude, longitude FROM places WHERE latitude IS NOT NULL AND longitude IS NOT NULL') as $r) { $coords[(int) $r['id']] = [(float) $r['latitude'], (float) $r['longitude'], (string) $r['name']]; }
     $byGen = [];
     $grp = function_exists('dgo_grouped') && dgo_grouped(dgo_request()) ? dgo_restrict($pdo, null) : null; // le groupe et « ＋ Ajouter un critère » : seulement les ancêtres qui répondent
@@ -287,7 +287,7 @@ function dvi_cradle(PDO $pdo, int $root, int $gens, string $ref, int $place): ar
         $km = []; foreach ($list as $id => $p) { $km[$id] = dfa_km($refPt[0], $refPt[1], $p[0], $p[1])[0]; }
         $vals = array_values($km); sort($vals); $n = count($vals);
         $far = $km; arsort($far);
-        $rows[] = ['gen' => $g, 'n' => $n, 'avg' => round(array_sum($vals) / max(1, $n), 1), 'median' => $vals[intdiv($n, 2)] ?? 0, 'max' => $vals[$n - 1] ?? 0, 'ids' => dvi_ids(array_keys($far))];
+        $rows[] = ['gen' => $g, 'n' => $n, 'avg' => round(array_sum($vals) / max(1, $n), 1), 'median' => $n % 2 ? $vals[intdiv($n, 2)] : ($n ? round(($vals[$n / 2 - 1] + $vals[$n / 2]) / 2, 1) : 0), 'max' => $vals[$n - 1] ?? 0, 'ids' => dvi_ids(array_keys($far))];
     }
     return ['rows' => $rows, 'ref' => $refName, 'root_name' => $lives[$root]['name'] ?? ''];
 }
@@ -327,7 +327,7 @@ function dvi_proof(PDO $pdo, int $root, int $gens): array
 {
     $root = dgn_root($pdo, $root); $gens = max(2, min(50, $gens));
     if (!$root) { return ['rows' => []]; }
-    $lives = dmo_lives($pdo);
+    $lives = dmo_lives_masked($pdo, false); /* 🔒 noms masqués */
     $sourced = [];
     foreach ($pdo->query("SELECT DISTINCT entity_id FROM source_links WHERE entity_type='event'") as $r) { $sourced[(int) $r['entity_id']] = true; }
     $ev = []; // personne → acte → 2 sourcé / 1 sans source
@@ -406,6 +406,7 @@ function diagram_vie_data(PDO $pdo, array $q): array
 {
     $q = array_map(static fn($v) => is_scalar($v) ? (string) $v : '', $q);
     dgo_request($q); // groupe de personnes et période communs (onglet « Depuis l'app ») : refusés s'ils sont de mauvaise forme
+    dgn_privacy_query($q); // 🔒 ?vivants=1 : écouté pour le propriétaire seulement
     $root = (int) ($q['root'] ?? 0); $scope = in_array($q['scope'] ?? '', ['', 'anc', 'desc'], true) ? (string) ($q['scope'] ?? '') : '';
     $step = dvi_step($q['step'] ?? '10');
     return match ($q['what'] ?? '') {

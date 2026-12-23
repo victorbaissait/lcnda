@@ -186,7 +186,19 @@ echo json_encode(['a' => $a, 'b' => $bb]);`));
         assert.ok(await page.$('.battue-map .bc-rp.commune-status-done'));
         await page.click('[data-bc-stop]'); assert.ok(await page.$eval('.battue-map g.bc-replay', e => e.hasAttribute('hidden')));
     });
-    await t('navigateur : consultation — on regarde, rien n’est enregistré', async () => {
+    await t('navigateur : ⊞ Comparer — l’avancement à plusieurs dates (et les fonds) côte à côte, qui bougent ensemble', async () => {
+        await page.click('[data-bc-planche]'); await page.waitForSelector('dialog.mpl-dlg[open] .mpl-cell svg.mpl-svg g.mpl-v svg', {timeout: 20000});
+        const vals = await page.$$eval('dialog.mpl-dlg[open] .mpl-cell select[data-mpl-v]', e => e.map(x => x.value));
+        assert.strictEqual(vals.length, 2); assert.ok(vals.every(v => /^d:\d{4}-\d\d-\d\d$/.test(v)) && vals[0] < vals[1], 'deux dates : ' + vals);
+        const opts = await page.$$eval('dialog.mpl-dlg[open] .mpl-cell select[data-mpl-v] option', e => e.map(x => x.value));
+        assert.ok(opts.includes('f:cassini') && opts.includes('f:none'), 'les fonds aussi');
+        // l'état de la commune de départ change entre la 1re date et aujourd'hui
+        const fills = await page.$$eval('dialog.mpl-dlg[open] .mpl-cell', cs => cs.map(c => [...c.querySelectorAll('path[fill]')].map(p => p.getAttribute('fill')).join(',')));
+        assert.ok(fills[0] && fills[1] && fills[0] !== fills[1], 'deux états différents');
+        assert.ok(/[Ll]égende|Terminé|En cours/.test(await page.$eval('dialog.mpl-dlg[open] [data-mpl-legend]', e => e.textContent)));
+        await page.evaluate(() => document.querySelector('dialog.mpl-dlg[open]')?.close());
+    });
+        await t('navigateur : consultation — on regarde, rien n’est enregistré', async () => {
         const before = await page.evaluate(() => localStorage.getItem('genealogie-enquetes-prefs'));
         await page.evaluate(() => document.body.classList.add('is-kiosk'));
         await page.selectOption('[data-bc-bar] select[data-bc="bg"]', 'etatmajor'); await page.waitForSelector('.battue-map g.bc-etatmajor image');

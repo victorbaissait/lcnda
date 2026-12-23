@@ -241,7 +241,7 @@
         setPerson(null);
         const who = n => { const p = n.person_id && tr.byId.get(n.person_id); return p ? T.name(p) : n.person_id ? n.person : i18n('Sans fiche'); };
         const draw = async () => { const r = await W.api('tresor_listes', {op: 'notes'}).catch(err => ({error: err})); if (r.error) { out.innerHTML = T.empty(r.error.message || String(r.error), {icon: '⛔'}); return; } rows = r.rows || [];
-            out.innerHTML = rows.length ? `<div class="h-l32-cards">${rows.map(n => `<article class="h-l32-card" data-cg="${n.id}"><h4>📒 ${esc(n.title)}</h4><p class="h-l32-muted">${esc(who(n))} · ${esc(String(n.updated_at || '').slice(0, 10))}</p>
+            out.innerHTML = rows.length ? `<div class="h-l32-cards">${rows.map(n => `<article class="h-l32-card" data-cg="${n.id}"><h4>📒 ${esc(n.title)}</h4><p class="h-l32-muted">${esc(who(n))} · ${window.LCNDA_UI?.when?.(n.updated_at) || ''}</p>
                 ${n.body ? `<p>${esc(n.body.slice(0, 300))}</p>` : ''}${n.result ? `<p><b>${esc(i18n('Trouvé'))}</b> : ${esc(n.result.slice(0, 200))}</p>` : ''}${n.next_step ? `<p><b>${esc(i18n('Ensuite'))}</b> : ${esc(n.next_step.slice(0, 200))}</p>` : ''}
                 ${isRo ? '' : `<div class="h-l32-row h-tr-noprint"><button type="button" class="button small secondary" data-cg-edit>${esc(i18n('Modifier'))}</button><button type="button" class="h-tr-link" data-cg-del>${esc(i18n('Supprimer'))}</button></div>`}</article>`).join('')}</div>`
                 : T.empty(i18n('Aucune page dans le carnet pour l’instant.'), {icon: '📒'}); };
@@ -266,7 +266,7 @@
                 if (!n) { s += `<text x="${x + 12}" y="${y}" font-size="4.4" font-weight="700">${h.x(i18n('Date : ____ / ____ / ______   Où : ____________'))}</text>`; y += 8;
                     NOTE_F.slice(1).forEach(([, l]) => { s += `<text x="${x + 12}" y="${y}" font-size="4" font-weight="700">${h.x(i18n(l))}</text>`; for (let i = 0; i < 9; i++) s += `<line x1="${x + 12}" y1="${y + 6 + i * 6}" x2="${x + 136}" y2="${y + 6 + i * 6}" stroke="#bbb" stroke-width="0.25"/>`; y += 62; }); return s; }
                 s += h.lines(x + 12, y, h.wrap(n.title, 46).slice(0, 2), 5, 1.2, 'font-weight="700"'); y += 13;
-                s += `<text x="${x + 12}" y="${y}" font-size="3.4" fill="#444">${h.x(`${who(n)} · ${String(n.updated_at || '').slice(0, 10)}`)}</text>`; y += 7;
+                s += `<text x="${x + 12}" y="${y}" font-size="3.4" fill="#444">${h.x(`${who(n)} · ${window.LCNDA_I18N?.fmtDate?.(String(n.updated_at || '').replace(' ', 'T') + 'Z') || ''}`)}</text>`; y += 7;
                 NOTE_F.slice(1).forEach(([k, l]) => { if (!n[k]) return; s += `<text x="${x + 12}" y="${y}" font-size="3.8" font-weight="700">${h.x(i18n(l))}</text>`; const ls = h.wrap(n[k], 62).slice(0, 12); s += h.lines(x + 12, y + 5, ls, 3.4, 1.3); y += 8 + ls.length * 4.5; });
                 return s; };
             const out2 = []; for (let i = 0; i < list.length; i += 2) out2.push(h.a4(half(list[i], 0) + (i + 1 < list.length ? half(list[i + 1], 148.5) : ''), true)); return out2; };

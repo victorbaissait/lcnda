@@ -214,7 +214,14 @@
                 if (to && to !== d.pid && act(() => P().move(st(), d.pid, d.idx, to))) return;
                 d.els.forEach((el, k) => { el.style.left = `${d.start[k][0]}px`; el.style.top = `${d.start[k][1]}px`; el.style.zIndex = d.start[k][2]; el.classList.remove('is-drag'); });
             }, sig);
-            document.addEventListener('keydown', e => { if (!host.isConnected) return; if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.target.closest?.('input, textarea, [contenteditable]')) { e.preventDefault(); undo(); } if (e.key === 'Escape' && (sel || picks.length)) { sel = null; picks = []; draw(); } }, {signal: api.signal});
+            // ⌘Z : le coup, avant le raccourci de l'app (« Annuler la dernière modification d'une fiche », app.js, écouté en capture sur document) ; data-own-undo : le ⌘Z du menu aussi
+            host.dataset.ownUndo = 'screen';
+            window.addEventListener('keydown', e => {
+                if (!host.isConnected || !host.offsetParent || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || String(e.key).toLowerCase() !== 'z' || document.querySelector('dialog[open]')) return;
+                if (!(host.contains(e.target) || e.target === document.body) || e.target.closest('input, textarea, [contenteditable]')) return;
+                e.preventDefault(); e.stopPropagation(); undo();
+            }, {capture: true, signal: api.signal});
+            document.addEventListener('keydown', e => { if (!host.isConnected) return; if (e.key === 'Escape' && (sel || picks.length)) { sel = null; picks = []; draw(); } }, {signal: api.signal});
             let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (host.isConnected && !drag) draw(); }, 150); }, {signal: api.signal});
             api.sub(`${def.name} · ${stars(def.diff)}`);
             g.startAt = Date.now(); timer = setInterval(() => { const t = host.querySelector('[data-jfp-time]'); if (!host.isConnected) return clearInterval(timer); if (t && !g.won) t.textContent = fmt(g.ms + Date.now() - g.startAt); }, 1000);

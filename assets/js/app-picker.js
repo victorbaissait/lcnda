@@ -399,7 +399,7 @@
             const counts = st.counts || {}, all = Object.values(counts).reduce((a, b) => a + b, 0);
             head = `<div class="pk-filt" role="tablist"><button type="button" data-filter="all" class="${st.filter === 'all' ? 'on' : ''}" tabindex="-1" data-ia-done="1">Tout (${all})</button>${c.opts.kind.split(',').filter(k => K[k] && (counts[k] || st.filter === k)).map(k => `<button type="button" data-filter="${k}" class="${st.filter === k ? 'on' : ''}" tabindex="-1" data-ia-done="1"${counts[k] ? '' : ' disabled'}>${esc(K[k].label)} (${counts[k] || 0})</button>`).join('')}</div>`;
         } else if (flat.length) {
-            head = `<div class="pk-head"><span>${esc(headText(c, s))}</span><span>↑ ↓ Entrée</span></div>`;
+            head = `<div class="pk-head"><span>${esc(headText(c, s))}</span><span>↑ ↓ ${i18n('Entrée')}</span></div>`;
         }
         const kindNow = st.kind.includes(',') ? '' : st.kind;
         const noneW = esc(i18n(kindNow ? K[kindNow]?.none || 'Rien' : 'Rien'));
@@ -474,7 +474,7 @@
                 if (showGroups) body += `<div class="pk-grp${g.key === 'fr' || g.key === 'world' ? ' gray' : ''}">${esc(g.label)}</div>`;
                 g.items.forEach(it => { body += rowHtml(it, q, idx, idx === st.active).replace('role="option"', `role="option" id="${list.id}-${idx}"`); idx++; });
             });
-            list.innerHTML = `<div class="pk-head"><span>${esc(st.head || headFor(st.ask.kind, groups))}</span><span>↑ ↓ Entrée</span></div><div class="pk-scroll">${body}</div>`;
+            list.innerHTML = `<div class="pk-head"><span>${esc(st.head || headFor(st.ask.kind, groups))}</span><span>↑ ↓ ${i18n('Entrée')}</span></div><div class="pk-scroll">${body}</div>`;
             list.hidden = false; input.setAttribute('aria-expanded', 'true'); input.setAttribute('aria-activedescendant', `${list.id}-${st.active}`);
             place();
         };

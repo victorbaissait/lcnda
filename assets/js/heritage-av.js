@@ -240,7 +240,7 @@
                 primary: `<button type="button" class="button" data-av-montage="${kind}" title="${kind === 'video' ? 'Monter des vidéos : morceaux, titres, fondus, incrustations, musiques' : 'Assembler et retoucher des sons'}">🎬 Montage</button>`,
                 actions: kind === 'audio' ? ['<button type="button" class="button secondary" data-av-projnew title="Un son de la base ou de l’ordinateur, à travailler et à garder comme projet">＋ Nouveau projet son</button><button type="button" class="button secondary" data-av-projects title="Revenir sur un son en cours de travail">📂 Projets son</button>'] : []})}
             ${items.length ? `<div id="av-bar"></div>
-            <div id="av-cards" hidden></div><div class="data-table-wrap" id="av-tablewrap"><table class="data-table av-table"><thead><tr><th class="av-play-col"></th>${[['name', 'Titre'], ['dur', 'Durée'], ['owner', 'Rattaché à'], ['date', 'Date'], ['added', 'Ajouté le'], ['size', 'Taille']].map(([k, l]) => `<th><button type="button" data-av-sort="${k}" title="Trier par cette colonne">${l}</button></th>`).join('')}<th>Format</th><th class="av-edit-col"></th></tr></thead><tbody id="av-body"></tbody></table></div>
+            <div id="av-cards" hidden></div><div class="data-table-wrap" id="av-tablewrap"><table class="data-table av-table"><thead><tr><th class="av-play-col"></th>${[['name', 'Titre'], ['dur', 'Durée'], ['owner', 'Rattaché à'], ['date', 'Date'], ['added', 'Ajouté le'], ['size', 'Taille']].map(([k, l]) => `<th><button type="button" data-av-sort="${k}" title="Trier par cette colonne">${l}</button></th>`).join('')}<th>${i18n('Format')}</th><th class="av-edit-col"></th></tr></thead><tbody id="av-body"></tbody></table></div>
             <div id="av-player-host"></div>` : A().emptyState({icon: K.icon, text: kind === 'video' ? i18n('Aucune vidéo pour l’instant') : i18n('Aucun son pour l’instant'), hint: kind === 'video' ? i18n('Ajoute un fichier MP4, MOV ou WEBM sur une fiche, une battue, une enquête… (ou glisse-le ici) et elle apparaîtra ici.') : i18n('Ajoute un fichier MP3, M4A, WAV, AIFF ou OGG sur une fiche, une battue, une enquête… (ou glisse-le ici) et il apparaîtra ici.')})}
         </section>`;
         const reloadAv = () => { if (st.module === 'listes') ext.lists?.[kind === 'video' ? 'videos' : 'audios']?.(++st.workspaceToken); };
@@ -272,7 +272,7 @@
         const rowHtml = it => {
             const playing = it.id === player.current;
             return `<tr data-av-row="${it.id}" class="${playing ? 'is-playing' : ''}${it.exists ? '' : ' is-missing'}">
-                <td class="av-play-col">${it.exists ? `<button type="button" class="av-play" data-av-play="${it.id}" title="Écouter" aria-label="Lire">${playing && !player.paused ? '❚❚' : '▶'}</button>` : '<span title="Fichier introuvable dans le dossier des médias">⚠️</span>'}</td>
+                <td class="av-play-col">${it.exists ? `<button type="button" class="av-play" data-av-play="${it.id}" title="Écouter" aria-label="${i18n('Lire')}">${playing && !player.paused ? '❚❚' : '▶'}</button>` : '<span title="Fichier introuvable dans le dossier des médias">⚠️</span>'}</td>
                 <td><strong>${esc(nameOf(it))}</strong>${it.description ? `<small class="muted av-desc">${esc(String(it.description).slice(0, 160))}</small>` : ''}${it.exists ? '' : '<small class="muted av-desc">Fichier introuvable</small>'}</td>
                 <td class="av-dur" data-av-dur="${it.id}">${fmtDur(it.duration) || (it.exists ? '<span class="muted">…</span>' : '—')}</td>
                 <td>${it.owners.length ? it.owners.map((o, i) => { const go = o.person_id || o.battue_id || o.investigation_id || o.atelier_project || o.list_id; return `<${go ? 'button type="button"' : 'span'} class="av-owner${go ? ' is-link' : ''}" ${go ? `data-av-owner="${it.id}:${i}"` : ''} title="${esc(o.label)}">${OWNER_ICONS[o.type] || '•'} <em>${esc(o.label)}</em> ${esc(o.name)}</${go ? 'button' : 'span'}>`; }).join('') : '<span class="muted">—</span>'}</td>
@@ -300,7 +300,7 @@
                 lines: [it.owners.length ? ownerText(it) : 'Rattaché à rien', [fmtDur(it.duration), it.date_text, it.format].filter(Boolean).join(' · ')], badges: it.exists ? [] : [{text: '⚠️ Fichier introuvable', kind: 'red'}],
                 when: it.created_at, whenLabel: 'Ajouté',
                 // K9 : ▶ reste à côté (comme « Ouvrir ») ; le reste dans ⋯
-                quick: it.exists ? `<button type="button" class="button small" data-av-play="${it.id}" aria-label="Lire">${playing && !player.paused ? '❚❚' : '▶'}</button>` : '',
+                quick: it.exists ? `<button type="button" class="button small" data-av-play="${it.id}" aria-label="${i18n('Lire')}">${playing && !player.paused ? '❚❚' : '▶'}</button>` : '',
                 menu: [it.original ? `<button type="button" data-av-original="${it.id}">🕰️ ${kind === 'video' ? 'Voir' : 'Écouter'} l’original</button>` : '', it.exists ? `<button type="button" data-av-edit="${it.id}">✎ Modifier (couper, améliorer…)</button>` : ''].filter(Boolean)};
         };
         const draw = () => {

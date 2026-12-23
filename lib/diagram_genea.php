@@ -17,6 +17,57 @@ function dgn_name(array $r): string
     return $n !== '' ? mb_substr($n, 0, 120) : 'Sans nom';
 }
 
+/* ═════════ 🔒 Vie privée des diagrammes (tous les types qui lisent l'arbre : genea, more, famille, vie, chiffres) ═════════
+ * Une personne vivante n'est jamais nommée dans un diagramme : « Personne vivante » (ni dates, ni lieux, ni nom de famille) ;
+ * une fiche confidentielle : « Fiche confidentielle », toujours. Seule exception : le propriétaire qui a coché « Montrer aussi les
+ * vivants (seulement chez toi) » (?vivants=1, dbl_show_living, lib/diagram_bulle.php). En consultation (kiosque), pour un invité du
+ * réseau, ou quand on ne sait pas dire qui regarde : toujours masqués, quoi que dise la demande. Le masquage se fait ici, au serveur,
+ * là où les données sont produites (jamais seulement dans le navigateur). Les numéros de fiche restent (la 💬 bulle les masque). */
+
+/** la demande en cours (pour ?vivants=1) : posée par chaque point d'entrée (diagram_genea_data, diagram_more_data…) */
+function dgn_privacy_query(?array $set = null): array
+{
+    static $q = [];
+    if ($set !== null) { $q = array_intersect_key($set, ['vivants' => 1]); }
+    return $q;
+}
+
+/** id => 'living' | 'private' : ce qu'il faut masquer pour ce lecteur */
+function dgn_hidden(PDO $pdo): array
+{
+    static $memo = [];
+    require_once __DIR__ . '/diagram_bulle.php'; // dbl_hidden_for, dbl_show_living, dbl_viewer_is_owner (+ df_hidden_people)
+    $q = dgn_privacy_query();
+    $k = dbl_show_living($q) ? 'v' : 'm';
+    return $memo[$k] ??= dbl_hidden_for($pdo, $q);
+}
+
+/** '' (montrable), 'living' ou 'private' */
+function dgn_hide(PDO $pdo, int $id): string
+{
+    return $id > 0 ? (string) (dgn_hidden($pdo)[$id] ?? '') : '';
+}
+
+/** le nom montré à la place : « Personne vivante » ou « Fiche confidentielle » */
+function dgn_mask_label(string $h): string
+{
+    return $h === 'private' ? 'Fiche confidentielle' : 'Personne vivante';
+}
+
+/** le nom montré d'une personne (masqué si besoin) */
+function dgn_shown_name(PDO $pdo, int $id, string $name): string
+{
+    $h = dgn_hide($pdo, $id);
+    return $h === '' ? $name : dgn_mask_label($h);
+}
+
+/** une ligne de dgn_people_info masquée : ni nom, ni métier, ni dates, ni lieux */
+function dgn_mask_info(array $p, string $h): array
+{
+    return ['name' => dgn_mask_label($h), 'last' => '', 'occupation' => '', 'birth' => '', 'birth_year' => null, 'birth_place' => '', 'county' => '', 'state' => '', 'country' => '',
+        'death' => '', 'death_year' => null, 'death_place' => '', 'marriage' => false, 'sourced' => false, 'score' => 0, 'masked' => true] + $p;
+}
+
 /** la personne de départ demandée, sinon le de cujus, sinon la première fiche */
 function dgn_root(PDO $pdo, int $root): int
 {
@@ -41,17 +92,13 @@ function dgn_links_raw(PDO $pdo): array
 {
     $gender = [];
     foreach ($pdo->query('SELECT id, gender FROM persons') as $r) { $gender[(int) $r['id']] = (string) $r['gender']; }
+    require_once __DIR__ . '/filiation.php'; // le même père et la même mère que partout (adoption, beau-parent…)
     $parents = []; $children = [];
+    foreach (filiation_parents($pdo) as $c => [$fa, $mo]) { if ($fa) { $parents[$c][0] = $fa; } if ($mo) { $parents[$c][1] = $mo; } }
     foreach ($pdo->query('SELECT fc.child_id, f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id ORDER BY fc.position, fc.id') as $l) {
         $c = (int) $l['child_id'];
-        foreach (['partner1_id', 'partner2_id'] as $col) {
-            $p = (int) ($l[$col] ?? 0);
-            if (!$p || $p === $c) { continue; }
-            $role = ($gender[$p] ?? '') === 'male' ? 0 : (($gender[$p] ?? '') === 'female' ? 1 : ($col === 'partner1_id' ? 0 : 1));
-            if (isset($parents[$c][$role])) { $role = 1 - $role; }
-            if (isset($parents[$c][$role])) { continue; }
-            $parents[$c][$role] = $p;
-            if (!in_array($c, $children[$p] ?? [], true)) { $children[$p][] = $c; }
+        foreach ([(int) $l['partner1_id'], (int) $l['partner2_id']] as $p) {
+            if ($p && in_array($p, $parents[$c] ?? [], true) && !in_array($c, $children[$p] ?? [], true)) { $children[$p][] = $c; }
         }
     }
     return ['parents' => $parents, 'children' => $children, 'gender' => $gender];
@@ -134,6 +181,7 @@ function dgn_fan(PDO $pdo, int $root, int $gens): array
     $info = dgn_people_info($pdo, array_values($map));
     $rows = [];
     $keep = dgn_crit_keep($pdo); // « ＋ Ajouter un critère » : seulement les ancêtres qui répondent (la personne de départ reste au centre)
+    foreach ($info as $pid => $p) { $h = dgn_hide($pdo, (int) $pid); if ($h !== '') { $info[$pid] = dgn_mask_info($p, $h); } } // 🔒 vivants et fiches confidentielles
     foreach ($map as $s => $pid) { if (isset($info[$pid]) && ($keep === null || (int) $s === 1 || isset($keep[(int) $pid]))) { $rows[] = ['sosa' => (int) $s] + $info[$pid]; } }
     return ['root' => $root, 'root_name' => $info[$root]['name'] ?? '', 'gens' => $gens, 'rows' => $rows];
 }
@@ -159,7 +207,8 @@ function dgn_desc(PDO $pdo, int $root, int $gens): array
     $names = [];
     foreach (array_chunk(array_keys($seen), 500) as $chunk) {
         foreach ($pdo->query('SELECT id, first_name, last_name, gender, (SELECT e.year FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=persons.id AND t.gedcom_tag IN (\'BIRT\',\'CHR\',\'BAPM\') AND e.year IS NOT NULL ORDER BY e.id LIMIT 1) AS y FROM persons WHERE id IN (' . implode(',', $chunk) . ')') as $r) {
-            $names[(int) $r['id']] = ['name' => dgn_name($r), 'gender' => (string) $r['gender'], 'year' => $r['y'] !== null ? (int) $r['y'] : null];
+            $h = dgn_hide($pdo, (int) $r['id']); // 🔒 vivants et fiches confidentielles : ni nom ni année
+            $names[(int) $r['id']] = $h !== '' ? ['name' => dgn_mask_label($h), 'gender' => (string) $r['gender'], 'year' => null, 'masked' => true] : ['name' => dgn_name($r), 'gender' => (string) $r['gender'], 'year' => $r['y'] !== null ? (int) $r['y'] : null];
         }
     }
     $keep = dgn_crit_keep($pdo);
@@ -218,7 +267,10 @@ function dgn_witness(PDO $pdo, int $root, int $depth, bool $all): array
     foreach (array_keys($pairs) as $k) { [$a, $b] = explode('|', $k); $ids[(int) $a] = true; $ids[(int) $b] = true; }
     $names = [];
     foreach (array_chunk(array_keys($ids), 500) as $chunk) {
-        foreach ($pdo->query('SELECT id, first_name, last_name FROM persons WHERE id IN (' . implode(',', $chunk) . ')') as $r) { $names[(int) $r['id']] = [dgn_name($r), mb_substr(trim((string) $r['last_name']), 0, 60)]; }
+        foreach ($pdo->query('SELECT id, first_name, last_name FROM persons WHERE id IN (' . implode(',', $chunk) . ')') as $r) {
+            $h = dgn_hide($pdo, (int) $r['id']); // 🔒 vivants et fiches confidentielles : ni nom ni nom de famille
+            $names[(int) $r['id']] = $h !== '' ? [dgn_mask_label($h), ''] : [dgn_name($r), mb_substr(trim((string) $r['last_name']), 0, 60)];
+        }
     }
     // deux personnes qui portent le même nom : on les distingue par leur numéro
     $count = array_count_values(array_map(static fn($n) => $n[0], $names));
@@ -237,6 +289,7 @@ function dgn_marriages(PDO $pdo): array
     $keep = dgn_crit_keep($pdo);
     foreach ($pdo->query("SELECT p1.id AS ia, p2.id AS ib, p1.last_name AS a, p2.last_name AS b FROM families f JOIN persons p1 ON p1.id=f.partner1_id JOIN persons p2 ON p2.id=f.partner2_id") as $r) {
         if ($keep !== null && !isset($keep[(int) $r['ia']]) && !isset($keep[(int) $r['ib']])) { continue; } // les couples dont un des deux répond
+        if (dgn_hide($pdo, (int) $r['ia']) !== '' || dgn_hide($pdo, (int) $r['ib']) !== '') { continue; } // 🔒 un couple vivant ou confidentiel : pas son nom
         $a = $norm($r['a']); $b = $norm($r['b']);
         if ($a === '' || $b === '' || preg_match('/^(\?|X+|INCONNU|N\.?N\.?)$/u', $a) || preg_match('/^(\?|X+|INCONNU|N\.?N\.?)$/u', $b)) { continue; }
         if ($a === $b) { $same++; continue; }
@@ -260,7 +313,8 @@ function dgn_implexe(PDO $pdo, int $root): array
     $d = implexe_data($pdo, $root, 20, 200000);
     $nodes = []; $links = [];
     foreach (array_slice($d['repeated'] ?? [], 0, 30) as $rep) {
-        $name = isset($rep['person']) ? dgn_name($rep['person']) : 'n° ' . $rep['id'];
+        $hr = dgn_hide($pdo, (int) ($rep['id'] ?? 0)); // 🔒
+        $name = $hr !== '' ? dgn_mask_label($hr) : (isset($rep['person']) ? dgn_name($rep['person']) : 'n° ' . $rep['id']);
         $prev = null;
         foreach (array_slice($rep['sosas'], 0, 6) as $s) {
             $label = 'Sosa ' . $s . ' · ' . $name;
@@ -373,6 +427,7 @@ function dgn_lives(PDO $pdo, string $scope, int $root): array
     $out = [];
     foreach ($rows as $r) {
         if (!$r['b'] && !$r['d']) { continue; }
+        if (dgn_hide($pdo, (int) $r['id']) !== '') { continue; } // 🔒 une vie vivante ou confidentielle n'est pas montrée (ni nom ni dates)
         if (!dgn_year_ok((string) ($r['b'] ?: $r['d']))) { continue; }
         $out[] = ['name' => dgn_name($r), 'gender' => (string) $r['gender'], 'birth' => str_replace('-00', '', (string) $r['b']), 'death' => str_replace('-00', '', (string) $r['d'])];
         if (count($out) >= 1500) { break; }
@@ -391,11 +446,12 @@ function dgn_events(PDO $pdo, array $types, string $scope, int $root): array
         $tags = "'" . implode("','", DGN_TAGS[$type]) . "'";
         $where = '';
         if ($ids !== null) { if (!$ids) { continue; } $in = implode(',', array_map('intval', array_slice($ids, 0, 3000))); $where = $type === 'marriage' ? " AND (f.partner1_id IN ($in) OR f.partner2_id IN ($in))" : " AND e.person_id IN ($in)"; }
-        $sql = "SELECT COALESCE(NULLIF(e.sort_date,''), CAST(e.year AS TEXT)) AS d, p.first_name, p.last_name, a.first_name AS a1, a.last_name AS a2, b.first_name AS b1, b.last_name AS b2
+        $sql = "SELECT COALESCE(NULLIF(e.sort_date,''), CAST(e.year AS TEXT)) AS d, e.person_id AS pid, f.partner1_id AS fa, f.partner2_id AS fb, p.first_name, p.last_name, a.first_name AS a1, a.last_name AS a2, b.first_name AS b1, b.last_name AS b2
             FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN persons p ON p.id=e.person_id LEFT JOIN families f ON f.id=e.family_id LEFT JOIN persons a ON a.id=f.partner1_id LEFT JOIN persons b ON b.id=f.partner2_id
             WHERE t.gedcom_tag IN ($tags) AND (COALESCE(e.sort_date,'')<>'' OR e.year IS NOT NULL)$where ORDER BY e.sort_date LIMIT 1500";
         foreach ($pdo->query($sql) as $r) {
             if (!dgn_year_ok((string) $r['d'])) { continue; }
+            if (dgn_hide($pdo, (int) $r['pid']) !== '' || dgn_hide($pdo, (int) $r['fa']) !== '' || dgn_hide($pdo, (int) $r['fb']) !== '') { continue; } // 🔒 vivants et fiches confidentielles
             $who = $type === 'marriage' ? trim(dgn_name(['first_name' => $r['a1'], 'last_name' => $r['a2']]) . ' et ' . dgn_name(['first_name' => $r['b1'], 'last_name' => $r['b2']])) : dgn_name($r);
             $out[] = ['date' => str_replace('-00', '', (string) $r['d']), 'label' => $label[$type] . ' de ' . $who, 'kind' => $label[$type]];
         }
@@ -407,6 +463,7 @@ function dgn_events(PDO $pdo, array $types, string $scope, int $root): array
 function diagram_genea_data(PDO $pdo, array $q): array
 {
     $q = array_map(static fn($v) => is_scalar($v) ? (string) $v : '', $q); // ?types[]=… forgé : un texte vide, pas « Array »
+    dgn_privacy_query($q); // 🔒 ?vivants=1 : écouté pour le propriétaire seulement
     $what = $q['what'] ?? '';
     $root = (int) ($q['root'] ?? 0);
     $gens = (int) ($q['gens'] ?? 5);

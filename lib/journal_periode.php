@@ -69,21 +69,9 @@ function jp_changes(PDO $pdo, array $q): array
         return $names[$id];
     };
     // les noms complets des personnes cachées : retirés des phrases (« Ajout de Pierre DURAND » → « Ajout de [nom retiré] »)
-    $forbidden = [];
-    if ($hidden) {
-        $p = $pdo->query("SELECT id, first_name, last_name FROM persons");
-        foreach ($p as $r) {
-            if (!isset($hidden[(int) $r['id']])) { continue; }
-            $f = trim((string) $r['first_name']); $l = trim((string) $r['last_name']); if ($f === '' || $l === '') { continue; }
-            foreach ([$f . ' ' . $l, $l . ' ' . $f] as $n) { if (mb_strlen($n) >= 5) { $forbidden[] = $n; } }
-        }
-        $p->closeCursor();
-        usort($forbidden, static fn($a, $b) => mb_strlen($b) <=> mb_strlen($a));
-    }
-    $scrub = static function (string $t) use ($forbidden): string {
-        foreach ($forbidden as $n) { $t = str_ireplace($n, '[' . i18n_t('nom retiré') . ']', $t); }
-        return $t;
-    };
+    require_once __DIR__ . '/noms_caches.php';
+    $forbidden = noms_caches($pdo, $hidden);
+    $scrub = static fn(string $t): string => noms_retirer($t, $forbidden, '[' . i18n_t('nom retiré') . ']');
     $ACT = ['create' => i18n_t('Ajout'), 'update' => i18n_t('Modification'), 'delete' => i18n_t('Suppression'), 'restore' => i18n_t('Restauration'), 'merge' => i18n_t('Fusion'), 'import' => i18n_t('Import')];
     $groups = []; $others = []; $left = 0;
     foreach ($rows as $row) {

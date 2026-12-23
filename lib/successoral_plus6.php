@@ -25,6 +25,7 @@ function succ_p6_ensure(PDO $pdo): void
     static $done = [];
     $k = spl_object_id($pdo);
     if (!empty($done[$k])) { return; }
+    if (!empty($GLOBALS['LCNDA_READ_REQUEST'])) { return; } // 🔒 une lecture (GET) ne change pas la structure : sans la colonne, succ_p6_real et succ_p6_is_example s'en passent
     if (succ_p2_has($pdo, 'succ_cases') && !succ_p2_has($pdo, 'succ_cases', 'is_example')) { $pdo->exec('ALTER TABLE succ_cases ADD COLUMN is_example INTEGER NOT NULL DEFAULT 0'); }
     $done[$k] = true;
 }

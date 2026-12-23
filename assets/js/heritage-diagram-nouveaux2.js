@@ -27,7 +27,7 @@
     const pal = spec => (Array.isArray(spec.o?.colors) && spec.o.colors.length ? spec.o.colors.map(c => color(c, '')).filter(Boolean) : null) || R.PALETTES[spec.o?.palette] || R.PALETTES.vive;
     const pick = (spec, i, c) => { const p = pal(spec); return color(c, p[((i % p.length) + p.length) % p.length]); };
     const textW = (s, fs) => R.textW(s, fs);
-    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
+    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; const n = Math.max(2, Math.ceil(max / fs / .27) + 2); if (s.length > n) s = s.slice(0, n); while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
     const T = (x, y, s, {size = 12, anchor = 'start', weight = 400, fill = 'currentColor', baseline = 'middle', op = 0, halo = ''} = {}) =>
         `<text x="${r2(x)}" y="${r2(y)}" font-size="${r2(size)}" text-anchor="${anchor}" dominant-baseline="${baseline}" font-weight="${weight}" fill="${esc(fill)}"${op ? ` fill-opacity="${op}"` : ''}${halo ? ` stroke="${esc(halo)}" stroke-width="3" stroke-linejoin="round" paint-order="stroke"` : ''}>${esc(s)}</text>`;
     const tip = s => `<title>${esc(s)}</title>`;
@@ -629,7 +629,7 @@
             titleIf(s, 'n2cmhist', 'Répartition des cM partagés'); return i18n('{n} correspondances prises dans l’onglet ADN.', {n: s.rows.length}); }, dnaInit);
     // ⚖️ Succession : un dossier de l'onglet Successions, calculé par l'app
     const succHtml = (title, extra = '') => box(title, 'Un dossier de l’onglet ⚖️ Successions : les héritiers et leurs parts, comme l’app les calcule (indicatif, à vérifier par un notaire).',
-        `<label>${esc(i18n('Dossier'))}<select data-dn2="case"><option value="">${esc(i18n('Chargement…'))}</option></select></label>${extra}`);
+        `<label>${esc(i18n('Dossier', {ctx: 'affaire'}))}<select data-dn2="case"><option value="">${esc(i18n('Chargement…'))}</option></select></label>${extra}`);
     const succInit = pane => { const s = pane.querySelector('[data-dn2="case"]'); if (!s) return;
         if (kiosk()) { s.innerHTML = `<option value="">${esc(i18n('Mode consultation : les dossiers ne se montrent pas'))}</option>`; return; }
         A().api('successoral', {op: 'list'}).then(d => { const l = d.items || []; s.innerHTML = l.length ? l.map(c => `<option value="${Number(c.id) || 0}">${esc([c.number, c.deceased || c.title].filter(Boolean).join(' — '))}</option>`).join('') : `<option value="">${esc(i18n('Aucun dossier de succession'))}</option>`; }).catch(() => { s.innerHTML = '<option value="">—</option>'; }); };

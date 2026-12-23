@@ -1,7 +1,9 @@
 <?php
 declare(strict_types=1);
 
+$filesLeftOut = str_contains((string) (error_get_last()['message'] ?? ''), 'allowable file uploads'); // plus de fichiers que PHP n'en garde par envoi (lu avant tout autre avis de PHP) : voir received_files_left_out()
 require __DIR__ . '/lib/bootstrap.php';
+json_answer_when_php_stops();
 require __DIR__ . '/lib/gedcom.php';   // import / export GEDCOM
 require_once __DIR__ . '/lib/saisie_manques.php'; // 👶 enfant sans vie, 💧 ondoiement : types prêts à l’emploi, GEDCOM, symbole des arbres
 require __DIR__ . '/lib/heredis.php';  // fichier Hérédis natif (.hmw / .heredis)
@@ -74,6 +76,7 @@ try {
     $justInitialized = false;
     $action = $_GET['action'] ?? 'bootstrap';
     $isWrite = $_SERVER['REQUEST_METHOD'] !== 'GET';
+    $GLOBALS['LCNDA_READ_REQUEST'] = !$isWrite; // 🔒 une lecture ne crée pas de table (db_read_request_shadow, lib/bootstrap.php)
     $payload = $isWrite ? request_json() : [];
     // Plusieurs généalogies : une fenêtre restée sur une autre généalogie (changée dans une autre fenêtre) ne lit pas celle-ci
     $pageGenealogy = $_SERVER['HTTP_X_GENEALOGY'] ?? (isset($_GET['g']) && is_string($_GET['g']) ? $_GET['g'] : null); // ?g= : liens de téléchargement (exports)
@@ -93,7 +96,9 @@ try {
     if ($isWrite && $action === 'kiosk_exit') {
         kiosk_exit($payload);
     }
+    if ($isWrite && $action === 'website_present_remote') { website_avb_remote(is_array($payload) ? $payload : []); } // 🖥️ télécommande de la présentation du site : un téléphone relié par 🖧 Plusieurs ordinateurs, rien n’est écrit dans la base (lib/website_avance_b.php)
     kiosk_guard((string) $action, $isWrite);
+    if ($filesLeftOut) { require_once __DIR__ . '/lib/fichier_recu.php'; received_files_left_out(); }
     if (is_string($action) && str_starts_with($action, 'donnees_maj_')) { // 🗂 Données installées : date, vérifier, mettre à jour, ↶ (lib/donnees_maj.php)
         require_once __DIR__ . '/lib/donnees_maj.php';
         donnees_maj_api($action, $isWrite, is_array($payload) ? $payload : []);
@@ -159,7 +164,7 @@ try {
         // laisserait une base vide sur le disque et bloquerait l'écran d'installation.
         throw new RuntimeException('Indique au moins un prénom ou un nom');
     }
-    if ($isWrite && !is_file(DB_PATH) && (in_array($action, $uploadActions, true) || $autoInitFirstPerson)) {
+    if ($isWrite && (!is_file(DB_PATH) || !filesize(DB_PATH)) && (in_array($action, $uploadActions, true) || $autoInitFirstPerson)) { // 0 octet : sa toute première création a été coupée
         init_empty_database();
         $justInitialized = true;
     }
@@ -232,10 +237,6 @@ try {
     }
     if ($action === 'bootstrap') { access_log_purge($pdo); } // 📜 les lignes plus vieilles que la durée réglée (une fois par jour)
     if (str_starts_with((string) $action, 'sd_')) { json_response(sd_dispatch($pdo, (string) $action, is_array($payload) ? $payload : [], $isWrite)); } // 🔄 deux ordinateurs
-    if (str_starts_with((string) $action, 'bpb_')) { require_once __DIR__ . '/lib/boards_plus_b.php'; bpb_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 🧩 Tableaux, la suite B : fil qui calcule, points communs, modèles dans la base, notes du présentateur, verser dans l'enquête, fiche qui a changé (lib/boards_plus_b.php)
-    if (str_starts_with((string) $action, 'bplus_')) { require_once __DIR__ . '/lib/battue_plus.php'; bplus_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 🔦 Battue, ce qui s'ajoute : années, registres perdus, « Trouvé ! », homonymes, déjà parcouru, temps, prévision, mode archives, partage, annonce, visite (lib/battue_plus.php)
-    if (str_starts_with((string) $action, 'i36b_')) { require_once __DIR__ . '/lib/idees36_b.php'; i36b_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 💡 36 idées, lot b : relecture à froid, pistes qui dorment, feuille de terrain, listes comparées, rappels décalés, signatures, coût d'un ancêtre, groupes d'étiquettes, mot pour l'autre ordinateur (lib/idees36_b.php)
-    if (str_starts_with((string) $action, 'dplus_')) { require_once __DIR__ . '/lib/donnees_plus.php'; donnees_plus_api($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 📊 Données, en plus : notes, lieux à placer, versions, partages (lib/donnees_plus.php)
     // 🔒 événements confidentiels (lib/heritage_tools.php) : jamais dans un export, le partage ou le site ; cachés en consultation
     if (is_string($action) && private_events_hidden_for($action, $isWrite) && !private_events_shadow($pdo)) { // jamais montré faute d'avoir pu le cacher
         json_response(['error' => in_array($action, PRIVATE_EVENT_EXPORT_ACTIONS, true) ? 'Export impossible : les événements confidentiels n’ont pas pu être retirés. Réessaie dans un instant.' : 'Les événements confidentiels n’ont pas pu être cachés : réessaie dans un instant.'], 503);
@@ -245,6 +246,11 @@ try {
         json_response(['error' => 'Les éléments confidentiels n’ont pas pu être retirés : réessaie dans un instant.'], 503);
     }
     vis_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    // (après les vues : un invité y lit aussi des notes, des lieux, des registres et des fiches)
+    if (str_starts_with((string) $action, 'bpb_')) { require_once __DIR__ . '/lib/boards_plus_b.php'; bpb_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 🧩 Tableaux, la suite B : fil qui calcule, points communs, modèles dans la base, notes du présentateur, verser dans l'enquête, fiche qui a changé (lib/boards_plus_b.php)
+    if (str_starts_with((string) $action, 'bplus_')) { require_once __DIR__ . '/lib/battue_plus.php'; bplus_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 🔦 Battue, ce qui s'ajoute : années, registres perdus, « Trouvé ! », homonymes, déjà parcouru, temps, prévision, mode archives, partage, annonce, visite (lib/battue_plus.php)
+    if (str_starts_with((string) $action, 'i36b_')) { require_once __DIR__ . '/lib/idees36_b.php'; i36b_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 💡 36 idées, lot b : relecture à froid, pistes qui dorment, feuille de terrain, listes comparées, rappels décalés, signatures, coût d'un ancêtre, groupes d'étiquettes, mot pour l'autre ordinateur (lib/idees36_b.php)
+    if (str_starts_with((string) $action, 'dplus_')) { require_once __DIR__ . '/lib/donnees_plus.php'; donnees_plus_api($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); } // 📊 Données, en plus : notes, lieux à placer, versions, partages (lib/donnees_plus.php)
     etq_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []); // 🏷 etq_types, etq_items, etq_get, etq_set (lib/etiquettes_partout.php)
 
     // La structure de la base (tables, colonnes, types d’événements de base) est mise à jour une seule fois
@@ -325,6 +331,11 @@ try {
         require_once __DIR__ . '/lib/cartes_outils.php';
         cartes_outils_dispatch($pdo, (string) $action, $isWrite, $payload);
     }
+    if ($action === 'carte_donnees') { // 🖌 Carte à dessiner : question SQL sur les calques (PHP à part, en mémoire, lecture seule), flux WFS / WMTS / tuiles vectorielles au clic (lib/carte_donnees.php) ; n’ouvre pas la base
+        if (!$isWrite) { json_response(['error' => 'Demande refusée.'], 405); }
+        require_once __DIR__ . '/lib/carte_donnees.php';
+        try { json_response(cd_api_post(is_array($payload) ? $payload : [])); } catch (LcndaBadInput $e) { json_response(['error' => $e->getMessage()], 422); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 502); }
+    }
     if ($action === 'cartes_perso' || $action === 'cartes_perso_write') { // 🗺 Mes cartes : cartes sur mesure à couches filtrées (lib/cartes_perso.php)
         require_once __DIR__ . '/lib/cartes_perso.php';
         cartes_perso_dispatch($pdo, (string) $action, $isWrite, $payload);
@@ -337,6 +348,14 @@ try {
         require_once __DIR__ . '/lib/podcasts.php';
         podcasts_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
     }
+    if ($action === 'i2a' || $action === 'i2a_file' || $action === 'i2a_write') { // 💡 idées inattendues 2 (lot a) : vidéothèque, liseuse, répondeur, wiki, roman, messages, mbox, signets (lib/inattendues_2a.php)
+        require_once __DIR__ . '/lib/inattendues_2a.php';
+        i2a_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
+    if ($action === 'musique' || $action === 'musique_file' || $action === 'musique_write') { // 🎵 Ma musique : ses propres fichiers son, listes, liens aux ancêtres, sans connexion (lib/musique.php)
+        require_once __DIR__ . '/lib/musique.php';
+        musique_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
     if (in_array($action, ['photomaps', 'photomap', 'photomap_all', 'photomap_thumb', 'photomap_write', 'photomap_upload'], true)) { // 📸 cartes de photos (lib/photomaps.php)
         require_once __DIR__ . '/lib/photomaps.php';
         photomaps_dispatch($pdo, (string) $action, $isWrite, $payload);
@@ -345,7 +364,7 @@ try {
         require_once __DIR__ . '/lib/telephone_wifi.php';
         tw_inbox_dispatch($pdo, (string) $action, $isWrite, $payload);
     }
-    if (in_array($action, ['fc_state', 'fc_props', 'fc_journal', 'fc_count', 'fc_prop_file', 'fc_publish_preview', 'fc_publish_export', 'fc_write'], true)) { // 👪 site familial : comptes, 📨 propositions, 📜 journal, 🌐 publier / relever (lib/comptes_famille.php)
+    if (in_array($action, ['fc_state', 'fc_props', 'fc_journal', 'fc_count', 'fc_prop_file', 'fc_comments', 'fc_news_sheet', 'fc_publish_preview', 'fc_publish_export', 'fc_write'], true)) { // 👪 site familial : comptes, 📨 propositions, 📜 journal, 🌐 publier / relever (lib/comptes_famille.php)
         require_once __DIR__ . '/lib/comptes_famille.php';
         fc_owner_dispatch($pdo, (string) $action, $isWrite, $payload);
     }
@@ -466,6 +485,26 @@ try {
         require_once __DIR__ . '/lib/suivi_plus2.php';
         sp2_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
     }
+    if ($action === 'carnets_vie' || $action === 'carnets_vie_write') { // 📒 Carnets de la vie : les 25 carnets du quotidien (maison, véhicules, cave, prêts… mon journal) ; confidentiels chiffrés, coins secrets jamais montrés, rien en ligne (lib/carnets_vie.php)
+        require_once __DIR__ . '/lib/carnets_vie.php';
+        cv_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
+    if ($action === 'vie_famille' || $action === 'vie_famille_write') { // 🏡 Vie de famille : fêtes, carnet de deuil, journal de grossesse, toise des enfants, semences transmises ; rien en consultation, rien en ligne (lib/vie_famille.php)
+        require_once __DIR__ . '/lib/vie_famille.php';
+        vf_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
+    if ($action === 'suivi_plus3' || $action === 'suivi_plus3_write') { // 🐾 Animaux, la suite : visite chez le vétérinaire, symptômes, poids cible, litière, pharmacie, comportement, assurance, papiers, budget, professionnels, qui fait quoi, pension, entraînement, concours, dossier du petit, sa vie racontée, carte, une photo par an, dernière demeure (lib/suivi_plus3.php)
+        require_once __DIR__ . '/lib/suivi_plus3.php';
+        sp3_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
+    if ($action === 'inat3' || $action === 'inat3_write') { // 💡 Idées inattendues 3 : urgence mémoire, sauvegarde vers un autre ordinateur de la maison, lieu de prise des photos, ma vie, mes chiffres, défi du jour, médailles, concours des cousins (lib/inattendues3.php ; rien en consultation, rien sur Internet)
+        require_once __DIR__ . '/lib/inattendues3.php';
+        i3_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
+    if ($action === 'gia' || $action === 'gia_write') { // 💡 Grandes idées 1-7 : héritage numérique, volontés funéraires, directives anticipées, papiers à échéance, plan 3-2-1 et empreintes des médias, objets de valeur (lib/grandes_idees_a.php ; contenu chiffré, jamais en consultation)
+        require_once __DIR__ . '/lib/grandes_idees_a.php';
+        gia_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
     if ($action === 'cousinade_v4b' || $action === 'cousinade_v4b_write') { // 🎉 cousinade v4b : budget, programme, tâches, sondage de date, covoiturage et hébergement, carte des invités, souvenirs (lib/cousinade_v4b.php)
         require_once __DIR__ . '/lib/cousinade_v4b.php';
         cousinade_v4b_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
@@ -498,6 +537,10 @@ try {
         require_once __DIR__ . '/lib/atelier_idees.php';
         txi_idees_dispatch($pdo, (string) $action, $isWrite, $payload);
     }
+    if ($action === 'atelier_suite' || $action === 'atelier_suite_write') { // 📚 Atelier de recherche, la suite : PDF, DOI/ISBN, doublons, sources, relecture, Zotero (lib/atelier_plus.php)
+        require_once __DIR__ . '/lib/atelier_plus.php';
+        atelier_suite_dispatch($pdo, (string) $action, $isWrite, is_array($payload) ? $payload : []);
+    }
     if (in_array($action, ['postcards', 'postcard_write'], true)) { // 🏞 cartes postales anciennes (lib/postcards.php)
         require_once __DIR__ . '/lib/postcards.php';
         postcards_dispatch($pdo, (string) $action, $isWrite, $payload);
@@ -515,7 +558,7 @@ try {
         // 🐘 gardé pour la journée tant que fiches, événements, lieux et familles ne changent pas (3 s à 200 000 fiches)
         $dfQ = array_intersect_key($_GET, array_flip(['period', 'who', 'sosa', 'round', 'branch', 'kinds', 'today']));
         ksort($dfQ);
-        json_response(calc_cached($pdo, 'dates_feter_' . substr(md5(json_encode(array_diff_key($dfQ, ['today' => 1]))), 0, 12), ['persons', 'events', 'event_types', 'families', 'family_children', 'places'],
+        json_response(calc_cached($pdo, 'dates_feter_' . substr(md5(json_encode(array_diff_key($dfQ, ['today' => 1]))), 0, 12), ['persons', 'events', 'event_types', 'families', 'family_children', 'places', 'census_members', 'census_records'],
             [$dfQ, date('Y-m-d'), function_exists('kiosk_state') && !empty(kiosk_state()['on'])], static fn() => dates_feter_data($pdo, $_GET)));
     }
     if (!$isWrite && $action === 'widgets_nouveaux') { // 🧩 dix nouveaux widgets du tableau de bord : nom du jour, ancêtres près d’ici, souvenir, budget, cousinade, livre (lecture seule ; lib/widgets_nouveaux.php)
@@ -537,6 +580,8 @@ try {
     if (!$isWrite && in_array($action, ['website_preview', 'website_export', 'website_export_check'], true)) { // 🌐 Mon site web : aperçu isolé, .zip, résumé (lib/website.php)
         website_dispatch($pdo, (string) $action, $_GET);
     }
+    if ($action === 'website_avance') { website_avA_dispatch($pdo, $isWrite, $isWrite ? (is_array($payload) ? $payload : []) : $_GET); } // ✨ site avancé : images légères (AVIF/WebP du navigateur), sous-site d’une branche (lib/website_avance.php)
+    if (in_array($action, ['website_avb', 'website_avb_poll'], true)) { website_avb_dispatch($pdo, (string) $action, $isWrite, $isWrite ? (is_array($payload) ? $payload : []) : $_GET); } // 🌐 site avancé : liens, HTTPS, livre, présentation (lib/website_avance_b.php)
     if ($isWrite && $action === 'website_v5a') { website_v5a_dispatch($pdo, is_array($payload) ? $payload : []); } // 🌳 site familial complet : vérifier, fabriquer le .zip (lib/website_v5a.php)
     if ($isWrite && $action === 'keynote_v5a_privacy') { keynote_v5a_privacy_dispatch($pdo, is_array($payload) ? $payload : []); } // 🎤 page HTML autonome : ce qui peut y paraître, fiches refaites sans personne cachée (lib/slideshows_v5a.php)
     if (in_array($action, ['website_php_run', 'website_live_put', 'website_live'], true)) { // 🐘 pages PHP exécutées à part, aperçu en direct dans un autre navigateur (lib/website_php.php)
@@ -780,6 +825,7 @@ try {
     }
     if ($isWrite && in_array($action, ['l10t_cache_clear', 'l10t_cache_restore'], true)) { require_once __DIR__ . '/lib/lot10_terre_gens.php'; try { json_response(l10t_api_post($pdo, (string) $action, is_array($payload) ? $payload : [])); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], $e instanceof LcndaBadInput ? 422 : 502); } } // ⛰️👥 Sa terre et ses gens (lot 10) : réponses gardées
     if ($isWrite && str_starts_with((string) $action, 'telech_a_')) { require_once __DIR__ . '/lib/telech_a.php'; try { json_response(telech_a_api_post((string) $action, is_array($payload) ? $payload : [])); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], $e instanceof LcndaBadInput ? 422 : 502); } } // 🗺 Le village tel qu'il était (lot A) : cartes OSM hors ligne, réponses gardées (lib/telech_a.php)
+    if ($isWrite && in_array($action, ['dop_wd_names', 'dop_audio', 'dop_book_fetch', 'dop_book_undo', 'dop_cache_clear', 'dop_cache_restore'], true)) { require_once __DIR__ . '/lib/donnees_ouvertes_plus.php'; try { json_response(dop_api_post($pdo, (string) $action, is_array($payload) ? $payload : [])); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], $e instanceof LcndaBadInput ? 422 : 502); } } // 🧭 Données ouvertes en plus (lib/donnees_ouvertes_plus.php) : en ligne seulement sur un clic, jamais pour un invité
     if ($isWrite && in_array($action, ['cplus_keep', 'cplus_keep_undo', 'cplus_cache_clear', 'cplus_cache_restore'], true)) { require_once __DIR__ . '/lib/commune_plus.php'; try { json_response(cplus_api_post($pdo, (string) $action, $payload)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], $e instanceof LcndaBadInput ? 422 : 502); } } // 🪦🖼️⛪📰 Autour du village (lib/commune_plus.php)
     if ($isWrite && in_array($action, ['ed_save', 'ed_delete', 'ed_restore', 'ed_people_save', 'ed_people_delete', 'ed_reg_save', 'ed_reg_delete', 'ed_link'], true)) { require_once __DIR__ . '/lib/edifices.php'; try { json_response(ed_api_post($pdo, (string) $action, is_array($payload) ? $payload : [])); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } } // 🏰⛪ Fiches des édifices (lib/edifices.php)
     if ($isWrite && in_array($action, ['terr_save', 'terr_delete', 'terr_restore'], true)) { require_once __DIR__ . '/lib/territoires.php'; try { json_response(terr_api_post($pdo, (string) $action, $payload)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } } // 🧩 Mes territoires (lib/territoires.php)
@@ -928,6 +974,7 @@ try {
         'periodicals' => json_response(periodicals_all($pdo)),
         'boards_plus_a' => json_response(bpa_get($pdo, $_GET)), // 🔎 chercher dans tous les tableaux, ⏯ historique du rejeu (lib/boards_plus_a.php)
         'diagrams' => json_response(diagrams_all($pdo, $_GET)),
+        'cartes_sep' => csep_get($pdo, $_GET), // 🗂 Cartes séparées : lignes, classeur, règles, modèles (lib/cartes_separees.php ; n’écrit jamais, vivants masqués en consultation)
         'vector_docs' => json_response(['docs' => vector_docs_list($pdo)]),
         'enquetes_plus' => json_response(function_exists('enqm_get_guard') ? enqm_get_guard($pdo, $_GET, static fn() => enqp_get($pdo, $_GET)) : enqp_get($pdo, $_GET)), // 🕵️ lib/enquetes_plus.php (🔐 enquête confidentielle : lib/enquete_modeles.php)
         'enquete_modeles' => json_response(enqm_get($pdo, $_GET)), // 🗂 modèles d’enquête, enquête confidentielle (lib/enquete_modeles.php)
@@ -958,7 +1005,7 @@ try {
         'houses' => json_response(['items' => houses_list($pdo)]),
         'cadastre_parcels' => json_response(cadastre_list($pdo, $_GET)), // 🗺 Cadastre (lib/cadastre.php)
         'cadastre_parcel' => json_response(cadastre_get($pdo, safe_int($_GET['id'] ?? 0))),
-        'cadastre_for' => json_response(['items' => cadastre_for($pdo, (string) ($_GET['kind'] ?? ''), safe_int($_GET['id'] ?? 0), cadastre_insee($_GET['insee'] ?? ''))]),
+        'cadastre_for' => json_response(['items' => cadastre_for($pdo, (string) ($_GET['kind'] ?? ''), safe_int($_GET['id'] ?? 0), cadastre_insee($_GET['insee'] ?? ''), !empty($_GET['with_geom']))]),
         'cadastre_place' => json_response(cadastre_place_info($pdo, safe_int($_GET['id'] ?? 0))),
         'cadastre_lookup' => json_response(cadastre_lookup($pdo, $_GET)), // en ligne, par le serveur : API Carto IGN, WFS Géoplateforme (cache, délais, limite)
         'cadastre_dvf' => json_response(cadastre_dvf($pdo, $_GET)),
@@ -1004,6 +1051,7 @@ try {
         'diagram_lot17' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_lot17.php'; json_response(diagram_lot17_data($pdo, $_GET)); })(), // 📊 lot 17 : vivants et fiches confidentielles, sources (UpSet), contradictions, visages, tailles des conscrits, successions (lib/diagram_lot17.php) ; lot 17 ter : dates, maisonnées, terres, dots, carrières, familles recomposées, météo des naissances (lib/diagram_lot17ter.php)
         'diagram_nouveaux2' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_nouveaux2.php'; json_response(diagram_nouveaux2_data($pdo, $_GET)); })(), // 📊 impasses, types de sources par génération, progression, correspondances ADN, infographie d'une vie (lib/diagram_nouveaux2.php)
         'diagram_tableau' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_tableau.php'; json_response(diagram_tableau_data($pdo, $_GET)); })(), // 📊 cercle en alvéoles, spirale au jour/à l'heure, classement strié, forme et chute, affiche de données (lib/diagram_tableau.php) — lecture seule
+        'diagram_epoques' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_anime_temps.php'; json_response(diagram_epoques($pdo, $_GET)); })(), // 📅 diagrammes animés 1 à 10 : la base année par année, jamais un vivant ni une fiche confidentielle (lib/diagram_anime_temps.php)
         'diagram_app_count' => (static function () use ($pdo) { require_once __DIR__ . '/lib/diagram_appcount.php'; json_response(diagram_app_count($pdo, $_GET)); })(), // 📊 « Depuis l'app → Graphique » : compter dans ma base, avec les options communes (lib/diagram_appcount.php, lib/diagram_options.php)
         'person_names' => json_response(person_names($pdo)),
         'picker_search' => json_response(picker_search($pdo, $_GET)),
@@ -1150,6 +1198,7 @@ try {
         'l10t_person', 'l10t_place', 'l10t_risques', 'l10t_risques_near', 'l10t_nom', 'l10t_marche', 'l10t_parcelle', 'l10t_about' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/lot10_terre_gens.php'; try { json_response(l10t_api_get($pdo, (string) $action, $_GET)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } })(), // ⛰️👥 Sa terre et ses gens (lot 10) : contexte d'une fiche, Géorisques et IGN en ligne (gardé), carte du nom (décès INSEE de l'app)
         'telech_a_clc', 'telech_a_list', 'telech_a_about', 'telech_a_osm_status', 'telech_a_osm_dl_info', 'telech_a_osm_dl_resume' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/telech_a.php'; try { json_response(telech_a_api_get($pdo, (string) $action, $_GET)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🗺🌾 Le village tel qu'il était (lot A) : CORINE 1990→2018 autour d'un lieu (gardé), packs OSM hors ligne
         'telech_a_osm_tile' => (static function () use ($pdo) { require_once __DIR__ . '/lib/telech_a.php'; telech_a_osm_tile_response($pdo); })(), // 🗺 tuile OpenStreetMap hors ligne (SVG dessiné ici)
+        'dop_about', 'dop_cache', 'dop_house', 'dop_bdnb', 'dop_occupations', 'dop_audio_file' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/donnees_ouvertes_plus.php'; try { json_response(dop_api_get($pdo, (string) $action, $_GET)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🧭 Données ouvertes en plus : lecture seule (cache, packs installés)
         'cplus_cemeteries', 'cplus_images', 'cplus_church', 'cplus_newspapers', 'cplus_about', 'cplus_list' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/commune_plus.php'; try { json_response(cplus_api_get($pdo, (string) $action, $_GET)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🪦🖼️⛪📰 Autour du village (lib/commune_plus.php) : en ligne à la demande, gardé sur l'ordinateur
         'cl_streets', 'cl_places', 'cl_about', 'cl_hidden' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/carte_libre.php'; try { json_response(cl_api_get($pdo, (string) $action, $_GET)); } catch (LcndaBadInput $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🗺 Carte libre : rues OpenStreetMap (le cadre seulement), lieux de la famille à l'adresse (BAN : jamais pour un vivant, rien en consultation) (lib/carte_libre.php)
         'commune_hist_event', 'commune_hist_check', 'commune_hist_about' => (static function () use ($pdo, $action) { require_once __DIR__ . '/lib/commune_histoire.php'; try { json_response(ch_api_get($pdo, (string) $action, $_GET)); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); } })(), // 🏛 commune qui n'existait pas encore ou plus à la date d'un événement (lib/commune_histoire.php)
@@ -1404,6 +1453,13 @@ function site_defaults_allowed_keys(): array
 {
     // même liste que SITE_DEFAULT_KEYS (assets/js/app.js) : une clé absente d'ici est jetée sans rien dire
     return [
+        'genealogie-donnees-ouvertes-plus', // 🧭 Données ouvertes en plus : sections montrées, langues des noms régionaux, rayons (assets/js/heritage-donnees-ouvertes-plus.js ; rien de confidentiel)
+        'genealogie-bloc-parcelles', 'genealogie-parcelles-couleurs', // 🗺 Bloc des parcelles d’une fiche : cartes, fond, traits, textes pour toutes les fiches ; couleurs choisies à la main (heritage-cadastre-bloc.js)
+        'genealogie-reglages-presentation', // 🗂 Présentation des réglages : la nouvelle ou comme avant (assets/js/app-look-nav.js)
+        'genealogie-inattendues-3', // 💡 Idées inattendues 3 : défi du jour, médailles (éteintes au départ), âge de l’urgence mémoire, réglages du livre audio et de mes chiffres (assets/js/heritage-inattendues3.js ; aucun nom de personne)
+        'genealogie-grandes-idees-a', // 💡 Grandes idées 1-7 : jours d’avance des papiers, années avant de refaire une estimation (assets/js/heritage-grandes-idees-a.js ; rien de confidentiel)
+        'genealogie-look-plus', // ✨ Look : texte sélectionné, barres de défilement, contour du clavier, interrupteurs, icônes par endroit, densité par page, langue des impressions (assets/js/app-look-nav.js)
+        'genealogie-nav-sets', // 🧭 Mes réglages de navigation : l’ordre du menu, la colonne, les boutons du haut et l’écran d’ouverture gardés sous un nom (assets/js/app-look-nav.js)
         'genealogie-manques-livres', // 🔢 numérotation des descendants, 📑 tableaux d’ascendance chaînés, 👑 souches : les choix (assets/js/heritage-manques-livres.js)
         'genealogie-onglets-fenetre', 'genealogie-onglets-rangement', // ＋ Ajouter un onglet : l’ancienne ou la nouvelle fenêtre ; thème, groupes pliés, tri, affichage, onglets masqués (assets/js/app-onglets-plus.js)
         'genealogie-widget-picker-all', // ＋ Choisir un widget : « Tout montrer, même grisé » (assets/js/heritage-widget-picker.js)
@@ -1440,6 +1496,9 @@ function site_defaults_allowed_keys(): array
         'genealogie-tout-chercher', // 🔎 Tout chercher : recherches enregistrées (déjà dans SITE_DEFAULT_KEYS)
         'genealogie-fiches-ouvertes', // 👁 historique des fiches ouvertes : noté ou pas (app-tout-chercher-vues.js)
         'genealogie-connexions', // 🧺 Panier et connexions (heritage-connexions.js)
+        'genealogie-musique', // 🎵 Ma musique : habillage, couleurs, disposition, égaliseur, aléatoire, fondu, raccourcis (app-musique.js)
+        'genealogie-inattendues-2a', // 💡 idées inattendues 2 (lot a) : écran de veille, réveil et carillon, liseuse (taille, nuit), vidéothèque (app-inattendues-2a.js)
+        'genealogie-inattendues-2b', // 💡 idées inattendues 2 (lot b) : étiquettes, balade sur la carte ancienne, écran de la cousinade, arbre en 3D, air fredonné, presse du jour (app-inattendues-2b.js)
         'genealogie-paniers-liens', // 🔗 Paniers : les champs du formulaire « Coller un lien » (app-paniers-liens.js)
         'genealogie-polices-favorites', // 🔤 ★ les polices favorites (app-fonts.js)
         'genealogie-jeux-memory-records', // 🏆 meilleurs scores du Memory (app-jeu-memory.js, trésor « 🗺️ Le mémory des lieux »)
@@ -1551,8 +1610,8 @@ function site_defaults_allowed_keys(): array
         'genealogie-tresors-lot28c', // ✨ Trésors lot 28 (C) : les réglages de chaque trésor (apprenti archiviste, message chiffré, course des générations, sondage, passeport de la cousinade, parrainage de recherche) (heritage-tresors-lot28c.js)
         'genealogie-tresors-lot28d', // ✨ Trésors lot 28 (D) : les réglages de chaque trésor (éventail, boîte à musique, photo façon ancienne, almanach, jeu de cartes, « D’où vient ton prénom ? ») (heritage-tresors-lot28d.js)
         'genealogie-tresors-lot29h', // ✨ Trésors lot 29 (H) : les réglages de chaque trésor (dots et contrats, testaments, bibliothèque, maisons natales, village en chiffres, livre « 80 ans », discours, quiz, intrus d’époque, métiers pour l’école) ; jamais les prénoms tapés à la main (heritage-tresors-lot29h.js)
-        'genealogie-tresors-lot31', // ✨ Trésors lot 31 (33 de plus) : les réglages de chaque trésor (olympiades, chamboule-tout, passe-tête, affiches, gabarits…) ; jamais ce qu'on y tape (genealogie-tresors-lot31-ici reste sur cet ordinateur)
-        'genealogie-tresors-lot32', // ✨ Trésors lot 32 (12 de plus) : les réglages de chaque trésor (gabarits, nombre de cartes, motif…) ; jamais ce qu'on y tape (genealogie-tresors-lot32-ici reste sur cet ordinateur)
+        'genealogie-tresors-lot31', // ✨ Trésors lot 31 (33 de plus) : les réglages de chaque trésor (olympiades, chamboule-tout, passe-tête, affiches, gabarits…) ; jamais ce qu’on y tape (genealogie-tresors-lot31-ici reste sur cet ordinateur)
+        'genealogie-tresors-lot32', // ✨ Trésors lot 32 (12 de plus) : les réglages de chaque trésor (gabarits, nombre de cartes, motif…) ; jamais ce qu’on y tape (genealogie-tresors-lot32-ici reste sur cet ordinateur)
         'genealogie-tresors-liens', // ✨ Trésors ↔ 📋 Listes (lot 32) : les bandeaux repliés ▴ (le « Mettre dans la liste » déjà fait reste dans genealogie-tresors-liens-ici)
         'genealogie-tresors-lot29e', // ✨ Trésors lot 29 (E) : les réglages de chaque trésor (place dans la société, rayon de sa vie, famille à chaque âge, ce qu’il a traversé, veuvage, orphelins, nourrices, apprentissage, en service, mariages entre cousins) (heritage-tresors-lot29e.js)
         'genealogie-tresors-lot29f', // ✨ Trésors lot 29 (F) : les réglages de chaque trésor (racines les plus profondes, carnet de visite aux archives, message pour l’entraide, défi des 5 générations, mur des énigmes, « Avez-vous ce document ? », livre des actes) ; jamais la signature ni les cotes tapées (heritage-tresors-lot29f.js)
@@ -1568,7 +1627,7 @@ function site_defaults_allowed_keys(): array
         'genealogie-topbar-buttons', // boutons en haut à droite : ordre et boutons cachés (app-apparence.js)
         'genealogie-topbar-infos', // 🕘 infos de la barre du haut : heure, date, nombres, place, plein écran (app-barre-infos.js ; revérifié par topbar_infos_clean_value)
         'genealogie-notes-rapides', 'genealogie-side-sections', 'genealogie-map-sections', 'genealogie-map-opt-order', 'genealogie-map-opt-hidden', 'genealogie-map-custom-options', 'genealogie-fiche-blocs-portee', // clés déjà dans SITE_DEFAULT_KEYS (app.js) mais oubliées ici : elles étaient jetées sans rien dire
-        'genealogie-hypo-pour', // 🤔 « Montrée aussi dans » / « Voir aussi » : compter aussi les tableaux « 👍 pour / 👎 contre » ('0' : non ; app-liens-outils.js)
+        'genealogie-hypo-pour', // 🤔 « Montrée aussi dans » / « Voir aussi » : compter aussi les tableaux « 👍 pour / 👎 contre » (0 : non ; app-liens-outils.js)
         'genealogie-liens-style', // 🔗 Style des liens (app-liens-style-core.js ; tout est revérifié au chargement : couleurs, nombres, clés connues)
         'genealogie-noms', 'genealogie-dates', // ✍️ 📅 Noms et dates (app-noms-dates.js ; full_name() lit « genealogie-noms » ; tout est revérifié à la lecture)
         'genealogie-collage', 'genealogie-ecriture', 'genealogie-gif-simple', 'genealogie-outils-scan', 'genealogie-pdf-editeur', 'genealogie-caviardage', 'genealogie-meta-ecrire', // 🛠️ Outils : collage, écriture d’un ancêtre, GIF simple, scanner/révélateur/mesure, PDF, caviardage, infos dans le fichier
@@ -1579,8 +1638,10 @@ function site_defaults_allowed_keys(): array
         'genealogie-page-blocs', // ⚙︎ Disposition des blocs de chaque page et sous-onglet qui n’a pas déjà son rangement (ui-page-blocs.js)
         'genealogie-recueil-onglets', // 🗂 un recueil : ordre des onglets, montrés, onglets à moi (heritage-recueil-onglets.js)
         'genealogie-atelier-registre', // 📚 un registre entier : couleurs des courbes, Liste ou Carte des lieux, ordre du relevé (heritage-atelier-registre.js)
+        'genealogie-atelier-suite', // 📚 Atelier de recherche, la suite : style de citation par projet, couleurs et touches des étiquettes, cotes vues aux archives, Zotero allumé ou non (heritage-research-plus.js ; jamais une clé : elles sont dans 🔑 Mes clés)
         'genealogie-recueils-dossiers', // 📁 Recueils : l’arbre (par service et série | mes dossiers), le dossier choisi, les branches repliées (heritage-recueil-dossiers.js)
         'genealogie-faire-part', 'genealogie-sceau-plus', 'genealogie-photo-compare', // 🧰 outils v2a : faire-part, signatures et sceaux, comparer des photos (heritage-vector-cards.js, heritage-vector-seal.js, heritage-photo-compare.js)
+        'genealogie-etalonnage-pro', // 🎨 Étalonnage pro du montage : aides à l’exposition, forme d’onde ou parade, haute précision (assets/js/heritage-etalonnage-pro.js)
         'genealogie-montage-v3a', 'genealogie-anim-v3a', // 🧰 outils v3a : montage (arrêt sur image, envers, LUT, masques, générique, relief, couleurs, aperçu léger) et Studio d’animation (transitions, particules, texte sur tracé, globe, bandeaux nom) (heritage-montage-v3a.js, heritage-anim-v3a.js)
         'genealogie-tableaux-plus-a', // 🧩 Tableaux plus-a : pression du stylet, barre de téléphone, minuteur, prénom des commentaires, filtres et choix d’export par tableau (heritage-boards-plus-a.js)
         'genealogie-rapports-v4a', 'genealogie-tableaux-v4a', 'genealogie-tableaux-plus-b', // 🧰 outils v4a : rapports (graphique, portraits, couleurs selon le contenu, gestes en lot) et tableaux (traits de famille, rangement, Kanban, votes, liens) (heritage-rapports-v4a.js, heritage-boards-v4a.js)
@@ -1588,10 +1649,15 @@ function site_defaults_allowed_keys(): array
         'genealogie-cousinade-v4b', 'genealogie-transcription-v4b', // 🧰 outils v4b : cousinade (organisation : budget, programme, tâches, sondage, covoiturage, carte, souvenirs, livret) et Atelier de transcription (ALTO / PAGE, lignes, commentaires, relecture, registre entier) (heritage-cousinade-v4b.js, heritage-transcribe-v4b.js)
         'genealogie-site-code', // 🌐 Mon site web : le confort de l’éditeur de code (taille, retour à la ligne, thème, aperçu, morceaux à soi) (heritage-site-web-cm.js)
         'genealogie-presentation-v5a', 'genealogie-site-v5a', // 🧰 outils v5a : présentation (liens, répétition, table lumineuse, commentaires, rechercher, voix off, sous-titres, QR, page HTML, quiz) et site familial complet (personnes, recherche, sitemap, verrou, mentions, langues, actualités, QR) (heritage-keynote-v5a.js, heritage-site-web-v5a.js)
+        'genealogie-site-avance-b', // 🚀 Mon site web → Diffusion et qualité : le dernier onglet ouvert (heritage-site-web-avb.js)
         'genealogie-maison-v5b', // 🧰 outils v5b : maison (façades et styles régionaux, export GLB et OBJ, terrain, mètre 3D, meubles d’après un inventaire, pièces d’après un recensement, QR) (heritage-house-v5b.js)
         'genealogie-retouch-outils', 'genealogie-enquete-outils', // 🧰 outils v3b : retouche (yeux rouges, densité, couleurs, histogramme, objectif, fréquences, découpe, fusion) et enquête (ELA, histogramme, déflouter, visages à plusieurs âges, rapport PDF, son) (heritage-retouch-outils.js, heritage-enquete-photo-outils.js, heritage-enquete-son.js)
+        'genealogie-retouche-pro', // ✨ retouche plus pro : outils (pot, plage de couleurs, N&B, peau, visages, cadre, impression…), règles, grille, repères (heritage-retouche-pro.js)
         'genealogie-suivi-plus', // 🐾 suivi des animaux : gestation, seuils de consanguinité, rappels, catégories de dépenses, visites de ruche
         'genealogie-suivi-plus2', // 🐾 suivi des animaux, encore 20 idées : outils allumés, rythmes des sabots et du toilettage, écart des passages, seuils chaleur et gel
+        'genealogie-suivi-plus3', // 🐾 Animaux, la suite : parties allumées, seuil de la litière, jours des symptômes, marge du poids visé, rappel de la pharmacie
+        'genealogie-carnets-vie', // 📒 Carnets de la vie : carnets montrés sur l’accueil, carnet et onglet ouverts, part des comptes, mode simple ou réglages avancés
+        'genealogie-vie-famille', // 🏡 Vie de famille : fêtes, deuil (dates montrées ou non), grossesse, toise, semences, classe (le niveau choisi), chiffres par génération, vitesse de l’audio-guide
         'genealogie-suivi-soins', // 🩺 🐣 🏡 suivi des animaux : parties montrées (soins, reproduction, tous les jours), rythme des vermifuges, alerte de nourriture, objectif de promenade, âge humain
         'genealogie-suivi-nature', // 🌿 suivi des animaux : site du jardin, date de l’heure de comptage, flou et options de l’export Darwin Core
         'genealogie-carres-villes', 'genealogie-carres-horloge', 'genealogie-carres-perso', 'genealogie-carres-donnees', // 🕰 ⌚ les carrés de la barre du haut (app-carres*.js) : villes, rectangle heure et date, carrés faits maison, petits outils
@@ -1665,7 +1731,8 @@ function save_site_defaults(PDO $pdo,array $data): array
     if(!is_dir(dirname(SITE_DEFAULTS_PATH))&&!mkdir(dirname(SITE_DEFAULTS_PATH),0775,true)&&!is_dir(dirname(SITE_DEFAULTS_PATH)))throw new RuntimeException('Impossible de créer le dossier de configuration.');
     $payload=['updated_at'=>date('c'),'settings'=>$settings];
     $json=json_encode($payload,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
-    if($json===false||file_put_contents(SITE_DEFAULTS_PATH,$json."\n")===false)throw new RuntimeException('Impossible d’enregistrer les défauts du site.');
+    $part=SITE_DEFAULTS_PATH.'.'.bin2hex(random_bytes(3)).'.part'; // à côté puis renommé : disque plein, les défauts d'avant restent
+    if($json===false||@file_put_contents($part,$json."\n")===false||!@rename($part,SITE_DEFAULTS_PATH)){@unlink($part);throw new RuntimeException('Impossible d’enregistrer les défauts du site.');}
     log_change($pdo,'settings',0,'site-defaults','Réglages d’apparence définis comme défaut du site',null,['keys'=>array_keys($settings)]);
     return ['count'=>count($settings),'updated_at'=>$payload['updated_at']];
 }
@@ -1931,7 +1998,8 @@ function dashboard_sosa_missing_near(PDO $pdo, int $rootId = 0): array
     $max = min(255, max(array_keys($positions)));
     $rows = [];
     for ($n = 1; $n <= $max && count($rows) < 80; $n++) {
-        if (!isset($positions[$n])) $rows[] = ['sosa'=>$n, 'side'=>($n < 2 ? '' : ((($n >> ((int) floor(log($n, 2)) - 1)) & 1) ? 'Maternel' : 'Paternel')), 'generation'=>(int)floor(log($n, 2)) + 1];
+        // la copie d'un manquant déjà compté (implexe) reste cachée, comme dans la liste SOSA
+        if (!isset($positions[$n]) && !sosa_missing_is_impossible($n, $data['collapsed'] ?? [])) $rows[] = ['sosa'=>$n, 'side'=>($n < 2 ? '' : ((($n >> ((int) floor(log($n, 2)) - 1)) & 1) ? 'Maternel' : 'Paternel')), 'generation'=>(int)floor(log($n, 2)) + 1];
     }
     return $rows;
 }
@@ -2098,12 +2166,19 @@ function dashboard_sosa_progress(PDO $pdo, int $rootId = 0): array
     $found = count($positions);
     $duplicates = count($data['collapsed'] ?? []);
     $missing = max(0, $max - $found);
+    // les générations entièrement trouvées (la racine = 1 génération), pour le badge « 5 générations SOSA »
+    $complete = 0;
+    for ($g = 0; $g < 20; $g++) {
+        for ($n = 1 << $g, $end = $n * 2; $n < $end; $n++) { if (!isset($positions[$n])) { break 2; } }
+        $complete = $g + 1;
+    }
     return [
         'root_id' => (int)$root['id'],
         'root_name' => full_name($root) ?: 'Racine SOSA',
         'found' => $found,
         'missing' => $missing,
         'duplicates' => $duplicates,
+        'complete_generations' => $complete,
         'percent' => $max ? round($found * 100 / $max, 1) : 0,
     ];
 }
@@ -2742,23 +2817,12 @@ function phonetic_key(string $value): string
     return rfr_phon($value);
 }
 
+/** Le père et la mère Sosa d'un enfant : la règle commune (le sang d'abord, l'adoption ensuite, jamais un beau-parent) */
 function sosa_parent_ids(PDO $pdo, int $childId): array
 {
-    $stmt = $pdo->prepare("SELECT p.id,p.gender FROM family_children fc JOIN families f ON f.id=fc.family_id JOIN persons p ON p.id=f.partner1_id OR p.id=f.partner2_id WHERE fc.child_id=?");
-    $stmt->execute([$childId]);
-    $rows = $stmt->fetchAll();
-    $father = null; $mother = null; $others = [];
-    foreach ($rows as $r) {
-        $pid = (int) $r['id'];
-        if ($r['gender'] === 'male' && $father === null) $father = $pid;
-        elseif ($r['gender'] === 'female' && $mother === null) $mother = $pid;
-        else $others[] = $pid;
-    }
-    foreach ($others as $o) {
-        if ($father === null) $father = $o;
-        elseif ($mother === null) $mother = $o;
-    }
-    return [$father, $mother];
+    require_once APP_ROOT . '/lib/filiation.php';
+    [$father, $mother] = filiation_parents($pdo, [$childId])[$childId] ?? [0, 0];
+    return [$father ?: null, $mother ?: null];
 }
 
 // Calcule la numérotation Sosa-Stradonitz à partir d'une personne racine (sosa n°1) :
@@ -2798,8 +2862,9 @@ function daboville_children_ordered(PDO $pdo, int $personId): array
             (SELECT e.year FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.family_id=f.id AND t.gedcom_tag IN ('MARR','MRCI','MRRE') ORDER BY e.year LIMIT 1) AS marriage_year,
             f.id AS family_id
         FROM family_children fc JOIN families f ON f.id=fc.family_id
-        WHERE f.partner1_id=? OR f.partner2_id=?
-        ORDER BY marriage_year IS NULL, marriage_year, f.id, fc.position, fc.child_id");
+        WHERE (f.partner1_id=? AND COALESCE(fc.relation_to_partner1,'') NOT IN ('step','foster'))
+           OR (f.partner2_id=? AND COALESCE(fc.relation_to_partner2,'') NOT IN ('step','foster'))
+        ORDER BY marriage_year IS NULL, marriage_year, f.id, fc.position, fc.child_id"); // un beau-fils n'est pas un descendant (h_not_blood)
     $stmt->execute([$personId, $personId]);
     $ids = [];
     foreach ($stmt->fetchAll() as $row) {
@@ -3148,7 +3213,7 @@ function person_detail(PDO $pdo, int $id): never
     }, $onlineSheets->fetchAll());
 
     if (kiosk_state()['on']) { $person['is_locked'] = 1; $person['kiosk'] = 1; } // mode consultation : fiche en lecture seule
-    json_response([
+    $fiche = [
         'person' => $person,
         'estimates' => date_estimates($pdo, $id),
         'saint' => person_saint_info($pdo, $person),
@@ -3179,7 +3244,8 @@ function person_detail(PDO $pdo, int $id): never
         'completion' => ['score'=>$completion['score'],'items'=>$completion['items']],
         'biography' => automatic_biography($person,$completion['_events'],$completion['_parents'],$completion['_partners'],$completion['_children']),
         'surnameGroups' => $groups,
-    ]);
+    ];
+    json_response(empty($_GET['share']) ? $fiche : fiche_a_partager($pdo, $id, $fiche)); // 📤 « Masqués (pour partager) »
 }
 
 function completion_score(array $person,array $events,array $parents,array $partners,array $children,array $media,array $sources,array $notes,array $investigations,array $evidence): array
@@ -4444,9 +4510,11 @@ function sosa_positions(PDO $pdo, int $rootId, int $guardLimit = 200000): array
     $queue = [[$rootId, 1]];
     $seen = [];
     $guard = 0;
-    while ($queue && $guard < $guardLimit) {
+    $parents = []; // implexe : un ancêtre à cent places n'est lu qu'une fois dans la base
+    for ($i = 0; isset($queue[$i]) && $guard < $guardLimit; $i++) { // un curseur : array_shift() recopiait toute la file à chaque ancêtre
         $guard++;
-        [$pid, $sosa] = array_shift($queue);
+        [$pid, $sosa] = $queue[$i];
+        unset($queue[$i]);
         if ($sosa < 1 || $sosa > 1048575) continue;
         $key = $pid . ':' . $sosa;
         if (isset($seen[$key])) continue;
@@ -4454,7 +4522,7 @@ function sosa_positions(PDO $pdo, int $rootId, int $guardLimit = 200000): array
         $positions[$sosa] = $pid;
         $personSosas[$pid] ??= [];
         $personSosas[$pid][] = $sosa;
-        [$father, $mother] = sosa_parent_ids($pdo, $pid);
+        [$father, $mother] = $parents[$pid] ??= sosa_parent_ids($pdo, $pid);
         if ($father) $queue[] = [$father, $sosa * 2];
         if ($mother) $queue[] = [$mother, $sosa * 2 + 1];
     }
@@ -5780,14 +5848,14 @@ function graph_stats_data(PDO $pdo): never
             array_merge($hasYearFilter ? $birthYearParams : [], ($hasGenderFilter && $gender !== 'unknown') ? [$gender] : [])],
         'endogamy_index' => ['Indice d’endogamie / consanguinité','Estimation des couples dont les deux conjoints partagent au moins un ancêtre connu jusqu’à 8 générations.','indicator_grid',
             "WITH RECURSIVE ancestors(root,ancestor,depth) AS (
-                -- seulement les ancêtres des personnes mariées (les seules comparées plus bas) : beaucoup moins de lignes sur une grosse base
-                SELECT fc.child_id,f.partner1_id,1 FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE f.partner1_id IS NOT NULL AND fc.child_id IN (SELECT partner1_id FROM families WHERE partner2_id IS NOT NULL UNION SELECT partner2_id FROM families WHERE partner1_id IS NOT NULL)
+                -- seulement les ancêtres des personnes mariées (les seules comparées plus bas) : beaucoup moins de lignes sur une grosse base ; par le sang (consanguinité)
+                SELECT fc.child_id,f.partner1_id,1 FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE f.partner1_id IS NOT NULL AND COALESCE(fc.relation_to_partner1,'') IN ('','biological') AND fc.child_id IN (SELECT partner1_id FROM families WHERE partner2_id IS NOT NULL UNION SELECT partner2_id FROM families WHERE partner1_id IS NOT NULL)
                 UNION ALL
-                SELECT fc.child_id,f.partner2_id,1 FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE f.partner2_id IS NOT NULL AND fc.child_id IN (SELECT partner1_id FROM families WHERE partner2_id IS NOT NULL UNION SELECT partner2_id FROM families WHERE partner1_id IS NOT NULL)
+                SELECT fc.child_id,f.partner2_id,1 FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE f.partner2_id IS NOT NULL AND COALESCE(fc.relation_to_partner2,'') IN ('','biological') AND fc.child_id IN (SELECT partner1_id FROM families WHERE partner2_id IS NOT NULL UNION SELECT partner2_id FROM families WHERE partner1_id IS NOT NULL)
                 UNION ALL
-                SELECT a.root,f.partner1_id,a.depth+1 FROM ancestors a JOIN family_children fc ON fc.child_id=a.ancestor JOIN families f ON f.id=fc.family_id WHERE a.depth<8 AND f.partner1_id IS NOT NULL
+                SELECT a.root,f.partner1_id,a.depth+1 FROM ancestors a JOIN family_children fc ON fc.child_id=a.ancestor JOIN families f ON f.id=fc.family_id WHERE a.depth<8 AND f.partner1_id IS NOT NULL AND COALESCE(fc.relation_to_partner1,'') IN ('','biological')
                 UNION ALL
-                SELECT a.root,f.partner2_id,a.depth+1 FROM ancestors a JOIN family_children fc ON fc.child_id=a.ancestor JOIN families f ON f.id=fc.family_id WHERE a.depth<8 AND f.partner2_id IS NOT NULL
+                SELECT a.root,f.partner2_id,a.depth+1 FROM ancestors a JOIN family_children fc ON fc.child_id=a.ancestor JOIN families f ON f.id=fc.family_id WHERE a.depth<8 AND f.partner2_id IS NOT NULL AND COALESCE(fc.relation_to_partner2,'') IN ('','biological')
             ),
             couples AS (
                 SELECT f.id,f.partner1_id,f.partner2_id,
@@ -6039,7 +6107,7 @@ function transcription_excerpt(string $text, string $query): string
 {
     $clean = trim((string) preg_replace('/\s+/u', ' ', $text));
     if ($clean === '') return '';
-    $pos = stripos($clean, $query);
+    $pos = mb_stripos($clean, $query); // en lettres, comme mb_substr plus bas : en octets, chaque accent décalait l'extrait et le mot cherché n'y était plus
     if ($pos === false) {
         $excerpt = function_exists('mb_substr') ? mb_substr($clean, 0, 240) : substr($clean, 0, 240);
         return $excerpt . ((function_exists('mb_strlen') ? mb_strlen($clean) : strlen($clean)) > 240 ? '…' : '');
@@ -7095,6 +7163,14 @@ function genealogies_list_data(): array
     return ['active' => GENEALOGY_ID, 'genealogies' => $list];
 }
 
+/** Une seule demande à la fois lit puis réécrit la liste des généalogies : deux fenêtres ensemble, et la deuxième effaçait de la liste ce
+ *  que la première venait d'y mettre. Le verrou est rendu quand la variable disparaît (fin de la fonction). */
+function genealogies_registry_lock(): mixed
+{
+    $h = @fopen(SHARED_DATA_DIR . '/genealogies.lock', 'c');
+    if ($h) { @flock($h, LOCK_EX); }
+    return $h;
+}
 function genealogies_registry_save(array $reg): void
 {
     $file = SHARED_DATA_DIR . '/genealogies.json';
@@ -7108,6 +7184,7 @@ function genealogies_registry_save(array $reg): void
     genealogies/_mises-de-cote/ (on peut le remettre à la main). La principale ne se met pas de côté. */
 function genealogy_action(string $action, array $data): array
 {
+    $lock = genealogies_registry_lock();
     $reg = genealogies_registry();
     $id = (string) ($data['id'] ?? '');
     $known = $id === '' || in_array($id, array_column($reg['list'], 'id'), true);
@@ -7208,7 +7285,7 @@ function delete_empty_families(PDO $pdo): never
     $dir = DATA_DIR . '/backups';
     if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) { throw new RuntimeException('Impossible de créer le dossier de sauvegarde.'); }
     $backup = 'genealogie-backup-' . date('Ymd-His') . '-' . bin2hex(random_bytes(2)) . '-avant-nettoyage.db';
-    $pdo->exec('VACUUM main INTO ' . $pdo->quote($dir . '/' . $backup));
+    db_copy_to($pdo, $dir . '/' . $backup);
     $pdo->beginTransaction();
     $ids = $pdo->query('SELECT f.id FROM families f WHERE ' . empty_family_where())->fetchAll(PDO::FETCH_COLUMN);
     $delete = $pdo->prepare('DELETE FROM families WHERE id=?');
@@ -7250,7 +7327,7 @@ function decorate_change_rows(PDO $pdo,array $rows): array
         $after=json_decode((string)($row['after_json']??''),true) ?: [];
         $fields=array_values(array_unique(array_merge(array_keys($before),array_keys($after))));
         $changed=[];
-        foreach($fields as $field)if(($before[$field]??null)!==($after[$field]??null))$changed[]=$field;
+        foreach($fields as $field)if(!str_starts_with((string)$field,'_')&&($before[$field]??null)!==($after[$field]??null))$changed[]=$field; // « _… » : ce que l'app garde pour elle (↶)
         $row['changed_fields']=$changed;
         $row['entity_label']=change_entity_label($pdo,$row,$before,$after);
         $restore=restore_change_state($pdo,$row,$before);
@@ -7291,6 +7368,7 @@ function nested_mentions_person(mixed $data,int $personId): bool
     if (!is_array($data)) return false;
     $personKeys = ['person_id','partner1_id','partner2_id','child_id','father_id','mother_id','spouse_id'];
     foreach ($data as $key => $value) {
+        if ((string)$key === '_links') continue; // les familles entières gardées pour ↶ : pas un changement de chaque fiche
         if (in_array((string)$key, $personKeys, true) && (int)$value === $personId) return true;
         if (is_array($value) && nested_mentions_person($value,$personId)) return true;
     }
@@ -7383,9 +7461,7 @@ function restore_change_state(PDO $pdo,array $row,array $before=[]): array
     if($type==='media'&&$kind==='media_delete'){
         $media=$before['media']??[];$id=safe_int($media['id']??$row['entity_id']??0);
         if(!$id||record_exists($pdo,'media',$id))return ['state'=>'none','reason'=>''];
-        return links_targets_exist($pdo,$before['media_links']??[])
-            ? ['state'=>'available','reason'=>'']
-            : ['state'=>'blocked','reason'=>'Un rattachement du média n’existe plus.'];
+        return ['state'=>'available','reason'=>'']; // un rattachement dont la fiche a été supprimée depuis est laissé de côté (links_with_target) : la photo revient quand même
     }
     if($type==='note'&&$kind==='note_delete'){
         $note=$before['note']??[];$id=safe_int($note['id']??$row['entity_id']??0);
@@ -7400,7 +7476,9 @@ function restore_change_state(PDO $pdo,array $row,array $before=[]): array
         $sourceStillExists=record_exists($pdo,'sources',$id);
         if(empty($before['source_deleted'])&&!$sourceStillExists)return ['state'=>'blocked','reason'=>'La source liée à cette citation n’existe plus.'];
         if(!empty($before['source_deleted'])&&$sourceStillExists)return ['state'=>'none','reason'=>''];
-        return links_targets_exist($pdo,$before['source_links']??[])
+        // la source revient avec les citations qui restent ; une citation seule ne revient pas sans ce qu'elle citait
+        $links=$before['source_links']??[];
+        return !empty($before['source_deleted'])||!$links||links_with_target($pdo,$links)
             ? ['state'=>'available','reason'=>'']
             : ['state'=>'blocked','reason'=>'Un rattachement de la source n’existe plus.'];
     }
@@ -7416,7 +7494,6 @@ function restore_change_state(PDO $pdo,array $row,array $before=[]): array
         $battueId=safe_int($item['battue_id']??0);
         if(!$id||record_exists($pdo,'battue_search_items',$id))return ['state'=>'none','reason'=>''];
         if(!$battueId||!record_exists($pdo,'battues',$battueId))return ['state'=>'blocked','reason'=>'La battue liée n’existe plus.'];
-        if(!media_links_media_exist($pdo,$before['media_links']??[]))return ['state'=>'blocked','reason'=>'Un média lié n’existe plus.'];
         return ['state'=>'available','reason'=>''];
     }
     if($type==='battue_alias'&&$kind==='battue_alias_delete'){
@@ -7506,7 +7583,7 @@ function restore_last_delete(PDO $pdo,array $data): array
         'voter_cards'=>['voter_cards','voter_votes','label_links','family_collection_media','persons'],
         'resistance'=>['resistance_steps','resistance_profiles','label_links','family_collection_media','persons'],
         // 🔎 Enquête photo (lib/enquete_photo.php) : une enquête entière, un indice, une image sortie avec ses indices (✂ Séparer)
-        'photo_inquiry'=>['photo_inquiries','photo_inquiry_images','photo_inquiry_clues','photo_inquiry_hypotheses','photo_inquiry_links','photo_inquiry_journal'],
+        'photo_inquiry'=>['photo_inquiries','photo_inquiry_images','photo_inquiry_clues','photo_inquiry_hypotheses','photo_inquiry_links','photo_inquiry_journal','photo_inquiry_zooms','photo_inquiry_fragments'],
         'photo_inquiry_clue'=>['photo_inquiry_clues'],
         'photo_inquiry_image'=>['photo_inquiry_images','photo_inquiry_clues'],
         // 📒 Albums photo (lib/albums.php) : un album entier, avec ses photos (les médias, eux, ne sont jamais touchés)
@@ -7529,27 +7606,35 @@ function restore_last_delete(PDO $pdo,array $data): array
         if(!$row||safe_int($row['id']??0)!==$id)throw new RuntimeException('Cette suppression n’a pas été trouvée dans le journal.');
         $exists=$pdo->prepare("SELECT 1 FROM {$table} WHERE id=?");$exists->execute([$id]);
         if($exists->fetchColumn())return ['entity_type'=>$type,'entity_id'=>$id,'already'=>true]; // un deuxième « ↶ Annuler » : déjà remis, pas une erreur
-        $children=is_array($row['_children']??null)?$row['_children']:[];
-        unset($row['_children']);
+        $children=is_array($row['_children']??null)?$row['_children']:[];$dependents=is_array($row['_dependents']??null)?$row['_dependents']:[];
+        unset($row['_children'],$row['_dependents']);
         insert_snapshot_row($pdo,$table,$row);
+        if($dependents)restore_dependent_rows($pdo,$dependents,$id);
         foreach($children as $childTable=>$rows){
-            if(!in_array($childTable,$childTables,true)||!is_array($rows))continue;
-            foreach($rows as $child)if(is_array($child)&&$child)insert_snapshot_row($pdo,$childTable,$child,true);
+            if(in_array($childTable,$childTables,true))restore_linked_rows($pdo,$childTable,$rows);
         }
         log_change($pdo,$type,$id,'restore','Suppression annulée : '.change_entity_label($pdo,['entity_type'=>$type,'entity_id'=>$id]),null,['restored_from_change_id'=>(int)$change['id']]);
         return ['entity_type'=>$type,'entity_id'=>$id];
     }
     $allowed=['event','note','source','media','battue','battue_item','battue_alias','investigation','investigation_item','investigation_media','pet'];
     if(!$id||!in_array($type,$allowed,true))throw new RuntimeException('Rien à remettre.');
-    $stmt=$pdo->prepare("SELECT id FROM change_log WHERE action='delete' AND entity_type=? AND entity_id=? ORDER BY id DESC LIMIT 1");
+    // « link_id » : une citation d'une source ; celle-là, même si une autre citation de la même source a été retirée depuis
+    $link=$type==='source'?safe_int($data['link_id']??0):0;$changeId=0;$alone=[];
+    $stmt=$pdo->prepare("SELECT id,before_json FROM change_log WHERE action='delete' AND entity_type=? AND entity_id=? ORDER BY id DESC".($link?'':' LIMIT 1'));
     $stmt->execute([$type,$id]);
-    $changeId=(int)$stmt->fetchColumn();
+    foreach($stmt->fetchAll() as $row){
+        $before=$type==='source'?(json_decode((string)$row['before_json'],true)?:[]):[];
+        $cites=array_map('intval',array_column($before['source_links']??[],'id'));
+        if($link&&!in_array($link,$cites,true))continue;
+        $changeId=(int)$row['id'];$alone=($before['source_deleted']??true)?[]:$cites;break; // $alone : la source sert encore ailleurs, seules ses citations sont parties
+    }
     if(!$changeId)throw new RuntimeException('Cette suppression n’a pas été trouvée dans le journal.');
     // un deuxième « ↶ Annuler » de la même suppression : l'élément est déjà revenu → « Déjà remis » (pas une erreur)
     $tables=['event'=>'events','note'=>'notes','source'=>'sources','media'=>'media','battue'=>'battues','battue_item'=>'battue_search_items','battue_alias'=>'battue_commune_aliases',
         'investigation'=>'investigations','investigation_item'=>'investigation_items','investigation_media'=>'investigation_media','pet'=>'pets'];
     $restored=$pdo->prepare("SELECT 1 FROM change_log WHERE action='restore' AND entity_type=? AND entity_id=? AND id>? LIMIT 1");$restored->execute([$type,$id,$changeId]);
-    if($restored->fetchColumn()||record_exists($pdo,$tables[$type],$id))return ['entity_type'=>$type,'entity_id'=>$id,'already'=>true];
+    $there=$alone?(bool)$pdo->query('SELECT 1 FROM source_links WHERE id IN ('.implode(',',$alone).') LIMIT 1')->fetchColumn():($restored->fetchColumn()||record_exists($pdo,$tables[$type],$id));
+    if($there)return ['entity_type'=>$type,'entity_id'=>$id,'already'=>true];
     return restore_change($pdo,['id'=>$changeId]);
 }
 
@@ -7574,6 +7659,7 @@ function undo_keep_restore(PDO $pdo,string $type,int $id,array $tables): array
     foreach(($before['_rows']??[]) as $part){
         [$t,$rows]=array_pad((array)$part,2,[]);
         if(!$ok($t)||$t==='persons'||!is_array($rows))continue;
+        if(in_array($t,['label_links','family_collection_media'],true)){$n+=count($rows)-restore_linked_rows($pdo,$t,$rows);continue;}
         foreach($rows as $row)if(is_array($row)&&$row){insert_snapshot_row($pdo,$t,$row,true);$n++;}
     }
     foreach(($before['set']??[]) as $set){
@@ -7617,21 +7703,16 @@ function entity_target_exists(PDO $pdo,string $entityType,int $entityId): bool
     };
 }
 
-function links_targets_exist(PDO $pdo,array $links): bool
+/** Les rattachements d'un élément supprimé dont la cible existe encore : ceux-là reviennent avec lui ; les autres sont laissés de côté, et la réponse dit combien (« skipped »). */
+function links_with_target(PDO $pdo,array $links): array
 {
-    foreach($links as $link){
-        if(!entity_target_exists($pdo,(string)($link['entity_type']??''),safe_int($link['entity_id']??0)))return false;
-    }
-    return true;
+    return array_values(array_filter($links,static fn($link)=>entity_target_exists($pdo,(string)($link['entity_type']??''),safe_int($link['entity_id']??0))));
 }
 
-function media_links_media_exist(PDO $pdo,array $links): bool
+/** La même chose pour les photos posées sur un élément : celles qui existent encore. */
+function links_with_media(PDO $pdo,array $links): array
 {
-    foreach($links as $link){
-        $mediaId=safe_int($link['media_id']??0);
-        if(!$mediaId||!record_exists($pdo,'media',$mediaId))return false;
-    }
-    return true;
+    return array_values(array_filter($links,static fn($link)=>record_exists($pdo,'media',safe_int($link['media_id']??0))));
 }
 
 function table_columns(PDO $pdo,string $table): array
@@ -7641,12 +7722,33 @@ function table_columns(PDO $pdo,string $table): array
     return $cache[$table];
 }
 
-function insert_snapshot_row(PDO $pdo,string $table,array $row,bool $ignore=false): void
+/** Remet une ligne gardée. Faux : le lieu, le groupe… qu'elle désignait a été supprimé depuis ; elle revient sans lui, comme si elle avait été là pendant cette suppression. */
+function insert_snapshot_row(PDO $pdo,string $table,array $row,bool $ignore=false): bool
 {
     $columns=array_values(array_intersect(table_columns($pdo,$table),array_keys($row)));
     if(!$columns)throw new RuntimeException('Snapshot incomplet pour '.$table.'.');
     $sql='INSERT '.($ignore?'OR IGNORE ':'').'INTO '.$table.'('.implode(',',$columns).') VALUES('.implode(',',array_fill(0,count($columns),'?')).')';
-    $pdo->prepare($sql)->execute(array_map(static fn($column)=>$row[$column],$columns));
+    $put=static fn(array $r)=>$pdo->prepare($sql)->execute(array_map(static fn($column)=>$r[$column],$columns));
+    try{return $put($row);}catch(PDOException $e){if(!str_contains($e->getMessage(),'FOREIGN KEY'))throw $e;}
+    $kept=$row;
+    foreach($pdo->query('PRAGMA foreign_key_list("'.$table.'")')->fetchAll() as $fk){
+        $c=(string)$fk['from'];if($fk['on_delete']!=='SET NULL'||empty($row[$c]))continue;
+        if(!$pdo->query('SELECT 1 FROM "'.$fk['table'].'" WHERE "'.($fk['to']?:'id').'"='.(int)$row[$c])->fetchColumn())$row[$c]=null;
+    }
+    if($row===$kept)throw $e;
+    $put($row);
+    return false;
+}
+
+/** Ce qui était relié à un élément remis (étiquettes, sources…). Rend combien ne reviennent pas : ce qu'ils reliaient a été supprimé depuis, l'élément revient quand même. */
+function restore_linked_rows(PDO $pdo,string $table,mixed $rows): int
+{
+    $skipped=0;
+    foreach(is_array($rows)?$rows:[] as $row){
+        if(!is_array($row)||!$row)continue;
+        try{if(!insert_snapshot_row($pdo,$table,$row,true))$skipped++;}catch(PDOException $e){if(!str_contains($e->getMessage(),'FOREIGN KEY'))throw $e;$skipped++;}
+    }
+    return $skipped;
 }
 
 function restore_deleted_event(PDO $pdo,array $change,array $before): array
@@ -7657,16 +7759,25 @@ function restore_deleted_event(PDO $pdo,array $change,array $before): array
     $stmt=$pdo->prepare('SELECT 1 FROM events WHERE id=?');$stmt->execute([$eventId]);if($stmt->fetchColumn())throw new RuntimeException('Cet événement existe déjà.');
     if(!empty($event['person_id'])){$stmt=$pdo->prepare('SELECT 1 FROM persons WHERE id=?');$stmt->execute([(int)$event['person_id']]);if(!$stmt->fetchColumn())throw new RuntimeException('La personne liée à cet événement n’existe plus.');}
     if(!empty($event['family_id'])){$stmt=$pdo->prepare('SELECT 1 FROM families WHERE id=?');$stmt->execute([(int)$event['family_id']]);if(!$stmt->fetchColumn())throw new RuntimeException('La famille liée à cet événement n’existe plus.');}
-    insert_snapshot_row($pdo,'events',$event);
-    foreach(($snapshot['media_links']??[]) as $row)insert_snapshot_row($pdo,'media_links',$row);
-    foreach(($snapshot['source_links']??[]) as $row)insert_snapshot_row($pdo,'source_links',$row);
-    foreach(($snapshot['notes']??[]) as $row)insert_snapshot_row($pdo,'notes',$row);
-    foreach(($snapshot['label_links']??[]) as $row)insert_snapshot_row($pdo,'label_links',$row,true);
+    $skipped=insert_snapshot_row($pdo,'events',$event)?0:1;
+    foreach(['media_links','source_links','notes','label_links'] as $t)$skipped+=restore_linked_rows($pdo,$t,$snapshot[$t]??[]);
     foreach(($snapshot['witnesses']??[]) as $row){if(record_exists($pdo,'persons',(int)($row['person_id']??0)))insert_snapshot_row($pdo,'event_witnesses',$row,true);}
     evp_restore_rows($pdo,is_array($snapshot['participants']??null)?$snapshot['participants']:[]); // 👥
+    restore_dependent_rows($pdo,$snapshot['dependents']??[],$eventId);
     if(!empty($event['person_id']))rebuild_search($pdo,(int)$event['person_id']);
     log_change($pdo,'event',$eventId,'restore','Restauration de l’événement supprimé : '.event_label_by_id($pdo,(int)$eventId),null,['restored_from_change_id'=>(int)$change['id'],'event_id'=>$eventId]);
-    return ['entity_type'=>'event','entity_id'=>$eventId];
+    return ['entity_type'=>'event','entity_id'=>$eventId,'skipped'=>$skipped];
+}
+
+/** Ce qui dépendait d'un élément (supprimé ou vidé avec lui, record_dependent_rows) : remis tel quel, dans l'ordre (les lignes « parents » d'abord). */
+function restore_dependent_rows(PDO $pdo,array $dependents,int $recordId): void
+{
+    foreach(($dependents['rows']??[]) as $table=>$rows){foreach($rows as $row){try{insert_snapshot_row($pdo,(string)$table,$row,true);}catch(Throwable $_){}}}
+    foreach(($dependents['nulls']??[]) as $n){
+        $key=(string)($n['key']??'id');
+        if(!preg_match('/^[a-z_][a-z0-9_]*$/',(string)$n['table'])||!preg_match('/^[a-z_][a-z0-9_]*$/',(string)$n['column'])||!preg_match('/^[a-z_][a-z0-9_]*$/',$key))continue;
+        $pdo->prepare("UPDATE {$n['table']} SET {$n['column']}=? WHERE {$key}=? AND {$n['column']} IS NULL")->execute([$recordId,$n['id']]);
+    }
 }
 
 function restore_deleted_media(PDO $pdo,array $change,array $before): array
@@ -7674,23 +7785,18 @@ function restore_deleted_media(PDO $pdo,array $change,array $before): array
     $media=$before['media']??[];$mediaId=safe_int($media['id']??$change['entity_id']??0);
     if(!$mediaId)throw new RuntimeException('Média introuvable dans le snapshot.');
     if(record_exists($pdo,'media',$mediaId))throw new RuntimeException('Ce média existe déjà.');
-    if(!links_targets_exist($pdo,$before['media_links']??[]))throw new RuntimeException('Un rattachement du média n’existe plus.');
+    $links=links_with_target($pdo,$before['media_links']??[]);$skipped=count($before['media_links']??[])-count($links);
     insert_snapshot_row($pdo,'media',$media);
-    foreach(($before['media_links']??[]) as $row)insert_snapshot_row($pdo,'media_links',$row);
-    foreach(($before['label_links']??[]) as $row)insert_snapshot_row($pdo,'label_links',$row,true);
+    foreach($links as $row)insert_snapshot_row($pdo,'media_links',$row);
+    $skipped+=restore_linked_rows($pdo,'label_links',$before['label_links']??[]);
     foreach(($before['media_versions']??[]) as $row)insert_snapshot_row($pdo,'media_versions',$row,true);
-    // Ce qui dépendait du média (supprimé ou vidé avec lui) : remis tel quel, dans l'ordre (les lignes « parents » d'abord)
-    foreach(($before['dependents']['rows']??[]) as $table=>$rows){foreach($rows as $row){try{insert_snapshot_row($pdo,(string)$table,$row,true);}catch(Throwable $_){}}}
-    foreach(($before['dependents']['nulls']??[]) as $n){
-        if(!preg_match('/^[a-z_][a-z0-9_]*$/',(string)$n['table'])||!preg_match('/^[a-z_][a-z0-9_]*$/',(string)$n['column']))continue;
-        $pdo->prepare("UPDATE {$n['table']} SET {$n['column']}=? WHERE id=? AND {$n['column']} IS NULL")->execute([$mediaId,(int)$n['id']]);
-    }
+    restore_dependent_rows($pdo,$before['dependents']??[],$mediaId);
     foreach(($before['portrait_person_ids']??[]) as $personId){
         $personId=safe_int($personId);
         if($personId&&record_exists($pdo,'persons',$personId))$pdo->prepare('UPDATE persons SET portrait_media_id=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND portrait_media_id IS NULL')->execute([$mediaId,$personId]);
     }
     log_change($pdo,'media',$mediaId,'restore','Restauration du média supprimé « '.media_title_by_id($pdo,(int)$mediaId).' »',null,['restored_from_change_id'=>(int)$change['id'],'media_id'=>$mediaId]);
-    return ['entity_type'=>'media','entity_id'=>$mediaId];
+    return ['entity_type'=>'media','entity_id'=>$mediaId,'skipped'=>$skipped];
 }
 
 function restore_deleted_note(PDO $pdo,array $change,array $before): array
@@ -7700,24 +7806,27 @@ function restore_deleted_note(PDO $pdo,array $change,array $before): array
     if(record_exists($pdo,'notes',$noteId))throw new RuntimeException('Cette note existe déjà.');
     if(!entity_target_exists($pdo,(string)($note['entity_type']??''),safe_int($note['entity_id']??0)))throw new RuntimeException('Le rattachement de la note n’existe plus.');
     insert_snapshot_row($pdo,'notes',$note);
-    foreach(($before['label_links']??[]) as $row)insert_snapshot_row($pdo,'label_links',$row,true);
+    $skipped=restore_linked_rows($pdo,'label_links',$before['label_links']??[]);
+    foreach(($before['visibility']??[]) as $row)insert_snapshot_row($pdo,'element_visibility',$row,true); // la note d'un mail rangé : confidentielle avant, confidentielle après
     log_change($pdo,'note',$noteId,'restore','Restauration d’une note supprimée',null,['restored_from_change_id'=>(int)$change['id'],'note_id'=>$noteId]);
-    return ['entity_type'=>'note','entity_id'=>$noteId];
+    return ['entity_type'=>'note','entity_id'=>$noteId,'skipped'=>$skipped];
 }
 
 function restore_deleted_source(PDO $pdo,array $change,array $before): array
 {
     $source=$before['source']??[];$sourceId=safe_int($source['id']??$change['entity_id']??0);
     if(!$sourceId)throw new RuntimeException('Source introuvable dans le snapshot.');
-    if(!links_targets_exist($pdo,$before['source_links']??[]))throw new RuntimeException('Un rattachement de la source n’existe plus.');
+    $links=links_with_target($pdo,$before['source_links']??[]);$skipped=count($before['source_links']??[])-count($links);
+    if(empty($before['source_deleted'])&&$skipped&&!$links)throw new RuntimeException('Un rattachement de la source n’existe plus.'); // une citation seule, sans ce qu'elle citait
     if(!empty($before['source_deleted'])){
         if(record_exists($pdo,'sources',$sourceId))throw new RuntimeException('Cette source existe déjà.');
         insert_snapshot_row($pdo,'sources',$source);
-        foreach(($before['label_links']??[]) as $row)insert_snapshot_row($pdo,'label_links',$row,true);
+        $skipped+=restore_linked_rows($pdo,'label_links',$before['label_links']??[]);
+        restore_dependent_rows($pdo,$before['dependents']??[],$sourceId);
     }elseif(!record_exists($pdo,'sources',$sourceId))throw new RuntimeException('La source liée à cette citation n’existe plus.');
-    foreach(($before['source_links']??[]) as $row)insert_snapshot_row($pdo,'source_links',$row);
+    foreach($links as $row)insert_snapshot_row($pdo,'source_links',$row);
     log_change($pdo,'source',$sourceId,'restore','Restauration de la source/citation supprimée « '.(((string)($pdo->query('SELECT title FROM sources WHERE id='.(int)$sourceId)->fetchColumn()))?:'sans titre').' »',null,['restored_from_change_id'=>(int)$change['id'],'source_id'=>$sourceId]);
-    return ['entity_type'=>'source','entity_id'=>$sourceId];
+    return ['entity_type'=>'source','entity_id'=>$sourceId,'skipped'=>$skipped];
 }
 
 function restore_deleted_battue(PDO $pdo,array $change,array $before): array
@@ -7732,6 +7841,8 @@ function restore_deleted_battue(PDO $pdo,array $change,array $before): array
     foreach(($before['statuses']??[]) as $row)insert_snapshot_row($pdo,'battue_commune_statuses',$row,true);
     foreach(($before['items']??[]) as $row)insert_snapshot_row($pdo,'battue_search_items',$row,true);
     foreach(($before['media_links']??[]) as $row)if(record_exists($pdo,'media',safe_int($row['media_id']??0)))insert_snapshot_row($pdo,'media_links',$row,true);
+    foreach(($before['linked_investigations']??[]) as $row)if(record_exists($pdo,'investigations',safe_int($row['investigation_id']??0)))insert_snapshot_row($pdo,'investigation_battues',$row,true);
+    restore_dependent_rows($pdo,$before['dependents']??[],$battueId);
     log_change($pdo,'battue',$battueId,'restore','Restauration d’une battue supprimée',null,['restored_from_change_id'=>(int)$change['id'],'battue_id'=>$battueId]);
     return ['entity_type'=>'battue','entity_id'=>$battueId];
 }
@@ -7745,10 +7856,12 @@ function restore_deleted_battue_item(PDO $pdo,array $change,array $before): arra
     if(!$battueId||!record_exists($pdo,'battues',$battueId))throw new RuntimeException('La battue liée à cette annotation n’existe plus.');
     if(!empty($item['alias_id'])&&!record_exists($pdo,'battue_commune_aliases',(int)$item['alias_id']))$item['alias_id']=null;
     insert_snapshot_row($pdo,'battue_search_items',$item);
-    foreach(($before['media_links']??[]) as $row)insert_snapshot_row($pdo,'media_links',$row);
+    $links=links_with_media($pdo,$before['media_links']??[]);
+    foreach($links as $row)insert_snapshot_row($pdo,'media_links',$row);
+    restore_dependent_rows($pdo,$before['dependents']??[],$itemId);
     $pdo->prepare('UPDATE battues SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$battueId]);
     log_change($pdo,'battue_item',$itemId,'restore','Restauration d’une annotation de battue',null,['restored_from_change_id'=>(int)$change['id'],'item_id'=>$itemId]);
-    return ['entity_type'=>'battue_item','entity_id'=>$itemId,'battue_id'=>$battueId];
+    return ['entity_type'=>'battue_item','entity_id'=>$itemId,'battue_id'=>$battueId,'skipped'=>count($before['media_links']??[])-count($links)];
 }
 
 function restore_deleted_battue_alias(PDO $pdo,array $change,array $before): array
@@ -7785,6 +7898,7 @@ function restore_deleted_investigation(PDO $pdo,array $change,array $before): ar
     foreach(($before['media_items']??[]) as $row){
         if(record_exists($pdo,'investigation_media',safe_int($row['investigation_media_id']??0))&&record_exists($pdo,'investigation_items',safe_int($row['investigation_item_id']??0)))insert_snapshot_row($pdo,'investigation_media_items',$row,true);
     }
+    restore_dependent_rows($pdo,$before['dependents']??[],$investigationId);
     log_change($pdo,'investigation',$investigationId,'restore','Restauration d’une enquête supprimée',null,['restored_from_change_id'=>(int)$change['id'],'investigation_id'=>$investigationId]);
     return ['entity_type'=>'investigation','entity_id'=>$investigationId];
 }
@@ -7798,6 +7912,7 @@ function restore_deleted_investigation_item(PDO $pdo,array $change,array $before
     if(!$investigationId||!record_exists($pdo,'investigations',$investigationId))throw new RuntimeException('L’enquête liée à cette piste n’existe plus.');
     insert_snapshot_row($pdo,'investigation_items',$item);
     foreach(($before['media_items']??[]) as $row)if(record_exists($pdo,'investigation_media',safe_int($row['investigation_media_id']??0)))insert_snapshot_row($pdo,'investigation_media_items',$row,true);
+    restore_dependent_rows($pdo,$before['dependents']??[],$itemId);
     $pdo->prepare('UPDATE investigations SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$investigationId]);
     log_change($pdo,'investigation_item',$itemId,'restore','Restauration d’une piste supprimée',null,['restored_from_change_id'=>(int)$change['id'],'item_id'=>$itemId]);
     return ['entity_type'=>'investigation_item','entity_id'=>$itemId,'investigation_id'=>$investigationId];
@@ -7824,6 +7939,8 @@ function restore_deleted_investigation_media(PDO $pdo,array $change,array $befor
  */
 function csv_row($out, array $fields): void
 {
+    require_once __DIR__ . '/lib/noms_caches.php';
+    $fields = export_sans_noms(db(), $fields); // « Mode confidentialité » : le nom d'une personne laissée de côté, écrit dans un titre, une note…
     // Un texte qui commence par = + - @ serait lu comme une formule par Excel / Numbers / LibreOffice : on le protège par une apostrophe.
     $fields = array_map(static fn($v) => is_string($v) && $v !== '' && strpbrk($v[0], "=+-@\t\r") !== false && !is_numeric($v) ? "'" . $v : $v, $fields);
     fputcsv($out, $fields, ',', '"', ''); // pas de caractère d'échappement : « \" » dans un champ reste lisible par les tableurs
@@ -7894,16 +8011,9 @@ function export_event_rows(PDO $pdo): array
 
 function export_person_allowed(array $row): bool
 {
-    // « Probablement vivant » : statut inconnu, né il y a moins de 100 ans, sans décès connu (comme l'export GEDCOM)
-    $birth = isset($row['birth_year']) && $row['birth_year'] !== null && $row['birth_year'] !== '' ? (int) $row['birth_year'] : null;
-    $probablyLiving = ($row['living_status'] ?? '') === 'living' || (in_array($row['living_status'] ?? '', ['', 'unknown'], true) && $birth && $birth > (int) date('Y') - 100 && empty($row['death_year']));
-    if (!export_option_enabled('include_living', true) && $probablyLiving) return false;
-    if (!export_privacy_enabled()) return true;
-    if ($probablyLiving || (int) ($row['is_private'] ?? 0) === 1) return false;
-    $cutoff = export_death_cutoff_year();
-    $deathYear = isset($row['death_year']) && $row['death_year'] !== null && $row['death_year'] !== '' ? (int) $row['death_year'] : null;
-    if ($cutoff && $deathYear && $deathYear >= $cutoff) return false;
-    return true;
+    // vivants (même probables), fiches confidentielles, décès récents, selon les options de la demande : une seule règle (lib/vivants.php)
+    require_once __DIR__ . '/lib/vivants.php';
+    return !isset(vivants_export_hidden(db())[(int) ($row['id'] ?? 0)]);
 }
 
 // ─── Export CSV global (toutes tables en un seul fichier multi-sections) ─────
@@ -7972,11 +8082,12 @@ function export_json(PDO $pdo): never
     }
     $places=$used?$pdo->query('SELECT * FROM places WHERE id IN ('.implode(' UNION ',$used).') ORDER BY id')->fetchAll():[];
 
+    require_once __DIR__ . '/lib/noms_caches.php'; // « Mode confidentialité » : export_sans_noms
     // Écrit morceau par morceau (moins de mémoire qu'un seul json_encode de tout)
     $flags=JSON_UNESCAPED_UNICODE|JSON_PRETTY_PRINT;
     $parts=['meta'=>['exported_at'=>date('c'),'generator'=>'Genealogie','version'=>'1.0'],'persons'=>$persons,'families'=>$families,'events'=>$events,'notes'=>$notes,'sources'=>$sources,'places'=>$places];
     echo "{\n";$first=true;
-    foreach($parts as $key=>$value){echo ($first?'':",\n").'    '.json_encode($key).': '.str_replace("\n","\n    ",(string)json_encode($value,$flags));$first=false;unset($parts[$key]);}
+    foreach($parts as $key=>$value){echo ($first?'':",\n").'    '.json_encode($key).': '.str_replace("\n","\n    ",(string)json_encode(export_sans_noms($pdo,$value),$flags));$first=false;unset($parts[$key]);}
     echo "\n}";
     exit;
 }
@@ -8027,6 +8138,8 @@ function export_research_report(PDO $pdo): never
     $investigations = $pdo->query("SELECT i.*,trim(COALESCE(p.first_name,'')||' '||COALESCE(p.middle_name,'')||' '||COALESCE(p.last_name,'')) AS person_name FROM investigations i LEFT JOIN persons p ON p.id=i.person_id ORDER BY i.updated_at DESC,i.id DESC")->fetchAll();
     $items = $pdo->query("SELECT ii.*,i.title AS investigation_title FROM investigation_items ii JOIN investigations i ON i.id=ii.investigation_id ORDER BY i.updated_at DESC,ii.id DESC")->fetchAll();
     $evidence = $pdo->query("SELECT er.*,trim(COALESCE(p.first_name,'')||' '||COALESCE(p.middle_name,'')||' '||COALESCE(p.last_name,'')) AS person_name,et.label AS event_label,e.date_text AS event_date,s.title AS source_title FROM evidence_records er LEFT JOIN persons p ON p.id=er.person_id LEFT JOIN events e ON e.id=er.event_id LEFT JOIN event_types et ON et.id=e.event_type_id LEFT JOIN sources s ON s.id=er.source_id ORDER BY er.updated_at DESC,er.id DESC")->fetchAll();
+    require_once __DIR__ . '/lib/noms_caches.php';
+    [$journal, $investigations, $items, $evidence] = export_sans_noms($pdo, [$journal, $investigations, $items, $evidence]); // « Mode confidentialité »
     echo '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Rapport de recherche généalogique</title><style>body{font-family:Arial,sans-serif;line-height:1.45;margin:36px;color:#111}h1{font-size:34px;margin:0 0 8px}h2{border-bottom:3px solid #111;padding-bottom:6px;margin-top:32px}.meta{color:#666}.card{border:2px solid #111;padding:14px;margin:12px 0}.tag{display:inline-block;border:1px solid #111;padding:2px 6px;font-weight:700;font-size:12px;text-transform:uppercase}.muted{color:#666}pre{white-space:pre-wrap;font:inherit}@media print{body{margin:18mm}.card{break-inside:avoid}}</style></head><body>';
     echo '<h1>Rapport de recherche généalogique</h1><p class="meta">Export généré le '.$esc(date('d/m/Y H:i')).'</p>';
     echo '<h2>Journal de recherche</h2>';
@@ -8054,14 +8167,15 @@ function export_research_report(PDO $pdo): never
     echo '<h2>Éléments de preuve</h2>';
     if (!$evidence) echo '<p class="muted">Aucun élément de preuve.</p>';
     foreach ($evidence as $row) {
-        echo '<article class="card"><span class="tag">'.$esc($row['quality'] ?: 'preuve').'</span><h3>'.$esc($row['claim'] ?: 'Élément sans titre').'</h3><p class="muted">'.$esc($row['person_name'] ?: 'Personne non liée').(($row['event_label'] ?? '') ? ' · '.$esc($row['event_label'].' '.$row['event_date']) : '').(($row['source_title'] ?? '') ? ' · Source : '.$esc($row['source_title']) : '').'</p>';
-        if (($row['analysis'] ?? '') !== '') echo '<pre>'.$esc($row['analysis']).'</pre>';
+        echo '<article class="card"><span class="tag">'.$esc($row['quality'] ?: 'preuve').'</span><h3>'.$esc($row['title'] ?: 'Élément sans titre').'</h3><p class="muted">'.$esc($row['person_name'] ?: 'Personne non liée').(($row['event_label'] ?? '') ? ' · '.$esc($row['event_label'].' '.$row['event_date']) : '').(($row['source_title'] ?? '') ? ' · Source : '.$esc($row['source_title']) : '').'</p>';
+        if (($row['subject'] ?? '') !== '') echo '<p><strong>Sujet :</strong> '.$esc($row['subject']).'</p>';
+        if (($row['note'] ?? '') !== '') echo '<pre>'.$esc($row['note']).'</pre>';
         echo '</article>';
     }
     // ❝ F4 : la bibliographie des sources, écrite dans le style choisi (lib/citation_styles.php ; &cite_style=fr|ee|chicago|forum)
     if (function_exists('cite_bibliography')) {
         $citeStyle = safe_text($_GET['cite_style'] ?? 'fr');
-        $biblio = cite_bibliography($pdo, $citeStyle);
+        $biblio = export_sans_noms($pdo, cite_bibliography($pdo, $citeStyle));
         echo '<h2>Sources (bibliographie · '.$esc(CITE_STYLES[$citeStyle] ?? CITE_STYLES['fr']).')</h2>';
         if (!$biblio) echo '<p class="muted">Aucune source.</p>';
         else { echo '<div class="card">'; foreach ($biblio as $line) echo '<p style="padding-left:1.5em;text-indent:-1.5em;margin:.35em 0">'.$esc($line).'</p>'; echo '</div>'; }
@@ -8088,7 +8202,7 @@ function family_book_media_src(?string $filename): string
         $path = $root !== false ? realpath($root . '/' . $filename) : false;
         if ($path && str_starts_with($path, $root . DIRECTORY_SEPARATOR) && is_file($path) && filesize($path) <= 700 * 1024) {
             $mime = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif'][strtolower(pathinfo($path, PATHINFO_EXTENSION))] ?? '';
-            if ($mime !== '') return 'data:' . $mime . ';base64,' . base64_encode((string) file_get_contents($path));
+            if ($mime !== '') return 'data:' . $mime . ';base64,' . base64_encode(image_strip_metadata((string) file_get_contents($path))); // sans EXIF (GPS, appareil, date), comme dans l'ePub
         }
     }
     return 'media/' . rawurlencode($filename);
@@ -8233,12 +8347,12 @@ function backup_sqlite(PDO $pdo, array $data): never
     $pdo->exec('PRAGMA wal_checkpoint(FULL)');
     $filename = 'genealogie-backup-' . date('Ymd-His') . '-' . bin2hex(random_bytes(2)) . '-' . $mode . '.db';
     $target = $dir . '/' . $filename;
-    $pdo->exec('VACUUM main INTO ' . $pdo->quote($target));
+    db_copy_to($pdo, $target);
 
     $files = backup_files($dir);
     $deleted = [];
-    // Les copies faites avant une mise à jour de structure (« -migration- ») ou un nettoyage ne sont jamais supprimées ici.
-    $rotating = array_values(array_filter($files, static fn($file) => !str_contains($file['name'], '-migration-') && !str_contains($file['name'], '-avant-nettoyage') && !str_contains($file['name'], '-avant-fusion')));
+    // Ne tournent que les copies ordinaires : celles faites avant une mise à jour, une restauration, une fusion, un nettoyage… ne sont jamais supprimées ici.
+    $rotating = array_values(array_filter($files, static fn($file) => (bool) preg_match('/-(auto|manual|fermeture)\.db$/', $file['name']) || (bool) preg_match('/^genealogie-backup-\d{8}-\d{6}(-[0-9a-f]{4})?\.db$/', $file['name'])));
     // en consultation : seules les copies automatiques tournent (10 gardées, réglé ici et non par le visiteur) ; les copies faites à la main restent
     $toDelete = $kiosk ? array_slice(array_values(array_filter($rotating, static fn($f) => str_ends_with($f['name'], '-auto.db'))), 10) : array_slice($rotating, $maxFiles);
     foreach ($toDelete as $file) {
@@ -8299,12 +8413,12 @@ function data_health_report(PDO $pdo): never
     $missing=[];$linked=[];
     foreach($media as $row){$path=safety_media_path((string)$row['filename']);if(!$path||!is_file($path))$missing[]=['id'=>(int)$row['id'],'title'=>(string)$row['title'],'filename'=>(string)$row['filename']];else $linked[basename((string)$row['filename'])]=true;}
     foreach($pdo->query('SELECT filename FROM media_versions')->fetchAll(PDO::FETCH_COLUMN) as $versionFile)$linked[basename((string)$versionFile)]=true; // versions d'une photo retouchée : gardées exprès
+    if(private_events_masked())foreach($pdo->query("SELECT filename FROM main.media WHERE filename<>'' UNION SELECT thumbnail FROM main.media WHERE thumbnail<>'' UNION SELECT filename FROM main.media_versions")->fetchAll(PDO::FETCH_COLUMN) as $hiddenFile)$linked[basename((string)$hiddenFile)]=true; // en consultation : le fichier d'un document caché n'est pas « orphelin »
     $files=safety_file_candidates();$orphans=array_values(array_filter($files,static fn($file)=>!isset($linked[$file['name']])));
     $counts=[];foreach(['persons','families','events','sources','media','notes'] as $table){try{$counts[$table]=(int)$pdo->query("SELECT count(*) FROM {$table}")->fetchColumn();}catch(Throwable){$counts[$table]=0;}}
-    $pdo->exec('CREATE TABLE IF NOT EXISTS backup_restore_tests (id INTEGER PRIMARY KEY AUTOINCREMENT, backup_name TEXT NOT NULL, integrity TEXT NOT NULL, tested_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)');
-    $pdo->exec('CREATE TABLE IF NOT EXISTS database_comparison_reports (id INTEGER PRIMARY KEY AUTOINCREMENT, source_name TEXT NOT NULL, summary_json TEXT NOT NULL DEFAULT \'{}\', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)');
-    $lastTest=$pdo->query('SELECT backup_name,integrity,tested_at FROM backup_restore_tests ORDER BY id DESC LIMIT 1')->fetch()?:null;
-    $comparisons=$pdo->query('SELECT source_name,summary_json,created_at FROM database_comparison_reports ORDER BY id DESC LIMIT 8')->fetchAll();
+    // 🔒 une lecture ne crée rien : ces deux tables naissent au premier test de sauvegarde, à la première comparaison (POST)
+    $lastTest=db_table_exists($pdo,'backup_restore_tests')?($pdo->query('SELECT backup_name,integrity,tested_at FROM backup_restore_tests ORDER BY id DESC LIMIT 1')->fetch()?:null):null;
+    $comparisons=db_table_exists($pdo,'database_comparison_reports')?$pdo->query('SELECT source_name,summary_json,created_at FROM database_comparison_reports ORDER BY id DESC LIMIT 8')->fetchAll():[];
     foreach($comparisons as &$comparison){$summary=json_decode((string)$comparison['summary_json'],true);$comparison['summary']=is_array($summary)?$summary:[];unset($comparison['summary_json']);}unset($comparison);
     $backups=backup_files(default_backup_dir());
     json_response(['database'=>['key'=>active_database_key(),'size'=>is_file(DB_PATH)?filesize(DB_PATH):0,'integrity'=>safety_integrity($pdo),'counts'=>$counts], 'media'=>['registered'=>count($media),'missing'=>$missing,'orphan_files'=>array_slice($orphans,0,120),'orphan_count'=>count($orphans)], 'backups'=>['files'=>array_slice($backups,0,20),'last_restore_test'=>$lastTest], 'comparisons'=>$comparisons]);
@@ -8315,7 +8429,7 @@ function clone_database(PDO $pdo,array $data): never
     $label=safe_text($data['name']??'');$slug=preg_replace('/[^A-Za-z0-9_-]+/','-',trim($label));$slug=trim((string)$slug,'-');if($slug==='')$slug='test';
     $dir=DATA_DIR.'/bases';if(!is_dir($dir)&&!mkdir($dir,0775,true)&&!is_dir($dir))throw new RuntimeException('Impossible de créer le dossier des bases de test.');
     $target=$dir.'/'.date('Ymd-His').'-'.$slug.'.sqlite';
-    $pdo->exec('PRAGMA wal_checkpoint(FULL)');$pdo->exec('VACUUM main INTO '.$pdo->quote($target));
+    $pdo->exec('PRAGMA wal_checkpoint(FULL)');db_copy_to($pdo,$target);
     json_response(['ok'=>true,'key'=>'data/bases/'.basename($target),'name'=>basename($target),'size'=>is_file($target)?filesize($target):0]);
 }
 
@@ -8323,7 +8437,9 @@ function test_backup_restore(PDO $pdo,array $data): array
 {
     $path=safety_backup_file(safe_text($data['backup_name']??''));if(!$path)throw new RuntimeException('Sauvegarde introuvable.');
     $temporary=tempnam(sys_get_temp_dir(),'genealogy-restore-test-');if($temporary===false||!@copy($path,$temporary))throw new RuntimeException('Impossible de créer la copie temporaire de restauration.');
-    try{$test=new PDO('sqlite:'.$temporary,null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);$integrity=safety_integrity($test);$hasPersons=(int)$test->query("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='persons'")->fetchColumn()===1;}finally{@unlink($temporary);}
+    try{$test=new PDO('sqlite:'.$temporary,null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);$integrity=safety_integrity($test);$hasPersons=(int)$test->query("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='persons'")->fetchColumn()===1;}
+    catch(PDOException $e){$integrity='illisible';$hasPersons=true;} // cette sauvegarde est abîmée : c'est la réponse du test, pas une erreur de ta généalogie
+    finally{@unlink($temporary);}
     $status=$integrity==='ok'&&$hasPersons?'ok':$integrity.($hasPersons?'':' · table persons absente');
     $pdo->exec('CREATE TABLE IF NOT EXISTS backup_restore_tests (id INTEGER PRIMARY KEY AUTOINCREMENT, backup_name TEXT NOT NULL, integrity TEXT NOT NULL, tested_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)');
     $pdo->prepare('INSERT INTO backup_restore_tests(backup_name,integrity) VALUES(?,?)')->execute([basename($path),$status]);
@@ -8361,7 +8477,9 @@ function safety_database_snapshot(PDO $pdo): array
 function compare_database_data(PDO $pdo,string $source): never
 {
     $target=safety_comparison_source($source);if(!$target)json_response(['error'=>'Base ou sauvegarde de comparaison introuvable.'],422);
-    try{$other=new PDO('sqlite:'.$target['path'],null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);$current=safety_database_snapshot($pdo);$reference=safety_database_snapshot($other);}catch(Throwable $e){json_response(['error'=>'Comparaison impossible : '.$e->getMessage()],422);}
+    $current=safety_database_snapshot($pdo);
+    try{$other=new PDO('sqlite:'.$target['path'],null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);$reference=safety_database_snapshot($other);}
+    catch(Throwable $e){json_response(['error'=>in_array((int)($e->errorInfo[1]??0),[11,26],true)?'Ce fichier n’est pas une base SQLite lisible.':'Comparaison impossible : '.$e->getMessage()],422);} // 11, 26 : l'autre fichier est abîmé, pas ta généalogie
     $added=[];$removed=[];$changed=[];
     foreach($current['people'] as $key=>$row){if(!isset($reference['people'][$key])){$added[]=$row;continue;}$old=$reference['people'][$key];if((string)($row['birth_year']??'')!==(string)($old['birth_year']??'')||(string)($row['death_year']??'')!==(string)($old['death_year']??''))$changed[]=['name'=>$row['name'],'before'=>['birth_year'=>$old['birth_year']??null,'death_year'=>$old['death_year']??null],'after'=>['birth_year'=>$row['birth_year']??null,'death_year'=>$row['death_year']??null]];}
     foreach($reference['people'] as $key=>$row)if(!isset($current['people'][$key]))$removed[]=$row;
@@ -8390,11 +8508,11 @@ function verify_gedcom(PDO $pdo): never
     if($text===false){json_response(['error'=>'Lecture impossible'],500);}
     // Détection encodage
     $encoding=gedcom_detect_encoding($text);
-    $text=gedcom_text_to_utf8($text); // BOM, ANSEL, MS-DOS, Mac, UTF-16
+    $text=gedcom_plain_lines(gedcom_text_to_utf8($text)); // BOM, ANSEL, MS-DOS, Mac, UTF-16 ; lignes en retrait
     $lines=preg_split('/\r\n|\r|\n/',$text);
     // Version GEDCOM
-    $version='inconnue';
-    foreach($lines as $l){if(preg_match('/^2 VERS (.+)/',$l,$m)){$version=trim($m[1]);break;}}
+    $version='inconnue';$gedc=false; // « 2 VERS » sous « 1 GEDC » : celui sous « 1 SOUR » est la version du logiciel
+    foreach($lines as $l){if(preg_match('/^[01] /',$l))$gedc=str_starts_with($l,'1 GEDC');elseif($gedc&&preg_match('/^2 VERS (.+)/',$l,$m)){$version=trim($m[1]);break;}}
     $isGedcom7=version_compare(preg_replace('/[^0-9.]/','',$version),'7.0','>=');
 
     $errors=[];$warnings=$encoding===GEDCOM_ANSEL_LATIN1?[GEDCOM_ANSEL_LATIN1_WARNING]:[];$dupDefs=[];
@@ -8479,12 +8597,17 @@ function verify_gedcom(PDO $pdo): never
     ]);
 }
 
-function gedcom_comparison_snapshot(string $text): array
+function gedcom_comparison_snapshot(string $text, string $file=''): array
 {
-    $text=gedcom_text_to_utf8($text);
+    $text=gedcom_plain_lines(gedcom_text_to_utf8($text));
+    // un autre fichier choisi par erreur ne se compare pas : tout l'arbre paraîtrait retiré, ou « rien n'a changé »
+    if(!preg_match('/^0 (?:HEAD\b|@[^@]+@ INDI\b)/m',$text))json_response(['error'=>ltrim($file.' : ',' :').i18n_t('Ce fichier n’est pas un GEDCOM : aucune personne ni en-tête « HEAD » trouvé.')],422);
     $people=[];$sources=[];$current=null;$section='';$inBirth=false;$inDeath=false;
+    // une fiche est rangée quand la suivante commence : même sans aucun événement ; les homonymes sont gardés tous
+    $keep=static function()use(&$people,&$current,&$section):void{if($section!=='person'||!$current)return;$key=mb_strtolower(trim($current['first'].' '.$current['last']));if($key!=='')$people[$key][]=$current;};
     foreach(preg_split('/\r\n|\r|\n/',$text) as $line){
         $line=rtrim($line);
+        if(str_starts_with($line,'0 '))$keep();
         if(preg_match('/^0 @([^@]+)@ INDI(?:\s|$)/',$line,$m)){$current=['xref'=>$m[1],'first'=>'','last'=>'','birth'=>'','death'=>''];$section='person';$inBirth=false;$inDeath=false;continue;}
         if(preg_match('/^0 @([^@]+)@ SOUR(?:\s|$)/',$line,$m)){$current=['xref'=>$m[1],'title'=>''];$section='source';continue;}
         if(preg_match('/^0 /',$line)){$current=null;$section='';$inBirth=false;$inDeath=false;continue;}
@@ -8495,9 +8618,9 @@ function gedcom_comparison_snapshot(string $text): array
             if(preg_match('/^1 DEAT(?:\s|$)/',$line)){$inDeath=true;$inBirth=false;continue;}
             if(preg_match('/^1 /',$line)){$inBirth=false;$inDeath=false;continue;}
             if(($inBirth||$inDeath)&&preg_match('/^2 DATE (.+)$/',$line,$m)){if($inBirth)$current['birth']=trim($m[1]);else $current['death']=trim($m[1]);}
-            $key=mb_strtolower(trim($current['first'].' '.$current['last']));if($key!=='')$people[$key]=$current;
         }elseif($section==='source'&&preg_match('/^1 (?:TITL|AUTH) (.+)$/',$line,$m)){$sources[mb_strtolower(trim($m[1]))]=trim($m[1]);}
     }
+    $keep();
     return ['people'=>$people,'sources'=>$sources];
 }
 
@@ -8507,10 +8630,23 @@ function compare_gedcom(PDO $pdo): never
     $left=$_FILES['file_a']??null;$right=$_FILES['file_b']??null;
     if(!$left||$left['error']!==UPLOAD_ERR_OK)json_response(['error'=>upload_failure_message($left,'Le GEDCOM de référence')],422);
     if(!$right||$right['error']!==UPLOAD_ERR_OK)json_response(['error'=>upload_failure_message($right,'Le nouveau GEDCOM')],422);
-    $a=gedcom_comparison_snapshot((string)file_get_contents($left['tmp_name']));$b=gedcom_comparison_snapshot((string)file_get_contents($right['tmp_name']));
+    $a=gedcom_comparison_snapshot((string)file_get_contents($left['tmp_name']),(string)$left['name']);$b=gedcom_comparison_snapshot((string)file_get_contents($right['tmp_name']),(string)$right['name']);
     $added=[];$removed=[];$changed=[];$conflicts=[];
-    foreach($b['people'] as $key=>$person){if(!isset($a['people'][$key])){$added[]=$person;continue;}$old=$a['people'][$key];if($old['birth']!==$person['birth']||$old['death']!==$person['death'])$changed[]=['name'=>trim($person['first'].' '.$person['last']),'before'=>['birth'=>$old['birth'],'death'=>$old['death']],'after'=>['birth'=>$person['birth'],'death'=>$person['death']]];if($person['birth']!==''&&$person['death']!==''&&preg_match('/(\d{4})/',$person['birth'],$birth)&&preg_match('/(\d{4})/',$person['death'],$death)&&(int)$death[1]<(int)$birth[1])$conflicts[]=['name'=>trim($person['first'].' '.$person['last']),'detail'=>'décès antérieur à la naissance'];}
-    foreach($a['people'] as $key=>$person)if(!isset($b['people'][$key]))$removed[]=$person;
+    $conflict=static function(array $p)use(&$conflicts):void{if($p['birth']!==''&&$p['death']!==''&&preg_match('/(\d{4})/',$p['birth'],$birth)&&preg_match('/(\d{4})/',$p['death'],$death)&&(int)$death[1]<(int)$birth[1])$conflicts[]=['name'=>trim($p['first'].' '.$p['last']),'detail'=>'décès antérieur à la naissance'];};
+    foreach($b['people'] as $key=>$group){
+        $olds=$a['people'][$key]??[];$rest=[];
+        foreach($group as $person){ // homonymes : d'abord ceux qui n'ont pas changé
+            $same=null;foreach($olds as $i=>$old){if($old['birth']===$person['birth']&&$old['death']===$person['death']){$same=$i;break;}}
+            if($same===null){$rest[]=$person;continue;}
+            unset($olds[$same]);$conflict($person);
+        }
+        foreach($rest as $person){
+            $old=array_shift($olds);if($old===null){$added[]=$person;continue;}
+            $changed[]=['name'=>trim($person['first'].' '.$person['last']),'before'=>['birth'=>$old['birth'],'death'=>$old['death']],'after'=>['birth'=>$person['birth'],'death'=>$person['death']]];$conflict($person);
+        }
+        foreach($olds as $person)$removed[]=$person;
+    }
+    foreach($a['people'] as $key=>$group)if(!isset($b['people'][$key]))array_push($removed,...$group);
     $sources=array_values(array_diff_key($b['sources'],$a['sources']));
     json_response(['summary'=>['persons_added'=>count($added),'persons_removed'=>count($removed),'dates_changed'=>count($changed),'sources_new'=>count($sources),'conflicts'=>count($conflicts)],'persons_added'=>array_slice($added,0,100),'persons_removed'=>array_slice($removed,0,100),'dates_changed'=>array_slice($changed,0,100),'sources_new'=>array_slice($sources,0,100),'conflicts'=>array_slice($conflicts,0,100)]);
 }
@@ -8546,13 +8682,22 @@ function import_analyse(PDO $pdo): never
 
     // ── CSV ──
     if($ext==='csv'){
+        // en-têtes : encodage et séparateur reconnus comme à l'ouverture d'un tableau (lib/tableurs.php)
+        require_once __DIR__.'/lib/tableurs.php';
+        $head=(string)file_get_contents($path,false,null,0,262144);
+        $utf16=match(substr($head,0,2)){"\xFF\xFE"=>'UTF-16LE',"\xFE\xFF"=>'UTF-16BE',default=>''};
+        if($utf16!==''){ // relu en UTF-8 dans un fichier provisoire
+            $path=(string)tempnam(sys_get_temp_dir(),'lccsv');register_shutdown_function(static fn()=>@unlink($path));
+            file_put_contents($path,mb_convert_encoding(substr((string)file_get_contents($file['tmp_name']),2),'UTF-8',$utf16));
+            $head=(string)file_get_contents($path,false,null,0,262144);
+        }
+        $utf8=static fn(string $t):string=>mb_check_encoding($t,'UTF-8')?$t:mb_convert_encoding($t,'UTF-8','Windows-1252');
+        $sep=tableur_csv_delimiter($head);
         $handle=fopen($path,'r');
-        // Sauter BOM
-        $bom=fread($handle,3);
-        if($bom!=="\xEF\xBB\xBF")rewind($handle);
-        $headers=fgetcsv($handle);
+        if(fread($handle,3)!=="\xEF\xBB\xBF")rewind($handle);
+        $headers=array_map(static fn($h)=>$utf8((string)$h),fgetcsv($handle,null,$sep,'"','')?:[]);
         $rowCount=0;
-        while(fgetcsv($handle)!==false)$rowCount++;
+        while(fgetcsv($handle,null,$sep,'"','')!==false)$rowCount++;
         fclose($handle);
         $existingPersons=(int)$pdo->query('SELECT count(*) FROM persons')->fetchColumn();
         json_response([
@@ -8661,8 +8806,8 @@ function import_package(PDO $pdo, ?array $file): never
         $ranges = import_receipt_ranges($pdo, $receipt);
         $pdo->commit();
     } catch (Throwable $e) {
-        if ($pdo->inTransaction()) { $pdo->rollBack(); }
         if ($pendingPath !== '') { @rename((string) $file['tmp_name'], $pendingPath); } // import raté : le fichier reste en attente
+        try { if ($pdo->inTransaction()) { $pdo->rollBack(); } } catch (Throwable) {} // disque plein : SQLite a déjà tout annulé, rollBack() lèverait une autre erreur
         throw $e;
     }
     $pdo->exec('ANALYZE');
@@ -8846,7 +8991,8 @@ function gedimport_index_media_dir(string $dir): array
 {
     $index = [];
     if (!is_dir($dir)) { return $index; }
-    $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
+    // un dossier que l'ordinateur ne laisse pas lire (corbeille, dossier système) est sauté : le reste est cherché quand même
+    $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD);
     foreach ($iterator as $fileInfo) {
         if ($fileInfo->isFile()) { $index[strtolower($fileInfo->getFilename())] = $fileInfo->getPathname(); }
     }
@@ -8874,12 +9020,14 @@ function gedimport_store_media(array $mediaIndex, string $rawPath, ?string $base
     $mediaDir = MEDIA_DIR;
     if (!is_dir($mediaDir)) { mkdir($mediaDir, 0775, true); }
     $target = basename($from);
+    // un nom que toute l'app sait relire (mise en page, textes, diaporamas, montage) : « Acte (Zoé) #2.jpg » reçoit un nom simple, toujours le même pour le même fichier
+    if (!preg_match('/^[A-Za-z0-9_][A-Za-z0-9._-]{0,119}$/', $target)) { $target = md5_file($from) . '.' . strtolower(pathinfo($target, PATHINFO_EXTENSION)); }
     $to = $mediaDir . '/' . $target;
     if (is_file($to) && md5_file($to) !== md5_file($from)) {
         $target = bin2hex(random_bytes(4)) . '_' . $target;
         $to = $mediaDir . '/' . $target;
     }
-    if (!is_file($to) && !copy($from, $to)) { return null; }
+    if (!is_file($to) && !ImportMedia::copy($from, $target)) { return null; }
     return $target;
 }
 
@@ -8972,7 +9120,7 @@ function import_zip_package_into_db(PDO $pdo, string $zipPath): array
     $hasHeredis = false;
     for ($i = 0; $i < $za->numFiles; $i++) {
         $name = $za->getNameIndex($i);
-        if ($name === false) { continue; }
+        if ($name === false || import_zip_junk($name)) { continue; }
         $base = basename($name);
         if (preg_match('/\.(ged|gedcom)$/i', $base)) { $hasGed = true; }
         if ($base === 'database') { $hasDatabase = true; }
@@ -8986,13 +9134,15 @@ function import_zip_package_into_db(PDO $pdo, string $zipPath): array
             $za = new ZipArchive();
             $za->open($zipPath);
             import_zip_guard($za, $tmpDir);
-            import_zip_extract($za, $tmpDir);
+            $damaged = import_zip_extract($za, $tmpDir);
             $za->close();
             $found = null;
             foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($tmpDir, FilesystemIterator::SKIP_DOTS)) as $f) {
-                if ($f->isFile() && preg_match('/\.heredis$/i', $f->getFilename())) { $found = $f->getPath(); break; }
+                if ($f->isFile() && preg_match('/\.heredis$/i', $f->getFilename()) && !import_zip_junk($f->getPathname())) { $found = $f->getPath(); break; }
             }
-            return heredis_import_into_db($pdo, (string) $found, false); // archive reçue : médias pris dans l'archive seulement
+            $stats = heredis_import_into_db($pdo, (string) $found, false); // archive reçue : médias pris dans l'archive seulement
+            if ($damaged) { $stats['warnings'][] = zip_damaged_message($damaged); }
+            return $stats;
         } finally {
             mft_delete_directory($tmpDir);
         }
@@ -9005,22 +9155,26 @@ function import_zip_package_into_db(PDO $pdo, string $zipPath): array
 /**
  * Ouvre une archive reçue dans $dest, fichier par fichier, sans jamais écrire plus que la taille annoncée par l'archive
  * (ZipArchive::extractTo écrit tout ce qui sort, même si l'en-tête ment : 300 Mo pour « 1 000 octets »). Appeler après
- * import_zip_guard (chemins « ../ », absolus, taille totale annoncée déjà vérifiés).
+ * import_zip_guard (chemins « ../ », absolus, taille totale annoncée déjà vérifiés). Rend les fichiers abîmés (à dire dans le bilan).
+ * @return list<string>
  */
-function import_zip_extract(ZipArchive $za, string $dest): void
+function import_zip_extract(ZipArchive $za, string $dest): array
 {
+    $damaged = [];
     for ($i = 0; $i < $za->numFiles; $i++) {
         $st = $za->statIndex($i); if (!$st) { continue; }
-        $name = trim((string) preg_replace('#(^|/)\.(?=/|$)#', '', str_replace('\\', '/', (string) $st['name'])), '/'); // « ./a.ged » → « a.ged »
+        $name = import_zip_entry_path((string) $st['name']);
         if ($name === '' || str_contains($name, "\0") || preg_match('#(^|/)\.\.(/|$)#', $name)) { continue; }
         $target = $dest . '/' . $name;
         if (str_ends_with((string) $st['name'], '/')) { if (!is_dir($target)) { @mkdir($target, 0700, true); } continue; }
         if (!is_dir(dirname($target)) && !@mkdir(dirname($target), 0700, true) && !is_dir(dirname($target))) { throw new RuntimeException('Impossible d’ouvrir l’archive (dossier temporaire).'); }
         $in = $za->getStream((string) $st['name']); $out = @fopen($target, 'wb'); // dossier temporaire neuf : aucun lien n'y est créé
-        $copied = ($in && $out) ? backup_bounded_copy($in, $out, (int) ($st['size'] ?? 0)) : false;
+        $copied = ($in && $out) ? backup_bounded_copy($in, $out, (int) ($st['size'] ?? 0), $crc) : false;
         if ($in) { fclose($in); } if ($out) { fclose($out); }
+        if ($copied !== false && zip_entry_damaged($za, $i, $crc)) { $damaged[] = $name; }
         if ($copied === false || $copied > (int) ($st['size'] ?? 0)) { throw new RuntimeException('Cette archive contient un fichier abîmé ou plus gros qu’annoncé (« ' . mb_substr(basename($name), 0, 80) . ' ») : elle n’est pas ouverte.'); }
     }
+    return $damaged;
 }
 
 /** Avant d'ouvrir une archive reçue (GedZip, Hérédis, MacFamilyTree zippés) : pas de bombe zip ni d'archive démesurée */
@@ -9059,21 +9213,16 @@ function import_gedzip_into_db(PDO $pdo, string $zipPath): array
             throw new RuntimeException("Impossible d'ouvrir l'archive GedZip (format inattendu)");
         }
         import_zip_guard($za, $tmpDir);
-            import_zip_extract($za, $tmpDir);
+        $damaged = import_zip_extract($za, $tmpDir);
+        $gedIndex = import_zip_ged_index($za); // le même que dans l'aperçu
+        $gedPath = $gedIndex === null ? '' : $tmpDir . '/' . import_zip_entry_path((string) $za->getNameIndex($gedIndex));
         $za->close();
-
-        $gedPath = null;
-        $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($tmpDir, FilesystemIterator::SKIP_DOTS));
-        foreach ($iterator as $fileInfo) {
-            if ($fileInfo->isFile() && preg_match('/\.(ged|gedcom)$/i', $fileInfo->getFilename())) {
-                $gedPath = $fileInfo->getPathname();
-                break;
-            }
-        }
-        if (!$gedPath) {
+        if ($gedPath === '' || !is_file($gedPath)) {
             throw new RuntimeException("Fichier GEDCOM (.ged) introuvable dans l'archive.");
         }
-        return import_gedcom_into_db($pdo, $gedPath, $tmpDir);
+        $stats = import_gedcom_into_db($pdo, $gedPath, $tmpDir);
+        if ($damaged) { $stats['warnings'][] = zip_damaged_message($damaged); }
+        return $stats;
     } finally {
         mft_delete_directory($tmpDir);
     }
@@ -9100,7 +9249,7 @@ function import_mftpkg_into_db(PDO $dst, string $zipPath): array
                 throw new RuntimeException("Impossible d'ouvrir le paquet .mftpkg (format inattendu)");
             }
             import_zip_guard($za, $tmpDir);
-            import_zip_extract($za, $tmpDir);
+            $damaged = import_zip_extract($za, $tmpDir);
             $za->close();
         }
 
@@ -9121,7 +9270,14 @@ function import_mftpkg_into_db(PDO $dst, string $zipPath): array
         $src = $isFolder
             ? new PDO('sqlite:file:' . rawurlencode($sourceDb) . '?mode=ro&immutable=1', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC])
             : new PDO('sqlite:' . $sourceDb, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+        $src->setAttribute(PDO::ATTR_STATEMENT_CLASS, [ImportSourceStatement::class, []]); // textes relus en UTF-8 (lib/imports.php)
         $dst->exec('PRAGMA foreign_keys = OFF');
+        // Le numéro d'origine (source_id) est unique dans la base : déjà pris par un autre arbre MacFamilyTree, il reste vide.
+        $taken = [];
+        $origin = static function (string $table, mixed $pk) use ($dst, &$taken): ?int {
+            $taken[$table] ??= array_fill_keys($dst->query("SELECT source_id FROM {$table} WHERE source_id IS NOT NULL")->fetchAll(PDO::FETCH_COLUMN), true);
+            return isset($taken[$table][(int) $pk]) ? null : (int) $pk;
+        };
 
         // ── Résolution dynamique des Z_ENT depuis Z_PRIMARYKEY ────────────────────
         // MacFamilyTree incrémente ces identifiants à chaque version du modèle CoreData ;
@@ -9210,7 +9366,7 @@ function import_mftpkg_into_db(PDO $dst, string $zipPath): array
             }
             $gender = match ((int) ($p['ZGENDER'] ?? -1)) { 0 => 'male', 1 => 'female', default => 'unknown' };
             $insertPerson->execute([
-                $p['Z_PK'], $p['ZUNIQUEID'] ?? null, $p['ZGEDCOMID'] ?? null,
+                $origin('persons', $p['Z_PK']), $p['ZUNIQUEID'] ?? null, $p['ZGEDCOMID'] ?? null,
                 $p['ZFIRSTNAME'] ?? '', $p['ZNAMEMIDDLE'] ?? '', $lastName, $p['ZNAMEPREFIX'] ?? '', $p['ZNAMESUFFIX'] ?? '',
                 $gender, 'unknown', (int) ($p['ZISPRIVATE'] ?? 0), (int) ($p['ZISBOOKMARKED1'] ?? 0), (int) ($p['ZISSTARTPERSON'] ?? 0),
                 $groupId, $p['ZREFERENCENUMBERID'] ?? '', $p['ZFAMILYSEARCHID'] ?? '',
@@ -9222,14 +9378,17 @@ function import_mftpkg_into_db(PDO $dst, string $zipPath): array
         $position = 0;
         foreach ($src->query('SELECT * FROM ZADDITIONALNAME ORDER BY Z_PK') as $n) {
             if (!isset($personMap[(int) $n['ZPERSON']])) { continue; }
-            $insertVariant->execute([$personMap[(int) $n['ZPERSON']], $n['Z_PK'], 'historical', $n['ZFIRSTNAME'] ?? '', $n['ZNAMEMIDDLE'] ?? '', $n['ZLASTNAME'] ?? '', $n['ZNAMEPREFIX'] ?? '', $n['ZNAMESUFFIX'] ?? '', $position++]);
+            $insertVariant->execute([$personMap[(int) $n['ZPERSON']], $origin('name_variants', $n['Z_PK']), 'historical', $n['ZFIRSTNAME'] ?? '', $n['ZNAMEMIDDLE'] ?? '', $n['ZLASTNAME'] ?? '', $n['ZNAMEPREFIX'] ?? '', $n['ZNAMESUFFIX'] ?? '', $position++]);
         }
 
-        $familyMap = [];
+        $familyMap = []; $partners = []; $loopsSkipped = 0; $guard = import_loop_guard();
         $insertFamily = $dst->prepare('INSERT INTO families(source_id,partner1_id,partner2_id) VALUES(?,?,?)');
         foreach ($src->query("SELECT * FROM ZBASEOBJECT WHERE Z_ENT={$entFamily}") as $f) {
-            $insertFamily->execute([$f['Z_PK'], $personMap[(int) ($f['ZMAN'] ?? 0)] ?? null, $personMap[(int) ($f['ZWOMAN'] ?? 0)] ?? null]);
+            $man = $personMap[(int) ($f['ZMAN'] ?? 0)] ?? null; $woman = $personMap[(int) ($f['ZWOMAN'] ?? 0)] ?? null;
+            if ($man !== null && $man === $woman) { $woman = null; $loopsSkipped++; } // (même règle que le GEDCOM : gardé une seule fois)
+            $insertFamily->execute([$origin('families', $f['Z_PK']), $man, $woman]);
             $familyMap[(int) $f['Z_PK']] = (int) $dst->lastInsertId();
+            $partners[$familyMap[(int) $f['Z_PK']]] = [$man, $woman];
         }
         $insertChild = $dst->prepare('INSERT INTO family_children(source_id,family_id,child_id,relation_to_partner1,relation_to_partner2,position) VALUES(?,?,?,?,?,?)');
         $relationName = static fn (mixed $v): string => match ((int) $v) { 1 => 'adopted', 2 => 'foster', 3 => 'step', default => 'biological' };
@@ -9237,11 +9396,13 @@ function import_mftpkg_into_db(PDO $dst, string $zipPath): array
             $familyId = $familyMap[(int) ($c['ZFAMILY'] ?? 0)] ?? null;
             $childId = $personMap[(int) ($c['ZCHILD'] ?? 0)] ?? null;
             if (!$familyId || !$childId) { continue; }
-            $insertChild->execute([$c['Z_PK'], $familyId, $childId, $relationName($c['ZRELATIONTYPETOMANINFAMILY'] ?? 0), $relationName($c['ZRELATIONTYPETOWOMANINFAMILY'] ?? 0), (float) ($c['ZCUSTOMORDER'] ?? 0)]);
+            if (!$guard($childId, ...$partners[$familyId])) { $loopsSkipped++; continue; } // quelqu'un serait son propre ancêtre
+            $insertChild->execute([$origin('family_children', $c['Z_PK']), $familyId, $childId, $relationName($c['ZRELATIONTYPETOMANINFAMILY'] ?? 0), $relationName($c['ZRELATIONTYPETOWOMANINFAMILY'] ?? 0), (float) ($c['ZCUSTOMORDER'] ?? 0)]);
         }
 
         $typeMap = [];
         $insertType = $dst->prepare('INSERT INTO event_types(source_id,scope,slug,label,gedcom_tag,icon,color,is_custom,is_active) VALUES(?,?,?,?,?,?,?,?,?)');
+        $findSlug = $dst->prepare('SELECT id FROM event_types WHERE scope=? AND slug=?');
         foreach ($src->query("SELECT * FROM ZCONCLUSIONTYPE WHERE Z_ENT IN ({$entFamilyEvType},{$entPersonEvType})") as $t) {
             $scope = (int) $t['Z_ENT'] === $entFamilyEvType ? 'family' : 'person';
             $label = mft_french_label((string) ($t['ZIDENTIFIER'] ?? ''), (string) ($t['ZTYPENAME'] ?? ''), (string) ($t['ZGEDCOMTAG'] ?? ''));
@@ -9249,7 +9410,9 @@ function import_mftpkg_into_db(PDO $dst, string $zipPath): array
             $tag = (string) ($t['ZGEDCOMTAG'] ?? '');
             $icon = match ($tag) { 'BIRT' => 'star', 'DEAT' => 'cross', 'BURI' => 'grave', 'MARR' => 'rings', 'OCCU' => 'tool', 'RESI' => 'home', default => 'diamond' };
             $color = match ($tag) { 'BIRT' => '#0066cc', 'DEAT', 'BURI' => '#111111', 'MARR' => '#7a47db', default => '#0066cc' };
-            $insertType->execute([$t['Z_PK'], $scope, $slug, $label, $tag, $icon, $color, (int) ($t['ZISUSERCREATED'] ?? 0), (int) ($t['ZISENABLED'] ?? 1)]);
+            $findSlug->execute([$scope, $slug]);
+            if ($known = (int) $findSlug->fetchColumn()) { $typeMap[(int) $t['Z_PK']] = $known; continue; } // déjà là (autre arbre MacFamilyTree)
+            $insertType->execute([$origin('event_types', $t['Z_PK']), $scope, $slug, $label, $tag, $icon, $color, (int) ($t['ZISUSERCREATED'] ?? 0), (int) ($t['ZISENABLED'] ?? 1)]);
             $typeMap[(int) $t['Z_PK']] = (int) $dst->lastInsertId();
         }
 
@@ -9260,7 +9423,8 @@ function import_mftpkg_into_db(PDO $dst, string $zipPath): array
             $coord = $coordinates[(int) ($p['ZCOORDINATE'] ?? 0)] ?? [];
             $lat = $coord ? mft_coordinate($coord, 'ZLATITUDE', !empty($coord['ZLATITUDEISSOUTH'])) : null;
             $lon = $coord ? mft_coordinate($coord, 'ZLONGITUDE', !empty($coord['ZLONGITUDEISWEST'])) : null;
-            $insertPlace->execute([$p['Z_PK'], $p[$placeNameCol] ?? '', $p[$placeCountyCol] ?? '', $p['ZSTATE'] ?? '', $p[$placeCountryCol] ?? '', $p['ZALTERNATEPLACENAMES'] ?? '', $lat, $lon, $p['ZUSERDESCRIPTION1'] ?? '']);
+            if ($lat === null || $lon === null || abs($lat) > 90 || abs($lon) > 180) { $lat = $lon = null; } // position impossible : pas gardée
+            $insertPlace->execute([$origin('places', $p['Z_PK']), $p[$placeNameCol] ?? '', $p[$placeCountyCol] ?? '', $p['ZSTATE'] ?? '', $p[$placeCountryCol] ?? '', $p['ZALTERNATEPLACENAMES'] ?? '', $lat, $lon, $p['ZUSERDESCRIPTION1'] ?? '']);
             $placeMap[(int) $p['Z_PK']] = (int) $dst->lastInsertId();
         }
 
@@ -9273,7 +9437,7 @@ function import_mftpkg_into_db(PDO $dst, string $zipPath): array
             if (!$typeId) { continue; }
             $date = trim((string) ($e[$eventDateCol] ?? ''));
             $insertEvent->execute([
-                $e['Z_PK'], $scope,
+                $origin('events', $e['Z_PK']), $scope,
                 $scope === 'person' ? ($personMap[(int) ($e['ZPERSON1'] ?? 0)] ?? null) : null,
                 $scope === 'family' ? ($familyMap[(int) ($e['ZFAMILY'] ?? 0)] ?? null) : null,
                 $typeId, $date, mft_extract_year($date), $placeMap[(int) ($e['ZASSIGNEDPLACE'] ?? 0)] ?? null,
@@ -9315,10 +9479,10 @@ function import_mftpkg_into_db(PDO $dst, string $zipPath): array
                     if ($real === false || $root === false || !str_starts_with($real, rtrim($root, '/\\') . DIRECTORY_SEPARATOR)) { $from = ''; }
                     if (!media_import_name_ok($name) || str_starts_with($name, '.')) { $from = ''; } // 🔒 une photo, un son, un document : jamais « .php », « .svg », « .js » dans les médias
                     $to = $mediaDir . '/' . $name;
-                    if ($from !== '' && is_file($from) && !is_file($to)) { copy($from, $to); }
+                    if ($from !== '' && is_file($from) && !is_file($to)) { ImportMedia::copy($from, $name); }
                     if ($relative === $original && !is_file($to)) { $mediaMissing++; }
                 }
-                $insertMedia->execute([$m['Z_PK'], $m['ZTITLE'] ?? '', $m['ZUSERDESCRIPTION'] ?? '', $mediaType, $originalName, $thumbName, $m['ZDATE'] ?? '']);
+                $insertMedia->execute([$origin('media', $m['Z_PK']), $m['ZTITLE'] ?? '', $m['ZUSERDESCRIPTION'] ?? '', $mediaType, $originalName, $thumbName, $m['ZDATE'] ?? '']);
                 $mediaMap[(int) $m['Z_PK']] = (int) $dst->lastInsertId();
             }
         }
@@ -9339,7 +9503,7 @@ function import_mftpkg_into_db(PDO $dst, string $zipPath): array
                 'event' => $eventMap[$sourceContainer] ?? null,
                 default => null,
             };
-            if ($mediaId && $entityType && $entityId) { $insertLink->execute([$r['Z_PK'], $mediaId, $entityType, $entityId, (float) ($r['ZORDER'] ?? 0)]); }
+            if ($mediaId && $entityType && $entityId) { $insertLink->execute([$origin('media_links', $r['Z_PK']), $mediaId, $entityType, $entityId, (float) ($r['ZORDER'] ?? 0)]); }
         }
 
         $insertNote = $dst->prepare('INSERT INTO notes(source_id,entity_type,entity_id,title,body,created_at,updated_at) VALUES(?,?,?,?,?,?,?)');
@@ -9365,7 +9529,7 @@ function import_mftpkg_into_db(PDO $dst, string $zipPath): array
                 'event' => $eventMap[$sourceObject] ?? null,
                 default => null,
             };
-            if ($entityType && $entityId) { $insertNote->execute([$n['Z_PK'], $entityType, $entityId, $n['ZTITLE'] ?? '', $n['ZTEXT'] ?? '', mft_core_date($n['ZCREATIONDATE'] ?? null), mft_core_date($n['ZCHANGEDATE'] ?? null)]); $notesCount++; }
+            if ($entityType && $entityId) { $insertNote->execute([$origin('notes', $n['Z_PK']), $entityType, $entityId, $n['ZTITLE'] ?? '', $n['ZTEXT'] ?? '', mft_core_date($n['ZCREATIONDATE'] ?? null), mft_core_date($n['ZCHANGEDATE'] ?? null)]); $notesCount++; }
         }
 
         // ── Caractéristiques (taille, couleur des yeux…) → événements avec leur valeur ──
@@ -9391,13 +9555,17 @@ function import_mftpkg_into_db(PDO $dst, string $zipPath): array
                         $findType->execute([$label]);
                         $typeId = (int) $findType->fetchColumn();
                         if (!$typeId) {
-                            $insertType->execute([null, 'person', (mft_slugify($label) ?: 'fait') . '-' . $t['Z_PK'], $label, (string) ($t['ZGEDCOMTAG'] ?? ''), 'diamond', '#0066cc', 0, 1]);
-                            $typeId = (int) $dst->lastInsertId();
+                            $slug = (mft_slugify($label) ?: 'fait') . '-' . $t['Z_PK'];
+                            $findSlug->execute(['person', $slug]);
+                            if (!($typeId = (int) $findSlug->fetchColumn())) {
+                                $insertType->execute([null, 'person', $slug, $label, (string) ($t['ZGEDCOMTAG'] ?? ''), 'diamond', '#0066cc', 0, 1]);
+                                $typeId = (int) $dst->lastInsertId();
+                            }
                         }
                         $factTypeIds[$label] = $typeId;
                     }
                     $date = trim((string) ($f[$eventDateCol] ?? ''));
-                    $insertEvent->execute([$f['Z_PK'], 'person', $personId, null, $factTypeIds[$label], $date, mft_extract_year($date), $placeMap[(int) ($f['ZASSIGNEDPLACE'] ?? 0)] ?? null,
+                    $insertEvent->execute([$origin('events', $f['Z_PK']), 'person', $personId, null, $factTypeIds[$label], $date, mft_extract_year($date), $placeMap[(int) ($f['ZASSIGNEDPLACE'] ?? 0)] ?? null,
                         '', trim((string) ($f['ZVALUE'] ?? '')), $f['ZUSERDESCRIPTION1'] ?? '', '', '']);
                     $eventMap[(int) $f['Z_PK']] = (int) $dst->lastInsertId();
                     $factsCount++;
@@ -9444,7 +9612,7 @@ function import_mftpkg_into_db(PDO $dst, string $zipPath): array
                     $fields['title'] = mb_strlen($firstLine) > 200 ? mb_substr($firstLine, 0, 197) . '…' : $firstLine;
                 }
                 if ($extra) { $text = trim($text . "\n\n" . implode("\n", $extra)); }
-                $insertSource->execute([$so['Z_PK'], $fields['title'] ?: 'Source sans titre', $fields['author'], $fields['agency'], $fields['publication'], $fields['url'], $text, $fields['url'] !== '' ? 'internet' : 'other']);
+                $insertSource->execute([$origin('sources', $so['Z_PK']), $fields['title'] ?: 'Source sans titre', $fields['author'], $fields['agency'], $fields['publication'], $fields['url'], $text, $fields['url'] !== '' ? 'internet' : 'other']);
                 $sourceMap[(int) $so['Z_PK']] = (int) $dst->lastInsertId();
             }
             $entSourceRel = $entMap['SourceRelation'] ?? null;
@@ -9463,7 +9631,7 @@ function import_mftpkg_into_db(PDO $dst, string $zipPath): array
                     };
                     if (!$sourceId || !$entityType || !$entityId) { continue; }
                     $quality = trim((string) ($c['ZQUALITYSOURCE'] ?? ''));
-                    $insertCitation->execute([$c['Z_PK'], $entityType, $entityId, $sourceId, trim((string) ($c['ZPAGE'] ?? '')), $quality === '0' ? '' : $quality, trim((string) ($c['ZTEXT'] ?? ''))]);
+                    $insertCitation->execute([$origin('source_links', $c['Z_PK']), $entityType, $entityId, $sourceId, trim((string) ($c['ZPAGE'] ?? '')), $quality === '0' ? '' : $quality, trim((string) ($c['ZTEXT'] ?? ''))]);
                     $citationsCount++;
                 }
             }
@@ -9560,6 +9728,8 @@ function import_mftpkg_into_db(PDO $dst, string $zipPath): array
             'tasks' => $tasksCount,
             'media' => count($mediaMap),
             'media_missing' => $mediaMissing,
+            'loops_skipped' => $loopsSkipped,
+            'warnings' => !empty($damaged) ? [zip_damaged_message($damaged)] : [],
         ];
     } catch (PDOException $e) {
         // base du paquet abîmée ou d'un autre modèle (table ou colonne absente) : une phrase claire au lieu d'une « erreur de la base »
@@ -9739,8 +9909,9 @@ function investigation_detail(PDO $pdo,int $id): never
     // les tables créées à la demande d'abord, avant toute lecture : une lecture laissée ouverte garde une image figée de la base (WAL) ; si une
     // autre requête crée la table entre-temps, « CREATE TABLE IF NOT EXISTS » ne la voit pas, veut écrire sur cette image périmée et
     // échoue tout de suite en « database is locked » (SQLITE_BUSY_SNAPSHOT, sans attendre busy_timeout)
-    ensure_investigation_item_persons($pdo);
-    require_once __DIR__.'/lib/connexions.php';cx_schema($pdo);
+    // 🔒 une lecture ne crée rien : sans ses tables (aucune personne ni pièce encore reliée à une piste), rien à lire ; elles naissent au premier enregistrement
+    $hasIip=db_table_exists($pdo,'investigation_item_persons');
+    require_once __DIR__.'/lib/connexions.php';
     $stmt=$pdo->prepare("SELECT i.*,trim(replace(replace(COALESCE(p.first_name,'')||' '||COALESCE(p.middle_name,'')||' '||COALESCE(p.last_name,''),'  ',' '),'  ',' ')) AS person_name FROM investigations i JOIN persons p ON p.id=i.person_id WHERE i.id=?");$stmt->execute([$id]);$investigation=$stmt->fetch();$stmt->closeCursor(); /* une ligne lue : la lecture se ferme (sinon elle reste ouverte jusqu'à la fin) */if(!$investigation)json_response(['error'=>'Enquête introuvable'],404);
     $items=$pdo->prepare("SELECT ii.*,ade.city_name AS archive_digest_city,ade.city_alias AS archive_digest_alias,ade.archive_reference AS archive_digest_reference,ade.year_text AS archive_digest_year,ade.record_type AS archive_digest_record_type,p.name AS archive_digest_place_name
         FROM investigation_items ii
@@ -9756,9 +9927,11 @@ function investigation_detail(PDO $pdo,int $id): never
             WHERE iiad.investigation_item_id=? ORDER BY ade.year_text COLLATE NOCASE,ade.id");
         $archiveDigests->execute([(int)$itemRow['id']]);
         $itemRow['archive_digests']=$archiveDigests->fetchAll();
-        ensure_investigation_item_persons($pdo);
+        $itemPersonRows=[];
+        if($hasIip){
         $itemPersons=$pdo->prepare("SELECT p.id,trim(replace(replace(COALESCE(p.first_name,'')||' '||COALESCE(p.middle_name,'')||' '||COALESCE(p.last_name,''),'  ',' '),'  ',' ')) AS name FROM investigation_item_persons iip JOIN persons p ON p.id=iip.person_id WHERE iip.investigation_item_id=? ORDER BY iip.position,iip.id");
         $itemPersons->execute([(int)$itemRow['id']]);$itemPersonRows=$itemPersons->fetchAll();
+        }
         $itemRow['linked_person_ids']=implode(',',array_column($itemPersonRows,'id'));
         $itemRow['linked_person_names']=implode('|',array_column($itemPersonRows,'name'));
         if(!empty($itemRow['linked_event_id'])){
@@ -9914,7 +10087,7 @@ function battue_detail(PDO $pdo,int $id): never
         $row['status_counts']=[];
         $communes[$insee]=$row;
     }
-    uasort($communes,static fn($a,$b)=>((int)$a['level']<=>(int)$b['level']) ?: strcasecmp((string)$a['name'],(string)$b['name']));
+    uasort($communes,static fn($a,$b)=>((int)$a['level']<=>(int)$b['level']) ?: fold_cmp((string)$a['name'],(string)$b['name']));
 
     $aliases=$pdo->prepare('SELECT * FROM battue_commune_aliases WHERE battue_id=? ORDER BY name COLLATE NOCASE,id');
     $aliases->execute([$id]);
@@ -11187,6 +11360,7 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'save_old_trade' => trade_save($pdo,$data),
             'save_periodical' => save_periodical($pdo,$data),
             'save_diagram' => save_diagram($pdo,$data),
+            'cartes_sep_write' => csep_write($pdo,$data), // 🗂 Cartes séparées : enregistrer les lignes changées, classeurs, répartition, modèles (lib/cartes_separees.php)
             'save_vector_doc' => save_vector_doc($pdo,$data),
             'save_workbook' => save_workbook($pdo,$data), // 🧾 Tableur
             'rename_workbook' => rename_workbook($pdo,$data),
@@ -11222,6 +11396,8 @@ function handle_write(PDO $pdo, string $action, array $data): never
             'delete_cadastre_parcel' => delete_cadastre_parcel($pdo,$data),
             'restore_cadastre_parcel' => restore_cadastre_parcel($pdo,$data),
             'cadastre_link' => cadastre_link($pdo,$data),
+            'cadastre_attach' => cadastre_attach($pdo,$data), // 👤 une parcelle et une personne en un geste, et son « ↶ Annuler »
+            'cadastre_detach' => cadastre_detach($pdo,$data),
             'save_succession' => save_succession($pdo,$data), // 🏠 Héritages et successions (lib/successions.php)
             'delete_succession' => delete_succession($pdo,$data),
             'restore_succession' => restore_succession($pdo,$data),
@@ -11535,6 +11711,12 @@ function readable_error_message(Throwable $e): string
     }
     if(stripos($raw,'NOT NULL constraint')!==false)return 'Un champ obligatoire est vide. Vérifie le formulaire et réessaie.';
     if(stripos($raw,'database is locked')!==false||stripos($raw,'busy')!==false)return 'La base est occupée par une autre opération. Réessaie dans un instant.';
+    // disque plein (SQLite dit alors 13, ou 10 quand il ne peut même plus poser ses fichiers de travail), débranché, protégé ; fichier abîmé
+    $code=(int)($e->errorInfo[1]??0);
+    if($code===13||($code===10&&($free=@disk_free_space(dirname(DB_PATH)))!==false&&$free<5*1024*1024))return 'Le disque de l’ordinateur est plein : rien n’a été enregistré. Libère de la place, puis réessaie : ta généalogie n’est pas abîmée.';
+    if($code===10||$code===14)return 'Le disque où est ta généalogie ne répond plus (clé ou disque débranché ?). Rien n’a été enregistré : rebranche-le, puis recharge la page.';
+    if($code===8)return 'Le fichier de ta généalogie est protégé en écriture (droits du dossier, disque en lecture seule). Rien n’a été enregistré.';
+    if($code===11||$code===26)return 'Le fichier de ta généalogie est abîmé. Rien n’a été enregistré. Réglages → Sauvegarde automatique : « ↺ Revenir à cette copie » remet une copie saine, et le fichier abîmé est mis de côté.';
     if(str_starts_with($raw,'SQLSTATE'))return 'L’enregistrement a échoué (erreur de la base). Réessaie ; si ça recommence, fais une sauvegarde et signale-le.';
     return $raw;
 }
@@ -12040,6 +12222,12 @@ function add_relation(PDO $pdo,array $data): array
             foreach($spouses($childId) as $sp)if($sp===$parentId||person_is_ancestor_of($pdo,$sp,$parentId))throw new RuntimeException(relation_line_couple_message($pdo,$childId,$sp));
         }
     }
+    require_once APP_ROOT.'/lib/liens_avant.php';
+    if(!empty($data['undo'])){ // ↶ « Lien retiré » : la même famille, adopté ou naturel, comme avant ; retouché depuis : le lien est ajouté normalement
+        $links=la_last($pdo,'remove-relation',$personId,static fn(array $b):bool=>(int)($b['related_id']??0)===$relatedId&&($b['relation_type']??'')===$type);
+        if($links&&la_put_back($pdo,$links['before'],$links['after'])){log_change($pdo,'person',$personId,'add-relation',relation_log_text('Ajout',$pdo,$personId,$relatedId,$type),['_links'=>['before'=>$links['after'],'after'=>$links['before']]],['person_id'=>$personId,'related_id'=>$relatedId,'relation_type'=>$type]);return ['person_id'=>$personId,'related_id'=>$relatedId,'relation_type'=>$type,'created_id'=>0];}
+    }
+    $linksBefore=la_links($pdo,[$personId,$relatedId]);
     if($type==='parent')add_parent_child($pdo,$relatedId,$personId);
     elseif($type==='child'){$pdo->prepare("UPDATE persons SET children_status='unknown' WHERE id=?")->execute([$personId]);add_parent_child($pdo,$personId,$relatedId);}
     else{
@@ -12047,7 +12235,7 @@ function add_relation(PDO $pdo,array $data): array
         $exists=$pdo->prepare('SELECT id FROM families WHERE (partner1_id=? AND partner2_id=?) OR (partner1_id=? AND partner2_id=?) LIMIT 1');$exists->execute([$personId,$relatedId,$relatedId,$personId]);
         if(!$exists->fetchColumn())$pdo->prepare('INSERT INTO families(partner1_id,partner2_id) VALUES(?,?)')->execute([$personId,$relatedId]);
     }
-    log_change($pdo,'person',$personId,'add-relation',relation_log_text('Ajout',$pdo,$personId,$relatedId,$type),null,['person_id'=>$personId,'related_id'=>$relatedId,'relation_type'=>$type]);return ['person_id'=>$personId,'related_id'=>$relatedId,'relation_type'=>$type,'created_id'=>$createdId]; // le lien gardé dans le journal : ⌘Z peut le retirer
+    log_change($pdo,'person',$personId,'add-relation',relation_log_text('Ajout',$pdo,$personId,$relatedId,$type),['_links'=>['before'=>$linksBefore,'after'=>la_links($pdo,[$personId,$relatedId],array_keys($linksBefore['families']))]],['person_id'=>$personId,'related_id'=>$relatedId,'relation_type'=>$type]);return ['person_id'=>$personId,'related_id'=>$relatedId,'relation_type'=>$type,'created_id'=>$createdId]; // le lien gardé dans le journal : ⌘Z peut le retirer
 }
 
 function set_relation_status(PDO $pdo,array $data): array
@@ -12676,12 +12864,18 @@ function merge_people(PDO $pdo,array $data): array
         throw new RuntimeException(i18n_t('Fusion impossible : {a} est un ancêtre de {b}. Un ancêtre et son descendant ne sont pas la même personne.',['a'=>$anc,'b'=>$desc]));
     }
     $pdo->prepare("INSERT INTO name_variants(person_id,type,first_name,middle_name,last_name,source_note,position) VALUES(?,'merged',?,?,?,'Nom conservé avant la fusion des deux fiches',(SELECT COALESCE(max(position),0)+1 FROM name_variants WHERE person_id=?))")->execute([$target,$b['first_name']??'',$b['middle_name']??'',$b['last_name']??'',$target]);
+    // rien ne se perd : tous les liens d'abord, doublons compris (courriers, santé, trésors, biographie…) ; les catalogues d'art et les dossiers de succession ont leur propre reprise plus bas
+    require_once APP_ROOT.'/lib/fusion_fiches.php';
+    $texts=ff_move_refs($pdo,'person',$target,$source,['items','item_people','succ_cases','succ_case_persons'])['texts'];
     merge_person_references($pdo,$target,$source);
     if(function_exists('succ_after_merge'))succ_after_merge($pdo,$target,$source); // ⚖️ les dossiers de succession des deux fiches (rattachements, journal des deux)
     if(function_exists('periodical_links_person'))periodical_links_person($pdo,$source,$target);
     if(function_exists('diagram_links_person'))diagram_links_person($pdo,$source,$target);
     if(function_exists('dna_links_person'))dna_links_person($pdo,$source,$target);
     if(function_exists('art_merge_person'))art_merge_person($pdo,$source,$target); // 🎨 crédits, propriétaires… des catalogues d'artistes
+    // ce qui manque à la fiche gardée ; deux textes différents au même endroit : celui de la fiche qui part devient une note
+    $row=$pdo->query('SELECT * FROM persons WHERE id='.$source)->fetch();
+    ff_keep_texts($pdo,$target,$nb,[...$texts,...ff_fill_card($pdo,$target,$source)]);
     // Cases « bloc à afficher » cochées sur l'une ou l'autre fiche
     $flags=array_values(array_filter(array_column($pdo->query('PRAGMA table_info(persons)')->fetchAll(),'name'),static fn($c)=>preg_match('/^show_[a-z_]+_block$/',(string)$c)));
     foreach($flags as $flag)$pdo->prepare("UPDATE persons SET {$flag}=1 WHERE id=? AND (SELECT {$flag} FROM persons WHERE id=?)=1")->execute([$target,$source]);
@@ -12690,7 +12884,7 @@ function merge_people(PDO $pdo,array $data): array
     $pdo->prepare('DELETE FROM persons WHERE id=?')->execute([$source]);
     $pdo->prepare('DELETE FROM person_search WHERE person_id=CAST(? AS INTEGER)')->execute([$source]);
     rebuild_search($pdo,$target);
-    log_change($pdo,'person',$target,'merge','Fusion de la fiche « '.$nb.' » dans « '.$na.' »',['target'=>$a,'source'=>$b],summary_person($pdo,$target));
+    log_change($pdo,'person',$target,'merge','Fusion de la fiche « '.$nb.' » dans « '.$na.' »',['target'=>$a,'source'=>$b,'source_row'=>$row],summary_person($pdo,$target));
     return ['target_id'=>$target,'source_id'=>$source];
 }
 
@@ -12742,6 +12936,7 @@ function merge_duplicate_couples(PDO $pdo,int $personId): void
         $pdo->prepare('DELETE FROM family_children WHERE family_id=?')->execute([$from]);
         $pdo->prepare('UPDATE events SET family_id=? WHERE family_id=?')->execute([$into,$from]);
         foreach(['notes','media_links','source_links','label_links'] as $table)$pdo->prepare("UPDATE OR IGNORE {$table} SET entity_id=? WHERE entity_type='family' AND entity_id=?")->execute([$into,$from]);
+        require_once APP_ROOT.'/lib/fusion_fiches.php';ff_move_refs($pdo,'family',$into,$from); // tout le reste (diagrammes, pistes, lignes GEDCOM gardées…)
         $pdo->prepare('DELETE FROM families WHERE id=?')->execute([$from]);
     }
     $pdo->exec('DELETE FROM family_children WHERE rowid NOT IN (SELECT min(rowid) FROM family_children GROUP BY family_id,child_id)');
@@ -12823,6 +13018,7 @@ function delete_investigation(PDO $pdo,array $data): array
         'items'=>$items->fetchAll(),
         'media'=>$mediaRows,
         'media_items'=>$mediaItemRows,
+        'dependents'=>record_dependent_rows($pdo,'investigations',$id,['investigation_persons','investigation_battues','investigation_media_folders','investigation_items','investigation_media','investigation_media_items']), // liens et dépouillements des pistes, réglages, visites
     ];
     $itemIds=array_map(static fn($row)=>(int)$row['id'],$snapshot['items']);
     if($mediaIds){
@@ -12873,7 +13069,7 @@ function add_investigation_item(PDO $pdo,array $data): array
     if(!in_array($kind,['lead','link','source','document','note','event'],true))$kind='lead';if(!in_array($status,['promising','explored','to_explore_priority','to_explore','closed'],true))$status='explored';
     $url=safe_text($data['url']??'');if($url!==''&&!filter_var($url,FILTER_VALIDATE_URL))throw new RuntimeException('Adresse Internet invalide');
     $reminderMode=safe_text($data['reminder_mode']??'none');if(!in_array($reminderMode,['none','on','before','after'],true))$reminderMode='none';
-    $reminderDue=safe_text($data['reminder_due_at']??'');if($reminderMode==='none')$reminderDue='';
+    $reminderDue=$reminderMode==='none'?'':reminder_due_date($data['reminder_due_at']??'');
     $archiveDigestIds=archive_digest_ids_from_data($data['archive_digest_ids']??($data['archive_digest_id']??''));validate_archive_digest_ids($pdo,$archiveDigestIds);$archiveDigestId=$archiveDigestIds[0]??null;
     $pdo->prepare('INSERT INTO investigation_items(investigation_id,kind,title,url,notes,status,reminder_due_at,reminder_mode,archive_digest_id) VALUES(?,?,?,?,?,?,?,?,?)')->execute([$investigationId,$kind,$title,$url,safe_text($data['notes']??''),$status,$reminderDue,$reminderMode,$archiveDigestId]);$id=(int)$pdo->lastInsertId();replace_item_archive_digests($pdo,'investigation_item_archive_digests','investigation_item_id',$id,$archiveDigestIds);if(array_key_exists('linked_person_ids',$data))replace_investigation_item_persons($pdo,$id,$data['linked_person_ids']);$pdo->prepare('UPDATE investigations SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$investigationId]);return ['id'=>$id];
 }
@@ -12881,7 +13077,9 @@ function add_investigation_item(PDO $pdo,array $data): array
 /** Personnes liées à une piste (champ « 6,21 » du menu de choix) : table investigation_item_persons, dans l'ordre choisi. */
 function ensure_investigation_item_persons(PDO $pdo): void
 {
-    static $done=false;if($done)return;$done=true;
+    static $done=false;if($done)return;
+    if(db_read_request_shadow($pdo,['investigation_item_persons'],__FUNCTION__))return; // 🔒 une lecture (GET) ne crée rien : table temporaire vide
+    $done=true;
     $pdo->exec('CREATE TABLE IF NOT EXISTS investigation_item_persons (id INTEGER PRIMARY KEY AUTOINCREMENT, investigation_item_id INTEGER NOT NULL, person_id INTEGER NOT NULL, position INTEGER NOT NULL DEFAULT 0,
         FOREIGN KEY(investigation_item_id) REFERENCES investigation_items(id) ON DELETE CASCADE, FOREIGN KEY(person_id) REFERENCES persons(id) ON DELETE CASCADE, UNIQUE(investigation_item_id, person_id))');
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_inv_item_persons_person ON investigation_item_persons(person_id)');
@@ -12906,7 +13104,7 @@ function save_investigation_item(PDO $pdo,array $data): array
     if(!in_array($status,['promising','explored','to_explore_priority','to_explore','closed'],true))$status='explored';
     $url=safe_text($data['url']??'');if($url!==''&&!filter_var($url,FILTER_VALIDATE_URL))throw new RuntimeException('Adresse Internet invalide');
     $reminderMode=safe_text($data['reminder_mode']??'none');if(!in_array($reminderMode,['none','on','before','after'],true))$reminderMode='none';
-    $reminderDue=safe_text($data['reminder_due_at']??'');if($reminderMode==='none')$reminderDue='';
+    $reminderDue=$reminderMode==='none'?'':reminder_due_date($data['reminder_due_at']??'');
     $archiveDigestIds=archive_digest_ids_from_data($data['archive_digest_ids']??($data['archive_digest_id']??''));validate_archive_digest_ids($pdo,$archiveDigestIds);$archiveDigestId=$archiveDigestIds[0]??null;
     $pdo->prepare('UPDATE investigation_items SET kind=?,title=?,url=?,notes=?,status=?,reminder_due_at=?,reminder_mode=?,archive_digest_id=? WHERE id=?')->execute([$kind,$title,$url,safe_text($data['notes']??''),$status,$reminderDue,$reminderMode,$archiveDigestId,$id]);
     replace_item_archive_digests($pdo,'investigation_item_archive_digests','investigation_item_id',$id,$archiveDigestIds);
@@ -12943,7 +13141,7 @@ function update_investigation_item_reminder(PDO $pdo,array $data): array
     if(!$old)throw new RuntimeException('Piste introuvable.');
     $mode=safe_text($data['reminder_mode']??'on');
     if(!in_array($mode,['on','before','after'],true))$mode='on';
-    $due=safe_text($data['reminder_due_at']??'');
+    $due=reminder_due_date($data['reminder_due_at']??'');
     if($due==='')throw new RuntimeException('Date du rappel obligatoire.');
     $pdo->prepare('UPDATE investigation_items SET reminder_mode=?,reminder_due_at=? WHERE id=?')->execute([$mode,$due,$id]);
     if(!empty($old['investigation_id']))$pdo->prepare('UPDATE investigations SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([(int)$old['investigation_id']]);
@@ -12994,13 +13192,23 @@ function standalone_reminder_categories(): array
     ];
 }
 
+/** 🔔 La date d'un rappel. Un champ date accepte une année à 5 ou 6 chiffres (« 20266 »), ou « 26 » lu comme l'an 26 : le rappel ne sonnerait jamais, ou tout de suite. */
+function reminder_due_date(mixed $value): string
+{
+    $due = safe_text($value ?? '');
+    if ($due !== '' && (!preg_match('/^(\d{4})-(\d{2})-(\d{2})(?:[T ].*)?$/', $due, $m) || (int) $m[1] < 1900 || !checkdate((int) $m[2], (int) $m[3], (int) $m[1]))) {
+        throw new RuntimeException('La date du rappel n’est pas bonne : vérifie le jour et l’année (4 chiffres).');
+    }
+    return $due;
+}
+
 function save_standalone_reminder(PDO $pdo,array $data): array
 {
     $id = safe_int($data['id'] ?? 0);
     $title = safe_text($data['title'] ?? '');
     $notes = safe_text($data['notes'] ?? '');
     $mode = safe_text($data['reminder_mode'] ?? 'on');
-    $due = safe_text($data['reminder_due_at'] ?? '');
+    $due = reminder_due_date($data['reminder_due_at'] ?? '');
     $category = safe_text($data['reminder_category'] ?? '');
     if ($title === '') throw new RuntimeException('Titre du rappel obligatoire.');
     if (!in_array($mode, ['on', 'before', 'after'], true)) $mode = 'on';
@@ -13334,6 +13542,7 @@ function delete_living_contact(PDO $pdo,array $data): array
     $id=safe_int($data['id']??0);if(!$id)throw new RuntimeException('Contact manquant.');
     $stmt=$pdo->prepare('SELECT * FROM living_contacts WHERE id=?');$stmt->execute([$id]);$before=$stmt->fetch();
     if(!$before)throw new RuntimeException('Contact introuvable.');
+    $before['_dependents']=record_dependent_rows($pdo,'living_contacts',$id,[]); // les questionnaires qui lui sont destinés
     $pdo->prepare('DELETE FROM living_contacts WHERE id=?')->execute([$id]);
     log_change($pdo,'living_contact',$id,'delete','Contact supprimé : '.trim(($before['first_name']??'').' '.($before['last_name']??'')),$before,null);
     return ['id'=>$id];
@@ -13372,6 +13581,7 @@ function delete_investigation_item(PDO $pdo,array $data): array
         '_restore_kind'=>'investigation_item_delete',
         'item'=>$item,
         'media_items'=>$mediaItems->fetchAll(),
+        'dependents'=>record_dependent_rows($pdo,'investigation_items',$id,['investigation_media_items']),
     ];
     $pdo->prepare('DELETE FROM investigation_items WHERE id=?')->execute([$id]);
     if(!empty($item['investigation_id']))$pdo->prepare('UPDATE investigations SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([(int)$item['investigation_id']]);
@@ -13468,6 +13678,7 @@ function delete_battue(PDO $pdo,array $data): array
         'items'=>$itemRows,
         'statuses'=>$statuses->fetchAll(),
         'media_links'=>$mediaRows,
+        'dependents'=>record_dependent_rows($pdo,'battues',$id,['battue_persons','battue_commune_aliases','battue_search_items','battue_commune_statuses']), // années cochées, registres perdus, homonymes, dépouillements, visites…
     ];
     $pdo->prepare('DELETE FROM battue_persons WHERE battue_id=?')->execute([$id]);
     $pdo->prepare('DELETE FROM investigation_battues WHERE battue_id=?')->execute([$id]);
@@ -13568,6 +13779,7 @@ function delete_battue_search_item(PDO $pdo,array $data): array
         '_restore_kind'=>'battue_item_delete',
         'item'=>$item,
         'media_links'=>$mediaLinks->fetchAll(),
+        'dependents'=>record_dependent_rows($pdo,'battue_search_items',$id,[]),
     ];
     $pdo->prepare("DELETE FROM media_links WHERE entity_type='battue_item' AND entity_id=?")->execute([$id]);
     $pdo->prepare('DELETE FROM battue_search_items WHERE id=?')->execute([$id]);
@@ -13806,6 +14018,7 @@ function remove_relation(PDO $pdo,array $data): array
     $personId=safe_int($data['person_id']??0);$relatedId=safe_int($data['related_id']??0);$type=safe_text($data['relation_type']??'');
     if(!$personId||!$relatedId||!in_array($type,['parent','child','spouse'],true))throw new RuntimeException('Relation incomplète');
     assert_person_unlocked($pdo,$personId);assert_person_unlocked($pdo,$relatedId);
+    require_once APP_ROOT.'/lib/liens_avant.php';$linksBefore=la_links($pdo,[$personId,$relatedId]); // ↶ remet le lien tel quel (famille, adopté ou naturel)
     if($type==='parent')detach_parent_child($pdo,$relatedId,$personId);
     elseif($type==='child')detach_parent_child($pdo,$personId,$relatedId);
     else{
@@ -13835,7 +14048,8 @@ function remove_relation(PDO $pdo,array $data): array
         }
         foreach($families as $family)$pdo->prepare('DELETE FROM families WHERE id=?')->execute([$family['id']]);
     }
-    log_change($pdo,'person',$personId,'remove-relation',relation_log_text('Retrait',$pdo,$personId,$relatedId,$type));return ['person_id'=>$personId,'related_id'=>$relatedId,'relation_type'=>$type];
+    log_change($pdo,'person',$personId,'remove-relation',relation_log_text('Retrait',$pdo,$personId,$relatedId,$type),['_links'=>['before'=>$linksBefore,'after'=>la_links($pdo,[$personId,$relatedId],array_keys($linksBefore['families']))],'related_id'=>$relatedId,'relation_type'=>$type]);
+    return ['person_id'=>$personId,'related_id'=>$relatedId,'relation_type'=>$type];
 }
 
 /** « 1 enfant », « 2 enfants » (0 et 1 au singulier). */
@@ -13875,13 +14089,52 @@ function assert_text_sizes(string $action, array $data): void
         'picker_place_adopt' => ['keys' => ['name' => 200, 'country' => 100], 'what' => 'du lieu'],
         'save_source', 'add_web_source' => ['keys' => ['title' => 500, 'author' => 500, 'agency' => 500, 'website' => 500, 'publication' => 500, 'accessed_at' => 200, 'url' => 2000, 'text' => 200000, 'note' => 20000, 'quality_note' => 20000], 'what' => 'de la source'],
         'save_media' => ['keys' => ['title' => 500, 'description' => 20000, 'date_text' => 500, 'document_reference' => 500, 'document_title' => 500, 'document_url' => 2000, 'document_pages' => 200, 'transcription' => 200000], 'what' => 'du média'],
+        // ✂️ les longs textes : la place prévue par chaque enregistrement (avant : la fin d'un texte trop long était perdue, sans un mot)
+        'save_biography' => ['keys' => ['text' => 60000], 'what' => 'de la biographie'],
+        'set_death_cause' => ['keys' => ['cause' => 300], 'what' => 'du décès'],
+        'save_pet' => ['in' => 'data', 'keys' => array_filter(PET_TEXT_FIELDS, static fn($n) => $n >= 40), 'what' => 'de l’animal'],
+        'save_voyage' => ['keys' => ['reason' => 2000, 'companions' => 4000, 'stopovers' => 2000, 'passenger_list_text' => 20000, 'naturalization_text' => 20000, 'papers_text' => 40000, 'notes' => 20000], 'rows' => ['companion_people' => ['naturalization_text' => 8000]], 'what' => 'du départ'],
+        'save_placement' => ['keys' => ['notes' => 40000], 'what' => 'du placement'],
+        'save_coat_of_arms' => ['keys' => ['blazon' => 4000, 'origin_text' => 4000, 'notes' => 20000], 'what' => 'du blason'],
+        'save_field_trip' => ['keys' => ['notes' => 20000], 'what' => 'du circuit'],
+        'save_field_trip_stop' => ['keys' => ['to_photograph' => 4000, 'notes' => 4000], 'what' => 'de l’étape'],
+        'save_family_paper' => ['keys' => ['description' => 20000], 'what' => 'du papier de famille'],
+        'save_old_map' => ['keys' => ['notes' => 8000], 'what' => 'de la carte ancienne'],
+        'save_probate_inventory' => ['keys' => ['notes' => 40000], 'what' => 'de l’inventaire'],
+        'save_parish' => ['keys' => ['note' => 4000], 'what' => 'de la paroisse'],
+        'save_cited_name' => ['keys' => ['note' => 4000], 'what' => 'du nom cité'],
+        'save_person_language' => ['keys' => ['note' => 2000], 'what' => 'de la langue'],
+        'save_help_request' => ['keys' => ['question' => 4000, 'message' => 40000, 'answer' => 20000], 'what' => 'de la demande d’aide'],
+        'save_village_memo' => ['keys' => ['memo' => 50000], 'what' => 'du village'],
+        'save_village_profile' => ['keys' => ['notes' => 40000], 'what' => 'du village'],
+        'save_genealogy_fair' => ['keys' => ['access_text' => 8000, 'prepare_text' => 8000, 'stands_text' => 8000, 'links' => 8000, 'notes' => 8000], 'what' => 'du salon'],
+        'save_resistance' => ['in' => 'profile', 'keys' => ['notes' => 40000], 'rows' => ['steps' => ['note' => 4000]], 'what' => 'de la fiche résistance'],
+        'save_closed_branch' => ['keys' => ['note' => 4000], 'what' => 'de la branche'],
+        'hypothesis_option_save' => ['keys' => ['label' => 200, 'value_text' => 120], 'what' => 'de l’hypothèse'],
+        'hypothesis_proof_save' => ['keys' => ['note' => 2000], 'what' => 'de la preuve'],
+        'enquetes_plus' => ['keys' => ['conclusion' => 20000, 'proof' => 40000, 'value' => 60000], 'what' => 'de l’enquête'],
+        'save_my_list' => ['keys' => ['name' => 80, 'description' => 2000], 'what' => 'de la liste'],
+        'save_archive_visit_item' => ['keys' => ['result_note' => 4000], 'what' => 'de la visite'],
+        'save_archive_digest_page' => ['keys' => ['note' => 4000], 'what' => 'de la page'],
+        'save_atelier_project' => ['keys' => ['description' => 20000], 'what' => 'du projet'],
+        'save_atelier_folder' => ['keys' => ['notes' => 40000], 'what' => 'du dossier'],
+        'save_press_ad' => ['keys' => ['body' => 20000], 'what' => 'de l’annonce'],
+        'save_press_ad_rules' => ['keys' => ['source_text' => 20000, 'notes' => 4000], 'what' => 'des règles'],
+        'save_dna_group' => ['keys' => ['notes' => 4000], 'what' => 'du groupe'],
+        'save_recueil' => ['keys' => ['description' => 20000], 'what' => 'du recueil'],
+        'save_recueil_toc' => ['keys' => ['note' => 20000], 'what' => 'du sommaire'],
+        'save_recueil_version' => ['keys' => ['notes' => 5000], 'what' => 'de la version'],
+        'save_recueil_link', 'recueil_link_media' => ['keys' => ['note' => $action === 'save_recueil_link' ? 2000 : 4000], 'what' => 'du lien'],
+        'update_recueil_image' => ['keys' => ['note' => 2000], 'what' => 'de l’image'],
         default => null,
     };
     if (!$limits) return;
-    $names = ['title' => 'Le titre', 'body' => 'Le texte', 'description' => 'La description', 'notes' => 'La note', 'note' => 'La note', 'date_text' => 'La date', 'name' => 'Le nom', 'label' => 'Le nom', 'place_name' => 'Le lieu', 'country' => 'Le pays', 'author' => 'L’auteur', 'url' => 'L’adresse', 'text' => 'Le texte', 'transcription' => 'La transcription', 'document_reference' => 'La cote', 'document_title' => 'Le titre du document'];
-    foreach ($data as $key => $value) {
+    $rows = []; foreach ($limits['rows'] ?? [] as $list => $keys) foreach (is_array($data[$list] ?? null) ? $data[$list] : [] as $row) if (is_array($row)) $rows[] = [$row, $keys]; // les lignes d'une liste (étapes, compagnons de voyage)
+    if (isset($limits['in'])) $data = is_array($data[$limits['in']] ?? null) ? $data[$limits['in']] : $data; // 🐾 la fiche est rangée dans une case de la demande
+    $names = ['title' => 'Le titre', 'body' => 'Le texte', 'description' => 'La description', 'notes' => 'La note', 'note' => 'La note', 'date_text' => 'La date', 'name' => 'Le nom', 'label' => 'Le nom', 'place_name' => 'Le lieu', 'country' => 'Le pays', 'author' => 'L’auteur', 'url' => 'L’adresse', 'text' => 'Le texte', 'transcription' => 'La transcription', 'document_reference' => 'La cote', 'document_title' => 'Le titre du document', 'cause' => 'La cause', 'memo' => 'Le bloc-notes', 'message' => 'Le message', 'question' => 'La question', 'answer' => 'La réponse', 'blazon' => 'La description', 'conclusion' => 'La conclusion', 'proof' => 'L’argument de preuve', 'story' => 'L’histoire', 'memories' => 'Les souvenirs'];
+    foreach ([[$data, $limits['keys'] ?? null], ...$rows] as [$data, $keys]) foreach ($data as $key => $value) {
         if (!is_string($key) || !is_string($value) || $key === 'csrf') continue;
-        if (isset($limits['keys'])) { if (!isset($limits['keys'][$key])) continue; $max = $limits['keys'][$key]; }
+        if ($keys !== null) { if (!isset($keys[$key])) continue; $max = $keys[$key]; }
         else $max = in_array($key, $limits['shortKeys'], true) ? $limits['short'] : $limits['long'];
         $len = mb_strlen($value);
         if ($len > $max) throw new RuntimeException(($names[$key] ?? 'Un des textes') . ' ' . $limits['what'] . ' contient trop de texte (' . $fmt($len) . ' caractères) : ' . $fmt($max) . ' au plus. ' . ($max >= 20000 ? 'Coupe-le, ou range le document complet en média.' : 'Raccourcis-le.'));
@@ -14032,7 +14285,7 @@ function person_delete_snapshot(PDO $pdo,int $personId): array
             if(!$rows)continue;
             if($fk['on_delete']==='CASCADE'){
                 $fresh=[];
-                foreach($rows as $row){$key=$fk['table'].':'.json_encode($row);if(isset($seen[$key]))continue;$seen[$key]=true;$snapshot['rows'][$fk['table']][]=$row;if(isset($row['id']))$fresh[]=(int)$row['id'];}
+                foreach($rows as $row){$key=$fk['table'].':'.serialize($row);if(isset($seen[$key]))continue;$seen[$key]=true;$snapshot['rows'][$fk['table']][]=$row;if(isset($row['id']))$fresh[]=(int)$row['id'];}
                 if($fresh)$queue[]=[$fk['table'],$fresh];
             }elseif($fk['on_delete']==='SET NULL'&&isset($rows[0]['id'])){
                 foreach($rows as $row)$snapshot['nulls'][]=['table'=>$fk['table'],'column'=>$fk['column'],'id'=>(int)$row['id'],'value'=>$row[$fk['column']]];
@@ -14040,7 +14293,7 @@ function person_delete_snapshot(PDO $pdo,int $personId): array
         }
     }
     // Références vidées par delete_person lui-même (sans clé étrangère déclarée)
-    foreach([['census_members','person_id'],['archive_digest_people','person_id'],['families','partner1_id'],['families','partner2_id'],['hypotheses','related_person_id'],['branches','root_person_id']] as [$table,$column]){
+    foreach([['census_members','person_id'],['archive_digest_people','person_id'],['families','partner1_id'],['families','partner2_id'],['hypotheses','related_person_id'],['branches','root_person_id'],['dna_kits','person_id'],['dna_matches','person_id'],['pets','person_id']] as [$table,$column]){
         if(!in_array($table,$tables,true))continue;
         $stmt=$pdo->prepare("SELECT id FROM {$table} WHERE {$column}=?");$stmt->execute([$personId]);
         foreach($stmt->fetchAll(PDO::FETCH_COLUMN) as $rowId)$snapshot['nulls'][]=['table'=>$table,'column'=>$column,'id'=>(int)$rowId,'value'=>$personId];
@@ -14061,6 +14314,12 @@ function person_delete_snapshot(PDO $pdo,int $personId): array
         $stmt=$pdo->prepare("SELECT * FROM event_witnesses WHERE person_id=?{$marks}");$stmt->execute([$personId,...$eventIds]);
         foreach($stmt->fetchAll(PDO::FETCH_ASSOC) as $row)$snapshot['links']['event_witnesses'][]=$row;
     }
+    // Diagrammes et presse (diagram_links_person, periodical_links_person) : leurs liens reviennent avec la fiche
+    foreach(['diagram_links','periodical_links'] as $table){
+        if(!in_array($table,$tables,true))continue;
+        $stmt=$pdo->prepare("SELECT * FROM {$table} WHERE entity_type='person' AND entity_id=?");$stmt->execute([$personId]);
+        foreach($stmt->fetchAll(PDO::FETCH_ASSOC) as $row)$snapshot['links'][$table][]=$row;
+    }
     return $snapshot;
 }
 
@@ -14073,7 +14332,7 @@ function restore_deleted_person(PDO $pdo,array $change,array $before): array
     if(!$personId||record_exists($pdo,'persons',$personId))throw new RuntimeException('Cette fiche existe déjà.');
     $skipped=0;
     $insert=static function(string $table,array $row) use ($pdo,&$skipped): void {
-        try{insert_snapshot_row($pdo,$table,$row,true);}catch(Throwable){$skipped++;} // ex. : la famille liée a été supprimée depuis
+        try{if(!insert_snapshot_row($pdo,$table,$row,true))$skipped++;}catch(Throwable){$skipped++;} // ex. : la famille liée a été supprimée depuis
     };
     // (déjà dans la transaction de l'action d'écriture : tout ou rien)
     {
@@ -14227,9 +14486,13 @@ function event_republican_text(string $date): string
 function event_year_from_text(string $text): ?int
 {
     $t = ' ' . $text . ' ';
+    if (preg_match('/\bav(?:ant|\.)?\s*J[.\s-]*C|\d\s*(?:b\.?\s?c\.?(?:\s?e\.?)?|a\.\s?c\.?|v\.?\s?chr\.?|p\.\s?n\.\s?e\.?)(?![a-z])/iu', $t)) return null; // avant J.-C. (B.C., a. C., v. Chr., p.n.e.) : pas l'an 52 après
     if (preg_match('/(?<!\d)\d{1,2}[\/.\-]\d{1,2}[\/.\-](\d{1,4})(?!\d)/u', $t, $m)) { $y = (int) $m[1]; return $y >= 1 && $y <= 2099 ? $y : null; }
     if (preg_match('/(?<!\d)(\d{4})[\/.\-]\d{1,2}[\/.\-]\d{1,2}(?!\d)/u', $t, $m)) { $y = (int) $m[1]; return $y >= 1 && $y <= 2099 ? $y : null; }
     if (preg_match('/(?<!\d)(1[0-9]{3}|20[0-9]{2})(?!\d)/', $t, $m)) return (int) $m[1];
+    // il manque des chiffres : « 187? », « 186x » → les années 1870, 1860 ; « 18xx », « 18.. », « 17-- », « 19e siècle » : pas l'an 18, pas d'année de tri (comme « XIXe siècle »)
+    if (preg_match('/(?<!\d)(1\d\d|20\d)\s?(?:[x?_*]|\.(?!\d)|-(?!\s?\d))(?!\d)/iu', $t, $m)) return (int) $m[1] * 10;
+    if (preg_match('/(?<!\d)(?:1\d|20)(?:[x?_*.…•·]|-(?!\d))|(?<!\d)\d{1,2}\s*(?:e|è|[èe]me|th)\s+(?:si[èe]cle|century)/iu', $t)) return null;
     // les jours devant un mois (« 7 mai », « 1er juin ») ne sont pas des années
     $months = 'janv|f[ée]vr|mars|avr|mai|juin|juil|ao[uû]t|sept|oct|nov|d[ée]c|jan|feb|mar|apr|may|jun|jul|aug|sep|dec';
     $t = preg_replace('/(?<!\d)\d{1,2}\s*(?:er|e)?\s+(?=(?:' . $months . '))/iu', ' ', $t) ?? $t;
@@ -14399,6 +14662,8 @@ function save_event(PDO $pdo,array $data): array
     $stmt=$pdo->prepare('SELECT * FROM events WHERE id=?');$stmt->execute([$id]);$before=$stmt->fetch();
     if(!$before)throw new RuntimeException('Événement introuvable');
     assert_event_unlocked($pdo,$id);
+    $mine=$data;$data=keep_other_window($before,$data);$typeId=safe_int($data['event_type_id']??0);$date=safe_text($data['date_text']??'');
+    if(($data['date_text']??'')!==($mine['date_text']??''))foreach(['date_converted','date_calendar','date_alternative'] as $k)$data[$k]=(string)$before[$k]; // la date de l'autre fenêtre : entière
     if(!record_exists($pdo,'event_types',$typeId))throw new RuntimeException('Type d’événement introuvable : choisis-en un dans la liste.');
     $dateConverted=safe_text($data['date_converted']??'');
     $year=null; // calculée plus bas, une fois le calendrier connu
@@ -14457,6 +14722,7 @@ function delete_event(PDO $pdo,array $data): array
         'label_links'=>$labelLinks->fetchAll(),
         'witnesses'=>$witnesses->fetchAll(), // témoins, parrains : remis à la restauration
         'participants'=>evp_rows_for_event($pdo,$id), // 👥 participants d'un événement partagé : remis aussi
+        'dependents'=>record_dependent_rows($pdo,'events',$id,['event_participants','event_witnesses']), // relecture en famille, preuves, hypothèses, noms cités
     ];
     $pdo->prepare('DELETE FROM event_witnesses WHERE event_id=?')->execute([$id]);
     $pdo->prepare("DELETE FROM media_links WHERE entity_type='event' AND entity_id=?")->execute([$id]);
@@ -14540,12 +14806,32 @@ function add_note(PDO $pdo,array $data): array
     $stmt=$pdo->prepare("INSERT INTO notes(entity_type,entity_id,title,body,created_at,updated_at) VALUES('person',?,?,?,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)");$stmt->execute([$personId,safe_text($data['title']??''),$body]);$id=(int)$pdo->lastInsertId();log_change($pdo,'note',$id,'create','Ajout d’une note à '.person_label_by_id($pdo,$personId));return ['id'=>$id];
 }
 
+/**
+ * Deux fenêtres ouvertes sur la même note, le même événement, la même source : la page envoie dans `_base` ce qu'elle avait lu.
+ *  - un champ changé ailleurs, pas ici : la valeur de l'autre fenêtre reste ;
+ *  - un champ changé des deux côtés : refus clair (409), rien n'est écrit ; `_force` = « Enregistrer quand même ».
+ * Sans `_base` (autres écrans, imports), rien ne change. $before : la valeur actuelle de chaque champ, au nom que la page lui donne.
+ */
+function keep_other_window(array $before,array $data): array
+{
+    $base=is_array($data['_base']??null)?$data['_base']:(json_decode((string)($data['_base']??''),true)?:[]);
+    $norm=static fn($v)=>trim(str_replace(["\r\n","\r"],"\n",is_scalar($v)?(string)$v:''));
+    foreach($base as $field=>$was){
+        if(!is_string($field)||!array_key_exists($field,$before)||!array_key_exists($field,$data))continue;
+        if($norm($before[$field])===$norm($was)||$norm($data[$field])===$norm($before[$field]))continue;
+        if($norm($data[$field])===$norm($was)){$data[$field]=$before[$field];continue;}
+        if(empty($data['_force']))throw new LcndaConflict('Ce que tu modifies a aussi été changé dans une autre fenêtre depuis que tu l’as ouvert. Rien n’est enregistré : tes changements restent ici. Copie-les, puis ferme et rouvre pour voir l’autre version.');
+    }
+    return $data;
+}
+
 function save_note(PDO $pdo,array $data): array
 {
     $id=safe_int($data['id']??0);$body=safe_text($data['body']??'');if(!$id||$body==='')throw new RuntimeException('Note ou contenu manquant');
     $stmt=$pdo->prepare('SELECT * FROM notes WHERE id=?');$stmt->execute([$id]);$before=$stmt->fetch();
     if(!$before)throw new RuntimeException('Note introuvable');
     if($before['entity_type']==='person')assert_person_unlocked($pdo,(int)$before['entity_id']);
+    $data=keep_other_window($before,$data);$body=safe_text($data['body']??'');
     $pdo->prepare('UPDATE notes SET title=?,body=?,updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([safe_text($data['title']??''),$body,$id]);
     $stmt->execute([$id]);$after=$stmt->fetch();log_change($pdo,'note',$id,'update','Modification d’une note'.($before['entity_type']==='person'?' de '.person_label_by_id($pdo,(int)$before['entity_id']):''),$before,$after);return $after;
 }
@@ -14613,6 +14899,8 @@ function save_source(PDO $pdo,array $data): array
     if(!$sourceBefore)throw new RuntimeException('Source introuvable');
     $linkBefore=null;
     if($linkId){$link=$pdo->prepare('SELECT * FROM source_links WHERE id=? AND source_record_id=?');$link->execute([$linkId,$sourceId]);$linkBefore=$link->fetch();if(!$linkBefore)throw new RuntimeException('Citation introuvable');}
+    $data=keep_other_window(['title'=>$sourceBefore['title'],'url'=>$sourceBefore['url'],'author'=>$sourceBefore['author'],'website'=>$sourceBefore['agency'],'accessed_at'=>$sourceBefore['publication'],'text'=>$sourceBefore['text'],'source_type'=>$sourceBefore['source_type']]+($linkBefore?['page'=>$linkBefore['page'],'note'=>$linkBefore['note']]:[]),$data);
+    $title=safe_text($data['title']??'');$url=safe_text($data['url']??'');$type=source_type($data['source_type']??'internet');
     if($citationOnly){
         [$entityType,$entityId]=source_target($data,$personId);
         $pdo->prepare('UPDATE source_links SET entity_type=?,entity_id=?,page=?,note=?'.(array_key_exists('quality',$data)?',quality=?':'').' WHERE id=?')->execute(array_merge([$entityType,$entityId,safe_text($data['page']??''),safe_text($data['note']??'')],array_key_exists('quality',$data)?[source_quality($data)]:[],[$linkId]));
@@ -14656,6 +14944,7 @@ function delete_source(PDO $pdo,array $data): array
     $deletedLinks=$sourceLinks->fetchAll();
     if($linkId&&!$deletedLinks)throw new RuntimeException('Citation introuvable');
     $labelLinks=$pdo->prepare("SELECT * FROM label_links WHERE entity_type='source' AND entity_id=?");$labelLinks->execute([$sourceId]);$sourceLabelLinks=$labelLinks->fetchAll();
+    $dependents=record_dependent_rows($pdo,'sources',$sourceId,['source_links']); // modèle de citation rempli, preuves, lignes GEDCOM gardées
     if($linkId){
         $pdo->prepare('DELETE FROM source_links WHERE id=?')->execute([$linkId]);
     }else{
@@ -14672,6 +14961,7 @@ function delete_source(PDO $pdo,array $data): array
         'source'=>$source,
         'source_links'=>$deletedLinks,
         'label_links'=>$sourceDeleted?$sourceLabelLinks:[],
+        'dependents'=>$sourceDeleted?$dependents:[],
         'source_deleted'=>$sourceDeleted,
     ];
     log_change($pdo,'source',$sourceId,'delete','Suppression de la citation/source « '.($source['title']?:'sans titre').' »',$snapshot,null);
@@ -14757,28 +15047,32 @@ function delete_media(PDO $pdo,array $data): array
  * Tout ce qui dépend d'un média et partirait (ON DELETE CASCADE, en cascade aussi pour les tables filles) ou serait
  * vidé (SET NULL) quand on le supprime, d'après les clés étrangères de la base, plus les zones identifiées (media_tags).
  */
-function media_dependent_rows(PDO $pdo,int $mediaId): array
+function media_dependent_rows(PDO $pdo,int $mediaId): array { return record_dependent_rows($pdo,'media',$mediaId,['media_links','media_versions']); } // (ces deux tables sont gardées à part)
+
+/** La même chose pour n'importe quelle table ($skip : les tables que l'appelant garde lui-même). Remis par restore_dependent_rows(). */
+function record_dependent_rows(PDO $pdo,string $root,int $recordId,array $skip): array
 {
     $tables=$pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")->fetchAll(PDO::FETCH_COLUMN);
     $fks=[];
     foreach($tables as $t){foreach($pdo->query('PRAGMA foreign_key_list("'.str_replace('"','""',(string)$t).'")')->fetchAll() as $fk)$fks[(string)$fk['table']][]=['table'=>(string)$t,'column'=>(string)$fk['from'],'on_delete'=>strtoupper((string)$fk['on_delete'])];}
-    $out=['rows'=>[],'nulls'=>[]];$queue=[['media',[$mediaId]]];$seen=[];
+    $out=['rows'=>[],'nulls'=>[]];$queue=[[$root,[$recordId]]];$seen=[];
     while($queue){
         [$parent,$ids]=array_shift($queue);
         foreach($fks[$parent]??[] as $fk){
-            if($fk['table']==='media_links'||$fk['table']==='media_versions')continue; // déjà gardés à part
+            $apart=in_array($fk['table'],$skip,true); // déjà gardés à part : ici, seulement ce qui dépend d'eux
             $stmt=$pdo->prepare('SELECT * FROM "'.$fk['table'].'" WHERE "'.$fk['column'].'" IN ('.implode(',',array_fill(0,count($ids),'?')).')');$stmt->execute($ids);
             $rows=$stmt->fetchAll(PDO::FETCH_ASSOC);if(!$rows)continue;
             if($fk['on_delete']==='CASCADE'){
                 $fresh=[];
-                foreach($rows as $row){$key=$fk['table'].':'.json_encode($row);if(isset($seen[$key]))continue;$seen[$key]=true;$out['rows'][$fk['table']][]=$row;if(isset($row['id']))$fresh[]=(int)$row['id'];}
+                foreach($rows as $row){$key=$fk['table'].':'.serialize($row);if(isset($seen[$key]))continue;$seen[$key]=true;if(!$apart)$out['rows'][$fk['table']][]=$row;if(isset($row['id']))$fresh[]=(int)$row['id'];}
                 if($fresh)$queue[]=[$fk['table'],$fresh];
-            }elseif($fk['on_delete']==='SET NULL'&&isset($rows[0]['id'])&&$parent==='media'){
-                foreach($rows as $row)$out['nulls'][]=['table'=>$fk['table'],'column'=>$fk['column'],'id'=>(int)$row['id']];
+            }elseif($fk['on_delete']==='SET NULL'&&$parent===$root&&!$apart){
+                $pk=isset($rows[0]['id'])?['id']:array_column(array_filter($pdo->query('PRAGMA table_info("'.$fk['table'].'")')->fetchAll(PDO::FETCH_ASSOC),static fn($c)=>(int)$c['pk']===1),'name');
+                if($pk)foreach($rows as $row)$out['nulls'][]=['table'=>$fk['table'],'column'=>$fk['column'],'key'=>(string)$pk[0],'id'=>$row[$pk[0]]];
             }
         }
     }
-    if(in_array('media_tags',$tables,true)){$t=$pdo->prepare('SELECT * FROM media_tags WHERE media_id=?');$t->execute([$mediaId]);if($r=$t->fetchAll(PDO::FETCH_ASSOC))$out['rows']['media_tags']=$r;}
+    if($root==='media'&&in_array('media_tags',$tables,true)){$t=$pdo->prepare('SELECT * FROM media_tags WHERE media_id=?');$t->execute([$recordId]);if($r=$t->fetchAll(PDO::FETCH_ASSOC))$out['rows']['media_tags']=$r;}
     return $out;
 }
 
@@ -14824,6 +15118,7 @@ function rotate_media_image(PDO $pdo,array $data): array
         default=>null,
     };
     if(!$loader||!function_exists($loader))throw new RuntimeException('Format image non pris en charge pour la rotation.');
+    media_image_guard($path,$pdo); // 📎 une image immense n'est pas décodée (lib/media_limits.php)
     $image=@$loader($path);
     if(!$image)throw new RuntimeException('Impossible de lire l’image.');
     if($ext==='png'){
@@ -14836,15 +15131,18 @@ function rotate_media_image(PDO $pdo,array $data): array
     if(!$rotated)throw new RuntimeException('Rotation impossible.');
     imagealphablending($rotated,false);
     imagesavealpha($rotated,true);
+    ob_start(); // jamais écrite par-dessus la photo : GD dit « vrai » même quand le disque est plein
     $saved=match($ext){
-        'jpg','jpeg'=>imagejpeg($rotated,$path,92),
-        'png'=>imagepng($rotated,$path,6),
-        'webp'=>function_exists('imagewebp')?imagewebp($rotated,$path,90):false,
-        'gif'=>imagegif($rotated,$path),
+        'jpg','jpeg'=>imagejpeg($rotated,null,92),
+        'png'=>imagepng($rotated,null,6),
+        'webp'=>function_exists('imagewebp')?imagewebp($rotated,null,90):false,
+        'gif'=>imagegif($rotated),
         default=>false,
     };
+    $bytes=(string)ob_get_clean();
     if(PHP_VERSION_ID<80000)imagedestroy($rotated);
-    if(!$saved)throw new RuntimeException('Impossible d’enregistrer l’image tournée.');
+    require_once APP_ROOT.'/lib/fichier_recu.php';
+    if(!$saved||!file_replace_bytes($path,$bytes))throw new RuntimeException('Impossible d’enregistrer l’image tournée.');
     @touch($path);
     $after=$before;
     $after['_rotated_at']=date('c');
@@ -14885,7 +15183,7 @@ function htr_model_by_id(string $id): array
 function htr_recognize_media(PDO $pdo,array $data): array
 {
     $mediaId=safe_int($data['media_id']??0);if(!$mediaId)throw new RuntimeException('Média manquant');
-    $stmt=$pdo->prepare('SELECT id,filename,media_type,title FROM media WHERE id=?');$stmt->execute([$mediaId]);$media=$stmt->fetch();if(!$media)throw new RuntimeException('Média introuvable');
+    $stmt=$pdo->prepare('SELECT id,filename,media_type,title FROM media WHERE id=?');$stmt->execute([$mediaId]);$media=$stmt->fetch();$stmt->closeCursor();if(!$media)throw new RuntimeException('Média introuvable');
     if (($media['media_type'] ?? '') !== 'image') throw new RuntimeException('La reconnaissance manuscrite est disponible uniquement sur les images.');
 
     $filename = str_replace(['\\', "\0"], ['/', ''], (string)$media['filename']);
@@ -14946,12 +15244,14 @@ function htr_recognize_media(PDO $pdo,array $data): array
         $cmd = $venvPython !== '' && is_file($venvPython)
             ? array_merge([$venvPython,$script], $scriptArgs)
             : array_merge(['/usr/bin/env','python3',$script], $scriptArgs);
-        $descriptors = [1=>['pipe','w'],2=>['pipe','w']];
-        $proc = proc_open($cmd, $descriptors, $pipes, __DIR__);
-        if (!is_resource($proc)) throw new RuntimeException('Impossible de lancer le service HTR local.');
-        $stdout = stream_get_contents($pipes[1]);fclose($pipes[1]);
-        $stderr = stream_get_contents($pipes[2]);fclose($pipes[2]);
-        $code = proc_close($proc);
+        // une page peut demander plusieurs minutes : sans tenir la base (les autres enregistrements passent)
+        [$code, $stdout, $stderr] = db_wait_unlocked($pdo, static function () use ($cmd): array {
+            $proc = proc_open($cmd, [1=>['pipe','w'],2=>['pipe','w']], $pipes, __DIR__);
+            if (!is_resource($proc)) throw new RuntimeException('Impossible de lancer le service HTR local.');
+            $stdout = stream_get_contents($pipes[1]);fclose($pipes[1]);
+            $stderr = stream_get_contents($pipes[2]);fclose($pipes[2]);
+            return [proc_close($proc), $stdout, $stderr];
+        });
         $result = json_decode((string)$stdout, true);
         if ($code !== 0 || !is_array($result) || !empty($result['error'])) {
             $message = is_array($result) && !empty($result['error']) ? (string)$result['error'] : trim((string)$stderr);

@@ -25,7 +25,7 @@
     const color = (c, d) => R.color(c, d);
     const pal = spec => R.PALETTES[spec.o?.palette] || R.PALETTES.vive;
     const textW = (s, fs) => [...String(s ?? '')].reduce((w, ch) => w + (/[ilI.,:;'!|]/.test(ch) ? .28 : /[mwMW@]/.test(ch) ? .85 : /[A-Z]/.test(ch) ? .66 : /\s/.test(ch) ? .3 : .55), 0) * fs;
-    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
+    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; const n = Math.max(2, Math.ceil(max / fs / .27) + 2); if (s.length > n) s = s.slice(0, n); while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
     const T = (x, y, s, {size = 12, anchor = 'start', weight = 400, fill = 'currentColor', baseline = 'middle', op = 0} = {}) =>
         `<text x="${r2(x)}" y="${r2(y)}" font-size="${r2(size)}" text-anchor="${anchor}" dominant-baseline="${baseline}" font-weight="${weight}" fill="${fill}"${op ? ` fill-opacity="${op}"` : ''}>${esc(s)}</text>`;
     const tip = s => `<title>${esc(s)}</title>`;
@@ -322,7 +322,7 @@
     /* ═════════ D37 📚 Registres consultés ═════════ */
     const REG_KINDS = {seen: ['Dépouillé', '#59a14f'], none: ['Vu, rien trouvé', '#f28e2b'], todo: ['À faire', '#c9ced6'], act: ['Acte trouvé (source)', '#1f5fa8']};
     function registers(spec, W, fs) {
-        const o = spec.o || {}, list = rows(spec).map(r => ({place: str(r.place, 80), from: yearOf(r.from), to: yearOf(r.to) ?? yearOf(r.from), kind: REG_KINDS[str(r.kind)] ? str(r.kind) : 'seen'})).filter(r => r.place && r.from != null);
+        const o = spec.o || {}, list = rows(spec).map(r => { const a = yearOf(r.from), b = yearOf(r.to) ?? a; return {place: str(r.place, 80), from: a === null ? a : Math.min(a, b), to: a === null ? b : Math.max(a, b), kind: REG_KINDS[str(r.kind)] ? str(r.kind) : 'seen'}; }).filter(r => r.place && r.from != null); // deux années à l’envers : remises dans l’ordre
         if (!list.length) return empty(W, fs, 'Ajoute des lignes : la commune, les années vues (de… à…) et la sorte (dépouillé, vu sans rien, à faire, acte).');
         const places = [...new Set(list.map(r => r.place))].slice(0, clamp(num(o.max) || 25, 2, 60));
         const y0 = num(o.from) || Math.min(...list.map(r => r.from)), y1 = Math.max(y0 + 1, num(o.to) || Math.max(...list.map(r => r.to)));
@@ -361,7 +361,7 @@
         .map(([place, from, to, kind]) => ({place, from: String(from), to: String(to), kind}));
 
     /* ═════════ « Depuis l'app » ═════════ */
-    const getV = q => A().api('diagram_vie', {...q, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {})}); // + le groupe de personnes et la période communs
+    const getV = q => A().api('diagram_vie', {...q, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {}), ...(window.LCNDA_EXT?.diagramLiving?.() || {})}); // 👁 vivants=1 : propriétaire seulement (serveur) // + le groupe de personnes et la période communs
     const PK = (name, o = {}) => (window.LCNDA_PICKER?.pickerField ? window.LCNDA_PICKER.pickerField({name, kind: 'person', ...o}) : '');
     const startId = () => Number(A().state?.bootstrap?.startPersonId) || null;
     const rootField = (label = 'Personne de départ') => `<span class="pk-lab">${esc(label)}</span>${PK('dvi_root', {value: startId()})}`;

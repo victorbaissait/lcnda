@@ -26,6 +26,8 @@ declare(strict_types=1);
  * Essais : GENEALOGY_TEST=1 + LCNDA_TEST_OPENARCH_DIR (search.json, show-<archive>-<identifier>.json) à la place du réseau.
  */
 
+require_once __DIR__ . '/envoi_prive.php'; // envoi_fiche : une fiche vivante, peut-être vivante ou confidentielle ne part jamais
+
 const OUC_OA_API = 'https://api.openarch.nl/1.1/';
 const OUC_OA_TTL = 30 * 86400;
 const OUC_OA_UA = 'LCNDA-genealogie/1.0 (application de bureau ; recherche a la demande ; https://github.com/victorbaissait/lcnda)';
@@ -37,6 +39,7 @@ function ouc_oa_schema(PDO $pdo): void
 {
     static $done = false;
     if ($done) { return; }
+    if (db_read_request_shadow($pdo, ['ouc_oa_cache', 'ouc_oa_marks', 'ouc_oa_searches', 'ouc_oa_adds'], __FUNCTION__)) { return; } // 🔒 une lecture (GET) ne crée rien : tables temporaires vides
     $pdo->exec("CREATE TABLE IF NOT EXISTS ouc_oa_cache (qkey TEXT PRIMARY KEY, body TEXT NOT NULL, fetched_at INTEGER NOT NULL)");
     $pdo->exec("CREATE TABLE IF NOT EXISTS ouc_oa_marks (person_id INTEGER NOT NULL, rec_key TEXT NOT NULL, verdict TEXT NOT NULL DEFAULT 'no', batch TEXT NOT NULL DEFAULT '',
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(person_id, rec_key))");
@@ -96,6 +99,8 @@ function ouc_oa_fetch(string $method, array $q): array
     if ($code < 200 || $code >= 300) { throw new RuntimeException($err !== '' ? i18n_t('Pas de connexion à Open Archives : {err}', ['err' => $err]) : i18n_t('Open Archives répond {code}.', ['code' => (string) $code])); }
     $j = json_decode($body, true);
     if (!is_array($j)) { throw new RuntimeException(i18n_t('Réponse illisible d’Open Archives.')); }
+    // ni « rien trouvé » ni un acte vide gardés 30 jours : il manque la liste (recherche) ou l'acte lui-même
+    if (empty($j['error_description']) && !is_array($method === 'records/show.json' ? ($j['Person'] ?? $j['Event'] ?? null) : ($j['response'] ?? null))) { throw new RuntimeException(i18n_t('Réponse illisible d’Open Archives.')); }
     if (!empty($j['error_description'])) { throw new RuntimeException(i18n_t('Open Archives : {err}', ['err' => mb_substr((string) $j['error_description'], 0, 200)])); }
     return $j;
 }
@@ -107,10 +112,10 @@ function ouc_oa_cached(PDO $pdo, string $method, array $q, bool $fresh = false):
     ksort($q);
     $key = $method . '?' . http_build_query($q);
     if (!$fresh) {
-        $s = $pdo->prepare('SELECT body, fetched_at FROM ouc_oa_cache WHERE qkey=?'); $s->execute([$key]); $r = $s->fetch(PDO::FETCH_ASSOC);
+        $s = $pdo->prepare('SELECT body, fetched_at FROM ouc_oa_cache WHERE qkey=?'); $s->execute([$key]); $r = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
         if ($r && (int) $r['fetched_at'] > time() - OUC_OA_TTL) { $j = json_decode((string) $r['body'], true); if (is_array($j)) { return [$j, true, (int) $r['fetched_at']]; } }
     }
-    $j = ouc_oa_fetch($method, $q);
+    $j = db_wait_unlocked($pdo, static fn() => ouc_oa_fetch($method, $q));
     $pdo->prepare('INSERT INTO ouc_oa_cache(qkey, body, fetched_at) VALUES(?,?,?) ON CONFLICT(qkey) DO UPDATE SET body=excluded.body, fetched_at=excluded.fetched_at')
         ->execute([$key, json_encode($j, JSON_UNESCAPED_UNICODE), time()]);
     // le cache ne grossit pas sans fin : les réponses de plus de 30 jours partent
@@ -121,16 +126,12 @@ function ouc_oa_cached(PDO $pdo, string $method, array $q, bool $fresh = false):
 /* ═════════════════════ la personne → la question ═════════════════════ */
 
 /** prénom usuel, nom, années de vie, lieux : ce qu'on envoie (le moins possible : un nom et une période) */
-/** 🔒 vivant, ou « probablement vivant » comme l'export (export_person_allowed) : statut inconnu, né il y a moins de 100 ans, sans décès connu */
+/** 🔒 vivant, ou « probablement vivant » : la même règle que tout ce qui part (envoi_fiche, lib/envoi_prive.php) */
 function ouc_oa_probably_living(PDO $pdo, int $pid, string $status): bool
 {
     if ($status === 'living') { return true; }
     if ($status === 'deceased') { return false; }
-    $s = $pdo->prepare("SELECT MIN(CASE WHEN t.gedcom_tag IN ('BIRT','CHR','BAPM') THEN e.year END) AS b, MAX(CASE WHEN t.gedcom_tag IN ('DEAT','BURI','CREM') THEN 1 ELSE 0 END) AS d
-        FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=?");
-    $s->execute([$pid]); $r = $s->fetch(PDO::FETCH_ASSOC) ?: [];
-    $b = (int) ($r['b'] ?? 0);
-    return !(int) ($r['d'] ?? 0) && $b > (int) date('Y') - 100;
+    return envoi_fiche($pdo, $pid) === 'living';
 }
 
 function ouc_oa_person(PDO $pdo, int $pid): array

@@ -245,11 +245,11 @@
             b.disabled = true;
             try {
                 const r = await fix(h, word), old = h.word, delta = (r.e - r.s) - (h.e - h.s);
-                shift(h, delta); Object.assign(h, {e: r.e, word: r.word, state: 'ok', text: h.text.replace(old, r.word)}); redraw();
+                shift(h, delta); Object.assign(h, {e: r.e, word: r.word, state: 'ok', text: h.text.replace(old, () => r.word)}); redraw();
                 undo(i18n('« {a} » → « {b} »', {a: old, b: r.word}), '❓', async () => {
                     const back = r.local ? (plug.area.setRangeText(old, r.s, r.e, 'end'), plug.area.dispatchEvent(new Event('input', {bubbles: true})), {s: r.s, e: r.s + old.length})
                         : await post({op: 'doubt_fix', act_id: h.act_id, s: r.s, e: r.e, old: r.word, new: old});
-                    shift(h, (back.e - back.s) - (r.e - r.s)); Object.assign(h, {e: back.e, word: old, state: '', text: h.text.replace(r.word, old)}); if (dg.isConnected) redraw();
+                    shift(h, (back.e - back.s) - (r.e - r.s)); Object.assign(h, {e: back.e, word: old, state: '', text: h.text.replace(r.word, () => old)}); if (dg.isConnected) redraw();
                 });
             } catch (err) { toast(err.message || String(err), 'error'); if (b.isConnected) b.disabled = false; }
         });

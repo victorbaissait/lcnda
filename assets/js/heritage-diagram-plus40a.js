@@ -23,7 +23,7 @@
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const R = ext.diagramRender, L17 = ext.diagramLot17; if (!R?.KINDS || !L17) return;
     const K = R.KINDS;
-    const {i18n, num, color, clamp, r1, r2, fmt, fmtV, textW, cut, T, tip, rowsOf, str, C, empty, fold, mix, contrast, pick, rnd, INK, MUTED, LINE, ticks, wrap, lines, base, rootOf, sosaOf, appOf, PALETTE_OPT} = L17.H;
+    const {i18n, num, color, clamp, r1, r2, fmt, fmtV, axFmt, textW, cut, T, tip, rowsOf, str, C, empty, fold, mix, contrast, pick, rnd, INK, MUTED, LINE, ticks, wrap, lines, base, rootOf, sosaOf, appOf, PALETTE_OPT} = L17.H;
     const LS_KEY = 'genealogie-diagram-plus40a', RAD = Math.PI / 180, ok = Number.isFinite;
     const kiosk = () => typeof document !== 'undefined' && (!!document.body?.classList?.contains?.('is-kiosk') || !!window.LCNDA_GUEST || !!document.documentElement?.classList?.contains?.('base-readonly'));
     const pt = (x, y) => `${r1(x)} ${r1(y)}`;
@@ -36,7 +36,7 @@
 
     /* ═════════ outils communs ═════════ */
     /** un cadre x/y avec ses graduations : {x(v), y(v), svg, L, top, pw, ph, lo, hi, bottom} */
-    function plot(W, fs, xa, xb, ya, yb, {h = 220, xFmt = fmtV, yFmt = fmtV, yn = 5, noX = false, top = fs * .6} = {}) {
+    function plot(W, fs, xa, xb, ya, yb, {h = 220, xFmt = axFmt([xa, xb]), yFmt = fmtV, yn = 5, noX = false, top = fs * .6} = {}) {
         const ty = ticks(ya, yb, yn), lo = ty.lo, hi = ty.hi, tx = ticks(xa, xb, W < 500 ? 4 : 7);
         const L = Math.max(fs * 2, ...ty.ticks.map(v => textW(yFmt(v), fs * .72))) + fs * .6, ph = h, pw = Math.max(40, W - L - fs * .8);
         const x = v => L + (v - xa) / ((xb - xa) || 1) * pw, y = v => top + ph - (v - lo) / ((hi - lo) || 1) * ph;
@@ -182,7 +182,7 @@
         const G = plot(W, fs, xa, xb, lo, hi === lo ? lo + 1 : hi, {h: clamp(W * .5, 170, 340), xFmt: o.years === false ? fmtV : yw});
         let svg = G.svg;
         if (o.showBand !== false && P.length > 2) svg += `<path data-p4-band="${pred ? 'pred' : 'conf'}" d="M${xs.map((x, i) => pt(G.x(x), G.y(up[i]))).join('L')}L${xs.map((x, i) => pt(G.x(x), G.y(dn[i]))).reverse().join('L')}Z" fill="${cB}" fill-opacity=".16" stroke="${cB}" stroke-opacity=".5" stroke-dasharray="3 3"/>`;
-        P.forEach((p, i) => { svg += `<circle data-p4-pt="${i}" cx="${r1(G.x(p.x))}" cy="${r1(G.y(p.y))}" r="3.4" fill="${cP}" fill-opacity=".75" stroke="${INK}" stroke-width=".5">${tip(`${p.n ? p.n + ' : ' : ''}${fmtV(p.x)} ; ${fmtV(p.y)}`)}</circle>`; });
+        P.forEach((p, i) => { svg += `<circle data-p4-pt="${i}" cx="${r1(G.x(p.x))}" cy="${r1(G.y(p.y))}" r="3.4" fill="${cP}" fill-opacity=".75" stroke="${INK}" stroke-width=".5">${tip(`${p.n ? p.n + ' : ' : ''}${(o.years === false ? fmtV : yw)(p.x)} ; ${fmtV(p.y)}`)}</circle>`; });
         svg += `<line data-p4-fit="1" data-slope="${f.b.toPrecision(6)}" data-r2="${f.r2.toFixed(4)}" x1="${r1(G.x(xa))}" y1="${r1(G.y(f.a + f.b * xa))}" x2="${r1(G.x(xb))}" y2="${r1(G.y(f.a + f.b * xb))}" stroke="${cL}" stroke-width="2.4"/>`;
         const sgn = f.b < 0 ? '−' : '+', eq = `y = ${fmtV(f.a)} ${sgn} ${fmt(Math.abs(f.b), Math.abs(f.b) < .1 ? 2 : 1)} × x`, r2s = `R² = ${fmt(f.r2, 2)}`;
         const bw = Math.max(textW(eq, fs * .8), textW(r2s, fs * .8)) + fs, bx = f.b >= 0 ? G.L + fs * .4 : G.L + G.pw - bw - fs * .4;
@@ -585,16 +585,21 @@
         const o = spec.o || {}, P = rowsOf(spec, 'rows', 400).map(r => ({a: str(r.activity, 40), w: str(r.who, 40), f: minOf(r.from), t: minOf(r.to)})).filter(p => p.a && ok(p.f) && ok(p.t) && p.f !== p.t);
         if (!P.length) return empty(W, fs, 'Ajoute des moments : l’activité, de (7:30), à (12:00), et qui (facultatif).');
         const lanes = [...new Set(P.map(p => p.w))].slice(0, 6), acts = [...new Set(P.map(p => p.a))], Rr = Math.min(W / 2 - fs * 1.8, 240), r0 = Rr * .35, lw = (Rr - r0) / lanes.length, cx = W / 2, cy = Rr + fs * 1.6, A = m => -90 + m / 4;
-        let svg = `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(Rr)}" fill="#f7f7f4" stroke="${INK}" stroke-width="1.4"/>`;
+        // 🎬 l'heure lue (o.avance) : l'aiguille avance de minuit à minuit, le ciel change de couleur, le moment en cours ressort
+        const AX = ext.animeConstruit, av = AX?.av(o) ?? null, now = av === null ? null : Math.min(1439, av * 1440), inside = p => { const t = p.t > p.f ? p.t : p.t + 1440; return (now >= p.f && now < t) || (now + 1440 >= p.f && now + 1440 < t); };
+        const sky = () => { const d = clamp(Math.sin((now / 60 - 6) / 24 * 2 * Math.PI) * 1.4 + .5, 0, 1), a = [59, 73, 120], b = [207, 232, 250]; return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * d).toString(16).padStart(2, '0')).join(''); };
+        let svg = `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(Rr)}" fill="${now === null ? '#f7f7f4' : sky()}" stroke="${INK}" stroke-width="1.4"/>`;
         if (o.night !== false) svg += `<path d="${arc(cx, cy, r0, Rr, A(21 * 60), A(30 * 60))}" fill="${color(o.nightColor, '#2b3044')}" fill-opacity=".12"/>`;
         P.forEach((p, i) => { const li = lanes.indexOf(p.w); if (li < 0) return; const t = p.t > p.f ? p.t : p.t + 1440, ra = r0 + li * lw, c = pick(spec, acts.indexOf(p.a), '');
-            svg += `<path data-p4-seg="${i}" data-min="${t - p.f}" d="${arc(cx, cy, ra + 1, ra + lw - 1, A(p.f), A(t))}" fill="${c}" stroke="${INK}" stroke-width=".8">${tip(`${p.w ? p.w + ' · ' : ''}${p.a} : ${hhmm(p.f)} → ${hhmm(t)}`)}</path>`;
+            svg += `<path data-p4-seg="${i}" data-min="${t - p.f}" d="${arc(cx, cy, ra + 1, ra + lw - 1, A(p.f), A(t))}" fill="${c}" stroke="${INK}" stroke-width="${now !== null && inside(p) ? 3 : '.8'}"${now !== null && !inside(p) ? ` opacity="${p.f <= now ? .75 : .3}"` : ''}>${tip(`${p.w ? p.w + ' · ' : ''}${p.a} : ${hhmm(p.f)} → ${hhmm(t)}`)}</path>`;
             const mid = A((p.f + t) / 2), [x, y] = polar(cx, cy, ra + lw / 2, mid), len = (t - p.f) / 1440 * 2 * Math.PI * (ra + lw / 2);
             if (o.labels !== false && len > textW(p.a, fs * .62) + 6 && lw > fs * .8) svg += T(x, y, p.a, {size: fs * .62, weight: 700, fill: INK, extra: ' paint-order="stroke" stroke="#ffffff" stroke-width="2.5"'}); });
         for (let h = 0; h < 24; h++) { const [x1, y1] = polar(cx, cy, Rr, A(h * 60)), [x2, y2] = polar(cx, cy, Rr - (h % 6 ? 4 : 9), A(h * 60)), [lx, ly] = polar(cx, cy, Rr + fs * .75, A(h * 60));
             svg += `<line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" stroke="${INK}" stroke-width="${h % 6 ? .8 : 1.6}"/>` + ((W >= 500 || h % 3 === 0) ? T(lx, ly, `${h}`, {size: fs * .66, weight: h % 6 ? 400 : 700, fill: h % 6 ? MUTED : INK}) : ''); }
         if (lanes.length > 1 || lanes[0]) lanes.forEach((w, i) => { svg += T(cx, cy - r0 - (i + .5) * lw, cut(w, fs * 6, Math.min(fs * .6, lw * .7)), {size: Math.min(fs * .6, lw * .7), fill: MUTED, extra: ' paint-order="stroke" stroke="#ffffff" stroke-width="2"'}); });
-        svg += T(cx, cy, i18n('24 heures'), {size: fs * .8, weight: 700});
+        if (now !== null) { const [hx, hy] = polar(cx, cy, Rr, A(now)), [ix, iy] = polar(cx, cy, r0 * .8, A(now)), say = hhmm(Math.floor(now)), on = [...new Set(P.filter(p => lanes.includes(p.w) && inside(p)).map(p => p.a))].slice(0, 3); AX.say([say, ...on].join(' · '));
+            svg += `<line class="dga-now" x1="${r1(ix)}" y1="${r1(iy)}" x2="${r1(hx)}" y2="${r1(hy)}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>` + AX.cap(cx, cy - fs * (on.length ? .7 : 0), say, fs * 1.4, {anchor: 'middle', fill: INK}) + on.map((p, i) => AX.cap(cx, cy + fs * (.55 + i * .85), cut(p, r0 * 1.7, fs * .72), fs * .72, {anchor: 'middle', fill: INK})).join(''); }
+        else svg += T(cx, cy, i18n('24 heures'), {size: fs * .8, weight: 700});
         return {h: 2 * Rr + fs * 3.2, svg, legend: acts.map((a, i) => ({label: a, color: pick(spec, i, '')})), desc: i18n('Horloge de 24 h : {n} moments, {a} activités.', {n: String(P.length), a: String(acts.length)})};
     }
     const sampleClock = () => ({o: {title: i18n('Une journée à la ferme des MAZAUD vers 1880 (exemple inventé)')},

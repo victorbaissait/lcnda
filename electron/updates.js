@@ -13,6 +13,7 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { pipeline } = require('node:stream/promises');
 
 const REPO = 'victorbaissait/lcnda';
 const API_URL = `https://api.github.com/repos/${REPO}/releases/latest`;
@@ -48,31 +49,31 @@ function compareVersions(a, b) {
   return 0;
 }
 
-/** Façon dont l'app est installée : dmg (Mac), exe (Windows), AppImage ou deb (Linux) */
+/** Façon dont l'app est installée : dmg (Mac), exe (Windows) ou portable (Windows, un seul .exe sans installation), AppImage ou deb (Linux) */
 function currentFormat(platform = process.platform, env = process.env) {
   if (platform === 'darwin') return 'dmg';
-  if (platform === 'win32') return 'exe';
+  if (platform === 'win32') return env && env.PORTABLE_EXECUTABLE_DIR ? 'portable' : 'exe'; // posé par le lanceur de la version portable
   if (platform === 'linux') return env && env.APPIMAGE ? 'AppImage' : 'deb';
   return '';
 }
 
 /**
  * Le bon installateur parmi les fichiers de la version (noms de .github/workflows/build.yml et de package.json → build) :
- * LCNDA-0.9.2-mac-arm64.dmg, LCNDA-0.9.2-mac-x64.dmg, LCNDA-0.9.2-windows-x64.exe,
+ * LCNDA-0.9.2-mac-arm64.dmg, LCNDA-0.9.2-mac-x64.dmg, LCNDA-0.9.2-windows-x64.exe, LCNDA-0.9.2-windows-x64-portable.exe,
  * LCNDA-0.9.2-linux-x86_64.AppImage, LCNDA-0.9.2-linux-arm64.AppImage, LCNDA-0.9.2-linux-amd64.deb, LCNDA-0.9.2-linux-arm64.deb.
  */
 function pickAsset(assets, { platform = process.platform, arch = process.arch, format = currentFormat(platform) } = {}) {
   const list = Array.isArray(assets) ? assets.filter((a) => a && typeof a.name === 'string') : [];
   const a64 = arch === 'arm64';
-  let os, ext, arches;
+  let os, ext, arches, tail = '';
   if (platform === 'darwin') { os = 'mac'; ext = 'dmg'; arches = a64 ? ['arm64'] : ['x64']; }
-  else if (platform === 'win32') { os = 'windows'; ext = 'exe'; arches = a64 ? ['arm64', 'x64'] : ['x64']; } // Windows ARM fait tourner le x64
+  else if (platform === 'win32') { os = 'windows'; ext = 'exe'; arches = a64 ? ['arm64', 'x64'] : ['x64']; tail = format === 'portable' ? '-portable' : ''; } // Windows ARM fait tourner le x64
   else if (platform === 'linux') {
     os = 'linux'; ext = format === 'AppImage' ? 'AppImage' : 'deb';
     arches = ext === 'AppImage' ? (a64 ? ['arm64', 'aarch64'] : ['x86_64', 'x64']) : (a64 ? ['arm64'] : ['amd64', 'x64']);
   } else return null;
   for (const ar of arches) {
-    const re = new RegExp(`^LCNDA-[0-9][0-9A-Za-z.-]*-${os}-${ar}\\.${ext}$`);
+    const re = new RegExp(`^LCNDA-[0-9][0-9A-Za-z.-]*-${os}-${ar}${tail}\\.${ext}$`);
     const hit = list.find((a) => re.test(a.name));
     if (hit) return hit;
   }
@@ -89,24 +90,28 @@ function parseSums(text) {
   return out;
 }
 
-/** Une adresse de téléchargement du dépôt (pas d'ailleurs) */
-const okDownload = (url, prefix = DOWNLOAD_PREFIX) => typeof url === 'string' && url.startsWith(prefix) && !/[\s#?]|\.\.\//.test(url.slice(prefix.length));
-const okPage = (url, prefix = PAGE_PREFIX) => typeof url === 'string' && url.startsWith(prefix) && /^[\w./%-]*$/.test(url.slice(prefix.length));
+/** Une adresse de téléchargement du dépôt (pas d'ailleurs), écrite exactement comme elle sera demandée (aucun « .. » caché) */
+const exact = (url) => { try { return typeof url === 'string' && new URL(url).href === url; } catch { return false; } };
+const okDownload = (url, prefix = DOWNLOAD_PREFIX) => exact(url) && url.startsWith(prefix) && !/[\s#?]|\.\.\//.test(url.slice(prefix.length));
+const okPage = (url, prefix = PAGE_PREFIX) => exact(url) && url.startsWith(prefix) && /^[\w./%-]*$/.test(url.slice(prefix.length));
 
 /** Ce qu'on garde de la réponse de GitHub (petit, sans le texte des nouveautés en entier) */
 function slimRelease(raw, { downloadPrefix = DOWNLOAD_PREFIX, pagePrefix = PAGE_PREFIX } = {}) {
   if (!raw || typeof raw !== 'object') return null;
   const tag = String(raw.tag_name || '');
   if (!parseVersion(tag) || raw.draft) return null;
+  const version = tag.replace(/^v/, '').slice(0, 40);
+  // un installateur d'une autre version rangé là par erreur (numéro de package.json oublié) : jamais proposé, il remettrait l'ancienne app
+  const same = (name) => !/^LCNDA-/.test(name) || name.startsWith(`LCNDA-${version}-`);
   return {
     tag: tag.slice(0, 40),
-    version: tag.replace(/^v/, '').slice(0, 40),
+    version,
     page: okPage(raw.html_url, pagePrefix) ? raw.html_url : pagePrefix + 'latest',
     published: /^\d{4}-\d\d-\d\dT[\d:]+Z$/.test(raw.published_at || '') ? raw.published_at : '',
     notes: String(raw.body || '').slice(0, 4000),
     prerelease: !!raw.prerelease,
     assets: (Array.isArray(raw.assets) ? raw.assets : []).slice(0, 60)
-      .filter((a) => a && typeof a.name === 'string' && /^[\w.+-]{1,120}$/.test(a.name) && okDownload(a.browser_download_url, downloadPrefix))
+      .filter((a) => a && typeof a.name === 'string' && /^[\w.+-]{1,120}$/.test(a.name) && same(a.name) && okDownload(a.browser_download_url, downloadPrefix))
       .map((a) => ({ name: a.name, size: Math.max(0, Number(a.size) || 0), url: a.browser_download_url })),
   };
 }
@@ -140,7 +145,7 @@ function cleanPrefs(p) {
     skip: parseVersion(o.skip) ? String(o.skip).replace(/^v/, '') : '',
     laterUntil: Number.isFinite(Number(o.laterUntil)) ? Number(o.laterUntil) : 0,
     lastCheck: Number.isFinite(Number(o.lastCheck)) ? Number(o.lastCheck) : 0,
-    release: o.release && typeof o.release === 'object' ? o.release : null,
+    release: o.release && Array.isArray(o.release.assets) ? o.release : null,
   };
 }
 
@@ -148,14 +153,14 @@ function cleanPrefs(p) {
  * Regarde la dernière version (ou reprend celle gardée depuis moins d'un jour, sauf force).
  * @returns {Promise<{info, prefs, fromCache: boolean}>} ; prefs mis à jour (lastCheck, release) à ranger par l'appelant
  */
-async function check({ fetchImpl = globalThis.fetch, current, prefs = {}, force = false, now = Date.now(), apiUrl = API_URL, sys = {}, downloadPrefix, pagePrefix } = {}) {
+async function check({ fetchImpl = globalThis.fetch, current, prefs = {}, force = false, now = Date.now(), apiUrl = API_URL, sys = {}, downloadPrefix, pagePrefix, timeout = 30000 } = {}) {
   const p = cleanPrefs(prefs);
   if (!force && p.release && now - p.lastCheck < DAY && now >= p.lastCheck) {
     return { info: summarize(p.release, current, sys), prefs: p, fromCache: true };
   }
   let res;
   try {
-    res = await fetchImpl(apiUrl, { headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, redirect: 'follow', credentials: 'omit' });
+    res = await fetchImpl(apiUrl, { headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, redirect: 'follow', credentials: 'omit', signal: AbortSignal.timeout(timeout) }); // un wifi qui ne répond jamais : « Rechercher » ne tourne pas sans fin
   } catch (err) {
     return { info: { ok: false, current, error: 'Pas de réponse de GitHub : vérifie la connexion à internet.' }, prefs: p, fromCache: false };
   }
@@ -208,7 +213,8 @@ async function download({ fetchImpl = globalThis.fetch, release, sys = {}, dir, 
     expected = parseSums((await r.text()).slice(0, 200000)).get(asset.name);
   } catch { return { ok: false, error: 'Le fichier d’empreintes n’a pas pu être lu. Vérifie la connexion à internet.' }; }
   if (!expected) return { ok: false, error: 'L’installateur n’est pas dans le fichier d’empreintes : téléchargement refusé par prudence.' };
-  fs.mkdirSync(dir, { recursive: true });
+  const failed = (err) => ({ ok: false, error: 'Téléchargement impossible : ' + (err && err.message ? err.message : 'erreur') });
+  try { fs.mkdirSync(dir, { recursive: true }); } catch (err) { return failed(err); }
   const target = freeName(dir, asset.name);
   const part = target + '.part';
   const hash = crypto.createHash('sha256');
@@ -218,32 +224,37 @@ async function download({ fetchImpl = globalThis.fetch, release, sys = {}, dir, 
     if (!r.ok || !r.body) throw new Error(`le serveur répond ${r.status}`);
     const total = Number(r.headers.get('content-length')) || asset.size || 0;
     if (total > MAX_SIZE) throw new Error('fichier trop gros');
-    const out = fs.createWriteStream(part);
-    const done = new Promise((resolve, reject) => { out.on('finish', resolve); out.on('error', reject); });
     let last = 0;
-    for await (const chunk of r.body) {
-      const buf = Buffer.from(chunk);
-      received += buf.length;
-      if (received > MAX_SIZE) throw new Error('fichier trop gros');
-      hash.update(buf);
-      if (!out.write(buf)) await new Promise((res) => out.once('drain', res));
-      const t = Date.now();
-      if (t - last > 120) { last = t; onProgress(received, total); }
-    }
-    out.end();
-    await done;
+    await pipeline(async function* () { // disque plein ou arrêt : le fichier est refermé et l'erreur remonte
+      for await (const chunk of r.body) {
+        const buf = Buffer.from(chunk);
+        received += buf.length;
+        if (received > MAX_SIZE) throw new Error('fichier trop gros');
+        hash.update(buf);
+        yield buf;
+        const t = Date.now();
+        if (t - last > 120) { last = t; onProgress(received, total); }
+      }
+    }, fs.createWriteStream(part));
     onProgress(received, total || received);
   } catch (err) {
     try { fs.unlinkSync(part); } catch { /* rien */ }
     if (signal && signal.aborted) return { ok: false, error: 'Téléchargement arrêté.', aborted: true };
-    return { ok: false, error: 'Téléchargement impossible : ' + (err && err.message ? err.message : 'erreur') + '. Vérifie la connexion à internet.' };
+    const r = failed(err);
+    return { ...r, error: r.error + '. Vérifie la connexion à internet.' };
   }
   const got = hash.digest('hex');
   if (got !== expected) {
     try { fs.unlinkSync(part); } catch { /* rien */ }
     return { ok: false, error: 'Le fichier téléchargé est abîmé (empreinte différente) : il a été effacé. Réessaie.' };
   }
-  fs.renameSync(part, target);
+  for (let i = 0; ; i++) { // Windows : l'antivirus garde souvent un fichier neuf ouvert quelques instants
+    try { fs.renameSync(part, target); break; } catch (err) {
+      if (i < 20 && /^(EPERM|EACCES|EBUSY)$/.test(err.code)) { await new Promise((r) => setTimeout(r, 250)); continue; }
+      try { fs.unlinkSync(part); } catch { /* rien */ }
+      return failed(err);
+    }
+  }
   return { ok: true, file: target, name: path.basename(target), sha256: got, size: received };
 }
 

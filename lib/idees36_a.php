@@ -484,8 +484,7 @@ function i36a_tc_dm(PDO $pdo, array $terms, array &$params, array &$phon): void
 /* ═════════ 👪 Retrouver une famille par ses prénoms ═════════ */
 function i36a_fold(string $s): string
 {
-    $s = mb_strtolower(trim($s));
-    if (function_exists('iconv')) { $s = (string) (iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s) ?: $s); }
+    $s = ascii_fold(mb_strtolower(trim($s)));
     return preg_replace('/[^a-z]+/', ' ', $s);
 }
 function i36a_first_match(string $want, string $first): bool

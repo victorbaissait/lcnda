@@ -505,7 +505,8 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
                 assert.doesNotMatch(c, /TEXTE DE L’APP/, 'retiré par défaut'); assert.match(c, /\{siret\}/);
                 await post({ op: 'settings_save', settings: { p2: { contract_builtin: 'example' } } }); await pg.evaluate(() => window.LCNDA_EXT.succPlus2.loadSettings(true));
                 assert.match(await pg.evaluate(() => window.LCNDA_EXT.succPlus2.contractText(() => 'TEXTE DE L’APP')), /^⚠️ EXEMPLE NON JURIDIQUE[\s\S]*TEXTE DE L’APP/); await post({ op: 'settings_save', settings: { p2: { contract_builtin: 'removed' } } });
-                await pg.evaluate(() => { window.LCNDA_APP.state.maintenanceTab = 'design'; window.LCNDA_APP.setModule('maintenance'); }); await pg.waitForSelector('#sp2-reglages', { timeout: 15000 });
+                // Réglages → Menus et colonne → Écrans montrés (sous 🧭 Usage de l’app ; « 🧾 Où est passé… »)
+                await pg.evaluate(() => { const S = window.LCNDA_APP.state; S.maintenanceTab = 'nav_menus'; S.regATab = {...(S.regATab || {}), nav_menus: 'Écrans montrés'}; window.LCNDA_APP.setModule('maintenance'); }); await pg.waitForSelector('#sp2-reglages', { timeout: 15000 });
                 await pg.evaluate(() => document.querySelectorAll('#sp2-reglages details').forEach(d => { d.open = true; })); await pg.locator('#sp2-reglages').scrollIntoViewIfNeeded(); await shot(pg, 'reglages-1440');
                 await pg.check('#sp2-reglages input[name="sp2-set-calls_place"][value="heirs"]'); await pg.waitForFunction(() => /Réglage enregistré/.test(document.querySelector('.toast-region')?.textContent || ''));
                 assert.equal((await get('p2_settings')).p2.calls_place, 'heirs');

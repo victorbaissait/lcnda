@@ -61,7 +61,7 @@
         const p = ctx?.person || {};
         if (kind === 'memorial') {
             return `${siteSelect('memorial', v)}
-                <label>Guerre<select name="conflict">${['1914-1918', '1870-1871', '1939-1945', 'Autre'].map(c => `<option ${v.conflict === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+                <label>${i18n('Guerre')}<select name="conflict">${['1914-1918', '1870-1871', '1939-1945', 'Autre'].map(c => `<option ${v.conflict === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
                 ${fld('last', 'Nom', v.last ?? p.last)}${fld('first', 'Prénoms', v.first ?? p.first)}
                 ${fld('birth_date', 'Date de naissance', v.birth_date, 'data-ui-date placeholder="12 mars 1890"')}${fld('birth_place', 'Lieu de naissance', v.birth_place)}
                 ${fld('rank', 'Grade', v.rank, 'placeholder="soldat de 2e classe"')}${fld('unit', 'Unité', v.unit, 'placeholder="152e régiment d’infanterie"')}

@@ -34,8 +34,10 @@
     const NF = [0, 1, 2].map(d => new Intl.NumberFormat('fr-FR', {maximumFractionDigits: d}));
     const fmt = (n, d = 1) => NF[clamp(d, 0, 2)].format(Number(n) || 0);
     const fmtV = v => fmt(v, Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 10 ? 1 : 2);
+    /** l'écriture d'une colonne ou d'un axe : des années (toutes entières, de 1000 à 2100) s'écrivent sans espace (« 1838 », pas « 1 838 ») ; le reste, comme fmtV */
+    const axFmt = vals => { const v = (vals || []).filter(Number.isFinite); return v.length && v.every(x => Number.isInteger(x) && x >= 1000 && x <= 2100) ? x => fmt(x, 1).replace(/[\s\u00a0\u202f]/g, '') : fmtV; };
     const textW = (s, fs) => [...String(s ?? '')].reduce((w, ch) => w + (/[ilI.,:;'!|]/.test(ch) ? .28 : /[mwMW@]/.test(ch) ? .85 : /[A-Z]/.test(ch) ? .66 : /\s/.test(ch) ? .3 : /[\u{1F000}-\u{1FFFF}☀-➿]/u.test(ch) ? 1.1 : .55), 0) * fs;
-    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
+    const cut = (s, max, fs) => { s = String(s ?? ''); const n = Math.max(2, Math.ceil(max / fs / .27) + 2); if (s.length > n) s = s.slice(0, n); if (textW(s, fs) <= max) return s; while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; }; // d'abord la longueur : un texte de 2 000 signes collé dans une case se redessine aussi vite
     const T = (x, y, s, {size = 12, anchor = 'middle', weight = 400, fill = '#1d1d1f', op = 0, italic = false, rotate = 0, extra = ''} = {}) =>
         `<text x="${r2(x)}" y="${r2(y)}" font-size="${r2(size)}" text-anchor="${anchor}" dominant-baseline="middle" font-weight="${weight}" fill="${esc(fill)}"${op ? ` fill-opacity="${op}"` : ''}${italic ? ' font-style="italic"' : ''}${rotate ? ` transform="rotate(${r2(rotate)} ${r2(x)} ${r2(y)})"` : ''}${extra}>${esc(s)}</text>`;
     const tip = s => `<title>${esc(s)}</title>`;
@@ -96,6 +98,9 @@
         const couples = (D0.couples || []).filter(c => byId.has(c[0]) && byId.has(c[1]));
         return {...D0, people, byId, kids, isLiving, nameOf, placeName, ll, startId, events, couples};
     }
+    /** les actes, ou les mariages, d'une seule personne : rangés une fois par base (chercher chaque ancêtre dans tous les actes d'une base de 50 000 fiches figeait la fenêtre) */
+    const ownMem = new WeakMap(), ownOf = (list, id, who) => { if (!Array.isArray(list)) return []; let m = ownMem.get(list); if (!m) { ownMem.set(list, m = new Map()); list.forEach(x => new Set(who(x)).forEach(i => { const l = m.get(i); if (l) l.push(x); else m.set(i, [x]); })); } return m.get(id) || []; };
+    const eventsOf = (D, id) => ownOf(D.events, id, e => [e[0]]), couplesOf = (D, id) => ownOf(D.couples, id, c => [c[0], c[1]]);
     /** la personne de départ (de la base) ; sinon une erreur claire */
     const rootOf = D => { const p = D.byId.get(D.startId); if (!p) throw new Error(i18n('Choisis d’abord une personne de départ (dans l’arbre).')); return p; };
     /** les ancêtres par numéro Sosa (gens générations, la personne = 1) */
@@ -313,9 +318,16 @@
             svg += `<line x1="${r1(x)}" y1="${r1(top)}" x2="${r1(x)}" y2="${r1(top + Hp)}" stroke="${major ? '#9aa4b1' : LINE}" stroke-width="${major ? .8 : .4}"/>`; if (major) svg += T(x, top - fs * .7, hhmm(m), {size: fs * .72, fill: MUTED}); }
         st.forEach(s => { const y = Y(s.km); svg += `<line x1="${r1(lab)}" y1="${r1(y)}" x2="${r1(lab + Wp)}" y2="${r1(y)}" stroke="#9aa4b1" stroke-width=".7"/>` + T(lab - fs * .4, y, cut(s.name, lab - fs * .6, fs * .82), {anchor: 'end', size: fs * .82, weight: 600}) + T(lab - fs * .4, y + fs * .75, `${fmt(s.km, 1)} km`, {anchor: 'end', size: fs * .6, fill: MUTED}); });
         svg += `<rect x="${r1(lab)}" y="${r1(top)}" width="${r1(Wp)}" height="${r1(Hp)}" fill="none" stroke="${INK}" stroke-width="1"/>`;
+        // 🎬 l'heure lue (o.avance) : les trains roulent, leur trajet à venir reste pâle ; entre deux gares, la place est calculée
+        const AX = ext.animeConstruit, av = AX?.av(o) ?? null, a0 = Math.min(...allM), a1 = Math.max(...allM), now = av === null ? null : a0 + (a1 - a0) * av; let locos = '';
         T0.forEach((t, i) => { const c = pick(spec, i, t.color), pts = t.pts.map(([m, k]) => `${r1(X(m))},${r1(Y(k))}`).join(' '), [fm, fk] = t.pts[0];
+            if (now !== null) { const j = t.pts.findIndex(p => p[0] > now), P0 = j < 0 ? t.pts : t.pts.slice(0, j), a = t.pts[j - 1], b = t.pts[j], on = j > 0 ? [now, a[1] + (b[1] - a[1]) * (now - a[0]) / ((b[0] - a[0]) || 1)] : null, done = [...P0, ...(on ? [on] : [])];
+                svg += `<g data-l17-train="${esc(t.name)}"><polyline points="${pts}" fill="none" stroke="${c}" stroke-opacity=".22" stroke-width="1.4"/>${done.length > 1 ? `<polyline points="${done.map(([m, k]) => `${r1(X(m))},${r1(Y(k))}`).join(' ')}" fill="none" stroke="${c}" stroke-width="${r1(clamp(n0(o.lineW, 2.2), .5, 8))}" stroke-linejoin="round"/>` : ''}</g>`;
+                const at = on || (j < 0 && now - t.pts.at(-1)[0] < 6 ? t.pts.at(-1) : null); if (at) locos += `<g class="dga-loco"><circle cx="${r1(X(at[0]))}" cy="${r1(Y(at[1]))}" r="${r1(fs * .85)}" fill="#ffffff" stroke="${c}" stroke-width="2"/>${T(X(at[0]), Y(at[1]) + fs * .05, '🚂', {size: fs})}</g>` + (o.labels === false ? '' : AX.cap(X(at[0]) + (X(at[0]) > lab + Wp * .7 ? -fs * 1.1 : fs * 1.1), Y(at[1]) - fs * .9, cut(t.name, W * .25, fs * .72), fs * .72, {anchor: X(at[0]) > lab + Wp * .7 ? 'end' : 'start', fill: c}));
+                return; }
             svg += `<g data-l17-train="${esc(t.name)}">${tip(`${t.name} : ${t.pts.map(([m, k]) => `${hhmm(m)} (${fmt(k, 1)} km)`).join(' → ')}`)}<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="${r1(clamp(n0(o.lineW, 2.2), .5, 8))}" stroke-linejoin="round"/>`
                 + (o.labels === false ? '' : T(X(fm) + fs * .3, Y(fk) + (fk <= (k0 + k1) / 2 ? -fs * .55 : fs * .55), cut(t.name, W * .25, fs * .72), {anchor: 'start', size: fs * .72, weight: 700, fill: c})) + '</g>'; });
+        if (now !== null) { AX.say(hhmm(now)); svg += `<line class="dga-now" x1="${r1(X(now))}" x2="${r1(X(now))}" y1="${r1(top)}" y2="${r1(top + Hp)}" stroke="#dc2626" stroke-width="1.4"/>` + locos + AX.cap(lab + Wp - fs * .4, top + Hp - fs * 1.2, hhmm(now), fs * 1.8, {fill: INK}) + AX.cap(lab + fs * .4, top + Hp - fs * .7, i18n('Entre deux gares, la place des trains est calculée.'), fs * .62, {anchor: 'start', fill: MUTED, weight: 400}); }
         const note = [str(o.note, 160), lost ? i18n('{n} passages sans gare ou sans heure reconnue.', {n: lost}) : ''].filter(Boolean).join(' · ');
         if (note) svg += T(0, top + Hp + fs * 1.1, note, {anchor: 'start', size: fs * .75, fill: MUTED, italic: true});
         return {h: top + Hp + fs * (note ? 1.8 : .6), svg, legend: [], desc: i18n('Graphique de Marey : {n} trains, {s} gares.', {n: T0.length, s: st.length})};
@@ -448,11 +460,12 @@
         if (!j) return i < ascn.length ? tr(ascn[i]) : tr(['ancêtre à la {n}e génération', 'ancêtre à la {n}e génération'], {n: i});
         if (i === 1) return j === 1 ? tr(['frère', 'sœur']) : j === 2 ? tr(['neveu', 'nièce']) : j === 3 ? tr(['petit-neveu', 'petite-nièce']) : j === 4 ? tr(['arrière-petit-neveu', 'arrière-petite-nièce']) : tr(['descendant d’un frère ou d’une sœur', 'descendante d’un frère ou d’une sœur']);
         if (j === 1) return i === 2 ? tr(['oncle', 'tante']) : i === 3 ? tr(['grand-oncle', 'grand-tante']) : i === 4 ? tr(['arrière-grand-oncle', 'arrière-grand-tante']) : tr(['frère ou sœur d’un ancêtre', 'frère ou sœur d’un ancêtre']);
-        const m = Math.min(i, j), d = Math.abs(i - j), base = cous(m) ? tr(cous(m)) : tr(['cousin au {n}e degré', 'cousine au {n}e degré'], {n: m});
+        // en français on compte comme l'Église (issus d'issus de germains = 4e degré) ; les autres langues partent des cousins germains (« Cousin 4. Grades » = fourth cousin)
+        const m = Math.min(i, j), d = Math.abs(i - j), cn = {n: (window.LCNDA_I18N?.lang || 'fr') === 'fr' ? m : m - 1}, base = cous(m) ? tr(cous(m)) : tr(['cousin au {n}e degré', 'cousine au {n}e degré'], cn);
         if (!d) return base;
         if (i === 2 && j === 3) return tr(['petit-cousin (enfant de cousin germain)', 'petite-cousine (enfant de cousin germain)']);
         if (i === 3 && j === 2) return tr(['oncle à la mode de Bretagne', 'tante à la mode de Bretagne']);
-        if (j > i) return [0, 1].map(k => i18n(['enfant de {x}', 'petit-enfant de {x}', 'arrière-petit-enfant de {x}'][Math.min(d, 3) - 1], {x: tr(cous(m) || ['cousin au {n}e degré', 'cousine au {n}e degré'], {n: m})[0]}));
+        if (j > i) return [0, 1].map(k => i18n(['enfant de {x}', 'petit-enfant de {x}', 'arrière-petit-enfant de {x}'][Math.min(d, 3) - 1], {x: tr(cous(m) || ['cousin au {n}e degré', 'cousine au {n}e degré'], cn)[0]}));
         return [0, 1].map(k => base[k] + ' ' + i18n(['d’un parent', 'd’un grand-parent', 'd’un arrière-grand-parent'][Math.min(d, 3) - 1]));
     }
     function kincanon(spec, W, fs) {
@@ -689,7 +702,7 @@
     };
     Object.entries(NEW).forEach(([k, kind]) => { kind.app = appOf(k, APPS[k] || []); if (!K[k]) K[k] = kind; });
 
-    const H = {i18n, esc, num, n0, color, clamp, r1, r2, fmt, fmtV, textW, cut, T, tip, rowsOf, str, C, empty, fold, foldMap, contrast, mix, pal, pick, hashN, rnd, yearOf, clone, NOWY, INK, MUTED, LINE, uid, ticks, yearAxis, wrap, lines, legendOf,
+    const H = {eventsOf, couplesOf, i18n, esc, num, n0, color, clamp, r1, r2, fmt, fmtV, axFmt, textW, cut, T, tip, rowsOf, str, C, empty, fold, foldMap, contrast, mix, pal, pick, hashN, rnd, yearOf, clone, NOWY, INK, MUTED, LINE, uid, ticks, yearAxis, wrap, lines, legendOf,
         base, rootOf, sosaOf, km, appOf, timeBy, shownYear, interp, yearWord, sampleAnc, FIRST, SUR, relatives, dayMonth, PALETTE_OPT, getJson};
     ext.diagramLot17 = {H, KINDS: Object.keys(NEW), kinTerm, nameDist, sound, cluster, dayMonth, minutes, interp, raceSeries};
 })();

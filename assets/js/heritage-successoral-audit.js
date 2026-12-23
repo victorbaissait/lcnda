@@ -135,7 +135,7 @@
         const list = P_?.list || [], num = new Map(list.map((p, i) => [p.key, i + 1]));
         const common = (P_?.groups || []).find(g => g.key === 'common')?.items.map(i => i.key) || [];
         const refs = id => [...new Set([...common, ...(P_?.perHeir?.[id] || [])])].map(k => num.get(k)).filter(Boolean).sort((a, b) => a - b).map(n => `P${n}`).join(', ');
-        const heirs = (R?.rows || []).filter(r => r.share && r.share !== '0');
+        const heirs = (R?.rows || []).filter(r => ['heir', 'parent', 'spouse'].includes(r.role) && r.share !== '0'); // pas le représenté, mort avant (« souche ») : ses enfants ont sa part
         const dead = D.graph?.persons?.[D.deceased_id] || {};
         const stP = {have: i18n('reçue'), asked: i18n('demandée'), missing: i18n('à obtenir')};
         return `<section class="succ-devo"><h1>${esc(i18n('Tableau généalogique de dévolution'))}</h1>
@@ -143,7 +143,7 @@
             <table class="succ-devo-kv"><tr><th>${esc(i18n('Défunt'))}</th><td><b>${esc(D.deceased || '')}</b>${dead.birth?.year ? `, ${esc(i18n('né(e) en {y}', {y: dead.birth.year}))}` : ''}</td></tr>
                 <tr><th>${esc(i18n('Décès'))}</th><td>${esc([D.death_date_text || dead.death?.text, D.death_place_text || dead.death?.place].filter(Boolean).join(', ') || '—')}</td></tr>
                 <tr><th>${esc(i18n('Notaire'))}</th><td>${esc([D.notary, D.notary_ref].filter(Boolean).join(' · ') || '—')}</td></tr>
-                <tr><th>${esc(i18n('Dossier'))}</th><td>${esc(D.number)}</td></tr></table>
+                <tr><th>${esc(i18n('Dossier', {ctx: 'affaire'}))}</th><td>${esc(D.number)}</td></tr></table>
             <h2>${esc(i18n('Les héritiers'))}</h2>
             <table class="succ-devo-t"><thead><tr><th>N°</th><th>${esc(i18n('Héritier'))}</th><th>${esc(i18n('Lien avec le défunt'))}</th><th>${esc(i18n('Qualité'))}</th><th>${esc(i18n('Part'))}</th><th>${esc(i18n('Pièces (renvois)'))}</th><th>${esc(i18n('Vérifié'))}</th></tr></thead>
             <tbody>${heirs.map((h, i) => `<tr><td>${i + 1}</td><td><b>${esc(h.name)}</b>${h.years ? ` <small>(${esc(h.years)})</small>` : ''}</td><td>${esc(h.kin || '')}</td><td>${esc(h.role === 'spouse' ? i18n('conjoint survivant') : h.via === 'repr' ? i18n('par représentation') : i18n('de son chef'))}</td><td>${esc(h.share)}</td><td>${esc(refs(h.id))}</td><td>☐</td></tr>`).join('') || `<tr><td colspan="7">${esc(i18n('Aucun héritier calculé pour l’instant.'))}</td></tr>`}</tbody></table>

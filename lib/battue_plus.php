@@ -193,10 +193,10 @@ function bplus_visit(PDO $pdo, array $q): array
         if ($url !== '' && $r['status'] !== 'not_online') { $online[] = $it; continue; }
         $groups[$depot][] = $it;
     }
-    $nat = static fn($a, $b) => strnatcasecmp($a['cote'] ?: '~', $b['cote'] ?: '~') ?: strcasecmp($a['commune'], $b['commune']) ?: strnatcasecmp($a['period'], $b['period']);
+    $nat = static fn($a, $b) => strnatcasecmp($a['cote'] ?: '~', $b['cote'] ?: '~') ?: fold_cmp((string) $a['commune'], (string) $b['commune']) ?: strnatcasecmp($a['period'], $b['period']);
     $out = [];
     foreach ($groups as $depot => $items) { usort($items, $nat); $out[] = ['depot' => (string) $depot, 'items' => $items]; }
-    usort($out, static fn($a, $b) => count($b['items']) <=> count($a['items']) ?: strcasecmp($a['depot'], $b['depot']));
+    usort($out, static fn($a, $b) => count($b['items']) <=> count($a['items']) ?: fold_cmp((string) $a['depot'], (string) $b['depot']));
     usort($online, $nat);
     return ['battue' => ['id' => $id, 'title' => (string) $b['title']], 'groups' => $out, 'online' => $online];
 }
@@ -222,6 +222,10 @@ function bplus_hidden_names(PDO $pdo, int $battueId): array
 }
 function bplus_scrub(string $s, array $names): string
 {
+    require_once __DIR__ . '/noms_caches.php';
+    $all = []; // tous les prénoms, avec ou sans accents, une virgule après le nom ; ensuite le premier prénom seul, et ce qui le suit
+    foreach ($names as $n) { $all = array_merge($all, noms_ecritures(['first_name' => (string) $n['first'], 'last_name' => (string) $n['last']], [preg_split('/[\s-]+/u', trim((string) $n['first']))[0]], [], false)); }
+    $s = noms_retirer($s, $all, i18n_t('une personne de la famille'));
     foreach ($names as $n) {
         $first = trim((string) preg_split('/[\s-]+/u', (string) $n['first'])[0]); $last = trim((string) $n['last']);
         if ($last === '') { continue; }

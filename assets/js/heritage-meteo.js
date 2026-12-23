@@ -378,7 +378,8 @@
         const paths = [];
         if (r.station) pts.push({lat: r.station.lat, lon: r.station.lon, label: `Station : ${r.station.name}`, color: '#1f8a3b'});
         if (r.cell) { const h = r.cell.source === '20cr' ? 0.5 : 0.125; const {lat, lon} = r.cell; paths.push({coords: [[lat - h, lon - h], [lat - h, lon + h], [lat + h, lon + h], [lat + h, lon - h], [lat - h, lon - h]], color: '#c98a00', dashed: true}); }
-        const map = ext.miniMap ? ext.miniMap(pts, paths, {height: 380}) : '';
+        // ⊞ Comparer : seul le fond change d'une case à l'autre (un lieu, une station, un carreau : la météo d'un jour ne se dessine pas en carte)
+        const map = ext.miniMap ? ext.miniMap(pts, paths, {height: 380, compare: {kind: 'meteo', title: i18n('Météo d’autrefois'), fondOnly: true, note: i18n('Ici, seul le fond change d’une case à l’autre : la météo d’un jour ne se dessine pas sur une carte (un lieu, une station, un carreau).')}}) : '';
         const legend = `<ul class="wx-map-legend"><li><i style="--c:#0057d9"></i>${esc(r.place || 'Le lieu de l’événement')}</li>${r.station ? `<li><i style="--c:#1f8a3b"></i>Station ${esc(r.station.name)} (${Math.round(r.station.km)} km)</li>` : ''}${r.cell ? `<li><i class="sq"></i>Carreau ${r.cell.source === '20cr' ? '20CR (≈ 100 km)' : 'ERA5 (≈ 30 km)'}</li>` : ''}</ul>`;
         if (ext.openDialog) ext.openDialog({eyebrow: '🌦 MÉTÉO D’AUTREFOIS', title: 'Le lieu, la station et le carreau', body: `${map}${legend}`});
     }
@@ -606,8 +607,9 @@
                 </section></div></section>`;
         };
         draw();
-        const refresh = async () => { try { st = await api('meteo_status'); } catch (e) { statusErr(e); } cache.clear(); draw(); };
-        dlRedraw = draw; dlRefresh = refresh;
+        const redraw = () => { if (ws.querySelector('.wx-settings')) draw(); }; // un pack fini de télécharger, « ↶ Annuler » : jamais par-dessus un autre écran
+        const refresh = async () => { try { st = await api('meteo_status'); } catch (e) { statusErr(e); } cache.clear(); redraw(); };
+        dlRedraw = redraw; dlRefresh = refresh;
         // ce qui est en ligne (taille de chaque pack), et les téléchargements interrompus à reprendre
         api('meteo_dl_info').then(r => { DL.online = r.packs || {}; DL.err = r.error || ''; }).catch(x => { DL.online = {}; DL.err = x.message; }).finally(async () => {
             const ids = dlSaved(); for (const [k, id] of Object.entries(ids)) { if (DL.run[k]) continue; try { const r = await api('meteo_dl_resume', {id}); if (r.exists) DL.paused[k] = {id, received: r.received, size: r.size}; else dlForget(k); } catch (_) {} }

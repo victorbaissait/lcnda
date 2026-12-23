@@ -62,15 +62,8 @@ function dp25_people(PDO $pdo): array
 function dp25_parents(PDO $pdo): array
 {
     static $out = null; if ($out !== null) { return $out; }
-    $g = []; foreach ($pdo->query('SELECT id, gender FROM persons') as $r) { $g[(int) $r['id']] = (string) $r['gender']; }
-    $out = [];
-    foreach ($pdo->query("SELECT fc.child_id, f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id ORDER BY (fc.relation_to_partner1='biological') DESC, fc.id") as $r) {
-        $c = (int) $r['child_id']; if (isset($out[$c])) { continue; }
-        $fa = null; $mo = null;
-        foreach ([(int) $r['partner1_id'], (int) $r['partner2_id']] as $x) { if (!$x) { continue; } if (($g[$x] ?? '') === 'female') { $mo = $x; } else { $fa ??= $x; } }
-        $out[$c] = [$fa, $mo];
-    }
-    return $out;
+    require_once __DIR__ . '/filiation.php';
+    return $out = array_map(static fn($p) => [$p[0] ?: null, $p[1] ?: null], filiation_parents($pdo));
 }
 
 /** une date au jour près (« 1784-05-07 ») depuis sort_date ou la date écrite ; null sinon */

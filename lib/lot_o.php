@@ -20,6 +20,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/diagram_famille.php'; // dfa_*, dchf_*, dgn_*, dmo_*, dgo_*
 require_once __DIR__ . '/diagram_vie.php';     // dvi_families, dvi_months, dvi_widow
 require_once __DIR__ . '/dates_feter.php';     // df_hidden_people
+require_once __DIR__ . '/filiation.php';       // filiation_kinship
 
 const LO_CARDS = ['tempsclos', 'dispense', 'prenup', 'gravity', 'radius', 'widow', 'godname', 'orphans', 'land', 'signatures'];
 const LO_MAX = 400;
@@ -102,8 +103,8 @@ function lo_kin(PDO $pdo, int $a, int $b, int $max = 12): ?array
 {
     if ($a === $b || !$a || !$b) { return null; }
     $A = lo_anc($pdo, $a, $max); $B = lo_anc($pdo, $b, $max);
-    if (isset($A[$b])) { return ['direct' => true, 'canon' => $A[$b][0], 'civil' => $A[$b][0], 'da' => $A[$b][0], 'db' => 0, 'anc' => $b, 'ancs' => [$b], 'f' => 0.0]; }
-    if (isset($B[$a])) { return ['direct' => true, 'canon' => $B[$a][0], 'civil' => $B[$a][0], 'da' => 0, 'db' => $B[$a][0], 'anc' => $a, 'ancs' => [$a], 'f' => 0.0]; }
+    if (isset($A[$b])) { return ['direct' => true, 'canon' => $A[$b][0], 'civil' => $A[$b][0], 'da' => $A[$b][0], 'db' => 0, 'anc' => $b, 'ancs' => [$b]]; }
+    if (isset($B[$a])) { return ['direct' => true, 'canon' => $B[$a][0], 'civil' => $B[$a][0], 'da' => 0, 'db' => $B[$a][0], 'anc' => $a, 'ancs' => [$a]]; }
     $common = array_intersect_key($A, $B);
     if (!$common) { return null; }
     $best = null;
@@ -111,17 +112,13 @@ function lo_kin(PDO $pdo, int $a, int $b, int $max = 12): ?array
         $da = $A[$c][0]; $db = $B[$c][0]; $k = [max($da, $db), $da + $db, $c];
         if ($best === null || $k < $best) { $best = $k; }
     }
-    // F (Wright) : une contribution (1/2)^(n1+n2+1) par ancêtre commun le plus proche (pas un ancêtre d'un autre ancêtre commun)
+    // les ancêtres communs les plus proches (pas un ancêtre d'un autre ancêtre commun)
     $L = dgn_links($pdo); $isAncOfCommon = [];
     foreach ($common as $c => $_) { foreach ($L['parents'][$c] ?? [] as $p) { $p = (int) $p; if (isset($common[$p])) { $isAncOfCommon[$p] = true; } } }
-    $f = 0.0; $near = [];
-    foreach ($common as $c => $_) {
-        if (isset($isAncOfCommon[$c])) { continue; }
-        $near[] = $c; $f += 0.5 ** ($A[$c][0] + $B[$c][0] + 1);
-    }
+    $near = array_keys(array_diff_key($common, $isAncOfCommon));
     [$canon, $civil, $anc] = $best;
     $sp = array_values(array_filter($near, static fn($c) => $A[$c][0] === $A[$anc][0] && $B[$c][0] === $B[$anc][0]));
-    return ['direct' => false, 'canon' => $canon, 'civil' => $civil, 'da' => $A[$anc][0], 'db' => $B[$anc][0], 'anc' => $anc, 'ancs' => array_slice($sp ?: [$anc], 0, 2), 'f' => $f,
+    return ['direct' => false, 'canon' => $canon, 'civil' => $civil, 'da' => $A[$anc][0], 'db' => $B[$anc][0], 'anc' => $anc, 'ancs' => array_slice($sp ?: [$anc], 0, 2),
         'pa' => lo_path($A, $anc), 'pb' => lo_path($B, $anc)];
 }
 
@@ -187,7 +184,7 @@ function lo_dispense_pair(PDO $pdo, int $a, int $b): array
         'kin' => null, 'affinity' => null];
     if ($k) {
         $who = static fn(array $ids) => array_map(static fn($x) => lo_person_mini($pdo, (int) $x), $ids);
-        $out['kin'] = ['direct' => $k['direct'], 'canon' => $k['canon'], 'civil' => $k['civil'], 'da' => $k['da'], 'db' => $k['db'], 'f' => round($k['f'], 6),
+        $out['kin'] = ['direct' => $k['direct'], 'canon' => $k['canon'], 'civil' => $k['civil'], 'da' => $k['da'], 'db' => $k['db'], 'f' => $k['direct'] ? 0.0 : round(filiation_kinship($pdo, $a, $b), 6), // F (Wright), implexe compris
             'anc' => $who($k['ancs']), 'pa' => $who($k['pa'] ?? []), 'pb' => $who($k['pb'] ?? [])];
     }
     if ($aff) { $out['affinity'] = ['canon' => $aff['canon'], 'civil' => $aff['civil'], 'direct' => $aff['direct'], 'via' => lo_person_mini($pdo, $aff['via']), 'who' => lo_person_mini($pdo, $aff['who'])]; }

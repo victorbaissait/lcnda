@@ -74,7 +74,7 @@
                     <div data-ip-links hidden></div>`;
                 const preview = body => {
                     const box = body.querySelector('[data-ip-prev]'); if (!box) return;
-                    box.innerHTML = `<table><thead><tr><th>Acte</th><th>Personnes</th></tr></thead><tbody>${st.acts.slice(0, 8).map(a => `<tr><td>${esc(IM().actTitle(a))}${a.no ? ` · n° ${esc(a.no)}` : ''}</td><td>${a.people.map(p => `<span class="ip-who"><i>${esc(p.label)}</i> ${esc(IM().personText(p))}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table>${st.acts.length > 8 ? `<p class="ui-hint">… et ${esc(plural(st.acts.length - 8, 'autre acte', 'autres actes'))}.</p>` : ''}`;
+                    box.innerHTML = `<table><thead><tr><th>${i18n('Acte')}</th><th>Personnes</th></tr></thead><tbody>${st.acts.slice(0, 8).map(a => `<tr><td>${esc(IM().actTitle(a))}${a.no ? ` · n° ${esc(a.no)}` : ''}</td><td>${a.people.map(p => `<span class="ip-who"><i>${esc(p.label)}</i> ${esc(IM().personText(p))}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table>${st.acts.length > 8 ? `<p class="ui-hint">… et ${esc(plural(st.acts.length - 8, 'autre acte', 'autres actes'))}.</p>` : ''}`;
                 };
                 const people = st.acts.reduce((n, a) => n + a.people.length, 0);
                 return {count: st.acts.length, noun: 'acte', data: st, preview: '',
@@ -113,6 +113,7 @@
                 const digest = Number(body.querySelector('[name=ip_digest]')?.value || 0) || 0;
                 const r = await post('releves_import', {acts: st.acts, links, digest_id: digest, label: fs[0].name, format: st.prep.mode === 'csv' ? 'CSV d’un cercle' : 'Nimègue'});
                 undoToken = r.undo; await afterImport();
+                if (r.skipped?.length) A().toast?.(`⚠️ ${r.skipped[0]}${r.skipped.length > 1 ? ` (et ${r.skipped.length - 1} autre${r.skipped.length > 2 ? 's' : ''})` : ''}`, 'error');
                 const bits = [plural(r.acts, 'acte importé', 'actes importés'), r.created ? plural(r.created, 'fiche créée', 'fiches créées') : '', r.linked ? plural(r.linked, 'personne reliée', 'personnes reliées') : ''].filter(Boolean).join(', ');
                 return {message: `${bits}.`, undo: async () => { await post('releves_undo', {token: undoToken}); await afterImport(); }};
             }});
@@ -214,7 +215,7 @@
                 const c = await post('sources_refs_import', {text, mode: 'check'});
                 return {count: c.new, noun: 'source', feminine: true, data: {text}, ok: c.new > 0 ? undefined : false,
                     summaryHtml: c.new ? `<b>${esc(plural(c.new, 'source'))}</b> (fichier ${esc(c.format)})${c.dupes ? ` — ${esc(plural(c.dupes, 'déjà dans ta base, laissée', 'déjà dans ta base, laissées'))} de côté` : ''}` : `Rien de nouveau : ${esc(plural(c.dupes, 'référence est', 'références sont'))} déjà dans ta base.`,
-                    preview: `<table><thead><tr><th>Titre</th><th>Auteur</th><th>Sorte</th><th>Date</th></tr></thead><tbody>${(c.preview || []).map(r => `<tr><td>${esc(r.title)}</td><td>${esc(r.author)}</td><td>${esc(r.type)}</td><td>${esc(r.publication)}</td></tr>`).join('')}</tbody></table>`};
+                    preview: `<table><thead><tr><th>Titre</th><th>Auteur</th><th>Sorte</th><th>${i18n('Date')}</th></tr></thead><tbody>${(c.preview || []).map(r => `<tr><td>${esc(r.title)}</td><td>${esc(r.author)}</td><td>${esc(r.type)}</td><td>${esc(r.publication)}</td></tr>`).join('')}</tbody></table>`};
             },
             run: async an => {
                 const r = await post('sources_refs_import', {text: an.data.text, mode: 'run'}); undoToken = r.undo;

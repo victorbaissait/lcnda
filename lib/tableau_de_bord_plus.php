@@ -90,17 +90,18 @@ function dashplus_goal_values(PDO $pdo): array
     if ($pdo->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='act_transcriptions'")->fetchColumn()) {
         $transcribed = max($transcribed, (int) $pdo->query('SELECT count(*) FROM act_transcriptions')->fetchColumn());
     }
-    // générations complètes : la génération g (la racine = 1) a ses 2^(g-1) ancêtres
+    // générations complètes : la génération g (la racine = 1) a ses 2^(g-1) places connues, comme dans la liste des Sosa
+    // (un ancêtre présent deux fois — implexe — tient ses deux places) ; ancêtres Sosa : les personnes différentes
     $root = dashplus_sosa_root($pdo); $complete = 0; $sosa = 0;
     if ($root) {
-        [$parents] = dashplus_links($pdo);
-        $gen = [$root]; $seen = [$root => true];
-        for ($g = 1; $g <= 30 && $gen; $g++) {
-            if (count($gen) >= (1 << ($g - 1)) && $complete === $g - 1) { $complete = $g; }
-            $next = [];
-            foreach ($gen as $p) { foreach (array_slice($parents[$p] ?? [], 0, 2) as $a) { if (!isset($seen[$a])) { $seen[$a] = true; $next[] = $a; $sosa++; } } }
+        require_once __DIR__ . '/filiation.php';
+        $parents = filiation_parents($pdo);
+        for ($gen = [$root]; $complete < 20 && count($gen) === 1 << $complete; $complete++) {
+            $next = []; foreach ($gen as $p) { foreach ($parents[$p] ?? [] as $a) { if ($a) { $next[] = $a; } } }
             $gen = $next;
         }
+        $seen = [$root => true]; $gen = [$root];
+        while ($gen) { $p = array_pop($gen); foreach ($parents[$p] ?? [] as $a) { if ($a && !isset($seen[$a])) { $seen[$a] = true; $gen[] = $a; $sosa++; } } }
     }
     return $t + ['transcribed' => $transcribed, 'generations' => $complete, 'sosa' => $sosa];
 }
@@ -188,7 +189,7 @@ function dashplus_next(PDO $pdo, array $skip): array
     }
     if ($types['BIRT']) {
         $root = dashplus_sosa_root($pdo); $order = '';
-        if ($root) { [$parents] = dashplus_links($pdo); $seen = [$root => 0]; $q = [$root]; while ($q) { $p = array_shift($q); foreach ($parents[$p] ?? [] as $a) { if (!isset($seen[$a])) { $seen[$a] = $seen[$p] + 1; $q[] = $a; } } }
+        if ($root) { require_once __DIR__ . '/filiation.php'; $parents = filiation_parents($pdo); $seen = [$root => 0]; $q = [$root]; while ($q) { $p = array_shift($q); foreach ($parents[$p] ?? [] as $a) { if ($a && !isset($seen[$a])) { $seen[$a] = $seen[$p] + 1; $q[] = $a; } } }
             $near = array_slice(array_keys($seen), 0, 2000); if ($near) { $order = 'CASE WHEN p.id IN (' . implode(',', $near) . ') THEN 0 ELSE 1 END, '; } }
         $row = $pdo->query('SELECT p.id, ' . sprintf($name, 'p') . " AS nm FROM persons p
             WHERE COALESCE(p.kind,'human')<>'animal' AND COALESCE(p.is_locked,0)=0 AND trim(COALESCE(p.first_name,'') || COALESCE(p.last_name,''))<>''

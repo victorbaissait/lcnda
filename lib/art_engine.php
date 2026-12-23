@@ -585,7 +585,7 @@ function art_save_type(PDO $pdo, array $d): array
     if ($label === '') { throw new RuntimeException('Donne un nom à cette sorte de fiche.'); }
     $key = scalar_text($d['key'] ?? '', 'key');
     if ($key === '') {
-        $base = trim((string) preg_replace('/[^a-z0-9]+/', '_', strtolower((string) (iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $label) ?: 'sorte'))), '_') ?: 'sorte';
+        $base = trim((string) preg_replace('/[^a-z0-9]+/', '_', strtolower(ascii_fold($label))), '_') ?: 'sorte';
         $key = 't_' . substr($base, 0, 30); $n = 2;
         $s = $pdo->prepare('SELECT 1 FROM item_types WHERE key=?');
         while (true) { $s->execute([$key]); if (!$s->fetchColumn()) { break; } $key = 't_' . substr($base, 0, 30) . '_' . $n++; }

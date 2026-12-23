@@ -64,7 +64,7 @@
     const ROLES = [['header', 'En-tête', 'site-entete'], ['nav', 'Menu', 'site-menu'], ['main', 'Contenu principal', 'contenu'], ['section', 'Section', 'section'], ['footer', 'Pied de page', 'site-pied'], ['div', 'Carte', 'carte']];
     const NAMES = ['En-tête', 'Menu', 'Bandeau', 'Contenu principal', 'Section', 'Texte', 'Carte', 'Galerie', 'Image', 'Colonne', 'Citation', 'Contact', 'Pied de page', 'Vidéo', 'Son', 'Transcription', 'Dessin', 'Document', 'Diaporama'];
     const HELP = {select: 'Clic : choisir un élément (« Ceci est… ») · double-clic sur un texte : l’écrire · glisse un bloc depuis ＋ Blocs', text: 'Clic dans un texte pour l’écrire · Échap : fini · le code suit tout seul', play: '▶ Ton site comme un visiteur : tes scripts tournent, les liens entre pages marchent'};
-    const KIND_LABEL = {menu: 'Menu (tenu à jour)', person: 'Fiche', tree: 'Arbre', timeline: 'Frise', map: 'Carte', chart: 'Chiffres', photos: 'Photos d’une personne', place: 'Gens d’un lieu', diagram: 'Diagramme'};
+    const KIND_LABEL = {menu: 'Menu (tenu à jour)', person: 'Fiche', tree: 'Arbre', timeline: 'Frise', map: 'Carte', chart: 'Chiffres', photos: 'Photos d’une personne', place: 'Gens d’un lieu', diagram: 'Diagramme', arbrevif: 'Arbre interactif', frisevive: 'Frise interactive', mur: 'Mur des descendants', chiffresvifs: 'Chiffres de la famille', pdf: 'Document PDF'};
     /* 🎨 Styles → Espacements : [sélecteur, propriété, nom, valeur de départ (px), maximum] */
     const SPACING = [['.section', 'padding-block', 'Espace en haut et en bas des sections', 40, 160], ['.conteneur', 'padding-inline', 'Marge des côtés du contenu', 20, 120], ['.colonnes, .galerie', 'gap', 'Espace entre colonnes et photos', 24, 80], ['p', 'margin-bottom', 'Espace sous les paragraphes', 17, 60], ['h1, h2, h3', 'margin-bottom', 'Espace sous les titres', 12, 60], ['.carte', 'padding', 'Espace intérieur des cartes', 20, 80]];
     const MAX_HTML = 2000000;
@@ -117,7 +117,7 @@
         const seen = new Set(['style.css', 'script.js', ...pages.map(pageFile)]);
         const files = (Array.isArray(d.files) ? d.files : []).map(f => { const path = cleanPath(f?.path); return {id: String(f?.id || '').replace(/[^\w-]/g, '').slice(0, 24) || `f${newId().slice(1)}`, path, kind: kindOfExt(extOf(path)), content: String(f?.content ?? ''), pages: Array.isArray(f?.pages) ? f.pages.map(String).slice(0, 200) : []}; })
             .filter(f => f.path && !seen.has(f.path) && seen.add(f.path)).slice(0, 300);
-        return {v: 1, settings: {...b.settings, ...(d.settings || {})}, theme: {...b.theme, ...(d.theme || {})}, css: typeof d.css === 'string' ? d.css : b.css, js: typeof d.js === 'string' ? d.js : '', pages, files, frozen, breakpoints: bps, ...(d.v5a && typeof d.v5a === 'object' && !Array.isArray(d.v5a) ? {v5a: d.v5a} : {})}; // v5a : réglages du site familial complet (heritage-site-web-v5a.js)
+        return {v: 1, settings: {...b.settings, ...(d.settings || {})}, theme: {...b.theme, ...(d.theme || {})}, css: typeof d.css === 'string' ? d.css : b.css, js: typeof d.js === 'string' ? d.js : '', pages, files, frozen, breakpoints: bps, ...(d.v5a && typeof d.v5a === 'object' && !Array.isArray(d.v5a) ? {v5a: d.v5a} : {}), ...(d.avb && typeof d.avb === 'object' && !Array.isArray(d.avb) ? {avb: d.avb} : {}), ...(d.avA && typeof d.avA === 'object' && !Array.isArray(d.avA) ? {avA: d.avA} : {})}; // v5a : réglages du site familial complet (heritage-site-web-v5a.js)
     }
 
     /* ═════ 🗺 Les cartes sur leur fond ═════ */
@@ -221,7 +221,9 @@
                             <div class="segmented sw-devices" role="tablist" aria-label="Taille de l’écran" data-sw-devices></div>
                             <span class="spacer"></span>
                             <button type="button" class="button small secondary" data-sw-cmd="compat" title="🧭 Navigateurs : ce qui pourrait ne pas marcher sur Safari, Firefox, un vieux téléphone… et imiter un navigateur" aria-label="Navigateurs">🧭</button>
+                            ${ext.siteAvance ? `<button type="button" class="button small secondary" data-sw-cmd="avA" title="${esc(i18n('Site avancé : thèmes, clair/sombre, fil d’Ariane, plan du site, modèles de pages, visionneuse, images légères, verrou des pages, sous-sites par branche'))}">${esc(i18n('✨ Avancé'))}</button>` : ''}
                             ${ext.siteV5a ? `<button type="button" class="button small secondary" data-sw-cmd="v5a" title="${esc(i18n('Site familial complet : pages de toutes les personnes, index des noms, recherche, sitemap, verrou, mentions légales, langues, actualités, QR code'))}">${esc(i18n('🌳 Familial'))}</button>` : ''}
+                            ${ext.siteAvb ? `<button type="button" class="button small secondary" data-sw-cmd="avb-audit" title="${esc(i18n('♿ Accessibilité : contrastes, textes des images, titres, liens vagues, petits textes — chacun avec « corriger »'))}" aria-label="${esc(i18n('Accessibilité'))}">♿</button><button type="button" class="button small secondary" data-sw-cmd="avb" title="${esc(i18n('Diffusion et qualité : liens, moteurs, langues, hors ligne, visiteurs, auteurs, présentation, livre, nom de domaine'))}">${esc(i18n('🚀 Diffusion'))}</button>` : ''}
                             <button type="button" class="button small secondary" data-sw-cmd="publish" title="Mettre le site en ligne : Netlify, GitHub Pages ou ton hébergement (FTP sécurisé)">📤 Publier</button>
                             <button type="button" class="button small secondary" data-sw-cmd="browser" title="Ouvrir cette page dans un onglet du navigateur, comme un visiteur (isolée de l’app)">↗ Aperçu</button>
                         </div>
@@ -268,6 +270,7 @@
             api('website_render', {blocks: '[]'}).then(r => { if (r?.live && typeof r.live === 'object' && !Array.isArray(r.live)) { this._live = r.live; this.pushHtml(); } if (r?.css && !this.blocksCss) { this.blocksCss = r.css; this.pushCss(); } }).catch(() => {}); // styles des blocs, fonds des cartes interactives
             fetch('assets/js/heritage-site-web-diaporama.js?v=1').then(r => (r.ok ? r.text() : '')).then(t => { if (t) this.diapoJs = t; }).catch(() => {}); // 🎞️ les boutons ‹ › du diaporama, en mode ▶ Tester (pas pendant qu'on modifie : ils seraient enregistrés dans la page)
             fetch(document.querySelector('script[src*="site-carte-vive"]')?.src || 'assets/js/site-carte-vive.js?v=2').then(r => (r.ok ? r.text() : '')).then(t => { if (t && !this.carteJs) { this.carteJs = t; if (this.frame) this.reload(); } }).catch(() => {}); // la carte interactive bouge aussi ici // les styles des blocs (menu…), même sans bloc de la généalogie
+            fetch('assets/js/site-course-vive.js?v=1').then(r => (r.ok ? r.text() : '')).then(t => { if (t && !this.courseJs) { this.courseJs = t; if (this.frame && Object.keys(this.site.frozen).some(key => key.startsWith('course:'))) this.reload(); } }).catch(() => {}); // 🎢 une course à manipuler
             this.hist.reset();
             if (this.dirty) U.savedStatus?.(dlg, 'dirty');
             setTimeout(() => this.refreshFrozen().catch(() => {}), 50);
@@ -281,7 +284,7 @@
             return {
                 Fichier: () => [{icon: '＋', label: 'Nouveau site…', run: () => chooseTemplate(this.ctx)}, {icon: '📂', label: 'Ouvrir un dossier…', run: () => importFolder(this.ctx)}, {icon: '⤒', label: 'Importer un site (.zip)…', run: () => importZip(this.ctx)}, {icon: '🗂', label: 'Mes sites…', run: () => this.sitesMenu(this.$('[data-sw-sites]') || this.$('.ui-topbar'))}, {icon: '💾', label: 'Enregistrer', shortcut: '⌘S', run: () => this.save()}, {icon: '⧉', label: 'Enregistrer une copie…', run: () => this.saveAs()},
                     {icon: '🕘', label: 'Enregistrer comme nouvelle version', run: () => this.saveVersion()}, {icon: '🕘', label: 'Versions…', run: () => this.versions()}, '-',
-                    {icon: '⤓', label: 'Exporter…', run: () => this.exportDialog()}, ...(ext.siteV5a ? [{icon: '🌳', label: 'Site familial complet…', run: () => ext.siteV5a.open(this)}] : []), {icon: '📤', label: 'Publier en ligne…', run: () => this.publishDialog()}, {icon: '↗', label: 'Ouvrir l’aperçu dans le navigateur', run: () => this.openBrowser()}, '-', {icon: '×', label: 'Fermer', run: () => this.close()}],
+                    {icon: '⤓', label: 'Exporter…', run: () => this.exportDialog()}, ...(ext.siteV5a ? [{icon: '🌳', label: 'Site familial complet…', run: () => ext.siteV5a.open(this)}] : []), ...(ext.siteAvance ? [{icon: '✨', label: 'Site avancé…', run: () => ext.siteAvance.open(this)}] : []), ...(ext.siteAvb ? [{icon: '🚀', label: 'Diffusion et qualité…', run: () => ext.siteAvb.open(this)}, {icon: '📕', label: 'Le site en livre…', run: () => ext.siteAvb.open(this, 'livre')}, {icon: '♿', label: 'Accessibilité…', run: () => ext.siteAvb.audit(this)}] : []), {icon: '📤', label: 'Publier en ligne…', run: () => this.publishDialog()}, {icon: '↗', label: 'Ouvrir l’aperçu dans le navigateur', run: () => this.openBrowser()}, '-', {icon: '×', label: 'Fermer', run: () => this.close()}],
                 Édition: () => [{icon: '↶', label: 'Annuler', shortcut: '⌘Z', disabled: !this.hist.canUndo(), run: () => this.undo()}, {icon: '↷', label: 'Rétablir', shortcut: '⇧⌘Z', disabled: !this.hist.canRedo(), run: () => this.redo()}, '-',
                     {icon: '↑', label: 'Monter l’élément', disabled: !this.sel, run: () => this.move(-1)}, {icon: '↓', label: 'Descendre l’élément', disabled: !this.sel, run: () => this.move(1)}, {icon: '⧉', label: 'Dupliquer l’élément', disabled: !this.sel, run: () => this.duplicate()},
                     {icon: '</>', label: 'Voir l’élément dans le code', disabled: !this.sel, run: () => this.revealInCode(true)}, {icon: '🔎', label: 'Chercher dans tout le site…', shortcut: '⇧⌘F', run: () => this.searchAll()}, '-', {icon: '🗑', label: 'Supprimer l’élément', danger: true, disabled: !this.sel, run: () => this.remove()}],
@@ -317,7 +320,10 @@
                 if (c.swCmd === 'export') return this.exportDialog();
                 if (c.swCmd === 'browser') return this.openBrowser();
                 if (c.swCmd === 'publish') return this.publishDialog();
+                if (c.swCmd === 'avA') return ext.siteAvance?.open(this); // ✨ heritage-site-web-avance.js
                 if (c.swCmd === 'v5a') return ext.siteV5a?.open(this); // 🌳 heritage-site-web-v5a.js
+                if (c.swCmd === 'avb') return ext.siteAvb?.open(this); // 🚀 heritage-site-web-avb.js
+                if (c.swCmd === 'avb-audit') return ext.siteAvb?.audit(this); // ♿ heritage-site-web-avb.js
                 if (c.swCmd === 'compat') return this.compatDialog();
                 if (c.swMode) return this.setMode(c.swMode);
                 if (c.swLeft) { const pane = this.$('[data-sw-leftpane]'); if (b.closest('.sw-rail') && this.left === c.swLeft && !pane.hidden) return this.togglePane('left', false); this.left = c.swLeft; setPref('left', this.left); this.paintLeft(); return this.togglePane('left', true); }
@@ -411,7 +417,9 @@
             doc.querySelectorAll('[data-lc-block]').forEach(el => {
                 const a = k.blockAttrs(el);
                 if (a.kind === 'menu') { el.innerHTML = `<ul class="lc-menu-list">${this.site.pages.map(p => `<li><a href="${esc(pageFile(p))}"${p === this.page() ? ' aria-current="page"' : ''}>${esc(p.name)}</a></li>`).join('')}</ul>`; return; }
-                if (a.kind === 'diagram') { const fz = this.site.frozen[`diagram:${Number(a.diagram) || 0}`]; if (typeof fz === 'string' && fz) el.innerHTML = `<figure class="lc-diagramme">${fz}</figure>`; else { el.innerHTML = '<p class="lc-note">⏳ Je dessine le diagramme…</p>'; this.freezeDiagram(Number(a.diagram) || 0); } return; }
+                if (ext.siteAvance?.fill?.(this, el, a)) return; // ✨ 📄 un PDF : ses pages gardées dans le site
+                if (a.kind === 'diagram') { const fz = this.site.frozen[`diagram:${Number(a.diagram) || 0}`]; const cz = this.site.frozen[`course:${Number(a.diagram) || 0}`]; // 🎢 une course se lit et répond au survol (site-course-vive.js)
+                    if (typeof fz === 'string' && fz) el.innerHTML = `<figure class="lc-diagramme">${cz?.f ? `<div class="lc-course-vive" data-course="${esc(JSON.stringify(cz))}">${fz}</div>` : fz}</figure>`; else { el.innerHTML = '<p class="lc-note">⏳ Je dessine le diagramme…</p>'; this.freezeDiagram(Number(a.diagram) || 0); } return; }
                 if (a.kind === 'map' && a.fond && a.fond !== 'svg') { const mk = mapKey(a), fz = this.site.frozen[mk], pts = this.mapPts.get(ptsKey(a));
                     if (fz?.img && pts) { const live = String(a.vive) === '1' && fz.view ? (this.liveFonds[a.fond] || this.liveFonds.osm) : null;
                         const img = `<img class="lc-map-img" src="${esc(fz.img)}" alt="Carte des lieux">`;
@@ -432,9 +440,11 @@
             this.dgPending.add(key);
             let svg = '';
             try { svg = String(await ext.diagramSvg?.(id) || ''); } catch (_) { svg = ''; }
+            // 🎢 un diagramme en mouvement : la course à manipuler, relue sans les vivants, à côté de son image fixe
+            let course = null; try { const I = ext.diagramsInternals, d = ext.courseMouvement && await I?.get?.(id); if (d && ext.courseMouvement.on(I.specOf(d))) { const sp = await I.resolveLive(I.specOf(d), {share: true}), P = await ext.courseSorties.packOf(sp, {format: ext.courseMouvement.formatOf(sp), limit: 1.5e6}); if (P) { svg = P.still; delete P.still; delete P.css; course = P; } } } catch (e) { console.error(e); }
             this.dgPending.delete(key);
             if (!/^\s*<svg\b/i.test(svg)) svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 60"><text x="10" y="35" font-size="14">Diagramme introuvable (supprimé ?)</text></svg>';
-            const changed = this.site.frozen[key] !== svg; this.site.frozen[key] = svg;
+            const ck = `course:${id}`, changed = this.site.frozen[key] !== svg || JSON.stringify(this.site.frozen[ck] || null) !== JSON.stringify(course); this.site.frozen[key] = svg; if (course) this.site.frozen[ck] = course; else delete this.site.frozen[ck];
             if (changed) { this.frozenChanged(); this.pushHtml(); }
             return changed;
         }
@@ -472,7 +482,8 @@
         /** ce qui a été figé et ne sert plus (bloc retiré) part à l'enregistrement */
         pruneFrozen() {
             const k = K(), used = new Set();
-            this.site.pages.forEach(p => k.parse(p.html).querySelectorAll('[data-lc-block="diagram"], [data-lc-block="map"]').forEach(el => { const a = k.blockAttrs(el); used.add(a.kind === 'diagram' ? `diagram:${Number(a.diagram) || 0}` : mapKey(a)); }));
+            this.site.pages.forEach(p => k.parse(p.html).querySelectorAll('[data-lc-block="diagram"], [data-lc-block="map"]').forEach(el => { const a = k.blockAttrs(el); used.add(a.kind === 'diagram' ? `diagram:${Number(a.diagram) || 0}` : mapKey(a)); if (a.kind === 'diagram') used.add(`course:${Number(a.diagram) || 0}`); }));
+            ext.siteAvance?.usedFrozen?.(this).forEach(key => used.add(key)); // ✨ les pages des PDF (pdf:…)
             Object.keys(this.site.frozen).forEach(key => { if (!used.has(key)) delete this.site.frozen[key]; });
         }
         async fetchBlocks(list) {
@@ -494,15 +505,15 @@
             css = inlineImages([css, ...this.filesFor('css').map(f => `/* ${f.path} */\n${f.content}`)].join('\n'), this.site.files);
             return css.replace(/url\(\s*(["']?)media\//gi, `url($1${base}`);
         }
-        themeFull() { return `${themeCss(this.site.theme)}\n${this.blocksCss}\n${cadreCss(this.site)}`; }
+        themeFull() { return `${themeCss(this.site.theme)}\n${this.blocksCss}\n${cadreCss(this.site)}${ext.siteAvance ? `\n${ext.siteAvance.previewCss(this.site)}` : ''}`; }
         /** 🖌 le cadre du bloc choisi (data-cadre) ; « Pour tous les blocs » : celui du site (theme.cadre) ; ↶ par l'historique de l'éditeur */
         cadreEdit(anchor) {
             const C = window.LCNDA_EXT?.cadres, s = this.sel; if (!C || !s?.block || this.isPhp()) return;
             const k = K(), read = () => C.fromAttr(k.elByPath(k.parse(this.page().html), s.path)?.getAttribute('data-cadre') || ''), before = read(), name = s.name || i18n(KIND_LABEL[s.block] || s.block);
             const put = st => { const v = C.toAttr(st); this.mutate((doc, el) => { if (!el || !el.hasAttribute('data-lc-block')) return false; if (v) el.setAttribute('data-cadre', v); else el.removeAttribute('data-cadre'); }); this.pushCss(); };
             C.editor(anchor, before, put, {title: name, head: false, base: this.site.theme.cadre || null,
-                all: st => { put({}); if (C.isEmpty(st)) delete this.site.theme.cadre; else this.site.theme.cadre = C.clean(st); this.changed(true); this.pushCss(); A().undoToast?.(i18n('Tous les blocs du site ont ce cadre'), {undo: () => this.undo()}); },
-                onClose: (st, changed) => { if (changed) A().undoToast?.(i18n('Cadre de « {nm} » changé', {nm: name}), {undo: () => put(before)}); }});
+                all: st => { put({}); if (C.isEmpty(st)) delete this.site.theme.cadre; else this.site.theme.cadre = C.clean(st); this.changed(true); this.pushCss(); this.undoable(i18n('Tous les blocs du site ont ce cadre')); },
+                onClose: (st, changed) => { if (!changed) return; const pg = this.page().id; A().undoToast?.(i18n('Cadre de « {nm} » changé', {nm: name}), {undo: () => { if (this.page().id !== pg || this.sel?.path !== s.path) throw new Error(i18n('d’autres changements ont suivi : utilise ↶ dans la barre de l’outil')); put(before); }}); }});
         }
         /** 🧩 le motif du fond du site : la grille commune des fonds (app-fond-partout.js) ; gardé dans le thème (fond, fondP) avec son CSS tout fait
          *  (fondImg, fondSize, fondRep, fondCol : revérifiés par lib/website.php), pour que le site exporté ou publié ait le même fond */
@@ -522,7 +533,7 @@
             const C = window.LCNDA_EXT?.cadres; if (!C) return;
             const before = C.clean(this.site.theme.cadre);
             const put = st => { if (C.isEmpty(st)) delete this.site.theme.cadre; else this.site.theme.cadre = C.clean(st); this.changed(true); this.pushCss(); };
-            C.editor(anchor, before, put, {title: i18n('tous les blocs du site'), head: false, onClose: (st, changed) => { if (changed) A().undoToast?.(i18n('Cadre de tous les blocs changé'), {undo: () => put(before)}); }});
+            C.editor(anchor, before, put, {title: i18n('tous les blocs du site'), head: false, onClose: (st, changed) => { if (changed) this.undoPart(i18n('Cadre de tous les blocs changé'), () => C.clean(this.site.theme.cadre), put, before); }});
         }
         srcdoc() {
             const k = K(), origin = location.origin, play = this.mode === 'play';
@@ -534,7 +545,7 @@
             const out = `<!doctype html><html lang="${esc(this.site.settings.lang || 'fr')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="${esc(csp)}">`
                 + (this.imitate && ext.siteCompat ? `<script data-lcb${NS}>try{Object.defineProperty(navigator,'userAgent',{get:function(){return ${JSON.stringify(ext.siteCompat.ua(this.imitate)).replace(/</g, '\\u003c')};}});}catch(e){}<\/script>` : '')
                 + `<style id="lcb-theme">${safe(this.themeFull())}</style><style id="lcb-user">${safe(this.cssFor())}</style><style id="lcb-bridge">${k.BRIDGE_CSS}</style></head><body>${this.fillBlocks(this.pageSrc())}`
-                + `<script data-lcb${NS}>${k.BRIDGE}<\/script>${this.carteJs ? `<script data-lcb${NS}>${safe(this.carteJs)}<\/script>` : ''}${play && this.diapoJs ? `<script data-lcb${NS}>${safe(this.diapoJs)}<\/script>` : ''}${play ? `<script data-lcb${NS}>${k.CONSOLE_HOOK || ''}<\/script>` : ''}`;
+                + `<script data-lcb${NS}>${k.BRIDGE}<\/script>${this.carteJs ? `<script data-lcb${NS}>${safe(this.carteJs)}<\/script>` : ''}${play && this.courseJs ? `<script data-lcb${NS}>${safe(this.courseJs)}<\/script>` : ''}${play && this.diapoJs ? `<script data-lcb${NS}>${safe(this.diapoJs)}<\/script>` : ''}${play && ext.siteAvance ? `<script data-lcb${NS}>${safe(ext.siteAvance.playJs(this.site))}<\/script>` : ''}${play ? `<script data-lcb${NS}>${k.CONSOLE_HOOK || ''}<\/script>` : ''}`;
             // 🧾 la console : où commence chacun de tes scripts dans la page de l'aperçu (une erreur « ligne 40 » → script.js ligne 3)
             let all = out; this.consoleMap = [];
             users.forEach(([key, x]) => { const tag = `<script data-lcb${NS}>`, body = safe(x); this.consoleMap.push({key, start: all.length + tag.length, end: all.length + tag.length + body.length}); all += `${tag}${body}<\/script>`; });
@@ -850,9 +861,9 @@
             const items = [{key: 'css', path: 'css/style.css', main: true}, {key: 'js', path: 'js/script.js', main: true}, ...this.site.files.map(f => ({key: `f:${f.id}`, path: f.path}))];
             const fileRow = (it, depth) => { const t = this.tabInfo(it.key), f = t.file, where = it.main ? 'principal · tout le site' : f.kind === 'css' || f.kind === 'js' ? (f.pages.length ? `sur ${plural(f.pages.length, 'page')}` : 'sur toutes les pages') : f.kind === 'php' ? 'à inclure' : FILE_KINDS[f.kind].label;
                 return `<div class="sw-pagerow sw-frow${it.key === cur ? ' is-active' : ''}" style="--d:${depth}"${it.main ? '' : ` draggable="true" data-sw-fdrag="${esc(it.key)}"`}><button type="button" class="sw-pagename" data-sw-fopen="${esc(it.key)}" title="${esc(t.title)}${it.main ? '' : ' — glisser sur un dossier pour l’y ranger'}"><b><span class="sw-fico k-${t.kind}" aria-hidden="true">${esc(FILE_KINDS[t.kind].ico)}</span> ${esc(it.path.split('/').pop())}</b><small>${esc(where)}</small></button>
-                    <span class="sw-pageacts">${f ? `<button type="button" class="icon-button small" data-sw-frename="${esc(it.key)}" title="Renommer (l’extension change le format)" aria-label="Renommer">✎</button>` : ''}<button type="button" class="icon-button small" data-sw-fmenu="${esc(it.key)}" title="Plus : déplacer, format, pages où il est lié, dupliquer, supprimer" aria-label="Plus">⋯</button></span></div>`; };
+                    <span class="sw-pageacts">${f ? `<button type="button" class="icon-button small" data-sw-frename="${esc(it.key)}" title="Renommer (l’extension change le format)" aria-label="Renommer">✎</button>` : ''}<button type="button" class="icon-button small" data-sw-fmenu="${esc(it.key)}" title="Plus : déplacer, format, pages où il est lié, dupliquer, supprimer" aria-label="${i18n('Plus')}">⋯</button></span></div>`; };
             const folderRow = (d, depth, n) => `<div class="sw-pagerow sw-folder" style="--d:${depth}" data-sw-fdrop="${esc(d)}"><button type="button" class="sw-pagename" data-sw-ftoggle="${esc(d)}" title="Dossier ${esc(d)}/ — déposer un fichier ici pour l’y ranger" aria-expanded="${!closed.has(d)}"><b><span class="sw-ftw" aria-hidden="true">${closed.has(d) ? '▸' : '▾'}</span> 📁 ${esc(d.split('/').pop())}</b><small>${plural(n, 'fichier')}</small></button>
-                <span class="sw-pageacts"><button type="button" class="icon-button small" data-sw-fnewin="${esc(d)}" title="Nouveau fichier dans ${esc(d)}/" aria-label="Nouveau fichier ici">＋</button>${['css', 'js'].includes(d) ? '' : `<button type="button" class="icon-button small" data-sw-dirmenu="${esc(d)}" title="Dossier : renommer, nouveau sous-dossier, supprimer" aria-label="Plus">⋯</button>`}</span></div>`;
+                <span class="sw-pageacts"><button type="button" class="icon-button small" data-sw-fnewin="${esc(d)}" title="Nouveau fichier dans ${esc(d)}/" aria-label="Nouveau fichier ici">＋</button>${['css', 'js'].includes(d) ? '' : `<button type="button" class="icon-button small" data-sw-dirmenu="${esc(d)}" title="Dossier : renommer, nouveau sous-dossier, supprimer" aria-label="${i18n('Plus')}">⋯</button>`}</span></div>`;
             const dirs = this.folders(), out = [];
             const walk = (dir, depth) => {
                 dirs.filter(d => d.includes('/') ? d.slice(0, d.lastIndexOf('/')) === dir : dir === '').forEach(d => { const n = items.filter(it => it.path.startsWith(d + '/')).length; out.push(folderRow(d, depth, n)); if (!closed.has(d)) walk(d, depth + 1); });
@@ -894,7 +905,7 @@
             gone.forEach(f => { if (this.tabs?.includes(`f:${f.id}`)) this.tabs = this.tabs.filter(k => k !== `f:${f.id}`); });
             if (gone.some(f => this.codeTab === `f:${f.id}`)) this.setCodeTab('html', true);
             this.changed(true); this.paintLeft(); this.paintTabs(); this.pushCss(); this.pushHtml();
-            A().undoToast?.(`📁 ${d}/ supprimé (${plural(gone.length, 'fichier')})`, {undo: () => this.undo()});
+            this.undoable(`📁 ${d}/ supprimé (${plural(gone.length, 'fichier')})`);
         }
         /** glisser un fichier sur un dossier de la liste */
         bindFileDrag(pane) {
@@ -915,6 +926,10 @@
             if (!from || !to || (from === to && fromExt === toExt)) return;
             const re = new RegExp(`(\\shref\\s*=\\s*["'])${from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\.${fromExt}(?=[#"'?])`, 'gi');
             this.site.pages.forEach(pg => { pg.html = pg.html.replace(re, `$1${to}.${toExt}`); }); this.site.files.forEach(f => { if (f.kind === 'php' || f.kind === 'html') f.content = f.content.replace(re, `$1${to}.${toExt}`); });
+            if (from !== to) this.site.files.forEach(f => { if (f.pages?.includes(from)) f.pages = f.pages.map(x => (x === from ? to : x)); }); // un fichier CSS ou JS réservé à cette page le reste
+            const av = this.site.avb, tr = av?.tr?.pages; // 🌍 🤝 traductions et auteur sont rangés par l'adresse de la page : ils la suivent (sinon l'enregistrement les perd)
+            Object.values(tr || {}).forEach(by => Object.values(by || {}).forEach(x => { if (typeof x?.html === 'string') x.html = x.html.replace(re, `$1${to}.${toExt}`); }));
+            if (from !== to) [tr, av?.authors].forEach(m => { if (m?.[from]) { m[to] = m[from]; delete m[from]; } });
             if (this.codeTab === 'html') this.code.value = this.page().html;
         }
         async pageAction(act, i) {
@@ -922,11 +937,15 @@
             if (act === 'add') return this.addPage();
             if (act === 'rename') { const n = await A().askText({title: '✎ Renommer la page', message: 'Le nom de la page (il apparaît dans le menu) :', value: p.name, okLabel: 'Enregistrer'}); if (!n?.trim()) return; const [nm, ex] = splitExt(n); p.name = nm.slice(0, 80); if (i) { const old = p.slug; p.slug = this.uniqueSlug(slugOf(p.name), i); this.relink(old, p.slug, p.ext); } if (ex && ex !== p.ext) this.setPageFile(p, p.slug, ex); this.changed(true); this.paintPages(); return this.pushHtml(); }
             if (act === 'up' || act === 'down') { const j = act === 'up' ? i - 1 : i + 1; if (j < 1 || j >= pages.length || i < 1) return; [pages[i], pages[j]] = [pages[j], pages[i]]; if (this.pageIdx === i) this.pageIdx = j; else if (this.pageIdx === j) this.pageIdx = i; this.changed(true); this.paintPages(); return this.pushHtml(); }
-            if (act === 'dup') { const c = {...p, id: newId(), name: `${p.name} (copie)`}; c.slug = this.uniqueSlug(slugOf(c.name), -1); pages.splice(i + 1, 0, c); this.changed(true); return this.goPage(i + 1); }
+            if (act === 'dup') { const c = {...p, id: newId(), name: `${p.name} (copie)`}; c.slug = this.uniqueSlug(slugOf(c.name), -1); pages.splice(i + 1, 0, c);
+                const av = this.site.avA; if (av?.locked?.includes(p.id)) av.locked = [...av.locked, c.id]; if (av?.parents?.[p.id]) av.parents = {...av.parents, [c.id]: av.parents[p.id]}; // la copie d'une page 🔒 est protégée elle aussi
+                this.changed(true); return this.goPage(i + 1); }
             if (act === 'del' && i > 0) {
                 const gone = pages.splice(i, 1)[0]; if (this.pageIdx >= pages.length) this.pageIdx = pages.length - 1; else if (this.pageIdx === i) this.pageIdx = Math.max(0, i - 1);
                 this.changed(true); this.goPage(this.pageIdx);
-                A().undoToast?.(i18n('Page « {name} » supprimée', {name: gone.name}), {undo: () => { pages.splice(i, 0, gone); this.changed(true); this.goPage(i); }});
+                A().undoToast?.(i18n('Page « {name} » supprimée', {name: gone.name}), {undo: () => { // la page revient dans le site d'aujourd'hui (⌘Z l'a peut-être déjà remise)
+                    if (this.closed) throw new Error(i18n('Le site est fermé.')); const now = this.site.pages; if (now.some(x => x.id === gone.id)) return {already: true};
+                    const k = Math.min(i, now.length); now.splice(k, 0, gone); gone.slug = this.uniqueSlug(gone.slug, k); this.changed(true); this.goPage(k); }});
             }
         }
         uniqueSlug(s, self) { let out = s === 'index' ? 'page' : s, k = 2; while (this.site.pages.some((p, j) => j !== self && p.slug === out)) out = `${s}-${k++}`; return out; }
@@ -937,7 +956,7 @@
             const name = nm.slice(0, 80), k = K(), doc = k.parse(this.page().html);
             const head = doc.body.querySelector(':scope > header')?.outerHTML || k.BLOCKS.find(b => b.key === 'header').html({title: this.site.settings.title});
             const foot = [...doc.body.querySelectorAll(':scope > footer')].pop()?.outerHTML || k.BLOCKS.find(b => b.key === 'footer').html({title: this.site.settings.title});
-            const text = k.BLOCKS.find(b => b.key === 'text').html({}).replace('Un titre', esc(name));
+            const text = k.BLOCKS.find(b => b.key === 'text').html({}).replace('Un titre', () => esc(name));
             const mid = bare ? '' : `${text}\n\n`; // bare : sans le texte d'exemple (une page faite pour ce qu'un autre outil envoie)
             const np = {id: newId(), name, slug: this.uniqueSlug(slugOf(name), -1), title: '', desc: '', html: ext === 'php' ? `<?php include 'includes/entete.php'; ?>\n\n${mid}${foot}\n` : `${head}\n\n${mid}${foot}\n`, ext};
             if (md) { np.html = `${head}\n\n${foot}\n`; this.setMd(np, `# ${name}\n\n${i18n('Ton texte ici, en **Markdown** : un titre commence par #, une liste par -, un lien s’écrit [texte](page.html).')}\n`); }
@@ -956,6 +975,7 @@
         /* ── les champs (panneaux de gauche et de droite) ── */
         fieldInput(e, final) {
             const t = e.target; if (!this.dlg.contains(t)) return;
+            if (ext.siteAvance?.gridField?.(this, t, final)) return; // ✨ 🧱 la grille
             if (t.dataset.swTh) { const k2 = t.dataset.swTh; this.site.theme[k2] = t.type === 'range' ? Number(t.value) : t.value; this.changed(final); this.pushCss(); return; }
             if (t.dataset.swSp) { const [sel, prop] = t.dataset.swSp.split('|'), sc = this.spScreen || 'all'; this.setSiteDecl(sel, prop, `${t.value}px`, sc === 'all' ? null : this.bp(sc).query, final); const o = t.nextElementSibling; if (o) o.textContent = `${t.value} px`; if (final) this.paintLeft(); return; }
             if (t.matches('[data-sw-pext]') && final) return this.setPageFile(this.page(), this.page().slug, t.value === 'php' ? 'php' : 'html');
@@ -1088,10 +1108,10 @@
             if (np) { this.sel.path = np; this.post({type: 'select', path: np, report: true}); this.hist.commit(); }
         }
         remove() {
-            if (!this.sel) return; const what = this.sel.name || this.label(this.sel); const before = this.page().html, pi = this.pageIdx;
+            if (!this.sel) return; const what = this.sel.name || this.label(this.sel);
             this.mutate((doc, el) => { if (!el) return false; el.remove(); });
             this.sel = null; this.paintPanel(); this.whereText(); this.hist.commit();
-            A().undoToast?.(`« ${what} » retiré de la page`, {undo: () => { this.site.pages[pi].html = before; this.goPage(pi); this.changed(true); this.hist.commit(); }});
+            this.undoable(`« ${what} » retiré de la page`);
         }
         async insertBlock(key, at = null) {
             const k = K(), b = k.BLOCKS.find(x => x.key === key); if (!b) return;
@@ -1163,7 +1183,7 @@
             const R = ext.siteHtmlRef, fold = t => String(t || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(), q = fold(this.refQ).replace(/^<|>$/g, '').trim();
             const list = R.ELEMENTS.filter(e => !q || e[0] === q || fold(`${e[0]} ${e[1]} ${i18n(e[1])} ${e[5].join(' ')}`).includes(q)).sort((a, b) => (b[0] === q) - (a[0] === q));
             if (!list.length) return '<p class="sw-hint">Aucun élément ne correspond.</p>';
-            return list.slice(0, 120).map(e => `<details class="sw-ref-el"${e[0] === q ? ' open' : ''}><summary><code>&lt;${esc(e[0])}&gt;</code> ${esc(i18n(e[1]))}</summary>${this.htmlRefDetails(e)}</details>`).join('');
+            return list.slice(0, 120).map(e => `<details class="sw-ref-el"${e[0] === q ? ' open' : ''}><summary><code>&lt;${esc(e[0])}&gt;</code> ${esc(i18n(e[1], e[0] === 'sub' ? {ctx: 'typo'} : undefined))}</summary>${this.htmlRefDetails(e)}</details>`).join('');
         }
         attrRefList() {
             const X = ext.siteHtmlAttrs, fold = t => String(t || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(), q = fold(this.refQ).replace(/[="'\s]+$/, '').trim();
@@ -1197,7 +1217,7 @@
         /** la ligne sous « Ceci est… » : ce qu'est cet élément, et un clic pour le détail */
         htmlRefLine(tag) {
             const e = ext.siteHtmlRef?.get(tag); if (!e) return '';
-            return `<details class="sw-ref-el sw-ref-this"><summary>📖 &lt;${esc(e[0])}&gt; : ${esc(i18n(e[1]))}</summary>${this.htmlRefDetails(e).replace(/<div class="sw-row">[\s\S]*?<\/div>/, '')}<small class="sw-hint">D’après la norme HTML du WHATWG (CC BY 4.0), traduit.</small></details>`;
+            return `<details class="sw-ref-el sw-ref-this"><summary>📖 &lt;${esc(e[0])}&gt; : ${esc(i18n(e[1], e[0] === 'sub' ? {ctx: 'typo'} : undefined))}</summary>${this.htmlRefDetails(e).replace(/<div class="sw-row">[\s\S]*?<\/div>/, '')}<small class="sw-hint">D’après la norme HTML du WHATWG (CC BY 4.0), traduit.</small></details>`;
         }
         bindHtmlRef(pane) {
             const q = pane.querySelector('[data-sw-refq]'); if (!q) return;
@@ -1249,7 +1269,7 @@
                 return U.panelSection({title: i18n('🌳 Bloc de la généalogie : {what}', {what: i18n(KIND_LABEL[s.block] || s.block)}), key: 'sw-block', open: true, body: `<div class="form-grid one-column sw-form">${opts.join('')}</div><p class="sw-hint">Rempli avec ta base, figé à l’export, sans personne vivante ni fiche confidentielle.</p>`});
             };
             const av = s.tag === 'video' ? ['video', i18n('Vidéo'), i18n('🎬 Changer la vidéo…')] : s.tag === 'audio' ? ['audio', i18n('Son'), i18n('🎧 Changer le son…')] : null;
-            const content = this.cdgPanel(s) + (av ? U.panelSection({title: av[1], key: 'sw-av', open: true, body: `<div class="form-grid one-column sw-form"><button type="button" class="button small secondary" data-sw-act="av-change" data-v="${av[0]}">${esc(av[2])}</button><p class="sw-hint">${esc(i18n('Le fichier part avec le site (dossier medias/) à l’export et à la publication.'))}</p></div>`})
+            const content = this.cdgPanel(s) + (ext.siteAvance?.panelHtml?.(this, s) || '') + (av ? U.panelSection({title: av[1], key: 'sw-av', open: true, body: `<div class="form-grid one-column sw-form"><button type="button" class="button small secondary" data-sw-act="av-change" data-v="${av[0]}">${esc(av[2])}</button><p class="sw-hint">${esc(i18n('Le fichier part avec le site (dossier medias/) à l’export et à la publication.'))}</p></div>`})
                 : s.tag === 'img' ? U.panelSection({title: 'Image', key: 'sw-img', open: true, body: `<div class="form-grid one-column sw-form"><button type="button" class="button small secondary" data-sw-act="image">🖼 Changer l’image…</button><label>${i18n('Texte de remplacement (pour qui ne voit pas l’image)')}<input type="text" data-sw-at="alt" value="${esc(s.alt)}" maxlength="200"></label></div>`})
                 : s.tag === 'a' ? U.panelSection({title: 'Lien', key: 'sw-link', open: true, body: `<div class="form-grid one-column sw-form"><label>${i18n('Adresse')}<input type="text" data-sw-at="href" value="${esc(s.href)}" placeholder="page.html, https://…, mailto:…" maxlength="300"></label><div class="sw-chips">${this.site.pages.map(p => `<button type="button" class="sw-chip" data-sw-act="link" data-v="${esc(pageFile(p))}">📄 ${esc(p.name)}</button>`).join('')}</div></div>`}) : '');
             pane.innerHTML = `<div class="sw-this"><button type="button" class="sw-pane-x sw-pane-x-r" data-sw-toggle="panel" title="Cacher ce panneau (la languette sur le bord, ou ◨, le remet)" aria-label="Cacher le panneau Ceci est">⇥</button><small>${i18n('Ceci est')}</small><b data-i18n-off>${esc(s.name || (s.block ? i18n(KIND_LABEL[s.block]) : '') || s.tag)}</b><code>${esc(this.label(s))}</code>${s.text ? `<span class="sw-this-txt" data-i18n-off>« ${esc(s.text.slice(0, 70))}${s.text.length > 70 ? '…' : ''} »</span>` : ''}${this.htmlRefLine(s.tag)}</div>
@@ -1265,7 +1285,7 @@
                 ${U.panelSection({title: 'Couleur', key: 'sw-color', open: false, body: `<div class="sw-colors">${color('color', 'Texte', cs.color)}${color('background-color', 'Fond', cs.bg)}</div><button type="button" class="button small secondary" data-sw-act="nobg">Sans fond</button>`})}
                 ${U.panelSection({title: 'Texte', key: 'sw-text', open: false, body: `<div class="sw-fonts"><button type="button" class="button small secondary" data-sw-act="font">Aa · ${esc((st.get('font-family') || cs.font || '').split(',')[0].replace(/["']/g, '') || i18n('Police'))}</button></div>${range('font-size', 'Taille', 10, 96, px(cs.size), 17)}
                     <div class="segmented sw-align">${[['left', '⟸ Gauche'], ['center', '≡ Centré'], ['right', 'Droite ⟹']].map(([v, l]) => `<button type="button" data-sw-act="align" data-v="${v}" class="${(st.get('text-align') || cs.align) === v ? 'is-active' : ''}">${l}</button>`).join('')}</div>
-                    <label class="ui-toggle"><input type="checkbox" data-sw-st="font-weight" value="bold"${/^(bold|700|800|900)$/.test(st.get('font-weight') || '') ? ' checked' : ''}><i></i>Gras</label>`})}`;
+                    <label class="ui-toggle"><input type="checkbox" data-sw-st="font-weight" value="bold"${/^(bold|700|800|900)$/.test(st.get('font-weight') || '') ? ' checked' : ''}><i></i>${i18n('Gras')}</label>`})}`;
             pane.querySelector('[data-sw-tag]')?.addEventListener('change', e => this.setTag(e.target.value));
             pane.querySelectorAll('input[type=range][data-sw-st="max-width"]').forEach(r => { r.dataset.zeroOff = '1'; });
             U.scan?.(pane);
@@ -1309,6 +1329,7 @@
         async panelAction(act, b) {
             const s = this.sel; if (!s) return;
             if (act === 'cdg-edit' || act === 'cdg-layout') return this.cdgAction(act);
+            if (act.startsWith('avA-')) return ext.siteAvance?.panelAction?.(this, act, b); // ✨ grille, blocs avancés
             if (act === 'up') return this.move(-1); if (act === 'down') return this.move(1); if (act === 'dup') return this.duplicate(); if (act === 'del') return this.remove();
             if (act === 'code') return this.revealInCode(true);
             if (act === 'cadre') return this.cadreEdit(b);
@@ -1332,7 +1353,7 @@
                 else if (ext.openDiagramEditor) d = await new Promise(res => { let id = 0; ext.openDiagramEditor(null, {onSave: x => { id = Number(x) || id; }, onClose: () => res(id ? {id, name: 'Mon diagramme'} : null)}); });
                 if (!d) return; this.setBlockAttr('diagram', String(d.id)); this.setAttr('data-lc-name', `Diagramme ${d.name}`); return;
             }
-            if (act === 'dg-edit') { const id = Number(s.battrs?.diagram) || 0; if (!id || !ext.openDiagramEditor) return; ext.openDiagramEditor(id, {onSave: () => { delete this.site.frozen[`diagram:${id}`]; this.freezeDiagram(id, true); }}); return; }
+            if (act === 'dg-edit') { const id = Number(s.battrs?.diagram) || 0; if (!id || !ext.openDiagramEditor) return; ext.openDiagramEditor(id, {onSave: () => { delete this.site.frozen[`diagram:${id}`]; delete this.site.frozen[`course:${id}`]; this.freezeDiagram(id, true); }}); return; }
             if (act === 'block-place') { const p = await K().pickPlace('Quel lieu ?'); if (!p) return; this.setBlockAttr('place', String(p.id)); if (p.name) this.setAttr('data-lc-name', `Gens de ${p.name}`); }
         }
         setAttrStyle(style) {
@@ -1479,7 +1500,7 @@
             }
             if (t.page) items.push({icon: '⧉', label: 'Dupliquer la page', run: () => this.pageAction('dup', this.site.pages.indexOf(t.page))});
             items.push('-', {icon: '×', label: 'Fermer l’onglet', disabled: this.tabs.length < 2 || this.ftStyle !== 'tabs', run: () => this.closeTab(key)});
-            if (t.file) items.push({icon: '🗑', label: 'Supprimer le fichier', danger: true, run: () => { if (this.tabs.includes(key)) this.closeTab(key); if (this.codeTab === key) this.setCodeTab('html', true); this.site.files = this.site.files.filter(f => f !== t.file); this.changed(true); this.paintTabs(); this.paintLeft(); this.pushCss(); A().undoToast?.(i18n('{x} supprimé', {x: t.file.path}), {undo: () => this.undo()}); }});
+            if (t.file) items.push({icon: '🗑', label: 'Supprimer le fichier', danger: true, run: () => { if (this.tabs.includes(key)) this.closeTab(key); if (this.codeTab === key) this.setCodeTab('html', true); this.site.files = this.site.files.filter(f => f !== t.file); this.changed(true); this.paintTabs(); this.paintLeft(); this.pushCss(); this.undoable(i18n('{x} supprimé', {x: t.file.path})); }});
             if (t.page && this.site.pages.indexOf(t.page) > 0) items.push({icon: '🗑', label: 'Supprimer la page', danger: true, run: () => this.pageAction('del', this.site.pages.indexOf(t.page))});
             UI().menuAt(at, items, {title: t.file ? t.file.path : t.name});
         }
@@ -1693,6 +1714,18 @@
         undo() { clearTimeout(this.histT); this.hist.commit(); if (this.hist.undo()) this.flash('↶ Annulé'); }
         redo() { if (this.hist.redo()) this.flash('↷ Rétabli'); }
         flash(t) { this.status?.flash?.(t); }
+        /** « ↶ Annuler » dans un message : le même pas que ↶ du haut, tant que rien d'autre n'a changé depuis (then : après ↶ ou ↷) */
+        undoable(text, then = null) {
+            this.hist.commit(); const now = () => JSON.stringify({...this.site, frozen: undefined}), after = now(), pi = this.pageIdx; let before = '';
+            const at = s => { if (this.closed) throw new Error(i18n('Le site est fermé.')); if (now() !== s) throw new Error(i18n('d’autres changements ont suivi : utilise ↶ dans la barre de l’outil')); };
+            A().undoToast?.(text, {undo: () => { at(after); this.pageIdx = pi; this.undo(); before = now(); then?.(); }, redo: () => { at(before); this.redo(); then?.(); }});
+        }
+        /** le même message pour un morceau du site (réglages, cadre) qui a pu changer en plusieurs pas : get() le lit, put(valeur) le remet ; refusé si ce morceau a changé depuis */
+        undoPart(text, get, put, before) {
+            const J = v => JSON.stringify(v ?? null), was = J(before), is = J(get());
+            const go = (from, to) => () => { if (this.closed) throw new Error(i18n('Le site est fermé.')); const n = J(get()); if (n === to) return {already: true}; if (n !== from) throw new Error(i18n('d’autres changements ont suivi : utilise ↶ dans la barre de l’outil')); put(JSON.parse(to) ?? undefined); };
+            A().undoToast?.(text, {undo: go(is, was), redo: go(was, is)});
+        }
         afterRestore() { this.dirty = true; UI()?.savedStatus?.(this.dlg, 'dirty'); this.paintPages(); this.paintLeft(); this.paintPanel(); this.code.value = this.codeValue(); this.reload(); this.whereText(); }
 
         /* ── enregistrer, versions, exporter ── */
@@ -1705,24 +1738,24 @@
         }
         async _saveNow({asNew = false, name = this.name, quiet = false, force = false} = {}) {
             clearTimeout(this.histT); this.pruneFrozen();
-            UI()?.savedStatus?.(this.dlg, 'saving');
+            UI()?.savedStatus?.(this.dlg, 'saving'); const was = this.dirty; if (!asNew) this.dirty = false; // un changement fait pendant l'envoi la remet à vrai : il reste à l'écran, et à enregistrer
             try {
                 const r = await post('save_website', {id: asNew ? 0 : this.id, name, data: this.site, rev: asNew ? '' : this.rev, force}), res = r.result || r, id = Number(res.id || 0);
                 if (!asNew) {
-                    const first = !this.id; this.id = id; this.rev = res.rev || ''; this.dirty = false; UI()?.savedStatus?.(this.dlg, 'saved');
-                    if (res.data && JSON.stringify(res.data.pages.map(p => p.html)) !== JSON.stringify(this.site.pages.map(p => p.html))) { this.site = normalizeSite({...this.site, ...res.data}); this.afterRestore(); this.dirty = false; UI()?.savedStatus?.(this.dlg, 'saved'); }
+                    const first = !this.id; this.id = id; this.rev = res.rev || ''; UI()?.savedStatus?.(this.dlg, this.dirty ? 'dirty' : 'saved');
+                    if (!this.dirty && res.data && JSON.stringify(res.data.pages.map(p => p.html)) !== JSON.stringify(this.site.pages.map(p => p.html))) { this.site = normalizeSite({...this.site, ...res.data}); this.afterRestore(); this.dirty = false; UI()?.savedStatus?.(this.dlg, 'saved'); }
                     if (res.removed) toast(i18n('{what} du HTML (scripts, cadres, attributs on…, liens javascript:) : mets ton JavaScript dans l’onglet JS.', {what: plural(res.removed, 'chose retirée', 'choses retirées')}), 'warning');
                     else if (first && !quiet) toast('Rangé dans Listes → 🛠️ Outils de modification → 🌐 Mon site web.');
                 } else { UI()?.savedStatus?.(this.dlg, this.dirty ? 'dirty' : 'saved'); toast(i18n('Copie « {name} » enregistrée.', {name})); }
                 this.ctx.onSaved?.(this.id);
                 return id;
             } catch (e) {
-                UI()?.savedStatus?.(this.dlg, 'error');
+                if (!asNew) this.dirty = this.dirty || was; UI()?.savedStatus?.(this.dlg, 'error');
                 if (/modifié ailleurs/.test(e.message || '')) { if (await A().confirmBox('Une autre fenêtre a enregistré ce site entre-temps. Garder ta version effacera la sienne.', {title: 'Site modifié ailleurs', okLabel: 'Garder ma version', danger: true})) return this._saveNow({asNew, name, quiet, force: true}); return 0; }
                 toast(i18n('Impossible d’enregistrer : {err}', {err: e.message}), 'error', {retry: () => this.save({asNew, name})}); return 0;
             }
         }
-        async ensureSaved() { if (this.id && !this.dirty) return true; return !!await this.save({quiet: true}); }
+        async ensureSaved() { if (this.id && !this.dirty && !this._saving) return true; return !!await this.save({quiet: true}); }
         saveAs() { A().askText({title: '⧉ Enregistrer une copie', message: 'Le nom de la copie :', value: i18n('{name} (copie)', {name: this.name}), okLabel: 'Enregistrer'}).then(n => { n = String(n || '').trim(); if (n) this.save({asNew: true, name: n.slice(0, 200)}); }); }
         async saveVersion() {
             if (!await this.ensureSaved()) return;
@@ -1759,7 +1792,7 @@
             const C = CODE(), m = this.code?.view ? this.code.view.state.selection.main : null;
             const q0 = initial ?? (m && !m.empty ? this.code.view.state.sliceDoc(m.from, m.to) : '');
             const opts = {cs: false, word: false, regex: false};
-            ext.openDialog({eyebrow: i18n('MON SITE WEB'), title: i18n('🔎 Chercher dans tout le site'), wide: true, submitLabel: i18n('Fermer'),
+            ext.openDialog({eyebrow: i18n('MON SITE WEB'), title: i18n('🔍 Chercher dans tout le site'), wide: true, submitLabel: i18n('Fermer'),
                 body: `<div class="form-grid one-column"><label>${esc(i18n('Chercher'))}<input type="search" data-sall-q spellcheck="false" autocomplete="off" value="${esc(String(q0).includes('\n') ? '' : String(q0).slice(0, 200))}"></label>${this.code?.el.classList.contains('is-readonly') ? '' : `<label>${esc(i18n('Remplacer par'))}<input type="text" data-sall-r spellcheck="false" autocomplete="off"></label>`}</div>
                     <div class="sw-sall-opts">${[['cs', 'Majuscules et minuscules'], ['word', 'Mot entier'], ['regex', 'Expression régulière']].map(([k, l]) => `<label class="ui-toggle"><input type="checkbox" data-sall-o="${k}"><i></i>${esc(i18n(l))}</label>`).join('')}<span class="spacer"></span>${this.code?.el.classList.contains('is-readonly') ? '' : `<button type="button" class="button small" data-sall-all>${esc(i18n('⇄ Tout remplacer'))}</button>`}</div>
                     <p class="sw-hint" data-sall-sum aria-live="polite"></p><div class="sw-sall-res" data-sall-res></div>`,
@@ -1782,7 +1815,7 @@
                             const q = qi.value; if (!q) return; const list = C.replaceAcross(this.textFiles(), q, opts, ri?.value ?? ''); if (!list) return; if (!list.length) { sum.textContent = i18n('Aucun'); return; }
                             this.hist.commit(); list.forEach(x => this.setText(x.key, x.text)); this.refreshAll(); this.hist.commit();
                             const n = list.reduce((a, x) => a + x.n, 0);
-                            A().undoToast?.(i18n('{n} remplacés dans {f}', {n: String(n), f: plural(list.length, 'fichier')}), {undo: () => { list.forEach(x => this.setText(x.key, x.before)); this.refreshAll(); this.hist.commit(); }});
+                            this.undoable(i18n('{n} remplacés dans {f}', {n: String(n), f: plural(list.length, 'fichier')}));
                             run();
                         }
                     });
@@ -1890,9 +1923,9 @@
         async publishDialog() {
             if (!await this.ensureSaved()) return;
             let st; try { st = await api('website_publish_state', {id: this.id}); } catch (e) { return toast(e.message, 'error'); }
-            const U = UI(), last = ['netlify', 'github', 'ftps'].includes(pref('publish', '')) ? pref('publish', '') : (st.site.last || 'netlify');
+            const U = UI(), last = ['netlify', 'github', 'ftps', 'webdav', 'sftp'].includes(pref('publish', '')) ? pref('publish', '') : (st.site.last || 'netlify');
             const kept = has => (has ? 'Jeton gardé sur cet ordinateur (laisse vide pour le garder)' : 'Colle ton jeton ici');
-            const tabs = [['netlify', 'Netlify'], ['github', 'GitHub Pages'], ...(st.ftps.available ? [['ftps', 'FTP sécurisé']] : [])];
+            const tabs = [['netlify', 'Netlify'], ['github', 'GitHub Pages'], ...(st.ftps.available ? [['ftps', 'FTP sécurisé']] : []), ...(ext.siteAvb?.pubTabs?.(st) || [])]; // 🗄️ WebDAV, SFTP : heritage-site-web-avb.js
             const where = st.site.netlify_url || st.site.github_url ? `<p class="sw-hint">${i18n('Déjà en ligne :')} ${[st.site.netlify_url, st.site.github_url].filter(Boolean).map(u => `${window.LCNDA_UI.extLink(u, u)}`).join(' · ')}</p>` : '';
             const body = `${U.notice('info', 'Ton site est envoyé tel qu’à l’export (.zip) : sans personne vivante ni fiche confidentielle. Le jeton ou le mot de passe reste sur cet ordinateur : il n’est jamais montré, ni mis dans une sauvegarde ou dans le site.')}${where}
                 <div class="segmented sw-pubtabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" data-pub-tab="${k}">${esc(l)}</button>`).join('')}</div>
@@ -1907,12 +1940,14 @@
                     <label>${i18n('Identifiant')}<input type="text" name="user" maxlength="120" spellcheck="false" autocomplete="off" value="${esc(st.ftps.user)}"></label>
                     <label>${i18n('Mot de passe')}<input type="password" name="pass" autocomplete="off" placeholder="${st.ftps.has_password ? 'Gardé sur cet ordinateur (laisse vide pour le garder)' : ''}"></label>
                     <label>${i18n('Dossier du site sur le serveur')}<input type="text" name="dir" maxlength="200" spellcheck="false" value="${esc(st.ftps.dir || '/www/')}"></label>${st.ftps.has ? '<button type="button" class="button small secondary" data-pub-forget="ftps">× Oublier cet accès FTP</button>' : ''}</div>` : '<p class="sw-hint">FTP sécurisé : pas disponible avec le PHP de cet ordinateur.</p>'}
+                ${ext.siteAvb?.pubPanes?.(st, this) || ''}
                 <div data-pub-out></div>`;
             let tab = last;
             ext.openDialog({eyebrow: 'MON SITE WEB', title: '📤 Publier en ligne', wide: true, submitLabel: '📤 Publier le site', body,
                 onOpen: d => {
                     const show = t => { tab = t; d.querySelectorAll('[data-pub-tab]').forEach(b => b.classList.toggle('is-active', b.dataset.pubTab === t)); d.querySelectorAll('[data-pub-pane]').forEach(p => { p.hidden = p.dataset.pubPane !== t; }); };
                     show(tabs.some(([k]) => k === tab) ? tab : 'netlify');
+                    ext.siteAvb?.pubOpen?.(d, st, this); // 🔁 journal, ↶ publication d'avant, 🌐 nom de domaine
                     d.addEventListener('click', async e => {
                         const t = e.target.closest('[data-pub-tab]'); if (t) { e.preventDefault(); show(t.dataset.pubTab); setPref('publish', t.dataset.pubTab); return; }
                         if (e.target.closest('[data-sw-ffhelp]')) { e.preventDefault(); ffHelp(); return; } // 🎬 🎧 installer FFmpeg (vidéos et sons avec leurs infos cachées)
@@ -1932,14 +1967,16 @@
                         if (!v('pass') && !st.ftps.has_password) return U.fail(form.elements.pass, '⛔ Donne le mot de passe FTP.');
                         Object.assign(body2, {host: v('host'), port: Number(v('port')) || 21, user: v('user'), pass: v('pass'), dir: v('dir') || '/'});
                     }
+                    if (ext.siteAvb?.pubBody && ext.siteAvb.pubBody(tab, form, st, body2) === false) return false; // 🗄️ WebDAV, SFTP
                     setPref('publish', tab);
                     out.innerHTML = U.spinner ? U.spinner('J’envoie le site…') : '…';
                     try {
                         const r = await post('website_publish', body2), res = r.result || r;
-                        ['token_netlify', 'token_github', 'pass'].forEach(n => { if (form.elements[n]) form.elements[n].value = ''; });
+                        ['token_netlify', 'token_github', 'pass', 'dav_pass', 'sftp_key'].forEach(n => { if (form.elements[n]) form.elements[n].value = ''; });
                         const avWarn = res.av_note ? U.notice('warn', i18n(res.av_note)) + (!res.av_ffmpeg && ffHelpOk() ? `<p>${ffHelpButton()}</p>` : '') : ''; // 🎬 🎧 vidéos et sons partis avec leurs infos cachées
                         out.innerHTML = avWarn + U.notice('ok', res.url ? i18n('Ton site est en ligne ({n} fichiers). Il peut falloir une minute avant qu’il s’affiche.', {n: res.files}) : i18n('Ton site est envoyé ({n} fichiers).', {n: res.files})) + (res.url ? `<p><a class="button small" href="${esc(res.url)}" target="_blank" rel="noopener noreferrer">${i18n('↗ Ouvrir {url}', {url: esc(res.url)})}</a></p>` : '');
                         const cancel = form.querySelector('.modal-actions [data-h-close]'); if (cancel) cancel.textContent = i18n('Fermer');
+                        ext.siteAvb?.pubDone?.(form, res, this); // 🔁 envoyés, inchangés, effacés ; le journal
                         toast('📤 Site publié.', 'success');
                     } catch (e) {
                         out.innerHTML = U.notice('error', e.message);
@@ -1949,6 +1986,7 @@
                 }});
         }
         async close() {
+            if (this._saving) await this._saving;
             if (this.dirty && !await A().confirmBox('Les changements faits depuis le dernier enregistrement seront perdus.', {title: 'Fermer sans enregistrer ?', okLabel: 'Fermer sans enregistrer', danger: true})) return;
             window.removeEventListener('message', this.onMsg); document.removeEventListener('keydown', this.onDocKey, true); this.ro?.disconnect();
             this.dlg.close(); this.dlg.remove(); this.closed = true;
@@ -2118,13 +2156,15 @@
         ed.sel = r.path ? {path: r.path, tag: '', cls: '', id: '', name: b.label} : null;
         ed.pushHtml(); ed.hist.commit();
         if (r.path) setTimeout(() => ed.post({type: 'select', path: r.path, report: true}), 160);
-        const id = await ed.save({quiet: true}), pageName = ed.page().name, pageIdx = ed.pageIdx;
+        const id = await ed.save({quiet: true}), pageName = ed.page().name, pageIdx = ed.pageIdx, rev0 = ed.rev, all = () => JSON.stringify({...ed.site, frozen: undefined}), after = all();
         if (!id) return null;
         A().undoToast?.(i18n('{what} est sur la page « {page} » de « {site} »', {what: i18n(RECEIVE_WHAT[type]), page: pageName, site: ed.name}), {undo: async () => {
+            const cur2 = ed.closed ? await api('website', {id}) : null; // le site a changé depuis (ou un nouveau site a grandi) : on ne le remet pas comme avant, on ne le retire pas
+            if (cur2 ? cur2.rev !== rev0 : all() !== after) throw new Error(i18n('d’autres changements ont suivi : utilise ↶ dans la barre de l’outil'));
             try {
                 if (newSite) { if (!ed.closed) { ed.dirty = false; await ed.close(); } await post('delete_website', {id}); return toast(i18n('Site retiré.')); }
                 if (!ed.closed) { ed.site.pages = JSON.parse(JSON.stringify(before)); ed.pageIdx = clamp(beforeIdx, 0, ed.site.pages.length - 1); ed.sel = null; ed.afterRestore(); ed.hist.commit(); await ed.save({quiet: true}); return; }
-                const cur2 = await api('website', {id}); const data = {...cur2.data, pages: before};
+                const data = {...cur2.data, pages: before};
                 await post('save_website', {id, name: cur2.name, data, rev: cur2.rev});
             } catch (e) { toast(e.message, 'error'); }
         }});
@@ -2144,5 +2184,5 @@
         create: again => chooseTemplate({onSaved: again, onClose: again}),
         rename: (id, name) => post('rename_website', {id, name}),
         remove: async id => { const r = await post('delete_website', {id}), site = (r?.result || r)?.site; if (!site) return null; const o = {undo: async () => { const x = (await post('restore_website', {site}))?.result; o.restoredId = Number(x?.id) || 0; return x; }}; return o; }, undo: true, // ↶ Annuler : le site revient avec ses versions
-        createLabel: '＋ Nouveau site'});
+        get createLabel() { return i18n('＋ Nouveau site', {ctx: 'web'}); }});
 })();

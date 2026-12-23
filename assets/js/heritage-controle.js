@@ -196,7 +196,7 @@
         ws.innerHTML = `<section class="page ctl-page">${UI().pageHeader({title: 'Contrôle de la base', icon: '✅', attrs: 'data-ph-title',
             help: 'Ce qui semble impossible ou très rare dans tes fiches : souvent une faute de frappe, un homonyme ou de mauvais parents. Rien n’est changé sans toi.',
             primary: '<button type="button" class="button" data-ctl-one>▶ Une à une</button>',
-            actions: ['<button type="button" class="button secondary" data-ctl-csv>⤓ Exporter</button>'],
+            actions: ['<button type="button" class="button secondary" data-ctl-csv>⤓ ' + i18n('Exporter') + '</button>'],
             more: ['<button type="button" data-ctl-seuils>⚙️ Seuils du contrôle</button>', '<button type="button" data-ctl-print>🖨 Imprimer la liste</button>', '<button type="button" data-ctl-refresh>↻ Relancer le contrôle</button>', '<button type="button" data-ctl-stats>📊 Moyennes de la famille</button>']})}
             <div class="ui-filters ctl-pills" data-ctl-pills></div><div class="ctl-subpills" data-ctl-subs></div>
             <div data-ctl-bar></div><div class="ctl-checked" data-ctl-checked></div><div data-ctl-map></div><div class="ctl-list" data-ctl-list></div><div data-ctl-more></div></section>`;
@@ -407,7 +407,7 @@
             return `<div class="ctl-one-person${mine.length ? ' is-hot' : ''}">${personChip(p)}<div class="ctl-one-dates">${mine.length ? mine.map(d => `<label class="ctl-one-date"><span>${esc(d.label)}</span><input data-ui-date="nocal" data-ctl-date="${Number(d.event_id)}" value="${esc(d.text)}" data-was="${esc(d.text)}" aria-label="${esc(d.label)} de ${esc(nm(p))}"></label>`).join('') : `<small class="muted">${esc([p?.birth ? '° ' + p.birth : '', p?.death ? '† ' + p.death : ''].filter(Boolean).join(' · '))}</small>`}</div></div>`;
         }).join('') + (a.place ? `<div class="ctl-one-person">${placeChip(a.place)}</div>` : '');
         ws.innerHTML = `<section class="page ctl-page ctl-one">${UI().pageHeader({title: 'Une à une', icon: '▶', attrs: 'data-ph-title', help: 'Une alerte à la fois, avec la famille à côté. Les dates se corrigent ici ; l’alerte se recalcule tout de suite.',
-            primary: '<button type="button" class="button secondary" data-ctl-list-back>☰ Liste</button>', actions: ['<button type="button" class="icon-button" data-ctl-one-close aria-label="Fermer" title="Fermer (Échap)">×</button>']})}
+            primary: '<button type="button" class="button secondary" data-ctl-list-back>☰ ' + i18n('Liste') + '</button>', actions: ['<button type="button" class="icon-button" data-ctl-one-close aria-label="Fermer" title="Fermer (Échap)">×</button>']})}
             <div class="ctl-progress"><b>${i18n('Alerte {i} sur {n}', {i: oneIdx + 1, n: oneQueue.length})}</b><span class="ctl-progress-bar"><i style="width:${pct}%"></i></span><small>✓ ${plural(oneStats.fixed, 'corrigée', 'corrigées')} · 🙈 ${plural(oneStats.dismissed, 'écartée', 'écartées')} · ⏭ ${i18n('{n} plus tard', {n: oneStats.later})}</small></div>
             <div class="ctl-one-grid"><article class="ctl-one-card is-${esc(a.level)}"><div>${UI().badge(`${ic} ${lvl}`, a.level === 'red' ? 'red' : a.level === 'orange' ? 'yellow' : 'grey', {html: false})} ${sortBadge(a.sort)}${a.score ? ' ' + UI().badge(a.score + ' %', 'yellow') : ''}</div>
                 <h2>${esc(a.title)}</h2>${a.rule ? `<p class="ctl-rule">${esc(a.rule)}</p>` : ''}<p class="ctl-detail">${esc(a.detail || '')}</p>
@@ -483,7 +483,8 @@
             try {
                 const r = await api('controle_seuils_save', {}, {method: 'POST', body: {values: next}});
                 Object.assign(vals, r.result.values); UI().pageSaved?.();
-                if (msg) A().undoToast(msg, {undo: async () => { await api('controle_seuils_save', {}, {method: 'POST', body: {values: prev}}); ext.maintenance.controle_seuils(++S().workspaceToken); }, redo: async () => { await api('controle_seuils_save', {}, {method: 'POST', body: {values: next}}); ext.maintenance.controle_seuils(++S().workspaceToken); }});
+                const again = () => { if (S().module === 'maintenance' && S().maintenanceTab === 'controle_seuils') ext.maintenance.controle_seuils(++S().workspaceToken); }; // jamais par-dessus un autre écran
+                if (msg) A().undoToast(msg, {undo: async () => { await api('controle_seuils_save', {}, {method: 'POST', body: {values: prev}}); again(); }, redo: async () => { await api('controle_seuils_save', {}, {method: 'POST', body: {values: next}}); again(); }});
             } catch (error) { toast(error.message, 'error', {retry: () => save(next, msg, prev)}); }
         };
         ws.querySelectorAll('[data-ctl-seuil]').forEach(inp => inp.addEventListener('change', () => {

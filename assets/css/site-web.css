@@ -464,3 +464,30 @@ dialog.modal.sw-dlg.is-full { width: 100vw; height: 100vh; max-height: 100vh; ma
 .sw-cdg-bar select { max-width: 220px; }
 @media (max-width: 700px) { .sw-cdg-work { grid-template-columns: minmax(0, 1fr); } .sw-cdg-src, .sw-cdg-out { min-height: 200px; } }
 .lc-code-diagramme svg { max-width: 100%; height: auto; }
+
+/* ✨ Site avancé (heritage-site-web-avance.js) : bords francs, ombre bleue décalée, thème sombre, rien ne déborde à 390 px */
+.sva { display: grid; gap: 14px; min-width: 0; }
+.sva-sec { border: 2px solid var(--ink, #111); padding: 12px; box-shadow: 4px 4px 0 var(--blue-bright, #055dff); background: var(--card-bg, #fff); min-width: 0; }
+.sva-sec h3 { margin: 0 0 8px; font-size: 1.05em; }
+.sva-note { margin: 4px 0; color: var(--muted, #555); font-size: .9em; }
+.sva-honest { border: 2px solid var(--ink, #111); padding: 8px 12px; background: color-mix(in srgb, var(--blue-bright, #055dff) 8%, transparent); }
+.sva-honest ul { margin: 0; padding-left: 1.2em; }
+.sva-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 10px; margin-bottom: 8px; }
+.sva-theme { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px; border: 2px solid var(--ink, #111); border-radius: 0; background: var(--card-bg, #fff); color: inherit; font: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.sva-theme.is-on, .sva-theme:focus-visible { box-shadow: 4px 4px 0 var(--blue-bright, #055dff); outline: 0; }
+.sva-theme small { color: var(--muted, #555); }
+.sva-th-prev { display: flex; align-items: center; gap: 6px; width: 100%; height: 38px; padding: 4px 6px; background: var(--b); color: var(--t); border: 1px solid var(--ink, #111); box-sizing: border-box; }
+.sva-th-prev i { width: 14px; height: 14px; background: var(--p); } .sva-th-prev em { font-style: normal; font-weight: 700; } .sva-th-prev u { flex: 1; height: 4px; background: var(--a); }
+.sva-radios { display: grid; gap: 6px; margin: 6px 0; }
+.sva-radios label { display: flex; gap: 8px; align-items: flex-start; border: 2px solid var(--ink, #111); padding: 8px; cursor: pointer; min-width: 0; }
+.sva-radios label:has(input:checked) { box-shadow: 4px 4px 0 var(--blue-bright, #055dff); }
+.sva-radios span { display: grid; min-width: 0; } .sva-pc { color: var(--muted, #555); font-size: .88em; }
+.sva-f { display: grid; gap: 4px; margin: 6px 0; min-width: 0; } .sva-f input, .sva-f select, .sva-f textarea { width: 100%; box-sizing: border-box; min-width: 0; }
+.sva-g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px; }
+.sva-adv summary { cursor: pointer; font-weight: 600; margin-top: 6px; }
+.sva-parents, .sva-pages { display: grid; gap: 4px; }
+.sva-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; } .sva-row input { flex: 1 1 160px; min-width: 0; }
+.sva-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; } .sva-list li { border: 2px solid var(--ink, #111); padding: 8px; display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.sva-gbar { display: flex; align-items: stretch; height: 34px; border: 2px solid var(--ink, #111); user-select: none; touch-action: none; }
+.sva-gbar span { display: flex; align-items: center; justify-content: center; min-width: 0; font-size: 12px; background: color-mix(in srgb, var(--blue-bright, #055dff) 12%, transparent); overflow: hidden; }
+.sva-gbar i { width: 10px; flex: none; background: var(--ink, #111); cursor: col-resize; } .sva-gbar i:focus-visible { outline: 3px solid var(--blue-bright, #055dff); }

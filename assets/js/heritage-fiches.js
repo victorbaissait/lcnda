@@ -85,11 +85,13 @@
             peopleIds: () => [...new Set((cur?.blocks || []).flatMap(b => (['people', 'auto'].includes(b.type) && Array.isArray(b.ids) ? b.ids : b.type === 'kit' ? [...(b.kit?.pp || []).map(p => p.id), b.kit?.pid].filter(Boolean) : []).map(Number)))].filter(Boolean),
             oldBody: K.oldBody || ((c) => `<p>${esc(c.text || '')}</p>`), oldReport: K.oldReport || ((c) => `<p>${esc(c.text || '')}</p>`)};
     }
-    /** ↶ / ↷ : remettre toute la liste des blocs de la fiche (encore ouverte : la fiche relue garde le même numéro) */
-    async function putBlocks(sid, blocks) {
-        if (!cur || Number(cur.id) !== Number(sid)) throw new Error('la fiche n’est plus ouverte');
-        cur.blocks = JSON.parse(JSON.stringify(blocks)); await save();
-        if (S().module === 'fiches') renderSheet(S().workspaceToken);
+    /** ↶ / ↷ d'un geste sur les blocs : from = la liste juste après lui, to = juste avant (l'inverse pour ↷). Repris dans la fiche telle qu'elle est maintenant
+     *  (ouverte, ou relue sur le serveur) : ce qui a été écrit depuis dans les autres blocs reste (UI.undoOnly, app-ui.js) */
+    async function putBlocks(sid, to, from) {
+        const open = !!cur && Number(cur.id) === Number(sid), c = open ? cur : await api('topic_sheet', {id: sid}), was = c.blocks;
+        c.blocks = JSON.parse(JSON.stringify(window.LCNDA_UI.undoOnly(was, from, to)));
+        try { await putSheet(c); } catch (e) { c.blocks = was; throw e; }
+        if (open && cur === c && S().module === 'fiches') { if (c.blocks.some(b => b.type === 'images')) refresh(); else renderSheet(S().workspaceToken); } // 🖼 les images reviennent avec leur bloc : la fiche est relue
     }
     /** un geste dans un bloc riche : enregistré, la fiche redessinée, « ↶ Annuler » / « ↷ Refaire » (toute la liste des blocs d'avant / d'après) */
     async function kitSave(ref, mut, msg, {quiet = false, redraw = true} = {}) {
@@ -99,7 +101,7 @@
         mut(x);
         const after = JSON.parse(JSON.stringify(c.blocks));
         if (!await save()) { c.blocks = before; return false; }
-        if (!quiet) A().undoToast?.(msg || i18n('Bloc enregistré'), {undo: () => putBlocks(c.id, before), redo: () => putBlocks(c.id, after)});
+        if (!quiet) A().undoToast?.(msg || i18n('Bloc enregistré'), {undo: () => putBlocks(c.id, before, after), redo: () => putBlocks(c.id, after, before)});
         if (redraw && S().module === 'fiches' && cur === c) renderSheet(S().workspaceToken);
         return true;
     }
@@ -120,9 +122,10 @@
 
     /* Mise en forme simple du texte : # titre, ## sous-titre, - liste, 1. liste, **gras**, *italique*, [texte](https://…), > citation */
     function md(src) {
-        const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*(?!\s)(.+?)\*/g, '$1<em>$2</em>').replace(/__(.+?)__/g, '<u>$1</u>')
-            .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, t, u) => `<a href="${u}" target="_blank" rel="noopener noreferrer" title="${u}">↗ ${t}</a>`)
-            .replace(/\[\^(\d{1,2})\]/g, '<sup class="kf-ref"><a href="#kf-fn-$1" data-kf-ref="$1">$1</a></sup>'); // ¹ un renvoi vers le bloc « Notes de bas de page » (heritage-fiches-plus.js)
+        const inline = s => { const urls = []; return esc(s).replace(/\]\((https?:\/\/[^\s)]+)\)/g, (m, u) => `](\ue000${urls.push(u) - 1})`) // l'adresse à part : « * » et « __ » n'y sont pas de la mise en forme
+            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*(?!\s)(.+?)\*/g, '$1<em>$2</em>').replace(/__(.+?)__/g, '<u>$1</u>')
+            .replace(/\[([^\]]+)\]\(\ue000(\d+)\)/g, (m, t, i) => `<a href="${urls[i]}" target="_blank" rel="noopener noreferrer" title="${urls[i]}">↗ ${t}</a>`).replace(/\ue000(\d+)/g, (m, i) => urls[i] ?? m)
+            .replace(/\[\^(\d{1,2})\]/g, '<sup class="kf-ref"><a href="#kf-fn-$1" data-kf-ref="$1">$1</a></sup>'); }; // ¹ un renvoi vers le bloc « Notes de bas de page » (heritage-fiches-plus.js)
         const out = []; let list = null;
         const flush = () => { if (list) { out.push(`<${list.t}>${list.items.map(i => `<li>${i}</li>`).join('')}</${list.t}>`); list = null; } };
         for (const line of String(src || '').split('\n')) {
@@ -307,7 +310,8 @@
         if (mut(work) === false) return false;
         const after = fsnap(work);
         try { await fput(after); } catch (e) { toast(e.message, 'error'); return false; }
-        A().undoToast?.(msg, {undo: () => fput(before), redo: () => fput(after)});
+        const again = (to, from) => fput(window.LCNDA_UI.undoOnly(fsnap(fdata()), from, to)); // les dossiers faits depuis restent
+        A().undoToast?.(msg, {undo: () => again(before, after), redo: () => again(after, before)});
         return true;
     }
     async function fnew(parent = '') {
@@ -462,8 +466,9 @@
                 S().ficheId = Number(r.result?.id || r.id); A().setModule('fiches');
             }});
     }
+    const putSheet = (c, extra = {}) => post('save_topic_sheet', {id: c.id, title: c.title, subtitle: c.subtitle, icon: c.icon, color: c.color, blocks: c.blocks, cadre: c.cadre || {}, print: c.print || {}, garde: c.garde || {}, ...extra}); /* 🖨 📕 heritage-fiches-plus2.js */
     const save = async (quiet = true, extra = {}) => {
-        try { await post('save_topic_sheet', {id: cur.id, title: cur.title, subtitle: cur.subtitle, icon: cur.icon, color: cur.color, blocks: cur.blocks, cadre: cur.cadre || {}, print: cur.print || {}, garde: cur.garde || {}, ...extra}); /* 🖨 📕 heritage-fiches-plus2.js */ if (!quiet) toast('Fiche enregistrée.'); return true; }
+        try { await putSheet(cur, extra); if (!quiet) toast('Fiche enregistrée.'); return true; }
         catch (e) { toast(e.message, 'error'); return false; }
     };
 
@@ -507,7 +512,7 @@
             const tools = editing ? `<span class="h-fi-tools">${frameBtn}<button type="button" class="h-bt h-fi-arrow" data-fi-up="${i}" title="Avant">↑</button><button type="button" class="h-bt h-fi-arrow" data-fi-down="${i}" title="Après">↓</button><button type="button" class="h-bt" data-fi-edit="${i}" title="Modifier">✎</button>${b.type === 'divider' && !b.frame ? '' : cb}<button type="button" class="h-bt" data-fi-dup="${i}" title="Dupliquer">⧉</button><button type="button" class="h-bt" data-fi-del="${i}" title="Supprimer">🗑</button></span>`
                 : (['screen'].includes(b.type) ? `<button type="button" class="button small secondary" data-ct-open-screen="${esc(b.target)}" title="Ouvrir en grand">↗</button>` : '') + (kiosk() ? '' : `<button type="button" class="h-bt h-fi-quickedit" data-fi-edit="${i}" title="Modifier">✎</button>`);
             if (b.type === 'divider') return b.frame ? `<div class="cadre-head h-fi-divider is-framed" data-fi-block="${i}" style="${b.color ? `--fi-c:${esc(b.color)}` : ''}"><h3>${esc(b.title || 'Intertitre')}</h3>${tools}</div>` : `<div class="span-12 h-fi-divider" data-fi-block="${i}" style="${b.color ? `--fi-c:${esc(b.color)}` : ''}"><h3>${esc(b.title || 'Intertitre')}</h3>${tools}</div>`;
-            const html = A().card(i + 1, '\u0001', '', blockBody(b), 'span-' + (b.width || '12'), tools).replace('\u0001', `${kindOfB(b)[1]} ${esc(titleOf(b))}`);
+            const html = A().card(i + 1, '\u0001', '', blockBody(b), 'span-' + (b.width || '12'), tools).replace('\u0001', () => `${kindOfB(b)[1]} ${esc(titleOf(b))}`);
             const cd = cadreOf(b);
             return html.replace('<section class="card', `<section data-fi-block="${i}" style="${b.color ? `--fi-c:${esc(b.color)};` : ''}${cd.css}" class="h-fi-block ${b.color ? 'has-color' : ''} ${cd.cls} card`);
         };
@@ -548,6 +553,7 @@
         if (LIBK()?.bind && c.blocks.some(isKit)) LIBK().bind(ws.querySelector('.h-fi'), kitH()); // 🧱 les gestes des blocs riches
         dMount(ws, c); // 📊 les blocs « Données » à jour : la liste relue à chaque ouverture
         A().bindTableLinks?.();
+        typedBack(ws); // ✎ ce qui était en train d'être écrit
         pageFind(ws.querySelector('.h-fi'));
         ws.querySelector('.h-fi').addEventListener('click', async e => {
             const t = e.target.closest('button'); if (!t) return;
@@ -568,11 +574,11 @@
             if (d.fiDfreeze !== undefined) return dFreeze(d.fiDfreeze);
             if (d.fiDopen !== undefined) return dOpenList(c.blocks.find(x => x.id === d.fiDopen), c);
             if (d.fiCopy !== undefined) return duplicateSheet();
-            if (d.fiUse !== undefined) { const r = await post('save_topic_sheet', {title: 'Nouvelle fiche', subtitle: '', icon: c.icon, color: c.color, blocks: emptyBlocks(c.blocks, true), print: c.print || {}, garde: c.garde && Object.keys(c.garde).length ? {...c.garde, title: ''} : {}}); toast('Fiche créée avec ce modèle : change son titre dans « ⚙️ Titre, icône, couleur ».'); S().ficheId = Number(r.result?.id || r.id); editing = true; return A().setModule('fiches'); }
+            if (d.fiUse !== undefined) { t.disabled = true; let r; try { r = await post('save_topic_sheet', {title: 'Nouvelle fiche', subtitle: '', icon: c.icon, color: c.color, blocks: emptyBlocks(c.blocks, true), print: c.print || {}, garde: c.garde && Object.keys(c.garde).length ? {...c.garde, title: ''} : {}}); } finally { t.disabled = false; } /* double clic : une seule fiche */ toast('Fiche créée avec ce modèle : change son titre dans « ⚙️ Titre, icône, couleur ».'); S().ficheId = Number(r.result?.id || r.id); editing = true; return A().setModule('fiches'); }
             if (d.fiDelete !== undefined) { // R7 : supprimée tout de suite, « ↶ Annuler » la remet (même numéro, images et étiquettes)
                 t.closest('details')?.removeAttribute('open');
                 try { await post('delete_topic_sheet', {id: c.id}); } catch (err) { return toast(err.message, 'error'); }
-                const id = c.id; S().ficheId = 0; sheets = sheets.filter(x => x.id !== id);
+                const id = c.id; S().ficheId = 0; sheets = sheets.filter(x => x.id !== id); [...typed.keys()].forEach(k => { if (Number(k.split('|')[0]) === Number(id)) typed.delete(k); });
                 A().undoToast?.(c.template ? i18n('Modèle « {nm} » supprimé', {nm: c.title}) : i18n('Fiche « {nm} » supprimée', {nm: c.title}), {
                     undo: async () => { await post('save_topic_sheet', {undelete: id}); await loadList(); if (S().module === 'fiches') { S().ficheId = id; A().setModule('fiches'); } },
                     redo: async () => { await post('delete_topic_sheet', {id}); await loadList(); if (S().module === 'fiches' && Number(S().ficheId) === id) { S().ficheId = 0; A().setModule('fiches'); } }});
@@ -581,9 +587,11 @@
             if (d.fiDown !== undefined && i < c.blocks.length - 1) { [c.blocks[i + 1], c.blocks[i]] = [c.blocks[i], c.blocks[i + 1]]; await save(); return renderSheet(token); }
             if (d.fiDup !== undefined) { const b = JSON.parse(JSON.stringify(c.blocks[i])); b.id = uid(); if (b.kit) b.kit.id = kitUid(); c.blocks.splice(i + 1, 0, b); await save(); return renderSheet(token); }
             if (d.fiDel !== undefined) { // H7 : supprimé tout de suite, « ↶ Annuler » le remet à sa place
-                const b = c.blocks[i]; c.blocks.splice(i, 1); await save();
-                const same = () => { if (cur !== c) throw new Error('la fiche n’est plus ouverte'); };
-                A().undoToast?.(i18n('Bloc « {nm} » supprimé', {nm: titleOf(b)}), {undo: async () => { same(); c.blocks.splice(Math.min(i, c.blocks.length), 0, b); await save(); if (S().module === 'fiches') refresh(); }, redo: async () => { same(); const k = c.blocks.indexOf(b); if (k >= 0) { c.blocks.splice(k, 1); await save(); } if (S().module === 'fiches') refresh(); }});
+                const b = c.blocks[i], before = JSON.parse(JSON.stringify(c.blocks)); c.blocks.splice(i, 1);
+                if (!await save()) { c.blocks.splice(i, 0, b); return; }
+                typed.delete(`${c.id}|${b.id}`);
+                const after = JSON.parse(JSON.stringify(c.blocks));
+                A().undoToast?.(i18n('Bloc « {nm} » supprimé', {nm: titleOf(b)}), {undo: () => putBlocks(c.id, before, after), redo: () => putBlocks(c.id, after, before)});
                 return refresh(); }
             if (d.fiEdit !== undefined) return editBlock(i, null, t.closest('[data-fi-block]'));
         });
@@ -633,7 +641,7 @@
     async function frameSection(i) {
         const c = cur, b = c.blocks[i]; if (!b || b.type !== 'divider') return;
         const was = !!b.frame, set = v => { if (v) b.frame = true; else delete b.frame; };
-        set(!was); await save(); renderSheet(S().workspaceToken);
+        set(!was); if (!await save()) return set(was); renderSheet(S().workspaceToken);
         cadreUndo(c, was ? i18n('Section « {nm} » sans cadre autour', {nm: b.title || i18n('Intertitre')}) : i18n('Section « {nm} » encadrée', {nm: b.title || i18n('Intertitre')}), () => set(was), () => set(!was));
     }
 
@@ -700,7 +708,7 @@
     }
     /** 🧾 la fiche en LaTeX (à partir de son Markdown) : titres, gras, italique, listes, liens ; les caractères spéciaux échappés */
     function sheetLatex(c) {
-        const ex = t => String(t).replace(/\\/g, '\\textbackslash{}').replace(/([#$%&_{}])/g, '\\$1').replace(/~/g, '\\textasciitilde{}').replace(/\^/g, '\\textasciicircum{}');
+        const ex = t => String(t).replace(/\\/g, '\u0000').replace(/([#$%&_{}])/g, '\\$1').replace(/~/g, '\\textasciitilde{}').replace(/\^/g, '\\textasciicircum{}').replace(/\u0000/g, '\\textbackslash{}');
         const inl = t => ex(t).replace(/\*\*(.+?)\*\*/g, '\\textbf{$1}').replace(/\*(.+?)\*/g, '\\emph{$1}').replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, a, u) => `\\href{${u.replace(/\\([#$%&_{}])/g, '$1')}}{${a}}`);
         const out = []; let inList = false;
         for (const line of String(sheetMarkdown(c)).split('\n')) {
@@ -955,7 +963,7 @@
         const before = JSON.parse(JSON.stringify(c.blocks[i]));
         let m; try { const res = await dRun(before, c); if (res.error) return toast(res.error, 'error'); m = await dModel(before, res); } catch (e) { return toast(e.message, 'error'); }
         const after = {...before, mode: 'frozen', snap: m};
-        c.blocks[i] = after; await save(); refresh();
+        c.blocks[i] = after; if (!await save()) { c.blocks[i] = before; return; } refresh();
         A().undoToast?.(i18n(before.mode === 'frozen' ? 'Copie refaite : « {nm} »' : 'Bloc figé : « {nm} »', {nm: titleOf(before)}), {undo: () => dPut(c.id, id, before), redo: () => dPut(c.id, id, after)});
     }
     /** remettre un bloc (ou l'enlever : blk = null) dans la fiche telle qu'elle est sur le serveur, puis la redessiner si elle est ouverte */
@@ -1167,17 +1175,17 @@
             if (k.startsWith('mine:')) { // ⭐ un bloc de « Mes blocs » : il renvoie à sa définition ; « ↶ Annuler » le retire
                 const def = MB?.byId(k.slice(5)); if (!def || !L?.KINDS?.mine) return;
                 const c = cur, b = {id: uid(), type: 'kit', title: '', width: '12', kit: MB.instance(def)};
-                const before = JSON.parse(JSON.stringify(c.blocks)); c.blocks.push(b); await save(); const after = JSON.parse(JSON.stringify(c.blocks));
-                A().undoToast?.(i18n('Bloc « {nm} » ajouté', {nm: def.name}), {undo: () => putBlocks(c.id, before), redo: () => putBlocks(c.id, after)});
+                const before = JSON.parse(JSON.stringify(c.blocks)); c.blocks.push(b); if (!await save()) { c.blocks.pop(); return; } const after = JSON.parse(JSON.stringify(c.blocks));
+                A().undoToast?.(i18n('Bloc « {nm} » ajouté', {nm: def.name}), {undo: () => putBlocks(c.id, before, after), redo: () => putBlocks(c.id, after, before)});
                 setTimeout(() => { refresh(); setTimeout(() => A().$(`#workspace [data-enq-cbody="${b.kit.id}"]`)?.scrollIntoView?.({block: 'center'}), 80); }, 30);
                 return;
             }
             if (k.startsWith('kit:')) { // 🧱 un bloc riche : posé tout de suite en bas de la fiche, prêt à remplir ; « ↶ Annuler » le retire
                 const kind = k.slice(4); if (!L?.KINDS?.[kind]) return;
                 const c = cur, b = {id: uid(), type: 'kit', title: '', width: ['table', 'compose', 'grid', 'htree', 'map', 'excerpt', 'ptree', 'sketch', 'route', 'cadas', 'mind', 'datecalc', 'photod', 'oral', 'share', ...(L.WIDE || [])].includes(kind) ? '12' : '6', kit: {id: kitUid(), kind, title: '', icon: '', ...L.fresh(kind)}};
-                const before = JSON.parse(JSON.stringify(c.blocks)); if ((L.TOP || []).includes(kind)) c.blocks.unshift(b); else c.blocks.push(b); await save(); // 📌 « À retenir » : posé en haut
+                const before = JSON.parse(JSON.stringify(c.blocks)); if ((L.TOP || []).includes(kind)) c.blocks.unshift(b); else c.blocks.push(b); if (!await save()) { c.blocks.splice(c.blocks.indexOf(b), 1); return; } // 📌 « À retenir » : posé en haut
                 const after = JSON.parse(JSON.stringify(c.blocks));
-                A().undoToast?.(i18n('Bloc « {nm} » ajouté', {nm: titleOf(b)}), {undo: () => putBlocks(c.id, before), redo: () => putBlocks(c.id, after)});
+                A().undoToast?.(i18n('Bloc « {nm} » ajouté', {nm: titleOf(b)}), {undo: () => putBlocks(c.id, before, after), redo: () => putBlocks(c.id, after, before)});
                 setTimeout(() => { refresh(); setTimeout(() => A().$(`#workspace [data-enq-cbody="${b.kit.id}"]`)?.scrollIntoView?.({block: 'center'}), 80); }, 30);
                 return;
             }
@@ -1202,6 +1210,16 @@
     }
 
     /* ─── Modifier un bloc (ou en créer un : i = -1) ─── */
+    // ✎ les réglages d'un bloc ouverts sur place, avec ce qui est tapé dedans, pas encore enregistré : « fiche|bloc » → {form, put}.
+    // La fiche se redessine (un autre geste) ou un autre écran s'ouvre : au dessin suivant de cette fiche, ils reviennent à leur place, tels quels
+    const typed = new Map();
+    function typedBack(ws) {
+        for (const [k, x] of [...typed]) {
+            if (Number(k.split('|')[0]) !== Number(cur?.id) || ws.contains(x.form)) continue;
+            if (x.form.dataset.typed !== '1' || kiosk()) typed.delete(k); else x.put();
+        }
+    }
+    window.addEventListener('beforeunload', ev => { if ([...typed.values()].some(x => x.form.dataset.typed === '1')) { ev.preventDefault(); ev.returnValue = ''; } }); // comme une fenêtre de saisie (app.js)
     /** ✎ : comme les widgets du tableau de bord, le bloc se retourne et montre ses réglages sur place (un nouveau bloc s'ouvre dans une fenêtre) */
     function editBlock(i, fresh = null, host = null) {
         const b = fresh || JSON.parse(JSON.stringify(cur.blocks[i])), [, ic, label] = kindOfB(b);
@@ -1212,18 +1230,18 @@
             <div class="h-fi-wrow"><span>Couleur</span><span class="h-fi-colrow"><label class="checkbox-line"><input type="checkbox" name="hascolor" ${b.color ? 'checked' : ''}> ${esc(i18n('Une couleur pour ce bloc'))}</label><input type="color" name="color" value="${esc(b.color || '#0066cc')}" aria-label="${esc(i18n('Couleur du bloc'))}"></span></div>`;
         let body = '';
         const rowsEditor = (rows, cols) => `<div class="h-fi-rows" data-fi-rows>${(rows.length ? rows : [{}]).map(r => `<div class="h-fi-row">${cols.map(([k, l, w]) => `<input data-k="${k}" placeholder="${esc(l)}" value="${esc(r[k] || '')}" style="flex:${w}">`).join('')}<button type="button" class="h-bt" data-fi-rowdel title="Retirer">×</button></div>`).join('')}</div><button type="button" class="button small secondary" data-fi-rowadd>＋ Une ligne</button>`;
-        if (b.type === 'text') body = `<label class="h-fi-big">Texte<textarea name="text" rows="8">${esc(b.text || '')}</textarea></label><p class="muted h-fi-help"># Titre · ## Sous-titre · - liste · 1. liste numérotée · **gras** · *italique* · __souligné__ · [texte du lien](https://…) · > citation · --- trait</p>`;
+        if (b.type === 'text') body = `<label class="h-fi-big">${i18n('Texte')}<textarea name="text" rows="8">${esc(b.text || '')}</textarea></label><p class="muted h-fi-help"># Titre · ## Sous-titre · - liste · 1. liste numérotée · **gras** · *italique* · __souligné__ · [texte du lien](https://…) · > citation · --- trait</p>`;
         if (b.type === 'kit') body = `<label>${esc(i18n('Icône'))} <small>(${esc(i18n('facultatif'))})</small><input name="kicon" value="${esc(b.kit?.icon || '')}" maxlength="8" placeholder="${esc(kindOfB({type: 'kit', kit: {kind: b.kit?.kind}})[1])}"></label><p class="muted">${esc(i18n('Le contenu se change dans le bloc lui-même.'))}</p>`;
         if (b.type === 'quote') body = `<label class="h-fi-big">Citation<textarea name="text" rows="6">${esc(b.text || '')}</textarea></label><label>Source<input name="source" value="${esc(b.source || '')}" maxlength="400" placeholder="Mémoires de…, p. 12"></label>`;
         if (b.type === 'images') body = `<label>Présentation<select name="layout">${[['grid', 'mosaïque'], ['large', 'une grande image'], ['strip', 'bandeau qui défile']].map(([v, l]) => `<option value="${v}" ${b.layout === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label>Légende <small>(facultatif)</small><input name="caption" value="${esc(b.caption || '')}" maxlength="1000"></label>`
             + (ext.mediaEditorHtml ? ext.mediaEditorHtml('topic_sheet', cur.id, mediaOf(b), [[b.id, 'Images et documents', 'image/*,application/pdf']]) : '');
         if (b.type === 'dates') body = `<p class="muted">Une date par ligne (ex. « 1772 », « 3 mai 1791 ») et ce qui s’est passé. Elles sont rangées dans l’ordre que tu leur donnes.</p>${rowsEditor(b.rows || [], [['date', 'Date', 1], ['text', 'Ce qui s’est passé', 4]])}`;
         if (b.type === 'links') body = `${rowsEditor(b.rows || [], [['label', 'Nom', 2], ['url', 'https://…', 3], ['note', 'Note', 2]])}`;
-        if (b.type === 'people') body = `<div><span class="pk-lab">Personnes</span>${window.LCNDA_PICKER.pickerField({name: 'fi_people', kind: 'person', multiple: true, value: (b.ids || []).map(Number).filter(Boolean)})}</div><label>Note <small>(facultatif)</small><input name="note" value="${esc(b.note || '')}" maxlength="2000"></label>`;
+        if (b.type === 'people') body = `<div><span class="pk-lab">Personnes</span>${window.LCNDA_PICKER.pickerField({name: 'fi_people', kind: 'person', multiple: true, value: (b.ids || []).map(Number).filter(Boolean)})}</div><label>${i18n('Note')} <small>(facultatif)</small><input name="note" value="${esc(b.note || '')}" maxlength="2000"></label>`;
         if (b.type === 'screen') body = ext.appScreen ? `<label>Écran ${ext.appScreen.select(b.target, 'name="target"')}</label><div><span class="pk-lab">Personne <small>(pour « Fiche d’une personne »)</small></span>${window.LCNDA_PICKER.pickerField({name: 'fi_person', kind: 'person', value: String(b.target).startsWith('person:') ? Number(b.target.slice(7)) || null : null})}</div>
             <label>Hauteur<select name="height">${ext.appScreen.heights.map(([v, l]) => `<option value="${v}" ${String(b.height) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label class="checkbox-line"><input type="checkbox" name="sidebar" ${b.sidebar ? 'checked' : ''}> avec sa colonne de gauche (menus de l’écran)</label>
             <p class="muted">Mes listes, les listes de l’app, la carte, les arbres, les statistiques, la fiche d’une personne, un village… : tout écran de l’app se met dans la fiche, à jour.</p>` : '<p class="muted">Écrans indisponibles.</p>';
-        if (b.type === 'diagram') { const items = ext.diagramItems?.() || []; body = `<label>Diagramme<select name="diagram"><option value="">— choisir —</option>${items.map(([id, l]) => `<option value="${id}" ${Number(b.diagram) === Number(id) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label><p><button type="button" class="button small secondary" data-fi-dgnew>＋ Nouveau diagramme</button></p><p class="muted">Graphiques → Mes diagrammes : le bloc montre toujours sa dernière version.</p>`; }
+        if (b.type === 'diagram') { const items = ext.diagramItems?.() || []; body = `<label>${i18n('Diagramme')}<select name="diagram"><option value="">— choisir —</option>${items.map(([id, l]) => `<option value="${id}" ${Number(b.diagram) === Number(id) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label><p><button type="button" class="button small secondary" data-fi-dgnew>＋ Nouveau diagramme</button></p><p class="muted">Graphiques → Mes diagrammes : le bloc montre toujours sa dernière version.</p>`; }
         if (b.type === 'auto') body = `<p class="muted">${esc(i18n('La liste se refait toute seule à chaque ouverture : les personnes de la base qui ont ce métier, ou un événement dans ce lieu, pendant cette période.'))}</p>
             <div class="form-grid"><label>${esc(i18n('Métier'))}<input name="occupation" value="${esc(b.occupation || '')}" maxlength="120" placeholder="${esc(i18n('ex. sabotier'))}"></label><label>${esc(i18n('Lieu'))}<input name="place" value="${esc(b.place || '')}" maxlength="120" placeholder="${esc(i18n('ex. Naves'))}"></label>
             <label>${esc(i18n('De l’année'))}<input name="from" type="number" min="0" max="2999" value="${b.from || ''}" placeholder="1800"></label><label>${esc(i18n('À l’année'))}<input name="to" type="number" min="0" max="2999" value="${b.to || ''}" placeholder="1900"></label>
@@ -1273,26 +1291,35 @@
                 if (b.type === 'kit' && b.kit) { b.kit.title = b.title.slice(0, 80); b.kit.icon = String(f.kicon || '').trim().slice(0, 8); if (b.color) b.kit.color = b.color; else delete b.kit.color; }
                 const kitBefore = b.type === 'kit' && !fresh ? JSON.parse(JSON.stringify(cur.blocks)) : null;
                 if (b.type === 'data' && await dRead(form, b) === false) return false;
-                const before = fresh ? null : cur.blocks[i], c0 = cur;
-                if (fresh) cur.blocks.push(b); else cur.blocks[i] = b;
-                await save();
-                if (kitBefore) { const after = JSON.parse(JSON.stringify(c0.blocks)); A().undoToast?.(i18n('Bloc « {nm} » enregistré', {nm: titleOf(b)}), {undo: () => putBlocks(c0.id, kitBefore), redo: () => putBlocks(c0.id, after)}); }
+                const at = fresh ? -1 : b.id ? cur.blocks.findIndex(x => x.id === b.id) : i, before = at < 0 ? null : cur.blocks[at], c0 = cur; // sa place d'aujourd'hui : la fiche a pu être rangée depuis
+                if (before) ['cadre', 'frame'].forEach(k => { if (before[k] === undefined) delete b[k]; else b[k] = before[k]; });
+                if (at < 0) cur.blocks.push(b); else cur.blocks[at] = b;
+                if (!await save()) { if (at < 0) c0.blocks.splice(c0.blocks.indexOf(b), 1); else c0.blocks[at] = before; return false; } // 💾 pas enregistré : ce qui est tapé reste à l'écran
+                typed.delete(`${c0.id}|${b.id}`);
+                if (kitBefore) { const after = JSON.parse(JSON.stringify(c0.blocks)); A().undoToast?.(i18n('Bloc « {nm} » enregistré', {nm: titleOf(b)}), {undo: () => putBlocks(c0.id, kitBefore, after), redo: () => putBlocks(c0.id, after, kitBefore)}); }
                 if (b.type === 'data') dUndo(c0, before, b, fresh); // ↶ le bloc d'avant (ou pas de bloc)
                 if (b.type === 'images' && ext.uploadMediaEditor) await ext.uploadMediaEditor(form, 'topic_sheet', cur.id);
                 refresh();
             };
         // un nouveau bloc s'ouvre lui aussi sur place : une carte vide en bas de la fiche, retournée sur ses réglages
-        if (fresh && !host) {
-            const grid = A().$('#workspace .h-fi-grid');
-            if (grid) { grid.querySelector(':scope > .empty-state, :scope > .empty')?.remove(); grid.insertAdjacentHTML('beforeend', A().card(cur.blocks.length + 1, `${ic} ${i18n("Nouveau bloc")}`, '', '', 'span-' + (b.type === 'divider' ? '12' : (b.width || '12'))).replace('<section class="card', '<section data-fi-new class="h-fi-block card')); host = grid.lastElementChild; host.scrollIntoView({block: 'center', behavior: 'smooth'}); }
-        }
+        const newHost = () => {
+            const grid = A().$('#workspace .h-fi-grid'); if (!grid) return null;
+            grid.querySelector(':scope > .empty-state, :scope > .empty')?.remove(); grid.insertAdjacentHTML('beforeend', A().card(cur.blocks.length + 1, `${ic} ${i18n("Nouveau bloc")}`, '', '', 'span-' + (b.type === 'divider' ? '12' : (b.width || '12'))).replace('<section class="card', '<section data-fi-new class="h-fi-block card')); return grid.lastElementChild;
+        };
+        if (fresh && !host) { host = newHost(); host?.scrollIntoView({block: 'center', behavior: 'smooth'}); }
         const target = host ? (host.querySelector(':scope > .card-body') || host) : null;
         if (target) { // sur place, comme le verso d'un widget
+            const key = `${cur.id}|${b.id}`, was = fresh ? null : typed.get(key); if (was?.form.isConnected) { was.form.querySelector('input[name=title]')?.focus(); return; } // déjà ouvert : ce qui est tapé reste
             host.classList.add('is-back');
             target.innerHTML = `<form class="h-fi-back dashboard-widget-back" novalidate><div class="dashboard-widget-back-title"><strong>${fresh ? 'Nouveau bloc' : 'Réglages du bloc'}</strong><span>${ic} ${esc(label)}</span></div>${b.type === 'data' ? '' : common}${body}<div class="page-actions compact h-fi-back-actions"><button type="submit" class="button small">${fresh ? 'Ajouter' : 'Enregistrer'}</button><button type="button" class="button small secondary" data-fi-cancel>Annuler</button></div></form>`;
             const form = target.querySelector('form');
             onOpen(form);
-            form.querySelector('[data-fi-cancel]').addEventListener('click', () => refresh());
+            ['input', 'change', 'picker-change'].forEach(ev => form.addEventListener(ev, () => { if (form.dataset.typed !== '1') form.dataset.typed = '1'; }));
+            if (b.id) typed.set(key, {form, put: () => {
+                const h = fresh ? newHost() : A().$(`#workspace [data-fi-block="${cur.blocks.findIndex(x => x.id === b.id)}"]`); if (!h) return; // bloc supprimé : gardé, au cas où « ↶ Annuler »
+                host = h; h.classList.add('is-back'); (h.querySelector(':scope > .card-body') || h).replaceChildren(form); form.querySelector('[type=submit]').disabled = false;
+            }});
+            form.querySelector('[data-fi-cancel]').addEventListener('click', () => { typed.delete(key); refresh(); });
             // la largeur se voit tout de suite, comme pour un widget
             form.addEventListener('click', e => { const w = e.target.closest('[data-fi-w]'); if (!w) return; form.elements.width.value = w.dataset.fiW; form.querySelectorAll('[data-fi-w]').forEach(x => x.setAttribute('aria-pressed', String(x === w))); host.className = host.className.replace(/\bspan-\d+\b/, 'span-' + w.dataset.fiW); });
             form.addEventListener('submit', async e => { e.preventDefault(); const btn = form.querySelector('[type=submit]'); btn.disabled = true; try { if (await onSubmit(form) === false) btn.disabled = false; } catch (err) { toast(err.message, 'error'); btn.disabled = false; } });
@@ -1311,9 +1338,9 @@
                 ${ext.labelsPicker ? ext.labelsPicker('topic_sheet', cur.labels || []) : ''}
                 ${ext.mediaEditorHtml ? `<div class="h-fi-coverpick">${ext.mediaEditorHtml('topic_sheet', cur.id, (cur.media || []).filter(m => m.role === 'cover'), [['cover', '🖼️ Image de couverture (la vignette de la fiche dans la liste ; sinon la première image de la fiche)', 'image/*']])}</div>` : ''}`,
             onOpen: d => { d.querySelector('.h-fi-iconin').addEventListener('click', e => ext.pickEmoji?.(e.target)); }, // la zone des images est déjà branchée par openDialog
-            onSubmit: async form => { const f = Object.fromEntries(new FormData(form)); Object.assign(cur, {title: f.title.trim(), icon: f.icon || '📒', subtitle: f.subtitle || '', color: form.elements.hascolor.checked ? f.color : ''});
+            onSubmit: async form => { const f = Object.fromEntries(new FormData(form)), was = {title: cur.title, icon: cur.icon, subtitle: cur.subtitle, color: cur.color}; Object.assign(cur, {title: f.title.trim(), icon: f.icon || '📒', subtitle: f.subtitle || '', color: form.elements.hascolor.checked ? f.color : ''});
                 const lb = form.querySelector('[data-pending-labels="topic_sheet"]'), ids = lb ? (lb.dataset.ids || '').split(',').map(Number).filter(Boolean) : null; // 🏷️ les étiquettes de la fiche (Listes › Fiches thématiques : Filtrer › Étiquette)
-                await save(true, ids ? {pending_labels: ids} : {}); if (ids) cur.labels = ids.map(id => ({id})); if (ext.uploadMediaEditor) await ext.uploadMediaEditor(form, 'topic_sheet', cur.id); refresh(); }});
+                if (!await save(true, ids ? {pending_labels: ids} : {})) { Object.assign(cur, was); return false; } if (ids) cur.labels = ids.map(id => ({id})); if (ext.uploadMediaEditor) await ext.uploadMediaEditor(form, 'topic_sheet', cur.id); refresh(); }});
     }
 
     /* ─── Imprimer : une page propre (texte, images, personnes, dates, citations, liens ; les écrans et widgets en titre) ─── */
@@ -1349,7 +1376,7 @@
         await loadList();
         if (token !== S().workspaceToken || S().module !== 'listes') return;
         const fmtDate = d => window.LCNDA_UI?.when?.(d) || ''; // K4
-        A().$('#workspace').innerHTML = `<section class="page collection-page"><header class="page-header"><div><span class="eyebrow">LISTES</span><h2>📒 Fiches</h2><p>Les fiches sur un sujet (onglet « Fiches ») : clique sur une fiche pour l’ouvrir.</p></div>
+        A().$('#workspace').innerHTML = `<section class="page collection-page"><header class="page-header"><div><span class="eyebrow">LISTES</span><h2>📒 ${i18n('Fiches')}</h2><p>Les fiches sur un sujet (onglet « Fiches ») : clique sur une fiche pour l’ouvrir.</p></div>
                 <div class="page-actions"><button type="button" class="button" data-fi-listnew>＋ Nouvelle fiche</button></div></header>
             ${sheets.length ? '<div data-fi-bar></div><div data-fi-items></div>' : A().emptyState({icon: '📒', text: 'Aucune fiche pour l’instant', hint: 'Une fiche rassemble texte, images, personnes, cartes et listes sur un sujet.', action: {label: '＋ Nouvelle fiche', attrs: 'data-fi-listnew'}})}</section>`;
         const ws = A().$('#workspace'), UI = window.LCNDA_UI;

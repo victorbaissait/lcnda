@@ -65,7 +65,7 @@ function gedraw_collect(PDO $pdo, array $records, array $maps, string $producer,
             if (in_array($c->tag, GEDRAW_SKIP, true)) { continue; }
             // producteur vide : une balise « _XXX » d'un autre logiciel n'est pas comptée comme lue (la note n'en garde qu'un résumé)
             $k = gedcom_report_classify([$rec->tag], $c, '');
-            if ($k === 'lost' || $k === 'info') { $todo[] = [$col, (int) $map[$rec->xref], $pos, $c]; }
+            if ($k === 'lost' || $k === 'info') { $todo[] = [$col, (int) ($rec->lcPid ?? $rec->lcFid ?? $map[$rec->xref]), $pos, $c]; } // (identifiant en double dans le fichier : chacun garde les siennes)
         }
     }
     if (!$todo && !$recs) { return; }

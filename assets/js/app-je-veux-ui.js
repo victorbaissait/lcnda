@@ -394,7 +394,7 @@
                   <div class="jv-setrow"><div><b>${esc(T('👣 Montre-moi tout seul'))}</b><small>${esc(T('Après ▶ M’y emmener, montrer aussi les boutons.'))}</small></div><div>${seg('show', [['never', 'Jamais'], ['first', 'La 1re fois'], ['always', 'Toujours']])}</div></div>
                   <div class="jv-setrow"><div><b>${esc(T('Nombre de réponses'))}</b><small>${esc(T('Les autres vont dans « Autres idées ».'))}</small></div><div>${seg('n', [['1', '1'], ['2', '2'], ['3', '3']])}</div></div>
                   ${row('ia', '🤖 Reformuler avec l’IA de l’ordinateur', aiReady ? 'Seulement quand rien ne correspond. L’IA ne choisit pas : elle propose une autre phrase, que tu vois.' : 'Seulement si l’assistant IA est installé (Réglages → 🤖 IA). Ici : pas installé.', '', !aiReady)}
-                  ${row('hist', 'Garder « Récemment demandé »', 'Sur cet ordinateur.', ` <button type="button" class="button small secondary" data-jv-clear${ro ? ' disabled' : ''}>${esc(T('Vider maintenant'))}</button>`)}
+                  ${row('hist', 'Garder « Récemment demandé »', 'Sur cet ordinateur.', ` <button type="button" class="button small secondary" data-jv-clear${ro ? ' disabled' : ''}>🗑 ${esc(T('Vider maintenant'))}</button>`)}
                   ${row('often', 'Montrer « Souvent fait ici »', 'Compté sur cet ordinateur seulement.')}</section>
                 <section class="maintenance-panel"><h3>${esc(T('Couverture'))}</h3><p data-jv-cover>${esc(T('{n} choses de l’app, {m} avec une intention.', {n: things.total, m: things.total - things.missing.length}))} ${things.missing.length ? '' : `<span class="ui-badge is-green">${esc(T('complet'))}</span>`}</p>
                   <p class="muted small">${esc(T('{n} intentions en tout, dont {m} écrites à la main.', {n: all.length, m: all.filter(i => i.src === 'main').length}))}</p>
@@ -405,7 +405,7 @@
             const root = ws.querySelector('[data-jv-settings]'); if (!root || !root.contains(e.target)) return;
             let t;
             if ((t = e.target.closest('[data-jv-seg]')) && !t.disabled) { const k = t.dataset.jvSeg; JV().save({[k]: k === 'n' ? Number(t.dataset.v) : t.dataset.v}); saved(); draw(); return; }
-            if (e.target.closest('[data-jv-reset]')) { const before = localStorage.getItem(JV().KEY); JV().reset(); draw(); A().undoToast?.(T('Réglages de « Je veux… » remis comme au départ'), {undo: () => { if (before) localStorage.setItem(JV().KEY, before); JV().apply(); draw(); }}); return; }
+            if (e.target.closest('[data-jv-reset]')) { const before = localStorage.getItem(JV().KEY); JV().reset(); draw(); A().undoToast?.(T('Réglages de « Je veux… » remis comme au départ'), {undo: () => { if (before) localStorage.setItem(JV().KEY, before); JV().apply(); if (isHere()) draw(); }}); return; }
             if (e.target.closest('[data-jv-clear]')) { const h = JV().hist(), before = JSON.stringify(h); h.recent = []; JV().saveHist(h); A().undoToast?.(T('« Récemment demandé » effacé'), {undo: () => { localStorage.setItem(JV().HKEY, before); }}); return; }
             if (e.target.closest('[data-jv-tolist]')) { S().listType = 'je_veux'; A().setModule?.('listes'); return; }
             if (e.target.closest('[data-jv-tobrowse]')) { S().jeVeuxBrowse = true; JV().open(''); }

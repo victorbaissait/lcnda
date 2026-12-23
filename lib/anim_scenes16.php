@@ -67,17 +67,8 @@ function as16_links(PDO $pdo): array
 {
     static $L = null; if ($L !== null) { return $L; }
     $g = []; foreach ($pdo->query('SELECT id, gender FROM persons') as $r) { $g[(int) $r['id']] = (string) $r['gender']; }
-    $par = [];
-    foreach ($pdo->query('SELECT fc.child_id, f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id ORDER BY fc.id') as $l) {
-        $c = (int) $l['child_id'];
-        foreach (['partner1_id', 'partner2_id'] as $col) {
-            $p = (int) ($l[$col] ?? 0); if (!$p || $p === $c) { continue; }
-            $k = ($g[$p] ?? '') === 'female' ? 1 : (($g[$p] ?? '') === 'male' ? 0 : ($col === 'partner1_id' ? 0 : 1));
-            if (isset($par[$c][$k])) { $k = 1 - $k; } if (isset($par[$c][$k])) { continue; }
-            $par[$c][$k] = $p;
-        }
-    }
-    return $L = ['parents' => $par, 'gender' => $g];
+    require_once __DIR__ . '/filiation.php';
+    return $L = ['parents' => array_map('array_filter', filiation_parents($pdo)), 'gender' => $g];
 }
 /** la personne de départ : celle demandée (montrable), sinon la fiche de départ, sinon son plus proche ancêtre montrable, sinon la première fiche montrable */
 function as16_root(PDO $pdo, array $q): int

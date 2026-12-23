@@ -1,7 +1,7 @@
 /* LCNDA — 🧭 La projection des cartes des diagrammes, choisie dans « ⚙️ Personnaliser » (toutes les cartes géographiques de
  * Graphiques → Cartes : carte colorée, migrations, ronds, points, hexagones, cartogramme, carte qui raconte, patronymes, ADN,
  * métiers, lignées, mariages, frontières, anamorphoses…).
- *  · 102 projections rangées en 5 groupes (Monde, Pays et régions, Globe et vues, Historiques, ✨ Surprenantes), chacune avec une phrase simple :
+ *  · 123 projections rangées en 5 groupes (Monde, Pays et régions, Globe et vues, Historiques, ✨ Surprenantes), chacune avec une phrase simple :
  *    ce qu'elle garde juste (surfaces, angles, distances…) et quand la prendre. Les calculs (aller et retour, coupure à la ligne
  *    opposée au centre, face cachée du globe) sont dans heritage-diagram-cartes.js (makeProj, fitProj, projOf) ;
  *  · le centre de la carte : automatique (le milieu du cadrage), sur un lieu (« Tulle », « Tulle 45.27, 1.77 », un lieu de
@@ -13,7 +13,9 @@
  *    « Automatique » = comme avant (rien ne change pour les diagrammes déjà faits).
  * La carte en grille (tilegrid) n'a pas de projection : ses carrés sont abstraits. Les anamorphoses partent des formes projetées :
  * elles suivent la projection choisie. Mode consultation : le panneau se lit, rien ne se change.
- * Test : tests/test-diagramme-projections.js.
+ *  · 🔤 chercher une projection par son nom, même ancien (« Sanson-Flamsteed » → la sinusoïdale ; G.projFind) ;
+ *  · 🌐 Fuseaux pour fabriquer un globe : la planche des 12 fuseaux à imprimer (fuseaux()), comme celle du dé (planche()).
+ * Test : tests/test-diagramme-projections.js, tests/test-projections-encore.js.
  */
 (() => {
     'use strict';
@@ -27,7 +29,7 @@
     const kiosk = () => typeof document !== 'undefined' && !!document.body?.classList.contains('is-kiosk');
     const NO_PROJ = new Set(['tilegrid', 'azimuthal', 'globe']); // la carte en grille : des carrés abstraits, sans fond ni projection ; le monde vu de mon village et le globe : leur projection est la leur (heritage-diagram-plus40b.js)
     const isGeo = s => R()?.KINDS?.[s?.kind]?.group === 'Cartes' && !NO_PROJ.has(s?.kind) && !!GC()?.PROJS;
-    const KEYS = ['proj', 'projCentre', 'projLon', 'projLat', 'projPlace', 'projRot', 'projSouth', 'projPts', 'projThree', 'projTilt', 'projAlt', 'projZoom', 'projRoute', 'projWidth', 'projTo', 'projMix', 'projShape', 'projVar', 'projWagner'];
+    const KEYS = ['proj', 'projCentre', 'projLon', 'projLat', 'projPlace', 'projRot', 'projSouth', 'projPts', 'projThree', 'projTilt', 'projAlt', 'projZoom', 'projRoute', 'projWidth', 'projTo', 'projMix', 'projShape', 'projVar', 'projWagner', 'projSheet'];
     const fmt = v => (Math.round(v * 100) / 100).toLocaleString('fr-FR');
     const numOf = v => { if (v === '' || v == null) return NaN; const x = Number(String(v).replace(',', '.').trim()); return Number.isFinite(x) ? x : NaN; };
 
@@ -48,6 +50,8 @@
         const at = Number.isFinite(lon) && Number.isFinite(lat) ? i18n('Centre : {place}{lat} N, {lon} E', {place: o.projPlace ? `${o.projPlace} · ` : '', lat: fmt(lat), lon: fmt(lon)}) : '';
         return `<div class="h-prj" data-prj>
             <label class="h-dgp-row"><span>${esc(i18n('Projection'))}</span><select data-prj-proj data-i18n-off${ro}>${menu}</select></label>
+            ${G.projFind ? `<div class="h-dgp-row h-prj-find"><input type="search" data-prj-find maxlength="60" autocomplete="off"${ro} placeholder="${esc(i18n('🔤 Chercher, même par un ancien nom : Sanson-Flamsteed, carte plate…'))}" aria-label="${esc(i18n('Chercher une projection, même par son ancien nom'))}"></div>
+            <div class="h-prj-found" data-prj-found role="status" aria-live="polite"></div>` : ''}
             <div data-prj-hint>${hintHtml}</div>
             ${orient}
             ${fixed ? '' : `<label class="h-dgp-row"><span>${esc(i18n('Centre de la carte'))}</span><select data-prj-centre${ro}>${[['', 'Automatique (le milieu du cadrage)'], ['place', 'Sur un lieu'], ['values', 'Des valeurs (longitude, latitude)']].map(([k, l]) => opt(k, i18n(l), mode === k)).join('')}</select></label>`}
@@ -68,14 +72,15 @@
     const ALTS = [[500, '500 km (très bas)'], [1500, '1 500 km'], [2500, '2 500 km'], [6000, '6 000 km'], [20000, '20 000 km (très haut)']];
     const ptsOf = o => (Array.isArray(o.projPts) ? o.projPts : []).slice(0, 3);
     function extraHtml(k, o, ro, mode) {
-        const needCtr = ['village', 'satellite', 'loximuthal', 'planet', 'retro'].includes(k) && mode !== 'place' && mode !== 'values'
+        const needCtr = ['village', 'satellite', 'loximuthal', 'planet', 'retro', 'airy', 'complexlog', 'roussilhe', 'geostat', 'schoolconic', 'imw'].includes(k) && mode !== 'place' && mode !== 'values'
             ? `<p class="ui-hint">${esc(i18n('Choisis le lieu au centre : « Centre de la carte » → « Sur un lieu ».'))}</p>` : '';
-        if (k === 'twopoint' || k === 'trimetric') { // 📐 la trimétrique : toujours trois lieux
-            const tri = k === 'trimetric', P = ptsOf(o), n = tri || o.projThree ? 3 : 2;
+        if (k === 'twopoint' || k === 'trimetric' || k === 'twopointaz') { // 📐 la trimétrique : toujours trois lieux ; 📍 l'azimutale : toujours deux
+            const tri = k === 'trimetric', az = k === 'twopointaz', P = ptsOf(o), n = tri || (o.projThree && !az) ? 3 : 2;
             const row = i => `<div class="h-dgp-row h-prj-place"><input type="text" data-prj-pt="${i}" maxlength="80" value="${esc(P[i]?.name || '')}" placeholder="${esc(i18n(i === 0 ? 'Premier lieu : Tulle' : i === 1 ? 'Deuxième lieu : Montréal' : 'Troisième lieu : Alger'))}" aria-label="${esc(i18n('Lieu n° {n}', {n: String(i + 1)}))}"${ro}><button type="button" class="button small secondary" data-prj-ptgo="${i}"${ro}>${esc(i18n('Prendre ce lieu'))}</button></div>`;
             return `<fieldset class="h-prj-extra"><legend>${esc(i18n('Les lieux'))}</legend>${Array.from({length: n}, (_, i) => row(i)).join('')}
-                ${tri ? `<p class="ui-hint">${esc(i18n('Choisis 3 lieux de ta famille : la carte se cadre sur la région qu’ils entourent.'))}</p>` : `<label class="checkbox-line"><input type="checkbox" data-prj-three${o.projThree ? ' checked' : ''}${ro}> ${esc(i18n('À trois lieux (Chamberlin)'))}</label>`}
-                <p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n(o.projThree ? 'les distances à peu près justes depuis trois lieux' : 'les distances justes depuis les deux lieux'))} · <b class="h-prj-ko">✗</b> ${esc(i18n(o.projThree ? 'plus aucune distance tout à fait exacte' : 'un seul trajet à la fois'))}</p>
+                ${tri ? `<p class="ui-hint">${esc(i18n('Choisis 3 lieux de ta famille : la carte se cadre sur la région qu’ils entourent.'))}</p>` : az ? '' : `<label class="checkbox-line"><input type="checkbox" data-prj-three${o.projThree ? ' checked' : ''}${ro}> ${esc(i18n('À trois lieux (Chamberlin)'))}</label>`}
+                ${az ? `<p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n('les directions justes depuis les deux lieux (le village de naissance et celui de décès, par exemple)'))} · <b class="h-prj-ko">✗</b> ${esc(i18n('seulement la moitié du monde autour d’eux'))}</p>`
+                    : `<p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n(o.projThree ? 'les distances à peu près justes depuis trois lieux' : 'les distances justes depuis les deux lieux'))} · <b class="h-prj-ko">✗</b> ${esc(i18n(o.projThree ? 'plus aucune distance tout à fait exacte' : 'un seul trajet à la fois'))}</p>`}
                 <p><button type="button" class="button small secondary" data-prj-fam${ro}>👪 ${esc(i18n('Mes lieux : la première naissance et le lieu le plus loin'))}</button></p>
                 <p class="ui-hint" data-prj-ptmsg role="status"></p></fieldset>`;
         }
@@ -92,6 +97,13 @@
             return `${needCtr}<label class="h-dgp-row"><span>${esc(i18n('Grossissement du centre'))}</span><span class="h-fdc-op"><input type="range" min="5" max="200" step="5" data-prj-zoom value="${z}"${ro}><output>× ${z}</output></span></label>
                 <p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n('fort : les hameaux autour du village se lisent'))} · <b class="h-prj-ko">✗</b> ${esc(i18n('le reste du monde devient un mince anneau'))}</p>`;
         }
+        if (k === 'qsc' || k === 'rhealpix') return `<p><button type="button" class="button small secondary" data-prj-planche="${k}"${ro}>🖨 ${esc(i18n('Planche à découper', {ctx: 'papier'}))}</button></p>
+                <p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n(k === 'qsc' ? 'le dé à surfaces justes, à imprimer, découper, plier et coller' : 'six carrés seulement, plus simples à découper'))} · <b class="h-prj-ko">✗</b> ${esc(i18n('il faut des ciseaux et de la colle'))}</p>`;
+        if (k === 'geostat') return `${needCtr}<p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n('le satellite est à 35 786 km au-dessus de l’équateur, à la longitude du centre choisi'))} · <b class="h-prj-ko">✗</b> ${esc(i18n('les pôles et l’autre moitié de la Terre restent cachés'))}</p>`;
+        if (k === 'imw') { const sh = String(o.projSheet || '').slice(0, 8);
+            return `${needCtr}<fieldset class="h-prj-extra"><legend>${esc(i18n('La feuille'))}</legend>
+                <label class="h-dgp-row"><span>${esc(i18n('Feuille (par exemple NL-31)'))}</span><input type="text" data-prj-sheet maxlength="6" value="${esc(sh)}" placeholder="NL-31" autocomplete="off"${ro}></label>
+                <p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n('vide : la feuille qui contient le centre de la carte'))} · <b class="h-prj-ko">✗</b> ${esc(i18n('N ou S, une lettre de A à V (4° de latitude), puis un fuseau de 1 à 60 (6° de longitude)'))}</p></fieldset>`; }
         const G = GC(), V = G.PROJ_VARS?.[k];
         if (V) { const cur = V.find(v => v[0] === String(o.projVar)) || V[0];
             return `<fieldset class="h-prj-extra"><legend>${esc(i18n('Variante'))}</legend>${V.map(([v, l, a, b]) => `<label class="checkbox-line"><input type="radio" name="prj-var" data-prj-var value="${esc(v)}"${v === cur[0] ? ' checked' : ''}${ro}> <b>${esc(i18n(l))}</b></label><p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n(a))} · <b class="h-prj-ko">✗</b> ${esc(i18n(b))}</p>`).join('')}</fieldset>`; }
@@ -106,8 +118,16 @@
             return `<label class="h-dgp-row"><span>${esc(i18n('Forme du cœur'))}</span><span class="h-fdc-op"><input type="range" min="5" max="100" step="5" data-prj-shape value="${z}"${ro}><output>${z} %</output></span></label>
                 <p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n('faible : un cœur bien marqué ; fort : presque une sinusoïdale'))} · <b class="h-prj-ko">✗</b> ${esc(i18n('les bords se déforment davantage avec un cœur marqué'))}</p>`;
         }
+        if (k === 'hufnagel' || k === 'hyperelliptical') { // 🎚 🔵 un curseur de forme (o.projShape, 5 à 100 %)
+            const hy = k === 'hyperelliptical', z = Number.isFinite(numOf(o.projShape)) ? numOf(o.projShape) : hy ? 5 : 50;
+            return `<label class="h-dgp-row"><span>${esc(i18n('Forme du monde'))}</span><span class="h-fdc-op"><input type="range" min="5" max="100" step="5" data-prj-shape value="${z}"${ro}><output>${z} %</output></span></label>
+                <p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n(hy ? 'faible : une ellipse ; fort : presque un rectangle, surfaces toujours justes' : 'faible : en pointe ; au milieu : une lentille ; fort : presque un rectangle, surfaces toujours justes'))} · <b class="h-prj-ko">✗</b> ${esc(i18n('les bords s’étirent davantage vers le rectangle'))}</p>`;
+        }
+        if (k === 'gores') return `<p class="h-prj-btns"><button type="button" class="button small secondary" data-prj-gores${ro}>🖨 ${esc(i18n('Planche à découper', {ctx: 'papier'}))}</button> <button type="button" class="button small secondary" data-prj-goreslayout${ro}>📐 ${esc(i18n('Améliorer dans l’atelier de mise en page'))}</button></p>
+                <p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n('12 fuseaux avec les lieux de la famille, à coller sur une balle'))} · <b class="h-prj-ko">✗</b> ${esc(i18n('demande de la patience pour le collage'))}</p>
+                <p class="ui-hint" data-prj-goresmsg role="status"></p>`;
         if (k === 'retro') return `${needCtr}<p class="ui-hint">${esc(i18n('Cette projection se replie sur elle-même au-delà d’un quart de tour de Terre : seule la moitié lisible, autour du lieu choisi, est dessinée.'))}</p>`;
-        if (k === 'cube') return `<p><button type="button" class="button small secondary" data-prj-planche>🖨 ${esc(i18n('Planche à découper'))}</button></p>
+        if (k === 'cube') return `<p><button type="button" class="button small secondary" data-prj-planche>🖨 ${esc(i18n('Planche à découper', {ctx: 'papier'}))}</button></p>
                 <p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n('le dé à imprimer, découper, plier et coller, avec ses languettes'))} · <b class="h-prj-ko">✗</b> ${esc(i18n('il faut des ciseaux et de la colle'))}</p>`;
         if (k === 'ribbon') {
             const R = Array.isArray(o.projRoute) ? o.projRoute.slice(0, 30) : [], w = Number.isFinite(numOf(o.projWidth)) ? numOf(o.projWidth) : 300;
@@ -167,6 +187,7 @@
         return null;
     }
     function bind(el, api, sig) {
+        let sheetBusy = false; // 🗺 voir [data-prj-sheet] plus bas
         const edit = (fn, msg) => {
             if (kiosk()) return;
             const s = api.spec(); s.o = s.o || {}; const before = Object.fromEntries(KEYS.map(k => [k, s.o[k]]));
@@ -205,6 +226,9 @@
             if (t.matches('[data-prj-alt]')) return edit(o => { o.projAlt = Math.max(200, Math.min(60000, Number(t.value) || 2500)); });
             if (t.matches('[data-prj-tilt]')) return edit(o => { const v = numOf(t.value); o.projTilt = Number.isFinite(v) ? Math.max(0, Math.min(60, v)) : ''; });
             if (t.matches('[data-prj-var]')) return edit(o => { o.projVar = t.value; }, i18n('Variante choisie'));
+            // 🗺 la feuille : le panneau redessiné enlève la case qui a le focus, et le « change » qu'elle lance en le perdant ne doit pas redessiner pendant ce temps
+            if (t.matches('[data-prj-sheet]')) { if (sheetBusy) return; const v = String(t.value || '').trim().toUpperCase().replace(/^([NS][A-V])(\d)/, '$1-$2'); sheetBusy = true;
+                try { return edit(o => { o.projSheet = /^[NS][A-V]-\d{1,2}$/.test(v) && Number(v.split('-')[1]) >= 1 && Number(v.split('-')[1]) <= 60 ? v : ''; }, i18n('Feuille choisie')); } finally { sheetBusy = false; } }
             if (t.matches('[data-prj-wg]')) return edit(o => { const v = numOf(t.value), w = {...(o.projWagner && typeof o.projWagner === 'object' ? o.projWagner : {})}; if (Number.isFinite(v)) w[t.dataset.prjWg] = v; o.projWagner = w; });
             if (t.matches('[data-prj-shape]')) return edit(o => { const v = numOf(t.value); o.projShape = Number.isFinite(v) ? Math.max(5, Math.min(100, v)) : ''; });
             if (t.matches('[data-prj-zoom]')) return edit(o => { const v = numOf(t.value); o.projZoom = Number.isFinite(v) ? Math.max(2, Math.min(400, v)) : ''; });
@@ -257,6 +281,11 @@
             } finally { playing = false; }
             A()?.undoToast?.(i18n('Passage montré'), {undo: () => { const o = api.spec().o = api.spec().o || {}; if (before === undefined) delete o.projMix; else o.projMix = before; api.changed(); }});
         };
+        // 🔤 chercher par nom ou ancien nom : la liste des projections trouvées, un clic la choisit
+        el.addEventListener('input', e => { const t = e.target; if (!t.matches?.('[data-prj-find]')) return; const box = t.closest('[data-prj]')?.querySelector('[data-prj-found]'); if (!box) return;
+            const q = String(t.value || '').slice(0, 60), hits = GC().projFind ? GC().projFind(q, 10) : [];
+            box.innerHTML = q.trim().length < 2 ? '' : hits.length ? `<ul class="h-prj-foundlist">${hits.map(([key, name, al]) => `<li><button type="button" class="link-button" data-prj-pick="${esc(key)}">${esc(i18n(name))}</button>${al ? ` <small class="ui-hint">${esc(i18n('ancien nom : {name}', {name: al}))}</small>` : ''}</li>`).join('')}</ul>`
+                : `<p class="ui-hint">${esc(i18n('Aucune projection de ce nom.'))}</p>`; }, sig);
         el.addEventListener('input', e => { const t = e.target; if (t.matches?.('[data-prj-mix]')) { const out = t.parentElement?.querySelector('output'); if (out) out.textContent = `${t.value} %`; } }, sig);
         el.addEventListener('input', e => { const t = e.target; if (t.matches?.('[data-prj-wg]')) { const out = t.parentElement?.querySelector('output'); if (out) out.textContent = t.value; } }, sig);
         el.addEventListener('input', e => { const t = e.target; if (t.matches?.('[data-prj-shape]')) { const out = t.parentElement?.querySelector('output'); if (out) out.textContent = `${t.value} %`; } }, sig);
@@ -266,12 +295,15 @@
         el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('[data-prj-place]')) { e.preventDefault(); go(); } if (e.key === 'Enter' && e.target.matches?.('[data-prj-pt]')) { e.preventDefault(); takePt(Number(e.target.dataset.prjPt) || 0); } if (e.key === 'Enter' && e.target.matches?.('[data-prj-radd]')) { e.preventDefault(); addStep(); } }, sig);
         el.addEventListener('click', e => {
             if (e.target.closest?.('[data-prj-go]')) return go();
+            const pk = e.target.closest?.('[data-prj-pick]'); if (pk) { const v = pk.dataset.prjPick; if (!GC().PROJS.some(p => p[0] === v)) return; if (GC().D3P?.has(v)) GC().loadD3Proj?.().catch(() => {}); return edit(o => { o.proj = v; if (!GC().GLOBE.has(v) && v !== 'satellite') delete o.projRot; }, i18n('Projection changée')); }
+            if (e.target.closest?.('[data-prj-gores], [data-prj-goreslayout]')) { const o = api.spec()?.o || {}, lay = !!e.target.closest('[data-prj-goreslayout]'), m = el.querySelector('[data-prj-goresmsg]'); if (m) m.textContent = i18n('Je prépare les fuseaux…');
+                return fuseaux(Number.isFinite(numOf(o.projLon)) && o.projCentre ? numOf(o.projLon) : 0, {layout: lay}).then(() => { if (m) m.textContent = ''; }).catch(err => { if (m) m.textContent = ''; A()?.toast?.('⚠ ' + (err?.message || err), 'error'); }); }
             const pg = e.target.closest?.('[data-prj-ptgo]'); if (pg) return takePt(Number(pg.dataset.prjPtgo) || 0);
             if (e.target.closest?.('[data-prj-fam]')) return famPts();
             if (e.target.closest?.('[data-prj-play]')) return play();
             if (e.target.closest?.('[data-prj-villes]')) return ext.villesCarte?.openDiagram?.({spec: api.spec, changed: api.changed}, (() => { const m = (el.closest?.('dialog') || document).querySelector('[data-geo-map]'); return m ? m.parentElement : null; })());
             if (e.target.closest?.('[data-prj-wgreset]')) return edit(o => { delete o.projWagner; }, i18n('Réglages de départ'));
-            if (e.target.closest?.('[data-prj-planche]')) { const o = api.spec()?.o || {}; return planche(Number.isFinite(numOf(o.projLon)) && o.projCentre ? numOf(o.projLon) : 0).catch(err => A()?.toast?.('⚠ ' + (err?.message || err), 'error')); }
+            if (e.target.closest?.('[data-prj-planche]')) { const o = api.spec()?.o || {}; return planche(Number.isFinite(numOf(o.projLon)) && o.projCentre ? numOf(o.projLon) : 0, {kind: e.target.closest('[data-prj-planche]').dataset.prjPlanche || 'cube'}).catch(err => A()?.toast?.('⚠ ' + (err?.message || err), 'error')); }
             if (e.target.closest?.('[data-prj-raddgo]')) return addStep();
             if (e.target.closest?.('[data-prj-life]')) return lifePts();
             if (e.target.closest?.('[data-prj-rclear]')) return edit(o => { delete o.projRoute; }, i18n('Trajet vidé'));
@@ -285,7 +317,11 @@
     async function planche(lon0 = 0, opts = {}) {
         const G = GC(); if (!G) return null;
         if (!G.d3Ready?.()) await G.loadD3Proj();
-        const S = ext.projSurprenantes, RAD = Math.PI / 180, P = S.make('cube', lon0 * RAD, 0), net = S.cubeNet(lon0 * RAD);
+        // 🧊 le cube sphérique quadrillé se plie comme le dé ; 🏰 rHEALPix : six carrés (heritage-projections-reserve.js)
+        const kind = opts.kind === 'qsc' || opts.kind === 'rhealpix' ? opts.kind : 'cube', R = ext.projReserve;
+        if (kind !== 'cube' && !R) throw new Error(i18n('Cette projection n’est pas chargée.'));
+        const S = ext.projSurprenantes, RAD = Math.PI / 180, P = S.make(kind, lon0 * RAD, 0), net = kind === 'rhealpix' ? R.rhealpixNet(lon0 * RAD) : S.cubeNet(lon0 * RAD, kind === 'qsc' ? R.qscProjection() : null);
+        const TITLE = {cube: 'Le monde sur un dé', qsc: 'Le monde sur un dé à surfaces justes', rhealpix: 'Le monde en damier à six carrés'}[kind];
         let world = G.loaded?.('monde-110m'); if (!world) { try { world = await G.load('monde-110m'); } catch (_) { world = null; } }
         const side = Math.hypot(net.faces[0][1][0] - net.faces[0][0][0], net.faces[0][1][1] - net.faces[0][0][1]), tabH = side * .16, tabIn = side * .14;
         const tabs = [];
@@ -301,7 +337,7 @@
         let grat = ''; for (let lo = -180; lo < 180; lo += 30) { const a = []; for (let la = -90; la <= 90; la += 2) a.push(lo, la); P.cutLine(a).forEach(b => { let d = ''; for (let i = 0; i + 1 < b.length; i += 2) d += (i ? 'L' : 'M') + X(b[i]) + ' ' + Y(b[i + 1]); grat += d; }); }
         for (let la = -60; la <= 60; la += 30) { const a = []; for (let lo = -180; lo <= 180; lo += 2) a.push(lo, la); P.cutLine(a).forEach(b => { let d = ''; for (let i = 0; i + 1 < b.length; i += 2) d += (i ? 'L' : 'M') + X(b[i]) + ' ' + Y(b[i + 1]); grat += d; }); }
         const seg = (a, b) => `M${X(a[0])} ${Y(a[1])}L${X(b[0])} ${Y(b[1])}`;
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 ${W + 40} ${H + 40}" width="100%" data-planche-de="1" role="img" aria-label="${esc(i18n('Le monde sur un dé : planche à découper'))}">
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 ${W + 40} ${H + 40}" width="100%" data-planche-de="1" data-planche-kind="${kind}" role="img" aria-label="${esc(i18n('{title} : planche à découper', {title: i18n(TITLE)}))}">
             ${tabs.map(t => `<path d="${poly(t)}" fill="#eeeeee" stroke="#111" stroke-width="1.2" data-languette="1"/>`).join('')}
             ${net.faces.map(F => `<path d="${poly(F)}" fill="#d6e9f8"/>`).join('')}
             <path d="${land}" fill="#c9b98f" stroke="#6b5a2e" stroke-width=".5"/>
@@ -311,16 +347,68 @@
             </svg>`;
         if (opts.svgOnly) return svg;
         const help = i18n('✂ Découpe sur les traits pleins (autour des languettes grises aussi), plie sur les pointillés, puis colle chaque languette sous le bord qui la rejoint.');
-        const doc = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(i18n('Le monde sur un dé'))}</title><style>@page{size:A4 landscape;margin:10mm}body{font:12pt system-ui,sans-serif;margin:0}svg{max-height:170mm}</style></head><body><h1 style="font-size:16pt;margin:0 0 4mm">🎲 ${esc(i18n('Le monde sur un dé'))}</h1><p style="margin:0 0 4mm">${esc(help)}</p>${svg}</body></html>`;
+        const doc = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(i18n(TITLE))}</title><style>@page{size:A4 landscape;margin:10mm}body{font:12pt system-ui,sans-serif;margin:0}svg{max-height:170mm}</style></head><body><h1 style="font-size:16pt;margin:0 0 4mm">${kind === 'rhealpix' ? '🏰' : '🎲'} ${esc(i18n(TITLE))}</h1><p style="margin:0 0 4mm">${esc(help)}</p>${svg}</body></html>`;
         const UI = root.LCNDA_UI;
-        if (UI?.openPrintDialog) UI.openPrintDialog({title: i18n('Le monde sur un dé'), icon: '🖨', key: 'planche-de', html: doc, photos: false, orientation: 'landscape'});
+        if (UI?.openPrintDialog) UI.openPrintDialog({title: i18n(TITLE), icon: '🖨', key: kind === 'cube' ? 'planche-de' : `planche-${kind}`, html: doc, photos: false, orientation: 'landscape'});
         else A()?.toast?.(i18n('La fenêtre « Imprimer » n’est pas chargée.'), 'error');
         return svg;
+    }
+    /** 👪 les lieux placés de la famille (naissances, mariages, décès, résidences ; jamais un vivant ni une fiche confidentielle : filtré par le serveur) */
+    async function famPlaces() {
+        const r = await A()?.api?.('cartes_plus7', {what: 'events', ev: 'births,marriages,deaths,residences'}); if (!r || r.error) return [];
+        return Object.values(r.places || {}).map(p => [Number(p?.[3]), Number(p?.[2]), String(p?.[0] || '').slice(0, 80)]).filter(q => Number.isFinite(q[0]) && Number.isFinite(q[1]) && Math.abs(q[1]) <= 90 && Math.abs(q[0]) <= 180 && !(q[0] === 0 && q[1] === 0)).slice(0, 3000);
+    }
+    /** 🌐 la planche des 12 fuseaux pour fabriquer un globe (polyconique par fuseau de 30°, heritage-projections-surprenantes.js) : les terres
+     *  (monde-110m), le quadrillage, les lieux de la famille ; chaque fuseau un contour de coupe (data-fuseau), attachés par l'équateur.
+     *  opts : {svgOnly, places: [[lon, lat, nom]…] (sinon lus dans la base), layout: vers 📐 l'atelier de mise en page} */
+    async function fuseaux(lon0 = 0, opts = {}) {
+        const G = GC(); if (!G) return null;
+        if (!G.d3Ready?.()) await G.loadD3Proj();
+        const S = ext.projSurprenantes, RAD = Math.PI / 180, P = S.make('gores', lon0 * RAD, 0);
+        let world = G.loaded?.('monde-110m'); if (!world) { try { world = await G.load('monde-110m'); } catch (_) { world = null; } }
+        const places = Array.isArray(opts.places) ? opts.places : await famPlaces().catch(() => []);
+        const W = 1200, k = W / (2 * Math.PI), H = Math.round(Math.PI * k), X = x => ((x + Math.PI) * k).toFixed(1), Y = y => ((Math.PI / 2 - y) * k).toFixed(1);
+        const path = (a, close) => { let d = ''; for (let i = 0; i + 1 < a.length; i += 2) d += (i ? 'L' : 'M') + X(a[i]) + ' ' + Y(a[i + 1]); return d + (close ? 'Z' : ''); };
+        const gores = []; for (let i = 0; i < 12; i++) { const a = -180 + 30 * i + lon0, e = 1e-3, ring = [];
+            for (let la = -89.9; la <= 89.9; la += 1) ring.push(a + e, la); for (let la = 89.9; la >= -89.9; la -= 1) ring.push(a + 30 - e, la);
+            gores.push(P.cut(Float64Array.from(ring)).map(r => path(r, true)).join('')); }
+        let land = ''; (world?.zones || []).forEach(z => (z.polys || []).forEach(pl => { const r = pl[0]; if (r) P.cut(Float64Array.from(r)).forEach(a => { land += path(a, true); }); }));
+        let grat = ''; for (let lo = -180; lo < 180; lo += 15) { const a = []; for (let la = -90; la <= 90; la += 2) a.push(lo, la); P.cutLine(a).forEach(b => { grat += path(b); }); }
+        for (let la = -75; la <= 75; la += 15) { const a = []; for (let lo = -180; lo <= 180; lo += 1) a.push(lo, la); P.cutLine(a).forEach(b => { grat += path(b); }); }
+        const dots = places.map(([lo, la, n]) => { const q = P.f(lo * RAD, la * RAD); return Number.isFinite(q[0]) && Number.isFinite(q[1]) ? `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="3" fill="#c62828" stroke="#fff" stroke-width=".8" data-fuseau-lieu="1"><title>${esc(n)}</title></circle>` : ''; }).join('');
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 ${W + 20} ${H + 20}" width="100%" data-planche-fuseaux="1" role="img" aria-label="${esc(i18n('Le monde en 12 fuseaux : planche à découper'))}">
+            ${gores.map((d, i) => `<path d="${d}" fill="#d6e9f8" data-fuseau="${i + 1}"/>`).join('')}
+            <path d="${land}" fill="#c9b98f" stroke="#6b5a2e" stroke-width=".5"/>
+            <path d="${grat}" fill="none" stroke="#5b7fa6" stroke-width=".4" opacity=".6"/>
+            ${dots}
+            <path d="${gores.join('')}" fill="none" stroke="#111" stroke-width="1.2" data-coupe="1"/>
+            </svg>`;
+        if (opts.svgOnly) return svg;
+        const title = i18n('Fuseaux pour fabriquer un globe'), help = i18n('✂ Découpe le tour de chaque fuseau (ils restent attachés par l’équateur), enroule la bande sur une balle et colle les pointes une à une jusqu’aux pôles (A4 : balle d’environ 9 cm, A3 : 13 cm).');
+        const count = places.length ? i18n('{n} lieux de la famille en rouge.', {n: String(places.length)}) : '';
+        if (opts.layout) { await toLayout(title, svg, [help, count].filter(Boolean).join(' ')); return svg; }
+        const doc = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:A4 landscape;margin:8mm}body{font:11pt system-ui,sans-serif;margin:0}svg{max-height:165mm}</style></head><body><h1 style="font-size:15pt;margin:0 0 3mm">🌐 ${esc(title)}</h1><p style="margin:0 0 3mm">${esc(help)} ${esc(count)}</p>${svg}</body></html>`;
+        const UI = root.LCNDA_UI;
+        if (UI?.openPrintDialog) UI.openPrintDialog({title, icon: '🖨', key: 'planche-fuseaux', html: doc, photos: false, orientation: 'landscape'});
+        else A()?.toast?.(i18n('La fenêtre « Imprimer » n’est pas chargée.'), 'error');
+        return svg;
+    }
+    /** 📐 un dessin (SVG) vers l'atelier de mise en page : titre, dessin, légende */
+    async function toLayout(title, svg, caption = '') {
+        const KL = ext.layoutKit; if (!KL?.openEditor) { A()?.toast?.(i18n('L’atelier de mise en page n’est pas disponible ici.'), 'error'); return; }
+        const th = (KL.THEMES || [])[0], doc = KL.themeDoc(th, ''); doc.title = title;
+        const m = /viewBox="[\d.-]+ [\d.-]+ ([\d.]+) ([\d.]+)"/.exec(svg) || [0, 100, 50], ratio = Number(m[2]) / Number(m[1]) || .5, w = 150, h = Math.min(200, w * ratio), x = 30;
+        const b64 = t => btoa(unescape(encodeURIComponent(t)));
+        const items = [KL.textItem({x, y: 25, w, h: 14, html: `<p data-ps="ps-title">${esc(title)}</p>`, name: i18n('Titre')}),
+            KL.shapeItem('frame', {x, y: 45, w, h, src: `data:image/svg+xml;base64,${b64(svg)}`, srcName: title, fit: 'fit', fill: 'none', stroke: {c: 'none', w: 0}, name: i18n('Dessin')})];
+        if (caption) items.push(KL.textItem({x, y: 50 + h, w, h: 18, html: `<p data-ps="ps-body">${esc(caption)}</p>`, name: i18n('Légende')}));
+        doc.pages = [{id: KL.nid ? KL.nid('p') : 'p1', master: doc.masters?.[0]?.id || 'A', items}];
+        await KL.openEditor({id: 0, name: title, doc});
     }
     (ext.diagramPersoExtra = ext.diagramPersoExtra || []).push({
         id: 'projection', title: `🧭 ${esc(i18n('Projection'))}`, when: isGeo,
         hint: esc(i18n('La façon d’aplatir la Terre sur la carte : surfaces justes, angles justes, distances justes depuis un lieu, globe vu de l’espace, cartes anciennes… Avec son centre et, pour un globe, sa rotation. Gardée avec ce diagramme, et dans ses exports.')),
         html, bind,
     });
-    ext.diagramProjections = {isGeo, NO_PROJ, KEYS, findPlace, planche};
+    ext.diagramProjections = {isGeo, NO_PROJ, KEYS, findPlace, planche, fuseaux};
 })();

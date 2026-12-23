@@ -12,7 +12,7 @@
  *  🖼 « Allure de la liste » (onglet du panneau ✎) : sans cadre (comme avant), un trait fin entre les sections, un cadre autour de chacune,
  *     des cartes espacées avec ombre ; ⚙️ Réglages avancés (épaisseur 0,5 à 8 px, trait simple, dessiné ou ✏️ à moi, couleur, fond, ombre,
  *     coins, espaces, ★ à part, section ouverte / sous la souris, couleur par famille, icônes, taille des titres, 🖌 tout régler en détail) ;
- *     💾 Mes allures (gardées sous un nom) ; ↺ Comme au départ. Même portée que le rangement (pour tous / pour cette sorte). Rien de réglé =
+ *     💾 Mes allures (gardées sous un nom) ; ↺ Remettre comme au départ. Même portée que le rangement (pour tous / pour cette sorte). Rien de réglé =
  *     la liste exactement comme avant. Maquette : docs/design/ranger-liste-cadres.html. Essai : tests/test-ranger-allure.js.
  *  Ce qui est gardé : localStorage « genealogie-diagram-perso-rangement » = {learn, all: {order, hide, fav, look}, kinds: {sorte: {order, hide, fav, look}}, looks: [{name, look}]}
  *     (Réglages par défaut du site : SITE_DEFAULT_KEYS d'app.js et site_defaults_allowed_keys() d'api.php).
@@ -89,7 +89,7 @@
         style: STYLE_TOP, notes: ['notes'], refs: ['refs', 'log', 'y2'], facet: ['facet', 'facetCols'], time: ['time'],
         'x:pp-colors': ['palette', 'pp.hatch', 'pp.hl'], 'x:pp-num': ['pp.nf'], 'x:pp-legend': ['pp.legO', 'pp.legT'], 'x:pp-sig': ['pp.sig'], 'x:pp-fx': ['pp.fx'],
         'x:pp-lang': ['pp.lang'], 'x:pp-a11y': ['pp.alt', 'pp.desc', 'pp.dsc'],
-        'x:p2-grad': ['p2.grad'], 'x:p2-bars': ['p2.picto', 'p2.gap', 'p2.inner', 'p2.pgap'], 'x:p2-values': ['p2.rule', 'p2.mark', 'p2.noOverlap'],
+        'x:p2-grad': ['p2.grad'], 'x:p2-bars': ['p2.shape', 'p2.shapeImg', 'p2.picto', 'p2.gap', 'p2.inner', 'p2.pgap'], 'x:p2-values': ['p2.rule', 'p2.mark', 'p2.noOverlap'],
         'x:p2-fonts': ['p2.fontT', 'p2.fontB'], 'x:p2-axes': ['p2.ax'], 'x:p2-image': ['p2.imgK'], 'x:p2-versions': [],
         'x:p3-people': ['p3.portrait', 'p3.placeIc'], 'x:p3-cats': ['p3.order', 'p3.hide', 'p3.ren', 'p3.col'], 'x:p3-print': ['p3.trim', 'p3.proj', 'p3.grow'],
         'x:p3-link': ['p3.link'], 'x:p3-time': ['p3.rep', 'p3.crises', 'p3.ref'], 'x:p3-shapes': ['p3.shapes', 'p3.shapeOf'], 'x:p3-title': ['p3.autoT'],
@@ -202,7 +202,7 @@
     }
 
     /* ═════════ 📋 Copier le style d'un autre diagramme ═════════ */
-    const COPY_KEYS = [...STYLE_TOP, 'palette', 'p2', 'p3', 'pp'];
+    const COPY_KEYS = [...STYLE_TOP, 'palette', 'p2', 'p3', 'pp', 'matiere'];
     const PP_OWN = ['alt', 'dsc', 'hl', 'legT']; // propres à ces chiffres-là : la description (et sa phrase réécrite), l'élément mis en avant, le titre de la légende
     function copyButton(el) {
         const acts = el.querySelector('[data-dgp-sec="style"] .h-dgp-acts'); if (!acts || acts.querySelector('[data-dgp-cpbtn]')) return;

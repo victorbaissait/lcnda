@@ -363,7 +363,7 @@
             body: `<p class="muted">${esc(i18n('Les autres personnes du même nom trouvées en chemin (« un autre Jean MAZAUD, né en 1782 à … ») : notées une fois, on ne refait pas le travail.'))}</p>
                 ${list.length ? `<div class="bp-tw"><table class="bp-table"><thead><tr><th>${esc(i18n('Nom'))}</th><th>${esc(i18n('Date'))}</th><th>${esc(i18n('Lieu'))}</th><th>${esc(i18n('Cote'))}</th><th>${esc(i18n('Note'))}</th>${can ? '<th></th>' : ''}</tr></thead><tbody>
                 ${list.map(h => `<tr><td><b>${esc(h.name)}</b></td><td>${esc(h.date_text)}</td><td>${esc(h.place || name(h.insee_code))}</td><td>${esc(h.cote)}</td><td>${esc(h.note)}</td>${can ? `<td class="bp-nowrap"><button type="button" class="icon-button" data-bp-hom-edit="${h.id}" aria-label="${esc(i18n('Modifier'))}" title="${esc(i18n('Modifier'))}">✎</button><button type="button" class="icon-button" data-bp-hom-del="${h.id}" aria-label="${esc(i18n('Supprimer'))}" title="${esc(i18n('Supprimer'))}">🗑</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`
-                : `<p class="muted">${esc(i18n('Aucun homonyme noté pour l’instant.'))}</p>`}`,
+                : `${window.LCNDA_APP.empty(i18n('Aucun homonyme noté pour l’instant.'))}`}`,
             buttons: can ? [['', i18n('Fermer'), 'secondary'], ['add', i18n('＋ Homonyme'), '']] : [['', i18n('Fermer'), 'secondary']],
             onOpen: d => d.addEventListener('click', async e => {
                 const ed = e.target.closest('[data-bp-hom-edit]'), del = e.target.closest('[data-bp-hom-del]');

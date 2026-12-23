@@ -89,7 +89,7 @@ function ba_dl_get(string $name, ?array $range = null, int $max = 20 * 1024 * 10
     $url = BA_DL_BASE . $name;
     for ($hop = 0; $hop < 7; $hop++) {
         $resolve = link_safe_resolve($url);
-        if ($resolve === null) { throw new RuntimeException(i18n_t('Adresse refusée : seulement une adresse publique en http ou https.')); }
+        if ($resolve === null) { throw new RuntimeException(link_refused_text(true)); }
         $body = ''; $too = false;
         $ch = curl_init($url);
         curl_setopt_array($ch, ($resolve !== '' ? [CURLOPT_RESOLVE => [$resolve]] : []) + ($range ? [CURLOPT_RANGE => $range[0] . '-' . $range[1]] : []) + [
@@ -175,7 +175,7 @@ function ba_dl_step(array $data): array
             $from = $have - $start; $to = min($part['size'] - 1, $from + BA_DL_STEP - 1);
             $bytes = ba_dl_get($part['name'], [$from, $to], BA_DL_STEP + 1024);
             if (strlen($bytes) !== $to - $from + 1) { throw new RuntimeException(i18n_t('Morceau incomplet reçu : réessaie (la reprise garde ce qui est déjà là).')); }
-            $out = fopen($path, 'ab'); fwrite($out, $bytes); fclose($out);
+            require_once __DIR__ . '/fichier_recu.php'; received_file_append($path, $bytes);
             clearstatcache(true, $path);
             return ['received' => filesize($path), 'size' => $size, 'done' => filesize($path) >= $size];
         }
@@ -463,6 +463,7 @@ function ba_schema(PDO $pdo): void
 {
     static $done = false;
     if ($done) { return; }
+    if (db_read_request_shadow($pdo, ['ba_marks'], __FUNCTION__)) { return; } // 🔒 une lecture (GET) ne crée rien : tables temporaires vides
     $pdo->exec("CREATE TABLE IF NOT EXISTS ba_marks (person_id INTEGER NOT NULL, rec_key TEXT NOT NULL, verdict TEXT NOT NULL DEFAULT 'no', ids TEXT NOT NULL DEFAULT '{}', summary TEXT NOT NULL DEFAULT '',
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(person_id, rec_key))");
     $done = true;

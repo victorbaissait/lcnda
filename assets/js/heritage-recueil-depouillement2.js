@@ -276,10 +276,10 @@
                 return `<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr.toFixed(1)}"/><text x="${(x + rr + 3).toFixed(1)}" y="${(y + 4).toFixed(1)}">${esc(s.name)} (${s.households})</text></g>`; }).join('')}</svg>`;
         }
         ext.openDialog({eyebrow: '🗺', title: title ? T('Les rues : {t}', {t: title}) : T('Les rues des recensements'), wide: true, submitLabel: T('Fermer'), onSubmit: () => true,
-            body: `<div class="rcdp-dlg">${(d.streets || []).length ? `${plan || `<p class="muted">${esc(T('Aucune rue n’a encore de point dans l’app : voici la liste. Les points se posent dans 🗺️ Plan du recensement (rien n’est cherché sur Internet).'))}</p>`}
+            body: `<div class="rcdp-dlg">${(d.streets || []).length ? `${plan || `${window.LCNDA_APP.empty(T('Aucune rue n’a encore de point dans l’app : voici la liste. Les points se posent dans 🗺️ Plan du recensement (rien n’est cherché sur Internet).'))}`}
                 <ul class="rcdp-ul rcdp2-streets">${d.streets.map(s => `<li>${s.lat != null ? '📍' : '·'} <b>${esc(s.name)}</b> <small class="muted">${esc(T('{n} foyer(s)', {n: String(s.households)}))}${s.lat == null ? ' · ' + esc(T('pas de point')) : ''}</small> <button type="button" class="link-button" data-open-depouillement="${s.digest_id}" data-depouillement-page="${esc(s.page)}">↗</button></li>`).join('')}</ul>
                 <p class="muted">${esc(T('{a} rue(s) sur {b} placée(s), avec les points déjà dans l’app (plan des adresses, adresses lues en local, tracés).', {a: String(d.placed), b: String(d.streets.length)}))}</p>`
-                : `<p class="muted">${esc(T('Pas encore d’adresse relevée.'))}</p>`}</div>`,
+                : `${window.LCNDA_APP.empty(T('Pas encore d’adresse relevée.'))}`}</div>`,
             onOpen: dl => dl.querySelectorAll('[data-open-depouillement]').forEach(b => b.addEventListener('click', () => dl.close()))});
     }
     // la fiche d'un village : « 🗺 Les rues des recensements » sous la ligne des recueils et dépouillements

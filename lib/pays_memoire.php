@@ -43,7 +43,8 @@ function pm_cached(string $key, callable $make): array
 {
     $f = pm_cache_dir() . '/' . sha1($key) . '.json';
     $c = is_file($f) ? json_decode((string) @file_get_contents($f), true) : null;
-    if (is_array($c) && isset($c['data']) && (int) $c['at'] > time() - PM_TTL) { return $c['data'] + ['cached' => true, 'fetched_at' => (int) $c['at']]; }
+    // une réponse où il manque un site (il n'a pas répondu) n'est gardée qu'une heure, pas un mois
+    if (is_array($c) && isset($c['data']) && (int) $c['at'] > time() - (empty($c['data']['partial']) ? PM_TTL : 3600)) { return $c['data'] + ['cached' => true, 'fetched_at' => (int) $c['at']]; }
     try { $data = $make(); }
     catch (Throwable $e) {
         if (is_array($c) && isset($c['data'])) { return $c['data'] + ['cached' => true, 'stale' => true, 'fetched_at' => (int) $c['at']]; }
@@ -100,7 +101,7 @@ function pm_names_in(string $name, string $text): bool
 }
 
 /* ═════════════════════ 🎞️ Wikimedia Commons ═════════════════════ */
-function pm_commons(string $name): array
+function pm_commons(string $name, bool &$miss = false): array
 {
     $cat = str_replace(' ', '_', $name);
     $out = []; $ok = false; $fail = null;
@@ -125,6 +126,7 @@ function pm_commons(string $name): array
         }
     }
     if (!$ok && $fail) { throw $fail; } // une recherche sur trois suffit
+    $miss = $fail !== null; // (mais il en manque : à redemander bientôt)
     return array_values($out);
 }
 
@@ -168,13 +170,14 @@ function pm_films(array $q): array
     $insee = strtoupper(trim(safe_text($q['insee'] ?? '')));
     if (!preg_match('/^(\d{5}|2[AB]\d{3})$/', $insee)) { $insee = ''; }
     $r = pm_cached('films:' . pmem_fold($name), static function () use ($name) {
-        $errors = []; $items = [];
+        $errors = []; $items = []; $part = [];
         foreach (['commons' => 'pm_commons', 'archive' => 'pm_archive'] as $k => $fn) {
-            try { $items = array_merge($items, $fn($name)); } catch (Throwable $e) { $errors[$k] = $e->getMessage(); }
+            $miss = false; try { $items = array_merge($items, $k === 'commons' ? pm_commons($name, $miss) : $fn($name)); } catch (Throwable $e) { $errors[$k] = $e->getMessage(); }
+            if ($miss) { $part[] = $k; }
         }
         if (count($errors) === 2) { throw new RuntimeException(reset($errors)); }
         usort($items, static fn($a, $b) => [$a['year'], $a['title']] <=> [$b['year'], $b['title']]);
-        return ['ok' => true, 'name' => $name, 'items' => array_slice($items, 0, 30), 'partial' => array_keys($errors)];
+        return ['ok' => true, 'name' => $name, 'items' => array_slice($items, 0, 30), 'partial' => [...array_keys($errors), ...$part]];
     });
     return $r + ['place' => ['name' => $name, 'insee' => $insee], 'sources' => array_values(array_map(static fn($k) => ['id' => $k] + PM_SOURCES[$k], array_keys(PM_SOURCES)))];
 }

@@ -106,14 +106,38 @@
     const liveMem = new Map();
     /** 🗺 une carte dont le fond est fait de tuiles : lues et mises dans le dessin avant qu'il sorte (heritage-diagram-fond-carte.js) */
     async function resolveLive(spec, ro = {}) {
-        const out = await resolveLive0(spec, ro);
+        if (ro.share) spec = await sansVivants(spec);
+        try { await ext.diagramTard?.ready(spec); } catch (_) {} // 🧩 une sorte dont le dessin se charge à la demande : là avant de dessiner ou d'exporter (heritage-diagram-tard.js)
+        let out = await resolveLive0(spec, ro);
         try { if (out && ext.diagramFondCarte?.isMap(out) && ext.diagramFondCarte.read(out.o || {}).tile) await ext.diagramFondCarte.prefetch(out); } catch (_) {}
+        if (ro.share && out?.o?.rd) out = await shareRd(out);
+        if (out?.o?.devient && ext.diagramAnime?.ready) { try { return await ext.diagramAnime.ready(out, ro); } catch (e) { console.error(e); } } // 🔀 « Devient… » : les autres dessins préparés (heritage-diagram-anime-tous.js)
         return out;
+    }
+    /** 🔒 rempli par l'app (« Partir des données », données prêtes d'un autre écran), pas tapé à la main : le diagramme s'en souvient (viv) */
+    const viv = s => { s.viv = 1; return s; };
+    /** ce qui sort : un diagramme rempli par l'app ne nomme ni ne date aucune personne vivante ou confidentielle, même avec « Montrer aussi les vivants (seulement chez toi) » (diagram_sans_vivants, lib/diagrams.php) ; sans réponse, rien ne sort */
+    async function sansVivants(s) {
+        const own = R().KINDS[s?.kind]?.sansVivants; if (own && !isKiosk()) return own(s); // 🖌 une sorte qui range les personnes dans ses calques (Carte à dessiner : heritage-carte-libre.js)
+        const tree = s && (s.viv || s.live || Object.values(s).some(v => Array.isArray(v) && v.some(r => Number(r?.pid) > 0)));
+        if (!tree || isKiosk()) return s; // en consultation : déjà fait par le serveur
+        let r = null; try { r = await post('keynote_v5a_privacy', {diagram: s}); } catch (_) {}
+        if (!r?.diagram?.kind) throw new Error(i18n('La vérification des personnes vivantes n’a pas répondu : rien n’est exporté.'));
+        return r.diagram;
+    }
+    /** 🎨 Refaire le dessin : ce qui sort n'emporte que les retouches qui servent dans CE dessin-là (la clé d'une retouche est le nom du morceau : rien d'une personne masquée ne part) */
+    async function shareRd(s) {
+        const {rd, ...o} = s.o, bare = {...s, o}, RC = ext.refaireCore; if (!RC || !R().marked) return bare;
+        try {
+            let m = null; for (let i = 0; i < 30; i++) { m = R().marked(() => R().svg(bare)); if (!/ data-[\w-]*wait=/.test(m.out)) break; await new Promise(r => setTimeout(r, 100 + i * 20)); }
+            const keep = m && RC.prune(m.raw, rd); return keep ? {...s, o: {...o, rd: keep}} : bare;
+        } catch (e) { console.error(e); return bare; }
     }
     async function resolveLive0(spec, ro = {}) {
         if (spec?.live?.data && ext.diagramData) { try { return await ext.diagramData.resolve(spec, ro); } catch (_) { return spec; } } // 📊 Partir des données : une liste, une question (heritage-diagram-donnees.js) ; ro.share : exporté, envoyé (sans les vivants, figé)
         if (spec?.live?.sheet && ext.sheetLink) { try { return await ext.sheetLink.resolve(spec); } catch (_) { return spec; } } // 🔗 une plage d'un classeur du Tableur (heritage-tableur-cibles.js)
-        const kr = R().KINDS[spec?.kind]?.resolve; if (kr) { try { return await kr(spec); } catch (_) { return spec; } } // kind.resolve(spec) → Promise<spec> : une sorte qui prépare son dessin (fond de carte à charger, chiffres relus…) — heritage-diagram-cartes.js
+        if (spec?.live?.course && ext.course?.resolve) { try { return await ext.course.resolve(spec, ro); } catch (_) { return spec; } } // 🎢 une course : chaque donnée relue (heritage-diagram-course-donnees.js)
+        const kr = R().KINDS[spec?.kind]?.resolve; if (kr) { try { return await kr(spec, ro); } catch (_) { return spec; } } // kind.resolve(spec) → Promise<spec> : une sorte qui prépare son dessin (fond de carte à charger, chiffres relus…) — heritage-diagram-cartes.js
         if (spec.live?.follow) return resolveFollow(spec);
         const DGO = ext.diagramAppOpts;
         // 🧮 « Compter dans ma base » (heritage-diagram-options.js) : recompté à chaque affichage, avec ses options
@@ -124,7 +148,7 @@
             const key = 'tree:' + spec.kind + ':' + spec.live.tree + ':' + JSON.stringify(spec.live.dg || {});
             let hit = liveMem.get(key);
             if (!hit || Date.now() - hit.t > 60000) { hit = {t: Date.now(), rows: kApp.fill({...clone(spec), __dg: spec.live.dg || {}}, spec.live.tree)}; liveMem.set(key, hit); }
-            try { const s = clone(await hit.rows); delete s.__dg; s.live = spec.live; s.o = {...(s.o || {}), ...(spec.o || {})}; return s; } catch (_) { liveMem.delete(key); return spec; }
+            try { const s = clone(await hit.rows); delete s.__dg; s.live = spec.live; s.o = {...(s.o || {}), ...(spec.o || {})}; return ro.share ? await sansVivants(viv(s)) : s; } catch (_) { liveMem.delete(key); return spec; }
         }
         if (!spec.live?.key || !ext.diagramStatRows) return spec;
         let hit = liveMem.get(spec.live.key);
@@ -224,10 +248,10 @@
     }
     const fileName = name => (A().safeExportFilename ? A().safeExportFilename(name || 'diagramme', 'diagramme') : 'diagramme');
     function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
-    const csvCell = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[;"\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+    const csvCell = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t) && !/^[-+]?\d+(?:[.,]\d+)?(?:[eE][-+]?\d+)?$/.test(t)) t = "'" + t; return /[;"\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; }; // un vrai nombre (-12,5) reste un nombre
     function specCsv(spec) {
         const kind = R().KINDS[spec.kind]; if (!kind) return '';
-        return kind.grids.map(g => { const cols = gridCols(g, spec); return [g.label, cols.map(c => c.label).join(';'), ...(spec[g.key] || []).map(r => cols.map(c => csvCell(r[c.k])).join(';'))].join('\n'); }).join('\n\n');
+        return kind.grids.map(g => { const cols = gridCols(g, spec); return [csvCell(g.label), cols.map(c => csvCell(c.label)).join(';'), ...(spec[g.key] || []).map(r => cols.map(c => csvCell(r[c.k])).join(';'))].join('\n'); }).join('\n\n');
     }
     /** L1 : titre et légende, tableau des données dessous, ajuster à la page ou taille réelle */
     async function printSpec(name, spec) {
@@ -240,13 +264,15 @@
             html: c => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(name)}</title><style>body{margin:0;font:11px/1.4 system-ui,sans-serif;color:#111}.dg svg{display:block;margin:0 auto;${c.size === 'fit' ? `width:100%;height:auto;max-height:${Math.round((c.pageMm[1] - 24) * (c.data ? 0.62 : 0.97))}mm` : ''}}table{border-collapse:collapse;margin:6mm auto 0;break-inside:auto}caption{font-weight:700;text-align:left;padding:2px 0}th,td{border:1px solid #bbb;padding:2px 6px;text-align:left}th{background:#f2f3f5}</style></head><body><div class="dg">${c.legend ? full : bare}</div>${c.data ? table() : ''}</body></html>`});
     }
     async function exportAs(fmt, name, spec, o = {}) {
+        if (fmt === 'csv' || fmt === 'json') spec = await sansVivants(spec); // les autres formats : resolveLive
         if (R().KINDS[spec.kind]?.logExport) post('access_note', {what: 'map_export', kind: spec.kind, format: fmt}).catch(() => {}); // 📜 Qui a vu quoi : une carte exportée (lib/verrou.php)
         const shared = await resolveLive(spec, {share: true}); let svg = drawSpec(shared, {exp: true}); // ce qui sort de l'app : figé, sans les vivants (♿ avec la phrase, si elle va dans les exports)
         if (o.fields?.theme === 'screen' && ext.diagramTheme?.exportSvg) { try { svg = ext.diagramTheme.exportSvg(svg); } catch (e) { console.error(e); } } // 🌗 « À l’export : comme à l’écran » (heritage-diagram-theme-survol.js) ; sinon clair, pour imprimer
         if (window.LCNDA_FONTS?.embedSvg) svg = await window.LCNDA_FONTS.embedSvg(svg); // 🔤 une police embarquée (Très lisible, OpenDyslexic) mise dans le fichier
         if (fmt === 'svg') return download(new Blob([svg], {type: 'image/svg+xml'}), o.filename || fileName(name) + '.svg');
         if (fmt === 'csv') return download(new Blob(['﻿' + specCsv(spec.live?.follow ? await resolveLive(spec) : spec)], {type: 'text/csv;charset=utf-8'}), o.filename || fileName(name) + '.csv');
-        if (fmt === 'json') return download(new Blob([JSON.stringify({lcnda_diagram: 1, name, kind: spec.kind, spec: spec.live?.data && ext.diagramData ? await ext.diagramData.frozen(spec) : spec}, null, 1)], {type: 'application/json'}), o.filename || fileName(name) + '.diagramme.json');
+        const ofRd = s => (s?.o?.rd ? {...s, o: {...s.o, rd: shared?.o?.rd}} : s); // 🎨 les retouches du dessin : celles qui servent dans ce qui sort, rien d'autre
+        if (fmt === 'json') return download(new Blob([JSON.stringify({lcnda_diagram: 1, name, kind: spec.kind, spec: ofRd(spec.live?.data && ext.diagramData ? await ext.diagramData.frozen(spec) : spec.live?.course && ext.course?.resolve ? (({live, ...x}) => x)(await ext.course.resolve(spec, {share: true})) : spec)}, null, 1)], {type: 'application/json'}), o.filename || fileName(name) + '.diagramme.json');
         if (fmt === 'print') return printSpec(name, spec); // L1 : la fenêtre « Imprimer » commune
         const c = await svgToCanvas(svg, Math.max(0.5, Math.min(6, (Number(o.quality) || 192) / 96)), fmt === 'jpg' ? '#ffffff' : '');
         if (fmt === 'copy') { try { const b = await new Promise(r => c.toBlob(r, 'image/png')); await navigator.clipboard.write([new ClipboardItem({'image/png': b})]); toast('Image copiée : colle-la où tu veux (⌘V).'); } catch (_) { toast('Copie impossible ici : utilise « Image PNG ».', 'error'); } return; }
@@ -255,12 +281,12 @@
         if (o.saveCopy && A().importMediaFile) { try { await A().importMediaFile(new File([blob], fname, {type: blob.type}), ['image']); toast(i18n('Une copie est rangée dans les médias.')); } catch (e) { toast(i18n('Copie dans les médias impossible : {err}', {err: e.message}), 'error'); } }
     }
     // E3 : la fenêtre d'export commune (PNG, JPG, SVG, Imprimer / PDF, CSV, fichier du diagramme, copier l'image)
-    function exportDialog(name, getSpec) {
+    function exportDialog(name, getSpec, {value = ''} = {}) {
         const UI = window.LCNDA_UI; if (!UI?.openExportDialog) return exportAs('png', name, getSpec()).catch(e => toast(e.message, 'error'));
         const run = fmt => o => exportAs(fmt, name, getSpec(), o);
         // 🌐 Page web (.html), 📐 atelier de mise en page, 🌗 « À l’export : clair / comme à l’écran » (heritage-diagram-theme-survol.js)
         let more = null; try { more = ext.diagramExportExtra ? ext.diagramExportExtra({name, getSpec, fileName: fileName(name)}) : null; } catch (e) { console.error(e); }
-        UI.openExportDialog({title: name || 'Diagramme', defaultName: fileName(name), quality: 192, saveCopy: !!A().importMediaFile, fields: more?.fields || [],
+        UI.openExportDialog({title: name || 'Diagramme', defaultName: fileName(name), quality: 192, value, saveCopy: !!A().importMediaFile, fields: more?.fields || [],
             preview: async () => { const box = document.createElement('div'); box.className = 'h-dg-svg'; box.innerHTML = drawSpec(await resolveLive(getSpec(), {share: true})); return box; },
             formats: [{id: 'png', run: run('png')}, {id: 'jpg', run: run('jpg')}, {id: 'svg', hint: 'net à toutes les tailles', run: run('svg')},
                 {id: 'pdf', hint: i18n('par l’impression : « Enregistrer en PDF »'), ext: '', quality: false, run: run('print')}, {id: 'print', quality: false, run: run('print')},
@@ -484,7 +510,7 @@
      *  onCreated(id) : le premier enregistrement d'un nouveau ; onBack() : « ← Mes diagrammes » ; crumb : le fil d'Ariane (HTML) ; onRename(nom) */
     async function openEditor(id = null, {link = null, kind = null, onSave = null, onClose = null, spec: given = null, name: givenName = '', data: startData0 = null, host = null, onCreated = null, onBack = null, crumb = '', onRename = null, local = null} = {}) {
         let rec, startData = startData0; // data : {src: 'list'|'ask', list?, ask?} → l'onglet « 📊 Partir des données » déjà sur cette source (Listes → « 📊 Faire un diagramme »)
-        if (!id && given && R().KINDS[given.kind]) rec = {id: 0, name: givenName || given.o?.title || R().KINDS[given.kind].label, spec: clone(given), links: link ? [link] : []}; // données déjà prêtes (statistique, import)
+        if (!id && given && R().KINDS[given.kind]) rec = {id: 0, name: givenName || given.o?.title || R().KINDS[given.kind].label, spec: viv(clone(given)), links: link ? [link] : []}; // données déjà prêtes (statistique, import)
         else if (id) { const d = await get(id); if (!d) return toast('Diagramme introuvable.', 'error');
             // 📈 un de mes graphiques posé ici : on le modifie dans l'Éditeur de graphiques (il se met à jour partout)
             if (followId(d.spec)) { document.querySelectorAll('dialog[open]').forEach(x => { try { x.close(); } catch (_) {} }); if (ext.editMyGraph) ext.editMyGraph(followId(d.spec)); return null; }
@@ -506,8 +532,8 @@
         dlg.innerHTML = `<div class="h-dg-shell">
             ${inline ? `<div class="h-dg-inhead"><nav class="h-dg-crumb eyebrow" data-dg-crumb aria-label="${esc(i18n('Fil d’Ariane'))}">${crumb}</nav><button type="button" class="button small secondary" data-dg-back>${esc(i18n('← Mes diagrammes'))}</button></div>` : ''}
             <header class="h-dg-top"><span class="ui-topbar-icon" aria-hidden="true">📊</span><input class="h-dg-name" data-dg-name value="${esc(rec.name)}" maxlength="200" aria-label="Nom du diagramme"><button type="button" class="button small secondary" data-dg-type title="Changer de type de diagramme"></button>
-                <span class="h-dg-spacer"></span>${inline ? `<span class="h-dg-undo"><button type="button" class="button small secondary" data-dg-undo title="${esc(i18n('Défaire'))} (⌘Z)" aria-label="${esc(i18n('Défaire'))}" disabled>↶</button><button type="button" class="button small secondary" data-dg-redo title="${esc(i18n('Refaire'))} (⇧⌘Z)" aria-label="${esc(i18n('Refaire'))}" disabled>↷</button></span>` : ''}<span class="ui-status" data-ui-status></span><button type="button" class="button small secondary" data-dg-draw hidden title="${esc(i18n('Ouvrir cette carte dans l’outil de dessin : calques, styles, textes, annotations'))}">${esc(i18n('🖌 Dessiner cette carte'))}</button><button type="button" class="button small secondary" data-dg-vector hidden title="${esc(i18n('Ouvrir cette carte dans le Dessin vectoriel : un groupe nommé par élément, à retoucher à la main'))}">${esc(i18n('✏ Ouvrir dans le Dessin vectoriel'))}</button><button type="button" class="button small secondary" data-dg-story hidden title="${esc(i18n('Des étapes qui défilent : un texte, et le diagramme qui suit'))}">📖 ${esc(i18n('Récit défilant'))}</button><button type="button" class="button small secondary" data-dg-expdlg title="PNG, JPG, SVG, PDF, impression, CSV, fichier du diagramme">⤓ Exporter ▾</button><button type="button" class="button small" data-dg-save data-shortcut="⌘S" title="Enregistrer"${inline ? ' hidden' : ''}>💾 Enregistrer</button>${inline ? '' : '<button type="button" class="icon-button" data-dg-close title="Fermer" aria-label="Fermer">×</button>'}</header>
-            <div class="h-dg-body"><aside class="h-dg-side"><nav class="segmented h-dg-tabs"><button type="button" data-dg-tab="data">Données</button><button type="button" data-dg-tab="opts">Réglages</button><button type="button" data-dg-tab="perso" title="Style, annotations, lignes de repère, petits multiples, lecture dans le temps">⚙️ Personnaliser</button><button type="button" data-dg-tab="app" title="Mon arbre, une liste de données ou une question">📊 Partir des données</button><button type="button" data-dg-tab="links">Relier</button>${ext.diagramCodeTab ? `<button type="button" data-dg-tab="code" title="${esc(i18n('Tout le diagramme en code (JSON), modifiable : les autres onglets suivent'))}">&lt;/&gt; Code</button>` : ''}</nav><div class="h-dg-pane"></div></aside>
+                <span class="h-dg-spacer"></span>${inline ? `<span class="h-dg-undo"><button type="button" class="button small secondary" data-dg-undo title="${esc(i18n('Défaire'))} (⌘Z)" aria-label="${esc(i18n('Défaire'))}" disabled>↶</button><button type="button" class="button small secondary" data-dg-redo title="${esc(i18n('Refaire'))} (⇧⌘Z)" aria-label="${esc(i18n('Refaire'))}" disabled>↷</button></span>` : ''}<span class="ui-status" data-ui-status></span><button type="button" class="button small secondary" data-dg-draw hidden title="${esc(i18n('Ouvrir cette carte dans l’outil de dessin : calques, styles, textes, annotations'))}">${esc(i18n('🖌 Dessiner cette carte'))}</button><button type="button" class="button small secondary" data-dg-planche hidden title="${esc(i18n('Plusieurs cartes côte à côte, qui bougent ensemble : une période, un fond, une branche ou ce qu’on montre par case'))}">${esc(i18n('⊞ Comparer'))}</button><button type="button" class="button small secondary" data-dg-vector hidden title="${esc(i18n('Ouvrir cette carte dans le Dessin vectoriel : un groupe nommé par élément, à retoucher à la main'))}">${esc(i18n('✏ Ouvrir dans le Dessin vectoriel'))}</button>${ext.courseData ? `<button type="button" class="button small secondary" data-dg-tomotion hidden title="${esc(i18n('Faire une course ou des courbes qui avancent avec les années, à partir de ce diagramme'))}">🎞 ${esc(i18n('Mettre en mouvement'))}</button>` : ''}<button type="button" class="button small secondary" data-dg-story hidden title="${esc(i18n('Des étapes qui défilent : un texte, et le diagramme qui suit'))}">📖 ${esc(i18n('Récit défilant'))}</button><button type="button" class="button small secondary" data-dg-expdlg title="PNG, JPG, SVG, PDF, impression, CSV, fichier du diagramme">⤓ Exporter ▾</button><button type="button" class="button small" data-dg-save data-shortcut="⌘S" title="Enregistrer"${inline ? ' hidden' : ''}>💾 Enregistrer</button>${inline ? '' : '<button type="button" class="icon-button" data-dg-close title="Fermer" aria-label="Fermer">×</button>'}</header>
+            <div class="h-dg-body"><aside class="h-dg-side"><nav class="segmented h-dg-tabs"><button type="button" data-dg-tab="data">Données</button><button type="button" data-dg-tab="opts">Réglages</button><button type="button" data-dg-tab="perso" title="Style, annotations, lignes de repère, petits multiples, lecture dans le temps">⚙️ Personnaliser</button>${ext.refaireCore && (ext.diagramRefaire || window.LCNDA_LAZY?.files('refaire').length) ? `<button type="button" data-dg-tab="refaire" title="${esc(i18n('Changer le dessin lui-même, morceau par morceau : couleur, texte, taille, place, image'))}">${esc(i18n('🎨 Refaire le dessin'))}</button>` : ''}${ext.courseMouvement ? `<button type="button" data-dg-tab="motion" hidden title="${esc(i18n('Le rythme, le numéro 1, l’année, les bulles, et la vidéo'))}">${esc(i18n('🎢 Mouvement'))}</button>` : ''}<button type="button" data-dg-tab="app" title="Mon arbre, une liste de données ou une question">📊 Partir des données</button><button type="button" data-dg-tab="links">Relier</button>${ext.diagramCodeTab ? `<button type="button" data-dg-tab="code" title="${esc(i18n('Tout le diagramme en code (JSON), modifiable : les autres onglets suivent'))}">&lt;/&gt; Code</button>` : ''}</nav><div class="h-dg-pane"></div></aside>
                 <main class="h-dg-preview"><p class="h-dg-sum" data-dg-sum aria-live="polite" hidden></p><div class="h-dg-svg" data-dg-preview></div></main></div></div>`;
         if (inline) host.replaceChildren(dlg); else document.body.appendChild(dlg);
         // local(spec, nom) : une partie d'un autre diagramme (une couche de 🗂 la carte en couches) : rien d'enregistré ici, le diagramme revient à qui l'a ouvert
@@ -515,22 +541,27 @@
         const pane = dlg.querySelector('.h-dg-pane'), prev = dlg.querySelector('[data-dg-preview]');
         /* 📈 dans l'onglet : enregistré tout seul (« ✓ Enregistré »), ↶ ↷ (un instantané du nom, des chiffres, des réglages et des liens) */
         let autoT = 0, snapT = 0, ver = 0, saving = null;
-        const snapOf = () => JSON.stringify({name: rec.name, spec, links: rec.links});
+        const snapOf = () => JSON.stringify({name: rec.name, spec: ext.course?.slim ? ext.course.slim(spec) : spec, links: rec.links}); // 🎢 une course tenue à jour : la recette suffit (cent données relues × 80 retours en arrière rempliraient la mémoire)
         const hist = [snapOf()]; let hi = 0;
         const undoBtns = () => { const u = dlg.querySelector('[data-dg-undo]'), r = dlg.querySelector('[data-dg-redo]'); if (u) u.disabled = hi <= 0; if (r) r.disabled = hi >= hist.length - 1; };
         const snap = () => { clearTimeout(snapT); const j = snapOf(); if (j === hist[hi]) return; hist.splice(hi + 1); hist.push(j); if (hist.length > 80) hist.shift(); hi = hist.length - 1; undoBtns(); };
         const touched = () => { if (!inline) return; ver++; clearTimeout(snapT); snapT = setTimeout(snap, 350); clearTimeout(autoT); autoT = setTimeout(() => saveInline(), 800); };
-        const travel = d => { snap(); const j = hi + d; if (j < 0 || j >= hist.length) return; hi = j; const v = JSON.parse(hist[hi]); rec.name = v.name; spec = v.spec; rec.links = v.links; dlg.querySelector('[data-dg-name]').value = rec.name; onRename?.(rec.name); dirty = true; paint(); draw(); undoBtns(); ver++; clearTimeout(autoT); autoT = setTimeout(() => saveInline(), 300); };
+        const travel = d => { snap(); const j = hi + d; if (j < 0 || j >= hist.length) return; hi = j; const v = JSON.parse(hist[hi]); rec.name = v.name; spec = ext.course?.refill ? ext.course.refill(v.spec, spec) : v.spec; rec.links = v.links; dlg.querySelector('[data-dg-name]').value = rec.name; onRename?.(rec.name); dirty = true; paint(); draw(); undoBtns(); ver++; clearTimeout(autoT); autoT = setTimeout(() => saveInline(), 300); };
         // « ✓ Enregistré » / « • modifié » au même endroit, sans toast (E1)
         const showStatus = () => window.LCNDA_UI?.savedStatus?.(dlg.querySelector('[data-ui-status]'), dirty ? 'dirty' : 'saved');
-        const draw = async () => { showStatus(); const dbtn = dlg.querySelector('[data-dg-draw]'); if (dbtn) dbtn.hidden = !(ext.carteLibre && kindOf().group === 'Cartes'); const vbtn = dlg.querySelector('[data-dg-vector]'); if (vbtn) { vbtn.hidden = !(ext.diagramCalques?.toVector && ext.openVectorEditor && (kindOf().group === 'Cartes' || kindOf().vector)); if (kindOf().group !== 'Cartes') vbtn.title = i18n('Ouvrir ce diagramme dans le Dessin vectoriel : chaque forme devient un objet à retoucher à la main'); } const s = await resolveLive(spec); prev.innerHTML = drawSpec(s, {a11y: true}); kindOf().afterDraw?.(prev, kindApi); ext.diagramPerso?.afterDraw(prev, s, kindApi); if (tab === 'code') ext.diagramCodeTab?.sync(pane, spec); }; // ⚙️ Personnaliser : annotations à glisser, curseur ▶ des années (heritage-diagram-perso.js)
+        const draw = async () => { showStatus(); const dbtn = dlg.querySelector('[data-dg-draw]'); if (dbtn) dbtn.hidden = !(ext.carteLibre && kindOf().group === 'Cartes'); const pbtn = dlg.querySelector('[data-dg-planche]'); if (pbtn) pbtn.hidden = !(ext.mapPlanche && kindOf().group === 'Cartes'); const vbtn = dlg.querySelector('[data-dg-vector]'); if (vbtn) { vbtn.hidden = !(ext.diagramCalques?.toVector && ext.openVectorEditor && (kindOf().group === 'Cartes' || kindOf().vector)); if (kindOf().group !== 'Cartes') vbtn.title = i18n('Ouvrir ce diagramme dans le Dessin vectoriel : chaque forme devient un objet à retoucher à la main'); } const s = await resolveLive(spec); if (ext.course?.hydrate?.(spec, s) && tab === 'data') paint(); const RF = tab === 'refaire' ? ext.diagramRefaire : null, d1 = () => drawSpec(ext.courseMouvement?.atPos(prev, s) || s, {a11y: true}); prev.innerHTML = RF ? RF.render(prev, d1, s) : d1(); if (RF) RF.after(prev, s, kindApi); else { ext.diagramRefaire?.leave(prev); kindOf().afterDraw?.(prev, kindApi); ext.diagramPerso?.afterDraw(prev, s, kindApi); } if (tab === 'code') ext.diagramCodeTab?.sync(pane, spec); }; // ⚙️ Personnaliser : annotations à glisser, curseur ▶ des années (heritage-diagram-perso.js)
         // kind.afterDraw(aperçu, api) : une sorte qui se règle aussi dans l'aperçu (cadrage d'une carte à la souris) ; api.set({réglages}) change spec.o
         // kind.dataPane(onglet, api) : une sorte qui enrichit son tableau (champ « Zone » des cartes) ; api.changed() : spec modifié à la main, redessiner
         const kindApi = {spec: () => spec, id: () => rec.id, name: () => rec.name, redraw: () => draw(), set: patch => { spec.o = {...(spec.o || {}), ...patch}; later(); if (tab === 'opts') { const y = pane.scrollTop; paint(); pane.scrollTop = y; } }, changed: () => later()};
         const later = () => { dirty = true; clearTimeout(timer); timer = setTimeout(draw, 90); touched(); };
         // 📊 Partir des données (heritage-diagram-donnees.js) : la source, les filtres et les champs changent le diagramme tout de suite
-        const dataApi = {spec: () => spec, setSpec: s => { spec = s; later(); }, setSum: t => setSum(t), dlg, id: () => rec.id, goTab: t => { tab = t; paint(); }, start: () => { const v = startData; startData = null; return v; }};
+        const dataApi = {spec: () => spec, setSpec: s => { spec = tab === 'app' ? viv(s) : s; later(); }, setSum: t => setSum(t), dlg, id: () => rec.id, goTab: t => { tab = t; paint(); }, start: () => { const v = startData; startData = null; return v; }};
+        dlg.querySelector('[data-dg-tomotion]')?.addEventListener('click', async e => { const b = e.currentTarget; b.disabled = true; try { await ext.courseData.openMotion(clone(spec), {id: rec.id && !dirty ? rec.id : 0, name: rec.name}); } catch (err) { toast(err.message, 'error'); } finally { b.disabled = false; } });
+        let rfOn = false; // 🎨 l'aperçu où l'on touche les morceaux (heritage-diagram-refaire.js) : redessiné en quittant l'onglet
         const paint = () => {
+            if (rfOn && tab !== 'refaire') queueMicrotask(() => draw()); rfOn = tab === 'refaire';
+            const tm = dlg.querySelector('[data-dg-tomotion]'); if (tm) tm.hidden = !!local || !!ext.course?.KINDS.includes(spec.kind);
+            const mv = dlg.querySelector('[data-dg-tab="motion"]'); if (mv) { mv.hidden = !ext.courseMouvement.is(spec); if (mv.hidden && tab === 'motion') tab = 'data'; ext.courseMouvement.leave?.(); }
             dlg.querySelector('[data-dg-type]').textContent = `${kindOf().icon} ${kindOf().label} ▾`;
             dlg.querySelectorAll('[data-dg-tab]').forEach(b => b.classList.toggle('is-active', b.dataset.dgTab === tab));
             if (tab === 'data') pane.innerHTML = (spec.live?.sheet && ext.sheetLink ? ext.sheetLink.bannerHtml(spec) : spec.live ? `<p class="h-dg-live">${esc(i18n('🔄 Chiffres tenus à jour depuis « {src} » : ils sont relus à chaque affichage.', {src: spec.live.label || i18n('l’app')}))} <button type="button" class="link-button" data-dg-unlive>Les figer (les modifier à la main)</button></p>` : ext.openSheetEditor && !kindOf().noSheet ? '<div class="h-dg-sheetbar"><button type="button" class="button small secondary" data-dg-sheet title="Le tableur en grand, préparé avec les colonnes de ce diagramme : formules, tri, coller depuis Excel… puis « ✓ Enregistrer et revenir »">🧾 Modifier les données</button><small class="muted">dans le tableur (formules, tri, Excel…)</small></div>' : '') + kindOf().grids.map((g, gi) => gridHtml(g, gi, spec, shownRows[gi] || GRID_SHOWN)).join('');
@@ -539,6 +570,10 @@
                 pane.innerHTML = `<div class="h-dg-opts">${DS ? DS.sumHtml(spec) : ''}<h4>${esc(kindOf().label)}</h4>${own.map(o => optHtml(o, spec)).join('') || `<p class="muted">${esc(i18n('Pas de réglage particulier.'))}</p>`}${DS ? `<p class="h-dgs-perso"><span class="muted">${esc(i18n('Titre, couleurs, fond, taille des textes, légende, format : tout est dans ⚙️ Personnaliser.'))}</span><button type="button" class="button small secondary" data-dgs-perso>⚙️ ${esc(i18n('Personnaliser'))}</button></p>` : `<h4>Présentation</h4>${R().COMMON.map(o => optHtml(o, spec)).join('')}`}</div>`; }
             else if (tab === 'app') pane.innerHTML = (ext.diagramSource?.blockHtml(spec, optHtml) || '') + appPaneHtml();
             else if (tab === 'perso') { pane.innerHTML = ''; if (ext.diagramPerso) ext.diagramPerso.pane(pane, kindApi); else pane.innerHTML = '<p class="muted">Personnaliser n’est pas chargé.</p>'; }
+            else if (tab === 'refaire') { // 🎨 Refaire le dessin (heritage-diagram-refaire.js, chargé la première fois)
+                if (ext.diagramRefaire) ext.diagramRefaire.pane(pane, {...kindApi, prev, goTab: t => { tab = t; paint(); }});
+                else { pane.innerHTML = `<p class="muted">${esc(i18n('Chargement…'))}</p>`; window.LCNDA_LAZY.load('refaire').then(ok => { if (tab !== 'refaire' || !dlg.isConnected) return; if (ok && ext.diagramRefaire) paint(); else pane.innerHTML = `<p class="muted">${esc(i18n('Le chargement n’a pas abouti : réessaie dans un instant.'))}</p>`; }); } }
+            else if (tab === 'motion') ext.courseMouvement.pane(pane, {...kindApi, prev, setSpec: dataApi.setSpec}); // 🎢 Mouvement (heritage-diagram-course-mouvement.js)
             else if (tab === 'code' && ext.diagramCodeTab) ext.diagramCodeTab.pane(pane, {...kindApi, setSpec: dataApi.setSpec, repaint: () => paint()}); // </> Code : tout le diagramme en JSON (heritage-diagram-code.js)
             else pane.innerHTML = linksHtml();
             showSum(tab === 'app' ? lastSum : spec.live?.sum || appSum); // la phrase du réglage au-dessus de l'aperçu (options de « Depuis l'app ») : celle des chiffres pris, tant qu'on ne les retouche pas
@@ -581,8 +616,10 @@
             const O = DGO(), k = spec.kind;
             // ＋ plusieurs données partout où elles ont un sens (règle de l'interface) : un type à séries sans bloc commun reçoit « 🧮 Ou compter dans ma base » (heritage-diagram-source.js : autoCount)
             setTimeout(() => { if (!pane.isConnected || tab !== 'app' || !O?.countBlock || !ext.diagramSource?.autoCount?.(k)) return;
-                O.countBlock(pane, k, {spec: () => clone(spec), apply: s => { spec = s; delete spec.live; tab = 'data'; paint(); later(); }}, res => { const {names, rows} = O.countSeries(res);
+                O.countBlock(pane, k, {spec: () => clone(spec), apply: s => { spec = viv(s); delete spec.live; tab = 'data'; paint(); later(); }}, res => { const {names, rows} = O.countSeries(res);
                     return {rows: rows.map(r => { const o = {label: r.label}; names.forEach((_, i) => { const x = r.values[i]; o['s' + i] = x === null || x === undefined || !Number.isFinite(x) ? '' : x; }); return o; }), series: names.map((n, i) => ({name: n, ...(spec.series?.[i]?.color ? {color: spec.series[i].color} : {})}))}; }); }, 0);
+            // 📅 « époque par époque, pour l'animer » (heritage-diagram-anime-temps.js) : la base avec l'année de chaque chiffre
+            ext.animeTemps?.mountApp?.(pane, k, {spec: () => clone(spec), apply: s => { spec = viv(s); delete spec.live; tab = 'data'; paint(); later(); }});
             if (kindOf().fromApp?.bind) {
                 const c = O?.CUSTOM[k], title = pane.querySelector('h4')?.textContent.replace(/^\W+\s*/u, '') || kindOf().label;
                 // « ＋ Ajouter un critère » dans un panneau sans le bloc ⚙ Options : gardés avec le diagramme (spec.crit)
@@ -591,7 +628,7 @@
                 const keepCrit = s => {
                     if (box && O?.keepQ) { const kq = O.keepQ(O.read(box)); if (Object.keys(kq).length) s.dgq = kq; else delete s.dgq; } // le groupe, les critères, la période du bloc ⚙ Options
                     if (!crit) return s; critFilterSpec(pane, s, crit); const v = crit.get(); if (v.rules.some(r => ext.criteria.useful(r))) s.crit = v; else delete s.crit; critAfter(pane, crit); return s; };
-                kindOf().fromApp.bind(pane, {spec: () => clone(spec), apply: s => { spec = keepCrit(s); delete spec.live; appSum = lastSum; tab = 'data'; paint(); later(); }, set: s => { spec = keepCrit(s); appSum = lastSum; later(); } /* set : sans changer d'onglet, spec.live gardé */});
+                kindOf().fromApp.bind(pane, {spec: () => clone(spec), apply: s => { spec = viv(keepCrit(s)); delete spec.live; appSum = lastSum; tab = 'data'; paint(); later(); }, set: s => { spec = viv(keepCrit(s)); appSum = lastSum; later(); } /* set : sans changer d'onglet, spec.live gardé */});
                 // le groupe de personnes et la période communs, ajoutés au panneau propre du type (heritage-diagram-options.js)
                 if (!c) { ext.diagramGraphique?.mount(pane, k); return; } // « Graphique » : des points de départ tout prêts (heritage-diagram-graphique.js)
                 // la phrase : le premier choix du type (« Naissances (ou baptêmes) »…), puis le groupe et la période
@@ -611,7 +648,7 @@
                 if (tbox && !O.check(tbox)) return;
                 if (tbox) O.setCurrent(tbox);
                 b.disabled = true;
-                try { const tq = tbox ? O.read(tbox) : null; if (acrit && pane._critReady) await pane._critReady; spec = await kindOf().app.fill(clone(spec), key); delete spec.live;
+                try { const tq = tbox ? O.read(tbox) : null; if (acrit && pane._critReady) await pane._critReady; spec = viv(await kindOf().app.fill(clone(spec), key)); delete spec.live;
                     if (acrit) { critFilterSpec(pane, spec, acrit); const cv = acrit.get(); if (cv.rules.some(r => ext.criteria.useful(r))) spec.crit = cv; else delete spec.crit; critAfter(pane, acrit); }
                     if (tq?.live) spec.live = {tree: key, label: kSel.selectedOptions[0]?.textContent || '', dg: O.dgParams(tq), tq: {...tq, live: true}, sum: tsum(tq)};
                     appSum = tq ? tsum(tq) : acrit ? lastSum : ''; // « Seulement : … » ou « ne changent pas ce dessin-ci » (critAfter)
@@ -665,7 +702,7 @@
                 try {
                     if (preset) {
                         const res = await O.count(q); if (!res.rows?.length) return toast('Aucun chiffre pour ces réglages : essaie un autre groupe, une autre période ou montre « Inconnu ».', 'error');
-                        spec = O.toSpec(spec, res, label);
+                        spec = viv(O.toSpec(spec, res, label));
                         if (q.live) spec.live = {key, label, q, preset: preset[0], sum: O.summary(q, cfg)}; else delete spec.live;
                         appSum = O.summary(q, {...cfg, found: res.people});
                         if (!spec.o.title || spec.o.title === kindOf().sample().o?.title) spec.o.title = label;
@@ -674,7 +711,7 @@
                     }
                     let pairs = await ext.diagramStatRows(key); if (!pairs.length) return toast('Aucun chiffre pour ce graphique.', 'error');
                     pairs = O ? O.post(pairs, q) : pairs;
-                    spec = fillFrom(spec, pairs, label);
+                    spec = viv(fillFrom(spec, pairs, label));
                     if (q.live) { spec.live = {key, label}; const po = O?.postOf(q); if (po) { spec.live.post = po; spec.live.sum = O.summary(q, cfg); } } else delete spec.live;
                     appSum = O ? O.summary(q, cfg) : '';
                     if (!spec.o.title || spec.o.title === kindOf().sample().o?.title) spec.o.title = label;
@@ -734,7 +771,7 @@
             if (el.dataset.dgSername !== undefined) { spec.series = spec.series || []; const j = Number(el.dataset.dgSername); spec.series[j] = {...(spec.series[j] || {}), name: el.value}; return later(); }
             if (el.dataset.dgSercolor !== undefined) { spec.series = spec.series || []; const j = Number(el.dataset.dgSercolor); spec.series[j] = {...(spec.series[j] || {}), color: el.value}; return later(); }
             if (el.dataset.opt) { const o = [...kindOf().options, ...R().COMMON].find(x => x.k === el.dataset.opt); spec.o = spec.o || {};
-                spec.o[o.k] = o.type === 'check' ? el.checked : ['number', 'range'].includes(o.type) ? (el.value === '' ? '' : Number(el.value)) : el.value;
+                spec.o[o.k] = o.type === 'check' ? el.checked : ['number', 'range'].includes(o.type) ? (/\d/.test(el.value) ? R().num(el.value) : '') : el.value; // « 1,5 » et « 1 000 » comptent comme dans le tableau
                 if (o.k === 'palette') delete spec.o.colors; // une palette nommée remplace celle d'un style (⚙️ Personnaliser)
                 if (o.type === 'range') el.previousElementSibling.textContent = el.value;
                 if (o.type === 'select' || o.type === 'check') { const y = pane.scrollTop; paint(); pane.scrollTop = y; }
@@ -768,7 +805,7 @@
             if (b.hasAttribute('data-dg-autocolor')) { const g = grid(b.dataset.g); delete spec[g.key][Number(b.dataset.r)][b.dataset.k]; return keep(); }
             if (b.dataset.dgSort !== undefined) { const g = grid(b.dataset.dgSort), c = gridCols(g, spec).find(x => x.type === 'number'); spec[g.key].sort((x, y) => R().num(y[c.k]) - R().num(x[c.k])); return keep(); }
             if (b.dataset.dgClear !== undefined) { if (!await A().confirmBox('Vider ce tableau ?', {title: 'Vider le tableau', okLabel: 'Vider le tableau'})) return; spec[grid(b.dataset.dgClear).key] = []; delete spec.live; return keep(); }
-            if (b.hasAttribute('data-dg-unlive')) { delete spec.live; return keep(); }
+            if (b.hasAttribute('data-dg-unlive')) { if (spec.live?.course && spec.o?.course) spec.o.course.live = false; delete spec.live; return keep(); }
             if (b.hasAttribute('data-dgs-go')) { tab = 'app'; srcFocus = true; return paint(); } // 🎯 « Modifier dans Partir des données »
             if (b.hasAttribute('data-dgs-perso')) { tab = 'perso'; return paint(); }
             if (b.hasAttribute('data-dg-sheet')) return openSheet();
@@ -806,15 +843,16 @@
         document.addEventListener('lcnda:workbook-saved', onBook);
         dlg.addEventListener('close', () => document.removeEventListener('lcnda:workbook-saved', onBook));
         const close = async () => { if (dirty && !await A().confirmBox('Fermer sans enregistrer les changements ?', {title: 'Changements non enregistrés', okLabel: 'Fermer sans enregistrer', danger: true})) return; dlg.close(); dlg.remove(); onClose?.(); };
-        if (!inline) { dlg.addEventListener('cancel', e => { e.preventDefault(); close(); }); dlg.querySelector('[data-dg-close]').addEventListener('click', close); }
+        if (!inline) { dlg.addEventListener('cancel', e => { if (e.target !== dlg) return; e.preventDefault(); close(); }); dlg.querySelector('[data-dg-close]').addEventListener('click', close); }
         else {
             dlg.querySelector('[data-dg-back]').addEventListener('click', async () => { if (dirty) await saveInline(); onBack?.(); });
             dlg.querySelector('[data-dg-undo]').addEventListener('click', () => travel(-1)); dlg.querySelector('[data-dg-redo]').addEventListener('click', () => travel(1));
             // ⌘Z / ⇧⌘Z dans l'éditeur : son ↶ ↷, avant le raccourci de l'app (« Annuler la dernière modification d'une fiche », app.js,
             // écouté sur document en capture : il passait avant et ne défaisait rien du diagramme) ; data-own-undo : le ⌘Z du menu aussi
-            dlg.dataset.ownUndo = '1';
+            dlg.dataset.ownUndo = 'screen'; // une ligne retirée emporte le bouton cliqué, la touche arrive au document : ⌘Z reste au diagramme, pas à une fiche
+            const lost = e => e.target === document.body && dlg.offsetParent && !document.querySelector('dialog[open]');
             const onZ = e => { if (!dlg.isConnected) { window.removeEventListener('keydown', onZ, true); return; }
-                if (!(e.metaKey || e.ctrlKey) || e.altKey || String(e.key || '').toLowerCase() !== 'z' || !dlg.contains(e.target) || e.target.matches?.('input, textarea, select, [contenteditable]')) return;
+                if (!(e.metaKey || e.ctrlKey) || e.altKey || String(e.key || '').toLowerCase() !== 'z' || !(dlg.contains(e.target) || lost(e)) || e.target.matches?.('input, textarea, select, [contenteditable]')) return;
                 e.preventDefault(); e.stopPropagation(); travel(e.shiftKey ? 1 : -1);
                 // l'aperçu est redessiné : le focus reste dans l'éditeur (un ⇧⌘Z juste après revient encore ici)
                 if (prev.contains(e.target) || !dlg.contains(document.activeElement)) { dlg.tabIndex = -1; dlg.style.outline = 'none'; dlg.focus({preventScroll: true}); } };
@@ -830,7 +868,7 @@
             saving = (async () => {
                 try {
                     const {kind: k, ...rest} = spec;
-                    const r = await post('save_diagram', {id: rec.id || 0, name: rec.name.trim() || spec.o?.title || 'Mon diagramme', kind: k, spec: rest, links: rec.links.map(l => ({type: l.type, id: l.id}))});
+                    const r = await post('save_diagram', {id: rec.id || 0, name: rec.name.trim() || spec.o?.title || 'Mon diagramme', kind: k, spec: ext.course?.slim ? ext.course.slim(rest) : rest, links: rec.links.map(l => ({type: l.type, id: l.id}))});
                     rec.id = Number(r.result?.id || r.id || rec.id); dirty = ver !== v0;
                     await list(true); refreshEmbeds(rec.id);
                     showStatus();
@@ -850,12 +888,13 @@
             const same = t.kind === spec.kind && !model;
             if (model) { const before = clone(spec), keepO = {palette: spec.o?.palette, width: spec.o?.width, bg: spec.o?.bg}; spec = presetSpec(t); Object.entries(keepO).forEach(([k, v]) => { if (v !== undefined && v !== '') spec.o[k] = v; });
                 A().undoToast?.(i18n('Modèle pris : « {x} ».', {x: i18n(t.label)}), {icon: t.icon || '📋', undo: () => { spec = before; dirty = true; touched(); paint(); draw(); }}); }
-            else if (same || tableToTable) { spec.kind = t.kind; spec.o = {...spec.o, ...(t.o || {})}; }
+            else if (same || tableToTable) { const rd = spec.kind !== t.kind && spec.o?.rd ? ext.refaireCore?.recast(spec.o.rd) : spec.o?.rd; spec.kind = t.kind; spec.o = {...spec.o, ...(t.o || {})}; if (rd) spec.o.rd = rd; else delete spec.o.rd; } // 🎨 un autre dessin : les couleurs, les textes et les polices refaits suivent, pas les places
             else { const hasData = (spec.rows || []).length; const keepO = {title: spec.o.title, subtitle: spec.o.subtitle, source: spec.o.source, palette: spec.o.palette, width: spec.o.width, bg: spec.o.bg};
                 if (hasData && !await A().confirmBox('Ce type ne lit pas le même tableau : l’exemple remplace tes données. Continuer ?', {title: 'Changer de type', okLabel: 'Remplacer mes données'})) return;
                 spec = presetSpec(t); Object.entries(keepO).forEach(([k, v]) => { if (v !== undefined && v !== '') spec.o[k] = v; }); }
             dirty = true; touched(); paint(); draw();
         });
+        dlg.querySelector('[data-dg-planche]')?.addEventListener('click', () => ext.mapPlanche?.fromDiagram(clone(spec), rec.name)); // ⊞ Comparer : deux projections, deux cadrages, deux niveaux (heritage-cartes-comparer.js)
         dlg.querySelector('[data-dg-draw]')?.addEventListener('click', () => { const C = ext.carteLibre; if (C) C.open(C.fromDiagram(clone(spec), rec.name), {from: {kind: 'diagram'}}); }); // 🖌 heritage-carte-libre.js
         // ✏ le Dessin vectoriel, un groupe nommé par élément (⛓ lié au diagramme : heritage-diagram-calques.js)
         dlg.querySelector('[data-dg-vector]')?.addEventListener('click', async () => { if (inline && dirty) await saveInline(); ext.diagramCalques?.toVector?.(clone(spec), {name: rec.name, id: rec.id}); });
@@ -867,12 +906,14 @@
         dlg.querySelector('[data-dg-save]').addEventListener('click', async () => {
             if (local) { dirty = false; dlg.close(); dlg.remove(); try { local(clone(spec), rec.name); } catch (e) { console.error(e); } return; }
             if (inline) return saveInline();
-            const btn = dlg.querySelector('[data-dg-save]'); btn.disabled = true;
+            const btn = dlg.querySelector('[data-dg-save]'), now = () => JSON.stringify([spec, rec.name, rec.links]), sent = now(); btn.disabled = true;
             try {
                 const {kind: k, ...rest} = spec;
-                const r = await post('save_diagram', {id: rec.id || 0, name: rec.name.trim() || spec.o.title || 'Mon diagramme', kind: k, spec: rest, links: rec.links.map(l => ({type: l.type, id: l.id}))});
-                rec.id = Number(r.result?.id || r.id || rec.id); dirty = false;
+                const r = await post('save_diagram', {id: rec.id || 0, name: rec.name.trim() || spec.o.title || 'Mon diagramme', kind: k, spec: ext.course?.slim ? ext.course.slim(rest) : rest, links: rec.links.map(l => ({type: l.type, id: l.id}))});
+                rec.id = Number(r.result?.id || r.id || rec.id);
                 await list(true); refreshEmbeds(rec.id); liveMem.clear();
+                if (now() !== sent) { dirty = true; showStatus(); onSave?.(rec.id); afterSave(rec.id); return; } // changé pendant l'envoi : la fenêtre reste ouverte, rien n'est perdu
+                dirty = false;
                 window.LCNDA_UI?.savedStatus?.(dlg.querySelector('[data-ui-status]'), 'saved');
                 dlg.close(); dlg.remove();
                 onSave?.(rec.id); afterSave(rec.id);
@@ -964,7 +1005,7 @@
         if (!d) { ws.innerHTML = `<section class="page"><header class="page-header"><div><span class="eyebrow">MES DIAGRAMMES</span><h2>Créer un diagramme</h2><p>Hémicycle d’une assemblée, fer à cheval, frise des membres d’un groupe de musique façon Wikipédia, frise de vies, camembert, flux de migrations, organigramme, nuage de noms… avec tes propres chiffres ou ceux de l’app. Ils se posent ensuite partout : tableau de bord, fiches, fiche d’une personne, enquêtes, Atelier, mise en page.</p></div><div class="page-actions"><button type="button" class="button" data-dg-new>＋ Nouveau diagramme</button><label class="button secondary h-dg-file">⤒ Importer un fichier<input type="file" accept=".json,application/json" data-dg-import hidden></label></div></header></section>`; bindPage(ws, null); return; }
         ws.innerHTML = `<section class="page h-dg-page"><header class="page-header"><div><span class="eyebrow">${i18n('MES DIAGRAMMES')} · ${esc(i18n(R().KINDS[d.kind]?.label || ''))}</span><h2>${esc(d.name)}</h2>${followId(d.spec) ? `<p>${esc(i18n('📈 Ce diagramme montre ton graphique « {name} » (Éditeur de graphiques) : son dessin et ses chiffres le suivent, partout où il est posé.', {name: d.name}))}</p>` : d.spec?.live?.sheet ? `<p>${esc(i18n('🔗 Données : {src} · tenu à jour.', {src: d.spec.live.label || i18n('un classeur du Tableur')}))}</p>` : d.spec?.live ? `<p>${esc(i18n('🔄 Chiffres tenus à jour depuis « {src} ».', {src: d.spec.live.label || i18n('l’app')}))}</p>` : ''}</div>
             <div class="page-actions"><button type="button" class="button" data-dg-edit="${d.id}">${followId(d.spec) ? '✎ Modifier le graphique' : '✎ Modifier'}</button><button type="button" class="button secondary" data-dg-dup title="${followId(d.spec) ? 'Une copie figée, à retoucher comme un diagramme' : 'Une copie à modifier'}">⧉ Dupliquer</button>${window.LCNDA_SIDE_FOLDERS && !document.body.classList.contains('is-kiosk') ? window.LCNDA_SIDE_FOLDERS.rangeButtonHtml('diagram', d.id, d.name) : ''}<button type="button" class="button secondary" data-dg-dash title="Le poser sur le tableau de bord, comme un widget">＋ Tableau de bord</button><button type="button" class="button danger" data-dg-del>Supprimer</button></div></header>
-            <div class="h-dg-pagetools"><button type="button" class="button small secondary" data-dg-pexpdlg title="PNG, JPG, SVG, PDF, impression, CSV, fichier du diagramme">⤓ Exporter</button>${ext.diagramRecit && !followId(d.spec) && (!isKiosk() || d.spec?.story?.steps?.length) ? `<button type="button" class="button small secondary" data-dgr-open="${d.id}">📖 ${esc(i18n(isKiosk() ? 'Lire le récit défilant' : 'Récit défilant'))}</button>` : ''}</div>
+            <div class="h-dg-pagetools"><button type="button" class="button small secondary" data-dg-pexpdlg title="PNG, JPG, SVG, PDF, impression, CSV, fichier du diagramme">⤓ ${i18n('Exporter')}</button>${ext.diagramRecit && !followId(d.spec) && (!isKiosk() || d.spec?.story?.steps?.length) ? `<button type="button" class="button small secondary" data-dgr-open="${d.id}">📖 ${esc(i18n(isKiosk() ? 'Lire le récit défilant' : 'Récit défilant'))}</button>` : ''}</div>
             <div class="card h-dg-big"><div class="h-dg-svg" data-dg-pagesvg>${drawSpec(shown, {a11y: true})}</div></div>
             ${d.links?.length ? `<div class="h-dg-linked"><span class="section-label">Rattaché à</span>${d.links.map(l => `<button type="button" class="h-pr-lchip" data-dg-golink="${esc(l.type)}:${l.id}:${l.inv || 0}">${LINK_IC[l.type] || '🔗'} ${esc(l.name)}</button>`).join('')}</div>` : ''}
             <p class="muted h-dg-where">${i18n('Pour le poser ailleurs : <b>Réglages → Éditeur de widgets</b> (partie « Diagramme ») pour le tableau de bord ou un onglet, un bloc « 📊 Diagramme » dans une <b>Fiche</b>, « Relier » (onglet de l’éditeur) pour la fiche d’une personne, une enquête ou un projet de l’Atelier, et « Insérer → Diagramme » dans la <b>mise en page</b>. Tous tes graphiques et diagrammes : <b>Listes → Graphiques et diagrammes</b>.')}</p></section>`;
@@ -976,8 +1017,8 @@
         ws.querySelector('[data-dg-import]')?.addEventListener('change', e => importFile(e.target.files?.[0]));
         if (!d) return;
         ws.querySelector('[data-dg-pexpdlg]').addEventListener('click', () => exportDialog(d.name, () => specOf(d)));
-        ws.querySelector('[data-dg-dup]').addEventListener('click', async () => { try { const frozen = followId(d.spec) ? await resolveLive(specOf(d)) : null; if (frozen?.kind === '_missing') throw new Error('Rien à copier : le graphique est introuvable.'); const {kind: fk, live: _l, ...fspec} = frozen || {};
-            const r = await post('save_diagram', frozen ? {name: d.name + ' (copie)', kind: fk, spec: fspec} : {name: d.name + ' (copie)', kind: d.kind, spec: d.spec}); await list(true); openDiagram(Number(r.result?.id)); toast('Copie créée.'); } catch (e) { toast(e.message, 'error'); } });
+        ws.querySelector('[data-dg-dup]').addEventListener('click', async e => { const btn = e.currentTarget; if (btn.disabled) return; btn.disabled = true; try { const frozen = followId(d.spec) ? await resolveLive(specOf(d)) : null; if (frozen?.kind === '_missing') throw new Error('Rien à copier : le graphique est introuvable.'); const {kind: fk, live: _l, ...fspec} = frozen || {};
+            const r = await post('save_diagram', frozen ? {name: d.name + ' (copie)', kind: fk, spec: fspec} : {name: d.name + ' (copie)', kind: d.kind, spec: d.spec}); await list(true); openDiagram(Number(r.result?.id)); toast('Copie créée.'); } catch (e) { toast(e.message, 'error'); } finally { btn.disabled = false; } });
         ws.querySelector('[data-dg-del]').addEventListener('click', async () => { if (tabOn() && ext.diagrammesOnglet?.trash) return ext.diagrammesOnglet.trash([d.id]); // 📈 onglet allumé : 🗑 Corbeille + ↶ Annuler, sans question
             if (!await A().confirmBox(i18n('Supprimer le diagramme « {name} » ? Il disparaît aussi des widgets, fiches et enquêtes où il est posé.', {name: d.name}), {title: i18n('Supprimer le diagramme'), okLabel: i18n('Supprimer le diagramme')})) return; try { await post('delete_diagram', {id: d.id}); window.LCNDA_SIDE_FOLDERS?.forget('diagram', d.id); await list(true); S().graphDiagramId = cache[0]?.id || 0; if (!cache.length) S().graphMode = 'diagram'; A().setModule('graphiques'); toast(i18n('Diagramme supprimé.')); } catch (e) { toast(e.message, 'error'); } });
         ws.querySelector('[data-dg-dash]').addEventListener('click', () => addToDashboard(d));
@@ -996,7 +1037,7 @@
     }
     async function importFile(file) {
         if (!file) return; if (file.size > 3e6) return toast('Fichier trop gros.', 'error');
-        try { const j = JSON.parse(await file.text()); if (!j || !j.lcnda_diagram || !R().KINDS[j.kind]) throw new Error('Ce fichier n’est pas un diagramme.');
+        try { const j = await file.text().then(JSON.parse).catch(() => null); if (!j || !j.lcnda_diagram || !R().KINDS[j.kind]) throw new Error('Ce fichier n’est pas un diagramme.');
             const r = await post('save_diagram', {name: String(j.name || 'Diagramme importé').slice(0, 200), kind: j.kind, spec: j.spec && typeof j.spec === 'object' ? j.spec : {}});
             await list(true); openDiagram(Number(r.result?.id)); toast('Diagramme importé.'); }
         catch (e) { toast(e.message, 'error'); }
@@ -1014,7 +1055,7 @@
         rows.forEach(d => { if (cache && !d.deleted_at && !byId(d.id)) cache.push(d); });
         const card = box.hasAttribute('data-dg-hidecard') ? box.closest('.card') : null;
         if (card) card.hidden = !rows.length;
-        const add = `<button type="button" class="button small secondary" data-dg-hostadd>＋ Diagramme</button>`;
+        const add = `<button type="button" class="button small secondary" data-dg-hostadd>＋ ${i18n('Diagramme')}</button>`;
         box.innerHTML = owner === 'person' ? `<div class="h-dg-hostgrid">${rows.map(d => ext.diagramEmbedHtml(d.id)).join('')}</div>`
             : `<section class="h-dg-host"><div class="section-title"><div><span class="eyebrow">DIAGRAMMES</span><h3>📊 Diagrammes${rows.length ? ` <small>(${rows.length})</small>` : ''}</h3></div><div class="page-actions">${add}</div></div>${rows.length ? `<div class="h-dg-hostgrid">${rows.map(d => `<div><strong class="h-dg-hostname">${esc(d.name)}${(d.links || []).filter(l => l.type === 'investigation_item' && l.inv === key).map(l => ` <small>🧩 ${esc(l.name.split(' — ')[0])}</small>`).join('')}</strong>${ext.diagramEmbedHtml(d.id)}</div>`).join('')}</div>` : ''}</section>`;
         box.querySelector('[data-dg-hostadd]')?.addEventListener('click', async () => {
@@ -1034,5 +1075,5 @@
     // la liste est chargée tôt : la colonne de Graphiques la montre sans attendre
     setTimeout(() => { if (window.LCNDA_APP?.api) list().then(() => { if (S().module === 'graphiques') A().renderSidebar?.(); }).catch(() => {}); }, 400);
     ext.diagramsInternals = {parseTable, pasteInto, fillFrom, gridCols, list, specCsv, TEMPLATES, presetSpec, openEditor, chooseType,
-        get, byId, specOf, resolveLive, drawSpec, svgOf, followId, exportDialog, exportAs, goLink, addToDashboard, importFile, openInGraphs, svgToCanvas}; // + 📈 l'onglet Diagrammes (app-diagrammes-onglet.js)
+        get, byId, specOf, resolveLive, sansVivants, drawSpec, svgOf, followId, exportDialog, exportAs, goLink, addToDashboard, importFile, openInGraphs, svgToCanvas}; // + 📈 l'onglet Diagrammes (app-diagrammes-onglet.js)
 })();

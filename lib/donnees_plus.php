@@ -27,6 +27,7 @@ function dplus_schema(PDO $pdo): void
     static $done = [];
     $k = spl_object_id($pdo);
     if (isset($done[$k])) { return; }
+    if (db_read_request_shadow($pdo, ['dplus_notes', 'dplus_shares'], __FUNCTION__)) { return; } // 🔒 une lecture (GET) ne crée rien : tables temporaires vides
     $pdo->exec("CREATE TABLE IF NOT EXISTS dplus_notes (list_id TEXT NOT NULL, rkey TEXT NOT NULL, title TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '',
         updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (list_id, rkey))");
     $pdo->exec("CREATE TABLE IF NOT EXISTS dplus_shares (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL DEFAULT '', audience TEXT NOT NULL DEFAULT 'membres',
@@ -214,6 +215,7 @@ function dplus_names_of(PDO $pdo, array $ids): array
             $out[$words[0]][] = [$words, ' ' . $first . ' ']; // tous les mots du nom, dans n'importe quel ordre (« FONTAINE (de la) »)
         }
     }
+    if ($ids) { require_once __DIR__ . '/noms_caches.php'; $out["\0noms"] = noms_caches($pdo, array_fill_keys($ids, true)); } // aussi ses autres prénoms, son nom de mariage, ses « autres noms »
     return $out;
 }
 
@@ -238,7 +240,7 @@ function dplus_names_hit(string $txt, array $idx): bool
             if ($all) { return true; }
         }
     }
-    return false;
+    return !empty($idx["\0noms"]) && noms_trouver($txt, $idx["\0noms"]) !== null;
 }
 
 /** un partage nettoyé : jamais un nom caché, ni dans les lignes, ni dans le titre, les colonnes, les filtres ou les sources */

@@ -205,7 +205,10 @@ function pa_people_filters(PDO $pdo, array $q): array
     if (!empty($q['noparents']) && $q['noparents'] !== '0') { $w[] = 'NOT EXISTS(SELECT 1 FROM family_children fc WHERE fc.child_id=p.id)'; }
     if (!empty($q['nosource']) && $q['nosource'] !== '0') {
         $w[] = "NOT EXISTS(SELECT 1 FROM source_links sl WHERE sl.entity_type='person' AND sl.entity_id=p.id)"
-            . " AND NOT EXISTS(SELECT 1 FROM source_links sl JOIN events e ON e.id=sl.entity_id WHERE sl.entity_type='event' AND (e.person_id=p.id OR e.family_id IN (SELECT id FROM families WHERE partner1_id=p.id OR partner2_id=p.id)))";
+            // les personnes dont un événement (à elles, ou de leur couple) a une source : une seule liste, faite une fois (cherchée pour chaque personne, c'était très lent sur une grosse base)
+            . " AND p.id NOT IN (SELECT e.person_id FROM source_links sl JOIN events e ON e.id=sl.entity_id WHERE sl.entity_type='event' AND e.person_id IS NOT NULL"
+            . " UNION SELECT f.partner1_id FROM source_links sl JOIN events e ON e.id=sl.entity_id JOIN families f ON f.id=e.family_id WHERE sl.entity_type='event' AND f.partner1_id IS NOT NULL"
+            . " UNION SELECT f.partner2_id FROM source_links sl JOIN events e ON e.id=sl.entity_id JOIN families f ON f.id=e.family_id WHERE sl.entity_type='event' AND f.partner2_id IS NOT NULL)";
     }
     if (!empty($q['research']) && $q['research'] !== '0' && pa_has_column($pdo, 'events', 'research_note')) {
         $w[] = "EXISTS(SELECT 1 FROM events e WHERE (e.person_id=p.id OR e.family_id IN (SELECT id FROM families WHERE partner1_id=p.id OR partner2_id=p.id)) AND trim(COALESCE(e.research_note,''))<>'')";
@@ -345,6 +348,10 @@ function pa_qf_event(PDO $pdo, string $tag, array $where, string $date, string $
 function pa_quick_family(PDO $pdo, array $data): array
 {
     $created = []; $events = []; $links = [];
+    // ↶ : les familles de ces fiches, telles qu'elles sont avant la saisie (lib/liens_avant.php)
+    require_once __DIR__ . '/liens_avant.php';
+    $known = array_map(static fn($p) => is_array($p) ? safe_int($p['id'] ?? 0) : 0, [$data['father'] ?? null, $data['mother'] ?? null, ...array_slice(is_array($data['children'] ?? null) ? $data['children'] : [], 0, 30)]);
+    $before = la_links($pdo, $known);
     $father = pa_qf_person($pdo, $data['father'] ?? null, 'male', $created);
     $mother = pa_qf_person($pdo, $data['mother'] ?? null, 'female', $created);
     if (!$father && !$mother) { throw new RuntimeException('Indique au moins le père ou la mère.'); }
@@ -370,7 +377,8 @@ function pa_quick_family(PDO $pdo, array $data): array
         pa_qf_event($pdo, 'BIRT', ['event_scope' => 'person', 'person_id' => $cid], (string) ($k['birth_date'] ?? ''), (string) ($k['birth_place'] ?? ''), $events);
         $childIds[] = $cid;
     }
-    log_change($pdo, 'person', $father ?: $mother, 'quick-family', 'Saisie rapide d’une famille (' . count($childIds) . ' enfant' . (count($childIds) > 1 ? 's' : '') . ')', null, ['created' => $created, 'events' => $events, 'links' => $links]);
+    $kept = ['before' => $before, 'after' => la_links($pdo, [...$known, ...$created], array_keys($before['families']))];
+    log_change($pdo, 'person', $father ?: $mother, 'quick-family', 'Saisie rapide d’une famille (' . count($childIds) . ' enfant' . (count($childIds) > 1 ? 's' : '') . ')', ['_links' => $kept, '_saisie' => [$created, array_values(array_filter($events)), $links]], ['created' => $created, 'events' => $events, 'links' => $links]);
     return ['father' => $father, 'mother' => $mother, 'children' => $childIds, 'created' => $created, 'events' => array_values(array_filter($events)), 'links' => $links];
 }
 
@@ -379,7 +387,12 @@ function pa_quick_family_undo(PDO $pdo, array $data): array
 {
     $created = array_map('intval', (array) ($data['created'] ?? []));
     foreach (array_map('intval', (array) ($data['events'] ?? [])) as $eid) { if ($eid && record_exists($pdo, 'events', $eid)) { delete_event($pdo, ['id' => $eid]); } }
-    foreach (array_reverse((array) ($data['links'] ?? [])) as $l) {
+    // les familles d'avant, remises telles quelles ; retouchées depuis : seuls les liens ajoutés sont retirés
+    require_once __DIR__ . '/liens_avant.php';
+    $said = [array_values($created), array_map('intval', array_values((array) ($data['events'] ?? []))), array_values((array) ($data['links'] ?? []))];
+    $kept = la_last($pdo, 'quick-family', 0, static fn(array $b): bool => json_encode($b['_saisie'] ?? null) === json_encode($said));
+    $back = $kept && la_put_back($pdo, $kept['before'], $kept['after']);
+    foreach ($back ? [] : array_reverse((array) ($data['links'] ?? [])) as $l) {
         if (!is_array($l) || count($l) < 3) { continue; }
         [$a, $b, $t] = [(int) $l[0], (int) $l[1], (string) $l[2]];
         if (in_array($a, $created, true) || in_array($b, $created, true)) { continue; } // la fiche créée part avec ses liens

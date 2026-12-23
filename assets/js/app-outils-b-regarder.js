@@ -35,7 +35,7 @@
 
     /* ═════ chaque sorte ═════ */
     let pdfjsP = null;
-    const loadPdf = () => { if (!pdfjsP) { pdfjsP = (async () => { const m = await import(new URL('assets/vendor/pdfjs/pdf.min.mjs?v=1', location.href).href); m.GlobalWorkerOptions.workerSrc = new URL('assets/vendor/pdfjs/pdf.worker.min.mjs?v=1', location.href).href; return m; })(); pdfjsP.catch(() => { pdfjsP = null; }); } return pdfjsP; };
+    const loadPdf = () => { if (!pdfjsP) { pdfjsP = (async () => { const m = await import(new URL('assets/vendor/pdfjs/pdf.min.mjs?v=1', location.href).href); m.GlobalWorkerOptions.workerSrc = new URL('assets/vendor/pdfjs/pdf.worker.min.mjs?v=1', location.href).href; return ext.clearPdf?.(m) || m; })(); pdfjsP.catch(() => { pdfjsP = null; }); } return pdfjsP; };
     async function showPdf(box, file) {
         const {T, esc} = B(), lib = await loadPdf(), doc = await lib.getDocument({data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false}).promise;
         let page = 1;
@@ -65,12 +65,13 @@
     }
     function gedSummary(text) {
         const lines = text.split(/\r\n|\r|\n/), cnt = {INDI: 0, FAM: 0, SOUR: 0, NOTE: 0, OBJE: 0, REPO: 0}, people = [];
-        let vers = '', soft = '', chars = '', cur = null, inBirt = false, inDeat = false, lvl1 = '';
+        let vers = '', soft = '', chars = '', cur = null, inBirt = false, inDeat = false, lvl1 = '', gedc = false;
         for (const raw of lines) {
-            const l = raw.replace(/^\uFEFF/, '').trimEnd(); let m;
+            const l = raw.replace(/^[\uFEFF \t]+/, '').trimEnd(); let m; // lignes en retrait : permis
+            if (/^[01]\s/.test(l)) gedc = /^1\s+GEDC\b/.test(l); // « 2 VERS » sous « 1 GEDC » ; sous « 1 SOUR », c'est la version du logiciel
             if ((m = /^0\s+@[^@]+@\s+(\w+)/.exec(l))) { if (m[1] in cnt) cnt[m[1]]++; cur = m[1] === 'INDI' ? {name: '', b: '', d: ''} : null; if (cur) people.push(cur); lvl1 = ''; continue; }
             if (/^0\s/.test(l)) { cur = null; lvl1 = /^0\s+HEAD/.test(l) ? 'HEAD' : ''; continue; }
-            if (lvl1 === 'HEAD' || !cur) { if ((m = /^2\s+VERS\s+(.+)/.exec(l)) && !vers) vers = m[1].trim(); if ((m = /^1\s+SOUR\s+(.+)/.exec(l)) && !soft) soft = m[1].trim(); if ((m = /^1\s+CHAR\s+(.+)/.exec(l))) chars = m[1].trim(); if (/^1\s/.test(l) && !/^1\s+(GEDC|SOUR|CHAR)/.test(l)) lvl1 = lvl1 === 'HEAD' ? 'HEAD' : ''; continue; }
+            if (lvl1 === 'HEAD' || !cur) { if (gedc && (m = /^2\s+VERS\s+(.+)/.exec(l)) && !vers) vers = m[1].trim(); if ((m = /^1\s+SOUR\s+(.+)/.exec(l)) && !soft) soft = m[1].trim(); if ((m = /^1\s+CHAR\s+(.+)/.exec(l))) chars = m[1].trim(); if (/^1\s/.test(l) && !/^1\s+(GEDC|SOUR|CHAR)/.test(l)) lvl1 = lvl1 === 'HEAD' ? 'HEAD' : ''; continue; }
             if ((m = /^1\s+NAME\s+(.+)/.exec(l)) && !cur.name) { cur.name = m[1].replace(/\//g, ' ').replace(/\s+/g, ' ').trim(); inBirt = inDeat = false; continue; }
             if (/^1\s/.test(l)) { inBirt = /^1\s+BIRT\b/.test(l); inDeat = /^1\s+DEAT\b/.test(l); continue; }
             if ((m = /^2\s+DATE\s+.*?(\d{3,4})\s*$/.exec(l))) { if (inBirt && !cur.b) cur.b = m[1]; if (inDeat && !cur.d) cur.d = m[1]; }

@@ -177,7 +177,7 @@
                 <h4>Mise en page</h4><div class="form-grid"><label>Disposition <select name="layout"><option value="2" ${g.layout !== '1' ? 'selected' : ''}>deux pages côte à côte</option><option value="1" ${g.layout === '1' ? 'selected' : ''}>une page sous l’autre</option></select></label>
                     <label>Cadre des pages <select name="frame">${[['double', 'double filet'], ['single', 'simple filet'], ['thick', 'gros cadre'], ['none', 'sans cadre']].map(([k, l]) => `<option value="${k}" ${(g.frame || 'double') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
                     <label>Coins <select name="corners"><option value="square" ${g.corners !== 'round' ? 'selected' : ''}>droits</option><option value="round" ${g.corners === 'round' ? 'selected' : ''}>arrondis</option></select></label>
-                    <label>Ombre <select name="shadow"><option value="yes" ${g.shadow !== 'no' ? 'selected' : ''}>oui</option><option value="no" ${g.shadow === 'no' ? 'selected' : ''}>non</option></select></label></div>
+                    <label>${i18n('Ombre')} <select name="shadow"><option value="yes" ${g.shadow !== 'no' ? 'selected' : ''}>oui</option><option value="no" ${g.shadow === 'no' ? 'selected' : ''}>${i18n('non')}</option></select></label></div>
                 <h4>Les parties, dans l’ordre</h4><p class="muted">Coche ce qui est montré ; range avec ⠿ ou ↑ ↓.${ext.cadres?.attrs ? ` ${esc(i18n('🖌 : le trait, la couleur et les coins d’une partie.'))}` : ''}</p>${ext.cadres?.attrs ? `<p><button type="button" class="button small secondary" data-bk-cadreall>${esc(i18n('🖌 Cadre de toutes les parties…'))}</button></p>` : ''}
                 <ol class="h-book-order" data-bk-order>${orderLis(g, order)}</ol>
                 <label class="checkbox-line"><input type="checkbox" name="as_default"> <span>Utiliser cette apparence pour <b>tous</b> mes livrets (ceux qui n’ont pas la leur)</span></label>
@@ -255,7 +255,7 @@
             <div class="form-grid">
                 ${field('written_name', 'Nom et prénoms (tels qu’écrits)', s.written_name, 'MARTIN Jean Baptiste')}
                 <div><span class="pk-lab">Fiche reliée</span>${window.LCNDA_PICKER.pickerField({name: 'bk_p_' + prefix.replace(/[^a-z0-9_]/gi, '_'), kind: 'person', value: p ? Number(p.id) : (Number(s.person_id) || null)})}<button type="button" class="link-button" data-bk-create>＋ créer la fiche avec ce qui est écrit</button></div>
-                ${child ? `<label>Sexe <select name="sex"><option value="">—</option><option value="M" ${s.sex === 'M' ? 'selected' : ''}>garçon</option><option value="F" ${s.sex === 'F' ? 'selected' : ''}>fille</option></select></label>` : ''}
+                ${child ? `<label>${i18n('Sexe')} <select name="sex"><option value="">—</option><option value="M" ${s.sex === 'M' ? 'selected' : ''}>garçon</option><option value="F" ${s.sex === 'F' ? 'selected' : ''}>fille</option></select></label>` : ''}
                 ${field('birth_date', acc('Né(e) le', 'Naissance le'), s.birth_date, '12 mars 1888')}${field('birth_place', 'à', s.birth_place, 'Pernay')}
                 ${field('occupation', 'Profession', s.occupation)}${field('residence', 'Domicile', s.residence)}
                 ${field('death_date', acc('Décédé(e) le', 'Décès le'), s.death_date)}${field('death_place', 'à', s.death_place)}
@@ -305,15 +305,17 @@
                     if (fs && e.target.closest('[data-bk-remove]')) { fs.remove(); renumber(body); return; }
                     if (fs && e.target.closest('[data-bk-up]') && fs.previousElementSibling) { fs.parentElement.insertBefore(fs, fs.previousElementSibling); renumber(body); return; }
                     if (fs && e.target.closest('[data-bk-down]') && fs.nextElementSibling) { fs.parentElement.insertBefore(fs.nextElementSibling, fs); renumber(body); return; }
-                    if (fs && e.target.closest('[data-bk-create]')) {
+                    const make = fs && e.target.closest('[data-bk-create]');
+                    if (make && !make._busy) {
                         const s = readSlot(fs); if (!s.written_name) return window.LCNDA_UI.fail(fs.querySelector('[name=written_name], [data-k=written_name], input'), 'Écris d’abord le nom et les prénoms.');
                         if (s.person_id && !await A().confirmBox('Cette case est déjà reliée à une fiche. En créer une autre ?', {title: 'Case déjà reliée', okLabel: 'Créer une autre fiche'})) return;
                         const role = fs.dataset.bkSlot, gender = s.sex === 'F' || /wife|mother/.test(role) ? 'female' : s.sex === 'M' || /husband|father/.test(role) ? 'male' : 'unknown';
+                        make._busy = true; // double clic : une seule fiche
                         try {
                             const r = await api('save_person', {}, {method: 'POST', body: {...splitName(s.written_name), gender, living_status: s.death_date ? 'deceased' : 'unknown', occupation: s.occupation}});
                             const pid = Number(r.result?.id || r.id); const pkEl = fs.querySelector('.pk'); if (pkEl) window.LCNDA_PICKER.pickerSet(pkEl, {id: pid, title: s.written_name}); // la pastille montre la fiche créée
                             toast(i18n('Fiche créée pour {nm}. « Reporter sur les fiches » ajoutera ses dates.', {nm: s.written_name}));
-                        } catch (error) { toast(error.message, 'error'); }
+                        } catch (error) { toast(error.message, 'error'); } finally { make._busy = false; }
                     }
                 });
             },

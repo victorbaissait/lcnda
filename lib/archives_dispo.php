@@ -341,7 +341,7 @@ function ad_counts_raw(PDO $pdo, bool $sosaOnly = false, ?string $today = null):
             $seen = [$root => true]; $todo = [$root];
             while ($todo && count($seen) < 20000) {
                 $in = implode(',', array_splice($todo, 0, 500));
-                foreach ($pdo->query("SELECT f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE fc.child_id IN ($in)")->fetchAll(PDO::FETCH_NUM) as $f) {
+                foreach ($pdo->query("SELECT CASE WHEN COALESCE(fc.relation_to_partner1,'') NOT IN ('step','foster') THEN f.partner1_id END, CASE WHEN COALESCE(fc.relation_to_partner2,'') NOT IN ('step','foster') THEN f.partner2_id END FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE fc.child_id IN ($in)")->fetchAll(PDO::FETCH_NUM) as $f) { // un beau-père n'a pas de numéro Sosa (h_not_blood)
                     foreach ($f as $p) { $p = (int) $p; if ($p && !isset($seen[$p])) { $seen[$p] = true; $todo[] = $p; } }
                 }
             }

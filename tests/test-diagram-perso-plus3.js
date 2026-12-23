@@ -26,6 +26,7 @@ const src = f => fs.readFileSync(path.join(appRoot, f), 'utf8');
 
 const idx = src('index.php');
 const files = ['app-i18n.js', 'app-autrefois-engine.js', 'heritage-calendar-more.js', ...[...idx.matchAll(/assets\/js\/((?:heritage-diagram|app-diagram)[^"?]*\.js)/g)].map(m => m[1]).filter(f => f !== 'app-diagrammes-onglet.js')];
+files.push(...require('./lib/diagrammes-tard').tardFiles(path.resolve(__dirname, '..'))); // les dessins chargés à la demande : là tout de suite, pour être vérifiés eux aussi
 const STORE = new Map();
 const el = () => ({style: {}, classList: {add() {}, remove() {}, contains() { return false; }, toggle() {}}, setAttribute() {}, removeAttribute() {}, getAttribute() { return null; }, hasAttribute() { return false; }, appendChild() {}, append() {}, addEventListener() {}, querySelector() { return null; }, querySelectorAll() { return []; }, dataset: {}});
 const sb = {window: {}, console: {log() {}, warn() {}, error() {}, info() {}}, setTimeout, clearTimeout, performance, Intl, Math, JSON, TextDecoder, MutationObserver: class { observe() {} }, CSS: {escape: s => s},
@@ -41,7 +42,7 @@ for (const f of files) { try { vm.runInContext(src('assets/js/' + f), sb, {filen
 const ext = sb.window.LCNDA_EXT, R = ext.diagramRender, P3 = ext.diagramPerso3, PS = ext.diagramPerso;
 ext.diagramAppOpts?.wireMaps?.(); ext.diagramPerso?.hook?.(); ext.diagramPersoPlus?.install?.(); ext.diagramPerso2?.install?.(); P3?.install?.();
 const J = v => JSON.parse(JSON.stringify(v));
-const norm = svg => { let out = String(svg).replace(/dgs\d+/g, '').replace(/data-(geo|lay)-wait="[a-z]+\d+"/g, ''); const ids = [...new Set([...out.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]))]; ids.forEach((id, n) => { out = out.split(`"${id}"`).join(`"#${n}"`).split(`#${id})`).join(`#${n})`); }); return out; };
+const norm = svg => { let out = String(svg).replace(/dgs\d+/g, '').replace(/data-(geo|lay|fb)-wait="[a-z]+\d+"/g, ''); const ids = [...new Set([...out.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]))]; ids.forEach((id, n) => { out = out.split(`"${id}"`).join(`"#${n}"`).split(`#${id})`).join(`#${n})`).split(`"#${id}"`).join(`"##${n}"`); }); return out; }; // aussi href="#id" (un texte le long d'un tracé)
 const sample = k => ({kind: k, o: {}, ...J(R.KINDS[k].sample ? R.KINDS[k].sample() : {})});
 const YR = [['1790', 12], ['1794', 28], ['1798', 35], ['1802', 18], ['1806', 30], ['1810', 41]];
 const cols = (p3, o = {}, rows = YR) => ({kind: 'columns', series: [{name: 'Baptêmes'}], rows: rows.map(([label, s0]) => ({label, s0})), o: {title: 'Baptêmes', ...o, ...(p3 ? {p3} : {})}});

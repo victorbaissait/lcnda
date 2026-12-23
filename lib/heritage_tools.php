@@ -23,7 +23,8 @@ function sealed_letter_media_ids(PDO $pdo): array
     if ($memo !== null) { return $memo; }
     $memo = [];
     if (!$pdo->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tresor_items'")->fetchColumn()) { return $memo; }
-    $st = $pdo->prepare("SELECT data_json FROM tresor_items WHERE kind='letter' AND open_at<>'' AND open_at>?"); $st->execute([date('Y-m-d')]);
+    $st = $pdo->prepare("SELECT data_json FROM main.tresor_items WHERE kind='letter' AND open_at<>'' AND open_at>?"); // main : une vue qui cache la lettre (écrite à une personne vivante, à un lieu confidentiel) ferait réapparaître ses photos
+    $st->execute([date('Y-m-d')]);
     foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $j) {
         $d = json_decode((string) $j, true);
         foreach ((array) ($d['media'] ?? []) as $m) { $id = (int) (is_array($m) ? ($m['id'] ?? 0) : $m); if ($id > 0) { $memo[$id] = true; } }
@@ -51,10 +52,11 @@ const PRIVATE_EVENT_EXPORT_ACTIONS = ['export_gedcom', 'gedcom_rapport_export', 
     'website_live', 'website_php_run', 'layout_family_data', 'layout_tree_data', // 📐 la mise en page : un livre qui s'imprime et s'exporte
     'layout_index_terms', 'layout_captions']; // 📐 ses index (lieux, métiers : jamais le titre ou le lieu d'un événement confidentiel) et les légendes des photos
 
-/** La requête doit-elle se faire sans les événements confidentiels ? Les exports pour d'autres toujours ; tout ce qui se lit en consultation. */
+/** La requête doit-elle se faire sans les événements confidentiels ? Les exports pour d'autres toujours ; ce qui est demandé « pour partager » (share=1 : diagrammes, cartes, vidéos, listes de la famille) ; tout ce qui se lit en consultation. */
 function private_events_hidden_for(string $action, bool $isWrite): bool
 {
     if (in_array($action, PRIVATE_EVENT_EXPORT_ACTIONS, true)) { return true; }
+    if (!$isWrite && !empty($_GET['share'])) { return true; }
     return !$isWrite && function_exists('kiosk_state') && !empty(kiosk_state()['on']);
 }
 
@@ -81,7 +83,7 @@ function private_events_shadow(PDO $pdo): bool
         $cols = array_column($pdo->query('PRAGMA main.table_info(events)')->fetchAll(PDO::FETCH_ASSOC), 'name');
         if (!in_array('is_private', $cols, true)) { return true; } // base d'avant la structure 111 : aucun événement confidentiel
         if (!$pdo->query('SELECT 1 FROM main.events WHERE is_private=1 LIMIT 1')->fetchColumn()) { return true; } // aucun : rien à cacher
-        $temp = array_flip($pdo->query("SELECT name FROM temp.sqlite_master WHERE type IN ('table','view')")->fetchAll(PDO::FETCH_COLUMN));
+        $temp = $pdo->query("SELECT name, type, sql FROM temp.sqlite_master WHERE type IN ('table','view')")->fetchAll(PDO::FETCH_ASSOC | PDO::FETCH_UNIQUE);
         $has = static function (string $t) use ($pdo): bool { return (bool) $pdo->query("SELECT 1 FROM main.sqlite_master WHERE type='table' AND name=" . $pdo->quote($t))->fetchColumn(); };
         $priv = '(SELECT id FROM main.events WHERE is_private=1)';
         $notPriv = "NOT (entity_type='event' AND entity_id IN $priv)";
@@ -105,6 +107,14 @@ function private_events_shadow(PDO $pdo): bool
             if (!$has($t)) { continue; }
             if (in_array($t, ['evidence_records', 'hypotheses', 'investigation_items'], true)
                 && !in_array($t === 'investigation_items' ? 'linked_event_id' : 'event_id', array_column($pdo->query("PRAGMA main.table_info($t)")->fetchAll(PDO::FETCH_ASSOC), 'name'), true)) { continue; }
+            if (($temp[$t]['type'] ?? '') === 'view') { // déjà une vue (deuxième appel dans la même demande, ou lib/visibilite.php) : on l'enveloppe
+                $old = preg_replace('/^\s*CREATE\s+(TEMP\s+|TEMPORARY\s+)?VIEW\s+("?[\w]+"?\s+)AS\s+/is', '', (string) $temp[$t]['sql']);
+                if ($old === null || $old === (string) $temp[$t]['sql']) { throw new RuntimeException("vue $t illisible"); }
+                if (str_contains($old, $sql)) { continue; } // elle les retire déjà
+                $pdo->exec("DROP VIEW temp.$t");
+                $pdo->exec("CREATE TEMP VIEW $t AS SELECT * FROM ($old) WHERE " . substr($sql, strpos($sql, ' WHERE ') + 7));
+                continue;
+            }
             if (isset($temp[$t])) {
                 // ⚖️ déjà une copie filtrée (succ_shadow_filter) : on en retire ce qui est confidentiel
                 $where = match ($t) {
@@ -534,13 +544,13 @@ function cited_name_suggestions(PDO $pdo, string $text, array $already = []): ar
         $key = name_key($name);
         if (isset($already[$key]) || isset($out[$key])) { continue; }
         $pos = (int) $match[0][1];
-        $before = mb_strtolower(substr($text, max(0, $pos - 70), min(70, $pos)));
+        $before = mb_strtolower(mb_strcut($text, max(0, $pos - 70), min(70, $pos))); // (mb_strcut : jamais au milieu d'une lettre accentuée)
         $len = (int) $match[2][1] + strlen($match[2][0]) - $pos;
-        $after = substr($text, $pos + $len, 80);
+        $after = mb_strcut($text, $pos + $len, 80);
         $role = '';
         foreach (CITED_ROLES as $r) { if (str_contains($before, $r) || str_contains(mb_strtolower(mb_substr($after, 0, 30)), $r)) { $role = $r; } }
         $occupation = preg_match('/^\s*,\s*([\p{Ll}][\p{L}’\' -]{2,30}?)(?:[,.;]|\s+(?:de|demeurant|habitant|âgé|agé))/u', $after, $o) ? trim($o[1]) : '';
-        $snippet = trim(substr($text, max(0, $pos - 50), $len + 100));
+        $snippet = trim(mb_strcut($text, max(0, $pos - 50), $len + 100));
         $out[$key] = ['name' => $name, 'role' => $role, 'occupation' => $occupation, 'snippet' => mb_convert_encoding($snippet, 'UTF-8', 'UTF-8')];
     }
     return array_values(array_slice($out, 0, 60));
@@ -642,8 +652,10 @@ const SYNC_REFS = [
     'family_children' => ['family_id' => 'families', 'child_id' => 'persons'],
     'events' => ['person_id' => 'persons', 'family_id' => 'families', 'place_id' => 'places'],
     'media_links' => ['media_id' => 'media'],
-    'source_links' => ['source_id' => 'sources'],
+    'source_links' => ['source_record_id' => 'sources'],
 ];
+/** Sans ces liens la ligne ne veut rien dire : elle est mise de côté, sans bloquer le reste du paquet. */
+const SYNC_NEEDED = ['family_children' => ['family_id', 'child_id'], 'media_links' => ['media_id'], 'source_links' => ['source_record_id']];
 /** Lignes posées « sur n'importe quelle fiche » (entity_type + entity_id) : seulement sur ce qui est échangé. */
 const SYNC_ENTITY = [
     'notes' => ['person' => 'persons', 'event' => 'events', 'family' => 'families', 'source' => 'sources', 'media' => 'media'],
@@ -653,8 +665,7 @@ const SYNC_ENTITY = [
 const SYNC_SKIP = ['id', 'uid', 'source_id', 'created_at', 'updated_at', 'is_bookmarked', 'is_start', 'portrait_media_id', 'surname_group_id', 'is_locked', 'confidence_media_id'];
 /** Colonnes propres à une table : liens vers des tables non échangées (laissés vides chez l'autre), ou au contraire gardées. */
 const SYNC_SKIP_TABLE = ['media' => ['place_id', 'correspondence_reply_to_media_id', 'archive_service_id'], 'sources' => ['archive_service_id'],
-    'media_links' => ['media_tag_id'], 'source_links' => ['source_record_id']];
-const SYNC_KEEP_TABLE = ['source_links' => ['source_id']]; // ici source_id est la source citée (ailleurs : l'origine d'un import)
+    'media_links' => ['media_tag_id']];
 
 function sync_settings(PDO $pdo): array
 {
@@ -670,7 +681,7 @@ function sync_table_ok(PDO $pdo, string $table): bool
 function sync_columns(PDO $pdo, string $table): array
 {
     static $cache = [];
-    $skip = array_merge(array_diff(SYNC_SKIP, SYNC_KEEP_TABLE[$table] ?? []), SYNC_SKIP_TABLE[$table] ?? []);
+    $skip = array_merge(SYNC_SKIP, SYNC_SKIP_TABLE[$table] ?? []); // (source_id : l'origine d'un import)
     return $cache[$table] ??= array_values(array_filter(array_column($pdo->query("PRAGMA table_info({$table})")->fetchAll(), 'name'), static fn($c) => !in_array($c, $skip, true)));
 }
 
@@ -692,6 +703,15 @@ function sync_where(string $t): string
     return $t === 'places' ? ' WHERE id IN (SELECT place_id FROM events WHERE place_id IS NOT NULL)' : '';
 }
 
+/** 🔒 Un lien vers une ligne cachée ici (un lieu confidentiel) : l'autre garde celui qu'il a déjà, ni donné ni vidé ; rien s'il ne l'a jamais reçu */
+function sync_hidden_ref(PDO $pdo, string $t, string $uid, string $col, string $ref, int $id): ?string
+{
+    $s = $pdo->prepare("SELECT 1 FROM main.{$ref} WHERE id=?"); $s->execute([$id]); $there = $s->fetchColumn(); $s->closeCursor();
+    if (!$there) { return null; } // effacée pour de bon
+    $s = $pdo->prepare('SELECT row_json FROM sync_snapshot WHERE tbl=? AND uid=?'); $s->execute([$t, $uid]); $old = json_decode((string) $s->fetchColumn(), true); $s->closeCursor();
+    return is_array($old) && is_string($old[$col] ?? null) && $old[$col] !== '' ? $old[$col] : null;
+}
+
 /** Toutes les lignes partagées, sous une forme « portable » (liens par uid, type d'événement par son code). */
 function sync_portable_rows(PDO $pdo): array
 {
@@ -706,7 +726,7 @@ function sync_portable_rows(PDO $pdo): array
         foreach ($pdo->query('SELECT uid, ' . implode(',', array_map(static fn($c) => '"' . $c . '"', $cols)) . " FROM {$t}" . sync_where($t)) as $r) {
             $uid = (string) $r['uid']; unset($r['uid']);
             if ($uid === '') { continue; }
-            foreach (SYNC_REFS[$t] ?? [] as $col => $ref) { $r[$col] = $r[$col] ? ($uidOf[$ref][(int) $r[$col]] ?? null) : null; }
+            foreach (SYNC_REFS[$t] ?? [] as $col => $ref) { $r[$col] = $r[$col] ? ($uidOf[$ref][(int) $r[$col]] ?? sync_hidden_ref($pdo, $t, $uid, $col, $ref, (int) $r[$col])) : null; }
             if ($t === 'events') { $et = $types[(int) $r['event_type_id']] ?? null; $r['event_type_id'] = $et ? ['slug' => $et['slug'], 'label' => $et['label'], 'scope' => $et['scope'], 'tag' => $et['gedcom_tag']] : null; }
             if (isset(SYNC_ENTITY[$t])) {
                 $map = SYNC_ENTITY[$t];
@@ -722,6 +742,10 @@ function sync_portable_rows(PDO $pdo): array
 }
 
 function sync_hash(array $row): string { return md5(json_encode($row, JSON_UNESCAPED_UNICODE)); }
+
+/** Une citation notée par une ancienne version, qui n'envoyait pas la source citée : l'autre ordinateur ne l'a jamais reçue. */
+function sync_old_citation(string $t, ?array $before): bool { return $t === 'source_links' && $before !== null && !array_key_exists('source_record_id', $before); }
+function sync_old_same(array $a, array $b): bool { unset($a['source_id'], $a['source_record_id'], $b['source_id'], $b['source_record_id']); ksort($a); ksort($b); return sync_hash($a) === sync_hash($b); }
 
 function sync_status(PDO $pdo): array
 {
@@ -869,7 +893,7 @@ function sync_label(array $byUid, string $t, ?array $r): string
         'sources' => 'Source « ' . ((string) ($r['title'] ?? '') ?: 'sans titre') . ' »',
         'media' => 'Média « ' . ((string) ($r['title'] ?? '') ?: (string) ($r['filename'] ?? '') ?: 'sans titre') . ' »',
         'media_links' => 'Média ' . (($m = $media($r['media_id'] ?? null)) !== '' ? '« ' . $m . ' » ' : '') . 'relié' . $on($r),
-        'source_links' => 'Source ' . (($m = $source($r['source_id'] ?? null)) !== '' ? '« ' . $m . ' » ' : '') . 'citée' . $on($r),
+        'source_links' => 'Source ' . (($m = $source($r['source_record_id'] ?? null)) !== '' ? '« ' . $m . ' » ' : '') . 'citée' . $on($r),
         default => $t,
     };
 }
@@ -889,11 +913,11 @@ function sync_items(PDO $pdo, array $package, ?array $local = null): array
         $c['after'] = is_array($c['after'] ?? null) ? $c['after'] : null; $c['before'] = is_array($c['before'] ?? null) ? $c['before'] : null;
         $mine = $local[$c['tbl']][$c['uid']] ?? null;
         $target = $c['after'];
-        if ($mine !== null && $target !== null && sync_hash($mine) === sync_hash($target)) { $state = 'same'; }
+        if ($mine !== null && $target !== null && (sync_hash($mine) === sync_hash($target) || (sync_old_citation($c['tbl'], $c['before']) && sync_old_same($target, $c['before'])))) { $state = 'same'; } // (renvoyée telle quelle après une mise à jour de l'app : rien n'a changé)
         elseif ($c['op'] === 'delete' && $mine === null) { $state = 'same'; }
         elseif ($c['op'] === 'create' && $mine === null) { $state = 'new'; }
-        elseif ($c['op'] === 'update' && $mine === null) { $state = 'missing'; }
-        elseif ($mine !== null && $c['before'] !== null && sync_hash($mine) !== sync_hash($c['before'])) { $state = 'conflict'; }
+        elseif ($c['op'] === 'update' && $mine === null) { $state = sync_old_citation($c['tbl'], $c['before']) ? 'new' : 'missing'; }
+        elseif ($mine !== null && $c['before'] !== null && sync_hash($mine) !== sync_hash($c['before']) && !(sync_old_citation($c['tbl'], $c['before']) && sync_old_same($mine, $c['before']))) { $state = 'conflict'; }
         else { $state = 'ok'; }
         $fields = [];
         $from = $mine ?? $c['before'] ?? []; $to = $target ?? [];
@@ -978,26 +1002,14 @@ function sync_event_type_id(PDO $pdo, ?array $et): ?int
  * Met une ligne portable en place (création, modification ou suppression), liens retrouvés par uid.
  * Renvoie 'applied', 'locked' (fiche verrouillée), 'missing' (une fiche liée manque) ou 'none' (rien à supprimer).
  */
-function sync_apply_row(PDO $pdo, string $t, string $uid, string $op, ?array $r, array &$errors): string
+function sync_apply_row(PDO $pdo, string $t, string $uid, string $op, ?array $r, array &$errors, bool $checkLinks = false, ?int &$change = null): string
 {
     if (!in_array($t, SYNC_TABLES, true) || !sync_table_ok($pdo, $t)) { return 'none'; }
     $localId = sync_local_id($pdo, $t, $uid);
     if (sync_is_locked($pdo, $t, $localId)) { return 'locked'; }
     if ($op === 'delete' || $r === null) {
         if (!$localId) { return 'none'; }
-        if ($t === 'persons' && function_exists('delete_person')) {
-            delete_person($pdo, ['id' => $localId]); // même nettoyage qu'à la main (médias, sources, notes, recherche) et fiche restaurable
-        } else {
-            if (in_array($t, ['events', 'media', 'sources'], true)) {
-                $kind = ['events' => 'event', 'media' => 'media', 'sources' => 'source'][$t];
-                foreach (['media_links', 'source_links', 'notes', 'label_links'] as $dep) {
-                    try { $pdo->prepare("DELETE FROM {$dep} WHERE entity_type=? AND entity_id=?")->execute([$kind, $localId]); } catch (Throwable $_) {}
-                }
-                if ($t === 'media') { $pdo->prepare('DELETE FROM media_links WHERE media_id=?')->execute([$localId]); }
-                if ($t === 'sources') { $pdo->prepare('DELETE FROM source_links WHERE source_id=?')->execute([$localId]); }
-            }
-            $pdo->prepare("DELETE FROM {$t} WHERE id=?")->execute([$localId]);
-        }
+        $change = sync_delete_row($pdo, $t, $localId);
         return 'applied';
     }
     $cols = sync_columns($pdo, $t);
@@ -1006,6 +1018,7 @@ function sync_apply_row(PDO $pdo, string $t, string $uid, string $op, ?array $r,
     $missing = false;
     foreach (SYNC_REFS[$t] ?? [] as $col => $ref) {
         if (!empty($r[$col])) { $id = sync_local_id($pdo, $ref, (string) $r[$col]); if ($id === null) { $missing = true; } $row[$col] = $id; }
+        elseif (in_array($col, SYNC_NEEDED[$t] ?? [], true)) { $missing = true; }
     }
     if ($t === 'events') { $row['event_type_id'] = sync_event_type_id($pdo, is_array($r['event_type_id'] ?? null) ? $r['event_type_id'] : null); if (!$row['event_type_id']) { $missing = true; } }
     if (isset(SYNC_ENTITY[$t])) {
@@ -1015,6 +1028,7 @@ function sync_apply_row(PDO $pdo, string $t, string $uid, string $op, ?array $r,
     }
     if ($missing) { $errors[] = sync_label([], $t, $r) . ' : une fiche liée manque (refusée ou pas encore reçue)'; return 'missing'; }
     if (!$row) { return 'none'; }
+    if ($checkLinks && ($why = sync_link_problem($pdo, $t, $localId, $row)) !== '') { $errors[] = $why; return 'missing'; }
     if ($localId) {
         $pdo->prepare("UPDATE {$t} SET " . implode(',', array_map(static fn($k) => '"' . $k . '"=?', array_keys($row))) . ' WHERE id=?')->execute([...array_values($row), $localId]);
     } else {
@@ -1023,6 +1037,46 @@ function sync_apply_row(PDO $pdo, string $t, string $uid, string $op, ?array $r,
     }
     if ($t === 'persons' && function_exists('rebuild_search')) { try { rebuild_search($pdo, $localId); } catch (Throwable $_) {} }
     return 'applied';
+}
+
+/** Une suppression reçue se fait comme à la main : mêmes nettoyages, et le journal garde de quoi tout remettre. Renvoie son n° dans le journal (0 : une simple ligne). */
+const SYNC_DELETE = ['persons' => ['delete_person', 'id', 'person'], 'events' => ['delete_event', 'id', 'event'], 'media' => ['delete_media', 'media_id', 'media'], 'sources' => ['delete_source', 'id', 'source'], 'notes' => ['delete_note', 'id', 'note']];
+function sync_delete_row(PDO $pdo, string $t, int $id): int
+{
+    [$fn, $key, $kind] = SYNC_DELETE[$t] ?? ['', '', ''];
+    if ($fn === '' || !function_exists($fn)) { $pdo->prepare("DELETE FROM {$t} WHERE id=?")->execute([$id]); return 0; }
+    $fn($pdo, [$key => $id]);
+    $s = $pdo->prepare("SELECT max(id) FROM change_log WHERE action='delete' AND entity_type=? AND entity_id=?"); $s->execute([$kind, $id]);
+    return (int) $s->fetchColumn();
+}
+
+/** ↶ d'une suppression reçue : l'élément revient avec son numéro et tout ce qui y était relié ici. Impossible (un lien n'existe plus) : la ligne seule sera remise. */
+function sync_undelete(PDO $pdo, int $change): void
+{
+    $s = $pdo->prepare("SELECT * FROM change_log WHERE id=? AND action='delete'"); $s->execute([$change]); $c = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
+    $fn = 'restore_deleted_' . (string) ($c['entity_type'] ?? '');
+    if (!$c || !in_array($c['entity_type'], array_column(SYNC_DELETE, 2), true) || !function_exists($fn)) { return; }
+    $pdo->exec('SAVEPOINT sync_remet');
+    try { $fn($pdo, $c, json_decode((string) $c['before_json'], true) ?: []); }
+    catch (Throwable) { $pdo->exec('ROLLBACK TO sync_remet'); }
+    $pdo->exec('RELEASE sync_remet');
+}
+
+/** Un lien reçu qui ferait de quelqu'un son propre ancêtre ou son propre conjoint : la phrase à montrer (sinon ''). */
+function sync_link_problem(PDO $pdo, string $t, ?int $localId, array $row): string
+{
+    if (($t !== 'families' && $t !== 'family_children') || !function_exists('person_is_ancestor_of')) { return ''; }
+    require_once __DIR__ . '/imports.php';
+    if ($t === 'families') {
+        $parents = array_map('intval', [$row['partner1_id'] ?? 0, $row['partner2_id'] ?? 0]);
+        if ($parents[0] && $parents[0] === $parents[1]) { return import_self_couple_message($pdo, $parents[0]); }
+        $s = $pdo->prepare('SELECT child_id FROM family_children WHERE family_id=?'); $s->execute([(int) $localId]); $children = array_map('intval', $s->fetchAll(PDO::FETCH_COLUMN));
+    } else {
+        $s = $pdo->prepare('SELECT partner1_id, partner2_id FROM families WHERE id=?'); $s->execute([(int) ($row['family_id'] ?? 0)]);
+        $parents = array_map('intval', array_values($s->fetch() ?: [])); $s->closeCursor(); $children = [(int) ($row['child_id'] ?? 0)];
+    }
+    foreach ($children as $c) { foreach (array_filter($parents) as $p) { if (import_link_loops($pdo, $c, $p)) { return import_loop_message($pdo, $c, $p); } } }
+    return '';
 }
 
 /**
@@ -1041,14 +1095,17 @@ function sync_apply_core(PDO $pdo, array $changes, array $acceptedIdx, ?array $l
         if ($da !== $db) { return $da <=> $db; }
         return $da ? $order[$b[1]['tbl']] <=> $order[$a[1]['tbl']] : $order[$a[1]['tbl']] <=> $order[$b[1]['tbl']];
     });
-    foreach ($indexed as [$i, $c]) {
-        $t = $c['tbl'];
-        $res = sync_apply_row($pdo, $t, $c['uid'], $c['op'], $c['op'] === 'delete' ? null : (is_array($c['after'] ?? null) ? $c['after'] : null), $errors);
+    // un lien refusé est essayé une seconde fois à la fin : le cousin a pu retourner un lien père–fils (l'ancien lien n'est retiré qu'après)
+    $later = []; $last = count($indexed);
+    for ($n = 0; $n < count($indexed) + count($later); $n++) {
+        [$i, $c] = $indexed[$n] ?? $later[$n - $last];
+        $t = $c['tbl']; $why = []; $change = 0;
+        $res = sync_apply_row($pdo, $t, $c['uid'], $c['op'], $c['op'] === 'delete' ? null : (is_array($c['after'] ?? null) ? $c['after'] : null), $why, true, $change);
         if ($res === 'locked') { $locked++; continue; }
-        if ($res === 'missing') { continue; }
+        if ($res === 'missing') { if ($n < $last) { $later[] = [$i, $c]; } else { $errors = array_merge($errors, $why); } continue; }
         if ($res === 'applied') {
             $applied++;
-            if ($local !== null) { $undo[] = ['tbl' => $t, 'uid' => $c['uid'], 'row' => $local[$t][$c['uid']] ?? null]; }
+            if ($local !== null) { $undo[] = ['tbl' => $t, 'uid' => $c['uid'], 'row' => $local[$t][$c['uid']] ?? null] + ($change ? ['change' => $change] : []); }
         }
         $touched[] = [$t, $c['uid']];
     }
@@ -1065,7 +1122,7 @@ function sync_apply(PDO $pdo, array $data): never
     if (!is_array($package) || !is_array($package['changes'] ?? null)) { json_response(['error' => 'Paquet illisible : recharge-le.'], 422); }
     $backupDir = DATA_DIR . '/backups';
     if (!is_dir($backupDir)) { @mkdir($backupDir, 0775, true); }
-    $pdo->exec('VACUUM main INTO ' . $pdo->quote($backupDir . '/genealogie-backup-' . date('Ymd-His') . '-' . bin2hex(random_bytes(2)) . '-avant-fusion-paquet.db'));
+    db_copy_to($pdo, $backupDir . '/genealogie-backup-' . date('Ymd-His') . '-' . bin2hex(random_bytes(2)) . '-avant-fusion-paquet.db');
     $pdo->beginTransaction();
     try {
         $res = sync_apply_core($pdo, $package['changes'], is_array($data['accepted'] ?? null) ? $data['accepted'] : []);
@@ -1078,7 +1135,7 @@ function sync_apply(PDO $pdo, array $data): never
         $pdo->commit();
     } catch (Throwable $e) {
         $pdo->rollBack();
-        json_response(['error' => 'Rien n’a été appliqué : ' . $e->getMessage()], 500);
+        json_response(['error' => 'Rien n’a été appliqué : ' . (function_exists('readable_error_message') ? readable_error_message($e) : $e->getMessage())], 500);
     }
     @unlink($path);
     json_response(['ok' => true, 'applied' => $res['applied'], 'errors' => $res['errors'], 'locked_skipped' => $res['locked_skipped']]);

@@ -123,7 +123,7 @@ function statsSideButton([type,label],index){return `<button class="side-menu-it
         const typeOptions=(data.event_types||[]).map(type=>`<option value="${type.id}" ${Number(cfg.eventTypeId)===Number(type.id)?'selected':''}>${escapeHtml(type.label)}</option>`).join('');
         const activeFilters=`<div class="place-monograph-filter">
             <div class="place-monograph-search-wrap pk-host"><span>Commune</span><div id="place-monograph-search">${pk({name:'place_monograph',kind:'place',allowCreate:false,value:Number(cfg.id)?{id:Number(cfg.id),title:cfg.name||'',name:cfg.name||'',kind:'place',short:cfg.county||''}:null})}</div></div>
-            <label>De<input id="place-monograph-from" inputmode="numeric" value="${escapeHtml(cfg.yearFrom||'')}" placeholder="Année"></label>
+            <label>${i18n('De')}<input id="place-monograph-from" inputmode="numeric" value="${escapeHtml(cfg.yearFrom||'')}" placeholder="Année"></label>
             <label>À<input id="place-monograph-to" inputmode="numeric" value="${escapeHtml(cfg.yearTo||'')}" placeholder="Année"></label>
             <label>Type d’acte<select id="place-monograph-type"><option value="0">Tous les actes</option>${typeOptions}</select></label>
             <div class="place-monograph-checks">

@@ -121,7 +121,7 @@
     CP.cmd['map-noplace'] = b => { const l = b.closest('[data-crp-maplist]'); const st = ong()?.store?.(); l.insertAdjacentHTML('beforeend', `<ul class="crp-nlist">${arr(l._noPlace).map(it => `<li><button type="button" class="table-link" data-ong-item="${it.id}">${esc(it.title)}</button> <small class="muted">${esc(CP.label(it))}</small></li>`).join('')}</ul>`); b.remove(); void st; };
     CP.cmd['map-export'] = b => { const pts = b.closest('[data-crp-map]')?.querySelector('[data-crp-mapstage]')?._crp?.points || [];
         download('carte-oeuvres.geojson', JSON.stringify({type: 'FeatureCollection', features: pts.map(p => ({type: 'Feature', geometry: {type: 'Point', coordinates: [p.lon, p.lat]}, properties: {name: p.label, layer: p.layer, works: p.works.length}}))}, null, 1), 'application/geo+json'); };
-    CP.cmd['map-layout'] = b => { const svg = b.closest('[data-crp-map]')?.querySelector('[data-crp-mapstage] svg'); if (svg) CP.toLayout(T('La carte des œuvres'), {svg: svg.outerHTML.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')}, b); };
+    CP.cmd['map-layout'] = b => { const svg = b.closest('[data-crp-map]')?.querySelector('[data-crp-mapstage] svg'); if (svg) CP.toLayout(T('La carte des œuvres'), {svg: new XMLSerializer().serializeToString(svg)}, b); };
     const bindMap = (ws, st) => {
         const r = ws.querySelector('[data-crp-year]');
         r?.addEventListener('input', () => { MAP.year = Number(r.value); ws.querySelector('[data-crp-yv]').textContent = MAP.year; drawMap(ws, st); });
@@ -236,7 +236,7 @@
         const text = sty => { if (sty === 'ris') return r.ris || ''; if (sty === 'bibtex') return r.bibtex || '';
             if (only) return arr(r.refs).filter(x => Number(x.work) === only).map(x => `${x[sty] || x.fr}${x.page ? '' : ''}`).join('\n');
             return arr(r.books).map(x => x[sty] || x.fr).join('\n'); };
-        const body = sty => { const t = text(sty); return t ? `<pre class="crp-bib" data-crp-bibtext>${esc(t)}</pre>` : `<p class="muted">${esc(T('Aucun livre ni article noté dans « Bibliographie ».'))}</p>`; };
+        const body = sty => { const t = text(sty); return t ? `<pre class="crp-bib" data-crp-bibtext>${esc(t)}</pre>` : `${window.LCNDA_APP.empty(T('Aucun livre ni article noté dans « Bibliographie ».'))}`; };
         CP.dialog({eyebrow: T('BIBLIOGRAPHIE'), title: only ? T('Où cette œuvre est citée') : T('La bibliographie de {nm}', {nm: st.name}), body: `<div class="segmented crp-seg" role="group">${BSTYLES.filter(s => !only || !['ris', 'bibtex'].includes(s[0])).map(([k, l], i) => `<button type="button" class="${i ? '' : 'is-active'}" data-bibsty="${k}">${esc(T(l))}</button>`).join('')}</div><div data-crp-bib>${body('fr')}</div>
             <div class="ar-row crp-tools"><button type="button" class="button small" data-bibcopy>📋 ${esc(T('Copier tout'))}</button><button type="button" class="button small secondary" data-bibfile>⤓ ${esc(T('Fichier'))}</button>${CP.layoutBtn('data-biblayout')}</div><p class="muted crp-small">${esc(T('Mêmes styles que les sources de la généalogie.'))}</p>`,
             onOpen: dlg => { let sty = 'fr';
@@ -297,7 +297,7 @@
     CP.cmd.signatures = b => {
         const st = CP.curStore(); if (!st) return; const l = works(st), withSig = l.filter(it => sigPhotos(it).length), crop = l.filter(it => !sigPhotos(it).length && CP.facePhoto(it));
         const tile = it => sigPhotos(it).map(p => `<label class="crp-sig${doubtful(it) ? ' is-check' : ''}" title="${esc(it.title)}"><input type="checkbox" data-sig-mid="${p.mid}" data-sig-f="${esc(p.f)}" data-sig-t="${esc(it.title)}"><img src="${esc(src(p))}" alt=""><small>${esc(it.title)}${doubtful(it) ? ` · ${esc(T('à comparer'))}` : ''}</small></label>`).join('');
-        CP.dialog({eyebrow: T('SIGNATURES'), title: T('Les signatures de {nm}', {nm: st.name}), body: `${withSig.length ? groupsOfYears(st, withSig).map(([k, its]) => `<h4>${esc(k)}</h4><div class="crp-sigs">${its.map(tile).join('')}</div>`).join('') : `<p class="muted">${esc(T('Aucune photo « Signature » pour l’instant.'))}</p>`}
+        CP.dialog({eyebrow: T('SIGNATURES'), title: T('Les signatures de {nm}', {nm: st.name}), body: `${withSig.length ? groupsOfYears(st, withSig).map(([k, its]) => `<h4>${esc(k)}</h4><div class="crp-sigs">${its.map(tile).join('')}</div>`).join('') : `${window.LCNDA_APP.empty(T('Aucune photo « Signature » pour l’instant.'))}`}
             <div class="ar-row crp-tools"><button type="button" class="button small" data-crp="sig-compare">🔍 ${esc(T('Comparer les deux cochées'))}</button></div><p class="muted crp-small">${esc(T('Cadre rouge : attribution pas certaine, à comparer. Ce n’est jamais un jugement.'))}</p>
             ${crop.length && !CP.ro(st) ? `<h4>✂ ${esc(T('Découper une signature'))}</h4><ul class="crp-nlist">${crop.map(it => `<li><button type="button" class="table-link" data-crp="sig-crop" data-id="${it.id}">${esc(it.title)}</button></li>`).join('')}</ul>` : ''}`, onOpen: dlg => { dlg._crpStore = st; }});
     };

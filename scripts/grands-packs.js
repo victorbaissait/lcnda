@@ -29,8 +29,8 @@ const DATA = process.env.LCNDA_GP_SRC || path.join(ROOT, 'assets', 'data'); // L
 
 /** ce qui part dans la version : la règle, partagée avec les tests */
 function isBig(lot, file, size) {
-    if (!/^t[klv]-[a-z]+(_[a-z]{2,8}){0,2}\.json\.gz$/.test(file) || !file.startsWith(`t${lot}-`)) return false;
-    if (lot === 'v') return true; // 🖼 les galeries d'images (lot V) : jamais livrées, toujours dans la version
+    if (!/^t[klvy]-[a-z]+(_[a-z]{2,8}){0,2}\.json\.gz$/.test(file) || !file.startsWith(`t${lot}-`)) return false;
+    if (lot === 'v' || lot === 'y') return true; // y : 🏠 âge des maisons (BDNB), un pack par département : jamais livré (scripts/donnees-ouvertes-plus/build_bdnb.py) // 🖼 les galeries d'images (lot V) : jamais livrées, toujours dans la version
     if (lot === 'k' && /^tk-patrimoine_[a-z]{2}\.json\.gz$/.test(file)) return true;
     return size >= MAX_SHIPPED;
 }
@@ -53,7 +53,7 @@ function entryOf(abs, name) {
 
 function main() {
     const [lot, out] = process.argv.slice(2);
-    if (!['k', 'l', 'v'].includes(lot) || !out) { console.error('usage : node scripts/grands-packs.js k|l|v <dossier de sortie>'); process.exit(2); }
+    if (!['k', 'l', 'v', 'y'].includes(lot) || !out) { console.error('usage : node scripts/grands-packs.js k|l|v|y <dossier de sortie>'); process.exit(2); }
     fs.mkdirSync(out, {recursive: true});
     const mf = path.join(out, `telech-${lot}-manifest.json`);
     let m = {version: '', packs: {}};
@@ -67,7 +67,7 @@ function main() {
             m.packs[v.id] = {...line, variants: {...(line.variants || {}), [v.taille]: e}};
             fs.renameSync(abs, path.join(out, f));
             moved++;
-            console.log(`${v.id} (${v.taille}) : ${(e.size / 1e6).toFixed(1)} Mo, ${e.rows} lignes → version telech-${lot}-donnees`);
+            console.log(`${v.id} (${v.taille}) : ${(e.size / 1e6).toFixed(1)} Mo, ${e.rows} lignes → version ${lot === 'y' ? 'donnees-ouvertes-plus-bdnb' : `telech-${lot}-donnees`}`);
             continue;
         }
         if (!isBig(lot, f, fs.statSync(abs).size)) continue;
@@ -76,7 +76,7 @@ function main() {
         m.packs[id] = {...entryOf(abs, f), ...(old && old.variants ? {variants: old.variants} : {})};
         fs.renameSync(abs, path.join(out, f));
         moved++;
-        console.log(`${id} : ${(m.packs[id].size / 1e6).toFixed(1)} Mo, ${m.packs[id].rows} lignes → version telech-${lot}-donnees`);
+        console.log(`${id} : ${(m.packs[id].size / 1e6).toFixed(1)} Mo, ${m.packs[id].rows} lignes → version ${lot === 'y' ? 'donnees-ouvertes-plus-bdnb' : `telech-${lot}-donnees`}`);
     }
     // une ligne dont le fichier n'est ni ici ni déjà en ligne (le dossier ne contient que ce qui a été téléchargé de la version) reste
     m.version = new Date().toISOString().slice(0, 10);

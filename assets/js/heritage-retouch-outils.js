@@ -136,7 +136,7 @@
         const src = visible(c), W = src.width, H = src.height, orig = asImg(dataOf(src)), work = R().copy(orig), P = pref('dodge');
         const p = panel(c, {cls: 'h-rt-v3-dodge', title: '☀ Densité, éponge et doigt', hint: 'Peins sur la photo : éclaircir, foncer, plus ou moins de couleur, étirer.',
             body: `<div class="h-rt-v3-row">${seg('tool', DTOOLS.map(([k, l, h]) => [k, l, h]), DTOOLS.some(d => d[0] === P.tool) ? P.tool : 'dodge')}</div>
-                <div class="h-rt-v3-row">${range('size', 'Taille', 2, Math.max(50, Math.round(Math.max(W, H) / 4)), num(P.size, Math.round(Math.max(W, H) / 25), 2, 3000), 1, ' px')}${range('force', 'Exposition', 1, 100, num(P.force, 30, 1, 100), 1, ' %')}${range('hard', 'Dureté', 0, 95, num(P.hard, 30, 0, 95), 1, ' %')}
+                <div class="h-rt-v3-row">${range('size', 'Taille', 2, Math.max(50, Math.round(Math.max(W, H) / 4)), num(P.size, Math.round(Math.max(W, H) / 25), 2, 3000), 1, ' px')}${range('force', T('Exposition', {ctx: 'photo'}), 1, 100, num(P.force, 30, 1, 100), 1, ' %')}${range('hard', 'Dureté', 0, 95, num(P.hard, 30, 0, 95), 1, ' %')}
                     <label class="h-rt-v3-sel" data-dd-range>${esc(T('Plage'))}<select data-v3="range">${[['shadows', 'Ombres'], ['midtones', 'Tons moyens'], ['highlights', 'Hautes lumières']].map(([k, l]) => `<option value="${k}"${(P.range || 'midtones') === k ? ' selected' : ''}>${esc(T(l))}</option>`).join('')}</select></label>
                     <label class="h-rt-v3-sel" data-dd-sponge hidden>${esc(T('Éponge'))}<select data-v3="sponge"><option value="desat">${esc(T('Désaturer'))}</option><option value="sat"${P.sponge === 'sat' ? ' selected' : ''}>${esc(T('Saturer'))}</option></select></label></div>
                 <div class="h-rt-v3-stage"><canvas data-dd-cv width="${W}" height="${H}" style="cursor:none;touch-action:none"></canvas></div>`,
@@ -269,7 +269,7 @@
             if (e.target.closest('[data-v3s^="chan:"]')) return stats();
             const d = e.target.closest('[data-hi-del]'); if (d) { pts.splice(Number(d.dataset.hiDel), 1); return drawPts(); }
             if (e.target.closest('[data-hi-clear]')) { pts.length = 0; return drawPts(); }
-            if (e.target.closest('[data-hi-copy]')) { const txt = pts.map((q, i) => `${i + 1}\tx ${Math.round(q.x)}\ty ${Math.round(q.y)}\tRVB ${q.v.r},${q.v.g},${q.v.b}\tTSL ${q.v.h},${q.v.s},${q.v.l}\t${q.v.hex}`).join('\n'); navigator.clipboard?.writeText(txt).then(() => toast(T('Valeurs copiées.'), 'success'), () => toast(txt)); }
+            if (e.target.closest('[data-hi-copy]')) { const txt = pts.map((q, i) => `${i + 1}\tx ${Math.round(q.x)}\ty ${Math.round(q.y)}\tRVB ${q.v.r},${q.v.g},${q.v.b}\tTSL ${q.v.h},${q.v.s},${q.v.l}\t${q.v.hex}`).join('\n'); window.LCNDA_UI?.colors?.copyText?.(txt).then(ok => toast(ok ? T('Valeurs copiées.') : txt, 'success')); }
         });
         p.pn.addEventListener('change', e => { if (e.target.matches('[data-hi-sel]')) stats(); if (e.target.dataset.v3 === 'avg') { setPref('histo', {avg: Number(e.target.value)}); pts.forEach(q => { q.v = R().infoAt(fd, q.x, q.y, Number(e.target.value)); }); drawPts(); } });
         stats(); drawPts();
@@ -377,7 +377,7 @@
                     c.busy?.(T('Photo {n} sur {total}…', {n: i + 1, total: quads.length})); await tick();
                     const q = R().shrinkQuad(quads[i].c, p.val('trim') / 100), im = S.warp(big, q), turned = quads[i].rot ? S.rotate90(im, quads[i].rot / 90) : im;
                     const cv = toCanvas(turned), blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92));
-                    const title = name.replace('{title}', c.title() || T('Scan')).replace('{n}', String(i + 1)).slice(0, 200);
+                    const title = name.replace('{title}', () => c.title() || T('Scan')).replace('{n}', String(i + 1)).slice(0, 200);
                     const r = await ext.rtUploadCopy(blob, {title}); const mid = Number(r?.media_id || r?.id) || 0; if (mid) made.push(mid);
                 }
             } catch (e) { toast(e.message || String(e), 'error'); }

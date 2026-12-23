@@ -45,11 +45,16 @@ function museum_url(string $relative): string
 /** Le musée de l'utilisateur : créé avec une première salle la première fois qu'on y entre. */
 function museum_own_id(PDO $pdo): int
 {
-    $id = (int) $pdo->query('SELECT id FROM museums WHERE imported=0 ORDER BY id LIMIT 1')->fetchColumn();
-    if ($id) { return $id; }
-    $pdo->prepare('INSERT INTO museums(title, subtitle, intro, settings_json) VALUES(?,?,?,?)')->execute(['Musée de la famille', '', 'Bienvenue dans le musée de notre famille.', json_encode(['guestbook' => true])]);
+    $own = static fn(): int => (int) $pdo->query('SELECT id FROM museums WHERE imported=0 ORDER BY id LIMIT 1')->fetchColumn();
+    if ($id = $own()) { return $id; }
+    // la page demande le musée et la liste des musées en même temps : une seule des deux demandes le crée (avec sa salle, d'un coup)
+    $tx = !$pdo->inTransaction(); if ($tx) { $pdo->beginTransaction(); }
+    $new = $pdo->prepare('INSERT INTO museums(title, subtitle, intro, settings_json) SELECT ?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM museums WHERE imported=0)');
+    $new->execute(['Musée de la famille', '', 'Bienvenue dans le musée de notre famille.', json_encode(['guestbook' => true])]);
+    if (!$new->rowCount()) { if ($tx) { $pdo->commit(); } return $own(); }
     $id = (int) $pdo->lastInsertId();
     $pdo->prepare('INSERT INTO museum_rooms(museum_id, position, name, intro, settings_json) VALUES(?,?,?,?,?)')->execute([$id, 1, 'Les visages de la famille', 'Les portraits de ceux qui nous ont précédés.', json_encode(['size' => 'medium', 'wall' => '#ffffff', 'floor' => 'light'])]);
+    if ($tx) { $pdo->commit(); }
     return $id;
 }
 
@@ -132,10 +137,10 @@ function museum_family_graph(PDO $pdo): array
     static $memo = [];
     $key = spl_object_id($pdo);
     if (isset($memo[$key])) { return $memo[$key]; }
-    $parents = []; $children = [];
-    foreach ($pdo->query('SELECT f.partner1_id AS a, f.partner2_id AS b, c.child_id AS c, COALESCE(pa.gender, \'\') AS ga FROM family_children c JOIN families f ON f.id=c.family_id LEFT JOIN persons pa ON pa.id=f.partner1_id ORDER BY c.family_id, c.position') as $r) {
+    require_once __DIR__ . '/filiation.php';
+    $parents = filiation_parents($pdo); $children = []; // le père d'abord (Sosa pair)
+    foreach ($pdo->query('SELECT f.partner1_id AS a, f.partner2_id AS b, c.child_id AS c FROM family_children c JOIN families f ON f.id=c.family_id ORDER BY c.family_id, c.position') as $r) {
         $c = (int) $r['c']; $a = (int) $r['a']; $b = (int) $r['b'];
-        if (!isset($parents[$c])) { $parents[$c] = $r['ga'] === 'female' ? [$b, $a] : [$a, $b]; } // le père d'abord (Sosa pair)
         foreach ([$a, $b] as $p) { if ($p) { $children[$p][] = $c; } }
     }
     foreach ($children as &$list) { $list = array_values(array_unique($list)); }
@@ -507,16 +512,17 @@ function museum_upload(PDO $pdo, ?array $file, array $post): never
     $table = $target === 'museum_music' ? 'museums' : (in_array($target, ['room_audio', 'room_music'], true) ? 'museum_rooms' : 'museum_items');
     $q = $table === 'museums' ? 'SELECT id FROM museums WHERE id=?' : ($table === 'museum_rooms' ? 'SELECT museum_id FROM museum_rooms WHERE id=?' : 'SELECT r.museum_id FROM museum_items i JOIN museum_rooms r ON r.id=i.room_id WHERE i.id=?');
     $s = $pdo->prepare($q); $s->execute([$id]);
-    $museumId = (int) $s->fetchColumn();
+    $museumId = (int) $s->fetchColumn(); $s->closeCursor(); // lecture fermée avant de ranger le fichier : si une autre fenêtre écrit pendant ce temps, l’enregistrement serait refusé (« base occupée »)
     if (!$museumId) { json_response(['error' => 'Salle ou œuvre introuvable.'], 404); }
     try { museum_writable($pdo, $museumId); } catch (RuntimeException $e) { json_response(['error' => $e->getMessage()], 422); }
     $name = bin2hex(random_bytes(10)) . '.' . $ext;
     $dest = museum_dir($museumId) . '/' . $name;
-    if (!@move_uploaded_file((string) $file['tmp_name'], $dest) && !@copy((string) $file['tmp_name'], $dest)) { json_response(['error' => 'Impossible de ranger le fichier.'], 500); }
+    require_once __DIR__ . '/fichier_recu.php';
+    if (!received_file_keep((string) $file['tmp_name'], $dest)) { json_response(['error' => 'Impossible de ranger le fichier.'], 500); }
     $rel = 'musee/' . $museumId . '/' . $name;
     if ($isMusic) {
         $st = $pdo->prepare("SELECT settings_json FROM {$table} WHERE id=?"); $st->execute([$id]);
-        $set = museum_settings((string) $st->fetchColumn()); $old = (string) ($set['music'] ?? ''); $set['music'] = $rel;
+        $set = museum_settings((string) $st->fetchColumn()); $st->closeCursor(); $old = (string) ($set['music'] ?? ''); $set['music'] = $rel;
         $pdo->prepare("UPDATE {$table} SET settings_json=? WHERE id=?")->execute([json_encode($set, JSON_UNESCAPED_UNICODE), $id]);
         museum_gc($pdo, [$old]);
     } elseif ($isAudio) {
@@ -524,7 +530,7 @@ function museum_upload(PDO $pdo, ?array $file, array $post): never
         $pdo->prepare("UPDATE {$table} SET audio_file=? WHERE id=?")->execute([$rel, $id]);
     } else {
         $old = $pdo->prepare('SELECT file FROM museum_items WHERE id=?'); $old->execute([$id]);
-        $o = (string) $old->fetchColumn();
+        $o = (string) $old->fetchColumn(); $old->closeCursor();
         $pdo->prepare('UPDATE museum_items SET file=?, media_id=NULL WHERE id=?')->execute([$rel, $id]);
         museum_gc($pdo, [$o]);
     }
@@ -737,7 +743,7 @@ function museum_export_size(PDO $pdo, int $id): array
 function museum_shrunk_image(string $path, int $max): array
 {
     $info = @getimagesize($path);
-    if ($info && extension_loaded('gd') && max($info[0], $info[1]) > $max) {
+    if ($info && extension_loaded('gd') && max($info[0], $info[1]) > $max && !media_pixels_too_big((int) $info[0], (int) $info[1])) { // 📎 une image immense part telle quelle
         $loader = match ($info[2]) { IMAGETYPE_JPEG => 'imagecreatefromjpeg', IMAGETYPE_PNG => 'imagecreatefrompng', IMAGETYPE_WEBP => 'imagecreatefromwebp', IMAGETYPE_GIF => 'imagecreatefromgif', default => null };
         $img = $loader && function_exists($loader) ? @$loader($path) : null;
         if ($img) {
@@ -778,6 +784,10 @@ function museum_package(PDO $pdo, int $id, string $format, ZipArchive $zip): arr
             $zip->addFromString("fichiers/{$n}.{$ext}", $bytes); return "fichiers/{$n}.{$ext}";
         }
         $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        // 🎬 🎧 une vidéo ou un son part aussi sans ses infos cachées (lieu GPS, appareil) quand FFmpeg est installé, comme sur le site ; le .zip lit ce fichier à sa fermeture
+        require_once __DIR__ . '/website.php';
+        $c = isset(SITE_AV_MUX[$ext]) && filesize($path) <= SITE_AV_MAX ? website_av_clean($path, $ext, website_av_ffmpeg()) : null;
+        if ($c !== null && ($t = tempnam(sys_get_temp_dir(), 'lcmav'))) { register_shutdown_function(static function () use ($t): void { @unlink($t); }); if (file_put_contents($t, $c) === strlen($c)) { $path = $t; } }
         $zip->addFile($path, "fichiers/{$n}.{$ext}"); return "fichiers/{$n}.{$ext}";
         })();
     };
@@ -826,7 +836,7 @@ function museum_export(PDO $pdo, int $id, string $format): never
     $zip = new ZipArchive();
     if ($zip->open($tmp, ZipArchive::OVERWRITE) !== true) { json_response(['error' => 'Impossible de préparer le fichier.'], 500); }
     $pkg = museum_package($pdo, $id, $format, $zip);
-    $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower((string) iconv('UTF-8', 'ASCII//TRANSLIT', $pkg['title'] ?: 'musee'))), '-') ?: 'musee';
+    $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower(ascii_fold((string) ($pkg['title'] ?: 'musee')))), '-') ?: 'musee';
     if ($format === 'site') {
         $zip->addFromString('index.html', museum_site_html($pkg));
         $zip->addFromString('LISEZ-MOI.txt', "Musée « {$pkg['title']} »\r\n\r\nOuvrez le fichier index.html (double-clic) : la visite se fait dans le navigateur, sans internet ni logiciel à installer.\r\nPour le mettre en ligne, copiez tout ce dossier sur un hébergement web.\r\n\r\nFait avec LCNDA — Le Carnet numérique des ancêtres.\r\n");
@@ -887,17 +897,19 @@ function museum_import(PDO $pdo, ?array $file): never
             mb_substr(safe_text($pkg['author'] ?? ''), 0, 120), museum_clean_settings($pkg['settings'] ?? [], MUSEUM_SET_MUSEUM)]);
         $mid = (int) $pdo->lastInsertId();
         $dir = museum_dir($mid);
-        $taken = [];
-        $take = function ($ref, array $allowed) use ($zip, $dir, $mid, &$taken): string {
+        $taken = []; $damaged = [];
+        $take = function ($ref, array $allowed) use ($zip, $dir, $mid, &$taken, &$damaged): string {
             $ref = (string) $ref;
             if (isset($taken[$ref])) { return $taken[$ref]; } // même image pour deux œuvres : un seul fichier
             if (!preg_match('#^fichiers/(\d+)\.([a-z0-9]{2,5})$#', $ref, $mm) || !in_array($mm[2], $allowed, true)) { return ''; }
             $stat = $zip->statName($ref); // taille vérifiée AVANT de décompresser (un petit zip peut cacher un énorme fichier)
             if (!$stat || (int) $stat['size'] > 200 * 1024 * 1024) { return ''; }
             $bytes = $zip->getFromName($ref);
+            if (zip_entry_damaged($zip, (int) $stat['index'], is_string($bytes) ? hash('crc32b', $bytes) : '')) { $damaged[] = $ref; }
             if ($bytes === false) { return ''; }
             $name = bin2hex(random_bytes(10)) . '.' . $mm[2];
-            file_put_contents($dir . '/' . $name, $bytes);
+            require_once __DIR__ . '/fichier_recu.php';
+            if ($bytes !== '' && !file_replace_bytes($dir . '/' . $name, $bytes)) { throw new RuntimeException(i18n_t('Enregistrement impossible (disque plein ?).')); }
             return $taken[$ref] = 'musee/' . $mid . '/' . $name;
         };
         $images = array_values(array_unique(MUSEUM_IMAGES)); $sounds = array_values(array_unique(MUSEUM_AUDIO)); $videos = array_values(array_unique(MUSEUM_VIDEO)); $newIds = []; $itemMap = [];
@@ -946,7 +958,7 @@ function museum_import(PDO $pdo, ?array $file): never
         json_response(['error' => 'Import impossible : ' . $e->getMessage()], 500);
     }
     $zip->close();
-    json_response(['ok' => true, 'id' => $mid]);
+    json_response(['ok' => true, 'id' => $mid, 'warnings' => $damaged ? [zip_damaged_message($damaged)] : []]);
 }
 
 /* ═════════ 🏠 Bâtir le musée dans une maison (maquette docs/design/musee-maison.html) ═════════

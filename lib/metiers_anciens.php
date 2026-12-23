@@ -105,6 +105,7 @@ function trade_sheet(PDO $pdo, array $q): array
     // les ancêtres qui l'exerçaient
     $people = []; $written = [];
     foreach (trade_occupations($pdo) as $val => $who) {
+        $val = (string) $val; // « 1870 » écrit comme métier : PHP en fait un nombre
         if (trade_key_for($val) !== $key) { continue; }
         $written[$val] = count($who);
         foreach ($who as $pid => $years) { $people[$pid]['years'] = array_merge($people[$pid]['years'] ?? [], array_filter($years)); $people[$pid]['as'][$val] = true; }
@@ -184,6 +185,7 @@ function trades_list(PDO $pdo, array $q): array
     $D = trades_dict();
     $count = []; $own = [];
     foreach (trade_occupations($pdo) as $val => $who) {
+        $val = (string) $val;
         $k = trade_key_for($val);
         foreach (array_keys($who) as $pid) { $count[$k][$pid] = true; }
         if (str_starts_with($k, 'perso-')) { $own[$k] = $own[$k] ?? $val; }

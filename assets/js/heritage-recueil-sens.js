@@ -69,12 +69,13 @@
             const n = d.notes[Number(b.dataset.rsnGap)]; if (!n) return;
             const span = n.from === n.to ? String(n.from) : `${n.from}-${n.to}`;
             const what = recueil ? recueil.title : (service?.name || '');
+            b.disabled = true; const label = b.innerHTML; // double clic : une seule lacune
             try {
                 const r = await A().api('save_archive_digest_gap', {}, {method: 'POST', body: {gap_type: 'missing_period', period_text: span, title: T('{w} : aucun acte en {y}', {w: what, y: span}), notes: recueil?.reference ? `${T('Cote', {ctx: 'archives'})} : ${recueil.reference}` : '', status: 'open'}});
                 const id = (r.result || r).id;
-                A().undoToast?.(T('Lacune ajoutée : Recherche › Suivi des registres › Lacunes d’archives.'), {undo: async () => { await A().api('delete_archive_digest_gap', {}, {method: 'POST', body: {id}}); }});
+                A().undoToast?.(T('Lacune ajoutée : Recherche › Suivi des registres › Lacunes d’archives.'), {undo: async () => { await A().api('delete_archive_digest_gap', {}, {method: 'POST', body: {id}}); b.disabled = false; b.innerHTML = label; }}); // retirée : on peut la noter de nouveau
                 b.disabled = true; b.textContent = '✓ ' + T('Lacune notée');
-            } catch (e) { A().toast(e.message, 'error'); }
+            } catch (e) { b.disabled = false; A().toast(e.message, 'error'); }
         }));
     }
     /** le bloc du Résumé d'un recueil */

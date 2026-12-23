@@ -185,8 +185,8 @@
         <form class="import-form pl-animal" data-pl-animal novalidate>
             <label>Nom<input type="text" name="name" autocomplete="off" maxlength="120" placeholder="Ulysse"></label>
             <div class="pl-row2"><label>Espèce<select name="species">${SPECIES.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select></label>
-            <label>Race<input type="text" name="breed" autocomplete="off" maxlength="120" placeholder="Berger australien"></label></div>
-            <div class="pl-field"><span class="pl-lab" id="pl-sex-l">Sexe</span><div class="segmented pl-seg" role="radiogroup" aria-labelledby="pl-sex-l" data-pl-seg="sex"><button type="button" data-v="M" class="is-active" aria-checked="true" role="radio">♂ Mâle</button><button type="button" data-v="F" role="radio" aria-checked="false">♀ Femelle</button><button type="button" data-v="" role="radio" aria-checked="false">Inconnu</button></div><input type="hidden" name="sex" value="M"></div>
+            <label>${i18n('Race')}<input type="text" name="breed" autocomplete="off" maxlength="120" placeholder="Berger australien"></label></div>
+            <div class="pl-field"><span class="pl-lab" id="pl-sex-l">${i18n('Sexe')}</span><div class="segmented pl-seg" role="radiogroup" aria-labelledby="pl-sex-l" data-pl-seg="sex"><button type="button" data-v="M" class="is-active" aria-checked="true" role="radio">♂ Mâle</button><button type="button" data-v="F" role="radio" aria-checked="false">♀ Femelle</button><button type="button" data-v="" role="radio" aria-checked="false">Inconnu</button></div><input type="hidden" name="sex" value="M"></div>
             <label>Affixe / élevage<input type="text" name="affix" autocomplete="off" maxlength="120" placeholder="du Val d’Argent"></label>
             <div class="pl-field"><span class="pl-lab" id="pl-id-l">N° d’identification</span><div class="segmented pl-seg" role="radiogroup" aria-labelledby="pl-id-l" data-pl-seg="id_kind"><button type="button" data-v="microchip" class="is-active" role="radio" aria-checked="true">Puce</button><button type="button" data-v="tattoo" role="radio" aria-checked="false">Tatouage</button><button type="button" data-v="pedigree" role="radio" aria-checked="false">N° de livre</button></div><input type="hidden" name="id_kind" value="microchip">
             <input type="text" name="id_value" autocomplete="off" maxlength="40" aria-labelledby="pl-id-l" placeholder="250 26 9 60 1234567"></div>
@@ -317,14 +317,14 @@
             const on = cfg.usages.includes(u.k);
             return `<div class="pl-urow${on ? ' is-on' : ''}"><span class="pl-uic" aria-hidden="true">${u.ic}</span><span><b>${esc(u.short)}</b><small>${esc(u.row)}</small></span>${UI().toggleHtml ? UI().toggleHtml('', {checked: on, attrs: `data-pl-use="${u.k}" aria-label="${esc(u.short)}"`, disabled: on && only}) : `<input type="checkbox" data-pl-use="${u.k}" ${on ? 'checked' : ''}>`}</div>`;
         }).join('');
-        const opts = startOptions(cfg.usages);
+        const opts = startOptions(cfg.usages), regA = !!A().reglagesA?.(); // présentation A (maquette look-navigation-bilan.html) : le premier écran et « Recommencer » vont dans l’onglet « Ouverture » (app-ouverture.js)
         return `<section class="person-block-config pl-usage" id="lc-usage"><header><span class="eyebrow">APPARENCE</span><h3 data-help="Ce que tu fais avec l’app : ses onglets et son premier écran. Aucune fiche n’est supprimée." data-help-faq="usage de l’app">🧭 Usage de l’app</h3>
             <p>${i18n('Changer d’usage change <b>seulement les onglets et le premier écran</b>. Aucune fiche n’est supprimée : les personnes restent là, même quand l’onglet est caché. On peut en allumer plusieurs : leurs onglets s’additionnent.')}</p></header>
             <div class="maintenance-panel pl-usage-panel"><div class="pl-usage-head"><button type="button" class="button small secondary" data-pl-use-reset title="« 🌳 Ma généalogie » seule">↺ Remettre comme au départ</button></div>
             <div class="pl-urows">${rows}</div>
-            <label class="pl-startsel">Premier écran à l’ouverture<select data-pl-start>${opts.map(([v, l]) => `<option value="${esc(v)}"${v === cfg.start ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+            ${regA ? '' : `<label class="pl-startsel">Premier écran à l’ouverture<select data-pl-start>${opts.map(([v, l]) => `<option value="${esc(v)}"${v === cfg.start ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`}
             <p class="ui-hint">Les onglets se rangent, se renomment et se cachent un par un dans « Ordre et noms du menu principal ».</p>
-            <div class="page-actions action-zone"><button type="button" class="button small secondary" data-pl-reopen>🧭 Revoir le premier lancement</button>${isExample() ? '' : '<button type="button" class="button small secondary" data-pl-example>🧪 Essayer avec une base d’exemple</button>'}</div></div></section>`;
+            ${regA ? `<p class="ui-hint">${i18n('Le premier écran, « 🧭 Revoir le premier lancement » et « 🧪 Essayer avec une base d’exemple » sont dans l’onglet « Ouverture ».')}</p>` : `<div class="page-actions action-zone"><button type="button" class="button small secondary" data-pl-reopen>🧭 Revoir le premier lancement</button>${isExample() ? '' : '<button type="button" class="button small secondary" data-pl-example>🧪 Essayer avec une base d’exemple</button>'}</div>`}</div></section>`;
     }
     function refreshPanel() {
         const old = document.getElementById('lc-usage'); if (!old) return;
@@ -395,7 +395,10 @@
         dl.showModal();
         dl.querySelector('[data-pl-usage].is-on')?.focus();
     }
-    ext.premierLancement = {open: openDialog, usages: () => USAGES.map(u => ({...u})), usageChanges, applyUsages, openExample};
+    ext.premierLancement = {open: openDialog, usages: () => USAGES.map(u => ({...u})), usageChanges, applyUsages, openExample, isExample: () => isExample(),
+        // 🚪 l’écran d’ouverture réuni (app-ouverture.js) : les premiers écrans des usages allumés, et le choix gardé (« last » = aucun)
+        startOptions: () => startOptions(usageCfg().usages).filter(([v]) => v !== 'last' && v !== 'dashboard'), startChoice: () => usageCfg().start || 'last',
+        setStart: v => { const cfg = usageCfg(); lsSet(USAGE_KEY, JSON.stringify({usages: cfg.usages, start: v || 'last'})); }};
 
     /* ═════ 🧪 Bandeau de la base d'exemple ═════ */
     let example = null;

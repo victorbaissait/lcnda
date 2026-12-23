@@ -278,12 +278,13 @@ function rm_undo(PDO $pdo, array $d): array
     if (!$m) { return ['already' => true]; }
     $u = json_decode((string) $m['undo_json'], true); if (!is_array($u)) { $u = []; }
     $files = [];
+    $keep = rm_used_since($pdo, $m, $u); // une pièce jointe qui a servi depuis (autre fiche, portrait, album, texte lu…) reste, avec sa source
     $pdo->beginTransaction();
     try {
         $vis = vis_has_table($pdo);
         foreach (array_map('intval', (array) ($u['source_links'] ?? [])) as $lid) { if ($lid) { $pdo->prepare('DELETE FROM source_links WHERE id=?')->execute([$lid]); } }
         foreach (array_map('intval', (array) ($u['sources'] ?? [])) as $sid) {
-            if (!$sid) { continue; }
+            if (!$sid || isset($keep['sources'][$sid])) { continue; }
             $pdo->prepare('DELETE FROM source_links WHERE source_record_id=?')->execute([$sid]);
             $pdo->prepare("DELETE FROM media_links WHERE entity_type='source' AND entity_id=?")->execute([$sid]);
             if (rm_row($pdo, "SELECT 1 AS x FROM sqlite_master WHERE type='table' AND name='source_citations'", [])) { try { $pdo->prepare('DELETE FROM source_citations WHERE source_id=?')->execute([$sid]); } catch (Throwable $_) {} }
@@ -291,7 +292,7 @@ function rm_undo(PDO $pdo, array $d): array
             if ($vis) { $pdo->prepare("DELETE FROM " . VIS_TABLE . " WHERE entity_type='source' AND entity_id=?")->execute([$sid]); }
         }
         foreach (array_map('intval', (array) ($u['media'] ?? [])) as $mid) {
-            if (!$mid) { continue; }
+            if (!$mid || isset($keep['media'][$mid])) { continue; }
             $f = rm_row($pdo, 'SELECT filename FROM media WHERE id=?', [$mid]);
             if ($f) { $files[] = basename((string) $f['filename']); }
             $pdo->prepare('DELETE FROM media_links WHERE media_id=?')->execute([$mid]);
@@ -299,8 +300,14 @@ function rm_undo(PDO $pdo, array $d): array
             $pdo->prepare('DELETE FROM media WHERE id=?')->execute([$mid]);
             if ($vis) { $pdo->prepare("DELETE FROM " . VIS_TABLE . " WHERE entity_type='media' AND entity_id=?")->execute([$mid]); }
         }
-        $noteId = (int) $m['note_id'];
+        $noteId = (int) $m['note_id']; $note = null;
         if ($noteId) {
+            $note = rm_row($pdo, 'SELECT * FROM notes WHERE id=?', [$noteId]);
+            if ($note) { // gardée dans le journal, dans la forme que « Restaurer » sait remettre (restore_deleted_note)
+                $l = $pdo->prepare("SELECT * FROM label_links WHERE entity_type='note' AND entity_id=?"); $l->execute([$noteId]);
+                $note = ['_restore_kind' => 'note_delete', 'note' => $note, 'label_links' => $l->fetchAll(PDO::FETCH_ASSOC)];
+                if ($vis) { $l = $pdo->prepare('SELECT * FROM ' . VIS_TABLE . " WHERE entity_type='note' AND entity_id=?"); $l->execute([$noteId]); $note['visibility'] = $l->fetchAll(PDO::FETCH_ASSOC); }
+            }
             $pdo->prepare("DELETE FROM label_links WHERE entity_type='note' AND entity_id=?")->execute([$noteId]);
             $pdo->prepare('DELETE FROM notes WHERE id=?')->execute([$noteId]);
             if ($vis) { $pdo->prepare("DELETE FROM " . VIS_TABLE . " WHERE entity_type='note' AND entity_id=?")->execute([$noteId]); }
@@ -318,7 +325,7 @@ function rm_undo(PDO $pdo, array $d): array
             log_change($pdo, 'courrier', $cid, 'update', i18n_t('↶ Mail retiré : le courrier revient comme avant'), null, $p);
         }
         $pdo->prepare('DELETE FROM ' . RM_TABLE . ' WHERE id=?')->execute([$id]);
-        log_change($pdo, 'note', $noteId, 'delete', i18n_t('↶ Mail rangé annulé : « {s} »', ['s' => (string) $m['subject'] ?: i18n_t('sans objet')]));
+        log_change($pdo, 'note', $noteId, 'delete', i18n_t('↶ Mail rangé annulé : « {s} »', ['s' => (string) $m['subject'] ?: i18n_t('sans objet')]), $note);
         $pdo->commit();
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) { $pdo->rollBack(); }
@@ -327,7 +334,25 @@ function rm_undo(PDO $pdo, array $d): array
     if (function_exists('vis_masked')) { vis_masked($pdo, true); }
     if (function_exists('vis_marker_write')) { vis_marker_write($pdo); }
     foreach ($files as $f) { if ($f !== '' && !rm_row($pdo, 'SELECT 1 AS x FROM media WHERE filename=?', [$f])) { @unlink(MEDIA_DIR . '/' . $f); } }
-    return ['ok' => true, 'id' => $id];
+    return ['ok' => true, 'id' => $id, 'kept' => count($keep['media'])];
+}
+
+/** ce qui est né du mail et qui a servi depuis : {media: {n° => true}, sources: {n° => true}} */
+function rm_used_since(PDO $pdo, array $m, array $u): array
+{
+    require_once __DIR__ . '/media_sert_ailleurs.php';
+    $media = array_values(array_filter(array_map('intval', (array) ($u['media'] ?? [])))); $own = [];
+    foreach (json_decode((string) $m['media_json'], true) ?: [] as $e) { $own[(int) ($e['id'] ?? 0)] = (int) ($e['source_id'] ?? 0); }
+    $keep = ['media' => media_sert_ailleurs($pdo, $media, ['media_links', RM_TABLE, VIS_TABLE]), 'sources' => []];
+    foreach ($media as $mid) {
+        if (rm_row($pdo, "SELECT 1 AS x FROM media_links WHERE media_id=? AND NOT (entity_type='person' AND entity_id=?) AND NOT (entity_type='source' AND entity_id=?)", [$mid, (int) $m['person_id'], $own[$mid] ?? 0])
+            || rm_row($pdo, "SELECT 1 AS x FROM media WHERE id=? AND TRIM(COALESCE(transcription,'')||COALESCE(description,''))<>''", [$mid])) { $keep['media'][$mid] = true; }
+    }
+    foreach (array_filter(array_map('intval', (array) ($u['sources'] ?? []))) as $sid) {
+        $n = rm_row($pdo, 'SELECT COUNT(*) AS n FROM source_links WHERE source_record_id=?', [$sid]);
+        if ((int) ($n['n'] ?? 0) > 1 || array_filter(array_keys($keep['media']), static fn($x) => ($own[$x] ?? 0) === $sid)) { $keep['sources'][$sid] = true; }
+    }
+    return $keep;
 }
 
 function rm_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): never

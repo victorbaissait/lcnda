@@ -6,8 +6,8 @@ declare(strict_types=1);
  * 🔤 « Les mots dans le temps » et 🔎 « Mot en contexte » (GET api.php?action=diagram_lot17&what=p4texts).
  *  Les textes : les transcriptions d'actes (📜 Atelier), les transcriptions des médias, les notes (personnes, familles, événements, sources).
  *  La règle des exports : un texte relié à une personne vivante ou à une fiche confidentielle (directement, par un événement, une famille,
- *  un média ou une personne relevée dans l'acte) n'est jamais pris ; le nom complet d'une personne vivante écrit dans un autre texte
- *  devient « Personne vivante ». L'année : celle de l'acte, du média ou de l'événement ; pour une note de personne, son année de naissance.
+ *  un média ou une personne relevée dans l'acte) n'est jamais pris, un texte ou un média confidentiel ou masqué non plus ; le nom
+ *  d'une personne vivante ou d'une fiche confidentielle écrit dans un autre texte devient « Personne vivante ». L'année : celle de l'acte, du média ou de l'événement ; pour une note de personne, son année de naissance.
  *  ref : de quoi rouvrir la source (« act:N », « media:N », « person:N ») — jamais montré. Rien n'est écrit dans la base.
  */
 
@@ -26,6 +26,8 @@ function dp4b_has(PDO $pdo, string $t): bool
 
 function diagram_plus40b_texts(PDO $pdo, array $q): array
 {
+    require_once __DIR__ . '/heritage_tools.php'; require_once __DIR__ . '/visibilite.php'; require_once __DIR__ . '/noms_caches.php';
+    if (!private_events_shadow($pdo) || !vis_shadow($pdo, true, true)) { throw new RuntimeException('Les éléments confidentiels n’ont pas pu être retirés : rien n’a été compté.'); }
     $hid = df_hidden_people($pdo); // [id => 'living'|'private']
     $bad = static fn($id) => $id && isset($hid[(int) $id]);
     // les personnes de chaque famille et de chaque événement
@@ -47,23 +49,13 @@ function diagram_plus40b_texts(PDO $pdo, array $q): array
     // l'année de naissance des personnes (pour dater leurs notes)
     $by = [];
     foreach ($pdo->query("SELECT e.person_id, MIN(e.year) AS y FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id IS NOT NULL AND e.year IS NOT NULL AND t.gedcom_tag IN ('BIRT','CHR','BAPM') GROUP BY e.person_id") as $r) { $by[(int) $r['person_id']] = (int) $r['y']; }
-    // les noms complets des vivants, à masquer dans les textes des autres
-    $mask = [];
-    $st = $pdo->query('SELECT id, first_name, last_name FROM persons');
-    foreach ($st as $p) {
-        if (($hid[(int) $p['id']] ?? '') !== 'living') { continue; }
-        $f = trim((string) $p['first_name']); $l = trim((string) $p['last_name']);
-        if (mb_strlen($f) > 1 && mb_strlen($l) > 1) { $mask[] = '/(?<!\p{L})' . preg_quote($f, '/') . '\s+' . preg_quote($l, '/') . '(?!\p{L})/iu'; $mask[] = '/(?<!\p{L})' . preg_quote($l, '/') . '\s+' . preg_quote($f, '/') . '(?!\p{L})/iu'; }
-    }
-    $clean = static function (string $s) use ($mask): string {
-        $s = mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags($s)) ?? ''), 0, 20000);
-        return $mask ? (preg_replace($mask, 'Personne vivante', $s) ?? $s) : $s;
-    };
+    $noms = noms_caches($pdo, $hid); // les noms des personnes cachées, à masquer dans les textes des autres (lib/noms_caches.php)
+    $clean = static fn(string $s): string => noms_retirer(mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags($s)) ?? ''), 0, 20000), $noms, 'Personne vivante');
     $rows = []; $max = 3000; $skipped = 0;
     $add = static function (string $text, ?int $year, string $source, string $kind, string $ref) use (&$rows, $clean, $max) {
         if (count($rows) >= $max) { return; }
         $t = $clean($text); if ($t === '') { return; }
-        $rows[] = ['text' => $t, 'year' => $year === null ? '' : (string) $year, 'source' => mb_substr(trim($source), 0, 90), 'kind' => $kind, 'ref' => $ref];
+        $rows[] = ['text' => $t, 'year' => $year === null ? '' : (string) $year, 'source' => mb_substr($clean($source), 0, 90), 'kind' => $kind, 'ref' => $ref];
     };
     if (dp4b_has($pdo, 'act_transcriptions')) {
         foreach ($pdo->query("SELECT id, title, media_id, date_text, body, data_json FROM act_transcriptions WHERE TRIM(body)<>'' ORDER BY id LIMIT 20000") as $t) {

@@ -98,7 +98,7 @@
                 <div><span class="pk-lab">L’ancêtre dont on réunit les descendants</span>${P().pickerField({name: 'ancestor_id', kind: 'person', animals: false, value: d.ancestor_id || ancestor || null})}</div>
                 <div><span class="pk-lab">Avec son conjoint (le couple) — facultatif</span>${P().pickerField({name: 'ancestor2_id', kind: 'person', animals: false, value: d.ancestor2_id || null})}<p class="ui-hint">Seulement les enfants du couple. Vide : tous les enfants de l’ancêtre.</p></div>
                 <label>Nom de la cousinade<input name="title" maxlength="160" value="${esc(d.title || '')}" placeholder="Cousinade MARTIN 2027"></label>
-                <div class="cous-2"><label>Date<input name="date_text" data-ui-date maxlength="120" value="${esc(d.date_text || '')}" placeholder="12 juin 2027"></label>
+                <div class="cous-2"><label>${i18n('Date')}<input name="date_text" data-ui-date maxlength="120" value="${esc(d.date_text || '')}" placeholder="12 juin 2027"></label>
                 <div><span class="pk-lab">Lieu</span>${P().pickerField({name: 'place_id', kind: 'place', value: d.place_id || null})}</div></div>
                 <div><span class="pk-lab">Personne de référence pour les liens de parenté</span>${P().pickerField({name: 'ref_id', kind: 'person', animals: false, value: refDefault})}<p class="ui-hint">Chaque invité aura son lien avec elle (« cousin issu de germains de … »). Toi, le plus souvent.</p></div>
                 ${UI().checkHtml('Inviter aussi les conjoints des descendants', {checked: d.include_spouses !== false, attrs: 'name="include_spouses"'})}
@@ -290,9 +290,9 @@
                 <div class="cous-3"><label>Code postal<input name="postal_code" maxlength="20" value="${esc(row.postal_code || '')}"></label><label>Ville<input name="city" maxlength="120" value="${esc(row.city || '')}"></label><label>Pays<input name="country" maxlength="80" value="${esc(row.country || '')}" placeholder="France"></label></div>
                 <div class="cous-2"><label>Courriel<input name="email" type="email" maxlength="200" value="${esc(row.email || '')}"></label><label>Téléphone<input name="phone" type="tel" maxlength="60" value="${esc(row.phone || '')}"></label></div>
                 <div class="cous-3"><label>Réponse<select name="answer">${ANSWERS.map(([v, l]) => `<option value="${v}"${(row.answer || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
-                    <label>Nombre de personnes<input name="people_count" type="number" min="0" max="99" step="1" value="${row.people_count ?? ''}" placeholder="1"></label><label>Table<input name="table_no" type="number" min="1" max="500" step="1" value="${row.table_no ?? ''}"></label></div>
+                    <label>Nombre de personnes<input name="people_count" type="number" min="0" max="99" step="1" value="${row.people_count ?? ''}" placeholder="1"></label><label>${i18n('Table')}<input name="table_no" type="number" min="1" max="500" step="1" value="${row.table_no ?? ''}"></label></div>
                 <label>Régime, allergies<input name="diet" maxlength="200" value="${esc(row.diet || '')}" placeholder="végétarien, sans gluten…"></label>
-                <label>Note<textarea name="note" rows="2" maxlength="2000">${esc(row.note || '')}</textarea></label>
+                <label>${i18n('Note')}<textarea name="note" rows="2" maxlength="2000">${esc(row.note || '')}</textarea></label>
                 ${UI().checkHtml('Invité', {checked: isNew || !!row.invited, attrs: 'name="invited"'})}
                 ${row.person_id || isNew ? UI().checkHtml('Mettre aussi l’adresse, le courriel et le téléphone dans le répertoire des vivants (sa fiche)', {checked: false, attrs: 'name="to_contacts"', sub: 'Décoché : seulement dans cette cousinade.'}) : ''}</div>`,
             onDelete: isNew ? null : async () => { await removeGuests([row.id], i18n(row.gender === 'female' ? '{name} retirée de la liste.' : '{name} retiré de la liste.', {name: C().fullName(row)})); },
@@ -498,8 +498,8 @@
         body.innerHTML = `<div class="cous-tree"><div class="cous-form">
             <p>${i18n('Toute la descendance de {name}, en grand, une couleur par branche, à afficher le jour de la cousinade. Le dessin s’ouvre ensuite pour tout retoucher, puis « ⤓ Exporter » (PDF pour l’imprimeur, avec fond perdu et traits de coupe, PNG, SVG…).', {name: esc(d.ancestor_name || i18n('l’ancêtre'))})}</p>
             <label>Titre<input data-cous-topt="title" maxlength="120" value="${esc(o.title)}"></label>
-            <div class="cous-2"><label>Format<select data-cous-topt="format">${fmts.map(f => `<option value="${esc(f[0])}"${f[0] === o.format ? ' selected' : ''}>${esc(f[1])}</option>`).join('')}</select></label>
-                <label>Style<select data-cous-topt="theme">${ths.map(([k, t]) => `<option value="${esc(k)}"${k === o.theme ? ' selected' : ''}>${esc(t.label)}</option>`).join('')}</select></label></div>
+            <div class="cous-2"><label>${i18n('Format')}<select data-cous-topt="format">${fmts.map(f => `<option value="${esc(f[0])}"${f[0] === o.format ? ' selected' : ''}>${esc(f[1])}</option>`).join('')}</select></label>
+                <label>${i18n('Style')}<select data-cous-topt="theme">${ths.map(([k, t]) => `<option value="${esc(k)}"${k === o.theme ? ' selected' : ''}>${esc(t.label)}</option>`).join('')}</select></label></div>
             <label>Générations<select data-cous-topt="gens">${[2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}"${n === Number(o.gens) ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
             ${UI().checkHtml('Les conjoints sous chaque nom', {checked: o.spouses, attrs: 'data-cous-tchk="spouses"'})}
             ${UI().checkHtml('Une place pour coller les photos du jour (à côté des vivants)', {checked: o.photos, attrs: 'data-cous-tchk="photos"'})}
@@ -581,7 +581,7 @@
         sb.addEventListener('change', e => { const id = Number(e.target.dataset.cousPres); if (!id) return; const g = d.guests.find(x => x.id === id); e.target.closest('.cous-pres')?.classList.toggle('is-on', e.target.checked); setField([id], 'present', e.target.checked ? 1 : 0, i18n(e.target.checked ? '{name} est là.' : (g.gender === 'female' ? '{name} n’est plus notée présente.' : '{name} n’est plus noté présent.'), {name: C().fullName(g)})); });
         sb.querySelector('[data-cous-ppr]').addEventListener('click', () => UI().openPrintDialog({title: i18n('Présence — {name}', {name: d.title}), key: 'cousinade-presence', zone: 'Liste de présence', photos: false, margin: 12,
             html: () => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(d.title)}</title><style>${printCss}</style></head><body><h1>✅ ${esc(i18n('{name} — présence', {name: d.title}))}</h1><p class="sub">${esc([d.date_text, d.place_text].filter(Boolean).join(' · '))}</p>
-                <table><thead><tr><th style="width:24px">✓</th><th>Personne</th><th>Branche</th><th>Table</th><th style="width:30%">Signature</th></tr></thead><tbody>${list.map(g => { const b = branchOf(d, g.branch_id); return `<tr><td><span class="box"></span></td><td>${esc(C().fullName(g))}</td><td>${b ? `<span class="dot" style="background:${esc(b.color)}"></span>${esc(b.first || b.name)}` : ''}</td><td>${g.table_no ?? ''}</td><td></td></tr>`; }).join('')}</tbody></table></body></html>`}));
+                <table><thead><tr><th style="width:24px">✓</th><th>Personne</th><th>Branche</th><th>${i18n('Table')}</th><th style="width:30%">Signature</th></tr></thead><tbody>${list.map(g => { const b = branchOf(d, g.branch_id); return `<tr><td><span class="box"></span></td><td>${esc(C().fullName(g))}</td><td>${b ? `<span class="dot" style="background:${esc(b.color)}"></span>${esc(b.first || b.name)}` : ''}</td><td>${g.table_no ?? ''}</td><td></td></tr>`; }).join('')}</tbody></table></body></html>`}));
     }
     function dayTables(sb, d) {
         const ro = kiosk(), o = {size: 8, maybe: false, mix: false, ...(d.options?.tables || {})};

@@ -53,7 +53,7 @@
         const p = ctx?.person || {};
         if (kind === 'mdh') {
             const bases = SO().SITES.filter(s => s.group === 'mdh' && s.key !== 'mdh_jmo');
-            return `<label>Base<select name="base">${bases.map(s => `<option ${v.base === s.label ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}</select></label>
+            return `<label>${i18n('Base')}<select name="base">${bases.map(s => `<option ${v.base === s.label ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}</select></label>
                 ${fld('last', 'Nom', v.last ?? p.last)}${fld('first', 'Prénoms', v.first ?? p.first)}
                 ${fld('birth_date', 'Date de naissance', v.birth_date, 'data-ui-date placeholder="12 mars 1890"')}${fld('birth_place', 'Lieu de naissance', v.birth_place)}
                 ${fld('rank', 'Grade', v.rank, 'placeholder="soldat de 2e classe"')}${fld('unit', 'Unité', v.unit, 'placeholder="152e régiment d’infanterie"')}
@@ -64,7 +64,7 @@
         }
         if (kind === 'leonore') {
             return `${fld('last', 'Nom', v.last ?? p.last)}${fld('first', 'Prénoms', v.first ?? p.first)}${fld('birth_date', 'Date de naissance', v.birth_date, 'data-ui-date')}
-                <label>Grade<input name="grade" value="${esc(v.grade || '')}" list="so-grades" autocomplete="off" placeholder="chevalier"><datalist id="so-grades">${GRADES.map(g => `<option value="${esc(g)}">`).join('')}</datalist></label>
+                <label>${i18n('Grade')}<input name="grade" value="${esc(v.grade || '')}" list="so-grades" autocomplete="off" placeholder="chevalier"><datalist id="so-grades">${GRADES.map(g => `<option value="${esc(g)}">`).join('')}</datalist></label>
                 ${fld('date', 'Date de nomination', v.date, 'data-ui-date placeholder="14 juillet 1920"')}${fld('decree', 'Décret · promotion', v.decree, 'placeholder="décret du 12 juillet 1920"')}
                 ${fld('cote', 'N° de dossier (cote)', v.cote, 'placeholder="LH/2154/34, 19800035/…"')}`;
         }

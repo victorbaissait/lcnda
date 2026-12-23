@@ -41,8 +41,8 @@ function insee_period_label(array $p): string
 function insee_remote_files(PDO $pdo, ?array $resources = null): array
 {
     if ($resources === null) {
-        $json = wiki_get_json(INSEE_DATASET_API); // même téléchargement JSON que pour Wikipédia
-        $resources = $json['resources'] ?? [];
+        $json = wiki_get_json(INSEE_DATASET_API, 'data.gouv.fr'); // même téléchargement JSON que pour Wikipédia
+        $resources = is_array($json['resources'] ?? null) ? $json['resources'] : [];
     }
     $imported = [];
     foreach ($pdo->query('SELECT filename, imported_at FROM insee_deces_imports') as $r) {
@@ -116,14 +116,14 @@ function insee_download(string $url): string
 function insee_fixed_width_to_csv(string $path): string
 {
     $in = fopen($path, 'rb');
-    $first = (string) fgets($in);
+    $first = (string) fgets($in, 8192);
     if (substr_count($first, ';') >= 5 || substr_count($first, ',') >= 5) { fclose($in); return ''; }
     rewind($in);
     $outPath = $path . '.csv';
     $out = fopen($outPath, 'wb');
     fwrite($out, "nomprenom;sexe;datenaiss;lieunaiss;commnaiss;paysnaiss;datedeces;lieudeces;actedeces\n");
     $widths = [80, 1, 8, 5, 30, 30, 8, 5, 9];
-    while (($line = fgets($in)) !== false) {
+    while (($line = fgets($in, 8192)) !== false) { // une ligne fait 176 caractères : jamais tout un fichier sans fin de ligne en mémoire
         $line = rtrim($line, "\r\n");
         if (trim($line) === '') { continue; }
         if (!mb_check_encoding($line, 'UTF-8')) { $line = mb_convert_encoding($line, 'UTF-8', 'ISO-8859-1'); }
@@ -652,32 +652,36 @@ function insee_maj_do_download(PDO $pdo, array &$job, float $deadline): int
             $complete = $buf === '' || $have >= ($size ?: filesize($src));
         } else {
             $out = fopen($part, 'ab');
-            $got = 0;
-            [$code, $err] = insee_maj_http($item['url'], static function ($chunk, $code) use ($out, &$got, &$have, $deadline, $part) {
+            $got = 0; $full = false; $had = $have;
+            [$code, $err] = insee_maj_http($item['url'], static function ($chunk, $code) use ($out, &$got, &$have, &$full, $deadline, $part) {
                 if ($code === 200 && $have > 0 && $got === 0) { ftruncate($out, 0); $have = 0; } // le serveur renvoie tout depuis le début
-                fwrite($out, $chunk); $got += strlen($chunk); $have += strlen($chunk);
+                if (fwrite($out, $chunk) !== strlen($chunk)) { $full = true; return false; }
+                $got += strlen($chunk); $have += strlen($chunk);
                 return microtime(true) < $deadline;
             }, $have, 60);
             fclose($out);
             clearstatcache(true, $part);
             $have = (int) filesize($part);
+            if ($full) { throw new RuntimeException(i18n_t('Pas assez de place sur le disque.')); } // sinon le même morceau serait redemandé sans fin
             if ($code === 416) { $complete = true; }
             elseif ($code !== 200 && $code !== 206) {
                 if ($code === 404 || $code === 410) { throw new RuntimeException(i18n_t('Ce fichier n’est plus sur data.gouv.fr ({name}) : vérifie la liste, puis recommence.', ['name' => $item['name']])); }
                 $job['received'] = $have; $job['tries'] = (int) ($job['tries'] ?? 0) + 1;
                 $job['error'] = $err !== '' ? i18n_t('Connexion coupée ({err}) : on réessaie dans un moment.', ['err' => $err]) : i18n_t('data.gouv.fr répond {code} : on réessaie dans un moment.', ['code' => (string) $code]);
                 return min(300, 10 * (2 ** min(5, $job['tries'] - 1)));
-            } elseif ($err !== '' && $got === 0) {
+            } elseif ($err !== '' && $have <= $had) { // coupé sans avoir avancé
                 $job['received'] = $have; $job['tries'] = (int) ($job['tries'] ?? 0) + 1;
                 $job['error'] = i18n_t('Connexion coupée ({err}) : on réessaie dans un moment.', ['err' => $err]);
                 return min(300, 10 * (2 ** min(5, $job['tries'] - 1)));
-            } else { $complete = $size > 0 ? $have >= $size : ($err === '' && microtime(true) < $deadline); }
+            } else { $complete = ($size > 0 && $have >= $size) || ($err === '' && microtime(true) < $deadline); } // le site a tout envoyé : complet, ou refusé juste après (jamais redemandé en boucle)
         }
     }
     $job['received'] = $have; $job['error'] = '';
     if (!$complete) { return 0; }
     // vérifié : la taille, et l'empreinte quand data.gouv.fr la donne ; un fichier abîmé est retéléchargé (deux fois au plus)
-    $bad = ($size > 0 && $have !== $size) || ($item['sha1'] !== '' && strtolower((string) sha1_file($part)) !== strtolower($item['sha1']));
+    // (taille inconnue : au moins, ce n'est ni un fichier vide ni une page web, celle d'un wifi d'hôtel par exemple)
+    $bad = ($size > 0 && $have !== $size) || ($item['sha1'] !== '' && strtolower((string) sha1_file($part)) !== strtolower($item['sha1']))
+        || ($size === 0 && preg_match('/^\s*(?:$|<)/', (string) file_get_contents($part, false, null, 0, 300)));
     if ($bad) {
         @unlink($part); $job['received'] = 0; $job['bad'] = (int) ($job['bad'] ?? 0) + 1;
         if ($job['bad'] > 2) { $job['bad'] = 0; throw new RuntimeException(i18n_t('Le fichier « {name} » arrive abîmé à chaque fois : réessaie plus tard.', ['name' => $item['name']])); }

@@ -13,6 +13,7 @@
  *
  * Le moteur (sans écran, aussi dans Node : tests/test-noms-dates.js → require()) : window.LCNDA_NOMS_DATES
  *   .nameParts(person, s?) / .formatName(person, s?) · .formatDate(text, {calendar, s, lang}) · .ageText(naissance, date) ·
+ *   .nameScrubber(noms) / .peopleScrubber(cachées, montrées) : retirer le nom d'une personne cachée d'un texte ·
  *   .names() / .dates() (les réglages) · .tresorDefaults() (le trésor suit, sauf ce qu'on y a changé) · .spouseNote(person, partners).
  * Côté serveur : full_name() (lib/bootstrap.php) lit le même « genealogie-noms ».
  */
@@ -214,7 +215,52 @@
         return formatName(person, o.caps ? {...s, caps: true} : s) || legacy;
     }
 
-    const API = {KEY_N, KEY_D, N_DEF, D_DEF, COUNTRIES, names, dates, cleanN, cleanD, writeSettings, nameParts, formatName, usualFirst, spouseNote,
+    /* ═════ 🔒 Le nom d'une personne cachée, écrit dans un texte : le trouver, le retirer (mêmes règles que lib/noms_caches.php) ═════ */
+    const LIGA = {œ: 'oe', æ: 'ae', ß: 'ss', ø: 'o', ł: 'l', đ: 'd', ð: 'd', þ: 'th', ı: 'i', ʼ: "'"}, plain = new Map();
+    /** un signe → sans accent ni capitale (un accent seul : rien) */
+    const plainChar = c => { let k = plain.get(c); if (k === undefined) { k = c.toLowerCase().normalize('NFD').replace(/\p{Mn}+/gu, ''); k = LIGA[k] || k; if (plain.size < 5000) plain.set(c, k); } return k; };
+    const plainText = s => { let t = ''; for (const c of String(s ?? '')) t += plainChar(c); return t; };
+    /** … et sans ponctuation, un espace entre les mots */
+    const plainName = s => plainText(s).replace(/[^\p{L}]+/gu, ' ').trim();
+    const NAME_SP = "[\\s_\\u00a0\\u00ad\\u2000-\\u2015\\u2018\\u2019\\u202f\\u2060'`´\\-";
+    /** les écritures d'un nom {first, last} : tous les prénoms, le premier (each : chacun d'eux), avant et après le nom de famille */
+    function nameWritings(p, each = true) {
+        const first = String(p?.first || '').trim().replace(/\s+/g, ' '), last = String(p?.last || '').trim().replace(/\s+/g, ' '), w = first.split(' '); if (!first || !last) return [];
+        return [...new Set([first, w[0], ...(each ? w.filter(x => x.length >= 3) : [])])].flatMap(f => [`${f} ${last}`, `${last} ${f}`]);
+    }
+    /** names : les noms à retirer ; keep : les noms montrés, laissés entiers quand ils en contiennent un (« Jean Martin DURAND », ancêtre, quand « Jean MARTIN » est vivant)
+     *  → {has(texte), scrub(texte, marque)} */
+    function nameScrubber(names, keep = []) {
+        const index = new Map(), memo = new Map(), kept = new Map(); let size = 0;
+        const add = (map, k, v) => { if (!map.has(k)) map.set(k, []); map.get(k).push(v); };
+        new Set(keep.map(plainName)).forEach(k => { const w = k.split(' '); if (w.length > 2) new Set(w).forEach(x => add(kept, x, ` ${k} `)); });
+        new Set((names || []).filter(n => typeof n === 'string').map(plainName)).forEach(n => { const w = n.split(' '); if (w.length < 2) return; const k = w.reduce((a, b) => (b.length > a.length ? b : a)); add(index, k, [n, w]); size++; });
+        const found = t => { const words = new Set(t.split(/[^\p{L}]+/u)), out = []; words.forEach(x => (index.get(x) || []).forEach(([n, w]) => { if (w.every(y => words.has(y))) out.push(n); })); return out.sort((a, b) => b.length - a.length); };
+        const join = (n, sp) => n.trim().split(' ').join(sp);
+        function re(list) {
+            const k = list.join('|'); if (memo.has(k)) return memo.get(k);
+            const whole = [...new Set(list.flatMap(n => (kept.get(n.split(' ')[0]) || []).filter(x => x.includes(` ${n} `) && x.trim() !== n)))].map(x => join(x, `${NAME_SP}]{1,12}`)); // jamais par-dessus une virgule : « Jean MARTIN, DURAND Paul » en nomme deux
+            const r = new RegExp(`(?<!\\p{L})(?:(${whole.join('|') || '[^\\s\\S]'})|${list.map(n => join(n, `(?:${NAME_SP},(/]|\\.(?=\\p{L})){1,12}`)).join('|')})(?!\\p{L})`, 'gu');
+            if (memo.size > 500) memo.clear(); memo.set(k, r); return r;
+        }
+        function scrub(s, mark) {
+            const t = String(s ?? ''), p = size ? plainText(t) : '', l = p ? found(p) : []; if (!l.length) return t;
+            const at = []; let i = 0; for (const c of t) { for (let k = plainChar(c).length; k > 0; k--) at.push(i); i += c.length; } // la place de chaque lettre sans accent dans le texte
+            let out = '', from = 0; for (const m of p.matchAll(re(l))) { if (m[1]) continue; out += t.slice(from, at[m.index]) + mark; from = at[m.index + m[0].length] ?? t.length; }
+            return out + t.slice(from);
+        }
+        return {scrub, has: s => { const t = String(s ?? ''); return scrub(t, '\u0000') !== t; }};
+    }
+    /** les fiches cachées et montrées ({first, last, name : le nom entier}) → ce qui retire les noms des premières, jamais celui que porte aussi une fiche montrée */
+    function peopleScrubber(hidden, shown = []) {
+        const all = (p, each) => { const n = String(p.name || ''), l = String(p.last || ''); // tous les prénoms, le deuxième champ compris
+            return [...nameWritings(p, each), ...(l && n.length > l.length && n.endsWith(l) ? nameWritings({first: n.slice(0, -l.length), last: l}, each) : [])]; };
+        const out = new Map(); hidden.forEach(p => [p.name, ...all(p, true)].forEach(n => n && out.set(plainName(n), n)));
+        const keep = shown.flatMap(p => all(p, false)); keep.forEach(n => out.delete(plainName(n)));
+        return nameScrubber([...out.values()], keep);
+    }
+
+    const API = {plainName, nameWritings, nameScrubber, peopleScrubber, KEY_N, KEY_D, N_DEF, D_DEF, COUNTRIES, names, dates, cleanN, cleanD, writeSettings, nameParts, formatName, usualFirst, spouseNote,
         formatDate, findDates, resolve, countryOfLang, fmtParts, ageText, ageYears, tresorDefaults, NAME_PARTICLE, namesDefault, datesDefault, nameOr, isMasked};
     if (typeof module !== 'undefined' && module.exports) module.exports = API;
     root.LCNDA_NOMS_DATES = API;

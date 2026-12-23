@@ -302,6 +302,13 @@ function save_atelier_item(PDO $pdo, array $data): array
         if (trim($title, ' «»') === '') { throw new RuntimeException('Donne un titre à cet élément.'); }
     }
     $tags = array_values(array_unique(array_filter(array_map(static fn($t) => mb_substr(trim(safe_text(is_scalar($t) ? (string) $t : '')), 0, 60), array_slice(is_array($data['tags'] ?? null) ? $data['tags'] : [], 0, 60)), static fn($t) => $t !== '')));
+    if ($type === 'reference') { // 📊 Mes lectures (lib/atelier_plus.php) : le jour où la référence est devenue « lue » est gardé
+        $prev = $old ? (json_decode((string) $old['data_json'], true) ?: []) : [];
+        $lu = in_array($clean['read'] ?? '', ['lu', 'exploite'], true);
+        $at = (string) ($prev['read_at'] ?? '');
+        if ($lu && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $at)) { $at = date('Y-m-d'); }
+        if ($lu) { $clean['read_at'] = $at; }
+    }
     $json = json_encode($clean, JSON_UNESCAPED_UNICODE);
     if ($old) {
         $pdo->prepare('UPDATE atelier_items SET title=?, data_json=?, tags_json=?, starred=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$title, $json, json_encode($tags, JSON_UNESCAPED_UNICODE), array_key_exists('starred', $data) ? (!empty($data['starred']) ? 1 : 0) : (int) $old['starred'], $id]);
@@ -483,6 +490,8 @@ function atelier_parse_any(string $text): array
     $t = ltrim($text);
     $empty = ['refs' => [], 'notes' => [], 'collections' => [], 'title' => '', 'format' => '', 'files' => 0];
     // XML : jamais de DOCTYPE ni d'ENTITY (bombes d'entités, fichiers lus en douce) — un export Zotero ou EndNote n'en a pas
+    require_once __DIR__ . '/xml_sur.php';
+    if (str_starts_with($t, '<') && !xml_encoding_plain($t)) { throw new RuntimeException(XML_ENCODING_REFUSED); }
     if (str_starts_with($t, '<') && preg_match('/<!DOCTYPE|<!ENTITY/i', $t)) { throw new RuntimeException('Fichier refusé : il contient des déclarations XML (DOCTYPE ou ENTITY) qu’un export de bibliographie n’utilise pas.'); }
     if (str_starts_with($t, '<') && str_contains($t, 'rdf:RDF')) { return ['format' => 'Zotero RDF'] + atelier_parse_zotero_rdf($text) + $empty; }
     if (str_starts_with($t, '<') && preg_match('/<records?\b/i', $t)) { return ['format' => 'EndNote XML', 'refs' => atelier_parse_endnote($text)] + $empty; }

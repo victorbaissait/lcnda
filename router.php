@@ -173,6 +173,10 @@ $path = rawurldecode((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'
 if ($path === '' || str_contains($path, "\0") || str_contains($path, '..') || str_contains($path, '\\')) {
     return router_deny(400);
 }
+// Une page de l'app s'appelle par son seul nom : « /api.php/autre-chose » n'existe pas (PHP l'ouvrirait quand même).
+if (preg_match('#\.php/#i', $path)) {
+    return router_deny(404);
+}
 
 // Noms d'hôte locaux seulement (protection contre le « DNS rebinding », voir lib/host_guard.php).
 require_once __DIR__ . '/lib/host_guard.php';
@@ -255,7 +259,7 @@ if (str_starts_with($path, '/assets/data/')) {
 
 $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
 if ($ext === '') {
-    return false; // « / » → index.php
+    return $path === '/' || $first === 'assets' ? false : router_deny(404); // « / » → index.php ; les licences livrées avec l'app n'ont pas d'extension
 }
 if ($ext === 'php') {
     return count($segments) === 1 ? false : router_deny(404); // seuls les scripts à la racine sont des pages

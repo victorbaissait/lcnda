@@ -31,7 +31,7 @@ function dpl_privacy(PDO $pdo, bool $share): array
 {
     static $hidden = null;
     $hidden ??= df_hidden_people($pdo);
-    $kiosk = function_exists('kiosk_state') && !empty(kiosk_state()['on']);
+    $kiosk = (function_exists('kiosk_state') && !empty(kiosk_state()['on'])) || (function_exists('lan_device') && lan_device() !== null); // 🔒 consultation ou invité du réseau
     return [$hidden, $share || $kiosk];
 }
 
@@ -127,9 +127,8 @@ function dpl_ancplaces(PDO $pdo, int $root, int $gens, bool $share): array
     }
     $rows = []; $missing = 0;
     foreach ($map as $sosa => $pid) {
-        if (($priv[0][$pid] ?? '') === 'private') { continue; }
+        [$name, $id, $masked] = dpl_who((int) $pid, $lives, $priv); if ($masked) { continue; } // 🔒 ni le lieu, ni l'année de naissance de quelqu'un qu'on ne nomme pas
         $p = $pl[$lives[$pid]['bp'] ?? 0] ?? null; if (!$p) { $missing++; continue; }
-        [$name, $id] = dpl_who((int) $pid, $lives, $priv);
         $rows[] = ['sosa' => (int) $sosa, 'gen' => (int) floor(log((float) $sosa, 2)) + 1, 'name' => $name, 'pid' => $id, 'place' => $p[0], 'lat' => $p[1], 'lon' => $p[2], 'year' => $lives[$pid]['b'][0] ?? null];
         if (count($rows) >= 20000) { break; }
     }

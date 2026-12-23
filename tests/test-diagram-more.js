@@ -151,7 +151,10 @@ const SHOTS = process.env.DMO_SHOTS || '';
             const ids = ac.nodes.slice(0, 6).map(n => n.id).join(',');
             const k = await api({ what: 'kinship', ids }); assert.ok(k.cells.some(c => c.label === 'père'));
             const co = await api({ what: 'cousins', gens: 3 }); assert.ok(co.links.some(l => l.kind === 'cousins germains'));
-            const su = await api({ what: 'surnames', gens: 7 }); assert.ok(su.rows.some(x => /Martins/.test(x.variants)), 'variantes regroupées'); assert.ok(su.rows.filter(x => x.parent).length > 5);
+            const su = await api({ what: 'surnames', gens: 7 }); assert.ok(su.rows.some(x => /Martins/.test(x.variants)), 'variantes regroupées'); assert.ok(su.rows.filter(x => x.parent).length >= 5);
+            // 🔒 la racine est vivante : son nom, porté par elle seule, n'est ni montré ni cité comme lien ; le propriétaire le voit s'il le demande
+            assert.ok(!/onerror/.test(JSON.stringify(su)), 'le nom porté seulement par un vivant reste caché');
+            const sv = await api({ what: 'surnames', gens: 7, vivants: 1 }); assert.ok(sv.rows.filter(x => x.parent).length > 5, 'avec les vivants : tous les liens'); assert.ok(/onerror/.test(JSON.stringify(sv)));
             const ch = await api({ what: 'chord', top: 3 }); assert.ok(ch.rows.length >= 2 && ch.rows.every(x => x.value > 0));
             const bad = await p.evaluate(() => window.LCNDA_APP.api('diagram_more', { what: 'rien' }).then(() => 'ok', e => e.message)); assert.match(bad, /inconnu/);
             const arr = await p.evaluate(() => fetch('api.php?action=diagram_more&what=crises&place[]=1&step[]=5').then(r => r.status)); assert.equal(arr, 200);

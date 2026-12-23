@@ -198,7 +198,7 @@
     };
 
     /* la colonne des Jeux : deux boutons sous « ＋ Nouvelle partie » (crochet dans app-jeu.js) */
-    ext.jeuxSide = () => { wrapRecords(); return `<button class="side-button i36-side" type="button" data-i36-quel-open><strong>🎲 ${esc(i18n('Quel jeu ce soir ?'))}</strong><small>${esc(i18n('3 jeux pour vous'))}</small></button>${kiosk() ? '' : `<button class="side-button i36-side" type="button" data-i36-pal-open><strong>🏆 ${esc(i18n('Palmarès'))}</strong><small>${esc(curName() ? i18n('Joue : {nm}', {nm: curName()}) : i18n('Qui joue ?'))}</small></button>`}`; };
+    ext.jeuxSide = () => { wrapRecords(); return `<button class="side-button i36-side" type="button" data-i36-quel-open><strong>🎲 ${esc(i18n('Quel jeu ce soir ?'))}</strong><small>${esc(i18n('3 jeux pour vous'))}</small></button>${kiosk() ? '' : `<button class="side-button i36-side" type="button" data-i36-pal-open><strong>🏆 ${esc(i18n('Palmarès', {ctx: 'scores'}))}</strong><small>${esc(curName() ? i18n('Joue : {nm}', {nm: curName()}) : i18n('Qui joue ?'))}</small></button>`}`; };
     document.addEventListener('click', e => {
         if (e.target.closest?.('[data-i36-quel-open]')) { e.preventDefault(); I36.openQuelJeu(); }
         else if (e.target.closest?.('[data-i36-pal-open]')) { e.preventDefault(); I36.openPalmares(); }

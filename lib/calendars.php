@@ -212,6 +212,7 @@ function my_agenda(PDO $pdo): array
         $add(['src' => 'investigation', 'id' => (int) $r['id'], 'title' => (string) $r['title'], 'start' => cal_iso($r['reminder_due_at']), 'end' => '', 'sub' => (string) $r['inv'], 'done' => (bool) $r['reminder_done'], 'ref' => (int) $r['investigation_id']]); } });
     $safe(function () use ($pdo, $add) { require_once __DIR__ . '/liens_outils2.php'; foreach (lio2_agenda_items($pdo) as $e) { $e['start'] = cal_iso($e['start']); $add($e); } }); // 🏛 les demandes d'archives avec une date « pour le » (lib/liens_outils2.php)
     $safe(function () use ($pdo, $add) { require_once __DIR__ . '/suivi_soins.php'; foreach (ss_agenda_items($pdo) as $e) { $add($e); } }); // 🎂 les anniversaires des animaux en vie (lib/suivi_soins.php)
+    $safe(function () use ($pdo, $add) { require_once __DIR__ . '/carnets_vie.php'; foreach (cv_agenda_items($pdo) as $e) { $add($e); } }); // 📒 les rappels des Carnets de la vie (confidentiels : titre neutre, rien en consultation ; lib/carnets_vie.php)
     usort($out, static fn($a, $b) => [$a['start'], $a['title']] <=> [$b['start'], $b['title']]);
     $projects = [];
     $safe(function () use ($pdo, &$projects) { $projects = $pdo->query('SELECT id, title FROM atelier_projects ORDER BY title COLLATE NOCASE')->fetchAll(); });
@@ -276,6 +277,9 @@ function event_date_point(string $text, string $calendar = 'gregorian'): ?array
 function edp_single(string $s, string $cal): ?array
 {
     $approx = (bool) preg_match('/[?~]/', $s);
+    if (preg_match('/\bav(?:ant|\.)? ?j[. -]*c|\d *(?:b\.? ?c\.?(?: ?e\.?)?|a\. ?c\.?|v\.? ?chr\.?|p\. ?n\. ?e\.?)(?![a-z])/', $s)) { return null; } // avant J.-C. (B.C., a. C., v. Chr., p.n.e.) : jamais l'an 52 après
+    // il manque un chiffre : « 187? », « 186x », « mai 186. » → les années 1870, 1860 (comme « années 1860 »), jamais l'an 187
+    $dec = preg_replace('/(?<!\d)(1\d\d|20\d) ?(?:[x?_*]|\.(?!\d)|-(?! ?\d))(?!\d)/', '${1}0', $s); if ($dec !== null && $dec !== $s) { $s = $dec; $approx = true; }
     $s = trim(preg_replace('/\s+/', ' ', preg_replace('/[?~]/', ' ', $s) ?? $s) ?? $s);
     $qual = "/^(?:le|vers|env\.?|environ|abt\.?|about|est\.?|estimee?|cal\.?|calc\.?|calculee?|circa|ca\.?|c\.|autour de|probablement|avant|av\.|bef\.?|before|apres|ap\.|aft\.?|after|depuis|from|to|jusqu'\s*(?:a|au|en)|int\.?)(?=[\s\d]|$)\s*/";
     for ($i = 0; $i < 3 && preg_match($qual, $s, $m); $i++) { if (trim($m[0]) !== 'le') { $approx = true; } $s = trim(substr($s, strlen($m[0]))); }

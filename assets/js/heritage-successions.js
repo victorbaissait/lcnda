@@ -141,7 +141,7 @@
             <span class="sc-step-year">${esc(s.year || '?')}</span>
             <div class="sc-step-card">
                 <div class="sc-step-head">${s.source === 'act' ? `<button type="button" class="link-button" data-sc-open="${Number(s.act_id)}">${esc(kindOf(s.act_kind)[0])} ${esc(s.act_title || kindOf(s.act_kind)[1])}</button>` : `<span>🏺 ${esc(s.act_title || 'Transmission')}</span>`}${s.date_text ? ` <small class="muted">${esc(s.date_text)}</small>` : ''}</div>
-                ${s.from?.length ? `<div class="sc-step-row"><span class="sc-lbl">De</span>${chips(s.from)}</div>` : ''}
+                ${s.from?.length ? `<div class="sc-step-row"><span class="sc-lbl">${i18n('De')}</span>${chips(s.from)}</div>` : ''}
                 <div class="sc-step-row"><span class="sc-lbl">À</span>${s.to?.length ? chips(s.to) : '<small class="muted">pas noté</small>'}</div>
                 ${s.share || s.value || s.notary || s.note ? `<small class="muted">${esc([s.share, s.value, s.notary ? 'notaire : ' + s.notary : '', s.note].filter(Boolean).join(' · '))}</small>` : ''}
             </div></li>`).join('')}</ol>`;
@@ -184,7 +184,7 @@
                     <button type="button" class="button small secondary" data-sc-addgood>＋ Ajouter un bien</button>
                     <h4 class="sc-h">🖼 L’acte (images)</h4>
                     <div data-sc-f="media">${P().mediaField ? P().mediaField({name: '', multiple: true, types: ['image', 'document'], value: d.media_ids || [], title: 'Images de l’acte', okLabel: 'Relier ces images'}) : ''}</div>
-                    <div class="form-grid"><label class="span-2">Notes<textarea name="notes" rows="3" maxlength="20000" placeholder="Clauses, conditions, rentes, ce que dit l’acte…">${esc(d.notes || '')}</textarea></label></div>
+                    <div class="form-grid"><label class="span-2">${i18n('Notes')}<textarea name="notes" rows="3" maxlength="20000" placeholder="Clauses, conditions, rentes, ce que dit l’acte…">${esc(d.notes || '')}</textarea></label></div>
                     <p class="ui-hint">${esc(NOT_LEGAL)}</p>
                 </div>`,
                 onOpen: dg => {
@@ -206,7 +206,7 @@
                                 <label>Valeur<input data-g="value_amount" type="number" min="0" step="any" value="${esc(g.value_amount ?? '')}" placeholder="1200"></label>
                                 <label>Monnaie<select data-g="value_unit">${opt(UNITS, g.value_unit || '')}</select></label>
                                 <label>Valeur écrite <small class="muted">(comme dans l’acte)</small><input data-g="value_text" maxlength="200" value="${esc(g.value_text || '')}" placeholder="1 200 livres 5 sols"></label>
-                                <label>Part<input data-g="share_text" maxlength="200" value="${esc(g.share_text || '')}" placeholder="un tiers, en usufruit, la moitié…"></label>
+                                <label>${i18n('Part')}<input data-g="share_text" maxlength="200" value="${esc(g.share_text || '')}" placeholder="un tiers, en usufruit, la moitié…"></label>
                             </div>
                             <small class="ui-hint" data-g="worth">${esc(worthText(g.value_amount, g.value_unit, year(), g.value_text))}</small>
                             <div class="sc-good-to"><span class="sc-lbl">À qui</span>${ben.length ? ben.map(b => `<label class="checkbox-line sc-to"><input type="checkbox" data-g="to" value="${esc(b.key)}"${(g.to || []).includes(b.key) ? ' checked' : ''}>${esc(b.title)}</label>`).join('') + `<small class="muted">${(g.to || []).some(k => ben.some(b => b.key === k)) ? '' : 'rien de coché : à tous les héritiers'}</small>` : '<small class="muted">Ajoute d’abord les héritiers (★) plus haut.</small>'}</div>
@@ -378,7 +378,7 @@
                     ${!a.date_text && !a.notary && !a.place ? A().empty('Ni date, ni notaire, ni lieu notés', {icon: '📜'}) : ''}`)}
                 ${cardSec(`👥 Les personnes <small>(${(a.people || []).length})</small>`, (a.people || []).length ? view : A().empty('Aucune personne reliée', {icon: '👥', action: ro() ? null : {label: '✎ Modifier', attrs: 'data-empty-click="[data-sc-editme]"'}}))}
             </div>
-            ${cardSec(`📦 Les biens et à qui ils vont <small>(${goods.length})</small>`, goods.length ? `<div class="data-table-wrap"><table class="data-table sc-goods-table"><thead><tr><th>Bien</th><th>Valeur</th><th>Part</th><th>À qui</th></tr></thead><tbody>${gRows}</tbody></table></div>`
+            ${cardSec(`📦 Les biens et à qui ils vont <small>(${goods.length})</small>`, goods.length ? `<div class="data-table-wrap"><table class="data-table sc-goods-table"><thead><tr><th>Bien</th><th>Valeur</th><th>${i18n('Part')}</th><th>À qui</th></tr></thead><tbody>${gRows}</tbody></table></div>`
                 : A().empty('Aucun bien noté', {icon: '📦', action: ro() ? null : {label: '＋ Ajouter un bien', attrs: 'data-empty-click="[data-sc-editme]"'}}))}
             ${goods.length ? cardSec('🔀 Schéma de partage', svg ? `<div class="sc-share">${svg}</div><p class="ui-hint">De qui, quels biens, à qui${shareSpec(a).o.values ? ' (en valeur)' : ' (un bien = une part ; partagé à parts égales quand plusieurs personnes le reçoivent)'}.</p>` : A().empty('Le dessin n’est pas encore chargé', {icon: '🔀'}),
                 ro() ? '' : '<button type="button" class="button small secondary" data-sc-todiagram>📊 Modifier dans Mes diagrammes</button>') : ''}

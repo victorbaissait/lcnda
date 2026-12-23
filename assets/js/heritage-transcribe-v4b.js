@@ -194,7 +194,7 @@
         inp.addEventListener('change', async () => {
             const f = inp.files?.[0]; if (!f) return;
             if (f.size > XML_MAX) return toast(i18n('Fichier trop gros (8 Mo au plus).'), 'error');
-            let text = ''; try { text = await f.text(); } catch (_) { return toast(i18n('Fichier illisible.'), 'error'); }
+            let text = ''; try { text = (window.LCNDA_SHEET?.decodeBytes ? window.LCNDA_SHEET.decodeBytes(await f.arrayBuffer()).text : await f.text()).replace(/^(\s*<\?xml[^>]*?\bencoding\s*=\s*["'])[^"']*/i, '$1UTF-8'); } catch (_) { return toast(i18n('Fichier illisible.'), 'error'); } // le texte part en UTF-8 : l'en-tête le dit aussi
             let local; try { local = parseXml(text, root.DOMParser); } catch (e) { return toast(i18n(e.message), 'error'); }
             let srv; try { srv = await post({op: 'xml_parse', xml: text}); } catch (e) { return toast(e.message, 'error'); }
             if (!srv?.pages?.length || !srv.lines) return toast(i18n('Aucune ligne de texte dans ce fichier.'), 'error');

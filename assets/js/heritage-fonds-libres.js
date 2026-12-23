@@ -19,6 +19,18 @@
     const T = (s, v) => (root.LCNDA_I18N ? root.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const link = (url, label) => `${window.LCNDA_UI.extLink(url, label)}`;
+    /* 🌐 un crédit ou une note de source dans la langue de l'app : seuls les mots qui décrivent changent (« courbes de niveau », « fiche du service »,
+     * « pas pour la navigation »…) ; le nom du producteur, le © et le nom officiel de la licence restent exacts. Morceau par morceau (entre « · ») ;
+     * les crédits fabriqués (une carte, une année) ont une forme. Traductions : assets/i18n/src/lieu-podcasts-fonds.tsv */
+    const CREDIT_FORMS = [[/^carte (.+) \(EduGéo\)$/, 'carte {n} (EduGéo)'], [/^photographie aérienne (.+) \(EduGéo\)$/, 'photographie aérienne {n} (EduGéo)'], [/^photos aériennes (.+)$/, 'photos aériennes {n}'],
+        [/^BD CARTO® État-major \(niveau (\d)\)$/, 'BD CARTO® État-major (niveau {n})'], [/^Imagerie (NASA .+) — services GIBS de la NASA \(ESDIS\)$/, 'Imagerie {n} — services GIBS de la NASA (ESDIS)']];
+    const creditPart = s => {
+        const all = T(s); if (all !== s) return all;
+        const ign = s.match(/^(© IGN — Géoplateforme, )(.+)$/); if (ign) return ign[1] + creditPart(ign[2]);
+        for (const [re, k] of CREDIT_FORMS) { const m = s.match(re); if (m) return T(k, {n: m[1]}); }
+        return s;
+    };
+    const credit = v => { const s = String((typeof v === 'function' ? v() : v) ?? ''), all = T(s); return all !== s ? all : s.split(' · ').map(creditPart).join(' · '); };
     const READ = '2026-11-25';
     const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; // tuile vide (couche à superposer hors de sa zone)
 
@@ -830,6 +842,7 @@
         {label: 'Geoportail Luxembourg — cartes et photos anciennes', url: 'https://map.geoportail.lu/', why: 'le service « opendata » est en CC0, mais aucune licence n’est indiquée pour les cartes anciennes (fiches du géocatalogue sans licence) : lien seulement'},
         {label: 'USGS topoView — cartes topographiques anciennes des États-Unis (1884-2006)', url: 'https://ngmdb.usgs.gov/topoview/', why: 'domaine public, mais pas de service de tuiles officiel de l’USGS (celui qui existe est hébergé par Esri) : lien seulement'},
         {label: 'Sentinel-2 cloudless (EOX)', url: 'https://s2maps.eu/', why: 'l’image 2016 est en CC BY 4.0, mais le service de tuiles d’EOX n’est gratuit que pour un usage non commercial et le nom de la couche 2016 n’a pas pu être vérifié : pas ajouté'},
+        {label: 'Mémoire des hommes — cartes anciennes du Service historique de la Défense', url: 'https://www.memoiredeshommes.defense.gouv.fr/territoires-expeditions/cartographie-francaise/atlas-geographique/cartes-locales-regionales-et-generales', why: 'réutilisation par un contrat de licence à signer (gratuit sans données personnelles, ou payant), pas une licence ouverte : lien seulement'},
         {label: 'David Rumsey Map Collection — cartes anciennes du monde', url: 'https://www.davidrumsey.com/', why: 'licence non commerciale (CC BY-NC-SA) : pas assez libre pour un fond, lien seulement'},
         {label: 'LINZ Basemaps — Nouvelle-Zélande', url: 'https://basemaps.linz.govt.nz/', why: 'données en CC BY 4.0, mais les tuiles demandent une clé : pas ajouté'},
         {label: 'Lantmäteriet — cartes de la Suède', url: 'https://www.lantmateriet.se/en/geodata/geodata-products/product-list/topographic-web-map-view-service/', why: 'données ouvertes, mais il faut un compte et une clé pour les tuiles : pas ajouté'},
@@ -947,8 +960,8 @@
     /** l'attribution d'une source : [texte, lien, avertissement?] */
     function attributionOf(id) {
         const f = FONDS.find(x => x.key === id);
-        if (f) return [typeof f.attr === 'function' ? f.attr() : f.attr, f.attrUrl || f.source, false];
-        return OTHER_ATTR[id] || null;
+        if (f) return [credit(f.attr), f.attrUrl || f.source, false];
+        const o = OTHER_ATTR[id]; return o ? [credit(o[0]), ...o.slice(1)] : null;
     }
     /** les sources d'une liste d'adresses de tuiles (dans l'ordre, sans doublon) */
     function sourcesOf(urls) {
@@ -991,9 +1004,9 @@
     const catLabel = id => (CATS.find(c => c.id === id) || {ign_es: {label: 'Espagne (IGN España)'}, nasa: {label: 'NASA (satellite)'}, usgs: {label: 'États-Unis (USGS)'}}[id] || {label: id}).label;
     function panelHtml() {
         const row = f => `<tr data-lfc-row="${esc(f.key)}"><td><b>${esc(T(f.label))}</b><br><small class="muted">${esc(T(f.where))} · ${esc(T('menu « {c} »', {c: T(catLabel(f.cat))}))}${f.overlay ? ' · ' + esc(T('à choisir en mode Superposition, transparence réglable')) : ''}${f.read ? '<br>' + esc(f.tested ? T('Licence lue et tuiles essayées le {d}', {d: f.read}) : T('Licence lue le {d} ; tuiles pas encore essayées (service pas joignable pendant l’ajout)', {d: f.read})) : ''}</small></td>
-            <td><small>${esc(typeof f.attr === 'function' ? f.attr() : f.attr)}</small></td><td>${link(f.licenceUrl, T(f.licence))}</td><td>${link(f.source, '↗ ' + T('source'))}<br><small class="muted">${esc(f.sourceLabel || '')}</small></td>
+            <td><small>${esc(credit(f.attr))}</small></td><td>${link(f.licenceUrl, T(f.licence))}</td><td>${link(f.source, '↗ ' + T('source'))}<br><small class="muted">${esc(credit(f.sourceLabel))}</small></td>
             <td><button type="button" class="button small secondary" data-lfc-preview="${esc(f.key)}">👁 ${esc(T('Aperçu'))}</button><span class="lfc-prev" data-lfc-prev="${esc(f.key)}"></span></td></tr>`;
-        const ex = e => `<tr><td><b>${esc(T(e.label))}</b><br><small class="muted">${esc(T(e.where))} · ${esc(T('déjà dans l’app'))}</small></td><td><small>${esc(e.attr)}</small></td><td>${link(e.licenceUrl, T(e.licence))}</td><td>${link(e.source, '↗ ' + T('source'))}<br><small class="muted">${esc(e.sourceLabel)}</small></td><td></td></tr>`;
+        const ex = e => `<tr><td><b>${esc(T(e.label))}</b><br><small class="muted">${esc(T(e.where))} · ${esc(T('déjà dans l’app'))}</small></td><td><small>${esc(credit(e.attr))}</small></td><td>${link(e.licenceUrl, T(e.licence))}</td><td>${link(e.source, '↗ ' + T('source'))}<br><small class="muted">${esc(credit(e.sourceLabel))}</small></td><td></td></tr>`;
         const on = esriShown();
         return `<section class="maintenance-panel lfc-panel" data-lfc-panel><h3>🗺 ${esc(T('Fonds de carte libres'))}</h3>
             <p class="muted">${esc(T('Ces fonds sont dans tous les menus « Fond » (Carte, Superposition, cartes des diagrammes, carte vectorielle, fiche d’un lieu…). L’attribution de chaque fond est écrite sur la carte. Les couches « à superposer » se choisissent en mode Superposition de la Carte, avec la transparence réglable.'))}</p>
@@ -1023,7 +1036,7 @@
             if (pv) {
                 const f = FONDS.find(x => x.key === pv.dataset.lfcPreview), box = document.querySelector(`[data-lfc-prev="${CSS.escape(pv.dataset.lfcPreview)}"]`); if (!f || !box) return;
                 const {z, x, y} = sampleTile(f.preview), url = (A().mapTileUrl || ((b, zz, xx, yy) => f.url(zz, xx, yy)))(f.key, z, x, y);
-                box.innerHTML = `<img class="lfc-thumb" alt="${esc(T('Aperçu : {n}', {n: T(f.label)}))}" referrerpolicy="no-referrer" src="${esc(url)}"><small class="muted">${esc(typeof f.attr === 'function' ? f.attr() : f.attr)}</small>`;
+                box.innerHTML = `<img class="lfc-thumb" alt="${esc(T('Aperçu : {n}', {n: T(f.label)}))}" referrerpolicy="no-referrer" src="${esc(url)}"><small class="muted">${esc(credit(f.attr))}</small>`;
                 return;
             }
             // « Fonds de cartes » enregistré avec un fond Esri coché : on montre Esri (sinon il resterait caché)

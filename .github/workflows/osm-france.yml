@@ -12,7 +12,7 @@
 #      e → te-libertes (Wikidata + OpenStreetMap)                         (scripts/telech-e/build_libertes.py --osm)
 #      f → tf-osm-cocher, -forges, -salines                               (scripts/telech-f/build_osm.py)
 #      g → tg-osm-forts, -poudres, -semaphores, -lazarets, -wallace       (scripts/telech-g/build_osm.py)
-#      h → th-osm-kiosques, -halles, -eclusieres, -traces                 (scripts/telech-h/build_osm.py)
+#      h → th-osm-kiosques, -halles, -eclusieres, -traces, -gares         (scripts/telech-h/build_osm.py)
 #  - Pourquoi : les questions « toute la France » au service public Overpass tombaient pendant des heures (délais, 502/504), et
 #    elles chargent un service partagé. Les anciens chemins Overpass restent dans telech-b/e/f/g/h.yml, en secours seulement.
 # Puis le sommaire assets/data/manifest.json, et l'enregistrement dans la branche lancée (docs/telechargements-lot-*.md).

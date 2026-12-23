@@ -37,6 +37,7 @@
         ['escriptorium', '✍️', 'eScriptorium', 'Lire l’écriture sur un serveur. Part : les images des actes choisis.', 'Sur le serveur : ton nom → Profil → « API key ».', 'https://gitlab.com/scripta/escriptorium'],
         ['libretranslate', '🌐', 'LibreTranslate', 'Traduire une lettre. Part : le texte à traduire.', 'Serveur public : une clé sur portal.libretranslate.com ; ton serveur : sans clé.', 'https://portal.libretranslate.com'],
         ['zotero', '📚', 'Zotero', 'Relire ma bibliothèque Zotero. Rien ne part.', 'zotero.org → Settings → Feeds/API → « Create new private key » (lecture seule).', 'https://www.zotero.org/settings/keys'],
+        ['zotero_write', '📤', 'Zotero (écriture)', 'Atelier de recherche : renvoyer les nouvelles références vers ta bibliothèque Zotero. Part : les références choisies, seulement sur ton clic.', 'zotero.org → Settings → Feeds/API → « Create new private key » : coche « Allow library access » ET « Allow write access ».', 'https://www.zotero.org/settings/keys'],
         ['webdav', '☁️', 'WebDAV', 'La copie de secours chez ton stockage (Nextcloud…), chiffrée avant de partir.', 'Nextcloud : Paramètres → Sécurité → « Créer un mot de passe d’application ».', 'https://docs.nextcloud.com/server/latest/user_manual/fr/session_management.html'],
         ['s3', '🪣', 'S3', 'La copie de secours chez un stockage compatible S3, chiffrée avant de partir.', 'Chez ton hébergeur : une clé limitée à un seul compartiment (la clé secrète).', ''],
         ['ntfy', '📱', 'ntfy', 'Un message sur ton téléphone. Part : le texte, sans nom au départ.', 'Facultatif sur le serveur public ; ton serveur : Compte → « Jetons d’accès ».', 'https://docs.ntfy.sh/'],
@@ -57,6 +58,9 @@
         ['smithsonian', '🏺', 'Smithsonian', 'Objets et photos libres (CC0) pour illustrer une époque. Part : les mots cherchés.', 'Une clé gratuite api.data.gov, reçue par courriel.', 'https://api.data.gov/signup/'],
         ['openverse', '🖼', 'Openverse', 'Images libres de partout. Marche sans clé ; avec, plus de recherches. Part : les mots cherchés.', 'Inscris une application, puis écris client_id:client_secret.', 'https://api.openverse.org/v1/#tag/auth'],
         ['bhl', '🌿', 'Biodiversity Heritage Library', 'Livres anciens de botanique et d’agriculture. Part : les mots cherchés.', 'Crée un compte, puis la page « getapikey ».', 'https://www.biodiversitylibrary.org/getapikey'],
+        // 📤 Mon site web → 📤 Publier : WebDAV et SFTP (heritage-site-web.js, lib/website_publish.php)
+        ['site-webdav', '🗄️', 'Site web : WebDAV', 'Mon site web → 📤 Publier vers ton stockage WebDAV ou le NAS de la maison. Part : les fichiers du site.', 'Un mot de passe d’application de ton stockage (Nextcloud : Paramètres → Sécurité).', ''],
+        ['site-sftp', '🗝️', 'Site web : clé SFTP', 'Mon site web → 📤 Publier chez ton hébergeur par SFTP avec une clé. Part : les fichiers du site.', 'Ta clé privée (« -----BEGIN OPENSSH PRIVATE KEY----- … »), sans phrase de passe ; sa clé publique doit être chez l’hébergeur.', ''],
         ['copie-chiffree', '🔐', 'Clé de secours de la copie en ligne', 'Fabriquée par l’app pour chiffrer la copie de secours : note-la sur papier.', 'Rien à faire : l’app la crée à la première copie.', ''],
     ];
     const SV = id => SERVICES.find(s => s[0] === id);
@@ -151,7 +155,7 @@
         const it = state.items.find(x => x.id === 's_' + id);
         ext.openDialog({eyebrow: tr('🔑 MES CLÉS'), title: `${s[1]} ${s[2]}`, submitLabel: tr('Enregistrer'),
             body: `<p>${esc(tr(s[3]))}</p><p class="muted">${esc(tr(s[4]))}${s[5] ? ' ' + link(s[5], tr('↗ page du site')) : ''}</p>
-                ${keyField('key', tr('La clé (cachée)'), !!it)}${id === 'adsblol' ? `<label>${esc(tr('Nom de l’en-tête où va la clé'))}<input name="header_name" maxlength="40" value="${esc(it?.header_name || '')}" placeholder="api-auth"></label>` : ''}`,
+                ${id === 'site-sftp' ? `<label>${esc(tr('La clé privée (jamais affichée ensuite)'))}<textarea name="key" rows="6" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="8000" class="mck-secret" placeholder="${esc(it ? tr('Laisser vide : garder la clé enregistrée') : '-----BEGIN OPENSSH PRIVATE KEY-----')}"></textarea></label>` : keyField('key', tr('La clé (cachée)'), !!it)}${id === 'adsblol' ? `<label>${esc(tr('Nom de l’en-tête où va la clé'))}<input name="header_name" maxlength="40" value="${esc(it?.header_name || '')}" placeholder="api-auth"></label>` : ''}`,
             onSubmit: async form => {
                 try { await post({op: 'save', service: id, key: form.elements.key.value, header_name: form.elements.header_name?.value || ''}); }
                 catch (e) { UI().fail ? UI().fail(form.elements.key, e.message) : toast(e.message, 'error'); return false; }

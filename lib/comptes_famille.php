@@ -44,10 +44,12 @@ const FC_LIVING = ['caches', 'prenom', 'visibles'];
 /** Les seules actions de la page de la famille (famille.php), avec leur méthode. Liste blanche : tout le reste est refusé. */
 const FC_GUEST_ACTIONS = ['state' => 'GET', 'join' => 'POST', 'login' => 'POST', 'logout' => 'POST', 'search' => 'GET', 'person' => 'GET', 'media' => 'GET',
     'similar' => 'GET', 'mine' => 'GET', 'propose' => 'POST', 'withdraw' => 'POST', 'edit' => 'POST', 'edit_undo' => 'POST',
-    'listes' => 'GET', // 📊 les listes de données partagées depuis l'ordinateur (lib/donnees_plus.php : jamais les vivants)
+    'listes' => 'GET', 'fil' => 'GET', 'page' => 'GET', 'nouveautes' => 'GET', 'tableau' => 'GET', 'commenter' => 'POST', 'reagir' => 'POST', 'annoncer' => 'POST', 'message_retirer' => 'POST', 'visite' => 'POST', // 💬 commentaires, réactions, « Quoi de neuf ? », tableau (lib/famille_commente.php) ; 📊 les listes de données partagées depuis l'ordinateur (lib/donnees_plus.php : jamais les vivants)
     'partages' => 'GET', 'partages_vu' => 'POST', 'partage_retirer' => 'POST']; // 📥 « Ce qu'on m'a partagé » : 🧺 paniers reçus + 📊 listes (lib/partages_famille.php)
 const FC_SETTINGS_KEY = 'lcnda-comptes-famille'; // hors « genealogie-… » : save_settings (et donc un invité) ne peut pas l'écrire
-const FC_SPEC = ['sans_compte' => ['app', 'famille'], 'visites' => ['oui', 'non']];
+const FC_SPEC = ['sans_compte' => ['app', 'famille'], 'visites' => ['oui', 'non'],
+    // 💬 la famille commente (lib/famille_commente.php) ; « textes » : les récits, souvenirs et transcriptions aux comptes qui voient les notes, à tous, ou à personne
+    'commentaires' => ['oui', 'non'], 'reactions' => ['oui', 'non'], 'annonces' => ['oui', 'non'], 'textes' => ['notes', 'tous', 'non']];
 const FC_IDLE_MIN = 60;
 const FC_TRIES = 5;
 const FC_PAUSE = 15 * 60;
@@ -76,6 +78,7 @@ function fc_schema(PDO $pdo): void
 {
     static $done = [];
     if (isset($done[spl_object_id($pdo)])) { return; }
+    if (db_read_request_shadow($pdo, ['fc_accounts'], __FUNCTION__)) { return; } // 🔒 une lecture (GET) ne crée rien : tables temporaires vides
     $pdo->exec("CREATE TABLE IF NOT EXISTS fc_accounts (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL DEFAULT '', relation TEXT NOT NULL DEFAULT '',
         login TEXT NOT NULL DEFAULT '', pw_hash TEXT NOT NULL DEFAULT '', role TEXT NOT NULL DEFAULT 'proposer', scope_kind TEXT NOT NULL DEFAULT 'tout',
         scope_person INTEGER NOT NULL DEFAULT 0, living TEXT NOT NULL DEFAULT 'caches', can_attach INTEGER NOT NULL DEFAULT 1, can_notes INTEGER NOT NULL DEFAULT 0,
@@ -231,7 +234,7 @@ function fc_account_norm(PDO $pdo, array $d, ?array $before = null): array
 function fc_account(PDO $pdo, int $id, bool $withRemoved = false): ?array
 {
     $s = $pdo->prepare('SELECT * FROM fc_accounts WHERE id=?' . ($withRemoved ? '' : ' AND removed_ts=0')); $s->execute([$id]);
-    $r = $s->fetch(PDO::FETCH_ASSOC);
+    $r = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
     return $r ?: null;
 }
 
@@ -275,7 +278,7 @@ function fc_tries_fail(PDO $pdo, array $keys): void
     $now = fc_now();
     foreach ($keys as $k) {
         $limit = $k === 'all' ? FC_ALL_TRIES : FC_TRIES;
-        $s = $pdo->prepare('SELECT fails, first_ts FROM fc_tries WHERE k=?'); $s->execute([$k]); $r = $s->fetch(PDO::FETCH_ASSOC) ?: ['fails' => 0, 'first_ts' => $now];
+        $s = $pdo->prepare('SELECT fails, first_ts FROM fc_tries WHERE k=?'); $s->execute([$k]); $r = $s->fetch(PDO::FETCH_ASSOC) ?: ['fails' => 0, 'first_ts' => $now]; $s->closeCursor(); // fermé avant d'écrire
         $fails = (int) $r['fails']; $first = (int) $r['first_ts'];
         if ($now - $first > FC_PAUSE) { $fails = 0; $first = $now; } // une fenêtre de 15 min
         $fails++;
@@ -284,6 +287,12 @@ function fc_tries_fail(PDO $pdo, array $keys): void
         $pdo->prepare('INSERT INTO fc_tries(k, fails, first_ts, until_ts) VALUES(?,?,?,?) ON CONFLICT(k) DO UPDATE SET fails=excluded.fails, first_ts=excluded.first_ts, until_ts=CASE WHEN excluded.until_ts>0 THEN excluded.until_ts ELSE fc_tries.until_ts END')
             ->execute([$k, $fails, $first, $until]);
     }
+}
+/** Un seul essai vérifié à la fois, comme pour le mot de passe de la généalogie (glock_try) : chaque essai raté est compté avant que le suivant commence. */
+function fc_tries_alone(): void
+{
+    static $lock = null; // gardé jusqu'à la fin de la demande
+    if ($lock === null) { $lock = @fopen(DATA_DIR . '/famille-essais.lock', 'c'); if ($lock) { flock($lock, LOCK_EX); } }
 }
 function fc_tries_clear(PDO $pdo, array $keys): void
 {
@@ -355,7 +364,13 @@ function fc_mode(PDO $pdo, array $a, int $id, ?array $scope = null, bool $scopeK
     if (($a['role'] ?? '') === 'gerer') { return 'full'; }
     if (!$scopeKnown) { $scope = fc_scope_ids($pdo, $a); }
     if ($scope !== null && !isset($scope[$id])) { return 'none'; }
-    $h = fc_hidden($pdo)[$id] ?? '';
+    return fc_mode_of($a, $id, $scope, fc_hidden($pdo)[$id] ?? '');
+}
+/** la même règle quand on sait déjà que la fiche existe, sa branche et si elle est cachée ($h : '' | 'living' | 'private') */
+function fc_mode_of(array $a, int $id, ?array $scope, string $h): string
+{
+    if (($a['role'] ?? '') === 'gerer') { return 'full'; }
+    if ($scope !== null && !isset($scope[$id])) { return 'none'; }
     if ($h === 'private') { return 'none'; }
     if ($h === 'living') {
         return match ((string) $a['living']) { 'visibles' => ($a['role'] === 'branche' ? 'full' : 'first'), 'prenom' => 'first', default => 'living' };
@@ -400,6 +415,11 @@ function fc_media_ok(PDO $pdo, array $a, int $mid, ?array $scope): ?array
 {
     $s = $pdo->prepare("SELECT id, title, filename, media_type FROM main.media WHERE id=?"); $s->execute([$mid]); $m = $s->fetch(PDO::FETCH_ASSOC);
     if (!$m || (string) $m['media_type'] !== 'image' || !in_array(strtolower(pathinfo((string) $m['filename'], PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) { return null; }
+    // 🔒 🙈 un document confidentiel ou une image masquée : jamais, quel que soit le rôle (lu ici : main.media passe à côté des vues de vis_shadow)
+    static $vis = [];
+    $k = spl_object_id($pdo);
+    if (!isset($vis[$k])) { require_once __DIR__ . '/visibilite.php'; $vis[$k] = array_fill_keys(vis_conf_ids($pdo, 'media'), true) + array_fill_keys(array_keys(vis_masked($pdo)), true) + vis_never_media($pdo); } // (🔐 et la photo d'un dossier protégé, d'une lettre scellée)
+    if (isset($vis[$k][$mid])) { return null; }
     $who = fc_media_people($pdo, $mid);
     if (!$who) { return null; }
     foreach ($who as $pid) { if ($pid < 0 || fc_mode($pdo, $a, $pid, $scope, true) !== 'full') { return null; } }
@@ -415,27 +435,13 @@ function fc_media_ok(PDO $pdo, array $a, int $mid, ?array $scope): ?array
 function fc_forbidden_names(PDO $pdo, array $a, ?array $scope): array
 {
     if (($a['role'] ?? '') === 'gerer') { return []; }
-    $out = [];
-    $s = $pdo->prepare('SELECT first_name, last_name FROM main.persons WHERE id=?');
-    foreach (fc_hidden($pdo) as $id => $_) {
-        if (fc_mode($pdo, $a, (int) $id, $scope, true) === 'full') { continue; }
-        $s->execute([(int) $id]); $p = $s->fetch(PDO::FETCH_ASSOC); if (!$p) { continue; }
-        $f = trim((string) $p['first_name']); $l = trim((string) $p['last_name']);
-        if ($f === '' || $l === '') { continue; }
-        $one = fc_first($f);
-        foreach (array_unique([$f . ' ' . $l, $l . ' ' . $f, $one . ' ' . $l, $l . ' ' . $one]) as $n) { if (mb_strlen($n) >= 5) { $out[] = $n; } }
-    }
-    $out = array_values(array_unique($out));
-    usort($out, static fn($x, $y) => mb_strlen($y) <=> mb_strlen($x));
-    return $out;
+    require_once __DIR__ . '/noms_caches.php';
+    return noms_caches($pdo, array_filter(fc_hidden($pdo), static fn($id) => fc_mode($pdo, $a, (int) $id, $scope, true) !== 'full', ARRAY_FILTER_USE_KEY));
 }
 function fc_redact(string $s, array $names): string
 {
-    foreach ($names as $name) {
-        $re = '/(?<![\p{L}])' . implode('[\s\-]+', array_map(static fn($w) => preg_quote($w, '/'), preg_split('/\s+/u', $name))) . '(?![\p{L}])/iu';
-        $s = (string) preg_replace($re, '[nom retiré]', $s);
-    }
-    return $s;
+    require_once __DIR__ . '/noms_caches.php';
+    return noms_retirer($s, $names, '[nom retiré]');
 }
 
 function fc_years(PDO $pdo, int $id): string
@@ -484,7 +490,8 @@ function fc_current(PDO $pdo, array $dev): ?array
     if (!$a || (string) $a['pw_hash'] === '' || (int) $a['gen'] !== (int) ($e['gen'] ?? -1)) { return null; }
     // un appareil relié depuis à un autre compte (connexion d'un autre cousin sur le même appareil) : cette séance ne vaut plus
     $s = $pdo->prepare('SELECT account_id FROM fc_devices WHERE device_id=?'); $s->execute([$dev['id']]);
-    if ((int) $s->fetchColumn() !== (int) $a['id']) { return null; }
+    $linked = (int) $s->fetchColumn(); $s->closeCursor(); // fermé avant les écritures ci-dessous (sinon « database is locked » quand deux demandes arrivent ensemble)
+    if ($linked !== (int) $a['id']) { return null; }
     if (fc_now() - (int) ($e['seen'] ?? 0) >= 20) {
         glock_session_write(static function (): void { if (isset($_SESSION['fc'])) { $_SESSION['fc']['seen'] = fc_now(); } });
         $pdo->prepare('UPDATE fc_accounts SET last_seen_ts=? WHERE id=?')->execute([fc_now(), (int) $a['id']]);
@@ -543,6 +550,7 @@ function fc_guest_main(): never
     if ($action === '' && in_array($method, ['GET', 'HEAD'], true)) { fc_page(); }
     if (!isset(FC_GUEST_ACTIONS[$action])) { fc_json(['error' => 'Refusé.'], 403); }
     if (FC_GUEST_ACTIONS[$action] !== $method) { fc_json(['error' => 'Refusé.'], 405); }
+    $GLOBALS['LCNDA_READ_REQUEST'] = $method !== 'POST'; // 🔒 comme api.php : une lecture ne crée pas de table (db_read_request_shadow)
     $g = $_SERVER['HTTP_X_GENEALOGY'] ?? null;
     if (is_string($g) && $g !== '' && $g !== glock_key()) { fc_json(['error' => 'Une autre généalogie est ouverte sur l’ordinateur : recharge la page.', 'genealogy_changed' => true], 409); }
     $payload = $method === 'POST' ? request_json() : [];
@@ -555,13 +563,14 @@ function fc_guest_main(): never
         $a = fc_current($pdo, $dev);
         if ($action === 'state') {
             $base = ['genealogy' => glock_genealogy_name(), 'g' => glock_key(), 'device' => (string) $dev['name'], 'csrf' => csrf_token(), 'idle_min' => FC_IDLE_MIN, 'logged' => (bool) $a];
+            require_once __DIR__ . '/famille_commente.php';
             if (!$a) {
                 $s = $pdo->prepare('SELECT a.login FROM fc_devices d JOIN fc_accounts a ON a.id=d.account_id AND a.removed_ts=0 WHERE d.device_id=?'); $s->execute([$dev['id']]);
                 fc_json($base + ['login_hint' => (string) ($s->fetchColumn() ?: '')]);
             }
             $start = (int) $pdo->query('SELECT id FROM persons ORDER BY is_start DESC, id LIMIT 1')->fetchColumn();
             $home = fc_mode($pdo, $a, $start) === 'full' ? $start : ((int) $a['scope_person'] > 0 && fc_mode($pdo, $a, (int) $a['scope_person']) === 'full' ? (int) $a['scope_person'] : 0);
-            fc_json($base + ['account' => fc_rights_out($pdo, $a), 'home' => $home]);
+            fc_json($base + ['account' => fc_rights_out($pdo, $a), 'home' => $home, 'famille' => fcm_state($pdo, $a)]);
         }
         if ($action === 'logout') {
             if ($a) { fc_journal_add($pdo, $a, 'deconnexion'); }
@@ -569,7 +578,11 @@ function fc_guest_main(): never
             fc_json(['ok' => true]);
         }
         if (!$a) { header('X-LCNDA-Famille: login'); fc_json(['error' => 'Connecte-toi d’abord (ton identifiant et ton mot de passe).', 'login' => true], 401); }
-        $readOnly = in_array($action, ['search', 'person', 'media', 'similar', 'mine', 'listes', 'partages'], true);
+        if (in_array($action, ['propose', 'edit', 'edit_undo', 'withdraw'], true)) { // comme les commentaires (lib/famille_commente.php) : en consultation, rien ne change
+            require_once __DIR__ . '/partages_famille.php';
+            if (pf_main_kiosk()) { fc_json(['error' => 'L’ordinateur est en mode consultation : rien ne peut être changé.'], 423); }
+        }
+        $readOnly = in_array($action, ['search', 'person', 'media', 'similar', 'mine', 'listes', 'fil', 'page', 'nouveautes', 'tableau', 'partages'], true);
         // les lectures : sans les événements confidentiels (sauf ⚙ gérer) — jamais avant une écriture (les vues temporaires ne s'écrivent pas)
         if ($readOnly && $a['role'] !== 'gerer' && function_exists('private_events_shadow') && !private_events_shadow($pdo)) { fc_json(['error' => 'Refusé.'], 503); }
         // 🔒 🙈 un élément confidentiel ou une image masquée : jamais sur le site de la famille, quel que soit le rôle (lib/visibilite.php)
@@ -583,6 +596,8 @@ function fc_guest_main(): never
             'listes' => (static function () use ($pdo, $a) { require_once __DIR__ . '/donnees_plus.php'; fc_json(dplus_guest_lists($pdo, $a)); })(), // sa branche seulement
             'partages' => (static function () use ($pdo, $a) { require_once __DIR__ . '/partages_famille.php'; fc_json(pf_guest($pdo, $a)); })(), // repassés au filtre à chaque lecture
             'partages_vu', 'partage_retirer' => (static function () use ($pdo, $a, $action, $payload) { require_once __DIR__ . '/partages_famille.php'; fc_json(pf_guest_write($pdo, $a, $action, is_array($payload) ? $payload : [])); })(),
+            'fil', 'page', 'nouveautes', 'tableau' => (static function () use ($pdo, $a, $action) { require_once __DIR__ . '/famille_commente.php'; fc_json(fcm_guest_read($pdo, $a, $action)); })(), // 💬 avec les droits du lecteur, à chaque lecture
+            'commenter', 'reagir', 'annoncer', 'message_retirer', 'visite' => (static function () use ($pdo, $a, $dev, $action, $payload) { require_once __DIR__ . '/famille_commente.php'; fc_json(fcm_guest_write($pdo, $a, $dev, $action, is_array($payload) ? $payload : [])); })(),
             'propose' => fc_guest_propose($pdo, $a, $dev, is_array($payload) ? $payload : [], false),
             'edit' => fc_guest_propose($pdo, $a, $dev, is_array($payload) ? $payload : [], true),
             'withdraw' => fc_guest_withdraw($pdo, $a, is_array($payload) ? $payload : []),
@@ -597,7 +612,7 @@ function fc_guest_main(): never
         fc_json(['error' => $e->getMessage()], 422);
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) { $pdo->rollBack(); }
-        error_log('LCNDA famille : ' . get_class($e) . ' ' . $e->getMessage());
+        error_log('LCNDA famille : ' . get_class($e) . ' ' . $e->getMessage() . ' (' . basename($e->getFile()) . ':' . $e->getLine() . ')');
         fc_json(['error' => 'Une erreur est survenue sur l’ordinateur : rien n’a été changé.'], 500);
     }
 }
@@ -620,6 +635,7 @@ function fc_page(): never
         . '<link rel="stylesheet" href="assets/css/famille.css?v=' . $v('assets/css/famille.css') . '">'
         . '<script src="assets/js/app-i18n.js?v=' . $v('assets/js/app-i18n.js') . '"></script></head>'
         . '<body class="fam-body"><main id="fam" class="fam" aria-live="polite"></main>'
+        . '<script src="assets/js/app-famille-commente.js?v=' . $v('assets/js/app-famille-commente.js') . '"></script>'
         . '<script src="assets/js/app-famille.js?v=' . $v('assets/js/app-famille.js') . '"></script></body></html>';
     exit;
 }
@@ -628,12 +644,13 @@ function fc_page(): never
 function fc_guest_join(PDO $pdo, array $dev, array $p): never
 {
     $keys = ['dev:' . $dev['id'], 'all'];
+    fc_tries_alone();
     if ($w = fc_tries_wait($pdo, $keys)) { fc_tries_refuse($w); }
     $token = is_string($p['token'] ?? null) ? strtolower(trim($p['token'])) : '';
     $code = is_string($p['code'] ?? null) ? (string) preg_replace('/\D+/', '', $p['code']) : '';
     $row = null;
-    if (preg_match('/^[a-f0-9]{48}$/', $token)) { $s = $pdo->prepare('SELECT * FROM fc_invites WHERE token_hash=? AND used_ts=0 AND expires_ts>?'); $s->execute([hash('sha256', 'fc-token|' . $token), fc_now()]); $row = $s->fetch(PDO::FETCH_ASSOC) ?: null; }
-    elseif (preg_match('/^\d{8}$/', $code)) { $s = $pdo->prepare('SELECT * FROM fc_invites WHERE code_hash=? AND used_ts=0 AND expires_ts>?'); $s->execute([hash('sha256', 'fc-code|' . $code), fc_now()]); $row = $s->fetch(PDO::FETCH_ASSOC) ?: null; }
+    if (preg_match('/^[a-f0-9]{48}$/', $token)) { $s = $pdo->prepare('SELECT * FROM fc_invites WHERE token_hash=? AND used_ts=0 AND expires_ts>?'); $s->execute([hash('sha256', 'fc-token|' . $token), fc_now()]); $row = $s->fetch(PDO::FETCH_ASSOC) ?: null; $s->closeCursor(); }
+    elseif (preg_match('/^\d{8}$/', $code)) { $s = $pdo->prepare('SELECT * FROM fc_invites WHERE code_hash=? AND used_ts=0 AND expires_ts>?'); $s->execute([hash('sha256', 'fc-code|' . $code), fc_now()]); $row = $s->fetch(PDO::FETCH_ASSOC) ?: null; $s->closeCursor(); }
     $a = $row ? fc_account($pdo, (int) $row['account_id']) : null;
     if (!$row || !$a) {
         fc_tries_fail($pdo, $keys);
@@ -658,8 +675,10 @@ function fc_guest_join(PDO $pdo, array $dev, array $p): never
 function fc_guest_login(PDO $pdo, array $dev, array $p): never
 {
     $login = fc_login_norm($p['login'] ?? '');
+    fc_tries_alone();
     $s = $pdo->prepare("SELECT * FROM fc_accounts WHERE login=? AND removed_ts=0 AND pw_hash<>''"); $s->execute([$login]);
     $a = $login !== '' ? ($s->fetch(PDO::FETCH_ASSOC) ?: null) : null;
+    $s->closeCursor();
     $keys = ['dev:' . $dev['id'], 'all'];
     if ($a) { $keys[] = 'acct:' . $a['id']; }
     if ($w = fc_tries_wait($pdo, $keys)) { fc_tries_refuse($w); }
@@ -698,17 +717,30 @@ function fc_guest_search(PDO $pdo, array $a, string $q): never
     fc_json(['people' => $out]);
 }
 
-/** Un fait de la fiche (pour la page et pour comparer une proposition) : texte ou {date, place}. Jamais un événement 🔒 (sauf $priv). */
-function fc_fact_value(PDO $pdo, int $pid, string $field, bool $priv = false): array|string|null
+/** Le baptême porte l'étiquette CHR dans l'app et BAPM dans certains fichiers GEDCOM : les deux se lisent. */
+function fc_twin_tag(string $tag): string { return $tag === 'BAPM' ? 'CHR' : $tag; }
+/** Un fait de la fiche (pour la page et pour comparer une proposition) : texte ou {date, place}. Jamais un événement 🔒 (sauf $priv) ; un lieu 🔒 : sans son nom (sauf $owner). */
+function fc_fact_value(PDO $pdo, int $pid, string $field, bool $priv = false, bool $owner = false): array|string|null
 {
     if (!isset(FC_FIELDS[$field])) { return null; }
     if (FC_FIELDS[$field] === 'text') { $s = $pdo->prepare("SELECT $field FROM main.persons WHERE id=?"); $s->execute([$pid]); return (string) $s->fetchColumn(); }
-    $s = $pdo->prepare('SELECT e.id, e.date_text, COALESCE(e.is_private,0) AS priv, pl.name AS place FROM main.events e JOIN main.event_types t ON t.id=e.event_type_id LEFT JOIN main.places pl ON pl.id=e.place_id WHERE e.person_id=? AND t.gedcom_tag=? ORDER BY e.id LIMIT 1');
-    $s->execute([$pid, $field]);
+    $s = $pdo->prepare('SELECT e.id, e.date_text, COALESCE(e.is_private,0) AS priv, e.place_id, pl.name AS place FROM main.events e JOIN main.event_types t ON t.id=e.event_type_id LEFT JOIN main.places pl ON pl.id=e.place_id WHERE e.person_id=? AND t.gedcom_tag IN (?,?) ORDER BY e.id LIMIT 1');
+    $s->execute([$pid, $field, fc_twin_tag($field)]);
     $e = $s->fetch(PDO::FETCH_ASSOC);
     if (!$e) { return ['date' => '', 'place' => '']; }
     if ((int) $e['priv'] === 1 && !$priv) { return null; }
+    if (!$owner) { require_once __DIR__ . '/visibilite.php'; if (vis_item_blocked($pdo, 'place', (int) $e['place_id'])) { $e['place'] = ''; } }
     return ['date' => (string) $e['date_text'], 'place' => (string) ($e['place'] ?? '')];
+}
+/** Ce qu'une proposition d'avant montrait (« ancien → nouveau »), relu avec les règles d'aujourd'hui : sans un lieu 🔒 ni le nom d'une personne cachée. */
+function fc_old_shown(PDO $pdo, mixed $old, array $names): mixed
+{
+    if (is_string($old)) { return fc_redact($old, $names); }
+    if (!is_array($old) || (string) ($old['place'] ?? '') === '') { return $old; }
+    require_once __DIR__ . '/visibilite.php';
+    $s = $pdo->prepare('SELECT id FROM main.places WHERE name=?'); $s->execute([(string) $old['place']]);
+    foreach ($s->fetchAll(PDO::FETCH_COLUMN) as $id) { if (vis_item_blocked($pdo, 'place', (int) $id)) { $old['place'] = ''; break; } }
+    return $old;
 }
 function fc_value_text(mixed $v): string
 {
@@ -720,16 +752,18 @@ function fc_guest_person(PDO $pdo, array $a, int $id): never
 {
     $scope = fc_scope_ids($pdo, $a);
     if (fc_mode($pdo, $a, $id, $scope, true) !== 'full') { fc_json(['error' => 'Fiche introuvable.'], 404); } // la même réponse qu'une fiche qui n'existe pas
-    $s = $pdo->prepare('SELECT * FROM persons WHERE id=?'); $s->execute([$id]); $p = $s->fetch(PDO::FETCH_ASSOC);
+    $s = $pdo->prepare('SELECT * FROM persons WHERE id=?'); $s->execute([$id]); $p = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
     $priv = $a['role'] === 'gerer';
+    $names = fc_forbidden_names($pdo, $a, $scope);
     $facts = [];
     foreach (FC_FIELDS as $f => $type) {
         $v = fc_fact_value($pdo, $id, $f, $priv);
         if ($v === null) { continue; }
+        if ($f === 'occupation') { $v = fc_redact((string) $v, $names); }
         $facts[] = ['field' => $f, 'label' => i18n_t(FC_FIELD_LABELS[$f]), 'type' => $type, 'value' => $v];
     }
     // les autres événements (pas les quatre ci-dessus) : sorte, date, lieu — jamais leur description
-    $ev = $pdo->prepare("SELECT t.label, e.date_text, pl.name AS place FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN places pl ON pl.id=e.place_id WHERE e.person_id=? AND COALESCE(t.gedcom_tag,'') NOT IN ('BIRT','BAPM','DEAT','BURI') ORDER BY COALESCE(e.year,9999), e.id LIMIT 60");
+    $ev = $pdo->prepare("SELECT t.label, e.date_text, pl.name AS place FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN places pl ON pl.id=e.place_id WHERE e.person_id=? AND COALESCE(t.gedcom_tag,'') NOT IN ('BIRT','CHR','BAPM','DEAT','BURI') ORDER BY COALESCE(e.year,9999), e.id LIMIT 60");
     $ev->execute([$id]);
     $events = array_map(static fn($e) => ['label' => (string) $e['label'], 'date' => (string) $e['date_text'], 'place' => (string) ($e['place'] ?? '')], $ev->fetchAll(PDO::FETCH_ASSOC));
     // parents, couples, enfants
@@ -749,7 +783,7 @@ function fc_guest_person(PDO $pdo, array $a, int $id): never
         foreach ($kids->fetchAll(PDO::FETCH_COLUMN) as $c) { if ($r = fc_rel($pdo, $a, (int) $c, $scope)) { $children[] = $r; } }
         if (!$sp && !$children && $other) { continue; } // un conjoint qu'on ne voit pas, sans enfant montré : rien
         $m = null;
-        if ($sp && !empty($sp['id'])) { $marr->execute([(int) $f['id']]); $mm = $marr->fetch(PDO::FETCH_ASSOC); if ($mm) { $m = ['date' => (string) $mm['date_text'], 'place' => (string) ($mm['place'] ?? '')]; } }
+        if ($sp && !empty($sp['id'])) { $marr->execute([(int) $f['id']]); $mm = $marr->fetch(PDO::FETCH_ASSOC); $marr->closeCursor(); if ($mm) { $m = ['date' => (string) $mm['date_text'], 'place' => (string) ($mm['place'] ?? '')]; } }
         $couples[] = ['spouse' => $sp, 'marriage' => $m, 'children' => $children];
     }
     // photos : seulement celles où TOUT le monde est visible
@@ -758,9 +792,13 @@ function fc_guest_person(PDO $pdo, array $a, int $id): never
     $mids = array_map('intval', $ml->fetchAll(PDO::FETCH_COLUMN));
     if ((int) ($p['portrait_media_id'] ?? 0)) { array_unshift($mids, (int) $p['portrait_media_id']); }
     foreach (array_unique($mids) as $mid) { if ($m = fc_media_ok($pdo, $a, $mid, $scope)) { $photos[] = ['id' => $mid, 'title' => (string) $m['title']]; } }
+    // 💬 récits, souvenirs, documents et transcriptions à lire ; un titre de photo ne nomme jamais quelqu'un que ce compte ne voit pas
+    require_once __DIR__ . '/famille_commente.php';
+    $more = fcm_person_pages($pdo, $a, $id, $photos);
+    foreach ($photos as &$ph) { $ph['title'] = $more['titles'][$ph['id']] ?? ''; }
+    unset($ph);
     $notes = [];
     if ((int) $a['can_notes'] === 1 || $a['role'] === 'gerer') {
-        $names = fc_forbidden_names($pdo, $a, $scope);
         $n = $pdo->prepare("SELECT title, body FROM notes WHERE entity_type='person' AND entity_id=? ORDER BY id LIMIT 30"); $n->execute([$id]);
         foreach ($n->fetchAll(PDO::FETCH_ASSOC) as $r) {
             $txt = trim(strip_tags((string) $r['title']) . "\n" . html_entity_decode(strip_tags(str_replace(['<br>', '<br/>', '<br />', '</p>'], "\n", (string) $r['body'])), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
@@ -768,10 +806,11 @@ function fc_guest_person(PDO $pdo, array $a, int $id): never
         }
     }
     $mine = $pdo->prepare("SELECT count(*) FROM fc_proposals WHERE account_id=? AND person_id=? AND status='attente'"); $mine->execute([(int) $a['id'], $id]);
+    $pending = (int) $mine->fetchColumn(); $mine->closeCursor(); // plus aucune lecture ouverte avant d'écrire la visite (sinon « database is locked »)
     fc_visit($pdo, $a);
     fc_json(['person' => ['id' => $id, 'name' => fc_person_shown($p), 'first_name' => (string) $p['first_name'], 'last_name' => (string) $p['last_name'], 'gender' => (string) $p['gender'],
-        'years' => fc_years($pdo, $id), 'facts' => $facts, 'events' => $events, 'parents' => $parents, 'couples' => $couples, 'photos' => $photos, 'notes' => $notes,
-        'locked' => (int) ($p['is_locked'] ?? 0) === 1, 'pending' => (int) $mine->fetchColumn()],
+        'years' => fc_years($pdo, $id), 'facts' => $facts, 'events' => $events, 'parents' => $parents, 'couples' => $couples, 'photos' => $photos, 'pages' => $more['pages'], 'notes' => $notes,
+        'locked' => (int) ($p['is_locked'] ?? 0) === 1, 'pending' => $pending],
         'can' => ['propose' => fc_can($a, 'proposer'), 'edit' => fc_in_branch($pdo, $a, $id) && (int) ($p['is_locked'] ?? 0) !== 1, 'attach' => (int) $a['can_attach'] === 1]]);
 }
 
@@ -786,9 +825,10 @@ function fc_guest_media(PDO $pdo, array $a, int $mid): never
     header('X-Content-Type-Options: nosniff');
     header('Cache-Control: no-store, private');
     header("Content-Security-Policy: default-src 'none'; sandbox");
-    header('Content-Length: ' . filesize($path));
+    $bytes = str_starts_with($type, 'image/') ? image_strip_metadata((string) file_get_contents($path)) : null; // une photo part sans EXIF (GPS, appareil, date)
+    header('Content-Length: ' . ($bytes !== null ? strlen($bytes) : filesize($path)));
     while (ob_get_level() > 0) { ob_end_clean(); }
-    readfile($path);
+    if ($bytes !== null) { echo $bytes; } else { readfile($path); }
     exit;
 }
 
@@ -916,9 +956,11 @@ function fc_guest_propose(PDO $pdo, array $a, array $dev, array $p, bool $direct
         fc_json(['error' => $direct ? 'Ce compte ne peut pas modifier l’arbre : propose plutôt la modification.' : 'Ce compte peut seulement regarder.'], 403);
     }
     $hour = $pdo->prepare('SELECT count(*) FROM fc_proposals WHERE account_id=? AND created_ts>?'); $hour->execute([(int) $a['id'], fc_now() - 3600]);
-    if ((int) $hour->fetchColumn() >= FC_RATE_HOUR) { header('Retry-After: 900'); fc_json(['error' => 'Beaucoup de propositions d’un coup : attends un peu, puis continue.'], 429); }
+    $sent = (int) $hour->fetchColumn(); $hour->closeCursor(); // plus aucune lecture ouverte avant d'écrire (sinon « database is locked » quand deux proches envoient ensemble)
+    if ($sent >= FC_RATE_HOUR) { header('Retry-After: 900'); fc_json(['error' => 'Beaucoup de propositions d’un coup : attends un peu, puis continue.'], 429); }
     $pend = $pdo->prepare("SELECT count(*) FROM fc_proposals WHERE account_id=? AND status='attente'"); $pend->execute([(int) $a['id']]);
-    if (!$direct && (int) $pend->fetchColumn() >= FC_MAX_PENDING) { fc_json(['error' => 'Beaucoup de propositions attendent déjà : la personne qui tient l’arbre doit d’abord les regarder.'], 429); }
+    $waiting = (int) $pend->fetchColumn(); $pend->closeCursor();
+    if (!$direct && $waiting >= FC_MAX_PENDING) { fc_json(['error' => 'Beaucoup de propositions attendent déjà : la personne qui tient l’arbre doit d’abord les regarder.'], 429); }
     try { $r = fc_read_proposal($pdo, $a, $p, $direct); }
     catch (FcRefuse $e) {
         if ($direct && $e->status === 404) {
@@ -994,12 +1036,12 @@ function fc_prop_summary(string $kind, string $field, mixed $old, mixed $new): s
 function fc_guest_mine(PDO $pdo, array $a): never
 {
     $s = $pdo->prepare('SELECT * FROM fc_proposals WHERE account_id=? ORDER BY created_ts DESC, id DESC LIMIT 200'); $s->execute([(int) $a['id']]);
-    $scope = fc_scope_ids($pdo, $a);
+    $scope = fc_scope_ids($pdo, $a); $names = fc_forbidden_names($pdo, $a, $scope);
     $out = [];
     foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) {
         $visible = fc_mode($pdo, $a, (int) $r['person_id'], $scope, true) === 'full';
         $out[] = ['id' => (int) $r['id'], 'status' => (string) $r['status'], 'direct' => (int) $r['direct'] === 1, 'kind' => (string) $r['kind'], 'person' => $visible ? (int) $r['person_id'] : 0,
-            'label' => $visible ? fc_label($pdo, (int) $r['person_id'], true) : '', 'what' => fc_prop_summary((string) $r['kind'], (string) $r['field'], json_decode((string) $r['old_json'], true), json_decode((string) $r['new_json'], true)),
+            'label' => $visible ? fc_label($pdo, (int) $r['person_id'], true) : '', 'what' => fc_prop_summary((string) $r['kind'], (string) $r['field'], fc_old_shown($pdo, json_decode((string) $r['old_json'], true), $names), json_decode((string) $r['new_json'], true)),
             'note' => (string) $r['decision_note'], 'at' => (int) $r['created_ts']];
     }
     $count = ['attente' => 0, 'acceptee' => 0, 'refusee' => 0];
@@ -1013,7 +1055,7 @@ function fc_guest_withdraw(PDO $pdo, array $a, array $p): never
     $id = (int) (is_numeric($p['id'] ?? null) ? $p['id'] : 0);
     $undo = !empty($p['undo']);
     $s = $pdo->prepare('SELECT * FROM fc_proposals WHERE id=? AND account_id=? AND direct=0'); $s->execute([$id, (int) $a['id']]);
-    $r = $s->fetch(PDO::FETCH_ASSOC);
+    $r = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
     if (!$r) { fc_json(['error' => 'Introuvable.'], 404); }
     if (!$undo) {
         $u = $pdo->prepare("UPDATE fc_proposals SET status='retiree', decided_ts=? WHERE id=? AND status='attente'"); $u->execute([fc_now(), $id]);
@@ -1057,7 +1099,7 @@ function fc_place_id(PDO $pdo, string $name): ?int
 }
 function fc_type_id(PDO $pdo, string $tag, string $scope = 'person'): int
 {
-    $s = $pdo->prepare('SELECT id FROM event_types WHERE gedcom_tag=? AND scope=? ORDER BY is_custom, id LIMIT 1'); $s->execute([$tag, $scope]);
+    $s = $pdo->prepare('SELECT id FROM event_types WHERE gedcom_tag IN (?,?) AND scope=? ORDER BY is_custom, id LIMIT 1'); $s->execute([$tag, fc_twin_tag($tag), $scope]);
     $id = (int) $s->fetchColumn();
     if (!$id) { throw new LcndaBadInput('Type d’événement introuvable.'); }
     return $id;
@@ -1073,8 +1115,8 @@ function fc_rebuild_search(PDO $pdo, int $pid): void
 /** Un événement (naissance, décès…) : ajouté ou corrigé (les cases vides ne changent rien). */
 function fc_set_event(PDO $pdo, int $pid, string $tag, array $v, array &$ops, bool $priv = false): void
 {
-    $s = $pdo->prepare('SELECT e.id, e.date_text, e.year, e.place_id, COALESCE(e.is_private,0) AS priv FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=? AND t.gedcom_tag=? ORDER BY e.id LIMIT 1');
-    $s->execute([$pid, $tag]);
+    $s = $pdo->prepare('SELECT e.id, e.date_text, e.year, e.place_id, COALESCE(e.is_private,0) AS priv FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=? AND t.gedcom_tag IN (?,?) ORDER BY e.id LIMIT 1');
+    $s->execute([$pid, $tag, fc_twin_tag($tag)]);
     $e = $s->fetch(PDO::FETCH_ASSOC);
     $date = fc_line($v['date'] ?? '', 80); $place = fc_line($v['place'] ?? '', 120);
     if ($date === '' && $place === '') { return; }
@@ -1187,6 +1229,10 @@ function fc_apply(PDO $pdo, array $prop, array $o, string $who): array
                 $f = $pdo->prepare('SELECT id FROM families WHERE partner1_id=? OR partner2_id=? ORDER BY id LIMIT 1'); $f->execute([$pid, $pid]);
                 $fid = (int) $f->fetchColumn();
                 if (!$fid) { $pdo->prepare('INSERT INTO families(partner1_id) VALUES(?)')->execute([$pid]); $fid = (int) $pdo->lastInsertId(); $ops[] = ['t' => 'ins', 'table' => 'families', 'id' => $fid]; }
+                if ($link) { // une fiche déjà là : elle ne doit être l'ancêtre d'aucun des deux parents de cette famille
+                    $c = $pdo->prepare('SELECT partner1_id, partner2_id FROM families WHERE id=?'); $c->execute([$fid]);
+                    foreach (array_filter(array_map('intval', $c->fetch(PDO::FETCH_NUM))) as $p) { if (import_link_loops($pdo, $nid, $p)) { throw new FcRefuse(import_loop_message($pdo, $nid, $p)); } }
+                }
                 $e = $pdo->prepare('SELECT 1 FROM family_children WHERE family_id=? AND child_id=?'); $e->execute([$fid, $nid]);
                 if (!$e->fetchColumn()) {
                     $pos = $pdo->prepare('SELECT COALESCE(MAX(position),0)+1 FROM family_children WHERE family_id=?'); $pos->execute([$fid]);
@@ -1194,9 +1240,11 @@ function fc_apply(PDO $pdo, array $prop, array $o, string $who): array
                     $ops[] = ['t' => 'ins', 'table' => 'family_children', 'id' => (int) $pdo->lastInsertId()];
                 }
             } elseif ($rel === 'conjoint') {
+                if ($link && (person_is_ancestor_of($pdo, $pid, $nid) || person_is_ancestor_of($pdo, $nid, $pid))) { throw new FcRefuse(relation_line_couple_message($pdo, $pid, $nid)); }
                 $pdo->prepare('INSERT INTO families(partner1_id, partner2_id) VALUES(?,?)')->execute([$pid, $nid]);
                 $ops[] = ['t' => 'ins', 'table' => 'families', 'id' => (int) $pdo->lastInsertId()];
             } else {
+                if ($link && import_link_loops($pdo, $pid, $nid)) { throw new FcRefuse(import_loop_message($pdo, $pid, $nid)); }
                 $f = $pdo->prepare('SELECT f.id, f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE fc.child_id=? ORDER BY fc.id LIMIT 1'); $f->execute([$pid]);
                 $fam = $f->fetch(PDO::FETCH_ASSOC);
                 if (!$fam) {
@@ -1273,7 +1321,7 @@ function fc_undo(PDO $pdo, array $ops, string $who): void
 /* ═════════════════ l'ordinateur principal (api.php) ═════════════════ */
 
 /** Les actions de l'API pour l'ordinateur principal (jamais pour un appareil invité : lib/reseau_local.php les refuse aussi). */
-const FC_OWNER_READS = ['fc_state', 'fc_props', 'fc_journal', 'fc_count', 'fc_prop_file', 'fc_publish_preview', 'fc_publish_export'];
+const FC_OWNER_READS = ['fc_state', 'fc_props', 'fc_journal', 'fc_count', 'fc_prop_file', 'fc_comments', 'fc_news_sheet', 'fc_publish_preview', 'fc_publish_export'];
 const FC_OWNER_WRITES = ['fc_write'];
 
 function fc_owner_dispatch(PDO $pdo, string $action, bool $isWrite, array $d): never
@@ -1288,7 +1336,8 @@ function fc_owner_dispatch(PDO $pdo, string $action, bool $isWrite, array $d): n
     try {
         if ($action === 'fc_count' && !fc_has_table($pdo, 'fc_proposals')) { json_response(['pending' => 0]); } // lu à l'ouverture : site familial jamais utilisé, rien à créer pour lire
         fc_schema($pdo);
-        if ($action === 'fc_count') { json_response(['pending' => (int) $pdo->query("SELECT count(*) FROM fc_proposals WHERE status='attente'")->fetchColumn()]); }
+        if ($action === 'fc_count') { require_once __DIR__ . '/famille_commente.php'; json_response(['pending' => (int) $pdo->query("SELECT count(*) FROM fc_proposals WHERE status='attente'")->fetchColumn(), 'comments' => fcm_pending_count($pdo)]); }
+        if ($action === 'fc_comments' || $action === 'fc_news_sheet') { require_once __DIR__ . '/famille_commente.php'; json_response($action === 'fc_comments' ? fcm_owner_state($pdo) : fcm_owner_sheet($pdo, $_GET)); } // 💬 🗞️
         if ($action === 'fc_state') { json_response(fc_owner_state($pdo)); }
         if ($action === 'fc_props') { json_response(fc_owner_props($pdo, in_array($_GET['status'] ?? '', ['attente', 'decidees'], true) ? (string) $_GET['status'] : 'attente')); }
         if ($action === 'fc_journal') { json_response(fc_owner_journal($pdo, $_GET)); }
@@ -1297,7 +1346,7 @@ function fc_owner_dispatch(PDO $pdo, string $action, bool $isWrite, array $d): n
         $op = is_string($d['op'] ?? null) ? (string) $d['op'] : '';
         begin_fc_tx($pdo);
         try {
-            $out = match ($op) {
+            $out = str_starts_with($op, 'fcm_') ? (static function () use ($pdo, $op, $d): array { require_once __DIR__ . '/famille_commente.php'; return fcm_owner_write($pdo, $op, $d); })() : match ($op) { // 💬 fcm_… : lib/famille_commente.php
                 'account_new' => fc_owner_account_new($pdo, $d),
                 'account_save' => fc_owner_account_save($pdo, $d),
                 'account_remove' => fc_owner_account_remove($pdo, (int) ($d['id'] ?? 0), !empty($d['undo'])),
@@ -1313,7 +1362,8 @@ function fc_owner_dispatch(PDO $pdo, string $action, bool $isWrite, array $d): n
             };
             $pdo->commit();
         } catch (Throwable $e) { if ($pdo->inTransaction()) { $pdo->rollBack(); } throw $e; }
-        json_response(['ok' => true] + $out + ['pending' => (int) $pdo->query("SELECT count(*) FROM fc_proposals WHERE status='attente'")->fetchColumn()]);
+        require_once __DIR__ . '/famille_commente.php';
+        json_response(['ok' => true] + $out + ['pending' => (int) $pdo->query("SELECT count(*) FROM fc_proposals WHERE status='attente'")->fetchColumn(), 'comments' => fcm_pending_count($pdo)]);
     } catch (FcRefuse $e) {
         json_response(['error' => $e->getMessage()] + $e->extra, $e->status);
     } catch (LcndaBadInput $e) {
@@ -1382,8 +1432,8 @@ function fc_owner_props(PDO $pdo, string $status): array
             'old' => $old, 'new' => $new, 'comment' => (string) $r['comment'], 'file' => (string) $r['file'] !== '', 'status' => (string) $r['status'], 'direct' => (int) $r['direct'] === 1,
             'note' => (string) $r['decision_note'], 'decided' => (int) $r['decided_ts'], 'what' => fc_prop_summary((string) $r['kind'], (string) $r['field'], $old, $new)];
         if ($r['status'] === 'attente' && $r['kind'] === 'fait') {
-            $now = fc_fact_value($pdo, (int) $r['person_id'], (string) $r['field'], true);
-            if ($now !== null && fc_value_text($now) !== fc_value_text($old)) { $o['changed'] = fc_value_text($now); }
+            $now = fc_fact_value($pdo, (int) $r['person_id'], (string) $r['field'], true, true);
+            if ($now !== null && fc_value_text($now) !== fc_value_text($old) && fc_value_text(fc_fact_value($pdo, (int) $r['person_id'], (string) $r['field'], true)) !== fc_value_text($old)) { $o['changed'] = fc_value_text($now); } // (un lieu 🔒 n'était pas montré au compte)
         }
         if ($r['status'] === 'attente' && $r['kind'] === 'personne') {
             $o['dups'] = fc_similar($pdo, (string) ($new['first_name'] ?? ''), (string) ($new['last_name'] ?? ''), fc_year_of((string) ($new['birth']['date'] ?? '')));
@@ -1436,7 +1486,7 @@ function fc_owner_undo(PDO $pdo, array $d): array
 }
 function fc_owner_journal(PDO $pdo, array $q): array
 {
-    $kinds = ['modifications' => ['modif', 'acceptee', 'annule', 'hors_branche'], 'propositions' => ['proposition', 'refusee', 'retiree'], 'visites' => ['visite', 'connexion', 'deconnexion', 'echec', 'invitation']];
+    $kinds = ['modifications' => ['modif', 'acceptee', 'annule', 'hors_branche'], 'propositions' => ['proposition', 'refusee', 'retiree'], 'commentaires' => ['commentaire', 'annonce', 'com_ok', 'com_non', 'com_sup', 'com_fichier'], 'visites' => ['visite', 'connexion', 'deconnexion', 'echec', 'invitation']];
     $where = []; $args = [];
     $f = is_string($q['filter'] ?? null) ? (string) $q['filter'] : '';
     if (isset($kinds[$f])) { $where[] = 'kind IN (' . implode(',', array_fill(0, count($kinds[$f]), '?')) . ')'; array_push($args, ...$kinds[$f]); }

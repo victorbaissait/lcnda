@@ -244,6 +244,7 @@ function qf_birth_label(array $year, string $gender): string
         'before' => $f ? i18n_t('nées avant {y}', ['y' => $v[0]]) : i18n_t('nés avant {y}', ['y' => $v[0]]),
         'after' => $f ? i18n_t('nées après {y}', ['y' => $v[0]]) : i18n_t('nés après {y}', ['y' => $v[0]]),
         'in' => $f ? i18n_t('nées en {y}', ['y' => $v[0]]) : i18n_t('nés en {y}', ['y' => $v[0]]),
-        default => $f ? i18n_t('nées au {n}e siècle', ['n' => $v[0]]) : i18n_t('nés au {n}e siècle', ['n' => $v[0]]),
+        default => function_exists('qi_fr') && !qi_fr() ? i18n_t($f ? 'nées au {x} siècle' : 'nés au {x} siècle', ['x' => qi_century_ord((int) $v[0])]) // 🌐 18th, XVIII, 18. (lib/question_i18n.php)
+            : ($f ? i18n_t('nées au {n}e siècle', ['n' => $v[0]]) : i18n_t('nés au {n}e siècle', ['n' => $v[0]])),
     };
 }

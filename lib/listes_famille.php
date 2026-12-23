@@ -79,11 +79,9 @@ function ld_famille_ancetres(PDO $pdo): array
     try { $root = (int) $pdo->query("SELECT value FROM app_settings WHERE key='genealogie-sosa-root'")->fetchColumn(); } catch (Throwable) {}
     if (!$root) { $root = (int) $pdo->query('SELECT id FROM persons WHERE is_start=1 ORDER BY id LIMIT 1')->fetchColumn(); }
     if (!$root) { return []; }
-    $parents = [];
-    foreach ($pdo->query('SELECT fc.child_id, f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id') as $r) {
-        foreach (['partner1_id', 'partner2_id'] as $c) { if ($r[$c]) { $parents[(int) $r['child_id']][] = (int) $r[$c]; } }
-    }
+    require_once __DIR__ . '/filiation.php';
+    $parents = filiation_parents($pdo);
     $seen = [$root => true]; $queue = [$root];
-    while ($queue) { $p = array_pop($queue); foreach ($parents[$p] ?? [] as $a) { if (!isset($seen[$a])) { $seen[$a] = true; $queue[] = $a; } } }
+    while ($queue) { $p = array_pop($queue); foreach ($parents[$p] ?? [] as $a) { if ($a && !isset($seen[$a])) { $seen[$a] = true; $queue[] = $a; } } }
     return $seen;
 }

@@ -7,6 +7,8 @@
  *   · ↔ À la même latitude que mon village : le parallèle d'un lieu, et les grandes villes qu'il traverse (à moins d'un degré) —
  *     o.mapLat = {lat, lon, name} ; les villes : l'index des « 🚇 Métros, trams et gares du monde » (assets/data/geo/metros-monde.json,
  *     déjà dans l'app, d'après Wikidata, CC0) : rien ne part sur Internet.
+ *   · 🧭 Lignes de portulan : par-dessus n'importe quelle carte, une rose des vents au milieu, seize autour, et leurs lignes de cap
+ *     (32 directions), comme les cartes marines anciennes — un décor, pas des routes exactes ; o.mapPortulan = {c: '#rrggbb'} (UI.colorField) ;
  * Le dessin passe par la projection de la carte (pr.lineD, pr.cut, pr.p) : il suit toutes les projections, le sud en haut, les coupures.
  * Le reste de l'app : heritage-diagram-cartes.js (drawBase → overlay, needBases → needs, le glisser de la vraie taille),
  * heritage-diagram-projections.js (le panneau). Essai : tests/test-projections-fleuves.js.
@@ -23,7 +25,9 @@
     const kiosk = () => typeof document !== 'undefined' && !!document.body?.classList.contains('is-kiosk');
     const RAD = Math.PI / 180, R_KM = 6371.0088, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), r1 = v => Math.round(v * 10) / 10;
     const num = v => { if (v === '' || v == null) return NaN; const x = Number(String(v).replace(',', '.').trim()); return Number.isFinite(x) ? x : NaN; };
-    const KEYS = ['mapTissot', 'trueSize', 'mapNight', 'mapLat'];
+    const KEYS = ['mapTissot', 'trueSize', 'mapNight', 'mapLat', 'mapPortulan'];
+    const PORT_C = '#8b2e16', HEX = /^#[0-9a-f]{6}$/i;
+    const portOf = o => (o?.mapPortulan ? {c: HEX.test(String(o.mapPortulan?.c || '')) ? o.mapPortulan.c : PORT_C} : null);
     const CITIES_ID = '@villes';
 
     /* ═════════ calculs (purs) ═════════ */
@@ -103,8 +107,26 @@
     const lineFallback = (pr, w) => pts => { let d = '', on = false, last = null;
         for (const [lo, la] of pts) { const q = pr.p(lo, la); if (!q || !Number.isFinite(q[0]) || !Number.isFinite(q[1])) { on = false; continue; } if (on && last && Math.abs(q[0] - last[0]) > w / 3) on = false; d += (on ? 'L' : 'M') + r1(q[0]) + ' ' + r1(q[1]); on = true; last = q; }
         return d; };
+    /** 🧭 les lignes de portulan (dessin à plat, en pixels) : 17 roses (une au milieu, seize sur un cercle), 32 lignes de cap chacune jusqu'au bord ;
+     *  les 8 vents principaux en trait plein, les demi-vents plus fins, les quarts en pointillés — comme sur les cartes marines anciennes */
+    function portulan(P, w, h, south) {
+        const c = P.c, cx = w / 2, cy = h / 2, m = Math.min(w, h), R = m * .36, rose = m * .085, ray = (x, y, a) => { const dx = Math.sin(a), dy = -Math.cos(a); let t = Infinity;
+            if (dx > 1e-9) t = Math.min(t, (w - x) / dx); if (dx < -1e-9) t = Math.min(t, -x / dx); if (dy > 1e-9) t = Math.min(t, (h - y) / dy); if (dy < -1e-9) t = Math.min(t, -y / dy);
+            return Number.isFinite(t) ? [x + dx * t, y + dy * t] : [x, y]; };
+        const hubs = [[cx, cy], ...Array.from({length: 16}, (_, i) => [cx + R * Math.sin(i * Math.PI / 8), cy - R * Math.cos(i * Math.PI / 8)])];
+        const lines = [[], [], []];
+        hubs.forEach(([x, y]) => { for (let k = 0; k < 32; k++) { const e = ray(x, y, k * Math.PI / 16); lines[k % 4 === 0 ? 0 : k % 2 === 0 ? 1 : 2].push(`M${r1(x)} ${r1(y)}L${r1(e[0])} ${r1(e[1])}`); } });
+        const rot = south ? 180 : 0, star = []; for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, rr = k % 4 === 0 ? rose : k % 2 === 0 ? rose * .7 : rose * .45, b = a + Math.PI / 16;
+            star.push(`${r1(cx + rr * Math.sin(a))},${r1(cy - rr * Math.cos(a))}`, `${r1(cx + rose * .13 * Math.sin(b))},${r1(cy - rose * .13 * Math.cos(b))}`); }
+        const fsz = r1(Math.max(10, rose * .32));
+        return `<g data-map-portulan="1" pointer-events="none"><path d="${lines[0].join('')}" stroke="${c}" stroke-width=".9" stroke-opacity=".75" fill="none"/><path d="${lines[1].join('')}" stroke="${c}" stroke-width=".6" stroke-opacity=".55" fill="none"/><path d="${lines[2].join('')}" stroke="${c}" stroke-width=".5" stroke-opacity=".45" stroke-dasharray="3 3" fill="none"/>
+            ${hubs.slice(1).map(([x, y]) => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(rose * .12)}" fill="${c}" fill-opacity=".8"/>`).join('')}
+            <g transform="rotate(${rot} ${r1(cx)} ${r1(cy)})" data-map-rose="1"><circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(rose * 1.05)}" fill="#fffdf6" fill-opacity=".85" stroke="${c}" stroke-width="1.2"/><polygon points="${star.join(' ')}" fill="${c}" fill-opacity=".85" stroke="${c}" stroke-width=".6"/>
+            <text x="${r1(cx)}" y="${r1(cy - rose * 1.12)}" font-size="${fsz}" font-weight="700" text-anchor="middle" fill="${c}" stroke="#fffdf6" stroke-width="2.5" paint-order="stroke" transform="rotate(${-rot} ${r1(cx)} ${r1(cy - rose * 1.12 - fsz * .35)})">N</text></g></g>`;
+    }
     function overlay(o, pr, w, h, uid) {
         if (!o || !pr || typeof pr.p !== 'function') return ''; let svg = '';
+        const PT = portOf(o); if (PT) svg += portulan(PT, w, h, !!pr.south); // 🧭 sous les autres outils
         if (typeof pr.lineD !== 'function' || !Array.isArray(pr.view)) pr = {...pr, lineD: typeof pr.lineD === 'function' ? pr.lineD : lineFallback(pr, w), view: Array.isArray(pr.view) ? pr.view : [-180, -85, 180, 85]};
         const fs = clamp(Math.min(w, h) * .024, 11, 15), note = [];
         // 🔴 les cercles de Tissot : 500 km sur le monde, plus petits sur un pays
@@ -180,6 +202,10 @@
                 <div class="h-dgp-row h-prj-place"><input type="text" data-mt-lat maxlength="80" value="${esc(L?.name || '')}" placeholder="${esc(i18n('Un lieu : Tulle, ou Tulle 45.27, 1.77'))}" aria-label="${esc(i18n('Le lieu dont on suit la latitude'))}"${ro}><button type="button" class="button small secondary" data-mt-latgo${ro}>${esc(i18n('Suivre sa latitude'))}</button></div>
                 <p><button type="button" class="button small secondary" data-mt-latfam${ro}>👪 ${esc(i18n('Le lieu de la première naissance'))}</button>${L && !ro ? ` <button type="button" class="link-button" data-mt-latoff>${esc(i18n('Enlever'))}</button>` : ''}</p>
                 ${pc('amusant et instructif', 'petite chose')}</fieldset>
+            <fieldset class="h-prj-extra"><legend>🧭 ${esc(i18n('Lignes de portulan'))}</legend>
+                <label class="checkbox-line"><input type="checkbox" data-mt-port${portOf(o) ? ' checked' : ''}${ro}> ${esc(i18n('Roses des vents et lignes de cap, comme les cartes marines anciennes'))}</label>
+                ${portOf(o) ? `<div class="h-dgp-row"><span>${esc(i18n('Couleur des lignes'))}</span><span data-mt-portcf data-v="${esc(portOf(o).c)}" aria-label="${esc(i18n('Couleur des lignes de portulan'))}"></span></div>` : ''}
+                ${pc('très décoratif, pour les ancêtres marins', 'pour le décor, pas pour la précision')}</fieldset>
             <p class="ui-hint" data-mt-msg role="status"></p></details>`;
     }
     /** 👪 la première naissance datée de la famille (jamais un vivant ni une fiche confidentielle : filtré par le serveur) */
@@ -193,10 +219,18 @@
         return best ? {...best, day} : null;
     }
     function bind(el, api, sig, edit, findPlace) {
+        // 🎨 la couleur des lignes de portulan : seulement le champ commun de l'app (UI.colorField), posé à chaque dessin du panneau
+        const mountPort = () => el.querySelectorAll?.('[data-mt-portcf]').forEach(ph => { const U = root.LCNDA_UI; if (!U?.colorField) { ph.remove(); return; }
+            const f = U.colorField({value: ph.dataset.v || PORT_C, compact: true}); f.input.dataset.mtPortc = '1'; f.setAttribute?.('aria-label', ph.getAttribute('aria-label') || '');
+            if (kiosk()) f.querySelectorAll?.('button, input').forEach(b => { b.disabled = true; }); ph.replaceWith(f); });
+        let mo = null; try { mo = new MutationObserver(mountPort); mo.observe(el, {childList: true, subtree: true}); sig?.signal?.addEventListener?.('abort', () => mo.disconnect()); } catch (_) {}
+        mountPort();
         const msg = m => { const x = el.querySelector('[data-mt-msg]'); if (x) x.textContent = m; };
         const night = patch => edit(o => { const N = {...(o.mapNight && typeof o.mapNight === 'object' ? o.mapNight : {}), ...patch}; o.mapNight = N.date ? N : ''; }, i18n('Jour et nuit changés'));
         el.addEventListener('change', async e => {
             const t = e.target; if (!t.closest?.('.h-prj-tools')) return;
+            if (t.matches('[data-mt-port]')) return edit(o => { o.mapPortulan = t.checked ? {c: PORT_C} : ''; }, i18n(t.checked ? 'Lignes de portulan montrées' : 'Lignes de portulan cachées'));
+            if (t.matches('[data-mt-portc]')) { if (!HEX.test(t.value)) return; return edit(o => { o.mapPortulan = {c: t.value.toLowerCase()}; }, i18n('Couleur des lignes de portulan changée')); }
             if (t.matches('[data-mt-tissot]')) return edit(o => { o.mapTissot = t.checked ? 1 : ''; }, i18n(t.checked ? 'Cercles de Tissot montrés' : 'Cercles de Tissot cachés'));
             if (t.matches('[data-mt-ts]')) {
                 if (t.value === '__more') { msg(i18n('Je lis la liste des pays…')); try { await GC().load('monde-110m'); } catch (err) { msg('⚠ ' + (err?.message || err)); return; } api.changed(); return; }
@@ -269,7 +303,7 @@
         const C = CL(); if (!C?.addHook || installCL.done) return !!installCL.done; installCL.done = true;
         C.addHook('prepare', spec => { const ids = needs(toolsOf(spec)).filter(id => !GC()?.loaded?.(id)); return ids.length ? Promise.all(ids.map(id => GC().load(id).catch(() => null))) : null; });
         C.addHook('overlay', (spec, c) => { const m = toolsOf(spec); return KEYS.some(k => m[k]) ? overlay(m, c.pr, c.W, c.H, 'clt') : ''; });
-        if (typeof document !== 'undefined' && C.registerTool) C.registerTool('carte-outils', {label: 'Outils de la carte…', icon: '🧰', hint: 'déformations, vraie taille, jour et nuit, même latitude', run: (spec, {tool} = {}) => { if (tool) openCL(tool); return null; }});
+        if (typeof document !== 'undefined' && C.registerTool) C.registerTool('carte-outils', {label: 'Outils de la carte…', icon: '🧰', hint: 'déformations, vraie taille, jour et nuit, même latitude, lignes de portulan', run: (spec, {tool} = {}) => { if (tool) openCL(tool); return null; }});
         return true;
     }
     if (!installCL() && typeof document !== 'undefined') { document.addEventListener('lcnda:carte-libre-ready', installCL, {once: true}); document.addEventListener('DOMContentLoaded', () => installCL()); }

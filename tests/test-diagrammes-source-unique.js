@@ -26,6 +26,7 @@ const src = f => fs.readFileSync(path.join(appRoot, f), 'utf8');
 /* ── le bac à sable : tous les diagrammes, comme la page ── */
 const idx = src('index.php');
 const files = [...idx.matchAll(/assets\/js\/((?:heritage-diagram|app-diagram)[^"?]*\.js)/g)].map(m => m[1]).filter(f => f !== 'app-diagrammes-onglet.js');
+files.push(...require('./lib/diagrammes-tard').tardFiles(path.resolve(__dirname, '..'))); // les dessins chargés à la demande : là tout de suite, pour être vérifiés eux aussi
 const STORE = new Map();
 const el = () => ({style: {}, classList: {add() {}, remove() {}, contains() { return false; }, toggle() {}}, setAttribute() {}, appendChild() {}, append() {}, addEventListener() {}, querySelector() { return null; }, querySelectorAll() { return []; }, dataset: {}});
 const API = {calls: []};
@@ -41,7 +42,7 @@ for (const f of files) { try { vm.runInContext(src('assets/js/' + f), sb, {filen
 const ext = sb.window.LCNDA_EXT, R = ext.diagramRender, DS = ext.diagramSource, O = ext.diagramAppOpts;
 O.wireMaps();
 const J = v => JSON.parse(JSON.stringify(v));
-const norm = svg => { let out = String(svg).replace(/dgs\d+/g, '').replace(/data-(geo|lay)-wait="[a-z]+\d+"/g, ''); const ids = [...new Set([...out.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]))]; ids.forEach((id, n) => { out = out.split(`"${id}"`).join(`"#${n}"`).split(`#${id})`).join(`#${n})`).split(`"#${id}"`).join(`"##${n}"`); }); return out; }; // les identifiants (g12, clip3, dlaqz…) changent d'un dessin à l'autre
+const norm = svg => { let out = String(svg).replace(/dgs\d+/g, '').replace(/data-(geo|lay|fb)-wait="[a-z]+\d+"/g, ''); const ids = [...new Set([...out.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]))]; ids.forEach((id, n) => { out = out.split(`"${id}"`).join(`"#${n}"`).split(`#${id})`).join(`#${n})`).split(`"#${id}"`).join(`"##${n}"`); }); return out; }; // les identifiants (g12, clip3, dlaqz…) changent d'un dessin à l'autre
 const KINDS = Object.keys(R.KINDS);
 const sample = k => ({kind: k, o: {}, ...J(R.KINDS[k].sample ? R.KINDS[k].sample() : {})});
 const shown = (opts, spec) => opts.filter(o => !o.when || (() => { try { return o.when(spec); } catch (_) { return true; } })());

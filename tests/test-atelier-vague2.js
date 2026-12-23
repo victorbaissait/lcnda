@@ -304,7 +304,8 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env: {...env, TX
         // atelier-etapes : l'état de l'acte sous la frise (un seul réglage, 4 boutons) ; les compteurs dans l'étape qu'ils concernent
         const prog = () => p.evaluate(() => { const d = document.querySelector('dialog.h-tx-dlg'), b = d.querySelector('[data-tx-prog]'), f = d.querySelector('[data-tx-flow]'); return {...JSON.parse(d.dataset.txProg || '{}'), vis: b.getBoundingClientRect().height > 0, text: f.textContent.replace(/\s+/g, ' ').trim(),
             chips: [...f.querySelectorAll('[data-tx-pgo]')].map(x => x.dataset.txPgo + (x.classList.contains('is-warn') ? '!' : '')), on: b.querySelector('[data-tx-setstate].is-on')?.dataset.txSetstate}; });
-        const waitProg = fn => p.waitForFunction(src => { const d = document.querySelector('dialog.h-tx-dlg'); const s = JSON.parse(d?.dataset.txProg || '{}'); return new Function('s', 'return ' + src)(s); }, fn, {timeout: 6000});
+        // le prédicat est évalué côté Node (la CSP de la page interdit new Function / eval) ; même condition, même délai de 6 s
+        const waitProg = async src => { const test = new Function('s', 'return ' + src); const t0 = Date.now(); for (;;) { const s = await p.evaluate(() => JSON.parse(document.querySelector('dialog.h-tx-dlg')?.dataset.txProg || '{}')); if (test(s)) return true; if (Date.now() - t0 > 6000) throw new Error('waitProg : ' + src + ' — ' + JSON.stringify(s)); await sleep(100); } };
         await t('avancement : l’état de l’acte, les mots douteux, les lignes relues et reliées, visibles sous la frise', async () => {
             await setBody(LINES.join('\n')); await waitProg('s.total === 7 && s.doubt >= 1');
             const g = await prog(), exp = await p.evaluate(() => { const d = document.querySelector('dialog.h-tx-dlg'), x = d.txApi.get(); return window.LCNDA_EXT.txReview.reviewedCount(x.body, x.data.reviewed).done; });

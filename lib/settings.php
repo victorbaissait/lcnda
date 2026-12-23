@@ -134,6 +134,11 @@ function app_settings_for_page(): ?array
         foreach (db()->query('SELECT key, value FROM app_settings') as $row) {
             if (app_setting_key_allowed((string) $row['key'])) { $out[(string) $row['key']] = (string) $row['value']; }
         }
+        $sheets = array_filter(array_keys($out), static fn(string $k): bool => (bool) preg_match('/^genealogie-bloc-parcelles-\d+$/', $k));
+        if ($sheets && app_settings_viewer_is_guest()) { // 🗺 les noms de cartes écrits pour la fiche d'une personne vivante ou confidentielle : pas pour un invité
+            require_once __DIR__ . '/cadastre.php'; $hidden = cadastre_hidden_people(db());
+            foreach ($sheets as $k) { if (isset($hidden[(int) substr($k, 26)])) { unset($out[$k]); } }
+        }
         if (isset($out['genealogie-media-alt']) && app_settings_viewer_is_guest()) { $out['genealogie-media-alt'] = app_settings_media_alt_for_guest(db(), $out['genealogie-media-alt']); }
         return $out;
     } catch (Throwable) {

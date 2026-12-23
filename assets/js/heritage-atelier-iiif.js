@@ -22,7 +22,7 @@
         let info = null, n = 1, busy = false;
         dg.innerHTML = `<form method="dialog"><div class="modal-head"><div><span class="eyebrow">📜 ${esc(i18n('ATELIER'))}</span><h2>🌐 ${esc(i18n('Ouvrir une vue des Archives (IIIF)'))}</h2></div><button type="button" class="icon-button" data-aii-x aria-label="${esc(i18n('Fermer'))}">×</button></div>
             <p class="muted">${esc(i18n('Colle l’adresse IIIF donnée par le site des Archives (bouton « IIIF » ou « Partager » de leur visionneuse). Seule la vue choisie est téléchargée.'))}</p>
-            <div class="aii-row"><input type="url" data-aii-url placeholder="https://…/manifest.json" maxlength="2000" value="${esc(url)}" aria-label="${esc(i18n('Adresse IIIF'))}"><button type="button" class="button secondary" data-aii-look>${esc(i18n('Lire'))}</button></div>
+            <div class="aii-row"><input type="url" data-aii-url placeholder="https://…/manifest.json" maxlength="2000" value="${esc(url)}" aria-label="${esc(i18n('Adresse IIIF'))}"><button type="button" class="button secondary" data-aii-look>${esc(i18n('Lire', {ctx: 'texte'}))}</button></div>
             <div data-aii-info aria-live="polite"></div>
             <div class="modal-actions"><button type="button" class="button secondary" data-aii-all hidden title="${esc(i18n('Télécharger plusieurs vues dans un recueil (l’outil des recueils)'))}">📚 ${esc(i18n('Tout le registre → recueil'))}</button><span class="spacer"></span><button type="button" class="button secondary" data-aii-x>${esc(i18n('Annuler'))}</button><button type="button" class="button" data-aii-go disabled>⬇ ${esc(i18n('Ouvrir cette vue seulement'))}</button></div></form>`;
         dg.showModal();

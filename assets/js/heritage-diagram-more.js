@@ -26,7 +26,7 @@
     const pal = spec => R.PALETTES[spec.o?.palette] || R.PALETTES.vive;
     const pick = (spec, i, c) => color(c, pal(spec)[((i % pal(spec).length) + pal(spec).length) % pal(spec).length]);
     const textW = (s, fs) => [...String(s ?? '')].reduce((w, ch) => w + (/[ilI.,:;'!|]/.test(ch) ? .28 : /[mwMW@]/.test(ch) ? .85 : /[A-Z]/.test(ch) ? .66 : /\s/.test(ch) ? .3 : .55), 0) * fs;
-    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
+    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; const n = Math.max(2, Math.ceil(max / fs / .27) + 2); if (s.length > n) s = s.slice(0, n); while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
     const T = (x, y, s, {size = 12, anchor = 'start', weight = 400, fill = 'currentColor', rotate = 0, baseline = 'middle', style = '', op = 0, halo = ''} = {}) =>
         `<text x="${r2(x)}" y="${r2(y)}" font-size="${r2(size)}" text-anchor="${anchor}" dominant-baseline="${baseline}" font-weight="${weight}" fill="${fill}"${op ? ` fill-opacity="${op}"` : ''}${rotate ? ` transform="rotate(${r2(rotate)} ${r2(x)} ${r2(y)})"` : ''}${style ? ` font-style="${style}"` : ''}${halo ? ` stroke="${halo}" stroke-width="${r2(size / 4)}" stroke-linejoin="round" paint-order="stroke"` : ''}>${esc(s)}</text>`;
     const tip = s => `<title>${esc(s)}</title>`;
@@ -223,7 +223,7 @@
         svg += `<path d="M${r2(x + 5)} ${r2(y - 5)}L${r2(x + 10)} ${r2(y)}L${r2(x + 5)} ${r2(y + 5)}L${r2(x)} ${r2(y)}Z" fill="#fff" stroke="#1d1d1f" stroke-width="1.4"/>` + T(x + 15, y, 'mariage', {size: fs * .85}); x += 15 + textW('mariage', fs * .85) + fs * 1.5;
         svg += `<circle cx="${r2(x + 4)}" cy="${r2(y)}" r="3.5" fill="#1d1d1f"/>` + T(x + 12, y, i18n('naissance d’un enfant'), {size: fs * .85});
         const sexes = [...new Set(list.map(p => p.sex))];
-        return {h: y + fs, svg, legend: sexes.map(s => ({label: SEX[s][0] === 'Inconnu' ? 'Sexe inconnu' : SEX[s][0], color: SEX[s][1]})), desc: `${list.length} enfants : de ${fmt(Math.min(...list.filter(p => p.open !== 'unknown').map(p => p.d - p.b)), 0)} à ${fmt(maxAge, 0)} ans.`};
+        return {h: y + fs, svg, legend: sexes.map(s => ({label: SEX[s][0] === 'Inconnu' ? 'Sexe inconnu' : SEX[s][0], color: SEX[s][1]})), desc: `${list.length} ${list.length > 1 ? 'enfants' : 'enfant'} : de ${fmt(Math.min(...list.filter(p => p.open !== 'unknown').map(p => p.d - p.b)), 0)} à ${fmt(maxAge, 0)} ans.`};
     }
     const sampleSib = () => [['Jean', 'h', '1788', '1861', '1812, 1830', '1813, 1815, 1818, 1821'], ['Marie', 'f', '1790', '1790', '', ''], ['Pierre', 'h', '1791', '1813', '', ''], ['Anne', 'f', '1793', '1874', '1815', '1816, 1818, 1820, 1823, 1827'], ['Louis', 'h', '1796', '1832', '1824', '1825'], ['Rose', 'f', '1799', '1891', '1822', '1823, 1826, 1829, 1834'], ['Julien', 'h', '1802', '', '', '']]
         .map(([name, sex, birth, death, marriages, children]) => ({name, sex, birth, death, marriages, children}));
@@ -588,6 +588,7 @@
         const NS = 72, bwUser = num(o.bandwidth);
         const rot = Math.max(...G.map(g => textW(g.name, fs * .9))) > slot * .95;
         G.forEach((g, k) => {
+            if (o.__anime !== undefined) svg += '<!--g-->'; // 📅 animé : un morceau par groupe (heritage-diagram-anime-temps.js)
             const cx = labW + slot * (k + .5), c = pick(spec, g.i), sd = Math.sqrt(g.s.reduce((a, v) => a + (v - g.mean) ** 2, 0) / Math.max(1, g.n - 1)), iqr = g.q3 - g.q1;
             const h = bwUser > 0 ? bwUser : Math.max((hi - lo) / 200, 1.06 * Math.min(sd || Infinity, iqr > 0 ? iqr / 1.34 : sd || Infinity) * g.n ** -.2) || (hi - lo) / 20;
             const a = Math.max(lo, g.s[0] - h * 2), b = Math.min(hi, g.s[g.n - 1] + h * 2), xs = [], ds = [];
@@ -688,7 +689,7 @@
     }
 
     /* ═════════ « Depuis l'app » : petits outils communs ═════════ */
-    const getM = q => A().api('diagram_more', {...q, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {})}), getG = q => A().api('diagram_genea', q); // getM : + le groupe et la période communs (heritage-diagram-options.js)
+    const getM = q => A().api('diagram_more', {...q, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {}), ...(window.LCNDA_EXT?.diagramLiving?.() || {})}), getG = q => A().api('diagram_genea', {...q, ...(window.LCNDA_EXT?.diagramLiving?.() || {})}); // 👁 vivants=1 si le propriétaire l'a choisi (le serveur masque sinon) // getM : + le groupe et la période communs (heritage-diagram-options.js)
     const PK = (name, o = {}) => (window.LCNDA_PICKER?.pickerField ? window.LCNDA_PICKER.pickerField({name, kind: 'person', ...o}) : '');
     const startId = () => Number(A().state?.bootstrap?.startPersonId) || null;
     const rootField = (label = 'Personne de départ') => `<span class="pk-lab">${esc(label)}</span>${PK('dm_root', {value: startId()})}`;
@@ -817,7 +818,7 @@
         html: () => box('🎻 Des âges de ma base', 'Chaque personne donne une valeur (son âge au décès, ou au mariage), rangée dans une catégorie (son siècle, son sexe).', `<label>Valeur${sel('what', [['ages_death', 'Âge au décès'], ['ages_marriage', 'Âge au mariage']], 'ages_death')}</label><label>Catégorie${sel('by', [['century', 'Siècle'], ['group', 'Sexe']], 'century')}</label>`),
         bind: (pane, io) => bindApp(pane, async () => {
             const what = val(pane, 'what'), by = val(pane, 'by'), r = await A().api('diagram_numbers', {what, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {})}); if (!r.items?.length) throw new Error(i18n('Aucune personne avec les deux dates.'));
-            const s = io.spec(); s.rows = r.items.map(it => ({group: by === 'group' ? it.group : it.century, value: it.value})).sort((a, b) => (by === 'century' ? centuryN(a.group) - centuryN(b.group) : 0));
+            const s = io.spec(); s.rows = r.items.map(it => ({group: by === 'group' ? it.group : it.century, value: it.value, ...(it.year === undefined ? {} : it.year ? {year: it.year} : {priv: '1'}) /* 📅 priv : jamais compté dans l'animation (vivant, confidentiel, né il y a moins de cent ans) */})).sort((a, b) => (by === 'century' ? centuryN(a.group) - centuryN(b.group) : 0));
             s.o = {...s.o, unit: i18n('ans'), yLabel: what === 'ages_marriage' ? i18n('Âge au mariage') : i18n('Âge au décès'), sort: by === 'century' ? '' : s.o.sort}; titleIf(s, K.violin.sample(), i18n({'ages_marriage|group': 'Âge au mariage par sexe', 'ages_marriage|': 'Âge au mariage par siècle', 'ages_death|group': 'Âge au décès par sexe'}[`${what === 'ages_marriage' ? 'ages_marriage' : 'ages_death'}|${by === 'group' ? 'group' : ''}`] || 'Âge au décès par siècle')); io.apply(s);
             return i18n('{n} valeurs prises dans ta base.', {n: r.items.length});
         }),

@@ -80,6 +80,7 @@ function l9b_http(string $step, string $url, string $accept = 'application/json'
     if ($code === 0) { throw new RuntimeException(i18n_t('Pas de connexion à Internet : réessaie quand tu seras connecté.') . ($err !== '' ? " ({$err})" : '')); }
     if ($code === 429 || $code === 503 || $code === 504) { throw new RuntimeException(i18n_t('Le site est très demandé en ce moment : réessaie dans une minute.')); }
     if ($code < 200 || $code >= 300) { throw new RuntimeException(i18n_t('Le site répond {code}.', ['code' => (string) $code])); }
+    if ($err !== '') { throw new RuntimeException(i18n_t('Téléchargement interrompu : réessaie.')); } // « 200 », puis la connexion est tombée : ce n'est pas le fichier entier
     return $body;
 }
 function l9b_fold(string $s): string
@@ -202,6 +203,7 @@ function l9b_these_kind(array $jobs): string
 /** les notices Sudoc (UNIMARC, SRU) → [{key, title, kind, discipline, city, year, author, dates, url}] */
 function l9b_sudoc_parse(string $xml): array
 {
+    if (!str_contains($xml, '</srw:searchRetrieveResponse>')) { throw new RuntimeException(i18n_t('Réponse illisible du site.')); } // une page web, ou une réponse coupée
     $out = [];
     foreach (array_slice(explode('<srw:record>', $xml), 1) as $rec) {
         $ppn = preg_match('#<controlfield tag="001">([0-9X]{8,10})</controlfield>#', $rec, $m) ? $m[1] : '';
@@ -410,6 +412,7 @@ function l9b_langues(PDO $pdo, array $q): array
     try {
         if ($qid === '') {
             $j = json_decode(l9b_http('wd_search', 'https://www.wikidata.org/w/api.php?' . http_build_query(['action' => 'query', 'list' => 'search', 'srsearch' => 'haswbstatement:P374=' . $insee, 'srlimit' => 3, 'format' => 'json'])), true);
+            if (!is_array($j['query']['search'] ?? null)) { throw new RuntimeException(i18n_t('Réponse illisible du site.')); } // rien n'est gardé d'une réponse qui n'en est pas une
             $qid = (string) ($j['query']['search'][0]['title'] ?? '');
             if (!preg_match('/^Q\d+$/', $qid)) { $data = ['qid' => '', 'labels' => []]; l9b_cache_put($key, $data); return ['ok' => true] + $data; }
         }

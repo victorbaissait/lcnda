@@ -27,6 +27,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/services_cle2_cles.php';
+require_once __DIR__ . '/envoi_prive.php'; // 🔒 la même règle pour tous les services en ligne
 
 const SC2_UA = 'LCNDA-genealogie/1.0 (logiciel de genealogie installe chez soi ; services avec cle, serie 2)';
 const SC2_CONF = 'services_cle2_conf';
@@ -230,56 +231,26 @@ function sc2_state(PDO $pdo): array
 
 /* ═════════════════════ 🛡 la vie privée : vivants et confidentiels ═════════════════════ */
 
-/** [id => 'living'|'private'|'maybe'|'failed'] pour toute la base (règle du partage : lib/website.php) */
-function sc2_hidden(PDO $pdo): array
-{
-    if (!function_exists('website_privacy')) { require_once __DIR__ . '/website.php'; }
-    try { $pv = website_privacy($pdo); } catch (Throwable $_) { throw new LcndaBadInput(i18n_t('La vérification des personnes vivantes n’a pas répondu : rien n’est envoyé.')); }
-    if (!empty($pv['failed'])) { throw new LcndaBadInput(i18n_t('La vérification des personnes vivantes n’a pas répondu : rien n’est envoyé.')); }
-    return $pv;
-}
-function sc2_fold(string $s): string
-{
-    $s = mb_strtolower(trim((string) preg_replace('/\s+/u', ' ', $s)));
-    $t = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s);
-    return ' ' . (string) preg_replace('/[^a-z0-9]+/', ' ', $t !== false && $t !== '' ? $t : $s) . ' ';
-}
-
 /**
- * Peut-on envoyer ? Personnes liées ($ids) et noms écrits dans le texte. Confidentielle : jamais. Vivante (ou peut-être) :
- * seulement si $livingOk (ton serveur, case cochée ; LanguageTool sur ton serveur). Sinon une exception qui dit pourquoi.
+ * Peut-on envoyer ? Personnes liées ($ids) et noms écrits dans le texte (la règle commune : lib/envoi_prive.php). Confidentielle : jamais.
+ * Vivante (ou peut-être) : seulement si $livingOk (ton serveur, case cochée ; LanguageTool sur ton serveur). Sinon une exception qui dit pourquoi.
  */
 function sc2_privacy_check(PDO $pdo, array $ids, string $text, bool $livingOk): void
 {
-    $pv = sc2_hidden($pdo);
-    $hidden = $pv['hidden']; $persons = $pv['persons'];
-    $isPrivate = static fn(int $id) => ($hidden[$id] ?? '') === 'private' || (int) ($persons[$id]['is_private'] ?? 0) === 1;
-    foreach ($ids as $id) {
-        $id = (int) $id; if ($id <= 0 || !isset($persons[$id])) { continue; }
-        if ($isPrivate($id)) { throw new LcndaBadInput(i18n_t('Fiche confidentielle : rien n’est envoyé à un service extérieur.')); }
-        if (isset($hidden[$id]) && !$livingOk) { throw new LcndaBadInput(i18n_t('Personne vivante (ou peut-être vivante) : rien n’est envoyé à ce service.')); }
-    }
-    if (trim($text) === '') { return; }
-    $hay = sc2_fold($text);
-    foreach ($hidden as $hid => $kind) {
-        $p = $persons[$hid] ?? null; if (!$p) { continue; }
-        $first = trim((string) $p['first_name']); $last = trim((string) $p['last_name']);
-        if ($first === '' || $last === '') { continue; }
-        $one = trim(preg_split('/\s+/u', $first)[0] ?? '');
-        foreach (array_unique([$first . ' ' . $last, $last . ' ' . $first, $one . ' ' . $last, $last . ' ' . $one]) as $full) {
-            if (mb_strlen($full) < 5 || !str_contains($hay, sc2_fold($full))) { continue; }
-            if ($isPrivate((int) $hid)) { throw new LcndaBadInput(i18n_t('Le texte nomme une personne confidentielle : rien n’est envoyé.')); }
-            if (!$livingOk) { throw new LcndaBadInput(i18n_t('Le texte nomme une personne vivante (ou peut-être vivante) : rien n’est envoyé à ce service.')); }
-        }
-    }
+    if (envoi_regle($pdo)['failed']) { throw new LcndaBadInput(i18n_t('La vérification des personnes vivantes n’a pas répondu : rien n’est envoyé.')); }
+    $why = envoi_fiches($pdo, $ids);
+    if ($why === 'private') { throw new LcndaBadInput(i18n_t('Fiche confidentielle : rien n’est envoyé à un service extérieur.')); }
+    if ($why !== '' && !$livingOk) { throw new LcndaBadInput(i18n_t('Personne vivante (ou peut-être vivante) : rien n’est envoyé à ce service.')); }
+    $why = envoi_texte($pdo, $text);
+    if ($why === 'private') { throw new LcndaBadInput(i18n_t('Le texte nomme une personne confidentielle : rien n’est envoyé.')); }
+    if ($why !== '' && !$livingOk) { throw new LcndaBadInput(i18n_t('Le texte nomme une personne vivante (ou peut-être vivante) : rien n’est envoyé à ce service.')); }
 }
 
-/** les personnes liées à un média */
-function sc2_media_people(PDO $pdo, int $mediaId): array
+/** Un document de la base peut-il partir ? Lui-même, toutes ses fiches (événement, couple, visage, portrait compris), son titre et son nom de fichier */
+function sc2_media_check(PDO $pdo, array $m, bool $livingOk): void
 {
-    $st = $pdo->prepare("SELECT entity_id FROM media_links WHERE media_id=? AND entity_type='person'");
-    $st->execute([$mediaId]); $ids = array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN)); $st->closeCursor();
-    return $ids;
+    if (in_array(envoi_media($pdo, (int) $m['id']), ['image', 'event'], true)) { throw new LcndaBadInput(i18n_t('Refusé : cette image est confidentielle ou masquée.')); }
+    sc2_privacy_check($pdo, envoi_media_fiches($pdo, (int) $m['id']), $m['title'] . "\n" . strtr((string) $m['filename'], '_', ' '), $livingOk);
 }
 function sc2_media_row(PDO $pdo, int $id): array
 {
@@ -372,7 +343,13 @@ function sc2_http(array $o): array
     unset($ch);
     if ($too) { throw new RuntimeException(i18n_t('Réponse trop grosse : arrêtée.')); }
     if ($errno && !$code) { throw new RuntimeException($clean($errno === CURLE_OPERATION_TIMEDOUT ? i18n_t('Le serveur met trop de temps à répondre.') : i18n_t('Le serveur ne répond pas (pas de réseau ?).'))); }
-    return ['code' => $code, 'body' => $body, 'type' => $type];
+    return ['code' => $code, 'body' => $body, 'type' => $type, 'cut' => $errno !== 0];
+}
+/** une image à garder : reçue en entier, sinon refusée (une moitié de photo se rangerait comme la vraie) */
+function sc2_whole(array $r): array
+{
+    if ($r['cut'] && $r['code'] === 200) { throw new RuntimeException(i18n_t('Téléchargement interrompu : réessaie.')); }
+    return $r;
 }
 
 /** une erreur lisible (jamais l'adresse complète ni la clé) */
@@ -480,6 +457,8 @@ function sc2_undo_keep(PDO $pdo, array $d): array
     $st = $pdo->prepare("SELECT id, filename FROM media WHERE id=? AND document_reference LIKE 'sc2:%' AND created_at >= datetime('now', '-1 hour')");
     $st->execute([$id]); $m = $st->fetch(PDO::FETCH_ASSOC); $st->closeCursor();
     if (!$m) { throw new LcndaBadInput(i18n_t('Rien à annuler (déjà retiré, ou trop ancien).')); }
+    require_once __DIR__ . '/media_sert_ailleurs.php'; // servie ailleurs depuis (autre fiche, portrait, album…) : elle reste
+    if ((int) $pdo->query('SELECT COUNT(*) FROM media_links WHERE media_id=' . $id)->fetchColumn() > 1 || media_sert_ailleurs($pdo, [$id], ['media_links'])) { throw new LcndaBadInput(i18n_t('Cette image est déjà utilisée ailleurs : elle reste dans les Documents.')); }
     $pdo->prepare('DELETE FROM media_links WHERE media_id=?')->execute([$id]);
     $pdo->prepare('DELETE FROM media WHERE id=?')->execute([$id]);
     $f = MEDIA_DIR . '/' . basename((string) $m['filename']); if ((string) $m['filename'] !== '' && is_file($f)) { @unlink($f); }

@@ -38,7 +38,8 @@
     }
     registerTab(); document.addEventListener('DOMContentLoaded', registerTab, {once: true});
     const goTab = v => { if (v) view = v; S().maintenanceTab = TAB; A().setModule('maintenance'); };
-    ext.siteFamilial = {open: goTab, refresh: () => bell()};
+    // call, write, when, askText, repaint : pour l'onglet 💬 Commentaires (famille-commente.js)
+    ext.siteFamilial = {open: goTab, refresh: () => bell(), call: (...a) => call(...a), write: (...a) => write(...a), when: ts => when(ts), askText: (...a) => askText(...a), repaint: () => refresh()};
 
     /* ═════ le serveur (réponse entière, même en cas de refus : « existe peut-être déjà ») ═════ */
     async function call(action, q = {}, body = null) {
@@ -52,7 +53,7 @@
         if (body) window.dispatchEvent(new CustomEvent('lcnda:data-changed', {detail: {action}}));
         return d;
     }
-    const write = (op, body = {}) => call('fc_write', {}, {op, ...body}).then(d => { bell(d.pending); return d; });
+    const write = (op, body = {}) => call('fc_write', {}, {op, ...body}).then(d => { bell(d.pending, d.comments); return d; });
 
     const when = ts => { if (!ts) return i18n('pas encore venu·e'); try { const d = new Date(ts * 1000); return UI().whenText ? UI().whenText(d.toISOString()) : d.toLocaleString(); } catch (_) { return ''; } };
     const valueText = v => (v && typeof v === 'object' ? [v.date, v.place].filter(Boolean).join(', ') : String(v ?? ''));
@@ -65,15 +66,16 @@
         const ws = A().$('#workspace');
         const head = UI().pageHeader ? UI().pageHeader({title: i18n('👪 Site familial'), help: esc(i18n('La famille regarde l’arbre depuis le réseau de la maison et propose des ajouts ; c’est toi qui décides de ce qui entre.'))}) : `<h2>${esc(i18n('👪 Site familial'))}</h2>`;
         if (GUEST()) { ws.innerHTML = `<section class="page cf-page">${head}${UI().notice ? UI().notice('info', i18n('Ce réglage ne se change que sur l’ordinateur principal : cet appareil est un appareil invité, en lecture seule.')) : ''}</section>`; return; }
-        const tabs = [['comptes', i18n('👥 Comptes')], ['propositions', i18n('📨 Propositions en attente')], ['journal', i18n('📜 Journal')], ['enligne', i18n('🌐 En ligne')]];
+        const tabs = [['comptes', i18n('👥 Comptes')], ['propositions', i18n('📨 Propositions en attente')], ...(ext.familleCommente ? [['commentaires', i18n('💬 Commentaires')]] : []), ['journal', i18n('📜 Journal')], ['enligne', i18n('🌐 En ligne')]];
         ws.innerHTML = `<section class="page cf-page" data-cf-page>${head}
-            <div class="segmented cf-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" data-cf-view="${k}" aria-selected="${view === k}" class="${view === k ? 'is-active' : ''}">${esc(l)}${k === 'propositions' ? ' <span class="cf-n" data-cf-n></span>' : ''}</button>`).join('')}</div>
+            <div class="segmented cf-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" data-cf-view="${k}" aria-selected="${view === k}" class="${view === k ? 'is-active' : ''}">${esc(l)}${k === 'propositions' ? ' <span class="cf-n" data-cf-n></span>' : k === 'commentaires' ? ' <span class="cf-n" data-cf-nc></span>' : ''}</button>`).join('')}</div>
             <div data-cf-body>${UI().spinner ? UI().spinner(i18n('Chargement…')) : ''}</div></section>`;
         const body = ws.querySelector('[data-cf-body]');
         const here = () => token === S().workspaceToken && S().module === 'maintenance' && S().maintenanceTab === TAB;
         try {
             if (view === 'comptes') await paintAccounts(body, here);
             else if (view === 'propositions') await paintProps(body, here);
+            else if (view === 'commentaires' && ext.familleCommente) await ext.familleCommente.paint(body, here);
             else if (view === 'journal') await paintJournal(body, here);
             else await paintOnline(body, here);
         } catch (e) { if (here()) body.innerHTML = UI().notice ? UI().notice('error', e.message) : esc(e.message); }
@@ -225,10 +227,10 @@
     /* ─── 📜 Journal ─── */
     let jFilter = '', jAccount = '';
     const JW = {modif: 'a modifié', acceptee: 'as accepté la proposition de', refusee: 'as refusé la proposition de', annule: 'a annulé', hors_branche: 'a essayé de modifier (refusé, hors de sa branche)', proposition: 'a proposé',
-        retiree: 'a retiré sa proposition', visite: 'a consulté des fiches', connexion: 's’est connecté·e', deconnexion: 's’est déconnecté·e', echec: 'mot de passe incorrect', invitation: 'a choisi son mot de passe', compte: 'compte', refus: 'refusé (droits)'};
+        retiree: 'a retiré sa proposition', visite: 'a consulté des fiches', connexion: 's’est connecté·e', deconnexion: 's’est déconnecté·e', echec: 'mot de passe incorrect', invitation: 'a choisi son mot de passe', commentaire: 'a écrit un commentaire', annonce: 'a proposé une annonce', com_ok: 'as accepté le message de', com_non: 'as refusé le message de', com_sup: 'as supprimé le message de', com_fichier: 'as importé les commentaires de', compte: 'compte', refus: 'refusé (droits)'};
     async function paintJournal(body, here) {
         const d = await call('fc_journal', {filter: jFilter, account: jAccount}); if (!here()) return;
-        body.innerHTML = `<div class="maintenance-panel"><div class="page-actions cf-jbar"><div class="segmented" role="tablist">${[['', 'tout'], ['modifications', 'modifications'], ['propositions', 'propositions'], ['visites', 'visites']].map(([k, l]) => `<button type="button" role="tab" data-cf-jf="${k}" class="${jFilter === k ? 'is-active' : ''}" aria-selected="${jFilter === k}">${esc(i18n(l))}</button>`).join('')}</div>
+        body.innerHTML = `<div class="maintenance-panel"><div class="page-actions cf-jbar"><div class="segmented" role="tablist">${[['', 'tout'], ['modifications', 'modifications'], ['propositions', 'propositions'], ['commentaires', 'commentaires'], ['visites', 'visites']].map(([k, l]) => `<button type="button" role="tab" data-cf-jf="${k}" class="${jFilter === k ? 'is-active' : ''}" aria-selected="${jFilter === k}">${esc(i18n(l))}</button>`).join('')}</div>
             <label>${esc(i18n('Personne :'))} <select data-cf-ja><option value="">${esc(i18n('toutes'))}</option>${d.accounts.map(a => `<option value="${a.id}"${String(a.id) === jAccount ? ' selected' : ''}>${esc(a.name)}</option>`).join('')}</select></label></div>
             ${d.items.length ? `<ul class="cf-journal">${d.items.map(x => `<li><span class="muted">${esc(when(x.ts))}</span> <b>${esc(x.account || i18n('Toi'))}</b> ${esc(i18n(JW[x.kind] || x.kind))}${x.kind === 'visite' ? ` (${x.n})` : ''}
                 ${x.label ? ` <b>${esc(x.label)}</b>` : ''}${x.detail ? ` — ${esc(x.detail)}` : ''}${x.device ? ` <small class="muted">· ${esc(x.device)}</small>` : ''}
@@ -332,26 +334,27 @@
     });
 
     /* ═════ 🔔 la pastille sur la cloche ═════ */
-    async function bell(known) {
+    async function bell(known, knownC) {
         if (GUEST() || !window.GENEALOGY_READY) return;
-        let n = typeof known === 'number' ? known : null;
-        if (n === null) { try { n = (await call('fc_count')).pending || 0; } catch (_) { return; } }
+        let n = typeof known === 'number' ? known : null, c = Number(knownC) || 0; // c : 💬 les messages à regarder
+        if (n === null || typeof knownC !== 'number') { try { const r = await call('fc_count'); n = r.pending || 0; c = r.comments || 0; } catch (_) { return; } }
         document.querySelectorAll('[data-cf-n]').forEach(x => { x.textContent = n ? String(n) : ''; });
+        document.querySelectorAll('[data-cf-nc]').forEach(x => { x.textContent = c ? String(c) : ''; });
         const meta = document.querySelector('.topbar-meta'); if (!meta) return;
         let b = document.getElementById('fc-bell-open');
-        if (!cfg().cloche || !n) { b?.remove(); return; }
+        if (!cfg().cloche || !(n + c)) { b?.remove(); return; }
         if (!b) {
             b = document.createElement('button'); b.type = 'button'; b.id = 'fc-bell-open'; b.className = 'screen-tool succ-bell-btn cf-bell';
             b.innerHTML = '<span aria-hidden="true" data-cf-bell-ico>🔔</span><span class="succ-bell-n" data-cf-bell-n></span>';
-            b.addEventListener('click', () => goTab('propositions'));
+            b.addEventListener('click', () => goTab(b.dataset.to || 'propositions'));
             const succ = document.getElementById('succ-bell-open');
             meta.insertBefore(b, succ || meta.querySelector('#genealogy-switch') || null);
         }
         // la cloche des échéances (usage successoral) est déjà là : celle-ci prend l'enveloppe, pour ne pas montrer deux cloches
         const succVisible = !!document.getElementById('succ-bell-open') && !document.getElementById('succ-bell-open').hidden;
         b.querySelector('[data-cf-bell-ico]').textContent = succVisible ? '📨' : '🔔';
-        b.querySelector('[data-cf-bell-n]').textContent = String(n);
-        const lab = i18n('📨 Propositions en attente : {n}', {n}); b.title = lab; b.setAttribute('aria-label', lab);
+        b.querySelector('[data-cf-bell-n]').textContent = String(n + c); b.dataset.to = n ? 'propositions' : 'commentaires';
+        const lab = [n ? i18n('📨 Propositions en attente : {n}', {n}) : '', c ? i18n('💬 Messages à regarder : {n}', {n: c}) : ''].filter(Boolean).join(' · '); b.title = lab; b.setAttribute('aria-label', lab);
     }
     function start() {
         if (GUEST() || !window.GENEALOGY_READY) return;

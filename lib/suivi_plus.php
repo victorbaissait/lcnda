@@ -95,8 +95,10 @@ function suivi_plus_get(PDO $pdo, string $op, array $get): array
 {
     // 💶 les dépenses sont lues à l'ouverture de l'app : sans table (aucune dépense encore notée), rien à créer pour lire
     if ($op === 'plus_expenses' && !db_table_exists($pdo, 'animal_expenses')) { return ['expenses' => [], 'pets' => (object) [], 'care' => (object) []]; }
+    if ($op === 'plus_pastures' && !(function_exists('suivi_read_ready') ? suivi_read_ready($pdo) : db_table_exists($pdo, 'track_sites'))) { return ['parcels' => [], 'moves' => [], 'groups' => [], 'pets' => (object) [], 'transhumances' => []]; }
     if ($op === 'plus_pastures' && !db_table_exists($pdo, 'pasture_moves')) { return sp_pastures($pdo); } // 🌾 les parcelles et les troupeaux, sans les tables encore vides
-    suivi_plus_schema($pdo);
+    // une lecture n'écrit jamais : suivi_plus_schema (CREATE TABLE) seulement dans suivi_plus_write ; une table absente se lit vide
+    if ($op === 'plus_expenses' && !db_table_exists($pdo, 'animal_health')) { return ['expenses' => [], 'pets' => (object) [], 'care' => (object) []]; }
     return match ($op) {
         'plus_animal' => sp_animal($pdo, safe_int($get['id'] ?? 0)),
         'plus_expenses' => sp_expenses_all($pdo),
@@ -109,7 +111,11 @@ function suivi_plus_get(PDO $pdo, string $op, array $get): array
 function sp_animal(PDO $pdo, int $id): array
 {
     suivi_need_pet($pdo, $id);
-    $q = static function (string $sql, array $p) use ($pdo): array { $s = $pdo->prepare($sql); $s->execute($p); return $s->fetchAll(PDO::FETCH_ASSOC); };
+    $q = static function (string $sql, array $p) use ($pdo): array {
+        preg_match_all('/\b(?:FROM|JOIN)\s+([a-z_]+)/i', $sql, $m); // une table pas encore créée (rien de noté) : rien à lire
+        foreach ($m[1] as $t) { if (!db_table_exists($pdo, $t)) { return []; } }
+        $s = $pdo->prepare($sql); $s->execute($p); return $s->fetchAll(PDO::FETCH_ASSOC);
+    };
     $groups = array_map('intval', array_column($q("SELECT group_id FROM animal_memberships WHERE pet_id=? AND end_date=''", [$id]), 'group_id'));
     $in = $groups ? implode(',', $groups) : '0';
     $moves = $q("SELECT * FROM pasture_moves WHERE pet_id=? OR group_id IN ($in) ORDER BY start_iso, id", [$id]);
@@ -426,6 +432,7 @@ function sp_remind_clear(PDO $pdo, array $d): array
 /** Les rappels tenus, pour montrer leur date : clé → date */
 function sp_reminders(PDO $pdo, string $prefix): array
 {
+    if (!db_table_exists($pdo, 'suivi_plus_reminders') || !db_table_exists($pdo, 'standalone_reminders')) { return []; } // pas encore de rappel : rien à lire (jamais créé en lecture)
     $s = $pdo->prepare("SELECT k.rkey, r.reminder_due_at, r.reminder_done FROM suivi_plus_reminders k JOIN standalone_reminders r ON r.id=k.reminder_id WHERE k.rkey LIKE ?"); $s->execute([$prefix . '%']);
     $out = []; foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) { $out[(string) $r['rkey']] = ['due' => (string) $r['reminder_due_at'], 'done' => (bool) $r['reminder_done']]; }
     return $out;

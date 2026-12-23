@@ -1,0 +1,158 @@
+fr ¦ cs ¦ sv ¦ da
+# Mots à deux sens : le même mot français, une autre traduction selon l’endroit (« contexte|Mot », ou le mot avec son pictogramme)
+# Jeux : une partie qu’on joue (pas la partie d’un morceau)
+↺ Nouvelle partie ¦ ↺ Nová hra ¦ ↺ Nytt spel ¦ ↺ Nyt spil
+🔄 Nouvelle partie ¦ 🔄 Nová hra ¦ 🔄 Nytt spel ¦ 🔄 Nyt spil
+▶ Nouvelle partie ¦ ▶ Nová hra ¦ ▶ Nytt spel ¦ ▶ Nyt spil
+🔁 Nouvelle partie ¦ 🔁 Nová hra ¦ 🔁 Nytt spel ¦ 🔁 Nyt spil
+# Réglages avancés (pas « avancé d’un cran »)
+✨ Avancé ¦ ✨ Pokročilé ¦ ✨ Avancerat ¦ ✨ Avanceret
+# Coupé = éteint, arrêté (pas « coupé » du blason)
+correcteur|Coupé ¦ Vypnuto ¦ Av ¦ Fra
+eteint|Coupé ¦ Vypnuto ¦ Av ¦ Fra
+# Rendu : un objet prêté est rendu ; un travail est à rendre (pas le rendu d’une image)
+pret|Rendu ¦ Vráceno ¦ Återlämnat ¦ Returneret
+echeance|Rendu ¦ Odevzdání ¦ Inlämning ¦ Aflevering
+# Vierge = vide, à remplir (pas la constellation)
+vide|Vierge ¦ Prázdné ¦ Tomt ¦ Tom
+# Lire, lecture : un texte, un document (pas un son ni une vidéo)
+texte|Lire ¦ Číst ¦ Läs ¦ Læs
+👁 Lire ¦ 👁 Číst ¦ 👁 Läsa ¦ 👁 Læse
+📖 Lire ¦ 📖 Číst ¦ 📖 Läs ¦ 📖 Læs
+texte|Lecture ¦ Čtení ¦ Läsning ¦ Læsning
+theatre|Lecture ¦ Čtení ¦ Uppläsning ¦ Oplæsning
+# Diffusion : faire connaître un site ; passer à la télévision (pas la lumière diffuse)
+🚀 Diffusion ¦ 🚀 Zveřejnění ¦ 🚀 Spridning ¦ 🚀 Udbredelse
+tele|Diffusion ¦ Vysílání ¦ Sändning ¦ Udsendelse
+# Indice : ce qui met sur la voie (le mot seul) ; un coup de pouce dans un jeu ; le petit chiffre en bas (typographie)
+typo|Indice ¦ Dolní index ¦ Nedsänkt ¦ Sænket skrift
+jeu|Indice ¦ Nápověda ¦ Ledtråd ¦ Hint
+💡 Un indice ¦ 💡 Nápověda ¦ 💡 En ledtråd ¦ 💡 Et hint
+# Planche à découper aux ciseaux (pas celle de la cuisine)
+papier|Planche à découper ¦ Vystřihovánka ¦ Klippark ¦ Klippeark
+# Reçu : un envoi, un document est arrivé (le mot seul) ; un compagnon est reçu, admis
+compagnon|Reçu ¦ Přijat ¦ Antagen ¦ Optaget
+# Séjour : passer quelques jours quelque part (pas la pièce de la maison)
+visite|Séjour ¦ Pobyt ¦ Vistelse ¦ Ophold
+＋ Séjour ¦ ＋ Pobyt ¦ ＋ Vistelse ¦ ＋ Ophold
+# Personne = aucun (pas « une personne »)
+aucun|Personne ¦ Nikdo ¦ Ingen ¦ Ingen
+# Genre : celui d’un film, d’un livre, d’une musique ; une sorte (le mot seul : homme ou femme)
+oeuvre|Genre ¦ Žánr ¦ Kategori ¦ Kategori
+sorte|Genre ¦ Druh ¦ Typ ¦ Type
+# Les rangs d’une espèce animale ou végétale : genre, classe, ordre, famille
+taxon|Genre ¦ Rod ¦ Släkte ¦ Slægt
+taxon|Classe ¦ Třída ¦ Klass ¦ Klasse
+taxon|Ordre ¦ Řád ¦ Ordning ¦ Orden
+taxon|Famille ¦ Čeleď ¦ Familj ¦ Familie
+# Ordre : appris à un chien ; ordre religieux (le mot seul : l’ordre dans lequel on range)
+＋ Ordre ¦ ＋ Povel ¦ ＋ Kommando ¦ ＋ Kommando
+🎓 Ordre ¦ 🎓 Povel ¦ 🎓 Kommando ¦ 🎓 Kommando
+religion|Ordre ¦ Řád ¦ Orden ¦ Orden
+# Chaleur : celle d’une chienne ; une carte de chaleur (le mot seul : la chaleur des couleurs)
+＋ Chaleur ¦ ＋ Hárání ¦ ＋ Löp ¦ ＋ Løbetid
+🌡 Chaleur ¦ 🌡 Hárání ¦ 🌡 Löp ¦ 🌡 Løbetid
+carto|Chaleur ¦ Teplotní mapa ¦ Värmekarta ¦ Varmekort
+# Scène : celle d’un film ou d’un récit (le mot seul : la scène du théâtre)
+film|Scène ¦ Scéna ¦ Scen ¦ Scene
+# Saison : d’une série, d’un sport ou d’un théâtre, d’un nichoir (le mot seul : la saison de l’année)
+serie|Saison ¦ Řada ¦ Säsong ¦ Sæson
+serie|Saisons ¦ Řady ¦ Säsonger ¦ Sæsoner
+sport|Saison ¦ Sezóna ¦ Säsong ¦ Sæson
+nid|Saison ¦ Sezóna ¦ Häckningssäsong ¦ Ynglesæson
+# Tableau : celui où l’on épingle (enquête, annonces) ; une peinture (le mot seul : lignes et colonnes)
+enquete|Tableau ¦ Tabule ¦ Tavla ¦ Tavle
+📌 Tableau ¦ 📌 Nástěnka ¦ 📌 Anslagstavla ¦ 📌 Opslagstavle
+🖼 Tableau ¦ 🖼 Obraz ¦ 🖼 Tavla ¦ 🖼 Maleri
+peinture|Tableau ¦ Obraz ¦ Tavla ¦ Maleri
+# Palmarès : les gagnants d’un concours ; les meilleurs scores (le mot seul : les prix reçus par une personne)
+gagnants|Palmarès ¦ Vítězové ¦ Vinnare ¦ Vindere
+scores|Palmarès ¦ Nejlepší výsledky ¦ Topplista ¦ Bedste resultater
+# Rejouer : refaire un calcul (le mot seul : rejouer une partie ; « forme|Rejouer » : revoir une animation)
+calcul|Rejouer ¦ Spustit znovu ¦ Kör igen ¦ Kør igen
+# Instantané : une copie à un moment donné (le mot seul : tout de suite)
+copie|Instantané ¦ Snímek ¦ Ögonblicksbild ¦ Øjebliksbillede
+📸 Instantané ¦ 📸 Snímek ¦ 📸 Ögonblicksbild ¦ 📸 Øjebliksbillede
+# La feuille : la feuille de marque du Yams (le mot seul : la feuille de papier)
+yams|La feuille ¦ Záznamový list ¦ Protokollet ¦ Pointblokken
+# Diapositive : la photo sur film (le mot seul : la page d’une présentation)
+photo|Diapositive ¦ Diapozitiv ¦ Diabild ¦ Lysbillede
+# Présentation : un diaporama ; qui présente une émission ; quelques mots pour présenter (le mot seul : la disposition à l’écran)
+🖥️ Présentation ¦ 🖥️ Prezentace ¦ 🖥️ Presentation ¦ 🖥️ Præsentation
+emission|Présentation ¦ Moderátoři ¦ Programledare ¦ Værter
+texte|Présentation ¦ Úvod ¦ Introduktion ¦ Introduktion
+# Dossier : une affaire (succession, preuve) ; les papiers d’un animal (le mot seul : le dossier où l’on range des fichiers)
+affaire|Dossier ¦ Spis ¦ Ärende ¦ Sag
+animal|Dossier ¦ Dokumenty ¦ Papper ¦ Papirer
+# Proposer : l’app ou un cousin fait une proposition (le mot seul : proposer une réponse dans un jeu)
+✎ Proposer ¦ ✎ Navrhnout ¦ ✎ Föreslå ¦ ✎ Foreslå
+# Remplir : un formulaire, une salle (le mot seul : remplir de couleur)
+✎ Remplir ¦ ✎ Vyplnit ¦ ✎ Fyll i ¦ ✎ Udfyld
+＋ Remplir ¦ ＋ Vyplnit ¦ ＋ Fyll i ¦ ＋ Udfyld
+champ|Remplir ¦ Vyplnit ¦ Fyll i ¦ Udfyld
+salle|Remplir ¦ Vyplnit ¦ Fyll i ¦ Udfyld
+# Poser : poser des cartes sur la table (le mot seul : insérer)
+jeu|Poser ¦ Vyložit ¦ Lägg ut ¦ Læg ud
+# Analyse : une prise de sang (le mot seul : l’analyse en mathématiques)
+＋ Analyse ¦ ＋ Rozbor ¦ ＋ Prov ¦ ＋ Prøve
+🧪 Analyse ¦ 🧪 Rozbor ¦ 🧪 Prov ¦ 🧪 Prøve
+# Nouveau site : un site web (« ＋ Nouveau site » seul : un lieu où l’on suit des animaux)
+web|＋ Nouveau site ¦ ＋ Nový web ¦ ＋ Ny webbplats ¦ ＋ Nyt websted
+# arrivé : à destination, en avion ou en train (le mot seul : a fini la course)
+voyage|arrivé ¦ na místě ¦ framme ¦ ankommet
+# Classe : celle de l’école ; une catégorie (le mot seul : l’année de recrutement des soldats)
+ecole|Classe ¦ Třída ¦ Klass ¦ Klasse
+Classe : ¦ Třída: ¦ Klass: ¦ Klasse:
+sorte|Classe ¦ Třída ¦ Klass ¦ Klasse
+# Capitale : la ville (le mot seul : la première lettre en majuscule)
+⭑ Capitale ¦ ⭑ Hlavní město ¦ ⭑ Huvudstad ¦ ⭑ Hovedstad
+# Carnet : le carnet d’adresses des soignants (le mot seul : les nouvelles de la famille dans un journal)
+🧑‍⚕️ Carnet ¦ 🧑‍⚕️ Adresář ¦ 🧑‍⚕️ Adressbok ¦ 🧑‍⚕️ Adressebog
+# Couverture : celle d’un livre (le mot seul : celle d’un toit)
+Couverture… ¦ Obálka… ¦ Omslag… ¦ Omslag…
+# Entrée, Sortie : les deux dates du ticket de caisse d’une vie (le mot seul « Entrée » : la touche du clavier)
+ticket|Entrée ¦ Příchod ¦ In ¦ Ind
+ticket|Sortie ¦ Odchod ¦ Ut ¦ Ud
+# Fin : un trait fin (le mot seul : la fin)
+trait|Fin ¦ Tenký ¦ Tunn ¦ Tynd
+# Garde : qui garde l’animal (le mot seul : tiens, dans un exercice)
+🐕 Garde ¦ 🐕 Hlídání ¦ 🐕 Djurvakt ¦ 🐕 Dyrepasser
+# Lancer : démarrer (le mot seul : lancer les dés)
+▶ Lancer ¦ ▶ Spustit ¦ ▶ Starta ¦ ▶ Start
+# mesure : prendre une mesure (le mot seul : la mesure en musique)
+projet|mesure ¦ měření ¦ mätning ¦ måling
+# pièces : celles d’une maison (le mot seul : celles d’un puzzle)
+maison|pièce ¦ místnost ¦ rum ¦ rum
+maison|pièces ¦ místností ¦ rum ¦ rum
+# Portée : les petits d’une chienne (le mot seul : jusqu’où ça va)
+＋ Portée ¦ ＋ Vrh ¦ ＋ Kull ¦ ＋ Kuld
+# Signe : la personne signe (le mot seul : le signe)
+perfo|Signe ¦ Podepisuje ¦ Undertecknar ¦ Underskriver
+# deniers : la couleur des cartes (le mot seul : la monnaie)
+carte|deniers ¦ mince ¦ mynt ¦ mønter
+# Le lien : l’adresse à envoyer (le mot seul : le lien de parenté)
+🔗 Le lien ¦ 🔗 Odkaz ¦ 🔗 Länken ¦ 🔗 Linket
+# Le plan de métro des familles : lignes, noms de lignes, correspondances (les mots seuls : lignes d’un tableau, nom de famille, ressemblances)
+metro|Ligne ¦ Linka ¦ Linje ¦ Linje
+metro|Lignes ¦ Linky ¦ Linjer ¦ Linjer
+metro|Les lignes ¦ Linky ¦ Linjerna ¦ Linjerne
+metro|Nom ¦ Název ¦ Namn ¦ Navn
+metro|Correspondances ¦ Přestupy ¦ Byten ¦ Skift
+# Mélanger : les cartes, les pièces (le mot seul : mélanger des couleurs)
+mahjong|Mélanger ¦ Zamíchat ¦ Blanda ¦ Bland
+🔀 Mélanger ¦ 🔀 Zamíchat ¦ 🔀 Blanda ¦ 🔀 Bland
+🔄 Mélanger ¦ 🔄 Zamíchat ¦ 🔄 Blanda ¦ 🔄 Bland
+# Nouveau plan : le plan des lieux où vivent les animaux (le mot seul : le plan d’un texte)
+＋ Nouveau plan ¦ ＋ Nový plánek ¦ ＋ Ny situationsplan ¦ ＋ Ny situationsplan
+# Annuler : revenir en arrière (le mot seul : renoncer)
+cartons3|Annuler ¦ Zpět ¦ Ångra ¦ Fortryd
+# Page de garde : la première page (les mots seuls : la feuille collée sous la couverture)
+📕 Page de garde ¦ 📕 Titulní strana ¦ 📕 Titelsida ¦ 📕 Titelside
+📕 Page de garde… ¦ 📕 Titulní strana… ¦ 📕 Titelsida… ¦ 📕 Titelside…
+# Ranger : mettre dans l’ordre (le mot seul : mettre à sa place)
+↕ Ranger ¦ ↕ Seřadit ¦ ↕ Ordna ¦ ↕ Sortér
+# Bataille : une vraie bataille (le mot seul : le jeu de cartes)
+histoire|Bataille ¦ Bitva ¦ Slag ¦ Slag
+roman|Acte {n} ¦ {n}. dějství ¦ Akt {n} ¦ Akt {n}
+depart|revenu ¦ vrátil se ¦ återvände ¦ kom tilbage
+depart|resté ¦ zůstal ¦ stannade ¦ blev

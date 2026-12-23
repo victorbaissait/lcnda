@@ -202,7 +202,8 @@ function pf_dispatch(string $action, bool $isWrite, array $payload): never
         if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) { throw new RuntimeException('Impossible de créer le dossier des polices (dossier des données en lecture seule ?).'); }
         $newId = bin2hex(random_bytes(12));
         $dest = $dir . '/' . $newId . '.' . $ext;
-        if (!move_uploaded_file((string) $_FILES['file']['tmp_name'], $dest)) { throw new RuntimeException('Impossible d’enregistrer la police (dossier des données en lecture seule ?).'); }
+        require_once __DIR__ . '/fichier_recu.php';
+        if (!received_file_keep((string) $_FILES['file']['tmp_name'], $dest)) { throw new RuntimeException('Impossible d’enregistrer la police (dossier des données en lecture seule ?).'); }
         @chmod($dest, 0644);
         $f = ['id' => $newId, 'name' => $name, 'ext' => $ext, 'size' => $size, 'added' => date('c'), 'aliases' => [], 'deleted' => 0];
         $fonts[] = $f;

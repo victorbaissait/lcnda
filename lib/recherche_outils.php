@@ -26,6 +26,7 @@ declare(strict_types=1);
 function ro_ensure(PDO $pdo): void
 {
     static $done = false; if ($done) { return; }
+    if (db_read_request_shadow($pdo, ['ro_undo', 'ro_label_rules'], __FUNCTION__)) { return; } // 🔒 une lecture (GET) ne crée rien : tables temporaires vides
     $pdo->exec("CREATE TABLE IF NOT EXISTS ro_undo (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, summary TEXT NOT NULL DEFAULT '',
         payload_json TEXT NOT NULL DEFAULT '{}', undone INTEGER NOT NULL DEFAULT 0, created_at TEXT DEFAULT CURRENT_TIMESTAMP)");
     $pdo->exec("CREATE TABLE IF NOT EXISTS ro_label_rules (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL DEFAULT '', label_id INTEGER NOT NULL,
@@ -81,7 +82,7 @@ function ro_dispatch(PDO $pdo, string $action, bool $isWrite, array $data): neve
 
 function ro_undo_save(PDO $pdo, string $kind, string $summary, array $payload): int
 {
-    $pdo->prepare('INSERT INTO ro_undo(kind, summary, payload_json) VALUES(?,?,?)')->execute([$kind, $summary, json_encode($payload, JSON_UNESCAPED_UNICODE)]);
+    $pdo->prepare('INSERT INTO ro_undo(kind, summary, payload_json) VALUES(?,?,?)')->execute([$kind, $summary, json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)]);
     return (int) $pdo->lastInsertId();
 }
 
@@ -103,6 +104,7 @@ function ro_undo(PDO $pdo, array $data): array
     switch ($row['kind']) {
         case 'replace':
         case 'place_replace':
+            if (!empty($p['merge'])) { require_once __DIR__ . '/lieux_doublons.php'; $n = ld_unmerge_pair($pdo, $p['merge']); break; }
             if (!empty($p['deleted_place'])) { $snap = $p['deleted_place']; $ex = $pdo->prepare('SELECT 1 FROM places WHERE id=?'); $ex->execute([(int) $snap['id']]); if (!$ex->fetchColumn()) { insert_snapshot_row($pdo, 'places', $snap); $n++; } } // le lieu d'abord : les lignes pointent vers lui
             foreach (array_reverse($p['changes'] ?? []) as $c) { $n += ro_set_if($pdo, (string) $c['t'], (string) $c['c'], (int) $c['id'], $c['after'], $c['before']); }
             break;
@@ -141,6 +143,12 @@ function ro_redo(PDO $pdo, array $data): array
     switch ($row['kind']) {
         case 'replace':
         case 'place_replace':
+            if (!empty($p['merge'])) {
+                require_once __DIR__ . '/lieux_doublons.php';
+                $p['merge'] = ld_merge_pair($pdo, (int) $p['merge']['from'], (int) $p['merge']['to'], null, false); $n = count($p['merge']['changes']) + count($p['merge']['deleted']);
+                $pdo->prepare('UPDATE ro_undo SET payload_json=? WHERE id=?')->execute([json_encode($p, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE), (int) $row['id']]);
+                break;
+            }
             foreach ($p['changes'] ?? [] as $c) { $n += ro_set_if($pdo, (string) $c['t'], (string) $c['c'], (int) $c['id'], $c['before'], $c['after']); }
             if (!empty($p['deleted_place'])) { $pdo->prepare('DELETE FROM places WHERE id=? AND NOT EXISTS (SELECT 1 FROM events WHERE place_id=?)')->execute([(int) $p['deleted_place']['id'], (int) $p['deleted_place']['id']]); }
             break;
@@ -311,11 +319,12 @@ function ro_replace_apply(PDO $pdo, array $data): array
 
 const RO_KIN_RELATIONS = ['ancestors', 'descendants', 'parents', 'grandparents', 'children', 'grandchildren', 'siblings', 'uncles', 'nephews', 'cousins', 'second_cousins', 'spouses'];
 
-function ro_family_maps(PDO $pdo): array
+/** $blood : sans le beau-parent ni la famille d'accueil (h_not_blood), comme les frères, oncles et cousins de la fiche */
+function ro_family_maps(PDO $pdo, bool $blood = false): array
 {
     $parents = []; $children = []; $spouses = [];
-    foreach ($pdo->query('SELECT fc.child_id, f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id')->fetchAll(PDO::FETCH_NUM) as [$c, $a, $b]) {
-        foreach ([$a, $b] as $par) { if ($par) { $parents[(int) $c][(int) $par] = true; $children[(int) $par][(int) $c] = true; } }
+    foreach ($pdo->query('SELECT fc.child_id, f.partner1_id, f.partner2_id, fc.relation_to_partner1, fc.relation_to_partner2 FROM family_children fc JOIN families f ON f.id=fc.family_id')->fetchAll(PDO::FETCH_NUM) as [$c, $a, $b, $ra, $rb]) {
+        foreach ([[$a, $ra], [$b, $rb]] as [$par, $rel]) { if ($par && !($blood && h_not_blood($rel))) { $parents[(int) $c][(int) $par] = true; $children[(int) $par][(int) $c] = true; } }
     }
     foreach ($pdo->query('SELECT partner1_id, partner2_id FROM families WHERE partner1_id IS NOT NULL AND partner2_id IS NOT NULL')->fetchAll(PDO::FETCH_NUM) as [$a, $b]) {
         $spouses[(int) $a][(int) $b] = true; $spouses[(int) $b][(int) $a] = true;
@@ -337,7 +346,7 @@ function ro_kin_walk(array $map, array $start, int $max): array
 
 function ro_kin_ids(PDO $pdo, int $pid, string $rel): array
 {
-    [$P, $C, $S] = ro_family_maps($pdo);
+    [$P, $C, $S] = ro_family_maps($pdo, !in_array($rel, ['parents', 'children'], true)); // les parents et les enfants directs : tous, comme sur la fiche
     $up = fn(array $ids, int $n) => array_keys(array_filter(ro_kin_walk($P, $ids, $n), static fn($g) => $g === $n));
     $down = fn(array $ids, int $n) => array_keys(array_filter(ro_kin_walk($C, $ids, $n), static fn($g) => $g === $n));
     $siblingsOf = function (array $ids) use ($P, $C): array { $out = []; foreach ($ids as $id) { foreach (array_keys($P[$id] ?? []) as $par) { foreach (array_keys($C[$par] ?? []) as $sib) { if ($sib !== $id) { $out[$sib] = true; } } } } return array_keys(array_diff_key($out, array_flip($ids))); };
@@ -413,7 +422,7 @@ function ro_compare(PDO $pdo, array $q): array
     $people = array_values(array_map(static fn($p) => ['id' => (int) $p['id'], 'first_name' => $p['first_name'] ?? '', 'last_name' => $p['last_name'] ?? '', 'gender' => $p['gender'] ?? 'unknown',
         'birth_year' => $p['birth_year'] ?? null, 'birth_date' => $p['birth_date'] ?? '', 'death_year' => $p['death_year'] ?? null, 'death_date' => $p['death_date'] ?? '', 'living_status' => $p['living_status'] ?? ''],
         collection_people($pdo, array_slice($ids, 0, 2000))));
-    usort($people, static fn($x, $y) => strcasecmp($x['last_name'] . ' ' . $x['first_name'], $y['last_name'] . ' ' . $y['first_name']));
+    usort($people, static fn($x, $y) => fold_cmp($x['last_name'] . ' ' . $x['first_name'], $y['last_name'] . ' ' . $y['first_name']));
     return ['people' => $people, 'count' => count($ids), 'a' => ['name' => $na, 'count' => count($a)], 'b' => ['name' => $nb, 'count' => count($b)], 'op' => $op];
 }
 
@@ -654,17 +663,23 @@ function ro_place_replace_apply(PDO $pdo, array $data): array
     $from = safe_int($data['from'] ?? 0); $to = safe_int($data['to'] ?? 0);
     if (!$from || !$to || $from === $to) { throw new RuntimeException('Choisis deux lieux différents.'); }
     $a = ro_place_row($pdo, $from); $b = ro_place_row($pdo, $to);
+    if (!empty($data['delete_from']) && $data['delete_from'] !== '0') { // le lieu s'en va : tout ce qui le désigne (étiquettes, notes, parcelles, sources…) passe à l'autre
+        require_once __DIR__ . '/lieux_doublons.php';
+        $m = ld_merge_pair($pdo, $from, $to, null, false); $n = count($m['changes']) + count($m['deleted']);
+        $summary = sprintf('Lieu « %s » remplacé par « %s » (%d)', $a['name'], $b['name'], $n);
+        $undoId = ro_undo_save($pdo, 'place_replace', $summary, ['merge' => $m]);
+        log_change($pdo, 'place', $from, 'update', $summary, ['place' => $a, 'rows' => $n], ['place_id' => $to]);
+        return ['count' => $n, 'deleted' => true, 'undo_id' => $undoId];
+    }
     $changes = [];
     foreach (ro_place_tables($pdo) as $t) {
         foreach ($pdo->query("SELECT id FROM {$t} WHERE place_id=" . $from)->fetchAll(PDO::FETCH_COLUMN) as $rid) { $changes[] = ['t' => $t, 'c' => 'place_id', 'id' => (int) $rid, 'before' => $from, 'after' => $to]; }
         $pdo->exec("UPDATE OR IGNORE {$t} SET place_id=" . $to . ' WHERE place_id=' . $from); // OR IGNORE : une ligne que le lieu gardé a déjà (population de la même année…) reste au lieu remplacé au lieu de « UNIQUE constraint failed »
     }
-    $deleted = null;
-    if (!empty($data['delete_from']) && $data['delete_from'] !== '0') { $deleted = $a; $pdo->prepare('DELETE FROM places WHERE id=?')->execute([$from]); }
     $summary = sprintf('Lieu « %s » remplacé par « %s » (%d)', $a['name'], $b['name'], count($changes));
-    $undoId = ro_undo_save($pdo, 'place_replace', $summary, ['changes' => $changes, 'deleted_place' => $deleted]);
+    $undoId = ro_undo_save($pdo, 'place_replace', $summary, ['changes' => $changes]);
     log_change($pdo, 'place', $from, 'update', $summary, ['place' => $a, 'rows' => count($changes)], ['place_id' => $to]);
-    return ['count' => count($changes), 'deleted' => (bool) $deleted, 'undo_id' => $undoId];
+    return ['count' => count($changes), 'deleted' => false, 'undo_id' => $undoId];
 }
 
 /* ═════ 🏷 Étiquettes : règles automatiques ═════ */

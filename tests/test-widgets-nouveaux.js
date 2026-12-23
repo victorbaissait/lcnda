@@ -104,7 +104,8 @@ const inDays = n => iso(new Date(Date.now() + n * 864e5));
             const bud = await text('wn_budget'); assert.match(bud, /38/); assert.match(bud, /60/); assert.match(bud, /Acte payant/);
             assert.match(await text('wn_colis'), /2[\s\S]*choses à envoyer/);
             const reb = await text('wn_rebours'); assert.match(reb, /Archives de Tulle/); assert.match(reb, /Dans 9 jours/);
-            const liv = await text('wn_livre'); assert.match(liv, /Le livre des MAZAUD/); assert.match(liv, /3 pages/); assert.match(liv, /1 page faite/); // la page 2 n'a qu'un titre de chapitre et un cadre vide assert.match(liv, /1 chapitre vide/); assert.match(liv, /Les LACOMBE/); assert.match(liv, /1 photo à trouver/);
+            const liv = await text('wn_livre'); assert.match(liv, /Le livre des MAZAUD/); assert.match(liv, /3 pages/); assert.match(liv, /1 page faite/); // la page 2 n'a qu'un titre de chapitre et un cadre vide
+            assert.match(liv, /1 chapitre vide/); assert.match(liv, /Les LACOMBE/); assert.match(liv, /1 photo à trouver/);
             const all = await p.$eval('#workspace', b => b.innerText); assert.doesNotMatch(all, /Hortense|VALOMBRE/);
         });
         await t('✎ les réglages de chaque widget se lisent et se relisent', async () => {

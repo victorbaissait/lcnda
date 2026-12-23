@@ -244,7 +244,7 @@
             <label class="checkbox-line mp-local"><input type="checkbox" data-mp-local ${from === 'place' ? 'checked' : ''}> ${esc(T('Seulement pour cette commune ({c})', {c: name || T('celle-ci')}))}</label>`}
             <h4>${esc(T('En haut de la page'))}</h4><ul class="mp-list mp-top">${topIds.map(k => li(k, true)).join('')}</ul>
             <h4>${esc(T('Les parties, dans l’ordre'))}</h4><ol class="mp-list" data-mp-order>${order.filter(k => !topIds.includes(k) && here.has(k)).map(k => li(k, false)).join('')}</ol>
-            ${ro ? '' : `<p><button type="button" class="button small secondary" data-mp-reset>↶ ${esc(T('Réinitialiser'))}</button> <small class="muted">${esc(from === 'place' ? T('remet cette commune comme les autres') : T('remet l’ordre et les parties de départ'))}</small></p>`}`;
+            ${ro ? '' : `<p><button type="button" class="button small secondary" data-mp-reset>↺ ${esc(T('Remettre comme au départ'))}</button> <small class="muted">${esc(from === 'place' ? T('remet cette commune comme les autres') : T('remet l’ordre et les parties de départ'))}</small></p>`}`;
         // rien n'a changé (une partie de plus s'est dessinée, la page s'est rangée) : la liste reste telle quelle — sinon
         // chaque fin de dessin remplacerait les boutons sous le doigt (clic perdu, focus perdu) quand il y a beaucoup de parties
         if (html === div.__mpHtml) return;

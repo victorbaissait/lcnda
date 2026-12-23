@@ -344,7 +344,7 @@
     function numericFields(fc) { const cnt = new Map(); (fc?.features || []).slice(0, 2000).forEach(f => { for (const [k, v] of Object.entries(f.properties || {})) { if (BAD.has(k) || k.startsWith('_') || v === '' || v == null || typeof v === 'boolean') continue; if (Number.isFinite(num(v, NaN))) cnt.set(k, (cnt.get(k) || 0) + 1); } }); return [...cnt.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]); }
     const pointsOf = (fc, field) => (fc?.features || []).flatMap(f => ptsOf(f.geometry).map(c => ({lon: +c[0], lat: +c[1], v: num(f.properties?.[field], NaN)}))).filter(p => Number.isFinite(p.v));
     /** les bornes des classes : rondes (breaks du moteur) si tout est positif, sinon des écarts égaux */
-    function classBreaks(vals, n) { const v = vals.filter(Number.isFinite); if (!v.length) return []; const lo = Math.min(...v), hi = Math.max(...v); if (lo > 0 && C()?.breaks) { const b = C().breaks(v, n); if (b.length >= 2) return b; } if (hi === lo) return [hi]; return Array.from({length: n}, (_, i) => r2(lo + (hi - lo) * (i + 1) / n)); }
+    function classBreaks(vals, n) { const v = vals.filter(Number.isFinite); if (!v.length) return []; const lo = v.reduce((m, x) => (x < m ? x : m)), hi = v.reduce((m, x) => (x > m ? x : m)); if (lo > 0 && C()?.breaks) { const b = C().breaks(v, n); if (b.length >= 2) return b; } if (hi === lo) return [hi]; return Array.from({length: n}, (_, i) => r2(lo + (hi - lo) * (i + 1) / n)); }
 
     /* ═════════════ ▦ Grille régulière ═════════════ */
     /** Lambert azimutale équivalente (sphère) centrée sur (lon0, lat0), en km : des cases de même surface partout */
@@ -490,7 +490,7 @@
     function addLayers(tool, add, label) {
         if (SU()?.addLayers) return SU().addLayers(tool, add, {label});
         const s = tool.spec(); s.layers.push(...add); tool.set(s);
-        if (A().undoToast) A().undoToast(label, {undo: () => tool.el.querySelector('[data-cl-cmd="undo"]')?.click()}); else toast(label);
+        tool.undoable(label);
     }
     /** l'avancement et « ■ Arrêter » dans le pied d'une fenêtre ; tick(i, n) rend la main à la page toutes les 30 ms */
     function progress(D, label) {
@@ -709,12 +709,14 @@
         return G.PROJS.filter(x => G.D3P.has(x[0])).map(x => { const m = /^✓\s*(.*?)\s*·\s*✗\s*(.*)$/.exec(String(x[3] || '')); return [x[0], x[1], m ? m[1] : '', m ? m[2] : '', x[2]]; }); };
     const allProjs = () => PROJS.concat(surprenantes());
     /** celles qui se posent sur un lieu (le centre se choisit ici) : le globe, ✨ le village à la loupe, la vue de satellite, la loxodromique */
-    const CENTRED = new Set(['ortho', 'village', 'satellite', 'loximuthal', 'planet', 'ribbon', 'twopoint', 'retro', 'trimetric']);
+    const CENTRED = new Set(['ortho', 'village', 'satellite', 'loximuthal', 'planet', 'ribbon', 'twopoint', 'retro', 'trimetric', 'twopointaz', 'airy', 'complexlog', 'roussilhe', 'geostat', 'schoolconic', 'imw']);
     function openProj(tool) {
         if (roStop(tool)) return null;
         const s0 = tool.spec(), cur = parseProj(s0.view.projection), curK = WEB.has(cur.kind) ? 'auto' : cur.kind, sur = surprenantes();
-        const radio = ([k, l, p, m]) => `<label class="q3-opt"><input type="radio" name="pj" value="${k}"${k === curK ? ' checked' : ''}><b>${esc(T(l))}</b>${pc(p, m)}</label>`;
-        const body = `<fieldset class="q3-opts"><legend>${esc(T('Projection'))}</legend>${PROJS.map(radio).join('')}</fieldset>
+        const radio = ([k, l, p, m]) => `<label class="q3-opt" data-q3-pjk="${esc(k)}"><input type="radio" name="pj" value="${k}"${k === curK ? ' checked' : ''}><b>${esc(T(l))}</b>${pc(p, m)}<small class="cl-mini" data-q3-pjold hidden></small></label>`;
+        const body = `${ext.diagramCartes?.projFind ? `<label class="q3-pjfind">${esc(T('Chercher une projection, même par son ancien nom'))}<input type="search" data-q3-pjfind maxlength="60" autocomplete="off" placeholder="${esc(T('🔤 Chercher, même par un ancien nom : Sanson-Flamsteed, carte plate…'))}"></label>
+            <p class="cl-mini" data-q3-pjnone hidden role="status">${esc(T('Aucune projection de ce nom.'))}</p>` : ''}
+            <fieldset class="q3-opts"><legend>${esc(T('Projection'))}</legend>${PROJS.map(radio).join('')}</fieldset>
             ${(ext.diagramCartes?.PROJ_GROUPS || ['✨ Surprenantes']).map((g, gi, all) => { const l = sur.filter(x => (all.length > 1 ? x[4] === gi : true)); return l.length ? `<fieldset class="q3-opts"><legend>${esc(T(g))}</legend>${l.map(radio).join('')}</fieldset>` : ''; }).join('')}
             <fieldset class="q3-opts"><legend>${esc(T('Orientation'))}</legend><label class="q3-opt"><input type="radio" name="pjs" value=""${cur.south ? '' : ' checked'}><b>${esc(T('⬆ Nord en haut'))}</b>${pc('la carte comme on a l’habitude de la lire', 'une habitude, pas une vérité : la Terre n’a pas de haut')}</label>
             <label class="q3-opt"><input type="radio" name="pjs" value="1"${cur.south ? ' checked' : ''}><b>${esc(T('⬇ Sud en haut'))}</b>${pc('un autre regard sur le monde, comme certaines cartes anciennes', 'déroutant au premier coup d’œil ; les textes restent droits')}</label></fieldset>
@@ -730,11 +732,20 @@
             } else { if (prev) { s.view.bbox = prev.bbox; s.view.lock = prev.lock; delete s.view.q3prev; } s.view.projection = k; }
             if (south) s.view.projection += '/sud';
             tool.set(s);
-            const L = allProjs().find(x => x[0] === k) || PROJS[0]; if (A().undoToast) A().undoToast(T('🌍 Projection : {p}', {p: T(L[1])}), {undo: () => tool.el.querySelector('[data-cl-cmd="undo"]')?.click()});
+            const L = allProjs().find(x => x[0] === k) || PROJS[0]; tool.undoable(T('🌍 Projection : {p}', {p: T(L[1])}));
             return true;
         }});
         if (!D) return null;
         D.el.querySelectorAll('[name="pj"]').forEach(x => x.addEventListener('change', () => { D.el.querySelector('[data-q3-ortho]').hidden = !CENTRED.has(D.el.querySelector('[name="pj"]:checked')?.value); }));
+        // 🔤 chercher par nom ou ancien nom (« Sanson-Flamsteed » → la sinusoïdale) : seules les projections trouvées restent visibles
+        D.el.querySelector('[data-q3-pjfind]')?.addEventListener('input', e => {
+            const q = String(e.target.value || '').slice(0, 60).trim(), G = ext.diagramCartes, fold = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+            const hits = q.length >= 2 && G?.projFind ? new Map(G.projFind(q, 200).map(h => [h[0], h[2]])) : null;
+            D.el.querySelectorAll('[data-q3-pjk]').forEach(lb => { const k = lb.dataset.q3Pjk, own = !G?.D3P?.has(k) && fold(lb.textContent).includes(fold(q)), on = !hits || hits.has(k) || own, old = lb.querySelector('[data-q3-pjold]');
+                lb.hidden = !on; if (old) { const al = hits?.get(k); old.hidden = !al; old.textContent = al ? T('ancien nom : {name}', {name: al}) : ''; } });
+            D.el.querySelectorAll('.q3-opts').forEach(fs => { if (fs.querySelector('[data-q3-pjk]')) fs.hidden = ![...fs.querySelectorAll('[data-q3-pjk]')].some(lb => !lb.hidden); });
+            const none = D.el.querySelector('[data-q3-pjnone]'); if (none) none.hidden = !hits || D.el.querySelectorAll('[data-q3-pjk]:not([hidden])').length > 0;
+        });
         O()?.familyPlaces?.().then(list => { const d = D.el.querySelector('#q3-places2'); if (d) d.innerHTML = list.slice(0, 2000).map(p => `<option value="${esc(p.name)}">`).join(''); }).catch(() => {});
         return D;
     }

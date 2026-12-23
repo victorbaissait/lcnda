@@ -73,8 +73,8 @@
         addXT();
         if (!RN() || !EX()) return A().toast(T('Le Studio d’animation n’est pas encore chargé : réessaie dans un instant.'), 'error');
         let P = {id: 0, title: T('Mon film'), data: newProject()};
-        if (id) { try { const r = await A().api('anim_project', {id}); P = {id: r.project.id, title: r.project.title, data: {...newProject(), ...(r.project.data || {})}}; } catch (e) { return A().toast(e.message, 'error'); } }
-        else if (diagram?.spec) { P.title = diagram.name || T('Mon diagramme animé'); P.data.scenes = [newScene('diagram', {spec: diagram.spec, name: diagram.name || T('Diagramme'), title: diagram.name || '', ...(Number(diagram.id) > 0 ? {dgId: Number(diagram.id), follow: true} : {})})]; }
+        if (id) { try { const r = await A().api('anim_project', {id}); P = {id: r.project.id, title: r.project.title, data: {...newProject(), ...(r.project.data || {})}}; P.data.scenes = (Array.isArray(P.data.scenes) ? P.data.scenes : []).filter(s => s && typeof s === 'object'); } catch (e) { return A().toast(e.message, 'error'); } }
+        else if (diagram?.spec) { P.title = diagram.name || T('Mon diagramme animé'); P.data.scenes = [newScene('diagram', {spec: diagram.spec, name: diagram.name || T('Diagramme'), title: diagram.name || '', ...((ext.diagramAnime || ext.animeConstruit)?.sceneParams?.(diagram.spec) || {}), ...(Number(diagram.id) > 0 ? {dgId: Number(diagram.id), follow: true} : {})})]; }
         else if (scene?.type && TYPES[scene.type]) { P.title = scene.title || T(TYPES[scene.type].label); P.data.scenes = [newScene(scene.type, scene)]; } // 🧩 une scène toute faite (« 🎞 Animer » d'un diagramme de heritage-diagram-cartes-anim.js)
         else if (template && TEMPLATES[template]) { P.data.scenes = TEMPLATES[template](); P.title = P.data.scenes.find(s => s.title)?.title || P.title; }
         else if (image?.filename) { P.title = image.title || T('Mon film'); P.data.scenes = []; }
@@ -131,8 +131,9 @@
     }
 
     /* ═════ l'écran ═════ */
+    let openings = 0; // combien de fois le Studio a été ouvert dans cette page
     function studio(P, onClose, toMontage = null, remake = false) { // toMontage(media, {animId}) : ouvert depuis le 🎬 Montage vidéo, le film y retourne ; remake : « ✎ Modifier l'animation » d'un morceau du montage (au retour il est refait)
-        const ro = kiosk(), D = () => P.data;
+        const ro = kiosk(), D = () => P.data, me = ++openings;
         let sel = 0, t = 0, playing = false, raf = 0, hist = [], hpos = -1, dirty = false, saveT = 0, tab = 'scene', liveCam = null, drawing = false, again = false, lastPrevW = 0, pq = 540;
         let aSel = '', durs = {}, peaksOf = {}, aSrc = null, aKey = '', aBuf = null, openSnap = ''; // 🔊 le son choisi, les durées et ondes des sons, la lecture du son
         (P.data.voices || []).forEach(v => { if (v && !v.id) v.id = uid(); }); (P.data.scenes || []).forEach(sc => (sc.pics || []).forEach(pc => { if (pc && !pc.id) pc.id = uid(); }));
@@ -148,11 +149,11 @@
                 <button type="button" class="icon-button small" data-an="more" title="${esc(T('Plus'))}" aria-label="${esc(T('Plus'))}">⋯</button>
                 ${ext.fullButton ? ext.fullButton('anim') : ''}<button type="button" class="icon-button" data-an="close" aria-label="${esc(T('Fermer'))}" title="${esc(T('Fermer'))}">×</button></header>
             <div class="an-main">
-                <aside class="an-scenes"><div data-an-list data-ord-off></div><button type="button" class="button small secondary an-add" data-an="add" ${ro ? 'hidden' : ''}>＋ ${esc(T('Scène'))}</button></aside>
+                <aside class="an-scenes"><div data-an-list data-ord-off></div><button type="button" class="button small secondary an-add" data-an="add" ${ro ? 'hidden' : ''}>＋ ${esc(T('Scène', {ctx: 'film'}))}</button></aside>
                 <section class="an-stage"><div class="an-view" data-an-view><canvas data-an-cv></canvas><div class="an-camhint" data-an-camhint hidden></div><div class="an-elsel" data-an-elsel hidden></div><svg class="an-path" data-an-path hidden aria-hidden="true"></svg><svg class="an-guides" data-an-guides aria-hidden="true"></svg><div class="an-wait" data-an-wait hidden>⏳ ${esc(T('Préparation (données, fond de carte)…'))}</div></div>
                     <div class="an-ctl"><button type="button" class="icon-button small" data-an="prev" title="${esc(T('Scène d’avant'))}" aria-label="${esc(T('Scène d’avant'))}">⏮</button><button type="button" class="button small an-play" data-an="play" aria-label="${esc(T('Lire'))}">▶</button><button type="button" class="icon-button small" data-an="next" title="${esc(T('Scène suivante'))}" aria-label="${esc(T('Scène suivante'))}">⏭</button><button type="button" class="icon-button small" data-an="viewmenu" title="${esc(T('Cadres de sécurité, règles, repères d’alignement'))}" aria-label="${esc(T('Cadres de sécurité, règles, repères d’alignement'))}">📐</button>
                         <input type="range" class="an-scrub" data-an-scrub data-ui-done="1" min="0" max="1000" step="1" value="0" aria-label="${esc(T('Moment du film'))}"><span class="an-time" data-an-time></span><span class="an-cambar" data-an-cambar></span></div></section>
-                <aside class="an-side"><nav class="segmented an-tabs"><button type="button" data-an-tab="scene">${esc(T('Scène'))}</button><button type="button" data-an-tab="son">🔊 ${esc(T('Son'))}</button><button type="button" data-an-tab="film">${esc(T('Film'))}</button></nav><div class="an-pane" data-an-pane></div></aside>
+                <aside class="an-side"><nav class="segmented an-tabs"><button type="button" data-an-tab="scene">${esc(T('Scène', {ctx: 'film'}))}</button><button type="button" data-an-tab="son">🔊 ${esc(T('Son'))}</button><button type="button" data-an-tab="film">${esc(T('Film'))}</button></nav><div class="an-pane" data-an-pane></div></aside>
             </div>
             <footer class="an-time-area"><div data-an-tl></div></footer></div>`;
         document.body.appendChild(dlg); ext.fullInit?.(dlg, 'anim', true); dlg.showModal();
@@ -171,14 +172,25 @@
             pushHist(); dirty = true; status('dirty'); clearTimeout(saveT); saveT = setTimeout(save, 1500);
             if (list) paintList(); if (pane) paintPane(); if (tl) paintTimeline(); if (redraw) draw();
         }
+        let savingP = null, closing = false; // deux enregistrements à la fois : le second attend le premier et réutilise l'id créé (jamais deux films)
         async function save() {
-            if (ro || !dirty) return; clearTimeout(saveT); status('saving');
-            try { const r = await A().api('save_anim_project', {}, {method: 'POST', body: {id: P.id, title: P.title, data: P.data}}); P.id = (r.result || r).id || P.id; dirty = false; status('saved'); }
-            catch (e) { status('error'); A().toast(e.message, 'error'); }
+            while (savingP) await savingP;
+            if (ro || !dirty) return; clearTimeout(saveT); status('saving'); dirty = false; // un changement fait pendant l'envoi la remet à vrai : il sera enregistré à son tour
+            savingP = (async () => {
+                try { const r = await A().api('save_anim_project', {}, {method: 'POST', body: {id: P.id, title: P.title, data: P.data}}); P.id = (r.result || r).id || P.id; status(dirty ? 'dirty' : 'saved'); }
+                catch (e) { dirty = true; status('error'); A().toast(e.message, 'error'); }
+            })();
+            await savingP; savingP = null;
         }
         const restore = s => { const o = JSON.parse(s); P.title = o.title; P.data = o.data; $('[data-an-name]').value = P.title; sel = clamp(sel, 0, Math.max(0, D().scenes.length - 1)); dirty = true; status('dirty'); clearTimeout(saveT); saveT = setTimeout(save, 1500); paintAll(); };
         const undo = () => { if (hpos > 0) { hpos--; restore(hist[hpos]); } };
         const redo = () => { if (hpos < hist.length - 1) { hpos++; restore(hist[hpos]); } };
+        /* « ↶ Annuler » d'un message : ce que ⌘Z a déjà remis n'est pas remis deux fois ({already}), et un film rouvert depuis n'est jamais réécrit par une fenêtre refermée */
+        const undoMsg = (msg, fn) => A().undoToast?.(msg, {undo: () => { if (!dlg.isConnected && openings !== me) throw new Error(T('L’outil est fermé.')); return fn(); }});
+        const later = () => new Error(T('d’autres changements ont suivi : utilise ↶ dans la barre de l’outil'));
+        const back = (list, i, x) => { if (list.some(y => (x.id ? y?.id === x.id : JSON.stringify(y) === JSON.stringify(x)))) return false; list.splice(i, 0, x); return true; };
+        const sceneNow = s0 => { const s1 = D().scenes.includes(s0) ? s0 : s0.id ? D().scenes.find(x => x.id === s0.id) : null; if (!s1) throw later(); return s1; }; // après ⌘Z, la scène est un nouvel objet
+        const soundNow = () => JSON.stringify([D().tracks, D().voices, D().music]);
 
         /* ── l'aperçu ── */
         function sizePreview() {
@@ -313,7 +325,7 @@
                 dg.querySelector('[data-q]').addEventListener('input', e => paint(e.target.value));
                 dg.querySelector('[data-x]').addEventListener('click', () => done(null));
                 dg.addEventListener('cancel', () => done(null));
-                dg.querySelector('[data-l]').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; const d = list.find(x => x.id === Number(b.dataset.id)); done({spec: {...(d.spec || {}), kind: d.kind}, name: d.name, title: d.name, dgId: d.id, follow: true}); });
+                dg.querySelector('[data-l]').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; const d = list.find(x => x.id === Number(b.dataset.id)); done({spec: {...(d.spec || {}), kind: d.kind}, name: d.name, title: d.name, dgId: d.id, follow: true, ...((ext.diagramAnime || ext.animeConstruit)?.sceneParams?.({...(d.spec || {}), kind: d.kind}) || {})}); });
             });
         }
         function sceneMenu(btn, i) {
@@ -321,7 +333,7 @@
             UI().menuAt?.(btn, [
                 {icon: '⧉', label: T('Dupliquer'), run: () => { D().scenes.splice(i + 1, 0, {...JSON.parse(JSON.stringify(s)), id: uid(), name: T('{n} (copie)', {n: s.name || ''})}); sel = i + 1; changed({pane: true}); }},
                 {icon: '✎', label: T('Renommer'), run: async () => { const n = await A().askText({title: T('Nom de la scène'), value: s.name || '', okLabel: T('Renommer')}); if (n?.trim()) { s.name = n.trim().slice(0, 120); changed({pane: true}); } }},
-                '-', {icon: '🗑', label: T('Supprimer la scène'), danger: true, run: () => { const copy = D().scenes.splice(i, 1)[0]; sel = clamp(sel, 0, Math.max(0, D().scenes.length - 1)); changed({pane: true}); A().undoToast?.(T('Scène supprimée.'), {undo: () => { D().scenes.splice(i, 0, copy); sel = i; changed({pane: true}); }}); }},
+                '-', {icon: '🗑', label: T('Supprimer la scène'), danger: true, run: () => { const copy = D().scenes.splice(i, 1)[0]; sel = clamp(sel, 0, Math.max(0, D().scenes.length - 1)); changed({pane: true}); undoMsg(T('Scène supprimée.'), () => { if (!back(D().scenes, i, copy)) return {already: true}; sel = i; changed({pane: true}); }); }},
             ], {title: s.name || ''});
         }
 
@@ -339,7 +351,7 @@
             const by = {
                 title: [['Titre', TXT('title')], ['Sous-titre', TXT('subtitle')], ['Couleur du fond', COL('bg')], ['Couleur du texte', COL('color')], ['Taille du titre', NUM('size', .4, 2.5, .1)], ['Alignement', SEL('align', [['center', 'Centré'], ['left', 'À gauche']])]],
                 image: [['Texte sous la photo', TXT('text')], ['Zoom au début', NUM('z0', 1, 4, .05)], ['Zoom à la fin', NUM('z1', 1, 4, .05)], ['Remplir l’image', SEL('fit', [['cover', 'Oui (bords coupés)'], ['contain', 'Non (photo entière)']])]],
-                diagram: [...titled, ...(Number(s.dgId) > 0 ? [['⛓ Suit les données (relit le diagramme enregistré à chaque ouverture)', TOG('follow', true)]] : []), ...timeF, ['Passer d’une année à l’autre', SEL('smooth', [[true, 'En douceur (fondu)'], [false, 'Par sauts']])], ['Petits textes (légende, note, source) : au moins', SEL('minText', [['', '2,2 % de la hauteur (conseillé)'], ['0.03', '3 % (gros)'], ['0.016', '1,6 % (petit)'], ['0', 'Comme dans le diagramme']])], ['Caméra', SEL('cam.mode', [['fit', 'Tout le diagramme'], ['keys', 'Points de caméra ◆'], ['kenburns', 'Avance doucement']])], ['Fond', COL('bg')]],
+                diagram: [...titled, ...(Number(s.dgId) > 0 ? [['⛓ Suit les données (relit le diagramme enregistré à chaque ouverture)', TOG('follow', true)]] : []), ...timeF, ['Passer d’une année à l’autre', SEL('smooth', [[true, 'En douceur (fondu)'], [false, 'Par sauts']])], ...(ext.diagramAnime ? [['Entrée en scène', SEL('entree.how', [['', 'Comme dans le diagramme'], ['none', 'Aucune'], ...ext.diagramAnime.HOWS.map(h => [h, ext.diagramAnime.HOW_LABEL[h]])])]] : []), ['Petits textes (légende, note, source) : au moins', SEL('minText', [['', '2,2 % de la hauteur (conseillé)'], ['0.03', '3 % (gros)'], ['0.016', '1,6 % (petit)'], ['0', 'Comme dans le diagramme']])], ['Caméra', SEL('cam.mode', [['fit', 'Tout le diagramme'], ['keys', 'Points de caméra ◆'], ['kenburns', 'Avance doucement']])], ['Fond', COL('bg')]],
                 migrations: [...titled, ...timeF, ['Qui', SEL('who', [['all', 'Toute la base'], ['desc', 'Descendants de la personne de départ'], ['asc', 'Ancêtres de la personne de départ']])], ['Personne de départ (n° de fiche, vide : celle de la base)', NUM('root', 0, 1e9)], ['Un seul nom de famille (facultatif)', TXT('surname')],
                     ['Couleurs selon', SEL('colorBy', [['surname', 'Le nom de famille'], ['event', 'La sorte d’événement'], ['gender', 'Homme ou femme'], ['one', 'Une seule couleur']])], ['Nombre de couleurs', NUM('maxKeys', 1, 16)], ['Couleur des autres', COL('otherColor')],
                     ['Fond de carte', SEL('basemap', BASEMAPS())], ['Éclaircir le fond (0 à 0,9)', NUM('dim', 0, .9, .05)], ['Teinte du fond', SEL('tone', [['', 'Naturelle'], ['sepia', 'Sépia'], ['grey', 'Noir et blanc']])], ['Couleur de la mer (sans fond)', COL('sea')],
@@ -620,7 +632,7 @@
                 {icon: '⏱', label: T('Aller à ce repère'), run: () => { t = clamp(Number(m.t) || 0, 0, total()); stopPlay(); const at = RN().scenesAt(D(), t); if (at && at.i !== sel) { sel = at.i; paintList(); paintPane(); paintTimeline(); } paintPlayhead(); draw(); }},
                 {icon: '✎', label: T('Renommer…'), run: () => renameMarker(m)},
                 '-', ...MK_COLORS.map(([c, l]) => ({icon: m.color === c ? '✓' : '●', label: T(l), run: () => { m.color = c; changed({redraw: false}); }})),
-                '-', {icon: '🗑', label: T('Enlever le repère'), danger: true, run: () => { const L = markers(), i = L.indexOf(m); if (i < 0) return; L.splice(i, 1); changed({redraw: false}); A().undoToast?.(T('Repère enlevé.'), {undo: () => { markers().splice(i, 0, m); changed({redraw: false}); }}); }},
+                '-', {icon: '🗑', label: T('Enlever le repère'), danger: true, run: () => { const L = markers(), i = L.indexOf(m); if (i < 0) return; L.splice(i, 1); changed({redraw: false}); undoMsg(T('Repère enlevé.'), () => { if (!back(D().markers = markers(), i, m)) return {already: true}; changed({redraw: false}); }); }},
             ], {title: `🔖 ${m.name || T('Repère')} · ${fmtT(Number(m.t) || 0)}`});
         }
         async function renameMarker(m) { const n = await A().askText({title: T('Nom du repère'), value: m.name || '', okLabel: T('Valider')}); if (n == null) return; m.name = String(n).trim().slice(0, 60); changed({redraw: false}); }
@@ -692,9 +704,9 @@
             v.len = k; v.fadeOut = 0; v.env = (v.env || []).filter(x => x.t <= k); D().voices.splice(D().voices.indexOf(v) + 1, 0, b); aSel = b.id; changed({pane: true});
         }
         function removeClip(id) {
-            if (id === 'bg') { const old = D().music; D().music = null; aSel = ''; changed({pane: true}); A().undoToast?.(T('Musique retirée.'), {undo: () => { D().music = old; changed({pane: true}); }}); return; }
+            if (id === 'bg') { const old = D().music; D().music = null; aSel = ''; changed({pane: true}); undoMsg(T('Musique retirée.'), () => { if (D().music === old) return {already: true}; if (D().music) throw later(); D().music = old; changed({pane: true}); }); return; }
             const i = (D().voices || []).findIndex(v => v.id === id); if (i < 0) return; const old = D().voices.splice(i, 1)[0]; aSel = ''; changed({pane: true});
-            A().undoToast?.(T('Son retiré.'), {undo: () => { D().voices.splice(i, 0, old); changed({pane: true}); }});
+            undoMsg(T('Son retiré.'), () => { if (!back(D().voices = D().voices || [], i, old)) return {already: true}; changed({pane: true}); });
         }
         /** un son posé sur une piste, à la tête de lecture (sa durée lue) */
         async function placeSound(m, trackId) {
@@ -1117,7 +1129,7 @@
             if (tm && !ro) { const id = tm.dataset.anTmute || tm.dataset.anTsolo, tr = ownTracks().find(x => x.id === id); if (!tr) return true; const k = tm.dataset.anTmute ? 'mute' : 'solo'; tr[k] = !tr[k]; if (!tr[k]) delete tr[k]; changed({pane: tab === 'son'}); return true; }
             const trec = e.target.closest('[data-an-trec]'); if (trec && !ro) { recordVoice(trec.dataset.anTrec); return true; }
             const timp = e.target.closest('[data-an-timp]'); if (timp && !ro) { UI().menuAt?.(timp, [{icon: '🗂', label: T('Un son des médias'), run: () => importSound(timp.dataset.anTimp)}, {icon: '⤒', label: T('Un son de l’ordinateur'), run: () => importSound(timp.dataset.anTimp, true)}], {title: T('Importer un son')}); return true; }
-            const tdel = e.target.closest('[data-an-tdel]'); if (tdel && !ro) { const L = ownTracks(), i = L.findIndex(x => x.id === tdel.dataset.anTdel); if (i < 0 || L.length < 2) return true; const old = JSON.parse(JSON.stringify({tracks: D().tracks, voices: D().voices, music: D().music})); const tr = L.splice(i, 1)[0]; D().voices = (D().voices || []).filter(v => FX().trackOfClip({...D(), tracks: [...L, tr]}, v).id !== tr.id); if (D().music && !L.some(x => x.kind === 'music') && tr.kind === 'music') D().music = null; changed({pane: true}); A().undoToast?.(T('Piste supprimée.'), {undo: () => { Object.assign(D(), old); changed({pane: true}); }}); return true; }
+            const tdel = e.target.closest('[data-an-tdel]'); if (tdel && !ro) { const L = ownTracks(), i = L.findIndex(x => x.id === tdel.dataset.anTdel); if (i < 0 || L.length < 2) return true; const was = soundNow(), old = JSON.parse(JSON.stringify({tracks: D().tracks, voices: D().voices, music: D().music})); const tr = L.splice(i, 1)[0]; D().voices = (D().voices || []).filter(v => FX().trackOfClip({...D(), tracks: [...L, tr]}, v).id !== tr.id); if (D().music && !L.some(x => x.kind === 'music') && tr.kind === 'music') D().music = null; changed({pane: true}); const gone = soundNow(); undoMsg(T('Piste supprimée.'), () => { if (soundNow() === was) return {already: true}; if (soundNow() !== gone) throw later(); Object.assign(D(), old); changed({pane: true}); }); return true; }
             const envdel = e.target.closest('[data-an-envdel]'); if (envdel && !ro) { const v = clipById(aSel); if (v?.env) { v.env.splice(Number(envdel.dataset.anEnvdel), 1); changed({pane: true}); } return true; }
             const kfel = e.target.closest('[data-an-kfel]'); if (kfel) { openEls(kfel.dataset.anKfel); paintTimeline(); return true; }
             const kfk = e.target.closest('[data-an-kfk]'); if (kfk && !ro && s) { const key = elSel, pr = kfk.dataset.anKfk, L = keysOf(s, key, pr), i = L.findIndex(k => Math.abs(k.t - pOfScene()) <= .004);
@@ -1137,7 +1149,7 @@
                 case 'kfall': { const key = b.dataset.anK, el = kfTargets(s).find(x => x.key === key); if (!el) return true; ['x', 'y', 'scale', 'rot', 'op'].forEach(pr => setKey(s, key, pr, pNow(), curVal(s, key, pr))); elSel = key; elOpen = true; changed({pane: true}); return true; }
                 case 'kfcopy': kfCopy(s, elSel); return true;
                 case 'kfpaste': kfPaste(s, elSel); return true;
-                case 'kfclear': { const old = JSON.parse(JSON.stringify(s.kf?.[elSel] || {})), key = elSel; if (s.kf) delete s.kf[key]; cleanKf(s, key); changed({pane: true}); A().undoToast?.(T('Images clés enlevées.'), {undo: () => { s.kf = s.kf || {}; s.kf[key] = old; changed({pane: true}); }}); return true; }
+                case 'kfclear': { const old = JSON.parse(JSON.stringify(s.kf?.[elSel] || {})), key = elSel; if (s.kf) delete s.kf[key]; cleanKf(s, key); changed({pane: true}); undoMsg(T('Images clés enlevées.'), () => { const s1 = sceneNow(s); if (s1.kf?.[key]) return {already: true}; s1.kf = s1.kf || {}; s1.kf[key] = old; changed({pane: true}); }); return true; }
                 case 'preset': { const name = $('[data-an-preset]')?.value, dd = Number($('[data-an-presetd]')?.value || 1); if (!name) { A().toast(T('Choisis un préréglage.'), 'error'); return true; } FX().applyPreset(s, elSel, name, pOfScene(), dd / durS()); changed({pane: true}); return true; }
                 case 'layeradd': addLayerMenu(b); return true;
                 case 'vidpick': { const L = layer(), m = await pickVideo(); if (L && m) { L.media = m; L.vdur = await vidDur(m); changed({pane: true}); } return true; }
@@ -1153,10 +1165,10 @@
                 case 'viewmenu': viewMenu(b); return true;
                 case 'layerup': case 'layerdown': { const L = s.layers || [], i = L.findIndex(x => 'L:' + x.id === elSel), j = i + (d === 'layerup' ? 1 : -1); if (i < 0 || j < 0 || j >= L.length) return true; [L[i], L[j]] = [L[j], L[i]]; changed({pane: true}); return true; }
                 case 'layerdup': { const L = layer(); if (!L) return true; const n = {...JSON.parse(JSON.stringify(L)), id: uid(), name: L.name ? T('{n} (copie)', {n: L.name}) : ''}; if (n.kind !== 'adjust') { n.x = clamp((Number(L.x ?? .5)) + .04, -1, 2); n.y = clamp((Number(L.y ?? .5)) + .04, -1, 2); } s.layers.splice(s.layers.indexOf(L) + 1, 0, n); const k0 = 'L:' + L.id, k1 = 'L:' + n.id; if (s.kf?.[k0]) s.kf[k1] = JSON.parse(JSON.stringify(s.kf[k0])); if (s.els?.[k0]) s.els[k1] = JSON.parse(JSON.stringify(s.els[k0])); elSel = k1; changed({pane: true}); return true; }
-                case 'layerdel': { const L = layer(); if (!L) return true; const i = s.layers.indexOf(L), k = 'L:' + L.id, kf0 = s.kf?.[k], els0 = s.els?.[k]; s.layers.splice(i, 1); if (s.kf) delete s.kf[k]; if (s.els) delete s.els[k]; cleanKf(s, k); elSel = ''; changed({pane: true}); A().undoToast?.(T('Élément supprimé.'), {undo: () => { s.layers.splice(i, 0, L); if (kf0) { s.kf = s.kf || {}; s.kf[k] = kf0; } if (els0) { s.els = s.els || {}; s.els[k] = els0; } elSel = k; changed({pane: true}); }}); return true; }
+                case 'layerdel': { const L = layer(); if (!L) return true; const i = s.layers.indexOf(L), k = 'L:' + L.id, kf0 = s.kf?.[k], els0 = s.els?.[k]; s.layers.splice(i, 1); if (s.kf) delete s.kf[k]; if (s.els) delete s.els[k]; cleanKf(s, k); elSel = ''; changed({pane: true}); undoMsg(T('Élément supprimé.'), () => { const s1 = sceneNow(s); if (!back(s1.layers = s1.layers || [], i, L)) return {already: true}; if (kf0) { s1.kf = s1.kf || {}; s1.kf[k] = kf0; } if (els0) { s1.els = s1.els || {}; s1.els[k] = els0; } elSel = k; changed({pane: true}); }); return true; }
                 case 'filmpick': { const L = layer(), f = await pickFilm(); if (L && f) { L.projectId = f.id; L.title = f.name; RN().clearCache(false); changed({pane: true}); } return true; }
                 case 'filmedit': { const L = layer(); if (!L?.projectId) return true; await save(); open({id: L.projectId, onClose: () => { RN().clearCache(false); draw(); }}); return true; }
-                case 'backmontage': sendToMontage(); return true;
+                case 'backmontage': sendToMontage().catch(e => A().toast(e.name === 'AbortError' ? T('Arrêté.') : T('Pas réussi : {e}', {e: e.message}), 'error')); return true;
             }
             return false;
         }
@@ -1210,8 +1222,13 @@
         dlg.addEventListener('change', e => { const sb = e.target.closest('[data-an-snapbeats]'); if (sb && !ro) { if (sb.checked) delete D().snapBeats; else D().snapBeats = false; changed({redraw: false}); } });
         dlg.addEventListener('toggle', e => { const d = e.target; if (d?.dataset?.anSec) { if (d.open) secOpen.add(d.dataset.anSec); else secOpen.delete(d.dataset.anSec); } }, true);
         /** 🎬 refait le film et le renvoie au Montage vidéo (le morceau garde le lien vers ce film : « ✎ Modifier l'animation ») */
+        let making = null; // le film en fabrication pour le montage : un seul à la fois, et fermer le studio l'arrête
         async function sendToMontage({q = Number(D().quality) || 1080, fps = Number(D().fps) || 30, fmt = '', onProgress = null, signal = null, keepOpen = false} = {}) {
-            if (!toMontage && !ext.openAvEditor) return;
+            if ((!toMontage && !ext.openAvEditor) || making) return;
+            const ctl = making = new AbortController(); signal?.addEventListener('abort', () => ctl.abort());
+            try { return await makeForMontage({q, fps, fmt, onProgress, signal: ctl.signal, keepOpen}); } finally { making = null; }
+        }
+        async function makeForMontage({q, fps, fmt, onProgress, signal, keepOpen}) {
             await save(); const [W, H] = RN().sizeOf(D().format, q);
             if (!fmt) { const cap = await EX().capabilities(W, H); fmt = cap.webcodecs && cap.avc ? 'mp4' : cap.webcodecs && (cap.vp9 || cap.vp8) ? 'webm' : 'mp4'; } // le plus rapide que sait cet ordinateur
             let bar = null; if (!onProgress) { bar = document.createElement('div'); bar.className = 'an-recbar an-mkbar'; bar.innerHTML = `⏳ <span>${esc(T('Le film est refait pour le montage…'))}</span>`; $('.an-stage').prepend(bar); onProgress = (k, m) => { const sp = bar.querySelector('span'); if (sp) sp.textContent = `${T('Le film est refait pour le montage…')} ${Math.round(k * 100)} %`; }; }
@@ -1266,11 +1283,11 @@
             if (mvb) { const [i, dir] = mvb.dataset.anMv.split('|').map(Number), j = i + dir; if (j < 0 || j >= D().scenes.length) return; const L = D().scenes; [L[i], L[j]] = [L[j], L[i]]; sel = j; changed(); return; }
             if (scm) { sceneMenu(scm, Number(scm.dataset.anScm)); return; }
             const vdel = e.target.closest('[data-an-vdel]'), vmus = e.target.closest('[data-an-vmus]');
-            if (vdel && !ro) { const i = Number(vdel.dataset.anVdel), old = D().voices.splice(i, 1)[0]; if (!old) return; changed({pane: true}); A().undoToast?.(T('Voix retirée.'), {undo: () => { D().voices.splice(i, 0, old); changed({pane: true}); }}); return; }
+            if (vdel && !ro) { const i = Number(vdel.dataset.anVdel), old = D().voices.splice(i, 1)[0]; if (!old) return; changed({pane: true}); undoMsg(T('Voix retirée.'), () => { if (!back(D().voices = D().voices || [], i, old)) return {already: true}; changed({pane: true}); }); return; }
             if (vmus && !ro) { // 🎵 une voix (un son envoyé, par exemple) devient la musique du film ; l'ancienne musique revient avec ↶ Annuler
-                const i = Number(vmus.dataset.anVmus), v = D().voices[i]; if (!v) return; const oldMus = D().music, oldV = D().voices.slice();
-                D().music = {vol: .7, fadeIn: 2, fadeOut: 3, loop: true, duck: true, duckLevel: .3, start: 0, ...(oldMus || {}), media: v.media}; D().voices.splice(i, 1); changed({pane: true});
-                A().undoToast?.(T('Le son est maintenant la musique du film.'), {undo: () => { D().music = oldMus; D().voices = oldV; changed({pane: true}); }}); return; }
+                const i = Number(vmus.dataset.anVmus), v = D().voices[i]; if (!v) return; const oldMus = D().music, oldV = D().voices.slice(), was = soundNow();
+                D().music = {vol: .7, fadeIn: 2, fadeOut: 3, loop: true, duck: true, duckLevel: .3, start: 0, ...(oldMus || {}), media: v.media}; D().voices.splice(i, 1); changed({pane: true}); const gone = soundNow();
+                undoMsg(T('Le son est maintenant la musique du film.'), () => { if (soundNow() === was) return {already: true}; if (soundNow() !== gone) throw later(); D().music = oldMus; D().voices = oldV; changed({pane: true}); }); return; }
             if (sc && !b) { goScene(Number(sc.dataset.anSc)); return; }
             const elb = e.target.closest('[data-an-el]'), epos = e.target.closest('[data-an-epos]');
             if (elb) { elSel = elSel === elb.dataset.anEl ? '' : elb.dataset.anEl; paintPane(); paintElSel(); return; }
@@ -1305,7 +1322,7 @@
                     s.captions.push(Number.isFinite(y) ? {year: Math.round(y), text: n.trim().slice(0, 300), dur: 3.5} : {t: pOfScene(), text: n.trim().slice(0, 300), dur: 3.5}); changed(); return; }
                 case 'picadd': { const m = await pickImage(); if (!m) return; s.pics.push({media: m, t: pOfScene(), dur: 3, pos: 'tr', size: .28}); changed(); return; }
                 case 'mus': { const m = await pickAudio(); if (!m) return; D().music = {media: m, vol: .7, fadeIn: 2, fadeOut: 3, loop: true, duck: true, duckLevel: .3, start: 0, ...(D().music || {}), media: m}; changed({pane: true}); return; }
-                case 'musdel': { const old = D().music; D().music = null; changed({pane: true}); A().undoToast?.(T('Musique retirée.'), {undo: () => { D().music = old; changed({pane: true}); }}); return; }
+                case 'musdel': { const old = D().music; D().music = null; changed({pane: true}); undoMsg(T('Musique retirée.'), () => { if (D().music === old) return {already: true}; if (D().music) throw later(); D().music = old; changed({pane: true}); }); return; }
                 case 'voicepick': { const m = await pickAudio(); if (!m) return; await placeSound(m, 'voice'); return; }
                 case 'rec': return recordVoice();
                 case 'defaults': return defaultsDialog();
@@ -1342,18 +1359,24 @@
         dlg.addEventListener('input', e => { const pv = e.target.closest('[data-an-pv]'), s = S(); if (!pv || !s) return; const P = paramsOf(s).find(x => x.key === pv.dataset.anPv); if (P) dlg.querySelectorAll(`[data-an-pvo="${CSS.escape(P.key)}"]`).forEach(o => { o.textContent = fmtPv(P, Number(pv.value)); }); });
         $('[data-an-name]').addEventListener('change', e => { P.title = e.target.value.trim().slice(0, 200) || T('Mon film'); changed({list: false, tl: false, redraw: false}); });
         $('[data-an-scrub]').addEventListener('input', e => { stopPlay(); t = Number(e.target.value) / 1000 * total(); liveCam = null; const at = RN().scenesAt(D(), t); if (at && at.i !== sel) { sel = at.i; paintList(); paintPane(); paintTimeline(); } draw(); });
-        dlg.addEventListener('keydown', e => {
+        const onKey = e => {
             if (e.target.closest('input, select, textarea')) return;
             if (e.key === ' ') { e.preventDefault(); play(); }
             if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
             if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
-        });
+        };
+        // le bouton cliqué est parti avec sa ligne (scène ou élément supprimé) : la touche arrive au document, plus à la fenêtre ; ⌘Z marche encore
+        const lostKey = e => { if (e.target === document.body && [...document.querySelectorAll('dialog[open]')].at(-1) === dlg) onKey(e); };
+        dlg.addEventListener('keydown', onKey); document.addEventListener('keydown', lostKey);
         dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
         const ro2 = new ResizeObserver(() => { sizePreview(); }); ro2.observe(view);
         async function close(skipRemake = false) {
             // ✎ ouvert depuis un morceau du Montage vidéo : au retour, le film changé est refait et remplace le morceau
             if (!skipRemake && remake && toMontage && !ro && snap() !== openSnap) { try { await sendToMontage(); } catch (e) { openSnap = snap(); A().toast(T('Pas réussi : {e}', {e: e.message}), 'error'); } return; }
-            stopPlay(); if (dirty) await save(); ro2.disconnect(); dlg.close(); dlg.remove(); onClose?.();
+            if (closing) return; closing = true; stopPlay();
+            try { await save(); if (dirty && !ro && !await A().confirmBox('Les dernières modifications seront perdues.', {title: 'Fermer sans enregistrer ?', okLabel: 'Fermer sans enregistrer', danger: true})) return; } finally { closing = false; } // pas enregistré (serveur arrêté…) : on ne perd rien sans le dire
+            if (!dlg.isConnected) return;
+            document.removeEventListener('keydown', lostKey); ro2.disconnect(); dlg.close(); dlg.remove(); making?.abort(); onClose?.();
         }
         function moreMenu(btn) {
             UI().menuAt?.(btn, [

@@ -113,28 +113,13 @@ function aia_hidden(PDO $pdo): array
 }
 function aia_is_hidden(PDO $pdo, int $id): bool { return isset(aia_hidden($pdo)[$id]); }
 
-/** retire des textes les noms des personnes cachées (« Lucie DURAND » → « personne vivante ») */
+/** retire des textes les noms des personnes cachées (« Lucie DURAND » → « personne vivante »), toutes les écritures : 2e prénom, particule, sans accents… (lib/noms_caches.php) */
 function aia_scrub(PDO $pdo, string $text): string
 {
-    static $re = null;
-    if ($re === null) {
-        $re = [];
-        $ids = array_keys(aia_hidden($pdo));
-        $names = [];
-        foreach (array_chunk($ids, 500) as $chunk) {
-            $s = $pdo->query('SELECT first_name, last_name FROM persons WHERE id IN (' . implode(',', array_map('intval', $chunk)) . ')');
-            foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $p) {
-                $first = trim((string) $p['first_name']); $last = trim((string) $p['last_name']);
-                if ($first === '' || $last === '') { continue; }
-                $f1 = (string) (preg_split('/[\s,]+/u', $first)[0] ?? $first);
-                foreach (array_unique([$first . ' ' . $last, $f1 . ' ' . $last, $last . ' ' . $first, $last . ' ' . $f1]) as $n) { $names[] = preg_quote($n, '/'); }
-            }
-        }
-        usort($names, static fn($a, $b) => strlen($b) <=> strlen($a));
-        foreach (array_chunk(array_unique($names), 300) as $c) { $re[] = '/(?<!\p{L})(?:' . implode('|', array_map(static fn($n) => str_replace('\\ ', '\s+', $n), $c)) . ')(?!\p{L})/iu'; }
-    }
-    foreach ($re as $r) { $text = (string) preg_replace($r, i18n_t('personne vivante'), $text); }
-    return $text;
+    static $names = null;
+    require_once __DIR__ . '/noms_caches.php';
+    $names ??= noms_caches($pdo, aia_hidden($pdo), []);
+    return noms_retirer($text, $names, i18n_t('personne vivante'));
 }
 
 /* ═════════════════════ les fiches, vues par l'assistant ═════════════════════ */
@@ -311,7 +296,8 @@ function aia_tool(PDO $pdo, string $name, array $a, array &$conv, ?array &$step 
             $list = array_map(static fn($i) => aia_brief($pdo, $i), array_slice($vis, 0, 30)); $see($list);
             $step['detail'] = i18n_t('{n} trouvée(s)', ['n' => count($vis)]);
             $und = array_map(static fn($x) => aia_scrub($pdo, is_string($x) ? $x : (string) json_encode($x, JSON_UNESCAPED_UNICODE)), array_slice((array) ($r['understood'] ?? []), 0, 8));
-            return ['compris' => $und, 'reponse_de_l_app' => aia_scrub($pdo, mb_substr(strip_tags((string) ($r['answer'] ?? '')), 0, 600)), 'nombre' => count($vis), 'personnes' => $list, 'personnes_vivantes_non_montrees' => $hidden];
+            return ['compris' => $und, // une réponse sur quelqu'un de caché (« Quel âge a … ? ») ne sort pas, même sans son nom : seulement le nombre
+                'reponse_de_l_app' => $hidden ? '' : aia_scrub($pdo, mb_substr(strip_tags((string) ($r['answer'] ?? '')), 0, 600)), 'nombre' => count($vis), 'personnes' => $list, 'personnes_vivantes_non_montrees' => $hidden];
         }
         case 'ancetres': {
             $g = max(1, min(8, $int($a['generations'] ?? 4) ?: 4));
@@ -1102,12 +1088,14 @@ function aia_rephrase(array $d): array
     $sys = "Tu aides à utiliser un logiciel de généalogie. Réécris la demande en une phrase courte (moins de 12 mots), qui commence par un verbe à l'infinitif, avec les mots de cette liste de choses que le logiciel sait faire. Réponds seulement par la phrase, sans guillemets.\n- " . implode("\n- ", $names);
     [$msg, $err] = aia_ollama((string) $m['tag'], [['role' => 'system', 'content' => $sys], ['role' => 'user', 'content' => $q]], null);
     if ($err !== '') { throw new RuntimeException($err); }
-    $text = trim((string) preg_replace('/\s+/u', ' ', strip_tags((string) ($msg['content'] ?? ''))), " \t\n\"«»");
+    $text = (string) preg_replace(['/\s+/u', '/^[\s"«»]+|[\s"«»]+$/u'], [' ', ''], strip_tags((string) ($msg['content'] ?? ''))); // lettre par lettre : trim() coupait « Zoë » en deux
     return ['text' => mb_substr($text, 0, 160)];
 }
 
 function aia_api_get(PDO $pdo, string $action, array $q): array
 {
+    // 👀 consultation, appareil invité : les conversations et le journal des envois restent à leur propriétaire (comme les notes rapides)
+    if (in_array($action, ['aia_convs', 'aia_conv', 'aia_log'], true) && function_exists('kiosk_state') && !empty(kiosk_state()['on'])) { throw new LcndaBadInput(i18n_t('Pas en mode consultation.')); }
     return match ($action) {
         'aia_status' => aia_status($q),
         'aia_convs' => aia_convs(),

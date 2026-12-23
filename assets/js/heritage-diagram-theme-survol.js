@@ -107,7 +107,9 @@
             const f = el.getAttribute('stroke'), rgb = rgbOf(f);
             if (rgb && grayish(rgb) && ratio(f, bg) < 1.8) ops.push({el, attr: 'stroke', value: INK[mode], cls: 'lc-th-ln'});
         }
-        if (mode === 'dark') svg.querySelectorAll('[stroke="#fff"], [stroke="#ffffff"], [stroke="white"]').forEach(el => { if (el.tagName.toLowerCase() !== 'text') ops.push({el, attr: 'stroke', value: bg, cls: 'lc-th-sep'}); });
+        // le liseré blanc : d'une forme, toujours ; d'un texte, seulement s'il passe en encre claire (sinon : clair sur blanc)
+        const inked = el => { const f = el.getAttribute('fill') || ''; if (!f || f === 'currentColor') return ratio(fg, bg) < 4.5; const rgb = rgbOf(f); return !!rgb && grayish(rgb) && ratio(f, bg) < 3; };
+        if (mode === 'dark') svg.querySelectorAll('[stroke="#fff"], [stroke="#ffffff"], [stroke="white"]').forEach(el => { if (el.tagName.toLowerCase() !== 'text' || inked(el)) ops.push({el, attr: 'stroke', value: bg, cls: 'lc-th-sep'}); });
         return {ops, bg};
     }
     const TH_CLS = ['lc-th-bg', 'lc-th-paper', 'lc-th-night', 'lc-th-fg', 'lc-th-tx', 'lc-th-ln', 'lc-th-sep'];
@@ -326,7 +328,7 @@
         if (Math.abs(dx) > 1 || Math.abs(dy) > 1) { tip.style.left = Math.round(left - dx) + 'px'; tip.style.top = Math.round(Math.max(6, top) - dy) + 'px'; }
     }
     function hide() { if (curMark?.el) curMark.el.removeAttribute('aria-describedby'); curMark = null; if (tip) tip.hidden = true; }
-    function blocked(host) { if (B()?.current?.()) return true; const st = B()?.settings?.(host._blSpec || {}); return !!(st && st.on !== false && st.open === 'hover'); }
+    function blocked(host) { if (host.classList?.contains('is-refaire') || B()?.current?.()) return true; const st = B()?.settings?.(host._blSpec || {}); return !!(st && st.on !== false && st.open === 'hover'); }
     function show(m, x, y, {focus = false} = {}) {
         if (!m || blocked(m.host)) { hide(); return; }
         if (curMark?.el === m.el && tip && !tip.hidden) { place(x, y); return; }
@@ -541,7 +543,12 @@ svg.querySelectorAll('[data-k]').forEach(function(el){if(el.getAttribute('data-k
     };
 
     /* ═════════ Branchement ═════════ */
-    new MutationObserver(later).observe(document.documentElement, {childList: true, subtree: true});
+    /** un dessin remplacé prend le thème avant d'être peint : la barre ▶ en pose un neuf à chaque image, et attendre l'image d'après le ferait clignoter en blanc, une fois sur deux, en sombre */
+    const atOnce = recs => {
+        for (const r of recs) for (const n of r.addedNodes) if (n.nodeType === 1 && n.tagName.toLowerCase() === 'svg' && n.isConnected && n.matches(DIAGRAM_SVG) && !n.parentElement.closest('svg') && !n.closest(OFF)) { try { themeSvg(n, resolved()); } catch (e) { console.error(e); } }
+        later();
+    };
+    new MutationObserver(atOnce).observe(document.documentElement, {childList: true, subtree: true});
     new MutationObserver(() => applyAll(true)).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
     window.addEventListener('storage', e => { if (e.key === KEY || e.key === SKEY) { applyAll(true); syncControls(); } });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => applyAll(true), {once: true}); else applyAll(true);

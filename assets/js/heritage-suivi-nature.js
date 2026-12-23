@@ -83,7 +83,8 @@
     const decOf = step => Math.max(0, Math.min(6, Math.round(-Math.log10(step))));
     /** flouter une coordonnée : arrondie à la grille (0,1° ≈ 11 km) */
     const blurCoord = (v, step) => (step > 0 ? Number((Math.round(Number(v) / step) * step).toFixed(decOf(step))) : Number(v));
-    const csvCell = v => { const s = String(v ?? ''); return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    /** une cellule : pas de formule glissée dans un tableur (= + - @ au début, sauf un vrai nombre : même règle que A().csvSafe, app.js) */
+    const csvCell = (v, sep = ',') => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s) && !/^[-+]?\d+(?:[.,]\d+)?(?:[eE][-+]?\d+)?$/.test(s)) s = "'" + s; return /["\r\n]/.test(s) || s.includes(sep) ? `"${s.replace(/"/g, '""')}"` : s; };
     /**
      * toDarwinCore(records, {blur = 0.1, recordedBy = false}) → texte CSV (virgules, UTF-8).
      * record : {id, iso, time, sci, vern, count, lat, lon, locality, by, country}
@@ -142,7 +143,7 @@
         const head = ['Date', 'Mouvement', 'Animal', 'Espèce', 'Identification', 'Nombre', 'Provenance ou destination', 'Note'];
         const body = rows.map(r => [r.iso, (REG_KINDS[r.kind] || r.kind).replace(/^\S+\s/, ''), nameOf(r.pet_id) || '', speciesOf(r.species) || '', r.ident || '', r.count || 1,
             r.party_private || r.auto ? (r.party || r.party_masked ? '(privé)' : '') : (r.party || ''), r.auto ? 'd’après la fiche' : (r.note || '')]);
-        return '\ufeff' + [head, ...body].map(l => l.map(v => { const s = String(v ?? ''); return /[";\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(';')).join('\r\n') + '\r\n';
+        return '\ufeff' + [head, ...body].map(l => l.map(v => csvCell(v, ';')).join(';')).join('\r\n') + '\r\n';
     }
     /** la page officielle qui convient (service-public.gouv.fr), selon l'espèce ; null s'il n'y en a pas */
     function officialLink(species) {
@@ -152,7 +153,7 @@
     }
     /* ── 🐠 les mesures ── */
     function measureSeries(measures, siteId) {
-        const by = {};
+        const by = Object.create(null);
         (measures || []).filter(m => m.site_id === siteId && Number.isFinite(m.value)).forEach(m => { const k = m.param.trim(); (by[k] = by[k] || {param: k, unit: m.unit, pts: []}).pts.push({iso: m.iso, v: m.value}); });
         return Object.values(by).map(s => ({...s, pts: s.pts.sort((a, b) => a.iso.localeCompare(b.iso)), last: s.pts[s.pts.length - 1]}));
     }
@@ -217,7 +218,7 @@
 
     /* ═════════════════════ 🪺 1. Les nichoirs ═════════════════════ */
     function nestFrise(seasons) {
-        if (!seasons.length) return `<p class="muted">${esc(i18n('Aucune saison notée pour l’instant.'))}</p>`;
+        if (!seasons.length) return `${window.LCNDA_APP.empty(i18n('Aucune saison notée pour l’instant.'))}`;
         return `<ol class="sn-frise">${seasons.sort((a, b) => a.year - b.year).map(s => `<li class="${s.occupied ? 'is-on' : s.occupied === false ? 'is-off' : ''}"><button type="button" class="sn-season" data-sn-nest-edit="${s.id}" title="${esc(i18n('Voir ou changer la saison {y}', {y: s.year}))}"><b>${s.year}</b><span>${s.occupied ? esc(s.species || i18n('occupé')) : s.occupied === false ? esc(i18n('vide')) : '?'}</span>${s.occupied ? `<small>🥚 ${s.eggs ?? '–'} · 🐣 ${s.hatched ?? '–'} · 🕊 ${s.fledged ?? '–'}</small>` : ''}</button></li>`).join('')}</ol>`;
     }
     function nestsHtml(D, N) {
@@ -227,7 +228,7 @@
         if (!nests.length) return head + (A().empty ? A().empty(i18n('Aucun nichoir pour l’instant.'), {icon: '🪺'}) : '');
         return head + nests.map(s => {
             const ss = (N.nests || []).filter(x => x.site_id === s.id), tot = ss.reduce((a, x) => a + (x.fledged || 0), 0);
-            return `<section class="sn-card"><header><h4>🪺 ${esc(s.name)}</h4><small class="muted">${esc(i18n('{n} saisons · {f} jeunes envolés en tout', {n: ss.length, f: tot}))}</small>${RO() ? '' : `<button type="button" class="button small secondary" data-sn-nest-season="${s.id}">＋ ${esc(i18n('Saison'))}</button>`}</header>${nestFrise(ss)}</section>`;
+            return `<section class="sn-card"><header><h4>🪺 ${esc(s.name)}</h4><small class="muted">${esc(i18n('{n} saisons · {f} jeunes envolés en tout', {n: ss.length, f: tot}))}</small>${RO() ? '' : `<button type="button" class="button small secondary" data-sn-nest-season="${s.id}">＋ ${esc(i18n('Saison', {ctx: 'nid'}))}</button>`}</header>${nestFrise(ss)}</section>`;
         }).join('');
     }
     function openNests() { return view({eyebrow: '🪺 ' + i18n('NICHOIRS'), title: i18n('Suivi des nichoirs'), paint: nestsHtml}); }
@@ -305,7 +306,7 @@
         return head + evs.map(ev => {
             const cmp = phenoCompare((N.pheno_dates || []).filter(d => d.event_id === ev.id)), last = cmp[cmp.length - 1];
             return `<section class="sn-card"><header><h4>${esc(ev.icon || '🌸')} ${esc(ev.label)}</h4>${RO() ? '' : `<button type="button" class="button small" data-sn-pheno-date="${ev.id}">＋ ${esc(i18n('Date de cette année'))}</button><button type="button" class="icon-button small" data-sn-pheno-del="${ev.id}" aria-label="${esc(i18n('Supprimer'))}" title="${esc(i18n('Supprimer'))}">🗑</button>`}</header>
-                ${last ? `<p><b>${last.year} : ${esc(dayMonth(last.iso))}</b> · ${esc(gapText(last))}</p>${phenoFrise(cmp)}<ul class="sn-years">${cmp.slice().reverse().map(c => `<li><button type="button" class="link-button" data-sn-pheno-edit="${c.id}" data-ev="${ev.id}"${RO() ? ' disabled' : ''}>${c.year}</button> ${esc(dayMonth(c.iso))}${c.gap != null ? ` <small class="muted">(${c.gap > 0 ? '+' : ''}${c.gap} j)</small>` : ''}</li>`).join('')}</ul>` : `<p class="muted">${esc(i18n('Pas encore de date.'))}</p>`}</section>`;
+                ${last ? `<p><b>${last.year} : ${esc(dayMonth(last.iso))}</b> · ${esc(gapText(last))}</p>${phenoFrise(cmp)}<ul class="sn-years">${cmp.slice().reverse().map(c => `<li><button type="button" class="link-button" data-sn-pheno-edit="${c.id}" data-ev="${ev.id}"${RO() ? ' disabled' : ''}>${c.year}</button> ${esc(dayMonth(c.iso))}${c.gap != null ? ` <small class="muted">(${c.gap > 0 ? '+' : ''}${c.gap} j)</small>` : ''}</li>`).join('')}</ul>` : `${window.LCNDA_APP.empty(i18n('Pas encore de date.'))}`}</section>`;
         }).join('');
     }
     function openPheno() { return view({eyebrow: '🌸 ' + i18n('PHÉNOLOGIE'), title: i18n('Les dates d’arrivée'), paint: phenoHtml}); }
@@ -352,7 +353,7 @@
         h += tanks.length ? tanks.map(t => {
             const ser = measureSeries(N.measures, t.id), ch = (N.changes || []).filter(c => c.site_id === t.id).sort((a, b) => b.iso.localeCompare(a.iso)), last = ch[0];
             return `<section class="sn-card"><header><h4>🐠 ${esc(t.name)} <small class="muted">${esc(t.kind || '')}</small></h4>${RO() ? '' : `<button type="button" class="button small" data-sn-measure="${t.id}">＋ ${esc(i18n('Mesure'))}</button><button type="button" class="button small secondary" data-sn-change="${t.id}">💧 ${esc(i18n('Changement d’eau'))}</button>`}</header>
-                ${ser.length ? `<div class="sn-params">${ser.map(s => `<div class="sn-param"><small>${esc(s.param)}</small><b>${num(s.last.v, 2)} ${esc(s.unit)}</b>${sparkSvg(s.pts, {label: s.param})}<small class="muted">${esc(dateFr(s.last.iso))}</small></div>`).join('')}</div>` : `<p class="muted">${esc(i18n('Pas encore de mesure.'))}</p>`}
+                ${ser.length ? `<div class="sn-params">${ser.map(s => `<div class="sn-param"><small>${esc(s.param)}</small><b>${num(s.last.v, 2)} ${esc(s.unit)}</b>${sparkSvg(s.pts, {label: s.param})}<small class="muted">${esc(dateFr(s.last.iso))}</small></div>`).join('')}</div>` : `${window.LCNDA_APP.empty(i18n('Pas encore de mesure.'))}`}
                 <p>${last ? esc(i18n('Dernier changement d’eau : {d} ({n} jours){p}', {d: dateFr(last.iso), n: daysBetween(last.iso, todayIso()), p: last.percent != null ? ` · ${num(last.percent, 0)} %` : ''})) : esc(i18n('Aucun changement d’eau noté.'))}</p>
                 ${ch.length && !RO() ? `<details><summary>${esc(i18n('Historique'))}</summary><ul class="sn-years">${ch.slice(0, 20).map(c => `<li>${esc(dateFr(c.iso))} · ${esc(c.kind)}${c.percent != null ? ` ${num(c.percent, 0)} %` : ''} <button type="button" class="icon-button small" data-sn-del="change" data-id="${c.id}" aria-label="${esc(i18n('Supprimer'))}">🗑</button></li>`).join('')}</ul></details>` : ''}</section>`;
         }).join('') : (A().empty ? A().empty(i18n('Aucun bac pour l’instant.'), {icon: '🐠'}) : '');
@@ -389,7 +390,7 @@
         const law = `<p class="sn-law">⚖️ ${esc(i18n('Les règles officielles dépendent de l’espèce et de l’activité : vérifie'))} ${links.length ? links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(i18n(l.label))} ↗</a>`).join(' · ') : `<span class="muted">${esc(i18n('(pas de page service-public.gouv.fr trouvée pour ces espèces : demande à la direction départementale de la protection des populations)'))}</span>`}. ${esc(i18n('L’app ne remplace pas ces obligations.'))}</p>`;
         const tr = r => { const a = names[r.pet_id]; const party = r.party_masked ? '🔒' : esc(r.party || ''); return `<tr class="${REG_IN.has(r.kind) ? 'is-in' : 'is-out'}"><td>${esc(dateFr(r.iso))}</td><td>${esc(i18n(REG_KINDS[r.kind] || r.kind))}</td><td>${a ? `${esc(speciesIcon(a.species))} ${esc(a.title)}` : ''}</td><td>${esc(speciesLabel(r.species || a?.species || ''))}</td><td>${esc(r.ident || '')}</td><td>${r.count || 1}</td><td>${party}${r.party && r.party_private ? ` <small class="muted" title="${esc(i18n('Privé : jamais dans le CSV'))}">🔒</small>` : ''}</td><td>${r.auto ? `<small class="muted">${esc(i18n('d’après la fiche'))}</small>` : `${esc(r.note || '')}${RO() ? '' : ` <button type="button" class="icon-button small sn-noprint" data-sn-reg-edit="${r.id}" aria-label="${esc(i18n('Modifier'))}">✎</button>`}`}</td></tr>`; };
         return `${roNote()}${law}<div class="sn-bar sn-noprint"><label class="sn-inline">${esc(i18n('Année'))} <select data-sn-reg-year><option value="">${esc(i18n('Toutes'))}</option>${years.map(v => `<option${v === y ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
-            ${RO() ? '' : `<button type="button" class="button" data-sn-reg-new>＋ ${esc(i18n('Ligne'))}</button>`}<button type="button" class="button secondary" data-sn-reg-print>🖨 ${esc(i18n('Imprimer (A4)'))}</button><button type="button" class="button secondary" data-sn-reg-csv>⤓ CSV</button></div>
+            ${RO() ? '' : `<button type="button" class="button" data-sn-reg-new>＋ ${esc(i18n('Ligne'))}</button>`}<button type="button" class="button secondary" data-sn-reg-print>🖨 ${esc(i18n('Imprimer (A4)'))}</button><button type="button" class="button secondary" data-sn-reg-csv>⤓ ${esc(i18n('Exporter en CSV'))}</button></div>
             <p class="muted sn-noprint">${esc(i18n('Les naissances, décès et changements de maître des fiches s’ajoutent tout seuls. Les noms des personnes restent privés : jamais dans le CSV, masqués pour les invités.'))}</p>
             ${shown.length ? `<div class="data-table-wrap"><table class="data-table sn-table sn-register"><thead><tr><th>${esc(i18n('Date'))}</th><th>${esc(i18n('Mouvement'))}</th><th>${esc(i18n('Animal'))}</th><th>${esc(i18n('Espèce'))}</th><th>${esc(i18n('Identification'))}</th><th>${esc(i18n('Nombre'))}</th><th>${esc(i18n('Provenance ou destination'))}</th><th>${esc(i18n('Note'))}</th></tr></thead><tbody>${shown.map(tr).join('')}</tbody></table></div>` : (A().empty ? A().empty(i18n('Le registre est vide.'), {icon: '📒'}) : '')}`;
     }
@@ -431,11 +432,12 @@
         const photos = (pet.media || []).filter(m => m.media_type === 'image').slice(0, 8);
         const life = ext.petSectionHtml ? ext.petSectionHtml(pet, 'life') : '';
         const years = [d.birth_date, d.death_date].filter(Boolean).join(' – ');
+        const extra = ext.souvenirExtra ? await ext.souvenirExtra(pet).catch(() => '') : ''; // 📸 une photo par an, 🕊 sa dernière demeure si on l'a voulu (heritage-suivi-plus3.js)
         const html = `<div class="sn-souvenir"><p class="sn-candle">🕯</p><h2>${esc(pet.title)}</h2>${years ? `<p class="sn-years-line">${esc(years)}</p>` : ''}
             ${photos.length ? `<div class="sn-photos">${photos.map(m => `<figure><img src="media/${encodeURIComponent(m.filename)}" alt="${esc(m.title || '')}" loading="lazy">${m.title ? `<figcaption>${esc(m.title)}</figcaption>` : ''}</figure>`).join('')}</div>` : ''}
             ${d.story ? `<h3>${esc(i18n('Son histoire'))}</h3><div class="sn-text">${esc(d.story).replace(/\n/g, '<br>')}</div>` : ''}
             ${d.memories ? `<h3>${esc(i18n('Nos souvenirs'))}</h3><div class="sn-text">${esc(d.memories).replace(/\n/g, '<br>')}</div>` : ''}
-            ${life ? `<h3>${esc(i18n('La frise de sa vie'))}</h3>${life}` : ''}
+            ${life ? `<h3>${esc(i18n('La frise de sa vie'))}</h3>${life}` : ''}${extra}
             ${d.burial ? `<p class="muted">${esc(i18n('Repose : {p}', {p: d.burial}))}</p>` : ''}</div>`;
         return {pet, d, photos, html};
     }

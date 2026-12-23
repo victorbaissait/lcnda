@@ -271,15 +271,27 @@
         return {polys: pp.map(p => ({type: 'Polygon', coordinates: p})), cell, km, dist: (lon, lat) => distanceTo(set, (lon - lon0) * kx, (lat - lat0) * KY, Math.max(km * 4, 50)), inside: (lon, lat) => distanceTo(set, (lon - lon0) * kx, (lat - lat0) * KY, km + 1e-9) <= km + 1e-9};
     }
     const pointOf = f => { const g = f?.geometry; if (!g) return null; if (g.type === 'Point') return g.coordinates; if (g.type === 'MultiPoint') return g.coordinates[0]; return S()?.centreOf ? S().centreOf(g) : null; };
-    /** ⭕ un calque → le tampon (réuni : une zone ; sinon une par élément, 400 au plus) ; points comptés dedans → {fc, inside: [i…], km2} */
-    function buffer(fc, km, {dissolve = true, points = null, name = '', maxCells = 700} = {}) {
+    /** ⭕ un calque → le tampon (réuni : une zone ; sinon une par élément, TOUS les éléments) ; points comptés dedans → {fc, inside: [i…], km2}
+     *  buffer : d'un trait ; bufferAsync : par petits morceaux, avec onProgress(0…1) et cancelled() → true pour arrêter (une page qui ne fige pas) */
+    function bufferJob(fc, km, {dissolve = true, points = null, name = '', maxCells = 700} = {}) {
         const feats = (fc?.features || []).filter(f => f?.geometry); if (!feats.length) throw new Error(T('Ce calque est vide.'));
-        const groups = dissolve ? [{geoms: feats.map(f => f.geometry), props: {name: name || T('Tampon')}}] : feats.slice(0, 400).map(f => ({geoms: [f.geometry], props: {name: f.properties?.name || name || T('Tampon')}}));
-        const out = [], tests = []; let km2 = 0;
-        groups.forEach(gr => { const B = bufferGeoms(gr.geoms, km, {maxCells}); tests.push(B); const g = B.polys.length === 1 ? B.polys[0] : {type: 'MultiPolygon', coordinates: B.polys.map(p => p.coordinates)}; if (!B.polys.length) return; const a = S()?.geomAreaKm2 ? S().geomAreaKm2(g) : 0; km2 += a; out.push(feat(g, {...gr.props, largeur_km: km, surface_ha: Math.round(a * 1e4) / 100})); });
-        const inside = []; (points?.features || []).forEach((f, i) => { const c = pointOf(f); if (c && tests.some(B => B.inside(c[0], c[1]))) inside.push(i); });
-        if (points) out.forEach((f, k) => { f.properties.points = (points.features || []).filter(p => { const c = pointOf(p); return c && tests[k]?.inside(c[0], c[1]); }).length; });
-        return {fc: FC(out), inside, km2, cell: tests[0]?.cell || 0};
+        const groups = dissolve ? [{geoms: feats.map(f => f.geometry), props: {name: name || T('Tampon')}}] : feats.map(f => ({geoms: [f.geometry], props: {name: f.properties?.name || name || T('Tampon')}}));
+        const pts = (points?.features || []).map(pointOf), inside = new Set(), out = []; let km2 = 0, cell = 0;
+        return {n: groups.length, step(k) {
+            const gr = groups[k], B = bufferGeoms(gr.geoms, km, {maxCells}); if (!k) cell = B.cell; if (!B.polys.length) return;
+            const g = B.polys.length === 1 ? B.polys[0] : {type: 'MultiPolygon', coordinates: B.polys.map(p => p.coordinates)}, a = S()?.geomAreaKm2 ? S().geomAreaKm2(g) : 0; km2 += a;
+            const props = {...gr.props, largeur_km: km, surface_ha: Math.round(a * 1e4) / 100};
+            if (points) { // d'abord le cadre (un peu élargi), puis la vraie distance : des milliers de zones × des milliers de points restent rapides
+                let b = [Infinity, Infinity, -Infinity, -Infinity]; B.polys.forEach(p => p.coordinates[0].forEach(c => { b = [Math.min(b[0], c[0]), Math.min(b[1], c[1]), Math.max(b[2], c[0]), Math.max(b[3], c[1])]; })); const mx = (b[2] - b[0]) * .05, my = (b[3] - b[1]) * .05; let n = 0;
+                pts.forEach((c, i) => { if (c && c[0] >= b[0] - mx && c[0] <= b[2] + mx && c[1] >= b[1] - my && c[1] <= b[3] + my && B.inside(c[0], c[1])) { n++; inside.add(i); } }); props.points = n; }
+            out.push(feat(g, props));
+        }, end: () => ({fc: FC(out), inside: [...inside].sort((x, y) => x - y), km2, cell})};
+    }
+    function buffer(fc, km, o = {}) { const J = bufferJob(fc, km, o); for (let k = 0; k < J.n; k++) J.step(k); return J.end(); }
+    async function bufferAsync(fc, km, {onProgress = null, cancelled = null, ...o} = {}) {
+        const J = bufferJob(fc, km, o); let t0 = Date.now();
+        for (let k = 0; k < J.n; k++) { if (Date.now() - t0 > 40) { onProgress?.(k / J.n); await new Promise(r => setTimeout(r, 0)); if (cancelled?.()) throw Object.assign(new Error(T('Calcul arrêté.')), {cancelled: true}); t0 = Date.now(); } J.step(k); }
+        onProgress?.(1); return J.end();
     }
 
     /* ═════════════ 🏷 Jointure par lieu ═════════════ */
@@ -601,7 +613,7 @@
     }
 
     const api = {CRS, crsOf, crsList, crsGuess, crsFix, reproject, lambert, lambertConstants, geoToXYZ, xyzToGeo, ntfToWgs, wgsToNtf, utm, PARIS, NTF_T,
-        contourField, ringsToPolys, ringArea, simplifyLine, simplifyRing, bufferGeoms, buffer, pointOf, joinPoints, joinFilter, safeName,
+        contourField, ringsToPolys, ringArea, simplifyLine, simplifyRing, bufferGeoms, buffer, bufferAsync, pointOf, joinPoints, joinFilter, safeName,
         fitModel, fitAll, meshOf, triAffine, NEED, tobler, zAt, gridToR, covers, leastCostPath, timeFrom, sampleT, viewshed, maskToPolys,
         lab, hexRgb, rgbHex, colorMask, maskToGeo, pixelKm2, areaOnImage, validateSuite, diffSteps, stepLabel, STEP_KINDS, SUITE,
         SPIDER_NEAR, spiderRing, profileAlong, distMatrix, DETOUR, WALK_KMH};

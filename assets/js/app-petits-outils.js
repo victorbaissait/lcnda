@@ -95,7 +95,7 @@
             const rows = all.filter(hit), fv = rows.filter(o => isFav(o.key));
             let html = fv.length ? `<div class="po-grp">⭐ ${esc(T('Mes favoris'))}</div><div class="po-tools">${fv.map(card).join('')}</div>` : '';
             GROUPS.forEach(([g, l]) => { const r = rows.filter(o => o.group === g && !isFav(o.key)); if (r.length) html += `<div class="po-grp">${esc(T(l))}</div><div class="po-tools">${r.map(card).join('')}</div>`; });
-            $('[data-po-list]').innerHTML = html || (A().empty ? A().empty(T('Aucun outil ne correspond à « {q} ».', {q: qi.value})) : `<p class="muted">${esc(T('Aucun outil ne correspond à « {q} ».', {q: qi.value}))}</p>`);
+            $('[data-po-list]').innerHTML = html || (A().empty ? A().empty(T('Aucun outil ne correspond à « {q} ».', {q: qi.value})) : `${window.LCNDA_APP.empty(T('Aucun outil ne correspond à « {q} ».', {q: qi.value}))}`);
         };
         qi.addEventListener('input', paint);
         dlg.addEventListener('click', async e => {

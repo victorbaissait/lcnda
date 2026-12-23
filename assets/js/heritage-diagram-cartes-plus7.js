@@ -586,7 +586,7 @@
         bind: (box, io) => {
             miniEv.bind(box, io);
             const ta = box.querySelector('[data-p7-paste]'), file = box.querySelector('[data-p7-file]'), btn = box.querySelector('[data-p7-import]'), msg = box.querySelector('[data-p7-msg]');
-            file?.addEventListener('change', async () => { const f = file.files?.[0]; if (!f) return; if (f.size > 30e6) { msg.textContent = '⚠️ ' + i18n('Fichier trop gros (30 Mo au plus).'); return; } ta.value = await f.text(); });
+            file?.addEventListener('change', async () => { const f = file.files?.[0]; if (!f) return; if (f.size > 30e6) { msg.textContent = '⚠️ ' + i18n('Fichier trop gros (30 Mo au plus).'); return; } ta.value = (window.LCNDA_SHEET?.decodeBytes ? window.LCNDA_SHEET.decodeBytes(await f.arrayBuffer()).text : await f.text()); }); // accents des vieux fichiers Excel
             btn?.addEventListener('click', async () => { btn.disabled = true; msg.textContent = i18n('Lecture…');
                 try { await new Promise(r => setTimeout(r, 0)); const P = P7.parseMine(ta.value); if (!P.rows.length) throw new Error(i18n('Aucune ligne lue : la première ligne doit donner les titres, et il faut des nombres.'));
                     const s = io.spec(), old = new Map((Array.isArray(s.cats) ? s.cats : []).map(c => [fold7(c.cat), c.color]));

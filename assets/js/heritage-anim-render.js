@@ -35,7 +35,7 @@
  *   En plus, pour toute carte qui a une projection d'arrivée (spec.o.projTo, ext.diagramCartes.morphParam) : « Passage d'une projection à l'autre » (projMix, %).
  *   Le dessin : année (timeInfo, fondu d'une année à l'autre) PUIS les réglages, dans l'ordre de la liste ; une image par
  *   (année, valeurs arrondies), gardée (les 64 dernières) ; l'aperçu et l'export passent par le même chemin (image par image).
- *   Avant le premier dessin, le diagramme est préparé comme dans Graphiques (ext.diagramsInternals.resolveLive : fonds de carte,
+ *   Avant le premier dessin, le diagramme est préparé comme pour un export (ext.diagramsInternals.resolveLive, share : sans les vivants ; fonds de carte,
  *   données suivies, tuiles du fond mises en data:) ; les images « media/… » et « api.php?… » du SVG sont mises dedans.
  * Essais : tests/test-anim-studio.js (calculs, dans Node) et tests/test-anim-studio-ui.js (navigateur).
  */
@@ -90,12 +90,12 @@
     /** la table « ralentir là où il se passe beaucoup » : années d'événements → 101 années, plus serrées où c'est dense */
     function makeWarp(from, to, years, strength = .6) {
         if (!(to > from) || !years?.length) return null;
-        const n = Math.max(1, Math.round(to - from)), bins = new Array(n).fill(0);
-        years.forEach(y => { const i = Math.floor(y - from); if (i >= 0 && i < n) bins[i]++; });
+        const span = Math.max(1, Math.round(to - from)), n = Math.min(span, 20000), u = span / n, bins = new Array(n).fill(0); // u : une case = un an (année mal tapée « 18500512 » : des cases plus larges)
+        years.forEach(y => { const i = Math.floor((y - from) / u); if (i >= 0 && i < n) bins[i]++; });
         const max = Math.max(...bins) || 1, w = bins.map(b => (1 - strength) + strength * (b / max)), cum = [0];
         w.forEach(x => cum.push(cum[cum.length - 1] + x));
         const tot = cum[cum.length - 1], out = [];
-        for (let j = 0; j <= 100; j++) { const target = tot * j / 100; let i = 0; while (i < n && cum[i + 1] < target) i++; const k = cum[i + 1] > cum[i] ? (target - cum[i]) / (cum[i + 1] - cum[i]) : 0; out.push(from + i + clamp(k, 0, 1)); }
+        for (let j = 0; j <= 100; j++) { const target = tot * j / 100; let i = 0; while (i < n && cum[i + 1] < target) i++; const k = cum[i + 1] > cum[i] ? (target - cum[i]) / (cum[i + 1] - cum[i]) : 0; out.push(from + i * u + clamp(k, 0, 1) * u); }
         return out;
     }
     /** la caméra à l'avancement p : {x, y (centre, 0..1), z (zoom ≥ 1)} ; keys = [{t, x, y, z}] (t de 0 à 1) */
@@ -118,11 +118,11 @@
         return [clamp(c.x * W - w / 2, 0, W - w), clamp(c.y * H - h / 2, 0, H - h), w, h];
     }
 
-    /* ═════ les données des modèles (anim_people) ═════ */
+    /* ═════ les données des modèles (anim_people ; share : un film sort de l'app, sans le nom ni les dates d'une personne vivante ou confidentielle) ═════ */
     let people = null, peopleLoading = null;
     async function loadPeople(force = false) {
         if (people && !force) return people;
-        if (!peopleLoading) peopleLoading = A().api('anim_people').then(d => { people = indexPeople(d); return people; }).finally(() => { peopleLoading = null; });
+        if (!peopleLoading) peopleLoading = A().api('anim_people', {share: 1}).then(d => { people = indexPeople(d); return people; }).finally(() => { peopleLoading = null; });
         return peopleLoading;
     }
     function indexPeople(d) {
@@ -150,7 +150,7 @@
     function pyramidData(D, {step = 5, maxAge = 100} = {}) {
         const list = (D.people || []).filter(p => Number.isFinite(p.by) && (p.g === 'm' || p.g === 'f')).map(p => ({g: p.g, by: p.by, dy: Number.isFinite(p.dy) ? p.dy : Math.min(p.by + 80, new Date().getFullYear())}));
         if (!list.length) return null;
-        const st = clamp(Number(step) || 5, 1, 20), bands = Math.ceil((Number(maxAge) || 100) / st);
+        const st = clamp(Number(step) || 5, 1, 20), bands = Math.ceil(clamp(Number(maxAge) || 100, 10, 200) / st); // âge mal tapé (1000000000) : pas des millions de tranches
         const from = Math.min(...list.map(x => x.by)), to = Math.min(new Date().getFullYear(), Math.max(...list.map(x => x.dy)));
         const at = y => { const m = new Array(bands).fill(0), f = new Array(bands).fill(0); list.forEach(x => { if (x.by <= y && x.dy >= y) { const b = Math.min(bands - 1, Math.floor((y - x.by) / st)); (x.g === 'm' ? m : f)[b]++; } }); return {m, f}; };
         const table = new Map(); let max = 1;
@@ -249,6 +249,7 @@
             st.pics = new Map(); for (const pc of scene.pics || []) st.pics.set(mid(pc.media), await mediaImg(pc.media));
             return st;
         })();
+        pr.then(st => { if (st.err) setTimeout(() => cache.delete(key), 5000); }, () => cache.delete(key)); // raté : réessayé un peu plus tard
         cache.set(key, pr); if (cache.size > 40) cache.delete(cache.keys().next().value);
         return pr;
     }
@@ -275,11 +276,15 @@
         // 🎞 une carte qui a une projection d'arrivée (🧭 Projection → « Passer d'une projection à l'autre en douceur ») : le passage, de 0 à 100 %
         const mp = ext.diagramRender?.KINDS?.[spec?.kind]?.group === 'Cartes' ? ext.diagramCartes?.morphParam?.(spec) : null;
         if (mp && !out.some(q => q.key === mp.key)) { const q = normParam(mp); if (q) out.push(q); }
+        // 🎬 l'entrée en scène et les transformations (toutes les sortes) : un réglage qui avance seul (heritage-diagram-anime-tous.js)
+        const an = ext.diagramAnime?.animParam?.(spec); if (an && !out.some(q => q.key === an.key)) { const q = normParam(an); if (q) out.push(q); }
         return out;
     }
+    /** le diagramme d'une scène, avec l'entrée choisie pour elle (scene.entree.how) */
+    const dgOf = s => ext.diagramAnime?.sceneSpec?.(s) || s?.spec;
     /** les réglages qui bougent d'une scène : ceux de son diagramme, ou ceux que déclare sa sorte ajoutée (XT) — la valeur de départ : celle de la scène */
     function sceneParamsOf(s) {
-        if (s?.type === 'diagram') return s.spec ? animParamsOf(s.spec) : [];
+        if (s?.type === 'diagram') return s.spec ? animParamsOf(dgOf(s)) : [];
         const L = XT(s?.type)?.animParams;
         return Array.isArray(L) ? L.map(q => normParam({...q, get: () => num(s[q.key])})).filter(Boolean) : [];
     }
@@ -306,7 +311,7 @@
     }
     /** {key: valeur} pour une scène « diagramme » à l'avancement p (seulement les réglages qui ont des points ◆, ou qui avancent seuls) */
     function paramValues(scene, p, local = 0, list = null) {
-        const out = {}; (list || animParamsOf(scene?.spec)).forEach(P => { const v = paramValue(P, scene?.params?.[P.key], p, local); if (Number.isFinite(v)) out[P.key] = v; });
+        const out = {}; (list || animParamsOf(dgOf(scene))).forEach(P => { const v = paramValue(P, scene?.params?.[P.key], p, local); if (Number.isFinite(v)) out[P.key] = v; });
         return out;
     }
 
@@ -315,17 +320,20 @@
     async function prepDiagram(scene, st) {
         const P = ext.diagramPerso, R = ext.diagramRender; st.ok = !!(R && scene.spec);
         if (!st.ok) return;
-        // préparé comme dans Graphiques : fonds de carte chargés, données suivies relues, tuiles du fond mises dedans (data:)
-        let spec = scene.spec;
+        // préparé comme dans Graphiques : fonds de carte chargés, données suivies relues, tuiles du fond mises dedans (data:) ; 🎢 une course : relue sans les vivants, comme dans ses exports
+        // sans les vivants ni les fiches confidentielles, comme tout ce qui sort de l'app : l'aperçu montre le film
+        const I = ext.diagramsInternals, from = dgOf(scene); let spec = from;
         try {
-            const copy = JSON.parse(JSON.stringify(scene.spec)), I = ext.diagramsInternals, kr = R.KINDS?.[copy.kind]?.resolve;
-            const out = await withTimeout(I?.resolveLive ? I.resolveLive(copy) : kr ? kr(copy) : Promise.resolve(copy), 25000, null);
+            const copy = JSON.parse(JSON.stringify(spec)), kr = R.KINDS?.[copy.kind]?.resolve;
+            const out = await withTimeout(I?.resolveLive ? I.resolveLive(copy, {share: true}) : kr ? kr(copy, {share: true}) : Promise.resolve(copy), 25000, null);
             if (out && typeof out === 'object' && out.kind && out.kind !== '_missing') spec = out;
             if (!I?.resolveLive && ext.diagramFondCarte?.isMap?.(spec) && ext.diagramFondCarte.read(spec.o || {}).tile) await withTimeout(ext.diagramFondCarte.prefetch(spec), 15000, null);
-        } catch (_) { spec = scene.spec; }
+        } catch (_) { spec = from; }
+        if (spec === from && I?.sansVivants) { try { spec = await I.sansVivants(from); } catch (e) { st.ok = false; st.err = e.message; return; } } // pas relu à temps : le diagramme enregistré, sans eux non plus
         st.spec = spec;
         st.params = animParamsOf(spec);
-        const TI = P?.timeInfo?.(spec);
+        // une scène qui le construit (points ◆ « Avancée ») ne fait pas défiler les années en plus (heritage-diagram-anime-construit.js) ; un film d'avant, sans ces points, lit ses années comme avant
+        const TI = scene.params?.avance?.length && ext.animeConstruit?.mode?.(spec) === 'build' ? null : P?.timeInfo?.(spec);
         st.time = TI && TI.years?.length > 1 ? TI : null;
         if (st.time) { scene._from = st.time.from; scene._to = st.time.to; }
         st.rasters = new Map();
@@ -395,14 +403,14 @@
     /* ── 🗺️ carte vectorielle (heritage-vector-map.js) : le curseur du temps joue de A à B ; une image par « état » de la carte (gardée) ── */
     const inlineCache = new Map();
     /** les images « media/… » d'un SVG, mises dedans (un SVG chargé comme image ne va rien chercher dehors) */
-    async function inlineSvg(svg) {
+    async function inlineSvg(svg, {fonts = true} = {}) {
         const refs = [...new Set([...String(svg).matchAll(/href="((?:media\/|api\.php\?)[^"]+)"/g)].map(m => m[1]))]; // les images de la base, les tuiles hors ligne
         for (const r of refs) {
             if (!inlineCache.has(r)) inlineCache.set(r, (async () => { try { const b = await (await fetch(r.replace(/&amp;/g, '&'))).blob(); return await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result)); fr.onerror = () => ok(''); fr.readAsDataURL(b); }); } catch (_) { return ''; } })());
             const d = await inlineCache.get(r); if (/^data:image\//.test(d)) svg = svg.split(`href="${r}"`).join(`href="${d}"`);
         }
         // 🔤 une police embarquée (Très lisible, OpenDyslexic) mise dans le SVG : une image SVG ne voit pas les polices de la page
-        if (root.LCNDA_FONTS?.embedSvg) svg = await root.LCNDA_FONTS.embedSvg(svg);
+        if (fonts && root.LCNDA_FONTS?.embedSvg) svg = await root.LCNDA_FONTS.embedSvg(svg);
         return svg;
     }
     /** un SVG (texte) → {img, w, h} à la bonne taille : environ 2 fois la largeur du film, pour que la caméra reste nette */
@@ -1033,7 +1041,7 @@
     }
     async function drawDiagram(g, s, st, p, year, W, H, proj, local = 0) {
         g.fillStyle = s.bg || '#ffffff'; g.fillRect(0, 0, W, H);
-        if (!st.ok) { text(g, T('Diagramme introuvable'), W / 2, H / 2, {size: H * .04, align: 'center', color: '#333', font: fontOf(proj)}); return; }
+        if (!st.ok) { text(g, st.err || T('Diagramme introuvable'), W / 2, H / 2, {size: H * .04, align: 'center', color: '#333', font: fontOf(proj)}); return; }
         const {pad, top} = dgFit(s, W, H);
         const vals = st.params?.length ? paramValues(s, p, local, st.params) : null; // 🎚 les réglages qui bougent, à cet instant
         const pc = elc(s, 'picture'), pa = elOp(pc);
@@ -1184,6 +1192,6 @@
         });
     }
 
-    ext.animRender = {sceneParamsOf, normParam, basemap, merc, makeCanvas, XT, elementsOf, LAYER_EL, drawTextLayer, drawShapeLayer, videoTime, kindElements, svgBoxes, dgElsSig, EL_SVG, POS9, animParamsOf, paramAt, paramValue, paramValues, diagramSvgAt, mapYears, houseAt, epochLabel, epochYear, FORMATS, sizeOf, scenesAt, totalDur, durOf, yearAt, makeWarp, camAt, camRect, prepare, drawFrame, autoCaptions, raceData, pyramidData, lineData, fanData, easing, loadPeople, indexPeople, PALETTE, FONT, range, subProject, clearCache: (all = true) => { cache.clear(); subCache.clear(); if (all) { people = null; bgCache.clear(); tileCache.clear(); } }};
+    ext.animRender = {inlineSvg, sceneParamsOf, normParam, basemap, merc, makeCanvas, XT, elementsOf, LAYER_EL, drawTextLayer, drawShapeLayer, videoTime, kindElements, svgBoxes, dgElsSig, EL_SVG, POS9, animParamsOf, paramAt, paramValue, paramValues, diagramSvgAt, mapYears, houseAt, epochLabel, epochYear, FORMATS, sizeOf, scenesAt, totalDur, durOf, yearAt, makeWarp, camAt, camRect, prepare, drawFrame, autoCaptions, raceData, pyramidData, lineData, fanData, easing, loadPeople, indexPeople, PALETTE, FONT, range, subProject, clearCache: (all = true) => { cache.clear(); subCache.clear(); if (all) { people = null; bgCache.clear(); tileCache.clear(); } }};
     if (typeof module === 'object' && module.exports) module.exports = ext.animRender;
 })();

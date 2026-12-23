@@ -19,7 +19,7 @@
         <p>${i18n('<b>Décompte</b> : on touche les groupes morts (ceux qui ne pourraient pas échapper), puis on valide. Chacun compte les intersections vides qu’il entoure seul (son territoire) et ses prisonniers ; Blanc ajoute le komi (des points pour compenser le fait de jouer en second). Le plus gros total gagne.')}</p>
         <p>${i18n('Clavier : flèches, Entrée pour poser une pierre, P pour passer. ↶ (⌘Z) défait, 💡 (H) un conseil, Échap pause.')}</p>`;
     J().register({
-        key: 'go', short: 'Go sur petit plateau', icon: '⚪', label: '⚪ Go sur petit plateau', title: 'Go sur petit plateau', eyebrow: 'GO',
+        key: 'go', short: 'Jeu de go', icon: '⚪', label: '⚪ Jeu de go', title: 'Jeu de go', eyebrow: 'GO',
         desc: 'Le jeu de go, du petit goban (7 × 7, 9 × 9, 13 × 13) au grand 19 × 19 : entoure du territoire et capture les pierres de l’autre. À deux ou contre un ordinateur de niveau débutant.',
         rulesHint: 'Deux « passe » de suite finissent la partie ; on marque alors les groupes morts et on compte. Les règles complètes sont dans le « ? » de la partie.',
         namePh: 'Ex : Ma première partie de go', fieldsTitle: 'Le goban',
@@ -47,7 +47,7 @@
             let st = G().replay(n, g.moves), hint = null, busy = false, token = 0, lastMsg = '', lastCap = 0, zoom = false, pending = -1, scrollKeep = null;
             const over = () => g.phase === 'done';
             const sh = Pl.shell(host, g, api, {
-                game: 'go', title: 'Go sur petit plateau', rulesHtml: RULES,
+                game: 'go', title: 'Jeu de go', rulesHtml: RULES,
                 canUndo: () => g.moves.length > 0, hints: () => (c.hints ? g.hintsLeft : null), onUndo: undo, onHint: giveHint,
                 onPause: () => { api.save(); draw(); },
                 keys: e => { if (sh.paused || e.ctrlKey || e.metaKey || e.altKey || e.key.toLowerCase() !== 'p' || g.phase !== 'play') return false; pass(); return true; },

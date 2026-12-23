@@ -57,7 +57,7 @@
         let line = t ? i18n('Dernière sauvegarde : <b>{when}</b>', {when: when(t)}) : i18n('Dernière sauvegarde : <b>jamais</b>');
         let b = t ? badge('Vérifiée', 'green') : badge('Aucune', 'grey');
         if (st.missing) b = badge('Dossier absent', 'yellow');
-        else if (err && (!t || new Date(err.time * 1000) > new Date(t))) b = badge('Échec', 'red');
+        else if (err && (!t || new Date(err.time * 1000) >= new Date(t))) b = badge('Échec', 'red');
         const files = last?.files || [];
         const extra = files.length ? ` · ${files.map(f => `${esc(f.genealogy)} (${size(f.size)}${f.media_copied ? `, + ${plural(f.media_copied, 'média', 'médias')}` : ''})`).join(', ')}` : last?.skipped?.length ? ` · ${i18n('rien n’avait changé')}` : '';
         return `${line} ${b}<small class="muted">${extra}</small>`;
@@ -70,7 +70,8 @@
         else parts.push(msg('info', 'La sauvegarde automatique est éteinte : choisis « Chaque jour » ci-dessous.'));
         if (st.missing) parts.push(msg('warn', `${esc(i18n(st.dir_error))} ${i18n('Rien n’est bloqué : continue à travailler.')}`));
         else if (st.dir_error) parts.push(msg('error', esc(st.dir_error)));
-        else if (st.last_error && (!st.last_ok_time || st.last_error.time * 1000 > new Date(st.last_ok_time).getTime())) parts.push(msg('error', i18n('Dernier essai raté : {error}', {error: esc(i18n(st.last_error.error))})));
+        else if (st.last_error && (!st.last_ok_time || st.last_error.time * 1000 >= new Date(st.last_ok_time).getTime())) parts.push(msg('error', i18n('Dernier essai raté : {error}', {error: esc(i18n(st.last_error.error))})));
+        if (st.sealed) parts.push(msg('info', '🔒 ' + esc(i18n('Tes carnets confidentiels, tes coins secrets et « Préparer l’après » sont chiffrés avec une clé qui reste sur cet ordinateur : les sauvegardes les gardent, mais ils ne se relisent qu’ici. Imprime ceux que tu veux garder ailleurs.'))));
         if (st.same_disk) parts.push(msg('warn', 'Ce dossier est sur le même disque que ta généalogie : il ne la protège pas d’une panne ou d’un vol. Prends plutôt une clé, un disque externe ou un dossier iCloud Drive, Dropbox, OneDrive…'));
         return parts.join('');
     }
@@ -78,7 +79,7 @@
         const rows = st.copies || [];
         if (!rows.length) return emptyLine('🗓', 'Aucune copie dans ce dossier pour l’instant.', ' <button type="button" class="button small" data-sa-now>💾 Sauvegarder maintenant</button>');
         return `<div class="sa-table-wrap"><table class="data-table sa-copies"><thead><tr><th>Quand</th><th>Sorte</th><th>Taille</th><th>Contrôle</th><th></th></tr></thead><tbody>${rows.map(c => `<tr data-sa-copy="${esc(c.name)}">
-            <td>${when(c.time)}${c.persons != null ? `<br><small class="muted">${plural(c.persons, 'personne', 'personnes')}</small>` : ''}</td><td>${esc(KIND[c.kind] || c.kind)}</td><td>${size(c.size)}</td>
+            <td>${when(c.time)}${c.persons != null ? `<br><small class="muted">${plural(c.persons, 'personne', 'personnes')}</small>` : ''}</td><td>${esc(KIND[c.kind] || c.kind)}${/^bases\//.test(c.base || '') ? `<br><small class="muted">${esc(i18n('base de test « {name} »', {name: c.base.slice(6)}))}</small>` : ''}</td><td>${size(c.size)}</td>
             <td>${c.integrity === 'ok' ? badge('Vérifiée', 'green') : c.integrity ? badge('Abîmée', 'red') : badge('Pas vérifiée', 'grey')}</td>
             <td><button type="button" class="button small secondary" data-sa-restore="${esc(c.name)}" data-sa-when="${esc(whenText(c.time))}">↺ Revenir à cette copie</button></td></tr>`).join('')}</tbody></table></div>`;
     }
@@ -96,7 +97,7 @@
             <p class="ui-hint" data-sa-dir-hint>${s.dir ? (st.missing ? '⚠️ Dossier introuvable pour l’instant (clé débranchée ?).' : `✓ ${st.cloud ? 'Dossier synchronisé en ligne' : 'Dossier trouvé'} : ${esc(st.folder)}`) : 'Vide : dans le dossier de l’app, sur le même disque. Mieux : une clé USB, un disque externe, ou un dossier iCloud Drive, Dropbox, OneDrive… (l’app n’utilise aucun service en ligne : c’est un simple dossier).'}</p></section>
             <section class="maintenance-panel"><h3>📦 Quoi</h3>
             <label class="sa-field"><span>Garder les dernières</span><input type="number" min="2" max="100" step="1" data-unit="copies" data-sa-field="keep" value="${esc(s.keep)}"></label>
-            ${hint('Au-delà, la plus ancienne copie automatique est effacée. Les copies faites avant une mise à jour ou une restauration ne sont jamais effacées.')}
+            ${hint('Au-delà, la plus ancienne copie automatique est effacée ; celles faites à la main sont comptées à part. Les copies faites avant une mise à jour ou une restauration ne sont jamais effacées.')}
             <label class="ui-toggle"><input type="checkbox" data-sa-field="media"${s.media ? ' checked' : ''}><i></i>Avec les médias (photos, actes, sons…)</label>
             ${hint('Recopiés une seule fois dans « media » à côté des copies : ensuite, seulement les nouveaux.')}
             ${st.genealogies > 1 ? `<label class="ui-toggle"><input type="checkbox" data-sa-field="all"${s.all ? ' checked' : ''}><i></i>${i18n('Toutes mes généalogies ({n})', {n: st.genealogies})}</label>${hint('Chacune dans son sous-dossier, pour qu’elles ne s’effacent pas l’une l’autre.')}` : ''}</section>`;
@@ -136,7 +137,7 @@
             <div class="sa-grid">${formHtml(st)}</div>
             <section class="maintenance-panel"><h3>🗂 Les copies <small class="muted">${esc(st.folder || '')}</small></h3>${copiesHtml(st)}
             ${hint('« ↺ Revenir à cette copie » remplace ta généalogie par la copie choisie ; ta base actuelle est gardée d’abord (« avant restauration »).')}</section>
-            <p class="muted sa-more">Autres protections : <button type="button" class="link-button" data-sa-go="export">🛟 Copie hors de cet ordinateur</button> · <button type="button" class="link-button" data-sa-go="sync">🔄 Deux ordinateurs</button> · <button type="button" class="link-button" data-sa-go="safety">Sécurité &amp; comparaison</button>${ext.openPortableGuide ? ' · <button type="button" class="link-button" data-tm-open>🕊 Transmettre ma généalogie</button> · <button type="button" class="link-button" data-tm-usb-open>💾 Sur une clé USB</button>' : ''}</p></section>`;
+            <p class="muted sa-more">Autres protections : <button type="button" class="link-button" data-sa-go="export">🛟 Copie hors de cet ordinateur</button> · <button type="button" class="link-button" data-sa-go="sync">🔄 Deux ordinateurs</button> · <button type="button" class="link-button" data-sa-go="safety">Sécurité &amp; comparaison</button>${ext.gia ? ` · <button type="button" class="link-button" data-sa-go="plan_321">💾 ${esc(i18n('Plan 3-2-1 et santé des fichiers'))}</button>` : ''}${ext.openPortableGuide ? ' · <button type="button" class="link-button" data-tm-open>🕊 Transmettre ma généalogie</button> · <button type="button" class="link-button" data-tm-usb-open>💾 Sur une clé USB</button>' : ''}</p></section>`;
         const root = ws.querySelector('[data-sa-page]');
         let current = readForm(root);
         root.addEventListener('change', async e => {
@@ -239,9 +240,21 @@
             if (r.ran && r.ok && (r.files || []).length) refresh();
         } catch (_) {}
     }
+    /* La généalogie ne se lit plus (fichier abîmé par une panne, un disque malade…) : les copies tout de suite, à la place d'une erreur sans issue */
+    async function rescue() {
+        const ws = document.getElementById('workspace');
+        if (S()?.bootstrap || window.LCNDA_GUEST || readOnlyMode() || !ws?.querySelector('.error-state')) return;
+        let st; try { st = await api('autobackup_status', {check: 1}); } catch (_) { return; }
+        if (!st.damaged || S()?.bootstrap) return;
+        ws.insertAdjacentHTML('afterbegin', `<section class="maintenance-panel sa-page" data-sa-rescue><h3>⛔ ${esc(i18n('Le fichier de ta généalogie est abîmé'))}</h3>
+            <p>${esc(i18n('L’app n’arrive plus à le lire. Reviens à ta copie la plus récente : le fichier abîmé est d’abord mis de côté dans les sauvegardes, jamais effacé.'))}</p>
+            ${(st.copies || []).length ? copiesHtml(st) : msg('warn', esc(i18n('Aucune copie dans {folder}. Si tes copies sont sur une clé ou un disque, branche-le, puis recharge la page.', {folder: st.folder || st.settings?.dir || ''})))}</section>`);
+        ws.querySelector('[data-sa-rescue]').addEventListener('click', e => { const b = e.target.closest('[data-sa-restore]'); if (b) restore(b.dataset.saRestore, b.dataset.saWhen); });
+    }
     async function start() {
         if (started || SECONDARY || !window.GENEALOGY_READY) return;
         started = true;
+        rescue();
         await migrateOld();
         setTimeout(tick, 8000);
         tickTimer = setInterval(tick, 60000);

@@ -279,7 +279,7 @@
         const A1 = up(a), B1 = up(b); let best = null;
         A1.forEach((pa, id) => { const pb = B1.get(id); if (pb && (!best || pa.length + pb.length < best.pa.length + best.pb.length)) best = {anc: id, pa, pb}; });
         if (!best || a === b) return null; const da = best.pa.length - 1, db = best.pb.length - 1;
-        let half = false; if (da && db) { const ca = tr.byId.get(best.pa[da - 1]), cb = tr.byId.get(best.pb[db - 1]); half = !(ca?.father && ca.father === cb?.father && ca?.mother && ca.mother === cb?.mother); }
+        let half = false; if (da && db) { const ca = tr.byId.get(best.pa[da - 1]), cb = tr.byId.get(best.pb[db - 1]); half = ['father', 'mother'].some(k => (ca?.[k] || 0) !== (cb?.[k] || 0)); } // un parent qu’on ne connaît pas ne prouve pas un demi-frère (comme qm_kinship)
         return {...best, da, db, half};
     };
     const KIN = {'0,1': [N('fils'), N('fille')], '0,2': [N('petit-fils'), N('petite-fille')], '0,3': [N('arrière-petit-fils'), N('arrière-petite-fille')], '0,4': [N('arrière-arrière-petit-fils'), N('arrière-arrière-petite-fille')],

@@ -1,0 +1,31 @@
+/* LCNDA — 🧭 Données ouvertes en plus (assets/js/heritage-donnees-ouvertes-plus.js, app-donnees-ouvertes-plus.js) : le reste vient de histoire.css (hist-row…) */
+.dop-life { display: grid; gap: 12px; }
+.dop-ul li { margin-bottom: 6px; overflow-wrap: anywhere; }
+.dop-ul .button { margin: 2px 0 2px 4px; }
+.dop-more > summary { cursor: pointer; color: var(--accent, inherit); font-size: 12.5px; margin-top: 2px; }
+.dop-more[open] > summary { margin-bottom: 6px; }
+.dop-hyp { display: block; margin-top: 6px; }
+.dop-panel { margin-top: 12px; }
+.dop-filters { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; margin-bottom: 10px; }
+.dop-filters label { display: grid; gap: 4px; min-width: 0; flex: 1 1 160px; }
+.dop-filters input, .dop-filters select { max-width: 100%; min-width: 0; }
+.dop-books { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.dop-book { padding: 8px 10px; border: 2px solid var(--ink, #111); border-radius: 0; box-shadow: 3px 3px 0 rgba(5, 93, 255, .35); background: var(--panel, transparent); overflow-wrap: anywhere; }
+.dop-scroll { overflow-x: auto; max-width: 100%; }
+.dop-frise-box { overflow-x: auto; margin-top: 10px; border: 2px solid var(--ink, #111); box-shadow: 3px 3px 0 rgba(5, 93, 255, .35); }
+.dop-frise { display: block; width: 100%; min-width: 600px; height: auto; }
+.dop-tick { stroke: currentColor; stroke-opacity: .15; }
+.dop-ticklab { font-size: 10px; fill: currentColor; opacity: .7; }
+.dop-bar { fill: var(--blue, #055dff); fill-opacity: .55; stroke: var(--ink, #111); stroke-width: 1; }
+.dop-bar.is-state { fill-opacity: .3; }
+.dop-mark { stroke: #d42; stroke-width: 2; }
+.dop-radios { border: 2px solid var(--ink, #111); padding: 8px; display: grid; gap: 8px; margin: 8px 0 0; min-width: 0; }
+.dop-radio { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; border: 2px solid var(--ink, #111); box-shadow: 3px 3px 0 rgba(5, 93, 255, .35); cursor: pointer; overflow-wrap: anywhere; }
+.dop-radio:has(input:checked) { outline: 2px solid var(--blue, #055dff); }
+.dop-adv > summary { cursor: pointer; margin-top: 10px; }
+.dop-settings .dop-ul small { overflow-wrap: anywhere; }
+:root[data-theme="dark"] .dop-bar { stroke: #ddd; }
+:root[data-theme="dark"] .dop-mark { stroke: #ff8a70; }
+html[data-theme="dark"] .dop-book, html[data-theme="dark"] .dop-radio, html[data-theme="dark"] .dop-frise-box, html[data-theme="dark"] .dop-radios { border-color: #ddd; }
+@media (max-width: 600px) { .dop-ul { padding-left: 18px; } .dop-filters label { flex-basis: 100%; } .dop-life { padding-inline: 8px; } }
+@media print { .dop-more:not([open]) { display: none; } .dop-audio { display: none; } }

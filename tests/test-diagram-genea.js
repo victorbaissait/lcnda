@@ -252,7 +252,8 @@ const freePort = () => new Promise(res => { const s = net.createServer(); s.list
         await t('🌀 spirale « Depuis l’app » : vies des ancêtres, puis événements', async () => {
             assert.ok(await fromApp('spiral', () => p.selectOption('.h-dg-dlg [data-dgo="pop"]', 'anc')) > 20); // « Qui » est devenu le groupe de personnes commun (heritage-diagram-options.js)
             assert.ok(await fromApp('spiral', () => p.selectOption('.h-dg-dlg [data-gn="what"]', 'events')) > 20);
-            assert.match(await previewText(p), /Naissance de/);
+            await p.waitForFunction(() => /Naissance de/.test(document.querySelector('.h-dg-dlg [data-dg-preview] svg')?.textContent || ''), null, {timeout: 30000}).catch(() => {}); // l'aperçu se redessine un peu après les données
+            assert.match(await previewText(p), /Naissance de/); assert.doesNotMatch(await previewText(p), /\b1[\s\u00a0\u202f][5-9]\d\d\b/, 'une année s’écrit « 1789 », jamais « 1 789 »');
         });
         await t('export : SVG et CSV des données (fenêtre commune), puis enregistrement', async () => {
             const exp = async fmt => { await p.click('.h-dg-dlg [data-dg-expdlg]'); await p.waitForSelector(`[data-fmt="${fmt}"]`); await p.click(`[data-fmt="${fmt}"]`); const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-ui-go]')]); return fs.readFileSync(await dl.path(), 'utf8'); };

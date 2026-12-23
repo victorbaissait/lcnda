@@ -396,7 +396,9 @@
         const o = spec.o || {}, rows = rowsOf(spec).map(r => ({text: String(r.text ?? '').slice(0, 20000), year: r.year})).filter(r => r.text.trim() && ok(yr(r.year)));
         if (!rows.length) return empty(W, fs, TEXTS_EMPTY);
         const words = wordsOf(o, rows); if (!words.length) return empty(W, fs, 'Ajoute les mots à suivre dans les Réglages (séparés par des virgules).');
-        const step = [5, 10, 25, 50].includes(Math.round(num(o.step))) ? Math.round(num(o.step)) : 10, C0 = wordCounts(rows, words, step), d0 = C0[0].d, d1 = C0.at(-1).d, all = [];
+        const ys = rows.map(r => yr(r.year)), span = Math.max(...ys) - Math.min(...ys); let step = [5, 10, 25, 50].includes(Math.round(num(o.step))) ? Math.round(num(o.step)) : 10;
+        while (span / step > 2000) step *= 10; // une année tapée de travers (« 18500512 ») : des tranches plus larges, pas des millions de tranches
+        const C0 = wordCounts(rows, words, step), d0 = C0[0].d, d1 = C0.at(-1).d, all = [];
         for (let d = d0; d <= d1; d += step) all.push(C0.find(e => e.d === d) || {d, n: words.map(() => 0), tot: 0});
         const per = o.per === 'k', val = (e, k) => (per ? (e.tot ? e.n[k] / e.tot * 1000 : 0) : e.n[k]), vmax = Math.max(1e-9, ...all.flatMap(e => words.map((_, k) => val(e, k))));
         const G = plot(W, fs, d0, Math.max(d1, d0 + step), 0, vmax, {h: clamp(W * .42, 160, 320), xFmt: yw, yFmt: v => (per ? fmt(v, 1) : fmt(v, 0))});
@@ -419,7 +421,7 @@
             while ((m = re.exec(f))) { const a = map[m.index], b = map[m.index + m[0].length]; out.push({row: i, left: s.slice(Math.max(0, a - width), a), hit: s.slice(a, b), right: s.slice(b, b + width), year: str(r.year, 12), source: str(r.source, 90), ref: /^(act|media|person):\d+$/.test(r.ref || '') ? r.ref : ''}); if (!m[0].length) re.lastIndex++; } });
         return out;
     }
-    const cutLeft = (s, max, f) => { s = String(s); if (textW(s, f) <= max) return s; while (s.length > 1 && textW('…' + s, f) > max) s = s.slice(1); return '…' + s; };
+    const cutLeft = (s, max, f) => { s = String(s); if (textW(s, f) <= max) return s; const n = Math.max(2, Math.ceil(max / f / .27) + 2); if (s.length > n) s = s.slice(-n); while (s.length > 1 && textW('…' + s, f) > max) s = s.slice(1); return '…' + s; };
     function kwic(spec, W, fs) {
         const o = spec.o || {}, rows = rowsOf(spec).filter(r => String(r.text ?? '').trim());
         if (!rows.length) return empty(W, fs, TEXTS_EMPTY);

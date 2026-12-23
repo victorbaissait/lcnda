@@ -81,12 +81,14 @@
         const cols = 2 * (G - 1) + 1, cw = W / cols, sh = clamp(fs * 2.7, 26, 64), H = Math.max(2 ** Math.max(0, G - 2), 2) * sh, bw = cw - fs * .5, bh = Math.min(fs * 2.4, sh * .88);
         const cP = color(o.patColor, '#2f6db5'), cM = color(o.matColor, '#b5452f');
         const pos = s => { if (s === 1) return {x: (G - 1 + .5) * cw, y: H / 2, side: 0}; const g = genIdx(s), side = (s >> (g - 1)) === 2 ? -1 : 1, k = s - (side < 0 ? 2 : 3) * 2 ** (g - 1); return {x: (G - 1 + side * g + .5) * cw, y: H / 2 ** (g - 1) * (k + .5), side}; };
+        // 🎬 la construction (o.avance, heritage-diagram-anime-construit.js) : génération après génération ; kg = où en est la génération g
+        const AX = ext.animeConstruit, av = AX?.av(o) ?? null, kg = g => (av === null || !g ? 1 : AX.prog(av, g - 1, G - 1)); if (av !== null) AX.sayGen(av, G);
         let lines = '', boxes = '', n = 0;
         M.forEach((r, s) => { if (genIdx(s) >= G) return; const p = pos(s), fill = p.side < 0 ? mix(cP, '#ffffff', .8) : p.side > 0 ? mix(cM, '#ffffff', .8) : '#fff6dc'; n++;
-            [2 * s, 2 * s + 1].forEach(t => { if (!M.has(t) || genIdx(t) >= G) return; const q = pos(t), sd = q.side, x1 = p.x + (s === 1 ? sd : sd) * bw / 2, x2 = q.x - sd * bw / 2, mx = (x1 + x2) / 2;
-                lines += `<path d="M${r1(x1)},${r1(p.y)} H${r1(mx)} V${r1(q.y)} H${r1(x2)}" fill="none" stroke="${INK}" stroke-width="1"/>`; });
-            boxes += `<g data-n5-bf="${s}">${tip(`${s}. ${r.name}${r.dates ? ' (' + r.dates + ')' : ''}`)}<rect x="${r1(p.x - bw / 2)}" y="${r1(p.y - bh / 2)}" width="${r1(bw)}" height="${r1(bh)}" fill="${fill}" stroke="${INK}" stroke-width="1.2"/>`
-                + T(p.x, p.y - (r.dates ? fs * .38 : 0), cut(r.name || '—', bw - 4, fs * .72), {size: fs * .72, weight: 700}) + (r.dates ? T(p.x, p.y + fs * .5, cut(r.dates, bw - 4, fs * .62), {size: fs * .62, fill: MUTED}) : '') + '</g>'; });
+            [2 * s, 2 * s + 1].forEach(t => { if (!M.has(t) || genIdx(t) >= G) return; const q = pos(t), sd = q.side, x1 = p.x + (s === 1 ? sd : sd) * bw / 2, x2 = q.x - sd * bw / 2, mx = (x1 + x2) / 2, k = kg(genIdx(t)) * 2; if (k <= 0) return;
+                lines += `<path d="M${r1(x1)},${r1(p.y)} H${r1(mx)} V${r1(q.y)} H${r1(x2)}" fill="none" stroke="${INK}" stroke-width="1"${k < 1 ? AX.dash(k) : ''}/>`; });
+            const box = `<g data-n5-bf="${s}">${tip(`${s}. ${r.name}${r.dates ? ' (' + r.dates + ')' : ''}`)}<rect x="${r1(p.x - bw / 2)}" y="${r1(p.y - bh / 2)}" width="${r1(bw)}" height="${r1(bh)}" fill="${fill}" stroke="${INK}" stroke-width="1.2"/>`
+                + T(p.x, p.y - (r.dates ? fs * .38 : 0), cut(r.name || '—', bw - 4, fs * .72), {size: fs * .72, weight: 700}) + (r.dates ? T(p.x, p.y + fs * .5, cut(r.dates, bw - 4, fs * .62), {size: fs * .62, fill: MUTED}) : '') + '</g>'; boxes += av === null ? box : AX.pop(kg(genIdx(s)) * 2 - 1, p.x, p.y, box); });
         const legend = [{label: i18n('Lignée du père'), color: cP}, {label: i18n('Lignée de la mère'), color: cM}];
         return {h: H + fs * .5, svg: lines + boxes, legend, desc: i18n('Arbre papillon : {n} personnes sur {g} générations.', {n, g: G})};
     }
@@ -105,15 +107,17 @@
         const xs = [...P.values()].map(p => p.x), ys = [...P.values()].map(p => p.y), mg = fs * 1.6, S = W - 2 * mg;
         const sc = Math.min(S / (Math.max(...xs) - Math.min(...xs) || 1), S / (Math.max(...ys) - Math.min(...ys) || 1)), cx = W / 2, cy = W / 2;
         const X = p => cx + p.x * sc, Y = p => cy + p.y * sc, namesOnly = G >= 9 || o.labels === 'names';
+        const AX = ext.animeConstruit, av = AX?.av(o) ?? null, kg = g => (av === null || !g ? 1 : AX.prog(av, g - 1, G - 1)); if (av !== null) AX.sayGen(av, G); // 🎬 génération après génération
         let lines = '', nodes = '', labels = '', n = 0;
-        P.forEach((p, s) => { if (p.g < G - 1) [2 * s, 2 * s + 1].forEach(t => { const q = P.get(t); lines += `<line x1="${r1(X(p))}" y1="${r1(Y(p))}" x2="${r1(X(q))}" y2="${r1(Y(q))}" stroke="${M.has(t) ? INK : LINE}" stroke-width="${p.g < 3 ? 1.4 : .8}"/>`; }); });
+        P.forEach((p, s) => { const k = kg(p.g + 1) * 2; if (p.g < G - 1 && k > 0) [2 * s, 2 * s + 1].forEach(t => { const q = P.get(t); lines += `<line${k < 1 ? AX.dash(k) : ''} x1="${r1(X(p))}" y1="${r1(Y(p))}" x2="${r1(X(q))}" y2="${r1(Y(q))}" stroke="${M.has(t) ? INK : LINE}" stroke-width="${p.g < 3 ? 1.4 : .8}"/>`; }); });
         P.forEach((p, s) => {
+            const kp = kg(p.g) * 2 - 1; if (kp <= 0) return; const n0s = nodes.length, l0s = labels.length, end = () => { if (kp >= 1) return; nodes = nodes.slice(0, n0s) + AX.pop(kp, X(p), Y(p), nodes.slice(n0s)); labels = labels.slice(0, l0s) + AX.pop(kp, X(p), Y(p), labels.slice(l0s)); };
             const r = M.get(s), avail = sc * rt ** Math.min(p.g, G - 2) * 1.25, f = clamp(avail / 6.5, 3.2, fs * .95), q = f * .7, c = s === 1 ? INK : pick(spec, branchOf(s) - 4, '');
             nodes += `<rect x="${r1(X(p) - q / 2)}" y="${r1(Y(p) - q / 2)}" width="${r1(q)}" height="${r1(q)}" fill="${r ? c : '#ffffff'}" stroke="${r ? INK : LINE}" stroke-width=".6"/>`;
-            if (!r || o.labels === 'none') return; n++;
+            if (!r || o.labels === 'none') return end(); n++;
             const halo = ' paint-order="stroke" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"';
             labels += `<g data-n5-h="${s}">${tip(`${s}. ${r.name}${r.dates ? ' (' + r.dates + ')' : ''}`)}` + T(X(p), Y(p) - f * .95, cut(r.name, avail, f), {size: f, weight: 700, extra: halo})
-                + (!namesOnly && r.dates ? T(X(p), Y(p) + f * 1.05, cut(r.dates, avail, f * .85), {size: f * .85, fill: MUTED, extra: halo}) : '') + '</g>';
+                + (!namesOnly && r.dates ? T(X(p), Y(p) + f * 1.05, cut(r.dates, avail, f * .85), {size: f * .85, fill: MUTED, extra: halo}) : '') + '</g>'; end();
         });
         const legend = [4, 5, 6, 7].map(b => ({label: M.get(b)?.name || i18n('Grand-parent {n}', {n: b}), color: pick(spec, b - 4, '')}));
         return {h: W, svg: lines + nodes + labels, legend, desc: i18n('Arbre en H : {n} ancêtres sur {g} générations.', {n, g: G})};

@@ -64,6 +64,9 @@ function ed_tables(PDO $pdo): void
     $done = true;
 }
 
+/** 🔒 les tables des édifices sont-elles là ? (une lecture ne les crée jamais : elles naissent au premier enregistrement) */
+function ed_ready(PDO $pdo): bool { return db_tables_exist($pdo, ['sites', 'site_people', 'site_registers', 'site_events']); }
+
 function ed_bad(string $m): never { throw new LcndaBadInput($m); }
 function ed_group(string $kind): string
 {
@@ -124,6 +127,7 @@ const ED_SELECT = 'SELECT s.*, p.name AS place_name, p.county AS county, (SELECT
 
 function ed_site(PDO $pdo, int $id): ?array
 {
+    if (!ed_ready($pdo)) { return null; } // 🔒 une lecture ne crée rien
     ed_tables($pdo);
     $s = $pdo->prepare(ED_SELECT . ' WHERE s.id=?'); $s->execute([$id]);
     $r = $s->fetch(PDO::FETCH_ASSOC);
@@ -150,7 +154,7 @@ function ed_event_rows(PDO $pdo, string $where, array $args, int $limit = 400): 
         FROM events ev JOIN event_types t ON t.id=ev.event_type_id LEFT JOIN places pl ON pl.id=ev.place_id
         LEFT JOIN persons p ON ev.scope='person' AND p.id=ev.person_id
         LEFT JOIN families f ON ev.scope='family' AND f.id=ev.family_id LEFT JOIN persons a ON a.id=f.partner1_id LEFT JOIN persons b ON b.id=f.partner2_id
-        LEFT JOIN site_events se ON se.event_id=ev.id
+        " . (db_table_exists($pdo, 'site_events') ? 'LEFT JOIN site_events se ON se.event_id=ev.id' : 'LEFT JOIN (SELECT NULL AS event_id, NULL AS site_id) se ON 0') . "
         WHERE $where ORDER BY COALESCE(ev.sort_date, ev.year) LIMIT $limit";
     $s = $pdo->prepare($sql); $s->execute($args);
     $out = [];
@@ -166,6 +170,7 @@ function ed_event_rows(PDO $pdo, string $where, array $args, int $limit = 400): 
 
 function ed_list(PDO $pdo, array $q): array
 {
+    if (!ed_ready($pdo)) { return ['ok' => true, 'sites' => []]; } // 🔒 une lecture ne crée rien
     ed_tables($pdo);
     $where = []; $args = [];
     $pid = safe_int($q['place_id'] ?? 0); $insee = strtoupper(trim((string) ($q['insee'] ?? '')));
@@ -231,7 +236,7 @@ function ed_get(PDO $pdo, int $id): array
 /** la fiche d'une personne : ses actes reliés à un édifice, ceux qui pourraient l'être, ses rôles (seigneur de…, curé de…) */
 function ed_person(PDO $pdo, int $pid): array
 {
-    ed_tables($pdo);
+    $ready = ed_ready($pdo); if ($ready) { ed_tables($pdo); } // 🔒 une lecture ne crée rien : sans tables, aucun acte relié (les adresses à relier restent proposées)
     $evs = ed_event_rows($pdo, "(ev.scope='person' AND ev.person_id=?) OR (ev.scope='family' AND ev.family_id IN (SELECT id FROM families WHERE partner1_id=? OR partner2_id=?))", [$pid, $pid, $pid]);
     $siteIds = array_values(array_unique(array_filter(array_map(static fn($e) => $e['site_id'], $evs))));
     $sites = [];
@@ -252,8 +257,8 @@ function ed_person(PDO $pdo, int $pid): array
             $linked[(string) $e['id']] = ['site_id' => $st['id'], 'name' => $st['name'], 'kind' => $st['kind'], 'group' => $st['group'], 'people' => array_slice($who, 0, 2)];
         } elseif (preg_match(ED_ADDR_RE, $e['address'] . ' ' . $e['description'])) { $unlinked[] = ['event_id' => $e['id'], 'address' => $e['address'] ?: $e['description'], 'place_id' => $e['place_id'], 'place' => $e['place']]; }
     }
-    $s = $pdo->prepare('SELECT x.*, s.name AS site_name, s.kind AS site_kind, s.image AS site_image, s.built_from, s.state FROM site_people x JOIN sites s ON s.id=x.site_id WHERE x.person_id=? ORDER BY COALESCE(x.year_from, 9999)'); $s->execute([$pid]);
-    $roles = array_map(static fn($r) => ['id' => (int) $r['id'], 'site_id' => (int) $r['site_id'], 'site_name' => (string) $r['site_name'], 'kind' => (string) $r['site_kind'], 'group' => ed_group((string) $r['site_kind']),
+    $s = $ready ? $pdo->prepare('SELECT x.*, s.name AS site_name, s.kind AS site_kind, s.image AS site_image, s.built_from, s.state FROM site_people x JOIN sites s ON s.id=x.site_id WHERE x.person_id=? ORDER BY COALESCE(x.year_from, 9999)') : null; $s?->execute([$pid]);
+    $roles = !$s ? [] : array_map(static fn($r) => ['id' => (int) $r['id'], 'site_id' => (int) $r['site_id'], 'site_name' => (string) $r['site_name'], 'kind' => (string) $r['site_kind'], 'group' => ed_group((string) $r['site_kind']),
         'role' => (string) $r['role'], 'year_from' => $r['year_from'] === null ? null : (int) $r['year_from'], 'year_to' => $r['year_to'] === null ? null : (int) $r['year_to'], 'image' => (string) $r['site_image'],
         'source_url' => (string) $r['source_url']], $s->fetchAll(PDO::FETCH_ASSOC));
     return ['ok' => true, 'events' => (object) $linked, 'unlinked' => $unlinked, 'roles' => $roles];

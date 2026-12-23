@@ -121,14 +121,14 @@
         const t = Date.UTC(1792, 8, 22) + (days + (mo - 1) * 30 + d - 1) * 864e5, dt = new Date(t);
         return {y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate()};
     }
-    /** grégorien → républicain {an, mo, d} (ou null hors de l'an I à l'an XIV) */
+    /** grégorien → républicain {an, mo, d} (ou null hors du 22 septembre 1792 – 31 décembre 1805, 10 nivôse an XIV) */
     function gregorianToRepublican(y, m, d) {
-        let t = (Date.UTC(y, m - 1, d) - Date.UTC(1792, 8, 22)) / 864e5; if (t < 0) return null;
+        let t = (Date.UTC(y, m - 1, d) - Date.UTC(1792, 8, 22)) / 864e5; if (t < 0 || Date.UTC(y, m - 1, d) > Date.UTC(1805, 11, 31)) return null;
         let an = 1; for (;;) { const len = [3, 7, 11].includes(an) ? 366 : 365; if (t < len) break; t -= len; an++; if (an > 14) return null; }
         return {an, mo: Math.floor(t / 30) + 1, d: (t % 30) + 1};
     }
     function oneDate(s) {
-        s = s.trim().replace(/^(le|du|au)\s+/, '').replace(/\s+/g, ' '); let m;
+        s = s.trim().replace(/^(le|du|au)\s+/, '').replace(/\s+/g, ' ').replace(/^(1er|\d{1,2})(?:e|eme)?\s+jours?\s+complementaires?(?=\s)/, '$1 sansculottide'); let m;
         const day = (d, mo, y) => {
             if (mo < 1 || mo > 12) return {error: `mois impossible : ${mo}`};
             if (d < 1 || d > dim(mo, y)) return {error: `« ${d} ${MONTHS[mo - 1]} ${y} » : date impossible`};
@@ -1062,6 +1062,7 @@
         if (u8[0] === 0xff && u8[1] === 0xfe) return {text: dec('utf-16le').replace(/^﻿/, ''), encoding: 'utf-16le', bom: true};
         if (u8[0] === 0xfe && u8[1] === 0xff) return {text: dec('utf-16be').replace(/^﻿/, ''), encoding: 'utf-16be', bom: true};
         try { return {text: dec('utf-8', true), encoding: 'utf-8'}; } catch (_) {}
+        const kept = dec('utf-8'); if (kept.replace(/[\x00-\x7f\ufffd]+/g, '').length > kept.split('\ufffd').length - 1) return {text: kept, encoding: 'utf-8'}; // quelques octets abîmés dans un fichier UTF-8 (coupé au milieu d'un « é »…) : ses autres accents restent bons
         try { return {text: dec('windows-1252'), encoding: 'windows-1252'}; } catch (_) { return {text: dec('latin1'), encoding: 'latin1'}; }
     }
     const ENC_LABEL = {'utf-8': 'UTF-8', 'windows-1252': 'Windows (vieil Excel)', latin1: 'Windows (vieil Excel)', 'utf-16le': 'UTF-16', 'utf-16be': 'UTF-16', macintosh: 'Mac Roman'};
@@ -1146,7 +1147,7 @@
     /* ═════════ XML : une petite lecture sûre (aucune entité externe, aucun DOCTYPE) ═════════ */
     const XML_ENT = {lt: '<', gt: '>', amp: '&', quot: '"', apos: "'"};
     const xmlDecode = s => (s.indexOf('&') < 0 ? s : s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => { if (e[0] === '#') { const c = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10); return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : ''; } return XML_ENT[e] ?? m; }));
-    const xmlEsc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+    const xmlEsc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '');
     /** texte XML → {n, a, c} ; refuse DOCTYPE et ENTITY (bombes d'entités, fichiers externes) */
     function parseXml(text, {maxNodes = LIMITS.xmlNodes} = {}) {
         const s = String(text);
@@ -1202,16 +1203,20 @@
         return [...parts, ...central, new Uint8Array(e.buffer)];
     }
     const toU8 = d => (typeof d === 'string' ? enc8(d) : d instanceof Uint8Array ? d : new Uint8Array(d));
+    /** Un texte copié d'un PDF ou de Word porte parfois des caractères de contrôle invisibles : le XML les interdit, un seul rend le fichier illisible. */
+    const xmlClean = s => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '');
+    /** le contenu d'un fichier du ZIP : un texte XML fabriqué par l'app est nettoyé ; un fichier déjà en octets (celui de l'utilisateur) n'est jamais touché */
+    const zipData = f => toU8(typeof f.data === 'string' && /\.(xml|xhtml|opf|ncx|rels|svg|kml|gpx|qgs)$/i.test(f.name) ? xmlClean(f.data) : f.data);
     /** ZIP sans compression, tout de suite : files = [{name, data (Uint8Array ou texte)}] → Blob */
     function zipStore(files, type = 'application/zip') {
-        return new Blob(zipParts(files.map(f => { const raw = toU8(f.data); return {name: f.name, body: raw, size: raw.length, crc: crc32(raw), method: 0, date: f.date}; })), {type});
+        return new Blob(zipParts(files.map(f => { const raw = zipData(f); return {name: f.name, body: raw, size: raw.length, crc: crc32(raw), method: 0, date: f.date}; })), {type});
     }
     /** 🗜 niveau Rapide / Maximum, mot de passe AES-256 : le même fabricant, avec zip.js chargé à la demande (app-archives-engine.js) */
     async function zipAdvanced(files, type, {level = 'normal', password = ''} = {}) {
         const Z = await G?.LCNDA_ARCHIVER?._load?.zip?.(); if (!Z) throw new Error(i18n('Le ZIP avec mot de passe n’est pas disponible ici.'));
         const lv = {store: 0, fast: 1, normal: 6, max: 9}[level] ?? 6;
         const w = new Z.ZipWriter(new Z.BlobWriter(type), {password: password || undefined, encryptionStrength: 3, zipCrypto: false, level: lv, useWebWorkers: false});
-        for (const f of files) await w.add(f.name, new Z.Uint8ArrayReader(toU8(f.data)), {level: f.store ? 0 : lv, lastModDate: f.date instanceof Date ? f.date : new Date()});
+        for (const f of files) await w.add(f.name, new Z.Uint8ArrayReader(zipData(f)), {level: f.store ? 0 : lv, lastModDate: f.date instanceof Date ? f.date : new Date()});
         return w.close();
     }
     /** ZIP compressé quand le navigateur sait le faire (deflate) ; f.store garde un fichier tel quel (« mimetype » d'un ePub ou d'un ODS) */
@@ -1220,7 +1225,7 @@
         if (opts && opts.level === 'store') return zipStore(files, type);
         const entries = [];
         for (const f of files) {
-            const raw = toU8(f.data); let body = raw, method = 0;
+            const raw = zipData(f); let body = raw, method = 0;
             if (!f.store && raw.length > 64) { const z = await deflateRaw(raw); if (z && z.length < raw.length) { body = z; method = 8; } }
             entries.push({name: f.name, body, size: raw.length, crc: crc32(raw), method, date: f.date});
         }
@@ -1228,6 +1233,17 @@
     }
     /** un chemin sûr dans une archive : jamais « ../ », ni absolu, ni lettre de lecteur (🗜 aussi app-archives-engine.js) */
     const zipSafePath = p => !!p && p.length <= 1024 && !/[\0-\x1f]/.test(p) && !/^[\\/]/.test(p) && !/^[a-z]:/i.test(p) && !p.split(/[\\/]+/).some(x => x === '..');
+    /** décompresser sans jamais dépasser « cap » octets, quoi que le fichier annonce (aussi : diaporama, KMZ, GeoTIFF, police, profil de couleur) */
+    async function inflate(data, cap, kind = 'deflate-raw') {
+        if (typeof DecompressionStream !== 'function') throw new Error(i18n('ce navigateur ne sait pas ouvrir les fichiers zip (mets-le à jour)'));
+        const reader = new Blob([data]).stream().pipeThrough(new DecompressionStream(kind)).getReader(), chunks = []; let got = 0;
+        for (;;) {
+            const {done, value} = await reader.read().catch(() => { throw new Error(i18n('fichier zip abîmé')); }); if (done) break;
+            got += value.length; if (got > cap) { try { await reader.cancel(); } catch (_) {} throw new Error(i18n('fichier refusé : il se décompresse en beaucoup trop gros (bombe zip)')); }
+            chunks.push(value);
+        }
+        const out = new Uint8Array(got); let o = 0; chunks.forEach(c => { out.set(c, o); o += c.length; }); return out;
+    }
     /** lire un ZIP (xlsx, ods, pptx, odp) avec garde-fous : nombre d'éléments, tailles, bombe de compression, chemins piégés (refused) ;
      *  password : un ZIP chiffré (AES ou ZipCrypto) se lit avec zip.js (🗜 app-archives-engine.js) */
     async function unzip(buf, {maxTotal = LIMITS.unzipBytes, maxEntry = LIMITS.unzipEntry, maxEntries = LIMITS.zipEntries, maxFile = LIMITS.fileBytes, password = ''} = {}) { // maxFile : ⤒ Importer des photos (export Google Photos)
@@ -1267,13 +1283,8 @@
             if (f.usize > 1048576 && f.csize > 0 && f.usize / f.csize > LIMITS.zipRatio) throw new Error(i18n('fichier refusé : il se décompresse en beaucoup trop gros (bombe zip)'));
             let out;
             if (f.method === 0) out = data;
-            else if (f.method === 8) {
-                if (typeof DecompressionStream !== 'function') throw new Error(i18n('ce navigateur ne sait pas ouvrir les fichiers zip (mets-le à jour)'));
-                const reader = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), chunks = []; let got = 0;
-                const cap = Math.min(maxEntry, f.usize + 1024, maxTotal - total + 1024);
-                for (;;) { const {done, value} = await reader.read(); if (done) break; got += value.length; if (got > cap) { try { await reader.cancel(); } catch (_) {} throw new Error(i18n('fichier refusé : il se décompresse en beaucoup trop gros (bombe zip)')); } chunks.push(value); }
-                out = new Uint8Array(got); let o = 0; chunks.forEach(c => { out.set(c, o); o += c.length; });
-            } else throw new Error(i18n('compression inconnue dans le fichier'));
+            else if (f.method === 8) out = await inflate(data, Math.min(maxEntry, f.usize + 1024, maxTotal - total + 1024));
+            else throw new Error(i18n('compression inconnue dans le fichier'));
             total += out.length;
             return out;
         };
@@ -1846,7 +1857,7 @@
         tokenize, parseFormula, formulaMode, serialize, shiftFormula, adjustFormula, renameInFormula, refsOf, cycleAbs, toEnglish, toFrench,
         Calc, parseInput, formatValue, kindOf, sortKey, compareKeys, fillSeries,
         decodeBytes, ENC_LABEL, sniffSep, parseCSV, toCSV, csvSafe, csvCell, parseClipboard,
-        parseXml, xmlEsc, crc32, zipStore, makeZip, unzip, zipSafePath,
+        parseXml, xmlEsc, xmlClean, crc32, zipStore, makeZip, unzip, inflate, zipSafePath,
         newWorkbook, newSheet, normalize, compact, cleanStyle, styleId, cleanSheetName, usedRange, matrix, rowsToCells,
         toXlsx, fromXlsx, toOds: toOdsFile, fromOds: fromOdsFile, odsFormula: toOds, odsToFormula: fromOds, toJsonData, fromJson, readFile,
     };

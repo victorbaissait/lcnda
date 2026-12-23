@@ -583,9 +583,9 @@ function sheet_push_analyze(PDO $pdo, string $target, array $rows, array $ctx, a
         $f = $r['f']; $a = ['i' => $r['i'], 'row' => $r['row'], 'key' => $r['key'], 'f' => $f, 'status' => 'new', 'problem' => '', 'person' => null, 'candidates' => []];
         $a['line'] = trim(implode(', ', array_filter([trim(mb_strtoupper($f['last_name']) . ' ' . $f['first_name']), $f['age'], $f['occupation'] ?: $f['event_type'], $f['event_date']])));
         $age = sheet_age($f['age']);
-        $by = $f['birth'] !== '' ? event_year_from_text($f['birth']) : null;
+        $by = $f['birth'] !== '' ? event_year_and_converted($f['birth'], '', 'gregorian')[0] : null; // « 12 thermidor an II » : 1794, pas l'an 12
         if ($by === null && $age !== null && $year) { $by = $year - $age; }
-        $dy = $f['death'] !== '' ? event_year_from_text($f['death']) : null;
+        $dy = $f['death'] !== '' ? event_year_and_converted($f['death'], '', 'gregorian')[0] : null;
         $a['by'] = $by;
         $problem = '';
         $future = static function (string $d) use ($now): ?int { if (preg_match_all('/(?<!\d)(\d{4})(?!\d)/', $d, $m)) { $y = max(array_map('intval', $m[1])); return $y > $now ? $y : null; } return null; };
@@ -599,7 +599,7 @@ function sheet_push_analyze(PDO $pdo, string $target, array $rows, array $ctx, a
             $t = sheet_event_type($pdo, $f['event_type']);
             if (!$t) { $problem = $f['event_type'] === '' ? 'Il manque la sorte d’événement' : 'Sorte d’événement inconnue : « ' . $f['event_type'] . ' »'; }
             elseif ($t['scope'] === 'family') { $problem = '« ' . $t['label'] . ' » se relie à un couple : ajoute-le depuis la fiche'; }
-            else { $a['type'] = $t; $ey = $f['event_date'] !== '' ? event_year_from_text($f['event_date']) : null; if ($ey !== null && $ey > $now) { $problem = 'Date dans le futur (' . $ey . ')'; } }
+            else { $a['type'] = $t; $ey = $f['event_date'] !== '' ? event_year_and_converted($f['event_date'], '', 'gregorian')[0] : null; if ($ey !== null && $ey > $now) { $problem = 'Date dans le futur (' . $ey . ')'; } }
         }
         if ($problem) { $a['status'] = 'problem'; $a['problem'] = $problem; $out[] = $a; continue; }
         // la fiche : choisie dans la cellule (menu de choix), sinon cherchée par le nom (comme la Fusion de doublons : nom, prénom, naissance)

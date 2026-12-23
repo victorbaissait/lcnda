@@ -509,6 +509,14 @@
             out.live = {...spec.live, sheet: {...L, name: r.name || L.name, sheet: wb.sheets[si].name}, label: `« ${r.name || L.name} » ! ${S.rangeStr(g)}`};
             return out;
         },
+        /** les cases d'une plage liée, telles quelles (une donnée d'une course : heritage-diagram-course-donnees.js) → {cells, label} ou null */
+        async cells(L) {
+            const r = L && X() ? await getBook(Number(L.wb)) : null; if (!r?.data) return null;
+            const S = X(), wb = S.normalize(r.data); let si = wb.sheets.findIndex(x => x.id === L.sh); if (si < 0) si = wb.sheets.findIndex(x => S.fold(x.name) === S.fold(L.sheet || '')); if (si < 0) return null;
+            const calc = new S.Calc(wb); let g = S.parseRange(L.range); if (!g) return null;
+            if (L.grow) { const u = S.usedRange(wb.sheets[si]); if (u && u.r1 > g.r1) g = {...g, r1: Math.min(u.r1, g.r1 + 5000)}; }
+            return {cells: S.matrix(wb, calc, si, g).map(x => x.map(v => (v == null ? '' : String(v)))), label: `« ${r.name || L.name} » ! ${S.rangeStr(g)}`};
+        },
         /** le bandeau : « 🔗 Données : « Classeur » ! A1:C4 · tenu à jour · 🧾 Modifier les données » */
         bannerHtml(spec) { const L = spec.live.sheet; return `<p class="h-dg-live xl-linkbar">${i18n('🔗 Données : « {name} » ! {range}', {name: esc(L.name || i18n('Classeur')), range: esc(L.range)})}${L.sheet ? ` <small>${esc(i18n('(feuille « {name} »)', {name: L.sheet}))}</small>` : ''} · ${esc(i18n('tenu à jour'))} · <button type="button" class="link-button" data-dg-sheet>${esc(i18n('🧾 Modifier les données'))}</button> · <button type="button" class="link-button" data-dg-unlive>${esc(i18n('Les figer'))}</button>${spec._sheetMissing ? `<br>${esc(i18n('⚠️ Classeur introuvable (supprimé ?) : le dessin garde les derniers chiffres lus.'))}` : ''}</p>`; },
         open(spec, onSaved) { const L = spec.live.sheet; return ext.openWorkbook?.({id: Number(L.wb), select: {sheet: L.sh || L.sheet, range: L.range}, onSaved}); },

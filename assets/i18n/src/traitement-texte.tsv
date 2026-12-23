@@ -211,7 +211,7 @@ Image rangée dans les médias… ¦ Storing the image in the media… ¦ Guarda
 Image sans description (lue à voix haute aux personnes qui ne voient pas) ¦ Image without a description (read aloud to people who cannot see) ¦ Imagen sin descripción (leída en voz alta a las personas que no ven) ¦ Bild ohne Beschreibung (wird blinden Menschen vorgelesen) ¦ Immagine senza descrizione (letta ad alta voce a chi non vede) ¦ Imagem sem descrição (lida em voz alta a quem não vê) ¦ Obraz bez opisu (odczytywanego na głos osobom niewidomym) ¦ Afbeelding zonder beschrijving (voorgelezen aan mensen die niet kunnen zien)
 Image supprimée ¦ Image deleted ¦ Imagen eliminada ¦ Bild gelöscht ¦ Immagine eliminata ¦ Imagem eliminada ¦ Usunięto obraz ¦ Afbeelding verwijderd
 Impossible d’enregistrer : {error} ¦ Could not save: {error} ¦ No se pudo guardar: {error} ¦ Speichern nicht möglich: {error} ¦ Impossibile salvare: {error} ¦ Não foi possível guardar: {error} ¦ Nie udało się zapisać: {error} ¦ Opslaan mislukt: {error}
-Indice ¦ Subscript ¦ Subíndice ¦ Tiefgestellt ¦ Pedice ¦ Subscrito ¦ Indeks dolny ¦ Subscript
+Indice ¦ Clue ¦ Indicio ¦ Hinweis ¦ Indizio ¦ Indício ¦ Wskazówka ¦ Aanwijzing
 Insérer la fiche d’identité ¦ Insert the identity card ¦ Insertar la ficha de identidad ¦ Steckbrief einfügen ¦ Inserisci la scheda d’identità ¦ Inserir a ficha de identidade ¦ Wstaw metryczkę ¦ Identiteitskaart invoegen
 Interligne ¦ Line spacing ¦ Interlineado ¦ Zeilenabstand ¦ Interlinea ¦ Entrelinha ¦ Interlinia ¦ Regelafstand
 Interligne et espacement ¦ Line and paragraph spacing ¦ Interlineado y espaciado ¦ Zeilen- und Absatzabstand ¦ Interlinea e spaziatura ¦ Entrelinha e espaçamento ¦ Interlinia i odstępy ¦ Regel- en alineaafstand
@@ -333,7 +333,7 @@ Naissance et décès ¦ Birth and death ¦ Nacimiento y defunción ¦ Geburt und
 Nom de famille ¦ Surname ¦ Apellido ¦ Familienname ¦ Cognome ¦ Apelido ¦ Nazwisko ¦ Achternaam
 Nombre de colonnes ¦ Number of columns ¦ Número de columnas ¦ Anzahl der Spalten ¦ Numero di colonne ¦ Número de colunas ¦ Liczba kolumn ¦ Aantal kolommen
 Nombre de mots, de caractères, de paragraphes ¦ Number of words, characters, paragraphs ¦ Número de palabras, caracteres, párrafos ¦ Anzahl der Wörter, Zeichen, Absätze ¦ Numero di parole, caratteri, paragrafi ¦ Número de palavras, caracteres, parágrafos ¦ Liczba słów, znaków, akapitów ¦ Aantal woorden, tekens, alinea’s
-Nombre de pages ¦ Number of pages ¦ Número de páginas ¦ Seitenzahl ¦ Numero di pagine ¦ Número de páginas ¦ Liczba stron ¦ Aantal pagina’s
+Nombre de pages ¦ Number of pages ¦ Número de páginas ¦ Seitenanzahl ¦ Numero di pagine ¦ Número de páginas ¦ Liczba stron ¦ Aantal pagina’s
 Non (avec 💾 ou ⌘S) ¦ No (with 💾 or ⌘S) ¦ No (con 💾 o ⌘S) ¦ Nein (mit 💾 oder ⌘S) ¦ No (con 💾 o ⌘S) ¦ Não (com 💾 ou ⌘S) ¦ Nie (przez 💾 lub ⌘S) ¦ Nee (met 💾 of ⌘S)
 Normal ¦ Normal ¦ Normal ¦ Standard ¦ Normale ¦ Normal ¦ Normalny ¦ Normaal
 Normal, A4, marges de 2,5 cm ¦ Normal, A4, 2.5 cm margins ¦ Normal, A4, márgenes de 2,5 cm ¦ Standard, A4, Ränder 2,5 cm ¦ Normale, A4, margini di 2,5 cm ¦ Normal, A4, margens de 2,5 cm ¦ Normalny, A4, marginesy 2,5 cm ¦ Normaal, A4, marges van 2,5 cm
@@ -647,7 +647,7 @@ un ancêtre ¦ an ancestor ¦ un antepasado ¦ ein Vorfahre ¦ un antenato ¦ um
 ⇄ Comparer deux versions… ¦ ⇄ Compare two versions… ¦ ⇄ Comparar dos versiones… ¦ ⇄ Zwei Versionen vergleichen… ¦ ⇄ Confronta due versioni… ¦ ⇄ Comparar duas versões… ¦ ⇄ Porównaj dwie wersje… ¦ ⇄ Twee versies vergelijken…
 ⇥ Tabulations ¦ ⇥ Tabs ¦ ⇥ Tabulaciones ¦ ⇥ Tabstopps ¦ ⇥ Tabulazioni ¦ ⇥ Tabulações ¦ ⇥ Tabulatory ¦ ⇥ Tabs
 ⇥ Tabulations… ¦ ⇥ Tabs… ¦ ⇥ Tabulaciones… ¦ ⇥ Tabstopps… ¦ ⇥ Tabulazioni… ¦ ⇥ Tabulações… ¦ ⇥ Tabulatory… ¦ ⇥ Tabs…
-∑ Nombre de pages ¦ ∑ Number of pages ¦ ∑ Número de páginas ¦ ∑ Seitenzahl ¦ ∑ Numero di pagine ¦ ∑ Número de páginas ¦ ∑ Liczba stron ¦ ∑ Aantal pagina’s
+∑ Nombre de pages ¦ ∑ Number of pages ¦ ∑ Número de páginas ¦ ∑ Seitenanzahl ¦ ∑ Numero di pagine ¦ ∑ Número de páginas ¦ ∑ Liczba stron ¦ ∑ Aantal pagina’s
 ⊞ Fusionner les cellules ¦ ⊞ Merge cells ¦ ⊞ Combinar celdas ¦ ⊞ Zellen verbinden ¦ ⊞ Unisci le celle ¦ ⊞ Unir células ¦ ⊞ Scal komórki ¦ ⊞ Cellen samenvoegen
 ⌨️ Raccourcis du traitement de texte ¦ ⌨️ Word processor shortcuts ¦ ⌨️ Atajos del procesador de textos ¦ ⌨️ Tastenkürzel der Textverarbeitung ¦ ⌨️ Scorciatoie dell’elaboratore di testi ¦ ⌨️ Atalhos do processador de texto ¦ ⌨️ Skróty edytora tekstu ¦ ⌨️ Sneltoetsen van de tekstverwerker
 ⌨️ Raccourcis du traitement de texte… ¦ ⌨️ Word processor shortcuts… ¦ ⌨️ Atajos del procesador de textos… ¦ ⌨️ Tastenkürzel der Textverarbeitung… ¦ ⌨️ Scorciatoie dell’elaboratore di testi… ¦ ⌨️ Atalhos do processador de texto… ¦ ⌨️ Skróty edytora tekstu… ¦ ⌨️ Sneltoetsen van de tekstverwerker…

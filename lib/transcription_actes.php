@@ -729,7 +729,7 @@ function act_import_apply(PDO $pdo, array $d): array
     $text = mb_substr((string) ($d['text'] ?? ''), 0, 20000);
     foreach ($people as $p) { if ($p['action'] === 'link') { assert_person_unlocked($pdo, $p['person_id']); } }
     $before = import_receipt_begin($pdo);
-    $count = ['created' => 0, 'linked' => 0, 'events' => 0, 'families' => 0, 'witnesses' => 0, 'citations' => 0, 'source_created' => 0, 'skipped' => []];
+    $count = ['created' => 0, 'linked' => 0, 'events' => 0, 'families' => 0, 'witnesses' => 0, 'citations' => 0, 'source_created' => 0, 'skipped' => [], 'loops' => []];
     $occBefore = []; $map = [];
     $placeName = $event['place'];
     // la source : la même (même titre) est reprise
@@ -761,7 +761,8 @@ function act_import_apply(PDO $pdo, array $d): array
             if (!$f && !$m) { continue; }
             $cur = child_parent_ids($pdo, $c);
             if ($cur) { if (array_diff(array_filter([$f, $m]), $cur)) { $count['skipped'][] = person_label_by_id($pdo, $c); } continue; } // d'autres parents déjà : rien n'est changé
-            if ($f && $m) { $fid = $familyOf($f, $m); }
+            foreach ([$f, $m] as $p) { if (import_link_loops($pdo, $c, $p)) { $count['loops'][] = import_loop_message($pdo, $c, $p); continue 2; } } // homonymes père et fils inversés, ou reliés à la même fiche
+            if ($f && $m && $f !== $m) { $fid = $familyOf($f, $m); }
             else { $pdo->prepare('INSERT INTO families(partner1_id, partner2_id) VALUES(?, NULL)')->execute([$f ?: $m]); $fid = (int) $pdo->lastInsertId(); $count['families']++; }
             ensure_child_link($pdo, $fid, $c); $families['parents:' . $r['child']] = $fid;
         }
@@ -770,7 +771,11 @@ function act_import_apply(PDO $pdo, array $d): array
         if ($r['type'] !== 'sibling' || !isset($map[$r['a']], $map[$r['b']])) { continue; }
         $s = $map[$r['b']]; if (child_parent_ids($pdo, $s)) { continue; }
         $fc = $pdo->prepare('SELECT family_id FROM family_children WHERE child_id=? ORDER BY id LIMIT 1'); $fc->execute([$map[$r['a']]]); $fid = (int) $fc->fetchColumn();
-        if ($fid) { ensure_child_link($pdo, $fid, $s); }
+        if ($fid) {
+            $pp = $pdo->prepare('SELECT partner1_id, partner2_id FROM families WHERE id=?'); $pp->execute([$fid]);
+            foreach (array_filter($pp->fetch(PDO::FETCH_NUM) ?: []) as $p) { if (import_link_loops($pdo, $s, (int) $p)) { $count['loops'][] = import_loop_message($pdo, $s, (int) $p); continue 2; } }
+            ensure_child_link($pdo, $fid, $s);
+        }
     }
     // l'événement de l'acte (mariage, baptême, naissance, décès, sépulture)
     $mainId = 0; $tag = ACT_MAIN_EVENT[$event['kind']] ?? '';
@@ -835,10 +840,10 @@ function act_import_undo(PDO $pdo, array $d): array
 function act_trouve_match(PDO $pdo, array $d): array
 {
     $out = ['people' => [], 'places' => [], 'events' => []];
-    // les fins qui se prononcent pareil (« Baisser », « Baissait », « Baissé ») comptent pour une seule lettre de différence
+    // les fins qui se prononcent pareil (« Lacomber », « Lacombait », « Lacombé ») comptent pour une seule lettre de différence
     $sound = static fn(string $x): string => preg_replace(['/(?:aient|ait|ais|ai|er|ez|et|ee|e)$/', '/(.)\\1/', '/ph/', '/y/'], ['e', '$1', 'f', 'i'], $x) ?? $x;
     $close = static function (string $a, string $b) use ($sound): int { if ($a === $b) { return 0; } $l = max(mb_strlen($a), mb_strlen($b)); if ($l < 4 || $a[0] !== $b[0]) { return 99; } $d = levenshtein($a, $b); if ($d > 1 && $sound($a) === $sound($b)) { $d = 1; } return $d <= ($l >= 7 ? 2 : 1) ? $d : 99; };
-    // les personnes : le nom de famille écrit à une ou deux lettres près (« Baisser » ↔ « BAISSAIT »), le prénom pareil ou presque
+    // les personnes : le nom de famille écrit à une ou deux lettres près (« Lacomber » ↔ « LACOMBAIT »), le prénom pareil ou presque
     $s = $pdo->prepare("SELECT id, first_name, last_name, gender FROM persons WHERE COALESCE(kind,'person')<>'animal' AND last_name LIKE ? LIMIT 600");
     foreach (array_slice(is_array($d['people'] ?? null) ? $d['people'] : [], 0, 40) as $p) {
         if (!is_array($p) || !preg_match('/^r\d{1,3}$/', (string) ($p['key'] ?? ''))) { continue; }

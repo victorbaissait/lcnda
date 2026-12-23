@@ -185,7 +185,7 @@
         let rows = [];
         const visitDay = () => { const v = String(form.elements.visit_date?.value || '').trim(); return /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : (A().freeDateToIso ? String(A().freeDateToIso(v) || '').slice(0, 10) : ''); };
         const draw = () => {
-            fs.querySelector('[data-i36-clo-list]').innerHTML = rows.map(c => `<li><span>🚪 ${esc(T('du {a} au {b}', {a: dayText(c.date_from), b: dayText(c.date_to)}))}${c.reason ? ` · ${esc(c.reason)}` : ''}</span><button type="button" class="icon-button small" data-i36-clo-rm="${c.id}" aria-label="${esc(T('Retirer'))}" title="${esc(T('Retirer'))}">×</button></li>`).join('') || `<li class="muted">${esc(T('Aucune fermeture notée pour ce centre.'))}</li>`;
+            fs.querySelector('[data-i36-clo-list]').innerHTML = rows.map(c => `<li><span>🚪 ${esc(T('du {a} au {b}', {a: dayText(c.date_from), b: dayText(c.date_to)}))}${c.reason ? ` · ${esc(c.reason)}` : ''}</span><button type="button" class="icon-button small" data-i36-clo-rm="${c.id}" aria-label="${esc(T('Retirer'))}" title="${esc(T('Retirer'))}">×</button></li>`).join('') || `<li>${window.LCNDA_APP.empty(T('Aucune fermeture notée pour ce centre.'))}</li>`;
             const d = visitDay(), hit = d && rows.find(c => d >= c.date_from && d <= c.date_to);
             fs.querySelector('[data-i36-clo-warn]').innerHTML = hit ? (UI().notice ? UI().notice('warning', T('Ta visite du {d} tombe pendant la fermeture du {a} au {b}.', {d: dayText(d), a: dayText(hit.date_from), b: dayText(hit.date_to)})) : '') : '';
         };
@@ -253,7 +253,7 @@
     }
     function blankHtml(detail) {
         const r = blankYears(detail), locked = ro() || Number(detail?.person?.is_locked) === 1;
-        if (!r.years.length) return `<p class="muted">${esc(T('Aucun événement daté : ajoute une naissance pour voir les trous de sa vie.'))}</p>`;
+        if (!r.years.length) return `${window.LCNDA_APP.empty(T('Aucun événement daté : ajoute une naissance pour voir les trous de sa vie.'))}`;
         if (!r.gaps.length) return `<div class="i36-blank" data-i36-blank>${blankSvg(r)}<p class="i36-blank-ok">✓ ${esc(T('Pas de période de {n} ans ou plus sans rien.', {n: String(GAP)}))}</p></div>`;
         return `<div class="i36-blank" data-i36-blank><div class="i36-blank-head"><b>${esc(plural(r.gaps.length, '{n} période de {g} ans ou plus sans rien', '{n} périodes de {g} ans ou plus sans rien').replace('{g}', GAP))}</b>
                 <button type="button" class="icon-button small" data-i36-blank-more title="${esc(T('Imprimer, atelier de mise en page'))}" aria-label="${esc(T('Plus d’actions'))}">⋯</button></div>${blankSvg(r)}
@@ -274,14 +274,14 @@
                     html: () => `${blankSvg(r)}<ul>${r.gaps.map(g => `<li><b>${g.a} – ${g.b}</b> (${esc(T('{n} ans sans rien', {n: String(g.n)}))}) : ${esc(g.ideas.map(x => x.text).join(' · '))}</li>`).join('')}</ul>`,
                     lines: () => r.gaps.map(g => `${g.a} – ${g.b} : ${g.ideas.map(x => x.text).join(', ')}`)});
                 const pb = e.target.closest('[data-i36-blank-piste]'); if (!pb) return;
-                const g = r.gaps[Number(pb.dataset.i36BlankPiste)]; if (!g) return;
+                const g = r.gaps[Number(pb.dataset.i36BlankPiste)]; if (!g || pb._busy) return; pb._busy = true; // double clic : un seul rappel
                 const due = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
                 try {
                     const res = await post('save_standalone_reminder', {title: `🕳 ${T('Chercher {x} entre {a} et {b}', {x: r.name, a: String(g.a), b: String(g.b)})}`, reminder_due_at: due, reminder_mode: 'on', reminder_category: 'chercher_acte',
                         notes: `${T('Années blanches de la fiche.')}\n${g.ideas.map(x => '· ' + x.text).join('\n')}\n${T('Fiche')} : ${r.name}`});
                     const id = Number(res?.id) || 0;
                     A().undoToast?.(T('📌 Piste notée dans Listes → Rappels (dans une semaine).'), {undo: async () => { if (id) await post('delete_standalone_reminder', {id}); }});
-                } catch (err) { toast(err.message, 'error'); }
+                } catch (err) { toast(err.message, 'error'); } finally { pb._busy = false; }
             });
     function registerBlock() {
         const app = A(), B = app.defaultPersonBlocks; if (!Array.isArray(B)) return false;

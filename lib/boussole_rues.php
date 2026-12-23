@@ -98,7 +98,7 @@ function br_wp_events(string $title, ?int $century = null, bool $fresh = false):
         if (($j['error']['code'] ?? '') === 'missingtitle') { return ['ok' => false, 'missing' => true, 'title' => $title]; }
         if (isset($j['error']['info'])) { throw new RuntimeException(mb_substr((string) $j['error']['info'], 0, 200)); }
         $page = (string) ($j['parse']['title'] ?? $title); $revid = (int) ($j['parse']['revid'] ?? 0);
-        $secs = $j['parse']['sections'] ?? [];
+        $secs = $j['parse']['sections'] ?? null; if (!is_array($secs)) { throw new RuntimeException(i18n_t('Réponse illisible du site.')); }
         $inEv = false; $ev = null; $pick = null;
         foreach ($secs as $x) {
             $line = trim(str_replace("\u{a0}", ' ', html_entity_decode(strip_tags((string) ($x['line'] ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
@@ -109,7 +109,8 @@ function br_wp_events(string $title, ?int $century = null, bool $fresh = false):
         $sec = $century !== null ? $pick : ($ev ?: null);
         if (!$sec) { return ['ok' => true, 'title' => $page, 'revid' => $revid, 'items' => []]; }
         $t = br_wp_api(br_step($title . ' s' . (int) $sec['index']), ['action' => 'parse', 'page' => $page, 'prop' => 'text', 'section' => (int) $sec['index'], 'disableeditsection' => 1, 'disabletoc' => 1]);
-        $items = br_wp_items((string) ($t['parse']['text'] ?? ''));
+        if (!is_string($t['parse']['text'] ?? null)) { throw new RuntimeException(i18n_t('Réponse illisible du site.')); }
+        $items = br_wp_items($t['parse']['text']);
         foreach ($items as &$it) { if ($it['sec'] === '' || $century !== null) { $it['sec'] = 'Événements'; } if ($it['a'] === '') { $it['a'] = (string) ($sec['anchor'] ?? ''); } }
         unset($it);
         return ['ok' => true, 'title' => $page, 'revid' => $revid, 'items' => $items];

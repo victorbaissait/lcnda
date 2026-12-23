@@ -71,7 +71,7 @@
             ${epi.length ? `<details class="h-sante-epi"${d.records.length ? '' : ' open'}><summary class="section-label">${d.person.gender === 'female' ? i18n('🦠 Épidémies de son vivant, là où elle a vécu') : i18n('🦠 Épidémies de son vivant, là où il a vécu')} <small class="muted">(${epi.length})</small></summary>
                 <p class="ui-hint">${i18n('D’après « 🌍 Le monde autour ». On ne sait pas si {nm} a été malade : « ＋ Noter » la garde comme épidémie traversée.', {nm: esc(d.person.first || i18n('cette personne'))})}</p>
                 <ul class="h-sante-epi-list">${epi.map(e => `<li><b>${esc(e.title)}</b> <small class="muted">${e.from}${e.to > e.from ? '–' + e.to : ''}${e.local ? ' · ' + i18n('dans sa région') : ''}</small>${e.phrase ? `<br><small>${esc(e.phrase)}</small>` : ''}${e.hint ? `<br><small class="h-sante-hint">${esc(e.hint)}</small>` : ''}
-                    <span class="h-sante-epi-act">${noted.has(e.id) ? UI().badge('Noté', 'green') : ro ? '' : `<button type="button" class="button small secondary" data-sante-epi="${esc(e.id)}">＋ Noter</button>`}</span></li>`).join('')}</ul></details>` : ''}`;
+                    <span class="h-sante-epi-act">${noted.has(e.id) ? UI().badge('Noté', 'green') : ro ? '' : `<button type="button" class="button small secondary" data-sante-epi="${esc(e.id)}">＋ ${i18n('Noter')}</button>`}</span></li>`).join('')}</ul></details>` : ''}`;
     }
     new MutationObserver(() => { document.querySelectorAll('[data-sante-host]:not([data-filled])').forEach(h => fillHost(h)); }).observe(document.documentElement, {childList: true, subtree: true});
     const refresh = async () => {
@@ -100,7 +100,7 @@
                 ${sugg.length ? `<div class="h-sante-sugg"><small class="muted">${i18n('Déjà noté dans la famille :')}</small> ${sugg.map(s => `<button type="button" class="sv-tag" data-sante-label="${esc(s.label)}" title="${esc(plural(s.people, 'personne'))}">${esc(s.label)} <small>${s.people}</small></button>`).join('')}</div>` : ''}
                 <label>Quand<input name="date_text" data-ui-date maxlength="120" value="${esc(r.date_text)}" placeholder="vers 1890, 1918, entre 1880 et 1885…"></label>
                 <div class="h-sante-2"><div><span class="pk-lab">Source</span>${P().pickerField({name: 'source_id', kind: 'source', value: r.source_id || null})}</div><label>Page, cote, passage<input name="citation" maxlength="300" value="${esc(r.citation)}" placeholder="acte n° 12, lettre de 1921…"></label></div>
-                <label>Note<textarea name="note" rows="3" maxlength="4000" placeholder="Ce que la famille en dit, ce qu’on a lu…">${esc(r.note)}</textarea></label>
+                <label>${i18n('Note')}<textarea name="note" rows="3" maxlength="4000" placeholder="Ce que la famille en dit, ce qu’on a lu…">${esc(r.note)}</textarea></label>
                 ${UI().checkHtml('À vérifier (on l’a entendu dire, sans preuve)', {checked: !!r.to_check, attrs: 'name="to_check"'})}
                 <p class="ui-hint">🔒 Privé : caché ailleurs que sur ta fiche et dans cette liste, jamais exporté sans le demander.</p></div>`,
             onSubmit: async form => {

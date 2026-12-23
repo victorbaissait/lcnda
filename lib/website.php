@@ -23,7 +23,9 @@ declare(strict_types=1);
  * exécuté), exécutées pour l'aperçu dans un PHP à part et isolé (lib/website_php.php). site.breakpoints : gardé pour l'éditeur.
  */
 
-require_once __DIR__ . '/website_v5a.php'; // 🌳 site familial complet : pages de personnes, recherche, sitemap, verrou, mentions, langues, actualités, QR (v5a)
+require_once __DIR__ . '/website_v5a.php';
+require_once __DIR__ . '/website_avance_b.php'; // 🌐 version avancée 14-26 : traductions, hors ligne, moteurs, mesure, livre d’or, auteurs, présentation, liens, livre (lib/website_avance_b.php)
+require_once __DIR__ . '/website_avance.php'; // ✨ site avancé (1re moitié) : grille, blocs avancés, thèmes, fil d’Ariane, arbre et frise interactifs, actes, mur, branches, visionneuse, images légères, verrou étendu // 🌳 site familial complet : pages de personnes, recherche, sitemap, verrou, mentions, langues, actualités, QR (v5a)
 
 const SITE_MAX = 20000000;      // octets de JSON
 const SITE_PAGES_MAX = 60;
@@ -41,7 +43,7 @@ const SITE_FILE_KINDS = ['css' => 'css', 'js' => 'js', 'php' => 'php', 'html' =>
 const SITE_IMAGE_DATA = '#^data:image/(png|jpeg|gif|webp|svg\+xml|x-icon|vnd\.microsoft\.icon|avif);base64,[A-Za-z0-9+/=\s]+$#';
 const SITE_IMG_MAX = 1600;
 const SITE_REDACTED = '[nom retiré]';
-const SITE_BLOCK_KINDS = ['menu', 'person', 'tree', 'timeline', 'map', 'chart', 'photos', 'place', 'diagram'];
+const SITE_BLOCK_KINDS = ['menu', 'person', 'tree', 'timeline', 'map', 'chart', 'photos', 'place', 'diagram', 'arbrevif', 'frisevive', 'mur', 'chiffresvifs', 'pdf']; // les 5 derniers : lib/website_avance.php
 const SITE_FROZEN_MAX = 3500000;
 /** 🎬 🎧 Les vidéos et les sons du site (blocs « Vidéo », « Son ») : copiés dans medias/ sans être réencodés ; leurs infos cachées
  *  (GPS, appareil, dates, ID3) retirées par FFmpeg s'il est déjà installé (website_av_clean), sinon tels quels, et l'export le dit */
@@ -85,11 +87,12 @@ function website_schema(PDO $pdo): void
 }
 
 /* ═════════ Nettoyage ═════════ */
+require_once __DIR__ . '/html_attributs.php';
 
 /** Une adresse sans danger : relative (sans « schéma »), http(s), mailto, tel, # ; pour une image aussi data:image (png, jpeg, gif, webp). */
 function website_url_ok(string $raw, bool $isSrc): bool
 {
-    $v = html_entity_decode($raw, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $v = html_attr_value($raw);
     $v = trim((string) preg_replace('/[\x00-\x20\x7f]+/', '', $v));
     if ($v === '') { return true; }
     if ($isSrc && preg_match('#^data:image/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$#i', $v)) { return true; }
@@ -97,16 +100,20 @@ function website_url_ok(string $raw, bool $isSrc): bool
     return true; // une adresse relative (page.html, images/x.jpg, #ancre)
 }
 
+/** Les balises qui n'ont rien à faire dans une page de site */
+const WEBSITE_TAGS_OUT = ['script', 'style', 'iframe', 'object', 'applet', 'template', 'noscript', 'title', 'frameset', 'noembed', 'noframes', 'xmp', 'plaintext', 'embed', 'base', 'meta', 'link', 'frame', 'portal',
+    'animate', 'set', 'animatemotion', 'animatetransform', 'discard', 'foreignobject', 'handler', 'listener', 'param'];
+
 /** Retire d'un HTML de page ce qui pourrait s'exécuter. $removed : combien de choses ont été retirées. */
 function website_defuse(string $html, int &$removed = 0): string
 {
-    $html = str_replace("\0", '', $html);
+    $html = (string) preg_replace('/[\x00-\x08\x0B\x0E-\x1F]+/', '', $html);
     $paired = 'script|style|iframe|object|applet|template|noscript|title|frameset|noembed|noframes|xmp|plaintext|handler|listener';
-    $single = 'script|style|iframe|object|applet|template|noscript|title|frameset|noembed|noframes|xmp|plaintext|embed|base|meta|link|frame|portal|animate|set|animatemotion|animatetransform|discard|foreignobject|handler|listener|param';
+    $single = implode('|', WEBSITE_TAGS_OUT);
     for ($i = 0; $i < 6; $i++) { // <scr<script>ipt> : on recommence jusqu'à ce que plus rien ne bouge
         $before = $html;
         $html = (string) preg_replace_callback('#<\s*(' . $paired . ')\b[^>]*>.*?<\s*/\s*\1\s*>#is', static function () use (&$removed) { $removed++; return ''; }, $html);
-        $html = (string) preg_replace_callback('#<\s*/?\s*(' . $single . ')\b[^>]*>#is', static function () use (&$removed) { $removed++; return ''; }, $html);
+        $html = (string) preg_replace_callback('#<\s*/?\s*(' . $single . ')\b[^>]*(?:>|\z)#is', static function () use (&$removed) { $removed++; return ''; }, $html);
         $html = (string) preg_replace('#<\s*/?\s*(html|head|body|!doctype)\b[^>]*>#is', '', $html);
         if ($html === $before) { break; }
     }
@@ -130,7 +137,9 @@ function website_defuse(string $html, int &$removed = 0): string
         return ' style="' . htmlspecialchars($clean, ENT_QUOTES | ENT_HTML5, 'UTF-8', false) . '"';
     }, $html);
     $html = (string) preg_replace('#(java|vb|live)script\s*:#i', '', $html);
-    return $html;
+    // puis chaque balise relue comme un navigateur la lit (lib/html_attributs.php) : c'est ce passage qui décide
+    return html_filter_attributes($html, static fn(string $n, string $v): bool => !str_starts_with($n, 'on') && !in_array($n, ['formaction', 'srcdoc', 'xlink:href', 'ping', 'srcset', 'imagesrcset'], true)
+        && (!in_array($n, ['href', 'src', 'action', 'poster', 'data', 'background', 'cite', 'codebase', 'dynsrc', 'lowsrc'], true) || website_url_ok($v, !in_array($n, ['href', 'action', 'cite'], true))), $removed, WEBSITE_TAGS_OUT);
 }
 
 /** Une page ou un fichier .php : le HTML autour du code est désamorcé comme une page ; le code (<?php … ?>, <?= … ?>) est
@@ -175,7 +184,52 @@ function website_svg_clean(string $svg, int &$removed = 0): string
     $svg = website_defuse($svg, $removed);
     $svg = str_replace('<?', '&lt;?', $svg); // jamais de code PHP dans un dessin
     $svg = (string) preg_replace('#\s(href)\s*=\s*("(?!\#)[^"]*"|\'(?!\#)[^\']*\')#i', '', $svg); // dans un SVG : seulement des liens internes (#…)
+    $svg = html_filter_attributes($svg, static fn(string $n, string $v): bool => $n !== 'href' || str_starts_with($v, '#'), $removed, WEBSITE_TAGS_OUT);
     return preg_match('#^<svg\b#i', ltrim($svg)) ? $svg : '';
+}
+
+/**
+ * 🎢 Une course à manipuler (assets/js/heritage-diagram-course-sorties.js : pack ; lue par assets/js/site-course-vive.js) : des dessins types,
+ * des textes, des nombres. Tout ce qui n'est pas un dessin simple la refuse en entier (null) : balise inconnue, évènement, adresse.
+ */
+function website_course_clean(array $v): ?array
+{
+    $t = $v['t'] ?? null; $s = $v['s'] ?? null; $f = $v['f'] ?? null;
+    if (!is_array($t) || !is_array($s) || !is_array($f) || !array_is_list($t) || !array_is_list($s) || !array_is_list($f) || count($f) < 2 || count($f) > 700 || count($t) > 700 || count($s) > 60000) { return null; }
+    if (strlen((string) json_encode($v)) > SITE_FROZEN_MAX) { return null; }
+    $slots = []; $nums = [];
+    foreach ($t as $i => $x) {
+        if (!is_string($x) || !preg_match('#^<svg\b[^<>]*>.*</svg>$#su', $x) || preg_match('/&(?!amp;|lt;|gt;|quot;|\#39;)|<[?!]|javascript:|expression\s*\(|@import|https?:/iu', $x)) { return null; }
+        if (preg_match_all('#<(/?)([a-z][\w:-]*)((?:\s+[\w:-]+="[^"<>]*")*)\s*/?>#iu', $x, $tags, PREG_SET_ORDER) !== substr_count($x, '<')) { return null; }
+        foreach ($tags as $g) {
+            if (!preg_match('/^(svg|g|defs|clippath|lineargradient|radialgradient|stop|rect|circle|ellipse|line|polyline|polygon|path|text|tspan|title|desc|image|pattern|mask|use|filter|fe[a-z]+|marker)$/i', $g[2])) { return null; }
+            if (preg_match('/\s(on[\w-]*|src|srcset|formaction|xlink:href)\s*=/i', $g[3]) || preg_match('/\shref\s*=\s*"(?!\#|\x{E003}")/iu', $g[3]) || preg_match('/url\(\s*(?!\#)/i', $g[3])) { return null; }
+        }
+        $slots[$i] = preg_match_all('/[\x{E001}\x{E003}]/u', $x); $nums[$i] = preg_match_all('/\x{E000}/u', $x);
+    }
+    foreach ($s as $x) { if (!is_string($x) || (strlen($x) > 2500 && !preg_match('#^data:image/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$#', $x))) { return null; } }
+    $out = [];
+    foreach ($f as $x) {
+        if (!is_array($x) || !is_int($x[0] ?? null) || !isset($t[$x[0]]) || !is_numeric($x[1] ?? null) || !is_array($x[2] ?? null) || !is_array($x[3] ?? null) || count($x[2]) !== $nums[$x[0]] || count($x[3]) !== $slots[$x[0]]) { return null; }
+        foreach ($x[2] as $n) { if (!is_int($n) && !is_float($n)) { return null; } }
+        foreach ($x[3] as $n) { if (!is_int($n) || !isset($s[$n])) { return null; } }
+        $out[] = [$x[0], $x[1] + 0, array_values($x[2]), array_values($x[3])];
+    }
+    $l = is_array($v['l'] ?? null) ? $v['l'] : [];
+    return ['v' => 1, 'w' => max(100, min(4000, (int) ($v['w'] ?? 1280))), 'h' => max(80, min(8000, (int) ($v['h'] ?? 720))), 'dur' => max(1, min(900, (float) ($v['dur'] ?? 20))), 'hold' => max(0, min(60, (float) ($v['hold'] ?? 2))),
+        't' => $t, 's' => $s, 'f' => $out, 'l' => array_map(static fn($k) => mb_substr(safe_text($l[$k] ?? ''), 0, 60), ['play' => 'play', 'pause' => 'pause', 'year' => 'year'])];
+}
+
+/** Le petit script des courses à manipuler (assets/js/site-course-vive.js), copié dans le site */
+function website_course_js(): string
+{
+    return (string) @file_get_contents(APP_ROOT . '/assets/js/site-course-vive.js');
+}
+
+/** Une page qui a une course à manipuler (bloc 🏛️ diagramme) */
+function website_has_course(string $html): bool
+{
+    return str_contains($html, 'class="lc-course-vive"');
 }
 
 /** Une image envoyée en data: (carte figée) : relue et réenregistrée par GD (sans métadonnées), 2000 px au plus ; [octets, extension] */
@@ -236,7 +290,7 @@ function website_css_clean(string $css): string
     $css = str_replace(['<!--', '-->'], '', $css);
     $css = (string) preg_replace('#expression\s*\(|(java|vb|live)script\s*:|-moz-binding|behavior\s*:#i', '', $css);
     $css = (string) preg_replace_callback('#@import\s+(url\()?\s*["\']?([^"\')\s;]+)["\']?\s*\)?[^;]*;?#i', static fn($m) => preg_match('#^https://fonts\.googleapis\.com/#', $m[2]) ? $m[0] : '', $css);
-    return $css;
+    return (string) preg_replace('#<(?=\s*/?\s*(?:style|script)|!--)#i', '\\\\3c ', $css); // rien de reformé par les retraits ci-dessus (\3c = « < » en CSS)
 }
 
 /** Le script : du texte, jamais lancé dans l'app ; « </script » coupé pour qu'il ne sorte pas de sa balise dans l'aperçu. */
@@ -258,8 +312,8 @@ function website_font(mixed $v, string $d): string
 
 function website_slug(string $s): string
 {
-    $t = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s);
-    $t = strtolower(trim((string) preg_replace('/[^a-z0-9]+/i', '-', $t !== false ? $t : $s), '-'));
+    require_once __DIR__ . '/text.php'; // ascii_fold : « Hélène » → « helene » sur tous les ordinateurs (iconv en faisait « h-el-ene » sur Mac et Windows)
+    $t = strtolower(trim((string) preg_replace('/[^a-z0-9]+/i', '-', ascii_fold($s)), '-'));
     return mb_substr($t, 0, 60) ?: 'page';
 }
 
@@ -292,7 +346,7 @@ function website_check(mixed $data): array
     }
     // 📁 les fichiers en plus : chemin sûr, sorte d'après l'extension, contenu nettoyé comme la feuille, le script ou une page
     $files = []; $paths = []; $total = 0;
-    $taken = ['css/style.css' => 1, 'js/script.js' => 1, 'js/carte-lcnda.js' => 1, 'js/diaporama-lcnda.js' => 1, 'lisez-moi.txt' => 1, 'lisez-moi.html' => 1];
+    $taken = ['css/style.css' => 1, 'js/script.js' => 1, 'js/carte-lcnda.js' => 1, 'js/diaporama-lcnda.js' => 1, 'js/course-lcnda.js' => 1, 'lisez-moi.txt' => 1, 'lisez-moi.html' => 1];
     foreach ($pages as $i => $p) { $taken[website_page_file($p, $i)] = 1; $taken[($i === 0 ? 'index' : $p['slug']) . '.' . ($p['ext'] === 'php' ? 'html' : 'php')] = 1; }
     $rawFiles = is_array($data['files'] ?? null) ? array_values($data['files']) : [];
     if (count($rawFiles) > SITE_FILES_MAX) { throw new LcndaBadInput('Un site a au plus ' . SITE_FILES_MAX . ' fichiers en plus.'); }
@@ -309,8 +363,9 @@ function website_check(mixed $data): array
         if ($kind === 'css' && $clean !== $content) { $removed++; }
         $paths[$path] = true;
         $id = is_string($f['id'] ?? null) && preg_match('/^[a-z0-9\-_]{1,40}$/i', $f['id']) ? $f['id'] : 'f' . bin2hex(random_bytes(4));
-        $on = [];
-        if (in_array($kind, ['css', 'js'], true) && is_array($f['pages'] ?? null)) { foreach (array_slice($f['pages'], 0, SITE_PAGES_MAX) as $s) { if (is_string($s) && isset($slugs[$s])) { $on[] = $s; } } }
+        $on = []; $gone = [];
+        if (in_array($kind, ['css', 'js'], true) && is_array($f['pages'] ?? null)) { foreach (array_slice($f['pages'], 0, SITE_PAGES_MAX) as $s) { if (is_string($s) && isset($slugs[$s])) { $on[] = $s; } elseif (is_string($s) && preg_match('/^[a-z0-9-]{1,80}$/', $s)) { $gone[] = $s; } } }
+        $on = $on ?: $gone; // toutes ses pages ont été supprimées : il ne sert plus nulle part (une liste vide voudrait dire « sur toutes les pages »)
         $files[] = ['id' => $id, 'path' => $path, 'kind' => $kind, 'content' => $clean, 'pages' => array_values(array_unique($on))];
     }
     // les tailles d'écran de l'éditeur (📱 💻) : gardées telles quelles, seulement des valeurs simples
@@ -343,6 +398,11 @@ function website_check(mixed $data): array
         if (preg_match('/^diagram:(\d{1,9})$/', $k, $m) && is_string($v) && strlen($v) <= SITE_FROZEN_MAX && preg_match('#data-diagram\s*=\s*["\']?' . $m[1] . '\b#', $allHtml)) {
             $svg = website_svg_clean($v, $removed);
             if ($svg !== '') { $frozen[$k] = $svg; }
+        } elseif (preg_match('/^course:(\d{1,9})$/', $k, $m) && is_array($v) && preg_match('#data-diagram\s*=\s*["\']?' . $m[1] . '\b#', $allHtml)) {
+            $course = website_course_clean($v); if ($course !== null) { $frozen[$k] = $course; } else { $removed++; } // 🎢 une course à manipuler (heritage-diagram-course-sorties.js)
+        } elseif (preg_match('/^pdf:(\d{1,9}):(\d{1,2})$/', $k, $m) && is_string($v) && strlen($v) <= SITE_FROZEN_MAX && preg_match('#^data:image/(jpeg|png);base64,[A-Za-z0-9+/=]+$#', $v)
+            && preg_match('#data-media\s*=\s*["\']?' . $m[1] . '\b#', $allHtml)) {
+            $frozen[$k] = $v; // ✨ 📜 une page d'un PDF, dessinée par l'app (pdf.js) : le bloc « pdf » (lib/website_avance.php)
         } elseif (preg_match('/^map:\d{1,9}:(person|ancestors):\d{1,2}:[a-z0-9_]{1,30}$/', $k) && is_array($v) && is_string($v['img'] ?? null) && strlen($v['img']) <= SITE_FROZEN_MAX
             && preg_match('#^data:image/(jpeg|png);base64,[A-Za-z0-9+/=]+$#', $v['img'])) {
             $frozen[$k] = ['img' => $v['img'], 'credit' => mb_substr(safe_text($v['credit'] ?? ''), 0, 200), 'w' => max(100, min(2000, (int) ($v['w'] ?? 760))), 'h' => max(80, min(2000, (int) ($v['h'] ?? 460))),
@@ -351,6 +411,8 @@ function website_check(mixed $data): array
     }
     $clean = ['v' => 1, 'pages' => $pages, 'css' => $cssClean, 'js' => website_js_clean($js), 'theme' => $theme, 'settings' => $settings, 'frozen' => $frozen ?: new stdClass(), 'files' => $files, 'breakpoints' => $bps];
     if (isset($data['v5a']) && function_exists('website_v5a_clean')) { $clean['v5a'] = website_v5a_clean($data['v5a'], $removed); } // 🌳 v5a (lib/website_v5a.php)
+    if (isset($data['avb']) && function_exists('website_avb_clean')) { $clean['avb'] = website_avb_clean($data['avb'], $removed, array_column($pages, 'slug')); } // 🌐 version avancée 14-26 (lib/website_avance_b.php)
+    if (isset($data['avA']) && function_exists('website_avA_clean')) { $clean['avA'] = website_avA_clean($data['avA'], $pages); } // ✨ site avancé (lib/website_avance.php)
     $first = ''; $blocks = 0;
     foreach ($pages as $p) {
         if ($first === '' && preg_match('#<h[1-2]\b[^>]*>(.*?)</h[1-2]>#is', $p['html'], $m)) { $first = mb_substr(trim(html_entity_decode(strip_tags($m[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8')), 0, 120); }
@@ -434,6 +496,10 @@ function restore_website(PDO $pdo, array $data): array
     website_ready($pdo);
     $d = is_array($data['site'] ?? null) ? $data['site'] : [];
     $r = save_website($pdo, ['name' => $d['name'] ?? 'Mon site', 'data' => $d['data'] ?? null]);
+    if ($was = safe_int($d['id'] ?? 0)) { // le même numéro qu'avant, s'il est resté libre : ses étiquettes et ses liens le retrouvent
+        $u = $pdo->prepare('UPDATE websites SET id=? WHERE id=? AND NOT EXISTS (SELECT 1 FROM websites WHERE id=?)'); $u->execute([$was, $r['id'], $was]);
+        if ($u->rowCount()) { $r['id'] = $was; }
+    }
     foreach (array_slice(is_array($d['version_rows'] ?? null) ? $d['version_rows'] : [], 0, SITE_VERSIONS_MAX) as $v) {
         if (!is_array($v)) { continue; }
         try { [$clean] = website_check($v['data'] ?? null); } catch (Throwable $_) { continue; }
@@ -534,21 +600,8 @@ function website_privacy(PDO $pdo): array
         if (!function_exists('cl_hidden_people')) { require_once __DIR__ . '/carte_libre.php'; }
         foreach (cl_hidden_people($pdo, array_keys($byId)) as $hid => $_) { $hidden[(int) $hid] ??= 'maybe'; } // peut-être vivante : jamais en ligne
     } catch (Throwable $_) { $failed = true; $hidden = array_fill_keys(array_keys($byId), 'failed'); } // fail-closed : personne ne paraît
-    $fold = static function (string $s): string { $s = mb_strtolower(trim((string) preg_replace('/\s+/u', ' ', $s))); $t = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s); return $t !== false && $t !== '' ? $t : $s; };
-    $shown = [];
-    foreach ($all as $p) { if (!isset($hidden[(int) $p['id']])) { $shown[$fold($p['first_name'] . ' ' . $p['last_name'])] = true; $shown[$fold($p['last_name'] . ' ' . $p['first_name'])] = true; } }
-    $forbidden = [];
-    foreach ($hidden as $hid => $_) {
-        $p = $byId[$hid] ?? null; if (!$p) { continue; }
-        $first = trim((string) $p['first_name']); $last = trim((string) $p['last_name']);
-        if ($first === '' || $last === '') { continue; }
-        $one = trim(preg_split('/\s+/u', $first)[0] ?? '');
-        foreach (array_unique([$first . ' ' . $last, $last . ' ' . $first, $one . ' ' . $last, $last . ' ' . $one]) as $full) {
-            if (mb_strlen($full) >= 5 && !isset($shown[$fold($full)])) { $forbidden[] = $full; }
-        }
-    }
-    $forbidden = array_values(array_unique($forbidden));
-    usort($forbidden, static fn($a, $b) => mb_strlen($b) <=> mb_strlen($a));
+    require_once __DIR__ . '/noms_caches.php';
+    $forbidden = noms_caches($pdo, $hidden);
     return $cache = ['hidden' => $hidden, 'persons' => $byId, 'forbidden' => $forbidden, 'failed' => $failed];
 }
 
@@ -560,6 +613,8 @@ function website_privacy_guard(PDO $pdo): void
     if (function_exists('private_events_masked') && !private_events_masked() && function_exists('private_events_shadow') && !private_events_shadow($pdo)) {
         throw new RuntimeException($msg('Export impossible : les événements confidentiels n’ont pas pu être retirés. Réessaie dans un instant.'));
     }
+    if (!function_exists('vis_shadow')) { require_once __DIR__ . '/visibilite.php'; }
+    if (!vis_shadow($pdo, true, true)) { throw new RuntimeException($msg('Export impossible : les éléments confidentiels n’ont pas pu être retirés. Réessaie dans un instant.')); }
     try { $pv = website_privacy($pdo); } catch (Throwable $_) { $pv = ['failed' => true]; }
     if (!empty($pv['failed'])) { throw new RuntimeException($msg('Export impossible : la vérification des personnes vivantes ou confidentielles n’a pas répondu. Rien n’a été fabriqué.')); }
 }
@@ -627,11 +682,57 @@ function website_media_by_file(PDO $pdo, string $file): ?array
 function website_redact(PDO $pdo, string $html): array
 {
     $n = 0;
-    foreach (website_privacy($pdo)['forbidden'] as $name) {
-        $re = '/(?<![\p{L}])' . implode('[\s\-]+', array_map(static fn($w) => preg_quote($w, '/'), preg_split('/\s+/u', $name))) . '(?![\p{L}])/iu';
-        $html = (string) preg_replace_callback($re, static function () use (&$n) { $n++; return SITE_REDACTED; }, $html);
-    }
+    $html = noms_retirer($html, website_privacy($pdo)['forbidden'], SITE_REDACTED, $n);
     return [$html, $n];
+}
+
+/**
+ * Le nom d'une personne cachée hors du corps des pages : titre et description du site, nom, titre et description d'une page
+ * (« [nom retiré] ») ; l'adresse d'une page ou d'un fichier en plus (« page-2.html », « textes/fichier-1.txt » : les liens suivent).
+ */
+function website_redact_site(PDO $pdo, array $site, int &$n): array
+{
+    $red = static function (string $s) use ($pdo, &$n): string { [$s, $k] = website_redact($pdo, $s); $n += $k; return $s; };
+    $named = static fn(string $s): bool => website_redact($pdo, $s)[1] > 0;
+    foreach (['title', 'desc'] as $k) { $site['settings'][$k] = $red((string) ($site['settings'][$k] ?? '')); }
+    if (isset($site['avb']['pwaName'])) { $site['avb']['pwaName'] = $red((string) $site['avb']['pwaName']); }
+    if (isset($site['avb']['contact']['title'])) { $site['avb']['contact']['title'] = $red((string) $site['avb']['contact']['title']); }
+    $slugs = array_fill_keys(array_column($site['pages'], 'slug'), true); $to = []; $paths = [];
+    foreach ($site['pages'] as $i => $p) {
+        foreach (['name', 'title', 'desc'] as $k) { $site['pages'][$i][$k] = $red((string) ($p[$k] ?? '')); }
+        if ($i === 0 || !$named((string) $p['slug'])) { continue; }
+        for ($k = $i + 1; isset($slugs["page-$k"]); $k++) { }
+        $slugs["page-$k"] = true; $to[(string) $p['slug']] = "page-$k"; $n++;
+    }
+    $files = is_array($site['files'] ?? null) ? $site['files'] : []; $have = array_fill_keys(array_column($files, 'path'), true); $dirs = [];
+    foreach ($files as $i => $f) {
+        $path = (string) $f['path']; if (!$named($path)) { continue; }
+        $old = basename($path); $dir = $path === $old ? '' : dirname($path); $ext = pathinfo($old, PATHINFO_EXTENSION);
+        $both = !$named($old) && !$named($dir); // le nom à cheval : « durand/helene.txt »
+        $base = $both || $named($old) ? 'fichier-' . ($i + 1) . '.' . $ext : $old;
+        if ($dir !== '' && ($both || $named($dir))) { $dirs[$dir] ??= implode('/', array_fill(0, substr_count($dir, '/') + 1, 'dossier-' . (count($dirs) + 1))); $dir = $dirs[$dir]; }
+        for ($new = ($dir !== '' ? $dir . '/' : '') . $base, $k = 2; isset($have[$new]); $k++) { $new = ($dir !== '' ? $dir . '/' : '') . 'fichier-' . ($i + 1) . '-' . $k . '.' . $ext; }
+        $have[$new] = true; $paths[$path] = $new; if ($base !== $old) { $paths[$old] = basename($new); }
+        $site['files'][$i]['path'] = $new; $n++;
+    }
+    if (!$to && !$paths) { return $site; }
+    $links = static function (string $s) use ($to, $paths): string { // les liens suivent (pages, feuilles, scripts, traductions)
+        if ($to) { $s = (string) preg_replace_callback('#(?<![a-z0-9\-])(' . implode('|', array_map(static fn($x) => preg_quote((string) $x, '#'), array_keys($to))) . ')(?=\.(?:html|php)\b)#i', static fn($m) => $to[strtolower($m[1])] ?? $m[1], $s); }
+        return $paths ? strtr($s, $paths) : $s;
+    };
+    foreach ($site['pages'] as $i => $p) { $site['pages'][$i]['slug'] = $to[$p['slug']] ?? $p['slug']; $site['pages'][$i]['html'] = $links((string) $p['html']); }
+    foreach (['css', 'js'] as $k) { $site[$k] = $links((string) ($site[$k] ?? '')); }
+    foreach (is_array($site['files'] ?? null) ? $site['files'] : [] as $i => $f) {
+        if ($f['kind'] !== 'image') { $site['files'][$i]['content'] = $links((string) $f['content']); }
+        $site['files'][$i]['pages'] = array_map(static fn($s) => $to[$s] ?? $s, $f['pages'] ?? []);
+    }
+    foreach (['pages', 'authors'] as $k) { // 🌐 les traductions et les auteurs sont rangés par adresse de page
+        $by = $k === 'pages' ? ($site['avb']['tr']['pages'] ?? null) : ($site['avb']['authors'] ?? null);
+        if (!is_array($by)) { continue; }
+        $out = []; foreach ($by as $slug => $v) { if ($k === 'pages') { foreach ($v as $l => $t) { $v[$l]['html'] = $links((string) ($t['html'] ?? '')); } } $out[$to[$slug] ?? $slug] = $v; }
+        if ($k === 'pages') { $site['avb']['tr']['pages'] = $out; } else { $site['avb']['authors'] = $out; }
+    }
+    return $site;
 }
 
 /**
@@ -750,15 +851,9 @@ function website_geo(PDO $pdo, string $text): ?array
 /** Les parents (qui paraissent) d'une personne */
 function website_parents(PDO $pdo, int $pid): array
 {
-    $s = $pdo->prepare('SELECT f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE fc.child_id=? ORDER BY fc.id LIMIT 1');
-    $s->execute([$pid]); $r = $s->fetch(PDO::FETCH_ASSOC) ?: [];
-    $pv = website_privacy($pdo); $out = ['father' => 0, 'mother' => 0];
-    foreach ([(int) ($r['partner1_id'] ?? 0), (int) ($r['partner2_id'] ?? 0)] as $id) {
-        if (!$id || !isset($pv['persons'][$id])) { continue; }
-        $g = (string) $pv['persons'][$id]['gender'];
-        if ($g === 'female' && !$out['mother']) { $out['mother'] = $id; } elseif (!$out['father']) { $out['father'] = $id; } elseif (!$out['mother']) { $out['mother'] = $id; }
-    }
-    return $out;
+    require_once __DIR__ . '/filiation.php'; // le même père et la même mère que dans l'app (adoption, beau-parent…)
+    [$fa, $mo] = filiation_parents($pdo, [$pid])[$pid] ?? [0, 0]; $pv = website_privacy($pdo);
+    return ['father' => isset($pv['persons'][$fa]) ? $fa : 0, 'mother' => isset($pv['persons'][$mo]) ? $mo : 0];
 }
 
 /** ♿ la description d'un média écrite pour les lecteurs d'écran (réglage « genealogie-media-alt », fenêtre du média) ; sinon $fallback.
@@ -896,6 +991,12 @@ function website_block_html(PDO $pdo, array $a, callable $img, array $ctx = []):
                 $plain = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace('<', ' <', $svg)), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
                 if (website_redact($pdo, $plain)[1] > 0) { return website_hidden_note('Cette illustration'); }
             }
+            $course = $ctx['frozen']['course:' . safe_int($a['diagram'] ?? 0)] ?? null;
+            if (is_array($course) && is_string($svg) && $svg !== '') { // 🎢 la course à manipuler : un seul nom à cacher dans ses textes → rien ne part
+                foreach ($course['s'] as $x) { if (!str_starts_with($x, 'data:image/') && website_redact($pdo, $x)[1] > 0) { return website_hidden_note('Cette illustration'); } }
+                if (website_redact($pdo, implode(' ', array_filter($course['s'], static fn($x) => !str_starts_with($x, 'data:image/'))))[1] > 0) { return website_hidden_note('Cette illustration'); }
+                $svg = '<div class="lc-course-vive" data-course="' . website_e((string) json_encode($course, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) . '">' . $svg . '</div>';
+            }
             return is_string($svg) && $svg !== '' ? '<figure class="lc-diagramme">' . $svg . '</figure>' : '<p class="lc-note">Ce diagramme n’a pas encore été dessiné : ouvre le site dans LCNDA (il se dessine tout seul), puis enregistre.</p>';
         case 'chart':
             $ids = $pid && website_open($pdo, $pid) ? array_keys(h_ancestors($pdo, $pid, 20)) : array_keys($pv['persons']);
@@ -958,6 +1059,7 @@ function website_block_html(PDO $pdo, array $a, callable $img, array $ctx = []):
             foreach (array_slice($who, 0, 300, true) as $id => $what) { $li .= '<li><b>' . website_e(website_name($pv['persons'][$id])) . '</b> ' . website_e(website_years($pv['persons'][$id])) . ' <small>' . website_e(implode(', ', array_unique($what))) . '</small></li>'; }
             return '<div class="lc-lieu"><p class="lc-lieu-tete">' . website_e(count($who) . (count($who) > 1 ? ' personnes liées à ' : ' personne liée à ') . trim($pl['name'] . ($pl['county'] ? ' (' . $pl['county'] . ')' : ''))) . '</p><ul>' . $li . '</ul></div>';
     }
+    if (function_exists('website_avA_block') && ($av = website_avA_block($pdo, $a, $img, $ctx)) !== null) { return $av; } // ✨ arbre et frise interactifs, mur, chiffres, PDF
     return '<p class="lc-note">Bloc inconnu.</p>';
 }
 
@@ -982,6 +1084,7 @@ function website_blocks_css(): string
 .lc-frise-an{font-weight:700;min-width:3.2em}
 .lc-map-img{display:block;width:100%;max-width:760px;height:auto;border-radius:var(--lc-arrondi,8px)}.lc-map-credit{display:block;font-size:.75em;color:#6b625b;margin:.3em 0}
 .lc-carte-vive{position:relative;max-width:760px;aspect-ratio:760/460;overflow:hidden;border-radius:var(--lc-arrondi,8px);background:#e8eef3;touch-action:none}.lc-carte-vive .lc-map-img{position:absolute;inset:0;height:100%}
+.lcc-view{background:#fff;color:#1d1d1f}.lcc-view [tabindex]:focus-visible{outline:2px solid #1d1d1f}.lcc-bar{display:flex;gap:10px;align-items:center;margin:.6em 0}.lcc-play{min-width:48px;min-height:44px;border:1px solid currentColor;border-radius:0;background:none;color:inherit;font-size:18px;cursor:pointer}.lcc-range{flex:1;min-width:0;min-height:32px;accent-color:currentColor}.lcc-year{font-weight:700;font-variant-numeric:tabular-nums;min-width:4ch;text-align:right}.lcc-tip{position:fixed;z-index:50;max-width:min(320px,90vw);padding:6px 9px;background:#1d1d1f;color:#fff;font-size:14px;pointer-events:none}
 .lc-diagramme{margin:0;max-width:900px}.lc-diagramme svg{width:100%;height:auto;display:block}
 .lc-map{margin:0}.lc-map-svg{width:100%;max-width:720px;height:auto;display:block;border-radius:var(--lc-arrondi,8px)}.lc-map-bg{fill:#e8eef3}
 .lc-map-dot{fill:var(--lc-principale,#7a2a2a);fill-opacity:.75;stroke:#fff;stroke-width:1.5}.lc-map-lbl{font:12px sans-serif;fill:#333}
@@ -1009,7 +1112,7 @@ function website_blocks_css(): string
 .lc-diapo-num{display:block;text-align:center;font-size:.85em;color:#6b625b;margin-top:.3em}
 @media (prefers-reduced-motion:reduce){.lc-diapo-piste{scroll-behavior:auto}}
 @media (max-width:640px){.lc-fiche{flex-direction:column}.lc-map-list,.lc-lieu ul{columns:1}.lc-tree{grid-template-columns:repeat(var(--lc-gens,3),minmax(140px,1fr))}}
-CSS;
+CSS . (function_exists('website_avA_blocks_css') ? "\n" . website_avA_blocks_css() : ''); // ✨ blocs avancés (lib/website_avance.php)
 }
 
 /**
@@ -1194,7 +1297,7 @@ function website_av_clean(string $path, string $ext, ?string $ff): ?string
     $out = tempnam(sys_get_temp_dir(), 'lcav');
     $err = tempnam(sys_get_temp_dir(), 'lcae');
     if ($out === false || $err === false) { if ($out) { @unlink($out); } if ($err) { @unlink($err); } return null; }
-    $args = [$ff, '-hide_banner', '-nostdin', '-v', 'error', '-y', '-i', $path,
+    $args = [$ff, '-hide_banner', '-nostdin', '-v', 'error', '-y', '-format_whitelist', MEDIA_FFMPEG_FORMATS, '-i', $path,
         '-map', '0:V?', '-map', '0:a?', // l'image et le son seulement : ni pochette (une photo, avec son EXIF), ni piste de données (GPS des téléphones, GoPro), ni sous-titres
         '-map_metadata', '-1', '-map_metadata:s:v', '-1', '-map_metadata:s:a', '-1', '-map_chapters', '-1',
         '-c', 'copy', '-fflags', '+bitexact', '-flags:v', '+bitexact', '-flags:a', '+bitexact'];
@@ -1295,7 +1398,9 @@ function website_document(array $site, int $idx, string $body, ?string $css, ?st
         . ($css === null ? "<link rel=\"stylesheet\" href=\"css/style.css\">\n" : '<style>' . str_ireplace('</style', '<\/style', $css) . "</style>\n") . $xc . (function_exists('website_v5a_head') ? website_v5a_head($site, $idx) : '') . "</head>\n<body>\n" . $body . "\n";
     if ($js === null) { $h .= ($live ? "<script src=\"js/carte-lcnda.js\" defer></script>\n" : '') . (!empty($extra['slider']) ? "<script src=\"js/diaporama-lcnda.js\" defer></script>\n" : '') . (trim($site['js']) !== '' ? "<script src=\"js/script.js\" defer></script>\n" : ''); }
     else { if ($live) { $h .= '<script>' . website_js_clean(website_live_map_js()) . "</script>\n"; } if (!empty($extra['slider'])) { $h .= '<script>' . website_js_clean(website_slider_js()) . "</script>\n"; } if (trim($js) !== '') { $h .= '<script>' . website_js_clean($js) . "</script>\n"; } }
-    return $h . $xj . "</body>\n</html>\n";
+    if (website_has_course($body)) { $h .= $js === null ? "<script src=\"js/course-lcnda.js\" defer></script>\n" : '<script>' . website_js_clean(website_course_js()) . "</script>\n"; }
+    $h .= $xj . "</body>\n</html>\n";
+    return function_exists('website_avA_doc') ? website_avA_doc($site, $idx, $h, $js) : $h; // ✨ thème, clair/sombre, fil d’Ariane, plan, visionneuse
 }
 
 /** 🖌 L'attribut data-cadre="bw:5;bc:rouge;br:12" d'un bloc (le cadre choisi dans l'éditeur) : validé par cadre_clean, réécrit
@@ -1330,7 +1435,7 @@ function website_cadres_css(array $site): string
 /** La feuille complète : couleurs et polices, blocs de la généalogie (et leurs cadres), puis celle de la personne */
 function website_full_css(array $site): string
 {
-    return website_theme_css($site['theme']) . "\n" . website_blocks_css() . "\n" . website_cadres_css($site) . "\n/* Ta feuille de styles */\n" . $site['css'];
+    return website_theme_css($site['theme']) . "\n" . website_blocks_css() . "\n" . website_cadres_css($site) . (function_exists('website_avA_css') ? website_avA_css($site) : '') . "\n/* Ta feuille de styles */\n" . $site['css'];
 }
 
 /** Le site enregistré, relu et revérifié (comme à l'enregistrement) */
@@ -1408,6 +1513,8 @@ function website_build(PDO $pdo, array $site, string $mode = 'export'): array
     website_privacy_guard($pdo); // 🔒 rien ne sort si la vérification des personnes cachées (partage + peut-être vivantes) ne répond pas
     $files = []; $assets = []; $k = 0; $sum = ['pages' => 0, 'images' => 0, 'refused' => 0, 'names' => 0, 'missing' => 0, 'bytes' => 0, 'refused_titles' => [], 'av' => 0, 'av_big' => 0,
         'av_clean' => 0, 'av_kept' => 0, 'av_ffmpeg' => false, 'av_note' => ''];
+    $site = website_redact_site($pdo, $site, $sum['names']);
+    if (function_exists('website_avA_hide_meta')) { $site = website_avA_hide_meta($site); } // 🔒 une page protégée ne dit pas son titre ni sa description
     $avBytes = 0; $vtt = []; // ♿ « mK » (ou « @md5 » de l'adresse « data: » d'un aperçu) → les sous-titres (.vtt) d'une vidéo ou d'un son
     $ff = website_av_ffmpeg(); $sum['av_ffmpeg'] = $ff !== null; // 🎬 🎧 FFmpeg déjà installé ? (sinon les vidéos et les sons partent tels quels, et on le dit)
     $img = static function (string $file) use ($pdo, &$assets, &$k, &$files, &$sum, &$avBytes, &$vtt, $mode, $ff): string {
@@ -1447,6 +1554,7 @@ function website_build(PDO $pdo, array $site, string $mode = 'export'): array
         $files[$name] = $bytes[0]; $sum['images']++; $sum['bytes'] += strlen($bytes[0]);
         return $assets[$file] = $name;
     };
+    if (function_exists('website_avA_wrap_img')) { website_avA_ctx(['lang' => substr((string) ($site['settings']['lang'] ?? 'fr'), 0, 2), 'mode' => $mode]); $img = website_avA_wrap_img($img); } // ✨ quelle image vient de quel média (images légères, visionneuse)
     // les cartes figées (image envoyée par l'app) : réenregistrées, nom fabriqué
     $c = 0;
     $asset = static function (string $data, string $base) use (&$files, &$sum, &$c, $mode): string {
@@ -1473,7 +1581,10 @@ function website_build(PDO $pdo, array $site, string $mode = 'export'): array
     $extra = []; $imgs = [];
     foreach (is_array($site['files'] ?? null) ? $site['files'] : [] as $f) {
         $c = (string) $f['content'];
-        if ($f['kind'] === 'image') { $imgs[$f['path']] = $c; $extra[$f['path']] = $c; continue; } // ni texte ni noms : l'image telle quelle
+        if ($f['kind'] === 'image') { // ni texte ni noms : l'image, sans ses infos cachées (lieu GPS, appareil, date)
+            $at = (int) strpos($c, ',') + 1; $c = substr($c, 0, $at) . base64_encode(image_strip_metadata((string) base64_decode(substr($c, $at), true)));
+            $imgs[$f['path']] = $c; $extra[$f['path']] = $c; continue;
+        }
         if ($f['kind'] === 'html' || $f['kind'] === 'php') { [$c, $n4] = website_html_body($pdo, $site, $c, '', $img, $mode, $asset); $sum['names'] += $n4; } // inclus depuis une page : adresses depuis la racine
         else {
             if ($f['kind'] === 'css') { $c = website_css_with_media($pdo, $c, $img, $refusedCss, str_repeat('../', substr_count($f['path'], '/'))); }
@@ -1491,6 +1602,7 @@ function website_build(PDO $pdo, array $site, string $mode = 'export'): array
         foreach ($pages as $i => $body) { $pages[$i] = website_add_tracks($body, $vtt); }
         foreach ($extra as $p => $c) { if (!isset($imgs[$p]) && preg_match('/\.(html?|php)$/i', (string) $p)) { $extra[$p] = website_add_tracks($c, $vtt); } }
     }
+    if (function_exists('website_avA_pages')) { website_avA_pages($pdo, $site, $pages, $files, $sum, $mode); } // ✨ images légères, légendes, pages verrouillées, plan du site
     foreach ($pages as $i => $body) {
         $slug = $site['pages'][$i]['slug'];
         $x = ['slider' => website_has_slider($body)];
@@ -1503,6 +1615,7 @@ function website_build(PDO $pdo, array $site, string $mode = 'export'): array
     foreach ($site['pages'] as $p) { if (preg_match_all('#\shref\s*=\s*["\']([a-z0-9\-]+\.(?:html|php))(?:[?\#][^"\']*)?["\']#i', website_page_links($site, (string) $p['html']), $mm)) { foreach ($mm[1] as $f) { if (!isset($files[strtolower($f)]) && !isset($extra[strtolower($f)])) { $sum['broken']++; } } } }
     if ($livePages && $mode !== 'inline') { $files['js/carte-lcnda.js'] = website_live_map_js(); }
     if ($mode !== 'inline' && array_filter($pages, 'website_has_slider')) { $files['js/diaporama-lcnda.js'] = website_slider_js(); } // 🎞️ le diaporama : ses boutons ‹ › // la carte interactive : notre petit script, pas de bibliothèque
+    if ($mode !== 'inline' && array_filter($pages, 'website_has_course')) { $files['js/course-lcnda.js'] = website_course_js(); } // 🎢 lecture, curseur, chiffres au survol
     $sum['av_note'] = website_av_note($sum);
     if ($mode !== 'inline') {
         $files['css/style.css'] = $cssRed;
@@ -1513,8 +1626,10 @@ function website_build(PDO $pdo, array $site, string $mode = 'export'): array
         $files['LISEZ-MOI.html'] = $htm;
     }
     if (function_exists('website_v5a_extend') && website_v5a_state()) { website_v5a_extend($pdo, $site, $files, $sum, $img, $mode); } // 🌳 v5a : le site familial complet (lib/website_v5a.php)
+    if (function_exists('website_avb_extend')) { website_avb_extend($pdo, $site, $files, $sum, $img, $mode); } // 🌐 version avancée 14-26 : après le v5a, sur toutes les pages (lib/website_avance_b.php)
+    if (function_exists('website_avA_final')) { website_avA_final($files); } // 🔒 ce qui est parti dans une page chiffrée ne reste pas en clair
     $sum['av_note'] = website_av_note($sum); // (les pages de personnes du v5a peuvent avoir ajouté des vidéos ou des sons)
-    return ['files' => $files, 'summary' => $sum, 'extra' => $extra];
+    return ['files' => $files, 'summary' => $sum, 'extra' => $extra, 'site' => $site]; // site : celui qui part (noms cachés retirés)
 }
 
 /** src="img/a.png", url(../img/a.png)… → l'image en « data: » (aperçu dans un seul fichier) */
@@ -1578,7 +1693,7 @@ function website_render(PDO $pdo, array $q): array
         $a = array_map(static fn($v) => is_scalar($v) ? mb_substr((string) $v, 0, 200) : '', $a);
         $out[] = website_block_html($pdo, $a, $img, $ctx);
     }
-    return ['html' => $out, 'css' => website_blocks_css(), 'live' => SITE_MAP_LIVE]; // les fonds des cartes interactives : [modèle de tuile, mention, zoom maxi]
+    return ['html' => $out, 'css' => website_blocks_css(), 'live' => SITE_MAP_LIVE] + (function_exists('website_avA_render_info') ? ['avA' => website_avA_render_info()] : []); // les fonds des cartes interactives : [modèle de tuile, mention, zoom maxi]
 }
 
 /** GET website_preview / website_export / website_export_check */
@@ -1626,7 +1741,7 @@ function website_dispatch(PDO $pdo, string $action, array $q): never
                 exit;
             }
             header('Content-Type: text/html; charset=utf-8');
-            header('Content-Disposition: attachment; filename="' . website_slug($row['name']) . '-' . $site['pages'][$idx]['slug'] . '.html"');
+            header('Content-Disposition: attachment; filename="' . website_slug(website_redact($pdo, (string) $row['name'])[0]) . '-' . website_slug(website_redact($pdo, str_replace('-', ' ', $site['pages'][$idx]['slug']))[0]) . '.html"');
             website_av_headers($r['summary'] ?? []);
             header('X-Content-Type-Options: nosniff');
             header('Cache-Control: no-store, private');
@@ -1641,7 +1756,7 @@ function website_dispatch(PDO $pdo, string $action, array $q): never
         if ($zip->open($tmp, ZipArchive::OVERWRITE) !== true) { throw new RuntimeException('Impossible de préparer le fichier.'); }
         foreach ($b['files'] as $path => $bytes) { $zip->addFromString($path, $bytes); }
         $zip->close();
-        $name = website_slug($row['name']) . '-' . date('Y-m-d') . '.zip'; // nom-du-site-AAAA-MM-JJ.zip
+        $name = website_slug(website_redact($pdo, (string) $row['name'])[0]) . '-' . date('Y-m-d') . '.zip'; // nom-du-site-AAAA-MM-JJ.zip
         header('Content-Type: application/zip');
         header('Content-Disposition: attachment; filename="' . $name . '"');
         header('Content-Length: ' . filesize($tmp));

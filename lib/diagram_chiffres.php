@@ -83,6 +83,20 @@ function dchf_marriages(PDO $pdo): array
     return array_values($out);
 }
 
+/** 📅 l'année qui fait bouger un diagramme (heritage-diagram-anime-temps.js) : vide pour un vivant ou une fiche confidentielle, donc jamais compté dans
+ *  l'animation ; $births : vide aussi pour les naissances de moins de cent ans (sans les vivants, il ne resterait que ceux qui sont morts jeunes) */
+function dchf_anim_year(PDO $pdo, bool $births): callable
+{
+    require_once __DIR__ . '/dates_feter.php'; if (!function_exists('gedcom_share_hidden')) { require_once __DIR__ . '/gedcom.php'; }
+    $hidden = df_hidden_people($pdo);
+    if ($pdo->query("SELECT 1 FROM pragma_table_info('events') WHERE name='is_private'")->fetchColumn()) { // l'âge vient d'un acte confidentiel : pas compté non plus
+        foreach ($pdo->query("SELECT e.person_id AS a, f.partner1_id AS b, f.partner2_id AS c FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN families f ON f.id=e.family_id
+            WHERE COALESCE(e.is_private,0)=1 AND t.gedcom_tag IN ('BIRT','CHR','BAPM','DEAT','BURI'" . ($births ? '' : ",'MARR','MRCI','MRRE','MARB','MARC'") . ')')->fetchAll(PDO::FETCH_NUM) as $r) { foreach ($r as $id) { if ($id) { $hidden[(int) $id] = true; } } }
+    }
+    $max = $births ? (int) date('Y') - 100 : PHP_INT_MAX;
+    return static fn(int $id, int $y): string => isset($hidden[$id]) || $y > $max ? '' : (string) $y;
+}
+
 function dchf_first_given(string $first): string
 {
     $t = trim(preg_split('/[\s,]+/u', trim($first))[0] ?? '');
@@ -96,23 +110,25 @@ function diagram_numbers(PDO $pdo, array $q): array
     $what = (string) ($q['what'] ?? '');
     if (!in_array($what, DIAGRAM_NUMBERS_WHAT, true)) { throw new LcndaBadInput('Donnée inconnue.'); }
     require_once __DIR__ . '/diagram_options.php'; dgo_request($q); // groupe de personnes et période (onglet « Depuis l'app »)
+    dgn_privacy_query(array_map(static fn($v) => is_scalar($v) ? (string) $v : '', $q)); // 🔒 ?vivants=1 : écouté pour le propriétaire seulement
+    $nm = static fn(array $p): string => dgn_shown_name($pdo, (int) $p['id'], (string) $p['name']); // 🔒 « Personne vivante », « Fiche confidentielle »
     $gender = in_array($q['gender'] ?? '', ['male', 'female'], true) ? (string) $q['gender'] : '';
     $limit = 6000; // assez pour l'essaim et l'histogramme, sans tout figer
     $gLabel = static fn(string $g) => $g === 'male' ? 'Hommes' : ($g === 'female' ? 'Femmes' : 'Inconnu');
 
     if ($what === 'ages_death' || $what === 'birth_years') {
-        $items = [];
+        $items = []; $yearFor = $what === 'ages_death' ? dchf_anim_year($pdo, true) : null;
         foreach (dchf_people($pdo) as $p) {
             if ($gender && $p['gender'] !== $gender) { continue; }
-            if ($what === 'birth_years') { if (!$p['birth']) { continue; } $items[] = ['id' => $p['id'], 'name' => $p['name'], 'value' => $p['birth'][0], 'group' => $gLabel($p['gender']), 'century' => dchf_century($p['birth'][0])]; continue; }
+            if ($what === 'birth_years') { if (!$p['birth']) { continue; } $items[] = ['id' => $p['id'], 'name' => $nm($p), 'value' => $p['birth'][0], 'group' => $gLabel($p['gender']), 'century' => dchf_century($p['birth'][0])]; continue; }
             if (!$p['birth'] || !$p['death']) { continue; }
             $age = dchf_age($p['birth'], $p['death']); if ($age === null) { continue; }
-            $items[] = ['id' => $p['id'], 'name' => $p['name'], 'value' => $age, 'group' => $gLabel($p['gender']), 'century' => dchf_century($p['birth'][0])];
+            $items[] = ['id' => $p['id'], 'name' => $nm($p), 'value' => $age, 'group' => $gLabel($p['gender']), 'century' => dchf_century($p['birth'][0]), 'year' => $yearFor((int) $p['id'], $p['birth'][0])];
         }
         return ['items' => array_slice($items, 0, $limit), 'total' => count($items)];
     }
     if ($what === 'ages_marriage' || $what === 'couples') {
-        $people = dchf_people($pdo); $items = [];
+        $people = dchf_people($pdo); $items = []; $yearFor = $what === 'ages_marriage' ? dchf_anim_year($pdo, false) : null;
         foreach (dchf_marriages($pdo) as $m) {
             $a = $people[$m['p1']] ?? null; $b = $people[$m['p2']] ?? null;
             if ($a && $b && $a['gender'] === 'female' && $b['gender'] !== 'female') { [$a, $b] = [$b, $a]; }
@@ -120,13 +136,13 @@ function diagram_numbers(PDO $pdo, array $q): array
                 if (!$a || !$b || !$a['birth'] || !$b['birth']) { continue; }
                 $x = dchf_age($a['birth'], $m['date']); $y = dchf_age($b['birth'], $m['date']);
                 if ($x === null || $y === null || $x < 10 || $y < 10 || $x > 100 || $y > 100) { continue; }
-                $items[] = ['label' => $a['name'] . ' et ' . $b['name'], 'year' => $m['date'][0], 'a' => $x, 'b' => $y];
+                $items[] = ['label' => $nm($a) . ' et ' . $nm($b), 'year' => $m['date'][0], 'a' => $x, 'b' => $y];
                 continue;
             }
             foreach ([$a, $b] as $p) {
                 if (!$p || !$p['birth'] || ($gender && $p['gender'] !== $gender)) { continue; }
                 $age = dchf_age($p['birth'], $m['date']); if ($age === null || $age < 10 || $age > 100) { continue; }
-                $items[] = ['id' => $p['id'], 'name' => $p['name'], 'value' => $age, 'group' => $gLabel($p['gender']), 'century' => dchf_century($m['date'][0])];
+                $items[] = ['id' => $p['id'], 'name' => $nm($p), 'value' => $age, 'group' => $gLabel($p['gender']), 'century' => dchf_century($m['date'][0]), 'year' => $yearFor((int) $p['id'], $m['date'][0])];
             }
         }
         if ($what === 'couples') { usort($items, static fn($x, $y) => $y['year'] <=> $x['year']); }
@@ -234,7 +250,7 @@ function diagram_numbers(PDO $pdo, array $q): array
         foreach (($data['positions'] ?? []) as $s => $pid) { if ($grp !== null && !isset($grp[(int) (is_array($pid) ? ($pid['id'] ?? 0) : $pid)])) { continue; } $g = (int) floor(log((float) $s, 2)) + 1; $per[$g] = ($per[$g] ?? 0) + 1; }
         $rows = [];
         for ($g = 2; $g <= 12; $g++) { $exp = 2 ** ($g - 1); $n = $per[$g] ?? 0; if (!$n && $g > 4) { break; } $rows[] = ['label' => "Génération $g", 'found' => $n, 'expected' => $exp, 'value' => round($n * 100 / $exp, 1)]; }
-        return ['rows' => $rows, 'root' => trim($root['first_name'] . ' ' . $root['last_name'])];
+        return ['rows' => $rows, 'root' => dgn_shown_name($pdo, (int) $root['id'], trim($root['first_name'] . ' ' . $root['last_name']))];
     }
     return [];
 }

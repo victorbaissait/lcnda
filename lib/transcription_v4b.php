@@ -309,7 +309,8 @@ function tx4b_register(PDO $pdo, int $actId, int $mediaId): array
 function transcription_v4b_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): never
 {
     try {
-        transcription_v4b_ensure($pdo);
+        if ($isWrite || db_tables_exist($pdo, ['act_transcriptions', 'act_transcription_versions', 'act_transcription_deleted', 'act_tx_comments', 'act_tx_reviews', 'atelier_fts', 'atelier_fts_state', 'atelier_iiif_views', 'atelier_reg_models'])) { transcription_v4b_ensure($pdo); }
+        else { db_read_shadow($pdo, 'transcription_v4b_ensure'); } // 🔒 une lecture ne crée rien : sans ses tables, des tables temporaires vides (db_read_shadow), la base n’est pas touchée
         if (!$isWrite && $action === 'tx_v4b') {
             $op = (string) ($_GET['op'] ?? '');
             json_response(match ($op) {

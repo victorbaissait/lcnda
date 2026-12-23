@@ -932,9 +932,11 @@ function ep_delete(PDO $pdo, array $d): array
 {
     $id = safe_int($d['id'] ?? 0); $q = ep_inquiry_row($pdo, $id);
     $parts = [['photo_inquiries', 'id=?', [$id]]];
-    foreach (['photo_inquiry_images', 'photo_inquiry_clues', 'photo_inquiry_hypotheses', 'photo_inquiry_links', 'photo_inquiry_journal'] as $t) { $parts[] = [$t, 'inquiry_id=?', [$id]]; }
+    // … avec ses loupes et ses fragments (lib/enquete_photo_video.php), dont les tables ne naissent qu'au premier
+    $tables = array_values(array_filter(['photo_inquiry_images', 'photo_inquiry_clues', 'photo_inquiry_hypotheses', 'photo_inquiry_links', 'photo_inquiry_journal', 'photo_inquiry_zooms', 'photo_inquiry_fragments'], static fn($t) => db_table_exists($pdo, $t)));
+    foreach ($tables as $t) { $parts[] = [$t, 'inquiry_id=?', [$id]]; }
     undo_keep($pdo, 'photo_inquiry', $id, 'Enquête photo supprimée : ' . $q['title'], $parts);
-    foreach (['photo_inquiry_images', 'photo_inquiry_clues', 'photo_inquiry_hypotheses', 'photo_inquiry_links', 'photo_inquiry_journal'] as $t) { $pdo->prepare("DELETE FROM {$t} WHERE inquiry_id=?")->execute([$id]); }
+    foreach ($tables as $t) { $pdo->prepare("DELETE FROM {$t} WHERE inquiry_id=?")->execute([$id]); }
     $pdo->prepare('DELETE FROM photo_inquiries WHERE id=?')->execute([$id]);
     return ['ok' => true, 'id' => $id];
 }
@@ -1219,7 +1221,7 @@ function ep_journal_add(PDO $pdo, int $id, string $what, string $result = ''): v
 
 function ep_landmark_save(PDO $pdo, array $d): array
 {
-    $v = ['label' => ep_text($d['label'] ?? '', 160), 'kind' => in_array($d['kind'] ?? 'lieu', EP_KINDS, true) ? (string) $d['kind'] : 'lieu', 'place_id' => safe_int($d['place_id'] ?? 0) ?: null,
+    $v = ['label' => ep_text($d['label'] ?? '', 160), 'kind' => in_array($d['kind'] ?? null, EP_KINDS, true) ? (string) $d['kind'] : 'lieu', 'place_id' => safe_int($d['place_id'] ?? 0) ?: null,
         'media_id' => safe_int($d['media_id'] ?? 0) ?: null, 'inquiry_id' => safe_int($d['inquiry_id'] ?? 0) ?: null, 'note' => ep_text($d['note'] ?? '', 1000, true)];
     if ($v['label'] === '') { throw new LcndaBadInput(i18n_t('Donne un nom au repère.')); }
     $lid = safe_int($d['id'] ?? 0);
@@ -1266,14 +1268,14 @@ function ep_ai_ask(PDO $pdo, array $d): array
 {
     if (ep_kiosk()) { throw new LcndaBadInput(i18n_t('Mode consultation : rien ne peut être modifié.')); }
     $iid = safe_int($d['image_id'] ?? 0);
-    $s = $pdo->prepare('SELECT i.inquiry_id, m.filename, m.media_type FROM photo_inquiry_images i JOIN media m ON m.id=i.media_id WHERE i.id=?'); $s->execute([$iid]); $img = $s->fetch(PDO::FETCH_ASSOC);
+    $s = $pdo->prepare('SELECT i.inquiry_id, m.filename, m.media_type FROM photo_inquiry_images i JOIN media m ON m.id=i.media_id WHERE i.id=?'); $s->execute([$iid]); $img = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
     if (!$img || $img['media_type'] !== 'image' || !$img['filename']) { throw new RuntimeException(i18n_t('Image introuvable.')); }
     $path = MEDIA_DIR . '/' . basename((string) $img['filename']);
     if (!is_file($path)) { throw new RuntimeException(i18n_t('Le fichier de l’image est introuvable.')); }
     $question = ep_text($d['question'] ?? '', 300);
     if ($question === '') { throw new LcndaBadInput(i18n_t('Choisis une question.')); }
     require_once __DIR__ . '/transcription_actes.php';
-    $st = tx_deep_status();
+    $st = db_wait_unlocked($pdo, static fn() => tx_deep_status());
     if (!$st['running']) { throw new LcndaBadInput(i18n_t('L’IA de cet ordinateur (Ollama) n’est pas lancée : ouvre-la, puis réessaie.')); }
     $present = array_values(array_filter(array_merge($st['models'], $st['others'] ?? []), static fn($m) => !empty($m['present'])));
     $model = (string) (array_values(array_filter($present, static fn($m) => !empty($m['recommended'])))[0]['tag'] ?? $present[0]['tag'] ?? '');
@@ -1286,7 +1288,8 @@ function ep_ai_ask(PDO $pdo, array $d): array
         . "- Pour CHAQUE chose vue, donne son cadre sur l'image : box = [x, y, largeur, hauteur], de 0 à 1000 (0,0 = en haut à gauche). Sans cadre, ne la dis pas.\n"
         . "- Si tu ne sais pas, ou si rien n'est sûr, réponds « je ne sais pas » : c'est la réponse attendue.\n"
         . "Réponds en JSON seulement : {\"observations\": [{\"text\": \"…\", \"box\": [x, y, w, h], \"clarity\": \"nette\" ou \"floue\"}], \"unknown\": \"…ce que tu ne peux pas dire…\"}";
-    $r = tx_deep_http('POST', '/api/chat', ['model' => $model, 'stream' => false, 'format' => 'json', 'messages' => [['role' => 'user', 'content' => $prompt, 'images' => [$b64]]], 'options' => ['temperature' => 0]], 240);
+    // jusqu'à 4 minutes de réponse : sans tenir la base (les autres enregistrements passent)
+    $r = db_wait_unlocked($pdo, static fn() => tx_deep_http('POST', '/api/chat', ['model' => $model, 'stream' => false, 'format' => 'json', 'messages' => [['role' => 'user', 'content' => $prompt, 'images' => [$b64]]], 'options' => ['temperature' => 0]], 240));
     $txt = (string) ($r['json']['message']['content'] ?? '');
     if (!$r['ok'] && $txt === '') { throw new RuntimeException(i18n_t('L’IA n’a pas répondu.')); }
     return ep_ai_filter($txt) + ['model' => $model];
@@ -1294,6 +1297,7 @@ function ep_ai_ask(PDO $pdo, array $d): array
 /** l'image envoyée à Ollama (sur cet ordinateur) : réduite à 1600 px au plus */
 function ep_ai_image(string $path): string
 {
+    media_image_guard($path); // 📎 une image immense n'est pas décodée (lib/media_limits.php)
     $raw = (string) file_get_contents($path);
     if (function_exists('imagecreatefromstring') && ($im = @imagecreatefromstring($raw))) {
         $w = imagesx($im); $h = imagesy($im); $k = min(1.0, 1600 / max($w, $h));
@@ -1327,7 +1331,8 @@ function ep_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): n
     try {
         // 🔢 lu à chaque ouverture (les pastilles des images) : seulement une lecture, sans les mises à jour de structure de ep_ready
         if (!$isWrite && $action === 'ep' && ($_GET['op'] ?? '') === 'counts') { json_response(db_table_exists($pdo, 'photo_inquiry_images') ? ep_counts($pdo) : ['counts' => [], 'files' => []]); }
-        ep_ready($pdo);
+        if ($isWrite || db_tables_exist($pdo, ['media_same_links', 'photo_inquiries', 'photo_inquiry_clues', 'photo_inquiry_fragments', 'photo_inquiry_hypotheses', 'photo_inquiry_images', 'photo_inquiry_journal', 'photo_inquiry_links', 'photo_inquiry_zooms', 'photo_landmarks', 'photo_photographers'])) { ep_ready($pdo); }
+        else { db_read_shadow($pdo, 'ep_ready'); } // 🔒 une lecture ne crée rien : sans ses tables, des tables temporaires vides (db_read_shadow), la base n’est pas touchée
         if (!$isWrite && $action === 'ep') {
             $op = (string) ($_GET['op'] ?? '');
             if (str_starts_with($op, 'zv_')) { json_response(epv_dispatch_get($pdo, $op)); } // lib/enquete_photo_video.php

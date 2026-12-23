@@ -296,8 +296,8 @@
             if (b.matches('[data-vc-close]')) return close();
             if (b.matches('[data-vc-go]')) return doSearch();
             if (b.matches('[data-vc-add]')) { const p = found[Number(b.dataset.vcAdd)]; if (p && addCity(p)) { paint(); msg(i18n('{v} ajoutée', {v: p.n})); } return; }
-            if (b.matches('[data-vc-del]')) { const i = Number(b.dataset.vcDel), gone = cfg.list[i]; if (!gone) return; const before = JSON.stringify(cfg.list); push(); cfg.list.splice(i, 1); paint();
-                A()?.undoToast?.(i18n('{v} retirée', {v: gone.n}), {undo: () => { cfg.list = JSON.parse(before); if (dlg.isConnected) paint(); }}); return; }
+            if (b.matches('[data-vc-del]')) { const i = Number(b.dataset.vcDel), gone = cfg.list[i]; if (!gone) return; const before = JSON.parse(JSON.stringify(cfg.list)); push(); cfg.list.splice(i, 1); const after = JSON.parse(JSON.stringify(cfg.list)); paint();
+                A()?.undoToast?.(i18n('{v} retirée', {v: gone.n}), {undo: () => { cfg.list = window.LCNDA_UI.undoOnly(cfg.list, after, before); if (dlg.isConnected) paint(); }}); return; }
             if (b.matches('[data-vc-paste]')) { const box = $('[data-vc-pastebox]'); box.hidden = !box.hidden; b.setAttribute('aria-expanded', String(!box.hidden)); if (!box.hidden) $('[data-vc-text]').focus(); return; }
             if (b.matches('[data-vc-pasteok]')) {
                 const txt = $('[data-vc-text]').value; let fam = null; try { fam = {pl: (await loadFamily()).map(p => [p.lat, p.lon, p.n])}; } catch (_) {}
@@ -320,11 +320,11 @@
                 const name = String($('[data-vc-lname]').value || '').trim().slice(0, 80); if (!name) { $('[data-vc-lname]').focus(); msg(i18n('Donne un nom à cette liste.')); return; }
                 if (!cfg.list.length) { msg(i18n('Aucune ville choisie pour l’instant.')); return; }
                 const L = savedLists(), before = JSON.stringify(L), i = L.findIndex(x => x.name === name); if (i >= 0) L[i] = {name, list: cfg.list}; else L.push({name, list: cfg.list});
-                writeJ(LISTS_KEY, L.slice(-60)); paint(); A()?.undoToast?.(i18n('Liste « {n} » enregistrée', {n: name}), {undo: () => { writeJ(LISTS_KEY, JSON.parse(before)); if (dlg.isConnected) paint(); }}); return;
+                writeJ(LISTS_KEY, L.slice(-60)); const after = JSON.stringify(savedLists()); paint(); A()?.undoToast?.(i18n('Liste « {n} » enregistrée', {n: name}), {undo: () => { writeJ(LISTS_KEY, window.LCNDA_UI.undoOnly(savedLists(), JSON.parse(after), JSON.parse(before))); if (dlg.isConnected) paint(); }}); return;
             }
             if (b.matches('[data-vc-load]')) { const x = savedLists()[Number($('[data-vc-saved]').value)]; if (!x) return; push(); cfg.list = x.list.slice(); cfg.mode = 'chosen'; dlg.querySelector('[name="vc-mode"][value="chosen"]').checked = true; $('[data-vc-lname]').value = x.name; paint(); msg(i18n('Liste « {n} » reprise', {n: x.name})); return; }
-            if (b.matches('[data-vc-dropl]')) { const L = savedLists(), i = Number($('[data-vc-saved]').value), x = L[i]; if (!x) return; const before = JSON.stringify(L); L.splice(i, 1); writeJ(LISTS_KEY, L); paint();
-                A()?.undoToast?.(i18n('Liste « {n} » supprimée', {n: x.name}), {undo: () => { writeJ(LISTS_KEY, JSON.parse(before)); if (dlg.isConnected) paint(); }}); return; }
+            if (b.matches('[data-vc-dropl]')) { const L = savedLists(), i = Number($('[data-vc-saved]').value), x = L[i]; if (!x) return; const before = JSON.stringify(L); L.splice(i, 1); writeJ(LISTS_KEY, L); const after = JSON.stringify(savedLists()); paint();
+                A()?.undoToast?.(i18n('Liste « {n} » supprimée', {n: x.name}), {undo: () => { writeJ(LISTS_KEY, window.LCNDA_UI.undoOnly(savedLists(), JSON.parse(after), JSON.parse(before))); if (dlg.isConnected) paint(); }}); return; }
             if (b.matches('[data-vc-layout]')) { const svg = $('[data-vc-prev] svg'); if (!svg) return; const s = new XMLSerializer().serializeToString(svg); const K = ext.carres?.toLayout; if (K) K(i18n('Villes affichées'), s.includes('xmlns=') ? s : s.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'), cfg.mode === 'chosen' ? [cfg.list.map(c => c.n).join(', ')] : []); else A()?.toast?.(i18n('L’atelier de mise en page n’est pas disponible ici.'), 'error'); return; }
         });
         dlg.querySelector('form').addEventListener('submit', e => {

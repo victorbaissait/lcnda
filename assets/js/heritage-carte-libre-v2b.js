@@ -240,12 +240,13 @@
                 f.file.addEventListener('change', async () => { const file = f.file.files?.[0]; if (!file || !CO?.readFile) return; if (file.size > 20 * 1048576) { toast(T('Fichier trop gros ({n} Mo au plus).', {n: 20}), 'error'); return; }
                     try { const sets = await CO.readFile(file.name, new Uint8Array(await file.arrayBuffer())); const t = sets?.find(x => x.table)?.table; if (!t) throw new Error(T('Ce fichier n’est pas un tableau.')); table = {...t, name: file.name}; fillT(); } catch (e) { toast(e.message || String(e), 'error'); } });
                 f.wb.addEventListener('change', async () => { if (!f.wb.value) return; try { const r = await A().api('workbook', {id: Number(f.wb.value)}); const rows = wbRows(r.data); if (rows.length < 2) throw new Error(T('Le tableau est vide (il faut une ligne de titres et au moins une ligne).'));
-                    const head = rows[0].map((c, i) => String(c || '').trim().slice(0, 60) || T('Colonne {n}', {n: i + 1})); table = {head, rows: rows.slice(1, 5001).map(r2 => head.map((_, i) => String(r2[i] ?? '').trim().slice(0, 200))), name: r.name}; fillT(); } catch (e) { toast(e.message || String(e), 'error'); } }); },
+                    const head = rows[0].map((c, i) => String(c || '').trim().slice(0, 60) || T('Colonne {n}', {n: i + 1})); table = {head, rows: rows.slice(1).map(r2 => head.map((_, i) => String(r2[i] ?? '').trim().slice(0, 200))), name: r.name}; fillT(); } catch (e) { toast(e.message || String(e), 'error'); } }); },
             onSubmit: f => {
                 if (!table) { UI()?.fail?.(f.file, T('Choisis un tableau.')); return false; }
-                const ti = Number(f.tkey.value) || 0, cols = [...f.querySelectorAll('[name=col]:checked')].map(x => Number(x.value)).filter(i => i !== ti).slice(0, 12);
+                const ti = Number(f.tkey.value) || 0, cols = [...f.querySelectorAll('[name=col]:checked')].map(x => Number(x.value)).filter(i => i !== ti); if (cols.length > 12) { toast(T('Douze colonnes au plus : décoche-en {n}.', {n: cols.length - 12}), 'error'); return false; }
                 if (!cols.length) { toast(T('Coche au moins une colonne à joindre.'), 'error'); return false; }
-                const rows = {}; table.rows.slice(0, 5000).forEach(r => { const k = keyOf(r[ti]); if (k && k !== '__proto__' && !Object.hasOwn(rows, k)) rows[k] = cols.map(i => r[i] ?? ''); });
+                const seen = table.rows.length > 5000 ? new Set((tool.dataOf(f.zone.value)?.features || []).filter(isPoly).map(z => keyOf(z.properties?.[f.zkey.value]))) : null; // un très grand tableau : seulement les lignes des zones de la carte, mais toutes
+                const rows = {}; table.rows.forEach(r => { const k = keyOf(r[ti]); if (seen && !seen.has(k)) return; if (k && k !== '__proto__' && !Object.hasOwn(rows, k)) rows[k] = cols.map(i => r[i] ?? ''); });
                 const zid = f.zone.value, zkey = f.zkey.value, names = cols.map(i => table.head[i]);
                 const feats = (tool.dataOf(zid)?.features || []).filter(isPoly), hit = feats.filter(z => Object.hasOwn(rows, keyOf(z.properties?.[zkey]))).length;
                 const s = tool.spec(), L = s.layers.find(x => x.id === zid); if (!L) return false; const before = JSON.parse(JSON.stringify(L.style || {}));

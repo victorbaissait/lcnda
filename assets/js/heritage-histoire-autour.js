@@ -373,9 +373,9 @@
         const VERB = {birth: P?.gender === 'female' ? 'Née' : 'Né', death: P?.gender === 'female' ? 'Morte' : 'Mort'};
         for (const a of r.acts) {
             const d = instDates(a.i), y = num(a.event.year);
-            const verb = VERB[a.what] || (a.event.type ? cap(a.event.type) : T('Événement'));
-            const lead = a.named ? T('{v} {y} à {i}{d}.', {v: T(verb), y: y !== null ? T('en {y}', {y: String(y)}) : '', i: `<b>${esc(a.i.n)}</b>`, d: d ? ` (${esc(d)})` : ''})
-                : T('{v} {y} « {addr} » : c’était peut-être {i}{d}, à {k}.', {v: T(verb), y: y !== null ? T('en {y}', {y: String(y)}) : '', addr: esc(a.event.address || a.event.description || a.event.place || ''), i: `<b>${esc(a.i.n)}</b>`, d: d ? ` (${esc(d)})` : '', k: kmTxt(a.km)});
+            const verb = esc(T(VERB[a.what] || (a.event.type ? cap(a.event.type) : 'Événement')));
+            const lead = a.named ? T('{v} {y} à {i}{d}.', {v: verb, y: y !== null ? T('en {y}', {y: String(y)}) : '', i: `<b>${esc(a.i.n)}</b>`, d: d ? ` (${esc(d)})` : ''})
+                : T('{v} {y} « {addr} » : c’était peut-être {i}{d}, à {k}.', {v: verb, y: y !== null ? T('en {y}', {y: String(y)}) : '', addr: esc(a.event.address || a.event.description || a.event.place || ''), i: `<b>${esc(a.i.n)}</b>`, d: d ? ` (${esc(d)})` : '', k: kmTxt(a.km)});
             const oth = a.others.length ? `<ul class="hist-ul">${a.others.map(o => `<li>${esc(o.i.n)} <small class="muted">${esc([o.i.kinds.map(k => T(KIND_WORD[k])).join(', '), instDates(o.i), kmTxt(o.km)].filter(Boolean).join(' · '))}</small> ${refLinks(o.i)}</li>`).join('')}</ul>` : '';
             out.push(row('🏥', `${lead.replace(/ {2,}/g, ' ')} ${refLinks(a.i)}`, SRC.institutions(), more(oth ? `<p class="muted">${esc(T('Aussi tout près :'))}</p>${oth}` : '', a.others.length)));
         }
@@ -622,7 +622,7 @@
     (ext.dataLists = ext.dataLists || []).push(
         {id: 'ha_batailles', icon: '⚔️', label: T('Batailles et sièges'), group: 'Le monde', source: SRC_TXT.batailles, sourceUrl: SRC_URL.batailles,
             load: async () => (await rowsOf('batailles')).map(b => ({...b, name: b.n, year: b.y, date: b.d || '', end: b.y2, belligerents: b.bel.join(' / '), place: b.loc, placed: T(b.approx ? 'par son lieu' : 'par ses coordonnées'), url: b.frwiki ? wpUrl(b.frwiki) : wdUrl(b.q)})),
-            fields: [{key: 'name', label: T('Bataille'), type: 'text'}, {key: 'date', label: T('Date'), type: 'date'}, {key: 'year', label: T('Année'), type: 'year'}, {key: 'war', label: T('Guerre'), type: 'enum'},
+            fields: [{key: 'name', label: T('Bataille', {ctx: 'histoire'}), type: 'text'}, {key: 'date', label: T('Date'), type: 'date'}, {key: 'year', label: T('Année'), type: 'year'}, {key: 'war', label: T('Guerre'), type: 'enum'},
                 {key: 'belligerents', label: T('Camps'), type: 'text'}, {key: 'place', label: T('Lieu'), type: 'text'}, {key: 'country', label: T('Pays'), type: 'enum'}, {key: 'placed', label: T('Placée'), type: 'enum', values: [T('par ses coordonnées'), T('par son lieu')]}, {key: 'url', label: T('Article'), type: 'url'}],
             period: r => [r.y, r.y2 ?? r.y], geo: r => [r.lat, r.lon], open: r => openCard('batailles', r), timeMap: true}, // ▶ Dans le temps (heritage-guerres-temps.js)
         {id: 'ha_guerres', icon: '🎖', label: T('Guerres'), group: 'Le monde', source: SRC_TXT.guerres, sourceUrl: SRC_URL.guerres,
@@ -641,7 +641,7 @@
             geo: r => r.lines[0][0], geoLine: r => r.lines[0], geoLines: r => r.lines, open: r => openCard('compostelle', r)},
         {id: 'ha_institutions', icon: '🏥', label: T('Hôpitaux, hospices, enfants trouvés, prisons, couvents'), group: 'Le lieu', source: SRC_TXT.institutions, sourceUrl: SRC_URL.institutions,
             load: async () => (await rowsOf('institutions')).map(r => ({...r, name: r.n, kind: r.kinds.map(k => T(KIND_WORD[k])).join(', '), founded: r.from, closed: r.to, url: r.frwiki ? wpUrl(r.frwiki) : wdUrl(r.q)})),
-            fields: [{key: 'name', label: T('Nom'), type: 'text'}, {key: 'kind', label: T('Genre'), type: 'enum', values: Object.values(KIND_WORD).map(x => T(x))}, {key: 'founded', label: T('Fondé'), type: 'year'}, {key: 'closed', label: T('Fermé'), type: 'year'},
+            fields: [{key: 'name', label: T('Nom'), type: 'text'}, {key: 'kind', label: T('Genre', {ctx: 'sorte'}), type: 'enum', values: Object.values(KIND_WORD).map(x => T(x))}, {key: 'founded', label: T('Fondé'), type: 'year'}, {key: 'closed', label: T('Fermé'), type: 'year'},
                 {key: 'commune', label: T('Commune'), type: 'place'}, {key: 'country', label: T('Pays'), type: 'enum'}, {key: 'url', label: T('Article'), type: 'url'}],
             period: r => [yr(r.from), yr(r.to)], geo: r => [r.lat, r.lon], open: r => openCard('institutions', r)},
         {id: 'ha_catastrophes', icon: '🌋', label: T('Séismes, éruptions et tsunamis du monde'), group: 'Le monde', source: SRC_TXT.catastrophes, sourceUrl: SRC_URL.catastrophes,
@@ -651,7 +651,7 @@
             period: r => [r.y, r.y], geo: r => [r.lat, r.lon], geoCircle: r => ({lat: r.lat, lon: r.lon, km: reachKm(r)}), open: r => openCard('catastrophes', r)},
         {id: 'ha_navires', icon: '⚓', label: T('Navires'), group: 'Chercher', source: SRC_TXT.navires, sourceUrl: SRC_URL.navires,
             load: async () => (await rowsOf('navires')).map(r => ({...r, name: r.n, launched: r.from, end: r.to, url: r.frwiki ? wpUrl(r.frwiki) : wdUrl(r.q)})),
-            fields: [{key: 'name', label: T('Navire'), type: 'text'}, {key: 'type', label: T('Genre'), type: 'enum'}, {key: 'launched', label: T('Mis à l’eau ou en service'), type: 'year'}, {key: 'end', label: T('Fin de service'), type: 'year'},
+            fields: [{key: 'name', label: T('Navire'), type: 'text'}, {key: 'type', label: T('Genre', {ctx: 'sorte'}), type: 'enum'}, {key: 'launched', label: T('Mis à l’eau ou en service'), type: 'year'}, {key: 'end', label: T('Fin de service'), type: 'year'},
                 {key: 'wreck', label: T('Naufrage'), type: 'year'}, {key: 'port', label: T('Port d’attache'), type: 'text'}, {key: 'flag', label: T('Pavillon'), type: 'enum'}, {key: 'operator', label: T('Armateur'), type: 'text'}, {key: 'url', label: T('Article'), type: 'url'}],
             period: r => [yr(r.from), yr(r.to)], open: r => openCard('navires', r)},
         {id: 'ha_phares', icon: '🗼', label: T('Phares et leur portée'), group: 'Le lieu', source: SRC_TXT.phares, sourceUrl: SRC_URL.phares,

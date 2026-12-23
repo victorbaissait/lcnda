@@ -26,6 +26,8 @@ declare(strict_types=1);
  * Essais : GENEALOGY_TEST=1 + LCNDA_TEST_CPLUS_DIR (un fichier <étape>.json par appel, image.jpg) à la place du réseau ; fichier absent = hors ligne.
  */
 
+require_once __DIR__ . '/envoi_prive.php'; // envoi_fiche : une fiche vivante, peut-être vivante ou confidentielle ne part jamais
+
 const CPLUS_UA = 'LCNDA-genealogie/1.0 (application de bureau ; recherche a la demande ; https://github.com/victorbaissait/lcnda)';
 const CPLUS_TTL = ['cemeteries' => 90 * 86400, 'images' => 30 * 86400, 'church' => 90 * 86400, 'newspapers' => 30 * 86400, 'commune' => 180 * 86400];
 const CPLUS_OSM = ['label' => '© OpenStreetMap contributors', 'licence' => 'ODbL 1.0', 'url' => 'https://www.openstreetmap.org/copyright'];
@@ -107,6 +109,7 @@ function cplus_http(string $step, string $url, ?array $post = null, int $max = 6
     if ($code === 0) { throw new RuntimeException(i18n_t('Pas de connexion à Internet : réessaie quand tu seras connecté.') . ($err !== '' ? " ({$err})" : '')); }
     if ($code === 429 || $code === 503 || $code === 504) { throw new RuntimeException(i18n_t('Le site est très demandé en ce moment : réessaie dans une minute.')); }
     if ($code < 200 || $code >= 300) { throw new RuntimeException(i18n_t('Le site répond {code}.', ['code' => (string) $code])); }
+    if ($err !== '') { throw new RuntimeException(i18n_t('Téléchargement interrompu : réessaie.')); } // « 200 », puis la connexion est tombée : ce n'est pas le fichier entier
     if ($rec !== '') { @file_put_contents($rec . '/' . preg_replace('/[^A-Za-z0-9_.-]/', '', $step), $body); }
     return $body;
 }
@@ -115,6 +118,7 @@ function cplus_json(string $step, string $url, ?array $post = null): array
     $j = json_decode(cplus_http($step, $url, $post), true);
     if (!is_array($j)) { throw new RuntimeException(i18n_t('Réponse illisible du site.')); }
     if (isset($j['error']['info'])) { throw new RuntimeException(mb_substr((string) $j['error']['info'], 0, 200)); }
+    if (!empty($j['remark']) && empty($j['elements'])) { throw new RuntimeException(i18n_t('Le site est très demandé en ce moment : réessaie dans une minute.')); } // OpenStreetMap a abandonné la demande : ce n'est pas « rien ici »
     return $j;
 }
 function cplus_wd(string $step, array $q): array { return cplus_json($step, 'https://www.wikidata.org/w/api.php?' . http_build_query($q + ['format' => 'json', 'formatversion' => '2'])); }
@@ -308,7 +312,7 @@ function cplus_images(PDO $pdo, array $q): array
                 'iiextmetadatafilter' => 'DateTimeOriginal|DateTime|Artist|Credit|LicenseShortName|LicenseUrl|UsageTerms|ImageDescription|ObjectName|Categories']);
             foreach ($jj['query']['pages'] ?? [] as $pg) { $pages[(string) ($pg['title'] ?? '')] = $pg; }
         }
-        $j = ['query' => ['pages' => array_values($pages)]];
+        $j = ['query' => ['pages' => array_values($pages)]]; $items = [];
         foreach ($j['query']['pages'] ?? [] as $pg) {
             $ii = $pg['imageinfo'][0] ?? null; if (!$ii || !preg_match('#^image/(jpeg|png|webp|gif|tiff)$#', (string) ($ii['mime'] ?? 'image/jpeg'))) { continue; }
             $md = $ii['extmetadata'] ?? [];
@@ -421,7 +425,7 @@ function cplus_person(PDO $pdo, int $pid): array
     $s = $pdo->prepare('SELECT id, first_name, last_name, is_private FROM persons WHERE id=?'); $s->execute([$pid]);
     $p = $s->fetch(PDO::FETCH_ASSOC);
     if (!$p) { throw new LcndaBadInput('Fiche introuvable.'); }
-    if ((int) $p['is_private'] === 1) { throw new RuntimeException(i18n_t('Fiche confidentielle : son nom n’est pas envoyé sur Internet.')); }
+    if (($why = envoi_fiche($pdo, $pid)) !== '') { throw new RuntimeException($why === 'private' ? i18n_t('Fiche confidentielle : son nom n’est pas envoyé sur Internet.') : i18n_t('Personne vivante (ou peut-être vivante) : rien n’est envoyé à un site extérieur.')); }
     $ev = $pdo->prepare("SELECT e.year, COALESCE(t.gedcom_tag,'') AS tag, COALESCE(pl.name,'') AS place, COALESCE(pl.country,'') AS country FROM events e LEFT JOIN event_types t ON t.id=e.event_type_id LEFT JOIN places pl ON pl.id=e.place_id
         WHERE e.person_id=? ORDER BY COALESCE(e.year, 9999)");
     $ev->execute([$pid]);
@@ -527,6 +531,8 @@ function cplus_keep_undo(PDO $pdo, array $d): array
     if (!preg_match('/^cplus-[0-9a-f]{12}$/', $batch)) { throw new LcndaBadInput('Ajout inconnu.'); }
     $s = $pdo->prepare("SELECT * FROM cplus_keeps WHERE batch=? AND undone_at=''"); $s->execute([$batch]); $r = $s->fetch(PDO::FETCH_ASSOC);
     if (!$r) { throw new RuntimeException(i18n_t('Déjà annulé, ou introuvable.')); }
+    require_once __DIR__ . '/media_sert_ailleurs.php'; // servie ailleurs depuis (fiche, portrait, album…) : elle reste
+    if ((int) $pdo->query('SELECT COUNT(*) FROM media_links WHERE media_id=' . (int) $r['media_id'])->fetchColumn() > 1 || media_sert_ailleurs($pdo, [(int) $r['media_id']], ['media_links'])) { throw new LcndaBadInput(i18n_t('Cette image est déjà utilisée ailleurs : elle reste dans les Documents.')); }
     $pdo->beginTransaction();
     try {
         $pdo->prepare('DELETE FROM media_links WHERE media_id=?')->execute([(int) $r['media_id']]);

@@ -1,16 +1,18 @@
 #!/usr/bin/env node
-/* Choisit les 2 450 niveaux de la partie 3 parmi ce que gen3.js a trouvé (out/*.jsonl), vérifie tout, et écrit
+/* Choisit les niveaux de la partie 3 parmi ce que gen3.js et graft3.js ont trouvé (out/*.jsonl), vérifie tout, et écrit
  * assets/js/app-jeu-cartons3-niveaux.js (compact), plus report.json (le bilan par chapitre).
- *  - chapitres 1 à 8 : un mécanisme, 150 niveaux ; 9 à 14 : deux mécanismes, 150 niveaux ;
- *  - 15 « Grands mélanges I » : 150 niveaux de 2 mécanismes (paires hors chapitres 9 à 14) ; 16 « Grands mélanges II » : 150 niveaux
- *    de 3 mécanismes ; 17 « Le dernier inventaire » : les 50 plus durs des mélanges (2 ou 3 mécanismes) ;
- *  - les 1 780 niveaux de la première version (base-p3.json) sont gardés avec leur identifiant ; les neufs prennent les suivants ;
+ *  - chapitres 1 à 8 : un mécanisme ; 9 à 14 : deux mécanismes ; 15 « Grands mélanges I » : 2 mécanismes (paires hors chapitres
+ *    9 à 14) ; 16 « Grands mélanges II » : 3 mécanismes ; 18 « Grands mélanges III » et 19 « Grands mélanges IV » : 4 mécanismes
+ *    ou plus (III : les plus faciles, IV : les plus durs et tous ceux de 5 mécanismes) ; 17 « Le dernier inventaire » : les plus durs
+ *    des mélanges de 2 ou 3 mécanismes. À l'écran : 1 à 16, puis 18, 19, et 17 en dernier. 300 niveaux par chapitre (WANT) ;
+ *  - les 2 450 niveaux déjà publiés (base-p3-2450.json ; les 1 780 de la première version sont dans base-p3.json) sont gardés avec
+ *    leur identifiant ; les neufs prennent les suivants (p3-c01-151…, p3-c17-051…, p3-c18-001…) ;
  *  - dans un chapitre, quand il y a plus de candidats que de places, on en prend sur toute l'échelle de difficulté (le plus facile
  *    et le plus dur compris), puis on range du plus facile au plus dur ;
- *  - identifiants p3-cNN-001… (les neufs : à la suite, dans l'ordre de difficulté) ; numéros d'affichage 2380, 2381… (après les 560 + 1 820 des parties 1 et 2).
+ *  - numéros d'affichage : à la suite des parties 1 et 2 (560 + le nombre de niveaux de la partie 2), dans l'ordre de l'écran.
  * Vérifications : la solution gagne quand on la rejoue avec le moteur de l'app (assets/js/app-jeu-cartons3-moteur.js) et avec celui du
- * générateur ; pas de doublon (rotations et miroirs compris), ni entre eux, ni avec les parties 1 et 2 ; 13 × 12 cases au plus.
- * Chaque mécanisme a déjà été prouvé nécessaire par gen3.js (needsMech) avant d'écrire la ligne.
+ * générateur ; chaque mécanisme sert dans la solution gardée ; pas de doublon (rotations et miroirs compris), ni entre eux, ni avec
+ * les parties 1 et 2 ; 13 × 12 cases au plus. Chaque mécanisme a déjà été prouvé nécessaire par gen3.js / graft3.js (needsMech).
  * usage : node tools/cartons3-gen/select3.js [--dry] [fichier de sortie]
  */
 'use strict';
@@ -26,27 +28,31 @@ const SINGLE = ['chrono', 'fusion', 'tapis', 'tourniquet', 'fragile', 'fuite', '
 const CODE = {chrono: 'c', fusion: 'f', tapis: 't', tourniquet: 'q', fragile: 'g', fuite: 'e', gardien: 'v', reflet: 'r'};
 const sortM = ms => ms.slice().sort((a, b) => SINGLE.indexOf(a) - SINGLE.indexOf(b));
 const keyM = ms => sortM(ms).join('+');
+const WANT = 300;
+/* dans l'ordre de l'écran : 18 et 19 (ajoutés plus tard) avant 17, qui reste le dernier */
 const CHAPTERS = [
-    {n: 1, icon: '📅', name: 'Le classement chronologique', mech: ['chrono'], count: 150},
-    {n: 2, icon: '🗂️', name: 'La fusion des dossiers', mech: ['fusion'], count: 150},
-    {n: 3, icon: '🛤️', name: 'Les tapis roulants', mech: ['tapis'], count: 150},
-    {n: 4, icon: '🔄', name: 'Les tourniquets', mech: ['tourniquet'], count: 150},
-    {n: 5, icon: '🥚', name: 'Les cartons fragiles', mech: ['fragile'], count: 150},
-    {n: 6, icon: '💧', name: 'La fuite d’eau', mech: ['fuite'], count: 150},
-    {n: 7, icon: '🔦', name: 'Le gardien de nuit', mech: ['gardien'], count: 150},
-    {n: 8, icon: '🪞', name: 'Le reflet', mech: ['reflet'], count: 150},
-    {n: 9, icon: '🌘', name: 'Le gardien et le reflet', mech: ['gardien', 'reflet'], count: 150},
-    {n: 10, icon: '🎡', name: 'Tourniquets en miroir', mech: ['tourniquet', 'reflet'], count: 150},
-    {n: 11, icon: '🌊', name: 'Dates et fuite', mech: ['chrono', 'fuite'], count: 150},
-    {n: 12, icon: '🏭', name: 'Le classement sur tapis', mech: ['chrono', 'tapis'], count: 150},
-    {n: 13, icon: '🌙', name: 'Les dossiers de nuit', mech: ['fusion', 'gardien'], count: 150},
-    {n: 14, icon: '🧭', name: 'Dossiers et tourniquets', mech: ['fusion', 'tourniquet'], count: 150},
-    {n: 15, icon: '🎲', name: 'Grands mélanges I', mech: SINGLE, count: 150, mix: 2},
-    {n: 16, icon: '🧩', name: 'Grands mélanges II', mech: SINGLE, count: 150, mix: 3},
-    {n: 17, icon: '🏁', name: 'Le dernier inventaire', mech: SINGLE, count: 50, mix: 9},
+    {n: 1, icon: '📅', name: 'Le classement chronologique', mech: ['chrono'], count: WANT},
+    {n: 2, icon: '🗂️', name: 'La fusion des dossiers', mech: ['fusion'], count: WANT},
+    {n: 3, icon: '🛤️', name: 'Les tapis roulants', mech: ['tapis'], count: WANT},
+    {n: 4, icon: '🔄', name: 'Les tourniquets', mech: ['tourniquet'], count: WANT},
+    {n: 5, icon: '🥚', name: 'Les cartons fragiles', mech: ['fragile'], count: WANT},
+    {n: 6, icon: '💧', name: 'La fuite d’eau', mech: ['fuite'], count: WANT},
+    {n: 7, icon: '🔦', name: 'Le gardien de nuit', mech: ['gardien'], count: WANT},
+    {n: 8, icon: '🪞', name: 'Le reflet', mech: ['reflet'], count: WANT},
+    {n: 9, icon: '🌘', name: 'Le gardien et le reflet', mech: ['gardien', 'reflet'], count: WANT},
+    {n: 10, icon: '🎡', name: 'Tourniquets en miroir', mech: ['tourniquet', 'reflet'], count: WANT},
+    {n: 11, icon: '🌊', name: 'Dates et fuite', mech: ['chrono', 'fuite'], count: WANT},
+    {n: 12, icon: '🏭', name: 'Le classement sur tapis', mech: ['chrono', 'tapis'], count: WANT},
+    {n: 13, icon: '🌙', name: 'Les dossiers de nuit', mech: ['fusion', 'gardien'], count: WANT},
+    {n: 14, icon: '🧭', name: 'Dossiers et tourniquets', mech: ['fusion', 'tourniquet'], count: WANT},
+    {n: 15, icon: '🎲', name: 'Grands mélanges I', mech: SINGLE, count: WANT, mix: 2},
+    {n: 16, icon: '🧩', name: 'Grands mélanges II', mech: SINGLE, count: WANT, mix: 3},
+    {n: 18, icon: '🌀', name: 'Grands mélanges III', mech: SINGLE, count: WANT, mix: 4},
+    {n: 19, icon: '🌪️', name: 'Grands mélanges IV', mech: SINGLE, count: WANT, mix: 5},
+    {n: 17, icon: '🏁', name: 'Le dernier inventaire', mech: SINGLE, count: WANT, mix: 9},
 ];
 const PAIR_CH = new Set(CHAPTERS.filter(c => c.n >= 9 && c.n <= 14).map(c => keyM(c.mech)));
-const NUM_BASE = 2380;
+const NUM_BASE = D.soko.count + C2.LEVELS.length; // après les parties 1 et 2
 
 /* ─── les candidats ─── */
 const OUT = path.join(__dirname, 'out');
@@ -60,14 +66,14 @@ for (const f of fs.readdirSync(OUT).filter(x => x.endsWith('.jsonl')).sort()) {
 }
 
 /* ─── les doublons : les parties 1 et 2 d'abord ─── */
-const seen = new Map();
+let seen = new Map();
 for (const rows of D.soko.LEVELS) {
     const t = rows.map(r => r.replace(/[$*@+]/g, ch => (ch === '*' || ch === '+' ? '.' : ' '))).join('|');
     const o = rows.map(r => [...r].map(ch => (ch === '$' || ch === '*' ? '$' : ch === '@' || ch === '+' ? '@' : ' ')).join('')).join('|');
     seen.set(A.canon({t, o}), 'partie 1');
 }
 for (const l of C2.LEVELS) seen.set(A.canon(l), l.id);
-const before = seen.size;
+const before = seen.size, seen0 = new Map(seen);
 
 let problems = 0;
 const bad = m => { console.error('⛔ ' + m); problems++; };
@@ -100,74 +106,106 @@ function valid(x) {
     } catch (_) { ok = false; }
     okCache.set(x, ok); return ok;
 }
-const taken = new Set();
-/** les candidats d'un tas, sans doublon (ni avec ce qui est déjà pris), du plus facile au plus dur */
-function pool(list) {
-    const out = [], local = new Set();
-    for (const x of list.slice().sort((a, b) => a.diff - b.diff || (a.t + a.o < b.t + b.o ? -1 : 1))) {
-        if (taken.has(x)) continue;
-        const k = A.canon(x); if (seen.has(k) || local.has(k)) continue;
-        if (!valid(x)) continue;
-        local.add(k); out.push(x);
+/** le choix de tous les chapitres ; T17 : la difficulté minimum d'un niveau neuf du chapitre 17 */
+const BASE = JSON.parse(fs.readFileSync(path.join(__dirname, 'base-p3-2450.json'), 'utf8')); // les 2 450 publiés (version à 2 450)
+let taken, baseOf, groups, QUIET = true;
+function choose(T17) {
+    taken = new Set(); seen = new Map(seen0);
+    /** les candidats d'un tas, sans doublon (ni avec ce qui est déjà pris), du plus facile au plus dur */
+    function pool(list) {
+        const out = [], local = new Set();
+        for (const x of list.slice().sort((a, b) => a.diff - b.diff || (a.t + a.o < b.t + b.o ? -1 : 1))) {
+            if (taken.has(x)) continue;
+            const k = A.canon(x); if (seen.has(k) || local.has(k)) continue;
+            if (!valid(x)) continue;
+            local.add(k); out.push(x);
+        }
+        return out;
     }
-    return out;
-}
-/** n niveaux pris sur toute l'échelle de difficulté (les deux bouts compris) */
-function spread(list, n) {
-    if (list.length <= n) return list.slice();
-    const pick = new Set(); for (let k = 0; k < n; k++) pick.add(Math.round(k * (list.length - 1) / (n - 1)));
-    for (let i = 0; pick.size < n; i++) pick.add(i);
-    return [...pick].sort((a, b) => a - b).map(i => list[i]);
-}
-const take = (G0, c) => { G0.forEach(x => { taken.add(x); seen.set(A.canon(x), `c${c.n}`); }); return G0.sort((a, b) => a.diff - b.diff); };
+    /** n niveaux pris sur toute l'échelle de difficulté (les deux bouts compris) */
+    function spread(list, n) {
+        if (list.length <= n) return list.slice();
+        const pick = new Set(); for (let k = 0; k < n; k++) pick.add(Math.round(k * (list.length - 1) / (n - 1)));
+        for (let i = 0; pick.size < n; i++) pick.add(i);
+        return [...pick].sort((a, b) => a - b).map(i => list[i]);
+    }
+    const take = (G0, c) => { G0.forEach(x => { taken.add(x); seen.set(A.canon(x), `c${c.n}`); }); return G0.sort((a, b) => a.diff - b.diff); };
 
-/* ─── les niveaux déjà publiés (base-p3.json : les 1 780 de la première version) : gardés tels quels, avec leur identifiant,
- * pour que les records « p3:<id> » visent toujours le même niveau. Les chapitres 1 à 8 ne changent pas ; les chapitres 9 à 17
- * reçoivent des niveaux de plus, rangés parmi eux par difficulté (identifiants suivants : p3-c09-061…). ─── */
-const BASE = JSON.parse(fs.readFileSync(path.join(__dirname, 'base-p3.json'), 'utf8'));
-const baseOf = {};
-for (const b of BASE) {
-    const x = {...b, diff: b.d, key: keyM(b.mech), base: true};
-    if (!valid(x)) bad(`${b.id} (déjà publié) : ne se rejoue plus`);
-    const k = A.canon(x); if (seen.has(k)) bad(`${b.id} (déjà publié) : doublon de ${seen.get(k)}`);
-    seen.set(k, b.id); taken.add(x); (baseOf[b.ch] = baseOf[b.ch] || []).push(x);
-}
-const groups = {};
-/** le chapitre : ses niveaux publiés, plus « extra » nouveaux pris sur toute l'échelle, du plus facile au plus dur */
-const fill = (c, P) => {
-    const B = baseOf[c.n] || [], need = c.count - B.length;
-    if (P.length < need) console.log(`… chapitre ${c.n} : ${P.length} candidats neufs (${need} voulus)`);
-    const add = need > 0 ? P : [];
-    add.forEach(x => { taken.add(x); seen.set(A.canon(x), `c${c.n}`); });
-    return B.concat(add).sort((a, b) => a.diff - b.diff || (a.base ? 0 : 1) - (b.base ? 0 : 1));
-};
-// chapitres 1 à 14
-for (const c of CHAPTERS.filter(c => !c.mix)) {
-    const need = c.count - (baseOf[c.n] || []).length;
-    groups[c.n] = fill(c, need > 0 ? spread(pool(cand.filter(x => x.key === keyM(c.mech))), need) : []);
-}
-// 17 : les plus durs de tous les mélanges (2 ou 3 mécanismes), pas plus de 8 par combinaison
-{
-    const c = CHAPTERS.find(x => x.n === 17), P = pool(cand.filter(x => x.mech.length >= 2 && !PAIR_CH.has(x.key) || x.mech.length >= 2 && x.seed >= 400)).sort((a, b) => b.diff - a.diff);
-    const need = c.count - (baseOf[17] || []).length, G0 = [], cnt = {};
-    (baseOf[17] || []).forEach(x => { cnt[x.key] = (cnt[x.key] || 0) + 1; });
-    for (const x of P) { if (G0.length >= need) break; if ((cnt[x.key] || 0) >= 8) continue; cnt[x.key] = (cnt[x.key] || 0) + 1; G0.push(x); }
-    groups[17] = fill(c, G0);
-}
-// 15 et 16 : variété (pas plus de 12 % du chapitre pour une même combinaison, tant que c'est possible)
-for (const c of CHAPTERS.filter(x => x.n === 15 || x.n === 16)) {
-    const B = baseOf[c.n] || [], need = c.count - B.length;
-    const P = pool(cand.filter(x => x.mech.length === c.mix && !PAIR_CH.has(x.key)));
-    const have = {}; B.forEach(x => { have[x.key] = (have[x.key] || 0) + 1; });
-    const byKey = {}; P.forEach(x => (byKey[x.key] = byKey[x.key] || []).push(x));
-    let cap = Math.ceil(c.count * 0.12), G0 = [];
-    for (; G0.length < Math.min(need, P.length); cap++) {
-        G0 = Object.entries(byKey).flatMap(([k, L]) => spread(L, Math.max(0, Math.min(cap - (have[k] || 0), L.length))));
-        if (G0.length >= need) { G0 = spread(G0.sort((a, b) => a.diff - b.diff), need); break; }
-        if (cap > c.count) break;
+    /* ─── les niveaux déjà publiés (base-p3.json : les 1 780 de la première version) : gardés tels quels, avec leur identifiant,
+     * pour que les records « p3:<id> » visent toujours le même niveau. Les chapitres 1 à 8 ne changent pas ; les chapitres 9 à 17
+     * reçoivent des niveaux de plus, rangés parmi eux par difficulté (identifiants suivants : p3-c09-061…). ─── */
+    baseOf = {};
+    for (const b of BASE) {
+        const x = {...b, diff: b.d, key: keyM(b.mech), base: true}; if (!x.ans) delete x.ans; if (!x.ronde) delete x.ronde; if (!x.eau) delete x.eau;
+        if (!valid(x)) bad(`${b.id} (déjà publié) : ne se rejoue plus`);
+        const k = A.canon(x); if (seen.has(k)) bad(`${b.id} (déjà publié) : doublon de ${seen.get(k)}`);
+        seen.set(k, b.id); taken.add(x); (baseOf[b.ch] = baseOf[b.ch] || []).push(x);
     }
-    groups[c.n] = fill(c, G0);
+    groups = {};
+    /** le chapitre : ses niveaux publiés, plus « extra » nouveaux pris sur toute l'échelle, du plus facile au plus dur */
+    const fill = (c, P) => {
+        const B = baseOf[c.n] || [], need = c.count - B.length;
+        if (P.length < need && !QUIET) console.log(`… chapitre ${c.n} : ${P.length} candidats neufs (${need} voulus)`);
+        const add = need > 0 ? P : [];
+        add.forEach(x => { taken.add(x); seen.set(A.canon(x), `c${c.n}`); });
+        return B.concat(add).sort((a, b) => a.diff - b.diff || (a.base ? 0 : 1) - (b.base ? 0 : 1));
+    };
+    // chapitres 1 à 14 ; dans 1 à 8 (un mécanisme seul), les 3 premiers publiés, qui le font découvrir, restent en tête :
+    // les nouveaux y sont au moins aussi durs que le 3e
+    for (const c of CHAPTERS.filter(c => !c.mix)) {
+        const B = baseOf[c.n] || [], need = c.count - B.length;
+        const minD = c.n <= 8 && B.length >= 3 ? B.slice().sort((a, b) => a.rank - b.rank)[2].diff : -Infinity;
+        groups[c.n] = fill(c, need > 0 ? spread(pool(cand.filter(x => x.key === keyM(c.mech) && x.diff >= minD)), need) : []);
+    }
+    // 17 : les plus durs de tous les mélanges (2 ou 3 mécanismes), seulement au-dessus de T17 (les 10 % les plus durs des autres chapitres)
+    {
+        const c = CHAPTERS.find(x => x.n === 17), P = pool(cand.filter(x => x.mech.length >= 2 && x.mech.length <= 3 && (!PAIR_CH.has(x.key) || x.seed >= 400) && x.diff >= T17)).sort((a, b) => b.diff - a.diff);
+        const need = c.count - (baseOf[17] || []).length, G0 = [], cnt = {};
+        (baseOf[17] || []).forEach(x => { cnt[x.key] = (cnt[x.key] || 0) + 1; });
+        const cap = Math.ceil(c.count * 0.12); // pas plus de 12 % du chapitre pour une même combinaison
+        for (const x of P) { if (G0.length >= need) break; if ((cnt[x.key] || 0) >= cap) continue; cnt[x.key] = (cnt[x.key] || 0) + 1; G0.push(x); }
+        groups[17] = fill(c, G0);
+    }
+    // 15 et 16 : variété (pas plus de 12 % du chapitre pour une même combinaison, tant que c'est possible)
+    for (const c of CHAPTERS.filter(x => x.n === 15 || x.n === 16)) {
+        const B = baseOf[c.n] || [], need = c.count - B.length;
+        const P = pool(cand.filter(x => x.mech.length === c.mix && !PAIR_CH.has(x.key)));
+        const have = {}; B.forEach(x => { have[x.key] = (have[x.key] || 0) + 1; });
+        const byKey = {}; P.forEach(x => (byKey[x.key] = byKey[x.key] || []).push(x));
+        let cap = Math.ceil(c.count * 0.12), G0 = [];
+        for (; G0.length < Math.min(need, P.length); cap++) {
+            G0 = Object.entries(byKey).flatMap(([k, L]) => spread(L, Math.max(0, Math.min(cap - (have[k] || 0), L.length))));
+            if (G0.length >= need) { G0 = spread(G0.sort((a, b) => a.diff - b.diff), need); break; }
+            if (cap > c.count) break;
+        }
+        groups[c.n] = fill(c, G0);
+    }
+
+    // 18 et 19 (Grands mélanges III et IV) : IV d'abord, les plus durs des niveaux à 4 mécanismes ou plus (graft3.js) ; III : les autres
+    // niveaux à 4 mécanismes, complétés au besoin par des niveaux à 3 mécanismes (ceux que 16 et 17 n'ont pas pris, les plus durs
+    // d'abord), sans que ceux-ci dépassent 60 % du chapitre : III mélange 3 ou 4 mécanismes, IV toujours 4 ou plus.
+    {
+        const c18 = CHAPTERS.find(x => x.n === 18), c19 = CHAPTERS.find(x => x.n === 19);
+        const P4 = pool(cand.filter(x => x.mech.length >= 4)).sort((a, b) => b.diff - a.diff);
+        const need19 = c19.count - (baseOf[19] || []).length, need18 = c18.count - (baseOf[18] || []).length;
+        const max3 = Math.floor(c18.count * 0.6), min4 = need18 - max3;
+        // IV prend les plus durs, mais en laisse au moins min4 à III
+        const g19 = P4.slice(0, Math.max(0, Math.min(need19, P4.length - min4)));
+        const rest4 = P4.slice(g19.length).reverse(); // du plus facile au plus dur
+        const P3 = pool(cand.filter(x => x.mech.length === 3)).sort((a, b) => b.diff - a.diff);
+        const n3 = Math.max(0, Math.min(max3, need18 - rest4.length, P3.length));
+        const g18 = [...rest4.slice(0, need18 - n3), ...P3.slice(0, n3)];
+        groups[19] = fill(c19, g19);
+        groups[18] = fill(c18, g18);
+    }
+
 }
+// 17 doit rester le plus dur : ses niveaux neufs au-dessus des 10 % les plus durs des autres chapitres (on recommence tant que ça bouge)
+const p90Others = () => { const ds = CHAPTERS.filter(c => c.n !== 17).flatMap(c => (groups[c.n] || []).map(x => x.diff)).sort((a, b) => a - b); return ds[Math.floor(ds.length * 0.9)] || 0; };
+let T17 = 0;
+for (let it = 0; it < 8; it++) { choose(T17); const p = p90Others(); if (p <= T17) break; T17 = p; }
+problems = 0; QUIET = false; choose(T17);
+console.log(`chapitre 17 : les niveaux neufs ont une difficulté ≥ ${T17}`);
 
 /* ─── les niveaux ─── */
 const levels = [], report = [];
@@ -202,10 +240,12 @@ const js = `/* LCNDA — 📦 Pousse-cartons des archives, partie 3 « Les rése
  * (tools/cartons3-gen/gen3.js), rien n'est recopié : une salle tirée au hasard, les cases et objets du mécanisme, le résolveur, de petites
  * mutations qui montent la difficulté, et l'on garde un niveau seulement si chacun de ses mécanismes sert vraiment.
  * Doublons écartés (rotations et miroirs compris, parties 1 et 2 comprises).
- * Chapitres 1 à 8 : un mécanisme (150 niveaux) ; 9 à 14 : deux (150) ; 15 et 16 : grands mélanges de 2 et de 3 mécanismes (150) ;
- * 17 « Le dernier inventaire » (50) : les plus durs. Dans chaque chapitre, du plus facile au plus dur.
- * Identifiants p3-cNN-001… (records « p3:<id> ») : ceux de la première version (1 780 niveaux) ne changent pas, les niveaux ajoutés
- * prennent les suivants (extra n<nombre> quand l'identifiant diffère du rang) ; numéros d'affichage ${NUM_BASE} à ${NUM_BASE + total - 1}, après les parties 1 et 2.
+ * Chapitres 1 à 8 : un mécanisme ; 9 à 14 : deux ; 15 et 16 : grands mélanges de 2 et de 3 mécanismes ; 18 et 19 : grands mélanges
+ * III et IV, de 4 mécanismes (III : du facile au moyen, IV : les plus durs) ; 17 « Le dernier inventaire » (le dernier à l'écran) : les plus durs des mélanges de 2 ou 3.
+ * ${CHAPTERS.map(c => `${c.n} : ${(groups[c.n] || []).length}`).join(' · ')} niveaux. Dans chaque chapitre, du plus facile au plus dur.
+ * Identifiants p3-cNN-001… (records « p3:<id> ») : ceux déjà publiés ne changent jamais, les niveaux ajoutés prennent les suivants
+ * (extra n<nombre> quand l'identifiant diffère du rang) ; numéros d'affichage ${NUM_BASE} à ${NUM_BASE + total - 1}, après les parties 1 et 2,
+ * dans l'ordre de l'écran.
  * Par chapitre : ['niveau 1', 'niveau 2', …] ; un niveau : 'décor;objets;solution;difficulté;extras' — lignes séparées par « | »,
  * « !c<n> » = n fois c (n en base 36) ; solution abrégée (« 3r » = « rrr ») ; extras : y<années séparées par des points>,
  * e<pas avant l'inondation>, v<ronde du gardien>, m<mécanismes du mélange, une lettre chacun>, n<numéro de l'identifiant>.

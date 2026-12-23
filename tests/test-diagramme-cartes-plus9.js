@@ -227,7 +227,8 @@ const sandbox = async () => {
         await rejects(parse('<gpx><trk><trkseg><trkpt lat="999" lon="1"/><trkpt lat="91" lon="1"/></trkseg></trk></gpx>', 'x.gpx'), /Aucune position/, 'hors bornes');
         await rejects(parse('{"type": "Feature", ', 'x.json'), /abîmé/, 'JSON abîmé');
         await rejects(parse('{"truc": 1}', 'x.json'), /ni du GeoJSON/, 'JSON inconnu');
-        const bad = fitFile(); bad[14] = 0x05; // un message de données sans définition await rejects(parse(bad, 'x.fit'), /FIT illisible|abîmé/, 'FIT abîmé');
+        const bad = fitFile(); bad[14] = 0x05; // un message de données sans définition
+        await rejects(parse(bad, 'x.fit'), /FIT illisible|abîmé/, 'FIT abîmé');
         await rejects(parse(Buffer.from('PK\x03\x04' + 'x'.repeat(40)), 'x.kmz'), /KML|KMZ|abîmé/, 'KMZ sans KML');
         const big = {name: 'long', segs: [Array.from({length: 4999}, (_, i) => [1 + i * 1e-4, 45 + Math.sin(i) * 1e-3, 100.5, T0 + i * 1000])]};
         assert.throws(() => G.addParsed({}, Array.from({length: 12}, () => ({tracks: [big], wpts: []}))), /trop pour un seul diagramme/, 'trop de points pour un diagramme');

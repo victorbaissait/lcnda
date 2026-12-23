@@ -226,6 +226,7 @@ function booklet_family(PDO $pdo, int $h, int $w, bool $create): int
     $s = $pdo->prepare('SELECT id FROM families WHERE (partner1_id IS ? AND partner2_id IS ?) OR (partner1_id IS ? AND partner2_id IS ?) ORDER BY id LIMIT 1');
     $s->execute([$h ?: null, $w ?: null, $w ?: null, $h ?: null]);
     $id = (int) $s->fetchColumn();
+    if ($create && $h && $h === $w) { throw new RuntimeException(import_self_couple_message($pdo, $h)); } // l'époux et l'épouse reliés à la même fiche
     if (!$id && $create) { $pdo->prepare('INSERT INTO families(partner1_id, partner2_id) VALUES(?,?)')->execute([$h ?: null, $w ?: null]); $id = (int) $pdo->lastInsertId(); }
     return $id;
 }
@@ -233,6 +234,7 @@ function booklet_family(PDO $pdo, int $h, int $w, bool $create): int
 /** Reporte sur les fiches ce qui a été coché (proposals) : naissances, décès, métiers, mariage, liens parents-enfants */
 function apply_booklet(PDO $pdo, array $data): array
 {
+    require_once __DIR__ . '/imports.php'; // import_link_loops, import_self_couple_message
     $id = safe_int($data['id'] ?? 0);
     $keys = array_values(array_filter(array_map('strval', is_array($data['keys'] ?? null) ? $data['keys'] : [])));
     $d = booklet_detail($pdo, $id)['data'];
@@ -253,6 +255,7 @@ function apply_booklet(PDO $pdo, array $data): array
         }
         if ($parts[0] === 'child' && ($parts[2] ?? '') === 'parents') {
             $c = $d['children'][(int) $parts[1]] ?? null; if (!$c) { continue; }
+            foreach ([(int) $d['husband']['person_id'], (int) $d['wife']['person_id']] as $p) { if (import_link_loops($pdo, (int) $c['person_id'], $p)) { throw new RuntimeException(import_loop_message($pdo, (int) $c['person_id'], $p)); } } // un homonyme relié : l'enfant serait l'ancêtre de ses parents
             $fam = booklet_family($pdo, (int) $d['husband']['person_id'], (int) $d['wife']['person_id'], true);
             $pdo->prepare('INSERT OR IGNORE INTO family_children(family_id, child_id, position) VALUES(?,?,(SELECT COALESCE(max(position),0)+1 FROM family_children WHERE family_id=?))')->execute([$fam, (int) $c['person_id'], $fam]);
             $done++; continue;

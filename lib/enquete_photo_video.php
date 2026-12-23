@@ -377,10 +377,11 @@ function epv_set_kind(PDO $pdo, array $d): array
 }
 
 /** un fichier écrit dans le dossier des médias → une ligne de média (l'image n'est jamais touchée ensuite) */
-function epv_media_insert(PDO $pdo, string $bytes, string $ext, string $type, string $title, string $description = '', string $date = ''): array
+function epv_media_insert(PDO $pdo, string $bytes, string $ext, string $type, string $title, string $description = '', string $date = '', string $from = ''): array
 {
     $stored = bin2hex(random_bytes(16)) . '.' . $ext;
-    if (@file_put_contents(MEDIA_DIR . '/' . $stored, $bytes) === false) { throw new RuntimeException(i18n_t('Impossible d’écrire le fichier dans les médias.')); }
+    require_once __DIR__ . '/fichier_recu.php';
+    if ($from !== '' ? !received_file_keep($from, MEDIA_DIR . '/' . $stored) : @file_put_contents(MEDIA_DIR . '/' . $stored, $bytes) === false) { @unlink(MEDIA_DIR . '/' . $stored); throw new RuntimeException(i18n_t('Impossible d’écrire le fichier dans les médias.')); }
     $pdo->prepare('INSERT INTO media(title, media_type, filename, thumbnail, description, date_text) VALUES(?,?,?,?,?,?)')
         ->execute([mb_substr($title, 0, 300), $type, $stored, $type === 'image' ? $stored : '', mb_substr($description, 0, 2000), mb_substr($date, 0, 80)]);
     $mid = (int) $pdo->lastInsertId();
@@ -435,9 +436,8 @@ function epv_upload(PDO $pdo, array $d): array
     $type = str_starts_with($mime, 'image/') ? 'image' : 'video';
     $limit = function_exists('media_limits') ? (int) media_limits($pdo)[$type === 'video' ? 'av_mb' : 'image_mb'] : 250;
     if ((int) $file['size'] > $limit * 1024 * 1024) { throw new LcndaBadInput(i18n_t('{name} dépasse {n} Mo.', ['name' => (string) $file['name'], 'n' => $limit])); }
-    $bytes = (string) file_get_contents((string) $file['tmp_name']);
     $title = ep_text($d['title'] ?? '', 200) ?: pathinfo((string) $file['name'], PATHINFO_FILENAME);
-    return ['media' => epv_media_insert($pdo, $bytes, $allowed[$mime], $type, $title)];
+    return ['media' => epv_media_insert($pdo, '', $allowed[$mime], $type, $title, '', '', (string) $file['tmp_name'])]; // rangé tel quel : un film ne tient pas dans la mémoire de PHP
 }
 
 /** 🔎 « c'est la même → relier les deux » / « pas la même » (gardé, la recherche ne la propose plus) */

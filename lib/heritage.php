@@ -598,26 +598,26 @@ function h_children(PDO $pdo, array $parentIds, bool $blood = false): array
     return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
 }
 
-/** Une personne et ses ascendants (jusqu'à $generations générations au-dessus). */
-function h_ancestors(PDO $pdo, int $id, int $generations = 30): array
+/** Une personne et ses ascendants (jusqu'à $generations générations au-dessus). $blood : sans le beau-parent ni ses parents (comme h_parents). */
+function h_ancestors(PDO $pdo, int $id, int $generations = 30, bool $blood = false): array
 {
     $seen = [$id => 1]; $level = [$id];
     for ($g = 0; $g < $generations && $level; $g++) {
         $next = [];
-        foreach ($level as $pid) { foreach (h_parents($pdo, $pid) as $parent) { if (!isset($seen[$parent])) { $seen[$parent] = $g + 2; $next[] = $parent; } } }
+        foreach ($level as $pid) { foreach (h_parents($pdo, $pid, $blood) as $parent) { if (!isset($seen[$parent])) { $seen[$parent] = $g + 2; $next[] = $parent; } } }
         $level = $next;
     }
     return $seen;
 }
 
-/** Un couple (ou une personne) et tous ses descendants, avec les conjoints des descendants. */
-function h_descendants(PDO $pdo, array $rootIds, int $generations = 30, bool $withSpouses = true): array
+/** Un couple (ou une personne) et tous ses descendants, avec les conjoints des descendants. $blood : sans les beaux-enfants (comme h_children). */
+function h_descendants(PDO $pdo, array $rootIds, int $generations = 30, bool $withSpouses = true, bool $blood = false): array
 {
     $keep = array_fill_keys(array_filter(array_map('intval', $rootIds)), true);
     $level = array_keys($keep);
     for ($g = 0; $g < $generations && $level; $g++) {
         $next = [];
-        foreach (h_children($pdo, $level) as $child) { if (!isset($keep[$child])) { $keep[$child] = true; $next[] = $child; } }
+        foreach (h_children($pdo, $level, $blood) as $child) { if (!isset($keep[$child])) { $keep[$child] = true; $next[] = $child; } }
         $level = $next;
     }
     if ($withSpouses && $keep) {
@@ -1147,7 +1147,7 @@ function old_map_transform(array $points): ?array
 
 function old_maps_data(PDO $pdo): array
 {
-    $rows = $pdo->query('SELECT o.*, m.filename, m.title AS media_title FROM old_maps o LEFT JOIN media m ON m.id=o.media_id ORDER BY o.title COLLATE NOCASE, o.id')->fetchAll();
+    $rows = $pdo->query('SELECT o.*, m.filename, m.thumbnail, m.title AS media_title FROM old_maps o LEFT JOIN media m ON m.id=o.media_id ORDER BY o.title COLLATE NOCASE, o.id')->fetchAll();
     foreach ($rows as &$r) {
         $r['control_points'] = h_json_list($r['control_points']);
         $r['markers'] = h_json_list($r['markers']);
@@ -1242,12 +1242,12 @@ function search_relatives(PDO $pdo, string $relation, int $id): array
 {
     $ids = match ($relation) {
         'children' => h_children($pdo, [$id]),
-        'grandchildren' => h_children($pdo, h_children($pdo, [$id])),
-        'great_grandchildren' => h_children($pdo, h_children($pdo, h_children($pdo, [$id]))),
-        'descendants' => array_keys(h_descendants($pdo, [$id], 30, false)),
+        'grandchildren' => h_children($pdo, h_children($pdo, [$id], true), true), // au-delà des enfants : de sang ou d'adoption, comme les grands-parents
+        'great_grandchildren' => h_children($pdo, h_children($pdo, h_children($pdo, [$id], true), true), true),
+        'descendants' => array_keys(h_descendants($pdo, [$id], 30, false, true)),
         'parents' => h_parents($pdo, $id),
         'grandparents' => array_merge(...array_map(static fn($p) => h_parents($pdo, $p, true), h_parents($pdo, $id, true) ?: [0])), // de sang ou d'adoption
-        'ancestors_of' => array_keys(h_ancestors($pdo, $id, 40)),
+        'ancestors_of' => array_keys(h_ancestors($pdo, $id, 40, true)),
         'siblings' => h_children($pdo, h_parents($pdo, $id, true), true), // pas les quasi-frères (enfant d'un beau-parent)
         'spouses' => (static function () use ($pdo, $id) {
             $s = $pdo->prepare('SELECT CASE WHEN partner1_id=? THEN partner2_id ELSE partner1_id END FROM families WHERE partner1_id=? OR partner2_id=?');
@@ -1360,7 +1360,7 @@ function run_saved_search(PDO $pdo, array $criteria): array
     $ids = array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
     if ($c['ancestors']) { // seulement les ancêtres de la personne de départ de l'arbre
         $start = (int) $pdo->query('SELECT id FROM persons ORDER BY is_start DESC, id LIMIT 1')->fetchColumn(); // sans personne de départ cochée : la première fiche (comme ailleurs)
-        $anc = $start ? h_ancestors($pdo, $start, 40) : [];
+        $anc = $start ? h_ancestors($pdo, $start, 40, true) : [];
         unset($anc[$start]);
         $ids = array_values(array_filter($ids, static fn($id) => isset($anc[$id])));
     }
@@ -1758,6 +1758,7 @@ function offsite_last_file(string $dir): ?array
     $best = null;
     foreach (glob($dir . '/genealogie-*.db') ?: [] as $f) {
         $t = @filemtime($f);
+        if ((int) @filesize($f) === 0) { continue; } // copie ratée (clé pleine) d'une ancienne version : ce n'est pas une copie
         if ($t && (!$best || $t > $best['mtime'])) { $best = ['name' => basename($f), 'mtime' => $t, 'size' => (int) @filesize($f)]; }
     }
     foreach (glob($dir . '/*.lcnda*') ?: [] as $f) {
@@ -1835,6 +1836,7 @@ function save_offsite_settings(PDO $pdo, array $data): array
 function offsite_copy_now(PDO $pdo, array $data): never
 {
     @set_time_limit(0);
+    require_once __DIR__ . '/sauvegarde_auto.php';
     $s = offsite_settings($pdo);
     $only = offsite_expand(safe_text($data['dir'] ?? ''));
     $withMedia = !empty($data['with_media']);
@@ -1851,21 +1853,22 @@ function offsite_copy_now(PDO $pdo, array $data): never
             // deux généalogies sauvegardées sur la même clé ne s'effacent pas l'une l'autre
             if (defined('GENEALOGY_ID') && GENEALOGY_ID !== '') { $dir .= '/genealogie-' . GENEALOGY_ID; if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) { throw new RuntimeException('impossible de créer le sous-dossier de cette généalogie'); } }
             $name = 'genealogie-backup-' . date('Ymd-His') . '-' . bin2hex(random_bytes(2)) . '-hors-ordinateur.db';
-            $pdo->exec('VACUUM main INTO ' . $pdo->quote($dir . '/' . $name));
+            // écrite à côté, vérifiée, puis nommée : une copie coupée (clé pleine, débranchée) ne passe jamais pour une bonne copie
+            $part = $dir . '/.' . $name . '.part';
+            sa_clean_parts($dir);
+            sa_vacuum_into($pdo, $part);
+            $check = sa_verify($part);
+            if (!$check['ok'] || !@rename($part, $dir . '/' . $name)) { @unlink($part); throw new RuntimeException('copie illisible (' . $check['integrity'] . ') : disque ou clé à vérifier'); }
             // On garde les 5 dernières copies de ce dossier
             $files = glob($dir . '/genealogie-backup-*-hors-ordinateur.db') ?: [];
             usort($files, static fn($a, $b) => filemtime($b) <=> filemtime($a));
             foreach (array_slice($files, 5) as $old) { @unlink($old); }
-            $copied = 0;
-            if ($withMedia && is_dir(MEDIA_DIR)) {
-                $target = $dir . '/media';
-                if (!is_dir($target)) { @mkdir($target, 0775, true); }
-                foreach (scandir(MEDIA_DIR) ?: [] as $f) {
-                    if ($f === '.' || $f === '..' || !is_file(MEDIA_DIR . '/' . $f)) { continue; }
-                    $dest = $target . '/' . $f;
-                    if (is_file($dest) && filesize($dest) === filesize(MEDIA_DIR . '/' . $f)) { continue; }
-                    if (@copy(MEDIA_DIR . '/' . $f, $dest)) { $copied++; }
-                }
+            // les médias, sous-dossiers compris (le même miroir que la sauvegarde automatique)
+            [$copied, $failed] = $withMedia ? sa_mirror_media(MEDIA_DIR, $dir . '/media') : [0, []];
+            if ($withMedia && function_exists('backup_side_files')) { [$n2, $f2] = sa_mirror_files(backup_side_files($pdo), $dir . '/annexes'); $copied += $n2; $failed = array_merge($failed, $f2); } // photos à trier, objets 3D
+            if (!sa_any_locked()) { sa_register_copy(offsite_expand((string) $d['path']), 5); } // 🧾 le registre des factures du cabinet
+            if ($failed) {
+                $errors[] = ['dir' => $dir, 'error' => i18n_t('la base est copiée, mais pas tous les médias (place insuffisante ou nom refusé dans ce dossier) : {n} — {names}', ['n' => count($failed), 'names' => implode(', ', array_slice($failed, 0, 5))])];
             }
             $done[] = ['dir' => $dir, 'file' => $name, 'size' => (int) @filesize($dir . '/' . $name), 'media_copied' => $copied];
             $s['last'] = ['time' => time(), 'dir' => $dir, 'file' => $name];

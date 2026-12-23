@@ -41,7 +41,7 @@
     const filterQuery = () => { const f = filt(), q = {}; if (f.pop) q.dg_pop = f.pop; if (f.from) q.dg_from = f.from; if (f.to) q.dg_to = f.to; return q; };
     const filtersHtml = (extra = '') => { const f = filt(); return `<div class="pf-filters" role="group" aria-label="Filtres">
         <label>Branche <select data-pf-pop>${POPS.map(([v, l]) => `<option value="${v}"${f.pop === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
-        <label>De <input data-pf-from type="text" inputmode="numeric" maxlength="4" placeholder="Année" value="${esc(f.from)}"></label>
+        <label>${i18n('De')} <input data-pf-from type="text" inputmode="numeric" maxlength="4" placeholder="Année" value="${esc(f.from)}"></label>
         <label>à <input data-pf-to type="text" inputmode="numeric" maxlength="4" placeholder="Année" value="${esc(f.to)}"></label>${extra}
         ${f.pop || f.from || f.to ? '<button type="button" class="button small secondary" data-pf-reset>↺ Remettre comme au départ</button>' : ''}</div>`; };
     const bindFilters = (root, redraw) => {
@@ -262,7 +262,7 @@
             const l = lines[Number(i)]; if (!l) return;
             const ids = l.r.ids[l.s];
             try {
-                const res = await api('diagram_cartes2', {what: 'people', ids: ids.join(',')});
+                const res = await api('diagram_cartes2', {what: 'people', ids: ids.join(','), vivants: '1'}); // nommés chez toi seulement (le serveur masque en consultation et pour un invité)
                 ext.whoDialog?.({eyebrow: 'TA FAMILLE ET LA FRANCE', label: `${ind.label} · ${l.r.label}${l.s !== 'all' ? ' · ' + sexName[l.s] : ''}`, n: ids.length, total: l.r.n[l.s] || ids.length, color: '#d9480f', res: {people: res.people || [], truncated: ids.length >= 400}, csvName: `${ind.label} ${l.r.label}`});
             } catch (err) { A().toast(err.message || i18n('Lecture impossible.'), 'error'); }
         });

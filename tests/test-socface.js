@@ -338,7 +338,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env: envFor(dir)});
             assert.equal(u.status, 200); assert.equal(u.result.removed, 1);
             const p = await get('person', {id: 4});
             assert.ok(!p.census.records.some(x => x.origin === 'socface' && /6 M 999/.test(x.cote || '') && x.household_key === 'h:m-0001'));
-            assert.ok(!/Recensement de 1906 — Tulle \(Corrèze\)/.test(JSON.stringify(p.sources || [])) || true);
+            assert.ok(!/Recensement de 1906 — Tulle \(Corrèze\)/.test(JSON.stringify(p.sources || [])), 'la source créée par l’import est retirée');
             assert.ok((await post('socface_undo', {batch})).status >= 400, 'déjà annulé');
         });
 

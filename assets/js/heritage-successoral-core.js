@@ -452,7 +452,7 @@
         const push = (id, ex) => {
             const {share: exShare, ...extra} = ex;
             const p = G.P[id] || {}; const rel = relation(C, id);
-            const s = byId.get(id);
+            const s = extra.role === 'out' ? null : byId.get(id);
             rows.push({id, name: name(p), gender: p.gender || '', years: [p.birth?.year, p.death?.year].filter(Boolean).join('-'), deg: rel?.deg ?? null, a: rel?.a, b: rel?.b,
                 kin: extra.role === 'spouse' ? t(p.gender === 'female' ? 'épouse' : p.gender === 'male' ? 'époux' : 'conjoint') : rel ? kinLabel(rel.a, rel.b, p.gender, rel.sib, t) : '',
                 sib: rel?.sib || '', timing: res.T ? res.T(id) : '', baseTiming: base(id), unknown: base(id) === 'unknown', share: s ? str(s.share) : (exShare != null ? str(exShare) : '0'), pct: s ? pct(s.share) : 0, ...extra});
@@ -460,8 +460,9 @@
         if (res.spouse) push(res.spouse.id, {role: 'spouse', via: 'chef', depth: 0, art: res.spouse.art});
         res.shares.filter(s => s.role === 'parent').forEach(s => push(s.id, {role: 'parent', via: 'chef', depth: 0, art: s.art}));
         const walk = (node, depth, parent) => {
-            const role = node.kind === 'heir' ? 'heir' : node.kind === 'souche' ? 'souche' : 'out';
-            push(node.id, {role, via: depth > 0 ? 'repr' : 'chef', depth, parent, share: node.share || ZERO, reason: node.reason || ''});
+            const twice = node.kind === 'heir' && rows.some(r => r.id === node.id && r.role === 'heir'); // venu aussi par une autre souche (cousins mariés) : sa part entière est déjà sur sa première ligne
+            const role = twice ? 'out' : node.kind === 'heir' ? 'heir' : node.kind === 'souche' ? 'souche' : 'out';
+            push(node.id, {role, via: depth > 0 ? 'repr' : 'chef', depth, parent, share: twice ? ZERO : node.share || ZERO, reason: twice ? 'loop' : node.reason || ''});
             if (node.kind === 'souche') node.kids.forEach(k => walk(k, depth + 1, node.id));
         };
         (res.tree?.nodes || []).forEach(n => walk(n, 0, null));

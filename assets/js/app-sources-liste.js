@@ -83,7 +83,7 @@
         for (const id of ids) { try { await A().api('delete_source', {}, {method: 'POST', body: {id}}); done.push(id); } catch (e) { toast(e.message, 'error'); } }
         await reload();
         if (!done.length) return;
-        A().undoToast?.(T('{n} supprimées', {n: plural(done.length, T('source'))}), {undo: async () => { for (const id of done.reverse()) await A().api('restore_last_delete', {}, {method: 'POST', body: {entity_type: 'source', entity_id: id}}); await reload(); }});
+        A().undoToast?.(T('{n} supprimées', {n: plural(done.length, T('source'))}), {undo: async () => { let left = 0; for (const id of done.reverse()) left += Number((await A().api('restore_last_delete', {}, {method: 'POST', body: {entity_type: 'source', entity_id: id}})).result?.skipped) || 0; await reload(); return {left}; }});
     }
     async function mergeDialog(ids, keep = 0, done = null) {
         const rows = (srcData?.rows || []).filter(r => ids.includes(r.id));
@@ -283,12 +283,12 @@
             const done = [];
             for (const id of ids) { try { await A().api('delete_note', {}, {method: 'POST', body: {id}}); done.push(id); } catch (e) { toast(e.message, 'error'); } }
             await load(); if (!done.length) return;
-            A().undoToast?.(T('{n} supprimées', {n: plural(done.length, T('note'))}), {undo: async () => { for (const id of done.reverse()) await A().api('restore_last_delete', {}, {method: 'POST', body: {entity_type: 'note', entity_id: id}}); await load(); }});
+            A().undoToast?.(T('{n} supprimées', {n: plural(done.length, T('note'))}), {undo: async () => { let left = 0; for (const id of done.reverse()) left += Number((await A().api('restore_last_delete', {}, {method: 'POST', body: {entity_type: 'note', entity_id: id}})).result?.skipped) || 0; await load(); return {left}; }});
         }
         function editNote(r) {
             ext.openDialog?.({eyebrow: T('NOTE'), title: T('Modifier la note'), wide: true, body: `<div class="form-grid one-column"><label>${esc(T('Titre'))}<input name="title" maxlength="500" value="${esc(r.title)}"></label><label>${esc(T('Texte'))}<textarea name="body" rows="12" required>${esc(r.body ?? '')}</textarea></label></div>`,
                 onSubmit: async f => { const v = Object.fromEntries(new FormData(f)), before = {title: r.title, body: r.body};
-                    await A().api('save_note', {}, {method: 'POST', body: {id: r.id, title: v.title, body: v.body}}); await load();
+                    await A().api('save_note', {}, {method: 'POST', body: {id: r.id, title: v.title, body: v.body, _base: JSON.stringify(before)}}); await load(); // changée ailleurs depuis : refus, le texte reste ici
                     A().undoToast?.(T('Note modifiée'), {undo: async () => { await A().api('save_note', {}, {method: 'POST', body: {id: r.id, ...before}}); await load(); }}); }});
         }
         body.addEventListener('click', e => {

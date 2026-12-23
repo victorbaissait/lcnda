@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* K16 au choix : Réglages → Notifications et boutons → « Interrupteurs » (interrupteurs conseillés, ou cases à cocher partout).
+/* K16 au choix : Réglages → Formes et tailles → « Interrupteurs » (interrupteurs conseillés, ou cases à cocher partout).
  *   node tests/test-interrupteurs-option.js */
 'use strict';
 const assert = require('assert');
@@ -34,8 +34,10 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
     try {
         const page = await (await browser.newContext({viewport: {width: 1440, height: 900}})).newPage();
         page.on('pageerror', e => errs.push(e.message));
-        await page.goto(base + '#maintenance/look_msgs', {waitUntil: 'load'});
-        await page.waitForSelector('#lc-k16-host', {timeout: 30000});
+        // Formes et tailles › « Interrupteurs » (maquette look-navigation-bilan.html ; avant : Notifications et boutons)
+        const k16Tab = async () => { await page.waitForSelector('.reg-a-tabs [data-reg-a-tab]', {timeout: 30000}); await page.locator('.reg-a-tabs [data-reg-a-tab]', {hasText: 'Interrupteurs'}).first().click(); await page.waitForSelector('#lc-k16-host', {timeout: 30000}); };
+        await page.goto(base + '#maintenance/look_formes', {waitUntil: 'load'});
+        await k16Tab();
         await t('option « Cases à cocher » : les interrupteurs deviennent des cases, gardé après rechargement', async () => {
             const box = () => page.$eval('#lc-k16-host .ui-toggle > i', i => { const r = i.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), getComputedStyle(i).borderRadius]; });
             const a = await box(); assert.ok(a[0] > a[1], 'interrupteur au départ (plus large que haut) : ' + a);
@@ -43,7 +45,7 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             await page.check('#lc-k16-host [name="lc_k16"][value="check"]');
             const b = await box(); assert.equal(b[0], 18, 'case : ' + b); assert.equal(b[1], 18);
             await page.locator('#lc-k16-host').screenshot({path: '' + (process.env.K16_SHOTS || os.tmpdir()) + '/k16-check.png'});
-            await page.reload({waitUntil: 'load'}); await page.waitForSelector('#lc-k16-host', {timeout: 30000});
+            await page.reload({waitUntil: 'load'}); await k16Tab();
             assert.equal(await page.evaluate(() => document.documentElement.dataset.toggles), 'check');
             await page.check('#lc-k16-host [name="lc_k16"][value="switch"]');
             assert.equal(await page.evaluate(() => document.documentElement.dataset.toggles || ''), '');

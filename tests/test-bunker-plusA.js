@@ -96,7 +96,7 @@ const feed = (B, g) => { B.RES_KEYS.forEach(r => { g.res[r] = Math.max(g.res[r],
         const s = A.state(g); assert.ok(s.dreams.length >= 4, `${s.dreams.length} rêves`);
         assert.ok(g.log.some(l => /a rêvé/.test(l.txt) && l.kind === 'histoire'));
         assert.ok(g.people.some(p => p.diary.some(x => /a rêvé/.test(x.txt))));
-        g.people.forEach(p => { p.mood = 10; }); const n0 = s.dreams.length; B.run(g, 1440); assert.ok(s.dreams.slice(0, s.dreams.length - n0 + 1).some(d => !d.good) || s.dreams[0].good === false || true);
+        g.people.forEach(p => { p.mood = 10; }); const n0 = s.dreams.length; B.run(g, 1440); assert.ok(s.dreams.length > n0);
     });
     await t('🌱 potager : semer (graines, fumier), arroser chaque matin, récolter avec des graines ; hors saison rien ne pousse dehors ; sans eau, tout sèche', () => {
         const g = game(B, {opt: {jardin: true}}); g.floors[0].slots[3] = 'carre'; g.floors[0].slots[4] = 'serre';

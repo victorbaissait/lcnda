@@ -205,7 +205,20 @@ function mcp_clean_def(array $d): array
     if (count($raw) > MCP_MAX_LAYERS) { throw new RuntimeException('Trop de couches sur une carte (' . MCP_MAX_LAYERS . ' au plus).'); }
     foreach ($raw as $i => $l) { if (is_array($l) && ($c = mcp_clean_layer($l, $i))) { $layers[] = $c; } }
     return ['v' => 1, 'bg' => is_string($d['bg'] ?? null) && preg_match('/^[a-z0-9_-]{1,40}$/', $d['bg']) ? $d['bg'] : '',
-        'legend' => !array_key_exists('legend', $d) || !empty($d['legend']), 'view' => $view, 'time' => $time, 'layers' => $layers];
+        'legend' => !array_key_exists('legend', $d) || !empty($d['legend']), 'view' => $view, 'time' => $time, 'layers' => $layers]
+        + (is_array($d['planche'] ?? null) ? ['planche' => mcp_clean_planche($d['planche'])] : []);
+}
+
+/** ⊞ la planche de comparaison gardée avec la carte (heritage-cartes-comparer.js ; même nettoyage : cleanPlanche) */
+function mcp_clean_planche(array $p): array
+{
+    $cells = [];
+    foreach (array_slice(is_array($p['cells'] ?? null) ? array_values($p['cells']) : [], 0, 6) as $c) {
+        $v = is_array($c) && is_string($c['v'] ?? null) && preg_match('/^[\w:.=|%~-]{1,80}$/', $c['v']) ? $c['v'] : '';
+        $cells[] = ['v' => $v, 'title' => is_array($c) ? mcp_text($c['title'] ?? '', 80) : ''];
+    }
+    return ['n' => in_array((int) ($p['n'] ?? 2), [2, 3, 4, 6], true) ? (int) $p['n'] : 2, 'link' => in_array($p['link'] ?? '', ['all', 'pan', 'none'], true) ? $p['link'] : 'all',
+        'layout' => in_array($p['layout'] ?? '', ['grid', 'big', 'rideau'], true) ? $p['layout'] : 'grid', 'big' => (int) mcp_num($p['big'] ?? 0, 0, 5, 0), 'cells' => $cells];
 }
 
 function mcp_clean_layer(array $l, int $i): ?array
@@ -313,31 +326,19 @@ function mcp_ok_coord(mixed $lat, mixed $lon): bool
 }
 function mcp_pt(mixed $lat, mixed $lon): array { return [round((float) $lon, 6), round((float) $lat, 6)]; }
 
-/** les parents d'une personne : [[id, genre, rang dans le couple]] */
-function mcp_parents(PDO $pdo, int $id): array
-{
-    static $st = null;
-    $st ??= $pdo->prepare('SELECT f.partner1_id AS a, f.partner2_id AS b, pa.gender AS ga, pb.gender AS gb FROM family_children fc JOIN families f ON f.id=fc.family_id LEFT JOIN persons pa ON pa.id=f.partner1_id LEFT JOIN persons pb ON pb.id=f.partner2_id WHERE fc.child_id=?');
-    $st->execute([$id]);
-    $o = [];
-    foreach ($st->fetchAll() as $r) {
-        if ((int) $r['a']) { $o[] = [(int) $r['a'], (string) $r['ga'], 1]; }
-        if ((int) $r['b']) { $o[] = [(int) $r['b'], (string) $r['gb'], 2]; }
-    }
-    return $o;
-}
 /** les numéros Sosa des ancêtres de la personne de départ : [id => numéro] */
 function mcp_sosa(PDO $pdo, int $maxGen = 40): array
 {
     $root = (int) $pdo->query('SELECT id FROM persons WHERE is_start=1 LIMIT 1')->fetchColumn();
     if (!$root) { return []; }
+    require_once __DIR__ . '/filiation.php'; // le même père (2n) et la même mère (2n+1) que la liste des Sosa
     $out = [$root => 1]; $level = [[$root, 1]];
     for ($g = 1; $g <= $maxGen && $level; $g++) {
-        $next = [];
+        $next = []; $parents = filiation_parents($pdo, array_column($level, 0));
         foreach ($level as [$pid, $n]) {
-            foreach (mcp_parents($pdo, $pid) as [$par, $gender, $rank]) {
-                $num = $gender === 'female' ? 2 * $n + 1 : ($gender === 'male' ? 2 * $n : ($rank === 1 ? 2 * $n : 2 * $n + 1));
-                if (!isset($out[$par]) && $num < PHP_INT_MAX / 4) { $out[$par] = $num; $next[] = [$par, $num]; }
+            foreach ($parents[$pid] ?? [] as $k => $par) {
+                $num = 2 * $n + $k;
+                if ($par && !isset($out[$par]) && $num < PHP_INT_MAX / 4) { $out[$par] = $num; $next[] = [$par, $num]; }
             }
         }
         $level = $next;
@@ -504,6 +505,10 @@ function mcp_data(PDO $pdo, array $def, bool $share): array
         foreach ($feats as $ft) { if (isset($ft['y'])) { $ys[] = $ft['y']; } if (isset($ft['y1'])) { $ys[] = $ft['y1']; } }
         $all = array_merge($all, $ys);
         $out[] = ['id' => $layer['id'], 'kind' => $layer['kind'], 'n' => count($feats), 'features' => $feats, 'years' => $ys ? [min($ys), max($ys)] : null, 'note' => $note, 'cut' => $cut];
+    }
+    if ($share) { // 🔒 le nom d'une personne cachée, écrit à la main dans un titre ou une note
+        require_once __DIR__ . '/visibilite.php'; require_once __DIR__ . '/noms_caches.php';
+        if ($noms = noms_caches($pdo, vis_guest_hidden_ids($pdo))) { noms_retirer_partout($out, $noms); }
     }
     return ['layers' => $out, 'years' => $all ? [min($all), max($all)] : null, 'share' => $share, 'hidden' => $hidden !== null ? count($hidden) : 0];
 }
@@ -945,12 +950,13 @@ function mcp_animals(PDO $pdo, array $c): array
 {
     if (!mcp_has_table($pdo, 'animal_observations') || !mcp_has_table($pdo, 'pets')) { return []; }
     $want = $c['f']['pets'] ? array_fill_keys($c['f']['pets'], true) : null;
-    $names = [];
+    $names = []; $conf = []; // 🔒 pour partager : jamais un animal dont la fiche est confidentielle
+    if ($c['hidden'] !== null) { $conf = array_fill_keys(array_map('intval', $pdo->query('SELECT p.id FROM pets p JOIN main.persons f ON f.id=p.person_id WHERE f.is_private=1')->fetchAll(PDO::FETCH_COLUMN)), true); }
     foreach ($pdo->query('SELECT id, data_json FROM pets') as $r) { $d = json_decode((string) $r['data_json'], true) ?: []; $names[(int) $r['id']] = (string) ($d['name'] ?? $d['nom'] ?? ('Animal ' . $r['id'])); }
     $o = [];
     foreach ($pdo->query('SELECT o.id, o.pet_id, o.obs_iso, o.obs_date, o.lat, o.lon, o.place_text, o.note, pl.latitude AS plat, pl.longitude AS plon, pl.name AS pname FROM animal_observations o LEFT JOIN places pl ON pl.id=o.place_id ORDER BY o.obs_iso, o.id') as $r) {
         $pid = (int) $r['pet_id'];
-        if ($want !== null && !isset($want[$pid])) { continue; }
+        if (isset($conf[$pid]) || ($want !== null && !isset($want[$pid]))) { continue; }
         $lat = $r['lat']; $lon = $r['lon']; if (!mcp_ok_coord($lat, $lon)) { $lat = $r['plat']; $lon = $r['plon']; }
         if (!mcp_ok_coord($lat, $lon)) { continue; }
         $y = preg_match('/^(\d{4})/', (string) ($r['obs_iso'] ?? ''), $m) ? (int) $m[1] : (mcp_years((string) $r['obs_date'])[0]);
@@ -959,7 +965,7 @@ function mcp_animals(PDO $pdo, array $c): array
     }
     if (mcp_has_table($pdo, 'animal_gps')) {
         foreach ($pdo->query('SELECT DISTINCT pet_id FROM animal_gps')->fetchAll(PDO::FETCH_COLUMN) as $pid) {
-            $pid = (int) $pid; if ($want !== null && !isset($want[$pid])) { continue; }
+            $pid = (int) $pid; if (isset($conf[$pid]) || ($want !== null && !isset($want[$pid]))) { continue; }
             $n = (int) $pdo->query("SELECT COUNT(*) FROM animal_gps WHERE pet_id=$pid")->fetchColumn();
             $step = max(1, (int) ceil($n / 1500));
             $pts = []; $y0 = null; $y1 = null;

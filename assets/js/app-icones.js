@@ -11,7 +11,8 @@
  *   UI.iconField({name, value, set, …}) → l'élément (une case cachée name=… garde la valeur)
  *   Habillage tout seul (rien à appeler) :
  *     <select data-ui-icons="event">               (le menu reste dessous, caché : ses écouteurs « change » marchent)
- *     un menu des fonds de carte (mapBackgroundSelectHtml) → vignettes des fonds
+ *     un menu des fonds de carte (mapBackgroundSelectHtml) → vignettes des fonds ; une option ajoutée (« Aucun fond »…) donne la sienne :
+ *         data-ui-img="adresse" (vide : aucune) ou data-ui-thumb="fond" (la vignette de ce fond)
  *     <input class="h-be-icon"> / <input data-ui-icon="emoji|<jeu>"> → pastille + grille ; la case garde la valeur
  *   UI.registerIconSet(id, {items, groups, emoji, allowNone, what}) pour un jeu d'icônes propre à un outil.
  *   data-ui-off sur un parent : pas d'habillage.
@@ -121,7 +122,7 @@
     }
     const MAP_GROUP_ICONS = {standard: '🗺', historical: '📜', ign_fr: '🇫🇷', nls_gb: '🇬🇧', usgs: '🇺🇸', nasa: '🛰', ign_es: '🇪🇸'};
     SETS.mapbg = {what: 'fond', kind: 'bg', get title() { return i18n('Choisir un fond de carte'); },
-        fromOption: (o, it) => { const m = it.l.match(/^(.*?)\s*\(([^)]+)\)\s*$/); return {...it, g: '', l: m ? m[1] : it.l, sub: m ? m[2] : '', k: it.l + ' ' + it.v.replace(/_/g, ' ') + (/(satellite|ortho|photo|landsat|modis|imagery)/i.test(it.l + it.v) ? ' satellite photo aérienne' : '') + (/(relief|topo|physique)/i.test(it.l) ? ' relief montagne' : '') + mapWhere(o, it.v), img: mapThumb(it.v)}; },
+        fromOption: (o, it) => { const m = it.l.match(/^(.*?)\s*\(([^)]+)\)\s*$/); return {...it, g: '', l: m ? m[1] : it.l, sub: m ? m[2] : '', k: it.l + ' ' + it.v.replace(/_/g, ' ') + (/(satellite|ortho|photo|landsat|modis|imagery)/i.test(it.l + it.v) ? ' satellite photo aérienne' : '') + (/(relief|topo|physique)/i.test(it.l) ? ' relief montagne' : '') + mapWhere(o, it.v), img: o.dataset.uiImg ?? mapThumb(o.dataset.uiThumb || it.v)}; },
         groupIcon: label => { const s = fold(label); return /histor/.test(s) ? '📜' : /ign/.test(s) && /france/.test(s) || /^france/.test(s) ? '🇫🇷' : /amerique|quebec|uruguay/.test(s) ? '🌎' : /bretagne|nls/.test(s) ? '🇬🇧' : /usgs|etats/.test(s) ? '🇺🇸' : /nasa/.test(s) ? '🛰' : /espagne/.test(s) ? '🇪🇸' : /suisse|swisstopo/.test(s) ? '🇨🇭' : /norvege|kartverket/.test(s) ? '🇳🇴' : /japon|gsi/.test(s) ? '🇯🇵' : /pays-bas|pdok/.test(s) ? '🇳🇱' : /allemagne|basemap\.de/.test(s) ? '🇩🇪' : /monde|geolog|corine|macrostrat/.test(s) ? '🌍' : '🗺'; }};
     UI._mapGroupIcons = MAP_GROUP_ICONS;
     SETS.emoji = {what: 'icône', emoji: true, items: [], groups: []};

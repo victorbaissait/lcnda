@@ -1,0 +1,275 @@
+fr ¦ uk
+# 🌐 Poser une question dans 8 langues (lib/question_i18n.php) : la question récrite en français, la réponse dans la langue de l’app
+question lue en {lang} ¦ мова питання: {lang}
+Je n’ai pas compris la question. Exemples : « {a} », « {b} », « {c} ». ¦ Я не зрозумів питання. Приклади: «{a}», «{b}», «{c}».
+# les mots qui ont servi
+né le même jour (jour et mois) que {name} ¦ народжені того самого дня (день і місяць), що й {name}
+personne de référence introuvable (« moi » = la personne de départ de l’arbre) ¦ особу для порівняння не знайдено («я» = вихідна особа дерева)
+plusieurs fiches ¦ кілька карток
+parmi les ancêtres de la personne de départ ¦ серед предків вихідної особи
+lieu : {x} ¦ місце: {x}
+{what} de « {name} » ¦ {what}: «{name}»
+{what} de {name} ¦ {what}: {name}
+{n} fiches portent ce nom : réponse pour celle-ci ¦ карток із цим іменем: {n}; відповідь для цієї
+Plusieurs fiches ont le prénom « {word} » : laquelle ? Choisis-la ci-dessus (« Répondre pour celle-ci »), ou écris aussi le nom de famille. ¦ Кілька карток мають ім’я «{word}»: яка саме? Вибери її вище («Відповісти для цієї») або допиши прізвище.
+1 fiche répond à la question. ¦ Знайдено 1 картку.
+{n} fiches répondent à la question. ¦ Знайдено карток: {n}.
+# frères et sœurs, réponses de parenté
+même mère : {name} ¦ та сама мати: {name}
+même père : {name} ¦ той самий батько: {name}
+parent en commun : {name} ¦ спільний батько чи мати: {name}
+Mêmes parents : {list}. ¦ Ті самі батьки: {list}.
+{n} demi-frère(s) ou demi-sœur(s) ¦ Зведені брати й сестри ({n})
+Un seul parent connu, frère ou demi-frère ? {list}. ¦ Відомий лише один із батьків: рідні чи зведені? {list}.
+Non : ¦ Ні:
+{name} a {what} dans l’arbre, mais aucun ne répond aux autres critères de la question. ¦ {name}: у дереві є {what}, але ніхто з них не відповідає іншим умовам питання.
+Oui, {what}. ¦ Так, {what}.
+Non : aucun {kin} connu dans l’arbre pour {name}. ¦ Ні: у дереві не знайдено «{kin}» для {name}.
+{name} : {what}. ¦ {name}: {what}.
+Aucun {kin} connu dans l’arbre pour {name}. ¦ У дереві не знайдено «{kin}» для {name}.
+# les mots de parenté, au singulier et au pluriel (QUESTION_RELATIONS) : pl = un|quelques|beaucoup
+=parenté|arrière-grands-parents ¦ прадідусь або прабабуся|прадідусі й прабабусі|прадідусів і прабабусь
+=parenté|arrière-grands-pères ¦ прадідусь|прадідусі|прадідусів
+=parenté|arrière-grands-mères ¦ прабабуся|прабабусі|прабабусь
+=parenté|grands-parents paternels ¦ дідусь або бабуся по батькові|дідусі й бабусі по батькові|дідусів і бабусь по батькові
+=parenté|grands-parents maternels ¦ дідусь або бабуся по матері|дідусі й бабусі по матері|дідусів і бабусь по матері
+=parenté|grands-pères paternels ¦ дідусь по батькові|дідусі по батькові|дідусів по батькові
+=parenté|grands-pères maternels ¦ дідусь по матері|дідусі по матері|дідусів по матері
+=parenté|grands-mères paternelles ¦ бабуся по батькові|бабусі по батькові|бабусь по батькові
+=parenté|grands-mères maternelles ¦ бабуся по матері|бабусі по матері|бабусь по матері
+=parenté|oncles paternels ¦ дядько по батькові|дядьки по батькові|дядьків по батькові
+=parenté|oncles maternels ¦ дядько по матері|дядьки по матері|дядьків по матері
+=parenté|tantes paternelles ¦ тітка по батькові|тітки по батькові|тіток по батькові
+=parenté|tantes maternelles ¦ тітка по матері|тітки по матері|тіток по матері
+=parenté|oncles et tantes ¦ дядько або тітка|дядьки й тітки|дядьків і тіток
+=parenté|neveux et nièces ¦ племінник або племінниця|племінники й племінниці|племінників і племінниць
+=parenté|beaux-parents ¦ батько або мати подружжя|батьки чоловіка чи дружини|батьків чоловіка чи дружини
+=parenté|beaux-pères ¦ свекор чи тесть|свекри чи тесті|свекрів чи тестів
+=parenté|belles-mères ¦ свекруха чи теща|свекрухи чи тещі|свекрух чи тещ
+=parenté|beaux-frères et belles-sœurs ¦ шурин, дівер, зовиця чи своячка|шурини, дівери, зовиці й своячки|шуринів, діверів, зовиць і своячок
+=parenté|beaux-frères ¦ шурин чи дівер|шурини чи дівери|шуринів чи діверів
+=parenté|belles-sœurs ¦ зовиця чи своячка|зовиці чи своячки|зовиць чи своячок
+=parenté|belles-filles ¦ невістка|невістки|невісток
+=parenté|beaux-fils ¦ зять|зяті|зятів
+=parenté|parrains et marraines ¦ хрещений батько або хрещена мати|хрещені батьки|хрещених батьків
+=parenté|arrière-petits-enfants ¦ правнук або правнучка|правнуки|правнуків
+=parenté|arrière-petits-fils ¦ правнук|правнуки|правнуків
+=parenté|arrière-petites-filles ¦ правнучка|правнучки|правнучок
+=parenté|petits-enfants ¦ онук або онука|онуки|онуків
+=parenté|petits-fils ¦ онук|онуки|онуків
+=parenté|petites-filles ¦ онучка|онучки|онучок
+=parenté|grands-parents ¦ дідусь або бабуся|дідусі й бабусі|дідусів і бабусь
+=parenté|grands-pères ¦ дідусь|дідусі|дідусів
+=parenté|grands-mères ¦ бабуся|бабусі|бабусь
+=parenté|descendants ¦ нащадок|нащадки|нащадків
+=parenté|ancêtres ¦ предок|предки|предків
+=parenté|enfants ¦ дитина|дитини|дітей
+=parenté|fils ¦ син|сини|синів
+=parenté|filles ¦ донька|доньки|доньок
+=parenté|parents ¦ батько або мати|батьки|батьків
+=parenté|pères ¦ батько|батьки|батьків
+=parenté|mères ¦ мати|матері|матерів
+=parenté|demi-frères et demi-sœurs ¦ зведений брат або зведена сестра|зведені брати й сестри|зведених братів і сестер
+=parenté|frères et sœurs ¦ брат або сестра|брати й сестри|братів і сестер
+=parenté|demi-frères ¦ зведений брат|зведені брати|зведених братів
+=parenté|demi-sœurs ¦ зведена сестра|зведені сестри|зведених сестер
+=parenté|frères ¦ брат|брати|братів
+=parenté|sœurs ¦ сестра|сестри|сестер
+=parenté|conjoints ¦ чоловік або дружина|чоловіки або дружини|чоловіків або дружин
+=parenté|oncles ¦ дядько|дядьки|дядьків
+=parenté|tantes ¦ тітка|тітки|тіток
+=parenté|neveux ¦ племінник|племінники|племінників
+=parenté|nièces ¦ племінниця|племінниці|племінниць
+=parenté|gendres ¦ зять|зяті|зятів
+=parenté|brus ¦ невістка|невістки|невісток
+=parenté|parrains ¦ хрещений батько|хрещені батьки|хрещених батьків
+=parenté|marraines ¦ хрещена мати|хрещені матері|хрещених матерів
+=parenté|filleuls ¦ хрещеник або хрещениця|хрещеники|хрещеників
+# un lien de sang (lib/question_i18n.php, qi_kin_label), sans article
+lien|père ou mère ¦ батько або мати
+lien|grand-père ou grand-mère ¦ дідусь або бабуся
+lien|arrière-grand-père ou arrière-grand-mère ¦ прадідусь або прабабуся
+lien|ancêtre à la {n}e génération ¦ предок у {n}-му поколінні
+lien|fils ou fille ¦ син або донька
+lien|petit-fils ou petite-fille ¦ онук або онука
+lien|arrière-petit-fils ou arrière-petite-fille ¦ правнук або правнучка
+lien|descendant à la {n}e génération ¦ нащадок у {n}-му поколінні
+lien|frère ou sœur ¦ брат або сестра
+lien|oncle ou tante ¦ дядько або тітка
+lien|grand-oncle ou grand-tante ¦ двоюрідний дідусь або двоюрідна бабуся
+lien|neveu ou nièce ¦ племінник або племінниця
+lien|petit-neveu ou petite-nièce ¦ внучатий племінник або внучата племінниця
+lien|cousin germain ou cousine germaine ¦ двоюрідний брат або двоюрідна сестра
+lien|cousin au {n}e degré ¦ кузен {n}-го ступеня
+lien|cousine au {n}e degré ¦ кузина {n}-го ступеня
+lien|cousin ou cousine au {n}e degré ¦ кузен або кузина {n}-го ступеня
+lien|la même personne ¦ та сама особа
+lien|demi- ¦ зведений(-а)_
+avec {n} génération(s) d’écart ¦ (різниця в поколіннях: {n})
+# lien entre deux personnes (lib/question_more.php)
+question|lien de parenté ¦ родинний зв’язок
+{x} est le conjoint de {y}. ¦ {x} і {y} — подружжя.
+Par alliance : {x} est le conjoint de {o}, qui est {kin} de {y}. ¦ Через шлюб: {x} у шлюбі з {o} ({kin} для {y}).
+Par alliance : {x} est {kin} de {o}, conjoint de {y}. ¦ Через шлюб: {x} — {kin} для {o} (у шлюбі з {y}).
+Par alliance : {x} est le conjoint de {ox}, qui est {kin} de {oy}, conjoint de {y}. ¦ Через шлюб: {x} у шлюбі з {ox} — {kin} для {oy} (у шлюбі з {y}).
+Aucun ancêtre commun connu dans l’arbre entre {x} et {y}. ¦ У дереві немає відомого спільного предка для {x} і {y}.
+{kin} de {y} ¦ {kin} для {y}
+{x} est {kin} de {y}. ¦ {x} — {kin} для {y}.
+Ancêtre(s) commun(s) : {anc}. ¦ Спільні предки: {anc}.
+question|Ancêtre(s) commun(s) ¦ Спільні предки
+question|Degré (droit civil) ¦ Ступінь (цивільне право)
+question|Lien ¦ Спорідненість
+question|Moyenne ¦ Середнє
+question|Le plus ¦ Найбільше
+question|Fiches ¦ Картки
+{name} : {n} cousin(s). ¦ {name} — кузени й кузини: {n}.
+Aucun cousin connu dans l’arbre pour {name}. ¦ У дереві немає відомих кузенів і кузин для {name}.
+cousins de {name} ¦ кузени й кузини: {name}
+# faits d’une personne
+Attention, dates incohérentes : le décès ({d}) est daté avant la naissance ({b}). Vérifie la fiche de {name}. ¦ Увага, дати не узгоджуються: смерть ({d}) записана раніше за народження ({b}). Перевір картку {name}.
+décès avant la naissance ¦ смерть раніше за народження
+{name} aurait {age} aujourd’hui (décès en {y}). ¦ {name}: сьогодні було б {age} (смерть у {y} р.).
+{name} aurait {age} aujourd’hui. ¦ {name}: сьогодні було б {age}.
+{name} avait {age} à son mariage ({y}). ¦ {name}: на час шлюбу — {age} ({y} р.).
+{name} est mort(e) à {age}. ¦ {name}: вік смерті — {age}.
+{name} s’est marié(e) {when}. ¦ {name}: шлюб {when}.
+Pas de mariage daté pour {name}. ¦ {name}: шлюбу з датою немає.
+{name} est né(e) à {place}{when}. ¦ {name}: місце народження — {place}{when}.
+{name} est mort(e) à {place}{when}. ¦ {name}: місце смерті — {place}{when}.
+{name} est né(e) {when}{place}. ¦ {name}: народження {when}{place}.
+{name} est mort(e) {when}{place}. ¦ {name}: смерть {when}{place}.
+Le lieu n’est pas connu pour {name}. ¦ {name}: місце невідоме.
+La date n’est pas connue pour {name}. ¦ {name}: дата невідома.
+question|âge aujourd’hui ¦ вік сьогодні
+# époques, comptes, dates
+Plusieurs villes de ta base s’appellent « {w} » : laquelle ? Choisis-la ci-dessous. ¦ У твоїй базі кілька міст мають назву «{w}»: яке саме? Вибери його нижче.
+question|plusieurs villes ¦ кілька міст
+{n} personne(s) avaient environ {a} ans en {y} (nées vers {b}). ¦ Осіб віком близько {a} років у {y} році (народжені близько {b} р.): {n}.
+vivants pendant {x} ¦ живі в період «{x}»
+vivants en {y} ¦ живі у {y} році
+Dont {n} homme(s) en âge d’être mobilisés (18 à 45 ans) : à chercher dans les registres matricules et Mémoire des hommes. ¦ З них чоловіків призовного віку (від 18 до 45 років): {n}. Шукай їх у французьких послужних списках (registres matricules) і на Mémoire des hommes.
+{n} personne(s) ont vécu {x}. ¦ Жили в період «{x}»: {n}.
+{n} personne(s) ont vécu en {y}. ¦ Жили у {y} році: {n}.
+la Grande Guerre (1914-1918) ¦ Перша світова війна (1914–1918)
+la Seconde Guerre mondiale (1939-1945) ¦ Друга світова війна (1939–1945)
+la guerre de 1870-1871 ¦ Франко-прусська війна (1870–1871)
+la guerre d’Algérie (1954-1962) ¦ Алжирська війна (1954–1962)
+la Révolution française (1789-1799) ¦ Французька революція (1789–1799)
+le Premier Empire (1804-1815) ¦ Перша імперія (1804–1815)
+la Commune de Paris (1871) ¦ Паризька комуна (1871)
+la grippe espagnole (1918-1919) ¦ Іспанський грип (1918–1919)
+la Belle Époque (1890-1914) ¦ Прекрасна епоха (1890–1914)
+{n} animal(aux) dans la base. ¦ Тварин у базі: {n}.
+{n} personne(s) dans la base. ¦ Осіб у базі: {n}.
+(sans compter {n} animal(aux)) ¦ (не рахуючи тварин: {n})
+question|personnes dans la base ¦ люди в базі
+question|animaux ¦ тварини
+question|Aucun animal dans la base. ¦ У базі немає тварин.
+{n} personne(s) — {what} {when}. ¦ Осіб: {n} — {what} {when}.
+avant {n} ans ¦ до {n} років
+à moins de {n} ans ¦ у віці менше ніж {n} років
+après {n} ans ¦ після {n} років
+à plus de {n} ans ¦ у віці понад {n} років
+# records, moyennes, les plus fréquents
+question|plus longue vie ¦ найдовше життя
+question|mort le plus jeune ¦ смерть у наймолодшому віці
+question|familles les plus nombreuses ¦ найбільші родини
+question|plus grand écart d’âge entre époux ¦ найбільша різниця у віці між подружжям
+question|mariés les plus âgés ¦ найстарші на час шлюбу
+question|mariés les plus jeunes ¦ наймолодші на час шлюбу
+question|les plus anciens ¦ найдавніші
+question|nombre moyen d’enfants par couple ¦ середня кількість дітей на пару
+âge moyen au premier mariage ¦ середній вік при першому шлюбі
+âge moyen à la naissance du premier enfant ¦ середній вік при народженні першої дитини
+(adultes) ¦ (дорослі)
+{who} a vécu le plus longtemps : {age}. ¦ Найдовше прожив(ла) {who}: {age}.
+{who} : {n} enfant(s). ¦ {who}: дітей — {n}.
+{a} et {b} (mariés en {y}) ¦ {a} і {b} (шлюб у {y} р.)
+{x} d’écart ¦ різниця: {x}
+{who}, né(e) en {y}. ¦ {who}, рік народження: {y}.
+{avg} ans (médiane {med}, sur {n}) ¦ {avg} року (медіана {med}, осіб: {n})
+En moyenne {avg} enfants par couple (sur {n} couples avec enfants ; de {min} à {max}). ¦ У середньому на пару припадає {avg} дитини (пар із дітьми: {n}; від {min} до {max}).
+{what} : {avg} ans ¦ {what}: {avg} року
+(hommes {m}, femmes {f}) ¦ (чоловіки {m}, жінки {f})
+La mortalité des enfants fait beaucoup baisser cette moyenne : demande « âge moyen au décès des adultes ». ¦ Дитяча смертність дуже знижує це середнє: запитай «середній вік смерті дорослих».
+{what} : en tête, « {k} » ({n} fois sur {tot}), puis {rest}. ¦ {what}: на першому місці «{k}» ({n} з {tot}), далі {rest}.
+prénoms les plus fréquents ¦ найчастіші імена
+noms les plus fréquents ¦ найчастіші прізвища
+métiers les plus fréquents ¦ найчастіші професії
+mois des naissances ¦ місяці народжень
+mois des décès ¦ місяці смертей
+mois des mariages ¦ місяці шлюбів
+saisons des naissances ¦ пори року народжень
+saisons des décès ¦ пори року смертей
+saisons des mariages ¦ пори року шлюбів
+lieux de naissance les plus fréquents ¦ найчастіші місця народження
+lieux de décès les plus fréquents ¦ найчастіші місця смерті
+question|Aucune fiche avec une naissance et un décès datés. ¦ Немає карток із датами народження і смерті.
+question|Pas assez de dates (naissance et mariage). ¦ Замало дат (народження і шлюб).
+question|Pas assez de dates pour calculer. ¦ Замало дат для обчислення.
+question|Pas de données. ¦ Немає даних.
+question|C’est la même personne. ¦ Це та сама особа.
+question|ancêtres trouvés par génération ¦ предки, знайдені в кожному поколінні
+Génération {g} — {name} ¦ Покоління {g} — {name}
+arrière-arrière-grands-parents ¦ прапрадідусі й прапрабабусі
+{n} ancêtres possibles ¦ можливих предків: {n}
+la personne de départ ({name}) ¦ вихідна особа ({name})
+ancêtres de {name} ¦ предки: {name}
+pour la personne de départ : {name} ¦ для вихідної особи: {name}
+{who} : {n} ancêtre(s) connu(s) sur {g} génération(s) ¦ {who}: відомих предків — {n}, поколінь — {g}
+{n} place(s) occupée(s) par un même ancêtre : implexe ¦ місць, які займає той самий предок: {n} (імплекс)
+sans implexe ¦ без імплексу
+Aucun ancêtre connu pour {who}. ¦ {who}: відомих предків немає.
+{n} personne(s). ¦ Осіб: {n}.
+question|date impossible ¦ неможлива дата
+question|dates incohérentes ¦ дати не узгоджуються
+décès ou inhumation ¦ смерть або поховання
+# l’écran « Poser une question » (assets/js/heritage-links.js)
+Sans Internet, en français ou dans une autre langue ({langues}) : l’app comprend les formules courantes (métier, lieu, avant / après / entre / siècle, prénom, nom, naissance, mariage, décès, « ancêtres », « le même jour que moi », et la parenté d’une fiche : « Jean Dupont a-t-il eu des enfants ? », « les petites-filles de Marie Durand », parents, frères et sœurs, conjoints, descendants). ¦ Без інтернету, українською або іншою мовою ({langues}): застосунок розуміє звичні формулювання (професія, місце, до / після / між / століття, ім’я, прізвище, народження, шлюб, смерть, «предки», «в один день зі мною», а також рідних людини з картки: «Чи були в Jean Dupont діти?», «онучки Marie Durand», батьки, брати й сестри, подружжя, нащадки).
+Écris ta question comme tu la dirais, en français ou dans une autre langue ({langues}) : l’app cherche dans toute la base, sans Internet. ¦ Напиши запитання звичайними словами, українською або іншою мовою ({langues}): застосунок шукає в усій базі, без інтернету.
+# le siècle écrit comme dans chaque langue ({x} : 18th, XVIII, 18., 18e)
+nés au {x} siècle ¦ народжені в {x} столітті
+nées au {x} siècle ¦ народжені в {x} столітті
+au {n}e siècle ¦ у {n}-му столітті
+# la FAQ, quand aucune réponse ne vient (assets/js/heritage-more.js)
+Pas de réponse avec ces mots : essaie d’autres mots (« photo », « sauvegarde », « arbre »…). Pour une question sur ta généalogie elle-même (« Qui était boulanger à Lille ? »), va dans Recherche → « Poser une question ». ¦ Із цими словами відповіді немає: спробуй інші («фото», «резервна копія», «дерево»…). Запитання про саму твою генеалогію («Хто був пекарем у Ліллі?») постав у розділі «Дослідження» → «Поставити запитання».
+# des textes de la réponse dont la clé est dans un autre fichier français (tout-chercher.tsv, monographie.tsv, tout-sur.tsv…), pas encore traduits en ukrainien
+naissance ou baptême ¦ народження або хрещення
+métier : {x} ¦ професія: {x}
+prénom : {x} ¦ ім’я: {x}
+nom : {x} ¦ прізвище: {x}
+en {y} ¦ {y} року
+le {date} ¦ {date}
+après {y} ¦ після {y}
+{a} ans en {y} ¦ вік у {y} році: {a}
+âge au décès : {x} ¦ вік смерті: {x}
+âge moyen au décès ¦ середній вік смерті
+{n} enfant(s) ¦ дітей: {n}
+la personne de départ ¦ вихідна особа
+Aucune personne. ¦ Нікого не знайдено.
+vivants ¦ живі
+descendants ¦ нащадки
+conjoints ¦ подружжя
+petits-enfants ¦ онуки
+frères et sœurs ¦ брати й сестри
+hiver ¦ зима
+printemps ¦ весна
+été ¦ літо
+automne ¦ осінь
+# les langues (« мова питання: польська »)
+anglais ¦ англійська
+espagnol ¦ іспанська
+allemand ¦ німецька
+italien ¦ італійська
+portugais ¦ португальська
+polonais ¦ польська
+roumain ¦ румунська
+tchèque ¦ чеська
+hongrois ¦ угорська
+ukrainien ¦ українська
+serbe ¦ сербська
+slovène ¦ словенська
+norvégien ¦ норвезька
+suédois ¦ шведська
+danois ¦ данська
+finnois ¦ фінська

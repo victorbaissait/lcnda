@@ -58,15 +58,15 @@
     function roomSurfaces(H, f, rm) {
         const pts = roomOutline(f, rm), tot = area(pts); if (rm.void) return {area: 0, carrez: 0, hmin: 0, hmax: 0};
         const at = atticOf(H, f), full = Number(f.height || 270); if (!at) return {area: tot, carrez: full >= 180 ? tot : 0, hmin: full, hmax: full};
-        const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), step = 10; let n = 0, ok = 0, hmin = Infinity, hmax = 0;
-        for (let x = Math.min(...xs) + step / 2; x < Math.max(...xs); x += step) for (let y = Math.min(...ys) + step / 2; y < Math.max(...ys); y += step) { if (!pointIn(pts, [x, y])) continue; n++; const h = heightAt(H, f, [x, y], at); hmin = Math.min(hmin, h); hmax = Math.max(hmax, h); if (h >= 180) ok++; }
+        const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), sx = Math.max(10, (x1 - x0) / 1000), sy = Math.max(10, (y1 - y0) / 1000); let n = 0, ok = 0, hmin = Infinity, hmax = 0; // au-delà de 100 m, la grille s'élargit : un mur tapé trop long ne fige pas la page
+        for (let x = x0 + sx / 2; x < x1; x += sx) for (let y = y0 + sy / 2; y < y1; y += sy) { if (!pointIn(pts, [x, y])) continue; n++; const h = heightAt(H, f, [x, y], at); hmin = Math.min(hmin, h); hmax = Math.max(hmax, h); if (h >= 180) ok++; }
         return {area: tot, carrez: n ? tot * ok / n : 0, hmin: n ? hmin : full, hmax: n ? hmax : full};
     }
     /** les bandes de moins de 1,80 m (plan des combles) : des carrés de 20 cm, regroupés par ligne */
     function lowZones(H, f, step = 20) {
         const at = atticOf(H, f); if (!at) return [];
-        const out = [], {box} = at;
-        for (let y = box.y0; y < box.y1; y += step) { let run = null; for (let x = box.x0; x <= box.x1; x += step) { const low = x < box.x1 && heightAt(H, f, [x + step / 2, y + step / 2], at) < 180; if (low && !run) run = [x, y]; if (!low && run) { out.push([run[0], y, x - run[0], step]); run = null; } } }
+        const out = [], {box} = at, sx = Math.max(step, (box.x1 - box.x0) / 1000); step = Math.max(step, (box.y1 - box.y0) / 1000);
+        for (let y = box.y0; y < box.y1; y += step) { let run = null; for (let x = box.x0; x <= box.x1; x += sx) { const low = x < box.x1 && heightAt(H, f, [x + sx / 2, y + step / 2], at) < 180; if (low && !run) run = [x, y]; if (!low && run) { out.push([run[0], y, x - run[0], step]); run = null; } } }
         return out;
     }
 
@@ -321,7 +321,7 @@ var fi=0;(H.floors||[]).forEach(function(f,i){if(f.level===0)fi=i;});window.LCND
         if (k === 'tourvideo') { const n = (H.tour || []).length; if (!n) return toast('Pose d’abord des arrêts : vue 3D → 🚶 Visiter → 📍 Arrêt ici.', 'error');
             const mimeOk = typeof MediaRecorder !== 'undefined', mp4 = mimeOk && ['video/mp4;codecs=avc1.42E01E', 'video/mp4'].some(m => MediaRecorder.isTypeSupported?.(m));
             return open({eyebrow: 'MAISON', title: '🎬 La vidéo de la visite guidée', submitLabel: i18n('⤓ Exporter la vidéo en {fmt}', {fmt: mp4 ? 'MP4' : 'WebM'}), body: `<p class="muted small">${i18n('{stops} : la caméra glisse de l’un à l’autre, et le texte de chaque arrêt s’affiche en sous-titre. La vidéo se fait en temps réel (environ {s} secondes) : laisse la fenêtre ouverte.', {stops: nW(n, '{n} arrêt', '{n} arrêts'), s: Math.round((H.tour || []).reduce((a, t) => a + Math.max(3.5, String(t.text || '').length * .065) + 1.6, 2.2))})}</p>
-                <div class="form-grid"><label>Format<select name="size"><option value="1280x720">Paysage 1280 × 720 (écran)</option><option value="1080x1080">Carré 1080 × 1080 (messages)</option><option value="720x1280">Portrait 720 × 1280 (téléphone)</option></select></label>
+                <div class="form-grid"><label>${i18n('Format')}<select name="size"><option value="1280x720">Paysage 1280 × 720 (écran)</option><option value="1080x1080">Carré 1080 × 1080 (messages)</option><option value="720x1280">Portrait 720 × 1280 (téléphone)</option></select></label>
                 <label>Titre au début<input name="title" maxlength="80" value="${esc(ctx.name || i18n('Maison de famille'))}"></label></div>
                 <label class="checkbox-line"><input type="checkbox" name="keep" checked> Ranger aussi une copie dans les médias</label>${mimeOk ? '' : '<p class="small">⛔ Ce navigateur ne sait pas enregistrer de vidéo : garde « ⤓ Images de la visite ».</p>'}
                 <div class="h-progress" hidden data-hs-vprog><span></span></div><p class="muted small" data-hs-vstat></p>`,

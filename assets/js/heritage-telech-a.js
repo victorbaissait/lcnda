@@ -300,10 +300,10 @@
     /* ─────────── 🗺 les fonds de carte ─────────── */
     const OSM_KEY = 'ta_osm_offline';
     ext.mapBackgrounds = ext.mapBackgrounds || {};
-    ext.mapBackgrounds.ta_clc1990 = {label: 'CORINE Land Cover 1990 (occupation du sol)', url: (z, x, y) => (z <= 16 ? wmts('clc1990', z, x, y) : '')};
-    ext.mapBackgrounds.ta_clc2018 = {label: 'CORINE Land Cover 2018 (occupation du sol)', url: (z, x, y) => (z <= 16 ? wmts('clc2018', z, x, y) : '')};
+    ext.mapBackgrounds.ta_clc1990 = {label: 'CORINE Land Cover 1990 (occupation du sol)', attribution: 'CORINE Land Cover — UE, Copernicus (SDES)', url: (z, x, y) => (z <= 16 ? wmts('clc1990', z, x, y) : '')};
+    ext.mapBackgrounds.ta_clc2018 = {label: 'CORINE Land Cover 2018 (occupation du sol)', attribution: 'CORINE Land Cover — UE, Copernicus (SDES)', url: (z, x, y) => (z <= 16 ? wmts('clc2018', z, x, y) : '')};
     ext.mapBackgrounds.ta_hydro = {label: 'Cours d’eau et plans d’eau (IGN, à superposer)', overlay: true, url: (z, x, y) => (z >= 6 && z <= 18 ? wmts('hydro', z, x, y) : '')};
-    ext.mapBackgrounds[OSM_KEY] = {label: 'OpenStreetMap hors ligne (packs régionaux)', url: (z, x, y) => `api.php?action=telech_a_osm_tile&z=${z}&x=${x}&y=${y}`};
+    ext.mapBackgrounds[OSM_KEY] = {label: 'OpenStreetMap hors ligne (packs régionaux)', attribution: ['© les contributeurs d’OpenStreetMap (ODbL)', 'OpenMapTiles (CC BY 4.0)'], url: (z, x, y) => `api.php?action=telech_a_osm_tile&z=${z}&x=${x}&y=${y}`};
     ext.tileCategories = ext.tileCategories || [];
     if (!ext.tileCategories.some(c => c.id === 'telech_a')) ext.tileCategories.push({id: 'telech_a', label: 'Le village tel qu’il était (Copernicus, IGN, OSM hors ligne)',
         items: [['ta_clc1990', 'CORINE Land Cover 1990'], ['ta_clc2018', 'CORINE Land Cover 2018'], ['ta_hydro', 'Cours d’eau (IGN, à superposer)'], [OSM_KEY, 'OpenStreetMap hors ligne']]});

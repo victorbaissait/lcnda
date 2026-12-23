@@ -1118,7 +1118,7 @@
         /* ── 🔎 chercher dans le musée (titres, cartels, descriptions, noms), puis y aller ── */
         function openSearch() {
             const o = $('[data-lm-overlay]');
-            o.innerHTML = `<div class="lm-sheet lm-search"><button type="button" class="lm-close" data-lm-close aria-label="${esc(T('Fermer'))}">×</button><div class="lm-sheet-text"><h3>🔎 ${esc(T('Chercher dans le musée'))}</h3><input type="search" data-lm-q placeholder="${esc(T('Titre, cartel, nom d’une personne…'))}" aria-label="${esc(T('Chercher'))}"><p class="lm-muted" data-lm-n></p><ul class="lm-results" data-lm-res></ul></div></div>`;
+            o.innerHTML = `<div class="lm-sheet lm-search"><button type="button" class="lm-close" data-lm-close aria-label="${esc(T('Fermer'))}">×</button><div class="lm-sheet-text"><h3>🔍 ${esc(T('Chercher dans le musée'))}</h3><input type="search" data-lm-q placeholder="${esc(T('Titre, cartel, nom d’une personne…'))}" aria-label="${esc(T('Chercher'))}"><p class="lm-muted" data-lm-n></p><ul class="lm-results" data-lm-res></ul></div></div>`;
             o.hidden = false; o.querySelector('[data-lm-close]').addEventListener('click', closeOverlay);
             const q = o.querySelector('[data-lm-q]'), res = o.querySelector('[data-lm-res]'), wall = {back: T('mur du fond'), left: T('mur de gauche'), right: T('mur de droite'), front: T('mur d’entrée'), center: T('au milieu')};
             const run = () => {

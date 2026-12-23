@@ -662,7 +662,7 @@ function hist_http_get(string $url, ?array $range, int $max, string $what): stri
     if (!function_exists('curl_init')) { throw new RuntimeException(i18n_t('Téléchargement impossible : PHP n’a pas l’extension curl.')); }
     for ($hop = 0; $hop < 7; $hop++) {
         $resolve = link_safe_resolve($url);
-        if ($resolve === null) { throw new RuntimeException(i18n_t('Adresse refusée : seulement une adresse publique en http ou https.')); }
+        if ($resolve === null) { throw new RuntimeException(link_refused_text(true)); }
         $body = ''; $too = false;
         $ch = curl_init($url);
         curl_setopt_array($ch, ($resolve !== '' ? [CURLOPT_RESOLVE => [$resolve]] : []) + ($range ? [CURLOPT_RANGE => $range[0] . '-' . $range[1]] : []) + [
@@ -750,7 +750,7 @@ function hist_dl_step(array $data): array
             $from = $have - $start; $to = min($part['size'] - 1, $from + HIST_DL_STEP - 1);
             $bytes = hist_dl_get($part['name'], [$from, $to], HIST_DL_STEP + 1024);
             if (strlen($bytes) !== $to - $from + 1) { throw new RuntimeException(i18n_t('Morceau incomplet reçu : réessaie (la reprise garde ce qui est déjà là).')); }
-            $out = fopen($path, 'ab'); fwrite($out, $bytes); fclose($out);
+            require_once __DIR__ . '/fichier_recu.php'; received_file_append($path, $bytes);
             clearstatcache(true, $path);
             return ['received' => filesize($path), 'size' => $size, 'done' => filesize($path) >= $size];
         }

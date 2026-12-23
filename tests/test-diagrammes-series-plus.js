@@ -24,6 +24,7 @@ const src = f => fs.readFileSync(path.join(appRoot, f), 'utf8');
 /* ── le bac à sable : tous les diagrammes, comme la page ── */
 const idx = src('index.php');
 const files = [...idx.matchAll(/assets\/js\/((?:heritage-diagram|app-diagram)[^"?]*\.js)/g)].map(m => m[1]).filter(f => f !== 'app-diagrammes-onglet.js');
+files.push(...require('./lib/diagrammes-tard').tardFiles(path.resolve(__dirname, '..'))); // les dessins chargés à la demande : là tout de suite, pour être vérifiés eux aussi
 const STORE = new Map();
 const el = () => ({style: {}, classList: {add() {}, remove() {}, contains() { return false; }, toggle() {}}, setAttribute() {}, appendChild() {}, append() {}, addEventListener() {}, querySelector() { return null; }, querySelectorAll() { return []; }, dataset: {}});
 const API = {calls: [], reply: null};
@@ -43,7 +44,7 @@ const J = v => JSON.parse(JSON.stringify(v));
 const K = k => R.KINDS[k];
 const sample = k => ({kind: k, o: {}, ...J(K(k).sample ? K(k).sample() : {})});
 // les identifiants (cq12, clip3…) changent d'un dessin à l'autre
-const norm = svg => { let out = String(svg).replace(/dgs\d+/g, '').replace(/data-(geo|lay)-wait="[a-z]+\d+"/g, ''); const ids = [...new Set([...out.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]))]; ids.forEach((id, n) => { out = out.split(`"${id}"`).join(`"#${n}"`).split(`#${id})`).join(`#${n})`).split(`"#${id}"`).join(`"##${n}"`); }); return out.replace(/data-geo-map="[a-z0-9]+"/g, ''); };
+const norm = svg => { let out = String(svg).replace(/dgs\d+/g, '').replace(/data-(geo|lay|fb)-wait="[a-z]+\d+"/g, ''); const ids = [...new Set([...out.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]))]; ids.forEach((id, n) => { out = out.split(`"${id}"`).join(`"#${n}"`).split(`#${id})`).join(`#${n})`).split(`"#${id}"`).join(`"##${n}"`); }); return out.replace(/data-geo-map="[a-z0-9]+"/g, ''); };
 const legendOf = svg => [...svg.matchAll(/(?:rx="2" fill="[^"]+"|<line [^>]*stroke-width="[\d.]+"(?: stroke-dasharray="4 3")?)\/><text[^>]*>([^<]+)</g)].map(m => m[1]); // les cases et les traits de la légende
 
 /** un panneau « Depuis l'app » sans navigateur : le bouton (son écouteur), les menus et cases cochées */

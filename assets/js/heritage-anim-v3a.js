@@ -250,7 +250,8 @@
         pane.__an3ctx = ctx; if (pane.__an3) return; pane.__an3 = true;
         pane.addEventListener('click', async e => {
             const b = e.target.closest('[data-an3], [data-an3-stopdel]'); if (!b) return; const c = pane.__an3ctx, L = c.layer(); if (!L || c.ro) return; e.preventDefault();
-            if (b.hasAttribute('data-an3-stopdel')) { const i = Number(b.dataset.an3Stopdel), before = JSON.stringify(L.stops); L.stops.splice(i, 1); c.changed({pane: true}); (A().undoToast || toast)(T('Étape retirée'), {undo: () => { L.stops = JSON.parse(before); c.changed({pane: true}); }}); return; }
+            if (b.hasAttribute('data-an3-stopdel')) { const i = Number(b.dataset.an3Stopdel), before = JSON.stringify(L.stops); L.stops.splice(i, 1); const after = JSON.stringify(L.stops); c.changed({pane: true}); (A().undoToast || toast)(T('Étape retirée'), {undo: () => { const now = pane.isConnected ? pane.__an3ctx.layer() : null, st = JSON.stringify(now?.stops); // la couche telle qu'elle est aujourd'hui (⌘Z l'a refaite)
+                if (now?.id === L.id && st === before) return {already: true}; if (now?.id !== L.id || st !== after) throw new Error(T('d’autres changements ont suivi : utilise ↶ dans la barre de l’outil')); now.stops = JSON.parse(before); pane.__an3ctx.changed({pane: true}); }}); return; }
             const k = b.dataset.an3;
             if (k === 'stopadd') { const P2 = root.LCNDA_PICKER || A(); const it = await P2.openPicker?.({kind: 'place', title: T('Une étape du vol')}); if (!it) return; const q = {name: String(it.title || it.name || '').split(',')[0].slice(0, 60), lat: Number(it.lat), lon: Number(it.lon)}; if (!Number.isFinite(q.lat) || !Number.isFinite(q.lon)) return toast(T('Ce lieu n’a pas de coordonnées.'), 'error'); L.stops = [...(L.stops || []), q]; c.changed({pane: true}); }
             if (k === 'draw') drawPath(c, L);

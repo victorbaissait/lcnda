@@ -351,7 +351,7 @@ function sd_pull(PDO $pdo): array
     $backupDir = DATA_DIR . '/backups';
     if (!is_dir($backupDir)) { @mkdir($backupDir, 0775, true); }
     $pdo->exec('PRAGMA wal_checkpoint(FULL)');
-    $pdo->exec('VACUUM main INTO ' . $pdo->quote($backupDir . '/genealogie-backup-' . date('Ymd-His') . '-' . bin2hex(random_bytes(2)) . '-avant-fusion-dossier.db'));
+    db_copy_to($pdo, $backupDir . '/genealogie-backup-' . date('Ymd-His') . '-' . bin2hex(random_bytes(2)) . '-avant-fusion-dossier.db');
     $old = glob($backupDir . '/genealogie-backup-*-avant-fusion-dossier.db') ?: [];
     usort($old, static fn($a, $b) => filemtime($b) <=> filemtime($a));
     foreach (array_slice($old, 5) as $f) { @unlink($f); }
@@ -417,7 +417,7 @@ function sd_pull(PDO $pdo): array
         $out['merge_id'] = $mergeId;
     } catch (Throwable $e) {
         $pdo->rollBack();
-        throw new RuntimeException('Rien n’a été fusionné : ' . $e->getMessage());
+        throw new RuntimeException('Rien n’a été fusionné : ' . (function_exists('readable_error_message') ? readable_error_message($e) : $e->getMessage()));
     }
     $out['from'] = array_keys($out['from']);
     $out['summary'] = $summary;
@@ -485,6 +485,7 @@ function sd_undo(PDO $pdo, array $data): array
         foreach (array_reverse((array) ($u['rows'] ?? [])) as $r) {
             if (!is_array($r) || !is_string($r['tbl'] ?? null) || !is_string($r['uid'] ?? null)) { continue; }
             $row = is_array($r['row'] ?? null) ? $r['row'] : null;
+            if ($row !== null && !empty($r['change'])) { sync_undelete($pdo, (int) $r['change']); }
             sync_apply_row($pdo, $r['tbl'], $r['uid'], $row === null ? 'delete' : 'update', $row, $errors);
         }
         foreach ((array) ($u['snap'] ?? []) as $sn) {
@@ -549,12 +550,12 @@ function sd_resolve(PDO $pdo, array $data): array
     $theirs = json_decode((string) $c['theirs_json'], true); $theirs = is_array($theirs) ? $theirs : null;
     $mineNow = sync_portable_rows($pdo)[$t][$uid] ?? null;
     if ($choice === 'both' && ($t !== 'notes' || $mineNow === null || $theirs === null)) { throw new RuntimeException('« Garder les deux » marche pour une note.'); }
-    $errors = [];
+    $errors = []; $change = 0;
     $undo = ['mine' => $mineNow, 'snap' => sd_snap_get($pdo, $t, $uid), 'extra' => null];
     $pdo->beginTransaction();
     try {
         if ($choice === 'theirs') {
-            $res = sync_apply_row($pdo, $t, $uid, $theirs === null ? 'delete' : 'update', $theirs, $errors);
+            $res = sync_apply_row($pdo, $t, $uid, $theirs === null ? 'delete' : 'update', $theirs, $errors, true, $change); $undo['change'] = $change;
             if ($res === 'missing') { throw new RuntimeException($errors[0] ?? 'Une fiche liée manque.'); }
             if ($res === 'locked') { throw new RuntimeException('La fiche est verrouillée : déverrouille-la d’abord.'); }
         } elseif ($choice === 'both') {
@@ -588,6 +589,7 @@ function sd_reopen(PDO $pdo, array $data): array
     $pdo->beginTransaction();
     try {
         $mine = is_array($u['mine'] ?? null) ? $u['mine'] : null;
+        if ($mine !== null && !empty($u['change'])) { sync_undelete($pdo, (int) $u['change']); }
         sync_apply_row($pdo, (string) $c['tbl'], (string) $c['uid'], $mine === null ? 'delete' : 'update', $mine, $errors);
         if (is_array($u['extra'] ?? null)) { sync_apply_row($pdo, 'notes', (string) $u['extra']['uid'], 'delete', null, $errors); }
         if (is_array($u['snap'] ?? null)) { $pdo->prepare('INSERT OR REPLACE INTO sync_snapshot(tbl, uid, hash, row_json) VALUES(?,?,?,?)')->execute([(string) $c['tbl'], (string) $c['uid'], (string) $u['snap']['hash'], (string) $u['snap']['row_json']]); }

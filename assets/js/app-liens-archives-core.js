@@ -62,7 +62,7 @@
             build: p => gallica([nameOf(p) || p.last, 'Bulletin des lois']),
             rel: {countries: ['fr'], from: 1789, to: 1931, events: ['NATU'], profiles: ['emigrant', 'soldier'], base: 0.6, why: () => T('Le Bulletin des lois publiait les naturalisations, les pensions et les changements de nom : une recherche plein texte dans Gallica')}}),
         S({key: 'cie_indes', group: 'france', country: 'France', icon: '⚓', label: 'Compagnie des Indes — rôles d’équipage (1720-1794)', source: 'Mémoire des hommes (SHD Lorient)',
-            home: 'https://www.memoiredeshommes.sga.defense.gouv.fr/', copy: 'name', years: [1700, 1794], where: ['fiche', 'marin'], theme: 'routes', words: 'compagnie des indes lorient role d equipage marin matelot navire',
+            home: 'https://www.memoiredeshommes.defense.gouv.fr/', copy: 'name', years: [1700, 1794], where: ['fiche', 'marin'], theme: 'routes', words: 'compagnie des indes lorient role d equipage marin matelot navire',
             rel: {countries: ['fr'], born: [1680, 1780], profiles: ['sailor'], base: 0.3, why: () => T('Un marin du XVIIIᵉ siècle : les rôles d’équipage des navires de la Compagnie des Indes (Lorient)')}}),
         S({key: 'sto', group: 'guerres', country: 'France', icon: '🏭', label: 'STO, requis du travail obligatoire (1942-1945)', source: 'FranceArchives · SHD Caen (DAVCC)',
             home: 'https://francearchives.gouv.fr/', verified: 'partiel', years: [1900, 1945], where: ['fiche', 'militaire'], theme: 'guerres', words: 'sto service du travail obligatoire requis travail obligatoire allemagne 1943 refractaire',

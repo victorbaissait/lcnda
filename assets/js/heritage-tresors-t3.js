@@ -22,7 +22,6 @@
     const RO = () => document.body.classList.contains('is-kiosk') || document.documentElement.classList.contains('base-readonly');
     const toast = (m, k) => A()?.toast?.(m, k);
     const clean = s => String(s || '').replace(/\s+/g, ' ').trim();
-    const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
     /* ═════════ Ce que montre la page ═════════ */
     const bodyOf = page => page?.querySelector('[data-tr-body]');
@@ -79,11 +78,10 @@
     /* ═════════ Les vivants et les fiches confidentielles ne partent pas ═════════ */
     async function hiddenNames() {
         let tr = null; try { tr = await T()?.tree(); } catch (_) { return null; }
-        const set = new Set();
-        (tr?.people || []).filter(p => p.living || p.priv || p.sh).forEach(p => [p.name, [p.first, p.last].filter(Boolean).join(' '), [p.last, p.first].filter(Boolean).join(' ')].forEach(n => { n = fold(clean(n)); if (n.length >= 5) set.add(n); }));
-        return [...set];
+        const hid = p => p.living || p.priv || p.sh, all = tr?.people || [];
+        return window.LCNDA_NOMS_DATES.peopleScrubber(all.filter(hid), all.filter(p => !hid(p)));
     }
-    const mentions = (text, names) => { const f = fold(clean(text)); return names.some(n => f.includes(n)); };
+    const mentions = (text, names) => !!names && names.has(text);
     /** le texte visible de la page (sans les listes de choix, qui nomment tout le monde) */
     const pageText = body => { const c = body.cloneNode(true); c.querySelectorAll('select, option, datalist, script, style, template').forEach(x => x.remove()); return c.textContent || ''; };
     function scrubHtml(html, names) {
@@ -112,7 +110,7 @@
     }
     async function imageBlob(el) {
         const tag = el.tagName.toLowerCase();
-        if (tag === 'svg') { const r = el.getBoundingClientRect(), {svg} = await svgText(el, await hiddenNames() || []); return T().svgPng(svg, Math.max(1600, Math.round(r.width * 2))); }
+        if (tag === 'svg') { const names = await hiddenNames(); if (!names) throw new Error(i18n('L’arbre n’a pas pu être lu : rien ne part.')); const r = el.getBoundingClientRect(), {svg} = await svgText(el, names); return T().svgPng(svg, Math.max(1600, Math.round(r.width * 2))); }
         if (tag === 'canvas') return T().canvasPng(el);
         const res = await fetch(el.currentSrc || el.src, {credentials: 'same-origin'}); if (!res.ok) throw new Error(i18n('Image introuvable.')); return res.blob();
     }

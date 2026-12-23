@@ -122,32 +122,40 @@ function bio_hidden_persons(?array $set = null): array
     return $hidden;
 }
 
+/** La même demande à la base, préparée une seule fois : une biographie en pose une dizaine, un livre de famille en écrit des milliers. Toujours lue jusqu'au bout (fetchAll, ou closeCursor).
+ *  Seulement une demande au texte fixe : un texte qui change à chaque fiche resterait en mémoire jusqu'à la fin (11 Mo pour mille fiches). */
+function bio_stmt(PDO $pdo, string $sql): PDOStatement
+{
+    static $memo = [];
+    return $memo[spl_object_id($pdo)][$sql] ??= $pdo->prepare($sql);
+}
+
 /** Tout ce que la fiche sait, rangé pour écrire */
 function bio_facts(PDO $pdo, int $id): array
 {
     $hiddenIds = bio_hidden_persons();
-    $s = $pdo->prepare('SELECT * FROM persons WHERE id=?'); $s->execute([$id]);
-    $p = $s->fetch(PDO::FETCH_ASSOC);
+    $s = bio_stmt($pdo, 'SELECT * FROM persons WHERE id=?'); $s->execute([$id]);
+    $p = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor();
     if (!$p) { throw new RuntimeException('Fiche introuvable.'); }
     $evq = "SELECT e.id, e.event_type_id, e.scope, e.person_id, e.family_id, e.date_text, e.year, COALESCE(e.is_private,0) AS is_private, e.title, e.description, e.cause, e.address, t.gedcom_tag AS tag, t.label AS type_label,
             pl.name AS place_name, pl.county, pl.country
         FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN places pl ON pl.id=e.place_id";
-    $s = $pdo->prepare("$evq WHERE e.person_id=? ORDER BY COALESCE(e.year,9999), e.sort_date, e.id"); $s->execute([$id]);
+    $s = bio_stmt($pdo, "$evq WHERE e.person_id=? ORDER BY COALESCE(e.year,9999), e.sort_date, e.id"); $s->execute([$id]);
     $events = $s->fetchAll(PDO::FETCH_ASSOC);
     // parents (première famille où la personne est enfant)
-    $s = $pdo->prepare('SELECT f.id, f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE fc.child_id=? ORDER BY fc.id'); $s->execute([$id]);
+    $s = bio_stmt($pdo, 'SELECT f.id, f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE fc.child_id=? ORDER BY fc.id'); $s->execute([$id]);
     $parentFams = $s->fetchAll(PDO::FETCH_ASSOC);
-    $pp = $pdo->prepare('SELECT id, first_name, last_name, gender, occupation FROM persons WHERE id=?');
-    $person = static function (?int $pid) use ($pp, $hiddenIds): ?array { if (!$pid || isset($hiddenIds[$pid])) { return null; } $pp->execute([$pid]); return $pp->fetch(PDO::FETCH_ASSOC) ?: null; };
+    $pp = bio_stmt($pdo, 'SELECT id, first_name, last_name, gender, occupation FROM persons WHERE id=?');
+    $person = static function (?int $pid) use ($pp, $hiddenIds): ?array { if (!$pid || isset($hiddenIds[$pid])) { return null; } $pp->execute([$pid]); $r = $pp->fetch(PDO::FETCH_ASSOC) ?: null; $pp->closeCursor(); return $r; };
     $parents = [];
     if ($parentFams) { foreach ([(int) $parentFams[0]['partner1_id'], (int) $parentFams[0]['partner2_id']] as $x) { if ($q = $person($x)) { $parents[] = $q; } } }
     $siblings = 0;
-    if ($parentFams) { $s = $pdo->prepare('SELECT COUNT(*) FROM family_children WHERE family_id=? AND child_id<>?'); $s->execute([(int) $parentFams[0]['id'], $id]); $siblings = (int) $s->fetchColumn(); }
+    if ($parentFams) { $s = bio_stmt($pdo, 'SELECT COUNT(*) FROM family_children WHERE family_id=? AND child_id<>?'); $s->execute([(int) $parentFams[0]['id'], $id]); $siblings = (int) $s->fetchColumn(); $s->closeCursor(); }
     // unions
-    $s = $pdo->prepare('SELECT id, partner1_id, partner2_id FROM families WHERE partner1_id=? OR partner2_id=? ORDER BY id'); $s->execute([$id, $id]);
+    $s = bio_stmt($pdo, 'SELECT id, partner1_id, partner2_id FROM families WHERE partner1_id=? OR partner2_id=? ORDER BY id'); $s->execute([$id, $id]);
     $unions = [];
-    $fe = $pdo->prepare("$evq WHERE e.family_id=? ORDER BY COALESCE(e.year,9999), e.sort_date, e.id");
-    $kids = $pdo->prepare('SELECT p.id, p.first_name, p.last_name, p.gender, (SELECT MIN(e.year) FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag IN (\'BIRT\',\'CHR\',\'BAPM\')) AS birth_year
+    $fe = bio_stmt($pdo, "$evq WHERE e.family_id=? ORDER BY COALESCE(e.year,9999), e.sort_date, e.id");
+    $kids = bio_stmt($pdo, 'SELECT p.id, p.first_name, p.last_name, p.gender, (SELECT MIN(e.year) FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag IN (\'BIRT\',\'CHR\',\'BAPM\')) AS birth_year
         FROM family_children fc JOIN persons p ON p.id=fc.child_id WHERE fc.family_id=? ORDER BY birth_year IS NULL, birth_year, fc.position, fc.id');
     foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $f) {
         $other = (int) $f['partner1_id'] === $id ? (int) $f['partner2_id'] : (int) $f['partner1_id'];
@@ -160,7 +168,7 @@ function bio_facts(PDO $pdo, int $id): array
     if ($allIds) {
         $marks = implode(',', array_fill(0, count($allIds), '?'));
         try {
-            $w = $pdo->prepare("SELECT w.event_id, w.note, p.id, p.first_name, p.last_name, p.gender FROM event_witnesses w JOIN persons p ON p.id=w.person_id WHERE w.event_id IN ($marks) ORDER BY w.position, w.id");
+            $w = bio_stmt($pdo, "SELECT w.event_id, w.note, p.id, p.first_name, p.last_name, p.gender FROM event_witnesses w JOIN persons p ON p.id=w.person_id WHERE w.event_id IN ($marks) ORDER BY w.position, w.id");
             $w->execute($allIds);
             foreach ($w->fetchAll(PDO::FETCH_ASSOC) as $r) { if (!isset($hiddenIds[(int) $r['id']])) { $witnesses[(int) $r['event_id']][] = $r; } }
         } catch (Throwable $_) {}
@@ -168,7 +176,7 @@ function bio_facts(PDO $pdo, int $id): array
     // recensements
     $census = [];
     try {
-        $c = $pdo->prepare('SELECT cr.id, cr.year, cr.address, cm.occupation, cm.household_position, cm.age_text, pl.name AS place_name, pl.county, pl.country,
+        $c = bio_stmt($pdo, 'SELECT cr.id, cr.year, cr.address, cm.occupation, cm.household_position, cm.age_text, pl.name AS place_name, pl.county, pl.country,
                 (SELECT COUNT(*) FROM census_members m2 WHERE m2.census_id=cr.id) AS members
             FROM census_members cm JOIN census_records cr ON cr.id=cm.census_id LEFT JOIN places pl ON pl.id=cr.place_id
             WHERE cm.person_id=? ORDER BY cr.year, cr.id');
@@ -403,7 +411,7 @@ function bio_generate(PDO $pdo, int $id, array $options = []): array
 
 function bio_row(PDO $pdo, int $id): ?array
 {
-    try { $s = $pdo->prepare('SELECT * FROM person_biographies WHERE person_id=?'); $s->execute([$id]); return $s->fetch(PDO::FETCH_ASSOC) ?: null; }
+    try { $s = bio_stmt($pdo, 'SELECT * FROM person_biographies WHERE person_id=?'); $s->execute([$id]); $r = $s->fetch(PDO::FETCH_ASSOC) ?: null; $s->closeCursor(); return $r; }
     catch (Throwable $_) { return null; }
 }
 

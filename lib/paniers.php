@@ -327,7 +327,9 @@ function pn_share_build(PDO $pdo, array $d): array
             'status' => in_array($r['status'] ?? '', PN_STATUSES, true) ? $r['status'] : ''], static fn($v) => $v !== '' && $v !== null);
     }
     $file = ['format' => 'lcnda-panier', 'version' => 1, 'name' => pn_txt($b['name'], 120), 'icon' => pn_txt($b['icon'], 16), 'made' => date('Y-m-d'), 'items' => $items];
-    return ['share' => $file, 'counts' => $n, 'fname' => (preg_replace('/[^\p{L}\p{N}]+/u', '-', (string) $b['name']) ?: 'panier') . '.lcnda-panier'];
+    require_once __DIR__ . '/noms_caches.php'; // 🔒 le nom d'une personne (peut-être) vivante ou confidentielle, écrit dans un titre, une valeur
+    if ($noms = noms_caches($pdo, vis_guest_hidden_ids($pdo))) { noms_retirer_partout($file, $noms); }
+    return ['share' => $file, 'counts' => $n, 'fname' => (preg_replace('/[^\p{L}\p{N}]+/u', '-', $file['name']) ?: 'panier') . '.lcnda-panier'];
 }
 
 /** ⇩ lire un fichier .lcnda-panier : taille, schéma, tout en texte → {name, icon, items} (lève une erreur claire sinon) */
@@ -505,7 +507,7 @@ function pn_oembed(array $d): array
         if (!function_exists('link_safe_resolve')) { require_once __DIR__ . '/collections.php'; }
         if (!function_exists('curl_init')) { throw new RuntimeException('Recherche impossible : PHP n’a pas l’extension curl.'); }
         $resolve = link_safe_resolve($ep);
-        if ($resolve === null) { throw new LcndaBadInput('Adresse refusée : seulement une plateforme publique.'); }
+        if ($resolve === null) { throw link_unknown_host() ? new RuntimeException('La plateforme n’a pas répondu : écris le titre toi-même.') : new LcndaBadInput('Adresse refusée : seulement une plateforme publique.'); }
         $body = ''; $too = false; $max = 200000;
         $ch = curl_init($ep);
         curl_setopt_array($ch, ($resolve !== '' ? [CURLOPT_RESOLVE => [$resolve]] : []) + [CURLOPT_RETURNTRANSFER => false, CURLOPT_FOLLOWLOCATION => false, CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_TIMEOUT => 15,

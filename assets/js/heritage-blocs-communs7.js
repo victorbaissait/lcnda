@@ -210,7 +210,7 @@
     function censusHtml(c, o) {
         const ys = yearsOf(c), rows = arr(c.rows).map((r, i) => [r, i]);
         const t = tools(o, `${ys.length ? addBtn(SPEC.censuss, !rows.length) : ''}${setBtn(!ys.length)}`);
-        if (!ys.length) return empty('🏘', T('Choisis les années des recensements (⚙ Réglages), puis une ligne par personne.')) + t;
+        if (!ys.length) return empty('🏘', T('Choisis les années des recensements (⚙️ Réglages), puis une ligne par personne.')) + t;
         const head = `<tr><th>${esc(T('Personne'))}</th>${ys.map(y => `<th>${y}</th>`).join('')}${o.ro || o.plain ? '' : `<th><span class="sr-only">${esc(T('Actions'))}</span></th>`}</tr>`;
         const body = rows.map(([r, i]) => `<tr><th scope="row">${esc(r.n)}</th>${ys.map(y => { const v = String(obj(r.v)[y] || ''); return `<td class="${v ? '' : 'is-absent'}">${esc(v || '—')}</td>`; }).join('')}${rowTools(o, i)}</tr>`).join('');
         return `<div class="enq-k7-scroll"><table class="enq-k7-tbl enq-k7-census"><thead>${head}</thead><tbody>${body}</tbody></table></div>${rows.length ? '' : empty('👪', T('Une ligne par personne : son âge et son métier à chaque recensement.'))}${t}`;
@@ -264,7 +264,7 @@
                 case 'check': return `<label class="checkbox-line span-2"><input type="checkbox" name="${k}"${v ? ' checked' : ''}> ${esc(T(label))}</label>`;
                 case 'sel': return `<label>${esc(T(label))}<select name="${k}">${arr(opts).map(([x, n]) => `<option value="${esc(x)}"${x === (v || '') ? ' selected' : ''}>${esc(T(n))}</option>`).join('')}</select></label>`;
                 case 'role': return `<label>${esc(T(label))}<input name="${k}" maxlength="80" list="k7-roles" value="${esc(v || '')}"><datalist id="k7-roles">${ROLES.map(r => `<option value="${esc(T(r))}">`).join('')}</datalist></label>`;
-                case 'person': return `<div class="span-2"><span class="pk-lab">${esc(T(label))}</span> <b data-k7-show="${k}">${esc(obj(v).n || '—')}</b> ${btn(`data-k7-pick="${k}"`, `👤 ${esc(T('Choisir…'))}`)} ${btn(`data-k7-nopick="${k}"`, esc(T('Personne')))}</div>`;
+                case 'person': return `<div class="span-2"><span class="pk-lab">${esc(T(label))}</span> <b data-k7-show="${k}">${esc(obj(v).n || '—')}</b> ${btn(`data-k7-pick="${k}"`, `👤 ${esc(T('Choisir…'))}`)} ${btn(`data-k7-nopick="${k}"`, esc(T('Personne', {ctx: 'aucun'})))}</div>`;
                 case 'img': return `<div class="span-2"><span class="pk-lab">${esc(T(label))}</span> <b data-k7-show="${k}">${esc(v0.f ? String(v0.f).split('/').pop() : '—')}</b> ${btn(`data-k7-img="${k}"`, `🖼 ${esc(T('Choisir…'))}`)} ${btn(`data-k7-noimg="${k}"`, esc(T('Sans image')))}</div>`;
             }
             return `<label${ty === 'text' && /note|what|res|who|join|t$/.test(k) ? ' class="span-2"' : ''}>${esc(T(label))}<input name="${k}" maxlength="${ty === 'dtxt' ? 40 : 300}" value="${esc(v ?? '')}"${ty === 'dtxt' ? ' placeholder="1916"' : ''}></label>`;

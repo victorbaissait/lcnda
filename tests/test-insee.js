@@ -16,7 +16,7 @@ const phpPath = findPhp([devBundledPhp()]);
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'carnet-insee-'));
 const pad = (s, n) => (s + ' '.repeat(n)).slice(0, n);
 const line = (np, sx, dn, ln, cn, pn, dd, ld, acte) => pad(np, 80) + sx + dn + pad(ln, 5) + pad(cn, 30) + pad(pn, 30) + dd + pad(ld, 5) + pad(acte, 9);
-fs.writeFileSync(path.join(dir, 'deces-2024.txt'), [line('BAISSAIT*ADRIEN PAUL/', '1', '19300412', '59279', 'HALLUIN', '', '20240105', '59350', '123'), line('DUPONT*MARIE/', '2', '19281231', '99134', 'MADRID', 'ESPAGNE', '20241120', '75056', '7')].join('\n') + '\n');
+fs.writeFileSync(path.join(dir, 'deces-2024.txt'), [line('MAZAUD*PETRUS PAUL/', '1', '19310704', '19272', 'TULLE', '', '20240105', '59350', '123'), line('DUPONT*MARIE/', '2', '19281231', '99134', 'MADRID', 'ESPAGNE', '20241120', '75056', '7')].join('\n') + '\n');
 const php = code => {
   const r = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', code], { cwd: appRoot, encoding: 'utf8', env: { ...process.env, GENEALOGY_DATA_DIR: dir, GENEALOGY_MEDIA_DIR: path.join(dir, 'media') } });
   if (r.status !== 0) { console.error(r.stderr || r.stdout); process.exit(1); }
@@ -67,7 +67,7 @@ const zipRow = php(head + String.raw`echo json_encode($pdo->query("SELECT nom, p
 const files = Object.fromEntries(after.list.files.map(f => [f.name, f]));
 const checks = [
   ['import du .txt converti : 2 décès', () => assert.equal(imp.inserted, 2)],
-  ['positions fixes bien lues (nom, prénoms, dates, lieu, acte)', () => assert.deepEqual(after.rows[0], { nom: 'BAISSAIT', prenom: 'ADRIEN PAUL', prenoms: 'ADRIEN PAUL', sexe: 'M', date_naissance: '19300412', commune_naissance: 'HALLUIN', pays_naissance: '', date_deces: '20240105', code_lieu_deces: '59350', numero_acte_deces: '123' })],
+  ['positions fixes bien lues (nom, prénoms, dates, lieu, acte)', () => assert.deepEqual(after.rows[0], { nom: 'MAZAUD', prenom: 'PETRUS PAUL', prenoms: 'PETRUS PAUL', sexe: 'M', date_naissance: '19310704', commune_naissance: 'TULLE', pays_naissance: '', date_deces: '20240105', code_lieu_deces: '59350', numero_acte_deces: '123' })],
   ['pays de naissance et sexe féminin', () => { assert.equal(after.rows[1].pays_naissance, 'ESPAGNE'); assert.equal(after.rows[1].sexe, 'F'); }],
   ['une seule version par période, le CSV préféré', () => { assert.ok(files['deces-2023.csv']); assert.ok(!files['deces-2023.txt']); }],
   ['déjà importés reconnus (par le nom)', () => { assert.ok(files['deces-2023.csv'].imported); assert.ok(files['deces-2024.txt'].imported); }],

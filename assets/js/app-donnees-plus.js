@@ -50,8 +50,8 @@
     const writeLS = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, String(v)); } catch (_) {} };
     const readJ = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v ?? d; } catch (_) { return d; } };
     const writeJ = (k, v) => writeLS(k, v == null ? null : JSON.stringify(v));
-    const undoable = (msg, keys, after) => { const snap = keys.map(k => [k, readLS(k, null)]); return () => { const now = keys.map(k => [k, readLS(k, null)]); const put = s => { s.forEach(([k, v]) => writeLS(k, v)); after?.(); };
-        if (A().undoToast) A().undoToast(msg, {undo: () => put(snap), redo: () => put(now)}); else toast(msg); }; };
+    const undoable = (msg, keys, after) => { const snap = keys.map(k => [k, readLS(k, null)]); return () => { const now = keys.map(k => [k, readLS(k, null)]); const put = (to, from) => { to.forEach(([k, v], i) => writeLS(k, window.LCNDA_UI.undoOnlyRaw(readLS(k, null), from[i][1], v))); after?.(); }; // ce qui a suivi reste (app-ui.js)
+        if (A().undoToast) A().undoToast(msg, {undo: () => put(snap, now), redo: () => put(now, snap)}); else toast(msg); }; };
     const idle = fn => (window.requestIdleCallback ? requestIdleCallback(() => fn(), {timeout: 1500}) : setTimeout(fn, 60));
     const fmtDay = ms => { try { return new Date(ms).toLocaleDateString(loc(), {day: 'numeric', month: 'short'}); } catch (_) { return ''; } };
     const ago = ms => { const d = Math.floor((Date.now() - ms) / 864e5), h = new Date(ms); if (d <= 0 && new Date().getDate() === h.getDate()) return T('aujourd’hui, {h}', {h: h.toLocaleTimeString(loc(), {hour: '2-digit', minute: '2-digit'})}); if (d <= 1) return T('hier'); return T('il y a {n} jours', {n: d}); };

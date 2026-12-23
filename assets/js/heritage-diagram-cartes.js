@@ -230,7 +230,7 @@
      * (azimutales, Transverse Mercator, Cassini : le point tourné vers le centre, puis gardé dans des demi-espaces) ;
      * la Lambert azimutale équivalente (par défaut, la plus rapide, inchangée). */
     const RAD = Math.PI / 180, HALF = Math.PI / 2, SQ2 = Math.SQRT2;
-    const wrap = l => { while (l > Math.PI) l -= 2 * Math.PI; while (l < -Math.PI) l += 2 * Math.PI; return l; };
+    const wrap = l => { if (Math.abs(l) > 40) l %= 2 * Math.PI; /* une longitude sans sa virgule (« 4512345678901 ») : pas des milliards de tours */ while (l > Math.PI) l -= 2 * Math.PI; while (l < -Math.PI) l += 2 * Math.PI; return l; };
     const EE = {A1: 1.340264, A2: -0.081106, A3: 0.000893, A4: 0.003796, M: Math.sqrt(3) / 2};
     const ROB_X = [1, .9986, .9954, .99, .9822, .973, .96, .9427, .9216, .8962, .8679, .835, .7986, .7597, .7186, .6732, .6213, .5722, .5322];
     const ROB_Y = [0, .062, .124, .186, .248, .31, .372, .434, .4958, .5571, .6176, .6769, .7346, .7903, .8435, .8936, .9394, .9761, 1];
@@ -349,7 +349,101 @@
         ['millerstereo', 'Europe et Afrique (Miller 1953)', 1, '✓ angles justes, peu déformé sur les deux continents · ✗ seulement cette zone'],
         ['leepacific', 'Océan Pacifique (Lee)', 1, '✓ pour les branches parties vers le Pacifique · ✗ seulement cette zone'],
         ['usa', 'États-Unis avec Alaska et Hawaï en encart', 1, '✓ pour les branches émigrées aux États-Unis · ✗ seulement les États-Unis ; trois cartes en une : ni rotation ni Sud en haut'],
+        // ✨ « Projections, encore » (maquette docs/design/projections-encore.html) : 22 de plus, calculées par d3 ou par leurs formules publiées
+        //    (heritage-projections-surprenantes.js) ; Hufnagel et l'hyperelliptique ont un curseur (o.projShape), l'azimutale à deux points ses lieux (o.projPts)
+        ['airy', '⚖️ Airy (erreur minimale)', 2, '✓ un bon compromis pour une carte de région · ✗ ni les surfaces ni les angles ne sont parfaitement justes'],
+        ['bromley', 'Bromley', 0, '✓ surfaces justes, formes plus douces à l’équateur · ✗ très proche de Mollweide'],
+        ['cahillkeyes', '🦋 Cahill-Keyes', 4, '✓ très peu de déformation · ✗ le monde est en morceaux'],
+        ['fahey', 'Fahey', 0, '✓ agréable à l’œil · ✗ peu connue'],
+        ['hufnagel', '🎚 Hufnagel réglable', 4, '✓ on choisit la forme qui va avec la page · ✗ un réglage de plus à comprendre'],
+        ['hyperelliptical', '🔵 Hyperelliptique de Tobler', 4, '✓ remplit mieux une page qu’une ellipse · ✗ bords un peu étirés'],
+        ['iquartic', '🌷 Quartique interrompue', 4, '✓ continents peu déformés · ✗ les océans sont coupés'],
+        ['isinumoll', '🌼 Sinu-Mollweide interrompue', 4, '✓ terres très lisibles · ✗ ressemble beaucoup à Goode'],
+        ['mtquartic', 'McBryde-Thomas quartique (pôles plats)', 0, '✓ les régions polaires moins écrasées · ✗ moins connue que Robinson'],
+        ['rectpolyconic', 'Polyconique rectangulaire', 1, '✓ bonne pour un pays allongé nord-sud · ✗ déforme loin du centre'],
+        ['twopointaz', '📍 Azimutale à deux points', 4, '✓ raconte un voyage entre deux lieux · ✗ le reste du monde est très déformé'],
+        ['gs50', 'États-Unis (stéréographique modifiée GS-50)', 1, '✓ très juste pour les 50 États · ✗ seulement pour cette région'],
+        ['alaska', 'Alaska (stéréographique modifiée)', 1, '✓ très juste pour l’Alaska · ✗ seulement pour cette région'],
+        ['complexlog', '🌀 Le monde en spirale (logarithme complexe)', 4, '✓ surprenant, beau à imprimer · ✗ illisible pour se repérer'],
+        ['imollweide', '🌍 Mollweide interrompue', 4, '✓ surfaces justes, continents entiers · ✗ océans coupés'],
+        ['ptolemy1', 'Ptolémée, 1re projection (IIe siècle)', 3, '✓ l’allure des cartes anciennes · ✗ seulement pour le monde connu de l’époque'],
+        ['ptolemy2', 'Ptolémée, 2e projection (IIe siècle)', 3, '✓ l’allure des cartes anciennes · ✗ seulement pour le monde connu de l’époque'],
+        ['ortelius', 'Ovale d’Ortelius (1570)', 3, '✓ l’allure d’un atlas d’époque · ✗ déforme les bords'],
+        ['apian', 'Apian (1524)', 3, '✓ joli pour un arbre ou un livre ancien · ✗ peu précise'],
+        ['briesemeister', 'Briesemeister', 0, '✓ toutes les terres d’un seul tenant · ✗ le Pacifique est coupé'],
+        ['gores', '🌐 Fuseaux pour fabriquer un globe', 4, '✓ un vrai globe familial à fabriquer (🖨 Planche à découper) · ✗ demande de la patience pour le collage'],
+        // 🗃 « Projections, la réserve » (maquette docs/design/projections-reserve.html) : 30 de plus, calculées par leurs formules publiées
+        //    (PROJ, Snyder ; heritage-projections-reserve.js). Les cartes officielles de pays ont leurs paramètres officiels ; les familles, une variante (o.projVar)
+        ['krovak', '🇨🇿 Krovák : carte officielle de Tchéquie et de Slovaquie', 1, '✓ superposer juste une vieille carte de là-bas · ✗ seulement pour cette région'],
+        ['swiss', '🇨🇭 Mercator oblique : carte officielle de Suisse', 1, '✓ les cartes suisses anciennes et récentes se calent bien · ✗ seulement la Suisse'],
+        ['laborde', '🇲🇬 Laborde : carte officielle de Madagascar', 1, '✓ utile pour des ancêtres à Madagascar · ✗ une seule île'],
+        ['reunion', '🏝 Gauss-Schreiber : carte officielle de La Réunion', 1, '✓ caler une vieille carte de l’île · ✗ une seule île'],
+        ['nzmg', '🇳🇿 NZMG : carte officielle de Nouvelle-Zélande', 1, '✓ cartes néo-zélandaises d’avant 2000 · ✗ un seul pays'],
+        ['roussilhe', '📐 Roussilhe : carte officielle ancienne d’Afrique du Nord', 1, '✓ vieilles cartes d’Afrique du Nord · ✗ peu connue'],
+        ['gs48', '🇺🇸 GS-48 : carte officielle des 48 États', 1, '✓ très juste pour les États-Unis · ✗ seulement ces États'],
+        ['bipolar', '🌎 Conique bipolaire oblique : les deux Amériques', 1, '✓ les Amériques peu déformées · ✗ pour ce continent seulement'],
+        ['ups', '🧊 UPS : carte officielle des régions polaires', 1, '✓ Arctique et Antarctique justes · ✗ seulement les pôles'],
+        ['wagnerx', '🎚 Wagner I, II, III et V', 0, '✓ la famille complète · ✗ elles se ressemblent'],
+        ['winkel12', '🎚 Winkel I et II', 0, '✓ pour comparer avec la tripel · ✗ moins belles que la tripel'],
+        ['putnins', '🥚 Putniņš (P2 à P6′)', 0, '✓ beaucoup de formes au choix · ✗ très proches entre elles'],
+        ['kavrayskiy5', '🌐 Kavraïski V', 0, '✓ pôles moins pointus · ✗ peu connue'],
+        ['urmaev', '🌐 Urmaev (V et pôles plats)', 0, '✓ l’allure des atlas d’Europe de l’Est · ✗ peu connues'],
+        ['nell', '🥚 Nell', 0, '✓ un ovale très doux · ✗ très proche de la Nell-Hammer'],
+        ['denoyer', '🫧 Denoyer semi-elliptique (années 1920)', 3, '✓ allure ancienne · ✗ ni surfaces ni angles justes'],
+        ['hatano', '🐚 Hatano asymétrique', 0, '✓ l’hémisphère nord plus lisible · ✗ surprenant au premier regard'],
+        ['quarticauth', '🔲 Quartique authalique', 0, '✓ surfaces justes, un seul morceau · ✗ bords étirés'],
+        ['millercompact', '📏 Miller compacte', 0, '✓ remplit bien un écran large · ✗ ni surfaces ni angles justes'],
+        ['tobmerc', '📏 Tobler-Mercator', 0, '✓ aspect familier, surfaces justes · ✗ formes écrasées près des pôles'],
+        ['bacon', '⚪ Bacon globulaire (XIIIe siècle)', 3, '✓ allure médiévale · ✗ peu précise'],
+        ['adams', '⬛ Adams : hémisphère dans un carré, monde dans un carré I', 0, '✓ complète la famille des carrés · ✗ formes étirées aux coins'],
+        ['schoolconic', '📐 Coniques d’école (Euler, Murdoch, Tissot, Vitkovski)', 1, '✓ beaucoup de choix pour une région · ✗ très semblables entre elles'],
+        ['centralcyl', '📏 Cylindrique centrale', 0, '✓ intéressant pour comprendre les projections · ✗ pôles impossibles à montrer'],
+        ['gnsinu', '🌀 Sinusoïdale généralisée', 4, '✓ forme étonnante · ✗ peu utile pour se repérer'],
+        ['qsc', '🧊 Cube sphérique quadrillé (surfaces justes)', 4, '✓ un dé plus juste (🖨 Planche à découper) · ✗ très proche du dé déjà là'],
+        ['rhealpix', '🏰 rHEALPix, le damier', 4, '✓ planche plus simple (🖨 Planche à découper) · ✗ très proche de HEALPix'],
+        ['isea', '🔺 Icosaèdre à surfaces égales', 4, '✓ base de beaucoup de grilles mondiales · ✗ proche de l’icosaèdre façon Fuller'],
+        ['geostat', '🛰 La Terre vue d’un satellite météo', 2, '✓ comme les images météo · ✗ on ne voit qu’une moitié de la Terre'],
+        ['imw', '🗺 Carte internationale du monde au millionième (1909)', 3, '✓ caler une feuille de cette carte ancienne · ✗ une feuille à la fois'],
     ];
+    /** 🔤 chercher par ancien nom (ou par un autre nom) : la clé → les noms qu'on lit dans les vieux atlas ou ailleurs. Jamais de nom de marque. */
+    const PROJ_ALIASES = {
+        sinusoidal: ['Sanson-Flamsteed', 'Sanson', 'Flamsteed', 'Mercator-Sanson'], equirect: ['plate carrée', 'carte plate', 'équidistante cylindrique', 'géographique', 'Marin de Tyr'],
+        bonne: ['Bonne', 'carte d’État-major', 'pseudoconique'], mercator: ['Mercator conforme', 'Mercator 1569', 'carte marine', 'carte réduite', 'web'], gallpeters: ['Peters', 'Gall orthographique', 'Arno Peters'],
+        fuller: ['icosaèdre', 'vingt faces', 'Fuller'], laea: ['Lambert équivalente', 'zénithale équivalente'], stereo: ['planisphère céleste', 'Hipparque'], gnomonic: ['centrale', 'Thalès'],
+        azeq: ['Postel', 'zénithale équidistante', 'carte de l’ONU'], ortho: ['perspective', 'globe'], cassini: ['Cassini-Soldner'], werner: ['Stab-Werner', 'cordiforme', 'cœur'],
+        mollweide: ['homalographique', 'Babinet', 'elliptique'], hammer: ['Hammer-Aitoff'], eckert4: ['Eckert'], winkel3: ['Winkel', 'National Geographic'], vandergrinten: ['Van der Grinten I'],
+        polyconic: ['polyconique américaine', 'Hassler'], tmerc: ['Gauss-Krüger', 'UTM', 'Gauss'], lambert: ['conique conforme', 'Lambert II', 'Lambert étendu'], lambert93: ['RGF93', 'IGN'],
+        albers: ['Albers'], cylequal: ['Lambert cylindrique', 'Behrmann', 'Hobo-Dyer', 'Balthasart'], homolosine: ['homolosine'], goode: ['Goode', 'peau d’orange', 'homolosine interrompue'],
+        nicolosi: ['globulaire', 'Nicolosi'], apian: ['globulaire d’Apian', 'Apianus', 'Apian I'], ortelius: ['ovale', 'Ortelius', 'Theatrum Orbis Terrarum'], ptolemy1: ['Ptolémée', 'conique de Ptolémée', 'Géographie'],
+        ptolemy2: ['Ptolémée', 'homéothère', 'Géographie'], briesemeister: ['Hammer oblique', 'American Geographical Society'], gs50: ['GS-50', 'GS50', 'stéréographique modifiée'],
+        alaska: ['stéréographique modifiée', 'Alaska'], rectpolyconic: ['polyconique modifiée', 'état-major américain', 'War Office'], airy: ['minimum d’erreur', 'Airy 1861'],
+        mtquartic: ['McBryde-Thomas', 'quartique', 'pôles plats'], cahillkeyes: ['Cahill', 'papillon', 'Keyes'], butterfly: ['papillon', 'Cahill'], twopointaz: ['deux points', 'Maurer'],
+        twopoint: ['deux points', 'Close'], gores: ['fuseaux', 'globe à monter', 'Waldseemüller'], complexlog: ['spirale', 'logarithmique'], wagner: ['Wagner', 'Umbeziffern'],
+        hufnagel: ['Hufnagel'], hyperelliptical: ['Tobler', 'hyperellipse'], imollweide: ['Mollweide interrompue', 'Goode'], isinumoll: ['sinu-Mollweide', 'Goode'], iquartic: ['quartique authalique'],
+        spilhaus: ['Spilhaus', 'Adams', 'océans'], peirce: ['quincunciale'], gringorten: ['quincunciale', 'carré'], littrow: ['rétroazimutale'], retro: ['rétroazimutale', 'Hammer rétroazimutale'],
+        kavrayskiy7: ['Kavraïski', 'Kavrayskiy'], kavrayskiy5: ['Kavraïski', 'Kavrayskiy', 'Kavraiskii'],
+        krovak: ['Krovak', 'S-JTSK', 'Bohême', 'Moravie', 'Tchécoslovaquie', 'cadastre autrichien'], swiss: ['CH1903', 'LV95', 'Suisse', 'Berne', 'carte nationale suisse'],
+        laborde: ['Tananarive', 'Madagascar'], reunion: ['Gauss-Laborde', 'Piton des Neiges', 'La Réunion', 'Bourbon', 'Mercator transverse'], nzmg: ['New Zealand Map Grid', 'Nouvelle-Zélande'],
+        roussilhe: ['stéréographique oblique', 'Maroc', 'Tunisie', 'Algérie'], gs48: ['GS-48', 'GS48', 'États-Unis'], bipolar: ['bipolaire', 'Miller', 'Briesemeister', 'Amériques'],
+        ups: ['stéréographique polaire', 'pôle Nord', 'pôle Sud', 'Antarctique', 'Arctique'], wagnerx: ['Wagner I', 'Wagner II', 'Wagner III', 'Wagner V', 'Umbeziffern'],
+        winkel12: ['Winkel I', 'Winkel II'], putnins: ['Putnins', 'Putninsh', 'lettone'], urmaev: ['Urmaev', 'Ourmaïev', 'soviétique'], nell: ['Nell 1890'],
+        denoyer: ['semi-elliptique', 'carte d’école'], hatano: ['asymétrique', 'Hatano'], quarticauth: ['quartique authalique', 'quartique', 'Siemon', 'Putniņš P4'],
+        millercompact: ['Miller', 'compacte'], tobmerc: ['Tobler', 'Mercator à surfaces justes'], bacon: ['Roger Bacon', 'globulaire', 'médiévale'],
+        adams: ['hémisphère dans un carré', 'monde dans un carré', 'Adams'], schoolconic: ['Euler', 'Murdoch', 'Tissot', 'Vitkovski', 'conique'],
+        centralcyl: ['centrale', 'cylindrique perspective'], gnsinu: ['gnomonique sinusoïdale', 'sinusoïdale générale', 'série sinusoïdale'],
+        qsc: ['QSC', 'cube quadrillé', 'COBE', 'dé'], rhealpix: ['rHEALPix', 'HEALPix', 'damier'], isea: ['ISEA', 'Snyder', 'icosaèdre', 'vingt faces', 'grille mondiale'],
+        geostat: ['géostationnaire', 'Meteosat', 'satellite météo', 'vue de l’espace'], imw: ['millionième', 'IMW', 'carte du monde au 1:1 000 000', 'polyconique modifiée', 'Lallemand'], robinson: ['orthophanique'], loximuthal: ['loximutale', 'Siemon'], planet: ['stéréographique'], usa: ['Albers USA'],
+    };
+    /** 🔤 les projections qui répondent à une recherche (nom, forme, ancien nom ; sans accents ni majuscules) : [[clé, nom, ancien nom trouvé ou '']…] */
+    const foldP = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’'`-]/g, ' ').replace(/\s+/g, ' ').trim();
+    function projFind(q, max = 12) {
+        const k = foldP(q); if (k.length < 2) return [];
+        const out = [];
+        PROJS.forEach(([key, name]) => { const al = (PROJ_ALIASES[key] || []).find(a => foldP(a).includes(k) || k.includes(foldP(a)));
+            const hit = foldP(name).includes(k) || foldP(i18n(name)).includes(k) || foldP(PROJ_TAGS[key] || '').includes(k);
+            if (hit || al) out.push([key, name, hit ? '' : al, hit ? 0 : 1]); });
+        return out.sort((a, b) => a[3] - b[3]).slice(0, max).map(r => r.slice(0, 3));
+    }
     /** les familles : leurs variantes (o.projVar) [valeur, nom, ✓, ✗] ; la première est celle par défaut */
     const PROJ_VARS = {
         cylequal: [['30', 'Behrmann (30°)', 'le monde en entier peu étiré', 'formes écrasées aux pôles'], ['0', 'Lambert (0°)', 'juste à l’équateur', 'le Nord très écrasé'], ['37.5', 'Hobo-Dyer (37,5°)', 'un bon équilibre', 'l’Afrique étirée en hauteur'], ['50', 'Balthasart (50°)', 'l’Europe peu déformée', 'les tropiques très étirés']],
@@ -357,6 +451,17 @@
         ginzburg: [['4', 'Ginzburg IV', 'ovale doux', 'peu connue'], ['5', 'Ginzburg V', 'plus ronde', 'peu connue'], ['6', 'Ginzburg VI', 'pôles arrondis', 'peu connue'], ['9', 'Ginzburg IX', 'la carte des atlas russes', 'peu connue']],
         mcbryde: [['parabolic', 'Parabolique', 'bords en arcs', 'pôles plats'], ['sinusoidal', 'Sinusoïdale', 'bords plus droits', 'pôles plats']],
         foucaut: [['foucaut', 'Foucaut', 'surfaces justes', 'bords tirés'], ['sinusoidal', 'Foucaut sinusoïdale', 'bords plus doux', 'pôles moins nets']],
+        // 🗃 la réserve (heritage-projections-reserve.js)
+        ups: [['north', 'Pôle Nord (Arctique)', 'l’Arctique juste', 'seulement autour du pôle'], ['south', 'Pôle Sud (Antarctique)', 'l’Antarctique juste', 'seulement autour du pôle']],
+        wagnerx: [['1', 'Wagner I', 'surfaces justes, pôles plats', 'bords tirés'], ['2', 'Wagner II', 'un compromis doux', 'ni surfaces ni angles justes'], ['3', 'Wagner III', 'parallèles justes', 'pôles très larges'], ['5', 'Wagner V', 'un ovale arrondi', 'ni surfaces ni angles justes']],
+        winkel12: [['1', 'Winkel I', 'surface totale juste', 'bords pointus'], ['2', 'Winkel II', 'bords plus doux', 'pôles plats']],
+        putnins: [['p2', 'Putniņš P2', 'surfaces justes', 'pôles en pointe'], ['p3', 'Putniņš P3', 'bords en paraboles', 'pôles en pointe'], ['p3p', 'Putniņš P3′', 'pôles plats', 'bords tirés'],
+            ['p4p', 'Putniņš P4′', 'surfaces justes', 'pôles plats'], ['p5', 'Putniņš P5', 'bords en hyperboles', 'pôles en pointe'], ['p5p', 'Putniņš P5′', 'pôles plats', 'bords tirés'],
+            ['p6', 'Putniņš P6', 'surfaces justes', 'pôles en pointe'], ['p6p', 'Putniņš P6′', 'surfaces justes, pôles plats', 'peu connue']],
+        urmaev: [['5', 'Urmaev V', 'l’allure des atlas soviétiques', 'ni surfaces ni angles justes'], ['fps', 'Urmaev à pôles plats', 'surfaces justes', 'pôles plats']],
+        adams: [['hemi', 'Hémisphère dans un carré', 'angles justes', 'une moitié du monde'], ['ws1', 'Monde dans un carré I', 'le monde entier, angles justes', 'coins étirés']],
+        schoolconic: [['euler', 'Euler', 'distances justes le long des méridiens', 'pour une région seulement'], ['murd1', 'Murdoch I', 'longueur totale juste', 'très proche d’Euler'], ['murd2', 'Murdoch II', 'surface totale juste', 'très proche d’Euler'],
+            ['murd3', 'Murdoch III', 'surface totale juste', 'très proche d’Euler'], ['tissot', 'Tissot', 'surfaces presque justes', 'peu connue'], ['vitk1', 'Vitkovski I', 'déformation moyenne faible', 'peu connue']],
     };
     /** 🎛 les curseurs de « Fabrique ta projection » (geoWagner) : [clé, nom, min, max, pas, défaut] */
     const WAGNER_PARAMS = [['poleline', 'Longueur de la ligne des pôles', 0, 90, 5, 65], ['parallels', 'Courbure des parallèles', 1, 89, 1, 60], ['inflation', 'Gonflement', 0, 100, 5, 20], ['ratio', 'Rapport largeur / hauteur', 50, 300, 10, 200]];
@@ -378,18 +483,34 @@
         isinu: 'Une pelure en pointes', cox: 'Un triangle aux angles justes', wagner: 'Une forme à régler soi-même', trimetric: 'Les distances justes depuis 3 villages',
         homolosine: 'Goode d’un seul tenant', cylequal: 'Un rectangle, surfaces justes', wagner4: 'Un ovale, surfaces justes', laskowski: 'Un compromis très étudié',
         vandergrinten23: 'Le monde dans un cercle', ginzburg: 'Les atlas d’Europe de l’Est', mcbryde: 'Un ovale aux pôles plats', foucaut: 'Un ovale aux bords tirés',
-        millerstereo: 'L’Europe et l’Afrique ensemble', leepacific: 'Le Pacifique au centre', usa: 'Les États-Unis, Alaska et Hawaï en encart'};
+        millerstereo: 'L’Europe et l’Afrique ensemble', leepacific: 'Le Pacifique au centre', usa: 'Les États-Unis, Alaska et Hawaï en encart',
+        airy: 'Une région entière, peu déformée', bromley: 'Un ovale plus rond au milieu', cahillkeyes: 'Un papillon en huit triangles, continents moins coupés', fahey: 'Un ovale entre Robinson et Mollweide',
+        hufnagel: 'Une forme à choisir au curseur', hyperelliptical: 'Entre le rectangle et l’ellipse', iquartic: 'Quatre pétales coupés dans les océans', isinumoll: 'Goode coupée autrement',
+        mtquartic: 'Les pôles en ligne plate', rectpolyconic: 'L’ancienne carte d’état-major américaine', twopointaz: 'Les directions justes depuis deux lieux', gs50: 'Les 50 États sur leur carte officielle',
+        alaska: 'L’Alaska sur sa carte officielle', complexlog: 'Le monde déroulé en spirale autour d’un lieu', imollweide: 'Mollweide coupée dans les océans',
+        ptolemy1: 'Les parallèles en arcs, comme les atlas de la Renaissance', ptolemy2: 'Méridiens courbes, l’ancêtre de Bonne', ortelius: 'Le monde dans un ovale à bouts arrondis',
+        apian: 'Le globe en cercle, méridiens en arcs', briesemeister: 'Toutes les terres dans un seul ovale', gores: 'Le monde en 12 fuseaux à coller sur une balle',
+        krovak: 'La Tchéquie et la Slovaquie sur leur carte officielle', swiss: 'La Suisse sur sa carte officielle', laborde: 'Madagascar sur sa carte officielle', reunion: 'La Réunion sur sa carte officielle',
+        nzmg: 'La Nouvelle-Zélande sur son ancienne grille', roussilhe: 'Une région sans déformer les formes', gs48: 'Les 48 États sur leur carte officielle', bipolar: 'Les deux Amériques d’un seul tenant',
+        ups: 'Un pôle au centre, sans déformer les formes', wagnerx: 'Quatre ovales de la même famille', winkel12: 'Les deux sœurs de la tripel', putnins: 'Une famille d’ovales lettons',
+        kavrayskiy5: 'Un ovale aux pôles arrondis', urmaev: 'Les ovales des atlas soviétiques', nell: 'Un ovale très doux', denoyer: 'Une carte d’école d’autrefois', hatano: 'Un ovale plus large au nord',
+        quarticauth: 'Un ovale d’un seul morceau, surfaces justes', millercompact: 'Une Mercator adoucie et moins haute', tobmerc: 'Une Mercator à surfaces justes', bacon: 'Le monde médiéval dans un cercle',
+        adams: 'Le monde dans un carré', schoolconic: 'Un éventail pour un pays', centralcyl: 'Le monde vu du centre de la Terre', gnsinu: 'Un ovale aux pôles plats, très arrondi',
+        qsc: 'Un dé à surfaces justes', rhealpix: 'Un damier à six cases', isea: 'Vingt triangles à surfaces justes', geostat: 'La Terre comme sur les images météo',
+        imw: 'Une feuille de la carte du monde au millionième'};
     /** ✨ celles qui se règlent en plus : les lieux (équidistante à deux points), la vue de satellite, le grossissement du village, le trajet du ruban */
-    const D3X = new Set(['twopoint', 'satellite', 'village', 'ribbon', 'bottomley', 'wagner', 'trimetric', ...Object.keys(PROJ_VARS)]);
+    const D3X = new Set(['imw', 'twopoint', 'twopointaz', 'satellite', 'village', 'ribbon', 'bottomley', 'hufnagel', 'hyperelliptical', 'wagner', 'trimetric', ...Object.keys(PROJ_VARS)]);
     /** les réglages en plus de ces projections, lus dans o (null s'il n'y en a pas) : {pts: [[lon, lat]…], tilt, alt, rot, k} */
     function projExtra(o, kind) {
         if (!D3X.has(kind)) return null;
         const x = {}, n = v => { const y = optNum(v); return Number.isFinite(y) ? y : undefined; };
+        if (kind === 'twopointaz' && Array.isArray(o.projPts)) { const P = o.projPts.map(p => [Number(p?.lon), Number(p?.lat)]).filter(q => Number.isFinite(q[0]) && Number.isFinite(q[1]) && Math.abs(q[0]) <= 180 && Math.abs(q[1]) <= 90).slice(0, 2); if (P.length === 2) x.pts = P; } // 📍 deux lieux, jamais trois
         if (kind === 'twopoint' && Array.isArray(o.projPts)) { const P = o.projPts.map(p => [Number(p?.lon), Number(p?.lat)]).filter(q => Number.isFinite(q[0]) && Number.isFinite(q[1]) && Math.abs(q[0]) <= 180 && Math.abs(q[1]) <= 90).slice(0, o.projThree ? 3 : 2); if (P.length >= 2) x.pts = P; }
         if (kind === 'satellite') { x.tilt = n(o.projTilt); x.alt = n(o.projAlt); x.rot = n(o.projRot); }
         if (kind === 'village') x.k = n(o.projZoom);
-        if (kind === 'bottomley') x.k = n(o.projShape); // 💗 la forme du cœur (5 à 100 %)
+        if (kind === 'bottomley' || kind === 'hufnagel' || kind === 'hyperelliptical') x.k = n(o.projShape); // 💗 la forme du cœur, 🎚 de Hufnagel, 🔵 de l'hyperelliptique (5 à 100 %)
         if (PROJ_VARS[kind] && PROJ_VARS[kind].some(v => v[0] === String(o.projVar))) x.v = String(o.projVar);
+        if (kind === 'imw' && /^[NS][A-V]-?\d{1,2}$/i.test(String(o.projSheet || '').trim())) x.sheet = String(o.projSheet).trim().toUpperCase(); // 🗺 la feuille choisie (« NL-31 »), sinon celle du centre
         if (kind === 'wagner' && o.projWagner && typeof o.projWagner === 'object') { const w = {}; WAGNER_PARAMS.forEach(([k]) => { const v = n(o.projWagner[k]); if (v !== undefined) w[k] = v; }); if (Object.keys(w).length) x.w = w; }
         if (kind === 'trimetric' && Array.isArray(o.projPts)) { const P = o.projPts.map(p => [Number(p?.lon), Number(p?.lat)]).filter(q => Number.isFinite(q[0]) && Number.isFinite(q[1]) && Math.abs(q[0]) <= 180 && Math.abs(q[1]) <= 90).slice(0, 3); if (P.length === 3) x.pts = P; }
         if (kind === 'ribbon') { if (Array.isArray(o.projRoute)) { const P = o.projRoute.map(p => [Number(p?.lon), Number(p?.lat)]).filter(q => Number.isFinite(q[0]) && Number.isFinite(q[1]) && Math.abs(q[0]) <= 180 && Math.abs(q[1]) <= 90).slice(0, 30); if (P.length >= 2) x.pts = P; }
@@ -408,9 +529,10 @@
         return {key: 'projMix', label: 'Passage d’une projection à l’autre', unit: '%', min: 0, max: 100, step: 1, default: 0, get: s => optNum(s?.o?.projMix), apply: (s, v) => ({...s, o: {...(s.o || {}), projMix: v}})};
     }
     /** d3-geo et ses projections (assets/vendor/d3-geo, licence ISC), puis le pont (heritage-projections-surprenantes.js) : une fois, à la demande */
-    const D3_LIB = '@d3proj', D3_V = 4;
-    const D3_FILES = ['internmap', 'd3-array', 'd3-geo', 'd3-geo-projection', 'd3-geo-polygon'].map(n => `assets/vendor/d3-geo/${n}.min.js?v=${D3_V}`).concat(`assets/js/heritage-projections-surprenantes.js?v=${D3_V}`);
-    const d3Ready = () => !!ext.projSurprenantes?.ready;
+    const D3_LIB = '@d3proj', D3_V = 5;
+    const D3_FILES = ['internmap', 'd3-array', 'd3-geo', 'd3-geo-projection', 'd3-geo-polygon'].map(n => `assets/vendor/d3-geo/${n}.min.js?v=${D3_V}`).concat(`assets/js/heritage-projections-surprenantes.js?v=${D3_V}`, `assets/js/heritage-projections-reserve.js?v=${D3_V}`);
+    /** prêtes : le pont, et 🗃 « la réserve » qui s'y ajoute (hors de l'app, sans document : le pont seul suffit) */
+    const d3Ready = () => !!ext.projSurprenantes?.ready && (!!ext.projReserve?.ready || typeof document === 'undefined');
     function loadD3Proj() {
         if (d3Ready()) return Promise.resolve(ext.projSurprenantes);
         const hit = store.get(D3_LIB); if (hit?.promise) return hit.promise;
@@ -1134,7 +1256,9 @@
     function patternize(target, source = target) {
         const map = new Map(); for (const m of String(source).matchAll(/<pattern id="([^"]+)" data-pat-for="(#[0-9a-f]{6})"/g)) if (!map.has(m[2])) map.set(m[2], m[1]);
         if (!map.size) return target;
-        return String(target).replace(/<(rect|path|circle)\b([^>]*?)\sfill="(#[0-9a-fA-F]{6})"/g, (all, tag, attrs, c) => { const id = map.get(c.toLowerCase()); if (!id || /class="dg-bg"|width="100%"/.test(attrs)) return all; return `<${tag}${attrs} fill="url(#${id})" data-pat="1"${/\sstroke=/.test(attrs) ? '' : ' stroke="#444" stroke-width=".5"'}`; });
+        // un attribut écrit deux fois rendrait l'image illisible une fois enregistrée : le trait du motif remplace celui écrit après « fill »
+        return String(target).replace(/<(rect|path|circle)\b([^>]*?)\sfill="(#[0-9a-fA-F]{6})"([^>]*)/g, (all, tag, attrs, c, rest) => { const id = map.get(c.toLowerCase()); if (!id || /class="dg-bg"|width="100%"/.test(attrs)) return all; const own = /\sstroke=/.test(attrs);
+            return `<${tag}${attrs} fill="url(#${id})" data-pat="1"${own ? rest : ` stroke="#444"${/\sstroke-width=/.test(attrs) ? '' : ' stroke-width=".5"'}${rest.replace(/\sstroke(?:-width)?="[^"]*"/g, '')}`}`; });
     }
 
     /* ═════════ 〰 Faisceaux (edge bundling) : des flux proches et de même sens rapprochés en câbles ═════════
@@ -1463,7 +1587,7 @@
             if (!blank) { e.v += num(r.s0); e.has = true; } if (r.note) e.notes.push(String(r.note).slice(0, 120)); agg.set(k, e); });
         return {list: [...agg.values()].slice(0, 1500), missing};
     }
-    const cutT = (t, max, f) => { t = String(t); if (textW(t, f) <= max) return t; while (t.length > 1 && textW(t + '…', f) > max) t = t.slice(0, -1); return t + '…'; };
+    const cutT = (t, max, f) => { t = String(t); if (textW(t, f) <= max) return t; const n = Math.max(2, Math.ceil(max / f / .27) + 2); if (t.length > n) t = t.slice(0, n); while (t.length > 1 && textW(t + '…', f) > max) t = t.slice(0, -1); return t + '…'; };
     function parishMap(spec, W, fs) {
         const o = spec.o || {}, need0 = needBases(spec, W, ['fr-departements', 'monde-50m']); if (need0) return need0;
         const deps = loaded('fr-departements'), uid = 'dgm' + (++uidSeq), F = parishesOf(spec);
@@ -2155,6 +2279,7 @@
     const tplOk = x => { if (!x || typeof x !== 'object' || !/^[a-z0-9]{1,16}$/.test(String(x.id ?? ''))) return null; const z = zoomsOf({zooms: [x]})[0]; if (!z) return null; z.hide = false; return {id: String(x.id), ...zoomStore(z)}; };
     function zoomTemplates() { try { const j = JSON.parse(localStorage.getItem(ZT_KEY) || 'null'); return (Array.isArray(j?.list) ? j.list : []).map(tplOk).filter(Boolean).slice(0, ZT_MAX); } catch (_) { return []; } }
     function writeZoomTemplates(list) { try { localStorage.setItem(ZT_KEY, JSON.stringify({v: 1, list: list.map(tplOk).filter(Boolean).slice(0, ZT_MAX)})); return true; } catch (_) { return false; } }
+    const backZoomTemplates = (from, to) => { const U = window.LCNDA_UI; writeZoomTemplates(U?.undoOnly ? U.undoOnly(zoomTemplates(), from, to) : to); }; // ↶ ce modèle-là seulement : ceux gardés ou retirés depuis restent
 
     /* ═════════ 🔍 ⚙️ Personnaliser → Zooms et îles (carte colorée par zones) ═════════
      * La liste des zooms (titre, taille, position, trait, cadre ; retirer), en ajouter un (nom d'un lieu dans la case de recherche des zones,
@@ -2294,15 +2419,15 @@
                     if (on) A()?.toast?.(i18n('Trace la nouvelle zone de « {name} » sur la grande carte : appuie, glisse, lâche.', {name: zoomTitle(cur)})); return; }
                 if (D.dziTplSave !== undefined) { // ☆ le zoom tel qu'on le voit : sa zone, la taille et la place de son cadre (en fraction de la carte), son titre, son style
                     const z = {...zoomStore(cur)}; if (dz) freezeZoom(z, dz, true); delete z.hide; const m = tplOk({...z, t: zoomTitle(cur), id: Date.now().toString(36).slice(-6) + Math.random().toString(36).slice(2, 6)}); if (!m) return;
-                    const before = zoomTemplates(); if (!writeZoomTemplates([...before, m].slice(-ZT_MAX))) return A()?.toast?.(i18n('Modèle non enregistré (plus de place).'));
+                    const before = zoomTemplates(); if (!writeZoomTemplates([...before, m].slice(-ZT_MAX))) return A()?.toast?.(i18n('Modèle non enregistré (plus de place).')); const now = zoomTemplates();
                     repaint(); refocus(i, '[data-dzi-tpl-save]');
-                    return A()?.undoToast?.(i18n('Modèle enregistré : {name}', {name: zoomTitle(m)}), {undo: () => { writeZoomTemplates(before); repaint(); }}); }
+                    return A()?.undoToast?.(i18n('Modèle enregistré : {name}', {name: zoomTitle(m)}), {undo: () => { backZoomTemplates(now, before); repaint(); }}); }
             }
             const tu = e.target.closest?.('[data-dzi-tpl-use]'); if (tu && el.contains(tu)) { const m = zoomTemplates().find(x => x.id === tu.dataset.dziTplUse); if (!m) return;
                 const {id, t: tt, b, k, ...more} = m; return addZoom(api, b.slice(), tt || zoomTitle(m), k || '', more); }
             const td = e.target.closest?.('[data-dzi-tpl-del]'); if (td && el.contains(td)) { const before = zoomTemplates(), m = before.find(x => x.id === td.dataset.dziTplDel); if (!m) return;
-                writeZoomTemplates(before.filter(x => x !== m)); repaint();
-                return A()?.undoToast?.(i18n('Modèle supprimé : {name}', {name: zoomTitle(m)}), {undo: () => { writeZoomTemplates(before); repaint(); }}); }
+                writeZoomTemplates(before.filter(x => x !== m)); repaint(); const now = zoomTemplates();
+                return A()?.undoToast?.(i18n('Modèle supprimé : {name}', {name: zoomTitle(m)}), {undo: () => { backZoomTemplates(now, before); repaint(); }}); }
             const mv = e.target.closest?.('[data-dzi-up],[data-dzi-down]');
             if (mv && el.contains(mv)) { const keys = [...el.querySelectorAll('[data-dzi-key]')].map(x => x.dataset.dziKey), k = mv.dataset.dziUp ?? mv.dataset.dziDown, i = keys.indexOf(k), j = i + (mv.dataset.dziUp !== undefined ? -1 : 1);
                 if (i < 0 || j < 0 || j >= keys.length) return; [keys[i], keys[j]] = [keys[j], keys[i]];
@@ -2589,7 +2714,7 @@
         let i = 0;
         const body = groups.map(g => `<div class="pk-grp${g.t ? ' gray' : ''}" role="presentation">${esc(i18n(g.L.name))}</div>` + g.items.map(it => { const n = i++, on = n === AC.on, title = acMark(it.title, qq), hit = title.includes('<mark>');
             return `<div class="pk-item pk-row${on ? ' on' : ''}" role="option" id="${lid}-${n}" data-i="${n}" data-row="${n}" aria-selected="${on}">${acSym(it)}<div class="pk-txt"><div class="pk-name">${title}</div>${it.meta ? `<div class="pk-meta">${hit ? esc(it.meta) : acMark(it.meta, qq, 3)}</div>` : ''}</div><span class="pk-badge2${it.cur ? ' blue' : ''}">${esc(it.kind)}</span></div>`; }).join('')).join('');
-        AC.el.querySelector('.pk-list').innerHTML = (items.length ? `<div class="pk-head"><span>${esc(acFound(items.length))}</span><span>↑ ↓ Entrée</span></div>` : '')
+        AC.el.querySelector('.pk-list').innerHTML = (items.length ? `<div class="pk-head"><span>${esc(acFound(items.length))}</span><span>↑ ↓ ${i18n('Entrée')}</span></div>` : '')
             + `<div class="pk-scroll" role="listbox" id="${lid}" aria-label="${esc(i18n('Zones proposées'))}">${body}${!items.length && !loading ? `<div class="pk-empty">${i18n('{none} pour « {q} ». Vérifie l’orthographe', {none: esc(i18n('Aucun lieu')), q: esc(q)})}.</div>` : ''}</div>`
             + (loading ? `<div class="pk-loading" data-dgm-acload><span class="pk-spin"></span> ${esc(i18n('chargement des communes…'))}</div>` : '')
             + (hasCom && C.here.lv !== 'com' && ctx.toCom ? `<div class="pk-hint">${esc(i18n('Une ville compte dans {where} sur cette carte.', {where: C.here.word[2]}))} <button type="button" class="link-button" data-dgm-tocom>${esc(i18n('Colorer les villes elles-mêmes'))}</button></div>` : '');
@@ -2685,6 +2810,6 @@
         // 🗂 carte en couches, ▦ motifs, 📐 Jenks, 〰 faisceaux (heritage-diagram-couches.js, cartes-plus4.js) ; pending() : les fonds en cours de chargement
         okFrame, jenks, centreOf, DIVERGE, patternsFor, patternize, bundleFlows, polyPath, cutEnd, pending: () => Promise.allSettled([...store.values()].filter(x => x.promise).map(x => x.promise)),
         zoomsOf, zoomStore, islesCfg, islandGroups, ZOOM_PRESETS, zoomTemplates, writeZoomTemplates, ZT_KEY, // 🔍 zooms et îles ; ☆ mes modèles de zoom
-        mapOf, levelOf, viewOf, baseIdOf, ctxIdOf, needBases, drawBase, attrOf, autoProj, projOf, geoOf, PROJS, PROJ_GROUPS, PROJ_TAGS, PROJ_VARS, WAGNER_PARAMS, D3P, D3X, projExtra, MORPH, mixOf, morphParam, loadD3Proj, d3Ready, projHintHtml, flipProj, compassRose, isSouth, GLOBE, lambert93, lambert93inv, projChoices, fitView, mapOpts, remember, afterDraw, fillZones, communeOfPlace, zoneAt, RAMPS, rampAt, SEA, LAND, FROM_APP};
+        mapOf, levelOf, viewOf, baseIdOf, ctxIdOf, needBases, drawBase, attrOf, autoProj, projOf, geoOf, PROJS, PROJ_GROUPS, PROJ_TAGS, PROJ_VARS, PROJ_ALIASES, projFind, WAGNER_PARAMS, D3P, D3X, projExtra, MORPH, mixOf, morphParam, loadD3Proj, d3Ready, projHintHtml, flipProj, compassRose, isSouth, GLOBE, lambert93, lambert93inv, projChoices, fitView, mapOpts, remember, afterDraw, fillZones, communeOfPlace, zoneAt, RAMPS, rampAt, SEA, LAND, FROM_APP};
     ext.diagramCartes.zoomTitle = zoomTitle; // 🗂 les noms des zooms dans les Calques (heritage-diagram-calques.js)
 })();

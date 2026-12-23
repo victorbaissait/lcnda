@@ -33,7 +33,7 @@
 
     /* ═════ ↗ ouvrir ce qu'une chose est devenue ═════ */
     const KIND = {journal: ['📒', 'Journal'], reminder: ['⏰', 'Rappel'], lead: ['📌', 'Piste'], investigation: ['🔎', 'Enquête'], budget: ['💶', 'Budget'], proof: ['🔬', 'Dossier de preuve'],
-        field_trip: ['🚗', 'Circuit'], archive_visit: ['🏛', 'Visite aux archives'], person: ['👤', 'Fiche'], hypothesis: ['🤔', 'Hypothèse'], board: ['🗂', 'Tableau'], photo: ['📷', 'Enquête photo'],
+        field_trip: ['🚗', 'Circuit'], archive_visit: ['🏛', 'Visite aux archives'], person: ['👤', 'Fiche'], hypothesis: ['🤔', 'Hypothèse'], board: Object.defineProperty(['🗂', 'Tableau'], 1, {get: () => T('Tableau', {ctx: 'enquete'})}), photo: ['📷', 'Enquête photo'],
         succ_act: ['📜', 'Acte ancien'], succ_case: ['⚖️', 'Dossier d’héritiers']};
     function go(set, mod) { Object.assign(S(), set); A().persistUiState?.(); return A().setModule?.(mod); }
     function openTarget(kind, id, more = {}) {
@@ -247,12 +247,12 @@
             ALSO.clear(); delete slot.dataset.lioDone; fillHypo(h, d).then(() => slot.querySelector('.lio-opt')?.setAttribute('open', ''));
         });
         slot.querySelector('[data-lio-hproof]')?.addEventListener('click', async e => {
-            e.currentTarget.disabled = true;
+            const btn = e.currentTarget; btn.disabled = true;
             try {
                 const x = await post('lio_hypo_proof', {hypothesis_id: h.id});
                 undo(T('🔬 Dossier de preuve ouvert : « {t} » ({n} preuves reprises).', {t: short(x.link.title, 50), n: x.items}), x.link.link_id, () => { delete slot.dataset.lioDone; fillHypo(h, d); }, '🔬');
                 delete slot.dataset.lioDone; fillHypo(h, d);
-            } catch (e2) { err(e2); e.currentTarget.disabled = false; }
+            } catch (e2) { err(e2); btn.disabled = false; }
         });
     }
     /** un endroit qui pèse des hypothèses : « ↗ 🔎 enquête « … » » */
@@ -315,16 +315,16 @@
         const k = listKind(L), x = TOOL[k]; if (!bar || !x || ro() || !count || bar.querySelector('[data-lio-copy]')) return;
         bar.insertAdjacentHTML('beforeend', `<button type="button" class="button secondary" data-lio-copy="${Number(L.id)}" title="${esc(T('Chaque fiche devient un élément de l’outil ; la liste reste telle quelle. Une fiche déjà copiée ne l’est pas deux fois.'))}">📤 ${esc(T('Copier dans les {t}', {t: T(x.tool)}))}</button>`);
         bar.querySelector('[data-lio-copy]').addEventListener('click', async e => {
-            e.currentTarget.disabled = true;
+            const btn = e.currentTarget; btn.disabled = true;
             try {
                 const r = await post('lio_list_copy', {list_id: L.id});
                 const bits = [T('{n} copiée(s)', {n: r.count})];
                 if (r.already) bits.push(T('{n} déjà copiée(s)', {n: r.already}));
                 if (r.no_person) bits.push(T('{n} sans « Personne concernée » (une enquête en demande une)', {n: r.no_person}));
-                if (!r.count) { toast(`📤 ${bits.join(' · ')}`); e.currentTarget.disabled = false; return; }
+                if (!r.count) { toast(`📤 ${bits.join(' · ')}`); btn.disabled = false; return; }
                 A().undoToast?.(`📤 ${T('Copié dans les {t} :', {t: T(x.tool)})} ${bits.join(' · ')}`, {icon: x.icon, undo: async () => { await post('lio_undo', {link_ids: r.link_ids}); }});
             } catch (e2) { err(e2); }
-            e.currentTarget.disabled = false;
+            btn.disabled = false;
         });
     }
 

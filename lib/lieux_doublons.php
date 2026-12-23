@@ -117,7 +117,8 @@ function ld_refs(PDO $pdo): array
         if ($journal) { continue; }
         foreach ($cols as $c) {
             $idCol = null;
-            if (preg_match('/^(.+)_type$/', $c, $m) && in_array($m[1] . '_id', $cols, true)) { $idCol = $m[1] . '_id'; }
+            if (preg_match('/^(.+)_(?:type|kind)$/', $c, $m) && in_array($m[1] . '_id', $cols, true)) { $idCol = $m[1] . '_id'; }
+            elseif ($c === 'src_kind' && in_array('src_key', $cols, true)) { $idCol = 'src_key'; } // tool_links : l'autre bout du lien
             elseif ($c === 'kind' && in_array('ref_id', $cols, true)) { $idCol = 'ref_id'; }
             if ($idCol && !isset($seen[$idCol])) { $out[] = [$t, $idCol, $c]; }
         }
@@ -315,8 +316,9 @@ function ld_preview(PDO $pdo, array $q): array
         'warning' => $pair === null ? 'Ces deux lieux ne semblent pas être le même (département, pays, code INSEE ou position différents). Vérifie avant de fusionner.' : ''];
 }
 
-/** Fusion d'un lieu dans un autre (dans la transaction de l'appelant). Rend ce qu'il faut pour ↶. */
-function ld_merge_pair(PDO $pdo, int $from, int $to, ?array $refs = null): array
+/** Fusion d'un lieu dans un autre (dans la transaction de l'appelant). Rend ce qu'il faut pour ↶ (ld_unmerge_pair). $enrich : le lieu gardé
+ *  prend ce qui lui manque (position, nom d'avant…) ; non pour « Remplacer un lieu par un autre », où ce sont deux lieux différents. */
+function ld_merge_pair(PDO $pdo, int $from, int $to, ?array $refs = null, bool $enrich = true): array
 {
     $dup = ld_row($pdo, $from); $keep = ld_row($pdo, $to);
     $changes = []; $deleted = [];
@@ -326,7 +328,8 @@ function ld_merge_pair(PDO $pdo, int $from, int $to, ?array $refs = null): array
             $rid = (int) $rid;
             try {
                 $pdo->exec("UPDATE {$t} SET {$c}={$to} WHERE rowid={$rid}");
-                $changes[] = [$t, $c, $rid];
+                // (une table rangée par lieu : le n° de ligne est celui du lieu, il vient de changer avec lui)
+                $changes[] = [$t, $c, $rid === $from && !$pdo->query("SELECT 1 FROM {$t} WHERE rowid={$rid}")->fetchColumn() ? $to : $rid];
             } catch (PDOException $e) {
                 if (stripos($e->getMessage(), 'UNIQUE') === false) { throw $e; }
                 // le lieu gardé a déjà la même ligne (même année de population, même étiquette…) : celle du doublon est mise de côté
@@ -336,7 +339,7 @@ function ld_merge_pair(PDO $pdo, int $from, int $to, ?array $refs = null): array
             }
         }
     }
-    $set = ld_enrich($keep, $dup);
+    $set = $enrich ? ld_enrich($keep, $dup) : [];
     $pdo->prepare('DELETE FROM places WHERE id=?')->execute([$from]);
     if ($set) {
         $pdo->prepare('UPDATE places SET ' . implode(', ', array_map(static fn($c) => ro_ident($c) . '=?', array_keys($set))) . ' WHERE id=?')->execute([...array_values($set), $to]);
@@ -387,24 +390,29 @@ function ld_undo(PDO $pdo, array $data): array
     if ($row['kind'] !== 'ld_merge') { throw new LcndaBadInput('Rien à annuler ici.'); }
     if ((int) $row['undone'] === 1) { return ['already' => true]; }
     $n = 0;
-    foreach (array_reverse($row['payload']['merges'] ?? []) as $m) {
-        $from = (int) $m['from']; $to = (int) $m['to'];
-        if ($m['set']) {
-            $cols = array_keys($m['set']);
-            $pdo->prepare('UPDATE places SET ' . implode(', ', array_map(static fn($c) => ro_ident((string) $c) . '=?', $cols)) . ' WHERE id=?')->execute([...array_map(static fn($c) => $m['keep_before'][$c] ?? null, $cols), $to]);
-        }
-        $ex = $pdo->prepare('SELECT 1 FROM places WHERE id=?'); $ex->execute([$from]);
-        if ($ex->fetchColumn()) { throw new RuntimeException('Impossible d’annuler : le lieu n° ' . $from . ' existe de nouveau.'); }
-        ld_insert_row($pdo, 'places', $m['dup']);
-        foreach ($m['changes'] as [$t, $c, $rid]) {
-            $t = ro_ident((string) $t); $c = ro_ident((string) $c);
-            $n += $pdo->exec("UPDATE {$t} SET {$c}={$from} WHERE rowid=" . (int) $rid . " AND {$c}={$to}");
-        }
-        foreach ($m['deleted'] as [$t, $r]) { ld_insert_row($pdo, (string) $t, $r); $n++; }
-    }
+    foreach (array_reverse($row['payload']['merges'] ?? []) as $m) { $n += ld_unmerge_pair($pdo, $m); }
     $pdo->prepare('UPDATE ro_undo SET undone=1 WHERE id=?')->execute([(int) $row['id']]);
     log_change($pdo, 'ro_undo', (int) $row['id'], 'restore', 'Annulé : ' . $row['summary'], null, ['count' => $n]);
     return ['undone' => $n];
+}
+
+/** Défait un ld_merge_pair() ; rend le nombre de liens repartis. */
+function ld_unmerge_pair(PDO $pdo, array $m): int
+{
+    $n = 0; $from = (int) $m['from']; $to = (int) $m['to'];
+    if ($m['set']) {
+        $cols = array_keys($m['set']);
+        $pdo->prepare('UPDATE places SET ' . implode(', ', array_map(static fn($c) => ro_ident((string) $c) . '=?', $cols)) . ' WHERE id=?')->execute([...array_map(static fn($c) => $m['keep_before'][$c] ?? null, $cols), $to]);
+    }
+    $ex = $pdo->prepare('SELECT 1 FROM places WHERE id=?'); $ex->execute([$from]);
+    if ($ex->fetchColumn()) { throw new RuntimeException('Impossible d’annuler : le lieu n° ' . $from . ' existe de nouveau.'); }
+    ld_insert_row($pdo, 'places', $m['dup']);
+    foreach ($m['changes'] as [$t, $c, $rid]) {
+        $t = ro_ident((string) $t); $c = ro_ident((string) $c);
+        $n += $pdo->exec("UPDATE {$t} SET {$c}={$from} WHERE rowid=" . (int) $rid . " AND {$c}={$to}");
+    }
+    foreach ($m['deleted'] as [$t, $r]) { ld_insert_row($pdo, (string) $t, $r); $n++; }
+    return $n;
 }
 
 /** Remet une ligne telle qu'elle était (même n°, même rowid) */

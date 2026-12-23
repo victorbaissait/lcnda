@@ -127,7 +127,7 @@
         valueEditorHtml: (f, v, c) => {
             const h = old.valueEditorHtml(f, v, c); if (!f.feast && !f.roman) return h;
             const keep = said(f, {entry: c.entry, data: c.entry?.data}); // la mention écrite d'avant, gardée tant que la date ne change pas
-            return h.replace(/<\/label>\s*$/, `<input type="hidden" data-fxi-said="${esc(f.key)}" data-orig="${esc(typeof v === 'string' ? v : '')}" value="${esc(keep)}"><output class="h-fx-out h-fxi-hint" data-fxi-dateout aria-live="polite"></output></label>`);
+            return h.replace(/<\/label>\s*$/, () => `<input type="hidden" data-fxi-said="${esc(f.key)}" data-orig="${esc(typeof v === 'string' ? v : '')}" value="${esc(keep)}"><output class="h-fx-out h-fxi-hint" data-fxi-dateout aria-live="polite"></output></label>`);
         },
         readValue: (box, f, c) => { const v = old.readValue(box, f, c); return (f.feast || f.roman) && typeof v === 'string' ? dateIn(f, v).v : v; },
         live: (box, f, data) => {

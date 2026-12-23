@@ -48,9 +48,7 @@ function wn_has_col(PDO $pdo, string $t, string $c): bool
 function wn_fold(string $s): string
 {
     if (function_exists('lp_fold_name')) { return lp_fold_name($s); }
-    $s = mb_strtolower(trim($s));
-    $t = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s);
-    return trim((string) preg_replace('/[^a-z0-9]+/', ' ', $t !== false && $t !== '' ? $t : $s));
+    return trim((string) preg_replace('/[^a-z0-9]+/', ' ', ascii_fold(mb_strtolower(trim($s)))));
 }
 
 function wn_get(PDO $pdo, array $q): array

@@ -97,19 +97,20 @@ function readSources({withOrphans = false, src = SRC, nord = null} = {}) {
     const rows = []; // {key, plural, vals: {en…}, file, line}
     for (const f of fs.readdirSync(src).filter(x => x.endsWith('.tsv')).sort()) rows.push(...readFile(path.join(src, f), f));
     const byId = new Map(rows.map(r => [(r.plural ? '=' : '') + r.key, r]));
-    const orphans = [], dups = [];
-    const seenNord = new Map();
+    const orphans = [], dups = [], orphanAt = new Map();
     for (const n of readNord(nord || extraDirs(src))) {
-        const id = (n.plural ? '=' : '') + n.key;
+        const id = (n.plural ? '=' : '') + n.key, at = `${n.file}:${n.line}`;
         const r = byId.get(id);
+        // où chaque langue est déjà écrite (pour les doublons) : sur la ligne française ; à part pour une clé qui n'existe pas en français
+        let seen = r ? (r.nord ||= {}) : orphanAt.get(id);
+        if (!seen) orphanAt.set(id, seen = {});
         for (const c of n.langs) { // en double = la même clé ET la même langue (nord/ et nord2/ ont chacun leurs langues)
-            const k = `${c}${id}`;
-            if (seenNord.has(k) && n.vals[c]) dups.push(`« ${n.key} » [${c}] (${seenNord.get(k)} et ${n.file}:${n.line})`);
-            if (n.vals[c]) seenNord.set(k, `${n.file}:${n.line}`);
+            if (!n.vals[c]) continue;
+            if (seen[c]) dups.push(`« ${n.key} » [${c}] (${seen[c]} et ${at})`);
+            seen[c] = at;
+            if (r) r.vals[c] = n.vals[c];
         }
-        if (!r) { orphans.push(n); continue; }
-        r.nord = r.nord || {};
-        for (const c of n.langs) if (n.vals[c]) { r.vals[c] = n.vals[c]; r.nord[c] = `${n.file}:${n.line}`; }
+        if (!r) orphans.push(n);
     }
     if (withOrphans) return {rows, orphans, dups};
     return rows;

@@ -184,7 +184,7 @@
             $('[data-i36-play]').textContent = play ? i18n('⏸ Pause') : i18n('▶ Lecture');
             const ed = $('[data-i36-edit]'); ed.hidden = mode !== 'edit'; dlg.classList.toggle('is-editing', mode === 'edit');
             if ($('[data-i36-mode]')) $('[data-i36-mode]').textContent = mode === 'edit' ? i18n('👁 Regarder la visite') : `✎ ${i18n('Poser les zones')}`;
-            if (mode === 'edit') $('[data-i36-list]').innerHTML = zones.map((z, i) => `<li data-i36-z="${i}"><span class="i36-zn">${i + 1}</span><textarea rows="2" maxlength="400" data-i36-text placeholder="${esc(i18n('Le parrain : Pierre DURAND, son oncle, boulanger.'))}">${esc(z.text)}</textarea><span class="i36-zbtns"><button type="button" class="icon-button small" data-i36-up aria-label="${esc(i18n('Monter'))}" ${i ? '' : 'disabled'}>↑</button><button type="button" class="icon-button small" data-i36-down aria-label="${esc(i18n('Descendre'))}" ${i < zones.length - 1 ? '' : 'disabled'}>↓</button><button type="button" class="icon-button small" data-i36-see aria-label="${esc(i18n('Voir la zone'))}">🎯</button><button type="button" class="icon-button small danger" data-i36-del aria-label="${esc(i18n('Retirer la zone'))}">🗑</button></span></li>`).join('') || `<li class="muted">${esc(i18n('Aucune zone pour l’instant.'))}</li>`;
+            if (mode === 'edit') $('[data-i36-list]').innerHTML = zones.map((z, i) => `<li data-i36-z="${i}"><span class="i36-zn">${i + 1}</span><textarea rows="2" maxlength="400" data-i36-text placeholder="${esc(i18n('Le parrain : Pierre DURAND, son oncle, boulanger.'))}">${esc(z.text)}</textarea><span class="i36-zbtns"><button type="button" class="icon-button small" data-i36-up aria-label="${esc(i18n('Monter'))}" ${i ? '' : 'disabled'}>↑</button><button type="button" class="icon-button small" data-i36-down aria-label="${esc(i18n('Descendre'))}" ${i < zones.length - 1 ? '' : 'disabled'}>↓</button><button type="button" class="icon-button small" data-i36-see aria-label="${esc(i18n('Voir la zone'))}">🎯</button><button type="button" class="icon-button small danger" data-i36-del aria-label="${esc(i18n('Retirer la zone'))}">🗑</button></span></li>`).join('') || `<li>${window.LCNDA_APP.empty(i18n('Aucune zone pour l’instant.'))}</li>`;
         };
         const go = i => { if (!zones.length) return; at = (i + zones.length) % zones.length; paint(); view(zones[at]); };
         const stop = () => { play = false; clearInterval(timer); paint(); };
@@ -297,7 +297,7 @@
         const host = document.createElement('div'); host.innerHTML = svg; const s = host.querySelector('svg'); if (!s) return {svg, n: 0};
         const set = new Set(added.map(x => fold(x)).filter(Boolean)); let n = 0;
         s.querySelectorAll('text').forEach(t => { const f = fold(t.textContent); if (f && [...set].some(x => x && (f === x || (x.length >= 4 && f.includes(x))))) { t.setAttribute('fill', '#1a8a3a'); t.setAttribute('font-weight', '700'); t.setAttribute('class', `${t.getAttribute('class') || ''} i36-added`.trim()); n++; } });
-        return {svg: s.outerHTML, n};
+        return {svg: new XMLSerializer().serializeToString(s), n};
     };
     const isLiveD = d => !!d?.spec?.live;
     const dateOf = d => { const s = String(d.updated_at || d.created_at || ''); const t = s ? new Date(s.replace(' ', 'T') + (/Z|[+-]\d\d:?\d\d$/.test(s) ? '' : 'Z')) : null; return t && !isNaN(t) ? t.toLocaleDateString(window.LCNDA_I18N?.locale?.() || 'fr-FR', {day: 'numeric', month: 'short', year: 'numeric'}) : ''; };

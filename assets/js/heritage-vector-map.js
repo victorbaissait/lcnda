@@ -93,7 +93,7 @@
         ['bridge_s', 'Pont (symbole)', 'M4 40Q50 10 96 40M4 60Q50 30 96 60M20 46V60M80 46V60', ''],
         ['port', 'Port, quai', 'M50 14m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M50 22V86M30 40H70M18 64Q22 86 50 88Q78 86 82 64', ''],
         ['mine', 'Mine, carrière', 'M18 86L82 22M28 16L42 30M82 86L18 22M72 16L58 30', ''],
-        ['battle', 'Bataille', 'M18 18L82 82M82 18L18 82M10 10L26 26M74 10L90 26', ''],
+        ['battle', 'Champ de bataille', 'M18 18L82 82M82 18L18 82M10 10L26 26M74 10L90 26', ''],
         ['pin', 'Repère (famille)', 'M50 96C50 96 18 60 18 38A32 32 0 0 1 82 38C82 60 50 96 50 96ZM50 38m-12 0a12 12 0 1 0 24 0a12 12 0 1 0-24 0', 'M50 96C50 96 18 60 18 38A32 32 0 0 1 82 38C82 60 50 96 50 96Z'],
         ['star', 'Lieu important', 'M50 4L61 38H97L68 59L79 94L50 72L21 94L32 59L3 38H39Z', 'M50 4L61 38H97L68 59L79 94L50 72L21 94L32 59L3 38H39Z'],
         ['dot_city', 'Ville (rond)', 'M50 50m-34 0a34 34 0 1 0 68 0a34 34 0 1 0-68 0M50 50m-16 0a16 16 0 1 0 32 0a16 16 0 1 0-32 0', 'M50 50m-34 0a34 34 0 1 0 68 0a34 34 0 1 0-68 0'],
@@ -183,7 +183,7 @@
             const shapes = []; const walk = list => list.forEach(o => { if (o.type === 'group' && o.children) walk(o.children); else if (V?.shapeD && V.shapeD(o)) shapes.push(o); }); walk(selection || []);
             const tool0 = c?.tool || (shapes.length ? 'msym' : 'mline'), opt = (list, cur) => list.map(([k, l]) => `<option value="${esc(k)}" ${k === cur ? 'selected' : ''}>${esc(l)}</option>`).join('');
             ext.openDialog({eyebrow: 'MODE PLAN', title: c ? '✎ Mon élément' : '＋ Créer un élément', submitLabel: c ? 'Enregistrer' : 'Créer l’élément',
-                body: `<div class="form-grid"><label>Nom<input name="label" maxlength="60" value="${esc(c?.label || '')}" placeholder="ex. Chemin de halage, Lavoir communal…" required></label><label>Genre<select name="tool">${opt(TOOLS_L, tool0)}</select></label>
+                body: `<div class="form-grid"><label>Nom<input name="label" maxlength="60" value="${esc(c?.label || '')}" placeholder="ex. Chemin de halage, Lavoir communal…" required></label><label>${esc(i18n('Genre', {ctx: 'sorte'}))}<select name="tool">${opt(TOOLS_L, tool0)}</select></label>
                     <label>Allure de départ<select name="base"></select></label><label>Groupe<select name="g">${opt(BASE_GROUPS().filter(g => g[0] !== 'deco').map(g => [g[0], g[1]]), c?.g || HOME[tool0])}</select></label>
                     <label class="checkbox-line"><input type="checkbox" name="usecolor" ${c?.color ? 'checked' : ''}> Ma couleur</label><label>Couleur<input type="color" name="color" value="${esc(c?.color || '#8a5a2b')}"></label>
                     <label data-only="mline">Largeur (vide = celle de départ)<input type="number" name="w" min="0.5" max="60" step="0.5" value="${c?.w || ''}"></label></div>
@@ -206,7 +206,7 @@
         const F = window.LCNDA_FORMATS;
         const OLD = [['a4l', 'A4 paysage', 1123, 794], ['a4p', 'A4 portrait', 794, 1123], ['a3l', 'A3 paysage', 1587, 1123], ['a3p', 'A3 portrait', 1123, 1587], ['a2l', 'A2 paysage', 2245, 1587], ['sq', 'Carré', 1200, 1200], ['screen', 'Écran 16:9', 1920, 1080]];
         const start = F ? (F.last('carte') || F.preset('A3', {orient: 'landscape', unit: 'cm', dpi: 300})) : null;
-        const fmtField = F ? F.boxHtml({value: start, units: ['mm', 'cm', 'px', 'in'], dpi: true, hint: 'pour l’export en image (PNG, JPG) ; 300 ppp pour imprimer'}) : `<label>Format<select name="fmt">${OLD.map(f => `<option value="${f[0]}" ${f[0] === 'a3l' ? 'selected' : ''}>${esc(f[1])}</option>`).join('')}</select></label>`;
+        const fmtField = F ? F.boxHtml({value: start, units: ['mm', 'cm', 'px', 'in'], dpi: true, hint: 'pour l’export en image (PNG, JPG) ; 300 ppp pour imprimer'}) : `<label>${i18n('Format')}<select name="fmt">${OLD.map(f => `<option value="${f[0]}" ${f[0] === 'a3l' ? 'selected' : ''}>${esc(f[1])}</option>`).join('')}</select></label>`;
         ext.openDialog({eyebrow: 'CARTE', title: '🗺️ Une nouvelle carte', submitLabel: 'Créer la carte',
             body: `<div class="form-grid"><label>Nom<input name="name" maxlength="120" placeholder="Plan du village en 1850"></label><div class="span-2 fmt-in-grid">${fmtField}</div></div>
                 <label class="checkbox-line"><input type="checkbox" name="geo" checked> Situer la carte tout de suite (conseillé) : le lieu et la largeur couverte donnent la bonne échelle, et la carte n’est pas déformée</label><label class="checkbox-line"><input type="checkbox" name="grid" checked> <span data-help="Un quadrillage bleu en kilomètres (ou mètres) aide à dessiner aux bonnes distances ; il ne s’imprime jamais.">Grille d’échelle pendant le dessin</span></label>`,
@@ -493,7 +493,7 @@
             const ref = d.ref;
             return `<div class="vx-form vx-map">
                 <label class="ui-toggle vx-mon"><input type="checkbox" data-vm="on" ${on ? 'checked' : ''}><i></i><span><b>Mode Plan</b> : dessiner une carte (routes, rivières, bâtiments…)</span></label>
-                ${on ? `<div class="vx-row"><label>Style<select data-vm="style">${Object.entries(STYLES).map(([k, s]) => `<option value="${k}" ${st === k ? 'selected' : ''}>${esc(i18n(s.name || k))}</option>`).join('')}</select></label></div>
+                ${on ? `<div class="vx-row"><label>${i18n('Style')}<select data-vm="style">${Object.entries(STYLES).map(([k, s]) => `<option value="${k}" ${st === k ? 'selected' : ''}>${esc(i18n(s.name || k))}</option>`).join('')}</select></label></div>
                 <div class="vx-row"><button type="button" class="button small secondary" data-vm-cmd="layers" title="Relief, Eau, Végétation, Parcelles, Routes, Bâti, Limites, Noms, Généalogie, Habillage">🗂 Créer les calques d’un plan</button><label class="ui-toggle" title="Chaque objet va tout seul dans son calque (Routes, Eau, Bâti…)"><input type="checkbox" data-vm="auto" ${m.auto !== false ? 'checked' : ''}><i></i>Ranger tout seul</label></div>
                 <p class="muted vx-mhelp">${i18n('Choisis ce que tu dessines, puis : {a} — un clic par point, double-clic ou Entrée pour finir (les courbes se lissent toutes seules) ; {b} — glisse un rectangle ; {c} — un clic.', {a: `<b>${i18n('traits et zones')}</b>`, b: `<b>${i18n('bâtiment')}</b>`, c: `<b>${i18n('symbole, nom')}</b>`})}</p>
                 ${paletteGroups().map(g => paletteHtml(g)).join('')}
@@ -520,7 +520,7 @@
             if (!mapDoc().on && !o.map) return '';
             const m = o.map || {}, kinds = o.type === 'msym' ? [['building', 'Bâtiment'], ...SYMS.map(s => [s[0], s[1]])] : o.type === 'mdeco' ? DECOS.map(d => [d[0], d[1]]) : isZone(o) ? ZONES.map(z => [z[0], z[1]]) : isLine(o) ? LINES.map(l => [l[0], l[1]]) : o.type === 'text' && m.k ? LABELS.map(l => [l[0], l[1]]) : null;
             let h = '<div class="vx-mprops"><h4>🗺️ Plan</h4>';
-            if (kinds) h += `<label>Genre<select data-vmp="k">${kinds.map(([k, l]) => `<option value="${k}" ${m.k === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
+            if (kinds) h += `<label>${esc(i18n('Genre', {ctx: 'sorte'}))}<select data-vmp="k">${kinds.map(([k, l]) => `<option value="${k}" ${m.k === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
             if (o.map && o.type !== 'text' && o.type !== 'mdeco') h += `<label>Nom (s’écrit sur la carte)<input data-vmp="name" value="${esc(m.name || '')}" maxlength="120"></label><label class="ui-toggle"><input type="checkbox" data-vmp="label" ${m.label !== false ? 'checked' : ''}><i></i>Écrire le nom</label>`;
             if (o.map && (isLine(o) || isZone(o) || o.type === 'msym')) { const mpp = metersPerPx(), P2 = (o.pts || []).map(q => [num(q.x), num(q.y)]);
                 const len = P2.reduce((a, q, i) => i ? a + Math.hypot(q[0] - P2[i - 1][0], q[1] - P2[i - 1][1]) : 0, 0) + (isZone(o) && P2.length > 2 ? Math.hypot(P2[0][0] - P2.at(-1)[0], P2[0][1] - P2.at(-1)[1]) : 0), ar = Math.abs(P2.reduce((a, q, i) => { const r2 = P2[(i + 1) % P2.length]; return a + q[0] * r2[1] - r2[0] * q[1]; }, 0)) / 2;
@@ -597,7 +597,7 @@
                 body: `<div class="vx-bm"><div class="vx-bm-left"><p class="muted">La carte du lieu se pose sous le dessin, en transparence, à la taille du plan de travail : décalque les rues, les rivières, les maisons. Le plan est alors « situé » : l’échelle est juste et les lieux de ta base peuvent s’y placer.</p>
                     <div class="vx-bm-f" data-bmplace><span>Lieu</span>${PK().pickerField({name: 'vm_bm', kind: 'place', value: m0?.name ? (m0.place_id ? {id: m0.place_id, title: m0.name, name: m0.name} : {id: null, ref: 'carte', title: m0.name, name: m0.name, group: 'base'}) : null})}</div>
                     <div class="vx-grid2"><label class="vx-bm-f"><span>Largeur couverte</span><select name="km">${KMS.map(([v, l]) => `<option value="${v}" ${v === (m0?.km || 2) ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-                    <label class="vx-bm-f"><span>Fond</span><select name="bg"><option value="offline">Hors ligne (contours des communes)</option>${A().mapBackgroundSelectHtml ? A().mapBackgroundSelectHtml(m0?.bg || 'osm') : '<option value="osm">OpenStreetMap</option>'}</select></label></div>
+                    <label class="vx-bm-f"><span>${i18n('Fond')}</span><select name="bg"><option value="offline">Hors ligne (contours des communes)</option>${A().mapBackgroundSelectHtml ? A().mapBackgroundSelectHtml(m0?.bg || 'osm') : '<option value="osm">OpenStreetMap</option>'}</select></label></div>
                     <label class="vx-bm-f"><span>Transparence</span><input data-unit="%" type="range" name="op" min="10" max="100" value="${Math.round(num(d.ref?.op, .55) * 100)}"></label></div>
                     <div class="vx-bm-right"><div class="vx-bm-prev" data-prev style="aspect-ratio:${d.w} / ${d.h}"><span class="muted" data-prevmsg>Choisis un lieu : la carte s’affiche ici.</span></div>
                     <div class="vx-bm-under">${PAD('data-bmoff')}<span class="muted" data-offtxt>Centré sur le lieu</span><button type="button" class="button small secondary" data-bmrecenter>↺ Recentrer</button></div></div></div>`,
@@ -672,7 +672,7 @@
             const proj = (lat, lon) => [(lon - g.w) / (g.e - g.w) * d.w, (mercY(g.n) - mercY(lat)) / (mercY(g.n) - mercY(g.s)) * d.h];
             ext.openDialog({eyebrow: 'PLAN', title: 'Lieux de la base sur ce plan', submitLabel: 'Poser sur le plan',
                 body: `<p class="muted">Chaque lieu devient un symbole à sa place, avec son nom, relié à la base (onglet Propriétés pour le changer).</p>
-                    <label>Symbole<select name="sym">${[['pin', 'Repère (famille)'], ['house', 'Maison'], ['dot_village', 'Village (rond)'], ['church', 'Église'], ['star', 'Lieu important']].map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
+                    <label>${i18n('Symbole')}<select name="sym">${[['pin', 'Repère (famille)'], ['house', 'Maison'], ['dot_village', 'Village (rond)'], ['church', 'Église'], ['star', 'Lieu important']].map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
                     <div class="vx-mplaces">${rows.map((p, i) => `<label class="checkbox-line"><input type="checkbox" name="p" value="${i}" checked> ${p.kind === 'address' ? '🏠' : '📍'} ${esc(p.label)} ${p.detail ? `<small class="muted">${esc(p.detail)}</small>` : ''}</label>`).join('')}</div>`,
                 onSubmit: f => { const sym = f.querySelector('[name=sym]').value, pick = [...f.querySelectorAll('[name=p]:checked')].map(x => rows[Number(x.value)]); if (!pick.length) return;
                     const made = pick.map(p => { const [x, y] = proj(num(p.lat), num(p.lon)), s = p.kind === 'address' ? 16 : 20;

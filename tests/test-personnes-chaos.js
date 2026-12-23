@@ -298,6 +298,7 @@ echo json_encode($I);`);
             await p.waitForFunction(i => window.LCNDA_APP.state.currentPerson?.person?.id === i && location.hash === '#personnes/' + i, ids[5], {timeout: 15000});
             for (const h of ['#personnes/NaN', '#personnes/-1', '#personnes/99999999', '#personnes/<img src=x onerror=alert(1)>', `#personnes/${ID.v13}/../../x`]) {
                 await p.evaluate(x => { location.hash = x; }, h); await sleep(700);
+                await p.waitForFunction(() => window.LCNDA_APP.state.currentPersonId === window.LCNDA_APP.state.currentPerson?.person?.id, null, {timeout: 10000}).catch(() => {}); // (ordinateur chargé : la réponse « pas trouvée » arrive un peu plus tard)
                 assert.equal(await p.evaluate(() => window.LCNDA_APP.state.currentPersonId === window.LCNDA_APP.state.currentPerson?.person?.id), true, h);
             }
         });
@@ -356,7 +357,8 @@ echo json_encode($I);`);
                 await p.evaluate(() => document.querySelectorAll('.ui-toast [data-toast-x]').forEach(b => b.click())); await sleep(300);
                 await p.evaluate(() => document.getElementById('new-person').scrollIntoView({block: 'end'})); await sleep(200);
                 await p.evaluate(() => { for (let i = 0; i < 4; i++) window.LCNDA_APP.toast('⛔ Erreur ' + i + ' : un message assez long pour tenir sur deux lignes à l’écran', 'error'); }); await sleep(400);
-                const hit = await p.evaluate(() => { const r = document.getElementById('new-person').getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('#new-person') ? 'ok' : document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.className; });
+                let hit = ''; for (let k = 0; k < 20 && hit !== 'ok'; k++) { if (k) await sleep(250); // les messages se rangent au-dessus du bouton (un peu plus tard sur un ordinateur chargé)
+                    hit = await p.evaluate(() => { const r = document.getElementById('new-person').getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('#new-person') ? 'ok' : document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.className; }); }
                 assert.equal(hit, 'ok', `${w} px ${theme} : le bouton est couvert`);
                 assert.equal(await p.evaluate(() => document.querySelectorAll('.ui-toast').length), 4, 'les messages restent visibles');
             }

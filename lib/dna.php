@@ -19,6 +19,7 @@ function dna_ensure(PDO $pdo): void
 {
     static $done = false;
     if ($done) { return; }
+    if (db_read_request_shadow($pdo, ['dna_kits', 'dna_matches', 'dna_segments', 'dna_groups'], __FUNCTION__)) { return; } // 🔒 une lecture (GET) ne crée rien : tables temporaires vides
     $pdo->exec("CREATE TABLE IF NOT EXISTS dna_kits (id INTEGER PRIMARY KEY AUTOINCREMENT, person_id INTEGER, label TEXT NOT NULL DEFAULT '', company TEXT NOT NULL DEFAULT '',
         kit_number TEXT NOT NULL DEFAULT '', test_type TEXT NOT NULL DEFAULT 'autosomal', test_date TEXT NOT NULL DEFAULT '', haplo_y TEXT NOT NULL DEFAULT '', haplo_mt TEXT NOT NULL DEFAULT '',
         data_json TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
@@ -62,8 +63,15 @@ function dna_person_ok(PDO $pdo, $id): ?int
     return $s->fetchColumn() ? $id : null;
 }
 
+/** 🔒 les tables ADN sont-elles là ? (une lecture ne les crée jamais : elles naissent au premier test noté, en POST) */
+function dna_ready(PDO $pdo, bool $plus = false): bool
+{
+    return db_tables_exist($pdo, $plus ? ['dna_kits', 'dna_matches', 'dna_segments', 'dna_groups', 'dna_phasing'] : ['dna_kits', 'dna_matches', 'dna_segments', 'dna_groups']);
+}
+
 function dna_all(PDO $pdo, array $q = []): array
 {
+    if (!dna_ready($pdo)) { return ['kits' => [], 'matches' => [], 'segments' => [], 'groups' => []]; } // 🔒 une lecture ne crée rien
     dna_ensure($pdo);
     $pid = safe_int($q['person_id'] ?? 0);
     $names = "trim(COALESCE(p.first_name,'')||' '||COALESCE(p.last_name,''))";
@@ -321,6 +329,7 @@ function delete_dna_group(PDO $pdo, array $d): array
 /** une personne supprimée (to=0) ou fusionnée : ses tests et correspondances suivent */
 function dna_links_person(PDO $pdo, int $from, int $to): void
 {
+    if (!dna_ready($pdo)) { return; } // aucun test ADN : rien à faire suivre (et rien à créer)
     dna_ensure($pdo);
     $pdo->prepare('UPDATE dna_kits SET person_id=? WHERE person_id=?')->execute([$to > 0 ? $to : null, $from]);
     $pdo->prepare('UPDATE dna_matches SET person_id=? WHERE person_id=?')->execute([$to > 0 ? $to : null, $from]);
@@ -330,18 +339,14 @@ function dna_links_person(PDO $pdo, int $from, int $to): void
 function dna_lines(PDO $pdo, int $pid, int $depth = 10): array
 {
     $depth = max(1, min(14, $depth));
-    // les parents biologiques d'abord (une adoption ne transmet pas l'ADN)
-    $parents = $pdo->prepare("SELECT f.partner1_id, f.partner2_id, p1.gender AS g1, p2.gender AS g2 FROM family_children fc JOIN families f ON f.id=fc.family_id LEFT JOIN persons p1 ON p1.id=f.partner1_id LEFT JOIN persons p2 ON p2.id=f.partner2_id
-        WHERE fc.child_id=? ORDER BY (fc.relation_to_partner1='biological' AND fc.relation_to_partner2='biological') DESC, fc.id LIMIT 1");
+    require_once __DIR__ . '/filiation.php';
     $info = $pdo->prepare("SELECT p.id, p.first_name, p.last_name, p.gender,
         (SELECT COALESCE(NULLIF(e.sort_date,''), CAST(e.year AS TEXT), e.date_text) FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag IN ('BIRT','CHR','BAPM') ORDER BY t.gedcom_tag='BIRT' DESC LIMIT 1) AS birth,
         (SELECT COALESCE(NULLIF(e.sort_date,''), CAST(e.year AS TEXT), e.date_text) FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag IN ('DEAT','BURI') ORDER BY t.gedcom_tag='DEAT' DESC LIMIT 1) AS death
         FROM persons p WHERE p.id=?");
     $one = static function (int $id) use ($info): ?array { $info->execute([$id]); $r = $info->fetch(); return $r ? ['id' => (int) $r['id'], 'name' => trim($r['first_name'] . ' ' . $r['last_name']), 'gender' => $r['gender'], 'birth' => (string) ($r['birth'] ?? ''), 'death' => (string) ($r['death'] ?? '')] : null; };
-    $par = static function (int $id) use ($parents): array { $parents->execute([$id]); $r = $parents->fetch(); if (!$r) { return [null, null]; }
-        $a = $r['partner1_id'] !== null ? (int) $r['partner1_id'] : null; $b = $r['partner2_id'] !== null ? (int) $r['partner2_id'] : null;
-        if ($r['g1'] === 'female' || $r['g2'] === 'male') { [$a, $b] = [$b, $a]; } // [père, mère]
-        return [$a, $b]; };
+    // [père, mère] biologiques seulement (une adoption ne transmet pas l'ADN)
+    $par = static function (int $id) use ($pdo): array { [$a, $b] = filiation_parents($pdo, [$id], true)[$id] ?? [0, 0]; return [$a ?: null, $b ?: null]; };
     $me = $one($pid); if (!$me) { throw new RuntimeException('Personne introuvable.'); }
     $line = static function (int $start, int $k) use ($par, $one, $depth): array { $out = []; $cur = $start; $seen = [];
         for ($g = 1; $g <= $depth; $g++) { $p = $par($cur)[$k]; if (!$p || isset($seen[$p])) { break; } $seen[$p] = true; $out[] = ['gen' => $g] + ($one($p) ?? ['id' => $p, 'name' => '?']); $cur = $p; }
@@ -367,6 +372,7 @@ function dna_lines(PDO $pdo, int $pid, int $depth = 10): array
  */
 function dna_tree_data(PDO $pdo, int $kitId, int $maxGen = 8): array
 {
+    if (!dna_ready($pdo)) { return ['root' => 0, 'ancestors' => [], 'linked' => []]; } // 🔒 une lecture ne crée rien
     dna_ensure($pdo);
     $maxGen = max(2, min(10, $maxGen));
     $s = $pdo->prepare('SELECT person_id FROM dna_kits WHERE id=?'); $s->execute([$kitId]); $root = (int) $s->fetchColumn();
@@ -491,8 +497,13 @@ function dna_phasing_clean(array $d): array
 
 function dna_plus_get(PDO $pdo, array $q): array
 {
-    dna_plus_ensure($pdo);
     $op = (string) ($q['op'] ?? '');
+    if (!dna_ready($pdo, true)) { // 🔒 une lecture ne crée rien
+        if ($op === 'phasing') { return ['projects' => []]; }
+        if ($op === 'follow_ups') { return ['items' => dna_follow_ups($pdo)]; }
+        throw new RuntimeException('Demande inconnue.');
+    }
+    dna_plus_ensure($pdo);
     if ($op === 'phasing') {
         return ['projects' => array_map(static fn($r) => ['id' => (int) $r['id'], 'name' => $r['name'], 'data' => json_decode((string) $r['data_json'], true) ?: ['siblings' => [], 'segments' => [], 'crossovers' => []], 'updated_at' => $r['updated_at']],
             $pdo->query('SELECT * FROM dna_phasing ORDER BY id')->fetchAll(PDO::FETCH_ASSOC))];

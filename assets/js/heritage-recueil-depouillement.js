@@ -517,7 +517,7 @@
                     ${rc ? `<figcaption><button type="button" class="link-button" data-open-recueil="${rc.id}" data-recueil-page="${rc.page_id}">📚 ${esc(`${rc.title}, ${vueName(rc.num, rc.label)}`)} ↗</button></figcaption>` : ''}</figure>
                 <div class="rcdp-sbsform">
                     <b>${esc(T('Relevés sur cette page'))}</b>
-                    ${d.people.length ? `<ul class="rcdp-ul">${d.people.map(x => personLine(x).replace('</li>', `${x.household_key ? ` <small class="muted">🏠 ${esc(T('Foyer n° {k}', {k: x.household_key}))}</small>${hhPages(did, x.household_pages)}` : ''}</li>`)).join('')}</ul>` : `<p class="muted">${esc(T('Personne relevée sur cette page pour l’instant.'))}</p>`}
+                    ${d.people.length ? `<ul class="rcdp-ul">${d.people.map(x => personLine(x).replace('</li>', () => `${x.household_key ? ` <small class="muted">🏠 ${esc(T('Foyer n° {k}', {k: x.household_key}))}</small>${hhPages(did, x.household_pages)}` : ''}</li>`)).join('')}</ul>` : `<p class="muted">${esc(T('Personne relevée sur cette page pour l’instant.'))}</p>`}
                     ${ro() ? '' : `<form class="rcdp-dlg" data-rcdp-sbsadd>
                         <div class="rcdp-two"><label>${esc(T('Prénom'))}<input name="first_name" maxlength="120" autocomplete="off"></label><label>${esc(T('Nom'))}<input name="last_name" maxlength="120" autocomplete="off"></label></div>
                         <div class="rcdp-two"><label>${esc(T('Âge'))}<input name="age_text" maxlength="40"></label><label>${esc(T('Métier'))}<input name="occupation" maxlength="160"></label></div>

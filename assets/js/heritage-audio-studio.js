@@ -102,6 +102,7 @@
     };
 
     /* ═════════════ 🎚️ Studio son ═════════════ */
+    let openings = 0; // combien de fois le Studio a été ouvert dans cette page
     async function openAudioStudio(media, {onDone = null, onSaved = null, proj = null, carry = null} = {}) {
         const E = AE(), ctx = E.ctx();
         let base;
@@ -120,8 +121,12 @@
         // ── l'historique (↶ ↷ et la liste cliquable) ──
         const hist = []; let hpos = -1;
         const stateOf = label => ({label, base, rack: JSON.stringify(st.rack), regions: JSON.stringify(st.regions), multi: JSON.stringify(st.multi), pristine});
-        const commit = (label, {dirty = true} = {}) => { hist.splice(hpos + 1); hist.push(stateOf(label)); if (hist.length > 60) { hist.shift(); } hpos = hist.length - 1; if (dirty) { saved = false; status('dirty'); } paintHist(); };
+        const commit = (label, {dirty = true} = {}) => { hist.splice(hpos + 1); hist.push(stateOf(label)); if (hist.length > 60) { hist.shift(); } E.trimHist(hist, h => h.base); hpos = hist.length - 1; if (dirty) { saved = false; status('dirty'); } paintHist(); };
         const goHist = i => { if (i < 0 || i >= hist.length || i === hpos) return; const h = hist[i]; hpos = i; if (h.base !== base) { base = h.base; peaks = null; } st.rack = JSON.parse(h.rack); st.regions = JSON.parse(h.regions); st.multi = JSON.parse(h.multi); pristine = h.pristine; clampView(); saved = false; status('dirty'); stopPlay(); invalidate(); paintAll(); scheduleRegionSave(); multi?.reload?.(); };
+        /** « ↶ Annuler » dans un message : tant que rien d'autre n'a changé depuis (l'étape elle-même, pas son numéro), et jamais dans un studio refermé puis rouvert */
+        const me = ++openings;
+        const undoable = msg => { const at = hist[hpos], ok = i => { if (!dl.isConnected && openings !== me) throw new Error(i18n('L’outil est fermé.')); if (hist[i] !== at) throw new Error(i18n('d’autres changements ont suivi : utilise ↶ dans la barre de l’outil')); };
+            if (!A().undoToast) return toast(msg); A().undoToast(msg, {undo: () => { ok(hpos); goHist(hpos - 1); }, redo: () => { ok(hpos + 1); goHist(hpos + 1); }}); };
 
         const dl = document.createElement('dialog'); dl.className = 'modal h-modal h-as'; dl.dataset.edKind = 'audio-studio';
         const sec = (title, key, body, open = true) => UI().panelSection ? UI().panelSection({title, key: 'as-' + key, open, body}) : `<details ${open ? 'open' : ''} data-ui-section="as-${key}"><summary>${esc(title)}</summary><div class="ui-section-body">${body}</div></details>`;
@@ -386,7 +391,7 @@
         $('[data-as-rack]').addEventListener('click', e => {
             const row = e.target.closest('[data-as-fx]'); if (!row) return; const fx = fxById(row.dataset.asFx); if (!fx) return;
             if (e.target.closest('[data-as-fxeye]')) { fx.on = fx.on === false; commit(fx.on ? i18n('Rallumer {what}', {what: i18n(E.FX[fx.type].label)}) : i18n('Éteindre {what}', {what: i18n(E.FX[fx.type].label)})); invalidate(); paintRack(); return; }
-            if (e.target.closest('[data-as-fxdel]')) { const i = st.rack.indexOf(fx); st.rack.splice(i, 1); if (selFx === fx.id) selFx = null; commit(i18n('Retirer {what}', {what: i18n(E.FX[fx.type].label)})); invalidate(); paintRack(); paintFxSec(); const msg = i18n('Effet « {name} » retiré', {name: i18n(E.FX[fx.type].label)}); { const at = hpos; A().undoToast ? A().undoToast(msg, {undo: () => goHist(at - 1), redo: () => goHist(at)}) : toast(msg); } return; }
+            if (e.target.closest('[data-as-fxdel]')) { const i = st.rack.indexOf(fx); st.rack.splice(i, 1); if (selFx === fx.id) selFx = null; commit(i18n('Retirer {what}', {what: i18n(E.FX[fx.type].label)})); invalidate(); paintRack(); paintFxSec(); const msg = i18n('Effet « {name} » retiré', {name: i18n(E.FX[fx.type].label)}); undoable(msg); return; }
             selFx = fx.id; paintRack(); paintFxSec(); dl.querySelector('[data-ui-section="as-fx"]')?.setAttribute('open', '');
         });
         $('[data-as-rack]').addEventListener('contextmenu', e => { const row = e.target.closest('[data-as-fx]'); if (!row || !UI().contextMenu) return; const fx = fxById(row.dataset.asFx); UI().contextMenu(e, [{icon: '✎', label: 'Régler', run: () => { selFx = fx.id; paintRack(); paintFxSec(); }}, {icon: '👁', label: fx.on === false ? 'Rallumer' : 'Éteindre', run: () => row.querySelector('[data-as-fxeye]').click()}, {icon: '⧉', label: 'Dupliquer', run: () => { const c = {...JSON.parse(JSON.stringify(fx)), id: E.newFx(fx.type).id}; st.rack.splice(st.rack.indexOf(fx) + 1, 0, c); commit(`Dupliquer ${E.FX[fx.type].label}`); invalidate(); paintRack(); }}, '-', {icon: '🗑', label: 'Retirer', danger: true, run: () => row.querySelector('[data-as-fxdel]').click()}], {title: E.FX[fx.type].label}); });
@@ -443,7 +448,7 @@
             } else if (fx.type === 'fade') {
                 const SH = {lin: ['Droite', 'M2 30 L48 4'], fast: ['Rapide', 'M2 30 Q4 4 48 4'], slow: ['Lente', 'M2 30 Q46 30 48 4'], s: ['En S', 'M2 30 C30 30 20 4 48 4']};
                 const row = k => `<div class="h-as-shapes" role="group" aria-label="${k === 'shapeIn' ? i18n('Forme du fondu d’entrée') : i18n('Forme du fondu de sortie')}">${Object.entries(SH).map(([s0, [l, dd]]) => `<button type="button" class="${p[k] === s0 ? 'is-active' : ''}" data-as-shape="${k}:${s0}"><svg viewBox="0 0 50 34" aria-hidden="true"><path d="${k === 'shapeOut' ? dd.replace(/(\d+(?:\.\d+)?) (\d+(?:\.\d+)?)/g, (m, x, y) => `${50 - x} ${y}`) : dd}"/></svg>${l}</button>`).join('')}</div>`;
-                body.innerHTML = `<b>Entrée</b>${row('shapeIn')}<b>Sortie</b>${row('shapeOut')}`;
+                body.innerHTML = `<b>${i18n('Entrée')}</b>${row('shapeIn')}<b>Sortie</b>${row('shapeOut')}`;
                 body.addEventListener('click', e => { const v = e.target.closest('[data-as-shape]')?.dataset.asShape; if (!v) return; const [k, s0] = v.split(':'); p[k] = s0; body.querySelectorAll(`[data-as-shape^="${k}:"]`).forEach(b => b.classList.toggle('is-active', b.dataset.asShape === v)); changed('Forme du fondu'); });
             } else if (fx.type === 'comp' || fx.type === 'limit') {
                 body.innerHTML = '<canvas class="h-as-curve" data-as-curve></canvas>';
@@ -518,7 +523,7 @@
                 {icon: '🔗', label: 'Relier à une personne…', run: () => { selRegion = r.id; linkPick('person'); }}, {icon: '📅', label: 'Relier à un événement…', run: () => { selRegion = r.id; linkPick('event'); }},
                 ...(r.kind === 'marker' ? [] : [{icon: '⤓', label: 'Exporter ce passage…', run: () => { sel = {a: r.start, b: r.end}; runCmd('export'); }}]),
                 {icon: '✎', label: 'Renommer', run: () => { const el = $(`[data-as-region="${CSS.escape(r.id)}"] [data-as-rname]`); el?.focus(); el?.select(); }},
-                '-', {icon: '🗑', label: 'Supprimer', danger: true, run: () => { st.regions = st.regions.filter(x => x !== r); if (selRegion === r.id) selRegion = null; commit(`Supprimer « ${r.name} »`); paintRegions(); drawAll(); paintLink(); scheduleRegionSave(); const msg = `« ${r.name} » supprimé`; { const at = hpos; A().undoToast ? A().undoToast(msg, {undo: () => goHist(at - 1), redo: () => goHist(at)}) : toast(msg); } }}], {title: r.name});
+                '-', {icon: '🗑', label: 'Supprimer', danger: true, run: () => { st.regions = st.regions.filter(x => x !== r); if (selRegion === r.id) selRegion = null; commit(`Supprimer « ${r.name} »`); paintRegions(); drawAll(); paintLink(); scheduleRegionSave(); const msg = `« ${r.name} » supprimé`; undoable(msg); }}], {title: r.name});
         }
         // enregistrement des zones : tout de suite dans la base si les temps valent pour le fichier du son (rien n'a été coupé)
         let regTimer = 0;
@@ -605,7 +610,7 @@
 
         // ── 🎛️ Multipiste (heritage-audio-multi.js) ──
         let multi = null;
-        const studioApi = {E, get base() { return base; }, files, fileBufs, loadFileBuf, addFile, renderNow, getMulti: () => st.multi, setMulti: m => { st.multi = m; }, commit, cursor: () => cursor, setCursor: t => { cursor = t; }, playing: () => playing, curTime, stopPlay, startPlay, tool: () => tool, media, status, sbar: () => sbar, dl, toast};
+        const studioApi = {E, get base() { return base; }, files, fileBufs, loadFileBuf, addFile, renderNow, getMulti: () => st.multi, setMulti: m => { st.multi = m; }, commit, cursor: () => cursor, setCursor: t => { cursor = t; }, playing: () => playing, curTime, stopPlay, startPlay, tool: () => tool, media, status, sbar: () => sbar, dl, toast, undoable};
         function setMode(m) {
             if (m === mode) return; stopPlay(); mode = m;
             dl.querySelectorAll('[data-as-cmd="wave"],[data-as-cmd="multi"]').forEach(b => { if (b.closest('[data-as-cmds]')) return; b.classList.toggle('is-active', b.dataset.asCmd === m); b.setAttribute('aria-selected', b.dataset.asCmd === m ? 'true' : 'false'); });
@@ -626,14 +631,14 @@
         async function saveProj(asNew = false) {
             stopPlay(); let name = nameNow();
             if (asNew) { const n = await A().askText({title: 'Enregistrer le projet son', message: 'Nom du projet (pour le retrouver dans 📂 Projets… ou Listes → Outils de modification → 🎧 Son) :', value: name, okLabel: 'Enregistrer'}); if (n === null) return; name = n.trim().slice(0, 160) || name; }
-            status('saving');
-            try { const r = await AU().saveProject({media, proj: projId ? {id: projId, source: proj?.source} : null, name, buf: base, asNew, data: projData()}); projId = r.id; projName = r.name; $('[data-as-name]').value = projName; saved = true; status('saved'); }
+            status('saving'); const at = hist[hpos]; // un changement fait pendant l'envoi (un long son : des minutes) reste à enregistrer
+            try { const r = await AU().saveProject({media, proj: projId ? {id: projId, source: proj?.source} : null, name, buf: base, asNew, data: projData()}); projId = r.id; projName = r.name; $('[data-as-name]').value = projName; saved = hist[hpos] === at; status(saved ? 'saved' : 'dirty'); }
             catch (err) { status('error'); toast(err.message, 'error'); }
         }
         const finalBuf = async () => mode === 'multi' && multi ? multi.mix() : renderNow();
         /** le son fini → les médias (version montrée ou non, copie, nouveau son) ; zones et transcription recopiées sur le nouveau fichier */
         async function saveTo(kind) {
-            stopPlay(); status('saving');
+            stopPlay(); status('saving'); const at = hist[hpos];
             try {
                 const out = await finalBuf(), f = AU().formatFor(media), lengthFx = st.rack.some(x => x.on !== false && E.FX[x.type]?.lengthChange) || mode === 'multi';
                 const blob = await E.encode(f.fmt, out, {kbps: f.kbps || 192});
@@ -648,7 +653,7 @@
                     if (lengthFx) toast('La durée a changé (vitesse, blancs ou multipiste) : les zones et la transcription restent dans le projet, pas sur le nouveau fichier.');
                     else { if (st.regions.length) await saveRegionsTo(target.id, target.filename); if (st.transcript.length) await post('save_audio_transcript', {media_id: target.id, filename: target.filename, lines: st.transcript}); }
                 }
-                saved = true; status('saved');
+                saved = hist[hpos] === at; status(saved ? 'saved' : 'dirty');
                 toast(m === 'copy' ? 'Copie séparée ajoutée aux mêmes fiches.' : m === 'new' ? 'Son enregistré : il est dans Listes → Audios.' : kind === 'show' ? 'Nouvelle version affichée partout. L’original est gardé.' : 'Version enregistrée (l’ancienne reste affichée).');
                 onDone?.(); const info = {...res, media_id: target?.id || res.media_id, filename: target?.filename || res.filename}; onSaved?.(info); return info;
             } catch (err) { status('error'); toast(err.message || String(err), 'error'); }

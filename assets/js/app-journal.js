@@ -92,7 +92,7 @@
             return '[nom]';
         });
         // « [nom] [nom] », « [nom]-de-[nom] », « [nom] d’[nom] » → un seul [nom]
-        s = s.replace(/\[nom\](?:(?:[\s'’-]+(?:de|du|des|la|le|les|d|l|van|von|der|den|di|da|del|dos|y|el|sur|en|lès|les|sous|aux|au)\b)*[\s'’-]+\[nom\])+/giu, '[nom]');
+        s = s.replace(/\[nom\](?:(?:[\s'’-]+(?:de|du|des|la|le|les|d|l|van|von|der|den|di|da|del|dos|y|el|sur|en|lès|sous|aux|au)\b)*[\s'’-]+\[nom\])+/giu, '[nom]');
         return s.replace(/[ \t]{2,}/g, ' ').trim();
     }
 

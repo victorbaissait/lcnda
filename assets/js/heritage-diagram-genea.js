@@ -27,7 +27,7 @@
     const pal = spec => R.PALETTES[spec.o?.palette] || BASE_PAL;
     const pick = (spec, i, c) => color(c, pal(spec)[i % pal(spec).length]);
     const textW = (s, fs) => [...String(s ?? '')].reduce((w, ch) => w + (/[ilI.,:;'!|]/.test(ch) ? .28 : /[mwMW@]/.test(ch) ? .85 : /[A-Z]/.test(ch) ? .66 : /\s/.test(ch) ? .3 : .55), 0) * fs;
-    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
+    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; const n = Math.max(2, Math.ceil(max / fs / .27) + 2); if (s.length > n) s = s.slice(0, n); while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
     const T = (x, y, s, {size = 12, anchor = 'start', weight = 400, fill = 'currentColor', rotate = 0, baseline = 'middle', style = '', op = 0} = {}) =>
         `<text x="${r2(x)}" y="${r2(y)}" font-size="${r2(size)}" text-anchor="${anchor}" dominant-baseline="${baseline}" font-weight="${weight}" fill="${fill}"${op ? ` fill-opacity="${op}"` : ''}${rotate ? ` transform="rotate(${r2(rotate)} ${r2(x)} ${r2(y)})"` : ''}${style ? ` font-style="${style}"` : ''}>${esc(s)}</text>`;
     const rgb = c => { const m = String(c).match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i); if (!m) return null; let h = m[1]; if (h.length === 3) h = h.replace(/./g, x => x + x); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
@@ -91,7 +91,8 @@
         const hMax = num(o.height) > 80 ? num(o.height) : 1e9;
         const Rm = Math.max(40, Math.min(W / 2 - 2, (hMax - (shape === 'half' ? fs * 2 : 0)) / kh));
         const cx = W / 2, cy = Rm + 1;
-        const r0 = Rm * clamp(num(o.center) || 16, 6, 40) / 100, ring = (Rm - r0) / gens;
+        const r0 = Rm * clamp(num(o.center) || 16, 6, 40) / 100, ring = (Rm - r0) / (gens - 1); // la personne au centre est la 1re génération : les autres remplissent tout l'éventail
+        const pc = (s, r, inner) => (o.__rd ? `<g data-pc="ancetre:sosa-${s}" data-pn="${esc(`Sosa ${s} · ${r?.name || i18n('inconnu')}`)}">${inner}</g>` : inner); // 🎨 Refaire le dessin : une case se reconnaît à son numéro, même si une date change
         const emptyFill = '#8882', stroke = o.border === false ? 'none' : '#ffffff', mode = o.labels || 'name';
         let svg = '', filled = 0;
         const lines = r => mode === 'none' || !r ? [] : mode === 'value' ? [r.value] : mode === 'both' ? [r.name, r.value] : mode === 'detail' ? [r.name, r.detail] : [r.name];
@@ -100,20 +101,20 @@
             for (let k = 0; k < n; k++) {
                 const s = n + k, r = by.get(s), b0 = a0 + span * k / n, b1 = a0 + span * (k + 1) / n, fill = (r && sc.at(r.value)) || (r ? '#d9dde3' : emptyFill);
                 if (r) filled++;
-                svg += `<path d="${wedge(cx, cy, ri, ro, b0, b1)}" fill="${fill}" stroke="${stroke}" stroke-width="${g > 7 ? .4 : 1}" fill-rule="evenodd"><title>${esc(`Sosa ${s}${r ? ' · ' + r.name : ' · inconnu'}${r?.value ? ' · ' + r.value : ''}${r?.detail ? ' · ' + r.detail : ''}`)}</title></path>`;
-                if (r) svg += wedgeText(cx, cy, ri, ro, b0, b1, lines(r), fs * (g > 4 ? .85 : 1), contrast(fill));
+                svg += pc(s, r, `<path d="${wedge(cx, cy, ri, ro, b0, b1)}" fill="${fill}" stroke="${stroke}" stroke-width="${g > 7 ? .4 : 1}" fill-rule="evenodd"><title>${esc(`Sosa ${s}${r ? ' · ' + r.name : ' · inconnu'}${r?.value ? ' · ' + r.value : ''}${r?.detail ? ' · ' + r.detail : ''}`)}</title></path>` + (r ? wedgeText(cx, cy, ri, ro, b0, b1, lines(r), fs * (g > 4 ? .85 : 1), contrast(fill)) : ''));
             }
         }
         // la personne de départ au centre
         const root = by.get(1), rf = (root && sc.at(root.value)) || (root ? '#d9dde3' : emptyFill);
         if (root) filled++;
-        if (shape === 'full') svg += `<circle cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(r0)}" fill="${rf}" stroke="${stroke}"><title>${esc(`Sosa 1 · ${root?.name || ''}${root?.value ? ' · ' + root.value : ''}`)}</title></circle>`;
-        else svg += `<path d="${wedge(cx, cy, 0, r0, a0, a0 + span)}" fill="${rf}" stroke="${stroke}"><title>${esc(`Sosa 1 · ${root?.name || ''}${root?.value ? ' · ' + root.value : ''}`)}</title></path>`;
+        let me = ''; if (shape === 'full') me += `<circle cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(r0)}" fill="${rf}" stroke="${stroke}"><title>${esc(`Sosa 1 · ${root?.name || ''}${root?.value ? ' · ' + root.value : ''}`)}</title></circle>`;
+        else me += `<path d="${wedge(cx, cy, 0, r0, a0, a0 + span)}" fill="${rf}" stroke="${stroke}"><title>${esc(`Sosa 1 · ${root?.name || ''}${root?.value ? ' · ' + root.value : ''}`)}</title></path>`;
         if (root && mode !== 'none') {
             const f = Math.min(fs * 1.05, r0 / 3.2), y0 = shape === 'half' ? cy - r0 * .42 : cy;
             const l = lines(root).map(s => cut(s, r0 * 1.7, f)).filter(Boolean);
-            l.forEach((s, i) => { svg += T(cx, y0 + (i - (l.length - 1) / 2) * f * 1.15, s, {size: f, anchor: 'middle', weight: i ? 400 : 700, fill: contrast(rf)}); });
+            l.forEach((s, i) => { me += T(cx, y0 + (i - (l.length - 1) / 2) * f * 1.15, s, {size: f, anchor: 'middle', weight: i ? 400 : 700, fill: contrast(rf)}); });
         }
+        svg += pc(1, root, me);
         if (shape === 'half' && o.genLabels !== false) for (let g = 1; g < gens; g++) { const ri = r0 + (g - .5) * ring; if (ring > fs * .9) { svg += T(cx - ri, cy + fs * .9, `${g + 1}`, {size: fs * .75, anchor: 'middle', fill: '#888'}) + T(cx + ri, cy + fs * .9, `${g + 1}`, {size: fs * .75, anchor: 'middle', fill: '#888'}); } }
         const H = shape === 'half' ? Rm + fs * 2 : shape === 'three' ? Rm * kh + 2 : Rm * 2 + 2;
         const legend = sc.legend.length ? sc.legend.map(it => ({...it, label: sc.numeric && o.unit ? `${it.label} ${o.unit}` : it.label})) : [];
@@ -138,7 +139,7 @@
         html: () => `<div class="h-dg-app gn-app"><h4>🪭 Mes ancêtres (numéros Sosa)</h4><p class="muted">Chaque case reçoit un ancêtre et se colore selon ce que tu choisis. Les cases vides sont les ancêtres pas encore trouvés.</p>
             <span class="pk-lab">Personne au centre</span>${A().pickerField ? A().pickerField({name: 'gn_root', kind: 'person', value: Number(A().state?.bootstrap?.startPersonId) || null}) : ''}
             <label>Générations<select data-gn="gens">${[3, 4, 5, 6, 7, 8, 9, 10].map(n => `<option value="${n}" ${n === 5 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-            <label>Colorer selon<select data-gn="by"><option value="score">Taux de recherche (dates, lieux, mariage, source)</option><option value="state">Région de naissance</option><option value="county">Département de naissance</option><option value="country">Pays de naissance</option><option value="birth_place">Commune de naissance</option><option value="occupation">Métier</option><option value="century">Siècle de naissance</option><option value="last">Nom de famille</option><option value="gender">Sexe</option>${window.LCNDA_EXT?.diagramPlus7?.fanX ? `<option value="xchr">${esc(i18n('Peut transmettre le chromosome X'))}</option>` : ''}</select></label>
+            <label>Colorer selon<select data-gn="by"><option value="score">Taux de recherche (dates, lieux, mariage, source)</option><option value="state">Région de naissance</option><option value="county">Département de naissance</option><option value="country">Pays de naissance</option><option value="birth_place">Commune de naissance</option><option value="occupation">Métier</option><option value="century">Siècle de naissance</option><option value="last">Nom de famille</option><option value="gender">${i18n('Sexe')}</option>${window.LCNDA_EXT?.diagramPlus7?.fanX ? `<option value="xchr">${esc(i18n('Peut transmettre le chromosome X'))}</option>` : ''}</select></label>
             <button type="button" class="button small" data-gn-go>Prendre mes ancêtres</button><p class="muted" data-gn-msg aria-live="polite"></p></div>`,
         bind: (pane, io) => bindApp(pane, async () => {
             const by = val(pane, 'by');
@@ -311,7 +312,8 @@
         const o = spec.o || {}, g = graphOf(spec);
         if (!g.links.length) return empty(W, fs, 'Ajoute des liens : une personne, une autre, et la sorte de lien (témoin, parrain, voisin…).');
         const nc = nodeColors(spec, g, o.colorBy || 'group'), kc = kindColors(spec, g);
-        const st = netState(g, {...o, groupArr: nc.groups ? Int32Array.from(nc.groups) : null, groupKey: o.colorBy || ''});
+        const st = netState(g, {...o, groupArr: nc.groups ? Int32Array.from(nc.groups) : null, groupKey: (o.colorBy || '') + (o.__anime !== undefined ? '~' : '')});
+        if (o.__anime !== undefined) for (let i = st.iter || 0; st.alpha > .02 && i < 600; i++) netStep(st); // 📅 animé : la place définitive d'abord, les points ne bougent plus (heritage-diagram-anime-temps.js)
         const H = clamp(num(o.height) || Math.round(W * .68), 220, 2400);
         let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
         for (let i = 0; i < st.n; i++) { x0 = Math.min(x0, st.x[i]); x1 = Math.max(x1, st.x[i]); y0 = Math.min(y0, st.y[i]); y1 = Math.max(y1, st.y[i]); }
@@ -684,7 +686,7 @@
         return out;
     }
     const TYPES_HTML = (def = ['birth']) => `<fieldset class="gn-types"><legend>Événements</legend>${[['birth', 'Naissances'], ['bapt', 'Baptêmes'], ['marriage', 'Mariages'], ['death', 'Décès'], ['burial', 'Sépultures']].map(([k, l]) => `<label class="checkbox-line"><input type="checkbox" data-gn-type value="${k}" ${def.includes(k) ? 'checked' : ''}> ${l}</label>`).join('')}</fieldset>`;
-    const SCOPE_HTML = () => `<label>Qui<select data-gn="scope"><option value="all">Toute ma base</option><option value="ancestors">Les ancêtres d’une personne</option></select></label><span class="pk-lab">Personne (pour ses ancêtres)</span>${PICK_ROOT()}`;
+    const SCOPE_HTML = () => `<label>${i18n('Qui')}<select data-gn="scope"><option value="all">Toute ma base</option><option value="ancestors">Les ancêtres d’une personne</option></select></label><span class="pk-lab">Personne (pour ses ancêtres)</span>${PICK_ROOT()}`;
     const typesOf = pane => [...pane.querySelectorAll('[data-gn-type]:checked')].map(c => c.value);
     const TYPE_FR = {birth: 'Naissances', bapt: 'Baptêmes', marriage: 'Mariages', death: 'Décès', burial: 'Sépultures'};
     const calApp = {
@@ -717,7 +719,7 @@
         const V = Array.from({length: 12}, () => ser.map(() => 0));
         rows(spec).slice(0, 400).forEach((r, i) => { const m = monthIndex(r.label, i); if (m < 0) return; ser.forEach((_, j) => { V[m][j] += Math.max(0, num(r['s' + j])); }); });
         const style = o.style || 'side', stack = style === 'stack';
-        const max = Math.max(1e-9, ...V.map(v => stack ? v.reduce((a, b) => a + b, 0) : Math.max(...v)));
+        const max = Math.max(1e-9, o.__vmax || 0, ...V.map(v => stack ? v.reduce((a, b) => a + b, 0) : Math.max(...v)));
         if (max <= 1e-9) return empty(W, fs, 'Ajoute des chiffres pour chaque mois (janvier à décembre).');
         const hMax = num(o.height) > 80 ? num(o.height) : 1e9, labR = fs * 2.4, Rm = Math.max(40, Math.min(W / 2, hMax / 2) - labR), cx = W / 2, cy = Rm + labR;
         const r0 = Rm * clamp(num(o.hole) ?? 10, 0, 60) / 100, rr = v => r0 + (Rm - r0) * (o.scale === 'linear' ? v / max : Math.sqrt(v / max));
@@ -771,36 +773,43 @@
         const ang = t => -Math.PI / 2 + TAU * ((t - t0) / per), rad = t => r0 + gap * ((t - t0) / per);
         const at = (t, off = 0) => P(cx, cy, rad(t) + off, ang(t));
         const kinds = [...new Set(list.filter(x => !x.j).map(x => x.kind).filter(Boolean))], kcol = new Map(kinds.map((k, i) => [k, KNOWN[fold(k)] || pick(spec, i)]));
-        let svg = '';
+        let svg = ''; const Y1 = ext.animeConstruit?.an(o) ?? null, till = Y1 ?? Infinity; // 🎬 l'année lue (o.__an) : la spirale s'enroule jusque-là, chaque chose à sa place
         // la spirale : un trait fin, une spire par période
-        const pts = []; for (let t = t0, end = t0 + turns * per, stp = per / 120; t <= end + 1e-9; t += stp) { const [x, y] = at(t); pts.push(`${r2(x)} ${r2(y)}`); }
+        const pts = []; for (let t = t0, end = Math.min(t0 + turns * per, till), stp = per / 120; t <= end + 1e-9; t += stp) { const [x, y] = at(t); pts.push(`${r2(x)} ${r2(y)}`); }
         svg += `<polyline points="${pts.join(' ')}" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="1"/>`;
         // ＋ les données en plus : une piste chacune, entre deux spires (pointillés de sa couleur), un point par année
         const nS = ser ? ser.length : 1, offS = j => j * gap / nS;
-        if (ser) ser.slice(1).forEach((x, i) => { const j = i + 1, p = []; for (let t = t0, end = t0 + turns * per, stp = per / 120; t <= end + 1e-9; t += stp) { const [px, py] = at(t, offS(j)); p.push(`${r2(px)} ${r2(py)}`); }
+        if (ser) ser.slice(1).forEach((x, i) => { const j = i + 1, p = []; for (let t = t0, end = Math.min(t0 + turns * per, till), stp = per / 120; t <= end + 1e-9; t += stp) { const [px, py] = at(t, offS(j)); p.push(`${r2(px)} ${r2(py)}`); }
             svg += `<polyline class="dg-spiral-track" data-dg-ser="${j}" points="${p.join(' ')}" fill="none" stroke="${x.color}" stroke-opacity=".45" stroke-width="1" stroke-dasharray="3 2"/>`; });
         // repères : les années de début de spire (en haut), et les fractions de la période autour
-        for (let k = 0; k <= turns; k++) { const t = t0 + k * per, [x, y] = at(t); svg += `<circle cx="${r2(x)}" cy="${r2(y)}" r="2" fill="currentColor" fill-opacity=".45"/>`; if (gap > fs * .9 || k % Math.ceil(fs / gap) === 0) svg += T(x + 4, y - 1, String(Math.round(t)), {size: fs * .75, fill: '#777', baseline: 'auto'}); }
+        for (let k = 0; k <= turns; k++) { const t = t0 + k * per, [x, y] = at(t); if (t > till) break; svg += `<circle cx="${r2(x)}" cy="${r2(y)}" r="2" fill="currentColor" fill-opacity=".45"/>`; if (gap > fs * .9 || k % Math.ceil(fs / gap) === 0) svg += T(x + 4, y - 1, String(Math.round(t)), {size: fs * .75, fill: '#777', baseline: 'auto'}); }
         for (let q = 1; q < 10; q++) { if (per % 10 && q % 5) continue; const a = -Math.PI / 2 + TAU * q / 10, [x, y] = P(cx, cy, Rm + fs * .9, a); svg += T(x, y, `+${fmt(per * q / 10, 0)}`, {size: fs * .7, anchor: 'middle', fill: '#999'}); }
         // les segments (vies, périodes) puis les points
         const segs = list.filter(x => x.b != null && x.b > x.a).sort((x, y) => x.a - y.a).slice(0, 1500), lanes = [], laneOf = new Map(), maxL = clamp(Math.floor(gap / nS / 4), 1, 6);
         segs.forEach(s => { let l = lanes.findIndex(e => e <= s.a); if (l < 0) { l = lanes.length < maxL ? lanes.length : lanes.indexOf(Math.min(...lanes)); } lanes[l] = s.b; laneOf.set(s, l); });
         const nL = Math.max(1, Math.min(maxL, lanes.length)), lw = Math.max(1.2, Math.min(clamp(num(o.segWidth) || 6, 1, 30), gap / nS * .8 / nL));
-        segs.forEach(s => { const off = (laneOf.get(s) - (nL - 1) / 2) * lw * 1.1, c = s.color || (s.kind ? kcol.get(s.kind) : pick(spec, 0)), p = [];
-            for (let t = s.a, stp = Math.max(per / (segs.length > 300 ? 60 : 240), (s.b - s.a) / (segs.length > 300 ? 20 : 200)); t <= s.b + 1e-9; t += stp) { const [x, y] = at(Math.min(t, s.b), off); p.push(`${r2(x)} ${r2(y)}`); }
-            svg += `<polyline points="${p.join(' ')}" fill="none" stroke="${c}" stroke-width="${r2(lw)}" stroke-linecap="round" stroke-opacity=".8"><title>${esc(`${s.label}${s.kind ? ' · ' + s.kind : ''} : ${fmt(s.a, 0)} – ${fmt(s.b, 0)}`)}</title></polyline>`; });
+        segs.forEach(s => { if (s.a > till) return; const off = (laneOf.get(s) - (nL - 1) / 2) * lw * 1.1, end = Math.min(s.b, till), c = s.color || (s.kind ? kcol.get(s.kind) : pick(spec, 0)), p = [];
+            for (let t = s.a, stp = Math.max(per / (segs.length > 300 ? 60 : 240), (s.b - s.a) / (segs.length > 300 ? 20 : 200)); t <= end + 1e-9; t += stp) { const [x, y] = at(Math.min(t, s.b), off); p.push(`${r2(x)} ${r2(y)}`); }
+            if (Y1 !== null && end < s.b) { const [x, y] = at(end, off); p.push(`${r2(x)} ${r2(y)}`); }
+            svg += `<polyline points="${p.join(' ')}" fill="none" stroke="${c}" stroke-width="${r2(lw)}" stroke-linecap="round" stroke-opacity=".8"><title>${esc(`${s.label}${s.kind ? ' · ' + s.kind : ''} : ${Math.floor(s.a)} – ${Math.floor(s.b)}`)}</title></polyline>`; });
         const pts2 = list.filter(x => (x.b == null || x.b <= x.a) && !x.j), placed = [], maxLab = o.labels === 'none' ? 0 : o.labels === 'all' ? 400 : 40;
         if (ser) ser.slice(1).forEach((x, i) => { const j = i + 1, own = list.filter(p => p.j === j), vmax = Math.max(1, ...own.map(p => p.v)), d0 = clamp(num(o.dot) || 4.5, 1.5, 14);
-            svg += `<g class="dg-spiral-ser" data-dg-ser="${j}">` + own.map(p => { const [px, py] = at(p.a, offS(j)); return `<circle cx="${r2(px)}" cy="${r2(py)}" r="${r2(d0 * (.4 + .9 * Math.sqrt(p.v / vmax)))}" fill="${x.color}" fill-opacity=".85"><title>${esc(`${x.name} · ${fmt(p.a, 0)} : ${fmt(p.v, 0)}`)}</title></circle>`; }).join('') + '</g>'; });
-        pts2.forEach(p => { const c = p.color || (p.kind ? kcol.get(p.kind) : pick(spec, 1)), [x, y] = at(p.a); svg += `<circle cx="${r2(x)}" cy="${r2(y)}" r="${r2(clamp(num(o.dot) || 4.5, 1.5, 14))}" fill="${c}" stroke="#fff" stroke-width="1"><title>${esc(`${p.label}${p.kind ? ' · ' + p.kind : ''} : ${fmt(p.a, 1)}`)}</title></circle>`; });
+            svg += `<g class="dg-spiral-ser" data-dg-ser="${j}">` + own.map(p => { if (p.a > till) return ''; const [px, py] = at(p.a, offS(j)); return `<circle cx="${r2(px)}" cy="${r2(py)}" r="${r2(d0 * (.4 + .9 * Math.sqrt(p.v / vmax)))}" fill="${x.color}" fill-opacity=".85"><title>${esc(`${x.name} · ${Math.floor(p.a)} : ${fmt(p.v, 0)}`)}</title></circle>`; }).join('') + '</g>'; });
+        pts2.forEach(p => { if (p.a > till) return; const c = p.color || (p.kind ? kcol.get(p.kind) : pick(spec, 1)), [x, y] = at(p.a); svg += `<circle cx="${r2(x)}" cy="${r2(y)}" r="${r2(clamp(num(o.dot) || 4.5, 1.5, 14))}" fill="${c}" stroke="#fff" stroke-width="1"><title>${esc(`${p.label}${p.kind ? ' · ' + p.kind : ''} : ${Math.floor(p.a)}`)}</title></circle>`; });
         if (maxLab) [...pts2, ...segs].slice(0, 2000).forEach(p => { if (placed.length >= maxLab || !p.label) return; const a = ang(p.a), [x, y] = at(p.a, gap * .35), f = fs * .78, w = textW(p.label, f), right = Math.cos(a) >= 0, bx = right ? x + 4 : x - 4 - w, box = [bx, y - f * .6, w, f * 1.2];
-            if (placed.some(b => box[0] < b[0] + b[2] && box[0] + box[2] > b[0] && box[1] < b[1] + b[3] && box[1] + box[3] > b[1]) || bx < -fs * 1.5 || bx + w > W + fs * 1.5) return; placed.push(box);
+            if (placed.some(b => box[0] < b[0] + b[2] && box[0] + box[2] > b[0] && box[1] < b[1] + b[3] && box[1] + box[3] > b[1]) || bx < -fs * 1.5 || bx + w > W + fs * 1.5) return; placed.push(box); if (p.a > till) return;
             svg += T(right ? x + 4 : x - 4, y, cut(p.label, fs * 14, f), {size: f, anchor: right ? 'start' : 'end'}); });
+        if (Y1 !== null) { const [x, y] = at(clamp(Y1, t0, t0 + turns * per)); svg += `<circle class="gn-now" cx="${r2(x)}" cy="${r2(y)}" r="4" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>`; }
         return {h: cy + Rm + fs * 2, svg, legend: [...kinds.slice(0, 16).map(k => ({label: k, color: kcol.get(k)})), ...(ser ? ser.slice(1).map(x => ({label: x.name, color: x.color})) : [])], desc: i18n('Spirale du temps de {a} à {b}, {per} ans par tour : {n}.', {a: String(Math.round(t0)), b: String(Math.round(t0 + turns * per)), per, n: plural(list.length, 'événement')})};
     }
     const sampleSpiral = () => [['1715', '', 'Mort de Louis XIV', i18n('Histoire')], ['1789', '', 'Révolution', i18n('Histoire')], ['1804', '', 'Code civil', i18n('Histoire')], ['1870', '', 'Guerre de 1870', i18n('Histoire')], ['1914', '1918', 'Grande Guerre', i18n('Histoire')], ['1939', '1945', 'Seconde Guerre mondiale', i18n('Histoire')],
         ['1742', '1801', 'Jean MARTIN', i18n('Vie')], ['1768', '1832', 'Pierre MARTIN', i18n('Vie')], ['1801', '1867', 'Louis MARTIN', i18n('Vie')], ['1830', '1899', 'Rose MARTIN', i18n('Vie')], ['1862', '1931', 'Joseph MARTIN', i18n('Vie')], ['1895', '1972', 'Marie MARTIN', i18n('Vie')], ['1921', '2004', 'René MARTIN', i18n('Vie')],
         ['1792', '', i18n('Mariage à Rennes'), i18n('Famille')], ['1846', '', i18n('Départ pour Nantes'), i18n('Famille')], ['1903', '', i18n('Achat de la ferme'), i18n('Famille')], ['1956', '', i18n('Arrivée à Paris'), i18n('Famille')]].map(([start, end, label, kind]) => ({start, end, label, kind}));
+    /** 🎬 de la première à la dernière date */
+    const spiralTime = {continu: true, at: (s, y) => ({...s, o: {...(s.o || {}), __an: y, __year: y}}), range: spec => {
+        if ((['day', 'week', 'year'].includes(spec.o?.turn) || spec.o?.mode === 'points') && ext.diagramSpiralCycle) return ext.diagramTableau?.spiralRange?.(spec) || [];
+        const o = spec.o || {}, L = rows(spec).slice(0, 7000).flatMap(r => { const a = yearDec(parseDay(r.start)) ?? (r.start !== '' && r.start != null && isNumText(r.start) ? num(r.start) : null); if (a == null) return []; const b = yearDec(parseDay(r.end)); return b != null && b > a ? [a, b] : [a]; }); if (L.length < 2) return [];
+        return [num(o.from) || L.reduce((x, y) => Math.min(x, y)), num(o.to) || L.reduce((x, y) => Math.max(x, y))]; }};
     const spiralApp = {
         html: () => `<div class="h-dg-app gn-app"><h4>🌀 Des vies et des événements de l’app</h4><label>Quoi<select data-gn="what"><option value="lives">Les vies (de la naissance au décès)</option><option value="events">Des événements (points)</option><option value="doy">Les naissances au jour près (un tour par an)</option><option value="photohour">Mes photos, heure par heure (dates EXIF, un tour par jour)</option><option value="workhour">Mes séances de recherche, heure par heure (un tour par jour)</option></select></label>${TYPES_HTML(['birth', 'marriage', 'death'])}${SCOPE_HTML()}
             <button type="button" class="button small" data-gn-go>Prendre ces dates</button><p class="muted" data-gn-msg aria-live="polite"></p></div>`,
@@ -824,7 +833,7 @@
     /* ═════════ « Depuis l'app » : petits outils communs ═════════ */
     // couleurs habituelles de l'app (bleu homme, rose femme…) pour les catégories venues de l'arbre
     const KNOWN = {homme: '#4e79a7', femme: '#e15759', inconnu: '#9aa3ad', personne: '#76b7b2', naissance: '#59a14f', bapteme: '#76b7b2', mariage: '#f28e2b', deces: '#5f6b7a', sepulture: '#9c755f'};
-    const get = q => A().api('diagram_genea', {...q, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {})}); // + le groupe de personnes et la période communs (heritage-diagram-options.js)
+    const get = q => A().api('diagram_genea', {...q, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {}), ...(window.LCNDA_EXT?.diagramLiving?.() || {})}); // + le groupe de personnes et la période communs (heritage-diagram-options.js) ; 👁 vivants=1 si le propriétaire l'a choisi (le serveur masque sinon)
     const val = (pane, k) => pane.querySelector(`[data-gn="${k}"]`)?.value || '';
     const rootOf = pane => Number(pane.querySelector('[name="gn_root"]')?.value) || Number(A().state?.bootstrap?.startPersonId) || 0;
     function bindApp(pane, run) {
@@ -841,7 +850,7 @@
     const NODES_GRID = {key: 'nodes', label: 'Les personnes (facultatif : groupe et couleur)', cols: [C('name', 'Nom'), C('group', 'Groupe (famille, village…)'), C('color', 'Couleur', 'color')]};
     const KINDS_GRID = {key: 'kinds', label: 'Couleur des sortes de liens (facultatif)', cols: [C('kind', 'Sorte'), C('color', 'Couleur', 'color')]};
     const NEW = {
-        fan: {icon: '🪭', label: 'Éventail d’ascendance (mes chiffres)', group: 'Généalogie', render: fan, legend: 'bottom', fromApp: fanApp,
+        fan: {icon: '🪭', label: 'Éventail d’ascendance (mes chiffres)', group: 'Généalogie', render: fan, legend: 'bottom', pieces: {ancetre: 'Les ancêtres'}, fromApp: fanApp,
             grids: [{key: 'rows', label: 'Les ancêtres (n° Sosa → valeur)', cols: [C('sosa', 'N° Sosa', 'number'), C('name', 'Nom'), C('value', 'Valeur (chiffre ou catégorie)'), C('detail', 'Détail (dates, lieu…)')]},
                 {key: 'cats', label: 'Les catégories et leur couleur (facultatif)', cols: [C('value', 'Valeur'), C('color', 'Couleur', 'color')]}],
             options: [C('shape', 'Forme', 'select', {choices: [['half', 'Demi-cercle'], ['three', 'Trois quarts'], ['full', 'Cercle complet']], def: 'half'}), C('gens', 'Générations', 'range', {min: 3, max: 10, def: 5}),
@@ -887,7 +896,7 @@
             options: [C('style', 'Plusieurs séries', 'select', {choices: [['side', 'Côte à côte'], ['stack', 'Empilées'], ['overlap', 'Superposées (transparentes)']], def: 'side'}), C('scale', 'Longueur des rayons', 'select', {choices: [['', 'Surface juste (racine carrée)'], ['linear', 'Proportionnelle']]}),
                 C('hole', 'Trou au centre', 'range', {unit: '%', min: 0, max: 60, def: 10}), C('values', 'Écrire les nombres (une seule série)', 'check'), C('short', 'Mois en abrégé', 'check', {def: true}), H_OPT],
             sample: () => ({o: {title: i18n('Naissances, mariages et décès par mois')}, ...sampleRose()})},
-        spiral: {icon: '🌀', label: 'Spirale du temps (une spire par siècle)', group: 'Frises', render: spiral, legend: 'bottom', fromApp: spiralApp,
+        spiral: {icon: '🌀', label: 'Spirale du temps (une spire par siècle)', group: 'Frises', render: spiral, time: spiralTime, legend: 'bottom', fromApp: spiralApp,
             grids: [{key: 'rows', label: 'Les événements (une date = un point ; un début et une fin = un trait)', cols: [C('start', 'Date ou début', 'text', {ph: '1789, 7 mai 1925'}), C('end', 'Fin (facultatif)'), C('label', 'Nom'), C('kind', 'Sorte (couleur)'), C('color', 'Couleur', 'color'), C('value', 'Valeur (taille et couleur des points)', 'number')]}],
             options: [C('turn', 'Un tour de spirale', 'select', {choices: [['', 'Un siècle'], ['decade', 'Une décennie'], ['custom', 'Autant d’années que…'], ['year', 'Un an (le jour de l’année)'], ['week', 'Une semaine'], ['day', 'Un jour (l’heure)']]}),
                 C('mode', 'Dessin', 'select', {choices: [['', 'Traits et points'], ['points', 'Points (taille et couleur selon la valeur)']], when: s => !['day', 'week', 'year'].includes(s.o?.turn)}),

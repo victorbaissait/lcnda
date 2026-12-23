@@ -20,7 +20,7 @@
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const R = ext.diagramRender, L17 = ext.diagramLot17; if (!R?.KINDS || !L17) return;
     const K = R.KINDS, A = () => window.LCNDA_APP;
-    const {i18n, esc, num, n0, color, clamp, r1, r2, fmt, fmtV, textW, cut, T, tip, rowsOf, str, C, empty, fold, foldMap, contrast, mix, pick, rnd, yearOf, NOWY, INK, MUTED, LINE, uid, ticks, yearAxis, wrap, lines, legendOf,
+    const {i18n, esc, num, n0, color, clamp, r1, r2, fmt, fmtV, axFmt, textW, cut, T, tip, rowsOf, str, C, empty, fold, foldMap, contrast, mix, pick, rnd, yearOf, NOWY, INK, MUTED, LINE, uid, ticks, yearAxis, wrap, lines, legendOf,
         base, rootOf, sosaOf, km, appOf, yearWord, FIRST, SUR, PALETTE_OPT} = L17.H;
     const share = (a, b) => (b ? a / b : 0);
     const apiGet = async (what, extra = {}) => { if (!A()?.api) throw new Error(i18n('La base n’est pas chargée.')); return A().api('diagram_lot17', {what, share: '1', ...extra}); };
@@ -130,12 +130,19 @@
         const la0 = Math.min(...pts.map(p => p.la)), la1 = Math.max(...pts.map(p => p.la)), lo0 = Math.min(...pts.map(p => p.lo)), lo1 = Math.max(...pts.map(p => p.lo)), y0 = Math.floor(Math.min(...pts.map(p => p.y)) / 10) * 10, y1 = Math.ceil(Math.max(...pts.map(p => p.y)) / 10) * 10 || y0 + 10;
         const kx = Math.cos((la0 + la1) / 2 * Math.PI / 180), span = Math.max((lo1 - lo0) * kx, la1 - la0, .05);
         const nx = lo => ((lo - (lo0 + lo1) / 2) * kx) / span, ny = la => -(la - (la0 + la1) / 2) / span, nz = y => (y - y0) / ((y1 - y0) || 1) * clamp(n0(o.height, 100), 30, 250) / 100;
-        const ang = n0(o.angle, 35) * Math.PI / 180, tilt = clamp(n0(o.tilt, 30), 5, 80) * Math.PI / 180;
+        // 🎬 l'année lue (o.__an) : le cube se remplit en tournant, et finit à l'angle choisi
+        const AX = ext.animeConstruit, Y1 = AX?.an(o) ?? null, yA = Math.min(...pts.map(p => p.y)), yB = Math.max(...pts.map(p => p.y)), left = Y1 === null || yB <= yA ? 0 : 1 - clamp((Y1 - yA) / (yB - yA), 0, 1), turn = {none: 0, half: 180, full: 360}[o.spin] ?? 90;
+        const ang1 = n0(o.angle, 35) * Math.PI / 180, ang = ang1 - turn * left * Math.PI / 180, tilt = clamp(n0(o.tilt, 30), 5, 80) * Math.PI / 180;
         const P0 = (x, y, z) => { const xr = x * Math.cos(ang) - y * Math.sin(ang), yr = x * Math.sin(ang) + y * Math.cos(ang); return [xr, yr * Math.sin(tilt) - z * Math.cos(tilt)]; };
         const box = []; [-.55, .55].forEach(a => [-.55, .55].forEach(b => [0, nz(y1)].forEach(z => box.push(P0(a, b, z)))));
         const bx0 = Math.min(...box.map(p => p[0])), bx1 = Math.max(...box.map(p => p[0])), by0 = Math.min(...box.map(p => p[1])), by1 = Math.max(...box.map(p => p[1]));
         const sc = Math.min((W - fs * 6) / (bx1 - bx0), Math.max(300, W * .8) / (by1 - by0)), ox = fs * 3 - bx0 * sc + ((W - fs * 6) - (bx1 - bx0) * sc) / 2, oy = fs * 1.2 - by0 * sc;
-        const P = (x, y, z) => { const [a, b] = P0(x, y, z); return [ox + a * sc, oy + b * sc]; }, H = (by1 - by0) * sc + fs * 2.6;
+        // en tournant, la boîte change de taille : on garde la hauteur du dessin complet, centré, pour que l'image ne saute pas
+        let sc1 = sc, ox1 = ox, oy1 = oy, H = (by1 - by0) * sc + fs * 2.6;
+        if (Y1 !== null) { let x0 = 0, x1 = 0, v0 = 0, v1 = 0, wm = 0, hm = 0; const span2 = q => { const b2 = []; [-.55, .55].forEach(a => [-.55, .55].forEach(b => [0, nz(y1)].forEach(z => { const xr = a * Math.cos(q) - b * Math.sin(q), yr = a * Math.sin(q) + b * Math.cos(q); b2.push([xr, yr * Math.sin(tilt) - z * Math.cos(tilt)]); }))); x0 = Math.min(...b2.map(p => p[0])); x1 = Math.max(...b2.map(p => p[0])); v0 = Math.min(...b2.map(p => p[1])); v1 = Math.max(...b2.map(p => p[1])); };
+            span2(ang1); const s1 = Math.min((W - fs * 6) / (x1 - x0), Math.max(300, W * .8) / (v1 - v0)); H = (v1 - v0) * s1 + fs * 2.6; const room = (v1 - v0) * s1;
+            span2(ang); wm = x1 - x0; hm = v1 - v0; sc1 = Math.min((W - fs * 6) / wm, room / hm); ox1 = W / 2 - (x0 + x1) / 2 * sc1; oy1 = fs * 1.2 + room / 2 - (v0 + v1) / 2 * sc1; }
+        const P = (x, y, z) => { const [a, b] = P0(x, y, z); return [ox1 + a * sc1, oy1 + b * sc1]; };
         const pt = ([x, y]) => `${r1(x)},${r1(y)}`;
         const fl = [[-.55, -.55], [.55, -.55], [.55, .55], [-.55, .55]];
         let svg = `<polygon points="${fl.map(([a, b]) => pt(P(a, b, 0))).join(' ')}" fill="#eef2ea" stroke="${INK}" stroke-width="1"/>`;
@@ -149,14 +156,17 @@
         const people = new Map(); pts.forEach(p => { if (!people.has(p.name)) people.set(p.name, []); people.get(p.name).push(p); });
         const leg = [], places = new Map();
         [...people.entries()].forEach(([name, list], i) => { list.sort((a, b) => a.y - b.y); const c = list.find(p => p.c)?.c || pick(spec, i, ''); leg.push([name, c]);
+            if (Y1 !== null) { const j = list.findIndex(p => p.y > Y1); if (j === 0) return; if (j > 0) { const a = list[j - 1], b = list[j], k = (Y1 - a.y) / ((b.y - a.y) || 1); list = [...list.slice(0, j), {...a, y: Y1, la: a.la + (b.la - a.la) * k, lo: a.lo + (b.lo - a.lo) * k, place: ''}]; } }
             const P3 = list.map(p => P(nx(p.lo), ny(p.la), nz(p.y)));
             if (o.shadows !== false) svg += `<polyline points="${list.map(p => pt(P(nx(p.lo), ny(p.la), 0))).join(' ')}" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width="1.4" stroke-dasharray="3 2"/>`;
             list.forEach((p, k) => { const g = P(nx(p.lo), ny(p.la), 0); if (o.shadows !== false) svg += `<line x1="${r1(g[0])}" y1="${r1(g[1])}" x2="${r1(P3[k][0])}" y2="${r1(P3[k][1])}" stroke="${c}" stroke-opacity=".25" stroke-width=".8"/>`; if (p.place) places.set(p.place, g); });
             svg += `<g data-l17-path="${esc(name)}">${tip(`${name} : ${list.map(p => `${yearWord(p.y)} ${p.place}`).join(' → ')}`)}<polyline points="${P3.map(pt).join(' ')}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"/>${P3.map(q => `<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="3" fill="${c}" stroke="${INK}" stroke-width=".6"/>`).join('')}</g>`; });
         if (o.floorLabels !== false) [...places.entries()].slice(0, 30).forEach(([n, [x, y]]) => { svg += `<circle cx="${r1(x)}" cy="${r1(y)}" r="2" fill="${INK}"/>` + T(x + 4, y + fs * .5, cut(n, W * .25, fs * .68), {anchor: 'start', size: fs * .68, fill: MUTED}); });
-        svg += T(W - fs * .3, H - fs * .6, i18n('↻ Glisse dans l’aperçu pour tourner le cube'), {anchor: 'end', size: fs * .65, fill: MUTED, italic: true});
+        svg += T(W - fs * .3, H - fs * .6, Y1 !== null ? i18n('Entre deux dates connues, la place est calculée en ligne droite.') : i18n('↻ Glisse dans l’aperçu pour tourner le cube'), {anchor: 'end', size: fs * .65, fill: MUTED, italic: true});
         return {h: H, svg, legend: legendOf(leg), desc: i18n('Cube espace-temps : {n} personnes, de {a} à {b}.', {n: people.size, a: y0, b: y1})};
     }
+    /** 🎬 de la première à la dernière année */
+    const cubeTime = {continu: true, at: (s, y) => ({...s, o: {...(s.o || {}), __an: y, __year: y}}), range: spec => { const L = rowsOf(spec).filter(r => Number.isFinite(num(r.lat)) && Number.isFinite(num(r.lon))).map(r => yearOf(r.year)).filter(y => y !== null); return L.length < 2 ? [] : [Math.min(...L), Math.max(...L)]; }};
     const sampleCube = () => { const P = {'Aurillac': [44.93, 2.44], 'Murat': [45.11, 2.87], 'Clermont-Ferrand': [45.78, 3.08], 'Paris': [48.86, 2.35], 'Lyon': [45.76, 4.84], 'Saint-Flour': [45.03, 3.09]};
         const T0 = [['Jean MAZAUD', [[1832, 'Murat'], [1852, 'Clermont-Ferrand'], [1860, 'Aurillac'], [1871, 'Paris'], [1901, 'Paris']]], ['Marie LACOMBE', [[1838, 'Aurillac'], [1860, 'Aurillac'], [1871, 'Paris'], [1889, 'Paris']]], ['Pierre DURAND', [[1840, 'Saint-Flour'], [1866, 'Lyon'], [1910, 'Lyon']]], ['Anne VALOMBRE', [[1861, 'Aurillac'], [1885, 'Clermont-Ferrand'], [1930, 'Clermont-Ferrand']]]];
         return {o: {title: i18n('Quatre vies dans l’espace et le temps'), angle: 35, tilt: 30}, rows: T0.flatMap(([name, l]) => l.map(([y, p]) => ({name, year: String(y), place: p, lat: String(P[p][0]), lon: String(P[p][1])})))}; };
@@ -356,7 +366,7 @@
         const use = VARS.map((k, i) => i).filter(i => data.filter(d => Number.isFinite(d.v[i])).length >= 2);
         if (use.length < 2) return empty(W, fs, 'Ajoute des lignes avec au moins deux chiffres (colonnes A à E) ; écris leurs noms dans les réglages.');
         const n = use.length, lab = fs * 1.2, cs = (W - lab * 2) / n, groups = [...new Set(data.map(d => d.g).filter(Boolean))], gc = g => pick(spec, Math.max(0, groups.indexOf(g)), '');
-        const rng = use.map(i => { const v = data.map(d => d.v[i]).filter(Number.isFinite); return ticks(Math.min(...v), Math.max(...v), 3); });
+        const rng = use.map(i => { const v = data.map(d => d.v[i]).filter(Number.isFinite); return ticks(Math.min(...v), Math.max(...v), 3); }), fv = use.map(i => axFmt(data.map(d => d.v[i])));
         const nameOf = i => str(o['l' + VARS[i]], 40) || i18n('Chiffre {k}', {k: VARS[i].toUpperCase()}), dot = clamp(cs * .025, 1.4, 3.4);
         let svg = '';
         use.forEach((ii, r) => use.forEach((jj, c) => { const x0 = lab * 2 + c * cs, y0 = r * cs, pad = cs * .08, sx = v => x0 + pad + (v - rng[c].lo) / ((rng[c].hi - rng[c].lo) || 1) * (cs - 2 * pad), sy = v => y0 + cs - pad - (v - rng[r].lo) / ((rng[r].hi - rng[r].lo) || 1) * (cs - 2 * pad);
@@ -364,9 +374,9 @@
             if (r === c) { const v = data.map(d => d.v[ii]).filter(Number.isFinite), nb = 10, h = new Array(nb).fill(0); v.forEach(x => { h[Math.min(nb - 1, Math.floor((x - rng[c].lo) / ((rng[c].hi - rng[c].lo) || 1) * nb))]++; }); const hm = Math.max(1, ...h), bw = (cs - 2 * pad) / nb;
                 h.forEach((k, b) => { const hh = k / hm * (cs * .55); svg += `<rect x="${r1(x0 + pad + b * bw)}" y="${r1(y0 + cs - pad - hh)}" width="${r1(bw * .9)}" height="${r1(hh)}" fill="#9aa4b1"/>`; });
                 svg += lines(x0 + cs / 2, y0 + cs * .2, wrap(nameOf(ii), cs * .9, clamp(cs * .085, 6, fs * .82), 2), clamp(cs * .085, 6, fs * .82), {weight: 800}); }
-            else data.forEach(d => { if (!Number.isFinite(d.v[ii]) || !Number.isFinite(d.v[jj])) return; svg += `<circle cx="${r1(sx(d.v[jj]))}" cy="${r1(sy(d.v[ii]))}" r="${r1(dot)}" fill="${d.g ? gc(d.g) : pick(spec, 0, '')}" fill-opacity=".7">${tip(`${d.name} : ${nameOf(jj)} ${fmtV(d.v[jj])} · ${nameOf(ii)} ${fmtV(d.v[ii])}`)}</circle>`; });
-            if (r === n - 1) svg += T(x0 + pad, y0 + cs + fs * .6, fmtV(rng[c].lo), {anchor: 'start', size: fs * .6, fill: MUTED}) + T(x0 + cs - pad, y0 + cs + fs * .6, fmtV(rng[c].hi), {anchor: 'end', size: fs * .6, fill: MUTED});
-            if (c === 0) svg += T(lab * 1.6, y0 + cs - pad, fmtV(rng[r].lo), {anchor: 'end', size: fs * .6, fill: MUTED, rotate: -90}) + T(lab * 1.6, y0 + pad, fmtV(rng[r].hi), {anchor: 'start', size: fs * .6, fill: MUTED, rotate: -90}); }));
+            else data.forEach(d => { if (!Number.isFinite(d.v[ii]) || !Number.isFinite(d.v[jj])) return; svg += `<circle cx="${r1(sx(d.v[jj]))}" cy="${r1(sy(d.v[ii]))}" r="${r1(dot)}" fill="${d.g ? gc(d.g) : pick(spec, 0, '')}" fill-opacity=".7">${tip(`${d.name} : ${nameOf(jj)} ${fv[c](d.v[jj])} · ${nameOf(ii)} ${fv[r](d.v[ii])}`)}</circle>`; });
+            if (r === n - 1) svg += T(x0 + pad, y0 + cs + fs * .6, fv[c](rng[c].lo), {anchor: 'start', size: fs * .6, fill: MUTED}) + T(x0 + cs - pad, y0 + cs + fs * .6, fv[c](rng[c].hi), {anchor: 'end', size: fs * .6, fill: MUTED});
+            if (c === 0) svg += T(lab * 1.6, y0 + cs - pad, fv[r](rng[r].lo), {anchor: 'end', size: fs * .6, fill: MUTED, rotate: -90}) + T(lab * 1.6, y0 + pad, fv[r](rng[r].hi), {anchor: 'start', size: fs * .6, fill: MUTED, rotate: -90}); }));
         return {h: n * cs + fs * 1.2, svg, legend: legendOf(groups.map(g => [g, gc(g)])), desc: i18n('Matrice de nuages de points : {n} chiffres, {m} lignes.', {n, m: data.length})};
     }
     const sampleSplom = () => { const r = rnd('splom'), rows = []; for (let i = 0; i < 60; i++) { const by = 1750 + Math.floor(r() * 150), kids = Math.max(0, Math.round(7 - (by - 1750) / 35 + (r() - .5) * 4)), age = Math.round(30 + r() * 50 + (by - 1750) / 10), first = Math.round(22 + r() * 10);
@@ -425,10 +435,10 @@
             help: 'Pour chaque combinaison de sources (état civil seul, état civil + recensement, notaire + paroisse…), le nombre de personnes : une barre par combinaison, des points reliés en dessous. Plus lisible qu’un diagramme de Venn à partir de trois sources.',
             grids: [{key: 'rows', label: 'Les combinaisons', cols: [C('sets', 'Sources ensemble (« État civil + Notaire »)'), C('count', 'Personnes', 'number')]}],
             options: [C('maxCols', 'Combinaisons au plus', 'range', {min: 3, max: 40, def: 20}), C('barColor', 'Couleur des barres', 'color', {def: '#4e79a7'})]},
-        stcube: {icon: '🧊', label: 'Cube espace-temps (les lieux au sol, les années en hauteur)', group: 'Lieux', render: stcube, legend: 'bottom', vector: true, noCrit: true, sample: sampleCube, afterDraw: cubeDrag,
+        stcube: {icon: '🧊', label: 'Cube espace-temps (les lieux au sol, les années en hauteur)', group: 'Lieux', render: stcube, time: cubeTime, legend: 'bottom', vector: true, noCrit: true, sample: sampleCube, afterDraw: cubeDrag,
             help: 'Les lieux à plat (le nord en haut), les années vers le haut : chaque vie devient une ligne qui monte et se déplace. Une ligne droite verticale, c’est rester au même endroit. Glisse dans l’aperçu pour le tourner.',
             grids: [{key: 'rows', label: 'Les étapes', cols: [C('name', 'Personne'), C('year', 'Année'), C('place', 'Lieu'), C('lat', 'Latitude', 'number'), C('lon', 'Longitude', 'number'), C('color', 'Couleur', 'color')]}],
-            options: [C('angle', 'Tourner', 'range', {unit: '°', min: 0, max: 359, def: 35}), C('tilt', 'Pencher', 'range', {unit: '°', min: 5, max: 80, def: 30}), C('height', 'Hauteur du cube', 'range', {unit: '%', min: 30, max: 250, def: 100}), C('shadows', 'Ombres au sol', 'check', {def: true}), C('floorLabels', 'Noms des lieux au sol', 'check', {def: true}), PALETTE_OPT]},
+            options: [C('angle', 'Tourner', 'range', {unit: '°', min: 0, max: 359, def: 35}), C('tilt', 'Pencher', 'range', {unit: '°', min: 5, max: 80, def: 30}), C('height', 'Hauteur du cube', 'range', {unit: '%', min: 30, max: 250, def: 100}), C('spin', 'Pendant l’animation, le cube', 'select', {def: 'quarter', choices: [['quarter', 'tourne d’un quart de tour'], ['half', 'tourne d’un demi-tour'], ['full', 'fait un tour complet'], ['none', 'ne tourne pas']]}), C('shadows', 'Ombres au sol', 'check', {def: true}), C('floorLabels', 'Noms des lieux au sol', 'check', {def: true}), PALETTE_OPT]},
         departrose: {icon: '🧭', label: 'Rose des départs (direction et distance)', group: 'Lieux', render: departrose, legend: 'bottom', vector: true, noCrit: true, sample: sampleRose,
             help: 'Une rose des vents : chaque pétale compte les départs dans une direction (16 directions), découpé par distance. On voit tout de suite si la famille montait vers Paris ou descendait vers le sud.',
             grids: [{key: 'rows', label: 'Les départs', cols: [C('direction', 'Direction (N, NE… ou degrés)'), C('km', 'Distance', 'number', {unit: 'km'}), C('count', 'Combien', 'number')]}],

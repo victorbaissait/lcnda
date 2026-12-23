@@ -24,7 +24,7 @@
 })(typeof window !== 'undefined' ? window : null, function () {
     'use strict';
     const i18n = (s, v) => (typeof window !== 'undefined' && window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js (dans Node : le français)
-    const MDH = 'https://www.memoiredeshommes.sga.defense.gouv.fr/';
+    const MDH = 'https://www.memoiredeshommes.defense.gouv.fr/'; // le site a changé d'adresse (avant : www.memoiredeshommes.sga.defense.gouv.fr)
     const LEONORE = 'https://www.leonore.archives-nationales.culture.gouv.fr/';
     const MENTION = 'Lu sur un site d’archives en ligne et recopié : à vérifier sur le document';
     const clean = s => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
@@ -46,17 +46,17 @@
         // 🎖 Mémoire des hommes (ministère des Armées) : les recherches ne gardent pas les champs dans l'adresse → recherche
         // Google limitée au site, avec les mots de la base ; « Le site » ouvre l'accueil où l'on choisit la base.
         {key: 'mdh_mpf1418', group: 'mdh', icon: '🎖', label: 'Morts pour la France 1914-1918', home: MDH, verified: false,
-            build: p => google('memoiredeshommes.sga.defense.gouv.fr', p, 'mort pour la France 1914-1918')},
+            build: p => google('memoiredeshommes.defense.gouv.fr', p, 'mort pour la France 1914-1918')},
         {key: 'mdh_mpf3945', group: 'mdh', icon: '🎖', label: 'Morts pour la France 1939-1945', home: MDH, verified: false,
-            build: p => google('memoiredeshommes.sga.defense.gouv.fr', p, 'mort pour la France 1939-1945')},
+            build: p => google('memoiredeshommes.defense.gouv.fr', p, 'mort pour la France 1939-1945')},
         {key: 'mdh_sepultures', group: 'mdh', icon: '✝', label: 'Sépultures de guerre', home: MDH, verified: false,
-            build: p => google('memoiredeshommes.sga.defense.gouv.fr', p, 'sépulture de guerre')},
+            build: p => google('memoiredeshommes.defense.gouv.fr', p, 'sépulture de guerre')},
         {key: 'mdh_hors_mpf', group: 'mdh', icon: '📄', label: 'Militaires décédés (sans la mention « Mort pour la France »)', home: MDH, verified: false,
-            build: p => google('memoiredeshommes.sga.defense.gouv.fr', p, 'militaires décédés')},
+            build: p => google('memoiredeshommes.defense.gouv.fr', p, 'militaires décédés')},
         {key: 'mdh_marins', group: 'mdh', icon: '⚓', label: 'Marins', home: MDH, verified: false,
-            build: p => google('memoiredeshommes.sga.defense.gouv.fr', p, 'marin')},
+            build: p => google('memoiredeshommes.defense.gouv.fr', p, 'marin')},
         {key: 'mdh_jmo', group: 'mdh', icon: '📖', label: 'Journal de marche de son unité', home: MDH, verified: false, needs: 'unit',
-            build: p => p.unit ? `https://www.google.com/search?q=${encodeURIComponent(`"${clean(p.unit)}" journal des marches et opérations site:memoiredeshommes.sga.defense.gouv.fr`)}` : ''},
+            build: p => p.unit ? `https://www.google.com/search?q=${encodeURIComponent(`"${clean(p.unit)}" journal des marches et opérations site:memoiredeshommes.defense.gouv.fr`)}` : ''},
         // 🏅 Léonore (Archives nationales) : dossiers des membres de la Légion d'honneur morts avant 1977
         {key: 'leonore', group: 'leonore', icon: '🏅', label: 'Léonore — Légion d’honneur', home: LEONORE, verified: false,
             build: p => google('leonore.archives-nationales.culture.gouv.fr', p)},
@@ -137,7 +137,7 @@
             out.site = 'europeana'; const m = u.match(/\/item\/([\w/.-]+)/); if (m) out.notice = m[1];
         } else if (/leonore\.archives-nationales\.culture\.gouv\.fr$/.test(host)) {
             out.site = 'leonore'; const m = u.match(/\/notice\/(\d+)/) || u.match(/[?&]id=(\d+)/); if (m) out.notice = m[1];
-        } else if (/memoiredeshommes\.sga\.defense\.gouv\.fr$/.test(host)) {
+        } else if (/(^|\.)memoiredeshommes\.(sga\.)?defense\.gouv\.fr$/.test(host)) { // la nouvelle adresse et l'ancienne (« .sga. »)
             out.site = 'mdh'; const m = u.match(/ark:\/(\d+\/[\w.-]+)/); if (m) out.ark = m[1];
         } else if (/(^|\.)francearchives\.gouv\.fr$/.test(host)) {
             out.site = 'francearchives'; const m = u.match(/\/basedenoms\/([0-9a-f]+)/i); if (m) out.notice = m[1];

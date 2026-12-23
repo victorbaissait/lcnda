@@ -426,7 +426,7 @@
             }
             if (k === 'period') {
                 const born = cfg.period === 'birth', h = born ? HELP.period_birth : HELP.period;
-                rows.push(`<div class="h-dgo-row h-dgo-period" data-dgo-row="period">${lab('period', born ? 'Nées entre (période)' : 'Période', h)}<span class="h-dgo-two"><label>De<input data-ui-date="nocal" data-dgo="from" value="${esc(q.from)}" placeholder="1800, vers 1750…" ${dis('period')}></label><label>${i18n('à', {ctx: 'periode'})}<input data-ui-date="nocal" data-dgo="to" value="${esc(q.to)}" placeholder="1900, 1914…" ${dis('period')}></label></span></div>`);
+                rows.push(`<div class="h-dgo-row h-dgo-period" data-dgo-row="period">${lab('period', born ? 'Nées entre (période)' : 'Période', h)}<span class="h-dgo-two"><label>${i18n('De')}<input data-ui-date="nocal" data-dgo="from" value="${esc(q.from)}" placeholder="1800, vers 1750…" ${dis('period')}></label><label>${i18n('à', {ctx: 'periode'})}<input data-ui-date="nocal" data-dgo="to" value="${esc(q.to)}" placeholder="1900, 1914…" ${dis('period')}></label></span></div>`);
             }
             if (k === 'by') rows.push(`<label class="h-dgo-row" data-dgo-row="by">${lab('by', 'Regrouper par')}<select data-dgo="by" ${dis('by')}>${opt(byOptions(q), q.by)}</select></label>`);
             if (k === 'series') rows.push(`<label class="h-dgo-row" data-dgo-row="series">${lab('series', 'Séries')}<select data-dgo="series" ${dis('series')}>${opt(SERIES.filter(([v]) => !(v === 'sex' && ['places', 'media', 'marriages', 'families'].includes(q.what))), q.series)}</select></label>`);

@@ -217,7 +217,8 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env});
             await openSite(page);
             await page.click('.h-et-bar [data-et-new]'); await page.waitForSelector('dialog[open] .sw-tpl');
             await page.click('dialog[open] [data-tpl="blank"]'); await page.waitForSelector(`${SW} [data-sw-frame]`); await page.waitForTimeout(800);
-            for (const sel of [`${SW} .ui-topbar`]) // (la barre de l’aperçu .sw-bar passe déjà sur deux lignes en français à 1440 px, panneaux ouverts) { const o = await oneLine(sel); if (o.missing || o.spread > 8 || o.over > 1 || o.h > 64) bad.push(`${sel} : ${JSON.stringify(o)}`); }
+            for (const sel of [`${SW} .ui-topbar`]) // (la barre de l’aperçu .sw-bar passe déjà sur deux lignes en français à 1440 px, panneaux ouverts)
+            { const o = await oneLine(sel); if (o.missing || o.spread > 8 || o.over > 1 || o.h > 64) bad.push(`${sel} : ${JSON.stringify(o)}`); }
             await closeAll(page);
             await page.evaluate(() => window.LCNDA_EXT.openVectorEditor({})); await page.waitForSelector(`${VX} [data-vx-stage]`); await page.waitForTimeout(500);
             const o = await oneLine(`${VX} header`); if (o.missing || o.spread > 8 || o.over > 1 || o.h > 64) bad.push(`dessin : ${JSON.stringify(o)}`);

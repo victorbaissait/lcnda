@@ -312,7 +312,8 @@ async function server(dir) {
         await p5.evaluate(() => document.querySelector('.reg-a-tabs [data-reg-a-tab="0"]')?.click());
         await p5.waitForSelector('#lc-usage [data-pl-use="diagrammes"]', {state: 'attached'});
         assert.equal(await p5.evaluate(() => document.querySelector('#lc-usage [data-pl-use="diagrammes"]').checked), true);
-        assert.ok(await p5.evaluate(() => [...document.querySelectorAll('#lc-usage [data-pl-start] option')].some(o => o.value === 'diagrammes/creer' && /Créer un diagramme/.test(o.textContent))), 'premier écran');
+        // « Premier écran » : réuni avec « Écran d’ouverture » dans Menus et colonne › Ouverture (maquette look-navigation-bilan.html) : les écrans de l’usage y sont proposés (« u:… »)
+        assert.ok(await p5.evaluate(() => [...document.querySelectorAll('#lc-start-screen [data-ss-target] option')].some(o => o.value === 'u:diagrammes/creer' && /Créer un diagramme/.test(o.textContent))), 'premier écran');
         await p5.evaluate(() => { const i = document.querySelector('#lc-usage [data-pl-use="genealogie"]'); i.checked = true; i.dispatchEvent(new Event('change', {bubbles: true})); });
         await p5.waitForTimeout(300);
         let tabs = await visibleTabs(p5);

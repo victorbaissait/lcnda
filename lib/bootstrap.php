@@ -41,6 +41,7 @@ require_once __DIR__ . '/pets.php';
 require_once __DIR__ . '/boards.php'; // tableaux (façon Freeform) // livrets de famille
 require_once __DIR__ . '/topic_sheets.php'; // 📒 Fiches sur un sujet
 require_once __DIR__ . '/diagrams.php';
+require_once __DIR__ . '/cartes_separees.php'; // 🗂 Cartes séparées : lignes des Cartes à dessiner rangées à part, classeurs de cartes
 require_once __DIR__ . '/vector.php';
 require_once __DIR__ . '/workbooks.php'; // 🧾 Tableur : les classeurs (Outils de modification)
 require_once __DIR__ . '/textdocs.php'; // 📝 Traitement de texte : les documents et leurs versions (Outils de modification)
@@ -98,7 +99,9 @@ require_once __DIR__ . '/blocs.php'; // 📰 🏆 🎓 blocs communs à toute pe
 require_once __DIR__ . '/faces.php'; // 🏷️ « Qui est qui ? » : empreintes des visages (reconnaissance en local)
 require_once __DIR__ . '/question_more.php'; // 🔎 questions en français qui demandent un calcul (parenté, records, moyennes…)
 require_once __DIR__ . '/question_famille.php'; // 🔎 questions en français : mariage (âge, remariage, célibataires) et nombre d'enfants
+require_once __DIR__ . '/question_tours.php'; // 🔎 les tournures courantes (« De qui Louis est-il le fils ? », « métier de … », « sans lieu de décès »)
 require_once __DIR__ . '/question_plus.php'; // 🔎 questions en français : fautes, dates, « moi », négations, OU, parenté élargie, renvois vers les outils
+require_once __DIR__ . '/question_i18n.php'; // 🌐 « Poser une question » en anglais, espagnol, allemand, italien, portugais, polonais, néerlandais : récrite en français
 require_once __DIR__ . '/collections.php';
 require_once __DIR__ . '/heritage.php';
 require_once __DIR__ . '/heritage_tools.php';
@@ -152,10 +155,13 @@ function database_selector_path(): string
     return DATA_DIR . '/active_database.txt';
 }
 
+/** 🧾 Le registre des devis et factures du cabinet (lib/successoral_factures.php) est rangé à côté des bases, mais n'en est pas une : ni à ouvrir, ni à supprimer comme « base de test ». */
+function is_register_file(string $path): bool { return strcasecmp(basename(str_replace('\\', '/', $path)), 'factures-cabinet.sqlite') === 0; }
+
 function database_path_from_key(string $key): ?string
 {
     $key = trim(str_replace('\\', '/', $key));
-    if (!preg_match('#^data/(bases/)?[A-Za-z0-9._ -]+\.(sqlite|db)$#i', $key)) {
+    if (!preg_match('#^data/(bases/)?[A-Za-z0-9._ -]+\.(sqlite|db)$#i', $key) || is_register_file($key)) {
         return null;
     }
     // Les clés restent « data/… » (c'est ce que voit l'interface) ; le vrai dossier est DATA_DIR.
@@ -188,7 +194,7 @@ function available_database_profiles(): array
             continue;
         }
         foreach (array_merge(glob($dir . '/*.sqlite') ?: [], glob($dir . '/*.db') ?: []) as $path) {
-            if (preg_match('/-(wal|shm|journal)$/', $path)) {
+            if (preg_match('/-(wal|shm|journal)$/', $path) || is_register_file($path)) {
                 continue;
             }
             $key = 'data/' . (str_starts_with($path, DATA_DIR . '/bases/') ? 'bases/' : '') . basename($path);
@@ -231,8 +237,10 @@ function csrf_token(): string
     if (empty($_SESSION['csrf'])) {
         $_SESSION['csrf'] = bin2hex(random_bytes(24));
     }
-    // un jeton par généalogie : une fenêtre restée sur une autre généalogie (changée ailleurs) ne peut pas écrire dans celle-ci
+    // un jeton par généalogie, et par base quand on en a ouvert une autre (« Base active ») : une fenêtre restée sur l'ancienne ne peut pas écrire dans celle-ci
     $g = defined('GENEALOGY_ID') ? (string) GENEALOGY_ID : '';
+    $base = active_database_key();
+    if ($base !== 'data/genealogy.sqlite') { $g .= '|' . $base; }
     return $g === '' ? $_SESSION['csrf'] : substr(hash_hmac('sha256', 'genealogy:' . $g, $_SESSION['csrf']), 0, 48);
 }
 
@@ -302,6 +310,82 @@ function event_dates_sort_ensure(PDO $pdo): void
     } catch (Throwable $_) { /* base occupée : ce sera fait à la prochaine ouverture */ }
 }
 
+/**
+ * 📅 Une fois par base : les dates où il manque des chiffres (« 187? », « 18xx », « 19e siècle », « 52 av. J.-C. ») étaient rangées en
+ * l'an 187, 18, 19 ou 52. Relues comme à l'enregistrement (event_year_and_converted, api.php) : les années 1870, ou pas d'année.
+ * Une vraie date ancienne (« vers 845 », « 12.03.187 ») garde la sienne ; le texte tapé n'est jamais touché.
+ */
+function event_dates_missing_digits_once(PDO $pdo): void
+{
+    try {
+        $mark = 'event_dates_missing_digits_1';
+        $s = $pdo->prepare('SELECT 1 FROM app_migrations WHERE name=?'); $s->execute([$mark]);
+        if ($s->fetchColumn()) { return; }
+        $rows = $pdo->query("SELECT id, date_text, COALESCE(date_converted,'') AS conv, COALESCE(date_calendar,'gregorian') AS cal, year FROM events WHERE year BETWEEN 1 AND 209 AND trim(COALESCE(date_text,''))<>''")->fetchAll(PDO::FETCH_ASSOC);
+        if ($rows && !function_exists('event_year_and_converted')) { return; } // (api.php pas chargé) ce sera fait à la prochaine ouverture ; rien à relire : c'est fait
+        $own = !$pdo->inTransaction(); if ($own) { $pdo->beginTransaction(); }
+        try {
+            $up = $pdo->prepare('UPDATE events SET year=?, sort_date=? WHERE id=?');
+            foreach ($rows as $r) {
+                if (!preg_match('/(?<!\d)(?:1\d\d|20\d|1\d|20)\s?[x?_*.…•·-]|\d\s*(?:e|è|[èe]me|th)\s+(?:si[èe]cle|century)|\bav(?:ant|\.)?\s*J[.\s-]*C/iu', (string) $r['date_text'])) { continue; }
+                [$year, , $sort] = event_year_and_converted((string) $r['date_text'], (string) $r['conv'], (string) $r['cal']);
+                if ($year !== (int) $r['year']) { $up->execute([$year, $sort, (int) $r['id']]); }
+            }
+            $pdo->prepare('INSERT OR REPLACE INTO app_migrations(name) VALUES(?)')->execute([$mark]);
+            if ($own) { $pdo->commit(); }
+        } catch (Throwable $e) { if ($own && $pdo->inTransaction()) { $pdo->rollBack(); } throw $e; }
+    } catch (Throwable $_) { /* base occupée : ce sera fait à la prochaine ouverture */ }
+}
+
+/**
+ * La base ouverte par db() : PDO, avec deux gestes sûrs.
+ *  - Une transaction prend le verrou d'écriture TOUT DE SUITE (sauf pendant une lecture GET, qui n'écrit pas) : sans lui, lire puis
+ *    écrire pendant qu'une autre demande enregistre échoue aussitôt (« database is locked » : en mode WAL, ce qui a été lu n'est plus
+ *    à jour), sans même attendre son tour. Donc rien de long (réseau, IA, programme) dans une transaction : db_wait_unlocked().
+ *  - Un échec grave (disque plein) fait annuler la transaction par SQLite lui-même : rollBack() ne lève pas alors une seconde
+ *    erreur (« no transaction is active ») qui cacherait la vraie et empêcherait la suite du nettoyage.
+ *  - Pour un invité ou un export, des vues temporaires du même nom que les tables cachent ce qui est confidentiel (lib/visibilite.php,
+ *    lib/visibilite_annexes.php). SQLite refuse un « CREATE INDEX », un « ALTER TABLE » ou une écriture sur une vue : pour ces tables-là
+ *    ($masked), l'ordre vise la vraie table (main.), comme s'il n'y avait pas de vue.
+ */
+final class LcndaDb extends PDO
+{
+    /** @var array<string, true> tables cachées par une vue temporaire */
+    public array $masked = [];
+
+    private function real(string $sql): string
+    {
+        if (!$this->masked || !preg_match('/\b(?:INDEX|ALTER|INSERT|REPLACE|UPDATE|DELETE)\b/i', $sql)) { return $sql; }
+        $t = '"?(?:' . implode('|', array_map(static fn($n) => preg_quote((string) $n, '/'), array_keys($this->masked))) . ')"?';
+        $sql = (string) preg_replace('/\b(CREATE\s+(?:UNIQUE\s+)?INDEX\s+(?:IF\s+NOT\s+EXISTS\s+)?)("?\w+"?\s+ON\s+' . $t . '\s*\()/i', '$1main.$2', $sql);
+        return (string) preg_replace('/\b(ALTER\s+TABLE\s+|INSERT\s+(?:OR\s+\w+\s+)?INTO\s+|REPLACE\s+INTO\s+|DELETE\s+FROM\s+|UPDATE\s+(?:OR\s+\w+\s+)?)(' . $t . ')(?=[\s(;]|$)/i', '$1main.$2', $sql);
+    }
+    public function exec(string $statement): int|false { return parent::exec($this->real($statement)); }
+    public function prepare(string $query, array $options = []): PDOStatement|false { return parent::prepare($this->real($query), $options); }
+    public function query(string $query, ?int $fetchMode = null, mixed ...$fetchModeArgs): PDOStatement|false { return parent::query($this->real($query), $fetchMode, ...$fetchModeArgs); }
+
+    public function beginTransaction(): bool
+    {
+        $ok = parent::beginTransaction();
+        if ($ok && empty($GLOBALS['LCNDA_READ_REQUEST'])) {
+            try { parent::exec('DELETE FROM main.persons WHERE 0'); }
+            catch (Throwable $e) { if (db_error_is_busy($e)) { $this->rollBack(); throw $e; } } // autre erreur (table absente, base en lecture seule) : la vraie écriture la dira
+        }
+        return $ok;
+    }
+
+    public function rollBack(): bool
+    {
+        try { return parent::rollBack(); }
+        catch (PDOException $e) {
+            if (stripos($e->getMessage(), 'there is no active transaction') !== false) { return true; } // PHP 8.5 (livré avec l'app) sait déjà que SQLite a tout annulé, et le dit autrement que PHP 8.3 : rien à remettre d'accord
+            if (stripos($e->getMessage(), 'no transaction is active') === false) { throw $e; }
+            try { parent::exec('BEGIN'); parent::rollBack(); } catch (Throwable $_) {} // PDO se croit encore dans la transaction : les remettre d'accord
+            return true;
+        }
+    }
+}
+
 function db(): PDO
 {
     static $pdo = null;
@@ -313,7 +397,7 @@ function db(): PDO
         throw new RuntimeException('La base locale n\'a pas encore été importée.');
     }
 
-    $c = new PDO('sqlite:' . DB_PATH, null, null, [
+    $c = new LcndaDb('sqlite:' . DB_PATH, null, null, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
     ]);
@@ -348,6 +432,7 @@ function db(): PDO
     cleanup_orphan_witnesses_once($pdo);
     living_status_from_death_ensure($pdo);
     event_dates_sort_ensure($pdo);
+    event_dates_missing_digits_once($pdo);
     // Communes françaises (contours, voisinages, GeoNames) : chargées une fois si la base ne les a pas.
     ensure_reference_data($pdo, DB_PATH);
     return $pdo;
@@ -384,6 +469,20 @@ function db_error_is_busy(Throwable $e): bool
 }
 
 /**
+ * Attendre un site pendant une écriture : le verrou d'écriture de la base, pris par handle_write (api.php), est rendu pendant l'attente
+ * puis repris — sinon une fiche enregistrée en même temps attend elle aussi, puis échoue (« La base est occupée »).
+ * À appeler avant toute écriture de la demande : ce qui précède est validé tout de suite (au plus une table créée à la demande).
+ * Aucune lecture ne doit rester ouverte (closeCursor), sinon l'écriture qui suit est refusée si quelqu'un a écrit pendant l'attente.
+ */
+function db_wait_unlocked(PDO $pdo, callable $wait): mixed
+{
+    if (!$pdo->inTransaction()) { return $wait(); }
+    $pdo->commit();
+    try { return $wait(); }
+    finally { $pdo->beginTransaction(); $pdo->exec('DELETE FROM persons WHERE 0'); } // le verrou, comme begin_write_transaction() (api.php)
+}
+
+/**
  * La table $table existe-t-elle déjà dans la base principale ? Pour les lectures (GET) : une table encore jamais créée se lit
  * comme vide, sans la créer (un GET n'écrit jamais ; la création reste dans les écritures). Seul « oui » est gardé en mémoire
  * (une écriture de la même requête peut la créer ensuite).
@@ -399,6 +498,77 @@ function db_table_exists(PDO $pdo, string $table): bool
     $s->closeCursor();
     if ($ok) { $seen[$k] = true; }
     return $ok;
+}
+
+/**
+ * 🔒 Une lecture (GET) sur un module dont les tables n'existent pas encore : on ne les crée PAS dans la base. On fait
+ * tourner leur fonction « ensure » sur une copie vide de la structure, en mémoire, puis on recopie les tables (et index)
+ * nouvelles en tables TEMPORAIRES de cette connexion. Les requêtes du module trouvent alors des tables vides, de la bonne
+ * forme, et répondent « rien » ; le fichier de la base n'est pas touché. Les tables naissent pour de bon au premier
+ * enregistrement (POST), qui appelle l'ensure normal (db_table_exists ne regarde que la base, pas ces tables temporaires).
+ * Une colonne ajoutée par ALTER à une table qui existe déjà n'est pas imitée : le module doit s'en passer en lecture.
+ */
+function db_read_shadow(PDO $pdo, callable $ensure): void
+{
+    try {
+        $mem = new PDO('sqlite::memory:');
+        $mem->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $mem->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+        $mainSql = $pdo->query("SELECT type, name, sql FROM main.sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' AND type IN ('table','index') ORDER BY type DESC")->fetchAll(PDO::FETCH_ASSOC);
+        $known = [];
+        foreach ($mainSql as $r) {
+            $known[$r['type'] . ' ' . $r['name']] = true;
+            try { $mem->exec((string) $r['sql']); } catch (Throwable $_) {} // (une table virtuelle d'un module absent : laissée de côté)
+        }
+        $have = [];
+        foreach ($pdo->query("SELECT type || ' ' || name FROM temp.sqlite_master")->fetchAll(PDO::FETCH_COLUMN) as $n) { $have[(string) $n] = true; }
+        $was = $GLOBALS['LCNDA_SHADOWING'] ?? false; $GLOBALS['LCNDA_SHADOWING'] = true;
+        try { $ensure($mem); } catch (Throwable $_) {} // ce qui a pu être créé avant une erreur reste utile
+        finally { $GLOBALS['LCNDA_SHADOWING'] = $was; }
+        $new = $mem->query("SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' AND type IN ('table','index') ORDER BY CASE type WHEN 'table' THEN 0 ELSE 1 END, rowid")->fetchAll(PDO::FETCH_ASSOC);
+        $shadowTables = []; $virtual = [];
+        foreach ($new as $r) { if ($r['type'] === 'table' && preg_match('/^\s*CREATE\s+VIRTUAL\s+TABLE/i', (string) $r['sql'])) { $virtual[] = $r['name'] . '_'; } }
+        foreach ($new as $r) {
+            $k = $r['type'] . ' ' . $r['name'];
+            if (isset($known[$k]) || isset($have[$k])) { continue; }
+            foreach ($virtual as $vp) { if (str_starts_with($r['name'], $vp) && in_array(substr($r['name'], strlen($vp)), ['data', 'idx', 'content', 'docsize', 'config'], true)) { continue 2; } } // (les tables internes d'un index FTS5 : il les refait ; « atelier_fts_state » n'en est pas une)
+            $sql = (string) $r['sql'];
+            if ($r['type'] === 'table') {
+                if (preg_match('/^\s*CREATE\s+VIRTUAL\s+TABLE\s+/i', $sql)) { $sql = (string) preg_replace('/^\s*CREATE\s+VIRTUAL\s+TABLE\s+(IF\s+NOT\s+EXISTS\s+)?/i', 'CREATE VIRTUAL TABLE IF NOT EXISTS temp.', $sql); }
+                else { $sql = (string) preg_replace('/^\s*CREATE\s+TABLE\s+(IF\s+NOT\s+EXISTS\s+)?/i', 'CREATE TEMP TABLE IF NOT EXISTS ', $sql); }
+                $shadowTables[$r['name']] = true;
+            } else {
+                if (!preg_match('/\bON\s+"?(\w+)"?/i', $sql, $m) || !isset($shadowTables[$m[1]])) { continue; } // un index sur une table de la base : jamais
+                $sql = (string) preg_replace('/^\s*CREATE\s+(UNIQUE\s+)?INDEX\s+(IF\s+NOT\s+EXISTS\s+)?"?(\w+)"?/i', 'CREATE $1INDEX IF NOT EXISTS temp.$3', $sql);
+            }
+            try { $pdo->exec($sql); } catch (Throwable $_) {}
+        }
+    } catch (Throwable $_) {}
+}
+
+/**
+ * 🔒 À mettre en tête d'une fonction « ensure » appelée par beaucoup de lectures : pendant une requête GET (api.php pose
+ * $GLOBALS['LCNDA_READ_REQUEST']), si ses tables manquent, elles sont imitées en tables temporaires (db_read_shadow) au lieu
+ * d'être créées dans la base, et l'ensure s'arrête là (renvoie true). En POST, ou tables déjà là : false, l'ensure continue.
+ *     if (db_read_request_shadow($pdo, ['ma_table'], __FUNCTION__)) { return; }
+ */
+function db_read_request_shadow(PDO $pdo, array $tables, callable $ensure): bool
+{
+    if (empty($GLOBALS['LCNDA_READ_REQUEST']) || !empty($GLOBALS['LCNDA_SHADOWING'])) { return false; }
+    static $shadowed = [];
+    $k = spl_object_id($pdo) . ':' . (is_string($ensure) ? $ensure : spl_object_id((object) $ensure));
+    if (isset($shadowed[$k])) { return true; } // déjà imitées pour cette connexion : rien à refaire
+    if (db_tables_exist($pdo, $tables)) { return false; }
+    db_read_shadow($pdo, $ensure);
+    $shadowed[$k] = true;
+    return true;
+}
+
+/** 🔒 une lecture (GET) ne crée jamais de table : toutes ces tables sont-elles là ? (sinon la lecture répond vide ; la création se fait au premier enregistrement, en POST) */
+function db_tables_exist(PDO $pdo, array $tables): bool
+{
+    foreach ($tables as $t) { if (!db_table_exists($pdo, (string) $t)) { return false; } }
+    return true;
 }
 
 /**
@@ -434,7 +604,7 @@ function drop_unexpected_schema_objects(PDO $pdo): void
 
 function init_empty_database(): void
 {
-    if (is_file(DB_PATH)) {
+    if (is_file(DB_PATH) && filesize(DB_PATH) > 0) {
         return;
     }
     $dir = dirname(DB_PATH);
@@ -443,13 +613,27 @@ function init_empty_database(): void
     }
     $schemaPath = APP_ROOT . '/data/schema.sql';
     $schemaSql = is_file($schemaPath) ? (string) file_get_contents($schemaPath) : default_schema_sql();
-    $pdo = new PDO('sqlite:' . DB_PATH, null, null, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-    ]);
-    $pdo->exec('PRAGMA foreign_keys = OFF');
-    $pdo->exec($schemaSql);
-    $pdo->exec('PRAGMA foreign_keys = ON');
+    // Écrite à côté puis renommée : coupée en route (courant, disque plein), elle ne laisse pas une base à moitié faite que
+    // plus aucun bouton de l'écran d'installation n'ouvrirait. Deux fenêtres en même temps : une seule la crée.
+    $lock = @fopen(DB_PATH . '.migration-lock', 'c');
+    if ($lock) { flock($lock, LOCK_EX); clearstatcache(true, DB_PATH); }
+    $new = $dir . '/.nouvelle-' . bin2hex(random_bytes(6)) . '.sqlite';
+    $pdo = null;
+    try {
+        if (is_file(DB_PATH) && filesize(DB_PATH) > 0) { return; }
+        $pdo = new PDO('sqlite:' . $new, null, null, [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        ]);
+        $pdo->exec('PRAGMA foreign_keys = OFF');
+        $pdo->exec($schemaSql);
+        $pdo = null;
+        if (!@rename($new, DB_PATH)) { throw new RuntimeException('Écriture impossible dans le dossier des données.'); }
+    } finally {
+        $pdo = null;
+        foreach ([$new, $new . '-wal', $new . '-shm', $new . '-journal'] as $file) { if (is_file($file)) { @unlink($file); } }
+        if ($lock) { fclose($lock); }
+    }
 }
 
 /**
@@ -1462,19 +1646,53 @@ function memory_for_persons(PDO $pdo, float $kbPerPerson, int $minMb = 2048): vo
     memory_at_least((int) min(8192, max($minMb, ceil($n * $kbPerPerson / 1024) + 512)));
 }
 
+/** Une erreur de la base (« SQLSTATE[HY000]: General error: 5 database is locked ») n'arrive jamais telle quelle à l'écran : la phrase d'api.php. */
+function db_error_text(string $raw): string
+{
+    $e = new PDOException($raw);
+    if (preg_match('/General error: (\d+)/', $raw, $m)) { $e->errorInfo = ['HY000', (int) $m[1], $raw]; }
+    if (function_exists('readable_error_message')) { return readable_error_message($e); }
+    error_log('LCNDA erreur base : ' . $raw);
+    return db_error_is_busy($e) ? 'La base est occupée par une autre opération. Réessaie dans un instant.' : 'L’enregistrement a échoué (erreur de la base). Réessaie ; si ça recommence, fais une sauvegarde et signale-le.';
+}
+
 function json_response(mixed $data, int $status = 200): never
 {
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store, private');
     header('X-Content-Type-Options: nosniff');
+    if (is_array($data) && is_string($data['error'] ?? null) && str_contains($data['error'], 'SQLSTATE[')) { $data['error'] = db_error_text($data['error']); }
     // 🌐 un message d'erreur connu part dans la langue de la page (lib/i18n.php) ; en français rien ne change
     if (is_array($data) && isset($data['error']) && is_string($data['error']) && function_exists('i18n_t') && i18n_lang() !== 'fr') { $data['error'] = i18n_t($data['error']); }
     // « ＋ Ajouter un critère » : la réponse dit si les critères ont vraiment servi (lib/diagram_options.php : dgo_people) — la page ne l'annonce qu'alors
     if (!empty($GLOBALS['LCNDA_CRIT_APPLIED']) && is_array($data) && $data && !array_is_list($data)) { $data['_crit_applied'] = true; }
-    $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-    echo function_exists('vis_json_filter') ? vis_json_filter($json) : $json; // 🙈 jamais le nom de fichier d'une image masquée (lib/visibilite.php)
+    // un octet mal codé (vieux fichier importé) devient « � » à l'écran : une seule fiche abîmée ne ferme jamais toute l'application
+    $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
+    echo lan_hide_paths(function_exists('vis_json_filter') ? vis_json_filter($json) : $json); // 🙈 jamais le nom de fichier d'une image masquée (lib/visibilite.php), ni un dossier de l'ordinateur sur un appareil invité
     exit;
+}
+
+/**
+ * PHP s'arrête net quand la mémoire ou le temps permis sont épuisés (un film choisi à la place d'un arbre, un fichier énorme) : sans
+ * cela, la page recevait une réponse vide. Pas de « exit » ici : les ménages demandés ensuite (fichiers de travail) se font encore.
+ */
+function json_answer_when_php_stops(): void
+{
+    register_shutdown_function(static function (): void {
+        $e = error_get_last(); $why = (string) ($e['message'] ?? '');
+        $slow = str_starts_with($why, 'Maximum execution time');
+        if (($e['type'] ?? 0) !== E_ERROR || headers_sent() || (!$slow && !str_starts_with($why, 'Allowed memory size'))) { return; }
+        @ini_set('memory_limit', (string) (memory_get_usage(true) + 256 * 1048576)); @set_time_limit(20);
+        while (ob_get_level() > 0) { ob_end_clean(); }
+        foreach (['Content-Length', 'Content-Disposition', 'Content-Encoding'] as $h) { header_remove($h); } // un téléchargement commencé
+        $say = $slow ? 'Trop long : l’app s’est arrêtée avant la fin. Recommence avec moins d’éléments à la fois.'
+            : 'Trop gros pour être traité d’un coup : l’app a manqué de mémoire et s’est arrêtée avant la fin. Si c’est un fichier, vérifie que c’est le bon.';
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, private');
+        echo json_encode(['error' => function_exists('i18n_t') ? i18n_t($say) : $say], JSON_UNESCAPED_UNICODE);
+    });
 }
 
 /** Une réponse JSON déjà encodée (comme json_response, pour un calcul gardé tel quel : lib/calc_cache.php) */
@@ -1484,7 +1702,7 @@ function json_response_encoded(string $json, int $status = 200): never
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store, private');
     header('X-Content-Type-Options: nosniff');
-    echo function_exists('vis_json_filter') ? vis_json_filter($json) : $json; // 🙈 (lib/visibilite.php)
+    echo lan_hide_paths(function_exists('vis_json_filter') ? vis_json_filter($json) : $json); // 🙈 (lib/visibilite.php)
     exit;
 }
 
@@ -1495,6 +1713,10 @@ function request_json(): array
         return $_POST;
     }
     $data = json_decode($raw, true);
+    // Un émoji coupé en deux (texte raccourci à l'écran) : JSON refusé en entier. La moitié seule est retirée, le reste s'enregistre.
+    if ($data === null && json_last_error() === JSON_ERROR_UTF16) {
+        $data = json_decode((string) preg_replace_callback('/\\\\(?:u[dD][89abAB][0-9a-fA-F]{2}\\\\u[dD][c-fC-F][0-9a-fA-F]{2}|u[dD][89a-fA-F][0-9a-fA-F]{2}|.)/s', static fn(array $m): string => strlen($m[0]) === 6 ? '' : $m[0], $raw), true);
+    }
     // Les envois de fichiers utilisent multipart/form-data : php://input contient alors
     // le flux binaire, qui n'est pas du JSON, tandis que PHP a déjà rempli $_POST/$_FILES.
     // Revenir à $_POST évite de perdre le jeton CSRF et les paramètres de l'import.
@@ -1775,7 +1997,7 @@ function nd_find_dates(string $s): array
 /** un motif ICU (« d MMMM y ») rempli avec nos nombres (sans passer par le calendrier d'ICU, qui change de calendrier en 1582) */
 function nd_icu_fill(string $pattern, string $locale, int $y, int $m, int $d): ?string
 {
-    if (!class_exists('IntlDateFormatter')) { return null; }
+    if (!class_exists('IntlDateFormatter') && preg_match('/[ML]{3}/', $pattern)) { return null; } // sans intl, seuls les motifs tout en chiffres se remplissent
     try {
         $monthName = static function (string $tok) use ($locale, $m): string {
             $f = new IntlDateFormatter($locale, IntlDateFormatter::NONE, IntlDateFormatter::NONE, 'UTC', IntlDateFormatter::GREGORIAN, $tok);
@@ -1797,8 +2019,18 @@ function nd_icu_fill(string $pattern, string $locale, int $y, int $m, int $d): ?
     } catch (Throwable) { return null; }
 }
 
+/** les dates en chiffres « jour|mois seul » (motifs d'ICU) quand PHP n'a pas l'extension intl : c'est le cas de celui livré pour Mac et Linux */
+const ND_NUM = ['bg' => "dd.MM.yyyy\u{202F}'г'.|MM.yyyy\u{202F}'г'.", 'cs' => 'dd. MM. yyyy|MM/yyyy', 'da' => 'dd.MM.yyyy|MM.yyyy', 'el' => 'dd/MM/yyyy|MM/yyyy', 'et' => 'dd.MM.yyyy|MM.yyyy',
+    'fi' => 'dd.MM.yyyy|M.yyyy', 'hr' => 'dd. MM. yyyy.|MM. yyyy.', 'hu' => 'yyyy. MM. dd.|yyyy. MM.', 'id' => 'dd/MM/yyyy|MM/yyyy', 'is' => 'dd.MM.yyyy|MM. yyyy', 'lt' => 'yyyy-MM-dd|yyyy-MM',
+    'lv' => 'dd.MM.yyyy|MM.yyyy.', 'mt' => 'dd/MM/yyyy|yyyy-MM', 'nb' => 'dd.MM.yyyy|MM.yyyy', 'ro' => 'dd.MM.yyyy|MM.yyyy', 'ru' => 'dd.MM.yyyy|MM.yyyy', 'sk' => 'dd. MM. yyyy|MM/yyyy',
+    'sl' => 'dd. MM. yyyy|MM/yyyy', 'sq' => 'dd.MM.yyyy|MM.yyyy', 'sr' => 'dd.MM.yyyy.|MM.yyyy.', 'sv' => 'yyyy-MM-dd|yyyy-MM', 'tr' => 'dd.MM.yyyy|MM.yyyy', 'uk' => 'dd.MM.yyyy|MM.yyyy',
+    'vi' => "dd/MM/yyyy|'tháng' MM, yyyy"];
 function nd_icu_pattern(string $locale, string $skeleton, int $fallbackStyle): ?string
 {
+    if (!class_exists('IntlDateFormatter')) {
+        [$day, $month] = explode('|', ND_NUM[$locale] ?? '|');
+        return ($skeleton === 'ddMMyyyy' ? $day : ($skeleton === 'MMyyyy' ? $month : '')) ?: null;
+    }
     try {
         if (class_exists('IntlDatePatternGenerator')) { $g = new IntlDatePatternGenerator($locale); $p = $g->getBestPattern($skeleton); if (is_string($p) && $p !== '') { return $p; } }
         if (class_exists('IntlDateFormatter')) { return (new IntlDateFormatter($locale, $fallbackStyle, IntlDateFormatter::NONE, 'UTC'))->getPattern() ?: null; }
@@ -1821,7 +2053,7 @@ function nd_fmt_parts(array $x, array $cfg): ?string
             $mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][$m - 1];
             return $d ? ($d === 1 ? '1er' : (string) $d) . ' ' . $mois . ' ' . $y : $mois . ' ' . $y;
         }
-        $pat = nd_icu_pattern($loc, $d ? 'dMMMMy' : 'MMMMy', IntlDateFormatter::LONG);
+        $pat = nd_icu_pattern($loc, $d ? 'dMMMMy' : 'MMMMy', 1); // 1 = IntlDateFormatter::LONG (classe absente du PHP livré)
         $out = $pat !== null ? nd_icu_fill($pat, $loc, $y, $m, $d) : null;
         if ($out === null || $out === '') { return null; }
         return $d === 1 && str_starts_with($loc, 'fr') ? (string) preg_replace('/^1(?=\s)/u', '1er', $out) : $out;
@@ -1833,7 +2065,7 @@ function nd_fmt_parts(array $x, array $cfg): ?string
         case 'de': return $d ? "{$p2($d)}.{$p2($m)}.$y" : "{$p2($m)}.$y";
         case 'nl': return $d ? "{$p2($d)}-{$p2($m)}-$y" : "{$p2($m)}-$y";
         case 'intl':
-            $loc = $LOC[$lang] ?? $lang; $pat = nd_icu_pattern($loc, $d ? 'ddMMyyyy' : 'MMyyyy', IntlDateFormatter::SHORT);
+            $loc = $LOC[$lang] ?? $lang; $pat = nd_icu_pattern($loc, $d ? 'ddMMyyyy' : 'MMyyyy', 3); // 3 = IntlDateFormatter::SHORT
             return $pat !== null ? nd_icu_fill($pat, $loc, $y, $m, $d) : null;
     }
     return $d ? "{$p2($d)}/{$p2($m)}/$y" : "{$p2($m)}/$y"; // fr, gb
@@ -1868,8 +2100,9 @@ function log_change(PDO $pdo, string $entityType, ?int $entityId, string $action
         $entityId,
         $action,
         $summary,
-        $before ? json_encode($before, JSON_UNESCAPED_UNICODE) : null,
-        $after ? json_encode($after, JSON_UNESCAPED_UNICODE) : null,
+        // sans JSON_INVALID_UTF8_SUBSTITUTE, un seul octet mal codé rendait la copie VIDE : « Restaurer » ne rendait plus rien
+        $before ? json_encode($before, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) : null,
+        $after ? json_encode($after, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) : null,
     ]);
     // ⚖️ une fiche créée pendant que le filtre ⚖️ est actif est rattachée d'office au(x) dossier(s) du filtre (lib/successoral_dossiers.php)
     if ($entityType === 'person' && $action === 'create' && $entityId && !empty($_SERVER['HTTP_X_LCNDA_SUCC']) && function_exists('succ_auto_attach')) { succ_auto_attach($pdo, (int) $entityId); }

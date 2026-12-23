@@ -470,7 +470,7 @@ function pst_step(PDO $pdo, array $d): array
                 try { [$j, $cached] = ouc_oa_cached($pdo, 'records/show.json', $q); } catch (Throwable $_) { continue; }
                 if (!$cached) { $net = true; $st['counts']['net']++; }
                 $s = $pdo->prepare("SELECT id, score, data FROM pistes WHERE person_id=? AND src='oa' AND rec_key=?"); $s->execute([$pid, $k]);
-                $row = $s->fetch(PDO::FETCH_ASSOC);
+                $row = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor(); // lecture fermée avant d’attendre le site : si une fiche s’enregistre pendant ce temps, garder la réponse serait refusé (« base occupée »)
                 $data = $row ? (json_decode((string) $row['data'], true) ?: []) : null;
                 [$bonus, $why] = pst_oa_parents($f, ouc_oa_parse_record($j, $arch, $ident), (string) ($data['pid'] ?? ''));
                 if (!$why) { continue; }
@@ -712,7 +712,7 @@ function pst_about(PDO $pdo): array
             'licence' => i18n_t('celle de chaque archive (le plus souvent CC0 1.0, parfois CC BY-SA 4.0)'), 'url' => 'https://www.openarchieven.nl/', 'terms_url' => 'https://www.openarchieven.nl/api/docs/',
             'rules' => i18n_t('Lu le 25/11/2026 : au plus 4 requêtes par seconde, un nom de programme reconnaissable, citer l’archive. L’app : une requête toutes les 2 secondes au plus, réponses gardées 30 jours.')],
         ['id' => 'insee', 'icon' => '⚰️', 'label' => i18n_t('Décès INSEE'), 'online' => false, 'installed' => $insee, 'what' => i18n_t('Décès en France depuis 1970'), 'licence' => 'Licence Ouverte 2.0', 'url' => 'https://www.data.gouv.fr/fr/datasets/fichier-des-personnes-decedees/'],
-        ['id' => 'mpf', 'icon' => '🎖️', 'label' => i18n_t('Morts pour la France 1914–1918'), 'online' => false, 'installed' => $bo['mpf'], 'what' => i18n_t('Fiches de Mémoire des hommes'), 'licence' => i18n_t('voir Réglages → Bases officielles'), 'url' => 'https://www.memoiredeshommes.sga.defense.gouv.fr/'],
+        ['id' => 'mpf', 'icon' => '🎖️', 'label' => i18n_t('Morts pour la France 1914–1918'), 'online' => false, 'installed' => $bo['mpf'], 'what' => i18n_t('Fiches de Mémoire des hommes'), 'licence' => i18n_t('voir Réglages → Bases officielles'), 'url' => 'https://www.memoiredeshommes.defense.gouv.fr/'],
         ['id' => 'leonore', 'icon' => '🏅', 'label' => i18n_t('Légion d’honneur (Léonore)'), 'online' => false, 'installed' => $bo['leonore'], 'what' => i18n_t('Dossiers des décorés'), 'licence' => i18n_t('voir Réglages → Bases officielles'), 'url' => 'https://www.leonore.archives-nationales.culture.gouv.fr/'],
         ['id' => 'annuaire', 'icon' => '📇', 'label' => i18n_t('Annuaires de Paris'), 'online' => false, 'installed' => $ba, 'what' => i18n_t('Annuaires du commerce 1798–1914'), 'licence' => 'Licence Ouverte 2.0', 'url' => 'https://nakala.fr/10.34847/nkl.98eem49t']],
         'branches' => $branches, 'job' => $ready ? pst_job_out(pst_job_last($pdo, 'pistes')) : null, 'counts' => $ready ? pst_count($pdo) : ['new' => 0, 'by_src' => [], 'people' => 0, 'added' => 0, 'no' => 0]];

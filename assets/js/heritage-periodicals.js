@@ -157,7 +157,7 @@
         const newBtns = (f.fam ? [f.fam] : allFams()).map((k, n) => `<button type="button" class="button ${n ? 'secondary' : ''}" data-pr-new="issue" data-fam="${esc(k)}">＋ ${esc(Wf(k).item)}</button>`).join('');
         ws.innerHTML = `<section class="page h-pr">
             <header class="page-header"><div><span class="eyebrow">LISTES</span><h2>📚 Revues, livres et documentaires</h2><p>Ce que tu as lu, vu, ce que tu veux acheter ; chaque article, chapitre ou moment, et qui ou quoi y est cité.</p></div>
-                <div class="page-actions">${newBtns}<button type="button" class="button secondary" data-pr-new="periodical">＋ ${esc(f.fam ? Wf(f.fam).cont : 'Revue, collection, série')}</button><button type="button" class="button secondary" data-pr-atelier title="Mettre ce qui est affiché dans un projet de l’Atelier">📚 Vers l’Atelier</button><button type="button" class="button secondary" data-pr-csv>⤓ Exporter</button><button type="button" class="button secondary" data-pr-types title="Les types (revue, livre, documentaire, podcast, les tiens), leurs champs, leur affichage">⚙️ Réglages</button></div></header>
+                <div class="page-actions">${newBtns}<button type="button" class="button secondary" data-pr-new="periodical">＋ ${esc(f.fam ? Wf(f.fam).cont : 'Revue, collection, série')}</button><button type="button" class="button secondary" data-pr-atelier title="Mettre ce qui est affiché dans un projet de l’Atelier">📚 Vers l’Atelier</button><button type="button" class="button secondary" data-pr-csv>⤓ ${i18n('Exporter')}</button><button type="button" class="button secondary" data-pr-types title="Les types (revue, livre, documentaire, podcast, les tiens), leurs champs, leur affichage">⚙️ Réglages</button></div></header>
             <div class="h-pr-views h-pr-fams">${fams.map(([k, l]) => `<button type="button" class="${f.fam === k ? 'is-on' : ''}" data-pr-fam="${esc(k)}">${esc(l)}</button>`).join('')}</div>
             <div class="h-pr-views">${views.map(([k, l]) => `<button type="button" class="${f.view === k ? 'is-on' : ''}" data-pr-view="${esc(k)}">${esc(l)}</button>`).join('')}</div>
             ${['issues', 'wanted'].includes(f.view) ? `<div class="h-pr-views h-pr-disp"><label class="ui-toggle"><input type="checkbox" data-pr-group ${groupOf(f) === 'category' ? 'checked' : ''}><i></i>Grouper par catégorie</label></div>` : ''}
@@ -178,7 +178,8 @@
     function issueCards(rows) {
         if (!rows.length) return (D.issues.length ? A().empty('Rien ne correspond.', {icon: '🔍'}) : A().emptyState({icon: '📰', text: 'Rien pour l’instant', hint: 'Commence par « ＋ Numéro », « ＋ Livre », « ＋ Documentaire » ou « ＋ Épisode », en haut de la page.'}));
         const val = (i, f, bf) => { if (['title', 'periodical_id', 'summary', 'notes'].includes(f.k)) return ''; const c = FIELD_CAT[f.k] || {}, v = c.data || f.k.startsWith('cf_') ? i.data?.[f.k] : i[f.k];
-            if (f.k === 'status') return ''; // déjà en pastille if (f.k === 'rating') return stars(v); if (f.k === 'priority') return '🔥'.repeat(Number(v) || 0); if (c.type === 'check' || f.type === 'check') return v ? fieldLabel(f, bf) : '';
+            if (f.k === 'status') return ''; // déjà en pastille
+            if (f.k === 'rating') return stars(v); if (f.k === 'priority') return '🔥'.repeat(Number(v) || 0); if (c.type === 'check' || f.type === 'check') return v ? fieldLabel(f, bf) : '';
             return v ? (['number', 'date_text', 'creators', 'host', 'channel', 'publisher', 'category', 'duration'].includes(f.k) ? String(v) : `${fieldLabel(f, bf)} : ${v}`) : ''; };
         // K9 : la vignette unique (UI.cardsHtml) : 2 lignes grises (les champs choisis), l'état et les étiquettes en pastilles
         return window.LCNDA_UI.cardsHtml(rows.map(i => { const fm = famOf(i), bf = baseOf(fm), p = pOf(i), m = thumbOf(i), title = bf === 'revue' ? `${p?.title || ''}${i.number ? ' n° ' + i.number : ''}` : i.title;
@@ -189,7 +190,7 @@
     }
     function issuesTable(rows, buy = false) {
         if (!rows.length) return (D.issues.length ? A().empty('Rien ne correspond.', {icon: '🔍'}) : A().emptyState({icon: '📰', text: 'Rien pour l’instant', hint: 'Commence par « ＋ Numéro », « ＋ Livre » ou « ＋ Documentaire », en haut de la page.'}));
-        return `<div class="data-table-wrap"><table class="data-table h-pr-table"><thead><tr><th></th><th>Titre</th><th>Auteur, réalisation</th><th>N°, tome, épisode</th><th>Date</th><th>Où j’en suis</th>${buy ? '<th>Priorité</th><th>Prix</th><th>Où l’acheter</th>' : '<th>Contenu</th><th>Rattaché à</th><th>Étiquettes</th>'}</tr></thead><tbody>
+        return `<div class="data-table-wrap"><table class="data-table h-pr-table"><thead><tr><th></th><th>Titre</th><th>Auteur, réalisation</th><th>N°, tome, épisode</th><th>${i18n('Date')}</th><th>Où j’en suis</th>${buy ? '<th>Priorité</th><th>Prix</th><th>Où l’acheter</th>' : '<th>Contenu</th><th>Rattaché à</th><th>Étiquettes</th>'}</tr></thead><tbody>
             ${rows.map(i => { const p = pOf(i), fm = famOf(i), bf = baseOf(fm), n = D.articles.filter(a => a.issue_id === i.id).length, sub = bf === 'revue' ? i.title : [i.data?.subtitle, p?.title].filter(Boolean).join(' · ');
                 return `<tr data-pr-issue="${i.id}"><td class="h-pr-cover">${cover(i)}</td><td><strong>${Wf(fm).ic} ${esc(bf === 'revue' ? (p?.title || '') : i.title)}</strong>${sub ? `<small>${esc(sub)}</small>` : ''}${i.data?.rating ? `<small class="h-pr-stars">${stars(i.data.rating)}</small>` : ''}${i.data?.read ? ` <small>✓ ${bf === 'doc' ? 'vu' : bf === 'podcast' ? 'écouté' : 'lu'}</small>` : ''}${videoOf(i) ? ' <small title="Le film est dans l’application">🎞️</small>' : ''}${audioOf(i) ? ' <small title="L’épisode est dans l’application">🎧</small>' : ''}${i.data?.category ? `<small class="h-pr-cat">🏷 ${esc(i.data.category)}</small>` : ''}</td>
                 <td>${esc(i.data?.creators || i.data?.host || '')}${timed(fm) && i.data?.channel ? `<small>${esc(i.data.channel)}</small>` : ''}</td><td>${esc(i.number)}${i.data?.special ? ' <small>HS</small>' : ''}</td><td>${esc(i.date_text)}${i.data?.duration ? `<small>${esc(i.data.duration)}</small>` : ''}</td><td>${statusChip(i.status)}</td>
@@ -198,7 +199,7 @@
     }
     function articlesTable(rows) {
         if (!rows.length) return A().empty('Rien ne correspond. Les articles, chapitres et moments s’ajoutent dans la fiche d’un numéro, d’un livre ou d’un documentaire.');
-        return `<div class="data-table-wrap"><table class="data-table h-pr-table"><thead><tr><th></th><th>Titre</th><th>Auteurs, qui parle</th><th>Dans</th><th>Date</th><th>Pages, minutage</th><th>Sorte</th><th>Rattaché à</th><th>Étiquettes</th></tr></thead><tbody>
+        return `<div class="data-table-wrap"><table class="data-table h-pr-table"><thead><tr><th></th><th>Titre</th><th>Auteurs, qui parle</th><th>Dans</th><th>${i18n('Date')}</th><th>Pages, minutage</th><th>Sorte</th><th>Rattaché à</th><th>Étiquettes</th></tr></thead><tbody>
             ${rows.map(a => { const i = issueOf(a), fm = famOf(a), th = thumbOf(a, ['']), txt = a.data?.what_seen || a.data?.summary || '';
                 return `<tr data-pr-article="${a.id}"><td class="h-pr-cover">${th ? `<img src="media/${encodeURIComponent(th.thumbnail || th.filename)}" alt="" loading="lazy">` : `<span>${Wf(fm).ic}</span>`}</td><td><strong>${esc(a.title)}</strong>${txt ? `<small>${esc(String(txt).slice(0, 140))}${String(txt).length > 140 ? '…' : ''}</small>` : ''}${a.data?.rating ? `<small class="h-pr-stars">${stars(a.data.rating)}</small>` : ''}</td>
                 <td>${esc(a.authors)}</td><td>${esc(i ? issueName(i) : '')}</td><td>${esc(i?.date_text || '')}</td><td>${timed(fm) && a.pages ? `⏱ ${esc(a.pages)}` : esc(a.pages)}</td><td>${esc([a.rubric, D.article_kinds[a.kind]].filter(Boolean).join(' · '))}</td><td>${linkChips(a.links)}</td><td>${labelChips(a.labels)}</td></tr>`; }).join('')}
@@ -383,7 +384,7 @@
         const fam = i ? famOf(i) : (per0?.family || fam0 || prefs().fam || 'revue'), w = Wf(fam), bf = baseOf(fam), isT = timed(fam);
         const conts = D.periodicals.filter(p => (p.family || 'revue') === fam);
         if (bf === 'revue' && !conts.length) { toast(fam === 'revue' ? i18n('Ajoute d’abord une revue.') : i18n('Ajoute d’abord une « {kind} ».', {kind: w.cont})); return periodicalDialog(null, fam); }
-        const d = i?.data || {}, arts = i ? partsOf(i) : [], vid = i && bf === 'doc' ? videoOf(i) : null, aud = i && bf === 'podcast' ? audioOf(i) : null;
+        const d = i?.data || {}; let arts = i ? partsOf(i) : []; const vid = i && bf === 'doc' ? videoOf(i) : null, aud = i && bf === 'podcast' ? audioOf(i) : null;
         const pid = i?.periodical_id ?? (per0 && (per0.family || 'revue') === fam ? per0.id : (bf === 'revue' ? conts[0].id : 0));
         const one = f => { const c = FIELD_CAT[f.k] || {}, lab = fieldLabel(f, bf), v = c.data || f.k.startsWith('cf_') ? d[f.k] : i?.[f.k], ph = typeof c.ph === 'function' ? c.ph(bf) : c.ph || '';
             if (f.k === 'periodical_id') return field('periodical_id', bf === 'revue' ? w.cont : w.cont + ' (facultatif)', pid, {type: 'select', list: [...(bf === 'revue' ? [] : [[0, '— aucune —']]), ...conts.map(p => [p.id, p.title])]});
@@ -406,14 +407,15 @@
                 <div class="h-pr-playbar"><b data-pr-now>0:00</b><button type="button" class="button small" data-pr-mark>📌 Noter ce moment</button><small class="muted">Le minutage du moment se remplit tout seul.</small></div></div>`
             : bf === 'podcast' ? `<p class="muted h-pr-hint">${i18n('🎧 Pour écouter l’épisode ici et noter ses moments d’un clic, ajoute le fichier audio plus bas. Sinon : écoute-le {where}, puis « ＋ Moment » avec son minutage.', {where: urlAt(d.audio_url, null) ? `<a href="${esc(urlAt(d.audio_url, null))}" target="_blank" rel="noopener">${i18n('en ligne ↗')}</a>` : i18n('où tu veux')})}</p>`
             : `<p class="muted h-pr-hint">${i18n('🎞️ Pour regarder le film ici et capturer ses images d’un clic, ajoute le fichier vidéo plus bas. Sinon : regarde-le {where}, fais une capture d’écran ({keys}), puis « ＋ Moment » et colle-la (⌘V).', {where: urlAt(d.video_url, null) ? `<a href="${esc(urlAt(d.video_url, null))}" target="_blank" rel="noopener">${i18n('en ligne ↗')}</a>` : i18n('où tu veux'), keys: /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '') ? '⌘⇧4' : (window.LCNDA_I18N && window.LCNDA_I18N.lang !== 'fr' ? 'Win+Shift+S' : 'Win+Maj+S')})}</p>`;
+        const artsHead = () => `${isT ? (bf === 'podcast' ? '🎙️' : '🎬') : '📄'} ${esc(w.parts)}${arts.length ? ` (${arts.length})` : ''}`, artsList = () => arts.length ? `<ol class="${isT ? 'is-moments' : ''}">${arts.map(partLine).join('')}</ol>` : `<p class="muted">${esc(w.none)}</p>`;
         const newTitle = {revue: 'Nouveau numéro', livre: 'Nouveau livre', doc: 'Nouveau documentaire', podcast: 'Nouvel épisode'}[fam] || `Nouveau : ${w.item}`;
         ext.openDialog({eyebrow: w.item.toUpperCase(), title: i ? issueName(i) : newTitle, wide: true, labels: ['periodical_issue', i?.labels || []],
             body: `<div class="form-grid">${fields}${field('notes', 'Notes', d.notes, {type: 'textarea', span: true})}</div>
                 <p class="muted h-pr-setnote">Les champs montrés et leur ordre se règlent dans « ⚙️ Réglages » (en haut de la liste).</p>
                 ${linksField(i?.links || [])}
                 ${ext.mediaEditorHtml ? ext.mediaEditorHtml('periodical_issue', i?.id || 0, i?.media || [], roles) : ''}
-                <section class="h-pr-arts"><h3>${isT ? (bf === 'podcast' ? '🎙️' : '🎬') : '📄'} ${esc(w.parts)}${arts.length ? ` (${arts.length})` : ''}</h3>${player}
-                    ${i ? `${arts.length ? `<ol class="${isT ? 'is-moments' : ''}">${arts.map(partLine).join('')}</ol>` : `<p class="muted">${esc(w.none)}</p>`}<div class="page-actions compact"><button type="button" class="button small" data-art-add>＋ ${esc(w.part)}</button><button type="button" class="button small secondary" data-to-atelier>📚 Vers l’Atelier</button></div>` : `<p class="muted">${isT ? i18n('Enregistre d’abord, puis ajoute ses moments.') : bf === 'livre' ? i18n('Enregistre d’abord, puis ajoute ses chapitres et passages.') : i18n('Enregistre d’abord, puis ajoute ses articles.')}</p>`}</section>`,
+                <section class="h-pr-arts"><h3 data-pr-arth>${artsHead()}</h3>${player}
+                    ${i ? `<div data-pr-artl>${artsList()}</div><div class="page-actions compact"><button type="button" class="button small" data-art-add>＋ ${esc(w.part)}</button><button type="button" class="button small secondary" data-to-atelier>📚 Vers l’Atelier</button></div>` : `<p class="muted">${isT ? i18n('Enregistre d’abord, puis ajoute ses moments.') : bf === 'livre' ? i18n('Enregistre d’abord, puis ajoute ses chapitres et passages.') : i18n('Enregistre d’abord, puis ajoute ses articles.')}</p>`}</section>`,
             onOpen: dl => {
                 bindLinks(dl);
                 const video = dl.querySelector('[data-pr-video]');
@@ -425,12 +427,17 @@
                     });
                     dl.querySelector('[data-pr-mark]').addEventListener('click', () => { video.pause(); articleDialog(null, i, {pages: fmtTc(video.currentTime)}); });
                 }
+                const bindArts = () => {
                 dl.querySelectorAll('[data-seek]').forEach(b => b.addEventListener('click', () => { const s = Number(b.dataset.seek); if (b.dataset.seek === '') return;
                     if (video) { video.currentTime = s; video.play().catch(() => {}); video.scrollIntoView({block: 'nearest', behavior: 'smooth'}); } else if (urlAt(onlineUrl, s)) window.open(urlAt(onlineUrl, s), '_blank', 'noopener'); }));
+                dl.querySelectorAll('[data-art-edit]').forEach(b => b.addEventListener('click', () => articleDialog(D.articles.find(a => a.id === Number(b.closest('[data-art]').dataset.art)), i)));
+                dl.querySelectorAll('[data-art-move]').forEach(b => b.addEventListener('click', async () => { const ids = arts.map(a => a.id), k = ids.indexOf(Number(b.closest('[data-art]').dataset.art)), j = k + Number(b.dataset.artMove); [ids[k], ids[j]] = [ids[j], ids[k]]; await post('reorder_periodical_articles', {issue_id: i.id, ids}); await reload(); dl._refreshArts(); dl.querySelector(`[data-art="${ids[j]}"] [data-art-move="${b.dataset.artMove}"]`)?.focus(); }));
+                };
+                // un article ajouté, changé, déplacé ou supprimé : seule la liste est refaite (rouvrir la fenêtre perdait ce qui y était tapé)
+                dl._refreshArts = () => { i = D.issues.find(x => x.id === i.id) || i; arts = partsOf(i); dl.querySelector('[data-pr-arth]').innerHTML = artsHead(); dl.querySelector('[data-pr-artl]').innerHTML = artsList(); bindArts(); };
+                bindArts();
                 dl.querySelector('[data-art-add]')?.addEventListener('click', () => articleDialog(null, i, video ? {pages: video.currentTime ? fmtTc(video.currentTime) : ''} : {}));
                 dl.querySelector('[data-to-atelier]')?.addEventListener('click', () => atelierDialog([{type: 'issue', id: i.id}], true));
-                dl.querySelectorAll('[data-art-edit]').forEach(b => b.addEventListener('click', () => articleDialog(D.articles.find(a => a.id === Number(b.closest('[data-art]').dataset.art)), i)));
-                dl.querySelectorAll('[data-art-move]').forEach(b => b.addEventListener('click', async () => { const ids = arts.map(a => a.id), k = ids.indexOf(Number(b.closest('[data-art]').dataset.art)), j = k + Number(b.dataset.artMove); [ids[k], ids[j]] = [ids[j], ids[k]]; await post('reorder_periodical_articles', {issue_id: i.id, ids}); await reload(); dl.close(); issueDialog(D.issues.find(x => x.id === i.id)); }));
             },
             onSubmit: async form => {
                 const v = A().formObject(form);
@@ -461,7 +468,7 @@
                 <div class="h-pr-tyedit">
                 ${mine ? `<div class="form-grid"><label>Nom (au pluriel)<input data-ty="name" value="${esc(t.name)}" placeholder="Cartes postales, Thèses, Expositions…" maxlength="60"></label><label>Un élément s’appelle<input data-ty="item" value="${esc(t.item)}" placeholder="Carte, Thèse, Exposition…" maxlength="40"></label>
                     <label>Icône<input data-ty="icon" value="${esc(t.icon)}" placeholder="📮" maxlength="8"></label><label>Il fonctionne comme<select data-ty="base">${BASES.map(b => `<option value="${b}" ${b === bf ? 'selected' : ''}>${esc(BASE_NAMES[b])}</option>`).join('')}</select></label></div>` : `<p class="muted">${esc(BASE_NAMES[t.key])}</p>`}
-                <div class="form-grid"><label>Affichage par défaut<select data-ty="view"><option value="list" ${t.view === 'list' ? 'selected' : ''}>📋 Liste</option><option value="cards" ${t.view === 'cards' ? 'selected' : ''}>🗂️ Fiches</option></select></label><label class="checkbox-line"><input type="checkbox" data-ty="group" ${t.group === 'category' ? 'checked' : ''}> Grouper par catégorie par défaut</label></div>
+                <div class="form-grid"><label>Affichage par défaut<select data-ty="view"><option value="list" ${t.view === 'list' ? 'selected' : ''}>📋 ${i18n('Liste')}</option><option value="cards" ${t.view === 'cards' ? 'selected' : ''}>🗂️ ${i18n('Fiches')}</option></select></label><label class="checkbox-line"><input type="checkbox" data-ty="group" ${t.group === 'category' ? 'checked' : ''}> Grouper par catégorie par défaut</label></div>
                 <h4>Champs de la fiche (montrés, dans cet ordre)</h4><p class="muted">Coche ce qui s’affiche (dans la fiche de l’élément et sur ses cartes) ; ↑ ↓ pour l’ordre. Un champ caché garde ce qu’on y avait écrit.</p>
                 <ol class="h-pet-layout h-pr-tyfields">${t.fields.map((f, n) => { const req = requiredField(f.k, bf), own = f.k.startsWith('cf_');
                     return `<li class="h-pet-lrow" data-n="${n}"><input type="checkbox" data-ty-show ${f.show || req ? 'checked' : ''} ${req ? 'disabled title="Obligatoire"' : ''}>${own ? `<input class="h-pr-tyown" data-ty-flabel value="${esc(f.label || '')}" placeholder="Nom du champ" maxlength="60"><select data-ty-ftype>${[['text', 'texte'], ['textarea', 'long texte'], ['number', 'nombre'], ['date', 'date'], ['url', 'lien'], ['check', 'case à cocher']].map(([v, l]) => `<option value="${v}" ${(f.type || 'text') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>` : `<span>${esc(fieldLabel(f, bf))}</span>`}
@@ -547,6 +554,7 @@
     }
 
     /* ─── Un article, un chapitre, un moment ─── */
+    const refreshOpenIssue = () => [...document.querySelectorAll('dialog[open] .h-pr-arts')].pop()?.closest('dialog')._refreshArts?.();
     function articleDialog(a, issue, preset = {}) {
         if (!issue) return toast('Introuvable.', 'error');
         const d = a?.data || {}, fam0 = famOf(issue), w = Wf(fam0), bf = baseOf(fam0), isT = timed(fam0), fam = isT ? 'doc' : bf, pod = bf === 'podcast';
@@ -589,9 +597,9 @@
                 if (ext.uploadMediaEditor) await ext.uploadMediaEditor(form, 'periodical_article', id);
                 if (cap && ext.uploadFiles) await ext.uploadFiles('periodical_article', id, [cap], '');
                 toast('Enregistré.'); await reload();
-                const open = [...document.querySelectorAll('dialog[open] .h-pr-arts')].pop(); if (open) { open.closest('dialog').close(); setTimeout(() => issueDialog(D.issues.find(x => x.id === issue.id)), 50); }
+                refreshOpenIssue();
             },
-            onDelete: a ? async () => { if (!await A().deleteWithUndo({action: 'delete_periodical_item', body: {what: 'article', id: a.id}, type: 'periodical_article', id: a.id, message: i18n('Article « {name} » supprimé', {name: a.title}), after: () => reload()})) return false; } : null}); // H7 : ↶ Annuler au lieu de demander
+            onDelete: a ? async () => { if (!await A().deleteWithUndo({action: 'delete_periodical_item', body: {what: 'article', id: a.id}, type: 'periodical_article', id: a.id, message: i18n('Article « {name} » supprimé', {name: a.title}), after: async () => { await reload(); refreshOpenIssue(); }})) return false; } : null}); // H7 : ↶ Annuler au lieu de demander
     }
 
     /* ─── 📚 Vers un projet de l'Atelier ─── */

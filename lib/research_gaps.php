@@ -164,23 +164,15 @@ const GAPS_MAX_ITEMS = 600;    // lignes envoyées à l'écran d'abord (le total
  */
 function gaps_positions(PDO $pdo, int $root, int $maxGen, int $maxPeople = GAPS_MAX_PEOPLE): array
 {
+    require_once __DIR__ . '/filiation.php';
     $positions = [1 => $root]; $seen = [$root => true]; $level = [1 => $root]; $truncated = false;
     for ($g = 2; $g <= $maxGen && $level; $g++) {
         $parents = [];
-        foreach (array_chunk(array_values(array_unique($level)), 900) as $chunk) {
-            $marks = implode(',', array_fill(0, count($chunk), '?'));
-            $s = $pdo->prepare("SELECT fc.child_id, p.id, p.gender FROM family_children fc JOIN families f ON f.id=fc.family_id JOIN persons p ON p.id=f.partner1_id OR p.id=f.partner2_id WHERE fc.child_id IN ($marks)");
-            $s->execute($chunk);
-            foreach ($s->fetchAll() as $r) { $parents[(int) $r['child_id']][] = $r; }
-        }
+        foreach (array_chunk(array_values(array_unique($level)), 900) as $chunk) { $parents += filiation_parents($pdo, $chunk); }
         $next = [];
         ksort($level);
         foreach ($level as $sosa => $pid) {
-            // même choix du père et de la mère que sosa_parent_ids() (api.php)
-            $father = null; $mother = null; $others = [];
-            foreach ($parents[$pid] ?? [] as $r) { $id = (int) $r['id'];
-                if ($r['gender'] === 'male' && $father === null) { $father = $id; } elseif ($r['gender'] === 'female' && $mother === null) { $mother = $id; } else { $others[] = $id; } }
-            foreach ($others as $o) { if ($father === null) { $father = $o; } elseif ($mother === null) { $mother = $o; } }
+            [$father, $mother] = $parents[$pid] ?? [0, 0]; // le même choix que la liste des Sosa
             foreach ([[$father, $sosa * 2], [$mother, $sosa * 2 + 1]] as [$id, $ns]) {
                 if (!$id) { continue; }
                 if (count($positions) >= $maxPeople && !isset($seen[$id])) { $truncated = true; continue; }

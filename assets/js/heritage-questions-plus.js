@@ -43,7 +43,81 @@
             if (EVENT.has(w) && AFTER_EVENT.test(next.replace(/^(a|l)'.*$/, '$1'))) return true;
         }
         if (/(^|\s)(le|la|les) plus(\s|$)/.test(t.replace(/'/g, ' ')) || /(^|\s)en moyenne(\s|$)/.test(t)) return true;
-        return false;
+        return isForeignQuestion(words) || isMoreQuestion(words);
+    }
+    /* 🌐 la même question dans les autres langues (le serveur la lit : lib/question_i18n.php) — de petits lexiques :
+     *  un mot de question en tête, ou un mot de parenté suivi de « of / de / von / di / van / do / da / z », ou « born in 1850 » */
+    const Q_FIRST = new Set(['who', 'which', 'what', 'when', 'where', 'how', 'whose', 'list', 'show', // en
+        'quien', 'quienes', 'cual', 'cuales', 'cuando', 'donde', 'cuantos', 'cuantas', 'que', // es
+        'wer', 'welche', 'welcher', 'welches', 'wann', 'wo', 'wie', 'wieviele', 'zeige', // de
+        'chi', 'quale', 'quali', 'quando', 'dove', 'quanti', 'quante', 'mostra', // it
+        'quem', 'qual', 'quais', 'onde', 'quantos', 'quantas', // pt
+        'kto', 'ktory', 'ktora', 'ktore', 'ktorzy', 'kiedy', 'gdzie', 'ile', 'jak', 'pokaz', // pl
+        'wie', 'welke', 'wanneer', 'waar', 'hoeveel', 'toon']); // nl
+    const Q_KIN = new Set(['children', 'child', 'sons', 'daughters', 'parents', 'father', 'mother', 'brothers', 'sisters', 'siblings', 'cousins', 'uncles', 'aunts', 'nephews', 'nieces', 'ancestors', 'descendants', 'grandchildren', 'grandparents', 'wife', 'husband', 'spouse', 'godchildren',
+        'hijos', 'hijas', 'padres', 'padre', 'madre', 'hermanos', 'hermanas', 'primos', 'tios', 'sobrinos', 'antepasados', 'descendientes', 'nietos', 'abuelos', 'esposa', 'marido',
+        'kinder', 'sohne', 'tochter', 'eltern', 'vater', 'mutter', 'bruder', 'schwestern', 'geschwister', 'vettern', 'onkel', 'tanten', 'vorfahren', 'nachkommen', 'enkel', 'enkelkinder', 'grosseltern', 'ehefrau', 'ehemann',
+        'figli', 'figlie', 'genitori', 'fratelli', 'sorelle', 'cugini', 'zii', 'nipoti', 'antenati', 'discendenti', 'nonni', 'moglie', 'marito',
+        'filhos', 'filhas', 'pais', 'pai', 'mae', 'irmaos', 'irmas', 'primos', 'tios', 'sobrinhos', 'antepassados', 'descendentes', 'netos', 'avos', 'esposa',
+        'dzieci', 'synowie', 'corki', 'rodzice', 'ojciec', 'matka', 'bracia', 'siostry', 'rodzenstwo', 'kuzyni', 'przodkowie', 'potomkowie', 'wnuki', 'dziadkowie', 'zona', 'maz',
+        'kinderen', 'zonen', 'dochters', 'ouders', 'moeder', 'broers', 'zussen', 'neven', 'nichten', 'ooms', 'tantes', 'voorouders', 'nakomelingen', 'kleinkinderen', 'grootouders', 'vrouw', 'man']);
+    const Q_OF = new Set(['of', 'de', 'del', 'von', 'vom', 'des', 'der', 'di', 'della', 'dello', 'van', 'do', 'da', 'dos', 'das']);
+    const Q_EVENT = /^(born|died|married|baptized|buried|nacidos?|nacidas?|muertos?|casados?|geboren|gestorben|verheiratet|getauft|nati|nate|morti|sposati|nascidos?|nascidas?|mortos?|casados?|urodzeni|urodzone|urodzony|zmarli|zmarly|polubieni|geboren|overleden|getrouwd|gedoopt)$/;
+    const Q_AFTER = /^(in|on|at|before|after|between|during|en|antes|despues|entre|im|in|vor|nach|zwischen|a|nel|nei|prima|dopo|tra|fra|em|no|na|depois|w|we|przed|po|miedzy|op|voor|na|tussen|\d{3,4})$/;
+    function isForeignQuestion(words) {
+        const w = words.map(x => x.replace(/^(.*?)'s$/, '$1').replace(/ł/g, 'l'));
+        if (Q_FIRST.has(w[0]) && w.length >= 3) return true;
+        for (let i = 0; i < w.length - 1; i++) {
+            if (Q_KIN.has(w[i]) && Q_OF.has(w[i + 1])) return true;
+            if (Q_EVENT.test(w[i]) && Q_AFTER.test(w[i + 1])) return true;
+        }
+        return /^(the|los|las|die|gli|le|os|as|de) (most|mas|meisten|piu|mais|meeste)\b/.test(w.join(' ')) || /\b(on average|en promedio|im durchschnitt|in media|em media|srednio|gemiddeld)\b/.test(w.join(' '));
+    }
+
+    /* 🌐 et dans dix langues de plus (lib/question_langues/) : f = mots de question en tête, k = parenté, o = le « de » qui suit (vide : la langue
+     * n'en a pas, la parenté compte dès trois mots, ou deux si l'app est dans cette langue), e = né, mort, marié…, a = ce qui suit */
+    const Q_MORE = Object.entries({
+        ro: {f: 'cine cand unde cati cate cum arata arata-mi spune spune-mi', // roumain
+            k: 'copiii copii copilul fiii fiul fiicele fiica fetele fata parintii tatal tata mama fratii frati fratele surorile sora verii varul verisorii verisoarele verisoara unchii unchiul matusile matusa nepotii nepotul nepoatele nepoata stranepotii stramosii stramosul ascendentii descendentii urmasii bunicii bunicul bunica bunicile strabunicii strabunicul strabunica sotia sotul nevasta sotii socrii socrul soacra cumnatii cumnatul cumnata ginerele nasul nasa nasii finii finul fina mostenitorii',
+            o: 'lui mei mele meu mea din mamei tatalui bunicii bunicului', e: 'nascut nascuta nascuti nascute decedat decedata decedati decedate casatorit casatorita casatoriti casatorite botezat botezata botezati botezate inmormantat inmormantata inmormantati inmormantate ingropat ingropata ingropati ingropate morti', a: 'in la inainte dupa intre din prin pe spre'},
+        cs: {f: 'kdo kdy kde kolik komu kteri ktere ktera ktery kolika jaky jaka jake jak', // tchèque
+            k: 'deti syn syna synove dcera dcery rodice otec matka bratr bratri sestra sestry sourozenci manzel manzelka manzele zena muz prarodice dedecek babicka praprarodice pradedecek prababicka vnuk vnuci vnucka vnucky vnoucata pravnoucata stryc strycove teta tety synovec synovci neter netere bratranec bratranci sestrenice tchan tchyne svagr svagrova zet snacha kmotr kmotra kmotri kmotrenci predkove predci potomci',
+            o: '', e: 'narozen narozena narozeni narozene narozeny narodil narodila narodili narodily zemrel zemrela zemreli zemrely zemrele ozenil ozenili vdala vdaly sezdani oddani pokrteni pohrbeni', a: 'v ve na pred po od do mezi kolem okolo behem za roku dne'},
+        sl: {f: 'kdo kdaj kje koliko komu koga kateri katera katere katero kaksen kaksna kako ali', // slovène
+            k: 'otroci otrok otroka sin sinovi hci hcere starsi starsa oce mati mama brat bratje sestra sestre moz zena soproga zakonci dedek babica pradedek prababica vnuk vnuki vnukinja vnukinje pravnuki stric strici teta tete necak necaki necakinja necakinje bratranec bratranci sestricna sestricne tast tasca svak svakinja zet snaha boter botra botri krscenci predniki potomci',
+            o: '', e: 'rojen rojena rojeni rojene rodil rodila rodili rodile umrl umrla umrli umrle porocen porocena poroceni porocene porocil porocila porocili porocile pokopani krsceni', a: 'v na iz pred po od do med okoli okrog leta letu dne'},
+        hu: {f: 'ki kik kiket kinek kiknek kivel mikor hol hany hanyan mennyi melyik melyek mely milyen miert hogyan meddig honnan kihez mutasd sorold meselj', // hongrois
+            k: 'gyermekei gyermeke gyerekei gyereke fiai lanyai szulei apja anyja testverei testvere feltestverei nagyszulei nagyapja nagyanyja dedszulei unokai unokaja dedunokai unokatestverei nagybatyja nagybatyjai nagynenje nagynenjei unokaoccsei unokahugai felesege ferje hazastarsa keresztapja keresztanyja keresztszulei keresztgyermekei aposa anyosa sogora sogornoje felmenoi leszarmazottai gyermekeim unokaim szuleim nagyszuleim dedszuleim testvereim unokatestvereim oseim felmenoim szuletettek elhunytak szuletesenek halalanak foglalkozasa hazassagkotesenek hazassaganak',
+            o: '', e: 'szuletett szulettek szuletettek meghalt meghaltak elhunyt elhunytak hazasodott hazasodtak megkereszteltek eltemettek', a: 'a az mint nok ferfiak szemelyek'},
+        uk: {f: 'хто кого кому ким коли де скільки якии яка яке які яких якому якіи чи чиі звідки покажи знаиди розкажи', // ukrainien
+            k: 'діти дітеи дитина син сини синів дочка дочки донька доньки онук онуки онуків онука онучка онучки внуки правнуки правнук правнучка батьки батько мати мама дідусь дідусі бабуся бабусі дід баба прадід прадідусь прабабуся брат брати сестра сестри чоловік дружина дядько дядьки тітка тітки племінник племінники племінниця племінниці кузен кузени кузина предки предків нащадки нащадків свекор свекруха тесть теща зять невістка хрещении хрещена хрещеник хрещеники',
+            o: '', e: 'народився народилася народилась народилися народились народжении народжена народжені помер померла померли померлі одружився одружилася одружилися одружені поховании похована поховані загинув загинули жив жила жили', a: 'у в до після між близько з від на під'},
+        sr: {f: 'ko tko koji koja koje kojeg kojem kojoj kog koliko kolika kada kad gde gdje sta sto ciji cija cije kome koga ima imam pokazi nađi nadji nadi ispricaj pricaj reci ко тко који која које којег којем којој ког колико колика када кад где гдје шта што чији чија чије коме кога има имам покажи нађи испричај причај реци', // serbe
+            k: 'deca djeca dete dijete sin sinovi cerka cerke kcerka kcerke kci kceri roditelji otac majka mama tata brat braca sestra sestre polubraca polusestre suprug supruga supruznik supruznici muz zena zene deda dede djed djedovi dedovi baba babe baka bake pradeda pradedovi pradjed prabaka prabake prababa prababe unuk unuci unuka unuke unucad praunuci praunuke praunucad stric stricevi ujak ujaci tetka tetke bratanac bratanci bratanica bratanice sestric sestrici sestricina sestricine necak necaci necakinja necakinje rođak rodjak rodak rođaci rodjaci rodaci rođake rodjake rodake svekar svekrva tast tasta zet zetovi snaja snaje snaha dever surak zaova svastika kum kuma kumovi kumce kumcad predak preci predaka potomak potomci naslednici деца дјеца дете дијете син синови ћерка ћерке кћерка кћерке кћи кћери родитељи отац мајка мама тата брат браћа сестра сестре полубраћа полусестре супруг супруга супружник супружници муж жена жене деда деде дјед дједови дедови баба бабе бака баке прадеда прадедови прадјед прабака прабаке прабаба прабабе унук унуци унука унуке унучад праунуци праунуке праунучад стриц стричеви ујак ујаци тетка тетке братанац братанци братаница братанице сестрић сестрићи сестричина сестричине нећак нећаци нећакиња нећакиње рођак рођаци рођаке свекар свекрва таст ташта зет зетови снаја снаје снаха девер шурак заова свастика кум кума кумови кумче кумчад предак преци предака потомак потомци наследници',
+            o: '', e: 'rođen rodjen roden rođena rodjena rodena rođeni rodjeni rodeni rođene rodjene rodene rodio rodila rodili umro umrla umrli umrle preminuo preminula preminuli vencan vencana vencani vencane vjencani vencali ozenjen ozenjeni udata udate krsten krstena krsteni krstene sahranjen sahranjena sahranjeni sahranjene poginuo poginula poginuli рођен рођена рођени рођене родио родила родили умро умрла умрли умрле преминуо преминула преминули венчан венчана венчани венчане вјенчани венчали ожењен ожењени удата удате крштен крштена крштени крштене сахрањен сахрањена сахрањени сахрањене погинуо погинула погинули', a: 'u na pre prije posle poslije nakon između izmedju izmedu od do oko tokom kod у на пре прије после послије након између од до око током код'},
+        sv: {f: 'vem vilka vilken vilket vad hur nar varfor beratta', // suédois
+            k: 'barn soner dotter dottrar foraldrar far mor bror broder syster systrar syskon halvsyskon kusin kusiner farbror morbror faster moster mostrar fastrar syskonbarn anfader forfader anor attlingar efterkommande barnbarn barnbarnsbarn farfar morfar farmor mormor farforaldrar morforaldrar make maka hustru fru gudfar gudmor gudbarn',
+            o: 'till av', e: 'fodd fodda foddes dod doda gift gifta gifte dopt dopta doptes begravd begravda begravdes', a: 'i pa fore efter mellan omkring runt under den'},
+        nb: {f: 'hvem hva hvilke hvilken hvilket hvor nar hvordan hvorfor fortell', // norvégien
+            k: 'barn barna sonner sonnene datter dotre dotrene foreldre foreldrene far faren mor moren mora bror brodre brodrene soster sostre sostrene sosken sosknene halvsosken fetter fettere kusine kusiner soskenbarn soskenbarna onkel onkler onklene tante tanter tantene nevoer nieser aner anene forfedre forfedrene etterkommere etterkommerne barnebarn barnebarna oldebarn besteforeldre besteforeldrene farfar morfar farmor mormor bestefar bestemor oldeforeldre ektefelle ektefellen kone kona mann mannen svigerforeldre gudfar gudfaren gudmor gudbarn arvinger arvingene',
+            o: 'til av mine min mi', e: 'fodt dod dode dopt begravd gravlagt', a: 'i pa for etter mellom rundt omkring under den'},
+        da: {f: 'hvem hvad hvilke hvilken hvilket hvor hvornar hvordan hvorfor fortael', // danois
+            k: 'born sonner datter dotre foraeldre far mor bror brodre soster sostre soskende halvsoskende faetter faetre kusine kusiner soskendeborn onkel onkler tante tanter farbror morbror faster fastre moster mostre nevoer niecer aner forfaedre efterkommere borneborn oldeborn bedsteforaeldre farfar morfar farmor mormor oldeforaeldre aegtefaelle kone mand hustru svigerforaeldre gudfar gudmor gudborn arvinger',
+            o: 'af til', e: 'fodt fodte dod dode gifte dobt begravet', a: 'i pa for efter mellem omkring under den'},
+        fi: {f: 'kuka ketka kenen kenella kenelta kenelle keta mitka minka mita missa mista mihin milloin koska montako kuinka miksi miten nayta luettele kerro', // finnois
+            k: 'lapset lapsi pojat poika tyttaret vanhemmat aiti sisarukset veljet sisaret siskot puolisisarukset isovanhemmat isoisa isoaiti isoisovanhemmat lapsenlapset lapsenlapsi lapsenlapsenlapset serkut serkku pikkuserkut enot tadit puoliso puolisot aviomies vaimo appivanhemmat anoppi kummit kummiseta kummitati kummilapset perilliset esivanhemmat esi-isat jalkelaiset lapseni lapsenlapseni vanhempani isani aitini isovanhempani isoisani isoaitini isoisovanhempani sisarukseni serkkuni puolisoni esivanhempani esi-isani jalkelaiseni syntyneet kuolleet avioituneet syntymapaikka kuolinpaikka syntymaaika kuolinaika syntymapaiva kuolinpaiva ammatti',
+            o: '', e: 'syntynyt syntyneet syntyi syntyivat kuollut kuolleet kuoli kuolivat avioitunut avioituneet avioitui avioituivat vihitty vihityt kastettu kastetut haudattu haudatut', a: 'ennen vuonna vuoden vuosien vuosina vuodesta noin samana alle yli naiset miehet henkilot'}
+    }).map(([code, L]) => [code, Object.fromEntries(Object.entries(L).map(([k, s]) => [k, new Set(s.split(' ').filter(Boolean))]))]);
+    /** ces mots sont aussi des noms ou des prénoms : comptés seulement si l'app est dans la langue du mot (« Ali Ben Durand », « Mati Kone ») */
+    const Q_NAMES = new Set('ali baba brat bratri cand cine dede ima kada ki kone kuka kum kuma majka mann mannen mati mely minka mista mor mora sin sora sta tata teta tete zena zene'.split(' '));
+    function isMoreQuestion(words) {
+        const w = words.map(x => x.replace(/ł/g, 'l').replace(/ø/g, 'o').replace(/æ/g, 'ae')), ui = String(window.LCNDA_I18N?.lang || 'fr').slice(0, 2);
+        return Q_MORE.some(([code, L]) => {
+            const own = ui === code, sure = x => own || !Q_NAMES.has(x);
+            if (w.length >= 3 && L.f.has(w[0]) && (sure(w[0]) || /^(a|s-a|au|on|je|su|se|este|erau)$/.test(w[1]) || w.slice(1).some(x => L.e.has(x) || (L.k.has(x) && sure(x))))) return true;
+            return w.some((x, i) => (L.k.has(x) && sure(x) && (L.o.size ? L.o.has(w[i + 1]) : w.length >= (own ? 2 : 3)))
+                || (L.e.has(x) && i < w.length - 1 && (L.a.has(w[i + 1]) || /^\d{3,4}$/.test(w[i + 1]))));
+        });
     }
 
     /* ── la réponse courte d'une question (pour la ligne ⌘K) ; le texte est échappé par la liste de app.js ── */
@@ -140,5 +214,5 @@
         ext.maintenance.recherche_fr = wrapped;
     }
 
-    ext.questionsPlus = {isQuestion, shortAnswer, provider, answersOn, setAnswers, openQuestion, tooBig, BIG}; // pour les tests
+    ext.questionsPlus = {isQuestion, shortAnswer, provider, answersOn, setAnswers, openQuestion, tooBig, BIG, forgetSlow: () => { slowCount = 0; }}; // pour les tests
 })();

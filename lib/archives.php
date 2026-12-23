@@ -186,5 +186,14 @@ function arch_items(PDO $pdo, string $scope, int $id, string $idsCsv): array
         $mediaIds = array_slice(array_map('intval', explode(',', $idsCsv)), 0, ARCH_MAX_ITEMS);
         $title = 'Documents';
     }
-    return ['title' => mb_substr($title, 0, 120), 'scope' => $scope, 'id' => $id, 'person_id' => $personId, 'person_why' => $scope === 'person' ? $forced : '', 'items' => arch_media_items($pdo, $mediaIds, $forced), 'texts' => $texts];
+    $out = ['title' => mb_substr($title, 0, 120), 'scope' => $scope, 'id' => $id, 'person_id' => $personId, 'person_why' => $scope === 'person' ? $forced : '', 'items' => arch_media_items($pdo, $mediaIds, $forced), 'texts' => $texts];
+    // 🔒 « Partager » : le nom d'une personne (peut-être) vivante ou confidentielle écrit dans un titre ou un texte → « [nom retiré] » (share_title, share_text)
+    require_once __DIR__ . '/noms_caches.php';
+    $noms = noms_caches($pdo, vis_guest_hidden_ids($pdo));
+    $say = static function (array &$x, string $k) use ($noms): void { $t = noms_retirer((string) $x[$k], $noms, '[nom retiré]'); if ($t !== $x[$k]) { $x['share_' . $k] = $t; } };
+    if ($noms) {
+        $say($out, 'title');
+        foreach (['items', 'texts'] as $l) { foreach ($out[$l] as &$x) { if ($x['blocked']) { continue; } $say($x, 'title'); if (isset($x['text'])) { $say($x, 'text'); } } unset($x); }
+    }
+    return $out;
 }

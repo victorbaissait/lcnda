@@ -971,7 +971,7 @@
             if (t.matches('[data-cq3g-sep]') || t.matches('[data-cq3g-sepw]')) { snap(); cur.sep = {...(cur.sep || {}), mode: $('[data-cq3g-sep]').value, w: int($('[data-cq3g-sepw]').value || 3, 1, 12), color: hexColor($('[data-cq3g-sepc]').value) || '#1d1d1f'};
                 if (cur.sep.mode !== 'none' && !(cur.groups || []).length) msg(i18n('Fais d’abord des groupes : la séparation se voit entre eux.')); paintGroups(); }
             if (t.matches('[data-cq3g-file]')) { const f = t.files?.[0]; t.value = ''; if (!f) return;
-                try { if (f.size > 2e6) throw new Error(i18n('Fichier trop gros.')); const j = JSON.parse(await f.text()); const raw = Array.isArray(j?.grids) ? j.grids : [j?.grid || j];
+                try { if (f.size > 2e6) throw new Error(i18n('Fichier trop gros.')); const j = await f.text().then(JSON.parse).catch(() => null); const raw = Array.isArray(j?.grids) ? j.grids : [j?.grid || j];
                     const all = readGrids(), got = raw.map(cleanGrid).filter(g => g && g.cells.length); if (!got.length) throw new Error(i18n('Aucune grille dans ce fichier.'));
                     got.forEach(g => { if (all.some(x => x.id === g.id)) g.id = newId(); all.push(g); }); writeGrids(all); cur = JSON.parse(JSON.stringify(got[0])); saved = true; sel = -1; multi.clear(); undo = []; paintAll(); refresh(); toast(i18n('✓ Grilles importées : {n}.', {n: String(got.length)})); }
                 catch (err) { toast(i18n('Import impossible : {e}', {e: err.message || String(err)}), 'error'); } }

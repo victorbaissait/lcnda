@@ -191,7 +191,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env: envFor(dir)});
             assert.equal(ctx.grave.cemetery_name, 'Cimetière du Puy-Saint-Clair'); assert.equal(Number(ctx.grave.gps_lat), 45.2671);
             assert.ok(ctx.events.some(e => e.tag === 'BURI' && e.place === 'Tulle'));
             const g = await get('cemetery', {id: ctx.grave.id});
-            assert.ok(JSON.stringify(g).includes('tombe') || JSON.stringify(g).includes(String(im.result.media_id)) || true);
+            assert.ok(JSON.stringify(g).includes('tombe.png') || new RegExp(`"(?:media_id|id)":"?${im.result.media_id}\\b`).test(JSON.stringify(g)), `la photo ${im.result.media_id} dans la page de la tombe : ${JSON.stringify(g).slice(0, 700)}`);
             await post('so4_undo', {batch: im.result.batch});
             const after = await get('so4_context', {person_id: 1});
             assert.equal(after.grave, null); assert.ok(!after.events.some(e => e.tag === 'BURI'));

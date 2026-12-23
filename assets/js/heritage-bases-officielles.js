@@ -27,7 +27,7 @@
     const KINDS = ['mpf', 'leonore'];
     const NAMES = {mpf: ['🎖️', 'Morts pour la France 1914–1918', 'Peut-être dans Morts pour la France', 'la base Morts pour la France'],
         leonore: ['🏅', 'Légion d’honneur — base Léonore', 'Peut-être dans la Léonore', 'la base Léonore']};
-    const HOME = {mpf: 'https://www.memoiredeshommes.sga.defense.gouv.fr/', leonore: 'https://www.leonore.archives-nationales.culture.gouv.fr/'};
+    const HOME = {mpf: 'https://www.memoiredeshommes.defense.gouv.fr/', leonore: 'https://www.leonore.archives-nationales.culture.gouv.fr/'};
     const lsJson = k => { try { const v = JSON.parse(localStorage.getItem(k) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (_) { return {}; } };
     const lsSave = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
     const settings = () => { const s = lsJson(KEY); return {...s, dismiss: s.dismiss && typeof s.dismiss === 'object' ? s.dismiss : {}}; };
@@ -223,7 +223,7 @@
     function baseRowHtml(kind) {
         const b = PAGE.st?.bases?.[kind] || {installed: false}, o = DL.online?.[kind];
         const desc = b.installed ? [`${num(b.records)} ${i18n('fiches')}`, b.years?.a ? `${i18n('nés')} ${b.years.a} → ${b.years.b}` : '', fmtSize(b.size || 0), b.built ? i18n('fabriqué le {d}', {d: b.built}) : '', b.fixture ? i18n('données d’essai') : ''].filter(Boolean).join(' · ')
-            : (kind === 'mpf' ? i18n('Soldats morts pour la France en 1914–1918 : naissance, décès, unité, lien vers la fiche numérisée.') : i18n('Dossiers des personnes décorées de la Légion d’honneur (mortes avant 1977) : naissance, cote du dossier.'))
+            : (kind === 'mpf' ? i18n('Soldats morts pour la France en 1914–1918 : naissance, décès, unité, lien vers Mémoire des hommes.') : i18n('Dossiers des personnes décorées de la Légion d’honneur (mortes avant 1977) : naissance, cote du dossier.'))
               + (o ? ` ${i18n('Téléchargement : {s} (≈ {t} une fois installée).', {s: fmtSize(o.size), t: fmtSize(o.sqlite_size || o.size)})}` : '');
         const srcs = b.installed && b.sources?.length ? `<div class="bo-srcs">${b.sources.map(s => `<span>${esc(s.mention)} — <i>${esc(s.licence)}</i>${s.url ? ` · ${window.LCNDA_UI.extLink(s.url, i18n('la source'))}` : ''}</span>`).join('')}</div>` : '';
         return `<div class="bo-base" data-bo-row="${kind}"><span class="bo-base-ic">${NAMES[kind][0]}</span><span class="bo-base-txt"><b>${esc(i18n(NAMES[kind][1]))}</b><br><small>${esc(desc)}</small>${srcs}</span>

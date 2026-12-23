@@ -1,0 +1,158 @@
+fr ¦ vi ¦ id
+# Mots à deux sens : le même mot français, une autre traduction selon l’endroit (« contexte|Mot », ou le mot avec son pictogramme)
+# Jeux : une partie qu’on joue (pas la partie d’un morceau)
+↺ Nouvelle partie ¦ ↺ Ván mới ¦ ↺ Permainan baru
+🔄 Nouvelle partie ¦ 🔄 Ván mới ¦ 🔄 Permainan baru
+▶ Nouvelle partie ¦ ▶ Ván mới ¦ ▶ Permainan baru
+🔁 Nouvelle partie ¦ 🔁 Ván mới ¦ 🔁 Permainan baru
+# Réglages avancés (pas « avancé d’un cran »)
+✨ Avancé ¦ ✨ Nâng cao ¦ ✨ Lanjutan
+# Coupé = éteint, arrêté (pas « coupé » du blason)
+correcteur|Coupé ¦ Tắt ¦ Nonaktif
+eteint|Coupé ¦ Tắt ¦ Nonaktif
+# Rendu : un objet prêté est rendu ; un travail est à rendre (pas le rendu d’une image)
+pret|Rendu ¦ Đã trả ¦ Dikembalikan
+echeance|Rendu ¦ Ngày nộp ¦ Penyerahan
+# Vierge = vide, à remplir (pas la constellation)
+vide|Vierge ¦ Trống ¦ Kosong
+# Lire, lecture : un texte, un document (pas un son ni une vidéo)
+texte|Lire ¦ Đọc ¦ Baca
+👁 Lire ¦ 👁 Đọc ¦ 👁 Membaca
+📖 Lire ¦ 📖 Đọc ¦ 📖 Baca
+texte|Lecture ¦ Đọc ¦ Membaca
+theatre|Lecture ¦ Đọc kịch bản ¦ Pembacaan naskah
+# Diffusion : faire connaître un site ; passer à la télévision (pas la lumière diffuse)
+🚀 Diffusion ¦ 🚀 Phổ biến ¦ 🚀 Penyebaran
+tele|Diffusion ¦ Phát sóng ¦ Penayangan
+# Indice : ce qui met sur la voie (le mot seul) ; un coup de pouce dans un jeu ; le petit chiffre en bas (typographie)
+typo|Indice ¦ Chỉ số dưới ¦ Subskrip
+jeu|Indice ¦ Gợi ý ¦ Petunjuk
+💡 Un indice ¦ 💡 Một gợi ý ¦ 💡 Petunjuk
+# Planche à découper aux ciseaux (pas celle de la cuisine)
+papier|Planche à découper ¦ Tờ để cắt ¦ Lembar guntingan
+# Reçu : un envoi, un document est arrivé (le mot seul) ; un compagnon est reçu, admis
+compagnon|Reçu ¦ Được công nhận ¦ Diterima
+# Séjour : passer quelques jours quelque part (pas la pièce de la maison)
+visite|Séjour ¦ Lưu trú ¦ Menginap
+＋ Séjour ¦ ＋ Lưu trú ¦ ＋ Menginap
+# Personne = aucun (pas « une personne »)
+aucun|Personne ¦ Không ai ¦ Tidak ada
+# Genre : celui d’un film, d’un livre, d’une musique ; une sorte (le mot seul : homme ou femme)
+oeuvre|Genre ¦ Thể loại ¦ Kategori
+sorte|Genre ¦ Loại ¦ Jenis
+# Les rangs d’une espèce animale ou végétale : genre, classe, ordre, famille
+taxon|Genre ¦ Chi ¦ Genus
+taxon|Classe ¦ Lớp ¦ Kelas
+taxon|Ordre ¦ Bộ ¦ Ordo
+taxon|Famille ¦ Họ ¦ Famili
+# Ordre : appris à un chien ; ordre religieux (le mot seul : l’ordre dans lequel on range)
+＋ Ordre ¦ ＋ Lệnh ¦ ＋ Perintah
+🎓 Ordre ¦ 🎓 Lệnh ¦ 🎓 Perintah
+religion|Ordre ¦ Dòng tu ¦ Ordo
+# Chaleur : celle d’une chienne ; une carte de chaleur (le mot seul : la chaleur des couleurs)
+＋ Chaleur ¦ ＋ Động dục ¦ ＋ Birahi
+🌡 Chaleur ¦ 🌡 Động dục ¦ 🌡 Birahi
+carto|Chaleur ¦ Bản đồ nhiệt ¦ Peta panas
+# Scène : celle d’un film ou d’un récit (le mot seul : la scène du théâtre)
+film|Scène ¦ Cảnh ¦ Adegan
+# Saison : d’une série, d’un sport ou d’un théâtre, d’un nichoir (le mot seul : la saison de l’année)
+serie|Saison ¦ Phần ¦ Musim
+serie|Saisons ¦ Các phần ¦ Musim
+sport|Saison ¦ Mùa giải ¦ Musim
+nid|Saison ¦ Mùa sinh sản ¦ Musim
+# Tableau : celui où l’on épingle (enquête, annonces) ; une peinture (le mot seul : lignes et colonnes)
+enquete|Tableau ¦ Bảng ghim ¦ Papan
+📌 Tableau ¦ 📌 Bảng tin ¦ 📌 Papan pengumuman
+🖼 Tableau ¦ 🖼 Bức tranh ¦ 🖼 Lukisan
+peinture|Tableau ¦ Bức tranh ¦ Lukisan
+# Palmarès : les gagnants d’un concours ; les meilleurs scores (le mot seul : les prix reçus par une personne)
+gagnants|Palmarès ¦ Người thắng cuộc ¦ Pemenang
+scores|Palmarès ¦ Bảng xếp hạng ¦ Skor tertinggi
+# Rejouer : refaire un calcul (le mot seul : rejouer une partie ; « forme|Rejouer » : revoir une animation)
+calcul|Rejouer ¦ Chạy lại ¦ Jalankan lagi
+# Instantané : une copie à un moment donné (le mot seul : tout de suite)
+copie|Instantané ¦ Bản chụp nhanh ¦ Cuplikan
+📸 Instantané ¦ 📸 Bản chụp nhanh ¦ 📸 Cuplikan
+# La feuille : la feuille de marque du Yams (le mot seul : la feuille de papier)
+yams|La feuille ¦ Bảng điểm ¦ Lembar skor
+# Diapositive : la photo sur film (le mot seul : la page d’une présentation)
+photo|Diapositive ¦ Phim dương bản ¦ Film slide
+# Présentation : un diaporama ; qui présente une émission ; quelques mots pour présenter (le mot seul : la disposition à l’écran)
+🖥️ Présentation ¦ 🖥️ Bài thuyết trình ¦ 🖥️ Presentasi
+emission|Présentation ¦ Người dẫn chương trình ¦ Pembawa acara
+texte|Présentation ¦ Giới thiệu ¦ Perkenalan
+# Dossier : une affaire (succession, preuve) ; les papiers d’un animal (le mot seul : le dossier où l’on range des fichiers)
+affaire|Dossier ¦ Hồ sơ ¦ Berkas
+animal|Dossier ¦ Giấy tờ ¦ Dokumen
+# Proposer : l’app ou un cousin fait une proposition (le mot seul : proposer une réponse dans un jeu)
+✎ Proposer ¦ ✎ Đề xuất ¦ ✎ Usulkan
+# Remplir : un formulaire, une salle (le mot seul : remplir de couleur)
+✎ Remplir ¦ ✎ Điền ¦ ✎ Isi
+＋ Remplir ¦ ＋ Điền ¦ ＋ Isi
+champ|Remplir ¦ Điền ¦ Isi
+salle|Remplir ¦ Điền ¦ Isi
+# Poser : poser des cartes sur la table (le mot seul : insérer)
+jeu|Poser ¦ Hạ bài ¦ Turunkan
+# Analyse : une prise de sang (le mot seul : l’analyse en mathématiques)
+＋ Analyse ¦ ＋ Xét nghiệm ¦ ＋ Tes laboratorium
+🧪 Analyse ¦ 🧪 Xét nghiệm ¦ 🧪 Tes laboratorium
+# Nouveau site : un site web (« ＋ Nouveau site » seul : un lieu où l’on suit des animaux)
+web|＋ Nouveau site ¦ ＋ Trang web mới ¦ ＋ Situs web baru
+# arrivé : à destination, en avion ou en train (le mot seul : a fini la course)
+voyage|arrivé ¦ đã đến ¦ sudah tiba
+# Classe : celle de l’école ; une catégorie (le mot seul : l’année de recrutement des soldats)
+ecole|Classe ¦ Lớp ¦ Kelas
+Classe : ¦ Lớp: ¦ Kelas:
+sorte|Classe ¦ Lớp ¦ Kelas
+# Capitale : la ville (le mot seul : la première lettre en majuscule)
+⭑ Capitale ¦ ⭑ Thủ đô ¦ ⭑ Ibu kota
+# Carnet : le carnet d’adresses des soignants (le mot seul : les nouvelles de la famille dans un journal)
+🧑‍⚕️ Carnet ¦ 🧑‍⚕️ Sổ địa chỉ ¦ 🧑‍⚕️ Buku alamat
+# Couverture : celle d’un livre (le mot seul : celle d’un toit)
+Couverture… ¦ Ảnh bìa… ¦ Sampul…
+# Entrée, Sortie : les deux dates du ticket de caisse d’une vie (le mot seul « Entrée » : la touche du clavier)
+ticket|Entrée ¦ Vào ¦ Masuk
+ticket|Sortie ¦ Ra ¦ Keluar
+# Fin : un trait fin (le mot seul : la fin)
+trait|Fin ¦ Mảnh ¦ Tipis
+# Garde : qui garde l’animal (le mot seul : tiens, dans un exercice)
+🐕 Garde ¦ 🐕 Người trông ¦ 🐕 Pengasuh
+# Lancer : démarrer (le mot seul : lancer les dés)
+▶ Lancer ¦ ▶ Chạy ¦ ▶ Jalankan
+# mesure : prendre une mesure (le mot seul : la mesure en musique)
+projet|mesure ¦ đo đạc ¦ pengukuran
+# pièces : celles d’une maison (le mot seul : celles d’un puzzle)
+maison|pièce ¦ phòng ¦ ruangan
+maison|pièces ¦ phòng ¦ ruangan
+# Portée : les petits d’une chienne (le mot seul : jusqu’où ça va)
+＋ Portée ¦ ＋ Lứa con ¦ ＋ Anak sekelahiran
+# Signe : la personne signe (le mot seul : le signe)
+perfo|Signe ¦ Ký tên ¦ Menandatangani
+# deniers : la couleur des cartes (le mot seul : la monnaie)
+carte|deniers ¦ đồng tiền ¦ koin
+# Le lien : l’adresse à envoyer (le mot seul : le lien de parenté)
+🔗 Le lien ¦ 🔗 Liên kết ¦ 🔗 Tautan
+# Le plan de métro des familles : lignes, noms de lignes, correspondances (les mots seuls : lignes d’un tableau, nom de famille, ressemblances)
+metro|Ligne ¦ Tuyến ¦ Jalur
+metro|Lignes ¦ Các tuyến ¦ Jalur
+metro|Les lignes ¦ Các tuyến ¦ Jalur
+metro|Nom ¦ Tên ¦ Nama
+metro|Correspondances ¦ Điểm chuyển tuyến ¦ Transit
+# Mélanger : les cartes, les pièces (le mot seul : mélanger des couleurs)
+mahjong|Mélanger ¦ Xáo trộn ¦ Acak
+🔀 Mélanger ¦ 🔀 Xáo trộn ¦ 🔀 Acak
+🔄 Mélanger ¦ 🔄 Xáo trộn ¦ 🔄 Acak
+# Nouveau plan : le plan des lieux où vivent les animaux (le mot seul : le plan d’un texte)
+＋ Nouveau plan ¦ ＋ Sơ đồ mới ¦ ＋ Denah baru
+# Annuler : revenir en arrière (le mot seul : renoncer)
+cartons3|Annuler ¦ Hoàn tác ¦ Urungkan
+# Page de garde : la première page (les mots seuls : la feuille collée sous la couverture)
+📕 Page de garde ¦ 📕 Trang bìa ¦ 📕 Halaman sampul
+📕 Page de garde… ¦ 📕 Trang bìa… ¦ 📕 Halaman sampul…
+# Ranger : mettre dans l’ordre (le mot seul : mettre à sa place)
+↕ Ranger ¦ ↕ Sắp xếp ¦ ↕ Urutkan
+# Bataille : une vraie bataille (le mot seul : le jeu de cartes)
+histoire|Bataille ¦ Trận đánh ¦ Pertempuran
+roman|Acte {n} ¦ Hồi {n} ¦ Babak {n}
+depart|revenu ¦ trở về ¦ kembali
+depart|resté ¦ ở lại ¦ menetap

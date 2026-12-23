@@ -507,7 +507,7 @@
             if (!pw) { toast(i18n('La fenêtre du présentateur a été bloquée : autorise les fenêtres surgissantes pour cette page.'), 'error'); return; }
             const base = location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, '');
             const T = s => esc(i18n(s)); // 🌐 la fenêtre du présentateur est une page à part : ses textes sont traduits ici
-            pw.document.open(); pw.document.write(`<!doctype html><html lang="${esc(document.documentElement.lang || 'fr')}"><head><meta charset="utf-8"><title>🎤 ${T('Présentateur')} — ${esc(name || i18n('Présentation'))}</title><base href="${esc(base)}"><style>${PRESENTER_CSS}</style></head><body><div class="pp">
+            pw.document.open(); pw.document.write(`<!doctype html><html lang="${esc(document.documentElement.lang || 'fr')}"><head><meta charset="utf-8"><title>🎤 ${T('Présentateur')} — ${esc(name || i18n('Présentation', {ctx: 'forme'}))}</title><base href="${esc(base)}"><style>${PRESENTER_CSS}</style></head><body><div class="pp">
                 <header><b id="timer">00:00</b><button type="button" data-a="pause" title="${T('Arrêter / reprendre le chronomètre')}">⏸</button><button type="button" data-a="reset" title="${T('Remettre le chronomètre à zéro')}">↺</button><span class="sp"></span><span id="idx"></span><span class="sp"></span><span class="muted">${T('Heure :')}</span> <b id="clock" style="font-size:18px"></b></header>
                 <main><div class="col"><div class="lbl">${T('Maintenant')}</div><div class="box" id="cur"></div></div><div class="col2"><div class="lbl">${T('Ensuite')}</div><div class="box" id="next"></div><div class="lbl">${T('Notes')} <button type="button" data-a="smaller" title="${T('Plus petit')}">A−</button> <button type="button" data-a="bigger" title="${T('Plus grand')}">A+</button></div><div class="notes" id="notes"></div></div></main>
                 <footer><button type="button" data-a="prev">${T('‹ Précédente')}</button><button type="button" data-a="next">${T('Suivante ›')}</button><button type="button" data-a="black">${T('Écran noir')}</button><button type="button" data-a="white">${T('Écran blanc')}</button><span class="sp"></span><span class="muted">${T('Touches : → ← espace, B, W, Échap')}</span><button type="button" data-a="exit">${T('Terminer')}</button></footer></div></body></html>`);
@@ -1178,7 +1178,8 @@
         async function saveNow() {
             if (editing) stopEdit();
             name = $('[data-kn-name]').value.trim() || 'Ma présentation'; status('Enregistrement…');
-            try { const r = await post('save_slideshow', {id, name, show: forSave()}); id = r.result.id; dirty = false; status('✓ Enregistré'); ctx.onSaved?.(id); }
+            const mark = dirty = dirty && {}; // ce qui change pendant l'envoi remplace cette marque : il reste à enregistrer
+            try { const r = await post('save_slideshow', {id, name, show: forSave()}); id = r.result.id; if (dirty === mark) dirty = false; status(dirty ? 'modifié' : '✓ Enregistré'); ctx.onSaved?.(id); }
             catch (e) { if (UI().savedStatus) UI().savedStatus($('[data-kn-state]'), 'error'); else status(''); toast(e.message, 'error'); }
         }
         async function close() { if (editing) stopEdit(); if (dirty && !await A().confirmBox(i18n('Les dernières modifications de la présentation seront perdues.'), {title: i18n('Fermer sans enregistrer la présentation ?'), okLabel: i18n('Fermer sans enregistrer'), danger: true})) return; closed = true; ro.disconnect(); docAc.abort(); dlg.close(); dlg.remove(); ctx.onClose?.(); }
@@ -1244,7 +1245,7 @@
             sending = true;
             try {
                 const blob = await exportVideo(show, ctl.name, status, {direct: true, returnBlob: true, alive: () => dlg.isConnected}); if (!blob) return;
-                status(i18n('Rangement de la vidéo dans les médias…')); const title = ctl.name || i18n('Présentation'), u = await uploadBlob(blob, `${safeName(title)}.webm`, 'video', title); status('');
+                status(i18n('Rangement de la vidéo dans les médias…')); const title = ctl.name || i18n('Présentation', {ctx: 'forme'}), u = await uploadBlob(blob, `${safeName(title)}.webm`, 'video', title); status('');
                 return ext.sendTo('video', {media: {id: Number(u.media_id), filename: u.filename, title}}, {anchor: $('[data-kn-cmd="sendto"]'), title, exclude: ['keynote', 'slideshow']});
             } catch (e) { status(''); toast(e.message || String(e), 'error'); }
             finally { sending = false; }
@@ -1447,8 +1448,7 @@
             if (f.method === 0) return data;
             if (f.method !== 8) throw new Error(i18n('compression inconnue dans le fichier'));
             if (f.usize > 400e6) throw new Error(i18n('un élément du fichier est trop gros'));
-            if (typeof DecompressionStream !== 'function') throw new Error(i18n('ce navigateur ne sait pas ouvrir les fichiers zip (mets-le à jour)'));
-            return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+            return window.LCNDA_SHEET.inflate(data, f.usize + 1024); // jamais plus que la taille annoncée (app-tableur-engine.js)
         };
         return {names: [...files.keys()], has: n2 => files.has(n2), read, text: async n2 => { const b = await read(n2); return b ? new TextDecoder().decode(b) : null; }};
     }
@@ -1784,7 +1784,7 @@
                 if (['pptx', 'potx', 'ppsx', 'pptm'].includes(ex)) r = await importPptx(await f.arrayBuffer(), f.name, ctl.show);
                 else if (['odp', 'otp', 'fodp'].includes(ex)) r = await importOdp(await f.arrayBuffer(), f.name, ctl.show);
                 else if (ex === 'pdf') r = await importPdf(await f.arrayBuffer(), f.name, ctl.show);
-                else if (['md', 'markdown', 'txt', 'text'].includes(ex)) r = {slides: importText(await f.text(), ctl.show, ex !== 'txt')};
+                else if (['md', 'markdown', 'txt', 'text'].includes(ex)) r = {slides: importText((window.LCNDA_SHEET?.decodeBytes ? window.LCNDA_SHEET.decodeBytes(await f.arrayBuffer()).text : await f.text()), ctl.show, ex !== 'txt')};
                 else if (ex === 'json') r = importJson(await f.text(), ctl.show);
                 else if (/^image\//.test(f.type) || ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'tif', 'tiff'].includes(ex)) { const fn = await storeImage(new Uint8Array(await f.arrayBuffer()), f.name, f.name.replace(/\.[^.]+$/, '')); if (!fn) { notes.push(`${f.name} : image illisible.`); continue; } r = {slides: [photoSlide(ctl.show, fn)]}; }
                 else { notes.push(i18n('{name} : format non reconnu.', {name: f.name})); continue; }
@@ -1836,7 +1836,7 @@
             return UI2.printSheets({title: name || 'Présentation', choix: c, pages, css: `${PRINT_CSS}.kn-pg{display:grid;gap:6mm;align-content:start;justify-content:center;height:100%}.kn-pc{display:flex;flex-direction:column;gap:1mm;overflow:hidden}.kn-pnum{font:600 10px system-ui,sans-serif;color:#888}.kn-ps{overflow:hidden;border:1px solid #bbb;flex:none}.kn-prow{display:flex;gap:4mm;align-items:flex-start;min-height:0;flex:1}.kn-pnotes{flex:1;min-width:0;font:11px/1.45 Georgia,serif;color:#222;overflow:hidden;max-height:100%}`});
         };
         const land = W >= H;
-        UI2.openPrintDialog({title: i18n('{name} — présentation', {name: name || i18n('Présentation')}), key: 'presentation', zone: i18n('Présentation'), photos: false, margin: 0, orientation: land ? 'landscape' : 'portrait',
+        UI2.openPrintDialog({title: i18n('{name} — présentation', {name: name || i18n('Présentation', {ctx: 'forme'})}), key: 'presentation', zone: i18n('Présentation', {ctx: 'forme'}), photos: false, margin: 0, orientation: land ? 'landscape' : 'portrait',
             options: [{key: 'what', type: 'radio', value: withNotes ? 'notes-slides' : 'slides', choices: [['slides', i18n('Les diapositives')], ['notes-slides', i18n('Les diapositives avec les notes du présentateur')], ['notes', i18n('Les notes seules (texte)')]]},
                 {key: 'per', type: 'radio', label: i18n('Diapositives par page'), tiles: true, value: '1', show: c => c.what !== 'notes', choices: [{value: '1', label: '1', cells: 1}, {value: '2', label: '2', cells: 2}, {value: '4', label: '4', cells: 4}, {value: '6', label: '6', cells: 6}]},
                 {key: 'nums', label: i18n('Numéros des diapositives'), checked: true, show: c => c.what !== 'notes'},
@@ -1891,7 +1891,7 @@
             if (stopped) { toast(i18n('Vidéo arrêtée : la présentation a été fermée pendant l’enregistrement.')); return; }
             const blob = new Blob(chunks, {type: 'video/webm'}); if (!blob.size) { if (o.direct) throw new Error(i18n('la vidéo est vide : l’enregistrement n’a pas pu se faire dans ce navigateur')); return toast(i18n('La vidéo est vide : l’enregistrement n’a pas pu se faire dans ce navigateur.'), 'error'); }
             if (o.returnBlob) return blob; // 📤 Envoyer vers… : la vidéo va dans les médias puis dans un autre outil
-            const vt = name || i18n('Présentation');
+            const vt = name || i18n('Présentation', {ctx: 'forme'});
             if (o.direct) { download(blob, o.filename || `${safeName(name)}.webm`); const u = o.saveCopy ? await uploadBlob(blob, o.filename || 'presentation.webm', 'video', vt) : null; toast(i18n(o.saveCopy ? 'Vidéo téléchargée et rangée dans les Médias.' : 'Vidéo téléchargée.'), '', sendVideoOpts(u, vt)); return; }
             if (await A().confirmBox(i18n('Tu peux l’ajouter aux Médias de l’app, ou seulement la télécharger.'), {title: i18n('Vidéo prête'), okLabel: i18n('Ajouter aux Médias'), cancelLabel: i18n('Télécharger seulement'), danger: false})) { const u = await uploadBlob(blob, 'presentation.webm', 'video', vt); toast(i18n(u ? 'Vidéo ajoutée aux Médias.' : 'Envoi impossible.'), '', sendVideoOpts(u, vt)); }
             else download(blob, `${safeName(name)}.webm`);
@@ -2071,7 +2071,7 @@
             + `<Override PartName="/ppt/presProps.xml" ContentType="${CT}.presProps+xml"/><Override PartName="/ppt/viewProps.xml" ContentType="${CT}.viewProps+xml"/><Override PartName="/ppt/tableStyles.xml" ContentType="${CT}.tableStyles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>`
             + `${slideXml.map((x, i) => `<Override PartName="/ppt/slides/slide${i + 1}.xml" ContentType="${CT}.slide+xml"/>`).join('')}</Types>`;
         const now = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
-        const core = `${XML_HEAD}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xe(name || i18n('Présentation'))}</dc:title><dc:creator>LCNDA</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified></cp:coreProperties>`;
+        const core = `${XML_HEAD}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xe(name || i18n('Présentation', {ctx: 'forme'}))}</dc:title><dc:creator>LCNDA</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified></cp:coreProperties>`;
         const app = `${XML_HEAD}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes"><Application>LCNDA</Application><Slides>${slideXml.length}</Slides></Properties>`;
         const T2 = (n2, x) => files.push({name: n2, data: enc.encode(x)});
         T2('[Content_Types].xml', types);
@@ -2101,7 +2101,7 @@
         const p = prefs(), sample = t => { const sh = newShowFrom({...p, theme: t, aspect: '16:9'}), [W, H] = dims(sh), o = layoutObjs('title', W, H, themeOf(sh)); o[0].html = '<div>Titre</div>'; o[1].html = '<div>Sous-titre</div>'; return `<span class="kn-newprev"><span style="width:${W}px;height:${H}px;transform:scale(${150 / W})">${renderSlide(sh, {objs: o, bg: {type: 'theme'}}, 'thumb')}</span></span>`; };
         ext.openDialog({eyebrow: 'NOUVELLE PRÉSENTATION', title: '🎤 Choisis un thème', submitLabel: 'Créer la présentation', wide: true,
             body: `<div class="kn-newgrid">${Object.entries(THEMES).map(([k, t]) => `<label class="kn-newth"><input type="radio" name="kn_theme" value="${k}" ${p.theme === k ? 'checked' : ''}>${sample(k)}<small>${esc(t.label)}</small></label>`).join('')}</div>
-                <div class="form-grid"><label>${esc(i18n('Nom'))}<input name="kn_name" value="${esc(i18n('Ma présentation'))}" maxlength="200"></label><label>Format<select name="kn_aspect">${opt(Object.entries(ASPECTS).filter(([k]) => k !== 'custom' || p.aspect === 'custom').map(([k, v]) => [k, v[2]]), p.aspect)}</select></label></div>
+                <div class="form-grid"><label>${esc(i18n('Nom'))}<input name="kn_name" value="${esc(i18n('Ma présentation'))}" maxlength="200"></label><label>${i18n('Format')}<select name="kn_aspect">${opt(Object.entries(ASPECTS).filter(([k]) => k !== 'custom' || p.aspect === 'custom').map(([k, v]) => [k, v[2]]), p.aspect)}</select></label></div>
                 <p class="muted">Le thème, les couleurs, les polices et le format se changent ensuite (onglet ⚙️ Document). Pour partir d’un PowerPoint, d’un OpenDocument, d’un PDF ou de photos : « ⤒ Importer ».</p>`,
             onSubmit: f => { const theme = f.elements.kn_theme?.value || p.theme, aspect = f.elements.kn_aspect.value, show = newShowFrom({...p, theme, aspect}); show.slides = [newSlide(show, 'title')]; openEditor({...ctx, show, name: f.elements.kn_name.value.trim() || i18n('Ma présentation')}); }});
     }

@@ -122,9 +122,10 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
             await p.waitForFunction(() => window.LCNDA_APP?.state?.bootstrap && window.LCNDA_EXT?.diagramFleuves && window.LCNDA_EXT?.grandsPacks && window.LCNDA_EXT?.openDiagramEditor, null, {timeout: 30000});
             if (narrow) await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
             const noSide = async () => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'pas de défilement de côté');
+            // pays : remis à vide à chaque fois, car l’app garde les derniers choix (le pays de l’étape « Allemagne ») pour la carte suivante
             const openFleuves = async o => { await closeAll(p); await p.evaluate(x => { const K = window.LCNDA_EXT.diagramRender.KINDS.fleuves, s0 = {kind: 'fleuves', ...(K.sample ? K.sample() : {})};
                     s0.fam = [{name: 'Liège', lon: 5.5797, lat: 50.6326, b: 3, m: 0, d: 1}, {name: 'Namur', lon: 4.8718, lat: 50.4674, b: 0, m: 0, d: 1}, {name: 'Cologne', lon: 6.9603, lat: 50.9375, b: 1, m: 0, d: 1}]; s0.jobs = [];
-                    s0.o = {...(s0.o || {}), scale: 'region', adv: true, ...(x || {})}; window.LCNDA_EXT.openDiagramEditor(null, {spec: s0, name: 'Fleuves'}); }, o || null);
+                    s0.o = {...(s0.o || {}), scale: 'region', adv: true, pays: '', ...(x || {})}; window.LCNDA_EXT.openDiagramEditor(null, {spec: s0, name: 'Fleuves'}); }, o || null);
                 await p.waitForSelector('dialog.h-dg-dlg[open] [data-dg-preview] svg', {timeout: 20000});
                 await p.waitForFunction(() => !document.querySelector('[data-dg-preview] [data-fb-wait], [data-dg-preview] [data-geo-wait]') && document.querySelector('dialog[open] [data-fb-note]'), null, {timeout: 30000}); };
             await t(`👪 les pays de la famille (serveur, base locale) : Belgique, Allemagne, France ; jamais la vivante (Pays-Bas) ni la fiche confidentielle (Suisse) (${label})`, async () => {
@@ -158,7 +159,8 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
                     return {osm: g?.getAttribute('data-fb-osm'), src: svg.querySelector('[data-fb-src]')?.getAttribute('data-fb-src'), n: Number(svg.querySelector('[data-fb-rivers]')?.getAttribute('data-fb-rivers')),
                         dash: svg.querySelectorAll('.fb-rivers path[stroke-dasharray]').length, svgTxt: svg.textContent, html: pv.innerHTML, note: document.querySelector('dialog[open] [data-fb-note]').textContent,
                         installed: [...document.querySelectorAll('dialog[open] [data-fb-osm-offer] li')].filter(li => /✓ installé/.test(li.textContent)).map(li => li.dataset.fbOsmCc)}; });
-                assert.equal(r.osm, 'be,de'); assert.ok(['mix', 'osm'].includes(r.src), r.src); assert.ok(r.n >= 4, `${r.n} cours d’eau`); // (à 390 px, le cadre est plus étroit) assert.ok(r.dash >= 1, 'le canal en tirets');
+                assert.equal(r.osm, 'be,de'); assert.ok(['mix', 'osm'].includes(r.src), r.src); assert.ok(r.n >= 6, `${r.n} cours d’eau`);
+                assert.ok(r.dash >= 1, 'le canal en tirets');
                 assert.doesNotMatch(r.html, /NaN|undefined/);
                 assert.match(r.svgTxt, /© les contributeurs d’OpenStreetMap — ODbL 1\.0/, 'l’attribution dans le dessin (export, atelier)');
                 assert.match(r.note, /© les contributeurs d’OpenStreetMap/); assert.match(r.note, /ODbL 1\.0/);

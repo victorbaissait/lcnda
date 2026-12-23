@@ -26,10 +26,10 @@ declare(strict_types=1);
 /** mode consultation (la famille regarde) : rien ne s'écrit, et ni les vivants ni les fiches confidentielles ne sortent */
 function tresor_kiosk(): bool { return function_exists('kiosk_state') && !empty(kiosk_state()['on']); }
 
-const TRESOR_KINDS = ['letter', 'candle', 'passport', 'stamp', 'sense', 'hunt', 'gazette', 'share', 'story', 'reminder', 'recipe', 'song', 'interview', 'object_to', 'blason', 'height', 'drawing', 'first', 'voices', 'secret', 'planted', 'challenge', 'kidword', 'value', 'trip', 'feast', 'chinese', 'visit', 'talent', 'quote', 'photovote', 'haiku', 'babyletter', 'wish', 'sweetword', 'guestbook', 'remedy', 'ball']; // lot 22 (heritage-tresors-lot22*.js) : guestbook 📖 livre d'or de la maison, remedy 🌿 remèdes de grand-mère, ball 💃 carnet de bal ; lot 21 quater (heritage-tresors-lot21quater*.js) : quote 💬 « Qui a dit ça ? », photovote 🏆 concours photo, haiku 🌸 haïkus, babyletter 👶 lettre au futur bébé, wish 🌳 arbre à vœux, sweetword 💌 mots doux pour les aînés ; lot 21 ter (heritage-tresors-lot21ter*.js) : kidword 🗣️ mots d'enfants, value 🧭 valeurs de la famille, trip 🧳 carnet de voyage, feast 🎊 fêtes de famille, chinese 🀄 portrait chinois, visit 👵 visites aux aînés, talent 🌳 arbre des talents ; lot 21 (heritage-tresors-lot21*.js) : height 📏 la toise, drawing 🖍️ dessins des enfants, first 🌟 premières fois, voices 🎧 mur des voix, secret 🔐 boîte à secrets (chiffrée dans le navigateur), planted 🌳 arbres plantés, challenge 🎯 défis de la semaine ; object_to : « à qui il ira » d'un objet de famille (🏺 L'inventaire des objets, heritage-tresors-jeux2.js) ; blason : 🛡️ le blason de la famille (heritage-tresors-creer2.js)
+const TRESOR_KINDS = ['letter', 'candle', 'passport', 'stamp', 'sense', 'hunt', 'gazette', 'share', 'story', 'reminder', 'recipe', 'song', 'interview', 'object_to', 'blason', 'height', 'drawing', 'first', 'voices', 'secret', 'planted', 'challenge', 'kidword', 'value', 'trip', 'feast', 'chinese', 'visit', 'talent', 'quote', 'photovote', 'haiku', 'babyletter', 'wish', 'sweetword', 'guestbook', 'remedy', 'ball', 'tune', 'pano', 'trail', 'cousbook']; // idées inattendues 2b (heritage-inattendues-2b-*.js) : tune 🎼 air fredonné, pano 🌐 visite à 360°, trail 🧭 jeu de piste, cousbook 🖊️ livre d’or de la cousinade ; lot 22 (heritage-tresors-lot22*.js) : guestbook 📖 livre d'or de la maison, remedy 🌿 remèdes de grand-mère, ball 💃 carnet de bal ; lot 21 quater (heritage-tresors-lot21quater*.js) : quote 💬 « Qui a dit ça ? », photovote 🏆 concours photo, haiku 🌸 haïkus, babyletter 👶 lettre au futur bébé, wish 🌳 arbre à vœux, sweetword 💌 mots doux pour les aînés ; lot 21 ter (heritage-tresors-lot21ter*.js) : kidword 🗣️ mots d'enfants, value 🧭 valeurs de la famille, trip 🧳 carnet de voyage, feast 🎊 fêtes de famille, chinese 🀄 portrait chinois, visit 👵 visites aux aînés, talent 🌳 arbre des talents ; lot 21 (heritage-tresors-lot21*.js) : height 📏 la toise, drawing 🖍️ dessins des enfants, first 🌟 premières fois, voices 🎧 mur des voix, secret 🔐 boîte à secrets (chiffrée dans le navigateur), planted 🌳 arbres plantés, challenge 🎯 défis de la semaine ; object_to : « à qui il ira » d'un objet de famille (🏺 L'inventaire des objets, heritage-tresors-jeux2.js) ; blason : 🛡️ le blason de la famille (heritage-tresors-creer2.js)
 
 /** consultation : ni la boîte à secrets ni ce qui parle des enfants d'aujourd'hui (toise, dessins, premières fois, arbres plantés pour leur naissance) */
-const TRESOR_KIOSK_HIDDEN = ['share', 'object_to', 'secret', 'height', 'drawing', 'first', 'planted', 'kidword', 'trip', 'feast', 'visit', 'talent', 'quote', 'photovote', 'babyletter', 'wish', 'sweetword', 'guestbook']; // lot 26 : « à qui il ira » (🎁 à qui je transmets) ne se montre ni en consultation ni à un invité ; lot 22 : le livre d'or de la maison est écrit par les vivants d'aujourd'hui ; lot 21 quater : les phrases, les votes, la lettre au bébé, les vœux et les mots doux viennent des vivants d'aujourd'hui ; lot 21 ter : les mots des enfants, les voyages, les fêtes, les visites aux aînés et les talents parlent des vivants d'aujourd'hui
+const TRESOR_KIOSK_HIDDEN = ['share', 'object_to', 'secret', 'height', 'drawing', 'first', 'planted', 'kidword', 'trip', 'feast', 'visit', 'talent', 'quote', 'photovote', 'babyletter', 'wish', 'sweetword', 'guestbook', 'cousbook']; // idées inattendues 2b : le livre d’or de la cousinade est écrit par les vivants d’aujourd’hui ; lot 26 : « à qui il ira » (🎁 à qui je transmets) ne se montre ni en consultation ni à un invité ; lot 22 : le livre d'or de la maison est écrit par les vivants d'aujourd'hui ; lot 21 quater : les phrases, les votes, la lettre au bébé, les vœux et les mots doux viennent des vivants d'aujourd'hui ; lot 21 ter : les mots des enfants, les voyages, les fêtes, les visites aux aînés et les talents parlent des vivants d'aujourd'hui
 
 function tresors_ensure(PDO $pdo): void
 {
@@ -54,7 +54,7 @@ function tresors_ensure(PDO $pdo): void
 
 function tresor_clean_data(mixed $v, int $depth = 0): mixed
 {
-    if ($depth > 6) { return null; }
+    if ($depth > 40) { return null; } // un morceau dans une boîte, dans une autre boîte : deux niveaux de plus à chaque fois
     if (is_array($v)) { $out = []; $n = 0; foreach ($v as $k => $x) { if (++$n > 400) { break; } $kk = is_int($k) ? $k : mb_substr(preg_replace('/[^\w\-]/u', '', (string) $k), 0, 40); if ($kk === '') { continue; } $out[$kk] = tresor_clean_data($x, $depth + 1); } return $out; }
     if (is_bool($v) || is_int($v) || is_float($v) || $v === null) { return $v; }
     return mb_substr((string) $v, 0, 20000);
@@ -141,7 +141,11 @@ function tresor_tree(PDO $pdo): array
     foreach ($pdo->query('SELECT family_id, child_id FROM family_children ORDER BY position, id') as $r) {
         $f = $families[(int) $r['family_id']] ?? null; $c = (int) $r['child_id']; if (!$f || !isset($people[$c])) { continue; }
         $families[(int) $r['family_id']]['children'][] = $c;
-        foreach ([$f['a'], $f['b']] as $par) { if ($par && isset($people[$par])) { $people[$c][$people[$par]['gender'] === 'female' ? 'mother' : 'father'] ??= $par; } }
+    }
+    require_once __DIR__ . '/filiation.php'; // le même père et la même mère que partout (adoption, beau-parent…)
+    foreach (filiation_parents($pdo) as $c => [$fa, $mo]) {
+        if (!isset($people[$c])) { continue; }
+        if ($fa && isset($people[$fa])) { $people[$c]['father'] = $fa; } if ($mo && isset($people[$mo])) { $people[$c]['mother'] = $mo; }
     }
     $events = [];
     $hasCause = (bool) $pdo->query("SELECT 1 FROM pragma_table_info('events') WHERE name='cause'")->fetchColumn(); // 🧠 la cause du décès (carte mentale « ses branches »)
@@ -193,7 +197,7 @@ function tresor_share_hidden_all(PDO $pdo): array
     if (!function_exists('gedcom_share_hidden')) { require_once __DIR__ . '/gedcom.php'; }
     $run = static fn() => gedcom_share_hidden($pdo, tresor_share_rows($pdo), $pdo->query('SELECT id, partner1_id, partner2_id FROM families')->fetchAll());
     if (!function_exists('calc_cached')) { return $run(); }
-    return calc_cached($pdo, 'share_hidden', ['persons', 'events', 'event_types', 'families', 'family_children'], [date('Y'), $_GET['death_cutoff_year'] ?? ''], $run);
+    return calc_cached($pdo, 'share_hidden', ['persons', 'events', 'event_types', 'families', 'family_children', 'census_members', 'census_records'], [date('Y'), $_GET['death_cutoff_year'] ?? ''], $run);
 }
 
 /** En consultation : les personnes à ne jamais montrer (vivants déclarés ou probables, fiches confidentielles) [id => true] ; [] sinon */

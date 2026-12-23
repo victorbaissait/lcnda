@@ -78,10 +78,12 @@
       "electron/browsers.js",
       "electron/updates.js",
       "electron/lan-gate.js",
+      "electron/jeu-cousinade-salle.js",
       "electron/import-folder.js",
       "electron/ffmpeg.js",
       "electron/app-icon.js",
       "electron/pdf-balise.js",
+      "electron/pdfa.js",
       "electron/build/icon.png",
       "electron/loading.html",
       "electron/spellcheck.js"
@@ -97,14 +99,17 @@
           "router.php",
           "telecharger.php",
           "terrain.php",
+          "famille.php",
+          "sauvegarde-recue.php",
           "carnet-numerique-des-ancetres.php",
           "LICENSE",
           "lib/**/*",
           "assets/**/*",
           "config/**/*",
+          "!config/site-defaults.json",
           "data/schema.sql",
           "data/reference/geo-*.sqlite.gz", "data/reference/frontieres/**",
-          "data/reference/catalogue.json", "scripts/htr_recognize.py", "scripts/htr_install.php", "scripts/htr_job.php", "scripts/tx_deep_job.php", "scripts/atelier_train.php", "scripts/atelier_train_qwen.py",
+          "data/reference/catalogue.json", "scripts/htr_recognize.py", "scripts/htr_install.php", "scripts/htr_job.php", "scripts/tx_deep_job.php", "scripts/atelier_train.php", "scripts/atelier_train_qwen.py", "scripts/telech-d/argos_install.php", "scripts/telech-d/argos_translate.py",
           "data-meteo/meteo-*.sqlite",
           "!assets/i18n/src/**",
           "!assets/i18n/faq/src/**",
@@ -140,7 +145,8 @@
     },
     "win": {
       "target": [
-        "nsis"
+        "nsis",
+        "portable"
       ],
       "artifactName": "LCNDA-${version}-windows-${arch}.${ext}",
       "extraResources": [
@@ -149,6 +155,9 @@
           "to": "vc_redist.x64.exe"
         }
       ]
+    },
+    "portable": {
+      "artifactName": "LCNDA-${version}-windows-${arch}-portable.${ext}"
     },
     "nsis": {
       "oneClick": false,

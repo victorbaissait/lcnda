@@ -147,7 +147,7 @@
     }
     const dateLine = (tr, p, k, places) => { const y = k === 'b' ? p.bd || p.by : p.dd || p.dy; const pl = places ? commune(tr, k === 'b' ? p.bplace : p.dplace) : ''; if (!y && !pl) return ''; const d = String(y || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return `${k === 'b' ? '°' : '†'} ${d ? `${Number(d[3])}/${d[2]}/${d[1]}` : y || ''}${pl ? (y ? ', ' : '') + pl : ''}`; };
     const textW = (s, fs) => [...String(s ?? '')].reduce((w, ch) => w + (/[ilI.,:;'!|]/.test(ch) ? .28 : /[mwMW@]/.test(ch) ? .85 : /[A-Z]/.test(ch) ? .66 : /\s/.test(ch) ? .3 : .55), 0) * fs;
-    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
+    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; const n = Math.max(2, Math.ceil(max / fs / .27) + 2); if (s.length > n) s = s.slice(0, n); while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
     const TX = (x, y, s, {size = 12, weight = 400, fill = '#1d1d1f', anchor = 'start'} = {}) => `<text x="${r2(x)}" y="${r2(y)}" font-size="${r2(size)}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}" dominant-baseline="middle">${esc(s)}</text>`;
     /** un tableau en SVG (A4 à l'italienne, 1123 × 794) : une colonne par génération, des traits en équerre */
     function tableSvg(t, tr, per, {places = true, accent = '#1f4e79'} = {}) {
@@ -265,7 +265,7 @@
             const tr = await tree(); if (!isHere(token, SLIST)) return;
             const res = souches(tr), rows = res.rows.filter(r => r.n >= min), shown = rows.slice(0, top), out = ws.querySelector('[data-ml-out]');
             lastSouches = shown;
-            if (!rows.length) { out.innerHTML = `<p class="muted">${esc(T('Aucune souche : ajoute des parents et des enfants à tes fiches.'))}</p>`; return; }
+            if (!rows.length) { out.innerHTML = `${window.LCNDA_APP.empty(T('Aucune souche : ajoute des parents et des enfants à tes fiches.'))}`; return; }
             out.innerHTML = `<p class="ml-sum">${esc(T('{n} souches en tout ; les {k} plus grandes :', {n: rows.length, k: shown.length}))}${res.partial ? ' ' + esc(T('(base très grande : le calcul s’est arrêté avant la fin)')) : ''}</p>
                 <ol class="ml-souches">${shown.map((r, i) => { const p = r.p, hid = masked(p) && kiosk(), place = hid ? '' : placeOf(tr, p);
                     return `<li><span class="ml-rank">${i + 1}</span><div class="ml-s-main">${hid ? `<b>${esc(maskName(p))}</b>` : `<button type="button" class="table-link" data-open-person="${p.id}"><b>${esc(nm(p))}</b></button>`}
@@ -508,6 +508,14 @@
         return true;
     }
     if (!registerKind()) { let n = 0; const t = setInterval(() => { if (registerKind() || ++n > 60) clearInterval(t); }, 250); }
+    // « Graphique » (heritage-diagram-graphique.js) : des points de départ tout prêts qui règlent les choix de « Depuis l'app »
+    const kinPresets = () => { const G = ext.diagramGraphique; if (!G?.PANELS || G.PANELS.kinall) return; const K = k => `[data-ml-kin="${k}"]`;
+        G.PANELS.kinall = [
+            [T('Jusqu’aux cousins germains, avec ses enfants'), {[K('up')]: '2', [K('down')]: '1', [K('spouses')]: true}],
+            [T('Parents, frères et sœurs seulement'), {[K('up')]: '1', [K('down')]: '0', [K('spouses')]: false}],
+            [T('Jusqu’aux cousins issus de germains, avec les alliés'), {[K('up')]: '3', [K('down')]: '1', [K('spouses')]: true}],
+            [T('Ses descendants sur trois générations, avec les alliés'), {[K('up')]: '1', [K('down')]: '3', [K('spouses')]: true}]]; };
+    kinPresets(); if (typeof document !== 'undefined' && document.readyState !== 'complete') document.addEventListener?.('DOMContentLoaded', kinPresets);
 
     ext.manquesLivres = {labels, sosaMap, chainModel, tableSvg, souches, kinRows, kinLayout, kinRender, kinWord, idx, NUM}; // pour les essais
 })();

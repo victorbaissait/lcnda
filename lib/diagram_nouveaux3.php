@@ -242,7 +242,7 @@ function dn3_tree(PDO $pdo, array $q): array
             $pid = (int) $r['id']; if (isset($hidden[$pid])) { continue; }
             $written = trim((string) $r['last_name']);
             $main = mb_strtoupper($groups[(int) $r['surname_group_id']] ?? $written);
-            $fold = static fn($s) => strtoupper((string) (iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s) ?: $s));
+            $fold = static fn($s) => strtoupper(ascii_fold((string) $s));
             $ini = mb_substr($fold($main), 0, 1);
             $add([preg_match('/^[A-Z]$/', $ini) ? $ini : '#', $main, mb_strtoupper($written)]);
         }

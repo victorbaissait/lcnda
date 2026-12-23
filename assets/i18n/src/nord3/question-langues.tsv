@@ -1,0 +1,275 @@
+fr ¦ ro
+# 🌐 Poser une question dans 8 langues (lib/question_i18n.php) : la question récrite en français, la réponse dans la langue de l’app
+question lue en {lang} ¦ întrebare citită în {lang}
+Je n’ai pas compris la question. Exemples : « {a} », « {b} », « {c} ». ¦ Nu am înțeles întrebarea. Exemple: „{a}”, „{b}”, „{c}”.
+# les mots qui ont servi
+né le même jour (jour et mois) que {name} ¦ născuți în aceeași zi (zi și lună) cu {name}
+personne de référence introuvable (« moi » = la personne de départ de l’arbre) ¦ persoana de referință nu a fost găsită („eu” = persoana de pornire a arborelui)
+plusieurs fiches ¦ mai multe fișe
+parmi les ancêtres de la personne de départ ¦ printre strămoșii persoanei de pornire
+lieu : {x} ¦ loc: {x}
+{what} de « {name} » ¦ {what}: „{name}”
+{what} de {name} ¦ {what}: {name}
+{n} fiches portent ce nom : réponse pour celle-ci ¦ mai multe fișe au acest nume ({n}): răspunsul este pentru aceasta
+Plusieurs fiches ont le prénom « {word} » : laquelle ? Choisis-la ci-dessus (« Répondre pour celle-ci »), ou écris aussi le nom de famille. ¦ Mai multe fișe au prenumele „{word}”: care dintre ele? Alege-o mai sus („Răspunde pentru aceasta”) sau scrie și numele de familie.
+1 fiche répond à la question. ¦ 1 fișă răspunde la întrebare.
+{n} fiches répondent à la question. ¦ Fișe care răspund la întrebare: {n}.
+# frères et sœurs, réponses de parenté
+même mère : {name} ¦ aceeași mamă: {name}
+même père : {name} ¦ același tată: {name}
+parent en commun : {name} ¦ părinte comun: {name}
+Mêmes parents : {list}. ¦ Aceiași părinți: {list}.
+{n} demi-frère(s) ou demi-sœur(s) ¦ frați vitregi sau surori vitrege: {n}
+Un seul parent connu, frère ou demi-frère ? {list}. ¦ Un singur părinte cunoscut: frate sau frate vitreg? {list}.
+Non : ¦ Nu:
+{name} a {what} dans l’arbre, mais aucun ne répond aux autres critères de la question. ¦ {name} are în arbore {what}, dar nimeni nu îndeplinește celelalte criterii ale întrebării.
+Oui, {what}. ¦ Da, {what}.
+Non : aucun {kin} connu dans l’arbre pour {name}. ¦ Nu: {name} apare în arbore fără {kin}.
+{name} : {what}. ¦ {name}: {what}.
+Aucun {kin} connu dans l’arbre pour {name}. ¦ {name} apare în arbore fără {kin}.
+# les mots de parenté, au singulier et au pluriel (QUESTION_RELATIONS) : pl = un|quelques|beaucoup
+=parenté|arrière-grands-parents ¦ străbunic|străbunici|de străbunici
+=parenté|arrière-grands-pères ¦ străbunic|străbunici|de străbunici
+=parenté|arrière-grands-mères ¦ străbunică|străbunici|de străbunici
+=parenté|grands-parents paternels ¦ bunic patern|bunici paterni|de bunici paterni
+=parenté|grands-parents maternels ¦ bunic matern|bunici materni|de bunici materni
+=parenté|grands-pères paternels ¦ bunic patern|bunici paterni|de bunici paterni
+=parenté|grands-pères maternels ¦ bunic matern|bunici materni|de bunici materni
+=parenté|grands-mères paternelles ¦ bunică paternă|bunici paterne|de bunici paterne
+=parenté|grands-mères maternelles ¦ bunică maternă|bunici materne|de bunici materne
+=parenté|oncles paternels ¦ unchi patern|unchi paterni|de unchi paterni
+=parenté|oncles maternels ¦ unchi matern|unchi materni|de unchi materni
+=parenté|tantes paternelles ¦ mătușă paternă|mătuși paterne|de mătuși paterne
+=parenté|tantes maternelles ¦ mătușă maternă|mătuși materne|de mătuși materne
+=parenté|oncles et tantes ¦ unchi sau mătușă|unchi și mătuși|de unchi și mătuși
+=parenté|neveux et nièces ¦ nepot de frate sau de soră|nepoți de frate sau de soră|de nepoți de frate sau de soră
+=parenté|beaux-parents ¦ socru|socri|de socri
+=parenté|beaux-pères ¦ socru|socri|de socri
+=parenté|belles-mères ¦ soacră|soacre|de soacre
+=parenté|beaux-frères et belles-sœurs ¦ cumnat sau cumnată|cumnați și cumnate|de cumnați și cumnate
+=parenté|beaux-frères ¦ cumnat|cumnați|de cumnați
+=parenté|belles-sœurs ¦ cumnată|cumnate|de cumnate
+=parenté|belles-filles ¦ noră|nurori|de nurori
+=parenté|beaux-fils ¦ ginere|gineri|de gineri
+=parenté|parrains et marraines ¦ naș sau nașă|nași și nașe|de nași și nașe
+=parenté|arrière-petits-enfants ¦ strănepot|strănepoți|de strănepoți
+=parenté|arrière-petits-fils ¦ strănepot|strănepoți|de strănepoți
+=parenté|arrière-petites-filles ¦ strănepoată|strănepoate|de strănepoate
+=parenté|petits-enfants ¦ nepot|nepoți|de nepoți
+=parenté|petits-fils ¦ nepot|nepoți|de nepoți
+=parenté|petites-filles ¦ nepoată|nepoate|de nepoate
+=parenté|grands-parents ¦ bunic|bunici|de bunici
+=parenté|grands-pères ¦ bunic|bunici|de bunici
+=parenté|grands-mères ¦ bunică|bunici|de bunici
+=parenté|descendants ¦ descendent|descendenți|de descendenți
+=parenté|ancêtres ¦ strămoș|strămoși|de strămoși
+=parenté|enfants ¦ copil|copii|de copii
+=parenté|fils ¦ fiu|fii|de fii
+=parenté|filles ¦ fiică|fiice|de fiice
+=parenté|parents ¦ părinte|părinți|de părinți
+=parenté|pères ¦ tată|tați|de tați
+=parenté|mères ¦ mamă|mame|de mame
+=parenté|demi-frères et demi-sœurs ¦ frate vitreg sau soră vitregă|frați vitregi și surori vitrege|de frați vitregi și surori vitrege
+=parenté|frères et sœurs ¦ frate sau soră|frați și surori|de frați și surori
+=parenté|demi-frères ¦ frate vitreg|frați vitregi|de frați vitregi
+=parenté|demi-sœurs ¦ soră vitregă|surori vitrege|de surori vitrege
+=parenté|frères ¦ frate|frați|de frați
+=parenté|sœurs ¦ soră|surori|de surori
+=parenté|conjoints ¦ soț/soție|soți|de soți
+=parenté|oncles ¦ unchi|unchi|de unchi
+=parenté|tantes ¦ mătușă|mătuși|de mătuși
+=parenté|neveux ¦ nepot de frate sau de soră|nepoți de frate sau de soră|de nepoți de frate sau de soră
+=parenté|nièces ¦ nepoată de frate sau de soră|nepoate de frate sau de soră|de nepoate de frate sau de soră
+=parenté|gendres ¦ ginere|gineri|de gineri
+=parenté|brus ¦ noră|nurori|de nurori
+=parenté|parrains ¦ naș|nași|de nași
+=parenté|marraines ¦ nașă|nașe|de nașe
+=parenté|filleuls ¦ fin|fini|de fini
+# un lien de sang (lib/question_i18n.php, qi_kin_label), sans article
+lien|père ou mère ¦ tatăl sau mama
+lien|grand-père ou grand-mère ¦ bunicul sau bunica
+lien|arrière-grand-père ou arrière-grand-mère ¦ străbunicul sau străbunica
+lien|ancêtre à la {n}e génération ¦ strămoșul din generația a {n}-a
+lien|fils ou fille ¦ fiul sau fiica
+lien|petit-fils ou petite-fille ¦ nepotul sau nepoata
+lien|arrière-petit-fils ou arrière-petite-fille ¦ strănepotul sau strănepoata
+lien|descendant à la {n}e génération ¦ descendentul din generația a {n}-a
+lien|frère ou sœur ¦ fratele sau sora
+lien|oncle ou tante ¦ unchiul sau mătușa
+lien|grand-oncle ou grand-tante ¦ unchiul mare sau mătușa mare
+lien|neveu ou nièce ¦ nepotul sau nepoata (de frate sau de soră)
+lien|petit-neveu ou petite-nièce ¦ strănepotul sau strănepoata (de frate sau de soră)
+lien|cousin germain ou cousine germaine ¦ vărul primar sau verișoara primară
+lien|cousin au {n}e degré ¦ vărul de gradul al {n}-lea
+lien|cousine au {n}e degré ¦ verișoara de gradul al {n}-lea
+lien|cousin ou cousine au {n}e degré ¦ vărul sau verișoara de gradul al {n}-lea
+lien|la même personne ¦ aceeași persoană
+lien|demi- ¦ (pe_jumătate)_
+avec {n} génération(s) d’écart ¦ (diferență de generații: {n})
+# lien entre deux personnes (lib/question_more.php)
+question|lien de parenté ¦ legătură de rudenie
+{x} est le conjoint de {y}. ¦ {x} este soțul/soția lui {y}.
+Par alliance : {x} est le conjoint de {o}, qui est {kin} de {y}. ¦ Prin alianță: {x} este soțul/soția lui {o}, care, pentru {y}, este {kin}.
+Par alliance : {x} est {kin} de {o}, conjoint de {y}. ¦ Prin alianță: pentru {o}, soțul/soția lui {y}, {x} este {kin}.
+Par alliance : {x} est le conjoint de {ox}, qui est {kin} de {oy}, conjoint de {y}. ¦ Prin alianță: {x} este soțul/soția lui {ox}, care, pentru {oy} (soțul/soția lui {y}), este {kin}.
+Aucun ancêtre commun connu dans l’arbre entre {x} et {y}. ¦ Niciun strămoș comun cunoscut în arbore între {x} și {y}.
+{kin} de {y} ¦ {kin} (pentru {y})
+{x} est {kin} de {y}. ¦ Pentru {y}, {x} este {kin}.
+Ancêtre(s) commun(s) : {anc}. ¦ Strămoș(i) comun(i): {anc}.
+question|Ancêtre(s) commun(s) ¦ Strămoș(i) comun(i)
+question|Degré (droit civil) ¦ Grad (drept civil)
+question|Lien ¦ Legătură
+question|Moyenne ¦ Medie
+question|Le plus ¦ Maxim
+question|Fiches ¦ Fișe
+{name} : {n} cousin(s). ¦ {name} — veri și verișoare: {n}.
+Aucun cousin connu dans l’arbre pour {name}. ¦ Niciun văr cunoscut în arbore pentru {name}.
+cousins de {name} ¦ verii lui {name}
+# faits d’une personne
+Attention, dates incohérentes : le décès ({d}) est daté avant la naissance ({b}). Vérifie la fiche de {name}. ¦ Atenție, date incoerente: decesul ({d}) este datat înainte de naștere ({b}). Verifică fișa lui {name}.
+décès avant la naissance ¦ deces înainte de naștere
+{name} aurait {age} aujourd’hui (décès en {y}). ¦ {name} ar avea {age} astăzi (deces în {y}).
+{name} aurait {age} aujourd’hui. ¦ {name} ar avea {age} astăzi.
+{name} avait {age} à son mariage ({y}). ¦ {name} avea {age} la căsătorie ({y}).
+{name} est mort(e) à {age}. ¦ {name} a murit la {age}.
+{name} s’est marié(e) {when}. ¦ {name} s-a căsătorit {when}.
+Pas de mariage daté pour {name}. ¦ Nicio căsătorie datată pentru {name}.
+{name} est né(e) à {place}{when}. ¦ {name} s-a născut la {place}{when}.
+{name} est mort(e) à {place}{when}. ¦ {name} a murit la {place}{when}.
+{name} est né(e) {when}{place}. ¦ {name} s-a născut {when}{place}.
+{name} est mort(e) {when}{place}. ¦ {name} a murit {when}{place}.
+Le lieu n’est pas connu pour {name}. ¦ Locul nu este cunoscut pentru {name}.
+La date n’est pas connue pour {name}. ¦ Data nu este cunoscută pentru {name}.
+question|âge aujourd’hui ¦ vârsta astăzi
+# époques, comptes, dates
+Plusieurs villes de ta base s’appellent « {w} » : laquelle ? Choisis-la ci-dessous. ¦ Mai multe localități din baza ta se numesc „{w}”: care dintre ele? Alege-o mai jos.
+question|plusieurs villes ¦ mai multe localități
+{n} personne(s) avaient environ {a} ans en {y} (nées vers {b}). ¦ Persoane cu vârsta de circa {a} (ani) în {y} (născute în jurul anului {b}): {n}.
+vivants pendant {x} ¦ contemporani cu {x}
+vivants en {y} ¦ în viață în {y}
+Dont {n} homme(s) en âge d’être mobilisés (18 à 45 ans) : à chercher dans les registres matricules et Mémoire des hommes. ¦ Dintre aceștia, bărbați la vârsta mobilizării (între 18 și 45 de ani): {n}. De căutat în registrele matricole militare franceze (registres matricules) și în Mémoire des hommes.
+{n} personne(s) ont vécu {x}. ¦ Persoane care au trăit {x}: {n}.
+{n} personne(s) ont vécu en {y}. ¦ Persoane în viață în {y}: {n}.
+la Grande Guerre (1914-1918) ¦ Primul Război Mondial (1914-1918)
+la Seconde Guerre mondiale (1939-1945) ¦ al Doilea Război Mondial (1939-1945)
+la guerre de 1870-1871 ¦ războiul franco-prusac (1870-1871)
+la guerre d’Algérie (1954-1962) ¦ războiul din Algeria (1954-1962)
+la Révolution française (1789-1799) ¦ Revoluția Franceză (1789-1799)
+le Premier Empire (1804-1815) ¦ Primul Imperiu Francez (1804-1815)
+la Commune de Paris (1871) ¦ Comuna din Paris (1871)
+la grippe espagnole (1918-1919) ¦ gripa spaniolă (1918-1919)
+la Belle Époque (1890-1914) ¦ Belle Époque (1890-1914)
+{n} animal(aux) dans la base. ¦ Animale în bază: {n}.
+{n} personne(s) dans la base. ¦ Persoane în bază: {n}.
+(sans compter {n} animal(aux)) ¦ (fără a număra animalele: {n})
+question|personnes dans la base ¦ persoane în bază
+question|animaux ¦ animale
+question|Aucun animal dans la base. ¦ Niciun animal în bază.
+{n} personne(s) — {what} {when}. ¦ Persoane: {n} — {what} {when}.
+avant {n} ans ¦ înainte de {n} (ani)
+à moins de {n} ans ¦ sub {n} (ani)
+après {n} ans ¦ după {n} (ani)
+à plus de {n} ans ¦ peste {n} (ani)
+# records, moyennes, les plus fréquents
+question|plus longue vie ¦ cea mai lungă viață
+question|mort le plus jeune ¦ decedat cel mai tânăr
+question|familles les plus nombreuses ¦ cele mai numeroase familii
+question|plus grand écart d’âge entre époux ¦ cea mai mare diferență de vârstă între soți
+question|mariés les plus âgés ¦ cei mai în vârstă la căsătorie
+question|mariés les plus jeunes ¦ cei mai tineri la căsătorie
+question|les plus anciens ¦ cei mai vechi
+question|nombre moyen d’enfants par couple ¦ numărul mediu de copii pe cuplu
+âge moyen au premier mariage ¦ vârsta medie la prima căsătorie
+âge moyen à la naissance du premier enfant ¦ vârsta medie la nașterea primului copil
+(adultes) ¦ (adulți)
+{who} a vécu le plus longtemps : {age}. ¦ {who} a trăit cel mai mult: {age}.
+{who} : {n} enfant(s). ¦ {who} — copii: {n}.
+{a} et {b} (mariés en {y}) ¦ {a} și {b} (căsătoriți în {y})
+{x} d’écart ¦ diferență de {x}
+{who}, né(e) en {y}. ¦ {who}, născut(ă) în {y}.
+{avg} ans (médiane {med}, sur {n}) ¦ {avg} ani (mediana {med}, din {n})
+En moyenne {avg} enfants par couple (sur {n} couples avec enfants ; de {min} à {max}). ¦ În medie {avg} copii pe cuplu (cupluri cu copii: {n}; de la {min} la {max}).
+{what} : {avg} ans ¦ {what}: {avg} ani
+(hommes {m}, femmes {f}) ¦ (bărbați {m}, femei {f})
+La mortalité des enfants fait beaucoup baisser cette moyenne : demande « âge moyen au décès des adultes ». ¦ Mortalitatea copiilor scade mult această medie: întreabă „vârsta medie la deces a adulților”.
+{what} : en tête, « {k} » ({n} fois sur {tot}), puis {rest}. ¦ {what}: pe primul loc „{k}” ({n} din {tot}), apoi {rest}.
+prénoms les plus fréquents ¦ cele mai frecvente prenume
+noms les plus fréquents ¦ cele mai frecvente nume de familie
+métiers les plus fréquents ¦ cele mai frecvente meserii
+mois des naissances ¦ lunile nașterilor
+mois des décès ¦ lunile deceselor
+mois des mariages ¦ lunile căsătoriilor
+saisons des naissances ¦ anotimpurile nașterilor
+saisons des décès ¦ anotimpurile deceselor
+saisons des mariages ¦ anotimpurile căsătoriilor
+lieux de naissance les plus fréquents ¦ cele mai frecvente locuri de naștere
+lieux de décès les plus fréquents ¦ cele mai frecvente locuri de deces
+question|Aucune fiche avec une naissance et un décès datés. ¦ Nicio fișă cu naștere și deces datate.
+question|Pas assez de dates (naissance et mariage). ¦ Prea puține date (naștere și căsătorie).
+question|Pas assez de dates pour calculer. ¦ Prea puține date pentru calcul.
+question|Pas de données. ¦ Nu există date.
+question|C’est la même personne. ¦ Este aceeași persoană.
+question|ancêtres trouvés par génération ¦ strămoși găsiți pe generații
+Génération {g} — {name} ¦ Generația {g} — {name}
+arrière-arrière-grands-parents ¦ răstrăbunici
+{n} ancêtres possibles ¦ strămoși posibili: {n}
+la personne de départ ({name}) ¦ persoana de pornire ({name})
+ancêtres de {name} ¦ strămoșii lui {name}
+pour la personne de départ : {name} ¦ pentru persoana de pornire: {name}
+{who} : {n} ancêtre(s) connu(s) sur {g} génération(s) ¦ {who} — strămoși cunoscuți: {n}, generații: {g}
+{n} place(s) occupée(s) par un même ancêtre : implexe ¦ locuri ocupate de același strămoș: {n} (implex)
+sans implexe ¦ fără implex
+Aucun ancêtre connu pour {who}. ¦ Niciun strămoș cunoscut pentru {who}.
+{n} personne(s). ¦ Persoane: {n}.
+question|date impossible ¦ dată imposibilă
+question|dates incohérentes ¦ date incoerente
+décès ou inhumation ¦ deces sau înmormântare
+# l’écran « Poser une question » (assets/js/heritage-links.js)
+Sans Internet, en français ou dans une autre langue ({langues}) : l’app comprend les formules courantes (métier, lieu, avant / après / entre / siècle, prénom, nom, naissance, mariage, décès, « ancêtres », « le même jour que moi », et la parenté d’une fiche : « Jean Dupont a-t-il eu des enfants ? », « les petites-filles de Marie Durand », parents, frères et sœurs, conjoints, descendants). ¦ Fără internet, în română sau în altă limbă ({langues}): aplicația înțelege formulările obișnuite (meserie, loc, înainte / după / între / secol, prenume, nume, naștere, căsătorie, deces, „strămoși”, „în aceeași zi cu mine” și rudele unei persoane: „A avut Jean Dupont copii?”, „nepoatele lui Marie Durand”, părinți, frați și surori, soți, descendenți).
+Écris ta question comme tu la dirais, en français ou dans une autre langue ({langues}) : l’app cherche dans toute la base, sans Internet. ¦ Scrie-ți întrebarea cum ai spune-o, în română sau în altă limbă ({langues}): aplicația caută în toată baza, fără internet.
+# le siècle écrit comme dans chaque langue ({x} : 18th, XVIII, 18., 18e)
+nés au {x} siècle ¦ născuți în secolul al {x}-lea
+nées au {x} siècle ¦ născute în secolul al {x}-lea
+au {n}e siècle ¦ în secolul al {n}-lea
+# la FAQ, quand aucune réponse ne vient (assets/js/heritage-more.js)
+Pas de réponse avec ces mots : essaie d’autres mots (« photo », « sauvegarde », « arbre »…). Pour une question sur ta généalogie elle-même (« Qui était boulanger à Lille ? »), va dans Recherche → « Poser une question ». ¦ Niciun răspuns cu aceste cuvinte: încearcă alte cuvinte („fotografie”, „copie de siguranță”, „arbore”…). Pentru o întrebare despre genealogia ta („Cine era brutar la Lille?”), mergi la Cercetare → „Pune o întrebare”.
+# des textes de la réponse dont la clé est dans un autre fichier français, pas encore traduits en roumain
+naissance ou baptême ¦ naștere sau botez
+métier : {x} ¦ meserie: {x}
+prénom : {x} ¦ prenume: {x}
+nom : {x} ¦ nume: {x}
+en {y} ¦ în {y}
+le {date} ¦ pe {date}
+après {y} ¦ după {y}
+{a} ans en {y} ¦ vârsta în {y}: {a}
+âge au décès : {x} ¦ vârsta la deces: {x}
+âge moyen au décès ¦ vârsta medie la deces
+{n} enfant(s) ¦ copii: {n}
+la personne de départ ¦ persoana de pornire
+Aucune personne. ¦ Nicio persoană.
+vivants ¦ în viață
+descendants ¦ descendenți
+conjoints ¦ soți
+petits-enfants ¦ nepoți
+frères et sœurs ¦ frați și surori
+hiver ¦ iarnă
+printemps ¦ primăvară
+été ¦ vară
+automne ¦ toamnă
+# les langues (« întrebare citită în poloneză »)
+anglais ¦ engleză
+espagnol ¦ spaniolă
+allemand ¦ germană
+italien ¦ italiană
+portugais ¦ portugheză
+polonais ¦ poloneză
+roumain ¦ română
+tchèque ¦ cehă
+hongrois ¦ maghiară
+ukrainien ¦ ucraineană
+serbe ¦ sârbă
+slovène ¦ slovenă
+norvégien ¦ norvegiană
+suédois ¦ suedeză
+danois ¦ daneză
+finnois ¦ finlandeză

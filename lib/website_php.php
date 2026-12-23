@@ -51,6 +51,15 @@ function website_php_binary(): ?string
 }
 
 /**
+ * Un chemin dans un réglage donné à PHP (« -d réglage=… », php.ini) : entre guillemets. Sans eux, un dossier Windows avec ( ) ~ & ! ; = '
+ * (« Program Files (x86) », « JEAN-M~1 »…) est mal lu. Comme electron/php-server.js : iniText.
+ */
+function website_php_ini(string $path): string
+{
+    return '"' . addcslashes($path, '"\\') . '"';
+}
+
+/**
  * Les extensions à charger (avec -n, aucun php.ini n'est lu) : celles du PHP embarqué (runtime.json posé par
  * electron/fetch-php.js, comme electron/php-server.js : phpRuntimeArgs) ; sinon (PHP du système, MAMP…) celles de l'app qui
  * sont des modules à part et sans risque (texte, XML, images, SQLite dans le dossier) — jamais réseau, processus ni FFI.
@@ -61,7 +70,7 @@ function website_php_runtime_args(string $php): array
     $args = [];
     $exts = is_array($info) && is_array($info['extensions'] ?? null) ? $info['extensions'] : [];
     if ($exts) {
-        $args[] = '-d'; $args[] = 'extension_dir=' . dirname($php) . DIRECTORY_SEPARATOR . 'ext';
+        $args[] = '-d'; $args[] = 'extension_dir=' . website_php_ini(dirname($php) . DIRECTORY_SEPARATOR . 'ext');
         foreach ($exts as $e) { if (is_string($e) && preg_match('/^[\w.\-]+$/', $e)) { $args[] = '-d'; $args[] = 'extension=' . $e; } }
         return $args;
     }
@@ -71,7 +80,7 @@ function website_php_runtime_args(string $php): array
     foreach (['pdo', 'xml', 'ctype', 'mbstring', 'iconv', 'intl', 'tokenizer', 'calendar', 'dom', 'simplexml', 'xmlreader', 'xmlwriter', 'fileinfo', 'gd', 'exif', 'pdo_sqlite', 'sqlite3', 'zip', 'gettext'] as $e) {
         if (!in_array($e, $loaded, true)) { continue; }
         foreach ([$e . '.so', 'php_' . $e . '.dll'] as $f) {
-            if (is_file($dir . DIRECTORY_SEPARATOR . $f)) { $args[] = '-d'; $args[] = 'extension=' . $dir . DIRECTORY_SEPARATOR . $f; break; }
+            if (is_file($dir . DIRECTORY_SEPARATOR . $f)) { $args[] = '-d'; $args[] = 'extension=' . website_php_ini($dir . DIRECTORY_SEPARATOR . $f); break; }
         }
     }
     return $args;
@@ -106,7 +115,7 @@ function website_php_sweep(string $root, int $age): void
 /** Familles de fonctions qui ouvrent le réseau (ou une base distante) : toutes bloquées, quelle que soit l'extension présente */
 const SITE_PHP_NET_FUNCS = '/^(socket_|stream_socket_|curl_|mysqli_|mysql_|mysqlnd_|pg_|ftp_|imap_|ldap_|snmp|oci|odbc_|sqlsrv_|ibase_|fbird_|dba_|memcache_|msgpack_|amqp_|dns_|gethostby|getmxrr|checkdnsrr|getprotobyn|getservby|net_get_interfaces|fsockopen|pfsockopen|mail$|mb_send_mail|error_log$|ssh2_|swoole_|uv_|event_|ev_|posix_|pcntl_|proc_|shmop_|msg_|sem_|shm_|ffi_)/i';
 /** Classes qui ouvrent le réseau : disable_classes ne suffit pas toujours (retiré des derniers PHP) */
-const SITE_PHP_NET_CLASSES = '/^(mysqli|mysqli_\w+|PDO|Redis\w*|Memcache\w*|SoapClient|SoapServer|AMQP\w+|MongoDB\\\\.*|SNMP|SolrClient|Swoole\\\\.*|FFI|Ev\w*|Event\w*|SSH2\w*|Gearman\w+|ZMQ\w*|Socket)$/i';
+const SITE_PHP_NET_CLASSES = '/^(mysqli|mysqli_\w+|PDO|Pdo\\\\(?!Sqlite$)\w+|Redis\w*|Memcache\w*|SoapClient|SoapServer|AMQP\w+|MongoDB\\\\.*|SNMP|SolrClient|Swoole\\\\.*|FFI|Ev\w*|Event\w*|SSH2\w*|Gearman\w+|ZMQ\w*|Socket)$/i';
 
 /**
  * Ce que contient vraiment ce PHP (extensions intégrées comprises) : ['funcs' => fonctions réseau à bloquer,
@@ -215,10 +224,10 @@ function website_php_exec(array $files, string $entry, array $query = []): array
         $netless = website_php_netless_prefix();
         if (!$netless && ($why = website_php_risky_source($files, $probe['classes'])) !== null) { throw new LcndaBadInput($why); }
         $args = [...$netless, $php, '-n', ...$rt,
-            '-d', 'open_basedir=' . $site, '-d', 'disable_functions=' . implode(',', array_unique([...SITE_PHP_DISABLED, ...$probe['funcs']])), '-d', 'disable_classes=' . implode(',', array_unique(['FFI', 'SoapClient', 'SoapServer', ...$probe['classes']])),
+            '-d', 'open_basedir=' . website_php_ini($site), '-d', 'disable_functions=' . implode(',', array_unique([...SITE_PHP_DISABLED, ...$probe['funcs']])), '-d', 'disable_classes=' . implode(',', array_unique(['FFI', 'SoapClient', 'SoapServer', ...$probe['classes']])),
             '-d', 'allow_url_fopen=0', '-d', 'allow_url_include=0', '-d', 'max_execution_time=' . SITE_PHP_TIMEOUT, '-d', 'max_input_time=' . SITE_PHP_TIMEOUT, '-d', 'memory_limit=64M',
             '-d', 'display_errors=1', '-d', 'display_startup_errors=0', '-d', 'html_errors=0', '-d', 'log_errors=1', '-d', 'error_reporting=' . E_ALL, '-d', 'short_open_tag=0',
-            '-d', 'include_path=.', '-d', 'sys_temp_dir=' . $site, '-d', 'upload_tmp_dir=' . $site, '-d', 'session.save_path=' . $site, '-d', 'ffi.enable=0', '-d', 'opcache.enable_cli=0',
+            '-d', 'include_path=.', '-d', 'sys_temp_dir=' . website_php_ini($site), '-d', 'upload_tmp_dir=' . website_php_ini($site), '-d', 'session.save_path=' . website_php_ini($site), '-d', 'ffi.enable=0', '-d', 'opcache.enable_cli=0',
             '-d', 'auto_prepend_file=', '-d', 'auto_append_file=', '-d', 'output_buffering=0', '-d', 'expose_php=0', '-d', 'mail.add_x_header=0', '-d', 'default_charset=UTF-8',
             '-f', $site . DIRECTORY_SEPARATOR . 'LCNDA-AMORCE.php'];
         $env = PHP_OS_FAMILY === 'Windows' ? array_filter(['SystemRoot' => (string) getenv('SystemRoot'), 'TEMP' => $site, 'TMP' => $site]) : []; // Windows : SystemRoot, sans quoi PHP ne démarre pas toujours
@@ -275,6 +284,7 @@ function website_php_page(PDO $pdo, array $site, string $slug, array $query = []
     $idx = 0;
     foreach ($site['pages'] as $i => $p) { if ($p['slug'] === $slug) { $idx = $i; } }
     $b = website_build($pdo, $site, 'inline');
+    $site = $b['site']; // ses adresses de pages sont celles des fichiers fabriqués
     $page = $site['pages'][$idx];
     $name = website_page_file($page, $idx);
     if (($page['ext'] ?? 'html') !== 'php') { return ['html' => $b['files'][$name], 'errors' => [], 'ms' => 0, 'php' => false, 'idx' => $idx, 'summary' => $b['summary']]; }

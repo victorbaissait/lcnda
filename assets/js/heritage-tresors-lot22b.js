@@ -87,8 +87,8 @@
                 : T.empty(i18n('Rien avec ces choix.'), {icon: '🏫'}); };
         form.addEventListener('change', draw); form.addEventListener('click', e => { const b = e.target.closest('[data-seg] [data-v]'); if (!b) return; b.parentElement.querySelectorAll('[data-v]').forEach(z => z.setAttribute('aria-pressed', String(z === b))); draw(); });
         T.actions(host, {print: {attrs: 'data-l21-print', run: () => T.printNode(i18n('L’atlas des écoles'), out, '.h-l22-svg svg{width:100%;height:auto;max-height:120mm}.h-l22-table{border-collapse:collapse;width:100%}.h-l22-table td,.h-l22-table th{border:1px solid #999;padding:1mm 2mm;text-align:left;font-size:9pt}')},
-            exports: [{icon: '⤓', label: i18n('La carte (SVG)'), name: 'atlas-des-ecoles.svg', make: async () => out.querySelector('[data-sc-map] svg')?.outerHTML || null, media: false},
-                {icon: '⤓', label: i18n('La frise (SVG)'), name: 'ecoles-dans-le-temps.svg', make: async () => out.querySelector('[data-sc-frise] svg')?.outerHTML || null, media: false},
+            exports: [{icon: '⤓', label: i18n('La carte (SVG)'), name: 'atlas-des-ecoles.svg', make: async () => { const s = out.querySelector('[data-sc-map] svg'); return s ? new XMLSerializer().serializeToString(s) : null; }, media: false},
+                {icon: '⤓', label: i18n('La frise (SVG)'), name: 'ecoles-dans-le-temps.svg', make: async () => { const s = out.querySelector('[data-sc-frise] svg'); return s ? new XMLSerializer().serializeToString(s) : null; }, media: false},
                 {icon: '📊', label: i18n('Tableau (CSV)'), name: 'ecoles.csv', make: () => X().csv([[i18n('Qui'), i18n('École ou diplôme'), i18n('Où'), i18n('Quand')], ...pick().map(r => [T.name(r.p), r.title || r.school, r.plName, r.date || r.from || ''])])}]});
         draw();
     }

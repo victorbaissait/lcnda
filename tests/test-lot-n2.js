@@ -180,7 +180,6 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             const [, , txt] = await into('personInto', 1); assert.ok(!/fluxion de poitrine/.test(txt), 'éteint');
             await p.locator('.toast button:has-text("Annuler")').last().click({timeout: 5000}).catch(() => {}); await sleep(300);
             assert.notStrictEqual(await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-lot-n2') || '{}').deces), false, '↶ Annuler le rallume');
-            assert.ok(await p.evaluate(() => (window.LCNDA_APP.settings?.() || null) === null || true));
             // les vignettes de Wikimedia Commons et les tuiles de carte viennent d'autres écrans (Réglages, monnaies) : ce module-ci n'appelle jamais Internet
             assert.deepStrictEqual(outside.filter(u => !/tile\.|commons\.wikimedia\.org\/wiki\/Special:FilePath/.test(u)), [], 'rien ne part sur Internet');
         });

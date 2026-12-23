@@ -132,7 +132,7 @@
     const SVG_EL = ['svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon'];
     const SVG_NUM = /^-?(?:\d{1,6}(?:\.\d{1,4})?|\.\d{1,4})$/, SVG_COL = /^(?:none|currentColor|transparent|#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6})$/;
     const SVG_AT = {viewBox: /^-?[\d.]{1,8}(?:[\s,]+-?[\d.]{1,8}){3}$/, d: /^[MmLlHhVvCcSsQqTtAaZz\d\s.,eE+-]{1,4000}$/, points: /^[\d\s.,eE+-]{1,4000}$/,
-        transform: /^(?:\s*(?:matrix|translate|scale|rotate|skewX|skewY)\s*\(\s*-?[\d.]{1,10}(?:\s*[,\s]\s*-?[\d.]{1,10}){0,5}\s*\)\s*,?)+\s*$/,
+        transform: /^(?:\s*(?:matrix|translate|scale|rotate|skewX|skewY)\s*\(\s*-?[\d.]{1,10}(?:(?:\s*,\s*|\s+)-?[\d.]{1,10}){0,5}\s*\)(?:\s*,)?)+\s*$/,
         fill: SVG_COL, stroke: SVG_COL, 'stroke-linecap': /^(?:butt|round|square)$/, 'stroke-linejoin': /^(?:miter|round|bevel)$/, 'fill-rule': /^(?:nonzero|evenodd)$/,
         'clip-rule': /^(?:nonzero|evenodd)$/, 'stroke-dasharray': /^(?:none|[\d.]{1,8}(?:[\s,]+[\d.]{1,8}){0,11})$/, overflow: /^(?:hidden|visible)$/};
     ['x', 'y', 'width', 'height', 'cx', 'cy', 'r', 'rx', 'ry', 'x1', 'y1', 'x2', 'y2', 'stroke-width', 'opacity', 'fill-opacity', 'stroke-opacity', 'stroke-miterlimit', 'stroke-dashoffset'].forEach(k => { SVG_AT[k] = SVG_NUM; });
@@ -546,7 +546,7 @@
                     ${list.length < SH_MAX ? `<button type="button" class="button small secondary cadre-shadd" data-cadre-shadd>${esc(T('＋ Une autre ombre'))}</button>` : ''}` : `<p class="cadre-hint muted">${esc(shMode() === 'off' ? T('Le bloc n’a pas d’ombre.') : T('L’ombre de l’app (ou celle de « Cadres de l’app »).'))}</p>`}</div>
                 ${head ? `<div class="cadre-grp"><h4>${esc(T('En-tête'))}</h4>${seg('head', HEAD, 'Comme maintenant', cur.head)}</div>` : ''}
                 <p class="cadre-sum" data-cadre-sum></p>${typeof opts.extra === 'function' ? opts.extra({...cur}) || '' : ''}
-                <div class="cadre-foot"><button type="button" class="button small secondary" data-cadre-undo ${hist.length ? '' : 'disabled'}>${esc(T('↶ Annuler'))}</button><button type="button" class="button small secondary" data-cadre-reset ${isEmpty(cur) ? 'disabled' : ''}>${esc(T('↺ Comme avant'))}</button>${all ? `<button type="button" class="button small secondary" data-cadre-all>${esc(allLabel || T('Pour tous les blocs de cette page'))}</button>` : ''}<button type="button" class="button small" data-cadre-close>${esc(T('Fermer'))}</button></div>`;
+                <div class="cadre-foot"><button type="button" class="button small secondary" data-cadre-undo ${hist.length ? '' : 'disabled'}>${esc(T('↶ Annuler'))}</button><button type="button" class="button small secondary" data-cadre-reset ${isEmpty(cur) ? 'disabled' : ''}>${esc(T('↺ Remettre comme au départ'))}</button>${all ? `<button type="button" class="button small secondary" data-cadre-all>${esc(allLabel || T('Pour tous les blocs de cette page'))}</button>` : ''}<button type="button" class="button small" data-cadre-close>${esc(T('Fermer'))}</button></div>`;
             live();
         };
         const live = () => {
@@ -763,9 +763,9 @@
         const redraw = () => { try { if (o.after) o.after(); else paint(); } catch (e) { console.error(e); } };
         const toast = (msg, before) => {
             const after = last || map();
-            const put = async m => { pending = null; clearTimeout(timer); last = m; await o.set(m); redraw(); };
+            const put = async (to, from) => { const m = cleanMap(window.LCNDA_UI.undoOnly(pending || map(), from, to)); pending = null; clearTimeout(timer); last = m; await o.set(m); redraw(); }; // les cadres changés depuis restent
             const A = window.LCNDA_APP;
-            if (A?.undoToast) A.undoToast(msg, {undo: () => put(before), redo: () => put(after)});
+            if (A?.undoToast) A.undoToast(msg, {undo: () => put(before, after), redo: () => put(after, before)});
         };
         function paint() {
             const m = map(), noTools = ro();
@@ -861,7 +861,7 @@
     const famLabel = k => T((FAMS.find(x => x[0] === k) || [, ''])[1]);
     function appDraw(box) {
         const S = appRead();
-        box.innerHTML = `<div class="cadres-app-head"><h4>🖌 ${esc(T('Cadres de l’app'))}</h4><button type="button" class="button small secondary" data-cadres-app-reset ${Object.keys(S).length ? '' : 'disabled'}>${esc(T('↺ Comme avant'))}</button></div>
+        box.innerHTML = `<div class="cadres-app-head"><h4>🖌 ${esc(T('Cadres de l’app'))}</h4><button type="button" class="button small secondary" data-cadres-app-reset ${Object.keys(S).length ? '' : 'disabled'}>${esc(T('↺ Remettre comme au départ'))}</button></div>
             <p class="muted">${esc(T('Le trait, les coins et l’ombre de tous les cadres de l’app, puis, si tu veux, de chaque famille de cadres. Un bloc réglé avec son 🖌 garde son propre cadre.'))}</p>
             <div class="cadres-app-pv" aria-label="${esc(T('Aperçu'))}">
                 <div class="card" data-cf-s="card"><div class="card-head"><h3>${esc(T('Une carte'))}</h3></div><p>${esc(T('Les blocs des fiches et du tableau de bord.'))}</p></div>
@@ -880,8 +880,8 @@
     }
     const appToast = (msg, before, after) => {
         const A = window.LCNDA_APP;
-        const put = t => { appWrite(t); appRefresh(); document.querySelectorAll('[data-cadres-app]').forEach(appDraw); };
-        if (A?.undoToast) A.undoToast(msg, {undo: () => put(before), redo: () => put(after)});
+        const put = (to, from) => { appWrite(window.LCNDA_UI.undoOnly(appRead(), from, to)); appRefresh(); document.querySelectorAll('[data-cadres-app]').forEach(appDraw); };
+        if (A?.undoToast) A.undoToast(msg, {undo: () => put(before, after), redo: () => put(after, before)});
     };
     /** le panneau d'une famille de « Cadres de l'app » ; app.editHook({fam, before, opts}) → opts : l'écran des cadres des pages y ajoute
      *  « Seulement les cadres sans règle à eux / Tous les cadres » (heritage-cadres-pages.js) et fait alors son propre « ↶ Annuler » (opts.ownUndo) */

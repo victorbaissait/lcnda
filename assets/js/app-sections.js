@@ -46,7 +46,7 @@
     const PLACES = [['left', 'Gauche', 'collés à gauche'], ['center', 'Centre', 'au milieu de la fiche'], ['right', 'Droite', 'collés à droite'], ['full', 'Toute la largeur', 'ils se partagent la ligne'], ['avant', 'Comme avant', 'à gauche, « ▦ Tout voir » tout à droite']];
     const ALLS = [['left', 'À gauche'], ['right', 'À droite'], ['none', 'Caché']];
     const NUMW = [['1', '1, 2, 3'], ['I', 'I, II, III'], ['A', 'A, B, C']];
-    const OPT0 = {style: 'line', place: 'avant', all: 'right', fold: true, startFolded: false, nums: true, numW: '1', blockNums: 'seq', count: true, empty: 'grey', animalOwn: true, editor: 'avant', phoneFirst: true, solidite: 'all'};
+    const OPT0 = {style: 'line', place: 'avant', all: 'right', fold: true, startFolded: false, nums: true, numW: '1', blockNums: 'seq', count: true, empty: 'grey', animalOwn: true, editor: 'avant', phoneFirst: true, solidite: 'all', cadLine: false};
     const WIDTHS = [['12', '1', '1'], ['6', '½', '1/2'], ['4', '⅓', '1/3'], ['3', '¼', '1/4'], ['8', '⅔', '2/3'], ['9', '¾', '3/4']];
     /** les sections de départ (personnes : Identité, Famille, Vie, Documents ; animaux : les six onglets de l'ancienne page) */
     const SEC0 = {
@@ -56,7 +56,7 @@
     // personnes : les blocs qui ouvrent une section (les autres restent dans la section en cours : l'ordre ne bouge pas)
     const H_ANCHOR = {identity: 's_ident', ascendants: 's_family', descendants: 's_family', bio: 's_life', event_map: 's_life', media: 's_docs', sources: 's_docs', notes: 's_docs'};
     // animaux : chaque bloc du suivi dans sa section, tout le reste dans 🪪 Fiche
-    const A_NAT = {animal_marks: 's_marks', animal_hive: 's_marks', animal_obs: 's_obs', animal_health: 's_health', animal_expenses: 's_health', animal_care: 's_health', animal_group: 's_group', animal_map: 's_map'};
+    const A_NAT = {animal_marks: 's_marks', animal_hive: 's_marks', animal_obs: 's_obs', animal_health: 's_health', animal_expenses: 's_health', animal_care: 's_health', animal_health3: 's_health', animal_papers3: 's_health', animal_group: 's_group', animal_map: 's_map'};
     // l'ancienne page simple « fiche d'animal » : ses parties → les blocs de la fiche complète
     const PET_PART = {identity: 'animal', ident: 'animal', parents: 'animal_parents', offspring: 'animal_offspring', siblings: 'animal_siblings', owners: 'animal_owners', titles: 'animal_titles', health: 'animal_health', measures: 'animal_health', life: 'animal_life', story: 'animal_story', notes: 'notes', boards: 'boards', photos: 'media'};
 
@@ -65,7 +65,7 @@
         const o = isObj(v) ? v : {}, one = (x, list, d) => (list.some(l => l[0] === x) ? x : d), bool = (x, d) => (typeof x === 'boolean' ? x : d);
         return {style: one(o.style, STYLES, OPT0.style), place: one(o.place, PLACES, OPT0.place), all: one(o.all, ALLS, OPT0.all), fold: bool(o.fold, OPT0.fold), startFolded: bool(o.startFolded, OPT0.startFolded),
             nums: bool(o.nums, OPT0.nums), numW: one(o.numW, NUMW, OPT0.numW), blockNums: o.blockNums === 'sec' ? 'sec' : 'seq', count: bool(o.count, OPT0.count), empty: o.empty === 'hide' ? 'hide' : 'grey',
-            animalOwn: bool(o.animalOwn, OPT0.animalOwn), editor: o.editor === 'new' ? 'new' : 'avant', phoneFirst: bool(o.phoneFirst, OPT0.phoneFirst), solidite: ['all', 'weak', 'none'].includes(o.solidite) ? o.solidite : 'all'}; // un ancien « Espace entre sections » (gap) est ignoré sans erreur
+            animalOwn: bool(o.animalOwn, OPT0.animalOwn), editor: o.editor === 'new' ? 'new' : 'avant', phoneFirst: bool(o.phoneFirst, OPT0.phoneFirst), solidite: ['all', 'weak', 'none'].includes(o.solidite) ? o.solidite : 'all', cadLine: bool(o.cadLine, OPT0.cadLine)}; // un ancien « Espace entre sections » (gap) est ignoré sans erreur
     }
     const opts = () => cleanOpts(lsGet(OPT_KEY, {}));
     const saveOpts = o => lsSet(OPT_KEY, cleanOpts(o));
@@ -346,7 +346,7 @@
         const put = st => { const m = model(m0.kind, m0.personId); if (C.isEmpty(st)) delete m.cadres[slot]; else m.cadres[slot] = C.clean(st); save(m); };
         const preview = () => (slot === '__all' ? [...document.querySelectorAll('#workspace .fsec-wrap [data-pblock]')].filter(el => !model(m0.kind, m0.personId).cadres[el.dataset.pblock])
             : isSec ? [...document.querySelectorAll(`#workspace .fsec-wrap > .fsec[data-fsec="${CSS.escape(slot.slice(4))}"]`)] : [...document.querySelectorAll(`#workspace .fsec-wrap [data-pblock="${CSS.escape(slot)}"]`)]);
-        const toastUndo = msg => { const later = lsRaw(keys); A().undoToast?.(msg, {undo: async () => { lsPut(keys, before); afterCadre(); }, redo: async () => { lsPut(keys, later); afterCadre(); }}); };
+        const toastUndo = msg => { const later = lsRaw(keys), only = (to, from) => lsRaw(keys).map((v, i) => window.LCNDA_UI.undoOnlyRaw(v, from[i], to[i])); A().undoToast?.(msg, {undo: async () => { lsPut(keys, only(before, later)); afterCadre(); }, redo: async () => { lsPut(keys, only(later, before)); afterCadre(); }}); };
         C.editor(anchor, m0.cadres[slot] || {}, put, {title, base: slot === '__all' || isSec ? null : m0.cadres.__all, preview,
             all: all ? st => { const m = model(m0.kind, m0.personId); m.cadres = Object.fromEntries(Object.entries(m.cadres).filter(([k]) => k.startsWith('sec:'))); if (!C.isEmpty(st)) m.cadres.__all = C.clean(st); save(m); afterCadre(); toastUndo(i18n('Tous les blocs de la fiche ont ce cadre')); } : null,
             onClose: (st, changed) => { if (!changed) return; afterCadre(); toastUndo(i18n('Cadre de « {nm} » changé', {nm: title})); }});
@@ -629,6 +629,7 @@
                     <div class="fsec-sub"><span>Numéros des blocs</span>${seg('blockNums', [['seq', 'À la suite (01, 02…)'], ['sec', 'Par section (1.1, 1.2…)']], o.blockNums)}</div>
                     ${opt('count', 'Onglets : montrer le nombre entre parenthèses')}
                     <div class="fsec-sub"><span>Sections vides</span>${seg('empty', [['grey', 'En gris'], ['hide', 'Cachées']], o.empty)}</div>
+                    ${opt('cadLine', '🗺 Fiches sans parcelle : montrer une petite ligne « ＋ Ajouter une parcelle »', '✓ on la voit tout de suite · ✗ une ligne de plus sur chaque fiche sans parcelle. Éteint : « ＋ Ajouter un bloc », en bas de la fiche.')}
                     <div class="fsec-sub"><span>🛡 Solidité des liens à côté des parents</span>${seg('solidite', [['all', 'Toujours'], ['weak', 'Seulement Supposé et Réfuté'], ['none', 'Jamais']], o.solidite)}</div></div></div>
                 <div class="fsec-row is-top"><span class="fsec-lab">Aperçu</span>${liveHtml(kind)}</div>
                 <p class="muted fsec-note">L’espace entre deux sections vaut deux fois l’écart entre deux blocs : il suit A2 Densité. Le bandeau prend la couleur principale de l’Apparence, qui passe toujours devant.</p>

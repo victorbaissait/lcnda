@@ -38,9 +38,10 @@
     };
     const scan = s => { const out = {}; for (const k of Object.keys(RE)) out[k] = [...new Set(String(s || '').match(RE[k]) || [])].map(x => x.trim()); return out; };
     const on = l => (l || []).filter(x => x && x.on && String(x.t || '').trim()).map(x => String(x.t).trim());
-    /** remplace les noms donnés (prénom + nom, dans un sens ou l'autre) */
+    /** remplace les noms donnés (tous les prénoms ou le premier + nom, dans un sens ou l'autre, avec ou sans accents) */
     function scrubText(s, names, by) {
-        let t = String(s ?? '');
+        const ND = window.LCNDA_NOMS_DATES;
+        let t = ND.nameScrubber((names || []).flatMap(n => ND.nameWritings(n, false))).scrub(s, by);
         for (const n of names || []) {
             const a = String(n.first || '').split(/[\s-]+/)[0], b = String(n.last || ''); if (!a || !b) continue;
             const q = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -219,12 +220,12 @@
     }
 
     /* ═════════ enregistrer ═════════ */
-    let saveTimer = 0;
+    let saveTimer = 0, saving = Promise.resolve();
     function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { saveNow().catch(e => toast(e.message, 'error')); }, 500); renderOutputs(); }
     async function saveNow() {
         clearTimeout(saveTimer); if (!S) return;
-        const st = S, r = await post('save', {id: st.id || 0, scope: st.scope, ref: st.ref, draft: st.draft});
-        st.id = r.annonce.id; refreshBlocks(); return r.annonce;
+        const st = S, run = async () => { const r = await post('save', {id: st.id || 0, scope: st.scope, ref: st.ref, draft: st.draft}); st.id = r.annonce.id; refreshBlocks(); return r.annonce; };
+        return saving = saving.then(run, run); // l'un après l'autre : le deuxième connaît le numéro donné au premier (jamais deux annonces pour une)
     }
     async function savePlaces(places, msg, before) {
         if (!S.id) await saveNow();
@@ -267,7 +268,7 @@
                 <section data-ann-pane="where" hidden></section>
             </div><div class="ann-check" data-ann-check hidden></div>`;
         document.body.appendChild(dlg);
-        dlg.addEventListener('close', () => { const st = S; if (st && st.dlg === dlg) { if (saveTimer) saveNow().catch(() => {}); S = null; } dlg.remove(); });
+        dlg.addEventListener('close', () => { const st = S; if (st && st.dlg === dlg) { if (saveTimer) saveNow().catch(e => toast(e.message, 'error')); S = null; } dlg.remove(); });
         dlg.querySelector('[data-ann-x]').addEventListener('click', () => dlg.close());
         dlg.querySelectorAll('[data-ann-tab]').forEach(b => b.addEventListener('click', () => setTab(b.dataset.annTab)));
         dlg.querySelectorAll('[data-ann-fmt]').forEach(b => b.addEventListener('click', () => { S.fmt = b.dataset.annFmt; dlg.querySelectorAll('[data-ann-fmt]').forEach(x => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-pressed', String(x === b)); }); renderOutputs(); }));
@@ -312,7 +313,7 @@
             <label>${esc(T('Texte court'))}<textarea data-ann-f="text" rows="3" maxlength="3000">${esc(d.text)}</textarea></label>
             <div class="ann-two">${listHtml('known', T('Ce que l’on sait'))}${listHtml('sought', T('Ce que l’on cherche'))}</div>
             <p class="ui-hint">${esc(T('Les notes privées et les pistes ne sont jamais cochées d’office. Une fiche confidentielle n’est jamais reprise.'))}</p>
-            <fieldset class="ann-photos"><legend>${esc(T('Photos choisies par toi'))}</legend>${S.photos.length ? `<div class="ann-pgrid">${S.photos.map(p => { const x = d.photos.find(y => Number(y.media_id) === Number(p.media_id)); return `<label class="ann-ph"><input type="checkbox" data-ann-ph="${p.media_id}" ${x?.on ? 'checked' : ''}><img src="media/${encodeURIComponent(p.filename)}" alt=""><span>${esc(p.title || '')}</span>${facesOf(p)}</label>`; }).join('')}</div>` : `<p class="muted">${esc(T('Aucune image dans cette enquête.'))}</p>`}
+            <fieldset class="ann-photos"><legend>${esc(T('Photos choisies par toi'))}</legend>${S.photos.length ? `<div class="ann-pgrid">${S.photos.map(p => { const x = d.photos.find(y => Number(y.media_id) === Number(p.media_id)); return `<label class="ann-ph"><input type="checkbox" data-ann-ph="${p.media_id}" ${x?.on ? 'checked' : ''}><img src="media/${encodeURIComponent(p.filename)}" alt=""><span>${esc(p.title || '')}</span>${facesOf(p)}</label>`; }).join('')}</div>` : `${window.LCNDA_APP.empty(T('Aucune image dans cette enquête.'))}`}
                 <label class="ui-toggle"><input type="checkbox" data-ann-f="blur" ${d.blur !== false ? 'checked' : ''}><i></i>▦ ${esc(T('Flouter les visages des enfants et des personnes vivantes (sur l’ordinateur)'))}</label></fieldset>
             <label>${esc(T('Comment me répondre'))}<textarea data-ann-f="reply" rows="2" maxlength="500" placeholder="${esc(T('Ex. par message privé sur le forum, ou une adresse que tu tapes'))}">${esc(d.reply)}</textarea></label>
             <div class="ann-row ann-look"><label class="ui-toggle"><input type="checkbox" data-ann-f="qr" ${d.qr ? 'checked' : ''}><i></i>▦ ${esc(T('Un QR code de ce contact sur l’image et l’affiche'))}</label><span class="ann-color"><span>${esc(T('Couleur du bandeau'))}</span><span data-ann-color></span></span></div></div>`;

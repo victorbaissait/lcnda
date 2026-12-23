@@ -64,7 +64,7 @@ function dla_people(PDO $pdo, array $q): ?array
     }
     return $set;
 }
-function dla_kiosk(): bool { return function_exists('kiosk_state') && !empty(kiosk_state()['on']); }
+function dla_kiosk(): bool { return (function_exists('kiosk_state') && !empty(kiosk_state()['on'])) || (function_exists('lan_device') && lan_device() !== null); } // 🔒 consultation ou invité du réseau
 function dla_in(?array $set, int $id): bool { return $set === null || isset($set[$id]); }
 
 /** nom, sexe, années de naissance et de décès de quelques personnes */

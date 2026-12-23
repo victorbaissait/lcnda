@@ -39,6 +39,7 @@ function cxn_schema(PDO $pdo): void
     static $done = false;
     if ($done) { return; }
     cx_schema($pdo);
+    if (db_read_request_shadow($pdo, ['cx_needs', 'cx_map_items'], __FUNCTION__)) { return; } // 🔒 une lecture (GET) ne crée rien : tables temporaires vides
     $pdo->exec("CREATE TABLE IF NOT EXISTS cx_needs (id INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER NOT NULL DEFAULT 0, investigation_id INTEGER NOT NULL DEFAULT 0,
         hypothesis_id INTEGER NOT NULL DEFAULT 0, person_id INTEGER NOT NULL DEFAULT 0, what TEXT NOT NULL DEFAULT 'other', place_id INTEGER NOT NULL DEFAULT 0,
         place_name TEXT NOT NULL DEFAULT '', year_from INTEGER, year_to INTEGER, note TEXT NOT NULL DEFAULT '', state TEXT NOT NULL DEFAULT 'open',

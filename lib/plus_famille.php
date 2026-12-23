@@ -461,7 +461,8 @@ function pfam_letters(PDO $pdo): array
 /** Le texte d'une lettre gardée : seulement des balises simples (le reste est retiré), jamais de script. */
 function pfam_clean_html(string $html): string
 {
-    $html = mb_substr(str_replace("\0", '', $html), 0, 200000);
+    require_once __DIR__ . '/html_attributs.php'; $n = 0;
+    $html = mb_substr((string) preg_replace('/[\x00-\x08\x0B\x0E-\x1F]+/', '', $html), 0, 200000);
     $html = (string) preg_replace('#<(script|style|iframe|object|embed|form|input|button|textarea|select)\b[^>]*>.*?</\1>#is', '', $html);
     $html = strip_tags($html, '<p><br><b><strong><i><em><u><h1><h2><h3><h4><ul><ol><li><figure><figcaption><img><div><span><section><header><footer><small><blockquote><hr><article>');
     $html = (string) preg_replace('/\son\w+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $html);
@@ -469,7 +470,11 @@ function pfam_clean_html(string $html): string
         $u = $m[3] !== '' ? $m[3] : ($m[4] ?? '');
         return preg_match('#^(media/[\w./%-]+|data:image/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+)$#i', $u) ? ' ' . strtolower($m[1]) . '="' . htmlspecialchars($u, ENT_QUOTES) . '"' : '';
     }, $html);
-    return (string) preg_replace('/\sstyle\s*=\s*("[^"]*(expression|url\s*\(|javascript)[^"]*"|\'[^\']*(expression|url\s*\(|javascript)[^\']*\')/i', '', $html);
+    $html = (string) preg_replace('/\sstyle\s*=\s*("[^"]*(expression|url\s*\(|javascript)[^"]*"|\'[^\']*(expression|url\s*\(|javascript)[^\']*\')/i', '', $html);
+    // puis chaque balise relue comme un navigateur la lit (lib/html_attributs.php) : c'est ce passage qui décide
+    return html_filter_attributes($html, static fn(string $n, string $v): bool => !str_starts_with($n, 'on') && !in_array($n, ['srcset', 'background', 'poster', 'action', 'formaction', 'srcdoc', 'xlink:href', 'ping'], true)
+        && (!in_array($n, ['src', 'href'], true) || preg_match('#^(media/[\w./%-]+|data:image/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+)$#i', $v)) && !($n === 'style' && preg_match('/expression|url\s*\(|javascript/i', $v)),
+        $n, explode('|', 'script|style|iframe|object|embed|link|meta|base|form|input|button|textarea|select|svg|math|template|noscript|frame|frameset|applet'));
 }
 
 function pfam_letter_save(PDO $pdo, array $d): array

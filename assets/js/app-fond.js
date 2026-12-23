@@ -269,7 +269,7 @@
     /* ═════════ ✏️ Mes fonds : le SVG assaini (liste blanche), la liste gardée, le rendu ═════════ */
     const PERSO_KEY = 'genealogie-fonds-perso', PERSO_MAX = 40, SVG_MAX = 16384, OP_MAX = .25, ROTS = [0, 45, 90, 135, 180, 225, 270, 315];
     const SV_N = /^-?(\d+\.?\d*|\.\d+)(e-?\d+)?$/i, SV_01 = /^(0?\.\d+|0|1|1\.0*)$/, SV_ID = /^[A-Za-z][\w-]{0,30}$/;
-    const SV_TR = /^(\s*(matrix|translate|scale|rotate|skewX|skewY)\(\s*[-\d.eE]+(\s*[,\s]\s*[-\d.eE]+){0,5}\s*\)\s*)+$/;
+    const SV_TR = /^\s*((matrix|translate|scale|rotate|skewX|skewY)\(\s*[-\d.eE]+((\s*,\s*|\s+)[-\d.eE]+){0,5}\s*\)\s*)+$/;
     const SV_COL = /^(none|currentColor|#[0-9a-f]{3}|#[0-9a-f]{6}|#[0-9a-f]{8}|rgba?\(\s*[\d.]+%?\s*(,\s*[\d.]+%?\s*){2,3}\))$/i;
     const SV_PAINT = v => SV_COL.test(v) || /^url\(#[A-Za-z][\w-]{0,30}\)$/.test(v);
     const SV_ATTR = {x: SV_N, y: SV_N, width: SV_N, height: SV_N, cx: SV_N, cy: SV_N, r: SV_N, rx: SV_N, ry: SV_N, x1: SV_N, y1: SV_N, x2: SV_N, y2: SV_N, fx: SV_N, fy: SV_N,
@@ -442,7 +442,7 @@
     function tabsListHtml() {
         const o = tabsRead(), rows = Object.entries(o);
         if (!rows.length) return `<p class="muted lgd-tabnone">${esc(T('Aucun : tous les onglets ont le fond général.'))}</p>`;
-        return `<ul class="lgd-tablist">${rows.map(([m, k]) => `<li><b>${esc(tabName(m))}</b><span class="muted">→ ${esc(T(kindLabel(k)) || k)}</span>${ro() ? '' : `<button type="button" class="button small secondary" data-lgd-tabclear="${esc(m)}" aria-label="${esc(T('Retirer le fond de l’onglet « {t} »', {t: tabName(m)}))}">✕ ${esc(T('Retirer'))}</button>`}</li>`).join('')}</ul>`;
+        return `<ul class="lgd-tablist">${rows.map(([m, k]) => `<li><b>${esc(tabName(m))}</b><span class="muted">→ ${esc(T(kindLabel(k)) || k)}</span>${ro() ? '' : `<button type="button" class="button small secondary" data-lgd-tabclear="${esc(m)}" aria-label="${esc(T('Retirer le fond de l’onglet « {t} »', {t: tabName(m)}))}">× ${esc(T('Retirer'))}</button>`}</li>`).join('')}</ul>`;
     }
     /** « 🌍 Appliquer partout » ou « 📑 Seulement sur cet onglet : … » (sc = {mode: 'all'|'tab', tab}) */
     function scopeHtml(sc, name) {
@@ -493,7 +493,7 @@
                     <p class="muted">Bleu pâle = comme avant · gris · la couleur principale de l’Apparence (elle suit si tu la changes) · sépia · la couleur des traits de ton thème (✎ Mes thèmes) · une couleur à toi.</p></div>
                 <div class="lcf-set" data-lcf-set="photo" hidden><div class="lcf-k">Ta photo</div><div class="lcf-row"><label class="button small secondary">Choisir une photo…<input type="file" accept="image/*" data-lcf-file hidden></label><button type="button" class="button small secondary" data-lcf-nophoto>Retirer la photo</button><span class="muted" data-lcf-pname></span></div>
                     <div class="lcf-k" style="margin-top:10px"><label for="lcf-blur">Flou</label><output data-lcf-blurout></output></div><input type="range" id="lcf-blur" min="0" max="20" step="1" data-lcf-blur>
-                    <p class="muted">Pâlie par l’intensité et floutée, pour rester derrière sans gêner. Elle reste sur cet ordinateur (pas dans le défaut du site : là-bas, fond uni).</p></div>
+                    <p class="muted">Pâlie par l’intensité et floutée, pour rester derrière sans gêner. Elle reste sur cet ordinateur : elle n’est pas proposée aux autres appareils (chez eux, fond uni).</p></div>
                 <div class="lcf-set"><div class="lcf-k">Sur quelles pages</div><div class="lcf-where">${AREAS.map(([k, l]) => `<label><input type="checkbox" data-lcf-area="${k}"> ${l}</label>`).join('')}</div>
                     <p class="muted">Décoché : fond uni sur ces pages. La carte et les éditeurs plein écran gardent toujours le leur.</p></div>
                 <div class="lcf-set lgd-tabs" data-lcf-set="tabs"><div class="lcf-k">📑 ${esc(T('Fonds par onglet'))}</div><div data-lgd-tabs></div>
@@ -679,7 +679,7 @@
                 <div class="modal-body lcf-mk-home">
                     <p class="muted">${esc(T('Un fond à toi : une petite tuile dessinée qui se répète derrière les pages, toujours très pâle.'))}</p>
                     <div class="lcf-mk-start">
-                        <button type="button" class="button small" data-mk-blank>＋ ${esc(T('Vierge'))}</button>
+                        <button type="button" class="button small" data-mk-blank>＋ ${esc(T('Vierge', {ctx: 'vide'}))}</button>
                         <label class="lcf-mk-from"><span>${esc(T('À partir de…'))}</span><select data-mk-from aria-label="${esc(T('À partir de…'))}">${fromOptions()}</select></label>
                         <button type="button" class="button small secondary" data-mk-fromgo>${esc(T('Partir de ce fond'))}</button>
                         <button type="button" class="button small secondary" data-mk-import>${esc(T('⤒ Importer un fichier…'))}</button>
@@ -692,7 +692,7 @@
                         <input type="text" value="${esc(f.nom)}" maxlength="60" data-mk-name="${esc(f.id)}" aria-label="${esc(T('Nom du fond'))}">
                         <span class="lcf-mk-acts">
                             <button type="button" class="button small" data-mk-use="${esc(f.id)}">${esc(T('Utiliser'))}</button>
-                            <button type="button" class="button small secondary" data-mk-edit="${esc(f.id)}">✏️ ${esc(T('Modifier'))}</button>
+                            <button type="button" class="button small secondary" data-mk-edit="${esc(f.id)}">✎ ${esc(T('Modifier'))}</button>
                             <button type="button" class="icon-button small" data-mk-dup="${esc(f.id)}" title="${esc(T('⧉ Dupliquer'))}" aria-label="${esc(T('⧉ Dupliquer'))}">⧉</button>
                             <button type="button" class="icon-button small" data-mk-export="${esc(f.id)}" title="${esc(T('⤓ Exporter en fichier'))}" aria-label="${esc(T('⤓ Exporter en fichier'))}">⤓</button>
                             <button type="button" class="icon-button small" data-mk-del="${esc(f.id)}" title="${esc(T('🗑 Supprimer'))}" aria-label="${esc(T('🗑 Supprimer'))}">🗑</button>

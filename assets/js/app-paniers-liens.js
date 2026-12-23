@@ -3,7 +3,7 @@
  *  - « ＋ Coller un lien » (l'onglet Paniers, la pastille 🧺, « Prendre depuis… » → De l'extérieur) : l'adresse, la plateforme reconnue SANS
  *    réseau (app-paniers-liens-core.js), le moment repris de l'adresse, le titre écrit par soi, le panier (celui ouvert), « Lier à » des
  *    personnes, des lieux, des enquêtes (le menu de choix unique), le statut, les champs à soi ;
- *  - ⚙️ Réglages avancés ▸ « 🔎 Chercher le titre sur la plateforme » : seulement après un clic, par le service officiel sans clé (oEmbed,
+ *  - ⚙️ Réglages avancés ▸ « 🔍 Chercher le titre sur la plateforme » : seulement après un clic, par le service officiel sans clé (oEmbed,
  *    POST pn_oembed côté serveur) ; « ⚙️ Champs… » : ajouter, renommer, retirer, ranger, montrer / cacher les champs du formulaire
  *    (réglage genealogie-paniers-liens ; les types de champs sont ceux du moteur des catalogues : LCNDA_ART.ft) ;
  *  - la carte d'un lien : ↗ (navigateur, rel="noopener noreferrer"), plateforme, moments « 03:12 on voit… » (un clic : la vidéo à ce moment ↗),
@@ -166,7 +166,7 @@
         return `<div class="pl-form" data-pl-form>${fs.map(part).join('')}
             ${dr.isNew && S.length ? `<div class="pn-f"><span>${esc(T('Statut'))}</span><div class="pl-stt" role="group" aria-label="${esc(T('Statut'))}">${S.map(([k, ic, l]) => `<button type="button" class="pl-sb" data-pl-st="${k}" aria-pressed="${dr.status === k}">${ic} ${esc(T(l))}</button>`).join('')}</div></div>` : ''}
             <details class="pl-adv"${dr.advOpen ? ' open' : ''}><summary>⚙️ ${esc(T('Réglages avancés'))} ▸</summary>
-                <div class="pl-opt"><button type="button" class="button small secondary pn-b is-sec is-sm" data-pl-oembed>🔎 ${esc(T('Chercher le titre sur la plateforme'))}</button>
+                <div class="pl-opt"><button type="button" class="button small secondary pn-b is-sec is-sm" data-pl-oembed>🔍 ${esc(T('Chercher le titre sur la plateforme'))}</button>
                     <p class="pl-pc">${esc(T('✓ le titre exact, sans le recopier · ✗ la plateforme sait qu’on a demandé ce lien (YouTube, Vimeo, PeerTube : leur service officiel, sans clé)'))}</p><p class="pl-omsg" data-pl-omsg aria-live="polite"></p></div>
                 <div class="pl-opt"><button type="button" class="button small secondary pn-b is-sec is-sm" data-pl-fields>⚙️ ${esc(T('Champs…'))}</button>
                     <p class="pl-pc">${esc(T('✓ tes propres cases (texte, date, liste de choix, oui/non, lien, personne…) · ✗ un formulaire plus long'))}</p></div></details>

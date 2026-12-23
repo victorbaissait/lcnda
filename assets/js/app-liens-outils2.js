@@ -136,7 +136,7 @@
             const run = async () => {
                 let r; try { r = await get('lio2_search', {kind, q: q.value.trim(), sort}); } catch (e) { box.innerHTML = `<li class="muted">${esc(e.message)}</li>`; return; }
                 items = r.items || [];
-                box.innerHTML = items.length ? items.map((it, i) => `<li><button type="button" class="lio2-pick" data-lio2-pick="${i}"><span aria-hidden="true">${ICON[it.kind] || ICON[kind] || '🔗'}</span> ${esc(it.title)}${it.sub ? ` <small class="muted">${esc(it.sub)}</small>` : ''}</button></li>`).join('') : `<li class="muted">${esc(T('Rien trouvé.'))}</li>`;
+                box.innerHTML = items.length ? items.map((it, i) => `<li><button type="button" class="lio2-pick" data-lio2-pick="${i}"><span aria-hidden="true">${ICON[it.kind] || ICON[kind] || '🔗'}</span> ${esc(it.title)}${it.sub ? ` <small class="muted">${esc(it.sub)}</small>` : ''}</button></li>`).join('') : `<li>${window.LCNDA_APP.empty(T('Rien trouvé.'))}</li>`;
             };
             q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 220); });
             box.addEventListener('click', e => { const b = e.target.closest('[data-lio2-pick]'); if (!b) return; done = true; resolve(items[Number(b.dataset.lio2Pick)] || null); dlg.close(); });
@@ -342,7 +342,8 @@
                 <span class="lio2-graves-add"><select data-lio2-gday="${x.id}" aria-label="${esc(T('Jour'))}">${days.map(d => `<option value="${d}">${esc(T('Jour {n}', {n: d}))}</option>`).join('')}</select><button type="button" class="button small secondary" data-lio2-gadd="${x.id}">＋ ${esc(T('Étape'))}</button></span></li>`).join('')}</ul></details>`;
             box.querySelectorAll('[data-lio2-gadd]').forEach(b => b.addEventListener('click', async () => {
                 const gid = Number(b.dataset.lio2Gadd), day = Number(box.querySelector(`[data-lio2-gday="${gid}"]`)?.value) || 1;
-                let res; try { res = await post('lio2_make', {from: 'grave', from_id: gid, to: 'trip_stop', trip_id: tid, day}); } catch (e) { return err(e); }
+                if (b._busy) return; b._busy = true; // double clic : une seule étape
+                let res; try { res = await post('lio2_make', {from: 'grave', from_id: gid, to: 'trip_stop', trip_id: tid, day}); } catch (e) { return err(e); } finally { b._busy = false; }
                 const back = () => { S().hEdit = {list: 'field_trips', id: tid}; A().renderList?.(); };
                 back();
                 undoToast(T('🪦 Tombe ajoutée au circuit (jour {n}).', {n: day}), {undo: async () => { await post('lio2_undo', {undo_id: res.undo_id}); back(); }});

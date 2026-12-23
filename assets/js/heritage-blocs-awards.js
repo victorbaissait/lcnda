@@ -126,7 +126,7 @@
     const byYear = (x, y) => (BL.span(x)?.[0] || 9999) - (BL.span(y)?.[0] || 9999) || x.id - y.id;
     const fileIc = it => ART.views.bl_fileicon.text(null, it, {of: 'photo'});
     function tableHtml(list, pid) {
-        return `<div class="ar-scroll"><table class="ar-t bl-awt"><thead><tr><th>Date</th><th>Récompense</th><th>Catégorie</th><th>Épreuve · performance</th><th>Rang</th><th>Lieu · organisateur</th><th></th></tr></thead><tbody>${list.map(it => { const d = it.data || {};
+        return `<div class="ar-scroll"><table class="ar-t bl-awt"><thead><tr><th>${i18n('Date')}</th><th>Récompense</th><th>Catégorie</th><th>Épreuve · performance</th><th>Rang</th><th>Lieu · organisateur</th><th></th></tr></thead><tbody>${list.map(it => { const d = it.data || {};
             return `<tr class="is-click bl-rowbtn" tabindex="0" data-bl-item="${it.id}" data-bl-kind="award" data-pid="${Number(pid) || 0}" data-bl-medium="${esc(d.category || '')}"><td>${esc(BL.when(it))}</td><td>${isFirst(d) ? '<b>' : ''}${esc(it.title)}${isFirst(d) ? '</b>' : ''}${Number(it.person_id) !== Number(pid) && pid ? ` <small class="bl-cited">(${esc(it.owner || '')}${it.my_roles?.length ? ` · ${esc(it.my_roles.join(', '))}` : ''})</small>` : ''}</td><td>${esc(ART.views.bl_aw_cat.text(null, it))}</td><td>${esc(ART.views.bl_aw_event.text(null, it))}</td><td>${esc(ART.views.bl_aw_rank.text(null, it))}</td><td>${U.placeTitle(d.place) ? '📍 ' : ''}${esc(ART.views.bl_aw_where.text(null, it))}</td><td>${esc(fileIc(it))}</td></tr>`; }).join('')}</tbody></table></div>`;
     }
     const MAX = 25;

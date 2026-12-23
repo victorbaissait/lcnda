@@ -35,7 +35,7 @@ function scan_tool_kind(mixed $k): string
 
 function scan_tool_list(PDO $pdo, string $kind): array
 {
-    scan_tool_ensure($pdo);
+    if (!db_table_exists($pdo, 'scan_tool_projects')) { return ['items' => []]; } // 🔒 une lecture ne crée rien : sans la table, rien à montrer
     $s = $pdo->prepare('SELECT id, kind, name, thumb, info, updated_at FROM scan_tool_projects WHERE kind=? ORDER BY updated_at DESC, id DESC');
     $s->execute([$kind]);
     return ['items' => array_map(static fn($r) => ['id' => (int) $r['id'], 'kind' => $r['kind'], 'name' => $r['name'], 'thumb' => $r['thumb'], 'info' => $r['info'], 'updated_at' => $r['updated_at']], $s->fetchAll(PDO::FETCH_ASSOC))];
@@ -43,7 +43,7 @@ function scan_tool_list(PDO $pdo, string $kind): array
 
 function scan_tool_get(PDO $pdo, int $id): array
 {
-    scan_tool_ensure($pdo);
+    if (!db_table_exists($pdo, 'scan_tool_projects')) { throw new RuntimeException('Projet introuvable.'); } // 🔒 une lecture ne crée rien : sans la table, rien à montrer
     $s = $pdo->prepare('SELECT * FROM scan_tool_projects WHERE id=?'); $s->execute([$id]); $r = $s->fetch(PDO::FETCH_ASSOC);
     if (!$r) { throw new RuntimeException('Projet introuvable.'); }
     return ['project' => ['id' => (int) $r['id'], 'kind' => $r['kind'], 'name' => $r['name'], 'doc' => json_decode((string) $r['doc_json'], true) ?: new stdClass(), 'updated_at' => $r['updated_at']]];

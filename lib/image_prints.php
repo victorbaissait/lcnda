@@ -23,6 +23,8 @@ declare(strict_types=1);
  *      image_dup_undo {token}
  */
 
+require_once __DIR__ . '/fusion_fiches.php'; // ff_move_refs, ff_put_back
+
 const IMGPRINT_EXTS = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'avif', 'tif', 'tiff', 'heic'];
 const IMGPRINT_MAX_KP = 160;
 const IMGPRINT_KP_BYTES = 37;      // x (2 octets), y (2), échelle (1), descripteur (32)
@@ -36,7 +38,15 @@ const IMGDUP_REFS = [
     ['photo_map_items', 'media_id'], ['postcards', 'media_id'], ['postcards', 'verso_media_id'],
     ['person_online_sheets', 'screenshot_media_id'], ['archive_digest_media', 'media_id'], ['cited_names', 'media_id'],
     ['media', 'correspondence_reply_to_media_id'],
+    ['photo_comparisons', 'media_a'], ['photo_comparisons', 'media_b'],
 ];
+
+/** Ce qui tient au fichier lui-même (empreintes, versions, visages, mesures) ou au reçu d'une image gardée : ça part avec la photo écartée. */
+const IMGDUP_OF_FILE = ['media_links', 'label_links', 'media_tags', 'photo_comparisons', 'image_prints', 'image_not_duplicates', 'media_versions', 'media_originals', 'photo_media_geo', 'face_prints', 'face_scans', 'gia_fp',
+    'tc_media_meta', 'colis_media_meta', 'colis_imported', 'phone_inbox', 'retouch_projects', 'sens_index', 'cplus_keeps', 'l9a_keeps', 'mr_keeps', 'media_same_links'];
+/** Ce que la photo gardée prend à l'autre quand elle ne l'a pas */
+const IMGDUP_FILL = ['title', 'description', 'transcription', 'date_text', 'document_reference', 'document_title', 'document_url', 'document_pages', 'correspondence_type', 'correspondent_name', 'correspondent_json',
+    'media_subject_type', 'archive_service_id', 'archive_series', 'place_id'];
 
 function image_prints_schema(PDO $pdo): void
 {
@@ -446,7 +456,18 @@ function imgdup_merge(PDO $pdo, array $d): array
         // 3. portrait, albums, recueils, enquêtes, cartes, musée, cartes postales, noms cités…
         foreach (IMGDUP_REFS as [$t, $c]) {
             if ($t === 'media' && $c === 'correspondence_reply_to_media_id') { $moved += imgdup_move_ref($pdo, $t, $c, $oid, $keep, $ops, ' AND id<>?', [$keep]); continue; }
+            if ($t === 'photo_comparisons') { $moved += imgdup_move_ref($pdo, $t, $c, $oid, $keep, $ops, ' AND ' . ($c === 'media_a' ? 'media_b' : 'media_a') . '<>?', [$keep]); continue; } // (la comparaison des deux copies n'a plus d'objet)
             $moved += imgdup_move_ref($pdo, $t, $c, $oid, $keep, $ops);
+        }
+        // … et tout le reste, même dans les tables nées plus tard : albums photo, enquêtes photo, citations, transcriptions, notes, courriers, lettres…
+        $refs = ff_move_refs($pdo, 'media', $keep, $oid, IMGDUP_OF_FILE);
+        $ops[] = ['op' => 'refs', 'done' => $refs, 'from' => $oid, 'to' => $keep]; $moved += count($refs['moved']);
+        $K = imgdup_media($pdo, $keep); $set = [];
+        foreach (IMGDUP_FILL as $c) { if (array_key_exists($c, $K) && trim((string) ($K[$c] ?? '')) === '' && trim((string) ($O[$c] ?? '')) !== '') { $set[$c] = $O[$c]; } }
+        if (isset($set['date_text']) && isset($O['date_calendar'], $K['date_calendar'])) { $set['date_calendar'] = $O['date_calendar']; }
+        if ($set) {
+            $pdo->prepare('UPDATE media SET ' . implode(',', array_map(static fn($c) => $c . '=?', array_keys($set))) . ' WHERE id=?')->execute([...array_values($set), $keep]);
+            $ops[] = ['op' => 'fill', 'id' => $keep, 'before' => array_intersect_key($K, $set), 'after' => $set];
         }
         // 4. les zones identifiées (visages, objets) : remises au même endroit sur la photo gardée
         if ($map) {
@@ -490,7 +511,7 @@ function imgdup_merge(PDO $pdo, array $d): array
     $summary = ($n > 1 ? "$n doublons fusionnés" : '1 doublon fusionné') . ' avec « ' . mb_substr($title, 0, 80) . ' »' . ($mode === 'version' ? ' (gardés en versions)' : ' (mis à la corbeille)');
     $pdo->prepare('INSERT INTO image_dup_merges(token, keep_id, others_json, mode, ops_json, summary) VALUES(?,?,?,?,?,?)')->execute([$token, $keep,
         json_encode(array_map(static fn($o) => ['id' => (int) $o['row']['id'], 'title' => (string) $o['row']['title'], 'filename' => (string) $o['row']['filename'], 'thumbnail' => (string) $o['row']['thumbnail']], array_values($others)), JSON_UNESCAPED_UNICODE),
-        $mode, json_encode($ops, JSON_UNESCAPED_UNICODE), $summary]);
+        $mode, json_encode($ops, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE), $summary]);
     log_change($pdo, 'media', $keep, 'update', $summary, null, ['image_dup_merge' => $token]);
     return ['token' => $token, 'summary' => $summary, 'moved' => $moved, 'tags' => $tags, 'versions' => $versions, 'removed' => array_keys($others)];
 }
@@ -529,6 +550,14 @@ function imgdup_undo(PDO $pdo, array $d): array
             case 'tag':
                 $o = (array) ($op['old'] ?? []);
                 $pdo->prepare('UPDATE media_tags SET media_id=?, x=?, y=?, w=?, h=? WHERE id=? AND media_id=?')->execute([safe_int($o['media_id'] ?? 0), (float) ($o['x'] ?? 0), (float) ($o['y'] ?? 0), (float) ($o['w'] ?? 0), (float) ($o['h'] ?? 0), safe_int($op['id'] ?? 0), safe_int($op['to'] ?? 0)]);
+                break;
+            case 'refs':
+                ff_put_back($pdo, (array) ($op['done'] ?? []), safe_int($op['to'] ?? 0), safe_int($op['from'] ?? 0), 'media');
+                break;
+            case 'fill': // une case retouchée depuis garde ce qu'on y a mis
+                foreach ((array) ($op['before'] ?? []) as $c => $old) {
+                    if (in_array($c, [...IMGDUP_FILL, 'date_calendar'], true)) { $pdo->prepare("UPDATE media SET {$c}=? WHERE id=? AND {$c} IS ?")->execute([$old, safe_int($op['id'] ?? 0), $op['after'][$c] ?? null]); }
+                }
                 break;
             case 'insert':
                 if (($op['table'] ?? '') === 'media_versions') { $pdo->prepare('DELETE FROM media_versions WHERE id=?')->execute([safe_int($op['id'] ?? 0)]); }

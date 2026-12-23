@@ -212,7 +212,8 @@ function doutes_data(PDO $pdo, array $q): array
 function doutes_ancestors(PDO $pdo, int $pid): array
 {
     $out = []; $todo = [$pid]; $n = 0;
-    $s = $pdo->prepare('SELECT f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE fc.child_id=?');
+    $s = $pdo->prepare("SELECT CASE WHEN COALESCE(fc.relation_to_partner1,'') NOT IN ('step','foster') THEN f.partner1_id END, CASE WHEN COALESCE(fc.relation_to_partner2,'') NOT IN ('step','foster') THEN f.partner2_id END
+        FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE fc.child_id=?"); // un beau-père n'est pas un ancêtre (h_not_blood)
     while ($todo && $n++ < 20000) {
         $c = array_pop($todo); $s->execute([$c]);
         foreach ($s->fetchAll(PDO::FETCH_NUM) as $r) { foreach ($r as $p) { $p = (int) $p; if ($p && !isset($out[$p])) { $out[$p] = true; $todo[] = $p; } } }

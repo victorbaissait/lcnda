@@ -18,7 +18,7 @@ require_once __DIR__ . '/bases_officielles_dl.php';
 
 /** les deux bases : [titre, icône] */
 const BO_KINDS = ['mpf' => ['Morts pour la France 1914–1918', '🎖️'], 'leonore' => ['Légion d’honneur — base Léonore', '🏅']];
-const BO_MDH_HOME = 'https://www.memoiredeshommes.sga.defense.gouv.fr/';
+const BO_MDH_HOME = 'https://www.memoiredeshommes.defense.gouv.fr/'; // le site a changé d'adresse (avant : www.memoiredeshommes.sga.defense.gouv.fr)
 const BO_LEONORE_HOME = 'https://www.leonore.archives-nationales.culture.gouv.fr/';
 const BO_MARK = 'LCNDA bases officielles';
 
@@ -82,13 +82,9 @@ function bo_record_url(string $kind, array $r): string
 {
     $ref = (string) ($r['ref'] ?? '');
     if ($kind === 'leonore') { return preg_match('/^w:(\d{1,9})$/', $ref, $m) ? BO_LEONORE_HOME . 'ui/notice/' . $m[1] : ''; }
-    if (preg_match('/^v:(\d{1,12})$/', $ref, $m)) {
-        $id = $m[1]; $l = strlen($id);
-        $s = 'a:8:{s:10:"type_fonds";s:13:"specif_client";s:10:"specif_fct";s:23:"ArkMDHVisionneuseImages";s:18:"specif_nav_par_lot";s:22:"ArkMDHNavigationParLot";s:13:"mdh_fonds_cle";i:1;'
-            . "s:4:\"ref2\";s:$l:\"$id\";s:12:\"id_ark_fiche\";s:$l:\"$id\";" . 's:9:"pyramidal";b:0;s:12:"image_depart";i:0;}';
-        return BO_MDH_HOME . 'fr/arkotheque/arkotheque_visionneuse_archives.php?arko=' . base64_encode($s);
-    }
-    if (preg_match('/^([df]):(\d{1,12})$/', $ref, $m)) { return BO_MDH_HOME . 'fr/arkotheque/client/mdh/' . ($m[1] === 'd' ? 'base_morts_pour_la_france_premiere_guerre' : 'fusilles_premiere_guerre') . '/detail_fiche.php?ref=' . $m[2] . '&debut=0'; }
+    // 🎖 Mémoire des hommes : les adresses directes d'une fiche (« fr/arkotheque/… ») étaient celles de l'ancien site ; leur équivalent sur le
+    // nouveau n'est pas connu, et on n'invente pas un chemin → '' : l'écran propose « Chercher sur Mémoire des hommes » (l'accueil).
+    // Une source déjà enregistrée garde l'adresse qu'elle a.
     return '';
 }
 

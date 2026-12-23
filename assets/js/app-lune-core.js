@@ -344,15 +344,24 @@
     /* ─────────── l'heure du lieu ─────────── */
     const lastSunday = (y, m) => { const j = jd(y, m + 1, 1) - 1; const dow = (Math.floor(j + 1.5)) % 7; return j - dow; }; // jd (0 h) du dernier dimanche du mois
     const inFrance = (lat, lon, country) => (country ? /france|^fr$/i.test(String(country)) : lat > 41 && lat < 51.3 && lon > -5.3 && lon < 9.7);
+    // l'heure d'été en France, jour par jour (base IANA des fuseaux) : [premier jour entier, jour du retour] ; après 1980, le dernier dimanche
+    const ETE = {1916: [615, 1002], 1917: [325, 1008], 1918: [310, 1007], 1919: [302, 1006], 1920: [215, 1024], 1921: [315, 1026], 1922: [326, 1008], 1923: [527, 1007], 1924: [330, 1005], 1925: [405, 1004], 1926: [418, 1003],
+        1927: [410, 1002], 1928: [415, 1007], 1929: [421, 1006], 1930: [413, 1005], 1931: [419, 1004], 1932: [403, 1002], 1933: [326, 1008], 1934: [408, 1007], 1935: [331, 1006], 1936: [419, 1004], 1937: [404, 1003], 1938: [327, 1002],
+        1939: [416, 1119], 1940: [225, 1232], 1976: [328, 926], 1977: [403, 925], 1978: [402, 1001], 1979: [401, 930], 1980: [406, 928]};
+    // 1940-1945 : les périodes à UTC + 2, en zone occupée (heure allemande) et en zone libre ; UTC + 1 le reste du temps
+    const OCCUPEE = [[19400615, 19421102], [19430329, 19431004], [19440403, 19441008], [19450402, 19450916]], LIBRE = [[19410505, 19411006], [19420309, 19421102]];
+    // la ligne de démarcation (tracé simplifié, le même que la météo) : la zone occupée est au nord et à l'ouest
+    const LIGNE = [[-1.24, 43.16], [-.85, 43.6], [-.5, 43.9], [-.24, 44.55], [-.24, 44.92], [.15, 45.65], [.67, 46.01], [.85, 46.6], [1, 47.13], [2.07, 47.22], [2.5, 46.72], [3.33, 46.57], [4.1, 46.45], [4.85, 46.78], [5.49, 47.1], [6, 46.4], [9, 49], [9, 52], [-6, 52], [-6, 43.3], [-1.8, 43.3]];
+    const occupee = (lat, lon) => { let k = false; for (let i = 0, j = LIGNE.length - 1; i < LIGNE.length; j = i++) { const [xi, yi] = LIGNE[i], [xj, yj] = LIGNE[j]; if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) k = !k; } return k; };
     function legalOffset(jdUT, lat, lon, country = '') {
         const solar = {h: lon / 15, legal: false};
         if (!inFrance(lat, lon, country)) return solar;
-        const c = fromJd(jdUT), y = c.y, md = c.m * 100 + c.d;
+        const c = fromJd(jdUT), y = c.y, md = c.m * 100 + c.d, n = y * 10000 + md, ete = ETE[y] && md >= ETE[y][0] && md < ETE[y][1] ? 1 : 0;
         if (jdUT < jd(1891, 3, 15)) return solar; // l'heure solaire de chaque ville
         if (jdUT < jd(1911, 3, 11)) return {h: 9.35 / 60, legal: true}; // l'heure de Paris
-        if (jdUT < jd(1940, 6, 14)) return {h: y >= 1916 && md >= 415 && md < 1005 ? 1 : 0, legal: true}; // GMT, heure d'été ≈ mi-avril → début octobre
-        if (jdUT < jd(1945, 9, 16)) return {h: md >= 401 && md < 1005 ? 2 : 1, legal: true}; // heure allemande, puis la Libération
-        if (y < 1976) return {h: 1, legal: true};
+        if (n < 19400615) return {h: ete, legal: true}; // GMT et ses heures d'été
+        if (n < 19450916) return {h: (n < 19421102 && !occupee(lat, lon) ? LIBRE : OCCUPEE).some(([a, b]) => n >= a && n < b) ? 2 : 1, legal: true}; // heure allemande ou de la zone libre, puis la Libération
+        if (y < 1981) return {h: 1 + ete, legal: true};
         const start = lastSunday(y, 3) + 1 / 24, end = y < 1996 ? lastSunday(y, 9) + 1 / 24 : lastSunday(y, 10) + 1 / 24;
         return {h: jdUT >= start && jdUT < end ? 2 : 1, legal: true};
     }

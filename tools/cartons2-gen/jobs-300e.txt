@@ -1,0 +1,16 @@
+# agrandissement à 300 (suite) : grands mélanges durs, pour les chapitres 22 et 23 — usage : nohup ./run.sh jobs-300e.txt 1 &
+# (graines 1001… : 801–812 et 900–912 servent déjà aux 1 820 publiés)
+HARD 21 1001 25 1.2 1.9 90
+HARD 21 1002 25 1.2 1.9 90
+HARD 21 1003 25 1.2 1.9 90
+HARD 21 1004 25 1.2 1.9 90
+HARD 21 1005 25 1.2 1.9 90
+HARD 21 1006 25 1.2 1.9 90
+HARD 21 1007 25 1.2 1.9 90
+HARD 21 1008 25 1.2 1.9 90
+HARD 21 1009 25 1.2 1.9 90
+21 703 30 0.8 1.4 60
+21 704 30 0.8 1.4 60
+21 705 30 0.8 1.4 60
+21 706 30 0.8 1.4 60
+21 707 30 0.8 1.4 60

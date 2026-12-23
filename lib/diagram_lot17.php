@@ -26,7 +26,7 @@ const DL17_WHAT = ['hidden', 'sources', 'contradictions', 'faces', 'heights', 'h
 const DL17_THUMB_PX = 160;
 const DL17_THUMB_BYTES = 40000;
 
-function dl17_kiosk(): bool { return function_exists('kiosk_state') && !empty(kiosk_state()['on']); }
+function dl17_kiosk(): bool { return (function_exists('kiosk_state') && !empty(kiosk_state()['on'])) || (function_exists('lan_device') && lan_device() !== null); } // 🔒 consultation ou invité du réseau
 
 /** [id => 'living'|'private'] */
 function dl17_hidden(PDO $pdo): array
@@ -54,18 +54,11 @@ function dl17_names(PDO $pdo, bool $mask): array
     return $out;
 }
 
-/** les parents de chacun : [enfant => [père, mère]] (le premier foyer, biologique d'abord — comme anim_people) */
+/** les parents de chacun : [enfant => [père, mère]] (lib/filiation.php) */
 function dl17_parents(PDO $pdo): array
 {
-    $g = []; foreach ($pdo->query('SELECT id, gender FROM persons') as $r) { $g[(int) $r['id']] = (string) $r['gender']; }
-    $out = [];
-    foreach ($pdo->query("SELECT fc.child_id, f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id ORDER BY (fc.relation_to_partner1='biological') DESC, fc.id") as $r) {
-        $c = (int) $r['child_id']; if (isset($out[$c])) { continue; }
-        $fa = 0; $mo = 0;
-        foreach ([(int) $r['partner1_id'], (int) $r['partner2_id']] as $p) { if (!$p) { continue; } if (($g[$p] ?? '') === 'female') { $mo = $mo ?: $p; } else { $fa = $fa ?: $p; } }
-        $out[$c] = [$fa, $mo];
-    }
-    return $out;
+    require_once __DIR__ . '/filiation.php';
+    return filiation_parents($pdo);
 }
 
 /** 🧮 les combinaisons de sortes de sources */
@@ -86,6 +79,7 @@ function dl17_sources(PDO $pdo): array
 function dl17_contradictions(PDO $pdo, bool $mask, bool $all): array
 {
     $names = dl17_names($pdo, $mask);
+    if ($mask) { $names = array_filter($names, static fn($n) => !$n['living']); } // la date et le lieu de naissance d'un vivant ne se donnent pas, même sans son nom
     $WHAT = ['BIRT' => 'Naissance', 'CHR' => 'Baptême', 'BAPM' => 'Baptême', 'MARR' => 'Mariage', 'DEAT' => 'Décès', 'BURI' => 'Sépulture'];
     $fam = []; foreach ($pdo->query('SELECT id, partner1_id, partner2_id FROM families') as $f) { $fam[(int) $f['id']] = array_values(array_filter([(int) $f['partner1_id'], (int) $f['partner2_id']])); }
     $src = [];
@@ -268,6 +262,10 @@ function diagram_lot17_data(PDO $pdo, array $q): array
     if (str_starts_with($what, 'l18c')) { // 📊 lot 18 c : sources en bibliothèque, toile de tout, sources par personne, couleurs des photos, échelle d'accord, qualité des sources, lieux en arbre (lib/diagram_lot18c.php)
         require_once __DIR__ . '/diagram_lot18c.php';
         return diagram_lot18c_data($pdo, $what, $q);
+    }
+    if ($what === 'etefaits') { // 🎆 diagrammes étonnants, lot e : événements, sources, photo et contradictions de chacun (lib/diagram_etonnants-e.php)
+        require_once __DIR__ . '/diagram_etonnants-e.php';
+        return diagram_etonnants_e_data($pdo, $what, $q);
     }
     if (!in_array($what, DL17_WHAT, true)) { throw new LcndaBadInput('Donnée inconnue.'); }
     foreach (['root', 'gens'] as $k) { if (($q[$k] ?? '') !== '' && !preg_match('/^\d{1,9}$/', $q[$k])) { throw new LcndaBadInput('Valeur incorrecte : ' . $k . '.'); } }

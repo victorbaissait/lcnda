@@ -8,7 +8,7 @@
  *     le dessin écrit lui-même (<desc> de heritage-diagrams-render.js).
  *  Jamais une personne vivante ou confidentielle, jamais « Personne #12 » : les lignes d'une personne (pid, vivante, cachée) ne sont pas
  *  nommées ; un nom de personne d'un dessin de famille non plus (seulement les nombres).
- *  Où elle sert : <title>/<desc> + role="img" aria-labelledby sur le dessin montré dans l'app (ext.diagramsInternals.drawSpec) ;
+ *  Où elle sert : <title>/<desc> et role="img" aria-labelledby sur le dessin montré dans l'app (ext.diagramsInternals.drawSpec) ;
  *  les exports (SVG, PDF par l'impression, documents) ; le PNG garde la phrase dans ses informations (iTXt « Description ») ;
  *  au besoin, une ligne sous le diagramme.
  *  Réglages DANS le diagramme (spec.o.pp, comme ♿ Accessibilité de heritage-diagram-perso-plus.js qui existait déjà) :
@@ -161,7 +161,7 @@
         if (tTag) [tId, tTag] = idOf(tTag, tId); else tTag = `<title id="${tId}">${esc(ttl)}</title>`;
         if (dTag) { // texte du type gardé ; notre phrase ajoutée après, seulement si elle apporte quelque chose
             [dId, dTag] = idOf(dTag, dId);
-            if (phrase && phrase !== old && !old.includes(phrase)) dTag = dTag.replace(/<\/desc>$/, `${old ? ' ' : ''}${esc(phrase)}</desc>`);
+            if (phrase && phrase !== old && !old.includes(phrase)) dTag = dTag.replace(/<\/desc>$/, () => `${old ? ' ' : ''}${esc(phrase)}</desc>`);
         } else dTag = `<desc id="${dId}">${esc(phrase)}</desc>`;
         let h = head.replace(/\sdata-dgd-under="[^"]*"/, '');
         if (!/\srole=/.test(h)) h = h.replace(/^<svg\b/, '<svg role="img"');
@@ -241,7 +241,7 @@
         el.addEventListener('click', e => {
             const b = e.target.closest?.('button'); if (!b || !b.closest('[data-dgd-pane]')) return;
             const pane = b.closest('[data-dgd-pane]'), s = api.spec();
-            if (b.hasAttribute('data-dgd-copy')) { try { navigator.clipboard?.writeText(text(s)); A()?.toast?.(T('Phrase copiée.')); } catch (_) {} return; }
+            if (b.hasAttribute('data-dgd-copy')) { window.LCNDA_UI?.colors?.copyText?.(text(s)).then(ok => A()?.toast?.(ok ? T('Phrase copiée.') : T('Copie impossible ici.'), ok ? undefined : 'error')); return; }
             if (kiosk()) return;
             if (b.hasAttribute('data-dgd-rewrite')) { const ed = pane.querySelector('[data-dgd-edit]'); ed.hidden = false; const ta = ed.querySelector('textarea'); ta.value = text(s); ta.focus(); return; }
             if (b.hasAttribute('data-dgd-keep')) { const v = String(pane.querySelector('[data-dgd-text]').value || '').trim().slice(0, 800), before = snap(s);

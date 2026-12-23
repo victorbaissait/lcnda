@@ -244,7 +244,7 @@
             const statuses = {}; for (const [pid, o] of Object.entries(s.overrides || {})) if (o.status) statuses[pid] = {status: o.status};
             R2 = S().compute(s.graph, {deceasedId: s.deceased_id, deathDate: s.death_iso || '', deathText: s.death_date_text, overrides: statuses, t: i18n});
         } catch (_) {}
-        const rows = R2 && !R2.error ? R2.rows.filter(r => r.role !== 'out' && r.share !== '0') : [];
+        const rows = R2 && !R2.error ? R2.rows.filter(r => ['heir', 'parent', 'spouse'].includes(r.role) && r.share !== '0') : [];
         return `<section class="succ-box sp2-second"><h3>👥 ${esc(i18n('Succession de {n}', {n: s.name}))} <small class="muted">${esc(i18n('dossier d’origine {n}', {n: s.number}))}</small></h3>
             ${UI().notice('info', i18n('Deux défunts, deux calculs : les successions restent distinctes.'))}
             ${rows.length ? `<div class="succ-scroll"><table class="succ-table"><thead><tr><th>${esc(i18n('Personne'))}</th><th>${esc(i18n('Lien avec le défunt'))}</th><th>${esc(i18n('Part'))}</th></tr></thead><tbody>${rows.map(r => `<tr><td><button type="button" class="table-link" data-h-person="${r.id}">${esc(r.name)}</button></td><td>${esc(r.kin)}</td><td><b>${esc(r.share)}</b></td></tr>`).join('')}</tbody></table></div>` : `<p class="muted">${esc(R2?.error || i18n('Aucun héritier trouvé d’après les fiches.'))}</p>`}</section>`;
@@ -321,7 +321,7 @@
                 const chk = () => { warn.hidden = !num.value.trim() || C().recNumOk(num.value); }; num.addEventListener('input', chk); chk();
                 d.querySelector('[data-sp2-ar-today]').addEventListener('click', () => { f.ar_date.value = today(); });
                 d.querySelector('[data-sp2-track]')?.addEventListener('click', () => { const u = C().trackUrl(set.rec_url, num.value); if (!u) return toast(i18n('Tape d’abord le numéro.'), 'error'); const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; document.body.appendChild(a); a.click(); a.remove(); });
-                d.querySelector('[data-sp2-copynum]')?.addEventListener('click', () => { navigator.clipboard?.writeText(num.value.trim()).then(() => toast(i18n('Numéro copié'))).catch(() => {}); });
+                d.querySelector('[data-sp2-copynum]')?.addEventListener('click', () => { window.LCNDA_UI?.colors?.copyText?.(num.value.trim()).then(ok => (ok ? toast(i18n('Numéro copié')) : toast(i18n('Copie impossible dans ce navigateur.'), 'error'))); });
             },
             onSubmit: async f => {
                 const body = {op: 'p2_rec_set', courrier_id: kid, kind: f.querySelector('[name=kind]:checked')?.value ?? '', num: f.num.value.trim(), date_envoi: f.date_envoi.value, ar_date: f.ar_date.value, days: Number(f.days.value) || null, reponse_le: f.reponse_le.value, state: f.state.value};
@@ -607,7 +607,7 @@
                 const s = d.querySelector('svg.sp2-map'); if (!s) return;
                 const c2 = s.cloneNode(true); c2.querySelectorAll('.sp2-map-label').forEach(x => x.remove()); c2.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
                 c2.insertAdjacentHTML('afterbegin', '<style>.sp2-map-bg{fill:#f5f3ee}.sp2-map-grid{stroke:#ddd}.sp2-map-pt circle{fill:#2b5bd7;opacity:.8}.sp2-map-n{fill:#fff;font:700 12px sans-serif}.sp2-map-not rect{fill:#8a5a00}</style>');
-                dl(`carte-heritiers${caseId ? '-' + (cur()?.number || '') : ''}.svg`, new Blob([c2.outerHTML], {type: 'image/svg+xml'}));
+                dl(`carte-heritiers${caseId ? '-' + (cur()?.number || '') : ''}.svg`, new Blob([new XMLSerializer().serializeToString(c2)], {type: 'image/svg+xml'}));
                 post({op: 'p2_print', what: 'map', case_id: caseId || 0}).catch(() => {});
             })});
     }

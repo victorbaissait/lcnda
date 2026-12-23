@@ -272,9 +272,9 @@ function export_obsidian(PDO $pdo): never
     $idx = ['---', 'tags: [genealogie]', '---', '', '# Généalogie', '', 'Exporté depuis LCNDA (Le Carnet numérique des ancêtres) le ' . date('d/m/Y') . '.', ''];
     if ($root && isset($pname[$root])) { $idx[] = 'Personne n°1 : ' . $plink($root); $idx[] = ''; }
     $idx[] = '## Personnes (' . count($pname) . ')'; $idx[] = '';
-    $sorted = $pname; asort($sorted, SORT_NATURAL | SORT_FLAG_CASE);
+    $sorted = $pname; uasort($sorted, static fn($a, $b) => fold_cmp((string) $a, (string) $b));
     foreach (array_keys($sorted) as $pid) { $idx[] = '- ' . $plink((int) $pid); }
-    if ($plname) { $idx[] = ''; $idx[] = '## Lieux (' . count($plname) . ')'; $idx[] = ''; $s2 = $plname; asort($s2, SORT_NATURAL | SORT_FLAG_CASE); foreach ($s2 as $n) { $idx[] = '- ' . $link($n); } }
+    if ($plname) { $idx[] = ''; $idx[] = '## Lieux (' . count($plname) . ')'; $idx[] = ''; $s2 = $plname; uasort($s2, static fn($a, $b) => fold_cmp((string) $a, (string) $b)); foreach ($s2 as $n) { $idx[] = '- ' . $link($n); } }
     $files['Généalogie.md'] = implode("\n", $idx) . "\n";
     $tmp = tempnam(sys_get_temp_dir(), 'obsidian');
     if ($tmp === false) { throw new RuntimeException('Fichier temporaire impossible.'); }

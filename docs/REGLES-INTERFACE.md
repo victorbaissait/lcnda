@@ -140,7 +140,7 @@ Maquette : `docs/design/harmonisation-L.html` (versions « Proposé »).
 
 - **Barres d'actions : ⚙ Réorganiser dans ⋯, une ligne sur grand écran, débordement dans ⋯.** Toute barre de boutons du haut d'une page qui a un menu « ⋯ » est « à la carte » : `assets/js/app-barres.js` (`UI.bars`), essais `tests/test-barres.js`.
   - La barre porte une clé stable `data-bar-key` (`UI.pageHeader({barKey: 'fiche'})`, ou `data-bar-key` sur `<header class="page-header">`) ; sans clé, l'en-tête rangé par K5 en reçoit une (`auto:module:…`). Chaque bouton : `data-bar-item="id"` (sinon tiré de son `data-…` ou de son nom), `data-bar-def="button|menu"` pour sa place de départ (sinon la règle K5).
-  - Au bout du ⋯ : « ⚙ Réorganiser cette barre… » : chaque bouton « Affiché » / « Dans ⋯ » / « Masqué », ⠿ glisser ou ↑ / ↓, « ↺ Réinitialiser », « ↶ Annuler » pour chaque changement (jamais `confirm()`). « ⋯ » et « ⚙ Réorganiser » ne se cachent jamais. Gardé dans la base et « 💾 Réglages enregistrés » (`genealogie-barres` ; avant : `lcnda-barres`, repris une fois, une entrée par clé).
+  - Au bout du ⋯ : « ⚙ Réorganiser cette barre… » : chaque bouton « Affiché » / « Dans ⋯ » / « Masqué », ⠿ glisser ou ↑ / ↓, « ↺ Remettre comme au départ », « ↶ Annuler » pour chaque changement (jamais `confirm()`). « ⋯ » et « ⚙ Réorganiser » ne se cachent jamais. Gardé dans la base et « 💾 Réglages enregistrés » (`genealogie-barres` ; avant : `lcnda-barres`, repris une fois, une entrée par clé).
   - Grand écran : une seule ligne ; ce qui ne tient pas passe tout seul dans ⋯ (mesuré, ResizeObserver). ≤ 600 px : la barre peut passer à la ligne, jamais de débordement à 390 px.
   - Les deux états d'une même page (lecture / organisation) gardent les mêmes boutons aux mêmes places (une seule clé) ; un bouton d'organisation (« ＋ Bloc ») reste en lecture et y passe tout seul.
   - Une page qui range déjà sa barre elle-même (enquête : « Boutons du haut » ; fiche personne : « Boutons de l'en-tête ») garde son réglage : `data-bar-own` (débordement seulement) et « ⚙ Réorganiser cette barre… » ouvre sa propre fenêtre.
@@ -151,6 +151,10 @@ Maquette : `docs/design/harmonisation-L.html` (versions « Proposé »).
   - **L'ordre du ⋯** : dans « ⚙ Réorganiser cette barre… », la section « Ordre dans le menu ⋯ » (⠿ glisser, ↑ / ↓ au clavier) ; gardé par barre (`genealogie-barres` → `menu`), « ↺ Revenir au réglage d'origine » (l'ordre de la barre), « ↶ Annuler » ; « ⚙ Réorganiser » reste au bout.
   - **Les aides écrites d'une barre** (« Molette : zoomer · Maj + molette ou glisser : déplacer » des Graphiques) sont des places comme les autres : visibles au départ, « Dans ⋯ » ou « Masqué » au choix (nom clair dans la fenêtre : `data-bar-label`, « 🖱 Aide de la souris »).
   - **Règle durable, pour toute nouvelle barre (pages, fenêtres, panneaux, ex. 🗺 Plan du réseau `data-bar-key="metros-plan"`)** : jamais une rangée de boutons faite à la main ; toujours `app-barres.js` (`data-bar-key`, `data-bar-item`, `UI.bars.arrange(row)`), donc « ⚙ Réorganiser dans ⋯ », une seule ligne sur grand écran, le reste dans ⋯. Style : traits noirs nets, coins carrés, ombre bleue décalée ; thème sombre ; rien ne déborde à 390 px. Un essai vérifie la barre (classe `bar-on`, ⋯ et « ⚙ Réorganiser ») et la largeur à 1440 et 390 px, clair et sombre.
+- **Toute liste à ranger a sa recherche dès 8 éléments** (« Réorganiser cette barre », « Organiser », « Réordonner », « Ranger », colonnes, Réglages…) : `assets/js/app-reorder-search.js` (`UI.reorderSearch`), essai `tests/test-reorganiser-recherche.js`, mode d'emploi dans docs/UI.md « 🔍 Chercher dans une liste à ranger ».
+  - Elle se pose toute seule sur les formes connues (`.order-list > .order-row`, `.dashboard-reorder-list`, `.dgs-plist`, `.h-pet-layout`…) : une nouvelle liste reprend une de ces formes, ou ajoute une ligne à `RULES`. Jamais une recherche faite à la main dans une fenêtre de rangement.
+  - Chercher cache, c'est tout : ni l'ordre ni ce qui est masqué ne changent ; ↑ ↓ rangent dans l'ordre complet ; glisser est en pause.
+  - Chaque ligne : ⠿, numéro, icône (une colonne, vide s'il n'y en a pas), nom **collé à gauche**, puis les boutons à droite. Un nom clair, jamais « • » ni une valeur (« 3 679 évt ») : `data-bar-name` sur la place de la barre ; la clé gardée n'en dépend pas.
 
 ## Menus d'actions (validé)
 
@@ -175,6 +179,23 @@ Maquette : `docs/design/premier-lancement.html`. Code : `lib/premier.php`, `lib/
 - L'écran ne se montre qu'à une base vide : une base qui a des fiches (ou déjà commencée, réglage `genealogie-premier`) ne le voit jamais ; jamais en mode simple ni en mode consultation.
 - Un usage ne change que l'affichage (onglets montrés / cachés par les réglages du menu, onglets à soi, noms, premier écran) : aucune donnée supprimée, réversible dans Réglages → Apparence → « 🧭 Usage de l'app ». Un nouvel usage s'ajoute dans `USAGES` (app-premier.js) et `PREMIER_USAGES` (premier.php).
 - **Base d'exemple** : toujours une généalogie à part (« Mes généalogies »), jamais dans la vraie base ; **personne né après 1950, aucun vivant** (règle de l'utilisateur, vérifiée par `exemple_build` et le test) ; noms inventés, vraies communes ; images dessinées par `scripts/exemple-photos.php` (sépia, sans visage, rien de téléchargé).
+
+## Rien d'oublié quand on transforme (demandé par l'utilisateur — très important)
+
+> « À chaque fois que tu transformes quelque chose, retiens bien de vérifier que rien n'a été oublié. »
+
+- Avant de toucher à un écran, un menu ou une liste : relever **tout** ce qu'il contient (boutons, réglages, raccourcis, textes d'aide, cas vides, mode consultation, téléphone).
+- Après : comparer ligne à ligne avec l'état d'avant. Chaque chose est toujours là, déplacée (et on sait où), ou enlevée exprès (et c'est dit).
+- Un réglage déplacé reste trouvable depuis son ancienne place et par « 🔎 Rechercher un réglage ». Rien de ce que l'utilisateur a déjà réglé ou enregistré ne se perd.
+- Dire le résultat, y compris ce qui n'a pas pu être vérifié.
+
+## Tout dessin se refait (demandé par l'utilisateur — très important)
+
+> « À la condition qu'on puisse refaire le design : que l'utilisateur puisse le refaire simplement ou de manière avancée dans les outils de modification. »
+
+- Chaque diagramme, carte ou illustration fabriqué par l'app passe par « 🎨 Refaire le dessin » (`assets/js/app-refaire-core.js`, `heritage-diagram-refaire.js`) : on touche un morceau, on change sa couleur, son texte, sa taille, sa place, on le cache ou on met une image. En avancé : il s'ouvre morceau par morceau dans le Dessin vectoriel, la mise en page, la Retouche ou en code.
+- Quand on écrit un nouveau dessin : `data-pc="sorte:clé"` et `data-pn="Nom lisible"` sur chaque morceau que quelqu'un pourrait vouloir changer ; une clé stable (tirée du nom de la chose, jamais de son rang) pour que la retouche reste quand les chiffres changent. `fond` = le fond du dessin ; `page` est réservé au fond de la page.
+- Une retouche ne montre jamais ce qui est masqué (personne vivante, confidentielle).
 
 ## Diagrammes : plusieurs données par défaut (validé par l'utilisateur — très important)
 

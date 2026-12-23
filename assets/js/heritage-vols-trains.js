@@ -105,7 +105,7 @@
         const s = stateOf(it), st = it.status || {};
         const route = [st.from || it.dep_name, st.to || it.arr_name].filter(Boolean).join(' → ');
         const when = [arrivalOf(it) && `${st.eta && st.planned && st.eta !== st.planned ? `<s class="muted">${esc(st.planned)}</s> ` : ''}<b>${esc(arrivalOf(it))}</b>`, it.day !== today() ? `<small class="muted">${esc(it.day.split('-').reverse().join('/'))}</small>` : ''].filter(Boolean).join(' ');
-        const lbl = s.key === 'late' ? `+${s.delay} min` : tr(s.label);
+        const lbl = s.key === 'late' ? `+${s.delay} min` : tr(s.label, {ctx: 'voyage'});
         const extra = st.note === 'old' ? tr('dernière position connue à {h}', {h: st.pos?.seen || ''}) : st.note === 'nosignal' ? tr('pas captée pour l’instant (au sol, ou au-dessus de l’océan)') : st.note === 'guess' ? tr('plus captée : sans doute arrivée') : st.note === 'nogtfs' ? tr('horaires SNCF pas encore téléchargés') : st.note === 'notfound' ? tr('ce train ne roule pas ce jour-là dans les horaires SNCF') : st.pos?.between ? tr('entre {a} et {b}', {a: st.pos.between[0], b: st.pos.between[1]}) : '';
         return `<tr data-vt-row="${it.id}"><td>${it.who ? esc(it.who) : '<span class="muted">—</span>'}${it.people ? ` <small class="muted">(${it.people})</small>` : ''}</td>
             <td>${it.kind === 'vol' ? '✈️' : '🚆'} <b>${esc(it.num)}</b></td><td>${esc(route) || '<span class="muted">—</span>'}</td><td>${when || '<span class="muted">—</span>'}</td>
@@ -116,13 +116,14 @@
         const points = [], paths = [];
         list.forEach(it => {
             const st = it.status || {}, s = stateOf(it), col = {green: '#1b7f3b', yellow: '#b26b00', red: '#b3261e', blue: '#2f5dff', grey: '#666'}[s.kind];
-            if (Array.isArray(st.line) && st.line.length > 1) paths.push({coords: st.line, color: col, width: 3, opacity: .7});
-            else if (Number.isFinite(it.dep_lat) && Number.isFinite(it.arr_lat)) paths.push({coords: [[it.dep_lat, it.dep_lon], [it.arr_lat, it.arr_lon]], color: col, width: 2, dashed: true, opacity: .6});
-            if (Number.isFinite(it.arr_lat)) points.push({lat: it.arr_lat, lon: it.arr_lon, label: it.arr_name || tr('Arrivée'), color: '#111', r: 5});
-            if (st.pos && Number.isFinite(st.pos.lat)) points.push({lat: st.pos.lat, lon: st.pos.lon, label: `${it.kind === 'vol' ? '✈️' : '🚆'} ${it.num}${h.ro ? '' : ' · ' + (it.who || '')} · ${st.pos.seen || ''}`, color: col, n: it.kind === 'vol' ? '✈' : '🚆', showLabel: list.length <= 6});
+            const grp = String(it.id), grpLabel = `${it.kind === 'vol' ? '✈️' : '🚆'} ${it.num || ''}${h.ro || !it.who ? '' : ' · ' + it.who}`.trim(); // ⊞ Comparer : un trajet par case
+            if (Array.isArray(st.line) && st.line.length > 1) paths.push({coords: st.line, color: col, width: 3, opacity: .7, grp, grpLabel});
+            else if (Number.isFinite(it.dep_lat) && Number.isFinite(it.arr_lat)) paths.push({coords: [[it.dep_lat, it.dep_lon], [it.arr_lat, it.arr_lon]], color: col, width: 2, dashed: true, opacity: .6, grp, grpLabel});
+            if (Number.isFinite(it.arr_lat)) points.push({lat: it.arr_lat, lon: it.arr_lon, label: it.arr_name || tr('Arrivée'), color: '#111', r: 5, grp, grpLabel});
+            if (st.pos && Number.isFinite(st.pos.lat)) points.push({lat: st.pos.lat, lon: st.pos.lon, label: `${it.kind === 'vol' ? '✈️' : '🚆'} ${it.num}${h.ro ? '' : ' · ' + (it.who || '')} · ${st.pos.seen || ''}`, color: col, n: it.kind === 'vol' ? '✈' : '🚆', showLabel: list.length <= 6, grp, grpLabel});
         });
         if (!ext.miniMap) return '';
-        return ext.miniMap(points, paths, {height: 320, emptyText: tr('Rien à placer sur la carte pour l’instant : la position arrive le jour du voyage.'), ...(h.ro ? {bg: 'offline'} : {})});
+        return ext.miniMap(points, paths, {height: 320, emptyText: tr('Rien à placer sur la carte pour l’instant : la position arrive le jour du voyage.'), ...(h.ro ? {bg: 'offline'} : {}), compare: {kind: 'vols-trains', title: tr('Vols et trains')}});
     }
     function paint(h) {
         const list = trips(h), p = pref(), r = h.ro = ro() || data.ro;
@@ -202,7 +203,7 @@
         const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(tr('Qui aller chercher, et quand'))}</title><style>body{font-family:Georgia,serif;color:#111}table{border-collapse:collapse;width:100%;font-size:11pt}th,td{border:1px solid #999;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eef2f8}h1{font-size:17pt;margin:0 0 4px}.box{display:inline-block;width:14px;height:14px;border:1.5px solid #333}</style></head><body>
             <h1>🚉 ${esc(tr('Qui aller chercher, et quand'))}</h1><p>${esc(tr('État au {d}', {d: new Date().toLocaleString('fr-FR')}))}</p>
             <table><thead><tr><th>✓</th><th>${esc(tr('Jour'))}</th><th>${esc(tr('Arrivée'))}</th><th>${esc(tr('Où'))}</th><th>${esc(tr('Qui'))}</th><th>${esc(tr('Voyage'))}</th><th>${esc(tr('État'))}</th><th>${esc(tr('Note'))}</th></tr></thead><tbody>
-            ${list.map(it => { const s = stateOf(it); return `<tr><td><span class="box"></span></td><td>${esc(it.day.split('-').reverse().join('/'))}</td><td><b>${esc(arrivalOf(it))}</b></td><td>${esc(it.status?.to || it.arr_name)}</td><td>${r ? '' : esc(it.who)}${it.people ? ` (${it.people})` : ''}</td><td>${it.kind === 'vol' ? '✈️' : '🚆'} ${esc(it.num)}</td><td>${esc(s.key === 'late' ? `+${s.delay} min` : tr(s.label))}</td><td>${r ? '' : esc(it.note)}</td></tr>`; }).join('')}</tbody></table></body></html>`;
+            ${list.map(it => { const s = stateOf(it); return `<tr><td><span class="box"></span></td><td>${esc(it.day.split('-').reverse().join('/'))}</td><td><b>${esc(arrivalOf(it))}</b></td><td>${esc(it.status?.to || it.arr_name)}</td><td>${r ? '' : esc(it.who)}${it.people ? ` (${it.people})` : ''}</td><td>${it.kind === 'vol' ? '✈️' : '🚆'} ${esc(it.num)}</td><td>${esc(s.key === 'late' ? `+${s.delay} min` : tr(s.label, {ctx: 'voyage'}))}</td><td>${r ? '' : esc(it.note)}</td></tr>`; }).join('')}</tbody></table></body></html>`;
         if (UI().openPrintDialog) UI().openPrintDialog({title: tr('Qui aller chercher, et quand'), key: 'vols-trains-accueil', zone: tr('Accueil des invités'), photos: false, margin: 12, html: () => html});
         else { const w = root.open('', '_blank'); if (w) { w.document.write(html); w.document.close(); w.print(); } }
     }

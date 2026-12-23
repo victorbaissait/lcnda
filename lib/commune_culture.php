@@ -424,7 +424,7 @@ function cc_rues(PDO $pdo, array $q): array
     $pid = safe_int($q['id'] ?? ($q['person_id'] ?? 0));
     if ($pid) {
         $P = cc_person_data($pdo, $pid);
-        if ($P['private']) { return ['ok' => false, 'private' => true, 'message' => i18n_t('Fiche confidentielle : son nom n’est pas envoyé sur Internet.')]; }
+        if ($P['private']) { return ['ok' => false, 'private' => true, 'message' => i18n_t('Fiche confidentielle ou personne vivante : rien n’est envoyé sur Internet.')]; }
         $r = cc_rues_search($P['last'], '', $fresh);
         if (empty($r['ok'])) { return $r; }
         // « une rue porte peut-être le nom de ton ancêtre » : prénom + nom dans une commune de sa vie
@@ -468,7 +468,7 @@ function cc_person_data(PDO $pdo, int $pid): array
         if ($insee !== '') { $insees[] = $insee; }
     }
     return ['id' => $pid, 'first' => trim(explode(' ', trim((string) $p['first_name']))[0] ?? ''), 'last' => trim((string) $p['last_name']), 'places' => array_values($places),
-        'insees' => array_values(array_unique($insees)), 'private' => (int) $p['is_private'] === 1 || (string) $p['living_status'] === 'living'];
+        'insees' => array_values(array_unique($insees)), 'private' => envoi_fiche($pdo, $pid) !== '']; // 🔒 confidentielle, vivante ou peut-être vivante : rien ne part
 }
 
 function cc_person(PDO $pdo, array $q): array
@@ -540,7 +540,13 @@ function cc_list(PDO $pdo, array $q): array
     if ($kind === 'rues') {
         // les noms de famille les plus portés de la généalogie (jamais ceux des fiches confidentielles ou des vivants seuls)
         $rows = [];
-        $names = $pdo->query("SELECT MIN(last_name) AS last_name, COUNT(*) n FROM persons WHERE TRIM(COALESCE(last_name,''))<>'' AND COALESCE(is_private,0)=0 AND COALESCE(living_status,'')<>'living' GROUP BY UPPER(last_name) ORDER BY n DESC LIMIT " . max(1, min(30, safe_int($q['n'] ?? 12) ?: 12)))->fetchAll(PDO::FETCH_ASSOC);
+        $names = [];
+        foreach ($pdo->query("SELECT id, last_name, living_status FROM persons WHERE TRIM(COALESCE(last_name,''))<>'' AND COALESCE(is_private,0)=0 AND COALESCE(living_status,'')<>'living' ORDER BY UPPER(last_name) DESC, last_name")->fetchAll(PDO::FETCH_ASSOC) as $p) {
+            if ($p['living_status'] !== 'deceased' && envoi_fiche($pdo, (int) $p['id']) !== '') { continue; } // peut-être vivante
+            $k = strtoupper((string) $p['last_name']); $names[$k] ??= ['last_name' => $p['last_name'], 'n' => 0]; $names[$k]['n']++;
+        }
+        usort($names, static fn($x, $y) => $y['n'] <=> $x['n']);
+        $names = array_slice($names, 0, max(1, min(30, safe_int($q['n'] ?? 12) ?: 12)));
         $off = false;
         foreach ($names as $r) {
             $x = cc_rues_search((string) $r['last_name']);

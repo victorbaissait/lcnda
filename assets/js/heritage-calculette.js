@@ -404,7 +404,7 @@
         box.style.gridTemplateColumns = `repeat(${c}, minmax(40px, 1fr))`;
         box.innerHTML = Array.from({length: r * c}, (_, i) => `<input type="text" inputmode="decimal" class="cm-mx-cell" data-ui-off aria-label="Ligne ${Math.floor(i / c) + 1}, colonne ${(i % c) + 1}" value="${esc(old[i] ?? (Math.floor(i / c) === i % c ? '1' : '0'))}">`).join('');
     }
-    const unitsHelper = () => `<form class="cm-conv" data-cm-conv><label class="cm-conv-v">Valeur<input type="text" inputmode="decimal" data-cm-cv value="1" data-ui-off></label><label>De<select data-cm-cfrom></select></label><label>En<select data-cm-cto></select></label><button type="submit" class="button small">Convertir</button></form><p class="cm-ghelp" data-cm-region></p>`;
+    const unitsHelper = () => `<form class="cm-conv" data-cm-conv><label class="cm-conv-v">Valeur<input type="text" inputmode="decimal" data-cm-cv value="1" data-ui-off></label><label>${i18n('De')}<select data-cm-cfrom></select></label><label>En<select data-cm-cto></select></label><button type="submit" class="button small">Convertir</button></form><p class="cm-ghelp" data-cm-region></p>`;
     function fillUnits() {
         const list = C().unitList(st.region).filter(u => u.kind !== 'temp' || true), kinds = {};
         list.forEach(u => { (kinds[u.kind] = kinds[u.kind] || []).push(u); });

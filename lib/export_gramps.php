@@ -318,7 +318,7 @@ function export_gramps(PDO $pdo, ?array &$capture = null): void
     foreach ($d['media'] as $id => $m) {
         $file = trim((string) ($m['filename'] ?? ''));
         $url = trim((string) ($m['document_url'] ?? ''));
-        $src = $file !== '' ? ($mediaPrefix !== '' ? $mediaPrefix . basename($file) : $file) : $url;
+        $src = $file !== '' ? ($mediaPrefix !== '' ? $mediaPrefix . ($m['nom_parti'] ?? basename($file)) : ($m['nom_parti'] ?? $file)) : $url;
         if ($src === '') { continue; }
         $ext = strtolower(pathinfo($src, PATHINFO_EXTENSION));
         $mime = match ($ext) { 'jpg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp', 'tif', 'tiff' => 'image/tiff', 'pdf' => 'application/pdf',

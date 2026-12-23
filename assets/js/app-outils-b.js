@@ -296,7 +296,8 @@
                 const b = e.target.closest('[data-ob-act]'); if (!b || !cols.length) return;
                 const act = b.dataset.obAct;
                 if (act === 'all') copy(cols.map(c => c.hex).join(' '), T('{n} couleurs', {n: cols.length}));
-                if (act === 'mine') { let before = null; try { before = localStorage.getItem('genealogie-recent-colors'); } catch (_) {} // remis tel quel par ↶ Annuler if (!UI().rememberColor) return toast(T('Le sélecteur de couleur de l’app n’est pas là.'), 'error');
+                if (act === 'mine') { let before = null; try { before = localStorage.getItem('genealogie-recent-colors'); } catch (_) {} // remis tel quel par ↶ Annuler
+                if (!UI().rememberColor) return toast(T('Le sélecteur de couleur de l’app n’est pas là.'), 'error');
                     [...cols].reverse().forEach(c => UI().rememberColor(c.hex));
                     (A().undoToast || toast)(T('{n} couleurs ajoutées à mes couleurs', {n: cols.length}), {undo: () => { try { if (before === null) localStorage.removeItem('genealogie-recent-colors'); else localStorage.setItem('genealogie-recent-colors', before); } catch (_) {} }}); }
                 if (act === 'png') { const cv = card(); cv.toBlob(bl => bl && download(bl, `${safeName(name)}-palette.png`), 'image/png'); }

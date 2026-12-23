@@ -108,7 +108,7 @@
                     <label class="span-2">Texte d’accueil de la salle <small>(lu au début de la visite guidée)</small><textarea name="intro" rows="2">${esc(room.intro)}</textarea></label>
                     <label>Taille<select name="size">${[['small', 'Petite (10 × 8 m)'], ['medium', 'Moyenne (14 × 10 m)'], ['large', 'Grande (18 × 12 m)'], ['custom', 'Sur mesure…']].map(([v, l]) => `<option value="${v}" ${(room.settings.size || 'medium') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
                     <span class="h-me-size-custom" data-me-size-custom ${room.settings.size === 'custom' ? '' : 'hidden'}><label>Largeur<input data-unit="m" type="number" name="width" min="2" max="40" step="0.1" value="${esc(room.settings.width ?? 14)}"></label><label>Profondeur<input data-unit="m" type="number" name="depth" min="2" max="40" step="0.1" value="${esc(room.settings.depth ?? 10)}"></label></span>
-                    <label>Sol<select name="floor">${[['light', 'Clair'], ['wood', 'Parquet'], ['stone', 'Pierre'], ['dark', 'Sombre'], ['grass', i18n('Herbe')]].map(([v, l]) => `<option value="${v}" ${(room.settings.floor || 'light') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+                    <label>${i18n('Sol')}<select name="floor">${[['light', 'Clair'], ['wood', 'Parquet'], ['stone', 'Pierre'], ['dark', 'Sombre'], ['grass', i18n('Herbe')]].map(([v, l]) => `<option value="${v}" ${(room.settings.floor || 'light') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
                     <label>Couleur des murs<input type="color" name="wall" value="${esc(room.settings.wall || '#ffffff')}"></label>
                     <div class="h-me-audio">${audioField('room', room)}</div>
                     ${roomExtras(room, data)}
@@ -148,7 +148,7 @@
         dlg.querySelectorAll('[data-me-museum-del]').forEach(b => b.addEventListener('click', guard(async () => { if (!await A().confirmBox('Supprimer ce musée reçu ?', {title: 'Supprimer le musée', okLabel: 'Supprimer le musée'})) return; await post('delete_museum', {id: b.dataset.meMuseumDel}); toast('Musée supprimé.'); dlg.close(); openEditor(0, 0); })));
         dlg.querySelector('[data-me-import]').addEventListener('click', () => {
             const input = Object.assign(document.createElement('input'), {type: 'file', accept: '.zip,application/zip'});
-            input.addEventListener('change', guard(async () => { if (!input.files[0]) return; const fd = new FormData(); fd.append('file', input.files[0]); toast('Import du musée…'); const r = await postForm('museum_import', fd); toast('Musée importé : il est dans « Musées ».'); dlg.close(); openEditor(r.id, 0); }));
+            input.addEventListener('change', guard(async () => { if (!input.files[0]) return; const fd = new FormData(); fd.append('file', input.files[0]); toast('Import du musée…'); const r = await postForm('museum_import', fd); toast('Musée importé : il est dans « Musées ».'); (r.warnings || []).forEach(w => toast(w, 'error', {duration: 20000})); dlg.close(); openEditor(r.id, 0); }));
             input.click();
         });
         dlg.querySelectorAll('[data-me-book-del]').forEach(b => b.addEventListener('click', () => A().deleteWithUndo({action: 'delete_museum_guestbook', body: {id: b.dataset.meBookDel}, type: 'museum_guestbook', id: b.dataset.meBookDel, message: i18n('Message du livre d’or supprimé'), after: () => again()}))); // H7 : ↶ Annuler au lieu de demander
@@ -682,7 +682,7 @@
     }
     function fillDialog(room, done) {
         const P = window.LCNDA_PICKER;
-        const d = ext.openDialog({eyebrow: 'MUSÉE · ' + (room.name || ''), title: '✨ ' + i18n('Remplir la salle'), wide: true, submitLabel: i18n('Remplir'),
+        const d = ext.openDialog({eyebrow: 'MUSÉE · ' + (room.name || ''), title: '✨ ' + i18n('Remplir la salle'), wide: true, submitLabel: i18n('Remplir', {ctx: 'salle'}),
             body: `<div class="form-grid"><fieldset class="span-2 h-me-fs"><legend>${esc(i18n('Avec quoi'))}</legend>${[['person', i18n('Une personne')], ['branch', i18n('Une branche')], ['period', i18n('Une période')]].map(([v, l], i) => `<label class="checkbox-line"><input type="radio" name="mode" value="${v}" ${i ? '' : 'checked'}> ${esc(l)}</label>`).join('')}</fieldset>
                 <div class="span-2" data-me-fwho><span class="pk-lab">${esc(i18n('Personne'))}</span>${P?.pickerField ? P.pickerField({name: 'person_id', kind: 'person', allowCreate: false, value: A().state?.bootstrap?.startPersonId || null}) : ''}</div>
                 <label data-me-fdir hidden>${esc(i18n('Branche'))}<select name="dir"><option value="desc">${esc(i18n('ses descendants'))}</option><option value="anc">${esc(i18n('ses ancêtres'))}</option></select></label>

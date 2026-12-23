@@ -99,7 +99,7 @@ function l10v_http(string $step, string $url, ?array $post = null, bool $raw = f
         if ($post !== null) { $opt[CURLOPT_POST] = true; $opt[CURLOPT_POSTFIELDS] = json_encode($post, JSON_UNESCAPED_SLASHES); }
         curl_setopt_array($ch, $opt + (function_exists('lcnda_curl_tls') ? lcnda_curl_tls() : []));
         curl_exec($ch);
-        $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE); $cut = curl_errno($ch) !== 0;
         unset($ch);
         $last = microtime(true);
         if ($code === 429 && $try === 0 && $retry > 0 && $retry <= 10) { sleep($retry); continue; }
@@ -109,6 +109,7 @@ function l10v_http(string $step, string $url, ?array $post = null, bool $raw = f
     if ($code === 0) { throw new RuntimeException(i18n_t('Pas de connexion à Internet : réessaie quand tu seras connecté.')); }
     if ($code === 429 || $code >= 500) { throw new RuntimeException(i18n_t('Le site est très demandé en ce moment : réessaie dans une minute.')); }
     if ($code < 200 || $code >= 300) { throw new RuntimeException(i18n_t('Le site répond {code}.', ['code' => (string) $code])); }
+    if ($cut) { throw new RuntimeException(i18n_t('Téléchargement interrompu : réessaie.')); } // « 200 », puis la connexion est tombée : ce n'est pas la réponse entière
     $rec = (string) getenv('LCNDA_L10V_RECORD');
     if ($rec !== '' && is_dir($rec)) { @file_put_contents($rec . '/' . $step, $body); }
     if ($raw) { return $body; }
@@ -415,7 +416,8 @@ function l10v_forets_calc(float $lat, float $lon): array
             $cx = max($dx * 256, min($px, $dx * 256 + 256)); $cy = max($dy * 256, min($py, $dy * 256 + 256));
             if (hypot($cx - $px, $cy - $py) > $rp) { continue; }
             $bin = l10v_http("tuile-$X-$Y.png", l10v_wmts_url('IGNF_FORETS-ANCIENNES', $z, $X, $Y), null, true);
-            $im = @imagecreatefromstring((string) $bin); if (!$im) { continue; }
+            if ((string) $bin === '') { continue; }
+            $im = @imagecreatefromstring((string) $bin); if (!$im) { throw new RuntimeException(i18n_t('Réponse illisible du site.')); } // rien n'est calculé, ni gardé, avec un trou dans la carte
             $seen++;
             $W = imagesx($im); $H = imagesy($im);
             for ($y = 0; $y < $H; $y += $step) {

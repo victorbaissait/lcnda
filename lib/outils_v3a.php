@@ -104,7 +104,7 @@ function ov3a_proxy_make(string $src): array
     foreach ($tries as [$out, $codec]) {
         $tmp = $out . '.' . getmypid() . '.part'; // un fichier à soi : deux demandes en même temps ne se mélangent pas
         @unlink($tmp);
-        $cmd = $to . escapeshellarg($ff) . ' -nostdin -v error -y -i ' . escapeshellarg($file) . ' -t ' . OV3A_PROXY_MAX_SECONDS . ' -vf ' . $vf . ' -r 25 ' . $codec . ' -f ' . (str_ends_with($out, '.mp4') ? 'mp4' : 'webm') . ' ' . escapeshellarg($tmp);
+        $cmd = $to . escapeshellarg($ff) . ' -nostdin -v error -y -format_whitelist ' . MEDIA_FFMPEG_FORMATS . ' -i ' . escapeshellarg($file) . ' -t ' . OV3A_PROXY_MAX_SECONDS . ' -vf ' . $vf . ' -r 25 ' . $codec . ' -f ' . (str_ends_with($out, '.mp4') ? 'mp4' : 'webm') . ' ' . escapeshellarg($tmp);
         $o = []; $code = 1; exec($cmd . ' 2>&1', $o, $code);
         if ($code === 0 && is_file($tmp) && filesize($tmp) > 0 && @rename($tmp, $out)) { ov3a_proxy_trim($dir); return ['src' => $src, 'url' => ov3a_proxy_url($src), 'made' => true]; }
         @unlink($tmp); $err = mb_substr(implode(' ', $o), 0, 200);
@@ -156,13 +156,18 @@ function ov3a_proxy_serve(string $src): never
 }
 
 /** les fiches pour les bandeaux nom : [{id, name, birth, death, job, hidden}] (au plus 50) */
-function ov3a_people(PDO $pdo, array $ids): array
+/**
+ * Les fiches des bandeaux nom. $living (🎬 montage plus pro) : le propriétaire, sur SON ordinateur, choisit d'écrire aussi les années
+ * et le métier d'une personne vivante ou confidentielle dans SA vidéo — jamais en mode consultation (refusé plus haut) ni pour un appareil invité du réseau local.
+ */
+function ov3a_people(PDO $pdo, array $ids, bool $living = false): array
 {
     $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', $ids), static fn($i) => $i > 0))), 0, 50);
     if (!$ids) { return ['people' => []]; }
     $hidden = [];
     if (function_exists('cl_hidden_people')) { $hidden = cl_hidden_people($pdo, $ids); }
     else { foreach ($ids as $i) { $hidden[$i] = true; } } // sans la règle commune : rien de plus que le nom (fail-closed)
+    if ($living && !ov3a_kiosk() && (!function_exists('lan_device') || lan_device() === null)) { $hidden = []; }
     $cols = array_column($pdo->query('PRAGMA table_info(persons)')->fetchAll(PDO::FETCH_ASSOC), 'name');
     $occ = in_array('occupation', $cols, true) ? 'p.occupation' : "''";
     // un événement privé ne donne ni date ni métier
@@ -195,7 +200,8 @@ function outils_v3a_dispatch(PDO $pdo, string $action, bool $isWrite, array $pay
             if ($op === 'proxy_list') { $s = json_decode((string) ($_GET['srcs'] ?? '[]'), true); json_response(ov3a_proxy_list(is_array($s) ? $s : [])); }
             if ($op === 'people') {
                 if (!function_exists('cl_hidden_people') && is_file(__DIR__ . '/carte_libre.php')) { require_once __DIR__ . '/carte_libre.php'; }
-                json_response(ov3a_people($pdo, explode(',', (string) ($_GET['ids'] ?? ''))));
+                if (!function_exists('lan_device') && is_file(__DIR__ . '/reseau_local.php')) { require_once __DIR__ . '/reseau_local.php'; }
+                json_response(ov3a_people($pdo, explode(',', (string) ($_GET['ids'] ?? '')), (string) ($_GET['living'] ?? '') === '1'));
             }
             json_response(['error' => 'Demande inconnue.'], 400);
         }

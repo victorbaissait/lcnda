@@ -49,9 +49,7 @@ function w3_hidden(PDO $pdo): array
 
 function w3_fold(string $s): string
 {
-    $s = mb_strtolower(trim($s));
-    $t = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s);
-    return trim((string) preg_replace('/[^a-z0-9]+/', ' ', $t !== false && $t !== '' ? $t : $s));
+    return trim((string) preg_replace('/[^a-z0-9]+/', ' ', ascii_fold(mb_strtolower(trim($s)))));
 }
 
 /** « AAAA-MM-JJ » et une vraie date (une date tapée de travers, « 2026-13-40 », ferait planter DateTimeImmutable) */
@@ -380,7 +378,7 @@ function w3_montrables(PDO $pdo, array $q): array
             return $out;
         } finally { if ($saved !== null) { $_GET['death_cutoff_year'] = $saved; } }
     };
-    $soon = function_exists('calc_cached') ? calc_cached($pdo, 'w3_montrables_' . $years, ['persons', 'events', 'event_types', 'families', 'family_children'], [date('Y'), $years], $calc) : $calc();
+    $soon = function_exists('calc_cached') ? calc_cached($pdo, 'w3_montrables_' . $years, ['persons', 'events', 'event_types', 'families', 'family_children', 'census_members', 'census_records'], [date('Y'), $years], $calc) : $calc();
     $priv = w3_hidden($pdo);
     $soon = array_filter(is_array($soon) ? $soon : [], static fn($y, $id) => !isset($priv[(int) $id]), ARRAY_FILTER_USE_BOTH);
     asort($soon, SORT_NUMERIC);

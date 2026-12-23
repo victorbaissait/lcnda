@@ -542,7 +542,7 @@
             period: s => [s.y, s.y2 ?? s.y], geo: s => (s.lat !== null && s.r !== -1 ? [s.lat, s.lon] : null), geoCircle: s => (s.r > 0 ? {lat: s.lat, lon: s.lon, km: s.r} : null)},
         {id: 'et_ouvrages', icon: '🌉', label: T('Ponts, canaux, écluses, tunnels, aqueducs'), group: 'Le lieu', source: SRC_TXT.ouvrages, sourceUrl: SRC_URL.ouvrages, enabled: () => on('ouvrages'),
             load: async () => (await rowsOf('ouvrages')).map(w => ({...w, name: w.n, kind: T(KIND[w.k] || w.k), year: w.y, src: w.frwiki ? wpUrl(w.frwiki) : wdUrl(w.q)})),
-            fields: [{key: 'name', label: T('Ouvrage'), type: 'text'}, {key: 'kind', label: T('Genre'), type: 'enum', values: Object.values(KIND).map(x => T(x))}, {key: 'year', label: T('Construit ou ouvert'), type: 'year'},
+            fields: [{key: 'name', label: T('Ouvrage'), type: 'text'}, {key: 'kind', label: T('Genre', {ctx: 'sorte'}), type: 'enum', values: Object.values(KIND).map(x => T(x))}, {key: 'year', label: T('Construit ou ouvert'), type: 'year'},
                 {key: 'cross', label: T('Franchit'), type: 'text'}, {key: 'mat', label: T('Matériau'), type: 'enum'}, {key: 'country', label: T('Pays'), type: 'enum'}, {key: 'src', label: T('Source'), type: 'url'}],
             period: w => [w.y, null], geo: w => [w.lat, w.lon]},
         {id: 'et_nouveautes', icon: '💡', label: T('Les nouveautés : train, photo, timbre, téléphone, avion, radio…'), group: 'Le monde', source: SRC_TXT.nouveautes, sourceUrl: SRC_URL.nouveautes, enabled: () => on('nouveautes'),

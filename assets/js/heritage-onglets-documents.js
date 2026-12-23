@@ -493,7 +493,7 @@
         await reloadAll(); if (!cur) render();
         if (!gone.length) return;
         A().undoToast?.(gone.length > 1 ? T('{n} supprimés', {n: plural(gone.length, 'document')}) : T('Document « {t} » supprimé', {t: gone[0].title}), {
-            undo: async () => { for (const d of gone.slice().reverse()) await A().api('restore_last_delete', {}, {method: 'POST', body: {entity_type: 'media', entity_id: d.id}}); await reloadAll(); },
+            undo: async () => { let left = 0; for (const d of gone.slice().reverse()) left += Number((await A().api('restore_last_delete', {}, {method: 'POST', body: {entity_type: 'media', entity_id: d.id}})).result?.skipped) || 0; await reloadAll(); return {left}; },
             redo: async () => { for (const d of gone) await A().api('delete_media', {}, {method: 'POST', body: {media_id: d.id}}); await reloadAll(); }});
     }
     /* ⤓ un .zip « rangé » (sans compression : les images le sont déjà) : les fichiers + documents.csv — par le fabricant commun LCNDA_SHEET.zipStore (app-tableur-engine.js ; 🗜 plus de second fabricant ici) */
@@ -934,7 +934,7 @@
                 primary: ro ? '' : '<button type="button" class="button" data-ong-edit>✎ Modifier</button>',
                 // 🔎 Enquête photo (heritage-enquete-photo.js) : à côté de l'Atelier ; devient « 🔎 Enquête · 5 indices · lieu probable » ; en consultation, seulement s'il y en a une
                 actions: ro ? [ext.enquetePhoto ? epBtn(d) : ''].filter(Boolean) : [isImg && ext.openActTranscriber ? `<button type="button" class="button secondary" data-ong-tx title="${esc(T('Ouvrir l’outil de transcription complet sur cette image'))}">${esc(T('📜 Atelier de transcription'))}</button>` : '', ext.enquetePhoto ? epBtn(d) : '', SF()?.rangeButtonHtml ? SF().rangeButtonHtml('document', id, d.title) : ''].filter(Boolean), more})}
-            <button type="button" class="button small secondary ong-back" data-ong-back>← Liste</button>
+            <button type="button" class="button small secondary ong-back" data-ong-back>← ${T('Liste')}</button>
             <div class="ong-dup" data-ong-dup hidden></div>
             <div class="ong-doc">
                 <figure class="ong-view">${isImg ? `<button type="button" class="ong-big" data-ong-view title="Voir en grand"><img src="${src}" alt="" data-ong-img></button>` : `<button type="button" class="ong-big is-file" data-ong-view><span aria-hidden="true">${icon}</span><small>${esc(d.filename || 'Pas de fichier')}</small></button>`}
@@ -943,7 +943,7 @@
                 <div class="card ong-fields" data-ong-fields><h3>Description</h3>${labelsOf(lite).length ? `<p class="ong-labels-line">${labelsOf(lite).map(l => `<span class="ong-label" style="${l.color ? `--ong-lc:${esc(l.color)}` : ''}">🏷 ${esc(l.name)}</span>`).join(' ')}</p>` : ''}<dl>
                     ${field('Sorte', UI().badge ? UI().badge(kindWord({...d, sort}), 'grey') : kindWord({...d, sort}), true)}
                     ${field(T('Cote', {ctx: 'archives'}), d.cote)}
-                    ${d.date_text ? `<dt>Date</dt><dd>${esc(d.date_text)}${readDate?.ok ? `<small class="ong-ok">✓ Compris : ${esc(readDate.label)}${readDate.extra ? ` ${esc(readDate.extra)}` : ''}</small>` : ''}</dd>` : ''}
+                    ${d.date_text ? `<dt>${T('Date')}</dt><dd>${esc(d.date_text)}${readDate?.ok ? `<small class="ong-ok">✓ Compris : ${esc(readDate.label)}${readDate.extra ? ` ${esc(readDate.extra)}` : ''}</small>` : ''}</dd>` : ''}
                     ${field('Lieu', (d.places || []).map(p => `📍 ${esc(p.name)}`).join(', '), true)}
                     ${field('Fonds · série', [d.service, d.series].filter(Boolean).join(' › '))}
                     ${field('Pages', d.pages)}
@@ -957,7 +957,7 @@
             <section class="card ong-sec ong-recsec" data-ong-recueil hidden></section>
             <section class="card ong-sec ong-pagessec" data-ong-pages hidden></section>
             <section class="card ong-sec ong-linkssec" data-ong-links hidden></section>
-            ${d.description ? `<section class="card ong-sec"><h3>Notes</h3><p class="ong-pre">${esc(d.description)}</p></section>` : ''}
+            ${d.description ? `<section class="card ong-sec"><h3>${T('Notes')}</h3><p class="ong-pre">${esc(d.description)}</p></section>` : ''}
             ${trHtml(d, isImg, ro)}
             <section class="card ong-sec"><h3>${esc(T('Personnes reliées'))} · ${ppl.length}</h3>${ppl.length ? `<div class="ong-people">${ppl.map(personChip).join('')}</div>` : (A().empty ? A().empty('Aucune personne reliée à ce document.', {icon: '👤'}) : '')}${unlinked(d)}</section>
             ${(d.links || []).length ? `<section class="card ong-sec"><h3>${esc(T('Relié à'))}</h3><ul class="ong-links">${d.links.map(l => `<li>${esc(l.label)}</li>`).join('')}</ul></section>` : ''}

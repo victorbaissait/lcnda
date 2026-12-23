@@ -125,7 +125,7 @@
             const before = ed.site.v5a ? JSON.parse(JSON.stringify(ed.site.v5a)) : undefined; v = read(f);
             if (JSON.stringify(before) === JSON.stringify(v)) return true;
             ed.site.v5a = v; ed.changed(true);
-            if (!quiet) A().undoToast?.(i18n('Réglages du site familial changés'), {undo: () => { if (before === undefined) delete ed.site.v5a; else ed.site.v5a = before; ed.changed(true); }, redo: () => { ed.site.v5a = v; ed.changed(true); }});
+            if (!quiet) ed.undoPart(i18n('Réglages du site familial changés'), () => ed.site.v5a, x => { if (x === undefined) delete ed.site.v5a; else ed.site.v5a = x; ed.changed(true); }, before);
             return true;
         };
         const paintQr = d => { const u = siteUrl(d.querySelector('[name=url]').value), box = d.querySelector('[data-sw5-qrimg]'), info = d.querySelector('[data-sw5-qrinfo]');
@@ -135,7 +135,8 @@
             onOpen: d => {
                 d.classList.add('sw5-dlg'); const f = d.querySelector('form');
                 if (fav) d.querySelector('[data-sw5-fav]').appendChild(fav);
-                const pwBox = () => { d.querySelector('[data-sw5-pw]').hidden = !(f.elements.lock.checked && f.elements.people.checked); };
+                const hasLocked = () => (ed.site.avA?.locked || []).length > 0; // ✨ des pages écrites à la main verrouillées (heritage-site-web-avance.js)
+                const pwBox = () => { d.querySelector('[data-sw5-pw]').hidden = !(f.elements.lock.checked && (f.elements.people.checked || hasLocked())); };
                 pwBox(); paintQr(d); f.addEventListener('change', () => { pwBox(); paintQr(d); }); f.elements.url.addEventListener('input', () => paintQr(d));
                 d.querySelector('[data-sw5-ogimg]').addEventListener('click', async () => { const m = await ext.pickImage?.({eyebrow: i18n('MON SITE WEB'), title: i18n('Image de partage (Open Graph)'), filters: false}); if (!m?.filename) return; v.ogImage = m.filename; d.querySelector('[data-sw5-ogname]').textContent = m.filename; d.querySelector('[data-sw5-ogx]').hidden = false; });
                 d.querySelector('[data-sw5-ogx]').addEventListener('click', e => { v.ogImage = ''; d.querySelector('[data-sw5-ogname]').textContent = i18n('aucune'); e.target.hidden = true; });
@@ -146,7 +147,7 @@
                     f.elements.ntitle.value = ''; f.elements.ntext.value = ''; newsBox.innerHTML = newsHtml(); apply(f, true); });
                 newsBox.addEventListener('click', e => { const li = e.target.closest('[data-sw5-n]'); if (!li) return; const i = Number(li.dataset.sw5N);
                     if (e.target.closest('[data-sw5-ndel]')) { const old = v.news[i]; v.news.splice(i, 1); newsBox.innerHTML = newsHtml(); apply(f, true);
-                        A().undoToast?.(i18n('Actualité supprimée'), {undo: () => { v.news.splice(i, 0, old); if (newsBox.isConnected) { newsBox.innerHTML = newsHtml(); apply(f, true); } else { ed.site.v5a = clean({...ed.site.v5a, news: v.news}); ed.changed(true); } }}); return; }
+                        A().undoToast?.(i18n('Actualité supprimée'), {undo: () => { if (ed.closed) throw new Error(i18n('Le site est fermé.')); const cur = newsBox.isConnected ? v : clean(ed.site.v5a), L = cur.news; if (L.some(n => n.id === old.id)) return {already: true}; L.splice(i, 0, old); if (newsBox.isConnected) { newsBox.innerHTML = newsHtml(); apply(f, true); } else { ed.site.v5a = cur; ed.changed(true); } }}); return; }
                     if (e.target.closest('[data-sw5-nedit]')) { const n = v.news[i]; editing = i; f.elements.ndate.value = n.date; f.elements.ntitle.value = n.title; f.elements.ntext.value = n.text; d.querySelector('[data-sw5-nadd]').textContent = i18n('✓ Garder la modification'); f.elements.ntitle.focus(); } });
                 d.querySelector('[data-sw5-qrlay]').addEventListener('click', () => { const u = siteUrl(f.elements.url.value); if (!u) return UI().fail?.(f.elements.url, i18n('⛔ Donne d’abord l’adresse du site.')); qrToLayout(u, ed.site.settings?.title || ''); });
                 const out = d.querySelector('[data-sw5-out]');
@@ -154,7 +155,7 @@
                 d.querySelector('[data-sw5-check]').addEventListener('click', async () => { if (!await ready()) return; out.textContent = i18n('Je vérifie…');
                     try { const r = await A().api('website_v5a', {}, {method: 'POST', body: {id: ed.id, mode: 'check'}}); out.innerHTML = summaryHtml(r.summary); ext.siteV5a.lastCheck = r; } catch (e) { out.textContent = e.message; } });
                 d.querySelector('[data-sw5-zip]').addEventListener('click', async () => {
-                    const lock = f.elements.lock.checked && f.elements.people.checked, pw = f.elements.pw.value;
+                    const lock = f.elements.lock.checked && (f.elements.people.checked || hasLocked()), pw = f.elements.pw.value;
                     if (lock && pw.length < 8) return UI().fail?.(f.elements.pw, i18n('⛔ 8 caractères au moins.'));
                     if (lock && pw !== f.elements.pw2.value) return UI().fail?.(f.elements.pw2, i18n('⛔ Les deux mots de passe ne sont pas les mêmes.'));
                     if (!await ready()) return; out.textContent = i18n('Je fabrique le site…');

@@ -175,7 +175,7 @@ async function sandbox() {
             ['les conscrits et leur taille', 'conscripts'], ['de père en père', 'directline'], ['les contradictions entre sources', 'contradict'], ['un mur des visages', 'facewall'], ['une matrice de nuages de points', 'splom'],
             ['le pouvoir d’achat en jours de travail', 'purchase'], ['un nuage de mots en forme de France', 'wordcloud'], ['loin du berceau en cercles concentriques', 'vieberceau', 'rings']]) {
             const r = AS.suggest(q, D); assert.equal(r.items[0]?.kind, kind, q);
-            if (preset) assert.ok(r.items[0].preset === preset || r.items[0].spec?.o?.view === 'rings' || JSON.stringify(r.items[0].spec) === JSON.stringify({ kind, ...R.KINDS[kind].presets.find(p => p.id === preset).sample() }) || true, q);
+            if (preset) assert.deepEqual(JSON.parse(JSON.stringify(r.items[0].spec)), JSON.parse(JSON.stringify({ ...R.KINDS[kind].presets.find(p => p.id === preset).sample(), kind })), `${q} : le modèle « ${preset} »`);
             assert.doesNotMatch(R.svg(r.items[0].spec, 600), /Dessin impossible|NaN/, q);
         }
         for (const q of ['bonjour la météo', 'combien de temps', 'qui suis-je']) { const r = AS.suggest(q, D); assert.ok(!r.items.length || !['barrace', 'twotier', 'kincanon', 'pareto'].includes(r.items[0].kind) || /pas compris/.test(r.message), q); }

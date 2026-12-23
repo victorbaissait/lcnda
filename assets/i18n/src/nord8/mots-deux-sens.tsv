@@ -1,0 +1,158 @@
+fr ¦ tr
+# Mots à deux sens : le même mot français, une autre traduction selon l’endroit (« contexte|Mot », ou le mot avec son pictogramme)
+# Jeux : une partie qu’on joue (pas la partie d’un morceau)
+↺ Nouvelle partie ¦ ↺ Yeni oyun
+🔄 Nouvelle partie ¦ 🔄 Yeni oyun
+▶ Nouvelle partie ¦ ▶ Yeni oyun
+🔁 Nouvelle partie ¦ 🔁 Yeni oyun
+# Réglages avancés (pas « avancé d’un cran »)
+✨ Avancé ¦ ✨ Gelişmiş
+# Coupé = éteint, arrêté (pas « coupé » du blason)
+correcteur|Coupé ¦ Kapalı
+eteint|Coupé ¦ Kapalı
+# Rendu : un objet prêté est rendu ; un travail est à rendre (pas le rendu d’une image)
+pret|Rendu ¦ Geri verildi
+echeance|Rendu ¦ Teslim
+# Vierge = vide, à remplir (pas la constellation)
+vide|Vierge ¦ Boş
+# Lire, lecture : un texte, un document (pas un son ni une vidéo)
+texte|Lire ¦ Oku
+👁 Lire ¦ 👁 Okuma
+📖 Lire ¦ 📖 Oku
+texte|Lecture ¦ Okuma
+theatre|Lecture ¦ Okuma
+# Diffusion : faire connaître un site ; passer à la télévision (pas la lumière diffuse)
+🚀 Diffusion ¦ 🚀 Yayın
+tele|Diffusion ¦ Yayın
+# Indice : ce qui met sur la voie (le mot seul) ; un coup de pouce dans un jeu ; le petit chiffre en bas (typographie)
+typo|Indice ¦ Alt simge
+jeu|Indice ¦ İpucu
+💡 Un indice ¦ 💡 Bir ipucu
+# Planche à découper aux ciseaux (pas celle de la cuisine)
+papier|Planche à découper ¦ Kesme sayfası
+# Reçu : un envoi, un document est arrivé (le mot seul) ; un compagnon est reçu, admis
+compagnon|Reçu ¦ Kabul edildi
+# Séjour : passer quelques jours quelque part (pas la pièce de la maison)
+visite|Séjour ¦ Konaklama
+＋ Séjour ¦ ＋ Konaklama
+# Personne = aucun (pas « une personne »)
+aucun|Personne ¦ Hiç kimse
+# Genre : celui d’un film, d’un livre, d’une musique ; une sorte (le mot seul : homme ou femme)
+oeuvre|Genre ¦ Tür
+sorte|Genre ¦ Tür
+# Les rangs d’une espèce animale ou végétale : genre, classe, ordre, famille
+taxon|Genre ¦ Cins
+taxon|Classe ¦ Sınıf
+taxon|Ordre ¦ Takım
+taxon|Famille ¦ Familya
+# Ordre : appris à un chien ; ordre religieux (le mot seul : l’ordre dans lequel on range)
+＋ Ordre ¦ ＋ Komut
+🎓 Ordre ¦ 🎓 Komut
+religion|Ordre ¦ Tarikat
+# Chaleur : celle d’une chienne ; une carte de chaleur (le mot seul : la chaleur des couleurs)
+＋ Chaleur ¦ ＋ Kızgınlık
+🌡 Chaleur ¦ 🌡 Kızgınlık
+carto|Chaleur ¦ Isı haritası
+# Scène : celle d’un film ou d’un récit (le mot seul : la scène du théâtre)
+film|Scène ¦ Sahne
+# Saison : d’une série, d’un sport ou d’un théâtre, d’un nichoir (le mot seul : la saison de l’année)
+serie|Saison ¦ Sezon
+serie|Saisons ¦ Sezonlar
+sport|Saison ¦ Sezon
+nid|Saison ¦ Sezon
+# Tableau : celui où l’on épingle (enquête, annonces) ; une peinture (le mot seul : lignes et colonnes)
+enquete|Tableau ¦ Pano
+📌 Tableau ¦ 📌 Duyuru panosu
+🖼 Tableau ¦ 🖼 Tablo
+peinture|Tableau ¦ Tablo
+# Palmarès : les gagnants d’un concours ; les meilleurs scores (le mot seul : les prix reçus par une personne)
+gagnants|Palmarès ¦ Kazananlar
+scores|Palmarès ¦ En iyi skorlar
+# Rejouer : refaire un calcul (le mot seul : rejouer une partie ; « forme|Rejouer » : revoir une animation)
+calcul|Rejouer ¦ Yeniden çalıştır
+# Instantané : une copie à un moment donné (le mot seul : tout de suite)
+copie|Instantané ¦ Anlık görüntü
+📸 Instantané ¦ 📸 Anlık görüntü
+# La feuille : la feuille de marque du Yams (le mot seul : la feuille de papier)
+yams|La feuille ¦ Puan kâğıdı
+# Diapositive : la photo sur film (le mot seul : la page d’une présentation)
+photo|Diapositive ¦ Dia
+# Présentation : un diaporama ; qui présente une émission ; quelques mots pour présenter (le mot seul : la disposition à l’écran)
+🖥️ Présentation ¦ 🖥️ Sunum
+emission|Présentation ¦ Sunucular
+texte|Présentation ¦ Tanıtım
+# Dossier : une affaire (succession, preuve) ; les papiers d’un animal (le mot seul : le dossier où l’on range des fichiers)
+affaire|Dossier ¦ Dosya
+animal|Dossier ¦ Belgeler
+# Proposer : l’app ou un cousin fait une proposition (le mot seul : proposer une réponse dans un jeu)
+✎ Proposer ¦ ✎ Öner
+# Remplir : un formulaire, une salle (le mot seul : remplir de couleur)
+✎ Remplir ¦ ✎ Doldur
+＋ Remplir ¦ ＋ Doldur
+champ|Remplir ¦ Doldur
+salle|Remplir ¦ Doldur
+# Poser : poser des cartes sur la table (le mot seul : insérer)
+jeu|Poser ¦ Yere aç
+# Analyse : une prise de sang (le mot seul : l’analyse en mathématiques)
+＋ Analyse ¦ ＋ Tahlil
+🧪 Analyse ¦ 🧪 Tahlil
+# Nouveau site : un site web (« ＋ Nouveau site » seul : un lieu où l’on suit des animaux)
+web|＋ Nouveau site ¦ ＋ Yeni web sitesi
+# arrivé : à destination, en avion ou en train (le mot seul : a fini la course)
+voyage|arrivé ¦ vardı
+# Classe : celle de l’école ; une catégorie (le mot seul : l’année de recrutement des soldats)
+ecole|Classe ¦ Sınıf
+Classe : ¦ Sınıf:
+sorte|Classe ¦ Sınıf
+# Capitale : la ville (le mot seul : la première lettre en majuscule)
+⭑ Capitale ¦ ⭑ Başkent
+# Carnet : le carnet d’adresses des soignants (le mot seul : les nouvelles de la famille dans un journal)
+🧑‍⚕️ Carnet ¦ 🧑‍⚕️ Rehber
+# Couverture : celle d’un livre (le mot seul : celle d’un toit)
+Couverture… ¦ Kapak…
+# Entrée, Sortie : les deux dates du ticket de caisse d’une vie (le mot seul « Entrée » : la touche du clavier)
+ticket|Entrée ¦ Giriş
+ticket|Sortie ¦ Çıkış
+# Fin : un trait fin (le mot seul : la fin)
+trait|Fin ¦ İnce
+# Garde : qui garde l’animal (le mot seul : tiens, dans un exercice)
+🐕 Garde ¦ 🐕 Bakıcı
+# Lancer : démarrer (le mot seul : lancer les dés)
+▶ Lancer ¦ ▶ Başlat
+# mesure : prendre une mesure (le mot seul : la mesure en musique)
+projet|mesure ¦ ölçüm
+# pièces : celles d’une maison (le mot seul : celles d’un puzzle)
+maison|pièce ¦ oda
+maison|pièces ¦ oda
+# Portée : les petits d’une chienne (le mot seul : jusqu’où ça va)
+＋ Portée ¦ ＋ Yavrular
+# Signe : la personne signe (le mot seul : le signe)
+perfo|Signe ¦ İmzalar
+# deniers : la couleur des cartes (le mot seul : la monnaie)
+carte|deniers ¦ paralar
+# Le lien : l’adresse à envoyer (le mot seul : le lien de parenté)
+🔗 Le lien ¦ 🔗 Bağlantı
+# Le plan de métro des familles : lignes, noms de lignes, correspondances (les mots seuls : lignes d’un tableau, nom de famille, ressemblances)
+metro|Ligne ¦ Hat
+metro|Lignes ¦ Hatlar
+metro|Les lignes ¦ Hatlar
+metro|Nom ¦ Ad
+metro|Correspondances ¦ Aktarmalar
+# Mélanger : les cartes, les pièces (le mot seul : mélanger des couleurs)
+mahjong|Mélanger ¦ Karıştır
+🔀 Mélanger ¦ 🔀 Karıştır
+🔄 Mélanger ¦ 🔄 Karıştır
+# Nouveau plan : le plan des lieux où vivent les animaux (le mot seul : le plan d’un texte)
+＋ Nouveau plan ¦ ＋ Yeni plan
+# Annuler : revenir en arrière (le mot seul : renoncer)
+cartons3|Annuler ¦ Geri al
+# Page de garde : la première page (les mots seuls : la feuille collée sous la couverture)
+📕 Page de garde ¦ 📕 Kapak sayfası
+📕 Page de garde… ¦ 📕 Kapak sayfası…
+# Ranger : mettre dans l’ordre (le mot seul : mettre à sa place)
+↕ Ranger ¦ ↕ Sırala
+# Bataille : une vraie bataille (le mot seul : le jeu de cartes)
+histoire|Bataille ¦ Muharebe
+roman|Acte {n} ¦ {n}. perde
+depart|revenu ¦ döndü
+depart|resté ¦ kaldı

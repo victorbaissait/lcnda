@@ -185,6 +185,13 @@ function echanges_dataset(PDO $pdo, bool $shareDefault = true): array
             $participants[(int) $r['event_id']][] = $r;
         }
     }
+    if ($share) { // le nom d'une personne masquée, écrit à la main dans un texte, n'y reste pas (comme dans le GEDCOM)
+        require_once __DIR__ . '/noms_caches.php';
+        $noms = noms_caches($pdo, $branch === null ? $hidden : gedcom_share_hidden($pdo, $pdo->query(person_select())->fetchAll(), []));
+        $sans = static function (&$v, $k) use ($noms): void { if (is_string($v) && $k !== 'filename' && $k !== 'thumbnail' && strlen($v) > 4) { $v = noms_retirer($v, $noms, '[nom retiré]'); } };
+        foreach ($noms ? $media : [] as $i => $m) { if (($neutre = noms_fichier((string) ($m['filename'] ?? ''), $noms)) !== null) { $media[$i]['nom_parti'] = $neutre; } }
+        if ($noms) { foreach ([&$events, &$sources, &$citations, &$notes, &$media, &$census, &$participants, &$witnesses, &$labels, &$labelList, &$places] as &$part) { array_walk_recursive($part, $sans); } unset($part); }
+    }
     return ['participants' => $participants, 'census' => $census, 'share' => $share, 'mode' => $mode, 'persons' => $persons, 'hidden' => array_intersect_key($hidden, $persons), 'families' => $fams, 'children' => $children,
         'events' => $events, 'byPerson' => $byPerson, 'byFamily' => $byFamily, 'places' => $places, 'sources' => $sources, 'citations' => $citations,
         'notes' => $notes, 'media' => $media, 'mediaBy' => $mediaBy, 'labels' => $labels, 'labelList' => $labelList, 'variants' => $variants, 'witnesses' => $witnesses];
@@ -479,9 +486,15 @@ function export_gedcomx(PDO $pdo): never
 
 // ─── Agenda .ics (RFC 5545) ─────────────────────────────────────────────────────────────────
 
+/** Un texte sans caractère de contrôle (copié d'un PDF…) : les normes des agendas et des cartes de contact les interdisent */
+function echanges_printable(string $v): string
+{
+    return preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+/', '', $v) ?? $v;
+}
+
 function echanges_ics_text(string $v): string
 {
-    return str_replace(["\\", "\r\n", "\r", "\n", ',', ';'], ["\\\\", '\\n', '\\n', '\\n', '\\,', '\\;'], $v);
+    return str_replace(["\\", "\r\n", "\r", "\n", ',', ';'], ["\\\\", '\\n', '\\n', '\\n', '\\,', '\\;'], echanges_printable($v));
 }
 
 /** Une ligne pliée à 75 octets (RFC 5545 §3.1 / RFC 6350 §3.2), sans couper un caractère UTF-8 ; fin CRLF. */
@@ -516,7 +529,7 @@ function echanges_ics_events(PDO $pdo, array $q): array
     $ids = null;
     if ($who !== 'all') {
         if ($root <= 0) { throw new RuntimeException($who === 'sosa' ? 'Aucune personne n°1 (Sosa) : choisis-la dans Réglages → Apparence.' : 'Choisis la personne en haut de la branche.'); }
-        $ids = $who === 'sosa' ? h_ancestors($pdo, $root, 60) : h_descendants($pdo, [$root], 60, true);
+        $ids = $who === 'sosa' ? h_ancestors($pdo, $root, 60, true) : h_descendants($pdo, [$root], 60, true);
     }
     $people = [];
     foreach ($pdo->query("SELECT p.id, p.first_name, p.last_name, p.gender, p.is_private, p.living_status, p.kind,
@@ -524,17 +537,15 @@ function echanges_ics_events(PDO $pdo, array $q): array
             (SELECT MIN(e.year) FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag IN ('BIRT','CHR','BAPM')) AS birth_year FROM persons p") as $p) {
         $people[(int) $p['id']] = $p;
     }
-    // 🔒 mode confidentialité (Réglages → Exports) : pas d'anniversaire des personnes vivantes ou probablement vivantes
-    // (statut « vivant », ou statut inconnu, né il y a moins de 100 ans et sans décès connu : la règle des autres exports)
+    // 🔒 mode confidentialité (Réglages → Exports) : pas d'anniversaire des personnes vivantes ou probablement vivantes (la règle
+    // commune des exports, lib/vivants.php) ; pour l'agenda en ligne, celle de tous les envois (lib/envoi_prive.php : même sans aucune date)
     $privacy = (function_exists('export_privacy_enabled') && export_privacy_enabled()) || $noLiving;
-    $keepPerson = static function (int $id) use ($people, $ids, $onlyLiving, $privacy): bool {
+    $hidden = [];
+    if ($noLiving) { require_once __DIR__ . '/envoi_prive.php'; $hidden = envoi_regle($pdo)['hidden']; }
+    elseif ($privacy) { $hidden = gedcom_share_hidden($pdo, array_values($people), []); }
+    $keepPerson = static function (int $id) use ($people, $ids, $onlyLiving, $hidden): bool {
         $p = $people[$id] ?? null;
-        if (!$p || (int) $p['is_private'] === 1) { return false; }
-        if ($privacy) {
-            $birth = $p['birth_year'] !== null && $p['birth_year'] !== '' ? (int) $p['birth_year'] : null;
-            $status = (string) ($p['living_status'] ?? '');
-            if ($status === 'living' || (!(int) $p['dead'] && $status !== 'deceased' && $birth && $birth > (int) date('Y') - 100)) { return false; }
-        }
+        if (!$p || (int) $p['is_private'] === 1 || isset($hidden[$id])) { return false; }
         if ($ids !== null && !isset($ids[$id])) { return false; }
         if ($onlyLiving && ((int) $p['dead'] || ($p['living_status'] ?? '') === 'deceased')) { return false; }
         return true;
@@ -606,7 +617,7 @@ function export_ics(PDO $pdo): never
 
 function echanges_vcard_text(string $v): string
 {
-    return str_replace(["\\", "\r\n", "\r", "\n", ',', ';'], ["\\\\", '\\n', '\\n', '\\n', '\\,', '\\;'], trim($v));
+    return str_replace(["\\", "\r\n", "\r", "\n", ',', ';'], ["\\\\", '\\n', '\\n', '\\n', '\\,', '\\;'], trim(echanges_printable($v)));
 }
 
 /** Un numéro français ou international → « tel:+33612345678 », sinon null (gardé en texte). */
@@ -746,7 +757,7 @@ function export_places_geo(PDO $pdo, string $format): never
     // KML : un dossier par sorte d'événement, un repère par lieu (avec tous ses événements de cette sorte)
     $folders = [];
     foreach ($byPlace as $id => $p) { foreach ($p['events'] as $ev) { $folders[$ev['kind']]['color'] = $ev['color']; $folders[$ev['kind']]['places'][$id][] = $ev; } }
-    ksort($folders, SORT_STRING | SORT_FLAG_CASE);
+    uksort($folders, static fn($a, $b) => fold_cmp((string) $a, (string) $b));
     $kmlColor = static function (string $hex): string { // #rrggbb → aabbggrr
         if (!preg_match('/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i', $hex, $m)) { return 'ff0066cc'; }
         return strtolower('ff' . $m[3] . $m[2] . $m[1]);

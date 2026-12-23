@@ -213,7 +213,7 @@
     }
     function fieldsHtml(c, o, H, ref) {
         const f = arr(c.fields);
-        const tools = o.ro || o.plain ? '' : `<div class="enq-k-tools">${f.length ? btn('data-enq-k-fields-edit', `✎ ${esc(T('Remplir'))}`, 'button small') : ''}${btn('data-enq-k-cols', `⚙ ${esc(T('Champs'))}`)}</div>`;
+        const tools = o.ro || o.plain ? '' : `<div class="enq-k-tools">${f.length ? btn('data-enq-k-fields-edit', `✎ ${esc(T('Remplir', {ctx: 'champ'}))}`, 'button small') : ''}${btn('data-enq-k-cols', `⚙ ${esc(T('Champs'))}`)}</div>`;
         if (!f.length) return empty('🧾', T(o.ro ? 'Aucun champ.' : 'Aucun champ : « ⚙ Champs » pour en créer.')) + tools;
         return `<dl class="enq-kv enq-k-fields">${f.map(x => `<dt>${esc(x.n)}</dt><dd data-enq-k-field="${esc(x.id)}">${x.t === 'check' || (x.v !== '' && x.v != null) ? cellHtml(x, x.v, o, H, ref, '_') : '<span class="muted">—</span>'}</dd>`).join('')}</dl>${tools}`;
     }
@@ -414,7 +414,7 @@
             if (t.dataset.enqPp) { ev.preventDefault(); return A().openPersonById ? A().openPersonById(Number(t.dataset.enqPp)) : null; }
             if (ro()) return;
             const ref = t.dataset.enqCtext, c = H.getC(ref); if (!c) return;
-            const v = A().askText ? await A().askText({title: T('Écrire ici'), label: c.title || T('Texte'), value: c.text || '', multiline: true}) : window.prompt(T('Écrire ici'), c.text || '');
+            const v = A().askText ? await A().askText({title: T('Écrire ici'), label: c.title || T('Texte'), value: c.text || '', multiline: true, max: 60000}) : window.prompt(T('Écrire ici'), c.text || '');
             if (v === null || v === undefined) return;
             H.saveC(ref, x => { x.text = String(v).slice(0, 60000); }, T('« {t} » enregistré', {t: c.title || T('Texte')}));
         });

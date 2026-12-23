@@ -31,7 +31,7 @@
     ART.views.bl_step_diplomas = {read: (ctx, it) => { const l = linked(ctx, it, 'step'); return l.length ? `<div class="bl-linkl">${l.map(o => `<button type="button" class="ar-ochip is-link" data-ar-open="${o.id}"><i>🎓</i>${esc(o.title)}${o.year ? ` (${esc(o.year)})` : ''}</button>`).join('')}</div>` : ''; },
         text: (ctx, it) => linked(ctx, it, 'step').map(o => o.title).join(', ')};
     ART.views.bl_school_people = {read: (ctx, it) => { const l = linked(ctx, it, 'school'); if (!l.length) return '<p class="ar-g">Personne de ta base n’y est encore rattaché.</p>';
-            return `<div class="ar-scroll"><table class="ar-t"><thead><tr><th>Années</th><th>Qui</th><th>Étape ou diplôme</th></tr></thead><tbody>${l.map(o => `<tr class="is-click" data-ar-row-open="${o.id}"><td>${esc(o.data?.date || o.year || '')}</td><td>${o.person_id ? BL.chip({pid: o.person_id, title: o.owner || ctx.store.personTitle(o.person_id)}, '', ctx.store) : ''}</td><td>${esc(ART.defs[o.kind]?.icon || '')} ${esc(o.title)}</td></tr>`).join('')}</tbody></table></div>`; },
+            return `<div class="ar-scroll"><table class="ar-t"><thead><tr><th>Années</th><th>${i18n('Qui')}</th><th>Étape ou diplôme</th></tr></thead><tbody>${l.map(o => `<tr class="is-click" data-ar-row-open="${o.id}"><td>${esc(o.data?.date || o.year || '')}</td><td>${o.person_id ? BL.chip({pid: o.person_id, title: o.owner || ctx.store.personTitle(o.person_id)}, '', ctx.store) : ''}</td><td>${esc(ART.defs[o.kind]?.icon || '')} ${esc(o.title)}</td></tr>`).join('')}</tbody></table></div>`; },
         meta: (ctx, it) => { const n = linked(ctx, it, 'school').length; return n ? esc(U.plural(n, 'passage')) : ''; }, text: (ctx, it) => U.plural(linked(ctx, it, 'school').length, 'passage')};
 
     ART.define({key: 'school_step', icon: '🏫', label: 'Étape de scolarité', many: 'Étapes de scolarité', tab: 'Parcours', fem: true, domain: 'blocs', hidden: true,
@@ -137,7 +137,7 @@
         return `<div class="bl-gantt">${dated.length ? `<div class="bl-gax"><span></span><div>${ticks.map(t => `<span>${t}</span>`).join('')}</div></div>` : ''}${l.map(row).join('')}</div>`;
     }
     function diplomasHtml(list, pid = 0) {
-        return `<div class="ar-scroll"><table class="ar-t"><thead><tr><th>Date</th><th>Diplôme</th><th>Spécialité · série</th><th>Établissement</th><th>Mention · rang</th><th>Document</th></tr></thead><tbody>${[...list].sort(byStart).map(it => { const d = it.data || {}, m = ART.mediaOf(d.doc);
+        return `<div class="ar-scroll"><table class="ar-t"><thead><tr><th>${i18n('Date')}</th><th>Diplôme</th><th>Spécialité · série</th><th>Établissement</th><th>Mention · rang</th><th>Document</th></tr></thead><tbody>${[...list].sort(byStart).map(it => { const d = it.data || {}, m = ART.mediaOf(d.doc);
             return `<tr class="is-click bl-rowbtn" tabindex="0" data-bl-item="${it.id}" data-bl-kind="diploma" data-pid="${Number(pid) || 0}"><td>${esc(BL.when(it))}</td><td><b>${esc(it.title)}</b></td><td>${esc(d.specialty || '—')}</td><td>${U.placeTitle(d.place) && !U.refTitle(d.school) ? '📍 ' : ''}${esc(U.refTitle(d.school) || U.placeTitle(d.place) || '')}</td><td>${esc(d.mention || '—')}</td><td>${m ? `<a href="${esc(BL.mediaSrc(m))}" target="_blank" rel="noopener">📄 le diplôme</a>` : ''}</td></tr>`; }).join('')}</tbody></table></div>`;
     }
 

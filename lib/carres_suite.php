@@ -142,7 +142,7 @@ function cs_sentences(string $text): array
     // d'abord ce qui est entre guillemets
     if (preg_match_all('/[«“"]\s*([^«»“”"]{30,240}?)\s*[»”"]/u', $text, $mm)) { foreach ($mm[1] as $x) { $out[] = trim($x); } }
     foreach (preg_split('/(?<=[.!?…])\s+|\n+/u', $text) ?: [] as $x) {
-        $x = trim($x, " \t\n\r«»“”\"");
+        $x = (string) preg_replace('/^[\s«»“”"]+|[\s«»“”"]+$/u', '', $x); // lettre par lettre : trim() coupait « Zoë » ou « dû » en deux
         $len = mb_strlen($x);
         if ($len >= 30 && $len <= 240 && preg_match('/\p{L}{3}/u', $x)) { $out[] = $x; }
     }

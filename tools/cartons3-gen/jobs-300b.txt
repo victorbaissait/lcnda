@@ -1,0 +1,44 @@
+# chapitres 15 (paires) et 16 (triplets), puis 17 : graft3.js (un mécanisme ajouté à un niveau déjà trouvé, montée courte) — usage : C3_GCLIMB=6 nohup ./run3.sh jobs-300b.txt 1 &
+GRAFT chrono+gardien 861 13 0.3 1.4 25
+GRAFT chrono+reflet 861 13 0.3 1.4 25
+GRAFT fuite+gardien 861 13 0.3 1.4 25
+GRAFT fuite+reflet 861 13 0.3 1.4 25
+GRAFT tapis+gardien 861 13 0.3 1.4 25
+GRAFT tapis+reflet 861 13 0.3 1.4 25
+GRAFT tapis+fuite 861 13 0.3 1.4 25
+GRAFT tourniquet+gardien 861 13 0.3 1.4 25
+GRAFT tourniquet+fuite 861 13 0.3 1.4 25
+GRAFT fusion+reflet 861 13 0.3 1.4 25
+GRAFT fragile+gardien 861 13 0.3 1.4 25
+GRAFT fragile+reflet 861 13 0.3 1.4 25
+GRAFT fragile+fuite 861 13 0.3 1.4 25
+GRAFT chrono+tourniquet 861 13 0.3 1.4 25
+GRAFT tourniquet+gardien+reflet 862 12 0.3 1.4 30
+GRAFT chrono+gardien+reflet 862 12 0.3 1.4 30
+GRAFT chrono+tourniquet+reflet 862 12 0.3 1.4 30
+GRAFT fusion+tourniquet+gardien 862 12 0.3 1.4 30
+GRAFT fusion+tourniquet+reflet 862 12 0.3 1.4 30
+GRAFT fusion+gardien+reflet 862 12 0.3 1.4 30
+GRAFT chrono+tapis+gardien 862 12 0.3 1.4 30
+GRAFT chrono+fuite+reflet 862 12 0.3 1.4 30
+GRAFT fragile+fuite+gardien 862 12 0.3 1.4 30
+GRAFT chrono+tapis+fuite 862 12 0.3 1.4 30
+GRAFT chrono+tapis+reflet 862 12 0.3 1.4 30
+GRAFT fusion+tapis+reflet 862 12 0.3 1.4 30
+GRAFT fragile+gardien+reflet 862 12 0.3 1.4 30
+GRAFT tapis+fuite+reflet 862 12 0.3 1.4 30
+GRAFT tourniquet+fuite+gardien 862 12 0.3 1.4 30
+GRAFT chrono+fuite+gardien 862 12 0.3 1.4 30
+# 17 : les plus durs (montée longue, gen3.js)
+LONG HARD chrono+gardien 771 10 1.6 2.1 45
+LONG HARD fragile+gardien 771 10 1.6 2.1 45
+LONG HARD fuite+gardien 771 10 1.6 2.1 45
+LONG HARD tourniquet+gardien 771 10 1.6 2.1 45
+LONG HARD gardien+reflet 771 10 1.6 2.1 45
+LONG HARD chrono+tapis 771 10 1.6 2.1 45
+LONG HARD fusion+gardien 771 10 1.6 2.1 45
+LONG HARD tourniquet+reflet 771 10 1.6 2.1 45
+LONG HARD chrono+gardien+reflet 771 10 1.6 2.1 45
+LONG HARD tourniquet+gardien+reflet 771 10 1.6 2.1 45
+LONG HARD fusion+tourniquet+gardien 771 10 1.6 2.1 45
+LONG HARD chrono+tourniquet+reflet 771 10 1.6 2.1 45

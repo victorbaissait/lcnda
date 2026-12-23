@@ -241,7 +241,7 @@
         return (zones?.features || []).map(z => {
             const b = boxOf(z.geometry), inside = pts.filter(x => x.c[0] >= b[0] && x.c[0] <= b[2] && x.c[1] >= b[1] && x.c[1] <= b[3] && inGeom(x.c, z.geometry));
             const r = {n: inside.reduce((s, x) => s + weightOf(x.f), 0), points: inside.length};
-            if (field) { const v = inside.map(x => toN(fieldOf(x.f.properties, field))).filter(Number.isFinite); r.count = v.length; r.sum = v.reduce((s, x) => s + x, 0); r.mean = v.length ? r.sum / v.length : null; r.min = v.length ? Math.min(...v) : null; r.max = v.length ? Math.max(...v) : null; }
+            if (field) { const v = inside.map(x => toN(fieldOf(x.f.properties, field))).filter(Number.isFinite); r.count = v.length; r.sum = v.reduce((s, x) => s + x, 0); r.mean = v.length ? r.sum / v.length : null; r.min = v.length ? v.reduce((m, x) => (x < m ? x : m)) : null; r.max = v.length ? v.reduce((m, x) => (x > m ? x : m)) : null; }
             if (cat) { const m = new Map(); inside.forEach(x => { const v = fieldOf(x.f.properties, cat); if (!isEmpty(v)) m.set(String(v), (m.get(String(v)) || 0) + 1); }); r.top = [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3); }
             const km2 = geomAreaKm2(z.geometry); r.km2 = km2; r.density = km2 ? r.n / km2 : null;
             return r;
@@ -439,7 +439,9 @@
         const offs = arr(tiled ? tags[324] : tags[273]), cnts = arr(tiled ? tags[325] : tags[279]);
         const nodataTag = tags[42113] != null ? Number(String(tags[42113]).trim()) : NaN;
         const z = new Float32Array(w * h).fill(NaN), across = tiled ? Math.ceil(w / tw) : 1;
-        const inflate = async b => { if (comp === 1) return b; if (typeof DecompressionStream === 'undefined') throw new Error(T('Ce navigateur ne sait pas lire le Deflate : enregistre le TIFF sans compression.')); const ds = new DecompressionStream('deflate'); const out = await new Response(new Blob([b]).stream().pipeThrough(ds)).arrayBuffer(); return new Uint8Array(out); };
+        const inflate = async b => { if (comp === 1) return b; if (typeof DecompressionStream === 'undefined') throw new Error(T('Ce navigateur ne sait pas lire le Deflate : enregistre le TIFF sans compression.')); const cap = Math.min(512e6, tw * (tiled ? th : Math.min(th, h)) * spp * bpsB + 65536), rd = new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate')).getReader(), parts = []; let n = 0; // un bloc ne se gonfle pas au-delà de sa taille
+            for (;;) { const {done, value} = await rd.read().catch(() => { throw new RangeError('deflate'); }); if (done) break; if ((n += value.length) > cap) { rd.cancel().catch(() => {}); throw new RangeError('deflate'); } parts.push(value); }
+            const out = new Uint8Array(n); n = 0; parts.forEach(c => { out.set(c, n); n += c.length; }); return out; };
         for (let b = 0; b < offs.length; b++) {
             let blk = await inflate(u8.subarray(offs[b], offs[b] + (cnts[b] || 0)));
             const bw = tw, rowB = bw * spp * bpsB;
@@ -455,7 +457,7 @@
         const sc = arr(tags[33550]), tp = arr(tags[33922]);
         if (sc.length < 2 || tp.length < 6) throw new Error(T('TIFF sans géoréférence (pas un GeoTIFF) : utilise une grille ASCII (.asc) ou un GeoTIFF.'));
         const gk = arr(tags[34735]), key = id => { for (let k = 4; k + 3 < gk.length; k += 4) if (gk[k] === id && gk[k + 1] === 0) return gk[k + 3]; return 0; }, epsg = key(3072) || key(2048);
-        const x0 = tp[3] - tp[0] * sc[0], y1 = tp[4] + tp[1] * sc[1];
+        const half = key(1025) === 2 ? .5 : 0, x0 = tp[3] - (tp[0] + half) * sc[0], y1 = tp[4] + (tp[1] + half) * sc[1]; // « point » : le repère est au centre de la case (comme readGeoTIFFInfo)
         const crs = epsg === 2154 ? 'l93' : epsg === 4326 || epsg === 4258 || epsg === 4171 ? 'wgs84' : epsg === 3857 || epsg === 900913 ? 'webmerc' : guessCrs(x0, y1);
         return {w, h, x0, y1, cx: sc[0], cy: sc[1], nodata: nodataTag, z, crs, epsg};
     }
@@ -601,7 +603,7 @@
     }
     /** CSV (point-virgule, pour les tableurs en français) : calque, les champs, longitude, latitude (centre), WKT */
     function toCSV(layers) {
-        const keys = [...new Set(layers.flatMap(L => (L.fc?.features || []).flatMap(f => Object.keys(propsOut(f.properties)))))].slice(0, 200);
+        const keys = [...new Set(layers.flatMap(L => (L.fc?.features || []).flatMap(f => Object.keys(propsOut(f.properties)))))];
         const cell = v => { const s = v == null ? '' : String(v); const s2 = /^[=+\-@\t\r]/.test(s) && !/^[-+]?\d+(?:[.,]\d+)?(?:[eE][-+]?\d+)?$/.test(s) ? `'${s}` : s; return /[;"\n\r]/.test(s2) ? `"${s2.replace(/"/g, '""')}"` : s2; }; // pas de formule glissée dans le tableur
         const rows = [['calque', ...keys, 'longitude', 'latitude', 'wkt'].map(cell).join(';')];
         layers.forEach(L => (L.fc?.features || []).forEach(f => { const p = propsOut(f.properties), c = f.geometry ? centreOf(f.geometry) : null; rows.push([L.name, ...keys.map(k => p[k]), c ? +c[0].toFixed(7) : '', c ? +c[1].toFixed(7) : '', toWKT(f.geometry)].map(cell).join(';')); }));
@@ -633,13 +635,13 @@
     /** GeoPackage geometry blob : en-tête GP (version 0, SRS 4326, enveloppe xy) + WKB petit-boutiste */
     function gpkgGeom(g) {
         const parts = []; const u32 = v => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, v, true); return b; }, f64 = v => { const b = new Uint8Array(8); new DataView(b.buffer).setFloat64(0, v, true); return b; };
-        const pt = c => [f64(c[0]), f64(c[1])], ring = r => [u32(r.length), ...r.flatMap(pt)];
+        const pt = c => [f64(c[0]), f64(c[1])], ring = r => [u32(r.length), ...r.flatMap(pt)], add = (o, l) => { for (const x of l) o.push(x); }; // un par un : « push(...liste) » échoue au-delà d'environ 60 000 points dans une seule forme (long parcours, contour très fin)
         const wkb = gg => { const T2 = {Point: 1, LineString: 2, Polygon: 3, MultiPoint: 4, MultiLineString: 5, MultiPolygon: 6}[gg.type]; const o = [new Uint8Array([1]), u32(T2)];
-            if (gg.type === 'Point') o.push(...pt(gg.coordinates)); else if (gg.type === 'LineString') o.push(...ring(gg.coordinates)); else if (gg.type === 'Polygon') o.push(u32(gg.coordinates.length), ...gg.coordinates.flatMap(ring));
-            else { const sub = {MultiPoint: 'Point', MultiLineString: 'LineString', MultiPolygon: 'Polygon'}[gg.type]; o.push(u32(gg.coordinates.length)); gg.coordinates.forEach(c => o.push(...wkb({type: sub, coordinates: c}))); }
+            if (gg.type === 'Point') add(o, pt(gg.coordinates)); else if (gg.type === 'LineString') add(o, ring(gg.coordinates)); else if (gg.type === 'Polygon') { o.push(u32(gg.coordinates.length)); add(o, gg.coordinates.flatMap(ring)); }
+            else { const sub = {MultiPoint: 'Point', MultiLineString: 'LineString', MultiPolygon: 'Polygon'}[gg.type]; o.push(u32(gg.coordinates.length)); gg.coordinates.forEach(c => add(o, wkb({type: sub, coordinates: c}))); }
             return o; };
         const b = boxOf(g), head = new Uint8Array(8 + 32); head.set([0x47, 0x50, 0, 0b00000011], 0); new DataView(head.buffer).setInt32(4, 4326, true); [b[0], b[2], b[1], b[3]].forEach((v, i) => new DataView(head.buffer).setFloat64(8 + i * 8, v, true));
-        parts.push(head, ...wkb(g)); const n = parts.reduce((s, x) => s + x.length, 0), out = new Uint8Array(n); let o = 0; parts.forEach(x => { out.set(x, o); o += x.length; }); return out;
+        parts.push(head); add(parts, wkb(g)); const n = parts.reduce((s, x) => s + x.length, 0), out = new Uint8Array(n); let o = 0; parts.forEach(x => { out.set(x, o); o += x.length; }); return out;
     }
     /** une table → ses pages (B-arbre de table : feuilles, puis pages intérieures) ; alloc() donne les numéros de page */
     function tablePages(rows, alloc, pages) {
@@ -674,10 +676,10 @@
         mk('gpkg_spatial_ref_sys', 'CREATE TABLE gpkg_spatial_ref_sys (srs_name TEXT NOT NULL, srs_id INTEGER NOT NULL PRIMARY KEY, organization TEXT NOT NULL, organization_coordsys_id INTEGER NOT NULL, definition TEXT NOT NULL, description TEXT)',
             [[-1, record(['Undefined cartesian SRS', -1, 'NONE', -1, 'undefined', null])], [0, record(['Undefined geographic SRS', 0, 'NONE', 0, 'undefined', null])],
                 [4326, record(['WGS 84 geodetic', 4326, 'EPSG', 4326, 'GEOGCS["WGS 84",DATUM["WGS_1984",SPHEROID["WGS 84",6378137,298.257223563,AUTHORITY["EPSG","7030"]],AUTHORITY["EPSG","6326"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AUTHORITY["EPSG","4326"]]', 'longitude/latitude coordinates in decimal degrees on the WGS 84 spheroid'])]].sort((a, b) => a[0] - b[0]));
-        const contents = [], geomcols = [];
+        const contents = [], geomcols = [], lost = [];
         layers.forEach(L => {
             const feats = (L.fc?.features || []).filter(f => f.geometry); const t = tname(L.name, used);
-            const keys = [...new Set(feats.flatMap(f => Object.keys(propsOut(f.properties))))].filter(k => !/^(fid|geom)$/i.test(k)).slice(0, 100);
+            const keys = [...new Set(feats.flatMap(f => Object.keys(propsOut(f.properties))))].filter(k => !/^(fid|geom)$/i.test(k)); if (keys.length > 100) lost.push(T('« {n} » : trop de colonnes pour ce format ({m} au plus), laissées de côté : {l}', {n: String(L.name || t), m: 100, l: keys.slice(100, 108).join(', ') + (keys.length > 108 ? ` … (${keys.length - 100})` : '')})); keys.length = Math.min(100, keys.length);
             const typ = k => (feats.every(f => { const v = propsOut(f.properties)[k]; return v == null || (typeof v === 'number' && Number.isInteger(v)); }) ? 'INTEGER' : feats.every(f => { const v = propsOut(f.properties)[k]; return v == null || typeof v === 'number'; }) ? 'REAL' : 'TEXT');
             const types = keys.map(typ), gt = (() => { const s = new Set(feats.map(f => f.geometry.type)); return s.size === 1 ? [...s][0].toUpperCase() : 'GEOMETRY'; })();
             mk(t, `CREATE TABLE ${q(t)} (fid INTEGER PRIMARY KEY NOT NULL, geom ${gt}${keys.map((k, i) => `, ${q(k)} ${types[i]}`).join('')})`,
@@ -689,7 +691,7 @@
         // (sans PRIMARY KEY ni UNIQUE sur du texte : pas d'index automatique à écrire ; les lecteurs — QGIS, GDAL — n'en ont pas besoin)
         mk('gpkg_contents', 'CREATE TABLE gpkg_contents (table_name TEXT NOT NULL, data_type TEXT NOT NULL, identifier TEXT, description TEXT DEFAULT \'\', last_change DATETIME NOT NULL DEFAULT (strftime(\'%Y-%m-%dT%H:%M:%fZ\',\'now\')), min_x DOUBLE, min_y DOUBLE, max_x DOUBLE, max_y DOUBLE, srs_id INTEGER)', contents.map((c, i) => [i + 1, c[1]]));
         mk('gpkg_geometry_columns', 'CREATE TABLE gpkg_geometry_columns (table_name TEXT NOT NULL, column_name TEXT NOT NULL, geometry_type_name TEXT NOT NULL, srs_id INTEGER NOT NULL, z TINYINT NOT NULL, m TINYINT NOT NULL)', geomcols.map((r, i) => [i + 1, r]));
-        return sqliteDb(tables, {appId: 0x47504b47, userVersion: 10300});
+        const db = sqliteDb(tables, {appId: 0x47504b47, userVersion: 10300}); if (lost.length) db.lost = lost; return db; // ce qui n'a pas pu passer (à dire à la personne)
     }
     /** 🗃 un vrai fichier SQLite (sans bibliothèque) : tables = [{name, sql, rows: [[rowid, record(…) | [valeurs]]]} | {name, sql, view: true}]
      *  (rowid croissants ; une vue n'a pas de pages) ; appId / userVersion : l'en-tête (GeoPackage : « GPKG », 10300). Sert aussi aux MBTiles. */
@@ -785,7 +787,7 @@
             <p class="cl-mini">${e(T('Zoom actuel : {z}', {z: fr(z, 1)}))}${hid ? ` · <b>${e(T('caché à ce zoom'))}</b>` : ''} <button type="button" class="cl-link" data-sig-cmd="zoom-here"${dis}>${e(T('Visible seulement à partir d’ici'))}</button></p>`);
         // groupe et modèles
         const groups = [...new Set((spec.layers || []).map(x => x.group).filter(Boolean))], M = models().filter(m => m.type === L.type || (m.type === 'source') === (L.type === 'source'));
-        h += sec('sig-groupe', '🗂 Groupe et modèles de style', `<div class="cl-row"><span class="cl-k">${e(T('Groupe'))}</span><input type="text" data-sig-k="group" value="${e(L.group || '')}" list="sig-groups" maxlength="60" placeholder="${e(T('aucun'))}" aria-label="${e(T('Groupe du calque'))}"${dis}><datalist id="sig-groups">${groups.map(g => `<option value="${e(g)}">`).join('')}</datalist></div>
+        h += sec('sig-groupe', '🗂 Groupe et modèles de style', `<div class="cl-row"><span class="cl-k">${e(T('Groupe'))}</span><input type="text" data-sig-k="group" value="${e(L.group || '')}" list="sig-groups" maxlength="120" placeholder="${e(T('aucun ; ou Fond / Eau'))}" aria-label="${e(T('Groupe du calque'))}"${dis}><datalist id="sig-groups">${groups.map(g => `<option value="${e(g)}">`).join('')}</datalist></div>
             <div class="cl-row"><input type="text" data-sig-model-name maxlength="60" placeholder="${e(T('Nom du modèle'))}" aria-label="${e(T('Nom du modèle'))}"${dis}><button type="button" class="cl-tb" data-sig-cmd="model-save"${dis}>＋ ${e(T('Garder ce style comme modèle'))}</button></div>
             ${M.length ? `<ul class="sig-models">${M.map(m => `<li><span>${e(m.label)}</span><button type="button" class="cl-tb" data-sig-cmd="model-apply" data-key="${e(m.key)}"${dis}>${e(T('Appliquer'))}</button><button type="button" class="cl-ib" data-sig-cmd="model-del" data-key="${e(m.key)}" title="${e(T('Retirer le modèle'))}" aria-label="${e(T('Retirer le modèle'))}"${dis}>🗑</button></li>`).join('')}</ul>` : `<p class="cl-mini">${e(T('Aucun modèle pour l’instant.'))}</p>`}`);
         // vieille carte calée

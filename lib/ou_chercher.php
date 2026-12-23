@@ -360,11 +360,13 @@ function ouc_walls_data(PDO $pdo, array $q = []): array
     }
     // un mur suivi (statut, note) dont les deux parents sont maintenant connus : résolu tout seul (message de félicitation)
     $newly = [];
+    $ro = function_exists('kiosk_state') && !empty(kiosk_state()['on']); // 👀 consultation, appareil invité : montré résolu, mais rien n'est écrit (la félicitation reste pour le propriétaire)
     foreach ($marks as $pid => $r) {
         if (in_array($r['status'], ['solved', 'abandoned'], true) || (int) $r['manual'] === 1) { continue; }
         if (($cand[$pid]['missing'] ?? '') === '') {
-            $pdo->prepare("UPDATE brick_walls SET status='solved', resolved_at=CURRENT_TIMESTAMP, updated_at=CURRENT_TIMESTAMP WHERE person_id=?")->execute([$pid]);
             $marks[$pid]['status'] = 'solved'; $marks[$pid]['resolved_at'] = date('Y-m-d H:i:s');
+            if ($ro) { continue; }
+            $pdo->prepare("UPDATE brick_walls SET status='solved', resolved_at=CURRENT_TIMESTAMP, updated_at=CURRENT_TIMESTAMP WHERE person_id=?")->execute([$pid]);
             $newly[] = $pid;
         }
     }

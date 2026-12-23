@@ -27,7 +27,7 @@ function succ_audit_get(PDO $pdo, string $op, array $g): array
             $items = array_map(static fn($r) => ['case_id' => (int) $r['case_id'], 'task' => (string) $r['task'], 'who' => (string) $r['who']],
                 $pdo->query("SELECT a.case_id, a.task, a.who FROM succ_assignments a JOIN succ_cases c ON c.id=a.case_id WHERE c.deleted_at IS NULL AND a.who<>'' ORDER BY a.case_id, a.task")->fetchAll(PDO::FETCH_ASSOC));
             $names = array_values(array_unique(array_map(static fn($x) => $x['who'], $items)));
-            sort($names, SORT_NATURAL | SORT_FLAG_CASE);
+            usort($names, 'fold_cmp');
             return ['items' => $items, 'names' => $names];
         }
         case 'au_conflicts': return ['items' => succ_audit_conflicts($pdo, safe_int($g['id'] ?? 0))];

@@ -72,10 +72,10 @@
     const redraw = () => { try { A().rerenderPerson?.(); } catch (e) { console.error(e); } };
     /** un changement des réglages des fiches avec « ↶ Annuler » / « ↷ Rétablir » ; msg peut dépendre de la fiche redessinée */
     function undoable(c, fn, msg, extra = null) {
-        const keys = keysOf(c), read = () => keys.map(lsRaw), write = v => keys.forEach((k, i) => lsPut(k, v[i]));
+        const keys = keysOf(c), read = () => keys.map(lsRaw), write = (to, from) => read().forEach((v, i) => lsPut(keys[i], window.LCNDA_UI.undoOnlyRaw(v, from[i], to[i]))); // ce qui a suivi reste (app-ui.js)
         const before = read(); fn(); const after = read(); redraw();
         const text = typeof msg === 'function' ? msg() : msg;
-        return A().undoToast?.(text, {undo: async () => { write(before); await extra?.undo?.(); redraw(); }, redo: async () => { write(after); await extra?.redo?.(); redraw(); }});
+        return A().undoToast?.(text, {undo: async () => { write(before, after); await extra?.undo?.(); redraw(); }, redo: async () => { write(after, before); await extra?.redo?.(); redraw(); }});
     }
 
     /* ═════════ 1. « 👁 Ne plus afficher ce bloc… » ═════════ */
@@ -171,7 +171,10 @@
         const known = lastKeys && lastKeys.pid === c.pid ? new Set(lastKeys.keys) : null;
         const secHidden = (() => { try { const S = window.LCNDA_SECTIONS, m = S.model(c.kind, c.pid); return new Set(m.order.filter(k => m.sections.some(x => x.id === m.assign[k] && x.hidden))); } catch (_) { return new Set(); } })();
         const out = [];
+        const cad = c.kind === 'human' && !!ext.cadastreRelier?.canAdd(A().state?.currentPerson); // 🗺 aucune parcelle : la carte ouvre l'ajout (heritage-cadastre-relier.js)
+        if (cad) out.push({id: 'cad:parcels', group: 'unused', icon: '🗺', name: info('parcels', c.kind).name, desc: T('Les terres et maisons de cette personne, avec leur contour.'), tag: ''});
         s.order.forEach(k => {
+            if (cad && k === 'parcels') return;
             if (!s.hidden.includes(k) || (known && !known.has(k)) || (c.kind === 'human' && animals.includes(k)) || secHidden.has(k)) return;
             const i = info(k, c.kind), unused = UNUSED0[c.kind].includes(k);
             out.push({id: 'k:' + k, key: k, group: unused ? 'unused' : 'hidden', icon: i.icon, name: i.name, desc: i.desc, tag: unused ? '' : base.hidden.includes(k) ? T('caché partout') : T('caché ici seulement')});
@@ -214,6 +217,11 @@
     const post = (action, body) => A().api(action, {}, {method: 'POST', body});
     async function add(x, scope) {
         const c = cur(); if (!c) return;
+        if (x.id === 'cad:parcels') { // le bloc apparaît avec sa première parcelle ; s'il était caché, il est remis (et « ↶ Annuler » le recache)
+            const was = settings(c.pid, c.kind).hidden.includes('parcels');
+            ext.cadastreRelier.openAdd({person: {id: c.pid, title: c.name}, onLink: () => { if (was) change(c, 'parcels', false, scope); }, onUnlink: () => { if (was) change(c, 'parcels', true, scope); }});
+            return;
+        }
         if (x.key) {
             const shownAfter = () => !!document.querySelector(`#workspace .person-page [data-pblock="${CSS.escape(x.key)}"]:not([hidden])`);
             undoable(c, () => change(c, x.key, false, scope, x.group === 'unused'), () => {
@@ -234,8 +242,8 @@
         const after = keys.map(lsRaw), refresh = async () => { document.dispatchEvent(new CustomEvent('lcnda-mes-blocs-changed')); await ext.refreshView?.(); };
         await refresh();
         A().undoToast?.(T('« {b} » ajouté sur la fiche de {name}.', {b: def.name, name: c.name}), {
-            undo: async () => { await post('set_custom_block_flag', {person_id: c.pid, block_id: id, on: 0}); keys.forEach((k, i) => lsPut(k, before[i])); await refresh(); },
-            redo: async () => { await post('set_custom_block_flag', {person_id: c.pid, block_id: id, on: 1}); keys.forEach((k, i) => lsPut(k, after[i])); await refresh(); }});
+            undo: async () => { await post('set_custom_block_flag', {person_id: c.pid, block_id: id, on: 0}); keys.forEach((k, i) => lsPut(k, window.LCNDA_UI.undoOnlyRaw(lsRaw(k), after[i], before[i]))); await refresh(); },
+            redo: async () => { await post('set_custom_block_flag', {person_id: c.pid, block_id: id, on: 1}); keys.forEach((k, i) => lsPut(k, window.LCNDA_UI.undoOnlyRaw(lsRaw(k), before[i], after[i]))); await refresh(); }});
     }
 
     /* ═════════ sur la fiche : le ⋯ qui manque, le bouton en bas ═════════ */

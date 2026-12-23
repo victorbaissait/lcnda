@@ -44,7 +44,7 @@
         if (okBox(bbox)) s.view.bbox = bbox;
         tool.set(s); if (add[0]) tool.select(add[add.length - 1].id);
         const text = label || T('{n} calque(s) ajouté(s)', {n: add.length});
-        if (A().undoToast) A().undoToast(text, {undo: () => { const c = tool.el.querySelector('[data-cl-cmd="undo"]'); if (c && !c.disabled) c.click(); }}); else toast(text);
+        tool.undoable(text);
     }
 
     /* ═════════════ les lieux de l'app (communes, départements, pays) : sans rien demander à Internet ═════════════ */
@@ -276,7 +276,7 @@
                 if (!more.length) throw new Error(T('Ces contours sont déjà dans ce calque.'));
                 tgt.data.features.push(...more); tool.set(s); tool.select(tgt.id);
                 const text = T('{n} contour(s) ajouté(s) à « {c} »', {n: more.length, c: tgt.name});
-                if (A().undoToast) A().undoToast(text, {undo: () => { const c = tool.el.querySelector('[data-cl-cmd="undo"]'); if (c && !c.disabled) c.click(); }}); else toast(text);
+                tool.undoable(text);
                 return true;
             }
             const name = f.how === 'view' ? T('{sorte} du cadre', {sorte: T(CONTOUR_KINDS[kind][1])}) : f.how === 'around' ? T('{sorte} autour de {ville} ({n})', {sorte: T(CONTOUR_KINDS[kind][1]), ville: start.name, n: feats.length}) : (feats.length === 1 ? T('Contour : {n}', {n: feats[0].properties.name}) : T('{sorte} choisies ({n})', {sorte: T(CONTOUR_KINDS[kind][1]), n: feats.length}));
@@ -470,7 +470,7 @@
             const s = tool.spec(); let L = s.layers.find(x => x.meta?.drawn && x.id === tool.sel?.()) || s.layers.find(x => x.meta?.drawn); // le calque de dessin choisi d'abord (🖍 tracé d'une couleur à retoucher)
             if (!L) { L = layer('source', {id: uid(DRAWN), name: T('Mes dessins'), source: null, data: FC([]), style: {role: 'land', strokeWidth: 2, pointSize: 5, labels: true}, meta: {drawn: true}}); s.layers.push(L); }
             L.data = FC([...(L.data?.features || []), {type: 'Feature', geometry: g, properties: props()}]);
-            st.pts = []; tool.set(s); info.textContent = T('✓ Forme ajoutée à « Mes dessins » (↶ pour la retirer).'); redrawOver(tool);
+            st.pts = []; tool.set(s); info.textContent = T('✓ Forme ajoutée à « Mes dessins » (↶ pour la retirer).'); redrawOver(tool); ext.carteDonnees?.afterDraw?.(tool, L.id); // 📝 son formulaire, si le calque en a un
         };
         st.onMap = ll => { st.pts.push(ll); if (st.geom === 'point') { st.finish(); return; } st.update(); redrawOver(tool); };
         d.addEventListener('click', e => { const b = e.target.closest('[data-sig-geom]'); if (b) { st.geom = b.dataset.sigGeom; st.pts = []; d.querySelectorAll('[data-sig-geom]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); st.update(); redrawOver(tool); }
@@ -752,14 +752,15 @@
     /* ═════════════ 🔖 vues enregistrées (cadre, zoom, calques visibles) : dans la carte (spec.sig.views) ═════════════ */
     function openViews(tool) {
         const draw = d => { const V = tool.spec().sig?.views || [];
-            d.querySelector('[data-sig-vlist]').innerHTML = V.length ? V.map((v, i) => `<li><button type="button" class="cl-tb" data-sig-vgo="${i}">🔖 ${esc(v.name)}</button><span class="cl-mini">${esc(T('zoom {z}', {z: Math.round(S().zoomOf({view: v}) * 10) / 10}))}</span>${tool.ro ? '' : `<button type="button" class="cl-ib" data-sig-vdel="${i}" aria-label="${esc(T('Retirer la vue « {n} »', {n: v.name}))}">🗑</button>`}</li>`).join('') : `<li class="cl-mini">${esc(T('Aucune vue enregistrée.'))}</li>`; };
+            d.querySelector('[data-sig-vlist]').innerHTML = V.length ? V.map((v, i) => `<li><button type="button" class="cl-tb" data-sig-vgo="${i}">${v.styles ? '🎨' : '🔖'} ${esc(v.name)}</button><span class="cl-mini">${esc(T('zoom {z}', {z: Math.round(S().zoomOf({view: v}) * 10) / 10}))}</span>${tool.ro ? '' : `<button type="button" class="cl-ib" data-sig-vdel="${i}" aria-label="${esc(T('Retirer la vue « {n} »', {n: v.name}))}">🗑</button>`}</li>`).join('') : `<li class="cl-mini">${esc(T('Aucune vue enregistrée.'))}</li>`; };
         const d = dock(tool, T('🔖 Vues enregistrées'), `${tool.ro ? '' : `<div class="clo-row"><input type="text" data-sig-vname maxlength="60" placeholder="${esc(T('Nom de la vue (ex. : le village en 1830)'))}" aria-label="${esc(T('Nom de la vue'))}"><button type="button" class="cl-tb cl-pri" data-sig-vadd>＋ ${esc(T('Garder cette vue'))}</button></div>`}
-            <ul class="sig-views" data-sig-vlist></ul><p class="cl-mini">${esc(T('Une vue garde le cadre, la projection et les calques visibles ; elle est enregistrée avec la carte.'))}</p>`);
+            <ul class="sig-views" data-sig-vlist></ul><p class="cl-mini">${esc(T('Une vue garde le cadre, la projection et les calques visibles ; elle est enregistrée avec la carte.'))}</p>${tool.ro ? '' : `<label class="cl-chk"><input type="checkbox" data-sig-vstyle> ${esc(T('🎨 Garder aussi les couleurs, les textes et l’ordre des calques (un thème)'))}</label>`}`);
         draw(d);
         d.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const s = tool.spec(); s.sig = s.sig || {}; const V = s.sig.views = Array.isArray(s.sig.views) ? s.sig.views : [];
-            if (b.hasAttribute('data-sig-vadd')) { const nm = d.querySelector('[data-sig-vname]').value.trim() || T('Vue {n}', {n: V.length + 1}); V.push({name: nm.slice(0, 60), bbox: s.view.bbox.slice(), projection: s.view.projection, width: s.view.width, height: s.view.height, visible: Object.fromEntries(s.layers.map(L => [L.id, L.visible !== false]))}); tool.set(s); d.querySelector('[data-sig-vname]').value = ''; draw(d); }
+            if (b.hasAttribute('data-sig-vadd')) { const nm = d.querySelector('[data-sig-vname]').value.trim() || T('Vue {n}', {n: V.length + 1}); V.push({name: nm.slice(0, 60), bbox: s.view.bbox.slice(), projection: s.view.projection, width: s.view.width, height: s.view.height, visible: Object.fromEntries(s.layers.map(L => [L.id, L.visible !== false])), ...(d.querySelector('[data-sig-vstyle]')?.checked ? {styles: Object.fromEntries(s.layers.filter(L => L.type !== 'image').map(L => [L.id, {style: JSON.parse(JSON.stringify(L.style || {})), opacity: L.opacity}])), order: s.layers.map(L => L.id)} : {})}); tool.set(s); d.querySelector('[data-sig-vname]').value = ''; draw(d); }
             if (b.dataset.sigVdel != null) { V.splice(Number(b.dataset.sigVdel), 1); tool.set(s); draw(d); }
-            if (b.dataset.sigVgo != null) { const v = V[Number(b.dataset.sigVgo)]; if (!v) return; s.view.bbox = v.bbox.slice(); if (v.projection) s.view.projection = v.projection; s.layers.forEach(L => { if (v.visible && L.id in v.visible) L.visible = v.visible[L.id]; });
+            if (b.dataset.sigVgo != null) { const v = V[Number(b.dataset.sigVgo)]; if (!v) return; s.view.bbox = v.bbox.slice(); if (v.projection) s.view.projection = v.projection; s.layers.forEach(L => { if (v.visible && L.id in v.visible) L.visible = v.visible[L.id]; const k = v.styles?.[L.id]; if (k) { L.style = JSON.parse(JSON.stringify(k.style || {})); if (k.opacity == null) delete L.opacity; else L.opacity = k.opacity; } });
+                if (Array.isArray(v.order)) { const at = new Map(v.order.map((id, i) => [id, i])), old = s.layers.slice(); s.layers.sort((a, b) => (at.has(a.id) && at.has(b.id) ? at.get(a.id) - at.get(b.id) : old.indexOf(a) - old.indexOf(b))); }
                 if (tool.ro) { toast(T('Mode consultation : la vue ne peut pas être changée.')); return; } tool.set(s); }
         });
     }
@@ -783,7 +784,7 @@
                 fc = FC(fc.features.filter(x => !x.properties?.private && !x.properties?.living && !x.properties?.vivant)); out.push({name: layerName(L), fc}); }
             const nm = fileName(spec.title || out[0].name), F = FORMATS.find(x => x[0] === f.fmt) || FORMATS[0];
             const data = f.fmt === 'kml' ? S().toKML(out, spec.title || '') : f.fmt === 'gpx' ? S().toGPX(out) : f.fmt === 'csv' ? S().toCSV(out) : f.fmt === 'gpkg' ? S().toGPKG(out) : S().toGeoJSON(out);
-            save(new Blob([data], {type: F[2]}), `${nm}.${f.fmt}`); toast(T('✓ Fichier exporté : {n}', {n: `${nm}.${f.fmt}`})); return true;
+            save(new Blob([data], {type: F[2]}), `${nm}.${f.fmt}`); toast(T('✓ Fichier exporté : {n}', {n: `${nm}.${f.fmt}`}) + (data.lost?.length ? ` ⚠ ${data.lost.join(' ; ')}` : '')); return true;
         }});
     }
 
@@ -797,7 +798,7 @@
         if (typeof v === 'string') v = v.slice(0, 300);
         const s = tool.spec();
         if (k.startsWith('spec.')) setPath(s, k.slice(5), v);
-        else { const L = s.layers.find(x => x.id === tool.sel()); if (!L) return; if (k === 'group') { if (String(v || '').trim()) L.group = String(v).trim().slice(0, 60); else delete L.group; } else setPath(L, k, v === '' && k !== 'style.rules' && !/\.when$/.test(k) ? undefined : v); }
+        else { const L = s.layers.find(x => x.id === tool.sel()); if (!L) return; if (k === 'group') { if (String(v || '').trim()) L.group = String(v).split('/').map(x => x.trim()).filter(Boolean).slice(0, 5).join(' / ').slice(0, 120); else delete L.group; } else setPath(L, k, v === '' && k !== 'style.rules' && !/\.when$/.test(k) ? undefined : v); }
         tool.set(s);
     }
     function onPanelCmd(e) {
@@ -819,12 +820,14 @@
     function decorateGroups(tool) {
         const ul = tool.el.querySelector('[data-cl-lay]'); if (!ul) return; ul.querySelectorAll('li.sig-grp').forEach(x => x.remove());
         const s = tool.spec(), byId = new Map(s.layers.map(L => [L.id, L])); let last = null;
+        const inG = (L, p) => L.group === p || String(L.group || '').startsWith(p + ' / '); // un groupe dans un groupe s'écrit « Fond / Eau »
         ul.querySelectorAll('li[data-cl-li]').forEach(li => { const L = byId.get(li.dataset.clLi), g = L?.group || null; li.classList.toggle('sig-in-grp', !!g);
-            if (g && g !== last) { const members = s.layers.filter(x => x.group === g), on = members.some(x => x.visible !== false), h = document.createElement('li'); h.className = 'sig-grp'; h.dataset.sigGroup = g;
-                h.innerHTML = `<button type="button" class="cl-ib${on ? '' : ' is-off'}" data-sig-geye aria-pressed="${on}" aria-label="${esc(T('Afficher / cacher le groupe « {g} »', {g}))}"${tool.ro ? ' disabled' : ''}>👁</button><span>🗂 ${esc(g)}</span><span class="cl-mini">${members.length}</span>`; li.before(h); }
+            const parts = g ? g.split(' / ') : [], old = last ? last.split(' / ') : []; li.dataset.sigDepth = Math.min(5, parts.length);
+            let same = true; parts.forEach((nm, k) => { same = same && old[k] === nm; if (same) return; const p = parts.slice(0, k + 1).join(' / '), members = s.layers.filter(x => inG(x, p)), on = members.some(x => x.visible !== false), h = document.createElement('li'); h.className = 'sig-grp'; h.dataset.sigGroup = p; h.dataset.sigDepth = Math.min(5, k);
+                h.innerHTML = `<button type="button" class="cl-ib${on ? '' : ' is-off'}" data-sig-geye aria-pressed="${on}" aria-label="${esc(T('Afficher / cacher le groupe « {g} »', {g: p}))}"${tool.ro ? ' disabled' : ''}>👁</button><span>🗂 ${esc(nm)}</span><span class="cl-mini">${members.length}</span>`; li.before(h); });
             last = g; });
     }
-    function onGroupEye(e) { const b = e.target.closest?.('[data-sig-geye]'); if (!b) return; const tool = cur(); if (!tool || tool.ro) return; const g = b.closest('[data-sig-group]').dataset.sigGroup, s = tool.spec(), on = s.layers.some(L => L.group === g && L.visible !== false); s.layers.forEach(L => { if (L.group === g) L.visible = !on; }); tool.set(s); }
+    function onGroupEye(e) { const b = e.target.closest?.('[data-sig-geye]'); if (!b) return; const tool = cur(); if (!tool || tool.ro) return; const g = b.closest('[data-sig-group]').dataset.sigGroup, s = tool.spec(), inG = L => L.group === g || String(L.group || '').startsWith(g + ' / '), on = s.layers.some(L => inG(L) && L.visible !== false); s.layers.forEach(L => { if (inG(L)) L.visible = !on; }); tool.set(s); }
 
     /* ═════════════ enregistrements ═════════════ */
     const TOOLS = [

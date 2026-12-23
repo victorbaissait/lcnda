@@ -72,16 +72,16 @@ const t = async (name, fn) => { try { await fn(); console.log('✓', name); } ca
         await p.waitForSelector('[data-mt-canvas]'); await p.waitForFunction(() => document.querySelector('dialog[open]')?.__montage?.eng);
         const M = 'document.querySelector("dialog[open]").__montage';
         const shot = async name => { if (!shots) return; fs.mkdirSync(shots, { recursive: true }); await p.screenshot({ path: path.join(shots, name) }); };
-        const seek = tt => p.evaluate(async ([m, tt]) => { await eval(m).eng.seek(tt); }, [M, tt]);
+        const seek = tt => p.evaluate(async ([m, tt]) => { await document.querySelector('dialog[open]').__montage.eng.seek(tt); }, [M, tt]);
         // les couleurs d'un point de l'image (x, y en part de la largeur et de la hauteur)
         const px = (x, y) => p.evaluate(([x, y]) => { const c = document.querySelector('[data-mt-canvas]'); return [...c.getContext('2d').getImageData(Math.round(x * (c.width - 1)), Math.round(y * (c.height - 1)), 1, 1).data].slice(0, 3); }, [x, y]);
         const red = c => c[0] > 150 && c[2] < 90, blue = c => c[2] > 150 && c[0] < 90;
         const lastToast = () => p.evaluate(() => [...document.querySelectorAll('.ui-toast-text')].map(x => x.textContent).join(' | '));
-        const selectClip = async id => { await p.click(`[data-mt-clip$=":${id}"]`, { position: { x: 4, y: 6 } }); await p.waitForFunction(([m, id]) => eval(m).sel?.id === id, [M, id]); };
-        const setTr = async type => { await selectClip('vb'); await p.selectOption('[data-mt-pane="item"] [data-mt-k="tr.type"]', type); await p.waitForFunction(([m, type]) => eval(m).P.v1[1].tr.type === type, [M, type]); };
+        const selectClip = async id => { await p.click(`[data-mt-clip$=":${id}"]`, { position: { x: 4, y: 6 } }); await p.waitForFunction(([m, id]) => document.querySelector('dialog[open]').__montage.sel?.id === id, [M, id]); };
+        const setTr = async type => { await selectClip('vb'); await p.selectOption('[data-mt-pane="item"] [data-mt-k="tr.type"]', type); await p.waitForFunction(([m, type]) => document.querySelector('dialog[open]').__montage.P.v1[1].tr.type === type, [M, type]); };
 
         await t('transitions : les deux morceaux à l’écran pendant le passage (glissements, volets, iris)', async () => {
-            const L = await p.evaluate(m => window.LCNDA_EXT._montage.layoutV1(eval(m).P).map(x => [x.at, x.end, x.cross]), M);
+            const L = await p.evaluate(m => window.LCNDA_EXT._montage.layoutV1(document.querySelector('dialog[open]').__montage.P).map(x => [x.at, x.end, x.cross]), M);
             assert.deepEqual(L[1], [1.5, 4, 1], 'le glissement fait chevaucher les deux morceaux, comme le fondu enchaîné');
             const cases = { slideL: [[0.25, 0.5, red], [0.75, 0.5, blue]], slideR: [[0.25, 0.5, blue], [0.75, 0.5, red]], slideU: [[0.5, 0.25, red], [0.5, 0.75, blue]], slideD: [[0.5, 0.25, blue], [0.5, 0.75, red]],
                 wipeL: [[0.2, 0.5, blue], [0.8, 0.5, red]], wipeR: [[0.2, 0.5, red], [0.8, 0.5, blue]], iris: [[0.5, 0.5, blue], [0.02, 0.03, red]] };
@@ -98,14 +98,14 @@ const t = async (name, fn) => { try { await fn(); console.log('✓', name); } ca
             await setTr('zoom'); await seek(1.6); const z = await px(0.5, 0.5); assert.ok(z[0] > 150 && z[2] < 60, `zoom : au début, le rouge agrandi (${z})`);
             await setTr('color'); await p.waitForSelector('[data-mt-k="tr.color"]');
             await p.$eval('[data-mt-k="tr.color"]', el => { el.value = '#00ff00'; el.dispatchEvent(new Event('input', { bubbles: true })); });
-            const L = await p.evaluate(m => window.LCNDA_EXT._montage.layoutV1(eval(m).P)[1].at, M); assert.equal(L, 2.5, 'le fondu en couleur ne fait pas chevaucher');
+            const L = await p.evaluate(m => window.LCNDA_EXT._montage.layoutV1(document.querySelector('dialog[open]').__montage.P)[1].at, M); assert.equal(L, 2.5, 'le fondu en couleur ne fait pas chevaucher');
             await seek(2.45); const c = await px(0.5, 0.5); assert.ok(c[1] > 150 && c[0] < 100, `fondu en vert : ${c}`);
             await setTr('slideL');
         });
         await t('vieux film (tout le film) : animé, le même à chaque passage, coins assombris', async () => {
             await p.click('[data-mt-tab="color"]'); await p.click('[data-mt-pane="color"] .h-mt-old summary');
             await p.check('[data-mt-pane="color"] [data-mt-k="pold.on"]');
-            await p.waitForFunction(m => eval(m).P.old?.on, M);
+            await p.waitForFunction(m => document.querySelector('dialog[open]').__montage.P.old?.on, M);
             await p.$eval('[data-mt-pane="color"] [data-mt-k="pold.amt"]', el => { el.value = '1'; el.dispatchEvent(new Event('input', { bubbles: true })); });
             const frame = () => p.evaluate(() => { const c = document.querySelector('[data-mt-canvas]'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4 * 7) h = (h * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) >>> 0; return h; });
             await seek(0.5); const a = await frame(); await seek(1.2); await seek(0.5); const b = await frame(); await seek(0.55); const c = await frame();
@@ -118,23 +118,23 @@ const t = async (name, fn) => { try { await fn(); console.log('✓', name); } ca
         });
         await t('pistes verrouillées : ni glisser, ni enlever, ni couper ; gardé dans le projet', async () => {
             await p.click('[data-mt-tlock="A1"]');
-            assert.equal(await p.evaluate(m => eval(m).P.tracks.find(x => x.id === 'A1').locked, M), true);
+            assert.equal(await p.evaluate(m => document.querySelector('dialog[open]').__montage.P.tracks.find(x => x.id === 'A1').locked, M), true);
             const box = await p.locator('[data-mt-clip="audio:aa"]').boundingBox();
             await p.mouse.move(box.x + 30, box.y + 10); await p.mouse.down(); await p.mouse.move(box.x + 130, box.y + 12, { steps: 6 }); await p.mouse.up();
-            assert.equal(await p.evaluate(m => eval(m).P.audio[0].at, M), 0, 'le son n’a pas bougé');
+            assert.equal(await p.evaluate(m => document.querySelector('dialog[open]').__montage.P.audio[0].at, M), 0, 'le son n’a pas bougé');
             assert.match(await lastToast(), /Piste verrouillée/);
             await p.click('[data-mt-tlock="V1"]'); await selectClip('va');
             await p.click('[data-ed-proxy="del"]'); await p.click('[data-ed-proxy="split"]'); /* K19 : la colonne d’outils */
-            assert.equal(await p.evaluate(m => eval(m).P.v1.length, M), 3, 'rien d’enlevé ni de coupé sur la piste verrouillée');
-            const kept = await p.evaluate(m => window.LCNDA_EXT._montage.projectModel(JSON.parse(JSON.stringify(eval(m).P))).tracks.filter(x => x.locked).map(x => x.id), M);
+            assert.equal(await p.evaluate(m => document.querySelector('dialog[open]').__montage.P.v1.length, M), 3, 'rien d’enlevé ni de coupé sur la piste verrouillée');
+            const kept = await p.evaluate(m => window.LCNDA_EXT._montage.projectModel(JSON.parse(JSON.stringify(document.querySelector('dialog[open]').__montage.P))).tracks.filter(x => x.locked).map(x => x.id), M);
             assert.deepEqual(kept, ['V1', 'A1']);
             await p.click('[data-mt-tlock="V1"]'); await p.click('[data-mt-tlock="A1"]');
-            assert.equal(await p.evaluate(m => eval(m).P.tracks.some(x => x.locked), M), false);
+            assert.equal(await p.evaluate(m => document.querySelector('dialog[open]').__montage.P.tracks.some(x => x.locked), M), false);
         });
         await t('🥁 temps de la musique : environ 16 temps à 120 par minute, traits sur la frise', async () => {
             await selectClip('aa'); await p.click('[data-mt-pane="item"] [data-mt-beats]');
-            await p.waitForFunction(m => Array.isArray(eval(m).P.audio[0].beats), M, { timeout: 30000 });
-            const { beats, bpm } = await p.evaluate(m => eval(m).P.audio[0], M);
+            await p.waitForFunction(m => Array.isArray(document.querySelector('dialog[open]').__montage.P.audio[0].beats), M, { timeout: 30000 });
+            const { beats, bpm } = await p.evaluate(m => document.querySelector('dialog[open]').__montage.P.audio[0], M);
             assert.ok(Math.abs(bpm - 120) <= 4, `tempo ${bpm}`);
             assert.ok(beats.length >= 14 && beats.length <= 17, `${beats.length} temps : ${beats.join(' ')}`);
             const off = beats.map(b => { const d = b % 0.5; return Math.min(d, 0.5 - d); });
@@ -143,15 +143,15 @@ const t = async (name, fn) => { try { await fn(); console.log('✓', name); } ca
             await shot('03-temps.png');
         });
         await t('🧲 aimant : un titre glissé se colle à la tête de lecture (et pas avec Alt)', async () => {
-            await seek(3.0); const beats = await p.evaluate(m => { const a = eval(m).P.audio[0], b = a.beats; a.beats = []; return b; }, M); // d'abord sans les temps
+            await seek(3.0); const beats = await p.evaluate(m => { const a = document.querySelector('dialog[open]').__montage.P.audio[0], b = a.beats; a.beats = []; return b; }, M); // d'abord sans les temps
             let ph = 3.0; const drag = async (toAt, alt) => {
-                await p.evaluate(m => { eval(m).P.texts[0].at = 0.3; }, M); await p.evaluate(m => eval(m).eng.redraw(), M);
-                await selectClip('ta'); await p.evaluate(([m, tt]) => eval(m).eng.seek(tt), [M, ph]); const box = await p.locator('[data-mt-clip="texts:ta"]').boundingBox(); const pxs = 40;
+                await p.evaluate(m => { document.querySelector('dialog[open]').__montage.P.texts[0].at = 0.3; }, M); await p.evaluate(m => document.querySelector('dialog[open]').__montage.eng.redraw(), M);
+                await selectClip('ta'); await p.evaluate(([m, tt]) => document.querySelector('dialog[open]').__montage.eng.seek(tt), [M, ph]); const box = await p.locator('[data-mt-clip="texts:ta"]').boundingBox(); const pxs = 40;
                 if (alt) await p.keyboard.down('Alt');
                 await p.mouse.move(box.x + 10, box.y + 10); await p.mouse.down(); await p.mouse.move(box.x + 10 + (toAt - 0.3) * pxs, box.y + 11, { steps: 8 });
                 const guide = await p.$$eval('.h-mt-snapline:not([hidden])', e => e.length);
                 await p.mouse.up(); if (alt) await p.keyboard.up('Alt');
-                return [await p.evaluate(m => eval(m).P.texts[0].at, M), guide];
+                return [await p.evaluate(m => document.querySelector('dialog[open]').__montage.P.texts[0].at, M), guide];
             };
             const [snapped, g1] = await drag(2.93, false); assert.equal(snapped, 3, 'collé à 3,0 s'); assert.equal(g1, 1, 'la ligne de l’aimant se montre');
             const [free, g2] = await drag(2.93, true); assert.ok(Math.abs(free - 2.9) < 0.051, `sans aimant : ${free}`); assert.equal(g2, 0);
@@ -159,7 +159,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓', name); } ca
             assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-montage-prefs')).snap), false, 'retenu dans les réglages');
             await p.click('dialog.h-avx-montage .ed-status .ed-magnet'); /* K18 : 🧲 dans la barre du bas */
             // les temps de la musique attirent aussi (vers 1 s)
-            await p.evaluate(([m, b]) => { eval(m).P.audio[0].beats = b; }, [M, beats]);
+            await p.evaluate(([m, b]) => { document.querySelector('dialog[open]').__montage.P.audio[0].beats = b; }, [M, beats]);
             const near = beats.reduce((x, y) => Math.abs(y - 0.97) < Math.abs(x - 0.97) ? y : x);
             ph = 6.2; const [b] = await drag(0.97, false); assert.ok(Math.abs(b - near) < 0.002 || Math.abs(b + 2 - beats.reduce((x, y) => Math.abs(y - 2.97) < Math.abs(x - 2.97) ? y : x)) < 0.002, `collé à un temps : ${b}`);
         });
@@ -168,34 +168,34 @@ const t = async (name, fn) => { try { await fn(); console.log('✓', name); } ca
         await t('📐 stabilisation : annuler, puis analyser une vidéo qui tremble (le tremblement est retrouvé et compensé)', async () => {
             await selectClip('vc'); await openStab(); await p.click('[data-mt-pane="item"] [data-mt-stab]');
             await p.waitForSelector('[data-mt-stabcancel]'); await p.click('[data-mt-stabcancel]');
-            await p.waitForFunction(m => !document.querySelector('[data-mt-stabcancel]') && !eval(m).P.v1[2].stab, M, { timeout: 20000 });
+            await p.waitForFunction(m => !document.querySelector('[data-mt-stabcancel]') && !document.querySelector('dialog[open]').__montage.P.v1[2].stab, M, { timeout: 20000 });
             assert.match(await lastToast(), /annulée/);
             await openStab(); await p.click('[data-mt-pane="item"] [data-mt-stab]');
-            await p.waitForFunction(m => eval(m).P.v1[2].stab, M, { timeout: 60000 });
-            const st = await p.evaluate(m => eval(m).P.v1[2].stab, M);
+            await p.waitForFunction(m => document.querySelector('dialog[open]').__montage.P.v1[2].stab, M, { timeout: 60000 });
+            const st = await p.evaluate(m => document.querySelector('dialog[open]').__montage.P.v1[2].stab, M);
             // l'image montre la source décalée de (40 + 16 sin(1,7 n)) : son contenu va dans l'autre sens
             const n = st.x.map((_, i) => Math.floor((st.t0 + i * st.dt) * 25 + 1e-6)), ex = n.map(k => -16 * Math.sin(k * 1.7)), ey = n.map(k => -12 * Math.cos(k * 2.3));
             const corr = (a, b) => { const ma = a.reduce((s, v) => s + v, 0) / a.length, mb = b.reduce((s, v) => s + v, 0) / b.length; let s = 0, sa = 0, sb = 0; a.forEach((v, i) => { s += (v - ma) * (b[i] - mb); sa += (v - ma) ** 2; sb += (b[i] - mb) ** 2; }); return s / Math.sqrt(sa * sb); };
             const cx = corr(st.x, ex), cy = corr(st.y, ey);
             assert.ok(cx > 0.85 && cy > 0.85, `chemin retrouvé : ${cx.toFixed(3)} / ${cy.toFixed(3)}`);
             // la correction ramène le contenu à sa place : chemin + correction ≈ constant
-            const res = await p.evaluate(m => { const c = eval(m).P.v1[2], S = window.LCNDA_EXT._montage; return c.stab.x.map((x, i) => x / 10000 + S.stabAt(c, c.stab.t0 + i * c.stab.dt).x); }, M);
+            const res = await p.evaluate(m => { const c = document.querySelector('dialog[open]').__montage.P.v1[2], S = window.LCNDA_EXT._montage; return c.stab.x.map((x, i) => x / 10000 + S.stabAt(c, c.stab.t0 + i * c.stab.dt).x); }, M);
             const sd = a => { const m0 = a.reduce((s, v) => s + v, 0) / a.length; return Math.sqrt(a.reduce((s, v) => s + (v - m0) ** 2, 0) / a.length); };
             assert.ok(sd(res) < sd(st.x.map(x => x / 10000)) * 0.35, `tremblement réduit : ${sd(res).toFixed(4)} contre ${sd(st.x.map(x => x / 10000)).toFixed(4)}`);
             assert.ok(await p.$('[data-mt-pane="item"] [data-mt-k="stab.z"]'), 'réglages de la stabilisation');
             await seek(5.0); await shot('04-stabilisation.png');
-            const kept = await p.evaluate(m => window.LCNDA_EXT._montage.projectModel(JSON.parse(JSON.stringify(eval(m).P))).v1[2].stab.x.length, M);
+            const kept = await p.evaluate(m => window.LCNDA_EXT._montage.projectModel(JSON.parse(JSON.stringify(document.querySelector('dialog[open]').__montage.P))).v1[2].stab.x.length, M);
             assert.equal(kept, st.x.length, 'gardée dans le projet');
         });
         await t('✂️ couper la vidéo sur les temps', async () => {
             await selectClip('aa'); await p.selectOption('[data-mt-beatevery]', '4'); await p.click('[data-mt-beatcut]');
-            await p.waitForFunction(m => eval(m).P.v1.length > 3, M);
-            const L = await p.evaluate(m => window.LCNDA_EXT._montage.layoutV1(eval(m).P).map(x => +x.at.toFixed(2)), M);
+            await p.waitForFunction(m => document.querySelector('dialog[open]').__montage.P.v1.length > 3, M);
+            const L = await p.evaluate(m => window.LCNDA_EXT._montage.layoutV1(document.querySelector('dialog[open]').__montage.P).map(x => +x.at.toFixed(2)), M);
             assert.ok(L.some(x => Math.abs(x - 6) < 0.08) || L.some(x => Math.abs(x - 4) < 0.08), `coupes : ${L}`);
-            await p.click('[data-mt-op="undo"]'); await p.waitForFunction(m => eval(m).P.v1.length === 3, M);
+            await p.click('[data-mt-op="undo"]'); await p.waitForFunction(m => document.querySelector('dialog[open]').__montage.P.v1.length === 3, M);
         });
         await t('le film s’enregistre encore (avec transition, vieux film et stabilisation)', async () => {
-            const size = await p.evaluate(async m => { const S = window.LCNDA_EXT._montage, P = S.projectModel(JSON.parse(JSON.stringify(eval(m).P)));
+            const size = await p.evaluate(async m => { const S = window.LCNDA_EXT._montage, P = S.projectModel(JSON.parse(JSON.stringify(document.querySelector('dialog[open]').__montage.P)));
                 P.audio = []; P.texts = []; P.v1 = P.v1.slice(0, 2); P.v1[1].old = { on: true, amt: 0.8 }; P.v1[0].to = 1.5; P.v1[1].to = 1.5;
                 const mime = ['video/webm;codecs=vp8,opus', 'video/webm'].find(x => MediaRecorder.isTypeSupported(x)); const blob = await S.recordMontage(P, mime); return blob.size; }, M);
             assert.ok(size > 5000, `fichier de ${size} octets`);
@@ -207,20 +207,20 @@ const t = async (name, fn) => { try { await fn(); console.log('✓', name); } ca
         const dragTo = async (from, to, dx = 30) => { await noToasts(); await p.locator(to).scrollIntoViewIfNeeded(); await p.locator(from).scrollIntoViewIfNeeded(); const b = await at(from), l = await at(to);
             await p.mouse.move(b.x + 8, b.y + 8); await p.mouse.down(); await p.mouse.move(b.x + 8 + dx, l.y + l.height / 2, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(400); };
         await t('pistes : après ↶ ↷, supprimer une piste enlève bien ses éléments ; « ↶ Annuler » du message les remet', async () => {
-            await p.click('[data-mt-addtrack="a"]'); const tid = await p.evaluate(m => eval(m).P.tracks.filter(x => x.kind === 'a').at(-1).id, M);
+            await p.click('[data-mt-addtrack="a"]'); const tid = await p.evaluate(m => document.querySelector('dialog[open]').__montage.P.tracks.filter(x => x.kind === 'a').at(-1).id, M);
             await selectClip('aa'); await p.selectOption('[data-mt-pane="item"] [data-mt-k="track"]', tid); await p.waitForTimeout(450);
             await p.click('[data-mt-cmd="undo"][data-mt-op="undo"]'); await p.waitForTimeout(200); await p.click('[data-mt-cmd="redo"][data-mt-op="redo"]'); await p.waitForTimeout(200); // ↶ ↷ remplacent les listes
-            assert.equal(await p.evaluate(m => eval(m).P.audio[0].track, M), tid);
+            assert.equal(await p.evaluate(m => document.querySelector('dialog[open]').__montage.P.audio[0].track, M), tid);
             await p.click(`[data-mt-tdel="${tid}"]`); await p.waitForTimeout(300);
             assert.equal(await p.$('dialog.confirm-box-dialog[open]'), null, 'plus de question avant (H7)');
-            assert.equal(await p.evaluate(m => eval(m).P.audio.length, M), 0, 'le son de la piste supprimée est parti avec elle');
+            assert.equal(await p.evaluate(m => document.querySelector('dialog[open]').__montage.P.audio.length, M), 0, 'le son de la piste supprimée est parti avec elle');
             await p.click('.ui-toast .ui-toast-btn:has-text("Annuler")'); await p.waitForTimeout(400);
-            assert.deepEqual(await p.evaluate(([m, tid]) => [eval(m).P.audio.length, eval(m).P.audio[0]?.track, eval(m).P.tracks.some(x => x.id === tid)], [M, tid]), [1, tid, true]);
+            assert.deepEqual(await p.evaluate(([m, tid]) => [document.querySelector('dialog[open]').__montage.P.audio.length, document.querySelector('dialog[open]').__montage.P.audio[0]?.track, document.querySelector('dialog[open]').__montage.P.tracks.some(x => x.id === tid)], [M, tid]), [1, tid, true]);
         });
         await t('glisser un élément sur une piste d’un autre genre : refusé, il garde sa place, et aucun texte de la page ne se sélectionne', async () => {
-            const at0 = await p.evaluate(m => eval(m).P.texts[0].at, M);
+            const at0 = await p.evaluate(m => document.querySelector('dialog[open]').__montage.P.texts[0].at, M);
             await dragTo('[data-mt-clip="texts:ta"]', '[data-mt-lane="A1"]', 60);
-            assert.equal(await p.evaluate(m => eval(m).P.texts[0].at, M), at0, 'le texte n’a pas bougé dans le temps');
+            assert.equal(await p.evaluate(m => document.querySelector('dialog[open]').__montage.P.texts[0].at, M), at0, 'le texte n’a pas bougé dans le temps');
             assert.match(await lastToast(), /Pas sur cette piste/);
             await noToasts();
             const b = await at('[data-mt-clip="texts:ta"]'); await p.mouse.move(b.x + 8, b.y + 8); await p.mouse.down(); await p.mouse.move(b.x + 300, b.y + 400, { steps: 12 }); await p.mouse.up(); await p.waitForTimeout(300);
@@ -229,19 +229,19 @@ const t = async (name, fn) => { try { await fn(); console.log('✓', name); } ca
         });
         await t('vitesse : la case, le curseur et les boutons restent d’accord', async () => {
             await selectClip('vb'); await p.fill('[data-mt-pane="item"] [data-mt-k="speedn"]', '50');
-            await p.waitForFunction(m => eval(m).P.v1[1].speed === 10, M, { timeout: 3000 }).catch(() => {}); // la case est relue après un court délai
-            assert.equal(await p.evaluate(m => eval(m).P.v1[1].speed, M), 10);
+            await p.waitForFunction(m => document.querySelector('dialog[open]').__montage.P.v1[1].speed === 10, M, { timeout: 3000 }).catch(() => {}); // la case est relue après un court délai
+            assert.equal(await p.evaluate(m => document.querySelector('dialog[open]').__montage.P.v1[1].speed, M), 10);
             assert.equal(await p.inputValue('[data-mt-pane="item"] [data-mt-k="speed"]'), '10', 'le curseur suit la case');
             await p.press('[data-mt-pane="item"] [data-mt-k="speedn"]', 'Tab'); assert.equal(await p.inputValue('[data-mt-pane="item"] [data-mt-k="speedn"]'), '10', 'la case reprend la vitesse gardée');
             await p.$eval('[data-mt-pane="item"] [data-mt-k="speed"]', el => { el.value = '0.5'; el.dispatchEvent(new Event('input', { bubbles: true })); });
             assert.equal(await p.inputValue('[data-mt-pane="item"] [data-mt-k="speedn"]'), '0.5', 'la case suit le curseur');
-            await p.click('[data-mt-pane="item"] [data-mt-speed="1"]'); await p.waitForFunction(m => eval(m).P.v1[1].speed === 1, M);
+            await p.click('[data-mt-pane="item"] [data-mt-speed="1"]'); await p.waitForFunction(m => document.querySelector('dialog[open]').__montage.P.v1[1].speed === 1, M);
         });
         await t('couper un son (B) : pas de fondu ajouté à l’endroit de la coupe', async () => {
-            await p.evaluate(m => { const a = eval(m).P.audio[0]; a.fadeIn = 0.5; a.fadeOut = 1; }, M);
-            await selectClip('aa'); await seek(4); await p.keyboard.press('b'); await p.waitForFunction(m => eval(m).P.audio.length === 2, M);
-            assert.deepEqual(await p.evaluate(m => eval(m).P.audio.map(a => [a.fadeIn, a.fadeOut]), M), [[0.5, 0], [0, 1]]);
-            await p.keyboard.press('Control+z'); await p.waitForFunction(m => eval(m).P.audio.length === 1, M);
+            await p.evaluate(m => { const a = document.querySelector('dialog[open]').__montage.P.audio[0]; a.fadeIn = 0.5; a.fadeOut = 1; }, M);
+            await selectClip('aa'); await seek(4); await p.keyboard.press('b'); await p.waitForFunction(m => document.querySelector('dialog[open]').__montage.P.audio.length === 2, M);
+            assert.deepEqual(await p.evaluate(m => document.querySelector('dialog[open]').__montage.P.audio.map(a => [a.fadeIn, a.fadeOut]), M), [[0.5, 0], [0, 1]]);
+            await p.keyboard.press('Control+z'); await p.waitForFunction(m => document.querySelector('dialog[open]').__montage.P.audio.length === 1, M);
         });
         await t('export : pendant l’enregistrement, Échap ne ferme pas la fenêtre (l’export ne continue plus en cachette)', async () => {
             await p.click('[data-mt-export]'); await p.waitForSelector('dialog.ui-export[open]');

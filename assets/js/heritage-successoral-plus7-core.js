@@ -136,7 +136,7 @@
             const v = O.letterValues(D, {id: c.person_id, kin: ''}, {t, date, sent: fmt(c.date_envoi), sender});
             return O.fillLetter(t(RELANCE_HEIR), v);
         }
-        const tx = t(RELANCE_ACTE).replace('{destinataire}', c.destinataire || t('Madame, Monsieur')).replace('{objet}', c.objet || t('une copie d’acte'));
+        const tx = t(RELANCE_ACTE).replace('{destinataire}', () => c.destinataire || t('Madame, Monsieur')).replace('{objet}', () => c.objet || t('une copie d’acte'));
         return O.fillLetter(tx, {'date': date, 'dossier': D.number || '', 'envoyé_le': fmt(c.date_envoi), 'expéditeur': sender});
     }
 

@@ -360,7 +360,7 @@ const ok = (msg) => console.log('  ✓ ' + msg);
         await page.evaluate(() => localStorage.setItem('lcnda-mode-simple-device', JSON.stringify({start: true})));
         await page.goto(base); await page.waitForSelector('#ms-root .ms-home', { timeout: 15000 });
         await page.evaluate(() => { localStorage.removeItem('lcnda-mode-simple-device'); window.LCNDA_EXT.modeSimple.close(); });
-        assert.ok(await page.evaluate(() => typeof window.LCNDA_EXT.dashboard.mode_simple_widget.render === 'function' && /Démarrer le mode simple/.test(window.LCNDA_EXT.dashboard.mode_simple_widget.render('01', {}, 'span-6'))));
+        assert.ok(await page.evaluate(() => typeof window.LCNDA_EXT.dashboard.mode_simple_widget.render === 'function' && /Démarrer le mode grand-parent/.test(window.LCNDA_EXT.dashboard.mode_simple_widget.render('01', {}, 'span-6'))));
         ok('« Ouvrir l’app directement en mode simple » (cet appareil) et le widget du tableau de bord');
         assert.deepEqual(errors, [], 'erreurs JavaScript : ' + errors.join(' | '));
         console.log('✓ mode simple : tout est bon');

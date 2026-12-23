@@ -120,7 +120,9 @@
     /* ═════════════ les filtres : pastilles → demande ═════════════ */
     const fieldOf = (d, key) => (d.fields || []).find(f => f.key === key) || {key, label: key, type: 'text'};
     /** le titre d'une colonne : « Altitude (m) » — l'unité (f.unit) va dans la case des critères (K17), pas dans le libellé */
-    const flab = f => `${T(f.label)}${f.unit ? ` (${T(f.unit)})` : ''}`;
+    /** le nom d'une colonne ; `ctx` : un mot qui se traduit autrement ici (« Bataille » : l'histoire, pas le jeu de cartes) */
+    const TL = f => T(f.label, f.ctx ? {ctx: f.ctx} : undefined);
+    const flab = f => `${TL(f)}${f.unit ? ` (${T(f.unit)})` : ''}`;
     const kindOf = f => (['number', 'year'].includes(f.type) ? 'range' : f.type === 'date' ? 'daterange' : ['enum', 'place', 'bool'].includes(f.type) ? f.type : 'text'); // daterange : « du 1er au 30 juin 1859 » (AAAA-MM-JJ)
     /* 🧩 filtres en plus, apportés par d'autres fichiers (ex. « Dans le territoire », heritage-territoires.js) :
        LCNDA_EXT.dataListFilters = [{id, icon?, label, options() → [{value, label}], prepare?(), test([lat, lon], value) → bool}] ;
@@ -679,7 +681,7 @@
         return (f.values || []).map(v => [String(v), null]);
     }
     async function openCrit(key, editIndex = -1) {
-        const d = cur.d, st = cur.st, f = fieldOf(d, key), kind = kindOf(f), old = editIndex >= 0 ? st.crit[editIndex] : null, lab = esc(T(f.label)), unitAttr = f.unit ? ` data-unit="${esc(T(f.unit))}"` : '';
+        const d = cur.d, st = cur.st, f = fieldOf(d, key), kind = kindOf(f), old = editIndex >= 0 ? st.crit[editIndex] : null, lab = esc(TL(f)), unitAttr = f.unit ? ` data-unit="${esc(T(f.unit))}"` : '';
         const done = c => { if (editIndex >= 0) st.crit.splice(editIndex, 1, c); else st.crit.push(c); rerun(); };
         if (kind === 'daterange') {
             editor(`<b>${lab}</b><div class="ld-ed-row"><label>${esc(T('du'))} <input name="from" type="date" value="${esc(old?.from ?? '')}"></label><label>${esc(T('au'))} <input name="to" type="date" value="${esc(old?.to ?? '')}"></label></div>`,
@@ -705,7 +707,7 @@
             const list = form.querySelector('[data-ld-ed-list]'); if (!list) return;
             if (!vals.length) { list.innerHTML = `<label>${esc(T('Valeur'))} <input name="free" data-ld-free></label>`; form.addEventListener('submit', e => { const v = form.elements.free?.value.trim(); if (v) { e.stopImmediatePropagation(); e.preventDefault(); done({key, kind: 'text', op: 'eq', value: v}); ws().querySelector('[data-ld-editor]').hidden = true; } }, true); return; }
             // la liste de choix commune (app-ui.js) : 🔍 sans accents, cochés en haut, « 3 choix sur 214 », par nombre / A → Z, Entrée, ↓, toute la liste (par morceaux)
-            list.classList.add('is-choice'); list.replaceChildren(UI().choiceList({items: vals.map(([v, n]) => [v, n, v]), checked: [...have], multiple: true, key: `ld:${d.id}:${key}`, label: T(f.label), search: form.querySelector('[data-ld-ed-filter]')}));
+            list.classList.add('is-choice'); list.replaceChildren(UI().choiceList({items: vals.map(([v, n]) => [v, n, v]), checked: [...have], multiple: true, key: `ld:${d.id}:${key}`, label: TL(f), search: form.querySelector('[data-ld-ed-filter]')}));
             return;
         }
         const ops = [['contains', T('contient')], ['starts', T('commence par')], ['eq', T('est exactement')], ['notempty', T('est rempli')], ['empty', T('est vide')]];
@@ -955,11 +957,11 @@
             open: r => ext.prenomsPays?.openCurve?.({name: r.name, sex: r.sex === 'garçon' ? 1 : 2, zones: [r.zone_id].filter(Boolean), year: r.year})}),
         /* 🎖️ 🏅 Bases officielles (lib/bases_officielles.php) : la page « Chercher dans la base » reste là, la liste la complète */
         ...['mpf', 'leonore'].map(k => pack('bo_' + k, {id: 'bo_' + k, icon: k === 'mpf' ? '🎖️' : '🏅', label: k === 'mpf' ? 'Morts pour la France 1914–1918' : 'Légion d’honneur (base Léonore)', group: 'Chercher',
-            source: k === 'mpf' ? 'Mémoire des hommes (ministère des Armées)' : 'Base Léonore (Archives nationales)', sourceUrl: k === 'mpf' ? 'https://www.memoiredeshommes.sga.defense.gouv.fr/' : 'https://www.leonore.archives-nationales.culture.gouv.fr/',
+            source: k === 'mpf' ? 'Mémoire des hommes (ministère des Armées)' : 'Base Léonore (Archives nationales)', sourceUrl: k === 'mpf' ? 'https://www.memoiredeshommes.defense.gouv.fr/' : 'https://www.leonore.archives-nationales.culture.gouv.fr/',
             fields: [{key: 'nom', label: 'Nom', type: 'text'}, {key: 'prenoms', label: 'Prénoms', type: 'text'}, {key: 'year', label: 'Né(e) en', type: 'year'}, {key: 'naiss', label: 'Naissance', type: 'text'}, {key: 'lieu', label: 'Lieu de naissance', type: 'place'}, {key: 'dep', label: 'Département', type: 'enum'},
                 ...(k === 'mpf' ? [{key: 'deces', label: 'Décès', type: 'text'}, {key: 'lieu_deces', label: 'Lieu de décès', type: 'text'}, {key: 'unite', label: 'Unité', type: 'text'}, {key: 'grade', label: 'Grade', type: 'text'}] : [{key: 'cote', label: 'Cote', type: 'text'}]),
-                {key: 'sexe', label: 'Sexe', type: 'enum'}, {key: 'url', label: 'La fiche en ligne', type: 'url'}],
-            period: r => [r.year, r.year], install: () => (ext.officialBases?.openSettings ? ext.officialBases.openSettings() : goSettings('bases_officielles')), open: r => openUrl(r.url)})),
+                {key: 'sexe', label: 'Sexe', type: 'enum'}, ...(k === 'mpf' ? [] : [{key: 'url', label: 'La fiche en ligne', type: 'url'}])], // Mémoire des hommes a changé d'adresse : plus de lien direct vers une fiche (lib/bases_officielles.php), l'accueil du site
+            period: r => [r.year, r.year], install: () => (ext.officialBases?.openSettings ? ext.officialBases.openSettings() : goSettings('bases_officielles')), open: r => openUrl(r.url || (k === 'mpf' ? 'https://www.memoiredeshommes.defense.gouv.fr/' : ''))})),
         /* 🏰 GOV (lib/gov.php) */
         pack('gov_noms', {id: 'gov_noms', icon: '🏰', label: 'Noms des lieux anciens (GOV)', group: 'Le lieu', source: 'GOV, gov.genealogy.net (CC BY-SA 3.0)', sourceUrl: 'https://gov.genealogy.net/',
             fields: [{key: 'name', label: 'Nom', type: 'text'}, {key: 'lang', label: 'Langue', type: 'enum'}, {key: 'kind', label: 'Sorte', type: 'enum'}, {key: 'from', label: 'Depuis', type: 'year'}, {key: 'to', label: 'Jusqu’à', type: 'year'}, {key: 'gov', label: 'Identifiant GOV', type: 'text'}],
@@ -1011,7 +1013,8 @@
             .map(([k, icon, label, group]) => ({id: 'link_' + k, icon, label, group, link: () => { const st = A().state; if (!st) return; st.listType = k; if (st.module === 'listes') { A().renderSidebar?.(); A().renderList?.(); } else A().setModule?.('listes'); }})),
         /* ⚰️ les décès INSEE installés, avec les critères du moteur (commune, nom, du… au…) : GET insee_search, 200 lignes à la fois */
         {id: 'insee_deces', icon: '⚰️', label: 'Décès INSEE (fichier installé)', group: 'La personne', source: 'Insee, fichier des personnes décédées (Licence Ouverte 2.0)', sourceUrl: 'https://www.data.gouv.fr/fr/datasets/fichier-des-personnes-decedees/',
-            installed: async () => { const r = await api('insee_stats'); return Number(r.count ?? r.total ?? 0) > 0; }, // une erreur remonte (pas « pas installé ») install: () => { const st = A().state; if (!st) return; st.researchKind = 'insee'; A().persistUiState?.(); A().setModule?.('recherche'); },
+            installed: async () => { const r = await api('insee_stats'); return Number(r.count ?? r.total ?? 0) > 0; }, // une erreur remonte (pas « pas installé »)
+            install: () => { const st = A().state; if (!st) return; st.researchKind = 'insee'; A().persistUiState?.(); A().setModule?.('recherche'); },
             fields: [{key: 'nom', label: 'Nom', type: 'text'}, {key: 'prenoms', label: 'Prénoms', type: 'text'}, {key: 'sexe', label: 'Sexe', type: 'enum', values: ['M', 'F']}, {key: 'naissance', label: 'Naissance', type: 'date'}, {key: 'commune_naissance', label: 'Lieu de naissance', type: 'place'},
                 {key: 'deces', label: 'Décès', type: 'date'}, {key: 'annee', label: 'Année du décès', type: 'year'}, {key: 'commune_deces', label: 'Commune du décès', type: 'place'}, {key: 'code_deces', label: 'Code INSEE du lieu', type: 'text'}, {key: 'acte', label: 'N° d’acte', type: 'text'}],
             period: r => [r.annee, r.annee],

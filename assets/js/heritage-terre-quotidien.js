@@ -578,7 +578,7 @@
     (ext.dataLists = ext.dataLists || []).push(
         {id: 'tq_meteorites', icon: '🌠', label: T('Chutes de météorites observées'), group: 'Le monde', source: 'NASA Open Data Portal — The Meteoritical Society', sourceUrl: 'https://data.nasa.gov/dataset/meteorite-landings',
             load: async () => ((await load('meteorites')).rows || []).map(([name, year, lat, lon, mass, cls]) => ({name, year, mass_kg: mass == null ? null : Math.round(mass / 100) / 10, cls, lat, lon})),
-            fields: [{key: 'name', label: T('Nom'), type: 'text'}, {key: 'year', label: T('Année'), type: 'year'}, {key: 'mass_kg', label: T('Masse (kg)'), type: 'number'}, {key: 'cls', label: T('Classe'), type: 'enum'}],
+            fields: [{key: 'name', label: T('Nom'), type: 'text'}, {key: 'year', label: T('Année'), type: 'year'}, {key: 'mass_kg', label: T('Masse (kg)'), type: 'number'}, {key: 'cls', label: T('Classe', {ctx: 'sorte'}), type: 'enum'}],
             period: r => [r.year, r.year], geo: r => [r.lat, r.lon], open: r => openUrl(`https://www.lpi.usra.edu/meteor/metbull.php?sea=${encodeURIComponent(r.name)}&srt=name&lrec=50&map=ge`)},
         {id: 'tq_climat', icon: '🌡️', label: T('Climat de chaque année (France et voisins)'), group: 'Le monde', source: 'Met Office HadCET (OGL) ; Berkeley Earth (CC BY-NC 4.0)', sourceUrl: 'https://berkeleyearth.org/data/',
             load: async () => { const C = await load('climat'), out = []; for (const [k, s] of Object.entries(C.series)) for (let i = 0; i < s.v.length; i++) { const y = s.y0 + i, r = s.v[i] != null && climateYear(C, k, y); if (!r || r.key !== k) continue;

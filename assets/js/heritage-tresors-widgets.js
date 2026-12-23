@@ -247,7 +247,7 @@
             sorts: [['recent', 'Les plus récentes', (a, b) => b.y - a.y], ['old', 'Les plus anciennes', (a, b) => a.y - b.y], ['most', 'Le plus de nouvelles', (a, b) => nNews(b) - nNews(a) || b.y - a.y]],
             cols: [{label: 'Année', key: 'y', val: r => r.y, num: true, sort: ['old', 'recent']}, {label: 'Gros titre', key: 'head', val: r => r.g.headline}, {label: 'Naissances', key: 'born', val: r => r.g.born.length, num: true},
                 {label: 'Mariages', key: 'wed', val: r => r.g.wed.length, num: true}, {label: 'Décès', key: 'dead', val: r => r.g.dead.length, num: true}, {label: 'Autres nouvelles', key: 'other', val: r => r.g.other.length, num: true}],
-            row: ({y, g}) => `<tr><td><b>${y}</b></td><td>${esc(g.headline)}</td><td>${g.born.length || ''}</td><td>${g.wed.length || ''}</td><td>${g.dead.length || ''}</td><td>${g.other.length || ''}</td><td><button type="button" class="button small secondary" data-trw-gz="${y}">Lire</button></td></tr>`,
+            row: ({y, g}) => `<tr><td><b>${y}</b></td><td>${esc(g.headline)}</td><td>${g.born.length || ''}</td><td>${g.wed.length || ''}</td><td>${g.dead.length || ''}</td><td>${g.other.length || ''}</td><td><button type="button" class="button small secondary" data-trw-gz="${y}">${i18n('Lire', {ctx: 'texte'})}</button></td></tr>`,
             empty: {icon: '📰', text: 'Aucune gazette pour l’instant', hint: 'Il faut des dates dans l’arbre : une naissance, un mariage, un décès…'}});
     };
 })();

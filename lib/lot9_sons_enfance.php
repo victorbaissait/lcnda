@@ -66,6 +66,7 @@ function l9a_http(string $step, string $url, int $max = 8_000_000, string $accep
     if ($code === 0) { throw new RuntimeException(i18n_t('Pas de connexion à Internet : réessaie quand tu seras connecté.') . ($err !== '' ? " ({$err})" : '')); }
     if ($code === 401 || $code === 403) { throw new L9aKeyError(i18n_t('La clé n’est pas acceptée par le site : vérifie-la dans Réglages.')); }
     if ($code < 200 || $code >= 300) { throw new RuntimeException(i18n_t('Le site répond {code}.', ['code' => (string) $code])); }
+    if ($err !== '') { throw new RuntimeException(i18n_t('Téléchargement interrompu : réessaie.')); } // « 200 », puis la connexion est tombée : ce n'est pas le fichier entier
     return $body;
 }
 final class L9aKeyError extends RuntimeException {}
@@ -278,6 +279,8 @@ function l9a_keep_undo(PDO $pdo, array $d): array
     if (!preg_match('/^l9a-[0-9a-f]{12}$/', $batch)) { throw new LcndaBadInput('Ajout inconnu.'); }
     $s = $pdo->prepare("SELECT * FROM l9a_keeps WHERE batch=? AND undone_at=''"); $s->execute([$batch]); $r = $s->fetch(PDO::FETCH_ASSOC);
     if (!$r) { throw new RuntimeException(i18n_t('Déjà annulé, ou introuvable.')); }
+    require_once __DIR__ . '/media_sert_ailleurs.php'; // servie ailleurs depuis (fiche, portrait, album…) : elle reste
+    if ((int) $pdo->query('SELECT COUNT(*) FROM media_links WHERE media_id=' . (int) $r['media_id'])->fetchColumn() > 1 || media_sert_ailleurs($pdo, [(int) $r['media_id']], ['media_links'])) { throw new LcndaBadInput(i18n_t('Cette image est déjà utilisée ailleurs : elle reste dans les Documents.')); }
     $pdo->beginTransaction();
     try {
         $pdo->prepare('DELETE FROM media_links WHERE media_id=?')->execute([(int) $r['media_id']]);

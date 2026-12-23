@@ -36,6 +36,8 @@ function adnl_schema(PDO $pdo): void
 {
     static $done = false;
     if ($done) { return; }
+    $kept = in_array($_GET['op'] ?? '', ['ancestors', 'cached'], true) || !empty(kiosk_state()['on']); // 🔒 regarder ce qui est déjà gardé (ou la consultation, un appareil invité) ne crée rien : tables temporaires vides ; une recherche en ligne, elle, garde sa réponse
+    if ($kept && db_read_request_shadow($pdo, ['adn_livres_cache', 'adn_livres_marks', 'adn_livres_seen'], __FUNCTION__)) { return; }
     $pdo->exec("CREATE TABLE IF NOT EXISTS adn_livres_cache (qkey TEXT PRIMARY KEY, body TEXT NOT NULL, fetched_at INTEGER NOT NULL)");
     $pdo->exec("CREATE TABLE IF NOT EXISTS adn_livres_marks (person_id INTEGER NOT NULL, ark TEXT NOT NULL, verdict TEXT NOT NULL DEFAULT 'no', batch TEXT NOT NULL DEFAULT '',
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(person_id, ark))");
@@ -241,7 +243,7 @@ function adnl_lookup(PDO $pdo, int $pid, bool $fresh = false, bool $cachedOnly =
         'candidates' => [], 'fetched_at' => null, 'cached' => false, 'searched' => false, 'credit' => ADNL_CREDIT, 'licence_url' => 'https://data.bnf.fr/fr/licence'];
     if ($p['why'] !== '') { return $base; }
     $key = 'a1|' . adnl_fold($p['last']) . '|' . adnl_fold($p['first']) . '|' . $p['birth'];
-    $s = $pdo->prepare('SELECT body, fetched_at FROM adn_livres_cache WHERE qkey=?'); $s->execute([$key]); $r = $s->fetch(PDO::FETCH_ASSOC);
+    $s = $pdo->prepare('SELECT body, fetched_at FROM adn_livres_cache WHERE qkey=?'); $s->execute([$key]); $r = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor(); // lecture fermée avant d’attendre le site : si une fiche s’enregistre pendant ce temps, garder la réponse serait refusé (« base occupée »)
     if ($r && !$fresh && (int) $r['fetched_at'] > time() - ADNL_TTL) {
         $cands = json_decode((string) $r['body'], true) ?: []; $at = (int) $r['fetched_at']; $base['cached'] = true;
     } elseif ($cachedOnly) {
@@ -265,7 +267,8 @@ function adnl_lookup(PDO $pdo, int $pid, bool $fresh = false, bool $cachedOnly =
 function adnl_ancestors(PDO $pdo, int $pid): array
 {
     adnl_schema($pdo);
-    $par = $pdo->prepare('SELECT f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE fc.child_id=?');
+    $par = $pdo->prepare("SELECT CASE WHEN COALESCE(fc.relation_to_partner1,'') NOT IN ('step','foster') THEN f.partner1_id END, CASE WHEN COALESCE(fc.relation_to_partner2,'') NOT IN ('step','foster') THEN f.partner2_id END
+        FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE fc.child_id=?"); // un beau-père n'est pas un ancêtre (h_not_blood)
     $gen = [$pid => 0]; $level = [$pid];
     for ($g = 1; $g <= 12 && $level && count($gen) < 600; $g++) {
         $next = [];

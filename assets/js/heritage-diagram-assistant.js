@@ -88,6 +88,7 @@
 
     /** suggest(texte, D) → {q, items: [{kind, title, reason, spec}], message} */
     function suggest(text, D) {
+        const nameable = D?.named || (p => Number.isFinite(p.dy)); // sans la réponse du serveur : seulement les décès connus
         const q = parse(text, D), I = new Set(q.intents), items = [];
         const add = (kind, title, reason, spec) => { if (!R()?.KINDS?.[kind] || !spec) return; spec.kind = kind; spec.o = {...(spec.o || {}), title, ...(q.map && /map$|choropleth/.test(kind) ? q.map : {})}; items.push({kind, title, reason: i18n(reason), spec}); };
         const evt = {births: ['Naissances', p => p.by], deaths: ['Décès', p => p.dy]};
@@ -149,10 +150,10 @@
             if (cnt.some(Boolean)) { add('radialcol', titled(i18n(k0 === 'dt' ? 'Les décès selon le mois' : 'Les naissances selon le mois'), q), 'Les 12 mois autour d’un cercle : les saisons se voient tout de suite.', {rows: cnt.map((value, i) => ({label: names[i], value})), o: {center: i18n(k0 === 'dt' ? 'Décès' : 'Naissances')}}); add('columns', titled(i18n(k0 === 'dt' ? 'Les décès selon le mois' : 'Les naissances selon le mois'), q), 'Des colonnes, de janvier à décembre.', {rows: cnt.map((s0, i) => ({label: names[i], s0})), series: [{name: i18n(k0 === 'dt' ? 'Décès' : 'Naissances')}]}); }
         }
         if (S === 'lifespans' || S === 'ancestors') {
-            const list = people(D, q).filter(p => Number.isFinite(p.by)).sort((a, b) => a.by - b.by).slice(0, 40);
+            const list = people(D, q).filter(p => Number.isFinite(p.by) && nameable(p)).sort((a, b) => a.by - b.by).slice(0, 40); // un nom écrit part avec le diagramme : ni vivant, ni fiche confidentielle
             if (list.length) add('lifespans', titled(i18n('Les vies de la famille'), q), 'Une barre par vie : on voit qui a vécu en même temps.', {rows: list.map(p => ({name: fullName(p), from: p.by, to: Number.isFinite(p.dy) ? p.dy : '', group: String(p.l || '').toUpperCase()})), o: {sort: 'birth'}});
         }
-        if (S === 'uncertain') { const rows = []; people(D, q, () => 0).forEach(p => [['bt', 'naissance'], ['dt', 'décès']].forEach(([k, w]) => { const f = p[k] && M()?.fuzzy(p[k]); if (f && f.kind !== 'sure') rows.push({label: `${fullName(p)}, ${i18n(w)}`, date: p[k], end: '', note: ''}); })); if (rows.length) add('uncertain', titled(i18n('Les dates approchées'), q), 'Chaque date avec sa marge : « vers », « avant », « entre ».', {rows: rows.slice(0, 40), o: {sort: 'date'}}); }
+        if (S === 'uncertain') { const rows = []; people(D, q, () => 0).filter(nameable).forEach(p => [['bt', 'naissance'], ['dt', 'décès']].forEach(([k, w]) => { const f = p[k] && M()?.fuzzy(p[k]); if (f && f.kind !== 'sure') rows.push({label: `${fullName(p)}, ${i18n(w)}`, date: p[k], end: '', note: ''}); })); if (rows.length) add('uncertain', titled(i18n('Les dates approchées'), q), 'Chaque date avec sa marge : « vers », « avant », « entre ».', {rows: rows.slice(0, 40), o: {sort: 'date'}}); }
         if (S === 'alliances') {
             const m = new Map(); (D.couples || []).forEach(([a, b]) => { const x = String(D.byId.get(a)?.l || '').toUpperCase(), y = String(D.byId.get(b)?.l || '').toUpperCase(); if (!x || !y) return; const k = [x, y].sort().join('\u0001'); m.set(k, (m.get(k) || 0) + 1); });
             const rows = [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 60).map(([k, value]) => { const [from, to] = k.split('\u0001'); return {from, to, value}; });
@@ -176,7 +177,7 @@
     const html = () => `<div class="h-dga" data-dga><label class="h-dga-lab" for="h-dga-q">💬 ${esc(i18n('Je veux représenter…'))}</label><div class="h-dga-row"><input id="h-dga-q" data-dga-q type="search" placeholder="${esc(i18n('ex. l’âge au décès selon le siècle'))}" autocomplete="off"><button type="button" class="button small" data-dga-go>${esc(i18n('Proposer', {ctx: 'diagramme'}))}</button></div>
         <div class="h-dga-ex">${EXAMPLES.map(x => `<button type="button" class="link-button" data-dga-ex>${esc(i18n(x))}</button>`).join(' · ')}</div><div class="h-dga-out" data-dga-out aria-live="polite"></div></div>`;
     let D = null;
-    const loadD = async () => (D ||= await (M()?.loadBase ? M().loadBase() : window.LCNDA_APP.api('anim_people').then(d => ({...d, byId: new Map((d.people || []).map(p => [p.id, p]))}))));
+    const loadD = async () => (D ||= await (M()?.loadBase ? M().loadBase() : window.LCNDA_APP.api('anim_people').then(d => ({...d, byId: new Map((d.people || []).map(p => [p.id, p]))}))).then(async d => ({...d, named: M()?.namedOf ? await M().namedOf() : p => Number.isFinite(p.dy)})));
     /** bind(racine, onPick({kind, spec})) */
     function bind(root, onPick) {
         ext.diagramCartes?.paysIndex?.().catch(() => {}); // 🌍 les noms de tous les pays (« en Croatie »…), lus en ouvrant la galerie

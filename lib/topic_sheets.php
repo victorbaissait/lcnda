@@ -75,6 +75,34 @@ function topic_clean_data(array $b): array
     return $out;
 }
 
+/** ✂️ Un texte ou une liste qui dépasse la place prévue par topic_clean_block : refusé avec sa taille, jamais coupé sans un mot */
+function topic_check_sizes($b): void
+{
+    if (!is_array($b)) { return; }
+    $fmt = static fn(int $n) => number_format($n, 0, ',', ' ');
+    $of = ($t = topic_text($b['title'] ?? '', 60)) !== '' ? ' du bloc « ' . $t . ' »' : '';
+    $len = static fn($v) => is_scalar($v) ? mb_strlen(trim(str_replace("\r", '', (string) $v))) : 0;
+    $text = static function ($v, int $max, string $what, string $how) use ($fmt, $of, $len): void {
+        if (($n = $len($v)) > $max) { throw new RuntimeException($what . $of . ' contient trop de texte (' . $fmt($n) . ' caractères) : ' . $fmt($max) . ' au plus. ' . $how); }
+    };
+    $many = static function ($list, int $max, string $what) use ($fmt, $of): void {
+        if (is_array($list) && count($list) > $max) { throw new RuntimeException('Trop de ' . $what . $of . ' (' . $fmt(count($list)) . ') : ' . $max . ' au plus. Mets la suite dans un autre bloc.'); }
+    };
+    switch ($b['type'] ?? '') {
+        case 'text': $text($b['text'] ?? '', 60000, 'Le texte', 'Mets la suite dans un autre bloc.'); break;
+        case 'quote': $text($b['text'] ?? '', 8000, 'La citation', 'Mets la suite dans un bloc de texte.'); break;
+        case 'people': $many($b['ids'] ?? [], 300, 'personnes'); break;
+        case 'dates':
+            $many($b['rows'] ?? [], 400, 'dates');
+            foreach (is_array($b['rows'] ?? null) ? $b['rows'] : [] as $r) { if (is_array($r)) { $text($r['date'] ?? '', 60, 'Une date', 'Raccourcis-la.'); $text($r['text'] ?? '', 1000, 'Une ligne', 'Raccourcis-la.'); } }
+            break;
+        case 'links':
+            $many($b['rows'] ?? [], 200, 'liens');
+            foreach (is_array($b['rows'] ?? null) ? $b['rows'] : [] as $r) { if (is_array($r)) { $text($r['label'] ?? '', 200, 'Le nom d’un lien', 'Raccourcis-le.'); $text($r['url'] ?? '', 1500, 'L’adresse d’un lien', 'Raccourcis-la.'); $text($r['note'] ?? '', 500, 'La note d’un lien', 'Raccourcis-la.'); } }
+            break;
+    }
+}
+
 /** Un bloc remis d'aplomb (ce qui n'est pas prévu est laissé de côté) */
 function topic_clean_block($b): ?array
 {
@@ -183,6 +211,7 @@ function topic_folders_clean($raw): array
 }
 function topic_folders_get(PDO $pdo): array
 {
+    if (!db_table_exists($pdo, 'topic_sheet_folders')) { return ['folders' => [], 'of' => (object) []]; } // 🔒 une lecture ne crée rien : les dossiers (et la colonne folder) naissent au premier rangement (POST)
     topic_folders_ensure($pdo);
     $folders = array_map(static fn($r) => ['id' => (string) $r['id'], 'name' => (string) $r['name'], 'parent' => (string) $r['parent'] ?: null], $pdo->query('SELECT id, name, parent FROM topic_sheet_folders ORDER BY position, rowid')->fetchAll(PDO::FETCH_ASSOC));
     $of = [];
@@ -218,8 +247,9 @@ function save_topic_folders(PDO $pdo, array $data): array
 
 function topic_sheets_list(PDO $pdo): array
 {
-    topic_folders_ensure($pdo); // 📁 la colonne folder
-    $rows = array_values(array_filter($pdo->query('SELECT id, title, subtitle, icon, color, data_json, updated_at, folder FROM topic_sheets ORDER BY title COLLATE NOCASE, id')->fetchAll(),
+    $hasFolders = db_table_exists($pdo, 'topic_sheet_folders'); // 🔒 une lecture ne crée rien : sans dossiers, pas de colonne folder à ajouter pour lire
+    if ($hasFolders) { topic_folders_ensure($pdo); } // 📁 la colonne folder
+    $rows = array_values(array_filter($pdo->query('SELECT id, title, subtitle, icon, color, data_json, updated_at, ' . ($hasFolders ? 'folder' : "'' AS folder") . ' FROM topic_sheets ORDER BY title COLLATE NOCASE, id')->fetchAll(),
         static fn($r) => empty((json_decode((string) $r['data_json'], true) ?: [])['template'])));
     $media = heritage_media($pdo, 'topic_sheet', array_column($rows, 'id'));
     $labels = function_exists('collection_labels') ? collection_labels($pdo, 'topic_sheet', array_column($rows, 'id')) : []; // Listes › Fiches thématiques : Filtrer › Étiquette (H10)
@@ -282,7 +312,7 @@ function topic_snapshot(PDO $pdo, int $id, string $reason = 'auto', bool $force 
 function topic_versions_list(PDO $pdo, int $id): array
 {
     try {
-        topic_versions_ensure($pdo);
+        if (!db_table_exists($pdo, 'topic_sheet_versions')) { return []; } // 🔒 une lecture ne crée rien
         $s = $pdo->prepare("SELECT id, title, data_json, reason, saved_at FROM topic_sheet_versions WHERE sheet_id=? AND reason<>'deleted' ORDER BY id DESC LIMIT 60"); $s->execute([$id]);
         return array_map(static function ($v) { $d = json_decode((string) $v['data_json'], true) ?: []; return ['id' => (int) $v['id'], 'title' => (string) $v['title'], 'reason' => (string) $v['reason'], 'saved_at' => (string) $v['saved_at'], 'blocks' => count($d['blocks'] ?? [])]; }, $s->fetchAll(PDO::FETCH_ASSOC));
     } catch (Throwable $e) { return []; }
@@ -414,7 +444,7 @@ function topic_sheet_detail(PDO $pdo, int $id): array
     // 🕘 &version=N : le contenu d'une version gardée (aperçu de la fenêtre « Versions »)
     $vid = safe_int($_GET['version'] ?? 0);
     if ($vid) {
-        topic_versions_ensure($pdo);
+        if (!db_table_exists($pdo, 'topic_sheet_versions')) { throw new RuntimeException('Version introuvable.'); } // 🔒 une lecture ne crée rien
         $v = $pdo->prepare('SELECT * FROM topic_sheet_versions WHERE id=? AND sheet_id=?'); $v->execute([$vid, $id]); $vr = $v->fetch(PDO::FETCH_ASSOC);
         if (!$vr) { throw new RuntimeException('Version introuvable.'); }
         $vd = json_decode((string) $vr['data_json'], true) ?: [];
@@ -447,6 +477,33 @@ function topic_sheet_detail(PDO $pdo, int $id): array
         'print' => (object) fp_print_clean($d['print'] ?? null), 'garde' => (object) fp_garde_fix($pdo, fp_garde_clean($d['garde'] ?? null))]; // 🖨 📕 (lib/fiches_plus.php)
 }
 
+/**
+ * 🖼 Les images des blocs « Images » suivent leur bloc : bloc absent de $blocks → ses images quittent la fiche et sont gardées à part
+ * (« detached » : rôle → lignes, dans data_json) ; bloc revenu (« ↶ Annuler », une version d'avant) → elles reviennent avec lui.
+ * Rend ce qui reste à part (les 40 derniers blocs enlevés).
+ */
+function topic_images_follow(PDO $pdo, int $id, array $blocks, array $detached): array
+{
+    $keep = array_column(array_filter($blocks, static fn($b) => is_array($b) && ($b['type'] ?? '') === 'images'), 'id');
+    $rows = $pdo->prepare("SELECT * FROM family_collection_media WHERE collection_type='topic_sheet' AND collection_id=? AND role LIKE 'b\\_%' ESCAPE '\\' ORDER BY position, id"); $rows->execute([$id]);
+    $has = []; $gone = [];
+    foreach ($rows->fetchAll(PDO::FETCH_ASSOC) as $m) { $role = (string) $m['role']; if (in_array($role, $keep, true)) { $has[$role] = true; } else { $gone[$role][] = array_diff_key($m, ['id' => 1, 'collection_type' => 1, 'collection_id' => 1, 'role' => 1]); } }
+    foreach ($gone as $role => $list) { unset($detached[$role]); $detached[$role] = array_slice($list, 0, 500); }
+    foreach ($keep as $role) {
+        if (isset($detached[$role]) && !isset($has[$role])) {
+            foreach (is_array($detached[$role]) ? $detached[$role] : [] as $m) {
+                if (!is_array($m) || !record_exists($pdo, 'media', (int) ($m['media_id'] ?? 0))) { continue; } // une image supprimée depuis
+                $m = ['collection_type' => 'topic_sheet', 'collection_id' => $id, 'role' => (string) $role] + $m;
+                $cols = array_values(array_filter(array_keys($m), static fn($k) => preg_match('/^[a-z_]{1,40}$/', (string) $k) && $k !== 'id'));
+                $pdo->prepare('INSERT INTO family_collection_media(' . implode(',', $cols) . ') VALUES(' . implode(',', array_fill(0, count($cols), '?')) . ')')->execute(array_map(static fn($k) => $m[$k], $cols));
+            }
+        }
+        unset($detached[$role]);
+    }
+    if ($gone) { $pdo->prepare("DELETE FROM family_collection_media WHERE collection_type='topic_sheet' AND collection_id=? AND role IN (" . implode(',', array_fill(0, count($gone), '?')) . ')')->execute([$id, ...array_map('strval', array_keys($gone))]); }
+    return array_slice($detached, -40, null, true);
+}
+
 function save_topic_sheet(PDO $pdo, array $data): array
 {
     // 🕘 Versions : la liste, garder l'état actuel, revenir à une version ; ↶ remettre une fiche supprimée
@@ -459,7 +516,10 @@ function save_topic_sheet(PDO $pdo, array $data): array
         $v = $pdo->prepare("SELECT * FROM topic_sheet_versions WHERE id=? AND sheet_id=? AND reason<>'deleted'"); $v->execute([$vid, $sid]); $vr = $v->fetch(PDO::FETCH_ASSOC);
         if (!$vr) { throw new RuntimeException('Version introuvable.'); }
         $snap = topic_snapshot($pdo, $sid, 'avant retour', true);
-        $pdo->prepare('UPDATE topic_sheets SET title=?, subtitle=?, icon=?, color=?, data_json=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$vr['title'], $vr['subtitle'], $vr['icon'], $vr['color'], $vr['data_json'], $sid]);
+        $s = $pdo->prepare('SELECT data_json FROM topic_sheets WHERE id=?'); $s->execute([$sid]); $now = json_decode((string) $s->fetchColumn(), true) ?: []; $back = json_decode((string) $vr['data_json'], true) ?: [];
+        $detached = topic_images_follow($pdo, $sid, is_array($back['blocks'] ?? null) ? $back['blocks'] : [], is_array($now['detached'] ?? null) ? $now['detached'] : []); // 🖼 les images reviennent avec leurs blocs
+        unset($back['detached']); if ($detached) { $back['detached'] = $detached; }
+        $pdo->prepare('UPDATE topic_sheets SET title=?, subtitle=?, icon=?, color=?, data_json=?, updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$vr['title'], $vr['subtitle'], $vr['icon'], $vr['color'], json_encode($back, JSON_UNESCAPED_UNICODE), $sid]);
         log_change($pdo, 'meta', 0, 'update', 'Fiche remise à une version précédente : ' . $vr['title']);
         return ['id' => $sid, 'snapshot' => $snap];
     }
@@ -469,22 +529,24 @@ function save_topic_sheet(PDO $pdo, array $data): array
     $icon = topic_text($data['icon'] ?? '📒', 16) ?: '📒';
     $color = preg_match('/^#[0-9a-f]{6}$/i', (string) ($data['color'] ?? '')) ? (string) $data['color'] : '';
     if (is_array($data['blocks'] ?? null) && count($data['blocks']) > 300) { throw new RuntimeException('Trop de blocs dans cette fiche (300 au plus) : retires-en un avant d’en ajouter.'); } // 🙈 jamais de bloc perdu en silence
+    if (is_array($data['blocks'] ?? null)) { array_map('topic_check_sizes', $data['blocks']); } // ✂️ ni de texte coupé
     $blocks = array_values(array_filter(array_map('topic_clean_block', array_slice(is_array($data['blocks'] ?? null) ? $data['blocks'] : [], 0, 300))));
     $blocks = topic_kits_fix($pdo, $blocks); // 🧱 les blocs riches : noms de fichier des images et coordonnées des lieux relus dans la base
     $template = !empty($data['template']);
-    $oldCadre = null; $oldPrint = null; $oldGarde = null;
+    $oldCadre = null; $oldPrint = null; $oldGarde = null; $detached = [];
     if ($id) { // une fiche garde ce qu'elle est (fiche ou modèle)
         $s = $pdo->prepare('SELECT data_json FROM topic_sheets WHERE id=?'); $s->execute([$id]);
         $old = json_decode((string) $s->fetchColumn(), true) ?: [];
         $template = !empty($old['template']);
         $oldCadre = $old['cadre'] ?? null; // 🖌 un enregistrement qui ne parle pas du cadre de la page le garde
         $oldPrint = $old['print'] ?? null; $oldGarde = $old['garde'] ?? null; // 🖨 📕 de même pour la mise en page et la page de garde
+        $detached = topic_images_follow($pdo, $id, $blocks, is_array($old['detached'] ?? null) ? $old['detached'] : []); // 🖼 les images d'un bloc supprimé ne restent pas rattachées à la fiche ; elles reviennent avec lui
     }
     $cadreAll = function_exists('cadre_clean') ? cadre_clean(array_key_exists('cadre', $data) ? $data['cadre'] : $oldCadre) : []; // 🖌 « Pour tous les blocs de cette page »
     if (!function_exists('fp_print_clean')) { require_once __DIR__ . '/enquetes_plus.php'; }
     $print = fp_print_clean(array_key_exists('print', $data) ? $data['print'] : $oldPrint); // 🖨 la mise en page à l'impression de cette fiche (lib/fiches_plus.php)
     $garde = fp_garde_clean(array_key_exists('garde', $data) ? $data['garde'] : $oldGarde); // 📕 sa page de garde
-    $json = json_encode(['blocks' => $blocks] + ($template ? ['template' => true] : []) + ($cadreAll ? ['cadre' => $cadreAll] : []) + ($print ? ['print' => $print] : []) + ($garde ? ['garde' => $garde] : []), JSON_UNESCAPED_UNICODE);
+    $json = json_encode(['blocks' => $blocks] + ($template ? ['template' => true] : []) + ($cadreAll ? ['cadre' => $cadreAll] : []) + ($print ? ['print' => $print] : []) + ($garde ? ['garde' => $garde] : []) + ($detached ? ['detached' => $detached] : []), JSON_UNESCAPED_UNICODE);
     $subtitle = topic_text($data['subtitle'] ?? '', 600);
     if ($id) {
         topic_snapshot($pdo, $id); // 🕘 l'état d'avant (une version toutes les 2 minutes au plus)
@@ -495,10 +557,6 @@ function save_topic_sheet(PDO $pdo, array $data): array
         $pdo->prepare('INSERT INTO topic_sheets(title, subtitle, icon, color, data_json) VALUES(?,?,?,?,?)')->execute([$title, $subtitle, $icon, $color, $json]);
         $id = (int) $pdo->lastInsertId();
     }
-    // les images des blocs supprimés ne restent pas rattachées à la fiche
-    $keep = array_column(array_filter($blocks, static fn($b) => $b['type'] === 'images'), 'id');
-    $del = $pdo->prepare("DELETE FROM family_collection_media WHERE collection_type='topic_sheet' AND collection_id=? AND role<>'' AND role LIKE 'b\\_%' ESCAPE '\\'" . ($keep ? ' AND role NOT IN (' . implode(',', array_fill(0, count($keep), '?')) . ')' : ''));
-    $del->execute([$id, ...$keep]);
     log_change($pdo, 'meta', 0, ($data['id'] ?? 0) ? 'update' : 'create', ($template ? 'Modèle de fiche enregistré : ' : 'Fiche enregistrée : ') . $title);
     return ['id' => $id, 'title' => $title];
 }

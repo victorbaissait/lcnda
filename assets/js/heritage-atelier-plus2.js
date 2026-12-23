@@ -254,7 +254,7 @@
         let ai = s.from === 'ai' ? {model: s.model || ''} : null;
         ext.openDialog({eyebrow: i18n('RÉSUMÉ'), title: `🧾 ${i18n('Résumé de l’acte')}`, submitLabel: i18n('Enregistrer'),
             body: `<div class="ap2-sum-form">${F.map(([k, l, ph]) => `<label class="ap2-f"><span>${esc(i18n(l))}</span><input data-ap2-sum="${k}" maxlength="240" value="${esc(s[k] || '')}" placeholder="${esc(ph)}" data-i18n-off></label>`).join('')}</div>
-                <div class="ap2-sum-ai"><button type="button" class="button small secondary" data-ap2-sumai>🤖 ${esc(i18n('Proposer'))}</button><span class="ui-hint">${esc(i18n('Avec l’IA de cet ordinateur (Ollama), si elle est lancée ; rien ne part sur Internet. Relis avant de garder.'))}</span></div>
+                <div class="ap2-sum-ai"><button type="button" class="button small secondary" data-ap2-sumai>🤖 ${esc(i18n('Proposer', {ctx: 'diagramme'}))}</button><span class="ui-hint">${esc(i18n('Avec l’IA de cet ordinateur (Ollama), si elle est lancée ; rien ne part sur Internet. Relis avant de garder.'))}</span></div>
                 <div data-ap2-summsg></div>`,
             onOpen: dg => {
                 dg.classList.add('ap2-sumdlg');
@@ -305,7 +305,7 @@
                 d.querySelector('[data-ap2-hide]').addEventListener('change', e => hide(e.target.checked));
                 d.querySelector('[data-ap2-pack]').addEventListener('click', () => { const reader = d.querySelector('[data-ap2-reader]').value.trim(); dlText(D().packageText({title, source: $('[data-tx="source"]')?.value || '', date: $('[data-tx="date_text"]')?.value || '', place: $('[data-tx="place"]')?.value || '', lines: n, reader}), `${A().safeExportFilename ? A().safeExportFilename(title, 'acte') : 'acte'} - ${i18n('seconde lecture')}.txt`); });
                 d.querySelector('[data-ap2-load]').addEventListener('click', () => d.querySelector('[data-ap2-file]').click());
-                d.querySelector('[data-ap2-file]').addEventListener('change', async e => { const f = e.target.files?.[0]; if (!f) return; const r = D().parsePackage(await f.text()); d.querySelector('[data-ap2-second]').value = r.body; if (r.reader && !d.querySelector('[data-ap2-reader]').value.trim()) d.querySelector('[data-ap2-reader]').value = r.reader; e.target.value = ''; });
+                d.querySelector('[data-ap2-file]').addEventListener('change', async e => { const f = e.target.files?.[0]; if (!f) return; const r = D().parsePackage(window.LCNDA_SHEET?.decodeBytes ? window.LCNDA_SHEET.decodeBytes(await f.arrayBuffer()).text : await f.text()); /* accents du Bloc-notes de Windows */ d.querySelector('[data-ap2-second]').value = r.body; if (r.reader && !d.querySelector('[data-ap2-reader]').value.trim()) d.querySelector('[data-ap2-reader]').value = r.reader; e.target.value = ''; });
                 setTimeout(() => d.querySelector('[data-ap2-reader]')?.focus(), 30);
             },
             onSubmit: async f => {

@@ -215,11 +215,20 @@ function vm_read_zip(?array $file): array
         $ph = $r['photos'] ?? [];
         if (!is_array($ph) || !array_is_list($ph) || count($ph) > 40) { throw new RuntimeException('Fichier refusé : la liste des photos est mal formée.'); }
         foreach ($ph as $p) { if (!is_string($p) || !isset($photos[$p])) { throw new RuntimeException('Fichier refusé : une photo annoncée manque.'); } }
+        // 📸 l'assistant de prise de vue (idées inattendues 3) : pour chaque photo, sa vue, la page lue, « floue » — facultatif, borné
+        if (isset($r['views'])) {
+            if (!is_array($r['views']) || (array_is_list($r['views']) && $r['views']) || count($r['views']) > 40) { throw new RuntimeException('Fichier refusé : une cote est mal formée.'); }
+            foreach ($r['views'] as $n => $v) {
+                if (!in_array($n, $ph, true) || !is_array($v) || array_diff(array_keys($v), ['view', 'page', 'blur'])) { throw new RuntimeException('Fichier refusé : une cote est mal formée.'); }
+                foreach (['view', 'page'] as $k) { if (isset($v[$k]) && !(is_int($v[$k]) && $v[$k] >= 0 && $v[$k] < 100000)) { throw new RuntimeException('Fichier refusé : une cote est mal formée.'); } }
+                if (isset($v['blur']) && !is_bool($v['blur'])) { throw new RuntimeException('Fichier refusé : une cote est mal formée.'); }
+            }
+        }
         return $r;
     };
     try {
-        foreach ($items as $r) { if (!is_array($r) || !is_int($r['id'] ?? null) || $r['id'] <= 0) { throw new RuntimeException('Fichier refusé : une cote est mal formée.'); } $check($r, ['id', 'result', 'note', 'photos', 'at']); }
-        foreach ($extraL as $r) { if (!is_array($r)) { throw new RuntimeException('Fichier refusé : une cote est mal formée.'); } $check($r, ['cote', 'title', 'note', 'result', 'photos', 'at']); }
+        foreach ($items as $r) { if (!is_array($r) || !is_int($r['id'] ?? null) || $r['id'] <= 0) { throw new RuntimeException('Fichier refusé : une cote est mal formée.'); } $check($r, ['id', 'result', 'note', 'photos', 'at', 'views']); }
+        foreach ($extraL as $r) { if (!is_array($r)) { throw new RuntimeException('Fichier refusé : une cote est mal formée.'); } $check($r, ['cote', 'title', 'note', 'result', 'photos', 'at', 'views']); }
         // la somme calculée par la page sur ce qu'elle a écrit : un fichier modifié à la main est refusé
         if (isset($j['sum']) && vm_fnv((string) json_encode([$items, $extraL], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_LINE_TERMINATORS)) !== $j['sum']) { throw new RuntimeException('Fichier refusé : il a été modifié depuis le téléphone (somme de contrôle).'); }
         foreach ($photos as $n => $idx) { $head = (string) $zip->getFromIndex($idx, 16); if (vm_photo_ok($head) === '') { throw new RuntimeException('Fichier refusé : une photo n’est pas une image.'); } }
@@ -307,7 +316,7 @@ function vm_media_insert(PDO $pdo, string $file, string $title, string $desc, in
 function visite_import(PDO $pdo, array $d, ?array $file): array
 {
     [$j, $zip, $photos] = vm_read_zip($file);
-    $files = []; $open = true;
+    $files = []; $open = true; $damaged = [];
     try {
         $p = vm_plan_of($pdo, $j);
         $vid = (int) $p['id'];
@@ -341,9 +350,12 @@ function visite_import(PDO $pdo, array $d, ?array $file): array
             $k = 0;
             foreach ($r['photos'] ?? [] as $ph) {
                 $bytes = (string) $zip->getFromIndex($photos[$ph], VM_MAX_PHOTO);
+                if (zip_entry_damaged($zip, (int) $photos[$ph], hash('crc32b', $bytes))) { $damaged[] = (string) $ph; }
                 $k++;
                 $f = vm_store_photo($bytes, '', $files);
-                $title = trim((string) $it['archive_reference']) . ' — ' . $where . (count($r['photos']) > 1 ? ' (' . $k . ')' : '');
+                $vw = $r['views'][$ph] ?? []; // 📸 « vue 123 », « p. 14 », « ⚠ floue » notés par l'assistant de prise de vue
+                $title = trim((string) $it['archive_reference']) . ' — ' . $where . (!empty($vw['view']) ? ' — ' . i18n_t('vue {n}', ['n' => (string) $vw['view']]) : (count($r['photos']) > 1 ? ' (' . $k . ')' : ''))
+                    . (!empty($vw['page']) ? ' · ' . i18n_t('p. {n}', ['n' => (string) $vw['page']]) : '') . (!empty($vw['blur']) ? ' · ⚠ ' . i18n_t('floue') : '');
                 $rec['media'][] = vm_media_insert($pdo, $f['name'], $title, $res === 'partial' && $note === '' ? i18n_t('à trier') : $note, (int) $it['person_id'], $dig);
                 $nMed++;
             }
@@ -367,7 +379,7 @@ function visite_import(PDO $pdo, array $d, ?array $file): array
         log_change($pdo, 'archive_visit_plan', $vid, 'update', 'Résultats de la visite rapportés du téléphone : ' . (string) $p['title']);
         vm_access($pdo, 'case_open', $p, 'visite_import');
         $open = false; $zip->close();
-        return ['visit_id' => $vid, 'digests' => $nDig, 'media' => $nMed, 'pieces' => $nPiece, 'cotes' => count($todo), 'done' => $set['visite_done'] === 'auto', 'report' => array_values(array_unique($persons))];
+        return ['warnings' => $damaged ? [zip_damaged_message($damaged)] : [], 'visit_id' => $vid, 'digests' => $nDig, 'media' => $nMed, 'pieces' => $nPiece, 'cotes' => count($todo), 'done' => $set['visite_done'] === 'auto', 'report' => array_values(array_unique($persons))];
     } catch (Throwable $e) {
         foreach ($files as $f) { @unlink($f); }
         if ($open) { try { $zip->close(); } catch (Throwable $_) {} }
@@ -401,7 +413,10 @@ function visite_import_undo(PDO $pdo, array $d): array
 }
 function vm_undo_media(PDO $pdo, mixed $ids): void
 {
+    require_once __DIR__ . '/media_sert_ailleurs.php';
+    $used = media_sert_ailleurs($pdo, compl_ids($ids, 2000), ['media_links', 'archive_digest_media']); // servie ailleurs depuis (portrait, album, recueil…) : elle reste
     foreach (compl_ids($ids, 2000) as $mid) {
+        if (isset($used[$mid])) { continue; }
         $s = $pdo->prepare('SELECT filename FROM media WHERE id=?'); $s->execute([$mid]); $f = basename((string) $s->fetchColumn());
         $pdo->prepare('DELETE FROM media_links WHERE media_id=?')->execute([$mid]);
         if (compl_has($pdo, 'archive_digest_media')) { $pdo->prepare('DELETE FROM archive_digest_media WHERE media_id=?')->execute([$mid]); }

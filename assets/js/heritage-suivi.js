@@ -155,7 +155,7 @@
     function mapView(host, o = {}) {
         const app = A();
         host.innerHTML = `<div class="sv-map" style="height:${Number(o.height) || 300}px" data-ctx-off><div class="sv-map-tiles"></div><svg class="sv-map-svg" xmlns="http://www.w3.org/2000/svg"></svg>
-            <div class="sv-map-zoom"><button type="button" class="icon-button small" data-z="1" aria-label="Rapprocher">＋</button><button type="button" class="icon-button small" data-z="-1" aria-label="Éloigner">−</button><button type="button" class="icon-button small" data-z="0" aria-label="Tout voir">⤢</button></div>
+            <div class="sv-map-zoom"><button type="button" class="icon-button small" data-z="1" aria-label="Rapprocher">＋</button><button type="button" class="icon-button small" data-z="-1" aria-label="Éloigner">−</button><button type="button" class="icon-button small" data-z="0" aria-label="Tout voir">⤢</button>${ext.mapPlanche && o.compare !== false ? `<button type="button" class="icon-button small" data-sv-planche aria-label="${esc(i18n('Comparer'))}" title="${esc(i18n('Plusieurs cartes côte à côte, qui bougent ensemble : une période, un fond, une branche ou ce qu’on montre par case'))}">⊞</button>` : ''}</div>
             ${o.bgPicker !== false && app.mapBackgroundSelectHtml ? `<label class="sv-map-bgsel" title="Fond de la carte">🗺 <select data-sv-mapbg aria-label="Fond de la carte">${app.mapBackgroundSelectHtml(o.bg || defaultBg())}</select></label>` : ''}
             <div class="sv-map-pop" hidden></div></div>`;
         const root = host.firstElementChild, tilesEl = root.querySelector('.sv-map-tiles'), svg = root.querySelector('svg'), pop = root.querySelector('.sv-map-pop');
@@ -200,6 +200,7 @@
         root.querySelector('[data-sv-mapbg]')?.addEventListener('change', e => { bg = e.target.value; saveMapPrefs({bg}); draw(); }); // le fond choisi sert ensuite à toutes les cartes du suivi
         root.addEventListener('click', e => {
             if (e.target.closest('.sv-map-bgsel')) return;
+            if (e.target.closest('[data-sv-planche]')) { ext.mapPlanche?.fromSeries({series, polygons, bg, title: o.title || i18n('Suivi des animaux')}); return; } // ⊞ deux promenades, deux saisons (heritage-cartes-comparer.js)
             const zb = e.target.closest('[data-z]');
             if (zb) { const d = Number(zb.dataset.z); if (!d) fit(); else zoomBy(d, W() / 2, H() / 2); draw(); return; }
             const g = e.target.closest('.sv-map-pt');
@@ -223,11 +224,11 @@
     /** ▶ Rejouer : les points apparaissent dans l'ordre (curseur du temps, vitesse) */
     function replayBar(host, t0, t1, onTime) {
         if (!(t1 > t0)) { host.innerHTML = ''; return null; }
-        host.innerHTML = `<div class="sv-replay"><button type="button" class="button small" data-play>▶ Rejouer</button><small class="muted">${esc(dateFr(tIso(t0)))}</small><input type="range" min="${t0}" max="${t1}" step="60" value="${t1}" aria-label="Le temps" data-ui-off><small class="muted">${esc(dateFr(tIso(t1)))}</small><b data-at>${esc(dateFr(tIso(t1)))}</b>
+        host.innerHTML = `<div class="sv-replay"><button type="button" class="button small" data-play>▶ ${esc(i18n('Rejouer', {ctx: 'forme'}))}</button><small class="muted">${esc(dateFr(tIso(t0)))}</small><input type="range" min="${t0}" max="${t1}" step="60" value="${t1}" aria-label="Le temps" data-ui-off><small class="muted">${esc(dateFr(tIso(t1)))}</small><b data-at>${esc(dateFr(tIso(t1)))}</b>
             <select data-speed aria-label="Vitesse"><option value="3600">1 heure par seconde</option><option value="86400" selected>1 jour par seconde</option><option value="604800">1 semaine par seconde</option><option value="2592000">1 mois par seconde</option></select></div>`;
         const r = host.querySelector('input'), b = host.querySelector('[data-play]'), at = host.querySelector('[data-at]'); let timer = null;
         const set = v => { r.value = v; const d = new Date(v * 1000); at.textContent = `${dateFr(tIso(v))}${t1 - t0 < 3 * 86400 ? `, ${timeFr(tTime(v))}` : ''}`; onTime(v >= t1 ? null : Number(v)); void d; };
-        const stop = () => { clearInterval(timer); timer = null; b.textContent = '▶ Rejouer'; };
+        const stop = () => { clearInterval(timer); timer = null; b.textContent = `▶ ${i18n('Rejouer', {ctx: 'forme'})}`; };
         r.addEventListener('input', () => { stop(); set(Number(r.value)); });
         b.addEventListener('click', () => {
             if (timer) return stop();
@@ -408,7 +409,7 @@
     }};
     const weightText = g => g >= 1000 ? `${(g / 1000).toLocaleString('fr-FR', {maximumFractionDigits: 2})} kg` : `${Math.round(g)} g`;
     function causesBars(health, {title = 'Causes de blessures les plus fréquentes'} = {}) {
-        const n = {}; health.filter(h => h.cause).forEach(h => { n[h.cause] = (n[h.cause] || 0) + 1; });
+        const n = Object.create(null); health.filter(h => h.cause).forEach(h => { n[h.cause] = (n[h.cause] || 0) + 1; });
         const list = Object.entries(n).sort((a, b) => b[1] - a[1]); if (!list.length) return '';
         const max = list[0][1];
         return `<div class="sv-causes"><h4>${esc(title)}</h4>${list.map(([k, v]) => `<div class="sv-cause"><span>${esc(C().CAUSES[k] || k)}</span><i style="width:${Math.round(100 * v / max)}%"></i><b>${v}</b></div>`).join('')}</div>`;
@@ -725,7 +726,7 @@
             const zone = C().hull(zonePts);
             const y = new Date().getFullYear(); const per = Array.from({length: 12}, (_, i) => new Set(s.obs.filter(o => (o.iso || '').startsWith(`${y}-${pad(i + 1)}`) && o.pet_id).map(o => o.pet_id)).size);
             const mx = Math.max(1, ...per);
-            const bySite = {}; s.obs.forEach(o => { const k = placeOfObs(o, D) || '?'; bySite[k] = (bySite[k] || 0) + 1; });
+            const bySite = Object.create(null); s.obs.forEach(o => { const k = placeOfObs(o, D) || '?'; bySite[k] = (bySite[k] || 0) + 1; });
             const sites = Object.entries(bySite).sort((a, b) => b[1] - a[1]).slice(0, 8), smx = sites[0]?.[1] || 1;
             const never = s.animals.map(a => ({a, l: lastSeen(a)})).filter(x => x.a.deceased || !x.l || (daysSince(x.l.iso) ?? 0) >= delay).sort((p, q) => (p.l?.iso || '').localeCompare(q.l?.iso || ''));
             dlg.querySelector('[data-out]').innerHTML = `<div class="sv-kpis is-big"><div><b>${fmtN(s.animals.length)}</b><small>animaux suivis</small></div><div><b>${fmtN(s.obs.length)}</b><small>observations · ${esc(plural(observers.size, 'observateur'))}</small></div>
@@ -807,7 +808,7 @@
         const profOpts = Object.entries(C().PROFILES).map(([k, p]) => `<option value="${k}" ${k === prof ? 'selected' : ''}>${p.icon} ${esc(p.label)}</option>`).join('');
         const dlg = ext.openDialog({eyebrow: '👁 OBSERVATION', title: obs ? 'Modifier l’observation' : 'Nouvelle observation',
             body: `<div class="sv-obs">
-                <div class="sv-obs-2"><div><span class="pk-lab">Quand</span><div class="sv-when-row"><input name="date" data-ui-date value="${esc(obs?.date || dflt)}" required aria-label="Date"><input name="time" data-ui-time value="${esc(obs?.time || `${pad(now.getHours())}:${pad(now.getMinutes())}`)}" aria-label="Heure"></div></div>
+                <div class="sv-obs-2"><div><span class="pk-lab">Quand</span><div class="sv-when-row"><input name="date" data-ui-date value="${esc(obs?.date || dflt)}" required aria-label="${i18n('Date')}"><input name="time" data-ui-time value="${esc(obs?.time || `${pad(now.getHours())}:${pad(now.getMinutes())}`)}" aria-label="Heure"></div></div>
                 <div><span class="pk-lab">Où</span>${P().pickerField({name: 'place_id', kind: 'place', value: obs?.place_id || null})}<div class="sv-where-tools"><button type="button" class="button small secondary" data-geo>📍 Ma position</button><small class="muted" data-latlon>${obs && Number.isFinite(obs.lat) ? `${obs.lat.toFixed(5)}, ${obs.lon.toFixed(5)}` : ''}</small></div><input type="hidden" name="lat" value="${obs?.lat ?? ''}"><input type="hidden" name="lon" value="${obs?.lon ?? ''}"></div></div>
                 <div class="sv-obs-2"><div><span class="pk-lab">Site de suivi (facultatif)</span>${P().pickerField({name: 'site_id', kind: 'tsite', value: obs?.site_id || siteId || null})}</div><div><span class="pk-lab">L’animal</span><span data-pet-field>${P().pickerField({name: 'pet_id', kind: 'pet', value: chosen || null})}</span></div></div>
                 <fieldset class="sv-find-box"><legend>Retrouver l’animal · selon l’espèce : <select name="profile" data-prof aria-label="Espèce">${profOpts}</select></legend><div data-finder></div></fieldset>
@@ -817,7 +818,7 @@
                 <div data-sea></div>
                 <div class="sv-obs-2"><div><span class="pk-lab">Vu par</span>${P().pickerField({name: 'observer', kind: 'person', allowFree: true, value: obs?.observer_id || (obs?.observer ? 'txt:' + obs.observer : null)})}</div>
                 <div><span class="pk-lab">Photos, sons ou vidéos</span>${P().mediaField({name: 'media_ids', multiple: true, types: ['image', 'audio', 'video'], value: obsMediaIds(obs)})}</div></div>
-                <div class="sv-obs-2"><div><span class="pk-lab">Lecture de la bague</span><div data-rel></div></div><label>Note<textarea name="note" rows="2" maxlength="4000">${esc(obs?.note || '')}</textarea></label></div>
+                <div class="sv-obs-2"><div><span class="pk-lab">Lecture de la bague</span><div data-rel></div></div><label>${i18n('Note')}<textarea name="note" rows="2" maxlength="4000">${esc(obs?.note || '')}</textarea></label></div>
                 <input type="hidden" name="source" value="${esc(obs?.source || 'manuel')}"></div>`,
             onSubmit: async form => {
                 const v = new FormData(form);
@@ -1052,7 +1053,7 @@
             primary: RO() ? '' : `<button type="button" class="button" data-sv-count-new="${id}">＋ Nouveau comptage</button>`, actions: RO() ? [] : [`<button type="button" class="button secondary" data-sv-site-edit="${id}">✎ Modifier</button>`],
             more: [`<button type="button" data-sv-site-obs="${id}">＋ Nouvelle observation ici</button>`, ...(RO() ? [] : [`<button type="button" class="danger" data-sv-site-del="${id}">🗑 Supprimer le site</button>`])]})}
             ${s.place_id ? `<div class="sv-place">${P().pickerView ? '' : ''}📍 <b>${esc(s.place?.name || '')}</b> ${s.place?.county ? `<small class="muted">${esc(s.place.county)}</small>` : ''}</div>` : ''}
-            <div class="card-grid dashboard-grid"><section class="card span-6"><header class="card-head"><div class="card-title"><h3>🔢 Comptages <small>(${counts.length})</small></h3></div></header><div class="card-body">${countsCurve(counts)}${counts.length ? `<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Quoi</th><th>Nombre</th><th>Par</th><th></th></tr></thead><tbody>${counts.map(c => `<tr data-ctx-menu><td><b>${esc(dateFr(c.iso || c.date))}</b>${c.time ? `<br><small class="muted">${esc(timeFr(c.time))}</small>` : ''}</td><td>${esc(COUNT_WHAT[c.what] || c.what_text || c.what)}${c.what_text && COUNT_WHAT[c.what] ? ` · ${esc(c.what_text)}` : ''}</td><td><b>${fmtN(c.number)}</b> ${esc(c.unit)}</td><td>${esc(c.observer || '—')}</td><td>${RO() ? '' : `<details class="ui-more"><summary class="icon-button small" aria-label="Plus d’actions">⋯</summary><div class="ui-ph-menu"><button type="button" data-sv-count-edit="${c.id}">✎ Modifier</button><button type="button" class="danger" data-sv-count-del="${c.id}">🗑 Supprimer</button></div></details>`}</td></tr>`).join('')}</tbody></table></div>` : A().empty('Aucun comptage pour l’instant.', {icon: '🔢', action: RO() ? null : {label: '＋ Nouveau comptage', attrs: `data-sv-count-new="${id}"`}})}</div></section>
+            <div class="card-grid dashboard-grid"><section class="card span-6"><header class="card-head"><div class="card-title"><h3>🔢 Comptages <small>(${counts.length})</small></h3></div></header><div class="card-body">${countsCurve(counts)}${counts.length ? `<div class="data-table-wrap"><table class="data-table"><thead><tr><th>${i18n('Date')}</th><th>Quoi</th><th>${i18n('Nombre')}</th><th>${i18n('Par')}</th><th></th></tr></thead><tbody>${counts.map(c => `<tr data-ctx-menu><td><b>${esc(dateFr(c.iso || c.date))}</b>${c.time ? `<br><small class="muted">${esc(timeFr(c.time))}</small>` : ''}</td><td>${esc(COUNT_WHAT[c.what] || c.what_text || c.what)}${c.what_text && COUNT_WHAT[c.what] ? ` · ${esc(c.what_text)}` : ''}</td><td><b>${fmtN(c.number)}</b> ${esc(c.unit)}</td><td>${esc(c.observer || '—')}</td><td>${RO() ? '' : `<details class="ui-more"><summary class="icon-button small" aria-label="Plus d’actions">⋯</summary><div class="ui-ph-menu"><button type="button" data-sv-count-edit="${c.id}">✎ Modifier</button><button type="button" class="danger" data-sv-count-del="${c.id}">🗑 Supprimer</button></div></details>`}</td></tr>`).join('')}</tbody></table></div>` : A().empty('Aucun comptage pour l’instant.', {icon: '🔢', action: RO() ? null : {label: '＋ Nouveau comptage', attrs: `data-sv-count-new="${id}"`}})}</div></section>
             <section class="card span-6"><header class="card-head"><div class="card-title"><h3>🐾 Animaux vus ici <small>(${r.seen.filter(x => x.pet_id).length})</small></h3></div></header><div class="card-body"><div class="sv-chips">${r.seen.map(x => { const a = animalById(D, x.pet_id); return a ? `<button type="button" class="sv-chip" data-sv-pet="${a.id}">${esc(speciesIcon(a.species))} ${esc(a.title)} <small>${x.n}×</small></button>` : `<span class="sv-chip is-free">? Non identifiés <small>${x.n}×</small></span>`; }).join('') || A().empty('Personne encore.', {icon: '🐾'})}</div>
                 <div class="sv-map-host" data-site-map></div><div class="sv-legend"><span class="sv-leg"><i style="background:#1a8a3a"></i>contour du site</span><span class="sv-leg"><i style="background:#055dff"></i>observations</span></div></div></section></div></section>`;
         const pts = obs.filter(o => Number.isFinite(o.lat)).map(o => ({lat: o.lat, lon: o.lon, t: tOf(o), html: obsPopup(o, animalById(D, o.pet_id), D)}));
@@ -1067,7 +1068,7 @@
                 <div><span class="pk-lab">Lieu</span>${P().pickerField({name: 'place_id', kind: 'place', value: site?.place_id || null})}</div>
                 <label>Surface<input type="number" name="area_ha" min="0" step="0.1" data-unit="ha" value="${esc(site?.area_ha ?? '')}"></label>
                 <label>Suivi depuis<input name="since" data-ui-date value="${esc(site?.since || '')}" placeholder="mars 2024"></label>
-                <label>Note<textarea name="note" rows="2">${esc(site?.note || '')}</textarea></label></div>
+                <label>${i18n('Note')}<textarea name="note" rows="2">${esc(site?.note || '')}</textarea></label></div>
                 <div><span class="pk-lab">Contour sur la carte</span><small class="muted">Un clic sur la carte ajoute un coin du contour.</small><div class="sv-map-host" data-outline></div><button type="button" class="button small secondary" data-outline-clear>✕ Effacer le contour</button> <small data-outline-n></small></div></div>`,
             onSubmit: async form => {
                 const v = new FormData(form); if (!String(v.get('name') || '').trim()) return UI().fail(form.elements.name, 'Donne un nom au site.');
@@ -1086,10 +1087,10 @@
     }
     function countDialog(siteId, c = null) {
         ext.openDialog({eyebrow: '🔢 COMPTAGE', title: c ? 'Modifier le comptage' : 'Nouveau comptage',
-            body: `<div class="form-grid"><label>Date<input name="date" data-ui-date required value="${esc(c?.date || '')}" placeholder="2 janvier 2026"></label><label>Heure<input name="time" data-ui-time value="${esc(c?.time || '')}"></label>
+            body: `<div class="form-grid"><label>${i18n('Date')}<input name="date" data-ui-date required value="${esc(c?.date || '')}" placeholder="2 janvier 2026"></label><label>Heure<input name="time" data-ui-time value="${esc(c?.time || '')}"></label>
                 <label>Quoi<select name="what">${Object.entries(COUNT_WHAT).map(([k, l]) => `<option value="${k}" ${c?.what === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label><label>Précision<input name="what_text" maxlength="200" value="${esc(c?.what_text || '')}" placeholder="île, colonie nord…"></label>
-                <label>Nombre<input type="number" name="number" min="0" required value="${esc(c?.number ?? '')}" data-unit="${esc(c?.unit || 'animaux')}"></label><label>Ce qu’on compte<input name="unit" maxlength="40" value="${esc(c?.unit || '')}" placeholder="corneilles, nids, poussins…"></label>
-                <div><span class="pk-lab">Par</span>${P().pickerField({name: 'observer', kind: 'person', allowFree: true, value: c?.observer_id || (c?.observer ? 'txt:' + c.observer : null)})}</div><label>Note<textarea name="note" rows="2">${esc(c?.note || '')}</textarea></label></div>`,
+                <label>${i18n('Nombre')}<input type="number" name="number" min="0" required value="${esc(c?.number ?? '')}" data-unit="${esc(c?.unit || 'animaux')}"></label><label>Ce qu’on compte<input name="unit" maxlength="40" value="${esc(c?.unit || '')}" placeholder="corneilles, nids, poussins…"></label>
+                <div><span class="pk-lab">${i18n('Par')}</span>${P().pickerField({name: 'observer', kind: 'person', allowFree: true, value: c?.observer_id || (c?.observer ? 'txt:' + c.observer : null)})}</div><label>${i18n('Note')}<textarea name="note" rows="2">${esc(c?.note || '')}</textarea></label></div>`,
             onSubmit: async form => { const v = new FormData(form); if (!String(v.get('date') || '').trim()) return UI().fail(form.elements.date, 'Donne la date du comptage.'); await write('save_count', {id: c?.id || 0, site_id: siteId, date: v.get('date'), time: v.get('time'), what: v.get('what'), what_text: v.get('what_text'), number: v.get('number'), unit: v.get('unit'), observer: String(v.get('observer') || ''), note: v.get('note')}); toast(c ? 'Comptage enregistré.' : 'Comptage ajouté.', 'success'); refreshView(); }});
     }
 
@@ -1115,7 +1116,7 @@
                 <label>Sorte<select name="kind">${C().GROUP_KINDS.map(k => `<option ${g?.kind === k ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
                 <label>Espèce<input name="species" maxlength="120" value="${esc(g?.species || '')}" placeholder="Loup gris, chimpanzé, orque…"></label><label>Territoire<input name="territory" maxlength="300" value="${esc(g?.territory || '')}"></label>
                 <div><span class="pk-lab">Site</span>${P().pickerField({name: 'site_id', kind: 'tsite', value: g?.site_id || null})}</div><div><span class="pk-lab">Lieu</span>${P().pickerField({name: 'place_id', kind: 'place', value: g?.place_id || null})}</div>
-                <label class="sv-span2">Note<textarea name="note" rows="2">${esc(g?.note || '')}</textarea></label></div>`,
+                <label class="sv-span2">${i18n('Note')}<textarea name="note" rows="2">${esc(g?.note || '')}</textarea></label></div>`,
             onSubmit: async form => { const v = new FormData(form); if (!String(v.get('name') || '').trim()) return UI().fail(form.elements.name, 'Donne un nom au groupe.'); const r = await write('save_group', {id: g?.id || 0, name: v.get('name'), kind: v.get('kind'), species: v.get('species'), territory: v.get('territory'), site_id: Number(v.get('site_id')) || 0, place_id: Number(v.get('place_id')) || 0, note: v.get('note')}); toast(g?.id ? 'Groupe enregistré.' : 'Groupe créé.', 'success'); if (after) after(r); else refreshView(); }});
     }
 

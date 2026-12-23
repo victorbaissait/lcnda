@@ -147,7 +147,7 @@
         await T().tree(true).catch(() => null);
         S = {item: clone(it), sel: '', hist: [], fut: [], session: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), vars: false, view: 'screen', tab: 'prev', rtab: 'all', label: '', seed: Math.floor(Math.random() * 1e9), design: JSON.stringify(M().designOf(id))};
         ws.innerHTML = atelierHtml();
-        S.root = ws.querySelector('[data-tm-at]');
+        S.root = ws.querySelector('[data-tm-at]'); if (S.root) S.root.dataset.ownUndo = 'screen'; // le ⌘Z du menu lui revient aussi (app.js)
         bind(S.root);
         drawLib(); drawPanel(); await drawPreview();
         clearInterval(route.watch);
@@ -635,11 +635,13 @@
             onSubmit: form => { const url = form.closest('dialog').__cv.toDataURL('image/png'); if (url.length > 1500000) { toast(i18n('Ce dessin est trop lourd.'), 'error'); return false; } change(i18n('Dessin'), () => { p.opts.img = url; }); }});
     }
     async function flush() { if (S?.saveT) { clearTimeout(S.saveT); S.saveT = null; await doSave(); } }
-    document.addEventListener('keydown', e => {
-        if (!S?.root?.isConnected || !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z') return;
-        if (e.target.closest?.('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
-        e.preventDefault(); if (e.shiftKey) redo(); else undo();
-    });
+    // ⌘Z, ⇧⌘Z : le trésor ouvert. Sur window en capture : app.js écoute ⌘Z sur document en capture (« Annuler la dernière modification d'une fiche »), il passait avant et défaisait une fiche
+    window.addEventListener('keydown', e => {
+        if (!S?.root?.isConnected || !S.root.offsetParent || !(e.ctrlKey || e.metaKey) || e.altKey || String(e.key || '').toLowerCase() !== 'z') return;
+        const t = e.target, loose = !t || t.nodeType !== 1 || t === document.body || t === document.documentElement;
+        if (!loose && (!S.root.contains(t) || t.closest('input, textarea, select, [contenteditable]')) || document.querySelector('dialog[open]')) return;
+        e.preventDefault(); e.stopPropagation(); if (e.shiftKey) redo(); else undo();
+    }, true);
     window.addEventListener('hashchange', () => { if (S && !location.hash.startsWith('#tresors/atelier-')) flush(); });
 
     /* ═════════ 🕘 Les versions ═════════ */
@@ -662,6 +664,7 @@
 
     /* ═════════ ④ Mes trésors ═════════ */
     let vSel = 0;
+    const manageHere = () => { const ws = A().$('#workspace'); if (ws?.querySelector('[data-tm-manage]')) return manage(ws); }; // jamais par-dessus un autre écran
     async function manage(ws, selId = vSel) {
         const l = M().list(), Tt = T(), ro = RO();
         const fi = window.LCNDA_SIDEGROUPS?.instances?.tresors?.prefs?.();
@@ -686,12 +689,12 @@
             if (b.dataset.tmMopen) return ext.tresors.open(M().keyOf(id));
             if (b.dataset.tmMver) { vSel = id; return manage(ws, id); }
             if (b.dataset.tmMfile) return exportFile(id);
-            if (b.dataset.tmMdup) { const dr = draftFrom(M().keyOf(id)); const it = await createItem(dr, i18n('Créé à partir de « {name} »', {name: M().byId(id).name})); A().undoToast?.(i18n('« {name} » dupliqué.', {name: it.name}), {undo: async () => { await M().remove(it.id, {after: () => manage(ws)}); }}); return manage(ws, it.id); }
-            if (b.dataset.tmMdel) return M().remove(id, {after: () => manage(A().$('#workspace'))});
+            if (b.dataset.tmMdup) { const dr = draftFrom(M().keyOf(id)); const it = await createItem(dr, i18n('Créé à partir de « {name} »', {name: M().byId(id).name})); A().undoToast?.(i18n('« {name} » dupliqué.', {name: it.name}), {undo: async () => { await M().remove(it.id, {after: manageHere}); }}); return manage(ws, it.id); }
+            if (b.dataset.tmMdel) return M().remove(id, {after: manageHere});
             if (b.dataset.tmMren) { const r = b.closest('[data-tm-row]'), nameEl = r.querySelector('[data-tm-rname]'), it = M().byId(id);
                 nameEl.outerHTML = `<input type="text" class="tm-rinput" data-tm-rin value="${esc(it.name)}" maxlength="120" aria-label="${esc(i18n('Nouveau nom'))}">`;
                 const inp = r.querySelector('[data-tm-rin]'); inp.focus(); inp.select();
-                const done = async ok => { if (inp.dataset.done) return; inp.dataset.done = '1'; const v = inp.value.trim(); if (ok && v && v !== it.name) { const before = it.name; await M().save({...it, name: v}, {label: i18n('Renommé'), session: 'r' + Date.now().toString(36)}); A().undoToast?.(i18n('Renommé en « {name} ».', {name: v}), {undo: async () => { await M().save({...M().byId(id), name: before}, {label: i18n('↶ Nom remis'), session: 'r' + Date.now().toString(36)}); manage(A().$('#workspace')); }}); } manage(A().$('#workspace')); };
+                const done = async ok => { if (inp.dataset.done) return; inp.dataset.done = '1'; const v = inp.value.trim(); if (ok && v && v !== it.name) { const before = it.name; await M().save({...it, name: v}, {label: i18n('Renommé'), session: 'r' + Date.now().toString(36)}); A().undoToast?.(i18n('Renommé en « {name} ».', {name: v}), {undo: async () => { await M().save({...M().byId(id), name: before}, {label: i18n('↶ Nom remis'), session: 'r' + Date.now().toString(36)}); manageHere(); }}); } manageHere(); };
                 inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); done(true); } if (ev.key === 'Escape') done(false); });
                 inp.addEventListener('blur', () => done(true));
             }
@@ -710,7 +713,7 @@
         const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
         inp.addEventListener('change', async () => {
             const f = inp.files?.[0]; if (!f) return;
-            try { const dr = M().fromFile(JSON.parse(await f.text())); const it = await createItem(dr, i18n('Importé d’un fichier')); toast(i18n('📥 « {name} » ajouté à tes trésors.', {name: it.name})); open(it.id); }
+            try { const dr = M().fromFile(await f.text().then(JSON.parse).catch(() => null)); const it = await createItem(dr, i18n('Importé d’un fichier')); toast(i18n('📥 « {name} » ajouté à tes trésors.', {name: it.name})); open(it.id); }
             catch (err) { toast(err?.message || i18n('Ce fichier n’est pas un fichier trésor.'), 'error'); }
         });
         document.body.appendChild(inp); inp.click(); setTimeout(() => inp.remove(), 60000);
@@ -756,7 +759,7 @@
             const css = `.pg{width:${w - 40}px;padding:20px;background:#fff;color:#111;font-family:Georgia,serif}${printCss('a4p', false).replace(/@page\{[^}]*\}/, '').replace(/mm/g, 'px').replace(/(\d+(?:\.\d+)?)px/g, (m, n) => `${(Number(n) * 3.4).toFixed(1)}px`)}`;
             const xml = new XMLSerializer().serializeToString(Object.assign(document.createElement('div'), {innerHTML: `<h1>${esc(it.icon)} ${esc(it.name)}</h1>${host.innerHTML}`}));
             const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" class="pg"><style><![CDATA[${css}]]></style>${xml}</div></foreignObject></svg>`;
-            const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error(i18n('Ce navigateur ne sait pas faire une image de ce trésor : « 🖨 Imprimer » donne un PDF.'))); im.src = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml;charset=utf-8'})); });
+            const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error(i18n('Ce navigateur ne sait pas faire une image de ce trésor : « 🖨 Imprimer » donne un PDF.'))); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }); // (une adresse « blob: » : Chrome et l'app refusent ensuite de lire l'image d'une page HTML)
             const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const x = c.getContext('2d'); x.scale(2, 2); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0);
             try { return {it, blob: await T().canvasPng(c)}; } catch (_) { throw new Error(i18n('Ce navigateur ne sait pas faire une image de ce trésor : « 🖨 Imprimer » donne un PDF.')); }
         } finally { page.remove(); }

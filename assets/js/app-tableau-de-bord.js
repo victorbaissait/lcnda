@@ -141,7 +141,17 @@
             places:widget=>dashboardPlacesCard(next(),(data.top_places||[]).slice(0,limit(widget)),span(widget))
         };
     }
-    async function renderDashboard(token=++state.workspaceToken,{reuse=false}={}){
+    /** ↶ Annuler va dans la page du geste (tableau de bord, Suivi, onglet à soi), même si une autre est ouverte depuis : rend f => f() joué comme si cette page était affichée */
+    function onThatPage(){
+        const space=state.module==='suivi'?'suivi':'',board=state.dashboardBoard,id=currentDashboardPage()?.id;
+        return f=>{
+            const {dashboardBoard,dashboardPage,suiviPage}=state;state.dashboardBoard=board;state[space?'suiviPage':'dashboardPage']=id;
+            try{return window.LCNDA_APP.dashboardSpaceDo(space,f);}finally{Object.assign(state,{dashboardBoard,dashboardPage,suiviPage});}
+        };
+    }
+    async function renderDashboard(token,{reuse=false}={}){
+        if(!isDashModule())return; // ↶ Annuler cliqué depuis un autre écran : l'écran affiché reste (la page se redessine quand on y revient)
+        if(token===undefined)token=++state.workspaceToken;
         const settings=dashboardBlockSettings();
         // Widget à soi qui « habille » un widget de l'app : il en reprend les données et l'affichage (titre, icône, couleur, texte à soi)
         const customDefs=window.LCNDA_EXT?.customWidgetDefs?.()||{};
@@ -214,10 +224,10 @@
         $('[data-edit-custom-tab]')?.addEventListener('click',()=>{state.tabsEditorOpen=ownTab.id;state.maintenanceTab='tabs_editor';setModule('maintenance');});
         $$('[data-reroll-dashboard-widget]').forEach(button=>button.addEventListener('click',async event=>{event.preventDefault();event.stopPropagation();const current=dashboardBlockSettings();const widget=current.widgets.find(item=>item.id===button.dataset.rerollDashboardWidget);if(widget){widget.config={...(widget.config||{}),randomSeed:Date.now()};saveDashboardBlockSettings(current);}await renderDashboard();}));
         $$('[data-edit-dashboard-widget]').forEach(button=>button.addEventListener('click',async event=>{event.preventDefault();event.stopPropagation();state.dashboardEditingWidget=state.dashboardEditingWidget===button.dataset.editDashboardWidget?'':button.dataset.editDashboardWidget;await renderDashboard(undefined,{reuse:true});}));
-        $$('[data-delete-dashboard-widget]').forEach(button=>button.addEventListener('click',async event=>{event.preventDefault();event.stopPropagation();const id=button.dataset.deleteDashboardWidget;button.closest('.dashboard-widget')?.remove();const current=dashboardBlockSettings();const before=JSON.parse(JSON.stringify(current.widgets));const gone=before.find(widget=>widget.id===id);current.widgets=current.widgets.filter(widget=>widget.id!==id);saveDashboardBlockSettings(current);state.dashboardEditingWidget='';
+        $$('[data-delete-dashboard-widget]').forEach(button=>button.addEventListener('click',async event=>{event.preventDefault();event.stopPropagation();const id=button.dataset.deleteDashboardWidget;button.closest('.dashboard-widget')?.remove();const current=dashboardBlockSettings();const before=JSON.parse(JSON.stringify(current.widgets));const gone=before.find(widget=>widget.id===id);current.widgets=current.widgets.filter(widget=>widget.id!==id);const after=JSON.parse(JSON.stringify(current.widgets)),there=onThatPage();saveDashboardBlockSettings(current);state.dashboardEditingWidget='';
             // H7 : pas de question avant ; « ↶ Annuler » remet le widget à sa place (avec ses réglages)
             const label=gone?dashboardWidgetLabel(gone.type||gone.id):'';const undo=window.LCNDA_APP?.undoToast;
-            if(undo)undo(label?i18n('Widget « {name} » retiré du tableau de bord.',{name:label}):i18n('Widget retiré du tableau de bord.'),{undo:async()=>{const now=dashboardBlockSettings();now.widgets=before;saveDashboardBlockSettings(now);await renderDashboard();},redo:async()=>{const now=dashboardBlockSettings();now.widgets=now.widgets.filter(widget=>widget.id!==id);saveDashboardBlockSettings(now);await renderDashboard();}});
+            if(undo)undo(label?i18n('Widget « {name} » retiré du tableau de bord.',{name:label}):i18n('Widget retiré du tableau de bord.'),{undo:async()=>{there(()=>{const now=dashboardBlockSettings();now.widgets=UI().undoOnly(now.widgets,after,before);saveDashboardBlockSettings(now);});await renderDashboard();},redo:async()=>{there(()=>{const now=dashboardBlockSettings();now.widgets=now.widgets.filter(widget=>widget.id!==id);saveDashboardBlockSettings(now);});await renderDashboard();}});
             else toast('Widget supprimé du tableau de bord.');
             await renderDashboard();}));
         $$('[data-cancel-dashboard-widget]').forEach(button=>button.addEventListener('click',async()=>{state.dashboardEditingWidget='';await renderDashboard(undefined,{reuse:true});}));
@@ -534,10 +544,10 @@
             else if(kind==='criteria'){const v=critCtl?.get();if(v&&v.rules.some(r=>ext.criteria.useful(r))){value=JSON.stringify(v);label=ext.criteria.text(v);}if(!value){UI().fail?.(critHost.querySelector('[data-crit-add]'),i18n('Ajoute au moins un critère.'));return;}}
             else if(kind){const sel=form.elements[kind];value=sel.value;label=sel.selectedOptions[0]?.textContent.replace(/\s*\(\d[\d\s ]*\)$/,'')||'';}
             if(kind&&!value){UI().fail?UI().fail(kind==='person'?form.elements.dash_filter_person:form.elements[kind],i18n('Choisis d’abord quoi montrer.')):toast(i18n('Choisis d’abord quoi montrer.'),'error');return;}
-            const before=currentDashboardPage().filter||null;
+            const before=currentDashboardPage().filter||null,there=onThatPage();
             savePageFilter(kind?{kind,value:String(value),label}:null);dlg.close();
             const undo=window.LCNDA_APP?.undoToast,msg=kind?i18n('Page filtrée : {what}.',{what:filterText({kind,value,label})}):i18n('Filtre retiré : toute la base.');
-            if(undo)undo(msg,{undo:async()=>{savePageFilter(before);await renderDashboard();}});else toast(msg);
+            if(undo)undo(msg,{undo:async()=>{there(()=>savePageFilter(before));await renderDashboard();}});else toast(msg);
             await renderDashboard();
         });
         dlg.showModal();
@@ -698,9 +708,9 @@
         const title=tab?i18n('l’onglet « {name} »',{name:tab.name||i18n('Mon onglet')}):suivi?i18n('le Suivi des animaux · {page}',{page:page?.name||''}):i18n('le tableau de bord · {page}',{page:page?.name||i18n('Vue d’ensemble')});
         const recommended=suivi?orderedDashboardWidgetTypes(false).map(([t])=>t).filter(isSuiviWidget):tab?['app_screen','tab_note','tab_web','tab_fiche']:[];
         P.open({where,title,recommended,onPick:async type=>{
-            const settings=dashboardBlockSettings();const before=JSON.parse(JSON.stringify(settings.widgets));const nw=dashboardNewWidget(type);settings.widgets.push(nw);saveDashboardBlockSettings(settings);
+            const settings=dashboardBlockSettings(),there=onThatPage();const nw=dashboardNewWidget(type);settings.widgets.push(nw);saveDashboardBlockSettings(settings);
             const undo=window.LCNDA_APP?.undoToast;
-            if(undo)undo(i18n('Widget « {name} » ajouté.',{name:dashboardWidgetLabel(type)}),{undo:async()=>{const now=dashboardBlockSettings();now.widgets=before;saveDashboardBlockSettings(now);await renderDashboard();}});else toast(i18n('Widget ajouté.'));
+            if(undo)undo(i18n('Widget « {name} » ajouté.',{name:dashboardWidgetLabel(type)}),{undo:async()=>{there(()=>{const now=dashboardBlockSettings();now.widgets=now.widgets.filter(w=>w.id!==nw.id);saveDashboardBlockSettings(now);});await renderDashboard();}});else toast(i18n('Widget ajouté.'));
             await renderDashboard();
             setTimeout(()=>{const el=document.querySelector(`[data-dashboard-widget="${CSS.escape(nw.id)}"]`);el?.scrollIntoView({behavior:'smooth',block:'center'});},60);
         }});
@@ -724,22 +734,23 @@
     function savePageCadre(st){const v=dashStore(),all={...(v.cadres&&typeof v.cadres==='object'?v.cadres:{})},C=cadres();if(C.isEmpty(st))delete all[pageCadreId()];else all[pageCadreId()]=C.clean(st);try{localStorage.setItem(dashKey(),JSON.stringify({...v,cadres:all}));}catch(_){}}
     const cadreKeys=()=>[dashKey(),'genealogie-custom-tabs'];
     const lsRaw=keys=>keys.map(k=>{try{return localStorage.getItem(k);}catch(_){return null;}});
-    const lsPut=(keys,v)=>keys.forEach((k,i)=>{try{if(v[i]==null)localStorage.removeItem(k);else localStorage.setItem(k,v[i]);}catch(_){}});
-    function cadreToast(msg,before){const keys=cadreKeys(),later=lsRaw(keys);window.LCNDA_APP.undoToast?.(msg,{undo:async()=>{lsPut(keys,before);await renderDashboard(undefined,{reuse:true});},redo:async()=>{lsPut(keys,later);await renderDashboard(undefined,{reuse:true});}});}
+    const lsPut=(keys,v,from)=>{const now=lsRaw(keys);keys.forEach((k,i)=>{const x=UI().undoOnlyRaw(now[i],from[i],v[i]);try{if(x==null)localStorage.removeItem(k);else localStorage.setItem(k,x);}catch(_){}});}; // seulement ce que ce geste a changé
+    function cadreToast(msg,before){const keys=cadreKeys(),later=lsRaw(keys);window.LCNDA_APP.undoToast?.(msg,{undo:async()=>{lsPut(keys,before,later);await renderDashboard(undefined,{reuse:true});},redo:async()=>{lsPut(keys,later,before);await renderDashboard(undefined,{reuse:true});}});}
     function cadreWidget(id,anchor){
         const C=cadres();if(!C||kiosk())return;
         const s0=dashboardBlockSettings(),w=s0.widgets.find(x=>x.id===id);if(!w)return;
-        const group=w.type==='__group',before=lsRaw(cadreKeys()),name=group?(w.config?.title||i18n('Ensemble')):dashboardWidgetLabel(w.type);
+        let before=null;const first=()=>{if(!before){window.LCNDA_APP.keepDashboardStart?.(cadreKeys());before=lsRaw(cadreKeys());}}; // juste avant le premier changement
+        const group=w.type==='__group',name=group?(w.config?.title||i18n('Ensemble')):dashboardWidgetLabel(w.type);
         const el=()=>$(group?`#workspace [data-dash-group="${CSS.escape(id)}"]`:`#workspace [data-dashboard-widget="${CSS.escape(id)}"]`);
-        const put=st=>{const s=dashboardBlockSettings(),x=s.widgets.find(y=>y.id===id);if(!x)return;const cfg={...(x.config||{})};if(C.isEmpty(st))delete cfg.cadre;else cfg.cadre=C.clean(st);x.config=cfg;saveDashboardBlockSettings(s);};
+        const put=st=>{first();const s=dashboardBlockSettings(),x=s.widgets.find(y=>y.id===id);if(!x)return;const cfg={...(x.config||{})};if(C.isEmpty(st))delete cfg.cadre;else cfg.cadre=C.clean(st);x.config=cfg;saveDashboardBlockSettings(s);};
         C.editor(anchor,w.config?.cadre||{},put,{title:name,base:group?null:pageCadre(),preview:el,
-            all:group?null:st=>{const s=dashboardBlockSettings();s.widgets.forEach(x=>{if(x.type!=='__group'&&x.config?.cadre){const cfg={...x.config};delete cfg.cadre;x.config=cfg;}});saveDashboardBlockSettings(s);savePageCadre(st);renderDashboard(undefined,{reuse:true});cadreToast(i18n('Tous les widgets de la page ont ce cadre'),before);},
+            all:group?null:st=>{first();const s=dashboardBlockSettings();s.widgets.forEach(x=>{if(x.type!=='__group'&&x.config?.cadre){const cfg={...x.config};delete cfg.cadre;x.config=cfg;}});saveDashboardBlockSettings(s);savePageCadre(st);renderDashboard(undefined,{reuse:true});cadreToast(i18n('Tous les widgets de la page ont ce cadre'),before);},
             onClose:(st,changed)=>{if(!changed)return;renderDashboard(undefined,{reuse:true});cadreToast(i18n('Cadre de « {nm} » changé',{nm:name}),before);}});
     }
     function cadrePageEdit(anchor){
         const C=cadres();if(!C||kiosk())return;
-        const before=lsRaw(cadreKeys()),own=new Set(dashboardBlockSettings().widgets.filter(x=>!C.isEmpty(x.config?.cadre)).map(x=>x.id));
-        C.editor(anchor,pageCadre(),st=>savePageCadre(st),{title:i18n('tous les widgets de la page'),preview:()=>$$('#workspace .dashboard-widget').filter(el=>!own.has(el.dataset.dashboardWidget)),
+        let before=null;const first=()=>{if(!before){window.LCNDA_APP.keepDashboardStart?.(cadreKeys());before=lsRaw(cadreKeys());}},own=new Set(dashboardBlockSettings().widgets.filter(x=>!C.isEmpty(x.config?.cadre)).map(x=>x.id));
+        C.editor(anchor,pageCadre(),st=>{first();savePageCadre(st);},{title:i18n('tous les widgets de la page'),preview:()=>$$('#workspace .dashboard-widget').filter(el=>!own.has(el.dataset.dashboardWidget)),
             onClose:(st,changed)=>{if(!changed)return;renderDashboard(undefined,{reuse:true});cadreToast(i18n('Cadre de tous les widgets changé'),before);}});
     }
 
@@ -749,11 +760,12 @@
         const s0=dashboardBlockSettings(),w=s0.widgets.find(x=>x.id===id);if(!w)return;
         const cardEl=$(`#workspace [data-dashboard-widget="${CSS.escape(id)}"]`);
         const {pages}=dashboardPages(),cur=currentDashboardPage(),others=currentCustomTab()?[]:pages.filter(p=>p.id!==cur.id);
-        const key=currentCustomTab()?'genealogie-custom-tabs':'genealogie-dashboard-blocks';
+        const key=currentCustomTab()?'genealogie-custom-tabs':dashKey(); // 🐾 le Suivi a sa propre case
         const items=[
             {icon:'✎',label:i18n('Régler'),run:()=>cardEl?.querySelector('[data-edit-dashboard-widget]')?.click()},
             {icon:'⧉',label:i18n('Dupliquer'),run:()=>{window.LCNDA_APP.undoLocalChange(i18n('Widget dupliqué.'),[key],()=>{const s=dashboardBlockSettings(),i=s.widgets.findIndex(x=>x.id===id);s.widgets.splice(i+1,0,dashboardNewWidget(w.type,{...JSON.parse(JSON.stringify(w)),id:undefined}));saveDashboardBlockSettings(s);},()=>renderDashboard());renderDashboard();}},
             ...(others.length?[{icon:'📄',label:i18n('Copier vers une autre page…'),run:()=>UI().menuAt?.(anchor||{x:ev?.clientX||100,y:ev?.clientY||100},others.map(p=>({icon:'📄',label:p.name||i18n('Page'),run:()=>{window.LCNDA_APP.undoLocalChange(i18n('Widget copié vers « {name} ».',{name:p.name||i18n('Page')}),[key],()=>{const meta=dashboardPages();saveDashboardPages(meta.pages.map(x=>x.id===p.id?{...x,widgets:[...(Array.isArray(x.widgets)?x.widgets:[]),dashboardNewWidget(w.type,{...JSON.parse(JSON.stringify(w)),id:undefined})]}:x),meta.defaultPage);});}})),{title:i18n('Copier vers…')})}]:[]),
+            ...(window.LCNDA_EXT?.widgetMenuExtra||[]).flatMap(f=>{try{return f(w,cardEl)||[];}catch(_){return[];}}), // ⊞ Comparer d'un widget carte (heritage-cartes-comparer.js) : la planche s'ouvre en grand
             {icon:'⤓',label:i18n('Exporter ce widget (PDF)'),run:()=>{if(!cardEl||!UI().openPrintDialog)return;const c=cardEl.cloneNode(true);c.querySelectorAll('.dashboard-widget-tools, button, select, input').forEach(x=>x.remove());const css=[...document.querySelectorAll('link[rel=stylesheet]')].map(l=>`<link rel="stylesheet" href="${escapeHtml(l.href)}">`).join('');UI().openPrintDialog({title:dashboardWidgetLabel(w.type),html:`<!doctype html><html><head><meta charset="utf-8">${css}<style>body{background:#fff;padding:10mm}</style></head><body>${c.outerHTML}</body></html>`,photos:false});}},
             ...(cadres()?[{icon:'🖌',label:i18n('Cadre…'),run:()=>cadreWidget(id,cardEl?.querySelector('[data-dash-more]')||anchor||cardEl)},{icon:'🖌',label:i18n('Cadre de tous les widgets de la page…'),run:()=>cadrePageEdit(cardEl?.querySelector('[data-dash-more]')||anchor||cardEl)}]:[]),
             '-',
@@ -769,7 +781,7 @@
         ws.querySelector('[data-dash-print]')?.addEventListener('click',dashPrint);
         ws.querySelector('[data-dash-export]')?.addEventListener('click',e=>dashExportMenu(e.currentTarget));
         ws.querySelectorAll('[data-dash-filter]').forEach(b=>b.addEventListener('click',openFilterDialog));
-        ws.querySelector('[data-dash-filter-clear]')?.addEventListener('click',async()=>{const before=currentDashboardPage().filter||null;savePageFilter(null);window.LCNDA_APP?.undoToast?.(i18n('Filtre retiré : toute la base.'),{undo:async()=>{savePageFilter(before);await renderDashboard();}});await renderDashboard();});
+        ws.querySelector('[data-dash-filter-clear]')?.addEventListener('click',async()=>{const before=currentDashboardPage().filter||null,there=onThatPage();savePageFilter(null);window.LCNDA_APP?.undoToast?.(i18n('Filtre retiré : toute la base.'),{undo:async()=>{there(()=>savePageFilter(before));await renderDashboard();}});await renderDashboard();});
         ws.querySelector('[data-dash-add]')?.addEventListener('click',addWidget);
         ws.querySelector('[data-dash-reorder]')?.addEventListener('click',()=>openDashboardReorderDialog());
         ws.querySelector('[data-dash-cadreall]')?.addEventListener('click',e=>{const dt=e.currentTarget.closest('details');dt?.removeAttribute('open');cadrePageEdit(dt?.querySelector('summary')||e.currentTarget);});
@@ -824,7 +836,7 @@
         }
     };
     function saveGoals(widgetId,fn,msg){
-        const key=currentCustomTab()?'genealogie-custom-tabs':'genealogie-dashboard-blocks';
+        const key=currentCustomTab()?'genealogie-custom-tabs':dashKey();
         window.LCNDA_APP.undoLocalChange(msg,[key],()=>{const s=dashboardBlockSettings(),w=s.widgets.find(x=>x.id===widgetId);if(!w)return;const goals=Array.isArray(w.config?.goals)?[...w.config.goals]:[];fn(goals);w.config={...(w.config||{}),goals};saveDashboardBlockSettings(s);},()=>renderDashboard(undefined,{reuse:true}));
         renderDashboard(undefined,{reuse:true});
     }
@@ -1031,7 +1043,7 @@
     }
     function dashboardDailyResearchCard(index,items,spanClass){
         const body=dashboardListRows(items,'Aucune action prioritaire pour le moment.',item=>`<article class="dashboard-row"><div><strong>${escapeHtml(item.title||'À traiter')}</strong><small>${escapeHtml(item.origin||'')} ${item.status_label?`· ${escapeHtml(item.status_label)}`:''}</small></div>${item.person_id?`<button class="button small secondary" data-open-dashboard-person="${item.person_id}">Ouvrir</button>`:`<button class="button small secondary" data-dashboard-module="recherche">Voir</button>`}</article>`);
-        return card(index,'Liste de travail quotidienne',items.length,body,spanClass,`<button class="button small secondary" data-dashboard-module="recherche">Recherche</button>`);
+        return card(index,'Liste de travail quotidienne',items.length,body,spanClass,`<button class="button small secondary" data-dashboard-module="recherche">${i18n('Recherche')}</button>`);
     }
     function dashboardArchiveFavoritesCard(index,items,spanClass){
         const body=dashboardListRows(items,'Aucune archive disponible.',item=>`<article class="dashboard-row"><div><strong>${escapeHtml(`${item.code||''} · ${item.name||item.department||'Archives'}`)}</strong><small>${escapeHtml(item.search_url||item.url||'Lien à vérifier')}</small></div>${item.search_url||item.url?`${window.LCNDA_UI.extLink(window.LCNDA_APP.safeUrl?.(item.search_url||item.url)||'', '', {cls: 'button small secondary'})}`:''}</article>`);
@@ -1149,14 +1161,14 @@
         return card(index,'Rappels',items.length,body,spanClass,`<button class="button small secondary" data-dashboard-list="reminders">Tous</button>`);
     }
     function dashboardChangesCard(index,items,spanClass){
-        return card(index,'Dernières modifications',items.length,dashboardChangeRows(items,false),spanClass,`<button class="button small secondary" data-dashboard-maintenance="changes">Journal</button>`);
+        return card(index,'Dernières modifications',items.length,dashboardChangeRows(items,false),spanClass,`<button class="button small secondary" data-dashboard-maintenance="changes">${i18n('Journal')}</button>`);
     }
     function dashboardDeletionsCard(index,items,spanClass){
-        return card(index,'Dernières suppressions',items.length,dashboardChangeRows(items,true),spanClass,`<button class="button small secondary" data-dashboard-maintenance="changes">Journal</button>`);
+        return card(index,'Dernières suppressions',items.length,dashboardChangeRows(items,true),spanClass,`<button class="button small secondary" data-dashboard-maintenance="changes">${i18n('Journal')}</button>`);
     }
     function dashboardChangeRows(items,restore){
         if(!items.length)return empty(restore?'Aucune suppression récente.':'Aucune modification récente.',{icon:'🕘'});
-        return `<div class="dashboard-list">${items.map(row=>`<article class="dashboard-row"><div><strong>${escapeHtml(row.summary||row.action||'Modification')}</strong><small>${window.LCNDA_UI?.when?.(row.created_at)||escapeHtml(row.created_at||'')} · ${escapeHtml(row.entity_label||row.entity_type||'')}</small></div>${restore&&row.restore_available?`<button class="button small secondary" data-dashboard-restore="${row.id}">Restaurer</button>`:restore&&row.restore_blocked?`<button class="button small secondary is-disabled" disabled title="${escapeHtml(row.restore_block_reason||'Restauration bloquée')}">Restaurer</button>`:''}</article>`).join('')}</div>`;
+        return `<div class="dashboard-list">${items.map(row=>`<article class="dashboard-row"><div><strong>${escapeHtml(row.summary||row.action||'Modification')}</strong><small>${window.LCNDA_UI?.when?.(row.created_at)||escapeHtml(row.created_at||'')} · ${escapeHtml(row.entity_label||row.entity_type||'')}</small></div>${restore&&row.restore_available?`<button class="button small secondary" data-dashboard-restore="${row.id}">${i18n('Restaurer')}</button>`:restore&&row.restore_blocked?`<button class="button small secondary is-disabled" disabled title="${escapeHtml(row.restore_block_reason||'Restauration bloquée')}">${i18n('Restaurer')}</button>`:''}</article>`).join('')}</div>`;
     }
     function dashboardRandomPersonCard(index,person,spanClass,isSpecific=false,widgetId=''){
         const body=person?`<div class="dashboard-person">${window.LCNDA_UI?.avatarOn?.()?window.LCNDA_UI.avatar({...person,name:personName(person),photo:person.portrait?`media/${encodeURIComponent(person.portrait)}`:''},48):`<div class="avatar">${escapeHtml((person.first_name||person.last_name||'?').slice(0,2).toUpperCase())}</div>`}<div><h4>${escapeHtml(personName(person))}</h4><p>${escapeHtml(years(person))}</p>${person.surname_group?`<small>Groupe : ${escapeHtml(person.surname_group)}</small>`:''}</div></div>`:empty('Aucune personne disponible.',{icon:'👥'});

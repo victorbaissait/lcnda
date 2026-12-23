@@ -306,6 +306,11 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
         await t('onglet éteint : rien ne change — Graphiques, la fenêtre « Nouveau diagramme », la question avant de supprimer', async () => {
             await DO(() => window.LCNDA_EXT.diagrammesOnglet.setOn(false, {undo: false})); await sleep(300);
             assert.strictEqual(await DO(() => !!document.querySelector('.main-nav .nav-item[data-module="diagrammes"]')?.getClientRects().length), false);
+            // on était déjà dans la page des diagrammes (Graphiques → onglet « Diagrammes » depuis la réunion des deux) : on y reste
+            await DO(() => window.LCNDA_APP.setModule('diagrammes')); await idle(); await DO(id => window.LCNDA_EXT.openDiagram(id), D1); await idle(1000);
+            assert.deepStrictEqual([(await st()).module, (await st()).hash], ['diagrammes', `#diagrammes/${D1}`], 'déjà dedans : ouvert sur place');
+            // depuis n'importe où ailleurs : Graphiques, comme avant
+            await DO(() => window.LCNDA_APP.setModule('dashboard')); await idle();
             await DO(id => window.LCNDA_EXT.openDiagram(id), D2); await idle(1000);
             let s = await st(); assert.strictEqual(s.module, 'graphiques'); assert.strictEqual(await DO(() => window.LCNDA_APP.state.graphMode), 'diagram');
             assert.ok(await p.$('#workspace .h-dg-page [data-dg-del]'), 'la page de Graphiques');

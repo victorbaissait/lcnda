@@ -83,7 +83,7 @@ function employer_list_all(PDO $pdo, string $like, int $limit = 500, int $offset
     try {
         foreach ($pdo->query('SELECT key, name FROM employer_records') as $r) { $add((string) $r['name'], 0); if (isset($rows[$r['key']])) { $rows[$r['key']]['has_record'] = 1; $rows[$r['key']]['name'] = (string) $r['name']; /* le nom de la fiche l'emporte */ } }
     } catch (Throwable) {}
-    uasort($rows, static fn($a, $b) => strcoll(mb_strtolower($a['name']), mb_strtolower($b['name'])));
+    uasort($rows, static fn($a, $b) => strcmp(fold_lower((string) $a['name']), fold_lower((string) $b['name'])));
     return array_slice(array_values($rows), $offset, $limit);
 }
 
@@ -122,7 +122,7 @@ function employer_people(PDO $pdo, string $key, ?array $mentions = null): array
         unset($p);
     }
     $list = array_values($people);
-    usort($list, static fn($a, $b) => strcoll(mb_strtolower($a['last_name'] . ' ' . $a['first_name']), mb_strtolower($b['last_name'] . ' ' . $b['first_name'])));
+    usort($list, static fn($a, $b) => strcmp(fold_lower($a['last_name'] . ' ' . $a['first_name']), fold_lower($b['last_name'] . ' ' . $b['first_name'])));
     return $list;
 }
 
@@ -208,7 +208,8 @@ function employer_lookup(string $q): array
         CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_USERAGENT => 'LCNDA (logiciel de genealogie)', CURLOPT_FAILONERROR => true] + lcnda_curl_tls());
     $body = curl_exec($ch); $err = curl_error($ch);
     if ($body === false) { throw new RuntimeException('Annuaire des entreprises injoignable' . ($err ? ' : ' . $err : '') . '.'); }
-    $json = json_decode((string) $body, true) ?: [];
+    $json = json_decode((string) $body, true);
+    if (!is_array($json['results'] ?? null)) { throw new RuntimeException(i18n_t('Réponse illisible du site.')); } // ce n'est pas « aucune entreprise »
     $forms = ['1000' => 'Entrepreneur individuel', '5499' => 'SARL', '5710' => 'SAS', '5720' => 'SASU', '5599' => 'SA à conseil d’administration', '5699' => 'SA à directoire',
         '6540' => 'Société civile immobilière', '9220' => 'Association déclarée', '5202' => 'Société en nom collectif', '6599' => 'Société civile', '7344' => 'Établissement public local', '7210' => 'Commune'];
     $out = [];

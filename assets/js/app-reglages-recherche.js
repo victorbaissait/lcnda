@@ -24,6 +24,7 @@
     const LINE_SEL = 'tbody > tr, .help-term, li, label, .ui-toggle, .checkbox-line, .label-admin-card, article, .order-row, .side-reorder-row, .calendar-result-card, p';
     const HEAD_SEL = ':scope > h2, :scope > h3, :scope > h4, :scope > summary, :scope > legend, :scope > header, :scope > .card-head';
     const SKIP_TABS = new Set(['controle', 'changes', 'duplicates', 'faq']);
+    const OWN = '.ui-l6, .lc-rs-bar'; // cette case, et celle d'une liste à ranger (app-reorder-search.js) : ni des lignes de la page, ni sa recherche
     const NO_TEXT = new Set(['SELECT', 'OPTION', 'SCRIPT', 'STYLE', 'TEXTAREA', 'svg', 'SVG']);
 
     let ws = null, page = null, bar = null, input = null, info = null, key = '', q = '', idx = null, mo = null, busy = false, opened = [], timer = 0;
@@ -56,18 +57,18 @@
     }
     function build() {
         const frames = [], loose = [];
-        const cand = [...page.querySelectorAll(FRAME_SEL)].filter(f => !f.closest('.ui-l6') && shown(f));
+        const cand = [...page.querySelectorAll(FRAME_SEL)].filter(f => !f.closest(OWN) && shown(f));
         // les cadres « feuilles » (sans autre cadre dedans) se filtrent ; les grands cadres qui les entourent se replient s'il n'y reste rien
         const top = cand.filter(f => !cand.some(o => o !== f && f.contains(o)));
         const outers = cand.filter(f => !top.includes(f) && !cand.some(o => o !== f && o.contains(f))).map(f => { const head = headOf(f); return {el: f, head, title: head ? fold(textOf(head)) : ''}; });
         const lineInfo = (el, stop) => ({el, text: fold(textOf(el)), keys: keysOf(el), stop});
         const groupsIn = (root, lines) => [...root.querySelectorAll('tbody')].filter(tb => headOf(tb)).map(tb => ({el: tb, head: headOf(tb), lines: lines.filter(l => tb.contains(l.el))})).filter(g => g.lines.length);
-        const linesIn = (root, head) => outermost([...root.querySelectorAll(LINE_SEL)].filter(l => !l.closest('.ui-l6') && !(head && (head === l || head.contains(l) || l.contains(head)))), root)
+        const linesIn = (root, head) => outermost([...root.querySelectorAll(LINE_SEL)].filter(l => !l.closest(OWN) && !(head && (head === l || head.contains(l) || l.contains(head)))), root)
             .filter(l => !l.matches('tbody > tr') || l.querySelector('td'))
             .filter(l => !hiddenUpTo(l, root)).map(l => lineInfo(l, root)).filter(l => l.text);
         top.forEach(f => { const head = headOf(f); const lines = linesIn(f, head); frames.push({el: f, head, title: head ? fold(textOf(head)) : '', lines, groups: groupsIn(f, lines)}); });
         // les lignes hors cadre (tableau des raccourcis…)
-        const free = outermost([...page.querySelectorAll(LINE_SEL)].filter(l => !l.closest('.ui-l6') && !l.closest('.page-header') && !top.some(f => f.contains(l)) && shown(l)), page)
+        const free = outermost([...page.querySelectorAll(LINE_SEL)].filter(l => !l.closest(OWN) && !l.closest('.page-header') && !top.some(f => f.contains(l)) && shown(l)), page)
             .filter(l => !l.matches('tbody > tr') || l.querySelector('td')).map(l => lineInfo(l, page)).filter(l => l.text);
         loose.push(...free);
         const nLines = frames.reduce((n, f) => n + f.lines.length, 0) + loose.length;
@@ -197,7 +198,7 @@
         key = k; page = p; bar?.remove(); bar = null;
         busy = true;
         idx = build();
-        const own = [...p.querySelectorAll('input[type=search], .ui-search-input')].some(i => !i.closest('.ui-l6') && ![...idx.frames, ...idx.outers].some(f => f.el.contains(i)) && shown(i));
+        const own = [...p.querySelectorAll('input[type=search], .ui-search-input')].some(i => !i.closest(OWN) && ![...idx.frames, ...idx.outers].some(f => f.el.contains(i)) && shown(i));
         if (own || (idx.nLines <= 20 && idx.frames.length <= 4)) { idx = null; done(); return; }
         makeBar();
         const head = p.querySelector(':scope > .page-header');

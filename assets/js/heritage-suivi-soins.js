@@ -306,7 +306,7 @@
     };
     /* ── 📄 4 · ordonnances et analyses ── */
     DRAW.docs = ({id, R, rows}) => {
-        const docs = rows('doc').sort((a, b) => b.iso.localeCompare(a.iso)), labs = rows('lab'), by = {};
+        const docs = rows('doc').sort((a, b) => b.iso.localeCompare(a.iso)), labs = rows('lab'), by = Object.create(null);
         labs.forEach(r => { const k = String(r.data.name || '').trim(); if (k) (by[k] = by[k] || []).push(r); });
         const labHtml = Object.entries(by).map(([name, rs]) => { const s = rs.sort((a, b) => a.iso.localeCompare(b.iso)), last = s[s.length - 1], unit = last.data.unit || '', pts = s.map(r => ({iso: r.iso, v: num(r.data.value)})).filter(p => p.v != null);
             const svg = chartSvg(pts, {label: name, unit, color: '#7048e8'});

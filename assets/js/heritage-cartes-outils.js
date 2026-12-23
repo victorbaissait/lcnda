@@ -460,8 +460,8 @@
         const check = (k, l) => `<label class="checkbox-line"><input type="checkbox" data-cpo-c="${k}"${o[k] ? ' checked' : ''}> ${esc(l)}</label>`;
         dlg.innerHTML = `<form method="dialog"><div class="modal-head"><div><span class="eyebrow">CARTE · À IMPRIMER</span><h2>🖼 Grande carte à imprimer</h2></div><button type="button" class="icon-button" data-cpo-x aria-label="Fermer">×</button></div>
             <div class="cpo-poster-body"><div class="cpo-poster-side">
-                <h4>Format</h4>${radios('paper', [['A3', 'A3'], ['A2', 'A2'], ['A1', 'A1'], ['A0', 'A0']])}${radios('orientation', [['portrait', 'Portrait'], ['landscape', 'Paysage']])}
-                <h4>Style</h4><div class="cpo-styles" role="radiogroup">${Object.entries(STYLES).map(([k, s]) => `<button type="button" role="radio" class="cpo-style ${o.style === k ? 'is-active' : ''}" data-cpo-o="style" data-v="${k}" aria-checked="${o.style === k}"><i style="background:${s.paper};border-color:${s.ink}"><b style="background:${s.land}"></b><u style="background:${s.m}"></u></i>${esc(s.name)}</button>`).join('')}</div>
+                <h4>${i18n('Format')}</h4>${radios('paper', [['A3', 'A3'], ['A2', 'A2'], ['A1', 'A1'], ['A0', 'A0']])}${radios('orientation', [['portrait', 'Portrait'], ['landscape', 'Paysage']])}
+                <h4>${i18n('Style')}</h4><div class="cpo-styles" role="radiogroup">${Object.entries(STYLES).map(([k, s]) => `<button type="button" role="radio" class="cpo-style ${o.style === k ? 'is-active' : ''}" data-cpo-o="style" data-v="${k}" aria-checked="${o.style === k}"><i style="background:${s.paper};border-color:${s.ink}"><b style="background:${s.land}"></b><u style="background:${s.m}"></u></i>${esc(s.name)}</button>`).join('')}</div>
                 <h4>Cadrage</h4>${radios('frame', Object.entries(FRAMES).map(([k, [l]]) => [k, l]))}
                 <h4>Cartouche</h4><label class="cpo-in">Titre <input data-cpo-t="title" value="${esc(o.title)}" placeholder="Les BORIE" maxlength="80"></label><label class="cpo-in">Famille <input data-cpo-t="family" value="${esc(o.family)}" placeholder="Les lieux de la famille" maxlength="120"></label><label class="cpo-in">Dates <input data-cpo-t="dates" value="${esc(o.dates)}" placeholder="1828 – 2010" maxlength="40"></label>
                 <h4>Ce qu’on met dessus</h4>${check('b', '● Lieux de naissance')}${check('m', '◆ Lieux de mariage')}${check('d', '✝ Lieux de décès')}${check('moves', '➜ Migrations (naissance → décès)')}${check('labels', 'Noms des lieux')}${check('photos', '👤 Portraits en médaillon')}
@@ -469,7 +469,7 @@
                 <h4>Habillage</h4>${check('cartouche', 'Cartouche (titre, famille, dates)')}${check('legend', 'Légende')}${check('compass', 'Rose des vents')}${check('scale', 'Échelle')}
                 <p class="ui-hint">Jamais de personne vivante ni de fiche confidentielle sur cette carte. Le fond est dessiné par l’app (Natural Earth, IGN), sans tuiles d’Internet : il reste net à toutes les tailles.</p>
             </div><div class="cpo-poster-prev"><div class="cpo-poster-stage" data-cpo-prev>${UI().spinner(i18n('Je dessine la carte…'))}</div><small class="cpo-poster-info" data-cpo-info></small></div></div>
-            <div class="modal-actions"><span class="spacer"></span><button type="button" class="button secondary" data-cpo-x>Fermer</button><button type="button" class="button secondary" data-cpo-print>🖨 Imprimer</button><button type="submit" class="button" data-cpo-export>⤓ Exporter…</button></div></form>`;
+            <div class="modal-actions"><span class="spacer"></span><button type="button" class="button secondary" data-cpo-x>Fermer</button><button type="button" class="button secondary" data-cpo-print>🖨 Imprimer</button><button type="submit" class="button" data-cpo-export>⤓ ${i18n('Exporter')}…</button></div></form>`;
         document.body.appendChild(dlg);
         const $ = s => dlg.querySelector(s);
         let data = null, cur = null, seq = 0;
@@ -654,13 +654,19 @@
         L.saves = (L.saves || 0) + 1;
         return saved;
     }
-    /** un changement d'une couche avec « ↶ Annuler » (H7) : before / after sont deux états complets de la couche */
+    /** un changement d'une couche avec « ↶ Annuler » (H7) : ne reprend que ce que ce geste a changé, ce qui a suivi dans la couche reste */
     async function changeLayer(id, mutate, message) {
         const l = layerById(id); if (!l) return;
         const before = clone(l), after = clone(l); mutate(after);
-        try { await saveLayer(after); } catch (e) { toast(e.message, 'error'); return; }
+        let done; try { done = clone(await saveLayer(after)); } catch (e) { toast(e.message, 'error'); return; }
         redraw();
-        A()?.undoToast?.(message, {undo: async () => { await saveLayer(before); redraw(); }, redo: async () => { await saveLayer(after); redraw(); }});
+        const same = (a, b) => ['name', 'color', 'visible', 'features'].every(k => JSON.stringify(a[k]) === JSON.stringify(b[k]));
+        const back = async (from, to) => {
+            closePop(); const now = layerById(id), next = now && UI().undoOnly ? UI().undoOnly(now, from, to) : to;
+            if (now && same(now, next)) throw new Error(i18n('d’autres changements ont suivi : annule d’abord les plus récents (🕘 Historique)'));
+            await saveLayer(next); redraw();
+        };
+        A()?.undoToast?.(message, {undo: () => back(done, before), redo: () => back(before, done)});
     }
     // une seule création à la fois : l'outil choisi crée la couche ; « ✓ Terminer » avant la réponse du serveur attend celle-là au lieu d'en créer une seconde
     function newLayer(name) {
@@ -783,7 +789,7 @@
     function editFeature(lid, fi) {
         const l = layerById(lid), f = l?.features?.[fi]; if (!f) return;
         const dlg = ext.openDialog({eyebrow: 'MES COUCHES', title: '✎ Modifier', submitLabel: 'Enregistrer',
-            body: `<label>Nom<input name="name" maxlength="200" value="${esc(f.properties.name)}"></label><label>Note<textarea name="note" rows="4" maxlength="2000">${esc(f.properties.note)}</textarea></label><div class="cpo-color-row"><span>Couleur</span><span data-cpo-fcolor></span><small class="ui-hint">« Aucune » = la couleur de la couche</small></div>`,
+            body: `<label>Nom<input name="name" maxlength="200" value="${esc(f.properties.name)}"></label><label>${i18n('Note')}<textarea name="note" rows="4" maxlength="2000">${esc(f.properties.note)}</textarea></label><div class="cpo-color-row"><span>Couleur</span><span data-cpo-fcolor></span><small class="ui-hint">« Aucune » = la couleur de la couche</small></div>`,
             onSubmit: async form => { const name = form.elements.name.value, note = form.elements.note.value, color = cf.value || ''; await changeLayer(lid, x => { Object.assign(x.features[fi].properties, {name, note, color}); }, i18n('« {name} » modifié', {name: name || i18n('Sans nom')})); }});
         const cf = UI().colorField({name: 'color', value: f.properties.color || '', allowNone: true}); dlg.querySelector('[data-cpo-fcolor]').appendChild(cf);
     }
@@ -852,7 +858,7 @@
     /* ═════════ Branchement dans la Carte : « 🧭 Outils ▾ » et « ✏️ Mes couches » ═════════ */
     ext.mapSetup.push(() => {
         const strip = document.querySelector('.map-layout .tool-strip'); if (!strip || !C()) return;
-        const ctl = document.createElement('span'); ctl.className = 'cpo-ctl';
+        const ctl = document.createElement('span'); ctl.className = 'cpo-ctl'; ctl.dataset.barName = '🧭 Outils de la carte et mes couches';
         ctl.innerHTML = `<button type="button" class="button small secondary" data-cpo-tools aria-haspopup="menu">🧭 Outils ▾</button><button type="button" class="button small secondary${L.open ? ' is-active' : ''}" data-cpo-layers aria-pressed="${L.open}">✏️ Mes couches</button>`;
         strip.insertBefore(ctl, strip.querySelector('.spacer'));
         // ext.mapToolsMenu : d'autres outils, rangés par partie (« measure » : mesurer et choisir, « search » : chercher sur la carte, « out » : sortir) — heritage-carte-ajouts.js

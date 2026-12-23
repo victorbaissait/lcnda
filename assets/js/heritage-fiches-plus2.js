@@ -152,8 +152,8 @@
         ['✉️', 'Correspondance', 'Des lettres de famille, transcrites', () => [text('Les correspondants', '12'), kit('letter', '12'), kit('letter', '12'), {type: 'people', title: T('Qui écrit à qui'), width: '6', ids: []}, kit('fnote', '6')]],
         ['🔢', 'Portrait en chiffres', 'Une vie en quelques grands nombres', () => [kit('keyfig', '12'), kit('ftree', '12'), kit('didyk', '6'), text('Ce que disent les chiffres', '6')]],
         ['🌍', 'Une vie dans l’Histoire', 'Sa vie à côté des grands événements', () => [text('En bref', '12'), kit('worldtl', '12'), kit('fmap', '12'), kit('fnote', '12')]],
-        ['🏘️', 'Lieu de famille', 'Un village ou une maison de famille', () => [text('Présentation', '8'), kit('keyfig', '4', {mode: 'place'}), kit('fmap', '12'), {type: 'images', title: T('Photos'), width: '6', layout: 'grid'}, kit('didyk', '6')]],
-        ['🎧', 'Album sonore', 'Des voix, des chansons, des films de famille', () => [text('Présentation', '12'), kit('avmedia', '6'), kit('avmedia', '6'), kit('avmedia', '12', {mt: 'video'}), kit('fnote', '12')]],
+        ['🏘️', 'Lieu de famille', 'Un village ou une maison de famille', () => [text(T('Présentation', {ctx: 'texte'}), '8'), kit('keyfig', '4', {mode: 'place'}), kit('fmap', '12'), {type: 'images', title: T('Photos'), width: '6', layout: 'grid'}, kit('didyk', '6')]],
+        ['🎧', 'Album sonore', 'Des voix, des chansons, des films de famille', () => [text(T('Présentation', {ctx: 'texte'}), '12'), kit('avmedia', '6'), kit('avmedia', '6'), kit('avmedia', '12', {mt: 'video'}), kit('fnote', '12')]],
         ['📕', 'Livret imprimé', 'Un petit livret A5 à imprimer, avec page de garde', () => [text('Avant-propos', '12'), kit('ftree', '12'), kit('pbreak', '12'), kit('keyfig', '12'), kit('worldtl', '12'), kit('pbreak', '12'), kit('fnote', '12')],
             {print: {paper: 'A5', orientation: 'portrait', margin: 12, head: '', foot: '', nums: true}, garde: {on: true, title: '', sub: '', author: '', date: '', style: 'classique', mid: 0}}],
     ];

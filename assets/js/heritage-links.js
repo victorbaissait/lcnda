@@ -39,10 +39,15 @@
     const examplesMore = [['🧬 Parenté', ['Quel est le lien entre Jean Dupont et Marie Durand ?']], ['🏆 Records', ['Qui a vécu le plus longtemps ?', 'Quelle famille a le plus d’enfants ?', 'Qui s’est marié le plus jeune ?', 'Quel est l’ancêtre le plus ancien ?']],
         ['📊 Moyennes', ['Quel est l’âge moyen au mariage des femmes ?', 'Âge moyen au décès des adultes au XIXe siècle', 'Combien d’enfants en moyenne par couple ?']], ['🔝 Les plus fréquents', ['Quels sont les prénoms les plus fréquents chez les femmes ?', 'Quels métiers sont les plus courants ?', 'En quel mois se mariait-on le plus ?']],
         ['🗓️ Époques', ['Qui a connu la Grande Guerre ?', 'Qui avait 20 ans en 1914 ?', 'Qui était vivant en 1900 ?']], ['👤 Une personne', ['Quand est né Jean Dupont ?', 'Quel âge avait Jean Dupont à son mariage ?', 'Quel âge aurait Jean Dupont aujourd’hui ?']], ['🔢 Comptes', ['Combien d’ancêtres ai-je ?', 'Qui est né un 25 décembre ?']]];
+    /** 🌐 les langues comprises par « Poser une question » (lib/question_i18n.php, lib/question_langues/), chacune écrite dans sa langue */
+    const Q_LANGS = {fr: 'français', en: 'English', es: 'español', de: 'Deutsch', it: 'italiano', pt: 'português', pl: 'polski', nl: 'Nederlands', ro: 'română', cs: 'čeština', sl: 'slovenščina', hu: 'magyar', uk: 'українська', sr: 'srpski', sv: 'svenska', nb: 'norsk', da: 'dansk', fi: 'suomi'};
+    /** « English, español… » : toutes, sauf celle de l'app */
+    const qLangs = () => { const ui = String(window.LCNDA_I18N?.lang || 'fr').slice(0, 2); return Object.entries(Q_LANGS).filter(([c]) => c !== ui).map(([, n]) => n).join(', '); };
+    ext.questionLangs = Q_LANGS;
     function questionPanelHtml(q = '') {
-        return `<section class="maintenance-panel h-question"><h3>Poser une question</h3><form id="h-question-form" class="h-question-form"><input name="q" value="${esc(q)}" placeholder="Quels ancêtres étaient boulangers à Lille avant 1850 ?" autocomplete="off"><button class="button" type="submit">Chercher</button></form>
-            <p class="muted">Sans Internet : l’app comprend les formules courantes (métier, lieu, avant / après / entre / siècle, prénom, nom, naissance, mariage, décès, « ancêtres », « le même jour que moi », et la parenté d’une fiche : « Jean Dupont a-t-il eu des enfants ? », « les petites-filles de Marie Durand », parents, frères et sœurs, conjoints, descendants). Exemples : ${examples.map(e => `<button type="button" class="link-button" data-h-question-example="${esc(e)}">${esc(e)}</button>`).join(' · ')}</p>
-            <details class="h-question-more"><summary>Et aussi des questions qui demandent un calcul…</summary><div class="h-question-more-grid">${examplesMore.map(([t, l]) => `<div><strong>${esc(t)}</strong>${l.map(e => `<button type="button" class="link-button" data-h-question-example="${esc(e)}">${esc(e)}</button>`).join('')}</div>`).join('')}</div>
+        return `<section class="maintenance-panel h-question"><h3>Poser une question</h3><form id="h-question-form" class="h-question-form"><input name="q" value="${esc(q)}" placeholder="${esc(i18n('Quels ancêtres étaient boulangers à Lille avant 1850 ?'))}" autocomplete="off"><button class="button" type="submit">Chercher</button></form>
+            <p class="muted">${esc(i18n('Sans Internet, en français ou dans une autre langue ({langues}) : l’app comprend les formules courantes (métier, lieu, avant / après / entre / siècle, prénom, nom, naissance, mariage, décès, « ancêtres », « le même jour que moi », et la parenté d’une fiche : « Jean Dupont a-t-il eu des enfants ? », « les petites-filles de Marie Durand », parents, frères et sœurs, conjoints, descendants).', {langues: qLangs()}))} ${esc(i18n('Exemples :'))} ${examples.map(e => i18n(e)).map(e => `<button type="button" class="link-button" data-h-question-example="${esc(e)}">${esc(e)}</button>`).join(' · ')}</p>
+            <details class="h-question-more"><summary>Et aussi des questions qui demandent un calcul…</summary><div class="h-question-more-grid">${examplesMore.map(([t, l]) => `<div><strong>${esc(t)}</strong>${l.map(e => i18n(e)).map(e => `<button type="button" class="link-button" data-h-question-example="${esc(e)}">${esc(e)}</button>`).join('')}</div>`).join('')}</div>
             <p class="muted">On peut ajouter « hommes », « femmes », « ancêtres », « au XIXe siècle », « entre 1800 et 1850 » à la plupart de ces questions.</p></details><div id="h-question-out"></div></section>`;
     }
     const resultsTable = people => `<table class="data-table"><thead><tr><th>Personne</th><th>Naissance</th><th>Décès</th><th>Métier</th></tr></thead><tbody>${people.map(p => `<tr><td>${personLink(p.id, A().personName(p))}</td><td>${esc(p.birth_date || p.birth_year || '')}</td><td>${esc(p.death_date || p.death_year || '')}</td><td>${esc(p.occupation || '')}</td></tr>`).join('')}</tbody></table>`;
@@ -115,10 +120,10 @@
         box.querySelectorAll('[data-hq-seen]').forEach(b => b.addEventListener('click', async () => { await api('mark_saved_search_seen', {}, {method: 'POST', body: {id: b.dataset.hqSeen}}); renderSavedQuestions(); }));
         box.querySelectorAll('[data-hq-delete]').forEach(b => b.addEventListener('click', () => A().deleteWithUndo({action: 'delete_saved_search', body: {id: b.dataset.hqDelete}, type: 'saved_search', id: b.dataset.hqDelete, message: i18n('Recherche enregistrée supprimée'), after: () => renderSavedQuestions()}))); // H7 : ↶ Annuler au lieu de demander
     }
-    // Recherche → « Poser une question en français » : un écran à part
+    // Recherche → « Poser une question » (en français ou dans 7 autres langues, lib/question_i18n.php) : un écran à part
     ext.question = async token => {
         if (token !== S().workspaceToken || S().module !== 'recherche') return;
-        A().$('#workspace').innerHTML = `<section class="page">${header('RECHERCHE', 'Poser une question', 'Écris ta question comme tu la dirais : l’app cherche dans toute la base, sans Internet.')}${questionPanelHtml(S().hQuestion || '')}<div id="h-question-saved"></div></section>`;
+        A().$('#workspace').innerHTML = `<section class="page">${header('RECHERCHE', 'Poser une question', i18n('Écris ta question comme tu la dirais, en français ou dans une autre langue ({langues}) : l’app cherche dans toute la base, sans Internet.', {langues: qLangs()}))}${questionPanelHtml(S().hQuestion || '')}<div id="h-question-saved"></div></section>`;
         const form = A().$('#h-question-form');
         form.addEventListener('submit', event => { event.preventDefault(); runQuestion(form.q.value, renderSavedQuestions); });
         A().$$('[data-h-question-example]').forEach(b => b.addEventListener('click', () => { form.q.value = b.dataset.hQuestionExample; runQuestion(form.q.value, renderSavedQuestions); }));
@@ -166,7 +171,7 @@
             eyebrow: 'LANGUE', title: l.id ? 'Modifier la langue' : 'Langue parlée',
             body: `<div class="form-grid"><label>Langue<input name="language" list="h-lang-list" value="${esc(l.language || '')}" required placeholder="breton, flamand, occitan…">${langDatalist()}</label><label>Certitude${certaintySelect(l.certainty)}</label>
                 <label class="span-2 checkbox-line"><input type="checkbox" name="to_descendants" ${l.id && !Number(l.to_descendants) ? '' : 'checked'}> Aussi pour toute sa descendance (sauf ceux qui ont leurs propres langues ou qui refusent l’héritage)</label>
-                <label class="span-2">Note<input name="note" value="${esc(l.note || '')}" placeholder="Parlait breton à la maison, français à l’école…"></label></div>
+                <label class="span-2">${i18n('Note')}<input name="note" value="${esc(l.note || '')}" placeholder="Parlait breton à la maison, français à l’école…"></label></div>
                 <p class="muted">Un doute entre deux langues ? Ajoute les deux, chacune avec « doute ».</p>`,
             onSubmit: async form => { const v = A().formObject(form); await api('save_person_language', {}, {method: 'POST', body: {...v, id: l.id || 0, person_id: personId, to_descendants: form.to_descendants.checked ? 1 : 0}}); toast('Langue enregistrée.'); await refresh(); },
         });
@@ -337,8 +342,8 @@
     ext.personBlocks.mentions = (index, detail) => {
         const rows = detail.heritage?.mentions || [];
         if (!rows.length) return '';
-        const icon = {note: '📝', transcription: '📜', event: '📅', investigation: '🔎'};
-        return card(index, 'Cité dans', rows.length, `<ul class="h-mentions">${rows.map(r => `<li>${icon[r.kind] || '•'} <strong>${r.person_id ? personLink(r.person_id, r.label) : r.investigation_id ? `<button type="button" class="table-link" data-open-investigation="${r.investigation_id}">${esc(r.label)}</button>` : r.media_id ? `<button type="button" class="link-button" data-h-open-list="cited_names" data-h-cite-media="${r.media_id}">${esc(r.label)}</button>` : esc(r.label)}</strong><br><small class="muted">${esc(r.snippet).replace(/@\[([^\]|]+)\|\d+\]/g, '<b>@$1</b>')}</small></li>`).join('')}</ul>
+        const icon = {note: '📝', transcription: '📜', event: '📅', investigation: '🔎', wiki: '📚'};
+        return card(index, 'Cité dans', rows.length, `<ul class="h-mentions">${rows.map(r => `<li>${icon[r.kind] || '•'} <strong>${r.person_id ? personLink(r.person_id, r.label) : r.investigation_id ? `<button type="button" class="table-link" data-open-investigation="${r.investigation_id}">${esc(r.label)}</button>` : r.wiki_id ? `<button type="button" class="table-link" data-i2a-wiki-open="${Number(r.wiki_id)}">${esc(r.label)}</button>` : r.media_id ? `<button type="button" class="link-button" data-h-open-list="cited_names" data-h-cite-media="${r.media_id}">${esc(r.label)}</button>` : esc(r.label)}</strong><br><small class="muted">${esc(r.snippet).replace(/@\[([^\]|]+)\|\d+\]/g, '<b>@$1</b>')}</small></li>`).join('')}</ul>
             <p class="muted">Écris « @ » suivi d’un nom dans une note ou une transcription pour créer un lien vers une fiche.</p>`, 'span-6');
     };
     document.addEventListener('click', event => {
@@ -504,7 +509,7 @@
                 <div class="form-grid"><label>Titre<input name="title" value="${esc(filmTitle())}"></label><label>Nom de famille seulement (facultatif)<input name="surname" placeholder="Dupont"></label>
                 <label>De l’année<input type="number" name="from" placeholder="auto"></label><label>À l’année<input type="number" name="to" placeholder="auto"></label>
                 <label>Durée de la vidéo<select name="seconds"><option value="20">20 secondes</option><option value="40" selected>40 secondes</option><option value="60">1 minute</option><option value="90">1 min 30</option><option value="120">2 minutes</option></select></label>
-                <label>Format<select name="size"><option value="1280x720">Paysage 1280 × 720 (écran, réunion)</option><option value="1080x1080">Carré 1080 × 1080 (messages)</option><option value="720x1280">Portrait 720 × 1280 (téléphone)</option></select></label>
+                <label>${i18n('Format')}<select name="size"><option value="1280x720">Paysage 1280 × 720 (écran, réunion)</option><option value="1080x1080">Carré 1080 × 1080 (messages)</option><option value="720x1280">Portrait 720 × 1280 (téléphone)</option></select></label>
                 <label class="span-2 checkbox-line"><input type="checkbox" name="online" checked> Fond de carte détaillé (Internet) — sinon, fond hors ligne</label></div>
                 ${ext.openAnimStudio ? `<p><button type="button" class="link-button" data-h-film-studio>🎞 ${i18n('Plus de réglages (couleurs, caméra qui suit, légendes, musique, voix, GIF) : ouvrir dans le Studio d’animation')}</button></p>` : ''}
                 <div class="h-film-preview" hidden><canvas></canvas><div class="h-progress"><span></span></div><p class="muted" data-h-film-status></p></div>`,

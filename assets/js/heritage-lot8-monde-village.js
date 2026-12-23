@@ -542,7 +542,7 @@
     L.push(
         {id: 'l8c_spectacles', icon: '🎭', label: T('Créations d’opéras, ballets et pièces en Europe'), group: 'Le monde', source: SRC_TXT.spectacles, sourceUrl: SRC_URL.spectacles, enabled: () => on('spectacles'),
             load: async () => (await rowsOf('spectacles')).map(r => ({...r, title: r.n, kind: T(KIND_N[r.k] || r.k), year: r.y, date: r.d || '', fame: r.sl, src: srcOf(r)})),
-            fields: [{key: 'title', label: T('Œuvre'), type: 'text'}, {key: 'by', label: T('Auteur'), type: 'text'}, {key: 'kind', label: T('Genre'), type: 'enum', values: Object.values(KIND_N).map(x => T(x))}, {key: 'date', label: T('Première'), type: 'date'},
+            fields: [{key: 'title', label: T('Œuvre'), type: 'text'}, {key: 'by', label: T('Auteur'), type: 'text'}, {key: 'kind', label: T('Genre', {ctx: 'sorte'}), type: 'enum', values: Object.values(KIND_N).map(x => T(x))}, {key: 'date', label: T('Première'), type: 'date'},
                 {key: 'year', label: T('Année'), type: 'year'}, {key: 'venue', label: T('Salle'), type: 'text'}, {key: 'city', label: T('Ville'), type: 'text'}, {key: 'country', label: T('Pays'), type: 'enum'}, {key: 'fame', label: T('Wikipédias (renommée)'), type: 'number'}, {key: 'src', label: T('Source'), type: 'url'}],
             period: r => [r.y, r.y], geo: r => (r.lat !== null ? [r.lat, r.lon] : null)},
         {id: 'l8c_clubs', icon: '⚽', label: T('Clubs sportifs de France et leur fondation'), group: 'Le lieu', theme: 'sport', source: SRC_TXT.clubs, sourceUrl: SRC_URL.clubs, enabled: () => on('clubs'),
@@ -558,7 +558,7 @@
             period: s => [s.y, s.y], geo: s => (s.bla !== null ? [s.bla, s.blo] : s.ala !== null ? [s.ala, s.alo] : null)},
         {id: 'l8c_expos', icon: '🎡', label: T('Expositions universelles et internationales'), group: 'Le monde', theme: 'fetes', source: SRC_TXT.expos, sourceUrl: SRC_URL.expos, enabled: () => on('expos'),
             load: async () => (await rowsOf('expos')).map(e => ({...e, name: e.n, year: e.y, kind: T(e.k), quote: [e.visitors_sentence, e.highlight].filter(Boolean).join(' — '), src: e.url})),
-            fields: [{key: 'name', label: T('Exposition'), type: 'text'}, {key: 'year', label: T('Année'), type: 'year'}, {key: 'city', label: T('Ville'), type: 'place'}, {key: 'kind', label: T('Genre'), type: 'enum'}, {key: 'visitors', label: T('Visiteurs'), type: 'number'}, {key: 'quote', label: T('La phrase de la source'), type: 'text'}, {key: 'src', label: T('Source'), type: 'url'}],
+            fields: [{key: 'name', label: T('Exposition'), type: 'text'}, {key: 'year', label: T('Année'), type: 'year'}, {key: 'city', label: T('Ville'), type: 'place'}, {key: 'kind', label: T('Genre', {ctx: 'sorte'}), type: 'enum'}, {key: 'visitors', label: T('Visiteurs'), type: 'number'}, {key: 'quote', label: T('La phrase de la source'), type: 'text'}, {key: 'src', label: T('Source'), type: 'url'}],
             period: e => [e.y, e.y2 ?? e.y], geo: e => (e.lat !== null ? [e.lat, e.lon] : null)},
         {id: 'l8c_dates', icon: '🎂', label: T('Les jours célèbres (pour les coïncidences)'), group: 'Le monde', source: SRC_TXT.dates, sourceUrl: SRC_URL.dates, enabled: () => on('dates'),
             load: async () => (await rowsOf('dates')).map(x => ({name: evWhat(x), date: x.d, year: Number(x.d.slice(0, 4)), day: dateTxt(x.d).replace(/ \d{4}$/, ''), cat: x.ev.cat, src: x.ev.url, wd: wdUrl(x.q)})),

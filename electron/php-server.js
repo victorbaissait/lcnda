@@ -112,6 +112,12 @@ function findPhp(bundledCandidates = []) {
 }
 
 /**
+ * Un chemin dans un réglage donné à PHP (« -d réglage=… ») : entre guillemets. Sans eux, un dossier Windows avec ( ) ~ & ! ; = '
+ * (« Program Files (x86) », « JEAN-M~1 »…) est mal lu et PHP ne trouve pas ses extensions. Comme lib/website_php.php : website_php_ini.
+ */
+const iniText = (p) => '"' + p.replace(/["\\]/g, '\\$&') + '"';
+
+/**
  * Options de lancement propres au PHP embarqué (repéré par le runtime.json posé à côté par fetch-php.js) :
  *  -n : ignorer tout php.ini présent sur l'ordinateur, pour ne dépendre d'aucun réglage extérieur ;
  *  extensions séparées (Windows) chargées depuis le dossier ext/ voisin, par chemin absolu.
@@ -124,7 +130,7 @@ function phpRuntimeArgs(phpPath) {
   const args = ['-n'];
   const exts = Array.isArray(info.extensions) ? info.extensions : [];
   if (exts.length) {
-    args.push('-d', 'extension_dir=' + path.join(dir, 'ext'));
+    args.push('-d', 'extension_dir=' + iniText(path.join(dir, 'ext')));
     for (const e of exts) args.push('-d', 'extension=' + e);
   }
   return args;
@@ -243,10 +249,12 @@ function checkPhpAsync(phpPath, { timeouts = [60000, 120000] } = {}) {
  */
 function ensureWritableDir(dir, label) {
   try {
-    fs.mkdirSync(dir, { recursive: true });
+    try { fs.mkdirSync(dir, { recursive: true }); } catch (e) {
+      if (e.code !== 'ENOENT' || !fs.existsSync(path.dirname(dir))) throw e;
+      fs.mkdirSync(dir); // sur un disque en lecture seule, Node répond « n'existe pas » avec « recursive » : sans lui, la vraie raison
+    }
     const probe = path.join(dir, `.lcnda-ecriture-${process.pid}-${crypto.randomBytes(3).toString('hex')}.tmp`);
-    fs.writeFileSync(probe, 'ok');
-    fs.rmSync(probe, { force: true });
+    try { fs.writeFileSync(probe, 'ok'); } finally { fs.rmSync(probe, { force: true }); } // disque plein : le fichier vide ne reste pas
   } catch (e) {
     const why = {
       EACCES: 'L’application n’a pas le droit d’y écrire (droits du dossier, ou protection des dossiers de l’antivirus, par exemple « Accès contrôlé aux dossiers » de Windows).',
@@ -486,8 +494,10 @@ class PhpServer extends EventEmitter {
     const args = [
       ...phpRuntimeArgs(o.phpPath),
       '-d', 'upload_max_filesize=8G', '-d', 'post_max_size=8G',
+      '-d', 'max_file_uploads=5000', // un dossier de photos en un envoi : au-delà de 20 (réglage d'origine), PHP laissait les suivantes de côté sans le dire
       '-d', 'memory_limit=1024M', '-d', 'max_execution_time=300', '-d', 'max_input_time=-1',
       '-d', 'display_errors=0', '-d', 'log_errors=1',
+      '-d', 'register_argc_argv=0', // PHP 8.5 (celui de l'app) : sinon une ligne « Deprecated » au journal pour chaque adresse avec des paramètres
       '-S', `127.0.0.1:${b.port}`, '-t', o.appRoot, path.join(o.appRoot, 'router.php'),
     ];
     const env = this._env();

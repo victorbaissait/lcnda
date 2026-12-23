@@ -35,8 +35,10 @@
     Object.assign(ART, {defs: ART.defs || {}, ft: ART.ft || {}, views: ART.views || {}, pageSections: ART.pageSections || {}, models: ART.models || {}, after: ART.after || []});
     /** une sorte de fiche ; les champs reçoivent leurs valeurs par défaut */
     ART.define = def => {
-        const d = {icon: '✦', many: `${def.label}s`, fem: false, domain: 'autre', list: [], card: [], export: [], ...def};
-        d.groups = (d.groups || []).map(g => ({zone: 'main', icon: '', ...g, fields: (g.fields || []).map(f => ({type: 'text', ...f}))}));
+        // comme {...base, ...o}, mais un libellé « get label() » reste calculé à l’affichage (la langue peut changer sans recharger la page)
+        const garde = (base, o) => Object.defineProperties(base, Object.getOwnPropertyDescriptors(o));
+        const d = garde({icon: '✦', many: `${def.label}s`, fem: false, domain: 'autre', list: [], card: [], export: []}, def);
+        d.groups = (d.groups || []).map(g => { const n = garde({zone: 'main', icon: ''}, g); n.fields = (g.fields || []).map(f => garde({type: 'text'}, f)); return n; });
         // « 🔗 Lié à » partout, en bas de la colonne de droite (se cache dans le panneau comme le reste)
         if (!d.groups.some(g => g.key === '_linked') && d.linked !== false) d.groups.push({key: '_linked', label: 'Lié à', icon: '🔗', zone: 'right', fields: [{key: '_linked', label: 'Fiches et personnes liées', type: 'computed', view: 'linked', star: true}]});
         ART.defs[d.key] = d; return d;
@@ -123,13 +125,16 @@
         return d;
     };
 
+    /** un réglage enregistré avant le 23 décembre 2026 a pu perdre ses champs (des vides dans les listes) : les vides sont retirés, le catalogue s'ouvre */
+    const noHoles = s => { Object.values(s?.kinds || {}).forEach(k => ['custom', 'groups'].forEach(x => { if (Array.isArray(k?.[x])) k[x] = k[x].filter(Boolean); })); return s; };
+    ART.noHoles = noHoles;
     /* ═════════ Les données d'un artiste (une « boutique » par catalogue ouvert) ═════════ */
     class Store {
         constructor(pid) { this.pid = pid; this.items = []; this.links = []; this.people = []; this.byId = new Map(); this.extra = new Map(); this.settings = {}; this.global = {}; this.personSet = null; this.presets = []; this.types = []; this.cited = []; this.person = {}; }
         async load() {
             const r = await api('art', {op: 'boot', person_id: this.pid});
             this.person = r.person || {}; this.items = r.items || []; this.links = r.links || []; this.people = r.people || []; this.cited = r.cited || [];
-            this.global = r.settings?.global || {}; this.personSet = r.settings?.person || null; this.presets = Array.isArray(r.settings?.presets?.list) ? r.settings.presets.list : [];
+            this.global = noHoles(r.settings?.global || {}); this.personSet = noHoles(r.settings?.person || null); this.presets = Array.isArray(r.settings?.presets?.list) ? r.settings.presets.list : [];
             this.types = r.types || []; ART.loadTypes(this.types);
             this.items.forEach(it => { it.person_id = this.pid; it.data = ART.sane(it.kind, it.data); try { ART.defs[it.kind]?.upgrade?.(it.data); } catch (_) {} }); // les fiches d'avant : mises au format du moteur (enregistré à la prochaine modification)
             this.byId = new Map(this.items.map(i => [i.id, i]));
@@ -356,7 +361,7 @@
                 const it = current(), def = ART.defs[it.kind] || {};
                 const eb = (def.eyebrow ? def.eyebrow(it, store) : def.label || '').toLocaleUpperCase('fr-FR');
                 return `<span class="ar-ticon">${esc(def.icon || '✦')}</span><div class="ar-tname"><span class="eyebrow">${esc(eb)}</span><h2>${esc((S.edit ? S.draft?.title : it.title) || (it.id ? 'Sans titre' : `${def.fem ? 'Nouvelle' : 'Nouveau'} : ${String(def.label || '').toLowerCase()}`))}</h2></div>
-                    ${it.id && !it.summary ? `<span class="segmented ar-mode"><button type="button" class="${S.edit ? '' : 'is-active'}" data-ar-cmd="read">Lecture</button><button type="button" class="${S.edit ? 'is-active' : ''}" data-ar-cmd="edit">✎ Modifier</button></span>` : ''}
+                    ${it.id && !it.summary ? `<span class="segmented ar-mode"><button type="button" class="${S.edit ? '' : 'is-active'}" data-ar-cmd="read">${i18n('Lecture', {ctx: 'texte'})}</button><button type="button" class="${S.edit ? 'is-active' : ''}" data-ar-cmd="edit">✎ Modifier</button></span>` : ''}
                     <span class="spacer"></span>${store.readonly ? `<span class="ar-rotag" title="Rien ne peut être modifié ici">🔒 ${store.person.kiosk ? 'Consultation' : 'Fiche verrouillée'}</span>` : ''}<span class="ar-status" data-ui-status></span>
                     <button type="button" class="button small secondary" data-ar-cmd="fields" title="Afficher, masquer, ranger les champs ; ajouter les tiens">⚙️ Champs affichés</button>
                     ${it.id ? '<button type="button" class="button small secondary" data-ar-cmd="export" title="La fiche en PDF, à imprimer, ou en fichier">⤓ Exporter ▾</button>' : ''}

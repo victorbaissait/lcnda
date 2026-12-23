@@ -301,8 +301,25 @@ function migration_backup(PDO $pdo, string $dbPath, int $fromVersion): ?string
         date('Ymd-His'), bin2hex(random_bytes(2)), $fromVersion, SCHEMA_VERSION
     );
     $target = $dir . '/' . $name;
-    $pdo->exec('VACUUM main INTO ' . $pdo->quote($target));
+    db_copy_to($pdo, $target);
     return $target;
+}
+
+/**
+ * Une copie cohérente de la base (VACUUM INTO, jamais le fichier ouvert recopié tel quel). Écrite sous un nom caché, elle ne prend son nom
+ * qu'une fois entière : ordinateur éteint ou disque plein au milieu, aucune copie tronquée ne passe pour une bonne copie.
+ */
+function db_copy_to(PDO $pdo, string $target): void
+{
+    $part = dirname($target) . '/.' . basename($target) . '.part';
+    foreach (glob(dirname($target) . '/.genealogie-backup-*.part*') ?: [] as $old) { if ((int) @filemtime($old) < time() - 86400) { @unlink($old); } }
+    try {
+        $pdo->exec('VACUUM main INTO ' . $pdo->quote($part));
+        if (!@rename($part, $target)) { throw new RuntimeException('Impossible d’écrire la copie de sécurité « ' . basename($target) . ' ».'); }
+    } catch (Throwable $e) {
+        @unlink($part); @unlink($part . '-journal');
+        throw $e;
+    }
 }
 
 /**

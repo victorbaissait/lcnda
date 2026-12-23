@@ -138,7 +138,7 @@
         const frame = now => {
             if (!box.isConnected || !dl.isConnected) return; requestAnimationFrame(frame); if (now - last < 160) return; last = now;
             if (!cv.width || !cv.height) return; const SH = Math.max(1, Math.round(SW * cv.height / cv.width)); sm.width = SW; sm.height = SH;
-            try { sg.drawImage(cv, 0, 0, SW, SH); } catch (_) { return; }
+            try { sg.drawImage(ext.montageGrade?.frame?.() || cv, 0, 0, SW, SH); } catch (_) { return; } // l'image sans les aides à l'exposition (heritage-etalonnage-pro.js)
             let px; try { px = sg.getImageData(0, 0, SW, SH).data; } catch (_) { return; }
             const R = 92, C = 100; vg.fillStyle = '#0d0f12'; vg.fillRect(0, 0, 200, 200);
             vg.strokeStyle = 'rgba(255,255,255,.18)'; vg.lineWidth = 1; [1, 0.5].forEach(k => { vg.beginPath(); vg.arc(C, C, R * k, 0, Math.PI * 2); vg.stroke(); });
@@ -153,6 +153,7 @@
                 hist[Math.min(63, (0.299 * r + 0.587 * g + 0.114 * b) / 4 | 0)]++;
             }
             vg.globalCompositeOperation = 'source-over';
+            ext.montageGrade?.scopeExtra?.(vg, px, C, R); // 🚦 ligne des tons chair renforcée, part de la peau (heritage-etalonnage-pro.js)
             hg.fillStyle = '#0d0f12'; hg.fillRect(0, 0, 200, 60); const mx = Math.max(1, ...hist); hg.fillStyle = 'rgba(220,226,235,.85)';
             hist.forEach((v, i) => { const h = Math.round(Math.sqrt(v / mx) * 56); hg.fillRect(i * 200 / 64, 60 - h, 200 / 64 - 0.5, h); });
         };
@@ -188,7 +189,7 @@
     const keyHtml = (c, rng, chk) => { const k = c.key || {}; return `<details class="h-mt-isec h-mt-key" ${k.on ? 'open' : ''}><summary><b>🟩 Fond vert (incrustation)</b></summary>
         ${chk('key.on', 'Rendre transparente la couleur du fond (fond vert ou bleu) : ce qui est dessous se voit', k.on)}
         <label class="h-avx-row">Couleur du fond <input type="color" data-mt-k="key.color" value="${/^#[0-9a-f]{6}$/i.test(k.color || '') ? k.color : '#00ff00'}"></label>
-        <div class="h-mt-quick"><button type="button" data-mt-keycol="#00ff00">Vert</button><button type="button" data-mt-keycol="#0047bb">Bleu</button></div>
+        <div class="h-mt-quick"><button type="button" data-mt-keycol="#00ff00">${i18n('Vert')}</button><button type="button" data-mt-keycol="#0047bb">${i18n('Bleu')}</button></div>
         ${rng('key.tol', 'Tolérance', 0, 1, 0.01, k.tol ?? 0.3, '%')}${rng('key.soft', 'Bord adouci', 0, 1, 0.01, k.soft ?? 0.15, '%')}${chk('key.spill', 'Enlever le reflet vert sur le sujet (cheveux, bords)', k.spill !== false)}
         <p class="muted">Mets la vidéo du fond vert au-dessus (incrustation, tout l’écran), et le décor (photo d’archive, autre vidéo) dessous, sur la piste 1.</p></details>`; };
     ext.montageKey = {keyPixels, frame: keyFrame, html: keyHtml};
@@ -196,7 +197,8 @@
     /* ═════════ 🎯 Suivi d'un point : un titre ou une incrustation qui suit ce qui bouge dans la vidéo ═════════ */
     /** la place (en % de l'écran) au temps t (secondes depuis le début de l'élément) ; track : [{t, x, y}] trié */
     function trackAt(track, t) {
-        if (!track?.length) return null; if (t <= track[0].t) return track[0]; const L = track.at(-1); if (t >= L.t) return L;
+        if (!Array.isArray(track) || !track.length) return null; // (« track » peut aussi être le nom d'une piste : rien à suivre)
+        if (t <= track[0].t) return track[0]; const L = track.at(-1); if (t >= L.t) return L;
         let i = 1; while (track[i].t < t) i++; const a = track[i - 1], b = track[i], f = (t - a.t) / ((b.t - a.t) || 1);
         return {t, x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f};
     }

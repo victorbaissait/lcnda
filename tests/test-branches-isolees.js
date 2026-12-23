@@ -105,7 +105,8 @@ echo 'ok';`);
             await p.waitForSelector('[data-bis-box] .bis-row', {timeout: 30000});
             const txt = await p.textContent('[data-bis-box]');
             assert.match(txt, /Branches isolées/); assert.match(txt, /Groupe de 4 fiches/); assert.match(txt, /LACOMBE \(3\)/); assert.match(txt, /venu de l’import « cousins-lacombe\.ged » du 3 mars 2026/);
-            assert.match(txt, /1 fiches seules|fiches seules/); assert.match(txt, /Jean MAZAUD/);
+            assert.match(txt, /1 fiche seule\b/); assert.doesNotMatch(txt, /1 fiches seules/); // (accordé au singulier : t() de app-i18n.js)
+            assert.match(txt, /Jean MAZAUD/);
         });
         await t('« 👁 Voir ces fiches » : la liste du groupe, avec « ↗ Fiche »', async () => {
             await p.click('[data-bis-see="g:10"]');

@@ -550,7 +550,8 @@ function atr_ready(PDO $pdo, array $q): array
 function atelier_registre_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): never
 {
     try {
-        atelier_registre_ensure($pdo);
+        if ($isWrite || db_tables_exist($pdo, ['act_transcriptions', 'act_transcription_versions', 'act_transcription_deleted', 'act_tx_comments', 'act_tx_reviews', 'atelier_fts', 'atelier_fts_state', 'atelier_iiif_views', 'atelier_reg_models', 'atelier_notary_alias', 'atelier_place_alias', 'atelier_registre_marks'])) { atelier_registre_ensure($pdo); }
+        else { db_read_shadow($pdo, 'atelier_registre_ensure'); } // 🔒 une lecture ne crée rien : sans ses tables, des tables temporaires vides (db_read_shadow), la base n’est pas touchée
         if (!$isWrite && $action === 'atelier_actes') {
             json_response(match ((string) ($_GET['op'] ?? '')) {
                 'stats' => atr_stats($pdo, $_GET),

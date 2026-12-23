@@ -71,19 +71,23 @@
             <form class="fam-search" data-fam-search role="search"><input type="search" name="q" placeholder="${esc(t('Chercher un nom…'))}" aria-label="${esc(t('Chercher un nom…'))}" autocomplete="off"><button type="submit">${esc(t('Chercher'))}</button></form>
             ${a ? `<div class="fam-me"><span class="fam-who">${esc(a.name)} · ${esc(t(ROLE[a.role] || a.role))}</span>
                 ${a.can_propose ? `<button type="button" class="fam-link" data-fam-mine>${esc(t('📝 Mes propositions'))}</button>` : ''}
-                <button type="button" class="fam-link" data-fam-lists>${esc(t('📥 Ce qu’on m’a partagé'))}</button>
+                ${C ? C.navHtml() : ''}<button type="button" class="fam-link" data-fam-lists>${esc(t('📥 Ce qu’on m’a partagé'))}</button>
                 <button type="button" class="fam-link" data-fam-logout>${esc(t('Se déconnecter'))}</button></div>` : ''}</header>`;
     };
     const page = inner => { root.innerHTML = head() + `<div class="fam-page">${inner}</div>`; };
+    // 💬 commentaires, réactions, « Quoi de neuf ? », tableau (assets/js/app-famille-commente.js)
+    const C = window.LCNDA_FAMILLE_COMMENTE?.({root, S, call, toast, page, t, esc, relHtml}) || null;
 
     /* ═════ entrer ═════ */
+    /** montrer la page, puis (seulement après) noter la venue */
+    const enter = () => Promise.resolve(route()).then(() => C?.visit());
     async function start() {
         try { S.state = await call('state'); } catch (e) { if (!e.silent) root.innerHTML = `<section class="fam-card"><h1>👪</h1><p class="fam-err">${esc(e.message)}</p></section>`; return; }
         S.csrf = S.state.csrf; S.g = S.state.g;
         document.title = `👪 ${S.state.genealogy}`;
         if (S.invite) return showJoin();
         if (!S.state.logged) return showLogin();
-        route();
+        enter();
     }
     function showLogin(msg = '') {
         document.title = `👪 ${t('Se connecter')}`;
@@ -99,7 +103,7 @@
         (f.elements.login.value ? f.elements.password : f.elements.login).focus();
         f.addEventListener('submit', async e => {
             e.preventDefault();
-            try { await call('login', {body: {login: f.elements.login.value, password: f.elements.password.value}}); S.state = await call('state'); route(); }
+            try { await call('login', {body: {login: f.elements.login.value, password: f.elements.password.value}}); S.state = await call('state'); enter(); }
             catch (err) { if (!err.silent) { root.querySelector('[data-fam-msg]').textContent = err.message; f.elements.password.value = ''; } }
         });
         root.querySelector('[data-fam-join]').addEventListener('click', () => showJoin());
@@ -124,7 +128,7 @@
             try {
                 const r = await call('join', {body});
                 S.invite = ''; S.state = await call('state');
-                route();
+                enter();
                 toast(t('Ton identifiant : {login} — garde-le avec ton mot de passe.', {login: r.login}));
             } catch (err) { if (!err.silent) root.querySelector('[data-fam-msg]').textContent = err.message; }
         });
@@ -135,6 +139,7 @@
         const h = String(location.hash || '');
         const m = h.match(/^#p=(\d+)$/);
         if (m) return showPerson(Number(m[1]));
+        if (C?.route(h)) return;
         if (h === '#mes') return showMine();
         if (h === '#listes' || h === '#partages') return showShared();
         if (S.state?.home) return showPerson(S.state.home);
@@ -169,10 +174,12 @@
             <h2>${esc(t('La famille autour'))}</h2>
             ${p.parents.length ? `<div><span class="fam-k">${esc(t('Parents'))}</span> ${p.parents.map(relHtml).join(' ')}</div>` : ''}
             ${couples || (!p.parents.length ? `<p class="fam-muted">${esc(t('Aucun proche connu.'))}</p>` : '')}
-            ${p.photos.length ? `<h2>${esc(t('Photos'))}</h2><div class="fam-photos">${p.photos.map(ph => `<figure><img loading="lazy" alt="${esc(ph.title)}" src="famille.php?action=media&amp;id=${Number(ph.id)}"><figcaption>${esc(ph.title)}</figcaption></figure>`).join('')}</div>` : ''}
+            ${p.photos.length ? `<h2>${esc(t('Photos'))}</h2><div class="fam-photos">${p.photos.map(ph => `<figure><img loading="lazy" alt="${esc(ph.title)}" src="famille.php?action=media&amp;id=${Number(ph.id)}"><figcaption>${C ? `<a href="#c=media:${Number(ph.id)}">${esc(ph.title)}</a>` : esc(ph.title)}</figcaption></figure>`).join('')}</div>` : ''}
+            ${C ? C.pagesHtml(p) : ''}
             ${p.notes.length ? `<h2>${esc(t('Notes'))}</h2>${p.notes.map(n => `<p class="fam-note">${esc(n).replace(/\n/g, '<br>')}</p>`).join('')}` : ''}
-            </article>`);
+            ${C ? C.slot : ''}</article>`);
         document.title = `👪 ${p.name}`;
+        C?.thread('fiche', id);
     }
 
     /* l'éditeur d'une ligne (proposer une correction, ou modifier dans sa branche) */

@@ -303,7 +303,7 @@
         label(st, a) {
             if (a.t === 'draw') return i18n(this.need(st) === 2 ? 'Piocher 2 cartes' : 'Piocher');
             if (a.t === 'take') return i18n('Prendre le talon');
-            if (a.t === 'meld') return i18n('Poser');
+            if (a.t === 'meld') return i18n('Poser', {ctx: 'jeu'});
             if (a.t === 'discard') { const c = st.hands[st.turn].find(x => x.i === a.c); return i18n('Jeter {card}', {card: c ? cardName(c) : ''}); }
             return '';
         },

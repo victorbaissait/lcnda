@@ -1,0 +1,60 @@
+{
+ "un-trou": [
+  {
+   "nom": "VALOMBRE",
+   "aire": 0.9599999999999995,
+   "parties": [
+    2
+   ]
+  }
+ ],
+ "parties-trous": [
+  {
+   "nom": "MAZAUD",
+   "aire": 1.150000000000001,
+   "parties": [
+    3,
+    2,
+    1
+   ]
+  },
+  {
+   "nom": "Sans trou",
+   "aire": 0.08999999999999897,
+   "parties": [
+    1
+   ]
+  }
+ ],
+ "ile-dans-trou": [
+  {
+   "nom": "LACOMBE",
+   "aire": 0.6724999999999992,
+   "parties": [
+    2,
+    2,
+    1
+   ]
+  }
+ ],
+ "ile-remplit-trou": [
+  {
+   "nom": "DURAND",
+   "aire": 1.0,
+   "parties": [
+    2,
+    1
+   ]
+  }
+ ],
+ "partie-superposee": [
+  {
+   "nom": "DURAND",
+   "aire": 0.9699999999999995,
+   "parties": [
+    2,
+    1
+   ]
+  }
+ ]
+}

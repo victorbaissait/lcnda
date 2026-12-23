@@ -41,3 +41,7 @@
     .q3-opts.q3-row { grid-template-columns: minmax(0, 1fr); }
     .q3-fmt { padding: 6px 8px 8px; box-shadow: 3px 3px 0 rgba(5, 93, 255, .28); }
 }
+/* 🔤 chercher une projection, même par son ancien nom (le choix de la projection) */
+.q3-pjfind { display: grid; gap: 4px; font-weight: 700; font-size: 13px; min-width: 0; }
+.q3-pjfind input { width: 100%; min-width: 0; }
+.q3-opt[hidden], .q3-opts[hidden] { display: none; }

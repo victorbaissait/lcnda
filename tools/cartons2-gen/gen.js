@@ -364,8 +364,16 @@ function params(x) {
 if (require.main === module) {
     const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, {recursive: true});
     const file = path.join(OUT, `ch${String(CH).padStart(2, '0')}-${SEED}.jsonl`);
-    const t0 = Date.now();
+    // reprise après un arrêt (comme gen3.js) : on garde les lignes déjà écrites (une ligne coupée à la fin est retirée), on ne cherche
+    // que ce qui manque, et l'on change la graine du hasard pour ne pas retomber sur les mêmes tirages
     let got = 0, tries = 0;
+    if (fs.existsSync(file)) {
+        const lines = fs.readFileSync(file, 'utf8').split('\n').filter(l => { try { JSON.parse(l); return true; } catch (_) { return false; } });
+        fs.writeFileSync(file, lines.map(l => l + '\n').join(''));
+        got = lines.length;
+        if (got) { seed = (seed ^ Math.imul(got + 1, 2246822519) ^ (Date.now() & 0xffff)) >>> 0 || 7; process.stderr.write(`reprise : ${got} niveaux déjà là\n`); }
+    }
+    const t0 = Date.now();
     const fails = {gen: 0, eval: 0, pre: 0, post: 0, big: 0, mix: 0};
     while (got < COUNT && Date.now() - t0 < MINUTES * 60000) {
         tries++;

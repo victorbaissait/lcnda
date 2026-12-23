@@ -68,9 +68,14 @@ function cous_graph(PDO $pdo): array
         $couples[(int) $f['id']] = [$a, $b];
         if ($a && $b) { $partners[$a][$b] = true; $partners[$b][$a] = true; }
     }
-    foreach ($pdo->query('SELECT family_id, child_id FROM family_children') as $r) {
+    // de sang ou d'adoption seulement (pas le beau-parent « step », ni la famille d'accueil « foster ») : les mêmes liens
+    // que la question « Quel lien ? » (qm_parents) ; le beau-parent reste visible comme conjoint, pas comme ascendant
+    foreach ($pdo->query('SELECT family_id, child_id, relation_to_partner1 AS r1, relation_to_partner2 AS r2 FROM family_children') as $r) {
         $c = (int) $r['child_id']; [$a, $b] = $couples[(int) $r['family_id']] ?? [0, 0];
-        foreach ([$a, $b] as $p) { if ($p && $p !== $c) { $kids[$p][$c] = (int) $r['family_id']; $parents[$c][$p] = true; } }
+        foreach ([[$a, $r['r1']], [$b, $r['r2']]] as [$p, $rel]) {
+            if (!$p || $p === $c || in_array((string) $rel, ['step', 'foster'], true)) { continue; }
+            $kids[$p][$c] = (int) $r['family_id']; $parents[$c][$p] = true;
+        }
     }
     return $g = ['kids' => $kids, 'parents' => $parents, 'partners' => $partners, 'couples' => $couples];
 }
@@ -647,11 +652,12 @@ function cous_options_save(PDO $pdo, array $d): array
 function cousinade_api_get(PDO $pdo, array $g): array
 {
     if (cous_kiosk()) { throw new RuntimeException('Mode consultation : les cousinades (adresses des vivants) ne se montrent pas.'); }
-    if (!cous_ready($pdo)) { cousinade_schema($pdo); }
+    // une lecture n'écrit jamais : sans les tables (pas encore de cousinade), la liste est vide ; elles naissent au premier POST (cousinade_api_post)
+    $ready = cous_ready($pdo);
     $op = scalar_text($g['op'] ?? 'list', 'op');
     return match ($op) {
-        'list' => ['items' => cousinade_list($pdo)],
-        'get' => cousinade_get($pdo, safe_int($g['id'] ?? 0)),
+        'list' => ['items' => $ready ? cousinade_list($pdo) : []],
+        'get' => $ready ? cousinade_get($pdo, safe_int($g['id'] ?? 0)) : throw new LcndaBadInput('Cousinade introuvable.'),
         'preview' => (static function () use ($pdo, $g) {
             $a = safe_int($g['ancestor_id'] ?? 0); $b = safe_int($g['ancestor2_id'] ?? 0);
             if (!cous_person_ok($pdo, $a)) { throw new LcndaBadInput('Choisis l’ancêtre.'); }

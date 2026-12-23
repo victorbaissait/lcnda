@@ -431,7 +431,7 @@
     }
 
     /* ═════ Exports ═════ */
-    const xesc = s => String(s ?? '').replace(/[<>&"']/g, c => ({'<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;'}[c]));
+    const xesc = s => String(s ?? '').replace(/[<>&"']/g, c => ({'<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
     const iso = t => new Date(t * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
     const csvCell = (v, sep = ';') => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+([.,]\d+)?$/.test(s)) s = "'" + s; return /["\n\r]/.test(s) || s.includes(sep) ? `"${s.replace(/"/g, '""')}"` : s; };
     const toCSV = (rows, sep = ';') => '﻿' + rows.map(r => r.map(v => csvCell(v, sep)).join(sep)).join('\r\n') + '\r\n';

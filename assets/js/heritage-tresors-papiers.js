@@ -119,7 +119,7 @@
         host.addEventListener('click', async e => {
             if (e.target.closest('[data-pp-close]')) { imported = null; return draw(); }
         });
-        const importRecords = () => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.xml,.csv,.tsv,.txt'; inp.onchange = async () => { const f = inp.files[0]; if (!f) return; if (f.size > 20e6) return T.toast(i18n('Ce relevé est trop gros (20 Mo au plus).'), 'error'); try { imported = parseRecords(await f.text(), f.name); ext.tresorPassports.last = imported; T.toast(i18n('{n} passeports lus.', {n: String(imported.records.length)}), 'success'); } catch (err) { T.toast(i18n('Import impossible : {err}', {err: err.message}), 'error'); } draw(); }; inp.click(); };
+        const importRecords = () => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.xml,.csv,.tsv,.txt'; inp.onchange = async () => { const f = inp.files[0]; if (!f) return; if (f.size > 20e6) return T.toast(i18n('Ce relevé est trop gros (20 Mo au plus).'), 'error'); try { imported = parseRecords((window.LCNDA_SHEET?.decodeBytes ? window.LCNDA_SHEET.decodeBytes(await f.arrayBuffer()).text : await f.text()), f.name); ext.tresorPassports.last = imported; T.toast(i18n('{n} passeports lus.', {n: String(imported.records.length)}), 'success'); } catch (err) { T.toast(i18n('Import impossible : {err}', {err: err.message}), 'error'); } draw(); }; inp.click(); };
         T.actions(host, {primary: {label: i18n('＋ Ajouter un passeport'), attrs: 'data-pp-new', run: () => editPassport(T, null, null, draw)},
             more: [{label: i18n('⤒ Importer un relevé (XML, CSV)…'), attrs: 'data-pp-imp', title: i18n('Un relevé publié (par exemple sur data.gouv.fr)'), run: importRecords}]});
         host.addEventListener('click', async e => {
@@ -222,7 +222,8 @@
         text.split(/(?<=[.!?;\n])\s*/).map(s => s.trim()).filter(s => s.length > 6).forEach(sent => {
             const f = fold(sent).replace(/[’]/g, "'"); let who = null, kin = '';
             for (const [re, get, label] of KIN) if (re.test(f)) { who = get(); kin = label; break; }
-            const named = family.filter(p => p.first && new RegExp(`\\b${fold(p.first).split(/[\s-]/)[0]}\\b`).test(f)); if (named.length && (!who || who.length > 1)) { who = who?.length ? who.filter(p => named.includes(p)) : named; if (!who.length) who = named; if (!kin) kin = 'nommé'; }
+            const named = family.filter(p => { const w = fold(p.first).replace(/^[^\p{L}\p{N}]+/u, '').split(/[\s-]/)[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return w && new RegExp(`\\b${w}\\b`).test(f); }); // « ? », « (Marie » : un prénom n'est pas une expression
+            if (named.length && (!who || who.length > 1)) { who = who?.length ? who.filter(p => named.includes(p)) : named; if (!who.length) who = named; if (!kin) kin = 'nommé'; }
             if (!who?.length) return; const date = dateIn(sent), place = placeIn(sent), push = (tag, extra = {}) => out.push({who: who.map(p => p.id), kin, tag, date, place, sentence: sent, ...extra});
             if (/\b(ne|nee|naquit|suis ne|est ne)\b/.test(f) && !/\bne (pas|plus|jamais)\b/.test(f)) push('BIRT');
             if (/\b(mort|morte|decede|decedee|deces|disparu|disparue|parti trop tot)\b/.test(f)) push('DEAT');

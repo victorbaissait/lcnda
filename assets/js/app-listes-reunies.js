@@ -225,14 +225,14 @@
         const next = tr.nextElementSibling;
         if (next?.classList.contains('ldr-detail-tr')) { next.remove(); tr.classList.remove('is-open'); tr.querySelector('[data-ld-open]')?.setAttribute('aria-expanded', 'false'); return; }
         tr.parentElement.querySelectorAll('.ldr-detail-tr').forEach(x => { x.previousElementSibling?.classList.remove('is-open'); x.remove(); });
-        const det = M.detail || fieldsOf(M).filter(f => f.key !== 'sources' && !f.html).map(f => ({key: f.key, label: f.label}));
+        const det = M.detail || fieldsOf(M).filter(f => f.key !== 'sources' && !f.html).map(f => ({key: f.key, label: f.label, ctx: f.ctx}));
         const ms = row._members || [], ro = kiosk();
         const cell = (m, c) => { const v = m.rec[c.key]; if (v == null || v === '') return '<td class="muted">—</td>'; let t = v; try { t = c.fmt ? c.fmt(v, m.rec, row) : v; } catch (_) {} return `<td>${esc(t)}</td>`; };
         const d0 = ms[0]?.rec || {};
         const where = m => (m.rec.lat != null && d0.lat != null && m !== ms[0] ? ` <small class="muted">(${nf(km(Number(d0.lat), Number(d0.lon), Number(m.rec.lat), Number(m.rec.lon)))} km)</small>` : '');
         const html = `<td colspan="${tr.children.length}"><div class="ldr-detail" role="region" aria-label="${esc(T('Ce que dit chaque source'))}">
             <div class="ldr-dhead"><b>${esc((() => { try { return M.title ? M.title(row) : row[fieldsOf(M)[0]?.key]; } catch (_) { return ''; } })())}</b>${ms.length > 1 ? ` <small class="muted">${esc(T('{n} sources', {n: ms.length}))}</small>` : ''}</div>
-            <div class="ld-table-wrap"><table class="data-table ldr-dtable"><thead><tr><th>${esc(T('Source'))}</th>${det.map(c => `<th>${esc(T(c.label))}</th>`).join('')}<th></th></tr></thead>
+            <div class="ld-table-wrap"><table class="data-table ldr-dtable"><thead><tr><th>${esc(T('Source'))}</th>${det.map(c => `<th>${esc(T(c.label, c.ctx ? {ctx: c.ctx} : undefined))}</th>`).join('')}<th></th></tr></thead>
             <tbody>${ms.map(m => `<tr><td><b>${esc(m.src.short)}</b>${m.src.sub ? ` <small class="muted">${esc(T(m.src.sub))}</small>` : ''}${where(m)}</td>${det.map(c => cell(m, c)).join('')}<td>${(m.rec.url || m.src.url) && /^https?:\/\//i.test(m.rec.url || m.src.url) ? `<a href="${esc(m.rec.url || m.src.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(T('La fiche de cette source'))} — ${esc(m.src.short)}">↗</a>` : ''}</td></tr>`).join('')}</tbody></table></div>
             ${row._diff ? `<p class="ldr-note"><span class="ldr-diff">⚖</span> ${esc(T('Les sources ne donnent pas la même chose : la ligne réunie montre la source la plus précise ({s}). Rien n’est caché : tout est ici.', {s: ms[0]?.src.short || ''}))}</p>` : ''}
             <div class="ldr-dacts">${ext.listesChoix ? `<button type="button" class="button small secondary" data-ldr-ins ${ro ? `disabled title="${esc(T('Mode consultation : rien ne peut être écrit.'))}"` : ''}>📎 ${esc(T('Insérer'))}</button><button type="button" class="button small secondary" data-ldr-bk ${ro ? `disabled title="${esc(T('Mode consultation : rien ne peut être écrit.'))}"` : ''}>🧺 ${esc(T('Au panier'))}</button>` : ''}

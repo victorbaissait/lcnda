@@ -30,7 +30,7 @@
     const pal = spec => R.PALETTES?.[spec.o?.palette] || R.PALETTES?.vive || ['#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f', '#edc948', '#b07aa1', '#ff9da7', '#9c755f', '#bab0ac'];
     const pick = (spec, i) => { const p = pal(spec); return p[((i % p.length) + p.length) % p.length]; };
     const textW = (s, fs) => [...String(s ?? '')].reduce((w, ch) => w + (/[ilI.,:;'!|]/.test(ch) ? .28 : /[mwMW@]/.test(ch) ? .85 : /[A-Z]/.test(ch) ? .66 : /\s/.test(ch) ? .3 : .55), 0) * fs;
-    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
+    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; const n = Math.max(2, Math.ceil(max / fs / .27) + 2); if (s.length > n) s = s.slice(0, n); while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
     const T = (x, y, s, {size = 12, anchor = 'start', weight = 400, fill = 'currentColor', baseline = 'middle', op = 0, rotate = 0} = {}) =>
         `<text x="${r2(x)}" y="${r2(y)}" font-size="${r2(size)}" text-anchor="${anchor}" dominant-baseline="${baseline}" font-weight="${weight}" fill="${esc(fill)}"${op ? ` fill-opacity="${op}"` : ''}${rotate ? ` transform="rotate(${r2(rotate)} ${r2(x)} ${r2(y)})"` : ''}>${esc(s)}</text>`;
     const tip = s => `<title>${esc(s)}</title>`;
@@ -249,10 +249,10 @@
         const seg = (y0, a0, y1, a1) => { let t0 = 0, t1 = 1; const dy = y1 - y0, da = a1 - a0;
             for (const [p, q] of [[-dy, y0 - from], [dy, to - y0], [-da, a0], [da, maxAge - a0]]) { if (Math.abs(p) < 1e-12) { if (q < 0) return null; continue; } const r = q / p; if (p < 0) t0 = Math.max(t0, r); else t1 = Math.min(t1, r); if (t0 > t1) return null; }
             return [y0 + dy * t0, a0 + da * t0, y0 + dy * t1, a0 + da * t1]; };
-        let svg = '';
+        let svg = ''; const AX = ext.animeConstruit, Y1 = AX?.an(o) ?? null; // 🎬 l'année lue (o.__an) : tout s'arrête là, rien ne change de place
         // les bandes historiques (guerres, épidémies, disettes)
         const bands = o.bands === false ? [] : rows(spec, 'bands', 60).map(r => ({label: str(r.label, 60), a: when(r.from), b: when(r.to) ?? when(r.from), c: color(r.color, '#e15759')})).filter(b => b.a !== null && b.b >= b.a && b.b >= from && b.a <= to);
-        bands.forEach((b, i) => { const x0 = X(Math.max(from, b.a)), x1 = X(Math.min(to, b.b + (b.b === b.a ? 1 : 0))), w = Math.max(2, x1 - x0);
+        bands.forEach((b, i) => { if (Y1 !== null && b.a > Y1) return; const x0 = X(Math.max(from, b.a)), x1 = X(Math.min(to, b.b + (b.b === b.a ? 1 : 0), Y1 ?? Infinity)), w = Math.max(2, x1 - x0);
             svg += `<rect x="${r2(x0)}" y="${r2(top)}" width="${r2(w)}" height="${r2(ph)}" fill="${b.c}" fill-opacity=".13">${tip(`${b.label} (${Math.round(b.a)}${b.b !== b.a ? '–' + Math.round(b.b) : ''})`)}</rect>`;
             if (o.bandLabels !== false) svg += T(x0 + 3, top + fs * (.7 + (i % 3) * 1.05), cut(b.label, Math.max(w * 3, fs * 6), fs * .7), {size: fs * .7, fill: b.c, weight: 600}); });
         // le quadrillage : âges (horizontal), années (vertical), générations nées la même année (diagonales)
@@ -266,20 +266,29 @@
         const cOf = p => by === 'one' ? color(o.lineColor, '#4e79a7') : by === 'group' ? color(rows(spec, 'cats', 40).find(c => fold(c.value) === fold(p.group))?.color, pick(spec, groups.indexOf(p.group))) : color(o['c_' + (p.sex || 'u')], SEXC[p.sex][1]);
         const byName = new Map(); people.forEach(p => { byName.set(fold(p.name), p); if (p.pid) byName.set('#' + p.pid, p); });
         people.forEach(p => {
-            const c = cOf(p), end = p.d ?? Math.min(NOW, p.b + 1), s = seg(p.b, 0, end, end - p.b), t = `${p.name} : ${Math.round(p.b)}${p.d !== null ? ` – ${p.living ? i18n('en vie') : Math.round(p.d)} (${i18n('{n} ans', {n: fmt(p.d - p.b, 0)})})` : ` – ${i18n('décès inconnu')}`}`;
+            if (Y1 !== null && p.b > Y1) return;
+            const c = cOf(p), end0 = p.d ?? Math.min(NOW, p.b + 1), alive = Y1 !== null && end0 > Y1, end = alive ? Y1 : end0, s = seg(p.b, 0, end, end - p.b), t = `${p.name} : ${Math.round(p.b)}${p.d !== null ? ` – ${p.living ? i18n('en vie') : Math.round(p.d)} (${i18n('{n} ans', {n: fmt(p.d - p.b, 0)})})` : ` – ${i18n('décès inconnu')}`}`;
             if (!s) return;
             svg += `<g${PID(p.pid)}>${tip(t)}<line x1="${r2(X(s[0]))}" y1="${r2(Y(s[1]))}" x2="${r2(X(s[2]))}" y2="${r2(Y(s[3]))}" stroke="${c}" stroke-width="${lw}" stroke-linecap="round"${p.d === null || p.living ? ' stroke-dasharray="4 3"' : ''}/>`
-                + (p.d !== null && !p.living && end <= to && end - p.b <= maxAge ? `<circle cx="${r2(X(end))}" cy="${r2(Y(end - p.b))}" r="${r2(lw + .8)}" fill="${c}"/>` : '') + '</g>';
+                + (alive && end - p.b <= maxAge ? `<circle class="lb-now" cx="${r2(X(s[2]))}" cy="${r2(Y(s[3]))}" r="${r2(lw + .8)}" fill="#ffffff" stroke="${c}" stroke-width="1.4"/>` : '')
+                + (!alive && p.d !== null && !p.living && end <= to && end - p.b <= maxAge ? `<circle cx="${r2(X(end))}" cy="${r2(Y(end - p.b))}" r="${r2(lw + .8)}" fill="${c}"/>` : '') + '</g>';
             if (o.names && end <= to) svg += T(X(Math.min(end, to)) + 3, Y(Math.min(maxAge, end - p.b)) - 3, cut(p.name, 120, fs * .62), {size: fs * .62, op: .8, baseline: 'auto'});
         });
         // les marques : mariage, enfant, départ
         const marks = o.marks === false ? [] : rows(spec, 'marks', 3000).map(r => ({p: byName.get('#' + (pidList(r.pid)[0] || -1)) || byName.get(fold(r.name)), y: when(r.date), kind: markOf(r.kind), label: str(r.label, 80)})).filter(m => m.p && m.y !== null && m.y >= m.p.b);
-        marks.forEach(m => { const a = m.y - m.p.b; if (m.y < from || m.y > to || a > maxAge) return; const [label, c0, shape] = MARKS[m.kind];
+        marks.forEach(m => { const a = m.y - m.p.b; if (m.y < from || m.y > to || a > maxAge || (Y1 !== null && m.y > Y1)) return; const [label, c0, shape] = MARKS[m.kind];
             svg += `<g>${tip(`${m.p.name} · ${i18n(label)}${m.label ? ' : ' + m.label : ''} (${Math.round(m.y)}, ${i18n('{n} ans', {n: fmt(a, 0)})})`)}${symbol(shape, X(m.y), Y(a), dot, color(o['m_' + m.kind], c0))}</g>`; });
+        if (Y1 !== null) { const n = people.filter(p => p.b <= Y1 && p.d !== null && p.d > Y1).length, gap = people.some(p => p.b <= Y1 && p.d === null); svg += `<line class="lb-now" x1="${r2(X(clamp(Y1, from, to)))}" x2="${r2(X(clamp(Y1, from, to)))}" y1="${r2(top)}" y2="${r2(top + ph)}" stroke="#dc2626" stroke-width="1.4"/>`; AX.say(`${Math.floor(Y1 + 1e-6)} · ${i18n(gap ? '{n} en vie (décès connus seulement)' : '{n} en vie', {n})}`); }
         const legend = by === 'one' ? [] : by === 'group' ? groups.filter(Boolean).map(g => ({label: g, color: cOf({group: g})})) : Object.entries(SEXC).filter(([k]) => people.some(p => p.sex === k)).map(([k, [l, c]]) => ({label: i18n(l), color: color(o['c_' + (k || 'u')], c)}));
         [...new Set(marks.map(m => m.kind))].forEach(k => legend.push({label: i18n(MARKS[k][0]), color: color(o['m_' + k], MARKS[k][1])}));
         return {h: Math.ceil(h), svg, legend, desc: i18n('Diagramme de Lexis : {n}, de {a} à {b}.', {n: plural(people.length, 'vie'), a: String(Math.round(from)), b: String(Math.round(to))})};
     }
+    /** 🎬 de la première naissance au dernier moment dessiné */
+    const lexisTime = {continu: true, at: (s, y) => ({...s, o: {...(s.o || {}), __an: y, __year: y}}), range: spec => {
+        const o = spec.o || {}, P = rows(spec, 'rows', 600).map(r => [when(r.birth), when(r.death) ?? (/^(1|oui|yes|x|vrai|true)$/i.test(str(r.living)) ? NOW : null)]).filter(p => p[0] !== null && (p[1] === null || p[1] >= p[0])); if (!P.length) return [];
+        const from = isNum(o.from) ? num(o.from) : -Infinity, b0 = Math.min(...P.map(p => p[0])), ends = P.map(p => p[1] ?? Math.min(NOW, p[0] + 1)), dt = o.marks === false ? [] : rows(spec, 'marks', 3000).map(r => when(r.date)).filter(y => y !== null);
+        const to = isNum(o.to) ? num(o.to) : Math.ceil(Math.max(...P.map(p => p[1] ?? p[0] + 1), (isNum(o.from) ? from : Math.floor(b0 / 10) * 10) + 10) / 10) * 10, bd = o.bands === false ? [] : rows(spec, 'bands', 60).map(r => when(r.to) ?? when(r.from)).filter(y => y !== null);
+        return [Math.max(from, Math.floor(b0)), Math.min(to, Math.ceil(Math.max(...ends, ...dt, ...bd) + .01))]; }};
     const sampleLexis = () => {
         const P = [['Jean MAZAUD', 'h', 1792, 1861], ['Marie LACOMBE', 'f', 1798, 1872], ['Pierre MAZAUD', 'h', 1821, 1854], ['Rose MAZAUD', 'f', 1824, 1899], ['Louis MAZAUD', 'h', 1827, 1915], ['Anne VERDIER', 'f', 1830, 1883], ['Léon MAZAUD', 'h', 1856, 1916], ['Jeanne MAZAUD', 'f', 1859, 1861], ['Paul MAZAUD', 'h', 1862, 1948], ['Émile LACOMBE', 'h', 1868, 1931], ['Berthe MAZAUD', 'f', 1891, 1979]];
         const marks = [['Jean MAZAUD', 1820, 'marriage', 'Marie LACOMBE'], ['Marie LACOMBE', 1820, 'marriage', 'Jean MAZAUD'], ['Jean MAZAUD', 1821, 'child', 'Pierre'], ['Jean MAZAUD', 1824, 'child', 'Rose'], ['Jean MAZAUD', 1827, 'child', 'Louis'], ['Marie LACOMBE', 1821, 'child', 'Pierre'], ['Marie LACOMBE', 1824, 'child', 'Rose'], ['Marie LACOMBE', 1827, 'child', 'Louis'],
@@ -413,7 +422,7 @@
     /* ═════════════════════ Les types ═════════════════════ */
     const KSEX = [['', '?'], ['h', 'Homme'], ['f', 'Femme']];
     const NEW = {
-        lexis: {icon: '📐', label: 'Diagramme de Lexis (âge × année : une vie = une diagonale)', group: 'Vie et mort', render: lexis, legend: 'bottom', fromApp: lexisApp,
+        lexis: {icon: '📐', label: 'Diagramme de Lexis (âge × année : une vie = une diagonale)', group: 'Vie et mort', render: lexis, time: lexisTime, legend: 'bottom', fromApp: lexisApp,
             help: 'Les années en bas, les âges à gauche : chaque vie monte en diagonale de sa naissance à son décès ; les mariages, les enfants, les départs et les grandes crises s’y lisent d’un coup d’œil.',
             grids: [{key: 'rows', label: 'Les vies', cols: [C('name', 'Nom'), C('sex', 'Sexe', 'select', {choices: KSEX}), C('group', 'Groupe (couleur)'), C('birth', 'Naissance', 'text', {ph: '7 mai 1925'}), C('death', 'Décès'), C('living', 'En vie', 'select', {choices: [['', 'Non'], ['1', 'Oui']]})]},
                 {key: 'marks', label: 'Les marques (sur la vie de la personne)', cols: [C('name', 'Personne (même nom que ci-dessus)'), C('date', 'Date'), C('kind', 'Sorte', 'select', {choices: Object.entries(MARKS).map(([k, [l]]) => [k, l])}), C('label', 'Note')]},

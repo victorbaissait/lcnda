@@ -205,7 +205,8 @@
         if (!piece) throw new Error(T('Rien à envoyer.'));
         const next = M.clone(it); next.data.pieces = [...arr(next.data.pieces), piece];
         await M.save(next, {label: T('Ajouté par « Envoyer vers… »')}); ext.tresors?.refreshMine?.();
-        A().undoToast?.(T('🪄 Ajouté à « {t} ».', {t: it.name}), {undo: async () => { await M.save(before, {label: T('↶ Annulé')}); ext.tresors?.refreshMine?.(); }, action: {label: T('Ouvrir'), run: () => ext.tresors?.open?.(M.keyOf(it.id))}});
+        const note = A().undoToast?.(T('🪄 Ajouté à « {t} ».', {t: it.name}), {undo: async () => { await M.save(before, {label: T('↶ Annulé')}); ext.tresors?.refreshMine?.(); }}), acts = note?.querySelector?.('.ui-toast-acts');
+        if (acts) { const b = document.createElement('button'); b.type = 'button'; b.className = 'ui-toast-btn'; b.textContent = T('Ouvrir'); b.addEventListener('click', () => { note.close?.(); ext.tresors?.open?.(M.keyOf(it.id)); }); acts.append(b); }
         return null;
     }
 

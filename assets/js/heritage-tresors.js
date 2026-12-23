@@ -85,7 +85,7 @@
         },
         personField: (name, value = null) => window.LCNDA_PICKER.pickerField({name, kind: 'person', value}),
         items: (kind, personId = 0) => A().api('tresors', {kind, ...(personId ? {person_id: personId} : {})}).then(r => r.items || []),
-        save: item => T.post('tresor_write', {op: 'save', item}),
+        save: item => (item?.id || !A().once ? T.post('tresor_write', {op: 'save', item}) : A().once('tresor:' + JSON.stringify(item), () => T.post('tresor_write', {op: 'save', item}))), // double clic : le nouvel élément est gardé une seule fois
         remove: async id => { const r = await T.post('tresor_write', {op: 'delete', id}), tok = (r?.result || r)?.undo; return tok ? {undo: () => T.post('tresor_write', {op: 'restore', undo: tok})} : null; }, undo: true,
         /** R7 : supprimer tout de suite, avec « ↶ Annuler » (l'élément revient tel quel, même numéro) ; mem : un souvenir (« m12 ») */
         async removeUndo(id, {mem = false, label = '', msg = '', after = null} = {}) {
@@ -147,7 +147,7 @@
         svgPng(svg, width = 2000) {
             return new Promise((res, rej) => { const img = new Image(); img.onload = () => { const k = width / (img.naturalWidth || img.width || width), c = document.createElement('canvas'); c.width = Math.round((img.naturalWidth || width) * k); c.height = Math.round((img.naturalHeight || width) * k);
                 const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => (b ? res(b) : rej(new Error('image impossible'))), 'image/png'); };
-                img.onerror = () => rej(new Error('image impossible')); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+                img.onerror = () => rej(new Error('image impossible')); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(String(svg).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')); });
         },
         canvasPng: cv => new Promise((res, rej) => cv.toBlob(b => (b ? res(b) : rej(new Error('image impossible'))), 'image/png')),
         /** 🖨 imprimer ce qui est à l'écran dans un élément (sans les boutons) : la fenêtre « Imprimer » de l'app (K13) */

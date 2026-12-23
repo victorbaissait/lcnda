@@ -66,9 +66,9 @@
         {key: 'morts_1870', group: 'fr_guerres', icon: '⚔', label: 'Morts de la guerre de 1870-1871', kind: 'memorial', scope: 'person', home: 'https://www.memorialgenweb.org/', verified: false,
             note: 'Soldats morts en 1870-1871 (relevés de MémorialGenWeb et du Souvenir français).',
             build: p => google('memorialgenweb.org', p, '1870')},
-        {key: 'victimes_civiles_3945', group: 'fr_guerres', icon: '🕯', label: 'Victimes civiles 1939-1945', kind: 'memorial', scope: 'person', home: 'https://www.memoiredeshommes.sga.defense.gouv.fr/', verified: false,
+        {key: 'victimes_civiles_3945', group: 'fr_guerres', icon: '🕯', label: 'Victimes civiles 1939-1945', kind: 'memorial', scope: 'person', home: 'https://www.memoiredeshommes.defense.gouv.fr/', verified: false,
             note: 'Civils morts du fait de la guerre (bombardements, déportation, fusillés) : Mémoire des hommes et MémorialGenWeb.',
-            build: p => `https://www.google.com/search?q=${encodeURIComponent(`${p.last ? q(p.last) : ''} ${p.first ? q(firstOnly(p.first)) : ''} "victime civile" (site:memoiredeshommes.sga.defense.gouv.fr OR site:memorialgenweb.org)`.replace(/\s+/g, ' ').trim())}`},
+            build: p => `https://www.google.com/search?q=${encodeURIComponent(`${p.last ? q(p.last) : ''} ${p.first ? q(firstOnly(p.first)) : ''} "victime civile" (site:memoiredeshommes.defense.gouv.fr OR site:memorialgenweb.org)`.replace(/\s+/g, ' ').trim())}`},
         // 🪦 Cimetières
         {key: 'cimetieres_de_france', group: 'fr_cimetieres', icon: '🪦', label: 'Cimetières de France', kind: 'sepulture', scope: 'person', home: 'https://www.cimetieres-de-france.fr/', verified: false,
             note: 'Cimetières, tombes et concessions, commune par commune.',
@@ -234,7 +234,7 @@
             const m2 = path.match(/\/newspapers\/([a-z-]+)\/(\d{4})\/(\d{2})\/(\d{2})\/(\d+)/i);
             if (m2) { out.journal = m2[1].split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '); out.date = iso(m2[2], m2[3], m2[4]); out.page = m2[5]; }
         } else if (/(^|\.)delpher\.nl$/.test(host)) {
-            out.site = 'delpher'; const m = u.match(/urn(?:=|%3A|:)(?:ddd(?::|%3A))?([0-9]{9})/i) || u.match(/identifier=([^&]+)/i); if (m) out.notice = decodeURIComponent(m[1]);
+            out.site = 'delpher'; const m = u.match(/urn(?:=|%3A|:)(?:ddd(?::|%3A))?([0-9]{9})/i) || u.match(/identifier=([^&]+)/i); if (m) { try { out.notice = decodeURIComponent(m[1]); } catch (_) { out.notice = m[1]; } } // un lien coupé en plein « %3A » : tel quel
             const pg = u.match(/(?:%3A|:)p0*(\d{1,3})\b/i); if (pg) out.page = pg[1];
         }
         return out;

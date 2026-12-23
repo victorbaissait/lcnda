@@ -28,7 +28,8 @@ function retouch_store_upload(?array $file, string $kind = 'image'): string
     $ext = $types[$mime];
     if ($kind === 'audio' && $ext === 'mp4') { $ext = 'm4a'; } // un son AAC est souvent vu comme « video/mp4 »
     $name = bin2hex(random_bytes(16)) . '.' . $ext;
-    if (!@move_uploaded_file((string) $file['tmp_name'], MEDIA_DIR . '/' . $name) && !@copy((string) $file['tmp_name'], MEDIA_DIR . '/' . $name)) {
+    require_once __DIR__ . '/fichier_recu.php';
+    if (!received_file_keep((string) $file['tmp_name'], MEDIA_DIR . '/' . $name)) {
         throw new RuntimeException('Impossible d’enregistrer l’image retouchée.');
     }
     return $name;
@@ -74,7 +75,7 @@ function retouch_media(PDO $pdo, ?array $file, array $post): never
     $mode = ($post['mode'] ?? '') === 'copy' ? 'copy' : 'version';
     $show = !empty($post['show']) && $post['show'] !== '0';
     $s = $pdo->prepare('SELECT * FROM media WHERE id=?'); $s->execute([$id]);
-    $media = $s->fetch();
+    $media = $s->fetch(); $s->closeCursor(); // lecture fermée avant de ranger le fichier : si une autre fenêtre écrit pendant ce temps, l’enregistrement serait refusé (« base occupée »)
     if (!$media) { json_response(['error' => 'Média introuvable.'], 404); }
     $kind = strtolower((string) $media['media_type']);
     if (!in_array($kind, ['image', 'audio', 'video'], true)) { json_response(['error' => 'Seuls les images, les sons et les vidéos se modifient.'], 422); }

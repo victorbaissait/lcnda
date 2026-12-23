@@ -86,7 +86,8 @@ const calm = p => p.evaluate(() => new Promise(ok => { const t0 = performance.no
             await p.evaluate(() => window.LCNDA_APP.api('save_person', {}, {method: 'POST', body: {id: 1, first_name: 'Jean', last_name: 'MAZAUD', gender: 'male', living_status: 'deceased'}}));
             // (guetté jusqu'au vrai dessin : l'écran de la dernière fois ne doit apparaître à aucun moment)
             const shown = await p.evaluate(() => new Promise(ok => { let seen = false; const ws = document.getElementById('workspace');
-                const mo = new MutationObserver(() => { if (ws.querySelector(':scope > [data-ws-snap] .person-page')) seen = true; }); // (la fiche d'avant ; pas l'écran du tableau de bord qui finissait) mo.observe(ws, {childList: true});
+                const mo = new MutationObserver(() => { if (ws.querySelector(':scope > [data-ws-snap] .person-page')) seen = true; }); // (la fiche d'avant ; pas l'écran du tableau de bord qui finissait)
+                mo.observe(ws, {childList: true});
                 const b = document.querySelector('.main-nav .nav-item[data-module="personnes"]'); b.click();
                 const t0 = performance.now(); const tick = () => { if (ws.querySelector(':scope > [data-ws-snap] .person-page')) seen = true; if (seen || ws.querySelector('.person-page [data-pblock="identity"]') || performance.now() - t0 > 15000) { mo.disconnect(); ok(seen); } else requestAnimationFrame(tick); }; requestAnimationFrame(tick); }));
             assert.strictEqual(shown, false);

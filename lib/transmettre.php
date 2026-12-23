@@ -71,7 +71,9 @@ function transm_done(PDO $pdo, array $d): array
 function portable_status(): array
 {
     $dir = (string) getenv('LCNDA_PORTABLE_DIR');
-    return ['portable' => $dir !== '', 'folder' => $dir !== '' ? basename($dir) : ''];
+    $refused = (string) getenv('LCNDA_PORTABLE_REFUSED'); // dossier portable en lecture seule : repli sur l’ordinateur (electron/main.js)
+    return ['portable' => $dir !== '', 'folder' => $dir !== '' ? basename($dir) : '',
+        'refused' => $refused !== '' ? basename($refused) : '', 'exe' => getenv('LCNDA_PORTABLE_EXE') === '1'];
 }
 
 function transm_dispatch(PDO $pdo, string $action, bool $isWrite, array $payload): never

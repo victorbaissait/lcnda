@@ -81,7 +81,7 @@
     const first = () => (E()?.LEVELS || [])[0]?.id || FIRST;
     /** un identifiant valable ; avant le chargement des niveaux, on garde un identifiant bien formé (il sera vérifié au départ) */
     const cleanId = id => (CUSTOM.has(id) ? id : loaded() ? (level(id) ? id : first()) : ID_RE.test(String(id || '')) ? String(id) : FIRST);
-    /** les niveaux (≈ 1 820) se chargent à la demande, une seule fois : → Promise<bool> */
+    /** les niveaux (≈ 6 000) se chargent à la demande, une seule fois : → Promise<bool> */
     let loading = null;
     function ensure() {
         if (loaded()) return Promise.resolve(true);
@@ -265,11 +265,11 @@
     /**
      * g : la partie gardée par les Jeux de la famille ; g.p2 : la partie 2 en cours (créée si besoin, niveau g.cfg.level2 ou le premier) ;
      * api : celle des Jeux de la famille (esc, save, sub, sidebar, plural, signal, onCleanup). opts : {onPart1: () => …} pour revenir à la partie 1,
-     * {onPart3: () => …} pour passer à la partie 3 (le bouton « Partie 3 · 2 450 »).
+     * {onPart3: () => …} pour passer à la partie 3 (le bouton « Partie 3 · 5 492 »).
      */
     function mount(host, g, api, opts = {}) {
         const Pl = P(); if (!Pl || !E()) return;
-        const cu = opts.custom || null; // 🛠 un niveau de l'atelier : pas besoin des 1 820 salles
+        const cu = opts.custom || null; // 🛠 un niveau de l'atelier : pas besoin des 6 348 salles
         if (cu) CUSTOM.set(cu.lv.id, cu.lv);
         if (!cu && !loaded()) { // le premier passage : on charge les niveaux, puis on remonte
             host.innerHTML = `<p class="goose-status jf-big c2-loading" role="status">⏳ ${esc(i18n('On prépare les salles spéciales…'))}</p>`;
@@ -295,7 +295,7 @@
         const p = () => g.p2, S = () => p().s;
         const sh = Pl.shell(host, g, api, {
             game: 'cartons', title: 'Pousse-cartons des archives', rulesHtml: () => levelRulesHtml(p().lv),
-            canUndo: () => (p().hist || []).length > 0, hints: () => (c.hints ? g.hintsLeft : null), onUndo: doUndo, onHint: giveHint,
+            canUndo: () => (p().hist || []).length > 0, hints: () => (c.hints < 0 ? Infinity : c.hints ? g.hintsLeft : null), onUndo: doUndo, onHint: giveHint,
             onPause: () => { api.save(); draw(); },
             keys: e => { if (sh.paused) return false; const a = keyToAction(e, p()); if (!a) return false; e.preventDefault(); go(a); return true; },
         });
@@ -333,10 +333,10 @@
         function setLevel(id) { sh.settle(); g.p2 = start(id); g.finished = false; view = level(g.p2.lv).ch; page = pageFor(view); hintA = null; msg = ''; g.ms = 0; g._rec = {}; g.status = i18n('Partie en cours'); api.save(); api.sidebar?.(); draw(); }
         function doRestart() { if (!restart(p())) return; track(null); g.finished = !!p().finished; hintA = null; msg = ''; api.save(); draw(); }
         function giveHint() {
-            if (p().finished || !(g.hintsLeft > 0)) return;
+            if (p().finished || !(c.hints < 0 || g.hintsLeft > 0)) return;
             const h = hint(p());
             if (!h.a) { msg = h.text; draw(); return; }
-            hintA = h.a; msg = ''; g.hintsLeft--; api.save(); draw();
+            hintA = h.a; msg = ''; if (!(c.hints < 0)) g.hintsLeft--; api.save(); draw();
         }
         function draw() {
             const s = S(), lv = level(p().lv), gl = E().goals(s);

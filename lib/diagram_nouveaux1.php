@@ -34,7 +34,7 @@ function dn1_cols(PDO $pdo, string $table): array
 
 function dn1_base(PDO $pdo, bool $share): array
 {
-    $kiosk = function_exists('kiosk_state') && !empty(kiosk_state()['on']);
+    $kiosk = (function_exists('kiosk_state') && !empty(kiosk_state()['on'])) || (function_exists('lan_device') && lan_device() !== null); // 🔒 consultation ou invité du réseau
     $maskLiving = $share || $kiosk;
     $hidden = df_hidden_people($pdo);
     $lives = dmo_lives($pdo);

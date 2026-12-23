@@ -116,7 +116,7 @@ function so7_import(PDO $pdo, ?array $file, array $data): array
     $pid = $c['person_id'];
     $placeId = 0;
     if ($c['place_id'] !== '') {
-        if (ctype_digit($c['place_id'])) { $q = $pdo->prepare('SELECT id FROM places WHERE id=?'); $q->execute([(int) $c['place_id']]); $placeId = (int) $q->fetchColumn(); }
+        if (ctype_digit($c['place_id'])) { $q = $pdo->prepare('SELECT id FROM places WHERE id=?'); $q->execute([(int) $c['place_id']]); $placeId = (int) $q->fetchColumn(); $q->closeCursor(); } // lecture fermée avant de ranger le fichier : si une autre fenêtre écrit pendant ce temps, l’enregistrement serait refusé (« base occupée »)
         elseif (function_exists('place_id_from_data')) { $placeId = (int) (place_id_from_data($pdo, ['place_id' => $c['place_id'], 'place_name' => '']) ?? 0); }
     } // une commune « pas encore dans ta base » y entre une fois choisie
     $needPerson = in_array($c['kind'], ['acte', 'juste', 'enfant'], true);
@@ -137,7 +137,7 @@ function so7_import(PDO $pdo, ?array $file, array $data): array
     $who = $p ? trim($p['first'] . ' ' . mb_strtoupper($p['last'])) : '';
     $kindTitle = ['acte' => 'Document d’archives', 'juste' => 'Juste parmi les nations', 'enfant' => 'Dossier d’enfant assisté', 'monument' => 'Monument aux morts', 'carte' => 'Plan cadastral'][$c['kind']];
     $placeName = '';
-    if ($placeId) { $pn = $pdo->prepare('SELECT name FROM places WHERE id=?'); $pn->execute([$placeId]); $placeName = (string) $pn->fetchColumn(); }
+    if ($placeId) { $pn = $pdo->prepare('SELECT name FROM places WHERE id=?'); $pn->execute([$placeId]); $placeName = (string) $pn->fetchColumn(); $pn->closeCursor(); }
     $pdo->beginTransaction();
     try {
         // 1. le fichier → un média relié à la fiche et/ou au lieu

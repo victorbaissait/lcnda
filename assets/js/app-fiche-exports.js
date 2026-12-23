@@ -419,14 +419,14 @@
     async function docFromMarkdown(md) { const TX = G.LCNDA_TEXT; if (!TX?.fromMarkdown) throw new Error(T('Le traitement de texte n’est pas chargé : réessaie dans un instant.')); const r = TX.fromMarkdown(md); return r?.doc || r; }
     async function textFormat(fn, md, type) { const TX = G.LCNDA_TEXT; if (!TX?.[fn]) throw new Error(T('Ce format n’est pas disponible ici.')); const out = await TX[fn](await docFromMarkdown(md)); return out instanceof Blob ? out : new Blob([out], {type}); }
     /** les images choisies, lues une fois (pour la page web et l'ePub) : Map id → {file, type, data, url} ; 40 images, 30 Mo au plus */
-    async function readImages(list) {
+    async function readImages(list, share = false) {
         const out = new Map(); let total = 0;
         for (const x of list.slice(0, 40)) {
             if (!x?.filename || x.type !== 'image' || !/^[A-Za-z0-9._-]{1,200}$/.test(x.filename) || out.has(x.id)) continue;
             try {
                 const r = await fetch(`media/${encodeURIComponent(x.filename)}`); if (!r.ok) continue;
                 const blob = await r.blob(); if (!/^image\/(png|jpeg|gif|webp)$/.test(blob.type) || total + blob.size > 30 * 1048576) continue;
-                total += blob.size; const data = new Uint8Array(await blob.arrayBuffer());
+                total += blob.size; let data = new Uint8Array(await blob.arrayBuffer()); if (share) data = G.LCNDA_BATCH.noMeta(data); // 🔒 sans le lieu GPS, l'appareil ni la date de prise
                 let bin = ''; for (let i = 0; i < data.length; i += 32768) bin += String.fromCharCode.apply(null, data.subarray(i, i + 32768));
                 out.set(x.id, {file: `images/i${x.id}.${blob.type.split('/')[1].replace('jpeg', 'jpg')}`, type: blob.type, data, url: `data:${blob.type};base64,${btoa(bin)}`});
             } catch (_) {}
@@ -447,7 +447,7 @@
             if (!x.filename || !/^[A-Za-z0-9._-]{1,200}$/.test(x.filename)) { left.push(`${x.title} : ${T('pas de fichier')}`); continue; }
             try {
                 const r = await fetch(`media/${encodeURIComponent(x.filename)}`); if (!r.ok) throw new Error(String(r.status));
-                const u8 = new Uint8Array(await r.arrayBuffer());
+                let u8 = new Uint8Array(await r.arrayBuffer()); if (m.privacy !== 'show') u8 = G.LCNDA_BATCH.noMeta(u8);
                 if (total + u8.length > MAX) { left.push(`${x.title} : ${T('le dossier dépasserait 400 Mo')}`); continue; }
                 total += u8.length;
                 const name = 'medias/' + zipName(x.title, (x.filename.match(/\.[a-z0-9]{1,5}$/i) || [''])[0].toLowerCase(), used);
@@ -481,37 +481,40 @@
         let pref = defaultPrivacy; if (!pref) { try { pref = JSON.parse(G.localStorage.getItem('genealogie-export-privacy') || '{}').enabled ? 'hide' : 'show'; } catch (_) { pref = 'show'; } }
         const content = personContent(detail);
         const pick = () => { const p = content.current?.(); return pickIsDefault(p) ? null : p; };
-        const model = o => buildModel(detail, {privacy: ro ? 'hide' : (o?.fields?.privacy || pref), pick: pick()});
+        const pv = f => (ro ? 'hide' : (f?.privacy || pref));
+        // 🔒 « Masqués (pour partager) » : la fiche relue sans ses éléments confidentiels ni le nom d'une personne cachée dans un texte (lib/noms_caches.php fiche_a_partager)
+        let shared = null; const detailOf = async f => (ro || pv(f) === 'show' ? detail : shared || (shared = await A().api('person', {id: detail.person.id, share: 1})));
+        const model = async o => buildModel(await detailOf(o?.fields), {privacy: pv(o?.fields), pick: pick()});
         const done = ext => A().toast?.(T('Fiche exportée ({f}).', {f: ext}), 'success');
-        const md = o => toMarkdown(model(o));
+        const md = async o => toMarkdown(await model(o));
         const fmt = (id, label, hint, ext, run, more = {}) => ({id, label, hint, ext, quality: false, copy: false, run, ...more});
-        const withImages = async m => (wantsImages(m) ? readImages(imagesOf(m)) : null);
+        const withImages = async m => (wantsImages(m) ? readImages(imagesOf(m), m.privacy !== 'show') : null);
         const formats = [
             print && fmt('pdf', '📄 PDF', T('aperçu d’impression'), '', async o => {
-                const m = model(o); if (!m.pick) return print(); // sans choix : l'aperçu d'impression de la fiche, comme avant
+                const m = await model(o); if (!m.pick) return print(); // sans choix : l'aperçu d'impression de la fiche, comme avant
                 const imgs = await withImages(m), html = toHtml(m, imgs ? {mediaHref: x => imgs.get(x.id)?.url || ''} : {});
                 if (UI.openPrintDialog) UI.openPrintDialog({title: m.name, icon: '📄', key: 'fiche-export-choix', html, photos: false, pdf: true}); else print();
             }, {goLabel: T('📄 Ouvrir l’aperçu (PDF)')}),
-            fmt('html', T('🌐 Page web'), '.html', 'html', async o => { const m = model(o), imgs = await withImages(m); save(text(toHtml(m, imgs ? {mediaHref: x => imgs.get(x.id)?.url || ''} : {}), 'text/html;charset=utf-8'), o.filename); done('.html'); }),
-            fmt('md', '📝 Markdown', '.md', 'md', async o => { save(text(md(o), 'text/markdown;charset=utf-8'), o.filename); done('.md'); }),
-            TX?.toDocx && fmt('docx', '📄 Word', '.docx', 'docx', async o => { save(await textFormat('toDocx', md(o)), o.filename); done('.docx'); }),
-            TX?.toOdt && fmt('odt', '📄 LibreOffice', '.odt', 'odt', async o => { save(await textFormat('toOdt', md(o)), o.filename); done('.odt'); }),
-            TX?.toRtf && fmt('rtf', '📄 RTF', '.rtf', 'rtf', async o => { save(await textFormat('toRtf', md(o), 'application/rtf'), o.filename); done('.rtf'); }),
-            fmt('txt', T('🗒 Texte simple'), '.txt', 'txt', async o => { save(TX?.toText ? await textFormat('toText', md(o), 'text/plain;charset=utf-8') : text(md(o), 'text/plain;charset=utf-8'), o.filename); done('.txt'); }),
-            fmt('tex', '🧾 LaTeX', '.tex', 'tex', async o => { save(text(toLatex(model(o)), 'application/x-tex;charset=utf-8'), o.filename); done('.tex'); }),
-            fmt('json', T('🧩 Données'), '.json', 'json', async o => { save(text(toJson(model(o), detail), 'application/json;charset=utf-8'), o.filename); done('.json'); }),
-            SH?.makeZip && fmt('epub', '📱 ePub', T('liseuse, téléphone'), 'epub', async o => { const m = model(o), imgs = await withImages(m); save(await SH.makeZip(epubFiles(m, {images: imgs}), 'application/epub+zip'), o.filename); done('.epub'); }),
+            fmt('html', T('🌐 Page web'), '.html', 'html', async o => { const m = await model(o), imgs = await withImages(m); save(text(toHtml(m, imgs ? {mediaHref: x => imgs.get(x.id)?.url || ''} : {}), 'text/html;charset=utf-8'), o.filename); done('.html'); }),
+            fmt('md', '📝 Markdown', '.md', 'md', async o => { save(text(await md(o), 'text/markdown;charset=utf-8'), o.filename); done('.md'); }),
+            TX?.toDocx && fmt('docx', '📄 Word', '.docx', 'docx', async o => { save(await textFormat('toDocx', await md(o)), o.filename); done('.docx'); }),
+            TX?.toOdt && fmt('odt', '📄 LibreOffice', '.odt', 'odt', async o => { save(await textFormat('toOdt', await md(o)), o.filename); done('.odt'); }),
+            TX?.toRtf && fmt('rtf', '📄 RTF', '.rtf', 'rtf', async o => { save(await textFormat('toRtf', await md(o), 'application/rtf'), o.filename); done('.rtf'); }),
+            fmt('txt', T('🗒 Texte simple'), '.txt', 'txt', async o => { save(TX?.toText ? await textFormat('toText', await md(o), 'text/plain;charset=utf-8') : text(await md(o), 'text/plain;charset=utf-8'), o.filename); done('.txt'); }),
+            fmt('tex', '🧾 LaTeX', '.tex', 'tex', async o => { save(text(toLatex(await model(o)), 'application/x-tex;charset=utf-8'), o.filename); done('.tex'); }),
+            fmt('json', T('🧩 Données'), '.json', 'json', async o => { save(text(toJson(await model(o), await detailOf(o?.fields)), 'application/json;charset=utf-8'), o.filename); done('.json'); }),
+            SH?.makeZip && fmt('epub', '📱 ePub', T('liseuse, téléphone'), 'epub', async o => { const m = await model(o), imgs = await withImages(m); save(await SH.makeZip(epubFiles(m, {images: imgs}), 'application/epub+zip'), o.filename); done('.epub'); }),
             !ro && fmt('ged', '🌳 GEDCOM', T('autre logiciel de généalogie'), 'ged', async o => { const p = pick(); save(text(await fetchGedcom(detail.person.id, {scope: o.fields.scope, version: o.fields.gver, privacy: o.fields.privacy || pref, ...(p ? {notes: partOn(p, 'notes'), sources: partOn(p, 'sources'), media: partOn(p, 'media')} : {})}), 'text/plain;charset=utf-8'), o.filename); done('.ged'); }),
-            fmt('csv', T('📊 Ses événements'), T('tableau CSV'), 'csv', async o => { save(text(toCsv(eventRows(eventsModel(detail, o, ro, pref, pick()))), 'text/csv;charset=utf-8'), o.filename); done('.csv'); }),
-            SH?.toXlsx && fmt('xlsx', T('📊 Ses événements'), 'Excel', 'xlsx', async o => { const wb = SH.newWorkbook(); wb.sheets[0].name = T('Événements'); wb.sheets[0].cells = SH.rowsToCells(eventRows(eventsModel(detail, o, ro, pref, pick()))); save(await SH.toXlsx(wb), o.filename); done('.xlsx'); }),
+            fmt('csv', T('📊 Ses événements'), T('tableau CSV'), 'csv', async o => { save(text(toCsv(eventRows(eventsModel(await detailOf(o?.fields), o, ro, pref, pick()))), 'text/csv;charset=utf-8'), o.filename); done('.csv'); }),
+            SH?.toXlsx && fmt('xlsx', T('📊 Ses événements'), 'Excel', 'xlsx', async o => { const wb = SH.newWorkbook(); wb.sheets[0].name = T('Événements'); wb.sheets[0].cells = SH.rowsToCells(eventRows(eventsModel(await detailOf(o?.fields), o, ro, pref, pick()))); save(await SH.toXlsx(wb), o.filename); done('.xlsx'); }),
             A().ics?.build && fmt('ics', T('📅 Ses anniversaires'), T('agenda (.ics)'), 'ics', async o => {
                 const p = detail.person, keep = pick() ? new Set(eventsModel(detail, o, ro, pref, pick()).events.map(e => e.id)) : null;
                 const list = (detail.events || []).filter(e => !Number(e.is_private) && (!keep || keep.has(num(e.id)))).map(e => A().ics.eventEntry(p, e, {yearly: true, alarm: false})).filter(x => x && !x.why);
                 if (!list.length) throw new Error(T('Aucun événement avec un jour précis : rien à mettre dans un agenda.'));
-                save(text(A().ics.build(list, {name: model(o).name}), 'text/calendar;charset=utf-8'), o.filename); done('.ics');
+                save(text(A().ics.build(list, {name: (await model(o)).name}), 'text/calendar;charset=utf-8'), o.filename); done('.ics');
             }),
             !ro && SH?.makeZip && fmt('zip', T('📦 Dossier complet'), T('fiche, médias, sources'), 'zip', async o => {
-                const r = await dossierZip(detail, model(o), {withMedia: o.checks.media !== false, privacy: o.fields.privacy || pref});
+                const r = await dossierZip(await detailOf(o.fields), await model(o), {withMedia: o.checks.media !== false, privacy: o.fields.privacy || pref});
                 save(r.blob, o.filename); A().toast?.(T('Dossier complet exporté : {n}.', {n: A().plural ? A().plural(r.count, 'fichier de média', 'fichiers de médias') : String(r.count)}) + (r.left.length ? ' ' + T('{n} laissé(s) de côté (voir LISEZ-MOI.txt).', {n: String(r.left.length)}) : ''), r.left.length ? '' : 'success');
             }),
         ].filter(Boolean);
@@ -520,7 +523,7 @@
             m0.living || m0.private ? T('Cette personne est vivante ou sa fiche est confidentielle : pense à sa vie privée avant de partager le fichier.') : ''].filter(Boolean).join(' ');
         // ⚙ et 📤 : la privacy choisie dans la fenêtre vaut aussi pour l'envoi dans un outil
         content.get = async (p, {fields = {}} = {}) => {
-            const m = buildModel(detail, {privacy: ro ? 'hide' : (fields.privacy || pref), pick: pickIsDefault(p) ? null : p});
+            const m = buildModel(await detailOf(fields), {privacy: pv(fields), pick: pickIsDefault(p) ? null : p});
             return {title: m.name, html: bodyHtml(m), md: toMarkdown(m), rows: eventRows(m), medias: [...(m.photo ? [m.photo] : []), ...m.media].filter(x => x.type === 'image' && x.filename)};
         };
         return UI.openExportDialog({title: T('Fiche de {nm}', {nm: m0.name}), defaultName: m0.name, quality: false, info, value: G.localStorage ? (() => { try { return G.localStorage.getItem('lcnda-fiche-export-format') || 'docx'; } catch (_) { return 'docx'; } })() : 'docx', formats,
@@ -638,7 +641,7 @@
     }
     const TOOLS = [
         {key: 'textdoc', icon: '📝', label: 'Traitement de texte', hint: 'en texte riche', ready: () => sendOk('textdoc'), run: r => EXT().sendTo('text', {html: r.html, name: r.title}, {to: 'textdoc', title: r.title})},
-        {key: 'keynote', icon: '🎞️', label: 'Présentation', hint: 'des diapositives', ready: () => sendOk('keynote'), run: r => EXT().sendTo('text', {html: r.html, name: r.title}, {to: 'keynote', title: r.title})},
+        {key: 'keynote', icon: '🎞️', get label() { return T('Présentation', {ctx: 'forme'}); }, hint: 'des diapositives', ready: () => sendOk('keynote'), run: r => EXT().sendTo('text', {html: r.html, name: r.title}, {to: 'keynote', title: r.title})},
         {key: 'layout', icon: '📐', label: 'Mise en page', hint: 'un nouveau livre', ready: () => !!EXT().layoutKit?.openEditor, run: r => toLayout(r)},
         {key: 'sheet', icon: '🧾', label: 'Tableur', hint: 'les lignes', needs: 'rows', ready: () => sendOk('sheet'), run: r => EXT().sendTo('rows', {rows: r.rows.map(x => x.map(v => (typeof v === 'string' && /^\s*[=+\-@]/.test(v) ? "'" + v : v))), name: r.title}, {to: 'sheet', title: r.title})},
         {key: 'book', icon: '📖', label: 'Livre de famille', hint: 'à la fin du livre', ready: () => !!dropT('book') && !!EXT().connexions?.deliver, run: viaDrop('book')},
@@ -647,7 +650,7 @@
         {key: 'anim', icon: '🎞', label: 'Studio d’animation', hint: 'avec sa photo', needs: 'image', ready: () => sendOk('anim-new'), run: r => EXT().sendTo('image', {media: r.medias[0]}, {to: 'anim-new', title: r.title})},
         {key: 'montage', icon: '🎬', label: 'Montage vidéo', hint: 'ses images', needs: 'image', ready: () => sendOk('montage-new'), run: r => EXT().sendTo('images', {medias: r.medias}, {to: 'montage-new', title: r.title})},
         {key: 'basket', icon: '🧺', label: 'Panier', hint: 'pour plus tard', ready: () => !!dropT('basket') && !!EXT().connexions?.deliver, run: viaDrop('basket')},
-        {key: 'board', icon: '🧩', label: 'Tableau', hint: 'posé sur un tableau', ready: () => !!dropT('board') && !!EXT().connexions?.deliver, run: viaDrop('board')},
+        {key: 'board', icon: '🧩', get label() { return T('Tableau', {ctx: 'enquete'}); }, hint: 'posé sur un tableau', ready: () => !!dropT('board') && !!EXT().connexions?.deliver, run: viaDrop('board')},
         {key: 'other', icon: '📤', label: 'Un autre outil…', hint: 'Envoyer vers…', ready: () => !!EXT().sendTo, run: (r, {anchor}) => EXT().sendTo('text', {html: r.html, name: r.title}, {anchor, title: r.title, exclude: ['textdoc', 'keynote', 'site']})},
     ];
 

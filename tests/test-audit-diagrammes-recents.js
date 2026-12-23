@@ -37,6 +37,7 @@ const SECRET = /VIVANTSECRET|CONFSECRET|VIVPLACE/;
 /* ═════ 1. Bac à sable ═════ */
 const idx = src('index.php');
 const files = ['app-i18n.js', ...[...idx.matchAll(/assets\/js\/(heritage-diagram[^"?]*\.js)/g)].map(m => m[1])];
+files.push(...require('./lib/diagrammes-tard').tardFiles(path.resolve(__dirname, '..'))); // les dessins chargés à la demande : là tout de suite, pour être vérifiés eux aussi
 const el = () => ({style: {}, dataset: {}, classList: {add() {}, remove() {}, contains() { return false; }, toggle() {}}, setAttribute() {}, removeAttribute() {}, getAttribute() { return null; }, hasAttribute() { return false; }, appendChild() {}, append() {}, prepend() {}, addEventListener() {}, querySelector() { return null; }, querySelectorAll() { return []; }});
 const sb = {window: {}, console: {log() {}, warn() {}, error() {}, info() {}}, setTimeout, clearTimeout, setInterval: () => 0, clearInterval() {}, performance, Intl, Math, JSON, TextDecoder, TextEncoder, Blob, URL, MutationObserver: class { observe() {} disconnect() {} }, CSS: {escape: s => s},
     fetch: () => new Promise(() => {}), localStorage: {getItem: () => null, setItem() {}, removeItem() {}}, matchMedia: () => ({matches: false, addEventListener() {}}),

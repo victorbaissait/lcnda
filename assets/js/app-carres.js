@@ -5,7 +5,7 @@
  *   - le petit panneau sous un carré (ext.carres.pop) : Échap ou un clic à côté le ferme et rend le focus au carré ;
  *   - le carré « ⋯ » : quand la place manque, les derniers carrés (dans l'ordre choisi) y passent, avant « ? » ; sur un petit écran,
  *     les carrés cachés par la barre repliée y sont aussi ; une seule ligne, toujours ; sa pastille = la somme des pastilles cachées ;
- *   - la liste des réglages par groupes : « 🔎 Chercher un bouton », un groupe à la fois, « Tout cocher / tout décocher » ;
+ *   - la liste des réglages par groupes : « 🔍 Chercher un bouton », un groupe à la fois, « Tout cocher / tout décocher » ;
  *   - 🕰 Heures du monde (tes villes, dans ton ordre, avec son panneau) et ⌚ Heure et date (le rectangle, tout se règle).
  *  Les autres carrés : app-carres-plus.js ; les carrés faits maison : app-carres-perso.js ; l'allure : assets/css/carres.css.
  *  Réglages (localStorage, suivent les défauts du site) : genealogie-carres-villes [{tz, name, country}],
@@ -95,7 +95,7 @@
         const el = document.createElement('div');
         el.className = `lc-cr-pop${wide ? ' is-wide' : ''}${cls ? ' ' + cls : ''}`; el.setAttribute('role', 'dialog'); if (id) el.id = id;
         const hid = 'lc-cr-h-' + Math.random().toString(36).slice(2, 8); el.setAttribute('aria-labelledby', hid);
-        el.innerHTML = `<div class="lc-cr-pop-head"><h3 id="${hid}">${title}${sub ? `<small>${sub}</small>` : ''}</h3><button type="button" class="lc-cr-x" data-cr-close aria-label="${esc(T('Fermer (Échap)'))}" title="${esc(T('Fermer (Échap)'))}">✕</button></div><div class="lc-cr-pop-body"></div>${foot ? `<div class="lc-cr-pop-foot">${foot}</div>` : ''}`;
+        el.innerHTML = `<div class="lc-cr-pop-head"><h3 id="${hid}">${title}${sub ? `<small>${sub}</small>` : ''}</h3><button type="button" class="lc-cr-x" data-cr-close aria-label="${esc(T('Fermer (Échap)'))}" title="${esc(T('Fermer (Échap)'))}">×</button></div><div class="lc-cr-pop-body"></div>${foot ? `<div class="lc-cr-pop-foot">${foot}</div>` : ''}`;
         const bodyEl = el.querySelector('.lc-cr-pop-body');
         if (typeof body === 'string') bodyEl.innerHTML = body; else if (body) bodyEl.appendChild(body);
         document.body.appendChild(el);
@@ -197,10 +197,10 @@
         let html = '';
         if (many) {
             const groups = [...new Set(items.map(groupOfEl))];
-            html = `<input type="search" class="lc-cr-search" data-cr-more-q placeholder="${esc(T('🔎 Chercher un bouton'))}" aria-label="${esc(T('Chercher un bouton'))}">` +
+            html = `<input type="search" class="lc-cr-search" data-cr-more-q placeholder="${esc(T('🔍 Chercher un bouton'))}" aria-label="${esc(T('Chercher un bouton'))}">` +
                 groups.map(g => `<p class="lc-cr-grp" data-cr-gh="${esc(g)}">${esc(T(g))}</p><ul class="lc-cr-menu" role="menu">${items.map((el, i) => groupOfEl(el) === g ? row(el, i) : '').join('')}</ul>`).join('');
         } else html = `<ul class="lc-cr-menu" role="menu">${items.map(row).join('')}</ul>`;
-        html += `<div class="lc-cr-menu-foot"><button type="button" class="link-button" data-cr-arrange>⚙ ${esc(T('Ranger les boutons…'))}</button></div>`;
+        html += `<div class="lc-cr-menu-foot"><button type="button" class="link-button" data-cr-arrange>⚙️ ${esc(T('Ranger les boutons…'))}</button></div>`;
         const p = pop(moreBtn, {title: `⋯ ${esc(T('Plus de boutons'))}`, body: html, cls: 'lc-cr-morepop', onOpen: el => {
             const btns = () => [...el.querySelectorAll('[role=menuitem]')].filter(b => !b.closest('li').hidden);
             el.addEventListener('click', e => {
@@ -238,7 +238,7 @@
         list.querySelectorAll('.order-row').forEach(r => { r.dataset.crGroup = groupOf(r); if (toolsByKey.has(r.dataset.orderKey)) r.classList.add('lc-cr-row'); });
         const groups = [...new Set([...list.querySelectorAll('.order-row')].map(r => r.dataset.crGroup))];
         const bar = document.createElement('div'); bar.className = 'lc-cr-tools';
-        bar.innerHTML = `<input type="search" data-cr-q placeholder="${esc(T('🔎 Chercher un bouton'))}" aria-label="${esc(T('Chercher un bouton'))}">
+        bar.innerHTML = `<input type="search" data-cr-q placeholder="${esc(T('🔍 Chercher un bouton'))}" aria-label="${esc(T('Chercher un bouton'))}">
             <select data-cr-g aria-label="${esc(T('Groupe'))}"><option value="">${esc(T('Tous les groupes'))}</option>${groups.map(g => `<option value="${esc(g)}">${esc(T(g))}</option>`).join('')}</select>
             <button type="button" class="button small secondary" data-cr-all="1">☑ ${esc(T('Tout cocher'))}</button><button type="button" class="button small secondary" data-cr-all="0">☐ ${esc(T('Tout décocher'))}</button>`;
         list.before(bar);
@@ -333,7 +333,7 @@
                 const list = cities(), cfg = clockCfg();
                 p.set(`<div class="lc-cr-edhead"><b>✎ ${esc(T('Mes villes en haut'))}</b><small>${esc(T('Dans l’ordre du panneau'))}</small><button type="button" class="button small" data-cr-done>✓ ${esc(T('Fini'))}</button></div>
                     <div class="lc-cr-edlist" role="list" aria-label="${esc(T('Mes villes, dans l’ordre'))}">${list.map((c, i) => `<div class="lc-cr-edrow" role="listitem" tabindex="0" draggable="true" data-i="${i}"><span class="lc-cr-grip" aria-hidden="true">⠿</span><span class="lc-cr-num">${pad(i + 1)}</span><b>${esc(c.name)}${c.country ? ` <small>· ${esc(c.country)}</small>` : ''}</b>
-                        <span class="lc-cr-mini"><button type="button" data-cr-mv="-1" aria-label="${esc(T('Monter {c}', {c: c.name}))}" ${i ? '' : 'disabled'}>↑</button><button type="button" data-cr-mv="1" aria-label="${esc(T('Descendre {c}', {c: c.name}))}" ${i < list.length - 1 ? '' : 'disabled'}>↓</button><button type="button" data-cr-rm aria-label="${esc(T('Retirer {c}', {c: c.name}))}">✕</button></span></div>`).join('')}</div>
+                        <span class="lc-cr-mini"><button type="button" data-cr-mv="-1" aria-label="${esc(T('Monter {c}', {c: c.name}))}" ${i ? '' : 'disabled'}>↑</button><button type="button" data-cr-mv="1" aria-label="${esc(T('Descendre {c}', {c: c.name}))}" ${i < list.length - 1 ? '' : 'disabled'}>↓</button><button type="button" data-cr-rm aria-label="${esc(T('Retirer {c}', {c: c.name}))}" title="${esc(T('Retirer {c}', {c: c.name}))}">×</button></span></div>`).join('')}</div>
                     <div class="lc-cr-add"><label for="lc-cr-q">${esc(T('Ajouter une ville'))}</label><input id="lc-cr-q" type="search" role="combobox" aria-expanded="false" aria-controls="lc-cr-res" autocomplete="off" placeholder="${esc(T('Une ville, un pays ou un fuseau (« Asia/ »)'))}">
                         <ul class="lc-cr-res" id="lc-cr-res" role="listbox" aria-label="${esc(T('Villes trouvées'))}" hidden></ul><small class="lc-cr-hint">${esc(T('↑ ↓ pour choisir, Entrée pour ajouter. 60 villes au plus.'))}</small></div>
                     <div class="lc-cr-opts"><label>${esc(T('Le carré montre'))} <select data-cr-opt="sq"><option value="icon">${esc(T('icône seule'))}</option><option value="time" ${cfg.sq === 'time' ? 'selected' : ''}>${esc(T('icône + heure de la 1ʳᵉ ville'))}</option></select></label>
@@ -500,7 +500,7 @@
             <fieldset><legend>${esc(T('Un clic sur le rectangle'))}</legend>${rad('click', [['pop', 'ouvre le panneau 🕰', true], ['list', 'ouvre 🕰 Heures du monde'], ['none', 'rien']])}</fieldset>
             <fieldset><legend>${esc(T('Sur petit écran (moins de 1180 px)'))}</legend>${rad('small', [['time', 'l’heure seule', true], ['hide', 'caché'], ['same', 'pareil']])}</fieldset>
         </div><div class="lc-cr-prevbox"><span class="lc-cr-lab">${esc(T('Aperçu en direct'))}</span><div class="lc-cr-prevbar"><span class="screen-tool" aria-hidden="true">📝</span><span data-cr-prev></span><span class="screen-tool" aria-hidden="true">?</span></div>
-            <div class="lc-cr-tip" data-cr-tip></div><div class="lc-cr-row"><button type="button" class="button small secondary" data-cr-reset>↺ ${esc(T('Revenir au départ'))}</button><button type="button" class="button small secondary" data-cr-export>⇪ ${esc(T('Exporter ce style'))}</button>${layoutBtn('data-cr-rlayout')}</div>
+            <div class="lc-cr-tip" data-cr-tip></div><div class="lc-cr-row"><button type="button" class="button small secondary" data-cr-reset>↺ ${esc(T('Remettre comme au départ'))}</button><button type="button" class="button small secondary" data-cr-export>⤓ ${esc(T('Exporter ce style'))}</button>${layoutBtn('data-cr-rlayout')}</div>
             <p class="lc-cr-note">${esc(T('Chaque changement s’applique tout de suite à la vraie barre aussi.'))}</p></div></div>`;
         ext.openDialog({eyebrow: T('BOUTONS EN HAUT À DROITE'), title: `⌚ ${T('Heure et date : le rectangle')}`, wide: true, submitLabel: T('Fermer'), onSubmit: () => true, body, onOpen: dg => {
             dg.classList.add('lc-cr-dlg');

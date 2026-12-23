@@ -45,6 +45,21 @@ function dmo_lives(PDO $pdo): array
     return $cache = $out;
 }
 
+/**
+ * 🔒 dmo_lives pour ce lecteur (lib/diagram_genea.php : dgn_hidden) : une personne vivante ou une fiche confidentielle y est
+ * « Personne vivante » / « Fiche confidentielle », sans nom de famille ; $strip : sans dates ni lieux non plus (une ligne par personne).
+ * dmo_lives reste entier pour les calculs (comptes, âges) ; seuls les noms et les détails montrés passent par ici.
+ */
+function dmo_lives_masked(PDO $pdo, bool $strip = true): array
+{
+    $lives = dmo_lives($pdo);
+    foreach (dgn_hidden($pdo) as $id => $h) {
+        if (!isset($lives[$id])) { continue; }
+        $lives[$id] = ['name' => dgn_mask_label((string) $h), 'last' => '', 'masked' => (string) $h] + ($strip ? ['b' => null, 'd' => null, 'bp' => 0, 'dp' => 0] : []) + $lives[$id];
+    }
+    return $lives;
+}
+
 /** « 1784-05-07 » (ou « 1784 ») pour l'affichage et le navigateur */
 function dmo_iso(?array $d): string
 {
@@ -96,7 +111,7 @@ function dmo_crises(PDO $pdo, array $q): array
 /* ═════════ 👨‍👩‍👧 Une fratrie ═════════ */
 function dmo_siblings(PDO $pdo, int $person, string $mode): array
 {
-    $lives = dmo_lives($pdo);
+    $lives = dmo_lives_masked($pdo); // 🔒
     if (!isset($lives[$person])) { throw new LcndaBadInput('Personne introuvable.'); }
     $kids = []; $title = '';
     if ($mode === 'children') {
@@ -125,6 +140,7 @@ function dmo_siblings(PDO $pdo, int $person, string $mode): array
             $ch->execute([(int) $f['id']]);
             foreach ($ch->fetchAll(PDO::FETCH_COLUMN) as $c) { $cb = $lives[(int) $c]['b'] ?? null; if ($cb) { $births[] = dmo_iso($cb); } }
         }
+        if (!empty($p['masked'])) { $marr = []; $births = []; } // 🔒 ni mariages ni naissances des enfants d'une personne masquée
         sort($marr); sort($births);
         $out[] = ['id' => $k, 'name' => $p['name'], 'sex' => $p['g'] === 'male' ? 'h' : ($p['g'] === 'female' ? 'f' : ''), 'birth' => dmo_iso($p['b']), 'death' => dmo_iso($p['d']), 'living' => $p['living'],
             'marriages' => implode(', ', array_slice($marr, 0, 6)), 'children' => implode(', ', array_slice($births, 0, 30))];
@@ -201,7 +217,7 @@ function dmo_spouses(PDO $pdo, array $ids): array
 /** 🔢 la matrice : cells[i][j] = ce que j est pour i */
 function dmo_kinship(PDO $pdo, array $ids): array
 {
-    $lives = dmo_lives($pdo);
+    $lives = dmo_lives_masked($pdo); // 🔒
     $ids = array_values(array_filter($ids, static fn($id) => isset($lives[$id])));
     if (count($ids) < 2) { throw new LcndaBadInput('Choisis au moins deux personnes.'); }
     $anc = []; foreach ($ids as $id) { $anc[$id] = dmo_ancestors($id, 14); }
@@ -236,7 +252,7 @@ function dmo_same_gen(int $root, int $gens, int $max): array
 /** 🕸 graphe des cousinages : les personnes et leurs liens ; « closest » garde les liens les plus proches (et relie le tout) */
 function dmo_cousins(PDO $pdo, array $ids, int $root, int $gens, string $links): array
 {
-    $lives = dmo_lives($pdo);
+    $lives = dmo_lives_masked($pdo); // 🔒
     $gens = max(1, min(6, $gens));
     if (!$ids) { $root = dgn_root($pdo, $root); if (!$root) { return ['nodes' => [], 'links' => []]; } $ids = dmo_same_gen($root, $gens, 40); }
     $ids = array_values(array_filter($ids, static fn($id) => isset($lives[$id])));
@@ -264,7 +280,7 @@ function dmo_accordion(PDO $pdo, int $root, int $up): array
     $up = max(1, min(5, $up));
     $root = dgn_root($pdo, $root);
     if (!$root) { return ['nodes' => []]; }
-    $L = dgn_links($pdo); $lives = dmo_lives($pdo);
+    $L = dgn_links($pdo); $lives = dmo_lives_masked($pdo); // 🔒
     $ar = dmo_ancestors($root, $up);
     // les sommets : les ancêtres les plus hauts de chaque ligne (N générations, ou plus bas quand la ligne s'arrête)
     $tops = [];
@@ -277,7 +293,7 @@ function dmo_accordion(PDO $pdo, int $root, int $up): array
     foreach ($tops as $id => $d) { $s = $spouseOf[$id] ?? 0; if ($s && (($lives[$id]['g'] ?? '') === 'female' || (($lives[$s]['g'] ?? '') !== 'female' && $s < $id))) { continue; } $roots[] = $id; }
     usort($roots, static fn($a, $b) => $tops[$b] <=> $tops[$a] ?: $a <=> $b);
     $nodes = []; $seen = []; $max = 1500; $truncated = false;
-    $years = static fn(int $id) => trim(($lives[$id]['b'][0] ?? '?') . '–' . ($lives[$id]['d'][0] ?? ($lives[$id]['living'] ?? false ? '' : '?')), '–');
+    $years = static fn(int $id) => !empty($lives[$id]['masked']) ? '' : trim(($lives[$id]['b'][0] ?? '?') . '–' . ($lives[$id]['d'][0] ?? ($lives[$id]['living'] ?? false ? '' : '?')), '–');
     $kinOf = static function (int $id) use ($ar, $root, $lives, $up): array {
         if ($id === $root) { return ['moi (personne de départ)', 0]; }
         $k = dmo_closest(dmo_ancestors($id, $up + 1), $ar);
@@ -319,11 +335,12 @@ function dmo_surnames(PDO $pdo, int $root, int $gens): array
     $root = dgn_root($pdo, $root);
     if (!$root) { return ['rows' => []]; }
     $map = dgn_sosa($pdo, $root, $gens, 20000);
-    $lives = dmo_lives($pdo);
+    $lives = dmo_lives_masked($pdo); // 🔒 une personne masquée n'apporte ni son nom, ni son orthographe, ni sa date, ni son lieu…
+    $full = dmo_lives($pdo); // … mais son nom de famille sert encore (sans être montré) à suivre la transmission : sinon le lien « entré par » se perd aux vivants
     $groups = [];
     try { foreach ($pdo->query('SELECT p.id, g.name FROM persons p JOIN surname_groups g ON g.id=p.surname_group_id WHERE p.surname_group_id IS NOT NULL') as $r) { $groups[(int) $r['id']] = (string) $r['name']; } } catch (Throwable) {}
     $placeName = [];
-    $keyOf = static function (int $pid) use ($lives, $groups): string { $l = trim($lives[$pid]['last'] ?? ''); if ($l === '') { return ''; } return isset($groups[$pid]) ? 'G:' . mb_strtoupper($groups[$pid]) : 'N:' . dmo_name_key($l); };
+    $keyOf = static function (int $pid) use ($full, $groups): string { $l = trim($full[$pid]['last'] ?? ''); if ($l === '') { return ''; } return isset($groups[$pid]) ? 'G:' . mb_strtoupper($groups[$pid]) : 'N:' . dmo_name_key($l); };
     $nodes = []; // clé → infos
     ksort($map);
     $grp = dgo_restrict($pdo, null); // le groupe de personnes et « ＋ Ajouter un critère » : seulement les ancêtres qui répondent
@@ -333,7 +350,7 @@ function dmo_surnames(PDO $pdo, int $root, int $gens): array
         $g = (int) floor(log((float) $s, 2)) + 1;
         $n = &$nodes[$k];
         if ($n === null) { $n = ['key' => $k, 'spell' => [], 'per' => [], 'entry' => null, 'parent' => '', 'group' => $groups[$pid] ?? '']; }
-        $l = trim($lives[$pid]['last']); $n['spell'][$l] = ($n['spell'][$l] ?? 0) + 1;
+        $l = trim($lives[$pid]['last']); if ($l !== '') { $n['spell'][$l] = ($n['spell'][$l] ?? 0) + 1; } // 🔒 (vide pour une personne masquée)
         $n['per'][$g] = ($n['per'][$g] ?? 0) + 1;
         // le nom entre dans l'arbre par la personne de départ ou par une femme (n° Sosa impair) dont l'enfant ne le porte pas
         $child = $s > 1 ? ($map[intdiv($s, 2)] ?? 0) : 0;
@@ -349,11 +366,12 @@ function dmo_surnames(PDO $pdo, int $root, int $gens): array
     $label = static function (array $n): string { if ($n['group'] !== '') { return mb_strtoupper($n['group']); } arsort($n['spell']); return mb_strtoupper((string) array_key_first($n['spell'])); };
     $rows = [];
     foreach ($nodes as $k => $n) {
+        if (!$n['spell']) { continue; } // 🔒 un nom porté seulement par des personnes masquées : pas montré
         if (!$n['entry']) { $n['entry'] = ['s' => 0, 'g' => min(array_keys($n['per'])), 'who' => '', 'year' => null, 'place' => '']; }
         $per = []; for ($g = 1; $g <= $gens; $g++) { $per[] = $n['per'][$g] ?? 0; }
         while ($per && end($per) === 0) { array_pop($per); }
         $variants = array_keys($n['spell']); usort($variants, static fn($a, $b) => $n['spell'][$b] <=> $n['spell'][$a]);
-        $rows[] = ['name' => $label($n), 'parent' => $n['parent'] !== '' && isset($nodes[$n['parent']]) && $n['parent'] !== $k ? $label($nodes[$n['parent']]) : '', 'gen' => $n['entry']['g'],
+        $rows[] = ['name' => $label($n), 'parent' => $n['parent'] !== '' && isset($nodes[$n['parent']]) && $nodes[$n['parent']]['spell'] && $n['parent'] !== $k ? $label($nodes[$n['parent']]) : '', 'gen' => $n['entry']['g'],
             'year' => $n['entry']['year'] !== null ? (string) $n['entry']['year'] : '', 'place' => mb_substr((string) $n['entry']['place'], 0, 60), 'who' => mb_substr((string) $n['entry']['who'], 0, 80),
             'counts' => implode(',', $per), 'variants' => implode(', ', array_slice(array_map(static fn($v) => mb_substr($v, 0, 40), $variants), 0, 8))];
     }
@@ -391,6 +409,7 @@ function dmo_chord(PDO $pdo, string $mode, int $top): array
 function diagram_more_data(PDO $pdo, array $q): array
 {
     $q = array_map(static fn($v) => is_scalar($v) ? (string) $v : '', $q);
+    dgn_privacy_query($q); // 🔒 ?vivants=1 : écouté pour le propriétaire seulement
     $what = $q['what'] ?? '';
     dgo_request($q); // groupe de personnes et période communs (onglet « Depuis l'app »)
     return match ($what) {

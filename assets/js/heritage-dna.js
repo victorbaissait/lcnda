@@ -102,9 +102,9 @@
     const SCP = [['Parent / enfant', 'P', 3485, 2376, 3720], ['Frère ou sœur', 'FS', 2613, 1613, 3488], ['Demi-frère ou demi-sœur', 'HS', 1759, 1160, 2436], ['Grand-parent / petit-enfant', 'GP', 1754, 984, 2462],
         ['Oncle, tante / neveu, nièce', 'AU', 1741, 1201, 2282], ['Arrière-grand-parent', 'GGP', 887, 485, 1486], ['Grand-oncle, grand-tante', 'GAU', 850, 330, 1467], ['Demi-oncle, demi-tante', 'HAU', 871, 492, 1315],
         ['Cousin germain (1C)', '1C', 866, 396, 1397], ['Demi-cousin germain', 'H1C', 449, 156, 979], ['Cousin germain, une génération d’écart (1C1R)', '1C1R', 433, 102, 980], ['Cousin germain, deux générations d’écart (1C2R)', '1C2R', 221, 33, 471],
-        ['Demi-cousin germain, une génération d’écart', 'H1C1R', 224, 57, 530], ['Cousin issu de germain (2C)', '2C', 229, 41, 592], ['Demi-cousin issu de germain', 'H2C', 120, 9, 397], ['Cousin issu de germain, une génération d’écart (2C1R)', '2C1R', 122, 14, 353],
-        ['Cousin issu de germain, deux générations d’écart (2C2R)', '2C2R', 71, 0, 261], ['Cousin au 3e degré (3C, issu d’issu de germain)', '3C', 73, 0, 234], ['Demi-cousin au 3e degré', 'H3C', 48, 0, 168], ['3C1R', '3C1R', 48, 0, 192],
-        ['Cousin au 4e degré (4C)', '4C', 35, 0, 139], ['Cousin au 5e degré (5C)', '5C', 25, 0, 117], ['Cousin au 6e degré ou plus', '6C', 20, 0, 86]];
+        ['Demi-cousin germain, une génération d’écart', 'H1C1R', 224, 62, 469], ['Cousin issu de germain (2C)', '2C', 229, 41, 592], ['Demi-cousin issu de germain', 'H2C', 120, 10, 325], ['Cousin issu de germain, une génération d’écart (2C1R)', '2C1R', 122, 14, 353],
+        ['Cousin issu de germain, deux générations d’écart (2C2R)', '2C2R', 71, 0, 244], ['Cousin au 3e degré (3C, issu d’issu de germain)', '3C', 73, 0, 234], ['Demi-cousin au 3e degré', 'H3C', 48, 0, 168], ['3C1R', '3C1R', 48, 0, 192],
+        ['Cousin au 4e degré (4C)', '4C', 35, 0, 139], ['Cousin au 5e degré (5C)', '5C', 25, 0, 117], ['Cousin au 6e degré ou plus', '6C', 18, 0, 71]];
     /** les relations possibles pour un nombre de cM, de la plus probable à la moins probable (indicatif) */
     function guess(cm) {
         cm = num(cm); if (cm <= 0) return [];
@@ -197,14 +197,14 @@
                 <label>Nom du test <small>(si la personne n’est pas dans l’arbre)</small><input name="label" value="${esc(k.label || '')}" maxlength="160"></label>
                 <label>Société / origine<input name="company" list="dna-companies" value="${esc(k.company || '')}"><datalist id="dna-companies">${COMPANIES.map(c => `<option value="${esc(c)}">`).join('')}</datalist></label>
                 <label>Type<select name="test_type">${TYPES.map(([v, l]) => `<option value="${v}" ${(k.test_type || 'autosomal') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
-                <label>N° de kit<input name="kit_number" value="${esc(k.kit_number || '')}"></label><label>Date<input name="test_date" data-ui-date="nocal" value="${esc(k.test_date || '')}" placeholder="2024"></label>
+                <label>N° de kit<input name="kit_number" value="${esc(k.kit_number || '')}"></label><label>${i18n('Date')}<input name="test_date" data-ui-date="nocal" value="${esc(k.test_date || '')}" placeholder="2024"></label>
                 <label>Haplogroupe Y<input name="haplo_y" value="${esc(k.haplo_y || '')}" placeholder="R-M269, R-L21…"></label><label>Haplogroupe mitochondrial<input name="haplo_mt" value="${esc(k.haplo_mt || '')}" placeholder="H1, U5b…"></label>
                 <label>Puce / version<input name="chip" value="${esc(d.chip || '')}" placeholder="GSA v3, OmniExpress…"></label><label>Géré par<input name="manager" value="${esc(d.manager || '')}"></label>
                 <label>Kit GEDmatch<input name="gedmatch" value="${esc(d.gedmatch || '')}"></label><label>Fichier brut (où il est rangé)<input name="raw_file" value="${esc(d.raw_file || '')}"></label>
                 <label class="span-2">Consentement, cadre <small>(qui a accepté quoi, cadre médical ou de recherche, pays…)</small><input name="consent" value="${esc(d.consent || '')}"></label>
                 <label class="span-2">Origines estimées <small>(une ligne par région : « Bretagne ; 42 »)</small><textarea name="ethnicity" rows="5">${esc(ethText(d.ethnicity))}</textarea></label>
                 <label>Marqueurs Y-STR<textarea name="y_str" rows="4" placeholder="DYS393=13, DYS390=24…">${esc(d.y_str || '')}</textarea></label><label>Mutations ADNmt<textarea name="mt_mutations" rows="4" placeholder="16519C, 263G…">${esc(d.mt_mutations || '')}</textarea></label>
-                <label class="span-2">Notes<textarea name="notes" rows="3">${esc(d.notes || '')}</textarea></label></div>`,
+                <label class="span-2">${i18n('Notes')}<textarea name="notes" rows="3">${esc(d.notes || '')}</textarea></label></div>`,
             onOpen: () => {},
             onDelete: k.id && !kiosk() ? async () => { const r = await post('delete_dna_kit', {id: k.id}); await refresh(); undoRestore(i18n('Test « {name} » supprimé', {name: kitName(k)}), r.result?.undo, () => post('delete_dna_kit', {id: k.id})); } : undefined,
             onSubmit: async f => { const v = Object.fromEntries(new FormData(f));
@@ -328,7 +328,7 @@
             body: `<div class="form-grid">
                 <label>Nom (tel que sur le site)<input name="name" required value="${esc(m.name || '')}" maxlength="200"></label>
                 <label>Test<select name="kit_id">${data.kits.map(k => `<option value="${k.id}" ${Number(m.kit_id) === k.id ? 'selected' : ''}>${esc(kitName(k))}</option>`).join('')}</select></label>
-                <label><span data-help="${esc(i18n('Le centiMorgan (cM) mesure l’ADN que vous avez en commun : environ 3 400 cM avec un parent, 850 avec un cousin germain, 200 avec un cousin issu de germain. Recopie le chiffre donné par le site du test.'))}" data-help-faq="ADN">cM partagés</span><input name="shared_cm" inputmode="decimal" value="${esc(m.shared_cm || '')}" data-dna-cm></label><label>Segments<input name="segments" inputmode="numeric" value="${esc(m.segments || '')}"></label>
+                <label><span data-help="${esc(i18n('Le centiMorgan (cM) mesure l’ADN que vous avez en commun : environ 3 400 cM avec un parent, 850 avec un cousin germain, 200 avec un cousin issu de germain. Recopie le chiffre donné par le site du test.'))}" data-help-faq="ADN">cM partagés</span><input name="shared_cm" inputmode="decimal" value="${esc(m.shared_cm || '')}" data-dna-cm></label><label>${i18n('Segments')}<input name="segments" inputmode="numeric" value="${esc(m.segments || '')}"></label>
                 <label><span data-help="${esc(i18n('Un long morceau d’ADN en commun (plus de 20 cM) montre souvent une parenté proche et sûre ; beaucoup de petits morceaux peuvent venir d’ancêtres très anciens.'))}" data-help-faq="ADN">Plus long segment</span><input data-unit="cM" name="longest_cm" inputmode="decimal" value="${esc(m.longest_cm || '')}"></label><label>cM sur le X<input name="x_cm" inputmode="decimal" value="${esc(d.x_cm || '')}"></label>
                 <div class="span-2 h-dna-guess" data-dna-guess></div>
                 <label>Relation proposée par la société<input name="relationship" value="${esc(m.relationship || '')}"></label><label>Côté<select name="side">${SIDES.map(([v, l]) => `<option value="${v}" ${(m.side || '') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
@@ -341,7 +341,7 @@
                 <label>Arbre en ligne (adresse)<input name="tree_url" value="${esc(d.tree_url || '')}" placeholder="https://…"></label><label>Taille de son arbre<input name="tree_size" value="${esc(d.tree_size || '')}"></label>
                 <label>Contact<input name="contact" value="${esc(d.contact || '')}"></label><label>Pays<input name="country" value="${esc(d.country || '')}"></label>
                 <label class="span-2">Correspondances en commun <small>(une par ligne ou séparées par ; — sert à la méthode de Leeds)</small><textarea name="shared_matches" rows="3">${esc((d.shared_matches || []).join('\n'))}</textarea></label>
-                <label class="span-2">Notes<textarea name="notes" rows="3">${esc(d.notes || '')}</textarea></label>${m.id ? `<div class="span-2 lio2-host" data-lio2-host="dna_match:${Number(m.id)}"></div>` : ''}</div>`,
+                <label class="span-2">${i18n('Notes')}<textarea name="notes" rows="3">${esc(d.notes || '')}</textarea></label>${m.id ? `<div class="span-2 lio2-host" data-lio2-host="dna_match:${Number(m.id)}"></div>` : ''}</div>`,
             onOpen: dlg => { const box = dlg.querySelector('[data-dna-guess]'), inp = dlg.querySelector('[data-dna-cm]');
                 dlg.querySelectorAll('[data-dna-follow-days]').forEach(b => b.addEventListener('click', () => { const n = Number(b.dataset.dnaFollowDays), f = dlg.querySelector('[data-dna-follow]'); if (!n) { f.value = ''; return; } const dt = new Date(Date.now() + n * 864e5); f.value = dt.toISOString().slice(0, 10); const st = dlg.querySelector('[name=status]'); if (st && ['', 'todo'].includes(st.value)) st.value = 'contacted'; }));
                 if (kiosk()) { dlg.querySelectorAll('input, select, textarea, [data-dna-follow-days]').forEach(el => { el.disabled = true; }); dlg.querySelectorAll('[data-h-delete]').forEach(el => { el.hidden = true; }); }
@@ -434,7 +434,8 @@
                 const fmtd = sniffDna(head); if (!fmtd) throw new Error('Colonnes non reconnues : il faut au moins le nom et les cM (correspondances), ou le chromosome, le début et la fin (segments).');
                 const kind = fmtd.kind, mMap = autoMap(head, MF), sMap = autoMap(head, SEG_FIELDS);
                 const thousands = rows.slice(0, 200).some(r => r.some(c => /^\d{1,3}(,\d{3})+(\.\d+)?$|^\d+\.\d+$/.test(numClean(c))));
-                const names = new Set(); if (kind !== 'segments') rows.forEach(r => { const nm = mMap.name >= 0 ? String(r[mMap.name] || '').trim() : ''; if (nm) names.add(nm); });
+                const surCol = head.findIndex(h => normH(h) === 'surname'), nameOf = r => { const nm = mMap.name >= 0 ? String(r[mMap.name] || '').trim() : '', sn = surCol >= 0 ? String(r[surCol] || '').trim() : ''; return sn && !nm.includes(sn) ? `${nm} ${sn}`.trim() : nm; };
+                const names = new Set(); let twice = 0; if (kind !== 'segments') rows.forEach(r => { const nm = nameOf(r); if (nm && names.has(nm)) twice++; if (nm) names.add(nm); });
                 const nMatch = kind === 'segments' ? 0 : names.size, nSeg = kind === 'matches' ? 0 : rows.length;
                 const what = [nMatch ? `<b>${esc(plural(nMatch, 'correspondance', 'correspondances'))}</b>` : '', nSeg ? `<b>${esc(plural(nSeg, 'segment', 'segments'))}</b>` : ''].filter(Boolean).reduce((a, b) => a ? i18n('{a} et {b}', {a, b}) : b, '');
                 const prev = `<table><thead><tr>${head.slice(0, 7).map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0, 3).map(r => `<tr>${r.slice(0, 7).map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
@@ -442,11 +443,12 @@
                 return {count: nMatch + nSeg, noun: nMatch ? 'correspondance' : 'segment', feminine: !!nMatch, data: {head, rows, kind, thousands, company: fmtd.company, ga},
                     summaryHtml: `${what}${fmtd.company ? ` — ${i18n('fichier de <b>{name}</b>', {name: esc(fmtd.company)})}` : ''}`, preview: prev,
                     notices: [{kind: 'info', text: 'Une correspondance déjà présente (même nom, même test) est mise à jour : tes notes, groupes, suivi et fiche liée sont gardés.'},
+                        ...(twice && kind === 'matches' ? [{kind: 'warn', text: i18n('{n} de ce fichier : le nom est déjà pris par une ligne plus haut, et l’app garde une seule correspondance par nom. Pour les garder aussi, ajoute quelque chose à leur nom dans le fichier (« Jean MAZAUD 2 »).', {n: plural(twice, 'ligne', 'lignes')})}] : []), // homonymes, initiales : fréquents chez Ancestry et MyHeritage
                         ...(clusters.size ? [{kind: 'info', text: i18n('{n} de {tool} : chacune devient un groupe (« {tool} 1 »…), retrouvé dans « 🗂️ Groupes ».', {n: plural(clusters.size, 'grappe', 'grappes'), tool: ga})}] : [])],
                     goLabel: i18n('⤒ Importer {what}', {what: [nMatch ? plural(nMatch, 'correspondance', 'correspondances') : '', nSeg ? plural(nSeg, 'segment', 'segments') : ''].filter(Boolean).reduce((a, b) => a ? i18n('{a} et {b}', {a, b}) : b, '')}),
                     extra: `<label class="h-dna-kitpick">Test<select name="kit">${data.kits.map(k => `<option value="${k.id}" ${filt().kit === k.id ? 'selected' : ''}>${esc(kitName(k))}</option>`).join('')}</select></label>
                         ${kind !== 'matches' ? '<label class="checkbox-line"><input type="checkbox" name="replace"> Remplacer tous les segments de ce test</label>' : ''}
-                        <details class="h-dna-cols"><summary>Colonnes reconnues (à vérifier)</summary>${kind !== 'segments' ? mapSelects(MF, head, mMap, 'm_') : ''}${kind !== 'matches' ? `<h4>Segments</h4>${mapSelects(SEG_FIELDS, head, sMap, 's_')}` : ''}</details>`};
+                        <details class="h-dna-cols"><summary>Colonnes reconnues (à vérifier)</summary>${kind !== 'segments' ? mapSelects(MF, head, mMap, 'm_') : ''}${kind !== 'matches' ? `<h4>${i18n('Segments')}</h4>${mapSelects(SEG_FIELDS, head, sMap, 's_')}` : ''}</details>`};
             },
             run: async (an, fs, body) => {
                 const {head, rows, kind, thousands, company, ga} = an.data, kitId = Number(body.querySelector('[name=kit]').value);
@@ -540,7 +542,7 @@
     function groupDialog(g = {}) {
         ext.openDialog({eyebrow: 'ADN', title: g.id ? 'Modifier le groupe' : 'Nouveau groupe', submitLabel: 'Enregistrer',
             body: `<label>${i18n('Nom', {ctx: 'adn'})}<input name="name" required value="${esc(g.name || '')}" placeholder="${esc(i18n('Branche Martin (Bretagne)'))}"></label><label>Couleur<input type="color" name="color" value="${esc(color(g.color || PALETTE[data.groups.length % PALETTE.length]))}"></label>
-                <label>Côté<select name="side">${SIDES.map(([v, l]) => `<option value="${v}" ${(g.side || '') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label><label>Couple d’ancêtres supposé<input name="ancestor" value="${esc(g.ancestor || '')}"></label><label>Notes<textarea name="notes" rows="3">${esc(g.notes || '')}</textarea></label>`,
+                <label>Côté<select name="side">${SIDES.map(([v, l]) => `<option value="${v}" ${(g.side || '') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label><label>Couple d’ancêtres supposé<input name="ancestor" value="${esc(g.ancestor || '')}"></label><label>${i18n('Notes')}<textarea name="notes" rows="3">${esc(g.notes || '')}</textarea></label>`,
             onDelete: g.id && !kiosk() ? async () => { const r = await post('delete_dna_group', {id: g.id}); await refresh(); undoRestore(i18n('Groupe « {name} » supprimé', {name: g.name}), r.result?.undo, () => post('delete_dna_group', {id: g.id})); } : undefined,
             onSubmit: async f => { const v = Object.fromEntries(new FormData(f)); try { await post('save_dna_group', {id: g.id || 0, ...v}); await refresh(); } catch (e) { toast(e.message, 'error'); return false; } }});
     }
@@ -562,9 +564,9 @@
             UIx().menuAt?.(b, [{icon: '↗', label: i18n('Voir ses correspondances'), run: () => { filt().group = g.id; go('matches'); }}, ro ? null : {icon: '✎', label: i18n('Modifier'), run: () => groupDialog(g)},
                 ro ? null : '-', ro ? null : {icon: '🗑', label: i18n('Supprimer'), danger: true, run: async () => { const r = await post('delete_dna_group', {id: g.id}); await refresh(); undoRestore(i18n('Groupe « {name} » supprimé', {name: g.name}), r.result?.undo, () => post('delete_dna_group', {id: g.id})); }}].filter(Boolean), {title: `« ${g.name.slice(0, 50)} »`}); }));
         root.querySelectorAll('[data-dna-gmatches]').forEach(b => b.addEventListener('click', () => { filt().group = Number(b.dataset.dnaGmatches); go('matches'); }));
-        root.querySelector('[data-dna-leedsmake]')?.addEventListener('click', async () => { const L = leeds(Number(filt().kit) || 0);
+        root.querySelector('[data-dna-leedsmake]')?.addEventListener('click', async e => { const L = leeds(Number(filt().kit) || 0), b = e.currentTarget; b.disabled = true; // double clic : chaque groupe une seule fois
             try { for (const [i, c] of L.clusters.entries()) { const name = `Leeds ${i + 1} (${c.seed.name})`, old = data.groups.find(g => g.name === name); const gid = old ? old.id : (await post('save_dna_group', {name, color: PALETTE[i % PALETTE.length], notes: i18n('Créé par la méthode de Leeds autour de {name} ({cm} cM).', {name: c.seed.name, cm: fmt(c.seed.shared_cm)})})).result.id; await post('bulk_dna_matches', {ids: c.members.map(m => m.id), add_group: gid}); }
-                toast(`${plural(L.clusters.length, 'groupe créé', 'groupes créés')}.`); await refresh(); } catch (e) { toast(e.message, 'error'); } });
+                toast(`${plural(L.clusters.length, 'groupe créé', 'groupes créés')}.`); await refresh(); } catch (e) { toast(e.message, 'error'); } finally { b.disabled = false; } });
     }};
 
     /* ═════════ 🔗 Groupes automatiques (façon « AutoCluster ») ═════════
@@ -620,7 +622,7 @@
     RENDER.auto = {html() {
         const f = filt(), kit = Number(f.kit) || data.kits[0]?.id || 0, A2 = autoClusters(kit, tree && treeKit === kit ? tree : null), p = prefs();
         return `${header('ADN', '🔗 Groupes automatiques', 'Les correspondances qui se correspondent entre elles forment des grappes : chaque grappe descend en général d’un même couple d’ancêtres. Le calcul utilise les « correspondances en commun » notées ou importées, et les segments qui se chevauchent sur un même chromosome.')}
-            <div class="h-dna-filters"><label>Test<select data-auto-kit>${data.kits.map(k => `<option value="${k.id}" ${k.id === kit ? 'selected' : ''}>${esc(kitName(k))}</option>`).join('')}</select></label><label><span data-help="${esc(i18n('Les groupes (clusters) rassemblent les correspondances qui se partagent entre elles : chaque groupe a souvent un même couple d’ancêtres. Garde de 30 à 600 cM pour éviter les parents trop proches et le bruit.'))}" data-help-faq="ADN">De</span><input data-unit="cM" type="number" min="0" data-auto-p="autoMin" value="${esc(p.autoMin ?? 30)}"></label><label>à<input data-unit="cM" type="number" min="0" data-auto-p="autoMax" value="${esc(p.autoMax ?? 600)}"></label></div>
+            <div class="h-dna-filters"><label>Test<select data-auto-kit>${data.kits.map(k => `<option value="${k.id}" ${k.id === kit ? 'selected' : ''}>${esc(kitName(k))}</option>`).join('')}</select></label><label><span data-help="${esc(i18n('Les groupes (clusters) rassemblent les correspondances qui se partagent entre elles : chaque groupe a souvent un même couple d’ancêtres. Garde de 30 à 600 cM pour éviter les parents trop proches et le bruit.'))}" data-help-faq="ADN">${i18n('De')}</span><input data-unit="cM" type="number" min="0" data-auto-p="autoMin" value="${esc(p.autoMin ?? 30)}"></label><label>à<input data-unit="cM" type="number" min="0" data-auto-p="autoMax" value="${esc(p.autoMax ?? 600)}"></label></div>
             <p class="muted">${i18n('{n} entre {lo} et {hi} cM ; {shared} avec des correspondances en commun, {links} de segments. Les très proches parents (au-delà de {hi} cM) sont écartés : ils correspondent à tout le monde.', {n: plural(A2.pool.length, 'correspondance', 'correspondances'), lo: A2.lo, hi: A2.hi, shared: fmt(A2.withShared), links: plural(A2.segLinks, 'chevauchement', 'chevauchements')})}</p>
             ${A2.clusters.length ? `<div class="h-dna-auto">${clusterMatrix(A2)}<div class="h-dna-cl-list">${A2.clusters.map(c => `<article class="card h-dna-cl" style="--c:${c.color}"><h3><span class="h-dna-gchip" style="--c:${c.color}">${i18n('Grappe {n}', {n: c.k + 1})}</span> <small class="muted">${i18n('{n} correspondances · {lo}–{hi} cM · liens {pct} %', {n: c.members.length, lo: fmt(c.members.at(-1).shared_cm), hi: fmt(c.members[0].shared_cm), pct: Math.round(c.density * 100)})}</small></h3>
                     <p>${c.couple ? `${c.sure ? i18n('🎯 Ancêtres communs') : i18n('🤔 Ancêtres probables')} : <b>${esc(coupleLabel(c.couple, tree))}</b> <small class="muted">(${esc(i18n(GEN_NAMES[genOf(c.couple)] || ''))}${c.side ? ', ' + esc(tl(SIDES, c.side).toLowerCase()) : ''})</small>` : `<span class="muted">${c.side ? i18n('Ancêtre commun encore inconnu (côté {side}) : place une de ces correspondances dans l’arbre (fiche liée), ou ajoute ses noms de famille.', {side: esc(tl(SIDES, c.side).toLowerCase())}) : i18n('Ancêtre commun encore inconnu : place une de ces correspondances dans l’arbre (fiche liée), ou ajoute ses noms de famille.')}</span>`}</p>
@@ -634,11 +636,11 @@
         root.querySelector('[data-auto-kit]')?.addEventListener('change', e => { filt().kit = Number(e.target.value); go('auto'); });
         root.querySelectorAll('[data-auto-p]').forEach(i => i.addEventListener('change', () => { const p = prefs(); p[i.dataset.autoP] = num(i.value); savePrefs(p); go('auto'); }));
         if (kit() && treeKit !== kit()) loadTree(kit()).then(() => { if (S().adnTab === 'auto') go('auto'); });
-        root.querySelector('[data-auto-make]')?.addEventListener('click', async () => { const A2 = autoClusters(kit(), tree);
+        root.querySelector('[data-auto-make]')?.addEventListener('click', async e => { const A2 = autoClusters(kit(), tree), b = e.currentTarget; b.disabled = true;
             try { for (const c of A2.clusters) { const name = `Grappe ${c.k + 1} (${c.members[0].name})`, old = data.groups.find(g => g.name === name);
                 const gid = old ? old.id : (await post('save_dna_group', {name, color: c.color, side: c.side, ancestor: c.couple ? coupleLabel(c.couple, tree) : '', notes: i18n('Groupe automatique : {n} correspondances qui se correspondent entre elles.', {n: c.members.length})})).result.id;
                 await post('bulk_dna_matches', {ids: c.members.map(m => m.id), add_group: gid}); if (c.side) await post('bulk_dna_matches', {ids: c.members.filter(m => !m.side).map(m => m.id), side: c.side}); }
-                toast(i18n(A2.clusters.length > 1 ? '{n} groupes créés ou mis à jour.' : '{n} groupe créé ou mis à jour.', {n: fmt(A2.clusters.length)})); await refresh(); } catch (e) { toast(e.message, 'error'); } });
+                toast(i18n(A2.clusters.length > 1 ? '{n} groupes créés ou mis à jour.' : '{n} groupe créé ou mis à jour.', {n: fmt(A2.clusters.length)})); await refresh(); } catch (e) { toast(e.message, 'error'); } finally { b.disabled = false; } });
     }};
 
     /* ═════════ 📍 Placement probable d'un cousin ═════════
@@ -659,8 +661,9 @@
             if (DIRECT.includes(r.code)) { direct += r.p; return; }
             const opt = REL_GEN[r.code] || []; if (!opt.length) return;
             const younger = 1 / (1 + Math.exp(-diff / 12)); // né après le testeur → l'ancêtre commun est le plus proche
-            opt.forEach(([g, half], k) => {
-                const wOpt = opt.length === 1 ? 1 : (diff ? (k === 0 ? younger : 1 - younger) : .5);
+            const near = Math.min(...opt.map(o => o[0])); // le plus proche : la plus petite génération (AU = oncle en G2, neveu en G1)
+            opt.forEach(([g, half]) => {
+                const wOpt = opt.length === 1 ? 1 : (diff ? (g === near ? younger : 1 - younger) : .5);
                 for (let s = 1 << g; s < 2 << g; s += 2) {
                     let w = r.p * wOpt / (1 << (g - 1)), why = [];
                     const cs = coupleSide(s); if (side === 'paternal' || side === 'maternal') { if (cs !== side) w *= .03; else why.push(i18n('côté')); }
@@ -730,7 +733,7 @@
             <div class="card">${svg}</div>
             <h3>Chevauchements (triangulation possible) <small>${fmt(ov.length)}</small></h3>
             ${ov.length ? `<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Chr</th><th>De (Mb)</th><th>À (Mb)</th><th>Correspondance 1</th><th>Correspondance 2</th></tr></thead><tbody>${ov.slice(0, 300).map(o => `<tr><td>${o.c}</td><td>${fmt(mb(o.a), 1)}</td><td>${fmt(mb(o.b), 1)}</td><td>${esc(segName(o.s1))}</td><td>${esc(segName(o.s2))}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">📭</span><span class="empty-line-text">Aucun pour l’instant.</span></p>'}
-            <h3>Segments</h3><div class="data-table-wrap"><table class="data-table"><thead><tr><th>Chr</th><th>Début</th><th>Fin</th><th>cM</th><th>SNP</th><th>Correspondance</th><th>Ancêtre</th><th></th></tr></thead><tbody>${segs.slice(0, 2000).map(s => `<tr><td>${esc(s.chromosome)}</td><td>${fmt(mb(s.start), 2)}</td><td>${fmt(mb(s.end), 2)}</td><td>${fmt(s.cm, 1)}</td><td>${s.snps ? fmt(s.snps) : ''}</td><td>${esc(segName(s))}</td><td>${esc(s.ancestor)}</td><td><button type="button" class="icon-action" data-dna-segdel="${s.id}" title="Supprimer">✕</button></td></tr>`).join('') || `<tr><td colspan="8">${A().empty('Aucun segment.')}</td></tr>`}</tbody></table></div>`;
+            <h3>${i18n('Segments')}</h3><div class="data-table-wrap"><table class="data-table"><thead><tr><th>Chr</th><th>Début</th><th>${i18n('Fin')}</th><th>cM</th><th>SNP</th><th>Correspondance</th><th>Ancêtre</th><th></th></tr></thead><tbody>${segs.slice(0, 2000).map(s => `<tr><td>${esc(s.chromosome)}</td><td>${fmt(mb(s.start), 2)}</td><td>${fmt(mb(s.end), 2)}</td><td>${fmt(s.cm, 1)}</td><td>${s.snps ? fmt(s.snps) : ''}</td><td>${esc(segName(s))}</td><td>${esc(s.ancestor)}</td><td><button type="button" class="icon-action" data-dna-segdel="${s.id}" title="Supprimer">✕</button></td></tr>`).join('') || `<tr><td colspan="8">${A().empty('Aucun segment.')}</td></tr>`}</tbody></table></div>`;
     }, bind(root) {
         const f = filt();
         root.querySelector('[data-dna-ck]')?.addEventListener('change', e => { f.kit = Number(e.target.value); go('chromo'); });
@@ -739,7 +742,7 @@
             if (sg) undoRestore(i18n('Segment supprimé'), {segments: [{...sg, start_pos: sg.start, end_pos: sg.end}]}); }));
         const kit = () => Number(f.kit) || data.kits[0]?.id || 0;
         root.querySelector('[data-dna-segadd]').addEventListener('click', () => { if (!kit()) return toast('Ajoute d’abord un test.', 'error');
-            ext.openDialog({eyebrow: 'ADN', title: 'Nouveau segment', submitLabel: 'Ajouter', body: `<div class="form-grid"><label>Chromosome<select name="chromosome">${CHR.map(([c]) => `<option>${c}</option>`).join('')}</select></label><label>cM<input name="cm" inputmode="decimal"></label><label>Début (Mb ou paires de bases)<input name="start" inputmode="decimal" required></label><label>Fin<input name="end" inputmode="decimal" required></label>
+            ext.openDialog({eyebrow: 'ADN', title: 'Nouveau segment', submitLabel: 'Ajouter', body: `<div class="form-grid"><label>Chromosome<select name="chromosome">${CHR.map(([c]) => `<option>${c}</option>`).join('')}</select></label><label>cM<input name="cm" inputmode="decimal"></label><label>Début (Mb ou paires de bases)<input name="start" inputmode="decimal" required></label><label>${i18n('Fin')}<input name="end" inputmode="decimal" required></label>
                 <label>Correspondance<select name="match_id"><option value="0">—</option>${data.matches.filter(m => m.kit_id === kit()).slice(0, 3000).map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select></label><label>Ancêtre supposé<input name="ancestor"></label><label>Côté<select name="side">${SIDES.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></label><label>Couleur<input type="color" name="color" value="#4e79a7"></label></div>`,
                 onSubmit: async fm => { const v = Object.fromEntries(new FormData(fm)); try { const r = await post('save_dna_segments', {kit_id: kit(), rows: [{...v, match_id: Number(v.match_id), start: num(v.start), end: num(v.end), cm: num(v.cm)}]}); if (!r.result?.n) { toast('Segment refusé : vérifie le chromosome, et que la fin est après le début.', 'error'); return false; } await refresh(); } catch (e) { toast(e.message, 'error'); return false; } }}); });
         root.querySelector('[data-dna-segimport]').addEventListener('click', () => { if (!kit()) return toast('Ajoute d’abord un test.', 'error'); importDialog(undefined, 'segments'); });
@@ -1032,5 +1035,5 @@
     };
     new MutationObserver(() => { document.querySelectorAll('[data-dna-host]:not([data-dna-done])').forEach(b => fillHost(b)); }).observe(document.documentElement, {childList: true, subtree: true});
 
-    ext.dnaInternals = {guess, SCP, overlaps, leeds: k => leeds(k), autoMap, sideOf, prefs, lawHtml, cmFor, endoOf, sharedPairs, phaseCoverage, STATUSES};
+    ext.dnaInternals = {guess, SCP, placeMatch, overlaps, leeds: k => leeds(k), autoMap, sideOf, prefs, lawHtml, cmFor, endoOf, sharedPairs, phaseCoverage, STATUSES};
 })();

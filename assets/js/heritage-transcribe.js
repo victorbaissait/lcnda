@@ -618,7 +618,7 @@
             if (sorted) { const was = t.id && area.value.trim() ? {...snapText(), noms: JSON.parse(JSON.stringify(t.data.noms || [])), pages: pages.slice()} : null;
                 if (was) versionBefore('Avant « Texte remis dans l’ordre des pages »');
                 reorderText(sorted); pages = sorted.pages; changed = true;
-                if (was) setTimeout(() => A().undoToast?.(i18n('📑 Le texte suit l’ordre des pages du document'), {icon: '📑', undo: () => { putText(was); t.data.noms = was.noms; t.data.pages = was.pages; touch(); BK?.paint(); runDetect({quiet: true, silent: true}); }}), 300); }
+                if (was) setTimeout(() => A().undoToast?.(i18n('📑 Le texte suit l’ordre des pages du document'), {icon: '📑', ...still(() => { putText(was); t.data.noms = was.noms; t.data.pages = was.pages; touch(); BK?.paint(); runDetect({quiet: true, silent: true}); })}), 300); }
             // les repères suivent l'ordre des pages (« — page 3 — » après un glisser)
             const mk = PG.marks(area.value);
             for (let j = mk.length - 1; j >= 0; j--) { const n = ids.indexOf(Number(pages[j + 1])) + 1; if (n > 0 && mk[j].n !== n) { spliceText(mk[j].at, mk[j].end, PG.markerText(n)); changed = true; } }
@@ -649,7 +649,7 @@
             const now = {...snapText(), noms: JSON.parse(JSON.stringify(t.data.noms || []))};
             const put = x => { putText(x); t.data.noms = JSON.parse(JSON.stringify(x.noms)); touch(); BK?.paint(); runDetect({quiet: true, silent: true}); };
             status(msg);
-            A().undoToast?.(msg, {icon: '📑', undo: () => put(was), redo: () => put(now)});
+            A().undoToast?.(msg, {icon: '📑', ...still(() => put(was), () => put(now))});
         }
         /** 📑 clic droit sur des lignes choisies : « Mettre dans la page N » (les lignes entières ; à la fin d'une page d'avant, au début d'une page d'après) */
         function toPageItems() {
@@ -762,7 +762,7 @@
                 if (b.dataset.txDraft === 'drop') { dropDraft(); return; }
                 const was = {...snapText(), fields: Object.fromEntries(['title', 'kind', 'date_text', 'place', 'source'].map(k => [k, $(`[data-tx="${k}"]`).value]))};
                 const put = x => { Object.entries(x.fields || {}).forEach(([k, val]) => { const el = $(`[data-tx="${k}"]`); if (el && typeof val === 'string') { el.value = val; t[k] = val; } }); putText({body: x.body, zones: Array.isArray(x.zones) ? x.zones : [], people: Array.isArray(x.people) ? x.people : [], reviewed: Array.isArray(x.reviewed) ? x.reviewed : []}); };
-                put(d); A().undoToast?.(i18n('Brouillon repris (pas encore enregistré)'), {undo: () => put(was), redo: () => put(d), icon: '📝'}); });
+                put(d); A().undoToast?.(i18n('Brouillon repris (pas encore enregistré)'), {...still(() => put(was), () => put(d)), icon: '📝'}); });
         }
         /** « (page 3, ligne 7) » d'une position du texte (un seul texte sur plusieurs pages) ; null sinon */
         const pageRef = pos => { if (pageForm !== 'one' || PAGES.length < 2 || !(pos >= 0)) return null; const li = PG.lineOf(area.value, pos), id = Number((t.data.pages || [])[li.seg] || 0), i = PAGES.findIndex(p => Number(p.media_id) === id); if (i < 0) return null;
@@ -1053,7 +1053,7 @@
             const bar = $('[data-tx-zonebar]'), z = t.data.zones.find(q => q.id === selZone); bar.hidden = !z; if (!z) return;
             requestAnimationFrame(() => { if (!bar.hidden) dlg.style.setProperty('--h-tx-toast-bottom', `${Math.max(24, Math.round(innerHeight - bar.getBoundingClientRect().top + 8))}px`); }); // 18 : les messages au-dessus de la barre
             const linked = z.e > z.s;
-            bar.innerHTML = `<b>Zone</b> ${linked ? `« ${esc(t.body.slice(z.s, z.e).slice(0, 60))}${z.e - z.s > 60 ? '…' : ''} »` : `<span class="muted">${i18n('pas encore reliée au texte')}</span>`}
+            bar.innerHTML = `<b>${i18n('Zone')}</b> ${linked ? `« ${esc(t.body.slice(z.s, z.e).slice(0, 60))}${z.e - z.s > 60 ? '…' : ''} »` : `<span class="muted">${i18n('pas encore reliée au texte')}</span>`}
                 <button type="button" class="button small secondary" data-tx-zlink title="${esc(i18n('Relier cette zone au passage choisi dans le texte'))}">🔗 ${i18n('Au passage choisi')}</button><select data-tx-zkind title="${esc(i18n('Ce qu’est cette zone : « ⛔ À ne pas lire » est sautée par la lecture automatique et les exports ; les autres donnent l’ordre de lecture et la sorte de bloc (ALTO, PAGE)'))}">${(TXX()?.KINDS || []).map(([v, ic, l]) => `<option value="${v}"${(z.kind || '') === v ? ' selected' : ''}>${ic} ${esc(i18n(l))}</option>`).join('')}</select><input data-tx-znote placeholder="${esc(i18n('Note (mot illisible, signature…)'))}" value="${esc(z.note || '')}" maxlength="300">${zcolorHtml(z.c || COLORS[t.data.zones.indexOf(z) % COLORS.length])}<button type="button" class="button small secondary" data-tx-cmd="htrzone" title="${esc(i18n('Lire l’écriture à la main dans cette zone seulement'))}">✨ ${i18n('Lire cette zone')}</button>${z.kind === 'sign' && ext.openSeals ? `<button type="button" class="button small secondary" data-tx-zsign title="${esc(i18n('Ouvrir cette signature dans « Signatures et sceaux » : le papier s’efface, l’encre devient un tracé net'))}">✍️ ${i18n('Détourer la signature')}</button>` : ''}<button type="button" class="button small danger" data-tx-zdel title="${esc(i18n('Supprimer la zone (Suppr) — « ↶ Annuler » la remet'))}">🗑</button>
                 <small class="muted h-tx-zkeys" title="${esc(i18n('Glisse la zone pour la déplacer, tire une des 8 poignées pour changer sa taille'))}">↔ ${i18n('glisser · poignées · flèches · Maj + flèches · ⌘Z')}</small>`;
         }
@@ -1268,7 +1268,7 @@
                 <select data-tx-prole="${i}" title="${esc(i18n('Rôle dans l’acte'))}">${['', 'sujet', 'parent', 'conjoint', 'conjoint défunt', 'défunt', 'parrain', 'marraine', 'témoin', 'déclarant', 'officiant', 'officier', 'notaire', 'autre'].map(r => `<option value="${r}" ${p.role === r ? 'selected' : ''}>${r ? esc(i18n(r, {ctx: 'role'})) : i18n('— rôle —')}</option>`).join('')}</select>
                 ${p.person_id ? `<button type="button" class="h-tx-linked" data-tx-popen="${p.person_id}" title="${esc(i18n('Ouvrir la fiche'))}">👤 ${(window.LCNDA_APP?.personNameSlot?.(p.person_id) || '…')}</button><button type="button" class="link-button" data-tx-punlink="${i}" title="${esc(i18n('La personne reste dans l’acte, sans fiche reliée'))}">${i18n('Retirer le lien')}</button>` : `<button type="button" class="button small secondary" data-tx-plink="${i}">🔗 ${i18n('Relier…')}</button>`}<button type="button" class="icon-button" data-tx-pdel="${i}" title="${esc(i18n('Retirer de l’acte'))}" aria-label="${esc(i18n('Retirer de l’acte'))}">×</button></li>`).join('')}</ul>` : '';
             const groups = [['person', `👤 ${i18n('Noms repérés')}`], ['date', `📅 ${i18n('Dates')}`], ['place', `📍 ${i18n('Lieux')}`], ['job', `🔨 ${i18n('Métiers')}`]].map(([k, l]) => { const list = found.filter(f => f.type === k); if (!list.length) return '';
-                return `<h4>${l} <small class="muted">${list.length}</small>${k === 'person' ? ` <button type="button" class="link-button" data-tx-keepall>${i18n('tout garder')}</button>` : ''}</h4><div class="h-tx-chips">${list.map(f => `<span class="h-tx-chip is-${k}"><button type="button" data-tx-goto="${f.s}:${f.e}" title="${esc(i18n('Montrer dans le texte'))}">${esc(f.label)}${f.role ? ` <i>${esc(f.role)}</i>` : ''}</button>${k === 'person' ? `${(matchCache.get(f.label) || []).slice(0, 2).map(m => `<button type="button" class="h-tx-match" data-tx-match="${found.indexOf(f)}:${m.id}" title="${esc(i18n('Garder et relier à cette fiche'))}">↔ ${esc(m.name)} <small>${esc(m.years)}</small></button>`).join('')}<button type="button" data-tx-keep="${found.indexOf(f)}" title="${esc(i18n('Garder dans les personnes de l’acte'))}">＋</button>` : k === 'date' && f.iso ? `<button type="button" data-tx-setdate="${esc(f.label)}" title="${esc(i18n('Date de l’acte'))}">⇢ date</button>` : k === 'place' ? `<button type="button" data-tx-setplace="${esc(f.label)}" title="${esc(i18n('Lieu de l’acte'))}">⇢ ${i18n('lieu')}</button>` : ''}</span>`).join('')}</div>`; }).join('');
+                return `<h4>${l} <small class="muted">${list.length}</small>${k === 'person' ? ` <button type="button" class="link-button" data-tx-keepall>${i18n('tout garder')}</button>` : ''}</h4><div class="h-tx-chips">${list.map(f => `<span class="h-tx-chip is-${k}"><button type="button" data-tx-goto="${f.s}:${f.e}" title="${esc(i18n('Montrer dans le texte'))}">${esc(f.label)}${f.role ? ` <i>${esc(f.role)}</i>` : ''}</button>${k === 'person' ? `${(matchCache.get(f.label) || []).slice(0, 2).map(m => `<button type="button" class="h-tx-match" data-tx-match="${found.indexOf(f)}:${m.id}" title="${esc(i18n('Garder et relier à cette fiche'))}">↔ ${esc(m.name)} <small>${esc(m.years)}</small></button>`).join('')}<button type="button" data-tx-keep="${found.indexOf(f)}" title="${esc(i18n('Garder dans les personnes de l’acte'))}">＋</button>` : k === 'date' && f.iso ? `<button type="button" data-tx-setdate="${esc(f.label)}" title="${esc(i18n('Date de l’acte'))}">⇢ ${i18n('date')}</button>` : k === 'place' ? `<button type="button" data-tx-setplace="${esc(f.label)}" title="${esc(i18n('Lieu de l’acte'))}">⇢ ${i18n('lieu')}</button>` : ''}</span>`).join('')}</div>`; }).join('');
             const lg = aideLang($('[data-tx-lang]').value), kw = lg && found.length + people.length ? (window.LCNDA_AIDE_LECTURE?.known?.(area.value, lg) || []) : [];
             const words = kw.length ? `<h4>📖 ${esc(i18n('Mots connus ({lang})', {lang: langName(lg).toLowerCase()}))} <small class="muted">${kw.length}</small></h4><div class="h-tx-chips">${kw.map(w => `<span class="h-tx-chip is-word"><button type="button" data-tx-lookword="${esc(String(w.item.t).split(',')[0].trim())}" title="${esc(i18n('Ouvrir dans 📖 Aide à la lecture'))}">${esc(w.word)} <i>${esc(w.item.d.length > 48 ? `${w.item.d.slice(0, 46)}…` : w.item.d)}</i></button></span>`).join('')}</div>` : '';
             const ex = lastExtract && (found.length || lastRich?.people.length) ? lastExtract : null;
@@ -1453,6 +1453,8 @@
         const snapText = () => ({body: area.value, zones: t.data.zones.map(z => ({...z})), people: t.data.people.map(p => ({...p})), reviewed: [...(t.data.reviewed || [])]});
         function putText(x) { flushCommit(); area.value = x.body; before = x.body; t.body = x.body; t.data.zones = (x.zones || []).map(z => ({...z})); t.data.people = (x.people || []).map(p => ({...p})); t.data.reviewed = [...(x.reviewed || [])];
             if (!t.data.zones.some(z => z.id === selZone)) selZone = null; txFix = []; touch(); drawZones(); paintPeople(); if (!findBar.hidden) findRun(); flushCommit(); }
+        /** « ↶ Annuler » / « ↷ Rétablir » d'un geste qui a remplacé tout le texte : seulement tant que rien n'a été tapé depuis ; après, le ↶ de l'outil défait pas à pas */
+        const still = (undo, redo = null) => { let last = area.value; const go = f => f && (() => { if (area.value !== last) throw new Error(i18n('d’autres changements ont suivi : utilise ↶ dans la barre de l’outil')); f(); last = area.value; }); return {undo: go(undo), redo: go(redo)}; };
         /** juste avant un gros changement (tout remplacer, propositions sûres, lecture mise dans le texte) : une version automatique, si l'acte est enregistré */
         function versionBefore(label, x = null) { const b = x ? x.body : area.value; if (!t.id || !b.trim()) return; post('save_act_transcription_version', {act_id: t.id, label, body: b, data: {zones: x ? x.zones : t.data.zones, people: x ? x.people : t.data.people, reviewed: (x ? x.reviewed : t.data.reviewed) || []}, auto: 1}).then(() => VS?.soon(), () => {}); }
         async function openVersions() {
@@ -1467,7 +1469,7 @@
                 preview: async v => ({text: v ? (await get(v.id)).body : area.value}),
                 keepNow: label => post('save_act_transcription_version', {act_id: t.id, label, body: area.value, data: dataOf(), auto: 1}),
                 restore: async v => { const x = await get(v.id), was = snapText(), to = {body: x.body, zones: x.data?.zones || [], people: x.data?.people || [], reviewed: x.data?.reviewed || []}; putText(to);
-                    return {undo: () => putText(was), redo: () => putText(to)}; },
+                    return still(() => putText(was), () => putText(to)); },
                 rename: (v, label) => post('rename_act_transcription_version', {id: v.id, label}),
                 remove: async v => { const r = await post('delete_act_transcription_version', {id: v.id}); full.delete(v.id); return {undo: () => post('restore_act_transcription_version', {version: (r.result || r).version})}; },
                 removeMany: async vs => { const r = await ext.txCtx.removeVersions(vs); vs.forEach(v => full.delete(v.id)); return r; }, onChange: () => VS?.soon(), // 🗑 plusieurs cochées, une seule ↶ Annuler ; la bande suit
@@ -1499,7 +1501,7 @@
                 const was = snapText(), to = {body: x.body, zones: x.data?.zones || [], people: x.data?.people || [], reviewed: x.data?.reviewed || []};
                 const hWas = Number(t.data.hinted) || 0, hTo = Number(x.data?.meta?.hints) || 0, put = (o, h) => { t.data.hinted = h; putText(o); }; // 🧠 les mots [?] de cette lecture : « lu avec un indice »
                 put(to, hTo); status(i18n('Version mise dans le texte (à relire)'));
-                A().undoToast?.(i18n('« {x} » est maintenant ta version (l’ancienne est gardée dans 🕘 Versions)', {x: ext.txCtx.chipOf(v)[1]}), {undo: () => put(was, hWas), redo: () => put(to, hTo), icon: '🕘'}); },
+                A().undoToast?.(i18n('« {x} » est maintenant ta version (l’ancienne est gardée dans 🕘 Versions)', {x: ext.txCtx.chipOf(v)[1]}), {...still(() => put(was, hWas), () => put(to, hTo)), icon: '🕘'}); },
             compare: v => openCompare([v.id]),
             compareLines: v => openCompare([v.id], 'line'), // ⚖️ « Comparer ligne à ligne » (≡ Par lignes, ✍ Ma lecture)
             current: () => area.value, zones: () => t.data.zones.map((z, i) => ({s: z.s, e: z.e, c: z.c || COLORS[i % COLORS.length]})), // ≡ l'aperçu « Par lignes » : mes lignes, leurs couleurs
@@ -1525,10 +1527,10 @@
                 const to = {body, zones: R.zones, people: x.data?.people || [], reviewed: []}, hTo = Number(x.data?.meta?.hints) || 0, w = {v, body, was: mine, wasHinted: cur ? cur.wasHinted : hHere};
                 const put = (o, h, ww) => { t.data.hinted = h; putText(o); VS.setWorking(ww); };
                 put(to, hTo, w); status(R.unlinked ? i18n(R.unlinked > 1 ? '{n} zones à relier aux lignes de cette version' : '{n} zone à relier aux lignes de cette version', {n: R.unlinked}) : i18n('Zones reliées aux lignes de cette version'));
-                A().undoToast?.(i18n('Tu travailles sur « {x} » dans l’éditeur (ton texte est gardé)', {x: C.chipOf(v)[1]}), {undo: () => put(here, hHere, cur), redo: () => put(to, hTo, w), icon: '✎'}); },
+                A().undoToast?.(i18n('Tu travailles sur « {x} » dans l’éditeur (ton texte est gardé)', {x: C.chipOf(v)[1]}), {...still(() => put(here, hHere, cur), () => put(to, hTo, w)), icon: '✎'}); },
             back: async () => { const w = VS.working(); if (!w) return; await keepWork(w); const here = snapText(), hHere = Number(t.data.hinted) || 0;
                 const put = (o, h, ww) => { t.data.hinted = h; putText(o); VS.setWorking(ww); }; put(w.was, w.wasHinted, null); status(i18n('Retour à ta version'));
-                A().undoToast?.(i18n('Retour à ta version'), {undo: () => put(here, hHere, w), redo: () => put(w.was, w.wasHinted, null), icon: '↩'}); },
+                A().undoToast?.(i18n('Retour à ta version'), {...still(() => put(here, hHere, w), () => put(w.was, w.wasHinted, null)), icon: '↩'}); },
             keep: w => keepWork(w),
             dim: on => $('[data-tx-editor]')?.classList.toggle('is-dim', on)}) : null;
         /** ✎ en quittant une version : elle garde ses zones reliées ; son texte corrigé → une copie (une lecture n'est jamais écrasée) */
@@ -1543,7 +1545,7 @@
             ext.txCompare.open({actId: t.id, title: $('[data-tx="title"]').value || i18n('Acte'), current: () => area.value, api, post, pick: Array.isArray(pick) ? pick : null, mode: mode === 'line' || mode === 'word' ? mode : '', // 👥 « Seconde lecture » : mot à mot // ⚖️ « Comparer avec ma version » : ces lectures cochées
                 images: PAGES.length > 1 ? PAGES.map((p, i) => ({src: `media/${encodeURIComponent(p.filename)}`, label: pageName(p, i)})) : t.filename ? [{src: origSrc()}] : [], // 🖼 l'image de l'acte à côté des lectures
                 apply: (txt, label) => { versionBefore(label); const was = snapText(), to = {...was, body: txt + (txt.endsWith('\n') ? '' : '\n')}; putText(to); status(i18n('Texte fusionné (à relire)'));
-                    A().undoToast?.(i18n('Lectures fusionnées dans le texte.'), {undo: () => putText(was), redo: () => putText(to)}); }});
+                    A().undoToast?.(i18n('Lectures fusionnées dans le texte.'), still(() => putText(was), () => putText(to))); }});
         }
         /* ─── 🧠 « Aider l'IA » (heritage-transcribe-contexte.js) : le titre, de quoi parle l'acte, les personnes reliées, les indices de la base ;
          * cochés au départ : l'événement, les noms, les lieux (et ❓ pourquoi l'acte). Envoyés avec l'image à la lecture approfondie. ─── */

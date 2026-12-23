@@ -222,7 +222,8 @@ echo json_encode(['id' => $d['id'], 'fields' => $def['fields'], 'v' => $v, 'text
             await pick(`${fx('album')} [data-fx-sadd]`, 'jourd', 'Maison VALOMBRE aujourd’hui');
             assert.strictEqual(await p.$$eval(`${fx('album')} [data-fx-srow]`, x => x.length), 2);
             await p.fill(`${fx('album')} [data-fx-srow]:nth-child(1) [data-fx-scap]`, 'La maison en 1910'); await p.fill(`${fx('album')} [data-fx-srow]:nth-child(2) [data-fx-scap]`, 'La maison aujourd’hui');
-            await p.$eval(`${fx('album')} [data-fx-srow]:nth-child(1) [data-fx-sdown]`, b => b.click()); // ↑ ↓ cachés à la souris : la poignée ⠿ (heritage-dnd.js) les presse await sleep(100);
+            await p.$eval(`${fx('album')} [data-fx-srow]:nth-child(1) [data-fx-sdown]`, b => b.click()); // ↑ ↓ cachés à la souris : la poignée ⠿ (heritage-dnd.js) les presse
+            await sleep(100);
             assert.deepStrictEqual(await p.$$eval(`${fx('album')} [data-fx-scap]`, x => x.map(e => e.value)), ['La maison aujourd’hui', 'La maison en 1910']);
             await p.click(`${fx('album')} [data-fx-srow]:nth-child(2) [data-fx-sdel]`); await toastUndo('diaporama');
             assert.strictEqual(await p.$$eval(`${fx('album')} [data-fx-srow]`, x => x.length), 2, '↶ Annuler');

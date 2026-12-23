@@ -473,7 +473,7 @@
     L.push(
         {id: 'l10v_tableaux', icon: '🖼️', label: T('Tableaux des communes déjà cherchées (Joconde)'), group: 'Le lieu', source: SRC_TXT.tableaux, sourceUrl: 'https://pop.culture.gouv.fr/donnees-ouvertes', enabled: () => on('tableaux'),
             load: async () => (await listRows('tableaux')).map(x => ({...x, author: who(x), src: x.url})),
-            fields: [{key: 'title', label: T('Tableau'), type: 'text'}, {key: 'author', label: T('Peintre'), type: 'text'}, {key: 'date', label: T('Date'), type: 'text'}, {key: 'from', label: T('Année'), type: 'year'},
+            fields: [{key: 'title', label: T('Tableau', {ctx: 'peinture'}), type: 'text'}, {key: 'author', label: T('Peintre'), type: 'text'}, {key: 'date', label: T('Date'), type: 'text'}, {key: 'from', label: T('Année'), type: 'year'},
                 {key: 'commune', label: T('Commune'), type: 'place'}, {key: 'where', label: T('Musée'), type: 'text'}, {key: 'src', label: T('Source'), type: 'url'}],
             period: x => [x.from, x.to]},
         {id: 'l10v_photos', icon: '📷', label: T('Photos anciennes des communes déjà cherchées (Mémoire)'), group: 'Le lieu', source: SRC_TXT.photos, sourceUrl: 'https://pop.culture.gouv.fr/donnees-ouvertes', enabled: () => on('photos'),

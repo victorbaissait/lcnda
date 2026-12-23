@@ -26,7 +26,7 @@
     const pal = spec => R.PALETTES[spec.o?.palette] || R.PALETTES.vive;
     const pick = (spec, i, c) => color(c, pal(spec)[((i % pal(spec).length) + pal(spec).length) % pal(spec).length]);
     const textW = (s, fs) => [...String(s ?? '')].reduce((w, ch) => w + (/[ilI.,:;'!|]/.test(ch) ? .28 : /[mwMW@]/.test(ch) ? .85 : /[A-Z]/.test(ch) ? .66 : /\s/.test(ch) ? .3 : .55), 0) * fs;
-    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
+    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; const n = Math.max(2, Math.ceil(max / fs / .27) + 2); if (s.length > n) s = s.slice(0, n); while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
     const wrap = (s, max, fs, maxLines = 4) => { const out = []; let cur = ''; for (const w of String(s ?? '').split(/\s+/)) { const t = cur ? cur + ' ' + w : w; if (textW(t, fs) > max && cur) { out.push(cur); cur = w; } else cur = t; } if (cur) out.push(cur); return out.length > maxLines ? [...out.slice(0, maxLines - 1), cut(out.slice(maxLines - 1).join(' '), max, fs)] : out; };
     const T = (x, y, s, {size = 12, anchor = 'start', weight = 400, fill = 'currentColor', rotate = 0, baseline = 'middle', style = '', op = 0, halo = ''} = {}) =>
         `<text x="${r2(x)}" y="${r2(y)}" font-size="${r2(size)}" text-anchor="${anchor}" dominant-baseline="${baseline}" font-weight="${weight}" fill="${fill}"${op ? ` fill-opacity="${op}"` : ''}${rotate ? ` transform="rotate(${r2(rotate)} ${r2(x)} ${r2(y)})"` : ''}${style ? ` font-style="${style}"` : ''}${halo ? ` stroke="${halo}" stroke-width="${r2(size / 4)}" stroke-linejoin="round" paint-order="stroke"` : ''}>${esc(s)}</text>`;
@@ -583,7 +583,7 @@
         ['Louis MARTIN', 'Nantes', '1848', '1872'], ['Louis MARTIN', 'Paris', '1872', '1930']].map(([person, place, start, end]) => ({person, place, start, end, county: '', country: 'France', what: ''}));
 
     /* ═════════ « Depuis l'app » : petits outils communs ═════════ */
-    const getF = q => A().api('diagram_famille', {...q, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {})}); // + le groupe de personnes et la période communs (heritage-diagram-options.js)
+    const getF = q => A().api('diagram_famille', {...q, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {}), ...(window.LCNDA_EXT?.diagramLiving?.() || {})}); // 👁 vivants=1 : propriétaire seulement (serveur) // + le groupe de personnes et la période communs (heritage-diagram-options.js)
     const PK = (name, o = {}) => (window.LCNDA_PICKER?.pickerField ? window.LCNDA_PICKER.pickerField({name, kind: 'person', ...o}) : '');
     const startId = () => Number(A().state?.bootstrap?.startPersonId) || null;
     const rootField = (label = 'Personne de départ') => `<span class="pk-lab">${esc(label)}</span>${PK('dfa_root', {value: startId()})}`;
@@ -621,7 +621,7 @@
         bind: (pane, io) => bindApp(pane, async () => {
             const r = await getF({what: 'survival', by: val(pane, 'by'), scope: val(pane, 'scope'), root: rootOf(pane)});
             if (!r.rows?.length) throw new Error('Aucune personne avec une naissance et un décès (ou en vie).');
-            const s = io.spec(); s.rows = r.rows.map(x => ({group: x.group, age: String(x.age), dead: x.dead ? '1' : '0', id: x.id}));
+            const s = io.spec(); s.rows = r.rows.map(x => ({group: x.group, age: String(x.age), dead: x.dead ? '1' : '0', id: x.id, ...(x.year === undefined ? {} : x.year ? {year: x.year} : {priv: '1'}) /* 📅 heritage-diagram-anime-temps.js */}));
             titleIf(s, K.fasurvie.sample(), i18n('Survie par {what}', {what: pane.querySelector('[data-dfa="by"]').selectedOptions[0].textContent.toLowerCase()})); io.apply(s);
             return r.unknown ? i18n('{n} personnes prises dans ta base ({u} sans date de décès laissées de côté).', {n: r.rows.length, u: r.unknown}) : i18n('{n} personnes prises dans ta base.', {n: r.rows.length});
         }),
@@ -792,7 +792,7 @@
     /* ═════════ Un clic : la fiche, ou la liste des personnes concernées ═════════ */
     async function peopleDialog(ids, title, inEditor) {
         const dlg = document.createElement('dialog'); dlg.className = 'modal small-modal choose-list-dialog dfa-people';
-        dlg.innerHTML = `<div class="modal-head"><div><span class="eyebrow">DIAGRAMME</span><h2>${esc(title || i18n('Personnes'))}</h2><p>${esc(plural(ids.length, 'personne'))} — ${esc(inEditor ? i18n('ferme l’éditeur pour ouvrir une fiche') : i18n('un clic ouvre la fiche'))}</p></div><button type="button" class="icon-button" data-x aria-label="Fermer">×</button></div><div class="choose-list" data-dfa-list>${window.LCNDA_UI.spinner('Chargement des personnes…')}</div><div class="modal-actions"><span class="spacer"></span><button type="button" class="button secondary" data-x>Fermer</button></div>`;
+        dlg.innerHTML = `<div class="modal-head"><div><span class="eyebrow">${i18n('DIAGRAMME')}</span><h2>${esc(title || i18n('Personnes'))}</h2><p>${esc(plural(ids.length, 'personne'))} — ${esc(inEditor ? i18n('ferme l’éditeur pour ouvrir une fiche') : i18n('un clic ouvre la fiche'))}</p></div><button type="button" class="icon-button" data-x aria-label="Fermer">×</button></div><div class="choose-list" data-dfa-list>${window.LCNDA_UI.spinner('Chargement des personnes…')}</div><div class="modal-actions"><span class="spacer"></span><button type="button" class="button secondary" data-x>Fermer</button></div>`;
         document.body.appendChild(dlg);
         dlg.addEventListener('close', () => dlg.remove());
         dlg.addEventListener('click', e => {

@@ -112,15 +112,21 @@ function dn5_census(PDO $pdo): array
         foreach ($pdo->query('SELECT id, year, address, place_id FROM census_records ORDER BY year, place_id, id LIMIT 2000') as $r) {
             $rec[(int) $r['id']] = ['cid' => (int) $r['id'], 'year' => (int) $r['year'], 'address' => dn5_cut((string) $r['address'], 100), 'place' => dn5_cut($places[(int) $r['place_id']] ?? '', 100), 'members' => []];
         }
+        $masked = []; $named = [];
         foreach ($pdo->query('SELECT census_id, person_id, display_name, age_text, household_position FROM census_members ORDER BY census_id, is_primary DESC, id') as $m) {
             $cid = (int) $m['census_id']; if (!isset($rec[$cid]) || count($rec[$cid]['members']) >= 40) { continue; }
             $pid = $m['person_id'] !== null ? (int) $m['person_id'] : 0; $y = $rec[$cid]['year'];
             $age = preg_match('/^\s*(\d{1,3})/', (string) $m['age_text'], $mm) ? (int) $mm[1] : null;
-            if ($pid && ($h[$pid] ?? '') === 'private') { continue; }
+            if ($pid && ($h[$pid] ?? '') === 'private') { $masked[$cid] = true; continue; }
             $living = $pid ? ($h[$pid] ?? '') === 'living' : ($y >= $lim && ($age === null || $y - $age > $lim));
             $name = $living ? 'Personne vivante' : ($pid && isset($P[$pid]) ? $P[$pid]['name'] : (dn5_cut((string) $m['display_name'], 80) ?: 'Sans nom'));
+            if ($living) { $masked[$cid] = true; } else { $named[$cid] = true; }
             $rec[$cid]['members'][] = ['name' => $name, 'pid' => $living ? 0 : $pid, 'age' => $living ? null : $age, 'ageText' => $living ? '' : dn5_cut((string) $m['age_text'], 20),
                 'role' => dn5_cut((string) $m['household_position'], 40), 'sex' => !$living && $pid && isset($P[$pid]) ? $P[$pid]['sex'] : 'u'];
+        }
+        foreach ($masked as $cid => $_) { // 🔒 un foyer où personne n'est nommé : pas son adresse ; et pas du tout s'il n'y reste personne
+            if (isset($named[$cid])) { continue; }
+            if (!$rec[$cid]['members']) { unset($rec[$cid]); } else { $rec[$cid]['address'] = ''; $rec[$cid]['place'] = ''; }
         }
         $out = array_values($rec);
     }

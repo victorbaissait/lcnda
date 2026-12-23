@@ -71,7 +71,7 @@
     ]);
     const CODES = LANGS.map(l => l.code);
     const KEY = 'lcnda-langue', COOKIE = 'lcnda_lang', BANNER_KEY = 'lcnda-i18n-banner-closed';
-    const VERSION = 293; // monter avec ?v= de assets/i18n/*.json dans index.php
+    const VERSION = 299; // monter avec ?v= de assets/i18n/*.json dans index.php
     const hasDom = typeof document !== 'undefined' && typeof window !== 'undefined';
     const isCode = c => CODES.includes(String(c || ''));
 
@@ -220,12 +220,64 @@
         const a = dict[c[0]], b = dict[c[1]];
         return a == null && b == null ? null : `${typeof a === 'string' ? a : c[0]} · ${typeof b === 'string' ? b : c[1]}`;
     }
+    /* 🇫🇷 L'accord en français : « {n} personnes » avec n = 1 → « 1 personne » (et les mots accordés qui suivent : « 1 personne
+     * vivante », « 1 personne est… »). Seulement pour un nom connu juste après un nombre {x} ; un texte déjà écrit au singulier ne
+     * bouge pas. Même règle côté serveur : lib/i18n.php (i18n_fr_agree). */
+    const FR_SING = Object.freeze(Object.fromEntries(('personnes:personne enfants:enfant ancêtres:ancêtre fiches:fiche générations:génération vivants:vivant vivantes:vivante '
+        + 'descendants:descendant descendantes:descendante cousins:cousin cousines:cousine frères:frère sœurs:sœur petits-enfants:petit-enfant conjoints:conjoint '
+        + 'mariages:mariage sources:source photos:photo événements:événement individus:individu membres:membre invités:invité invitées:invitée familles:famille '
+        + 'médias:média documents:document actes:acte éléments:élément résultats:résultat notes:note lieux:lieu dates:date années:année jours:jour heures:heure '
+        + 'semaines:semaine ans:an liens:lien lignes:ligne pages:page fichiers:fichier dossiers:dossier listes:liste étiquettes:étiquette albums:album vidéos:vidéo '
+        + 'images:image cartes:carte questions:question réponses:réponse erreurs:erreur alertes:alerte doublons:doublon couples:couple foyers:foyer branches:branche '
+        + 'noms:nom prénoms:prénom métiers:métier villes:ville communes:commune parents:parent oncles:oncle tantes:tante neveux:neveu nièces:nièce filleuls:filleul '
+        + 'parrains:parrain marraines:marraine témoins:témoin hommes:homme femmes:femme garçons:garçon filles:fille objets:objet souvenirs:souvenir '
+        + 'recensements:recensement rappels:rappel pistes:piste enquêtes:enquête hypothèses:hypothèse preuves:preuve segments:segment correspondances:correspondance '
+        + 'étapes:étape voyages:voyage mots:mot lettres:lettre colonnes:colonne modèles:modèle versions:version sauvegardes:sauvegarde modifications:modification '
+        + 'ajouts:ajout tâches:tâche personnages:personnage animaux:animal générations:génération').split(' ').map(x => x.split(':'))));
+    const FR_AGREE = Object.freeze(Object.fromEntries(('vivantes:vivante vivants:vivant confidentielles:confidentielle confidentiels:confidentiel trouvées:trouvée '
+        + 'trouvés:trouvé datées:datée datés:daté placées:placée placés:placé connues:connue connus:connu anciennes:ancienne anciens:ancien possibles:possible '
+        + 'reliées:reliée reliés:relié relevées:relevée relevés:relevé retrouvées:retrouvée retrouvés:retrouvé introuvables:introuvable regroupées:regroupée '
+        + 'regroupés:regroupé proches:proche fusionnées:fusionnée fusionnés:fusionné sourcées:sourcée sourcés:sourcé ajoutées:ajoutée ajoutés:ajouté envoyées:envoyée '
+        + 'envoyés:envoyé retirées:retirée retirés:retiré cachées:cachée cachés:caché masquées:masquée masqués:masqué choisies:choisie choisis:choisi '
+        + 'sélectionnées:sélectionnée sélectionnés:sélectionné supprimées:supprimée supprimés:supprimé créées:créée créés:créé modifiées:modifiée modifiés:modifié '
+        + 'liées:liée liés:lié importées:importée importés:importé manquantes:manquante manquants:manquant inconnues:inconnue inconnus:inconnu nées:née nés:né '
+        + 'mariées:mariée mariés:marié décédées:décédée décédés:décédé différentes:différente différents:différent uniques:unique nouvelles:nouvelle nouveaux:nouveau '
+        + 'enregistrées:enregistrée enregistrés:enregistré vérifiées:vérifiée vérifiés:vérifié rangées:rangée rangés:rangé tirées:tirée tirés:tiré vues:vue vus:vu '
+        + 'restantes:restante restants:restant cochées:cochée cochés:coché seules:seule seuls:seul sont:est ont:a n’ont:n’a n\'ont:n\'a portent:porte manquent:manque attendent:attend '
+        + 'ou:ou et:et').split(' ').map(x => x.split(':'))));
+    const FR_NO_COMMA = new Set(['sont', 'ont', 'n’ont', "n'ont", 'portent', 'manquent', 'attendent', 'ou', 'et']);
+    const FR_NUM = v => (typeof v === 'number' ? v : Number(String(v ?? '').replace(/[\s\u00a0\u202f]/g, '').replace(',', '.')));
+    function frAgree(s, vars) {
+        if (!vars || typeof s !== 'string' || s.indexOf('{') < 0) return s;
+        return s.replace(/\{([a-z_][a-z0-9_]*)\}([ \u00a0\u202f])([\p{L}’'-]+)((?:,?[ \u00a0][\p{L}’'-]+){0,4})/giu, (m, k, sp, noun, rest) => {
+            const one = FR_SING[noun]; if (!one || !Object.prototype.hasOwnProperty.call(vars, k)) return m;
+            const n = FR_NUM(vars[k]); if (!Number.isFinite(n) || Math.abs(n) < 1 || Math.abs(n) >= 2) return m; // 1 seulement (« 0 fiches » reste comme l’app l’écrit)
+            let stop = false;
+            const after = rest.replace(/(,?[ \u00a0])([\p{L}’'-]+)/gu, (w, sp2, word) => { if (stop) return w; const a = FR_AGREE[word]; if (a == null || (sp2[0] === ',' && FR_NO_COMMA.has(word))) { stop = true; return w; } return sp2 + a; }); // après une virgule : un adjectif ou un participe seulement (« 1 fiche seule, reliée à personne »)
+            return `{${k}}${sp}${one}${after}`;
+        });
+    }
+    const memo = new Map(); // ce que le filet a déjà lu → sa traduction
+    /* Un texte déjà traduit ne se retraduit pas : « Prénom » donne « Nombre » en espagnol, et « Nombre » est aussi un mot
+       français (→ « Cantidad »). t() et plural() gardent ce qu'ils ont écrit ; le filet laisse ces textes tels quels.
+       Textes fixes : gardés tous (pas plus que le dictionnaire) ; textes avec un nombre ou un nom : les derniers seulement. */
+    let madeFixed = new Set(), madeNow = new Set(), madeBefore = new Set();
+    const isMade = s => madeFixed.has(s) || madeNow.has(s) || madeBefore.has(s);
+    function made(out, fixed) {
+        if (madeFixed.has(out) || madeNow.has(out)) return out;
+        if (fixed) madeFixed.add(out);
+        else { if (madeNow.size >= 6000) { madeBefore = madeNow; madeNow = new Set(); } madeNow.add(out); }
+        if (memo.size && (dict[out] != null || memo.get(out) != null)) memo.clear(); // le filet l'avait peut-être déjà lu comme un mot français
+        return out;
+    }
     /** t('texte français', {vars, ctx}) : le texte dans la langue choisie, sinon le français */
     function t(text, vars) {
         const s = String(text ?? '');
-        if (lang === 'fr') return interpolate(s, vars);
+        if (lang === 'fr') return interpolate(frAgree(s, vars), vars);
         const v = pick(lookup(s, vars && vars.ctx), vars);
-        return interpolate(v == null ? s : v, vars);
+        if (v == null) return interpolate(frAgree(s, vars), vars);
+        const out = interpolate(v, vars);
+        return made(out, out === v);
     }
     /** a-t-on une traduction ? (pour les outils et les tests) */
     const has = (text, ctx) => lang === 'fr' || lookup(String(text ?? ''), ctx) != null;
@@ -243,13 +295,12 @@
             if (typeof m === 'string') return m;
             return typeof forms === 'string' ? forms : (many || one);
         })();
-        return `${fmtNumber(v)} ${word}`;
+        return made(`${fmtNumber(v)} ${word}`, false);
     }
 
     /* ═════ Le filet : relire la page ═════ */
     const LEAD = /^[\s\p{Extended_Pictographic}\p{So}\p{Sm}️‍⃣·•]+/u;
     const TRAIL = /[\s…:▾▸→↗]+$/u;
-    const memo = new Map();
     const FREE = /^(name|nom|q|who|file|err|n|count|nb|total|h|day|date|year|num)$/i; // variables qui restent telles quelles
     function matchPattern(s) {
         if (!patterns.length || s.length > 160) return null;
@@ -262,7 +313,7 @@
             // la partie variable est traduite elle aussi (« Ajouter {x} » → « Add Key figures ») ; si elle ne l'est pas, le
             // modèle n'est pas pris (pas de phrase à moitié traduite), sauf pour une variable libre : un nom, un nombre, un texte tapé
             let miss = false;
-            const val = k => { const v = vars[k]; if (!/\p{L}/u.test(v) || FREE.test(k) || /\d/.test(v) || v === s) return v; const tv = translateText(v); if (tv == null && !known(v)) miss = true; return tv ?? v; };
+            const val = k => { const v = vars[k]; if (!/\p{L}/u.test(v) || FREE.test(k) || /\d/.test(v) || v === s || isMade(v)) return v; const tv = translateText(v); if (tv == null && !known(v)) miss = true; return tv ?? v; };
             const res = p.out.replace(/\{([a-z_][a-z0-9_]*)\}/gi, (x, k) => (k in vars ? val(k) : x));
             if (miss) continue;
             out = res;
@@ -276,16 +327,17 @@
     function known(v) { const f = String(v).trim().replace(/\s+/g, ' '), lead = (f.match(LEAD) || [''])[0], rest = f.slice(lead.length), core = rest.replace(TRAIL, ''); return dict[f] != null || dict[rest] != null || dict[core] != null; }
     /** traduire un texte entier tel qu'il est écrit dans la page (null = rien à changer) */
     function translateText(raw) {
-        if (lang === 'fr' || !raw) return null;
+        if (lang === 'fr' || !raw || isMade(raw)) return null;
         if (memo.has(raw)) return memo.get(raw);
         let res = null;
         const m = raw.match(/^(\s*)([\s\S]*?)(\s*)$/), body = m[2];
         if (body && /\p{L}/u.test(body) && body.length < 400) {
             const flat = body.replace(/\s+/g, ' ');
-            let v = pick(dict[flat]);
-            if (v == null) {
-                const lead = (flat.match(LEAD) || [''])[0], rest = flat.slice(lead.length);
-                const trail = (rest.match(TRAIL) || [''])[0], core = rest.slice(0, rest.length - trail.length);
+            const lead = (flat.match(LEAD) || [''])[0], rest = flat.slice(lead.length);
+            const trail = (rest.match(TRAIL) || [''])[0], core = rest.slice(0, rest.length - trail.length);
+            const done = isMade(flat) || (core && core !== flat && (isMade(core) || isMade(rest) || isMade(lead + core))); // « Nombre : » = T('Prénom') + « : »
+            let v = done && (isMade(flat) || (dict[core] != null && pick(dict[core]) !== core)) ? null : pick(dict[flat]);
+            if (v == null && !done) {
                 if (core && core !== flat) {
                     if (lead && dict[rest] != null) v = lead + pick(dict[rest]);
                     else if (trail && dict[lead + core] != null) v = pick(dict[lead + core]) + trail;
@@ -327,7 +379,10 @@
             st[a] = {src: cur, out};
             el.setAttribute(a, out);
         }
-        if (el.tagName === 'INPUT' && /^(button|submit|reset)$/i.test(el.type) && el.value) { const o = translateText(el.value); if (o != null) el.value = o; }
+        if (el.tagName === 'INPUT' && /^(button|submit|reset)$/i.test(el.type) && el.value && !(st && st.value && st.value.out === el.value)) {
+            const src = el.value, out = translateText(src);
+            if (out != null) { if (!st) { st = {}; attrState.set(el, st); } st.value = {src, out}; el.value = out; }
+        }
     }
     function walk(rootNode) {
         if (!rootNode || lang === 'fr') return;
@@ -348,7 +403,7 @@
         let n = rootNode;
         do {
             if (n.nodeType === 3) { const st = textState.get(n); if (st && n.nodeValue === st.out) n.nodeValue = st.src; textState.delete(n); }
-            else if (n.nodeType === 1) { const st = attrState.get(n); if (st) { Object.entries(st).forEach(([a, v]) => { if (n.getAttribute(a) === v.out) n.setAttribute(a, v.src); }); attrState.delete(n); } }
+            else if (n.nodeType === 1) { const st = attrState.get(n); if (st) { Object.entries(st).forEach(([a, v]) => { if (a === 'value') { if (n.value === v.out) n.value = v.src; } else if (n.getAttribute(a) === v.out) n.setAttribute(a, v.src); }); attrState.delete(n); } }
         } while ((n = tw.nextNode()));
     }
     let observer = null;
@@ -375,7 +430,7 @@
     }
     function use(code) {
         lang = isCode(code) ? code : 'fr';
-        memo.clear();
+        memo.clear(); madeFixed = new Set(); madeNow = new Set(); madeBefore = new Set();
         compile(lang === 'fr' ? null : load(lang));
     }
     /** setLang('en') : garde le choix, retraduit la page ; l'app redessine l'écran (évènement « lcnda:lang ») */
@@ -463,7 +518,7 @@
     return {
         LANGS, CODES, KEY, COOKIE, AI_NOTE, VERSION,
         get lang() { return lang; }, getLang: () => lang, storedLang, locale, intlLocale, info,
-        t, has, plural, frPlural, category, fmtNumber, fmtDate, fmtTime,
+        t, has, plural, frPlural, frAgree, category, fmtNumber, fmtDate, fmtTime,
         setLang, provide, load, translateText, translate: walk, revert, compose,
         banner, setBannerClosed, bannerClosed, report, selectHtml,
         _dict: () => dict,

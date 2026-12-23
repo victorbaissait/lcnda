@@ -166,13 +166,13 @@ function merge_gedcom_apply(PDO $main, array $data): never
     $token = (string) ($data['token'] ?? '');
     $tmp = merge_temp_pdo($token);
     $decisions = is_array($data['decisions'] ?? null) ? $data['decisions'] : [];
-    $origin = trim(mb_substr((string) ($data['origin'] ?? ''), 0, 80)) ?: 'Arbre reçu';
+    $origin = trim(mb_substr(is_scalar($data['origin'] ?? null) ? (string) $data['origin'] : '', 0, 80)) ?: 'Arbre reçu';
     // Copie de sécurité d'abord (jamais supprimée par la rotation des sauvegardes)
     $dir = DATA_DIR . '/backups';
     if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) { throw new RuntimeException('Impossible de créer le dossier de sauvegarde.'); }
     $backup = 'genealogie-backup-' . date('Ymd-His') . '-' . bin2hex(random_bytes(2)) . '-avant-fusion.db';
-    $main->exec('VACUUM main INTO ' . $main->quote($dir . '/' . $backup));
-    $map = []; $sameTargets = []; $touched = []; $newIds = []; $stats = ['added' => 0, 'completed' => 0, 'ignored' => 0, 'events' => 0, 'families' => 0, 'children_links' => 0, 'notes' => 0];
+    db_copy_to($main, $dir . '/' . $backup); // écrite à côté puis renommée : disque plein, pas de copie coupée
+    $map = []; $sameTargets = []; $touched = []; $newIds = []; $skipped = []; $stats = ['added' => 0, 'completed' => 0, 'ignored' => 0, 'events' => 0, 'families' => 0, 'children_links' => 0, 'notes' => 0];
     $main->beginTransaction();
     try {
         // Étiquette pour retrouver ce qui vient de cet arbre
@@ -249,6 +249,13 @@ function merge_gedcom_apply(PDO $main, array $data): never
             $a = $f['partner1_id'] ? ($map[(int) $f['partner1_id']] ?? null) : null;
             $b = $f['partner2_id'] ? ($map[(int) $f['partner2_id']] ?? null) : null;
             $kids = array_values(array_filter(array_map(static fn($c) => $map[(int) $c] ?? null, $tmp->query('SELECT child_id FROM family_children WHERE family_id=' . (int) $f['id'])->fetchAll(PDO::FETCH_COLUMN))));
+            // deux fiches reçues reliées à la même (homonymes père et fils, couple mal choisi) ou lien inverse du mien : jamais quelqu'un marié
+            // à lui-même, parent de lui-même ou ancêtre de son propre parent ; le lien n'est pas fait, et c'est dit à la fin
+            if ($a && $a === $b) { $b = null; $skipped[] = import_self_couple_message($main, $a); }
+            $kids = array_values(array_filter($kids, static function (int $k) use ($main, $a, $b, &$skipped): bool {
+                foreach ([$a, $b] as $p) { if (import_link_loops($main, $k, $p)) { $skipped[] = import_loop_message($main, $k, $p); return false; } }
+                return true;
+            }));
             if (!$a && !$b) { continue; }
             if ((!$a || !$b) && !$kids) { continue; }
             if (!$a || !$b) {
@@ -320,5 +327,5 @@ function merge_gedcom_apply(PDO $main, array $data): never
     }
     $tmp = null;
     foreach (['', '-wal', '-shm', '.migration-lock'] as $suffix) { @unlink(merge_dir() . '/' . $token . '.sqlite' . $suffix); }
-    json_response(['ok' => true, 'stats' => $stats, 'backup' => $backup, 'label' => $labelName]);
+    json_response(['ok' => true, 'stats' => $stats, 'skipped' => array_slice(array_values(array_unique($skipped)), 0, 50), 'backup' => $backup, 'label' => $labelName]);
 }

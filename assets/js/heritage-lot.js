@@ -70,10 +70,20 @@
             if (it.kind === 'image') {
                 const u8 = new Uint8Array(await b.slice(0, Math.min(b.size, 256 * 1024)).arrayBuffer());
                 it.exif = B().exifInfo(u8);
+                it.taken = window.LCNDA_I3_CORE?.exifTaken(u8) || null; // 🗂️ la date et la position de la prise de vue, pour {prise} et {lieu-prise}
                 try { const bm = await bitmapOf(b); it.w = bm.width; it.h = bm.height; it.fp = V4()?.printOf(bm) || null; bm.close?.(); } catch (_) { it.bad = 'image illisible'; } // 👯 l'empreinte (app-lot-v4a.js)
             }
         } catch (err) { it.bad = err.message; }
         it.ready = true;
+    }
+    /** 🗂️ {lieu-prise} : le lieu de ta généalogie le plus proche de la position GPS de la photo, sinon la commune (données de l'app, rien
+     *  sur Internet : api inat3 op=nearest, lib/inattendues3.php) ; les photos prises au même endroit ne sont demandées qu'une fois */
+    async function placeNames(list) {
+        const C = window.LCNDA_I3_CORE; if (!C) return;
+        const todo = list.filter(x => Number.isFinite(x.taken?.lat) && !x.takenPlace), keys = [...new Set(todo.map(x => C.gpsKey(x.taken.lat, x.taken.lng)))].slice(0, 300);
+        if (!keys.length) return;
+        try { const r = await api('inat3', {op: 'nearest', pts: keys.join(';')}); if (!r || r.locked) return;
+            const by = new Map(keys.map((k, i) => [k, r.places?.[i]?.name || ''])); todo.forEach(x => { x.takenPlace = by.get(C.gpsKey(x.taken.lat, x.taken.lng)) || ''; }); } catch (_) { /* sans lieu : {lieu-prise} reste vide */ }
     }
     /** la personne reliée (pour « {personne} ») : le nom de la 1re fiche du média */
     async function namePeople(list) {
@@ -245,7 +255,8 @@
         switch (c.type) {
             case 'rename': return `<label class="h-lot-wide">${i18n('Modèle du nom')}<input type="text" data-k="pattern" value="${esc(p.pattern)}" maxlength="200" spellcheck="false" aria-describedby="h-lot-tk-${c.id}"></label>
                 <div class="h-lot-tokens" id="h-lot-tk-${c.id}" role="group" aria-label="${esc(i18n('Ajouter au modèle'))}">${Bx.TOKENS.map(([t, l]) => `<button type="button" class="ui-badge is-date h-lot-token" data-token="${esc(t)}" title="${esc(i18n('Ajouter {t} au modèle', {t: esc(t)}))}">＋ ${esc(l)}</button>`).join('')}</div>
-                <label>Texte<input type="text" data-k="text" value="${esc(p.text)}" maxlength="80" placeholder="${esc(i18n('ex. mariage-1925'))}"></label>
+                <label>${i18n('Texte')}<input type="text" data-k="text" value="${esc(p.text)}" maxlength="80" placeholder="${esc(i18n('ex. mariage-1925'))}"></label>
+                <label class="h-lot-wide">${i18n('🗂️ Ranger dans des dossiers (ZIP)')}<input type="text" data-k="folder" value="${esc(p.folder || '')}" maxlength="120" spellcheck="false" placeholder="${esc(i18n('ex. {prise:AAAA}/{prise:AAAA-MM} {lieu-prise}'))}"><small class="h-lot-hint">${esc(i18n('Date et lieu de prise : lus dans la photo (EXIF) ; le lieu est le plus proche connu de l’app, sans Internet. {prise:AAAA-MM-JJ} choisit le format.'))}</small></label>
                 ${num('start', p.start, '', {label: i18n('Commencer à'), max: 999999})}${num('step', p.step, '', {label: 'De', min: 1, max: 1000})}${num('digits', p.digits, i18n('chiffres'), {label: i18n('Séquence sur'), min: 1, max: 6})}
                 <label>${i18n('Chercher')}<input type="text" data-k="find" value="${esc(p.find)}" maxlength="80" placeholder="ex. IMG_"></label><label>${i18n('Remplacer par')}<input type="text" data-k="repl" value="${esc(p.repl)}" maxlength="80" placeholder="(rien)"></label>
                 <label>Lettres<select data-k="cas">${opt([['keep', i18n('Comme tapé')], ['upper', 'MAJUSCULES'], ['lower', 'minuscules'], ['title', i18n('Une Majuscule Par Mot')]], p.cas)}</select></label>
@@ -259,7 +270,7 @@
             case 'crop': return `${num('margin', p.margin, '%', {label: i18n('Couper les bords'), max: 40, step: .5})}<label>${i18n('Recadrer au format')}<select data-k="ratio">${opt(Bx.RATIOS, p.ratio)}</select></label>
                 <label>Tourner<select data-k="rotate">${opt(ROT, p.rotate)}</select></label>${check('flipH', p.flipH, 'Miroir (gauche ↔ droite)')}${check('flipV', p.flipV, 'Retourner (haut ↕ bas)')}`;
             case 'gray': return `<label>Teinte<select data-k="mode">${opt([['gray', 'Gris'], ['sepia', i18n('Sépia (photo ancienne)')]], p.mode)}</select></label>`;
-            case 'watermark': return `<label class="h-lot-wide">Texte<input type="text" data-k="text" value="${esc(p.text)}" maxlength="120"></label><label>Place<select data-k="pos">${opt(Bx.POSITIONS, p.pos)}</select></label>
+            case 'watermark': return `<label class="h-lot-wide">${i18n('Texte')}<input type="text" data-k="text" value="${esc(p.text)}" maxlength="120"></label><label>${i18n('Place')}<select data-k="pos">${opt(Bx.POSITIONS, p.pos)}</select></label>
                 ${num('size', p.size, '%', {label: i18n('Taille (de la largeur)'), min: 1, max: 30, step: .5})}<label>${i18n('Opacité')}<input type="range" data-k="opacity" min="5" max="100" value="${esc(p.opacity)}" data-unit="%" data-default="60"></label><label>Couleur<input type="color" data-k="color" value="${esc(p.color)}"></label>`;
             case 'format': return Object.keys(Bx.FORMATS).map(k => `<label>${esc({image: 'Images', doc: 'Documents', sheet: 'Classeurs', audio: 'Sons'}[k])}<select data-k="${k}">${opt(Bx.FORMATS[k].filter(f => f[0] !== 'avif' || avifOk !== false).map(f => (f[0] === 'avif' ? [f[0], i18n('AVIF (récent, très léger)')] : f)), p[k])}</select></label>`).join('');
             case 'quality': return `<label>${i18n('Qualité')}<input type="range" data-k="q" min="10" max="100" value="${esc(p.q)}" data-unit="%" data-default="85"></label>${num('maxKb', p.maxKb, 'Ko', {label: i18n('Poids au plus (0 = pas de limite)'), max: 50000, step: 10})}
@@ -374,6 +385,7 @@
             await namePeople(fresh);
             let k = 0; const queue = fresh.slice(); const worker = async () => { while (queue.length) { const it = queue.shift(); await analyse(it); if (++k % 4 === 0 || !queue.length) { drawFiles(); schedule(); } } };
             await Promise.all([worker(), worker(), worker()]);
+            await placeNames(fresh); drawFiles(); schedule();
             drawFiles(); schedule();
         }
         const removeFile = uid => { const f = files.find(x => x.uid === uid); if (f?.src === 'pc' && f.thumb) URL.revokeObjectURL(f.thumb); files = files.filter(x => x.uid !== uid); drawFiles(); schedule(); };

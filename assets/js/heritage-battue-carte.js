@@ -241,6 +241,7 @@
                 <label class="bc-f">${esc(i18n('Niveaux', {ctx: 'battue'}))} <select data-bc="rings">${opt('border', 'Par frontière commune', p.rings)}${opt('km', 'En kilomètres', p.rings)}${opt('walk', 'En temps de marche', p.rings)}</select></label>
                 ${tg('heat', '🔥', 'Où chercher en premier ?', p.heat)}${tg('parishes', '⛪', 'Paroisses d’avant 1792', p.parishes)}${tg('labels', '🏷', 'Noms et numéros', p.labels !== 'off')}${tg('others', '🧭', 'Autres battues', p.others)}
                 <button type="button" class="button small secondary" data-bc-play>🎞 ${esc(i18n('Rejouer l’avancement'))}</button>
+                ${ext.mapPlanche ? `<button type="button" class="button small secondary" data-bc-planche title="${esc(i18n('L’avancement à deux dates, ou deux fonds, côte à côte'))}">${esc(i18n('⊞ Comparer'))}</button>` : ''}
                 <button type="button" class="button small secondary" data-bc-layout>📐 ${esc(i18n('Améliorer dans l’atelier de mise en page'))}</button>
             </div>
             <details class="bc-adv"><summary>${esc(i18n('⚙️ Réglages avancés ▸'))}</summary><div class="bc-adv-b">
@@ -457,12 +458,12 @@
         });
 
         /* — une image de la carte, seule (vidéo, atelier) : les couleurs écrites dans le dessin — */
-        function standaloneSvg({day = null, tiles = null} = {}) {
+        function standaloneSvg({day = null, tiles = null, tl = T} = {}) {
             const fillOf = pth => { const cs = getComputedStyle(pth); return cs.fill && cs.fill !== 'none' ? cs.fill : '#cccccc'; };
             let body = tiles || '';
-            svg.querySelectorAll('.battue-map-shape').forEach(pth => { const st = day ? stateAt(T, pth.dataset.mapCommune, day) : null;
+            svg.querySelectorAll('.battue-map-shape').forEach(pth => { const st = day ? stateAt(tl, pth.dataset.mapCommune, day) : null;
                 body += `<path d="${pth.getAttribute('d')}" fill="${esc(day ? STATUS_FILL[st] : fillOf(pth))}" fill-opacity="${day ? 1 : esc(getComputedStyle(pth).fillOpacity || 1)}" stroke="#111" stroke-width="1.2"/>`; });
-            if (!day) [gOver, gLabels].forEach(g => { const c = g.cloneNode(true); inlineStyles(g, c); body += c.outerHTML; });
+            if (!day) [gOver, gLabels].forEach(g => { const c = g.cloneNode(true); inlineStyles(g, c); body += new XMLSerializer().serializeToString(c); });
             else body += `<text x="${w - 12}" y="${h - 14}" text-anchor="end" font-family="sans-serif" font-size="26" font-weight="800" fill="#111" stroke="#fff" stroke-width="4" paint-order="stroke">${esc(fmtDay(day))}</text>`;
             return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#ffffff"/>${body}</svg>`;
         }
@@ -489,6 +490,30 @@
                 const cap = [i18n('Départ : {name}', {name: data.battue.start_name || start?.name || ''}), [...gUnder.querySelectorAll('g.bc-tiles')].map(g => attrOf(g.getAttribute('class').replace('bc-tiles bc-', ''))[0]).join(' · ')].filter(Boolean).join(' — ');
                 await V.image({src: c.toDataURL('image/jpeg', .9), title: data.battue.title || i18n('Battue'), caption: cap, w, h});
             } catch (err) { toast(err.message || String(err), 'error'); } finally { btn.disabled = false; }
+        });
+
+        /* — ⊞ Comparer (heritage-cartes-comparer.js) : l'avancement à plusieurs dates, ou plusieurs fonds, côte à côte — */
+        bar.querySelector('[data-bc-planche]')?.addEventListener('click', async () => {
+            const P = ext.mapPlanche; if (!P) return;
+            let X = {}; try { X = await loadExtra(id); } catch (_) { /* sans dates : les fonds seulement */ }
+            const tl = timeline(X.dates || []), today = new Date().toISOString().slice(0, 10);
+            let days = [...new Set([...tl.days, today])].sort();
+            if (days.length > 12) days = days.filter((d, i) => i === days.length - 1 || i % Math.ceil(days.length / 11) === 0);
+            const kiosk = ro();
+            const V = [{id: 'all', label: i18n('La carte telle quelle'), group: 'all'}, ...(tl.days.length ? days.map(d => ({id: `d:${d}`, label: fmtDay(d), group: 'date'})) : []),
+                ...['', 'cassini', 'etatmajor', 'ign_planv2'].filter(k => !kiosk || k === p.bg || k === '').map(k => ({id: `f:${k || 'none'}`, label: k ? LAYERS[k].label : i18n('Aucun (contours seuls)'), group: 'fond'}))];
+            const tilesOf = key => { if (!key || !LAYERS[key]) return ''; const z = tileZoom(b, 1000, LAYERS[key].z); return tilesFor(b, w, h, z).map(t => { const u = tileUrl(key, t.z, t.x, t.y); return u ? `<image x="${r1(t.X)}" y="${r1(t.Y)}" width="${r1(t.W + .4)}" height="${r1(t.H + .4)}" preserveAspectRatio="none" href="${esc(u)}"/>` : ''; }).join(''); };
+            const render = async vid => {
+                let m, out;
+                if ((m = /^d:(\d{4}-\d\d-\d\d)$/.exec(vid))) out = standaloneSvg({day: m[1], tl});
+                else if ((m = /^f:(\w+)$/.exec(vid))) out = standaloneSvg({tiles: tilesOf(m[1] === 'none' ? '' : m[1])});
+                else out = standaloneSvg({tiles: tilesOf(p.bg)});
+                return {...P.svgCell(out, `mpl${Math.random().toString(36).slice(2, 7)}-`), count: svg.querySelectorAll('.battue-map-shape').length};
+            };
+            const legend = tl.days.length ? Object.entries(STATUS_FILL).map(([k, c]) => `<span><i style="background:${c}"></i>${esc(i18n(STATUS_WORDS[k]))}</span>`).join('') : '';
+            P.open({kind: 'battue', title: data.battue.title || i18n('Battue'), variants: V, render, legend, unit: 'commune',
+                defaults: tl.days.length ? [`d:${days[0]}`, `d:${days[days.length - 1]}`, ...days.slice(1, -1).map(d => `d:${d}`)] : V.filter(v => v.group === 'fond').map(v => v.id),
+                note: tl.days.length ? '' : i18n('Aucune commune n’a encore d’état daté : les cases montrent deux fonds.')});
         });
 
         /* — la barre — */

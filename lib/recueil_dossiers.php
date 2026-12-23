@@ -44,6 +44,7 @@ function recueil_dossiers_ensure(PDO $pdo): void
 /** @return list<array{id:int,parent_id:?int,name:string,position:int}> */
 function recueil_folders_list(PDO $pdo): array
 {
+    if (!db_table_exists($pdo, 'recueil_folders')) { return []; } // 🔒 une lecture ne crée rien : les dossiers naissent au premier rangement (POST)
     recueil_dossiers_ensure($pdo);
     return array_map(static fn($r) => ['id' => (int) $r['id'], 'parent_id' => $r['parent_id'] !== null ? (int) $r['parent_id'] : null, 'name' => (string) $r['name'], 'position' => (int) $r['position']],
         $pdo->query('SELECT id, parent_id, name, position FROM recueil_folders ORDER BY position, name COLLATE NOCASE, id')->fetchAll(PDO::FETCH_ASSOC));

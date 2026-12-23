@@ -274,8 +274,8 @@
         const row = (r, show) => `<label class="checkbox-line bpb-vrow${sentSet.has(r.key) ? ' is-sent' : ''}" ${show ? '' : 'hidden'} data-bpb-hyp="${r.hyp || ''}"><input type="checkbox" data-bpb-v="${esc(r.key)}" ${sentSet.has(r.key) || (r.hyp && r.hyp !== 'todo') ? '' : 'checked'} ${sentSet.has(r.key) ? 'disabled' : ''}> <span>${r.kind === 'todo' ? '☐' : HYPI[r.hyp]} <span data-i18n-off>${esc(r.title)}</span></span> <small class="muted">${esc(sentSet.has(r.key) ? i18n('déjà versée') : r.kind === 'todo' ? i18n('→ à faire') : i18n('→ nouvelle piste'))}</small></label>`;
         const all = [...leads, ...todos];
         ext.openDialog({eyebrow: i18n('ENQUÊTE'), title: i18n('↗ Verser dans « {name} »', {name: b.owner_label || i18n('l’enquête')}), submitLabel: i18n('↗ Verser'),
-            body: `<div class="bpb-verser"><h4>${esc(i18n('Pistes'))} (${leads.filter(r => r.hyp === 'todo').length})</h4>${leads.map(r => row(r, r.hyp === 'todo')).join('') || `<p class="muted">${esc(i18n('Aucune note ❓ à vérifier sur ce tableau.'))}</p>`}
-                <h4>${esc(i18n('À faire'))} (${todos.length})</h4>${todos.map(r => row(r, true)).join('') || `<p class="muted">${esc(i18n('Aucune ligne ☐ à cocher.'))}</p>`}
+            body: `<div class="bpb-verser"><h4>${esc(i18n('Pistes'))} (${leads.filter(r => r.hyp === 'todo').length})</h4>${leads.map(r => row(r, r.hyp === 'todo')).join('') || `${window.LCNDA_APP.empty(i18n('Aucune note ❓ à vérifier sur ce tableau.'))}`}
+                <h4>${esc(i18n('À faire'))} (${todos.length})</h4>${todos.map(r => row(r, true)).join('') || `${window.LCNDA_APP.empty(i18n('Aucune ligne ☐ à cocher.'))}`}
                 ${leads.some(r => r.hyp !== 'todo') ? `<label class="checkbox-line"><input type="checkbox" data-bpb-concl> ${esc(i18n('Les ✅ et ❌ : les verser aussi (conclues)'))}</label>` : ''}
                 ${b.part ? `<p class="muted">${esc(i18n('Partie'))} : <span data-i18n-off>${esc(b.part)}</span></p>` : ''}<p class="muted"><small>${esc(i18n('Chaque piste garde un lien vers sa note (↗ ouvre le tableau sur elle). Rien n’est versé deux fois.'))}</small></p></div>`,
             onOpen: d => d.querySelector('[data-bpb-concl]')?.addEventListener('change', e => d.querySelectorAll('[data-bpb-hyp="ok"], [data-bpb-hyp="no"]').forEach(l => { l.hidden = !e.target.checked; const i = l.querySelector('input'); if (!i.disabled) i.checked = e.target.checked; })),
@@ -671,7 +671,7 @@
             const btn = (k, t, icon, label, extra = '') => `<button type="button" class="h-bt" data-bpb-m="${k}" data-t="${esc(t.tkey)}" title="${esc(label)}" aria-label="${esc(label)}" ${extra}>${icon}</button>`;
             const row = t => `<div class="bpb-mrow${t.hidden ? ' is-hidden' : ''}"><span class="bpb-mico">${esc(t.icon || '⭐')}</span><span class="bpb-mname"><strong data-i18n-off>${esc(t.name)}</strong> ${t.kind === 'mine' ? `<em class="bpb-mine">${esc(i18n('à moi'))}</em>` : ''}${t.modified ? `<em class="bpb-mod">${esc(i18n('modifié'))}</em>` : ''}${t.hidden ? `<em class="bpb-hid">${esc(i18n('caché'))}</em>` : ''}<small class="muted" data-i18n-off>${esc(t.hint || '')}</small></span>
                 <span class="bpb-macts">${ro ? '' : t.hidden ? btn('show', t, '👁', i18n('Montrer')) : `${btn('edit', t, '✎', i18n('Modifier'))}${t.modified ? btn('reset', t, '↺', i18n('Remettre comme à l’origine')) : ''}${btn('dup', t, '⧉', i18n('Dupliquer'))}${t.kind === 'builtin' ? btn('hide', t, '🙈', i18n('Cacher')) : btn('del', t, '🗑', i18n('Supprimer'))}${btn('export', t, '⤓', i18n('Exporter'))}`}</span></div>`;
-            list.innerHTML = `${[...all.builtin, ...all.mine].filter(f).map(row).join('') || `<p class="muted">${esc(i18n('Aucun modèle trouvé.'))}</p>`}`;
+            list.innerHTML = `${[...all.builtin, ...all.mine].filter(f).map(row).join('') || `${window.LCNDA_APP.empty(i18n('Aucun modèle trouvé.'))}`}`;
         };
         await paint();
         dlg.querySelector('[data-bpb-q]').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); paint(false); });
@@ -681,7 +681,7 @@
         file?.addEventListener('change', async () => {
             const f0 = file.files?.[0]; file.value = ''; if (!f0) return;
             try {
-                const d = JSON.parse(await f0.text());
+                const d = await f0.text().then(JSON.parse).catch(() => null);
                 if (d?.format !== 'lcnda-modele-tableau' || (!d.data && !d.base)) throw new Error(i18n('Ce fichier n’est pas un modèle de tableau.'));
                 const r = await post('bpb_tpl_save', {name: String(d.name || i18n('Modèle importé')).slice(0, 60), icon: d.icon || '⭐', hint: d.hint || '', ask: d.ask || '', base: d.data ? '' : d.base, data: d.data || null});
                 if (r.error) throw new Error(r.error);
@@ -691,15 +691,15 @@
         list.addEventListener('click', async e => {
             const b0 = e.target.closest('[data-bpb-m]'); if (!b0) return;
             const t = [...all.builtin, ...all.mine].find(x => x.tkey === b0.dataset.t); if (!t) return;
-            const k = b0.dataset.bpbM;
+            const k = b0.dataset.bpbM; if (b0._busy) return; b0._busy = true; // double clic : une seule copie
             try {
                 if (k === 'hide' || k === 'show') { await post('bpb_tpl_save', {tkey: t.tkey, hidden: k === 'hide'}); if (k === 'hide') A().undoToast?.(i18n('🙈 « {name} » caché.', {name: t.name}), {undo: async () => { await post('bpb_tpl_save', {tkey: t.tkey, hidden: false}); if (dlg.open) paint(); }}); return paint(); }
                 if (k === 'reset') { const before = t.data; await post('bpb_tpl_save', {tkey: t.tkey, data: null}); A().undoToast?.(i18n('↺ « {name} » remis comme à l’origine.', {name: t.name}), {undo: async () => { await post('bpb_tpl_save', {tkey: t.tkey, data: before}); if (dlg.open) paint(); }}); return paint(); }
-                if (k === 'dup') { const r = await post('bpb_tpl_save', {name: i18n('{name} (copie)', {name: t.name}).slice(0, 60), icon: t.icon, hint: t.hint, ask: t.ask, base: t.data ? '' : (t.base || t.tkey), data: t.data || null}); if (r.error) throw new Error(r.error); toast(i18n('Modèle dupliqué.')); return paint(); }
+                if (k === 'dup') { const r = await post('bpb_tpl_save', {name: i18n('{name} (copie)', {name: t.name}).slice(0, 60), icon: t.icon, hint: t.hint, ask: t.ask, base: t.data ? '' : (t.base || t.tkey), data: t.data || null}); if (r.error) throw new Error(r.error); toast(i18n('Modèle dupliqué.')); return await paint(); }
                 if (k === 'del') { const body = {id: t.id, name: t.name, icon: t.icon, hint: t.hint, ask: t.ask}; await post('bpb_tpl_save', {...body, deleted: 1}); A().undoToast?.(i18n('🗑 « {name} » supprimé.', {name: t.name}), {undo: async () => { await post('bpb_tpl_save', {...body, deleted: 0}); if (dlg.open) paint(); }}); return paint(); }
                 if (k === 'export') return download(t.name, {format: 'lcnda-modele-tableau', version: 1, name: t.name, icon: t.icon, hint: t.hint, ask: t.ask || '', base: t.data ? '' : (t.base || t.tkey), data: anonymize(t.data)});
                 if (k === 'edit') { dlg.close(); return editTemplate(t); }
-            } catch (err) { toast(err.message, 'error'); }
+            } catch (err) { toast(err.message, 'error'); } finally { b0._busy = false; }
         });
     }
     function createDialog(all, after) {
@@ -772,7 +772,7 @@
                 UI().menuAt?.(e.currentTarget, [...(ro2 ? [] : [{icon: '🔍', label: i18n('Points communs'), run: () => commonPanel(c2)}]),
                     ...(chg.changed.length && !ro2 ? [{icon: '🔔', label: i18n('🔔 Les fiches qui ont changé').replace(/^🔔\s*/, ''), run: () => allChanges(c2)}] : []),
                     ...(!ro2 && b2.owner_type === 'investigation' && Number(b2.owner_id) ? [{icon: '↗', label: i18n('↗ Verser dans l’enquête').replace(/^↗\s*/, ''), run: () => verserDialog(c2)}] : []),
-                    {icon: '🎤', label: i18n('🎤 Notes et vue présentateur…').replace(/^🎤\s*/, ''), run: () => notesDialog(c2)}], {title: i18n('Tableau')});
+                    {icon: '🎤', label: i18n('🎤 Notes et vue présentateur…').replace(/^🎤\s*/, ''), run: () => notesDialog(c2)}], {title: i18n('Tableau', {ctx: 'enquete'})});
             });
         }
         if (!root.dataset.bpbOn) {

@@ -60,7 +60,7 @@
     H.seg = (name, opts, cur) => `<div class="h-l21-seg" role="group" data-seg="${name}">${opts.map(([v, l]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${String(v) === String(cur)}">${esc(l)}</button>`).join('')}</div>`;
     H.src = (url, label) => `<a class="h-l21-src" href="${esc(url)}" target="_blank" rel="noopener noreferrer">↗ ${esc(label)}</a>`;
     H.wrap = (t, n) => { const out = []; String(t || '').split('\n').forEach(par => { let cur = ''; par.split(/[ \t]+/).filter(Boolean).forEach(w => { if ((cur + ' ' + w).trim().length > n && cur) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }); out.push(cur); }); return out.filter((x, i, a) => x || i < a.length - 1); };
-    H.x = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+    H.x = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
     H.r = n => Math.round(n * 100) / 100;
     /** le texte en plusieurs lignes dans un SVG */
     H.lines = (x, y, lines, size, lh = 1.25, attrs = '') => `<text x="${x}" y="${y}" font-size="${size}" ${attrs}>${lines.map((l, i) => `<tspan x="${x}" dy="${i ? H.r(size * lh) : 0}">${H.x(l)}</tspan>`).join('')}</text>`;

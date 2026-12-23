@@ -93,7 +93,9 @@
     const authorsTxt = list => list.length > 3 ? nameUp(list[0]) + ' et al.' : list.map(nameUp).join(', ').replace(/, ([^,]*)$/, ' et $1');
     const firstAuthor = i => { const c = creatorsOf(i)[0]; return c ? [c.last, c.first].filter(Boolean).join(' ') : ''; };
     /** Référence complète (texte, avec *italique* pour les titres d'ouvrages) */
-    function cite(i, html = true) {
+    /** 🎨 le style choisi pour le projet (ISO 690, Chicago, APA : heritage-research-plus.js) ; sinon la référence à la française ci-dessous */
+    function cite(i, html = true) { const alt = ext.atelierCiteAs?.(i, html); return alt != null ? alt : citeFr(i, html); }
+    function citeFr(i, html = true) {
         const md = html === 'md'; if (md) html = false;
         const d = i.data || {}, it = t => t ? (html ? `<i>${esc(t)}</i>` : md ? `*${t}*` : t) : '', tx = t => t ? (html ? esc(t) : t) : '';
         const auth = authorsTxt(creatorsOf(i, ['auteur', 'graveur', 'photographe', 'illustrateur', 'autre']));
@@ -201,6 +203,9 @@
         });
     }
     ext.atelierRefs = {toBibtex, toRis}; // pour les essais (aller-retour .bib / .ris : tests/test-imports-exports-3b.js)
+    /** 📚 la suite de l'Atelier (heritage-research-plus.js) : ce qu'il lui faut de l'intérieur, sans rien recopier */
+    ext.atelierCore = {P: () => P, st, live, kids, descendants, pathOf, folderOptions: sel => folderOptions(sel), cite, citeFr, shortCite, creatorsOf, firstAuthor, year, CFG: () => CFG, saveCfg, tkey, ti, tl, tentry,
+        REF_KINDS, READ, ROLES, TYPES, reload: keep => reload(keep), render: () => renderProject(S().workspaceToken, true), itemDialog: (type, item, preset) => itemDialog(type, item, preset), customDialog: (key, item) => customDialog(key, item), saveData: (i, patch) => saveData(i, patch)};
     ext.atelier = async token => {
         CFG = loadCfg();
         const v = st();
@@ -226,7 +231,7 @@
         // ☰ Liste (la colonne : « Liste | Fiches ») : une ligne par projet — sorte, état, éléments, dossiers, tâches, mots, rendu, modifié
         const UI = window.LCNDA_UI || {}, asList = !!UI.listTableHtml && UI.viewOf?.('atelier-projets', 'cards') === 'list';
         const stLabel = p => (stOf(p) === 'done' ? i18n('Terminé') : stOf(p) === 'paused' ? i18n('En pause') : i18n('En cours'));
-        const table = () => UI.listTableHtml({label: 'Projet', cls: 'h-at-ltab', cols: [{key: 'kind', label: 'Sorte'}, {key: 'status', label: 'État'}, {key: 'items', label: 'Éléments'}, {key: 'folders', label: 'Dossiers'}, {key: 'tasks', label: 'Tâches', cls: 'is-opt'}, {key: 'words', label: 'Mots', cls: 'is-opt'}, {key: 'deadline', label: 'Rendu', cls: 'is-opt'}, {key: 'updated', label: 'Modifié'}],
+        const table = () => UI.listTableHtml({label: 'Projet', cls: 'h-at-ltab', cols: [{key: 'kind', label: 'Sorte'}, {key: 'status', label: 'État'}, {key: 'items', label: 'Éléments'}, {key: 'folders', label: 'Dossiers'}, {key: 'tasks', label: 'Tâches', cls: 'is-opt'}, {key: 'words', label: 'Mots', cls: 'is-opt'}, {key: 'deadline', label: i18n('Rendu', {ctx: 'echeance'}), cls: 'is-opt'}, {key: 'updated', label: 'Modifié'}],
             items: projects.map(p => { const n = v => ({text: fmt(v), sort: Number(v || 0)}), words = Number(p.words || 0), target = Number(p.target_words || 0);
                 return {thumb: `<span class="ui-card-ico">${esc(p.icon || KIND_ICONS[p.kind] || '📚')}</span>`, name: p.title, nameHtml: `<button type="button" class="table-link ui-ltab-title" data-at-open="${p.id}">${esc(p.title)}</button>${p.subtitle ? `<small class="muted ui-ltab-note">${esc(p.subtitle)}</small>` : ''}`, open: `data-at-open="${p.id}"`,
                     attrs: `data-at-row="${p.id}" style="--at-color:${esc(p.color)}"`, cls: ['archived', 'done'].includes(p.status) ? 'is-archived' : '',
@@ -337,7 +342,7 @@
         if (typeof node === 'string' && node.startsWith('v_')) items = viewFilter(navEntry(node)?.filter || {}, items);
         if (v.type) items = items.filter(i => tkey(i) === v.type);
         if (v.tags.length) items = items.filter(i => v.tags.every(t => (i.tags || []).includes(t)));
-        if (v.q) { const m = (window.LCNDA_UI?.listMatch?.text || ((q, ...h) => h.join(' ').toLowerCase().includes(String(q).toLowerCase()))); items = items.filter(i => m(v.q, i.title, JSON.stringify(i.data), (i.tags || []).join(' '))); } // C1 : sans accents ni majuscules
+        if (v.q) { const m = (window.LCNDA_UI?.listMatch?.text || ((q, ...h) => h.join(' ').toLowerCase().includes(String(q).toLowerCase()))); const pdf = ext.atelierPdfHits?.(v.q); items = items.filter(i => m(v.q, i.title, JSON.stringify(i.data), (i.tags || []).join(' ')) || pdf?.has(Number(i.id))); } // C1 : sans accents ni majuscules ; 🔍 et le texte des PDF joints (heritage-research-plus.js)
         const s = v.sort, key = i => s.col === 'creator' ? firstAuthor(i) || i.data?.creator || '' : s.col === 'year' ? dateKey(i) : s.col === 'type' ? tl(i) : s.col === 'added' ? i.created_at : i.title;
         return items.sort((a, b) => { const x = String(key(a) || ''), y = String(key(b) || ''); if (!x !== !y) return x ? -1 : 1; return x.localeCompare(y, 'fr', {numeric: true, sensitivity: 'base'}) * s.dir; });
     }
@@ -373,7 +378,7 @@
             <header class="h-at-head"><button type="button" class="button secondary small" data-at-home>← Projets</button><span class="h-at-head-icon">${esc(p.icon || KIND_ICONS[p.kind] || '📚')}</span>
                 <div class="h-at-head-title"><h2>${esc(p.title)}</h2>${p.subtitle ? `<p class="muted">${esc(p.subtitle)}</p>` : ''}</div>
                 ${target ? `<div class="h-at-words" title="Mots des brouillons"><div class="h-progress"><span style="width:${Math.min(100, Math.round(100 * words / target))}%"></span></div><small>${fmt(words)} / ${fmt(target)} mots</small></div>` : ''}
-                <span class="h-at-head-actions"><button type="button" class="button small secondary" data-at-export>Exporter…</button><button type="button" class="button small secondary" data-at-pedit>Projet…</button><button type="button" class="button small secondary" data-at-settings title="Réglages de l’Atelier (Réglages)">⚙</button></span></header>
+                <span class="h-at-head-actions"><button type="button" class="button small secondary" data-at-export>${i18n('Exporter')}…</button><button type="button" class="button small secondary" data-at-pedit>Projet…</button><button type="button" class="button small secondary" data-at-settings title="Réglages de l’Atelier (Réglages)">⚙</button></span></header>
             <div class="h-at-grid ${v.node === 'widgets' && !v.sel.length ? 'is-wide' : ''}">
                 <aside class="h-at-tree" data-at-scroll>
                     <ul class="h-at-special">${CFG.nav.filter(x => !x.hidden || x.key === v.node).map(({key: k, icon, label}) => { const c = k === 'all' ? live().length : k === 'trash' ? P.items.length - live().length : k === 'starred' ? live().filter(i => Number(i.starred)).length : k === 'unfiled' ? live().filter(i => !i.folders.length).length : k === 'tasks' ? live().filter(i => i.type === 'task' && !Number(i.data.done)).length : k.startsWith('v_') ? nodeItemsCount(k) : 0;
@@ -397,6 +402,7 @@
         }
         bindProject(ws.querySelector('.h-at-open'));
         if (p.kind === 'enquete') { try { ext.liensOutils?.atelierBanner?.(ws.querySelector('.h-at-head'), p, () => reload()); } catch (_) {} } // 🔎 « Il y a aussi une enquête… » (app-liens-outils.js)
+        try { ext.atelierAfterDraw?.(ws.querySelector('.h-at-open')); } catch (e) { console.error(e); } // 📚 la suite : 🧰 Outils, PDF, étiquettes… (heritage-research-plus.js)
     }
 
     /* ─────────── Liste des éléments ─────────── */
@@ -481,7 +487,7 @@
         if (node === 'map') {
             const pts = [];
             items.forEach(i => { const pl = i.data?.place; if (pl && typeof pl === 'object' && pl.lat !== null && pl.lat !== undefined) pts.push({lat: +pl.lat, lon: +pl.lon, label: `${ti(i)} ${i.title}${pl.text ? ' — ' + pl.text : ''}`}); });
-            return `<h3 class="h-at-ftitle">🗺️ Carte</h3><p class="muted">Les lieux et les événements situés du projet.</p>${ext.miniMap ? ext.miniMap(pts, [], {height: 480, emptyText: 'Aucun lieu placé : ajoute un « Lieu » ou un lieu à une date.'}) : ''}
+            return `<h3 class="h-at-ftitle">🗺️ ${i18n('Carte')}</h3><p class="muted">Les lieux et les événements situés du projet.</p>${ext.miniMap ? ext.miniMap(pts, [], {height: 480, emptyText: 'Aucun lieu placé : ajoute un « Lieu » ou un lieu à une date.'}) : ''}
                 ${pts.length ? `<ul class="h-at-maplist">${items.filter(i => i.data?.place?.text).map(i => `<li><button type="button" class="link-button" data-at-pick="${i.id}">${ti(i)} ${esc(i.title)}</button> <small class="muted">${esc(i.data.place.text)}</small></li>`).join('')}</ul>` : ''}`;
         }
         if (node === 'biblio') {
@@ -516,7 +522,7 @@
             case 'reference':
                 body = `<div class="h-at-citebox"><span class="section-label">Référence</span><p>${cite(i)}</p></div><dl class="data-list">${row('Sorte', REF_KINDS[d.kind])}${(d.creators || []).map(c => row(ROLES[c.role] || 'auteur', [c.first, c.last].filter(Boolean).join(' '))).join('')}
                     ${row(d.kind === 'article' || d.kind === 'presse' ? 'Revue, journal' : d.kind === 'web' ? 'Site' : 'Dans', d.container)}${row('Année', d.year)}${row('Date', d.date)}${row('Éditeur', d.publisher)}${row('Lieu d’édition', d.place)}${row('Volume', d.volume)}${row('Numéro', d.issue)}${row('Pages', d.pages)}
-                    ${row('Dépôt, institution', d.archive)}${row('Cote', d.call_number)}${row('Technique', d.technique)}${row('Dimensions', d.dimensions)}${row('ISBN', d.isbn)}${row('DOI', d.doi)}${row('Lien', url(d.url), true)}${row('Consulté le', d.accessed)}${row('Langue', d.language)}${row('Lecture', READ[d.read] !== '—' ? READ[d.read] : '')}</dl>
+                    ${row('Dépôt, institution', d.archive)}${row('Cote', d.call_number)}${row('Technique', d.technique)}${row('Dimensions', d.dimensions)}${row('ISBN', d.isbn)}${row('DOI', d.doi)}${row('Lien', url(d.url), true)}${row('Consulté le', d.accessed)}${row('Langue', d.language)}${row(i18n('Lecture', {ctx: 'texte'}), READ[d.read] !== '—' ? READ[d.read] : '')}</dl>
                     ${d.abstract ? `<details><summary>Résumé</summary><p>${nl(d.abstract)}</p></details>` : ''}`;
                 { const quotes = live().filter(q => q.type === 'quote' && Number(q.data.source_id) === Number(i.id)); if (quotes.length) body += `<h4>❝ Citations tirées de cette référence</h4>${quotes.map(q => `<button type="button" class="h-at-quote" data-at-pick="${q.id}">${esc(q.data.text.slice(0, 220))}${q.data.text.length > 220 ? '…' : ''}${q.data.page ? ` <small>p. ${esc(q.data.page)}</small>` : ''}</button>`).join('')}`; }
                 break;
@@ -542,10 +548,10 @@
         const related = (d.related || []).map(id => P.byId.get(Number(id))).filter(Boolean);
         const backlinks = live().filter(x => (x.data?.related || []).map(Number).includes(Number(i.id)) && !related.includes(x));
         return `<div class="h-at-dhead"><span class="eyebrow">${ti(i)} ${esc(tl(i))}${Number(i.trashed) ? ' · ' + i18n('dans la corbeille') : ''}</span><h3>${esc(i.title)}</h3>
-            <div class="h-at-dactions">${Number(i.trashed) ? `<button type="button" class="button small" data-at-restore="${i.id}">Restaurer</button>` : `<button type="button" class="button small" data-at-edit="${i.id}">✎ Modifier</button>${i.type === 'reference' ? `<button type="button" class="button small secondary" data-at-copy="${i.id}" title="Copier la référence">📋 Citer</button>` : ''}<button type="button" class="button small secondary" data-at-dup="${i.id}" title="Dupliquer">⧉</button>${ext.connexions?.enabled?.() !== false && ext.connexions ? `<button type="button" class="button small secondary" data-at-takeinto="${i.id}" title="${esc(i18n('Prendre depuis… dans cet élément (ajouté à ses notes, avec la source)'))}">＋</button>` : ''}<button type="button" class="button small secondary danger" data-at-trash="${i.id}" title="Mettre à la corbeille">🗑</button>`}</div></div>
+            <div class="h-at-dactions">${Number(i.trashed) ? `<button type="button" class="button small" data-at-restore="${i.id}">${i18n('Restaurer')}</button>` : `<button type="button" class="button small" data-at-edit="${i.id}">✎ Modifier</button>${i.type === 'reference' ? `<button type="button" class="button small secondary" data-at-copy="${i.id}" title="Copier la référence">📋 ${i18n('Citer')}</button>` : ''}<button type="button" class="button small secondary" data-at-dup="${i.id}" title="Dupliquer">⧉</button>${ext.connexions?.enabled?.() !== false && ext.connexions ? `<button type="button" class="button small secondary" data-at-takeinto="${i.id}" title="${esc(i18n('Prendre depuis… dans cet élément (ajouté à ses notes, avec la source)'))}">＋</button>` : ''}<button type="button" class="button small secondary danger" data-at-trash="${i.id}" title="Mettre à la corbeille">🗑</button>`}</div></div>
             ${body}
             ${i.media?.length && ext.thumbs ? `<h4>📎 Fichiers</h4>${ext.thumbs('at-' + i.id, i.media)}` : ''}
-            ${d.notes ? `<h4>Notes</h4><div class="h-at-notetext">${nl(d.notes)}</div>` : ''}
+            ${d.notes ? `<h4>${i18n('Notes')}</h4><div class="h-at-notetext">${nl(d.notes)}</div>` : ''}
             <h4>🏷 Étiquettes</h4><div class="h-at-dtags">${(i.tags || []).map(t => `<span class="h-at-tag is-on">${esc(t)} <button type="button" data-at-untag="${esc(t)}" aria-label="Retirer">×</button></span>`).join('')}<input data-at-addtag placeholder="+ étiquette" list="h-at-taglist"><datalist id="h-at-taglist">${[...new Set(live().flatMap(x => x.tags || []))].map(t => `<option value="${esc(t)}">`).join('')}</datalist></div>
             <h4>📁 Rangé dans</h4><div class="h-at-dfolders">${i.folders.map(f => P.fById.get(f)).filter(Boolean).map(f => `<span class="h-at-chip"><button type="button" class="link-button" data-at-go="${f.id}">${esc(pathOf(Number(f.id)).map(x => x.name).join(' › '))}</button> <button type="button" data-at-unfile="${f.id}" aria-label="Retirer de ce dossier">×</button></span>`).join('') || '<span class="muted">Non classé</span>'}
                 <select data-at-file><option value="">＋ ranger aussi dans…</option>${folderOptions()}</select></div>
@@ -574,7 +580,7 @@
         let savedId = 0;
         dialog({eyebrow: (isNew ? i18n('AJOUTER') + ' · ' : i18n('MODIFIER') + ' · ') + def.label.toUpperCase(), title: isNew ? `${def.icon} ${def.label}` : item.title, wide: true, submitLabel: 'Enregistrer',
             body: `<div class="form-grid"><label class="span-2">${esc(def.titleLabel || 'Titre')}<input name="title" value="${esc(item?.title || '')}" ${def.fields?.some(f => f.type === 'text') ? '' : 'required'}></label>${(def.fields || []).map(fieldHtml).join('')}
-                <label class="span-2">Notes<textarea name="notes" rows="3">${esc(d.notes || '')}</textarea></label>
+                <label class="span-2">${i18n('Notes')}<textarea name="notes" rows="3">${esc(d.notes || '')}</textarea></label>
                 <label class="span-2">Étiquettes <small>(séparées par des virgules)</small><input name="tags" value="${esc((item?.tags || []).join(', '))}"></label>
                 <label class="span-2">Rangé dans <small>(⌘/Ctrl-clic pour plusieurs dossiers)</small><select name="folders" multiple size="${Math.min(8, Math.max(3, P.folders.length))}">${folderOptions(folderIds.map(Number))}</select></label></div>
                 ${ext.mediaEditorHtml ? ext.mediaEditorHtml('atelier_item', item?.id || 0, item?.media || [], [['', 'Fichiers joints (PDF, scans, photos)', 'image/*,application/pdf,video/*,audio/*']]) : ''}`,
@@ -707,7 +713,7 @@
                 const ev = (r.events || []).slice(0, 8);
                 html = `<p><b>${esc(A().personName(p))}</b> ${esc(A().years ? A().years(p) : '')}</p>${d.kind === 'person_block' ? `<p class="muted">Bloc montré : <b>${esc((A().defaultPersonBlocks.find(b => b[0] === d.sub) || [, d.sub])[1])}</b> (↗ Ouvrir mène à ce bloc)</p>` : ''}
                     ${ev.length ? `<ul class="h-at-applist">${ev.map(e => `<li>${esc(e.type_label || 'Événement')} — ${esc(e.date_text || e.year || '')}${e.place_name ? ' · ' + esc(e.place_name) : ''}</li>`).join('')}</ul>` : ''}`; }
-            else if (d.kind === 'village') { const v = await api('village', {key: d.key}); html = `<p><b>${esc(v.name)}</b> ${esc([v.county, v.country].filter(Boolean).join(', '))}</p><p class="muted">${[v.people_count && i18n('{n} de la famille', {n: plural(v.people_count, 'personne', 'personnes')}), (v.baptemes || v.mariages || v.deces) && i18n('{n} (baptêmes, mariages, décès)', {n: plural((v.baptemes || 0) + (v.mariages || 0) + (v.deces || 0), 'acte', 'actes')}), (v.families || []).length && i18n('familles : {list}', {list: (v.families || []).slice(0, 6).map(f => f.name || f.surname || f).join(', ')})].filter(Boolean).join(' · ')}</p>`; }
+            else if (d.kind === 'village') { const v = await api('village', {key: d.key}); html = `<p><b>${esc(v.name)}</b> ${esc([v.county, v.country].filter(Boolean).join(', '))}</p><p class="muted">${[v.people_count && i18n('{n} de la famille', {n: plural(v.people_count, 'personne', 'personnes')}), (v.baptemes || v.mariages || v.deces) && i18n('{n} (baptêmes, mariages, décès)', {n: plural((v.baptemes || 0) + (v.mariages || 0) + (v.deces || 0), 'acte', 'actes')}), (v.families || []).length && i18n('familles : {list}', {list: esc((v.families || []).slice(0, 6).map(f => f.name || f.surname || f).join(', '))})].filter(Boolean).join(' · ')}</p>`; }
             else if (d.kind === 'recueil') { const r = await api('recueil', {id: d.key}); const imgs = new Map(r.images.map(x => [x.id, x]));
                 let pg = r.pages; if (d.page_from) { const a = r.pages.find(p => p.id === Number(d.page_from)), b = r.pages.find(p => p.id === Number(d.page_to)) || a; if (a) pg = r.pages.filter(p => p.num >= Math.min(a.num, b.num) && p.num <= Math.max(a.num, b.num)); }
                 html = `<p><b>${esc(r.recueil.title)}</b> · ${plural(pg.length, 'page', 'pages')}</p><div class="h-rc-for-strip">${pg.slice(0, 12).map(p => { const im = imgs.get(p.shown_image_id); return `<button type="button" class="h-rc-thumb" data-open-recueil="${d.key}" data-recueil-page="${p.id}" title="Page ${p.num}">${im ? `<img src="media/${encodeURIComponent(im.thumbnail)}" alt="">` : ''}<small>${p.num}</small></button>`; }).join('')}</div>`; }
@@ -733,7 +739,7 @@
         switch (type) {
             case 'reference':
                 fields = `<label>Sorte<select name="kind" data-at-refkind>${Object.entries(REF_KINDS).map(([k, l]) => `<option value="${k}" ${(d.kind || 'livre') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
-                    <label>Lecture<select name="read">${Object.entries(READ).map(([k, l]) => `<option value="${k}" ${(d.read || '') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+                    <label>${esc(i18n('Lecture', {ctx: 'texte'}))}<select name="read">${Object.entries(READ).map(([k, l]) => `<option value="${k}" ${(d.read || '') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
                     <label class="span-2">Titre<input name="title" required value="${esc(title)}" placeholder="Titre de l’ouvrage, de l’article, du document"></label>
                     <div class="span-2"><span class="section-label">Auteurs, directeurs, graveurs…</span><div data-at-creators>${(d.creators?.length ? d.creators : [{}]).map(creatorRow).join('')}</div><button type="button" class="button small secondary" data-at-cadd>＋ Personne</button></div>
                     ${inp('container', 'Revue, ouvrage, site, journal', d.container, 'placeholder="Revue d’histoire du XIXe siècle"', 'span-2')}
@@ -765,7 +771,7 @@
                     <label>Pour le<input type="date" name="due" value="${esc(d.due || '')}"></label><label>Priorité<select name="priority">${['haute', 'normale', 'basse'].map(o => `<option ${(d.priority || 'normale') === o ? 'selected' : ''}>${o}</option>`).join('')}</select></label><label class="checkbox-line"><input type="checkbox" name="done" ${Number(d.done) ? 'checked' : ''}> Fait</label>`; break;
             case 'draft': fields = `<label class="span-2">Titre<input name="title" required value="${esc(title)}" placeholder="Chapitre 2 : les routes des montreurs"></label>
                     <label>Avancement<select name="stage">${Object.entries(STAGES).map(([k, l]) => `<option value="${k}" ${(d.stage || 'idee') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label><label>Objectif de mots<input type="number" name="target" min="0" value="${Number(d.target) || ''}"></label>
-                    <label class="span-2">Texte <small data-at-wc></small><textarea name="text" rows="18" class="h-at-writer">${esc(d.text || '')}</textarea></label>`; break;
+                    <label class="span-2">${i18n('Texte')} <small data-at-wc></small><textarea name="text" rows="18" class="h-at-writer">${esc(d.text || '')}</textarea></label>`; break;
             default: fields = `<label class="span-2">Titre <small>(facultatif)</small><input name="title" value="${esc(title)}"></label>${area('text', 'Note', d.text, 10)}`;
         }
         const folderIds = item ? item.folders : (preset.folders || (typeof v.node === 'number' ? [v.node] : []));
@@ -782,6 +788,7 @@
                 cbox?.addEventListener('click', e => { if (e.target.closest('[data-c-del]')) { const r = e.target.closest('.h-at-creator'); if (cbox.children.length > 1) r.remove(); else r.querySelectorAll('input').forEach(x => { x.value = ''; }); } });
                 const wc = dl.querySelector('[data-at-wc]'), ta = dl.querySelector('.h-at-writer');
                 if (wc && ta) { const up = () => { wc.textContent = '— ' + plural((ta.value.match(/[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*/gu) || []).length, 'mot', 'mots'); }; ta.addEventListener('input', up); up(); }
+                try { ext.atelierFormHook?.(dl, type, item); } catch (e) { console.error(e); } // 🔎 Compléter par DOI ou ISBN (heritage-research-plus.js)
             },
             onSubmit: async form => {
                 const f = name => form.querySelector(`[name="${name}"]`);
@@ -890,10 +897,10 @@
             items: items.map(i => ({id: Number(i.id), type: i.type, title: i.title, data: i.data || {}, tags: i.tags || [], starred: !!Number(i.starred), folders: i.folders})),
             custom_types: CFG.types.filter(t => t.custom && used.has(t.key))};
     }
-    /** Un projet complet reçu apporte ses sortes d'éléments à soi : on les ajoute aux réglages si elles manquent. */
+    /** Un projet complet reçu apporte ses sortes d'éléments à soi : on les ajoute aux réglages si elles manquent (nettoyées comme un réglage importé). */
     function mergeImportedTypes(text) {
         if (!String(text).slice(0, 200).includes('lcnda-atelier-projet')) return;
-        try { const doc = JSON.parse(text); let n = 0; (doc.custom_types || []).forEach(t => { if (t?.key && !CFG.types.some(x => x.key === t.key)) { CFG.types.push({...t, custom: true}); n++; } }); if (n) { saveCfg(); toast(plural(n, 'sorte d’élément ajoutée aux réglages de l’Atelier.', 'sortes d’élément ajoutées aux réglages de l’Atelier.')); } } catch (_) {}
+        try { const doc = JSON.parse(text); let n = 0; cleanCfg({types: (Array.isArray(doc.custom_types) ? doc.custom_types : []).map(t => ({...t, custom: true}))}).types.forEach(t => { if (!CFG.types.some(x => x.key === t.key)) { CFG.types.push(t); n++; } }); if (n) { saveCfg(); toast(plural(n, 'sorte d’élément ajoutée aux réglages de l’Atelier.', 'sortes d’élément ajoutées aux réglages de l’Atelier.')); } } catch (_) {}
     }
     /** Les blocs du document (titres, paragraphes, citations, références) dans l'ordre du plan. */
     function projectBlocks() {
@@ -1193,7 +1200,7 @@
             ${x.key === 'trash' ? '<small class="muted">toujours visible</small>' : `<label class="checkbox-line"><input type="checkbox" data-cfg="hidden" ${x.hidden ? 'checked' : ''}> masquer</label>`}
             ${x.builtin ? '<small class="muted h-cfg-tag">de l’app</small>' : '<small class="h-cfg-tag is-mine">à moi</small>'}${extra}</div>`;
         const copyBtn = (attr, what) => `<button type="button" class="button small secondary h-cfg-copy" ${attr} title="${i18n('Faire {what} à moi à partir de celle-ci, pour la modifier (l’originale ne change pas)', {what: i18n(what)})}"><span aria-hidden="true">⧉</span><span class="h-cfg-copy-text"> Copier pour le modifier</span></button>`;
-        const navExtra = x => `<span class="h-cfg-actions">${x.key === 'trash' ? '' : copyBtn('data-cfg-view-copy', 'une vue')}${x.custom ? `<button type="button" class="button small secondary" data-cfg-view-edit>Filtre…</button><button type="button" class="icon-button danger" data-cfg-del title="Supprimer">🗑</button>` : ''}</span>`;
+        const navExtra = x => `<span class="h-cfg-actions">${x.key === 'trash' ? '' : copyBtn('data-cfg-view-copy', 'une vue')}${x.custom ? `<button type="button" class="button small secondary" data-cfg-view-edit>${i18n('Filtre')}…</button><button type="button" class="icon-button danger" data-cfg-del title="Supprimer">🗑</button>` : ''}</span>`;
         const typeExtra = x => `<span class="h-cfg-actions">${copyBtn('data-cfg-type-copy', 'une sorte d’élément')}${x.custom ? `<button type="button" class="button small secondary" data-cfg-type-edit>Champs (${(x.fields || []).length})…</button><button type="button" class="icon-button danger" data-cfg-del title="Supprimer">🗑</button>` : ''}</span>`;
         const planExtra = x => `<small class="muted">${plural(countTree(x.tree), 'dossier', 'dossiers')}</small><span class="h-cfg-actions">${x.custom ? `<button type="button" class="button small secondary" data-cfg-plan-edit>Modifier…</button><button type="button" class="icon-button danger" data-cfg-del title="Supprimer">🗑</button>` : copyBtn('data-cfg-plan-copy', 'un plan')}</span>`;
         ws.innerHTML = `<section class="page collection-page h-cfg">${`<header class="page-header"><div><span class="eyebrow">RÉGLAGES</span><h2>📚 Atelier de recherche</h2><p>Les réglages de l’Atelier (Enquêtes → Atelier) : l’ordre et les émojis du menu d’un projet, tes propres vues, les sortes d’éléments (et les tiennes, avec leurs champs), les émojis des dossiers et tes plans de départ. Tout est enregistré tout de suite.</p></div><div class="page-actions"><button type="button" class="button secondary" data-cfg-open>Ouvrir l’Atelier</button></div></header>`}
@@ -1313,15 +1320,15 @@
                     case 'recent': return `<input type="number" min="1" data-vr="value" value="${esc(r.value || '7')}" class="h-lr-year"> jours`;
                     default: return '<small class="muted">rien à régler</small>';
                 } };
-            const rowHtml = (r, i) => `<div class="h-vr-row" data-vr-i="${i}"><span class="h-vr-name">${VIEW_RULES[r.kind][0]} ${esc(VIEW_RULES[r.kind][1])}</span><span class="h-vr-inputs">${inputs(r, i)}</span>
-                <label class="checkbox-line h-vr-not" title="Inverser : tout sauf ça"><input type="checkbox" data-vr="not" ${r.not ? 'checked' : ''}> pas</label>
+            const rowHtml = (r, i) => `<div class="h-vr-row" data-vr-i="${i}"><span class="h-vr-name">${VIEW_RULES[r.kind][0]} ${esc(r.kind === 'read' ? i18n('Lecture', {ctx: 'texte'}) : VIEW_RULES[r.kind][1])}</span><span class="h-vr-inputs">${inputs(r, i)}</span>
+                <label class="checkbox-line h-vr-not" title="Inverser : tout sauf ça"><input type="checkbox" data-vr="not" ${r.not ? 'checked' : ''}> ${i18n('pas')}</label>
                 <span class="h-rb-tools"><button type="button" class="icon-button" data-vr-move="-1" title="Monter" ${i === 0 ? 'disabled' : ''}>↑</button><button type="button" class="icon-button" data-vr-move="1" title="Descendre" ${i === rules.length - 1 ? 'disabled' : ''}>↓</button><button type="button" class="icon-button danger" data-vr-del title="Retirer">🗑</button></span></div>`;
             dialog({eyebrow: 'MA PROPRE VUE', title: copy ? 'Copie à modifier' : isNew ? 'Nouvelle vue' : view.label, wide: true, submitLabel: 'Enregistrer',
                 body: `<div class="h-cfg-explain">${i18n('<b>Une vue est un filtre</b> : une entrée du menu de gauche qui montre les éléments du projet répondant à tes critères (ex. « 📕 À lire »). Elle n’a pas de champs à remplir.')}
                     ${isNew && !copy ? '<br>' + i18n('Tu veux plutôt <b>une nouvelle sorte d’élément</b>, avec tes champs à remplir (texte libre, lien internet, date, personne, lieu…) ?') + ' <button type="button" class="link-button" data-vr-totype>' + i18n('Créer une sorte d’élément à la place →') + '</button>' : ''}</div>
                     <div class="form-grid"><label>Nom<input name="label" required value="${esc(view?.label || '')}" placeholder="À lire"></label><label>Émoji${iconInput('name="icon"', view?.icon || '🔎')}</label></div>
                     <h4>Les critères</h4><p class="muted">${i18n('Clique sur un critère pour l’ajouter, puis règle-le. Range-les avec ↑ ↓ ; « pas » garde tout <i>sauf</i> ce critère. Sans critère : tout le projet.')}</p>
-                    <div class="h-be-palette">${Object.entries(VIEW_RULES).map(([k, [icon, label]]) => `<button type="button" class="button small secondary" data-vr-add="${k}">${icon} ${esc(label)}</button>`).join('')}</div>
+                    <div class="h-be-palette">${Object.entries(VIEW_RULES).map(([k, [icon, label]]) => `<button type="button" class="button small secondary" data-vr-add="${k}">${icon} ${esc(k === 'read' ? i18n(label, {ctx: 'texte'}) : label)}</button>`).join('')}</div>
                     <div class="h-tabs h-vr-match"><label class="checkbox-line"><input type="radio" name="match" value="all" ${f.match !== 'any' ? 'checked' : ''}> tous les critères (ET)</label><label class="checkbox-line"><input type="radio" name="match" value="any" ${f.match === 'any' ? 'checked' : ''}> au moins un (OU)</label></div>
                     <div class="h-vr-list" data-vr-list></div>
                     <h4>L’ordre d’affichage</h4><div class="form-grid"><label>Trier par<select name="sortcol">${SORTS.map(([k, l]) => `<option value="${k}" ${(f.sort?.col || '') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
@@ -1395,7 +1402,7 @@
                     <div class="h-cfg-plan"><textarea name="outline" rows="16" spellcheck="false" placeholder="Introduction&#10;📁 Partie 1&#10;  Chapitre 1&#10;    Section 1.1&#10;  Chapitre 2&#10;Sources&#10;  🏛 Archives">${esc(treeToOutline(plan?.tree || []))}</textarea><div class="h-at-plan" data-cfg-preview></div></div>`,
                 onOpen: dl => { const ta = dl.querySelector('[name=outline]'), pv = dl.querySelector('[data-cfg-preview]');
                     const tree = list => `<ul>${list.map(x => `<li>${esc(x.icon || CFG.folders.closed)} ${esc(x.name)}${x.children.length ? tree(x.children) : ''}</li>`).join('')}</ul>`;
-                    const up = () => { const t = outlineToTree(ta.value); pv.innerHTML = `<strong>Aperçu</strong> <small class="muted">${plural(countTree(t), 'dossier', 'dossiers')}</small>${t.length ? tree(t) : '<p class="muted">Vide</p>'}`; };
+                    const up = () => { const t = outlineToTree(ta.value); pv.innerHTML = `<strong>Aperçu</strong> <small class="muted">${plural(countTree(t), 'dossier', 'dossiers')}</small>${t.length ? tree(t) : '<p class="muted">' + i18n('Vide') + '</p>'}`; };
                     ta.addEventListener('input', up); ta.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); const a = ta.selectionStart; ta.setRangeText('  ', a, ta.selectionEnd, 'end'); up(); } }); up(); },
                 onSubmit: form => {
                     const entry = {key: !isNew ? plan.key : uid('p_'), label: form.label.value.trim(), tree: outlineToTree(form.outline.value), custom: true, hidden: !isNew && !!plan.hidden};

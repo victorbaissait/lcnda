@@ -58,7 +58,7 @@
             box.innerHTML = `<div class="h-rt-bar">
                     <button type="button" class="button small ${t.locked ? 'secondary' : ''}" data-rt-lock title="${t.locked ? 'Ordre verrouillé : clique pour pouvoir glisser les colonnes et les lignes' : 'Ordre libre : glisse un titre de colonne ou un numéro de ligne'}">${t.locked ? '🔒 Ordre verrouillé' : '🔓 Ordre libre (glisser)'}</button>
                     <button type="button" class="button small secondary" data-rt-addrow>＋ Ligne</button>
-                    <button type="button" class="button small secondary" data-rt-addcol>＋ Colonne</button>
+                    <button type="button" class="button small secondary" data-rt-addcol>＋ ${i18n('Colonne')}</button>
                     <span class="h-rt-sep"></span>
                     <button type="button" class="button small secondary" data-rt-merge ${g && (g.r1 > g.r0 || g.c1 > g.c0) ? '' : 'disabled'} title="Choisis plusieurs cellules (clic puis Maj + clic)">⧉ Fusionner</button>
                     <button type="button" class="button small secondary" data-rt-unmerge ${g && sp.some(x => x.r >= g.r0 && x.r <= g.r1 && x.c >= g.c0 && x.c <= g.c1) ? '' : 'disabled'}>⊟ Défusionner</button>

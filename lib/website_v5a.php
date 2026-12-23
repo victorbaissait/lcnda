@@ -142,33 +142,14 @@ function website_v5a_people(PDO $pdo): array
  *  (sauf si une personne qui paraît porte le même nom) */
 function website_v5a_forbidden(PDO $pdo, array $open): array
 {
-    $pv = website_privacy($pdo);
-    $fold = static function (string $s): string { $s = mb_strtolower(trim((string) preg_replace('/\s+/u', ' ', $s))); $t = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s); return $t !== false && $t !== '' ? $t : $s; };
-    $shown = [];
-    foreach ($open as $p) { $shown[$fold($p['first_name'] . ' ' . $p['last_name'])] = true; $shown[$fold($p['last_name'] . ' ' . $p['first_name'])] = true; }
-    $out = $pv['forbidden'];
-    foreach ($pv['persons'] as $id => $p) {
-        if (isset($open[$id]) || isset($pv['hidden'][$id])) { continue; }
-        $first = trim((string) $p['first_name']); $last = trim((string) $p['last_name']);
-        if ($first === '' || $last === '') { continue; }
-        $one = trim(preg_split('/\s+/u', $first)[0] ?? '');
-        foreach (array_unique([$first . ' ' . $last, $last . ' ' . $first, $one . ' ' . $last, $last . ' ' . $one]) as $full) {
-            if (mb_strlen($full) >= 5 && !isset($shown[$fold($full)])) { $out[] = $full; }
-        }
-    }
-    $out = array_values(array_unique($out));
-    usort($out, static fn($a, $b) => mb_strlen($b) <=> mb_strlen($a));
-    return $out;
+    require_once __DIR__ . '/noms_caches.php';
+    return noms_caches($pdo, array_diff_key(website_privacy($pdo)['persons'], $open), $open);
 }
 /** un texte écrit à la main : chaque nom de $names devient « [nom retiré] » */
 function website_v5a_redact_names(array $names, string $s): string
 {
-    if ($s === '') { return $s; }
-    foreach ($names as $name) {
-        $re = '/(?<![\p{L}])' . implode('[\s\-]+', array_map(static fn($w) => preg_quote($w, '/'), preg_split('/\s+/u', (string) $name))) . '(?![\p{L}])/iu';
-        $s = (string) preg_replace($re, SITE_REDACTED, $s);
-    }
-    return $s;
+    require_once __DIR__ . '/noms_caches.php';
+    return noms_retirer($s, $names, SITE_REDACTED);
 }
 /** pendant un export v5a : les noms cachés (règle du partage + cl_hidden_people) retirés ; hors export, la règle du partage */
 function website_v5a_redact(PDO $pdo, string $s): string
@@ -393,7 +374,7 @@ function website_v5a_extend(PDO $pdo, array $site, array &$files, array &$sum, c
     };
     $locked = $sealKey !== '';
     $sitemap = []; // fichiers publics (jamais une page protégée)
-    foreach ($site['pages'] as $i => $p) { $sitemap[] = website_page_file($p, $i); }
+    foreach ($site['pages'] as $i => $p) { if (!function_exists('website_avA_is_locked') || !website_avA_is_locked($site, $i)) { $sitemap[] = website_page_file($p, $i); } } // une page verrouillée (✨) : jamais au sitemap
     $people = ['open' => [], 'hidden' => 0];
     // ── 138 les personnes ──
     if ($v['people']) {
@@ -403,7 +384,7 @@ function website_v5a_extend(PDO $pdo, array $site, array &$files, array &$sum, c
         $S['people'] = count($people['open']); $S['hidden'] = $people['hidden'];
         $open = $people['open'];
         $name = static fn(array $p) => website_name($p);
-        $sortKey = static function (array $p): string { $t = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', mb_strtoupper(trim((string) $p['last_name'])) . ' ' . trim((string) $p['first_name'])); return strtoupper($t !== false ? $t : (string) $p['last_name']); };
+        $sortKey = static fn(array $p): string => strtoupper(ascii_fold(trim((string) $p['last_name']) . ' ' . trim((string) $p['first_name'])));
         uasort($open, static fn($a, $b) => strcmp($sortKey($a), $sortKey($b)));
         // le nom de fichier : lisible, ou opaque si la page est protégée (le nom ne doit pas se lire dans l'adresse)
         $salt = $locked ? random_bytes(16) : '';
@@ -433,12 +414,13 @@ function website_v5a_extend(PDO $pdo, array $site, array &$files, array &$sum, c
                     $body .= '</ul>';
                 }
                 $body .= '</main>';
+                if (!$locked && function_exists('website_avb_person_jsonld')) { $body .= website_avb_person_jsonld($site, $p, $ev, $nm); } // 🔎 schema.org : décédés seulement, si le propriétaire a choisi d’être trouvé (lib/website_avance_b.php)
                 $file = $dir . $fileOf[$id];
                 if ($mode === 'check') { $S['pages']++; } else { $add($file, website_v5a_doc($site, $st, $lang, $file, $locked ? website_v5a_t($lang, 'locked') : $nm . $tt, $locked ? '' : trim($nm . ' ' . $yrs), $locked ? $lockedMain($lang, substr($body, strlen('<main class="lc5-card lc5-person">'), -strlen('</main>'))) : $body, $locked, $locked ? ['js/verrou-lcnda.js'] : [])); }
                 if (!$locked && $lang === $main) { $sitemap[] = $fileOf[$id]; }
                 if ($lang === $main) {
                     $bp = ''; foreach ($ev as $e) { if (in_array($e['tag'], ['BIRT', 'CHR', 'BAPM'], true) && $e['p'] !== '') { $bp = $e['p']; break; } }
-                    $index[] = ['n' => $nm, 'y' => $yrs, 'u' => $fileOf[$id], 'p' => $bp, 'f' => mb_strtolower((string) (@iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $nm . ' ' . $bp) ?: $nm . ' ' . $bp))];
+                    $index[] = ['n' => $nm, 'y' => $yrs, 'u' => $fileOf[$id], 'p' => $bp, 'f' => mb_strtolower(ascii_fold($nm . ' ' . $bp))];
                 }
             }
             // l'index des noms, par lettre
@@ -544,7 +526,7 @@ function website_v5a_dispatch(PDO $pdo, array $q): never
         $langs = array_values(array_unique(array_merge([$main], $v['langs'])));
         $mode = ($q['mode'] ?? '') === 'zip' ? 'export' : 'check';
         $key = ''; $salt = '';
-        if ($v['lock'] && $v['people']) {
+        if ($v['lock'] && ($v['people'] || (function_exists('website_avA_has_locked') && website_avA_has_locked($site)))) { // ✨ aussi les pages écrites à la main qu'on a verrouillées
             $pw = is_string($q['password'] ?? null) ? $q['password'] : '';
             if ($mode === 'export') {
                 if (mb_strlen($pw) < 8 || strlen($pw) > 200) { throw new LcndaBadInput('Le mot de passe du verrou : 8 caractères au moins.'); }
@@ -587,7 +569,7 @@ function website_v5a_dispatch(PDO $pdo, array $q): never
         foreach ($b['files'] as $path => $bytes) { $zip->addFromString($path, $bytes); }
         $zip->close();
         header('Content-Type: application/zip');
-        header('Content-Disposition: attachment; filename="' . website_slug($row['name']) . '-familial-' . date('Y-m-d') . '.zip"');
+        header('Content-Disposition: attachment; filename="' . website_slug(website_redact($pdo, (string) $row['name'])[0]) . '-familial-' . date('Y-m-d') . '.zip"');
         website_av_headers($sum);
         header('Content-Length: ' . filesize($tmp));
         header('Cache-Control: no-store, private');

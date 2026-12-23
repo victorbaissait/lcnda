@@ -51,7 +51,7 @@ const finish = () => { if (failed) { console.error(`\n${failed} échec(s)`); pro
         assert.equal(fa.searchParams.get('es_names'), 'Dupré & Fils'); assert.equal(fa.searchParams.get('es_forenames'), 'Léon'); assert.equal(fa.searchParams.get('es_locations'), 'Saint-Étienne');
         for (const k of ['mdh_mpf1418', 'mdh_mpf3945', 'mdh_sepultures', 'mdh_hors_mpf', 'mdh_marins', 'leonore']) {
             const u = new URL(SO.url(k, p)); assert.equal(u.hostname, 'www.google.com', k);
-            assert.ok(/^site:(memoiredeshommes\.sga\.defense\.gouv\.fr|leonore\.archives-nationales\.culture\.gouv\.fr) "Dupré & Fils" "Léon"/.test(u.searchParams.get('q')), u.searchParams.get('q'));
+            assert.ok(/^site:(memoiredeshommes\.defense\.gouv\.fr|leonore\.archives-nationales\.culture\.gouv\.fr) "Dupré & Fils" "Léon"/.test(u.searchParams.get('q')), u.searchParams.get('q'));
         }
         assert.ok(new URL(SO.url('mdh_jmo', p)).searchParams.get('q').includes('"152e régiment d’infanterie" journal des marches'));
         assert.equal(SO.url('mdh_jmo', {last: 'X'}), '', 'sans unité, pas de journal de marche');
@@ -79,7 +79,10 @@ const finish = () => { if (failed) { console.error(`\n${failed} échec(s)`); pro
         const r = SO.parseLink('https://www.retronews.fr/journal/le-petit-journal/12-mai-1905/123/456789/3');
         assert.equal(r.site, 'retronews'); assert.equal(r.journal, 'Le Petit Journal'); assert.equal(r.date, '12 mai 1905'); assert.equal(r.page, '3');
         assert.equal(SO.parseLink('https://www.leonore.archives-nationales.culture.gouv.fr/ui/notice/123456').notice, '123456');
-        assert.equal(SO.parseLink('https://www.memoiredeshommes.sga.defense.gouv.fr/fr/ark:/40699/m005239dc3d8f1b3').site, 'mdh');
+        // 🎖 Mémoire des hommes : l'ancienne adresse (.sga.) et la nouvelle ; un site qui lui ressemble n'est pas pris
+        for (const u of ['https://www.memoiredeshommes.sga.defense.gouv.fr/fr/ark:/40699/m005239dc3d8f1b3', 'https://www.memoiredeshommes.defense.gouv.fr/ark:/40699/m005239dc3d8f1b3', 'https://memoiredeshommes.defense.gouv.fr/ark:/40699/m005239dc3d8f1b3']) { const m = SO.parseLink(u); assert.equal(m.site, 'mdh', u); assert.equal(m.ark, '40699/m005239dc3d8f1b3', u); assert.equal(m.url, u, 'l’adresse collée ne change pas'); }
+        for (const u of ['https://memoiredeshommes.defense.gouv.fr.exemple.org/', 'https://xmemoiredeshommes.defense.gouv.fr/', 'https://www.defense.gouv.fr/']) assert.equal(SO.parseLink(u).site, '', u);
+        assert.equal(SO.site('mdh_mpf1418').home, 'https://www.memoiredeshommes.defense.gouv.fr/');
         assert.equal(SO.parseLink('https://www.europeana.eu/fr/item/9200338/BibliographicResource_3000113').site, 'europeana');
         assert.equal(SO.parseLink('javascript:alert(1)').url, '');
         assert.equal(SO.cleanUrl('https://x.org/a"onmouseover=1'), '');

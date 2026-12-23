@@ -90,7 +90,7 @@
     const dateTxt = ms => { try { return new Date(Number(ms)).toLocaleDateString(window.LCNDA_I18N?.locale?.() || undefined, {day: 'numeric', month: 'short', year: 'numeric'}); } catch (_) { return ''; } };
     const timeTxt = ms => { try { return new Date(Number(ms)).toLocaleTimeString(window.LCNDA_I18N?.locale?.() || undefined, {hour: '2-digit', minute: '2-digit'}); } catch (_) { return ''; } };
     const phoneUrl = st => `${st.url}/terrain${st.invite ? `#i=${st.invite.code}` : ''}`;
-    const kindTxt = d => (d.kind === 'terrain' ? `📱 ${i18n('téléphone de terrain')} · ${i18n('déposer · liste réduite')}` : `👁 ${i18n('lecture seule')}`);
+    const kindTxt = d => (d.kind === 'terrain' ? `📱 ${i18n('téléphone de terrain')} · ${i18n('déposer · liste réduite')}` : d.kind === 'sauvegarde' ? i18n('🖥️ Dépose sa sauvegarde (rien d’autre)') : `👁 ${i18n('lecture seule')}`);
     const seenTxt = d => (d.connected ? i18n('connecté maintenant') : d.lastSeen ? (UI().whenText ? UI().whenText(new Date(d.lastSeen).toISOString()) : dateTxt(d.lastSeen)) : i18n('jamais venu'));
     const qrHtml = url => { try { return ext.qr?.svg ? ext.qr.svg(url, {quiet: 2}).svg.replace(/width="\d+" height="\d+"/, 'width="132" height="132"') : ''; } catch (_) { return ''; } };
     let genealogyName = '';
@@ -230,14 +230,14 @@
 
     /* ═══════════ Une demande d'accès : la fenêtre qui s'ouvre d'elle-même ═══════════ */
     const dialogs = new Map();
-    const proposedKind = r => (r && r.wants === 'terrain' ? ((twSet && twSet.sorte) || 'terrain') : 'lecture');
+    const proposedKind = r => (r && r.wants === 'terrain' ? ((twSet && twSet.sorte) || 'terrain') : r && r.wants === 'sauvegarde' ? 'sauvegarde' : 'lecture'); // 🖥️ un autre ordinateur qui dépose sa sauvegarde (heritage-inattendues3.js)
     async function answer(id, yes, req, kind) {
         dialogs.get(id)?.close();
         if (!yes) { await run(() => NET().refuse(id), i18n('Demande refusée.')); refresh(); return; }
         const r = await run(() => NET().accept(id, kind || proposedKind(req)));
         if (r && r.ok) {
             const dev = r.device;
-            toast(dev.kind === 'terrain' ? i18n('✓ « {name} » autorisé, 📱 téléphone de terrain.', {name: dev.name}) : i18n('✓ « {name} » autorisé, en lecture seule.', {name: dev.name}), '', {kind: 'undo', action: {label: i18n('↶ Annuler'), run: async () => { await NET().remove(dev.id); refresh(); }}});
+            toast(dev.kind === 'sauvegarde' ? i18n('✓ « {name} » autorisé : il peut seulement déposer sa sauvegarde chiffrée.', {name: dev.name}) : dev.kind === 'terrain' ? i18n('✓ « {name} » autorisé, 📱 téléphone de terrain.', {name: dev.name}) : i18n('✓ « {name} » autorisé, en lecture seule.', {name: dev.name}), '', {kind: 'undo', action: {label: i18n('↶ Annuler'), run: async () => { await NET().remove(dev.id); refresh(); }}});
         }
         refresh();
     }
@@ -250,7 +250,8 @@
                 <p><b>${esc(i18n('Regarde l’écran de l’appareil : il doit montrer le même code. Sinon, refuse.'))}</b></p>
                 <div class="rl-choice"><b>${esc(i18n('Sorte d’appareil'))}</b><div class="glk-mins" role="radiogroup" aria-label="${esc(i18n('Sorte d’appareil'))}">
                     <label class="glk-chip"><input type="radio" name="rl-kind-${esc(r.id)}" value="terrain" data-kind${proposedKind(r) === 'terrain' ? ' checked' : ''}> ${esc(i18n('📱 Téléphone de terrain'))}</label>
-                    <label class="glk-chip"><input type="radio" name="rl-kind-${esc(r.id)}" value="lecture" data-kind${proposedKind(r) === 'lecture' ? ' checked' : ''}> ${esc(i18n('👁 Lecture seule'))}</label></div></div>
+                    <label class="glk-chip"><input type="radio" name="rl-kind-${esc(r.id)}" value="lecture" data-kind${proposedKind(r) === 'lecture' ? ' checked' : ''}> ${esc(i18n('👁 Lecture seule'))}</label>${r.wants === 'sauvegarde' ? `
+                    <label class="glk-chip"><input type="radio" name="rl-kind-${esc(r.id)}" value="sauvegarde" data-kind checked> ${esc(i18n('🖥️ Dépose sa sauvegarde (rien d’autre)'))}</label>` : ''}</div></div>
                 <p class="ui-hint" data-kind-help></p>
                 <p class="ui-hint">${esc(i18n('Sans réponse en 2 minutes, la demande disparaît toute seule (refusée).'))}</p></div>
             <div class="modal-actions"><span class="spacer"></span><button type="button" class="button secondary" data-no>${esc(i18n('✕ Refuser'))}</button><button type="button" class="button" data-yes>${esc(i18n('✓ Autoriser « {name} »', {name: r.name}))}</button></div>`;
@@ -260,7 +261,9 @@
         dl.querySelector('[data-x]').addEventListener('click', () => dl.close()); // fermer sans répondre : la demande reste dans la page des réglages
         dl.querySelector('[data-no]').addEventListener('click', () => answer(r.id, false));
         const kindNow = () => dl.querySelector('[data-kind]:checked')?.value || 'lecture';
-        const help = () => { dl.querySelector('[data-kind-help]').textContent = kindNow() === 'terrain'
+        const help = () => { dl.querySelector('[data-kind-help]').textContent = kindNow() === 'sauvegarde'
+            ? i18n('🖥️ Un autre ordinateur de la maison qui dépose sa sauvegarde, déjà chiffrée chez lui : cet ordinateur la garde sans pouvoir la lire. Il ne voit rien de la généalogie. Il faut aussi cocher « Recevoir les sauvegardes » (Réglages → 🖥️ Sauvegarde vers un autre ordinateur).')
+            : kindNow() === 'terrain'
             ? i18n('📱 Téléphone de terrain : déposer des photos et une ligne de texte dans 📥 À trier. Il ne voit pas l’arbre, ne modifie rien. Il devra aussi donner le mot de passe de la généalogie.')
             : i18n('Ce qu’il pourra faire : 👁 lecture seule (rien ne peut être modifié depuis cet appareil). Il devra aussi donner le mot de passe de la généalogie.'); };
         dl.querySelectorAll('[data-kind]').forEach(x => x.addEventListener('change', help)); help();

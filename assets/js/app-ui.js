@@ -318,7 +318,7 @@
         box.innerHTML = `<small>Couleurs de l’app</small><div class="ui-sw-row">${APP_COLORS.map(([c, n]) => sw(c, n)).join('')}${m.allowNone ? `<button type="button" class="ui-sw-btn${cur ? '' : ' is-on'}" data-c="" title="Aucune" aria-label="Aucune">${swatch('')}</button>` : ''}</div>
             <div data-ui-hist title="${esc(i18n('Clic droit sur une couleur : copier, garder, nommer, retirer'))}">${histHtml()}</div>
             <small>Choisir une autre couleur</small><div data-ui-picker></div>
-            <div class="ui-colorbox-tools">${window.EyeDropper ? '<button type="button" class="button small secondary" data-ui-eye title="Prendre une couleur n’importe où dans la fenêtre">💧 Pipette</button>' : ''}<span class="ui-num ui-hex"><input type="text" class="ui-num-input" data-ui-hex maxlength="9" spellcheck="false" aria-label="Code de la couleur" value="${esc(base.toUpperCase())}" placeholder="#RRGGBB"></span></div>
+            <div class="ui-colorbox-tools">${window.EyeDropper ? '<button type="button" class="button small secondary" data-ui-eye title="Prendre une couleur n’importe où dans la fenêtre">💧 ' + i18n('Pipette') + '</button>' : ''}<span class="ui-num ui-hex"><input type="text" class="ui-num-input" data-ui-hex maxlength="9" spellcheck="false" aria-label="Code de la couleur" value="${esc(base.toUpperCase())}" placeholder="#RRGGBB"></span></div>
             ${m.alpha ? '<div data-ui-alpha></div>' : ''}
             <div class="ui-colorbox-acts"><button type="button" class="button small secondary" data-ui-cancel title="Remettre la couleur d’avant">Annuler</button><button type="button" class="button small" data-ui-ok>OK</button></div>`;
         const pop = popup(btn, box);
@@ -616,7 +616,7 @@
     const MIN_YEAR = 1; // la base range l'année des dates de l'an 1 à 2099 (api.php, event_year_and_converted)
     const NOW_Y = new Date().getFullYear();
     function oneDate(s) {
-        s = s.trim().replace(/^le\s+/, ''); let m;
+        s = s.trim().replace(/^le\s+/, '').replace(/^(1er|\d{1,2})(?:e|eme)?\s+jours?\s+complementaires?(?=\s)/, '$1 sansculottide'); let m; // « 2e jour complémentaire an II »
         const day = (d, mo, y) => {
             if (mo < 1 || mo > 12) return {error: `mois impossible : ${mo}`};
             if (d < 1 || d > dim(mo, y)) return {error: `date impossible : ${d} ${MONTHS[mo - 1]}${d <= 31 ? '' : ''}${mo === 2 && d === 29 ? ` ${y} (année non bissextile)` : ''}`};
@@ -632,9 +632,10 @@
             // jours complémentaires (sans-culottides) : 5, ou 6 les années sextiles (III, VII, XI)
             if (mi === 12 && d === 6 && ![3, 7, 11].includes(y)) return {error: `date impossible : 6e jour complémentaire de l’an ${toRoman(y)} (seules les années III, VII et XI en ont un 6e)`};
             if (d < 1 || d > (mi === 12 ? 6 : 30)) return {error: `date impossible : ${d} ${REP[mi]}`};
-            const app = A(); let g = '';
-            if (app.republicanToJdn && app.jdnToGregorian) { const gd = app.jdnToGregorian(app.republicanToJdn(y, mi + 1, d)); g = ` (${gd.day === 1 ? '1er' : gd.day} ${MONTHS[gd.month - 1]} ${gd.year})`; }
-            return {label: `${d === 1 ? '1er' : d} ${(app.republicanMonths?.[mi] || REP[mi]).toLowerCase()} an ${toRoman(y)}`, extra: g, y: 1792 + y, k: (1792 + y) * 10000 + mi * 100 + d};
+            const app = A(); let g = '', at = {y: 1792 + y, k: (1792 + y) * 10000 + mi * 100 + d};
+            // l'année et la clé de tri sont grégoriennes : 15 brumaire an II = 5 novembre 1793 (l'an II commence en septembre 1793)
+            if (app.republicanToJdn && app.jdnToGregorian) { const gd = app.jdnToGregorian(app.republicanToJdn(y, mi + 1, d)); g = ` (${gd.day === 1 ? '1er' : gd.day} ${MONTHS[gd.month - 1]} ${gd.year})`; at = {y: gd.year, k: gd.year * 10000 + gd.month * 100 + gd.day}; }
+            return {label: `${d === 1 ? '1er' : d} ${(app.republicanMonths?.[mi] || REP[mi]).toLowerCase()} an ${toRoman(y)}`, extra: g, ...at};
         }
         if ((m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{3,4})$/))) return day(+m[1], +m[2], +m[3]);
         if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) return day(+m[3], +m[2], +m[1]);
@@ -724,7 +725,7 @@
      * Une adresse javascript:, data:, vbscript: ou file: devient « # » (rien ne s'ouvre) ; un nom qui commence déjà par ↗ ou par un autre signe (« 🏛 Ouvrir ») le perd : un seul signe, ↗. */
     const SITE_NAMES = {'gallica.bnf.fr': 'Gallica', 'catalogue.bnf.fr': 'BnF', 'data.bnf.fr': 'BnF', 'francearchives.gouv.fr': 'FranceArchives', 'www.francearchives.gouv.fr': 'FranceArchives',
         'www.geneanet.org': 'Geneanet', 'gw.geneanet.org': 'Geneanet', 'www.wikidata.org': 'Wikidata', 'fr.wikipedia.org': 'Wikipédia', 'en.wikipedia.org': 'Wikipedia', 'commons.wikimedia.org': 'Wikimedia Commons',
-        'www.openstreetmap.org': 'OpenStreetMap', 'www.memoiredeshommes.sga.defense.gouv.fr': 'Mémoire des hommes', 'www.leonore.archives-nationales.culture.gouv.fr': 'Léonore', 'www.familysearch.org': 'FamilySearch',
+        'www.openstreetmap.org': 'OpenStreetMap', 'www.memoiredeshommes.defense.gouv.fr': 'Mémoire des hommes', 'www.memoiredeshommes.sga.defense.gouv.fr': 'Mémoire des hommes', 'www.leonore.archives-nationales.culture.gouv.fr': 'Léonore', 'www.familysearch.org': 'FamilySearch',
         'www.retronews.fr': 'RetroNews', 'www.geoportail.gouv.fr': 'Géoportail', 'remonterletemps.ign.fr': 'Remonter le temps', 'www.insee.fr': 'Insee', 'github.com': 'GitHub', 'archive.org': 'Internet Archive', 'web.archive.org': 'Internet Archive',
         'www.cadastre.gouv.fr': 'Cadastre', 'www.legifrance.gouv.fr': 'Légifrance', 'pop.culture.gouv.fr': 'POP (Culture)', 'www.persee.fr': 'Persée', 'www.europeana.eu': 'Europeana', 'www.findagrave.com': 'Find a Grave', 'www.geonames.org': 'GeoNames'};
     const GENERIC_LINK = /^(ouvrir|source|la source|sources?|lien|le lien|ouvrir le lien|voir|site|le site|ouvrir le site|en ligne)$/i;
@@ -759,7 +760,7 @@
         let cur = ok(value) ? value : (key ? UI.viewOf(key, dflt, more) : dflt);
         const w = h('span', 'segmented ui-viewtoggle');
         w.setAttribute('role', 'group'); w.setAttribute('aria-label', i18n('Affichage des {what}', {what: i18n(what)}));
-        w.innerHTML = `<button type="button" data-view="list" title="En liste : une ligne par élément (vignette, nom, détails, date)">Liste</button><button type="button" data-view="cards" title="En fiches : une carte par élément, avec une grande vignette">Fiches</button>${(Array.isArray(extra) ? extra : []).map(([v, l, t]) => `<button type="button" data-view="${esc(v)}"${t ? ` title="${esc(i18n(t))}"` : ''}>${esc(i18n(l))}</button>`).join('')}`;
+        w.innerHTML = `<button type="button" data-view="list" title="En liste : une ligne par élément (vignette, nom, détails, date)">${i18n('Liste')}</button><button type="button" data-view="cards" title="En fiches : une carte par élément, avec une grande vignette">${i18n('Fiches')}</button>${(Array.isArray(extra) ? extra : []).map(([v, l, t]) => `<button type="button" data-view="${esc(v)}"${t ? ` title="${esc(i18n(t))}"` : ''}>${esc(i18n(l))}</button>`).join('')}`;
         const paint = () => w.querySelectorAll('button').forEach(b => UI.segMark(b, b.dataset.view === cur));
         w.set = (v, silent = false) => { const nv = ok(v) ? v : 'list'; if (nv === cur) return; cur = nv; if (key) UI.setView(key, cur, more); paint(); if (!silent) onChange?.(cur); };
         Object.defineProperty(w, 'value', {get: () => cur});
@@ -1374,7 +1375,7 @@
         let cur = fm.find(f => f.id === value) || fm[0], base = safe(defaultName || title);
         const dlg = h('dialog', 'modal ui-export');
         dlg.innerHTML = `<form method="dialog"><div class="modal-head"><div><span class="eyebrow">EXPORTER</span><h2>⤓ ${esc(title)}</h2></div><button type="button" class="icon-button" data-ui-x aria-label="Fermer">×</button></div>
-            <div class="ui-export-body"><div class="ui-export-main"><div class="ui-export-formats" role="radiogroup" aria-label="Format">${fm.map(f => `<button type="button" role="radio" class="ui-export-fmt" data-fmt="${esc(f.id)}">${esc(f.label)}<small>${esc(f.hint)}</small></button>`).join('')}</div>
+            <div class="ui-export-body"><div class="ui-export-main"><div class="ui-export-formats" role="radiogroup" aria-label="${i18n('Format')}">${fm.map(f => `<button type="button" role="radio" class="ui-export-fmt" data-fmt="${esc(f.id)}">${esc(f.label)}<small>${esc(f.hint)}</small></button>`).join('')}</div>
             <div data-ui-q></div>
             ${fields.length ? `<div class="ui-export-fields">${fields.map(f => `<label class="ui-export-field" data-ui-field="${esc(f.id)}"><span class="ui-export-lab">${esc(f.label)}</span><select data-ui-fsel="${esc(f.id)}">${(f.options || []).map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(f.value ?? '') ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`).join('')}</div>` : ''}
             ${bleed ? '<label class="checkbox-line ui-export-check" data-ui-bleedrow><input type="checkbox" data-ui-bleed> <span data-help="La marge de 3 à 5 mm qui sera coupée par l’imprimeur, pour que les images aillent jusqu’au bord." data-help-faq="fond perdu">Fond perdu et traits de coupe (imprimeur)</span></label>' : ''}
@@ -1767,6 +1768,47 @@
     }
     UI.undoHistory = () => hist.map(e => ({id: e.id, label: e.label, at: e.at, state: e.state, canUndo: canUndo(e), canRedo: canRedo(e)}));
     UI.undoHistoryUndo = undoUpTo; UI.undoHistoryRedo = redoUpTo;
+    /** ↶ d'un seul geste quand d'autres ont suivi : dans l'état d'aujourd'hui (now), remet ce que CE geste a changé (from = juste après lui, to = juste avant ; l'inverse pour ↷) et rien d'autre.
+     *  Objets : clé par clé ; listes : chaque élément suivi par son id (ou sa clé, ou son contenu). Un texte encore changé depuis n'est jamais écrasé : une erreur le dit. */
+    UI.undoOnly = function only(now, from, to) {
+        const J = JSON.stringify, box = x => x !== null && typeof x === 'object', list = Array.isArray;
+        if (J(from) === J(to)) return now;
+        if (J(now) === J(from) || J(now) === J(to)) return to;
+        // une case qui n'existait pas avant ce geste, et où il n'a mis qu'une chose (un élément masqué, un cadre) : seule celle-là repart (ou revient)
+        const size = x => (list(x) ? x : Object.keys(x)).length, one = x => box(x) && box(now) && list(x) === list(now) && size(x) === 1 && !['id', 'key', 'type'].some(k => k in x); // (jamais un élément privé de son numéro)
+        if (to === undefined && one(from)) { const rest = only(now, from, list(from) ? [] : {}); return size(rest) ? rest : undefined; }
+        if (from === undefined && one(to)) return only(now, list(to) ? [] : {}, to);
+        if (list(now) && list(from) && list(to)) {
+            const ids = a => { const seen = {}; return a.map(x => { const k = String((box(x) ? x.id ?? x.key : null) ?? J(x)), n = seen[k] = (seen[k] || 0) + 1; return n > 1 ? `${k}#${n}` : k; }); };
+            const N = ids(now), F = ids(from), T = ids(to), n = now.length;
+            // des lignes sans numéro (un tableau), autant qu'avant, dont ce geste a changé le contenu : ligne par ligne
+            if (n === from.length && n === to.length && ![now, from, to].some(a => a.some(x => box(x) && (x.id ?? x.key) !== undefined)) && [...F].sort().join('\n') !== [...T].sort().join('\n')
+                && N.every((k, i) => k === F[i] || (!F.includes(k) && !T.includes(k)))) return now.map((x, i) => only(x, from[i], to[i]));
+            let out = N.filter(k => !F.includes(k) || T.includes(k));
+            T.forEach((k, i) => { if (F.includes(k) || out.includes(k)) return; let p = -1; for (let j = i - 1; j >= 0 && p < 0; j--) p = out.indexOf(T[j]); out.splice(p + 1, 0, k); });
+            if (T.filter(k => F.includes(k)).join('\n') !== F.filter(k => T.includes(k)).join('\n')) { // ce geste avait changé l'ordre
+                const old = out, rest = old.filter(k => !T.includes(k)); out = T.filter(k => old.includes(k));
+                rest.forEach(k => { let p = -1; for (let j = old.indexOf(k) - 1; j >= 0 && p < 0; j--) p = out.indexOf(old[j]); out.splice(p + 1, 0, k); });
+            }
+            return out.map(k => { const n = N.indexOf(k), f = F.indexOf(k), x = T.indexOf(k); return n < 0 ? to[x] : f >= 0 && x >= 0 ? only(now[n], from[f], to[x]) : now[n]; });
+        }
+        if (box(now) && box(from) && box(to) && !list(now) && !list(from) && !list(to)) {
+            const out = {...now};
+            for (const k of new Set([...Object.keys(from), ...Object.keys(to)])) { const v = only(now[k], from[k], to[k]); if (v === undefined) delete out[k]; else out[k] = v; }
+            return out;
+        }
+        if (typeof now === 'string' && now.length > 40) throw new Error(i18n('d’autres changements ont suivi : annule d’abord les plus récents (🕘 Historique)'));
+        return to;
+    };
+    /** la même chose pour une case gardée sur cet ordinateur (localStorage : texte, JSON ou non, null si elle n'existe pas) */
+    UI.undoOnlyRaw = (now, from, to) => {
+        if (from === to) return now;
+        if (now === from || now === to) return to;
+        const box = x => x !== null && typeof x === 'object', read = t => { try { return t === null || t === undefined ? null : JSON.parse(t); } catch (_) { return null; } };
+        const n = read(now); let f = read(from), t = read(to); const none = Array.isArray(f ?? t) ? [] : {};
+        if (from == null) f = none; if (to == null) t = none;
+        return box(n) && box(f) && box(t) ? JSON.stringify(UI.undoOnly(n, f, t)) : to;
+    };
     UI.openUndoHistory = () => {
         if (histDlg?.open) { paintHist(); return histDlg; }
         histDlg?.remove();

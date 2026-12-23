@@ -435,7 +435,7 @@
     function layoutButton(prev, api) {
         const dlg = prev?.closest?.('.h-dg-dlg'), exp = dlg?.querySelector('[data-dg-expdlg]'); if (!exp || kiosk() || dlg.querySelector('[data-cx11-layout]')) return;
         const b = document.createElement('button'); b.type = 'button'; b.className = 'button small secondary'; b.dataset.cx11Layout = '1'; b.textContent = '📐 ' + i18n('Améliorer dans l’atelier de mise en page'); b.title = i18n('Le dessin dans une page, avec un titre et une légende à écrire');
-        b.addEventListener('click', () => { const svg = dlg.querySelector('[data-dg-preview] svg')?.outerHTML || DR.svg(api.spec()); toLayout(svg, api.spec()).catch(e => A()?.toast?.(e?.message || String(e), 'error')); });
+        b.addEventListener('click', () => { const shown = dlg.querySelector('[data-dg-preview] svg'), svg = shown ? new XMLSerializer().serializeToString(shown) : DR.svg(api.spec()); toLayout(svg, api.spec()).catch(e => A()?.toast?.(e?.message || String(e), 'error')); });
         exp.before(b);
         // seulement pour ces trois cartes : caché quand la fenêtre passe à une autre sorte
         new MutationObserver(() => { b.hidden = !dlg.querySelector([...LAYOUT_KINDS].map(k => `[data-dg-preview] [data-cx-kind="${k}"]`).join(', ')); }).observe(prev, {childList: true, subtree: false});

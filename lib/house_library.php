@@ -41,7 +41,7 @@ function house_lib_ensure(PDO $pdo): void
 function house_lib_dispatch(PDO $pdo, string $action, bool $isWrite, array $data): never
 {
     try {
-        house_lib_ensure($pdo);
+        if ($isWrite || house_lib_ready($pdo)) { house_lib_ensure($pdo); } // 🔒 une lecture ne crée rien : les tables naissent au premier envoi
         $get = static fn(string $k) => $_GET[$k] ?? '';
         if (!$isWrite) {
             match ($action) {
@@ -88,8 +88,12 @@ function house_obj_opts(array $d): array
     return array_filter($o, static fn($v) => $v !== '' && $v !== 0);
 }
 
+/** 🔒 les tables de la bibliothèque des maisons sont-elles là ? */
+function house_lib_ready(PDO $pdo): bool { return db_tables_exist($pdo, ['houses', 'house_models', 'house_objects']); }
+
 function house_objects_list(PDO $pdo): array
 {
+    if (!house_lib_ready($pdo)) { return []; } // 🔒 une lecture ne crée rien
     return array_map('house_obj_row', $pdo->query('SELECT * FROM house_objects ORDER BY name COLLATE NOCASE')->fetchAll());
 }
 
@@ -341,6 +345,7 @@ function house_gltf_to_glb(string $gltfText, callable $fetch): string
 {
     $j = json_decode($gltfText, false, 64);
     if (!$j instanceof stdClass || !isset($j->asset)) { throw new RuntimeException('Ce glTF est illisible.'); }
+    foreach (['buffers', 'bufferViews', 'images'] as $k) { if (isset($j->$k) && (!is_array($j->$k) || array_filter($j->$k, static fn($x) => !is_object($x)))) { throw new RuntimeException('Ce glTF est illisible.'); } }
     foreach ((array) ($j->extensionsRequired ?? []) as $x) {
         if (!in_array($x, ['KHR_materials_emissive_strength', 'KHR_texture_transform', 'KHR_materials_ior', 'KHR_materials_specular'], true)) { throw new RuntimeException('Ce modèle utilise une compression (' . preg_replace('/[^\w]/', '', (string) $x) . ') que le plan ne sait pas encore lire.'); }
     }
@@ -355,6 +360,7 @@ function house_gltf_to_glb(string $gltfText, callable $fetch): string
     foreach ((array) ($j->buffers ?? []) as $i => $b) {
         $data = isset($b->uri) ? $read((string) $b->uri) : '';
         $pad(); $offsets[$i] = strlen($bin); $bin .= $data;
+        if (strlen($bin) > HOUSE_MODEL_MAX) { throw new RuntimeException('Modèle trop gros (30 Mo au plus).'); }
     }
     foreach ((array) ($j->bufferViews ?? []) as $bv) { $bi = (int) ($bv->buffer ?? 0); $bv->byteOffset = (int) ($bv->byteOffset ?? 0) + ($offsets[$bi] ?? 0); $bv->buffer = 0; }
     if (!isset($j->bufferViews)) { $j->bufferViews = []; }
@@ -408,10 +414,11 @@ function house_pack_upload(?array $file): array
     if (!class_exists('ZipArchive')) { throw new RuntimeException('PHP n’a pas l’extension zip : impossible d’ouvrir un pack.'); }
     if (!$file || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file((string) $file['tmp_name'])) { throw new RuntimeException('Aucun fichier ZIP reçu (ou trop gros pour le serveur).'); }
     $size = (int) filesize((string) $file['tmp_name']);
-    if ($size <= 0 || $size > HOUSE_PACK_MAX) { throw new RuntimeException('Pack trop gros (150 Mo au plus).'); }
+    if ($size > HOUSE_PACK_MAX) { throw new RuntimeException('Pack trop gros (150 Mo au plus).'); }
     if ((string) file_get_contents((string) $file['tmp_name'], false, null, 0, 2) !== 'PK') { throw new RuntimeException('Ce fichier n’est pas un ZIP.'); }
     $token = bin2hex(random_bytes(16)); $path = house_pack_dir() . '/' . $token . '.zip';
-    if (!move_uploaded_file((string) $file['tmp_name'], $path)) { throw new RuntimeException('Enregistrement impossible.'); }
+    require_once __DIR__ . '/fichier_recu.php';
+    if (!received_file_keep((string) $file['tmp_name'], $path)) { throw new RuntimeException('Enregistrement impossible.'); }
     $z = new ZipArchive(); if ($z->open($path) !== true) { @unlink($path); throw new RuntimeException('ZIP illisible.'); }
     $items = []; $license = '';
     for ($i = 0; $i < min($z->numFiles, 20000); $i++) {
@@ -444,11 +451,12 @@ function house_pack_import(PDO $pdo, array $d): array
     $meta = ['license' => $d['license'] ?? '', 'author' => $d['author'] ?? '', 'source' => $d['source'] ?? '', 'source_url' => $d['source_url'] ?? '', 'cat' => $d['cat'] ?? ''];
     if (trim(safe_text($meta['license'])) === '') { throw new RuntimeException('Indique la licence du pack (CC0, domaine public…).'); }
     $z = new ZipArchive(); if ($z->open($path) !== true) { throw new RuntimeException('ZIP illisible.'); }
-    $get = static function (string $p) use ($z): string {
-        $p = house_pack_clean($p); $st = $z->statName($p);
+    $at = []; for ($i = 0; $i < min($z->numFiles, 20000); $i++) { $at[house_pack_clean((string) $z->getNameIndex($i))] ??= $i; } // le nom montré (« \\ » de Windows, « ./ ») → sa place dans le ZIP
+    $get = static function (string $p) use ($z, $at): string {
+        $p = house_pack_clean($p); $st = isset($at[$p]) ? $z->statIndex($at[$p]) : false;
         if (!$st) { throw new RuntimeException('Fichier manquant dans le pack : ' . $p); }
         if ($st['size'] > HOUSE_MODEL_MAX) { throw new RuntimeException('Fichier trop gros dans le pack : ' . $p); }
-        $b = $z->getFromName($p); if ($b === false) { throw new RuntimeException('Lecture impossible : ' . $p); }
+        $b = $z->getFromIndex($at[$p]); if ($b === false) { throw new RuntimeException('Lecture impossible : ' . $p); }
         return $b;
     };
     $done = []; $errors = [];

@@ -158,7 +158,7 @@ function so6_import(PDO $pdo, ?array $file, array $data): array
         if (!person_exists($pdo, $pid)) { throw new RuntimeException('Choisis d’abord la fiche à qui ce document se rapporte.'); }
         assert_person_unlocked($pdo, $pid);
     } elseif ($c['place_id'] && $c['kind'] === 'document') {
-        $s = $pdo->prepare('SELECT id FROM places WHERE id=?'); $s->execute([$c['place_id']]); $placeId = (int) $s->fetchColumn();
+        $s = $pdo->prepare('SELECT id FROM places WHERE id=?'); $s->execute([$c['place_id']]); $placeId = (int) $s->fetchColumn(); $s->closeCursor(); // lecture fermée avant de ranger le fichier : si une autre fenêtre écrit pendant ce temps, l’enregistrement serait refusé (« base occupée »)
         if (!$placeId) { throw new RuntimeException('Ce lieu n’existe plus.'); }
     } else { throw new RuntimeException('Choisis d’abord la fiche à qui ce document se rapporte.'); }
     $f = $c['fields'];

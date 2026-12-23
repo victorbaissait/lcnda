@@ -19,6 +19,9 @@ function txi_ensure(PDO $pdo): void
 {
     static $done = false;
     if ($done) { return; }
+    // 🔎 des transcriptions à chercher : l'index naît dans la base et y reste (refait en entier à chaque recherche, il prendrait des secondes) ; jamais en consultation ni pour un appareil invité
+    $index = !txi_kiosk() && db_table_exists($pdo, 'act_transcriptions') && $pdo->query('SELECT 1 FROM act_transcriptions LIMIT 1')->fetchColumn();
+    if (!$index && db_read_request_shadow($pdo, ['act_transcriptions', 'act_transcription_versions', 'act_transcription_deleted', 'atelier_iiif_views', 'atelier_reg_models', 'atelier_fts_state'], __FUNCTION__)) { return; } // 🔒 une lecture (GET) ne crée rien : tables temporaires vides
     act_transcriptions_ensure($pdo);
     $pdo->exec('CREATE TABLE IF NOT EXISTS atelier_iiif_views (id INTEGER PRIMARY KEY AUTOINCREMENT, manifest TEXT NOT NULL, n INTEGER NOT NULL, media_id INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE(manifest, n))');
     $pdo->exec("CREATE TABLE IF NOT EXISTS atelier_reg_models (reg_key TEXT PRIMARY KEY, model TEXT NOT NULL DEFAULT '', label TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
@@ -310,7 +313,7 @@ function txi_iiif_open(PDO $pdo, array $d): array
 
 function txi_iiif_open_locked(PDO $pdo, string $url, int $n, int $total, array $v, array $p, array $reg): array
 {
-    $s = $pdo->prepare('SELECT v.media_id, m.filename FROM atelier_iiif_views v JOIN media m ON m.id=v.media_id WHERE v.manifest=? AND v.n=?'); $s->execute([$url, $n]); $have = $s->fetch(PDO::FETCH_ASSOC);
+    $s = $pdo->prepare('SELECT v.media_id, m.filename FROM atelier_iiif_views v JOIN media m ON m.id=v.media_id WHERE v.manifest=? AND v.n=?'); $s->execute([$url, $n]); $have = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor(); // lecture fermée avant d’attendre le site : si une fiche s’enregistre pendant ce temps, garder la réponse serait refusé (« base occupée »)
     if ($have && is_file(MEDIA_DIR . '/' . $have['filename'])) { return ['media_id' => (int) $have['media_id'], 'filename' => (string) $have['filename'], 'n' => $n, 'total' => $total, 'label' => $v['label'], 'reg' => $reg, 'reused' => true]; }
     require_once __DIR__ . '/recueil_iiif.php';
     $bytes = '';

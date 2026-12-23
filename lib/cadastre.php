@@ -22,6 +22,7 @@ const CADASTRE_LINKS_MAX = 500;
 const CADASTRE_GEOM_POINTS_MAX = 20000;
 const CADASTRE_CACHE_DAYS = 30;
 const CADASTRE_RATE_PER_MIN = 40;
+const CADASTRE_ALL_SECTIONS_MAX = 200; // un numéro sans sa section : une parcelle par section au plus
 const CADASTRE_APICARTO = 'https://apicarto.ign.fr/api/cadastre/';
 const CADASTRE_WFS = 'https://data.geopf.fr/wfs/ows';
 const CADASTRE_REVERSE = 'https://data.geopf.fr/geocodage/reverse';
@@ -154,6 +155,40 @@ function cadastre_point_in(array $geom, float $lat, float $lon): bool
     return false;
 }
 
+/* ─────────────── 👀 Invités (consultation, appareils invités) ─────────────── */
+
+function cadastre_guest(): bool
+{
+    if (!function_exists('app_settings_viewer_is_guest')) { require_once __DIR__ . '/settings.php'; }
+    return app_settings_viewer_is_guest();
+}
+
+/** Les fiches vivantes (sauf un animal) ou confidentielles : id => true. Jamais données comme propriétaires à un invité, quel que soit le réglage. */
+function cadastre_hidden_people(PDO $pdo): array
+{
+    require_once __DIR__ . '/visibilite.php';
+    $out = [];
+    foreach ($pdo->query('SELECT p.id FROM persons p WHERE ' . vis_guest_hidden_sql($pdo, 'p'))->fetchAll(PDO::FETCH_COLUMN) as $id) { $out[(int) $id] = true; }
+    return $out;
+}
+
+/** Les liens qu'un invité peut voir : ni une personne vivante ou confidentielle, ni ses événements (ou ceux de son couple), ni une image jointe à elle */
+function cadastre_guest_links(PDO $pdo, array $links): array
+{
+    if (!$links || !cadastre_guest()) { return $links; }
+    $hid = cadastre_hidden_people($pdo);
+    $ids = static fn(string $kind): string => implode(',', array_unique(array_map(static fn($l) => (int) $l['target_id'], array_filter($links, static fn($l) => $l['kind'] === $kind)))) ?: '0';
+    $events = []; $media = [];
+    foreach ($pdo->query('SELECT e.id, e.person_id, f.partner1_id, f.partner2_id FROM events e LEFT JOIN families f ON f.id=e.family_id WHERE COALESCE(e.is_private,0)=0 AND e.id IN (' . $ids('event') . ')')->fetchAll(PDO::FETCH_ASSOC) as $e) {
+        if (!isset($hid[(int) $e['person_id']]) && !isset($hid[(int) $e['partner1_id']]) && !isset($hid[(int) $e['partner2_id']])) { $events[(int) $e['id']] = true; }
+    }
+    foreach ($pdo->query('SELECT id FROM media WHERE id IN (' . $ids('media') . ')')->fetchAll(PDO::FETCH_COLUMN) as $id) { $media[(int) $id] = true; }
+    foreach ($pdo->query("SELECT media_id, entity_id FROM media_links WHERE entity_type='person' AND media_id IN (" . $ids('media') . ')')->fetchAll(PDO::FETCH_ASSOC) as $m) { if (isset($hid[(int) $m['entity_id']])) { unset($media[(int) $m['media_id']]); } }
+    return array_values(array_filter($links, static fn($l) => match ($l['kind']) {
+        'person' => !isset($hid[(int) $l['target_id']]), 'event' => isset($events[(int) $l['target_id']]), 'media' => isset($media[(int) $l['target_id']]), default => true,
+    }));
+}
+
 /* ─────────────── Liste, fiche ─────────────── */
 
 /** Ce qu'il faut pour la liste (et la carte, avec with_geom=1) : sans les textes longs */
@@ -164,7 +199,7 @@ function cadastre_list(PDO $pdo, array $get = []): array
     $rows = $pdo->query('SELECT id, insee, commune_place_id, commune_name, prefixe, section, numero, idu, lieu_dit, surface_m2, nature, address, old_ref, lat, lon, source, created_at, updated_at'
         . ($geom ? ', geometry_json' : '') . ' FROM cadastre_parcels ORDER BY updated_at DESC, id DESC LIMIT 5000')->fetchAll(PDO::FETCH_ASSOC);
     $links = [];
-    foreach ($pdo->query("SELECT l.parcel_id, l.kind, l.target_id, l.txt, l.role, l.date_from, l.date_to FROM cadastre_parcel_links l ORDER BY l.parcel_id, l.sort_order, l.id")->fetchAll(PDO::FETCH_ASSOC) as $l) {
+    foreach (cadastre_guest_links($pdo, $pdo->query("SELECT l.parcel_id, l.kind, l.target_id, l.txt, l.role, l.date_from, l.date_to FROM cadastre_parcel_links l ORDER BY l.parcel_id, l.sort_order, l.id")->fetchAll(PDO::FETCH_ASSOC)) as $l) {
         $links[(int) $l['parcel_id']][] = $l;
     }
     $names = cadastre_person_names($pdo, array_merge(...array_map(static fn($ls) => array_map(static fn($l) => $l['kind'] === 'person' ? (int) $l['target_id'] : 0, $ls), array_values($links) ?: [[]])));
@@ -225,7 +260,9 @@ function cadastre_get(PDO $pdo, int $id): array
     $r = $s->fetch(PDO::FETCH_ASSOC);
     if (!$r) { throw new RuntimeException('Parcelle introuvable (supprimée ?).'); }
     $l = $pdo->prepare('SELECT kind, target_id, txt, role, is_primary, date_from, date_to, note FROM cadastre_parcel_links WHERE parcel_id=? ORDER BY sort_order, id'); $l->execute([$id]);
-    $links = $l->fetchAll(PDO::FETCH_ASSOC);
+    $all = $l->fetchAll(PDO::FETCH_ASSOC);
+    $links = cadastre_guest_links($pdo, $all);
+    if (count($links) < count($all)) { $r['notes'] = ''; } // 👀 un invité : les notes libres pourraient nommer la personne cachée
     $by = []; foreach ($links as $x) { $by[$x['kind']][] = (int) $x['target_id']; }
     $names = cadastre_person_names($pdo, $by['person'] ?? []);
     $houses = cadastre_titles($pdo, 'houses', 'name', $by['house'] ?? []);
@@ -274,10 +311,12 @@ function cadastre_archives(string $insee): ?array
 }
 
 /** Les parcelles reliées à une personne, une maison ou un lieu (pour les blocs des fiches) ; pour un lieu, aussi celles de la commune */
-function cadastre_for(PDO $pdo, string $kind, int $id, string $insee = ''): array
+/** $geom : avec le contour (le bloc de la fiche le demande quand une carte arrive à l'écran, « with_geom=1 ») */
+function cadastre_for(PDO $pdo, string $kind, int $id, string $insee = '', bool $geom = false): array
 {
     if (!cadastre_ready($pdo) || !in_array($kind, ['person', 'house', 'place'], true) || ($id <= 0 && $insee === '')) { return []; }
-    $sql = 'SELECT DISTINCT p.id, p.insee, p.commune_name, p.prefixe, p.section, p.numero, p.lieu_dit, p.surface_m2, p.nature, p.address, p.old_ref, p.lat, p.lon, p.updated_at FROM cadastre_parcels p LEFT JOIN cadastre_parcel_links l ON l.parcel_id=p.id WHERE (l.kind=? AND l.target_id=?)';
+    if ($kind === 'person' && cadastre_guest() && isset(cadastre_hidden_people($pdo)[$id])) { return []; } // 👀 un invité ne sait pas ce que possède une personne vivante ou confidentielle
+    $sql = 'SELECT DISTINCT p.id, p.insee, p.commune_name, p.prefixe, p.section, p.numero, p.lieu_dit, p.surface_m2, p.nature, p.address, p.old_ref, p.lat, p.lon, p.updated_at' . ($geom ? ', p.geometry_json' : '') . ' FROM cadastre_parcels p LEFT JOIN cadastre_parcel_links l ON l.parcel_id=p.id WHERE (l.kind=? AND l.target_id=?)';
     $params = [$kind, $id];
     if ($kind === 'place' && $insee === '' && $id > 0) { try { $insee = cadastre_place_info($pdo, $id)['insee']; } catch (Throwable $_) {} } // un lieu sans code : la commune de même nom
     if ($kind === 'place') { $sql .= ' OR p.commune_place_id=?'; $params[] = $id; if ($insee !== '') { $sql .= ' OR p.insee=?'; $params[] = $insee; } }
@@ -286,18 +325,18 @@ function cadastre_for(PDO $pdo, string $kind, int $id, string $insee = ''): arra
     if (!$rows) { return []; }
     $ids = array_map(static fn($r) => (int) $r['id'], $rows);
     $l = $pdo->prepare('SELECT parcel_id, kind, target_id, txt, role, is_primary, date_from, date_to FROM cadastre_parcel_links WHERE parcel_id IN (' . implode(',', $ids) . ") AND kind IN ('person','house') ORDER BY sort_order, id"); $l->execute();
-    $links = $l->fetchAll(PDO::FETCH_ASSOC);
+    $links = cadastre_guest_links($pdo, $l->fetchAll(PDO::FETCH_ASSOC));
     $names = cadastre_person_names($pdo, array_map(static fn($x) => $x['kind'] === 'person' ? (int) $x['target_id'] : 0, $links));
     $houses = cadastre_titles($pdo, 'houses', 'name', array_map(static fn($x) => $x['kind'] === 'house' ? (int) $x['target_id'] : 0, $links));
     $by = []; foreach ($links as $x) { $by[(int) $x['parcel_id']][] = $x; }
-    return array_map(static function ($r) use ($by, $names, $houses, $kind, $id) {
+    return array_map(static function ($r) use ($by, $names, $houses, $kind, $id, $geom) {
         $mine = null; $people = []; $hs = [];
         foreach ($by[(int) $r['id']] ?? [] as $x) {
             if ($x['kind'] === 'person') { $people[] = ['id' => (int) $x['target_id'], 'name' => $x['target_id'] ? ($names[(int) $x['target_id']] ?? 'Fiche supprimée') : $x['txt'], 'role' => $x['role'], 'from' => $x['date_from'], 'to' => $x['date_to']]; }
             if ($x['kind'] === 'house') { $hs[] = ['id' => (int) $x['target_id'], 'name' => $houses[(int) $x['target_id']] ?? 'Maison']; }
             if ($x['kind'] === $kind && (int) $x['target_id'] === $id && $mine === null) { $mine = ['role' => $x['role'], 'primary' => (int) $x['is_primary'] === 1, 'from' => $x['date_from'], 'to' => $x['date_to']]; }
         }
-        return ['id' => (int) $r['id'], 'title' => cadastre_title($r), 'commune' => $r['commune_name'], 'insee' => $r['insee'], 'lieu_dit' => $r['lieu_dit'], 'surface_m2' => $r['surface_m2'] === null ? null : (int) $r['surface_m2'],
+        return ($geom ? ['geometry' => json_decode((string) $r['geometry_json'], true) ?: null] : []) + ['id' => (int) $r['id'], 'title' => cadastre_title($r), 'section' => $r['section'], 'numero' => $r['numero'], 'commune' => $r['commune_name'], 'insee' => $r['insee'], 'lieu_dit' => $r['lieu_dit'], 'surface_m2' => $r['surface_m2'] === null ? null : (int) $r['surface_m2'],
             'nature' => $r['nature'], 'address' => $r['address'], 'old_ref' => $r['old_ref'], 'lat' => $r['lat'] === null ? null : (float) $r['lat'], 'lon' => $r['lon'] === null ? null : (float) $r['lon'],
             'updated_at' => $r['updated_at'], 'mine' => $mine, 'people' => $people, 'houses' => $hs];
     }, $rows);
@@ -441,16 +480,78 @@ function cadastre_link(PDO $pdo, array $data): array
         $pdo->prepare('DELETE FROM cadastre_parcel_links WHERE parcel_id=? AND kind=? AND target_id=?')->execute([$pid, $kind, $tid]);
         return ['ok' => true, 'removed' => true];
     }
-    $clean = cadastre_clean_links($pdo, [['kind' => $kind, 'id' => $tid, 'role' => $data['role'] ?? '', 'from' => $data['from'] ?? '', 'to' => $data['to'] ?? '']]);
+    $clean = cadastre_clean_links($pdo, [['kind' => $kind, 'id' => $tid, 'role' => $data['role'] ?? '', 'from' => $data['from'] ?? '', 'to' => $data['to'] ?? '', 'primary' => $data['primary'] ?? false]]);
     if (!$clean) { throw new RuntimeException('Cette fiche n’existe pas (supprimée ?).'); }
     $e = $pdo->prepare('SELECT 1 FROM cadastre_parcel_links WHERE parcel_id=? AND kind=? AND target_id=?'); $e->execute([$pid, $kind, $tid]);
     if ($e->fetchColumn()) { return ['ok' => true, 'already' => true]; }
     $n = $pdo->prepare('SELECT COALESCE(MAX(sort_order), -1) + 1 FROM cadastre_parcel_links WHERE parcel_id=?'); $n->execute([$pid]);
     $l = $clean[0];
     $pdo->prepare('INSERT INTO cadastre_parcel_links(parcel_id, kind, target_id, txt, role, is_primary, date_from, date_to, note, sort_order) VALUES(?,?,?,?,?,?,?,?,?,?)')
-        ->execute([$pid, $l['kind'], $l['target_id'], '', $l['role'], 0, $l['date_from'], $l['date_to'], '', (int) $n->fetchColumn()]);
+        ->execute([$pid, $l['kind'], $l['target_id'], '', $l['role'], $l['is_primary'], $l['date_from'], $l['date_to'], '', (int) $n->fetchColumn()]);
     $pdo->prepare('UPDATE cadastre_parcels SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$pid]);
     return ['ok' => true];
+}
+
+const CADASTRE_OWNER_ROLES = ['', 'propriétaire', 'copropriétaire', 'usufruitier', 'nu-propriétaire', 'héritier', 'acheteur'];
+
+/** La même parcelle déjà dans la liste : par son identifiant, sinon une parcelle notée à la main (sans code de commune) de même commune, section et numéro. 0 : aucune */
+function cadastre_find_same(PDO $pdo, array $p): int
+{
+    if (!cadastre_ready($pdo)) { return 0; }
+    $insee = cadastre_insee($p['insee'] ?? ''); $sec = cadastre_section($p['section'] ?? ''); $num = cadastre_numero($p['numero'] ?? ''); $pre = cadastre_prefixe($p['prefixe'] ?? '');
+    $idu = cadastre_idu($insee, $pre, $sec, $num);
+    if ($idu !== '') { $s = $pdo->prepare('SELECT id FROM cadastre_parcels WHERE idu=?'); $s->execute([$idu]); if ($id = (int) $s->fetchColumn()) { return $id; } }
+    if ($sec === '' || $num === '') { return 0; }
+    $s = $pdo->prepare("SELECT id FROM cadastre_parcels WHERE idu='' AND section=? AND numero=? AND prefixe=? AND ((?<>'' AND commune_name=? COLLATE NOCASE)
+        OR (?>0 AND commune_place_id=?) OR (?<>'' AND commune_place_id IN (SELECT id FROM places WHERE admin4_code=?))) ORDER BY id LIMIT 1");
+    $name = cadastre_text($p['commune_name'] ?? $p['commune'] ?? '', 200); $pl = safe_int($p['commune_place_id'] ?? 0);
+    $s->execute([$sec, $num, $pre, $name, $name, $pl, $pl, $insee, $insee]);
+    return (int) $s->fetchColumn();
+}
+
+/**
+ * « 👤 La relier à… » (Carte) et « ✓ La mettre » (fiche), en un seul geste (assets/js/heritage-cadastre-relier.js) :
+ * {person_id, role, from, to} + parcel_id (parcelle de la liste) ou parcel {insee, prefixe, section, numero, …} (lue en ligne).
+ * La parcelle n'est créée que si elle manque ; une personne déjà reliée ne l'est pas deux fois.
+ * Rend ce qu'il faut à cadastre_detach (« ↶ Annuler »).
+ */
+function cadastre_attach(PDO $pdo, array $data): array
+{
+    cadastre_schema($pdo);
+    $who = safe_int($data['person_id'] ?? 0);
+    $names = $who > 0 ? cadastre_person_names($pdo, [$who]) : [];
+    if (!$names) { throw new RuntimeException('Cette fiche n’existe pas (supprimée ?).'); }
+    $pid = safe_int($data['parcel_id'] ?? 0); $created = false;
+    if ($pid <= 0) {
+        $p = is_array($data['parcel'] ?? null) ? $data['parcel'] : [];
+        if (cadastre_section($p['section'] ?? '') === '' || cadastre_numero($p['numero'] ?? '') === '') { throw new RuntimeException('Il faut une parcelle avec sa commune, sa section et son numéro.'); }
+        $pid = cadastre_find_same($pdo, $p);
+        if (!$pid) {
+            $p = array_intersect_key($p, array_flip(['insee', 'commune_place_id', 'commune_name', 'prefixe', 'section', 'numero', 'lieu_dit', 'surface_m2', 'geometry', 'lat', 'lon']));
+            $pid = save_cadastre_parcel($pdo, $p + ['source' => 'api'])['id']; $created = true;
+        }
+    }
+    $role = cadastre_text($data['role'] ?? '', 80);
+    $link = cadastre_link($pdo, ['parcel_id' => $pid, 'kind' => 'person', 'id' => $who, 'role' => $role, 'from' => $data['from'] ?? '', 'to' => $data['to'] ?? '',
+        'primary' => in_array(mb_strtolower($role), CADASTRE_OWNER_ROLES, true), 'on' => true]);
+    $s = $pdo->prepare('SELECT * FROM cadastre_parcels WHERE id=?'); $s->execute([$pid]); $r = $s->fetch(PDO::FETCH_ASSOC);
+    return ['parcel_id' => $pid, 'title' => cadastre_title($r), 'commune' => $r['commune_name'], 'person_id' => $who, 'person' => $names[$who], 'created' => $created, 'already' => !empty($link['already']), 'updated_at' => $r['updated_at']];
+}
+
+/** « ↶ Annuler » de cadastre_attach : le lien part ; la parcelle aussi si ce geste l'avait créée et que rien n'y a été ajouté depuis */
+function cadastre_detach(PDO $pdo, array $data): array
+{
+    $pid = safe_int($data['parcel_id'] ?? 0); $who = safe_int($data['person_id'] ?? 0);
+    if (!cadastre_ready($pdo) || $pid <= 0 || $who <= 0) { throw new RuntimeException('Rien à annuler.'); }
+    $d = $pdo->prepare("DELETE FROM cadastre_parcel_links WHERE parcel_id=? AND kind='person' AND target_id=?"); $d->execute([$pid, $who]);
+    $gone = false;
+    if (!empty($data['created'])) {
+        $s = $pdo->prepare("SELECT 1 FROM cadastre_parcels p WHERE p.id=? AND p.updated_at=? AND p.notes='' AND NOT EXISTS (SELECT 1 FROM cadastre_parcel_links l WHERE l.parcel_id=p.id)");
+        $s->execute([$pid, safe_text($data['updated_at'] ?? '')]);
+        $free = (bool) $s->fetchColumn(); $s->closeCursor();
+        if ($free) { delete_cadastre_parcel($pdo, ['id' => $pid]); $gone = true; }
+    }
+    return ['removed' => $d->rowCount() > 0, 'parcel_deleted' => $gone];
 }
 
 /** Le code INSEE d'un lieu de la base (pour chercher dans le cadastre) */
@@ -501,6 +602,7 @@ function cadastre_rate_check(): void
  */
 function cadastre_http(string $url, int $maxBytes = 8000000, int $timeout = 15): ?string
 {
+    if (cadastre_guest()) { throw new RuntimeException('Mode consultation : pas de recherche sur Internet.'); } // 👀 un invité ne déclenche aucune connexion
     $fx = getenv('LCNDA_CADASTRE_FIXTURES');
     if (is_string($fx) && $fx !== '' && is_dir($fx)) {
         $index = json_decode((string) @file_get_contents($fx . '/index.json'), true) ?: [];
@@ -514,9 +616,11 @@ function cadastre_http(string $url, int $maxBytes = 8000000, int $timeout = 15):
         throw new RuntimeException('Le cadastre en ligne ne répond pas (pas d’Internet ?). Tu peux remplir la parcelle à la main.');
     }
     $cache = cadastre_cache_dir() . '/' . md5($url) . '.json';
+    // une vraie réponse : du JSON, ou le fichier des ventes (CSV) ; une page web (wifi d'hôtel, service en panne) n'est ni rendue, ni gardée 30 jours
+    $real = static fn(string $b): bool => str_contains(substr($b, 0, 2000), 'id_parcelle') || json_decode($b) !== null;
     if (is_file($cache) && filemtime($cache) > time() - CADASTRE_CACHE_DAYS * 86400) {
         $c = json_decode((string) file_get_contents($cache), true);
-        if (is_array($c) && array_key_exists('body', $c)) { return $c['body']; }
+        if (is_array($c) && array_key_exists('body', $c) && ($c['body'] === null || $real((string) $c['body']))) { return $c['body']; }
     }
     if (!function_exists('curl_init')) { throw new RuntimeException('Recherche impossible : PHP n’a pas l’extension curl.'); }
     cadastre_rate_check();
@@ -534,6 +638,7 @@ function cadastre_http(string $url, int $maxBytes = 8000000, int $timeout = 15):
     if ($ok === false || $code >= 400 || $code === 0) {
         throw new RuntimeException($code >= 400 ? 'Le service du cadastre a refusé la demande (code ' . $code . '). Réessaie plus tard, ou remplis la parcelle à la main.' : 'Le cadastre en ligne ne répond pas' . ($err !== '' ? ' (' . $err . ')' : '') . '. Vérifie la connexion à Internet, ou remplis la parcelle à la main.');
     }
+    if (!$real($body)) { throw new RuntimeException('Réponse du cadastre illisible.'); }
     @file_put_contents($cache, json_encode(['body' => $body, 'at' => date('c')]));
     return $body;
 }
@@ -566,7 +671,9 @@ function cadastre_features(?string $body): ?array
 }
 
 /**
- * GET cadastre_lookup : mode=ref (insee, section, numero facultatif, prefixe) · mode=point (lat, lon) · mode=sections (insee).
+ * GET cadastre_lookup : mode=ref (insee, section et/ou numero, prefixe) · mode=point (lat, lon) · mode=sections (insee).
+ * Sans section, le numéro est cherché dans toute la commune : l'API Carto le permet (« numero » et « section » sont deux filtres
+ * facultatifs et indépendants : doc/cadastre.yml et controllers/cadastre de IGNF/apicarto), en une seule demande.
  * Rend {parcels: [...], sections?: [...], source, attribution}. Chaque parcelle dit si elle est déjà dans ta liste (existing_id).
  */
 function cadastre_lookup(PDO $pdo, array $get): array
@@ -606,21 +713,22 @@ function cadastre_lookup(PDO $pdo, array $get): array
     $section = cadastre_section($get['section'] ?? '');
     $numero = cadastre_numero($get['numero'] ?? '');
     if ($insee === '') { throw new RuntimeException('Choisis d’abord une commune de France (avec son code INSEE).'); }
-    if ($section === '') { throw new RuntimeException('Écris la section (1 ou 2 lettres, ex. « AB » ou « B »).'); }
-    $q = ['code_insee' => $insee, 'section' => $section] + ($numero !== '' ? ['numero' => $numero] : []) + ['_limit' => $numero !== '' ? 10 : 500];
+    if ($section === '' && ($numero === '' || safe_text($get['section'] ?? '') !== '')) { throw new RuntimeException('Écris la section (1 ou 2 lettres, ex. « AB » ou « B »).'); }
+    $max = $section === '' ? CADASTRE_ALL_SECTIONS_MAX : ($numero !== '' ? 10 : 500);
+    $q = ['code_insee' => $insee] + ($section !== '' ? ['section' => $section] : []) + ($numero !== '' ? ['numero' => $numero] : []) + ['_limit' => $max];
     if (($pre = safe_text($get['prefixe'] ?? '')) !== '' && cadastre_prefixe($pre) !== '000') { $q['com_abs'] = cadastre_prefixe($pre); }
     $feats = null;
     try { $feats = cadastre_features(cadastre_http(CADASTRE_APICARTO . 'parcelle?' . http_build_query($q))); } catch (Throwable $e) { $err = $e; }
     if ($feats === null) {
         $source = 'wfs';
-        $cql = "code_insee='{$insee}' AND section='{$section}'" . ($numero !== '' ? " AND numero='{$numero}'" : ''); // valeurs vérifiées (chiffres et lettres seulement)
-        $feats = cadastre_features(cadastre_http(cadastre_wfs_url('parcelle', $cql, $numero !== '' ? 10 : 500)));
+        $cql = "code_insee='{$insee}'" . ($section !== '' ? " AND section='{$section}'" : '') . ($numero !== '' ? " AND numero='{$numero}'" : ''); // valeurs vérifiées (chiffres et lettres seulement)
+        $feats = cadastre_features(cadastre_http(cadastre_wfs_url('parcelle', $cql, $max)));
     }
     if ($feats === null) { throw $err ?? new RuntimeException('Réponse du cadastre illisible.'); }
     $parcels = array_values(array_filter(array_map('cadastre_normalize_feature', $feats)));
-    usort($parcels, static fn($a, $b) => strcmp($a['numero'], $b['numero']));
+    usort($parcels, static fn($a, $b) => strcmp($a['numero'] . $a['section'] . $a['prefixe'], $b['numero'] . $b['section'] . $b['prefixe']));
     if ($numero === '') { $parcels = array_map(static function ($p) { $p['geometry'] = null; return $p; }, $parcels); } // une section entière : les numéros seulement
-    return ['parcels' => cadastre_mark_existing($pdo, $parcels), 'source' => $source, 'attribution' => CADASTRE_ATTRIBUTION];
+    return ['parcels' => cadastre_mark_existing($pdo, $parcels), 'source' => $source, 'attribution' => CADASTRE_ATTRIBUTION] + ($section === '' && count($feats) >= $max ? ['more' => true] : []);
 }
 
 function cadastre_wfs_url(string $layer, string $cql, int $count): string
@@ -632,8 +740,7 @@ function cadastre_wfs_url(string $layer, string $cql, int $count): string
 function cadastre_mark_existing(PDO $pdo, array $parcels): array
 {
     if (!$parcels || !cadastre_ready($pdo)) { return $parcels; }
-    $s = $pdo->prepare('SELECT id FROM cadastre_parcels WHERE idu=?');
-    foreach ($parcels as &$p) { $s->execute([$p['idu']]); $p['existing_id'] = (int) $s->fetchColumn() ?: null; }
+    foreach ($parcels as &$p) { $p['existing_id'] = cadastre_find_same($pdo, $p) ?: null; }
     unset($p);
     return $parcels;
 }

@@ -35,8 +35,8 @@ $pdo->exec("INSERT INTO places(name, admin4_code) VALUES('Vulaines-sur-Seine', '
 $pdo->exec("INSERT INTO archive_digest_entries(place_id, city_name, record_type, year_text) VALUES($pl, 'Vulaines-sur-Seine', 'recensement', '1906')"); $d1 = (int) $pdo->lastInsertId();
 $pdo->exec("INSERT INTO archive_digest_entries(place_id, city_name, record_type, year_text) VALUES($pl, 'Vulaines-sur-Seine', 'recensement', '1921')"); $d2 = (int) $pdo->lastInsertId();
 $ins = $pdo->prepare('INSERT INTO archive_digest_people(archive_digest_id, first_name, last_name, household_key, page_number, address) VALUES(?,?,?,?,?,?)');
-$ins->execute([$d1, 'Louis', 'Baissait', '48', '4', '3 rue de la Seine']);   // exact
-$ins->execute([$d2, 'Louis', 'Baissait', '12', '2', '3 R. de la Seine']);    // même adresse en 1921
+$ins->execute([$d1, 'Louis', 'Mazaud', '48', '4', '3 rue de la Seine']);   // exact
+$ins->execute([$d2, 'Louis', 'Mazaud', '12', '2', '3 R. de la Seine']);    // même adresse en 1921
 $ins->execute([$d1, 'Paul', 'Martin', '49', '4', '7 rue de la Seine']);      // 7 n'existe plus : voisin impair (5)
 $ins->execute([$d1, 'Jean', 'Petit', '50', '4', 'rue de la Senne']);         // nom mal écrit, sans numéro
 $ins->execute([$d1, 'Marie', 'Haute', '51', '5', '2 bis rue Haute']);        // ancien nom → rue Paul Doumer
@@ -71,7 +71,7 @@ const checks = [
   ['exact, numéro voisin du même côté, nom mal écrit (milieu de rue) ; ancien nom et rue disparue restent à placer', () => assert.deepEqual(out.points1, {'rue seine|3': 'exact@48.4301', 'rue seine|7': 'approx@48.4303', 'rue senne|': 'fuzzy@48.4304'})],
   ['ancien nom → nom actuel : « 2 bis rue Haute » placé rue Paul Doumer ; la rue disparue reste à placer', () => assert.equal(out.points2['rue haute|2b'], 'exact@48.4402')],
   ['point posé à la main : jamais écrasé, même en replaçant tout', () => { assert.equal(out.points3['ruelle moulin|4'], 'manual@48.4315'); assert.equal(out.points3['rue seine|7'], 'manual@48.5'); }],
-  ['une adresse, plusieurs années ; rues anciennes et rues d’aujourd’hui', () => assert.deepEqual(out.years_on_point, [[1906, 1921], 'Louis Baissait', 2, 'renamed', 2])],
+  ['une adresse, plusieurs années ; rues anciennes et rues d’aujourd’hui', () => assert.deepEqual(out.years_on_point, [[1906, 1921], 'Louis Mazaud', 2, 'renamed', 2])],
 ];
 let failed = 0;
 for (const [name, fn] of checks) { try { fn(); console.log('  ✓ ' + name); } catch (e) { failed++; console.log('  ✗ ' + name + '\n    ' + e.message); } }

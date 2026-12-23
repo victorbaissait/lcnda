@@ -219,7 +219,7 @@ async function t(name, fn) { try { await fn(); ok(name); } catch (e) { failures+
             const U = W.LCNDA_CARTONS2_UI; assert.ok(U && U.first() === 'p2-c01-01');
             delete require.cache[require.resolve('../assets/js/app-jeu-defis.js')]; require('../assets/js/app-jeu-defis.js');
             const def = defs.get('cartons'); assert.ok(def, 'cartons enregistré');
-            assert.match(def.desc, /560 niveaux \+ 1 820 salles spéciales/);
+            assert.match(def.desc, /560 niveaux \+ 6 348 salles spéciales/); assert.equal(W.LCNDA_CARTONS2.LEVELS.length, 6348, 'la description suit le nombre de niveaux de la partie 2');
             // réglages : partie 1 par défaut ; partie 2 et son niveau lisible ; valeurs fausses → partie 1, premier niveau
             const base = def.clean(def.defaults()); assert.equal(base.part, 1); assert.equal(base.level2, 'p2-c01-01'); assert.equal(base.level, 0);
             assert.equal(def.clean({}).part, 1, 'une préparation d’avant (sans part) : partie 1');

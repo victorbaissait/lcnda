@@ -44,7 +44,7 @@
             if (!best) return null;
             const da = best.pa.length - 1, db = best.pb.length - 1;
             let half = false;
-            if (da && db) { const ca = par.get(best.pa[da - 1]) || [], cb = par.get(best.pb[db - 1]) || []; half = !(ca.length === 2 && cb.length === 2 && ca.every(x => cb.includes(x))); }
+            if (da && db) { const ca = par.get(best.pa[da - 1]) || [], cb = par.get(best.pb[db - 1]) || []; half = ca.some(x => !cb.includes(x)) || cb.some(x => !ca.includes(x)); } // un parent qu'on ne connaît pas ne prouve pas un demi-frère (comme qm_kinship)
             return {...best, da, db, half};
         },
         key: k => (k.half && k.da === 1 && k.db === 1 ? 'h' : '') + `${k.da},${k.db}`,

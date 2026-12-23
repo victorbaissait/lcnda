@@ -74,7 +74,7 @@ function picker_register(PDO $pdo): void
 {
     static $done = null;
     if ($done === $pdo) { return; }
-    $pdo->sqliteCreateFunction('picker_fold', static fn($v): string => picker_fold($v === null ? '' : (string) $v), 1, defined('PDO::SQLITE_DETERMINISTIC') ? PDO::SQLITE_DETERMINISTIC : 0);
+    @$pdo->sqliteCreateFunction('picker_fold', static fn($v): string => picker_fold($v === null ? '' : (string) $v), 1, defined('PDO::SQLITE_DETERMINISTIC') ? PDO::SQLITE_DETERMINISTIC : 0);
     $done = $pdo;
 }
 

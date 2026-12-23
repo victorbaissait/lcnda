@@ -178,7 +178,7 @@
         if (!rows.length) { body.innerHTML = A().emptyState({icon: '👥', text: i18n('Aucun héritier à contacter dans les dossiers en cours.'), hint: i18n('Les héritiers vivants (ou au statut inconnu) des dossiers ouverts viennent ici, avec leur adresse et l’état du contact.')}) + fullLink('living_contacts'); return; }
         const cases = [...new Map(rows.map(r => [r.caseId, r.number])).entries()];
         const bar = UI().listBar({key: vctx.key || 'succ:heirs', search: {placeholder: i18n('Chercher… (nom, dossier, ville)')}, view: {dflt: 'list', what: 'fiches'},
-            filters: [{id: 'case', label: i18n('Dossier'), type: 'select', options: [['', i18n('Tous les dossiers')], ...cases.map(([id, n]) => [String(id), i18n('Dossier {n}', {n})])]},
+            filters: [{id: 'case', label: i18n('Dossier', {ctx: 'affaire'}), type: 'select', options: [['', i18n('Tous les dossiers')], ...cases.map(([id, n]) => [String(id), i18n('Dossier {n}', {n})])]},
                 {id: 'state', label: i18n('État du contact'), type: 'check', options: CSTATE.map(([v, l]) => [v, i18n(l)])},
                 {id: 'reach', label: i18n('Introuvable ou silencieux'), type: 'check', options: Object.entries(CONTACT).map(([k, x]) => [k, `${x[0]} ${i18n(x[1])}`])}],
             sort: {options: [['case', i18n('Par dossier')], ['todo', i18n('À contacter d’abord')], ['az', i18n('A → Z')]], value: 'case'}, onChange: st => { vctx.onState?.(st); draw(st); }});
@@ -244,11 +244,11 @@
         const cases = [...new Map(mailRows.map(r => [r.case_id, r.number])).entries()];
         const statuts = (A().courrierStatuts || [['envoye', 'Envoyé'], ['en_attente', 'En attente'], ['reponse_recue', 'Réponse reçue']]);
         const bar = UI().listBar({key: vctx.key || 'succ:mail', search: {placeholder: i18n('Chercher… (destinataire, dossier)')},
-            filters: [{id: 'case', label: i18n('Dossier'), type: 'select', options: [['', i18n('Tous les dossiers')], ...cases.map(([id, n]) => [String(id), i18n('Dossier {n}', {n})])]},
+            filters: [{id: 'case', label: i18n('Dossier', {ctx: 'affaire'}), type: 'select', options: [['', i18n('Tous les dossiers')], ...cases.map(([id, n]) => [String(id), i18n('Dossier {n}', {n})])]},
                 {id: 'rep', label: i18n('Réponse'), type: 'check', options: ANSWER.map(([v, l]) => [v || 'nil', v ? i18n(l) : i18n('Pas encore')])},
                 {id: 'statut', label: i18n('État'), type: 'check', options: statuts.map(([v, l]) => [v, i18n(l)])}],
             sort: {options: [['recent', i18n('Les plus récents')], ['old', i18n('Les plus anciens')], ['az', i18n('A → Z')]], value: 'recent'}, onChange: st => { vctx.onState?.(st); draw(st); }});
-        body.innerHTML = `<div class="succ-scroll"><table class="succ-table succ-mail"><thead><tr><th>${esc(i18n('Dossier'))}</th><th>${esc(i18n('Destinataire'))}</th><th>${esc(i18n('Sorte'))}</th><th>${esc(i18n('Date'))}</th><th>${esc(i18n('Réponse'))}</th><th>${esc(i18n('Signé le'))}</th><th></th></tr></thead><tbody data-succ-mrows></tbody></table></div><p class="ui-hint succ-swipe">${esc(i18n('↔ Faire glisser le tableau.'))}</p>${fullLink('courriers')}`;
+        body.innerHTML = `<div class="succ-scroll"><table class="succ-table succ-mail"><thead><tr><th>${esc(i18n('Dossier', {ctx: 'affaire'}))}</th><th>${esc(i18n('Destinataire'))}</th><th>${esc(i18n('Sorte'))}</th><th>${esc(i18n('Date'))}</th><th>${esc(i18n('Réponse'))}</th><th>${esc(i18n('Signé le'))}</th><th></th></tr></thead><tbody data-succ-mrows></tbody></table></div><p class="ui-hint succ-swipe">${esc(i18n('↔ Faire glisser le tableau.'))}</p>${fullLink('courriers')}`;
         body.prepend(bar);
         const M = UI().listMatch;
         function draw(st = bar.state) {
@@ -506,12 +506,12 @@
     /* ── 👥 Héritiers et dévolution ── */
     const TIMING = {surv: ['Vivant', 'Vivante', 'green'], pre: ['Décédé', 'Décédée', 'grey'], post: ['Décédé après', 'Décédée après', 'grey'], unknown: ['Inconnu', 'Inconnue', 'yellow'], ren: ['Renonce', 'Renonce', 'violet'], ind: ['Indigne', 'Indigne', 'red'], abs: ['Absent', 'Absente', 'yellow'], notborn: ['Pas encore conçu', 'Pas encore conçue', 'grey']};
     const timingBadge = r => { const x = TIMING[r.unknown ? 'unknown' : r.timing] || TIMING.unknown; return badge(i18n(x[r.gender === 'female' ? 1 : 0]), x[2]); };
-    const viaText = r => r.role === 'spouse' ? i18n('conjoint') : r.role === 'parent' ? i18n('de son chef') : r.role === 'souche' ? i18n('représenté') : r.role === 'out' ? (r.reason === 'nodesc' ? i18n('sans descendance connue') : r.reason === 'farther' ? i18n('degré plus éloigné') : r.reason === 'norepr' ? i18n('pas de représentation') : r.reason === 'notborn' ? i18n('pas encore conçu') : i18n('écarté')) : r.via === 'repr' ? i18n('par représentation') : r.unknown ? i18n('de son chef, s’il vit') : i18n('de son chef');
+    const viaText = r => r.role === 'spouse' ? i18n('conjoint') : r.role === 'parent' ? i18n('de son chef') : r.role === 'souche' ? i18n('représenté') : r.role === 'out' ? (r.reason === 'nodesc' ? i18n('sans descendance connue') : r.reason === 'farther' ? i18n('degré plus éloigné') : r.reason === 'norepr' ? i18n('pas de représentation') : r.reason === 'notborn' ? i18n('pas encore conçu') : r.reason === 'loop' ? i18n('déjà compté') : i18n('écarté')) : r.via === 'repr' ? i18n('par représentation') : r.unknown ? i18n('de son chef, s’il vit') : i18n('de son chef');
     const OV = [['', 'Comme sur la fiche'], ['alive', 'Vivant au décès'], ['dead_before', 'Mort avant le défunt'], ['dead_after', 'Mort après le défunt'], ['unknown', 'Inconnu'], ['renonce', 'Renonce à la succession'], ['indigne', 'Indigne'], ['absent', 'Présumé absent'], ['absent_declare', 'Déclaré absent']];
     function tabHeirs(body, D, R) {
         const ov = D.overrides || {};
         const ro = D.archived;
-        const ordersHtml = `<table class="succ-orders"><tbody>${R.orders.map(o => `<tr class="is-${o.state}"><th>${esc(i18n(['', '1er ordre', '2e ordre', '3e ordre', '4e ordre'][o.n]))}</th><td>${tx(o.label)}</td><td>${badge(o.state === 'kept' ? i18n('Retenu') : o.state === 'none' ? i18n('Personne') : o.state === 'spouse' ? i18n('Écarté par le conjoint') : i18n('Écarté'), o.state === 'kept' ? 'green' : 'grey')}</td></tr>`).join('')}</tbody></table>`;
+        const ordersHtml = `<table class="succ-orders"><tbody>${R.orders.map(o => `<tr class="is-${o.state}"><th>${esc(i18n(['', '1er ordre', '2e ordre', '3e ordre', '4e ordre'][o.n]))}</th><td>${tx(o.label)}</td><td>${badge(o.state === 'kept' ? i18n('Retenu') : o.state === 'none' ? i18n('Personne', {ctx: 'aucun'}) : o.state === 'spouse' ? i18n('Écarté par le conjoint') : i18n('Écarté'), o.state === 'kept' ? 'green' : 'grey')}</td></tr>`).join('')}</tbody></table>`;
         const spouseRow = R.rows.find(r => r.role === 'spouse');
         const spouseUnions = (D.graph.unions || []).filter(u => u.a === D.deceased_id || u.b === D.deceased_id);
         const spouseHtml = spouseRow ? `<p>${tx('{name} : {share} (art. {art}).', {name: spouseRow.name, share: spouseRow.share, art: spouseRow.art})}${R.spouseOption === 'usufruit' ? ' ' + tx('Ou, à son choix, l’usufruit de la totalité (art. 757) : les descendants ont alors la nue-propriété, dans les mêmes proportions.') : ''}</p>`

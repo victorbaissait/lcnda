@@ -219,8 +219,8 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             // le style des fiches (A1) vit dans Fiches personnes et animaux, avec la forme de l'en-tête
             await pa.evaluate(async () => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'design_sheets'; await A.setModule('maintenance'); });
             await pa.waitForSelector('#lcd-a1-emb [data-lcd-sum]'); await pa.waitForFunction(() => /Doux/.test(document.querySelector('#lcd-a1-emb [data-lcd-sum]')?.textContent || ''));
-            // la forme des listes (A8) vit dans Menus, colonne et listes → Listes
-            await pa.evaluate(async () => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'nav_menus'; A.state.regATab = {...(A.state.regATab || {}), nav_menus: 'Listes'}; await A.setModule('maintenance'); });
+            // la forme des listes (A8) vit dans Formes et tailles → Listes (maquette look-navigation-bilan.html ; avant : Menus, colonne et listes → Listes)
+            await pa.evaluate(async () => { const A = window.LCNDA_APP; A.state.maintenanceTab = 'look_formes'; A.state.regATab = {...(A.state.regATab || {}), look_formes: 'Listes'}; await A.setModule('maintenance'); });
             await pa.waitForSelector('#lcd-a8-emb [data-lcd-sum]'); await pa.waitForFunction(() => /Une ligne sur deux/i.test(document.querySelector('#lcd-a8-emb [data-lcd-sum]')?.textContent || ''));
         });
         await t('2. appliquer « toute l’app » : tout revient (et le code de sortie d’ici reste celui d’ici)', async () => {

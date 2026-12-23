@@ -77,6 +77,7 @@
         render();
         return true;
     }
+    const here = () => !!ws?.querySelector?.('.atn'); // l'atelier est encore à l'écran : un « ↶ Annuler » cliqué plus tard ne se dessine pas sur la page qu'on lit
     function leave() { stopPlay(); solver?.stop?.(true); ac?.abort(); ac = null; }
     function backToGame() { leave(); ed = null; J()?.renderSetup?.(ws, ctx, 'cartons'); }
     function stopPlay() { if (playStop) { const f = playStop; playStop = null; f(); } }
@@ -377,12 +378,14 @@
             if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); const i = ed.cur; change(g2 => { M().erase(g2, i); }); return; }
             if (e.key === 'Escape' && ed.rectA >= 0) { ed.rectA = -1; ed.rectB = -1; drawBoard(); }
         }, sig);
-        document.addEventListener('keydown', e => {
-            if (!ws?.isConnected || view !== 'atelier' || !(e.ctrlKey || e.metaKey) || e.altKey) return;
-            if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
-            const k = e.key.toLowerCase();
-            if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); } else if ((k === 'z' && e.shiftKey) || k === 'y') { e.preventDefault(); redo(); }
-        }, sig);
+        // ⌘Z : l'atelier, avant le raccourci de l'app (« Annuler la dernière modification d'une fiche », app.js, écouté en capture sur document) ; data-own-undo : le ⌘Z du menu aussi
+        ws.querySelector('.atn').dataset.ownUndo = 'screen'; // sur l'atelier, pas sur la page : la marque part avec lui
+        window.addEventListener('keydown', e => {
+            if (!here() || !ws.offsetParent || view !== 'atelier' || !(e.ctrlKey || e.metaKey) || e.altKey || document.querySelector('dialog[open]')) return;
+            if (!(ws.contains(e.target) || e.target === document.body) || e.target.closest('input, textarea, select, [contenteditable]')) return;
+            const k = String(e.key).toLowerCase(); if (k !== 'z' && k !== 'y') return;
+            e.preventDefault(); e.stopPropagation(); if (k === 'z' && !e.shiftKey) undo(); else redo();
+        }, {...sig, capture: true});
     }
 
     /* ── 📅 les années des ancêtres (décédés seulement) ── */
@@ -479,7 +482,7 @@
             ${ro() ? '' : `<div class="atn-meline"><label class="atn-name"><span>🏆 ${esc(T('Ton nom dans les records de la famille'))}</span><input type="text" maxlength="30" value="${esc(st.me)}" placeholder="${esc(T('Moi'))}" data-atn-me></label>
               <div class="jdf-acts"><button type="button" class="button small" data-atn-m="new">🛠 ${esc(T('Nouveau niveau'))}</button><button type="button" class="button small secondary" data-atn-m="import" aria-expanded="${importOpen}">⤒ ${esc(T('Ajouter un niveau reçu'))}</button>${list.some(verified) ? `<button type="button" class="button small secondary" data-atn-m="all">⤓ ${esc(T('Tous mes niveaux vérifiés'))}</button>` : ''}</div></div>`}
             ${importOpen && !ro() ? importHtml() : ''}
-            ${list.length ? `<ul class="atn-list">${list.map(rowHtml).join('')}</ul>` : `<p class="muted">${esc(T('Pas encore de niveau. Ouvre l’🛠 Atelier de niveaux pour dessiner le premier, ou ajoute un niveau reçu.'))}</p>`}
+            ${list.length ? `<ul class="atn-list">${list.map(rowHtml).join('')}</ul>` : `${window.LCNDA_APP.empty(T('Pas encore de niveau. Ouvre l’🛠 Atelier de niveaux pour dessiner le premier, ou ajoute un niveau reçu.'))}`}
             <div class="atn-card atn-more"><h3 class="atn-h">4 · ${esc(T('Pour aller plus loin'))}</h3>
               <p>🏆 <b>${esc(T('Défi de la famille'))}</b> : ${esc(T('chaque niveau garde le record de chacun, et le fichier « niveaux » les emporte avec lui.'))}</p>
               <p>📅 <b>${esc(T('Cartons aux années des ancêtres'))}</b> : ${esc(T('en partie 3, les cartons datés prennent les années de naissance d’ancêtres décédés. Jamais de vivants.'))}</p>
@@ -543,7 +546,7 @@
         if (st.list.length >= MAX_LEVELS) { toast(T('{n} niveaux au plus : supprimes-en un pour en garder un autre.', {n: MAX_LEVELS}), 'error'); return; }
         const n = {...JSON.parse(JSON.stringify(lv)), uid: newUid(), name: M().cleanName(T('{name} (copie)', {name: lv.name})), recs: [], made: new Date().toISOString().slice(0, 10)};
         const at = st.list.indexOf(lv); st.list.splice(at + 1, 0, n);
-        if (persist()) { render(); A().undoToast ? A().undoToast(T('« {name} » est dupliqué.', {name: lv.name}), {undo: () => { st.list = st.list.filter(x => x.uid !== n.uid); persist(); if (view === 'mes') render(); }}) : toast(T('« {name} » est dupliqué.', {name: lv.name})); }
+        if (persist()) { render(); A().undoToast ? A().undoToast(T('« {name} » est dupliqué.', {name: lv.name}), {undo: () => { st.list = st.list.filter(x => x.uid !== n.uid); persist(); if (view === 'mes' && here()) render(); }}) : toast(T('« {name} » est dupliqué.', {name: lv.name})); }
     }
     function del(lv) {
         const at = st.list.indexOf(lv); if (at < 0) return;
@@ -551,8 +554,8 @@
         if (!persist()) return;
         render();
         const msg = T('« {name} » est supprimé.', {name: lv.name});
-        const back = () => { if (byUid(lv.uid)) return {already: true}; st.list.splice(Math.min(at, st.list.length), 0, lv); persist(); if (view === 'mes') render(); return null; };
-        A().undoToast ? A().undoToast(msg, {undo: back, redo: () => { st.list = st.list.filter(x => x.uid !== lv.uid); persist(); if (view === 'mes') render(); }}) : toast(msg);
+        const back = () => { if (byUid(lv.uid)) return {already: true}; st.list.splice(Math.min(at, st.list.length), 0, lv); persist(); if (view === 'mes' && here()) render(); return null; };
+        A().undoToast ? A().undoToast(msg, {undo: back, redo: () => { st.list = st.list.filter(x => x.uid !== lv.uid); persist(); if (view === 'mes' && here()) render(); }}) : toast(msg);
     }
     async function copyText(t) {
         if (EXT().outilsB?.copy) return EXT().outilsB.copy(t);
@@ -594,7 +597,7 @@
             ...(full ? [`<li class="is-bad">✗ ${esc(T('{n} niveaux au plus : supprimes-en un pour en garder un autre.', {n: MAX_LEVELS}))}</li>`] : []),
             ...(refused || []).map(r => `<li class="is-bad">✗ ${esc(T('Refusé : {err}', {err: T(r.err, r.v ? {err: T(r.v.err, r.vv)} : undefined)}))}</li>`)];
         if (ul) ul.innerHTML = lines.join('');
-        if (added.length && A().undoToast) A().undoToast(T('Niveaux ajoutés : {n}', {n: added.length}), {undo: () => { const ids = new Set(added.map(l => l.uid)); st.list = st.list.filter(l => !ids.has(l.uid)); persist(); if (view === 'mes') render(); }});
+        if (added.length && A().undoToast) A().undoToast(T('Niveaux ajoutés : {n}', {n: added.length}), {undo: () => { const ids = new Set(added.map(l => l.uid)); st.list = st.list.filter(l => !ids.has(l.uid)); persist(); if (view === 'mes' && here()) render(); }});
     }
     /* ── ⤓ le fichier, 🖨 l'impression ── */
     function exportFile(list) {

@@ -98,7 +98,7 @@
         const au = S.dlg.querySelector('[data-eso-audio]');
         S.dlg.querySelector('[data-eso-close]').addEventListener('click', () => S.dlg.close());
         S.dlg.addEventListener('click', onClick);
-        let nt = 0; S.dlg.querySelector('[data-eso-notes]')?.addEventListener('input', e => { if (S.ro) return; clearTimeout(nt); const v = e.target.value; nt = setTimeout(() => post('update', {id: S.inq.id, notes: v}).then(() => { S && (S.inq.notes = v); }).catch(err => toast(err.message, 'error')), 600); });
+        let nt = 0; const mine = S; S.dlg.querySelector('[data-eso-notes]')?.addEventListener('input', e => { if (mine.ro) return; clearTimeout(nt); const v = e.target.value; nt = setTimeout(() => post('update', {id: mine.inq.id, notes: v}).then(() => { mine.inq.notes = v; }).catch(err => toast(err.message, 'error')), 600); }); // fenêtre fermée aussitôt (S vide) : les derniers mots s'enregistrent quand même
         const cv = S.dlg.querySelector('[data-eso-cv]');
         cv.addEventListener('click', e => { if (!au || !au.duration) return; const r = cv.getBoundingClientRect(); au.currentTime = Math.max(0, Math.min(au.duration, (e.clientX - r.left) / r.width * Math.min(au.duration, S.a?.duration || au.duration))); });
         const st = S, loop = () => { if (S !== st) return; const ph = S.dlg.querySelector('[data-eso-ph]'), span = S.a?.duration || au?.duration || 0; if (ph && au && span) ph.style.left = Math.min(100, au.currentTime / span * 100) + '%'; S.raf = requestAnimationFrame(loop); };

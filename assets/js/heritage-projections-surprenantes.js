@@ -23,6 +23,11 @@
  *    Leurs réglages : make(kind, λ0, φ0, x) avec x = {pts: [[λ, φ]…] (lieux choisis), alt (km), tilt, rot (cap), k (grossissement)}.
  *  · et quatre de plus : Atlantis (Bartholomew, Mollweide transverse debout), Carte en ruban (Mercator oblique le long d'un trajet :
  *    x.pts jusqu'à 30 étapes, x.k la largeur en km), Goode « océans entiers » (les coupures dans les terres), Petite planète.
+ *  · « Projections, encore » (maquette docs/design/projections-encore.html) : Airy, Bromley, Cahill-Keyes, Fahey, Hufnagel (curseur x.k),
+ *    hyperelliptique de Tobler (curseur x.k), quartique, sinu-Mollweide et Mollweide interrompues, McBryde-Thomas quartique, polyconique
+ *    rectangulaire, azimutale à deux points (x.pts), stéréographiques modifiées GS-50 et Alaska, logarithme complexe (d3 et d3-geo-polygon) ;
+ *    Ptolémée 1re et 2e, ovale d'Ortelius, Apian, Briesemeister (leurs formules publiées, sources plus bas) ; les 12 fuseaux d'un globe (geoInterrupt
+ *    + polyconique, la planche : heritage-diagram-projections.js, fuseaux()). Essai : tests/test-projections-encore.js.
  * API : window.LCNDA_EXT.projSurprenantes = {ready, KEYS, make(kind, lam0, phi0, x), adamsSquare, logAzimuthal, SPILHAUS_ROT}
  * Essai : tests/test-projections-fleuves.js.
  */
@@ -74,8 +79,8 @@
     const EPS = 1e-4;
     const seg = (a, b, m) => { const o = []; for (let j = 0; j < m; j++) o.push([a[0] + (b[0] - a[0]) * j / m, a[1] + (b[1] - a[1]) * j / m]); return o; };
     /** Goode : la sphère moins les fentes entre les lobes (comme le contour de d3-geo-projection, interrupted/index.js) */
-    function lobesPolygon(lobes) {
-        const ring = [], line = pts => { for (let i = 0; i + 1 < pts.length; i++) ring.push(...seg(pts[i], pts[i + 1], 30)); };
+    function lobesPolygon(lobes, n = 30) { // n : points par côté (les fuseaux : leurs côtés sont des méridiens et l'équateur, déjà des grands cercles, 3 suffisent)
+        const ring = [], line = pts => { for (let i = 0; i + 1 < pts.length; i++) ring.push(...seg(pts[i], pts[i + 1], n)); };
         lobes[0].forEach(l => line([[l[0][0] + EPS, l[0][1] + EPS], [l[0][0] + EPS, l[1][1] - EPS], [l[2][0] - EPS, l[1][1] - EPS], [l[2][0] - EPS, l[2][1] + EPS]]));
         lobes[1].slice().reverse().forEach(l => line([[l[2][0] - EPS, l[2][1] - EPS], [l[2][0] - EPS, l[1][1] + EPS], [l[0][0] + EPS, l[1][1] + EPS], [l[0][0] + EPS, l[0][1] - EPS]]));
         ring.push(ring[0].slice());
@@ -198,7 +203,75 @@
         // 🇺🇸 composite (trois cartes en une : pas de rotation ni de Sud en haut) ; son contour : les trois cadres
         usa: {mk: () => d3.geoAlbersUsa(), fixed: true, composite: true, selfcheck: true,
             outline: [[-125, 24.5, -66.5, 49.5], [-170, 51.5, -130, 71.5], [-160.5, 18.8, -154.7, 22.3]]},
+        // ── « Projections, encore » (maquette docs/design/projections-encore.html) : 14 de d3, 4 historiques, Briesemeister, les fuseaux ──
+        airy: {mk: (l0, p0) => d3.geoAiry().rotate([-l0, -p0]), own: true, clip: 120}, // ⚖️ erreur minimale (rayon 90°), centrée sur le lieu ; au-delà de 120° elle se replie
+        bromley: {mk: () => d3.geoBromley()},
+        cahillkeyes: {mk: () => d3.geoCahillKeyes(), spin: true, unit: Math.PI / 20000}, // ses unités : 40 000 pour le tour du monde, ramenées à 2π // 🦋 d3-geo-polygon (les faces déjà coupées)
+        fahey: {mk: () => d3.geoFahey()},
+        hufnagel: {mk: (l0, p0, x) => { const q = hufnagelParams(x.k); return d3.geoHufnagel().a(q[0]).b(q[1]).psiMax(q[2]).ratio(q[3]); }}, // 🎚 x.k : la forme (5 à 100 %)
+        hyperelliptical: {mk: (l0, p0, x) => d3.geoHyperelliptical().alpha((clampN(x.k, 5, 100, 5) - 5) / 95 * .9)}, // 🔵 x.k : de l'ellipse (5) au presque rectangle (100)
+        iquartic: {mk: () => { const p = d3.geoInterruptedQuarticAuthalic(); return clipBy(p, lobesPolygon(p.lobes())); }},
+        isinumoll: {mk: () => { const p = d3.geoInterruptedSinuMollweide(); return clipBy(p, lobesPolygon(p.lobes())); }, lat: 0}, // d3 la penche (rotate [−20, −55]) : remise droite
+        mtquartic: {mk: () => d3.geoMtFlatPolarQuartic()},
+        rectpolyconic: {mk: () => d3.geoRectangularPolyconic()},
+        // 📍 azimutale à deux points (d3 : gnomonique tournée, les directions justes depuis les deux lieux) : rien au-delà de 65° de leur milieu
+        twopointaz: {mk: (l0, p0, x) => { const P = ptsOr(x, l0, p0, 2); return d3.geoTwoPointAzimuthal(P[0], P[1]).clipAngle(65); }, fixed: true, own: true,
+            zone: (l0, p0, x) => { const P = ptsOr(x, l0, p0, 2); return [d3.geoInterpolate(P[0], P[1])(.5), 65]; }},
+        gs50: {mk: () => clipBox(d3.geoModifiedStereographicGs50(), 38, 26), fixed: true, zone: [[-120, 45], 45], selfcheck: true}, // la série ne vaut que près des États : une boîte autour de leur centre // 🇺🇸 les 50 États (formule de Snyder, comme d3)
+        alaska: {mk: () => clipBox(d3.geoModifiedStereographicAlaska(), 28, 16), fixed: true, zone: [[-152, 64], 30], selfcheck: true}, // selfcheck : loin du centre, la série de d3 ne revient plus juste (point non dessiné)
+        complexlog: {mk: (l0, p0) => d3.geoComplexLog().cutoffLatitude(-.8) /* le tout proche du lieu coupé plus large que par défaut : il ne remplit plus la moitié de la carte */.rotate([-l0, -p0]), own: true, jumps: true, inside: (lo, la, l0, p0) => d3.geoDistance([lo, la], [l0, p0]) > .8 * RAD}, // inside : l'œil de la spirale (à moins de 0,8° du lieu, coupé par d3) n'est pas un point dessiné ; // 🌀 le monde en spirale autour du lieu (d3-geo-polygon) ; jumps : un saut d'un bord de la coupure à l'autre coupe le trait
+        imollweide: {mk: () => { const p = d3.geoInterruptedMollweide(); return clipBy(p, lobesPolygon(p.lobes())); }},
+        ptolemy1: {mk: () => d3.geoProjection(ptolemy1Raw)}, // 🏛 historiques : formules plus bas (sources citées)
+        ptolemy2: {mk: () => d3.geoProjection(ptolemy2Raw)},
+        ortelius: {mk: () => d3.geoProjection(globularRaw(true))},
+        apian: {mk: () => d3.geoProjection(globularRaw(false))},
+        briesemeister: {mk: () => d3.geoProjection(briesemeisterRaw).rotate(BRIESEMEISTER_ROT), fixed: true},
+        gores: {mk: () => { const p = d3.geoInterrupt(d3.geoPolyconicRaw, GORE_LOBES); return clipBy(p, lobesPolygon(p.lobes(), 3)); }}, // 🌐 12 fuseaux (polyconique par fuseau de 30°)
     };
+    /* ── 🏛 les projections historiques, d'après leurs formules publiées ──
+     *  · Ptolémée, 1re projection (Géographie, I, 24) : J. P. Snyder, « Flattening the Earth » (1993), p. 10-12 — conique simple tangente au
+     *    parallèle de Rhodes (36° N), le centre des parallèles à 79 « parts » de Rhodes (1 part = 1° de latitude : ρ = C − φ, C = cot 36° + 36°),
+     *    méridiens droits au nord de l'équateur ; au sud ils se coudent : un parallèle sud a la longueur du parallèle nord de même latitude
+     *    (Ptolémée : l'anti-Méroé, 16°25' S, aussi long que Méroé). Inverse exacte.
+     *  · Ptolémée, 2e projection : Snyder, même ouvrage, p. 12-14 — parallèles en arcs concentriques, le parallèle de Syène (23°50' N) à
+     *    181 5/6 parts du centre, méridiens courbes. Ptolémée tracait chaque méridien en arc de cercle par trois parallèles (Thulé, Syène,
+     *    anti-Méroé) gardés à leur vraie longueur ; ici tous les parallèles gardent leur vraie longueur (la forme limite, reprise par Bonne,
+     *    que Snyder présente comme sa descendante) : x = ρ sin E, y = C − ρ cos E, E = λ cos φ / ρ. Inverse exacte.
+     *  · Ovale d'Ortelius (1570) et globulaire d'Apian (1524) : Snyder, p. 14 et 40, et Snyder & Voxland, « An Album of Map Projections »
+     *    (USGS PP 1453, 1989) ; formules de PROJ (bacon.c : « apian », « ortel ») : y = φ ; méridiens en arcs de cercle passant par les
+     *    pôles et par (|λ|, 0) ; Ortelius : au-delà de 90°, le méridien est le demi-cercle du milieu décalé de |λ| − 90°. Inverse : le cercle
+     *    qui passe par les deux pôles et par le point (calcul direct ; PROJ n'en donne pas).
+     *  · Briesemeister (1953) : Snyder, p. 239, et « An Album of Map Projections », p. 162 — Hammer oblique centrée sur 45° N, 10° E,
+     *    étirée au rapport 1,75 : 1 en gardant les surfaces : x = √3,5 · D cos φ' sin(λ'/2), y = √2 · D sin φ' / √1,75,
+     *    D = √(2 / (1 + cos φ' cos(λ'/2))). Inverse : celle de Hammer (d3). */
+    const PTO1_N = Math.sin(36 * RAD), PTO1_C = 1 / Math.tan(36 * RAD) + 36 * RAD;
+    function ptolemy1Raw(l, p) { const rho = PTO1_C - p, th = PTO1_N * l * (p < 0 ? (PTO1_C + p) / (PTO1_C - p) : 1); return [rho * Math.sin(th), PTO1_C - rho * Math.cos(th)]; }
+    ptolemy1Raw.invert = (x, y) => { const dy = PTO1_C - y, rho = Math.hypot(x, dy), p = PTO1_C - rho; if (Math.abs(p) > Math.PI / 2 + 1e-9) return [NaN, NaN];
+        const l = Math.atan2(x, dy) / PTO1_N / (p < 0 ? (PTO1_C + p) / (PTO1_C - p) : 1); return Math.abs(l) > Math.PI + 1e-9 ? [NaN, NaN] : [l, Math.max(-Math.PI / 2, Math.min(Math.PI / 2, p))]; };
+    const PTO2_C = (181 + 5 / 6 + 23 + 5 / 6) * RAD;
+    function ptolemy2Raw(l, p) { const rho = PTO2_C - p, E = l * Math.cos(p) / rho; return [rho * Math.sin(E), PTO2_C - rho * Math.cos(E)]; }
+    ptolemy2Raw.invert = (x, y) => { const dy = PTO2_C - y, rho = Math.hypot(x, dy), p = PTO2_C - rho; if (Math.abs(p) > Math.PI / 2 + 1e-9) return [NaN, NaN];
+        const c = Math.cos(p), l = c < 1e-12 ? 0 : rho * Math.atan2(x, dy) / c; return Math.abs(l) > Math.PI + 1e-9 ? [NaN, NaN] : [l, p]; };
+    const H2 = Math.PI * Math.PI / 4;
+    function globularRaw(ortelius) {
+        const raw = (l, p) => { const ax = Math.abs(l); let x = 0;
+            if (ax >= 1e-10) { if (ortelius && ax >= Math.PI / 2) x = Math.sqrt(Math.max(0, H2 - p * p)) + ax - Math.PI / 2;
+                else { const f = .5 * (H2 / ax + ax); x = ax - f + Math.sqrt(Math.max(0, f * f - p * p)); } }
+            return [l < 0 ? -x : x, p]; };
+        raw.invert = (x, y) => { if (Math.abs(y) > Math.PI / 2 + 1e-9) return [NaN, NaN]; const p = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, y)), X = Math.abs(x); if (X < 1e-12) return [0, p];
+            const c = (X * X + p * p - H2) / (2 * X); let ax = c + Math.sqrt(c * c + H2);
+            if (ortelius && ax > Math.PI / 2) ax = X - Math.sqrt(Math.max(0, H2 - p * p)) + Math.PI / 2;
+            return ax > Math.PI + 1e-9 ? [NaN, NaN] : [x < 0 ? -ax : ax, p]; };
+        return raw;
+    }
+    const BRIES_K = Math.sqrt(1.75 / 2), BRIESEMEISTER_ROT = [-10, -45];
+    function briesemeisterRaw(l, p) { const h = d3.geoHammerRaw(2)(l, p); return [h[0] * BRIES_K, h[1] / BRIES_K]; }
+    briesemeisterRaw.invert = (x, y) => d3.geoHammerRaw(2).invert(x / BRIES_K, y * BRIES_K);
+    /** 🎚 Hufnagel : le curseur (5 à 100 %) suit un chemin de réglages tous valides [a, b, ψmax, rapport] : en pointe (Mollweide) → lentille (réglage de d3) → presque rectangle */
+    function hufnagelParams(k) { const s = (clampN(k, 5, 100, 50) - 5) / 95, P = [[0, 0, 90, 2], [1, 0, 45, 2], [1, 0, 20, 2.5]], u = s < .5 ? s * 2 : (s - .5) * 2, A = s < .5 ? P[0] : P[1], B = s < .5 ? P[1] : P[2];
+        return A.map((v, i) => v + (B[i] - v) * u); }
+    /** 🌐 les 12 fuseaux de 30° (du pôle Nord au pôle Sud) : chacun une polyconique centrée sur son méridien, comme les fuseaux des globes */
+    const GORE_LOBES = (() => { const N = [], S = []; for (let i = 0; i < 12; i++) { const a = -180 + 30 * i; N.push([[a, 0], [a + 15, 90], [a + 30, 0]]); S.push([[a, 0], [a + 15, -90], [a + 30, 0]]); } return [N, S]; })();
     /** 🏰 HEALPix : la sphère moins les fentes entre les dents (méridiens −180, −90, 0, 90, au-delà de 41,8° de latitude) */
     /** Gringorten (carré équivalent) : le calcul de d3-geo-projection (gringortenRaw, © Mike Bostock, licence ISC), à l’identique,
      *  mais les boucles vont jusqu’à 1e-13 au lieu de 1e-6 : l’aller et retour (avec l’inverse exact de d3) tombe juste. */
@@ -246,8 +319,8 @@
     }
     /** 🎲 le patron du dé (geoCubic) : les 6 faces dépliées en coordonnées de la projection (échelle 1, y vers le haut), et chaque bord du
      *  contour avec son jumeau (le bord qui le rejoint une fois plié) : une languette de collage sur un bord de chaque paire */
-    function cubeNet(lam0 = 0) {
-        const pj = d3.geoCubic(); const r = pj.rotate(); pj.rotate([r[0] - lam0 / RAD, r[1], r[2]]).scale(1).translate([0, 0]);
+    function cubeNet(lam0 = 0, base = null) { // base : un autre dé posé comme celui de d3 (le cube sphérique quadrillé, heritage-projections-reserve.js)
+        const pj = base || d3.geoCubic(); const r = pj.rotate(); pj.rotate([r[0] - lam0 / RAD, r[1], r[2]]).scale(1).translate([0, 0]);
         const inv = d3.geoRotation(pj.rotate()).invert;
         // les sommets du dé de d3-geo-polygon (cubic.js) : longitudes 0, 90, 180, −90, latitudes ±35,26°
         const V = [0, 1, 2, 3, 0, 1, 2, 3].map((i, j) => { const lo = i * Math.PI / 2, la = (j < 4 ? 1 : -1) * Math.atan(Math.SQRT1_2); return [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)]; });
@@ -364,19 +437,21 @@
         const pj = D.mk(lam0 / RAD, phi0 / RAD, x || {});
         if (D.spin) { const r = pj.rotate(); pj.rotate([r[0] - lam0 / RAD, r[1], r[2]]); }
         else if (!D.fixed && !D.own) { const r = pj.rotate(); pj.rotate([-(lam0 / RAD), D.lat ?? r[1], r[2]]); }
-        pj.scale(1).translate([0, 0]).precision(.004);
+        pj.scale(D.unit || 1).translate([0, 0]).precision(.004);
         // ⬆ le nord en haut au centre de la carte (Imago, la trimétrique : d3 les pose penchées)
         if (D.upright && typeof pj.angle === 'function') { const P3 = D.upright === 'pts' ? ptsOr(x || {}, lam0 / RAD, phi0 / RAD, 3) : [];
-            const c = P3.length === 3 ? [(P3[0][0] + P3[1][0] + P3[2][0]) / 3, (P3[0][1] + P3[1][1] + P3[2][1]) / 3] : [lam0 / RAD, Math.max(-60, Math.min(60, phi0 / RAD))];
+            const c = D.uprightAt ? D.uprightAt : P3.length === 3 ? [(P3[0][0] + P3[1][0] + P3[2][0]) / 3, (P3[0][1] + P3[1][1] + P3[2][1]) / 3] : [lam0 / RAD, Math.max(-60, Math.min(60, phi0 / RAD))];
             for (let k = 0; k < 2; k++) { const p0 = pj(c), p1 = pj([c[0], c[1] + .5]); if (!p0 || !p1) break; const th = Math.atan2(p1[0] - p0[0], -(p1[1] - p0[1])) / RAD; if (Math.abs(th) < 1e-6) break; pj.angle(pj.angle() + th); } }
-        const rot = typeof pj.rotate === 'function' ? d3.geoRotation(pj.rotate()) : null, clipA = !rot ? null : D.hemi === 'sat' ? pj.clipAngle() : D.hemi ? 90 : null;
+        const rot = typeof pj.rotate === 'function' ? d3.geoRotation(pj.rotate()) : null, clipA = !rot ? null : D.hemi === 'sat' ? pj.clipAngle() : (typeof D.hemi === 'function' ? D.hemi(x || {}) : D.hemi) ? 90 : D.clip || null; // Airy : rien au-delà de D.clip degrés du centre
+        const zone = typeof D.zone === 'function' ? D.zone(lam0 / RAD, phi0 / RAD, x || {}) : D.zone; // 📍 la zone dessinée (fixe, ou autour des lieux choisis)
         const ctr = D.ctr ? [lam0 / RAD, Math.max(-80, Math.min(80, phi0 / RAD))] : null; // 🧭 rétroazimutale : rien au-delà de la moitié lisible
         const f = (l, p) => {
             const lo = l / RAD, la = p / RAD;
             if (ctr && d3.geoDistance(ctr, [lo, la]) > D.ctr * RAD) return NAN2();
             if (D.box && (Math.abs(((lo - lam0 / RAD + 540) % 360) - 180) > D.box[0] || Math.abs(la) > D.box[1])) return NAN2(); // Littrow : hors de la partie dessinée
             if (clipA !== null) { const q = rot([lo, la]); if (d3.geoDistance(q, [0, 0]) > clipA * RAD + 1e-9) return NAN2(); }
-            if (D.zone && d3.geoDistance(D.zone[0], [lo, la]) > D.zone[1] * RAD) return NAN2();
+            if (zone && d3.geoDistance(zone[0], [lo, la]) > zone[1] * RAD) return NAN2();
+            if (D.inside && !D.inside(lo, la, lam0 / RAD, phi0 / RAD, x || {})) return NAN2(); // 🗺 la feuille de la carte au millionième (heritage-projections-reserve.js)
             const q = pj([lo, la]); if (!q || !Number.isFinite(q[0]) || !Number.isFinite(q[1])) return NAN2();
             if (D.selfcheck) { const b = pj.invert(q); if (!b || !(Math.abs(((b[0] - lo + 540) % 360) - 180) + Math.abs(b[1] - la) < 1e-6)) return NAN2(); } // 🇺🇸 un point qui tombe dans l’encart d’un autre (le Mexique sur l’Alaska) n’est pas dessiné
             return [q[0], -q[1]];
@@ -411,5 +486,8 @@
         };
     }
 
-    ext.projSurprenantes = {ready: true, KEYS, MORPH_KEYS, make, morphRaw, cubeNet, adamsSquare, logAzimuthal, SPILHAUS_ROT};
+    /** 🗃 « Projections, la réserve » (heritage-projections-reserve.js, chargé juste après) ajoute les siennes ici : même fabrique, mêmes réglages */
+    function register(defs) { Object.entries(defs || {}).forEach(([k, D]) => { if (!D || typeof D.mk !== 'function' || DEFS[k]) return; DEFS[k] = D; KEYS.push(k); }); }
+    const tools = {clipBy, clipBox, bigSide, seg, clampN, ptsOr, ell5, lobesPolygon, EPS};
+    ext.projSurprenantes = {ready: true, KEYS, MORPH_KEYS, make, morphRaw, cubeNet, adamsSquare, logAzimuthal, SPILHAUS_ROT, register, tools};
 })();

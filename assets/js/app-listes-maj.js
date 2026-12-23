@@ -119,10 +119,10 @@
                     · <button type="button" class="button small" data-dmaj-apply>${esc(T('Mettre à jour ({s})', {s: fmtSize(dl)}))}</button></p>
                     <p class="dmaj-lic"><small class="muted">${esc(T('Source : {s}', {s: rem.source || '—'}))} · ${esc(T('Licence : {l}', {l: rem.licence || '—'}))}${rem.url ? ` · <a href="${esc(rem.url)}" target="_blank" rel="noopener">↗</a>` : ''} · ${esc(T('Téléchargé depuis GitHub, vérifié (sha256) ; l’ancienne version est gardée.'))}</small></p>${wdBtn ? `<p>${wdBtn}</p><p class="dmaj-wd" data-dmaj-wd-res hidden></p>` : ''}`;
                 res.querySelector('[data-dmaj-apply]').addEventListener('click', async ev => {
-                    ev.currentTarget.disabled = true;
+                    const btn = ev.currentTarget; btn.disabled = true;
                     const ok = await applyPacks(newer.map(([id]) => id), {label: line.closest('[data-ld-page]')?.querySelector('h1,h2')?.textContent?.trim() || ''});
                     if (ok) { res.innerHTML = `<p class="dmaj-ok" data-dmaj-done>✓ ${esc(T('Mis à jour.'))} <button type="button" class="dmaj-link" data-dmaj-reload>↻ ${esc(T('Recharger la liste'))}</button></p>`; res.querySelector('[data-dmaj-reload]').addEventListener('click', () => location.reload()); refreshLine(line); }
-                    else ev.currentTarget.disabled = false;
+                    else btn.disabled = false;
                 });
             }
             res.querySelector('[data-dmaj-wd]')?.addEventListener('click', ev => wikidataCount(ev.currentTarget.dataset.dmajWd, res.querySelector('[data-dmaj-wd-res]')));
@@ -203,7 +203,7 @@
             source: 'Données électorales historiques (voir Élections d’autrefois)', licence: 'voir la page Élections', url: '', installed: s => !!s?.installed, built: s => s?.built || '', size: s => s?.size || 0, online: i => i?.pack,
             items: [one('elections', 'Élections d’autrefois', 'Les résultats commune par commune')]},
         {id: 'bo', icon: '🎖️', theme: 'Personnes et noms', tab: 'bases_officielles', status: 'bo_status', info: 'bo_dl_info', pre: 'bo', finish: 'bo_dl_finish', body: k => ({kind: k}),
-            source: 'Mémoire des hommes (ministère des Armées) ; base Léonore (Archives nationales)', licence: 'Licence Ouverte', url: 'https://www.memoiredeshommes.sga.defense.gouv.fr/',
+            source: 'Mémoire des hommes (ministère des Armées) ; base Léonore (Archives nationales)', licence: 'Licence Ouverte', url: 'https://www.memoiredeshommes.defense.gouv.fr/',
             installed: (s, k) => !!s?.bases?.[k]?.installed, built: (s, k) => s?.bases?.[k]?.built || '', size: (s, k) => s?.bases?.[k]?.size || 0, online: (i, k) => i?.packs?.[k],
             items: [one('mpf', 'Morts pour la France 1914–1918', 'Les fiches des soldats morts pour la France'), one('leonore', 'Légion d’honneur (base Léonore)', 'Les dossiers des décorés')]},
         {id: 'ba', icon: '📇', theme: 'Personnes et noms', tab: 'brevets_annuaires', status: 'ba_status', info: 'ba_dl_info', pre: 'ba', finish: 'ba_dl_finish', body: () => ({}),

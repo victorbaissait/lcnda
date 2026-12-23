@@ -26,7 +26,7 @@
     const fmt = (n, d = 0) => NF[d ? 1 : 0].format(Number(n) || 0);
     const TAU = Math.PI * 2;
     const textW = (s, fs) => [...String(s ?? '')].reduce((w, ch) => w + (/[ilI.,:;'!|]/.test(ch) ? .28 : /[mwMW@]/.test(ch) ? .85 : /[A-Z]/.test(ch) ? .66 : /\s/.test(ch) ? .3 : .55), 0) * fs;
-    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
+    const cut = (s, max, fs) => { s = String(s ?? ''); if (textW(s, fs) <= max) return s; const n = Math.max(2, Math.ceil(max / fs / .27) + 2); if (s.length > n) s = s.slice(0, n); while (s.length > 1 && textW(s + '…', fs) > max) s = s.slice(0, -1); return s.length > 1 ? s + '…' : ''; };
     const T = (x, y, s, {size = 12, anchor = 'start', weight = 400, fill = 'currentColor', baseline = 'middle', style = '', halo = '', rotate = 0} = {}) =>
         `<text x="${r1(x)}" y="${r1(y)}" font-size="${r2(size)}" text-anchor="${anchor}" dominant-baseline="${baseline}" font-weight="${weight}" fill="${fill}"${style ? ` font-style="${style}"` : ''}${rotate ? ` transform="rotate(${r2(rotate)} ${r1(x)} ${r1(y)})"` : ''}${halo ? ` stroke="${halo}" stroke-width="${r2(size / 4)}" stroke-linejoin="round" paint-order="stroke"` : ''}>${esc(s)}</text>`;
     const tip = s => `<title>${esc(s)}</title>`;
@@ -323,12 +323,13 @@
         const band = down ? clamp(num(o.band) || fs * 2.6, fs * 1.2, 120) : (W - 2) / depth;
         const H = down ? band * depth : clamp(num(o.height) || Math.max(260, Math.round(W * .7)), 160, 3000), len = down ? W : H;
         const by = o.colorBy || '', stroke = o.border === false ? 'none' : '#ffffff';
+        const AX = ext.animeConstruit, av = AX?.av(o) ?? null; if (av !== null) AX.sayGen(av, depth); // 🎬 génération après génération (o.avance)
         let svg = '', drawn = 0; const legend = [];
         const fillOf = (node, d, base) => { const r = list[node.i] || {}; if (color(r.color, '')) return color(r.color, '');
             if (by === 'gender') return GENDER[r.gender] || GENDER.unknown; if (by === 'gen') return pick(spec, d); return mix(base, '#ffffff', Math.min(.55, Math.max(0, d - 1) * .12)); };
         const draw = (node, d, a0, a1, base) => {
             if (drawn > 5000 || a1 - a0 < .4 || d >= depth) return;
-            const r = list[node.i] || {}, f = fillOf(node, d, base), pid = Number(r.pid) > 0 ? Number(r.pid) : 0;
+            const r = list[node.i] || {}, f = fillOf(node, d, base), pid = Number(r.pid) > 0 ? Number(r.pid) : 0, at0 = svg.length;
             const [x, y, w, h] = down ? [a0, d * band, a1 - a0, band] : [d * band, a0, band, a1 - a0];
             const yr = str(r.year, 12), desc = node.size - 1, t = `${node.name}${yr && !node.name.includes(yr) ? ` (${yr})` : ''}\n${sizeBy === 'desc' ? i18n('{n} · {p} % de la descendance', {n: pl(desc, 'descendant'), p: fmt(100 * node.size / total, 1)}) : `${fmt(node.size, 1)} · ${fmt(100 * node.size / total, 1)} %`}${pid ? '\n' + i18n('Clic : ouvrir la fiche') : ''}`;
             svg += `<g class="c2-ic"${pid ? ` data-c2-pid="${pid}"` : ''}>${tip(t)}<rect x="${r2(x + .5)}" y="${r2(y + .5)}" width="${r2(Math.max(.5, w - 1))}" height="${r2(Math.max(.5, h - 1))}" rx="${w > 8 && h > 8 ? 3 : 0}" fill="${f}" stroke="${stroke}" stroke-width=".8"/>`;
@@ -339,6 +340,7 @@
                 else if (!down && h >= fz * 1.1 && fz >= 5) { const l = cut(lines.join(' · '), w - 8, fz); if (l) svg += T(x + 5, y + h / 2, l, {size: fz, weight: 600, fill: fc}); }
             }
             svg += '</g>'; drawn++;
+            if (av !== null && d) svg = svg.slice(0, at0) + AX.slide(AX.prog(av, d - 1, depth - 1), svg.slice(at0), down ? 0 : -band * .6, down ? -band * .6 : 0);
             const tot = node.kids.reduce((a, k) => a + k.size, 0) || 1, inner = sizeBy === 'value' ? Math.min(1, tot / (node.size || tot)) : 1;
             let a = a0; const kids = o.sort === 'size' ? [...node.kids].sort((p, q) => q.size - p.size) : node.kids;
             kids.forEach((k, i) => { const span = (a1 - a0) * inner * k.size / tot; draw(k, d + 1, a, a + span, d === 0 && roots.length === 1 && by === '' ? pick(spec, i) : base); if (d === 0 && roots.length === 1 && i < 14 && by === '') legend.push({label: k.name, color: pick(spec, i)}); a += span; });
@@ -525,7 +527,7 @@
         rows: [['Phtisie', 12], ['Choléra', 7], ['Variole', 4], ['Fièvre typhoïde', 5], ['Croup', 3], ['Vieillesse', 15], ['Apoplexie', 6], ['Maladie de cœur', 4], ['Cancer', 5], ['Fluxion de poitrine', 6], ['Bronchite', 3], ['Mort pour la France', 4], ['Noyade', 2], ['Chute de cheval', 1], ['Suites de couches', 3], ['Convulsions', 5], ['Cirrhose', 2], ['Entérite', 4], ['Inconnue', 6]].map(([label, s0]) => ({label, s0}))});
 
     /* ═════════ « Depuis l'app » ═════════ */
-    const get = q => A().api('diagram_cartes2', {...q, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {})}); // + le groupe de personnes commun (heritage-diagram-options.js)
+    const get = q => A().api('diagram_cartes2', {...q, ...(window.LCNDA_EXT?.diagramAppOpts?.extra() || {}), ...(window.LCNDA_EXT?.diagramLiving?.() || {})}); // 👁 vivants=1 : propriétaire seulement (serveur) // + le groupe de personnes commun (heritage-diagram-options.js)
     const fname = p => p ? `${p[0] || ''} ${String(p[1] || '').toUpperCase()}`.trim() || 'Sans nom' : '';
     const typeOptions = () => (A()?.state?.bootstrap?.eventTypes || []).filter(t => t && Number(t.id) > 0 && Number(t.is_active ?? 1) !== 0).sort((a, b) => String(a.label).localeCompare(String(b.label), 'fr')).map(t => `<option value="${Number(t.id)}">${esc(t.label)}</option>`).join('');
     /** les lieux de la base sans coordonnées : retrouvés dans les communes (France) par leur code ou leur nom et leur département */

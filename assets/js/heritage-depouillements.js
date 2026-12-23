@@ -277,7 +277,7 @@
             if (!f.number) { saved.textContent = '⚠ Le numéro ne peut pas être vide.'; return; }
             try { await post('save_archive_digest_page', {archive_digest_id: r.id, old_number: p.number, ...f}); saved.textContent = '✓ enregistré';
                 if (f.number !== p.number) { st().page = f.number; await reload(); } else { Object.assign(p, f, {described: true}); const rp = (r.pages ||= []).find(x => x.number === p.number); if (rp) Object.assign(rp, f); else r.pages.push({...f}); } }
-            catch (e) { saved.textContent = '⚠ ' + e.message; }
+            catch (e) { saved.textContent = '⚠ ' + e.message; if (!saved.isConnected) toast(e.message, 'error'); } // page déjà quittée : le « ⚠ » ne se verrait pas
         };
         body.querySelectorAll('[data-dp-pf]').forEach(el => {
             el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { saved.textContent = '…'; clearTimeout(timer); timer = setTimeout(savePage, el.dataset.dpPf === 'number' ? 1200 : 600); });
@@ -289,16 +289,16 @@
             await post('save_archive_digest_page', {archive_digest_id: r.id, old_number: p.number, delete: 1, delete_content: 1}); delete DRAFTS[`${r.id}:${p.number}`]; s.page = (next || prev)?.number || ''; toast('Page supprimée.'); reload();
         });
         // transcription : chaque ligne s'enregistre ; Entrée dans la dernière en crée une nouvelle
-        const lineSave = async (el, l) => { const v = el.value.trim(); if (v === l.content) return; if (!v) return; try { await post('save_archive_digest_transcription_line', {id: l.id, archive_digest_id: r.id, media_id: l.media_id || '', page_number: p.number, line_number: l.line_number, content: v, zone_json: l.zone_json || ''}); l.content = v; } catch (e) { toast(e.message, 'error'); } };
+        const lineSave = async (el, l) => { const v = el.value.trim(); const was = l.content; if (v === was) return; if (!v) return; l.content = v; /* tout de suite : un redessin pendant l'enregistrement remontrait l'ancien texte */ try { await post('save_archive_digest_transcription_line', {id: l.id, archive_digest_id: r.id, media_id: l.media_id || '', page_number: p.number, line_number: l.line_number, content: v, zone_json: l.zone_json || ''}); } catch (e) { if (l.content === v) l.content = was; toast(e.message, 'error'); } };
         body.querySelectorAll('[data-dp-line]').forEach(row => {
             const l = lines.find(x => x.id === Number(row.dataset.dpLine)), ta = row.querySelector('[data-dp-ltext]');
             autosize(ta); ta.addEventListener('input', () => autosize(ta)); ta.addEventListener('blur', () => lineSave(ta, l));
             row.querySelector('[data-dp-ldel]').addEventListener('click', async () => { // H7 : supprimée tout de suite, « ↶ Annuler » la remet telle quelle
                 try { await post('delete_archive_digest_transcription_line', {id: l.id}); } catch (e) { toast(e.message, 'error'); return; }
                 D.lines = D.lines.filter(x => x !== l); paint();
-                let line = l; const again = () => { if (body.isConnected) paint(); };
-                A().undoToast?.('Ligne supprimée', {undo: async () => { const res = await post('save_archive_digest_transcription_line', {archive_digest_id: r.id, media_id: line.media_id || '', page_number: line.page_number ?? p.number, line_number: line.line_number, content: line.content, zone_json: line.zone_json || ''}); line = {...line, id: Number((res.result || res).id)}; D.lines.push(line); D.lines.sort((a, b) => (a.page_number - b.page_number) || (a.line_number - b.line_number)); again(); },
-                    redo: async () => { await post('delete_archive_digest_transcription_line', {id: line.id}); D.lines = D.lines.filter(x => x.id !== line.id); again(); }}); });
+                let line = l; const again = add => { if (D?.row?.id !== r.id) return; D.lines = D.lines.filter(x => x.id !== line.id); if (add) { D.lines.push(line); D.lines.sort((a, b) => (a.page_number - b.page_number) || (a.line_number - b.line_number)); } if (document.querySelector('#workspace .h-dp')) paint(); }; // même dépouillement, encore à l'écran (« body » vient d'être refait)
+                A().undoToast?.('Ligne supprimée', {undo: async () => { const res = await post('save_archive_digest_transcription_line', {archive_digest_id: r.id, media_id: line.media_id || '', page_number: line.page_number ?? p.number, line_number: line.line_number, content: line.content, zone_json: line.zone_json || ''}); line = {...line, id: Number((res.result || res).id)}; again(true); },
+                    redo: async () => { await post('delete_archive_digest_transcription_line', {id: line.id}); again(); }}); });
         });
         const nl = body.querySelector('[data-dp-lnew]');
         nl.addEventListener('keydown', async e => {
@@ -375,7 +375,7 @@
                     bands += `<tr class="h-dp-colhead">${COLS2.map(([c, l], j) => `${j === FICHE_AT ? '<th class="h-dp-fiche">Fiche</th>' : ''}<th>${esc(l)}</th>`).join('')}<th></th></tr>`; // les colonnes, dans chaque foyer
                     lastUid = uid;
                 }
-                const fiche = `<td class="h-dp-fiche">${x.person_id ? `<button type="button" class="link-button h-dp-plink" data-open-person="${x.person_id}" title="Ouvrir la fiche de ${esc(x.person_name || '')}">👤 ${esc(x.person_name || 'la fiche')}</button>${locked ? '' : '<button type="button" class="h-dp-mini" data-dp-unp title="Ne plus rattacher à la fiche">✕</button>'}` : locked ? '' : `<button type="button" class="h-dp-mini is-faint" data-dp-p title="Relier à une fiche existante, ou créer la fiche">＋ fiche</button>`}</td>`;
+                const fiche = `<td class="h-dp-fiche">${x.person_id ? `<button type="button" class="link-button h-dp-plink" data-open-person="${x.person_id}" title="Ouvrir la fiche de ${esc(x.person_name || '')}">👤 ${esc(x.person_name || 'la fiche')}</button>${locked ? '' : '<button type="button" class="h-dp-mini" data-dp-unp title="Ne plus rattacher à la fiche">✕</button>'}` : locked ? '' : `<button type="button" class="h-dp-mini is-faint" data-dp-p title="Relier à une fiche existante, ou créer la fiche">＋ ${i18n('fiche')}</button>`}</td>`;
                 return `${bands}<tr data-dp-i="${i}" class="${x.id ? '' : 'is-draft'}">${COLS2.map(([c], j) => `${j === FICHE_AT ? fiche : ''}<td><input data-dp-k="${c}" value="${esc(x[c] || '')}" ${x._ditto?.has(c) && !x.id ? `class="is-ditto" title="${esc(i18n('Repris de la ligne d’avant'))}"` : ''} ${locked ? 'readonly tabindex="-1"' : ''}></td>`).join('')}
                     <td>${locked ? '' : '<button type="button" class="h-dp-mini is-danger is-faint" data-dp-del title="Supprimer cette personne relevée">🗑</button>'}</td></tr>`; }).join('') || `<tr><td colspan="${span}" class="muted">Personne relevée sur cette page : « ＋ Foyer », puis les noms ; ou colle des lignes depuis un tableur.</td></tr>`}</tbody></table>`;
             bind();

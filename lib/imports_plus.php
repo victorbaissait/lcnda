@@ -230,6 +230,8 @@ function releves_import(PDO $pdo, array $d): array
     $target = safe_int($d['digest_id'] ?? 0);
     if ($target && !archive_digest_row($pdo, $target)) { throw new LcndaBadInput('Dépouillement introuvable.'); }
     $before = import_receipt_begin($pdo);
+    $kin = import_links_before($pdo, array_map(static fn($l) => is_array($l) && ($l['mode'] ?? '') === 'link' ? safe_int($l['id'] ?? 0) : 0, $links));
+    $skipped = [];
     $maxOf = static fn(string $t): int => (int) $pdo->query("SELECT COALESCE(MAX(id),0) FROM $t")->fetchColumn();
     $lines0 = $maxOf('archive_digest_transcription_lines'); $people0 = $maxOf('archive_digest_people');
     $newDigests = [];
@@ -290,7 +292,11 @@ function releves_import(PDO $pdo, array $d): array
         }
         // liens de famille entre les fiches de l'acte (seulement celles que tu as reliées ou créées)
         $roleId = []; foreach ($ids as $pi => $id) { $roleId[$a['people'][$pi]['role']] = $id; }
-        $child = static fn(?int $parent, ?int $kid) => ($parent && $kid && $parent !== $kid) ? add_parent_child($pdo, $parent, $kid) : null;
+        $child = static function (?int $parent, ?int $kid) use ($pdo, &$skipped): void {
+            if (!$parent || !$kid || $parent === $kid) { return; }
+            if (import_link_loops($pdo, $kid, $parent)) { $skipped[] = import_loop_message($pdo, $kid, $parent); return; }
+            add_parent_child($pdo, $parent, $kid);
+        };
         if (isset($roleId['sujet'])) { $child($roleId['pere'] ?? null, $roleId['sujet']); $child($roleId['mere'] ?? null, $roleId['sujet']); }
         if (isset($roleId['epoux'])) { $child($roleId['pere_epoux'] ?? null, $roleId['epoux']); $child($roleId['mere_epoux'] ?? null, $roleId['epoux']); }
         if (isset($roleId['epouse'])) { $child($roleId['pere_epouse'] ?? null, $roleId['epouse']); $child($roleId['mere_epouse'] ?? null, $roleId['epouse']); }
@@ -310,10 +316,10 @@ function releves_import(PDO $pdo, array $d): array
         if (function_exists('rn_meta_put')) { rn_meta_put($pdo, $digest, $actKey, $a); }
     }
     $range = static fn(string $t, int $from): array => [$from, (int) $pdo->query("SELECT COALESCE(MAX(id),0) FROM $t")->fetchColumn()];
-    $undo = import_receipt_save($pdo, 'tree', $before, ['label' => $label, 'releves' => ['digests' => $newDigests, 'lines' => $range('archive_digest_transcription_lines', $lines0), 'people' => $range('archive_digest_people', $people0)]]);
+    $undo = import_receipt_save($pdo, 'tree', $before, ['label' => $label, 'links_before' => import_links_changed($pdo, $kin), 'releves' => ['digests' => $newDigests, 'lines' => $range('archive_digest_transcription_lines', $lines0), 'people' => $range('archive_digest_people', $people0)]]);
     log_change($pdo, 'archive_digest', $target ?: ($newDigests[0] ?? 0), 'create', 'Relevés importés depuis « ' . $label . ' » : ' . ip_plural(count($acts), 'acte', 'actes'));
     $people = 0; foreach ($acts as $a) { $people += count($a['people']); }
-    return ['acts' => count($acts), 'people' => $people, 'created' => $created, 'linked' => $linked, 'events' => $eventsAdded, 'families' => $families, 'digests' => $target ? [$target] : $newDigests, 'undo' => $undo];
+    return ['acts' => count($acts), 'people' => $people, 'created' => $created, 'linked' => $linked, 'events' => $eventsAdded, 'families' => $families, 'digests' => $target ? [$target] : $newDigests, 'skipped' => array_slice(array_values(array_unique($skipped)), 0, 50), 'undo' => $undo];
 }
 
 /** ↶ Annuler un import de relevés : ses lignes, ses personnes relevées, ses dépouillements créés, puis les fiches créées. */
@@ -391,6 +397,7 @@ function people_table_import(PDO $pdo, array $d): array
     $same = is_array($d['same'] ?? null) ? $d['same'] : [];
     $label = ip_txt($d['label'] ?? '', 120) ?: 'tableau';
     $before = import_receipt_begin($pdo);
+    $kin = import_links_before($pdo, array_map('safe_int', array_filter($same, 'is_scalar')));
     $map = []; $created = 0; $linked = 0; $events = 0; $fams = 0; $skipped = [];
     foreach ($persons as $k => $p) {
         $sid = safe_int($same[$k] ?? 0);
@@ -407,6 +414,11 @@ function people_table_import(PDO $pdo, array $d): array
     $who = static function (int $id) use ($pdo): string { $s = $pdo->prepare('SELECT prefix, first_name, middle_name, last_name, suffix FROM persons WHERE id=?'); $s->execute([$id]); $r = $s->fetch(PDO::FETCH_ASSOC); return ($r ? full_name($r) : '') ?: 'Personne sans nom'; };
     foreach ($families as $f) {
         $a = $f['a'] ? $map[$f['a']] : 0; $b = $f['b'] ? $map[$f['b']] : 0;
+        if ($a && $a === $b) { $skipped[] = import_self_couple_message($pdo, $a); $b = 0; } // deux lignes reliées à la même fiche
+        $loop = static function (int $c) use ($pdo, $a, $b, &$skipped): bool {
+            foreach ([$a, $b] as $p) { if (import_link_loops($pdo, $c, $p)) { $skipped[] = import_loop_message($pdo, $c, $p); return true; } }
+            return false;
+        };
         if ($a && $b) {
             $fid = couple_family_id($pdo, $a, $b);
             if (!$fid) { $pdo->prepare('INSERT INTO families(partner1_id, partner2_id) VALUES(?,?)')->execute([$a, $b]); $fid = (int) $pdo->lastInsertId(); $fams++; }
@@ -416,6 +428,7 @@ function people_table_import(PDO $pdo, array $d): array
             }
             foreach ($f['children'] as $ck) {
                 $c = $map[$ck];
+                if ($loop($c)) { continue; }
                 $cur = child_parent_ids($pdo, $c);
                 if ($cur && array_diff($cur, [$a, $b])) { $skipped[] = $who($c) . ' a déjà d’autres parents : lien vers ses parents du tableau non fait'; continue; }
                 ensure_child_link($pdo, $fid, $c);
@@ -424,13 +437,14 @@ function people_table_import(PDO $pdo, array $d): array
             $parent = $a ?: $b;
             foreach ($f['children'] as $ck) {
                 $c = $map[$ck]; $cur = child_parent_ids($pdo, $c);
+                if ($loop($c)) { continue; }
                 if (count($cur) >= 2 && !in_array($parent, $cur, true)) { $skipped[] = $who($c) . ' a déjà deux parents : lien non fait'; continue; }
                 add_parent_child($pdo, $parent, $c);
             }
         }
     }
     if (function_exists('gedimport_rebuild_search')) { gedimport_rebuild_search($pdo); }
-    $undo = import_receipt_save($pdo, 'tree', $before, ['label' => $label]);
+    $undo = import_receipt_save($pdo, 'tree', $before, ['label' => $label, 'links_before' => import_links_changed($pdo, $kin)]);
     log_change($pdo, 'meta', 0, 'create', 'Tableau « ' . $label . ' » importé : ' . ip_plural($created, 'fiche créée', 'fiches créées') . ', ' . ip_plural($fams, 'famille', 'familles'));
     return ['created' => $created, 'linked' => $linked, 'events' => $events, 'families' => $fams, 'skipped' => array_slice($skipped, 0, 50), 'undo' => $undo];
 }
@@ -455,7 +469,8 @@ function ip_bib_escape(string $v, bool $url = false): string
 /** Toutes les sources de l'app en RIS ou en BibTeX (UTF-8 : les accents restent des accents). */
 function sources_export_text(PDO $pdo, string $format): array
 {
-    $rows = $pdo->query('SELECT * FROM sources ORDER BY id')->fetchAll();
+    require_once __DIR__ . '/noms_caches.php';
+    $rows = export_sans_noms($pdo, $pdo->query('SELECT * FROM sources ORDER BY id')->fetchAll()); // « Mode confidentialité »
     if (!$rows) { throw new LcndaBadInput('Aucune source à exporter.'); }
     $out = []; $used = [];
     foreach ($rows as $s) {
@@ -578,6 +593,8 @@ function ip_geo_parse(string $text): array
         }
     } elseif ($t !== '' && $t[0] === '<') {
         $format = 'KML';
+        require_once __DIR__ . '/xml_sur.php';
+        if (!xml_encoding_plain($t)) { throw new LcndaBadInput(XML_ENCODING_REFUSED); }
         if (preg_match('/<!DOCTYPE|<!ENTITY/i', $t)) { throw new LcndaBadInput('Fichier refusé : il contient des déclarations XML (DOCTYPE ou ENTITY) qu’un fichier KML n’utilise pas.'); }
         $doc = new DOMDocument();
         if (!@$doc->loadXML($t, LIBXML_NONET | LIBXML_COMPACT)) { throw new LcndaBadInput('Fichier KML abîmé : il ne peut pas être lu.'); }

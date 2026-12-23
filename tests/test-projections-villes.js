@@ -4,7 +4,7 @@
  *     node tests/test-projections-villes.js            (la partie navigateur : flock …/browser2.lock node tests/test-projections-villes.js)
  * 1. Sans navigateur (d3-geo de assets/vendor/d3-geo, heritage-projections-surprenantes.js, heritage-diagram-cartes.js et
  *    heritage-villes-carte.js dans un bac à sable) :
- *    · 102 projections en 5 groupes, les 52 anciennes clés gardées, chaque nouvelle avec « ✓ … · ✗ … » et sa forme (PROJ_TAGS) ;
+ *    · 153 projections en 5 groupes, les 52 anciennes clés gardées, chaque nouvelle avec « ✓ … · ✗ … » et sa forme (PROJ_TAGS) ;
  *    · chacune dessine le bord de la Terre et la France sans NaN, tout dans son cadre ; aller et retour près de Paris ;
  *    · ⬇ Sud en haut et rotation (centre à 30° E) sur trois d’entre elles ; les États-Unis (trois cartes en une) refusent les deux ;
  *    · les réglages : cylindriques équivalentes (0, 30, 37,5, 50°), Van der Grinten II / III, Ginzburg IV-IX, McBryde-Thomas,
@@ -38,7 +38,7 @@ sb.window = sb; sb.globalThis = sb;
 sb.LCNDA_APP = {mapTileUrl: (k, z, x, y) => `tile/${k}/${z}/${x}/${y}.png`, api: async () => ({places: [{n: 'Tulle', lat: 45.2675, lon: 1.7711, k: 3}]})};
 vm.createContext(sb);
 for (const f of ['internmap', 'd3-array', 'd3-geo', 'd3-geo-projection', 'd3-geo-polygon']) vm.runInContext(fs.readFileSync(path.join(appRoot, 'assets/vendor/d3-geo', f + '.min.js'), 'utf8'), sb, {filename: f});
-for (const f of ['heritage-projections-surprenantes.js', 'heritage-diagrams-render.js', 'heritage-diagram-cartes.js', 'heritage-carte-outils.js', 'heritage-villes-carte.js']) vm.runInContext(fs.readFileSync(path.join(appRoot, 'assets/js', f), 'utf8'), sb, {filename: f});
+for (const f of ['heritage-projections-surprenantes.js', 'heritage-projections-reserve.js', 'heritage-diagrams-render.js', 'heritage-diagram-cartes.js', 'heritage-carte-outils.js', 'heritage-villes-carte.js']) vm.runInContext(fs.readFileSync(path.join(appRoot, 'assets/js', f), 'utf8'), sb, {filename: f});
 const ext = sb.LCNDA_EXT, GC = ext.diagramCartes, PS = ext.projSurprenantes, VC = ext.villesCarte;
 const RAD = Math.PI / 180;
 // les 50 de la maquette (section 1 : 31 clés, dont Eckert I, II, III et V ; section 1 bis : 19)
@@ -50,9 +50,10 @@ const FRANCE = Float64Array.from([-4.5, 48.4, 2.5, 51, 8, 49, 7.5, 43.6, 3, 42.5
 const REGION = {chamberlin: [10, 0], millerstereo: [15, 20], leepacific: [-160, 0], usa: [-98, 39], trimetric: [2, 46]};
 
 const sandbox = async () => {
-    await t('102 projections en 5 groupes ; les anciennes clés restent ; chaque nouvelle a « ✓ … · ✗ … », sa forme et son groupe', () => {
+    await t('153 projections en 5 groupes ; les anciennes clés restent ; chaque nouvelle a « ✓ … · ✗ … », sa forme et son groupe', () => {
         const keys = GC.PROJS.map(p => p[0]);
-        assert.equal(keys.length, 102, String(keys.length)); assert.equal(new Set(keys).size, keys.length);
+        assert.equal(keys.length, 153, String(keys.length)); // 102, puis 21 de plus (« Projections, encore » : tests/test-projections-encore.js), puis 30 (« la réserve » : tests/test-projections-reserve.js)
+        assert.equal(new Set(keys).size, keys.length);
         for (const k of OLD) assert.ok(keys.includes(k), 'ancienne clé ' + k);
         for (const k of NEW) {
             const p = GC.PROJS.find(x => x[0] === k); assert.ok(p, k); assert.match(p[3], /✓ \S.* · ✗ \S/, k); assert.ok(GC.PROJ_TAGS[k], k + ' : forme'); assert.ok(GC.D3P.has(k), k + ' : d3');
@@ -63,8 +64,8 @@ const sandbox = async () => {
         for (const k of ['naturalearth2', 'eckert1', 'cylequal', 'ginzburg', 'foucaut', 'homolosine']) assert.equal(grp(k), 0, k + ' : Monde');
         for (const k of ['gallstereo', 'littrow', 'eisenlohr']) assert.equal(grp(k), 3, k + ' : Historiques');
         for (const k of ['chamberlin', 'millerstereo', 'leepacific', 'usa']) assert.equal(grp(k), 1, k + ' : Pays et régions');
-        assert.equal(GC.PROJS.filter(p => p[2] === 4).length, 40);
-        const menu = GC.projChoices(); assert.equal(menu.slice(1).reduce((a, g) => a + g[1].length, 0), 102);
+        assert.equal(GC.PROJS.filter(p => p[2] === 4).length, 53); // 40, puis 9 « Surprenantes » de plus (« Projections, encore »), puis 4 (« la réserve »)
+        const menu = GC.projChoices(); assert.equal(menu.slice(1).reduce((a, g) => a + g[1].length, 0), 153);
     });
     await t('chaque nouvelle projection : le bord de la Terre et la France sans NaN, dans le cadre ; aller et retour', () => {
         const bad = [];
@@ -95,7 +96,7 @@ const sandbox = async () => {
         const U0 = GC.makeProj({kind: 'usa'}, [-130, 20, -60, 55]), q0 = U0.f(-100 * RAD, 40 * RAD), r0 = U0.f(-100 * RAD, 30 * RAD); assert.equal(Math.sign(q[1] - r[1]), Math.sign(q0[1] - r0[1]), 'États-Unis : le nord reste en haut'); assert.ok(Math.abs(q[0] - q0[0]) < 1e-9, 'ni rotation'); assert.ok(U.composite, 'trois cartes en une');
     });
     await t('les réglages : variantes, Wagner (bornés), Bottomley, trimétrique cadrée sur la région', () => {
-        assert.deepEqual(Object.keys(GC.PROJ_VARS).sort(), ['cylequal', 'foucaut', 'ginzburg', 'mcbryde', 'vandergrinten23']);
+        assert.deepEqual(Object.keys(GC.PROJ_VARS).sort(), ['adams', 'cylequal', 'foucaut', 'ginzburg', 'mcbryde', 'putnins', 'schoolconic', 'ups', 'urmaev', 'vandergrinten23', 'wagnerx', 'winkel12']); // + les familles de « la réserve » (tests/test-projections-reserve.js)
         for (const [k, L] of Object.entries(GC.PROJ_VARS)) {
             const xs = new Set(); for (const [v, name, a, b] of L) { assert.ok(name && a && b, k + ' ' + v); const P = PS.make(k, 0, 0, GC.projExtra({projVar: v}, k)); xs.add(P.f(60 * RAD, 50 * RAD).map(z => z.toFixed(6)).join()); }
             assert.equal(xs.size, L.length, k + ' : chaque variante dessine autrement');

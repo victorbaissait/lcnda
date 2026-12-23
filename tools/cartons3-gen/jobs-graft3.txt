@@ -1,0 +1,17 @@
+# Grands mélanges III (4 mécanismes) : graft3.js, montée courte — usage : C3_GCLIMB=6 nohup ./run3.sh jobs-graft3.txt 1 &
+GRAFT chrono+tourniquet+gardien+reflet 831 25 0.3 1.2 45
+GRAFT chrono+tapis+gardien+reflet 831 25 0.3 1.2 45
+GRAFT chrono+fuite+gardien+reflet 831 25 0.3 1.2 45
+GRAFT fusion+tourniquet+gardien+reflet 831 25 0.3 1.2 45
+GRAFT tourniquet+fuite+gardien+reflet 831 25 0.3 1.2 45
+GRAFT tapis+fuite+gardien+reflet 831 25 0.3 1.2 45
+GRAFT chrono+tapis+fuite+reflet 831 25 0.3 1.2 45
+GRAFT chrono+tapis+fuite+gardien 831 25 0.3 1.2 45
+GRAFT fragile+fuite+gardien+reflet 831 25 0.3 1.2 45
+GRAFT tapis+tourniquet+gardien+reflet 831 25 0.3 1.2 45
+GRAFT fusion+tapis+gardien+reflet 831 25 0.3 1.2 45
+GRAFT chrono+tourniquet+fuite+reflet 831 25 0.3 1.2 45
+GRAFT chrono+tourniquet+fuite+gardien 831 25 0.3 1.2 45
+GRAFT fragile+tapis+gardien+reflet 831 25 0.3 1.2 45
+GRAFT fragile+tourniquet+gardien+reflet 831 25 0.3 1.2 45
+GRAFT fusion+gardien+reflet+tapis 831 25 0.3 1.2 45

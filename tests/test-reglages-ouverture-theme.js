@@ -95,11 +95,12 @@ echo 'ok';`], {cwd: root, encoding: 'utf8', env: envFor(tmp)});
             assert.equal((await theme(page)).dark, false, 'aucun changement sans le choisir');
             await page.emulateMedia({colorScheme: 'light'});
         });
-        await t('B1. Réglages → Thème et couleurs : « 🌗 Thème » en haut, deux choix avec « ✓ · ✗ », « Mon thème, toujours » coché, avancé replié', async () => {
+        await t('B1. Réglages → Thème et couleurs : « 🌗 Thème » en haut, trois choix avec « ✓ · ✗ » (dont « À heures fixes », maquette look-navigation-bilan.html), « Mon thème, toujours » coché, avancé replié', async () => {
             await page.goto(base + '#maintenance/look_theme'); await ready(page);
             await page.waitForSelector('#lc-theme-follow', {state: 'visible'});
             const info = await page.$eval('#lc-theme-follow', el => ({checked: el.querySelector('[name="themeMode"]:checked')?.value, n: el.querySelectorAll('[name="themeMode"]').length, pm: [...el.querySelectorAll('.lc-tf-pm')].map(x => x.textContent), adv: el.querySelector('details.lc-tf-adv')?.open, night: el.querySelector('[name="themeNight"]')?.value, day: el.querySelector('[name="themeDay"]')?.value, inForm: !!el.closest('#design-form')}));
-            assert.deepEqual({checked: info.checked, n: info.n, adv: info.adv, night: info.night, day: info.day, inForm: info.inForm}, {checked: 'fixe', n: 2, adv: false, night: 'dark', day: '', inForm: true});
+            assert.deepEqual({checked: info.checked, n: info.n, adv: info.adv, night: info.night, day: info.day, inForm: info.inForm}, {checked: 'fixe', n: 3, adv: false, night: 'dark', day: '', inForm: true});
+            assert.ok(await page.$eval('#lc-theme-follow', el => !!el.querySelector('[name="themeMode"][value="heures"]')), '« À heures fixes »');
             assert.ok(info.pm.every(x => /^✓ .+ · ✗ .+/.test(x)), info.pm.join(' | '));
         });
         await t('B1. « Suivre l’ordinateur » : sombre le soir, clair le jour, en direct (sans recharger) ; « ↶ Annuler »', async () => {

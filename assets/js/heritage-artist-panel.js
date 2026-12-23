@@ -104,7 +104,7 @@
         paint();
         setTimeout(() => aside.querySelector('[data-p-q]')?.focus(), 30);
     };
-    function applyData(s, data) { const keep = JSON.parse(JSON.stringify(data || {})); if (s.personSet?.own) { s.personSet = {...keep, own: true}; } else { s.global = keep; } }
+    function applyData(s, data) { const keep = ART.noHoles(JSON.parse(JSON.stringify(data || {}))); if (s.personSet?.own) { s.personSet = {...keep, own: true}; } else { s.global = keep; } }
 
     /* ═════════ « ＋ Ajouter un champ » (maquette D) ═════════ */
     ART.addFieldDialog = (C, kind, {after = null} = {}) => {

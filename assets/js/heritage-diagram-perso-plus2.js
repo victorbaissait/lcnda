@@ -2,7 +2,8 @@
  *  Tout est gardé DANS le diagramme (spec.o.p2 ; l'historique : spec.o.p2h), repris par les styles enregistrés (heritage-diagram-perso.js :
  *  STYLE_KEYS contient « p2 », nettoyé par clean ci-dessous) et dessiné par le rendu commun : aperçu, export SVG / PNG / PDF, impression.
  *   🌈 Dégradés : aucun / vertical / horizontal, deux couleurs (UI.colorField) ou, sans couleurs, de la couleur de chaque barre vers plus clair.
- *   📊 Barres et parts : barres en petits pictogrammes (1 pictogramme = N ; personne, rond, carré, étoile, maison, cœur, dessinés en SVG),
+ *   📊 Barres et parts : forme des barres (p2.shape : rondes, biseautées, flèches, fines à pastille, petites images répétées — dessinées par
+ *      ext.barShapes, heritage-diagram-course.js ; p2.shapeImg : l'image répétée), barres en petits pictogrammes (1 pictogramme = N ; personne, rond, carré, étoile, maison, cœur, dessinés en SVG),
  *      espace entre les groupes et entre les barres d'un groupe, espace entre les parts d'un camembert.
  *   🎯 Valeurs : couleur selon une règle (au-dessus / en dessous de la moyenne ou d'une valeur), le plus grand, le plus petit et la dernière
  *      valeur marqués tout seuls (étiquette et point), étiquettes qui ne se chevauchent jamais (décalées, avec un petit trait de rappel).
@@ -41,6 +42,7 @@
 
     const CART = new Set(['columns', 'bars', 'stacked', 'stacked100', 'line', 'area']);
     const BARK = new Set(['columns', 'bars', 'stacked', 'stacked100']);
+    const RACE = new Set(['barrace', 'coursecols']), raceOn = s => RACE.has(String(s?.kind || '')) && !!ext.courseDraw?.on?.(s); // 🎢 les courses (heritage-diagram-course.js)
     const PIEK = new Set(['pie', 'donut', 'halfdonut']);
     const VERT = new Set(['columns', 'stacked', 'stacked100', 'line', 'area']);
 
@@ -62,6 +64,7 @@
         const g = p.grad; if (g && typeof g === 'object' && ['v', 'h'].includes(g.dir)) { out.grad = {dir: g.dir}; if (hexOk(g.c1)) out.grad.c1 = g.c1.toLowerCase(); if (hexOk(g.c2)) out.grad.c2 = g.c2.toLowerCase(); }
         const pc = p.picto; if (pc && typeof pc === 'object' && pc.on) { out.picto = {on: true, icon: ICONS[pc.icon] ? pc.icon : 'person'}; if (num(pc.per) > 0) out.picto.per = clamp(num(pc.per), .001, 1e9); }
         [['gap', 0, 90], ['inner', 0, 90], ['pgap', 0, 12], ['imgK', 2, 12]].forEach(([k, a, b]) => { if (p[k] !== '' && p[k] !== null && Number.isFinite(num(p[k]))) out[k] = clamp(num(p[k]), a, b); });
+        if (['round', 'bevel', 'arrow', 'thin', 'images'].includes(p.shape)) { out.shape = p.shape; const im = ext.barShapes?.okImg?.(p.shapeImg); if (p.shape === 'images' && im) out.shapeImg = im; }
         const ru = p.rule; if (ru && typeof ru === 'object' && ru.on) { out.rule = {on: true, ref: ru.ref === 'value' ? 'value' : 'mean'}; if (Number.isFinite(num(ru.v))) out.rule.v = num(ru.v); if (hexOk(ru.hi)) out.rule.hi = ru.hi.toLowerCase(); if (hexOk(ru.lo)) out.rule.lo = ru.lo.toLowerCase(); }
         const mk = p.mark; if (mk && typeof mk === 'object') { const m = {}; ['max', 'min', 'last'].forEach(k => { if (mk[k]) m[k] = true; }); if (Object.keys(m).length) out.mark = m; }
         if (p.noOverlap) out.noOverlap = true;
@@ -91,7 +94,8 @@
     }
     /** 📊 une barre en pictogrammes : chaque pictogramme vaut « per » ; le dernier est coupé à la longueur de la barre */
     function bar(spec, b) {
-        const pc = p2Of(spec?.o).picto; if (!pc?.on || b.stacked || !(b.v > 0)) return null;
+        const pc = p2Of(spec?.o).picto; if (!pc?.on && p2Of(spec?.o).shape && ext.barShapes) return ext.barShapes.draw(p2Of(spec.o).shape, b, p2Of(spec.o));
+        if (!pc?.on || b.stacked || !(b.v > 0)) return null;
         const per = num(pc.per) > 0 ? num(pc.per) : 1, count = b.v / per; if (!(count > 0) || count > 600) return null;
         const len = b.horiz ? b.w : b.h, thick = b.horiz ? b.h : b.w; if (len < 2 || thick < 3) return null;
         const slot = len / count, s = Math.min(thick, slot) * .9; if (s < 3) return null;
@@ -290,14 +294,18 @@
     }
     function barsHtml(s) {
         const p = p2Of(s.o), k = kindOf(s), pc = p.picto || {}, nser = Array.isArray(s.series) ? s.series.length : 1, G = geom(s);
-        const pictoOk = k === 'columns' || k === 'bars';
+        const pictoOk = k === 'columns' || k === 'bars' || raceOn(s), shapeOk = pictoOk && !!ext.barShapes && !pc.on;
+        const icons = () => `<div class="h-dgp-row"><span>${esc(i18n('Pictogramme'))}</span><span class="dgp2-icons" role="radiogroup" aria-label="${esc(i18n('Pictogramme'))}">${Object.entries(ICONS).map(([id, [l]]) => `<button type="button" class="dgp2-ic${(pc.icon || 'person') === id ? ' is-on' : ''}" role="radio" aria-checked="${(pc.icon || 'person') === id}" data-dgp2-icon="${id}" title="${esc(i18n(l))}" aria-label="${esc(i18n(l))}"${ro()}>${iconSvg(id)}</button>`).join('')}</span></div>`;
+        const SHAPE_L = [['', 'Carrées', 'la longueur se lit au plus juste', 'plus ordinaires'], ['round', 'Rondes', 'plus douces', 'le bout arrondi se lit moins bien'], ['bevel', 'Biseautées', 'un bout net, taillé', 'peu visible sur des barres fines'], ['arrow', 'Flèches', 'montrent le sens', 'la pointe prend de la place'], ['thin', 'Fines à pastille', 'légères quand il y a beaucoup de barres', 'la couleur se voit moins'], ['images', 'Petites images répétées', 'parlent tout de suite', 'arrondissent un peu ; la dernière est coupée']];
         return `<div class="dgpp dgp2" data-dgp2-pane>
+            ${shapeOk ? grp('Forme des barres', `<div class="dgp2-shapes" role="radiogroup" aria-label="${esc(i18n('Forme des barres'))}">${SHAPE_L.map(([v, l, plus, minus]) => `<label class="dgp2-shape"><input type="radio" name="dgp2-shape" data-dgp2="shape" value="${v}"${(p.shape || '') === v ? ' checked' : ''}${ro()}><span><b>${esc(i18n(l))}</b><small>✓ ${esc(i18n(plus))} · ✗ ${esc(i18n(minus))}</small></span></label>`).join('')}</div>
+              ${p.shape === 'images' ? `${p.shapeImg ? `<div class="h-dgp-row"><span>${esc(i18n('Image répétée'))}</span><span><img class="dgp2-shimg" src="${esc(ext.barShapes.okImg(p.shapeImg))}" alt=""> <button type="button" class="link-button" data-dgp2-shimgdel${ro()}>× ${esc(i18n('Retirer'))}</button></span></div>` : icons()}${kiosk() ? '' : `<div class="dgd-perso-act"><button type="button" class="button small secondary" data-dgp2-shimgapp>🖼 ${esc(i18n('Une image de l’app'))}</button><label class="button small secondary dgp2-file">⤒ ${esc(i18n('Un fichier image'))}<input type="file" accept="image/png,image/jpeg,image/webp" data-dgp2-shimgfile hidden></label></div>`}` : ''}`) : ''}
             ${pictoOk ? grp('Pictogrammes', `${tog('data-dgp2="picto.on"', !!pc.on, 'Barres faites de petits pictogrammes')}
-              ${pc.on ? `<div class="h-dgp-row"><span>${esc(i18n('Pictogramme'))}</span><span class="dgp2-icons" role="radiogroup" aria-label="${esc(i18n('Pictogramme'))}">${Object.entries(ICONS).map(([id, [l]]) => `<button type="button" class="dgp2-ic${(pc.icon || 'person') === id ? ' is-on' : ''}" role="radio" aria-checked="${(pc.icon || 'person') === id}" data-dgp2-icon="${id}" title="${esc(i18n(l))}" aria-label="${esc(i18n(l))}"${ro()}>${iconSvg(id)}</button>`).join('')}</span></div>
+              ${pc.on ? `${icons()}
               ${row('Un pictogramme vaut', `<input type="number" min="0" step="any" value="${esc(pc.per ?? '')}" placeholder="1" data-dgp2="picto.per"${ro()}>`)}
               <p class="ui-hint">${esc(i18n('Le dernier pictogramme est coupé : sa part dit le reste.'))}</p>` : ''}`) : ''}
-            ${BARK.has(k) ? grp('Espacement et largeur', `${row('Espace entre les groupes', range('gap', Math.round(G.gap * 100), 0, 80, 1, '%'))}
-              ${nser > 1 && k !== 'stacked' && k !== 'stacked100' ? row('Espace entre les barres d’un groupe', range('inner', Math.round(G.inner * 100), 0, 60, 1, '%')) : ''}
+            ${BARK.has(k) || raceOn(s) ? grp('Espacement et largeur', `${row('Espace entre les groupes', range('gap', Math.round(G.gap * 100), 0, 80, 1, '%'))}
+              ${nser > 1 && !raceOn(s) && k !== 'stacked' && k !== 'stacked100' ? row('Espace entre les barres d’un groupe', range('inner', Math.round(G.inner * 100), 0, 60, 1, '%')) : ''}
               <p class="ui-hint">${esc(i18n('Moins d’espace : des barres plus larges.'))}</p>`) : ''}
             ${PIEK.has(k) ? grp('Espacement des parts', `${row('Espace entre les parts', range('pgap', G.pgap, 0, 12, .4, 'px'))}
               ${k !== 'pie' ? `<p class="ui-hint">${esc(i18n('L’épaisseur de l’anneau : « Trou au centre », dans Réglages.'))}</p>` : ''}`) : ''}</div>`;
@@ -384,11 +392,14 @@
         el.addEventListener('input', e => { const t = e.target; if (!t?.dataset?.dgp2 || kiosk()) return; if (t.type === 'range' || t.dataset.dgp2Color) { setPath(api.spec(), t.dataset.dgp2, val(t)); api.changed(false); } }, sig);
         el.addEventListener('change', e => {
             const t = e.target; if (kiosk()) return;
-            if (t?.dataset?.dgp2) { setPath(api.spec(), t.dataset.dgp2, val(t)); return api.changed(t.tagName === 'SELECT' || t.type === 'checkbox'); }
+            if (t?.dataset?.dgp2) { setPath(api.spec(), t.dataset.dgp2, val(t)); return api.changed(t.tagName === 'SELECT' || t.type === 'checkbox' || t.type === 'radio'); }
+            if (t?.hasAttribute?.('data-dgp2-shimgfile') && t.files?.[0]) { const f = t.files[0]; t.value = ''; return shapeImage(f); }
             if (t?.hasAttribute?.('data-dgp2-imgfile') && t.files?.[0]) { const f = t.files[0]; t.value = '';
                 if (!/^image\//.test(f.type)) return A()?.toast?.(i18n('Choisis une image PNG, JPEG ou WebP.'), 'error');
                 const url = URL.createObjectURL(f); fromImage(url, f.name).finally(() => URL.revokeObjectURL(url)); }
         }, sig);
+        /** 🔷 l'image répétée dans les barres : réduite et gardée dans le diagramme */
+        const shapeImage = async src => { try { const u = await ext.barShapes.shrink(src); setPath(api.spec(), 'shapeImg', u); api.changed(); } catch (_) { A()?.toast?.(i18n('Image illisible.'), 'error'); } };
         const fromImage = async (src, name) => {
             const s = api.spec(), k = Number.isFinite(num(p2Of(s.o).imgK)) ? p2Of(s.o).imgK : 6;
             try { const pal = await paletteFrom(src, k); if (!pal.length) throw new Error(i18n('Pas de couleur trouvée dans cette image.'));
@@ -405,6 +416,8 @@
                 const r = F?.open ? await F.open({value: p2Of(s.o)[k] || '', format: 'key', first: i18n('Comme le diagramme'), sample: s.o.title || i18n('Baptêmes et sépultures'), title: i18n(k === 'fontT' ? 'Police du titre' : 'Police du texte')}) : null;
                 if (r) { setPath(api.spec(), k, r.value || ''); api.changed(); } return; }
             if (b.dataset.dgp2Fontreset) { setPath(s, b.dataset.dgp2Fontreset, ''); return api.changed(); }
+            if (b.hasAttribute('data-dgp2-shimgdel')) { setPath(s, 'shapeImg', ''); return api.changed(); }
+            if (b.hasAttribute('data-dgp2-shimgapp')) { const u = await ext.barShapes.pick(); return u ? shapeImage(u) : undefined; }
             if (b.hasAttribute('data-dgp2-imgapp')) { const P = root.LCNDA_PICKER;
                 const m0 = P?.openMediaPicker ? await P.openMediaPicker({types: ['image', 'document'], title: i18n('Prendre les couleurs d’une image')}) : null, m = Array.isArray(m0) ? m0[0] : m0;
                 if (!m) return;
@@ -424,7 +437,7 @@
     const has = s => CART.has(kindOf(s)) || PIEK.has(kindOf(s));
     const SECTIONS = [
         {id: 'p2-grad', title: '🌈 ' + i18n('Dégradés'), html: gradHtml},
-        {id: 'p2-bars', title: '📊 ' + i18n('Barres et parts'), when: s => BARK.has(kindOf(s)) || PIEK.has(kindOf(s)), html: barsHtml},
+        {id: 'p2-bars', title: '📊 ' + i18n('Barres et parts'), when: s => BARK.has(kindOf(s)) || PIEK.has(kindOf(s)) || raceOn(s), html: barsHtml},
         {id: 'p2-values', title: '🎯 ' + i18n('Valeurs : règle, repères, étiquettes'), when: has, html: valuesHtml},
         {id: 'p2-fonts', title: '🔠 ' + i18n('Deux polices : titre et texte'), html: fontsHtml},
         {id: 'p2-axes', title: '📐 ' + i18n('Axes et quadrillage'), html: axesHtml},

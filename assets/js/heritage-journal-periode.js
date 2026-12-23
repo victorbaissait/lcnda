@@ -40,7 +40,7 @@
         const gs = groupsOf(d, by);
         return `<p class="jp-sum"><b>${esc(head)}</b>${d.left_out ? ` <span class="muted">${esc(T('{n} lignes laissées de côté (personnes vivantes ou confidentielles).', {n: d.left_out}))}</span>` : ''}</p>
             ${d.truncated ? notice('warn', T('Beaucoup de modifications : seules les 5 000 premières sont montrées. Choisis une période plus courte.')) : ''}
-            ${gs.length ? `<div class="page-actions"><button type="button" class="button small" data-jp-print>🖨 ${esc(T('Imprimer / PDF'))}</button><button type="button" class="button small secondary" data-jp-csv>⤓ CSV</button></div>
+            ${gs.length ? `<div class="page-actions"><button type="button" class="button small" data-jp-print>🖨 ${esc(T('Imprimer / PDF'))}</button><button type="button" class="button small secondary" data-jp-csv>⤓ ${esc(T('Exporter en CSV'))}</button></div>
             <div class="jp-groups">${gs.map(g => `<details class="jp-group" open><summary><b>${esc(g.name)}</b> <span class="muted">(${g.rows.length})</span></summary><ul>${lines(g)}</ul></details>`).join('')}</div>`
             : `<p class="empty-line">🕘 ${esc(T('Rien n’a changé pendant cette période.'))}</p>`}`;
     }
@@ -51,7 +51,7 @@
             ${gs.map(g => `<h2>${esc(g.name)}</h2><ul>${g.rows.map(r => `<li><span class="w">${esc(whenText(r.when))}</span> — ${esc(r.action_label)} : ${esc(r.summary || r.label)}</li>`).join('')}</ul>`).join('')}</body></html>`;
     }
     function csv(d) {
-        const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const q = v => `"${String(A().csvSafe ? A().csvSafe(v) : (v ?? '')).replace(/"/g, '""')}"`; // pas de formule glissée dans un tableur
         const rows = [[T('Personne'), T('Quand'), T('Action'), T('Ce qui a changé'), T('Élément')]];
         d.groups.forEach(g => g.rows.forEach(r => rows.push([g.name, r.when, r.action_label, r.summary, r.label])));
         d.others.forEach(r => rows.push(['', r.when, r.action_label, r.summary, r.label]));

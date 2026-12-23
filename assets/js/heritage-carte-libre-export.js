@@ -111,7 +111,7 @@
         const C = CL(), Ls = spec.layers.filter(L => TIME_TYPES.includes(L.type) && L.visible !== false && data[L.id]);
         const years = Ls.flatMap(L => data[L.id].features.map(f => Number(f.properties?.year)).filter(y => y > 0)).sort((a, b) => a - b);
         if (years.length < 2 || years[0] === years.at(-1)) return null;
-        const y0 = years[0], y1 = years.at(-1), span = y1 - y0, step = span <= 40 ? 1 : span <= 120 ? 5 : span <= 300 ? 10 : 25, frames = [];
+        const y0 = years[0], y1 = years.at(-1), span = y1 - y0, step = span <= 40 ? 1 : span <= 120 ? 5 : span <= 300 ? 10 : Math.max(25, Math.ceil(span / 100)), frames = []; // une année fausse (« 18500512 ») : une centaine d’images, pas des milliers
         for (let y = Math.floor(y0 / step) * step; ; y += step) {
             const Y = Math.min(y + step - 1, y1 + 0), d2 = {...data};
             Ls.forEach(L => { d2[L.id] = FC(data[L.id].features.filter(f => !(Number(f.properties?.year) > Y))); });
@@ -411,7 +411,7 @@ ${body}
     function wrapKind() {
         const C = CL(), K = ext.diagramRender?.KINDS?.[C?.KIND]; if (!K || K.__clx || typeof K.resolve !== 'function') return false;
         const orig = K.resolve;
-        K.resolve = async s => { const r = await orig(s); if (!s?.hideLiving) return r; const raw = r.__cl || r.frozen?.data || await C.collect(r); const c = await cleanData(raw, {hideLiving: true}); return {...r, __cl: c.data}; };
+        K.resolve = async (s, ro) => { const r = await orig(s, ro); if (!s?.hideLiving) return r; const raw = r.__cl || r.frozen?.data || await C.collect(r); const c = await cleanData(raw, {hideLiving: true}); return {...r, __cl: c.data}; };
         K.__clx = true; return true;
     }
     const api = {prepare, cleanData, buildHtml, layeredSvg, vectorGroup, toVector, editInVector, groupOf, timeFrames, openSend, send, freeze, relink, refresh, canSend, wire, wrapKind, TARGETS, summary};

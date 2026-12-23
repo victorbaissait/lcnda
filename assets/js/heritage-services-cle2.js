@@ -130,7 +130,7 @@
         dialog({eyebrow: i18n('🔎 FONDS EN LIGNE'), title: i18n('Chercher dans les fonds en ligne'), cls: 'modal-l', body: `
             <div class="sc2-row"><label class="sc2-field">${esc(i18n('Où'))}<select data-sc2-svc>${on.map(x => `<option value="${x}"${x === cur ? ' selected' : ''}>${esc(svcOf(x).icon)} ${esc(i18n(svcOf(x).name))}</option>`).join('')}</select></label>
             <label class="sc2-field sc2-grow">${esc(i18n('Mots cherchés'))}<input type="search" data-sc2-q value="${esc(q)}" placeholder="${esc(i18n('ex. moulin, sabotier, Brive 1900'))}"></label>
-            <button type="button" class="button" data-sc2-go>🔎 ${esc(i18n('Chercher'))}</button></div>
+            <button type="button" class="button" data-sc2-go>🔍 ${esc(i18n('Chercher'))}</button></div>
             <p class="sc2-muted" data-sc2-sends></p><div data-sc2-res></div>`, onOpen: (d, body) => {
             const $ = sel => body.querySelector(sel);
             let page = 1, last = null;
@@ -176,7 +176,7 @@
             const albums = async () => {
                 try { const r = await A().api('sc2_immich_albums');
                     body.innerHTML = `<p class="sc2-muted">${esc(i18n('Rien ne part : l’app lit tes albums. Rien n’est repris de la reconnaissance des visages d’Immich.'))}</p>
-                        <ul class="sc2-albums">${r.albums.map(a => `<li><button type="button" class="button secondary" data-sc2-album="${esc(a.id)}">📁 ${esc(a.name || i18n('Sans nom'))} <small>(${a.count})</small></button></li>`).join('') || `<li>${esc(i18n('Aucun album.'))}</li>`}</ul>`; }
+                        <ul class="sc2-albums">${r.albums.map(a => `<li><button type="button" class="button secondary" data-sc2-album="${esc(a.id)}">📁 ${esc(a.name || i18n('Sans nom'))} <small>(${a.count})</small></button></li>`).join('') || `<li>${window.LCNDA_APP.empty(i18n('Aucun album.'))}</li>`}</ul>`; }
                 catch (e) { body.innerHTML = notice('error', e.message); }
             };
             body.addEventListener('click', async e => {

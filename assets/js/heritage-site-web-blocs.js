@@ -105,6 +105,10 @@
             if (a.name === 'href' && /^#/.test(v) && ids.has(v.slice(1))) v = `#${ids.get(v.slice(1))}`;
             if (v !== a.value) el.setAttribute(a.name, v);
         }));
+        if (svg.querySelector('use')) { // des <use> emboîtés : quelques lignes valent des millions de formes et figent la fenêtre
+            const byId = new Map([...svg.querySelectorAll('[id]')].reverse().map(el => [el.id, el])), memo = new Map(), weigh = el => { if (memo.has(el)) return memo.get(el); memo.set(el, Infinity); let t = 1; for (const k of el.children) t += weigh(k); const r = el.localName === 'use' && byId.get((el.getAttribute('href') || '').slice(1)); if (r) t += weigh(r); memo.set(el, t); return t; };
+            if (weigh(svg) > 1e5) return '';
+        }
         const W = parseFloat(svg.getAttribute('width')), H = parseFloat(svg.getAttribute('height'));
         if (!svg.getAttribute('viewBox') && W > 0 && H > 0) svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
         if (svg.getAttribute('viewBox')) { svg.removeAttribute('width'); svg.removeAttribute('height'); }
@@ -277,7 +281,7 @@ a { color: var(--lc-principale); }
             const p = await rootPerson(); if (!p) return null;
             const last = p.name.split(/\s+/).pop(); const title = `La famille ${last}`; const ctx = {title};
             return {settings: {title, tpl: 'famille', desc: `Le site de la famille ${last} : son histoire, son arbre, ses photos.`}, theme: theme(), css: BASE_CSS, js: '', pages: [
-                page('Accueil', 'index', [H('header', ctx), H('hero', ctx).replace('Une phrase pour dire de quoi parle ce site.', `Notre histoire, nos ancêtres, nos photos : bienvenue chez les ${last}.`), H('text', ctx).replace('Un titre', 'Notre histoire'), H('chart', ctx), H('footer', ctx)]),
+                page('Accueil', 'index', [H('header', ctx), H('hero', ctx).replace('Une phrase pour dire de quoi parle ce site.', () => `Notre histoire, nos ancêtres, nos photos : bienvenue chez les ${esc(last)}.`), H('text', ctx).replace('Un titre', 'Notre histoire'), H('chart', ctx), H('footer', ctx)]),
                 page('Notre arbre', 'arbre', [H('header', ctx), H('tree', ctx, {p}), H('footer', ctx)]),
                 page('Photos', 'photos', [H('header', ctx), H('photos', ctx, {p}), H('footer', ctx)]),
                 page('Nous écrire', 'contact', [H('header', ctx), H('contact', ctx), H('footer', ctx)]),
@@ -297,7 +301,7 @@ a { color: var(--lc-principale); }
             const pl = await pickPlace('Quel village ?'); if (!pl) return null;
             const name = pl.name.split(',')[0].trim(); const title = name; const ctx = {title};
             return {settings: {title, tpl: 'village', desc: `${name} : son histoire et ses familles.`}, theme: theme({primary: '#3d5a2a', accent: '#c9a227', bg: '#f8f7f1'}), css: BASE_CSS, js: '', pages: [
-                page('Le village', 'index', [H('header', ctx), H('hero', ctx).replace('Une phrase pour dire de quoi parle ce site.', `L’histoire de ${name} et des familles qui y ont vécu.`), H('text', ctx).replace('Un titre', `${name} autrefois`), H('place', ctx, {p: pl}), H('footer', ctx)]),
+                page('Le village', 'index', [H('header', ctx), H('hero', ctx).replace('Une phrase pour dire de quoi parle ce site.', () => `L’histoire de ${esc(name)} et des familles qui y ont vécu.`), H('text', ctx).replace('Un titre', () => `${esc(name)} autrefois`), H('place', ctx, {p: pl}), H('footer', ctx)]),
                 page('Son histoire', 'histoire', [H('header', ctx), H('text', ctx).replace('Un titre', 'Les grandes dates'), H('quote', ctx), H('footer', ctx)]),
                 page('Nous écrire', 'contact', [H('header', ctx), H('contact', ctx), H('footer', ctx)]),
             ]};

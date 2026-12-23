@@ -1030,16 +1030,17 @@
 
     /* ═════════ Markdown ═════════ */
     const mdEsc = t => String(t || '').replace(/([\\`*_{}\[\]<>#|~])/g, '\\$1').replace(/^(\d+)\./, '$1\\.');
+    const mdHref = u => String(u || '').replace(/[()<>\s]/g, c => ({'(': '%28', ')': '%29'}[c] || encodeURIComponent(c))); // une parenthèse ou une espace couperait l'adresse
     function toMarkdown(doc) {
         const notes = [];
         const inlineMd = runs => mergeRuns(runs).map(r => {
             if (r.br) return '  \n'; if (r.tab) return '\t'; if (r.tc?.k === 'del') return '';
-            if (r.note) { notes.push(r.note.text || ''); return `[^${notes.length}]`; }
+            if (r.note) { notes.push(mdEsc(r.note.text || '').replace(/\s*\n\s*/g, ' ').trim()); return `[^${notes.length}]`; } // une note tient sur une ligne : la suite deviendrait du texte
             if (r.field) return r.fieldText || ''; if (r.img) return `![${mdEsc(r.img.alt || '')}](${r.img.src})`;
             let t = mdEsc(r.x); if (!t.trim()) return t;
             const lead = t.match(/^\s*/)[0], trail = t.match(/\s*$/)[0]; t = t.trim();
             if (r.s) t = `~~${t}~~`; if (r.i) t = `*${t}*`; if (r.b) t = `**${t}**`; if (r.sup) t = `<sup>${t}</sup>`; if (r.sub) t = `<sub>${t}</sub>`;
-            if (r.href) t = `[${t}](${r.href})`;
+            if (r.href) t = `[${t}](${mdHref(r.href)})`;
             return lead + t + trail;
         }).join('');
         const out = [];
@@ -1077,7 +1078,7 @@
             txt(t.slice(last, m.index)); last = rx.lastIndex;
             if (m[1]) txt(m[1].slice(1));
             else if (m[2]) { if (/^(https?:\/\/|data:image\/|media\/)/i.test(m[4])) out.push({img: {src: m[4], alt: m[3], w: 300}}); }
-            else if (m[5]) out.push({note: {id: nid('n'), k: 'foot', text: notesDef.get(m[6]) || ''}});
+            else if (m[5]) out.push({note: {id: nid('n'), k: 'foot', text: (notesDef.get(m[6]) || '').replace(/\\([\\`*_{}\[\]()#+\-.!|~<>])/g, '$1')}});
             else if (m[7]) { const sub = mdInline(m[8], notesDef); const href = /^(https?:\/\/|mailto:|#)/i.test(m[9]) ? m[9] : ''; sub.forEach(r => out.push(href && !r.note ? {...r, ...f, href} : r)); }
             else if (m[10]) f.b = f.b ? 0 : 1; else if (m[11]) f.s = f.s ? 0 : 1; else if (m[12]) f.i = f.i ? 0 : 1;
             else if (m[13]) out.push(run(m[13].slice(1, -1), {...f, font: 'Courier New'}));

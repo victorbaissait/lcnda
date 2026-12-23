@@ -371,7 +371,7 @@ function enqp3_parishes(PDO $pdo, array $q): array
 /** 🧬 les correspondances ADN rangées dans l'onglet ADN (pour en choisir) ; en consultation, sans leur nom */
 function enqp3_dna_list(PDO $pdo, array $q): array
 {
-    if (!function_exists('dna_ensure')) { return ['list' => []]; }
+    if (!function_exists('dna_ensure') || !dna_ready($pdo)) { return ['list' => []]; } // 🔒 une lecture ne crée rien
     dna_ensure($pdo);
     $k = enqb_kiosk();
     $rows = $pdo->query("SELECT m.id, m.name, m.shared_cm, m.relationship, m.side, k.label AS kit FROM dna_matches m LEFT JOIN dna_kits k ON k.id=m.kit_id ORDER BY m.shared_cm DESC LIMIT 400")->fetchAll(PDO::FETCH_ASSOC);
@@ -467,7 +467,7 @@ function enqp3_where(PDO $pdo, array $q): array
     $france = $dept !== '' || in_array(world_fold((string) ($r['country'] ?? '')), ['', 'france', 'fr'], true);
     if ($france) {
         $list[] = ['k' => 'mairie', 'ico' => '🏤', 'n' => 'La mairie de ' . $r['name'], 'what' => 'Actes de moins de 100 ans, livrets de famille, tables décennales', 'url' => 'https://www.service-public.fr/particuliers/vosdroits/F1427', 'src' => 'Service-public.fr'];
-        $list[] = ['k' => 'mdh', 'ico' => '🎖', 'n' => 'Mémoire des hommes', 'what' => 'Morts pour la France, registres militaires', 'url' => 'https://www.memoiredeshommes.sga.defense.gouv.fr/', 'src' => 'Ministère des Armées'];
+        $list[] = ['k' => 'mdh', 'ico' => '🎖', 'n' => 'Mémoire des hommes', 'what' => 'Morts pour la France, registres militaires', 'url' => 'https://www.memoiredeshommes.defense.gouv.fr/', 'src' => 'Ministère des Armées'];
         $list[] = ['k' => 'fa', 'ico' => '🗂', 'n' => 'FranceArchives', 'what' => 'Tous les fonds d’archives de France, par lieu', 'url' => 'https://francearchives.gouv.fr/fr/search?q=' . rawurlencode((string) $r['name']), 'src' => 'FranceArchives'];
         $list[] = ['k' => 'insee', 'ico' => '✝️', 'n' => 'Fichier des décès de l’INSEE', 'what' => 'Les décès depuis 1970', 'url' => 'https://www.insee.fr/fr/information/4190491', 'src' => 'INSEE'];
     }

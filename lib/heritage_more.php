@@ -497,9 +497,13 @@ function vault_store(PDO $pdo, ?array $file): never
     try { $h = vault_read_header((string) $file['tmp_name']); } catch (Throwable $e) { json_response(['error' => $e->getMessage()], 422); }
     $size = (int) @filesize((string) $file['tmp_name']);
     if ($size < 200 || $size > 8 * 1024 * 1024 * 1024) { json_response(['error' => 'Ce fichier n’a pas la taille d’une copie chiffrée LCNDA.'], 422); }
+    $uid = is_string($h['base_uid'] ?? null) && preg_match('/^[a-f0-9]{32}$/', $h['base_uid']) ? $h['base_uid'] : '';
+    // la même copie rangée deux fois ne compte qu'une fois : elle ferait partir une copie plus ancienne (3 gardées)
+    $same = $pdo->prepare('SELECT filename FROM cousin_vault WHERE base_uid=? AND size=?'); $same->execute([$uid, $size]);
+    foreach ($same->fetchAll(PDO::FETCH_COLUMN) as $f) { $p = vault_dir() . '/' . basename((string) $f); if (is_file($p) && hash_file('sha256', $p) === hash_file('sha256', (string) $file['tmp_name'])) { json_response(['ok' => true, 'owner' => $h['owner'] ?? '?', 'created_at' => $h['created_at'] ?? '', 'already' => true]); } }
     $name = bin2hex(random_bytes(8)) . '.lcnda-coffre';
-    if (!@move_uploaded_file((string) $file['tmp_name'], vault_dir() . '/' . $name) && !@copy((string) $file['tmp_name'], vault_dir() . '/' . $name)) { json_response(['error' => 'Impossible de ranger la copie.'], 500); }
-    $uid = preg_match('/^[a-f0-9]{32}$/', (string) ($h['base_uid'] ?? '')) ? (string) $h['base_uid'] : '';
+    require_once __DIR__ . '/fichier_recu.php';
+    if (!received_file_keep((string) $file['tmp_name'], vault_dir() . '/' . $name)) { json_response(['error' => 'Impossible de ranger la copie.'], 500); }
     $pdo->prepare('INSERT INTO cousin_vault(owner, copy_created_at, filename, size, base_uid) VALUES(?,?,?,?,?)')->execute([safe_text($h['owner'] ?? '?'), safe_text($h['created_at'] ?? ''), $name, (int) filesize(vault_dir() . '/' . $name), $uid]);
     // On garde les 3 dernières copies reçues de la même base (repérée par son identifiant, pas par le nom : deux cousins « Jean » ne s'effacent pas)
     if ($uid !== '') {
@@ -739,6 +743,7 @@ function variant_groups(PDO $pdo, string $field): array
     foreach (variant_sources($field) as $sql) { foreach ($pdo->query($sql) as $r) { $v = trim((string) $r['v']); $counts[$v] = ($counts[$v] ?? 0) + (int) $r['n']; } }
     $byLoose = [];
     foreach ($counts as $v => $n) {
+        $v = (string) $v; // un nom, un lieu ou un métier écrit en chiffres (« 75012 ») : PHP en fait un nombre
         $k = variant_key($v, $field);
         if ($k === '') { continue; }
         // Rapprochement « sonore » (Labourreur → laboureur) seulement pour les métiers et les lieux :
@@ -748,11 +753,12 @@ function variant_groups(PDO $pdo, string $field): array
     // Abréviations (« labour. » → « laboureur ») : rattachées au groupe dont la forme commence pareil
     $groups = $byLoose;
     foreach ($counts as $v => $n) {
+        $v = (string) $v;
         if (!preg_match('/\.$/', $v) || mb_strlen($v) < 4) { continue; }
         $stem = variant_key(rtrim($v, '.'), $field);
         foreach ($groups as $gk => $members) {
             if (isset($members[$v])) { continue; }
-            foreach (array_keys($members) as $m) { if (str_starts_with(variant_key($m, $field), $stem) && variant_key($m, $field) !== $stem) { $groups[$gk][$v] = $n; unset($groups[variant_loose(variant_key($v, $field))][$v]); break 2; } }
+            foreach (array_map('strval', array_keys($members)) as $m) { if (str_starts_with(variant_key($m, $field), $stem) && variant_key($m, $field) !== $stem) { $groups[$gk][$v] = $n; unset($groups[variant_loose(variant_key($v, $field))][$v]); break 2; } }
         }
     }
     $out = [];
@@ -761,12 +767,12 @@ function variant_groups(PDO $pdo, string $field): array
         arsort($members);
         // Forme proposée : la plus fréquente qui n'est ni tout en capitales ni abrégée (sinon remise en casse normale)
         $best = null;
-        foreach ($members as $v => $n) { if (!preg_match('/\.$/', $v) && $v !== mb_strtoupper($v)) { $best = $v; break; } }
+        foreach ($members as $v => $n) { $v = (string) $v; if (!preg_match('/\.$/', $v) && $v !== mb_strtoupper($v)) { $best = $v; break; } }
         if ($best === null) { $best = proper_case((string) array_key_first($members)); }
-        if ($field === 'occupation' && preg_match('/^\p{Lu}/u', $best) && count(array_filter(array_keys($members), static fn($x) => preg_match('/^\p{Ll}/u', $x)))) { $best = mb_strtolower(mb_substr($best, 0, 1)) . mb_substr($best, 1); }
+        if ($field === 'occupation' && preg_match('/^\p{Lu}/u', $best) && count(array_filter(array_keys($members), static fn($x) => preg_match('/^\p{Ll}/u', (string) $x)))) { $best = mb_strtolower(mb_substr($best, 0, 1)) . mb_substr($best, 1); }
         if ($field === 'place') { $best = preg_replace('/^St[ -]/u', 'Saint-', preg_replace('/^Ste[ -]/u', 'Sainte-', $best)); }
         $variants = [];
-        foreach ($members as $v => $n) { $variants[] = ['value' => $v, 'count' => $n]; }
+        foreach ($members as $v => $n) { $variants[] = ['value' => (string) $v, 'count' => $n]; }
         $out[] = ['proposal' => $best, 'variants' => $variants, 'total' => array_sum($members)];
     }
     usort($out, static fn($a, $b) => $b['total'] <=> $a['total']);

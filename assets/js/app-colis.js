@@ -247,7 +247,7 @@
                         prog.querySelector('i').style.width = `${Math.max(2, pct)}%`;
                         prog.querySelector('[data-cl-ptxt]').textContent = r.phase === 'prep' ? T('Empreintes et vignettes : {d} sur {n} fichiers', {d: r.done, n: r.total}) : T('Part {d} sur {n} écrite', {d: r.done, n: r.total});
                     } while (r.phase !== 'done');
-                    results.push({to, token: b0.token, parts: r.parts, code: r.code, living: r.living});
+                    results.push({to, token: b0.token, parts: r.parts, code: r.code, living: r.living, names: r.names});
                 }
             } catch (err) { prog.innerHTML = UI().notice ? UI().notice('error', err.message) : esc(err.message); btn.disabled = false; $('[data-cl-btn="cancel"]').disabled = false; return; }
             setDraft({src: [], extras: []});
@@ -266,6 +266,7 @@
             <p class="cl-code">🔑 ${esc(T('Code de vérification'))} : <b data-cl-code>${esc(r.code)}</b></p>
             <p class="cl-pc">${esc(T('Si c’est le même code chez toi et chez l’envoyeur, le colis vient bien de lui et n’a pas été modifié. Comparez-le par un autre moyen que le colis (téléphone) : sinon il ne prouve rien.'))}</p>
             ${r.living ? `<p class="cl-pc">⚠️ ${esc(T('Contient {n} personne(s) vivante(s), envoyée(s) avec leur accord.', {n: r.living}))}</p>` : ''}
+            ${r.names ? `<p class="cl-pc">✂️ ${esc(T('{what} par « [nom retiré] »', {what: A().plural ? A().plural(r.names, 'nom de personne vivante remplacé', 'noms de personnes vivantes remplacés') : r.names}))}</p>` : ''}
             <div class="cl-btns"><button type="button" class="button secondary" data-cl-label="${i}">🏷 ${esc(T('Étiquette à imprimer'))}</button>${r.to ? `<button type="button" class="button secondary" data-cl-remind="${i}">🗓 ${esc(T('Me rappeler d’envoyer les nouveautés'))}</button>` : ''}</div></section>`).join('')
             + (info.password ? `<p class="cl-note">📱 ${esc(T('Donne le mot de passe autrement que par le même mail : SMS ou téléphone.'))}</p>` : '')
             + `<p class="cl-note">${esc(T('Les parts restent prêtes deux jours sur cet ordinateur. L’app n’envoie rien : donne-les comme tu veux.'))}</p>`;
@@ -296,9 +297,10 @@
         dlg.querySelector('[data-cl-acts]').addEventListener('click', async e => {
             const b = e.target.closest('[data-cl-btn]'); if (!b) return;
             if (b.dataset.clBtn !== 'ok') { dlg.close(); return; }
+            b.disabled = true; // double clic : un seul rappel
             const d = new Date(); d.setMonth(d.getMonth() + Number(dlg.querySelector('[data-cl-months]').value || 3));
             try { await post('save_standalone_reminder', {title: T('📦 Envoyer les nouveautés à {to}', {to}), notes: T('Réglages → 📤 Partager → 📦 Colis → « 🔁 Colis de suite » pour {to}.', {to}), reminder_mode: 'on', reminder_due_at: d.toISOString().slice(0, 10), reminder_category: 'autre'}); toast(T('🗓 Rappel ajouté pour le {d}.', {d: d.toLocaleDateString('fr-FR')})); dlg.close(); }
-            catch (err) { toast(err.message, 'error'); }
+            catch (err) { b.disabled = false; toast(err.message, 'error'); }
         });
     }
 
@@ -560,7 +562,7 @@
             const getUrl = async () => { if (url) return url; const b = await local(f, meta); if (!b) return null; const u = URL.createObjectURL(b); urls.push(u); return u; };
             if (kind === 'image') { const u = await getUrl(); cell.innerHTML = u ? `<img src="${esc(u)}" alt="" loading="lazy">${cap}` : cap; }
             else if (kind === 'video' || kind === 'audio') { cell.innerHTML = `<button type="button" class="button secondary">${kind === 'video' ? '🎞' : '🎧'} ${esc(T('Lire'))}</button>${cap}`; cell.querySelector('button').addEventListener('click', async () => { const u = await getUrl(); if (!u) return; const el = document.createElement(kind); el.controls = true; el.src = u; cell.querySelector('button').replaceWith(el); el.play?.().catch(() => {}); }); }
-            else if (meta.ext === 'txt' || meta.ext === 'md' || meta.ext === 'csv') { cell.innerHTML = `<button type="button" class="button secondary">📄 ${esc(T('Lire'))}</button>${cap}`; cell.querySelector('button').addEventListener('click', async () => { const b = url ? await (await fetch(url)).blob() : await local(f, meta); if (!b) return; const pre = document.createElement('pre'); pre.className = 'cl-pre'; pre.textContent = (await b.text()).slice(0, 200000); cell.querySelector('button').replaceWith(pre); }); }
+            else if (meta.ext === 'txt' || meta.ext === 'md' || meta.ext === 'csv') { cell.innerHTML = `<button type="button" class="button secondary">📄 ${esc(T('Lire', {ctx: 'texte'}))}</button>${cap}`; cell.querySelector('button').addEventListener('click', async () => { const b = url ? await (await fetch(url)).blob() : await local(f, meta); if (!b) return; const pre = document.createElement('pre'); pre.className = 'cl-pre'; pre.textContent = (await b.text()).slice(0, 200000); cell.querySelector('button').replaceWith(pre); }); }
             else { cell.innerHTML = `<button type="button" class="button secondary">⤓ ${esc(T('Télécharger'))}</button>${cap}`; cell.querySelector('button').addEventListener('click', async () => { if (url) { download(url, `${meta.title || f}.${meta.ext || 'bin'}`); return; } const b = await local(f, meta); if (b) downloadBlob(new Blob([b], {type: 'application/octet-stream'}), `${meta.title || f}.${meta.ext || 'bin'}`); }); }
         }
         // les textes du colis (traitement de texte) : leur texte seul, jamais leur HTML
@@ -670,7 +672,7 @@
             try {
                 const x = await post('colis_remove_all', {colis_id: cid});
                 for (const it of x.extras || []) { const ty = TYPES.get(it.type); try { await ty?.removeItem?.(it.ref); } catch (_) {} }
-                undoToast(T('🧹 {n} éléments retirés', {n: x.undone}), {icon: '🧹', undo: x.can_reimport ? async () => { const rx = RX.get(cid); await post('colis_reimport', {colis_id: cid, password: rx?.password || ''}); ext.maintenance[TAB](); } : null});
+                undoToast([T('🧹 {n} éléments retirés', {n: x.undone}), x.kept ? T('{n} gardés : tu t’en es servi depuis.', {n: x.kept}) : ''].filter(Boolean).join(' · '), {icon: '🧹', undo: x.can_reimport ? async () => { const rx = RX.get(cid); await post('colis_reimport', {colis_id: cid, password: rx?.password || ''}); ext.maintenance[TAB](); } : null});
                 ext.maintenance[TAB]();
             } catch (err) { toast(err.message, 'error'); }
         });

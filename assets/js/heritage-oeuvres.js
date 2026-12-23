@@ -116,8 +116,9 @@
         read: (f, v, ctx) => ART.normPeople(v).map(r => U.personChip(r, r.role || '', ctx)).join(' ')};
 
     /* ═════════ Le petit langage pour décrire un type ═════════
-       un champ : [clé, libellé, sorte, {options}] ; options.h = masqué au départ (dans « ⚙️ Champs affichés ») */
-    const F = a => { if (!Array.isArray(a)) return a; const [key, label, type = 'text', o = {}] = a; const {h, ...rest} = o; return {key, label, type, star: !h, ...rest}; };
+       un champ : [clé, libellé, sorte, {options}] ; options.h = masqué au départ (dans « ⚙️ Champs affichés ») ;
+       options.ctx = le sens du libellé, pour sa traduction (« oeuvre|Genre » : pas le genre d’une personne) */
+    const F = a => { if (!Array.isArray(a)) return a; const [key, label, type = 'text', o = {}] = a; const {h, ctx, ...rest} = o; return ctx ? {key, get label() { return i18n(label, {ctx}); }, type, star: !h, ...rest} : {key, label, type, star: !h, ...rest}; };
     OE.F = F;
     const fromWork = k => { const f = ART.fieldsOf(ART.defs.work || {groups: []}).find(x => x.key === k); return f ? clone(f) : null; };
     const PHOTO = [['face', 'Face'], ['dos', 'Dos'], ['detail', 'Détail'], ['signature', 'Signature, marque'], ['ancienne', 'Photo ancienne'], ['autre', 'Autre']];
@@ -127,7 +128,7 @@
         photos: (labels = PHOTO, label = 'Photos') => ({key: 'photos', label, zone: 'left', fields: [{key: 'photos', label, type: 'photos', star: true, labels}]}),
         ids: fields => ({key: 'numbers', label: 'Numéros', icon: '🔢', zone: 'left', fields: fields.map(F)}),
         credits: (label = 'Crédits', rolePh = 'rôle (auteur, interprète…)', o = {}) => ({key: o.key || 'credits', label, zone: 'main', fields: [{key: o.key || 'credits', label, type: 'people', star: o.h ? false : true, addLabel: o.add || 'Une personne', rolePh, section: true}]}),
-        rows: (key, label, cols, o = {}) => ({key, label, icon: o.icon || '', zone: o.zone || 'main', fields: [{key, label, type: 'rows', star: !o.h, addLabel: o.add || 'Une ligne', cols: cols.map(F), view: o.view, bare: o.zone === 'right', section: true, unitWord: o.unit}]}),
+        rows: (key, label, cols, o = {}) => ({key, get label() { return o.ctx ? i18n(label, {ctx: o.ctx}) : label; }, icon: o.icon || '', zone: o.zone || 'main', fields: [{key, get label() { return o.ctx ? i18n(label, {ctx: o.ctx}) : label; }, type: 'rows', star: !o.h, addLabel: o.add || 'Une ligne', cols: cols.map(F), view: o.view, bare: o.zone === 'right', section: true, unitWord: o.unit}]}),
         side: (key, label, icon, fields) => ({key, label, icon, zone: 'right', fields: fields.map(F)}),
         sec: (key, label, fields, icon = '') => ({key, label, icon, zone: 'main', fields: fields.map(F)}),
         where: () => G.side('where', 'Où est-elle', '📍', [['holder', 'Collection', 'text', {ph: 'Collection privée, musée…'}], ['owner', 'Propriétaire', 'person', {roleWord: 'propriétaire'}], ['location', 'Lieu', 'place', {short: 'Où'}], ['location_detail', 'Pièce, réserve, cote', 'text']]),
@@ -171,7 +172,7 @@
     OE.make = spec => {
         const fam = OE.fam(spec.fam || OE.entry(spec.key)?.fam || 'link');
         const head = [F(['title', spec.titleLabel || 'Titre', 'text', {head: true, ph: spec.titlePh}])];
-        if (spec.date !== false) head.push(F([spec.dateKey || 'date', spec.dateLabel || 'Date', 'date', {head: !spec.dateShown}]));
+        if (spec.date !== false) head.push(F([spec.dateKey || 'date', spec.dateLabel || 'Date', 'date', {head: !spec.dateShown, ctx: spec.dateCtx}]));
         const main = {key: 'main', label: spec.mainLabel || spec.label, zone: 'main', fields: [...head, ...(spec.main || []).map(F)]};
         const groups = [main];
         if (spec.photos !== false) groups.push(G.photos(spec.photos || PHOTO, spec.photosLabel || 'Photos'));

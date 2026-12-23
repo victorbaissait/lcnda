@@ -25,6 +25,8 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/verrou.php';
+require_once __DIR__ . '/fichier_recu.php';
+require_once __DIR__ . '/carte_terrain.php'; // 📍 carte de terrain : les cartes proposées au téléphone, la place des relevés
 
 const TW_SETTINGS_KEY = 'lcnda-telephone-wifi';
 /** Réglages à choix : la première valeur est la conseillée. */
@@ -410,6 +412,7 @@ function tw_phone_main(): never
         if (!$unlocked) { $relock(); }
         tw_phone_touch($info);
         $q = is_string($_GET['q'] ?? null) ? (string) $_GET['q'] : '';
+        $carte = ct_phone_list($pdo, $q); if ($carte !== null) { tw_phone_json($carte); } // 📍 les cartes que le propriétaire a envoyées
         $out = tw_phone_list($pdo, $set, $q);
         if ($set['registre'] === 'tout' && tw_line($q, 40) !== '') { tw_log($pdo, 'tw_liste', 'inbox', null, tw_line($q, 40), (string) (count($out['people']) + count($out['visits']))); }
         tw_phone_json($out);
@@ -458,7 +461,7 @@ function tw_phone_undo(PDO $pdo, array $set, array $dev, array $p): never
     $rows = $s->fetchAll(PDO::FETCH_ASSOC);
     foreach ($rows as $r) {
         $pdo->prepare('DELETE FROM phone_inbox WHERE id=?')->execute([(int) $r['id']]);
-        tw_unlink_files((string) $r['file']);
+        tw_unlink_files((string) $r['file']); ct_forget($pdo, (int) $r['id']);
     }
     tw_phone_json(['ok' => true, 'removed' => count($rows)]);
 }
@@ -493,6 +496,7 @@ function tw_phone_deposit(PDO $pdo, array $set, array $dev, array $p): never
         $note = tw_line($p['note'] ?? '');
         $for = is_string($p['for'] ?? null) ? (string) $p['for'] : '';
         $forKind = ''; $forId = 0; $forLabel = '';
+        $point = ct_phone_point($pdo, $for); if ($point !== null) { $for = ''; } // 📍 un relevé de la carte de terrain
         if ($for !== '' && $set['pourqui'] !== 'cache') {
             if (!preg_match('/^(person|visit):([1-9]\d{0,9})$/', $for, $m)) { throw new TwRefuse('pourqui', 'Personne ou visite inconnue.'); }
             $row = $m[1] === 'person' ? tw_person_allowed($pdo, (int) $m[2], $set) : tw_visit_allowed($pdo, (int) $m[2], $set);
@@ -500,11 +504,11 @@ function tw_phone_deposit(PDO $pdo, array $set, array $dev, array $p): never
             if (!$row) { throw new TwRefuse('pourqui', 'Personne ou visite inconnue.'); }
             $forKind = $m[1]; $forId = (int) $m[2]; $forLabel = $m[1] === 'person' ? tw_person_name($row) : tw_visit_label($row);
         }
-        if ($forKind === '' && $set['pourqui'] === 'obligatoire') { throw new TwRefuse('pourqui', 'Choisis pour qui est cette photo.'); }
+        if ($forKind === '' && $point === null && $set['pourqui'] === 'obligatoire') { throw new TwRefuse('pourqui', 'Choisis pour qui est cette photo.'); }
         $box = $pdo->query("SELECT count(*) AS n, coalesce(sum(size),0) AS b FROM phone_inbox WHERE status='box'")->fetch(PDO::FETCH_ASSOC);
         if ((int) $box['n'] >= $set['boite_max'] || (int) $box['b'] + (int) $f['size'] > TW_BOX_BYTES) { throw new TwRefuse('pleine', '📥 La boîte est pleine sur l’ordinateur : trie-la d’abord.', 507); }
         $s = $pdo->prepare('SELECT count(*) AS n, coalesce(sum(size),0) AS b FROM phone_inbox WHERE batch=? AND device_id=?'); $s->execute([$batch, $dev['id']]);
-        $b = $s->fetch(PDO::FETCH_ASSOC);
+        $b = $s->fetch(PDO::FETCH_ASSOC); $s->closeCursor(); // aucune lecture ouverte pendant la vérification de la photo (sinon « database is locked » si quelqu'un écrit pendant ce temps)
         if ((int) $b['n'] >= $set['par_envoi']) { throw new TwRefuse('trop', i18n_t('Trop de photos dans cet envoi ({n} au plus).', ['n' => $set['par_envoi']]), 413); }
         if ((int) $b['b'] + (int) $f['size'] > TW_BATCH_BYTES) { throw new TwRefuse('total', 'Cet envoi est trop gros en tout (200 Mo au plus) : envoie le reste ensuite.', 413); }
         $img = tw_image((string) $f['tmp_name'], (int) $f['size'], $set);
@@ -514,12 +518,13 @@ function tw_phone_deposit(PDO $pdo, array $set, array $dev, array $p): never
     }
     $name = bin2hex(random_bytes(16)) . '.' . $img['ext'];
     $dir = tw_dir();
-    if (@file_put_contents($dir . '/' . $name, $img['bytes']) === false) { tw_phone_json(['error' => 'Impossible de ranger la photo sur l’ordinateur (disque plein ?).'], 507); }
+    if (!file_replace_bytes($dir . '/' . $name, $img['bytes'])) { tw_phone_json(['error' => 'Impossible de ranger la photo sur l’ordinateur (disque plein ?).'], 507); }
     @chmod($dir . '/' . $name, 0600);
     if ($img['thumb'] !== '') { @file_put_contents($dir . '/' . preg_replace('/\.[a-z]+$/', '-v.jpg', $name), $img['thumb']); }
     $pdo->prepare('INSERT INTO phone_inbox(created_ts, device_id, device_name, batch, note, for_kind, for_id, file, ext, size, width, height, taken_at, had_gps, lat, lon) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
         ->execute([tw_now(), $dev['id'], $dev['name'], $batch, $note, $forKind, $forId, $name, $img['ext'], strlen($img['bytes']), $img['w'], $img['h'], $img['taken'], $img['had_gps'] ? 1 : 0, $img['lat'], $img['lon']]);
     $id = (int) $pdo->lastInsertId();
+    if ($point !== null) { ct_phone_keep($pdo, $id, $point, $note, (string) $dev['name']); }
     tw_log($pdo, 'tw_depot', 'inbox', $id, $forLabel !== '' ? $forLabel : $note, $img['had_gps'] && $set['gps'] === 'retire' ? 'gps' : '');
     // réglage « reliées tout de suite à la personne choisie » : toujours visibles dans À trier (filtre « Reliées »), avec ↶ Annuler
     if ($set['arrivee_ou'] === 'relier' && $forKind !== '') {
@@ -540,7 +545,7 @@ function tw_purge(PDO $pdo, ?array $set = null): int
     $s->execute([$limit, $t - TW_TRASH_DAYS * 86400]);
     $n = 0;
     foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) {
-        if ($r['status'] === 'deleted') { tw_unlink_files((string) $r['file']); }
+        if ($r['status'] === 'deleted') { tw_unlink_files((string) $r['file']); ct_forget($pdo, (int) $r['id']); }
         else { @unlink(tw_dir() . '/' . preg_replace('/\.[a-z]+$/', '-v.jpg', (string) $r['file'])); }
         $pdo->prepare('DELETE FROM phone_inbox WHERE id=?')->execute([(int) $r['id']]);
         $n++;
@@ -696,8 +701,9 @@ function tw_inbox_dispatch(PDO $pdo, string $action, bool $isWrite, array $d): n
         $set = tw_settings($pdo);
         if (!$isWrite && $action === 'inbox_count') { json_response(['box' => tw_inbox_count($pdo), 'pastille' => $set['pastille'], 'arrivee' => $set['arrivee']]); }
         if (!$isWrite && $action === 'inbox_file') { tw_inbox_file($pdo, safe_int($_GET['id'] ?? 0), !empty($_GET['thumb']), !empty($_GET['download'])); }
+        if (!$isWrite && $action === 'inbox_list' && isset($_GET['carte'])) { json_response(ct_overview($pdo)); } // 📍 carte de terrain
         if (!$isWrite && $action === 'inbox_list') {
-            $pdo->beginTransaction(); tw_purge($pdo, $set); $pdo->commit();
+            if (!(function_exists('kiosk_state') && !empty(kiosk_state()['on']))) { $pdo->beginTransaction(); tw_purge($pdo, $set); $pdo->commit(); } // en consultation, regarder n'efface rien
             $view = in_array($_GET['view'] ?? '', ['box', 'deleted', 'linked'], true) ? (string) $_GET['view'] : 'box';
             $s = $pdo->prepare('SELECT * FROM phone_inbox WHERE status=? ORDER BY created_ts DESC, id DESC LIMIT 1000'); $s->execute([$view]);
             $rows = $s->fetchAll(PDO::FETCH_ASSOC);
@@ -732,6 +738,7 @@ function tw_inbox_dispatch(PDO $pdo, string $action, bool $isWrite, array $d): n
                     'note' => (static function () use ($pdo, $d): array { $s = $pdo->prepare("UPDATE phone_inbox SET note=? WHERE id=? AND status='box'"); $s->execute([tw_line($d['note'] ?? ''), safe_int($d['id'] ?? 0)]); return ['ok' => $s->rowCount() > 0]; })(),
                     'rotate' => tw_rotate($pdo, safe_int($d['id'] ?? 0), (string) ($d['dir'] ?? 'right')),
                     'settings' => tw_settings_save($pdo, $d),
+                    'carte_offre', 'carte_retire', 'carte_points' => ct_write($pdo, $op, $d),
                     default => throw new LcndaBadInput('Opération inconnue.'),
                 };
                 $pdo->commit();
@@ -757,7 +764,7 @@ function tw_rotate(PDO $pdo, int $id, string $dir): array
     if (!$img instanceof GdImage) { throw new LcndaBadInput('Image abîmée ou illisible.'); }
     $img = imagerotate($img, $dir === 'left' ? 90 : 270, 0);
     $bytes = tw_encode($img, (string) $r['ext'], 92);
-    if ($bytes === '' || @file_put_contents($path, $bytes) === false) { throw new RuntimeException('Impossible de tourner la photo.'); }
+    if (!file_replace_bytes($path, $bytes)) { throw new RuntimeException('Impossible de tourner la photo.'); }
     @file_put_contents(tw_dir() . '/' . preg_replace('/\.[a-z]+$/', '-v.jpg', (string) $r['file']), tw_encode(tw_resize($img, TW_THUMB_PX), 'jpg', 80));
     $pdo->prepare('UPDATE phone_inbox SET width=?, height=?, size=? WHERE id=?')->execute([imagesx($img), imagesy($img), strlen($bytes), $id]);
     return ['ok' => true];

@@ -30,6 +30,7 @@ function recueil_plus_install(PDO $pdo): void
 /** le point d'aujourd'hui (remplacé s'il existe déjà) */
 function recueil_progress_record(PDO $pdo, int $rid, array $c): void
 {
+    if (function_exists('kiosk_state') && !empty(kiosk_state()['on'])) { return; } // 👀 consultation, appareil invité : rien n'est écrit (et ce qu'ils voient peut être incomplet)
     try {
         recueil_plus_ensure($pdo);
         $live = $c['todo'] + $c['doing'] + $c['checked'] + $c['done'];
@@ -49,7 +50,7 @@ function recueil_progress_list(PDO $pdo, int $rid): array
 /** 📤 GET recueils_ead[&service=] : l'inventaire en EAD 2002 (services › fonds › recueils › chapitres) */
 function recueils_ead(PDO $pdo, int $sid = 0): array
 {
-    $x = static fn($v) => htmlspecialchars((string) $v, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+    $x = static fn($v) => htmlspecialchars((string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', (string) $v), ENT_XML1 | ENT_QUOTES, 'UTF-8'); // XML : sans caractère de contrôle
     $rows = function_exists('recueils_fonds_data') ? recueils_fonds_data($pdo)['recueils'] : [];
     if ($sid) { $rows = array_values(array_filter($rows, static fn($r) => (int) ($r['service']['id'] ?? 0) === $sid)); }
     $reuse = ['etalab' => 'Licence ouverte (Etalab)', 'cc-by' => 'CC BY', 'cc-by-sa' => 'CC BY-SA', 'cc-by-nc' => 'CC BY-NC', 'public' => 'Domaine public', 'reserve' => 'Tous droits réservés', 'demander' => 'À demander au service', 'autre' => 'Autre'];

@@ -26,7 +26,8 @@
         let v = {}; try { v = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (_) { v = {}; }
         if (!v || typeof v !== 'object' || Array.isArray(v)) v = {};
         const p = {...DEF, ...v};
-        p.bg = ['dark', 'paper', 'white', 'custom'].includes(p.bg) || /^(fond:[a-z]{2,20}|perso:[a-z0-9]{4,24})$/.test(String(p.bg)) ? p.bg : 'dark'; // 🧩 ou un fond du catalogue commun (app-fond-partout.js) p.bgc = /^#[0-9a-f]{6}$/i.test(p.bgc) ? p.bgc : DEF.bgc;
+        p.bg = ['dark', 'paper', 'white', 'custom'].includes(p.bg) || /^(fond:[a-z]{2,20}|perso:[a-z0-9]{4,24})$/.test(String(p.bg)) ? p.bg : 'dark'; // 🧩 ou un fond du catalogue commun (app-fond-partout.js)
+        p.bgc = /^#[0-9a-f]{6}$/i.test(p.bgc) ? p.bgc : DEF.bgc;
         p.fit = p.fit === 'width' ? 'width' : 'page'; p.trMode = p.trMode === 'side' ? 'side' : 'overlay'; p.panel = p.panel === 'side' ? 'side' : 'bottom';
         p.trOp = num(p.trOp, 0, 100, 85); p.imgOp = num(p.imgOp, 0, 100, 100); p.fs = num(p.fs, 11, 40, 18); p.lh = num(p.lh, 1, 2.6, 1.5);
         p.bright = num(p.bright, 30, 250, 100); p.contrast = num(p.contrast, 30, 250, 100); p.font = String(p.font || '').slice(0, 120);
@@ -124,7 +125,8 @@
         const startAt = start != null ? pages.findIndex(d => Number(d.id) === Number(start)) : -1;
         idx = startAt >= 0 ? startAt : Math.min(N - 1, Math.max(0, Number(P.last[String(rid)]) || 0));
         const root = document.createElement('div');
-        root.className = 'lis'; root.tabIndex = -1; root.dataset.uiOff = '1'; // les commandes de la liseuse gardent leur forme (pas de case de nombre ajoutée à côté des réglettes) root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', T('📖 Liseuse : {t}', {t: title || T('Recueil')}));
+        root.className = 'lis'; root.tabIndex = -1; root.dataset.uiOff = '1'; // les commandes de la liseuse gardent leur forme (pas de case de nombre ajoutée à côté des réglettes)
+        root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', T('📖 Liseuse : {t}', {t: title || T('Recueil')}));
         root.dataset.liseuse = String(rid);
         const btn = (k, label, txt, extra = '') => `<button type="button" class="lis-b" data-lis="${k}" title="${esc(label)}" aria-label="${esc(label)}" ${extra}>${txt}</button>`;
         root.innerHTML = `<header class="lis-bar" data-lis-bar>

@@ -19,7 +19,7 @@
         groups: [
             {key: 'main', label: 'Film', zone: 'main', fields: [
                 {key: 'title', label: 'Titre', type: 'text', star: true, head: true}, {key: 'original', label: 'Titre original', type: 'text', star: true, head: true}, {key: 'year', label: 'Année', type: 'date', star: true},
-                {key: 'fkind', label: 'Genre', type: 'select', choices: FILM_KINDS, star: true}, {key: 'jobs', label: 'Métier', type: 'text', star: true, ph: 'acteur, réalisation, scénario…'}, {key: 'role', label: 'Rôle (personnage)', type: 'text', star: true},
+                {key: 'fkind', get label() { return i18n('Genre', {ctx: 'oeuvre'}); }, type: 'select', choices: FILM_KINDS, star: true}, {key: 'jobs', label: 'Métier', type: 'text', star: true, ph: 'acteur, réalisation, scénario…'}, {key: 'role', label: 'Rôle (personnage)', type: 'text', star: true},
                 {key: 'director', label: 'Réalisation', type: 'person', star: true, roleWord: 'réalisation'},
                 {key: 'duration', label: 'Durée', type: 'number', unit: 'min', star: false}, {key: 'country', label: 'Pays', type: 'text', star: false}, {key: 'production', label: 'Production', type: 'text', star: false}]},
             {key: 'cast', label: 'Distribution', zone: 'main', fields: [{key: 'cast', label: 'Distribution', type: 'people', star: false, view: 'credits', section: true, addLabel: 'Un acteur, une actrice', rolePh: 'personnage, métier'}]},
@@ -28,7 +28,7 @@
                 {key: 'releases', label: 'Sorties', type: 'rows', star: false, addLabel: 'Une sortie', cols: [{key: 'country', label: 'Pays', w: 's'}, {key: 'date', label: 'Date', w: 's'}, {key: 'title', label: 'Titre local', w: 'm'}, {key: 'support', label: 'Support (salle, DVD, VHS, TV…)', w: 'm'}]},
                 {key: 'festivals', label: 'Festivals et prix', type: 'rows', star: false, addLabel: 'Un festival, un prix', cols: [{key: 'festival', label: 'Festival', w: 'm'}, {key: 'year', label: 'Année', w: 's'}, {key: 'prize', label: 'Prix', w: 'm'}, {key: 'status', label: 'Lauréat ou nommé', type: 'select', choices: [['laureat', 'Lauréat'], ['nomme', 'Nommé']], w: 's'}]},
                 {key: 'versions', label: 'Versions, supports', type: 'rows', star: false, addLabel: 'Une version', cols: [{key: 'version', label: 'Version', w: 'm'}, {key: 'support', label: 'Support', w: 'm'}, {key: 'note', label: 'Note', w: 'm'}]},
-                {key: 'episodes', label: 'Saisons et épisodes, ou mises en scène et représentations', type: 'rows', star: false, addLabel: 'Un épisode, une représentation', cols: [{key: 'season', label: 'Saison', w: 's'}, {key: 'no', label: 'N°', w: 's'}, {key: 'title', label: 'Titre', w: 'm'}, {key: 'date', label: 'Date', w: 's'}, {key: 'place', label: 'Lieu', type: 'place', w: 'm'}]},
+                {key: 'episodes', label: 'Saisons et épisodes, ou mises en scène et représentations', type: 'rows', star: false, addLabel: 'Un épisode, une représentation', cols: [{key: 'season', get label() { return i18n('Saison', {ctx: 'serie'}); }, w: 's'}, {key: 'no', label: 'N°', w: 's'}, {key: 'title', label: 'Titre', w: 'm'}, {key: 'date', label: 'Date', w: 's'}, {key: 'place', label: 'Lieu', type: 'place', w: 'm'}]},
                 {key: 'music', label: 'Musique du film', type: 'items', kinds: ['track_work', 'release'], star: false}]},
             {key: 'photos', label: 'Affiche, photos', zone: 'left', fields: [{key: 'photos', label: 'Affiche, photos', type: 'photos', star: true, labels: [['recto', 'Affiche'], ['photo', 'Photo de tournage'], ['jaquette', 'Jaquette'], ['autre', 'Autre']]}]},
             {key: 'ids', label: 'Identifiants et liens', icon: '🔢', zone: 'right', fields: [
@@ -37,6 +37,6 @@
                 {key: 'wikidata', label: 'Wikidata', type: 'ident', href: v => /^Q\d+$/.test(v) ? `https://www.wikidata.org/wiki/${v}` : '', star: false}, {key: 'link', label: 'Lien', type: 'url', star: false}]},
             {key: 'notes', label: 'Notes', icon: '📝', zone: 'right', fields: [{key: 'note', label: 'Notes', type: 'longtext', star: true, bare: true}]}],
         list: ['photos', 'year', 'title', 'fkind', 'jobs', 'role', 'director'], card: ['year', 'jobs'], export: ['photos', 'title', 'original', 'year', 'fkind', 'jobs', 'role', 'director', 'synopsis'],
-        filters: () => [{id: 'fkind', label: 'Genre', type: 'check', options: FILM_KINDS, test: (it, v) => !v.length || v.includes(it.data.fkind || 'long')}],
+        filters: () => [{id: 'fkind', label: i18n('Genre', {ctx: 'oeuvre'}), type: 'check', options: FILM_KINDS, test: (it, v) => !v.length || v.includes(it.data.fkind || 'long')}],
     });
 })();

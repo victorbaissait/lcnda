@@ -164,7 +164,8 @@
     }
 
     /* ═════ ＋ options créées ═════ */
-    const customs = () => { const v = lsGet(CUST_KEY, []); return Array.isArray(v) ? v.filter(c => c && c.id) : []; };
+    const isO = x => !!x && typeof x === 'object';
+    const customs = () => { const v = lsGet(CUST_KEY, []); return Array.isArray(v) ? v.filter(c => c && c.id).map(c => (!c.conds || (Array.isArray(c.conds) && c.conds.every(isO)) ? c : {...c, conds: [].concat(c.conds).filter(isO)})) : []; }; // une vue reçue mal faite n'empêche pas la liste de s'afficher
     const setCustoms = list => lsSet(CUST_KEY, list);
     const ICONS = ['⭐', '📍', '🌿', '🔴', '🔵', '🟢', '👪', '⚒', '🏷', '⛪', '⚓', '🌾'];
     const EFFECTS = [['filter', 'Filtrer (garder seulement)'], ['hl', 'Mettre en avant'], ['color', 'Colorer'], ['size', 'Grossir'], ['label', 'Étiqueter'], ['ghost', 'Les autres en fantôme']];
@@ -427,7 +428,7 @@
         return '';
     }
     function entries() {
-        const list = LIST.map(([k, g, ico, label, help, kind]) => ({k, ico, label: T(label), help: `${T(GROUPS[g])} · ${T(help)}`, on: kind === 'act' || kind === 'off' ? false : isOn(k), act: kind === 'act', unavail: kind === 'off', note: kind === 'off' ? T(RELIEF_NOTE) : '', badge: kind === 'off' ? T('pas disponible') : '', sub: () => subHtml(k)}));
+        const list = LIST.map(([k, g, ico, label, help, kind]) => ({k, ico, label: T(label), help: `${T(GROUPS[g], g === 'l' ? {ctx: 'texte'} : undefined)} · ${T(help)}`, on: kind === 'act' || kind === 'off' ? false : isOn(k), act: kind === 'act', unavail: kind === 'off', note: kind === 'off' ? T(RELIEF_NOTE) : '', badge: kind === 'off' ? T('pas disponible') : '', sub: () => subHtml(k)}));
         const ro = readOnly();
         customs().forEach(c => list.push({k: 'c:' + c.id, ico: c.icon || '⭐', label: c.name || T('Option sans nom'), help: `${T('Option créée')} · ${T((EFFECTS.find(e => e[0] === c.effect) || EFFECTS[0])[1])} · ${condText(c) || T('aucune condition')}`, on: !!c.on, sub: () => '',
             more: ro ? '' : `<button type="button" class="map-opt-more" data-cop-more="${esc(c.id)}" title="${esc(T('Plus d’actions'))}" aria-label="${esc(T('Plus d’actions'))}">⋯</button>`}));
@@ -515,16 +516,18 @@
     }
     const moreMenu = (btn, id) => UI().menuAt?.(btn, moreItems(id), {id: 'carte:option-creee', title: customs().find(c => c.id === id)?.name || ''});
     const after = c => { if (c?.effect === 'filter' && c.on) reload(); else { reside(); redraw(); } };
+    /** ↶ : ce geste seulement ; les options cochées, créées ou changées depuis restent comme elles sont */
+    const backTo = (from, to) => setCustoms(UI().undoOnly ? UI().undoOnly(customs(), from, to) : to);
     function remove(id) {
         const before = customs(), c = before.find(x => x.id === id); if (!c) return;
-        setCustoms(before.filter(x => x.id !== id)); after(c);
-        undoToast(T('Option « {x} » supprimée', {x: c.name}), {undo: () => { setCustoms(before); after(c); }});
+        setCustoms(before.filter(x => x.id !== id)); const done = customs(); after(c);
+        undoToast(T('Option « {x} » supprimée', {x: c.name}), {undo: () => { backTo(done, before); after(c); }});
     }
     function duplicate(id) {
         const before = customs(), c = before.find(x => x.id === id); if (!c) return;
         const copy = {...JSON.parse(JSON.stringify(c)), id: newId(), name: T('{x} (copie)', {x: c.name}), on: false};
-        const list = [...before]; list.splice(list.indexOf(c) + 1, 0, copy); setCustoms(list); reside();
-        undoToast(T('Option « {x} » dupliquée', {x: c.name}), {undo: () => { setCustoms(before); reside(); }});
+        const list = [...before]; list.splice(list.indexOf(c) + 1, 0, copy); setCustoms(list); const done = customs(); reside();
+        undoToast(T('Option « {x} » dupliquée', {x: c.name}), {undo: () => { backTo(done, before); reside(); }});
     }
     const newId = () => 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
@@ -615,8 +618,8 @@
             d.conds = d.conds.filter(x => { const k = KIND(x.f); return x.f === 'place' ? !!x.v?.id : k === 'radius' ? isF(Number(x.v?.lat)) : ['gen', 'period'].includes(x.f) ? (x.a || x.b) : k === 'range' || k === 'date' ? String(x.a ?? '') !== '' || String(x.b ?? '') !== '' : String(x.v ?? '').trim() !== ''; });
             const before = customs(), next = [...before], i = next.findIndex(c => c.id === d.id);
             if (i >= 0) next[i] = d; else next.push(d);
-            setCustoms(next); compMemo.delete(d.id); close(); needData(); after(d);
-            undoToast(T(i >= 0 ? 'Option « {x} » modifiée' : 'Option « {x} » créée', {x: d.name}), {undo: () => { setCustoms(before); after(d); }, redo: () => { setCustoms(next); after(d); }});
+            setCustoms(next); const done = customs(); compMemo.delete(d.id); close(); needData(); after(d);
+            undoToast(T(i >= 0 ? 'Option « {x} » modifiée' : 'Option « {x} » créée', {x: d.name}), {undo: () => { backTo(done, before); after(d); }, redo: () => { backTo(before, done); after(d); }});
         };
         dialog.addEventListener('cancel', e => { if (e.target !== dialog) return; e.preventDefault(); close(); });
         document.body.append(dialog); draw(); dialog.showModal(); count(); fetchFor();
@@ -637,11 +640,12 @@
         let v; try { v = JSON.parse(unb64(code)); } catch (_) { return false; }
         if (!v || v.v !== 1) return false;
         const st = S();
-        VIEW_KEYS.forEach(k => { st[k] = v.s?.[k] ?? (k === 'mapZoom' ? st.mapZoom : k === 'mapSurnameMode' ? 'last_name' : k === 'mapLocationMode' ? 'city' : k === 'mapTag' ? 'all' : k === 'mapDisplay' ? 'markers' : k === 'mapMode' ? 'standard' : ''); });
+        const said = k => (['string', 'number'].includes(typeof v.s?.[k]) ? v.s[k] : null);
+        VIEW_KEYS.forEach(k => { st[k] = said(k) ?? (k === 'mapZoom' ? st.mapZoom : k === 'mapSurnameMode' ? 'last_name' : k === 'mapLocationMode' ? 'city' : k === 'mapTag' ? 'all' : k === 'mapDisplay' ? 'markers' : k === 'mapMode' ? 'standard' : ''); });
         if (Array.isArray(v.c) && isF(v.c[0]) && isF(v.c[1])) st.mapCenter = {lat: v.c[0], lon: v.c[1]};
         if (v.l && typeof v.l === 'object') lsSet(LIN_KEY, v.l);
         if (v.o && typeof v.o === 'object') lsSet(OPT_KEY, v.o);
-        if (Array.isArray(v.x)) { const mine = customs(), ids = new Set(v.x.map(c => c.id)); mine.forEach(c => { c.on = ids.has(c.id); }); v.x.forEach(c => { if (c?.id && !mine.some(m => m.id === c.id)) mine.push({...c, on: true}); }); setCustoms(mine); }
+        if (Array.isArray(v.x)) { const mine = customs(), ids = new Set(v.x.map(c => c?.id)); mine.forEach(c => { c.on = ids.has(c.id); }); v.x.forEach(c => { if (c?.id && !mine.some(m => m.id === c.id)) mine.push({...c, on: true}); }); setCustoms(mine); }
         st.mapTab = 'types'; st.mapKeepCenter = true;
         A().persistUiState?.();
         if (st.module === 'carte') { A().renderSidebar?.(); PARTS().renderMap?.(); } else A().setModule?.('carte');

@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/grands_packs_route.php';
 
-const GP_LOTS = ['k' => 'telech-k-donnees', 'l' => 'telech-l-donnees', 'u' => 'telech-u-metros', 'v' => 'telech-v-donnees', 'w' => 'telech-w-communes']; // u : 🚇 métros, trams et gares du monde, un pack par ville et un par pays (.github/workflows/metros-monde.yml, scripts/metros-monde/) ; v : 🖼 galeries d'images de l'Enquête photo (.github/workflows/telech-v.yml) ; w : 🏘 communes du monde, un pack par pays (.github/workflows/communes-monde.yml, scripts/communes-monde/)
+const GP_LOTS = ['k' => 'telech-k-donnees', 'l' => 'telech-l-donnees', 'u' => 'telech-u-metros', 'v' => 'telech-v-donnees', 'w' => 'telech-w-communes', 'y' => 'donnees-ouvertes-plus-bdnb']; // y : 🏠 âge des maisons, BDNB, un pack par département (.github/workflows/donnees-ouvertes-plus.yml, scripts/donnees-ouvertes-plus/build_bdnb.py) ; // u : 🚇 métros, trams et gares du monde, un pack par ville et un par pays (.github/workflows/metros-monde.yml, scripts/metros-monde/) ; v : 🖼 galeries d'images de l'Enquête photo (.github/workflows/telech-v.yml) ; w : 🏘 communes du monde, un pack par pays (.github/workflows/communes-monde.yml, scripts/communes-monde/)
 const GP_DL_BASE = 'https://github.com/victorbaissait/lcnda/releases/download/';
 const GP_DL_STEP = 16 * 1024 * 1024;
 const GP_PACK_MAX = 512 * 1024 * 1024; // 🖼 un pack de grandes images (lot V) peut dépasser 256 Mo
@@ -57,7 +57,7 @@ function gp_dl_get(string $lot, string $name, ?array $range = null, int $max = 2
     $url = GP_DL_BASE . GP_LOTS[$lot] . '/' . $name;
     for ($hop = 0; $hop < 7; $hop++) {
         $resolve = link_safe_resolve($url);
-        if ($resolve === null) { throw new RuntimeException(i18n_t('Adresse refusée : seulement une adresse publique en http ou https.')); }
+        if ($resolve === null) { throw new RuntimeException(link_refused_text(true)); }
         $body = ''; $too = false;
         $ch = curl_init($url);
         curl_setopt_array($ch, ($resolve !== '' ? [CURLOPT_RESOLVE => [$resolve]] : []) + ($range ? [CURLOPT_RANGE => $range[0] . '-' . $range[1]] : []) + [
@@ -160,7 +160,7 @@ function gp_dl_step(array $data): array
     $to = min($size - 1, $have + GP_DL_STEP - 1);
     $bytes = gp_dl_get(gp_lot((string) $meta['pack']), (string) $meta['name'], [$have, $to], GP_DL_STEP + 1024);
     if (strlen($bytes) !== $to - $have + 1) { throw new RuntimeException(i18n_t('Morceau incomplet reçu : réessaie (la reprise garde ce qui est déjà là).')); }
-    $out = fopen($path, 'ab'); fwrite($out, $bytes); fclose($out);
+    require_once __DIR__ . '/fichier_recu.php'; received_file_append($path, $bytes);
     clearstatcache(true, $path);
     return ['received' => (int) filesize($path), 'size' => $size, 'done' => filesize($path) >= $size];
 }
@@ -251,11 +251,11 @@ function gp_status(): array
     $packs = []; $removed = [];
     foreach (glob(gp_dir() . '/t*.json.gz*') ?: [] as $f) {
         $b = basename($f);
-        if (preg_match('/^(t[kluvw]-[a-z]+(?:_[a-z]{2,8}){0,2})\.json\.gz$/', $b, $m)) {
+        if (preg_match('/^(t[kluvwy]-[a-z]+(?:_[a-z]{2,8}){0,2})\.json\.gz$/', $b, $m)) {
             $meta = json_decode((string) @file_get_contents($f . '.meta'), true);
             $packs[$m[1]] = (is_array($meta) ? $meta : []) + ['pack' => $m[1], 'built' => '', 'rows' => 0, 'size' => (int) filesize($f), 'shipped' => gp_shipped($m[1])]
                 + (gp_lot($m[1]) === 'v' ? ['taille' => 'petit'] : []); // 🖼 lot V : un pack installé avant les deux tailles = les petites images
-        } elseif (preg_match('/^(t[kluvw]-[a-z]+(?:_[a-z]{2,8}){0,2})\.json\.gz\.removed$/', $b, $m)) { $removed[] = $m[1]; }
+        } elseif (preg_match('/^(t[kluvwy]-[a-z]+(?:_[a-z]{2,8}){0,2})\.json\.gz\.removed$/', $b, $m)) { $removed[] = $m[1]; }
     }
     ksort($packs);
     return ['packs' => (object) $packs, 'removed' => $removed];

@@ -54,7 +54,7 @@
         return new RegExp(word ? `(?<![\\p{L}\\p{N}_])${body}(?![\\p{L}\\p{N}_])` : body, cs ? 'gu' : 'giu');
     }
     const countIn = (text, re) => (re ? (String(text ?? '').match(re) || []).length : 0);
-    const replaceIn = (text, re, rep) => (re ? String(text ?? '').replace(re, () => String(rep ?? '')) : String(text ?? ''));
+    const replaceIn = (text, re, rep) => (re?.scrub ? re.scrub(text, String(rep ?? '')) : re ? String(text ?? '').replace(re, () => String(rep ?? '')) : String(text ?? ''));
     /** une adresse que le QR code accepte : http(s), 200 octets au plus */
     const urlOk = u => { const s = String(u ?? '').trim(); if (!/^https?:\/\/[^\s<>"'`]{3,}$/i.test(s)) return false; const n = typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(s).length : s.length; return n <= 200; };
     const linkOf = (s, oid) => (s?.v5a?.links || []).find(l => l.obj === oid) || null;
@@ -245,7 +245,7 @@ draw();})();`;
     /** 📐 la planche de la table lumineuse dans l'atelier de mise en page : une image par diapositive, son titre en dessous */
     async function toLayoutBoard(ctl) {
         const K = ext.layoutKit, I = ext.keynoteInternals; if (!K?.openEditor || !I?.slideCanvas) return toast(i18n('L’atelier de mise en page n’est pas disponible ici.'), 'error');
-        const show = ctl.show, th = (K.THEMES || [])[0], doc = K.themeDoc(th, K.defaults?.().size), name = ctl.name || i18n('Présentation'); doc.title = name; const master = doc.pages?.[0]?.master || 'A'; doc.pages = [];
+        const show = ctl.show, th = (K.THEMES || [])[0], doc = K.themeDoc(th, K.defaults?.().size), name = ctl.name || i18n('Présentation', {ctx: 'forme'}); doc.title = name; const master = doc.pages?.[0]?.master || 'A'; doc.pages = [];
         const pg = {id: K.nid('p'), master, items: []}; doc.pages.push(pg); const b = K.box(doc, 0), cols = 3, gap = 4, list = show.slides.slice(0, 24);
         const w = (b.w - gap * (cols - 1)) / cols, ratio = num(show.h, 1080) / num(show.w, 1920), h = w * ratio;
         pg.items.push(K.textItem({x: b.x, y: b.y, w: b.w, h: 14, html: `<p data-ps="ps-chapter">${esc(name)}</p>`, name: i18n('Titre')}));
@@ -376,7 +376,7 @@ draw();})();`;
                     rec.ondataavailable = ev => { if (ev.data?.size) chunks.push(ev.data); };
                     rec.onstop = async () => { rb.textContent = i18n('🎙 Enregistrer ma voix'); rb.classList.remove('danger'); const sec = (Date.now() - t0) / 1000; const blob = new Blob(chunks, {type: rec.mimeType || 'audio/webm'}); if (!blob.size) return;
                         d.querySelector('[data-kn5-rt]').textContent = i18n('J’enregistre le son dans les médias…');
-                        try { const m = await uploadBlob(blob, 'voix-off.webm', i18n('Voix off — {name} — diapositive {n}', {name: ctl.name || i18n('Présentation'), n: ctl.cur + 1}));
+                        try { const m = await uploadBlob(blob, 'voix-off.webm', i18n('Voix off — {name} — diapositive {n}', {name: ctl.name || i18n('Présentation', {ctx: 'forme'}), n: ctl.cur + 1}));
                             change(ctl, i18n('Voix off enregistrée'), () => { V5(s).voice = {media_id: m.media_id, filename: m.filename, dur: Math.round(sec * 10) / 10}; if (sec + 1 > num(s.dur, 5)) s.dur = clamp(Math.ceil(sec + 1), 1, 600); });
                             d.querySelector('[data-kn5-rt]').textContent = ''; if (d.isConnected) paint(d); }
                         catch (er) { d.querySelector('[data-kn5-rt]').textContent = ''; toast(er.message, 'error'); } };
@@ -451,16 +451,11 @@ draw();})();`;
         return r;
     }
     const REDACTED = '[nom retiré]';
-    /** les noms complets des personnes cachées → une liste d'expressions (comme website_redact côté serveur) */
-    function redactRes(names) {
-        const parts = (names || []).filter(n => typeof n === 'string' && n.trim()).map(n => n.trim().split(/\s+/u).map(reEsc).join('[\\s\\-]+'));
-        const out = []; for (let i = 0; i < parts.length; i += 200) out.push(new RegExp(`(?<!\\p{L})(?:${parts.slice(i, i + 200).join('|')})(?!\\p{L})`, 'giu'));
-        return out;
-    }
-    const redactText = (t, res) => res.reduce((x, re) => replaceIn(x, re, REDACTED), String(t ?? ''));
-    const redactHtml = (h, res) => { if (!res.length || !h) return h; let out = res.reduce((x, re) => replaceHtml(x, re, REDACTED), String(h));
-        if (res.some(re => countIn(htmlText(out), re))) out = `<div>${esc(redactText(htmlText(out), res))}</div>`; // un nom coupé par une balise : le texte seul
-        return out; };
+    /** res : les noms des personnes cachées (window.LCNDA_NOMS_DATES.nameScrubber, comme website_redact côté serveur : sans accents ni capitales) */
+    const redactText = (t, res) => res.scrub(t, REDACTED);
+    const redactHtml = (h, res) => { if (!h) return h; const flat = x => [htmlText(x), htmlText(String(x).replace(/</g, ' <'))]; // un nom coupé par une balise, avec ou sans espace
+        if (!flat(h).some(res.has)) return h; const out = replaceHtml(h, res, REDACTED), left = flat(out).find(res.has);
+        return left === undefined ? out : `<div>${esc(redactText(left, res))}</div>`; }; // … le texte seul
     const blobToData = b => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result)); fr.onerror = () => rej(fr.error); fr.readAsDataURL(b); });
     async function buildHtml(ctl, {notes = false, voices = true, quality = .85, maxW = 1600} = {}) {
         const I = ext.keynoteInternals; if (!I?.slideCanvas) throw new Error(i18n('La présentation n’est pas prête.'));
@@ -472,7 +467,7 @@ draw();})();`;
         const allObjs = [...(show.master.objs || []), ...show.slides.flatMap(s => s.objs || [])];
         const pids = [...new Set(allObjs.filter(o => o.t === 'person' && Number(o.pid)).map(o => Number(o.pid)))];
         const files = [...new Set([...allObjs.filter(o => o.filename).map(o => String(o.filename)), ...show.slides.flatMap(s => [s.bg?.filename, s.v5a?.voice?.filename]).filter(Boolean).map(String)])];
-        const pr = await privacyOf(pids, files), hid = new Set(pr.hidden.map(Number)), refused = new Set(pr.refused.map(String)), res = redactRes(pr.forbidden); let masked = 0;
+        const pr = await privacyOf(pids, files), hid = new Set(pr.hidden.map(Number)), refused = new Set(pr.refused.map(String)), res = window.LCNDA_NOMS_DATES.nameScrubber(pr.forbidden); let masked = 0;
         allObjs.forEach(o => {
             if (o.t === 'person') { const safe = pr.people[String(Number(o.pid))]; if (!Number(o.pid) || hid.has(Number(o.pid)) || !safe) { o.hide = true; masked++; return; } o.data = {...safe, at: new Date().toISOString().slice(0, 10)}; o.name = safe.name; }
             if (o.filename && refused.has(String(o.filename))) { o.hide = true; masked++; return; }
@@ -498,7 +493,7 @@ draw();})();`;
             if (voices && s.v5a?.voice?.filename && fileOk(s.v5a.voice.filename)) { try { const r = await fetch(mediaUrl(s.v5a.voice.filename)); const b = r.ok ? await r.blob() : null; if (b && voiceBytes + b.size <= VOICE_MAX && /^(audio|video)\//.test(b.type || 'audio/webm')) { voice = (await blobToData(b)).replace(/^data:video\//, 'data:audio/'); voiceBytes += b.size; bytes += voice.length; } /* un son .webm est servi en « video/webm » */ else voiceSkipped++; } catch (_) { voiceSkipped++; } }
             const q = s.v5a?.quiz; out.push({title: slideTitle(s, i), img, links, sub: s.v5a?.sub || '', notes: notes ? String(s.notes || '') : '', voice, quiz: q && q.q && Array.isArray(q.choices) && q.choices.length >= 2 ? {q: String(q.q), choices: q.choices.map(String), ans: clamp(num(q.ans), 0, q.choices.length - 1), why: String(q.why || '')} : null});
         }
-        const html = standaloneHtml({title: redactText(ctl.name || i18n('Présentation'), res), lang: document.documentElement.lang || 'fr', W, H, slides: out,
+        const html = standaloneHtml({title: redactText(ctl.name || i18n('Présentation', {ctx: 'forme'}), res), lang: document.documentElement.lang || 'fr', W, H, slides: out,
             labels: {prev: i18n('‹ Précédente'), next: i18n('Suivante ›'), back: i18n('↩ Retour'), subs: i18n('Sous-titres'), notes: i18n('Notes'), hint: i18n('← → : diapositives · C : sous-titres')}});
         if (html.length > HTML_MAX) throw new Error(i18n('La page dépasserait {n} Mo : moins de diapositives, ou une qualité plus basse.', {n: Math.round(HTML_MAX / 1048576)}));
         return {html, slides: out.length, masked, voiceSkipped, bytes: html.length};

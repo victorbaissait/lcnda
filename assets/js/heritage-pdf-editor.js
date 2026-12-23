@@ -29,6 +29,10 @@
     const setPrefs = p => { try { localStorage.setItem(KEY, JSON.stringify({...prefs(), ...p})); } catch (_) {} };
 
     /* ═════ les bibliothèques, chargées à la demande ═════ */
+    /** un PDF abîmé ou protégé : une phrase de l'app à la place du message anglais de pdf.js (sert aussi à « Regarder un fichier » et à la bibliothèque) */
+    const clearPdf = ext.clearPdf = lib => ({...lib, getDocument: o => { const task = lib.getDocument(o); return {destroy: () => task.destroy(), promise: task.promise.catch(e => {
+        if (e?.name === 'PasswordException') throw new Error(i18n('Ce PDF est protégé par un mot de passe : ouvre-le dans ton lecteur de PDF, puis enregistre une copie sans mot de passe.'));
+        throw /^(InvalidPDF|FormatError)/.test(e?.name || '') ? new Error(i18n('Ce PDF est abîmé ou incomplet : il ne s’ouvre pas.')) : e; })}; }});
     let libsP = null;
     function loadLibs() {
         if (libsP) return libsP;
@@ -36,7 +40,7 @@
             if (!window.PDFLib) await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'assets/vendor/pdf-lib/pdf-lib.min.js?v=1'; s.onload = () => ok(); s.onerror = () => ko(new Error(i18n('Le module PDF (pdf-lib) est introuvable.'))); document.head.appendChild(s); });
             const pdfjs = await import(new URL('assets/vendor/pdfjs/pdf.min.mjs?v=1', location.href).href);
             pdfjs.GlobalWorkerOptions.workerSrc = new URL('assets/vendor/pdfjs/pdf.worker.min.mjs?v=1', location.href).href;
-            return {L: window.PDFLib, pdfjs};
+            return {L: window.PDFLib, pdfjs: clearPdf(pdfjs)};
         })();
         libsP.catch(() => { libsP = null; });
         return libsP;
@@ -460,8 +464,9 @@
             if (!st.sources.length) return toast(i18n('Ajoute d’abord un PDF ou une image.'), 'error');
             st.name = nameIn.value.trim() || st.name || 'PDF';
             let thumb = ''; try { if (st.pages[0]) thumb = (await thumbOf(st.pages[0])).toDataURL('image/jpeg', .7); } catch (_) {}
+            const mark = st.dirty = st.dirty && {}; // ce qui change pendant l'envoi remplace cette marque : il reste à enregistrer
             const r = await post('pdf_project_write', {op: 'save', id: st.id || 0, name: st.name, project: projectData(), thumb});
-            st.id = (r.result || r).id; st.dirty = false; nameIn.value = st.name;
+            st.id = (r.result || r).id; if (st.dirty === mark) { st.dirty = false; nameIn.value = st.name; }
             window.LCNDA_UI?.savedStatus ? toast(`💾 ${i18n('Projet « {name} » enregistré.', {name: st.name})}`, 'success') : toast(i18n('Projet enregistré.'), 'success');
         }
 
@@ -559,7 +564,8 @@
                 const p = rec.project || {}, med = rec.media || {};
                 for (const s of p.sources || []) { const m = med[String(s.media_id)]; if (!m || !m.exists) throw new Error(i18n('Un fichier du projet n’est plus dans les médias.')); st.sources.push(await loadSource({media_id: m.id, kind: s.kind, title: m.title || m.filename, filename: m.filename})); }
                 st.pages = (p.pages || []).filter(pg => st.sources[pg.s] && pg.p < st.sources[pg.s].count).map(pg => ({uid: uid(), s: pg.s, p: pg.p, rot: pg.rot || 0, split: !!pg.split, marks: pg.marks || [], redact: pg.redact || []}));
-                st.form = p.form && typeof p.form === 'object' ? {...p.form} : {}; // PHP rend {"0": …} en liste : [ … ] → {0: …} st.strip = p.opts?.strip !== false;
+                st.form = p.form && typeof p.form === 'object' ? {...p.form} : {}; // PHP rend {"0": …} en liste : [ … ] → {0: …}
+                st.strip = p.opts?.strip !== false;
                 await checkForm();
             } else {
                 const list = medias || (media ? [media] : null);

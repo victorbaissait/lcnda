@@ -97,7 +97,7 @@ function pc_http_get(string $url, int $max, string $accept = '*/*', int $timeout
         if (pc_url_ok($url) === '') { throw new LcndaBadInput(i18n_t('Adresse refusée : seulement une adresse publique en http ou https.')); }
         $test = pc_test_origin_ok($url);
         $resolve = $test ? '' : link_safe_resolve($url);
-        if ($resolve === null) { throw new LcndaBadInput(i18n_t('Adresse refusée : seulement une adresse publique en http ou https.')); }
+        if ($resolve === null) { throw new LcndaBadInput(link_refused_text()); }
         $body = ''; $size = 0; $too = false; $fh = null;
         if ($toFile !== null) { $fh = fopen($toFile, 'wb'); if (!$fh) { throw new RuntimeException(i18n_t('Enregistrement impossible.')); } }
         $ch = curl_init($url);
@@ -117,6 +117,7 @@ function pc_http_get(string $url, int $max, string $accept = '*/*', int $timeout
         if ($too) { throw new LcndaBadInput(i18n_t('Fichier trop gros ({n} Mo au plus).', ['n' => (string) round($max / 1048576)])); }
         if (in_array($code, [301, 302, 303, 307, 308], true) && $loc !== '') { $url = link_absolute_url($url, $loc); continue; }
         if ($code < 200 || $code >= 300) { throw new LcndaBadInput($err !== '' ? i18n_t('Le site ne répond pas : {err}', ['err' => $err]) : i18n_t('Adresse introuvable (erreur {code}).', ['code' => (string) $code])); }
+        if ($err !== '') { throw new LcndaBadInput(i18n_t('Téléchargement interrompu : réessaie.')); } // « 200 », puis la connexion est tombée : ce n'est pas le fichier entier
         return [$body, $url, $type];
     }
     throw new LcndaBadInput(i18n_t('Trop de redirections.'));
@@ -130,7 +131,7 @@ function pc_xml(string $xml): ?DOMDocument
     $xml = preg_replace('/^\xEF\xBB\xBF/', '', $xml) ?? $xml;
     $d = new DOMDocument();
     $old = libxml_use_internal_errors(true);
-    $ok = $d->loadXML($xml, LIBXML_NONET | LIBXML_NOCDATA | LIBXML_COMPACT);
+    $ok = $xml !== '' && $d->loadXML($xml, LIBXML_NONET | LIBXML_NOCDATA | LIBXML_COMPACT); // une réponse vide n'est pas un flux
     libxml_clear_errors(); libxml_use_internal_errors($old);
     if (!$ok || !$d->documentElement) { return null; }
     foreach ($d->childNodes as $n) { if ($n instanceof DOMDocumentType && ($n->internalSubset ?? '') !== '' && stripos((string) $n->internalSubset, 'ENTITY') !== false) { throw new LcndaBadInput(i18n_t('Ce flux déclare des entités XML : refusé par sécurité.')); } }
@@ -615,7 +616,8 @@ function pc_undownload(PDO $pdo, int $id): array
     if (preg_match('#^(podcasts/episodes/)?podcast-\d+-[a-z0-9-]*\.(mp3|m4a|ogg|wav)$#', $f)) {
         $used = 0;
         if ((int) $e['local_media_id'] > 0) {
-            $c = $pdo->prepare('SELECT COUNT(*) FROM media_links WHERE media_id=?'); $c->execute([(int) $e['local_media_id']]); $used = (int) $c->fetchColumn(); $c->closeCursor();
+            require_once __DIR__ . '/media_sert_ailleurs.php'; // rangé dans un album, étiqueté, cité… : il reste dans les Documents
+            $used = count(media_sert_ailleurs($pdo, [(int) $e['local_media_id']], ['podcast_episodes']));
             if (!$used) { $pdo->prepare('DELETE FROM media WHERE id=? AND filename=?')->execute([(int) $e['local_media_id'], $f]); }
         }
         if (!$used) { @unlink(MEDIA_DIR . '/' . $f); }
@@ -719,7 +721,8 @@ function podcasts_dispatch(PDO $pdo, string $action, bool $isWrite, array $paylo
                 'episodes' => pc_episodes($pdo, $_GET),
                 'episode' => pc_episode($pdo, safe_int($_GET['id'] ?? 0)),
                 'new' => pc_episodes($pdo, ['filter' => 'new', 'limit' => safe_int($_GET['limit'] ?? 8) ?: 8]),
-                'links' => pc_kiosk() ? ['episodes' => []] : pc_links_for($pdo, (string) ($_GET['type'] ?? ''), safe_int($_GET['target_id'] ?? 0)),
+                // en consultation : seulement ce qui est rattaché à un lieu (sa page se regarde) ; jamais une personne, une enquête, une œuvre
+                'links' => pc_kiosk() && ($_GET['type'] ?? '') !== 'place' ? ['episodes' => []] : pc_links_for($pdo, (string) ($_GET['type'] ?? ''), safe_int($_GET['target_id'] ?? 0)),
                 default => throw new LcndaBadInput('Demande inconnue.'),
             });
         }

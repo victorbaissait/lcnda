@@ -49,7 +49,7 @@
     const extLink = (url, txt = '↗') => (UI().extLink ? UI().extLink(url, txt, {cls: 'cl-link'}) : `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${txt === '↗' ? '↗' : `↗ ${esc(txt)}`}</a>`);
     let seq = 0;
     const uid = p => `${p}${Date.now().toString(36).slice(-4)}${(++seq).toString(36)}`;
-    const LIM = {fileBytes: 60 * 1048576, features: 200000, fields: 40, text: 400, layerBudget: 650000, heavyFeatures: 20000, heavyBytes: 15 * 1048576, rows: 100000};
+    const LIM = {fileBytes: 60 * 1048576, features: 200000, fields: 40, text: 20000 /* signes par case ; au-delà : coupé, et dit */, textTight: 400 /* si un calque dépasse son poids */, layerBudget: 12 * 1048576, layerHard: 100 * 1048576 /* au-delà seulement, des éléments sont laissés de côté (et dit) */, /* les lignes sont rangées à part (heritage-cartes-separees.js) : plus de limite à 1,5 Mo par carte */ heavyFeatures: 20000, heavyBytes: 15 * 1048576, rows: 100000};
     const PAL = ['#1d6fb8', '#d7301f', '#2a9d8f', '#7b4bb7', '#e8590c', '#d8468b', '#6b6b6b', '#f2a900', '#0f766e', '#8a5a2b'];
 
     /* ═════════════ 📅 Calendriers : ceux du convertisseur de l'app (app.js), rien de recopié ═════════════ */
@@ -137,16 +137,25 @@
     const u8of = b => (b instanceof Uint8Array ? b : new Uint8Array(b instanceof ArrayBuffer ? b : b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)));
     const decode = u8 => (SH()?.decodeBytes ? SH().decodeBytes(u8).text : new TextDecoder().decode(u8));
     const baseName = n => String(n || '').split(/[\\/]/).pop().replace(/\.[^.]+$/, '') || T('Fichier');
-    /** les propriétés : des noms courts, des valeurs simples (texte tronqué), 40 au plus ; les « _… » sont à nous */
+    /** les propriétés : des noms courts, des valeurs simples (texte de 20 000 signes au plus), 40 au plus ; les « _… » sont à nous */
+    let cutCols = null, cutTxt = null, colMax = LIM.fields; // les colonnes laissées de côté et les textes coupés pendant une lecture (noteCols)
+    const cutText = v => { if (v.length > LIM.text) { if (cutTxt) cutTxt.n++; return v.slice(0, LIM.text); } return v; };
+    const cutPhrase = n => T('{n} texte(s) de plus de {m} signes coupé(s)', {n: n.toLocaleString('fr-FR'), m: LIM.text.toLocaleString('fr-FR')});
+    /** lire en notant les colonnes en trop (jamais en silence) : → le résultat + lost: [phrases] ; max : colonnes gardées au plus */
+    function noteCols(fn, max = LIM.fields) {
+        const prev = cutCols, prevT = cutTxt, prevM = colMax, mine = cutCols = new Set(), txt = cutTxt = {n: 0}; colMax = max; let r; try { r = fn(); } finally { cutCols = prev; cutTxt = prevT; colMax = prevM; }
+        if (txt.n) r = {...r, lost: [...(r?.lost || []), cutPhrase(txt.n)]};
+        return mine.size ? {...r, lost: [...(r?.lost || []), T('Trop de colonnes ({m} au plus) : laissées de côté : {l}', {m: max, l: [...mine].slice(0, 8).join(', ') + (mine.size > 8 ? ` … (${mine.size})` : '')})]} : r;
+    }
     function cleanProps(o) {
         const out = {}; let k = 0;
         for (const [key0, v] of Object.entries(o && typeof o === 'object' ? o : {})) {
-            if (k >= LIM.fields) break; let key = String(key0).replace(/[\u0000-\u001f]/g, '').trim().slice(0, 60); if (!key) continue; if (key.startsWith('_')) key = 'x' + key;
+            if (k >= colMax) { if (!cutCols) break; if (v != null && v !== '' && cutCols.size < 2000) cutCols.add(String(key0).slice(0, 60)); continue; } let key = String(key0).replace(/[\u0000-\u001f]/g, '').trim().slice(0, 60); if (!key) continue; if (key.startsWith('_')) key = 'x' + key;
             if (v == null || v === '') continue;
             if (typeof v === 'number') { if (Number.isFinite(v)) out[key] = v; else continue; }
             else if (typeof v === 'boolean') out[key] = v;
-            else if (typeof v === 'object') out[key] = JSON.stringify(v).slice(0, 200);
-            else out[key] = String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, LIM.text);
+            else if (typeof v === 'object') out[key] = cutText(JSON.stringify(v));
+            else out[key] = cutText(String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim());
             k++;
         }
         return out;
@@ -170,6 +179,8 @@
         default: return [];
         }
     }
+    /** des formes lues par un autre lecteur (GeoPackage, GML, dessin technique, tuiles…) : passées au même tamis que les nôtres → {fc, lost} */
+    const cleanFC = (fc, max = 200) => noteCols(() => { if (fc?.features?.length > LIM.features) throw new Error(T('Trop d’éléments dans ce fichier ({n} au plus).', {n: LIM.features.toLocaleString('fr-FR')})); return {fc: FC((fc?.features || []).flatMap(f => { const p = cleanProps(f?.properties); return cleanGeom(f?.geometry).map((g, i) => feat(g, i ? {...p} : p)); }))}; }, max);
     const eachCoord = (g, fn) => { const w = c => { if (typeof c[0] === 'number') fn(c); else c.forEach(w); }; if (g?.coordinates) w(g.coordinates); };
     const mapCoords = (g, fn) => { const w = c => (typeof c[0] === 'number' ? fn(c) : c.map(w)); return {...g, coordinates: w(g.coordinates)}; };
     /** Lambert-93 (EPSG:2154, RGF93 / GRS80, constantes de l'IGN) → longitude, latitude */
@@ -241,7 +252,7 @@
                 else if (n === 'Track') { const c = kids(x, 'coord').map(k => xtext(k).trim().split(/\s+/).map(Number)).filter(c2 => Number.isFinite(c2[0]) && Number.isFinite(c2[1])).map(c2 => [c2[0], c2[1]]); if (c.length >= 2) g.push({type: 'LineString', coordinates: c}); } });
             return g; };
         findAll(doc, 'Placemark').forEach(pm => {
-            const props = {name: xtext(kid(pm, 'name')).trim(), description: stripHtml(xtext(kid(pm, 'description'))).slice(0, 300)};
+            const props = {name: xtext(kid(pm, 'name')).trim(), description: stripHtml(xtext(kid(pm, 'description')))};
             findAll(pm, 'Data').forEach(d => { if (d.a.name) props[d.a.name] = xtext(kid(d, 'value')).trim(); });
             findAll(pm, 'SimpleData').forEach(d => { if (d.a.name) props[d.a.name] = xtext(d).trim(); });
             const when = xtext(findAll(pm, 'when')[0]).trim() || xtext(findAll(pm, 'begin')[0]).trim(); if (when) props.date = when.slice(0, 10);
@@ -252,14 +263,49 @@
         return {fc: FC(out), crs: 'WGS84'};
     }
     /* Shapefile (.shp + .dbf [+ .prj, .cpg]) dans un .zip */
-    const ringArea = r => { let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += (r[j][0] - r[i][0]) * (r[j][1] + r[i][1]); return a / 2; }; // > 0 : sens des aiguilles d'une montre
+    const ringArea = r => { let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += (r[i][0] - r[j][0]) * (r[j][1] + r[i][1]); return a / 2; }; // > 0 : sens des aiguilles d'une montre (y vers le nord)
     const inRing = (pt, ring) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+    /** un point sûrement à l'intérieur d'un anneau (milieu du plus large passage d'une ligne horizontale), jamais sur son bord */
+    function insideOf(r) {
+        const ys = [...new Set(r.map(c => c[1]))].sort((a, b) => a - b); if (ys.length < 2) return r[0];
+        let g = 0; for (let i = 1; i < ys.length; i++) if (ys[i] - ys[i - 1] > ys[g + 1] - ys[g]) g = i - 1;
+        const y = (ys[g] + ys[g + 1]) / 2, xs = []; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a[1] > y) !== (b[1] > y)) xs.push(a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])); }
+        xs.sort((a, b) => a - b); let k = -1, w = 0; for (let i = 0; i + 1 < xs.length; i += 2) if (xs[i + 1] - xs[i] > w) { w = xs[i + 1] - xs[i]; k = i; }
+        return k < 0 ? r[0] : [(xs[k] + xs[k + 1]) / 2, y];
+    }
+    /** des anneaux en vrac → [[bord, trous…], …], chaque trou chez le plus petit bord qui le contient. Règle ESRI : bord dans le sens des aiguilles, trou dans l'autre.
+     *  Si le sens ne tient pas debout (tout à l'envers, tous pareils, un trou hors de tout bord), c'est l'emboîtement qui décide : dehors, trou, île dans le trou, trou dans l'île… */
+    function assembleRings(rings) {
+        let L = rings.filter(r => r.length >= 3).map(r => { const s = ringArea(r); return {r, s, a: Number(Math.abs(s).toPrecision(9))}; }).filter(o => o.a > 0); if (!L.length) return rings.slice(0, 1).map(r => [r]);
+        if (L.length === 1) return [[L[0].r]];
+        L.forEach(o => { let b = [Infinity, Infinity, -Infinity, -Infinity]; for (const c of o.r) { if (c[0] < b[0]) b[0] = c[0]; if (c[1] < b[1]) b[1] = c[1]; if (c[0] > b[2]) b[2] = c[0]; if (c[1] > b[3]) b[3] = c[1]; } o.b = b; o.p = insideOf(o.r); });
+        L.sort((x, y) => y.a - x.a || x.s - y.s); // du plus grand au plus petit ; à égalité, le trou avant l'île qui le remplit
+        let x0 = Infinity, x1 = -Infinity; L.forEach(o => { x0 = Math.min(x0, o.b[0]); x1 = Math.max(x1, o.b[2]); });
+        const N = 64, col = x => Math.max(0, Math.min(N - 1, Math.floor((x - x0) / ((x1 - x0) || 1) * N))), bins = Array.from({length: N}, () => []), polys = []; // des colonnes, pour les archipels de milliers d'îles
+        L.forEach(o => {
+            const bin = bins[col(o.p[0])]; let up = null; for (let k = bin.length - 1; k >= 0; k--) { const q = bin[k]; if (o.p[0] >= q.b[0] && o.p[0] <= q.b[2] && o.p[1] >= q.b[1] && o.p[1] <= q.b[3] && inRing(o.p, q.r)) { up = q; break; } }
+            o.up = up; for (let k = col(o.b[0]), z = col(o.b[2]); k <= z; k++) bins[k].push(o);
+        });
+        const holes = L.filter(o => o.s < 0), sens = holes.length > 0 && holes.every(o => o.up && o.up.s > 0);
+        L.forEach(o => { o.hole = sens ? o.s < 0 : !!o.up && !o.up.hole; if (o.hole) o.up.poly.push(o.r); else { o.poly = [o.r]; polys.push(o.poly); } });
+        return polys;
+    }
+    const ringsGeom = polys => (polys.length === 1 ? {type: 'Polygon', coordinates: polys[0]} : {type: 'MultiPolygon', coordinates: polys});
+    /** 🧩 les Shapefile lus avant la correction (le trou rangé avant le bord) : tous les anneaux sont là, mal rangés → {fc, n: formes à réparer} (fc inchangée si n = 0) */
+    function repairRings(fc) {
+        let n = 0; const features = (fc?.features || []).map(f => { const g = f?.geometry; if (!/Polygon$/.test(g?.type || '')) return f; const P = polysOf(g), rs = P.flat(); if (rs.length < 2) return f;
+            const Q = assembleRings(rs); if (Q.flat().length !== rs.length) return f; const old = new Map(P.map(p => [p[0], new Set(p)]));
+            if (Q.length === P.length && Q.every(p => { const o = old.get(p[0]); return o && o.size === p.length && p.every(r => o.has(r)); })) return f;
+            n++; return {...f, geometry: ringsGeom(Q)}; });
+        return {fc: n ? {...fc, features} : fc, n};
+    }
     function readShp(u8) {
         const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
         if (u8.length < 100 || dv.getInt32(0, false) !== 9994) throw new Error(T('Le fichier .shp est abîmé.'));
-        const geoms = []; let p = 100;
-        while (p + 12 <= u8.length && geoms.length < LIM.features) {
-            const len = dv.getInt32(p + 4, false) * 2, st = p + 8; if (len < 4 || st + len > u8.length) break;
+        const geoms = []; let p = 100, bad = 0, cut = Math.min(1e12, dv.getInt32(24, false) * 2) > u8.length;
+        while (p + 12 <= u8.length) {
+            if (geoms.length >= LIM.features) throw new Error(T('Trop d’éléments dans ce fichier ({n} au plus).', {n: LIM.features.toLocaleString('fr-FR')}));
+            const len = dv.getInt32(p + 4, false) * 2, st = p + 8; if (len < 4 || st + len > u8.length) { cut = true; break; }
             const type = dv.getInt32(st, true), base = type % 10; let g = null;
             try {
                 if (type === 0) g = null;
@@ -270,17 +316,12 @@
                     const parts = []; for (let i = 0; i < nParts; i++) parts.push(dv.getInt32(st + 44 + i * 4, true));
                     const p0 = st + 44 + nParts * 4, rings = parts.map((a, i) => { const b = i + 1 < nParts ? parts[i + 1] : nPts, r = []; for (let k = a; k < b; k++) r.push([dv.getFloat64(p0 + k * 16, true), dv.getFloat64(p0 + k * 16 + 8, true)]); return r; });
                     if (base === 3) g = rings.length === 1 ? {type: 'LineString', coordinates: rings[0]} : {type: 'MultiLineString', coordinates: rings};
-                    else { // anneaux extérieurs dans le sens des aiguilles d'une montre, trous dans l'autre sens
-                        const outers = [], holes = []; rings.forEach(r => (ringArea(r) >= 0 ? outers : holes).push(r));
-                        if (!outers.length) { outers.push(...holes); holes.length = 0; }
-                        const polys = outers.map(o => [o]); holes.forEach(h => { const host = polys.find(pp => inRing(h[0], pp[0])) || polys[0]; host.push(h); });
-                        g = polys.length === 1 ? {type: 'Polygon', coordinates: polys[0]} : {type: 'MultiPolygon', coordinates: polys};
-                    }
-                }
-            } catch (_) { g = null; }
+                    else g = ringsGeom(assembleRings(rings));
+                } else bad++;
+            } catch (_) { g = null; bad++; }
             geoms.push(g); p = st + len;
         }
-        return geoms;
+        return {geoms, lost: [...(cut ? [T('Le fichier .shp est coupé avant la fin : {n} forme(s) lue(s).', {n: geoms.length})] : []), ...(bad ? [T('{n} forme(s) illisible(s) laissée(s) de côté', {n: bad})] : [])]};
     }
     function readDbf(u8, enc = '') {
         if (!u8 || u8.length < 32) return [];
@@ -307,11 +348,11 @@
         const out = [];
         for (const shp of shps) {
             const stem = shp.replace(/\.shp$/i, ''), find = ext2 => z.names.find(n => n.toLowerCase() === (stem + ext2).toLowerCase());
-            const geoms = readShp(u8of(await z.read(shp))), dbfN = find('.dbf'), prjN = find('.prj'), cpgN = find('.cpg');
+            const {geoms, lost} = readShp(u8of(await z.read(shp))), dbfN = find('.dbf'), prjN = find('.prj'), cpgN = find('.cpg');
             const enc = cpgN ? (await z.text(cpgN)).trim() : '', rows = dbfN ? readDbf(u8of(await z.read(dbfN)), enc) : [], prj = prjN ? await z.text(prjN) : '';
-            const feats = []; geoms.forEach((g, i) => { if (!g) return; cleanGeom(g).forEach(gg => feats.push(feat(gg, cleanProps(rows[i] || {})))); });
+            const feats = [], nc = noteCols(() => { geoms.forEach((g, i) => { if (!g) return; const pr = cleanProps(rows[i] || {}); cleanGeom(g).forEach((gg, k) => feats.push(feat(gg, k ? {...pr} : pr))); }); return {lost}; });
             const r = fixCrs(feats, prj);
-            out.push({name: baseName(shp), format: 'Shapefile', fc: FC(r.features), crs: r.crs, crsKey: r.crsKey || '', crsWhy: r.crsWhy || ''});
+            out.push({name: baseName(shp), format: 'Shapefile', fc: FC(r.features), crs: r.crs, crsKey: r.crsKey || '', crsWhy: r.crsWhy || '', lost: nc.lost});
         }
         return out;
     }
@@ -327,7 +368,9 @@
         const all = (rows || []).filter(r => Array.isArray(r) && r.some(c => String(c ?? '').trim() !== ''));
         if (all.length < 2) throw new Error(T('Le tableau est vide (il faut une ligne de titres et au moins une ligne).'));
         const head = all[0].map((c, i) => String(c ?? '').trim().slice(0, 60) || T('Colonne {n}', {n: i + 1}));
-        return {head, rows: all.slice(1, LIM.rows + 1).map(r => head.map((_, i) => String(r[i] ?? '').trim().slice(0, LIM.text))), more: Math.max(0, all.length - 1 - LIM.rows)};
+        let cut = 0; const cellOf = v => { const x = String(v ?? '').trim(); if (x.length <= LIM.text) return x; cut++; return x.slice(0, LIM.text); };
+        const rows2 = all.slice(1, LIM.rows + 1).map(r => head.map((_, i) => cellOf(r[i])));
+        return {head, rows: rows2, cut, more: Math.max(0, all.length - 1 - LIM.rows)};
     }
     const COLS = {lat: /^(lat|latitude|lati|y|coord_?y|gps_?lat)$/, lon: /^(lon|lng|long|longitude|x|coord_?x|gps_?lon|gps_?lng)$/, insee: /^(code_?insee|insee|codgeo|cog|code_?commune|code_?com|depcom|com_?code)$/,
         commune: /^(commune|ville|localite|city|town|nom_?commune|libelle_?commune|lieu|place|paroisse|nom_?de_?la_?commune)$/, adresse: /^(adresse|address|adr|rue|voie)$/, dep: /^(dep|dept|departement|code_?dep|code_?departement|dpt)$/,
@@ -347,7 +390,7 @@
         const feats = [], miss = []; let mode = cols.lat != null && cols.lon != null ? 'latlon' : cols.insee != null || cols.commune != null || cols.adresse != null ? 'zone' : '';
         if (!mode) throw new Error(T('Aucune colonne de position : il faut latitude et longitude, ou une commune, un code INSEE ou une adresse.'));
         let base = null; if (mode === 'zone') base = await loadCommunes();
-        t.rows.forEach((r, i) => {
+        const nc = noteCols(() => { t.rows.forEach((r, i) => {
             const props = {}; t.head.forEach((h, k) => { if (r[k] !== '' && ![cols.lat, cols.lon].includes(k)) { const v = numOf(r[k]); props[h] = Number.isFinite(v) && !/^0\d/.test(r[k]) && k !== cols.insee && k !== cols.dep ? v : r[k]; } });
             const P = cleanProps(props); if (cols.name != null && r[cols.name]) P.name = r[cols.name]; else if (cols.commune != null && r[cols.commune]) P.name = P.name || r[cols.commune];
             if (cols.date != null) { const d = readDate(r[cols.date], cal, cols.country != null ? r[cols.country] : country); if (d) { P._year = d.y; P._date = isoOf(d); P._dateText = d.text; } }
@@ -358,30 +401,31 @@
             if (!z) { miss.push(i + 2); return; }
             P._zone = String(z.id); P._zname = z.name; if (!P.name) P.name = z.name;
             feats.push(feat({type: 'Point', coordinates: [Math.round(z.label[0] * 1e5) / 1e5, Math.round(z.label[1] * 1e5) / 1e5]}, P));
-        });
-        return {fc: FC(feats), mode, miss, cols};
+        }); return {}; });
+        return {fc: FC(feats), mode, miss, cols, lost: [...(t.more > 0 ? [T('Tableau trop long : seules les {n} premières lignes sont lues.', {n: t.rows.length.toLocaleString('fr-FR')})] : []), ...(t.cut ? [cutPhrase(t.cut)] : []), ...(nc.lost || [])]};
     }
     /** un fichier (nom, octets) → [{name, format, fc?, table?, crs, warn}] (un .zip peut contenir plusieurs couches) */
     async function readFile(name, bytes) {
         const u8 = u8of(bytes), low = String(name || '').toLowerCase();
         if (u8.length > LIM.fileBytes) throw new Error(T('Fichier trop gros ({n} Mo au plus).', {n: Math.round(LIM.fileBytes / 1048576)}));
+        const plus = await ext.carteDonnees?.readFile?.(name, u8); if (plus) return plus; // 📂 GeoPackage, TopoJSON, GML, DXF, FlatGeobuf, GeoTIFF en couleur (heritage-carte-donnees.js)
         const zip = u8[0] === 0x50 && u8[1] === 0x4b, nm = baseName(name);
         if (zip) {
             const z = await SH().unzip(u8, {maxTotal: 200 * 1048576});
             if (z.names.some(n => /\.shp$/i.test(n))) return parseShapefileZip(u8);
-            const kml = z.names.find(n => /\.kml$/i.test(n)); if (kml) return [{name: nm, format: 'KMZ', ...parseKML(await z.text(kml))}];
+            const kml = z.names.find(n => /\.kml$/i.test(n)); if (kml) return [{name: nm, format: 'KMZ', ...await z.text(kml).then(x => noteCols(() => parseKML(x)))}];
             if (z.has('xl/workbook.xml') || z.has('content.xml')) return [{name: nm, format: /\.ods$/.test(low) || z.has('content.xml') ? 'ODS' : 'XLSX', table: parseTable(await tableRows(name, u8))}];
             throw new Error(T('Ce .zip ne contient ni Shapefile, ni KML, ni tableau.'));
         }
         if (/\.(xls|shp|dbf)$/.test(low)) throw new Error(/\.xls$/.test(low) ? T('Les anciens fichiers Excel (.xls) ne sont pas lus : enregistre-le en .xlsx, .ods ou .csv.') : T('Un Shapefile se donne en .zip (avec ses fichiers .shp, .dbf, .prj).'));
         const text = decode(u8), head = text.slice(0, 2000).trimStart();
-        if (/\.gpx$/.test(low) || /^(<\?xml[^>]*>\s*)?<gpx/i.test(head)) return [{name: nm, format: 'GPX', ...parseGPX(text)}];
-        if (/\.kml$/.test(low) || /^(<\?xml[^>]*>\s*)?<kml/i.test(head)) return [{name: nm, format: 'KML', ...parseKML(text)}];
+        if (/\.gpx$/.test(low) || /^(<\?xml[^>]*>\s*)?<gpx/i.test(head)) return [{name: nm, format: 'GPX', ...noteCols(() => parseGPX(text))}];
+        if (/\.kml$/.test(low) || /^(<\?xml[^>]*>\s*)?<kml/i.test(head)) return [{name: nm, format: 'KML', ...noteCols(() => parseKML(text))}];
         if (/\.(geo)?json$/.test(low) || /^[[{]/.test(head)) {
-            if (/"type"\s*:\s*"(FeatureCollection|Feature|Point|Polygon|MultiPolygon|LineString)/.test(text.slice(0, 5000))) return [{name: nm, format: 'GeoJSON', ...parseGeoJSON(text)}];
+            if (/"type"\s*:\s*"(FeatureCollection|Feature|Point|Polygon|MultiPolygon|LineString)/.test(text.slice(0, 5000))) return [{name: nm, format: 'GeoJSON', ...noteCols(() => parseGeoJSON(text))}];
             let arr = null; try { arr = JSON.parse(text); } catch (_) {}
-            if (Array.isArray(arr) && arr.length && typeof arr[0] === 'object') { const keys = [...new Set(arr.slice(0, 200).flatMap(o => Object.keys(o || {})))].slice(0, LIM.fields); return [{name: nm, format: 'JSON', table: parseTable([keys, ...arr.map(o => keys.map(k => (o?.[k] == null ? '' : typeof o[k] === 'object' ? JSON.stringify(o[k]) : String(o[k]))))])}]; }
-            return [{name: nm, format: 'GeoJSON', ...parseGeoJSON(text)}];
+            if (Array.isArray(arr) && arr.length && typeof arr[0] === 'object') { const ks = new Set(); arr.forEach(o => { if (o && typeof o === 'object' && ks.size < 5000) Object.keys(o).forEach(k => ks.add(k)); }); const keys = [...ks].slice(0, 500), cutHead = [...ks].slice(500); return [{name: nm, format: 'JSON', table: parseTable([keys, ...arr.map(o => keys.map(k => (o?.[k] == null ? '' : typeof o[k] === 'object' ? JSON.stringify(o[k]) : String(o[k]))))]), ...(cutHead.length ? {lost: [T('Trop de colonnes ({m} au plus) : laissées de côté : {l}', {m: 500, l: cutHead.slice(0, 8).join(', ')})]} : {})}]; }
+            return [{name: nm, format: 'GeoJSON', ...noteCols(() => parseGeoJSON(text))}];
         }
         if (/^\s*</.test(head)) throw new Error(T('Ce fichier ressemble à une page web ou à du XML que l’app ne sait pas lire.'));
         const S = SH(), sep = /\.tsv$/.test(low) ? '\t' : S.sniffSep(text);
@@ -401,10 +445,15 @@
         if (g.type === 'Polygon') return {...g, coordinates: g.coordinates.map(ring)}; if (g.type === 'MultiPolygon') return {...g, coordinates: g.coordinates.map(p => p.map(ring))}; return g; };
     const r6 = c => [Math.round(c[0] * 1e6) / 1e6, Math.round(c[1] * 1e6) / 1e6];
     function fitBudget(fc, budget = LIM.layerBudget) {
-        let feats = fc.features.map(f => ({...f, geometry: mapCoords(f.geometry, r6)})), size = JSON.stringify(feats).length, simplified = 0, dropped = 0;
+        let feats = fc.features.map(f => ({...f, geometry: mapCoords(f.geometry, r6)})), size = JSON.stringify(feats).length, simplified = 0, dropped = 0, shortened = 0;
+        if (size > budget) { // d'abord les très longs textes, avant de toucher aux formes : raccourcis, et dit
+            const short = feats.map(f => { let p = null; for (const [k, v] of Object.entries(f.properties || {})) if (typeof v === 'string' && v.length > LIM.textTight) { (p = p || {...f.properties})[k] = v.slice(0, LIM.textTight) + '…'; shortened++; } return p ? {...f, properties: p} : f; });
+            if (shortened) { feats = short; size = JSON.stringify(feats).length; }
+        }
         for (const tol of [2e-5, 1e-4, 3e-4, 1e-3, 3e-3]) { if (size <= budget) break; feats = feats.map(f => ({...f, geometry: simplifyG(f.geometry, tol)})); size = JSON.stringify(feats).length; simplified = tol; }
-        if (size > budget) { const keep = Math.max(1, Math.floor(feats.length * budget / size)); dropped = feats.length - keep; feats = feats.slice(0, keep); size = JSON.stringify(feats).length; }
-        return {fc: FC(feats), size, simplified, dropped};
+        const hard = budget === LIM.layerBudget ? LIM.layerHard : budget; // simplifier dès 12 Mo ; ne rien ôter avant 100 Mo
+        if (size > hard) { const keep = Math.max(1, Math.floor(feats.length * hard / size)); dropped = feats.length - keep; feats = feats.slice(0, keep); size = JSON.stringify(feats).length; }
+        return {fc: FC(feats), size, simplified, dropped, shortened};
     }
     /** les champs d'un calque : {key, label, type: 'number'|'year'|'date'|'text'} (types devinés sur les 500 premières entités) */
     function fieldsOf(fc) {
@@ -417,6 +466,7 @@
         const ok = results.filter(r => r.fc && r.fc.features.length);
         const groups = merge && ok.length > 1 ? [{name: ok.map(r => r.name).join(' + ').slice(0, 80), format: [...new Set(ok.map(r => r.format))].join(', '), fc: FC(ok.flatMap(r => r.fc.features.map(f => ({...f, properties: {...f.properties, _fichier: r.name}})))), zone: ok.some(r => r.zone), files: ok.map(r => r.name), cal: ok[0].cal}] : ok.map(r => ({...r, files: [r.name]}));
         return groups.map((g, i) => {
+            if (g.layer) return {...g.layer, name: String(g.name).slice(0, 80)}; // 🗺️ une image GeoTIFF : un calque image calé (heritage-carte-donnees-ui.js)
             const nk = Object.keys(g.fc.features[0]?.properties || {}).find(k => COLS.name.test(keyN(k)) || /^(nom_?|name_?)/.test(keyN(k))); // « nom », « titre »… → le nom affiché
             if (nk && nk !== 'name') g.fc.features.forEach(f => { if (f.properties.name == null && f.properties[nk] != null) f.properties.name = String(f.properties[nk]); });
             datesOf(g.fc, g.cal || 'gregorian');
@@ -425,7 +475,7 @@
             const style = kind === 'points' ? {role: 'none', strokeWidth: 0, pointSize: 4, shape: 'rond', color, labels: false} : kind === 'lines' ? {role: 'line', strokeWidth: 1.6, stroke: color, labels: false} : {role: 'land', strokeWidth: .8, fill: color, fillOpacity: .5, labels: false};
             if (g.zone) Object.assign(style, {role: 'land', strokeWidth: .6, fill: color, fillOpacity: .7, asZones: true});
             return {id: uid('d'), type: 'source', name: String(g.name).slice(0, 80), visible: true, locked: false, opacity: 1, blend: 'normal', style, data,
-                meta: {origin: 'fichier', files: g.files, format: g.format, count: fit.fc.features.length, kind, zone: !!g.zone, crs: g.crs || '', crsKey: g.crsKey || '', crsWhy: g.crsWhy || '', cal: g.cal || 'gregorian', simplified: fit.simplified, dropped: fit.dropped, fields: fieldsOf(fit.fc)}};
+                meta: {origin: 'fichier', files: g.files, format: g.format, count: fit.fc.features.length, kind, zone: !!g.zone, crs: g.crs || '', crsKey: g.crsKey || '', crsWhy: g.crsWhy || '', cal: g.cal || 'gregorian', ...(g.cols ? {cols: g.cols} : {}), simplified: fit.simplified, dropped: fit.dropped, ...(fit.shortened ? {shortened: fit.shortened} : {}), fields: fieldsOf(fit.fc)}};
         });
     }
     /** les entités sans date lue (GeoJSON, GPX, KML, Shapefile) : la première colonne de date reconnue → _year, _date, _dateText (en grégorien) */
@@ -505,13 +555,14 @@
     const valueOf = (f, key, o, L) => { if (key === '_date' || key === '_year') { const d = dateOfProps(f.properties); return d ? fmtDate(key === '_year' ? {y: d.y, text: d.text} : d, o) : ''; } return fmtVal(f.properties?.[key], fieldOf(L, key), o); };
     /** la bulle : le nom, la date (dans le calendrier choisi), quelques champs */
     function tipText(f, L, o) {
-        const p = f.properties || {}, out = []; const nm = p.name || p.label || p.person || p.place || ''; if (nm) out.push(String(nm));
+        const p = f.properties || {}, out = []; const nm = p.name || p.label || p.person || p.place || ''; if (nm) out.push(String(nm).slice(0, 300));
         const d = dateOfProps(p); if (d) out.push(fmtDate(d, o));
-        metaFields(L).filter(x => !['name', '_date', '_year', 'label'].includes(x.key)).slice(0, 6).forEach(x => { const v = valueOf(f, x.key, o, L); if (v) out.push(`${x.label} : ${v}`); });
+        metaFields(L).filter(x => !['name', '_date', '_year', 'label'].includes(x.key)).slice(0, 6).forEach(x => { const v = valueOf(f, x.key, o, L); if (v) out.push(`${x.label} : ${v.length > 300 ? v.slice(0, 300) + '…' : v}`); });
         if (p._n > 1) out.push(T('{n} lignes', {n: p._n}));
         return out.join(' · ');
     }
     function classesOf(vals, n, method) {
+        const plus = ext.carteStyles?.classesOf?.(vals, n, method); if (plus) return plus; // seuils naturels, écart-type : 🎨 heritage-carte-styles.js
         const v = vals.filter(Number.isFinite).sort((a, b) => a - b); if (!v.length) return [];
         if (method !== 'egal' && v[0] > 0 && C()?.breaks) return C().breaks(v, n);
         const lo = v[0], hi = v[v.length - 1]; if (hi === lo) return [hi]; const out = []; for (let i = 1; i <= n; i++) out.push(Math.round((lo + (hi - lo) * i / n) * 100) / 100); return out;
@@ -532,7 +583,7 @@
                 const stops = RAMPS[st.ramp] || [th.land || '#fffaf1', st.fill || th.acc || '#d7301f'], colors = br.map((_, i) => rampAt(stops, br.length > 1 ? .12 + .88 * i / (br.length - 1) : 1));
                 const cls = v => { for (let i = 0; i < br.length; i++) if (v <= br[i]) return i; return br.length - 1; };
                 res.fill = f => { const v = st.valueBy === '_year' ? yearOfProps(f.properties) : +f.properties?.[st.valueBy]; return Number.isFinite(v) && br.length ? colors[cls(v)] : null; };
-                const lab = (v, i) => { const lo = i ? br[i - 1] : Math.min(...vals.filter(Number.isFinite)); const fv = x => (fd.type === 'year' ? yearLabel(x, {...o, double: false}) : x.toLocaleString('fr-FR', {maximumFractionDigits: 2})); return i ? T('{a} à {b}', {a: fv(lo), b: fv(v)}) : T('jusqu’à {b}', {b: fv(v)}); };
+                const lab = (v, i) => { const lo = i ? br[i - 1] : vals.reduce((m, x) => (Number.isFinite(x) && x < m ? x : m), Infinity); const fv = x => (fd.type === 'year' ? yearLabel(x, {...o, double: false}) : x.toLocaleString('fr-FR', {maximumFractionDigits: 2})); return i ? T('{a} à {b}', {a: fv(lo), b: fv(v)}) : T('jusqu’à {b}', {b: fv(v)}); };
                 if (br.length) res.legend.push({kind: 'title', label: title}, ...br.map((b, i) => ({kind: 'box', color: colors[i], op: .9, label: lab(b, i)})));
             } else {
                 const count = new Map(); raw.forEach(v => { if (v != null && v !== '') count.set(String(v), (count.get(String(v)) || 0) + 1); });
@@ -549,7 +600,7 @@
     }
     /* temps : le curseur (pendant la lecture, sans toucher à la Spec) */
     let liveAt = null;
-    const timeOf = spec => (spec?.time?.on ? spec.time : null);
+    const timeOf = spec => (spec?.time?.on && !spec.time.unit ? spec.time : null); // time.unit (siècle, mois, jour, heure) : ⏱️ heritage-carte-temps3d-jour.js
     const timeAt = (spec, tool) => { const t = timeOf(spec); if (!t) return null; const v = tool && liveAt != null ? liveAt : num(t.at, num(t.to, NaN)); return Number.isFinite(v) ? v : null; };
     const whereOk = (p, w) => { const v = p?.[w.key], s = fold(v), x = fold(w.value); switch (w.op) { case 'eq': return s === x; case 'neq': return s !== x; case 'gte': return +v >= +w.value; case 'lte': return +v <= +w.value; case 'empty': return v == null || v === ''; case 'notempty': return !(v == null || v === ''); default: return s.includes(x); } };
     function filter(fc, L, ctx) {
@@ -654,7 +705,7 @@
         const prev = document.activeElement; document.body.appendChild(el); try { el.showModal(); } catch (_) { el.setAttribute('open', ''); }
         const close = () => { try { el.close(); } catch (_) {} el.remove(); // le clavier revient à l'outil (la touche ↶ Annuler)
             const back = prev?.isConnected && prev.closest?.('dialog.cl-tool[open]') ? prev : document.querySelector('dialog.cl-tool[open] [data-cl-cmd="tools"], dialog.cl-tool[open] [data-cl-cmd="close"]'); try { back?.focus({preventScroll: true}); } catch (_) {} };
-        el.addEventListener('cancel', e => { e.preventDefault(); close(); });
+        el.addEventListener('cancel', e => { if (e.target !== el) return; /* « Annuler » du choix d'un fichier envoie aussi « cancel » : on l'ignore */ e.preventDefault(); close(); });
         el.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } });
         el.querySelectorAll('[data-clo-x]').forEach(b => b.addEventListener('click', close));
         el.querySelector('form').addEventListener('submit', async e => { e.preventDefault(); if (!onOk) return; const b = el.querySelector('[data-clo-ok]'); b.disabled = true; try { const r = await onOk(el); if (r !== false) close(); } catch (err) { msg(el, err.message || String(err), true); } finally { if (el.isConnected) b.disabled = false; } });
@@ -717,8 +768,8 @@
               <div class="clo-lsel" data-clo-lsel hidden></div>
             </section>
             <section data-clo-pane="fichier"${cur === 'fichier' ? '' : ' hidden'}>
-              <div class="clo-drop" data-clo-drop tabindex="0">⤒ <b>${esc(T('Glisse tes fichiers ici'))}</b> ${esc(T('ou'))} <label class="cl-tb clo-pick">${esc(T('Choisir des fichiers…'))}<input type="file" multiple data-clo-files accept=".geojson,.json,.zip,.gpx,.kml,.kmz,.csv,.tsv,.txt,.xlsx,.ods"></label>
-                <p class="cl-mini">${esc(T('GeoJSON, Shapefile (.zip), GPX, KML / KMZ, CSV / TSV / XLSX / ODS (latitude et longitude, ou commune, code INSEE, adresse). Plusieurs à la fois : un calque par fichier. Les fichiers sont lus sur l’ordinateur : rien n’est envoyé.'))}</p></div>
+              <div class="clo-drop" data-clo-drop tabindex="0">⤒ <b>${esc(T('Glisse tes fichiers ici'))}</b> ${esc(T('ou'))} <label class="cl-tb clo-pick">${esc(T('Choisir des fichiers…'))}<input type="file" multiple data-clo-files accept=".geojson,.json,.zip,.gpx,.kml,.kmz,.csv,.tsv,.txt,.xlsx,.ods,.gpkg,.topojson,.gml,.xml,.dxf,.fgb,.tif,.tiff"></label>
+                <p class="cl-mini">${esc(T('GeoJSON, Shapefile (.zip), GPX, KML / KMZ, CSV / TSV / XLSX / ODS (latitude et longitude, ou commune, code INSEE, adresse). Plusieurs à la fois : un calque par fichier. Les fichiers sont lus sur l’ordinateur : rien n’est envoyé.'))}</p><p class="cl-mini">${esc(T('Aussi : GeoPackage, TopoJSON, GML, DXF, FlatGeobuf et image GeoTIFF en couleur.'))}</p></div>
               <details class="clo-paste"><summary>${esc(T('Coller un tableau'))}</summary><textarea rows="5" data-clo-paste placeholder="${esc(T('commune ; code INSEE ; valeur…'))}" aria-label="${esc(T('Tableau collé'))}"></textarea><button type="button" class="cl-tb" data-clo-readpaste>${esc(T('Lire le tableau collé'))}</button></details>
               <div data-clo-read class="clo-read"></div>
             </section>`;
@@ -746,12 +797,13 @@
                 add = buildLayers(ok, {merge: !!el.querySelector('[data-clo-merge]')?.checked, startColor: spec.layers.length});
                 if (add.some(L => L.meta.zone)) await loadCommunes().catch(() => {});
             }
+            if (await ext.cartesSepUi?.sendAdd?.(tool, el, add)) return true; // 🗂 « Sur quelle carte ? » : ailleurs que sur la carte ouverte (heritage-cartes-separees-ui.js)
             const n0 = spec.layers.length; spec.layers.push(...add); tool.set(spec); if (add[0]) tool.select(add[add.length - 1].id);
             A().undoToast ? A().undoToast(T('{n} calque(s) ajouté(s)', {n: add.length}), {undo: () => { const s = tool.spec(); s.layers = s.layers.filter(L => !add.some(a => a.id === L.id)); tool.set(s); }}) : toast(T('{n} calque(s) ajouté(s)', {n: add.length}));
-            const big = add.filter(L => L.meta?.simplified || L.meta?.dropped); if (big.length) toast(T('Données très lourdes : simplifiées pour tenir dans la carte.'));
+            const big = add.filter(L => L.meta?.simplified || L.meta?.dropped); const out = add.reduce((a, L) => a + (L.meta?.dropped || 0), 0); if (big.length) toast(out ? T('Très lourd : {n} éléments laissés de côté, formes simplifiées.', {n: out.toLocaleString('fr-FR')}) : T('Données très lourdes : simplifiées pour tenir dans la carte.'));
             return n0 >= 0;
         }});
-        const el = D.el;
+        const el = D.el; ext.cartesSepUi?.targetBox?.(tool, el); // 🗂 « Sur quelle carte ? »
         el.addEventListener('click', e => { const q = e.target.closest('[data-clo-quick]'); if (!q) return; const x = quick.find(i => i.key === q.dataset.cloQuick); D.close(); x?.run(tool, null); });
         el.addEventListener('click', e => { const b = e.target.closest('[data-clo-tab]'); if (!b) return; pane = b.dataset.cloTab; el.querySelectorAll('[data-clo-tab]').forEach(x => x.setAttribute('aria-selected', String(x === b))); el.querySelectorAll('[data-clo-pane]').forEach(s => { s.hidden = s.dataset.cloPane !== pane; }); if (pane === 'liste') drawLists(); });
         el.querySelector('[name="what"]').addEventListener('change', e => { el.querySelector('[data-clo-when="persons"]').hidden = e.target.value !== 'persons'; });
@@ -787,11 +839,11 @@
                 return `<li><div class="clo-frow"><input type="text" value="${esc(r.name)}" data-clo-rname="${i}" aria-label="${esc(T('Nom du calque'))}" maxlength="80"><span class="clo-fmt">${esc(r.format)}</span><span>${r.fc ? esc(T('{n} élément(s)', {n: r.fc.features.length.toLocaleString('fr-FR')})) : esc(T('{n} ligne(s)', {n: t.rows.length.toLocaleString('fr-FR')}))}${r.crs && r.crs !== 'WGS84' ? ` · ${esc(T('converti depuis {c}', {c: r.crs}))}` : ''}</span><button type="button" class="cl-ib" data-clo-rm="${i}" title="${esc(T('Retirer'))}" aria-label="${esc(T('Retirer « {n} »', {n: r.name}))}">🗑</button></div>
                     ${t ? `<div class="clo-grid clo-cols">${sel('lat', 'Latitude')}${sel('lon', 'Longitude')}${sel('insee', 'Code INSEE')}${sel('commune', 'Commune')}${sel('dep', 'Département')}${sel('adresse', 'Adresse')}${sel('name', 'Nom')}${sel('date', 'Date')}${sel('country', 'Pays')}
                         <label>${esc(T('Calendrier de la date'))}<select data-clo-cal="${i}">${optH('gregorian', T('Grégorien'), r.cal)}${optH('pays', T('Julien jusqu’au passage du pays au grégorien'), r.cal)}${cals.filter(c => c[0] !== 'gregorian').map(([k, l]) => optH(k, T(l), r.cal)).join('')}</select></label></div>
-                        ${r.miss?.length ? `<p class="cl-warn">⚠ ${esc(T('{n} ligne(s) sans position reconnue (lignes {l}…)', {n: r.miss.length, l: r.miss.slice(0, 5).join(', ')}))}</p>` : ''}${r.fc ? `<p class="cl-mini">✓ ${esc(r.mode === 'zone' ? T('{n} ligne(s) rattachée(s) aux contours des communes', {n: r.fc.features.length}) : T('{n} point(s) placé(s)', {n: r.fc.features.length}))}</p>` : ''}` : ''}</li>`; }).join('')}</ul>
+                        ${r.miss?.length ? `<p class="cl-warn">⚠ ${esc(T('{n} ligne(s) sans position reconnue (lignes {l}…)', {n: r.miss.length, l: r.miss.slice(0, 5).join(', ')}))}</p>` : ''}${r.fc ? `<p class="cl-mini">✓ ${esc(r.mode === 'zone' ? T('{n} ligne(s) rattachée(s) aux contours des communes', {n: r.fc.features.length}) : T('{n} point(s) placé(s)', {n: r.fc.features.length}))}</p>` : ''}` : ''}${r.lost?.length ? `<p class="cl-warn">⚠ ${esc(r.lost.join(' ; '))}</p>` : ''}</li>`; }).join('')}</ul>
                 ${read.filter(r => r.fc || r.table).length > 1 ? `<label class="cl-chk"${sameCols(read) ? '' : ' hidden'}><input type="checkbox" data-clo-merge> ${esc(T('Réunir en un seul calque (mêmes colonnes)'))}</label>` : ''}
                 ${tot > LIM.heavyFeatures || bytes > LIM.heavyBytes ? `<p class="cl-warn">⚠ ${esc(T('Beaucoup de données ({n} éléments) : la carte peut devenir lente, et les formes seront simplifiées pour tenir dans la carte.', {n: tot.toLocaleString('fr-FR')}))}</p>` : ''}` : '';
         };
-        const tableFc = async r => { try { const res = await tableToFC(r.table, r.cols, {cal: r.cal}); r.fc = res.fc; r.mode = res.mode; r.miss = res.miss; r.zone = res.mode === 'zone'; r.error = ''; } catch (e) { r.fc = null; r.miss = []; msg(el, `${r.name} : ${e.message}`, true); } };
+        const tableFc = async r => { try { const res = await tableToFC(r.table, r.cols, {cal: r.cal}); r.fc = res.fc; r.mode = res.mode; r.miss = res.miss; r.lost = [...(r.lost0 = r.lost0 || r.lost || []), ...res.lost]; r.zone = res.mode === 'zone'; r.error = ''; } catch (e) { r.fc = null; r.miss = []; msg(el, `${r.name} : ${e.message}`, true); } };
         const finishTables = async () => { for (const r of read) if (r.table && !r.fc) await tableFc(r); };
         const addResults = async (name, list, bytes) => { for (const r of list) { const x = {...r, bytes, cal: 'gregorian'}; if (x.table) { x.cols = guessCols(x.table.head); if (Object.keys(x.cols).some(k => ['lat', 'insee', 'commune', 'adresse'].includes(k))) await tableFc(x); } read.push(x); } };
         const readFiles = async fl => {
@@ -837,9 +889,8 @@
     /** les données de la carte (sans les zones déjà tracées) : leurs points et leur étendue [o, s, e, n] */
     async function mapExtent(spec) {
         let data = {}; try { data = spec.frozen?.data || await C().collect(spec) || {}; } catch (_) { data = {}; }
-        const pts = []; (spec.layers || []).forEach(L => { if (L.visible === false || L.meta?.tool === 'zone') return; const fc = data[L.id] || L.data; (fc?.features || []).slice(0, 3000).forEach(ft => { try { eachCoord(ft.geometry, q => { if (Number.isFinite(q[0]) && Number.isFinite(q[1]) && pts.length < 20000) pts.push(q); }); } catch (_) {} }); });
+        const pts = [], b = [Infinity, Infinity, -Infinity, -Infinity]; (spec.layers || []).forEach(L => { if (L.visible === false || L.meta?.tool === 'zone') return; const fc = data[L.id] || L.data; (fc?.features || []).forEach(ft => { try { eachCoord(ft.geometry, q => { if (!Number.isFinite(q[0]) || !Number.isFinite(q[1])) return; if (pts.length < 20000) pts.push(q); if (q[0] < b[0]) b[0] = q[0]; if (q[1] < b[1]) b[1] = q[1]; if (q[0] > b[2]) b[2] = q[0]; if (q[1] > b[3]) b[3] = q[1]; }); } catch (_) {} }); }); // l'étendue : toutes les données ; les points de l'aperçu : 20 000 au plus
         if (!pts.length) return {pts, bbox: null};
-        let b = [Infinity, Infinity, -Infinity, -Infinity]; pts.forEach(q => { b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])]; });
         return {pts: pts.filter((_, i) => i % Math.ceil(pts.length / 800) === 0), bbox: b};
     }
     /** la zone touche-t-elle les données de la carte (ou, sans données, son cadre), un peu élargi ? */
@@ -892,8 +943,8 @@
                 s.layers.push(newSrcLayer(nm, FC([feat(dissolve(fs.map(f => f.geometry)), {name: nm, communes: fs.length, liste: fs.map(f => f.properties?.name).filter(Boolean).join(', ').slice(0, 380)})]), {role: 'land', fill: col, fillOpacity: .25, stroke: col, strokeWidth: 2.2, labels: true, size: 13}, {origin: 'outil', tool: 'reunir', kind: 'polygons', fields: [{key: 'name', label: T('Nom'), type: 'text'}, {key: 'communes', label: T('Communes'), type: 'number'}]}));
                 res(s); toast(T('« {n} » : {k} communes réunies', {n: nm, k: fs.length})); }});
             const el = D.el;
-            const draw = () => { const q = fold(el.querySelector('[data-clo-q]').value), fs = featsOf(src); const items = fs.map((f, i) => [f, i]).filter(([f]) => !q || fold(f.properties?.name).includes(q) || fold(f.properties?.code).startsWith(q)).sort((a, b) => (chosen.has(b[1]) - chosen.has(a[1])) || String(a[0].properties?.name).localeCompare(String(b[0].properties?.name), 'fr')).slice(0, 400);
-                el.querySelector('[data-clo-checks]').innerHTML = items.length ? items.map(([f, i]) => `<li><label class="cl-chk"><input type="checkbox" data-i="${i}"${chosen.has(i) ? ' checked' : ''}> ${esc(f.properties?.name || '#' + i)}${f.properties?.code ? ` <small>${esc(f.properties.code)}</small>` : ''}</label></li>`).join('') : `<li class="cl-mini">${esc(T('Aucune forme dans ce calque (déplace la carte pour charger les communes).'))}</li>`;
+            const draw = () => { const q = fold(el.querySelector('[data-clo-q]').value), fs = featsOf(src); const all = fs.map((f, i) => [f, i]).filter(([f]) => !q || fold(f.properties?.name).includes(q) || fold(f.properties?.code).startsWith(q)).sort((a, b) => (chosen.has(b[1]) - chosen.has(a[1])) || String(a[0].properties?.name).localeCompare(String(b[0].properties?.name), 'fr')), items = all.slice(0, 400);
+                el.querySelector('[data-clo-checks]').innerHTML = items.length ? items.map(([f, i]) => `<li><label class="cl-chk"><input type="checkbox" data-i="${i}"${chosen.has(i) ? ' checked' : ''}> ${esc(f.properties?.name || '#' + i)}${f.properties?.code ? ` <small>${esc(f.properties.code)}</small>` : ''}</label></li>`).join('') + (all.length > items.length ? `<li class="cl-mini">${esc(T('Les {n} premiers sur {t} : cherche un nom pour voir les autres.', {n: items.length, t: all.length}))}</li>` : '') : `<li class="cl-mini">${esc(T('Aucune forme dans ce calque (déplace la carte pour charger les communes).'))}</li>`;
                 el.querySelector('[data-clo-count]').textContent = T('{n} choisie(s)', {n: chosen.size}); };
             el.querySelector('[name="src"]').addEventListener('change', e => { src = e.target.value; chosen = new Set(); draw(); });
             el.querySelector('[data-clo-q]').addEventListener('input', draw);
@@ -935,7 +986,7 @@
     /** relier au 🎞 Studio d'animation : la sorte « cartelibre » sait se dessiner à une année (comme un diagramme daté) */
     function ensureKindTime() {
         const K = ext.diagramRender?.KINDS?.cartelibre; if (!K || K.time) return !!K;
-        K.time = {range: s => { const t = s?.time; if (!t?.on) return []; const a = num(t.from, NaN), b = num(t.to, NaN); return Number.isFinite(a) && Number.isFinite(b) && b > a ? [a, b] : []; },
+        K.time = {range: s => { const t = s?.time; if (!t?.on || t.unit) return []; const a = num(t.from, NaN), b = num(t.to, NaN); return Number.isFinite(a) && Number.isFinite(b) && b > a ? [a, b] : []; },
             at: (s, y) => ({...s, time: {...(s.time || {}), on: true, at: y}})};
         return true;
     }
@@ -978,8 +1029,11 @@
         liveAt = v; tool.drawMap(); bar.querySelector('[data-cl-cmd="clo-play"]').textContent = '⏸';
     }
 
+    /** combien de formes d'un Shapefile importé avant la correction ont leurs trous mal rangés (calculé une fois par jeu de données) */
+    const ringsMem = new WeakMap();
+    const ringsBad = L => { const d = L?.data; if (!/Shapefile/.test(L?.meta?.format || '') || !Array.isArray(d?.features)) return 0; if (!ringsMem.has(d)) { let n = 0; try { n = repairRings(d).n; } catch (_) {} ringsMem.set(d, n); } return ringsMem.get(d); };
     /* ── le panneau de style : données, représentation, filtres, calendrier ── */
-    const REPRS = [['source', '◆', 'Symboles'], ['zones', '▦', 'Zones colorées'], ['points', '●', 'Points'], ['heat', '🔥', 'Chaleur'], ['hex', '⬡', 'Hexagones']];
+    const REPRS = [['source', '◆', 'Symboles'], ['zones', '▦', 'Zones colorées'], ['points', '●', 'Points'], Object.defineProperty(['heat', '🔥', 'Chaleur'], 2, {get: () => T('Chaleur', {ctx: 'carto'})}), ['hex', '⬡', 'Hexagones']];
     function panel(c) {
         const {L, spec, sel, sec, opt, seg, range, check, esc: e} = c; let h = '';
         const cals = calendars(), calSel = (k, cur, first) => `<select data-cl-k="${k}">${first ? `<option value="">${e(first)}</option>` : ''}${cals.map(([v, l]) => opt(v, l, cur)).join('')}</select>`;
@@ -988,7 +1042,7 @@
             h += sec('clo-cal', '📅 Calendrier', `<div class="cl-row"><span class="cl-k">${e(T('Dates en'))}</span>${calSel('calendar.cal', cc.cal || 'gregorian')}</div>
                 <div class="cl-row cl-wrap">${check('calendar.double', 'Double date (grégorien et l’autre)', !!cc.double)}${check('calendar.asWritten', 'Date telle qu’écrite dans l’acte', !!cc.asWritten)}</div>
                 <p class="cl-mini">${e(T('Pour les étiquettes, les bulles, la légende, le curseur du temps et les exports. Les dates restent enregistrées en grégorien.'))}</p>`);
-            if (spec.time?.on) { const t = spec.time; h += sec('clo-temps', '⏳ Animation dans le temps', `<div class="cl-row"><span class="cl-k">${e(T('De'))}</span><input type="number" class="cl-year" data-cl-k="time.from" data-num="1" value="${e(t.from)}"><span>–</span><input type="number" class="cl-year" data-cl-k="time.to" data-num="1" value="${e(t.to)}" aria-label="${e(T('À'))}"></div>
+            if (timeOf(spec)) { const t = spec.time; h += sec('clo-temps', '⏳ Animation dans le temps', `<div class="cl-row"><span class="cl-k">${e(T('De'))}</span><input type="number" class="cl-year" data-cl-k="time.from" data-num="1" value="${e(t.from)}"><span>–</span><input type="number" class="cl-year" data-cl-k="time.to" data-num="1" value="${e(t.to)}" aria-label="${e(T('À'))}"></div>
                 ${range('time.step', 'Pas (années)', num(t.step, 1), 1, 50, 1)}${range('time.window', 'Fenêtre (années)', num(t.window, 10), 1, 100, 1)}`); }
             return h;
         }
@@ -997,7 +1051,7 @@
         if (mine) {
             const M = L.meta || {}, P = L.params || {};
             let b = '';
-            if (M.origin === 'fichier') b += `<p class="cl-mini">📄 ${e((M.files || []).join(', '))} · ${e(M.format || '')} · ${e(T('{n} élément(s)', {n: M.count ?? (L.data?.features?.length || 0)}))}${M.crs && M.crs !== 'WGS84' ? ` · ${e(T('converti depuis {c}', {c: M.crs}))}` : ''}</p>${M.simplified || M.dropped ? `<p class="cl-warn">⚠ ${e(M.dropped ? T('Très lourd : {n} éléments laissés de côté, formes simplifiées.', {n: M.dropped}) : T('Formes simplifiées pour tenir dans la carte.'))}</p>` : ''}${M.zone ? `<p class="cl-mini">${e(T('Rattaché aux contours des communes (IGN ADMIN EXPRESS, Licence Ouverte).'))}</p>` : ''}`;
+            if (M.origin === 'fichier') b += `<p class="cl-mini">📄 ${e((M.files || []).join(', '))} · ${e(M.format || '')} · ${e(T('{n} élément(s)', {n: M.count ?? (L.data?.features?.length || 0)}))}${M.crs && M.crs !== 'WGS84' ? ` · ${e(T('converti depuis {c}', {c: M.crs}))}` : ''}</p>${M.simplified || M.dropped ? `<p class="cl-warn">⚠ ${e(M.dropped ? T('Très lourd : {n} éléments laissés de côté, formes simplifiées.', {n: M.dropped}) : T('Formes simplifiées pour tenir dans la carte.'))}</p>` : ''}${M.shortened ? `<p class="cl-warn">⚠ ${e(T('Calque très lourd : {n} texte(s) raccourci(s) à {m} signes.', {n: M.shortened, m: LIM.textTight}))}</p>` : ''}${M.zone ? `<p class="cl-mini">${e(T('Rattaché aux contours des communes (IGN ADMIN EXPRESS, Licence Ouverte).'))}</p>` : ''}`;
             if (L.source === 'clo-genea') b += `<div class="cl-row"><span class="cl-k">${e(T('Quoi'))}</span><select data-cl-k="params.what">${[['events', 'Événements'], ['persons', 'Personnes'], ['places', 'Lieux']].map(([v, l]) => opt(v, l, P.what || 'events')).join('')}</select></div>
                 <div class="cl-row"><span class="cl-k">${e(T('Patronyme'))}</span><input type="text" data-cl-k="params.families" data-list="1" value="${e((P.families || []).join(', '))}" placeholder="${e(T('Tous'))}"></div>
                 <div class="cl-row"><span class="cl-k">${e(T('Métier'))}</span><input type="text" data-cl-k="params.occupation" value="${e(P.occupation || '')}" placeholder="${e(T('Tous'))}" data-list=""></div>
@@ -1007,6 +1061,7 @@
                 <div class="cl-row"><span class="cl-k">${e(T('Période'))}</span><input type="number" class="cl-year" data-cl-k="params.yearFrom" data-num="1" value="${e(P.yearFrom || '')}" placeholder="${e(T('de'))}" aria-label="${e(T('Depuis l’année'))}"><span>–</span><input type="number" class="cl-year" data-cl-k="params.yearTo" data-num="1" value="${e(P.yearTo || '')}" placeholder="${e(T('à'))}" aria-label="${e(T('Jusqu’à l’année'))}"></div>
                 ${P.near ? `<div class="cl-row"><span class="cl-k">${e(T('À moins de (km)'))}</span><input type="number" data-cl-k="params.near.km" data-num="1" value="${e(P.near.km)}" min="1"><span class="cl-mini">${e(P.near.title || '')}</span></div>` : ''}
                 <div class="cl-row"><span class="cl-k">${e(T('Recherche'))}</span><input type="text" data-cl-k="params.q" value="${e(P.q || '')}"></div>`; }
+            h += `${ringsBad(L) ? `<p class="cl-warn">⚠ ${e(T('{n} forme(s) à trous mal rangées à l’import (surfaces et comptages faux).', {n: ringsBad(L)}))} <button type="button" class="cl-link" data-cl-cmd="clo-rings">🧩 ${e(T('Réparer les trous'))}</button></p>` : ''}`; // hors de la section repliée : un calcul faux doit se voir tout de suite
             if (b) h += sec('clo-donnees', 'Données', b);
             // représentation
             const repr = L.type === 'source' ? (S.asZones ? 'zones' : 'source') : L.type;
@@ -1017,7 +1072,7 @@
                 r += `<div class="cl-row"><span class="cl-k">${e(T('Couleur selon'))}</span><select data-cl-k="style.valueBy"><option value="">${e(T('Une seule couleur'))}</option>${allF.map(f => opt(f.key, f.label, S.valueBy || '')).join('')}</select></div>`;
                 if (S.valueBy) { const fd = fieldOf(L, S.valueBy);
                     r += `<div class="cl-row"><span class="cl-k">${e(T('Dégradé'))}</span><select data-cl-k="style.ramp">${RAMP_LABELS.map(([v, l]) => opt(v, l, S.ramp || 'acc')).join('')}</select></div>`;
-                    if (fd.type !== 'text') r += `${range('style.classes', 'Classes', num(S.classes, 5), 2, 9, 1)}<div class="cl-row"><span class="cl-k">${e(T('Calcul'))}</span>${seg('style.classMethod', [['quantiles', 'Tranches arrondies'], ['egal', 'Intervalles égaux']], S.classMethod || 'quantiles')}</div>
+                    if (fd.type !== 'text') r += `${range('style.classes', 'Classes', num(S.classes, 5), 2, 9, 1)}<div class="cl-row"><span class="cl-k">${e(T('Calcul'))}</span>${seg('style.classMethod', [['quantiles', 'Tranches arrondies'], ['egal', 'Intervalles égaux'], ...(ext.carteStyles ? [['jenks', 'Seuils naturels'], ['ecart', 'Écart-type']] : [])], S.classMethod || 'quantiles')}</div>
                         <div class="cl-row"><span class="cl-k">${e(T('Tranches'))}</span><input type="text" data-cl-k="style.breaks" value="${e(S.breaks || '')}" placeholder="${e(T('calculées toutes seules'))}" aria-label="${e(T('Modifier les tranches'))}"></div>`; }
                 if (M.kind === 'points' || L.source === 'clo-liste' || repr === 'source') r += `<div class="cl-row"><span class="cl-k">${e(T('Taille selon'))}</span><select data-cl-k="style.sizeBy"><option value="">${e(T('Toutes pareilles'))}</option>${numF.filter(f => f.type === 'number').map(f => opt(f.key, f.label, S.sizeBy || '')).join('')}</select></div>
                     ${S.sizeBy ? range('style.maxSize', 'Taille la plus grande', num(S.maxSize, 14), 4, 40, 1) : range('style.pointSize', 'Taille', num(S.pointSize, 4), 1, 20, .5)}
@@ -1049,7 +1104,7 @@
      *  cache quand la place manque (l'icône reste, le texte passe en bulle et pour les lecteurs d'écran) ; le nom de la carte cède en premier */
     function compactTop(tool) {
         const top = tool.el.querySelector('.cl-top'); if (!top) return;
-        top.querySelectorAll('[data-cl-cmd="addtext"], [data-cl-cmd="addnote"], [data-cl-cmd="resetpos"], [data-clx="send"]').forEach(b => {
+        top.querySelectorAll('[data-cl-cmd="addtext"], [data-cl-cmd="addnote"], [data-cl-cmd="resetpos"], [data-cl-cmd="planche"], [data-clx="send"]').forEach(b => {
             if (b.querySelector('.cl-tl') || b.children.length) return; const t = b.textContent.trim(), m = t.match(/^(\S+)\s+(.+)$/); if (!m) return;
             b.textContent = ''; const i = document.createElement('span'); i.setAttribute('aria-hidden', 'true'); i.textContent = m[1]; const l = document.createElement('span'); l.className = 'cl-tl'; l.textContent = ' ' + m[2];
             b.append(i, l); if (!b.title) b.title = m[2]; if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', m[2]);
@@ -1072,6 +1127,7 @@
             CL.addHook('layerAction', {key: 'clo-add', icon: '➕', label: 'Ajouter des données'});
             CL.addHook('command', ['clo-add', tool => openAdd(tool)]);
             CL.addHook('command', ['clo-repr', (tool, b) => setRepr(tool, b.dataset.v)]);
+            CL.addHook('command', ['clo-rings', tool => { const s = tool.spec(), L = s.layers.find(x => x.id === tool.sel()); if (!L?.data) return; const r = repairRings(L.data); if (!r.n) return; L.data = r.fc; tool.set(s); toast(T('{n} forme(s) réparée(s). Refais les calculs déjà faits avec ce calque.', {n: r.n})); }]);
             CL.addHook('command', ['clo-unclip', tool => { const s = tool.spec(), L = s.layers.find(x => x.id === tool.sel()); if (L) { delete L.clip; tool.set(s); } }]);
             CL.addHook('command', ['clo-play', tool => play(tool)]);
             CL.addHook('command', ['clo-timeoff', tool => { clearInterval(playT); playT = 0; liveAt = null; const s = tool.spec(); s.time = {...(s.time || {}), on: false}; tool.set(s); }]);
@@ -1092,7 +1148,7 @@
     if (!install() && hasDoc()) document.addEventListener('lcnda:carte-libre-ready', install, {once: true});
     if (hasDoc()) document.addEventListener('DOMContentLoaded', () => { install(); ensureKindTime(); });
 
-    const api = {readFile, parseGeoJSON, parseGPX, parseKML, parseShapefileZip, parseTable, pasteTable, tableToFC, guessCols, buildLayers, fieldsOf, fitBudget, dissolve, neighbours, circle, clipFC, kmBetween,
+    const api = {classesOf, repairRings, assembleRings, mapExtent, readFile, noteCols, cleanFC, parseGeoJSON, parseGPX, parseKML, parseShapefileZip, parseTable, pasteTable, tableToFC, guessCols, buildLayers, fieldsOf, fitBudget, dissolve, neighbours, circle, clipFC, kmBetween,
         fmtDate, yearLabel, readDate, calendars, SWITCH, SWITCH_URL, switchOf, switchNote, lambert93ToWgs84, filter, styler, overlay, openAdd, dlg, msg, optH, resolvePlace, familyPlaces, install, ensureKindTime, yearsRange, loadCommunes, _set: o => { if ('communes' in o) { communesBase = o.communes; zoneIdx = null; } if ('liveAt' in o) liveAt = o.liveAt; }};
     ext.carteLibreOutils = api;
     if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -48,7 +48,7 @@
         investigation: {icon: '🔍', label: 'Enquête', open: id => { const st = S(); st.enquetesTab = 'enquetes'; st.currentBattueId = 0; st.currentInvestigationId = id; st.investigationFolderId = 0; return A().setModule('enquetes'); }},
         battue: {icon: '🔦', label: 'Battue', open: id => { const st = S(); st.enquetesTab = 'battue'; st.currentInvestigationId = 0; st.currentBattueId = id; return A().setModule('enquetes'); }},
         atelier: {icon: '📚', label: 'Projet de l’Atelier', open: id => { const st = S(); st.atelier = {...(st.atelier && typeof st.atelier === 'object' ? st.atelier : {}), project: id, node: 'overview', sel: []}; st.enquetesTab = 'atelier'; st.currentInvestigationId = 0; st.currentBattueId = 0; return A().setModule('enquetes'); }},
-        board: {icon: '🧩', label: 'Tableau', thumb: true, open: id => ext.openBoardById?.(id)},
+        board: {icon: '🧩', get label() { return window.LCNDA_I18N ? window.LCNDA_I18N.t('Tableau', {ctx: 'enquete'}) : 'Tableau'; }, thumb: true, open: id => ext.openBoardById?.(id)},
         layout: {icon: '📐', label: 'Mise en page', open: id => ext.openLayoutDoc?.(id)},
         media: {icon: '🖼', label: 'Média', thumb: true, open: async id => { const [m] = await PK().loadMedia([id]).catch(() => []); if (m && A().openLightbox) A().openLightbox([m], 0, true); else toast('Ce média est introuvable.', 'error'); }},
         diagram: {icon: '🏛️', label: 'Diagramme', open: id => ext.openDiagram?.(id)},
@@ -308,7 +308,7 @@
             if (i < 0) continue;
             const before = copyDefs(), [gone] = box.links.splice(i, 1);
             ext.saveCustomWidgetList(list);
-            A().undoToast?.(`Raccourci « ${gone.label || gone.name || describe(gone.target).label} » retiré`, {undo: () => { ext.saveCustomWidgetList(before); rerender(); }, redo: () => { ext.saveCustomWidgetList(list); rerender(); }});
+            A().undoToast?.(`Raccourci « ${gone.label || gone.name || describe(gone.target).label} » retiré`, {undo: () => { ext.saveCustomWidgetList(window.LCNDA_UI.undoOnly(copyDefs(), list, before)); rerender(); }, redo: () => { ext.saveCustomWidgetList(window.LCNDA_UI.undoOnly(copyDefs(), before, list)); rerender(); }});
             return pi;
         }
         return null;
@@ -644,7 +644,7 @@
             await ext.saveCustomWidgetList(list);
             msg = `Raccourci ajouté dans « ${h.name} »`;
         }
-        A().undoToast?.(msg, {undo: () => ext.saveCustomWidgetList(before), redo: () => ext.saveCustomWidgetList(list)});
+        A().undoToast?.(msg, {undo: () => ext.saveCustomWidgetList(window.LCNDA_UI.undoOnly(copyDefs(), list, before)), redo: () => ext.saveCustomWidgetList(window.LCNDA_UI.undoOnly(copyDefs(), before, list))});
     }
     const STAR = '<button type="button" class="button small secondary h-sc-star" data-sc-star title="Ajouter aux raccourcis (un widget « Raccourcis » du tableau de bord, d’un onglet ou d’une Fiche)" aria-label="Ajouter aux raccourcis">⭐</button>'; // K5 : ⭐ seul, en dernier à droite de l'en-tête
     // sur la fiche : un bouton icône comme ses voisins (signet, verrou, historique…), le nom dans la bulle

@@ -106,7 +106,7 @@
             ${ro ? '<div class="ui-notice ui-notice-info"><span class="ui-notice-ic" aria-hidden="true">🔒</span><span>Mode consultation : rien ne peut être modifié.</span></div>' : ''}
             <div class="design-order-grid block-grid pfc-grid"><section class="maintenance-panel order-editor block-order-editor pfc-main"><div class="item-title-row"><h3>Ordre et choix</h3><small class="muted" data-pfc-count>${esc(i18n('{n} proposés sur {t}', {n, t: L.length}))}</small></div>
                 <div class="order-list block-order-list pfc-list" id="pfc-order" data-ord-off data-dnd-off aria-label="${esc(i18n('Profils et blocs proposés'))}">${L.map((e, i) => rowHtml(e, i, c, ro)).join('')}</div>
-                ${ro ? '' : `<div class="page-actions action-zone"><button class="button small secondary" type="button" data-pfc-reset ${blank(c) ? 'disabled' : ''} title="${esc(i18n('Tous les profils proposés, par groupe, de A à Z ; aucun bloc ajouté, aucun favori, rien coché d’office'))}">↺ Revenir au réglage d’origine</button></div>`}
+                ${ro ? '' : `<div class="page-actions action-zone"><button class="button small secondary" type="button" data-pfc-reset ${blank(c) ? 'disabled' : ''} title="${esc(i18n('Tous les profils proposés, par groupe, de A à Z ; aucun bloc ajouté, aucun favori, rien coché d’office'))}">↺ Remettre comme au départ</button></div>`}
             </section>
             <section class="maintenance-panel order-editor block-order-editor pfc-side"><div class="item-title-row"><h3>Ajouter à la liste</h3></div>
                 <p class="muted">Un bloc de la fiche (Cartes d’électeur, Résistant, Poilu…) ou un de « Mes blocs » à cocher fait pour les personnes : coché dans la fenêtre, il s’affiche sur la fiche.</p>

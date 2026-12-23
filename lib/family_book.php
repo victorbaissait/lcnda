@@ -52,6 +52,7 @@ function family_book_options(array $q): array
 /** Tout le contenu du livre, prêt pour n'importe quel format */
 function family_book_model(PDO $pdo, array $o, array $q): array
 {
+    memory_for_persons($pdo, 40, 1024); // toutes les fiches, leurs événements et leurs textes en mémoire
     $people = array_values(array_filter($pdo->query(person_select() . " ORDER BY COALESCE(birth_year,9999),p.last_name COLLATE NOCASE,p.first_name COLLATE NOCASE,p.id")->fetchAll(), 'export_person_allowed'));
     $scope = in_array($q['scope'] ?? 'all', ['all', 'ancestors', 'descendants', 'both'], true) ? (string) ($q['scope'] ?? 'all') : 'all';
     $allowed = $people; // les parents, conjoints et enfants hors de la branche sont nommés quand même
@@ -114,7 +115,7 @@ function family_book_model(PDO $pdo, array $o, array $q): array
     }
     // Ordre des fiches
     if ($o['order'] === 'birth') { usort($people, static fn($a, $b) => [(int) ($a['birth_year'] ?: 9999), full_name_plain($a)] <=> [(int) ($b['birth_year'] ?: 9999), full_name_plain($b)]); /* le tri ne suit pas l’écriture des noms */ }
-    elseif ($o['order'] === 'name') { usort($people, static fn($a, $b) => strcoll(mb_strtolower(($a['last_name'] ?? '') . ' ' . ($a['first_name'] ?? '')), mb_strtolower(($b['last_name'] ?? '') . ' ' . ($b['first_name'] ?? '')))); }
+    elseif ($o['order'] === 'name') { usort($people, static fn($a, $b) => strcmp(fold_lower(($a['last_name'] ?? '') . ' ' . ($a['first_name'] ?? '')), fold_lower(($b['last_name'] ?? '') . ' ' . ($b['first_name'] ?? '')))); }
     elseif ($o['order'] === 'generation' && $numbers) { usort($people, static function ($a, $b) use ($numbers) { $g = static fn($p) => ($s = $numbers[(int) $p['id']]['sosa'][0] ?? null) ? (int) floor(log((float) $s, 2)) : (($d = $numbers[(int) $p['id']]['daboville'][0] ?? null) ? substr_count((string) $d, '.') : 99); return [$g($a), (int) ($a['birth_year'] ?: 9999)] <=> [$g($b), (int) ($b['birth_year'] ?: 9999)]; }); }
 
     $persons = []; $portraitStmt = null;
@@ -178,7 +179,7 @@ function family_book_model(PDO $pdo, array $o, array $q): array
         }
     }
     usort($chrono, static fn($a, $b) => $a['y'] <=> $b['y']);
-    usort($places, static fn($a, $b) => $b['events'] <=> $a['events'] ?: strcoll($a['place'], $b['place']));
+    usort($places, static fn($a, $b) => $b['events'] <=> $a['events'] ?: strcmp(fold_lower((string) $a['place']), fold_lower((string) $b['place'])));
     foreach ($places as &$pl) { $pl['people'] = count($pl['people']); } unset($pl);
     // Chiffres
     $years = array_filter(array_map(static fn($p) => (int) ($p['birth_year'] ?? 0), $people));
@@ -189,10 +190,11 @@ function family_book_model(PDO $pdo, array $o, array $q): array
         'from' => $years ? min($years) : null, 'to' => $years ? max($years) : null, 'age' => $ages ? (int) round(array_sum($ages) / count($ages)) : null,
         'surnames' => array_slice($surnames, 0, 12, true), 'places' => count($places), 'events' => count($chrono)];
     $index = $persons;
-    usort($index, static fn($a, $b) => strcoll(mb_strtolower($a['last_name'] . ' ' . $a['first_name']), mb_strtolower($b['last_name'] . ' ' . $b['first_name'])));
-    return ['title' => $o['title'] ?: ($branchTitle !== '' ? $branchTitle : 'Généalogie familiale'), 'subtitle' => $o['subtitle'], 'author' => $o['author'], 'date' => date('d/m/Y'),
+    usort($index, static fn($a, $b) => strcmp(fold_lower($a['last_name'] . ' ' . $a['first_name']), fold_lower($b['last_name'] . ' ' . $b['first_name'])));
+    require_once __DIR__ . '/noms_caches.php'; // « Mode confidentialité » : le nom d'une personne laissée de côté, écrit dans une note, une légende… (l'auteur du livre est un choix : il reste)
+    return ['author' => $o['author']] + export_sans_noms($pdo, ['title' => $o['title'] ?: ($branchTitle !== '' ? $branchTitle : 'Généalogie familiale'), 'subtitle' => $o['subtitle'], 'date' => date('d/m/Y'),
         'persons' => $persons, 'tree' => $tree, 'tables' => $tables, 'tables_info' => $tablesInfo, 'chronology' => $chrono, 'places' => array_values($places), 'stats' => $stats,
-        'index' => array_map(static fn($p) => ['id' => $p['id'], 'name' => ($p['last_name'] !== '' ? mb_strtoupper($p['last_name']) . ' ' : '') . $p['first_name'], 'life' => $p['life'], 'number' => $p['number']], $index)];
+        'index' => array_map(static fn($p) => ['id' => $p['id'], 'name' => ($p['last_name'] !== '' ? mb_strtoupper($p['last_name']) . ' ' : '') . $p['first_name'], 'life' => $p['life'], 'number' => $p['number']], $index)]);
 }
 
 /** Fichier d'une image du livre (pour l'ePub et le document OpenDocument), seulement dans le dossier des médias */
@@ -371,7 +373,8 @@ function family_book_markdown(array $m, array $o, bool $plain = false): string
             case 'index': $L[] = $h(2, 'Index des noms'); $L[] = implode("\n", array_map(static fn($r) => "- {$r['name']} ({$r['life']})", $m['index'])); break;
         }
     }
-    return implode("\n\n", $L) . "\n";
+    $out = implode("\n\n", $L) . "\n";
+    return $plain ? $out : str_replace('<', '\\<', $out); // « <illisible> » dans une note reste du texte : sans la barre, un lecteur Markdown l'efface
 }
 
 function family_book_csv(array $m): string
@@ -382,6 +385,11 @@ function family_book_csv(array $m): string
 }
 
 /* ─────────────── ePub (liseuse) et OpenDocument (LibreOffice, Word) ─────────────── */
+/** Un texte copié d'un PDF ou de Word peut porter des caractères de contrôle invisibles : le XML les interdit, un seul rend le livre illisible. */
+function family_book_xml(string $s): string
+{
+    return preg_replace('/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', '', $s) ?? $s;
+}
 function family_book_epub(array $m, array $o): string
 {
     if (!class_exists('ZipArchive')) { throw new RuntimeException('ePub impossible : l’extension PHP ZipArchive manque.'); }
@@ -392,7 +400,7 @@ function family_book_epub(array $m, array $o): string
     $css = 'body{font-family:serif;line-height:1.5}h1,h2{font-family:serif}h2{border-bottom:1px solid #999}.eyebrow{font-size:.75em;letter-spacing:.15em;text-transform:uppercase;color:#7a1f1f}.box{margin:1em 0}table{border-collapse:collapse;width:100%}td{border-bottom:1px solid #ddd;padding:2px 4px;vertical-align:top}img{max-width:100%}';
     $zip->addFromString('OEBPS/style.css', $css);
     $chapters = []; $images = []; $n = 0;
-    $page = static fn(string $title, string $body) => '<?xml version="1.0" encoding="utf-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" xml:lang="fr"><head><meta charset="utf-8"/><title>' . htmlspecialchars($title, ENT_XML1) . '</title><link rel="stylesheet" href="style.css"/></head><body>' . $body . '</body></html>';
+    $page = static fn(string $title, string $body) => family_book_xml('<?xml version="1.0" encoding="utf-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" xml:lang="fr"><head><meta charset="utf-8"/><title>' . htmlspecialchars($title, ENT_XML1) . '</title><link rel="stylesheet" href="style.css"/></head><body>' . $body . '</body></html>');
     $addImg = static function (string $file) use (&$images, $zip): string {
         $path = family_book_media_file($file); if (!$path) { return ''; }
         $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION)); $mime = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp'][$ext] ?? '';
@@ -430,7 +438,7 @@ function family_book_epub(array $m, array $o): string
         . implode('', array_map(static fn($c, $i) => '<item id="c' . $i . '" href="' . $c['f'] . '" media-type="application/xhtml+xml"/>', $chapters, array_keys($chapters)))
         . implode('', array_map(static fn($f, $mime) => '<item id="' . pathinfo($f, PATHINFO_FILENAME) . '" href="' . $f . '" media-type="' . $mime . '"/>', array_keys($images), $images));
     $spine = implode('', array_map(static fn($i) => '<itemref idref="c' . $i . '"/>', array_keys($chapters)));
-    $zip->addFromString('OEBPS/content.opf', '<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid" xml:lang="fr"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="uid">' . $uid . '</dc:identifier><dc:title>' . $x($m['title']) . '</dc:title><dc:language>fr</dc:language><dc:creator>' . $x($m['author'] ?: 'LCNDA') . '</dc:creator><meta property="dcterms:modified">' . gmdate('Y-m-d\TH:i:s\Z') . '</meta></metadata><manifest>' . $manifest . '</manifest><spine>' . $spine . '</spine></package>');
+    $zip->addFromString('OEBPS/content.opf', family_book_xml('<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid" xml:lang="fr"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="uid">' . $uid . '</dc:identifier><dc:title>' . $x($m['title']) . '</dc:title><dc:language>fr</dc:language><dc:creator>' . $x($m['author'] ?: 'LCNDA') . '</dc:creator><meta property="dcterms:modified">' . gmdate('Y-m-d\TH:i:s\Z') . '</meta></metadata><manifest>' . $manifest . '</manifest><spine>' . $spine . '</spine></package>'));
     $zip->close();
     $data = (string) file_get_contents($tmp); @unlink($tmp);
     return $data;
@@ -463,7 +471,7 @@ function family_book_odt(array $m, array $o): string
         . '<style:style style:name="Heading_20_2" style:display-name="Heading 2" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:margin-top="0.6cm" fo:margin-bottom="0.2cm"' . ($o['flow'] === 'page' ? ' fo:break-before="page"' : '') . '/><style:text-properties fo:font-size="17pt" fo:font-weight="bold" fo:color="' . ($o['accent'] ?: '#1d3557') . '"/></style:style>'
         . '<style:style style:name="Heading_20_3" style:display-name="Heading 3" style:family="paragraph" style:parent-style-name="Standard"><style:text-properties fo:font-size="13pt" fo:font-weight="bold"/></style:style>'
         . '</office:styles></office:document-styles>');
-    $zip->addFromString('content.xml', '<?xml version="1.0" encoding="UTF-8"?><office:document-content ' . $ns . ' office:version="1.2"><office:body><office:text>' . $body . '</office:text></office:body></office:document-content>');
+    $zip->addFromString('content.xml', '<?xml version="1.0" encoding="UTF-8"?><office:document-content ' . $ns . ' office:version="1.2"><office:body><office:text>' . family_book_xml($body) . '</office:text></office:body></office:document-content>');
     $zip->close();
     $data = (string) file_get_contents($tmp); @unlink($tmp);
     return $data;

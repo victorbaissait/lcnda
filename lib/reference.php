@@ -260,6 +260,7 @@ function world_reference_from_countries(): ?string
         @set_time_limit(0);
         $partial = $target . '.part';
         @unlink($partial);
+        foreach (glob($dir . '/world-pays-*.tmp') ?: [] as $old) { @unlink($old); } // app fermée pendant une préparation : son morceau (jusqu'à plusieurs dizaines de Mo) restait pour toujours
         $db = new PDO('sqlite:' . $partial, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
         $db->exec('PRAGMA journal_mode = OFF'); $db->exec('PRAGMA synchronous = OFF');
         $db->exec('CREATE TABLE countries (code TEXT PRIMARY KEY, name TEXT NOT NULL)');

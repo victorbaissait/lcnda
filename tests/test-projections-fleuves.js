@@ -36,7 +36,7 @@ sb.window = sb; sb.globalThis = sb;
 sb.LCNDA_APP = {mapTileUrl: (k, z, x, y) => `tile/${k}/${z}/${x}/${y}.png`};
 vm.createContext(sb);
 for (const f of ['internmap', 'd3-array', 'd3-geo', 'd3-geo-projection', 'd3-geo-polygon']) vm.runInContext(fs.readFileSync(path.join(appRoot, 'assets/vendor/d3-geo', f + '.min.js'), 'utf8'), sb, {filename: f});
-for (const f of ['heritage-projections-surprenantes.js', 'heritage-diagrams-render.js', 'heritage-diagram-cartes.js', 'heritage-carte-outils.js']) vm.runInContext(fs.readFileSync(path.join(appRoot, 'assets/js', f), 'utf8'), sb, {filename: f});
+for (const f of ['heritage-projections-surprenantes.js', 'heritage-projections-reserve.js', 'heritage-diagrams-render.js', 'heritage-diagram-cartes.js', 'heritage-carte-outils.js']) vm.runInContext(fs.readFileSync(path.join(appRoot, 'assets/js', f), 'utf8'), sb, {filename: f});
 const ext = sb.LCNDA_EXT, GC = ext.diagramCartes, PS = ext.projSurprenantes;
 const RAD = Math.PI / 180, WORLD_V = [-180, -60, 180, 85];
 const SURPRISE = GC.PROJS.filter(p => p[2] === 4).map(p => p[0]);
@@ -67,15 +67,15 @@ function survey(P) {
 }
 
 const sandbox = async () => {
-    await t('le groupe « ✨ Surprenantes » : 40 projections, chacune « ✓ avantage · ✗ inconvénient », d3 prêt', () => {
+    await t('le groupe « ✨ Surprenantes » : 53 projections, chacune « ✓ avantage · ✗ inconvénient », d3 prêt', () => {
         assert.ok(GC.PROJ_GROUPS.some(g => /✨ Surprenantes/.test(g)), GC.PROJ_GROUPS.join());
-        assert.equal(SURPRISE.length, 40, SURPRISE.join());
+        assert.equal(SURPRISE.length, 53, SURPRISE.join()); // 40, puis 9 de « Projections, encore » (tests/test-projections-encore.js), puis 4 de « la réserve » (tests/test-projections-reserve.js)
         for (const k of ['spilhaus', 'fuller', 'waterman', 'goode', 'berghaus', 'peirce', 'bertin', 'nicolosi', 'lee', 'twopoint', 'village', 'satellite', 'werner', 'hemispheres', 'armadillo', 'loximuthal', 'atlantis', 'ribbon', 'goodeocean', 'planet']) {
             assert.ok(SURPRISE.includes(k), k); assert.ok(GC.D3P.has(k), k + ' : calculée par d3'); assert.ok(PS.KEYS.includes(k), k + ' : dans le pont');
         }
         GC.PROJS.filter(p => p[2] === 4).forEach(([k, name, , hint]) => { assert.match(hint, /^✓ \S.* · ✗ \S.*$/, k); assert.doesNotMatch(name + hint, /Dymaxion|AuthaGraph|Craig/i, k); assert.ok(GC.PROJ_TAGS[k], k + ' : nom court'); });
         assert.ok(PS.ready && GC.d3Ready(), 'd3 et le pont chargés');
-        const menu = GC.projChoices(); assert.ok(menu.some(([g, ch]) => /Surprenantes/.test(g) && ch.length === 40), 'le menu');
+        const menu = GC.projChoices(); assert.ok(menu.some(([g, ch]) => /Surprenantes/.test(g) && ch.length === 53), 'le menu');
     });
     await t('chaque projection surprenante : le bord et les terres sans NaN, tout dans le cadre, aucun trait parasite, aller et retour à Paris', () => {
         const bad = [];
@@ -95,7 +95,7 @@ const sandbox = async () => {
         for (const k of SURPRISE) {
             const P = GC.makeProj({kind: k, lon: 1.77, lat: 45.27}, [-10, 35, 30, 60]), s = survey(P);
             if (s.nan || s.outside || s.longest > 1 / 3) bad.push(`${k} : nan ${s.nan}, hors ${s.outside}, trait ${s.longest.toFixed(2)}`);
-            const q = P.f(1.77 * RAD, 45.27 * RAD); if (!Number.isFinite(q[0]) || !Number.isFinite(q[1])) bad.push(`${k} : Tulle pas visible`);
+            const q = P.f(1.77 * RAD, 45.27 * RAD); if ((!Number.isFinite(q[0]) || !Number.isFinite(q[1])) && k !== 'complexlog') bad.push(`${k} : Tulle pas visible`); // 🌀 la spirale : le lieu en est l'œil, jamais dessiné
         }
         assert.deepEqual(bad, []);
         const V = GC.makeProj({kind: 'village', lon: 1.77, lat: 45.27}, [-10, 35, 30, 60]), c = V.f(1.77 * RAD, 45.27 * RAD); assert.ok(Math.hypot(c[0], c[1]) < 1e-9, 'le village au centre');
@@ -191,7 +191,7 @@ const sandbox = async () => {
             const view = [-12, 34, 30, 62], N = GC.fitProj({kind: k}, view, 800, 3000, true), S = GC.fitProj({kind: k, south: true}, view, 800, 3000, true);
             const pn = N.p(2.35, 48.85), mn = N.p(-3.7, 40.42), ps = S.p(2.35, 48.85), ms = S.p(-3.7, 40.42);
             if (![pn, mn, ps, ms].every(q => Number.isFinite(q[0]) && Number.isFinite(q[1]))) continue; // pas visibles tous les deux (le ruban par défaut…)
-            if (k !== 'fuller' && !(pn[1] < mn[1])) bad.push(`${k} : nord en haut, Paris devrait être au-dessus de Madrid`); // l'icosaèdre n'a ni haut ni bas
+            if (k !== 'fuller' && k !== 'complexlog' && !(pn[1] < mn[1])) bad.push(`${k} : nord en haut, Paris devrait être au-dessus de Madrid`); // l'icosaèdre n'a ni haut ni bas ; le monde en spirale non plus (en haut : près du lieu, en bas : loin)
             if (!((ps[1] - ms[1]) * (pn[1] - mn[1]) < 0)) bad.push(`${k} : sud en haut, la carte n’est pas retournée`);
             if (!(ps[0] > ms[0]) === !(pn[0] > mn[0])) bad.push(`${k} : l’est et l’ouest aussi retournés`);
             const back = S.inv(ps[0], ps[1]); if (!(Math.abs(back[0] - 2.35) < 1e-4 && Math.abs(back[1] - 48.85) < 1e-4)) bad.push(`${k} : aller et retour ${back}`);
@@ -298,7 +298,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
             await t(`🧭 le panneau Projection : ✨ groupe, lieux de l’équidistante, trajet du ruban, ⬆/⬇ (${label})`, async () => {
                 await openFleuves(); await perso();
                 const groups = await p.$$eval('dialog[open] [data-prj-proj] optgroup', g => g.map(x => [x.label, x.children.length]));
-                assert.ok(groups.some(([l, c]) => /Surprenantes/.test(l) && c === 40), JSON.stringify(groups));
+                assert.ok(groups.some(([l, c]) => /Surprenantes/.test(l) && c === 53), JSON.stringify(groups));
                 await p.selectOption('dialog[open] [data-prj-proj]', 'twopoint'); await p.waitForSelector('dialog[open] [data-prj-pt="1"]');
                 assert.match(await p.textContent('dialog[open] [data-prj]'), /✓ .+ · ✗ /);
                 await p.selectOption('dialog[open] [data-prj-proj]', 'ribbon'); await p.waitForSelector('dialog[open] [data-prj-radd]');
