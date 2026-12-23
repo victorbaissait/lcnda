@@ -207,7 +207,11 @@ const serve = async (dir, port) => {
         };
         const sel = (k, v) => () => p.selectOption(`.h-dg-dlg [data-dfa="${k}"]`, v);
         const APP = {
-            faknown: [null, async () => { const s = await preview(p); assert.ok((s.match(/data-dfa-pid=/g) || []).length > 8); assert.match(s, /a connu son arrière-petit-(fils|fille)/); }],
+            faknown: [null, async () => {
+                let s = await preview(p); assert.ok((s.match(/data-dfa-pid=/g) || []).length > 8); assert.match(s, /Personne vivante/, 'les vivants sont masqués au départ'); assert.doesNotMatch(s, /a connu son arrière-petit-(fils|fille)/);
+                const living = on => p.evaluate(on => window.LCNDA_EXT.diagramTheme.save({ vivants: on }), on); await living(true); // « Montrer aussi les vivants (seulement chez toi) »
+                try { await fromApp('faknown'); s = await preview(p); assert.match(s, /a connu son arrière-petit-(fils|fille)/); } finally { await living(false); }
+            }],
             fasurvie: [sel('by', 'sex'), async () => assert.match(await preview(p), /Hommes[^<]*personnes/)],
             fametiers: [sel('gens', '3'), async () => assert.match(await preview(p), /Charpentier|Laboureur/)],
             famariages: [null, async () => assert.ok((await p.$$('.h-dg-dlg [data-dg-preview] [data-dfa-pids]')).length > 3)],

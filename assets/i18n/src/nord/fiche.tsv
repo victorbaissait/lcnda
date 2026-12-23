@@ -206,7 +206,7 @@ Sépulture — {nm} ¦ Hrob — {nm} ¦ Gravplats — {nm} ¦ Gravsted — {nm}
 Nouvelle sépulture — {nm} ¦ Nový hrob — {nm} ¦ Ny gravplats — {nm} ¦ Nyt gravsted — {nm}
 {what} à cette sépulture. ¦ {what} k tomuto hrobu. ¦ {what} till den här gravplatsen. ¦ {what} til dette gravsted.
 ✍️ A signé l’acte ¦ ✍️ Podepsal(a) záznam ¦ ✍️ Skrev under handlingen ¦ ✍️ Underskrev dokumentet
-Cliquez sur la carte pour poser le marqueur. Utilisez le zoom pour affiner. Lieu : <strong>{place}</strong> ¦ Klikni do mapy a umísti značku. Přibližením ji upřesníš. Místo: <strong>{place}</strong> ¦ Klicka på kartan för att sätta ut markören. Zooma för att finjustera. Plats: <strong>{place}</strong> ¦ Klik på kortet for at sætte markøren. Zoom for at finjustere. Sted: <strong>{place}</strong>
+Clique sur la carte pour poser le marqueur. Utilise le zoom pour affiner. Lieu : <strong>{place}</strong> ¦ Klikni do mapy a umísti značku. Přibližením ji upřesníš. Místo: <strong>{place}</strong> ¦ Klicka på kartan för att sätta ut markören. Zooma för att finjustera. Plats: <strong>{place}</strong> ¦ Klik på kortet for at sætte markøren. Zoom for at finjustere. Sted: <strong>{place}</strong>
 non renseigné ¦ nevyplněno ¦ ej ifyllt ¦ ikke udfyldt
 Union avec {nm} ¦ Svazek s {nm} ¦ Förbindelse med {nm} ¦ Forbindelse med {nm}
 Union #{n} ¦ Svazek č. {n} ¦ Förbindelse nr {n} ¦ Forbindelse nr. {n}

@@ -1081,7 +1081,7 @@ header('X-Content-Type-Options: nosniff');
         <div style="margin-bottom:1.5rem">
             <span class="eyebrow">IDENTITÉ</span>
             <strong style="font-size:.95em;display:block;margin:.3rem 0 .4rem">Informations affichées dans la section Identité</strong>
-            <p style="margin:0 0 1rem;font-size:.83em;color:var(--muted);line-height:1.45">Choisissez ce qui s'affiche dans la section Identité de la fiche personne. Ces options ne s'appliquent pas à l'arbre généalogique.</p>
+            <p style="margin:0 0 1rem;font-size:.83em;color:var(--muted);line-height:1.45">Choisis ce qui s’affiche dans la section Identité de la fiche personne. Ces options ne s’appliquent pas à l’arbre généalogique.</p>
             <div style="display:flex;flex-direction:column;gap:6px;padding:0 2px">
                 <label style="display:flex;align-items:center;gap:10px;font-size:.88em;cursor:pointer;padding:8px 12px;border:1.5px solid #d0d0d0;border-radius:6px;background:#ffffff;transition:border-color .15s,background .15s">
                     <input type="checkbox" name="identity_show_mort_pour_la_france" style="width:15px;height:15px;flex-shrink:0">
@@ -1392,7 +1392,7 @@ header('X-Content-Type-Options: nosniff');
                 <label class="ui-toggle lightbox-checkbox" id="lightbox-tags-visible-line"><input id="lightbox-tags-visible-toggle" type="checkbox" checked><i></i>Afficher les zones sur la photo</label>
                 <div id="lightbox-tags-list"></div>
                 <button type="button" class="button small secondary" id="lightbox-tag-toggle">＋ Identifier quelqu'un</button>
-                <p class="lightbox-tag-hint" id="lightbox-tag-hint" hidden>🖱️ Cliquez et faites glisser sur la photo pour délimiter la zone où apparaît la personne, puis remplissez le formulaire.</p>
+                <p class="lightbox-tag-hint" id="lightbox-tag-hint" hidden>🖱️ Clique et fais glisser sur la photo pour délimiter la zone où apparaît la personne, puis remplis le formulaire.</p>
                 <div id="lightbox-tag-form" hidden></div>
             </div>
             <div class="lightbox-tags-block" id="lightbox-signatures-block" hidden>
@@ -1400,7 +1400,7 @@ header('X-Content-Type-Options: nosniff');
                 <label class="ui-toggle lightbox-checkbox" id="lightbox-signatures-visible-line"><input id="lightbox-signatures-visible-toggle" type="checkbox" checked><i></i>Afficher les zones sur la photo</label>
                 <div id="lightbox-signatures-list"></div>
                 <button type="button" class="button small secondary" id="lightbox-signature-toggle">＋ Identifier une signature</button>
-                <p class="lightbox-tag-hint" id="lightbox-signature-hint" hidden>Tracez la zone de la signature, puis choisissez la personne à laquelle elle appartient.</p>
+                <p class="lightbox-tag-hint" id="lightbox-signature-hint" hidden>Trace la zone de la signature, puis choisis la personne à laquelle elle appartient.</p>
                 <div id="lightbox-signature-form" hidden></div>
             </div>
             <div class="lightbox-actions"><button class="button secondary" id="compare-media" title="Poser une autre photo ou un autre document à côté : fondu, rideau, yeux alignés, ressemblance">🔍 Comparer avec…</button><button class="button secondary" id="similar-media" hidden title="Retrouver dans la base les photos qui lui ressemblent : la même, retouchée, recadrée, zoomée ou dans un autre format">🔍 Chercher une image semblable</button><button class="button secondary" id="rotate-media-left">Rotation gauche</button><button class="button secondary" id="rotate-media-right">Rotation droite</button><button class="button secondary" id="retouch-media" hidden>🎚️ Retoucher</button><button class="button secondary" id="assemble-media" hidden title="Assembler cette photo avec d’autres (redimensionner, faire tourner, transparence)">🧩 Assembler</button><button class="button secondary" id="edit-av-media" hidden title="Couper, améliorer le son, assembler… L’original est toujours gardé.">✂️ Modifier</button><button class="button secondary" id="assist-transcription">Structurer</button><button class="button" id="save-transcription">Enregistrer la transcription</button><button class="button secondary" id="save-media-meta">Enregistrer le média</button><button class="button secondary" id="set-portrait">Utiliser comme portrait</button><button class="button danger" id="delete-media">Supprimer ce média</button></div>
@@ -1412,7 +1412,7 @@ header('X-Content-Type-Options: nosniff');
 <script<?= csp_nonce_attr() ?>>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=3"></script>
 <?= i18n_page_script(csp_nonce()) ?>
-<script src="assets/js/app-i18n.js?v=301"></script>
+<script src="assets/js/app-i18n.js?v=302"></script>
 <script<?= csp_nonce_attr() ?>>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond-degrade.js?v=1" defer></script><!-- 🌈 le moteur commun des dégradés (fond des pages, design des arbres) et l’éditeur « Dégradé derrière le motif » -->
 <script src="assets/js/app-fond.js?v=18" defer></script>
@@ -1423,7 +1423,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script<?= csp_nonce_attr() ?>>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=16" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=831" defer></script>
+<script src="assets/js/app.js?v=832" defer></script>
 <script src="assets/js/app-media-limits.js?v=3" defer></script>
 <script src="assets/js/app-verrou.js?v=18" defer></script>
 <script src="assets/js/app-visibilite.js?v=4" defer></script><!-- 🔒 Visibilité… : confidentiel partout, 🙈 images masquées (lib/visibilite.php) -->
@@ -1440,7 +1440,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-media-picker.js?v=6" defer></script>
 <script src="assets/js/app-piece-archives.js?v=10" defer></script>
 <script src="assets/js/app-a-la-demande.js?v=59" defer></script><!-- ⏳ les jeux (puzzle, labyrinthe, cartes, plateau… ≈ 0,8 Mo) : chargés la première fois qu’on ouvre le Jeu (la liste et les ?v= sont dans ce fichier) -->
-<script src="assets/js/app-jeu.js?v=49" defer></script>
+<script src="assets/js/app-jeu.js?v=50" defer></script>
 <script src="assets/js/app-chronologie.js?v=24" defer></script>
 <script src="assets/js/app-comparaison.js?v=17" defer></script>
 <script src="assets/js/app-carte-couleurs.js?v=7" defer></script><!-- 🎨 couleurs et formes des sortes sur toutes les cartes (Réglages → Cartes et fonds de carte) -->
@@ -1478,7 +1478,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-pomodoro.js?v=1" defer></script><!-- 🍅 UN seul Pomodoro : le carré ⏱ Minuteur et le widget ⏳ de l’Atelier montrent le même (genealogie-pomodoro) -->
 <script src="assets/js/app-harmony.js?v=11" defer></script>
 <script src="assets/js/app-fonts.js?v=9" defer></script><!-- 🔤 la liste commune des polices (toutes, en familles, + mes polices, ordinateur) et le sélecteur commun -->
-<script src="assets/js/app-ui.js?v=67" defer></script>
+<script src="assets/js/app-ui.js?v=68" defer></script>
 <script src="assets/js/app-menus.js?v=4" defer></script><!-- ⚙ menus d’actions à la carte : « ⚙ Réorganiser ce menu… » au bout de tout ⋯ et clic droit -->
 <script src="assets/js/heritage-cadres.js?v=16" defer></script><!-- 🖌 cadres : trait, couleur, coins des blocs, widgets et sections -->
 <script src="assets/js/heritage-cadres-traits.js?v=5" defer></script><!-- ✏️ Mes traits : dessiner un trait de cadre à soi -->
@@ -1689,7 +1689,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-rapports-v4a.js?v=1" defer></script>
 <script src="assets/js/heritage-rapports.js?v=7" defer></script>
 <script src="assets/js/heritage-editorkeys.js?v=27" defer></script>
-<script src="assets/js/heritage-livrets.js?v=23" defer></script>
+<script src="assets/js/heritage-livrets.js?v=24" defer></script>
 
 <script src="assets/js/heritage-pets.js?v=42" defer></script>
 <script src="assets/js/heritage-especes-animales.js?v=6" defer></script><!-- 🐾 Espèces animales et 🌱 plantes : catalogue, fiche d’une espèce (Wikidata, Commons, GBIF), pack « photos et aires de répartition », bouton « 🐾 L’espèce » des animaux, plantes de la famille -->
@@ -2096,7 +2096,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-mises-a-jour.js?v=3" defer></script>
 <script src="assets/js/heritage-lot.js?v=12" defer></script>
 <script src="assets/js/app-outils-scan-engine.js?v=1" defer></script><!-- 📠 🔦 📏 calculs du Scanner, du Révélateur et de la Mesure (aussi pour Node) -->
-<script src="assets/js/heritage-outils-scan.js?v=3" defer></script><!-- 📠 Scanner de documents, 🔦 Révélateur d’acte, 📏 Mesurer sur une image (Outils de modification) -->
+<script src="assets/js/heritage-outils-scan.js?v=4" defer></script><!-- 📠 Scanner de documents, 🔦 Révélateur d’acte, 📏 Mesurer sur une image (Outils de modification) -->
 <script src="assets/js/heritage-house-vides.js?v=1" defer></script>
 <script src="assets/js/heritage-house-plus.js?v=6" defer></script>
 <script src="assets/js/heritage-cadastre.js?v=5" defer></script>
@@ -2301,7 +2301,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-wikidata.js?v=2" defer></script>
 <script src="assets/js/heritage-wikidata-autour.js?v=1" defer></script>
 <script src="assets/js/app-imports-plus-core.js?v=3" defer></script><script src="assets/js/heritage-releves-nimegue.js?v=1" defer></script><!-- 📤 relevés → Nimègue v3 -->
-<script src="assets/js/heritage-imports-plus.js?v=4" defer></script>
+<script src="assets/js/heritage-imports-plus.js?v=5" defer></script>
 <script src="assets/js/heritage-gedcom-rapport.js?v=5" defer></script>
 <script src="assets/js/heritage-photos-import.js?v=2" defer></script>
 <script src="assets/js/app-apparence.js?v=46" defer></script>

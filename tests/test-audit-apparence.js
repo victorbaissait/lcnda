@@ -117,7 +117,7 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             const slow = {on: false};
             const p = await open({slowRedraw: slow});
             await go(p, '#maintenance/nav_menus', 2500);
-            await p.locator('.reg-a-tabs [data-reg-a-tab]', {hasText: 'Boutons du haut'}).first().click(); /* le prénom et le nom affichés : Menus et colonne › « Boutons du haut » (maquette look-navigation-bilan.html ; avant : Thème et couleurs › « Le reste ») */ await p.fill('#design-form [name="ownerLast"]', 'Martin'); await p.waitForTimeout(1500);
+            await p.locator('.reg-a-tabs [data-reg-a-tab]', {hasText: 'Boutons du haut'}).first().click(); /* le prénom et le nom affichés : Menus et colonne › « Boutons du haut » (maquette look-navigation-bilan.html ; avant : Thème et couleurs › « Le reste ») */ const avant = (await stored(p)).ownerLast ?? ''; assert.notEqual(avant, 'Martin'); await p.fill('#design-form [name="ownerLast"]', 'Martin'); await p.waitForTimeout(1500); // (« avant » : l'essai d'avant a pu fermer son onglet avant que la base reçoive le « ↺ »)
             assert.equal((await stored(p)).ownerLast, 'Martin');
             slow.on = true;
             await p.locator('.toast button:has-text("Annuler")').last().click();
@@ -125,8 +125,8 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             // pendant que l'écran se redessine, un autre changement arrive dans la page (l'ancien formulaire montre encore « Martin »)
             await p.evaluate(() => document.querySelector('#design-form [name="fontScale"]').dispatchEvent(new Event('change', {bubbles: true})));
             await p.waitForTimeout(4000);
-            assert.equal((await stored(p)).ownerLast, '', 'le nom est bien retiré');
-            assert.equal(await p.inputValue('#design-form [name="ownerLast"]'), '');
+            assert.equal((await stored(p)).ownerLast ?? '', avant, 'le nom d’avant est bien revenu');
+            assert.equal(await p.inputValue('#design-form [name="ownerLast"]'), avant);
             slow.on = false; await p.waitForTimeout(1300); await p.ctx.close();
         });
         await t('une taille absurde (fichier, réglage abîmé) : l’app reste lisible, « Normale » proposée', async () => {

@@ -16,6 +16,7 @@ header('Referrer-Policy: no-referrer');
 header('X-LCNDA-Glock: 1');
 $glockName = glock_genealogy_name();
 $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$v = static fn(string $f): string => (string) (@filemtime(dirname(__DIR__) . '/' . $f) ?: 1); // le navigateur garde un an ce qui porte « ?v= » : la date du fichier, jamais un numéro écrit à la main (oublié, l'écran restait à l'ancienne version)
 $lang = i18n_page_lang();
 ?>
 <!doctype html>
@@ -26,7 +27,7 @@ $lang = i18n_page_lang();
     <meta name="color-scheme" content="light dark">
     <meta name="robots" content="noindex">
     <title><?= $e(i18n_t('🔐 Généalogie verrouillée')) ?></title>
-    <link rel="stylesheet" href="assets/css/verrou.css?v=1">
+    <link rel="stylesheet" href="assets/css/verrou.css?v=<?= $v('assets/css/verrou.css') ?>">
     <?php /* 🔐 Avant tout le reste : ce que le navigateur garde de la généalogie verrouillée est retiré (pas seulement quand la page
      * a pu se vider elle-même : onglet fermé, app relancée, écriture tardive d'une réponse arrivée pendant le rechargement).
      *  - les clés « genealogie-* » copiées de la base (réglages, structure n°4 : la base les rend à l'ouverture), ex. le nom du
@@ -81,7 +82,7 @@ $lang = i18n_page_lang();
 </main>
 <script<?= csp_nonce_attr() ?>>window.LCNDA_GENEALOGY = <?= json_encode(glock_key()) ?>; window.INSTALL_CSRF = <?= json_encode(csrf_token()) ?>; window.LCNDA_GLOCK_SCREEN = true;</script>
 <?= i18n_page_script(csp_nonce()) ?>
-<script src="assets/js/app-i18n.js?v=51"></script>
-<script src="assets/js/app-verrou-ecran.js?v=2"></script>
+<script src="assets/js/app-i18n.js?v=<?= $v('assets/js/app-i18n.js') ?>"></script>
+<script src="assets/js/app-verrou-ecran.js?v=<?= $v('assets/js/app-verrou-ecran.js') ?>"></script>
 </body>
 </html>

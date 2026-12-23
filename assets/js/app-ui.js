@@ -1318,12 +1318,14 @@
      * une section ouverte par le code n'est jamais retenue. UI.sectionMemoryKey(details) → la clé (pour les essais). */
     const AUTO_SEC_KEY = 'genealogie-ui-sections-auto', AUTO_SEC_MAX = 600;
     const MENU_CLS = /(^|[\s_-])(menu|menus|menubar|dd|dropdown|pop|popover|picker|combo)($|[\s_-])/i;
+    /** le titre d'une section, sans le bouton « ⋯ » que « Réorganiser » y pose après coup (ui-page-blocs.js) : le nom retenu reste le même avant et après */
+    const autoSum = sum => (sum ? [...sum.childNodes].filter(n => !n.classList?.contains('pb-more')).map(n => n.textContent).join('') : '');
     const autoSkip = d => {
         if (!d || d.matches('[data-ui-section], [data-ui-noremember]') || d.closest('[data-ui-noremember], [contenteditable=""], [contenteditable="true"], [data-ui-off]')) return true;
         if (MENU_CLS.test(d.className || '') || d.closest('nav, [role=menu], [role=menubar], [role=toolbar], [class*=menubar]')) return true;
         const sum = d.querySelector(':scope > summary'); if (!sum) return true;
         if (sum.matches('.button, .icon-button, [class*="-tb"], [class*="-nb"], [class*="tog"], [aria-haspopup]')) return true;
-        const t = (sum.textContent || '').trim();
+        const t = autoSum(sum).trim();
         return !t || /[▾⌄]\s*$/.test(t) || t === '⋯' || t === '…';
     };
     const autoText = v => String(v || '').replace(/\d+/g, '').replace(/[▸▾►▼›»\s]+/g, ' ').trim().toLowerCase().slice(0, 80);
@@ -1334,8 +1336,9 @@
             const id = el.getAttribute('id'); if (id) { ctx = '#' + id.replace(/\d+/g, '#'); break; }
             if (el.matches('dialog')) { ctx = 'dialog.' + (el.classList[0] || ''); break; }
         }
-        const txt = autoText(d.querySelector(':scope > summary')?.textContent);
-        return txt ? `${ctx}|${autoText(d.className)}|${txt}` : '';
+        const txt = autoText(autoSum(d.querySelector(':scope > summary')));
+        // les classes posées après coup (« is-… », « has-… », « pb-… » de Réorganiser les blocs) ne font pas partie du nom : sinon la section n'est pas reconnue à la visite suivante
+        return txt ? `${ctx}|${autoText(String(d.className || '').split(/\s+/).filter(c => !/^(is|has|pb)-/.test(c)).join(' '))}|${txt}` : '';
     };
     UI.sectionMemoryKey = d => (d && !autoSkip(d) ? (d._uiKey ??= autoKey(d)) : '');
     const autoTwins = (d, k) => { const root = d.parentElement?.closest('[id], dialog') || document; let n = 0; root.querySelectorAll('details').forEach(x => { if (x.isConnected && !autoSkip(x) && (x._uiKey ??= autoKey(x)) === k) n++; }); return n; };

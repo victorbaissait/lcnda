@@ -90,6 +90,7 @@
  "— Choisis d’abord une personne —": "— Wähle zuerst eine Person —",
  "— Choisis le sport —": "— Sport wählen —",
  "— comme les fontes d’une sculpture, les mises en scène d’une pièce": "— wie die Güsse einer Skulptur, die Inszenierungen eines Stücks",
+ "— défaut : affiché": "— Standard: angezeigt",
  "— déjà coché": "— schon angekreuzt",
  "— des fiches toutes prêtes à remplir, proposées dans « Nouvelle fiche »": "— fertige Blätter zum Ausfüllen, angeboten in „Neues Blatt“",
  "— dont {k}": "— darunter {k}",
@@ -149,6 +150,7 @@
  "— pas encore noté —": "— noch nicht notiert —",
  "— passe la souris sur un mot à revoir pour l’explication.": "— fahr mit der Maus über ein zu prüfendes Wort für die Erklärung.",
  "— plusieurs valeurs : laisser vide pour ne pas changer —": "— mehrere Werte: leer lassen, um nichts zu ändern —",
+ "— Polices de ton ordinateur —": "— Schriften auf deinem Computer —",
  "— première colonne —": "— erste Spalte —",
  "— qu’il n’existe pas, à notre connaissance, de testament ni de contrat de mariage ;": "— dass nach unserem Wissen weder ein Testament noch ein Ehevertrag besteht;",
  "— qu’il n’y a pas de procès en cours sur la succession ;": "— dass kein Rechtsstreit über den Nachlass anhängig ist;",
@@ -1494,6 +1496,7 @@
  "(comme le trait)": "(wie die Linie)",
  "(comme tu l’écris dans tes recherches)": "(wie du es in deinen Recherchen schreibst)",
  "(commun, voir {n})": "(gemeinsam, siehe {n})",
+ "(commune française)": "(französische Gemeinde)",
  "(commune)": "(Gemeinde)",
  "(compte comme fait)": "(zählt als erledigt)",
  "(connu)": "(bekannt)",
@@ -16827,6 +16830,7 @@
  "🖨 Sortie imprimeur (PDF/X, CMJN)…": "🖨 Druckausgabe (PDF/X, CMYK)…",
  "🖨 Tableau pour le notaire": "🖨 Tafel für den Notar",
  "🖱 Aide de la souris (molette, glisser)": "🖱 Mausbedienung (Mausrad, ziehen)",
+ "🖱️ Clique et fais glisser sur la photo pour délimiter la zone où apparaît la personne, puis remplis le formulaire.": "🖱️ Klicke und ziehe auf dem Foto, um den Bereich mit der Person einzugrenzen, und fülle dann das Formular aus.",
  "🖱 Comportement": "🖱 Verhalten",
  "🖱 Glisser le mail dans l’app": "🖱 E-Mail in die App ziehen",
  "🖱 Glisser le mail dans l’app (ou sur le bureau)": "🖱 E-Mail in die App ziehen (oder auf den Desktop)",
@@ -21121,10 +21125,18 @@
  "Acte de succession": "Nachlassurkunde",
  "acte de succession jeté": "weggeworfene Nachlassurkunde",
  "acte de ta famille": "Urkunde deiner Familie",
+ "acte déjà importé": {
+  "one": "schon importierte Urkunde",
+  "other": "schon importierte Urkunden"
+ },
  "Acte délié de la fiche.": "Urkunde vom Eintrag gelöst.",
  "Acte demandé": "Gewünschte Urkunde",
  "Acte en latin difficile à lire": "Urkunde auf Latein, schwer lesbar",
  "Acte I": "Akt I",
+ "acte importé": {
+  "one": "importierte Urkunde",
+  "other": "importierte Urkunden"
+ },
  "acte intégral": "vollständige Urkunde",
  "Acte introuvable (déjà supprimé ?).": "Urkunde nicht gefunden (schon gelöscht?).",
  "Acte introuvable (ou de plus de 100 ans : il est sans doute en ligne aux archives).": "Urkunde nicht gefunden (oder älter als 100 Jahre: Sie ist wohl online im Archiv).",
@@ -21145,6 +21157,10 @@
  "acte notarié": "notarielle Urkunde",
  "Acte notarié": "Notariatsurkunde",
  "Acte notarié (Minutier central)": "Notariatsurkunde (Minutier central)",
+ "acte ou document": {
+  "one": "Urkunde oder Dokument",
+  "other": "Urkunden oder Dokumente"
+ },
  "Acte ou document": "Urkunde oder Dokument",
  "Acte ou document d’archives": "Urkunde oder Archivdokument",
  "Acte ou document manquant": "Urkunde oder Dokument fehlt",
@@ -21413,6 +21429,10 @@
  "adoucit le grain sans perdre les contours": "glättet das Korn, ohne die Konturen zu verlieren",
  "Adoucit les bords de l’objet sur cette largeur, comme un flou du pourtour.": "Macht die Kanten des Objekts auf dieser Breite weich, wie eine Unschärfe am Rand.",
  "Adour-Garonne": "Adour-Garonne",
+ "adresse": {
+  "one": "Adresse",
+  "other": "Adressen"
+ },
  "Adresse": "Adresse",
  "Adresse : ……………………………………………………": "Adresse: ……………………………………………………",
  "Adresse : {a}": "Adresse: {a}",
@@ -21526,6 +21546,10 @@
  "Adresse non vérifiée": "Adresse nicht geprüft",
  "Adresse où envoyer le formulaire": "Adresse, an die das Formular gesendet wird",
  "adresse pas trouvée dans la BDNB": "Adresse nicht in der BDNB gefunden",
+ "adresse placée": {
+  "one": "platzierte Adresse",
+  "other": "platzierte Adressen"
+ },
  "Adresse privée, locale ou introuvable : pas essayée.": "Private, lokale oder unauffindbare Adresse: nicht versucht.",
  "Adresse qui reçoit le formulaire (https://…)": "Adresse, die das Formular empfängt (https://…)",
  "Adresse refusée : ce n’est pas le site enregistré.": "Adresse abgelehnt: nicht die gespeicherte Website.",
@@ -21546,8 +21570,16 @@
  "Adresse refusée : seuls les fichiers de data.gouv.fr sont téléchargés.": "Adresse abgelehnt: Nur Dateien von data.gouv.fr werden heruntergeladen.",
  "Adresse refusée (seules les adresses de la bibliothèque en ligne sont permises).": "Adresse abgelehnt (nur Adressen der Online-Bibliothek sind erlaubt).",
  "Adresse refusée.": "Adresse abgelehnt.",
+ "adresse replacée": {
+  "one": "neu platzierte Adresse",
+  "other": "neu platzierte Adressen"
+ },
  "Adresse retirée du carnet": "Adresse aus dem Adressbuch entfernt",
  "Adresse sur la carte": "Adresse auf der Karte",
+ "adresse trouvée": {
+  "one": "gefundene Adresse",
+  "other": "gefundene Adressen"
+ },
  "Adresse vérifiée": "Adresse geprüft",
  "Adresse WebDAV du dossier": "WebDAV-Adresse des Ordners",
  "Adresse WebDAV refusée.": "WebDAV-Adresse abgelehnt.",
@@ -21685,6 +21717,7 @@
  "Afficher les SOSA manquants": "Fehlende Kekulé-Nummern zeigen",
  "Afficher les thèmes masqués": "Ausgeblendete Themen anzeigen",
  "Afficher les valeurs": "Werte anzeigen",
+ "Afficher les zones sur la photo": "Die Bereiche auf dem Foto anzeigen",
  "Afficher ou masquer la transcription": "Transkription ein- oder ausblenden",
  "Afficher ou masquer tout le groupe d’un coup": "Die ganze Gruppe auf einmal zeigen oder ausblenden",
  "Afficher plus ({n})": "Mehr anzeigen ({n})",
@@ -22076,6 +22109,10 @@
  "Aitoff": "Aitoff",
  "Ajaccio et environs": "Ajaccio und Umgebung",
  "ajourné (à revoir l’année suivante)": "zurückgestellt (im Folgejahr erneut zu mustern)",
+ "ajout": {
+  "one": "Ergänzung",
+  "other": "Ergänzungen"
+ },
  "Ajout": "Hinzugefügt",
  "Ajout annulé.": "Hinzufügen rückgängig gemacht.",
  "ajout au-dessus de la ligne": "Einfügung über der Zeile",
@@ -22736,6 +22773,7 @@
  "Ajouter la part {n}…": "Teil {n} hinzufügen…",
  "Ajouter la recherche": "Suche hinzufügen",
  "Ajouter la règle": "Regel hinzufügen",
+ "Ajouter la relation": "Die Beziehung hinzufügen",
  "Ajouter la réponse reçue": "Erhaltene Antwort hinzufügen",
  "Ajouter la source": "Quelle hinzufügen",
  "Ajouter la source et un événement « Lieu de résidence » à sa fiche": "Quelle und ein Ereignis „Wohnort“ zu seinem Eintrag hinzufügen",
@@ -22919,6 +22957,7 @@
  "Ajouter une personne - page": "Person hinzufügen - Seite",
  "Ajouter une personne à ce foyer": "Person zu diesem Haushalt hinzufügen",
  "Ajouter une personne à la main": "Person von Hand hinzufügen",
+ "Ajouter une personne à la sépulture": "Eine Person zur Grabstätte hinzufügen",
  "Ajouter une personne après l’enregistrement": "Nach dem Speichern eine Person hinzufügen",
  "Ajouter une personne de l’acte": "Person aus der Urkunde hinzufügen",
  "Ajouter une personne des fiches…": "Eine Person aus den Karteikarten hinzufügen…",
@@ -23594,6 +23633,10 @@
  "Animal : titres et concours": "Tier: Titel und Wettbewerbe",
  "Animal (nom, bague…)": "Tier (Name, Ring…)",
  "Animal accueilli": "Pflegetier",
+ "animal correspond": {
+  "one": "Tier passt",
+  "other": "Tiere passen"
+ },
  "Animal de la ferme (vache, chèvre, mouton…)": "Nutztier (Kuh, Ziege, Schaf …)",
  "animal déjà là": {
   "one": "Tier schon da",
@@ -24786,6 +24829,10 @@
  "Armoire lorraine": "Lothringer Schrank",
  "Armoire métallique d’atelier": "Metall-Werkstattschrank",
  "Armoire normande": "Normannischer Schrank",
+ "armoirie": {
+  "one": "Wappen",
+  "other": "Wappen"
+ },
  "Armoiries": "Wappen",
  "Armoiries (nom)": "Wappen (Name)",
  "Armoiries de {c}": "Wappen von {c}",
@@ -25062,7 +25109,10 @@
  "Artisanat et industrie": "Handwerk und Industrie",
  "Artisans": "Handwerker",
  "artisans, commerce": "Handwerk, Handel",
- "artiste": "Künstler",
+ "artiste": {
+  "one": "Künstler",
+  "other": "Künstler"
+ },
  "Artiste": "Künstler",
  "ARTISTE": "KÜNSTLER",
  "Artiste / auteur": "Künstler / Autor",
@@ -25169,6 +25219,8 @@
  "associé à un formulaire": "formularzugehörig",
  "associé de": "Teilhaber von",
  "associé en affaires de": "Geschäftspartner von",
+ "Associe une ou plusieurs battues à cette enquête.": "Verknüpfe eine oder mehrere Suchaktionen mit dieser Recherche.",
+ "Associe une ou plusieurs enquêtes à cette battue.": "Verknüpfe eine oder mehrere Recherchen mit dieser Suchaktion.",
  "associé, gérant…": "Teilhaber, Geschäftsführer…",
  "associée": "assoziiert",
  "associée à une autre": "einer anderen angegliedert",
@@ -26769,6 +26821,7 @@
  "Aucun raccourci.": "Keine Verknüpfung.",
  "Aucun rang à montrer : vérifie les chiffres.": "Kein Rang anzuzeigen: prüfe die Zahlen.",
  "aucun rappel": "keine Erinnerung",
+ "Aucun rappel": "Keine Erinnerung",
  "Aucun rappel à faire.": "Keine offene Erinnerung.",
  "Aucun rappel à venir.": "Keine anstehende Erinnerung.",
  "Aucun rappel ne tombe pendant ton absence.": "Keine Erinnerung fällt in deine Abwesenheit.",
@@ -28381,6 +28434,10 @@
   "one": "weiteres ausführliches Patent",
   "other": "weitere ausführliche Patente"
  },
+ "autre cadre": {
+  "one": "weiterer Kasten",
+  "other": "weitere Kästen"
+ },
  "autre carte": {
   "one": "weitere Karte",
   "other": "weitere Karten"
@@ -28405,6 +28462,10 @@
  "Autre couleur pour les notes": "Andere Farbe für Notizen",
  "Autre couleur…": "Andere Farbe…",
  "Autre courrier suivi": "Anderer verfolgter Brief",
+ "autre date": {
+  "one": "weiteres Datum",
+  "other": "weitere Daten"
+ },
  "Autre date": "Anderes Datum",
  "Autre découverte": "Andere Entdeckung",
  "Autre demande": "Andere Anfrage",
@@ -28489,7 +28550,19 @@
  "Autre ou je ne sais pas": "Andere oder weiß nicht",
  "Autre papier": "Anderes Dokument",
  "Autre parent": "Anderer Elternteil",
+ "autre passage": {
+  "one": "weiterer Auftritt",
+  "other": "weitere Auftritte"
+ },
+ "autre personne": {
+  "one": "weitere Person",
+  "other": "weitere Personen"
+ },
  "Autre personne": "Andere Person",
+ "autre photo": {
+  "one": "weiteres Foto",
+  "other": "weitere Fotos"
+ },
  "Autre pièce": "Anderes Dokument",
  "autre piste": {
   "one": "weitere Spur",
@@ -30111,6 +30184,10 @@
  "Blanc gardé (partagé de chaque côté)": "Behaltene Pause (auf beide Seiten verteilt)",
  "Blanc plus long que": "Pause länger als",
  "Blanc pur": "Reines Weiß",
+ "blanc raccourci": {
+  "one": "gekürzte Pause",
+  "other": "gekürzte Pausen"
+ },
  "Blanc sur noir, titres en jaune": "Weiß auf Schwarz, Überschriften gelb",
  "Blanc, à colorier": "Weiß, zum Ausmalen",
  "blanche": {
@@ -31347,7 +31424,10 @@
  "cache une partie de la pochette": "verdeckt einen Teil des Covers",
  "cache une partie du dessin": "verdeckt einen Teil der Zeichnung",
  "Cache-cache dans le jardin": "Verstecken im Garten",
- "cachée": "ausgeblendet",
+ "cachée": {
+  "one": "ausgeblendet",
+  "other": "ausgeblendet"
+ },
  "Cachée": "Ausgeblendet",
  "Cachée : clique pour la montrer": "Ausgeblendet: Klicke, um sie zu zeigen",
  "Cachée : ni bloc, ni liste, ni résultat dans la recherche.": "Verborgen: kein Block, keine Liste, kein Suchergebnis.",
@@ -32110,7 +32190,11 @@
  "Carnets, journaux, livres de comptes, poèmes, avec les scans.": "Notizbücher, Tagebücher, Rechnungsbücher, Gedichte, mit Scans.",
  "Carottes": "Karotten",
  "Carport": "Carport",
- "carré": "quadratisch",
+ "carré": {
+  "one": "Quadrat",
+  "other": "Quadrate",
+  "word": "quadratisch"
+ },
  "Carré": "Quadrat",
  "Carré — 1080 × 1080": "Quadrat — 1080 × 1080",
  "Carré « {n} » créé": "Feld „{n}“ erstellt",
@@ -32155,7 +32239,11 @@
  "Carré potager surélevé": "Hochbeet",
  "carré vide": "leeres Quadrat",
  "Carré, allée, numéro": "Feld, Reihe, Nummer",
- "carreau": "Karo",
+ "carreau": {
+  "one": "Rasterfeld",
+  "other": "Rasterfelder",
+  "word": "Karo"
+ },
  "carreau {s}": "Gitterzelle {s}",
  "Carreau de dentellière": "Klöppelkissen",
  "Carreaux": "Karos",
@@ -32918,6 +33006,10 @@
   "one": "Zelle geändert",
   "other": "Zellen geändert"
  },
+ "case montrée": {
+  "one": "angezeigtes Feld",
+  "other": "angezeigte Felder"
+ },
  "Case oui / non": "Kästchen ja / nein",
  "Case pâlie (opacité)": "Verblasstes Kästchen (Deckkraft)",
  "Case précédente": "Vorheriges Feld",
@@ -33035,6 +33127,10 @@
  "catalogues des Salons sur Gallica ↗": "Salonkataloge auf Gallica ↗",
  "Catalogues Manufrance": "Manufrance-Kataloge",
  "Catastrophe": "Katastrophe",
+ "catastrophe naturelle": {
+  "one": "Naturkatastrophe",
+  "other": "Naturkatastrophen"
+ },
  "catastrophes": "Katastrophen",
  "Catastrophes du monde": "Katastrophen der Welt",
  "Catastrophes minières en France": "Grubenunglücke in Frankreich",
@@ -34201,6 +34297,7 @@
  "Ce que je sais de mes ancêtres": "Was ich über meine Vorfahren weiß",
  "Ce que je sais de mes ancêtres (6 = tout)": "Was ich über meine Vorfahren weiß (6 = alles)",
  "Ce que je sais de mes ancêtres (exemple inventé)": "Was ich über meine Vorfahren weiß (erfundenes Beispiel)",
+ "Ce que je sais déjà": "Was ich schon weiß",
  "Ce que je sais des personnes de ma base": "Was ich über die Personen meiner Datenbank weiß",
  "Ce que je souhaite": "Was ich mir wünsche",
  "Ce que je souhaite pour ma recherche": "Was ich mir für meine Forschung wünsche",
@@ -34229,6 +34326,7 @@
  "Ce que l’enquête a établi": "Was die Recherche ergeben hat",
  "Ce que l’héritier te renvoie après avoir rempli le questionnaire.": "Was dir der Erbe nach dem Ausfüllen zurückschickt.",
  "Ce que l’IA dit arrive en piste à vérifier (Supposé au plus). C’est toi qui décides.": "Was die KI sagt, kommt als zu prüfende Spur (höchstens Vermutet). Du entscheidest.",
+ "Ce que l'on cherche": "Was gesucht wird",
  "Ce que l’on cherche": "Was wir suchen",
  "Ce que l’on cherche :": "Was wir suchen:",
  "Ce que l’on compare": "Was verglichen wird",
@@ -34393,6 +34491,7 @@
  "Ce qui a été répondu": "Was geantwortet wurde",
  "Ce qui a été supprimé sera remis.": "Gelöschtes wird zurückgelegt.",
  "Ce qui a été trouvé": "Was gefunden wurde",
+ "Ce qui a été vu, homonyme, doute, page à reprendre…": "Was angesehen wurde, Namensvetter, Zweifel, Seite zum Weiterlesen …",
  "Ce qui a fait rire, le souvenir": "Worüber gelacht wurde, die Erinnerung",
  "Ce qui a le plus changé depuis mon enfance.": "Was sich seit meiner Kindheit am meisten verändert hat.",
  "Ce qui arrive": "Was geschieht",
@@ -37782,6 +37881,7 @@
  "Choisis ce que tu dessines, puis : {a} — un clic par point, double-clic ou Entrée pour finir (les courbes se lissent toutes seules) ; {b} — glisse un rectangle ; {c} — un clic.": "Wähle, was du zeichnest, dann: {a} — ein Klick pro Punkt, Doppelklick oder Eingabe zum Beenden (Kurven glätten sich von selbst); {b} — zieh ein Rechteck; {c} — ein Klick.",
  "Choisis ce que tu vois": "Wähle, was du siehst",
  "Choisis ce que tu vois sur ta photo : les images qui ne l’ont pas s’effacent. Tout se calcule sur cet ordinateur.": "Wähle, was du auf deinem Foto siehst: Bilder ohne das verschwinden. Alles wird auf diesem Computer berechnet.",
+ "Choisis ce qui s’affiche dans la section Identité de la fiche personne. Ces options ne s’appliquent pas à l’arbre généalogique.": "Wähle, was im Abschnitt „Identität“ eines Personeneintrags angezeigt wird. Diese Optionen gelten nicht für den Stammbaum.",
  "Choisis ce qui te ressemble : l’app s’ouvre avec les bons onglets et le bon premier écran. Tu pourras tout changer après.": "Wähle, was zu dir passt: Die App öffnet sich mit den passenden Reitern und dem passenden ersten Bildschirm. Du kannst später alles ändern.",
  "Choisis cette personne dans la colonne de gauche.": "Wähle diese Person in der linken Spalte.",
  "Choisis comment ajouter cet élément.": "Wähle, wie dieses Element hinzugefügt wird.",
@@ -37899,6 +37999,7 @@
  "Choisis d’abord une personne de départ (dans l’arbre).": "Wähle zuerst eine Ausgangsperson (im Stammbaum).",
  "Choisis d’abord une personne de départ (sa fiche → « Personne de départ »).": "Wähle zuerst eine Ausgangsperson (ihr Profil → „Ausgangsperson“).",
  "Choisis d’abord une personne de départ.": "Wähle zuerst eine Ausgangsperson.",
+ "Choisis d’abord une personne pour voir ses événements.": "Wähle zuerst eine Person, um ihre Ereignisse zu sehen.",
  "Choisis d’abord une personne.": "Wähle zuerst eine Person.",
  "Choisis d’abord une photo.": "Wähle zuerst ein Foto.",
  "Choisis d’abord une pièce en bas.": "Wähle zuerst unten ein Teil.",
@@ -37993,6 +38094,7 @@
  "Choisis l’image du recto (la vue).": "Wähle das Bild der Vorderseite (die Ansicht).",
  "Choisis l’image du recto.": "Wähle das Bild der Vorderseite.",
  "Choisis la bonne réponse parmi 4. Les règles complètes sont dans le « ? » de la partie.": "Wähle die richtige Antwort unter 4. Die vollständigen Regeln stehen im „?“ der Partie.",
+ "Choisis la bonne réponse.": "Wähle die richtige Antwort.",
  "Choisis la colonne qui dit la sorte d’événement (Baptême, Décès…).": "Wähle die Spalte mit der Art des Ereignisses (Taufe, Tod…).",
  "Choisis la colonne qui fait les colonnes du tableau (le mieux : une de tes colonnes « Menu déroulant » ou « Case à cocher », pour pouvoir glisser les fiches de l’une à l’autre).": "Wähle die Spalte, die die Spalten der Tafel bildet (am besten eine deiner Spalten „Auswahlliste“ oder „Kontrollkästchen“, damit du Einträge hin- und herziehen kannst).",
  "Choisis la commune : ses coordonnées seront reprises": "Wähle die Gemeinde: ihre Koordinaten werden übernommen",
@@ -38468,7 +38570,6 @@
  "Choisis une zone de texte.": "Wähle ein Textfeld.",
  "Choisis-le dans le Répertoire des vivants, ou garde son nom écrit (« ✎ Garder le texte »).": "Wähle ihn im Verzeichnis der Lebenden, oder behalte den geschriebenen Namen („✎ Text behalten“).",
  "Choisis…": "Wähle…",
- "Choisissez la bonne réponse.": "Wähle die richtige Antwort.",
  "choix": {
   "one": "Option",
   "other": "Optionen"
@@ -38655,6 +38756,10 @@
  "Circonscriptions législatives (depuis 2012)": "Wahlkreise der Nationalversammlung (seit 2012)",
  "Circonstance": "Umstand",
  "Circos (pistes autour d’un cercle et liens)": "Circos (Spuren um einen Kreis und Verbindungen)",
+ "circuit": {
+  "one": "Rundgang",
+  "other": "Rundgänge"
+ },
  "Circuit de train électrique": "Modelleisenbahn",
  "Circuit de voitures": "Autorennbahn",
  "Circuit enregistré.": "Rundreise gespeichert.",
@@ -39104,6 +39209,9 @@
  "Clique sur la carte à l’endroit de « {name} » (Échap pour laisser).": "Klicke auf der Karte dorthin, wo „{name}“ liegt (Esc zum Abbrechen).",
  "Clique sur la carte à l’endroit de la ville (Échap pour annuler).": "Klicke auf der Karte an die Stelle der Stadt (Esc zum Abbrechen).",
  "Clique sur la carte pour poser chaque coin de la zone (glisse pour te déplacer, molette ou + − pour zoomer).": "Klick auf die Karte, um jede Ecke des Gebiets zu setzen (ziehen zum Verschieben, Mausrad oder + − zum Zoomen).",
+ "Clique sur la carte pour poser le marqueur.": "Klicke auf die Karte, um die Markierung zu setzen.",
+ "Clique sur la carte pour poser le marqueur. Utilise le zoom pour affiner. Lieu": "Klicke auf die Karte, um die Markierung zu setzen. Zoome, um sie zu verfeinern. Ort",
+ "Clique sur la carte pour poser le marqueur. Utilise le zoom pour affiner. Lieu : <strong>{place}</strong>": "Klicke auf die Karte, um die Markierung zu setzen. Nutze den Zoom zum Verfeinern. Ort: <strong>{place}</strong>",
  "Clique sur la carte pour poser le point (glisse pour te déplacer, molette ou + − pour zoomer).": "Klicke auf die Karte, um den Punkt zu setzen (ziehen zum Verschieben, Mausrad oder + − zum Zoomen).",
  "Clique sur la carte pour poser le point. Échap pour arrêter.": "Klicke auf die Karte, um den Punkt zu setzen. Esc zum Abbrechen.",
  "Clique sur la carte pour poser les coins de la parcelle.": "Klicke auf die Karte, um die Ecken der Parzelle zu setzen.",
@@ -39200,9 +39308,6 @@
  "Cliquer une heure fait écouter ce passage. Export en .txt, .srt, .vtt : ⤓ Exporter → 📝 Texte et repères. Le texte est cherchable dans la base.": "Ein Klick auf eine Zeit spielt diese Stelle ab. Export als .txt, .srt, .vtt: ⤓ Exportieren → 📝 Text und Marken. Der Text ist in der Datenbank durchsuchbar.",
  "Cliquer une photo l’ouvre en grand (clavier, doigt, légende, date, lieu, personnes)": "Ein Klick auf ein Foto öffnet es groß (Tastatur, Finger, Bildunterschrift, Datum, Ort, Personen)",
  "cliquetis rapides par séries": "schnelles Rattern in Serien",
- "Cliquez sur la carte pour poser le marqueur.": "Klicke auf die Karte, um die Markierung zu setzen.",
- "Cliquez sur la carte pour poser le marqueur. Utilisez le zoom pour affiner. Lieu": "Klicke auf die Karte, um die Markierung zu setzen. Zoome, um sie zu verfeinern. Ort",
- "Cliquez sur la carte pour poser le marqueur. Utilisez le zoom pour affiner. Lieu : <strong>{place}</strong>": "Klicke auf die Karte, um die Markierung zu setzen. Nutze den Zoom zum Verfeinern. Ort: <strong>{place}</strong>",
  "Clochard": "Arschloch",
  "cloche": "Glocke",
  "Cloche de puja": "Puja-Glocke",
@@ -39556,8 +39661,14 @@
  "Coefficient de consanguinité de leurs enfants : F ≈ {f} (1/{n}).": "Inzuchtkoeffizient ihrer Kinder: F ≈ {f} (1/{n}).",
  "Coefficient de consanguinité F = {f}": "Inzuchtkoeffizient F = {f}",
  "Coefficient de Wright, d’après les ancêtres connus": "Wright-Koeffizient, nach den bekannten Vorfahren",
- "coéquipier": "Mannschaftskamerad",
- "coéquipière": "Mannschaftskameradin",
+ "coéquipier": {
+  "one": "Mannschaftskamerad",
+  "other": "Mannschaftskameraden"
+ },
+ "coéquipière": {
+  "one": "Mannschaftskameradin",
+  "other": "Mannschaftskameradinnen"
+ },
  "coéquipière, binôme…": "Mannschaftskameradin, Partner…",
  "Coéquipiers": "Mannschaftskameraden",
  "cœur": "Herz",
@@ -39603,6 +39714,10 @@
  "Coiffeuse d’enfant": "Kinderfrisiertisch",
  "Coiffeuse moderne à miroir rond": "Moderne Frisierkommode mit rundem Spiegel",
  "Coiffures et barbes": "Frisuren und Bärte",
+ "coin": {
+  "one": "Ecke",
+  "other": "Ecken"
+ },
  "Coin": "Ecke",
  "coin (dernière branche)": "Ecke (letzter Zweig)",
  "Coin à filet arrondi": "Ecke mit runder Linie",
@@ -40923,6 +41038,10 @@
  "Compris, mais ta base n’a pas assez de données pour ça (ou les filtres sont trop serrés).": "Verstanden, aber deine Datenbank hat dafür nicht genug Daten (oder die Filter sind zu eng).",
  "compromis agréable": "angenehmer Kompromiss",
  "compromis très étudié": "gründlich erforschter Kompromiss",
+ "comptage": {
+  "one": "Zählung",
+  "other": "Zählungen"
+ },
  "Comptage": "Zählung",
  "Comptage : {n} lignes.": "Strichliste: {n} Zeilen.",
  "Comptage ajouté.": "Zählung hinzugefügt.",
@@ -42391,7 +42510,10 @@
  "coulé : {ship} ({kind})": "versenkt: {ship} ({kind})",
  "coulé ! {s} est au fond.": "versenkt! {s} liegt auf dem Grund.",
  "Coule la flotte de l’autre avant qu’il ne coule la tienne : contre l’ordinateur, ou à deux sur le même écran. Les navires peuvent porter le nom de tes ancêtres.": "Versenke die Flotte des anderen, bevor er deine versenkt: gegen den Computer oder zu zweit am selben Bildschirm. Die Schiffe können die Namen deiner Vorfahren tragen.",
- "couleur": "Farbe",
+ "couleur": {
+  "one": "Farbe",
+  "other": "Farben"
+ },
  "Couleur": "Farbe",
  "Couleur : « à vérifier »": "Farbe: „zu prüfen“",
  "Couleur : {m} · force : nombre de personnes": "Farbe: {m} · Stärke: Anzahl der Personen",
@@ -43052,6 +43174,7 @@
  "Couleurs des générations": "Farben der Generationen",
  "Couleurs des images": "Farben der Bilder",
  "Couleurs des lignes": "Zeilenfarben",
+ "Couleurs des niveaux": "Farben der Stufen",
  "Couleurs des niveaux enregistrées.": "Farben der Stufen gespeichert.",
  "Couleurs des statistiques": "Farben der Statistik",
  "Couleurs des wagons": "Farben der Wagen",
@@ -43110,6 +43233,10 @@
   "other": "Züge"
  },
  "coup de glotte": "Knacklaut",
+ "coupe": {
+  "one": "Schnitt",
+  "other": "Schnitte"
+ },
  "Coupe": "Schnitt",
  "coupé": "abgeschnitten",
  "Coupé": "Geteilt",
@@ -43821,7 +43948,10 @@
  "crinoïdes": "Seelilien",
  "Crinoline (jupe très large)": "Krinoline (sehr weiter Rock)",
  "cris en dents de scie qui descendent": "absteigende Sägezahnschreie",
- "crise": "Krise",
+ "crise": {
+  "one": "Krise",
+  "other": "Krisen"
+ },
  "Crise": "Krise",
  "Crises : « Le monde autour » (Wikipédia et autres, CC BY-SA 4.0)": "Krisen: „Die Welt ringsum“ (Wikipedia u. a., CC BY-SA 4.0)",
  "Crises et épidémies (les années où les décès montent)": "Krisen und Epidemien (die Jahre, in denen die Todesfälle steigen)",
@@ -45113,6 +45243,10 @@
  "Date incorrecte : écris-la comme le calendrier la propose.": "Falsches Datum: Schreib es so, wie der Kalender es vorschlägt.",
  "Date incorrecte.": "Falsches Datum.",
  "Date julienne": "Julianisches Datum",
+ "date laissée": {
+  "one": "ausgelassenes Datum",
+  "other": "ausgelassene Daten"
+ },
  "Date limite d’envoi": "Einsendeschluss",
  "Date mise dans l’événement.": "Datum in das Ereignis übernommen.",
  "date modifiée": {
@@ -46302,6 +46436,10 @@
  "Déjà dans l’app…": "Schon in der App…",
  "Déjà dans l’arbre.": "Schon im Baum.",
  "Déjà dans l’enquête (doublons, laissés de côté)": "Schon in der Recherche (Doppelte, beiseitegelassen)",
+ "déjà dans la base": {
+  "one": "schon in der Datenbank",
+  "other": "schon in der Datenbank"
+ },
  "Déjà dans la base": "Schon in der Datenbank",
  "Déjà dans la grille.": "Bereits in der Tabelle.",
  "Déjà dans la liste.": "Schon in der Liste.",
@@ -46316,6 +46454,10 @@
  "déjà dans les indices": "schon bei den Hinweisen",
  "déjà dans les médias": "schon in den Medien",
  "Déjà dans Mes niveaux : {n}": "Schon in Meine Level: {n}",
+ "déjà dans ta base, laissée": {
+  "one": "schon in deiner Datenbank, ausgelassen",
+  "other": "schon in deiner Datenbank, ausgelassen"
+ },
  "déjà dans ta base, reprise": "schon in deiner Datenbank, wiederverwendet",
  "déjà dans ta liste": "schon in deiner Liste",
  "déjà dans ton cadastre": "schon in deinem Kataster",
@@ -46832,7 +46974,10 @@
  "Dépenses": "Ausgaben",
  "Dépenses de {nm}": "Ausgaben für {nm}",
  "Dépenses et abonnements de recherche.": "Ausgaben und Abonnements für die Forschung.",
- "déplacé": "verschoben",
+ "déplacé": {
+  "one": "verschoben",
+  "other": "verschoben"
+ },
  "Déplacé": "Verschoben",
  "Déplacé : {n}": "Verschoben: {n}",
  "Déplacé : {n} sur {total}": "Verschoben: {n} von {total}",
@@ -48443,7 +48588,10 @@
  "déverrouillé": "entsperrt",
  "Déverrouillé": "Entsperrt",
  "Déverrouillé : tu peux le changer.": "Entsperrt: du kannst es ändern.",
- "déverrouillée": "entsperrt",
+ "déverrouillée": {
+  "one": "entsperrt",
+  "other": "entsperrt"
+ },
  "Déverrouiller": "Entsperren",
  "Déverrouiller : {n}": "Entsperren: {n}",
  "Déverrouiller (⌘L)": "Entsperren (⌘L)",
@@ -49068,6 +49216,7 @@
  "Documents à emporter": "Mitzunehmende Unterlagen",
  "documents cochés": "Dokumente angehakt",
  "Documents de justice qui concernent un mineur : 100 ans après leur date": "Gerichtsakten über Minderjährige: 100 Jahre nach ihrem Datum",
+ "Documents déjà disponibles": "Schon verfügbare Dokumente",
  "Documents disponibles": "Verfügbare Dokumente",
  "Documents du recensement": "Dokumente der Volkszählung",
  "Documents en Word": "Dokumente als Word",
@@ -49773,6 +49922,10 @@
  "Douane": "Zoll",
  "Douanier": "Zöllner",
  "Douaumont et ses environs en avril 1916 (IGN)": "Douaumont und Umgebung im April 1916 (IGN)",
+ "doublage": {
+  "one": "Synchronrolle",
+  "other": "Synchronrollen"
+ },
  "Doublages et voix": "Synchronisation und Sprechrollen",
  "Double": "Doppelt",
  "Double (2)": "Doppelt (2)",
@@ -50642,6 +50795,10 @@
  "Écran indisponible.": "Bildschirm nicht verfügbar.",
  "Écran introuvable.": "Bildschirm nicht gefunden.",
  "Écran noir": "Schwarzer Bildschirm",
+ "écran ou outil trouvé": {
+  "one": "gefundene Ansicht oder gefundenes Werkzeug",
+  "other": "gefundene Ansichten oder Werkzeuge"
+ },
  "Écran précédent": "Vorheriger Bildschirm",
  "Écran précédent (Alt + ← ; existait déjà)": "Vorherige Ansicht (Alt + ←; gab es schon)",
  "Écran seulement": "Nur Bildschirm",
@@ -52842,6 +52999,10 @@
  "Enfant (vers toi)": "Kind (in deine Richtung)",
  "Enfant {n}": "Kind {n}",
  "enfant après 45 ans (mère) ou 60 ans (père)": "Kind nach 45 (Mutter) oder 60 (Vater)",
+ "enfant connu": {
+  "one": "bekanntes Kind",
+  "other": "bekannte Kinder"
+ },
  "Enfant d’environ {a} ans": "Kind von etwa {a} Jahren",
  "enfant de": "Kind von",
  "enfant de {list}": "Kind von {list}",
@@ -53043,6 +53204,7 @@
  "enquête en pause": "pausierte Recherche",
  "Enquête enregistrée.": "Recherche gespeichert.",
  "Enquête et intitulé obligatoires": "Recherche und Bezeichnung erforderlich",
+ "ENQUÊTE GÉNÉALOGIQUE": "AHNENFORSCHUNGS-RECHERCHE",
  "Enquête introuvable": "Recherche nicht gefunden",
  "Enquête introuvable dans le snapshot.": "Recherche in der Momentaufnahme nicht gefunden.",
  "Enquête introuvable.": "Recherche nicht gefunden.",
@@ -54822,7 +54984,10 @@
  "Étirée comme le morceau": "Gestreckt wie das Teil",
  "Étirer": "Strecken",
  "Étirer la couleur comme au doigt": "Die Farbe wie mit dem Finger verwischen",
- "étoile": "Stern",
+ "étoile": {
+  "one": "Stern",
+  "other": "Sterne"
+ },
  "Étoile": "Stern",
  "Étoile (E)": "Stern (E)",
  "Étoile (S)": "Stern (S)",
@@ -54946,6 +55111,11 @@
  "événement confidentiel": "vertrauliches Ereignis",
  "Événement confidentiel : caché en consultation, dans les exports, les partages et le site.": "Vertrauliches Ereignis: ausgeblendet in der Ansicht, in Exporten, Freigaben und auf der Website.",
  "Événement confidentiel : rien n’est envoyé à un service extérieur.": "Vertrauliches Ereignis: nichts geht an einen externen Dienst.",
+ "ÉVÉNEMENT D’ENQUÊTE": "RECHERCHE-EREIGNIS",
+ "événement daté": {
+  "one": "datiertes Ereignis",
+  "other": "datierte Ereignisse"
+ },
  "Événement de l’arbre qui colle avec la photo": "Ereignis im Stammbaum, das zum Foto passt",
  "Événement de santé créé.": "Gesundheitsereignis erstellt.",
  "Événement de santé enregistré.": "Gesundheitsereignis gespeichert.",
@@ -55879,6 +56049,7 @@
  "Facultatif : sans personne, des cases « à choisir » sont posées.": "Optional: ohne Person werden Felder „auszuwählen“ abgelegt.",
  "Facultatif : sert à compléter les dates sans année et à repérer celles qui sortent de la table.": "Freiwillig: dient zum Ergänzen von Daten ohne Jahr und zum Erkennen derer, die außerhalb des Registers liegen.",
  "Facultatif : sinon « Partage de Jean MARTIN (1852) »": "Freiwillig: sonst „Partage de Jean MARTIN (1852)“",
+ "Facultatif : un média peut concerner plusieurs pistes.": "Optional: Ein Medium kann mehrere Spuren betreffen.",
  "facultatif (déconseillé)": "freiwillig (nicht empfohlen)",
  "Facultatif.": "Optional.",
  "facultative": "optional",
@@ -56287,7 +56458,10 @@
  "femelle": "weiblich",
  "Femelle": "Weibchen",
  "Féminin": "Weiblich",
- "femme": "Frau",
+ "femme": {
+  "one": "Frau",
+  "other": "Frauen"
+ },
  "Femme": "Frau",
  "Femme assistant les accouchements ; peut apparaître comme déclarante ou témoin.": "Frau, die bei Geburten half; kann als Anzeigende oder Zeugin erscheinen.",
  "femme avec un métier noté": "Frau mit eingetragenem Beruf",
@@ -56599,7 +56773,15 @@
  "Fiche animal 🐾": "Tiereintrag 🐾",
  "Fiche bristol": "Karteikarte",
  "Fiche cachée en consultation.": "Blatt im Ansichtsmodus verborgen.",
+ "fiche changée": {
+  "one": "geänderter Eintrag",
+  "other": "geänderte Einträge"
+ },
  "Fiche chargée le {d} et gardée sur cet ordinateur.": "Steckbrief am {d} geladen und auf diesem Computer gespeichert.",
+ "fiche classée": {
+  "one": "abgelegter Eintrag",
+  "other": "abgelegte Einträge"
+ },
  "fiche cochée": "Eintrag angehakt",
  "fiche complétée": {
   "one": "Eintrag ergänzt",
@@ -56624,6 +56806,10 @@
   "other": "vertrauliche Einträge nicht gezählt"
  },
  "Fiche confidentielle ou personne vivante : rien n’est envoyé sur Internet.": "Vertraulicher Eintrag oder lebende Person: nichts wird ins Internet gesendet.",
+ "fiche confidentielle retirée": {
+  "one": "entfernter vertraulicher Eintrag",
+  "other": "entfernte vertrauliche Einträge"
+ },
  "Fiche courte (catalogue de l’app) : la fiche complète se charge quand l’ordinateur est connecté à Internet.": "Kurzblatt (Katalog der App): das vollständige Blatt lädt, wenn der Computer online ist.",
  "fiche créée": {
   "one": "Eintrag erstellt",
@@ -57087,7 +57273,11 @@
  "fichier importé : décès {a} → {b}": "importierte Datei: Sterbefälle {a} → {b}",
  "Fichier impossible à écrire.": "Datei kann nicht geschrieben werden.",
  "Fichier impossible à ranger.": "Datei kann nicht abgelegt werden.",
- "fichier introuvable": "Datei nicht gefunden",
+ "fichier introuvable": {
+  "one": "nicht gefundene Datei",
+  "other": "nicht gefundene Dateien",
+  "word": "Datei nicht gefunden"
+ },
  "Fichier introuvable": "Datei nicht gefunden",
  "Fichier introuvable : {f}": "Datei nicht gefunden: {f}",
  "Fichier introuvable (déplacé ou effacé ?).": "Datei nicht gefunden (verschoben oder gelöscht?).",
@@ -57103,6 +57293,10 @@
  "Fichier JSON illisible.": "JSON-Datei unlesbar.",
  "Fichier JSON mal formé.": "Fehlerhafte JSON-Datei.",
  "Fichier KML abîmé : il ne peut pas être lu.": "KML-Datei beschädigt: Sie kann nicht gelesen werden.",
+ "fichier laissé": {
+  "one": "ausgelassene Datei",
+  "other": "ausgelassene Dateien"
+ },
  "fichier laissé de côté": {
   "one": "Datei ausgelassen",
   "other": "Dateien ausgelassen"
@@ -57282,6 +57476,7 @@
  "Fichiers : redresser, renommer, convertir beaucoup de photos, sons ou PDF.": "Dateien: viele Fotos, Töne oder PDFs geraderichten, umbenennen, umwandeln.",
  "Fichiers (un ou plusieurs)": "Dateien (eine oder mehrere)",
  "Fichiers à ajouter": "Hinzuzufügende Dateien",
+ "Fichiers à importer": "Zu importierende Dateien",
  "Fichiers abîmés (non remis)": "Beschädigte Dateien (nicht wiederhergestellt)",
  "Fichiers abîmés dans cette archive (clé USB ou disque qui s’use ?) : {names}. Ce qui pouvait être repris l’a été ; regarde si une autre copie les a en bon état.": "Beschädigte Dateien in diesem Archiv (alternder USB-Stick oder Datenträger?): {names}. Was sich retten ließ, wurde übernommen; schau nach, ob eine andere Kopie sie unbeschädigt enthält.",
  "Fichiers absents de la copie": "In der Kopie fehlende Dateien",
@@ -57498,6 +57693,10 @@
  "FILS ET POTEAUX": "LEITUNGEN UND MASTEN",
  "Fils ou poteaux du téléphone": "Telefonleitungen oder -masten",
  "Fils ou poteaux électriques": "Stromleitungen oder -masten",
+ "filtre": {
+  "one": "Filter",
+  "other": "Filter"
+ },
  "Filtre": "Filter",
  "Filtre : {what}": "Filter: {what}",
  "Filtre « {n} » gardé": "Filter „{n}“ behalten",
@@ -60862,6 +61061,10 @@
  "Formule": "Formel",
  "Formule : {e}": "Formel: {e}",
  "Formule (compte(), somme(n)…)": "Formel (compte(), somme(n)…)",
+ "formule ignorée": {
+  "one": "ignorierte Formel",
+  "other": "ignorierte Formeln"
+ },
  "formule incomplète": "unvollständige Formel",
  "Formule incomprise : vérifie les noms des colonnes et les parenthèses.": "Formel nicht verstanden: Prüfe die Spaltennamen und Klammern.",
  "Formule montrée comme du texte, jamais calculée": "Formel als Text gezeigt, nie berechnet",
@@ -62931,6 +63134,10 @@
  "Groenland": "Grönland",
  "grondement grave qui tremble et cailloux de bruit": "tiefes zitterndes Grollen und Rauschkiesel",
  "grondements de bruit très grave": "sehr tiefes Rauschgrollen",
+ "gros bouton": {
+  "one": "große Schaltfläche",
+  "other": "große Schaltflächen"
+ },
  "Gros boutons, gros textes, rien à casser : pour montrer l’arbre à quelqu’un.": "Große Knöpfe, große Schrift, nichts kaputtzumachen: um jemandem den Stammbaum zu zeigen.",
  "gros caractères, grand format": "große Schrift, Großformat",
  "Gros carrés": "Große Quadrate",
@@ -63637,7 +63844,10 @@
  "Hockey sur glace": "Eishockey",
  "Holotype (spécimen type)": "Holotypus (Typusexemplar)",
  "Hommage": "Gedenken",
- "homme": "Mann",
+ "homme": {
+  "one": "Mann",
+  "other": "Männer"
+ },
  "Homme": "Mann",
  "Homme / femme": "Mann / Frau",
  "Homme en âge d’être mobilisé": "Mann im wehrfähigen Alter",
@@ -65239,6 +65449,10 @@
  "Image inversée comme dans un miroir": "Spiegelverkehrtes Bild",
  "Image JPG": "JPG-Bild",
  "Image la plus nette": "Schärfstes Bild",
+ "image laissée": {
+  "one": "ausgelassenes Bild",
+  "other": "ausgelassene Bilder"
+ },
  "Image manquante.": "Bild fehlt.",
  "image masquée": "verborgenes Bild",
  "Image masquée": "Verborgenes Bild",
@@ -66085,6 +66299,7 @@
  },
  "Information technique, non reprise": "Technische Information, nicht übernommen",
  "Informations : {n}": "Angaben: {n}",
+ "Informations affichées dans la section Identité": "Im Abschnitt „Identität“ angezeigte Angaben",
  "Informations complémentaires": "Weitere Angaben",
  "Informations de l’image": "Bildinformationen",
  "Informations de provenance envoyées lors des chargements": "Herkunftsangaben, die beim Laden gesendet werden",
@@ -66456,7 +66671,10 @@
  "Intrus trouvés : {f} sur {n}": "Gefundene Eindringlinge: {f} von {n}",
  "Invalides (Service historique de la Défense, Vincennes ↗)": "Invalidenhaus (Service historique de la Défense, Vincennes ↗)",
  "Invendu": "Unverkauft",
- "inventaire": "Inventar",
+ "inventaire": {
+  "one": "Inventar",
+  "other": "Inventare"
+ },
  "Inventaire": "Findbuch",
  "inventaire après décès": "Nachlassinventar",
  "Inventaire après décès": "Nachlassinventar",
@@ -68605,6 +68823,7 @@
  "L’enquête en une phrase, en haut de la page et dans la liste": "Die Recherche in einem Satz, oben auf der Seite und in der Liste",
  "l’enquête entière": "die ganze Recherche",
  "L’enquête est en cours. Une fois « terminée pour l’instant », elle est signalée dans la liste dès que du nouveau pourrait aider : une photo du même photographe ou du même lieu, des données installées, un événement de l’arbre dans sa fenêtre de dates.": "Die Recherche läuft. Sobald sie „vorerst beendet“ ist, wird sie in der Liste markiert, wenn etwas Neues helfen könnte: ein Foto desselben Fotografen oder Ortes, installierte Daten, ein Ereignis im Stammbaum in ihrem Datumsbereich.",
+ "L’enquête est rangée dans la fiche de la personne principale. Ajoute les autres (ex. : les deux mariés d’un acte) en principales ou en secondaires.": "Die Recherche liegt im Eintrag der Hauptperson. Füge die anderen (z. B. beide Brautleute einer Urkunde) als Haupt- oder Nebenpersonen hinzu.",
  "L’enquête est terminée. Mettre la conclusion sur la fiche de {name} ?": "Die Recherche ist abgeschlossen. Schlussfolgerung in den Eintrag von {name} übernehmen?",
  "L’enquête liée à ce média n’existe plus.": "Die mit diesem Medium verbundene Recherche existiert nicht mehr.",
  "L’enquête liée à cette piste n’existe plus.": "Die mit dieser Spur verbundene Recherche existiert nicht mehr.",
@@ -69372,6 +69591,7 @@
  "La bataille navale sur la carte des villages": "Schiffe versenken auf der Dörferkarte",
  "La bataille navale sur une grille posée sur la carte des villages de la famille : à deux sur le même écran (un écran de passage cache la flotte), ou sur les grilles à imprimer.": "Schiffe versenken auf einem Gitter über der Karte der Familiendörfer: zu zweit am selben Bildschirm (ein Wechselbildschirm verdeckt die Flotte) oder auf den Gittern zum Drucken.",
  "La batteuse, entraînée par une courroie, bat les gerbes dans la cour ; la vapeur, puis le moteur.": "Die über einen Riemen angetriebene Dreschmaschine drischt die Garben im Hof; erst Dampf, dann Motor.",
+ "La battue apparaîtra dans la fiche de chaque personne liée.": "Die Suchaktion erscheint im Eintrag jeder verknüpften Person.",
  "La battue et toutes ses annotations seront supprimées.": "Die Suchaktion und alle ihre Anmerkungen werden gelöscht.",
  "La battue liée à cette annotation n’existe plus.": "Die mit dieser Anmerkung verbundene Suchaktion existiert nicht mehr.",
  "La battue liée à cette commune n’existe plus.": "Die mit diesem Ort verbundene Suchaktion existiert nicht mehr.",
@@ -72864,6 +73084,7 @@
  "Langue du texte : sert à la lecture automatique, et « 📜 Aide à la lecture » s’ouvre sur cette langue": "Sprache des Textes: für das automatische Lesen; „📜 Lesehilfe“ öffnet sich in dieser Sprache",
  "Langue du texte d’origine": "Sprache des Originaltexts",
  "Langue enregistrée.": "Sprache gespeichert.",
+ "Langue et modèle d’écriture manuscrite à utiliser": "Zu verwendende Sprache und Handschriftmodell",
  "langue éteinte": "ausgestorbene Sprache",
  "langue isolée": "isolierte Sprache",
  "Langue parlée": "Gesprochene Sprache",
@@ -83761,6 +83982,7 @@
  "Lien avec le défunt": "Verhältnis zum Verstorbenen",
  "Lien avec le sujet": "Bezug zum Thema",
  "Lien caché": "Verborgene Verbindung",
+ "Lien consulté": "Angesehener Link",
  "Lien copié.": "Link kopiert.",
  "Lien d’une vue": "Link eines Bildes",
  "Lien d’une vue ({n} = numéro de la vue)": "Link eines Bildes ({n} = Nummer des Bildes)",
@@ -83808,6 +84030,10 @@
  "Lien noté « {rel} » sur la fiche (pas biologique).": "Verbindung als „{rel}“ auf dem Eintrag notiert (nicht biologisch).",
  "Lien ou texte du code QR": "Link oder Text des QR-Codes",
  "Lien ou zone inactive sur une image cliquable (map)": "Link oder inaktive Fläche auf einem klickbaren Bild (map)",
+ "lien parent → enfant": {
+  "one": "Verbindung Elternteil → Kind",
+  "other": "Verbindungen Elternteil → Kind"
+ },
  "lien parent-enfant": {
   "one": "Eltern-Kind-Verbindung",
   "other": "Eltern-Kind-Verbindungen"
@@ -84068,6 +84294,10 @@
  "Lieu / Position": "Ort / Position",
  "Lieu / tribunal": "Ort / Gericht",
  "Lieu A": "Ort A",
+ "lieu à compléter": {
+  "one": "zu ergänzender Ort",
+  "other": "zu ergänzende Orte"
+ },
  "Lieu à indexer": "Ort fürs Register",
  "Lieu à moins de … km de": "Ort weniger als … km von",
  "lieu à préciser": "Ort noch anzugeben",
@@ -84082,6 +84312,10 @@
  "Lieu B": "Ort B",
  "Lieu candidat": "Kandidatenort",
  "Lieu choisi : {l}": "Gewählter Ort: {l}",
+ "lieu complété": {
+  "one": "ergänzter Ort",
+  "other": "ergänzte Orte"
+ },
  "lieu connu": {
   "one": "bekannter Ort",
   "other": "bekannte Orte"
@@ -84089,7 +84323,11 @@
  "Lieu contient": "Ort enthält",
  "Lieu corrigé : {name} ({what})": "Ort korrigiert: {name} ({what})",
  "Lieu corrigé : {old} → {new}": "Ort berichtigt: {old} → {new}",
- "lieu créé": "Ort wird angelegt",
+ "lieu créé": {
+  "one": "angelegter Ort",
+  "other": "angelegte Orte",
+  "word": "Ort wird angelegt"
+ },
  "lieu d’ancêtre commun": {
   "one": "Ort eines gemeinsamen Vorfahren",
   "other": "Orte gemeinsamer Vorfahren"
@@ -84227,6 +84465,10 @@
  "lieu rattaché": {
   "one": "Ort zugeordnet",
   "other": "Orte zugeordnet"
+ },
+ "lieu relié": {
+  "one": "verknüpfter Ort",
+  "other": "verknüpfte Orte"
  },
  "Lieu retiré": "Ort entfernt",
  "Lieu retiré de la carte": "Ort von der Karte entfernt",
@@ -85984,6 +86226,7 @@
  "Maintenant": "Jetzt",
  "Maintenant : {p}": "Jetzt: {p}",
  "Maintenant : {v}": "Jetzt: {v}",
+ "Maintiens ⌘ pour choisir plusieurs médias. Choisis d’abord une personne pour voir ses médias.": "Halte ⌘ gedrückt, um mehrere Medien auszuwählen. Wähle zuerst eine Person, um ihre Medien zu sehen.",
  "Maintiens ⌘ pour sélectionner plusieurs battues.": "Halte ⌘ gedrückt, um mehrere Suchaktionen auszuwählen.",
  "Maintiens ⌘ pour sélectionner plusieurs enquêtes.": "Halte ⌘ gedrückt, um mehrere Recherchen auszuwählen.",
  "Maintiens ⌘ pour sélectionner plusieurs images ou documents déjà associés à cette personne.": "Halte ⌘ gedrückt, um mehrere Bilder oder Dokumente auszuwählen, die schon mit dieser Person verknüpft sind.",
@@ -86264,7 +86507,10 @@
  "Mannequin de couturière": "Schneiderpuppe",
  "manoir": "Herrenhaus",
  "Manoir": "Herrenhaus",
- "manquant": "fehlend",
+ "manquant": {
+  "one": "fehlend",
+  "other": "fehlend"
+ },
  "Manquant": "Fehlt",
  "manquante": "fehlt",
  "Manquante": "Unauffindbar",
@@ -87055,6 +87301,7 @@
   "other": "verglichenen Medien"
  },
  "Média concerné (requête @media)": "Betroffenes Medium (@media-Abfrage)",
+ "MÉDIA D’ENQUÊTE": "RECHERCHE-MEDIUM",
  "Média d’enquête introuvable dans le snapshot.": "Medium der Recherche in der Momentaufnahme nicht gefunden.",
  "Média d’enquête introuvable.": "Medium der Recherche nicht gefunden.",
  "Média d’enquête manquant.": "Medium der Recherche fehlt.",
@@ -87085,6 +87332,10 @@
  "Média introuvable (supprimé ?).": "Medium nicht gefunden (gelöscht?).",
  "Média introuvable dans le snapshot.": "Medium in der Momentaufnahme nicht gefunden.",
  "Média introuvable.": "Medium nicht gefunden.",
+ "média laissé": {
+  "one": "ausgelassenes Medium",
+  "other": "ausgelassene Medien"
+ },
  "média lié": {
   "one": "verknüpftes Medium",
   "other": "verknüpfte Medien"
@@ -87108,6 +87359,7 @@
   "one": "Medium gefunden",
   "other": "Medien gefunden"
  },
+ "Média(s)": "Medien",
  "médiane": "Median",
  "Médiane": "Median",
  "Médiane (la valeur du milieu)": "Median (der mittlere Wert)",
@@ -87201,6 +87453,10 @@
   "other": "Mitglieder"
  },
  "Membre": "Mitglied",
+ "membre actuel": {
+  "one": "aktuelles Mitglied",
+  "other": "aktuelle Mitglieder"
+ },
  "Membre de sociétés savantes : {nm}": "Mitglied gelehrter Gesellschaften: {nm}",
  "Membre déjà présent : informations mises à jour.": "Mitglied bereits vorhanden: Angaben aktualisiert.",
  "membre du foyer": "Haushaltsmitglied",
@@ -88013,6 +88269,10 @@
  "Mesure faite sur le son, sur l’ordinateur": "Messung am Ton, auf dem Computer",
  "Mesure gardée": "Messung behalten",
  "Mesure la photo (le carton compris s’il y en a un) avec une règle : certains formats appartiennent à une époque.": "Miss das Foto (mit Karton, falls vorhanden) mit einem Lineal: Manche Formate gehören zu einer Epoche.",
+ "mesure prise": {
+  "one": "Messung",
+  "other": "Messungen"
+ },
  "Mesure supprimée.": "Messung gelöscht.",
  "mesurée (📏)": "gemessen (📏)",
  "Mesurer": "Messen",
@@ -88164,6 +88424,10 @@
  "Métier introuvable.": "Beruf nicht gefunden.",
  "Métier le plus fréquent": "Häufigster Beruf",
  "Métier non noté sur la fiche": "Beruf nicht notiert",
+ "métier noté": {
+  "one": "notierter Beruf",
+  "other": "notierte Berufe"
+ },
  "Métier noté": "Angegebener Beruf",
  "Métier noté : {job}.": "Vermerkter Beruf: {job}.",
  "Métier ou activité": "Beruf oder Tätigkeit",
@@ -88697,7 +88961,10 @@
  "Mis sur la carte": "Auf die Karte gelegt",
  "Mis sur la carte (« 📍 Mettre dans… »)": "Auf die Karte gelegt („📍 Ablegen in…“)",
  "Mise à couver le": "Zur Brut gelegt am",
- "mise à jour": "aktualisiert",
+ "mise à jour": {
+  "one": "aktualisiert",
+  "other": "aktualisiert"
+ },
  "Mise à jour": "Aktualisiert",
  "MISE À JOUR": "AKTUALISIERUNG",
  "Mise à jour automatique arrêtée : l’app te préviendra seulement.": "Automatische Aktualisierung angehalten: die App benachrichtigt dich nur.",
@@ -91991,6 +92258,7 @@
  "Niveaux : point noir, tons moyens, point blanc": "Tonwerte: Schwarzpunkt, Mitteltöne, Weißpunkt",
  "Niveaux (noir, blanc, gamma)": "Tonwerte (Schwarz, Weiß, Gamma)",
  "Niveaux {range} : {n} réussis sur {total}": "Stufen {range}: {n} von {total} geschafft",
+ "Niveaux à générer": "Zu erzeugende Stufen",
  "Niveaux ajoutés : {n}": "Hinzugefügte Level: {n}",
  "Niveaux au-dessus du sol": "Ebenen über dem Boden",
  "Niveaux automatiques": "Automatische Tonwerte",
@@ -92358,6 +92626,10 @@
  },
  "Nom de serveur invalide.": "Ungültiger Servername.",
  "Nom de table invalide.": "Ungültiger Tabellenname.",
+ "nom de vivant retiré": {
+  "one": "entfernter Name einer lebenden Person",
+  "other": "entfernte Namen lebender Personen"
+ },
  "Nom de vue obligatoire": "Name der Ansicht erforderlich",
  "Nom de X": "Name von X",
  "Nom de Y": "Name von Y",
@@ -92589,6 +92861,7 @@
  "nom, naissance, parents, métier, mariage, décès": "Name, Geburt, Eltern, Beruf, Heirat, Tod",
  "Nom, nom de famille, lieu, note…": "Name, Familienname, Ort, Notiz…",
  "Nom, pays et niveau": "Name, Land und Ebene",
+ "Nom, personne, couple, événement…": "Name, Person, Paar, Ereignis …",
  "Nom, prénom": "Name, Vorname",
  "Nom, prénom d’un contact… (2 lettres suffisent)": "Name, Vorname eines Kontakts… (2 Buchstaben genügen)",
  "Nom, prénom… (2 lettres suffisent)": "Name, Vorname… (2 Buchstaben genügen)",
@@ -94157,6 +94430,10 @@
  "Oblitérations postales (au dos des cartes)": "Poststempel (auf der Kartenrückseite)",
  "Obscurcir": "Abdunkeln",
  "Obsèques": "Trauerfeier",
+ "observateur": {
+  "one": "Beobachter",
+  "other": "Beobachter"
+ },
  "Observateur": "Beobachter",
  "observation": {
   "one": "Beobachtung",
@@ -94182,6 +94459,10 @@
  "Obtenir {name}": "{name} bekommen",
  "Obtenir l’acte de décès": "Sterbeurkunde beschaffen",
  "obtenir une clé développeur": "einen Entwicklerschlüssel erhalten",
+ "obtenu": {
+  "one": "bekommen",
+  "other": "bekommen"
+ },
  "obtenue": "erhalten",
  "Occasion": "Anlass",
  "Occasion (mariage, héritage…)": "Anlass (Hochzeit, Erbe …)",
@@ -95218,6 +95499,7 @@
  "ou ✒️ sur une forme ci-dessous pour la reprendre : plume, points et poignées, Pathfinder, import SVG…": "oder ✒️ an einer Form unten, um sie zu überarbeiten: Feder, Punkte und Griffe, Pathfinder, SVG-Import…",
  "Où a été prise « {nm} » ?": "Wo wurde „{nm}“ aufgenommen?",
  "où a été prise une image": "wo ein Bild aufgenommen wurde",
+ "Ou à un recensement": "Oder mit einer Volkszählung",
  "Où a-t-elle été faite ?": "Wo wurde es geschaffen?",
  "Où a-t-elle été prise ?": "Wo wurde es aufgenommen?",
  "Ou âge au décès": "Oder Sterbealter",
@@ -95378,6 +95660,7 @@
  "Où ils apparaissent, et leurs couleurs (fond et texte) selon la sorte de message. Gardé sur cet ordinateur ; « Essayer » montre le message tel qu’il sera.": "Wo sie erscheinen und ihre Farben (Hintergrund und Text) je nach Art der Meldung. Auf diesem Computer gespeichert; „Ausprobieren“ zeigt die Meldung, wie sie sein wird.",
  "Où ils sont aujourd’hui (service d’archives)": "Wo sie heute sind (Archivdienst)",
  "Où ils vivaient": "Wo sie lebten",
+ "Ou importe directement une nouvelle image / un PDF : il sera ajouté aux médias de la fiche et rattaché à ce recensement.": "Oder importiere direkt ein neues Bild oder PDF: Es wird den Medien des Eintrags hinzugefügt und mit dieser Volkszählung verknüpft.",
  "Ou importe directement une nouvelle image / un PDF.": "Oder importiere direkt ein neues Bild / PDF.",
  "Ou importer un fichier de l’INSEE (France entière, sans Internet)": "Oder eine INSEE-Datei importieren (ganz Frankreich, ohne Internet)",
  "ou importer un son de l’ordinateur": "oder einen Ton vom Computer importieren",
@@ -95944,6 +96227,7 @@
  "Ouvrir l’assistant": "Assistenten öffnen",
  "Ouvrir l’atelier": "Werkstatt öffnen",
  "Ouvrir l’Atelier": "Werkstatt öffnen",
+ "Ouvrir l’atelier de transcription : l’image à gauche, le texte à droite, zones reliées, repérage des noms et des dates": "Die Transkriptionswerkstatt öffnen: links das Bild, rechts der Text, verknüpfte Bereiche, Erkennung von Namen und Daten",
  "Ouvrir l’écran actuel dans une nouvelle fenêtre": "Aktuellen Bildschirm in neuem Fenster öffnen",
  "Ouvrir l’Éditeur de widgets": "Widget-Editor öffnen",
  "Ouvrir l’Éditeur de widgets ? Enregistre d’abord ce bloc si tu ne veux pas perdre tes changements.": "Widget-Editor öffnen? Speichere zuerst diesen Block, wenn du deine Änderungen nicht verlieren willst.",
@@ -96473,6 +96757,7 @@
  "Palette d’une image": "Farbpalette eines Bildes",
  "Palette de « {n} »": "Farbpalette von „{n}“",
  "Palette de l’app": "Palette der App",
+ "Palette des barres et des colonnes": "Farbpalette der Balken und Säulen",
  "Palette des photos : de {a} à {b}.": "Farbpalette der Fotos: von {a} bis {b}.",
  "Palette des photos par décennie": "Farbpalette der Fotos nach Jahrzehnt",
  "PALETTE DES STATISTIQUES": "STATISTIKPALETTE",
@@ -99231,6 +99516,10 @@
  "Passage (de… à…)": "Abschnitt (von… bis…)",
  "Passage à {t}": "Passage bei {t}",
  "Passage à retenir (citation)": "Wichtige Stelle (Zitat)",
+ "passage ajouté": {
+  "one": "hinzugefügte Stelle",
+  "other": "hinzugefügte Stellen"
+ },
  "Passage au consulat": "Termin beim Konsulat",
  "Passage aux rayons X": "Durchleuchtung",
  "Passage changé": "Abschnitt geändert",
@@ -99246,7 +99535,11 @@
  "Passage entre les scènes": "Übergang zwischen den Szenen",
  "passage manquant ou coupé": "fehlende oder gekürzte Stelle",
  "Passage montré": "Übergang gezeigt",
- "passage retiré": "Stelle entfernt",
+ "passage retiré": {
+  "one": "entfernte Stelle",
+  "other": "entfernte Stellen",
+  "word": "Stelle entfernt"
+ },
  "Passage surligné.": "Textstelle markiert.",
  "Passage, arche": "Durchgang, Bogen",
  "Passage…": "Passage…",
@@ -99304,6 +99597,10 @@
  "Passées ({n})": "Vergangene ({n})",
  "passent": "fließen",
  "passent seulement par la page de la famille, avec un compte": "kommen nur über die Familienseite hinein, mit einem Konto",
+ "passeport": {
+  "one": "Pass",
+  "other": "Pässe"
+ },
  "Passeport": "Reisepass",
  "PASSEPORT": "REISEPASS",
  "Passeport des lieux": "Orte-Pass",
@@ -99941,7 +100238,10 @@
  "personnage, métier": "Figur, Beruf",
  "Personnages": "Figuren",
  "Personnages de fiction et leur nom de famille": "Fiktive Figuren und ihr Nachname",
- "personnalisé": "angepasst",
+ "personnalisé": {
+  "one": "angepasst",
+  "other": "angepasst"
+ },
  "Personnalisé": "Eigenes",
  "Personnalisée (Bézier)": "Eigene (Bézier)",
  "Personnalisée…": "Eigene…",
@@ -99993,6 +100293,10 @@
  "Personne à montrer pour cette personne : essaie « La lignée », ou une autre personne.": "Niemand für diese Person zu zeigen: versuche „Die Ahnenlinie“ oder eine andere Person.",
  "Personne à montrer.": "Niemand anzuzeigen.",
  "Personne à partager dans cette branche.": "In diesem Zweig gibt es niemanden zu teilen.",
+ "personne a peut-être déjà une fiche": {
+  "one": "Person hat vielleicht schon einen Eintrag",
+  "other": "Personen haben vielleicht schon einen Eintrag"
+ },
  "Personne à proposer dans ce choix : il faut des fiches de personnes décédées, nées avant {y}, avec une année de naissance, et pas encore reliées.": "In dieser Auswahl gibt es niemanden vorzuschlagen: Nötig sind Einträge von Verstorbenen, die vor {y} geboren sind, mit Geburtsjahr und noch ohne Verknüpfung.",
  "Personne à qui apprendre : tout le monde en sait déjà autant.": "Niemand zum Unterrichten: Alle wissen schon genauso viel.",
  "Personne à qui faire un badge.": "Niemand, für den ein Namensschild gemacht werden kann.",
@@ -100034,6 +100338,10 @@
  "Personne choisie": "Ausgewählte Person",
  "Personne choisie (1)": "Gewählte Person (1)",
  "Personne choisie ni nom écrit : le numéro reste « à identifier ».": "Keine Person gewählt und kein Name: Die Nummer bleibt „zu bestimmen“.",
+ "personne citée": {
+  "one": "genannte Person",
+  "other": "genannte Personen"
+ },
  "Personne citée": "Genannte Person",
  "Personne citée dans un acte. Un témoin peut révéler une parenté, un voisinage ou une relation professionnelle.": "In einer Urkunde genannte Person. Ein Zeuge kann eine Verwandtschaft, Nachbarschaft oder berufliche Beziehung verraten.",
  "personne cochée": "Person angekreuzt",
@@ -100216,6 +100524,10 @@
  "Personne ne vient encore : note les réponses « Oui » d’abord.": "Noch kommt niemand: Vermerke zuerst die „Ja“-Antworten.",
  "Personne ne vit là-bas : on ne peut que fouiller.": "Dort lebt niemand: Man kann nur durchsuchen.",
  "Personne née en (mois)": "Person geboren im (Monat)",
+ "personne nommée": {
+  "one": "benannte Person",
+  "other": "benannte Personen"
+ },
  "Personne non liée": "Nicht verknüpfte Person",
  "Personne non rattachée": "Nicht verknüpfte Person",
  "personne notée (seigneur, curé…)": {
@@ -100301,7 +100613,10 @@
   "other": "Personen gefunden"
  },
  "Personne vivant d’aumônes ; mention pouvant signaler une grande précarité.": "Person, die von Almosen lebte; ein Hinweis auf große Not.",
- "personne vivante": "lebende Person",
+ "personne vivante": {
+  "one": "lebende Person",
+  "other": "lebende Personen"
+ },
  "Personne vivante": "Lebende Person",
  "Personne vivante : pas d’infographie en mode consultation.": "Lebende Person: keine Infografik im Ansichtsmodus.",
  "Personne vivante : pas de recherche en ligne.": "Lebende Person: keine Online-Suche.",
@@ -100406,6 +100721,7 @@
  "personnes importées": "importierte Personen",
  "Personnes inhumées ici ({n})": "Hier begrabene Personen ({n})",
  "Personnes liées": "Verknüpfte Personen",
+ "Personnes liées à la battue": "Mit der Suchaktion verknüpfte Personen",
  "Personnes marquées comme favorites.": "Als Favoriten markierte Personen.",
  "Personnes montrées": "Gezeigte Personen",
  "Personnes nées": "Geborene Personen",
@@ -100997,6 +101313,10 @@
  "Photo gardée": "Gespeichertes Foto",
  "Photo gardée dans les médias (source : mes albums Immich).": "Foto in den Medien behalten (Quelle: meine Immich-Alben).",
  "Photo illisible.": "Unlesbares Foto.",
+ "photo importée": {
+  "one": "importiertes Foto",
+  "other": "importierte Fotos"
+ },
  "Photo instantanée Polaroid": "Polaroid-Sofortbild",
  "Photo interdite ici": "Fotos hier verboten",
  "Photo interdite ici : pas de bouton 📷.": "Fotos hier verboten: kein 📷-Knopf.",
@@ -101776,6 +102096,10 @@
  "Place-les sur la carte de France.": "Trage sie auf der Frankreichkarte ein.",
  "placé, adopté": "in Pflege, adoptiert",
  "placé, adopté, mis en nourrice": "in Pflege, adoptiert, zur Amme gegeben",
+ "placée": {
+  "one": "platziert",
+  "other": "platziert"
+ },
  "Placée": "Verortet",
  "Placée après": "Eingeordnet nach",
  "placée sur la carte": {
@@ -103234,7 +103558,11 @@
  "portière": "Türvorhang",
  "Portillon": "Gartentürchen",
  "Portique de jeux": "Spielgerüst",
- "portrait": "Hochformat",
+ "portrait": {
+  "one": "Porträt",
+  "other": "Porträts",
+  "word": "Hochformat"
+ },
  "Portrait": "Hochformat",
  "Portrait (image, facultatif)": "Porträt (Bild, optional)",
  "Portrait (peau rosée)": "Porträt (rosige Haut)",
@@ -103459,6 +103787,7 @@
  "Poser un rappel la veille": "Erinnerung am Vortag setzen",
  "Poser un repère": "Markierung setzen",
  "Poser un tableur": "Tabelle ablegen",
+ "Poser une autre photo ou un autre document à côté : fondu, rideau, yeux alignés, ressemblance": "Ein anderes Foto oder Dokument danebenlegen: Einblenden, Vorhang, ausgerichtete Augen, Ähnlichkeit",
  "Poser une carte du plateau, c’est ramasser tous les jetons de sa case.": "Wer eine Karte des Bretts legt, kassiert alle Chips ihres Feldes.",
  "Poser une étiquette sur toutes les lignes cochées": "Allen angehakten Zeilen ein Etikett geben",
  "Poser une image clé à ce moment (la valeur d’ici)": "Keyframe an diesem Zeitpunkt setzen (der aktuelle Wert)",
@@ -103740,6 +104069,7 @@
  "Pour chaque génération, la zone qui tient l’essentiel de leurs naissances, mariages et décès. Mêmes distances que 🧭 Loin du berceau. Jamais un vivant ni une fiche confidentielle.": "Für jede Generation die Zone, in der die meisten ihrer Geburten, Heiraten und Todesfälle liegen. Dieselben Entfernungen wie 🧭 Fern der Wiege. Nie ein Lebender und nie eine vertrauliche Karte.",
  "Pour chaque guerre, les ancêtres qui avaient l’âge d’être mobilisés (18 à 45 ans, réglable), hommes et femmes distingués. Ce n’est pas une participation : ★ seulement si un service militaire est noté dans la base.": "Für jeden Krieg die Vorfahren im wehrfähigen Alter (18 bis 45 Jahre, einstellbar), Männer und Frauen getrennt. Das ist keine Teilnahme: ★ nur, wenn ein Militärdienst in der Datenbank vermerkt ist.",
  "Pour chaque idée : ce que l’app avait déjà, la licence lue sur le site officiel (le 2026-11-25), et ce qui en est fait. Le détail : docs/telechargements-lot-c.md.": "Für jede Idee: was die App schon hatte, die auf der offiziellen Website gelesene Lizenz (am 2026-11-25) und was daraus gemacht wird. Details: docs/telechargements-lot-c.md.",
+ "Pour chaque information de cette fiche, indique si elle est exacte, inexacte, incomplète, approximative ou inconnue par rapport à ta fiche. Ajoute un commentaire si besoin (ex : « date de mariage inexacte : c’est 1892 et non 1898 »).": "Gib für jede Angabe in diesem Eintrag an, ob sie im Vergleich zu deinem Eintrag richtig, falsch, unvollständig, ungefähr oder unbekannt ist. Füge bei Bedarf einen Kommentar hinzu (z. B. „Heiratsdatum falsch: 1892 statt 1898“).",
  "Pour chaque lien parent-enfant, l’app regarde dans cet ordre :": "Für jede Eltern-Kind-Verbindung prüft die App in dieser Reihenfolge:",
  "Pour chaque ligne : « Affiché » ou « Masqué ». Glisse ⠿, ou ↑ / ↓, pour l’ordre. « ⚙ Réorganiser ce menu… » reste toujours en dernier.": "Für jede Zeile: „Angezeigt“ oder „Ausgeblendet“. Ziehe ⠿ oder nutze ↑ / ↓ für die Reihenfolge. „⚙ Dieses Menü anordnen…“ bleibt immer am Ende.",
  "Pour chaque ligne : relie-la à une fiche de ta base (menu de choix), ou crée la fiche. Rien n’est obligatoire : la ligne reste dans le dépouillement.": "Für jede Zeile: Verknüpfe sie mit einem Eintrag deiner Datenbank (Auswahlmenü) oder erstelle den Eintrag. Nichts ist Pflicht: Die Zeile bleibt im Auszug.",
@@ -104428,7 +104758,11 @@
  "Premier vote jusqu’à": "Erste Wahl bis",
  "Premier vote ou carte": "Erste Wahl oder Karte",
  "Premier voyage": "Erste Reise",
- "première": "Premiere",
+ "première": {
+  "one": "Erstleistung",
+  "other": "Erstleistungen",
+  "word": "Premiere"
+ },
  "Première": "Premiere",
  "Première année": "Erstes Jahr",
  "Première année (vide : la première des données)": "Erstes Jahr (leer: das erste der Daten)",
@@ -105419,6 +105753,10 @@
  "Projet « {name} » supprimé": "Projekt „{name}“ gelöscht",
  "Projet (iXML)": "Projekt (iXML)",
  "Projet → plans → chantier → états": "Projekt → Pläne → Baustelle → Zustände",
+ "projet coché": {
+  "one": "angekreuztes Projekt",
+  "other": "angekreuzte Projekte"
+ },
  "Projet créé.": "Projekt erstellt.",
  "Projet d’atelier": "Werkstattprojekt",
  "Projet de l’Atelier": "Werkstattprojekt",
@@ -105426,11 +105764,23 @@
  "Projet écrit en degrés (WGS84) : {c} n’est pas proposé ici.": "Projekt in Grad geschrieben (WGS84): {c} wird hier nicht angeboten.",
  "Projet en partie illisible : {err}": "Projekt teilweise unlesbar: {err}",
  "Projet enregistré.": "Projekt gespeichert.",
+ "projet exporté": {
+  "one": "exportiertes Projekt",
+  "other": "exportierte Projekte"
+ },
  "Projet illisible.": "Projekt unlesbar.",
+ "projet importé": {
+  "one": "importiertes Projekt",
+  "other": "importierte Projekte"
+ },
  "Projet importé :": "Projekt importiert:",
  "Projet introuvable.": "Projekt nicht gefunden.",
  "Projet renommé.": "Projekt umbenannt.",
  "Projet scientifique utile pour croiser histoire sociale, familles et populations.": "Wissenschaftliches Projekt, nützlich, um Sozialgeschichte, Familien und Bevölkerungen zu verknüpfen.",
+ "projet supprimé": {
+  "one": "gelöschtes Projekt",
+  "other": "gelöschte Projekte"
+ },
  "Projet supprimé.": "Projekt gelöscht.",
  "Projet trop gros (4 Mo au plus pour les réglages).": "Projekt zu groß (höchstens 4 MB für die Einstellungen).",
  "Projet trop lourd (25 Mo au plus) : retire des signatures ou des dessins.": "Projekt zu groß (höchstens 25 MB): entferne Unterschriften oder Zeichnungen.",
@@ -106912,6 +107262,10 @@
  "Raccourci : style, graisse, taille, interligne et police": "Kurzform: Stil, Stärke, Größe, Zeilenabstand und Schrift",
  "Raccourci (⭐)": "Verknüpfung (⭐)",
  "raccourci (lien) non suivi": "Verknüpfung (Link) nicht verfolgt",
+ "raccourci choisi": {
+  "one": "ausgewähltes Tastenkürzel",
+  "other": "ausgewählte Tastenkürzel"
+ },
  "Raccourci clavier": "Tastenkürzel",
  "Raccourci clavier pour activer ou atteindre l’élément": "Tastenkürzel, um das Element zu aktivieren oder zu erreichen",
  "Raccourci d’une animation (@keyframes)": "Kurzform einer Animation (@keyframes)",
@@ -107979,8 +108333,10 @@
  "Reconnaissance (médaille, homologation)": "Anerkennung (Medaille, Bestätigung)",
  "RECONNAISSANCE D’ÉCRITURE": "HANDSCHRIFTERKENNUNG",
  "Reconnaissance d’écriture (HTR)": "Handschrifterkennung (HTR)",
+ "Reconnaissance de texte automatique — fonctionne bien sur du texte tapuscrit. Le texte détecté est ajouté à la fin, sans rien effacer.": "Automatische Texterkennung: funktioniert gut bei maschinengeschriebenem Text. Der erkannte Text wird am Ende angefügt, ohne etwas zu löschen.",
  "reconnaissance disponible uniquement sur les images": "Erkennung nur für Bilder verfügbar",
  "Reconnaissance et controverses": "Anerkennung und Kontroversen",
+ "Reconnaissance manuscrite locale via Kraken si un modèle est installé. Le texte détecté est ajouté à la fin, sans rien effacer.": "Handschrifterkennung auf deinem Computer mit Kraken, wenn ein Modell installiert ist. Der erkannte Text wird am Ende angefügt, ohne etwas zu löschen.",
  "RECONNAISSANCE PAR LOT": "STAPELERKENNUNG",
  "Reconnaissance, décorations": "Anerkennung, Auszeichnungen",
  "Reconnaissance, légitimation": "Anerkennung, Legitimation",
@@ -108306,7 +108662,10 @@
  "Refusé : une personne vivante ou confidentielle est reliée à ce document. Utilise l’IA de ton ordinateur.": "Abgelehnt: Eine lebende oder vertrauliche Person ist mit diesem Dokument verknüpft. Nutze die KI auf deinem Computer.",
  "Refusé par l’ordinateur": "Vom Computer abgelehnt",
  "Refusé.": "Abgelehnt.",
- "refusée": "abgelehnt",
+ "refusée": {
+  "one": "abgelehnt",
+  "other": "abgelehnt"
+ },
  "Refusée": "Abgelehnt",
  "Refuser": "Ablehnen",
  "Refuser (ne revient plus)": "Ablehnen (kommt nicht wieder)",
@@ -108420,6 +108779,10 @@
  "Régions, provinces : {p}": "Regionen, Provinzen: {p}",
  "régisseur": "Verwalter",
  "Register / NGSQ (7 · iii)": "Register / NGSQ (7 · iii)",
+ "registre": {
+  "one": "Register",
+  "other": "Register"
+ },
  "Registre": "Register",
  "REGISTRE": "REGISTER",
  "Registre : {what}, {commune}": "Register: {what}, {commune}",
@@ -108943,6 +109306,7 @@
  "Regrouper les autres dans « Autres »": "Die anderen unter „Andere“ zusammenfassen",
  "Regrouper les autres sortes d’événements (métier, résidence…) sous « 📌 Autres événements »": "Die anderen Ereignisarten (Beruf, Wohnort…) unter „📌 Weitere Ereignisse“ zusammenfassen",
  "Regrouper les dates": "Daten gruppieren",
+ "Regrouper les fichiers de cet upload dans un même média à faces multiples": "Die Dateien dieses Uploads zu einem Medium mit mehreren Seiten zusammenfassen",
  "Regrouper les lieux proches": "Nahe Orte zusammenfassen",
  "Regrouper les points proches": "Nahe Punkte zusammenfassen",
  "Regrouper les zones par une colonne": "Flächen nach einer Spalte gruppieren",
@@ -109286,6 +109650,7 @@
  "Relier dans l’ordre des dates": "In Datumsfolge verbinden",
  "Relier de nouveau": "Erneut verknüpfen",
  "Relier des armoiries à {name}": "Wappen mit {name} verknüpfen",
+ "Relier des médias existants": "Vorhandene Medien verknüpfen",
  "Relier deux fiches": "Zwei Karten verbinden",
  "Relier deux objets par un trait qui les suit (choisis-en deux)": "Zwei Objekte mit einer mitlaufenden Linie verbinden (wähle zwei)",
  "Relier juste cette image à une fiche (ses médias ou un bloc), une enquête, une battue, l’Atelier, un village": "Nur dieses Bild mit einem Eintrag (Medien oder Block), einer Recherche, einer Suchaktion, der Werkstatt, einem Dorf verknüpfen",
@@ -109794,7 +110159,10 @@
  "renonciation": "Ausschlagung",
  "Renonciation": "Ausschlagung",
  "renonciation succession": "Erbausschlagung",
- "renseigné": "angegeben",
+ "renseigné": {
+  "one": "angegeben",
+  "other": "angegeben"
+ },
  "Renseigne au moins un critère": "Gib mindestens ein Kriterium an",
  "Renseigne une année de début et une année de fin, ou sélectionne « Date(s) précise(s) » ou « Entre deux dates précises » (les deux dates).": "Gib ein Anfangs- und ein Endjahr an oder wähle „Genaue(s) Datum/Daten“ oder „Zwischen zwei genauen Daten“ (beide Daten).",
  "Renseigner la sépulture": "Grabstätte eintragen",
@@ -110245,6 +110613,10 @@
  "Reprendre un réglage exporté (fichier .json)": "Exportierte Einstellung übernehmen (.json-Datei)",
  "Reprendre une fiche remplie…": "Ein ausgefülltes Blatt laden…",
  "Reprendre une suite d’outils": "Eine Werkzeugfolge übernehmen",
+ "représ.": {
+  "one": "Vorst.",
+  "other": "Vorst."
+ },
  "représentant": "Abgeordneter",
  "Représentant (tuteur, curateur, parent…)": "Vertreter (Vormund, Betreuer, Elternteil…)",
  "représentation": {
@@ -111989,7 +112361,10 @@
  "roi blanc": "weißer König",
  "roi noir": "schwarzer König",
  "Roissy et environs": "Roissy und Umgebung",
- "rôle": "Rolle",
+ "rôle": {
+  "one": "Rolle",
+  "other": "Rollen"
+ },
  "Rôle": "Rolle",
  "RÔLE": "ROLLE",
  "rôle : {nm}": "Rolle: {nm}",
@@ -112629,6 +113004,7 @@
  "SAISIE RAPIDE": "SCHNELLERFASSUNG",
  "Saisir": "Erfassen",
  "Saisir depuis l’acte": "Aus der Urkunde erfassen",
+ "Saisir ici ce qui est écrit sur l’acte ou la photographie…": "Gib hier ein, was auf der Urkunde oder dem Foto steht …",
  "Saisir un inventaire": "Inventar eintragen",
  "Saisir un questionnaire papier": "Papierfragebogen eingeben",
  "Saisir une famille d’un coup": "Eine ganze Familie auf einmal erfassen",
@@ -112701,6 +113077,10 @@
  "Saloir en bois (coffre à sel)": "Hölzernes Pökelfass (Salzkiste)",
  "Saloir en grès": "Pökeltopf aus Steinzeug",
  "Saloir, jarre": "Pökelfass, Krug",
+ "salon": {
+  "one": "Messe",
+  "other": "Messen"
+ },
  "Salon": "Messe",
  "Salon : stands à visiter": "Messe: zu besuchende Stände",
  "Salon 1900": "Salon um 1900",
@@ -113268,7 +113648,11 @@
  },
  "scénario, image, montage, son…": "Drehbuch, Kamera, Schnitt, Ton…",
  "Scénarios": "Drehbücher",
- "scène": "Bühne",
+ "scène": {
+  "one": "Szene",
+  "other": "Szenen",
+  "word": "Bühne"
+ },
  "Scène": "Bühne",
  "Scène : pièces, spectacles": "Bühne: Stücke, Aufführungen",
  "Scène (naissance, école, noce, moisson, forge, guerre, départ, retour, repos)": "Szene (Geburt, Schule, Hochzeit, Ernte, Schmiede, Krieg, Abreise, Rückkehr, Ruhe)",
@@ -113423,6 +113807,10 @@
  "Séance de {t} notée": "Sitzung von {t} notiert",
  "Séance du": "Sitzung vom",
  "Séance enregistrée : {n}": "Begehung gespeichert: {n}",
+ "séance faite": {
+  "one": "erledigte Runde",
+  "other": "erledigte Runden"
+ },
  "Séance notée.": "Einheit eingetragen.",
  "Séance retirée": "Sitzung entfernt",
  "Séance supprimée.": "Einheit gelöscht.",
@@ -114203,6 +114591,10 @@
  "Ses voyages": "Seine Reisen",
  "Ses zones (noms ou numéros, avec des virgules)": "Seine Gebiete (Namen oder Nummern, mit Kommas)",
  "Session expirée, ou une autre généalogie a été ouverte entre-temps (autre fenêtre) : recharge la page.": "Sitzung abgelaufen, oder inzwischen wurde ein anderer Stammbaum geöffnet (anderes Fenster): lade die Seite neu.",
+ "setlist": {
+  "one": "Setliste",
+  "other": "Setlisten"
+ },
  "Setlist de « {name} » copiée ({what})": "Setlist von „{name}“ kopiert ({what})",
  "settebello": "Settebello",
  "Seuil": "Schwellenwert",
@@ -115903,6 +116295,10 @@
  "source en ligne avec le lien de l’image": "Online-Quelle mit Link zum Bild",
  "Source enregistrée": "Quelle gespeichert",
  "Source et titre obligatoires": "Quelle und Titel erforderlich",
+ "source importée": {
+  "one": "importierte Quelle",
+  "other": "importierte Quellen"
+ },
  "Source inconnue : {k}": "Unbekannte Quelle: {k}",
  "Source inconnue (DOI, ORCID ou HAL).": "Unbekannte Quelle (DOI, ORCID oder HAL).",
  "Source inconnue.": "Unbekannte Quelle.",
@@ -116214,6 +116610,10 @@
  "Stat rapide": "Schnellstatistik",
  "Statbel ne publie en données ouvertes que depuis 1992 ; les recensements anciens sont en lien.": "Statbel veröffentlicht offene Daten erst ab 1992; die alten Volkszählungen sind verlinkt.",
  "Statbel publie les prénoms des nouveau-nés, mais son site refuse les téléchargements faits par un programme : le fichier n’a pas pu être vérifié, il n’est donc pas dans le pack.": "Statbel veröffentlicht die Vornamen der Neugeborenen, aber seine Website verweigert Downloads durch ein Programm: die Datei konnte nicht geprüft werden, daher ist sie nicht im Paket.",
+ "station": {
+  "one": "Station",
+  "other": "Stationen"
+ },
  "Station": "Station",
  "STATION": "STATION",
  "station {n} à {k} km": "Station {n} in {k} km",
@@ -117617,6 +118017,7 @@
  "Table décennale {a}–{b} : {w}": "Zehnjahresregister {a}–{b}: {w}",
  "Table décennale {a}–{b} notée": "Zehnjahresregister {a}–{b} vermerkt",
  "Table décennale / index": "Zehnjahrestabelle / Index",
+ "Table décennale, acte à vérifier…": "Zehnjahrestabelle, zu prüfende Urkunde …",
  "Table des entités": "Attributtabelle",
  "Table des entités…": "Attributtabelle…",
  "Table des figures": "Abbildungsverzeichnis",
@@ -121318,6 +121719,7 @@
  "Trace la nouvelle zone de « {name} » sur la grande carte : appuie, glisse, lâche.": "Ziehe den neuen Bereich von „{name}“ auf der großen Karte: drücken, ziehen, loslassen.",
  "Trace la pointe (au moins trois points, puis ferme-la).": "Zeichne die Spitze (mindestens drei Punkte, dann schließen).",
  "Trace la pointe tournée vers la droite (→) : clic pour un angle, cliquer-glisser pour un arrondi, clic sur le premier point pour fermer.": "Zeichne die Spitze nach rechts zeigend (→): Klick für eine Ecke, Klicken und Ziehen für eine Rundung, Klick auf den ersten Punkt zum Schließen.",
+ "Trace la zone de la signature, puis choisis la personne à laquelle elle appartient.": "Zeichne den Bereich der Unterschrift ein und wähle dann die Person, zu der sie gehört.",
  "Trace le cadre du zoom sur l’aperçu : appuie, glisse, lâche.": "Zieh den Rahmen des Zooms in der Vorschau: drücken, ziehen, loslassen.",
  "Trace le contour des bâtiments vus (✎) et cherche-les sur le plan ancien : cadastre de l’app, cartes anciennes, ou les photos aériennes anciennes.": "Zeichne den Umriss der gesehenen Gebäude (✎) und such sie auf dem alten Plan: Kataster der App, alte Karten oder alte Luftbilder.",
  "Trace le contour du trou dans la forme choisie.": "Zeichne den Umriss des Lochs in der gewählten Form.",
@@ -121895,7 +122297,10 @@
  "très variable": "sehr unterschiedlich",
  "très variable (de 1 500 à 3 000 m² selon le lieu)": "sehr unterschiedlich (1.500 bis 3.000 m² je nach Ort)",
  "très variable d’une ville à l’autre": "von Stadt zu Stadt sehr unterschiedlich",
- "trésor": "Schatz",
+ "trésor": {
+  "one": "Schatz",
+  "other": "Schätze"
+ },
  "Trésor": "Schatz",
  "trésor caché": {
   "one": "verborgener Schatz",
@@ -122300,6 +122705,10 @@
  "Trous à couvrir": "Lücken zu schließen",
  "Trous dans une zone (peut-être voulus)": "Löcher in einer Fläche (vielleicht gewollt)",
  "trous, recouvrements, croisements, doublons": "Lücken, Überlappungen, Kreuzungen, Dubletten",
+ "trouvaille": {
+  "one": "Fund",
+  "other": "Funde"
+ },
  "Trouvailles": "Funde",
  "trouvé": {
   "one": "gefunden",
@@ -128233,6 +128642,10 @@
  "utile surtout à ceux qui font des conserves": "vor allem nützlich für alle, die einmachen",
  "Utile surtout pour {list}": "Vor allem nützlich für {list}",
  "Utile surtout pour un autre cas": "Vor allem für einen anderen Fall nützlich",
+ "utilisation": {
+  "one": "Verwendung",
+  "other": "Verwendungen"
+ },
  "utilisé": "verwendet",
  "Utilisé": "Verwendet",
  "Utilise {key} : le navigateur ne laisse pas un menu écrire dans le presse-papiers.": "Nutze {key}: der Browser lässt kein Menü in die Zwischenablage schreiben.",
@@ -128795,7 +129208,10 @@
  "verrouillé": "gesperrt",
  "Verrouillé": "Gesperrt",
  "Verrouillé une fois validé": "Nach Bestätigung gesperrt",
- "verrouillée": "gesperrt",
+ "verrouillée": {
+  "one": "gesperrt",
+  "other": "gesperrt"
+ },
  "Verrouillée : {names} (ouvre-la avec son mot de passe pour voir ses dossiers)": "Gesperrt: {names} (öffne ihn mit seinem Passwort, um seine Akten zu sehen)",
  "Verrouillée à la main": "Von Hand gesperrt",
  "Verrouillée après 15 minutes sans geste : redonne le mot de passe. Tes photos attendent.": "Nach 15 Minuten ohne Aktivität gesperrt: Gib das Passwort erneut ein. Deine Fotos warten.",
@@ -130222,6 +130638,7 @@
  "Vue des fonds": "Bestandsansicht",
  "Vue du lieu choisi": "Vom gewählten Ort aus",
  "Vue en partie": "Teilweise gesichtet",
+ "VUE ENREGISTRÉE": "GESPEICHERTE ANSICHT",
  "Vue enregistrée supprimée": "Gespeicherte Ansicht gelöscht",
  "Vue enregistrée.": "Ansicht gespeichert.",
  "Vue gardée": "Ansicht gespeichert",

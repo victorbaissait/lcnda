@@ -205,7 +205,7 @@ Sépulture — {nm} ¦ Ταφή — {nm} ¦ Гроб — {nm}
 Nouvelle sépulture — {nm} ¦ Νέα ταφή — {nm} ¦ Нов гроб — {nm}
 {what} à cette sépulture. ¦ {what} σε αυτή την ταφή. ¦ {what} към този гроб.
 ✍️ A signé l’acte ¦ ✍️ Υπέγραψε την πράξη ¦ ✍️ Подписал(а) акта
-Cliquez sur la carte pour poser le marqueur. Utilisez le zoom pour affiner. Lieu : <strong>{place}</strong> ¦ Κάνε κλικ στον χάρτη για να τοποθετήσεις τον δείκτη. Χρησιμοποίησε το ζουμ για μεγαλύτερη ακρίβεια. Τόπος: <strong>{place}</strong> ¦ Щракни върху картата, за да поставиш маркера. Използвай мащаба за по-голяма точност. Място: <strong>{place}</strong>
+Clique sur la carte pour poser le marqueur. Utilise le zoom pour affiner. Lieu : <strong>{place}</strong> ¦ Κάνε κλικ στον χάρτη για να τοποθετήσεις τον δείκτη. Χρησιμοποίησε το ζουμ για μεγαλύτερη ακρίβεια. Τόπος: <strong>{place}</strong> ¦ Щракни върху картата, за да поставиш маркера. Използвай мащаба за по-голяма точност. Място: <strong>{place}</strong>
 non renseigné ¦ δεν έχει συμπληρωθεί ¦ не е попълнено
 Union avec {nm} ¦ Ένωση με {nm} ¦ Съюз с {nm}
 Union #{n} ¦ Ένωση #{n} ¦ Съюз #{n}

@@ -205,7 +205,7 @@ Sépulture — {nm} ¦ Grob — {nm} ¦ Grob — {nm}
 Nouvelle sépulture — {nm} ¦ Novi grob — {nm} ¦ Nov grob — {nm}
 {what} à cette sépulture. ¦ {what} ovom grobu. ¦ {what} k temu grobu.
 ✍️ A signé l’acte ¦ ✍️ Potpisao/potpisala je ispravu ¦ ✍️ Podpisal/podpisala je listino
-Cliquez sur la carte pour poser le marqueur. Utilisez le zoom pour affiner. Lieu : <strong>{place}</strong> ¦ Klikni na kartu da postaviš oznaku. Za preciznije postavljanje upotrijebi zumiranje. Mjesto: <strong>{place}</strong> ¦ Klikni na zemljevid, da postaviš oznako. Za natančnejšo postavitev uporabi povečavo. Kraj: <strong>{place}</strong>
+Clique sur la carte pour poser le marqueur. Utilise le zoom pour affiner. Lieu : <strong>{place}</strong> ¦ Klikni na kartu da postaviš oznaku. Za preciznije postavljanje upotrijebi zumiranje. Mjesto: <strong>{place}</strong> ¦ Klikni na zemljevid, da postaviš oznako. Za natančnejšo postavitev uporabi povečavo. Kraj: <strong>{place}</strong>
 non renseigné ¦ nije uneseno ¦ ni vneseno
 Union avec {nm} ¦ Zajednica s {nm} ¦ Zveza z {nm}
 Union #{n} ¦ Zajednica #{n} ¦ Zveza #{n}

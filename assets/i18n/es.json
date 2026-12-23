@@ -90,6 +90,7 @@
  "— Choisis d’abord une personne —": "— Elige primero una persona —",
  "— Choisis le sport —": "— Elige el deporte —",
  "— comme les fontes d’une sculpture, les mises en scène d’une pièce": "— como las fundiciones de una escultura, las puestas en escena de una obra",
+ "— défaut : affiché": "— por defecto: mostrado",
  "— déjà coché": "— ya marcado",
  "— des fiches toutes prêtes à remplir, proposées dans « Nouvelle fiche »": "— fichas listas para rellenar, propuestas en «Nueva ficha»",
  "— dont {k}": "— entre ellos {k}",
@@ -149,6 +150,7 @@
  "— pas encore noté —": "— aún no anotado —",
  "— passe la souris sur un mot à revoir pour l’explication.": "— pasa el ratón por una palabra por revisar para ver la explicación.",
  "— plusieurs valeurs : laisser vide pour ne pas changer —": "— varios valores: deja vacío para no cambiar —",
+ "— Polices de ton ordinateur —": "— Fuentes de tu ordenador —",
  "— première colonne —": "— primera columna —",
  "— qu’il n’existe pas, à notre connaissance, de testament ni de contrat de mariage ;": "— que, según nuestro conocimiento, no existe testamento ni capitulaciones matrimoniales;",
  "— qu’il n’y a pas de procès en cours sur la succession ;": "— que no hay ningún pleito en curso sobre la sucesión;",
@@ -1495,6 +1497,7 @@
  "(comme le trait)": "(como la línea)",
  "(comme tu l’écris dans tes recherches)": "(como lo escribes en tus búsquedas)",
  "(commun, voir {n})": "(común, ver {n})",
+ "(commune française)": "(municipio francés)",
  "(commune)": "(municipio)",
  "(compte comme fait)": "(cuenta como hecho)",
  "(connu)": "(conocido)",
@@ -16876,6 +16879,7 @@
  "🖨 Sortie imprimeur (PDF/X, CMJN)…": "🖨 Salida para imprenta (PDF/X, CMYK)…",
  "🖨 Tableau pour le notaire": "🖨 Cuadro para el notario",
  "🖱 Aide de la souris (molette, glisser)": "🖱 Ayuda del ratón (rueda, arrastrar)",
+ "🖱️ Clique et fais glisser sur la photo pour délimiter la zone où apparaît la personne, puis remplis le formulaire.": "🖱️ Haz clic y arrastra sobre la foto para delimitar la zona donde aparece la persona, y luego rellena el formulario.",
  "🖱 Comportement": "🖱 Comportamiento",
  "🖱 Glisser le mail dans l’app": "🖱 Arrastrar el correo a la app",
  "🖱 Glisser le mail dans l’app (ou sur le bureau)": "🖱 Arrastrar el correo a la app (o al escritorio)",
@@ -21179,10 +21183,20 @@
  "Acte de succession": "Acta de sucesión",
  "acte de succession jeté": "acta de sucesión tirada",
  "acte de ta famille": "acta de tu familia",
+ "acte déjà importé": {
+  "one": "acta ya importada",
+  "other": "actas ya importadas",
+  "many": "actas ya importadas"
+ },
  "Acte délié de la fiche.": "Acta desvinculada de la ficha.",
  "Acte demandé": "Acta solicitada",
  "Acte en latin difficile à lire": "Acta en latín difícil de leer",
  "Acte I": "Acto I",
+ "acte importé": {
+  "one": "acta importada",
+  "other": "actas importadas",
+  "many": "actas importadas"
+ },
  "acte intégral": "acta íntegra",
  "Acte introuvable (déjà supprimé ?).": "Acta no encontrada (¿ya eliminada?).",
  "Acte introuvable (ou de plus de 100 ans : il est sans doute en ligne aux archives).": "Acta no encontrada (o de más de 100 años: seguramente está en línea en los archivos).",
@@ -21204,6 +21218,11 @@
  "acte notarié": "escritura notarial",
  "Acte notarié": "Acta notarial",
  "Acte notarié (Minutier central)": "Acta notarial (Minutier central)",
+ "acte ou document": {
+  "one": "acta o documento",
+  "other": "actas o documentos",
+  "many": "actas o documentos"
+ },
  "Acte ou document": "Acta o documento",
  "Acte ou document d’archives": "Acta o documento de archivo",
  "Acte ou document manquant": "Falta el acta o el documento",
@@ -21475,6 +21494,11 @@
  "adoucit le grain sans perdre les contours": "suaviza el grano sin perder los bordes",
  "Adoucit les bords de l’objet sur cette largeur, comme un flou du pourtour.": "Suaviza los bordes del objeto en este ancho, como un desenfoque del contorno.",
  "Adour-Garonne": "Adour-Garona",
+ "adresse": {
+  "one": "dirección",
+  "other": "direcciones",
+  "many": "direcciones"
+ },
  "Adresse": "Dirección",
  "Adresse : ……………………………………………………": "Dirección: ……………………………………………………",
  "Adresse : {a}": "Dirección: {a}",
@@ -21589,6 +21613,11 @@
  "Adresse non vérifiée": "Dirección no verificada",
  "Adresse où envoyer le formulaire": "Dirección a la que enviar el formulario",
  "adresse pas trouvée dans la BDNB": "dirección no encontrada en la BDNB",
+ "adresse placée": {
+  "one": "dirección colocada",
+  "other": "direcciones colocadas",
+  "many": "direcciones colocadas"
+ },
  "Adresse privée, locale ou introuvable : pas essayée.": "Dirección privada, local o inexistente: no probada.",
  "Adresse qui reçoit le formulaire (https://…)": "Dirección que recibe el formulario (https://…)",
  "Adresse refusée : ce n’est pas le site enregistré.": "Dirección rechazada: no es el sitio guardado.",
@@ -21609,8 +21638,18 @@
  "Adresse refusée : seuls les fichiers de data.gouv.fr sont téléchargés.": "Dirección rechazada: solo se descargan archivos de data.gouv.fr.",
  "Adresse refusée (seules les adresses de la bibliothèque en ligne sont permises).": "Dirección rechazada (solo se permiten direcciones de la biblioteca en línea).",
  "Adresse refusée.": "Dirección rechazada.",
+ "adresse replacée": {
+  "one": "dirección recolocada",
+  "other": "direcciones recolocadas",
+  "many": "direcciones recolocadas"
+ },
  "Adresse retirée du carnet": "Dirección retirada de la agenda",
  "Adresse sur la carte": "Dirección en el mapa",
+ "adresse trouvée": {
+  "one": "dirección encontrada",
+  "other": "direcciones encontradas",
+  "many": "direcciones encontradas"
+ },
  "Adresse vérifiée": "Dirección verificada",
  "Adresse WebDAV du dossier": "Dirección WebDAV de la carpeta",
  "Adresse WebDAV refusée.": "Dirección WebDAV rechazada.",
@@ -21749,6 +21788,7 @@
  "Afficher les SOSA manquants": "Mostrar los Sosa que faltan",
  "Afficher les thèmes masqués": "Mostrar los temas ocultos",
  "Afficher les valeurs": "Mostrar los valores",
+ "Afficher les zones sur la photo": "Mostrar las zonas en la foto",
  "Afficher ou masquer la transcription": "Mostrar u ocultar la transcripción",
  "Afficher ou masquer tout le groupe d’un coup": "Mostrar u ocultar todo el grupo de una vez",
  "Afficher plus ({n})": "Mostrar más ({n})",
@@ -22142,6 +22182,11 @@
  "Aitoff": "Aitoff",
  "Ajaccio et environs": "Ajaccio y alrededores",
  "ajourné (à revoir l’année suivante)": "aplazado (a revisar al año siguiente)",
+ "ajout": {
+  "one": "añadido",
+  "other": "añadidos",
+  "many": "añadidos"
+ },
  "Ajout": "Añadido",
  "Ajout annulé.": "Añadido anulado.",
  "ajout au-dessus de la ligne": "añadido encima de la línea",
@@ -22802,6 +22847,7 @@
  "Ajouter la part {n}…": "Añadir la parte {n}…",
  "Ajouter la recherche": "Añadir la búsqueda",
  "Ajouter la règle": "Añadir la regla",
+ "Ajouter la relation": "Añadir la relación",
  "Ajouter la réponse reçue": "Añadir la respuesta recibida",
  "Ajouter la source": "Añadir la fuente",
  "Ajouter la source et un événement « Lieu de résidence » à sa fiche": "Añadir la fuente y un acontecimiento « Lugar de residencia » a su ficha",
@@ -22985,6 +23031,7 @@
  "Ajouter une personne - page": "Añadir una persona - página",
  "Ajouter une personne à ce foyer": "Añadir una persona a este hogar",
  "Ajouter une personne à la main": "Añadir una persona a mano",
+ "Ajouter une personne à la sépulture": "Añadir una persona a la sepultura",
  "Ajouter une personne après l’enregistrement": "Añadir una persona después de guardar",
  "Ajouter une personne de l’acte": "Añadir una persona del acta",
  "Ajouter une personne des fiches…": "Añadir una persona de las fichas…",
@@ -23669,6 +23716,11 @@
  "Animal : titres et concours": "Animal: títulos y concursos",
  "Animal (nom, bague…)": "Animal (nombre, anilla…)",
  "Animal accueilli": "Animal acogido",
+ "animal correspond": {
+  "one": "animal coincide",
+  "other": "animales coinciden",
+  "many": "animales coinciden"
+ },
  "Animal de la ferme (vache, chèvre, mouton…)": "Animal de granja (vaca, cabra, oveja…)",
  "animal déjà là": {
   "one": "animal ya presente",
@@ -24873,6 +24925,11 @@
  "Armoire lorraine": "Armario loreno",
  "Armoire métallique d’atelier": "Armario metálico de taller",
  "Armoire normande": "Armario normando",
+ "armoirie": {
+  "one": "escudo de armas",
+  "other": "escudos de armas",
+  "many": "escudos de armas"
+ },
  "Armoiries": "Escudos de armas",
  "Armoiries (nom)": "Escudo (nombre)",
  "Armoiries de {c}": "Escudo de {c}",
@@ -25152,7 +25209,11 @@
  "Artisanat et industrie": "Artesanía e industria",
  "Artisans": "Artesanos",
  "artisans, commerce": "artesanos, comercio",
- "artiste": "artista",
+ "artiste": {
+  "one": "artista",
+  "other": "artistas",
+  "many": "artistas"
+ },
  "Artiste": "Artista",
  "ARTISTE": "ARTISTA",
  "Artiste / auteur": "Artista / autor",
@@ -25260,6 +25321,8 @@
  "associé à un formulaire": "asociado a un formulario",
  "associé de": "socio de",
  "associé en affaires de": "socio comercial de",
+ "Associe une ou plusieurs battues à cette enquête.": "Asocia una o varias batidas a esta investigación.",
+ "Associe une ou plusieurs enquêtes à cette battue.": "Asocia una o varias investigaciones a esta batida.",
  "associé, gérant…": "socio, gerente…",
  "associée": "asociado",
  "associée à une autre": "asociada a otra",
@@ -26863,6 +26926,7 @@
  "Aucun raccourci.": "Ningún atajo.",
  "Aucun rang à montrer : vérifie les chiffres.": "Ningún puesto que mostrar: revisa las cifras.",
  "aucun rappel": "ningún recordatorio",
+ "Aucun rappel": "Ningún recordatorio",
  "Aucun rappel à faire.": "Ningún recordatorio pendiente.",
  "Aucun rappel à venir.": "Ningún recordatorio próximo.",
  "Aucun rappel ne tombe pendant ton absence.": "Ningún recordatorio cae durante tu ausencia.",
@@ -28476,6 +28540,11 @@
   "other": "otras patentes detalladas",
   "many": "otras patentes detalladas"
  },
+ "autre cadre": {
+  "one": "recuadro más",
+  "other": "recuadros más",
+  "many": "recuadros más"
+ },
  "autre carte": {
   "one": "otro mapa",
   "other": "otros mapas",
@@ -28503,6 +28572,11 @@
  "Autre couleur pour les notes": "Otro color para las notas",
  "Autre couleur…": "Otro color…",
  "Autre courrier suivi": "Otra carta en seguimiento",
+ "autre date": {
+  "one": "fecha más",
+  "other": "fechas más",
+  "many": "fechas más"
+ },
  "Autre date": "Otra fecha",
  "Autre découverte": "Otro descubrimiento",
  "Autre demande": "Otra solicitud",
@@ -28595,7 +28669,22 @@
  "Autre ou je ne sais pas": "Otro o no lo sé",
  "Autre papier": "Otro documento",
  "Autre parent": "Otro progenitor",
+ "autre passage": {
+  "one": "aparición más",
+  "other": "apariciones más",
+  "many": "apariciones más"
+ },
+ "autre personne": {
+  "one": "persona más",
+  "other": "personas más",
+  "many": "personas más"
+ },
  "Autre personne": "Otra persona",
+ "autre photo": {
+  "one": "foto más",
+  "other": "fotos más",
+  "many": "fotos más"
+ },
  "Autre pièce": "Otro documento",
  "autre piste": {
   "one": "pista más",
@@ -30226,6 +30315,11 @@
  "Blanc gardé (partagé de chaque côté)": "Silencio conservado (repartido a cada lado)",
  "Blanc plus long que": "Silencio más largo que",
  "Blanc pur": "Blanco puro",
+ "blanc raccourci": {
+  "one": "silencio acortado",
+  "other": "silencios acortados",
+  "many": "silencios acortados"
+ },
  "Blanc sur noir, titres en jaune": "Blanco sobre negro, títulos en amarillo",
  "Blanc, à colorier": "Blanco, para colorear",
  "blanche": {
@@ -31471,7 +31565,11 @@
  "cache une partie de la pochette": "oculta parte de la portada",
  "cache une partie du dessin": "tapa parte del dibujo",
  "Cache-cache dans le jardin": "Escondite en el jardín",
- "cachée": "oculta",
+ "cachée": {
+  "one": "oculta",
+  "other": "ocultas",
+  "many": "ocultas"
+ },
  "Cachée": "Oculta",
  "Cachée : clique pour la montrer": "Oculta: haz clic para mostrarla",
  "Cachée : ni bloc, ni liste, ni résultat dans la recherche.": "Oculta: ni bloque, ni lista, ni resultado en la búsqueda.",
@@ -32239,7 +32337,11 @@
  "Carnets, journaux, livres de comptes, poèmes, avec les scans.": "Cuadernos, diarios, libros de cuentas, poemas, con los escaneos.",
  "Carottes": "Zanahorias",
  "Carport": "Cochera",
- "carré": "cuadrado",
+ "carré": {
+  "one": "cuadrado",
+  "other": "cuadrados",
+  "many": "cuadrados"
+ },
  "Carré": "Cuadrado",
  "Carré — 1080 × 1080": "Cuadrado — 1080 × 1080",
  "Carré « {n} » créé": "Cuadro «{n}» creado",
@@ -32284,7 +32386,12 @@
  "Carré potager surélevé": "Huerto elevado",
  "carré vide": "cuadrado vacío",
  "Carré, allée, numéro": "Cuadro, calle, número",
- "carreau": "diamante",
+ "carreau": {
+  "one": "cuadrícula",
+  "other": "cuadrículas",
+  "many": "cuadrículas",
+  "word": "diamante"
+ },
  "carreau {s}": "celda {s}",
  "Carreau de dentellière": "Mundillo de encaje",
  "Carreaux": "Cuadros",
@@ -33054,6 +33161,11 @@
   "other": "celdas modificadas",
   "many": "celdas modificadas"
  },
+ "case montrée": {
+  "one": "casilla mostrada",
+  "other": "casillas mostradas",
+  "many": "casillas mostradas"
+ },
  "Case oui / non": "Casilla sí / no",
  "Case pâlie (opacité)": "Casilla atenuada (opacidad)",
  "Case précédente": "Casilla anterior",
@@ -33174,6 +33286,11 @@
  "catalogues des Salons sur Gallica ↗": "catálogos de los Salones en Gallica ↗",
  "Catalogues Manufrance": "Catálogos Manufrance",
  "Catastrophe": "Catástrofe",
+ "catastrophe naturelle": {
+  "one": "catástrofe natural",
+  "other": "catástrofes naturales",
+  "many": "catástrofes naturales"
+ },
  "catastrophes": "catástrofes",
  "Catastrophes du monde": "Catástrofes del mundo",
  "Catastrophes minières en France": "Catástrofes mineras en Francia",
@@ -34341,6 +34458,7 @@
  "Ce que je sais de mes ancêtres": "Lo que sé de mis antepasados",
  "Ce que je sais de mes ancêtres (6 = tout)": "Lo que sé de mis antepasados (6 = todo)",
  "Ce que je sais de mes ancêtres (exemple inventé)": "Lo que sé de mis antepasados (ejemplo inventado)",
+ "Ce que je sais déjà": "Lo que ya sé",
  "Ce que je sais des personnes de ma base": "Lo que sé de las personas de mi base",
  "Ce que je souhaite": "Lo que deseo",
  "Ce que je souhaite pour ma recherche": "Lo que deseo para mi investigación",
@@ -34369,6 +34487,7 @@
  "Ce que l’enquête a établi": "Lo que la investigación ha establecido",
  "Ce que l’héritier te renvoie après avoir rempli le questionnaire.": "Lo que el heredero te devuelve tras rellenar el cuestionario.",
  "Ce que l’IA dit arrive en piste à vérifier (Supposé au plus). C’est toi qui décides.": "Lo que dice la IA llega como pista por verificar (Supuesto como máximo). Tú decides.",
+ "Ce que l'on cherche": "Lo que se busca",
  "Ce que l’on cherche": "Lo que se busca",
  "Ce que l’on cherche :": "Lo que se busca:",
  "Ce que l’on compare": "Lo que se compara",
@@ -34533,6 +34652,7 @@
  "Ce qui a été répondu": "Lo que se respondió",
  "Ce qui a été supprimé sera remis.": "Lo eliminado se restaurará.",
  "Ce qui a été trouvé": "Lo que se encontró",
+ "Ce qui a été vu, homonyme, doute, page à reprendre…": "Lo que se ha visto, homónimo, duda, página que retomar…",
  "Ce qui a fait rire, le souvenir": "Lo que nos hizo reír, el recuerdo",
  "Ce qui a le plus changé depuis mon enfance.": "Lo que más ha cambiado desde mi infancia.",
  "Ce qui arrive": "Lo que ocurre",
@@ -37942,6 +38062,7 @@
  "Choisis ce que tu dessines, puis : {a} — un clic par point, double-clic ou Entrée pour finir (les courbes se lissent toutes seules) ; {b} — glisse un rectangle ; {c} — un clic.": "Elige lo que dibujas y luego: {a} — un clic por punto, doble clic o Intro para terminar (las curvas se suavizan solas); {b} — arrastra un rectángulo; {c} — un clic.",
  "Choisis ce que tu vois": "Elige lo que ves",
  "Choisis ce que tu vois sur ta photo : les images qui ne l’ont pas s’effacent. Tout se calcule sur cet ordinateur.": "Elige lo que ves en tu foto: las imágenes que no lo tienen desaparecen. Todo se calcula en este ordenador.",
+ "Choisis ce qui s’affiche dans la section Identité de la fiche personne. Ces options ne s’appliquent pas à l’arbre généalogique.": "Elige lo que se muestra en la sección Identidad de la ficha de una persona. Estas opciones no se aplican al árbol genealógico.",
  "Choisis ce qui te ressemble : l’app s’ouvre avec les bons onglets et le bon premier écran. Tu pourras tout changer après.": "Elige lo que se parezca a ti: la app se abre con las pestañas y la primera pantalla adecuadas. Podrás cambiarlo todo después.",
  "Choisis cette personne dans la colonne de gauche.": "Elige a esta persona en la columna de la izquierda.",
  "Choisis comment ajouter cet élément.": "Elige cómo añadir este elemento.",
@@ -38059,6 +38180,7 @@
  "Choisis d’abord une personne de départ (dans l’arbre).": "Elige primero una persona de partida (en el árbol).",
  "Choisis d’abord une personne de départ (sa fiche → « Personne de départ »).": "Elige primero una persona de partida (su ficha → «Persona de partida»).",
  "Choisis d’abord une personne de départ.": "Elige primero una persona de partida.",
+ "Choisis d’abord une personne pour voir ses événements.": "Elige primero una persona para ver sus eventos.",
  "Choisis d’abord une personne.": "Elige primero una persona.",
  "Choisis d’abord une photo.": "Elige primero una foto.",
  "Choisis d’abord une pièce en bas.": "Primero elige una pieza abajo.",
@@ -38153,6 +38275,7 @@
  "Choisis l’image du recto (la vue).": "Elige la imagen del anverso (la vista).",
  "Choisis l’image du recto.": "Elige la imagen del anverso.",
  "Choisis la bonne réponse parmi 4. Les règles complètes sont dans le « ? » de la partie.": "Elige la respuesta correcta entre 4. Las reglas completas están en el «?» de la partida.",
+ "Choisis la bonne réponse.": "Elige la respuesta correcta.",
  "Choisis la colonne qui dit la sorte d’événement (Baptême, Décès…).": "Elige la columna que indica el tipo de evento (Bautizo, Defunción…).",
  "Choisis la colonne qui fait les colonnes du tableau (le mieux : une de tes colonnes « Menu déroulant » ou « Case à cocher », pour pouvoir glisser les fiches de l’une à l’autre).": "Elige la columna que forma las columnas del tablero (lo mejor: una de tus columnas «Menú desplegable» o «Casilla», para poder arrastrar las fichas de una a otra).",
  "Choisis la commune : ses coordonnées seront reprises": "Elige el municipio: se tomarán sus coordenadas",
@@ -38628,7 +38751,6 @@
  "Choisis une zone de texte.": "Elige un cuadro de texto.",
  "Choisis-le dans le Répertoire des vivants, ou garde son nom écrit (« ✎ Garder le texte »).": "Elígelo en el Directorio de vivos, o guarda su nombre escrito («✎ Conservar el texto»).",
  "Choisis…": "Elige…",
- "Choisissez la bonne réponse.": "Elige la respuesta correcta.",
  "choix": {
   "one": "opción",
   "other": "opciones",
@@ -38821,6 +38943,11 @@
  "Circonscriptions législatives (depuis 2012)": "Circunscripciones legislativas (desde 2012)",
  "Circonstance": "Circunstancia",
  "Circos (pistes autour d’un cercle et liens)": "Circos (pistas alrededor de un círculo y enlaces)",
+ "circuit": {
+  "one": "recorrido",
+  "other": "recorridos",
+  "many": "recorridos"
+ },
  "Circuit de train électrique": "Circuito de tren eléctrico",
  "Circuit de voitures": "Circuito de coches",
  "Circuit enregistré.": "Circuito guardado.",
@@ -39271,6 +39398,9 @@
  "Clique sur la carte à l’endroit de « {name} » (Échap pour laisser).": "Haz clic en el mapa donde está «{name}» (Esc para dejarlo).",
  "Clique sur la carte à l’endroit de la ville (Échap pour annuler).": "Haz clic en el mapa donde está la ciudad (Esc para cancelar).",
  "Clique sur la carte pour poser chaque coin de la zone (glisse pour te déplacer, molette ou + − pour zoomer).": "Haz clic en el mapa para poner cada esquina de la zona (arrastra para moverte, rueda o + − para ampliar).",
+ "Clique sur la carte pour poser le marqueur.": "Haz clic en el mapa para colocar el marcador.",
+ "Clique sur la carte pour poser le marqueur. Utilise le zoom pour affiner. Lieu": "Haz clic en el mapa para colocar el marcador. Usa el zoom para afinar. Lugar",
+ "Clique sur la carte pour poser le marqueur. Utilise le zoom pour affiner. Lieu : <strong>{place}</strong>": "Haz clic en el mapa para poner el marcador. Usa el zoom para afinar. Lugar: <strong>{place}</strong>",
  "Clique sur la carte pour poser le point (glisse pour te déplacer, molette ou + − pour zoomer).": "Haz clic en el mapa para colocar el punto (arrastra para moverte, rueda o + − para acercar).",
  "Clique sur la carte pour poser le point. Échap pour arrêter.": "Haz clic en el mapa para colocar el punto. Esc para parar.",
  "Clique sur la carte pour poser les coins de la parcelle.": "Haz clic en el mapa para colocar las esquinas de la parcela.",
@@ -39367,9 +39497,6 @@
  "Cliquer une heure fait écouter ce passage. Export en .txt, .srt, .vtt : ⤓ Exporter → 📝 Texte et repères. Le texte est cherchable dans la base.": "Al hacer clic en una hora se escucha ese fragmento. Exportar en .txt, .srt, .vtt: ⤓ Exportar → 📝 Texto y marcas. El texto se puede buscar en la base.",
  "Cliquer une photo l’ouvre en grand (clavier, doigt, légende, date, lieu, personnes)": "Al hacer clic en una foto se abre en grande (teclado, dedo, leyenda, fecha, lugar, personas)",
  "cliquetis rapides par séries": "traqueteo rápido en series",
- "Cliquez sur la carte pour poser le marqueur.": "Haz clic en el mapa para colocar el marcador.",
- "Cliquez sur la carte pour poser le marqueur. Utilisez le zoom pour affiner. Lieu": "Haz clic en el mapa para colocar el marcador. Usa el zoom para afinar. Lugar",
- "Cliquez sur la carte pour poser le marqueur. Utilisez le zoom pour affiner. Lieu : <strong>{place}</strong>": "Haz clic en el mapa para poner el marcador. Usa el zoom para afinar. Lugar: <strong>{place}</strong>",
  "Clochard": "Mendigo",
  "cloche": "campana",
  "Cloche de puja": "Campana de puja",
@@ -39726,8 +39853,18 @@
  "Coefficient de consanguinité de leurs enfants : F ≈ {f} (1/{n}).": "Coeficiente de consanguinidad de sus hijos: F ≈ {f} (1/{n}).",
  "Coefficient de consanguinité F = {f}": "Coeficiente de consanguinidad F = {f}",
  "Coefficient de Wright, d’après les ancêtres connus": "Coeficiente de Wright, según los antepasados conocidos",
- "coéquipier": "compañero",
- "coéquipière": "compañera",
+ "coéquipier": {
+  "one": "compañero de equipo",
+  "other": "compañeros de equipo",
+  "many": "compañeros de equipo",
+  "word": "compañero"
+ },
+ "coéquipière": {
+  "one": "compañera de equipo",
+  "other": "compañeras de equipo",
+  "many": "compañeras de equipo",
+  "word": "compañera"
+ },
  "coéquipière, binôme…": "compañera, pareja…",
  "Coéquipiers": "Compañeros",
  "cœur": "corazón",
@@ -39773,6 +39910,11 @@
  "Coiffeuse d’enfant": "Tocador infantil",
  "Coiffeuse moderne à miroir rond": "Tocador moderno con espejo redondo",
  "Coiffures et barbes": "Peinados y barbas",
+ "coin": {
+  "one": "esquina",
+  "other": "esquinas",
+  "many": "esquinas"
+ },
  "Coin": "Esquina",
  "coin (dernière branche)": "esquina (última rama)",
  "Coin à filet arrondi": "Esquina de filete redondeado",
@@ -41107,6 +41249,11 @@
  "Compris, mais ta base n’a pas assez de données pour ça (ou les filtres sont trop serrés).": "Entendido, pero tu base no tiene suficientes datos para eso (o los filtros son demasiado estrictos).",
  "compromis agréable": "compromiso agradable",
  "compromis très étudié": "compromiso muy estudiado",
+ "comptage": {
+  "one": "recuento",
+  "other": "recuentos",
+  "many": "recuentos"
+ },
  "Comptage": "Recuento",
  "Comptage : {n} lignes.": "Recuento: {n} líneas.",
  "Comptage ajouté.": "Recuento añadido.",
@@ -42594,7 +42741,11 @@
  "coulé : {ship} ({kind})": "hundido: {ship} ({kind})",
  "coulé ! {s} est au fond.": "¡hundido! {s} está en el fondo.",
  "Coule la flotte de l’autre avant qu’il ne coule la tienne : contre l’ordinateur, ou à deux sur le même écran. Les navires peuvent porter le nom de tes ancêtres.": "Hunde la flota del otro antes de que hunda la tuya: contra el ordenador o a dos en la misma pantalla. Los barcos pueden llevar el nombre de tus antepasados.",
- "couleur": "color",
+ "couleur": {
+  "one": "color",
+  "other": "colores",
+  "many": "colores"
+ },
  "Couleur": "Color",
  "Couleur : « à vérifier »": "Color: «por verificar»",
  "Couleur : {m} · force : nombre de personnes": "Color: {m} · intensidad: número de personas",
@@ -43255,6 +43406,7 @@
  "Couleurs des générations": "Colores de las generaciones",
  "Couleurs des images": "Colores de las imágenes",
  "Couleurs des lignes": "Colores de las filas",
+ "Couleurs des niveaux": "Colores de los niveles",
  "Couleurs des niveaux enregistrées.": "Colores de los niveles guardados.",
  "Couleurs des statistiques": "Colores de las estadísticas",
  "Couleurs des wagons": "Colores de los vagones",
@@ -43314,6 +43466,11 @@
   "many": "jugadas"
  },
  "coup de glotte": "oclusión glotal",
+ "coupe": {
+  "one": "corte",
+  "other": "cortes",
+  "many": "cortes"
+ },
  "Coupe": "Corte",
  "coupé": "cortado",
  "Coupé": "Cortado",
@@ -44029,7 +44186,11 @@
  "crinoïdes": "crinoideos",
  "Crinoline (jupe très large)": "Crinolina (falda muy ancha)",
  "cris en dents de scie qui descendent": "gritos en diente de sierra que bajan",
- "crise": "crisis",
+ "crise": {
+  "one": "crisis",
+  "other": "crisis",
+  "many": "crisis"
+ },
  "Crise": "Crisis",
  "Crises : « Le monde autour » (Wikipédia et autres, CC BY-SA 4.0)": "Crisis: «El mundo alrededor» (Wikipedia y otros, CC BY-SA 4.0)",
  "Crises et épidémies (les années où les décès montent)": "Crisis y epidemias (los años en que suben las defunciones)",
@@ -45324,6 +45485,11 @@
  "Date incorrecte : écris-la comme le calendrier la propose.": "Fecha incorrecta: escríbela como la propone el calendario.",
  "Date incorrecte.": "Fecha incorrecta.",
  "Date julienne": "Fecha juliana",
+ "date laissée": {
+  "one": "fecha dejada",
+  "other": "fechas dejadas",
+  "many": "fechas dejadas"
+ },
  "Date limite d’envoi": "Fecha límite de envío",
  "Date mise dans l’événement.": "Fecha puesta en el evento.",
  "date modifiée": {
@@ -46521,6 +46687,11 @@
  "Déjà dans l’app…": "Ya en la app…",
  "Déjà dans l’arbre.": "Ya está en el árbol.",
  "Déjà dans l’enquête (doublons, laissés de côté)": "Ya en la investigación (duplicados, dejados de lado)",
+ "déjà dans la base": {
+  "one": "ya en la base",
+  "other": "ya en la base",
+  "many": "ya en la base"
+ },
  "Déjà dans la base": "Ya en la base",
  "Déjà dans la grille.": "Ya está en la cuadrícula.",
  "Déjà dans la liste.": "Ya está en la lista.",
@@ -46535,6 +46706,11 @@
  "déjà dans les indices": "ya en los indicios",
  "déjà dans les médias": "ya está en los medios",
  "Déjà dans Mes niveaux : {n}": "Ya en Mis niveles: {n}",
+ "déjà dans ta base, laissée": {
+  "one": "ya en tu base, dejada",
+  "other": "ya en tu base, dejadas",
+  "many": "ya en tu base, dejadas"
+ },
  "déjà dans ta base, reprise": "ya en tu base, reutilizada",
  "déjà dans ta liste": "ya en tu lista",
  "déjà dans ton cadastre": "ya en tu catastro",
@@ -47056,7 +47232,11 @@
  "Dépenses": "Gastos",
  "Dépenses de {nm}": "Gastos de {nm}",
  "Dépenses et abonnements de recherche.": "Gastos y suscripciones de investigación.",
- "déplacé": "movido",
+ "déplacé": {
+  "one": "movido",
+  "other": "movidos",
+  "many": "movidos"
+ },
  "Déplacé": "Movido",
  "Déplacé : {n}": "Movido: {n}",
  "Déplacé : {n} sur {total}": "Movido: {n} de {total}",
@@ -48676,7 +48856,11 @@
  "déverrouillé": "desbloqueado",
  "Déverrouillé": "Desbloqueado",
  "Déverrouillé : tu peux le changer.": "Desbloqueado: puedes cambiarlo.",
- "déverrouillée": "desbloqueada",
+ "déverrouillée": {
+  "one": "desbloqueada",
+  "other": "desbloqueadas",
+  "many": "desbloqueadas"
+ },
  "Déverrouiller": "Desbloquear",
  "Déverrouiller : {n}": "Desbloquear: {n}",
  "Déverrouiller (⌘L)": "Desbloquear (⌘L)",
@@ -49317,6 +49501,7 @@
  "Documents à emporter": "Documentos que llevar",
  "documents cochés": "documentos marcados",
  "Documents de justice qui concernent un mineur : 100 ans après leur date": "Documentos judiciales sobre un menor: 100 años después de su fecha",
+ "Documents déjà disponibles": "Documentos ya disponibles",
  "Documents disponibles": "Documentos disponibles",
  "Documents du recensement": "Documentos del censo",
  "Documents en Word": "Documentos en Word",
@@ -50027,6 +50212,11 @@
  "Douane": "Aduana",
  "Douanier": "Aduanero",
  "Douaumont et ses environs en avril 1916 (IGN)": "Douaumont y sus alrededores en abril de 1916 (IGN)",
+ "doublage": {
+  "one": "doblaje",
+  "other": "doblajes",
+  "many": "doblajes"
+ },
  "Doublages et voix": "Doblajes y voces",
  "Double": "Doble",
  "Double (2)": "Doble (2)",
@@ -50903,6 +51093,11 @@
  "Écran indisponible.": "Pantalla no disponible.",
  "Écran introuvable.": "Pantalla no encontrada.",
  "Écran noir": "Pantalla negra",
+ "écran ou outil trouvé": {
+  "one": "pantalla o herramienta encontrada",
+  "other": "pantallas o herramientas encontradas",
+  "many": "pantallas o herramientas encontradas"
+ },
  "Écran précédent": "Pantalla anterior",
  "Écran précédent (Alt + ← ; existait déjà)": "Pantalla anterior (Alt + ←; ya existía)",
  "Écran seulement": "Solo pantalla",
@@ -53121,6 +53316,11 @@
  "Enfant (vers toi)": "Hijo (hacia ti)",
  "Enfant {n}": "Hijo {n}",
  "enfant après 45 ans (mère) ou 60 ans (père)": "hijo después de los 45 (madre) o los 60 (padre)",
+ "enfant connu": {
+  "one": "hijo conocido",
+  "other": "hijos conocidos",
+  "many": "hijos conocidos"
+ },
  "Enfant d’environ {a} ans": "Niño de unos {a} años",
  "enfant de": "hijo de",
  "enfant de {list}": "hijo de {list}",
@@ -53323,6 +53523,7 @@
  "enquête en pause": "investigación en pausa",
  "Enquête enregistrée.": "Investigación guardada.",
  "Enquête et intitulé obligatoires": "Investigación y título obligatorios",
+ "ENQUÊTE GÉNÉALOGIQUE": "INVESTIGACIÓN GENEALÓGICA",
  "Enquête introuvable": "Investigación no encontrada",
  "Enquête introuvable dans le snapshot.": "Investigación no encontrada en la instantánea.",
  "Enquête introuvable.": "Investigación no encontrada.",
@@ -55122,7 +55323,11 @@
  "Étirée comme le morceau": "Estirada como la pieza",
  "Étirer": "Estirar",
  "Étirer la couleur comme au doigt": "Estirar el color como con el dedo",
- "étoile": "estrella",
+ "étoile": {
+  "one": "estrella",
+  "other": "estrellas",
+  "many": "estrellas"
+ },
  "Étoile": "Estrella",
  "Étoile (E)": "Estrella (E)",
  "Étoile (S)": "Estrella (S)",
@@ -55251,6 +55456,12 @@
  "événement confidentiel": "evento confidencial",
  "Événement confidentiel : caché en consultation, dans les exports, les partages et le site.": "Evento confidencial: oculto en consulta, en las exportaciones, los compartidos y el sitio.",
  "Événement confidentiel : rien n’est envoyé à un service extérieur.": "Evento confidencial: no se envía nada a un servicio externo.",
+ "ÉVÉNEMENT D’ENQUÊTE": "EVENTO DE INVESTIGACIÓN",
+ "événement daté": {
+  "one": "evento con fecha",
+  "other": "eventos con fecha",
+  "many": "eventos con fecha"
+ },
  "Événement de l’arbre qui colle avec la photo": "Acontecimiento del árbol que encaja con la foto",
  "Événement de santé créé.": "Evento de salud creado.",
  "Événement de santé enregistré.": "Evento de salud guardado.",
@@ -56190,6 +56401,7 @@
  "Facultatif : sans personne, des cases « à choisir » sont posées.": "Opcional: sin persona, se colocan casillas «por elegir».",
  "Facultatif : sert à compléter les dates sans année et à repérer celles qui sortent de la table.": "Opcional: sirve para completar las fechas sin año y detectar las que se salen de la tabla.",
  "Facultatif : sinon « Partage de Jean MARTIN (1852) »": "Opcional: si no, «Partage de Jean MARTIN (1852)»",
+ "Facultatif : un média peut concerner plusieurs pistes.": "Opcional: un archivo puede referirse a varias pistas.",
  "facultatif (déconseillé)": "opcional (desaconsejado)",
  "Facultatif.": "Opcional.",
  "facultative": "opcional",
@@ -56612,7 +56824,11 @@
  "femelle": "hembra",
  "Femelle": "Hembra",
  "Féminin": "Femenino",
- "femme": "mujer",
+ "femme": {
+  "one": "mujer",
+  "other": "mujeres",
+  "many": "mujeres"
+ },
  "Femme": "Mujer",
  "Femme assistant les accouchements ; peut apparaître comme déclarante ou témoin.": "Mujer que asistía en los partos; puede aparecer como declarante o testigo.",
  "femme avec un métier noté": "mujer con un oficio anotado",
@@ -56928,7 +57144,17 @@
  "Fiche animal 🐾": "Ficha de animal 🐾",
  "Fiche bristol": "Ficha de cartulina",
  "Fiche cachée en consultation.": "Ficha oculta en modo consulta.",
+ "fiche changée": {
+  "one": "ficha cambiada",
+  "other": "fichas cambiadas",
+  "many": "fichas cambiadas"
+ },
  "Fiche chargée le {d} et gardée sur cet ordinateur.": "Ficha cargada el {d} y guardada en este ordenador.",
+ "fiche classée": {
+  "one": "ficha archivada",
+  "other": "fichas archivadas",
+  "many": "fichas archivadas"
+ },
  "fiche cochée": "ficha marcada",
  "fiche complétée": {
   "one": "ficha completada",
@@ -56956,6 +57182,11 @@
   "many": "fichas confidenciales no contadas"
  },
  "Fiche confidentielle ou personne vivante : rien n’est envoyé sur Internet.": "Ficha confidencial o persona viva: no se envía nada a Internet.",
+ "fiche confidentielle retirée": {
+  "one": "ficha confidencial quitada",
+  "other": "fichas confidenciales quitadas",
+  "many": "fichas confidenciales quitadas"
+ },
  "Fiche courte (catalogue de l’app) : la fiche complète se charge quand l’ordinateur est connecté à Internet.": "Ficha breve (catálogo de la app): la ficha completa se carga cuando el ordenador está conectado a Internet.",
  "fiche créée": {
   "one": "ficha creada",
@@ -57438,7 +57669,11 @@
  "fichier importé : décès {a} → {b}": "fichero importado: defunciones {a} → {b}",
  "Fichier impossible à écrire.": "No se puede escribir el archivo.",
  "Fichier impossible à ranger.": "No se puede guardar el archivo.",
- "fichier introuvable": "archivo no encontrado",
+ "fichier introuvable": {
+  "one": "archivo no encontrado",
+  "other": "archivos no encontrados",
+  "many": "archivos no encontrados"
+ },
  "Fichier introuvable": "Archivo no encontrado",
  "Fichier introuvable : {f}": "Archivo no encontrado: {f}",
  "Fichier introuvable (déplacé ou effacé ?).": "Archivo no encontrado (¿movido o borrado?).",
@@ -57455,6 +57690,11 @@
  "Fichier JSON illisible.": "Archivo JSON ilegible.",
  "Fichier JSON mal formé.": "Archivo JSON mal formado.",
  "Fichier KML abîmé : il ne peut pas être lu.": "Archivo KML dañado: no se puede leer.",
+ "fichier laissé": {
+  "one": "archivo dejado",
+  "other": "archivos dejados",
+  "many": "archivos dejados"
+ },
  "fichier laissé de côté": {
   "one": "archivo descartado",
   "other": "archivos descartados",
@@ -57642,6 +57882,7 @@
  "Fichiers : redresser, renommer, convertir beaucoup de photos, sons ou PDF.": "Archivos: enderezar, renombrar, convertir muchas fotos, sonidos o PDF.",
  "Fichiers (un ou plusieurs)": "Archivos (uno o varios)",
  "Fichiers à ajouter": "Archivos que añadir",
+ "Fichiers à importer": "Archivos para importar",
  "Fichiers abîmés (non remis)": "Archivos dañados (no restaurados)",
  "Fichiers abîmés dans cette archive (clé USB ou disque qui s’use ?) : {names}. Ce qui pouvait être repris l’a été ; regarde si une autre copie les a en bon état.": "Archivos dañados en este archivo comprimido (¿memoria USB o disco que se desgasta?): {names}. Se ha recuperado lo que se podía; mira si otra copia los tiene en buen estado.",
  "Fichiers absents de la copie": "Archivos ausentes de la copia",
@@ -57863,6 +58104,11 @@
  "FILS ET POTEAUX": "CABLES Y POSTES",
  "Fils ou poteaux du téléphone": "Cables o postes de teléfono",
  "Fils ou poteaux électriques": "Cables o postes eléctricos",
+ "filtre": {
+  "one": "filtro",
+  "other": "filtros",
+  "many": "filtros"
+ },
  "Filtre": "Filtro",
  "Filtre : {what}": "Filtro: {what}",
  "Filtre « {n} » gardé": "Filtro «{n}» guardado",
@@ -61236,6 +61482,11 @@
  "Formule": "Fórmula",
  "Formule : {e}": "Fórmula: {e}",
  "Formule (compte(), somme(n)…)": "Fórmula (compte(), somme(n)…)",
+ "formule ignorée": {
+  "one": "fórmula ignorada",
+  "other": "fórmulas ignoradas",
+  "many": "fórmulas ignoradas"
+ },
  "formule incomplète": "fórmula incompleta",
  "Formule incomprise : vérifie les noms des colonnes et les parenthèses.": "Fórmula no entendida: revisa los nombres de las columnas y los paréntesis.",
  "Formule montrée comme du texte, jamais calculée": "Fórmula mostrada como texto, nunca calculada",
@@ -63317,6 +63568,11 @@
  "Groenland": "Groenlandia",
  "grondement grave qui tremble et cailloux de bruit": "estruendo grave que tiembla y guijarros de ruido",
  "grondements de bruit très grave": "estruendos de ruido muy grave",
+ "gros bouton": {
+  "one": "botón grande",
+  "other": "botones grandes",
+  "many": "botones grandes"
+ },
  "Gros boutons, gros textes, rien à casser : pour montrer l’arbre à quelqu’un.": "Botones grandes, textos grandes, nada que romper: para enseñar el árbol a alguien.",
  "gros caractères, grand format": "letra grande, formato grande",
  "Gros carrés": "Cuadrados grandes",
@@ -64032,7 +64288,11 @@
  "Hockey sur glace": "Hockey sobre hielo",
  "Holotype (spécimen type)": "Holotipo (espécimen tipo)",
  "Hommage": "Homenaje",
- "homme": "hombre",
+ "homme": {
+  "one": "hombre",
+  "other": "hombres",
+  "many": "hombres"
+ },
  "Homme": "Hombre",
  "Homme / femme": "Hombre / mujer",
  "Homme en âge d’être mobilisé": "Hombre en edad de ser movilizado",
@@ -65641,6 +65901,11 @@
  "Image inversée comme dans un miroir": "Imagen invertida como en un espejo",
  "Image JPG": "Imagen JPG",
  "Image la plus nette": "Imagen más nítida",
+ "image laissée": {
+  "one": "imagen dejada",
+  "other": "imágenes dejadas",
+  "many": "imágenes dejadas"
+ },
  "Image manquante.": "Falta la imagen.",
  "image masquée": "imagen oculta",
  "Image masquée": "Imagen oculta",
@@ -66497,6 +66762,7 @@
  },
  "Information technique, non reprise": "Información técnica, no importada",
  "Informations : {n}": "Informaciones: {n}",
+ "Informations affichées dans la section Identité": "Información mostrada en la sección Identidad",
  "Informations complémentaires": "Información complementaria",
  "Informations de l’image": "Información de la imagen",
  "Informations de provenance envoyées lors des chargements": "Información de procedencia enviada en las cargas",
@@ -66869,7 +67135,11 @@
  "Intrus trouvés : {f} sur {n}": "Intrusos encontrados: {f} de {n}",
  "Invalides (Service historique de la Défense, Vincennes ↗)": "Inválidos (Service historique de la Défense, Vincennes ↗)",
  "Invendu": "No vendido",
- "inventaire": "inventario",
+ "inventaire": {
+  "one": "inventario",
+  "other": "inventarios",
+  "many": "inventarios"
+ },
  "Inventaire": "Inventario",
  "inventaire après décès": "inventario post mortem",
  "Inventaire après décès": "Inventario post mortem",
@@ -69030,6 +69300,7 @@
  "L’enquête en une phrase, en haut de la page et dans la liste": "La investigación en una frase, arriba de la página y en la lista",
  "l’enquête entière": "toda la investigación",
  "L’enquête est en cours. Une fois « terminée pour l’instant », elle est signalée dans la liste dès que du nouveau pourrait aider : une photo du même photographe ou du même lieu, des données installées, un événement de l’arbre dans sa fenêtre de dates.": "La investigación está en curso. Una vez «terminada por ahora», se señala en la lista en cuanto algo nuevo podría ayudar: una foto del mismo fotógrafo o del mismo lugar, datos instalados, un evento del árbol en su intervalo de fechas.",
+ "L’enquête est rangée dans la fiche de la personne principale. Ajoute les autres (ex. : les deux mariés d’un acte) en principales ou en secondaires.": "La investigación se guarda en la ficha de la persona principal. Añade las demás (ej.: los dos novios de un acta) como principales o secundarias.",
  "L’enquête est terminée. Mettre la conclusion sur la fiche de {name} ?": "La investigación ha terminado. ¿Poner la conclusión en la ficha de {name}?",
  "L’enquête liée à ce média n’existe plus.": "La investigación vinculada a este medio ya no existe.",
  "L’enquête liée à cette piste n’existe plus.": "La investigación vinculada a esta pista ya no existe.",
@@ -69797,6 +70068,7 @@
  "La bataille navale sur la carte des villages": "La batalla naval en el mapa de los pueblos",
  "La bataille navale sur une grille posée sur la carte des villages de la famille : à deux sur le même écran (un écran de passage cache la flotte), ou sur les grilles à imprimer.": "La batalla naval en una cuadrícula sobre el mapa de los pueblos de la familia: dos jugadores en la misma pantalla (una pantalla de cambio oculta la flota) o en las cuadrículas para imprimir.",
  "La batteuse, entraînée par une courroie, bat les gerbes dans la cour ; la vapeur, puis le moteur.": "La trilladora, movida por una correa, trilla las gavillas en el patio; primero el vapor, luego el motor.",
+ "La battue apparaîtra dans la fiche de chaque personne liée.": "La batida aparecerá en la ficha de cada persona relacionada.",
  "La battue et toutes ses annotations seront supprimées.": "La batida y todas sus anotaciones se eliminarán.",
  "La battue liée à cette annotation n’existe plus.": "La batida vinculada a esta anotación ya no existe.",
  "La battue liée à cette commune n’existe plus.": "La batida vinculada a este municipio ya no existe.",
@@ -73296,6 +73568,7 @@
  "Langue du texte : sert à la lecture automatique, et « 📜 Aide à la lecture » s’ouvre sur cette langue": "Idioma del texto: sirve para la lectura automática, y «📜 Ayuda a la lectura» se abre en este idioma",
  "Langue du texte d’origine": "Idioma del texto original",
  "Langue enregistrée.": "Idioma guardado.",
+ "Langue et modèle d’écriture manuscrite à utiliser": "Idioma y modelo de escritura manuscrita que usar",
  "langue éteinte": "lengua extinta",
  "langue isolée": "lengua aislada",
  "Langue parlée": "Idioma hablado",
@@ -84199,6 +84472,7 @@
  "Lien avec le défunt": "Parentesco con el difunto",
  "Lien avec le sujet": "Relación con el tema",
  "Lien caché": "Vínculo oculto",
+ "Lien consulté": "Enlace consultado",
  "Lien copié.": "Enlace copiado.",
  "Lien d’une vue": "Enlace de una imagen",
  "Lien d’une vue ({n} = numéro de la vue)": "Enlace de una imagen ({n} = número de la imagen)",
@@ -84248,6 +84522,11 @@
  "Lien noté « {rel} » sur la fiche (pas biologique).": "Vínculo anotado «{rel}» en la ficha (no biológico).",
  "Lien ou texte du code QR": "Enlace o texto del código QR",
  "Lien ou zone inactive sur une image cliquable (map)": "Enlace o zona inactiva en una imagen clicable (map)",
+ "lien parent → enfant": {
+  "one": "enlace padre o madre → hijo",
+  "other": "enlaces padre o madre → hijo",
+  "many": "enlaces padre o madre → hijo"
+ },
  "lien parent-enfant": {
   "one": "vínculo padre-hijo",
   "other": "vínculos padre-hijo",
@@ -84511,6 +84790,11 @@
  "Lieu / Position": "Lugar / Posición",
  "Lieu / tribunal": "Lugar / tribunal",
  "Lieu A": "Lugar A",
+ "lieu à compléter": {
+  "one": "lugar por completar",
+  "other": "lugares por completar",
+  "many": "lugares por completar"
+ },
  "Lieu à indexer": "Lugar para indexar",
  "Lieu à moins de … km de": "Lugar a menos de … km de",
  "lieu à préciser": "lugar por precisar",
@@ -84525,6 +84809,11 @@
  "Lieu B": "Lugar B",
  "Lieu candidat": "Lugar candidato",
  "Lieu choisi : {l}": "Lugar elegido: {l}",
+ "lieu complété": {
+  "one": "lugar completado",
+  "other": "lugares completados",
+  "many": "lugares completados"
+ },
  "lieu connu": {
   "one": "lugar conocido",
   "other": "lugares conocidos",
@@ -84533,7 +84822,11 @@
  "Lieu contient": "El lugar contiene",
  "Lieu corrigé : {name} ({what})": "Lugar corregido: {name} ({what})",
  "Lieu corrigé : {old} → {new}": "Lugar corregido: {old} → {new}",
- "lieu créé": "lugar creado",
+ "lieu créé": {
+  "one": "lugar creado",
+  "other": "lugares creados",
+  "many": "lugares creados"
+ },
  "lieu d’ancêtre commun": {
   "one": "lugar de antepasado común",
   "other": "lugares de antepasados comunes",
@@ -84676,6 +84969,11 @@
   "one": "lugar asignado",
   "other": "lugares asignados",
   "many": "lugares asignados"
+ },
+ "lieu relié": {
+  "one": "lugar relacionado",
+  "other": "lugares relacionados",
+  "many": "lugares relacionados"
  },
  "Lieu retiré": "Lugar quitado",
  "Lieu retiré de la carte": "Lugar quitado del mapa",
@@ -86468,6 +86766,7 @@
  "Maintenant": "Ahora",
  "Maintenant : {p}": "Ahora: {p}",
  "Maintenant : {v}": "Ahora: {v}",
+ "Maintiens ⌘ pour choisir plusieurs médias. Choisis d’abord une personne pour voir ses médias.": "Mantén ⌘ para elegir varios archivos. Elige primero una persona para ver sus archivos.",
  "Maintiens ⌘ pour sélectionner plusieurs battues.": "Mantén ⌘ para seleccionar varias batidas.",
  "Maintiens ⌘ pour sélectionner plusieurs enquêtes.": "Mantén ⌘ para seleccionar varias investigaciones.",
  "Maintiens ⌘ pour sélectionner plusieurs images ou documents déjà associés à cette personne.": "Mantén ⌘ para seleccionar varias imágenes o documentos ya asociados a esta persona.",
@@ -86752,7 +87051,12 @@
  "Mannequin de couturière": "Maniquí de costurera",
  "manoir": "casa solariega",
  "Manoir": "Casa señorial",
- "manquant": "falta",
+ "manquant": {
+  "one": "ausente",
+  "other": "ausentes",
+  "many": "ausentes",
+  "word": "falta"
+ },
  "Manquant": "Falta",
  "manquante": "falta",
  "Manquante": "Desaparecida",
@@ -87554,6 +87858,7 @@
   "many": "archivos comparados"
  },
  "Média concerné (requête @media)": "Medio afectado (consulta @media)",
+ "MÉDIA D’ENQUÊTE": "ARCHIVO DE INVESTIGACIÓN",
  "Média d’enquête introuvable dans le snapshot.": "Medio de investigación no encontrado en la instantánea.",
  "Média d’enquête introuvable.": "Medio de investigación no encontrado.",
  "Média d’enquête manquant.": "Falta el medio de investigación.",
@@ -87588,6 +87893,11 @@
  "Média introuvable (supprimé ?).": "Archivo no encontrado (¿eliminado?).",
  "Média introuvable dans le snapshot.": "Medio no encontrado en la instantánea.",
  "Média introuvable.": "Archivo no encontrado.",
+ "média laissé": {
+  "one": "archivo dejado",
+  "other": "archivos dejados",
+  "many": "archivos dejados"
+ },
  "média lié": {
   "one": "archivo vinculado",
   "other": "archivos vinculados",
@@ -87613,6 +87923,7 @@
   "other": "archivos encontrados",
   "many": "archivos encontrados"
  },
+ "Média(s)": "Archivo(s)",
  "médiane": "mediana",
  "Médiane": "Mediana",
  "Médiane (la valeur du milieu)": "Mediana (el valor del medio)",
@@ -87707,6 +88018,11 @@
   "many": "miembros"
  },
  "Membre": "Miembro",
+ "membre actuel": {
+  "one": "miembro actual",
+  "other": "miembros actuales",
+  "many": "miembros actuales"
+ },
  "Membre de sociétés savantes : {nm}": "Miembro de sociedades eruditas: {nm}",
  "Membre déjà présent : informations mises à jour.": "Miembro ya presente: información actualizada.",
  "membre du foyer": "miembro del hogar",
@@ -88521,6 +88837,11 @@
  "Mesure faite sur le son, sur l’ordinateur": "Medida hecha sobre el sonido, en el ordenador",
  "Mesure gardée": "Medida conservada",
  "Mesure la photo (le carton compris s’il y en a un) avec une règle : certains formats appartiennent à une époque.": "Mide la foto (con el cartón si lo hay) con una regla: algunos formatos pertenecen a una época.",
+ "mesure prise": {
+  "one": "medida",
+  "other": "medidas",
+  "many": "medidas"
+ },
  "Mesure supprimée.": "Medida eliminada.",
  "mesurée (📏)": "medida (📏)",
  "Mesurer": "Medir",
@@ -88673,6 +88994,11 @@
  "Métier introuvable.": "Oficio no encontrado.",
  "Métier le plus fréquent": "Oficio más frecuente",
  "Métier non noté sur la fiche": "Oficio no anotado en la ficha",
+ "métier noté": {
+  "one": "oficio anotado",
+  "other": "oficios anotados",
+  "many": "oficios anotados"
+ },
  "Métier noté": "Oficio anotado",
  "Métier noté : {job}.": "Oficio anotado: {job}.",
  "Métier ou activité": "Oficio o actividad",
@@ -89208,7 +89534,11 @@
  "Mis sur la carte": "Puesto en el mapa",
  "Mis sur la carte (« 📍 Mettre dans… »)": "Puesto en el mapa («📍 Poner en…»)",
  "Mise à couver le": "Puesta a incubar el",
- "mise à jour": "actualizada",
+ "mise à jour": {
+  "one": "actualizada",
+  "other": "actualizadas",
+  "many": "actualizadas"
+ },
  "Mise à jour": "Actualización",
  "MISE À JOUR": "ACTUALIZACIÓN",
  "Mise à jour automatique arrêtée : l’app te préviendra seulement.": "Actualización automática detenida: la app solo te avisará.",
@@ -92536,6 +92866,7 @@
  "Niveaux : point noir, tons moyens, point blanc": "Niveles: punto negro, tonos medios, punto blanco",
  "Niveaux (noir, blanc, gamma)": "Niveles (negro, blanco, gamma)",
  "Niveaux {range} : {n} réussis sur {total}": "Niveles {range}: {n} superados de {total}",
+ "Niveaux à générer": "Niveles que generar",
  "Niveaux ajoutés : {n}": "Niveles añadidos: {n}",
  "Niveaux au-dessus du sol": "Niveles sobre el suelo",
  "Niveaux automatiques": "Niveles automáticos",
@@ -92907,6 +93238,11 @@
  },
  "Nom de serveur invalide.": "Nombre de servidor no válido.",
  "Nom de table invalide.": "Nombre de tabla no válido.",
+ "nom de vivant retiré": {
+  "one": "nombre de persona viva quitado",
+  "other": "nombres de personas vivas quitados",
+  "many": "nombres de personas vivas quitados"
+ },
  "Nom de vue obligatoire": "Nombre de vista obligatorio",
  "Nom de X": "Nombre de X",
  "Nom de Y": "Nombre de Y",
@@ -93140,6 +93476,7 @@
  "nom, naissance, parents, métier, mariage, décès": "nombre, nacimiento, padres, oficio, matrimonio, defunción",
  "Nom, nom de famille, lieu, note…": "Nombre, apellido, lugar, nota…",
  "Nom, pays et niveau": "Nombre, país y nivel",
+ "Nom, personne, couple, événement…": "Apellido, persona, pareja, evento…",
  "Nom, prénom": "Apellido, nombre",
  "Nom, prénom d’un contact… (2 lettres suffisent)": "Apellido, nombre de un contacto… (bastan 2 letras)",
  "Nom, prénom… (2 lettres suffisent)": "Apellido, nombre… (bastan 2 letras)",
@@ -94723,6 +95060,11 @@
  "Oblitérations postales (au dos des cartes)": "Matasellos (en el reverso de las tarjetas)",
  "Obscurcir": "Oscurecer",
  "Obsèques": "Funeral",
+ "observateur": {
+  "one": "observador",
+  "other": "observadores",
+  "many": "observadores"
+ },
  "Observateur": "Observador",
  "observation": {
   "one": "observación",
@@ -94749,6 +95091,11 @@
  "Obtenir {name}": "Obtener {name}",
  "Obtenir l’acte de décès": "Obtener el acta de defunción",
  "obtenir une clé développeur": "obtener una clave de desarrollador",
+ "obtenu": {
+  "one": "conseguido",
+  "other": "conseguidos",
+  "many": "conseguidos"
+ },
  "obtenue": "obtenida",
  "Occasion": "Ocasión",
  "Occasion (mariage, héritage…)": "Ocasión (boda, herencia…)",
@@ -95787,6 +96134,7 @@
  "ou ✒️ sur une forme ci-dessous pour la reprendre : plume, points et poignées, Pathfinder, import SVG…": "o ✒️ en una forma de abajo para retomarla: pluma, puntos y tiradores, Pathfinder, importar SVG…",
  "Où a été prise « {nm} » ?": "¿Dónde se tomó «{nm}»?",
  "où a été prise une image": "dónde se tomó una imagen",
+ "Ou à un recensement": "O a un censo",
  "Où a-t-elle été faite ?": "¿Dónde se hizo?",
  "Où a-t-elle été prise ?": "¿Dónde se tomó?",
  "Ou âge au décès": "O edad al morir",
@@ -95947,6 +96295,7 @@
  "Où ils apparaissent, et leurs couleurs (fond et texte) selon la sorte de message. Gardé sur cet ordinateur ; « Essayer » montre le message tel qu’il sera.": "Dónde aparecen y sus colores (fondo y texto) según el tipo de mensaje. Se guarda en este ordenador; «Probar» muestra el mensaje tal como será.",
  "Où ils sont aujourd’hui (service d’archives)": "Dónde están hoy (servicio de archivos)",
  "Où ils vivaient": "Dónde vivían",
+ "Ou importe directement une nouvelle image / un PDF : il sera ajouté aux médias de la fiche et rattaché à ce recensement.": "O importa directamente una nueva imagen o un PDF: se añadirá a los archivos de la ficha y se vinculará a este censo.",
  "Ou importe directement une nouvelle image / un PDF.": "O importa directamente una imagen nueva / un PDF.",
  "Ou importer un fichier de l’INSEE (France entière, sans Internet)": "O importar un fichero del INSEE (toda Francia, sin Internet)",
  "ou importer un son de l’ordinateur": "o importar un sonido del ordenador",
@@ -96514,6 +96863,7 @@
  "Ouvrir l’assistant": "Abrir el asistente",
  "Ouvrir l’atelier": "Abrir el taller",
  "Ouvrir l’Atelier": "Abrir el Taller",
+ "Ouvrir l’atelier de transcription : l’image à gauche, le texte à droite, zones reliées, repérage des noms et des dates": "Abrir el taller de transcripción: la imagen a la izquierda, el texto a la derecha, zonas vinculadas, nombres y fechas localizados",
  "Ouvrir l’écran actuel dans une nouvelle fenêtre": "Abrir la pantalla actual en una ventana nueva",
  "Ouvrir l’Éditeur de widgets": "Abrir el Editor de widgets",
  "Ouvrir l’Éditeur de widgets ? Enregistre d’abord ce bloc si tu ne veux pas perdre tes changements.": "¿Abrir el Editor de widgets? Guarda antes este bloque si no quieres perder tus cambios.",
@@ -97061,6 +97411,7 @@
  "Palette d’une image": "Paleta de una imagen",
  "Palette de « {n} »": "Paleta de «{n}»",
  "Palette de l’app": "Paleta de la app",
+ "Palette des barres et des colonnes": "Paleta de las barras y las columnas",
  "Palette des photos : de {a} à {b}.": "Paleta de las fotos: de {a} a {b}.",
  "Palette des photos par décennie": "Paleta de las fotos por década",
  "PALETTE DES STATISTIQUES": "PALETA DE ESTADÍSTICAS",
@@ -99897,6 +100248,11 @@
  "Passage (de… à…)": "Fragmento (de… a…)",
  "Passage à {t}": "Pasaje a {t}",
  "Passage à retenir (citation)": "Pasaje destacado (cita)",
+ "passage ajouté": {
+  "one": "pasaje añadido",
+  "other": "pasajes añadidos",
+  "many": "pasajes añadidos"
+ },
  "Passage au consulat": "Paso por el consulado",
  "Passage aux rayons X": "Paso por los rayos X",
  "Passage changé": "Fragmento cambiado",
@@ -99913,7 +100269,11 @@
  "Passage entre les scènes": "Paso entre las escenas",
  "passage manquant ou coupé": "pasaje que falta o cortado",
  "Passage montré": "Transición mostrada",
- "passage retiré": "pasaje quitado",
+ "passage retiré": {
+  "one": "pasaje quitado",
+  "other": "pasajes quitados",
+  "many": "pasajes quitados"
+ },
  "Passage surligné.": "Pasaje subrayado.",
  "Passage, arche": "Paso, arco",
  "Passage…": "Pasaje…",
@@ -99972,6 +100332,11 @@
  "Passées ({n})": "Pasadas ({n})",
  "passent": "pasan",
  "passent seulement par la page de la famille, avec un compte": "pasan solo por la página de la familia, con una cuenta",
+ "passeport": {
+  "one": "pasaporte",
+  "other": "pasaportes",
+  "many": "pasaportes"
+ },
  "Passeport": "Pasaporte",
  "PASSEPORT": "PASAPORTE",
  "Passeport des lieux": "Pasaporte de los lugares",
@@ -100615,7 +100980,11 @@
  "personnage, métier": "personaje, oficio",
  "Personnages": "Personajes",
  "Personnages de fiction et leur nom de famille": "Personajes de ficción y su apellido",
- "personnalisé": "personalizado",
+ "personnalisé": {
+  "one": "personalizado",
+  "other": "personalizados",
+  "many": "personalizados"
+ },
  "Personnalisé": "Personalizado",
  "Personnalisée (Bézier)": "Personalizada (Bézier)",
  "Personnalisée…": "Personalizado…",
@@ -100668,6 +101037,11 @@
  "Personne à montrer pour cette personne : essaie « La lignée », ou une autre personne.": "No hay nadie que mostrar para esta persona: prueba «El linaje» u otra persona.",
  "Personne à montrer.": "Nadie que mostrar.",
  "Personne à partager dans cette branche.": "No hay nadie que compartir en esta rama.",
+ "personne a peut-être déjà une fiche": {
+  "one": "persona quizá ya tiene una ficha",
+  "other": "personas quizá ya tienen una ficha",
+  "many": "personas quizá ya tienen una ficha"
+ },
  "Personne à proposer dans ce choix : il faut des fiches de personnes décédées, nées avant {y}, avec une année de naissance, et pas encore reliées.": "Nadie que proponer en esta selección: hacen falta fichas de personas fallecidas, nacidas antes de {y}, con año de nacimiento y aún sin vincular.",
  "Personne à qui apprendre : tout le monde en sait déjà autant.": "No hay a quién enseñar: todos saben ya lo mismo.",
  "Personne à qui faire un badge.": "Nadie para quien hacer una credencial.",
@@ -100713,6 +101087,11 @@
  "Personne choisie": "Persona elegida",
  "Personne choisie (1)": "Persona elegida (1)",
  "Personne choisie ni nom écrit : le numéro reste « à identifier ».": "Sin persona elegida ni nombre escrito: el número queda «por identificar».",
+ "personne citée": {
+  "one": "persona citada",
+  "other": "personas citadas",
+  "many": "personas citadas"
+ },
  "Personne citée": "Persona citada",
  "Personne citée dans un acte. Un témoin peut révéler une parenté, un voisinage ou une relation professionnelle.": "Persona citada en un acta. Un testigo puede revelar un parentesco, una vecindad o una relación profesional.",
  "personne cochée": "persona marcada",
@@ -100901,6 +101280,11 @@
  "Personne ne vient encore : note les réponses « Oui » d’abord.": "Todavía no viene nadie: anota primero las respuestas «Sí».",
  "Personne ne vit là-bas : on ne peut que fouiller.": "Nadie vive allí: solo se puede buscar.",
  "Personne née en (mois)": "Persona nacida en (mes)",
+ "personne nommée": {
+  "one": "persona nombrada",
+  "other": "personas nombradas",
+  "many": "personas nombradas"
+ },
  "Personne non liée": "Persona sin vincular",
  "Personne non rattachée": "Persona no vinculada",
  "personne notée (seigneur, curé…)": {
@@ -100994,7 +101378,11 @@
   "many": "personas encontradas"
  },
  "Personne vivant d’aumônes ; mention pouvant signaler une grande précarité.": "Persona que vivía de limosnas; mención que puede señalar una gran precariedad.",
- "personne vivante": "persona viva",
+ "personne vivante": {
+  "one": "persona viva",
+  "other": "personas vivas",
+  "many": "personas vivas"
+ },
  "Personne vivante": "Persona viva",
  "Personne vivante : pas d’infographie en mode consultation.": "Persona viva: sin infografía en modo consulta.",
  "Personne vivante : pas de recherche en ligne.": "Persona viva: ninguna búsqueda en línea.",
@@ -101100,6 +101488,7 @@
  "personnes importées": "personas importadas",
  "Personnes inhumées ici ({n})": "Personas enterradas aquí ({n})",
  "Personnes liées": "Personas relacionadas",
+ "Personnes liées à la battue": "Personas relacionadas con la batida",
  "Personnes marquées comme favorites.": "Personas marcadas como favoritas.",
  "Personnes montrées": "Personas mostradas",
  "Personnes nées": "Personas nacidas",
@@ -101698,6 +102087,11 @@
  "Photo gardée": "Foto guardada",
  "Photo gardée dans les médias (source : mes albums Immich).": "Foto guardada en los medios (fuente: mis álbumes de Immich).",
  "Photo illisible.": "Foto ilegible.",
+ "photo importée": {
+  "one": "foto importada",
+  "other": "fotos importadas",
+  "many": "fotos importadas"
+ },
  "Photo instantanée Polaroid": "Foto instantánea Polaroid",
  "Photo interdite ici": "Foto prohibida aquí",
  "Photo interdite ici : pas de bouton 📷.": "Foto prohibida aquí: sin botón 📷.",
@@ -102492,6 +102886,11 @@
  "Place-les sur la carte de France.": "Sitúalas en el mapa de Francia.",
  "placé, adopté": "acogido, adoptado",
  "placé, adopté, mis en nourrice": "acogido, adoptado, dado a nodriza",
+ "placée": {
+  "one": "colocada",
+  "other": "colocadas",
+  "many": "colocadas"
+ },
  "Placée": "Situada",
  "Placée après": "Colocado después de",
  "placée sur la carte": {
@@ -103965,7 +104364,12 @@
  "portière": "cortina de puerta",
  "Portillon": "Portillo",
  "Portique de jeux": "Columpio",
- "portrait": "vertical",
+ "portrait": {
+  "one": "retrato",
+  "other": "retratos",
+  "many": "retratos",
+  "word": "vertical"
+ },
  "Portrait": "Vertical",
  "Portrait (image, facultatif)": "Retrato (imagen, opcional)",
  "Portrait (peau rosée)": "Retrato (piel rosada)",
@@ -104192,6 +104596,7 @@
  "Poser un rappel la veille": "Poner un recordatorio la víspera",
  "Poser un repère": "Colocar un marcador",
  "Poser un tableur": "Colocar una hoja de cálculo",
+ "Poser une autre photo ou un autre document à côté : fondu, rideau, yeux alignés, ressemblance": "Poner otra foto u otro documento al lado: fundido, cortina, ojos alineados, parecido",
  "Poser une carte du plateau, c’est ramasser tous les jetons de sa case.": "Poner una carta del tablero es llevarse todas las fichas de su casilla.",
  "Poser une étiquette sur toutes les lignes cochées": "Poner una etiqueta en todas las filas marcadas",
  "Poser une image clé à ce moment (la valeur d’ici)": "Poner un fotograma clave en este momento (el valor de aquí)",
@@ -104474,6 +104879,7 @@
  "Pour chaque génération, la zone qui tient l’essentiel de leurs naissances, mariages et décès. Mêmes distances que 🧭 Loin du berceau. Jamais un vivant ni une fiche confidentielle.": "Para cada generación, la zona que reúne lo esencial de sus nacimientos, bodas y defunciones. Mismas distancias que 🧭 Lejos de la cuna. Nunca un vivo ni una ficha confidencial.",
  "Pour chaque guerre, les ancêtres qui avaient l’âge d’être mobilisés (18 à 45 ans, réglable), hommes et femmes distingués. Ce n’est pas une participation : ★ seulement si un service militaire est noté dans la base.": "Para cada guerra, los antepasados que tenían edad de ser movilizados (18 a 45 años, ajustable), hombres y mujeres por separado. No es una participación: ★ solo si un servicio militar consta en la base.",
  "Pour chaque idée : ce que l’app avait déjà, la licence lue sur le site officiel (le 2026-11-25), et ce qui en est fait. Le détail : docs/telechargements-lot-c.md.": "Para cada idea: lo que la app ya tenía, la licencia leída en el sitio oficial (el 2026-11-25) y lo que se hace con ella. El detalle: docs/telechargements-lot-c.md.",
+ "Pour chaque information de cette fiche, indique si elle est exacte, inexacte, incomplète, approximative ou inconnue par rapport à ta fiche. Ajoute un commentaire si besoin (ex : « date de mariage inexacte : c’est 1892 et non 1898 »).": "Para cada dato de esta ficha, indica si es exacto, inexacto, incompleto, aproximado o desconocido con respecto a tu ficha. Añade un comentario si hace falta (ej.: «fecha de matrimonio inexacta: es 1892 y no 1898»).",
  "Pour chaque lien parent-enfant, l’app regarde dans cet ordre :": "Para cada vínculo padre-hijo, la app mira en este orden:",
  "Pour chaque ligne : « Affiché » ou « Masqué ». Glisse ⠿, ou ↑ / ↓, pour l’ordre. « ⚙ Réorganiser ce menu… » reste toujours en dernier.": "Para cada línea: «Visible» u «Oculto». Arrastra ⠿, o ↑ / ↓, para el orden. «⚙ Reorganizar este menú…» siempre queda al final.",
  "Pour chaque ligne : relie-la à une fiche de ta base (menu de choix), ou crée la fiche. Rien n’est obligatoire : la ligne reste dans le dépouillement.": "Para cada línea: vincúlala a una ficha de tu base (menú de selección) o crea la ficha. Nada es obligatorio: la línea se queda en el vaciado.",
@@ -105162,7 +105568,12 @@
  "Premier vote jusqu’à": "Primer voto hasta",
  "Premier vote ou carte": "Primer voto o tarjeta",
  "Premier voyage": "Primer viaje",
- "première": "estreno",
+ "première": {
+  "one": "primicia",
+  "other": "primicias",
+  "many": "primicias",
+  "word": "estreno"
+ },
  "Première": "Estreno",
  "Première année": "Primer año",
  "Première année (vide : la première des données)": "Primer año (vacío: el primero de los datos)",
@@ -106161,6 +106572,11 @@
  "Projet « {name} » supprimé": "Proyecto «{name}» eliminado",
  "Projet (iXML)": "Proyecto (iXML)",
  "Projet → plans → chantier → états": "Proyecto → planos → obra → estados",
+ "projet coché": {
+  "one": "proyecto marcado",
+  "other": "proyectos marcados",
+  "many": "proyectos marcados"
+ },
  "Projet créé.": "Proyecto creado.",
  "Projet d’atelier": "Proyecto de taller",
  "Projet de l’Atelier": "Proyecto del Taller",
@@ -106168,11 +106584,26 @@
  "Projet écrit en degrés (WGS84) : {c} n’est pas proposé ici.": "Proyecto escrito en grados (WGS84): {c} no se ofrece aquí.",
  "Projet en partie illisible : {err}": "Proyecto en parte ilegible: {err}",
  "Projet enregistré.": "Proyecto guardado.",
+ "projet exporté": {
+  "one": "proyecto exportado",
+  "other": "proyectos exportados",
+  "many": "proyectos exportados"
+ },
  "Projet illisible.": "Proyecto ilegible.",
+ "projet importé": {
+  "one": "proyecto importado",
+  "other": "proyectos importados",
+  "many": "proyectos importados"
+ },
  "Projet importé :": "Proyecto importado:",
  "Projet introuvable.": "Proyecto no encontrado.",
  "Projet renommé.": "Proyecto renombrado.",
  "Projet scientifique utile pour croiser histoire sociale, familles et populations.": "Proyecto científico útil para cruzar historia social, familias y poblaciones.",
+ "projet supprimé": {
+  "one": "proyecto eliminado",
+  "other": "proyectos eliminados",
+  "many": "proyectos eliminados"
+ },
  "Projet supprimé.": "Proyecto eliminado.",
  "Projet trop gros (4 Mo au plus pour les réglages).": "Proyecto demasiado grande (4 MB como máximo para los ajustes).",
  "Projet trop lourd (25 Mo au plus) : retire des signatures ou des dessins.": "Proyecto demasiado pesado (25 MB como máximo): quita firmas o dibujos.",
@@ -107663,6 +108094,11 @@
  "Raccourci : style, graisse, taille, interligne et police": "Abreviatura: estilo, grosor, tamaño, interlineado y fuente",
  "Raccourci (⭐)": "Acceso directo (⭐)",
  "raccourci (lien) non suivi": "acceso directo (enlace) no seguido",
+ "raccourci choisi": {
+  "one": "atajo elegido",
+  "other": "atajos elegidos",
+  "many": "atajos elegidos"
+ },
  "Raccourci clavier": "Atajo de teclado",
  "Raccourci clavier pour activer ou atteindre l’élément": "Atajo de teclado para activar o alcanzar el elemento",
  "Raccourci d’une animation (@keyframes)": "Abreviatura de una animación (@keyframes)",
@@ -108740,8 +109176,10 @@
  "Reconnaissance (médaille, homologation)": "Reconocimiento (medalla, homologación)",
  "RECONNAISSANCE D’ÉCRITURE": "RECONOCIMIENTO DE ESCRITURA",
  "Reconnaissance d’écriture (HTR)": "Reconocimiento de escritura (HTR)",
+ "Reconnaissance de texte automatique — fonctionne bien sur du texte tapuscrit. Le texte détecté est ajouté à la fin, sans rien effacer.": "Reconocimiento automático de texto: funciona bien con texto mecanografiado. El texto detectado se añade al final, sin borrar nada.",
  "reconnaissance disponible uniquement sur les images": "reconocimiento disponible solo en imágenes",
  "Reconnaissance et controverses": "Reconocimiento y controversias",
+ "Reconnaissance manuscrite locale via Kraken si un modèle est installé. Le texte détecté est ajouté à la fin, sans rien effacer.": "Reconocimiento de escritura manuscrita en tu ordenador con Kraken, si hay un modelo instalado. El texto detectado se añade al final, sin borrar nada.",
  "RECONNAISSANCE PAR LOT": "RECONOCIMIENTO POR LOTES",
  "Reconnaissance, décorations": "Reconocimiento, condecoraciones",
  "Reconnaissance, légitimation": "Reconocimiento, legitimación",
@@ -109070,7 +109508,11 @@
  "Refusé : une personne vivante ou confidentielle est reliée à ce document. Utilise l’IA de ton ordinateur.": "Rechazado: una persona viva o confidencial está vinculada a este documento. Usa la IA de tu ordenador.",
  "Refusé par l’ordinateur": "Rechazado por el ordenador",
  "Refusé.": "Rechazado.",
- "refusée": "rechazada",
+ "refusée": {
+  "one": "rechazada",
+  "other": "rechazadas",
+  "many": "rechazadas"
+ },
  "Refusée": "Rechazada",
  "Refuser": "Negarse",
  "Refuser (ne revient plus)": "Rechazar (no volverá)",
@@ -109184,6 +109626,11 @@
  "Régions, provinces : {p}": "Regiones, provincias: {p}",
  "régisseur": "administrador",
  "Register / NGSQ (7 · iii)": "Register / NGSQ (7 · iii)",
+ "registre": {
+  "one": "registro",
+  "other": "registros",
+  "many": "registros"
+ },
  "Registre": "Registro",
  "REGISTRE": "REGISTRO",
  "Registre : {what}, {commune}": "Registro: {what}, {commune}",
@@ -109712,6 +110159,7 @@
  "Regrouper les autres dans « Autres »": "Agrupar los demás en «Otros»",
  "Regrouper les autres sortes d’événements (métier, résidence…) sous « 📌 Autres événements »": "Agrupar los otros tipos de eventos (oficio, residencia…) en «📌 Otros eventos»",
  "Regrouper les dates": "Agrupar las fechas",
+ "Regrouper les fichiers de cet upload dans un même média à faces multiples": "Agrupar los archivos de este envío en un mismo elemento con varias caras",
  "Regrouper les lieux proches": "Agrupar los lugares cercanos",
  "Regrouper les points proches": "Agrupar los puntos cercanos",
  "Regrouper les zones par une colonne": "Agrupar las zonas por una columna",
@@ -110057,6 +110505,7 @@
  "Relier dans l’ordre des dates": "Unir por orden de fechas",
  "Relier de nouveau": "Volver a vincular",
  "Relier des armoiries à {name}": "Vincular un escudo a {name}",
+ "Relier des médias existants": "Vincular archivos existentes",
  "Relier deux fiches": "Unir dos fichas",
  "Relier deux objets par un trait qui les suit (choisis-en deux)": "Unir dos objetos con una línea que los sigue (elige dos)",
  "Relier juste cette image à une fiche (ses médias ou un bloc), une enquête, une battue, l’Atelier, un village": "Relacionar solo esta imagen con una ficha (sus medios o un bloque), una investigación, una batida, el Taller, un pueblo",
@@ -110572,7 +111021,11 @@
  "renonciation": "renuncia",
  "Renonciation": "Renuncia",
  "renonciation succession": "renuncia a la herencia",
- "renseigné": "indicado",
+ "renseigné": {
+  "one": "indicado",
+  "other": "indicados",
+  "many": "indicados"
+ },
  "Renseigne au moins un critère": "Indica al menos un criterio",
  "Renseigne une année de début et une année de fin, ou sélectionne « Date(s) précise(s) » ou « Entre deux dates précises » (les deux dates).": "Indica un año de inicio y uno de fin, o selecciona «Fecha(s) exacta(s)» o «Entre dos fechas exactas» (las dos fechas).",
  "Renseigner la sépulture": "Indicar la sepultura",
@@ -111028,6 +111481,11 @@
  "Reprendre un réglage exporté (fichier .json)": "Recuperar un ajuste exportado (archivo .json)",
  "Reprendre une fiche remplie…": "Cargar una hoja rellenada…",
  "Reprendre une suite d’outils": "Recuperar una serie de herramientas",
+ "représ.": {
+  "one": "func.",
+  "other": "func.",
+  "many": "func."
+ },
  "représentant": "representante",
  "Représentant (tuteur, curateur, parent…)": "Representante (tutor, curador, padre o madre…)",
  "représentation": {
@@ -112781,7 +113239,11 @@
  "roi blanc": "rey blanco",
  "roi noir": "rey negro",
  "Roissy et environs": "Roissy y alrededores",
- "rôle": "papel",
+ "rôle": {
+  "one": "papel",
+  "other": "papeles",
+  "many": "papeles"
+ },
  "Rôle": "Papel",
  "RÔLE": "PAPEL",
  "rôle : {nm}": "papel: {nm}",
@@ -113422,6 +113884,7 @@
  "SAISIE RAPIDE": "ENTRADA RÁPIDA",
  "Saisir": "Introducir",
  "Saisir depuis l’acte": "Introducir desde el acta",
+ "Saisir ici ce qui est écrit sur l’acte ou la photographie…": "Escribe aquí lo que pone en el acta o en la fotografía…",
  "Saisir un inventaire": "Introducir un inventario",
  "Saisir un questionnaire papier": "Introducir un cuestionario en papel",
  "Saisir une famille d’un coup": "Introducir una familia de una vez",
@@ -113495,6 +113958,11 @@
  "Saloir en bois (coffre à sel)": "Saladero de madera (caja de sal)",
  "Saloir en grès": "Saladero de gres",
  "Saloir, jarre": "Saladero, tinaja",
+ "salon": {
+  "one": "feria",
+  "other": "ferias",
+  "many": "ferias"
+ },
  "Salon": "Feria",
  "Salon : stands à visiter": "Feria: stands que visitar",
  "Salon 1900": "Salón 1900",
@@ -114064,7 +114532,11 @@
  },
  "scénario, image, montage, son…": "guion, imagen, montaje, sonido…",
  "Scénarios": "Guiones",
- "scène": "escena",
+ "scène": {
+  "one": "escena",
+  "other": "escenas",
+  "many": "escenas"
+ },
  "Scène": "Escena",
  "Scène : pièces, spectacles": "Escena: obras, espectáculos",
  "Scène (naissance, école, noce, moisson, forge, guerre, départ, retour, repos)": "Escena (nacimiento, escuela, boda, siega, fragua, guerra, partida, regreso, descanso)",
@@ -114219,6 +114691,11 @@
  "Séance de {t} notée": "Sesión de {t} anotada",
  "Séance du": "Sesión del",
  "Séance enregistrée : {n}": "Sesión guardada: {n}",
+ "séance faite": {
+  "one": "sesión hecha",
+  "other": "sesiones hechas",
+  "many": "sesiones hechas"
+ },
  "Séance notée.": "Sesión anotada.",
  "Séance retirée": "Sesión quitada",
  "Séance supprimée.": "Sesión eliminada.",
@@ -115009,6 +115486,11 @@
  "Ses voyages": "Sus viajes",
  "Ses zones (noms ou numéros, avec des virgules)": "Sus zonas (nombres o números, con comas)",
  "Session expirée, ou une autre généalogie a été ouverte entre-temps (autre fenêtre) : recharge la page.": "Sesión caducada, o se abrió otra genealogía mientras tanto (otra ventana): recarga la página.",
+ "setlist": {
+  "one": "lista de temas",
+  "other": "listas de temas",
+  "many": "listas de temas"
+ },
  "Setlist de « {name} » copiée ({what})": "Setlist de « {name} » copiada ({what})",
  "settebello": "settebello",
  "Seuil": "Umbral",
@@ -116730,6 +117212,11 @@
  "source en ligne avec le lien de l’image": "fuente en línea con el enlace de la imagen",
  "Source enregistrée": "Fuente guardada",
  "Source et titre obligatoires": "Fuente y título obligatorios",
+ "source importée": {
+  "one": "fuente importada",
+  "other": "fuentes importadas",
+  "many": "fuentes importadas"
+ },
  "Source inconnue : {k}": "Fuente desconocida: {k}",
  "Source inconnue (DOI, ORCID ou HAL).": "Fuente desconocida (DOI, ORCID o HAL).",
  "Source inconnue.": "Fuente desconocida.",
@@ -117046,6 +117533,11 @@
  "Stat rapide": "Estadística rápida",
  "Statbel ne publie en données ouvertes que depuis 1992 ; les recensements anciens sont en lien.": "Statbel solo publica datos abiertos desde 1992; los censos antiguos van en enlace.",
  "Statbel publie les prénoms des nouveau-nés, mais son site refuse les téléchargements faits par un programme : le fichier n’a pas pu être vérifié, il n’est donc pas dans le pack.": "Statbel publica los nombres de los recién nacidos, pero su sitio rechaza las descargas hechas por un programa: no se pudo comprobar el fichero, así que no está en el paquete.",
+ "station": {
+  "one": "estación",
+  "other": "estaciones",
+  "many": "estaciones"
+ },
  "Station": "Estación",
  "STATION": "ESTACIÓN",
  "station {n} à {k} km": "estación {n} a {k} km",
@@ -118454,6 +118946,7 @@
  "Table décennale {a}–{b} : {w}": "Tabla decenal {a}–{b}: {w}",
  "Table décennale {a}–{b} notée": "Tabla decenal {a}–{b} anotada",
  "Table décennale / index": "Índice decenal / índice",
+ "Table décennale, acte à vérifier…": "Índice decenal, acta por comprobar…",
  "Table des entités": "Tabla de entidades",
  "Table des entités…": "Tabla de entidades…",
  "Table des figures": "Índice de figuras",
@@ -122169,6 +122662,7 @@
  "Trace la nouvelle zone de « {name} » sur la grande carte : appuie, glisse, lâche.": "Dibuja la nueva zona de «{name}» en el mapa grande: pulsa, arrastra, suelta.",
  "Trace la pointe (au moins trois points, puis ferme-la).": "Traza la punta (al menos tres puntos y luego ciérrala).",
  "Trace la pointe tournée vers la droite (→) : clic pour un angle, cliquer-glisser pour un arrondi, clic sur le premier point pour fermer.": "Traza la punta mirando a la derecha (→): clic para una esquina, clic y arrastrar para una curva, clic en el primer punto para cerrar.",
+ "Trace la zone de la signature, puis choisis la personne à laquelle elle appartient.": "Traza la zona de la firma y luego elige a la persona a la que pertenece.",
  "Trace le cadre du zoom sur l’aperçu : appuie, glisse, lâche.": "Traza el marco del zoom en la vista previa: pulsa, arrastra, suelta.",
  "Trace le contour des bâtiments vus (✎) et cherche-les sur le plan ancien : cadastre de l’app, cartes anciennes, ou les photos aériennes anciennes.": "Traza el contorno de los edificios vistos (✎) y búscalos en el plano antiguo: catastro de la aplicación, mapas antiguos o fotos aéreas antiguas.",
  "Trace le contour du trou dans la forme choisie.": "Traza el contorno del hueco en la forma elegida.",
@@ -122749,7 +123243,11 @@
  "très variable": "muy variable",
  "très variable (de 1 500 à 3 000 m² selon le lieu)": "muy variable (de 1.500 a 3.000 m² según el lugar)",
  "très variable d’une ville à l’autre": "muy variable de una ciudad a otra",
- "trésor": "tesoro",
+ "trésor": {
+  "one": "tesoro",
+  "other": "tesoros",
+  "many": "tesoros"
+ },
  "Trésor": "Tesoro",
  "trésor caché": {
   "one": "tesoro oculto",
@@ -123156,6 +123654,11 @@
  "Trous à couvrir": "Huecos por cubrir",
  "Trous dans une zone (peut-être voulus)": "Huecos en una zona (quizá queridos)",
  "trous, recouvrements, croisements, doublons": "huecos, solapes, cruces, duplicados",
+ "trouvaille": {
+  "one": "hallazgo",
+  "other": "hallazgos",
+  "many": "hallazgos"
+ },
  "Trouvailles": "Hallazgos",
  "trouvé": {
   "one": "encontrado",
@@ -129092,6 +129595,11 @@
  "utile surtout à ceux qui font des conserves": "útil sobre todo a quien hace conservas",
  "Utile surtout pour {list}": "Útil sobre todo para {list}",
  "Utile surtout pour un autre cas": "Útil sobre todo para otro caso",
+ "utilisation": {
+  "one": "uso",
+  "other": "usos",
+  "many": "usos"
+ },
  "utilisé": "usado",
  "Utilisé": "Utilizado",
  "Utilise {key} : le navigateur ne laisse pas un menu écrire dans le presse-papiers.": "Usa {key}: el navegador no deja que un menú escriba en el portapapeles.",
@@ -129657,7 +130165,11 @@
  "verrouillé": "bloqueado",
  "Verrouillé": "Bloqueado",
  "Verrouillé une fois validé": "Bloqueado una vez validado",
- "verrouillée": "bloqueada",
+ "verrouillée": {
+  "one": "bloqueada",
+  "other": "bloqueadas",
+  "many": "bloqueadas"
+ },
  "Verrouillée : {names} (ouvre-la avec son mot de passe pour voir ses dossiers)": "Bloqueada: {names} (ábrela con su contraseña para ver sus expedientes)",
  "Verrouillée à la main": "Bloqueada a mano",
  "Verrouillée après 15 minutes sans geste : redonne le mot de passe. Tes photos attendent.": "Bloqueada tras 15 minutos sin actividad: vuelve a dar la contraseña. Tus fotos esperan.",
@@ -131104,6 +131616,7 @@
  "Vue des fonds": "Vista de fondos",
  "Vue du lieu choisi": "Vista desde el lugar elegido",
  "Vue en partie": "Vista en parte",
+ "VUE ENREGISTRÉE": "VISTA GUARDADA",
  "Vue enregistrée supprimée": "Vista guardada eliminada",
  "Vue enregistrée.": "Vista guardada.",
  "Vue gardée": "Vista guardada",

@@ -224,7 +224,7 @@
                         const sel = form.elements[fp.dataset.bkFontpick], v0 = sel.value, cur = v0.startsWith('local:') ? v0.slice(6) : (FONTS.find(x => x[0] === v0)?.[1] || '');
                         const f = await window.LCNDA_UI.openFontPicker({value: cur, sample: 'Livret de famille'}); if (!f) return;
                         const known = FONTS.find(x => x[1].toLowerCase() === f.toLowerCase()), v = known ? known[0] : `local:${f}`;
-                        if (![...sel.options].some(o => o.value === v)) { let gr = sel.querySelector('optgroup[data-local-fonts]'); if (!gr) { sel.insertAdjacentHTML('beforeend', '<optgroup label="— Polices de votre ordinateur —" data-local-fonts></optgroup>'); gr = sel.querySelector('optgroup[data-local-fonts]'); } gr.insertAdjacentHTML('beforeend', `<option value="${esc(v)}" style="font-family:'${esc(f)}'">${esc(f)}</option>`); }
+                        if (![...sel.options].some(o => o.value === v)) { let gr = sel.querySelector('optgroup[data-local-fonts]'); if (!gr) { sel.insertAdjacentHTML('beforeend', '<optgroup label="— Polices de ton ordinateur —" data-local-fonts></optgroup>'); gr = sel.querySelector('optgroup[data-local-fonts]'); } gr.insertAdjacentHTML('beforeend', `<option value="${esc(v)}" style="font-family:'${esc(f)}'">${esc(f)}</option>`); }
                         sel.value = v; sel.dispatchEvent(new Event('input', {bubbles: true})); sel.dispatchEvent(new Event('change', {bubbles: true}));
                     }
                 });

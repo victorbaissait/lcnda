@@ -205,7 +205,7 @@ Sépulture — {nm} ¦ Место захоронения — {nm} ¦ Місце 
 Nouvelle sépulture — {nm} ¦ Новое место захоронения — {nm} ¦ Нове місце поховання — {nm}
 {what} à cette sépulture. ¦ {what} к этому месту захоронения. ¦ {what} до цього місця поховання.
 ✍️ A signé l’acte ¦ ✍️ Подписал(а) запись ¦ ✍️ Підписав(ла) запис
-Cliquez sur la carte pour poser le marqueur. Utilisez le zoom pour affiner. Lieu : <strong>{place}</strong> ¦ Нажми на карту, чтобы поставить маркер. Используй масштаб для точности. Место: <strong>{place}</strong> ¦ Натисни на мапу, щоб поставити маркер. Використай масштаб для точності. Місце: <strong>{place}</strong>
+Clique sur la carte pour poser le marqueur. Utilise le zoom pour affiner. Lieu : <strong>{place}</strong> ¦ Нажми на карту, чтобы поставить маркер. Используй масштаб для точности. Место: <strong>{place}</strong> ¦ Натисни на мапу, щоб поставити маркер. Використай масштаб для точності. Місце: <strong>{place}</strong>
 non renseigné ¦ не указано ¦ не вказано
 Union avec {nm} ¦ Союз с {nm} ¦ Союз із {nm}
 Union #{n} ¦ Союз #{n} ¦ Союз #{n}

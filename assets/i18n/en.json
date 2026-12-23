@@ -90,6 +90,7 @@
  "— Choisis d’abord une personne —": "— Choose a person first —",
  "— Choisis le sport —": "— Choose the sport —",
  "— comme les fontes d’une sculpture, les mises en scène d’une pièce": "— like the casts of a sculpture, the stagings of a play",
+ "— défaut : affiché": "— default: shown",
  "— déjà coché": "— already ticked",
  "— des fiches toutes prêtes à remplir, proposées dans « Nouvelle fiche »": "— ready-made sheets to fill in, offered in “New sheet”",
  "— dont {k}": "— including {k}",
@@ -149,6 +150,7 @@
  "— pas encore noté —": "— not noted yet —",
  "— passe la souris sur un mot à revoir pour l’explication.": "— hover a word to review for the explanation.",
  "— plusieurs valeurs : laisser vide pour ne pas changer —": "— several values: leave empty to keep them —",
+ "— Polices de ton ordinateur —": "— Fonts on your computer —",
  "— première colonne —": "— first column —",
  "— qu’il n’existe pas, à notre connaissance, de testament ni de contrat de mariage ;": "— that, to our knowledge, there is no will and no marriage contract;",
  "— qu’il n’y a pas de procès en cours sur la succession ;": "— that there is no pending lawsuit about the estate;",
@@ -1494,6 +1496,7 @@
  "(comme le trait)": "(like the line)",
  "(comme tu l’écris dans tes recherches)": "(as you write it in your research)",
  "(commun, voir {n})": "(shared, see {n})",
+ "(commune française)": "(French municipality)",
  "(commune)": "(town)",
  "(compte comme fait)": "(counts as done)",
  "(connu)": "(known)",
@@ -16827,6 +16830,7 @@
  "🖨 Sortie imprimeur (PDF/X, CMJN)…": "🖨 Printer output (PDF/X, CMYK)…",
  "🖨 Tableau pour le notaire": "🖨 Table for the notary",
  "🖱 Aide de la souris (molette, glisser)": "🖱 Mouse help (wheel, drag)",
+ "🖱️ Clique et fais glisser sur la photo pour délimiter la zone où apparaît la personne, puis remplis le formulaire.": "🖱️ Click and drag on the photo to mark the area where the person appears, then fill in the form.",
  "🖱 Comportement": "🖱 Behaviour",
  "🖱 Glisser le mail dans l’app": "🖱 Drag the email into the app",
  "🖱 Glisser le mail dans l’app (ou sur le bureau)": "🖱 Drag the email into the app (or onto the desktop)",
@@ -21122,10 +21126,18 @@
  "Acte de succession": "Estate deed",
  "acte de succession jeté": "binned estate deed",
  "acte de ta famille": "family record",
+ "acte déjà importé": {
+  "one": "record already imported",
+  "other": "records already imported"
+ },
  "Acte délié de la fiche.": "Record unlinked from the card.",
  "Acte demandé": "Record requested",
  "Acte en latin difficile à lire": "Record in Latin, hard to read",
  "Acte I": "Act I",
+ "acte importé": {
+  "one": "record imported",
+  "other": "records imported"
+ },
  "acte intégral": "full birth record",
  "Acte introuvable (déjà supprimé ?).": "Record not found (already deleted?).",
  "Acte introuvable (ou de plus de 100 ans : il est sans doute en ligne aux archives).": "Record not found (or over 100 years old: it’s probably online at the archives).",
@@ -21146,6 +21158,10 @@
  "acte notarié": "notarial deed",
  "Acte notarié": "Notarial deed",
  "Acte notarié (Minutier central)": "Notarial deed (Minutier central)",
+ "acte ou document": {
+  "one": "record or document",
+  "other": "records or documents"
+ },
  "Acte ou document": "Record or document",
  "Acte ou document d’archives": "Record or archive document",
  "Acte ou document manquant": "Record or document missing",
@@ -21414,6 +21430,10 @@
  "adoucit le grain sans perdre les contours": "softens the grain without losing the edges",
  "Adoucit les bords de l’objet sur cette largeur, comme un flou du pourtour.": "Softens the object’s edges over this width, like a blur around the outline.",
  "Adour-Garonne": "Adour-Garonne",
+ "adresse": {
+  "one": "address",
+  "other": "addresses"
+ },
  "Adresse": "Address",
  "Adresse : ……………………………………………………": "Address: ……………………………………………………",
  "Adresse : {a}": "Address: {a}",
@@ -21527,6 +21547,10 @@
  "Adresse non vérifiée": "Address not checked",
  "Adresse où envoyer le formulaire": "Address to send the form to",
  "adresse pas trouvée dans la BDNB": "address not found in the BDNB",
+ "adresse placée": {
+  "one": "address placed",
+  "other": "addresses placed"
+ },
  "Adresse privée, locale ou introuvable : pas essayée.": "Private, local or unknown address: not tried.",
  "Adresse qui reçoit le formulaire (https://…)": "Address that receives the form (https://…)",
  "Adresse refusée : ce n’est pas le site enregistré.": "Address refused: this is not the saved site.",
@@ -21547,8 +21571,16 @@
  "Adresse refusée : seuls les fichiers de data.gouv.fr sont téléchargés.": "Address refused: only files from data.gouv.fr are downloaded.",
  "Adresse refusée (seules les adresses de la bibliothèque en ligne sont permises).": "Address refused (only addresses from the online library are allowed).",
  "Adresse refusée.": "Address refused.",
+ "adresse replacée": {
+  "one": "address placed again",
+  "other": "addresses placed again"
+ },
  "Adresse retirée du carnet": "Address removed from the address book",
  "Adresse sur la carte": "Address on the map",
+ "adresse trouvée": {
+  "one": "address found",
+  "other": "addresses found"
+ },
  "Adresse vérifiée": "Address checked",
  "Adresse WebDAV du dossier": "WebDAV address of the folder",
  "Adresse WebDAV refusée.": "WebDAV address refused.",
@@ -21686,6 +21718,7 @@
  "Afficher les SOSA manquants": "Show missing Sosa numbers",
  "Afficher les thèmes masqués": "Show hidden themes",
  "Afficher les valeurs": "Show the values",
+ "Afficher les zones sur la photo": "Show the areas on the photo",
  "Afficher ou masquer la transcription": "Show or hide the transcription",
  "Afficher ou masquer tout le groupe d’un coup": "Show or hide the whole group at once",
  "Afficher plus ({n})": "Show more ({n})",
@@ -22077,6 +22110,10 @@
  "Aitoff": "Aitoff",
  "Ajaccio et environs": "Ajaccio and surroundings",
  "ajourné (à revoir l’année suivante)": "deferred (to be re-examined the next year)",
+ "ajout": {
+  "one": "addition",
+  "other": "additions"
+ },
  "Ajout": "Added",
  "Ajout annulé.": "Addition undone.",
  "ajout au-dessus de la ligne": "addition above the line",
@@ -22737,6 +22774,7 @@
  "Ajouter la part {n}…": "Add part {n}…",
  "Ajouter la recherche": "Add the search",
  "Ajouter la règle": "Add the rule",
+ "Ajouter la relation": "Add the relationship",
  "Ajouter la réponse reçue": "Add the reply received",
  "Ajouter la source": "Add the source",
  "Ajouter la source et un événement « Lieu de résidence » à sa fiche": "Add the source and a « Place of residence » event to their record",
@@ -22920,6 +22958,7 @@
  "Ajouter une personne - page": "Add a person - page",
  "Ajouter une personne à ce foyer": "Add a person to this household",
  "Ajouter une personne à la main": "Add a person by hand",
+ "Ajouter une personne à la sépulture": "Add a person to the grave",
  "Ajouter une personne après l’enregistrement": "Add a person after saving",
  "Ajouter une personne de l’acte": "Add a person from the record",
  "Ajouter une personne des fiches…": "Add a person from the records…",
@@ -23595,6 +23634,10 @@
  "Animal : titres et concours": "Animal: titles and shows",
  "Animal (nom, bague…)": "Animal (name, ring…)",
  "Animal accueilli": "Fostered animal",
+ "animal correspond": {
+  "one": "animal matches",
+  "other": "animals match"
+ },
  "Animal de la ferme (vache, chèvre, mouton…)": "Farm animal (cow, goat, sheep…)",
  "animal déjà là": {
   "one": "animal already there",
@@ -24787,6 +24830,10 @@
  "Armoire lorraine": "Lorraine wardrobe",
  "Armoire métallique d’atelier": "Metal workshop cabinet",
  "Armoire normande": "Normandy wardrobe",
+ "armoirie": {
+  "one": "coat of arms",
+  "other": "coats of arms"
+ },
  "Armoiries": "Coats of arms",
  "Armoiries (nom)": "Coat of arms (name)",
  "Armoiries de {c}": "Coat of arms of {c}",
@@ -25063,7 +25110,10 @@
  "Artisanat et industrie": "Crafts and industry",
  "Artisans": "Craftsmen",
  "artisans, commerce": "craftsmen, trade",
- "artiste": "artist",
+ "artiste": {
+  "one": "artist",
+  "other": "artists"
+ },
  "Artiste": "Artist",
  "ARTISTE": "ARTIST",
  "Artiste / auteur": "Artist / author",
@@ -25170,6 +25220,8 @@
  "associé à un formulaire": "form-associated",
  "associé de": "partner of",
  "associé en affaires de": "business partner of",
+ "Associe une ou plusieurs battues à cette enquête.": "Link one or more search sweeps to this investigation.",
+ "Associe une ou plusieurs enquêtes à cette battue.": "Link one or more investigations to this search sweep.",
  "associé, gérant…": "partner, manager…",
  "associée": "associated",
  "associée à une autre": "associated with another",
@@ -26770,6 +26822,7 @@
  "Aucun raccourci.": "No shortcut.",
  "Aucun rang à montrer : vérifie les chiffres.": "No rank to show: check the figures.",
  "aucun rappel": "no reminder",
+ "Aucun rappel": "No reminder",
  "Aucun rappel à faire.": "No reminder to do.",
  "Aucun rappel à venir.": "No upcoming reminder.",
  "Aucun rappel ne tombe pendant ton absence.": "No reminder falls while you are away.",
@@ -28381,6 +28434,10 @@
   "one": "other detailed patent",
   "other": "other detailed patents"
  },
+ "autre cadre": {
+  "one": "other box",
+  "other": "other boxes"
+ },
  "autre carte": {
   "one": "other map",
   "other": "other maps"
@@ -28405,6 +28462,10 @@
  "Autre couleur pour les notes": "Other colour for notes",
  "Autre couleur…": "Other colour…",
  "Autre courrier suivi": "Another tracked letter",
+ "autre date": {
+  "one": "more date",
+  "other": "more dates"
+ },
  "Autre date": "Other date",
  "Autre découverte": "Other discovery",
  "Autre demande": "Other request",
@@ -28489,7 +28550,19 @@
  "Autre ou je ne sais pas": "Other or I don’t know",
  "Autre papier": "Other paper",
  "Autre parent": "Other parent",
+ "autre passage": {
+  "one": "more appearance",
+  "other": "more appearances"
+ },
+ "autre personne": {
+  "one": "more person",
+  "other": "more people"
+ },
  "Autre personne": "Other person",
+ "autre photo": {
+  "one": "more photo",
+  "other": "more photos"
+ },
  "Autre pièce": "Other document",
  "autre piste": {
   "one": "other lead",
@@ -30111,6 +30184,10 @@
  "Blanc gardé (partagé de chaque côté)": "Silence kept (shared on each side)",
  "Blanc plus long que": "Silence longer than",
  "Blanc pur": "Pure white",
+ "blanc raccourci": {
+  "one": "silence shortened",
+  "other": "silences shortened"
+ },
  "Blanc sur noir, titres en jaune": "White on black, yellow headings",
  "Blanc, à colorier": "White, to colour in",
  "blanche": {
@@ -31347,7 +31424,10 @@
  "cache une partie de la pochette": "hides part of the cover",
  "cache une partie du dessin": "hides part of the drawing",
  "Cache-cache dans le jardin": "Hide-and-seek in the garden",
- "cachée": "hidden",
+ "cachée": {
+  "one": "hidden",
+  "other": "hidden"
+ },
  "Cachée": "Hidden",
  "Cachée : clique pour la montrer": "Hidden: click to show it",
  "Cachée : ni bloc, ni liste, ni résultat dans la recherche.": "Hidden: no block, no list, no search result.",
@@ -32109,7 +32189,10 @@
  "Carnets, journaux, livres de comptes, poèmes, avec les scans.": "Notebooks, diaries, account books, poems, with scans.",
  "Carottes": "Carrots",
  "Carport": "Carport",
- "carré": "square",
+ "carré": {
+  "one": "square",
+  "other": "squares"
+ },
  "Carré": "Square",
  "Carré — 1080 × 1080": "Square — 1080 × 1080",
  "Carré « {n} » créé": "Square “{n}” created",
@@ -32154,7 +32237,11 @@
  "Carré potager surélevé": "Raised vegetable bed",
  "carré vide": "empty square",
  "Carré, allée, numéro": "Plot, row, number",
- "carreau": "diamond",
+ "carreau": {
+  "one": "grid square",
+  "other": "grid squares",
+  "word": "diamond"
+ },
  "carreau {s}": "grid cell {s}",
  "Carreau de dentellière": "Lace pillow",
  "Carreaux": "Squares",
@@ -32918,6 +33005,10 @@
   "one": "cell changed",
   "other": "cells changed"
  },
+ "case montrée": {
+  "one": "box shown",
+  "other": "boxes shown"
+ },
  "Case oui / non": "Yes / no box",
  "Case pâlie (opacité)": "Faded box (opacity)",
  "Case précédente": "Previous box",
@@ -33035,6 +33126,10 @@
  "catalogues des Salons sur Gallica ↗": "Salon catalogues on Gallica ↗",
  "Catalogues Manufrance": "Manufrance catalogues",
  "Catastrophe": "Disaster",
+ "catastrophe naturelle": {
+  "one": "natural disaster",
+  "other": "natural disasters"
+ },
  "catastrophes": "disasters",
  "Catastrophes du monde": "World disasters",
  "Catastrophes minières en France": "Mining disasters in France",
@@ -34201,6 +34296,7 @@
  "Ce que je sais de mes ancêtres": "What I know of my ancestors",
  "Ce que je sais de mes ancêtres (6 = tout)": "What I know about my ancestors (6 = everything)",
  "Ce que je sais de mes ancêtres (exemple inventé)": "What I know about my ancestors (made-up example)",
+ "Ce que je sais déjà": "What I already know",
  "Ce que je sais des personnes de ma base": "What I know about the people in my database",
  "Ce que je souhaite": "What I would like",
  "Ce que je souhaite pour ma recherche": "What I wish for my research",
@@ -34229,6 +34325,7 @@
  "Ce que l’enquête a établi": "What the investigation established",
  "Ce que l’héritier te renvoie après avoir rempli le questionnaire.": "What the heir sends back after filling in the questionnaire.",
  "Ce que l’IA dit arrive en piste à vérifier (Supposé au plus). C’est toi qui décides.": "What the AI says arrives as a lead to check (Supposed at most). You decide.",
+ "Ce que l'on cherche": "What we are looking for",
  "Ce que l’on cherche": "What we are looking for",
  "Ce que l’on cherche :": "What we are looking for:",
  "Ce que l’on compare": "What is compared",
@@ -34393,6 +34490,7 @@
  "Ce qui a été répondu": "What the reply said",
  "Ce qui a été supprimé sera remis.": "What was deleted will be put back.",
  "Ce qui a été trouvé": "What was found",
+ "Ce qui a été vu, homonyme, doute, page à reprendre…": "What was looked at, namesake, doubt, page to go back to…",
  "Ce qui a fait rire, le souvenir": "What made us laugh, the memory",
  "Ce qui a le plus changé depuis mon enfance.": "What has changed most since my childhood.",
  "Ce qui arrive": "What happens",
@@ -37782,6 +37880,7 @@
  "Choisis ce que tu dessines, puis : {a} — un clic par point, double-clic ou Entrée pour finir (les courbes se lissent toutes seules) ; {b} — glisse un rectangle ; {c} — un clic.": "Choose what you’re drawing, then: {a} — one click per point, double-click or Enter to finish (curves smooth themselves); {b} — drag a rectangle; {c} — one click.",
  "Choisis ce que tu vois": "Choose what you see",
  "Choisis ce que tu vois sur ta photo : les images qui ne l’ont pas s’effacent. Tout se calcule sur cet ordinateur.": "Pick what you see on your photo: images that don’t have it disappear. Everything is computed on this computer.",
+ "Choisis ce qui s’affiche dans la section Identité de la fiche personne. Ces options ne s’appliquent pas à l’arbre généalogique.": "Choose what is shown in the Identity section of a person’s record. These options do not apply to the family tree.",
  "Choisis ce qui te ressemble : l’app s’ouvre avec les bons onglets et le bon premier écran. Tu pourras tout changer après.": "Choose what fits you: the app opens with the right tabs and the right first screen. You can change everything later.",
  "Choisis cette personne dans la colonne de gauche.": "Choose this person in the left column.",
  "Choisis comment ajouter cet élément.": "Choose how to add this item.",
@@ -37899,6 +37998,7 @@
  "Choisis d’abord une personne de départ (dans l’arbre).": "First choose a starting person (in the tree).",
  "Choisis d’abord une personne de départ (sa fiche → « Personne de départ »).": "First choose a starting person (their record → “Starting person”).",
  "Choisis d’abord une personne de départ.": "First choose a starting person.",
+ "Choisis d’abord une personne pour voir ses événements.": "First choose a person to see their events.",
  "Choisis d’abord une personne.": "Choose a person first.",
  "Choisis d’abord une photo.": "Choose a photo first.",
  "Choisis d’abord une pièce en bas.": "First pick a piece below.",
@@ -37993,6 +38093,7 @@
  "Choisis l’image du recto (la vue).": "Choose the front image (the view).",
  "Choisis l’image du recto.": "Choose the front image.",
  "Choisis la bonne réponse parmi 4. Les règles complètes sont dans le « ? » de la partie.": "Pick the right answer out of 4. The full rules are in the game’s “?”.",
+ "Choisis la bonne réponse.": "Choose the right answer.",
  "Choisis la colonne qui dit la sorte d’événement (Baptême, Décès…).": "Choose the column that gives the kind of event (Baptism, Death…).",
  "Choisis la colonne qui fait les colonnes du tableau (le mieux : une de tes colonnes « Menu déroulant » ou « Case à cocher », pour pouvoir glisser les fiches de l’une à l’autre).": "Choose the column that makes the board’s columns (best: one of your “Drop-down menu” or “Tick box” columns, so you can drag records from one to another).",
  "Choisis la commune : ses coordonnées seront reprises": "Choose the town: its coordinates will be used",
@@ -38468,7 +38569,6 @@
  "Choisis une zone de texte.": "Select a text box.",
  "Choisis-le dans le Répertoire des vivants, ou garde son nom écrit (« ✎ Garder le texte »).": "Choose them in the Living directory, or keep their name as written (“✎ Keep the text”).",
  "Choisis…": "Choose…",
- "Choisissez la bonne réponse.": "Choose the right answer.",
  "choix": {
   "one": "choice",
   "other": "choices"
@@ -38654,6 +38754,10 @@
  "Circonscriptions législatives (depuis 2012)": "Parliamentary constituencies (since 2012)",
  "Circonstance": "Circumstance",
  "Circos (pistes autour d’un cercle et liens)": "Circos (tracks around a circle and links)",
+ "circuit": {
+  "one": "tour",
+  "other": "tours"
+ },
  "Circuit de train électrique": "Model train layout",
  "Circuit de voitures": "Race car track",
  "Circuit enregistré.": "Trip saved.",
@@ -39104,6 +39208,9 @@
  "Clique sur la carte à l’endroit de « {name} » (Échap pour laisser).": "Click on the map where “{name}” is (Esc to leave it).",
  "Clique sur la carte à l’endroit de la ville (Échap pour annuler).": "Click on the map where the city is (Esc to cancel).",
  "Clique sur la carte pour poser chaque coin de la zone (glisse pour te déplacer, molette ou + − pour zoomer).": "Click on the map to place each corner of the area (drag to move, wheel or + − to zoom).",
+ "Clique sur la carte pour poser le marqueur.": "Click on the map to place the marker.",
+ "Clique sur la carte pour poser le marqueur. Utilise le zoom pour affiner. Lieu": "Click on the map to place the marker. Use zoom to refine. Place",
+ "Clique sur la carte pour poser le marqueur. Utilise le zoom pour affiner. Lieu : <strong>{place}</strong>": "Click the map to place the marker. Use the zoom to fine-tune. Place: <strong>{place}</strong>",
  "Clique sur la carte pour poser le point (glisse pour te déplacer, molette ou + − pour zoomer).": "Click on the map to place the point (drag to move, wheel or + − to zoom).",
  "Clique sur la carte pour poser le point. Échap pour arrêter.": "Click on the map to place the point. Esc to stop.",
  "Clique sur la carte pour poser les coins de la parcelle.": "Click on the map to place the corners of the parcel.",
@@ -39200,9 +39307,6 @@
  "Cliquer une heure fait écouter ce passage. Export en .txt, .srt, .vtt : ⤓ Exporter → 📝 Texte et repères. Le texte est cherchable dans la base.": "Clicking a time plays that passage. Export as .txt, .srt, .vtt: ⤓ Export → 📝 Text and cues. The text can be searched in the database.",
  "Cliquer une photo l’ouvre en grand (clavier, doigt, légende, date, lieu, personnes)": "Clicking a photo opens it large (keyboard, touch, caption, date, place, people)",
  "cliquetis rapides par séries": "rapid clatter in bursts",
- "Cliquez sur la carte pour poser le marqueur.": "Click on the map to place the marker.",
- "Cliquez sur la carte pour poser le marqueur. Utilisez le zoom pour affiner. Lieu": "Click on the map to place the marker. Use zoom to refine. Place",
- "Cliquez sur la carte pour poser le marqueur. Utilisez le zoom pour affiner. Lieu : <strong>{place}</strong>": "Click the map to place the marker. Use the zoom to fine-tune. Place: <strong>{place}</strong>",
  "Clochard": "Scum",
  "cloche": "bell",
  "Cloche de puja": "Puja bell",
@@ -39556,8 +39660,14 @@
  "Coefficient de consanguinité de leurs enfants : F ≈ {f} (1/{n}).": "Inbreeding coefficient of their children: F ≈ {f} (1/{n}).",
  "Coefficient de consanguinité F = {f}": "Inbreeding coefficient F = {f}",
  "Coefficient de Wright, d’après les ancêtres connus": "Wright’s coefficient, from the known ancestors",
- "coéquipier": "teammate",
- "coéquipière": "teammate",
+ "coéquipier": {
+  "one": "teammate",
+  "other": "teammates"
+ },
+ "coéquipière": {
+  "one": "teammate",
+  "other": "teammates"
+ },
  "coéquipière, binôme…": "teammate, partner…",
  "Coéquipiers": "Teammates",
  "cœur": "heart",
@@ -39603,6 +39713,10 @@
  "Coiffeuse d’enfant": "Children’s vanity",
  "Coiffeuse moderne à miroir rond": "Modern dressing table with round mirror",
  "Coiffures et barbes": "Hairstyles and beards",
+ "coin": {
+  "one": "corner",
+  "other": "corners"
+ },
  "Coin": "Corner",
  "coin (dernière branche)": "corner (last branch)",
  "Coin à filet arrondi": "Rounded ruled corner",
@@ -40924,6 +41038,10 @@
  "Compris, mais ta base n’a pas assez de données pour ça (ou les filtres sont trop serrés).": "Understood, but your database doesn’t have enough data for that (or the filters are too tight).",
  "compromis agréable": "pleasant compromise",
  "compromis très étudié": "carefully studied compromise",
+ "comptage": {
+  "one": "count",
+  "other": "counts"
+ },
  "Comptage": "Count",
  "Comptage : {n} lignes.": "Tally: {n} rows.",
  "Comptage ajouté.": "Count added.",
@@ -42393,7 +42511,10 @@
  "coulé : {ship} ({kind})": "sunk: {ship} ({kind})",
  "coulé ! {s} est au fond.": "sunk! {s} is at the bottom.",
  "Coule la flotte de l’autre avant qu’il ne coule la tienne : contre l’ordinateur, ou à deux sur le même écran. Les navires peuvent porter le nom de tes ancêtres.": "Sink the other fleet before yours is sunk: against the computer, or two players on the same screen. Ships can bear your ancestors’ names.",
- "couleur": "colour",
+ "couleur": {
+  "one": "colour",
+  "other": "colours"
+ },
  "Couleur": "Colour",
  "Couleur : « à vérifier »": "Colour: “to check”",
  "Couleur : {m} · force : nombre de personnes": "Colour: {m} · strength: number of people",
@@ -43054,6 +43175,7 @@
  "Couleurs des générations": "Generation colours",
  "Couleurs des images": "Colours of the pictures",
  "Couleurs des lignes": "Row colours",
+ "Couleurs des niveaux": "Colours of the levels",
  "Couleurs des niveaux enregistrées.": "Level colours saved.",
  "Couleurs des statistiques": "Statistics colours",
  "Couleurs des wagons": "Colours of the carriages",
@@ -43112,6 +43234,10 @@
   "other": "moves"
  },
  "coup de glotte": "glottal stop",
+ "coupe": {
+  "one": "cut",
+  "other": "cuts"
+ },
  "Coupe": "Cut",
  "coupé": "cut",
  "Coupé": "Per fess",
@@ -43824,7 +43950,10 @@
  "crinoïdes": "crinoids",
  "Crinoline (jupe très large)": "Crinoline (very wide skirt)",
  "cris en dents de scie qui descendent": "falling sawtooth cries",
- "crise": "crisis",
+ "crise": {
+  "one": "crisis",
+  "other": "crises"
+ },
  "Crise": "Crisis",
  "Crises : « Le monde autour » (Wikipédia et autres, CC BY-SA 4.0)": "Crises: “The world around” (Wikipedia and others, CC BY-SA 4.0)",
  "Crises et épidémies (les années où les décès montent)": "Crises and epidemics (the years when deaths rise)",
@@ -45116,6 +45245,10 @@
  "Date incorrecte : écris-la comme le calendrier la propose.": "Wrong date: write it the way the calendar suggests.",
  "Date incorrecte.": "Incorrect date.",
  "Date julienne": "Julian date",
+ "date laissée": {
+  "one": "date left out",
+  "other": "dates left out"
+ },
  "Date limite d’envoi": "Sending deadline",
  "Date mise dans l’événement.": "Date put in the event.",
  "date modifiée": {
@@ -46304,6 +46437,10 @@
  "Déjà dans l’app…": "Already in the app…",
  "Déjà dans l’arbre.": "Already in the tree.",
  "Déjà dans l’enquête (doublons, laissés de côté)": "Already in the investigation (duplicates, left aside)",
+ "déjà dans la base": {
+  "one": "already in the database",
+  "other": "already in the database"
+ },
  "Déjà dans la base": "Already in the database",
  "Déjà dans la grille.": "Already in the grid.",
  "Déjà dans la liste.": "Already in the list.",
@@ -46318,6 +46455,10 @@
  "déjà dans les indices": "already among the clues",
  "déjà dans les médias": "already in the media",
  "Déjà dans Mes niveaux : {n}": "Already in My levels: {n}",
+ "déjà dans ta base, laissée": {
+  "one": "already in your database, left",
+  "other": "already in your database, left"
+ },
  "déjà dans ta base, reprise": "already in your database, reused",
  "déjà dans ta liste": "already in your list",
  "déjà dans ton cadastre": "already in your cadastre",
@@ -46834,7 +46975,10 @@
  "Dépenses": "Expenses",
  "Dépenses de {nm}": "Expenses for {nm}",
  "Dépenses et abonnements de recherche.": "Research expenses and subscriptions.",
- "déplacé": "moved",
+ "déplacé": {
+  "one": "moved",
+  "other": "moved"
+ },
  "Déplacé": "Moved",
  "Déplacé : {n}": "Moved: {n}",
  "Déplacé : {n} sur {total}": "Moved: {n} of {total}",
@@ -48445,7 +48589,10 @@
  "déverrouillé": "unlocked",
  "Déverrouillé": "Unlocked",
  "Déverrouillé : tu peux le changer.": "Unlocked: you can change it.",
- "déverrouillée": "unlocked",
+ "déverrouillée": {
+  "one": "unlocked",
+  "other": "unlocked"
+ },
  "Déverrouiller": "Unlock",
  "Déverrouiller : {n}": "Unlock: {n}",
  "Déverrouiller (⌘L)": "Unlock (⌘L)",
@@ -49070,6 +49217,7 @@
  "Documents à emporter": "Documents to bring",
  "documents cochés": "documents ticked",
  "Documents de justice qui concernent un mineur : 100 ans après leur date": "Court records about a minor: 100 years after their date",
+ "Documents déjà disponibles": "Documents already available",
  "Documents disponibles": "Available documents",
  "Documents du recensement": "Census documents",
  "Documents en Word": "Documents to Word",
@@ -49775,6 +49923,10 @@
  "Douane": "Customs",
  "Douanier": "Customs officer",
  "Douaumont et ses environs en avril 1916 (IGN)": "Douaumont and its surroundings in April 1916 (IGN)",
+ "doublage": {
+  "one": "dubbing role",
+  "other": "dubbing roles"
+ },
  "Doublages et voix": "Dubbing and voice work",
  "Double": "Double",
  "Double (2)": "Double (2)",
@@ -50644,6 +50796,10 @@
  "Écran indisponible.": "Screen unavailable.",
  "Écran introuvable.": "Screen not found.",
  "Écran noir": "Black screen",
+ "écran ou outil trouvé": {
+  "one": "screen or tool found",
+  "other": "screens or tools found"
+ },
  "Écran précédent": "Previous screen",
  "Écran précédent (Alt + ← ; existait déjà)": "Previous screen (Alt + ←; already existed)",
  "Écran seulement": "Screen only",
@@ -52845,6 +53001,10 @@
  "Enfant (vers toi)": "Child (towards you)",
  "Enfant {n}": "Child {n}",
  "enfant après 45 ans (mère) ou 60 ans (père)": "child after 45 (mother) or 60 (father)",
+ "enfant connu": {
+  "one": "known child",
+  "other": "known children"
+ },
  "Enfant d’environ {a} ans": "Child about {a} years old",
  "enfant de": "child of",
  "enfant de {list}": "child of {list}",
@@ -53047,6 +53207,7 @@
  "enquête en pause": "investigation on hold",
  "Enquête enregistrée.": "Investigation saved.",
  "Enquête et intitulé obligatoires": "Investigation and title required",
+ "ENQUÊTE GÉNÉALOGIQUE": "GENEALOGY INVESTIGATION",
  "Enquête introuvable": "Investigation not found",
  "Enquête introuvable dans le snapshot.": "Investigation not found in the snapshot.",
  "Enquête introuvable.": "Investigation not found.",
@@ -54826,7 +54987,10 @@
  "Étirée comme le morceau": "Stretched like the piece",
  "Étirer": "Stretch",
  "Étirer la couleur comme au doigt": "Stretch the color as with a finger",
- "étoile": "star",
+ "étoile": {
+  "one": "star",
+  "other": "stars"
+ },
  "Étoile": "Star",
  "Étoile (E)": "Star (E)",
  "Étoile (S)": "Star (S)",
@@ -54950,6 +55114,11 @@
  "événement confidentiel": "confidential event",
  "Événement confidentiel : caché en consultation, dans les exports, les partages et le site.": "Confidential event: hidden in view mode, in exports, shares and the website.",
  "Événement confidentiel : rien n’est envoyé à un service extérieur.": "Confidential event: nothing is sent to an outside service.",
+ "ÉVÉNEMENT D’ENQUÊTE": "INVESTIGATION EVENT",
+ "événement daté": {
+  "one": "dated event",
+  "other": "dated events"
+ },
  "Événement de l’arbre qui colle avec la photo": "Event in the tree that fits the photo",
  "Événement de santé créé.": "Health event created.",
  "Événement de santé enregistré.": "Health event saved.",
@@ -55882,6 +56051,7 @@
  "Facultatif : sans personne, des cases « à choisir » sont posées.": "Optional: with no person, “to choose” boxes are placed.",
  "Facultatif : sert à compléter les dates sans année et à repérer celles qui sortent de la table.": "Optional: used to complete dates without a year and to spot those outside the index.",
  "Facultatif : sinon « Partage de Jean MARTIN (1852) »": "Optional: otherwise “Partage de Jean MARTIN (1852)”",
+ "Facultatif : un média peut concerner plusieurs pistes.": "Optional: one item can concern several leads.",
  "facultatif (déconseillé)": "optional (not recommended)",
  "Facultatif.": "Optional.",
  "facultative": "optional",
@@ -56290,7 +56460,10 @@
  "femelle": "female",
  "Femelle": "Female",
  "Féminin": "Female",
- "femme": "woman",
+ "femme": {
+  "one": "woman",
+  "other": "women"
+ },
  "Femme": "Woman",
  "Femme assistant les accouchements ; peut apparaître comme déclarante ou témoin.": "Woman assisting at births; may appear as informant or witness.",
  "femme avec un métier noté": "woman with a recorded occupation",
@@ -56602,7 +56775,15 @@
  "Fiche animal 🐾": "Animal record 🐾",
  "Fiche bristol": "Index card",
  "Fiche cachée en consultation.": "Profile hidden in view-only mode.",
+ "fiche changée": {
+  "one": "record changed",
+  "other": "records changed"
+ },
  "Fiche chargée le {d} et gardée sur cet ordinateur.": "Card loaded on {d} and kept on this computer.",
+ "fiche classée": {
+  "one": "record filed",
+  "other": "records filed"
+ },
  "fiche cochée": "record ticked",
  "fiche complétée": {
   "one": "record completed",
@@ -56627,6 +56808,10 @@
   "other": "confidential records not counted"
  },
  "Fiche confidentielle ou personne vivante : rien n’est envoyé sur Internet.": "Confidential record or living person: nothing is sent to the Internet.",
+ "fiche confidentielle retirée": {
+  "one": "confidential record removed",
+  "other": "confidential records removed"
+ },
  "Fiche courte (catalogue de l’app) : la fiche complète se charge quand l’ordinateur est connecté à Internet.": "Short sheet (app catalogue): the full sheet loads when the computer is online.",
  "fiche créée": {
   "one": "record created",
@@ -57090,7 +57275,10 @@
  "fichier importé : décès {a} → {b}": "imported file: deaths {a} → {b}",
  "Fichier impossible à écrire.": "File can’t be written.",
  "Fichier impossible à ranger.": "File can’t be stored.",
- "fichier introuvable": "file not found",
+ "fichier introuvable": {
+  "one": "file not found",
+  "other": "files not found"
+ },
  "Fichier introuvable": "File not found",
  "Fichier introuvable : {f}": "File not found: {f}",
  "Fichier introuvable (déplacé ou effacé ?).": "File not found (moved or deleted?).",
@@ -57106,6 +57294,10 @@
  "Fichier JSON illisible.": "JSON file unreadable.",
  "Fichier JSON mal formé.": "Malformed JSON file.",
  "Fichier KML abîmé : il ne peut pas être lu.": "KML file damaged: it can’t be read.",
+ "fichier laissé": {
+  "one": "file left out",
+  "other": "files left out"
+ },
  "fichier laissé de côté": {
   "one": "file left out",
   "other": "files left out"
@@ -57285,6 +57477,7 @@
  "Fichiers : redresser, renommer, convertir beaucoup de photos, sons ou PDF.": "Files: straighten, rename, convert many photos, sounds or PDFs.",
  "Fichiers (un ou plusieurs)": "Files (one or more)",
  "Fichiers à ajouter": "Files to add",
+ "Fichiers à importer": "Files to import",
  "Fichiers abîmés (non remis)": "Damaged files (not restored)",
  "Fichiers abîmés dans cette archive (clé USB ou disque qui s’use ?) : {names}. Ce qui pouvait être repris l’a été ; regarde si une autre copie les a en bon état.": "Damaged files in this archive (a worn-out USB stick or disk?): {names}. Whatever could be recovered has been; check whether another copy has them in good condition.",
  "Fichiers absents de la copie": "Files missing from the copy",
@@ -57502,6 +57695,10 @@
  "FILS ET POTEAUX": "WIRES AND POLES",
  "Fils ou poteaux du téléphone": "Telephone wires or poles",
  "Fils ou poteaux électriques": "Electric wires or poles",
+ "filtre": {
+  "one": "filter",
+  "other": "filters"
+ },
  "Filtre": "Filter",
  "Filtre : {what}": "Filter: {what}",
  "Filtre « {n} » gardé": "Filter “{n}” kept",
@@ -60867,6 +61064,10 @@
  "Formule": "Formula",
  "Formule : {e}": "Formula: {e}",
  "Formule (compte(), somme(n)…)": "Formula (compte(), somme(n)…)",
+ "formule ignorée": {
+  "one": "formula ignored",
+  "other": "formulas ignored"
+ },
  "formule incomplète": "incomplete formula",
  "Formule incomprise : vérifie les noms des colonnes et les parenthèses.": "Formula not understood: check the column names and brackets.",
  "Formule montrée comme du texte, jamais calculée": "Formula shown as text, never calculated",
@@ -62936,6 +63137,10 @@
  "Groenland": "Greenland",
  "grondement grave qui tremble et cailloux de bruit": "low trembling rumble and pebbles of noise",
  "grondements de bruit très grave": "very low rumbles of noise",
+ "gros bouton": {
+  "one": "big button",
+  "other": "big buttons"
+ },
  "Gros boutons, gros textes, rien à casser : pour montrer l’arbre à quelqu’un.": "Big buttons, big text, nothing to break: to show the tree to someone.",
  "gros caractères, grand format": "big letters, large format",
  "Gros carrés": "Big squares",
@@ -63642,7 +63847,10 @@
  "Hockey sur glace": "Ice hockey",
  "Holotype (spécimen type)": "Holotype (type specimen)",
  "Hommage": "Tribute",
- "homme": "man",
+ "homme": {
+  "one": "man",
+  "other": "men"
+ },
  "Homme": "Man",
  "Homme / femme": "Man / woman",
  "Homme en âge d’être mobilisé": "Man of fighting age",
@@ -65244,6 +65452,10 @@
  "Image inversée comme dans un miroir": "Image reversed as in a mirror",
  "Image JPG": "JPG image",
  "Image la plus nette": "Sharpest frame",
+ "image laissée": {
+  "one": "image left out",
+  "other": "images left out"
+ },
  "Image manquante.": "Missing image.",
  "image masquée": "hidden image",
  "Image masquée": "Hidden image",
@@ -66090,6 +66302,7 @@
  },
  "Information technique, non reprise": "Technical information, not imported",
  "Informations : {n}": "Items: {n}",
+ "Informations affichées dans la section Identité": "Information shown in the Identity section",
  "Informations complémentaires": "Further information",
  "Informations de l’image": "Image information",
  "Informations de provenance envoyées lors des chargements": "Referrer information sent when loading",
@@ -66461,7 +66674,10 @@
  "Intrus trouvés : {f} sur {n}": "Odd ones found: {f} of {n}",
  "Invalides (Service historique de la Défense, Vincennes ↗)": "Invalides (Service historique de la Défense, Vincennes ↗)",
  "Invendu": "Unsold",
- "inventaire": "inventory",
+ "inventaire": {
+  "one": "inventory",
+  "other": "inventories"
+ },
  "Inventaire": "Finding aid",
  "inventaire après décès": "probate inventory",
  "Inventaire après décès": "Probate inventory",
@@ -68610,6 +68826,7 @@
  "L’enquête en une phrase, en haut de la page et dans la liste": "The investigation in one sentence, at the top of the page and in the list",
  "l’enquête entière": "the whole investigation",
  "L’enquête est en cours. Une fois « terminée pour l’instant », elle est signalée dans la liste dès que du nouveau pourrait aider : une photo du même photographe ou du même lieu, des données installées, un événement de l’arbre dans sa fenêtre de dates.": "The investigation is in progress. Once “finished for now”, it is flagged in the list as soon as something new could help: a photo from the same photographer or the same place, installed data, a tree event within its date range.",
+ "L’enquête est rangée dans la fiche de la personne principale. Ajoute les autres (ex. : les deux mariés d’un acte) en principales ou en secondaires.": "The investigation is filed in the main person’s record. Add the others (e.g. both spouses in a marriage record) as main or secondary people.",
  "L’enquête est terminée. Mettre la conclusion sur la fiche de {name} ?": "The investigation is finished. Put the conclusion on {name}’s record?",
  "L’enquête liée à ce média n’existe plus.": "The investigation linked to this media item no longer exists.",
  "L’enquête liée à cette piste n’existe plus.": "The investigation linked to this lead no longer exists.",
@@ -69377,6 +69594,7 @@
  "La bataille navale sur la carte des villages": "Battleships on the village map",
  "La bataille navale sur une grille posée sur la carte des villages de la famille : à deux sur le même écran (un écran de passage cache la flotte), ou sur les grilles à imprimer.": "Battleships on a grid laid over the map of the family villages: two players on the same screen (a hand-over screen hides the fleet), or on the grids to print.",
  "La batteuse, entraînée par une courroie, bat les gerbes dans la cour ; la vapeur, puis le moteur.": "The threshing machine, driven by a belt, threshes the sheaves in the yard; steam first, then the engine.",
+ "La battue apparaîtra dans la fiche de chaque personne liée.": "The search sweep will appear in each linked person’s record.",
  "La battue et toutes ses annotations seront supprimées.": "The search sweep and all its annotations will be deleted.",
  "La battue liée à cette annotation n’existe plus.": "The search sweep linked to this note no longer exists.",
  "La battue liée à cette commune n’existe plus.": "The search sweep linked to this town no longer exists.",
@@ -72869,6 +73087,7 @@
  "Langue du texte : sert à la lecture automatique, et « 📜 Aide à la lecture » s’ouvre sur cette langue": "Language of the text: used by automatic reading, and “📜 Reading help” opens on this language",
  "Langue du texte d’origine": "Language of the original text",
  "Langue enregistrée.": "Language saved.",
+ "Langue et modèle d’écriture manuscrite à utiliser": "Language and handwriting model to use",
  "langue éteinte": "extinct language",
  "langue isolée": "language isolate",
  "Langue parlée": "Spoken language",
@@ -83766,6 +83985,7 @@
  "Lien avec le défunt": "Relationship to the deceased",
  "Lien avec le sujet": "Link to the subject",
  "Lien caché": "Hidden link",
+ "Lien consulté": "Link visited",
  "Lien copié.": "Link copied.",
  "Lien d’une vue": "Link to an image",
  "Lien d’une vue ({n} = numéro de la vue)": "Link to an image ({n} = image number)",
@@ -83813,6 +84033,10 @@
  "Lien noté « {rel} » sur la fiche (pas biologique).": "Link recorded as “{rel}” on the record (not biological).",
  "Lien ou texte du code QR": "Link or text of the QR code",
  "Lien ou zone inactive sur une image cliquable (map)": "Link or inactive area on a clickable image (map)",
+ "lien parent → enfant": {
+  "one": "parent → child link",
+  "other": "parent → child links"
+ },
  "lien parent-enfant": {
   "one": "parent-child link",
   "other": "parent-child links"
@@ -84073,6 +84297,10 @@
  "Lieu / Position": "Place / Position",
  "Lieu / tribunal": "Place / court",
  "Lieu A": "Place A",
+ "lieu à compléter": {
+  "one": "place to complete",
+  "other": "places to complete"
+ },
  "Lieu à indexer": "Place to index",
  "Lieu à moins de … km de": "Place less than … km from",
  "lieu à préciser": "place to be specified",
@@ -84087,6 +84315,10 @@
  "Lieu B": "Place B",
  "Lieu candidat": "Candidate place",
  "Lieu choisi : {l}": "Place chosen: {l}",
+ "lieu complété": {
+  "one": "place completed",
+  "other": "places completed"
+ },
  "lieu connu": {
   "one": "known place",
   "other": "known places"
@@ -84094,7 +84326,10 @@
  "Lieu contient": "Place contains",
  "Lieu corrigé : {name} ({what})": "Place corrected: {name} ({what})",
  "Lieu corrigé : {old} → {new}": "Place corrected: {old} → {new}",
- "lieu créé": "place created",
+ "lieu créé": {
+  "one": "place created",
+  "other": "places created"
+ },
  "lieu d’ancêtre commun": {
   "one": "common ancestor’s place",
   "other": "common ancestors’ places"
@@ -84232,6 +84467,10 @@
  "lieu rattaché": {
   "one": "place assigned",
   "other": "places assigned"
+ },
+ "lieu relié": {
+  "one": "place linked",
+  "other": "places linked"
  },
  "Lieu retiré": "Place removed",
  "Lieu retiré de la carte": "Place removed from the map",
@@ -85989,6 +86228,7 @@
  "Maintenant": "Now",
  "Maintenant : {p}": "Now: {p}",
  "Maintenant : {v}": "Now: {v}",
+ "Maintiens ⌘ pour choisir plusieurs médias. Choisis d’abord une personne pour voir ses médias.": "Hold ⌘ to choose several items. First choose a person to see their media.",
  "Maintiens ⌘ pour sélectionner plusieurs battues.": "Hold ⌘ to select several search sweeps.",
  "Maintiens ⌘ pour sélectionner plusieurs enquêtes.": "Hold ⌘ to select several investigations.",
  "Maintiens ⌘ pour sélectionner plusieurs images ou documents déjà associés à cette personne.": "Hold ⌘ to select several images or documents already linked to this person.",
@@ -86269,7 +86509,10 @@
  "Mannequin de couturière": "Dressmaker’s dummy",
  "manoir": "manor house",
  "Manoir": "Manor",
- "manquant": "missing",
+ "manquant": {
+  "one": "missing",
+  "other": "missing"
+ },
  "Manquant": "Missing",
  "manquante": "missing",
  "Manquante": "Missing",
@@ -87058,6 +87301,7 @@
   "other": "media files compared"
  },
  "Média concerné (requête @media)": "Media concerned (@media query)",
+ "MÉDIA D’ENQUÊTE": "INVESTIGATION MEDIA",
  "Média d’enquête introuvable dans le snapshot.": "Investigation media item not found in the snapshot.",
  "Média d’enquête introuvable.": "Investigation media item not found.",
  "Média d’enquête manquant.": "Investigation media item missing.",
@@ -87088,6 +87332,10 @@
  "Média introuvable (supprimé ?).": "Media file not found (deleted?).",
  "Média introuvable dans le snapshot.": "Media item not found in the snapshot.",
  "Média introuvable.": "Media file not found.",
+ "média laissé": {
+  "one": "media file left out",
+  "other": "media files left out"
+ },
  "média lié": {
   "one": "linked media file",
   "other": "linked media files"
@@ -87111,6 +87359,7 @@
   "one": "media file found",
   "other": "media files found"
  },
+ "Média(s)": "Media",
  "médiane": "median",
  "Médiane": "Median",
  "Médiane (la valeur du milieu)": "Median (the middle value)",
@@ -87204,6 +87453,10 @@
   "other": "members"
  },
  "Membre": "Member",
+ "membre actuel": {
+  "one": "current member",
+  "other": "current members"
+ },
  "Membre de sociétés savantes : {nm}": "Member of learned societies: {nm}",
  "Membre déjà présent : informations mises à jour.": "Member already there: information updated.",
  "membre du foyer": "household member",
@@ -88016,6 +88269,10 @@
  "Mesure faite sur le son, sur l’ordinateur": "Measurement made on the sound, on the computer",
  "Mesure gardée": "Measurement kept",
  "Mesure la photo (le carton compris s’il y en a un) avec une règle : certains formats appartiennent à une époque.": "Measure the photo (including the card mount if any) with a ruler: some formats belong to a period.",
+ "mesure prise": {
+  "one": "measurement",
+  "other": "measurements"
+ },
  "Mesure supprimée.": "Measurement deleted.",
  "mesurée (📏)": "measured (📏)",
  "Mesurer": "Measure",
@@ -88167,6 +88424,10 @@
  "Métier introuvable.": "Occupation not found.",
  "Métier le plus fréquent": "Most frequent occupation",
  "Métier non noté sur la fiche": "Occupation not noted on the record",
+ "métier noté": {
+  "one": "occupation noted",
+  "other": "occupations noted"
+ },
  "Métier noté": "Occupation as written",
  "Métier noté : {job}.": "Recorded occupation: {job}.",
  "Métier ou activité": "Trade or activity",
@@ -88700,7 +88961,10 @@
  "Mis sur la carte": "Put on the map",
  "Mis sur la carte (« 📍 Mettre dans… »)": "Put on the map (“📍 Put into…”)",
  "Mise à couver le": "Set on",
- "mise à jour": "updated",
+ "mise à jour": {
+  "one": "updated",
+  "other": "updated"
+ },
  "Mise à jour": "Updated",
  "MISE À JOUR": "UPDATE",
  "Mise à jour automatique arrêtée : l’app te préviendra seulement.": "Automatic update stopped: the app will only notify you.",
@@ -91994,6 +92258,7 @@
  "Niveaux : point noir, tons moyens, point blanc": "Levels: black point, midtones, white point",
  "Niveaux (noir, blanc, gamma)": "Levels (black, white, gamma)",
  "Niveaux {range} : {n} réussis sur {total}": "Levels {range}: {n} solved out of {total}",
+ "Niveaux à générer": "Levels to generate",
  "Niveaux ajoutés : {n}": "Levels added: {n}",
  "Niveaux au-dessus du sol": "Levels above ground",
  "Niveaux automatiques": "Auto levels",
@@ -92361,6 +92626,10 @@
  },
  "Nom de serveur invalide.": "Invalid server name.",
  "Nom de table invalide.": "Invalid table name.",
+ "nom de vivant retiré": {
+  "one": "living person’s name removed",
+  "other": "living people’s names removed"
+ },
  "Nom de vue obligatoire": "View name required",
  "Nom de X": "Name of X",
  "Nom de Y": "Name of Y",
@@ -92592,6 +92861,7 @@
  "nom, naissance, parents, métier, mariage, décès": "name, birth, parents, occupation, marriage, death",
  "Nom, nom de famille, lieu, note…": "Name, surname, place, note…",
  "Nom, pays et niveau": "Name, country and level",
+ "Nom, personne, couple, événement…": "Name, person, couple, event…",
  "Nom, prénom": "Surname, first name",
  "Nom, prénom d’un contact… (2 lettres suffisent)": "Surname, first name of a contact… (2 letters are enough)",
  "Nom, prénom… (2 lettres suffisent)": "Surname, first name… (2 letters are enough)",
@@ -94160,6 +94430,10 @@
  "Oblitérations postales (au dos des cartes)": "Postmarks (on the back of cards)",
  "Obscurcir": "Darken",
  "Obsèques": "Funeral",
+ "observateur": {
+  "one": "observer",
+  "other": "observers"
+ },
  "Observateur": "Observer",
  "observation": {
   "one": "sighting",
@@ -94186,6 +94460,10 @@
  "Obtenir {name}": "Get {name}",
  "Obtenir l’acte de décès": "Obtain the death certificate",
  "obtenir une clé développeur": "get a developer key",
+ "obtenu": {
+  "one": "won",
+  "other": "won"
+ },
  "obtenue": "earned",
  "Occasion": "Occasion",
  "Occasion (mariage, héritage…)": "Occasion (wedding, inheritance…)",
@@ -95222,6 +95500,7 @@
  "ou ✒️ sur une forme ci-dessous pour la reprendre : plume, points et poignées, Pathfinder, import SVG…": "or ✒️ on a shape below to rework it: pen, points and handles, Pathfinder, SVG import…",
  "Où a été prise « {nm} » ?": "Where was “{nm}” taken?",
  "où a été prise une image": "where a picture was taken",
+ "Ou à un recensement": "Or to a census",
  "Où a-t-elle été faite ?": "Where was it made?",
  "Où a-t-elle été prise ?": "Where was it taken?",
  "Ou âge au décès": "Or age at death",
@@ -95382,6 +95661,7 @@
  "Où ils apparaissent, et leurs couleurs (fond et texte) selon la sorte de message. Gardé sur cet ordinateur ; « Essayer » montre le message tel qu’il sera.": "Where they appear, and their colours (background and text) by kind of message. Kept on this computer; “Try” shows the message as it will be.",
  "Où ils sont aujourd’hui (service d’archives)": "Where they are today (archive service)",
  "Où ils vivaient": "Where they lived",
+ "Ou importe directement une nouvelle image / un PDF : il sera ajouté aux médias de la fiche et rattaché à ce recensement.": "Or import a new image or PDF directly: it will be added to the record’s media and attached to this census.",
  "Ou importe directement une nouvelle image / un PDF.": "Or import a new image / PDF directly.",
  "Ou importer un fichier de l’INSEE (France entière, sans Internet)": "Or import an INSEE file (all of France, no Internet)",
  "ou importer un son de l’ordinateur": "or import a sound from the computer",
@@ -95948,6 +96228,7 @@
  "Ouvrir l’assistant": "Open the assistant",
  "Ouvrir l’atelier": "Open the workshop",
  "Ouvrir l’Atelier": "Open the Workshop",
+ "Ouvrir l’atelier de transcription : l’image à gauche, le texte à droite, zones reliées, repérage des noms et des dates": "Open the transcription workshop: image on the left, text on the right, linked areas, names and dates spotted",
  "Ouvrir l’écran actuel dans une nouvelle fenêtre": "Open the current screen in a new window",
  "Ouvrir l’Éditeur de widgets": "Open the Widget editor",
  "Ouvrir l’Éditeur de widgets ? Enregistre d’abord ce bloc si tu ne veux pas perdre tes changements.": "Open the Widget editor? Save this block first if you don’t want to lose your changes.",
@@ -96477,6 +96758,7 @@
  "Palette d’une image": "Colours of an image",
  "Palette de « {n} »": "Colours of “{n}”",
  "Palette de l’app": "App palette",
+ "Palette des barres et des colonnes": "Colours of the bars and columns",
  "Palette des photos : de {a} à {b}.": "Photo palette: from {a} to {b}.",
  "Palette des photos par décennie": "Photo palette by decade",
  "PALETTE DES STATISTIQUES": "STATISTICS PALETTE",
@@ -99235,6 +99517,10 @@
  "Passage (de… à…)": "Passage (from… to…)",
  "Passage à {t}": "Passage at {t}",
  "Passage à retenir (citation)": "Passage to remember (quote)",
+ "passage ajouté": {
+  "one": "passage added",
+  "other": "passages added"
+ },
  "Passage au consulat": "Visit to the consulate",
  "Passage aux rayons X": "Passing under the X-rays",
  "Passage changé": "Passage changed",
@@ -99250,7 +99536,10 @@
  "Passage entre les scènes": "Transition between scenes",
  "passage manquant ou coupé": "missing or cut passage",
  "Passage montré": "Transition shown",
- "passage retiré": "passage removed",
+ "passage retiré": {
+  "one": "passage removed",
+  "other": "passages removed"
+ },
  "Passage surligné.": "Passage highlighted.",
  "Passage, arche": "Passage, arch",
  "Passage…": "Passage…",
@@ -99308,6 +99597,10 @@
  "Passées ({n})": "Past ({n})",
  "passent": "flow",
  "passent seulement par la page de la famille, avec un compte": "only go through the family page, with an account",
+ "passeport": {
+  "one": "passport",
+  "other": "passports"
+ },
  "Passeport": "Passport",
  "PASSEPORT": "PASSPORT",
  "Passeport des lieux": "Places passport",
@@ -99945,7 +100238,10 @@
  "personnage, métier": "character, trade",
  "Personnages": "Characters",
  "Personnages de fiction et leur nom de famille": "Fictional characters and their surname",
- "personnalisé": "customised",
+ "personnalisé": {
+  "one": "customised",
+  "other": "customised"
+ },
  "Personnalisé": "Custom",
  "Personnalisée (Bézier)": "Custom (Bézier)",
  "Personnalisée…": "Custom…",
@@ -99997,6 +100293,10 @@
  "Personne à montrer pour cette personne : essaie « La lignée », ou une autre personne.": "Nobody to show for this person: try “The line”, or another person.",
  "Personne à montrer.": "Nobody to show.",
  "Personne à partager dans cette branche.": "Nobody to share in this branch.",
+ "personne a peut-être déjà une fiche": {
+  "one": "person may already have a record",
+  "other": "people may already have a record"
+ },
  "Personne à proposer dans ce choix : il faut des fiches de personnes décédées, nées avant {y}, avec une année de naissance, et pas encore reliées.": "Nobody to suggest in this selection: it takes records of deceased people, born before {y}, with a birth year, and not linked yet.",
  "Personne à qui apprendre : tout le monde en sait déjà autant.": "Nobody to teach: everyone already knows as much.",
  "Personne à qui faire un badge.": "Nobody to make a badge for.",
@@ -100038,6 +100338,10 @@
  "Personne choisie": "Chosen person",
  "Personne choisie (1)": "Chosen person (1)",
  "Personne choisie ni nom écrit : le numéro reste « à identifier ».": "No person chosen and no name written: the number stays “to identify”.",
+ "personne citée": {
+  "one": "person named",
+  "other": "people named"
+ },
  "Personne citée": "Person mentioned",
  "Personne citée dans un acte. Un témoin peut révéler une parenté, un voisinage ou une relation professionnelle.": "Person named in a record. A witness can reveal kinship, neighbourhood or a work relationship.",
  "personne cochée": "person ticked",
@@ -100220,6 +100524,10 @@
  "Personne ne vient encore : note les réponses « Oui » d’abord.": "Nobody is coming yet: note the “Yes” answers first.",
  "Personne ne vit là-bas : on ne peut que fouiller.": "Nobody lives there: you can only search.",
  "Personne née en (mois)": "Person born in (month)",
+ "personne nommée": {
+  "one": "person named",
+  "other": "people named"
+ },
  "Personne non liée": "Unlinked person",
  "Personne non rattachée": "Unlinked person",
  "personne notée (seigneur, curé…)": {
@@ -100305,7 +100613,10 @@
   "other": "people found"
  },
  "Personne vivant d’aumônes ; mention pouvant signaler une grande précarité.": "Person living on alms; a mention that can point to great hardship.",
- "personne vivante": "living person",
+ "personne vivante": {
+  "one": "living person",
+  "other": "living people"
+ },
  "Personne vivante": "Living person",
  "Personne vivante : pas d’infographie en mode consultation.": "Living person: no infographic in viewing mode.",
  "Personne vivante : pas de recherche en ligne.": "Living person: no online search.",
@@ -100410,6 +100721,7 @@
  "personnes importées": "people imported",
  "Personnes inhumées ici ({n})": "People buried here ({n})",
  "Personnes liées": "Related people",
+ "Personnes liées à la battue": "People linked to the search sweep",
  "Personnes marquées comme favorites.": "People marked as favourites.",
  "Personnes montrées": "People shown",
  "Personnes nées": "People born",
@@ -101001,6 +101313,10 @@
  "Photo gardée": "Saved photo",
  "Photo gardée dans les médias (source : mes albums Immich).": "Photo kept in the media (source: my Immich albums).",
  "Photo illisible.": "Unreadable photo.",
+ "photo importée": {
+  "one": "photo imported",
+  "other": "photos imported"
+ },
  "Photo instantanée Polaroid": "Polaroid instant photo",
  "Photo interdite ici": "No photos allowed here",
  "Photo interdite ici : pas de bouton 📷.": "No photos allowed here: no 📷 button.",
@@ -101780,6 +102096,10 @@
  "Place-les sur la carte de France.": "Place them on the map of France.",
  "placé, adopté": "fostered, adopted",
  "placé, adopté, mis en nourrice": "placed, adopted, put out to nurse",
+ "placée": {
+  "one": "placed",
+  "other": "placed"
+ },
  "Placée": "Placed",
  "Placée après": "Placed after",
  "placée sur la carte": {
@@ -103238,7 +103558,10 @@
  "portière": "door curtain",
  "Portillon": "Wicket gate",
  "Portique de jeux": "Swing set",
- "portrait": "portrait",
+ "portrait": {
+  "one": "portrait",
+  "other": "portraits"
+ },
  "Portrait": "Portrait",
  "Portrait (image, facultatif)": "Portrait (image, optional)",
  "Portrait (peau rosée)": "Portrait (rosy skin)",
@@ -103463,6 +103786,7 @@
  "Poser un rappel la veille": "Set a reminder the day before",
  "Poser un repère": "Place a marker",
  "Poser un tableur": "Place a spreadsheet",
+ "Poser une autre photo ou un autre document à côté : fondu, rideau, yeux alignés, ressemblance": "Put another photo or document next to it: fade, curtain, aligned eyes, similarity",
  "Poser une carte du plateau, c’est ramasser tous les jetons de sa case.": "Playing a board card wins all the chips in its box.",
  "Poser une étiquette sur toutes les lignes cochées": "Put a label on all ticked rows",
  "Poser une image clé à ce moment (la valeur d’ici)": "Set a keyframe at this moment (the current value)",
@@ -103744,6 +104068,7 @@
  "Pour chaque génération, la zone qui tient l’essentiel de leurs naissances, mariages et décès. Mêmes distances que 🧭 Loin du berceau. Jamais un vivant ni une fiche confidentielle.": "For each generation, the zone holding most of their births, marriages and deaths. Same distances as 🧭 Far from the cradle. Never a living person or a confidential sheet.",
  "Pour chaque guerre, les ancêtres qui avaient l’âge d’être mobilisés (18 à 45 ans, réglable), hommes et femmes distingués. Ce n’est pas une participation : ★ seulement si un service militaire est noté dans la base.": "For each war, the ancestors who were of fighting age (18 to 45, adjustable), men and women shown apart. This is not participation: ★ only if military service is recorded in the database.",
  "Pour chaque idée : ce que l’app avait déjà, la licence lue sur le site officiel (le 2026-11-25), et ce qui en est fait. Le détail : docs/telechargements-lot-c.md.": "For each idea: what the app already had, the licence read on the official site (on 2026-11-25), and what is done with it. Details: docs/telechargements-lot-c.md.",
+ "Pour chaque information de cette fiche, indique si elle est exacte, inexacte, incomplète, approximative ou inconnue par rapport à ta fiche. Ajoute un commentaire si besoin (ex : « date de mariage inexacte : c’est 1892 et non 1898 »).": "For each piece of information in this record, say whether it is correct, wrong, incomplete, approximate or unknown compared with your own record. Add a comment if needed (e.g. “wrong marriage date: it is 1892, not 1898”).",
  "Pour chaque lien parent-enfant, l’app regarde dans cet ordre :": "For each parent-child link, the app looks in this order:",
  "Pour chaque ligne : « Affiché » ou « Masqué ». Glisse ⠿, ou ↑ / ↓, pour l’ordre. « ⚙ Réorganiser ce menu… » reste toujours en dernier.": "For each line: “Shown” or “Hidden”. Drag ⠿, or ↑ / ↓, to set the order. “⚙ Rearrange this menu…” always stays last.",
  "Pour chaque ligne : relie-la à une fiche de ta base (menu de choix), ou crée la fiche. Rien n’est obligatoire : la ligne reste dans le dépouillement.": "For each line: link it to a record in your database (picker), or create the record. Nothing is required: the line stays in the record index.",
@@ -104432,7 +104757,11 @@
  "Premier vote jusqu’à": "First vote until",
  "Premier vote ou carte": "First vote or card",
  "Premier voyage": "First trip",
- "première": "premiere",
+ "première": {
+  "one": "first",
+  "other": "firsts",
+  "word": "premiere"
+ },
  "Première": "Premiere",
  "Première année": "First year",
  "Première année (vide : la première des données)": "First year (empty: the first in the data)",
@@ -105423,6 +105752,10 @@
  "Projet « {name} » supprimé": "Project “{name}” deleted",
  "Projet (iXML)": "Project (iXML)",
  "Projet → plans → chantier → états": "Project → plans → construction → states",
+ "projet coché": {
+  "one": "project ticked",
+  "other": "projects ticked"
+ },
  "Projet créé.": "Project created.",
  "Projet d’atelier": "Workshop project",
  "Projet de l’Atelier": "Workshop project",
@@ -105430,11 +105763,23 @@
  "Projet écrit en degrés (WGS84) : {c} n’est pas proposé ici.": "Project written in degrees (WGS84): {c} isn’t offered here.",
  "Projet en partie illisible : {err}": "Project partly unreadable: {err}",
  "Projet enregistré.": "Project saved.",
+ "projet exporté": {
+  "one": "project exported",
+  "other": "projects exported"
+ },
  "Projet illisible.": "Project unreadable.",
+ "projet importé": {
+  "one": "project imported",
+  "other": "projects imported"
+ },
  "Projet importé :": "Project imported:",
  "Projet introuvable.": "Project not found.",
  "Projet renommé.": "Project renamed.",
  "Projet scientifique utile pour croiser histoire sociale, familles et populations.": "Research project useful for cross-referencing social history, families and populations.",
+ "projet supprimé": {
+  "one": "project deleted",
+  "other": "projects deleted"
+ },
  "Projet supprimé.": "Project deleted.",
  "Projet trop gros (4 Mo au plus pour les réglages).": "Project too big (4 MB at most for the settings).",
  "Projet trop lourd (25 Mo au plus) : retire des signatures ou des dessins.": "Project too heavy (25 MB at most): remove some signatures or drawings.",
@@ -106916,6 +107261,10 @@
  "Raccourci : style, graisse, taille, interligne et police": "Shorthand: style, weight, size, line height and font",
  "Raccourci (⭐)": "Shortcut (⭐)",
  "raccourci (lien) non suivi": "shortcut (link) not followed",
+ "raccourci choisi": {
+  "one": "shortcut chosen",
+  "other": "shortcuts chosen"
+ },
  "Raccourci clavier": "Keyboard shortcut",
  "Raccourci clavier pour activer ou atteindre l’élément": "Keyboard shortcut to activate or reach the element",
  "Raccourci d’une animation (@keyframes)": "Animation shorthand (@keyframes)",
@@ -107983,8 +108332,10 @@
  "Reconnaissance (médaille, homologation)": "Recognition (medal, official approval)",
  "RECONNAISSANCE D’ÉCRITURE": "HANDWRITING RECOGNITION",
  "Reconnaissance d’écriture (HTR)": "Handwriting recognition (HTR)",
+ "Reconnaissance de texte automatique — fonctionne bien sur du texte tapuscrit. Le texte détecté est ajouté à la fin, sans rien effacer.": "Automatic text recognition: works well on typed text. The detected text is added at the end, without erasing anything.",
  "reconnaissance disponible uniquement sur les images": "recognition is only available on images",
  "Reconnaissance et controverses": "Recognition and controversies",
+ "Reconnaissance manuscrite locale via Kraken si un modèle est installé. Le texte détecté est ajouté à la fin, sans rien effacer.": "Handwriting recognition on your computer with Kraken, if a model is installed. The detected text is added at the end, without erasing anything.",
  "RECONNAISSANCE PAR LOT": "BATCH RECOGNITION",
  "Reconnaissance, décorations": "Recognition, decorations",
  "Reconnaissance, légitimation": "Acknowledgement, legitimation",
@@ -108310,7 +108661,10 @@
  "Refusé : une personne vivante ou confidentielle est reliée à ce document. Utilise l’IA de ton ordinateur.": "Refused: a living or confidential person is linked to this document. Use the AI on your computer.",
  "Refusé par l’ordinateur": "Refused by the computer",
  "Refusé.": "Refused.",
- "refusée": "refused",
+ "refusée": {
+  "one": "refused",
+  "other": "refused"
+ },
  "Refusée": "Refused",
  "Refuser": "Refuse",
  "Refuser (ne revient plus)": "Refuse (won’t come back)",
@@ -108424,6 +108778,10 @@
  "Régions, provinces : {p}": "Regions, provinces: {p}",
  "régisseur": "steward",
  "Register / NGSQ (7 · iii)": "Register / NGSQ (7 · iii)",
+ "registre": {
+  "one": "register",
+  "other": "registers"
+ },
  "Registre": "Register",
  "REGISTRE": "REGISTER",
  "Registre : {what}, {commune}": "Register: {what}, {commune}",
@@ -108947,6 +109305,7 @@
  "Regrouper les autres dans « Autres »": "Group the rest under “Others”",
  "Regrouper les autres sortes d’événements (métier, résidence…) sous « 📌 Autres événements »": "Group the other kinds of events (occupation, residence…) under “📌 Other events”",
  "Regrouper les dates": "Group the dates",
+ "Regrouper les fichiers de cet upload dans un même média à faces multiples": "Group the files from this upload into one item with several sides",
  "Regrouper les lieux proches": "Group nearby places",
  "Regrouper les points proches": "Cluster nearby points",
  "Regrouper les zones par une colonne": "Group areas by a column",
@@ -109290,6 +109649,7 @@
  "Relier dans l’ordre des dates": "Join in date order",
  "Relier de nouveau": "Link again",
  "Relier des armoiries à {name}": "Link a coat of arms to {name}",
+ "Relier des médias existants": "Link existing media",
  "Relier deux fiches": "Link two cards",
  "Relier deux objets par un trait qui les suit (choisis-en deux)": "Link two objects with a line that follows them (select two)",
  "Relier juste cette image à une fiche (ses médias ou un bloc), une enquête, une battue, l’Atelier, un village": "Link just this image to a record (its media or a block), an investigation, a search, the Workshop, a village",
@@ -109798,7 +110158,10 @@
  "renonciation": "renunciation",
  "Renonciation": "Renunciation",
  "renonciation succession": "renouncing an estate",
- "renseigné": "filled in",
+ "renseigné": {
+  "one": "filled in",
+  "other": "filled in"
+ },
  "Renseigne au moins un critère": "Fill in at least one criterion",
  "Renseigne une année de début et une année de fin, ou sélectionne « Date(s) précise(s) » ou « Entre deux dates précises » (les deux dates).": "Enter a start year and an end year, or select “Exact date(s)” or “Between two exact dates” (both dates).",
  "Renseigner la sépulture": "Fill in the burial place",
@@ -110249,6 +110612,10 @@
  "Reprendre un réglage exporté (fichier .json)": "Load an exported setting (.json file)",
  "Reprendre une fiche remplie…": "Load a filled-in sheet…",
  "Reprendre une suite d’outils": "Take over a tool sequence",
+ "représ.": {
+  "one": "perf.",
+  "other": "perfs."
+ },
  "représentant": "representative",
  "Représentant (tuteur, curateur, parent…)": "Representative (guardian, curator, parent…)",
  "représentation": {
@@ -111993,7 +112360,10 @@
  "roi blanc": "white king",
  "roi noir": "black king",
  "Roissy et environs": "Roissy and surroundings",
- "rôle": "role",
+ "rôle": {
+  "one": "role",
+  "other": "roles"
+ },
  "Rôle": "Role",
  "RÔLE": "ROLE",
  "rôle : {nm}": "role: {nm}",
@@ -112633,6 +113003,7 @@
  "SAISIE RAPIDE": "QUICK ENTRY",
  "Saisir": "Enter",
  "Saisir depuis l’acte": "Enter from the record",
+ "Saisir ici ce qui est écrit sur l’acte ou la photographie…": "Type here what is written on the record or photograph…",
  "Saisir un inventaire": "Enter an inventory",
  "Saisir un questionnaire papier": "Enter a paper questionnaire",
  "Saisir une famille d’un coup": "Enter a whole family at once",
@@ -112705,6 +113076,10 @@
  "Saloir en bois (coffre à sel)": "Wooden salt box",
  "Saloir en grès": "Stoneware salting jar",
  "Saloir, jarre": "Salting tub, jar",
+ "salon": {
+  "one": "fair",
+  "other": "fairs"
+ },
  "Salon": "Fair",
  "Salon : stands à visiter": "Fair: stands to visit",
  "Salon 1900": "1900 parlour",
@@ -113272,7 +113647,11 @@
  },
  "scénario, image, montage, son…": "screenplay, camera, editing, sound…",
  "Scénarios": "Screenplays",
- "scène": "stage",
+ "scène": {
+  "one": "scene",
+  "other": "scenes",
+  "word": "stage"
+ },
  "Scène": "Stage",
  "Scène : pièces, spectacles": "Stage: plays, shows",
  "Scène (naissance, école, noce, moisson, forge, guerre, départ, retour, repos)": "Scene (birth, school, wedding, harvest, forge, war, departure, return, rest)",
@@ -113427,6 +113806,10 @@
  "Séance de {t} notée": "Session of {t} noted",
  "Séance du": "Session of",
  "Séance enregistrée : {n}": "Session saved: {n}",
+ "séance faite": {
+  "one": "session done",
+  "other": "sessions done"
+ },
  "Séance notée.": "Session recorded.",
  "Séance retirée": "Session removed",
  "Séance supprimée.": "Session deleted.",
@@ -114207,6 +114590,10 @@
  "Ses voyages": "Its voyages",
  "Ses zones (noms ou numéros, avec des virgules)": "Its zones (names or numbers, with commas)",
  "Session expirée, ou une autre généalogie a été ouverte entre-temps (autre fenêtre) : recharge la page.": "Session expired, or another family tree was opened in the meantime (another window): reload the page.",
+ "setlist": {
+  "one": "set list",
+  "other": "set lists"
+ },
  "Setlist de « {name} » copiée ({what})": "Setlist of “{name}” copied ({what})",
  "settebello": "settebello",
  "Seuil": "Threshold",
@@ -115906,6 +116293,10 @@
  "source en ligne avec le lien de l’image": "online source with the image link",
  "Source enregistrée": "Source saved",
  "Source et titre obligatoires": "Source and title required",
+ "source importée": {
+  "one": "source imported",
+  "other": "sources imported"
+ },
  "Source inconnue : {k}": "Unknown source: {k}",
  "Source inconnue (DOI, ORCID ou HAL).": "Unknown source (DOI, ORCID or HAL).",
  "Source inconnue.": "Unknown source.",
@@ -116217,6 +116608,10 @@
  "Stat rapide": "Quick stat",
  "Statbel ne publie en données ouvertes que depuis 1992 ; les recensements anciens sont en lien.": "Statbel only publishes open data from 1992; the old censuses are linked.",
  "Statbel publie les prénoms des nouveau-nés, mais son site refuse les téléchargements faits par un programme : le fichier n’a pas pu être vérifié, il n’est donc pas dans le pack.": "Statbel publishes the first names of newborns, but its website refuses downloads made by a program: the file could not be checked, so it is not in the pack.",
+ "station": {
+  "one": "station",
+  "other": "stations"
+ },
  "Station": "Station",
  "STATION": "STATION",
  "station {n} à {k} km": "station {n} at {k} km",
@@ -117620,6 +118015,7 @@
  "Table décennale {a}–{b} : {w}": "Ten-year index {a}–{b}: {w}",
  "Table décennale {a}–{b} notée": "Ten-year index {a}–{b} noted",
  "Table décennale / index": "Ten-year index / index",
+ "Table décennale, acte à vérifier…": "Ten-year index, record to check…",
  "Table des entités": "Attribute table",
  "Table des entités…": "Attribute table…",
  "Table des figures": "List of figures",
@@ -121321,6 +121717,7 @@
  "Trace la nouvelle zone de « {name} » sur la grande carte : appuie, glisse, lâche.": "Draw the new area of “{name}” on the main map: press, drag, release.",
  "Trace la pointe (au moins trois points, puis ferme-la).": "Draw the arrowhead (at least three points, then close it).",
  "Trace la pointe tournée vers la droite (→) : clic pour un angle, cliquer-glisser pour un arrondi, clic sur le premier point pour fermer.": "Draw the arrowhead pointing right (→): click for a corner, click and drag for a curve, click the first point to close.",
+ "Trace la zone de la signature, puis choisis la personne à laquelle elle appartient.": "Draw the area of the signature, then choose the person it belongs to.",
  "Trace le cadre du zoom sur l’aperçu : appuie, glisse, lâche.": "Draw the zoom frame on the preview: press, drag, release.",
  "Trace le contour des bâtiments vus (✎) et cherche-les sur le plan ancien : cadastre de l’app, cartes anciennes, ou les photos aériennes anciennes.": "Trace the outline of the buildings seen (✎) and look for them on the old map: the app’s land registry, old maps, or old aerial photos.",
  "Trace le contour du trou dans la forme choisie.": "Draw the outline of the hole in the chosen shape.",
@@ -121898,7 +122295,10 @@
  "très variable": "very variable",
  "très variable (de 1 500 à 3 000 m² selon le lieu)": "very variable (1,500 to 3,000 m² depending on the place)",
  "très variable d’une ville à l’autre": "very variable from one town to another",
- "trésor": "treasure",
+ "trésor": {
+  "one": "treasure",
+  "other": "treasures"
+ },
  "Trésor": "Treasure",
  "trésor caché": {
   "one": "hidden treasure",
@@ -122303,6 +122703,10 @@
  "Trous à couvrir": "Gaps to fill",
  "Trous dans une zone (peut-être voulus)": "Holes in an area (perhaps intended)",
  "trous, recouvrements, croisements, doublons": "gaps, overlaps, crossings, duplicates",
+ "trouvaille": {
+  "one": "find",
+  "other": "finds"
+ },
  "Trouvailles": "Finds",
  "trouvé": {
   "one": "found",
@@ -128236,6 +128640,10 @@
  "utile surtout à ceux qui font des conserves": "useful mostly to those who make preserves",
  "Utile surtout pour {list}": "Mainly useful for {list}",
  "Utile surtout pour un autre cas": "Mainly useful for another case",
+ "utilisation": {
+  "one": "use",
+  "other": "uses"
+ },
  "utilisé": "used",
  "Utilisé": "Used",
  "Utilise {key} : le navigateur ne laisse pas un menu écrire dans le presse-papiers.": "Use {key}: the browser doesn’t let a menu write to the clipboard.",
@@ -128798,7 +129206,10 @@
  "verrouillé": "locked",
  "Verrouillé": "Locked",
  "Verrouillé une fois validé": "Locked once validated",
- "verrouillée": "locked",
+ "verrouillée": {
+  "one": "locked",
+  "other": "locked"
+ },
  "Verrouillée : {names} (ouvre-la avec son mot de passe pour voir ses dossiers)": "Locked: {names} (open it with its password to see its files)",
  "Verrouillée à la main": "Locked by hand",
  "Verrouillée après 15 minutes sans geste : redonne le mot de passe. Tes photos attendent.": "Locked after 15 minutes without activity: enter the password again. Your photos are waiting.",
@@ -130225,6 +130636,7 @@
  "Vue des fonds": "Fonds view",
  "Vue du lieu choisi": "Seen from the chosen place",
  "Vue en partie": "Partly seen",
+ "VUE ENREGISTRÉE": "SAVED VIEW",
  "Vue enregistrée supprimée": "Saved view deleted",
  "Vue enregistrée.": "View saved.",
  "Vue gardée": "View kept",

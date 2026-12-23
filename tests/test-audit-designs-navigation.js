@@ -106,9 +106,10 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             assert.deepEqual(errs, []);
         });
         await t('anciennes adresses : « designs » → les fiches, « issues » → Contrôle de la base', async () => {
-            await go(page, '#maintenance/designs', 2500);
+            const arrive = tab => page.waitForFunction(k => window.LCNDA_APP.state.maintenanceTab === k, tab, {timeout: 30000}).catch(() => {}); // machine chargée : le détour prend parfois plus de 2,5 s
+            await go(page, '#maintenance/designs', 2500); await arrive('design_sheets');
             assert.equal(await page.evaluate(() => window.LCNDA_APP.state.maintenanceTab), 'design_sheets');
-            await go(page, '#maintenance/issues', 2500);
+            await go(page, '#maintenance/issues', 2500); await arrive('controle');
             assert.equal(await page.evaluate(() => window.LCNDA_APP.state.maintenanceTab), 'controle');
         });
         await t('← → du navigateur : on revient sur les écrans visités, dans l’ordre', async () => {
@@ -131,7 +132,7 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
         const showFrame = async id => {
             await go(page, '#maintenance/' + LOC[id], 2600);
             const sel = `[data-lcd-sec="${id}"] [data-lcd-v="avant"]`;
-            for (let i = 0; i < 12 && !(await page.isVisible(sel)); i++) {
+            for (let i = 0; i < 60 && !(await page.isVisible(sel)); i++) { // l'onglet est cliqué dès qu'il est dessiné ; 30 s au plus
                 if (SUB[id]) await page.evaluate(re => { const b = [...document.querySelectorAll('#workspace .segmented button, #workspace [role=tab]')].find(x => new RegExp(re).test(x.textContent)); b?.click(); }, SUB[id].source);
                 await page.waitForTimeout(500);
             }
@@ -210,7 +211,7 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
                 const init = `if(!sessionStorage.getItem('fz')){sessionStorage.setItem('fz','1');try{localStorage.setItem('genealogie-settings-unsent',${JSON.stringify(JSON.stringify({set, remove: []}))});}catch(e){}}`;
                 const {ctx: c3, page: p3} = await open({hash: '#dashboard', init});
                 for (const h of ['#maintenance/nav_menus', '#maintenance/accessibilite', '#maintenance/design_sheets', '#personnes/1']) {
-                    await go(p3, h, 2000);
+                    await go(p3, h, 2000); await p3.waitForFunction(() => (document.querySelector('#workspace')?.textContent.trim().length || 0) > 50, null, {timeout: 30000}).catch(() => {});
                     assert.ok((await p3.evaluate(() => document.querySelector('#workspace')?.textContent.trim().length)) > 50, `${v.slice(0, 20)} ${h}`);
                 }
                 const chk = await p3.evaluate(() => ({x: window.__x, pol: ({}).polluted, nav: document.querySelectorAll('.main-nav [data-module]').length, body: getComputedStyle(document.body).display}));

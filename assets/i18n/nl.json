@@ -90,6 +90,7 @@
  "— Choisis d’abord une personne —": "— Kies eerst een persoon —",
  "— Choisis le sport —": "— Kies de sport —",
  "— comme les fontes d’une sculpture, les mises en scène d’une pièce": "— zoals de gietsels van een sculptuur, de ensceneringen van een stuk",
+ "— défaut : affiché": "— standaard: getoond",
  "— déjà coché": "— al aangevinkt",
  "— des fiches toutes prêtes à remplir, proposées dans « Nouvelle fiche »": "— kant-en-klare fiches om in te vullen, aangeboden in ‘Nieuwe fiche’",
  "— dont {k}": "— waaronder {k}",
@@ -149,6 +150,7 @@
  "— pas encore noté —": "— nog niet genoteerd —",
  "— passe la souris sur un mot à revoir pour l’explication.": "— ga met de muis over een woord om de uitleg te zien.",
  "— plusieurs valeurs : laisser vide pour ne pas changer —": "— meerdere waarden: leeg laten om niets te wijzigen —",
+ "— Polices de ton ordinateur —": "— Lettertypen op je computer —",
  "— première colonne —": "— eerste kolom —",
  "— qu’il n’existe pas, à notre connaissance, de testament ni de contrat de mariage ;": "— dat er, voor zover wij weten, geen testament en geen huwelijkscontract is;",
  "— qu’il n’y a pas de procès en cours sur la succession ;": "— dat er geen rechtszaak loopt over de nalatenschap;",
@@ -1494,6 +1496,7 @@
  "(comme le trait)": "(zoals de lijn)",
  "(comme tu l’écris dans tes recherches)": "(zoals je het in je onderzoek schrijft)",
  "(commun, voir {n})": "(gemeenschappelijk, zie {n})",
+ "(commune française)": "(Franse gemeente)",
  "(commune)": "(gemeente)",
  "(compte comme fait)": "(telt als gedaan)",
  "(connu)": "(bekend)",
@@ -16827,6 +16830,7 @@
  "🖨 Sortie imprimeur (PDF/X, CMJN)…": "🖨 Uitvoer voor drukker (PDF/X, CMYK)…",
  "🖨 Tableau pour le notaire": "🖨 Staat voor de notaris",
  "🖱 Aide de la souris (molette, glisser)": "🖱 Muishulp (scrollwiel, slepen)",
+ "🖱️ Clique et fais glisser sur la photo pour délimiter la zone où apparaît la personne, puis remplis le formulaire.": "🖱️ Klik en sleep op de foto om het gebied af te bakenen waar de persoon te zien is, en vul dan het formulier in.",
  "🖱 Comportement": "🖱 Gedrag",
  "🖱 Glisser le mail dans l’app": "🖱 Sleep de e-mail in de app",
  "🖱 Glisser le mail dans l’app (ou sur le bureau)": "🖱 Sleep de e-mail in de app (of op het bureaublad)",
@@ -21121,10 +21125,18 @@
  "Acte de succession": "Nalatenschapsakte",
  "acte de succession jeté": "weggegooide nalatenschapsakte",
  "acte de ta famille": "akte van je familie",
+ "acte déjà importé": {
+  "one": "al geïmporteerde akte",
+  "other": "al geïmporteerde akten"
+ },
  "Acte délié de la fiche.": "Akte losgekoppeld van de fiche.",
  "Acte demandé": "Gevraagde akte",
  "Acte en latin difficile à lire": "Akte in het Latijn, moeilijk leesbaar",
  "Acte I": "Bedrijf I",
+ "acte importé": {
+  "one": "geïmporteerde akte",
+  "other": "geïmporteerde akten"
+ },
  "acte intégral": "volledige akte",
  "Acte introuvable (déjà supprimé ?).": "Akte niet gevonden (al verwijderd?).",
  "Acte introuvable (ou de plus de 100 ans : il est sans doute en ligne aux archives).": "Akte niet gevonden (of ouder dan 100 jaar: die staat waarschijnlijk online bij het archief).",
@@ -21145,6 +21157,10 @@
  "acte notarié": "notariële akte",
  "Acte notarié": "Notariële akte",
  "Acte notarié (Minutier central)": "Notariële akte (Minutier central)",
+ "acte ou document": {
+  "one": "akte of document",
+  "other": "akten of documenten"
+ },
  "Acte ou document": "Akte of document",
  "Acte ou document d’archives": "Akte of archiefdocument",
  "Acte ou document manquant": "Akte of document ontbreekt",
@@ -21413,6 +21429,10 @@
  "adoucit le grain sans perdre les contours": "verzacht de korrel zonder de randen te verliezen",
  "Adoucit les bords de l’objet sur cette largeur, comme un flou du pourtour.": "Verzacht de randen van het object over deze breedte, als een vervaging rondom.",
  "Adour-Garonne": "Adour-Garonne",
+ "adresse": {
+  "one": "adres",
+  "other": "adressen"
+ },
  "Adresse": "Adres",
  "Adresse : ……………………………………………………": "Adres: ……………………………………………………",
  "Adresse : {a}": "Adres: {a}",
@@ -21526,6 +21546,10 @@
  "Adresse non vérifiée": "Adres niet gecontroleerd",
  "Adresse où envoyer le formulaire": "Adres waar het formulier heen gaat",
  "adresse pas trouvée dans la BDNB": "adres niet gevonden in de BDNB",
+ "adresse placée": {
+  "one": "geplaatst adres",
+  "other": "geplaatste adressen"
+ },
  "Adresse privée, locale ou introuvable : pas essayée.": "Privé-, lokaal of onvindbaar adres: niet geprobeerd.",
  "Adresse qui reçoit le formulaire (https://…)": "Adres dat het formulier ontvangt (https://…)",
  "Adresse refusée : ce n’est pas le site enregistré.": "Adres geweigerd: dit is niet de opgeslagen website.",
@@ -21546,8 +21570,16 @@
  "Adresse refusée : seuls les fichiers de data.gouv.fr sont téléchargés.": "Adres geweigerd: alleen bestanden van data.gouv.fr worden gedownload.",
  "Adresse refusée (seules les adresses de la bibliothèque en ligne sont permises).": "Adres geweigerd (alleen adressen van de online bibliotheek zijn toegestaan).",
  "Adresse refusée.": "Adres geweigerd.",
+ "adresse replacée": {
+  "one": "opnieuw geplaatst adres",
+  "other": "opnieuw geplaatste adressen"
+ },
  "Adresse retirée du carnet": "Adres uit het adresboek verwijderd",
  "Adresse sur la carte": "Adres op de kaart",
+ "adresse trouvée": {
+  "one": "gevonden adres",
+  "other": "gevonden adressen"
+ },
  "Adresse vérifiée": "Adres gecontroleerd",
  "Adresse WebDAV du dossier": "WebDAV-adres van de map",
  "Adresse WebDAV refusée.": "WebDAV-adres geweigerd.",
@@ -21685,6 +21717,7 @@
  "Afficher les SOSA manquants": "Ontbrekende kwartiernummers tonen",
  "Afficher les thèmes masqués": "Verborgen thema’s tonen",
  "Afficher les valeurs": "Waarden tonen",
+ "Afficher les zones sur la photo": "De gebieden op de foto tonen",
  "Afficher ou masquer la transcription": "Transcriptie tonen of verbergen",
  "Afficher ou masquer tout le groupe d’un coup": "De hele groep in één keer tonen of verbergen",
  "Afficher plus ({n})": "Meer tonen ({n})",
@@ -22076,6 +22109,10 @@
  "Aitoff": "Aitoff",
  "Ajaccio et environs": "Ajaccio en omgeving",
  "ajourné (à revoir l’année suivante)": "uitgesteld (het jaar erop opnieuw te keuren)",
+ "ajout": {
+  "one": "toevoeging",
+  "other": "toevoegingen"
+ },
  "Ajout": "Toegevoegd",
  "Ajout annulé.": "Toevoeging ongedaan gemaakt.",
  "ajout au-dessus de la ligne": "toevoeging boven de regel",
@@ -22736,6 +22773,7 @@
  "Ajouter la part {n}…": "Deel {n} toevoegen…",
  "Ajouter la recherche": "Zoektocht toevoegen",
  "Ajouter la règle": "Regel toevoegen",
+ "Ajouter la relation": "De relatie toevoegen",
  "Ajouter la réponse reçue": "Ontvangen antwoord toevoegen",
  "Ajouter la source": "Bron toevoegen",
  "Ajouter la source et un événement « Lieu de résidence » à sa fiche": "De bron en een gebeurtenis ‘Woonplaats’ toevoegen aan zijn profiel",
@@ -22919,6 +22957,7 @@
  "Ajouter une personne - page": "Persoon toevoegen - pagina",
  "Ajouter une personne à ce foyer": "Persoon aan dit huishouden toevoegen",
  "Ajouter une personne à la main": "Met de hand een persoon toevoegen",
+ "Ajouter une personne à la sépulture": "Een persoon aan het graf toevoegen",
  "Ajouter une personne après l’enregistrement": "Na het opslaan een persoon toevoegen",
  "Ajouter une personne de l’acte": "Persoon uit de akte toevoegen",
  "Ajouter une personne des fiches…": "Een persoon uit de fiches toevoegen…",
@@ -23594,6 +23633,10 @@
  "Animal : titres et concours": "Dier: titels en wedstrijden",
  "Animal (nom, bague…)": "Dier (naam, ring…)",
  "Animal accueilli": "Opgevangen dier",
+ "animal correspond": {
+  "one": "dier komt overeen",
+  "other": "dieren komen overeen"
+ },
  "Animal de la ferme (vache, chèvre, mouton…)": "Boerderijdier (koe, geit, schaap…)",
  "animal déjà là": {
   "one": "dier al aanwezig",
@@ -24786,6 +24829,10 @@
  "Armoire lorraine": "Lotharingse kast",
  "Armoire métallique d’atelier": "Metalen werkplaatskast",
  "Armoire normande": "Normandische kast",
+ "armoirie": {
+  "one": "wapen",
+  "other": "wapens"
+ },
  "Armoiries": "Wapens",
  "Armoiries (nom)": "Wapen (naam)",
  "Armoiries de {c}": "Wapen van {c}",
@@ -25062,7 +25109,10 @@
  "Artisanat et industrie": "Ambacht en industrie",
  "Artisans": "Ambachtslieden",
  "artisans, commerce": "ambachten, handel",
- "artiste": "kunstenaar",
+ "artiste": {
+  "one": "kunstenaar",
+  "other": "kunstenaars"
+ },
  "Artiste": "Kunstenaar",
  "ARTISTE": "KUNSTENAAR",
  "Artiste / auteur": "Artiest / auteur",
@@ -25169,6 +25219,8 @@
  "associé à un formulaire": "gekoppeld aan een formulier",
  "associé de": "vennoot van",
  "associé en affaires de": "zakenpartner van",
+ "Associe une ou plusieurs battues à cette enquête.": "Koppel een of meer zoekacties aan dit onderzoek.",
+ "Associe une ou plusieurs enquêtes à cette battue.": "Koppel een of meer onderzoeken aan deze zoekactie.",
  "associé, gérant…": "vennoot, zaakvoerder…",
  "associée": "geassocieerd",
  "associée à une autre": "verbonden met een andere",
@@ -26769,6 +26821,7 @@
  "Aucun raccourci.": "Geen snelkoppeling.",
  "Aucun rang à montrer : vérifie les chiffres.": "Geen rang om te tonen: controleer de getallen.",
  "aucun rappel": "geen herinnering",
+ "Aucun rappel": "Geen herinnering",
  "Aucun rappel à faire.": "Geen openstaande herinnering.",
  "Aucun rappel à venir.": "Geen herinneringen gepland.",
  "Aucun rappel ne tombe pendant ton absence.": "Geen herinnering valt tijdens je afwezigheid.",
@@ -28381,6 +28434,10 @@
   "one": "ander uitgewerkt octrooi",
   "other": "andere uitgewerkte octrooien"
  },
+ "autre cadre": {
+  "one": "ander kader",
+  "other": "andere kaders"
+ },
  "autre carte": {
   "one": "andere kaart",
   "other": "andere kaarten"
@@ -28405,6 +28462,10 @@
  "Autre couleur pour les notes": "Andere kleur voor notities",
  "Autre couleur…": "Andere kleur…",
  "Autre courrier suivi": "Andere gevolgde brief",
+ "autre date": {
+  "one": "andere datum",
+  "other": "andere data"
+ },
  "Autre date": "Andere datum",
  "Autre découverte": "Andere ontdekking",
  "Autre demande": "Ander verzoek",
@@ -28489,7 +28550,19 @@
  "Autre ou je ne sais pas": "Anders of weet ik niet",
  "Autre papier": "Ander document",
  "Autre parent": "Andere ouder",
+ "autre passage": {
+  "one": "andere vermelding",
+  "other": "andere vermeldingen"
+ },
+ "autre personne": {
+  "one": "andere persoon",
+  "other": "andere personen"
+ },
  "Autre personne": "Andere persoon",
+ "autre photo": {
+  "one": "andere foto",
+  "other": "andere foto’s"
+ },
  "Autre pièce": "Ander document",
  "autre piste": {
   "one": "andere aanwijzing",
@@ -30111,6 +30184,10 @@
  "Blanc gardé (partagé de chaque côté)": "Bewaarde stilte (verdeeld over beide kanten)",
  "Blanc plus long que": "Stilte langer dan",
  "Blanc pur": "Zuiver wit",
+ "blanc raccourci": {
+  "one": "ingekorte stilte",
+  "other": "ingekorte stiltes"
+ },
  "Blanc sur noir, titres en jaune": "Wit op zwart, gele titels",
  "Blanc, à colorier": "Wit, om in te kleuren",
  "blanche": {
@@ -31347,7 +31424,10 @@
  "cache une partie de la pochette": "verbergt een deel van de hoes",
  "cache une partie du dessin": "verbergt een deel van de tekening",
  "Cache-cache dans le jardin": "Verstoppertje in de tuin",
- "cachée": "verborgen",
+ "cachée": {
+  "one": "verborgen",
+  "other": "verborgen"
+ },
  "Cachée": "Verborgen",
  "Cachée : clique pour la montrer": "Verborgen: klik om te tonen",
  "Cachée : ni bloc, ni liste, ni résultat dans la recherche.": "Verborgen: geen blok, geen lijst, geen zoekresultaat.",
@@ -32109,7 +32189,10 @@
  "Carnets, journaux, livres de comptes, poèmes, avec les scans.": "Schriften, dagboeken, kasboeken, gedichten, met scans.",
  "Carottes": "Wortels",
  "Carport": "Carport",
- "carré": "vierkant",
+ "carré": {
+  "one": "vierkant",
+  "other": "vierkanten"
+ },
  "Carré": "Vierkant",
  "Carré — 1080 × 1080": "Vierkant — 1080 × 1080",
  "Carré « {n} » créé": "Vakje „{n}” gemaakt",
@@ -32154,7 +32237,11 @@
  "Carré potager surélevé": "Verhoogde moestuinbak",
  "carré vide": "leeg vierkant",
  "Carré, allée, numéro": "Vak, rij, nummer",
- "carreau": "ruiten",
+ "carreau": {
+  "one": "rastervak",
+  "other": "rastervakken",
+  "word": "ruiten"
+ },
  "carreau {s}": "rastercel {s}",
  "Carreau de dentellière": "Kantkussen",
  "Carreaux": "Ruitjes",
@@ -32917,6 +33004,10 @@
   "one": "cel gewijzigd",
   "other": "cellen gewijzigd"
  },
+ "case montrée": {
+  "one": "getoond vak",
+  "other": "getoonde vakken"
+ },
  "Case oui / non": "Vakje ja / nee",
  "Case pâlie (opacité)": "Vervaagd vak (dekking)",
  "Case précédente": "Vorig vak",
@@ -33034,6 +33125,10 @@
  "catalogues des Salons sur Gallica ↗": "catalogi van de Salons op Gallica ↗",
  "Catalogues Manufrance": "Manufrance-catalogi",
  "Catastrophe": "Ramp",
+ "catastrophe naturelle": {
+  "one": "natuurramp",
+  "other": "natuurrampen"
+ },
  "catastrophes": "rampen",
  "Catastrophes du monde": "Rampen in de wereld",
  "Catastrophes minières en France": "Mijnrampen in Frankrijk",
@@ -34200,6 +34295,7 @@
  "Ce que je sais de mes ancêtres": "Wat ik van mijn voorouders weet",
  "Ce que je sais de mes ancêtres (6 = tout)": "Wat ik weet over mijn voorouders (6 = alles)",
  "Ce que je sais de mes ancêtres (exemple inventé)": "Wat ik weet van mijn voorouders (verzonnen voorbeeld)",
+ "Ce que je sais déjà": "Wat ik al weet",
  "Ce que je sais des personnes de ma base": "Wat ik weet van de personen in mijn database",
  "Ce que je souhaite": "Wat ik wens",
  "Ce que je souhaite pour ma recherche": "Wat ik wens voor mijn onderzoek",
@@ -34228,6 +34324,7 @@
  "Ce que l’enquête a établi": "Wat het onderzoek heeft vastgesteld",
  "Ce que l’héritier te renvoie après avoir rempli le questionnaire.": "Wat de erfgenaam terugstuurt na het invullen van de vragenlijst.",
  "Ce que l’IA dit arrive en piste à vérifier (Supposé au plus). C’est toi qui décides.": "Wat de AI zegt komt binnen als spoor om te controleren (hooguit Vermoed). Jij beslist.",
+ "Ce que l'on cherche": "Wat er gezocht wordt",
  "Ce que l’on cherche": "Wat we zoeken",
  "Ce que l’on cherche :": "Wat we zoeken:",
  "Ce que l’on compare": "Wat er wordt vergeleken",
@@ -34392,6 +34489,7 @@
  "Ce qui a été répondu": "Wat er geantwoord werd",
  "Ce qui a été supprimé sera remis.": "Wat verwijderd is, wordt teruggezet.",
  "Ce qui a été trouvé": "Wat gevonden werd",
+ "Ce qui a été vu, homonyme, doute, page à reprendre…": "Wat bekeken is, naamgenoot, twijfel, pagina om op terug te komen…",
  "Ce qui a fait rire, le souvenir": "Waar om gelachen werd, de herinnering",
  "Ce qui a le plus changé depuis mon enfance.": "Wat het meest veranderd is sinds mijn jeugd.",
  "Ce qui arrive": "Wat er gebeurt",
@@ -37781,6 +37879,7 @@
  "Choisis ce que tu dessines, puis : {a} — un clic par point, double-clic ou Entrée pour finir (les courbes se lissent toutes seules) ; {b} — glisse un rectangle ; {c} — un clic.": "Kies wat je tekent, dan: {a} — één klik per punt, dubbelklik of Enter om te eindigen (bochten worden vanzelf glad); {b} — sleep een rechthoek; {c} — één klik.",
  "Choisis ce que tu vois": "Kies wat je ziet",
  "Choisis ce que tu vois sur ta photo : les images qui ne l’ont pas s’effacent. Tout se calcule sur cet ordinateur.": "Kies wat je op je foto ziet: afbeeldingen zonder dat verdwijnen. Alles wordt op deze computer berekend.",
+ "Choisis ce qui s’affiche dans la section Identité de la fiche personne. Ces options ne s’appliquent pas à l’arbre généalogique.": "Kies wat er in de sectie Identiteit van een persoonsprofiel wordt getoond. Deze opties gelden niet voor de stamboom.",
  "Choisis ce qui te ressemble : l’app s’ouvre avec les bons onglets et le bon premier écran. Tu pourras tout changer après.": "Kies wat bij je past: de app opent met de juiste tabbladen en het juiste eerste scherm. Je kunt later alles wijzigen.",
  "Choisis cette personne dans la colonne de gauche.": "Kies deze persoon in de linkerkolom.",
  "Choisis comment ajouter cet élément.": "Kies hoe je dit element toevoegt.",
@@ -37898,6 +37997,7 @@
  "Choisis d’abord une personne de départ (dans l’arbre).": "Kies eerst een startpersoon (in de stamboom).",
  "Choisis d’abord une personne de départ (sa fiche → « Personne de départ »).": "Kies eerst een startpersoon (de persoonskaart → „Startpersoon”).",
  "Choisis d’abord une personne de départ.": "Kies eerst een startpersoon.",
+ "Choisis d’abord une personne pour voir ses événements.": "Kies eerst een persoon om de gebeurtenissen van die persoon te zien.",
  "Choisis d’abord une personne.": "Kies eerst een persoon.",
  "Choisis d’abord une photo.": "Kies eerst een foto.",
  "Choisis d’abord une pièce en bas.": "Kies eerst onderaan een stuk.",
@@ -37992,6 +38092,7 @@
  "Choisis l’image du recto (la vue).": "Kies de afbeelding van de voorkant (het zicht).",
  "Choisis l’image du recto.": "Kies de afbeelding van de voorkant.",
  "Choisis la bonne réponse parmi 4. Les règles complètes sont dans le « ? » de la partie.": "Kies het juiste antwoord uit 4. De volledige regels staan bij de ‘?’ van het spel.",
+ "Choisis la bonne réponse.": "Kies het goede antwoord.",
  "Choisis la colonne qui dit la sorte d’événement (Baptême, Décès…).": "Kies de kolom met de soort gebeurtenis (Doop, Overlijden…).",
  "Choisis la colonne qui fait les colonnes du tableau (le mieux : une de tes colonnes « Menu déroulant » ou « Case à cocher », pour pouvoir glisser les fiches de l’une à l’autre).": "Kies de kolom die de kolommen van het bord vormt (het best: een van je kolommen ‘Keuzemenu’ of ‘Selectievakje’, zodat je profielen van de ene naar de andere kunt slepen).",
  "Choisis la commune : ses coordonnées seront reprises": "Kies de gemeente: de coördinaten worden overgenomen",
@@ -38467,7 +38568,6 @@
  "Choisis une zone de texte.": "Kies een tekstvak.",
  "Choisis-le dans le Répertoire des vivants, ou garde son nom écrit (« ✎ Garder le texte »).": "Kies hem of haar in de Levendengids, of houd de geschreven naam (‘✎ Tekst houden’).",
  "Choisis…": "Kies…",
- "Choisissez la bonne réponse.": "Kies het goede antwoord.",
  "choix": {
   "one": "keuze",
   "other": "keuzes"
@@ -38653,6 +38753,10 @@
  "Circonscriptions législatives (depuis 2012)": "Kieskringen voor de Assemblée (sinds 2012)",
  "Circonstance": "Omstandigheid",
  "Circos (pistes autour d’un cercle et liens)": "Circos (sporen rond een cirkel en verbindingen)",
+ "circuit": {
+  "one": "route",
+  "other": "routes"
+ },
  "Circuit de train électrique": "Elektrische treinbaan",
  "Circuit de voitures": "Racebaan",
  "Circuit enregistré.": "Tocht opgeslagen.",
@@ -39102,6 +39206,9 @@
  "Clique sur la carte à l’endroit de « {name} » (Échap pour laisser).": "Klik op de kaart waar ‘{name}’ ligt (Esc om te laten).",
  "Clique sur la carte à l’endroit de la ville (Échap pour annuler).": "Klik op de kaart op de plek van de stad (Esc om te annuleren).",
  "Clique sur la carte pour poser chaque coin de la zone (glisse pour te déplacer, molette ou + − pour zoomer).": "Klik op de kaart om elke hoek van het gebied te zetten (sleep om te verplaatsen, scrollwiel of + − om te zoomen).",
+ "Clique sur la carte pour poser le marqueur.": "Klik op de kaart om de markering te plaatsen.",
+ "Clique sur la carte pour poser le marqueur. Utilise le zoom pour affiner. Lieu": "Klik op de kaart om de markering te plaatsen. Zoom in om te verfijnen. Plaats",
+ "Clique sur la carte pour poser le marqueur. Utilise le zoom pour affiner. Lieu : <strong>{place}</strong>": "Klik op de kaart om de markering te plaatsen. Gebruik de zoom om te verfijnen. Plaats: <strong>{place}</strong>",
  "Clique sur la carte pour poser le point (glisse pour te déplacer, molette ou + − pour zoomer).": "Klik op de kaart om het punt te zetten (sleep om te verschuiven, scrollwiel of + − om te zoomen).",
  "Clique sur la carte pour poser le point. Échap pour arrêter.": "Klik op de kaart om het punt te plaatsen. Esc om te stoppen.",
  "Clique sur la carte pour poser les coins de la parcelle.": "Klik op de kaart om de hoeken van het perceel te plaatsen.",
@@ -39198,9 +39305,6 @@
  "Cliquer une heure fait écouter ce passage. Export en .txt, .srt, .vtt : ⤓ Exporter → 📝 Texte et repères. Le texte est cherchable dans la base.": "Klik op een tijd speelt dat stuk af. Exporteren als .txt, .srt, .vtt: ⤓ Exporteren → 📝 Tekst en markeringen. De tekst is doorzoekbaar in de database.",
  "Cliquer une photo l’ouvre en grand (clavier, doigt, légende, date, lieu, personnes)": "Een klik op een foto opent hem groot (toetsenbord, vinger, bijschrift, datum, plaats, personen)",
  "cliquetis rapides par séries": "snel geratel in reeksen",
- "Cliquez sur la carte pour poser le marqueur.": "Klik op de kaart om de markering te plaatsen.",
- "Cliquez sur la carte pour poser le marqueur. Utilisez le zoom pour affiner. Lieu": "Klik op de kaart om de markering te plaatsen. Zoom in om te verfijnen. Plaats",
- "Cliquez sur la carte pour poser le marqueur. Utilisez le zoom pour affiner. Lieu : <strong>{place}</strong>": "Klik op de kaart om de markering te plaatsen. Gebruik de zoom om te verfijnen. Plaats: <strong>{place}</strong>",
  "Clochard": "Klootzak",
  "cloche": "klok",
  "Cloche de puja": "Pujabel",
@@ -39554,8 +39658,14 @@
  "Coefficient de consanguinité de leurs enfants : F ≈ {f} (1/{n}).": "Inteeltcoëfficiënt van hun kinderen: F ≈ {f} (1/{n}).",
  "Coefficient de consanguinité F = {f}": "Inteeltcoëfficiënt F = {f}",
  "Coefficient de Wright, d’après les ancêtres connus": "Wright-coëfficiënt, op basis van bekende voorouders",
- "coéquipier": "teamgenoot",
- "coéquipière": "teamgenote",
+ "coéquipier": {
+  "one": "teamgenoot",
+  "other": "teamgenoten"
+ },
+ "coéquipière": {
+  "one": "teamgenote",
+  "other": "teamgenotes"
+ },
  "coéquipière, binôme…": "teamgenote, duo…",
  "Coéquipiers": "Teamgenoten",
  "cœur": "harten",
@@ -39601,6 +39711,10 @@
  "Coiffeuse d’enfant": "Kaptafeltje voor kinderen",
  "Coiffeuse moderne à miroir rond": "Moderne kaptafel met ronde spiegel",
  "Coiffures et barbes": "Kapsels en baarden",
+ "coin": {
+  "one": "hoek",
+  "other": "hoeken"
+ },
  "Coin": "Hoek",
  "coin (dernière branche)": "hoek (laatste tak)",
  "Coin à filet arrondi": "Hoek met ronde lijn",
@@ -40921,6 +41035,10 @@
  "Compris, mais ta base n’a pas assez de données pour ça (ou les filtres sont trop serrés).": "Begrepen, maar je database heeft daar niet genoeg gegevens voor (of de filters zijn te streng).",
  "compromis agréable": "prettig compromis",
  "compromis très étudié": "grondig bestudeerd compromis",
+ "comptage": {
+  "one": "telling",
+  "other": "tellingen"
+ },
  "Comptage": "Telling",
  "Comptage : {n} lignes.": "Turven: {n} regels.",
  "Comptage ajouté.": "Telling toegevoegd.",
@@ -42391,7 +42509,10 @@
  "coulé : {ship} ({kind})": "gezonken: {ship} ({kind})",
  "coulé ! {s} est au fond.": "gezonken! {s} ligt op de bodem.",
  "Coule la flotte de l’autre avant qu’il ne coule la tienne : contre l’ordinateur, ou à deux sur le même écran. Les navires peuvent porter le nom de tes ancêtres.": "Laat de vloot van de ander zinken voordat die de jouwe laat zinken: tegen de computer of met z’n tweeën op hetzelfde scherm. De schepen kunnen de namen van je voorouders dragen.",
- "couleur": "kleur",
+ "couleur": {
+  "one": "kleur",
+  "other": "kleuren"
+ },
  "Couleur": "Kleur",
  "Couleur : « à vérifier »": "Kleur: ‘te controleren’",
  "Couleur : {m} · force : nombre de personnes": "Kleur: {m} · sterkte: aantal personen",
@@ -43052,6 +43173,7 @@
  "Couleurs des générations": "Kleuren van de generaties",
  "Couleurs des images": "Kleuren van de beelden",
  "Couleurs des lignes": "Rijkleuren",
+ "Couleurs des niveaux": "Kleuren van de niveaus",
  "Couleurs des niveaux enregistrées.": "Kleuren van de niveaus opgeslagen.",
  "Couleurs des statistiques": "Kleuren van de statistieken",
  "Couleurs des wagons": "Kleuren van de wagons",
@@ -43110,6 +43232,10 @@
   "other": "zetten"
  },
  "coup de glotte": "glottisslag",
+ "coupe": {
+  "one": "snede",
+  "other": "sneden"
+ },
  "Coupe": "Snede",
  "coupé": "afgeschuind",
  "Coupé": "Doorsneden",
@@ -43822,7 +43948,10 @@
  "crinoïdes": "zeelelies",
  "Crinoline (jupe très large)": "Crinoline (heel wijde rok)",
  "cris en dents de scie qui descendent": "dalende zaagtandkreten",
- "crise": "crisis",
+ "crise": {
+  "one": "crisis",
+  "other": "crises"
+ },
  "Crise": "Crisis",
  "Crises : « Le monde autour » (Wikipédia et autres, CC BY-SA 4.0)": "Crises: ‘De wereld eromheen’ (Wikipedia e.a., CC BY-SA 4.0)",
  "Crises et épidémies (les années où les décès montent)": "Crises en epidemieën (de jaren waarin de sterfte stijgt)",
@@ -45114,6 +45243,10 @@
  "Date incorrecte : écris-la comme le calendrier la propose.": "Onjuiste datum: schrijf hem zoals de kalender voorstelt.",
  "Date incorrecte.": "Onjuiste datum.",
  "Date julienne": "Juliaanse datum",
+ "date laissée": {
+  "one": "weggelaten datum",
+  "other": "weggelaten data"
+ },
  "Date limite d’envoi": "Uiterste verzenddatum",
  "Date mise dans l’événement.": "Datum in de gebeurtenis gezet.",
  "date modifiée": {
@@ -46302,6 +46435,10 @@
  "Déjà dans l’app…": "Al in de app…",
  "Déjà dans l’arbre.": "Staat al in de boom.",
  "Déjà dans l’enquête (doublons, laissés de côté)": "Al in het onderzoek (dubbel, weggelaten)",
+ "déjà dans la base": {
+  "one": "al in de database",
+  "other": "al in de database"
+ },
  "Déjà dans la base": "Al in de database",
  "Déjà dans la grille.": "Staat al in het raster.",
  "Déjà dans la liste.": "Staat al in de lijst.",
@@ -46316,6 +46453,10 @@
  "déjà dans les indices": "al bij de aanwijzingen",
  "déjà dans les médias": "al in de media",
  "Déjà dans Mes niveaux : {n}": "Al in Mijn levels: {n}",
+ "déjà dans ta base, laissée": {
+  "one": "al in je database, weggelaten",
+  "other": "al in je database, weggelaten"
+ },
  "déjà dans ta base, reprise": "al in je database, hergebruikt",
  "déjà dans ta liste": "al in je lijst",
  "déjà dans ton cadastre": "al in je kadaster",
@@ -46832,7 +46973,10 @@
  "Dépenses": "Uitgaven",
  "Dépenses de {nm}": "Uitgaven voor {nm}",
  "Dépenses et abonnements de recherche.": "Uitgaven en abonnementen voor onderzoek.",
- "déplacé": "verplaatst",
+ "déplacé": {
+  "one": "verplaatst",
+  "other": "verplaatst"
+ },
  "Déplacé": "Verplaatst",
  "Déplacé : {n}": "Verplaatst: {n}",
  "Déplacé : {n} sur {total}": "Verplaatst: {n} van {total}",
@@ -48444,7 +48588,10 @@
  "déverrouillé": "ontgrendeld",
  "Déverrouillé": "Ontgrendeld",
  "Déverrouillé : tu peux le changer.": "Ontgrendeld: je kunt het wijzigen.",
- "déverrouillée": "ontgrendeld",
+ "déverrouillée": {
+  "one": "ontgrendeld",
+  "other": "ontgrendeld"
+ },
  "Déverrouiller": "Ontgrendelen",
  "Déverrouiller : {n}": "Ontgrendelen: {n}",
  "Déverrouiller (⌘L)": "Ontgrendelen (⌘L)",
@@ -49069,6 +49216,7 @@
  "Documents à emporter": "Mee te nemen documenten",
  "documents cochés": "documenten aangevinkt",
  "Documents de justice qui concernent un mineur : 100 ans après leur date": "Gerechtelijke stukken over een minderjarige: 100 jaar na hun datum",
+ "Documents déjà disponibles": "Al beschikbare documenten",
  "Documents disponibles": "Beschikbare documenten",
  "Documents du recensement": "Documenten van de volkstelling",
  "Documents en Word": "Documenten naar Word",
@@ -49774,6 +49922,10 @@
  "Douane": "Douane",
  "Douanier": "Douanier",
  "Douaumont et ses environs en avril 1916 (IGN)": "Douaumont en omgeving in april 1916 (IGN)",
+ "doublage": {
+  "one": "nasynchronisatie",
+  "other": "nasynchronisaties"
+ },
  "Doublages et voix": "Nasynchronisatie en stemmen",
  "Double": "Dubbel",
  "Double (2)": "Dubbel (2)",
@@ -50643,6 +50795,10 @@
  "Écran indisponible.": "Scherm niet beschikbaar.",
  "Écran introuvable.": "Scherm niet gevonden.",
  "Écran noir": "Zwart scherm",
+ "écran ou outil trouvé": {
+  "one": "gevonden scherm of hulpmiddel",
+  "other": "gevonden schermen of hulpmiddelen"
+ },
  "Écran précédent": "Vorig scherm",
  "Écran précédent (Alt + ← ; existait déjà)": "Vorig scherm (Alt + ←; bestond al)",
  "Écran seulement": "Alleen scherm",
@@ -52844,6 +53000,10 @@
  "Enfant (vers toi)": "Kind (richting jou)",
  "Enfant {n}": "Kind {n}",
  "enfant après 45 ans (mère) ou 60 ans (père)": "kind na 45 jaar (moeder) of 60 jaar (vader)",
+ "enfant connu": {
+  "one": "bekend kind",
+  "other": "bekende kinderen"
+ },
  "Enfant d’environ {a} ans": "Kind van ongeveer {a} jaar",
  "enfant de": "kind van",
  "enfant de {list}": "kind van {list}",
@@ -53045,6 +53205,7 @@
  "enquête en pause": "gepauzeerd onderzoek",
  "Enquête enregistrée.": "Onderzoek opgeslagen.",
  "Enquête et intitulé obligatoires": "Onderzoek en titel verplicht",
+ "ENQUÊTE GÉNÉALOGIQUE": "GENEALOGISCH ONDERZOEK",
  "Enquête introuvable": "Onderzoek niet gevonden",
  "Enquête introuvable dans le snapshot.": "Onderzoek niet gevonden in de momentopname.",
  "Enquête introuvable.": "Onderzoek niet gevonden.",
@@ -54823,7 +54984,10 @@
  "Étirée comme le morceau": "Uitgerekt zoals het stuk",
  "Étirer": "Uitrekken",
  "Étirer la couleur comme au doigt": "De kleur uitsmeren als met een vinger",
- "étoile": "ster",
+ "étoile": {
+  "one": "ster",
+  "other": "sterren"
+ },
  "Étoile": "Ster",
  "Étoile (E)": "Ster (E)",
  "Étoile (S)": "Ster (S)",
@@ -54947,6 +55111,11 @@
  "événement confidentiel": "vertrouwelijke gebeurtenis",
  "Événement confidentiel : caché en consultation, dans les exports, les partages et le site.": "Vertrouwelijke gebeurtenis: verborgen bij raadplegen, in exports, deelacties en op de website.",
  "Événement confidentiel : rien n’est envoyé à un service extérieur.": "Vertrouwelijke gebeurtenis: er gaat niets naar een externe dienst.",
+ "ÉVÉNEMENT D’ENQUÊTE": "GEBEURTENIS VAN HET ONDERZOEK",
+ "événement daté": {
+  "one": "gedateerde gebeurtenis",
+  "other": "gedateerde gebeurtenissen"
+ },
  "Événement de l’arbre qui colle avec la photo": "Gebeurtenis in de stamboom die bij de foto past",
  "Événement de santé créé.": "Gezondheidsgebeurtenis gemaakt.",
  "Événement de santé enregistré.": "Gezondheidsgebeurtenis opgeslagen.",
@@ -55880,6 +56049,7 @@
  "Facultatif : sans personne, des cases « à choisir » sont posées.": "Optioneel: zonder persoon worden vakjes ‘te kiezen’ geplaatst.",
  "Facultatif : sert à compléter les dates sans année et à repérer celles qui sortent de la table.": "Optioneel: dient om data zonder jaar aan te vullen en om data buiten de tafel te vinden.",
  "Facultatif : sinon « Partage de Jean MARTIN (1852) »": "Optioneel: anders ‘Partage de Jean MARTIN (1852)’",
+ "Facultatif : un média peut concerner plusieurs pistes.": "Optioneel: een item kan bij meerdere sporen horen.",
  "facultatif (déconseillé)": "optioneel (afgeraden)",
  "Facultatif.": "Optioneel.",
  "facultative": "optioneel",
@@ -56289,7 +56459,10 @@
  "femelle": "vrouwtje",
  "Femelle": "Vrouwtje",
  "Féminin": "Vrouw",
- "femme": "vrouw",
+ "femme": {
+  "one": "vrouw",
+  "other": "vrouwen"
+ },
  "Femme": "Vrouw",
  "Femme assistant les accouchements ; peut apparaître comme déclarante ou témoin.": "Vrouw die bij bevallingen hielp; kan als aangever of getuige voorkomen.",
  "femme avec un métier noté": "vrouw met een genoteerd beroep",
@@ -56601,7 +56774,15 @@
  "Fiche animal 🐾": "Dierprofiel 🐾",
  "Fiche bristol": "Systeemkaart",
  "Fiche cachée en consultation.": "Kaart verborgen in raadpleegmodus.",
+ "fiche changée": {
+  "one": "gewijzigd profiel",
+  "other": "gewijzigde profielen"
+ },
  "Fiche chargée le {d} et gardée sur cet ordinateur.": "Kaart geladen op {d} en op deze computer bewaard.",
+ "fiche classée": {
+  "one": "opgeborgen profiel",
+  "other": "opgeborgen profielen"
+ },
  "fiche cochée": "profiel aangevinkt",
  "fiche complétée": {
   "one": "profiel aangevuld",
@@ -56627,6 +56808,10 @@
   "other": "vertrouwelijke profielen niet meegeteld"
  },
  "Fiche confidentielle ou personne vivante : rien n’est envoyé sur Internet.": "Vertrouwelijk profiel of levende persoon: er wordt niets naar internet gestuurd.",
+ "fiche confidentielle retirée": {
+  "one": "weggehaald vertrouwelijk profiel",
+  "other": "weggehaalde vertrouwelijke profielen"
+ },
  "Fiche courte (catalogue de l’app) : la fiche complète se charge quand l’ordinateur est connecté à Internet.": "Korte fiche (catalogus van de app): de volledige fiche laadt wanneer de computer online is.",
  "fiche créée": {
   "one": "profiel gemaakt",
@@ -57090,7 +57275,11 @@
  "fichier importé : décès {a} → {b}": "geïmporteerd bestand: overlijdens {a} → {b}",
  "Fichier impossible à écrire.": "Bestand kan niet worden geschreven.",
  "Fichier impossible à ranger.": "Bestand kan niet worden opgeborgen.",
- "fichier introuvable": "bestand niet gevonden",
+ "fichier introuvable": {
+  "one": "niet gevonden bestand",
+  "other": "niet gevonden bestanden",
+  "word": "bestand niet gevonden"
+ },
  "Fichier introuvable": "Bestand niet gevonden",
  "Fichier introuvable : {f}": "Bestand niet gevonden: {f}",
  "Fichier introuvable (déplacé ou effacé ?).": "Bestand niet gevonden (verplaatst of verwijderd?).",
@@ -57106,6 +57295,10 @@
  "Fichier JSON illisible.": "JSON-bestand onleesbaar.",
  "Fichier JSON mal formé.": "Onjuist gevormd JSON-bestand.",
  "Fichier KML abîmé : il ne peut pas être lu.": "KML-bestand beschadigd: het kan niet worden gelezen.",
+ "fichier laissé": {
+  "one": "weggelaten bestand",
+  "other": "weggelaten bestanden"
+ },
  "fichier laissé de côté": {
   "one": "bestand overgeslagen",
   "other": "bestanden overgeslagen"
@@ -57285,6 +57478,7 @@
  "Fichiers : redresser, renommer, convertir beaucoup de photos, sons ou PDF.": "Bestanden: veel foto’s, geluiden of pdf’s rechtzetten, hernoemen, omzetten.",
  "Fichiers (un ou plusieurs)": "Bestanden (een of meer)",
  "Fichiers à ajouter": "Toe te voegen bestanden",
+ "Fichiers à importer": "Te importeren bestanden",
  "Fichiers abîmés (non remis)": "Beschadigde bestanden (niet teruggezet)",
  "Fichiers abîmés dans cette archive (clé USB ou disque qui s’use ?) : {names}. Ce qui pouvait être repris l’a été ; regarde si une autre copie les a en bon état.": "Beschadigde bestanden in dit archief (slijtende USB-stick of schijf?): {names}. Wat nog te redden was, is overgenomen; kijk of een andere kopie ze in goede staat heeft.",
  "Fichiers absents de la copie": "Bestanden die in de kopie ontbreken",
@@ -57501,6 +57695,10 @@
  "FILS ET POTEAUX": "DRADEN EN PALEN",
  "Fils ou poteaux du téléphone": "Telefoondraden of -palen",
  "Fils ou poteaux électriques": "Elektriciteitsdraden of -palen",
+ "filtre": {
+  "one": "filter",
+  "other": "filters"
+ },
  "Filtre": "Filter",
  "Filtre : {what}": "Filter: {what}",
  "Filtre « {n} » gardé": "Filter „{n}” bewaard",
@@ -60865,6 +61063,10 @@
  "Formule": "Formule",
  "Formule : {e}": "Formule: {e}",
  "Formule (compte(), somme(n)…)": "Formule (compte(), somme(n)…)",
+ "formule ignorée": {
+  "one": "genegeerde formule",
+  "other": "genegeerde formules"
+ },
  "formule incomplète": "onvolledige formule",
  "Formule incomprise : vérifie les noms des colonnes et les parenthèses.": "Formule niet begrepen: controleer de kolomnamen en haakjes.",
  "Formule montrée comme du texte, jamais calculée": "Formule als tekst getoond, nooit berekend",
@@ -62935,6 +63137,10 @@
  "Groenland": "Groenland",
  "grondement grave qui tremble et cailloux de bruit": "laag trillend gerommel en ruiskiezels",
  "grondements de bruit très grave": "zeer laag ruisgerommel",
+ "gros bouton": {
+  "one": "grote knop",
+  "other": "grote knoppen"
+ },
  "Gros boutons, gros textes, rien à casser : pour montrer l’arbre à quelqu’un.": "Grote knoppen, grote tekst, niets kapot te maken: om iemand de stamboom te tonen.",
  "gros caractères, grand format": "grote letters, groot formaat",
  "Gros carrés": "Grote vierkanten",
@@ -63641,7 +63847,10 @@
  "Hockey sur glace": "IJshockey",
  "Holotype (spécimen type)": "Holotype (typeexemplaar)",
  "Hommage": "Eerbetoon",
- "homme": "man",
+ "homme": {
+  "one": "man",
+  "other": "mannen"
+ },
  "Homme": "Man",
  "Homme / femme": "Man / vrouw",
  "Homme en âge d’être mobilisé": "Man in de dienstplichtige leeftijd",
@@ -65243,6 +65452,10 @@
  "Image inversée comme dans un miroir": "Gespiegelde afbeelding",
  "Image JPG": "JPG-afbeelding",
  "Image la plus nette": "Scherpste beeld",
+ "image laissée": {
+  "one": "weggelaten afbeelding",
+  "other": "weggelaten afbeeldingen"
+ },
  "Image manquante.": "Afbeelding ontbreekt.",
  "image masquée": "verborgen afbeelding",
  "Image masquée": "Verborgen afbeelding",
@@ -66089,6 +66302,7 @@
  },
  "Information technique, non reprise": "Technische informatie, niet overgenomen",
  "Informations : {n}": "Gegevens: {n}",
+ "Informations affichées dans la section Identité": "Gegevens die in de sectie Identiteit worden getoond",
  "Informations complémentaires": "Aanvullende informatie",
  "Informations de l’image": "Afbeeldingsinformatie",
  "Informations de provenance envoyées lors des chargements": "Herkomstgegevens die bij het laden worden meegestuurd",
@@ -66460,7 +66674,10 @@
  "Intrus trouvés : {f} sur {n}": "Gevonden indringers: {f} van {n}",
  "Invalides (Service historique de la Défense, Vincennes ↗)": "Invalides (Service historique de la Défense, Vincennes ↗)",
  "Invendu": "Onverkocht",
- "inventaire": "inventaris",
+ "inventaire": {
+  "one": "inventaris",
+  "other": "inventarissen"
+ },
  "Inventaire": "Inventaris",
  "inventaire après décès": "boedelinventaris",
  "Inventaire après décès": "Boedelinventaris",
@@ -68609,6 +68826,7 @@
  "L’enquête en une phrase, en haut de la page et dans la liste": "Het onderzoek in één zin, bovenaan de pagina en in de lijst",
  "l’enquête entière": "het hele onderzoek",
  "L’enquête est en cours. Une fois « terminée pour l’instant », elle est signalée dans la liste dès que du nouveau pourrait aider : une photo du même photographe ou du même lieu, des données installées, un événement de l’arbre dans sa fenêtre de dates.": "Het onderzoek loopt. Zodra het „voorlopig klaar” is, wordt het in de lijst gemarkeerd zodra iets nieuws kan helpen: een foto van dezelfde fotograaf of dezelfde plaats, geïnstalleerde gegevens, een gebeurtenis in de stamboom binnen de datumgrenzen.",
+ "L’enquête est rangée dans la fiche de la personne principale. Ajoute les autres (ex. : les deux mariés d’un acte) en principales ou en secondaires.": "Het onderzoek staat in het profiel van de hoofdpersoon. Voeg de anderen (bijv. beide echtgenoten van een akte) toe als hoofd- of nevenpersonen.",
  "L’enquête est terminée. Mettre la conclusion sur la fiche de {name} ?": "Het onderzoek is afgerond. De conclusie op het profiel van {name} zetten?",
  "L’enquête liée à ce média n’existe plus.": "Het onderzoek gekoppeld aan dit medium bestaat niet meer.",
  "L’enquête liée à cette piste n’existe plus.": "Het onderzoek gekoppeld aan dit spoor bestaat niet meer.",
@@ -69376,6 +69594,7 @@
  "La bataille navale sur la carte des villages": "Zeeslag op de dorpenkaart",
  "La bataille navale sur une grille posée sur la carte des villages de la famille : à deux sur le même écran (un écran de passage cache la flotte), ou sur les grilles à imprimer.": "Zeeslag op een rooster over de kaart van de familiedorpen: met z’n tweeën op hetzelfde scherm (een wisselscherm verbergt de vloot), of op de roosters om af te drukken.",
  "La batteuse, entraînée par une courroie, bat les gerbes dans la cour ; la vapeur, puis le moteur.": "De dorsmachine, aangedreven door een riem, dorst de schoven op het erf; eerst stoom, dan de motor.",
+ "La battue apparaîtra dans la fiche de chaque personne liée.": "De zoekactie verschijnt in het profiel van elke gekoppelde persoon.",
  "La battue et toutes ses annotations seront supprimées.": "De zoekactie en al haar aantekeningen worden verwijderd.",
  "La battue liée à cette annotation n’existe plus.": "De zoektocht gekoppeld aan deze aantekening bestaat niet meer.",
  "La battue liée à cette commune n’existe plus.": "De zoektocht gekoppeld aan deze gemeente bestaat niet meer.",
@@ -72868,6 +73087,7 @@
  "Langue du texte : sert à la lecture automatique, et « 📜 Aide à la lecture » s’ouvre sur cette langue": "Taal van de tekst: voor het automatisch lezen, en ‘📜 Leeshulp’ opent in deze taal",
  "Langue du texte d’origine": "Taal van de oorspronkelijke tekst",
  "Langue enregistrée.": "Taal opgeslagen.",
+ "Langue et modèle d’écriture manuscrite à utiliser": "Te gebruiken taal en handschriftmodel",
  "langue éteinte": "uitgestorven taal",
  "langue isolée": "isolaat",
  "Langue parlée": "Gesproken taal",
@@ -83765,6 +83985,7 @@
  "Lien avec le défunt": "Verwantschap met de overledene",
  "Lien avec le sujet": "Verband met het onderwerp",
  "Lien caché": "Verborgen band",
+ "Lien consulté": "Bekeken link",
  "Lien copié.": "Link gekopieerd.",
  "Lien d’une vue": "Link van een scan",
  "Lien d’une vue ({n} = numéro de la vue)": "Link van een scan ({n} = nummer van de scan)",
@@ -83812,6 +84033,10 @@
  "Lien noté « {rel} » sur la fiche (pas biologique).": "Band genoteerd als ‘{rel}’ op het profiel (niet biologisch).",
  "Lien ou texte du code QR": "Link of tekst van de QR-code",
  "Lien ou zone inactive sur une image cliquable (map)": "Link of inactief gebied op een klikbare afbeelding (map)",
+ "lien parent → enfant": {
+  "one": "koppeling ouder → kind",
+  "other": "koppelingen ouder → kind"
+ },
  "lien parent-enfant": {
   "one": "ouder-kindrelatie",
   "other": "ouder-kindrelaties"
@@ -84072,6 +84297,10 @@
  "Lieu / Position": "Plaats / Positie",
  "Lieu / tribunal": "Plaats / rechtbank",
  "Lieu A": "Plaats A",
+ "lieu à compléter": {
+  "one": "aan te vullen plaats",
+  "other": "aan te vullen plaatsen"
+ },
  "Lieu à indexer": "Plaats voor register",
  "Lieu à moins de … km de": "Plaats op minder dan … km van",
  "lieu à préciser": "plaats nog in te vullen",
@@ -84086,6 +84315,10 @@
  "Lieu B": "Plaats B",
  "Lieu candidat": "Kandidaat-plaats",
  "Lieu choisi : {l}": "Gekozen plaats: {l}",
+ "lieu complété": {
+  "one": "aangevulde plaats",
+  "other": "aangevulde plaatsen"
+ },
  "lieu connu": {
   "one": "bekende plaats",
   "other": "bekende plaatsen"
@@ -84093,7 +84326,11 @@
  "Lieu contient": "Plaats bevat",
  "Lieu corrigé : {name} ({what})": "Plaats verbeterd: {name} ({what})",
  "Lieu corrigé : {old} → {new}": "Plaats verbeterd: {old} → {new}",
- "lieu créé": "plaats aangemaakt",
+ "lieu créé": {
+  "one": "aangemaakte plaats",
+  "other": "aangemaakte plaatsen",
+  "word": "plaats aangemaakt"
+ },
  "lieu d’ancêtre commun": {
   "one": "plaats van gemeenschappelijke voorouder",
   "other": "plaatsen van gemeenschappelijke voorouders"
@@ -84231,6 +84468,10 @@
  "lieu rattaché": {
   "one": "plaats toegekend",
   "other": "plaatsen toegekend"
+ },
+ "lieu relié": {
+  "one": "gekoppelde plaats",
+  "other": "gekoppelde plaatsen"
  },
  "Lieu retiré": "Plaats verwijderd",
  "Lieu retiré de la carte": "Plaats van de kaart gehaald",
@@ -85988,6 +86229,7 @@
  "Maintenant": "Nu",
  "Maintenant : {p}": "Nu: {p}",
  "Maintenant : {v}": "Nu: {v}",
+ "Maintiens ⌘ pour choisir plusieurs médias. Choisis d’abord une personne pour voir ses médias.": "Houd ⌘ ingedrukt om meerdere items te kiezen. Kies eerst een persoon om de media van die persoon te zien.",
  "Maintiens ⌘ pour sélectionner plusieurs battues.": "Houd ⌘ ingedrukt om meerdere zoekacties te kiezen.",
  "Maintiens ⌘ pour sélectionner plusieurs enquêtes.": "Houd ⌘ ingedrukt om meerdere onderzoeken te kiezen.",
  "Maintiens ⌘ pour sélectionner plusieurs images ou documents déjà associés à cette personne.": "Houd ⌘ ingedrukt om meerdere afbeeldingen of documenten te selecteren die al aan deze persoon gekoppeld zijn.",
@@ -86268,7 +86510,10 @@
  "Mannequin de couturière": "Paspop",
  "manoir": "landhuis",
  "Manoir": "Landhuis",
- "manquant": "ontbrekend",
+ "manquant": {
+  "one": "ontbrekend",
+  "other": "ontbrekend"
+ },
  "Manquant": "Ontbreekt",
  "manquante": "ontbreekt",
  "Manquante": "Zoek",
@@ -87058,6 +87303,7 @@
   "other": "vergeleken media"
  },
  "Média concerné (requête @media)": "Betreffende media (@media-query)",
+ "MÉDIA D’ENQUÊTE": "MEDIA VAN HET ONDERZOEK",
  "Média d’enquête introuvable dans le snapshot.": "Medium van het onderzoek niet gevonden in de momentopname.",
  "Média d’enquête introuvable.": "Medium van het onderzoek niet gevonden.",
  "Média d’enquête manquant.": "Medium van het onderzoek ontbreekt.",
@@ -87088,6 +87334,10 @@
  "Média introuvable (supprimé ?).": "Mediabestand niet gevonden (verwijderd?).",
  "Média introuvable dans le snapshot.": "Medium niet gevonden in de momentopname.",
  "Média introuvable.": "Mediabestand niet gevonden.",
+ "média laissé": {
+  "one": "weggelaten mediabestand",
+  "other": "weggelaten mediabestanden"
+ },
  "média lié": {
   "one": "gekoppeld mediabestand",
   "other": "gekoppelde mediabestanden"
@@ -87111,6 +87361,7 @@
   "one": "mediabestand gevonden",
   "other": "mediabestanden gevonden"
  },
+ "Média(s)": "Media",
  "médiane": "mediaan",
  "Médiane": "Mediaan",
  "Médiane (la valeur du milieu)": "Mediaan (de middelste waarde)",
@@ -87204,6 +87455,10 @@
   "other": "leden"
  },
  "Membre": "Lid",
+ "membre actuel": {
+  "one": "huidig lid",
+  "other": "huidige leden"
+ },
  "Membre de sociétés savantes : {nm}": "Lid van genootschappen: {nm}",
  "Membre déjà présent : informations mises à jour.": "Lid al aanwezig: gegevens bijgewerkt.",
  "membre du foyer": "lid van het huishouden",
@@ -88016,6 +88271,10 @@
  "Mesure faite sur le son, sur l’ordinateur": "Meting gedaan op het geluid, op de computer",
  "Mesure gardée": "Meting bewaard",
  "Mesure la photo (le carton compris s’il y en a un) avec une règle : certains formats appartiennent à une époque.": "Meet de foto (met het karton, als dat er is) met een liniaal: sommige formaten horen bij een periode.",
+ "mesure prise": {
+  "one": "meting",
+  "other": "metingen"
+ },
  "Mesure supprimée.": "Meting verwijderd.",
  "mesurée (📏)": "gemeten (📏)",
  "Mesurer": "Meten",
@@ -88167,6 +88426,10 @@
  "Métier introuvable.": "Beroep niet gevonden.",
  "Métier le plus fréquent": "Meest voorkomend beroep",
  "Métier non noté sur la fiche": "Beroep niet genoteerd op de fiche",
+ "métier noté": {
+  "one": "genoteerd beroep",
+  "other": "genoteerde beroepen"
+ },
  "Métier noté": "Genoteerd beroep",
  "Métier noté : {job}.": "Genoteerd beroep: {job}.",
  "Métier ou activité": "Beroep of activiteit",
@@ -88700,7 +88963,10 @@
  "Mis sur la carte": "Op de kaart gezet",
  "Mis sur la carte (« 📍 Mettre dans… »)": "Op de kaart gezet (‘📍 Zetten in…’)",
  "Mise à couver le": "Te broeden gelegd op",
- "mise à jour": "bijgewerkt",
+ "mise à jour": {
+  "one": "bijgewerkt",
+  "other": "bijgewerkt"
+ },
  "Mise à jour": "Bijgewerkt",
  "MISE À JOUR": "UPDATE",
  "Mise à jour automatique arrêtée : l’app te préviendra seulement.": "Automatisch bijwerken gestopt: de app waarschuwt je alleen.",
@@ -91994,6 +92260,7 @@
  "Niveaux : point noir, tons moyens, point blanc": "Niveaus: zwartpunt, middentonen, witpunt",
  "Niveaux (noir, blanc, gamma)": "Niveaus (zwart, wit, gamma)",
  "Niveaux {range} : {n} réussis sur {total}": "Levels {range}: {n} van {total} gehaald",
+ "Niveaux à générer": "Te maken niveaus",
  "Niveaux ajoutés : {n}": "Levels toegevoegd: {n}",
  "Niveaux au-dessus du sol": "Niveaus boven de grond",
  "Niveaux automatiques": "Automatische niveaus",
@@ -92361,6 +92628,10 @@
  },
  "Nom de serveur invalide.": "Ongeldige servernaam.",
  "Nom de table invalide.": "Ongeldige tabelnaam.",
+ "nom de vivant retiré": {
+  "one": "weggehaalde naam van een levende persoon",
+  "other": "weggehaalde namen van levende personen"
+ },
  "Nom de vue obligatoire": "Naam van de weergave verplicht",
  "Nom de X": "Naam van X",
  "Nom de Y": "Naam van Y",
@@ -92592,6 +92863,7 @@
  "nom, naissance, parents, métier, mariage, décès": "naam, geboorte, ouders, beroep, huwelijk, overlijden",
  "Nom, nom de famille, lieu, note…": "Naam, achternaam, plaats, notitie…",
  "Nom, pays et niveau": "Naam, land en niveau",
+ "Nom, personne, couple, événement…": "Naam, persoon, paar, gebeurtenis…",
  "Nom, prénom": "Achternaam, voornaam",
  "Nom, prénom d’un contact… (2 lettres suffisent)": "Achternaam, voornaam van een contact… (2 letters zijn genoeg)",
  "Nom, prénom… (2 lettres suffisent)": "Achternaam, voornaam… (2 letters zijn genoeg)",
@@ -94160,6 +94432,10 @@
  "Oblitérations postales (au dos des cartes)": "Poststempels (op de achterkant van kaarten)",
  "Obscurcir": "Donkerder",
  "Obsèques": "Uitvaart",
+ "observateur": {
+  "one": "waarnemer",
+  "other": "waarnemers"
+ },
  "Observateur": "Waarnemer",
  "observation": {
   "one": "waarneming",
@@ -94185,6 +94461,10 @@
  "Obtenir {name}": "{name} krijgen",
  "Obtenir l’acte de décès": "Overlijdensakte verkrijgen",
  "obtenir une clé développeur": "een ontwikkelaarssleutel krijgen",
+ "obtenu": {
+  "one": "gekregen",
+  "other": "gekregen"
+ },
  "obtenue": "behaald",
  "Occasion": "Gelegenheid",
  "Occasion (mariage, héritage…)": "Gelegenheid (huwelijk, erfenis…)",
@@ -95221,6 +95501,7 @@
  "ou ✒️ sur une forme ci-dessous pour la reprendre : plume, points et poignées, Pathfinder, import SVG…": "of ✒️ op een vorm hieronder om ze te bewerken: pen, punten en grepen, Pathfinder, SVG-import…",
  "Où a été prise « {nm} » ?": "Waar is ‘{nm}’ genomen?",
  "où a été prise une image": "waar een foto is genomen",
+ "Ou à un recensement": "Of aan een volkstelling",
  "Où a-t-elle été faite ?": "Waar is het gemaakt?",
  "Où a-t-elle été prise ?": "Waar is ze genomen?",
  "Ou âge au décès": "Of leeftijd bij overlijden",
@@ -95381,6 +95662,7 @@
  "Où ils apparaissent, et leurs couleurs (fond et texte) selon la sorte de message. Gardé sur cet ordinateur ; « Essayer » montre le message tel qu’il sera.": "Waar ze verschijnen en hun kleuren (achtergrond en tekst) per soort bericht. Bewaard op deze computer; ‘Proberen’ toont het bericht zoals het wordt.",
  "Où ils sont aujourd’hui (service d’archives)": "Waar ze nu zijn (archiefdienst)",
  "Où ils vivaient": "Waar ze woonden",
+ "Ou importe directement une nouvelle image / un PDF : il sera ajouté aux médias de la fiche et rattaché à ce recensement.": "Of importeer direct een nieuwe afbeelding of pdf: die wordt toegevoegd aan de media van het profiel en aan deze volkstelling gekoppeld.",
  "Ou importe directement une nouvelle image / un PDF.": "Of importeer direct een nieuwe afbeelding / pdf.",
  "Ou importer un fichier de l’INSEE (France entière, sans Internet)": "Of een INSEE-bestand importeren (heel Frankrijk, zonder internet)",
  "ou importer un son de l’ordinateur": "of een geluid van de computer importeren",
@@ -95947,6 +96229,7 @@
  "Ouvrir l’assistant": "Hulp openen",
  "Ouvrir l’atelier": "Werkplaats openen",
  "Ouvrir l’Atelier": "Atelier openen",
+ "Ouvrir l’atelier de transcription : l’image à gauche, le texte à droite, zones reliées, repérage des noms et des dates": "De transcriptiewerkplaats openen: de afbeelding links, de tekst rechts, gekoppelde gebieden, namen en datums opgespoord",
  "Ouvrir l’écran actuel dans une nouvelle fenêtre": "Huidig scherm in een nieuw venster openen",
  "Ouvrir l’Éditeur de widgets": "Widgeteditor openen",
  "Ouvrir l’Éditeur de widgets ? Enregistre d’abord ce bloc si tu ne veux pas perdre tes changements.": "De Widgeteditor openen? Sla eerst dit blok op als je je wijzigingen niet wilt kwijtraken.",
@@ -96476,6 +96759,7 @@
  "Palette d’une image": "Kleurenpalet van een afbeelding",
  "Palette de « {n} »": "Kleurenpalet van ‘{n}’",
  "Palette de l’app": "Palet van de app",
+ "Palette des barres et des colonnes": "Kleurenpalet van de staven en kolommen",
  "Palette des photos : de {a} à {b}.": "Kleurenpalet van de foto’s: van {a} tot {b}.",
  "Palette des photos par décennie": "Kleurenpalet van de foto’s per decennium",
  "PALETTE DES STATISTIQUES": "STATISTIEKPALET",
@@ -99234,6 +99518,10 @@
  "Passage (de… à…)": "Passage (van… tot…)",
  "Passage à {t}": "Fragment op {t}",
  "Passage à retenir (citation)": "Te onthouden passage (citaat)",
+ "passage ajouté": {
+  "one": "toegevoegde passage",
+  "other": "toegevoegde passages"
+ },
  "Passage au consulat": "Bezoek aan het consulaat",
  "Passage aux rayons X": "De röntgenstralen komen langs",
  "Passage changé": "Passage gewijzigd",
@@ -99249,7 +99537,11 @@
  "Passage entre les scènes": "Overgang tussen de scènes",
  "passage manquant ou coupé": "ontbrekende of ingekorte passage",
  "Passage montré": "Overgang getoond",
- "passage retiré": "passage weggehaald",
+ "passage retiré": {
+  "one": "weggehaalde passage",
+  "other": "weggehaalde passages",
+  "word": "passage weggehaald"
+ },
  "Passage surligné.": "Passage gemarkeerd.",
  "Passage, arche": "Doorgang, boog",
  "Passage…": "Passage…",
@@ -99307,6 +99599,10 @@
  "Passées ({n})": "Voorbije ({n})",
  "passent": "stromen",
  "passent seulement par la page de la famille, avec un compte": "gaan alleen via de familiepagina, met een account",
+ "passeport": {
+  "one": "paspoort",
+  "other": "paspoorten"
+ },
  "Passeport": "Paspoort",
  "PASSEPORT": "PASPOORT",
  "Passeport des lieux": "Plaatsenpaspoort",
@@ -99945,7 +100241,10 @@
  "personnage, métier": "personage, beroep",
  "Personnages": "Personages",
  "Personnages de fiction et leur nom de famille": "Fictieve personages en hun achternaam",
- "personnalisé": "aangepast",
+ "personnalisé": {
+  "one": "aangepast",
+  "other": "aangepast"
+ },
  "Personnalisé": "Aangepast",
  "Personnalisée (Bézier)": "Eigen (Bézier)",
  "Personnalisée…": "Eigen…",
@@ -99997,6 +100296,10 @@
  "Personne à montrer pour cette personne : essaie « La lignée », ou une autre personne.": "Niemand te tonen voor deze persoon: probeer „De stamlijn” of een andere persoon.",
  "Personne à montrer.": "Niemand om te tonen.",
  "Personne à partager dans cette branche.": "Niemand om te delen in deze tak.",
+ "personne a peut-être déjà une fiche": {
+  "one": "persoon heeft misschien al een profiel",
+  "other": "personen hebben misschien al een profiel"
+ },
  "Personne à proposer dans ce choix : il faut des fiches de personnes décédées, nées avant {y}, avec une année de naissance, et pas encore reliées.": "Niemand om voor te stellen in deze keuze: er zijn profielen nodig van overleden personen, geboren vóór {y}, met een geboortejaar en nog niet gekoppeld.",
  "Personne à qui apprendre : tout le monde en sait déjà autant.": "Niemand om les te geven: iedereen weet al evenveel.",
  "Personne à qui faire un badge.": "Niemand om een naambadge voor te maken.",
@@ -100038,6 +100341,10 @@
  "Personne choisie": "Gekozen persoon",
  "Personne choisie (1)": "Gekozen persoon (1)",
  "Personne choisie ni nom écrit : le numéro reste « à identifier ».": "Geen persoon gekozen en geen naam: het nummer blijft „te herkennen”.",
+ "personne citée": {
+  "one": "genoemde persoon",
+  "other": "genoemde personen"
+ },
  "Personne citée": "Genoemde persoon",
  "Personne citée dans un acte. Un témoin peut révéler une parenté, un voisinage ou une relation professionnelle.": "Persoon die in een akte wordt genoemd. Een getuige kan verwantschap, buurschap of een werkrelatie onthullen.",
  "personne cochée": "persoon aangevinkt",
@@ -100220,6 +100527,10 @@
  "Personne ne vient encore : note les réponses « Oui » d’abord.": "Nog niemand komt: noteer eerst de antwoorden ‘Ja’.",
  "Personne ne vit là-bas : on ne peut que fouiller.": "Daar woont niemand: je kunt alleen doorzoeken.",
  "Personne née en (mois)": "Persoon geboren in (maand)",
+ "personne nommée": {
+  "one": "benoemde persoon",
+  "other": "benoemde personen"
+ },
  "Personne non liée": "Niet-gekoppelde persoon",
  "Personne non rattachée": "Niet-gekoppelde persoon",
  "personne notée (seigneur, curé…)": {
@@ -100305,7 +100616,10 @@
   "other": "personen gevonden"
  },
  "Personne vivant d’aumônes ; mention pouvant signaler une grande précarité.": "Persoon die van aalmoezen leefde; een vermelding die op grote armoede kan wijzen.",
- "personne vivante": "levende persoon",
+ "personne vivante": {
+  "one": "levende persoon",
+  "other": "levende personen"
+ },
  "Personne vivante": "Levend persoon",
  "Personne vivante : pas d’infographie en mode consultation.": "Levende persoon: geen infographic in raadpleegmodus.",
  "Personne vivante : pas de recherche en ligne.": "Levende persoon: niet online zoeken.",
@@ -100410,6 +100724,7 @@
  "personnes importées": "geïmporteerde personen",
  "Personnes inhumées ici ({n})": "Hier begraven personen ({n})",
  "Personnes liées": "Gekoppelde personen",
+ "Personnes liées à la battue": "Aan de zoekactie gekoppelde personen",
  "Personnes marquées comme favorites.": "Personen gemarkeerd als favoriet.",
  "Personnes montrées": "Getoonde personen",
  "Personnes nées": "Geboren personen",
@@ -101000,6 +101315,10 @@
  "Photo gardée": "Bewaarde foto",
  "Photo gardée dans les médias (source : mes albums Immich).": "Foto bewaard bij de media (bron: mijn Immich-albums).",
  "Photo illisible.": "Onleesbare foto.",
+ "photo importée": {
+  "one": "geïmporteerde foto",
+  "other": "geïmporteerde foto’s"
+ },
  "Photo instantanée Polaroid": "Polaroid-direct-klaarfoto",
  "Photo interdite ici": "Foto’s hier verboden",
  "Photo interdite ici : pas de bouton 📷.": "Foto’s hier verboden: geen 📷-knop.",
@@ -101779,6 +102098,10 @@
  "Place-les sur la carte de France.": "Zet ze op de kaart van Frankrijk.",
  "placé, adopté": "geplaatst, geadopteerd",
  "placé, adopté, mis en nourrice": "geplaatst, geadopteerd, bij een min gezet",
+ "placée": {
+  "one": "geplaatst",
+  "other": "geplaatst"
+ },
  "Placée": "Geplaatst",
  "Placée après": "Geplaatst na",
  "placée sur la carte": {
@@ -103237,7 +103560,11 @@
  "portière": "deurgordijn",
  "Portillon": "Tuinhekje",
  "Portique de jeux": "Speeltoestel met schommel",
- "portrait": "staand",
+ "portrait": {
+  "one": "portret",
+  "other": "portretten",
+  "word": "staand"
+ },
  "Portrait": "Staand",
  "Portrait (image, facultatif)": "Portret (afbeelding, optioneel)",
  "Portrait (peau rosée)": "Portret (rozige huid)",
@@ -103462,6 +103789,7 @@
  "Poser un rappel la veille": "Een herinnering de dag ervoor zetten",
  "Poser un repère": "Markering plaatsen",
  "Poser un tableur": "Rekenblad plaatsen",
+ "Poser une autre photo ou un autre document à côté : fondu, rideau, yeux alignés, ressemblance": "Een andere foto of een ander document ernaast leggen: vervagen, gordijn, ogen op één lijn, gelijkenis",
  "Poser une carte du plateau, c’est ramasser tous les jetons de sa case.": "Wie een kaart van het bord legt, pakt alle fiches van dat vak.",
  "Poser une étiquette sur toutes les lignes cochées": "Een label op alle aangevinkte rijen zetten",
  "Poser une image clé à ce moment (la valeur d’ici)": "Een keyframe op dit moment zetten (de huidige waarde)",
@@ -103743,6 +104071,7 @@
  "Pour chaque génération, la zone qui tient l’essentiel de leurs naissances, mariages et décès. Mêmes distances que 🧭 Loin du berceau. Jamais un vivant ni une fiche confidentielle.": "Voor elke generatie de zone waarin de meeste geboorten, huwelijken en overlijdens liggen. Dezelfde afstanden als 🧭 Ver van de wieg. Nooit een levende en nooit een vertrouwelijke fiche.",
  "Pour chaque guerre, les ancêtres qui avaient l’âge d’être mobilisés (18 à 45 ans, réglable), hommes et femmes distingués. Ce n’est pas une participation : ★ seulement si un service militaire est noté dans la base.": "Voor elke oorlog de voorouders in de dienstplichtige leeftijd (18 tot 45 jaar, instelbaar), mannen en vrouwen apart. Dit is geen deelname: ★ alleen als er militaire dienst in de database staat.",
  "Pour chaque idée : ce que l’app avait déjà, la licence lue sur le site officiel (le 2026-11-25), et ce qui en est fait. Le détail : docs/telechargements-lot-c.md.": "Voor elk idee: wat de app al had, de licentie gelezen op de officiële site (op 2026-11-25) en wat ermee gedaan is. Details: docs/telechargements-lot-c.md.",
+ "Pour chaque information de cette fiche, indique si elle est exacte, inexacte, incomplète, approximative ou inconnue par rapport à ta fiche. Ajoute un commentaire si besoin (ex : « date de mariage inexacte : c’est 1892 et non 1898 »).": "Geef voor elk gegeven van dit profiel aan of het klopt, niet klopt, onvolledig, ongeveer of onbekend is vergeleken met jouw profiel. Voeg zo nodig een opmerking toe (bijv. ‘huwelijksdatum klopt niet: het is 1892 en niet 1898’).",
  "Pour chaque lien parent-enfant, l’app regarde dans cet ordre :": "Voor elke ouder-kindband kijkt de app in deze volgorde:",
  "Pour chaque ligne : « Affiché » ou « Masqué ». Glisse ⠿, ou ↑ / ↓, pour l’ordre. « ⚙ Réorganiser ce menu… » reste toujours en dernier.": "Voor elke regel: ‘Getoond’ of ‘Verborgen’. Sleep ⠿, of gebruik ↑ / ↓, voor de volgorde. ‘⚙ Dit menu indelen…’ blijft altijd als laatste.",
  "Pour chaque ligne : relie-la à une fiche de ta base (menu de choix), ou crée la fiche. Rien n’est obligatoire : la ligne reste dans le dépouillement.": "Voor elke regel: koppel hem aan een profiel in je database (keuzemenu) of maak het profiel. Niets is verplicht: de regel blijft in de indexering.",
@@ -104431,7 +104760,11 @@
  "Premier vote jusqu’à": "Eerste stem tot",
  "Premier vote ou carte": "Eerste stem of kaart",
  "Premier voyage": "Eerste reis",
- "première": "première",
+ "première": {
+  "one": "primeur",
+  "other": "primeurs",
+  "word": "première"
+ },
  "Première": "Première",
  "Première année": "Eerste jaar",
  "Première année (vide : la première des données)": "Eerste jaar (leeg: het eerste uit de gegevens)",
@@ -105422,6 +105755,10 @@
  "Projet « {name} » supprimé": "Project ‘{name}’ verwijderd",
  "Projet (iXML)": "Project (iXML)",
  "Projet → plans → chantier → états": "Project → plannen → bouw → staten",
+ "projet coché": {
+  "one": "aangevinkt project",
+  "other": "aangevinkte projecten"
+ },
  "Projet créé.": "Project gemaakt.",
  "Projet d’atelier": "Werkplaatsproject",
  "Projet de l’Atelier": "Atelierproject",
@@ -105429,11 +105766,23 @@
  "Projet écrit en degrés (WGS84) : {c} n’est pas proposé ici.": "Project in graden geschreven (WGS84): {c} wordt hier niet aangeboden.",
  "Projet en partie illisible : {err}": "Project deels onleesbaar: {err}",
  "Projet enregistré.": "Project opgeslagen.",
+ "projet exporté": {
+  "one": "geëxporteerd project",
+  "other": "geëxporteerde projecten"
+ },
  "Projet illisible.": "Project onleesbaar.",
+ "projet importé": {
+  "one": "geïmporteerd project",
+  "other": "geïmporteerde projecten"
+ },
  "Projet importé :": "Project geïmporteerd:",
  "Projet introuvable.": "Project niet gevonden.",
  "Projet renommé.": "Project hernoemd.",
  "Projet scientifique utile pour croiser histoire sociale, familles et populations.": "Wetenschappelijk project om sociale geschiedenis, families en bevolkingen te combineren.",
+ "projet supprimé": {
+  "one": "verwijderd project",
+  "other": "verwijderde projecten"
+ },
  "Projet supprimé.": "Project verwijderd.",
  "Projet trop gros (4 Mo au plus pour les réglages).": "Project te groot (hoogstens 4 MB voor de instellingen).",
  "Projet trop lourd (25 Mo au plus) : retire des signatures ou des dessins.": "Project te zwaar (hoogstens 25 MB): verwijder handtekeningen of tekeningen.",
@@ -106915,6 +107264,10 @@
  "Raccourci : style, graisse, taille, interligne et police": "Verkort: stijl, dikte, grootte, regelafstand en lettertype",
  "Raccourci (⭐)": "Snelkoppeling (⭐)",
  "raccourci (lien) non suivi": "snelkoppeling (link) niet gevolgd",
+ "raccourci choisi": {
+  "one": "gekozen sneltoets",
+  "other": "gekozen sneltoetsen"
+ },
  "Raccourci clavier": "Sneltoets",
  "Raccourci clavier pour activer ou atteindre l’élément": "Sneltoets om het element te activeren of te bereiken",
  "Raccourci d’une animation (@keyframes)": "Verkorte notatie van een animatie (@keyframes)",
@@ -107982,8 +108335,10 @@
  "Reconnaissance (médaille, homologation)": "Erkenning (medaille, homologatie)",
  "RECONNAISSANCE D’ÉCRITURE": "HANDSCHRIFTHERKENNING",
  "Reconnaissance d’écriture (HTR)": "Handschriftherkenning (HTR)",
+ "Reconnaissance de texte automatique — fonctionne bien sur du texte tapuscrit. Le texte détecté est ajouté à la fin, sans rien effacer.": "Automatische tekstherkenning: werkt goed bij getypte tekst. De herkende tekst wordt aan het einde toegevoegd, zonder iets te wissen.",
  "reconnaissance disponible uniquement sur les images": "herkenning alleen beschikbaar voor afbeeldingen",
  "Reconnaissance et controverses": "Erkenning en controverses",
+ "Reconnaissance manuscrite locale via Kraken si un modèle est installé. Le texte détecté est ajouté à la fin, sans rien effacer.": "Handschriftherkenning op je computer met Kraken, als er een model is geïnstalleerd. De herkende tekst wordt aan het einde toegevoegd, zonder iets te wissen.",
  "RECONNAISSANCE PAR LOT": "HERKENNING IN BATCH",
  "Reconnaissance, décorations": "Erkenning, onderscheidingen",
  "Reconnaissance, légitimation": "Erkenning, wettiging",
@@ -108310,7 +108665,10 @@
  "Refusé : une personne vivante ou confidentielle est reliée à ce document. Utilise l’IA de ton ordinateur.": "Geweigerd: een levende of vertrouwelijke persoon is aan dit document gekoppeld. Gebruik de AI op je computer.",
  "Refusé par l’ordinateur": "Geweigerd door de computer",
  "Refusé.": "Geweigerd.",
- "refusée": "geweigerd",
+ "refusée": {
+  "one": "geweigerd",
+  "other": "geweigerd"
+ },
  "Refusée": "Geweigerd",
  "Refuser": "Weigeren",
  "Refuser (ne revient plus)": "Weigeren (komt niet terug)",
@@ -108424,6 +108782,10 @@
  "Régions, provinces : {p}": "Regio’s, provincies: {p}",
  "régisseur": "rentmeester",
  "Register / NGSQ (7 · iii)": "Register / NGSQ (7 · iii)",
+ "registre": {
+  "one": "register",
+  "other": "registers"
+ },
  "Registre": "Register",
  "REGISTRE": "REGISTER",
  "Registre : {what}, {commune}": "Register: {what}, {commune}",
@@ -108947,6 +109309,7 @@
  "Regrouper les autres dans « Autres »": "De rest groeperen onder ‘Andere’",
  "Regrouper les autres sortes d’événements (métier, résidence…) sous « 📌 Autres événements »": "De andere soorten gebeurtenissen (beroep, woonplaats…) groeperen onder ‘📌 Andere gebeurtenissen’",
  "Regrouper les dates": "Datums groeperen",
+ "Regrouper les fichiers de cet upload dans un même média à faces multiples": "De bestanden van deze upload samenvoegen tot één item met meerdere kanten",
  "Regrouper les lieux proches": "Nabije plaatsen samenvoegen",
  "Regrouper les points proches": "Nabije punten groeperen",
  "Regrouper les zones par une colonne": "Vlakken groeperen op een kolom",
@@ -109290,6 +109653,7 @@
  "Relier dans l’ordre des dates": "Verbinden in volgorde van datum",
  "Relier de nouveau": "Opnieuw koppelen",
  "Relier des armoiries à {name}": "Wapen koppelen aan {name}",
+ "Relier des médias existants": "Bestaande media koppelen",
  "Relier deux fiches": "Twee kaartjes verbinden",
  "Relier deux objets par un trait qui les suit (choisis-en deux)": "Twee objecten verbinden met een lijn die ze volgt (kies er twee)",
  "Relier juste cette image à une fiche (ses médias ou un bloc), une enquête, une battue, l’Atelier, un village": "Alleen deze afbeelding koppelen aan een profiel (media of blok), een onderzoek, een zoektocht, het Atelier, een dorp",
@@ -109798,7 +110162,10 @@
  "renonciation": "verwerping",
  "Renonciation": "Verwerping",
  "renonciation succession": "verwerping nalatenschap",
- "renseigné": "ingevuld",
+ "renseigné": {
+  "one": "ingevuld",
+  "other": "ingevuld"
+ },
  "Renseigne au moins un critère": "Vul minstens één criterium in",
  "Renseigne une année de début et une année de fin, ou sélectionne « Date(s) précise(s) » ou « Entre deux dates précises » (les deux dates).": "Vul een beginjaar en een eindjaar in, of kies ‘Precieze datum/data’ of ‘Tussen twee precieze data’ (beide data).",
  "Renseigner la sépulture": "Graf invullen",
@@ -110249,6 +110616,10 @@
  "Reprendre un réglage exporté (fichier .json)": "Een geëxporteerde instelling inlezen (.json-bestand)",
  "Reprendre une fiche remplie…": "Een ingevuld blad laden…",
  "Reprendre une suite d’outils": "Een reeks hulpmiddelen overnemen",
+ "représ.": {
+  "one": "voorst.",
+  "other": "voorst."
+ },
  "représentant": "afgevaardigde",
  "Représentant (tuteur, curateur, parent…)": "Vertegenwoordiger (voogd, curator, ouder…)",
  "représentation": {
@@ -111993,7 +112364,10 @@
  "roi blanc": "witte koning",
  "roi noir": "zwarte koning",
  "Roissy et environs": "Roissy en omgeving",
- "rôle": "rol",
+ "rôle": {
+  "one": "rol",
+  "other": "rollen"
+ },
  "Rôle": "Rol",
  "RÔLE": "ROL",
  "rôle : {nm}": "rol: {nm}",
@@ -112633,6 +113007,7 @@
  "SAISIE RAPIDE": "SNELLE INVOER",
  "Saisir": "Invoeren",
  "Saisir depuis l’acte": "Invoeren uit de akte",
+ "Saisir ici ce qui est écrit sur l’acte ou la photographie…": "Typ hier wat er op de akte of de foto staat…",
  "Saisir un inventaire": "Inventaris invoeren",
  "Saisir un questionnaire papier": "Een papieren vragenlijst invoeren",
  "Saisir une famille d’un coup": "Een hele familie in één keer invoeren",
@@ -112705,6 +113080,10 @@
  "Saloir en bois (coffre à sel)": "Houten zoutkist",
  "Saloir en grès": "Stenen pekelpot",
  "Saloir, jarre": "Pekelvat, kruik",
+ "salon": {
+  "one": "beurs",
+  "other": "beurzen"
+ },
  "Salon": "Beurs",
  "Salon : stands à visiter": "Beurs: te bezoeken stands",
  "Salon 1900": "Salon rond 1900",
@@ -113272,7 +113651,11 @@
  },
  "scénario, image, montage, son…": "scenario, camera, montage, geluid…",
  "Scénarios": "Scenario’s",
- "scène": "podium",
+ "scène": {
+  "one": "scène",
+  "other": "scènes",
+  "word": "podium"
+ },
  "Scène": "Podium",
  "Scène : pièces, spectacles": "Podium: stukken, voorstellingen",
  "Scène (naissance, école, noce, moisson, forge, guerre, départ, retour, repos)": "Tafereel (geboorte, school, bruiloft, oogst, smidse, oorlog, vertrek, terugkeer, rust)",
@@ -113427,6 +113810,10 @@
  "Séance de {t} notée": "Sessie van {t} genoteerd",
  "Séance du": "Sessie van",
  "Séance enregistrée : {n}": "Sessie opgeslagen: {n}",
+ "séance faite": {
+  "one": "sessie gedaan",
+  "other": "sessies gedaan"
+ },
  "Séance notée.": "Sessie genoteerd.",
  "Séance retirée": "Sessie verwijderd",
  "Séance supprimée.": "Sessie verwijderd.",
@@ -114207,6 +114594,10 @@
  "Ses voyages": "Zijn reizen",
  "Ses zones (noms ou numéros, avec des virgules)": "De gebieden ervan (namen of nummers, met komma’s)",
  "Session expirée, ou une autre généalogie a été ouverte entre-temps (autre fenêtre) : recharge la page.": "Sessie verlopen, of intussen is een andere stamboom geopend (ander venster): laad de pagina opnieuw.",
+ "setlist": {
+  "one": "setlist",
+  "other": "setlists"
+ },
  "Setlist de « {name} » copiée ({what})": "Setlist van ‘{name}’ gekopieerd ({what})",
  "settebello": "settebello",
  "Seuil": "Drempel",
@@ -115906,6 +116297,10 @@
  "source en ligne avec le lien de l’image": "online bron met de link naar de afbeelding",
  "Source enregistrée": "Bron opgeslagen",
  "Source et titre obligatoires": "Bron en titel verplicht",
+ "source importée": {
+  "one": "geïmporteerde bron",
+  "other": "geïmporteerde bronnen"
+ },
  "Source inconnue : {k}": "Onbekende bron: {k}",
  "Source inconnue (DOI, ORCID ou HAL).": "Onbekende bron (DOI, ORCID of HAL).",
  "Source inconnue.": "Onbekende bron.",
@@ -116217,6 +116612,10 @@
  "Stat rapide": "Snelle statistiek",
  "Statbel ne publie en données ouvertes que depuis 1992 ; les recensements anciens sont en lien.": "Statbel publiceert open data pas vanaf 1992; de oude volkstellingen staan als link.",
  "Statbel publie les prénoms des nouveau-nés, mais son site refuse les téléchargements faits par un programme : le fichier n’a pas pu être vérifié, il n’est donc pas dans le pack.": "Statbel publiceert de voornamen van pasgeborenen, maar zijn site weigert downloads door een programma: het bestand kon niet gecontroleerd worden, dus zit het niet in het pakket.",
+ "station": {
+  "one": "station",
+  "other": "stations"
+ },
  "Station": "Station",
  "STATION": "STATION",
  "station {n} à {k} km": "station {n} op {k} km",
@@ -117620,6 +118019,7 @@
  "Table décennale {a}–{b} : {w}": "Tienjarentafel {a}–{b}: {w}",
  "Table décennale {a}–{b} notée": "Tienjarentafel {a}–{b} genoteerd",
  "Table décennale / index": "Tienjarentafel / index",
+ "Table décennale, acte à vérifier…": "Tienjarentafel, te controleren akte…",
  "Table des entités": "Attributentabel",
  "Table des entités…": "Attributentabel…",
  "Table des figures": "Lijst van figuren",
@@ -121321,6 +121721,7 @@
  "Trace la nouvelle zone de « {name} » sur la grande carte : appuie, glisse, lâche.": "Teken het nieuwe gebied van „{name}” op de grote kaart: indrukken, slepen, loslaten.",
  "Trace la pointe (au moins trois points, puis ferme-la).": "Teken de pijlpunt (minstens drie punten, dan sluiten).",
  "Trace la pointe tournée vers la droite (→) : clic pour un angle, cliquer-glisser pour un arrondi, clic sur le premier point pour fermer.": "Teken de pijlpunt naar rechts (→): klik voor een hoek, klik en sleep voor een bocht, klik op het eerste punt om te sluiten.",
+ "Trace la zone de la signature, puis choisis la personne à laquelle elle appartient.": "Teken het gebied van de handtekening en kies dan de persoon van wie die is.",
  "Trace le cadre du zoom sur l’aperçu : appuie, glisse, lâche.": "Teken het kader van de zoom in het voorbeeld: indrukken, slepen, loslaten.",
  "Trace le contour des bâtiments vus (✎) et cherche-les sur le plan ancien : cadastre de l’app, cartes anciennes, ou les photos aériennes anciennes.": "Teken de omtrek van de geziene gebouwen (✎) en zoek ze op de oude kaart: kadaster van de app, oude kaarten of oude luchtfoto’s.",
  "Trace le contour du trou dans la forme choisie.": "Teken de omtrek van het gat in de gekozen vorm.",
@@ -121898,7 +122299,10 @@
  "très variable": "zeer wisselend",
  "très variable (de 1 500 à 3 000 m² selon le lieu)": "zeer wisselend (1.500 tot 3.000 m² afhankelijk van de plaats)",
  "très variable d’une ville à l’autre": "verschilt sterk van stad tot stad",
- "trésor": "schat",
+ "trésor": {
+  "one": "schat",
+  "other": "schatten"
+ },
  "Trésor": "Schat",
  "trésor caché": {
   "one": "verborgen schat",
@@ -122303,6 +122707,10 @@
  "Trous à couvrir": "Gaten om te vullen",
  "Trous dans une zone (peut-être voulus)": "Gaten in een zone (misschien gewild)",
  "trous, recouvrements, croisements, doublons": "gaten, overlappingen, kruisingen, dubbels",
+ "trouvaille": {
+  "one": "vondst",
+  "other": "vondsten"
+ },
  "Trouvailles": "Vondsten",
  "trouvé": {
   "one": "gevonden",
@@ -128236,6 +128644,10 @@
  "utile surtout à ceux qui font des conserves": "vooral handig voor wie inmaakt",
  "Utile surtout pour {list}": "Vooral nuttig voor {list}",
  "Utile surtout pour un autre cas": "Vooral nuttig voor een ander geval",
+ "utilisation": {
+  "one": "keer gebruikt",
+  "other": "keer gebruikt"
+ },
  "utilisé": "gebruikt",
  "Utilisé": "Gebruikt",
  "Utilise {key} : le navigateur ne laisse pas un menu écrire dans le presse-papiers.": "Gebruik {key}: de browser laat een menu niet naar het klembord schrijven.",
@@ -128798,7 +129210,10 @@
  "verrouillé": "vergrendeld",
  "Verrouillé": "Vergrendeld",
  "Verrouillé une fois validé": "Vergrendeld na bevestiging",
- "verrouillée": "vergrendeld",
+ "verrouillée": {
+  "one": "vergrendeld",
+  "other": "vergrendeld"
+ },
  "Verrouillée : {names} (ouvre-la avec son mot de passe pour voir ses dossiers)": "Vergrendeld: {names} (open hem met zijn wachtwoord om zijn dossiers te zien)",
  "Verrouillée à la main": "Met de hand vergrendeld",
  "Verrouillée après 15 minutes sans geste : redonne le mot de passe. Tes photos attendent.": "Vergrendeld na 15 minuten zonder activiteit: geef het wachtwoord opnieuw. Je foto’s wachten.",
@@ -130225,6 +130640,7 @@
  "Vue des fonds": "Archievenoverzicht",
  "Vue du lieu choisi": "Gezien vanaf de gekozen plaats",
  "Vue en partie": "Deels bekeken",
+ "VUE ENREGISTRÉE": "OPGESLAGEN WEERGAVE",
  "Vue enregistrée supprimée": "Opgeslagen weergave verwijderd",
  "Vue enregistrée.": "Weergave opgeslagen.",
  "Vue gardée": "Weergave bewaard",

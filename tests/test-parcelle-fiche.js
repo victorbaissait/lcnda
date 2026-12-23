@@ -222,7 +222,7 @@ console.log(`  ✓ Node et serveur : ${n} vérifications`);
         for (const [w, dark] of [[1280, false], [390, true]]) { t.as(w, dark); await step('la ligne', async () => {
             await t.shut(); await empty(); await page.evaluate(() => { const S = window.LCNDA_SECTIONS; if (!S.opts().cadLine) S.saveOpts({...S.opts(), cadLine: true}); }); await t.sheet(paul); await page.waitForSelector('.cadr-line', {state: 'attached'});
             await page.evaluate(() => { const s = document.querySelector('.cadr-line').closest('.fsec'); if (s?.classList.contains('is-folded')) s.querySelector('[data-fsec-chev], [data-fsec-fold]').click(); }); // sur téléphone, la section est repliée au départ
-            await page.locator('.cadr-line').scrollIntoViewIfNeeded(); ok(/Aucune parcelle/.test(await page.innerText('.cadr-line')), 'option allumée : la ligne'); await fits('.cadr-line', 'ligne'); await t.shot('ligne');
+            await page.locator('.cadr-line').scrollIntoViewIfNeeded(); await page.waitForFunction(() => document.querySelector('.cadr-line [data-cadr-add]')); /* un bloc éloigné n'est dessiné qu'en arrivant à l'écran (app-fiche-lazy.js) */ await t.calm(); ok(/Aucune parcelle/.test(await page.innerText('.cadr-line')), 'option allumée : la ligne'); await fits('.cadr-line', 'ligne'); await t.shot('ligne');
             await page.click('.cadr-line [data-cadr-add]'); await page.waitForSelector('dialog.cadr-dlg'); await t.shut(); t.clean();
         }); }
 

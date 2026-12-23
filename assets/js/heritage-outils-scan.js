@@ -656,7 +656,7 @@
         const rows = () => [[T('Mesure'), T('Sorte'), T('Valeur'), T('En mètres (ou m², degrés)')], ...st.shapes.map((s, i) => { const m = measureOf(s); return [s.label || `${T({line: 'Longueur', poly: 'Ligne brisée', area: 'Surface', angle: 'Angle'}[s.t])} ${i + 1}`, T({line: 'Longueur', poly: 'Ligne brisée', area: 'Surface', angle: 'Angle'}[s.t]), fmt(m), m.kind === 'angle' ? nf(m.base, 1) : mpp() ? nf(m.base, 4) : '']; })];
         async function save() {
             st.name = sh.name() || st.name; sh.status('saving');
-            try { await saveProject('measure', st, {media: st.media, calib: st.calib, shapes: st.shapes, region: st.region, ulong: st.ulong, usurf: st.usurf}, img ? thumbOf(img) : '', [st.media?.title, A().plural ? A().plural(st.shapes.length, 'mesure') : ''].filter(Boolean).join(' · ')); sh.status('saved'); o.onSaved?.(st.id); }
+            try { await saveProject('measure', st, {media: st.media, calib: st.calib, shapes: st.shapes, region: st.region, ulong: st.ulong, usurf: st.usurf}, img ? thumbOf(img) : '', [st.media?.title, A().plural ? A().plural(st.shapes.length, 'mesure prise', 'mesures prises') : ''].filter(Boolean).join(' · ')); sh.status('saved'); o.onSaved?.(st.id); }
             catch (e) { sh.status('error'); toast(e.message, 'error'); }
         }
         const need = () => { if (st.media) return true; toast(T('Choisis d’abord une image.'), 'error'); return false; };
