@@ -193,7 +193,9 @@ async function start(o = {}) {
     const attach = page => {
         page.inflight = 0; page.lastNet = Date.now(); page.pend = new Map();
         page.on('request', q => { page.inflight++; page.lastNet = Date.now(); page.pend.set(q, Date.now()); });
-        const end = q => { page.inflight = Math.max(0, page.inflight - 1); page.lastNet = Date.now(); page.pend.delete(q); };
+        const end = q => { if (!page.pend.delete(q)) return; page.inflight = Math.max(0, page.inflight - 1); page.lastNet = Date.now(); };
+        // les réglages envoyés (save_settings) : l'app ne lit pas la réponse, le navigateur ne signale donc jamais leur fin ; la réponse arrivée suffit (sinon « réseau calme » attend 30 s à chaque écran)
+        page.on('response', r => { if (/[?&]action=save_settings\b/.test(r.url())) end(r.request()); });
         page.on('requestfinished', end); page.on('requestfailed', q => { end(q); const f = q.failure()?.errorText || ''; if (q.url().startsWith(url) && !/ERR_ABORTED/.test(f)) errs.push(`requête coupée ${f} ${q.url().slice(url.length, url.length + 160)}`); });
         page.on('pageerror', e => errs.push('JS ' + String(e && e.stack || e).split('\n').slice(0, 4).join(' ⏎ ').slice(0, 600)));
         page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR_/.test(m.text())) errs.push('console ' + m.text().slice(0, 400)); });

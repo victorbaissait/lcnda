@@ -2354,7 +2354,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             if(initialRoute.maintenanceTab)state.maintenanceTab=initialRoute.maintenanceTab;
             applyEnqRoute(initialRoute);
             await setModule((urlPersonId ? 'personnes' : (initialRoute.module || 'dashboard')), false);
-            if(!urlPersonId)updateBrowserRoute(moduleHash(state.module),false,state.module);
+            if(!urlPersonId)updateBrowserRoute(subHash(state.module)||moduleHash(state.module),false,state.module);
             setTimeout(()=>{const f=appPart('inseeStartup');if(f)f();else checkInseeRemote();},8000); // décès INSEE : reprendre une installation, nouveaux fichiers (une fois par jour ; app-recherche.js)
         } catch (error) {
             $('#workspace').innerHTML = errorState(error);
@@ -2907,7 +2907,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         document.documentElement.setAttribute('data-page-ouverte',module); // 🧩 Fond des pages : « Sur quelles pages » (app-fond.js)
         const renderToken=++state.workspaceToken;
         persistUiState();
-        const hash=moduleHash(module);
+        const hash=(!pushHash&&subHash(module))||moduleHash(module);
         saveLastRoute(hash);
         updateBrowserRoute(hash,pushHash,module);
         state.personRouteFresh=module==='personnes'; // la fiche choisie juste après remplace cette adresse (pas deux entrées)
@@ -3005,6 +3005,8 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         state.peopleScope=want;state.personTab=want?'animals':'all';markNavActive();
         $('#sidebar-title').textContent=want?'Animaux':'Personnes';renderSidebar();loadPeople();
     }
+    /** ✨ « #tresors/etiquettes-archives?boite=… » (code QR d’une boîte, lien, ← du navigateur) : l’adresse demandée reste entière, le trésor la lit en se dessinant (heritage-tresors.js) */
+    const subHash=module=>module==='tresors'&&/^#tresors\/[\w-]{1,80}(\?[^#\s]{0,600})?$/.test(location.hash)?location.hash:'';
     function moduleHash(module=state.module){
         if(module==='maintenance')return `#maintenance/${encodeURIComponent(state.maintenanceTab||'issues')}`;
         if(module==='enquetes'&&!Number(state.currentInvestigationId)&&!Number(state.currentBattueId)&&!Number(state.currentBoardId)&&ENQ_HASH_PARTS.includes(state.enquetesTab)&&state.enquetesTab!=='enquetes')return `#enquetes/${state.enquetesTab}`;

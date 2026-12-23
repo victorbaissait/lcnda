@@ -292,6 +292,10 @@ echo 'ok';`);
                         // (about:blank d’abord : un simple changement de # ne recharge pas la page)
                         await p.goto('about:blank'); await p.goto(base + '#tresors/etiquettes-archives?boite=Bo%C3%AEte%20A', {waitUntil: 'domcontentloaded', timeout: 180000});
                         await p.waitForSelector('[data-i2b-box]', {timeout: 120000}); assert.match(await p.textContent('[data-i2b-box]'), /Livret de famille de Paul/);
+                        assert.match(await p.evaluate(() => location.hash), /^#tresors\/etiquettes-archives\?boite=/, 'l’adresse reste entière (favori, page rechargée)');
+                        // un autre écran, puis ← du navigateur : la boîte, pas l'accueil des Trésors
+                        await p.evaluate(() => window.LCNDA_APP.setModule('listes')); await p.waitForFunction(() => window.LCNDA_APP.state.module === 'listes' && !document.querySelector('[data-i2b-box]'), null, {timeout: 60000});
+                        await p.goBack(); await p.waitForSelector('[data-i2b-box]', {timeout: 60000});
                     } finally { await ctx.close(); }
                 });
                 await t('🎼 air fredonné de bout en bout : un son → les notes et la partition → une note corrigée → gardé (MusicXML, MIDI prêts)', async () => {

@@ -207,6 +207,8 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; }; const eq = (a, b, m) 
         const shot = async name => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png') }); } };
         await page.goto(base); await page.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.openWorkbook && window.LCNDA_EXT.sheetBase && window.LCNDA_SHEET);
         const ed = () => 'window.LCNDA_EXT.tableurInternals.current';
+        /** attendre un état du tableur : relu depuis Node (dans la page, « eval » est refusé par la politique de sécurité dès le deuxième regard) */
+        const untilEd = async (fn, arg, max = 30000) => { for (const end = Date.now() + max; ;) { if (await page.evaluate(fn, arg)) return; if (Date.now() > end) throw new Error('attente trop longue : ' + String(fn).slice(0, 120)); await new Promise(r => setTimeout(r, 100)); } };
         await page.evaluate(() => window.LCNDA_EXT.openWorkbook({ name: 'Essai base' }));
         await page.waitForSelector('.xl-dlg[open]');
         await page.click('[data-xl-menu="Données"] summary');
@@ -221,7 +223,7 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; }; const eq = (a, b, m) 
         await page.waitForFunction(() => document.querySelector('.xl-base-col[data-bk="spouse"]') && document.querySelector('.xl-base-dlg [data-bgo]:not([disabled])'));
         await shot('remplir');
         await page.click('.xl-base-dlg [data-bgo]');
-        await page.waitForFunction(e => eval(e).S().link?.n === 6, ed());
+        await untilEd(e => eval(e).S().link?.n === 6, ed());
         const info = await page.evaluate(e => { const x = eval(e), sh = x.S(); return { name: sh.name, head: [0, 1, 2, 3, 4, 5, 6, 7].map(c => sh.cells[window.LCNDA_SHEET.addr(0, c)]?.v), A2: sh.cells.A2, dv: sh.dv.map(d => d.kind) }; }, ed());
         eq(info.head, ['Personne', 'Génération', 'Naissance', 'Lieu de naissance', 'Décès', 'Âge au décès', 'Métier', 'Conjoint'], 'en-têtes dans l’ordre choisi');
         ok(info.A2.ref?.kind === 'person' && info.dv.includes('person') && info.dv.includes('place'), 'cellules « personne » reliées, menu de choix posé sur la colonne');
@@ -232,7 +234,7 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; }; const eq = (a, b, m) 
         await page.evaluate(([e, r]) => { const x = eval(e), sh = x.S(); x.begin('note'); x.put(sh, window.LCNDA_SHEET.addr(r, 9), { v: 'note de Jean' }); x.commit(); x.render(); }, [ed(), jeanRow]);
         await page.evaluate(async () => { const A = window.LCNDA_APP; await A.api('save_person', {}, { method: 'POST', body: { first_name: 'Zoé', last_name: 'AARON', gender: 'female' } }); await A.api('save_person', {}, { method: 'POST', body: { id: 1, first_name: 'Jean-Baptiste', last_name: 'MARTIN', gender: 'male' } }); });
         await page.click('[data-xl-baselink] [data-bl="sync"]');
-        await page.waitForFunction(e => eval(e).S().link?.n === 7, ed());
+        await untilEd(e => eval(e).S().link?.n === 7, ed());
         const moved = await page.evaluate(e => { const x = eval(e), sh = x.S(), S = window.LCNDA_SHEET; for (let r = 1; r <= 7; r++) if (sh.cells[S.addr(r, 9)]?.v === 'note de Jean') return sh.cells[S.addr(r, 0)]; return null; }, ed());
         eq(moved, { v: 'Jean-Baptiste MARTIN', ref: { kind: 'person', id: 1 } }, '↻ Relire : la note suit la ligne de sa fiche, le nom a changé');
         await page.evaluate(e => eval(e).undo(), ed());
@@ -245,10 +247,10 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; }; const eq = (a, b, m) 
         await page.evaluate(() => { const E = window.LCNDA_EXT, t = E.sheetTemplates.find(x => x.key === 'census'); E.openWorkbook({ data: t.make(), name: t.name }); });
         await page.waitForSelector('[data-xl-baselink] [data-bl-year]');
         await page.selectOption('[data-xl-baselink] [data-bl-year]', '1906');
-        await page.waitForFunction(e => eval(e).S().link.year === 1906, ed());
+        await untilEd(e => eval(e).S().link.year === 1906, ed());
         eq(await page.evaluate(e => { const x = eval(e), S = window.LCNDA_SHEET; return [S.addr(2, 5), x.S().cells[S.addr(2, 5)].v, x.S().cells.D1.v]; }, ed()), ['F3', 'Année de naissance', 1906], '1906 : année et lieu de naissance au lieu de l’âge');
         await page.selectOption('[data-xl-baselink] [data-bl-year]', '1836');
-        await page.waitForFunction(e => eval(e).S().link.year === 1836, ed());
+        await untilEd(e => eval(e).S().link.year === 1836, ed());
         await page.evaluate(e => { const x = eval(e), S = window.LCNDA_SHEET, sh = x.S();
             const rows = [[1, 1, 'MARTIN', 'Jean', 'laboureur', 62, null, 'marié'], [1, 1, 'MARTIN', 'Marie', 'fileuse', 58, null, 'mariée'], [2, 2, 'DURAND', 'Pierre', 'meunier', 45], [3, 3, 'BERNARD', 'Louis', '', 214]];
             x.begin('saisie'); rows.forEach((r, i) => r.forEach((v, j) => { if (v != null && v !== '') x.put(sh, S.addr(3 + i, j), { v }); })); x.put(sh, 'B1', { v: 'Saint-Martin', ref: { kind: 'place', id: 1 } }); x.commit(); x.render(); }, ed());

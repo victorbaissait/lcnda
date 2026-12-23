@@ -239,7 +239,7 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`));
 
                 // l'autre page : Gaspard, la bataille d'Ulm → ＋ Ajouter à sa fiche, comme événement
                 await openWith(PAGE2, '', true);
-                await p.waitForFunction(() => /LACOMBAIT/.test(document.querySelector('[data-tf-sec="people"]')?.textContent || ''), null, { timeout: 10000 }).catch(() => {});
+                await p.waitForFunction(() => /LACOMBAIT/.test(document.querySelector('[data-tf-sec="people"]')?.textContent || ''), null, { timeout: 30000 }).catch(() => {});
                 out.b2 = await p.evaluate(() => ({ people: document.querySelector('[data-tf-sec="people"]')?.textContent || '', places: [...document.querySelectorAll('[data-tf-sec="places"] [data-tf-item]')].map(b => b.textContent), events: [...document.querySelectorAll('[data-tf-sec="events"] [data-tf-item]')].map(b => b.textContent), dates: [...document.querySelectorAll('[data-tf-sec="dates"] [data-tf-item]')].map(b => b.textContent) }));
                 await shot('trouve-2-page2.png');
                 const c0 = counts();

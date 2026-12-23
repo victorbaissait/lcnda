@@ -249,7 +249,10 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             for (const k of ['genealogie-side-order', 'genealogie-dashboard-blocks', 'genealogie-design']) assert.equal(s[k], preset.settings[k], `revenu : ${k}`);
             assert.deepEqual(JSON.parse(s['lcnda-ld:hist_gares']), {q: 'brive', crit: [], sort: 'name', dir: 'desc', view: 'table', hide: ['code'], gps: true}, 'colonne GPS et tri revenus, la recherche tapée d’ici reste');
             assert.equal(s['lcnda-photomaps-shape'], null, 'un réglage absent de l’ensemble revient au départ');
-            assert.equal(s['genealogie-artist-keys'], JSON.stringify({discogs: 'AUTRE-JETON'}), 'le jeton d’ici ne bouge pas');
+            // au démarrage, un jeton de l'ancien emplacement est rangé, chiffré, dans « 🔑 Mes clés » (heritage-mes-cles.js, migrate) : celui d'ici y reste, celui de l'ensemble ne revient nulle part
+            assert.equal(s['genealogie-artist-keys'], null, 'plus de jeton en clair dans le navigateur'); assert.ok(!(await page.evaluate(() => JSON.stringify({...localStorage}))).includes('JETON-SECRET'), 'le jeton d’avant ne revient pas');
+            const cles = await page.evaluate(() => window.LCNDA_APP.api('mes_cles')), mine = cles.items.filter(i => i.service === 'discogs');
+            assert.equal(mine.length, 1, 'le jeton d’ici est gardé'); assert.match(mine[0].hint, /ETON$/, 'c’est bien celui d’ici'); assert.ok(!JSON.stringify(cles).includes('AUTRE-JETON'), 'jamais montré en entier');
             assert.equal(s['lcnda-langue'], 'fr'); assert.equal(s['genealogie-tx-draft-new'], 'mon brouillon', 'le brouillon reste');
             assert.equal(JSON.parse(s['genealogie-design']).preset, 'dark', 'le thème');
             await page.reload({waitUntil: 'load'}); await page.waitForTimeout(1200);

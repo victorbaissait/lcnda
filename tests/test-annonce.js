@@ -26,7 +26,7 @@ const src = f => fs.readFileSync(path.join(appRoot, f), 'utf8');
 const MOD = 'assets/js/heritage-annonce.js';
 
 function loadModule() {
-    const w = { LCNDA_EXT: {}, LCNDA_I18N: null };
+    const w = { LCNDA_EXT: {}, LCNDA_I18N: null, LCNDA_NOMS_DATES: require('../assets/js/app-noms-dates.js') }; // le retrait des noms est celui de toute l'app
     const doc = { body: { classList: { contains: () => false } }, documentElement: { lang: 'fr' }, addEventListener() {} };
     new Function('window', 'document', src(MOD))(w, doc);
     return w.LCNDA_EXT.annonce;
@@ -267,8 +267,8 @@ echo json_encode(['inv' => $inv, 'm' => $m, 'lucie' => $lucie]);`));
         assert.match(m, /blur\(\$\{Math\.max\(6, u \* 6\)\}px\)/, 'même flou que Partager sans risque'); assert.match(m, /S\.api\.composite\(im, \{layers: false, extraBlur: rects\}\)/);
         const real = new RegExp(`\\b(${['DUP' + 'ONT', 'MAR' + 'TIN', 'BER' + 'NARD'].join('|')})\\b`); assert.doesNotMatch(src('tests/test-annonce.js') + m + php, real);
     });
-    await t('branché : index.php (?v=2 pour le script, après l’enquête photo), feuille de style ; api.php ; bouton de l’enquête et clé « annonce » de la barre ; bloc « annonces » ; enquête photo (barre et ⤓)', () => {
-        const idx = src('index.php'); assert.match(idx, /heritage-annonce\.js\?v=2"/); assert.match(idx, /assets\/css\/annonce\.css\?v=1"/);
+    await t('branché : index.php (un ?v= pour le script, après l’enquête photo), feuille de style ; api.php ; bouton de l’enquête et clé « annonce » de la barre ; bloc « annonces » ; enquête photo (barre et ⤓)', () => {
+        const idx = src('index.php'); assert.match(idx, /heritage-annonce\.js\?v=\d+"/); assert.match(idx, /assets\/css\/annonce\.css\?v=1"/);
         assert.ok(idx.indexOf('heritage-annonce.js') > idx.indexOf('heritage-enquete-photo.js?v='));
         assert.match(src('api.php'), /\$action === 'annonce' \|\| \$action === 'annonce_write'.*\n.*lib\/annonces\.php/);
         assert.match(src('assets/js/app-enquetes.js'), /data-enq-annonce="\$\{Number\(id\)\}"/);
