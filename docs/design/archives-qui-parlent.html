@@ -468,4 +468,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.tout){const p=P().map(x=>x.checked),m=(f)=>{P().forEach((x,i)=>$$(`[data-pick="${x.dataset.pick}"]`).forEach(y=>y.checked=f(i)));compte()};m(()=>d.tout==='1');info(d.tout==='1'?'Tout est coché.':'Tout est décoché.',()=>m(i=>p[i]))}
  else if(b.id==='ar-copie'){const l=P(),f=x=>`${x.dataset.pick}. ${x.dataset.t}`,o=l.filter(x=>x.checked),n=l.filter(x=>!x.checked),t=`Les archives qui parlent, mes choix\n${o.length===l.length?'Je veux tout.':`Je veux :\n${o.map(f).join('\n')||'rien'}\nPas maintenant :\n${n.map(f).join('\n')}`}`,z=$('#ar-txt'),q=$('#ar-dit');z.value=t;Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>q.textContent='Copié. Colle-le dans la conversation.',()=>{z.hidden=false;z.focus();z.select();q.textContent='À copier d’ici, puis à coller dans la conversation :'})}});
 Object.keys(D).forEach(c=>{pose(c);R[c]()});compte();if(innerWidth>860)$('#a12 .two details').open=true;
+/* une nouvelle version de la page garde ce qui est coché et changé */
+const hot=window.claude?.hot,garde=()=>({S:copie(S),p:P().map(x=>x.checked)}),rend=d=>{if(!d?.S)return;Object.keys(D).forEach(c=>{if(!d.S[c])return;S[c]=d.S[c];pose(c);R[c]()});P().forEach((x,i)=>$$(`[data-pick="${x.dataset.pick}"]`).forEach(y=>y.checked=d.p?.[i]!==false));compte()};
+hot?.snapshot?.(garde);if(hot?.ready)hot.ready(rend);else rend(hot?.data);
 }</script>
