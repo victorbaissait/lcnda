@@ -132,7 +132,7 @@ function cp8_variant_people(PDO $pdo, array $q): array
     $hidden = cp_hidden($pdo); $last = []; $group = [];
     foreach ($pdo->query('SELECT id, last_name, surname_group_id FROM persons') as $p) { $last[(int) $p['id']] = trim((string) $p['last_name']); $group[(int) $p['id']] = (int) $p['surname_group_id']; }
     $variants = [];
-    foreach ($pdo->query("SELECT person_id, last_name, from_year, to_year, date_text FROM name_variants WHERE trim(COALESCE(last_name,''))<>'' ORDER BY person_id, position, id") as $v) {
+    foreach ($pdo->query("SELECT person_id, last_name, from_year, to_year, date_text FROM name_variants WHERE COALESCE(type,'')<>'misread' AND trim(COALESCE(last_name,''))<>'' ORDER BY person_id, position, id") as $v) {
         $y1 = $v['from_year'] !== null ? (int) $v['from_year'] : (preg_match('/\b(\d{3,4})\b/', (string) $v['date_text'], $m) ? (int) $m[1] : null);
         $variants[(int) $v['person_id']][] = [mb_substr(trim((string) $v['last_name']), 0, 80), $y1, $v['to_year'] !== null ? (int) $v['to_year'] : null];
     }

@@ -457,6 +457,7 @@ async function browserPart(base) {
                 const where = i => p.$eval(`[data-cq3g-cell="${i}"]`, e => e.getAttribute('aria-label'));
                 await p.focus('[data-cq3g-cell="0"]'); for (const k of ['ArrowDown', 'ArrowDown', 'ArrowRight']) await p.keyboard.press(k);
                 assert.match(await where(0), /colonne 2, ligne 3/, 'bougé aux flèches');
+                await p.$eval('[data-cq3g-board]', e => e.scrollIntoView({block: 'center'})); // la grille entière à l'écran, comme à la main : la barre des boutons, en bas, cachait l'arrivée
                 await p.dragAndDrop('[data-cq3g-cell="1"]', '[data-cq3g-slot="5,1"]'); assert.match(await where(1), /colonne 6, ligne 2/, 'glissé-déposé');
                 await p.click('[data-cq3g-cell="0"]'); await p.fill('[data-cq3g-code]', 'CZE');
                 await p.selectOption('[data-cq3g-shape]', 'hex'); assert.ok(await p.$('[data-cq3g-board].cq3g-hex'), 'alvéoles');

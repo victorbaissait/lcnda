@@ -13,7 +13,7 @@ html[data-theme="dark"] .rm { --rm-ok: #5fcf86; }
 .rm-f { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 10px; align-items: center; }
 .rm-f > label, .rm-f > span:not(.ob-row) { font-weight: 700; font-size: 13px; }
 .rm-f input[type=text] { width: 100%; }
-.rm-f input[type=date], .rm-f input[type=time] { border: 2px solid var(--ob-ink); border-radius: 0; background: var(--ob-bg); color: var(--ob-ink); font: inherit; padding: 5px 6px; max-width: 100%; }
+.rm-f input[type=date], .rm-f input[data-ui-time] { border: 2px solid var(--ob-ink); border-radius: 0; background: var(--ob-bg); color: var(--ob-ink); font: inherit; padding: 5px 6px; max-width: 100%; }
 @media (max-width: 520px) { .rm-f { grid-template-columns: minmax(0, 1fr); } }
 .rm-found { display: inline-block; margin-left: 6px; border: 1.5px solid var(--rm-ok); color: var(--rm-ok); font-size: 11px; font-weight: 700; padding: 0 5px; text-transform: none; }
 .rm-to { word-break: break-word; color: var(--ob-muted); }

@@ -428,7 +428,7 @@
     // a4 = A4 couché (paysage), a4p = A4 debout (portrait), banner = bandeau 3:1, 916 = vertical 9:16 (téléphone, stories)
     const RATIOS = {'169': 16 / 9, a4: 297 / 210, a4p: 210 / 297, carre: 1, banner: 3, '916': 9 / 16};
     function finish(svg, spec) {
-        const r = RATIOS[spec?.o?.format]; if (!r || typeof svg !== 'string') return svg;
+        const r = RATIOS[spec?.o?.format]; if (!r || typeof svg !== 'string' || R()?.isBleed?.(spec)) return svg; // 🛰 vu d'en haut : le paysage prend lui-même cette forme
         const m = svg.match(/^<svg\b[^>]*viewBox="0 0 ([\d.]+) ([\d.]+)"/); if (!m) return svg;
         const W = Number(m[1]), H = Number(m[2]); let W2 = W, H2 = H;
         if (W / H > r) H2 = W / r; else W2 = H * r;

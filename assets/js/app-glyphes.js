@@ -311,7 +311,7 @@
                 <button type="button" class="button small secondary" data-gl-fav>${esc(isFav ? T('☆ Retirer des favoris') : T('⭐ Mettre en favori'))}</button>
                 ${isFav ? `<button type="button" class="button small secondary" data-gl-mv="-1" title="${esc(T('Plus tôt dans les favoris'))}" aria-label="${esc(T('Plus tôt dans les favoris'))}">←</button><button type="button" class="button small secondary" data-gl-mv="1" title="${esc(T('Plus tard dans les favoris'))}" aria-label="${esc(T('Plus tard dans les favoris'))}">→</button>` : ''}
                 <button type="button" class="button small secondary" data-gl-copy>${esc(T('⧉ Copier'))}</button>
-                <button type="button" class="button small secondary" data-gl-mx aria-label="${esc(T('Fermer'))}" title="${esc(T('Fermer'))}">✕</button>`;
+                <button type="button" class="button small secondary" data-gl-mx aria-label="${esc(T('Fermer'))}" title="${esc(T('Fermer'))}">×</button>`;
             m.hidden = false;
         };
         const closeMenu = () => { const m = host.querySelector('[data-gl-menu]'); if (m) { m.hidden = true; m.innerHTML = ''; } menuFor = ''; };

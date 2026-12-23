@@ -1,6 +1,6 @@
 /* LCNDA — ⊞ Comparer : la planche de cartes qui bougent ensemble (assets/js/heritage-cartes-comparer.js ;
    maquette : docs/design/cartes-comparer.html). Bordures noires, coins droits, ombre bleue décalée ; thème sombre ; rien ne déborde à 390 px. */
-.mpl-dlg { width: min(1180px, calc(100vw - 32px)); max-width: calc(100vw - 32px); max-height: calc(100dvh - 24px); padding: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 0; }
+.mpl-dlg { width: var(--modal-xl); max-width: calc(100vw - 32px); max-height: calc(100dvh - 24px); padding: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 0; }
 .mpl-dlg:not([open]) { display: none; }
 .mpl-head { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px 8px; border-bottom: 2px solid var(--ink, #111); }
 .mpl-head-t { flex: 1; min-width: 0; }

@@ -148,7 +148,7 @@
         dlg.querySelectorAll('[data-me-museum-del]').forEach(b => b.addEventListener('click', guard(async () => { if (!await A().confirmBox('Supprimer ce musée reçu ?', {title: 'Supprimer le musée', okLabel: 'Supprimer le musée'})) return; await post('delete_museum', {id: b.dataset.meMuseumDel}); toast('Musée supprimé.'); dlg.close(); openEditor(0, 0); })));
         dlg.querySelector('[data-me-import]').addEventListener('click', () => {
             const input = Object.assign(document.createElement('input'), {type: 'file', accept: '.zip,application/zip'});
-            input.addEventListener('change', guard(async () => { if (!input.files[0]) return; const fd = new FormData(); fd.append('file', input.files[0]); toast('Import du musée…'); const r = await postForm('museum_import', fd); toast('Musée importé : il est dans « Musées ».'); (r.warnings || []).forEach(w => toast(w, 'error', {duration: 20000})); dlg.close(); openEditor(r.id, 0); }));
+            input.addEventListener('change', guard(async () => { if (!input.files[0]) return; const fd = new FormData(); fd.append('file', input.files[0]); toast('Import du musée…'); const r = await postForm('museum_import', fd); toast('Musée importé : il est dans « Musées ».'); dlg.close(); openEditor(r.id, 0); ext.warnings(r.warnings); }));
             input.click();
         });
         dlg.querySelectorAll('[data-me-book-del]').forEach(b => b.addEventListener('click', () => A().deleteWithUndo({action: 'delete_museum_guestbook', body: {id: b.dataset.meBookDel}, type: 'museum_guestbook', id: b.dataset.meBookDel, message: i18n('Message du livre d’or supprimé'), after: () => again()}))); // H7 : ↶ Annuler au lieu de demander
@@ -893,7 +893,7 @@
             ${houses.length ? `<form class="h-mh-body" data-mh-form>
                 <label class="h-mh-f">${esc(i18n('La maison'))}<select data-mh-house-pick>${houses.map(h => `<option value="${h.id}" ${h.id === st.house ? 'selected' : ''}>${esc(houseLabel(h))}</option>`).join('')}</select></label>
                 <small class="muted">${esc(i18n('Seuls tes plans de maison sont proposés. Les meubles, les personnes liées et les notes de la maison ne sont pas repris.'))}</small>
-                <div data-mh-preview aria-live="polite"><p class="muted">${esc(i18n('Chargement…'))}</p></div>
+                <div data-mh-preview aria-live="polite"><p class="muted">${window.LCNDA_UI.spinner(i18n('Chargement…'), {inline: true})}</p></div>
                 ${chk('names', esc(i18n('Garder les noms des pièces (Cuisine, Atelier…)')))}
                 ${chk('doors', esc(i18n('Les portes deviennent des passages entre salles')))}
                 ${chk('stairs', esc(i18n('Poser un 🪜 escalier là où la maison en a un')))}

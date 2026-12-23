@@ -208,7 +208,7 @@
     }
 
     /* ═════════════ 📜 crédits et licences (15) ═════════════ */
-    const BASEMAPS = [['Natural Earth', 'domaine public', 'https://www.naturalearthdata.com/'], ['IGN Admin Express', 'Licence Ouverte 2.0', 'https://geoservices.ign.fr/adminexpress'], ['OpenStreetMap', 'ODbL · © les contributeurs', 'https://www.openstreetmap.org/copyright'], ['Eurostat GISCO (NUTS)', '© EuroGeographics', 'https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units'], ['U.S. Census Bureau (comtés)', 'domaine public', 'https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html']];
+    const BASEMAPS = [['Natural Earth', 'domaine public', 'https://www.naturalearthdata.com/'], ['NASA — la Terre de jour (Blue Marble) et de nuit (Black Marble)', 'domaine public', 'https://earthobservatory.nasa.gov/features/NightLights'], ['IGN Admin Express', 'Licence Ouverte 2.0', 'https://geoservices.ign.fr/adminexpress'], ['OpenStreetMap', 'ODbL · © les contributeurs', 'https://www.openstreetmap.org/copyright'], ['Eurostat GISCO (NUTS)', '© EuroGeographics', 'https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units'], ['U.S. Census Bureau (comtés)', 'domaine public', 'https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html']];
     /* 🌊 Fleuves et bassins (heritage-diagram-fleuves.js ; packs à installer, scripts/fleuves-bassins/LICENCES.txt) : les rivières d'OpenStreetMap
      *  par pays sont des bases dérivées, publiées sous ODbL 1.0 comme leur source */
     const RIVERS = [['BD TOPAGE® (IGN, OFB), Sandre — rivières de France', 'Licence Ouverte 2.0', 'https://www.sandre.eaufrance.fr/'],

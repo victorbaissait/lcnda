@@ -8,8 +8,35 @@
     svg[data-lc-th].lc-th-night { background: var(--lc-th-bg); }
     svg[data-lc-th].lc-th-fg { color: var(--lc-th-ink) !important; }
     svg[data-lc-th] .lc-th-tx { fill: var(--lc-th-ink) !important; }
+    svg[data-lc-th] .lc-th-keep { fill: var(--lc-th-fg0) !important; }
+    svg[data-lc-th] svg.lc-th-fg { color: var(--lc-th-ink) !important; }
     svg[data-lc-th] .lc-th-ln { stroke: var(--lc-th-ink) !important; }
     svg[data-lc-th] .lc-th-sep { stroke: var(--lc-th-sepc) !important; }
+    /* un plan « vu d'en haut », à plat : ses couleurs claires deviennent celles du fond sombre (les mêmes que V.plan.CLAIR et V.plan.SOMBRE, app-vue-haut-plan.js) */
+    svg[data-plat="1"][data-lc-th="dark"] [data-pc] [fill="#080808"] { fill: #ececec; }
+    svg[data-plat="1"][data-lc-th="dark"] [data-pc] [stroke="#080808"] { stroke: #ececec; }
+    svg[data-plat="1"][data-lc-th="dark"] [data-pc] [fill="#ffffff"] { fill: #1d1f23; }
+    svg[data-plat="1"][data-lc-th="dark"] [data-pc] [stroke="#ffffff"] { stroke: #1d1f23; }
+    svg[data-plat="1"][data-lc-th="dark"] [data-pc] [fill="#f0f2f5"] { fill: #282b31; }
+    svg[data-plat="1"][data-lc-th="dark"] [data-pc] [stroke="#f0f2f5"] { stroke: #282b31; }
+    svg[data-plat="1"][data-lc-th="dark"] [data-pc] [fill="#cfd4db"] { fill: #434852; }
+    svg[data-plat="1"][data-lc-th="dark"] [data-pc] [stroke="#cfd4db"] { stroke: #434852; }
+    svg[data-plat="1"][data-lc-th="dark"] [data-pc] [fill="#5b626c"] { fill: #a9b0bb; }
+    svg[data-plat="1"][data-lc-th="dark"] [data-pc] [stroke="#5b626c"] { stroke: #a9b0bb; }
+    svg[data-plat="1"][data-lc-th="dark"] [data-pc] [fill="#055dff"] { fill: #5c97ff; }
+    svg[data-plat="1"][data-lc-th="dark"] [data-pc] [stroke="#055dff"] { stroke: #5c97ff; }
+    svg[data-plat="1"][data-lc-th="dark"] [data-pc] [fill="#dce8ff"] { fill: #20355f; }
+    svg[data-plat="1"][data-lc-th="dark"] [data-pc] [stroke="#dce8ff"] { stroke: #20355f; }
+    svg[data-plat="1"][data-lc-th="dark"] [data-pc] [fill="#1d4ed8"] { fill: #3f74e6; }
+    svg[data-plat="1"][data-lc-th="dark"] [data-pc] [stroke="#1d4ed8"] { stroke: #3f74e6; }
+    svg[data-plat="1"][data-lc-th="dark"] [data-pc] [fill="#14804a"] { fill: #4cc38a; }
+    svg[data-plat="1"][data-lc-th="dark"] [data-pc] [stroke="#14804a"] { stroke: #4cc38a; }
+    svg[data-plat="1"][data-lc-th="dark"] [data-pc] [fill="#d92d20"] { fill: #ff6b5e; }
+    svg[data-plat="1"][data-lc-th="dark"] [data-pc] [stroke="#d92d20"] { stroke: #ff6b5e; }
+    svg[data-plat="1"][data-lc-th="dark"] [data-pc] [fill="#198754"] { fill: #1f9a61; }
+    svg[data-plat="1"][data-lc-th="dark"] [data-pc] [stroke="#198754"] { stroke: #1f9a61; }
+    svg[data-plat="1"][data-lc-th="dark"] [data-pc] [fill="#cfe9dc"] { fill: #1c3b2d; }
+    svg[data-plat="1"][data-lc-th="dark"] [data-pc] [stroke="#cfe9dc"] { stroke: #1c3b2d; }
     svg[data-lc-th] { transition: background-color .2s; }
 }
 @media (prefers-reduced-motion: reduce) { svg[data-lc-th] { transition: none; } }

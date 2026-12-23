@@ -1,0 +1,28 @@
+Population des communes de France livrée avec l'app (diagramme « La France de nuit, à l'époque »)
+
+population-communes.json.gz
+  ©Insee – Source(s) : Insee, recensements de la population.
+  Séries historiques de population par commune, 1876 à 2025 (France hors Mayotte, communes au 1er janvier 2026), mises en ligne en décembre 2026.
+  https://www.insee.fr/fr/statistiques/3698339
+  Licence Ouverte / Open Licence 2.0 (Etalab) : https://www.etalab.gouv.fr/licence-ouverte-open-licence/
+  Gardé : 22 recensements (1876, 1881, 1886, 1891, 1896, 1901, 1906, 1911, 1921, 1926, 1931, 1936, 1954, 1962, 1968, 1975, 1982, 1990, 1999, 2006,
+  2015, 2025), 34 877 communes (Paris : ses 20 arrondissements). Les nombres sont ceux de l'Insee, sans arrondi.
+  Sans chiffre chez l'Insee : la Corse avant 1936 ; la Guadeloupe, la Martinique et La Réunion avant 1954 (quatre communes de La Réunion : 1962) ;
+  la Guyane avant 1962.
+
+Population des départements avant 1876 (et de la Corse jusqu'en 1921), en millièmes de la population de 1876 (Corse : de 1936)
+  Insee, Données historiques de la Statistique générale de France (SGF) — Recensements de 1851 à 1921, tableau REC_T234
+  (« Population légale par département aux divers recensements », 1801 à 1921), déjà livré avec l'app : assets/data/tn2-sgf-recensements.json.gz
+  https://www.insee.fr/fr/statistiques/2653233 — Licence Ouverte 2.0 (Etalab), « Source : Insee »
+  Deux chiffres mal recopiés dans ce tableau sont remplacés par ceux des autres tableaux de la même source :
+  Eure-et-Loir 1801 (257 793, tableaux TERR_T86 et TERR_T117) et Meuse 1861 (305 540, tableaux REC_T01, REC_T08 et REC_T24).
+  Départements qui ont changé de limites : Meurthe et Moselle comptées ensemble avant 1872, Haut-Rhin avec Belfort, Var suivi sans l'arrondissement
+  de Grasse, Alpes-Maritimes et Savoies d'après 1861.
+  Avant 1876, le nombre d'une commune est donc ESTIMÉ (sa part de 1876 dans la population du département) : l'app l'écrit sur l'image.
+
+Noms et centres des communes
+  Déjà dans l'app : assets/data/cc-communes.json.gz (IGN et Etalab, via france-geojson, Licence Ouverte 2.0).
+  Ajoutés ici, pour 179 communes absentes de cette liste : geo.api.gouv.fr (Etalab, Licence Ouverte 2.0) et, pour les arrondissements de Paris,
+  IGN Admin Express (Licence Ouverte 2.0), déjà dans assets/data/geo/fr-arrondissements-plm.json.
+
+Fabriqué le 23 décembre 2026 : scripts/build-vue-terre-population.py (le fichier est relu et comparé aux nombres de l'Insee à chaque fabrication).

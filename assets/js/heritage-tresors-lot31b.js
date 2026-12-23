@@ -25,7 +25,7 @@
     async function renderBirth(host, T) {
         css(); const tr = await T.tree(), ro = Z.kiosk(), st = T.start(tr), who = tr.people.filter(p => !p.priv && (ro ? H().safe(p) : true));
         Z.creation(host, T, {key: 'affiche-naissance', noMedia: true, intro: `<p class="h-l21-note">${esc(i18n('Prénom, date, heure, poids, taille, et en bas les prénoms des ancêtres qui l’attendaient. Le prénom et les mesures sont tapés ici et ne sont gardés nulle part.'))}</p>`,
-            controls: `${ro ? '' : `<label>${esc(i18n('Le prénom'))}<input name="prenom" maxlength="30" data-nosave autocomplete="off" placeholder="Nina"></label><label>${esc(i18n('Le'))}<input type="date" name="date" data-nosave></label><label>${esc(i18n('À'))}<input type="time" name="time" data-nosave></label>
+            controls: `${ro ? '' : `<label>${esc(i18n('Le prénom'))}<input name="prenom" maxlength="30" data-nosave autocomplete="off" placeholder="Nina"></label><label>${esc(i18n('Le'))}<input type="date" name="date" data-nosave></label><label>${esc(i18n('À'))}<input data-ui-time name="time" data-nosave></label>
                 <label>${esc(i18n('Le poids'))}<input name="poids" maxlength="10" data-nosave placeholder="3,2 kg"></label><label>${esc(i18n('La taille'))}<input name="taille" maxlength="10" data-nosave placeholder="49 cm"></label>`}
                 <label>${esc(i18n('Les ancêtres de'))}<select name="who">${H().personOptions(T, who, st?.id)}</select></label>
                 <div><span class="pk-lab">${esc(i18n('Le style'))}</span>${H().seg('style', [['aquarelle', i18n('Aquarelle')], ['typo', i18n('Typographie')], ['herbier', i18n('Herbier')]], 'aquarelle')}</div>

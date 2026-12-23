@@ -3230,6 +3230,7 @@ function person_detail(PDO $pdo, int $id): never
         'children' => $completion['_children'],
         'siblings' => $siblingRows,
         'variants' => $variantRows,
+        'fisc' => fd_of_person($pdo, $id), // 🧾 ses lignes dans la table des décès du fisc (lib/fisc_deces.php)
         'labels' => labels_for_entity($pdo,'person',$id),
         'notes' => $notesRows,
         'media' => $mediaRows,
@@ -13854,6 +13855,7 @@ function unlink_investigation_media(PDO $pdo,array $data): array
         'media_link'=>$link,
         'media_items'=>$mediaItems->fetchAll(),
     ];
+    fd_before_unlink($pdo,[(int)($link['investigation_id']??0)]); // 🗂 les autres pièces gardent leur numéro (lib/fisc_deces.php)
     $pdo->prepare('DELETE FROM investigation_media WHERE id=?')->execute([$id]);
     if(!empty($link['investigation_id']))$pdo->prepare('UPDATE investigations SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([(int)$link['investigation_id']]);
     log_change($pdo,'investigation_media',$id,'delete','Retrait du média d’enquête « '.($link['title']?:$link['filename']?:'sans titre').' »',$snapshot,null);
@@ -14398,6 +14400,7 @@ function set_primary_variant(PDO $pdo,array $data): array
     $id=safe_int($data['id']??0);if(!$id)throw new RuntimeException('Variante manquante');
     $stmt=$pdo->prepare('SELECT * FROM name_variants WHERE id=?');$stmt->execute([$id]);$variant=$stmt->fetch();
     if(!$variant)throw new RuntimeException('Variante introuvable');
+    if((string)$variant['type']==='misread')throw new RuntimeException('Une mauvaise lecture n’est pas un vrai nom : elle ne peut pas devenir le nom de la fiche.');
     $personId=(int)$variant['person_id'];
     $pPrepared=$pdo->prepare('SELECT first_name,middle_name,last_name FROM persons WHERE id=?');$pPrepared->execute([$personId]);$person=$pPrepared->fetch();
     if(!$person)throw new RuntimeException('Personne introuvable');
@@ -15033,6 +15036,7 @@ function delete_media(PDO $pdo,array $data): array
         'portrait_person_ids'=>array_map('intval',$portraits->fetchAll(PDO::FETCH_COLUMN)),
         'dependents'=>media_dependent_rows($pdo,$mediaId), // enquêtes, noms cités, dépouillements, cartes anciennes, musée…
     ];
+    $inInv=$pdo->prepare('SELECT investigation_id FROM investigation_media WHERE media_id=?');$inInv->execute([$mediaId]);fd_before_unlink($pdo,$inInv->fetchAll(PDO::FETCH_COLUMN)); // 🗂 dans ses enquêtes, les autres pièces gardent leur numéro
     $pdo->prepare('UPDATE persons SET portrait_media_id=NULL,updated_at=CURRENT_TIMESTAMP WHERE portrait_media_id=?')->execute([$mediaId]);
     $pdo->prepare('DELETE FROM media_tags WHERE media_id=?')->execute([$mediaId]); // zones identifiées : gardées dans la copie ci-dessus
     $pdo->prepare('DELETE FROM media_links WHERE media_id=?')->execute([$mediaId]);

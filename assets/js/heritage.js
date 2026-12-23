@@ -396,6 +396,8 @@
         const [full] = await P.loadMedia([it.id], true).catch(() => []);
         return {...it, ...(full || {}), thumbnail: (full || it).thumbnail || it.filename, transcription: full?.transcription || '', imported: !!it.imported};
     }
+    /** ce qu'un import a laissé de côté : une petite fenêtre qu'on lit sans se presser (rien à dire : rien ne s'ouvre) */
+    ext.warnings = list => { const L = (list || []).filter(Boolean); if (L.length) openDialog({title: i18n('À savoir'), submitLabel: i18n('Fermer'), onSubmit: () => true, body: `<ul class="h-warnings">${L.map(w => `<li>⚠️ ${esc(i18n(w))}</li>`).join('')}</ul>`}); };
     setTimeout(() => { ext.miniMap = miniMap; ext.uploadFiles = uploadFiles; ext.openDialog = openDialog; ext.tools = tools; ext.refreshView = refreshView; ext.mediaEditorHtml = mediaEditorHtml; ext.bindMediaEditor = bindMediaEditor; ext.uploadMediaEditor = uploadMediaEditor; ext.placeField = placeField; ext.thumbs = thumbs; ext.pickImage = pickImage; ext.pickMenuCss = pickMenuCss; ext.placeCoords = placeTextAndCoords; pickMenuCss(); }, 0);
     const finite = v => v !== null && v !== '' && v !== undefined && Number.isFinite(Number(v));
 

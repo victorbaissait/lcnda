@@ -253,7 +253,7 @@
             const a = detail.heritage?.animal; if (detail.person?.kind !== 'animal' || !a) return '';
             const pt = parts(petOf(a)); if (!keys.some(k => on(pt, k))) return '';
             PETS.set(Number(a.id), a);
-            return A().card(index, `${icon} ${T(label)}`, '', `<div class="ss-holder" data-ss-fill="${b}" data-ss-id="${Number(a.id)}"><p class="muted">${esc(T('Chargement…'))}</p></div>`, 'span-12');
+            return A().card(index, `${icon} ${T(label)}`, '', `<div class="ss-holder" data-ss-fill="${b}" data-ss-id="${Number(a.id)}"><p class="muted">${window.LCNDA_UI.spinner(T('Chargement…'), {inline: true})}</p></div>`, 'span-12');
         };
     });
     const FILL = {};

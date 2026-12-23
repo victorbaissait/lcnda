@@ -8,7 +8,7 @@
 .gn-app fieldset legend{font-size:12px;font-weight:600;padding:0 4px;color:var(--muted, #6b7280)}
 .gn-app .gn-sets{display:grid;gap:6px;max-height:240px;overflow:auto}
 .gn-app [data-gn-msg]:empty{display:none}
-.h-dg-more{margin:4px 0 0;font-size:12px}
+.h-dg-more{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:6px 0 0;font-size:12px}
 :root[data-theme="dark"] .gn-app fieldset{border-color:#3a3f47}
 :root[data-theme="dark"] .gn-net-hint{color:#a3a9b3}
 @media (max-width: 480px){.gn-net-hint{flex-basis:100%}}

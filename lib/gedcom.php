@@ -731,7 +731,8 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
         foreach ($pdo->query("SELECT m.id, COALESCE(NULLIF(m.title,''), m.document_title, m.filename) AS t FROM media m WHERE NOT EXISTS(SELECT 1 FROM media_links ml WHERE ml.media_id=m.id AND ml.entity_type IN ('person','family','event','source')) ORDER BY m.id") as $mu) { $lose('media_unlinked', 1, (string) $mu['t']); }
     }
     $variants = [];
-    foreach ($pdo->query('SELECT * FROM name_variants ORDER BY person_id,position,id') as $v) { $variants[(int) $v['person_id']][] = $v; }
+    foreach ($pdo->query("SELECT * FROM name_variants WHERE COALESCE(type,'')<>'misread' ORDER BY person_id,position,id") as $v) { $variants[(int) $v['person_id']][] = $v; }
+    $lose('misread', (int) $pdo->query("SELECT count(*) FROM name_variants WHERE type='misread'")->fetchColumn()); // 🧾 une mauvaise lecture n'est pas un nom : elle sert à chercher dans LCNDA
     // 👥 témoins, parrains, marraines d'un événement (event_witnesses) : ASSO sous l'événement, seulement vers une fiche écrite
     $witnesses = [];
     try {

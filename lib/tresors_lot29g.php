@@ -47,7 +47,7 @@ function t29g_names(PDO $pdo): array
     $hid = t29g_hidden($pdo);
     $variants = [];
     if (t29g_table($pdo, 'name_variants')) {
-        foreach ($pdo->query('SELECT person_id, type, first_name, last_name, from_year, to_year, date_text FROM name_variants ORDER BY person_id, position, id') as $r) {
+        foreach ($pdo->query("SELECT person_id, type, first_name, last_name, from_year, to_year, date_text FROM name_variants WHERE COALESCE(type,'')<>'misread' ORDER BY person_id, position, id") as $r) {
             $p = (int) $r['person_id']; if (isset($hid[$p])) { continue; }
             $f = trim((string) $r['first_name']); $l = trim((string) $r['last_name']); if ($f === '' && $l === '') { continue; }
             $variants[] = ['p' => $p, 'type' => mb_substr((string) $r['type'], 0, 30), 'first' => mb_substr($f, 0, 80), 'last' => mb_substr($l, 0, 80),

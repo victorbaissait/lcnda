@@ -1,0 +1,87 @@
+/* LCNDA — 🂡 Jeux de cartes, septième série (assets/js/app-jeu-cartes7.js : 😉 Mus, 🇮🇹 Briscola, 🇩🇪 Skat, 🪵 Cribbage, 🇪🇸 Tute).
+ * La carte est celle de tous les jeux (jeux-patience.css), la table celle de jeux-cartes.css, 2, 3 et 6 ; ici ce qui leur est propre : les signes
+ * des pays, le nom des figures, les gros chiffres, le tapis (une couleur, un motif), la planche du cribbage. À plat, coins droits, sombre et 390 px compris. */
+
+/* les cartes : le signe du pays prend la couleur vive de sa teinte, cernée de noir */
+.cx7 .cx7-s { display: block; width: 1em; height: 1em; color: var(--cx7-vif, currentColor); }
+.cx7 .cx6-s0 { --cx7-vif: #f2c230; } .cx7 .cx6-s1 { --cx7-vif: #d93636; } .cx7 .cx6-s2 { --cx7-vif: #2878c8; } .cx7 .cx6-s3 { --cx7-vif: #198754; }
+.cx7 .pc-c .cx7-s { width: 1.2em; height: 1.2em; margin-top: .12em; }
+.cx7 .pc-mid > .cx7-s { width: .84em; height: .84em; } .cx7[data-cx7-big="1"] .pc-mid > .cx7-s { width: .92em; height: .92em; }
+.cx7 .pc-mid b { font-family: inherit; }
+/* une figure : son nom en haut, puis la photo ou les initiales de l'ancêtre et son prénom, sous la marque : rien ne se touche */
+.cx7 .cx7-fig { place-items: end center; padding: 0 3% 4%; }
+.cx7 .cx7-fig .cx-por .lc-av { width: calc(var(--cw) * .6); height: calc(var(--cw) * .6); min-width: calc(var(--cw) * .6); font-size: calc(var(--cw) * .23); }
+.cx7 .cx7-fig .cx-por small { max-width: calc(var(--cw) * .9); font-size: max(7px, calc(var(--cw) * .155)); font-weight: 800; line-height: 1.15; }
+.cx7[data-cx7-form="larges"] .cx7-fig { place-items: end; padding-right: 6%; }
+.cx7[data-cx7-form="larges"] .cx7-fig .cx-por { justify-items: end; }
+.cx7[data-cx7-form="larges"] .cx7-fig .cx-por .lc-av { width: calc(var(--cw) * .54); height: calc(var(--cw) * .54); min-width: calc(var(--cw) * .54); }
+.cx7-role { position: absolute; top: 4%; right: 3%; max-width: 72%; overflow: hidden; font: 800 max(6.5px, calc(var(--cw) * .135))/1.1 system-ui, sans-serif; font-style: normal; text-overflow: ellipsis; white-space: nowrap; color: #111; }
+/* une main serrée (skat, sur un téléphone) : le nom de la figure se cache sous la carte d'après, sa marque reste. Une carte qu'on ne peut pas jouer pâlit, sans laisser voir sa voisine */
+.cx7 .is-serre .pc-card:not(:last-child) .cx7-role { display: none; }
+.cx7 .cx-hand .pc-card.is-off { opacity: 1; filter: grayscale(.4); }
+.cx7 .cx-hand .pc-card.is-off::after { content: ""; position: absolute; inset: 0; background: rgba(255, 255, 255, .5); }
+.cx7[data-cx7-coins="droits"] .pc-card, .cx7[data-cx7-coins="droits"] .cx-mini i { border-radius: 0; }
+/* gros chiffres : une grande marque en haut, le signe dessous (on les voit même quand les cartes se recouvrent) */
+.cx7[data-cx7-big="1"] .pc-c { font-size: calc(var(--cw) * .44); left: 5%; }
+.cx7[data-cx7-big="1"] .pc-c i { font-size: .62em; } .cx7[data-cx7-big="1"][data-cx7-form="larges"] .pc-c i { font-size: .56em; }
+.cx7[data-cx7-big="1"] .pc-c2 { display: none; }
+.cx7[data-cx7-big="1"] .pc-mid { place-items: end; padding: 0 6% 5%; }
+.cx7[data-cx7-big="1"] .cx7-fig .cx-por { justify-items: end; }
+.cx7[data-cx7-big="1"] .cx7-fig .cx-por .lc-av { width: calc(var(--cw) * .46); height: calc(var(--cw) * .46); min-width: calc(var(--cw) * .46); }
+.cx7[data-cx7-big="1"] .cx7-role { max-width: 60%; font-size: max(6.5px, calc(var(--cw) * .125)); } .cx7[data-cx7-big="1"] .is-mini .cx7-role { display: none; }
+/* l'atout : son signe sur une petite carte blanche, à côté de son nom */
+.cx7-ico { flex: none; display: grid; place-items: center; width: 26px; height: 30px; border: 1.5px solid #222; background: #fff; color: #111; font: normal 19px/1 system-ui, sans-serif; }
+.cx7-ico.is-red { color: #c8102e; } .cx7-ico.cx6-s0 { color: #8a6100; --cx7-vif: #f2c230; } .cx7-ico.cx6-s1 { color: #b42318; --cx7-vif: #d93636; } .cx7-ico.cx6-s2 { color: #1f4fa0; --cx7-vif: #2878c8; } .cx7-ico.cx6-s3 { color: #1d6b43; --cx7-vif: #198754; }
+
+/* dans un choix, .cx6-radio span est une grille : les signes et les deux avis restent quand même en ligne */
+.cx7-signes, .cx6-radio .cx7-signes { display: inline-flex; gap: 4px; margin: 3px 0; } .cx7-signes .cx7-ico { width: 22px; height: 26px; font-size: 15px; }
+.cx7-radios .cx6-radio small span { display: inline; }
+.cx7-ico .cx7-s { display: block; width: 1em; height: 1em; color: var(--cx7-vif, currentColor); }
+
+/* le tapis : rien (la page), ou une couleur et un motif net ; ce qui est écrit dessus a sa boîte blanche */
+.cx7-board { position: relative; }
+.cx7-board.is-mat, .cx7-vig { --m: var(--cx7-mat, var(--paper)); --t: color-mix(in srgb, var(--cx7-sur, var(--ink)) 20%, var(--m)); background-color: var(--m); }
+.cx7-board.is-mat { padding: 12px; border: 2px solid var(--ink); }
+.cx7 [data-cx7-motif="hachures"], .cx7-vig[data-cx7-motif="hachures"] { background-image: repeating-linear-gradient(45deg, var(--t) 0 2px, transparent 2px 13px); }
+.cx7 [data-cx7-motif="croise"], .cx7-vig[data-cx7-motif="croise"] { background-image: repeating-linear-gradient(45deg, var(--t) 0 2px, transparent 2px 13px), repeating-linear-gradient(-45deg, var(--t) 0 2px, transparent 2px 13px); }
+.cx7 [data-cx7-motif="points"], .cx7-vig[data-cx7-motif="points"] { background-image: radial-gradient(circle, var(--t) 2.4px, transparent 2.5px), radial-gradient(circle, var(--t) 2.4px, transparent 2.5px); background-size: 20px 20px; background-position: 0 0, 10px 10px; }
+.cx7 [data-cx7-motif="lignes"], .cx7-vig[data-cx7-motif="lignes"] { background-image: repeating-linear-gradient(0deg, var(--t) 0 2px, transparent 2px 14px); }
+.cx7 [data-cx7-motif="quadrille"], .cx7-vig[data-cx7-motif="quadrille"] { background-image: repeating-linear-gradient(0deg, var(--t) 0 2px, transparent 2px 16px), repeating-linear-gradient(90deg, var(--t) 0 2px, transparent 2px 16px); }
+.cx7 [data-cx7-motif="damier"], .cx7-vig[data-cx7-motif="damier"] { background-image: conic-gradient(var(--t) 25%, transparent 0 50%, var(--t) 0 75%, transparent 0); background-size: 32px 32px; }
+.cx7 [data-cx7-motif="ondes"], .cx7-vig[data-cx7-motif="ondes"] { background-image: repeating-radial-gradient(circle at 0 0, transparent 0 14px, var(--t) 14px 16px); }
+.is-mat .cx-say, .is-mat .cx6-pile > small, .is-mat .cx6-tp figcaption { padding: 1px 7px; border: 2px solid var(--ink); background: var(--white); color: var(--ink); }
+.is-mat .cx6-pile > small { margin-bottom: 3px; }
+
+/* les boîtes de la table ; sur un petit écran, la phrase et les boutons sont sous la table */
+.cx7-bas { display: grid; gap: 6px; margin-top: 10px; }
+.jfp-tools.cx7-acts { display: grid; justify-items: start; }
+.cx7-tas { position: relative; display: flex; gap: 3px; }
+.cx7-box, .cx7-planche { max-width: 100%; border: 2px solid var(--ink); background: var(--white); color: var(--ink); box-shadow: 4px 4px 0 var(--blue); }
+.cx7-box { width: min(100%, 460px); padding: 4px 12px; }
+.cx7-box .is-now { color: var(--blue); }
+.cx7 .cx7-center { gap: 10px; }
+/* 🪵 la planche du cribbage : deux pistes de petits ronds, un repère tous les 10, deux pions par joueur */
+.cx7-planche svg { display: block; max-width: 100%; height: auto; }
+.cx7-tn { stroke: var(--ink); stroke-linecap: round; fill: none; } .cx7-tb { stroke: var(--white); stroke-linecap: round; fill: none; }
+.cx7-tv { fill: var(--white); stroke: var(--ink); stroke-width: 1.5; } .cx7-tp { fill: var(--ink); }
+.cx7-n { fill: var(--ink); font: 800 10.5px system-ui, sans-serif; text-anchor: middle; } .cx7-n.is-fin { text-anchor: end; } .cx7-n.is-debut { text-anchor: start; }
+.cx7-pion { stroke: #080808; stroke-width: 1.8; } .cx7-om { fill: var(--blue); }
+
+/* la préparation : ta main, pour voir ; un petit dessin devant chaque choix */
+.cx7 .cx7-essai { width: max-content; max-width: 100%; }
+.cx7-essai .cx-hand { justify-content: start; }
+.cx7-vig { flex: none; display: inline-block; width: 40px; height: 26px; margin-right: 7px; border: 2px solid var(--ink); vertical-align: middle; }
+.cx7-vc { flex: none; display: inline-block; width: 17px; height: 24px; margin-right: 7px; border: 2px solid #111; background: #fff; vertical-align: middle; }
+.cx7-vc.is-larges { width: 20px; } .cx7-vc.is-ronds { border-radius: 4px; }
+.segmented.cx7-motifs { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.segmented.cx7-motifs button { text-align: left; padding: 6px 8px; }
+
+@media (max-width: 600px) {
+  .cx7-board.is-mat { padding: 8px; }
+  .is-mat .cx-say, .is-mat .cx6-pile > small, .is-mat .cx6-tp figcaption { padding: 0 4px; border-width: 1.5px; }
+  .cx7-box { padding: 2px 8px; }
+  .segmented.cx7-motifs { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .cx7 .pc-card { transition: none !important; } }
+:root[data-theme="dark"] .cx7 .cx-hand .pc-card.is-off::after { background: rgba(26, 26, 26, .45); }
+:root[data-theme="dark"] .cx7-board.is-mat, :root[data-theme="dark"] .cx7-box, :root[data-theme="dark"] .cx7-planche, :root[data-theme="dark"] .is-mat :is(.cx-say, .cx6-pile > small, .cx6-tp figcaption), :root[data-theme="dark"] .cx7-vig { border-color: #8a8a8a; }

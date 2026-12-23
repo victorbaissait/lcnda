@@ -218,11 +218,12 @@
             buttonsOff: Array.isArray(p.buttonsOff) ? p.buttonsOff : Array.isArray(d.buttonsOff) ? d.buttonsOff : [], head: headCfg(p, d),
             look: obj(p.look && typeof p.look === 'object' ? p.look : d.look),
             docs: obj(p.docs), items: obj(p.items), filters: Array.isArray(p.filters) ? p.filters : [], print: p.print && typeof p.print === 'object' ? p.print : null,
+            pieces: p.pieces && typeof p.pieces === 'object' && !Array.isArray(p.pieces) ? p.pieces : null, // 🧾 le numéro des pièces (lib/fisc_deces.php)
         };
     }
     const widthOf = (e, k) => e.layout.widths[k] || BUILTIN.find(b => b[0] === k)?.[4] || '12';
     const isDefaultStatuses = st => st.length === DEF_STATUSES.length && st.every((s, i) => s.key === DEF_STATUSES[i].key && s.name === DEF_STATUSES[i].name && s.base === DEF_STATUSES[i].base && !s.color && !s.icon);
-    const blockLabel = (e, k) => { const b = BUILTIN.find(x => x[0] === k); if (b) return `${b[1]} ${T(b[2])}`; const g = e.groups?.find(x => x.id === k); if (g) return `${g.icon || '🗂'} ${g.title || T('Section')}`; const f = e.fb?.find(x => x.id === k); if (f) return `${fbKind(f.type)[1]} ${fbTitle(f)}`; const c = e.custom.find(x => x.id === k); return c ? `${c.icon || KINDS[c.kind]?.[0] || '📝'} ${c.title || T('Cadre')}` : k; };
+    const blockLabel = (e, k) => { const b = BUILTIN.find(x => x[0] === k); if (b) return `${b[1]} ${T(b[2])}`; if (k === 'plist') return `🗂 ${T('Liste des pièces')}`; const g = e.groups?.find(x => x.id === k); if (g) return `${g.icon || '🗂'} ${g.title || T('Section')}`; const f = e.fb?.find(x => x.id === k); if (f) return `${fbKind(f.type)[1]} ${fbTitle(f)}`; const c = e.custom.find(x => x.id === k); return c ? `${c.icon || KINDS[c.kind]?.[0] || '📝'} ${c.title || T('Cadre')}` : k; };
     /** 🗂 le sommaire : un bloc riche sans titre prend le nom de sa sorte (« 📰 Revue de presse » plutôt que « Cadre ») */
     const tocLabel = (e, k) => { const c = e.custom.find(x => x.id === k); if (c && !c.title) { const kk = ext.blocsCommuns?.kindOf?.(c.kind, 'enquete'); if (kk) return `${c.icon || kk[0]} ${T(kk[1])}`; } return blockLabel(e, k); };
 
@@ -236,7 +237,7 @@
         if (p.layout && typeof p.layout === 'object') { p.layout = obj(p.layout); p.layout.widths = obj(p.layout.widths); if ('parent' in p.layout) p.layout.parent = obj(p.layout.parent); }
         return p;
     }
-    function prepare(id, plus) { coteCache.clear(); /* une fiche de cote faite ailleurs (liste « 🏷 Cotes ») se voit tout de suite */ cur = {id: Number(id), perso: fixPerso(clone(plus?.extras?.perso)), places: obj(plus?.places), data: null, ctx: null, ex: plus?.extras || {}, neg: Array.isArray(plus?.negatives) ? plus.negatives : []}; }
+    function prepare(id, plus) { coteCache.clear(); /* une fiche de cote faite ailleurs (liste « 🏷 Cotes ») se voit tout de suite */ cur = {id: Number(id), perso: fixPerso(clone(plus?.extras?.perso)), places: obj(plus?.places), data: null, ctx: null, ex: plus?.extras || {}, neg: Array.isArray(plus?.negatives) ? plus.negatives : [], pieces: obj(plus?.pieces)}; }
     const E = () => eff(cur.perso);
 
     /** enregistrer le réglage de l'enquête (tout), avec « ↶ Annuler » ; redessine la page */
@@ -246,7 +247,8 @@
     const queued = fn => { const run = saveQ.then(fn); saveQ = run.catch(() => {}); return run; };
     // l'enquête est celle du geste : si une autre est ouverte pendant l'attente, le changement va quand même dans la bonne
     function save(mut, msg, opts = {}) { const c = cur; return queued(() => saveNow(cur.id === c.id ? cur : c, mut, msg, opts)); }
-    async function saveNow(c, mut, msg, {quiet = false, redraw = true} = {}) {
+    /* also : {undo, redo} d'un geste fait avec l'enregistrement (ex. une variante de nom rangée sur la fiche) : un seul « ↶ Annuler » défait les deux */
+    async function saveNow(c, mut, msg, {quiet = false, redraw = true, also = null} = {}) {
         if (kiosk()) { toast(T('Mode consultation : rien ne peut être modifié.'), 'error'); return false; }
         const id = c.id, before = clone(c.perso), next = fixPerso(clone(c.perso)); let after = next;
         mut(next);
@@ -259,7 +261,7 @@
             const p = JSON.stringify(now) === JSON.stringify(from) ? clone(to) : fixPerso(UI().undoOnly(now, full(from, to), full(to, from)));
             await post('perso_save', {investigation_id: id, perso: p}); if (cur.id === id) { cur.perso = clone(p); await cur.ctx?.reload?.(); }
         });
-        if (!quiet) undoToast(msg, {undo: () => again(after, before), redo: () => again(before, after)});
+        if (!quiet) undoToast(msg, {undo: async () => { await also?.undo(); await again(after, before); }, redo: async () => { await also?.redo(); await again(before, after); }});
         if (redraw && cur.id === id) { await cur.ctx?.reload?.(); if (cur.id === id) after = clone(cur.perso); } // le serveur a pu remettre un texte en forme
         return true;
     }
@@ -294,6 +296,13 @@
     const COTE_RE = /(?<![\p{L}\p{N}/.,-])(?:GR\s?\d{1,3}\s?[A-Z]{1,2}\s?\d{1,6}|\d{1,4}\s?(?:ETP|EDT|Fi|Mi|E|M|J|W|Q|P|R|S|T|U|V|X|Z|L|K|H|G|F|D|C|B|O|Y)\s?\d{1,6})(?:\s?\/\s?\d{1,5})?(?![\p{L}\p{N}])/gu;
     const cotesIn = t => [...new Set((String(t || '').match(COTE_RE) || []).map(c => c.replace(/\s+/g, ' ').trim()))];
     const coteHtml = (c, plain) => (plain ? `<b>${esc(c)}</b>` : `<button type="button" class="enq-cote" data-enq-cote="${esc(c)}" title="${esc(T('Cote d’archives : clique pour la retrouver ou la chercher'))}">🏷 ${esc(c)}</button>`);
+    /* 🧾 les pièces numérotées (heritage-blocs-fisc.js) : celles de l'enquête ouverte ; dans un rapport, celles de l'enquête imprimée (reportFor) */
+    let rpt = null;
+    const reportFor = r => { rpt = r ? {inv: obj(r.inv), pieces: obj(r.pieces), media: arr(r.media), custom: eff(r.perso).custom} : null; };
+    const piecesNow = plain => (plain ? obj(rpt?.pieces) : obj(cur.pieces));
+    /** un texte simple (conclusion, note d'une piste) : sans danger dans la page, ses « P9 » cliquables */
+    const pieceText = (text, plain = false) => ext.fiscDeces?.textHtml?.(text, piecesNow(plain), plain) ?? esc(text);
+    const pieceBadge = id => ext.fiscDeces?.mediaBadge?.(piecesNow(false), id) || '';
     /** le texte mis en forme : **gras**, *italique*, listes (- ou 1.), [texte](adresse), adresses, @[Nom](p:12) / @[Lieu](l:5), cotes */
     function rich(text, {plain = false, cotes = true} = {}) {
         const ph = []; const hold = h => `\u0002${ph.push(h) - 1}\u0003`;
@@ -302,6 +311,7 @@
         s = s.replace(/\[([^\]\n]{1,200})\]\((https?:\/\/[^\s)]+)\)/g, (m, label, url) => hold(linkHtml(url, label, plain)));
         s = s.replace(/\bhttps?:\/\/[^\s<>"'\u0002\u0003]+[^\s<>"'.,;:!?)\]\u0002\u0003]/g, u => hold(linkHtml(u, '', plain)));
         if (cotes) s = s.replace(COTE_RE, c => hold(coteHtml(c.replace(/\s+/g, ' ').trim(), plain)));
+        if (ext.fiscDeces) s = ext.fiscDeces.mapRefs(s, piecesNow(plain), m => hold(ext.fiscDeces.refHtml(m, plain))); // 🧾 « P9 » : un lien vers la pièce
         const inline = t => esc(t).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/(^|[\s(«])[*_]([^*_\n]+)[*_](?=$|[\s).,;:!?»])/g, '$1<i>$2</i>');
         const out = []; let list = null;
         const close = () => { if (list) { out.push(`<${list.tag}>${list.items.map(i => `<li>${i}</li>`).join('')}</${list.tag}>`); list = null; } };
@@ -1137,10 +1147,10 @@
     }
 
     /* ═════════ les actions ═════════ */
-    async function addPiste({kind, title, url, cote = '', docKey = ''}) {
+    async function addPiste({kind, title, url, cote = '', docKey = '', notes = ''}) {
         const id = cur.id, reload = cur.ctx?.reload;
         try {
-            const r = await postA('add_investigation_item', {investigation_id: id, kind, title: title.slice(0, 300), status: 'to_explore', url: url || ''});
+            const r = await postA('add_investigation_item', {investigation_id: id, kind, title: title.slice(0, 300), status: 'to_explore', url: url || '', ...(notes ? {notes} : {})});
             const iid = Number(r.id);
             if (cote) await post('item_fields', {investigation_id: id, item_id: iid, fields: {cote}});
             if (docKey) await queued(async () => { if (cur.id !== id) return; const next = clone(cur.perso); next.docs = obj(next.docs); next.docs[docKey] = {...obj(next.docs[docKey]), piste: iid}; await post('perso_save', {investigation_id: id, perso: next}); cur.perso = next; });
@@ -1234,6 +1244,7 @@
     /** l’adaptateur de l’hôte « enquete » pour la bibliothèque commune (heritage-blocs-communs.js) : où ranger (perso.custom), ↶ Annuler, consultation */
     const H3 = () => ({host: 'enquete', linkHtml, cleanUrl, rich, toast, dialog, kiosk, pinsMap, get, post, invId: () => cur.id, undoToast, fail: (el, m) => (UI().fail && el ? UI().fail(el, m) : toast(m, 'error')),
         getC: ref => custIn(E().custom, ref), saveC: (ref, mut, msg, opts) => save(p => { const x = custOf(p, ref); if (x) mut(x); }, msg, opts),
+        saveAll: save, own, addPiste, pieces: () => ({...obj(cur.pieces), nums: obj(obj(cur.perso.pieces).nums)}), media: () => arr(cur.data?.media), rpt: () => rpt, // 🧾 les pièces et leur numéro (heritage-blocs-fisc.js)
         oldBody: (c, o) => (o.plain ? customReport(c) || `<p>—</p>` : customBody(c, o.ro)), oldReport: c => customReport(c) || '<p>—</p>',
         // 🧱 lots 3 et 4 (heritage-blocs-communs3.js / 4.js) : ce que la page sait déjà (✅ preuve, 🎯 prochaine étape, 📆 calendrier), 🗂 le sommaire, 📤 le texte à partager
         ctx: () => { const e = E(), inv = obj(cur.ctx?.inv); return {inv, items: arr(cur.data?.items), neg: arr(cur.neg), custom: e.custom, fields: iid => fieldsOf(e, iid), conclusion: cur.ex?.conclusion || '', proof: cur.ex?.proof || '', personId: Number(inv.person_id) || 0, persons: arr(cur.data?.linked_persons), documents: inv.documents || ''}; }, // 👥 📄 aussi pour 📒 « Envoyer vers une fiche » et 🤲 « Passer le relais » (heritage-blocs-enquetes-2b.js)
@@ -1492,7 +1503,7 @@
         });
     }
     /* 🖨 les blocs du rapport : lesquels, dans quel ordre */
-    const RPT_EXTRA = ['progress'];
+    const RPT_EXTRA = ['progress', 'plist']; // 🗂 plist : la liste des pièces, à la fin (heritage-blocs-fisc.js)
     /** l'ordre de la page « à plat » : chaque section, puis ses blocs */
     function flatOrder(e) {
         const L = e.layout, out = [];
@@ -1513,7 +1524,8 @@
         const order = order0.slice();
         pageOrder.forEach((k, i) => { if (order.includes(k)) return; const prev = pageOrder.slice(0, i).reverse().find(x => order.includes(x)); order.splice(prev ? order.indexOf(prev) + 1 : 0, 0, k); });
         const off = pr && Array.isArray(pr.off) ? pr.off : order.filter(k => offPage(k) || k === 'persons');
-        return order.filter(k => k !== 'persons').map(k => ({key: k, label: blockLabel(e, k), checked: !off.includes(k)}));
+        const nums = !!e.pieces || e.custom.some(c => c.kind === 'fisc' && c.st), asked = Array.isArray(pr?.order) && pr.order.includes('plist'); // la liste des pièces : toute seule dès que les numéros servent, sinon à cocher
+        return order.filter(k => k !== 'persons').map(k => ({key: k, label: blockLabel(e, k), checked: k === 'plist' && !asked ? nums : !off.includes(k)}));
     }
     const printBlocks = (perso, keys) => printChoices(perso, keys).filter(x => x.checked).map(x => x.key);
     function openPrintBlocksDialog() {
@@ -1787,7 +1799,7 @@
         + '.enq-pc{border:1px solid #bbb;padding:4pt 6pt;margin:4pt 0}.enq-pc-cols{display:flex;gap:10pt}.enq-pc-col{flex:1}.enq-pc-col h4{margin:2pt 0}.enq-gal{display:flex;flex-wrap:wrap;gap:6pt}.enq-gal figure{margin:0;width:40mm;font-size:8pt}.enq-gal img{width:40mm;height:30mm;object-fit:cover}.enq-time-bar{display:none}.enq-map-legend{margin:0 0 0 14pt;padding:0}'
         + (X3()?.reportCss || '');
 
-    ext.enqPerso = {prepare, paint, linkHtml, kanbanCols, colOfItem: it => colOfItem(it), setItemCol, itemMenu, rich, cleanUrl, cotesIn, printChoices, printBlocks, reportText, reportDocs, reportBlock, reportPrep, reportWrap, reportCss, statusWord, MORE, BUILTIN, flatOrder,
+    ext.enqPerso = {prepare, paint, linkHtml, kanbanCols, colOfItem: it => colOfItem(it), setItemCol, itemMenu, rich, cleanUrl, cotesIn, printChoices, printBlocks, reportText, reportDocs, reportBlock, reportPrep, reportWrap, reportCss, reportFor, pieceText, pieceBadge, statusWord, MORE, BUILTIN, flatOrder,
         modelTemplates, renameModel, deleteModel, models, eff, defaults, KEY, MKEY,
         /** 🧱 ce que les Fiches empruntent pour leurs blocs riches (heritage-fiches.js, hôte « fiche » de heritage-blocs-communs.js) */
         hostKit: () => ({linkHtml, cleanUrl, rich, dialog, pinsMap, get, post, toast, fail: (el, m) => (UI().fail && el ? UI().fail(el, m) : toast(m, 'error')),

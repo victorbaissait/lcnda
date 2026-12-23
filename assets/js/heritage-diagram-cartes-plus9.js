@@ -899,8 +899,8 @@
         return keep;
     }
     function flagmap(spec, W, fs) {
-        const o = spec.o || {}, mode = ['own', 'hand'].includes(o.mode) ? o.mode : '', view = GC.viewOf(o), baseId = GC.baseIdOf(o, view), ctxId = GC.ctxIdOf(o, baseId, view);
-        const wait = GC.needBases(spec, W, [baseId, ctxId, mode === '' ? 'monde-50m' : '', mode === 'hand' ? 'monde-50m' : ''].filter(Boolean)); if (wait) return wait;
+        const o = spec.o || {}, mode = ['own', 'hand'].includes(o.mode) ? o.mode : '', view = GC.viewOf(o), P0 = (GC.projZones || GC.projOf)(o, view), usa = P0?.kind === 'usa' && !P0.explicit, baseId = GC.baseIdOf(o, view), ctxId = usa ? '' : GC.ctxIdOf(o, baseId, view); // 🇺🇸 l’Alaska et Hawaï dans leur cadre
+        const wait = GC.needBases(spec, W, [baseId, ctxId, mode === '' ? 'monde-50m' : '', mode === 'hand' ? 'monde-50m' : ''].filter(Boolean), true); if (wait) return wait;
         want('fi', FI_LOAD); if (mode !== '') want('packs', PACK_LOAD);
         if (!isReady('fi') || (mode !== '' && !isReady('packs'))) return waitSvg(spec, W, '🚩 ' + i18n('Chargement des drapeaux…'));
         const base = GC.loaded(baseId), ctx = ctxId ? GC.loaded(ctxId) : null, A0 = assign(spec, base);
@@ -912,7 +912,7 @@
         const rv = revealOf(o); if (rv !== null) { const order = revealOrder(A0.Z), n = Math.round(rv * order.length); A0.Z = new Map(order.slice(0, n).map(z => [z, A0.Z.get(z)])); }
         const fz = clamp(num(o.flagSize) || 1, .5, 3);
         const uid = 'p9f' + (++seq), land = color(o.zoneColor, GC.LAND), line = color(o.flagLine, '#2b2b2b');
-        const pr = GC.fitProj(GC.projOf(o, view), view, W, clamp(num(o.height) || 2400, 120, 3000), !num(o.height));
+        const pr = GC.fitProj(P0, view, W, clamp(num(o.height) || 2400, 120, 3000), !num(o.height)); if (usa) pr.allOutre = true;
         const fillOf = z => { const e = A0.Z.get(z); return e ? {fill: '#efece4', title: `${z.name} : ${flagName(e.key)}${e.tot ? ` (${e.n} / ${e.tot})` : ''}${e.tie ? ' · ' + i18n('à égalité') : ''}`} : {fill: land, title: ''}; };
         const B = GC.drawBase({...spec, o: {...o, borderColor: o.borderColor || '#cfcabe'}}, base, ctx, pr, W, pr.h, fillOf, uid);
         // les drapeaux : un symbole par drapeau (l'image une seule fois), découpé par chaque zone

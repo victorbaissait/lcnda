@@ -5,7 +5,7 @@
  * (jeux de cartes), chacun reçoit sa propre image.
  * window.LCNDA_JEUX_TELEPHONES = {open(o) → {send(), close(), leave()} | null}
  *   o : {g (la partie), api, box (où écrire), title, size() → [L, H] du plateau, seats() → joueurs qui sont des personnes, name(i), color(i), ask(i) → ce que ce joueur peut toucher ou null,
- *        answer(i, {id} | {aim: {a, f}}), status() → {text, note}, lines(i) → [textes pour lui seul], picture(i | null) → canvas, secret, closed()}
+ *        answer(i, {id} | {aim: {a, f}}), status() → {text, note}, lines(i) → [textes pour lui seul], picture(i | null) → canvas, secret, changed() quand un téléphone entre ou sort, closed()}
  */
 (() => {
     'use strict';
@@ -34,7 +34,7 @@
             if (off) return;
             if (!st?.on) { const why = st?.closedReason; if (last?.on) { off = true; box.innerHTML = `<div class="jt-box jt-phones"><p>📱 ${esc(why === 'inactive' || why === 'duree' ? T('La salle des téléphones s’est fermée toute seule après un long moment sans jouer.') : T('La salle des téléphones est fermée.'))}</p></div>`; o.closed?.(); } last = st; return; }
             const ch = place(st), sig = JSON.stringify([st.players?.map(p => [p.id, p.connected]), [...seatOf], big]); last = st;
-            if (ch || sig !== box.dataset.sig) { box.dataset.sig = sig; draw(st); if (ch) { picSig = ''; send(); } }
+            if (ch || sig !== box.dataset.sig) { box.dataset.sig = sig; draw(st); if (ch) { o.changed?.(); picSig = ''; send(); } }
             if (st.step?.id === step && step !== handled) for (const [id, a] of Object.entries(st.answers || {})) {
                 const i = seatOf.get(id); if (i == null || !a?.v) continue; handled = step;
                 o.answer(i, a.v.id != null ? {id: String(a.v.id)} : {aim: {a: Number(a.v.a), f: Number(a.v.f)}}); send(); break;
@@ -68,7 +68,7 @@
             busy = false; if (again) push();
         }
         function send() { clearTimeout(timer); timer = setTimeout(push, 90); }
-        const me = {send, close() { off = true; clearTimeout(timer); room.close(); }, leave() { off = true; clearTimeout(timer); room.detach(); }};
+        const me = {send, /** ce joueur a-t-il son téléphone ? */ has: i => [...seatOf.values()].includes(i), close() { off = true; clearTimeout(timer); room.close(); }, leave() { off = true; clearTimeout(timer); room.detach(); }};
         last = room.st; place(last); draw(last); send();
         return me;
     }

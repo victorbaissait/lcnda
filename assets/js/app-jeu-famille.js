@@ -94,12 +94,12 @@
         const def = DEFS.get(setupKey) || [...DEFS.values()][0]; if (!def) return false;
         if (!setup || setup.key !== def.key) setup = {key: def.key, cfg: cleanCfg(def, prefs(def.key))};
         const c = setup.cfg, full = gameCount() >= MAX_GAMES;
-        const variants = (ctx.variants || [[def.key, def.label]]).map(([v, l]) => `<option value="${esc(v)}"${v === def.key ? ' selected' : ''}>${esc(l)}</option>`).join('');
+        const known = ctx.variants || [[def.key, def.label]], variants = (known.some(([v]) => v === def.key) ? known : [[def.key, `${def.icon} ${i18n(def.title)}`], ...known]).map(([v, l]) => `<option value="${esc(v)}"${v === def.key ? ' selected' : ''}>${esc(l)}</option>`).join('');
         ws.innerHTML = `<section class="goose-page jf-page jf-${def.key}"><header class="goose-head"><span class="eyebrow">${esc(i18n('TABLE DE JEU · {what}', {what: def.eyebrow ? i18n(def.eyebrow) : UP(lab(def))}))}</span><h2>${def.icon} ${esc(def.title ? i18n(def.title) : lab(def))}</h2><p>${esc(i18n(def.desc))} ${esc(i18n('La partie se garde dans ce navigateur.'))}</p></header>
             ${full ? `<div class="jf-msg">${notice('warn', i18n('Les {n} parties de ces jeux sont gardées : supprimes-en une pour en commencer une autre.', {n: MAX_GAMES}))}</div>` : ''}
             <form class="goose-setup jf-setup" id="jf-setup-form" novalidate>
               <div class="jf-cols"><div class="jf-main">
-                <div class="goose-setup-grid jf-top"><label>${esc(i18n('Jeu'))}<select name="variant" data-jf-variant>${variants}</select></label><label>${esc(i18n('Nom de la partie'))}<input name="name" value="${esc(c.name)}" placeholder="${esc(i18n(def.namePh || 'Ex : La partie du dimanche'))}" maxlength="80"></label></div>
+                <div class="goose-setup-grid jf-top"><label>${esc(i18n('Jeu'))}<select name="variant" data-jf-variant>${variants}</select></label><label>${esc(i18n('Nom de la partie'))}<input name="name" value="${esc(c.name)}" placeholder="${esc(i18n(def.namePh || 'Ex : La partie du dimanche'))}" maxlength="80"></label></div>${kinHtml(def.key, c.variant)}
                 ${def.scope ? `<fieldset class="jf-fs"><legend>${esc(i18n('Les personnes du jeu'))}</legend>
                     ${seg('scope', [['sosa', esc(i18n('Mes ancêtres (Sosa)'))], ['gen', esc(i18n('Une génération'))], ['branch', esc(i18n('Les ancêtres d’une personne'))], ['all', esc(i18n('Toute la généalogie'))]], c.scope.kind)}
                     <div data-jf-gen ${c.scope.kind === 'gen' ? '' : 'hidden'}></div>
@@ -118,6 +118,15 @@
         bindSetup(ws, ctx, def);
         return true;
     }
+    /** 👯 les cousins d'un jeu (app-jeu-trad10.js) : une petite ligne de boutons, ou le jeu d'où vient ce cousin */
+    function kinHtml(key, variant) {
+        const K = window.LCNDA_JEUX_COUSINS; if (!K) return '';
+        if (key === K.key) { const pd = DEFS.get(K.parent(variant)); return pd ? `<div class="jf-kin" data-jf-kinbox><b>👯 ${esc(i18n('Cousin de :'))}</b> <button type="button" class="button small secondary" data-jf-parent="${esc(pd.key)}">${pd.icon} ${esc(lab(pd))}</button></div>` : ''; }
+        const list = K.of(key); if (!list.length || !DEFS.has(K.key)) return '';
+        return `<div class="jf-kin"><b>👯 ${esc(i18n(list.length > 1 ? 'Ses cousins :' : 'Son cousin :'))}</b> ${list.map(x => `<button type="button" class="button small secondary" data-jf-kin="${esc(x.v)}">${esc(i18n(x.title))}</button>`).join(' ')}</div>`;
+    }
+    /** la variante du cousin a changé : le jeu d'où il vient suit */
+    function kin(form, variant) { const box = form?.querySelector?.('[data-jf-kinbox]'); if (box) box.outerHTML = kinHtml(window.LCNDA_JEUX_COUSINS?.key, variant); }
     function bindSetup(ws, ctx, def) {
         const form = ws.querySelector('#jf-setup-form'); if (!form) return;
         const ac = new AbortController(); stopper = () => ac.abort(); const sig = {signal: ac.signal};
@@ -154,6 +163,7 @@
         }
         form.addEventListener('click', e => {
             const b = e.target.closest('button'); if (!b || !form.contains(b)) return;
+            if (b.dataset.jfKin || b.dataset.jfParent) { e.preventDefault(); const k = b.dataset.jfParent || window.LCNDA_JEUX_COUSINS.key; preset(k, b.dataset.jfKin ? {variant: b.dataset.jfKin} : null); ctx.picked?.(k); renderSetup(ws, ctx); ws.querySelector('[data-jf-variant]')?.focus({preventScroll: true}); return; }
             if (b.dataset.jfSeg === 'scope') { e.preventDefault(); c.scope.kind = b.dataset.v; b.parentElement.querySelectorAll('button').forEach(x => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-pressed', String(x === b)); }); save(); scopeView(); return; }
             if (b.dataset.jfSeg) { e.preventDefault(); b.parentElement.querySelectorAll('button').forEach(x => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-pressed', String(x === b)); }); def.onSeg?.(b.dataset.jfSeg, b.dataset.v, c, form); save(); countView(); return; }
             if (b.matches('[data-jf-padd]')) { e.preventDefault(); if (c.players.length >= def.players.max) return; const i = c.players.length; c.players.push({name: i18n('Joueur {n}', {n: i + 1}), color: COLORS.find(x => !c.players.some(p => p.color === x)) || COLORS[i % COLORS.length], ...(def.playerExtra ? def.playerExtra(i) : {})}); save(); drawPlayers(); return; }
@@ -169,7 +179,7 @@
         }, sig);
         form.addEventListener('change', e => {
             const t = e.target;
-            if (t.matches('[data-jf-variant]')) { const v = t.value; if (DEFS.has(v)) { setupKey = v; renderSetup(ws, ctx); } else ctx.onVariant?.(v); return; }
+            if (t.matches('[data-jf-variant]')) { const v = t.value; if (DEFS.has(v)) { setupKey = v; ctx.picked?.(v); renderSetup(ws, ctx); } else ctx.onVariant?.(v); return; }
             const r = def.onChange?.(t, c, form); save(); if (r === 'players') drawPlayers(); countView();
         }, sig);
         form.addEventListener('picker-change', e => { const it = e.detail?.item || (e.detail?.items || [])[0]; if (e.target.closest('[data-jf-root]')) { c.scope.root = it && !it.free ? Number(it.id) : 0; c.scope.rootName = it?.title || ''; save(); countView(); return; } def.onPicker?.(e, c, form); save(); }, sig);
@@ -352,7 +362,7 @@
     /** préparer la prochaine partie d'un jeu avec quelques réglages (ex. memory : {kind: 'village', pairs: 10}) — le trésor
      *  « 🗺️ Le mémory des lieux » et « 🕵️ Le Qui est-ce ? de la famille » (heritage-tresors-jeux2.js) via LCNDA_PARTS.openFamilyGame */
     function preset(key, cfg) { const def = DEFS.get(key); if (!def) return false; setupKey = key; setup = {key, cfg: cleanCfg(def, {...(prefs(key) || {}), ...(cfg || {})})}; return true; }
-    window.LCNDA_JEUX_FAMILLE = {register, preset, owns, renderSetup, render, sidebarHtml, bindSidebar, stop, gameCount, MAX_GAMES, cardBack,
+    window.LCNDA_JEUX_FAMILLE = {register, preset, kin, labelOf: k => (DEFS.has(k) ? i18n(DEFS.get(k).label) : ''), owns, renderSetup, render, sidebarHtml, bindSidebar, stop, gameCount, MAX_GAMES, cardBack,
         get KEYS() { return [...DEFS.keys()]; }, get VARIANTS() { return [...DEFS.values()].map(d => [d.key, i18n(d.label)]); },
         loadData, peopleFor, cleanCfg: (k, raw) => cleanCfg(DEFS.get(k), raw), _games: games, _write: writeGame,
         debug: () => ({setupKey, games: games().map(g => ({id: g.id, kind: g.kind, finished: !!g.finished}))})};

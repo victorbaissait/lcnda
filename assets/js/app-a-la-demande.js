@@ -37,7 +37,7 @@
         ],
         jeux: [
             'app-puzzle.js?v=12', 'app-labyrinthe-core.js?v=1', 'app-labyrinthe.js?v=7',
-            'app-jeu-famille-logique.js?v=6', 'app-jeu-famille.js?v=8', 'app-jeu-quiestce.js?v=2', 'app-jeu-memory.js?v=3', 'app-jeu-timeline.js?v=4',
+            'app-jeu-famille-logique.js?v=6', 'app-jeu-famille.js?v=9', 'app-jeu-quiestce.js?v=2', 'app-jeu-memory.js?v=3', 'app-jeu-timeline.js?v=4',
             'app-jeu-quatre-moteur.js?v=1', 'app-jeu-morpion.js?v=4', 'app-jeu-naval.js?v=6', 'app-jeu-cables.js?v=7', 'app-jeu-patience-regles.js?v=7', 'app-jeu-patience.js?v=10',
             'app-jeu-plateau.js?v=8', 'app-jeu-echecs-moteur.js?v=1', 'app-jeu-echecs.js?v=4', 'app-jeu-dames-moteur.js?v=1', 'app-jeu-dames.js?v=3',
             'app-jeu-dominos-moteur.js?v=1', 'app-jeu-dominos.js?v=4', 'app-jeu-yams-moteur.js?v=1', 'app-jeu-yams.js?v=4',
@@ -62,14 +62,24 @@
             'app-jeu-plateau5-recherche.js?v=1', 'app-jeu-plateau5.js?v=1', 'app-jeu-plateau5-renard-moteur.js?v=1', 'app-jeu-plateau5-renard.js?v=1', 'app-jeu-plateau5-alquerque-moteur.js?v=1', 'app-jeu-plateau5-alquerque.js?v=1', 'app-jeu-plateau5-shogi-moteur.js?v=1', 'app-jeu-plateau5-shogi.js?v=1',
             'app-jeu-mots3-moteur.js?v=1', 'app-jeu-mots3.js?v=2',
             'app-jeu-des2-moteur.js?v=1', 'app-jeu-des2.js?v=1', 'app-jeu-reflexes-moteur.js?v=1', 'app-jeu-reflexes.js?v=2', 'app-jeu-des3-moteur.js?v=1', 'app-jeu-des3.js?v=1', 'app-jeu-rebus-moteur.js?v=1', 'app-jeu-rebus.js?v=2',
-            'app-jeu-cartes-regles.js?v=3', 'app-jeu-cartes-regles2.js?v=1', 'app-jeu-cartes-regles3.js?v=1', 'app-jeu-cartes-regles4.js?v=1', 'app-jeu-cartes-regles5.js?v=1', 'app-jeu-cartes-regles6.js?v=1', 'app-jeu-cartes-regles6b.js?v=2', 'app-jeu-cartes-regles6c.js?v=1', 'app-jeu-cartes.js?v=7', 'app-jeu-cartes2.js?v=2', 'app-jeu-cartes3.js?v=2', 'app-jeu-cartes4.js?v=1', 'app-jeu-cartes5.js?v=1', 'app-jeu-cartes6.js?v=1',
+            'app-jeu-cartes-regles.js?v=3', 'app-jeu-cartes-regles2.js?v=1', 'app-jeu-cartes-regles3.js?v=1', 'app-jeu-cartes-regles4.js?v=1', 'app-jeu-cartes-regles5.js?v=1', 'app-jeu-cartes-regles6.js?v=1', 'app-jeu-cartes-regles6b.js?v=2', 'app-jeu-cartes-regles6c.js?v=1', 'app-jeu-cartes-regles7.js?v=1', 'app-jeu-cartes-regles7b.js?v=1', 'app-jeu-cartes.js?v=7', 'app-jeu-cartes2.js?v=2', 'app-jeu-cartes3.js?v=2', 'app-jeu-cartes4.js?v=1', 'app-jeu-cartes5.js?v=1', 'app-jeu-cartes6.js?v=2', 'app-jeu-cartes7.js?v=1',
             'app-jeu-cousinade-moteur.js?v=1', 'app-jeu-cousinade.js?v=2', 'app-jeu-cousinade-tricheur-moteur.js?v=1', 'app-jeu-cousinade-tricheur.js?v=1',
             'app-jeu-papiers-moteur.js?v=1', 'app-jeu-papiers.js?v=1',
             'app-jeu-mots-memoire-moteur.js?v=2', 'app-jeu-mots-memoire.js?v=2', 'app-jeu-mots-memoire2.js?v=1',
             // 🎲 jeux traditionnels : le cadre et les fiches ; chaque moteur, avec ses dessins, à la première partie (jeux-trad1, …)
-            'app-jeu-trad-dessin.js?v=1', 'app-jeu-trad-points.js?v=1', 'app-jeu-trad.js?v=1', 'app-jeu-trad-telephones.js?v=1', 'app-jeu-trad1.js?v=1'
+            'app-jeu-trad-dessin.js?v=2', 'app-jeu-trad-points.js?v=1', 'app-jeu-trad.js?v=2', 'app-jeu-trad-telephones.js?v=2', 'app-jeu-trad1.js?v=2', 'app-jeu-trad2.js?v=1', 'app-jeu-trad3.js?v=1', 'app-jeu-trad4.js?v=1', 'app-jeu-trad5.js?v=1', 'app-jeu-trad6.js?v=1', 'app-jeu-trad7.js?v=1', 'app-jeu-trad8.js?v=1', 'app-jeu-trad9.js?v=1', 'app-jeu-trad10.js?v=1'
         ],
-        'jeux-trad1': ['app-jeu-trad1-moteur.js?v=1'],
+        'jeux-trad1': ['app-jeu-trad1-moteur.js?v=2'],
+        'jeux-trad2': ['app-jeu-trad2-moteur.js?v=1'],
+        'jeux-trad3': ['app-jeu-trad3-moteur.js?v=1'],
+        'jeux-trad4': ['app-jeu-trad4-moteur.js?v=1'],
+        'jeux-trad5': ['app-jeu-trad5-moteur.js?v=1'],
+        'jeux-trad6': ['app-jeu-trad6-moteur.js?v=1'],
+        'jeux-trad6b': ['app-jeu-trad6-moteur-b.js?v=1'],
+        'jeux-trad7': ['app-jeu-trad7-moteur.js?v=1'],
+        'jeux-trad8': ['app-jeu-trad8-moteur.js?v=1'],
+        'jeux-trad9': ['app-jeu-trad9-moteur.js?v=1'],
+        'jeux-trad10': ['app-jeu-trad10-moteur.js?v=1'],
         // 📦 les 1 820 niveaux de la partie 2 du Pousse-cartons : au premier passage en partie 2 (app-jeu-cartons2.js : ensure())
         cartons2: ['app-jeu-cartons2-niveaux.js?v=3'],
         // 📦 les 2 450 niveaux de la partie 3 du Pousse-cartons : au premier passage en partie 3 (app-jeu-cartons3.js : ensure())
@@ -79,13 +89,13 @@
         // 📒 Carnets de la vie : le moteur, les 25 carnets et leurs vues, à la première ouverture (app-carnets-vie.js : ensure())
         carnets: ['app-carnets-vie-core.js?v=1', 'heritage-carnets-vie-defs.js?v=1', 'heritage-carnets-vie.js?v=1', 'heritage-carnets-vie-b.js?v=2'],
         // 🎵 Ma musique : le lecteur (Web Audio, fondu, égaliseur), la bibliothèque, les listes, la radio de la famille (app-musique.js : ensure())
-        musique: ['app-musique-core.js?v=3', 'heritage-musique-lecteur.js?v=1', 'heritage-musique.js?v=2', 'heritage-musique-b.js?v=3'],
+        musique: ['app-musique-core.js?v=3', 'heritage-musique-lecteur.js?v=1', 'heritage-musique.js?v=2', 'heritage-musique-b.js?v=4'],
         // 💡 Idées inattendues 2 (lot b) : étiquettes QR, balade, jeu de piste, 360°, cousinade, arbre 3D, air fredonné, presse (app-inattendues-2b.js : ensure())
         inattendues2b: ['app-inattendues-2b-core.js?v=3', 'heritage-inattendues-2b-terrain.js?v=3', 'heritage-inattendues-2b-fete.js?v=2', 'heritage-inattendues-2b-plus.js?v=1'],
         // 💡 Idées inattendues 3 : urgence mémoire, ma vie, livre audio, guide matricule, mes chiffres, défi, médailles, concours, sauvegarde réseau (app-inattendues3.js : ensure())
-        inattendues3: ['heritage-inattendues3.js?v=1', 'heritage-inattendues3-b.js?v=3'],
+        inattendues3: ['heritage-inattendues3.js?v=1', 'heritage-inattendues3-b.js?v=4'],
         // 💡 Idées inattendues 2 (lot a) : vidéothèque, liseuse, répondeur, wiki, roman, messages, mbox, signets, réveil, écran de veille (app-inattendues-2a.js : ensure())
-        inattendues2a: ['app-inattendues-2a-core.js?v=2', 'heritage-inattendues-2a.js?v=2', 'heritage-inattendues-2a-b.js?v=2'],
+        inattendues2a: ['app-inattendues-2a-core.js?v=2', 'heritage-inattendues-2a.js?v=2', 'heritage-inattendues-2a-b.js?v=3'],
         // 🎨 « Refaire le dessin » d'un diagramme, morceau par morceau : l'onglet de l'éditeur (heritage-diagrams.js : paint) ; son moteur, app-refaire-core.js, reste dans index.php (il dessine)
         refaire: ['heritage-diagram-refaire.js?v=1'],
         // 📊 Diagrammes étonnants : le dessin de chaque lot, la première fois qu'on en montre un (heritage-diagram-tard.js : ready())
@@ -97,7 +107,7 @@
         'etonnants-f': ['heritage-diagram-etonnants-f.js?v=1'],
         // 🗺 Cartes à mots : le moteur commun (placer, écrire sur une ligne, tasser) et les dessins de chaque lot
         'cartes-mots-a': ['app-cartes-mots-core.js?v=1', 'heritage-diagram-cartes-mots-a.js?v=1'],
-        'cartes-mots-b': ['app-cartes-mots-core.js?v=1', 'heritage-diagram-cartes-mots-b.js?v=1'],
+        'cartes-mots-b': ['app-cartes-mots-core.js?v=1', 'heritage-diagram-cartes-mots-b.js?v=2'],
         // 🎨 Étalonnage pro du montage vidéo : les calculs et l'écran, à la première ouverture d'un montage (heritage-studio-av.js : openVideo, recordMontage)
         etalonnage: ['app-etalonnage-engine.js?v=1', 'heritage-etalonnage-pro.js?v=1'],
         // 🧭 Données ouvertes en plus : le calcul et les écrans (app-donnees-ouvertes-plus.js : ensure())

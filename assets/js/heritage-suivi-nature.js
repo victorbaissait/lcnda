@@ -405,12 +405,11 @@
         download(`${i18n('Registre des entrées et sorties')}${y ? ' ' + y : ''}.csv`, registerCsv(rows, {nameOf: id => names[id]?.title || '', speciesOf: s => speciesLabel(s)}), 'text/csv;charset=utf-8');
     }
     function printHtml(title, inner) {
-        const w = W.open('', '_blank'); if (!w) return toast(i18n('La fenêtre d’impression a été bloquée.'), 'error');
-        const d = w.document; d.title = title;
+        const d = document.implementation.createHTMLDocument(title);
         const st = d.createElement('style'); st.textContent = '@page{size:A4;margin:14mm}body{font:11pt/1.4 system-ui,sans-serif;color:#000}h1{font-size:16pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:3px 5px;text-align:left;vertical-align:top;font-size:9.5pt}.sn-noprint,button{display:none!important}img{max-width:48%;margin:4px}a{color:#000}';
         d.head.appendChild(st); const h = d.createElement('h1'); h.textContent = title; d.body.appendChild(h);
         const box = d.createElement('div'); box.innerHTML = inner; d.body.appendChild(box);
-        setTimeout(() => { try { w.focus(); w.print(); } catch (_) {} }, 300);
+        UI().printDocument(`<!doctype html>${d.documentElement.outerHTML}`, {title, key: 'suivi-nature', margin: 14});
     }
     async function registerDialog(row = null, redraw = null) {
         const {N} = await loadAll();
@@ -555,7 +554,7 @@
     });
     const OPEN = {nests: openNests, birds: openBirds, pheno: openPheno, dwc: openDwc, tanks: openTanks, register: openRegister, souvenir: () => openSouvenir(0), quick: openQuick};
 
-    /* ═════════════════════ L'en-tête du Suivi (⋯ Plus) ═════════════════════ */
+    /* ═════════════════════ L'en-tête du Suivi (le menu ⋯) ═════════════════════ */
     ext.suivi = ext.suivi || {};
     ext.suivi.headerMore = ro => [
         ...(ro ? [] : [`<button type="button" data-sn-open="quick">📱 ${esc(i18n('Saisie rapide'))}</button>`]),

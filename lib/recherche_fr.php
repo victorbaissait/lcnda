@@ -553,7 +553,7 @@ function rfr_match_token(array $t, array $f, array $set, bool $withPhon): ?array
     foreach ($t['parts'] as $p) { if ($p === '' || !str_contains($f['words'], $p)) { $all = false; break; } }
     if ($all) {
         if ($f['src'] === 0) { return ['tier' => 0, 'why' => ['k' => 'exact']]; }
-        return ['tier' => 1, 'why' => ['k' => in_array($f['type'], ['married', 'historical'], true) ? 'married' : 'variant', 'v' => rfr_form_label($f)]];
+        return ['tier' => 1, 'why' => ['k' => in_array($f['type'], ['married', 'historical'], true) ? 'married' : ($f['type'] === 'misread' ? 'misread' : 'variant'), 'v' => rfr_form_label($f)]];
     }
     if (array_intersect($t['keys'], $f['keys'])) {
         return ['tier' => 2, 'why' => ['k' => 'particle', 'v' => $f['last']]];

@@ -109,7 +109,7 @@
 :is(.t2-view-list, .t2-view-small) .t2et-band { right: 72px; }
 :is(.t2-view-list, .t2-view-small) .t2et-clip > .t2et-diag { right: 72px; bottom: 0; width: auto; max-width: calc(100% - 82px); transform: none; padding: 1px 7px; }
 /* le panneau « 🏷 Mes étiquettes » */
-.t2et-dlg { width: min(860px, calc(100vw - 24px)); }
+.t2et-dlg { width: var(--modal-l); }
 .t2et-dlg .modal-head small { display: block; color: var(--muted, #667); }
 .t2et-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; padding: 12px; max-height: min(72vh, 780px); overflow: auto; }
 .t2et-prevbox { grid-column: 1; align-self: start; position: sticky; top: 0; z-index: 3; display: grid; gap: 6px; padding: 10px; border: var(--line, 2px solid #080808); background: var(--soft-bg, #eef0f4); box-shadow: 4px 4px 0 var(--blue, #0066cc); }

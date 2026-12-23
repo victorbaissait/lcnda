@@ -176,7 +176,7 @@ function as12_names(PDO $pdo, array $q): array
         }
         foreach (array_keys($ids) as $id) { $add((string) $rows[$id]['last_name'], $first[$id][0] ?? null, $first[$id][1] ?? 'fiche'); }
         try {
-            foreach ($pdo->query("SELECT person_id, last_name, from_year, date_text, type, source_note FROM name_variants WHERE person_id IN ($in) AND TRIM(COALESCE(last_name,''))<>''") as $v) {
+            foreach ($pdo->query("SELECT person_id, last_name, from_year, date_text, type, source_note FROM name_variants WHERE person_id IN ($in) AND COALESCE(type,'')<>'misread' AND TRIM(COALESCE(last_name,''))<>''") as $v) {
                 $y = $v['from_year'] !== null && (int) $v['from_year'] > 0 ? (int) $v['from_year'] : (preg_match('/\b(1\d{3}|20\d{2})\b/', (string) $v['date_text'], $m) ? (int) $m[1] : ($first[(int) $v['person_id']][0] ?? null));
                 $a = trim((string) $v['source_note']); $a = $a !== '' ? mb_substr($a, 0, 40) : (AS12_TAG[strtoupper((string) $v['type'])] ?? 'variante');
                 $add((string) $v['last_name'], $y, $a);

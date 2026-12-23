@@ -83,8 +83,33 @@
     const grayish = rgb => Math.max(...rgb) - Math.min(...rgb) < 40;
     const DIAGRAM_SVG = ':is(.h-dg-svg, [data-dg-preview], .h-bl-host, .h-dg-embed, .h-dg-big, [data-dgo-svg]) svg[role="img"][color]';
     const OFF = '.ui-export-prev, .h-dg-mini, .h-dg-gallery';
+    /** el → vrai s’il est écrit (ou tracé) sur une forme pleine du dessin : une barre, une part, une zone, un panneau… Elle garde sa couleur dans les deux thèmes, donc le texte aussi
+     *  (avant, un texte blanc sur un panneau foncé devenait foncé). Il faut un dessin affiché ; au-delà de 9 000 formes, on ne regarde pas (faux partout). Chaque forme n’est mesurée que si l’on en a besoin */
+    function poseSur(svg) {
+        if (!svg.isConnected || typeof svg.getBBox !== 'function') return () => false;
+        let L = null, F = null; const cadres = new Map(), CACHES = ':is(defs, clipPath, mask, pattern, marker, symbol)';
+        const boite = (b, m) => { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const x of [b.x, b.x + b.width]) for (const y of [b.y, b.y + b.height]) { const X = m.a * x + m.c * y + m.e, Y = m.b * x + m.d * y + m.f; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y; } return [x0, y0, x1, y1]; };
+        const commun = (a, b) => (a && b ? [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])] : a || b);
+        /** la découpe (clip-path) qui tient ce groupe : une carte dépasse de son cadre, mais ce qui dépasse ne se voit pas */
+        const decoupe = g => { if (!g || !svg.contains(g)) return null; if (cadres.has(g)) return cadres.get(g); let r = null;
+            try { const id = (String(g.getAttribute('clip-path')).match(/#([^)"']+)/) || [])[1], c = id && svg.querySelector('#' + CSS.escape(id)); if (c && c.getAttribute('clipPathUnits') !== 'objectBoundingBox') { const m = g.getCTM(); for (const k of c.children) { const q = boite(k.getBBox(), m); r = r ? [Math.min(r[0], q[0]), Math.min(r[1], q[1]), Math.max(r[2], q[2]), Math.max(r[3], q[3])] : q; } } } catch (_) { r = null; }
+            r = commun(r, decoupe(g.parentElement?.closest('[clip-path]'))); cadres.set(g, r); return r; };
+        const mesure = el => { const st = getComputedStyle(el); if (st.fill === 'none' || st.display === 'none') return 0; const m0 = st.fill.startsWith('rgba') && st.fill.match(/,\s*([\d.]+)\)$/), a = (m0 ? Number(m0[1]) : 1) * Number(st.fillOpacity || 1) * Number(st.opacity || 1); if (a < .5) return 0;
+            let b, m; try { b = el.getBBox(); m = el.getCTM(); } catch (_) { return 0; } if (!m || !(b.width > 1) || !(b.height > 1)) return 0;
+            return {el, m, b: commun(boite(b, m), decoupe(el.closest('[clip-path]'))), droit: el.tagName.toLowerCase() === 'rect' && !m.b && !m.c}; };
+        const couvre = (f, x, y) => { if (x < f.b[0] || x > f.b[2] || y < f.b[1] || y > f.b[3]) return false; if (f.droit) return true; try { f.inv = f.inv || f.m.inverse(); const p = svg.createSVGPoint(); p.x = x; p.y = y; return f.el.isPointInFill(p.matrixTransform(f.inv)); } catch (_) { return true; } };
+        return el => {
+            if (!L) { L = [...svg.querySelectorAll(`:is(rect, path, circle, ellipse, polygon):not([fill="none"], .dg-bg, ${CACHES} *)`)]; if (L.length > 9000) L = []; F = new Array(L.length); } if (!L.length) return false;
+            let pts, m; try { m = el.getCTM(); const n = el.tagName.toLowerCase(); // un texte : son milieu ; un trait : deux points dessus
+                if (n === 'text' || n === 'tspan' || typeof el.getTotalLength !== 'function') { const b = el.getBBox(); if (!(b.width > 0)) return false; pts = [[b.x + b.width / 2, b.y + b.height / 2]]; }
+                else { const t = el.getTotalLength(); if (!(t > 0)) return false; pts = [.3, .7].map(k => { const q = el.getPointAtLength(t * k); return [q.x, q.y]; }); } } catch (_) { return false; } if (!m) return false;
+            let a = 0, z = L.length; while (a < z) { const k = (a + z) >> 1; if (el.compareDocumentPosition(L[k]) & 2) a = k + 1; else z = k; } // les formes dessinées avant lui (2 : Node.DOCUMENT_POSITION_PRECEDING)
+            return pts.every(([x0, y0]) => { const x = m.a * x0 + m.c * y0 + m.e, y = m.b * x0 + m.d * y0 + m.f; for (let i = a - 1; i >= 0; i--) { const f = F[i] === undefined ? (F[i] = mesure(L[i])) : F[i]; if (f && couvre(f, x, y)) return true; } return false; }); };
+    }
     /** ce qu’il faut changer dans un dessin pour ce thème : [{el, attr, value, cls}] — sans rien toucher */
     function plan(svg, mode) {
+        if (svg.getAttribute('data-plein') === '1') return {ops: [], bg: BG[mode]}; // une vue d'en haut remplit toute l'image : elle a ses propres couleurs, de jour comme de nuit
+        const plat = svg.getAttribute('data-plat') === '1' && ext.vuHaut?.plan, dedans = plat ? el => !!el.closest('[data-pc]') : () => false; // un plan à plat a ses deux jeux de couleurs (V.plan.CLAIR et SOMBRE)
         const ops = [], bgRect = [...svg.children].find(c => c.tagName.toLowerCase() === 'rect' && c.classList.contains('dg-bg'));
         let bg = BG[mode];
         if (bgRect) {
@@ -94,28 +119,32 @@
         } else if (mode === 'light') ops.push({el: svg, paper: true, cls: 'lc-th-paper'}); // transparent : une feuille blanche derrière
         else ops.push({el: svg, paper: true, cls: 'lc-th-night'});
         const fg = svg.getAttribute('color') || '#1d1d1f';
-        if (ratio(fg, bg) < 4.5) ops.push({el: svg, attr: 'color', value: INK[mode], cls: 'lc-th-fg'});
-        let n = 0;
+        const sur = poseSur(svg), change = ratio(fg, bg) < 4.5; if (change) ops.push({el: svg, attr: 'color', value: INK[mode], cls: 'lc-th-fg'});
+        let n = 0; if (change) { // l’encre de la page change : un texte de cette encre écrit sur une forme claire du dessin garde la sienne ; un petit dessin dans le dessin suit
+            for (const el of svg.querySelectorAll('text:not([fill]), text[fill="currentColor"], tspan[fill="currentColor"]')) { if (++n > 3000) break; if (!dedans(el) && !el.closest('[fill]:not(text, tspan, svg)') && sur(el)) ops.push({el, attr: 'fill', value: fg, cls: 'lc-th-keep'}); }
+            svg.querySelectorAll('svg[color]').forEach(el => { if (ratio(el.getAttribute('color'), bg) < 4.5 && !sur(el)) ops.push({el, attr: 'color', value: INK[mode], cls: 'lc-th-fg'}); }); n = 0; }
         for (const el of svg.querySelectorAll('text[fill], tspan[fill]')) {
             if (++n > 3000) break;
-            const f = el.getAttribute('fill'), rgb = rgbOf(f);
-            if (rgb && grayish(rgb) && ratio(f, bg) < 3) ops.push({el, attr: 'fill', value: INK[mode], cls: 'lc-th-tx'});
+            if (dedans(el)) continue; const f = el.getAttribute('fill'), rgb = rgbOf(f);
+            if (rgb && grayish(rgb) && ratio(f, bg) < 3 && !sur(el)) ops.push({el, attr: 'fill', value: INK[mode], cls: 'lc-th-tx'});
         }
         n = 0;
         for (const el of svg.querySelectorAll('line[stroke], polyline[stroke], path[stroke][fill="none"]')) {
             if (++n > 3000) break;
-            const f = el.getAttribute('stroke'), rgb = rgbOf(f);
-            if (rgb && grayish(rgb) && ratio(f, bg) < 1.8) ops.push({el, attr: 'stroke', value: INK[mode], cls: 'lc-th-ln'});
+            if (dedans(el)) continue; const f = el.getAttribute('stroke'), rgb = rgbOf(f);
+            if (rgb && grayish(rgb) && ratio(f, bg) < 1.8 && !sur(el)) ops.push({el, attr: 'stroke', value: INK[mode], cls: 'lc-th-ln'});
         }
         // le liseré blanc : d'une forme, toujours ; d'un texte, seulement s'il passe en encre claire (sinon : clair sur blanc)
-        const inked = el => { const f = el.getAttribute('fill') || ''; if (!f || f === 'currentColor') return ratio(fg, bg) < 4.5; const rgb = rgbOf(f); return !!rgb && grayish(rgb) && ratio(f, bg) < 3; };
-        if (mode === 'dark') svg.querySelectorAll('[stroke="#fff"], [stroke="#ffffff"], [stroke="white"]').forEach(el => { if (el.tagName.toLowerCase() !== 'text' || inked(el)) ops.push({el, attr: 'stroke', value: bg, cls: 'lc-th-sep'}); });
+        const inked = el => { const f = el.getAttribute('fill') || ''; if (!f || f === 'currentColor') return ratio(fg, bg) < 4.5; const rgb = rgbOf(f); return !!rgb && grayish(rgb) && ratio(f, bg) < 3 && !sur(el); };
+        if (mode === 'dark') svg.querySelectorAll('[stroke="#fff"], [stroke="#ffffff"], [stroke="white"]').forEach(el => { if (!dedans(el) && (el.tagName.toLowerCase() !== 'text' || inked(el))) ops.push({el, attr: 'stroke', value: bg, cls: 'lc-th-sep'}); });
+        if (plat && mode === 'dark') { const A2 = plat.CLAIR, B2 = plat.SOMBRE, vers = new Map(Object.keys(A2).map(k => [A2[k], B2[k]])); // chaque couleur du plan clair devient celle du plan sombre
+            svg.querySelectorAll('[data-pc] [fill], [data-pc] [stroke]').forEach(el => ['fill', 'stroke'].forEach(a => { const c = vers.get(String(el.getAttribute(a) || '').toLowerCase()); if (c) ops.push({el, attr: a, value: c, cls: 'lc-th-plat'}); })); }
         return {ops, bg};
     }
-    const TH_CLS = ['lc-th-bg', 'lc-th-paper', 'lc-th-night', 'lc-th-fg', 'lc-th-tx', 'lc-th-ln', 'lc-th-sep'];
+    const TH_CLS = ['lc-th-keep', 'lc-th-plat', 'lc-th-bg', 'lc-th-paper', 'lc-th-night', 'lc-th-fg', 'lc-th-tx', 'lc-th-ln', 'lc-th-sep'];
     function unthemeSvg(svg) {
         if (!svg.hasAttribute('data-lc-th')) return;
-        svg.removeAttribute('data-lc-th'); svg.style.removeProperty('--lc-th-bg'); svg.style.removeProperty('--lc-th-ink');
+        svg.removeAttribute('data-lc-th'); svg.style.removeProperty('--lc-th-bg'); svg.style.removeProperty('--lc-th-ink'); svg.style.removeProperty('--lc-th-fg0');
         svg.querySelectorAll('.' + TH_CLS.join(', .')).forEach(el => el.classList.remove(...TH_CLS)); svg.classList.remove(...TH_CLS);
     }
     /** à l’écran : des classes (la feuille de style ne s’applique qu’à l’écran : l’impression reste claire) */
@@ -123,7 +152,7 @@
         if (svg.getAttribute('data-lc-th') === mode) return;
         unthemeSvg(svg);
         const {ops, bg} = plan(svg, mode);
-        svg.style.setProperty('--lc-th-bg', BG[mode]); svg.style.setProperty('--lc-th-ink', INK[mode]); svg.style.setProperty('--lc-th-sepc', bg);
+        svg.style.setProperty('--lc-th-bg', BG[mode]); svg.style.setProperty('--lc-th-ink', INK[mode]); svg.style.setProperty('--lc-th-fg0', rgbOf(svg.getAttribute('color')) ? svg.getAttribute('color') : '#1d1d1f'); svg.style.setProperty('--lc-th-sepc', bg);
         ops.forEach(o => o.el.classList.add(o.cls));
         svg.setAttribute('data-lc-th', mode);
     }
@@ -143,7 +172,9 @@
         if (typeof svgText !== 'string' || !/^\s*<svg\b/.test(svgText)) return svgText;
         const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml'), svg = doc.documentElement;
         if (!svg || svg.tagName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) return svgText;
-        const {ops} = plan(svg, mode);
+        // affiché un instant hors de l’écran : pour savoir sur quoi chaque texte est écrit, le navigateur doit le mesurer
+        const hors = document.createElement('div'), vrai = document.importNode(svg, true); hors.setAttribute('aria-hidden', 'true'); hors.style.cssText = 'position:absolute;left:-30000px;top:0;width:1600px;opacity:0;pointer-events:none'; hors.appendChild(vrai); document.body.appendChild(hors);
+        let ops; try { const A2 = [vrai, ...vrai.querySelectorAll('*')], B2 = [svg, ...svg.querySelectorAll('*')], de = new Map(A2.map((el, i) => [el, B2[i]])); ops = plan(vrai, mode).ops.map(o => ({...o, el: de.get(o.el)})).filter(o => o.el); } finally { hors.remove(); }
         ops.forEach(o => {
             if (o.paper) { const r = doc.createElementNS('http://www.w3.org/2000/svg', 'rect'); r.setAttribute('class', 'dg-bg'); r.setAttribute('width', '100%'); r.setAttribute('height', '100%'); r.setAttribute('fill', BG[mode]); const first = [...svg.children].find(c => !/^(title|desc|style|defs)$/i.test(c.tagName)); svg.insertBefore(r, first || null); return; }
             o.el.setAttribute(o.attr, o.value);

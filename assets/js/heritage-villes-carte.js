@@ -35,10 +35,13 @@
     const MAX = 300;
 
     /* ═════════ le réglage ═════════ */
-    const DEF = {mode: 'none', list: [], look: 'dot', shape: 'circle', size: 4, color: '#c62828', font: '', fs: 12, halo: 1, place: 'auto', lang: 'app', minZoom: 0};
-    const MODES = ['none', 'chosen', 'big', 'family'], LOOKS = ['dot', 'name', 'box'], SHAPES = ['circle', 'square', 'star', 'capital'], PLACES = ['auto', 'right', 'top'];
+    const DEF = {mode: 'none', list: [], look: 'dot', shape: 'circle', size: 4, color: '#c62828', font: '', fs: 12, halo: 1, place: 'auto', lang: 'app', minZoom: 0, dist: 70, lw: 2, ring: 1, frame: 0, maxw: 34}; // dist, lw, ring, frame, maxw : l'étiquette au bout d'un trait
+    const DIRS = [[0, -1], [.75, -.66], [1, 0], [.75, .66], [0, 1], [-.75, .66], [-1, 0], [-.75, -.66]]; // où va le trait : ↑ ↗ → ↘ ↓ ↙ ← ↖
+    const MODES = ['none', 'chosen', 'big', 'family'], LOOKS = ['dot', 'name', 'box', 'lead'], SHAPES = ['circle', 'square', 'star', 'capital'], PLACES = ['auto', 'right', 'top'];
     const cityOk = c => c && typeof c === 'object' && Number.isFinite(num(c.lat)) && Number.isFinite(num(c.lon)) && Math.abs(num(c.lat)) <= 90 && Math.abs(num(c.lon)) <= 180;
-    const cleanCity = c => ({n: String(c.n ?? c.name ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 80) || '?', lat: Math.round(num(c.lat) * 1e5) / 1e5, lon: Math.round(num(c.lon) * 1e5) / 1e5, ...(c.b ? {b: 1} : {}), ...(c.ns && typeof c.ns === 'object' ? {ns: c.ns} : {}), ...(c.c ? {c: String(c.c).slice(0, 3)} : {})});
+    const cleanCity = c => ({n: String(c.n ?? c.name ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 80) || '?', lat: Math.round(num(c.lat) * 1e5) / 1e5, lon: Math.round(num(c.lon) * 1e5) / 1e5, ...(c.b ? {b: 1} : {}), ...(c.ns && typeof c.ns === 'object' ? {ns: c.ns} : {}), ...(c.c ? {c: String(c.c).slice(0, 3)} : {}),
+        // son texte à soi, la direction de son trait (0 à 7) et sa longueur (× la longueur commune)
+        ...(String(c.t || '').trim() ? {t: String(c.t).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 120)} : {}), ...(c.d !== '' && c.d !== null && Number.isInteger(Number(c.d)) && Number(c.d) >= 0 && Number(c.d) < 8 && c.d !== undefined ? {d: Number(c.d)} : {}), ...(num(c.k) > 0 && num(c.k) !== 1 ? {k: clamp(num(c.k), .2, 5)} : {})});
     function norm(c0) {
         const c = c0 && typeof c0 === 'object' ? c0 : {};
         const o = {...DEF};
@@ -52,6 +55,8 @@
         if (/^#[0-9a-f]{6}$/i.test(String(c.color || ''))) o.color = String(c.color).toLowerCase();
         if (typeof c.font === 'string') o.font = c.font.slice(0, 120);
         o.halo = c.halo === 0 || c.halo === false || c.halo === '0' ? 0 : 1;
+        for (const [k, a, b] of [['dist', 10, 300], ['lw', .5, 8], ['maxw', 8, 80]]) { const v = num(c[k]); if (Number.isFinite(v)) o[k] = clamp(v, a, b); }
+        o.ring = c.ring === 0 || c.ring === false || c.ring === '0' ? 0 : 1; o.frame = c.frame === 1 || c.frame === true || c.frame === '1' ? 1 : 0;
         o.lang = c.lang === 'local' ? 'local' : 'app';
         const mz = num(c.minZoom); o.minZoom = Number.isFinite(mz) ? clamp(Math.round(mz), 0, 18) : 0;
         return o;
@@ -110,16 +115,45 @@
         return `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(s)}" ${st}/>`;
     }
     /** project(lon, lat) → [x, y] en pixels (ou null) ; w, h : la taille ; renvoie un <g data-villes> */
-    function layerSvg(c0, list, project, w, h, {zoom = null} = {}) {
+    /** l'étiquette au bout d'un trait : un point cerclé, un trait, un texte à soi ({valeur} : le chiffre de la zone où tombe le point). Chaque étiquette cherche la
+     *  première place vide autour de son point (plutôt hors des terres, jamais sur une autre), sauf si on a choisi sa direction */
+    function leadSvg(c, list, project, w, h, aide) {
+        const u = clamp(w / 1000, .5, 1.6), ff = fontStack(c.font), P = [], boxes = [], traits = []; let svg = '';
+        list.forEach(city => { let q = null; try { q = project(city.lon, city.lat); } catch (_) { q = null; } if (!q || !Number.isFinite(q[0]) || !Number.isFinite(q[1]) || q[0] < 0 || q[1] < 0 || q[0] > w || q[1] > h) return; P.push({city, x: q[0], y: q[1]}); });
+        P.forEach(p => { const s = c.size * (p.city.b ? 1.25 : 1) * Math.max(.7, u) + 2; boxes.push([p.x - s, p.y - s, p.x + s, p.y + s]); });
+        const hit = b => boxes.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]), coupe = (a, b) => traits.some(([p, q]) => { const d = (A, B, C) => (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]); return d(a, b, p) * d(a, b, q) < 0 && d(p, q, a) * d(p, q, b) < 0; });
+        const terre = typeof aide?.terre === 'function' ? aide.terre : () => false;
+        P.sort((a, b) => Math.hypot(b.x - w / 2, b.y - h / 2) - Math.hypot(a.x - w / 2, a.y - h / 2)).forEach(({city, x, y}) => {
+            const bold = !!city.b, fs = Math.max(8, c.fs * (bold ? 1.18 : 1) * Math.max(.8, u)), s = c.size * (bold ? 1.25 : 1) * Math.max(.7, u), nom = nameOf(city, c), brut = city.t || nom;
+            const texte = /\{valeur\}/i.test(brut) ? brut.replace(/\{valeur\}/gi, (typeof aide?.valeur === 'function' && aide.valeur(city.lon, city.lat)) || '…') : brut, L = []; let l = '';
+            texte.split(/ +(?![:;!?%»])/).forEach(m => { if (l && (l + ' ' + m).length > c.maxw) { L.push(l); l = m; } else l = l ? l + ' ' + m : m; }); if (l) L.push(l);
+            const tw = Math.max(...L.map(t => t.length)) * fs * .57, lh = fs * 1.18, th = L.length * lh, pad = c.frame ? fs * .35 : 2; let best = null, cout = Infinity;
+            (city.d === undefined ? DIRS.map((_, i) => i) : [city.d]).forEach(d => (city.d === undefined && !city.k ? [1, 1.6, 2.4, .6, 3.4] : [city.k || 1]).forEach(k => {
+                const [dx, dy] = DIRS[d], D = c.dist * u * k + s, ex = x + dx * D, ey = y + dy * D, an = dx > .3 ? 'start' : dx < -.3 ? 'end' : 'middle';
+                const x0 = an === 'start' ? ex + 3 : an === 'end' ? ex - 3 - tw : ex - tw / 2, y0 = dy < -.9 ? ey - th - 2 : dy > .9 ? ey + 2 : ey - th / 2, b = [x0 - pad, y0 - pad, x0 + tw + pad, y0 + th + pad];
+                const dehors = Math.max(0, 2 - b[0]) + Math.max(0, 2 - b[1]) + Math.max(0, b[2] - w + 2) + Math.max(0, b[3] - h + 2); let t = 0; if (dehors < 1) for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) if (terre(b[0] + (b[2] - b[0]) * (i + .5) / 4, b[1] + (b[3] - b[1]) * (j + .5) / 2)) t++;
+                if (dehors < 1) for (let i = 2; i < 8; i++) if (terre(x + (ex - x) * i / 8, y + (ey - y) * i / 8)) t += .4; // un trait court, qui ne traverse pas la carte
+                const v = dehors * 30 + (hit(b) ? 1500 : 0) + (coupe([x, y], [ex, ey]) ? 400 : 0) + t * 55 + D * .8; if (v < cout) { cout = v; best = {ex, ey, an, x0, y0, b, dx, dy}; }
+            }));
+            boxes.push(best.b); traits.push([[x, y], [best.ex, best.ey]]);
+            const tx = best.an === 'start' ? best.x0 : best.an === 'end' ? best.x0 + tw : best.x0 + tw / 2, halo = c.halo && !c.frame ? ' stroke="#fff" stroke-width="' + r1(fs * .28) + '" paint-order="stroke" stroke-linejoin="round"' : '';
+            svg += `<g data-ville="${esc(nom)}"><title>${esc(texte)}</title><line x1="${r1(x)}" y1="${r1(y)}" x2="${r1(best.ex)}" y2="${r1(best.ey)}" stroke="#111" stroke-width="${r1(c.lw * Math.max(.7, u))}"/>`
+                + (c.shape === 'circle' && c.ring ? `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(s)}" fill="#fff" stroke="#111" stroke-width="${r1(Math.max(1.4, s * .5))}"/>` : shapeSvg(c.shape, x, y, s, c.color))
+                + (c.frame ? `<rect x="${r1(best.b[0])}" y="${r1(best.b[1])}" width="${r1(best.b[2] - best.b[0])}" height="${r1(best.b[3] - best.b[1])}" fill="#fff" stroke="#111" stroke-width="${r1(Math.max(1, 2 * u))}"/>` : '')
+                + L.map((t, i) => `<text data-vc-label="${best.b.map(r1).join(',')}" x="${r1(tx)}" y="${r1(best.y0 + lh * i + fs * .92)}" text-anchor="${best.an}" font-family="${esc(ff)}" font-size="${r1(fs)}" font-weight="800" fill="#111"${halo}>${esc(t)}</text>`).join('') + '</g>';
+        });
+        return svg ? `<g data-villes="1" class="vc-layer">${svg}</g>` : '';
+    }
+    function layerSvg(c0, list, project, w, h, {zoom = null, aide = null} = {}) {
         const c = norm(c0); if (!active(c) || !Array.isArray(list) || !list.length || typeof project !== 'function') return '';
-        const showNames = !(zoom !== null && c.minZoom && zoom < c.minZoom);
+        const showNames = !(zoom !== null && c.minZoom && zoom < c.minZoom); if (c.look === 'lead' && showNames) return leadSvg(c, list, project, w, h, aide);
         const ff = fontStack(c.font), halo = c.halo ? ' stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"' : '';
         const boxes = [], out = [];
         const hit = b => boxes.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]);
         list.forEach(city => {
             let q = null; try { q = project(city.lon, city.lat); } catch (_) { q = null; }
             if (!q || !Number.isFinite(q[0]) || !Number.isFinite(q[1]) || q[0] < -2 || q[1] < -2 || q[0] > w + 2 || q[1] > h + 2) return;
-            const [x, y] = q, bold = !!city.b, fs = c.fs * (bold ? 1.18 : 1), name = nameOf(city, c), tw = name.length * fs * .56, s = c.size * (bold ? 1.25 : 1);
+            const [x, y] = q, bold = !!city.b, fs = c.fs * (bold ? 1.18 : 1), name = city.t && !/\{valeur\}/i.test(city.t) ? city.t : nameOf(city, c), tw = name.length * fs * .56, s = c.size * (bold ? 1.25 : 1);
             if (c.look !== 'name') boxes.push([x - s, y - s, x + s, y + s]);
             out.push({city, x, y, fs, name, tw, s, bold});
         });
@@ -143,11 +177,11 @@
         return svg ? `<g data-villes="1" class="vc-layer">${svg}</g>` : '';
     }
     /** cartes des diagrammes : o.mapCities, dessinées avec la projection de la carte (pr.p) ; le cadrage : pr.view */
-    function overlayDiagram(o, pr, w, h) {
+    function overlayDiagram(o, pr, w, h, aide = null) {
         const c = o?.mapCities; if (!active(c) || !pr || typeof pr.p !== 'function') return '';
         const list = citiesFor(norm(c), pr.view);
         if (list === null) { warm(c.mode).catch(() => {}); return ''; }
-        return layerSvg(c, list, (lo, la) => pr.p(lo, la), w, h);
+        return layerSvg(c, list, (lo, la) => pr.p(lo, la), w, h, {aide});
     }
 
     /* ═════════ les listes enregistrées ═════════ */
@@ -194,7 +228,9 @@
     const pc = (a, b) => `<span class="vc-pc"><b class="vc-ok">✓</b> ${esc(i18n(a))} · <b class="vc-ko">✗</b> ${esc(i18n(b))}</span>`;
     const MODE_L = [['none', 'Aucune (comme maintenant)', 'la carte reste nette', 'pas de repères'], ['chosen', 'Celles que je choisis', 'exactement ce que tu veux', 'il faut les choisir une fois'],
         ['big', 'Les grandes villes de la zone', 'tout seul, selon le cadrage', 'pas forcément les tiennes'], ['family', 'Les lieux de ma famille', 'les villes de ton arbre', 'peut faire beaucoup de noms']];
-    const LOOK_L = [['dot', 'Un point et le nom à côté', 'classique, précis', 'se serre quand il y a beaucoup de villes'], ['name', 'Seulement le nom', 'très léger', 'position moins précise'], ['box', 'Une étiquette encadrée', 'se lit sur tous les fonds', 'cache un peu la carte']];
+    const LOOK_L = [['dot', 'Un point et le nom à côté', 'classique, précis', 'se serre quand il y a beaucoup de villes'], ['name', 'Seulement le nom', 'très léger', 'position moins précise'], ['box', 'Une étiquette encadrée', 'se lit sur tous les fonds', 'cache un peu la carte'],
+        ['lead', 'Un point, un trait, une étiquette à côté de la carte', 'comme dans les journaux : la carte reste nette, le texte est grand', 'à garder pour moins de dix lieux']];
+    const DIR_L = ['↑ En haut', '↗ En haut à droite', '→ À droite', '↘ En bas à droite', '↓ En bas', '↙ En bas à gauche', '← À gauche', '↖ En haut à gauche'];
     const SHAPE_L = [['circle', '● Rond'], ['square', '■ Carré'], ['star', '★ Étoile'], ['capital', '⭑ Capitale']];
     const PLACE_L = [['auto', 'Automatique (les noms ne se chevauchent pas)'], ['right', 'À droite'], ['top', 'Au-dessus']];
     let openOne = null;
@@ -232,6 +268,11 @@
                 <label class="vc-f"><span>${esc(i18n('Forme du point'))}</span><select data-vc-k="shape">${SHAPE_L.map(([v, l]) => `<option value="${v}"${v === cfg.shape ? ' selected' : ''}>${esc(i18n(l))}</option>`).join('')}</select></label>
                 <label class="vc-f"><span>${esc(i18n('Taille du point'))}</span><input type="range" min="1" max="14" step="1" data-vc-k="size" value="${cfg.size}"></label>
                 <div class="vc-f"><span>${esc(i18n('Couleur du point'))}</span><span data-vc-color></span></div>
+                <div data-vc-lead><label class="vc-f"><span>${esc(i18n('Longueur du trait'))}</span><input type="range" min="10" max="300" step="5" data-vc-k="dist" value="${cfg.dist}"></label>
+                <label class="vc-f"><span>${esc(i18n('Épaisseur du trait'))}</span><input type="range" min="0.5" max="8" step="0.5" data-vc-k="lw" value="${cfg.lw}"></label>
+                <label class="vc-f"><span>${esc(i18n('Lettres par ligne, au plus'))}</span><input type="range" min="8" max="80" step="1" data-vc-k="maxw" value="${cfg.maxw}"></label>
+                <label class="checkbox-line"><input type="checkbox" data-vc-k="ring"${cfg.ring ? ' checked' : ''}> ${esc(i18n('Un rond blanc cerclé de noir (sinon : la forme et la couleur ci-dessus)'))}</label>
+                <label class="checkbox-line"><input type="checkbox" data-vc-k="frame"${cfg.frame ? ' checked' : ''}> ${esc(i18n('Un cadre autour de l’étiquette'))}</label></div>
                 <label class="vc-f"><span>${esc(i18n('Police'))}</span><select data-vc-k="font">${fontOpts()}</select></label>
                 <label class="vc-f"><span>${esc(i18n('Taille du nom'))}</span><input type="range" min="7" max="36" step="1" data-vc-k="fs" value="${cfg.fs}"></label>
                 <label class="checkbox-line"><input type="checkbox" data-vc-k="halo"${cfg.halo ? ' checked' : ''}> ${esc(i18n('Un halo blanc autour du nom'))}</label>
@@ -263,11 +304,12 @@
             box.innerHTML = svg;
             if (list === null) { msg(i18n('Je lis la liste des villes…')); warm(cfg.mode).then(() => { if (dlg.isConnected) { msg(''); preview(); } }).catch(e => msg('⚠ ' + (e?.message || e))); }
         };
-        const listHtml = () => cfg.list.length ? cfg.list.map((c, i) => `<li><span class="vc-n">${esc(c.n)}</span><small>${r1(c.lat)}, ${r1(c.lon)}</small><label class="vc-b"><input type="checkbox" data-vc-bold="${i}"${c.b ? ' checked' : ''}> ${esc(i18n('gras'))}</label><button type="button" class="icon-button small" data-vc-del="${i}" aria-label="${esc(i18n('Retirer {v}', {v: c.n}))}">✕</button></li>`).join('') : `<li class="ui-hint">${esc(i18n('Aucune ville choisie pour l’instant.'))}</li>`;
+        const listHtml = () => cfg.list.length ? cfg.list.map((c, i) => `<li><span class="vc-n">${esc(c.n)}</span><small>${r1(c.lat)}, ${r1(c.lon)}</small><label class="vc-b"><input type="checkbox" data-vc-bold="${i}"${c.b ? ' checked' : ''}> ${esc(i18n('gras'))}</label><button type="button" class="icon-button small" data-vc-del="${i}" aria-label="${esc(i18n('Retirer {v}', {v: c.n}))}">✕</button>
+            <span class="vc-txt"><input type="text" maxlength="120" data-vc-t="${i}" value="${esc(c.t || '')}" placeholder="${esc(c.n)}" aria-label="${esc(i18n('Texte affiché pour {v}', {v: c.n}))}" title="${esc(i18n('Le texte affiché ; {valeur} est remplacé par le chiffre de la zone', {valeur: '{valeur}'}))}">${cfg.look === 'lead' ? `<select data-vc-d="${i}" aria-label="${esc(i18n('Où va le trait de {v}', {v: c.n}))}"><option value="">${esc(i18n('Place : automatique'))}</option>${DIR_L.map((l, j) => `<option value="${j}"${c.d === j ? ' selected' : ''}>${esc(i18n(l))}</option>`).join('')}</select><label class="vc-long">${esc(i18n('Longueur du trait'))}<input type="range" min="0.2" max="5" step="0.1" data-vc-l="${i}" data-unit="×" value="${c.k || 1}"></label>` : ''}</span></li>`).join('') : `<li class="ui-hint">${esc(i18n('Aucune ville choisie pour l’instant.'))}</li>`;
         const savedHtml = () => { const L = savedLists(); return L.length ? L.map((x, i) => `<option value="${i}">${esc(x.name)} (${x.list.length})</option>`).join('') : `<option value="">${esc(i18n('(aucune liste enregistrée)'))}</option>`; };
         const paint = () => {
             $('[data-vc-chosen]').hidden = cfg.mode !== 'chosen';
-            $('[data-vc-list]').innerHTML = listHtml(); $('[data-vc-saved]').innerHTML = savedHtml();
+            $('[data-vc-lead]').hidden = cfg.look !== 'lead'; $('[data-vc-list]').innerHTML = listHtml(); $('[data-vc-saved]').innerHTML = savedHtml();
             preview();
         };
         const push = () => history.push(JSON.stringify(cfg.list));
@@ -285,11 +327,13 @@
         dlg.addEventListener('change', e => {
             const t = e.target;
             if (t.name === 'vc-mode') { cfg.mode = t.value; if (cfg.mode === 'big' || cfg.mode === 'family') warm(cfg.mode).catch(() => {}); return paint(); }
-            if (t.name === 'vc-look') { cfg.look = t.value; return preview(); }
+            if (t.name === 'vc-look') { cfg.look = t.value; return paint(); }
+            if (t.matches('[data-vc-d]')) { const c = cfg.list[Number(t.dataset.vcD)]; if (c) { if (t.value === '') delete c.d; else c.d = Number(t.value); } return preview(); }
             if (t.matches('[data-vc-bold]')) { const i = Number(t.dataset.vcBold); if (cfg.list[i]) { if (t.checked) cfg.list[i].b = 1; else delete cfg.list[i].b; } return preview(); }
             const k = t.dataset?.vcK; if (k) { cfg[k] = t.type === 'checkbox' ? (t.checked ? 1 : 0) : t.value; cfg = norm(cfg); return preview(); }
         });
-        dlg.addEventListener('input', e => { const k = e.target.dataset?.vcK; if (k && e.target.type === 'range') { cfg[k] = e.target.value; cfg = norm(cfg); preview(); } });
+        dlg.addEventListener('input', e => { const E = e.target.dataset || {}, ici = cfg.list[Number(E.vcT ?? E.vcL)]; if (ici && E.vcT !== undefined) { const v = e.target.value.trim(); if (v) ici.t = v.slice(0, 120); else delete ici.t; return preview(); } if (ici && E.vcL !== undefined) { ici.k = clamp(num(e.target.value) || 1, .2, 5); return preview(); }
+            const k = e.target.dataset?.vcK; if (k && e.target.type === 'range') { cfg[k] = e.target.value; cfg = norm(cfg); preview(); } });
         dlg.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-vc-q]')) { e.preventDefault(); doSearch(); } if (e.key === 'Enter' && e.target.matches('[data-vc-name]')) { e.preventDefault(); $('[data-vc-nameok]').click(); } });
         dlg.addEventListener('click', async e => {
             const b = e.target.closest('button'); if (!b) return;

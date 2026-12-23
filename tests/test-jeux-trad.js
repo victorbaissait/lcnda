@@ -11,13 +11,26 @@ let ok = 0, ko = 0; const t = async (n, f) => { try { await f(); ok++; console.l
 (async () => {
     const Z = J.lot(1), d = Z.defs.get('surakarta').d;
     await t('réglages : un enregistrement abîmé revient au départ', () => {
-        const c = Z.Z.cleanFields(d, {grid: '99', loop: 'abc', shade: 900, two: 'oui', line: 'rouge', side0: 'x'.repeat(200), quiet: null, speed: -4}); assert.equal(c.grid, '6'); assert.equal(c.loop, 0); assert.equal(c.shade, 90); assert.equal(c.two, true); assert.equal(c.line, ''); assert.equal(c.side0.length, 40); assert.equal(c.quiet, '50'); assert.equal(c.speed, 1); assert.equal(c.help, true); assert.equal(c.must, false);
-        for (const k of ['hints', 'big', 'contrast', 'sign', 'line', 'bg', 'light', 'undo', 'pts', 'house', 'moves', 'speed', 'snd']) assert.ok(Z.Z.fieldsOf(d).some(f => f.k === k), `réglage commun ${k}`);
+        const c = Z.Z.cleanFields(d, {grid: '99', loop: 'abc', omb: 900, lw: 3, fond: 'fluo', two: 'oui', line: 'rouge', side0: 'x'.repeat(200), quiet: null, speed: -4}); assert.equal(c.grid, '6'); assert.equal(c.loop, 0); assert.equal(c.omb, 200); assert.equal(c.lw, 50); assert.equal(c.fond, 'app'); assert.equal(c.two, true); assert.equal(c.line, ''); assert.equal(c.side0.length, 40); assert.equal(c.quiet, '50'); assert.equal(c.speed, 1); assert.equal(c.help, true); assert.equal(c.must, false);
+        for (const k of ['hints', 'big', 'contrast', 'sign', 'line', 'lw', 'bg', 'fond', 'omb', 'ombd', 'ombc', 'undo', 'pts', 'house', 'moves', 'speed', 'snd']) assert.ok(Z.Z.fieldsOf(d).some(f => f.k === k), `réglage commun ${k}`);
         assert.equal(Z.Z.fieldsOf(d).filter(f => f.k === 'piece').length, 1, 'un champ du jeu remplace le champ commun');
     });
     await t('la fiche passe aux Jeux de la famille : jamais tous les joueurs « ordinateur », règle de la maison imprimée', async () => {
         const f = Z.defs.get('surakarta').carte, c = {...f.defaults(), players: [{name: 'Anne', ai: 'moyen', color: '#000000'}, {name: 'Lou', ai: 'moyen', color: '#ffffff'}], seed: 's'}; assert.ok((await f.start(c)).error);
         c.players[0].ai = ''; const g = await f.start(c); assert.ok(g.s && g.moves.length === 0); assert.match(Z.Z.rulesHtml(d, {...c, house: 'on rejoue <b>'}), /on rejoue &lt;b&gt;/);
+    });
+
+    await t('🎨 l’allure de l’app : aucune couleur écrite à la main, aucun dégradé, aucune ombre floue, aucun arrondi dans les jeux', () => {
+        const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '../assets/js'), D = Z.D, permis = new Set(['#ffffff', '#fff', '#080808', '#000', '#000000', ...D.PLAYERS]), fautes = [];
+        for (const f of fs.readdirSync(dir)) {
+            if (!/^app-jeu-trad\d*(-[\w-]+)?\.js$/.test(f) || f === 'app-jeu-trad-dessin.js') continue;
+            fs.readFileSync(path.join(dir, f), 'utf8').split('\n').forEach((l, i) => {
+                if (/^\s*[a-z]{2}: 'abcdefghijklmnopqrstuvwxyz/.test(l)) return; // les mots d'une langue, serrés en une ligne : ni code ni couleur
+                for (const m of l.matchAll(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b(?![-\w])/gi)) if (!permis.has(m[0].toLowerCase())) fautes.push(`${f}:${i + 1} ${m[0]}`);
+                for (const m of l.matchAll(/\b(?:rgba?|hsla?)\(|create(?:Linear|Radial|Conic)Gradient|shadowBlur|roundRect|arcTo\b|Georgia|\bserif\b(?<!sans-serif)/g)) fautes.push(`${f}:${i + 1} ${m[0]}`);
+            });
+        }
+        assert.equal(fautes.length, 0, `${fautes.length} à reprendre :\n    ${fautes.slice(0, 25).join('\n    ')}`);
     });
 
     const P = require('../assets/js/app-jeu-trad-points.js'), log = [

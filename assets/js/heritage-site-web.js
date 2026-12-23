@@ -1899,7 +1899,7 @@
             a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
             setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
             const kept = Number(r.headers.get('x-lcnda-av-kept')) || 0; // 🎬 🎧 vidéos ou sons partis avec leurs infos cachées (FFmpeg absent ou en échec)
-            if (kept) toast(`⚠️ ${i18n(r.headers.get('x-lcnda-av-ffmpeg') === '1' ? AV_FAILED_NOTE : AV_KEPT_NOTE)}`, 'warning', {duration: 12000, ...(ffHelpOk() ? {action: {label: i18n('Comment installer FFmpeg'), run: () => ffHelp()}} : {})});
+            if (kept) toast(`⚠️ ${i18n(r.headers.get('x-lcnda-av-ffmpeg') === '1' ? AV_FAILED_NOTE : AV_KEPT_NOTE)}`, 'warning', {...(ffHelpOk() ? {action: {label: i18n('Comment installer FFmpeg'), run: () => ffHelp()}} : {})});
             toast(format === 'zip' ? i18n('Site prêt : {name}. Décompresse-le et ouvre index.html (ou pose le dossier dans MAMP, WAMP, chez ton hébergeur) : le mode d’emploi est dans LISEZ-MOI.html.', {name}) : i18n('Page prête : {name} (tout est dedans, à ouvrir d’un double-clic).', {name}), 'success');
         }
         async exportDialog() {

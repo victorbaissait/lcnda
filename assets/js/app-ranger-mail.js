@@ -192,7 +192,7 @@
                 ${(mail.warnings || []).map(w => `<p class="ob-warn">${esc(T(w))}</p>`).join('')}
                 <div class="rm-f">
                     <label for="rm-from">${esc(T('De'))}${found(fromTxt)}</label><input type="text" id="rm-from" name="rm_from" maxlength="400" value="${esc(fromTxt)}">
-                    <label for="rm-date">${esc(T('Date'))}${found(mail.date)}</label><span class="ob-row"><input type="date" id="rm-date" name="rm_date" value="${esc(mail.date?.iso || '')}"><input type="time" name="rm_time" aria-label="${esc(T('Heure'))}" value="${esc(mail.date?.time || '')}"></span>
+                    <label for="rm-date">${esc(T('Date'))}${found(mail.date)}</label><span class="ob-row"><input type="date" id="rm-date" name="rm_date" value="${esc(mail.date?.iso || '')}"><input data-ui-time name="rm_time" aria-label="${esc(T('Heure'))}" value="${esc(mail.date?.time || '')}"></span>
                     ${!mail.date && mail.dateRaw ? `<span></span><small class="ob-pc">${esc(T('Lu dans le mail : « {d} »', {d: mail.dateRaw}))}</small>` : ''}
                     <label for="rm-subj">${esc(T('Objet'))}${found(mail.subject)}</label><input type="text" id="rm-subj" name="rm_subject" maxlength="500" value="${esc(mail.subject || '')}">
                     ${mail.to ? `<span>${esc(T('À'))}</span><small class="rm-to">${esc(mail.to)}</small>` : ''}

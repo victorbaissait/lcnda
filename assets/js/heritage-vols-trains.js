@@ -62,7 +62,7 @@
     const setPref = patch => { try { localStorage.setItem(KEY, JSON.stringify({...pref(), ...patch})); } catch (_) {} };
     const get = (q = {}) => A().api('vols_trains', q);
     const post = body => A().api('vols_trains_write', {}, {method: 'POST', body}).then(r => r?.result ?? r);
-    const link = (u, l) => (UI().extLink ? UI().extLink(u, l) : `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(l)}</a>`);
+    const link = (u, l) => (UI().extLink ? UI().extLink(u, l) : `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">↗ ${esc(l)}</a>`);
     const badge = (t, k) => (UI().badge ? UI().badge(t, k) : `<span class="badge ${esc(k)}">${esc(t)}</span>`);
 
     /** un « hôte » : un endroit qui montre le suivi (onglet de la Cousinade, panneau du carré, widget) */
@@ -169,7 +169,7 @@
                 ${guestOpts(h, sel)}
                 <label>${esc(tr('Qui (texte libre)'))}<input name="who" maxlength="160" value="${esc(v.who || '')}" placeholder="${esc(tr('Famille LACOMBE'))}"></label>
                 <div class="vt-2"><label>${esc(tr('Départ (ville, gare ou code d’aéroport)'))}<input name="dep_name" maxlength="120" value="${esc(v.dep_name || '')}" placeholder="YUL"></label><label>${esc(tr('Arrivée'))}<input name="arr_name" maxlength="120" value="${esc(v.arr_name || '')}" placeholder="CDG"></label></div>
-                <div class="vt-2"><label>${esc(tr('Heure de départ prévue'))}<input type="time" name="dep_time" value="${esc(v.dep_time || '')}"></label><label>${esc(tr('Heure d’arrivée prévue'))}<input type="time" name="arr_time" value="${esc(v.arr_time || '')}"></label></div>
+                <div class="vt-2"><label>${esc(tr('Heure de départ prévue'))}<input data-ui-time name="dep_time" value="${esc(v.dep_time || '')}"></label><label>${esc(tr('Heure d’arrivée prévue'))}<input data-ui-time name="arr_time" value="${esc(v.arr_time || '')}"></label></div>
                 <p class="ui-hint">${esc(tr('Heures de chez toi. Pour un vol, la source ne donne que la position : départ et arrivée se tapent ici (un code d’aéroport comme CDG ou YUL place le point). Pour un train SNCF, les horaires viennent de la SNCF.'))}</p>
                 <label>${esc(tr('Note (qui va le chercher…)'))}<input name="note" maxlength="300" value="${esc(v.note || '')}"></label></div>`,
             onSubmit: async form => {
@@ -205,7 +205,7 @@
             <table><thead><tr><th>✓</th><th>${esc(tr('Jour'))}</th><th>${esc(tr('Arrivée'))}</th><th>${esc(tr('Où'))}</th><th>${esc(tr('Qui'))}</th><th>${esc(tr('Voyage'))}</th><th>${esc(tr('État'))}</th><th>${esc(tr('Note'))}</th></tr></thead><tbody>
             ${list.map(it => { const s = stateOf(it); return `<tr><td><span class="box"></span></td><td>${esc(it.day.split('-').reverse().join('/'))}</td><td><b>${esc(arrivalOf(it))}</b></td><td>${esc(it.status?.to || it.arr_name)}</td><td>${r ? '' : esc(it.who)}${it.people ? ` (${it.people})` : ''}</td><td>${it.kind === 'vol' ? '✈️' : '🚆'} ${esc(it.num)}</td><td>${esc(s.key === 'late' ? `+${s.delay} min` : tr(s.label, {ctx: 'voyage'}))}</td><td>${r ? '' : esc(it.note)}</td></tr>`; }).join('')}</tbody></table></body></html>`;
         if (UI().openPrintDialog) UI().openPrintDialog({title: tr('Qui aller chercher, et quand'), key: 'vols-trains-accueil', zone: tr('Accueil des invités'), photos: false, margin: 12, html: () => html});
-        else { const w = root.open('', '_blank'); if (w) { w.document.write(html); w.document.close(); w.print(); } }
+        else { const w = root.open('', '_blank'); if (w) { w.document.write(html); w.document.close(); w.print(); } } // secours
     }
     function layout(h) {
         const list = pickupList(trips(h));

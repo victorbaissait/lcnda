@@ -159,6 +159,17 @@
         {k: 'awale', label: '🌰 Awalé', min: 2, max: 2, age: 7, t: 20}, {k: 'moulin', label: '🔳 Jeu du moulin', min: 2, max: 2, age: 7, t: 15}, {k: 'naval', label: '⚓ Bataille navale', min: 2, max: 2, age: 7, t: 20},
         {k: 'reversi', label: '⚫ Reversi', min: 2, max: 2, age: 7, t: 20}, {k: 'nim', label: '🔥 Nim et Marienbad (allumettes)', min: 2, max: 2, age: 7, t: 10},
         {k: 'sudoku', label: '🧮 Sudoku', min: 1, max: 1, age: 9, t: 20}, {k: 'patience', label: '🂠 Patiences (jeux de cartes)', min: 1, max: 1, age: 8, t: 15}, {k: 'mahjong', label: '🀄 Le mahjong des ancêtres', min: 1, max: 1, age: 8, t: 15}, {k: 'troistuiles', label: '🀄 Jeu des trois tuiles', min: 1, max: 1, age: 6, t: 10},
+        // les jeux traditionnels (app-jeu-trad*.js)
+        {k: 'surakarta', label: '🐚 Surakarta, le jeu aux huit boucles', min: 2, max: 2, age: 8, t: 15}, {k: 'konane', label: '🌋 Konane, les dames d’Hawaï', min: 2, max: 2, age: 7, t: 10}, {k: 'lievre', label: '🐇 Le lièvre et les trois chiens', min: 2, max: 2, age: 6, t: 3},
+        {k: 'sable', label: '🏝 Cinq jeux tracés dans le sable', min: 2, max: 2, age: 5, t: 10}, {k: 'pachisi', label: '🏁 Pachisi, la course en croix', min: 2, max: 4, age: 6, t: 30, fam: 1}, {k: 'mancala4', label: '🌱 Le mancala à quatre rangées', min: 2, max: 2, age: 7, t: 10},
+        {k: 'jonchets', label: '🥢 Les jonchets', min: 1, max: 6, age: 5, t: 5, fam: 1}, {k: 'quillier', label: '🎳 Le quillier', min: 1, max: 8, age: 4, t: 5, fam: 1}, {k: 'tonneau', label: '🐸 Le jeu du tonneau', min: 1, max: 6, age: 6, t: 3, fam: 1},
+        {k: 'cible', label: '🎯 La cible des ancêtres', min: 1, max: 6, age: 6, t: 5, fam: 1}, {k: 'boules', label: '🟤 Boules, palets et billes', min: 2, max: 2, age: 5, t: 5, fam: 1}, {k: 'billard', label: '🎱 Le billard à trois billes', min: 1, max: 2, age: 9, t: 10, fam: 1},
+        {k: 'echecsdavant', label: '⭕ Les échecs d’avant, dont les échecs ronds', min: 2, max: 2, age: 10, t: 30}, {k: 'nombres', label: '🔢 Le combat des nombres', min: 1, max: 2, age: 9, t: 10},
+        {k: 'champ', label: '🌾 Le partage du champ', min: 1, max: 1, age: 8, t: 10, fam: 1}, {k: 'acte', label: '📜 L’acte déchiré', min: 1, max: 2, age: 7, t: 10, fam: 1}, {k: 'village', label: '🏘 L’énigme du village', min: 1, max: 2, age: 10, t: 15, fam: 1},
+        {k: 'colporteur', label: '🎒 La tournée du colporteur', min: 1, max: 1, age: 9, t: 10, fam: 1}, {k: 'echellemots', label: '🪜 L’échelle de mots', min: 1, max: 2, age: 8, t: 3, fam: 1}, {k: 'petitscarres', label: '✏️ Les petits carrés', min: 2, max: 4, age: 6, t: 5, fam: 1},
+        {k: 'croix5', label: '✳️ La croix des cinq points', min: 1, max: 1, age: 9, t: 20, fam: 1}, {k: 'armoire', label: '🚪 L’armoire à sortir', min: 1, max: 1, age: 7, t: 15, fam: 1}, {k: 'carreaux', label: '🟦 Les carreaux de la cuisine', min: 1, max: 1, age: 5, t: 5},
+        {k: 'riviere', label: '🛶 Le passage de la rivière', min: 1, max: 6, age: 6, t: 5, fam: 1}, {k: 'coucou', label: '🐦 Le coucou, l’as qui court', min: 4, max: 20, age: 5, t: 10, fam: 1}, {k: 'toton', label: '🌀 Le toton', min: 2, max: 6, age: 4, t: 5, fam: 1},
+        {k: 'cubes', label: '🧊 Les cubes aux six images', min: 1, max: 2, age: 3, t: 3, fam: 1}, {k: 'cour', label: '🏃 Jeux de cour, vus de haut', min: 6, max: 30, age: 5, t: 10, fam: 1},
         {k: 'puzzle', label: '🧩 Puzzle', min: 1, max: 4, age: 4, t: 30, fam: 1}, {k: 'laby', label: '🌀 Labyrinthe', min: 1, max: 1, age: 5, t: 10}];
     I36.GAMES = GAMES;
     const FAMOK = k => (window.LCNDA_JEUX_FAMILLE?.KEYS || []).includes(k);
@@ -182,7 +193,7 @@
     I36.openQuelJeu = () => {
         const q = {n: 4, young: 7, old: 75, time: 30, ...lastQ()};
         const dlg = dialog('i36-quel-dlg', `🎲 ${i18n('JEUX')}`, i18n('🎲 Quel jeu ce soir ?'), `<form class="i36-quel-form" data-i36-quel data-lc-nosubmit>
-            <label>👥 ${esc(i18n('Joueurs'))}<input type="number" name="n" min="1" max="10" value="${q.n}"></label>
+            <label>👥 ${esc(i18n('Joueurs'))}<input type="number" name="n" min="1" max="30" value="${q.n}"></label>
             <label>🧒 ${esc(i18n('Le plus jeune (ans)'))}<input type="number" name="young" min="3" max="99" value="${q.young}"></label>
             <label>👵 ${esc(i18n('Le plus âgé (ans)'))}<input type="number" name="old" min="3" max="110" value="${q.old}"></label>
             <label>⏱ ${esc(i18n('Le temps qu’on a'))}<select name="time">${[10, 20, 30, 45, 60].map(m => `<option value="${m}" ${Number(q.time) === m ? 'selected' : ''}>${esc(i18n('{n} min', {n: String(m)}))}</option>`).join('')}</select></label></form>

@@ -21,7 +21,7 @@
     const ro = () => !!(document.body?.classList.contains('is-kiosk') || document.documentElement.classList.contains('base-readonly') || window.LCNDA_GUEST);
     const api = (a, q = {}, o) => A().api(a, q, o);
     const post = body => api('mes_cles_write', {}, {method: 'POST', body}).then(r => r?.result ?? r);
-    const link = (u, l) => (UI().extLink ? UI().extLink(u, l) : `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(l)}</a>`);
+    const link = (u, l) => (UI().extLink ? UI().extLink(u, l) : `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">↗ ${esc(l)}</a>`);
 
     /** les services à clé : à quoi ça sert, où obtenir la clé (même liste que MESCLES_SERVICES, lib/mes_cles.php) */
     const SERVICES = [

@@ -830,7 +830,7 @@
                     const to = f.elements.to.value;
                     let r; try { r = await post({op: 'reimport', token: up.token, to, ...(pw ? {password: pw} : {})}); } catch (e) { toast(e.message, 'error'); return false; }
                     invalidate();
-                    (r.warnings || []).forEach(w => toast(w, 'error', {duration: 20000}));
+                    ext.warnings(r.warnings);
                     if (r.here) {
                         A().undoToast(i18n('Dossier {n} réimporté ({what})', {n: pv.number, what: plural(r.persons, 'fiche')}), {undo: async () => { await post({op: 'reimport_undo', case_id: r.case_id}); invalidate(); ext.successoral?.openCase?.(0); }});
                         ext.successoral?.openCase?.(r.case_id, 'people');

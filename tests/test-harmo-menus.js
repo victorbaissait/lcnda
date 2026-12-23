@@ -80,13 +80,17 @@ step('K14 : « ⋯ » ouvre toujours le menu de l’app ; le clic droit aussi', 
     const viaMethod = (f, l) => [...l.slice(l.indexOf("'contextmenu'")).matchAll(/this\.([A-Za-z_$][\w$]*)\(/g)].some(([, name]) => { const at = all[f].search(new RegExp(`\\n\\s*(?:async\\s+)?${name}\\([\\w, ]*\\)\\s*\\{`)); return at >= 0 && /contextMenu\(|menuAt\(/.test(all[f].slice(at, at + 4000)); }); // menuAt : le menu de l'app (contextMenu n'en est qu'un raccourci)
     // … ou par une fonction du même fichier (« e => moreMenu(id, {x, y}) ») : on regarde aussi dans cette fonction
     const viaFunction = (f, n) => { const body = all[f].split('\n').slice(n - 1, n + 6).join('\n'); return [...body.matchAll(/\b([A-Za-z_$][\w$]*)\(/g)].some(([, name]) => { const at = all[f].search(new RegExp(`\\bfunction ${name}\\(`)); return at >= 0 && /contextMenu(\?\.)?\(|menuAt(\?\.)?\(/.test(all[f].slice(at, at + 4000)); }); };
+    // … ou par une petite fonction fléchée du même fichier, sur sa ligne (la Pipette : « const menuAt = (c, at) => K()?.inlineMenu(…) », le menu des couleurs de l'app, posé dans sa fenêtre)
+    const viaArrow = (f, n) => { const L = all[f].split('\n'); return [...L[n - 1].matchAll(/\b([A-Za-z_$][\w$]*)\(/g)].some(([, name]) => L.some(l => new RegExp(`\\bconst ${name} = \\([^)]*\\) => `).test(l) && /\.inlineMenu\(|contextMenu\(|UI(\(\))?\.menuAt\(/.test(l))); };
     // 🧺 clic droit sur un bouton panier : ouvre le menu de l'app « Dans quel panier ? » (bkBtn → take → askBasket → UI.menuAt)
     const bk = ([f, , l]) => f === 'heritage-connexions.js' && /bkBtn\(e\.target\)/.test(l);
     if (cm.some(bk)) assert.match(all['heritage-connexions.js'], /UI\(\)\.menuAt\?\.\(ptOf\(anchor\), rows, \{title: n > 1 \? T\('Dans quel panier \? \(\{n\}\)'/);
     // 🎲 jeux de grille (app-jeu-*.js, démineur, logimages, casse-tête : depuis le 11-12) : le clic droit sur la grille est un coup du jeu
     // (drapeau, croix, valeur précédente), comme le clic gauche ; il bloque le menu du navigateur sans ouvrir de menu
     const gameMove = ([f, , l]) => /^app-jeu-/.test(f) && /^\s*board\.addEventListener\('contextmenu', (e|ev) => \{/.test(l) && /\.preventDefault\(\)/.test(l);
-    for (const [f, n, l] of cm.filter(x => !bk(x) && !gameMove(x))) assert.ok(/contextMenu|e => e\.preventDefault\(\)\);/.test(l) || /contextMenu/.test(all[f].split('\n').slice(n - 1, n + 6).join('\n')) || viaMethod(f, l) || viaFunction(f, n), `${f}:${n}`);
+    // un écouteur qui retient seulement où l'on a cliqué (« lastCtx = {el, t} ») n'ouvre ni ne bloque rien ; la fenêtre d'un widget posé sur le bureau (heritage-desk-view.js) n'a pas les menus de l'app : le clic droit y ouvre le menu du widget, dessiné par l'ordinateur (electron)
+    const notes = ([, , l]) => /'contextmenu', e => \{ lastCtx = \{el: e\.target, t: Date\.now\(\)\}; \}, true\);/.test(l), desk = ([f, , l]) => f === 'heritage-desk-view.js' && /if \(!ELECTRON\) e\.preventDefault\(\);/.test(l);
+    for (const [f, n, l] of cm.filter(x => !bk(x) && !gameMove(x) && !notes(x) && !desk(x))) assert.ok(/contextMenu|e => e\.preventDefault\(\)(, \w+)?\);/.test(l) || /contextMenu/.test(all[f].split('\n').slice(n - 1, n + 6).join('\n')) || viaMethod(f, l) || viaFunction(f, n) || viaArrow(f, n), `${f}:${n}`);
     assert.doesNotMatch(all['heritage-keynote.js'], /contextmenu', e => \{ e\.preventDefault\(\); prev\(\); \}/);
     assert.match(all['app-ui.js'], /UI\.menuAt = \(anchor, items, \{title = '', onClose = null, at = null, id = '', reorder = true\}/);
 });

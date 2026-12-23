@@ -35,6 +35,7 @@ require_once __DIR__ . '/blocs_enquetes3.php'; // 🧱 blocs d'enquête, 3e sér
 require_once __DIR__ . '/blocs_fiches3.php'; // 📒 blocs des fiches, 3e série : mot d'époque, la vie d'un jour, chanson ou poème, source à lire, questions pour aller plus loin, remerciements et crédits
 require_once __DIR__ . '/blocs_modeles3.php'; // 🧩 pièces des modèles de blocs, 3e série : photo numérotée, âges et durées calculés
 require_once __DIR__ . '/blocs_succ.php'; // ⚖️ bloc partagé « Dossier de succession » (enquête et fiches)
+require_once __DIR__ . '/fisc_deces.php'; // 🧾 bloc d'enquête « La mort vue par le fisc » (et la fiche de la personne, les numéros des pièces)
 require_once __DIR__ . '/enquete_modeles.php'; // 🗂 modèles d'enquête et blocs du lot 7 (démarches, sources par série, personnes impliquées, limites, fiche matricule…)
 require_once __DIR__ . '/fiches_plus.php'; // 📒 Fiches, 10 blocs de plus (recette, objet, lettre, chiffres clés, arbre, chronologie mondiale, carte, notes, le saviez-vous, audio / vidéo)
 
@@ -123,7 +124,7 @@ function enqp_perso_store(PDO $pdo, int $id, array $perso): void
  *    relus dans la base, notes vocales seulement dans leur dossier. En consultation, enqp_custom_kiosk masque les vivants et
  *    les fiches confidentielles. Les tâches datées et les réponses attendues ont leur rappel (enqp_reminders_sync). ── */
 const ENQP_NEW_KINDS = ['map', 'query', 'excerpt', 'grid', 'kanban', 'sched', 'mail', 'chrono', 'ptree', 'htree', 'inv', 'voice', 'sketch'];
-const ENQP_CUSTOM_KINDS = ['text', 'list', 'budget', 'table', 'timeline', 'gallery', 'links', 'fields', 'counter', 'qa', 'compose', 'mine', ...ENQP_NEW_KINDS, ...ENQP3_E, ...ENQP5_E, ...ENQ7_E, ...ENQ7_SHARE_E, ...FP_E, ...SD_E, ...ENQ8_KINDS, ...BF3_KINDS, ...BM3_KINDS, ...ENQM_KINDS];
+const ENQP_CUSTOM_KINDS = ['text', 'list', 'budget', 'table', 'timeline', 'gallery', 'links', 'fields', 'counter', 'qa', 'compose', 'mine', ...ENQP_NEW_KINDS, ...ENQP3_E, ...ENQP5_E, ...ENQ7_E, ...ENQ7_SHARE_E, ...FP_E, ...SD_E, ...FD_KINDS, ...ENQ8_KINDS, ...BF3_KINDS, ...BM3_KINDS, ...ENQM_KINDS];
 const ENQP_PART_KINDS = ['text', 'list', 'table', 'timeline', 'gallery', 'links', 'fields', 'counter', 'qa', ...ENQP_NEW_KINDS, ...ENQP3_E, 'datecalc', ...ENQP5_E, ...ENQ7_SHARE_E, ...FP_E, ...ENQ8_PART, ...BF3_PART, ...BM3_PART, ...ENQM_PART]; // + 🔢 ◧ 🎞 ❓ partagés depuis les Fiches (🎞 reste hors des composés)
 // dans une fiche : pas de frise, galerie ni liens (ceux des Fiches), ni ce qui ne sert qu'à une enquête (compteur, kanban, échéancier, courriers, temps)
 const ENQP_FICHE_KINDS = ['text', 'table', 'fields', 'qa', 'compose', 'mine', 'map', 'query', 'excerpt', 'grid', 'ptree', 'htree', 'inv', 'voice', 'sketch', ...ENQP3_F, ...ENQP5_F, ...ENQ7_F, ...ENQ7_SHARE_F, ...FP_F, ...SD_F, ...ENQ8_KINDS, ...BF3_KINDS, ...BM3_KINDS, ...ENQM_KINDS];
@@ -396,6 +397,7 @@ function enqp_custom_one(?PDO $pdo, $c, bool $part, array &$media, string $host 
             if (in_array($kind, BF3_KINDS, true)) { bf3_one($c, $out, $media); break; } // 📒 blocs des fiches, 3e série (lib/blocs_fiches3.php)
             if (in_array($kind, ENQ8_KINDS, true)) { enq8_one($pdo, $c, $out, $media, $host); break; } // 🧱 3e série (lib/blocs_enquetes3.php)
             if (in_array($kind, SD_F, true)) { sd_one($pdo, $c, $out); break; } // ⚖️ bloc « Dossier de succession » (lib/blocs_succ.php)
+            if (in_array($kind, FD_KINDS, true)) { fd_one($c, $out, $media); break; } // 🧾 « La mort vue par le fisc » (lib/fisc_deces.php)
             if (in_array($kind, FP_F, true)) { fp_one($pdo, $c, $out, $media, $host); break; } // 📒 Fiches, 10 blocs de plus (lib/fiches_plus.php)
             if (in_array($kind, ENQ7_E, true) || in_array($kind, ENQ7_F, true)) { enq7_one($pdo, $c, $out, $media, $host); break; } // 🧱 blocs d'enquête, 2e série (lib/blocs_enquetes2.php)
             if (in_array($kind, ENQP5_E, true) || in_array($kind, ENQP5_F, true)) { enqp5_one($pdo, $c, $out, $media, $host); break; } // 🧱 lots 5 et 6 (lib/blocs_communs5.php)
@@ -463,6 +465,7 @@ function enqp_custom_fix(PDO $pdo, array $list, array $refs): array
         enq7_fix($c, $rows); // 🧱 2e série : ✒️ les écritures
         bf3_fix($c, $rows); // 📃 l'image de l'acte
         bm3_fix($c, $rows); // 🔢 la photo numérotée
+        if (($c['kind'] ?? '') === 'fisc') { fd_fix($c, $rows); } // 🧾 l'image de la ligne
         fp_fix($c, $rows); // 📒 🍲 ✉️ 🎧 : la photo, l'image de la lettre, le son ou la vidéo
         if (isset($c['parts'])) { foreach ($c['parts'] as &$pp) { $fix($pp); } unset($pp); }
     };
@@ -487,6 +490,7 @@ function enqp_custom_kiosk(PDO $pdo, array $list): array
         array_push($mids, ...enq7_mids($c)); // 🧱 2e série
         array_push($mids, ...bf3_mids($c)); // 📒 fiches, 3e série
         array_push($mids, ...bm3_mids($c)); // 🧩 pièces des modèles, 3e série
+        array_push($mids, ...fd_mids($c)); // 🧾 « La mort vue par le fisc »
         array_push($mids, ...fp_mids($c)); // 📒 Fiches, 10 blocs de plus
         foreach ($c['parts'] ?? [] as $pp) { if (is_array($pp)) { $collect($pp); } }
     };
@@ -524,6 +528,7 @@ function enqp_custom_kiosk(PDO $pdo, array $list): array
         if (is_array($c['parts'] ?? null)) { $c['parts'] = array_values(array_filter(array_map(static fn($pp) => is_array($pp) ? $fix($pp) : $pp, $c['parts']), static fn($pp) => $pp !== null)); }
         $c = enqp3_kiosk($c, $mini, $priv); // 🧱 lots 3 et 4 : le bloc privé disparaît (null), les vivants et les ADN sans nom
         if ($c !== null) { $c = enqm_kiosk($c, $mini, $priv); } // 🗂 lot 7 : 👥 vivants sans nom, images privées retirées
+        if ($c !== null) { $c = fd_kiosk($c, $mini, $priv); } // 🧾 rien d'une personne vivante ou confidentielle
         return $c === null ? null : bm3_kiosk(bf3_kiosk(enq8_kiosk(sd_kiosk(fp_kiosk(enq7_kiosk(enqp5_kiosk($c, $mini, $priv), $mini, $priv), $mini, $priv)), $mini), $mini, $priv), $mini, $priv); // 🧱 lots 5 et 6 : vivants, images privées, votes sans nom ; 2e série : la personne choisie, les écritures
     };
     return array_values(array_filter(array_map(static fn($c) => is_array($c) ? $fix($c) : $c, $list), static fn($c) => $c !== null));
@@ -803,8 +808,8 @@ function enqp_get(PDO $pdo, array $q): array
     if (in_array($op, ['cote_get', 'cotes_list', 'cotes_known'], true)) { require_once __DIR__ . '/cotes.php'; return match ($op) { 'cote_get' => cote_get($pdo, $q), 'cotes_list' => cotes_list($pdo), 'cotes_known' => ['known' => (object) cotes_known($pdo)] }; } // 🏷 lib/cotes.php // (avant enqp_ensure : une cote se lit sans rien créer)
     $ready = enqp_ready($pdo); if ($ready) { enqp_ensure($pdo); } // 🔒 une lecture ne crée rien : sans les tables, réponses vides
     if ($op === 'detail') { $id = safe_int($q['id'] ?? 0); $ex = enqp_extras($pdo, $id);
-        if (is_array($ex['perso']) && is_array($ex['perso']['custom'] ?? null) && function_exists('kiosk_state') && !empty(kiosk_state()['on'])) { $ex['perso']['custom'] = enqp_custom_kiosk($pdo, $ex['perso']['custom']); }
-        return ['extras' => $ex, 'negatives' => enqp_negatives($pdo, $id), 'places' => (object) enqp_item_places($pdo, $id)]; }
+        if (is_array($ex['perso']) && is_array($ex['perso']['custom'] ?? null) && function_exists('kiosk_state') && !empty(kiosk_state()['on'])) { $ex['perso']['custom'] = fd_kiosk_inv($pdo, $id, enqp_custom_kiosk($pdo, $ex['perso']['custom'])); }
+        return ['extras' => $ex, 'negatives' => enqp_negatives($pdo, $id), 'places' => (object) enqp_item_places($pdo, $id), 'pieces' => fd_pieces($pdo, $id, is_array($ex['perso']) ? $ex['perso'] : [])]; } // 🗂 le numéro de chaque pièce (lib/fisc_deces.php)
     if ($op === 'check_negative') { return enqp_check_negative($pdo, $q); }
     if ($op === 'blocks') { require_once __DIR__ . '/enquete_blocs.php'; return enqb_blocks($pdo, $q); } // 🧩 les blocs automatiques de la page (lib/enquete_blocs.php)
     if ($op === 'cotes') { $c = $q['cotes'] ?? ''; return ['found' => (object) enqp_cote_lookup($pdo, is_array($c) ? $c : explode('|', (string) $c))]; }
@@ -812,6 +817,7 @@ function enqp_get(PDO $pdo, array $q): array
     if ($op === 'kin') { return enqp_kin($pdo, $q); }   // 🌳 bloc « Petit arbre »
     if ($op === 'kinv') { return enqp_kinv($pdo, $q); } // 🕵️ bloc « Lien vers une autre enquête »
     if (($rs = sd_get($pdo, $op, $q)) !== null) { return $rs; } // ⚖️ bloc « Dossier de succession » : le résumé (masqué en consultation)
+    if (($rd = fd_get($pdo, $op, $q)) !== null) { return $rd; } // 🧾 « La mort vue par le fisc » : la personne (masquée en consultation)
     if (($rf = fp_get($pdo, $op, $q)) !== null) { return $rf; } // 📒 chiffres clés, arbre, chronologie mondiale, carte de la fiche
     if (($r8 = enq8_get($pdo, $op, $q)) !== null) { return $r8; } // 🧱 3e série : la personne de la lettre, même nom au même endroit
     if (($r7 = enq7_get($pdo, $op, $q)) !== null) { return $r7; } // 🧱 2e série : personne, plan, âges, parrains et témoins, distances
@@ -900,6 +906,7 @@ function enqp_post(PDO $pdo, array $d): array
     $needInv = static function () use ($pdo, $id) { if (!$id || !enqp_inv_exists($pdo, $id)) { throw new RuntimeException('Enquête introuvable.'); } };
     if (($r7 = enq7_post($pdo, $op, $d)) !== null) { return $r7; } // 🧱 🏠 recensement → la base (et ↶)
     if (($r3 = enqp3_post($pdo, $op, $d, $id)) !== null) { return $r3; } // 🧱 📎 fichier joint, 📖 dépouillement → la base (et ↶)
+    if (($rd = fd_post($pdo, $op, $d, $id)) !== null) { return $rd; } // 🧾 « La mort vue par le fisc » : sur la fiche, vers une enquête, numéros des pièces (et ↶)
     switch ($op) {
         case 'save_conclusion': {
             $needInv();
@@ -1022,6 +1029,7 @@ function enqp_post(PDO $pdo, array $d): array
             $cu = is_array($p['custom'] ?? null) ? $p['custom'] : [];
             enqp_reminders_sync($pdo, $id, $cu, is_array($before) ? $before : []);
             if ($cu) { $p['custom'] = $cu; }
+            fd_perso_save($pdo, $id, $p, is_array($before) ? $before : []); // 🧾 « Il n'est pas dans la table » → recherche sans résultat ; 🗂 les numéros des pièces gardés
             if (is_array($p['groups'] ?? null)) { foreach ($p['groups'] as &$g) { if (is_array($g) && array_key_exists('frame', $g)) { $g['frame'] = !empty($g['frame']); } } unset($g); }
             enqp_perso_store($pdo, $id, $p);
             return ['perso' => enqp_extras($pdo, $id)['perso'], 'before' => $before ?: new stdClass()];
@@ -1121,7 +1129,7 @@ function enqp_post(PDO $pdo, array $d): array
             $new = (int) $pdo->lastInsertId();
             $pdo->prepare('INSERT OR IGNORE INTO investigation_persons(investigation_id, person_id, role) SELECT ?, person_id, role FROM investigation_persons WHERE investigation_id=?')->execute([$new, $id]);
             $pdo->prepare("INSERT INTO investigation_items(investigation_id, kind, title, url, notes, status) SELECT ?, kind, title, url, notes, status FROM investigation_items WHERE investigation_id=? ORDER BY id")->execute([$new, $id]);
-            $perso = enqp_perso($pdo, $id); unset($perso['items'], $perso['docs']); // 🧩 la page à la carte suit (pas l'état des documents ni les champs des pistes)
+            $perso = enqp_perso($pdo, $id); unset($perso['items'], $perso['docs'], $perso['pieces']['nums']); foreach (is_array($perso['custom'] ?? null) ? $perso['custom'] : [] as $ci => $cc) { if (is_array($cc) && ($cc['kind'] ?? '') === 'fisc') { $perso['custom'][$ci]['nid'] = 0; } } // 🧩 la page à la carte suit (pas l'état des documents ni les champs des pistes)
             if ($perso) { enqp_perso_store($pdo, $new, $perso); }
             if (function_exists('log_change')) { log_change($pdo, 'investigation', $new, 'create', 'Enquête « ' . $title . ' » (copie)'); }
             return ['id' => $new];

@@ -116,7 +116,7 @@
         const m = mode(spec), n = note(spec), tm = spec.o?.time || {}, dis = ro() ? ' disabled' : '', build = m === 'build', two = dual(spec);
         const noTime = m === 'years' && !ext.diagramPerso?.timeInfo?.(spec);
         if (n.stop || noTime) return `<p class="ui-hint" data-dga-stop>${esc(n.stop ? n.text : i18n('Pas assez de dates pour animer ce diagramme (lignes datées : {n}).', {n: datedRows(spec)}))}</p>`;
-        const radio = (v, on, t, plus, moins) => `<label class="ui-toggle dga-by"><input type="radio" name="dga-by" value="${v}" data-dga-by${on ? ' checked' : ''}${dis}><i></i><span><b>${esc(i18n(t))}</b><small class="muted">✓ ${esc(i18n(plus))} · ✗ ${esc(i18n(moins))}</small></span></label>`;
+        const radio = (v, on, t, plus, moins) => `<label class="radio-line dga-by"><input type="radio" name="dga-by" value="${v}" data-dga-by${on ? ' checked' : ''}${dis}><span><b>${esc(i18n(t))}</b><small class="muted">✓ ${esc(i18n(plus))} · ✗ ${esc(i18n(moins))}</small></span></label>`;
         return `<p class="ui-hint">${esc(i18n('Le bouton ▶ sous l’aperçu le construit sous tes yeux ; 🎬 Vidéo et 🎞 Animer en font un film.'))}</p>${n.text ? `<p class="ui-hint" data-dga-note>${esc(n.text)}</p>` : ''}
             ${two ? `<div class="dga-ways">${radio('build', build, 'Il se construit', 'chaque chose garde sa place', 'sans curseur des années')}${radio('years', !build, 'Année après année', 'on choisit l’année', 'le dessin se réarrange à chaque pas')}</div>` : ''}
             ${m === 'plain' ? '' : `<label class="h-dgp-row"><span>${esc(i18n('Durée'))}</span><input type="number" min="2" max="300" step="1" value="${esc(tm.dur ?? '')}" placeholder="${BUILD[spec.kind] || YEARS[spec.kind]}" data-dga-dur data-unit="${esc(i18n('secondes'))}"${dis}></label>`}
@@ -198,7 +198,7 @@
     async function video(spec, simple) { if (canOut()) return openExport({name: spec.o?.title || '', getSpec: () => spec}); try { return await simple(await shared(spec)); } catch (e) { toast(e.message || String(e), 'error'); } }
 
     /* ═════════ Le contrat animParams des sortes qui se construisent ═════════ */
-    Object.keys(BUILD).forEach(k => { const D = K()[k]; if (!D || (D.animParams || []).some(p => p.key === 'avance')) return;
+    Object.keys(BUILD).forEach(k => { const D = K()[k]; if (!D || (D.animParams || []).some(p => p.key === 'avance' && !p.when)) return;
         D.animParams = [...(D.animParams || []), {key: 'avance', label: ['marey', 'metro', 'clock24', 'sunyear', 'moongrid'].includes(k) ? 'Avancée de la lecture' : 'Avancée de la construction', min: 0, max: 1, step: .005, default: 1, dur: BUILD[k]}]; });
 
     ext.animeConstruit = {BUILD, YEARS, av, an, ease, prog, pop, ringOut, slide, dash, pathPts, lenOf, cutPts, cap, say, sayGen, film, own, mode, dual, note, sceneParams, html, sizeOf, hide, makeFilm, openExport, send, video, extra};

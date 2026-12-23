@@ -2,7 +2,7 @@
 :root { --cv-ink: #080808; --cv-card: #fff; --cv-soft: #f3f4f6; --cv-blue: #0066cc; --cv-shadow: rgba(0,102,204,.25); --cv-muted: #555; --cv-red: #b3261e; --cv-green: #1b6e2f; --cv-warn: #8a5a00; }
 :root[data-theme="dark"] { --cv-ink: #e8e8e8; --cv-card: #1d1d1d; --cv-soft: #262930; --cv-blue: #6aa8ff; --cv-shadow: rgba(106,168,255,.25); --cv-muted: #b5b5b5; --cv-red: #ff8a80; --cv-green: #7bd88f; --cv-warn: #ffcf70; }
 
-.cv-dlg { width: min(640px, calc(100vw - 24px)); max-width: calc(100vw - 24px); box-sizing: border-box; border: 2px solid var(--cv-ink); border-radius: 0; box-shadow: 6px 6px 0 var(--cv-shadow); }
+.cv-dlg { width: var(--modal-m); max-width: calc(100vw - 24px); box-sizing: border-box; border: 2px solid var(--cv-ink); border-radius: 0; box-shadow: 6px 6px 0 var(--cv-shadow); }
 .cv-dlg h2 { overflow-wrap: anywhere; }
 .cv-form { display: flex; flex-direction: column; min-width: 0; }
 .cv-body { display: grid; gap: 12px; min-width: 0; max-height: min(70vh, 720px); overflow: auto; overflow-x: hidden; }

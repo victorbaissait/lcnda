@@ -125,7 +125,8 @@ function enq7_plan(PDO $pdo, int $pid): array
     $s->execute([$pid, $pid, $pid]); $have = array_values(array_filter(array_map('strval', $s->fetchAll(PDO::FETCH_COLUMN))));
     try { $c = $pdo->prepare('SELECT count(*) FROM census_members WHERE person_id=?'); $c->execute([$pid]); if ((int) $c->fetchColumn() && !in_array('CENS', $have, true)) { $have[] = 'CENS'; } } catch (Throwable $_) {}
     $p = enqb_person($pdo, $pid);
-    return ['who' => $who, 'have' => $have, 'birth' => (int) ($p['birth'] ?? 0), 'death' => (int) ($p['death'] ?? 0), 'gender' => (string) ($p['gender'] ?? '')];
+    return ['who' => $who, 'have' => $have, 'birth' => (int) ($p['birth'] ?? 0), 'death' => (int) ($p['death'] ?? 0), 'gender' => (string) ($p['gender'] ?? ''),
+        'fisc' => function_exists('fd_state_of') ? fd_state_of($pdo, $pid) : ['st' => '', 'closed' => []]]; // 🧾 ce que dit la table des décès : « néant » → plus de succession ; une déclaration → elle passe en tête (lib/fisc_deces.php)
 }
 /** 🎂 les âges écrits dans les actes : recensements (âge relevé), événements (« âgé de 34 ans ») */
 function enq7_ages(PDO $pdo, int $pid): array

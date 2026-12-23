@@ -78,7 +78,7 @@
             decorate();
         });
     }
-    const holder = (kind, id) => `<div class="sa3-holder" data-sa3-fill="${kind}" data-sa3-id="${Number(id) || 0}"><p class="muted">${esc(T('Chargement…'))}</p></div>`;
+    const holder = (kind, id) => `<div class="sa3-holder" data-sa3-fill="${kind}" data-sa3-id="${Number(id) || 0}"><p class="muted">${window.LCNDA_UI.spinner(T('Chargement…'), {inline: true})}</p></div>`;
     function refresh(id) { cache.delete(Number(id)); petCache.delete(Number(id)); document.querySelectorAll(`[data-sa3-fill][data-sa3-id="${Number(id)}"]`).forEach(h => h.removeAttribute('data-sa3-done')); document.querySelectorAll('[data-sa3-band]').forEach(x => x.remove()); document.querySelectorAll('[data-sa3-banded]').forEach(x => x.removeAttribute('data-sa3-banded')); queueFill(); }
     new MutationObserver(() => queueFill()).observe(document.documentElement, {childList: true, subtree: true});
     ext.afterPerson = ext.afterPerson || []; ext.afterPerson.push(() => { cache.clear(); petCache.clear(); queueFill(); });
@@ -262,7 +262,7 @@
     /* ── 💶 9 · budget prévisionnel ── */
     DRAW.budget = c => {
         if (c.R.locked) return '';
-        return sec('budget', T('💶 Budget prévisionnel'), `<div data-sa3-budget-one="${c.id}"><p class="muted">${esc(T('Chargement…'))}</p></div>`, btn(T('💶 Tous les animaux'), 'data-sa3-tool="budget"'));
+        return sec('budget', T('💶 Budget prévisionnel'), `<div data-sa3-budget-one="${c.id}"><p class="muted">${window.LCNDA_UI.spinner(T('Chargement…'), {inline: true})}</p></div>`, btn(T('💶 Tous les animaux'), 'data-sa3-tool="budget"'));
     };
     FILL.papers = async (h, id) => {
         const c = await ctx(id); h.innerHTML = `<div class="sa3-grid">${['insurance', 'papers', 'budget'].filter(isOn).map(k => DRAW[k](c)).join('') || emptyLine(T('Rien à montrer pour cet animal.'))}</div>`;
@@ -316,9 +316,9 @@
             btn(draft ? T('✎ Reprendre le récit') : T('✍️ Écrire le premier jet'), `data-sa3-story="${c.id}"`, 'primary'));
     };
     /* ── 🗺 17 · carte de sa vie ── */
-    DRAW.map = c => sec('map', T('🗺 Carte de sa vie'), `<div data-sa3-lifemap="${c.id}"><p class="muted">${esc(T('Chargement…'))}</p></div>`);
+    DRAW.map = c => sec('map', T('🗺 Carte de sa vie'), `<div data-sa3-lifemap="${c.id}"><p class="muted">${window.LCNDA_UI.spinner(T('Chargement…'), {inline: true})}</p></div>`);
     /* ── 📸 18 · une photo par an ── */
-    DRAW.yearphoto = c => sec('yearphoto', T('📸 Une photo par an'), `<div data-sa3-years="${c.id}"><p class="muted">${esc(T('Chargement…'))}</p></div>`, btn(T('✎ Choisir les photos'), `data-sa3-yearpick="${c.id}"`));
+    DRAW.yearphoto = c => sec('yearphoto', T('📸 Une photo par an'), `<div data-sa3-years="${c.id}"><p class="muted">${window.LCNDA_UI.spinner(T('Chargement…'), {inline: true})}</p></div>`, btn(T('✎ Choisir les photos'), `data-sa3-yearpick="${c.id}"`));
     /* ── 🕊 19 · sa dernière demeure (repliée, jamais montrée par défaut) ── */
     DRAW.resting = c => {
         if (c.R.locked) return '';

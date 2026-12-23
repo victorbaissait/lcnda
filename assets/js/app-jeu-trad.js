@@ -1,9 +1,9 @@
 /* LCNDA — 🎲 Jeux traditionnels : le cadre commun (surakarta, konane, pachisi, quilles, boules, petits carrés…), posé sur les Jeux de la famille
  * (app-jeu-famille.js : préparation, parties gardées) et la barre des jeux de plateau (app-jeu-plateau.js : qui joue, chrono, ↶, 💡, ⏸, ?, ⋯).
  * Un jeu = un moteur sans écran (essayé dans Node) + une courte fiche ; tout le reste est ici, le même pour tous :
- *  - les réglages décrits par une liste (simples d'abord, puis « ⚙️ Réglages avancés ▸ » rangés par Forme, Couleurs, Textes, Fond et lumière,
+ *  - les réglages décrits par une liste (simples d'abord, puis « ⚙️ Réglages avancés ▸ » rangés par Forme, Couleurs, Textes, Fond et ombre,
  *    Données, Règles, Mouvement), avec l'aperçu du plateau ; l'allure se change aussi pendant la partie ;
- *  - le plateau dessiné (canvas, matières de app-jeu-trad-dessin.js) avec, par-dessus, de vrais boutons (clavier, lecteur d'écran), le glisser,
+ *  - le plateau dessiné (canvas, à plat, dans l'allure de l'app : app-jeu-trad-dessin.js) avec, par-dessus, de vrais boutons (clavier, lecteur d'écran), le glisser,
  *    la visée (glisser ou deux curseurs) ; les déplacements animés (sauf « Réduire les animations ») ;
  *  - l'ordinateur (facile, moyen, difficile), les conseils, ↶, la partie gardée, revue coup par coup, reprise d'un coup choisi, imprimée avec sa règle ;
  *  - 📱 chacun sur son téléphone (la salle de l'app de bureau, electron/jeu-cousinade-salle.js, étape « plateau ») ;
@@ -13,8 +13,8 @@
  *
  * LA FICHE D'UN JEU — register({key, icon, label (« 🐚 Surakarta, … » : avec l'icône, le même texte que dans app-jeu.js), short (son nom court : « Surakarta »), title, desc, rulesHint, namePh, hist: [phrase, {fr, en, …}], rules(c) → html, engine: () => moteur,
  *   lot: 'jeux-trad1' (le groupe de app-a-la-demande.js qui contient le moteur et les dessins : chargé à la première partie),
- *   players: {min, max, def}, ai (true : l'ordinateur sait jouer), aiDef (niveau du 2e joueur au départ, 'moyen'), sides: [noms des camps], colors: [couleurs des joueurs],
- *   matters: ['bois', …], pieces: ['jeton', …], people: c → nombre d'ancêtres à prendre, scope (true : choisir les personnes), pick(liste, c, rand) → liste (ranger ou choisir les ancêtres), fields: [champs du jeu], ready: [ensembles prêts],
+ *   players: {min, max, def}, ai (true : l'ordinateur sait jouer), aiDef (niveau du 2e joueur au départ, 'moyen'), aiN (les joueurs 2 à aiN sont l'ordinateur au départ ; sinon jusqu'à players.min), sides: [noms des camps], colors: [couleurs des joueurs] (sinon celles des autres jeux de l'app),
+ *   matters: ['uni', 'hachures', …] (les motifs du plateau), pieces: ['jeton', …], people: c → nombre d'ancêtres à prendre, scope (true : choisir les personnes), pick(liste, c, rand) → liste (ranger ou choisir les ancêtres), fields: [champs du jeu], ready: [ensembles prêts],
  *   cut(c) → [nombre de pions à découper par joueur], secret (true : chaque téléphone a sa propre image), live(s, c) → bool (redessiné sans arrêt),
  *   panel(s, c, v) → html sous le plateau, onPanel(root, {move, note, refresh, signal, s, c})})
  * UN CHAMP — {k, label, type: 'radio' | 'select' | 'range' | 'check' | 'color' | 'text' | 'area' | 'matter' | 'piece' | 'person' ({id, name}) | 'media' (une image de la base : {id, name, src} ; l'image chargée arrive dans v.media[k]), def, choices: [[valeur, texte, '✓ … · ✗ …']], min, max, step, unit,
@@ -27,7 +27,7 @@
  *   facultatif : aim(s, c) → {from: [x, y], reach, back, a: [min, max, pas], f: [min, max, pas], a0, f0, al, fl, go, help} et aimMove(s, c, {a, f}) → coup · dropAt(s, c, sel, {x, y}) → coup ·
  *   lines(s, c, i) → [[texte, variables]] (ce que le téléphone du joueur i écrit pour lui seul : ses cartes…) · hint(s, c, X) → coup · best(s, c) → {v, label, low} (le record d'une partie seul)
  * CE QUE draw REÇOIT — v = {D (dessins), W, H, sel, pts, t (0 → 1 pendant un déplacement), m (le coup joué), info, prev (l'état d'avant), hint (coup conseillé), last (dernier coup), people, names, colors,
- *   me (le joueur qui regarde, sur son téléphone), big, contrast, sign, print, light, line, aim: {a, f}, now, media: {champ: image chargée}, size(n) → taille d'un texte, cache(nom, dessin) → image gardée, T, say}
+ *   me (le joueur qui regarde, sur son téléphone), big, contrast, sign, print, line, aim: {a, f}, now, media: {champ: image chargée}, size(n) → taille d'un texte, cache(nom, dessin) → image gardée, T, say}
  */
 (() => {
     'use strict';
@@ -44,12 +44,21 @@
     const calm = () => !!P()?.calm?.();
 
     /* ═════ Les réglages ═════ */
-    const GROUPS = [['forme', 'Forme'], ['couleurs', 'Couleurs'], ['textes', 'Textes'], ['fond', 'Fond et lumière'], ['donnees', 'Données'], ['regles', 'Règles'], ['mouvement', 'Mouvement']];
-    const MATTER_TXT = {bois: 'Bois', boisclair: 'Bois clair', boisfonce: 'Bois foncé', pierre: 'Pierre', lave: 'Pierre de lave', sable: 'Sable', papier: 'Papier', tissu: 'Tissu', herbe: 'Herbe', neige: 'Neige', terre: 'Terre battue'};
-    const PIECE_TXT = {jeton: 'Jetons peints', galet: 'Galets', coquillage: 'Coquillages', bille: 'Billes', portrait: 'Portraits d’ancêtres'};
+    const GROUPS = [['forme', 'Forme'], ['couleurs', 'Couleurs'], ['textes', 'Textes'], ['fond', 'Fond et ombre'], ['donnees', 'Données'], ['regles', 'Règles'], ['mouvement', 'Mouvement']];
+    const MATTER_TXT = {uni: 'Uni', hachures: 'Hachures', croise: 'Hachures croisées', points: 'Points', lignes: 'Rayures', quadrille: 'Quadrillage', damier: 'Damier', ondes: 'Ondes'};
+    const PIECE_TXT = {jeton: 'Pions ronds', carre: 'Pions carrés', losange: 'Losanges', triangle: 'Triangles', coquillage: 'Coquillages', portrait: 'Portraits d’ancêtres'};
+    const SENS = {bd: ['En bas à droite', 1, 1], bg: ['En bas à gauche', -1, 1], hd: ['En haut à droite', 1, -1], hg: ['En haut à gauche', -1, -1], b: ['Dessous', 0, 1], d: ['À droite', 1, 0]};
+    /** l'allure de l'app au moment de peindre (LCNDA_JEUX_DESSIN.theme) : ses couleurs, claires ou sombres, sa police ; puis ce qui est choisi dans les réglages du jeu */
+    const css = k => { try { return getComputedStyle(document.documentElement).getPropertyValue(k).trim(); } catch (_) { return ''; } };
+    const appDark = () => document.documentElement?.dataset?.theme === 'dark';
+    const themeOf = c => (hexOk(c.bg) ? (D().ink(c.bg) === '#ffffff' ? 'sombre' : 'clair') : c.fond === 'clair' || c.fond === 'sombre' ? c.fond : appDark() ? 'sombre' : 'clair');
+    function dress(c, o = {}) {
+        const name = o.print || o.clair ? 'clair' : themeOf(c), [, sx, sy] = SENS[c.ombd] || SENS.bd, own = (name === 'sombre') === appDark(); let font = ''; try { font = getComputedStyle(document.body).fontFamily; } catch (_) { /* sans page */ }
+        return D().theme(name, {print: !!o.print, contrast: !!c.contrast, line: c.line, k: (Number(c.lw) || 100) / 100, shade: c.ombc, sx, sy, sk: (Number(c.omb) >= 0 ? Number(c.omb) : 100) / 100, font, base: own ? {ink: css('--ink'), paper: css('--white'), blue: css('--blue-bright')} : null});
+    }
     function commonFields(d) {
         const out = [];
-        if (d.matters?.length) out.push({k: 'matter', label: 'Le plateau', type: 'matter', choices: d.matters.map(m => [m, MATTER_TXT[m] || m]), def: d.matters[0], group: 'forme', look: true});
+        if (d.matters?.length) out.push({k: 'matter', label: 'Le motif du plateau', type: 'matter', choices: d.matters.map(m => [m, MATTER_TXT[m] || m]), def: d.matters[0], group: 'forme', look: true});
         if (d.pieces?.length) out.push({k: 'piece', label: 'Les pions', type: 'piece', choices: d.pieces.map(m => [m, PIECE_TXT[m] || m]), def: d.pieces[0], group: 'forme', look: true});
         if (d.ai) out.push({k: 'hints', label: 'Les conseils 💡', type: 'select', choices: [['0', 'Aucun'], ['3', '3 par partie'], ['99', 'Autant qu’on veut']], def: '3', group: 'regles'});
         out.push(
@@ -57,8 +66,12 @@
             {k: 'contrast', label: 'Contraste renforcé', type: 'check', def: false, group: 'textes', look: true, adv: true},
             {k: 'sign', label: 'Un signe sur chaque pion, pour ne pas dépendre des couleurs', type: 'check', def: false, group: 'couleurs', look: true, adv: true},
             {k: 'line', label: 'La couleur des lignes', type: 'color', def: '', group: 'couleurs', look: true, adv: true},
+            {k: 'lw', label: 'Épaisseur des traits', type: 'range', min: 50, max: 200, step: 10, unit: '%', def: 100, group: 'forme', look: true, adv: true},
             {k: 'bg', label: 'La couleur autour du plateau', type: 'color', def: '', group: 'fond', look: true, adv: true},
-            {k: 'light', label: 'La lumière', type: 'select', choices: [['jour', 'Lumière du jour'], ['bougie', 'À la bougie'], ['sans', 'Sans ombre ni lumière']], def: 'jour', group: 'fond', look: true, adv: true},
+            {k: 'fond', label: 'Le fond', type: 'select', choices: [['app', 'Comme l’app, clair ou sombre'], ['clair', 'Toujours clair'], ['sombre', 'Toujours sombre']], def: 'app', group: 'fond', look: true, adv: true},
+            {k: 'omb', label: 'L’ombre décalée', type: 'range', min: 0, max: 200, step: 10, unit: '%', def: 100, group: 'fond', look: true, adv: true, help: 'À 0, il n’y a plus d’ombre.'},
+            {k: 'ombd', label: 'Sens de l’ombre', type: 'select', choices: Object.entries(SENS).map(([k, v]) => [k, v[0]]), def: 'bd', group: 'fond', look: true, adv: true, when: c => c.omb > 0},
+            {k: 'ombc', label: 'Couleur de l’ombre', type: 'color', def: '', group: 'fond', look: true, adv: true, when: c => c.omb > 0},
             {k: 'undo', label: 'Permettre « ↶ Annuler »', type: 'check', def: true, group: 'regles', adv: true},
             {k: 'pts', label: 'Noter la partie au tableau des points', type: 'check', def: true, group: 'regles', adv: true},
             {k: 'house', label: 'La règle de mon village ou de ma famille', type: 'area', max: 1200, def: '', ph: 'Ex : chez nous, on rejoue quand on prend', help: 'Écrite sous la règle du jeu, et imprimée avec elle.', group: 'regles', adv: true, look: true},
@@ -104,10 +117,10 @@
             ${adv.length ? `<details class="jt-adv"><summary>${esc(T('⚙️ Réglages avancés ▸'))}</summary>${GROUPS.map(([g, t]) => { const l = adv.filter(f => (f.group || 'regles') === g); return l.length ? `<section class="jt-grp"><h4>${esc(T(t))}</h4>${l.map(f => fieldHtml(f, c, id)).join('')}</section>` : ''; }).join('')}</details>` : ''}</div>`;
     }
     function swatches(root, F) {
-        const d = D(); if (!d) return;
-        root.querySelectorAll('canvas[data-jt-sw]').forEach((cv, i) => {
-            const [key, v] = cv.dataset.jtSw.split(':'), g = cv.getContext('2d'), f = F.get(key);
-            try { if (f?.sw) f.sw(d, g, v, 112, 72); else if (f?.type === 'matter') d.matter(g, 0, 0, 112, 72, v, 3 + i); else { d.matter(g, 0, 0, 112, 72, 'boisclair', 5); d.piece(g, 36, 38, 21, {kind: v, color: '#efe3c8', person: 1}); d.piece(g, 78, 38, 21, {kind: v, color: '#7a2e2a', person: 4}); } } catch (_) { /* vignette seulement */ }
+        const d = D(); if (!d) return; dress({});
+        root.querySelectorAll('canvas[data-jt-sw]').forEach(cv => {
+            const [key, v] = cv.dataset.jtSw.split(':'), g = cv.getContext('2d'), f = F.get(key); cv.width = 224; cv.height = 144; g.setTransform(2, 0, 0, 2, 0, 0);
+            try { if (f?.sw) f.sw(d, g, v, 112, 72); else if (f?.type === 'matter') d.matter(g, 0, 0, 112, 72, v); else { d.piece(g, 34, 35, 21, {kind: v, color: '#ffffff', person: 1}); d.piece(g, 79, 35, 21, {kind: v, color: '#080808', person: 4, open: false}); } } catch (_) { /* vignette seulement */ }
         });
     }
     /** branche les champs ; changed(k) après chaque changement */
@@ -183,15 +196,16 @@
         return paint; function paint(cv, o) {
             const E = engineOf(d), {s, c} = o, [W, H] = E.size(c), dpr = o.dpr || Math.min(2.5, window.devicePixelRatio || 1), k = clamp((o.css || W) * dpr / W, .2, 4);
             const w = Math.round(W * k), h = Math.round(H * k); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-            const look = JSON.stringify([w, h, c.matter, c.piece, c.line, c.bg, c.light, c.contrast, c.big, c.sign, o.v?.colors, o.v?.print, ...fieldsOf(d).map(f => c[f.k])]);
+            const C = dress(c, o.v), look = JSON.stringify([w, h, o.v?.colors, C, D().F, ...fieldsOf(d).map(f => c[f.k])]);
             if (look !== sig) { cache.clear(); sig = look; }
             const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(k, 0, 0, k, 0, 0); g.globalAlpha = 1; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+            // sans couleur choisie, le plateau est posé sur la page même ; une image, l'impression ou un autre fond que l'app ont besoin d'une feuille
+            if (c.bg || o.v?.fill || C.print || (C.name === 'sombre') !== appDark()) { g.fillStyle = !C.print && c.bg || C.paper; g.fillRect(0, 0, W, H); }
             const v = {D: D(), W, H, sel: null, pts: [], t: 1, m: null, info: null, prev: null, hint: null, last: null, people: [], names: [], colors: [], me: null, aim: null, now: 0, print: false, media: pics.length ? media(c) : {}, ...(o.v || {}),
-                big: !!c.big, contrast: !!c.contrast, sign: !!c.sign, light: c.light || 'jour', line: c.line || '', bg: c.bg || '', T, say, size: n => n * (c.big ? 1.28 : 1),
+                big: !!c.big, contrast: !!c.contrast, sign: !!c.sign, line: c.line || '', bg: c.bg || '', T, say, size: n => n * (c.big ? 1.28 : 1),
                 cache: (name, fn) => { let x = cache.get(name); if (!x) { x = D().off(W, H, fn, k); cache.set(name, x); } g.drawImage(x, 0, 0, W, H); return x; }};
             g.save(); try { E.draw(g, s, c, v); } finally { g.restore(); }
             if (d.marks !== false && !v.print) for (const p of v.pts || []) if (p.x != null && ['sel', 'go', 'take'].includes(p.k)) D().mark(g, p.x, p.y, p.r || Math.min(p.w, p.h) / 2, p.k);
-            if (v.light === 'bougie' && !v.print) { const q = g.createRadialGradient(W * .5, H * .42, 10, W * .5, H * .5, Math.hypot(W, H) * .6); q.addColorStop(0, 'rgba(255,190,90,.12)'); q.addColorStop(.6, 'rgba(90,40,0,.16)'); q.addColorStop(1, 'rgba(20,6,0,.52)'); g.fillStyle = q; g.fillRect(0, 0, W, H); }
             return v;
         };
     }
@@ -206,10 +220,10 @@
         if (!J() || !P() || !D()) return;
         DEFS.set(d.key, d);
         const pl = d.players || {min: 2, max: 2, def: 2};
-        J().register({
+        const carte = {
             key: d.key, icon: d.icon, label: d.label, short: d.short, title: d.title, eyebrow: d.eyebrow || 'JEU TRADITIONNEL', desc: d.desc, rulesHint: d.rulesHint || '', namePh: d.namePh, fieldsTitle: d.fieldsTitle || 'Le jeu',
             unit: d.unit, unitP: d.unitP, minPeople: d.minPeople, usable: d.usable, scope: !!d.scope, players: pl, ready: d.ready,
-            playerExtra: i => ({ai: d.ai && i > 0 && i < pl.min ? d.aiDef ?? 'moyen' : '', ...(d.colors?.[i] ? {color: d.colors[i]} : {})}),
+            playerExtra: i => ({ai: d.ai && i > 0 && i < (d.aiN ?? pl.min) ? d.aiDef ?? 'moyen' : '', ...(d.colors?.[i] ? {color: d.colors[i]} : {})}),
             defaults: () => ({...(d.scope ? {scope: {kind: 'all', gen: 3}} : {}), ...cleanFields(d, {}), ...(d.defaults?.() || {})}),
             clean: c => { cleanFields(d, c); c.players.forEach(p => { p.ai = d.ai ? P().cleanAi(p.ai) : ''; }); return d.clean ? d.clean(c) : c; },
             fieldsHtml: c => `<div class="jt-setup"><div class="jt-prev"><canvas data-jt-prev role="img" aria-label="${esc(T('Aperçu du plateau'))}"></canvas></div>${fieldsHtml(d, c, 'set')}</div>`,
@@ -217,10 +231,10 @@
                 const root = form.querySelector('.jt-setup'), cv = root.querySelector('[data-jt-prev]'), paint = painter(d);
                 let people = [], t = 0;
                 const draw = () => { if (!cv.isConnected || !engineOf(d)) return; try { const E = engineOf(d), s = E.create(c, makeX(c, people, 0)); paint(cv, {s, c, css: cv.clientWidth || 360, v: {people, colors: c.players.map(p => p.color), names: c.players.map(p => p.name)}}); } catch (_) { /* aperçu seulement */ } };
-                const later = () => { clearTimeout(t); t = setTimeout(draw, 40); }; paint.again = later;
-                bindFields(root.querySelector('[data-jt-fields]'), d, c, () => { save(); k.countView?.(); later(); });
+                const later = () => { clearTimeout(t); t = setTimeout(draw, 40); }; paint.again = later; let pt = 0; const load = () => { if (d.people && !d.scope) pickPeople(d, c).then(l => { people = loadFaces(l, later); later(); }); };
+                bindFields(root.querySelector('[data-jt-fields]'), d, c, () => { save(); k.countView?.(); later(); clearTimeout(pt); pt = setTimeout(load, 250); });
                 form.addEventListener('input', e => { if (e.target.dataset?.jfPc != null || e.target.name === 'pname') later(); });
-                need(d).then(ok => { if (!ok) { cv.closest('.jt-prev').innerHTML = `<p class="muted jf-small">${esc(missing())}</p>`; return; } draw(); if (d.people && !d.scope) pickPeople(d, c).then(l => { people = loadFaces(l, draw); draw(); }); });
+                need(d).then(ok => { if (!ok) { cv.closest('.jt-prev').innerHTML = `<p class="muted jf-small">${esc(missing())}</p>`; return; } swatches(root, new Map(fieldsOf(d).map(f => [f.k, f]))); draw(); load(); });
             },
             onChange(t, c) { if (t.name === 'pai') { c.players[Number(t.closest('[data-i]').dataset.i)].ai = P().cleanAi(t.value); return 'players'; } },
             playerFields: (p, i) => `${d.sides?.[i] ? `<span class="jp-side">${esc(T(d.sides[i]))}</span>` : ''}${d.ai ? P().levelSelect(p) : ''}`,
@@ -237,12 +251,13 @@
                 host.innerHTML = UI().spinner ? UI().spinner(T('On prépare le jeu…')) : `<p>${esc(T('On prépare le jeu…'))}</p>`;
                 need(d).then(ok => { if (api.signal?.aborted || !host.isConnected) return; if (ok) mount(d, host, g, api); else host.innerHTML = `<p>${esc(missing())}</p>`; });
             },
-        });
+        };
+        J().register(carte); return carte; // (la carte sert aussi aux fiches qui affichent ces réglages ailleurs que dans la préparation)
     }
 
     /* ═════ La partie ═════ */
     function mount(d, host, g, api) {
-        const E = engineOf(d), c = g.cfg, Pl = P(), paint = painter(d);
+        const E = engineOf(d), c = g.cfg, Pl = P(), paint = painter(d), shot = painter(d);
         cleanFields(d, c); g.moves = g.moves || []; g.by = g.by || []; g.used = Number(g.used) || 0;
         let sel = null, busy = false, token = 0, note = '', hint = null, rep = null, aim = null, raf = 0, aiT = 0, people = loadFaces(g.people, () => redraw()), dead = false, news = '', phones = null;
         paint.again = () => redraw();
@@ -251,8 +266,8 @@
         /** la fin de la partie : celle du moteur, ou l'abandon */
         const result = () => (g.resigned != null ? {win: c.players.map((_, i) => i).filter(i => i !== g.resigned), text: ['{name} abandonne.', {name: name(g.resigned)}]} : E.result(g.s, c) || {});
         /** jeux à main cachée, plusieurs personnes sur le même écran : on ne montre la main qu'au clic (seen = le joueur qui regarde) */
-        let seen = -1; const veil = () => !!d.secret && !rep && !over() && !busy && !phones && humans().length > 1 && human(g.s.turn) && seen !== g.s.turn;
-        const eyes = () => (!d.secret ? null : rep || over() ? 'all' : humans().length === 1 ? humans()[0] : phones ? null : seen === g.s.turn ? seen : null);
+        let seen = -1; const veil = () => !!d.secret && !rep && !over() && !busy && !phones?.has(g.s.turn) && !E.open?.(g.s) && humans().length > 1 && human(g.s.turn) && seen !== g.s.turn;
+        const eyes = () => (!d.secret ? null : rep || over() ? 'all' : humans().length === 1 ? humans()[0] : phones?.has(g.s.turn) ? null : seen === g.s.turn ? seen : null);
         /** la règle à côté du plateau : ouverte la première fois, puis comme on l'a laissée */
         const ruleOpen = on => { const K = 'lcnda-jeux-trad-regle'; let v = {}; try { v = JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (_) { /* lecture seule */ } if (on === undefined) return v[d.key] !== 0; v[d.key] = on ? 1 : 0; try { localStorage.setItem(K, JSON.stringify(v)); } catch (_) { /* plein */ } return on; };
         const speed = () => [1.7, 1.3, 1, .7, .45][(c.speed || 3) - 1] || 1;
@@ -274,7 +289,8 @@
         const q = s => host.querySelector(s), cv = q('[data-jt-cv]'), board = q('[data-jt-board]');
         q('[data-jt-rule]').addEventListener('toggle', () => ruleOpen(q('[data-jt-rule]').open), {signal: api.signal});
         const fit = () => { const [W, H] = E.size(c); board.style.setProperty('--jt-w', W); board.style.setProperty('--jt-h', H); };
-        api.onCleanup(() => { dead = true; token++; clearTimeout(aiT); cancelAnimationFrame(raf); ro?.disconnect(); sh.stop?.(); phones?.leave(); });
+        const eye = new MutationObserver(() => redraw()); eye.observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme', 'style']}); // l'app passe du clair au sombre : le plateau aussi
+        api.onCleanup(() => { dead = true; eye.disconnect(); token++; clearTimeout(aiT); cancelAnimationFrame(raf); ro?.disconnect(); sh.stop?.(); phones?.leave(); });
         /** petit écran : les points sont trop petits pour le doigt → « 🔍 Agrandir le plateau » (on le fait alors glisser) */
         const zoomBtn = () => { const z = q('[data-jt-zoom]'), sc = q('[data-jt-scroll]'), big = sc.classList.contains('is-big'); z.hidden = !big && sc.clientWidth > 620; z.textContent = big ? T('🔍 Tout le plateau') : T('🔍 Agrandir le plateau'); };
         const ro = window.ResizeObserver ? new ResizeObserver(() => { zoomBtn(); redraw(); }) : null; fit(); ro?.observe(board);
@@ -422,18 +438,18 @@
         }
         const act = a => ({zoom: () => { q('[data-jt-scroll]').classList.toggle('is-big'); zoomBtn(); redraw(); }, see: () => { seen = g.s.turn; refresh(); }, rep: () => replay(0), print, pts: () => window.LCNDA_JEUX_POINTS?.open()})[a]?.();
         /** une image du plateau : px de large ; o.s, o.me, o.print */
-        function picture(px, o = {}) { const x = document.createElement('canvas'), s = o.s || S(); painter(d)(x, {s, c, css: px, dpr: 1, v: {people, names: names(), colors: colors(), last: g.moves[g.moves.length - 1] || null, print: !!o.print, me: o.me ?? null, pts: o.pts || []}}); return x; }
+        function picture(px, o = {}) { const x = document.createElement('canvas'), s = o.s || S(); shot(x, {s, c, css: px, dpr: 1, v: {people, names: names(), colors: colors(), last: g.moves[g.moves.length - 1] || null, print: !!o.print, fill: true, clair: !!o.clair, me: o.me ?? null, pts: o.pts || []}}); return x; }
         function print() {
             const open = UI().openPrintDialog; if (!open) return;
             const empty = () => E.create(c, makeX(c, g.people, 0)), img = (x, w = '100%') => `<img src="${x.toDataURL('image/png')}" alt="" style="width:${w};height:auto;display:block;margin:0 auto 6mm">`;
-            const cut = () => { const n = d.cut?.(c); if (!n?.length) return ''; return `<h2>${esc(T('Les pions à découper'))}</h2>${n.map((k, i) => { const cols = 8, R = 46, x = D().off(cols * 100, Math.ceil(k / cols) * 100, h => { for (let j = 0; j < k; j++) D().piece(h, (j % cols) * 100 + 50, Math.floor(j / cols) * 100 + 50, R - 8, {kind: c.piece === 'portrait' ? 'portrait' : 'plat', color: colors()[i], person: people[(j + i * k) % Math.max(1, people.length)] ?? j, sign: i + 1}); }, 1.5); return `<p><b>${esc(name(i))}</b></p>${img(x)}`; }).join('')}`; };
+            const cut = () => { const n = d.cut?.(c); if (!n?.length) return ''; dress(c, {print: true}); return `<h2>${esc(T('Les pions à découper'))}</h2>${n.map((k, i) => { const cols = 8, R = 46, x = D().off(cols * 100, Math.ceil(k / cols) * 100, h => { for (let j = 0; j < k; j++) D().piece(h, (j % cols) * 100 + 50, Math.floor(j / cols) * 100 + 50, R - 8, {kind: c.piece === 'portrait' ? 'portrait' : 'uni', depth: 0, color: colors()[i], person: people[(j + i * k) % Math.max(1, people.length)] ?? j, sign: i + 1}); }, 1.5); return `<p><b>${esc(name(i))}</b></p>${img(x)}`; }).join('')}`; };
             open({title: T(d.title), icon: d.icon, key: 'jeu-trad', photos: false, options: [{key: 'quoi', type: 'radio', label: T('Quoi imprimer'), value: 'partie', choices: [{value: 'partie', label: T('La partie comme elle est, avec sa règle')}, {value: 'vide', label: T('Le plateau de départ, sa règle et les pions à découper')}, {value: 'regle', label: T('La règle seule')}]}],
-                html: ch => `<style>.jt-p{font:12pt/1.45 system-ui,sans-serif;color:#000}.jt-p h1{font-size:20pt;margin:0 0 4mm}.jt-p h2{font-size:14pt;margin:6mm 0 2mm}.jt-p a{color:#000}</style><div class="jt-p"><h1>${esc(`${d.icon} ${T(d.title)}`)}</h1>${ch.quoi === 'regle' ? '' : img(picture(1400, {print: true, s: ch.quoi === 'vide' ? empty() : S()}))}${ch.quoi === 'partie' ? `<p>${esc(statusTxt())}</p>` : ''}<h2>${esc(T('Les règles'))}</h2>${rulesHtml(d, c)}${ch.quoi === 'vide' ? cut() : ''}</div>`});
+                html: ch => `<style>.jt-p{font:12pt/1.45 ${String(D().F).replace(/[<>{};]/g, '')};color:#000}.jt-p h1{font-size:20pt;margin:0 0 4mm}.jt-p h2{font-size:14pt;margin:6mm 0 2mm}.jt-p a{color:#000}</style><div class="jt-p"><h1>${esc(`${d.icon} ${T(d.title)}`)}</h1>${ch.quoi === 'regle' ? '' : img(picture(1400, {print: true, s: ch.quoi === 'vide' ? empty() : S()}))}${ch.quoi === 'partie' ? `<p>${esc(statusTxt())}</p>` : ''}<h2>${esc(T('Les règles'))}</h2>${rulesHtml(d, c)}${ch.quoi === 'vide' ? cut() : ''}</div>`});
         }
-        function toLayout() { const [W, H] = E.size(c), x = picture(1400, {print: true}); ext.idees36c.toLayout(T(d.title), `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${W} ${H}"><image href="${x.toDataURL('image/png')}" width="${W}" height="${H}"/></svg>`); }
+        function toLayout() { const [W, H] = E.size(c), x = picture(1400, {clair: true}); ext.idees36c.toLayout(T(d.title), `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${W} ${H}"><image href="${x.toDataURL('image/png')}" width="${W}" height="${H}"/></svg>`); }
 
         /* ── 📱 chacun sur son téléphone ── */
-        async function openPhones() { const Ph = window.LCNDA_JEUX_TELEPHONES; if (!Ph) return; phones = await Ph.open({g, api, box: q('[data-jt-phones]'), title: g.name, size: () => E.size(c), seats: humans, name, ask: seatAsk, answer: phoneAnswer, status: () => ({text: statusTxt(), note}), color: i => c.players[i]?.color, lines: i => (E.lines ? (E.lines(S(), c, i) || []).map(say) : []), picture: me => picture(760, {me, pts: seatPts(me)}), secret: !!d.secret, closed: () => { phones = null; }}); if (phones) phones.send(); }
+        async function openPhones() { const Ph = window.LCNDA_JEUX_TELEPHONES; if (!Ph) return; phones = await Ph.open({g, api, box: q('[data-jt-phones]'), title: g.name, size: () => E.size(c), seats: humans, name, ask: seatAsk, answer: phoneAnswer, status: () => ({text: statusTxt(), note}), color: i => c.players[i]?.color, lines: i => (E.lines ? (E.lines(S(), c, i) || []).map(say) : []), picture: me => picture(760, {me, pts: seatPts(me)}), secret: !!d.secret, changed: () => refresh(), closed: () => { phones = null; }}); if (phones) phones.send(); }
         function closePhones() { phones?.close(); phones = null; q('[data-jt-phones]').innerHTML = ''; }
         const seatOn = i => !rep && !over() && !busy && !sh.paused && (d.all ? true : g.s.turn === i) && human(i), seatPts = i => (i != null && seatOn(i) && (g.s.turn === i || d.all) ? E.points(g.s, c, g.s.turn === i ? sel : null, {me: i}) || [] : []);
         /** ce que le téléphone du joueur i peut toucher */

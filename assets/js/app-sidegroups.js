@@ -157,21 +157,21 @@
         const plan = items.map(b => {
             if (b.dataset.sideIco && b.querySelector(':scope > .side-ico')) return {b, done: true, has: b.dataset.sideIco === 'ico'};
             const nodes = [...b.childNodes], i = nodes.findIndex(n => !(n.nodeType === 1 && n.classList.contains('side-number')) && !(n.nodeType === 3 && !n.nodeValue.trim()));
-            const first = nodes[i]; if (!first || first.nodeType !== 3) return {b, skip: true};
-            const m = first.nodeValue.match(ICO);
-            return {b, first, m, has: !!m};
+            const first = nodes[i], own = first?.nodeType === 1 && first.classList.contains('side-label') ? first : null; // une ligne à deux étages a déjà son span.side-label (« Poser une question » et ses langues)
+            const text = own ? own.firstChild : first; if (!text || text.nodeType !== 3) return {b, skip: true};
+            const m = text.nodeValue.match(ICO);
+            return {b, first: text, own, m, has: !!m};
         });
         if (!plan.some(p => p.has)) return;
         for (const p of plan) {
             if (p.done || p.skip) continue;
             const ico = document.createElement('span'); ico.className = 'side-ico'; ico.setAttribute('aria-hidden', 'true');
-            const lab = document.createElement('span'); lab.className = 'side-label';
-            let n = p.first;
+            const lab = p.own || document.createElement('span'); lab.className = 'side-label';
+            let n = p.first; const at = p.own || n;
             if (p.m) { ico.textContent = p.m[2]; n.nodeValue = n.nodeValue.slice(p.m[0].length); }
-            p.b.insertBefore(ico, n);
-            if (p.m) p.b.insertBefore(document.createTextNode(p.m[3]), n); // l'espace d'origine : textContent ne change pas
-            p.b.insertBefore(lab, n);
-            while (n) { const next = n.nextSibling; lab.appendChild(n); n = next; }
+            p.b.insertBefore(ico, at);
+            if (p.m) p.b.insertBefore(document.createTextNode(p.m[3]), at); // l'espace d'origine : textContent ne change pas
+            if (!p.own) { p.b.insertBefore(lab, n); while (n) { const next = n.nextSibling; lab.appendChild(n); n = next; } }
             p.b.dataset.sideIco = p.m ? 'ico' : 'none'; p.b.classList.add('has-side-ico');
         }
     }

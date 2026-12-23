@@ -1,7 +1,7 @@
 /* ＋ Choisir un widget (heritage-widget-picker.js) et 📏 hauteur d'un widget (app-tableau-de-bord.js, Atelier) — maquette widgets-partout, sections 1, 4, 5 */
 
 /* ── la fenêtre ── */
-dialog.h-modal.h-modal-wide.wpk-dialog { width: min(980px, calc(100vw - 24px)); max-width: calc(100vw - 24px); }
+dialog.h-modal.h-modal-wide.wpk-dialog { width: var(--modal-l); max-width: calc(100vw - 24px); }
 .wpk { display: grid; gap: 10px; min-width: 0; }
 .wpk-search { width: 100%; min-height: 42px; border: 2px solid var(--ink); background: var(--white, #fff); color: var(--ink); padding: 8px 10px; font: inherit; font-size: 16px; }
 .wpk-chips { display: flex; flex-wrap: wrap; gap: 6px; }

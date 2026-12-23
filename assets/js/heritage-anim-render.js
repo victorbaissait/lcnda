@@ -271,8 +271,9 @@
     }
     /** les réglages qui bougent d'un diagramme (selon sa sorte) : [] s'il n'en déclare pas */
     function animParamsOf(spec) {
-        const L = ext.diagramRender?.KINDS?.[spec?.kind]?.animParams;
-        const out = Array.isArray(L) ? L.map(normParam).filter(Boolean) : [];
+        const all = ext.diagramRender?.KINDS?.[spec?.kind]?.animParams, own = Array.isArray(all) ? all.filter(q => { try { return !q?.when || q.when(spec); } catch (_) { return false; } }) : [];
+        const L = own.filter((q, i) => q?.when || !own.some((x, j) => j !== i && x?.when && x.key === q?.key)); // l'habillage choisi passe devant sa sorte (heritage-diagram-tard.js : look)
+        const out = L.map(normParam).filter(Boolean);
         // 🎞 une carte qui a une projection d'arrivée (🧭 Projection → « Passer d'une projection à l'autre en douceur ») : le passage, de 0 à 100 %
         const mp = ext.diagramRender?.KINDS?.[spec?.kind]?.group === 'Cartes' ? ext.diagramCartes?.morphParam?.(spec) : null;
         if (mp && !out.some(q => q.key === mp.key)) { const q = normParam(mp); if (q) out.push(q); }

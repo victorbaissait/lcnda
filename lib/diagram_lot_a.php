@@ -177,7 +177,7 @@ function dla_variants(PDO $pdo, array $q): array
                 if (($opt['from'] !== null || $opt['to'] !== null) && !dgo_year_ok($y)) { continue; }
                 $add($people[$pid], $y, max(1, (int) $r['ns']));
             }
-            foreach ($pdo->query("SELECT nv.person_id, nv.last_name, nv.from_year, nv.to_year, nv.date_text, COALESCE(nv.source_note,'') AS note, COALESCE(s.title,'') AS src FROM name_variants nv LEFT JOIN sources s ON s.id=nv.source_id WHERE nv.person_id IN ($in) AND trim(COALESCE(nv.last_name,''))<>''") as $r) {
+            foreach ($pdo->query("SELECT nv.person_id, nv.last_name, nv.from_year, nv.to_year, nv.date_text, COALESCE(nv.source_note,'') AS note, COALESCE(s.title,'') AS src FROM name_variants nv LEFT JOIN sources s ON s.id=nv.source_id WHERE nv.person_id IN ($in) AND COALESCE(nv.type,'')<>'misread' AND trim(COALESCE(nv.last_name,''))<>''") as $r) {
                 $y1 = $r['from_year'] !== null ? (int) $r['from_year'] : (preg_match('/\b(\d{3,4})\b/', (string) $r['date_text'], $m) ? (int) $m[1] : null); $y2 = $r['to_year'] !== null ? (int) $r['to_year'] : null;
                 if (($opt['from'] !== null || $opt['to'] !== null) && !dgo_year_ok($y1 ?? $y2)) { continue; }
                 $src = trim((string) $r['src']) ?: trim((string) $r['note']);

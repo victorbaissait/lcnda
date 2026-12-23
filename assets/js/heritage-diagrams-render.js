@@ -92,7 +92,8 @@
      *         weight, align (left | center | right), sw (× la taille des carrés : leg, grp)}, pos (below | above | left | right : où se
      *         posent groupes, note et source), gap (× l'espacement), min (taille minimale en unités du dessin : le Studio d'animation)}.
      * Une sorte rend ses petits textes du bas dans render(…).foot = [{k: 'grp', items: [{label, color, op}], cls?}, {k: 'note' | 'warn' | 'src', text}]
-     * au lieu de les écrire dans son dessin ; o.source (la source à moi) remplace la sienne ; o.tx.note.text, sa note (ou en ajoute une). */
+     * au lieu de les écrire dans son dessin ; o.source (la source à moi) remplace la sienne ; o.tx.note.text, sa note (ou en ajoute une).
+     * {k: 'src', text, keep: true} : un crédit que la licence de l'image demande (IGN, NASA…). Il reste, même avec ma source ou la source cachée. */
     const TX_KEYS = ['leg', 'grp', 'note', 'src'], TX_POS = ['below', 'above', 'left', 'right'], TX_W = [300, 400, 500, 600, 700, 800, 900];
     const txc = (o, k) => { const t = o?.tx?.[k]; return t && typeof t === 'object' && !Array.isArray(t) ? t : {}; };
     const txSize = (o, k, base) => Math.max(base * clamp(num(txc(o, k).size) || 1, .3, 6), clamp(num(o?.tx?.min) || 0, 0, 400));
@@ -104,21 +105,21 @@
     /** les petits textes d'une sorte, avec la source et la note à moi */
     function footOf(o, body) {
         let f = (Array.isArray(body?.foot) ? body.foot : []).filter(x => x && typeof x === 'object' && ['grp', 'note', 'warn', 'src'].includes(x.k) && !(x.k === 'warn' && o.tx?.nowarn)); // nowarn : le Studio d'animation (les avertissements de l'éditeur, qui vont et viennent d'une année à l'autre, feraient sauter le dessin)
-        if (o.source) f = [...f.filter(x => x.k !== 'src'), {k: 'src', text: String(o.source), own: true}];
+        if (o.source) f = [...f.filter(x => x.k !== 'src'), {k: 'src', text: String(o.source), own: true}, ...f.filter(x => x.k === 'src' && x.keep)];
         const nt = String(txc(o, 'note').text || '').trim();
         if (nt && !f.some(x => x.k === 'note')) { const i = f.findIndex(x => x.k === 'src'); f.splice(i < 0 ? f.length : i, 0, {k: 'note', text: nt}); }
         return f;
     }
     /** les petits textes posés dans un cadre (x, y, largeur w) → {svg, h} */
-    function footSvg(items, o, x0, y0, w, fs, fg) {
+    function footSvg(items, o, x0, y0, w, fs, fg, ink = '') {
         const gap = clamp(Number.isFinite(Number(o.tx?.gap)) && o.tx?.gap !== '' && o.tx?.gap != null ? Number(o.tx.gap) : 1, 0, 4);
         let y = y0, out = '', firstNote = true, n = 0;
         const ax = (c, lw) => (c.align === 'center' ? x0 + (w - lw) / 2 : c.align === 'right' ? x0 + w - lw : x0);
         items.forEach(it => {
-            const k = it.k === 'warn' ? 'note' : it.k, c = txc(o, k); if (c.hide) return;
+            const k = it.k === 'warn' ? 'note' : it.k, c = txc(o, k); if (c.hide && !it.keep) return;
             if (n++) y += fs * .35 * gap;
             if (it.k === 'grp') {
-                const sz = txSize(o, 'grp', fs * .78), st = txStyle(o, 'grp', '#333'), sq = sz * 1.05 * clamp(num(c.sw) || 1, .3, 4), lh = Math.max(sz, sq) * 1.45, rows = [[]];
+                const sz = txSize(o, 'grp', fs * .78), st = txStyle(o, 'grp', ink || '#333'), sq = sz * 1.05 * clamp(num(c.sw) || 1, .3, 4), lh = Math.max(sz, sq) * 1.45, rows = [[]];
                 let rw = 0; const L = (it.items || []).map(g => ({...g, lw: sq + sz * .45 + textW(g.label, sz)}));
                 L.forEach(g => { const add = (rows[rows.length - 1].length ? sz * 1.2 : 0) + g.lw; if (rows[rows.length - 1].length && rw + add > w) { rows.push([]); rw = 0; } rw += (rows[rows.length - 1].length ? sz * 1.2 : 0) + g.lw; rows[rows.length - 1].push(g); });
                 let s2 = '';
@@ -128,7 +129,7 @@
                 return;
             }
             const base = k === 'src' ? (it.own ? .85 : .78) : it.k === 'warn' ? .78 : .75, sz = txSize(o, k, fs * base);
-            const st = {...txStyle(o, k, it.k === 'warn' ? '#a5552a' : it.own ? fg : '#555'), italic: !!it.own};
+            const st = {...txStyle(o, k, ink || (it.k === 'warn' ? '#a5552a' : it.own ? fg : '#555')), italic: !!it.own};
             const text = it.k === 'note' && firstNote && String(c.text || '').trim() ? String(c.text).trim().slice(0, 400) : it.text; if (it.k === 'note') firstNote = false;
             const lines = wrapW(text, w, sz), lh = sz * 1.3, anchor = c.align === 'center' ? 'middle' : c.align === 'right' ? 'end' : 'start', tx = c.align === 'center' ? x0 + w / 2 : c.align === 'right' ? x0 + w : x0;
             out += `<g class="${k === 'src' ? 'dg-src' : (it.k === 'warn' ? 'dg-fnote dg-fwarn' : 'dg-fnote')}">${lines.map((l, j) => `<text class="dg-ft" x="${r2(tx)}" y="${r2(y + j * lh + lh / 2)}" font-size="${r2(sz)}" text-anchor="${anchor}" dominant-baseline="middle"${txtAttrs(st)}>${esc(l)}</text>`).join('')}</g>`;
@@ -153,7 +154,9 @@
         const ttl = txc(o, 'title'), sub = txc(o, 'sub'), kT = clamp(num(ttl.size) || 1, .3, 6), kS = clamp(num(sub.size) || 1, .3, 6);
         const alT = ['left', 'right'].includes(o.titleAlign) ? o.titleAlign : '', alS = ['left', 'right', 'center'].includes(sub.align) ? (sub.align === 'center' ? '' : sub.align) : alT;
         const axT = a => (a === 'left' ? pad : a === 'right' ? W - pad : W / 2), anT = a => (a === 'left' ? 'start' : a === 'right' ? 'end' : 'middle');
-        const styT = (c, el) => { const st = txStyle(o, el, ''); if (!st.font && o.p2) st.font = ext.diagramRender?.p2?.font?.(o, 'title') || ''; const ff = st.font ? ` font-family="${esc(st.font)}"` : ''; return {st, ff}; };
+        // 🛰 un paysage « vu d'en haut » (kind.bleed, ou l'habillage choisi) : le dessin remplit toute l'image ; le titre, la légende et la source sont posés dessus
+        const full = isBleed(spec), ink = full ? ext.vuHaut?.ink?.(spec) || '#ffffff' : '';
+        const styT = (c, el) => { const st = txStyle(o, el, ink); if (!st.font && o.p2) st.font = ext.diagramRender?.p2?.font?.(o, 'title') || ''; const ff = st.font ? ` font-family="${esc(st.font)}"` : ''; return {st, ff}; };
         const withFont = (svgText, ff) => (ff ? svgText.replace('<text ', `<text${ff} `) : svgText);
         // un titre (ou un sous-titre) plus long que le dessin passe à la ligne, au lieu d'être coupé des deux côtés (téléphone) ; o.__t2 : une course met le sien en deux lignes elle-même
         const inLines = (text, x, y0, size, opt) => {
@@ -165,14 +168,15 @@
         if (o.subtitle && !cqHide('titre')) { const {st, ff} = styT(sub, 'sub'), L = inLines(o.subtitle, axT(alS), y + fs * .6 * kS, fs * 1.05 * kS, {anchor: anT(alS), fill: st.fill ? esc(st.fill) : fg, style: 'italic', ...(st.weight ? {weight: st.weight} : {})}); head += tag('dg-subtitle', withFont(L.svg, ff)); y += fs * 1.8 * kS + L.dy; }
         if (o.title || o.subtitle) y += fs * .4;
         const legPos = kind.noLegend || txc(o, 'leg').hide || cqHide('legende') ? 'none' : (o.legend || kind.legend || 'bottom');
-        const legSt = {size: txSize(o, 'leg', fs), sw: txc(o, 'leg').sw, ...txStyle(o, 'leg', '')}; if (!legSt.fill) delete legSt.fill;
+        const legSt = {size: txSize(o, 'leg', fs), sw: txc(o, 'leg').sw, ...txStyle(o, 'leg', ink)}; if (!legSt.fill) delete legSt.fill;
         const fpos = TX_POS.includes(o.tx?.pos) ? o.tx.pos : 'below';
-        const footOf2 = (oo, b) => { const f = footOf(oo, b); return cqHide('source') ? f.filter(x => x.k !== 'src') : f; };
+        const footOf2 = (oo, b) => { const f = footOf(oo, b); return cqHide('source') ? f.filter(x => x.k !== 'src' || x.keep) : f; };
         // 🏷 la légende : son ordre (o.pp.legO : rev, az, za) et son titre (o.pp.legT) — ⚙️ Personnaliser → Légende
         const pp = o.pp && typeof o.pp === 'object' ? o.pp : {};
         const legFix = b => { if (!b || !Array.isArray(b.legend) || !b.legend.length) return b; let L = b.legend.slice();
             if (pp.legO === 'rev') L.reverse(); else if (pp.legO === 'az' || pp.legO === 'za') { L.sort((a, c) => String(a.label).localeCompare(String(c.label), 'fr', {numeric: true})); if (pp.legO === 'za') L.reverse(); }
             return L === b.legend ? b : {...b, legend: L}; };
+        if (full) return composeFull();
         let body = legFix(kind.render(spec, W - pad * 2, fs)), foot = footOf2(o, body);
         let legW = 0, colW = 0;
         if (legPos === 'right' && body.legend?.length) legW = Math.min(W * .4, Math.max(...body.legend.map(it => legSt.size * 1.3 * clamp(num(legSt.sw) || 1, .3, 4) + 8 + textW(it.label, legSt.size))) + 10);
@@ -193,16 +197,39 @@
         }
         if (fpos === 'below' && foot.length) { const F = footSvg(foot, o, pad, bottom + fs * .7, body.footW > 0 ? Math.min(W - pad * 2, body.footW) : W - pad * 2, fs, fg); /* footW : la place laissée par le dessin (l'année d'une course, à droite) */ if (F.h) bottom += fs * .7 + F.h + fs * .3; out += F.svg; }
         if (colW && foot.length) { const F = footSvg(foot, o, fpos === 'left' ? pad : W - pad - colW, top, colW, fs, fg); out += F.svg; bottom = Math.max(bottom, top + F.h); }
-        const H = Math.ceil(bottom + pad);
+        return assemble(out, body, Math.ceil(bottom + pad), bodyX, top);
+
+        /** 🛰 le dessin jusqu'au bord : ses textes sont posés dessus ; il sait la place qu'ils prennent (o.__zone = {t, b}) et dessine autour ; deux passes au plus */
+        function composeFull() {
+            const w = W - pad * 2, legOn = b => legPos !== 'none' && b.legend?.length, haut = o.title || o.subtitle ? y : 0, legT = String(pp.legT || '').trim().slice(0, 80), th = legT ? legSt.size * 1.5 : 0;
+            const oF = fpos === 'right' ? {...o, tx: {...o.tx, ...Object.fromEntries(['grp', 'note', 'src'].map(k => [k, {align: 'right', ...txc(o, k)}]))}} : o;
+            const leg = (b, x, y0, mw, col) => tag('dg-legend', (legT ? `<text class="dg-legtitle" x="${r2(x)}" y="${r2(y0 + legSt.size * .9)}" font-size="${r2(legSt.size)}" font-weight="700"${txtAttrs({...legSt, weight: 0})}>${esc(legT)}</text>` : '') + legendSvg(b.legend, x, y0 + th, mw, fs, col, legSt).svg);
+            const poses = (b, H) => {
+                const f = footOf2(o, b); let s = '', yh = haut || pad * .7, yb = H - pad * .7;
+                if (f.length) { const h = footSvg(f, oF, 0, 0, w, fs, ink, ink).h; if (h) { if (fpos === 'above') { s += footSvg(f, oF, pad, yh, w, fs, ink, ink).svg; yh += h + fs * .5; } else { yb -= h; s += footSvg(f, oF, pad, yb, w, fs, ink, ink).svg; yb -= fs * .5; } } }
+                if (legOn(b)) { const col = legPos === 'right', L = legendSvg(b.legend, 0, 0, col ? W * .4 : w, fs, col, legSt), h = L.h + th, lw = Math.max(L.w, legT ? textW(legT, legSt.size) : 0);
+                    if (col) { const x = W - pad - lw, y0 = Math.max(yh, (H - h) / 2); s += tag('dg-legend', `<rect x="${r2(x - fs * .6)}" y="${r2(y0 - fs * .5)}" width="${r2(lw + fs * 1.2)}" height="${r2(h + fs)}" rx="3" fill="${ext.vuHaut?.lum?.(ink) > 128 ? '#0c141f' : '#ffffff'}" fill-opacity=".62"/>`) + leg(b, x, y0, W * .4, true); }
+                    else { const x = Math.max(pad, pad + (w - lw) / 2); if (legPos === 'top') { s += leg(b, x, yh, w, false); yh += h + fs * .4; } else { yb -= h; s += leg(b, x, yb, w, false); yb -= fs * .4; } } }
+                return {s, z: {t: s && yh > (haut || pad * .7) ? r2(yh) : r2(haut), b: yb < H - pad * .7 ? r2(H - yb) : 0}};
+            };
+            const rend = z => legFix(kind.render({...spec, o: {...o, __zone: z}}, W, fs));
+            let zone = {t: r2(haut), b: 0}, b = rend(zone), P = poses(b, b.h);
+            if ((P.z.t !== zone.t || P.z.b !== zone.b) && !/data-geo-wait=/.test(b.svg)) { zone = P.z; b = rend(zone); P = poses(b, b.h); }
+            const H0 = Math.ceil(b.h), veil = ext.vuHaut?.veil?.(spec, W, H0, P.z) || '', halo = s => (s ? `<g stroke="${ext.vuHaut?.lum?.(ink) > 128 ? '#05080f' : '#ffffff'}" stroke-opacity=".6" stroke-width="${r2(fs * .2)}" stroke-linejoin="round" paint-order="stroke">${s}</g>` : '');
+            head = halo(head); // un fin contour sombre (ou clair) : les textes se lisent aussi sur une ville éclairée ou un champ
+            return assemble(b.svg + veil + halo(P.s), b, H0, 0, 0, true);
+        }
+        function assemble(out, body, H, bodyX, top, over) {
         // ⚙️ Personnaliser (heritage-diagram-perso.js) : les axes du dessin (lignes de repère, annotations à une date), puis ce qu'on pose dessus
         // 🗂 la carte dessinée (sa projection, sa place dans l'image) : lue par les calques (échelle, nord, masques) juste après, dans finish
-        try { if (ext.diagramRender) ext.diagramRender.__last = {geo: body.geo || null, x: bodyX, y: top, W: Math.ceil(W), H: Math.ceil(bottom + pad), fs}; } catch (_) {}
+        try { if (ext.diagramRender) ext.diagramRender.__last = {geo: body.geo || null, x: bodyX, y: top, W: Math.ceil(W), H, fs}; } catch (_) {}
         const shift = a => a && {...a, x0: a.x0 + bodyX, y0: a.y0 + top, ...(Array.isArray(a.points) ? {points: a.points.map(([t, x]) => [t, x + bodyX])} : {})};
         const R0 = ext.diagramRender, ctx = {W: Math.ceil(W), H, fs, pad, top, axis: shift(body.axis), time: shift(body.time)};
         let deco = ''; if (typeof R0?.overlay === 'function') { try { deco = R0.overlay(spec, ctx) || ''; } catch (e) { console.error(e); } }
         const scope = 'dgs' + (++styleSeq), css = typeof R0?.styleCss === 'function' ? R0.styleCss(o, scope) : '';
         out += deco;
-        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Math.ceil(W)} ${H}" width="${Math.ceil(W)}" height="${H}" font-family="${fontOf(o)}"${css ? ` class="${scope}"` : ''} color="${fg}" style="color:${fg}" role="img" aria-label="${esc(o.title || kind.label || 'Diagramme')}">${o.subtitle || o.source || body.desc ? `<desc>${esc([o.subtitle, body.desc, o.source].filter(Boolean).join(' — '))}</desc>` : ''}${css ? `<style>${css}</style>` : ''}${bgv ? `<rect class="dg-bg" width="100%" height="100%" fill="${bgv}"/>` : ''}${head}${out}</svg>`; // titre et description pour les lecteurs d'écran
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Math.ceil(W)} ${H}" width="${Math.ceil(W)}" height="${H}" font-family="${fontOf(o)}"${css ? ` class="${scope}"` : ''} color="${fg}" style="color:${fg}" role="img"${over ? ' data-plein="1"' : ''}${ext.vuHaut?.plat?.(spec) ? ' data-plat="1"' : ''} aria-label="${esc(o.title || kind.label || 'Diagramme')}">${o.subtitle || o.source || body.desc ? `<desc>${esc([o.subtitle, body.desc, o.source].filter(Boolean).join(' — '))}</desc>` : ''}${css ? `<style>${css}</style>` : ''}${bgv ? `<rect class="dg-bg" width="100%" height="100%" fill="${bgv}"/>` : ''}${over ? out + head : head + out}</svg>`; // titre et description pour les lecteurs d'écran
+        }
     }
 
     /* ═════════ 🏛️ Parlements ═════════ */
@@ -846,5 +873,7 @@
             return String(typeof R0?.finish === 'function' ? R0.finish(out, s) : out).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]|[\ud800-\udbff](?![\udc00-\udfff])/g, '').replace(/([\ud800-\udbff])?[\udc00-\udfff]/g, (m, a) => (a ? m : ''));
         } catch (e) { console.error(e); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} 60" width="${W}" height="60"><text x="10" y="35" font-size="14" fill="#c00">Dessin impossible : ${esc(e.message)}</text></svg>`; } finally { if (rd) rdOn.pop(); }
     }
-    ext.diagramRender = {svg, marked, KINDS, COMMON, PALETTES, when, num, ticks, logTicks, apportion, arcSeats, horseshoeSeats, squarify, color, textW, FONT, TX_KEYS, TX_POS, footOf};
+    /** 🛰 le dessin remplit-il toute l'image, jusqu'au bord (vu d'en haut) ? sa forme, c'est lui qui la prend : ni marge ajoutée (format), ni bord blanc (imprimeur) */
+    function isBleed(spec) { return KINDS[spec?.kind]?.bleed === true || ext.diagramTard?.lookDef?.(spec)?.bleed === true; }
+    ext.diagramRender = {svg, marked, isBleed, KINDS, COMMON, PALETTES, when, num, ticks, logTicks, apportion, arcSeats, horseshoeSeats, squarify, color, textW, FONT, TX_KEYS, TX_POS, footOf};
 })();

@@ -10,6 +10,10 @@
     const UP = '↑', DOWN = '↓';
     const isArrow = (b, arrow) => b.tagName === 'BUTTON' && b.textContent.trim() === arrow && !b.hasAttribute('data-find');
     const HAS_OWN_GRIP = '.order-grip, .saved-grip, [data-event-order-grip], .dnd-grip';
+    /** la ligne a déjà sa poignée ⠿ (les couches d'une carte, un montage, des blocs… ont la leur) : jamais une deuxième. Celles d'une liste rangée dans la ligne ne comptent pas. */
+    const ownGrip = row => !!row.querySelector(HAS_OWN_GRIP) || [...row.querySelectorAll('button, span')].some(e => {
+        if (e.firstElementChild || e.textContent.trim() !== '⠿') return false; const near = e.parentElement.closest('li, tr, article, [data-dnd-row]'); return !near || near === row || !row.contains(near);
+    });
 
     /** La ligne d'un bouton ↑ : l'ancêtre dont le parent contient plusieurs lignes à flèches */
     function rowOf(button) {
@@ -59,7 +63,7 @@
         for (const up of ups) {
             const row = rowOf(up);
             if (row) setTimeout(() => tidy(row, up), 0); // après la poignée, posée juste en dessous
-            if (!row || row.dataset.dndRow || row.querySelector(HAS_OWN_GRIP) || row.closest('[data-dnd-off]')) { if (!row || row.dataset.dndRow || row.dataset.ordRow) doneBtn.add(up); continue; }
+            if (!row || row.dataset.dndRow || ownGrip(row) || row.closest('[data-dnd-off]')) { if (!row || row.dataset.dndRow || row.dataset.ordRow) doneBtn.add(up); continue; }
             if (!downOf(row)) continue;
             doneBtn.add(up);
             row.dataset.dndRow = '1';

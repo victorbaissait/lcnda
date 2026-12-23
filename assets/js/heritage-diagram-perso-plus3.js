@@ -385,7 +385,7 @@
     }
     /** 🖨 fond perdu (3 mm) et traits de coupe (5 mm, hors du fond perdu) : à 96 points par pouce, 1 mm = 3,78 unités */
     const MM = 96 / 25.4, BLEED = 3 * MM, MARK = 5 * MM, GAP = 1 * MM;
-    function trim(svg) {
+    function trim(svg, full = false) {
         const m = svg.match(/^<svg\b[^>]*\sviewBox="0 0 ([\d.]+) ([\d.]+)"[^>]*>/); if (!m) return svg;
         const W = Number(m[1]), H = Number(m[2]), o = BLEED + GAP + MARK, b = BLEED;
         let head = m[0].replace(/viewBox="[^"]*"/, `viewBox="${r2(-o)} ${r2(-o)} ${r2(W + 2 * o)} ${r2(H + 2 * o)}"`).replace(/\swidth="[\d.]+"/, ` width="${r2(W + 2 * o)}"`).replace(/\sheight="[\d.]+"/, ` height="${r2(H + 2 * o)}"`);
@@ -393,6 +393,8 @@
         let body = svg.slice(m[0].length);
         const box = `x="${r2(-b)}" y="${r2(-b)}" width="${r2(W + 2 * b)}" height="${r2(H + 2 * b)}"`;
         body = body.replace(/<(rect|image)\b([^>]*?)\swidth="100%" height="100%"/g, (all, tag, attrs) => `<${tag}${attrs.replace(/\s[xy]="0"/g, '')} ${box}`);
+        // 🛰 un paysage jusqu'au bord : il est agrandi de 3 mm de chaque côté, pour que l'image continue sous la coupe
+        if (full) { const k = Math.max((W + 2 * b) / W, (H + 2 * b) / H), id = `dgp3cut${Math.round(W)}x${Math.round(H)}`; body = `<defs><clipPath id="${id}"><rect ${box}/></clipPath></defs><g clip-path="url(#${id})"><g transform="translate(${r2(W / 2 * (1 - k))} ${r2(H / 2 * (1 - k))}) scale(${Math.round(k * 1e5) / 1e5})">${body.replace(/<\/svg>\s*$/, '')}</g></g></svg>`; }
         const L = (x1, y1, x2, y2) => `<line x1="${r2(x1)}" y1="${r2(y1)}" x2="${r2(x2)}" y2="${r2(y2)}" stroke="#000000" stroke-width=".5"/>`;
         const s = b + GAP, e = b + GAP + MARK;
         const marks = [[0, 0, -1, -1], [W, 0, 1, -1], [0, H, -1, 1], [W, H, 1, 1]].map(([x, y, dx, dy]) => L(x + dx * s, y, x + dx * e, y) + L(x, y + dy * s, x, y + dy * e)).join('');
@@ -406,7 +408,7 @@
         if (p.bg) out = background(out, p.bg);
         return out;
     }
-    const finishLate = (svg, spec) => (typeof svg === 'string' && p3Of(spec?.o).trim ? trim(svg) : svg);
+    const finishLate = (svg, spec) => (typeof svg === 'string' && p3Of(spec?.o).trim ? trim(svg, !!R()?.isBleed?.(spec)) : svg);
 
     /* ═════════ 👁 Daltonisme (aperçu seulement) ═════════ */
     // matrices de Machado, Oliveira et Fernandes (2009), sévérité 1

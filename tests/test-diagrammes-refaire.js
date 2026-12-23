@@ -139,7 +139,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
 
     console.log('— l’écran');
     const ui = fs.readFileSync(path.join(ROOT, 'assets/js/heritage-diagram-refaire.js'), 'utf8'), ed = fs.readFileSync(path.join(ROOT, 'assets/js/heritage-diagrams.js'), 'utf8');
-    await t('l’onglet est branché ; jamais de fenêtre du système, jamais de numéro de fiche', () => { assert.ok(ed.includes('data-dg-tab="refaire"') && ed.includes('ext.diagramRefaire.pane(pane') && ed.includes('RF.render(prev')); assert.ok(!/\b(confirm|prompt|alert)\(/.test(ui)); assert.ok(!/\son\w+="/.test(ui)); assert.ok(!/fiche n°|Personne #/.test(ui)); });
+    await t('l’onglet est branché ; jamais de fenêtre du système, jamais de numéro de fiche', () => { assert.ok(/\bone\('refaire', /.test(ed) && ed.includes('data-dg-tab="${id}"') && ed.includes('ext.diagramRefaire.pane(pane') && ed.includes('RF.render(prev')); assert.ok(!/\b(confirm|prompt|alert)\(/.test(ui)); assert.ok(!/\son\w+="/.test(ui)); assert.ok(!/fiche n°|Personne #/.test(ui)); });
     await t('ce qui sort (export, fichier du diagramme) ne garde que les retouches utiles', () => { assert.ok(/ro\.share && out\?\.o\?\.rd/.test(ed) && /ofRd\(/.test(ed)); });
 
     if (!process.env.REFAIRE_NO_BROWSER) {

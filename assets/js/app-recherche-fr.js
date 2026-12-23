@@ -335,7 +335,7 @@
         for (const p of t.parts) if (p === '' || !f.words.includes(p)) { all = false; break; }
         if (all) {
             if (f.src === 0) return {tier: 0, why: {k: 'exact'}};
-            return {tier: 1, why: {k: ['married', 'historical'].includes(f.type) ? 'married' : 'variant', v: formLabel(f)}};
+            return {tier: 1, why: {k: ['married', 'historical'].includes(f.type) ? 'married' : f.type === 'misread' ? 'misread' : 'variant', v: formLabel(f)}};
         }
         if (t.keys.some(k => f.keys.includes(k))) return {tier: 2, why: {k: 'particle', v: f.last}};
         if (t.first) {
@@ -390,6 +390,7 @@
             case 'exact': return i18n('nom exact');
             case 'married': return i18n('nom de mariage ({x})', {x: v});
             case 'variant': return i18n('autre nom noté ({x})', {x: v});
+            case 'misread': return i18n('mauvaise lecture ({x})', {x: v});
             case 'particle': return i18n('particule ignorée ({x})', {x: v});
             case 'latin': return vowel(fr) ? i18n('forme latine d’{p} ({x})', {p: fr, x: v}) : i18n('forme latine de {p} ({x})', {p: fr, x: v});
             case 'abr': return vowel(fr) ? i18n('abréviation d’{p} ({x})', {p: fr, x: v}) : i18n('abréviation de {p} ({x})', {p: fr, x: v});

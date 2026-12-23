@@ -283,7 +283,7 @@
         let ok = [], ran = false;
         const editToast = () => A().undoToast?.(T('Étiquettes corrigées (dans l’app)'), {undo: async () => { await o.undoEdit(); await refresh(); }});
         dlg({eyebrow: T('🎵 MA MUSIQUE'), title: T('✍️ Écrire les étiquettes dans les fichiers'), submitLabel: T('✍️ Écrire'), wide: true,
-            body: `<p class="muted">${esc(T(WHY))}</p><div class="mm-wlist" data-mm-wlist aria-live="polite"><p class="muted">${esc(T('Vérification des fichiers…'))}</p></div><div class="mm-wprog" data-mm-wprog hidden><progress max="1" value="0"></progress> <span></span></div>`,
+            body: `<p class="muted">${esc(T(WHY))}</p><div class="mm-wlist" data-mm-wlist aria-live="polite"><p class="muted">${window.LCNDA_UI.spinner(T('Vérification des fichiers…'), {inline: true})}</p></div><div class="mm-wprog" data-mm-wprog hidden><progress max="1" value="0"></progress> <span></span></div>`,
             onOpen: async d => {
                 // fermée sans rien écrire, après « Corriger » : le ↶ de la correction reste proposé
                 d.addEventListener('close', () => { if (!ran && o.undoEdit) editToast(); });

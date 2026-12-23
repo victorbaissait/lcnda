@@ -302,7 +302,7 @@ function tc1_nicknames(PDO $pdo): array
         $add = static function (int $p, string $n) use (&$out): void { $n = trim(preg_replace('/\s+/u', ' ', $n) ?? ''); if ($p > 0 && $n !== '') { $out[$p][] = tc_fold_key($n); } };
         $cut = static fn(string $s): string => preg_match('/^(.*?)\s+(?:dit|dite|dits|dites|alias|surnommée?)\s+(.+)$/iu', trim($s), $m) ? trim($m[2]) : '';
         if (tc_has_table($pdo, 'name_variants')) {
-            foreach ($pdo->query('SELECT person_id, type, first_name, last_name FROM name_variants') as $v) {
+            foreach ($pdo->query("SELECT person_id, type, first_name, last_name FROM name_variants WHERE COALESCE(type,'')<>'misread'") as $v) {
                 $t = mb_strtolower((string) $v['type']);
                 if (preg_match('/nick|surnom|^dit|alias|aka/u', $t)) { $add((int) $v['person_id'], trim((string) $v['first_name']) ?: trim((string) $v['last_name'])); }
                 elseif (($d = $cut((string) $v['last_name'])) !== '') { $add((int) $v['person_id'], $d); }

@@ -53,7 +53,7 @@ const sandbox = async () => {
         assert.equal(K.sample().layers.length, 3); assert.ok(K.logExport && K.dataPane && K.fromApp?.html && K.fromApp?.bind && K.resolve);
         assert.ok(Object.keys(L.PRESET_DEF).length >= 3); for (const k of ['zones_ronds', 'zones_flux']) assert.ok(L.presetLayers(k).length >= 2, k); // les autres : dans le navigateur (toutes les cartes chargées)
         assert.equal(K.animParams?.[0]?.key, 'fade');
-        const php = fs.readFileSync(path.join(appRoot, 'lib/verrou.php'), 'utf8'); assert.match(php, /'layers'\], true\)/, 'liste des exports de cartes (lib/verrou.php)');
+        const php = fs.readFileSync(path.join(appRoot, 'lib/verrou.php'), 'utf8'); assert.match(php, /'layers'[^\]]*\], true\)/, 'liste des exports de cartes (lib/verrou.php)'); // d'autres sortes de cartes la suivent
         assert.match(fs.readFileSync(path.join(appRoot, 'assets/js/app-verrou.js'), 'utf8'), /map_layers:/);
         const idx = fs.readFileSync(path.join(appRoot, 'index.php'), 'utf8'); assert.ok(idx.indexOf('heritage-diagram-couches.js') > idx.indexOf('heritage-diagram-nouveaux4.js'), 'chargé après les autres diagrammes');
         const js = fs.readFileSync(path.join(appRoot, 'assets/js/heritage-diagram-couches.js'), 'utf8'); assert.doesNotMatch(js, /fetch\(\s*['"`]https?:|https?:\/\//, 'rien sur le réseau');
@@ -246,7 +246,8 @@ const browserPart = async () => {
             await p.keyboard.press('ArrowUp'); await p.keyboard.press('ArrowUp');
             await until(p, () => [...document.querySelectorAll('.h-dg-dlg [data-dg-preview] svg [data-layer]')].map(g => g.getAttribute('data-layer')).join() === 'r,f,z,d', null, 'deux fois vers le haut');
             // glisser « Zones » sur « Points » (en haut de la liste) : Zones passe tout en haut
-            await p.dragAndDrop('.h-dg-dlg [data-lay-id="z"] [data-lay-grip]', '.h-dg-dlg [data-lay-id="d"]');
+            await p.$eval('.h-dg-dlg [data-lay-id="d"]', e => e.scrollIntoView({block: 'start'})); // la première ligne en haut, comme à la main
+            await p.dragAndDrop('.h-dg-dlg [data-lay-id="z"] [data-lay-grip]', '.h-dg-dlg [data-lay-id="d"] [data-lay-name]');
             await until(p, () => [...document.querySelectorAll('.h-dg-dlg [data-dg-preview] svg [data-layer]')].map(g => g.getAttribute('data-layer')).join() === 'r,f,d,z', null, 'glissée par-dessus');
             assert.equal(await p.$eval('.h-dg-dlg [data-lay-list] li', li => li.dataset.layId), 'z', 'en tête de la liste');
             // dupliquer, supprimer, annuler

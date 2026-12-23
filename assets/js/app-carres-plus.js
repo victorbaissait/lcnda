@@ -143,7 +143,7 @@
         mount: () => setTimeout(tmPaint, 0),
         go: a => { const pm = PM(); if (!pm) return toast(T('Pas disponible ici.'), 'error');
             const body = () => { const c = pm.cfg(), st = pm.state(); return `<p class="lc-cr-bigtime">${mmss(pm.left())} <small>${esc(st.brk ? T('pause') : T('travail'))}</small></p><div class="lc-cr-row"><button type="button" class="button small" data-cr-tm="go">${pm.running() ? '⏸' : '▶'} ${esc(pm.running() ? T('Pause') : T('Démarrer'))}</button><button type="button" class="button small secondary" data-cr-tm="reset">↺ ${esc(T('Remettre'))}</button></div>
-                <div class="lc-cr-row"><label>${esc(T('Travail'))} <input type="number" min="5" max="120" data-cr-tmw value="${c.work}"> min</label><label>${esc(T('Pause'))} <input type="number" min="1" max="60" data-cr-tmp value="${c.pause}"> min</label></div>
+                <div class="lc-cr-row"><label>${esc(T('Travail'))} <input type="number" min="5" max="120" data-cr-tmw value="${c.work}" data-unit="min"></label><label>${esc(T('Pause'))} <input type="number" min="1" max="60" data-cr-tmp value="${c.pause}" data-unit="min"></label></div>
                 <p class="lc-cr-note" data-cr-tmshared>🍅 ${esc(T('Le même Pomodoro que dans l’Atelier (widget ⏳ Minuteur, mode Pomodoro).'))}</p>`; };
             const p = pop(a, {title: `⏱ ${esc(T('Minuteur de recherche'))}`, body: body(), onOpen: el => {
                 el.addEventListener('click', e => { const b = e.target.closest('[data-cr-tm]'); if (!b) return;

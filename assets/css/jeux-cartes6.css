@@ -50,7 +50,7 @@
 .cx6-radios legend { font-weight: 700; padding: 0; margin-bottom: 4px; }
 .cx6-radio { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; border: 2px solid #000; background: #fff; cursor: pointer; }
 .cx6-radio:has(input:checked) { box-shadow: 3px 3px 0 var(--blue, #2563eb); }
-.cx6-radio span { display: grid; gap: 2px; min-width: 0; }
+.cx6-radio > span { display: grid; gap: 2px; min-width: 0; }
 .cx6-radio small { font-size: 12.5px; }
 .cx6-pro { color: #0b5d1e; } .cx6-con { color: #9a3412; }
 @media (max-width: 600px) {

@@ -194,7 +194,7 @@
                 <p class="ui-hint">${esc(i18n('Glisse-le sur la carte, ou les flèches du clavier sur lui (5° à chaque fois).'))}</p>` : ''}
                 ${pc('très surprenant et parlant', 'un jeu plus qu’un outil')}</fieldset>
             <fieldset class="h-prj-extra"><legend>🌗 ${esc(i18n('Jour et nuit à une date'))}</legend>
-                <div class="h-dgp-row h-prj-xy"><label><span>${esc(i18n('Date'))}</span><input type="date" data-mt-ndate value="${esc(N.date || '')}"${ro}></label><label><span>${esc(i18n('Heure (de Paris)'))}</span><input type="time" data-mt-ntime value="${esc(N.time || '')}"${ro}></label></div>
+                <div class="h-dgp-row h-prj-xy"><label><span>${esc(i18n('Date'))}</span><input type="date" data-mt-ndate value="${esc(N.date || '')}"${ro}></label><label><span>${esc(i18n('Heure (de Paris)'))}</span><input data-ui-time data-mt-ntime value="${esc(N.time || '')}"${ro}></label></div>
                 <p><button type="button" class="button small secondary" data-mt-nfam${ro}>👪 ${esc(i18n('La première naissance de la famille'))}</button>${N.date && !ro ? ` <button type="button" class="link-button" data-mt-noff>${esc(i18n('Enlever'))}</button>` : ''}</p>
                 ${N.date && !N.time ? `<p class="ui-hint">${esc(i18n('Sans heure, la carte montre seulement la nuit polaire et le jour polaire de ce jour-là.'))}</p>` : ''}
                 ${pc('original, lié aux dates de la base', 'il faut l’heure exacte')}</fieldset>

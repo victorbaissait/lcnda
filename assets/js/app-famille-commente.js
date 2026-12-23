@@ -111,7 +111,7 @@ window.LCNDA_FAMILLE_COMMENTE = ({root, S, call, toast, page, t, esc, relHtml}) 
         const tg = e.target;
         if (tg.closest('[data-fam-news]')) { location.hash = '#neuf'; return; }
         if (tg.closest('[data-fam-board]')) { location.hash = '#tableau'; return; }
-        if (tg.closest('[data-fc-print]')) { window.print(); return; }
+        if (tg.closest('[data-fc-print]')) { window.print(); return; } // secours : la page de la famille n'a pas la fenêtre commune
         const rp = tg.closest('[data-fc-reply]');
         if (rp) { root.querySelector('.fc-list [data-fc-form]')?.remove(); rp.closest('.fc-acts').insertAdjacentHTML('afterend', formHtml(Number(rp.dataset.fcReply))); rp.closest('.fc-one').querySelector('[data-fc-form] textarea').focus(); return; }
         if (tg.closest('[data-fc-cancel]')) { tg.closest('[data-fc-form]').remove(); return; }

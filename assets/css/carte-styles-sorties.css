@@ -45,7 +45,7 @@ li[data-sig-depth="4"] { margin-left: 48px; }
 .cso-bar input { width: 170px; }
 
 /* la page de plusieurs cartes, l'atlas */
-dialog.clo-dlg.cso-dlg { width: min(1240px, calc(100vw - 24px)); }
+dialog.clo-dlg.cso-dlg { width: var(--modal-xl); }
 .cso-ed { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
 .cso-prev { min-width: 0; position: sticky; top: 0; }
 .cso-sheet { position: relative; max-width: 100%; border: 2px solid var(--ink, #080808); box-shadow: 6px 6px 0 rgba(5, 93, 255, .28); background: #fff; color: #111; margin: 0 8px 12px 0; line-height: 0; touch-action: pan-y; }

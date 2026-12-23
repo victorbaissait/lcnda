@@ -169,7 +169,7 @@ function echanges_dataset(PDO $pdo, bool $shareDefault = true): array
         }
     } catch (Throwable) {}
     $variants = [];
-    foreach ($pdo->query('SELECT * FROM name_variants ORDER BY person_id, position, id') as $v) { if ($isOpen((int) $v['person_id'])) { $variants[(int) $v['person_id']][] = $v; } }
+    foreach ($pdo->query("SELECT * FROM name_variants WHERE COALESCE(type,'')<>'misread' ORDER BY person_id, position, id") as $v) { if ($isOpen((int) $v['person_id'])) { $variants[(int) $v['person_id']][] = $v; } }
     $witnesses = [];
     try {
         foreach ($pdo->query('SELECT event_id, person_id, note FROM event_witnesses ORDER BY event_id, position, id') as $w) {

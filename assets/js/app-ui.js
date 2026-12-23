@@ -86,7 +86,7 @@
 
     /* ═════ C1 Cases de recherche ═════ */
     const SEARCH_SEL = 'input[type=search], input[data-ui-search], .search-row > input';
-    const fixPlaceholder = inp => { const p = inp.getAttribute('placeholder'); if (p && /^\s*(rechercher|filtrer)\b/i.test(p)) inp.setAttribute('placeholder', p.replace(/^\s*(rechercher|filtrer)\b/i, 'Chercher')); };
+    const fixPlaceholder = inp => { let p = inp.getAttribute('placeholder'); if (/^\s*[🔍🔎]/u.test(p || '')) { p = p.replace(/^\s*[🔍🔎]\ufe0f?\s*/u, ''); inp.setAttribute('placeholder', p); } if (p && /^\s*(rechercher|filtrer)\b/i.test(p)) inp.setAttribute('placeholder', p.replace(/^\s*(rechercher|filtrer)\b/i, 'Chercher')); };
     function buildSearch(inp, {sizing = true} = {}) {
         inp.dataset.uiDone = '1';
         fixPlaceholder(inp);

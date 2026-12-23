@@ -196,7 +196,7 @@ function enqm_perso_clean(PDO $pdo, $p, bool $import = false): array
         $cu = array_slice($p['custom'], 0, 160);
         if ($import) { $cu = array_values(array_filter($cu, static fn($c) => is_array($c) && ($c['kind'] ?? '') !== 'priv')); $cu = enqm_strip($cu); }
         $cu = function_exists('enqp_custom_clean') ? enqp_custom_clean($pdo, $cu) : [];
-        foreach ($cu as &$c) { if (($c['kind'] ?? '') === 'priv') { $c['text'] = ''; } } unset($c); // 🔐 un bloc privé : jamais son contenu dans un modèle
+        foreach ($cu as &$c) { if (($c['kind'] ?? '') === 'priv') { $c['text'] = ''; } elseif (($c['kind'] ?? '') === 'fisc' && function_exists('fd_model')) { $c = fd_model($c); } } unset($c); // 🔐 un bloc privé : jamais son contenu dans un modèle ; 🧾 une ligne du fisc : ses réglages, pas la ligne
         if ($cu) { $out['custom'] = $cu; }
     }
     if (array_key_exists('cadres', $p) && function_exists('cadre_clean_any')) { $c = cadre_clean_any($p['cadres']); if ($c) { $out['cadres'] = $c; } }

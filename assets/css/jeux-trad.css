@@ -3,7 +3,7 @@
 
 /* ── les réglages ── */
 .jt-setup { display: grid; gap: 14px; min-width: 0; }
-.jt-prev { border: 3px solid #000; background: #e9e4d8; max-width: 560px; }
+.jt-prev { max-width: 560px; }
 .jt-prev canvas { display: block; width: 100%; height: auto; }
 .jt-fields { display: grid; gap: 14px; min-width: 0; }
 .jt-f { display: grid; gap: 6px; min-width: 0; }
@@ -39,7 +39,9 @@
 .jt-status { margin: 0; font-size: 17px; min-height: 26px; overflow-wrap: anywhere; }
 .jt-note { color: #444; font-weight: 600; }
 .jt-news { font-weight: 900; color: #0b5d2e; }
-.jt-scroll { overflow: auto; border: 3px solid #000; background: #2b2b2b; max-width: 100%; max-height: calc(100vh - 120px); }
+/* le plateau est posé sur la page : son cadre noir et son ombre bleue sont dans le dessin */
+.jt-scroll { overflow: auto; max-width: 100%; max-height: calc(100vh - 120px); }
+.jt-scroll.is-big { border: 3px solid #000; }
 .jt-board { position: relative; width: 100%; aspect-ratio: var(--jt-w, 1000) / var(--jt-h, 700); max-width: calc((100vh - 230px) * var(--jt-w, 1000) / var(--jt-h, 700)); margin: 0 auto; user-select: none; -webkit-user-select: none; }
 .jt-scroll.is-big .jt-board { width: 200%; max-width: none; }
 .jt-board canvas { display: block; width: 100%; height: 100%; }
@@ -47,7 +49,7 @@
 .jt-pts, .jt-pts > div { position: absolute; inset: 0; pointer-events: none; }
 .jt-pt { position: absolute; padding: 0; margin: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; pointer-events: auto; touch-action: none; min-height: 0; min-width: 0; }
 .jt-pt.is-rect { border-radius: 0; }
-.jt-pt:hover { box-shadow: 0 0 0 3px rgba(255, 255, 255, .85), 0 0 0 5px rgba(0, 0, 0, .55); }
+.jt-pt:hover { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #1d4ed8; }
 .jt-pt:focus-visible { outline: 4px solid #1d4ed8; outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
 .is-dragging .jt-pt { cursor: grabbing; }
 .jt-btns, .jt-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -56,6 +58,7 @@
 .jt-aim { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 10px 16px; align-items: end; }
 .jt-aim label { display: grid; gap: 4px; font-weight: 800; font-size: 13px; }
 .jt-aim input { width: 100%; }
+.jt-aim .ui-num > input.ui-num-input.ui-num-input { width: 4.4em; flex: 0 0 auto; }
 .jt-rep { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border: 2px solid #000; padding: 8px; background: #fff; }
 .jt-rep input[type=range] { flex: 1 1 160px; min-width: 120px; }
 .jt-rep span { font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -107,6 +110,141 @@
 :root[data-theme="dark"] .jt-tiles label:focus-within, :root[data-theme="dark"] .jt-pt:focus-visible { outline-color: #8ab4ff; }
 :root[data-theme="dark"] .jt-radios small, :root[data-theme="dark"] .jt-help, :root[data-theme="dark"] .jt-note { color: #b4bcc9; }
 :root[data-theme="dark"] .jt-news { color: #7ee2a8; }
-:root[data-theme="dark"] .jt-adv, :root[data-theme="dark"] .jt-prev, :root[data-theme="dark"] .jt-scroll { border-color: #d8dde6; }
+:root[data-theme="dark"] .jt-adv, :root[data-theme="dark"] .jt-scroll.is-big { border-color: #d8dde6; }
+:root[data-theme="dark"] .jt-pt:hover { box-shadow: 0 0 0 3px #000, 0 0 0 6px #5b93ff; }
 :root[data-theme="dark"] .jt-grp { border-top-color: #3a404b; }
 :root[data-theme="dark"] .jt-moves li.is-on { background: #4a4016; }
+
+/* 🎱 Billard : l'effet donné à la bille, sous le plateau (un rond à toucher, deux curseurs, « Au milieu ») */
+.jt8-fx { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; gap: 10px 18px; align-items: center; margin: 10px 0 6px; }
+.jt8-ball { display: block; width: 112px; height: 112px; cursor: crosshair; touch-action: none; }
+.jt8-disc { fill: var(--white); stroke: var(--ink); stroke-width: 4; }
+.jt8-axis { fill: none; stroke: var(--line-color); stroke-width: 2; }
+.jt8-dot { fill: var(--blue-bright); stroke: var(--ink); stroke-width: 3; }
+.jt8-sl { display: grid; gap: 8px; min-width: 0; }
+.jt8-sl label { display: grid; gap: 4px; min-width: 0; font-size: 13px; font-weight: 800; }
+.jt8-sl input { width: 100%; min-height: 28px; }
+.jt8-fx .button { min-height: 40px; }
+@media (max-width: 560px) {
+    .jt8-fx { grid-template-columns: 112px minmax(0, 1fr); gap: 10px 14px; }
+    .jt8-fx .button { grid-column: 1 / -1; justify-self: start; min-height: 44px; }
+}
+
+/* 🌋 Konane : deviner l'ancêtre, sous le plateau · 🏝 Les jeux du sable : la règle en dessous du plateau */
+.jt1-guess { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.jt1-guess label { display: grid; gap: 4px; flex: 1 1 220px; min-width: 0; font-weight: 800; font-size: 13px; }
+.jt1-guess input { width: 100%; min-width: 0; }
+.jt1-mot { margin: 8px 0 0; font-size: 14.5px; overflow-wrap: anywhere; }
+.jt1-rule > h4:first-child { margin-top: 0; }
+
+/* 🌾📜🏘🎒🪜 Les énigmes de famille : les panneaux sous le plateau (les parts, les indices, les ancêtres, le mot à écrire). À plat, angles droits ; le thème sombre vient des variables de l'app. */
+.jt6-h { margin: 14px 0 8px; font-size: 15px; font-weight: 800; }
+.jt6-h:first-child { margin-top: 0; }
+/* 🌾 les parts : la couleur de l'héritier (ou son motif), son prénom, ses carrés */
+.jt6-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px 14px; }
+.jt6-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; min-width: 0; padding: 7px 9px; border: 2px solid var(--ink); background: var(--white); color: var(--ink); font-size: 14.5px; }
+.jt6-list li b { min-width: 0; overflow-wrap: anywhere; }
+.jt6-list li span { margin-left: auto; color: var(--muted); font-size: 13.5px; }
+.jt6-list li.is-ok { box-shadow: var(--shadow-small); }
+.jt6-list li.is-ok span { color: var(--ink); font-weight: 800; }
+.jt6-dot { flex: none; width: 22px; height: 22px; border: 2px solid var(--ink); background-color: var(--white); }
+.jt6-c0 { background-color: #d93636; } .jt6-c1 { background-color: #f2c230; } .jt6-c2 { background-color: #198754; } .jt6-c3 { background-color: #2878c8; } .jt6-c4 { background-color: #7c3aed; } .jt6-c5 { background-color: #e87818; }
+.jt6-dot.is-motif { background-color: var(--white); }
+.jt6-c0.is-motif { background-image: repeating-linear-gradient(45deg, var(--ink) 0 2px, transparent 2px 6px); }
+.jt6-c1.is-motif { background-image: conic-gradient(var(--ink) 25%, transparent 0); background-size: 6px 6px; }
+.jt6-c2.is-motif { background-color: var(--muted); }
+.jt6-c3.is-motif { background-image: repeating-linear-gradient(0deg, var(--ink) 0 2px, transparent 2px 6px); }
+.jt6-c4.is-motif { background-image: repeating-linear-gradient(45deg, var(--ink) 0 1.5px, transparent 1.5px 6px), repeating-linear-gradient(-45deg, var(--ink) 0 1.5px, transparent 1.5px 6px); }
+.jt6-c5.is-motif { background-image: repeating-radial-gradient(circle at 0 0, transparent 0 4px, var(--ink) 4px 6px); }
+/* 🏘 les indices : une case pour barrer celui qui ne sert plus */
+.jt6-clues { margin: 0; padding: 0; list-style: none; counter-reset: jt6; display: grid; gap: 6px; }
+.jt6-clues li { counter-increment: jt6; min-width: 0; }
+.jt6-clues label { display: grid; grid-template-columns: 24px 20px minmax(0, 1fr); gap: 8px; align-items: start; min-height: 40px; padding: 8px 10px; border: 2px solid var(--ink); background: var(--white); color: var(--ink); font-size: 15px; line-height: 1.42; cursor: pointer; }
+.jt6-clues label::before { content: counter(jt6); font-weight: 800; text-align: center; line-height: 1.42; }
+.jt6-clues input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--blue); }
+.jt6-clues em { color: var(--muted); }
+.jt6-clues label:has(input:checked) { border-style: dashed; background: transparent; }
+.jt6-clues label:has(input:checked) span { color: var(--muted); text-decoration: line-through; }
+.jt6-clues label:focus-within, .jt6-mot input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+/* 🎒 la durée du voyage ; qui est né où ; 🪜 l'ancêtre qui donne le mot */
+.jt6-days { margin: 0 0 10px; font-weight: 800; }
+.jt6-kin { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14.5px; line-height: 1.42; }
+.jt6-kin li { min-width: 0; padding: 4px 0 4px 10px; border-left: 4px solid var(--blue); overflow-wrap: anywhere; }
+.jt6-kin span { color: var(--muted); }
+/* 🪜 le mot à écrire, et l'échelle en une ligne */
+.jt6-mot { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 0 0 4px; }
+.jt6-mot label { display: grid; gap: 4px; flex: 1 1 200px; max-width: 320px; min-width: 0; font-size: 13px; font-weight: 800; }
+.jt6-mot input { width: 100%; min-width: 0; min-height: 46px; padding: 6px 10px; border: 2px solid var(--ink); border-radius: 0; background: var(--white); color: var(--ink); font-size: 22px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.jt6-mot .button { min-height: 46px; padding-inline: 22px; }
+.jt6-lad { margin: 0; font-size: 15px; font-weight: 800; line-height: 1.6; overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+    .jt6-list { grid-template-columns: minmax(0, 1fr); }
+    .jt6-mot label { max-width: none; flex-basis: 150px; }
+    .jt6-clues label { padding: 8px; }
+}
+
+/* ✏️✳️🚪🟦🛶 Le papier et les casse-tête : les panneaux sous le plateau (l'inventaire lu pour les meubles, le passeur, l'impression des carreaux). À plat, angles droits ; le thème sombre vient des variables de l'app. */
+.jt5-inv { margin: 10px 0 0; padding: 9px 12px; border: 2px solid var(--ink); background: var(--white); color: var(--ink); box-shadow: var(--shadow-small); font-size: 14.5px; line-height: 1.42; min-width: 0; }
+.jt5-inv p { margin: 0; overflow-wrap: anywhere; }
+.jt5-inv details { margin-top: 6px; }
+.jt5-inv summary { cursor: pointer; font-weight: 800; padding: 6px 0; }
+.jt5-inv ul { margin: 4px 0 2px; padding-left: 20px; }
+.jt5-inv li { margin-bottom: 5px; overflow-wrap: anywhere; }
+/* 🟦 les deux boutons d'impression, puis le titre et le nom de la couverture de livre */
+.jt5-acts { margin-top: 10px; }
+.jt5-acts .button { min-height: 40px; }
+.jt5-livre { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; max-width: 620px; margin-top: 10px; }
+.jt5-livre label { display: grid; gap: 4px; min-width: 0; font-size: 13px; font-weight: 800; }
+.jt5-livre input { width: 100%; min-width: 0; min-height: 40px; }
+.jt5-inv summary:focus-visible, .jt5-livre input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+@media (max-width: 560px) {
+    .jt5-acts .button { flex: 1 1 100%; min-height: 44px; }
+    .jt5-livre { grid-template-columns: minmax(0, 1fr); }
+    .jt5-livre input { min-height: 44px; }
+}
+
+/* 🏃 Jeux de cour : l'image, les étapes à toucher, les équipes. À plat, angles droits ; le thème sombre et le contraste renforcé viennent des variables de l'app. */
+.jt3-top { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; justify-content: space-between; margin: 0 0 12px; }
+.jt3-top label { display: grid; gap: 4px; flex: 1 1 240px; max-width: 420px; min-width: 0; font-weight: 800; font-size: 13px; }
+.jt3-top select, .jt3-who select { width: 100%; min-height: 40px; min-width: 0; }
+.jt3-top .button, .jt3-btns .button, .jt3-who .button { min-height: 40px; }
+.jt3-short { margin: 0; font-size: 15.5px; line-height: 1.45; }
+.jt3-say { min-height: 3em; line-height: 1.45; }
+.jt3-say b { color: var(--blue); margin-right: 4px; }
+.jt3-btns [data-jt3="play"] { flex: 1 1 210px; max-width: 360px; }
+.jt3-btns [data-jt3="prev"], .jt3-btns [data-jt3="next"] { min-width: 48px; font-size: 16px; }
+.jt3-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.jt3-steps button { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; width: 100%; padding: 9px 10px; border: 2px solid var(--ink); background: var(--white); color: var(--ink); font: inherit; font-size: 14.5px; line-height: 1.42; text-align: left; cursor: pointer; }
+.jt3-steps button:hover { background: var(--blue-soft); }
+.jt3-steps button b { display: grid; place-items: center; width: 28px; height: 28px; background: var(--ink); color: var(--white); }
+.jt3-steps button.is-on { border-color: var(--blue); box-shadow: 3px 3px 0 var(--blue); }
+.jt3-steps button.is-on b { background: var(--blue); }
+.jt3-steps button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.jt3-teams > div { display: grid; gap: 10px; }
+.jt3-who { display: grid; gap: 10px; }
+.jt3-who label { display: grid; gap: 4px; min-width: 0; font-weight: 800; font-size: 13px; }
+.jt3-who textarea { width: 100%; min-width: 0; resize: vertical; }
+.jt3-who .jt-help { font-weight: 500; }
+.jt3-who .button { justify-self: start; }
+.jt3-msg { margin: 0; padding: 8px 10px; border: 2px solid var(--ink); background: var(--blue-soft); color: var(--ink); font-size: 14px; }
+.jt3-team { border-top: 2px solid var(--line-color); padding-top: 8px; min-width: 0; }
+.jt3-team h5 { display: flex; gap: 9px; align-items: center; margin: 0; font-size: 14.5px; }
+.jt3-team h5 b { margin-left: auto; }
+/* la couleur de l'équipe, comme un pion ; puis les noms, avec leur numéro (celui du pion quand on choisit « Un numéro ») */
+.jt3-dot { flex: none; box-sizing: border-box; width: 18px; height: 18px; border: 2px solid var(--ink); background: var(--tc, var(--white)); }
+.jt3-names { list-style: none; counter-reset: jt3; margin: 8px 0 0; padding: 0; display: grid; gap: 5px; }
+.jt3-names li { counter-increment: jt3; display: flex; gap: 6px; align-items: center; font-size: 14px; }
+.jt3-names li::before { content: counter(jt3); flex: none; width: 20px; text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+.jt3-names li > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.jt3-names small { color: var(--muted); }
+.jt3-names .icon-button { flex: none; width: 36px; height: 36px; padding: 0; font-size: 17px; line-height: 1; box-shadow: none; }
+@media (max-width: 900px) {
+    .jt3-names { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 14px; }
+}
+@media (max-width: 560px) {
+    .jt3-top label, .jt3-top .button { flex: 1 1 100%; max-width: none; }
+    .jt3-short { font-size: 15px; }
+    .jt3-say { min-height: 5.8em; }
+    .jt3-names .icon-button { width: 40px; height: 40px; }
+    .jt3-btns .button { min-height: 44px; }
+}

@@ -1,5 +1,5 @@
 /* 📣 Préparer une annonce (assets/js/heritage-annonce.js) : traits nets, coins carrés, ombre bleue décalée ; thème sombre par les variables ; 390 px sans débordement */
-.ann-dlg { width: min(980px, calc(100vw - 16px)); max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); border: var(--line); border-radius: 0; box-shadow: var(--shadow-small); background: var(--card-bg, var(--paper)); color: var(--ink); padding: 14px; overflow: auto; box-sizing: border-box; }
+.ann-dlg { width: var(--modal-l); max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); border: var(--line); border-radius: 0; box-shadow: var(--shadow-small); background: var(--card-bg, var(--paper)); color: var(--ink); padding: 14px; overflow: auto; box-sizing: border-box; }
 .ann-dlg *, .ann-dlg *::before, .ann-dlg *::after { box-sizing: border-box; }
 .ann-dlg .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .ann-dlg h2 { margin: 2px 0 6px; overflow-wrap: anywhere; }

@@ -737,11 +737,8 @@
         const land = full.width > full.height, rot = blank(full.height, full.width), rg = rot.getContext('2d'); rg.translate(rot.width, 0); rg.rotate(Math.PI / 2); rg.drawImage(full, 0, 0);
         P.cells.forEach(q => { q.useRot = (q.w > q.h) !== land && Math.abs(q.w - q.h) > 0.5; });
         const u1 = URL.createObjectURL(await canvasBlob(full, 'image/jpeg', 0.95)), u2 = URL.createObjectURL(await canvasBlob(rot, 'image/jpeg', 0.95));
-        const f = document.createElement('iframe'); f.className = 'h-rt-pro-printframe'; f.setAttribute('aria-hidden', 'true'); document.body.appendChild(f);
-        const doc = f.contentDocument; doc.open(); doc.write(sheetHtml(P, u1, u2, o)); doc.close();
-        const imgs = [...doc.images]; await Promise.all(imgs.map(im => (im.complete ? 1 : new Promise(r => { im.addEventListener('load', r); im.addEventListener('error', r); }))));
-        try { f.contentWindow.focus(); f.contentWindow.print(); } catch (_) {}
-        setTimeout(() => { f.remove(); URL.revokeObjectURL(u1); URL.revokeObjectURL(u2); }, 60000);
+        window.LCNDA_UI.printDocument(sheetHtml(P, u1, u2, o), {direct: true}); // elle a déjà son aperçu et ses réglages
+        setTimeout(() => { URL.revokeObjectURL(u1); URL.revokeObjectURL(u2); }, 60000);
     }
 
     /* ═════════ le style ═════════ */
@@ -777,7 +774,6 @@
 .h-rt-pro-rulers button{position:absolute;left:-18px;top:-18px;width:18px;height:18px;padding:0;font-size:8px;border:1px solid var(--ink,#111);background:var(--white,#fff);color:var(--ink,#111);pointer-events:auto;border-radius:0;cursor:pointer}
 .h-rt-pro-bar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;border:2px solid var(--ink,#111);box-shadow:3px 3px 0 var(--blue,#055dff);padding:6px 8px;margin:0 0 6px;background:var(--white,#fff);font-size:13px}.h-rt-pro-bar small{opacity:.75;flex:1 1 200px}
 [data-rt-pro-tool].is-on{outline:2px solid var(--blue,#055dff);outline-offset:-2px}
-.h-rt-pro-printframe{position:fixed;right:0;bottom:0;width:0;height:0;border:0}
 @media (max-width:700px){.h-rt-pro{inset:0;padding:10px}.h-rt-pro.is-dock{inset:auto 0 0 0;max-height:60%}.h-rt-pro-cols{grid-template-columns:1fr}.h-rt-pro-r{max-width:none}}
 :root[data-theme="dark"] .h-rt-pro-rulers button{background:#1b1f27;color:#eef1f6}`;
         document.head.appendChild(st);

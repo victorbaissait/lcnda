@@ -137,7 +137,7 @@ function l9b_person(PDO $pdo, array $q): array
     }
     $n = $pdo->prepare("SELECT title, body FROM notes WHERE entity_type='person' AND entity_id=?"); $n->execute([$pid]);
     foreach ($n->fetchAll(PDO::FETCH_ASSOC) as $r) { $texts[] = mb_substr(trim((string) $r['title'] . ' ' . strip_tags((string) $r['body'])), 0, 4000); }
-    try { $v = $pdo->prepare("SELECT first_name, last_name, type FROM name_variants WHERE person_id=?"); $v->execute([$pid]); foreach ($v->fetchAll(PDO::FETCH_ASSOC) as $r) { $texts[] = 'nom : ' . trim($r['first_name'] . ' ' . $r['last_name']) . ' (' . $r['type'] . ')'; } } catch (Throwable $_) {}
+    try { $v = $pdo->prepare("SELECT first_name, last_name, type FROM name_variants WHERE person_id=? AND COALESCE(type,'')<>'misread'"); $v->execute([$pid]); foreach ($v->fetchAll(PDO::FETCH_ASSOC) as $r) { $texts[] = 'nom : ' . trim($r['first_name'] . ' ' . $r['last_name']) . ' (' . $r['type'] . ')'; } } catch (Throwable $_) {}
     // la famille proche : parents, conjoints, enfants (leurs années de naissance et de décès, pour 🕯️ le deuil et 👶 les nourrices)
     $fam = [];
     $rel = static function (string $sql, array $args, string $role) use ($pdo, &$fam, $pid) {

@@ -273,7 +273,7 @@
         function showKey(key) {
             ext.openDialog?.({eyebrow: i18n('SAUVEGARDE'), title: i18n('🔑 La clé de secours'), submitLabel: i18n('🖨 Imprimer'),
                 body: `<p>${esc(i18n('Les copies sont chiffrées avec cette clé. Sans elle, personne ne peut les ouvrir, ni toi : imprime-la et range-la (pas sur l’ordinateur).'))}</p><p class="i3-code">${esc(key)}</p>`,
-                onSubmit: () => { const el = document.createElement('div'); el.innerHTML = `<h1>🔑 ${esc(i18n('Clé de secours de la sauvegarde'))}</h1><p class="i3-code">${esc(key)}</p><p>${esc(i18n('Pour revenir à une copie : Réglages → 🖥️ Sauvegarde vers un autre ordinateur → « Revenir à une copie », puis taper cette clé.'))}</p><p>${esc(frDate(today()))}</p>`; TT()?.printNode ? TT().printNode(i18n('Clé de secours'), el, '.i3-code{font:700 20pt monospace;letter-spacing:.1em}') : window.print(); return true; }});
+                onSubmit: () => { const el = document.createElement('div'); el.innerHTML = `<h1>🔑 ${esc(i18n('Clé de secours de la sauvegarde'))}</h1><p class="i3-code">${esc(key)}</p><p>${esc(i18n('Pour revenir à une copie : Réglages → 🖥️ Sauvegarde vers un autre ordinateur → « Revenir à une copie », puis taper cette clé.'))}</p><p>${esc(frDate(today()))}</p>`; TT()?.printNode ? TT().printNode(i18n('Clé de secours'), el, '.i3-code{font:700 20pt monospace;letter-spacing:.1em}') : window.print(); /* // secours */ return true; }});
         }
         async function push() {
             if (pushing) return; pushing = true;

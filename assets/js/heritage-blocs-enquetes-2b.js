@@ -122,9 +122,11 @@
     }
 
     /* ═════════ 🗑 14 · 💬 15 · 🤲 16 ═════════ */
-    function discardHtml(c, o) {
-        const E = E2(), rows = arr(c.rows), dfr = d => (d ? new Date(d + 'T12:00:00').toLocaleDateString(document.documentElement.lang || 'fr-FR') : '');
-        return (rows.length ? `<ul class="enq-k7-rows">${rows.map(r => `<li><b>🗑 ${esc(r.what)}</b>${r.d ? ` <small class="muted">${esc(dfr(r.d))}</small>` : ''}${r.why ? `<br>${esc(T('Pourquoi :'))} ${esc(r.why)}` : ''}${E.rowActs(o, 'discard', r)}</li>`).join('')}</ul>` : empty('🗑', T('Les pistes écartées et la raison : on ne les refera pas par erreur.'))) + tools(o, E.addBtn('discard'));
+    function discardHtml(c, o, H) {
+        const E = E2(), rows = arr(c.rows), auto = ext.fiscDeces?.closedRows?.(H, !!o.plain) || [], dfr = d => (d ? new Date(d + 'T12:00:00').toLocaleDateString(document.documentElement.lang || 'fr-FR') : '');
+        // 🧾 les pistes fermées par « La mort vue par le fisc » : elles s'y rouvrent (heritage-blocs-fisc.js) ; rien n'est recopié ici
+        const fisc = auto.map(r => `<li class="enq-k7-fisc"><b>🗑 ${esc(r.what)}</b>${r.num ? ` <span class="fisc-num is-mini">${esc(r.num)}</span>` : ''}<br>${esc(T('Pourquoi :'))} ${esc(r.why)} <small class="muted">🧾 ${esc(r.title)}</small></li>`).join('');
+        return (rows.length || fisc ? `<ul class="enq-k7-rows">${fisc}${rows.map(r => `<li><b>🗑 ${esc(r.what)}</b>${r.d ? ` <small class="muted">${esc(dfr(r.d))}</small>` : ''}${r.why ? `<br>${esc(T('Pourquoi :'))} ${esc(r.why)}` : ''}${E.rowActs(o, 'discard', r)}</li>`).join('')}</ul>` : empty('🗑', T('Les pistes écartées et la raison : on ne les refera pas par erreur.'))) + tools(o, E.addBtn('discard'));
     }
     function onelineHtml(c, o) {
         return (c.text ? `<p class="enq-k7-oneline" data-k7-oneline>💬 ${esc(c.text)}</p>` : empty('💬', T('L’enquête en une phrase : montrée en haut de la page et dans la liste des enquêtes.'))) + tools(o, btn('data-k7b-text', `✎ ${esc(T('Écrire la phrase'))}`, 'button small'));
@@ -134,6 +136,7 @@
     function openItems(H) {
         const cx = ctxOf(H), out = [];
         arr(cx.items).filter(i => !OPEN_ST.includes(String(i.status))).forEach(i => out.push(['🧭', T('Piste : {t}', {t: i.title || '?'})]));
+        (ext.fiscDeces?.openRows?.(H) || []).forEach(t => out.push(['🧾', t])); // ce que la ligne du fisc ouvre
         arr(cx.custom).forEach(c => {
             if (c.kind === 'sched') arr(c.tasks).filter(t => !t.done).forEach(t => out.push(['⏰', `${t.t || t.title || ''}${t.d ? ` (${t.d})` : ''}`]));
             if (c.kind === 'rplan') arr(c.rows).filter(r => !r.done).forEach(r => out.push(['🧭', T('À consulter : {s}', {s: r.src})]));

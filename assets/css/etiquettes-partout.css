@@ -3,7 +3,7 @@
 :root { --etq-ink: #080808; --etq-card: #fff; --etq-shadow: rgba(0,102,204,.25); --etq-muted: #555; }
 :root[data-theme="dark"] { --etq-ink: #e8e8e8; --etq-card: #1d1d1d; --etq-shadow: rgba(106,168,255,.3); --etq-muted: #b5b5b5; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --etq-ink: #e8e8e8; --etq-card: #1d1d1d; --etq-shadow: rgba(106,168,255,.3); --etq-muted: #b5b5b5; } }
-.etq-dlg { width: min(520px, calc(100vw - 24px)); max-width: calc(100vw - 24px); box-sizing: border-box; border: 2px solid var(--etq-ink); border-radius: 0; box-shadow: 6px 6px 0 var(--etq-shadow); }
+.etq-dlg { width: var(--modal-s); max-width: calc(100vw - 24px); box-sizing: border-box; border: 2px solid var(--etq-ink); border-radius: 0; box-shadow: 6px 6px 0 var(--etq-shadow); }
 .etq-dlg h2 { overflow-wrap: anywhere; }
 .etq-dlg .etq-sub { display: block; overflow-wrap: anywhere; }
 .etq-body { display: grid; gap: 12px; min-width: 0; }

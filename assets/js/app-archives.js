@@ -105,7 +105,7 @@
                 ${sc.kind === 'person' ? `<label class="ar-chip ar-chk${st.fiche ? ' is-on' : ''}" title="${esc(T(OPT_LINES.fiche))}"><input type="checkbox" data-ar-opt="fiche"${st.fiche ? ' checked' : ''}> 📝 ${esc(T('La fiche (page web, s’imprime en PDF)'))}</label><label class="ar-chip ar-chk${st.gedcom ? ' is-on' : ''}" title="${esc(T(OPT_LINES.gedcom))}"><input type="checkbox" data-ar-opt="gedcom"${st.gedcom ? ' checked' : ''}> 🌳 ${esc(T('Un GEDCOM de la personne'))}</label>` : ''}
                 <label class="ar-chip ar-chk${st.summary ? ' is-on' : ''}" title="${esc(T(OPT_LINES.summary))}"><input type="checkbox" data-ar-opt="summary"${st.summary ? ' checked' : ''}> 📋 ${esc(T('Un sommaire (qui, quoi, quand)'))}</label></div>
                 ${!items.length && !texts.length ? `<p class="ar-note">${esc(T('Rien à mettre dans l’archive ici (aucun fichier).'))}</p>` : ''}</section>
-            ${local ? '' : `<section class="ar-sec"><h3>${esc(T('C’est pour'))}</h3><div class="segmented ar-seg" role="group">${['share', 'me'].map(p => `<button type="button" data-ar-purpose="${p}" aria-pressed="${st.purpose === p}">${p === 'share' ? '📤 ' + esc(T('Partager')) : '👤 ' + esc(T('Moi (tout garder)'))}</button>`).join('')}</div><p class="ar-line" data-ar-purpose-line></p><div data-ar-left></div></section>`}
+            ${local ? '' : `<section class="ar-sec"><h3>${esc(T('C’est pour'))}</h3><div class="segmented ar-seg" role="group">${['share', 'me'].map(p => `<button type="button" data-ar-purpose="${p}"${st.purpose === p ? ' class="is-active"' : ''} aria-pressed="${st.purpose === p}">${p === 'share' ? '📤 ' + esc(T('Partager')) : '👤 ' + esc(T('Moi (tout garder)'))}</button>`).join('')}</div><p class="ar-line" data-ar-purpose-line></p><div data-ar-left></div></section>`}
             <section class="ar-sec"><h3>${esc(T('Format'))}</h3><div class="ar-chips" data-ar-fmts>${R.FORMATS.filter(f => f.simple).map(fmtChip).join('')}</div><p class="ar-line" data-ar-fmt-line></p></section>
             <section class="ar-sec ar-grid">
                 <label class="ar-f"><span>🔑 ${esc(T('Mot de passe'))}</span><span class="ar-pw"><input type="password" data-ar-pw autocomplete="new-password" spellcheck="false" aria-describedby="ar-pw-line"><button type="button" class="icon-button" data-ar-pwshow aria-label="${esc(T('Montrer le mot de passe'))}" title="${esc(T('Montrer le mot de passe'))}">👁</button></span></label>
@@ -149,7 +149,7 @@
             $$('[data-ar-level]').forEach(b => { const on = b.dataset.arLevel === st.level; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
             $$('[data-ar-layout]').forEach(b => { const on = b.dataset.arLayout === st.layout; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
             $$('[data-ar-naming]').forEach(b => { const on = b.dataset.arNaming === st.naming; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
-            $$('[data-ar-purpose]').forEach(b => b.setAttribute('aria-pressed', b.dataset.arPurpose === st.purpose));
+            $$('[data-ar-purpose]').forEach(b => window.LCNDA_UI?.segMark?.(b, b.dataset.arPurpose === st.purpose));
             $$('label.ar-chk input').forEach(i => i.closest('label').classList.toggle('is-on', i.checked));
             const f = fmt();
             $('[data-ar-fmt-line]').textContent = `${f.label} — ${T(f.line)}${f.single ? ' · ' + T('un seul fichier') : ''}`;

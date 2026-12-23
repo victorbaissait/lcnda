@@ -80,7 +80,7 @@
     let fillTimer = 0;
     function queueFill() { if (fillTimer) return; fillTimer = requestAnimationFrame(() => { fillTimer = 0; document.querySelectorAll('[data-spl-fill]:not([data-spl-done])').forEach(h => { if (!h.isConnected) return; h.dataset.splDone = '1'; const f = FILL[h.dataset.splFill]; if (f) Promise.resolve().then(() => f(h)).catch(e => { console.error(e); h.innerHTML = empty(i18n('Ce bloc n’a pas pu être dessiné : {err}', {err: e.message || i18n('erreur')}), '⚠️'); }); }); }); }
     new MutationObserver(() => queueFill()).observe(document.documentElement, {childList: true, subtree: true});
-    const holder = (kind, id = 0, extra = '') => `<div class="sp-holder" data-spl-fill="${kind}" data-spl-id="${Number(id) || 0}"${extra}><p class="muted">${esc(i18n('Chargement…'))}</p></div>`;
+    const holder = (kind, id = 0, extra = '') => `<div class="sp-holder" data-spl-fill="${kind}" data-spl-id="${Number(id) || 0}"${extra}><p class="muted">${window.LCNDA_UI.spinner(i18n('Chargement…'), {inline: true})}</p></div>`;
     ext.afterPerson = ext.afterPerson || []; ext.afterPerson.push(() => { cache.clear(); queueFill(); });
     // 🐣 en haut de la fiche de la mère : jamais mis en attente (app-fiche-lazy.js)
     const eager = () => window.LCNDA_SHEET_LAZY?.eager?.('animal_birth'); eager(); document.addEventListener('DOMContentLoaded', eager, {once: true});
@@ -275,7 +275,7 @@
         const draw = async () => {
             read(); const box = dlg.querySelector('[data-spl-mres]'), my = ++seq;
             if (!st.dam || (!st.sires.length && !st.all)) { box.innerHTML = empty(i18n('Choisis une femelle et au moins un mâle.'), '🧬'); return; }
-            box.innerHTML = `<p class="muted">${esc(i18n('Calcul…'))}</p>`;
+            box.innerHTML = `<p class="muted">${window.LCNDA_UI.spinner(i18n('Calcul…'), {inline: true})}</p>`;
             let D; try { D = await api('suivi', {op: 'plus_mating', dam: st.dam, sires: st.sires.join(','), all: st.all ? 1 : 0}); } catch (e) { box.innerHTML = empty(e.message, '⚠️'); return; }
             if (my !== seq) return;
             const anc = D.ancestors || {}, pr = prefs();
@@ -303,7 +303,7 @@
             const c = e.target.closest('[data-spl-msel]'); if (c && !e.target.closest('[data-pet-goto]')) { st.sel = Number(c.dataset.splMsel); draw(); return; }
             if (e.target.closest('[data-spl-thr]')) {
                 const pr = prefs(), box = e.target.closest('.sp-thr');
-                box.innerHTML = `<label>${esc(i18n('faible sous'))} <input type="number" step="0.001" min="0" max="100" value="${pr.t1}" data-t1 inputmode="decimal"> %</label> <label>${esc(i18n('moyen jusqu’à'))} <input type="number" step="0.001" min="0" max="100" value="${pr.t2}" data-t2 inputmode="decimal"> %</label> <button type="button" class="button small" data-spl-thrsave>${esc(i18n('Enregistrer'))}</button>`; return;
+                box.innerHTML = `<label>${esc(i18n('faible sous'))} <input type="number" step="0.001" min="0" max="100" value="${pr.t1}" data-t1 inputmode="decimal" data-unit="%"></label> <label>${esc(i18n('moyen jusqu’à'))} <input type="number" step="0.001" min="0" max="100" value="${pr.t2}" data-t2 inputmode="decimal" data-unit="%"></label> <button type="button" class="button small" data-spl-thrsave>${esc(i18n('Enregistrer'))}</button>`; return;
             }
             if (e.target.closest('[data-spl-thrsave]')) { const box = e.target.closest('.sp-thr'), p = prefs(); p.t1 = Number(box.querySelector('[data-t1]').value) || 3.125; p.t2 = Number(box.querySelector('[data-t2]').value) || 6.25; savePrefs(p); draw(); return; }
             const n = e.target.closest('[data-spl-mnote]'); if (n) { dlg.close(); saillieDialog(st.dam, {mateId: Number(n.dataset.splMnote), edit: false}); }
@@ -713,7 +713,7 @@
             ${rows.map(k => { const g = tb[k] || {mean: '', win: ''}, o = own[k]; return `<tr data-spl-g="${esc(k)}"><td>${esc(o ? `${o.icon} ${o.label}` : `${g.icon} ${i18n(g.label)}`)}</td><td><input type="number" min="5" max="800" inputmode="numeric" data-gm value="${esc(g.mean)}" aria-label="${esc(i18n('Moyenne'))}"> ${esc(i18n('j'))}</td><td><input type="number" min="0" max="120" inputmode="numeric" data-gw value="${esc(g.win)}" aria-label="${esc(i18n('Fenêtre ±'))}"> ${esc(i18n('j'))}</td></tr>`; }).join('')}</tbody></table></div>
             <p class="muted">${esc(i18n('Une espèce ajoutée (🐾 Espèces, ci-dessus) peut recevoir sa durée.'))} <button type="button" class="link-button" data-spl-greset>${esc(i18n('↺ Remettre les durées habituelles'))}</button></p>
             <label>${esc(i18n('🔔 Rappel d’une naissance, par défaut'))}<select data-spl-remind>${REMIND().map(([k, l]) => `<option value="${k}" ${k === p.remind ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
-            <h3>${esc(i18n('🧬 Seuils de consanguinité'))}</h3><p><label>${esc(i18n('faible sous'))} <input type="number" step="0.001" min="0" max="100" data-spl-t1 value="${p.t1}" inputmode="decimal"> %</label> <label>${esc(i18n('moyen jusqu’à'))} <input type="number" step="0.001" min="0" max="100" data-spl-t2 value="${p.t2}" inputmode="decimal"> %</label></p>
+            <h3>${esc(i18n('🧬 Seuils de consanguinité'))}</h3><p><label>${esc(i18n('faible sous'))} <input type="number" step="0.001" min="0" max="100" data-spl-t1 value="${p.t1}" inputmode="decimal" data-unit="%"></label> <label>${esc(i18n('moyen jusqu’à'))} <input type="number" step="0.001" min="0" max="100" data-spl-t2 value="${p.t2}" inputmode="decimal" data-unit="%"></label></p>
             <h3>${esc(i18n('💶 Mes catégories de dépenses'))}</h3><p class="muted">${esc(i18n('En plus des cinq : Vétérinaire, Nourriture, Matériel, Assurance, Autre. Montants en euros.'))}</p>
             <div data-spl-cats-list>${p.cats.map(c => `<div class="h-pet-lrow" data-spl-cat="${esc(c.k)}"><input data-spl-catlabel maxlength="40" value="${esc(c.label)}" aria-label="${esc(i18n('Catégorie'))}"><button type="button" class="icon-button small" data-spl-catrm aria-label="${esc(i18n('Retirer'))}">×</button></div>`).join('')}</div>
             <div class="h-pp-add"><input data-spl-catnew maxlength="40" placeholder="${esc(i18n('Nouvelle catégorie (ex. Maréchal-ferrant)'))}"><button type="button" class="button small" data-spl-catadd>${esc(i18n('＋ Catégorie'))}</button></div>

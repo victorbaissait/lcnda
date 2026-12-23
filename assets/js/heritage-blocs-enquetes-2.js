@@ -130,12 +130,16 @@
         ['MIL', ['_MIL', 'MILI'], 'Registre matricule (archives départementales)', 'Le signalement, les adresses successives, le parcours militaire'],
         ['SUCC', ['PROB', 'WILL'], 'Table des successions et absences', 'La date du décès, les héritiers, ce qui a été déclaré'],
     ];
+    // 🧾 quand la ligne du fisc cite une déclaration (heritage-blocs-fisc.js) : ces trois-là passent en tête
+    const DECL = [['SUCC', 'Le registre des déclarations', 'Les héritiers, leur métier, leur adresse et les biens un par un'], ['INVT', 'Inventaire après décès', 'Les biens de la maison, et la famille présente'], ['WILL', 'Testament', 'Ce qui était légué, et à qui']];
     /** les suggestions pour une personne : ce qui manque dans la base, pas déjà dans le plan */
     function planSugg(r, rows) {
-        const have = new Set(arr(r.have)), b = Number(r.birth) || 0, man = r.gender === 'male' || obj(r.who).gender === 'male';
-        return PLAN.filter(([tag, any]) => !any.some(t => have.has(t)) && !arr(rows).some(x => x.tag === tag))
+        const have = new Set(arr(r.have)), b = Number(r.birth) || 0, man = r.gender === 'male' || obj(r.who).gender === 'male', fx = obj(r.fisc), inPlan = tag => arr(rows).some(x => x.tag === tag);
+        const first = fx.st === 'decl' ? DECL.filter(([tag]) => !inPlan(tag) && !have.has({SUCC: 'PROB', WILL: 'WILL'}[tag])).map(([tag, src, proves]) => ({tag, src: T(src), proves: T(proves)})) : [];
+        return first.concat(PLAN.filter(([tag, any]) => !any.some(t => have.has(t)) && !inPlan(tag))
+            .filter(([tag]) => tag !== 'SUCC' || (!first.length && !arr(fx.closed).includes('succ')))
             .filter(([tag]) => tag !== 'MIL' || (man && (!b || (b >= 1847 && b <= 1935))))
-            .map(([tag, , src, proves]) => ({tag, src: T(src), proves: T(proves)}));
+            .map(([tag, , src, proves]) => ({tag, src: T(src), proves: T(proves)})));
     }
     function rplanHtml(c, o, H, ref) {
         const rows = arr(c.rows), pid = pidOf(c, H), done = rows.filter(r => r.done).length;

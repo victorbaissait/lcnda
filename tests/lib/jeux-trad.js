@@ -1,5 +1,6 @@
 /* Jeux traditionnels (assets/js/app-jeu-trad*.js) : charger le cadre, une fiche et son moteur dans Node, sans navigateur, et les éprouver.
  *   const J = require('./lib/jeux-trad.js'); const Z = J.lot(1); J.eprouver(Z, 'surakarta', {parties: 4, reglages: [{}, {grid: '7'}]})
+ * JT_VITE=1 : une seule partie par réglage et pas d'ordinateur (pendant qu'on dessine). Un dessin est toujours à plat : ni dégradé, ni ombre floue.
  * lot(n) : {defs (Map clé → fiche), engines, D (dessins), L (logique)}. eprouver : règle, réglages, parties jouées au hasard jusqu'au bout,
  * ordinateur aux trois niveaux, points à toucher ↔ coups permis, coups écrits en mots, dessin sans erreur, partie rejouée à l'identique. */
 'use strict';
@@ -24,7 +25,7 @@ function lot(n, avant = []) {
 /** des ancêtres inventés, comme ceux que le cadre donne aux moteurs */
 const gens = n => Array.from({length: n}, (_, i) => ({id: 100 + i, first: ['Jean', 'Marie', 'Pierre', 'Anne', 'Louis', 'Jeanne'][i % 6], last: ['MAZAUD', 'LACOMBE', 'DURAND', 'VALOMBRE'][i % 4], name: `${['Jean', 'Marie', 'Pierre', 'Anne', 'Louis', 'Jeanne'][i % 6]} ${['MAZAUD', 'LACOMBE', 'DURAND', 'VALOMBRE'][i % 4]}`, g: i % 2 ? 'f' : 'm', by: 1720 + (i * 13) % 180, dy: 1780 + (i * 17) % 160, job: ['laboureur', 'fileuse', 'maçon', ''][i % 4], btown: ['Eymoutiers', 'Limoges', 'Bugeat'][i % 3], gen: 2 + i % 6, side: i % 2 ? 'pere' : 'mere', photo: ''}));
 function config(Z, d, r = {}, seed = 'essai') {
-    const min = d.players?.min || 2, nb = r.joueurs || min, c = {...(d.defaults?.() || {}), ...r, seed, players: Array.from({length: nb}, (_, i) => ({name: ['Anne', 'Jean', 'Lou', 'Marc', 'Rose', 'Paul'][i % 6] + (i > 5 ? i : ''), color: d.colors?.[i] || ['#0066cc', '#cc0014', '#008a42', '#8a5a00'][i % 4], ai: ''}))}; delete c.joueurs;
+    const min = d.players?.min || 2, nb = r.joueurs || min, c = {...(d.defaults?.() || {}), ...r, seed, players: Array.from({length: nb}, (_, i) => ({name: ['Anne', 'Jean', 'Lou', 'Marc', 'Rose', 'Paul'][i % 6] + (i > 5 ? i : ''), color: d.colors?.[i] || Z.D.PLAYERS[i % 10], ai: ''}))}; delete c.joueurs;
     Z.Z.cleanFields(d, c); return d.clean ? d.clean(c) || c : c;
 }
 const phrase = (x, ou) => { assert.ok(Array.isArray(x) ? typeof x[0] === 'string' && x[0] : typeof x === 'string', `${ou} : une phrase est attendue, reçu ${JSON.stringify(x)}`); for (const m of (Array.isArray(x) ? x[0] : x).match(/\{(\w+)\}/g) || []) assert.ok(Array.isArray(x) && x[1] && x[1][m.slice(1, -1)] != null, `${ou} : il manque ${m} dans « ${Array.isArray(x) ? x[0] : x} »`); };
@@ -41,11 +42,13 @@ function partie(Z, key, r, seed, choisir, max = 1200) {
     return {d, E, c, s, moves, people};
 }
 function dessin(Z, key, p, o = {}) {
-    const {E, c, s, people} = p, [W, H] = E.size(c), f = Z.D.fake(W, H), g = f.getContext('2d'), v = {D: Z.D, W, H, sel: null, pts: [], t: 1, m: null, info: null, prev: null, hint: null, last: p.moves[p.moves.length - 1] || null, people, names: c.players.map(x => x.name), colors: c.players.map(x => x.color), me: null, aim: null, now: 0, print: false, big: !!c.big, contrast: !!c.contrast, sign: !!c.sign, light: c.light || 'jour', line: c.line || '', bg: c.bg || '', T: x => x, say: x => (Array.isArray(x) ? x[0] : x), size: n => n, cache: (n, fn) => { const x = Z.D.off(W, H, fn, 1); g.drawImage(x, 0, 0, W, H); f._log.bad += x._log?.bad || 0; f._log.n += x._log?.n || 0; return x; }, ...o};
-    E.draw(g, o.s || s, c, v); assert.equal(f._log.bad, 0, `${key} : aucun nombre faux dans le dessin`); assert.ok(f._log.n > 20, `${key} : quelque chose est dessiné`); return f._log;
+    Z.D.theme(p.c.fond === 'sombre' ? 'sombre' : 'clair', {print: !!o.print, contrast: !!p.c.contrast});
+    const {E, c, s, people} = p, [W, H] = E.size(c), f = Z.D.fake(W, H), g = f.getContext('2d'), v = {D: Z.D, W, H, sel: null, pts: [], t: 1, m: null, info: null, prev: null, hint: null, last: p.moves[p.moves.length - 1] || null, people, names: c.players.map(x => x.name), colors: c.players.map(x => x.color), me: null, aim: null, now: 0, print: false, big: !!c.big, contrast: !!c.contrast, sign: !!c.sign, line: c.line || '', bg: c.bg || '', T: x => x, say: x => (Array.isArray(x) ? x[0] : x), size: n => n, cache: (n, fn) => { const x = Z.D.off(W, H, fn, 1); g.drawImage(x, 0, 0, W, H); f._log.bad += x._log?.bad || 0; f._log.n += x._log?.n || 0; f._log.soft += x._log?.soft || 0; return x; }, ...o};
+    E.draw(g, o.s || s, c, v); assert.equal(f._log.bad, 0, `${key} : aucun nombre faux dans le dessin`); assert.ok(f._log.n > 20, `${key} : quelque chose est dessiné`); assert.equal(f._log.soft, 0, `${key} : tout est à plat (aucun dégradé, aucune ombre floue)`); return f._log;
 }
 /** toutes les vérifications d'un jeu ; rend un petit bilan */
 function eprouver(Z, key, {parties = 3, reglages = [{}], max = 1200, ia = ['facile', 'moyen', 'difficile'], iaMs = 2500, seul = false, avantageux = null} = {}) {
+    if (process.env.JT_VITE) { parties = 1; ia = []; }
     const f = Z.defs.get(key); assert.ok(f?.d && f.carte, `${key} est inscrit`); const {d} = f, E = d.engine(), bilan = {coups: [], ia: []}; assert.ok(E, `${key} : le moteur est là`);
     for (const k of ['size', 'create', 'legal', 'play', 'tell', 'points', 'tap', 'draw', 'result']) assert.equal(typeof E[k], 'function', `${key} : ${k}()`);
     for (const t of [d.label, d.short, d.title, d.desc]) assert.ok(t && !/["']/.test(t), `${key} : textes de la fiche (« ’ » et non « ' »)`);

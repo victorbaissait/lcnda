@@ -94,8 +94,8 @@ Un chapeau de paille ¦ A straw hat ¦ Un sombrero de paja ¦ Ein Strohhut ¦ Un
 Une casquette ¦ A cap ¦ Una gorra ¦ Eine Schirmmütze ¦ Un berretto ¦ Um boné ¦ Czapka z daszkiem ¦ Een pet
 Sans chapeau ¦ No hat ¦ Sin sombrero ¦ Ohne Hut ¦ Senza cappello ¦ Sem chapéu ¦ Bez kapelusza ¦ Zonder hoed
 Couleur de la bulle ¦ Bubble colour ¦ Color del bocadillo ¦ Farbe der Sprechblase ¦ Colore del fumetto ¦ Cor do balão ¦ Kolor dymka ¦ Kleur van de tekstballon
-Glisser ↔ (%) ¦ Slide ↔ (%) ¦ Deslizar ↔ (%) ¦ Schieben ↔ (%) ¦ Spostare ↔ (%) ¦ Deslizar ↔ (%) ¦ Przesuń ↔ (%) ¦ Schuiven ↔ (%)
-Glisser ↕ (%) ¦ Slide ↕ (%) ¦ Deslizar ↕ (%) ¦ Schieben ↕ (%) ¦ Spostare ↕ (%) ¦ Deslizar ↕ (%) ¦ Przesuń ↕ (%) ¦ Schuiven ↕ (%)
+Glisser ↔ ¦ Slide ↔ ¦ Deslizar ↔ ¦ Schieben ↔ ¦ Spostare ↔ ¦ Deslizar ↔ ¦ Przesuń ↔ ¦ Schuiven ↔
+Glisser ↕ ¦ Slide ↕ ¦ Deslizar ↕ ¦ Schieben ↕ ¦ Spostare ↕ ¦ Deslizar ↕ ¦ Przesuń ↕ ¦ Schuiven ↕
 Montrer les personnages ¦ Show the characters ¦ Mostrar los personajes ¦ Figuren zeigen ¦ Mostrare i personaggi ¦ Mostrar as personagens ¦ Pokaż postacie ¦ De personages tonen
 Taille des personnages ¦ Size of the characters ¦ Tamaño de los personajes ¦ Größe der Figuren ¦ Grandezza dei personaggi ¦ Tamanho das personagens ¦ Wielkość postaci ¦ Grootte van de personages
 Bulle : parle ¦ Bubble: speaks ¦ Bocadillo: habla ¦ Sprechblase: spricht ¦ Fumetto: parla ¦ Balão: fala ¦ Dymek: mówi ¦ Tekstballon: praat
@@ -508,7 +508,7 @@ Des mots tassés dans la forme de {z} : {n} mots posés, les plus lourds en gran
 🏞 Habillage « Une image par zone » : un paysage ou une photo par zone ¦ 🏞 Decoration “One picture per zone”: a landscape or a photo per zone ¦ 🏞 Adornos «Una imagen por zona»: un paisaje o una foto por zona ¦ 🏞 Gestaltung „Ein Bild pro Gebiet“: eine Landschaft oder ein Foto pro Gebiet ¦ 🏞 Decorazione «Un’immagine per zona»: un paesaggio o una foto per zona ¦ 🏞 Decoração «Uma imagem por zona»: uma paisagem ou uma foto por zona ¦ 🏞 Oprawa „Jeden obrazek na obszar”: krajobraz albo zdjęcie na obszar ¦ 🏞 Opmaak ‘Eén beeld per gebied’: een landschap of een foto per gebied
 Quel paysage ¦ Which landscape ¦ Qué paisaje ¦ Welche Landschaft ¦ Quale paesaggio ¦ Que paisagem ¦ Jaki krajobraz ¦ Welk landschap
 Celui que l’app propose ¦ The one the app suggests ¦ El que propone la app ¦ Den Vorschlag der App ¦ Quello proposto dall’app ¦ A que a app propõe ¦ Ten, który proponuje aplikacja ¦ Wat de app voorstelt
-Grossir la photo (%) ¦ Enlarge the photo (%) ¦ Ampliar la foto (%) ¦ Foto vergrößern (%) ¦ Ingrandire la foto (%) ¦ Aumentar a foto (%) ¦ Powiększ zdjęcie (%) ¦ De foto vergroten (%)
+Grossir la photo ¦ Enlarge the photo ¦ Ampliar la foto ¦ Foto vergrößern ¦ Ingrandire la foto ¦ Aumentar a foto ¦ Powiększ zdjęcie ¦ De foto vergroten
 🏞 Une image par zone (paysages dessinés ou mes photos) ¦ 🏞 One picture per zone (drawn landscapes or my photos) ¦ 🏞 Una imagen por zona (paisajes dibujados o mis fotos) ¦ 🏞 Ein Bild pro Gebiet (gezeichnete Landschaften oder meine Fotos) ¦ 🏞 Un’immagine per zona (paesaggi disegnati o le mie foto) ¦ 🏞 Uma imagem por zona (paisagens desenhadas ou as minhas fotos) ¦ 🏞 Jeden obrazek na obszar (rysowane krajobrazy albo moje zdjęcia) ¦ 🏞 Eén beeld per gebied (getekende landschappen of mijn foto’s)
 Le bord blanc ¦ The white edge ¦ El borde blanco ¦ Der weiße Rand ¦ Il bordo bianco ¦ O rebordo branco ¦ Biały brzeg ¦ De witte rand
 Couleurs des images ¦ Colours of the pictures ¦ Colores de las imágenes ¦ Farben der Bilder ¦ Colori delle immagini ¦ Cores das imagens ¦ Kolory obrazków ¦ Kleuren van de beelden

@@ -186,7 +186,7 @@
         if (b.dataset.pcMore) {
             const li = b.closest('[data-pc-ep]'), box = li.querySelector('[data-pc-desc]'), open = box.hidden;
             b.setAttribute('aria-expanded', String(open)); box.hidden = !open; li.querySelector('.pc-ex')?.toggleAttribute('hidden', open);
-            if (open && !box.dataset.on) { box.dataset.on = '1'; box.innerHTML = `<p class="muted">${esc(T('Chargement…'))}</p>`;
+            if (open && !box.dataset.on) { box.dataset.on = '1'; box.innerHTML = `<p class="muted">${window.LCNDA_UI.spinner(T('Chargement…'), {inline: true})}</p>`;
                 try { const f = (await papi('episode', {id})).episode; box.innerHTML = `<div class="pc-html">${cleanHtml(f.description) || `<p class="muted">${esc(T('Pas de description.'))}</p>`}</div>
                     <p class="pc-row">${f.link ? `<a class="button small secondary" href="${esc(f.link)}" target="_blank" rel="noopener noreferrer">↗ ${esc(T('Page de l’épisode'))}</a>` : ''}${f.local && !ro() ? `<button type="button" class="button small secondary" data-pc-undl="${id}">🗑 ${esc(T('Effacer le fichier téléchargé'))}</button>` : ''}</p>
                     ${f.link_list?.length ? `<p class="pc-row"><small>📎 ${f.link_list.map(l => `<span class="pc-chip">${esc({person: '👤', investigation: '🔍', place: '📍', artwork: '🎭'}[l.target_type] || '')} ${esc(l.target_title || '#' + l.target_id)}${ro() ? '' : ` <button type="button" class="link-button" data-pc-unlink="${id}" data-t="${esc(l.target_type)}" data-i="${Number(l.target_id)}" aria-label="${esc(T('Détacher'))}" title="${esc(T('Détacher'))}">✕</button>`}</span>`).join(' ')}</small></p>` : ''}`; }
@@ -471,7 +471,7 @@
     // 🔍 l'enquête : un bloc « 🎧 Podcasts » (dans « Pour s'organiser », caché au départ comme les autres blocs en plus)
     (ext.enqBlocsPlus = ext.enqBlocsPlus || []).push({
         MORE: [['podcasts', '🎧', 'Podcasts', 'Les épisodes de podcast rattachés à l’enquête : une piste entendue à la radio', '6', 'organize']],
-        body: (key, e, ctx, o) => { if (key !== 'podcasts') return null; if (o?.plain) return ''; const inv = ctx?.inv || {}; return `<div class="pc-host" data-pc-host="investigation:${Number(inv.id) || 0}" data-pc-name="${esc(inv.title || '')}"><p class="muted">${esc(T('Chargement…'))}</p></div>`; },
+        body: (key, e, ctx, o) => { if (key !== 'podcasts') return null; if (o?.plain) return ''; const inv = ctx?.inv || {}; return `<div class="pc-host" data-pc-host="investigation:${Number(inv.id) || 0}" data-pc-name="${esc(inv.title || '')}"><p class="muted">${window.LCNDA_UI.spinner(T('Chargement…'), {inline: true})}</p></div>`; },
         bind: page => fillHosts(page),
     });
     /** les épisodes rattachés à une enquête, à un lieu : h.dataset.pcHost = « sorte:numéro » ; h._eps = la liste (null : pas lue) ; h._after(liste) après chaque dessin */

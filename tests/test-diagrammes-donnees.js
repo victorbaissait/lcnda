@@ -138,7 +138,7 @@ function sandbox(ls = {}) {
             assert.match(await p.textContent('dialog[open].h-dg-gallery [data-dg-fromdata]'), /Partir des données/);
             await p.click('dialog[open].h-dg-gallery [data-dg-fromdata]');
             await p.waitForSelector(`${D} [data-dgd]`);
-            assert.match(await p.textContent(`${D} [data-dg-tab="app"]`), /📊 Partir des données/);
+            assert.match(await p.textContent(`${D} [data-dg-tab="app"]`), /^\s*📊\s*Partir des données\s*$/); // l'icône et les mots, chacun dans son élément
             assert.ok(await p.$eval(`${D} [data-dg-tab="app"]`, b => b.classList.contains('is-active')), 'l’écran s’ouvre sur cet onglet');
             assert.strictEqual(await p.$eval(`${D} [data-dgd-src="list"]`, b => b.getAttribute('aria-pressed')), 'true');
             assert.ok(await p.$(`${D} [data-dgd-picker] [data-ld-ov-q]`), 'le choix commun des listes');

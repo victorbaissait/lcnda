@@ -2,7 +2,7 @@
  * Bords noirs nets, coins carrés, ombre bleue décalée ; thème sombre ; rien ne déborde à 390 px. */
 
 /* ═════════ le choix d'un modèle, le gestionnaire, l'éditeur ═════════ */
-dialog.enqm-picker, dialog.enqm-manager, dialog.enqm-editor, dialog.enqm-create { width: min(860px, calc(100vw - 24px)); max-width: calc(100vw - 24px); box-sizing: border-box; }
+dialog.enqm-picker, dialog.enqm-manager, dialog.enqm-editor, dialog.enqm-create { width: var(--modal-l); max-width: calc(100vw - 24px); box-sizing: border-box; }
 dialog.enqm-picker > form, dialog.enqm-editor > form { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .enqm-search { display: block; margin: 0 0 8px; }
 .enqm-search input { width: 100%; box-sizing: border-box; border: 2px solid var(--ink, #111); border-radius: 0; padding: 8px 10px; font: inherit; background: var(--card-bg, #fff); color: var(--ink, #111); }

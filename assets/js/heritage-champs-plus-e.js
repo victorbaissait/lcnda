@@ -393,7 +393,7 @@
     function nameVarsHtml(detail) {
         const me = detail?.person; if (!me) return ''; if (hiddenP(me)) return none('Pas montré en consultation.');
         const srcs = new Map(arr(detail.sources).map(s => [num(s.id || s.source_id), s.title || s.name || '']));
-        const rows = arr(detail.variants).map(v => {
+        const rows = arr(detail.variants).filter(v => v.type !== 'misread').map(v => { // 🧾 une mauvaise lecture n'est pas un nom qu'on a porté
             const n = [v.prefix, v.first_name, v.middle_name, v.last_name, v.suffix].filter(Boolean).join(' ').trim(); if (!n) return '';
             const when = v.date_text || [v.from_year, v.to_year].filter(Boolean).join('–'), st = num(v.source_id) ? srcs.get(num(v.source_id)) : '';
             const src = [st ? `📚 ${st}` : num(v.source_id) ? `📚 ${T('une source de la fiche')}` : '', v.source_note || ''].filter(Boolean).join(' — ');

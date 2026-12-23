@@ -19,6 +19,18 @@ svg .dgm-f:hover path{stroke-opacity:1}
 .dgm-places li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 8px;border:1px solid #d6d6d6;border-radius:8px;background:#fafafa}
 .dgm-pl-n{font-weight:600;overflow-wrap:anywhere}
 .dgm-pl-pk{flex:1 1 220px;min-width:0}
+/* la colonne « Ma photo » (une image par zone) : une ligne = la zone, son paysage, sa photo, les outils ; quand il y a une photo, une 2e ligne dessous pour la changer, la grossir, la glisser (ses trois colonnes sont rangées là : le tableau tient dans le panneau, sans défiler de côté) */
+.cm-photos,.cm-photos :is(thead,tbody){display:block}.cm-photos thead{position:sticky;top:0;z-index:1;background:var(--white,#fff)}
+.cm-photos tr{display:grid;grid-template-columns:minmax(84px,1fr) minmax(100px,1.15fr) 92px 36px;gap:0 4px;align-items:center;border-bottom:1px solid var(--line-color,#d6d6d6);padding:6px 0}
+.h-dg-grid .cm-photos :is(th,td){border-bottom:0}.h-dg-grid .cm-photos th{position:static}
+.cm-photos :is(th,td):is(:nth-child(4),:nth-child(5),:nth-child(6)){display:none}
+.cm-photos td:has(>.cm-ph){display:contents}.cm-photos .h-dg-rowtools{grid-area:1/4;white-space:normal;text-align:center}
+.h-dg-grid .cm-photos td select{min-width:0;text-overflow:ellipsis}
+.cm-ph{display:flex;gap:6px;align-items:center}.cm-ph .button{white-space:nowrap;font-size:12px}.cm-ph .button[data-cm-x]{min-height:30px;padding:4px 8px}
+.cm-vig{display:block;cursor:pointer}.cm-vig img{display:block;height:32px;width:46px;object-fit:cover;border:2px solid var(--ink)}
+.cm-cadre{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 6px 6px 18px}.cm-cadre[hidden]{display:none}
+.cm-cadre label:not(.button){display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap}
+.h-dg-grid .cm-cadre input:not([type=color]){width:62px;min-width:0;border-color:var(--line-color,#d6d6d6);background:var(--white,#fff)}
 /* le champ « Zone » du tableau : liste de propositions (classes du menu de choix, picker.css), pastille orange */
 .dgm-zcell{position:relative}
 .h-dg-grid td.dgm-zcell input[data-dgm-zone]{padding-right:24px;min-width:150px}

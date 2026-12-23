@@ -1,6 +1,6 @@
 /* LCNDA — 🧰 Petits outils : la page, 🎞 Faiseur de GIF, 😂 Mèmes, 🔤 Outils texte (app-petits-outils*.js ; maquette docs/design/petits-outils.html).
    Traits noirs nets, coins carrés, ombre bleue décalée ; thème sombre ; rien ne déborde à 390 px. Préfixe po-. */
-.po-dlg{width:min(1100px,96vw);max-width:96vw;padding:0;border:2px solid var(--ink,#111);border-radius:0;box-shadow:6px 6px 0 var(--blue,#2f6fde);background:var(--card-bg,#fff);color:var(--ink,#111)}
+.po-dlg{width:var(--modal-xl);max-width:96vw;padding:0;border:2px solid var(--ink,#111);border-radius:0;box-shadow:6px 6px 0 var(--blue,#2f6fde);background:var(--card-bg,#fff);color:var(--ink,#111)}
 :root[data-theme="dark"] .po-dlg{background:#1d2027;color:#f2f2f2;border-color:#f2f2f2}
 .po-dlg *{box-sizing:border-box}
 .po-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:2px solid currentColor;position:sticky;top:0;background:inherit;z-index:2}

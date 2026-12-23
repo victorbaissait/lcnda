@@ -227,6 +227,7 @@ function research_gaps_data(PDO $pdo, array $q = []): array
             'name' => trim($p['first_name'] . ' ' . $p['last_name']) ?: 'Personne sans nom', 'gender' => $p['gender']];
     };
     $census = [1836, 1841, 1846, 1851, 1856, 1861, 1866, 1872, 1876, 1881, 1886, 1891, 1896, 1901, 1906, 1911, 1921, 1926, 1931, 1936];
+    $fisc = function_exists('fd_closed_map') ? fd_closed_map($pdo) : [];
     foreach ($people as $pid => $p) {
         $by = $p['by']; $dy = $p['dy']; $male = $p['gender'] === 'male';
         // recensements : vivant entre 1836 et 1936, aucun recensement relié
@@ -239,8 +240,8 @@ function research_gaps_data(PDO $pdo, array $q = []): array
         }
         // registre matricule : homme né de 1847 à 1921 (classes 1867 à 1941), sans dossier militaire
         if ($male && $by && $by >= 1847 && $by <= 1921 && trim((string) $p['mil'], " {}[]\n") === '') { $add($pid, 'military', 'registre matricule', $by + 20, $by + 20, $p['bplace'], i18n_t('classe {c} (né en {y})', ['c' => $by + 20, 'y' => $by])); }
-        // succession : décès connu entre 1791 et 1960, sans succession ni testament
-        if ($dy && $dy >= 1791 && $dy <= 1960 && empty($p['tags']['PROB']) && empty($p['tags']['WILL'])) { $add($pid, 'succession', 'succession', $dy, $dy + 1, $p['dplace'] ?: $p['lplace'], i18n_t('décès en {y}', ['y' => $dy])); }
+        // succession : décès connu entre 1791 et 1960, sans succession ni testament ; pas si la table des décès dit « néant » et que la piste est fermée (🧾 lib/fisc_deces.php)
+        if ($dy && $dy >= 1791 && $dy <= 1960 && empty($p['tags']['PROB']) && empty($p['tags']['WILL']) && empty($fisc[$pid]['succ'])) { $add($pid, 'succession', 'succession', $dy, $dy + 1, $p['dplace'] ?: $p['lplace'], i18n_t('décès en {y}', ['y' => $dy])); }
     }
     // contrats de mariage : mariage connu (avant 1940) sans contrat
     if ($ids) {

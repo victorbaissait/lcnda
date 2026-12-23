@@ -175,7 +175,7 @@ function dp25_dit(PDO $pdo): array
         if ($d !== '') { $dit[$id] = $d; }
     }
     if (dp25_has($pdo, 'name_variants')) {
-        foreach ($pdo->query("SELECT person_id, type, first_name, last_name FROM name_variants ORDER BY position, id") as $v) {
+        foreach ($pdo->query("SELECT person_id, type, first_name, last_name FROM name_variants WHERE COALESCE(type,'')<>'misread' ORDER BY position, id") as $v) {
             $id = (int) $v['person_id']; if (!isset($P[$id]) || isset($dit[$id])) { continue; }
             $t = mb_strtolower((string) $v['type']); [, $d] = $cut((string) $v['last_name']);
             if ($d === '' && preg_match('/nick|surnom|dit|aka|alias/u', $t)) { $d = trim((string) $v['last_name']) ?: trim((string) $v['first_name']); }

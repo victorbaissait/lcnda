@@ -140,7 +140,7 @@
     const ARTICLE = /^(le|la|les|l|de|het|den|d) /;
     function decode(raw, id) {
         const t0 = raw?.topo; if (!t0 || !Array.isArray(t0.arcs) || !t0.objects?.z || !Array.isArray(t0.objects.z.geometries)) throw new Error('Fond de carte illisible.');
-        const communes = /-communes$/.test(id), zones = [], lines = [];
+        const communes = /-communes$/.test(id), meres = communes || id === 'us-comtes', zones = [], lines = []; // meres : ses zones ont une zone mère (département, État) dont on tire les limites
         // une topologie (plus, pour les communes, une par département d'outre-mer : « more »)
         [t0, ...(Array.isArray(raw.more) ? raw.more : [])].forEach(t => {
             if (!Array.isArray(t?.arcs) || !Array.isArray(t.objects?.z?.geometries)) return;
@@ -148,7 +148,7 @@
             const arcs = t.arcs.map(a => { let x = 0, y = 0; const out = new Float64Array(a.length * 2); for (let i = 0; i < a.length; i++) { x += a[i][0]; y += a[i][1]; out[i * 2] = x * sx + tx; out[i * 2 + 1] = y * sy + ty; } return out; });
             const ring = idx => { let n = 0; for (const i of idx) { const a = arcs[i < 0 ? ~i : i]; if (a) n += a.length / 2; } const pts = new Float64Array(n * 2); let m = 0;
                 for (const i of idx) { const a = arcs[i < 0 ? ~i : i]; if (!a) continue; const k = a.length / 2; for (let j = 0; j < k; j++) { if (j === 0 && m) continue; const q = i < 0 ? k - 1 - j : j; pts[m++] = a[q * 2]; pts[m++] = a[q * 2 + 1]; } } return pts.subarray(0, m); };
-            const arcOwner = communes ? new Map() : null; // arc → parent de la 1re commune qui l'emprunte (limites des départements, plus bas)
+            const arcOwner = meres ? new Map() : null; // arc → parent de la 1re commune (ou du 1er comté) qui l'emprunte (limites des départements, des États, plus bas)
             t.objects.z.geometries.forEach(g => {
                 const p = g.properties || {}, refs = g.type === 'Polygon' ? [g.arcs] : g.type === 'MultiPolygon' ? g.arcs : [], polys = refs.map(pp => pp.map(ring));
                 let b = [Infinity, Infinity, -Infinity, -Infinity]; polys.forEach(pp => { const r = pp[0]; if (!r) return; for (let i = 0; i < r.length; i += 2) { if (r[i] < b[0]) b[0] = r[i]; if (r[i] > b[2]) b[2] = r[i]; if (r[i + 1] < b[1]) b[1] = r[i + 1]; if (r[i + 1] > b[3]) b[3] = r[i + 1]; } });
@@ -161,8 +161,12 @@
             if (arcOwner) arcOwner.forEach((o, k) => { if (o.diff) { const a = arcs[k]; let b0 = Infinity, b1 = Infinity, b2 = -Infinity, b3 = -Infinity; for (let i = 0; i < a.length; i += 2) { if (a[i] < b0) b0 = a[i]; if (a[i] > b2) b2 = a[i]; if (a[i + 1] < b1) b1 = a[i + 1]; if (a[i + 1] > b3) b3 = a[i + 1]; } lines.push({a, outre: o.outre, bbox: [b0, b1, b2, b3]}); } });
         });
         const index = new Map(), add = (k, z) => { const f = fold(k); if (f && !index.has(f)) index.set(f, z); };
+        if (id === 'us-comtes') { // les villes indépendantes (codes 510 et plus : Baltimore, St. Louis, la Virginie) ne sont pas le comté du même nom : « Baltimore city » / « Baltimore County »
+            const cle = z => `${z.parent}|${fold(z.name)}`, ville = z => /^(24|29|32|51)[5-9]\d\d$/.test(z.id), comtes = new Set(zones.filter(z => !ville(z)).map(cle));
+            zones.filter(ville).forEach(z => { const a = z.alt.filter(x => !/ County\b/.test(x)), c = a.filter(x => /[,(]/.test(x)).map(x => x.replace(/^(.*?)(,| \()/, '$1 city$2')); if (comtes.has(cle(z))) { z.alt = [...c, ...a.filter(x => /\d/.test(x))]; z.name += ' city'; } else z.alt = [...a, ...c, `${z.name} city`]; });
+        }
         const pfx = String(raw.pfx || '');
-        if (!communes) { zones.forEach(z => { add(z.id, z); if (/^0\d$/.test(z.id)) add(z.id.slice(1), z); }); zones.forEach(z => z.alt.forEach(a => add(a, z))); zones.forEach(z => add(z.name, z)); }
+        if (!communes) { zones.forEach(z => { add(z.id, z); if (/^0\d$/.test(z.id) || (id === 'us-comtes' && /^0/.test(z.id))) add(z.id.slice(1), z); }); zones.forEach(z => z.alt.forEach(a => add(a, z))); zones.forEach(z => add(z.name, z)); }
         // communes : les codes (et anciens codes) d'un côté, les noms (souvent les mêmes pour des centaines de communes) de l'autre
         const byName = new Map(), byAlt = new Map(), push = (m, k, z) => { if (!k) return; const l = m.get(k); if (!l) m.set(k, [z]); else if (!l.includes(z)) l.push(z); };
         if (communes) zones.forEach(z => {
@@ -862,6 +866,11 @@
         if (!chosen && !okLon && !okLat && !okRot && !south && !mix) return kind;
         return {kind, lon: okLon ? lon : NaN, lat: okLat ? lat : NaN, rot: okRot ? clamp(rot, -180, 180) : NaN, explicit: chosen, south, ...(x ? {x} : {}), ...(mix ? {mix} : {})};
     }
+    /** 🇺🇸 les États-Unis entiers, projection et vignettes laissées sur « automatique », sur une carte faite de zones seulement (carte colorée, une image par zone) :
+     *  trois cartes en une, l'Alaska et Hawaï en encart, comme les cartes américaines (avant, leurs vignettes cachaient la Californie) */
+    const usaOk = () => d3Ready() || (typeof document !== 'undefined' && !!document.head && !store.get(D3_LIB)?.error); // sinon (ses fichiers manquent) : l’Alaska et Hawaï en vignettes
+    const autoUsa = o => !!o && mapOf(o) === 'pays' && paysOf(o) === 'US' && !o.frame && !okFrame(o.__frame) && !PROJ_KEYS.has(o.proj) && !o.projTo && !o.projCentre && !isSouth(o) && !o.isles && usaOk();
+    const projZones = (o, view) => (autoUsa(o) ? {kind: 'usa', lon: NaN, lat: NaN, rot: NaN, explicit: false, south: false} : projOf(o, view));
     /** le menu des projections, rangé en groupes (textes traduits ici : le menu en groupes n'est pas traduit par la page) */
     const projChoices = () => [[i18n('Automatique'), [['', i18n('Automatique (selon la carte)')]]], ...PROJ_GROUPS.map((g, i) => [i18n(g), PROJS.filter(p => p[2] === i).map(p => [p[0], i18n(p[1])])])];
     /** projection ajustée à une boîte de w × h pixels (le cadrage tient en entier, centré) */
@@ -941,7 +950,7 @@
     function pathsOf(base, pr, w, h, key) {
         const k = `${base.id}|${key}`; let m = pathMem.get(k);
         if (m) { pathMem.delete(k); pathMem.set(k, m); return m; }
-        const v = pr.view, mx = (v[2] - v[0]) * .25 + 1, my = (v[3] - v[1]) * .25 + 1, all = v[2] - v[0] > 300;
+        const v = pr.view, mx = (v[2] - v[0]) * .25 + 1, my = (v[3] - v[1]) * .25 + 1, all = v[2] - v[0] > 300 || pr.kind === 'usa'; // 🇺🇸 l'Alaska et Hawaï sont hors du cadrage, mais dans leur encart
         m = base.zones.map(z => (!all && (z.bbox[2] < v[0] - mx || z.bbox[0] > v[2] + mx || z.bbox[3] < v[1] - my || z.bbox[1] > v[3] + my)) ? '' : zonePath(z, pr, w, h));
         pathMem.set(k, m); if (pathMem.size > 32) pathMem.delete(pathMem.keys().next().value); // 🔍 la carte, plus ses vignettes (zooms, îles)
         return m;
@@ -980,8 +989,8 @@
     const zoneBaseOf = o => { const M = MAPS[mapOf(o)]; return M.zoneBase && (o.frame === 'zone' || levelOf(o)[0] === 'com') ? M.zoneBase : ''; };
     const ctxIdOf = (o, baseId, view) => MAPS[mapOf(o)].ctx && o.context !== false && !baseId.startsWith('monde') ? (view[2] - view[0] > 70 ? 'monde-110m' : 'monde-50m') : '';
     /** le fond (et le fond autour) : déjà là, ou un dessin d'attente qui se refera tout seul */
-    function needBases(spec, W, ids) {
-        if ((D3P.has(specProjKind(spec?.o)) || MORPH.has(String(spec?.o?.projTo || ''))) && !d3Ready()) ids = [...ids, D3_LIB]; // ✨ une projection de d3 : ses fichiers d'abord (dessin d'attente, puis refait)
+    function needBases(spec, W, ids, zones = false) { // zones : une carte faite de zones seulement (projZones)
+        if ((D3P.has(specProjKind(spec?.o)) || MORPH.has(String(spec?.o?.projTo || '')) || (zones && autoUsa(spec?.o))) && !d3Ready()) ids = [...ids, D3_LIB]; // ✨ une projection de d3 : ses fichiers d'abord (dessin d'attente, puis refait)
         try { const more = ext.carteOutils?.needs?.(spec?.o) || []; if (more.length) ids = [...ids, ...more.filter(x => !ids.includes(x))]; } catch (_) {} // 🧰 les outils de la carte (vraie taille, villes)
         try { const more = ext.villesCarte?.needs?.(spec?.o?.mapCities) || []; if (more.length) ids = [...ids, ...more.filter(x => !ids.includes(x))]; } catch (_) {} // 🏙 Villes affichées : les grandes villes, les lieux de la famille
         const miss = ids.filter(id => id && (id === D3_LIB ? !d3Ready() : !loaded(id)));
@@ -997,14 +1006,16 @@
     const unitFor = (v, unit) => Math.abs(v) < 2 ? String(unit).replace(/(\S)s\b/g, '$1') : unit; // « 1 personne », « 6 personnes »
     const PARENT_LINE = '#4a4f57'; // limites des départements par-dessus les communes
     const SEA = '#e3edf6', LAND = '#f1f0ec', LAND_LINE = '#c9c6bd';
+    const active0 = o => o?.mapCities?.look === 'lead' && ['chosen', 'big', 'family'].includes(o.mapCities.mode); // 🏙 « une étiquette au bout d'un trait »
     /** le dessin du fond : mer, pays autour, zones (remplies par fillOf), encarts d'outre-mer */
     function drawBase(spec, base, ctx, pr, w, h, fillOf, uid) {
         const o = spec.o || {}, key = `${pr.kind}|${pr.view.join(',')}|${Math.round(w)}x${Math.round(h)}`, bare = !!(o.__frame && o.__frame.bare); // 🗂 une couche : pas de fond (dessiné une fois, dessous)
         // 🗂 Calques → frontières par niveau (zones, pays autour, limites des départements) et couleur de la mer : o.cq (heritage-diagram-calques.js)
         const cqb = k => { const b = o.cq?.bd?.[k]; return b && typeof b === 'object' ? b : {}; }, cqw = (k, d) => { const v = num(cqb(k).w); return v > 0 ? clamp(v, .1, 8) : d; };
-        let line = color(cqb('zones').c || o.borderColor, '#ffffff'); const lw = cqw('zones', clamp(num(o.borderWidth) || (base.communes ? .2 : .8), .1, 6)); // communes : traits fins
+        let line = color(cqb('zones').c || o.borderColor, '#ffffff'); const lw = cqw('zones', clamp(num(o.borderWidth) || (base.communes ? .2 : base.lines?.length ? .3 : .8), .1, 6)); // communes, comtés : traits fins
         let svg = `<defs><clipPath id="${uid}c"><rect width="${r1(w)}" height="${r1(h)}"/></clipPath></defs><g clip-path="url(#${uid}c)">`;
-        const rim = pr.explicit && pr.outline ? pr.outline() : ''; // 🧭 une projection choisie : la mer dans le bord de la Terre (ellipse, cercle du globe)
+        const cadres = pr.kind === 'usa' && pr.outline ? pr.outline().split(/(?=M)/).slice(1).join('') : ''; // 🇺🇸 les deux encarts (Alaska, Hawaï) : un trait fin autour, rien autour du pays
+        const rim = pr.kind !== 'usa' && pr.explicit && pr.outline ? pr.outline() : ''; // 🧭 une projection choisie : la mer dans le bord de la Terre (ellipse, cercle du globe)
         const seaC = color(o.cq?.sea || o.seaColor, SEA);
         const oldBg = () => (o.sea !== false ? (rim ? `<path d="${rim}" fill="${seaC}"/>` : `<rect width="${r1(w)}" height="${r1(h)}" fill="${seaC}"/>`) : '') + (ctx ? `<path d="${pathsOf(ctx, pr, w, h, key).join('')}" fill="${color(o.landColor, LAND)}" stroke="${color(cqb('ctx').c, LAND_LINE)}" stroke-width="${cqw('ctx', .6)}" stroke-linejoin="round"/>` : '');
         // 🗺 le fond choisi dans ⚙️ Personnaliser (aucun, couleur, frontières seules, tuiles de l'app, opacité, filtre) : heritage-diagram-fond-carte.js
@@ -1024,8 +1035,11 @@
         const fillZ = f => { const id = pat && pat.map.get(String(f.fill).toLowerCase()); return id ? `url(#${id})` : f.fill; };
         if (titled.length) svg += `<g stroke="${pat ? '#222' : line}" stroke-width="${lw}" stroke-linejoin="round">${titled.map(x => `<path class="dgm-z" d="${x.d}" fill="${fillZ(x.f)}"><title>${esc(x.f.title)}</title></path>`).join('')}</g>`;
         if (rim && !bare) svg += `<path d="${rim}" fill="none" stroke="#8a96a3" stroke-width=".8" data-map-rim="1"/>`;
-        if (base.communes && o.parentLines !== false) { const ab = pr.awayBoxes || [], d = linesPath(base, pr, w, h, key, !!pr.allOutre, ab.length ? ln => !ab.some(q => ln.bbox[0] >= q[0] - .01 && ln.bbox[2] <= q[2] + .01 && ln.bbox[1] >= q[1] - .01 && ln.bbox[3] <= q[3] + .01) : null); if (d) svg += `<path d="${d}" fill="none" stroke="${color(cqb('parent').c, PARENT_LINE)}" stroke-opacity=".7" stroke-width="${r2(cqw('parent', clamp(lw * 4 * Math.sqrt(Math.min(1, w / 900)), .4, 3)))}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`; }
-        if (!bare && ext.villesCarte) { try { svg += ext.villesCarte.overlayDiagram(o, pr, w, h); } catch (e) { console.error(e); } } // 🏙 Villes affichées (heritage-villes-carte.js : o.mapCities)
+        if (base.lines?.length && o.parentLines !== false) { const ab = pr.awayBoxes || [], d = linesPath(base, pr, w, h, key, !!pr.allOutre, ab.length ? ln => !ab.some(q => ln.bbox[0] >= q[0] - .01 && ln.bbox[2] <= q[2] + .01 && ln.bbox[1] >= q[1] - .01 && ln.bbox[3] <= q[3] + .01) : null); if (d) svg += `<path d="${d}" fill="none" stroke="${color(cqb('parent').c || o.parentC, base.communes ? PARENT_LINE : '#111111')}" stroke-opacity="${base.communes && !o.parentC && !(num(o.parentW) > 0) ? .7 : 1}" stroke-width="${r2(cqw('parent', num(o.parentW) > 0 ? clamp(num(o.parentW), .2, 8) * Math.sqrt(Math.min(1, w / 900)) : clamp((base.communes ? lw * 4 : 1.7) * Math.sqrt(Math.min(1, w / 900)), .4, 3)))}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`; }
+        if (cadres && !bare) svg += `<path d="${cadres}" fill="none" stroke="#8a96a3" stroke-width=".8" data-map-cadres="1"/>`;
+        if (!bare && ext.villesCarte) { try { svg += ext.villesCarte.overlayDiagram(o, pr, w, h, active0(o) ? {
+            terre: (x, y) => { try { const q = pr.inv?.(x, y); return !!(q && isF(q[0]) && isF(q[1]) && zoneAtPoint(base, q[0], q[1])); } catch (_) { return false; } }, // les étiquettes au bout d'un trait vont là où la carte est vide
+            valeur: (lo, la) => { try { const z = zoneAtPoint(base, lo, la), f = z && fillOf(z); return f && isF(f.v) ? fmt(f.v) + (o.unit ? '\u00a0' + String(o.unit).slice(0, 30) : '') : ''; } catch (_) { return ''; } }} : null); } catch (e) { console.error(e); } } // 🏙 Villes affichées (heritage-villes-carte.js : o.mapCities)
         if (!bare && ext.carteOutils) { try { svg += ext.carteOutils.overlay(o, pr, w, h, uid); } catch (e) { console.error(e); } } // 🧰 Tissot, vraie taille, jour et nuit, même latitude (heritage-carte-outils.js)
         if (pr.south && !bare) svg += compassRose(w, h); // ⬇ Sud en haut : la rose des vents montre où est le nord (en bas)
         svg += '</g>';
@@ -1151,11 +1165,17 @@
             return {G, x: clamp(x, 0, Math.max(0, w - s)), y: clamp(y, 0, Math.max(0, h - s)), s, fsz};
         });
     }
+    /** « automatique » : la première place où les vignettes ne cachent pas le pays (2 colonnes en bas à gauche comme avant, puis une rangée en bas, la gauche, la droite, et plus petites) ; sinon celle qui en cache le moins */
+    function libreIsles(list, I, w, h, wide, base, pr) {
+        if (!wide || I.pos || !list.length || !pr?.inv) return I; const loin = new Set(list.flatMap(G => G.zs)), ici = base.zones.filter(z => !loin.has(z) && !(pr.away && pr.away.has(z)));
+        const part = q => { let n = 0, k = 0; placeIsles(list, q, w, h, wide).forEach(({x, y, s}) => { for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) { k++; const p = pr.inv(x + s * (i + .5) / 5, y + s * (j + .5) / 5); if (p && isF(p[0]) && isF(p[1]) && ici.some(z => inZone(z, p[0], p[1]))) n++; } }); return n / Math.max(1, k); };
+        let best = I, bas = Infinity; for (const f of [1, .8, .62]) for (const pos of ['', 'bottom', 'left', 'right']) { const q = {...I, pos, size: I.size * f}, c = part(q); if (c <= .01) return q; if (c < bas - .005) { bas = c; best = q; } } return best;
+    }
     /** les vignettes des îles : chacune avec le fond de la carte (drawBase), un titre et un cadre accordés au fond */
-    function isleInsets(spec, base, ctx, groups, w, h, fillOf, byZone, uid, pat = null) {
+    function isleInsets(spec, base, ctx, groups, w, h, fillOf, byZone, uid, pat = null, pr0 = null) {
         const o = spec.o || {}, I = islesCfg(o), th = chromeOf(o), out = {svg: '', boxes: [], geo: []};
         const list = groups.filter(G => !I.hide.has(G.k) && (!I.only || G.zs.some(z => byZone.get(z)?.has)));
-        placeIsles(list, I, w, h, mapOf(o) === 'pays').forEach(({G, x, y, s, fsz}, i) => {
+        placeIsles(list, libreIsles(list, I, w, h, mapOf(o) === 'pays', base, pr0), w, h, mapOf(o) === 'pays').forEach(({G, x, y, s, fsz}, i) => {
             const cap = fsz * 1.45, mh = Math.max(10, s - cap), b = G.bbox, mx = Math.max(.05, (b[2] - b[0]) * .06), my = Math.max(.05, (b[3] - b[1]) * .06);
             const ipr = fitProj('laea', [b[0] - mx, b[1] - my, b[2] + mx, b[3] + my], s, mh, false); ipr.allOutre = true; ipr.pat = pat;
             const B = drawBase(spec, base, ctx, ipr, s, mh, fillOf, `${uid}k${i}`);
@@ -1327,7 +1347,10 @@
     const rgb = c => { const h = hex6(c) || '#888888'; return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); };
     const toHex = a => '#' + a.map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('');
     function rampAt(stops, t) { t = clamp(t, 0, 1); const n = stops.length - 1, i = Math.min(n - 1, Math.floor(t * n)), f = t * n - i, a = rgb(stops[i]), b = rgb(stops[i + 1]); return toHex(a.map((v, j) => v + (b[j] - v) * f)); }
-    const rampOf = o => o.ramp === 'perso' ? [hex6(o.lowColor) || '#eef4fb', hex6(o.highColor) || '#08306b'] : RAMPS[o.ramp] || RAMPS.bleus;
+    const CLASSES0 = ['#1d4ed8', '#8ec5ff', '#f2c230', '#e87818', '#c92a2a', '#7c3aed', '#198754', '#7c4a24', '#4b5563']; // 🎨 une couleur par classe (o.cl0… o.cl8) : au départ, des couleurs franches
+    /** combien de classes demande ce réglage (mes seuils : un de plus que de seuils) */
+    const nClasses = o => (o?.method === 'manual' ? clamp(String(o.breaks || '').split(/[;\s]+/).filter(x => /^-?\d[\d.,]*$/.test(x)).length + 1, 2, 9) : clamp(Math.round(num(o?.classes) || 5), 2, 9));
+    const rampOf = o => o.ramp === 'classe' ? CLASSES0.slice(0, o.colorMode === 'classes' ? 9 : 4).map((c, i) => hex6(o[`cl${i}`]) || c) : o.ramp === 'perso' ? [hex6(o.lowColor) || '#eef4fb', hex6(o.highColor) || '#08306b'] : RAMPS[o.ramp] || RAMPS.bleus;
     /** 📐 seuils naturels de Jenks (Fisher-Jenks : la somme des écarts au carré dans les classes la plus petite possible) :
      *  n classes → n − 1 seuils (le début de chaque classe après la 1re) ; au-delà de 2 000 valeurs, un échantillon régulier */
     function jenks(vals, k) {
@@ -1376,7 +1399,7 @@
             return {classes: false, diverge: true, lo, hi, centre: c, centreRaw: c0, stops: st, pos, color: v => rampAt(st, pos(v))};
         }
         if (o.colorMode === 'classes') {
-            const br = breaksOf(vals, o), n = br.length + 1, cols = Array.from({length: n}, (_, i) => rampAt(stops, n === 1 ? 1 : i / (n - 1)));
+            const br = breaksOf(vals, o), n = br.length + 1, cols = o.ramp === 'classe' ? stops.slice(0, n) : Array.from({length: n}, (_, i) => rampAt(stops, n === 1 ? 1 : i / (n - 1)));
             return {classes: true, br, cols, lo, hi, color: v => { let i = 0; while (i < br.length && v >= br[i]) i++; return cols[i]; }};
         }
         const log = o.logScale && lo > 0, L = v => log ? Math.log(v) : v, a = L(lo), b = L(hi);
@@ -1471,12 +1494,12 @@
     function choropleth(spec, W, fs) {
         if (levelOf(spec.o || {})[0] === 'par') return parishMap(spec, W, fs); // ⛪ les zones autour des églises (Voronoï)
         const o0 = spec.o || {}, zb = zoneBaseOf(o0); if (zb) { const w0 = needBases(spec, W, [zb]); if (w0) return w0; } // le cadrage peut dépendre d'un département
-        const o = o0, view = viewOf(o), baseId = baseIdOf(o, view), ctxId = ctxIdOf(o, baseId, view);
-        const wait = needBases(spec, W, [baseId, ctxId]); if (wait) return wait;
+        const o = o0, view = viewOf(o), P0 = projZones(o, view), usa = mapOf(o) === 'pays' && paysOf(o) === 'US' && (P0.kind || P0) === 'usa', baseId = baseIdOf(o, view), ctxId = usa ? '' : ctxIdOf(o, baseId, view);
+        const wait = needBases(spec, W, [baseId, ctxId], true); if (wait) return wait;
         const base = loaded(baseId), ctx = ctxId ? loaded(ctxId) : null, uid = 'dgm' + (++uidSeq);
         const legPos = o.legend === 'none' || o.cq?.L?.legende?.h ? 'none' : o.legend === 'right' ? 'right' : 'bottom';
         const legW = legPos === 'right' ? clamp(W * .24, 110, 220) : 0, w = W - legW - (legW ? fs : 0);
-        const pr = fitProj(projOf(o, view), view, w, clamp(num(o.height) || 2400, 120, 3000), !num(o.height));
+        const pr = fitProj(P0, view, w, clamp(num(o.height) || 2400, 120, 3000), !num(o.height));
         const h = pr.h, unit = o.unit ? ' ' + String(o.unit).slice(0, 30) : '', series = String(spec.series?.[0]?.name || '').slice(0, 60);
         const {byZone, missing} = joinRows(spec, base);
         const vals = [...byZone.values()].filter(e => e.has).map(e => e.v), sc = vals.length ? scaleOf(vals, o.patterns && o.colorMode !== 'classes' ? {...o, colorMode: 'classes'} : o) : null, noData = color(o.noData, '#e4e4e7');
@@ -1485,13 +1508,14 @@
         const fillOf = z => { const e = byZone.get(z); if (!e) return {fill: noData, title: hoverAll ? i18n('{name} : pas de chiffre', {name: nameOf(z)}) : ''};
             return {fill: e.has && sc ? sc.color(e.v) : noData, title: `${e.has ? `${nameOf(z)} : ${fmt(e.v) + unit}` : i18n('{name} : pas de chiffre', {name: nameOf(z)})}${series && e.has ? ' — ' + series : ''}${e.notes.length ? '\n' + e.notes.join('\n') : ''}`, v: e.has ? e.v : null}; };
         // 🔍 les îles et territoires éloignés en vignettes (France entière, pays entier) ; la Corse aussi si on le veut : plus sur la grande carte
-        const isOn = islesOn(o), groups = isOn ? islandGroups(o, base) : [];
-        pr.allOutre = !isOn; if (groups.length) { pr.away = new Set(groups.flatMap(G => G.zs)); pr.awayBoxes = groups.filter(G => G.corse).map(G => G.bbox); }
+        //    🇺🇸 trois cartes en une : l'Alaska et Hawaï ont déjà leur encart ; les autres territoires (Porto Rico, Guam…) seulement s'ils ont un chiffre
+        const isOn = islesOn(o), loins = isOn ? islandGroups(o, base) : [], groups = usa ? loins.filter(G => !G.zs.some(z => /^US-(AK|HI)$/.test(z.id) || /^US-(AK|HI)$/.test(z.parent)) && G.zs.some(z => byZone.get(z)?.has)) : loins;
+        pr.allOutre = !isOn || usa; if (groups.length) { pr.away = new Set(groups.flatMap(G => G.zs)); pr.awayBoxes = groups.filter(G => G.corse).map(G => G.bbox); }
         if (o.patterns && groups.length + zoomsOf(o).length) pr.patAll = base.zones.map(z => fillOf(z)).filter(f => f.title); // comme les zones « titrées » de drawBase
         const B = drawBase(spec, base, ctx, pr, w, h, fillOf, uid), th = chromeOf(o); pr.pat = B.pat;
         let svg = `<g data-geo-map="${uid}">${B.svg}`, boxes = [];
         const lab = o.labels || 'auto', lf = clamp(fs * .78 * (num(o.labelSize) || 1), 6, 40), insetGeo = []; let belowSvg = '', below = 0;
-        if (groups.length) { const I = isleInsets(spec, base, ctx, groups, w, h, fillOf, byZone, uid, B.pat); svg += I.svg; boxes = I.boxes; insetGeo.push(...I.geo); }
+        if (groups.length) { const I = isleInsets(usa ? {...spec, o: {...o, isles: {pos: 'right', size: .8, ...(o.isles || {})}}} : spec, base, ctx, groups, w, h, fillOf, byZone, uid, B.pat, pr); svg += I.svg; boxes = I.boxes; insetGeo.push(...I.geo); }
         // les zooms (Paris et petite couronne par défaut) ; 🗂 une couche : pas de vignette (elle ne serait pas à sa place sur la carte commune)
         (okFrame(o.__frame) ? [] : zoomInsets(spec, base, ctx, pr, w, h, fillOf, boxes, lf, byZone, uid)).forEach(Z => {
             if (Z.below) { belowSvg += Z.svg; svg += Z.mark; below = Math.max(below, Z.belowH); } else { svg += Z.svg; boxes = [...boxes, Z.box]; } insetGeo.push(Z.geo); });
@@ -1529,6 +1553,7 @@
             const hasNo = B.zones.some(x => !byZone.get(x.z)?.has);
             if (sc.classes) {
                 const items = sc.cols.map((c, i) => ({c, t: i === 0 ? i18n('moins de {a}', {a: fmt(sc.br[0])}) : i === sc.cols.length - 1 ? i18n('{a} et plus', {a: fmt(sc.br[i - 1])}) : i18n('de {a} à moins de {b}', {a: fmt(sc.br[i - 1]), b: fmt(sc.br[i])})}));
+                const mots = String(o.legWords || '').split(/[;\n]/).map(x => x.trim().slice(0, 60)); if (mots.some(Boolean)) items.forEach((it, i) => { if (mots[i]) it.t = o.legNums === false ? mots[i] : `${mots[i]} (${it.t})`; }); // ✎ mes mots dans la légende
                 if (hasNo) items.push({c: noData, t: 'pas de chiffre'});
                 if (legPos === 'right') { let y = 0; if (title) { leg += T(0, fs * .7, title, {size: fs * .9, weight: 600}); y = fs * 1.6; } items.forEach(it => { leg += `<rect x="0" y="${r1(y)}" width="${r1(fs * 1.4)}" height="${r1(fs)}" rx="2" fill="${it.c}" stroke="#0002"/>` + T(fs * 1.8, y + fs / 2, it.t, {size: fs * .85}); y += fs * 1.55; }); legH = y; }
                 else { let x = 0, y = title ? fs * 1.6 : 0; if (title) leg += T(0, fs * .7, title, {size: fs * .9, weight: 600}); items.forEach(it => { const iw = fs * 1.9 + textW(it.t, fs * .85) + fs; if (x > 0 && x + iw > W) { x = 0; y += fs * 1.6; } leg += `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(fs * 1.4)}" height="${r1(fs)}" rx="2" fill="${it.c}" stroke="#0002"/>` + T(x + fs * 1.8, y + fs / 2, it.t, {size: fs * .85}); x += iw; }); legH = y + fs * 1.4; }
@@ -1838,6 +1863,9 @@
         C('insets', 'Outre-mer en encarts', 'check', {def: true, when: s => mapOf(s.o || {}) === 'fr' && !s.o?.frame}), // 🔍 et ⚙️ Personnaliser → Zooms et îles (o.isles, o.zooms)
         ...[['pc', l => l !== 'reg' && l !== 'par'], ['none', l => l === 'reg']].map(([def, ok]) => C('idf', 'Encart zoomé sur l’Île-de-France', 'select', {choices: [['none', 'Aucun'], ['pc', 'Paris et petite couronne'], ['idf', 'Toute l’Île-de-France']], def, when: s => mapOf(s.o || {}) === 'fr' && ok(levelOf(s.o || {})[0]) && !Array.isArray(s.o?.zooms)})), // 🔍 des zooms choisis : ils remplacent ce menu
         ...Object.entries(MAPS).filter(([, m]) => m.zoneWord).map(([k, m]) => C('parentLines', `Limites ${m.zoneWord[2]} par-dessus les communes`, 'check', {def: true, when: s => mapOf(s.o || {}) === k && levelOf(s.o || {})[0] === 'com'})),
+        C('parentLines', 'Limites des États par-dessus les comtés', 'check', {def: true, when: s => mapOf(s.o || {}) === 'pays' && levelOf(s.o || {})[0] === 'cty'}),
+        C('parentW', 'Épaisseur des limites par-dessus', 'range', {min: .4, max: 8, step: .1, def: 1.7, when: s => ['com', 'cty'].includes(levelOf(s.o || {})[0]) && s.o?.parentLines !== false}),
+        C('parentC', 'Couleur des limites par-dessus', 'color', {def: '#111111', when: s => ['com', 'cty'].includes(levelOf(s.o || {})[0]) && s.o?.parentLines !== false}),
         C('context', 'Pays voisins en gris', 'check', {def: true, when: s => !!MAPS[mapOf(s.o || {})].ctx}),
         C('sea', 'Mer en couleur', 'check', {def: true}), C('seaColor', 'Couleur de la mer', 'color', {def: SEA, when: s => s.o?.sea !== false}),
         C('height', 'Hauteur du dessin (px, vide = selon la carte)', 'number', {min: 120, max: 3000})];
@@ -1848,14 +1876,16 @@
         C('divCentre', 'Le centre (couleur neutre)', 'select', {choices: [['', 'La moyenne'], ['median', 'La médiane'], ['value', 'Une valeur que je tape…']], when: s => s.o?.colorMode === 'diverge'}),
         C('divValue', 'Valeur du centre', 'number', {when: s => s.o?.colorMode === 'diverge' && s.o?.divCentre === 'value'}),
         C('divRamp', 'Couleurs de part et d’autre', 'select', {choices: [['', 'Bleu (au-dessous) ↔ rouge (au-dessus)'], ['vertviolet', 'Vert ↔ violet'], ['brunvert', 'Brun ↔ bleu-vert']], when: s => s.o?.colorMode === 'diverge'}),
-        C('ramp', 'Gamme de couleurs', 'select', {when: s => s.o?.colorMode !== 'diverge', choices: [['', 'Bleus'], ['verts', 'Verts'], ['oranges', 'Oranges'], ['rouges', 'Rouges'], ['violets', 'Violets'], ['jaunerouge', 'Du jaune au rouge'], ['bleurouge', 'Du bleu au rouge (écarts)'], ['sepia', 'Sépia (ancien)'], ['gris', 'Gris'], ['perso', 'Mes deux couleurs…']]}),
+        C('ramp', 'Gamme de couleurs', 'select', {when: s => s.o?.colorMode !== 'diverge', choices: [['', 'Bleus'], ['verts', 'Verts'], ['oranges', 'Oranges'], ['rouges', 'Rouges'], ['violets', 'Violets'], ['jaunerouge', 'Du jaune au rouge'], ['bleurouge', 'Du bleu au rouge (écarts)'], ['sepia', 'Sépia (ancien)'], ['gris', 'Gris'], ['perso', 'Mes deux couleurs…'], ['classe', 'Une couleur par classe…']]}),
+        ...CLASSES0.map((c, i) => C(`cl${i}`, `Couleur de la classe ${i + 1}`, 'color', {def: c, when: s => s.o?.ramp === 'classe' && s.o?.colorMode !== 'diverge' && i < (s.o?.colorMode === 'classes' ? nClasses(s.o) : 4)})),
         C('lowColor', 'Couleur des petits chiffres', 'color', {def: '#eef4fb', when: s => s.o?.ramp === 'perso'}), C('highColor', 'Couleur des grands chiffres', 'color', {def: '#08306b', when: s => s.o?.ramp === 'perso'}),
         C('classes', 'Nombre de classes', 'range', {min: 2, max: 9, def: 5, when: s => s.o?.colorMode === 'classes'}),
         C('method', 'Découpage des classes', 'select', {choices: [['', 'Autant de zones dans chaque classe (quantiles)'], ['equal', 'Classes de même largeur'], ['jenks', 'Seuils naturels (Jenks)'], ['manual', 'Mes seuils…']], when: s => s.o?.colorMode === 'classes'}),
         C('breaks', 'Mes seuils (ex. 5; 10; 50)', 'text', {when: s => s.o?.colorMode === 'classes' && s.o?.method === 'manual'}),
+        C('legWords', 'Mes mots dans la légende, un par classe (ex. luge; manteau; pull)', 'text', {when: s => s.o?.colorMode === 'classes'}), C('legNums', 'Garder aussi les chiffres à côté de mes mots', 'check', {def: true, when: s => s.o?.colorMode === 'classes' && !!String(s.o?.legWords || '').trim()}),
         C('logScale', 'Échelle logarithmique (très grands écarts)', 'check', {when: s => !s.o?.colorMode}),
         C('noData', 'Couleur des zones sans chiffre', 'color', {def: '#e4e4e7'}), C('borderColor', 'Couleur des limites', 'color', {def: '#ffffff'}),
-        C('borderWidth', 'Épaisseur des limites', 'range', {min: .1, max: 4, step: .1, def: .8, when: s => levelOf(s.o || {})[0] !== 'com'}), C('borderWidth', 'Épaisseur des limites des communes', 'range', {min: .1, max: 2, step: .05, def: .2, when: s => levelOf(s.o || {})[0] === 'com'}),
+        C('borderWidth', 'Épaisseur des limites', 'range', {min: .1, max: 4, step: .1, def: .8, when: s => !['com', 'cty'].includes(levelOf(s.o || {})[0])}), C('borderWidth', 'Épaisseur des limites des comtés', 'range', {min: .1, max: 3, step: .05, def: .3, when: s => levelOf(s.o || {})[0] === 'cty'}), C('borderWidth', 'Épaisseur des limites des communes', 'range', {min: .1, max: 2, step: .05, def: .2, when: s => levelOf(s.o || {})[0] === 'com'}),
         C('labels', 'Étiquettes', 'select', {choices: [['', 'Automatiques (là où il y a la place)'], ['name', 'Noms des zones'], ['value', 'Chiffres'], ['both', 'Noms et chiffres'], ['none', 'Aucune']]}),
         C('labelSize', 'Taille des étiquettes', 'range', {min: .5, max: 2.5, step: .1, def: 1}), C('unit', 'Unité (ex. : naissances, %)'),
         C('hoverAll', 'Bulle aussi sur les zones sans chiffre', 'check', {def: true, when: s => levelOf(s.o || {})[0] !== 'com'}), C('hoverAll', 'Bulle aussi sur les communes sans chiffre (plus lent)', 'check', {def: false, when: s => levelOf(s.o || {})[0] === 'com'}), C('showMissing', 'Signaler les lignes pas trouvées sur la carte', 'check', {def: true})];
@@ -2022,7 +2052,7 @@
         const view = viewOf(o), ids = [baseIdOf(o, view), ctxIdOf(o, baseIdOf(o, view), view)];
         const pts = s.kind === 'flowmap' || s.kind === 'bubblemap';
         if (pts) ids.push('monde-110m', mapOf(o) === 'monde' || mapOf(o) === 'eu' ? 'monde-50m' : '');
-        await Promise.all(ids.filter(Boolean).map(id => load(id).catch(() => {})));
+        await Promise.all([...ids.filter(Boolean).map(id => load(id).catch(() => {})), !d3Ready() && (D3P.has(specProjKind(o)) || (s.kind === 'choropleth' && autoUsa(o))) ? loadD3Proj().catch(() => {}) : null]);
         if (pts) { // le cadrage automatique peut demander un autre fond (plus détaillé, ou le monde)
             const bases = ids.filter(Boolean).map(loaded).filter(Boolean), F = s.kind === 'flowmap' ? flowsOf(s, bases).points : bubblesOf(s, bases, loaded(baseIdOf(o, view))).pts, v2 = (!o.frame && o.fit !== false && fitView(F, o)) || view;
             await Promise.all([baseIdOf(o, v2), ctxIdOf(o, baseIdOf(o, v2), v2)].filter(Boolean).map(id => load(id).catch(() => {})));
@@ -2156,7 +2186,7 @@
         [/COG 2014/, 'INSEE : Code officiel géographique 2014 (Licence Ouverte)', 'https://www.insee.fr/fr/information/2560563'], [/Ancien Régime/, 'Atlas d’Ancien Régime (CC BY-SA 4.0)', 'https://github.com/t-fressin/atlas-ancien-regime']];
     function srcNote(prev) {
         const t = [...(prev.querySelectorAll('[data-geo-map] text') || [])].map(x => x.textContent || '').find(x => /^Fond : /.test(x)) || '';
-        let el = prev.nextElementSibling?.classList?.contains('dgm-src') ? prev.nextElementSibling : null;
+        let [el, ...plus] = [...(prev.parentElement?.children || [])].filter(e => e.classList.contains('dgm-src')); plus.forEach(e => e.remove()); // « 👁 Aperçu » peut s’être glissé entre les deux
         const hits = SRC_LINKS.filter(([rx]) => rx.test(t));
         if (!hits.length) { if (el) el.remove(); return; }
         if (!el) { el = document.createElement('p'); el.className = 'dgm-src'; prev.after(el); }
@@ -2754,6 +2784,19 @@
         inp.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== inp && AC?.input === inp) acClose(); }, 150));
         inp.addEventListener('focus', () => acKeepDialog(inp.closest('dialog')));
     }
+    /** ＋ Toutes les zones de la carte : une ligne déjà nommée par zone qui n’est pas encore dans le tableau (3 142 comtés des États-Unis, 101 départements…), à remplir ou à coller depuis un tableur */
+    async function toutesZones(pane, api) {
+        const spec = api.spec(), o = spec.o || {}, M = MAPS[mapOf(o)], b = await load(baseIdOf(o, viewOf(o))).catch(() => null), zb = M.zoneBase ? await load(M.zoneBase).catch(() => null) : null; if (!b || api.spec() !== spec) return;
+        const usa = b.id === 'us-comtes', fz = o.frame === 'zone' && zb ? matchZone(zb, o.frameZone) : null, v = o.frame && o.frame !== 'zone' ? viewOf(o) : null, C = zoneCtx(spec);
+        const Z = b.zones.filter(z => !z.old && !(usa && PARENT_NAMES[z.parent] && !/^US-(AK|HI)$/.test(z.parent)) && (!fz || z.parent === fz.id) && (!v || (z.label[0] >= v[0] && z.label[0] <= v[2] && z.label[1] >= v[1] && z.label[1] <= v[3])));
+        if (Z.length > 5000) return A()?.toast?.(i18n('Cette carte a {n} zones, c’est trop pour un tableau : choisis d’abord une partie de la carte (« Partie de la carte », dans les réglages).', {n: fmt(Z.length)}), 'warning');
+        const rows = spec.rows = (Array.isArray(spec.rows) ? spec.rows : []), avant = [...rows], vus = new Set(rowsOf(spec).map(r => zoneOfRow(spec, b, r.label ?? r.zone).z).filter(Boolean));
+        const nom = z => { const n = usa ? `${z.name} (${z.parent.replace(/^US-/, '')})` : ''; return n && matchZone(b, n) === z ? n : valueOf(C, {b, z, L: C.here}, b.communes ? parentZone(C, {L: C.here, b, z}) : null); }, clef = z => (usa ? `${z.parent}|${z.name}` : /^\d[\dAB]\d?$/.test(z.id) ? z.id : fold(z.name));
+        const plus = Z.filter(z => !vus.has(z)).map(z => [clef(z), z]).sort((x, y) => (x[0] < y[0] ? -1 : 1)).map(([, z]) => ({label: nom(z), s0: ''}));
+        if (!plus.length) return A()?.toast?.(i18n('Toutes les zones de la carte sont déjà dans le tableau.'));
+        const refaire = l => { spec.rows = l; api.changed(); (pane.closest('dialog, .modal') || document).querySelector('[data-dg-tab="data"]')?.click(); };
+        refaire([...rows.filter(r => r && Object.values(r).some(x => String(x ?? '').trim())), ...plus]); A()?.undoToast?.(plus.length > 1 ? i18n('{n} zones ajoutées au tableau : écris leurs chiffres, ou colle une colonne depuis un tableur.', {n: fmt(plus.length)}) : i18n('1 zone ajoutée au tableau.'), {undo: () => refaire(avant)});
+    }
     function toCommunes() { if (!zonePane) return; const api = zonePane._dgmZApi; acClose(); api.set({level: 'com'}); setTimeout(() => refreshZoneCells(zonePane, api), 0); A()?.toast?.('Niveau « Communes » : chaque ville a sa couleur.'); }
     /** l'onglet Données de la carte colorée : chaque case « Zone » devient un champ à propositions */
     function dataPane(pane, api) {
@@ -2767,6 +2810,7 @@
             const td = inp.parentElement; td.classList.add('dgm-zcell'); td.insertAdjacentHTML('beforeend', '<button type="button" class="dgm-zdot" data-dgm-dot hidden></button>');
         });
         sec.querySelector('.h-dg-tablewrap')?.insertAdjacentHTML('beforebegin', '<p class="dgm-zhint" data-dgm-zhint hidden></p>');
+        if (levelOf(api.spec().o || {})[0] !== 'par') sec.querySelector('[data-dg-add]')?.insertAdjacentHTML('afterend', `<button type="button" class="button small secondary" data-dgm-toutes title="${esc(i18n('Une ligne par zone, déjà nommée : il reste à écrire les chiffres, ou à les coller depuis un tableur'))}">＋ ${esc(i18n('Toutes les zones de la carte'))}</button>`);
         if (!pane._dgmZBound) {
             pane._dgmZBound = true;
             pane._dgmZCtx = {spec: () => pane._dgmZApi.spec(), loaded: () => refreshZoneCells(pane, pane._dgmZApi), toCom: toCommunes,
@@ -2782,6 +2826,7 @@
             pane.addEventListener('click', e => {
                 const dot = e.target.closest('[data-dgm-dot]'); if (dot) { const inp = dot.parentElement.querySelector('input[data-dgm-zone]'); if (inp) { inp.focus(); acOpen(inp, pane._dgmZCtx); } return; }
                 if (e.target.closest('[data-dgm-tocom]')) toCommunes();
+                if (e.target.closest('[data-dgm-toutes]')) toutesZones(pane, pane._dgmZApi);
             });
             pane.addEventListener('scroll', acPlace, true); if (window.LCNDA_PERF?.tantQue) window.LCNDA_PERF.tantQue(pane, window, 'resize', () => acPlace()); else window.addEventListener('resize', acPlace);
             // Échap ferme la liste, pas l'éditeur
@@ -2811,6 +2856,6 @@
         // 🗂 carte en couches, ▦ motifs, 📐 Jenks, 〰 faisceaux (heritage-diagram-couches.js, cartes-plus4.js) ; pending() : les fonds en cours de chargement
         okFrame, jenks, centreOf, DIVERGE, patternsFor, patternize, bundleFlows, polyPath, cutEnd, pending: () => Promise.allSettled([...store.values()].filter(x => x.promise).map(x => x.promise)),
         zoomsOf, zoomStore, islesCfg, islandGroups, ZOOM_PRESETS, zoomTemplates, writeZoomTemplates, ZT_KEY, // 🔍 zooms et îles ; ☆ mes modèles de zoom
-        mapOf, levelOf, viewOf, baseIdOf, ctxIdOf, needBases, drawBase, attrOf, autoProj, projOf, geoOf, PROJS, PROJ_GROUPS, PROJ_TAGS, PROJ_VARS, PROJ_ALIASES, projFind, WAGNER_PARAMS, D3P, D3X, projExtra, MORPH, mixOf, morphParam, loadD3Proj, d3Ready, projHintHtml, flipProj, compassRose, isSouth, GLOBE, lambert93, lambert93inv, projChoices, fitView, mapOpts, remember, afterDraw, fillZones, communeOfPlace, zoneAt, RAMPS, rampAt, SEA, LAND, FROM_APP};
+        mapOf, levelOf, viewOf, baseIdOf, ctxIdOf, needBases, drawBase, attrOf, autoProj, projOf, projZones, linesPath, geoOf, PROJS, PROJ_GROUPS, PROJ_TAGS, PROJ_VARS, PROJ_ALIASES, projFind, WAGNER_PARAMS, D3P, D3X, projExtra, MORPH, mixOf, morphParam, loadD3Proj, d3Ready, projHintHtml, flipProj, compassRose, isSouth, GLOBE, lambert93, lambert93inv, projChoices, fitView, mapOpts, remember, afterDraw, fillZones, communeOfPlace, zoneAt, RAMPS, rampAt, SEA, LAND, FROM_APP};
     ext.diagramCartes.zoomTitle = zoomTitle; // 🗂 les noms des zooms dans les Calques (heritage-diagram-calques.js)
 })();

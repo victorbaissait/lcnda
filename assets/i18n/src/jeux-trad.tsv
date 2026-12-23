@@ -1,0 +1,24 @@
+fr ¦ en ¦ es ¦ de ¦ it ¦ pt ¦ pl ¦ nl
+# les pièces des échecs d’avant (app-jeu-trad9-moteur.js : NAME) : le dernier mot sert d’abrégé
+échecs|Le roi ¦ The king ¦ El rey ¦ Der König ¦ Il re ¦ O rei ¦ Król ¦ De koning
+échecs|La reine ¦ The queen ¦ La reina ¦ Die Königin ¦ La regina ¦ A rainha ¦ Królowa ¦ De koningin
+échecs|La dame ¦ The queen ¦ La dama ¦ Die Dame ¦ La donna ¦ A dama ¦ Hetman ¦ De dame
+échecs|L’éléphant ¦ The elephant ¦ El elefante ¦ Der Elefant ¦ L’elefante ¦ O elefante ¦ Słoń ¦ De olifant
+échecs|Le cavalier ¦ The knight ¦ El caballo ¦ Der Springer ¦ Il cavallo ¦ O cavalo ¦ Skoczek ¦ Het paard
+échecs|La tour ¦ The rook ¦ La torre ¦ Der Turm ¦ La torre ¦ A torre ¦ Wieża ¦ De toren
+échecs|Le pion ¦ The pawn ¦ El peón ¦ Der Bauer ¦ Il pedone ¦ O peão ¦ Pionek ¦ De pion
+échecs|Le fou ¦ The bishop ¦ El alfil ¦ Der Läufer ¦ L’alfiere ¦ O bispo ¦ Goniec ¦ De loper
+échecs|Le courrier ¦ The courier ¦ El correo ¦ Der Kurier ¦ Il corriere ¦ O correio ¦ Kurier ¦ De koerier
+échecs|Le sage ¦ The sage ¦ El sabio ¦ Der Weise ¦ Il saggio ¦ O sábio ¦ Mędrzec ¦ De wijze
+échecs|Le bouffon ¦ The jester ¦ El bufón ¦ Der Narr ¦ Il buffone ¦ O bobo ¦ Błazen ¦ De nar
+# les cinq lances du mus (app-jeu-cartes-regles7.js : NOMS)
+mus|Grande ¦ Big ¦ Grande ¦ Große ¦ Grande ¦ Grande ¦ Duża ¦ Grote
+mus|Petite ¦ Small ¦ Chica ¦ Kleine ¦ Piccola ¦ Pequena ¦ Mała ¦ Kleine
+mus|Paires ¦ Pairs ¦ Pares ¦ Paare ¦ Coppie ¦ Pares ¦ Pary ¦ Paren
+mus|Jeu ¦ Game ¦ Juego ¦ Spiel ¦ Gioco ¦ Jogo ¦ Gra ¦ Spel
+mus|Point ¦ Point ¦ Punto ¦ Punkt ¦ Punto ¦ Ponto ¦ Punkt ¦ Punt
+# les enseignes des cartes allemandes (skat)
+carte|cœurs ¦ hearts ¦ corazones ¦ Herz ¦ cuori ¦ copas ¦ czerwienie ¦ harten
+carte|grelots ¦ bells ¦ cascabeles ¦ Schellen ¦ sonagli ¦ guizos ¦ dzwonki ¦ bellen
+carte|feuilles ¦ leaves ¦ hojas ¦ Blatt ¦ foglie ¦ folhas ¦ liście ¦ bladeren
+carte|glands ¦ acorns ¦ bellotas ¦ Eichel ¦ ghiande ¦ bolotas ¦ żołędzie ¦ eikels

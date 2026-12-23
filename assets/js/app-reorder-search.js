@@ -161,6 +161,7 @@
             for (let p = bar.parentElement; p && !bg; p = p.parentElement) { const c = getComputedStyle(p).backgroundColor; if (solid(c)) bg = c; }
             const b = bar.getBoundingClientRect(), l = this.list.getBoundingClientRect(), s = getComputedStyle(this.list), px = k => parseFloat(s[k]) || 0, frame = px('borderLeftWidth') > 0; // (une liste encadrée : au bord du cadre)
             let x0 = Math.max(0, Math.round(l.left + (frame ? 0 : px('paddingLeft')) - b.left)), x1 = Math.max(0, Math.round(b.right - l.right + (frame ? 0 : px('paddingRight')))); if (!b.width || !l.width || b.width - x0 - x1 < 200) x0 = x1 = 0;
+            const box = getComputedStyle(bar.parentElement), side = k => (parseFloat(box[`border${k}Width`]) > 0 && parseFloat(box[`padding${k}`]) < 8 ? 10 : 0); x0 = Math.max(x0, side('Left')); x1 = Math.max(x1, side('Right')); // (posée dans un cadre sans marge : pas collée au trait)
             [['--lc-rs-top', `${top}px`], ['--lc-rs-bg', bg], ['--lc-rs-l', `${x0}px`], ['--lc-rs-r', `${x1}px`]].forEach(([k, v]) => { if (bar.style.getPropertyValue(k) !== v) bar.style.setProperty(k, v); });
         }
         get active() { return !!(this.q.trim() || this.st); }

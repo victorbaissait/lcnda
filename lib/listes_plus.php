@@ -107,7 +107,7 @@ function lp_surnames(PDO $pdo): array
     }
     $variants = [];
     if (srcm_table_exists($pdo, 'name_variants')) {
-        foreach ($pdo->query("SELECT p.last_name AS main, v.last_name AS v FROM name_variants v JOIN persons p ON p.id=v.person_id WHERE trim(COALESCE(v.last_name,''))<>''") as $v) {
+        foreach ($pdo->query("SELECT p.last_name AS main, v.last_name AS v FROM name_variants v JOIN persons p ON p.id=v.person_id WHERE COALESCE(v.type,'')<>'misread' AND trim(COALESCE(v.last_name,''))<>''") as $v) {
             $k = lp_fold_name((string) $v['main']); if ($k !== '' && lp_fold_name((string) $v['v']) !== $k) { $variants[$k][trim((string) $v['v'])] = true; }
         }
     }

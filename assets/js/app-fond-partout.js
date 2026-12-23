@@ -113,7 +113,7 @@
         const draw2 = () => {
             const kind = toK(kept);
             const extra = X ? [['outil', X.label, X.items.map(([k, t, s]) => [xk(k), t, s || ''])]] : [];
-            el.innerHTML = `<div class="h-bd-fondhead"><b>${esc(o.title || T('Le fond'))}</b><button type="button" class="icon-button" data-lcp-x aria-label="${esc(T('Fermer'))}" title="${esc(T('Fermer'))}">✕</button></div>
+            el.innerHTML = `<div class="h-bd-fondhead"><b>${esc(o.title || T('Le fond'))}</b><button type="button" class="icon-button" data-lcp-x aria-label="${esc(T('Fermer'))}" title="${esc(T('Fermer'))}">×</button></div>
                 <p class="muted h-bd-fondhint">${esc(T('Survole pour voir, clique pour garder, Échap pour revenir.'))}</p>
                 <div class="lcf-groups" data-lcf-choices>${L.pickerHtml({kind, open: openG, pills: false, extra, skip: ['photo', ...(o.skip || [])]})}</div>
                 <div class="lcf-mine-bar" ${can() ? '' : 'hidden'}><button type="button" class="button small" data-lcp-create>✏️ ${esc(T('Créer mon fond'))}</button><span class="muted">${esc(T('Vierge, ou à partir d’un fond ci-dessus : une petite tuile qui se répète (gardée dans « Mes fonds », pour les pages aussi).'))}</span></div>

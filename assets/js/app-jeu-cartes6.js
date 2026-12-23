@@ -67,9 +67,9 @@
             list = C().regionsFor(persons);
         } catch (_) { list = []; }
         if (!slot.isConnected) return;
-        const regional = KEYS.filter(k => C().get(k).region);
+        const regional = C().GAMES.filter(g => g.region).map(g => g.k);
         if (!list.length) { slot.innerHTML = `<p class="muted jf-small cx6-regnone">${escH(i18n('🗺 Jeux des régions : {list}. Ils passent en premier quand tes ancêtres viennent de leur région (aucune trouvée pour ces personnes).', {list: regional.map(k => C().get(k).name).join(', ')}))}</p>`; return; }
-        slot.innerHTML = `<div class="cx6-regions"><strong>${escH(i18n('🗺 Les jeux de chez tes ancêtres'))}</strong>${list.map(r => { const g = C().get(r.k); return `<button type="button" class="cx6-reg${c.game === r.k ? ' is-on' : ''}" data-cx6-region="${escH(r.k)}"><b>${g.icon} ${escH(g.name)}</b><small>${escH(i18n('parce que tes ancêtres viennent de {place} ({who})', {place: i18n(r.label), who: window.LCNDA_I18N?.plural ? window.LCNDA_I18N.plural(r.n, 'personne', 'personnes') : `${r.n}`}))}</small></button>`; }).join('')}</div>`;
+        slot.innerHTML = `<div class="cx6-regions"><strong>${escH(i18n('🗺 Les jeux de chez tes ancêtres'))}</strong>${list.map(r => { const g = C().get(r.k); return `<button type="button" class="cx6-reg${c.game === r.k ? ' is-on' : ''}" data-cx6-region="${escH(r.k)}"><b>${g.icon} ${escH(g.name)}</b><small>${escH(`${i18n(r.label)} · ${window.LCNDA_I18N?.plural ? window.LCNDA_I18N.plural(r.n, 'personne', 'personnes') : r.n}`)}</small></button>`; }).join('')}</div>`;
         // la liste des jeux : ceux de la région d'abord
         const sel = form.querySelector('[data-cx-game]');
         if (sel && !sel.querySelector('optgroup[data-cx6]')) {

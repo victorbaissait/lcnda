@@ -320,7 +320,7 @@ const live = async () => {
         const browser = await chromium.launch();
         const shot = async (p, name) => { if (SHOTS) { fs.mkdirSync(SHOTS, {recursive: true}); await p.screenshot({path: path.join(SHOTS, name + '.png')}); } };
         const closeAll = p => p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => { d.close(); d.remove(); }));
-        const EXPECT = {precisionmap: 'À préciser', variantsmap: 'MAZAUD', archivesmap: 'Inconnu', mediamap: 'médias sur la carte', map3d: 'Échelle des hauteurs', flowanim: 'flux dessinés'};
+        const EXPECT = {precisionmap: 'À préciser', variantsmap: 'MAZAUD', archivesmap: 'Inconnu', mediamap: 'médias sur la carte', map3d: 'Échelle des hauteurs', flowanim: 'flux dessiné'}; // « 1 flux dessiné » ou « 3 flux dessinés »
         try {
             for (const [label, opts, dark] of [['1440 px, clair', {viewport: {width: 1440, height: 900}}, false], ['390 px, clair', {viewport: {width: 390, height: 844}}, false], ['1440 px, sombre', {viewport: {width: 1440, height: 900}, colorScheme: 'dark'}, true]]) {
                 const ctx = await browser.newContext({...opts, acceptDownloads: true}), p = await ctx.newPage(), tag = label.replace(/\W+/g, '-'), errors = [], posts = [], outside = [];

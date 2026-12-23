@@ -505,7 +505,7 @@
                 C('minOverlap', 'Vies en même temps (ans) au moins', 'range', {min: 1, max: 40, def: 5}), C('labels', 'Écrire les prénoms', 'check', {def: true}), C('clothColor', 'Couleur de la nappe', 'color', {def: '#f4efe4'}), C('tableColor', 'Couleur du bord de la table', 'color', {def: '#8a5a35'}), PALETTE_OPT]},
         photopalette: {icon: '🎨', label: 'Palette des photos par décennie', group: 'Frises', render: photopalette, sample: samplePalette,
             help: 'Les couleurs dominantes des photos de famille, période par période : du sépia au noir et blanc, puis aux couleurs vives des tirages des années 1970 et au numérique. Seules les couleurs sont lues (sur ton ordinateur) : aucun visage n’est cherché, aucune personne n’est identifiée.',
-            grids: [{key: 'rows', label: 'Les couleurs', cols: [C('year', 'Année de la photo'), C('color', 'Couleur', 'color'), C('share', 'Part (%)', 'number')]}],
+            grids: [{key: 'rows', label: 'Les couleurs', cols: [C('year', 'Année de la photo'), C('color', 'Couleur', 'color'), C('share', 'Part', 'number', {unit: '%'})]}],
             options: [C('step', 'Regrouper', 'select', {choices: [['1', 'Par année'], ['5', 'Par 5 ans'], ['10', 'Par décennie'], ['20', 'Par 20 ans']], def: '10'}), C('mode', 'Forme', 'select', {choices: [['', 'Les couleurs empilées'], ['stripes', 'Une bande de la couleur moyenne']]}),
                 C('sortColors', 'Ranger les couleurs', 'select', {choices: [['', 'Les plus présentes en haut'], ['light', 'Des claires aux foncées'], ['hue', 'Par teinte']]})]},
         likert: {icon: '📋', label: 'Barres divergentes empilées (échelle d’accord)', group: 'Chiffres', render: likert, sample: sampleLikert,

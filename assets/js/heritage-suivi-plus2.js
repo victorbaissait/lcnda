@@ -173,7 +173,7 @@
     const FILL = {};
     let fillTimer = 0;
     function queueFill() { if (fillTimer) return; fillTimer = requestAnimationFrame(() => { fillTimer = 0; document.querySelectorAll('[data-sp2-fill]:not([data-sp2-done])').forEach(h => { if (!h.isConnected) return; h.dataset.sp2Done = '1'; const f = FILL[h.dataset.sp2Fill]; if (f) Promise.resolve().then(() => f(h)).catch(e => { console.error(e); h.innerHTML = empty(i18n('Ce bloc n’a pas pu être dessiné : {err}', {err: e.message || i18n('erreur')}), '⚠️'); }); }); decorate(); }); }
-    const holder = (kind, id = 0, extra = '') => `<div class="sp2-holder" data-sp2-fill="${kind}" data-sp2-id="${Number(id) || 0}"${extra}><p class="muted">${esc(i18n('Chargement…'))}</p></div>`;
+    const holder = (kind, id = 0, extra = '') => `<div class="sp2-holder" data-sp2-fill="${kind}" data-sp2-id="${Number(id) || 0}"${extra}><p class="muted">${window.LCNDA_UI.spinner(i18n('Chargement…'), {inline: true})}</p></div>`;
     const refill = sel => { document.querySelectorAll(sel || '[data-sp2-fill]').forEach(h => h.removeAttribute('data-sp2-done')); queueFill(); };
 
     /* ═════════ 🧰 La fiche de l'animal : « carnet pratique » ═════════ */
@@ -429,7 +429,7 @@
         };
         run(draw());
     }
-    const holderNow = () => `<p class="muted">${esc(i18n('Chargement…'))}</p>`;
+    const holderNow = () => `<p class="muted">${window.LCNDA_UI.spinner(i18n('Chargement…'), {inline: true})}</p>`;
     function lotEdit(lot, after) {
         ext.openDialog({eyebrow: i18n('LOT'), title: lot ? i18n('Le lot « {nm} »', {nm: lot.name}) : i18n('Nouveau lot'), body: `<div class="sp2-form"><label>${esc(i18n('Nom du lot'))}<input name="name" required maxlength="160" value="${esc(lot?.name || '')}" placeholder="${esc(i18n('Les agneaux 2026'))}"></label>
             <div><span class="pk-lab">${esc(i18n('Les animaux'))}</span>${P().pickerField({name: 'pets', kind: 'pet', multiple: true, value: lot?.members || []})}</div></div>`,
@@ -759,7 +759,7 @@
     /** 📊 le spectrogramme calculé ici (Web Audio + le moteur de l'enquête sur un son) : rien n'est envoyé */
     async function specOf(blobOrBuf, host) {
         const E = root.LCNDA_EPO, AC = root.AudioContext || root.webkitAudioContext; if (!E?.spectrogram || !AC || !host) { if (host) host.innerHTML = `<p class="muted">${esc(i18n('Le spectrogramme n’est pas disponible ici.'))}</p>`; return; }
-        host.innerHTML = `<p class="muted">${esc(i18n('Calcul du spectrogramme…'))}</p>`;
+        host.innerHTML = `<p class="muted">${window.LCNDA_UI.spinner(i18n('Calcul du spectrogramme…'), {inline: true})}</p>`;
         const buf = blobOrBuf instanceof ArrayBuffer ? blobOrBuf : await blobOrBuf.arrayBuffer(), ac = new AC();
         try {
             const ab = await ac.decodeAudioData(buf.slice(0)), n = Math.min(ab.length, Math.round(ab.sampleRate * 120)), x = new Float32Array(n);

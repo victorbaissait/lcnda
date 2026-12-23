@@ -16,6 +16,10 @@
 .jf-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 22px; align-items: start; }
 .jf-main { display: grid; gap: 16px; min-width: 0; }
 .jf-setup .jf-top { grid-template-columns: minmax(180px, 1fr) minmax(200px, 1.4fr); }
+/* 👯 les cousins d'un jeu : une ligne de boutons sous « Jeu » et « Nom de la partie » */
+.jf-kin { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-width: 0; }
+.jf-kin b { margin-right: 2px; }
+.jf-kin .button { min-height: 36px; }
 .jf-fs { display: grid; gap: 12px; min-width: 0; border: 2px solid #000; padding: 12px 16px 16px; margin: 0; }
 .jf-fs legend { font-weight: 900; padding: 0 6px; }
 .jf-fs legend small { font-weight: 600; color: #555; }

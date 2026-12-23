@@ -55,6 +55,7 @@ function gedcom_report_loss_label(string $code): array
         'media_off' => ['choice', i18n_t('Médias non exportés (case « Inclure les médias » décochée)')],
         'transcriptions_off' => ['choice', i18n_t('Transcriptions non exportées (case décochée)')],
         'health_off' => ['choice', i18n_t('Santé de la famille non exportée (privée : seulement avec sa case)')],
+        'misread' => ['info', i18n_t('Mauvaises lectures d’un nom : elles servent à chercher dans LCNDA, jamais à nommer quelqu’un')],
         'notes_other' => ['lost', i18n_t('Notes posées ailleurs que sur une fiche, une famille, un événement, une source ou un média (lieu, enquête…)')],
         'citations_other' => ['lost', i18n_t('Citations de sources posées ailleurs que sur une fiche, une famille, un événement ou une relation')],
         'labels_other' => ['lost', i18n_t('Étiquettes posées ailleurs que sur une fiche, une famille ou un événement')],
@@ -91,6 +92,7 @@ function gedcom_report_modules(): array
         'coats_of_arms' => i18n_t('Armoiries'),
         'cited_names' => i18n_t('Noms cités dans les transcriptions'),
         'person_languages' => i18n_t('Langues parlées'),
+        'person_fisc' => i18n_t('La mort vue par le fisc'),
     ];
 }
 
@@ -429,7 +431,7 @@ function gedcom_base_counts(PDO $pdo): array
         'citations' => $c('SELECT count(*) FROM main.source_links WHERE source_record_id IS NOT NULL'),
         'repositories' => $c("SELECT count(DISTINCT lower(trim(agency))) FROM main.sources WHERE trim(COALESCE(agency,''))<>''"),
         'media' => $c('SELECT count(*) FROM main.media'),
-        'name_variants' => $c('SELECT count(*) FROM main.name_variants'),
+        'name_variants' => $c("SELECT count(*) FROM main.name_variants WHERE COALESCE(type,'')<>'misread'"),
         'associations' => $c('SELECT count(*) FROM main.event_witnesses') + $c('SELECT count(*) FROM main.person_relations'),
     ];
 }

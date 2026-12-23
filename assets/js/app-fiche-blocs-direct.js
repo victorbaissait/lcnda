@@ -173,8 +173,10 @@
         const out = [];
         const cad = c.kind === 'human' && !!ext.cadastreRelier?.canAdd(A().state?.currentPerson); // 🗺 aucune parcelle : la carte ouvre l'ajout (heritage-cadastre-relier.js)
         if (cad) out.push({id: 'cad:parcels', group: 'unused', icon: '🗺', name: info('parcels', c.kind).name, desc: T('Les terres et maisons de cette personne, avec leur contour.'), tag: ''});
+        const fis = c.kind === 'human' && !(A().state?.currentPerson?.fisc?.list || []).some(x => Number(x.on)) && !!ext.fiscDeces?.canAdd(A().state?.currentPerson); // 🧾 aucune ligne : la carte ouvre la fenêtre (heritage-blocs-fisc.js)
+        if (fis) out.push({id: 'fis:add', group: 'unused', icon: '🧾', name: info('fisc', c.kind).name, desc: T('Ce que dit la table des décès du bureau : les pistes à fermer, celles à ouvrir.'), tag: ''});
         s.order.forEach(k => {
-            if (cad && k === 'parcels') return;
+            if ((cad && k === 'parcels') || (fis && k === 'fisc')) return;
             if (!s.hidden.includes(k) || (known && !known.has(k)) || (c.kind === 'human' && animals.includes(k)) || secHidden.has(k)) return;
             const i = info(k, c.kind), unused = UNUSED0[c.kind].includes(k);
             out.push({id: 'k:' + k, key: k, group: unused ? 'unused' : 'hidden', icon: i.icon, name: i.name, desc: i.desc, tag: unused ? '' : base.hidden.includes(k) ? T('caché partout') : T('caché ici seulement')});
@@ -220,6 +222,11 @@
         if (x.id === 'cad:parcels') { // le bloc apparaît avec sa première parcelle ; s'il était caché, il est remis (et « ↶ Annuler » le recache)
             const was = settings(c.pid, c.kind).hidden.includes('parcels');
             ext.cadastreRelier.openAdd({person: {id: c.pid, title: c.name}, onLink: () => { if (was) change(c, 'parcels', false, scope); }, onUnlink: () => { if (was) change(c, 'parcels', true, scope); }});
+            return;
+        }
+        if (x.id === 'fis:add') { // le bloc apparaît avec sa première ligne
+            const was = settings(c.pid, c.kind).hidden.includes('fisc');
+            ext.fiscDeces.openAdd({id: c.pid, onAdd: () => { if (was) change(c, 'fisc', false, scope); }, onUndo: () => { if (was) change(c, 'fisc', true, scope); }});
             return;
         }
         if (x.key) {

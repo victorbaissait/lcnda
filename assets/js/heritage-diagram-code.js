@@ -298,7 +298,7 @@
         },
     };
 
-    const OPTIONS = [C('cdgTheme', 'Thème (Mermaid)', 'select', {choices: THEMES}), C('cdgSize', 'Taille (%)', 'range', {min: 30, max: 200, step: 10, def: 100}),
+    const OPTIONS = [C('cdgTheme', 'Thème (Mermaid)', 'select', {choices: THEMES}), C('cdgSize', 'Taille de l’image', 'range', {unit: '%', min: 30, max: 200, step: 10, def: 100}),
         C('cdgFont', 'Police', 'select', {choices: FONTS}), C('cdgMain', 'Couleur principale', 'color', {def: '#4e79a7'}), C('cdgLine', 'Couleur des traits', 'color', {def: '#333333'})];
     if (!K[KIND]) K[KIND] = {icon: '📈', label: 'Diagramme en code (Mermaid, Vega-Lite, Graphviz)', group: 'Schémas', render, resolve, dataPane, fromApp, dataSig: s => `${cdgOf(s).lang}\u0001${s.__cdgSrc ?? cdgOf(s).src}`, noLegend: true, noSheet: true, noCrit: true, vector: true,
         multi: false, multiWhy: 'Un diagramme écrit en code : ses données sont celles du code (ou « ⤓ Insérer mes données »).',

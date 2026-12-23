@@ -163,7 +163,7 @@
         const plan = box.querySelector('[data-sc2-plan]'); if (!plan) return;
         const doc = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(i18n('Plan d’accès'))}</title><style>body{font:14px/1.45 system-ui,sans-serif;color:#000}table{border-collapse:collapse}td,th{border:1px solid #000;padding:4px 8px;text-align:left}</style></head><body>${plan.outerHTML}</body></html>`;
         if (window.LCNDA_UI?.printDocument) return window.LCNDA_UI.printDocument(doc);
-        window.print();
+        window.print(); // secours
     }
 
     ext.sc2Outils = {relire, txMount, noaaInto, fondsHtml, parisLink, parisUrl, trips, tripsMenuHtml};

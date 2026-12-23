@@ -156,7 +156,7 @@
     function phonCodes(detail) {
         const me = detail?.person; if (!me || hiddenP(me)) return '';
         const R = window.LCNDA_RFR, names = [];
-        [me.last_name, ...arr(detail.variants).map(v => v.last_name)].forEach(n => { n = String(n || '').trim(); if (n && !names.some(x => F.fold(x) === F.fold(n))) names.push(n); });
+        [me.last_name, ...arr(detail.variants).filter(v => v.type !== 'misread').map(v => v.last_name)].forEach(n => { n = String(n || '').trim(); if (n && !names.some(x => F.fold(x) === F.fold(n))) names.push(n); });
         if (!names.length) return '';
         const rows = names.map(n => { const k = R?.nameKeys ? R.nameKeys(n) : null; return {n, ph: k?.phon || (R?.phon ? R.phon(n) : ''), sx: soundexFr(k?.bare?.join?.(' ') || n)}; });
         const groups = {}; rows.forEach(r => { if (r.ph) (groups[r.ph] ||= []).push(r.n); });

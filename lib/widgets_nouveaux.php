@@ -103,7 +103,7 @@ function wn_surname_day(PDO $pdo, array $q): array
     $g = $cands[$i];
     $variants = [];
     if (db_table_exists($pdo, 'name_variants') && $g['ids']) {
-        $s = $pdo->query('SELECT DISTINCT trim(last_name) AS v FROM name_variants WHERE person_id IN (' . implode(',', array_slice($g['ids'], 0, 5000)) . ") AND trim(COALESCE(last_name,''))<>''");
+        $s = $pdo->query('SELECT DISTINCT trim(last_name) AS v FROM name_variants WHERE person_id IN (' . implode(',', array_slice($g['ids'], 0, 5000)) . ") AND COALESCE(type,'')<>'misread' AND trim(COALESCE(last_name,''))<>''");
         foreach ($s->fetchAll(PDO::FETCH_COLUMN) as $v) { if (wn_fold((string) $v) !== $g['key']) { $variants[(string) $v] = true; } }
     }
     arsort($g['names']); arsort($g['places']);

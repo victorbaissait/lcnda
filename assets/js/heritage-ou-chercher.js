@@ -120,7 +120,7 @@
     function paramsOf(data, ctx) {
         let p = null;
         try {
-            const wctx = A().webSearchContext(data.detail);
+            const wctx = A().webSearchContext(data.detail); if (data.tryLast) wctx.last = data.tryLast; // 🔤 une autre écriture de son nom (nameSelect) : pour chercher, jamais pour nommer
             const life = A().webSearchLifeRange ? A().webSearchLifeRange(wctx) : {from: ctx.by, to: ctx.dy};
             p = A().webSearchParams(wctx, {years: true, y1: life.from, y2: life.to, place: wctx.places?.[0]?.value || '', spouse: ''});
         } catch (_) { p = {first: ctx.first, last: ctx.last, name: ctx.name, place: ctx.places[0] || '', y1: ctx.by, y2: ctx.dy, year: ctx.by, q: `"${ctx.name}"`}; }
@@ -128,6 +128,19 @@
         return {...p, birthYear: p.birthYear || ctx.by || '', deathYear: p.deathYear || (ctx.deathKnown ? ctx.dy : ''), dept: d?.code || '', deptCode: d?.code || '', deptName: d?.name || '', county: d?.name || '',
             adUrl: d?.url || '', country: ctx.birthCountry ? (C().COUNTRY_NAME[ctx.birthCountry] || '') : '', port: p.place || '', insee: ''};
     }
+    /** 🔤 chercher sous une autre écriture de son nom (une mauvaise lecture rangée par 🧾 « La mort vue par le fisc », un autre nom) ; rien s'il n'y en a pas */
+    function nameSelect(view) {
+        let names = []; try { names = A().webSearchContext(view.data.detail).names || []; } catch (_) {}
+        const cur = view.data.tryLast || names[0]?.value;
+        return names.length ? `<p class="ouc-last"><label>${esc(i18n('Chercher sous le nom'))} <select data-ouc-last>${names.map(n => `<option value="${esc(n.value)}"${n.value === cur ? ' selected' : ''}>${esc(n.label)}</option>`).join('')}</select></label></p>` : '';
+    }
+    document.addEventListener('change', e => {
+        if (!e.target.matches?.('[data-ouc-last]')) return;
+        const box = e.target.closest('[data-ouc-view]'), view = viewOf(e.target); if (!view?.data) return;
+        view.data.tryLast = e.target.selectedIndex > 0 ? e.target.value : '';
+        VIEWS.forEach(v => { if (v.data === view.data) v.redraw?.(); });
+        box?.querySelector('[data-ouc-last]')?.focus();
+    });
     /** les propositions rangées pour une personne */
     function suggest(data, {free = freeOnly()} = {}) {
         const ctx = C().context(data.raw);
@@ -181,7 +194,7 @@
         try {
             const r = await post('save_archive_digest', {id: 0, archive_service: x.site.label.slice(0, 200), archive_url: x.site.href, template_key: `ouc:${x.site.key}`.slice(0, 120), record_type: 'autre', status,
                 result: result === 'review' ? '' : result, city_name: ctx.places[0] || '', department: (ctx.birthDept || ctx.depts[0])?.name || '', year_text: C().lifeText(ctx),
-                searched: `${ctx.name} — ${x.site.label}${x.reasons[0] ? ` (${x.reasons[0]})` : ''} — proposé par « Où chercher ? »`.slice(0, 900), sought_ids: [pid]});
+                searched: `${ctx.name}${view.data?.tryLast ? ` (« ${view.data.tryLast} »)` : ''} — ${x.site.label}${x.reasons[0] ? ` (${x.reasons[0]})` : ''} — proposé par « Où chercher ? »`.slice(0, 900), sought_ids: [pid]});
             id = Number(r?.id || 0);
         } catch (e) { A().toast(e.message, 'error', {retry: () => markSearched(view, x, result)}); return; }
         await refreshView(view);
@@ -239,7 +252,8 @@
         x.p = view.res.p; e.preventDefault(); e.stopPropagation(); UI().contextMenu(e, menuItems(view, x), {title: x.site.label});
     }, true);
     async function refreshView(view) {
-        try { view.data = await loadPerson(view.pid, {fresh: true, detail: view.data?.detail}); } catch (_) {}
+        const last = view.data?.tryLast || '';
+        try { view.data = await loadPerson(view.pid, {fresh: true, detail: view.data?.detail}); if (last) view.data.tryLast = last; } catch (_) {}
         view.redraw?.();
     }
 
@@ -283,7 +297,7 @@
             const top = view.res.list.slice(0, BLOCK_N);
             const n = view.res.list.length, done = view.res.searched.length;
             box.innerHTML = `<p class="ouc-intro">${i18n('Les sites les plus utiles pour {name}, d’après ses lieux, ses dates et ce qui manque. Chaque site s’ouvre dans ton navigateur, son nom déjà rempli.', {name: esc(view.res.ctx.name)})}</p>
-                ${shortcutsHtml(view.res, pid)}${topTipHtml(view.res, pid)}${freeToggle()}${top.length ? listHtml(top, {compact: true}) : A().empty('Aucun site à proposer pour cette fiche.', {icon: '🌍', hint: 'Ajoute un lieu ou une date : les propositions s’affinent.'})}
+                ${nameSelect(view)}${shortcutsHtml(view.res, pid)}${topTipHtml(view.res, pid)}${freeToggle()}${top.length ? listHtml(top, {compact: true}) : A().empty('Aucun site à proposer pour cette fiche.', {icon: '🌍', hint: 'Ajoute un lieu ou une date : les propositions s’affinent.'})}
                 <p class="ouc-foot">${n > BLOCK_N ? `<button type="button" class="link-button" data-ouc-page="${pid}">${i18n('Voir les {n} autres propositions ↓', {n: n - BLOCK_N})}</button>` : ''}${done ? ` <span class="muted">· ✓ ${plural(done, 'site déjà cherché', 'sites déjà cherchés')}</span>` : ''}${view.res.hidden ? ` <span class="muted">· ${plural(view.res.hidden, 'site payant caché', 'sites payants cachés')}</span>` : ''}</p>`;
         };
         // le bloc grandit une fois rempli : si on est plus bas dans la fiche (adresse #personnes/1/documents…), rien ne bouge à l'écran
@@ -444,7 +458,7 @@
                 }
                 return `<div class="ouc-empty" role="status"><div class="ouc-empty-ico" aria-hidden="true">${esc(icon)}</div><p><b>${esc(text)}</b></p>${hint ? `<p class="muted">${esc(hint)}</p>` : ''}<p class="ouc-empty-act">${actions.join('')}</p></div>`;
             }
-            body.innerHTML = `<div class="ouc-facts" aria-label="Ce qui compte pour choisir">${facts.map(x => `<span class="ouc-fact">${esc(x)}</span>`).join('')}</div>
+            body.innerHTML = `<div class="ouc-facts" aria-label="Ce qui compte pour choisir">${facts.map(x => `<span class="ouc-fact">${esc(x)}</span>`).join('')}</div>${nameSelect(view)}
                 <div data-ouc-bar-slot></div>${chipsHtml}${fromHtml}
                 <div class="ouc-bar"><div class="ui-filters" role="tablist">${tabs.map(([k, l, short]) => `<button type="button" role="tab" aria-selected="${view.tab === k}" class="${view.tab === k ? 'is-active' : ''}" data-ouc-tab="${k}"><span class="ouc-tab-long">${esc(l)}</span><span class="ouc-tab-short">${esc(short)}</span></button>`).join('')}</div>
                 <button type="button" class="button small secondary" data-ouc-open-person="${view.pid}">↗ Fiche</button><button type="button" class="button small secondary" data-ouc-wall-toggle>${view.data.raw.wall?.manual ? '🧱 Ne plus bloquer ici' : '🧱 Je bloque ici'}</button></div>

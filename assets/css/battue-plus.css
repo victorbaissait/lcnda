@@ -35,8 +35,8 @@
 .bp-found { font-weight: 800; }
 
 /* fenêtres */
-dialog.bp-dlg { width: min(720px, calc(100vw - 24px)); max-width: calc(100vw - 24px); border: 2px solid var(--bp-ink); border-radius: 0; box-shadow: 6px 6px 0 var(--bp-shadow); }
-dialog.bp-dlg.h-modal-wide { width: min(980px, calc(100vw - 24px)); }
+dialog.bp-dlg { width: var(--modal-m); max-width: calc(100vw - 24px); border: 2px solid var(--bp-ink); border-radius: 0; box-shadow: 6px 6px 0 var(--bp-shadow); }
+dialog.bp-dlg.h-modal-wide { width: var(--modal-l); }
 .bp-dlg [data-bp-body] { display: grid; gap: 10px; min-width: 0; }
 .bp-dlg [data-bp-body] label { display: grid; gap: 4px; min-width: 0; }
 .bp-dlg [data-bp-body] label.checkbox-line { display: flex; gap: 8px; align-items: center; }
@@ -76,7 +76,7 @@ dialog.bp-dlg.h-modal-wide { width: min(980px, calc(100vw - 24px)); }
 .bp-fmt { flex-wrap: wrap; }
 
 /* 📱 mode archives : gros boutons, une colonne, 390 px */
-dialog.bp-mobile { width: min(480px, calc(100vw - 12px)); max-height: calc(100dvh - 12px); }
+dialog.bp-mobile { width: var(--modal-s); max-height: calc(100dvh - 12px); }
 .bp-mobile [data-bp-m] { display: grid; gap: 10px; }
 .bp-m-com { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 6px; }
 .bp-m-sel { font-size: 1.05rem; min-height: 48px; }

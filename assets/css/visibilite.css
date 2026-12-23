@@ -24,7 +24,7 @@
 .vis-lock.is-corner { position: absolute; top: 6px; left: 6px; z-index: 2; margin: 0; padding: 3px 4px; background: var(--vis-card); border: 1.5px solid var(--vis-ink); box-shadow: 2px 2px 0 var(--vis-shadow); pointer-events: none; }
 
 /* le panneau « 🔒 Visibilité… » */
-.vis-dlg { width: min(520px, calc(100vw - 24px)); max-width: calc(100vw - 24px); box-sizing: border-box; border: 2px solid var(--vis-ink); border-radius: 0; box-shadow: 6px 6px 0 var(--vis-shadow); }
+.vis-dlg { width: var(--modal-s); max-width: calc(100vw - 24px); box-sizing: border-box; border: 2px solid var(--vis-ink); border-radius: 0; box-shadow: 6px 6px 0 var(--vis-shadow); }
 .vis-dlg h2 { overflow-wrap: anywhere; }
 .vis-body { display: grid; gap: 12px; }
 .vis-opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1.5px solid var(--vis-ink); background: var(--vis-card); cursor: pointer; }

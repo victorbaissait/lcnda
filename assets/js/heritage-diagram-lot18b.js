@@ -564,7 +564,7 @@
             options: [C('t1', 'Village : moins de (habitants)', 'number', {def: 500}), C('t2', 'Bourg : moins de (habitants)', 'number', {def: 2000}), C('t3', 'Ville : moins de (habitants)', 'number', {def: 20000}), PALETTE_OPT]},
         cousinnear: {icon: '💞', label: 'Plus c’est près, plus c’est cousin ?', group: 'Couples et familles', render: cousinnear, sample: sampleCousin,
             help: 'Un point par couple : la distance entre les lieux de naissance des époux (à vol d’oiseau) et leur consanguinité F (méthode de Wright). Dessous, pour chaque distance, la part des couples qui avaient un ancêtre commun : se marie-t-on entre cousins quand on vit au même village ?',
-            grids: [{key: 'rows', label: 'Les couples', cols: [C('couple', 'Couple'), C('km', 'Distance (km)', 'number'), C('F', 'Consanguinité F (%)', 'number'), C('year', 'Mariage (année)')]}],
+            grids: [{key: 'rows', label: 'Les couples', cols: [C('couple', 'Couple'), C('km', 'Distance', 'number', {unit: 'km'}), C('F', 'Consanguinité F', 'number', {unit: '%'}), C('year', 'Mariage (année)')]}],
             options: [C('logX', 'Échelle logarithmique des distances', 'check', {def: true}), C('showZero', 'Montrer les couples sans ancêtre commun', 'check', {def: true}), C('color', 'Couleur des couples apparentés', 'color', {def: '#c2185b'}), C('zeroColor', 'Couleur des autres couples', 'color', {def: '#9aa4b1'})]},
         elasticage: {icon: '🧓', label: 'Âge élastique (l’âge écrit dans chaque source)', group: 'Ma recherche', render: elasticage, sample: sampleElastic,
             help: 'Pour une personne, l’année de naissance que suggère chaque âge écrit (recensements, mariage, décès), en points autour de la vraie date : on voit les âges arrondis, l’âge qui « rajeunit » au fil des recensements, et les sources à ne pas croire sur parole.',
@@ -576,7 +576,7 @@
             options: [C('mode', 'Valeurs', 'select', {choices: [['', 'Nombres'], ['share', 'Parts (100 %)']]}), C('sort', 'Ordre', 'select', {choices: [['', 'Par total'], ['witness', 'Par présence dans les actes des autres']]}), C('top', 'Personnes au plus', 'range', {min: 3, max: 40, def: 12}), PALETTE_OPT]},
         worktime: {icon: '🔥', label: 'Où va mon temps de recherche', group: 'Ma recherche', render: worktime, sample: sampleWork,
             help: 'Chaque fiche (ou chaque branche) placée selon le travail qu’elle t’a demandé (modifications du journal, ou temps chronométré) et ce qu’on en sait (complétude) : en bas à droite, la zone rouge des ancêtres sur lesquels on s’acharne sans progrès.',
-            grids: [{key: 'rows', label: 'Les fiches', cols: [C('who', 'Qui'), C('edits', 'Modifications (ou minutes)', 'number'), C('score', 'Complétude (%)', 'number'), C('branch', 'Branche'), C('last', 'Dernière modification')]}],
+            grids: [{key: 'rows', label: 'Les fiches', cols: [C('who', 'Qui'), C('edits', 'Modifications (ou minutes)', 'number'), C('score', 'Complétude', 'number', {unit: '%'}), C('branch', 'Branche'), C('last', 'Dernière modification')]}],
             options: [C('view', 'Montrer', 'select', {choices: [['', 'Une bulle par fiche'], ['branch', 'Une bulle par branche']]}), C('measure', 'Le travail compté en', 'select', {choices: [['', 'Modifications'], ['minutes', 'Minutes chronométrées']]}), C('logX', 'Échelle logarithmique', 'check', {def: true}),
                 C('hotColor', 'Couleur : beaucoup de travail', 'color', {def: '#d7301f'}), C('coolColor', 'Couleur : peu de travail', 'color', {def: '#2b8cbe'})]},
     };

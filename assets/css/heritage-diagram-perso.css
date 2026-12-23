@@ -46,6 +46,19 @@
 /* 🗺 Fond de carte (heritage-diagram-fond-carte.js) : l’opacité et son chiffre sur une ligne */
 .h-fdc-op{display:flex;gap:8px;align-items:center;min-width:0}.h-fdc-op input{flex:1 1 auto;min-width:0}.h-fdc-op output{flex:0 0 auto;font-variant-numeric:tabular-nums;font-size:12px}
 .h-fdc-chips{display:flex;flex-wrap:wrap;gap:4px;min-width:0}.h-fdc-chips .button{margin:0}
+/* 🛰 Vue d’en haut (heritage-diagram-haut.js) : cinq parties qui se déplient ; un curseur et son chiffre sur une ligne */
+.h-vh{display:grid;gap:7px;min-width:0}.h-vh .ui-hint{margin:6px 0 0}
+.h-vh-part{border:1px solid var(--line,#d9dde3);min-width:0;padding:0 9px}.h-vh-part[open]{padding-bottom:9px}
+.h-vh-part>summary{cursor:pointer;font-weight:700;font-size:13px;padding:8px 0;list-style:none;display:flex;align-items:center}
+.h-vh-part>summary::-webkit-details-marker{display:none}.h-vh-part>summary::after{content:'▸';margin-left:auto;color:var(--muted,#6b7280);font-weight:400}.h-vh-part[open]>summary::after{content:'▾'}
+.h-vh-part>*+*:not(summary){margin-top:7px}
+.h-vh-r{display:flex;align-items:center;gap:8px;min-width:0}.h-vh-r input[type=range]{flex:1 1 90px;min-width:0}.h-vh-r output{flex:0 0 auto;min-width:5.4em;font-variant-numeric:tabular-nums;font-size:12px;overflow-wrap:anywhere}
+.h-vh-r .link-button,.h-vh-c .link-button{flex:0 0 auto;min-width:28px;min-height:28px}
+.h-vh-c{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto}
+.h-vh-cm{display:flex;align-items:center;gap:6px;min-width:0}.h-vh-cm input[type=number]{width:5.6em;flex:0 1 5.6em}
+.h-vh-act{display:flex;flex-wrap:wrap;gap:6px;min-width:0}.h-vh-act .button{margin:0}
+.h-vh-pins{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.h-vh-pin{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line,#d9dde3);padding:0 4px;min-width:0}.h-vh-pin.on{border-color:var(--blue,#0066cc);box-shadow:0 0 0 1px var(--blue,#0066cc)}.h-vh-pin .link-button{min-height:30px;min-width:28px}
 /* 🧭 Projection (heritage-diagram-projections.js) : un lieu et son bouton ; longitude et latitude côte à côte */
 .h-prj-place input{min-width:0;width:100%}.h-prj-place .button{margin:0;justify-self:start}
 .h-prj-route{margin:4px 0 6px 1.4em;padding:0;max-height:12em;overflow:auto}.h-prj-route li{overflow-wrap:anywhere}.h-prj-route .link-button{min-width:24px;min-height:24px}

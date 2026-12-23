@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1763 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1805 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -874,6 +874,22 @@ An investigation (✏️ Organise → “＋ Add a block”) and a Note (“＋ 
 
 The same library (“＋ Add a block” in an investigation, “＋ Block” in a Sheet) also offers, in an investigation only: 👥 Candidates side by side, ⛪ Neighbouring parishes (from the outlines shipped with the app), 📖 Register abstraction (the noted records are added to the database in one go, with “↶ Undo”), 🧬 DNA matches, ✅ Proof checklist, 🎯 Suggested next step, 🔤 Illegible words (with a sheet to print), 📊 Confidence level per fact (in red when a fact has only one source) and 📆 Investigation calendar (month view). In an investigation and in a Sheet: 🌍 Context of time and place, 📰 Press review, 🧮 Date calculation (Sheet only: the investigation already has it), 📤 Shareable version (with no living person or confidential record), 📎 Attached files (PDF, spreadsheet, text or .eml email, 8 MB at most), 💬 Discussion thread (guest devices read it without writing), 🔐 Private block (never shown in viewing mode, never printed, exported or shared), 🏷 Keywords (they filter the list of investigations or Sheets), 🛤 A life’s journey (a line on the offline map), 🏠 History of an address, 📐 Annotated cadastral map, 🗣 Oral testimony (the recording stays in your media), 📸 Photo to date, 📚 Bibliography, 🌐 Where to look for this place, 🧠 Mind map (bubbles to drag, or with the keyboard using Tab and the arrow keys), 🗂 Table of contents and 🔁 What changed. Like the others: rename, icon and colour with ✎, “↶ Undo” for every action, templates without the content, read-only in viewing mode, everything prints, and every source has its ↗. Nothing is sent online.
 
+### What is a tax-office index of deaths, and where can I find it?
+
+A register kept by the registration office (Enregistrement), now in the departmental archives (series Q). Every three months, the town halls sent it the list of the dead. From 1825 on, it is called the “index of estates and absences” (table des successions et absences). Next to the name, the office writes “néant” (nothing), or an estate declaration with its date and number. To use it: in an investigation, “✏️ Organise” → “＋ Add a block” → “🧾 Death as the taxman saw it”, then copy the line. On a person’s record: “＋ Block”. From an “Estate” record index: “🧾 Turn it into a document”.
+
+### What do “certificat d’indigence” and “néant” mean?
+
+The mayor certifies that the person left nothing (certificate of poverty), and the office has nothing to claim (“néant”: nothing). This holds for that office only: before 1901, land lying elsewhere was declared elsewhere. A will or a deed at a notary’s may also exist in spite of “néant”. That is why the app writes “nothing to declare at this office”, never “this person had nothing”.
+
+### Why did the app close some leads? How do I reopen them?
+
+Because the line says “néant”: the estate, the inventory and the will are unlikely to exist. The reason is written on each lead, with its “unless”. “↩ Reopen” makes it to do again, and the estate is suggested in your research once more. In “⚙️ Settings” → “Advanced settings”: “Suggest it to me” lets you decide lead by lead, and “Never close” prevents any closing. In an investigation, closed leads can also be read in “🗑 What I ruled out and why”.
+
+### An index misspells their surname: how do I keep that spelling?
+
+File it as a “misreading”: block “🧾 Death as the taxman saw it” → “🔤 Where does the mistake come from?”. Write what you read in the death record, in the list, in the register and in the index: the app shows where the mistake begins. Searches try this spelling, and the real surname changes nowhere. A misreading is never shown as a name the person used, and it is left out of GEDCOM exports. If the person really used that name, choose “another name used”.
+
 ### Where do I create my own chart or diagram?
 
 Everything is done in Settings → Chart editor (formerly called “Statistics editor”): “＋ New chart” (with your own figures or the app’s) and “＋ New diagram” (hemicycle, timeline of a group, organisation chart…). All your charts and diagrams are gathered in Lists → “Charts and diagrams”, as a list or as cards with their thumbnail, where you can search, filter, sort and create others. Charts → “My diagrams” and “My charts” also show them in large. Your charts are stored in your genealogy: they follow the backup and another computer, and can be found in the quick search (⌘K).
@@ -941,6 +957,10 @@ In “＋ New diagram”, “Maps” group: 🧭 the migration map. Each row is 
 ### How do I colour the communes (towns) on a map, or see Paris in large?
 
 In the map coloured by area, Settings → “Level of detail” → “Communes (towns)”, for France (overseas included), Belgium, Switzerland and Luxembourg. One row per commune: its INSEE (35238) or official code, or its name; if there are several communes with the same name (Saint-Martin…), add the department: “Saint-Martin (Gers)”, “Saint-Martin 32”; otherwise the row is flagged “namesakes” under the map. The arrondissements of Paris, Lyon and Marseille and the former merged communes are recognised. “From the app” attaches each place by its INSEE code, then its name and department. To see the communes of a single department, choose “Part of the map” → “Zoom on a department…” and type its name or number. On maps of France, “Zoomed inset on Île-de-France” shows Paris and the inner suburbs (or the whole region) in large in a free corner (under the map on a phone), with the same colours, labels and tooltips.
+
+### How do I make a map of the US counties?
+
+In “＋ New diagram”, group “Maps”, pick “🗺️ Map coloured by area” or “🚩 Flag map”. In “🎛️ Settings”: Map → “🌍 Another country…”, Country → “United States”, Level of detail → “Counties”. The 3,142 counties are there, with Alaska and Hawaii in their frames and the state borders on top. In “🧾 Data”, “＋ All areas of the map” writes one line per county: all that is left is to paste your column of figures. For just a few colours, choose “By classes (bands)”, then “One colour per class…”, and write your words in the legend. “🏙 Cities shown…” places a dot, a line and a label beside the map. The “＋ All areas of the map” button also works for departments, regions and other countries.
 
 ### How do I see on a map where my ancestors were born (or married, died), one point per event?
 
@@ -4679,6 +4699,154 @@ Yes. In “🧮 Sudoku”, choose “The kind of sudoku”: “Classic”, “Ki
 ### Are there games for toddlers (ages 2 to 5)?
 
 Yes: open the Game, “＋ New game”, then “🧸 For the little ones”. An adult chooses the number of pairs (2 to 6) and the voice, then “▶ Open the little ones’ corner”: a big screen with nothing to read and four big buttons — 🃏 portrait pairs, 🙈 peekaboo (a portrait behind a curtain), 👤 shadows (find the object from the old days), 🫧 bubbles that say the ancestor’s first name (with the computer’s voice if there is one). No timer, never lost, no link to the outside, never a living person or a confidential record. To leave: hold 🔒 down for 2 seconds. You will also find the “For the little ones” sudoku, the toddlers’ picture book and the tree to colour in.
+
+### Where do these games come from, and may we use them?
+
+They are traditional games, with no known author, or so old that anyone may use them: pachisi comes from India, surakarta from Java, konane from Hawaii, the village skittles from France. The drawings and rule texts are those of the app. Beside the board, “How to play” ends with a 📜 line that says where the game comes from, with a link ↗ to read more. Games sold in shops, with an author or a brand, are not included.
+
+### How do I capture a piece in surakarta?
+
+Open the Game, “＋ New game”, then choose “🐚 Surakarta, the game of eight loops”. Normally a piece moves one step, in the eight directions. To capture, it slides along a line, passes through at least one corner loop, and stops on the first piece it meets: if that piece is the opponent's, it is taken. The path must be clear up to there. Touch one of your pieces: its moves and captures are marked on the board, and “💡” shows you a good move. Whoever takes all of the other's pieces wins.
+
+### How do I play with two on the same screen, or with twenty on our phones?
+
+For each player, write a name, or let the computer take the place. On the same screen, each plays in turn; if a game has cards to hide, the app first asks you not to let the screen be seen. To play on phones, in the app installed on the computer: during the game, “⋯” then “Each on their own phone…”. Each person, on the home wifi, scans the QR code, types the code and chooses their place; a place without a phone is played on the computer. Nothing goes through the Internet, and the phones only see the game, never your family tree. From a browser, play on the same screen.
+
+### How do I put my ancestors’ portraits on the discs, the skittles or the dice?
+
+When you set up the game, set “The discs” to “Ancestor portraits”: the app takes deceased ancestors from your tree, with their photo, or their initials if they have none. At the skittles alley, each skittle already carries an ancestor. For the dice, choose “Pictures”: six portraits, or your own photos. At the barrel, the portrait goes above the frog's mouth and is never cut off. A living person or a confidential record never appears.
+
+### How do I change a game’s rule to match my village’s?
+
+Start with the game’s settings: the size, the number of pieces, the variants, the length. For the rest, open “⚙️ Advanced settings” and write your rule in “The rule of my village or my family”: it shows beside the board and is printed with it. The computer does not read this sentence: it only plays with the chosen settings. Keep your way of playing with “💾 Saved settings”: you will find it again at the next family get-together.
+
+### How do I play with a record of my own in “The torn record”?
+
+In “📜 The torn record”, set “The deed” to “The image I choose”, then take a photo of a record, a letter or a postcard. The app tears it into 6, 12, 20 or 35 pieces; your image, however, does not change. Choose whom the question is about, and the app builds it from their card: a year, a place, a trade. You can also write it yourself: “⚙️ Advanced settings” → “The question” → “My own”, with the right answer and two wrong ones. For a surprise, choose “A record from my database, at random”.
+
+### How do I make a puzzle with the ancestors of my village?
+
+Open “🏘 The village puzzle” and keep “Ancestors from the same village”: the app searches your tree for deceased people who lived in the same place, and makes a new puzzle each game, with their real trades, their villages and their years of birth. If there are not enough people, it invents neighbours. In “⚙️ Advanced settings”, choose how many neighbours, what must be found, and whether the hints are short or told like a rumour.
+
+### Where do I print a game board or the sheet for a playground game?
+
+During the game, “⋯” then “Print the board and the rules…”. Choose the game as it is, the starting board with its rules and the pieces to cut out, or the rules alone. For beret, sparrowhawk or candle, open “🏃 Playground games, seen from above” and press “Print the sheet…”: one page per game, with the pitch, the equipment and the rules, to take outside. To change the layout, “⋯” then “📐 Improve in the layout workshop”.
+
+### How do I play konane, the draughts of Hawaii?
+
+Open the Game, “＋ New game”, then choose “🌋 Konane, the draughts of Hawaii”. The board is full, except two squares. Touch one of your pieces, then its landing square: it jumps straight over an opponent's piece, and that piece is removed. Whoever can no longer jump has lost, even if they took more pieces. The most useful setting is “Size”: 6 × 6 to learn in 5 minutes. Tick “An ancestor to find”: each removed piece shows a letter of their name. This game comes from Hawaii, where it was already played in 1778.
+
+### How do I play the hare and the three dogs?
+
+Open the Game, “＋ New game”, then choose “🐇 The hare and the three dogs”. The dogs move forward or sideways, never backwards; the hare goes wherever it likes. The dogs win if they block it, the hare wins if it gets behind them. With a child, set “The computer makes mistakes” to “Once in two”: they will have real chances. You can also play with a poacher who has an ancestor's face, chased by three rural guards. French soldiers played it in the 19th century.
+
+### What are the five games drawn in the sand, and how are they played?
+
+Open the Game, “＋ New game”, then choose “🏝 Five games drawn in the sand”. The setting “The game” offers pong hau k’i (China), yoté (West Africa), seega (Egypt), achi (Ghana) and the five fields (Korea). The rules fit in four lines, written beside the board. Start with pong hau k’i: two pieces each, and whoever can no longer move has lost. For a family reunion, write the family name: it appears under the board. Then “⋯” and “Print the board and the rules…”: the sheet holds the board, the rules and the pieces to cut out.
+
+### How do I play pachisi, the race round the cross?
+
+Open the Game, “＋ New game”, then choose “🏁 Pachisi, the race round the cross”. Touch the cowrie shells to throw them: the number of openings facing up tells how far you move, then you choose your piece. Each piece leaves the centre, goes round the cross and returns to the centre; if it lands on an opponent's piece, it sends it back to the start, except on a square marked with a cross. The most useful setting is “Pieces each”: one for a quick race, four for real choices, but a long game. Each colour is a branch of your family, and each piece can show an ancestor's portrait. This game comes from India: it is the ancestor of the little horses.
+
+### How do I play four-row mancala (hus, omweso, bao)?
+
+Open the Game, “＋ New game”, then choose “🌱 The four-row mancala”. Tap one of your marked pits: its seeds are sown one by one. If the last one lands in a full pit, you carry on with those seeds; in front of a full opponent pit, you take the seeds from across. The most useful setting is “Which mancala?”: hus is the simplest, omweso lets you sow backwards, bao is the richest. The full rule, with what has been simplified, opens with “?” during the game. These games come from Namibia, Uganda and Zanzibar.
+
+### How do I play the toton, the spinning top that decides?
+
+Open the Game, “＋ New game”, then choose “🌀 Toton”. Tap the top: it spins, then stops, and the face outlined in blue tells you whether you take the whole pot, half of it, nothing, or put in a bean. After ten turns, whoever has the most beans wins. The most useful setting is “What we play”: beans, forfeits, or questions about your ancestors, with the answers. The button “Print the top to cut out…” gives you a real paper top, to play without a screen. Its name comes from the Latin “totum”, “all”: the face that wins everything.
+
+### How do I play the six-picture cubes with my photos?
+
+Open the Game, “＋ New game”, then choose “🧊 The six-picture cubes”. Tap a cube to turn it; when all the cubes show the same picture, the puzzle is solved. If you need help, “💡 A right cube” puts one in the right direction. The most useful setting is “Pictures”: the six drawings in the app, six ancestor portraits, or your own photos. You can also print the pictures and glue them onto real wooden cubes. These boxes used to be found in children’s rooms in the 19th century.
+
+### How do I prepare playground games for the cousins’ get-together?
+
+Open the Game, “＋ New game”, then choose “🏃 Playground games, seen from above”. Take one of the nine games, from the béret to the chandelle, and press “▶ See the motion”: each one is a counter, and the blue arrows show who runs where. The most useful setting is “The names”: with the guests of a cousins’ get-together, the teams sort themselves out, balanced by branch, by age or at random. This list goes nowhere, and a visitor never sees it. The button “Print the sheet…” gives one page per game, to take outside. These games come from school playgrounds and parish youth clubs.
+
+### How do I play spillikins?
+
+Open the Game, “＋ New game”, then choose “🥢 Spillikins”. Tap a stick that has nothing resting on it: you win it and play again; if another lies on top, everything moves and it is the next player’s turn. Each stick carries an ancestor: the further down the tree they are, the more lines and points they have. Playing alone, the goal is to empty the table before three mistakes. The most useful setting is “How a stick is removed”: by touch, or by drawing it out gently without trembling. Spillikins has been played in France since at least the 17th century.
+
+### How do I play skittles with my ancestors?
+
+Open the Game, “＋ New game”, then choose “🎳 Skittles”: each skittle carries an ancestor, and the oldest is in the middle. The plan on the right shows the ones that have fallen. Slide your finger or mouse from the ball towards the skittles, then let go; the further you go, the harder it goes. On the keyboard, set “Aim” and “Strength”, then press “Roll”. The most useful setting is “The rule”: as many skittles as possible, an exact total, or keeping the king standing. With little ones, choose the ready-made set “With the little ones”: six skittles and the biggest ball. It is a village game all over France, and the eight-pin skittles of Aveyron have had their rules written down since 1912.
+
+### How do I play the barrel game, the frog game?
+
+Open the Game, “＋ New game”, then choose “🐸 Toad in the hole”. Tap “Aim”: an upright bar goes back and forth; stop it, then stop the lying bar, and the disc goes where they cross. The frog’s mouth is the smallest and is worth the most; the last disc counts double. The most useful setting is “The speed of the bars”: the slowest helps little ones. If you prefer, “How to aim” lets you slide your finger to the hole. This game was found in inns in almost every region of France.
+
+### How do I turn my tree into a dartboard?
+
+Open the Game, “＋ New game”, then choose “🎯 The ancestors’ target”: you are in the centre, and each slice is an ancestor of your tree. Tap “Move the aim”, then tap again to throw; the further the ring, the more it scores. An empty square counts double: that ancestor is still to be found. The most useful setting is “The hand trembles”: from 1, barely, to 5, a lot. To remember names, choose the rule “Hit the requested ancestor”. Target shooting is several centuries old; this target, made from your tree, is an idea of the app.
+
+### How do I play Dots and Boxes?
+
+Open the Game, “＋ New game”, then choose “✏️ Dots and Boxes”. Each player draws a line between two neighbouring dots. Whoever closes a square writes their initial in it and plays again; at the end, whoever has the most squares wins. The most useful setting is “Squares per side”: 3 for a two-minute game, 9 for a long one. When everything is closed, each player’s squares show the ancestors of their branch. This game comes from France: the mathematician Édouard Lucas published it in 1889 under the name “pipopipette”.
+
+### How do I play the five-point cross?
+
+Open the Game, “＋ New game”, then choose “✳️ The Five-Point Cross”. On each turn, tap an empty place that lines up five points: the line is drawn. If several lines pass through this point, tap the end of the one you want. The most useful setting is “Show the possible dots”: untick it once you understand. Each added point carries the number of an ancestor: your score says how far up the tree you have climbed. This game comes from 20th-century students’ notebooks, and the known record is 178 lines, found by computer in 2011.
+
+### How do I play “Get the Wardrobe Out”?
+
+Open the Game, “＋ New game”, then choose “🚪 Get the Wardrobe Out”. Slide the furniture with your finger into the empty spaces, until the big wardrobe reaches the exit, at the bottom in the middle. The button “💡 Good move” always shows a move on the shortest path. The most useful setting is “The house”: 8 moves to learn, 81 for the patient, or a random room, with as many moves as you like. If your tree has a probate inventory or a marriage contract, the furniture carries the words of that deed. It is an old sliding-block puzzle: its oldest known version dates from 1909.
+
+### How do I redo my grandparents’ kitchen floor, and print it?
+
+Open the Game, “＋ New game”, then choose “🟦 The kitchen tiles”. Tap a tile: it turns a quarter turn. The game is over when your floor matches the model. The most useful setting is “Tiles per side”: 4 for little ones, 10 for the patient. With “The pattern to remake”, you can start from a photo of the floor; under the board, two buttons print it as wallpaper or as a book cover. The diagonally cut tile was presented in Paris in 1704 by Sébastien Truchet.
+
+### How do I get the wolf, the goat and the cabbage across the river?
+
+Open the Game, “＋ New game”, then choose “🛶 River Crossing”. Tap those who get into the boat, then “Cross”; if a quarrel breaks out, you undo that trip. The button “💡 Good crossing” always gives the shortest next step. The most useful setting is “The riddle”: there are three old ones, and you can write your own, with your travellers and their quarrels. If your tree has a boatman ancestor, the ferryman carries his name. These riddles come from a collection attributed to Alcuin, a scholar at Charlemagne’s court, who died in 804.
+
+### How do you play “Sharing the field”?
+
+Open the Game, “＋ New game”, then choose “🌾 Sharing the field”. Each heir must receive twelve squares in one piece, with a house, a well and a tree. Start from a house and drag your finger: the squares you touch go to that heir. The most useful setting is “Number of heirs”: two to start, six for a real puzzle. Choose “A set of siblings from my tree”: the heirs become real brothers and sisters from your family. This game comes from the old land-sharing problems in surveying textbooks.
+
+### How do you glue back together “The torn record”?
+
+Open the Game, “＋ New game”, then choose “📜 The torn record”. Bring each piece to its place with your finger: as soon as it is close enough, it sticks by itself. When the record is whole, answer the question: the answer is written in the record. The most useful setting is “Tracks”: 6 for the little ones, 35 for the patient. Choose “A record from my database, at random”: one of your photos of records tears itself up, and the question comes from the ancestor’s card. It is an idea of the app, and the three records offered at the start are made up.
+
+### How do you solve “The village puzzle”?
+
+Open the Game, “＋ New game”, then choose “🏘 The village puzzle”. Read the clues under the board, then tap the signs: who has which job, who comes from which village, who was born in which year? When everything is filled in, tap “✓ Check”: there is only one solution. The most useful setting is “How to answer”: the grid to tick helps you cross out what is impossible. When your tree allows it, the neighbours are real ancestors from the same village, with their real answers. Puzzles like this have long been found in games magazines.
+
+### How do you play “The pedlar’s round”?
+
+Open the Game, “＋ New game”, then choose “🎒 The pedlar’s round”. Tap a starting town, then all the others, one by one: at the end, the pedlar gets back to the start all on their own. Look for the shortest path: the game works out the best round and tells you by how much yours is longer. The most useful setting is “Cities”: five or six to start, thirteen for the experts. With “My family’s villages”, you travel between the villages where your ancestors were born. It is an old merchant’s problem: a German textbook from 1832 already wrote about it.
+
+### How do you play “The word ladder”?
+
+Open the Game, “＋ New game”, then choose “🪜 The word ladder”. Start from the word at the bottom and climb up to the word at the top by changing a single letter on each rung: every rung must be a real word. Type the word and tap “Insert”, or tap the letter to change. The most useful setting is “The two words”: a ready-made ladder, two random words, your own, or two words from your family. “💡 A rung” places the next word of the shortest path. Lewis Carroll, the author of “Alice”, invented this game in 1877.
+
+### How do you play the coucou, the card game of the family reunion?
+
+Open the Game, “＋ New game”, then choose “🐦 The coucou, the running ace”. Everyone has one hidden card: keep yours, or swap it with the one of your left-hand neighbour; if they have a king, they shout “Coucou!” and refuse. At the end of the round, the smallest card loses a bean, and the last one still holding beans wins. The most useful setting is “Beans each”: one is enough with twenty players. Play with 4 to 20, each on their own phone if you like, and the computer can take the other seats without ever looking at your card. It is an old French game: its rule was written down as early as 1690.
+
+### How do you play mus, briscola, skat, cribbage or tute?
+
+Open the Game, “＋ New game”, “🂡 Multiplayer card games”, then choose the game from the list. Mus is for 4, briscola and tute for 2 to 4, skat for 3 and cribbage for 2; the computer takes the other seats and never sees your cards. A sentence always tells you what to do, and 💡 gives you a tip. The most useful setting is in “⚙️ Advanced settings”: “French cards” swaps hearts, diamonds, spades and clubs in place of coins, cups or acorns. Tick “Large numbers, easy to read” too if you have trouble seeing. Mus comes from the Basque Country, briscola from Italy, skat from Germany, cribbage from England and tute from Spain.
+
+### How do you play bowls, pucks or marbles as a family?
+
+Open the Game, “＋ New game”, then choose “🟤 Bowls, pucks and balls”. Put your finger down anywhere, pull back and let go: the further you pull, the stronger the shot. On the keyboard, set “Direction” and “Strength”, then “Roll”. The most useful setting is “The game”: the bowls, the pucks on a board or the balls in a circle. With “One branch of the family against the other”, a name from the father’s side plays against a name from the mother’s side, and the scoreboard keeps the wins. With little ones, choose the ready-made set “With the little ones”: big bowls and a goal that does not move.
+
+### How do you play three-ball billiards?
+
+Open the Game, “＋ New game”, then choose “🎱 Three-ball billiards”. There are no pockets: your ball must touch the other two in the same shot; that is one point and you play again. Pull back and let go; a blue line shows the path of your ball up to the first impact. The most useful setting is “The rule”: free play to start, then one cushion or three cushions. On your own, you look for your longest run of points in a row. The game is played in the café of a village where one of your ancestors lived, and you can write the name of the café on the frame.
+
+### How do you play earlier chess, on a round board?
+
+Open the Game, “＋ New game”, then choose “⭕ Earlier chess, including round chess”. The setting “Which board?” offers the round board of Byzantium, the big German courier board and the shatranj of Persia, the ancestor of our chess. Tap a piece: its name is written under the board, and the squares it can move to are marked. Whoever takes the king wins; when your king is threatened, a red line shows where the danger comes from. The most useful setting for learning is “One letter per piece”. The king and the queen bear the names of a couple of your ancestors, with their portrait if you like.
+
+### How do you play the battle of numbers?
+
+Open the Game, “＋ New game”, then choose “🔢 The battle of numbers”. A token is surrounded: tap one or two of your tokens to make its number, for example 9 + 16 = 25. You win three points if you find it on the first try. “Allowed calculations” keeps additions and subtractions for the youngest, or adds products and divisions. Tick “Your ancestors’ years on the pieces”: born in 1842, died in 1911, they lived 69 years. Then, “The real game” is played by two players or against the computer: the pieces advance and capture each other. People already played this in German schools around 1030.
+
+### What are “the cousins of the games you already know”?
+
+These are eight boards close to games you know: brandub, large tafl, Canadian draughts, Turkish draughts, six men’s morris, fortress assault, tigers and goats, and triangle solitaire. Open the Game, then choose “The variant”: the rules, the sides and the settings follow. You can play with two players or against the computer, and alone at solitaire. The most useful setting is the tip 💡, which shows you a good move. The rules of the two tafls have been reconstructed; the other games come from traditions in Quebec, Turkey, France, Nepal and elsewhere.
 
 ### How do I play chess, draughts, dominoes or Yahtzee?
 

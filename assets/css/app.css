@@ -266,7 +266,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .media-list-actions { flex-direction: column; align-items: flex-end; }
 .button { border: 2px solid var(--ink); background: var(--blue); color: var(--on-blue, #fff); padding: 11px 15px; min-height: 42px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow-small); transition: .15s ease; }
 /* 📐 un lien-bouton dans une phrase (<p><a class="button">) a la hauteur d'un vrai bouton : sinon ses marges débordent de la ligne et touchent le bord du cadre */
-:where(a.button) { display: inline-block; }
+:where(a.button, label.button, span.button) { display: inline-block; align-content: center; } /* un <label class="button"> (« Choisir une photo ») aussi : en ligne, son cadre se coupait en morceaux dès que le texte passait à la ligne */
 .button:hover { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
 .button:disabled, .button.is-disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: 3px 3px 0 rgba(5,93,255,.18); }
 .button.secondary { color: var(--ink); background: white; }
@@ -1496,7 +1496,7 @@ img[src$="#lcnda-bw"], image[href$="#lcnda-bw"] { filter: grayscale(1) contrast(
 .my-preset-editor .my-preset-grid > :not(.form-grid) { padding-left: 20px; padding-right: 20px; }
 .msr-big > .msr-tabs { margin: 12px 20px 8px; }
 .dashboard-reorder-row .order-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
-dialog.cq3g-dlg { padding-top: 12px; padding-bottom: 12px; }
+dialog.cq3g-dlg { padding-top: 12px; } /* pas de marge en bas : la barre des boutons reste collée au bord, rien ne passe dessous */
 dialog .cq3g-row > label { gap: 4px; }
 dialog.cq3g-dlg > .cq3g-board { margin-left: 20px; margin-right: 20px; }
 dialog.cq3g-dlg > .cq3g-box { margin-left: 20px; margin-right: 20px; }
@@ -4143,7 +4143,7 @@ select { max-width: 100%; }
 .dashboard-row, .dashboard-row > div { min-width: 0; }
 .dashboard-row strong, .dashboard-row small { overflow-wrap: anywhere; }
 /* barre « N éléments · Trier : » (C6) dans un panneau étroit : le menu de tri rétrécit au lieu de dépasser */
-.ui-sortbar-sort { max-width: 100%; min-width: 0; }
+.ui-sortbar-sort { max-width: 100%; min-width: 0; white-space: nowrap; }
 .ui-sortbar-sort select { min-width: 0; flex: 0 1 auto; }
 /* colonne de gauche (Recherche → dates, autour d'un lieu…) : les champs prennent la largeur de la colonne, pas plus */
 .sidebar-form { grid-template-columns: minmax(0, 1fr); }

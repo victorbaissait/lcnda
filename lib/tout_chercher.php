@@ -1206,6 +1206,8 @@ function tc_items(PDO $pdo, string $kk, array $rows, array $rx, bool $kiosk, arr
             $notes = []; $evs = [];
             foreach ($pdo->query("SELECT entity_id, COALESCE(title,'') || ' ' || COALESCE(body,'') AS t FROM notes WHERE entity_type='person' AND entity_id IN ($in)")->fetchAll(PDO::FETCH_ASSOC) as $r) { $notes[(int) $r['entity_id']][] = (string) $r['t']; }
             foreach ($pdo->query("SELECT e.person_id, COALESCE(e.title,'') || ' ' || COALESCE(e.description,'') || ' ' || COALESCE(pl.name,'') AS t FROM events e LEFT JOIN places pl ON pl.id=e.place_id WHERE e.person_id IN ($in)")->fetchAll(PDO::FETCH_ASSOC) as $r) { $evs[(int) $r['person_id']][] = trim((string) $r['t']); }
+            $misread = []; // 🧾 trouvé seulement par une mauvaise lecture de son nom (lib/fisc_deces.php) : on le dit, ce n'est pas un nom qu'il a porté
+            if ($rx) { foreach ($pdo->query("SELECT person_id, type, COALESCE(first_name,'') || ' ' || COALESCE(last_name,'') AS t FROM name_variants WHERE person_id IN (SELECT person_id FROM name_variants WHERE type='misread' AND person_id IN ($in))")->fetchAll(PDO::FETCH_ASSOC) as $r) { if (tc_hits((string) $r['t'], $rx)) { $misread[(int) $r['person_id']] = ($misread[(int) $r['person_id']] ?? true) && $r['type'] === 'misread'; } } }
             // 📊 pour grouper et compter (app-tout-chercher-vues.js) : le lieu de naissance (sinon d'un autre événement)
             $born = [];
             foreach ($pdo->query("SELECT e.person_id AS p, pl.name AS n, CASE WHEN t.gedcom_tag IN ('BIRT','CHR','BAPM') THEN 0 ELSE 1 END AS o FROM events e JOIN places pl ON pl.id=e.place_id LEFT JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id IN ($in) AND trim(COALESCE(pl.name,''))<>'' ORDER BY o, e.year")->fetchAll(PDO::FETCH_ASSOC) as $r) { $born[(int) $r['p']] ??= trim((string) $r['n']); }
@@ -1221,7 +1223,7 @@ function tc_items(PDO $pdo, string $kk, array $rows, array $rx, bool $kiosk, arr
                     if ($occ !== '' && tc_hits($occ, $rx)) { $lbl = tc_t('métier'); }
                     elseif ($note !== '' && tc_hits($note, $rx)) { $lbl = tc_t('note'); $x = tc_excerpt($note, $rx); }
                     elseif ($ev !== '' && tc_hits($ev, $rx)) { $lbl = tc_t('événement'); $x = tc_excerpt($ev, $rx); }
-                    else { $lbl = $o['phon'] ? tc_t('son proche') : tc_t('autre nom'); }
+                    else { $lbl = !empty($misread[$id]) ? tc_t('mauvaise lecture') : ($o['phon'] ? tc_t('son proche') : tc_t('autre nom')); }
                 }
                 $items[] = $mk(['k' => 'person', 'id' => $id, 't' => name_or($r, $name, true), 's' => $yrs, 'x' => $x, 'l' => $lbl, 'y' => $r['y_birth'] ? (int) $r['y_birth'] : null,
                     'm' => $occ, 'ln' => mb_strtoupper(trim((string) $r['last_name'])), 'pl' => $born[$id] ?? ''], $name, $occ . ' ' . $note . ' ' . $ev);

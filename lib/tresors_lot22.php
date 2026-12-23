@@ -50,7 +50,7 @@ function t22_nicknames(PDO $pdo): array
     $cut = static fn(string $s): string => preg_match('/^(.*?)\s+(?:dit|dite|dits|dites|alias|surnommée?)\s+(.+)$/iu', trim($s), $m) ? trim($m[2]) : '';
     if (t22_has($pdo, 'name_variants')) {
         $note = t22_has($pdo, 'name_variants', 'source_note') ? 'source_note' : "''";
-        foreach ($pdo->query("SELECT id, person_id, type, first_name, last_name, $note AS note FROM name_variants ORDER BY position, id") as $v) {
+        foreach ($pdo->query("SELECT id, person_id, type, first_name, last_name, $note AS note FROM name_variants WHERE COALESCE(type,'')<>'misread' ORDER BY position, id") as $v) {
             $t = mb_strtolower((string) $v['type']);
             if (preg_match('/nick|surnom|^dit|alias|aka/u', $t)) { $add((int) $v['person_id'], trim((string) $v['first_name']) ?: trim((string) $v['last_name']), (string) $v['note'], 'variant', (int) $v['id'], $t === 'nickname'); }
             elseif (($d = $cut((string) $v['last_name'])) !== '') { $add((int) $v['person_id'], $d, (string) $v['note'], 'dit'); }

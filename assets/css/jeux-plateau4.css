@@ -3,7 +3,7 @@
  * les plateaux gardent leurs couleurs (bois, papier) en mode sombre. Rien ne déborde à 390 px. */
 
 /* ── commun : l'histoire dans les règles, le lancer ── */
-.jp4-hist { margin: 0 0 10px; padding: 8px 10px; border-left: 4px solid #000; background: #f6f1e4; color: #111; }
+.jp4-hist { margin: 0 0 10px; padding: 8px 10px; background: var(--blue-soft, #eaf2ff); color: var(--ink, #080808); }
 .jp4-hist a { white-space: nowrap; font-weight: 700; }
 .jp4-throw { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 46px; }
 .jp4-throw-img { display: inline-block; height: 46px; }
@@ -101,6 +101,5 @@
 }
 
 /* ── thème sombre : les plateaux gardent leurs couleurs, le reste suit ── */
-:root[data-theme="dark"] .jp4-hist { background: #2c2618; color: #f2f2f2; border-color: #8a8a8a; }
 :root[data-theme="dark"] .jxq-log { border-color: #8a8a8a; }
 :root[data-theme="dark"] .jxq-log li.is-p0 { color: #ff8a80; }

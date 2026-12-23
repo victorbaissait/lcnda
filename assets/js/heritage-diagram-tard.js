@@ -9,7 +9,9 @@
  *        apps = [['tree', '🌳 Mes ancêtres'], …] : « Partir des données » (les fonctions arrivent avec le gros fichier) ;
  *     fill(groupe, {clé: {render, from?, resolve?, afterDraw?, …}}) : le gros fichier ; from(spec, clé) → Promise<spec> pour les apps ;
  *     look(groupe, sorte, {valeur: {label, render}}) : un autre habillage d'une sorte qui existe déjà (o.look = valeur ; sans o.look, rien ne change) ;
- *     fillLook(groupe, sorte, {valeur: render}) : le dessin de cet habillage (gros fichier) ;
+ *     fillLook(groupe, sorte, {valeur: render}) : le dessin de cet habillage (gros fichier) ; lookDef(spec) : l'habillage choisi, s'il y en a un ;
+ *        un habillage « vu d'en haut » donne aussi haut: {…} et bleed: true (heritage-diagram-haut.js) ;
+ *     attendre(spec, W, h, promesse, message) : ce que rend une sorte qui attend une image ou des données ;
  *     ready(spec ou clé) → Promise<bool> ; wants(spec) → bool ; pc(…), idOf(…)
  *   }
  * 2) Un dessin fait de morceaux : pc('ville:limoges', 'Limoges', '<path…/>') → <g data-pc="ville:limoges" data-pn="Limoges">…</g>.
@@ -53,16 +55,26 @@
     }
     function redraw() {
         if (!hasDom) return; clearTimeout(redraw.t);
-        redraw.t = setTimeout(() => { document.querySelectorAll('[data-geo-wait^="tard"]').forEach(el => { const tok = el.getAttribute('data-geo-wait'), w = waiting.get(tok), svg = el.closest('svg'); if (!w || !svg?.parentNode || (groupFor(w.spec) && !failed.has(groupFor(w.spec)))) return;
+        redraw.t = setTimeout(() => { document.querySelectorAll('[data-geo-wait^="tard"]').forEach(el => { const tok = el.getAttribute('data-geo-wait'), w = waiting.get(tok), svg = el.closest('svg'); if (!w || w.pending || !svg?.parentNode || (groupFor(w.spec) && !failed.has(groupFor(w.spec)))) return;
             waiting.delete(tok); try { svg.outerHTML = R.svg(w.spec, w.width); } catch (e) { console.error(e); } });
             if (waiting.size > 300) [...waiting.keys()].slice(0, waiting.size - 300).forEach(k => waiting.delete(k)); }, 20);
     }
     /** ce qu'on montre en attendant */
     function wait(spec, W, fs) {
-        const g = groupFor(spec), h = Math.round(W * .5), bad = failed.has(g), tok = 'tard' + (++seq);
-        if (!bad) { waiting.set(tok, {spec: clone(spec), width: Math.round(W + 32)}); ready(spec).catch(() => {}); }
-        const msg = i18n(bad ? 'Le dessin n’a pas pu se charger : rien n’est perdu, réessaie.' : 'Chargement du dessin…');
-        return {h, legend: [], desc: msg, svg: `<g${bad ? '' : ` data-geo-wait="${tok}"`}><rect width="${Math.round(W)}" height="${h}" fill="#eef2f6"/><text x="${Math.round(W / 2)}" y="${Math.round(h / 2)}" text-anchor="middle" dominant-baseline="middle" font-size="${Math.max(11, Math.round(fs))}" fill="#556">${esc(msg)}</text></g>`};
+        const g = groupFor(spec), h = Math.round(full(spec) ? W / (ext.vuHaut?.ratio?.(spec) || 1.5) : W * .5), bad = failed.has(g), tok = 'tard' + (++seq);
+        if (!bad) { waiting.set(tok, {spec: clone(spec), width: Math.round(full(spec) ? W : W + 32)}); ready(spec).catch(() => {}); }
+        return panneau(W, h, fs, bad ? '' : tok, i18n(bad ? 'Le dessin n’a pas pu se charger : rien n’est perdu, réessaie.' : 'Chargement du dessin…'));
+    }
+    /** un dessin jusqu'au bord de l'image (vu d'en haut) : sa largeur est celle de l'image, sans marge */
+    const full = spec => K[spec?.kind]?.bleed === true || looks.get(spec?.kind)?.get(String(spec?.o?.look || ''))?.bleed === true;
+    /** un dessin qui attend autre chose que son fichier (une image, des frontières) : refait tout seul quand la promesse est tenue */
+    function attendre(spec, W, h, quand, msg) {
+        const tok = 'tard' + (++seq); waiting.set(tok, {spec: clone(spec), width: Math.round(full(spec) ? W : W + 32), pending: true}); if (waiting.size > 300) waiting.delete(waiting.keys().next().value);
+        Promise.resolve(quand).catch(() => {}).then(() => { const w = waiting.get(tok); if (w) { w.pending = false; redraw(); } });
+        return panneau(W, h, Math.max(11, W / 60), tok, msg || i18n('Chargement du dessin…'));
+    }
+    function panneau(W, h, fs, tok, msg) {
+        return {h, legend: [], desc: msg, svg: `<g${tok ? ` data-geo-wait="${tok}"` : ''}><rect width="${Math.round(W)}" height="${h}" fill="#eef2f6"/><text x="${Math.round(W / 2)}" y="${Math.round(h / 2)}" text-anchor="middle" dominant-baseline="middle" font-size="${Math.max(11, Math.round(fs))}" fill="#556">${esc(msg)}</text></g>`};
     }
 
     /* ═════════ Le catalogue ═════════ */
@@ -98,7 +110,10 @@
             opts.unshift({k: 'look', label: 'Habillage', type: 'select', choices: [['', 'Comme avant']]});
         }
         const o = k.options.find(x => x.k === 'look');
-        Object.entries(list).forEach(([v, d]) => { looks.get(kind).set(v, {group, label: d.label, render: null}); o.choices.push([v, d.label]); (d.options || []).forEach(x => { if (!k.options.some(y => y.k === x.k)) k.options.push(x); }); if (d.pieces) k.pieces = {...(k.pieces || {}), ...d.pieces}; });
+        Object.entries(list).forEach(([v, d]) => { looks.get(kind).set(v, {group, label: d.label, render: null, haut: d.haut, bleed: d.bleed === true, options: d.options || [], pieces: d.pieces || {}, animParams: d.animParams || []});
+            // 🎬 un réglage qui bouge, propre à cet habillage : il ne compte que lui (when), les autres habillages gardent les leurs
+            if (d.animParams) k.animParams = [...(Array.isArray(k.animParams) ? k.animParams : []), ...d.animParams.map(p => ({...p, when: s => String(s?.o?.look || '') === v && (!p.when || p.when(s))}))];
+            o.choices.push([v, d.label]); (d.options || []).forEach(x => { if (!k.options.some(y => y.k === x.k)) k.options.push(x); }); if (d.pieces) k.pieces = {...(k.pieces || {}), ...d.pieces}; });
         return true;
     }
     function fillLook(group, kind, list) { Object.entries(list).forEach(([v, render]) => { const l = looks.get(kind)?.get(v); if (l && l.group === group) l.render = render; }); redraw(); }
@@ -114,5 +129,5 @@
         exp.before(b);
     }
 
-    ext.diagramTard = {declare, fill, look, fillLook, ready, wants: s => !!groupFor(s), pc, keyOf, idOf, kinds: () => [...kindGroup.keys()], lookOf: k => [...(looks.get(k)?.keys() || [])]};
+    ext.diagramTard = {attendre, declare, fill, look, fillLook, ready, wants: s => !!groupFor(s), pc, keyOf, idOf, kinds: () => [...kindGroup.keys()], lookOf: k => [...(looks.get(k)?.keys() || [])], lookDef: s => looks.get(s?.kind)?.get(String(s?.o?.look || '')) || null};
 })();
