@@ -1,6 +1,7 @@
 # Fabrication des installateurs de LCNDA (macOS, Windows, Linux).
 #
-# - Lancement manuel : onglet « Actions » → « Installateurs » → « Run workflow » (fichiers dans « Artifacts »).
+# - Lancement manuel : onglet « Actions » → « Installateurs » → « Run workflow » (fichiers dans « Artifacts ») ;
+#   « systeme » : les trois, ou un seul pour un essai (Windows, macOS ou Linux). Une version se fait toujours pour les trois.
 # - Nouvelle version : pousser une étiquette, ex. « git tag v0.0.3 && git push origin v0.0.3 » → les installateurs
 #   sont envoyés directement dans un BROUILLON de version (onglet « Releases »), publié à la main.
 # - Ou sans étiquette : « Run workflow » avec « version » (ex. v0.6.0) → même brouillon, l'étiquette est créée sur ce
@@ -25,6 +26,11 @@ on:
         description: 'Publier la version quand tout a réussi (sinon : brouillon)'
         type: boolean
         default: false
+      systeme:
+        description: 'Fabriquer pour (sans effet sur une version : toujours les trois)'
+        type: choice
+        options: [tous, windows, mac, linux]
+        default: tous
   push:
     tags: ['v*']
 
@@ -64,32 +70,53 @@ jobs:
             gh release create "$T" --draft --repo "$R" --target "$SHA" --title "LCNDA $T" --notes-file "$notes"
           fi
 
+  # Les machines à démarrer : les trois, ou celle du système demandé
+  systemes:
+    name: Systèmes demandés
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      matrice: ${{ steps.choix.outputs.matrice }}
+    steps:
+      - name: Choisir
+        id: choix
+        env:
+          SYSTEME: ${{ (startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.version, 'v')) && 'tous' || inputs.systeme || 'tous' }}
+        run: |
+          cat > "$RUNNER_TEMP/systemes.yml" <<'FIN'
+          - id: mac
+            name: macOS (Apple Silicon + Intel)
+            os: macos-15
+            php: darwin-arm64 darwin-x64
+            dist: --mac --arm64 --x64
+          # Windows : l'installateur (nsis) ET la version portable (un seul .exe, sans installation, pour une clé USB :
+          # LCNDA-<version>-windows-x64-portable.exe ; données à côté du .exe si « portable.txt » y est, electron/main.js)
+          - id: windows
+            name: Windows (x64)
+            os: windows-2025
+            php: win32-x64
+            dist: --win nsis portable --x64
+          - id: linux
+            name: Linux (x64 + ARM)
+            os: ubuntu-22.04
+            php: linux-x64 linux-arm64
+            dist: --linux --x64 --arm64
+          FIN
+          m=$(yq -o=json -I=0 '{"include": [.[] | select(strenv(SYSTEME) == "tous" or .id == strenv(SYSTEME))]}' "$RUNNER_TEMP/systemes.yml")
+          echo "$SYSTEME → $m"
+          echo "matrice=$m" >> "$GITHUB_OUTPUT"
+
   build:
     name: ${{ matrix.name }}
-    needs: prepare
-    if: ${{ !cancelled() && needs.prepare.result != 'failure' }}
+    needs: [prepare, systemes]
+    if: ${{ !cancelled() && needs.prepare.result != 'failure' && needs.systemes.result == 'success' }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60  # jamais plus d'une heure (un blocage a duré 6 h le 2026-10-08)
     permissions:
       contents: write
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - name: macOS (Apple Silicon + Intel)
-            os: macos-15
-            php: darwin-arm64 darwin-x64
-            dist: --mac --arm64 --x64
-          # Windows : l'installateur (nsis) ET la version portable (un seul .exe, sans installation, pour une clé USB :
-          # LCNDA-<version>-windows-x64-portable.exe ; données à côté du .exe si « portable.txt » y est, electron/main.js)
-          - name: Windows (x64)
-            os: windows-2025
-            php: win32-x64
-            dist: --win nsis portable --x64
-          - name: Linux (x64 + ARM)
-            os: ubuntu-22.04
-            php: linux-x64 linux-arm64
-            dist: --linux --x64 --arm64
+      matrix: ${{ fromJSON(needs.systemes.outputs.matrice) }}
     steps:
       - uses: actions/checkout@v7
 
