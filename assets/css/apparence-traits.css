@@ -4814,6 +4814,8 @@ html.nav-bottom:not(.is-screen-embed).lc-frame .mc-tab, html.nav-bottom:not(.is-
 :root.lc-frame .jeu-tri button, :root .jeu-tri button:is([data-lc-lines], [data-lc-lines] *) {border:1.5px solid currentColor}
 :root.lc-frame .jeu-tri button.is-active, :root .jeu-tri button.is-active:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--ink, #111)}
 :root.lc-frame .jeu-tri-head, :root .jeu-tri-head:is([data-lc-lines], [data-lc-lines] *) {border:0;border-bottom:2px solid currentColor}
+:root.lc-frame .goose-side-menu button.side-button, :root .goose-side-menu button.side-button:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
+:root.lc-frame .goose-side-menu button.side-button.is-active, :root .goose-side-menu button.side-button.is-active:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--blue)}
 :root[data-theme="dark"].lc-frame .jeu-tri button.is-active, :root[data-theme="dark"] .jeu-tri button.is-active:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
 /* jeux-patience.css */
 :root.lc-frame .pc-slot, :root .pc-slot:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) dashed var(--lc-frame-color)}
@@ -5328,6 +5330,23 @@ html.nav-bottom:not(.is-screen-embed).lc-frame .mc-tab, html.nav-bottom:not(.is-
 :root.lc-frame .jcg-c.zb, :root .jcg-c.zb:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .jet-c.zb, :root .jet-c.zb:is([data-lc-lines], [data-lc-lines] *) {border-bottom:3px solid #000}
 :root.lc-frame .jcg-c.zl, :root .jcg-c.zl:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .jet-c.zl, :root .jet-c.zl:is([data-lc-lines], [data-lc-lines] *) {border-left:3px solid #000}
 :root[data-theme="dark"].lc-frame .jtt-board, :root[data-theme="dark"] .jtt-board:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .jcg-board, :root[data-theme="dark"] .jcg-board:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .jet-board, :root[data-theme="dark"] .jet-board:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
+/* jeux-trad.css */
+:root.lc-frame .jt-prev, :root .jt-prev:is([data-lc-lines], [data-lc-lines] *) {border:3px solid #000}
+:root.lc-frame .jt-fields .jt-radios label, :root .jt-fields .jt-radios label:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #111}
+:root.lc-frame .jt-fields .jt-radios label:has(input:checked), :root .jt-fields .jt-radios label:has(input:checked):is([data-lc-lines], [data-lc-lines] *) {border-color:#1d4ed8}
+:root.lc-frame .jt-fields .jt-tiles label, :root .jt-fields .jt-tiles label:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #111}
+:root.lc-frame .jt-fields .jt-tiles label:has(input:checked), :root .jt-fields .jt-tiles label:has(input:checked):is([data-lc-lines], [data-lc-lines] *) {border-color:#1d4ed8}
+:root.lc-frame .jt-adv, :root .jt-adv:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #111}
+:root.lc-frame .jt-grp, :root .jt-grp:is([data-lc-lines], [data-lc-lines] *) {border-top:2px solid #ddd}
+:root.lc-frame .jt-grp:first-of-type, :root .jt-grp:first-of-type:is([data-lc-lines], [data-lc-lines] *) {border-top:0}
+:root.lc-frame .jt-scroll, :root .jt-scroll:is([data-lc-lines], [data-lc-lines] *) {border:3px solid #000}
+:root.lc-frame .jt-pt, :root .jt-pt:is([data-lc-lines], [data-lc-lines] *) {border:0}
+:root.lc-frame .jt-rep, :root .jt-rep:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #000}
+:root.lc-frame .jt-box, :root .jt-box:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #000}
+:root[data-theme="dark"].lc-frame .jt-fields .jt-radios label, :root[data-theme="dark"] .jt-fields .jt-radios label:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .jt-fields .jt-tiles label, :root[data-theme="dark"] .jt-fields .jt-tiles label:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .jt-box, :root[data-theme="dark"] .jt-box:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .jt-rep, :root[data-theme="dark"] .jt-rep:is([data-lc-lines], [data-lc-lines] *) {border-color:#d8dde6}
+:root[data-theme="dark"].lc-frame .jt-fields .jt-radios label:has(input:checked), :root[data-theme="dark"] .jt-fields .jt-radios label:has(input:checked):is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .jt-fields .jt-tiles label:has(input:checked), :root[data-theme="dark"] .jt-fields .jt-tiles label:has(input:checked):is([data-lc-lines], [data-lc-lines] *) {border-color:#5b93ff}
+:root[data-theme="dark"].lc-frame .jt-adv, :root[data-theme="dark"] .jt-adv:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .jt-prev, :root[data-theme="dark"] .jt-prev:is([data-lc-lines], [data-lc-lines] *), :root[data-theme="dark"].lc-frame .jt-scroll, :root[data-theme="dark"] .jt-scroll:is([data-lc-lines], [data-lc-lines] *) {border-color:#d8dde6}
+:root[data-theme="dark"].lc-frame .jt-grp, :root[data-theme="dark"] .jt-grp:is([data-lc-lines], [data-lc-lines] *) {border-top-color:#3a404b}
 /* jeux-logique-petits.css */
 :root.lc-frame .jsv-radio, :root .jsv-radio:is([data-lc-lines], [data-lc-lines] *) {border:1px solid #000}
 :root.lc-frame .jsv-radio:has(input:checked), :root .jsv-radio:has(input:checked):is([data-lc-lines], [data-lc-lines] *) {border-width:calc(2px * var(--lc-frame-k))}

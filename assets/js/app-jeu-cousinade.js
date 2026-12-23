@@ -467,4 +467,6 @@
             if (phones) open(false);
         },
     });
+    // 📱 la même salle pour les jeux traditionnels (app-jeu-trad-telephones.js)
+    window.LCNDA_JEUX_SALLE = {salle, noBridge, salleErr, joinHtml, playersHtml, B};
 })();

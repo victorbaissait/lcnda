@@ -108,12 +108,13 @@ contextBridge.exposeInMainWorld('lcnda', {
     onEvent: (callback) => ipcRenderer.on('lcnda:reseau', (_event, e) => callback(e && typeof e === 'object' ? JSON.parse(JSON.stringify(e)) : {})),
   },
   /** 📱 La salle des jeux de la cousinade (electron/jeu-cousinade-salle.js) : l'ouvrir, la fermer, lire les joueurs et leurs réponses,
-   *  donner l'étape à montrer aux téléphones (une copie JSON simple, bornée), retirer un joueur. Rien d'autre (aucun accès à la base). */
+   *  donner l'étape à montrer aux téléphones (une copie JSON simple, bornée) et l'image du plateau (jeux traditionnels), retirer un joueur. Rien d'autre (aucun accès à la base). */
   jeuSalle: {
-    open: (o) => ipcRenderer.invoke('lcnda:jeu-salle', 'open', { kind: o && o.kind === 'dico' ? 'dico' : 'quiz', title: String((o && o.title) || '').slice(0, 80) }),
+    open: (o) => ipcRenderer.invoke('lcnda:jeu-salle', 'open', { kind: o && ['dico', 'plateau'].includes(o.kind) ? o.kind : 'quiz', title: String((o && o.title) || '').slice(0, 80) }),
     close: () => ipcRenderer.invoke('lcnda:jeu-salle', 'close', {}),
     state: () => ipcRenderer.invoke('lcnda:jeu-salle', 'state', {}),
-    step: (s) => ipcRenderer.invoke('lcnda:jeu-salle', 'step', { step: deskJson(s, 20000) }),
+    step: (s) => ipcRenderer.invoke('lcnda:jeu-salle', 'step', { step: deskJson(s, s && s.kind === 'plateau' ? 120000 : 20000) }),
+    picture: (who, data) => ipcRenderer.invoke('lcnda:jeu-salle', 'picture', { who: String(who || '').slice(0, 16), data: String(data || '').length <= 960000 ? String(data || '') : '' }),
     kick: (id) => ipcRenderer.invoke('lcnda:jeu-salle', 'kick', { id: String(id || '').slice(0, 16) }),
   },
 });

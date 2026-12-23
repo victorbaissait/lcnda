@@ -12,7 +12,7 @@ declare(strict_types=1);
 // Propres à cet ordinateur : jamais rangés dans la base (verrou d'une sauvegarde en cours, état de navigation).
 // genealogie-artist-keys : jetons personnels (Discogs, TMDb) de cet ordinateur, jamais dans la base (ni dans une sauvegarde).
 // genealogie-lot9-cles : les clés Europeana et xeno-canto de « Sons et enfance », pareil (elles passent maintenant dans 🔑 Mes clés, chiffrées : lib/mes_cles.php).
-const APP_SETTINGS_LOCAL_ONLY = ['genealogie-auto-backup-lock', 'genealogie-baissait-ui-v2', 'genealogie-last-route', 'genealogie-artist-keys', 'genealogie-lot9-cles', 'genealogie-jeux-palmares', 'genealogie-jeux-plateau-records']; // 🏆 le palmarès des joueurs (heritage-idees36-c2.js) et les records des jeux (app-jeu-plateau.js) : sur cet ordinateur seulement
+const APP_SETTINGS_LOCAL_ONLY = ['genealogie-auto-backup-lock', 'genealogie-baissait-ui-v2', 'genealogie-last-route', 'genealogie-artist-keys', 'genealogie-lot9-cles', 'genealogie-jeux-palmares', 'genealogie-jeux-points', 'genealogie-jeux-plateau-records']; // 🏆 le palmarès des joueurs (heritage-idees36-c2.js), le tableau des points (app-jeu-trad-points.js) et les records des jeux (app-jeu-plateau.js) : sur cet ordinateur seulement
 
 /** Réglages de l'interface : des clés « genealogie-… », valeur texte (JSON) de 2 Mo au plus ; et les réglages de chaque liste
  *  (tri, Liste | Fiches, filtres, colonnes : « lcnda-sort|view|listbar:… », « lcnda-ld:… », la même règle que LIST_KEY dans app.js). */

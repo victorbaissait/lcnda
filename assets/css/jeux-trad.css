@@ -1,0 +1,112 @@
+/* LCNDA — 🎲 Jeux traditionnels : le cadre commun (assets/js/app-jeu-trad.js), les téléphones (app-jeu-trad-telephones.js) et le tableau
+ * des points (app-jeu-trad-points.js). Même allure que les autres jeux : bords noirs, coins carrés, ombre bleue. */
+
+/* ── les réglages ── */
+.jt-setup { display: grid; gap: 14px; min-width: 0; }
+.jt-prev { border: 3px solid #000; background: #e9e4d8; max-width: 560px; }
+.jt-prev canvas { display: block; width: 100%; height: auto; }
+.jt-fields { display: grid; gap: 14px; min-width: 0; }
+.jt-f { display: grid; gap: 6px; min-width: 0; }
+.jt-fields .jt-f > label:not(.ui-toggle) { display: grid; gap: 6px; font-weight: 800; font-size: 13px; }
+.jt-f textarea { width: 100%; resize: vertical; }
+.jt-lab { font-weight: 800; font-size: 13px; }
+.jt-help { color: #555; font-size: 12.5px; }
+.jt-radios { display: grid; gap: 6px; }
+.jt-fields .jt-radios label { display: flex; flex-direction: row; gap: 10px; align-items: flex-start; border: 2px solid #111; padding: 8px 10px; cursor: pointer; background: #fff; color: #111; }
+.jt-fields .jt-radios label:has(input:checked) { border-color: #1d4ed8; box-shadow: 3px 3px 0 #1d4ed8; }
+.jt-fields .jt-radios input { margin-top: 3px; flex: none; width: 18px; height: 18px; }
+.jt-radios span { min-width: 0; overflow-wrap: anywhere; }
+.jt-radios small { display: block; font-size: 12.5px; color: #4b5563; }
+.jt-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.jt-fields .jt-tiles label { display: grid; gap: 4px; border: 2px solid #111; padding: 5px; cursor: pointer; background: #fff; color: #111; font-size: 13px; font-weight: 700; align-content: start; }
+.jt-fields .jt-tiles label:has(input:checked) { border-color: #1d4ed8; box-shadow: 3px 3px 0 #1d4ed8; }
+.jt-fields .jt-tiles label:focus-within { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.jt-fields .jt-tiles input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.jt-tiles canvas { display: block; width: 100%; height: auto; }
+.jt-f-color { grid-template-columns: minmax(0, 1fr) auto; align-items: center; max-width: 420px; }
+.jt-adv { border: 2px solid #111; padding: 6px 10px; }
+.jt-adv > summary { cursor: pointer; font-weight: 800; padding: 4px 0; }
+.jt-adv[open] > summary { margin-bottom: 8px; }
+.jt-grp { display: grid; gap: 12px; padding: 10px 0 14px; border-top: 2px solid #ddd; }
+.jt-grp:first-of-type { border-top: 0; }
+.jt-grp h4 { margin: 0; font-size: 15px; }
+
+/* ── la partie ── */
+.jt-wrap { min-width: 0; }
+.jt-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 300px); gap: 18px; align-items: start; }
+.jt-main { display: grid; gap: 10px; min-width: 0; }
+.jt-side { display: grid; gap: 12px; min-width: 0; }
+.jt-status { margin: 0; font-size: 17px; min-height: 26px; overflow-wrap: anywhere; }
+.jt-note { color: #444; font-weight: 600; }
+.jt-news { font-weight: 900; color: #0b5d2e; }
+.jt-scroll { overflow: auto; border: 3px solid #000; background: #2b2b2b; max-width: 100%; max-height: calc(100vh - 120px); }
+.jt-board { position: relative; width: 100%; aspect-ratio: var(--jt-w, 1000) / var(--jt-h, 700); max-width: calc((100vh - 230px) * var(--jt-w, 1000) / var(--jt-h, 700)); margin: 0 auto; user-select: none; -webkit-user-select: none; }
+.jt-scroll.is-big .jt-board { width: 200%; max-width: none; }
+.jt-board canvas { display: block; width: 100%; height: 100%; }
+.jt-board.is-aim { touch-action: none; cursor: crosshair; }
+.jt-pts, .jt-pts > div { position: absolute; inset: 0; pointer-events: none; }
+.jt-pt { position: absolute; padding: 0; margin: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; pointer-events: auto; touch-action: none; min-height: 0; min-width: 0; }
+.jt-pt.is-rect { border-radius: 0; }
+.jt-pt:hover { box-shadow: 0 0 0 3px rgba(255, 255, 255, .85), 0 0 0 5px rgba(0, 0, 0, .55); }
+.jt-pt:focus-visible { outline: 4px solid #1d4ed8; outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
+.is-dragging .jt-pt { cursor: grabbing; }
+.jt-btns, .jt-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.jt-btns:empty { display: none; }
+.jt-veil { flex-basis: 100%; margin: 0; font-size: 18px; font-weight: 800; }
+.jt-aim { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 10px 16px; align-items: end; }
+.jt-aim label { display: grid; gap: 4px; font-weight: 800; font-size: 13px; }
+.jt-aim input { width: 100%; }
+.jt-rep { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border: 2px solid #000; padding: 8px; background: #fff; }
+.jt-rep input[type=range] { flex: 1 1 160px; min-width: 120px; }
+.jt-rep span { font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums; }
+.jt-box { border: 2px solid #000; background: #fff; padding: 8px 10px; min-width: 0; }
+.jt-box > summary { cursor: pointer; font-weight: 800; }
+.jt-box[open] > summary { margin-bottom: 10px; }
+.jt-box h4 { margin: 0 0 8px; }
+.jt-rule { font-size: 14.5px; }
+.jt-rule ul { margin: 6px 0; padding-left: 20px; }
+.jt-rule li { margin-bottom: 5px; }
+.jt-rule h4 { margin: 10px 0 4px; }
+.jt-moves { margin: 0; padding: 0 0 0 28px; max-height: 300px; overflow: auto; font-size: 14px; }
+.jt-moves li { margin-bottom: 4px; }
+.jt-moves li.is-on { background: #fff4c7; }
+.jt-moves button { text-align: left; overflow-wrap: anywhere; }
+.jt-moves i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--pc, #000); box-shadow: 0 0 0 1.5px #000; margin-right: 7px; }
+.jt-end { display: grid; gap: 8px; }
+.jt-end small { font-weight: 800; }
+.jt-zoom { justify-self: end; }
+
+/* ── 📱 les téléphones ── */
+.jt-phones { display: grid; gap: 10px; }
+.jt-phones .jcz-join { grid-template-columns: minmax(0, 1fr); }
+.jt-phones .jcz-url { font-size: 14px; }
+.jt-seats { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.jt-seats li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.jt-seats label { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.jt-seats .is-away { opacity: .55; }
+
+/* ── 📋 le tableau des points ── */
+.jtp-top { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: end; margin: 10px 0; }
+.jtp-top label { display: grid; gap: 4px; font-weight: 800; font-size: 13px; min-width: 0; }
+.jtp .jt-adv { margin: 14px 0; }
+.jtp-links { display: grid; gap: 8px; }
+.jtp-links li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; }
+.jtp-links ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+
+@media (max-width: 900px) { .jt-cols { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) {
+    .jt-aim { grid-template-columns: minmax(0, 1fr); }
+    .jt-status { font-size: 16px; }
+    .jt-tiles { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }
+    .jtp-links li { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) { .jt-radios label, .jt-tiles label { transition: box-shadow .12s ease; } }
+
+:root[data-theme="dark"] .jt-fields .jt-radios label, :root[data-theme="dark"] .jt-fields .jt-tiles label, :root[data-theme="dark"] .jt-box, :root[data-theme="dark"] .jt-rep { background: #1b1f27; color: #eef1f6; border-color: #d8dde6; }
+:root[data-theme="dark"] .jt-fields .jt-radios label:has(input:checked), :root[data-theme="dark"] .jt-fields .jt-tiles label:has(input:checked) { border-color: #5b93ff; box-shadow: 3px 3px 0 #5b93ff; }
+:root[data-theme="dark"] .jt-tiles label:focus-within, :root[data-theme="dark"] .jt-pt:focus-visible { outline-color: #8ab4ff; }
+:root[data-theme="dark"] .jt-radios small, :root[data-theme="dark"] .jt-help, :root[data-theme="dark"] .jt-note { color: #b4bcc9; }
+:root[data-theme="dark"] .jt-news { color: #7ee2a8; }
+:root[data-theme="dark"] .jt-adv, :root[data-theme="dark"] .jt-prev, :root[data-theme="dark"] .jt-scroll { border-color: #d8dde6; }
+:root[data-theme="dark"] .jt-grp { border-top-color: #3a404b; }
+:root[data-theme="dark"] .jt-moves li.is-on { background: #4a4016; }

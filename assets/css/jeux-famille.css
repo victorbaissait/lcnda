@@ -23,7 +23,7 @@
 [data-jf-count].is-low { color: #b42318; font-weight: 700; }
 .jf-players { display: grid; gap: 10px; }
 .jf-player { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; }
-.jf-player > label { flex: 1; min-width: 140px; }
+.jf-player > label, .goose-setup .jf-player > label { flex: 1 1 150px; min-width: 150px; } /* sur téléphone : le nom d'abord, puis le camp et « Qui joue » dessous */
 .jf-player .jfx-pk { flex: 1 1 220px; min-width: 200px; }
 .jf-dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; background: var(--pc, #d93636); border: 2px solid #fff; box-shadow: 0 0 0 1.5px #000; flex: none; margin-bottom: 12px; }
 .jf-aside { display: grid; gap: 14px; position: sticky; top: 12px; min-width: 0; }
@@ -205,6 +205,10 @@ html.a11y-calm .jfm-card.is-up .jfm-in { animation: none; }
    et toutes les cartes avec elle ; ici la colonne garde la largeur de la barre et les textes passent à la ligne */
 .goose-side-menu, .goose-side-menu .jeu-tri-group { grid-template-columns: minmax(0, 1fr); }
 .goose-side-menu .side-button { min-width: 0; overflow-wrap: anywhere; }
+/* les cartes de la colonne : bords noirs nets et coins carrés, comme partout (elles gardaient le gris du navigateur) */
+.goose-side-menu button.side-button { display: grid; justify-items: start; gap: 2px; width: 100%; padding: 9px 11px; border: 2px solid var(--ink, #111); border-radius: 0; background: var(--paper, #fff); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.goose-side-menu button.side-button:hover { box-shadow: 3px 3px 0 var(--blue); }
+.goose-side-menu button.side-button.is-active { box-shadow: 4px 4px 0 var(--blue); border-color: var(--blue); }
 :root[data-lc-density] .jeu-tri-group { gap: calc(9px * var(--lc-sp)); }
 .jeu-tri-group[hidden] { display: none; }
 :root[data-theme="dark"] .jeu-tri button.is-active { background: #f2f2f2; color: #111; border-color: #f2f2f2; }

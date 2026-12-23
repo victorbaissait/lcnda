@@ -48,3 +48,17 @@ html, body { margin: 0; }
 .jcs-foot { text-align: center; margin: 4px 0 0; }
 .jcs-link { font: inherit; font-size: 15px; background: none; border: 0; color: var(--jcs-muted); text-decoration: underline; cursor: pointer; padding: 10px; }
 @media (prefers-reduced-motion: no-preference) { .jcs-choice, .jcs-big { transition: transform .08s; } .jcs-choice:active:not([disabled]), .jcs-big:active:not([disabled]) { transform: translate(2px, 2px); } }
+
+/* ── 🎲 le plateau d'un jeu traditionnel : l'image, et les points à toucher par-dessus ── */
+.jcs-scroll { overflow: auto; max-height: 78vh; border: 3px solid var(--jcs-line); background: #2b2b2b; }
+.jcs-table { position: relative; width: 100%; }
+.jcs-table canvas { display: block; width: 100%; height: 100%; }
+.jcs-pt { position: absolute; padding: 0; border: 0; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55); touch-action: manipulation; }
+.jcs-pt:focus-visible { outline: 4px solid #1d4ed8; outline-offset: 1px; }
+.jcs-pt:active { background: rgba(29, 78, 216, .35); }
+.jcs-q2 { margin: 6px 0; font-weight: 800; font-size: 17px; }
+.jcs-seat { font-weight: 800; }
+.jcs-lines { margin: 8px 0; padding-left: 20px; font-weight: 700; }
+.jcs-acts, .jcs-aim { display: grid; gap: 10px; margin: 10px 0; }
+.jcs-aim label { display: grid; gap: 4px; font-weight: 800; }
+.jcs-aim input { width: 100%; min-height: 36px; }

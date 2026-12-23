@@ -1,7 +1,7 @@
 'use strict';
 /**
  * 📱 La salle de jeu de la cousinade (jeux « 📱 Le quiz de la cousinade sur les téléphones » et « 📖 Le dictionnaire des vieux
- * mots » sur les téléphones ; écrans : assets/js/app-jeu-cousinade.js ; page du téléphone : assets/js/app-jeu-cousinade-telephone.js).
+ * mots » sur les téléphones, et « 📱 Chacun sur son téléphone » des jeux traditionnels ; écrans : assets/js/app-jeu-cousinade.js ; page du téléphone : assets/js/app-jeu-cousinade-telephone.js).
  * Aucune dépendance à Electron : ce module se teste seul (tests/test-jeux-cousinade.js).
  *
  * POURQUOI UN PETIT SERVEUR À PART, ET PAS LA PORTE DU WIFI
@@ -24,6 +24,10 @@
  * 60 codes faux en tout → la salle se ferme) et un pseudo (20 caractères, sans caractère de contrôle). Le téléphone reçoit un
  * jeton aléatoire (32 octets ; seule son empreinte est gardée) qu'il envoie dans l'en-tête x-jeu-joueur (pas de cookie : rien à
  * voler par une autre page). 30 joueurs au plus, 6 par adresse. Débit limité par adresse (429).
+ *
+ * L'ÉTAPE « plateau » (jeux traditionnels, assets/js/app-jeu-trad-telephones.js) : une image du plateau (PNG, JPEG ou WebP, 700 Ko au plus,
+ * vérifiée à son contenu, donnée seulement aux téléphones entrés dans la partie), et, pour le joueur dont c'est le tour, les points qu'il peut
+ * toucher. Le téléphone ne renvoie qu'un de ces points (ou deux nombres bornés : direction et force) ; à main cachée, chacun n'a que son image.
  *
  * CE QUI EST GARDÉ : en mémoire seulement, le temps de la partie (pseudos, réponses, points) ; rien sur le disque, rien dans la
  * généalogie. La salle fermée, tout est oublié.
@@ -49,7 +53,11 @@ const LIFE_MS = 4 * 60 * 60 * 1000;    // 4 h au plus
 const SEEN_MS = 8000;                  // « connecté » : vu depuis moins de 8 s
 const MAX_BODY = 2048;
 const TEXT_MAX = 150;                  // une définition inventée
-const KINDS = ['attente', 'choix', 'texte', 'vote', 'resultat', 'fin'];
+const KINDS = ['attente', 'choix', 'texte', 'vote', 'plateau', 'resultat', 'fin'];
+const ROOMS = ['quiz', 'dico', 'plateau'];
+const PIC_MAX = 700 * 1024;            // une image du plateau
+const PIC_ALL = 12 * 1024 * 1024;      // toutes les images gardées (à main cachée : une par joueur)
+const PTS_MAX = 400, BTNS_MAX = 16;    // points à toucher et boutons, par joueur
 const FILES = {
     'telephone.js': ['assets/js/app-jeu-cousinade-telephone.js', 'text/javascript; charset=utf-8'],
     'telephone.css': ['assets/css/jeu-cousinade-telephone.css', 'text/css; charset=utf-8'],
@@ -72,6 +80,27 @@ const langOf = (accept) => {
     return 'fr';
 };
 
+const num = (v, min, max, def = 0) => { const n = Number(v); return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : def; };
+const span = (v) => (Array.isArray(v) && v.length >= 2 ? [num(v[0], -100000, 100000), num(v[1], -100000, 100000), Math.max(0.0001, num(v[2], 0, 100000, 1))] : [0, 1, 1]);
+/** Une place à la table (étape « plateau ») : ce que ce joueur peut toucher, ses lignes à lui, sa visée ; des textes et des nombres bornés. */
+function cleanSeat(s) {
+    const o = s && typeof s === 'object' ? s : {}, id = (v) => cleanText(v, 40);
+    const pts = Array.isArray(o.pts) ? o.pts.slice(0, PTS_MAX).filter((p) => Array.isArray(p) && id(p[5])).map((p) => [num(p[0], -10000, 10000), num(p[1], -10000, 10000), num(p[2], 1, 10000, 10), num(p[3], 1, 10000, 10), cleanText(p[4], 120), id(p[5])]) : [];
+    const btns = Array.isArray(o.btns) ? o.btns.slice(0, BTNS_MAX).filter((b) => Array.isArray(b) && id(b[0])).map((b) => [id(b[0]), cleanText(b[1], 120)]) : [];
+    const a = o.aim && typeof o.aim === 'object' ? o.aim : null;
+    const aim = a ? { a: span(a.a), f: span(a.f), a0: num(a.a0, -100000, 100000), f0: num(a.f0, -100000, 100000), al: cleanText(a.al, 40), fl: cleanText(a.fl, 40) } : null;
+    return { turn: !!o.turn, name: cleanText(o.name, 60), color: /^#[0-9a-f]{6}$/i.test(String(o.color || '')) ? String(o.color).toLowerCase() : '', pts, btns, aim, lines: Array.isArray(o.lines) ? o.lines.slice(0, 16).map((l) => cleanText(l, 160)).filter(Boolean) : [] };
+}
+/** Une image : data:image/(png|jpeg|webp);base64,… vérifiée à ses premiers octets → {type, buf} ou null */
+function cleanPicture(data) {
+    const m = String(data || '').match(/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+=*)$/);
+    if (!m || m[2].length > Math.ceil(PIC_MAX * 4 / 3) + 8) return null;
+    const buf = Buffer.from(m[2], 'base64');
+    if (buf.length < 24 || buf.length > PIC_MAX) return null;
+    const ok = m[1] === 'png' ? buf.readUInt32BE(0) === 0x89504e47 : m[1] === 'jpeg' ? buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff : buf.toString('latin1', 0, 4) === 'RIFF' && buf.toString('latin1', 8, 12) === 'WEBP';
+    return ok ? { type: 'image/' + m[1], buf } : null;
+}
+
 /** Une étape donnée par l'écran de la salle, nettoyée et bornée. ends : secondes restantes (0 = sans limite). */
 function cleanStep(s, prevId = 0) {
     const o = s && typeof s === 'object' ? s : {};
@@ -87,7 +116,12 @@ function cleanStep(s, prevId = 0) {
     const board = Array.isArray(o.board) ? o.board.slice(0, 10).map((b) => ({ pseudo: cleanText(b && b.pseudo, 20), score: Math.round(Number(b && b.score) || 0) })) : [];
     const id = Number.isInteger(o.id) && o.id > 0 ? Math.min(o.id, 1e9) : prevId + 1;
     const ends = Math.max(0, Math.min(600, Number(o.ends) || 0));
-    return { id, kind, prompt: cleanText(o.prompt, 300), sub: cleanText(o.sub, 300), choices, own, feedback, board, ends, answer: Number.isInteger(o.answer) && o.answer >= 0 && o.answer < choices.length ? o.answer : -1 };
+    const table = {};
+    if (kind === 'plateau') {
+        table.W = Math.round(num(o.W, 100, 6000, 1000)); table.H = Math.round(num(o.H, 100, 6000, 700)); table.seats = {};
+        if (o.seats && typeof o.seats === 'object') for (const [k, v] of Object.entries(o.seats).slice(0, MAX_PLAYERS * 2)) if (/^[a-f0-9]{16}$/.test(k)) table.seats[k] = cleanSeat(v);
+    }
+    return { id, kind, prompt: cleanText(o.prompt, 300), sub: cleanText(o.sub, 300), choices, own, feedback, board, ends, answer: Number.isInteger(o.answer) && o.answer >= 0 && o.answer < choices.length ? o.answer : -1, ...table };
 }
 
 class JeuSalle extends EventEmitter {
@@ -113,6 +147,8 @@ class JeuSalle extends EventEmitter {
         this.step = cleanStep({ kind: 'attente', id: 1 });
         this.stepAt = 0;
         this.answers = new Map();   // id du joueur → {v, ms} (pour l'étape en cours seulement)
+        this.pics = new Map();      // '' (l'image de tous) ou id du joueur (la sienne) → {type, buf, n}
+        this.picN = 0;
         this.rate = new Map();      // adresse → heures de ses demandes
         this.bad = new Map();       // adresse → {n, until}
         this.badTotal = 0;
@@ -146,7 +182,7 @@ class JeuSalle extends EventEmitter {
         } catch (e) { this.port = 0; return { ok: false, error: 'listen', detail: e.code || e.message }; }
         this._reset();
         this.httpd = server; this.address = address; this.port = server.address().port;
-        this.code = fourDigits(); this.kind = kind === 'dico' ? 'dico' : 'quiz'; this.title = cleanText(title, 80);
+        this.code = fourDigits(); this.kind = ROOMS.includes(kind) ? kind : 'quiz'; this.title = cleanText(title, 80);
         this.opened = this.clock(); this.hostSeen = this.opened; this.lastStep = this.opened; this.stepAt = this.opened;
         this._timer = setInterval(() => this._tick(), this.test ? 200 : 5000); this._timer.unref?.();
         this.emit('open', { url: this.url });
@@ -206,7 +242,20 @@ class JeuSalle extends EventEmitter {
         for (const [id, f] of Object.entries(st.feedback)) { const p = this.players.get(id); if (p) p.score = f.score; }
         return { ok: true, id: st.id };
     }
-    kick(id) { const ok = this.players.delete(String(id || '')); this.answers.delete(String(id || '')); return { ok }; }
+    /** L'image du plateau : celle de tous (who = '') ou celle d'un joueur (main cachée). data = '' : l'enlever. */
+    setPicture(who, data) {
+        if (!this.isOn) return { ok: false, error: 'off' };
+        const id = String(who || '');
+        if (id && !this.players.has(id)) return { ok: false, error: 'joueur' };
+        this.hostSeen = this.clock();
+        if (!data) { this.pics.delete(id); return { ok: true, n: 0 }; }
+        const p = cleanPicture(data); if (!p) return { ok: false, error: 'image' };
+        let all = p.buf.length; for (const [k, v] of this.pics) if (k !== id) all += v.buf.length;
+        if (all > PIC_ALL) return { ok: false, error: 'place' };
+        this.pics.set(id, { ...p, n: ++this.picN });
+        return { ok: true, n: this.picN };
+    }
+    kick(id) { const k = String(id || ''), ok = this.players.delete(k); this.answers.delete(k); if (k) this.pics.delete(k); return { ok }; }
 
     /* ─── les téléphones ─── */
 
@@ -259,6 +308,7 @@ class JeuSalle extends EventEmitter {
             const m = p.match(/^\/assets\/i18n\/([a-z]{2})\.json$/);
             if (m && LANGS.includes(m[1]) && m[1] !== 'fr') { this._file(res, [`assets/i18n/${m[1]}.json`, 'application/json; charset=utf-8']); return; }
             if (p === '/etat') { this._etat(req, res); return; }
+            if (p === '/image') { this._image(req, res); return; }
             this._send(res, 404, { error: 'introuvable' }); return;
         }
         if (method !== 'POST') { req.resume(); this._send(res, 405, { error: 'method' }); return; }
@@ -277,7 +327,7 @@ class JeuSalle extends EventEmitter {
         const pl = this._player(req);
         if (!pl) { this._send(res, 401, { error: 'joueur' }); return; }
         pl.seen = this.clock();
-        if (p === '/quitter') { this.players.delete(pl.id); this.answers.delete(pl.id); this.emit('change'); this._send(res, 200, { ok: true }); return; }
+        if (p === '/quitter') { this.players.delete(pl.id); this.answers.delete(pl.id); this.pics.delete(pl.id); this.emit('change'); this._send(res, 200, { ok: true }); return; }
         this._answer(res, pl, body);
     }
 
@@ -309,11 +359,18 @@ class JeuSalle extends EventEmitter {
 
     _answer(res, pl, body) {
         const s = this.step, t = this.clock();
-        if (!['choix', 'texte', 'vote'].includes(s.kind)) { this._send(res, 409, { error: 'etape' }); return; }
+        if (!['choix', 'texte', 'vote', 'plateau'].includes(s.kind)) { this._send(res, 409, { error: 'etape' }); return; }
         if (Number(body.step) !== s.id) { this._send(res, 409, { error: 'etape' }); return; }
         if (s.ends && t > this.stepAt + s.ends * 1000 + 1500) { this._send(res, 409, { error: 'temps' }); return; }
         let v;
-        if (s.kind === 'texte') {
+        if (s.kind === 'plateau') {
+            // un point ou un bouton montré à ce joueur, ou sa visée : rien d'autre, et une seule fois par étape
+            const seat = s.seats[pl.id], b = body.value && typeof body.value === 'object' ? body.value : {};
+            if (this.answers.has(pl.id)) { this._send(res, 409, { error: 'deja' }); return; }
+            if (seat && typeof b.id === 'string' && (seat.pts.some((x) => x[5] === b.id) || seat.btns.some((x) => x[0] === b.id))) v = { id: b.id };
+            else if (seat && seat.aim && Number.isFinite(b.a) && Number.isFinite(b.f)) v = { a: num(b.a, seat.aim.a[0], seat.aim.a[1]), f: num(b.f, seat.aim.f[0], seat.aim.f[1]) };
+            else { this._send(res, 400, { error: 'valeur' }); return; }
+        } else if (s.kind === 'texte') {
             v = cleanText(body.value, TEXT_MAX);
             if (!v) { this._send(res, 400, { error: 'valeur' }); return; }
         } else {
@@ -334,11 +391,18 @@ class JeuSalle extends EventEmitter {
         const pub = { id: s.id, kind: s.kind, prompt: s.prompt, sub: s.sub, choices: s.choices, left, board: s.board, answer: ['resultat', 'fin'].includes(s.kind) ? s.answer : -1 };
         if (!pl) { this._send(res, 200, { open: true, joined: false, kind: this.kind, title: this.title }); return; }
         pl.seen = t;
+        if (s.kind === 'plateau') { const pic = this.pics.get(pl.id) || this.pics.get(''); Object.assign(pub, { W: s.W, H: s.H, pic: pic ? pic.n : 0, seat: s.seats[pl.id] || null }); }
         const a = this.answers.get(pl.id), f = s.feedback[pl.id] || null;
         this._send(res, 200, { open: true, joined: true, kind: this.kind, title: this.title, players: this.players.size, step: { ...pub, own: Object.prototype.hasOwnProperty.call(s.own, pl.id) ? s.own[pl.id] : -1 },
             me: { pseudo: pl.pseudo, score: pl.score, answered: !!a, answer: a ? a.v : null, feedback: f } });
     }
 
+    /** L'image du plateau, à un téléphone entré dans la partie seulement : la sienne (main cachée), sinon celle de tous. */
+    _image(req, res) {
+        const pl = this._player(req); if (!pl) { this._send(res, 401, { error: 'joueur' }); return; }
+        const p = this.pics.get(pl.id) || this.pics.get(''); if (!p) { this._send(res, 404, { error: 'introuvable' }); return; }
+        this._send(res, 200, p.buf, p.type);
+    }
     _file(res, [rel, type]) {
         const root = this.o.appRoot;
         if (!root) { this._send(res, 404, { error: 'introuvable' }); return; }
@@ -357,4 +421,4 @@ class JeuSalle extends EventEmitter {
     }
 }
 
-module.exports = { JeuSalle, cleanStep, cleanText, MAX_PLAYERS, PER_IP, CODE_TRIES, CODE_PAUSE_MS, BAD_CODES_CLOSE, RATE, HOST_MS, IDLE_MS, LIFE_MS, TEXT_MAX, FILES };
+module.exports = { JeuSalle, cleanStep, cleanPicture, cleanText, PIC_MAX, MAX_PLAYERS, PER_IP, CODE_TRIES, CODE_PAUSE_MS, BAD_CODES_CLOSE, RATE, HOST_MS, IDLE_MS, LIFE_MS, TEXT_MAX, FILES };

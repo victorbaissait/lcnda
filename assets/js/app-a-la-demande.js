@@ -63,10 +63,13 @@
             'app-jeu-mots3-moteur.js?v=1', 'app-jeu-mots3.js?v=2',
             'app-jeu-des2-moteur.js?v=1', 'app-jeu-des2.js?v=1', 'app-jeu-reflexes-moteur.js?v=1', 'app-jeu-reflexes.js?v=2', 'app-jeu-des3-moteur.js?v=1', 'app-jeu-des3.js?v=1', 'app-jeu-rebus-moteur.js?v=1', 'app-jeu-rebus.js?v=2',
             'app-jeu-cartes-regles.js?v=3', 'app-jeu-cartes-regles2.js?v=1', 'app-jeu-cartes-regles3.js?v=1', 'app-jeu-cartes-regles4.js?v=1', 'app-jeu-cartes-regles5.js?v=1', 'app-jeu-cartes-regles6.js?v=1', 'app-jeu-cartes-regles6b.js?v=2', 'app-jeu-cartes-regles6c.js?v=1', 'app-jeu-cartes.js?v=7', 'app-jeu-cartes2.js?v=2', 'app-jeu-cartes3.js?v=2', 'app-jeu-cartes4.js?v=1', 'app-jeu-cartes5.js?v=1', 'app-jeu-cartes6.js?v=1',
-            'app-jeu-cousinade-moteur.js?v=1', 'app-jeu-cousinade.js?v=1', 'app-jeu-cousinade-tricheur-moteur.js?v=1', 'app-jeu-cousinade-tricheur.js?v=1',
+            'app-jeu-cousinade-moteur.js?v=1', 'app-jeu-cousinade.js?v=2', 'app-jeu-cousinade-tricheur-moteur.js?v=1', 'app-jeu-cousinade-tricheur.js?v=1',
             'app-jeu-papiers-moteur.js?v=1', 'app-jeu-papiers.js?v=1',
-            'app-jeu-mots-memoire-moteur.js?v=2', 'app-jeu-mots-memoire.js?v=2', 'app-jeu-mots-memoire2.js?v=1'
+            'app-jeu-mots-memoire-moteur.js?v=2', 'app-jeu-mots-memoire.js?v=2', 'app-jeu-mots-memoire2.js?v=1',
+            // 🎲 jeux traditionnels : le cadre et les fiches ; chaque moteur, avec ses dessins, à la première partie (jeux-trad1, …)
+            'app-jeu-trad-dessin.js?v=1', 'app-jeu-trad-points.js?v=1', 'app-jeu-trad.js?v=1', 'app-jeu-trad-telephones.js?v=1', 'app-jeu-trad1.js?v=1'
         ],
+        'jeux-trad1': ['app-jeu-trad1-moteur.js?v=1'],
         // 📦 les 1 820 niveaux de la partie 2 du Pousse-cartons : au premier passage en partie 2 (app-jeu-cartons2.js : ensure())
         cartons2: ['app-jeu-cartons2-niveaux.js?v=3'],
         // 📦 les 2 450 niveaux de la partie 3 du Pousse-cartons : au premier passage en partie 3 (app-jeu-cartons3.js : ensure())

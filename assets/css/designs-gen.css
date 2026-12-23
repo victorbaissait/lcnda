@@ -8554,6 +8554,12 @@
 :root[data-lc-density] .jeu-tri-head{padding:calc(4px * var(--lc-sp)) calc(2px * var(--lc-sp))}
 :root[data-lc-density] .jeu-tri-head small{padding:0 calc(6px * var(--lc-sp))}
 :root[data-lc-density] .jeu-tri-group{gap:calc(9px * var(--lc-sp))}
+:root[data-lc-density] .goose-side-menu button.side-button{gap:calc(2px * var(--lc-sp))}
+:root[data-lc-density] .goose-side-menu button.side-button{padding:calc(9px * var(--lc-sp)) calc(11px * var(--lc-sp))}
+:root .goose-side-menu button.side-button:hover:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
+:root .goose-side-menu button.side-button:hover:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
+:root .goose-side-menu button.side-button.is-active:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
+:root .goose-side-menu button.side-button.is-active:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
 /* jeux-patience.css */
 :root[data-lc-density] .jfp-backs{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .jfp-backs{margin-top:calc(8px * var(--lc-sp))}
@@ -9725,6 +9731,50 @@
 :root .jcg-board.is-won:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
 :root .jet-board.is-won:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
 :root .jet-board.is-won:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
+/* jeux-trad.css */
+:root[data-lc-density] .jt-setup{gap:calc(14px * var(--lc-sp))}
+:root .jt-prev:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .jt-fields{gap:calc(14px * var(--lc-sp))}
+:root[data-lc-density] .jt-f{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .jt-radios{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .jt-fields .jt-radios label{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .jt-fields .jt-radios label{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root .jt-fields .jt-radios label:has(input:checked):is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
+:root .jt-fields .jt-radios label:has(input:checked):is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
+:root .jt-fields .jt-tiles label:has(input:checked):is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
+:root .jt-fields .jt-tiles label:has(input:checked):is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
+:root .jt-adv:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .jt-adv{padding:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .jt-adv > summary{padding:calc(4px * var(--lc-sp)) 0}
+:root[data-lc-density] .jt-adv[open] > summary{margin-bottom:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .jt-grp{gap:calc(12px * var(--lc-sp))}
+:root[data-lc-density] .jt-grp{padding:calc(10px * var(--lc-sp)) 0 calc(14px * var(--lc-sp))}
+:root[data-lc-density] .jt-cols{gap:calc(18px * var(--lc-sp))}
+:root[data-lc-density] .jt-main{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .jt-side{gap:calc(12px * var(--lc-sp))}
+:root[data-lc-density] .jt-btns,:root[data-lc-density] .jt-acts{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .jt-aim{gap:calc(10px * var(--lc-sp)) calc(16px * var(--lc-sp))}
+:root[data-lc-density] .jt-aim label{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .jt-rep{gap:calc(8px * var(--lc-sp))}
+:root .jt-rep:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .jt-rep{padding:calc(8px * var(--lc-sp))}
+:root .jt-box:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .jt-box{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .jt-box[open] > summary{margin-bottom:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .jt-rule ul{padding-left:calc(20px * var(--lc-sp))}
+:root[data-lc-density] .jt-moves{padding:0 0 0 calc(28px * var(--lc-sp))}
+:root[data-lc-density] .jt-end{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .jt-phones{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .jt-seats{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .jt-seats li{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .jt-seats label{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .jtp-top{gap:calc(8px * var(--lc-sp)) calc(14px * var(--lc-sp))}
+:root[data-lc-density] .jtp-top label{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .jtp-links{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .jtp-links li{gap:calc(8px * var(--lc-sp))}
+:root[data-lc-density] .jtp-links ul{gap:calc(8px * var(--lc-sp))}
+:root[data-theme="dark"] .jt-fields .jt-radios label:has(input:checked):is([data-lc-sh="douces"], [data-lc-sh="douces"] *), :root[data-theme="dark"] .jt-fields .jt-tiles label:has(input:checked):is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
+:root[data-theme="dark"] .jt-fields .jt-radios label:has(input:checked):is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *), :root[data-theme="dark"] .jt-fields .jt-tiles label:has(input:checked):is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
 /* jeux-logique-petits.css */
 :root[data-lc-density] .jsv-radios{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .jsv-radio{gap:calc(10px * var(--lc-sp))}

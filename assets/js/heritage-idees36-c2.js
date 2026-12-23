@@ -7,6 +7,7 @@
  *  - 🏆 n° 32 Le palmarès de la famille : chacun choisit sa fiche avant de jouer (« Qui joue ? ») ; chaque victoire comptée par les records
  *    des jeux (app-jeu-plateau.js) va aussi à ce joueur. Gardé sur cet ordinateur seulement (genealogie-jeux-palmares : jamais envoyé à la
  *    base, ni dans un ensemble de réglages, ni montré en consultation).
+ *    Dessous, « 📋 Le tableau des points » par personne, par branche, par cousinade (app-jeu-trad-points.js).
  *  - 🎲 n° 33 Quel jeu ce soir ? : combien de joueurs, de quel âge à quel âge, combien de temps → 3 jeux de l'onglet qui conviennent.
  * Crochets : app-jeu.js (ext.jeuxSide, dans la colonne des Jeux). Essais : tests/test-idees36-c.js.
  */
@@ -121,7 +122,8 @@
         wrapRecords();
         const dlg = dialog('i36-pal-dlg', `🎲 ${i18n('JEUX')}`, i18n('🏆 Le palmarès de la famille'), `<div class="i36-pal-who"><span>${esc(i18n('Qui joue en ce moment ?'))}</span> <b data-i36-cur></b> <button type="button" class="button small" data-i36-pick>👤 ${esc(i18n('Choisir sa fiche'))}</button><button type="button" class="button small secondary" data-i36-nobody>${esc(i18n('Personne (pas compté)'))}</button></div>
             <div data-i36-table></div><p class="muted i36-small">🔒 ${esc(i18n('Sur cet ordinateur seulement. Caché en consultation, jamais envoyé ailleurs. Les victoires comptées sont celles des jeux qui gardent un record (casse-tête, plateaux, cartes…).'))}</p>
-            <div class="page-actions">${layoutBtn('data-i36-pal-layout')}</div>`);
+            <div class="page-actions">${layoutBtn('data-i36-pal-layout')}</div><div data-jtp></div>`);
+        window.LCNDA_JEUX_POINTS?.fill(dlg.querySelector('[data-jtp]')); // 📋 les points des jeux traditionnels (app-jeu-trad-points.js)
         const rank = () => { const p = pal(); return Object.keys(p.players).map(id => { const w = p.wins[id] || {}, tot = Object.values(w).reduce((a, b) => a + (Number(b) || 0), 0), best = Object.entries(w).sort((a, b) => b[1] - a[1])[0]; return {id, name: p.players[id], tot, best: best ? gameName(best[0]) : ''}; }).sort((a, b) => b.tot - a.tot || a.name.localeCompare(b.name, 'fr')); };
         const MED = ['🥇', '🥈', '🥉'];
         const paint = () => {

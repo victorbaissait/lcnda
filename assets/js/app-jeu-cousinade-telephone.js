@@ -1,7 +1,9 @@
 /* LCNDA — 📱 La page du téléphone pour les jeux de la cousinade (📱 Le quiz de la cousinade, 📖 Le dictionnaire des vieux mots).
  * Servie par la salle de jeu de l'ordinateur (electron/jeu-cousinade-salle.js), sur le réseau de la maison seulement. Elle ne lit
  * RIEN de la généalogie : elle demande l'état de la partie toutes les secondes (GET /etat) et n'envoie que trois choses : entrer
- * (code à 4 chiffres et pseudo), une réponse (un numéro, ou une définition de 150 caractères), quitter.
+ * (code à 4 chiffres et pseudo), une réponse (un numéro, une définition de 150 caractères, un point du plateau touché), quitter.
+ * Jeux traditionnels (étape « plateau ») : l'image du plateau (GET /image, avec le jeton) est dessinée dans un canvas, et de vrais boutons
+ * sont posés sur les points que ce joueur peut toucher.
  * Tout texte venu de l'ordinateur ou d'un autre joueur est posé comme du TEXTE (textContent), jamais comme du HTML.
  * Le jeton du joueur reste dans cet onglet (sessionStorage) et part dans l'en-tête x-jeu-joueur (pas de cookie).
  */
@@ -81,6 +83,33 @@
         } catch (_) { S.err = t('La salle ne répond pas.'); }
         S.busy = false; S.viewKey = ''; poll();
     }
+    /* ═════ le plateau (jeux traditionnels) : une image, et par-dessus les points à toucher ═════ */
+    const pic = {n: 0, bmp: null, want: 0, a: 0, f: 0, step: 0};
+    async function loadPic(n) {
+        if (!n || pic.want === n) return; pic.want = n;
+        try {
+            const r = await fetch('/image?n=' + n, {headers: {'x-jeu-joueur': S.token}, cache: 'no-store', credentials: 'omit'}); if (!r.ok) throw new Error('image');
+            const b = await createImageBitmap(await r.blob()); if (pic.want !== n) return; pic.bmp = b; pic.n = n; paintPic();
+        } catch (_) { if (pic.want === n) pic.want = 0; }
+    }
+    function paintPic() { const c = root.querySelector('.jcs-table canvas'); if (!c || !pic.bmp) return; c.width = pic.bmp.width; c.height = pic.bmp.height; c.getContext('2d').drawImage(pic.bmp, 0, 0); }
+    function tableView(st, me) {
+        const s = st.seat, W = st.W || 1000, H = st.H || 700, on = !!s?.turn && !me.answered && !S.busy, kids = [];
+        const board = h('div', {class: 'jcs-table'}, h('canvas', {width: '100', height: String(Math.round(100 * H / W)), role: 'img', 'aria-label': st.prompt}));
+        board.style.aspectRatio = `${W} / ${H}`; if (S.zoom) board.style.width = '200%';
+        if (on) s.pts.forEach(p => { const b = h('button', {type: 'button', class: 'jcs-pt', 'aria-label': p[4], title: p[4], onclick: () => answer({id: p[5]})}); Object.assign(b.style, {left: `${(p[0] - p[2] / 2) / W * 100}%`, top: `${(p[1] - p[3] / 2) / H * 100}%`, width: `${p[2] / W * 100}%`, height: `${p[3] / H * 100}%`}); board.appendChild(b); });
+        kids.push(h('div', {class: 'jcs-top'}, h('span', {class: 'jcs-kind', text: s ? (s.turn ? t('🎲 À toi de jouer') : t('⏳ Ce n’est pas ton tour')) : t('👀 Tu regardes la partie')}), s?.name ? h('span', {class: 'jcs-seat', text: s.name}) : null), h('p', {class: 'jcs-q2', role: 'status', text: st.prompt}), st.sub ? h('p', {class: 'jcs-hint', text: st.sub}) : null, h('div', {class: 'jcs-scroll'}, board),
+            h('button', {type: 'button', class: 'jcs-link', onclick: () => { S.zoom = !S.zoom; S.viewKey = ''; draw(); }, text: S.zoom ? t('🔍 Tout le plateau') : t('🔍 Agrandir le plateau')}));
+        if (s?.lines?.length) kids.push(h('ul', {class: 'jcs-lines'}, s.lines.map(l => h('li', {text: l}))));
+        if (on && s.btns.length) kids.push(h('div', {class: 'jcs-acts'}, s.btns.map(b => h('button', {type: 'button', class: 'jcs-big', onclick: () => answer({id: b[0]}), text: b[1]}))));
+        if (on && s.aim) {
+            const z = s.aim; if (pic.step !== st.id) { pic.step = st.id; pic.a = z.a0; pic.f = z.f0; }
+            const bar = (k, lab, sp) => { const i = h('input', {type: 'range', min: String(sp[0]), max: String(sp[1]), step: String(sp[2])}); i.value = String(pic[k]); i.addEventListener('input', () => { pic[k] = Number(i.value); }); return h('label', {}, lab, i); };
+            kids.push(h('div', {class: 'jcs-aim'}, bar('a', z.al || t('Direction'), z.a), bar('f', z.fl || t('Force'), z.f), h('button', {type: 'button', class: 'jcs-big', onclick: () => answer({a: pic.a, f: pic.f}), text: t('🎯 Lancer')})));
+        }
+        kids.push(err()); setTimeout(paintPic, 0); loadPic(st.pic);
+        return card(...kids);
+    }
     async function leave() {
         try { await call('/quitter', {}); } catch (_) { /* ignore */ }
         S.token = ''; S.id = ''; keep(); S.err = ''; poll();
@@ -116,6 +145,7 @@
                 h('h1', {class: 'jcs-q', text: st.prompt}), st.sub ? h('p', {class: 'jcs-hint', text: st.sub}) : null, list, err(),
                 me.answered ? h('p', {class: 'jcs-ok', role: 'status', text: st.kind === 'vote' ? t('✓ Vote envoyé ({l}). Tu peux encore changer d’avis.', {l: LETTERS[mine] || '?'}) : t('✓ Réponse envoyée ({l}). Regarde l’écran !', {l: LETTERS[mine] || '?'})}) : null)];
         }
+        if (st.kind === 'plateau') return [tableView(st, me)];
         if (st.kind === 'texte') {
             const ta = h('textarea', {name: 'def', maxlength: '150', rows: '4', 'aria-label': t('Ta fausse définition'), placeholder: t('Ex : petit pain rond qu’on mangeait le jour des noces')});
             ta.value = S.draft; ta.addEventListener('input', () => { S.draft = ta.value; });
@@ -138,6 +168,7 @@
     function draw() {
         const focus = document.activeElement && root.contains(document.activeElement) ? document.activeElement : null;
         const key = S.closed ? 'x' : !S.etat ? '-' : !S.etat.joined ? 'j' : `${S.etat.step.id}:${S.etat.step.kind}`;
+        if (key === S.viewKey && S.etat?.step?.kind === 'plateau' && !S.err && root.querySelector('.jcs-table')) { loadPic(S.etat.step.pic); return; } // rien de neuf : le plateau reste (le doigt, les curseurs)
         if (focus && (focus.tagName === 'TEXTAREA' || focus.tagName === 'INPUT') && key === S.viewKey) { // on n'efface pas ce qu'on est en train d'écrire
             const tm = root.querySelector('.jcs-time'), left = S.etat?.step?.left; if (tm && left) tm.textContent = '⏱ ' + left;
             const e = root.querySelector('.jcs-err'); if (!S.err && e) e.remove();

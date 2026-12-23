@@ -492,10 +492,11 @@ ipcMain.handle('lcnda:jeu-salle', async (event, cmd, arg) => {
   if (!salle) salle = new JeuSalle({ appRoot: APP_ROOT, packaged: app.isPackaged });
   const a = arg && typeof arg === 'object' ? arg : {};
   switch (String(cmd || '')) {
-    case 'open': return salle.open({ kind: a.kind === 'dico' ? 'dico' : 'quiz', title: String(a.title || '').slice(0, 80) });
+    case 'open': return salle.open({ kind: ['dico', 'plateau'].includes(a.kind) ? a.kind : 'quiz', title: String(a.title || '').slice(0, 80) });
     case 'close': return salle.close('main');
     case 'state': return salle.hostState();
     case 'step': return salle.setStep(a.step);
+    case 'picture': return salle.setPicture(String(a.who || '').slice(0, 16), String(a.data || '').slice(0, 960000));
     case 'kick': return salle.kick(String(a.id || '').slice(0, 16));
     default: return { ok: false, error: 'Refusé' };
   }
