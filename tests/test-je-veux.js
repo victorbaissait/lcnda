@@ -247,7 +247,7 @@ echo json_encode($I);`], {cwd: appRoot, encoding: 'utf8', env});
                     await p.click('.vg-bubble [data-vg="doit"]');
                     await p.waitForFunction(() => window.LCNDA_APP.state.module === 'maintenance' && window.LCNDA_APP.state.maintenanceTab === 'bulk', null, {timeout: 15000});
                     await p.waitForTimeout(600);
-                    assert.equal(p.posts.slice(before).filter(x => /merge|fusion|replace/i.test(x)).length, 0, 'rien de fusionné');
+                    assert.deepEqual(p.posts.slice(before).filter(x => !/action=save_settings/.test(x) /* (« merge_places » y est le nom du but, gardé dans les récents) */ && /merge|fusion|replace/i.test(x)), [], 'rien de fusionné');
                     assert.equal(await p.$('.vg-root'), null, 'la bulle est fermée');
                 });
                 await t('▶ « Faire un diagramme des métiers » : Diagrammes → ＋ Nouveau → 💬 Je veux représenter…, la phrase posée, rien de créé', async () => {

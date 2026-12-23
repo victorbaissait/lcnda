@@ -216,7 +216,7 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
     let saved = null, preset = null;
     try {
         await t('B. 20 réglages changés (cadres et onglets compris), un widget du tableau de bord et le thème, puis « 💾 Enregistrer » : tout est dans l’ensemble, rien de privé', async () => {
-            await setLs({...MINE, ...PRIVATE});
+            await setLs({...MINE, ...PRIVATE}); await page.evaluate(() => window.LCNDA_EXT.mesCles.migrate()); // (au démarrage suivant, l'app range ce jeton, chiffré, dans « 🔑 Mes clés » : fait ici tout de suite, pour ne pas dépendre de la vitesse de la machine)
             await page.evaluate(() => {
                 localStorage.setItem('genealogie-design', JSON.stringify({...JSON.parse(localStorage.getItem('genealogie-design') || '{}'), preset: 'dark', blue: '#aa0000'}));
                 localStorage.setItem('genealogie-dashboard-blocks', JSON.stringify({order: ['birthdays', 'stats'], hidden: ['news'], widgets: [{type: 'clock', id: 'w1'}]}));
@@ -252,7 +252,7 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             // au démarrage, un jeton de l'ancien emplacement est rangé, chiffré, dans « 🔑 Mes clés » (heritage-mes-cles.js, migrate) : il y reste, et ne revient jamais en clair
             assert.equal(s['genealogie-artist-keys'], null, 'plus de jeton en clair dans le navigateur'); assert.ok(!(await page.evaluate(() => JSON.stringify({...localStorage}))).includes('JETONSECRET'), 'le jeton d’avant ne revient pas');
             const cles = await page.evaluate(() => window.LCNDA_APP.api('mes_cles')), mine = cles.items.filter(i => i.service === 'discogs');
-            assert.equal(mine.length, 1, 'une seule clé gardée'); assert.match(mine[0].hint, /T123$/, 'celle déjà rangée : une copie trouvée plus tard à l’ancien emplacement ne la remplace pas'); assert.ok(!JSON.stringify(cles).includes('JETON'), 'jamais montrée en entier');
+            assert.equal(mine.length, 1, 'une seule clé gardée'); assert.match(mine[0].hint, /T123$/, `celle déjà rangée (${mine[0].hint}) : une copie trouvée plus tard à l’ancien emplacement ne la remplace pas`); assert.ok(!JSON.stringify(cles).includes('JETON'), 'jamais montrée en entier');
             assert.equal(s['lcnda-langue'], 'fr'); assert.equal(s['genealogie-tx-draft-new'], 'mon brouillon', 'le brouillon reste');
             assert.equal(JSON.parse(s['genealogie-design']).preset, 'dark', 'le thème');
             await page.reload({waitUntil: 'load'}); await page.waitForTimeout(1200);

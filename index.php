@@ -1412,7 +1412,7 @@ header('X-Content-Type-Options: nosniff');
 <script<?= csp_nonce_attr() ?>>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=3"></script>
 <?= i18n_page_script(csp_nonce()) ?>
-<script src="assets/js/app-i18n.js?v=302"></script>
+<script src="assets/js/app-i18n.js?v=303"></script>
 <script<?= csp_nonce_attr() ?>>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond-degrade.js?v=1" defer></script><!-- 🌈 le moteur commun des dégradés (fond des pages, design des arbres) et l’éditeur « Dégradé derrière le motif » -->
 <script src="assets/js/app-fond.js?v=18" defer></script>
@@ -1709,7 +1709,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-board-tx.js?v=3" defer></script>
 <script src="assets/js/heritage-dnd.js?v=21" defer></script>
 <script src="assets/js/heritage-retouch-rotation.js?v=2" defer></script>
-<script src="assets/js/heritage-studio.js?v=145" defer></script>
+<script src="assets/js/heritage-studio.js?v=146" defer></script>
 <script src="assets/js/heritage-retouch-plus.js?v=2" defer></script>
 <script src="assets/js/heritage-retouch-fluidite.js?v=3" defer></script>
 <script src="assets/js/heritage-retouch-gomme.js?v=3" defer></script>
@@ -1782,7 +1782,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-tresors-lot28c.js?v=2" defer></script><!-- ✨ Trésors lot 28 (C, jeux) : l’apprenti archiviste, le message chiffré, la course des générations, le sondage de la famille, le passeport de la cousinade, le parrainage de recherche ; aides ext.L28c -->
 <script src="assets/js/heritage-tresors-lot28d.js?v=3" defer></script><!-- ✨ Trésors lot 28 (D, objets à fabriquer) : éventail de la famille, bande de boîte à musique, photo façon ancienne, almanach de l’année, jeu de cartes de la famille, « D’où vient ton prénom ? » ; aides ext.L28d -->
 <script src="assets/js/heritage-tresors-lot29h.js?v=2" defer></script><!-- ✨ Trésors lot 29 (H, biens, fêtes, enfants) : dots et contrats de mariage, testaments, bibliothèque de la famille, maisons natales à photographier, village d’origine en chiffres, livre « 80 ans de vie », discours de fête, quiz sur la personne fêtée, l’intrus d’époque, métiers pour l’école ; aides ext.L29h (lib/tresors_lot29h.php) -->
-<script src="assets/js/heritage-tresors-lot29e.js?v=4" defer></script><!-- ✨ Trésors lot 29 (E, comprendre leur vie) : sa place dans la société, le rayon de sa vie, sa grande famille à chaque âge, ce qu’il a traversé, veuvage et remariage, les orphelins, les nourrices, l’apprentissage, en service, les mariages entre cousins ; aides ext.L29e (lib/tresors_lot29e.php) -->
+<script src="assets/js/heritage-tresors-lot29e.js?v=5" defer></script><!-- ✨ Trésors lot 29 (E, comprendre leur vie) : sa place dans la société, le rayon de sa vie, sa grande famille à chaque âge, ce qu’il a traversé, veuvage et remariage, les orphelins, les nourrices, l’apprentissage, en service, les mariages entre cousins ; aides ext.L29e (lib/tresors_lot29e.php) -->
 <script src="assets/js/heritage-tresors-lot29f.js?v=4" defer></script><!-- ✨ Trésors lot 29 (F, recherche) : les racines les plus profondes, le carnet de visite aux archives, le message prêt pour l’entraide, le défi des 5 générations, le mur des énigmes, « Avez-vous ce document ? », le livre des actes ; aides ext.L29f (lib/tresors_lot29f.php) -->
 <script src="assets/js/heritage-tresors-lot29g.js?v=2" defer></script><!-- ✨ Trésors lot 29 (G, noms et lignées) : livre des noms, mes origines en parts, les femmes de la lignée, le nombre de tes cousins, l’affiche de notre lien, les prénoms d’usage, la carte d’identité d’une branche, le berceau du nom, les ressemblances ; aides ext.L29g (lib/tresors_lot29g.php) -->
 <script src="assets/js/heritage-tresors-lot30.js?v=2" defer></script><!-- ✨ Trésors lot 30 (9 idées de plus) : tombola de la cousinade, soirée enquête d’époque, pronostics de naissance, karaoké, bande photomaton, bande-annonce, lettre de valeurs, carte à tampons des visites ; le 🍾 millésime est dans les étiquettes (lot 21) ; ext.L30 (lib/tresors_lot30.php) -->
@@ -2140,7 +2140,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-anim-v3a.js?v=2" defer></script><!-- 🎞 Studio v3a : passages, relief, particules, texte sur tracé, fond vert, globe, bandeaux nom -->
 <script src="assets/js/heritage-anim-scenes12.js?v=2" defer></script><!-- 🎞 Studio : douze scènes (éventail, vies, points, flux, nom, calendrier, acte, lettre, zoom, deux familles, chiffres, bandeau) -->
 <script src="assets/js/heritage-anim-scenes16.js?v=1" defer></script><!-- 🎞 Studio : 32 scènes de plus (voyage, cortège, village, ciel de naissance, remonter le temps, preuve, album, photo de groupe, carte postale, voix, prix, ADN, arbre 3D, générique, film muet, sommaire…) : après heritage-anim-studio.js -->
-<script src="assets/js/heritage-envoyer.js?v=4" defer></script>
+<script src="assets/js/heritage-envoyer.js?v=5" defer></script>
 <script src="assets/js/app-convertir.js?v=7" defer></script><!-- 🔄 Convertir, compresser : la fenêtre commune, le menu d’un fichier (Ouvrir · Transformer), l’outil Convertisseur (TIFF : UTIF.js, HEIC : libheif-js à la demande ; MP4 : FFmpeg détecté, jamais livré) -->
 <script src="assets/js/heritage-collage.js?v=4" defer></script><!-- 🖼 Collage et planche de photos (Outils de modification) -->
 <script src="assets/js/heritage-ecriture.js?v=3" defer></script><!-- ✍️ La police d’écriture d’un ancêtre (Mes écritures) -->

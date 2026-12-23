@@ -202,7 +202,7 @@ const LEAK = /\bLéa\b|Hortense|\b1990\b/;
 
         await t('🧹 en service : la servante, la maison, le recensement', async () => {
             await open('en-service');
-            assert.match(await txt('[data-sv-head]'), /^\d+ personnes de la famille ont été en service, dont \d+ femmes/);
+            assert.match(await txt('[data-sv-head]'), /^(Une personne de la famille a été en service\.|\d+ personnes de la famille ont été en service, dont \d+ femmes?\.)/);
             const c = await txt('[data-sv="2004"]'); assert.match(c, /1870 \(17 ans\) servante à Paris/); assert.match(c, /1872 \(19 ans\) servante, domestique chez Maître LACOMBE à Paris \(recensement\)/);
         });
 

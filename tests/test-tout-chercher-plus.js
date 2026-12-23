@@ -189,7 +189,7 @@ async function run(viewport) {
         out.dataYear = await ev(() => window.LCNDA_APP.api('tout_chercher', {q: 'année:1690..1710 moulin', o: JSON.stringify({parts: ['data']}), part: 'data'}));
         // ouvrir : la liste du jeu
         await p.click('.tc-page [data-tc-res] [data-tc-group="data"] .tc-open').catch(() => {});
-        await sleep(800);
+        await p.waitForFunction(() => document.querySelector('dialog[open], .ld-page, [data-ld-key], .ld-dlg') && /Moulin/.test(document.body.textContent), null, {timeout: 20000}).catch(() => {});
         out.opened = await ev(() => !!document.querySelector('dialog[open], .ld-page, [data-ld-key], .ld-dlg') && /Moulin/.test(document.body.textContent));
         await ev(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
         await openTout();

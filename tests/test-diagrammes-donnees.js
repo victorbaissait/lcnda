@@ -121,7 +121,8 @@ function sandbox(ls = {}) {
         await closeAll(); await E(([s, k]) => { window.__lastSpec = null; /* waitSpec attend le dessin de CETTE fenêtre, pas celui de la précédente */ window.LCNDA_EXT.openDiagramEditor(null, {kind: k, data: s}); }, [start, kind]);
         await p.waitForSelector(`${D} [data-dgd]`, {timeout: 20000});
     };
-    const waitSpec = (pred, a) => p.waitForFunction(([src, a]) => { const f = new Function('s', 'a', 'return (' + src + ')(s, a)'); const pv = document.querySelector('dialog[open].h-dg-dlg [data-dg-preview] svg'); return pv && window.__lastSpec && f(window.__lastSpec, a); }, [String(pred), a], {timeout: 20000});
+    // le réglage affiché, relu ici (jamais « new Function » dans la page : la politique de sécurité de l'app le refuse, à raison)
+    const waitSpec = async (pred, a) => { const end = Date.now() + 20000 * (Number(process.env.PATIENCE) || 1); for (;;) { const s = await p.evaluate(() => (document.querySelector('dialog[open].h-dg-dlg [data-dg-preview] svg') && window.__lastSpec ? JSON.stringify(window.__lastSpec) : '')); if (s && pred(JSON.parse(s), a)) return true; if (Date.now() > end) throw new Error('attente du réglage : ' + String(pred).slice(0, 160)); await p.waitForTimeout(120); } };
     try {
         await B.ctx.addInitScript(FAKE);
         await p.reload(); await p.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_EXT?.diagramData && window.LCNDA_EXT?.dataListsEngine && window.LCNDA_EXT?.openDiagramEditor && window.LCNDA_EXT?.dataListPicker, null, {timeout: 60000});

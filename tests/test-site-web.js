@@ -240,7 +240,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         const zipFile = path.join(dir, 'site.zip'); fs.writeFileSync(zipFile, Buffer.from(await zipRes.arrayBuffer()));
         if (hasPy) {
             const z = JSON.parse(spawnSync('python3', ['-I', '-c', 'import zipfile,sys,json\nz=zipfile.ZipFile(sys.argv[1])\nassert z.testzip() is None\nprint(json.dumps({n:z.read(n).decode("utf-8","replace") if n.endswith((".html",".css",".js",".txt")) else len(z.read(n)) for n in z.namelist()}))', zipFile], { encoding: 'utf8' }).stdout);
-            eq(Object.keys(z).sort(), ['LISEZ-MOI.html', 'LISEZ-MOI.txt', 'css/style.css', 'images/m1.jpg', 'index.html', 'js/script.js', 'nous-ecrire.html'], 'le .zip : pages, css, js, images');
+            eq(Object.keys(z).sort(), ['LISEZ-MOI.html', 'LISEZ-MOI.txt', 'css/style.css', 'images/m1.jpg', 'index.html', 'js/script.js', 'nous-ecrire.html', 'robots.txt'], 'le .zip : pages, css, js, images, robots.txt (ce que les robots peuvent lire)');
             const ix = z['index.html'];
             ok(/<meta http-equiv="Content-Security-Policy" content="default-src 'self';[^"]*script-src 'self'/.test(ix) && /<script src="js\/script\.js" defer><\/script>/.test(ix), 'index.html : CSP et script en fichier');
             ok(!/Lucie/.test(ix) && /\[nom retiré\]/.test(ix), 'le nom de la vivante écrit à la main est remplacé');
@@ -323,7 +323,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
         ok(/Aucun projet de site/.test(await page.textContent('.h-et-page')), 'liste vide : la grande boîte « rien ici »');
         await page.click('.h-et-bar [data-et-new]'); await page.waitForSelector('dialog[open] .sw-tpl');
         if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'site-modeles.png') });
-        ok(await page.locator('dialog[open] .sw-tpl').count() === 5, 'les 5 modèles');
+        const tpls = await page.$$eval('dialog[open] .sw-tpl[data-tpl]', l => l.map(b => b.dataset.tpl)), voulus = await page.evaluate(() => (window.LCNDA_EXT.siteKit?.TEMPLATES || []).map(t => t.key)); ok(tpls.length >= 5 && new Set(tpls).size === tpls.length && tpls.includes('blank') && (!voulus.length || voulus.join() === tpls.join()), 'les modèles : les 5 du début et les suivants, chacun une fois — ' + tpls.join(', '));
         await page.click('dialog[open] [data-tpl="blank"]'); await page.waitForSelector('dialog.sw-dlg[open] [data-sw-frame]');
         const fr = page.frameLocator('[data-sw-frame]');
         await fr.locator('header.site-entete').waitFor(); await page.waitForTimeout(400);

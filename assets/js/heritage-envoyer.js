@@ -24,11 +24,14 @@
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const mediaUrl = m => `media/${encodeURIComponent(m.filename)}`;
 
+    /** la durée d'un son ou d'un film, en secondes (0 si le navigateur ne la dit pas) */
+    const lasts = blob => new Promise(done => { const k = /^(audio|video)\//.exec(blob.type || '')?.[1]; if (!k) return done(0); const v = document.createElement(k), u = URL.createObjectURL(blob); let fini = false;
+        const end = d => { if (fini) return; fini = true; v.removeAttribute('src'); URL.revokeObjectURL(u); done(Number.isFinite(d) && d > 0 ? Math.round(d * 100) / 100 : 0); }; v.preload = 'metadata'; v.onloadedmetadata = () => end(v.duration); v.onerror = () => end(0); setTimeout(() => end(0), 4000); v.src = u; });
     /** range un fichier dans les Médias → {id, filename, title} */
     async function store(blob, title) {
         if (!ext.rtUploadCopy) throw new Error(T('L’envoi dans les médias n’est pas chargé.'));
-        const r = await ext.rtUploadCopy(blob, {title}); const id = Number(r.media_id || r.id || 0), filename = r.filename || '';
-        if (!id || !filename) throw new Error(T('L’image n’a pas pu être rangée dans les médias.'));
+        const r = await ext.rtUploadCopy(blob, {title, duration: await lasts(blob)}); const id = Number(r.media_id || r.id || 0), filename = r.filename || '';
+        if (!id || !filename) throw new Error(T('Le fichier n’a pas pu être rangé dans les médias.'));
         return {id, filename, title};
     }
     async function pickAnimProject() {
@@ -99,7 +102,7 @@
         const go = async t => {
             const d = {...(ext.tresorShareClean ? ext.tresorShareClean(kind, payload) : payload)}; // ✨ depuis un trésor : « Ce qui part au partage » (heritage-tresors-t1-reglages.js)
             try {
-                if (['image', 'audio', 'video'].includes(kind) && !d.media && d.blob) { A().toast(T(STORE_MSG[kind])); d.media = await store(d.blob, title || T('Image')); }
+                if (['image', 'audio', 'video'].includes(kind) && !d.media && d.blob) { A().toast(T(STORE_MSG[kind])); d.media = await store(d.blob, title || T({audio: 'Son', video: 'Vidéo'}[kind] || 'Image')); }
                 if (['image', 'audio', 'video'].includes(kind) && !d.media) throw new Error(T('Rien à envoyer.'));
                 if (kind === 'images' && !(d.medias || []).length) throw new Error(T('Rien à envoyer.'));
                 return await t.run(kind, d, {anchor, title});

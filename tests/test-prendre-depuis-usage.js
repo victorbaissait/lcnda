@@ -310,6 +310,10 @@ const t = async (name, fn) => {
             assert.ok((await linksOf()).some(l => /Vulaines/.test(l.label) && /Ouverture/.test(l.value))); assert.strictEqual((await basket()).items.length, 0);
             m.notes.push(`${m.clicks} gestes en tout (2 sur la liste, 3 plus tard)`);
         });
+        // G4 et G5 : la gare vient du pack « Histoire du lieu » s'il est là, sinon d'une ligne FABRIQUÉE (comme dans test-inserer.js)
+        const ROW = {name: 'Vulaines-sur-Seine - Samoreau', year: 1897, code: '77533', source: 'Wikidata', lat: 48.43055, lon: 2.75302}, CX = /api\.php\?action=cx_search/;
+        const addGare = async r => { const res = await r.fetch(), j = await res.json(), q = new URL(r.request().url()).searchParams.get('q') || ''; if (/vulaines/i.test(q)) j.lists = [{src: 'hist_gares', rows: [ROW]}, ...(j.lists || [])]; await r.fulfill({response: res, body: JSON.stringify(j)}); };
+        if (!B.hasPack) await B.ctx.route(CX, addGare);
         await t('G4 · 📎 depuis une piste : « /gare vulaines » puis Entrée → « … — ouverture : 18xx [↗ …] » au curseur, la source gardée dans la piste', async m => {
             await closeAll(); await B.openInv(1); await p.click('[data-edit-investigation-item="1"]'); await p.waitForSelector('#investigation-item-dialog[open] textarea[name="notes"]');
             await p.fill('#investigation-item-dialog textarea[name="notes"]', ''); await p.focus('#investigation-item-dialog textarea[name="notes"]'); m.clicks = 0;
@@ -339,6 +343,7 @@ const t = async (name, fn) => {
             const v = await p.inputValue('#investigation-item-dialog textarea[name="notes"]'); assert.match(v, /Eymoutiers/); assert.match(v, /baptême/);
             await closeAll(); await p.evaluate(() => { localStorage.removeItem('genealogie-connexions-panier'); return window.LCNDA_EXT.connexions.refresh(); }); // le panier par défaut, pour la suite
         });
+        if (!B.hasPack) await B.ctx.unroute(CX, addGare);
         await t('L1 · page d’une liste : les cases de la liste, 2 sur 5, Maj+clic pour une suite, « Prendre… » propose « les 2 cochées » ou « les 5 trouvées »', async m => {
             await clearBasket();
             await p.evaluate(() => window.LCNDA_EXT.dataListsEngine.open('ciel_cometes', {q: 'comète', crit: [], period: {mode: 'overlap', from: 1800, to: 1910}, near: null}));

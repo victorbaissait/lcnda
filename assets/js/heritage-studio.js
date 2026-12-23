@@ -1715,10 +1715,13 @@
         const im = doc.querySelector('img'), go = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (_) {} setTimeout(() => { f.remove(); URL.revokeObjectURL(url); res(); }, 1500); };
         if (im.complete) go(); else { im.onload = go; im.onerror = go; }
     });
-    /** Une copie de l'image dans les médias, rattachée aux mêmes fiches que le média de départ (ou seule, sans média de départ) */
-    async function rtUploadCopy(blob, {mediaId = 0, title = 'Image'} = {}) {
-        const fd = new FormData(), ext0 = blob.type === 'image/png' ? 'png' : blob.type === 'image/webp' ? 'webp' : 'jpg'; fd.append('file', blob, 'export.' + ext0); fd.append('title', String(title).slice(0, 300)); fd.append('csrf', A().state.csrf);
-        if (mediaId) { fd.append('media_id', mediaId); fd.append('mode', 'copy'); fd.append('show', '0'); } else fd.append('kind', 'image');
+    /** Une copie de l'image dans les médias, rattachée aux mêmes fiches que le média de départ (ou seule, sans média de départ).
+     *  Un film ou un son fait par un outil aussi : le genre vient du fichier (sa durée, en secondes, si on la connaît). */
+    const AV_EXT = {'video/mp4': 'mp4', 'video/webm': 'webm', 'audio/webm': 'webm', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/mpeg': 'mp3', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/flac': 'flac'};
+    async function rtUploadCopy(blob, {mediaId = 0, title = 'Image', duration = 0} = {}) {
+        const type = String(blob.type || '').split(';')[0], kind = /^(audio|video)\//.exec(type)?.[1] || 'image';
+        const fd = new FormData(), ext0 = kind !== 'image' ? AV_EXT[type] || (kind === 'video' ? 'mp4' : 'wav') : type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : 'jpg'; if (duration > 0) fd.append('duration', String(duration)); fd.append('file', blob, 'export.' + ext0); fd.append('title', String(title).slice(0, 300)); fd.append('csrf', A().state.csrf);
+        if (mediaId) { fd.append('media_id', mediaId); fd.append('mode', 'copy'); fd.append('show', '0'); } else fd.append('kind', kind);
         const r = await fetch('api.php?action=retouch_media', {method: 'POST', body: fd, headers: {'X-CSRF-Token': A().state.csrf}}), j = await r.json().catch(() => ({error: 'Réponse illisible du serveur'}));
         if (!r.ok || j.error) throw new Error(j.error || 'Copie impossible.');
         return j.result;
