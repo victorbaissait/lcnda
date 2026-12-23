@@ -292,6 +292,9 @@
     }
     const depOfPack = id => { const m = /^ty-bdnb_d([a-jxy]{2,3})$/.exec(String(id || '')); return m ? m[1].replace(/[a-jxy]/g, c => (c === 'x' ? 'A' : c === 'y' ? 'B' : String(c.charCodeAt(0) - 97))) : ''; };
     /** la maison existait-elle ? year = année de construction connue (BDNB : souvent estimée d'après les fichiers fonciers) */
+    /** les matériaux tels que la BDNB les écrit (« BRIQUES - PIERRE », « ZINC ALUMINIUM ») → des mots de tous les jours, à traduire un par un */
+    const MATERIALS = {PIERRE: 'pierre', BRIQUES: 'briques', AGGLOMERE: 'aggloméré (parpaings)', MEULIERE: 'pierre meulière', BETON: 'béton', BOIS: 'bois', ARDOISES: 'ardoises', TUILES: 'tuiles', 'ZINC ALUMINIUM': 'zinc ou aluminium', AUTRES: 'autres matériaux', INDETERMINE: ''};
+    const materials = s => String(s || '').split(' - ').map(x => x.trim()).filter(Boolean).map(x => (Object.hasOwn(MATERIALS, x) ? MATERIALS[x] : x.toLowerCase())).filter(Boolean);
     function houseVerdict(built, livedYear) {
         const b = num(built), y = num(livedYear); if (b === null || y === null) return 'unknown';
         if (b <= y - 2) return 'yes'; if (b <= y + 2) return 'maybe'; return 'no';
@@ -305,5 +308,5 @@
     return {NOW, num, fold, clean, safeUrl, table, km, okLL, isoOf, yearOf, isHistoric, COUNTRIES, COUNTRY_FR, countryCode, isoNum,
         wsExportUrl, wsPageUrl, seUrl, publicDomainFr, bookFilter, LL_LANGS, llParse, llPick, llLicenceOk, PRESS, pressCopy, pressFor,
         REG_LANGS, REG_ORDER, regionalOf, reverseRegional, STATUTS, statutOf, distLine, linesNear, stationsNear, stormsFor,
-        inSpan, regnalYear, regimeAt, rulersAt, frise, HISCO_MAJOR, majorOf, hiscoIndex, hiscoLookup, depOfInsee, bdnbPackId, depOfPack, houseVerdict, splitAddress};
+        inSpan, regnalYear, regimeAt, rulersAt, frise, HISCO_MAJOR, majorOf, hiscoIndex, hiscoLookup, depOfInsee, bdnbPackId, depOfPack, houseVerdict, materials, splitAddress};
 });

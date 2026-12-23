@@ -9,6 +9,7 @@
 (() => {
     'use strict';
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m)));
+    const plural = (n, one, many) => (window.LCNDA_I18N?.plural ? window.LCNDA_I18N.plural(n, one, many) : `${n} ${Math.abs(n) < 2 ? one : many || one + 's'}`);
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const PALETTE = ['#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f', '#edc948', '#b07aa1', '#ff9da7', '#9c755f', '#bab0ac', '#1f77b4', '#d62728', '#2ca02c', '#9467bd', '#17becf', '#bcbd22'];
@@ -267,7 +268,7 @@
         const colorAt = []; parties.forEach(p => { for (let k = 0; k < p.n; k++) colorAt.push(p); });
         const legend = parties.filter(p => p.n > 0 || o.showEmpty).map(p => ({label: o.legendSeats === false ? p.name : `${p.name} (${fmt(p.n, 0)})`, color: p.color}));
         if (!N) return {h: 60, svg: T(W / 2, 30, i18n('Ajoute des groupes et leur nombre de sièges.'), {anchor: 'middle', size: fs, fill: '#888'}), legend};
-        const seatSvg = (x, y, d, p, extra = '') => { const s = d * (1 - gap), tip = `<title>${esc(p.name)} — ${fmt(p.n, 0)} siège${p.n > 1 ? 's' : ''}</title>`;
+        const seatSvg = (x, y, d, p, extra = '') => { const s = d * (1 - gap), tip = `<title>${esc(p.name)} — ${plural(p.n, 'siège')}</title>`;
             if (shape === 'square' || shape === 'rounded') return `<rect x="${r2(x - s / 2)}" y="${r2(y - s / 2)}" width="${r2(s)}" height="${r2(s)}" rx="${shape === 'rounded' ? r2(s * .25) : 0}" fill="${p.color}"${extra}>${tip}</rect>`;
             return `<circle cx="${r2(x)}" cy="${r2(y)}" r="${r2(s / 2)}" fill="${p.color}"${extra}>${tip}</circle>`; };
         const stroke = o.outline ? ` stroke="${color(o.outlineColor, '#333')}" stroke-width="1"` : '';

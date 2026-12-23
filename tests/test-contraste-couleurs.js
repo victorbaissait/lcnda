@@ -104,7 +104,8 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
                 assert.match(await page.evaluate(() => document.querySelector('.ui-ph-saved')?.textContent || ''), /Enregistré/);
                 const undo = await page.evaluateHandle(() => [...document.querySelectorAll('.toast button')].find(b => /Annuler/.test(b.textContent)));
                 assert.ok(await undo.evaluate(b => !!b), 'message H7 avec « ↶ Annuler »');
-                await undo.evaluate(b => b.click()); await page.waitForTimeout(1200);
+                await undo.evaluate(b => b.click());
+                await page.waitForFunction(() => document.querySelector('#design-form [data-blue-contrast]') && document.querySelector('#design-form [name="blue"]')?.value.toLowerCase() === '#0066cc', null, {timeout: 20000}).catch(() => {}); // (la page se redessine : on attend l'état, pas une durée)
                 assert.equal((await blue(page)).saved, '#0066cc', '↶ Annuler remet la couleur d’avant');
                 h = await hint(page); assert.ok(h && h.text.startsWith(WARN), 'l’avertissement revient après ↶ Annuler');
                 // il suit la couleur et le Preset tout seul

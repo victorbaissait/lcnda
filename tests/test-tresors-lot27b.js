@@ -184,7 +184,7 @@ const LEAK = /\bLéa\b|Hortense|\b1993\b|diabète/;
             await p.click(`[data-om-what] button:has-text("${right}")`); await sleep(300); assert.match(await p.$eval('[data-om-score]', e => e.textContent), /^([5-9]|1\d) points/);
             assert.ok(await p.$('[data-om-p]'), 'à qui il appartenait'); noLeak(await body(), 'objets mystère');
             await open('relais-generations'); await p.selectOption('[data-rl-form] [name=who]', '1000'); await p.click('[data-rl-go]'); await p.waitForSelector('[data-rl-ch]');
-            await p.click('[data-rl-ch] button:has-text("Pierre MAZAUD")'); await sleep(300); assert.match(await p.$eval('[data-rl-board]', e => e.textContent), /1 générations/);
+            await p.click('[data-rl-ch] button:has-text("Pierre MAZAUD")'); await sleep(300); assert.match(await p.$eval('[data-rl-board]', e => e.textContent), /1 génération(?!s)/);
             await p.click('[data-rl-ch] button:not(:has-text("Pierre MAZAUD")):not(:has-text("Anne DURAND"))'); await p.waitForSelector('[data-rl-next]'); await p.click('[data-rl-next]'); await p.waitForSelector('[data-rl-ch]');
         });
 

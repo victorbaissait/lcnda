@@ -290,7 +290,7 @@ function archive_service_url(mixed $v, string $what): string
 {
     $u = mb_substr(safe_text($v ?? ''), 0, 600);
     if ($u === '') { return ''; }
-    if (!preg_match('#^https?://#i', $u) || !filter_var($u, FILTER_VALIDATE_URL)) { throw new RuntimeException('Adresse du ' . $what . ' invalide : elle commence par https://'); }
+    if (!preg_match('#^https?://#i', $u) || !filter_var($u, FILTER_VALIDATE_URL)) { throw new RuntimeException('Adresse du ' . $what . ' invalide : elle doit commencer par https://'); }
     return $u;
 }
 

@@ -10,6 +10,7 @@
     for (const key of ['designPanels', 'designPanelsEnd', 'afterDesign']) ext[key] = ext[key] || [];
     const esc = value => A().escapeHtml(value ?? '');
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : s)); // 🌐 traduction (docs/I18N.md)
+    const plural = (n, one, many) => (window.LCNDA_I18N?.plural ? window.LCNDA_I18N.plural(n, one, many) : `${n} ${Math.abs(n) < 2 ? one : many || one + 's'}`);
     const api = (...args) => A().api(...args);
     const toast = (...args) => A().toast(...args);
     const S = () => A().state;
@@ -315,7 +316,7 @@
     }
     const allProfiles = () => { try { const p = JSON.parse(ls(ALL_PROFILES_KEY, '[]')); return Array.isArray(p) ? p.filter(validProfile) : []; } catch (_) { return []; } };
     const saveAllProfiles = list => { try { localStorage.setItem(ALL_PROFILES_KEY, JSON.stringify(list)); return true; } catch (_) { toast(i18n('Trop de réglages enregistrés pour la place disponible : supprimes-en un.'), 'error'); return false; } };
-    const allSummary = s => { const n = Object.keys(s).length; return `${n} réglage${n > 1 ? 's' : ''}`; };
+    const allSummary = s => { const n = Object.keys(s).length; return `${plural(n, 'réglage')}`; };
     /** Remet un ensemble : ses réglages remplacent tous les réglages actuels (les autres reviennent à ceux de départ). */
     async function applyAll(settings, {layoutOnly = false, keep = [], reg = ALL_REG, name = '', undo = false} = {}) {
         // un fichier reçu : ce qui a été laissé de côté à l'import (illisible) n'efface rien ; une mise en page ne touche qu'à l'Apparence

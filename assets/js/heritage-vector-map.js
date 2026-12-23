@@ -16,6 +16,7 @@
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const toast = (...a) => A().toast(...a);
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s); // 🌐 docs/I18N.md
+    const plural = (n, one, many) => (window.LCNDA_I18N?.plural ? window.LCNDA_I18N.plural(n, one, many) : `${n} ${Math.abs(n) < 2 ? one : many || one + 's'}`);
     const api = (...a) => A().api(...a);
     // 🔍 menu de choix unique (assets/js/app-picker.js) ; pkItem : la chose choisie dans un champ (avec son nom)
     const PK = () => window.LCNDA_PICKER || A();
@@ -222,7 +223,7 @@
     ext.newMapDoc = newMapDoc;
     ext.editToolsExtra = ext.editToolsExtra || [];
     ext.editToolsExtra.push({key: 'maps', icon: '🗺️', label: 'Carte', what: 'carte',
-        load: async () => ((await A().api('vector_docs')).docs || []).filter(d => d.kind === 'map').map(d => ({id: d.id, name: d.name, date: d.updated_at, thumb: d.thumb ? `<img src="${esc(d.thumb)}" alt="">` : '<span class="h-et-ico">🗺️</span>', info: `${d.layers ?? d.objects} calque${(d.layers ?? d.objects) > 1 ? 's' : ''} · ${d.objects} objet${d.objects > 1 ? 's' : ''}`})),
+        load: async () => ((await A().api('vector_docs')).docs || []).filter(d => d.kind === 'map').map(d => ({id: d.id, name: d.name, date: d.updated_at, thumb: d.thumb ? `<img src="${esc(d.thumb)}" alt="">` : '<span class="h-et-ico">🗺️</span>', info: `${plural(d.layers ?? d.objects, 'calque')} · ${plural(d.objects, 'objet')}`})),
         open: (id, again) => ext.openVectorEditor?.({id, onSaved: again, onClose: again}),
         create: again => newMapDoc(again),
         rename: (id, name) => A().api('rename_vector_doc', {}, {method: 'POST', body: {id, name}}),

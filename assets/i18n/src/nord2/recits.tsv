@@ -67,8 +67,9 @@ Quelle chanson chantait-on à la fin des repas ? ¦ Akú pieseň ste spievali na
 Qu’est-ce que tu aimerais que tes arrière-petits-enfants sachent de toi ? ¦ Čo by si chcel(a), aby o tebe vedeli tvoje pravnúčatá? ¦ Hva vil du at oldebarna dine skal vite om deg?
 Quel conseil donnerais-tu à quelqu’un de vingt ans ? ¦ Akú radu by si dal(a) dvadsaťročnému? ¦ Hvilket råd ville du gitt en tjueåring?
 Qu’est-ce qui a le plus changé dans ta vie ? ¦ Čo sa v tvojom živote najviac zmenilo? ¦ Hva har endret seg mest i livet ditt?
-{n} livre ¦ {n} livre ¦ {n} livre
-{n} livres ¦ {n} livrov ¦ {n} livres
+monnaie|{n} livre ¦ {n} livre ¦ {n} livre
+monnaie|{n} livres ¦ {n} livrov ¦ {n} livres
+{n} livres ¦ Knihy: {n} ¦ {n} bøker
 {n} franc ¦ {n} frank ¦ {n} franc
 {n} francs ¦ {n} frankov ¦ {n} franc
 {n} euro ¦ {n} euro ¦ {n} euro
@@ -1224,7 +1225,8 @@ La grille (dessin SVG) ¦ Predloha (kresba SVG) ¦ Mønsteret (SVG-tegning)
 L’aperçu brodé (image PNG) ¦ Vyšitý náhľad (obrázok PNG) ¦ Den broderte forhåndsvisningen (PNG-bilde)
 La grille à symboles et la liste des fils ¦ Predloha so symbolmi a zoznam priadzí ¦ Symbolmønsteret og garnlisten
 {w} × {h} points · sur {cloth} : {cw} × {ch} cm (prévoir 5 cm de marge tout autour) ¦ {w} × {h} stehov · na {cloth}: {cw} × {ch} cm (počítaj s okrajom 5 cm dookola) ¦ {w} × {h} sting · på {cloth}: {cw} × {ch} cm (beregn 5 cm marg rundt hele)
-{n} points ¦ Stehov: {n} ¦ {n} sting
+broderie|{n} points ¦ Stehov: {n} ¦ {n} sting
+{n} points ¦ Body: {n} ¦ {n} poeng
 La gravure au laser ¦ Laserové gravírovanie ¦ Lasergravering
 L’éventail des ancêtres en fichier SVG aux vraies dimensions, prêt pour une graveuse laser (gravure et découpe). ¦ Vejár predkov ako súbor SVG v skutočných rozmeroch, pripravený pre laserovú gravírovačku (gravírovanie a rezanie). ¦ Anenes vifte som SVG-fil i virkelig størrelse, klar for en lasergravør (gravering og skjæring).
 Les ancêtres de ¦ Predkovia osoby ¦ Anene til

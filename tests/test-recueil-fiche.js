@@ -122,7 +122,7 @@ echo json_encode(['ok' => 1, 'svc' => $svc, 'a' => $a['id'], 'b' => $b['id'], 'i
             await p.evaluate(id => window.LCNDA_EXT.archiveServices.open(id), svc);
             await p.waitForSelector('[data-as-recueils]:not([hidden]) .rf-svc', {timeout: 20000});
             const s = await p.evaluate(() => document.querySelector('[data-as-recueils]').textContent.replace(/\s+/g, ' '));
-            assert.match(s, /📚 Recueils chez eux \(2\)/); assert.match(s, /Registre paroissial de Sancoins/); assert.match(s, /3 E 1234/); assert.match(s, /1 absentes/);
+            assert.match(s, /📚 Recueils chez eux \(2\)/); assert.match(s, /Registre paroissial de Sancoins/); assert.match(s, /3 E 1234/); assert.match(s, /1 absente(?!s)/);
             assert.match(s, /🕳 Lacunes \(1\)/); assert.match(s, /Registre paroissial de Sancoins : p\. 3 \(Perdue ou détruite\)/);
         });
         await t('un service supprimé : ses recueils le perdent ; ↶ remis : ils le retrouvent', async () => {

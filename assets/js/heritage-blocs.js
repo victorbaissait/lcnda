@@ -120,7 +120,7 @@
     BL.save = async (pid, kind, id, data) => { const r = await write('save_item', {person_id: pid, kind, id: id || 0, data}); changed(pid, kind); return r.id; };
     BL.remove = async (it, after) => {
         const r = await write('delete_item', {id: it.id}); const snap = r.item; changed(it.person_id, it.kind); await after?.();
-        A().undoToast(`« ${it.title} » supprimé${ART.defs[it.kind]?.fem ? 'e' : ''}`, {
+        A().undoToast(T(ART.defs[it.kind]?.fem ? '« {nm} » supprimée' : '« {nm} » supprimé', {nm: it.title}), {
             undo: async () => { await write('restore_item', {item: snap}); changed(snap.person_id, snap.kind); await after?.(); },
             redo: async () => { await write('delete_item', {id: snap.id}); changed(snap.person_id, snap.kind); await after?.(); }});
     };

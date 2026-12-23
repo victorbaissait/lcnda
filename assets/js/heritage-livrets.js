@@ -10,6 +10,7 @@
 (() => {
     'use strict';
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
+    const plural = (n, one, many) => (window.LCNDA_I18N?.plural ? window.LCNDA_I18N.plural(n, one, many) : `${n} ${Math.abs(n) < 2 ? one : many || one + 's'}`);
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     for (const key of ['personBlocks', 'lists']) ext[key] = ext[key] || {};
@@ -38,7 +39,7 @@
         const rows = UI?.sortItems ? UI.sortItems(data.booklets || [], sort, {name: r => r.title, date: r => r.updated_at}) : (data.booklets || []);
         const cover = r => (r.cover || r.media?.[0]) ? A().mediaThumbHtml(r.cover || r.media[0]) : '';
         const where = r => [r.commune, r.marriage_date && 'mariage ' + r.marriage_date].filter(Boolean).join(' · ') || 'Commune et date à compléter';
-        const counts = r => `${fmt(r.children)} enfant${r.children > 1 ? 's' : ''} · ${fmt(r.linked)}/${fmt(r.people)} personne${r.people > 1 ? 's' : ''} reliée${r.linked > 1 ? 's' : ''} · ${fmt(r.media_count)} photo${r.media_count > 1 ? 's' : ''}`;
+        const counts = r => `${plural(r.children, 'enfant')} · ${fmt(r.linked)}/${plural(r.people, 'personne reliée', 'personnes reliées')} · ${plural(r.media_count, 'photo')}`;
         A().$('#workspace').innerHTML = `<section class="page h-booklets"><header class="page-header"><div><span class="eyebrow">LISTES</span><h2>Livrets de famille</h2>
             <p>La transcription complète des livrets de famille : délivrance, époux et épouse, leurs parents, le mariage, les enfants et toutes les mentions. Relie chaque personne à sa fiche : le livret y apparaît, et ses dates peuvent y être reportées.</p></div>
             <div class="page-actions"><button type="button" class="button" data-bk-new>＋ Nouveau livret</button></div></header>

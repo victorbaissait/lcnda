@@ -91,6 +91,7 @@ sb.window.LCNDA_EXT = {diagramCartes: fakeCartes, dataListsEngine: {
     list: () => LISTES, blank: () => ({q: '', crit: [], period: null, near: null}), installState: async d => (d.id === 'chateaux' ? {ok: false, err: 'Pas installée.'} : {ok: true}),
     viewDef: d => d, geoOf: (d, r) => d.geo(r), periodOf: (d, r) => (r.an ? [r.an, r.an] : null),
     fetchPage: async (d, st) => { sb.lastSt = st; const all = [{nom: 'Moulin MAZAUD', an: 1750, lat: 45.83, lon: 1.26}, {nom: 'Moulin DURAND', an: 1820, lat: 45.9, lon: 1.4}, {nom: 'Sans lieu', an: 1800}]; return {rows: all, total: 3, all}; }}};
+sb.window.LCNDA_I18N = require('../assets/js/app-i18n.js'); // les phrases passent par le moteur de l'app (« 1 événement », « 2 événements »)
 vm.createContext(sb);
 for (const f of ['heritage-diagrams-render.js', 'heritage-carte-libre.js', 'heritage-carte-libre-outils.js']) vm.runInContext(fs.readFileSync(path.join(appRoot, 'assets/js', f), 'utf8'), sb, {filename: f});
 const ext = sb.window.LCNDA_EXT, C = ext.carteLibre, O = ext.carteLibreOutils;

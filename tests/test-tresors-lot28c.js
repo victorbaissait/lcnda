@@ -197,7 +197,7 @@ const LEAK = /\bLéa\b|Hortense|\b1993\b/;
             assert.match(await p.$eval(`${jean} [data-pr-who]`, e => e.textContent), /Adopté par Tante Lucie/); assert.match(await p.$eval(`${jean} [data-pr-progress]`, e => e.textContent), /0 trouvés sur 2/);
             // ce qui manquait à l'adoption et qui est trouvé depuis : la date de naissance
             await p.evaluate(() => { const o = JSON.parse(localStorage.getItem('genealogie-tresors-lot28c-donnees')); o.parrainage.rows[0].gaps.push('bd'); localStorage.setItem('genealogie-tresors-lot28c-donnees', JSON.stringify(o)); });
-            await open('parrainage-recherche'); assert.match(await p.$eval(`${jean} [data-pr-progress]`, e => e.textContent), /1 trouvés sur 3/); assert.ok(await p.$(`${jean} .h-l28c-chip.is-done`));
+            await open('parrainage-recherche'); assert.match(await p.$eval(`${jean} [data-pr-progress]`, e => e.textContent), /1 trouvé sur 3/); assert.ok(await p.$(`${jean} .h-l28c-chip.is-done`));
             await p.fill(`${jean} [data-pr-note]`, 'Voir les recensements de Treignac'); await p.dispatchEvent(`${jean} [data-pr-note]`, 'change'); await sleep(200);
             assert.equal((await data()).parrainage.rows[0].note, 'Voir les recensements de Treignac');
             const r = await preview(); assert.match(r.text, /MISSION DE RECHERCHE/); assert.match(r.text, /Agent : Tante Lucie/); assert.match(r.text, /archives départementales/); noLeak(r.text, 'missions');

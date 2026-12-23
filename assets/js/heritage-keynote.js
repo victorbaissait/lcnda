@@ -1773,7 +1773,7 @@
     }
     async function importFiles(files, ctl, {replace = false} = {}) {
         const all = [], notes = []; let meta = null;
-        toast(`Import de ${files.length} fichier${files.length > 1 ? 's' : ''}…`);
+        toast(i18n('Import de {n} fichiers…', {n: files.length}));
         for (const f of files.slice(0, 200)) {
             const ex = (f.name.split('.').pop() || '').toLowerCase();
             try {

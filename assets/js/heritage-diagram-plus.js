@@ -15,6 +15,7 @@
 (() => {
     'use strict';
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s);
+    const plural = (n, one, many) => (window.LCNDA_I18N?.plural ? window.LCNDA_I18N.plural(n, one, many) : `${n} ${Math.abs(n) < 2 ? one : many || one + 's'}`);
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const R = ext.diagramRender, P = window.LCNDA_DIAGPLUS; if (!R?.KINDS || !P) return;
     const GC = ext.diagramCartes;
@@ -328,7 +329,7 @@
         });
         let h = top + n * cell;
         if (tw) svg = `${treeSvg(Ld.tree, order, top, cell, tw - 6, k => (k === undefined ? '#9aa3ad' : cOf(k)), Ld.groupOf)}<g transform="translate(${r1(tw)} 0)">${svg}</g>`;
-        if (o.summary !== false) { svg += T(0, h + fs, cut(`${Ld.clusters.length} groupe${Ld.clusters.length > 1 ? 's' : ''} sur ${Ld.pool.length} correspondances de ${fmt(lo, 0)} à ${fmt(hi, 0)} cM${Ld.pool.length > Ld.clusters.flat().length ? ` · ${Ld.pool.length - Ld.clusters.flat().length} sans groupe` : ''}.`, W, fs * .85), {size: fs * .85, fill: '#555'}); h += fs * 1.8; }
+        if (o.summary !== false) { svg += T(0, h + fs, cut(`${i18n('{a} sur {n} correspondances de {c} à {d} cM', {a: plural(Ld.clusters.length, 'groupe'), n: Ld.pool.length, c: fmt(lo, 0), d: fmt(hi, 0)})}${Ld.pool.length > Ld.clusters.flat().length ? ` · ${i18n('{n} sans groupe', {n: Ld.pool.length - Ld.clusters.flat().length})}` : ''}.`, W, fs * .85), {size: fs * .85, fill: '#555'}); h += fs * 1.8; }
         return {h: Math.ceil(h), svg, legend: Ld.clusters.map((c, k) => ({label: `${names[k] || i18n('Groupe {n}', {n: String(k + 1)})} (${c.length})`, color: cOf(k)})), desc: i18n('Méthode de Leeds : {n} groupes de couleur.', {n: Ld.clusters.length})};
     }
     /* ── 🌳 Dendrogramme (lot B) : l'arbre de regroupement des correspondances, à gauche de la matrice ──

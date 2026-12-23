@@ -882,7 +882,8 @@ La grille (dessin SVG) ¦ Το σχέδιο (σχέδιο SVG) ¦ Схемата
 L’aperçu brodé (image PNG) ¦ Η κεντημένη προεπισκόπηση (εικόνα PNG) ¦ Избродираният преглед (PNG изображение)
 La grille à symboles et la liste des fils ¦ Το σχέδιο με σύμβολα και η λίστα των κλωστών ¦ Схемата със символи и списъкът на конците
 {w} × {h} points · sur {cloth} : {cw} × {ch} cm (prévoir 5 cm de marge tout autour) ¦ {w} × {h} βελονιές · σε {cloth}: {cw} × {ch} cm (υπολόγισε 5 cm περιθώριο γύρω γύρω) ¦ {w} × {h} бода · върху {cloth}: {cw} × {ch} cm (предвиди 5 cm поле наоколо)
-{n} points ¦ {n} βελονιές ¦ {n} бода
+broderie|{n} points ¦ {n} βελονιές ¦ {n} бода
+{n} points ¦ {n} πόντοι ¦ {n} точки
 La gravure au laser ¦ Η χάραξη με λέιζερ ¦ Лазерното гравиране
 L’éventail des ancêtres en fichier SVG aux vraies dimensions, prêt pour une graveuse laser (gravure et découpe). ¦ Η βεντάλια των προγόνων σε αρχείο SVG σε πραγματικές διαστάσεις, έτοιμη για χαράκτη λέιζερ (χάραξη και κοπή). ¦ Ветрилото на предците като SVG файл в реални размери, готово за лазерен гравьор (гравиране и рязане).
 Les ancêtres de ¦ Οι πρόγονοι του/της ¦ Предците на
@@ -1267,8 +1268,9 @@ Quelle chanson chantait-on à la fin des repas ? ¦ Ποιο τραγούδι τ
 Qu’est-ce que tu aimerais que tes arrière-petits-enfants sachent de toi ? ¦ Τι θα ήθελες να ξέρουν για σένα τα δισέγγονά σου; ¦ Какво би искал правнуците ти да знаят за теб?
 Quel conseil donnerais-tu à quelqu’un de vingt ans ? ¦ Ποια συμβουλή θα έδινες σε κάποιον είκοσι χρονών; ¦ Какъв съвет би дал на някой на двайсет години?
 Qu’est-ce qui a le plus changé dans ta vie ? ¦ Τι άλλαξε περισσότερο στη ζωή σου; ¦ Какво се промени най-много в живота ти?
-{n} livre ¦ {n} λίβρα ¦ {n} ливра
-{n} livres ¦ {n} λίβρες ¦ {n} ливри
+monnaie|{n} livre ¦ {n} λίβρα ¦ {n} ливра
+monnaie|{n} livres ¦ {n} λίβρες ¦ {n} ливри
+{n} livres ¦ {n} βιβλία ¦ {n} книги
 {n} franc ¦ {n} φράγκο ¦ {n} франк
 {n} francs ¦ {n} φράγκα ¦ {n} франка
 {n} euro ¦ {n} ευρώ ¦ {n} евро

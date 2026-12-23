@@ -230,7 +230,7 @@
         if (s.normal && r.normal && r.normal.anomaly != null) {
             const a = r.normal.anomaly, near = Math.abs(a) < 1;
             const where = r.station?.short ? ` à ${r.station.short}` : '';
-            parts.push(`<div class="wx-norm"><span aria-hidden="true">${near ? '〰️' : a < 0 ? '📉' : '📈'}</span><span>${near ? '<b>Proche de la normale</b>' : `<b>${esc(dT(a, s))} ${a < 0 ? 'sous' : 'au-dessus de'} la normale</b>`} ${MONTHS[r.normal.month - 1] && /^[aeiouéo]/.test(MONTHS[r.normal.month - 1]) ? 'd’' : 'de '}${esc(MONTHS[r.normal.month - 1])} ${esc(r.normal.period)}${esc(where)} (min. ${esc(T(r.normal.tn, s))}, max. ${esc(T(r.normal.tx, s))}).</span></div>`);
+            parts.push(`<div class="wx-norm"><span aria-hidden="true">${near ? '〰️' : a < 0 ? '📉' : '📈'}</span><span>${near ? '<b>Proche de la normale</b>' : `<b>${esc(i18n(a < 0 ? '{d} sous la normale' : '{d} au-dessus de la normale', {d: dT(a, s)}))}</b>`} ${MONTHS[r.normal.month - 1] && /^[aeiouéo]/.test(MONTHS[r.normal.month - 1]) ? 'd’' : 'de '}${esc(MONTHS[r.normal.month - 1])} ${esc(r.normal.period)}${esc(where)} (min. ${esc(T(r.normal.tn, s))}, max. ${esc(T(r.normal.tx, s))}).</span></div>`);
         }
         if (s.plus && r.plus) parts.push(plusHtml(r, s, {compact}));
         if (!compact) {

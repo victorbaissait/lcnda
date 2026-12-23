@@ -8,6 +8,7 @@
     'use strict';
     const LNG = () => window.LCNDA_I18N?.lang || 'fr';
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
+    const plural = (n, one, many) => (window.LCNDA_I18N?.plural ? window.LCNDA_I18N.plural(n, one, many) : `${n} ${Math.abs(n) < 2 ? one : many || one + 's'}`);
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     ext.dashboard = ext.dashboard || {};
@@ -150,8 +151,8 @@
         const next = list.filter(x => x.sealed && x.open_at).sort((a, b) => a.open_at.localeCompare(b.open_at))[0];
         if (!next) return card(index, w, '✉️ Prochaine lettre à ouvrir', A().empty('Aucune lettre scellée.', {icon: '✉️'}), span, open('lettres', '✉️ Écrire une lettre'));
         const [y, m, d] = next.open_at.split('-').map(Number), now = new Date(), to = new Date(y, m - 1, d); let yy = to.getFullYear() - now.getFullYear(), mm = to.getMonth() - now.getMonth(); if (to.getDate() < now.getDate()) mm--; if (mm < 0) { yy--; mm += 12; }
-        const left = yy > 0 ? `${yy} an${yy > 1 ? 's' : ''}${mm ? ` et ${mm} mois` : ''}` : mm > 0 ? `${mm} mois` : `${Math.max(0, Math.ceil((to - now) / 864e5))} jour${Math.ceil((to - now) / 864e5) > 1 ? 's' : ''}`;
-        return card(index, w, '✉️ Prochaine lettre à ouvrir', `<p class="h-trw-big">🔒 Dans ${esc(left)}</p><p><b>${esc(next.title)}</b>${next.data?.to ? ` · ${i18n('pour {nm}', {nm: esc(next.data.to)})}` : ''}<br><small class="muted">${i18n('s’ouvrira le {d}', {d: esc(T().dateFr(next.open_at))})}</small></p>`, span, open('lettres', 'Les lettres'));
+        const left = yy > 0 ? `${plural(yy, 'an')}${mm ? ` ${i18n('et')} ${plural(mm, 'mois', 'mois')}` : ''}` : mm > 0 ? plural(mm, 'mois', 'mois') : plural(Math.max(0, Math.ceil((to - now) / 864e5)), 'jour');
+        return card(index, w, '✉️ Prochaine lettre à ouvrir', `<p class="h-trw-big">🔒 ${i18n('Dans {x}', {x: esc(left)})}</p><p><b>${esc(next.title)}</b>${next.data?.to ? ` · ${i18n('pour {nm}', {nm: esc(next.data.to)})}` : ''}<br><small class="muted">${i18n('s’ouvrira le {d}', {d: esc(T().dateFr(next.open_at))})}</small></p>`, span, open('lettres', 'Les lettres'));
     }, {load: async () => { try { return await T().items('letter'); } catch (_) { return null; } }});
 
     /* 📜 Le vieux mot du jour */

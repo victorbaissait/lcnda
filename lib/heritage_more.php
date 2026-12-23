@@ -1188,7 +1188,7 @@ function save_custom_block_def(PDO $pdo, array $data): array
     if ($name === '') { throw new RuntimeException('Donne un nom au bloc.'); }
     // ⭐ pour quoi : Personnes (les champs), Enquêtes et / ou Fiches (les morceaux) ; un ancien bloc (sans « targets ») : Personnes
     $targets = array_key_exists('targets', $data) ? custom_targets_clean($data['targets']) : ['person'];
-    if (!$targets) { throw new RuntimeException('Dis pour quoi est ce bloc : Personnes, Enquêtes ou Fiches.'); }
+    if (!$targets) { throw new RuntimeException('Choisis où va ce bloc : Personnes, Enquêtes ou Fiches.'); }
     $fields = in_array('person', $targets, true) ? custom_fields_clean(is_array($data['fields'] ?? null) ? $data['fields'] : []) : [];
     if (in_array('person', $targets, true) && !$fields) { throw new RuntimeException('Ajoute au moins un champ.'); }
     $parts = custom_parts_clean($pdo, $data['parts'] ?? [], $targets);

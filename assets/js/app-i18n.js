@@ -71,11 +71,11 @@
     ]);
     const CODES = LANGS.map(l => l.code);
     const KEY = 'lcnda-langue', COOKIE = 'lcnda_lang', BANNER_KEY = 'lcnda-i18n-banner-closed';
-    const VERSION = 305; // monter avec ?v= de assets/i18n/*.json dans index.php
+    const VERSION = 306; // monter avec ?v= de assets/i18n/*.json dans index.php
     const hasDom = typeof document !== 'undefined' && typeof window !== 'undefined';
     const isCode = c => CODES.includes(String(c || ''));
 
-    let lang = 'fr', dict = Object.create(null), patterns = [], patternCache = new Map();
+    let lang = 'fr', dict = Object.create(null), patterns = [], patternsEl = [], patternCache = new Map();
     const data = Object.create(null); // code → dictionnaire chargé
 
     /* ═════ Lire la langue ═════ */
@@ -113,18 +113,19 @@
     /* ═════ Charger un dictionnaire ═════ */
     function compile(d) {
         dict = d || Object.create(null);
-        patterns = []; patternCache = new Map();
+        patterns = []; patternsEl = []; patternCache = new Map();
         Object.keys(dict).forEach(k => {
             if (k === '_meta' || !/\{[a-z_][a-z0-9_]*\}/i.test(k) || typeof dict[k] !== 'string') return;
             const raw = k.replace(/^[a-z0-9-]+\|/, '');
-            const names = [];
+            const names = []; let elided = false;
             const parts = raw.split(/(\{[a-z_][a-z0-9_]*\})/i);
             let lit = '';
-            const re = parts.map(p => {
+            const re = parts.map((p, i) => {
                 const m = p.match(/^\{([a-z_][a-z0-9_]*)\}$/i);
                 if (m) { names.push(m[1]); return /^(n|count|nb|total|i|max|min)$/i.test(m[1]) ? '([\\d\\s  .,]+)' : '(.+?)'; }
+                const el = i < parts.length - 1 && /(?:^|[^\p{L}\d’'-])(?:d|qu|lorsqu|puisqu)e $/iu.test(p); if (el) { p = p.slice(0, -2); elided = true; } // « la fiche de {nm} » : aussi « la fiche d’Anne »
                 p.split(/\((?:s|x|es|aux)\)/).forEach(x => { if (x.length > lit.length) lit = x; });
-                return p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\((s|x|es)\\\)/g, '(?:\\($1\\)|$1)?'); // « {n} photo(s) » : aussi « 3 photos », « 1 photo »
+                return p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\((s|x|es)\\\)/g, '(?:\\($1\\)|$1)?') + (el ? '(?:e |’)' : ''); // « {n} photo(s) » : aussi « 3 photos », « 1 photo »
             }).join('');
             if (lit.trim().length < 2) return; // « {n} » tout seul : trop large
             // deux mots libres (ou plus) autour d'un petit mot (« {a} de {b} », « {what} le {date} ») : trop large pour le filet,
@@ -133,8 +134,10 @@
             const wide = names.filter(n => !/^(n|count|nb|total|i|max|min)$/i.test(n)).length;
             if (wide >= 2 && letters < 6) return;
             const quoted = names.filter(n => new RegExp(`[«“"„‘][\\s\\u00a0\\u202f]*\\{${n}\\}`, 'u').test(raw)); // « {name} » : ce qui est entre guillemets est toujours un nom, un titre, un texte tapé
-            patterns.push({re: new RegExp(`^${re}$`, 'u'), names, lit, quoted, open: /^\{/.test(raw) && !raw.includes(' : '), out: dict[k]});
+            patterns.push({re: new RegExp(`^${re}$`, 'u'), names, lit, quoted, open: /^\{/.test(raw) && !raw.includes(' : '), elided, poids: letters - (raw.match(/\((?:s|x|es|aux)\)/g) || []).reduce((t, x) => t + x.length - 2 + 0.01, 0), out: dict[k]});
         });
+        patterns.sort((a, b) => b.poids - a.poids); // la phrase la plus précise d'abord : « L’arbre de {name} » avant « L’arbre {name} », « Tout cocher ({n}) » avant « Tout {x} »
+        patternsEl = patterns.filter(p => p.elided).concat(patterns.filter(p => !p.elided)); // « L’arbre d’Anne » : « L’arbre de {name} » avant « L’arbre {name} »
     }
     function load(code) {
         if (!isCode(code) || code === 'fr') return Object.create(null);
@@ -297,7 +300,7 @@
             + 'ville rue colonne représentation nouveauté version pièce scène photographie sauvegarde table lettre porteuse tuile',
         unite: 'ans jours mois semaines heures minutes secondes min h s ms mm cm m km px temps octets pixels kilomètres mètres centimètres points', // « les {n} jours » garde son nombre
         fin: [ // [ce que la règle laisse, la phrase juste] : chaque morceau contient un mot déjà mis au singulier
-            ['Tout cocher le seul affiché', 'Cocher le seul affiché'],
+            ['Tout cocher le seul affiché', 'Cocher le seul affiché'], ['confidentielle, non nommées', 'confidentielle, non nommée'], ['personne, non nommées ici', 'personne, non nommée ici'], ['parle d’une personne vivante ou confidentielle : retirées', 'parle d’une personne vivante ou confidentielle : retirée'],
             ['a leur photo. La frise', 'a sa photo. La frise'], ['enregistrée : ils seront dans', 'enregistrée : il sera dans'], ['a trouvé leur ligne', 'a trouvé sa ligne'], ['manquant (gardés avec leur titre)', 'manquant (gardé avec son titre)'],
             ['placé ({b}) · ils apparaissent', 'placé ({b}) · il apparaît'], ['animal a reçu leur fiche', 'animal a reçu sa fiche'], ['s’écrire : leur zone est en couleur. Rapproche la carte pour les lire', 's’écrire : sa zone est en couleur. Rapproche la carte pour le lire'],
             ['centre, avec les colonnes de leur zone', 'centre, avec les colonnes de sa zone'], ['création (opéras, ballets, pièces) ont eu leur première', 'création (opéra, ballet, pièce) a eu sa première'], ['imprécise n’a pas leur cercle', 'imprécise n’a pas son cercle'],
@@ -343,8 +346,9 @@
         if (/[^a]issent$/.test(w)) return L.isser.has(w) ? w.slice(0, -2) : w.slice(0, -5) + 't'; if (/[tv]ient$|^(re|con|pres|)sent$/.test(w)) return null;
         return L.ment.has(w) || (/[^m]ent$/.test(w) && w.length > 4 && !L.pasverbe.has(w)) ? w.slice(0, -2) : null;
     }
-    const frWritten = v => typeof v === 'string' && /^(?:1|une?)[ \u00a0\u202f]\p{L}[^\d,;:.()]*$/u.test(v) && !/ (et|ou) /.test(v); // « 1 photo » déjà écrit
-    const FR_NUM = v => (typeof v === 'number' ? v : frWritten(v) ? 1 : Number(String(v ?? '').replace(/[\s\u00a0\u202f]/g, '').replace(',', '.') || NaN));
+    const frBare = v => (typeof v === 'string' ? v.replace(/^<(b|strong|em|i|span)>([^<]*)<\/\1>$/, '$2') : v); // « <b>3</b> » : le nombre mis en gras
+    const frWritten = x => { const v = frBare(x); return typeof v === 'string' && /^(?:1|une?)[ \u00a0\u202f]\p{L}[^\d,;:.()]*$/u.test(v) && !/ (et|ou) /.test(v); }; // « 1 photo » déjà écrit
+    const FR_NUM = v => (typeof v === 'number' ? v : frWritten(v) ? 1 : Number(String(frBare(v) ?? '').replace(/^(\d+(?:[ \u00a0\u202f]\d{3})*)[ \u00a0\u202f]\p{L}[^\d,;:.()]*$/u, '$1').replace(/[\s\u00a0\u202f]/g, '').replace(',', '.') || NaN)); // « 3 photos » déjà écrit : 3
     const FR_TOK = /(,?[ \u00a0\u202f])(\{[a-z_][a-z0-9_]*\}|\d+(?:[ \u00a0\u202f]\d{3})*|[\p{L}][\p{L}’'-]*)((?:\{[a-z]{1,2}\}|\([a-z]{1,3}\))*)/iuy;
     const FR_BEFORE = /^(autres|premiers|premières|derniers|dernières|nouveaux|nouvelles|anciens|anciennes|petits|petites|grands|grandes|bons|bonnes|prochains|prochaines|vieux|vieilles|beaux|belles|longues|longs|vrais|vraies|jeunes|mêmes|principaux|principales|différents|différentes|fausses|faux|seuls|seules|courts|courtes|gros|grosses)$/;
     /** ce qui suit le nombre (à partir de p), accordé au singulier : {txt, fin, genre} ; null si rien ne change */
@@ -425,6 +429,16 @@
             return a + (Math.abs(n) < 2 ? rest.replace(/\((s|x|es|aux)\)/g, '') : rest.replace(/al\(aux\)/g, 'aux').replace(/nouvel\(s\)/g, 'nouveaux').replace(/œil\(s\)/g, 'yeux').replace(/\((s|x|es|aux)\)/g, '$1'));
         });
     }
+    /* 🇫🇷 L'élision : « la fiche de {nm} » avec Anne → « la fiche d’Anne » ; « que {nm} » → « qu’Anne ». Devant une voyelle, un « y » suivi
+       d'une consonne (Yves), un « h » muet connu (Hélène, Henri) ; jamais devant « onze », « oui », un nombre ou un guillemet. Jumeau : i18n_fr_elide, lib/i18n.php */
+    const FR_H = /^h(?:é(?:l[èéo]|ctor|rault)|e(?:nri|rv[ée]|rmi|rman|ctor)|i(?:laire|ppoly)|o(?:nor|rten|race)|u(?:bert|gu)|y(?:a|è))/i;
+    const frVowel = w => (/^[aeiouàâäéèêëîïôöùûüœæ]/i.test(w) && !/^(?:onz|oui(?![a-zà-ÿ])|ouistiti|uhlan)/i.test(w)) || /^y[^aeiouyàâéèêëîïôöùûü\s\d]/i.test(w) || FR_H.test(w);
+    function frElide(s, vars) {
+        if (!vars || typeof s !== 'string' || !/e[ \u00a0](?:\{|<[a-z][^<>]*>\{)/i.test(s)) return s;
+        return s.replace(/(^|[^\p{L}\d’'-])(d|qu|lorsqu|puisqu)e[ \u00a0]((?:<[a-z][^<>]*>)*)\{([a-z_][a-z0-9_]*)\}/giu, (m, a, d, tags, k) =>
+            (own(vars, k) && frVowel(String(vars[k] ?? '').replace(/^(?:\s*<[^>]*>)+/, '')) ? `${a}${d}’${tags}{${k}}` : m));
+    }
+    const frSay = (s, vars) => interpolate(frElide(frAgree(s, vars), vars), vars); // le français, dit comme il faut
     const memo = new Map(); // ce que le filet a déjà lu → sa traduction
     /* Un texte déjà traduit ne se retraduit pas : « Prénom » donne « Nombre » en espagnol, et « Nombre » est aussi un mot
        français (→ « Cantidad »). t() et plural() gardent ce qu'ils ont écrit ; le filet laisse ces textes tels quels.
@@ -441,9 +455,9 @@
     /** t('texte français', {vars, ctx}) : le texte dans la langue choisie, sinon le français */
     function t(text, vars) {
         const s = String(text ?? ''); vars = asYears(s, vars);
-        if (lang === 'fr') return interpolate(frAgree(s, vars), vars);
+        if (lang === 'fr') return frSay(s, vars);
         const v = pick(lookup(s, vars && vars.ctx), vars);
-        if (v == null) return interpolate(frAgree(s, vars), vars);
+        if (v == null) return frSay(s, vars);
         const out = interpolate(v, vars);
         return made(out, out === v);
     }
@@ -485,7 +499,7 @@
         if (!patterns.length || s.length > 160) return null;
         if (patternCache.has(s)) return patternCache.get(s);
         let out = null;
-        for (const p of patterns) {
+        for (const p of /(?:^|[^\p{L}])(?:d|qu|lorsqu|puisqu)’/iu.test(s) ? patternsEl : patterns) {
             if (s.indexOf(p.lit) < 0) continue;
             const m = s.match(p.re); if (!m) continue;
             const vars = {}; p.names.forEach((k, i) => { vars[k] = m[i + 1]; });
@@ -709,7 +723,7 @@
     return {
         LANGS, CODES, KEY, COOKIE, AI_NOTE, VERSION,
         get lang() { return lang; }, getLang: () => lang, storedLang, locale, intlLocale, info,
-        t, has, plural, frPlural, frAgree, frMots: FR, category, fmtNumber, fmtDate, fmtTime,
+        t, has, plural, frPlural, frAgree, frElide, frMots: FR, category, fmtNumber, fmtDate, fmtTime,
         setLang, provide, load, translateText, translate: walk, revert, compose,
         banner, setBannerClosed, bannerClosed, report, selectHtml,
         _dict: () => dict,

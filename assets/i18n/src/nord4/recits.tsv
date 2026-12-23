@@ -67,8 +67,9 @@ Quelle chanson chantait-on à la fin des repas ? ¦ Mitä laulua laulettiin ater
 Qu’est-ce que tu aimerais que tes arrière-petits-enfants sachent de toi ? ¦ Mitä haluaisit lastenlastenlastesi tietävän sinusta? ¦ Mit szeretnél, hogy a dédunokáid tudjanak rólad?
 Quel conseil donnerais-tu à quelqu’un de vingt ans ? ¦ Minkä neuvon antaisit kaksikymmenvuotiaalle? ¦ Milyen tanácsot adnál egy húszévesnek?
 Qu’est-ce qui a le plus changé dans ta vie ? ¦ Mikä on muuttunut eniten elämässäsi? ¦ Mi változott a legtöbbet az életedben?
-{n} livre ¦ {n} livre ¦ {n} livre
-{n} livres ¦ {n} livreä ¦ {n} livre
+monnaie|{n} livre ¦ {n} livre ¦ {n} livre
+monnaie|{n} livres ¦ {n} livreä ¦ {n} livre
+{n} livres ¦ {n} kirjaa ¦ {n} könyv
 {n} franc ¦ {n} frangi ¦ {n} frank
 {n} francs ¦ {n} frangia ¦ {n} frank
 {n} euro ¦ {n} euro ¦ {n} euró
@@ -1224,7 +1225,8 @@ La grille (dessin SVG) ¦ Malli (SVG-piirros) ¦ A minta (SVG-rajz)
 L’aperçu brodé (image PNG) ¦ Kirjottu esikatselu (PNG-kuva) ¦ A hímzett előnézet (PNG-kép)
 La grille à symboles et la liste des fils ¦ Symbolimalli ja lankaluettelo ¦ A szimbólumos minta és a fonallista
 {w} × {h} points · sur {cloth} : {cw} × {ch} cm (prévoir 5 cm de marge tout autour) ¦ {w} × {h} pistoa · kankaalla {cloth}: {cw} × {ch} cm (varaa 5 cm:n marginaali joka puolelle) ¦ {w} × {h} öltés · {cloth} anyagon: {cw} × {ch} cm (hagyj körben 5 cm ráhagyást)
-{n} points ¦ {n} pistoa ¦ {n} öltés
+broderie|{n} points ¦ {n} pistoa ¦ {n} öltés
+{n} points ¦ {n} pistettä ¦ {n} pont
 La gravure au laser ¦ Laserkaiverrus ¦ Lézergravírozás
 L’éventail des ancêtres en fichier SVG aux vraies dimensions, prêt pour une graveuse laser (gravure et découpe). ¦ Esivanhempien viuhkakaavio SVG-tiedostona todellisessa koossa, valmiina laserkaivertimelle (kaiverrus ja leikkaus). ¦ Az ősök legyezőábrája SVG-fájlként valós méretben, lézergravírozóhoz előkészítve (gravírozás és vágás).
 Les ancêtres de ¦ Esivanhemmat: ¦ Felmenői:

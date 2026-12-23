@@ -430,7 +430,7 @@ function ael_receive_data(PDO $pdo, int $rid): array
 {
     $s = $pdo->prepare('SELECT data_json FROM ael_receives WHERE id=?'); $s->execute([$rid]);
     $d = json_decode((string) $s->fetchColumn(), true);
-    if (!is_array($d)) { throw new LcndaBadInput('Réception introuvable.'); }
+    if (!is_array($d)) { throw new LcndaBadInput('Cet arbre reçu est introuvable.'); }
     $d['map'] = array_map('intval', (array) ($d['map'] ?? []));
     return $d;
 }

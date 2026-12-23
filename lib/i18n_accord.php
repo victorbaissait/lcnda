@@ -56,8 +56,14 @@ function fr_verb(string $w): ?string
 }
 
 /** « 1 photo » déjà écrit dans la valeur */
+function fr_bare(mixed $v): mixed
+{
+    return is_string($v) ? preg_replace('/^<(b|strong|em|i|span)>([^<]*)<\/\1>$/', '$2', $v) : $v;
+}
+
 function fr_written(mixed $v): bool
 {
+    $v = fr_bare($v);
     return is_string($v) && preg_match('/^(?:1|une?)' . FR_SP . '\p{L}[^\d,;:.()]*$/u', $v) === 1 && !preg_match('/ (et|ou) /u', $v);
 }
 
@@ -66,6 +72,7 @@ function fr_num(mixed $v): ?float
     if (is_int($v) || is_float($v)) { return (float) $v; }
     if (!is_string($v)) { return null; }
     if (fr_written($v)) { return 1.0; }
+    $v = (string) preg_replace('/^(\d+(?:[ \x{00a0}\x{202f}]\d{3})*)[ \x{00a0}\x{202f}]\p{L}[^\d,;:.()]*$/u', '$1', fr_bare($v)); // « 3 photos » déjà écrit : 3
     $x = str_replace(',', '.', (string) preg_replace('/[\s\x{00a0}\x{202f}]/u', '', $v));
     return is_numeric($x) ? (float) $x : null;
 }

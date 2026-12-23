@@ -186,7 +186,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             assert.deepStrictEqual(imgs.map(x => x.slice(1)), [[200, 'image/webp'], [200, 'image/png']], JSON.stringify(imgs)); assert.ok(imgs.every(([s]) => /^api\.php\?action=esp_pimg&k=plante&f=q\d+-(photo|range)\.(webp|png)$/.test(s)));
             const cap = await dlg.locator('.esp-fig figcaption a').evaluateAll(a => a.map(x => [x.href, x.target, x.textContent.trim()]));
             assert.ok(cap.some(([h, , tx]) => /creativecommons\.org\/licenses\/by-sa\/4\.0/.test(h) && tx === 'CC BY-SA 4.0 ↗')); assert.ok(cap.filter(([h, tg, tx]) => /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(h) && tg === '_blank' && tx === 'Commons ↗').length === 2);
-            assert.match(await dlg.locator('[data-esp-packbar]').innerText(), /installées \(2026-12-01\) : 1 photos, 1 cartes/);
+            assert.match(await dlg.locator('[data-esp-packbar]').innerText(), /installées \(2026-12-01\) : 1 photo, 1 carte(?!s)/);
             if (shots) { fs.mkdirSync(shots, {recursive: true}); await p.screenshot({path: path.join(shots, 'plantes-pack-1440.png')}); }
             // le tilleul : sa « photo » n'était pas une vraie image (et sous licence NC) → pas de photo
             await dlg.locator('[data-esp-back]').click(); await dlg.locator('[data-esp-q]').fill('tilleul'); await dlg.locator('[data-esp-q]').press('Enter');

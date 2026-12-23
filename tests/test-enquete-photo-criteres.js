@@ -315,7 +315,7 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
                 assert.deepEqual(out.vAuto, ['Berline DURAND 8', 'Cabriolet LACOMBE', 'Torpédo VALOMBRE 10 CV', 'VALOMBRE Type B']); assert.match(n(out.vAutoCount), /Ilreste4imagessur8/);
                 assert.match(n(chips(out.vFacetsAuto.pays).de), /\(1\)/, 'les nombres d’un critère comptent avec les autres choix');
                 assert.deepEqual(out.vDurand, ['Berline DURAND 8', 'Moto DURAND 350']); assert.deepEqual(out.vDurandToks, ['durand freres']);
-                assert.deepEqual(out.vDurandRouge, ['Berline DURAND 8']); assert.match(n(out.vDurandRougeCount), /Ilreste1imagessur8/);
+                assert.deepEqual(out.vDurandRouge, ['Berline DURAND 8']); assert.match(n(out.vDurandRougeCount), /Ilreste1imagesur8/);
                 assert.equal(out.vNoMarque, 8); assert.equal(out.vBadMarque, 8, 'un nom hors liste ne filtre pas');
                 assert.deepEqual(out.vYear, ['Berline DURAND 8', 'VALOMBRE Type B', 'Vélo MAZAUD']); assert.deepEqual(out.vYearAuto, ['Berline DURAND 8', 'VALOMBRE Type B']);
                 assert.deepEqual(out.vEntre, ['Camion LACOMBE', 'Vélo MAZAUD']);
@@ -340,7 +340,7 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
                 assert.ok(['P279', 'P2341', 'P186', 'P571'].every(x => out.hSrc.some(s => s.includes(x))), JSON.stringify(out.hSrc));
                 assert.deepEqual(out.hPaca, ['Mas']); assert.deepEqual(out.hBois, ['Chalet', 'Isba', 'Rorbu']); assert.deepEqual(out.hBoisChalet, ['Chalet']);
                 assert.deepEqual(out.hPres, ['Mas', 'Mas de VALOMBRE'], 'Valombre (près d’Arles) : région de Provence et maisons à moins de 40 km');
-                assert.match(out.hPresNote, /Comparé à 1 lieux de ta généalogie/);
+                assert.match(out.hPresNote, /Comparé à 1 lieu de ta généalogie/);
             });
             t('📍 « Où on la trouve » : carte (fonds livrés), régions surlignées, points et zone approximative « d’après N exemples », ↗ Wikidata', () => {
                 const m = out.wMas; assert.match(m.title, /Où on la trouve/); assert.ok(m.map, JSON.stringify(m)); assert.ok(m.hi >= 2, `régions surlignées : ${m.hi}`);
@@ -349,7 +349,7 @@ echo json_encode(['m' => (int) $pdo->lastInsertId()]);`));
                 assert.ok(m.src.some(s => /Natural Earth/.test(s)) && m.src.some(s => /IGN/.test(s)), JSON.stringify(m.src));
                 assert.ok(out.wRorbu.map && out.wRorbu.marks === 1 && out.wRorbu.approx === '', JSON.stringify(out.wRorbu));
                 assert.ok(out.wEx.map && out.wEx.zones.length === 3 && out.wEx.pts === 4, JSON.stringify(out.wEx));
-                assert.ok(out.wChalet.map && out.wChalet.hi >= 2 && /1 exemples localisés/.test(out.wChalet.approx), JSON.stringify(out.wChalet));
+                assert.ok(out.wChalet.map && out.wChalet.hi >= 2 && /1 exemple localisé(?!s)/.test(out.wChalet.approx), JSON.stringify(out.wChalet));
             });
             t('🏡 le guide « Les maisons » : dans l’étape « lieu » (avec 🖼 la galerie), sa grille a les critères ; « Maisons typiques de cette région »', () => {
                 assert.deepEqual(out.step, { group: true, gal: true, items: 8, fams: ['houses'], lieu: ['houses', 'churches', 'buildings', 'arms'] });

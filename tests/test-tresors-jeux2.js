@@ -112,9 +112,9 @@ const KEYS = ['qui-est-ce', 'memory-lieux', 'loto-prenoms', 'objets-famille', 'm
             await page.click('[data-tr-page] .page-header [data-loto-pull]');
             const ball = await page.$eval('[data-loto-ball]', e => e.textContent); assert.notEqual(ball, '🎱');
             await page.click('[data-tr-page] .page-header [data-loto-pull]'); await page.click('[data-loto-undo]');
-            assert.match(await page.$eval('[data-loto-draw]', e => e.innerText), /1 prénoms tirés|1 prénom/);
+            assert.match(await page.$eval('[data-loto-draw]', e => e.innerText), /1 prénom tiré(?!s)/);
             // la vérification : on tire tout, la grille 1 est pleine
-            for (let i = 0; i < 60; i++) { const left = await page.$eval('[data-loto-draw]', e => { const m = e.innerText.match(/(\d+) prénoms tirés sur (\d+)/); return m ? Number(m[2]) - Number(m[1]) : 0; }); if (!left) break; await page.click('[data-tr-page] .page-header [data-loto-pull]'); }
+            for (let i = 0; i < 60; i++) { const left = await page.$eval('[data-loto-draw]', e => { const m = e.innerText.match(/(\d+) prénoms? tirés? sur (\d+)/); return m ? Number(m[2]) - Number(m[1]) : 0; }); if (!left) break; await page.click('[data-tr-page] .page-header [data-loto-pull]'); }
             assert.match(await page.$eval('[data-loto-result]', e => e.textContent), /Carton plein/);
             await shot('15-loto-prenoms');
             await page.click('[data-tr-page] .page-header [data-tr-print]'); await page.click('.ui-actmenu .ui-actmenu-i:has-text("Les grilles")');

@@ -14,6 +14,7 @@
     'use strict';
     const A = () => window.LCNDA_APP;
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
+    const plural = (n, one, many) => (window.LCNDA_I18N?.plural ? window.LCNDA_I18N.plural(n, one, many) : `${n} ${Math.abs(n) < 2 ? one : many || one + 's'}`);
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     ext.maintenance = ext.maintenance || {};
     const esc = value => A().escapeHtml(value ?? '');
@@ -224,7 +225,7 @@
         if (start === 'web') return editTab({id: newId(), icon: '🌐', intro: '', after: '', kind: 'page', name: i18n('Archives en ligne'), widgets: [{type: 'tab_web', width: '12', config: {url: '', title: '', height: 800}}]}, false);
         if (start === 'fiche') { await loadFiches(); return editTab({id: newId(), icon: fichesList[0]?.icon || '📒', intro: '', after: '', kind: 'page', name: (fichesList[0]?.title || i18n('Ma fiche')).slice(0, 40), widgets: [{type: 'tab_fiche', width: '12', config: {sheet: fichesList[0]?.id || 0, title: fichesList[0]?.title || ''}}]}, false); }
         const list = tabs();
-        const kindText = t => t.kind === 'screen' ? `raccourci vers « ${esc(targetLabel(t.target))} »` : `${(t.widgets || []).length} widget${(t.widgets || []).length > 1 ? 's' : ''}`;
+        const kindText = t => t.kind === 'screen' ? `raccourci vers « ${esc(targetLabel(t.target))} »` : `${plural((t.widgets || []).length, 'widget')}`;
         A().$('#workspace').innerHTML = `<section class="page collection-page">${header('RÉGLAGES', 'Éditeur d’onglets', 'Crée tes propres onglets dans la barre du haut, sans rien programmer : une page de widgets comme le tableau de bord (widgets de l’app, tes widgets, tes listes, tes graphiques), ou un raccourci vers un écran de l’app. Pars de rien, d’un onglet existant ou d’un modèle.', '<button type="button" class="button" data-ct-new>＋ Nouvel onglet</button>')}
             <section class="maintenance-panel"><h3>Importer un onglet reçu</h3><p class="muted">Un fichier « .lcnda-onglet.json » envoyé par un proche : seule la mise en page est partagée, jamais les données.</p><input type="file" accept=".json,application/json" data-ct-import></section>
             ${list.length ? `<div class="h-records">${list.map((t, i) => `<article class="h-record"><header><div><strong>${esc(t.icon || '🗂️')} ${esc(t.name || 'Mon onglet')}</strong> <small>${kindText(t)}</small>${t.hidden ? ' <span class="collection-kind">masqué</span>' : ''}</div>
@@ -439,7 +440,7 @@
             widgets: (t.widgets || []).filter(x => !String(x.type).startsWith('cw_')).map(x => ({type: x.type, width: x.width, limit: x.limit, ...(['app_screen', 'tab_note', 'tab_web', 'tab_fiche'].includes(x.type) ? {config: x.config} : {})}))}};
         const name = `${String(t.name || 'onglet').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'onglet'}.lcnda-onglet.json`;
         if (ext.downloadText) ext.downloadText(name, JSON.stringify(file, null, 2), 'application/json');
-        if (own) toast(`${own} widget${own > 1 ? 's' : ''} à toi ne part${own > 1 ? 'ent' : ''} pas avec le fichier : partage-les depuis l’Éditeur de widgets.`);
+        if (own) toast(own === 1 ? i18n('Un widget à toi ne part pas avec le fichier : partage-le depuis l’Éditeur de widgets.') : i18n('{n} widgets à toi ne partent pas avec le fichier : partage-les depuis l’Éditeur de widgets.', {n: own}));
     }
     function importTab(json) {
         if (!json || json.kind !== FILE_KIND || !json.tab) throw new Error('ce n’est pas un onglet LCNDA');

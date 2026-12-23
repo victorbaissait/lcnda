@@ -87,7 +87,7 @@ echo json_encode(['ok' => 1, 'rid' => $r['id'], 'ids' => $ids]);`], {cwd: root, 
             await p.click('.rv-dlg [data-rv-ok]'); await p.waitForFunction(() => !document.querySelector('.rv-dlg'), null, {timeout: 15000}); await sleep(500);
             let D = await api('recueil', {id: rid});
             assert.strictEqual(D.pages.find(x => x.id === ids[2]).absent, 'blanche'); assert.strictEqual(D.images.length, 4);
-            await p.evaluate(() => [...document.querySelectorAll('.ui-toast')].reverse().find(x => /page\(s\) blanche/.test(x.textContent)).querySelector('button').click()); await sleep(1200);
+            await p.evaluate(() => [...document.querySelectorAll('.ui-toast')].reverse().find(x => /pages? blanche/.test(x.textContent)).querySelector('button').click()); await sleep(1200);
             D = await api('recueil', {id: rid}); assert.ok(!D.pages.find(x => x.id === ids[2]).absent, '↶ la page n’est plus blanche'); assert.strictEqual(D.images.length, 5, '↶ la photo revient');
         });
         await t('aucune erreur JavaScript', async () => { assert.deepStrictEqual(errs, []); });

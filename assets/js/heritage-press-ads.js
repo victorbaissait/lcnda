@@ -43,7 +43,7 @@
         let billable = units;
         if (num(r.min_units) && billable < num(r.min_units)) { out.push([i18n('Minimum : {count} comptés (tu en as {n})', {count: A().plural(num(r.min_units), unitName, unitName + 's'), n: units}), null]); billable = num(r.min_units); }
         const free = Math.min(billable, num(r.free_units) || 0);
-        if (free) out.push([`${free} premier${free > 1 ? 's' : ''} ${unitName}${free > 1 ? 's' : ''} gratuit${free > 1 ? 's' : ''}`, null]);
+        if (free) out.push([A().plural(free, ...({word: ['premier mot gratuit', 'premiers mots gratuits'], line: ['première ligne gratuite', 'premières lignes gratuites'], char: ['premier caractère gratuit', 'premiers caractères gratuits']}[r.unit] || ['forfait gratuit', 'forfaits gratuits'])), null]);
         let one = r.unit === 'fixed' ? p : (billable - free) * p;
         out.push([r.unit === 'fixed' ? `${i18n('Forfait')}${member ? ' ' + i18n('(adhérent)') : ''}` : `${A().plural(billable - free, unitName, unitName + 's')} × ${euro(p)}${member ? ' ' + i18n('(adhérent)') : ''}`, one]);
         if (num(r.fixed_fee)) { out.push(['Frais fixes', num(r.fixed_fee)]); one += num(r.fixed_fee); }

@@ -103,7 +103,7 @@ const LEAK = /\bLéa\b|Hortense|VALOMBRE|\b1993\b/;
 
         await t('🪢 le pendu, 🔀 les anagrammes, 🧩 les charades', async () => {
             await open('pendu-noms'); for (const c of 'EAIOURSTNLMZDCBP') { if (await p.$(`[data-pd-k="${c}"]:not([disabled])`)) await p.click(`[data-pd-k="${c}"]`); }
-            assert.match(await p.$eval('[data-pd-state]', e => e.textContent), /Gagné|Perdu/); assert.match(await p.$eval("[data-pd-score]", e => e.textContent), /1 gagnés|1 perdus/);
+            assert.match(await p.$eval('[data-pd-state]', e => e.textContent), /Gagné|Perdu/); assert.match(await p.$eval("[data-pd-score]", e => e.textContent), /1 gagné(?!s)|1 perdu(?!s)/);
             await clickJs('[data-pd-next]'); await p.keyboard.press('e'); await sleep(100); assert.ok(await p.$('[data-pd-k="E"][disabled]'), 'le clavier joue');
             await open('anagrammes-noms'); for (let i = 0; i < 25 && !(await p.$eval('[data-an-state]', e => e.textContent.trim())); i++) await p.click('[data-an-hint]');
             assert.match(await p.$eval('[data-an-state]', e => e.textContent), /Bravo/);
@@ -111,7 +111,7 @@ const LEAK = /\bLéa\b|Hortense|VALOMBRE|\b1993\b/;
         });
 
         await t('🧬 le lien de parenté, avec l’explication', async () => {
-            await open('devine-lien'); assert.match(await p.$eval('[data-kin-q]', e => e.textContent), /est… de/); await p.click('[data-kin-opts] button');
+            await open('devine-lien'); assert.match(await p.$eval('[data-kin-q]', e => e.textContent), /est… (de |d’)/); await p.click('[data-kin-opts] button');
             const why = await p.$eval('[data-kin-why]', e => e.textContent); assert.match(why, /ancêtre commun/); assert.match(why, /génération/); noLeak(why, 'explication');
             assert.ok(await p.$('[data-kin-opts] .is-ok'), 'la bonne réponse est montrée');
             const names = await p.evaluate(() => { const X = window.LCNDA_EXT.L25; return [X.kinTerm({da: 3, db: 3}, false), X.kinTerm({da: 3, db: 2}, true), X.kinTerm({da: 1, db: 1, half: true}, false)]; });

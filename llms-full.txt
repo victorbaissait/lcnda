@@ -4264,7 +4264,7 @@ HISCO range les métiers anciens dans une classification internationale (Van Lee
 
 ### 🏠 Comment connaître l’âge d’une maison où un ancêtre a vécu ?
 
-Écris l’adresse sur le fait (naissance, résidence, recensement…). La fiche montre l’année de construction du bâtiment, sa surface et ses matériaux, et dit si la maison existait déjà à l’époque. Listes → « 🏠 Âge des maisons » : un code INSEE et une adresse. Source : BDNB du CSTB, Licence Ouverte 2.0 ↗ https://www.data.gouv.fr/datasets/base-de-donnees-nationale-des-batiments/ — un pack par département, à installer (Réglages → 🗂 Données, grands packs), puis sans Internet. L’année est souvent une estimation des fichiers fonciers.
+Écris l’adresse sur le fait (naissance, résidence, recensement…). La fiche montre l’année de construction du bâtiment, sa surface et ses matériaux, et dit si la maison existait déjà à l’époque. Listes → « 🏠 Âge des maisons » : la commune (son nom ou son code INSEE) et une adresse. Source : BDNB du CSTB, Licence Ouverte 2.0 ↗ https://www.data.gouv.fr/datasets/base-de-donnees-nationale-des-batiments/ — un pack par département, à installer (Réglages → 🗂 Données, grands packs), puis sans Internet. L’année est souvent une estimation des fichiers fonciers.
 
 ### 🗣️ Comment trouver le nom breton, occitan, basque ou alsacien d’un village ?
 

@@ -882,7 +882,8 @@ La grille (dessin SVG) ¦ D’Gitter (SVG-Zeechnung)
 L’aperçu brodé (image PNG) ¦ Déi gestéckte Virschau (PNG-Bild)
 La grille à symboles et la liste des fils ¦ D’Gitter mat Symboler an d’Lëscht vun de Fiedem
 {w} × {h} points · sur {cloth} : {cw} × {ch} cm (prévoir 5 cm de marge tout autour) ¦ {w} × {h} Stécher · op {cloth}: {cw} × {ch} cm (5 cm Rand ronderëm aplangen)
-{n} points ¦ {n} Stécher
+broderie|{n} points ¦ {n} Stécher
+{n} points ¦ {n} Punkten
 La gravure au laser ¦ Lasergravur
 L’éventail des ancêtres en fichier SVG aux vraies dimensions, prêt pour une graveuse laser (gravure et découpe). ¦ De Fächer vun de Virfahren als SVG-Fichier an de richtege Mooss, prett fir e Lasergravéierer (Gravur an Ausschneiden).
 Les ancêtres de ¦ D’Virfahre vum
@@ -1267,8 +1268,9 @@ Quelle chanson chantait-on à la fin des repas ? ¦ Wat fir e Lidd huet een um E
 Qu’est-ce que tu aimerais que tes arrière-petits-enfants sachent de toi ? ¦ Wat géifs du gären, dass deng Urenkelen iwwer dech wëssen?
 Quel conseil donnerais-tu à quelqu’un de vingt ans ? ¦ Wat fir e Rot géifs du engem Zwanzegjärege ginn?
 Qu’est-ce qui a le plus changé dans ta vie ? ¦ Wat huet sech an dengem Liewen am meeschte geännert?
-{n} livre ¦ {n} livre
-{n} livres ¦ {n} livres
+monnaie|{n} livre ¦ {n} livre
+monnaie|{n} livres ¦ {n} livres
+{n} livres ¦ {n} Bicher
 {n} franc ¦ {n} Frang
 {n} francs ¦ {n} Frang
 {n} euro ¦ {n} Euro

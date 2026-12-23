@@ -7,12 +7,14 @@
  * remplissent comme d'habitude. Les blocs du premier écran ne sont jamais mis en attente.
  *
  * API : window.LCNDA_SHEET_LAZY = {
- *   veil(page)          après le dessin de la fiche (app.js)
+ *   place(id)           avant de redessiner la même fiche (app.js) : où on en est — à donner à veil
+ *   veil(page, det, où)  après le dessin de la fiche (app.js)
  *   show(el)            ce bloc (ou tous ceux contenus dans el) tout de suite
  *   showAll()           toute la fiche (⌘F, imprimer, exporter, « Tout sur », aller à une section) — renvoie une promesse
  *   eager(key)          un bloc qui ne doit jamais attendre (un lot le déclare une fois)
  *   pending()           le nombre de blocs en attente
- *   holds(el)           el attend avec son bloc (sorti de la page, pas perdu : « if (!box.isConnected) return » le perdrait) }
+ *   holds(el)           el attend avec son bloc (sorti de la page, pas perdu : « if (!box.isConnected) return » le perdrait)
+ *   steady(el)          quand ce bloc grandit, l'écran est déjà tenu en place ici : ne pas le compenser une deuxième fois }
  * Sans IntersectionObserver (ancien navigateur) ou dans un aperçu : rien n'est mis en attente.
  */
 (function () {
@@ -29,7 +31,7 @@
     // pendant qu'on défile, on laisse le navigateur défiler (et peindre) : les blocs reviennent dès qu'on s'arrête (120 ms), ou, si l'on
     // défile sans arrêt, ceux qui sont vraiment à l'écran depuis 400 ms. L'avance d'un écran ne compte qu'une fois qu'on a défilé : à
     // l'ouverture, seulement ce qui est à 300 px (autant de demandes au serveur qu'avant).
-    document.addEventListener('scroll', () => { lastScroll = performance.now(); scrolled = true; if (queue.size) pump(); }, {capture: true, passive: true});
+    document.addEventListener('scroll', () => { if (!spot || !spot.same()) { lastScroll = performance.now(); scrolled = true; } if (queue.size) pump(); }, {capture: true, passive: true}); // (la fiche remise à sa place : personne n'a défilé)
     const inView = sec => { const r = sec.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
     const within = (sec, m) => { const r = sec.getBoundingClientRect(); return r.bottom > -m && r.top < innerHeight + m && (r.width > 0 || r.height > 0); };
     /* ⏱ défilement rapide (2026-12-10, soir) : pendant qu'on défile, un bloc à l'écran revient tout de suite (son contenu : poser un
@@ -79,19 +81,86 @@
      * au-dessus du haut de l'écran décale d'autant la colonne qui défile (comme l'« ancrage » du navigateur, qui ne suit pas ici) */
     const heights = new WeakMap();
     const scroller = el => { for (let e = el.parentElement; e; e = e.parentElement) { if (e.scrollHeight > e.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(e).overflowY)) return e; } return document.scrollingElement; };
-    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(es => es.forEach(e => {
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(es => { es.forEach(e => {
         const sec = e.target, h = sec.getBoundingClientRect().height, old = heights.get(sec); heights.set(sec, h);
-        if (old === undefined || Math.abs(h - old) < 1 || !sec.isConnected) return;
+        if (old === undefined || Math.abs(h - old) < 1 || !sec.isConnected || spot) return; // (spot : c'est lui qui tient la place, pour toute la fiche)
         const sc = scroller(sec); if (!sc) return;
         const top = sc === document.scrollingElement ? 0 : sc.getBoundingClientRect().top;
         if (sec.getBoundingClientRect().bottom <= top + 1) sc.scrollTop += h - old;
-    })) : null;
-    const watch = (sec, h) => { if (!ro) return; heights.set(sec, h ?? sec.getBoundingClientRect().height); ro.observe(sec); };
+    }); spot?.hold(); }) : null;
+    const extra = new Set(); // suivis seulement pendant qu'on tient la place (📌 plus bas)
+    const watch = (sec, h, forSpot) => { if (!ro || (forSpot && heights.has(sec))) return; if (forSpot) extra.add(sec); else extra.delete(sec); heights.set(sec, h ?? sec.getBoundingClientRect().height); ro.observe(sec); };
+
+    /* 📌 la même fiche redessinée (après un enregistrement, un réglage, « ↶ Annuler ») : on reste devant le bloc qu'on regardait.
+     * Les blocs qui se remplissent après coup (carte, arbre, lectures au serveur) sont d'abord tout petits : la page raccourcissait et
+     * l'écran se retrouvait deux à quatre écrans plus loin. Chaque bloc garde donc un moment sa hauteur d'avant, et le bloc touché en
+     * dernier (sinon le premier à l'écran) reste au même endroit pendant 9 s, ou jusqu'à ce qu'on défile, clique ou tape. */
+    let spot = null, lastKey = '';
+    const soft = new Map(); // bloc → {h : sa hauteur d'avant, until}
+    let softT = 0;
+    ['pointerdown', 'keydown', 'focusin'].forEach(ev => document.addEventListener(ev, e => { const sec = e.target?.closest?.('#workspace [data-pblock]'); if (sec) lastKey = sec.dataset.pblock; }, {capture: true, passive: true}));
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => leave(), {capture: true, passive: true}));
+    const leave = () => {
+        if (!spot) return; const {sc, page} = spot; spot = null;
+        extra.forEach(x => { ro?.unobserve(x); heights.delete(x); }); extra.clear(); sc.style.overflowAnchor = ''; page.style.removeProperty('min-height');
+    };
+    const topOf = sc => (sc === document.scrollingElement ? 0 : sc.getBoundingClientRect().top);
+    function place(id) {
+        leave();
+        const page = document.querySelector('#workspace > .person-page'); if (!page || Number(page.dataset.sheetId) !== Number(id)) return null;
+        const sc = scroller(page); if (!sc || sc.scrollTop < 2) return null;
+        const top = topOf(sc), bottom = top + sc.clientHeight, was = new Map(); let first = null, mine = null;
+        page.querySelectorAll('[data-pblock]').forEach(sec => {
+            const r = sec.getBoundingClientRect(), key = sec.dataset.pblock; if (!r.height) return;
+            was.set(key, r.height);
+            if (r.bottom <= top + 1 || r.top >= bottom) return;
+            if (!first) first = {key, at: r.top - top};
+            if (key === lastKey) mine = {key, at: r.top - top};
+        });
+        return {was, ref: mine || first, y: sc.scrollTop, h: page.getBoundingClientRect().height};
+    }
+    function stay(page, where) {
+        const sc = scroller(page) || document.getElementById('workspace'); if (!sc) return;
+        // sa hauteur d'avant, le temps de se remplir (lire tout, puis écrire tout : une seule mise en page)
+        const secs = [...page.querySelectorAll('[data-pblock]')].map(sec => [sec, sec.getBoundingClientRect().height, where.was.get(sec.dataset.pblock) || 0]);
+        secs.forEach(([sec, h, old]) => { if (h && old > h + 1 && !(sec.dataset.pblock === where.ref?.key && where.ref.at >= 0)) keepTall(sec, old); });
+        const end = performance.now() + 9000, ref = where.ref && page.querySelector(`[data-pblock="${CSS.escape(where.ref.key)}"]`);
+        let set = null;
+        sc.style.overflowAnchor = 'none'; // (l'ancrage du navigateur bougerait la page en même temps que nous)
+        // jamais plus courte qu'avant pendant ce temps : une page qui raccourcit un instant (un bloc vidé, puis rempli) ramène l'écran vers le haut
+        page.style.minHeight = `${Math.round(where.h)}px`;
+        const me = spot = {sc, page,
+            same: () => set !== null && Math.abs(sc.scrollTop - set) < 1,
+            hold() {
+                if (spot !== me) return;
+                if (!page.isConnected || performance.now() > end) { leave(); return; }
+                const cur = sc.scrollTop, max = sc.scrollHeight - sc.clientHeight;
+                const off = ref && ref.isConnected && ref.offsetHeight ? ref.getBoundingClientRect().top - topOf(sc) - where.ref.at : where.y - cur;
+                if (Math.abs(off) < 1) { set = cur; return; }
+                if (set !== null && Math.abs(cur - set) > 2 && !(cur < set && cur >= max - 2)) { leave(); return; } // l'app (ou un « aller à ») a défilé ailleurs : on ne la contrarie pas
+                sc.scrollTop = cur + off; set = sc.scrollTop;
+            },
+        };
+        me.hold(); [page, ...page.children].forEach(x => watch(x, undefined, true)); secs.forEach(([sec, h]) => watch(sec, h, true)); // (chaque morceau qui grandit prévient)
+        [60, 250, 700, 1500, 3000, 4500, 6000, 7500, 9100].forEach(t => setTimeout(() => me.hold(), t));
+    }
+    function keepTall(sec, h) {
+        sec.style.minHeight = `${Math.min(h, 8000)}px`; soft.set(sec, {h, until: performance.now() + 4000});
+        if (!softT) softT = setTimeout(function go() {
+            softT = 0; const list = [...soft].filter(([x]) => { if (x.isConnected && !held.has(x)) return true; soft.delete(x); return false; });
+            list.forEach(([x]) => x.style.removeProperty('min-height'));
+            const now = list.map(([x]) => x.getBoundingClientRect().height);
+            list.forEach(([x, o], i) => { if (now[i] >= o.h - 2 || performance.now() > o.until) soft.delete(x); else x.style.minHeight = `${Math.min(o.h, 8000)}px`; });
+            if (soft.size) softT = setTimeout(go, 400);
+        }, 400);
+    }
 
     function restore(sec) {
         const frag = held.get(sec); if (!frag) return;
         held.delete(sec); queue.delete(sec); io?.unobserve(sec);
+        const tall = parseFloat(sec.style.minHeight) || 0;
         sec.appendChild(frag); sec.classList.remove('is-lazy'); sec.style.removeProperty('min-height'); sec.removeAttribute('aria-busy');
+        if (sec._lcTall && tall) { sec._lcTall = 0; keepTall(sec, tall); } // (fiche redessinée : il se remplit d'abord, puis reprend sa hauteur à lui)
         (batch ||= new Set()).add(sec);
         const r = rides.get(sec); if (r) { rides.delete(sec); r.forEach(restore); }
         if (batch.size === 1) queueMicrotask(() => { if (afterT || (scrolled && moving())) afterLater(); else after(); }); // (en défilant : plus tard, voir afterLater)
@@ -141,10 +210,11 @@
     function showAll() { [...held.keys()].forEach(restore); flushAfter(); return new Promise(ok => requestAnimationFrame(() => setTimeout(ok, 0))); }
     const near = sec => { const r = sec.getBoundingClientRect(); return r.bottom > -MARGIN && r.top < innerHeight + MARGIN && (r.width > 0 || r.height > 0); };
 
-    function veil(page, det = null) {
+    function veil(page, det = null, where = null) {
         held.forEach((_, sec) => { if (!sec.isConnected) { held.delete(sec); io?.unobserve(sec); } });
         rides.forEach((_, sec) => { if (!sec.isConnected) rides.delete(sec); });
         detail = det; scrolled = false;
+        if (page && where) stay(page, where); // la même fiche : les hauteurs d'avant, et le même bloc sous les yeux
         if (!page || typeof IntersectionObserver !== 'function' || page.closest('.lcd-frame-doc, [data-fsec-live]') || window.LCNDA_SHEET_LAZY_OFF) return;
         if (!io) io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) { if (!queue.has(e.target)) queue.set(e.target, performance.now()); } else queue.delete(e.target); }); if (queue.size) pump(); }, {rootMargin: `${AHEAD()}px 0px`});
         // ⏱ toutes les places lues d'abord (une seule mise en page), puis les blocs vidés : lire après chaque bloc vidé refaisait la mise en
@@ -157,7 +227,7 @@
             const kids = [...sec.childNodes].filter(n => n !== keep); if (!kids.length) return;
             const h = r.height;
             const frag = document.createDocumentFragment(); kids.forEach(n => frag.appendChild(n));
-            held.set(sec, frag); sec.classList.add('is-lazy'); sec.setAttribute('aria-busy', 'true');
+            held.set(sec, frag); sec.classList.add('is-lazy'); sec.setAttribute('aria-busy', 'true'); if (soft.delete(sec)) sec._lcTall = 1;
             sec.style.minHeight = `${Math.max(96, Math.min(h || 0, 8000))}px`; // sa vraie hauteur : rien ne saute quand il revient
             io.observe(sec); // (un bloc caché ne croise jamais l'écran : il arrive avec son voisin, plus bas, ou dès qu'on le montre)
             watch(sec, Math.max(96, Math.min(h || 0, 8000)));
@@ -208,5 +278,6 @@
 
     // un élément mis de côté avec son bloc (le temps qu'il arrive à l'écran) est toujours là : ce qui le remplit après une lecture le remplit quand même
     const holds = el => !!el && [...held.values()].some(f => f.contains(el));
-    window.LCNDA_SHEET_LAZY = {veil, capture, show, showAll, holds, eager: key => { EAGER.add(String(key)); }, pending: () => held.size, MARGIN};
+    const steady = el => { const sec = el?.closest?.('[data-pblock]'); return !!spot || (!!ro && !!sec && heights.has(sec)); };
+    window.LCNDA_SHEET_LAZY = {place, veil, capture, show, showAll, holds, steady, eager: key => { EAGER.add(String(key)); }, pending: () => held.size, MARGIN};
 })();

@@ -74,12 +74,12 @@
             [...groups.keys()].forEach(k => { if (!groups.get(k).length) groups.delete(k); });
             const head = (k, list) => {
                 const it = list[0];
-                if (v.group === 'person') return `<h3><button type="button" class="table-link" data-h-person="${Number(it.person_id)}">${esc(it.name)}</button> <small class="muted">Sosa ${fmt(it.sosa)} · ${list.length} recherche${list.length > 1 ? 's' : ''}</small></h3>`;
+                if (v.group === 'person') return `<h3><button type="button" class="table-link" data-h-person="${Number(it.person_id)}">${esc(it.name)}</button> <small class="muted">Sosa ${fmt(it.sosa)} · ${plural(list.length, 'recherche')}</small></h3>`;
                 if (v.group === 'kind') return `<h3>${KINDS[it.kind][0]} ${esc(KINDS[it.kind][1])} <small class="muted">${list.length}</small></h3>`;
                 if (v.group === 'commune') return `<h3>📍 ${esc(it.place || 'Lieu inconnu')} <small class="muted">${esc(it.archive?.label || '')} · ${list.length}</small></h3>`;
                 const a = (d.archives || []).find(x => x.key === it.archive?.key) || {};
                 const communes = [...new Set(list.map(x => x.place).filter(Boolean))];
-                return `<h3>🏛️ ${esc(it.archive?.label || '')} <small class="muted">${list.length} recherche${list.length > 1 ? 's' : ''}</small>${ext.visitPrepare ? ` <button type="button" class="button small secondary" data-gap-visit="${esc(it.archive?.key || '')}">🗄 ${esc(i18n('Préparer une visite'))}</button>` : ''}</h3>
+                return `<h3>🏛️ ${esc(it.archive?.label || '')} <small class="muted">${plural(list.length, 'recherche')}</small>${ext.visitPrepare ? ` <button type="button" class="button small secondary" data-gap-visit="${esc(it.archive?.key || '')}">🗄 ${esc(i18n('Préparer une visite'))}</button>` : ''}</h3>
                     <p class="h-gaps-sub">${communes.length ? `Communes : ${communes.map(c => `<span>${esc(c)}</span>`).join('')}` : ''}
                     <span class="h-gap-links">${it.archive?.france && a.department ? `${window.LCNDA_UI.extLink(webSearch(`${it.archive.label} état civil en ligne`), 'Trouver le site des archives')} · ${window.LCNDA_UI.extLink(faSearch(a.department), 'FranceArchives')}` : ''}</span></p>`;
             };
@@ -97,7 +97,7 @@
             const framed = cadres.on(); // sans cadres : les lignes d'avant, toujours rangées par groupe
             ws.querySelector('[data-gaps-list]').innerHTML = vis.length ? [...groups.entries()].map(([k, list]) => `<section class="h-gaps-group">${framed && v.group === 'person' ? '' : head(k, list)}${framed ? cards(list) : sortIn(list).map(it => row(it, {noPerson: v.group === 'person', noArchive: v.group === 'archives'})).join('')}</section>`).join('')
                 : `<p class="muted">${items.length ? 'Rien avec ces filtres.' : 'Rien ne manque dans les générations regardées : bravo ! Regarde plus loin (générations) ou complète la lignée.'}</p>`;
-            ws.querySelector('[data-gaps-count]').textContent = `${fmt(vis.length)} recherche${vis.length > 1 ? 's' : ''}${vis.length !== items.length ? ` sur ${fmt(items.length)}` : ''}`;
+            ws.querySelector('[data-gaps-count]').textContent = `${plural(vis.length, 'recherche')}${vis.length !== items.length ? ` sur ${fmt(items.length)}` : ''}`;
             shownNow = vis; ws.querySelector('.page')?.__rk?.refreshRows?.();
         };
         let shownNow = items;

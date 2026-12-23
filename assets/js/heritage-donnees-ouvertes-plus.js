@@ -162,6 +162,7 @@
 
     /* ─────────── 🏠 âge de la maison ─────────── */
     const VERDICT = {yes: '✓ la maison existait déjà', maybe: '≈ la maison venait d’être bâtie', no: '✗ la maison n’existait pas encore : celle d’aujourd’hui l’a remplacée', unknown: ''};
+    const matter = (phrase, raw) => { const l = C.materials(raw).map(x => T(x, {ctx: 'matériau'})); return l.length ? T(phrase, {m: l.join(', ')}) : ''; };
     function houseLi(r) {
         const m = r.match, when = r.year ? String(r.year) : '';
         if (!r.insee) return `<li>🏠 ${esc(r.address)} <small class="muted">(${esc(T('commune sans code INSEE : impossible de chercher'))})</small></li>`;
@@ -169,10 +170,19 @@
         if (!m) return `<li>🏠 ${esc(r.address)}, ${esc(r.place)} <small class="muted">(${esc(T('adresse pas trouvée dans la BDNB'))})</small></li>`;
         if (m.street_only) return `<li>🏠 ${esc(r.address)}, ${esc(r.place)} : ${esc(T('numéro pas trouvé ; dans cette rue, {n} bâtiments, le plus ancien de {y}', {n: nf(m.buildings), y: String(m.oldest ?? '?')}))}</li>`;
         const v = C.houseVerdict(m.year, r.year);
-        const bits = [m.year ? T('bâtie vers {y}', {y: String(m.year)}) : T('année de construction inconnue'), m.niveaux ? T('{n} niveaux', {n: String(m.niveaux)}) : '', m.mur ? T('murs : {m}', {m: m.mur}) : '', m.toit ? T('toit : {m}', {m: m.toit}) : ''].filter(Boolean);
+        const bits = [m.year ? T('bâtie vers {y}', {y: String(m.year)}) : T('année de construction inconnue'), m.surface ? T('{area} m² au sol', {area: nf(m.surface)}) : '', m.niveaux ? T('{n} niveaux', {n: String(m.niveaux)}) : '', matter('murs : {m}', m.mur), matter('toit : {m}', m.toit)].filter(Boolean);
         return `<li>🏠 <b>${esc(r.address)}</b>, ${esc(r.place)}${when ? ` <small class="muted">(${esc(T(r.label || r.tag))} ${esc(when)})</small>` : ''} : ${esc(bits.join(' · '))}${VERDICT[v] ? ` — <b>${esc(T(VERDICT[v]))}</b>` : ''}</li>`;
     }
-    const installBtn = (need) => (guest() || !Object.keys(need || {}).length || !ext.grandsPacks?.install ? '' : Object.entries(need).slice(0, 4).map(([id, dep]) => `<button type="button" class="button small secondary" data-dop-bdnb-install="${esc(id)}">📦 ${esc(T('Installer le département {d} (BDNB)', {d: dep}))}</button>`).join(' '));
+    /** une commune écrite à la main (son nom ou son code INSEE) → [{insee, name}] : ce nom exactement, sinon les noms qui commencent ainsi (24 au plus) */
+    async function townsOf(text) {
+        const I = await ext.paysMemoire?.data?.('communes').catch(() => null), code = String(text).trim().toUpperCase();
+        if (/^\d[\dAB]\d{3}$/.test(code)) return [{insee: code, name: I?.c?.[code]?.[0] || code}];
+        if (!I) return [];
+        const f = ext.paysMemoire.fold(String(text).replace(/\s*\(.*$/, '')), dep = (String(text).match(/\((\d[\dAB]\d?)\)/) || [])[1] || '';
+        const codes = I.names.get(f) || (f.length < 3 ? [] : [...I.names].filter(([k]) => k.startsWith(f)).slice(0, 24).flatMap(([, l]) => l));
+        return codes.filter(c => !dep || C.depOfInsee(c) === dep).sort().slice(0, 24).map(c => ({insee: c, name: I.c[c][0]}));
+    }
+    const installBtn = (need) => (guest() || !Object.keys(need || {}).length || !ext.grandsPacks?.install ? '' : Object.entries(need).slice(0, 4).map(([id, dep]) => `<button type="button" class="button small secondary" data-dop-bdnb-install="${esc(id)}">📦 ${esc(T('Installer le département {d} (BDNB)', {d: dep}))}</button> <span class="muted" data-gp-progress="${esc(id)}"></span>`).join(' '));
     async function partMaison(life) {
         const id = Number(life.person?.id); if (!id) return '';
         let d; try { d = await api('dop_house', {person_id: id}); } catch (_) { return ''; }
@@ -295,7 +305,8 @@
             const n = e.target.closest?.('[data-dop-wdnames]'); if (n) { e.preventDefault(); askNames(n); return; }
             const c = e.target.closest?.('[data-dop-copy]'); if (c) { e.preventDefault(); copyText(c.dataset.dopCopy); return; }
             const t = e.target.closest?.('[data-dop-trade]'); if (t) { e.preventDefault(); ext.oldTrade?.open?.(t.dataset.dopTrade); return; }
-            const i = e.target.closest?.('[data-dop-bdnb-install]'); if (i) { e.preventDefault(); if (!guest()) ext.grandsPacks?.install?.(i.dataset.dopBdnbInstall); return; }
+            const i = e.target.closest?.('[data-dop-bdnb-install]'); if (i) { e.preventDefault(); if (guest()) return; i.disabled = true; // installé : la fiche ouverte montre tout de suite ses maisons
+                Promise.resolve(ext.grandsPacks?.install?.(i.dataset.dopBdnbInstall)).then(ok => { if (ok && A().state?.module === 'personnes') ext.refreshView?.(); }).finally(() => { if (i.isConnected) i.disabled = false; }); return; }
             const bk = e.target.closest?.('[data-dop-book]'); if (bk) { e.preventDefault(); addBook(bk); return; }
             const ob = e.target.closest?.('[data-dop-open-book]'); if (ob) { e.preventDefault(); ext.i2aOpen?.('i2a_livres', {book: Number(ob.dataset.dopOpenBook)}); return; }
         });
@@ -362,8 +373,8 @@
                 w.querySelector('[data-dop-fr]').innerHTML = R.iso ? `<p>${R.rulers.length ? R.rulers.map(rulerTxt).join(' ; ') : esc(T('Personne de connu pour cette date.'))}${R.regime ? ` · ${esc(T('régime : {r}', {r: R.regime.n}))}` : ''}</p>` : emptyLine(T('Écris une date (par exemple 1789-07-14 ou 14 juillet 1789).'));
                 w.querySelector('[data-dop-frise]').innerHTML = friseSvg(C.frise(P, cc, 1500), R.iso);
             };
-            await draw();
             w.querySelector('[data-dop-fc]').addEventListener('change', draw); w.querySelector('[data-dop-fd]').addEventListener('change', draw);
+            await draw();
         },
         async dop_noms(token) {
             const w = ws(); if (!w) return;
@@ -394,19 +405,35 @@
         async dop_maison(token) {
             const w = ws(); if (!w) return;
             w.innerHTML = page('🏠', 'Âge des maisons', 'Une adresse → l’année de construction du bâtiment, sa surface et ses matériaux (BDNB, CSTB, Licence Ouverte 2.0), sans Internet une fois le département installé.',
-                `<div class="maintenance-panel"><div class="dop-filters"><label>${esc(T('Code INSEE de la commune'))} <input type="text" data-dop-mi maxlength="5" placeholder="15138"></label>
+                `<div class="maintenance-panel"><div class="dop-filters"><label>${esc(T('Commune (nom ou code INSEE)'))} <input type="text" data-dop-mi maxlength="80" placeholder="Tulle"></label>
                 <label>${esc(T('Adresse'))} <input type="text" data-dop-ma maxlength="160" placeholder="${esc(T('12 rue du Bourg'))}"></label>
                 <button type="button" class="button" data-dop-mgo>🔍 ${esc(T('Chercher'))}</button></div><div data-dop-mr></div><div data-dop-mabout></div></div>`);
-            const about = await api('dop_about').catch(() => null); if (stale(token)) return;
-            const inst = Object.keys(about?.bdnb || {});
-            w.querySelector('[data-dop-mabout]').innerHTML = `<p class="muted">${esc(inst.length ? T('Départements installés : {l}.', {l: inst.map(id => C.depOfPack(id)).join(', ')}) : T('Aucun département installé : la recherche propose de l’installer (Réglages → 🗂 Données, grands packs).'))}</p>`;
-            w.querySelector('[data-dop-mgo]').addEventListener('click', async () => {
-                const insee = w.querySelector('[data-dop-mi]').value.trim().toUpperCase(), address = w.querySelector('[data-dop-ma]').value.trim(), out = w.querySelector('[data-dop-mr]');
-                if (!/^\d[\dAB]\d{3}$/.test(insee) || !address) { out.innerHTML = emptyLine(T('Écris le code INSEE (5 caractères) et l’adresse.')); return; }
-                let r; try { r = await api('dop_bdnb', {insee, address}); } catch (e) { out.innerHTML = emptyLine(e.message, '⚠️'); return; }
-                if (!r.installed) { out.innerHTML = `<p>${esc(T('Le département {d} n’est pas installé.', {d: r.dep}))}</p>${installBtn({[r.pack]: r.dep})}`; return; }
-                out.innerHTML = `<ul class="hist-ul dop-ul">${houseLi({address, place: insee, insee, installed: true, match: r.match})}</ul>`;
-            });
+            const out = w.querySelector('[data-dop-mr]'), val = k => w.querySelector(k).value.trim();
+            let last = '';
+            const find = async (code = '') => {
+                last = code;
+                const town = val('[data-dop-mi]'), address = val('[data-dop-ma]');
+                if (!town || !address) { out.innerHTML = emptyLine(T('Écris la commune et l’adresse.')); return; }
+                try {
+                    const list = await townsOf(code || town); if (!out.isConnected) return;
+                    if (!list.length) { out.innerHTML = emptyLine(T('Aucune commune ne porte ce nom.')); return; }
+                    if (list.length > 1) { out.innerHTML = `<p>${esc(T('Plusieurs communes portent ce nom'))} :</p><div class="dop-towns">${list.map(c => `<button type="button" class="button small secondary" data-dop-town="${esc(c.insee)}">${esc(`${c.name} (${C.depOfInsee(c.insee)})`)}</button>`).join('')}</div>`; return; }
+                    const [{insee, name}] = list, r = await api('dop_bdnb', {insee, address}); if (!out.isConnected) return;
+                    if (!r.installed) { out.innerHTML = `<p>${esc(T('Le département {d} n’est pas installé.', {d: r.dep}))}</p>${installBtn({[r.pack]: r.dep})}`; return; }
+                    out.innerHTML = `<ul class="hist-ul dop-ul dop-answer">${houseLi({address, place: name, insee, installed: true, match: r.match})}</ul>`;
+                } catch (e) { if (out.isConnected) out.innerHTML = emptyLine(e.message, '⚠️'); }
+            };
+            w.querySelector('[data-dop-mgo]').addEventListener('click', () => find());
+            w.querySelectorAll('[data-dop-mi], [data-dop-ma]').forEach(x => x.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); find(); } }));
+            out.addEventListener('click', e => { const b = e.target.closest('[data-dop-town]'); if (b) find(b.dataset.dopTown); });
+            const note = w.querySelector('[data-dop-mabout]'), about = async () => {
+                const d = await api('dop_about').catch(() => null); if (!note.isConnected) return;
+                const inst = Object.keys(d?.bdnb || {});
+                note.innerHTML = `<p class="muted">${esc(inst.length ? T('Départements installés : {l}.', {l: inst.map(id => C.depOfPack(id)).join(', ')}) : T('Aucun département installé : la recherche propose de l’installer (Réglages → 🗂 Données, grands packs).'))}</p>`;
+            };
+            // un département installé (ici ou ailleurs) : la réponse attendue arrive toute seule
+            root.LCNDA_PERF?.tantQue?.(note, root, 'lcnda:installs-changed', () => { about(); if (out.querySelector('[data-dop-bdnb-install]')) find(last); });
+            await about();
         }};
     function friseSvg(items, iso) {
         if (!items.length) return '';

@@ -248,7 +248,7 @@ echo json_encode(['rid' => $rid, 'pages' => $pages, 'place' => $pl]);`], {cwd: r
             assert.deepStrictEqual(par, [Number(je.person_id), Number(ma.person_id)].sort(), 'Paul a son père et sa mère');
             const cit = php(`echo json_encode($pdo->query("SELECT l.page FROM source_links l WHERE l.note LIKE 'rcdp:${did}:%'")->fetchAll(PDO::FETCH_COLUMN));`);
             assert.equal(cit.length, 3); assert.match(cit[0], /^Recensement 1921, Valombre, cote DURAND 7, vue 1$/);
-            await toastUndo('fiche(s) créée(s)');
+            await toastUndo(/fiches? créées?/);
             await page.waitForTimeout(800);
             assert.equal(php(`echo (int) $pdo->query('SELECT COUNT(*) FROM persons')->fetchColumn();`), before);
             assert.ok(!(await who('Jean', 'MAZAUD')).person_id, 'déliées');

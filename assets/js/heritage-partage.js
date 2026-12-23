@@ -47,7 +47,7 @@
             line('📅', `${plural(s.events, 'événement')} et ${plural(s.families, 'famille')}`),
             st.photos ? line('📷', plural(s.photos, 'photo')) : '', st.docs ? line('📄', plural(s.docs, 'acte ou document', 'actes ou documents')) : '', st.notes ? line('📝', plural(s.notes, 'note')) : '',
             !st.recits ? '' : s.texts_off ? line('🔒', t('Aucun récit ni souvenir : tu as choisi que personne ne lise tes textes (Réglages → 👪 Site familial → « 💬 Commentaires » → ⚙️ Réglages avancés).')) : line('📖', t('Récits : {a} · souvenirs : {b}', {a: s.recits, b: s.souvenirs})),
-            line('🔒', n ? `${plural(n, 'personne vivante', 'personnes vivantes')} ${st.living === 'first' ? '<b>au prénom seulement</b> (ni nom, ni date, ni lieu, ni photo)' : '<b>retirée' + (n > 1 ? 's' : '') + '</b>'}` : 'Aucune personne vivante dans ce choix'),
+            line('🔒', n ? (st.living === 'first' ? `${plural(n, 'personne vivante', 'personnes vivantes')} <b>au prénom seulement</b> (ni nom, ni date, ni lieu, ni photo)` : `<b>${plural(n, 'personne vivante retirée', 'personnes vivantes retirées')}</b>`) : 'Aucune personne vivante dans ce choix'),
             s.private_removed ? line('🔒', `${plural(s.private_removed, 'fiche confidentielle retirée', 'fiches confidentielles retirées')}`) : '',
             s.media_skipped_hidden ? line('🚫', `${plural(s.media_skipped_hidden, 'image laissée', 'images laissées')} de côté : une personne vivante ou confidentielle y est reliée`) : '',
             s.media_skipped_sealed ? line('🔐', t('Images qui restent ici : {n} (rangées dans un dossier confidentiel ou une lettre scellée)', {n: s.media_skipped_sealed})) : '',

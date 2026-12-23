@@ -203,7 +203,7 @@ const startServer = async dir => {
                         await p.click('#event-dialog .modal-actions button[type=submit]:not([value=cancel])');
                         await p.waitForFunction(() => !document.querySelector('#event-dialog[open]'), null, { timeout: 8000 });
                         await p.waitForTimeout(300);
-                        assert.equal(await lastToast(p), 'Événement modifié — ⚠️ la date « 31 février 1900 » est impossible, vérifie-la.');
+                        assert.equal(await lastToast(p), 'Événement modifié — ⚠️ Date impossible : 31 février 1900');
                         await shot(p, 'date-impossible-1440.png');
                         const d = await get('person', { id: 1 });
                         assert.ok(JSON.stringify(d.body).includes('31 février 1900'), 'enregistré');

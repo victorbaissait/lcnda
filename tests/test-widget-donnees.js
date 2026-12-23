@@ -67,7 +67,7 @@ const FAKE = () => {
             const S = `${W}-cfg`;
             await p.fill(`${S} [data-ld-ov-q]`, 'CAISSES a savon'); await sleep(200);
             await p.waitForSelector(`${S} [data-ld-pick="test_caisses"]`);
-            assert.match(await p.textContent(`${S} [data-ldt-found]`), /1 listes trouvées|listes trouvées/);
+            assert.match(await p.textContent(`${S} [data-ldt-found]`), /1 liste trouvée, dans 1 thème\.|\d+ listes trouvées/);
             // les pastilles : Tous + les thèmes (avec leur nombre) ; « 🏆 Sport » ne montre que le sport
             const chips = await p.$$eval(`${S} [data-ldt-pth]`, a => a.map(x => x.dataset.ldtPth)); assert.strictEqual(chips[0], 'all'); assert.ok(chips.includes('sport'), chips.join(','));
             await p.fill(`${S} [data-ld-ov-q]`, ''); await sleep(150);
@@ -131,7 +131,7 @@ const FAKE = () => {
         });
         await t('⚙️ Personnaliser (replié, une section à la fois) : tri décroissant, regroupé par décennie, « + N autres », titre ; gardé après rechargement', async () => {
             await setCfg({src: 'test_caisses', view: 'list', n: 2}); await overview(); await p.waitForSelector(`${W} .atd-rows li`, {timeout: 20000});
-            assert.match(await p.textContent(`${W} .atd-more`), /[+＋] 1 autres/);
+            assert.match(await p.textContent(`${W} .atd-more`), /[+＋] 1 autre(?!s)/);
             await p.click('.h-atw-box [data-atw]:has(.atd) [data-atw-cfg]'); const S = `${W}-cfg`; await p.waitForSelector(`${S} [data-atd-perso]`);
             assert.strictEqual(await p.$eval(`${S} [data-atd-perso]`, x => x.open), false, 'replié au départ');
             await p.click(`${S} [data-atd-perso] > summary`);

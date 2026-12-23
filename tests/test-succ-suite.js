@@ -328,7 +328,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
                 const sb = await pg.textContent('[data-sp9-seenband]'); assert.match(sb, /Claire DURAND : déjà prouvé\(e\) dans le dossier Succession DURAND \(2024\)/);
                 await pg.click('[data-sp9-seenband] [data-sp9-branch="3"]'); await pg.waitForSelector('dialog[open] [data-sp9-branchdlg]');
                 assert.match(await dlgText(pg), /délivrée le/); assert.match(await dlgText(pg), /trop ancienne : à redemander/);
-                await pg.click('dialog[open] [type=submit]'); await waitToast(pg, /pièce\(s\) reprise\(s\) du dossier 2024-007/);
+                await pg.click('dialog[open] [type=submit]'); await waitToast(pg, /pièces? reprises? du dossier 2024-007/);
                 D = await get('get', { id: A }); assert.equal(D.pieces['N:3'].state, 'have');
                 await undo(pg); D = await get('get', { id: A }); assert.equal(D.pieces['N:3'], undefined, '↶');
                 await tab(pg, 'heirs', '[data-sp9-enq="5"]');

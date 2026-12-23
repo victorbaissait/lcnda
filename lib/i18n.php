@@ -60,13 +60,27 @@ function i18n_t(string $text, array $vars = [], string $ctx = ''): string
         }
         if (is_string($v) && $v !== '') { $out = $v; }
     }
-    if ($vars && $out === $text) { $out = i18n_fr_agree($out, $vars); } // le français (ou un texte pas encore traduit) : « 1 personne », pas « 1 personnes »
+    if ($vars && $out === $text) { $out = i18n_fr_elide(i18n_fr_agree($out, $vars), $vars); } // le français (ou un texte pas encore traduit) : « 1 personne », pas « 1 personnes »
     if ($vars) {
         $out = (string) preg_replace_callback('/\{([a-z_][a-z0-9_]*)\}/i', static fn ($m) => array_key_exists($m[1], $vars) ? (string) $vars[$m[1]] : $m[0], $out);
     }
     return $out;
 }
 
+/** 🇫🇷 L'élision : « la fiche de {nm} » avec Anne → « la fiche d’Anne » ; « que {nm} » → « qu’Anne » (jumeau de frElide, assets/js/app-i18n.js) */
+function i18n_fr_vowel(string $w): bool
+{
+    return (preg_match('/^[aeiouàâäéèêëîïôöùûüœæ]/iu', $w) && !preg_match('/^(?:onz|oui(?!\p{L})|ouistiti|uhlan)/iu', $w)) || preg_match('/^y[^aeiouyàâéèêëîïôöùûü\s\d]/iu', $w)
+        || preg_match('/^h(?:é(?:l[èéo]|ctor|rault)|e(?:nri|rv[ée]|rmi|rman|ctor)|i(?:laire|ppoly)|o(?:nor|rten|race)|u(?:bert|gu)|y(?:a|è))/iu', $w);
+}
+function i18n_fr_elide(string $s, array $vars): string
+{
+    if (!str_contains($s, '{') || !preg_match('/e[ \x{a0}](?:\{|<[a-z][^<>]*>\{)/iu', $s)) { return $s; }
+    return preg_replace_callback('/(^|[^\p{L}\d’\'-])(d|qu|lorsqu|puisqu)e[ \x{a0}]((?:<[a-z][^<>]*>)*)\{([a-z_][a-z0-9_]*)\}/iu', static function ($m) use ($vars) {
+        if (!array_key_exists($m[4], $vars) || !is_scalar($vars[$m[4]]) || !i18n_fr_vowel((string) preg_replace('/^(?:\s*<[^>]*>)+/u', '', (string) $vars[$m[4]]))) { return $m[0]; }
+        return $m[1] . $m[2] . '’' . $m[3] . '{' . $m[4] . '}';
+    }, $s) ?? $s;
+}
 /**
  * 🇫🇷 L'accord en français : « {n} personnes vivantes sont là » avec n = 1 → « 1 personne vivante est là » ; « {n} photo(s) » →
  * « 1 photo », « 3 photos ». La règle est dans lib/i18n_accord.php (la même que frAgree, assets/js/app-i18n.js), chargée
@@ -77,7 +91,7 @@ function i18n_fr_agree(string $s, array $vars): string
     if (!str_contains($s, '{')) { return $s; }
     $need = preg_match('/\((s|x|es|aux)\)/', $s) === 1;
     foreach ($need ? [] : $vars as $v) {
-        if (is_int($v) || is_float($v) ? abs($v) >= 1 && abs($v) < 2 : is_string($v) && preg_match('/^\s*[-−]?(1|une?)(?![\p{L}\d])/u', $v)) { $need = true; break; }
+        if (is_int($v) || is_float($v) ? abs($v) >= 1 && abs($v) < 2 : is_string($v) && preg_match('/^(?:<\w+>)?\s*[-−]?(1|une?)(?![\p{L}\d])/u', $v)) { $need = true; break; }
     }
     if (!$need) { return $s; }
     require_once __DIR__ . '/i18n_accord.php';

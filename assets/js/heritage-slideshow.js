@@ -857,7 +857,7 @@
             onSubmit: f => { const k = f.elements.ss_kind?.value === 'keynote' ? 'keynote' : 'slideshow'; try { localStorage.setItem(KIND_KEY, k); } catch (_) {} if (k === 'keynote') ext.newPresentation({onSaved: again, onClose: again}); else open({onSaved: again, onClose: again}); }});
     }
     ext.editToolsExtra.push({key: 'slideshow', icon: '📽️', label: 'Présentation et diaporama', what: 'présentation ou de diaporama',
-        load: async () => ((await api('slideshows')).items || []).map(r => ({id: r.id, name: r.name, date: r.updated_at, thumb: r.cover ? `<img src="${esc(mediaUrl(r.cover))}" alt="">` : `<span class="h-et-ico">${r.mode === 'keynote' ? '🎤' : '📽️'}</span>`, info: `${r.mode === 'keynote' ? '🎤 Présentation' : '🎞️ Diaporama'} · ${r.slides} diapositive${r.slides > 1 ? 's' : ''}${r.mode === 'keynote' ? '' : ` · ${fmt(r.duration)}`}`})),
+        load: async () => ((await api('slideshows')).items || []).map(r => ({id: r.id, name: r.name, date: r.updated_at, thumb: r.cover ? `<img src="${esc(mediaUrl(r.cover))}" alt="">` : `<span class="h-et-ico">${r.mode === 'keynote' ? '🎤' : '📽️'}</span>`, info: `${r.mode === 'keynote' ? '🎤 Présentation' : '🎞️ Diaporama'} · ${plural(r.slides, 'diapositive')}${r.mode === 'keynote' ? '' : ` · ${fmt(r.duration)}`}`})),
         open: (id, again) => open({id, onSaved: again, onClose: again}),
         create: again => chooseKind(again),
         rename: (id, name) => post('rename_slideshow', {id, name}),

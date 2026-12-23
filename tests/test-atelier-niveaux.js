@@ -240,7 +240,7 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
             const s = await store(); assert.equal(s.list[0].ver.by, 'moi'); assert.equal(s.list[0].ver.n, 1); assert.equal(s.list[0].ver.sol, 'r'); assert.deepEqual(s.list[0].recs.map(x => x.v), [1]);
             const rec = await J(() => JSON.parse(localStorage.getItem('genealogie-jeux-plateau-records') || '{}').cartons); assert.ok(Object.keys(rec).some(k => k.startsWith('u:')), 'record du jeu');
             await page.click('[data-jso-back]'); await page.waitForSelector('[data-atn-board]');
-            assert.match(await page.textContent('[data-atn-checks]'), /Vérifié par toi, en 1 poussées/); assert.match(await page.textContent('[data-atn-proof]'), /⭐/);
+            assert.match(await page.textContent('[data-atn-checks]'), /Vérifié par toi, en 1 poussée(?!s)/); assert.match(await page.textContent('[data-atn-proof]'), /⭐/);
             await page.click('[data-atn-el="mur"]'); await page.click(cell(1 * 9 + 1));
             await page.waitForFunction(() => /Pas encore fini par toi/.test(document.querySelector('[data-atn-checks]').textContent));
             assert.equal((await store()).list[0].ver, null);
@@ -271,7 +271,9 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
             const free = await page.$$eval('[data-atn-board] .atn-c', l => l.filter(c => !c.classList.contains('is-wall') && !c.classList.contains('has-o')).map(c => Number(c.dataset.i)));
             await page.click(cell(free[3])); await page.click(cell(free[9])); await page.click('[data-atn-el="but"]'); await page.click(cell(free[20])); await page.click(cell(free[30]));
             const blocked = await page.getAttribute('[data-atn-do="solve"]', 'disabled');
-            if (blocked === null) { await page.click('[data-atn-do="solve"]'); if (await page.$('[data-atn-do="stop"]')) { await page.click('[data-atn-do="stop"]'); assert.match(await page.textContent('[data-atn-proof]'), /arrêtée|trouvée|Impossible|Pas trouvé/); } }
+            if (blocked === null) { // la recherche peut finir toute seule avant le clic : le bouton est cliqué dans la page, sans l'attendre
+                const stopped = await J(() => { document.querySelector('[data-atn-do="solve"]').click(); const b = document.querySelector('[data-atn-do="stop"]'); b?.click(); return !!b; });
+                assert.ok(stopped, '⏹ Arrêter est là dès le départ de la recherche'); assert.match(await page.textContent('[data-atn-proof]'), /arrêtée|trouvée|Impossible|Pas trouvé/); }
             // 🗑 cette salle de travail (↶ Annuler testé plus bas)
         });
         await t('390 px : rien ne déborde (atelier, grille 25 × 25 défile dans son cadre) ; sombre lisible', async () => {

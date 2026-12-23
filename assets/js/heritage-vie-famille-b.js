@@ -155,7 +155,7 @@
     async function chiffres(host, token, inGraph) {
         const P = V().prefs ? V().prefs() : {}, mode = P.chiffresMode === 'down' ? 'down' : 'up';
         host.innerHTML = `<section class="page vf-page" data-vf-chiffres>${V().pageHead ? V().pageHead('La famille en chiffres, génération par génération', '📊', 'Âge moyen au mariage, au premier enfant, au décès, nombre d’enfants, distance entre lieux de naissance : génération par génération, comparés aux chiffres déjà dans l’app.') : ''}<div data-vf-body>${UI().spinner ? UI().spinner(T('Calcul…')) : ''}</div></section>`;
-        let tr; try { tr = await V().treeP(); } catch (e) { host.querySelector('[data-vf-body]').innerHTML = esc(e.message); return; }
+        let tr; try { tr = await V().treeP(); } catch (e) { const b = host.querySelector('[data-vf-body]'); if (b) b.innerHTML = esc(e.message); return; }
         if (token !== undefined && token !== A().state?.workspaceToken) return;
         const I = K.indexTree(tr), wanted = Number(P.chiffresRoot) || Number(A().sosaRootId?.()) || (tr.people.find(p => p.start) || tr.people[0])?.id || 0;
         const rootId = I.byId.has(wanted) ? wanted : (tr.people.find(p => p.start) || tr.people[0])?.id || 0;
@@ -169,7 +169,8 @@
         const chart = chiffresSvg(rows);
         const HEADS = ['Génération', 'Nés vers', 'Personnes', 'Âge au mariage (hommes)', 'Âge au mariage (femmes)', 'Âge au premier enfant', 'Âge au décès', 'Enfants par personne', 'Distance parents → enfants', 'Espérance de vie à la naissance, France'].map(h => T(h));
         const desc = describe(rows);
-        host.querySelector('[data-vf-body]').innerHTML = `<div class="vf-grid">
+        const body = host.querySelector('[data-vf-body]'); if (!body) return; // page quittée pendant la lecture
+        body.innerHTML = `<div class="vf-grid">
             ${sec('⚙️', 'Depuis qui ?', `<div><span class="pk-lab">${esc(T('La personne de départ'))}</span>${V().picker ? V().picker('vfn-root', rootId || null) : ''}</div><div><span class="pk-lab">${esc(T('Les générations'))}</span>${V().radios ? V().radios('vfn-mode', MODES, mode) : ''}</div>`)}
             ${sec('📈', 'Les âges, génération par génération', rows.length ? `<div class="vf-chart">${chart}</div><p class="vf-desc" data-vf-desc>${esc(desc)}</p><div class="vf-acts">${btn(`⤓ ${T('Tableau (CSV)')}`, 'data-vfn-csv')}${btn(`⤓ ${T('Dessin (SVG)')}`, 'data-vfn-svg')}${btn(`🖨 ${T('Imprimer')}`, 'data-vfn-print')}${V().layoutBtn ? V().layoutBtn('data-vfn-layout') : ''}</div>` : `<p class="muted">${esc(T('Pas assez de dates : il faut des naissances, des mariages et des décès datés.'))}</p>`)}
             </div>

@@ -306,21 +306,43 @@ function dop_bdnb_file(string $dep): ?string
     $root = defined('SHARED_DATA_DIR') ? SHARED_DATA_DIR . '/grands-packs' : '';
     return $root !== '' && is_file($root . '/' . $id . '.json.gz') ? $root . '/' . $id . '.json.gz' : null;
 }
-/** la ligne d'une commune (une commune par ligne dans le pack) → [[h, street, year, surface, mur, toit, niveaux, lat, lon], …] */
-function dop_bdnb_commune(string $file, string $insee): array
+/** les codes sous lesquels le fichier range une commune : Paris, Lyon et Marseille par arrondissement ; une commune réunie à une autre, sous le code d'aujourd'hui */
+function dop_bdnb_codes(string $insee): array
+{
+    $cities = ['75056' => [75101, 75120], '69123' => [69381, 69389], '13055' => [13201, 13216]];
+    if (isset($cities[$insee])) { return array_map('strval', range(...$cities[$insee])); }
+    static $succ = null;
+    if ($succ === null) {
+        $f = APP_ROOT . '/assets/data/communes-decoupage.json.gz'; $raw = is_file($f) ? @file_get_contents('compress.zlib://' . $f) : false;
+        $j = is_string($raw) ? json_decode($raw, true) : null; $succ = is_array($j['succ'] ?? null) ? $j['succ'] : [];
+    }
+    $out = [$insee]; for ($k = $insee, $n = 0; $n < 4 && isset($succ[$k]); $n++) { $k = (string) $succ[$k]; $out[] = $k; }
+    return array_values(array_unique($out));
+}
+/** les bâtiments des rues demandées (clés de addr_street_key) d'une commune → [clé de rue => [[h, street, year, surface, mur, toit, niveaux, lat, lon], …]] ;
+ *  une seule lecture du fichier, une commune à la fois en mémoire (Paris : 165 000 bâtiments) */
+function dop_bdnb_streets(string $file, string $insee, array $keys): array
 {
     static $memo = [];
-    $k = $file . '|' . $insee; if (isset($memo[$k])) { return $memo[$k]; }
-    $in = @gzopen($file, 'rb'); if (!$in) { return []; }
-    $want = '["' . $insee . '",'; $out = [];
-    while (($line = gzgets($in, 64 * 1024 * 1024)) !== false) {
-        if (!str_starts_with($line, $want)) { continue; }
-        $j = json_decode(rtrim(rtrim($line), ','), true);
-        if (is_array($j) && is_array($j[1] ?? null)) { $out = $j[1]; }
-        break;
+    $k = $file . '|' . $insee; $memo[$k] ??= []; $todo = array_flip(array_filter(array_diff($keys, array_keys($memo[$k])), static fn($x) => $x !== ''));
+    if ($todo && ($in = @gzopen($file, 'rb'))) {
+        foreach ($todo as $s => $_) { $memo[$k][$s] = []; }
+        $want = array_flip(dop_bdnb_codes($insee));
+        while ($want && ($line = gzgets($in, 64 * 1024 * 1024)) !== false) {
+            if (!preg_match('/^\["(\w{5})",/', $line, $m) || !isset($want[$m[1]])) { continue; }
+            unset($want[$m[1]]);
+            $j = json_decode(rtrim(rtrim($line), ','), true);
+            foreach (is_array($j) && is_array($j[1] ?? null) ? $j[1] : [] as $r) { $s = is_array($r) ? (string) ($r[1] ?? '') : ''; if (isset($todo[$s])) { $memo[$k][$s][] = $r; } }
+        }
+        gzclose($in);
     }
-    gzclose($in);
-    return $memo[$k] = $out;
+    return $memo[$k];
+}
+/** la rue d'une adresse, telle que le fichier l'écrit */
+function dop_bdnb_street(string $address): string
+{
+    require_once __DIR__ . '/addr_map.php';
+    return addr_street_key(addr_split(preg_replace('/,.*$/u', '', $address) ?? '')[1]);
 }
 /** une adresse « 12 bis rue du Bourg » dans une commune → le bâtiment (même numéro et même rue ; sinon le plus vieux de la rue, signalé « rue ») */
 function dop_bdnb_match(array $rows, string $address): ?array
@@ -357,7 +379,8 @@ function dop_bdnb(array $q): array
     if ($insee === '' || $addr === '') { throw new LcndaBadInput(i18n_t('Il manque la commune ou l’adresse.')); }
     $dep = dop_dep_of($insee); $file = dop_bdnb_file($dep);
     if ($file === null) { return ['ok' => true, 'installed' => false, 'pack' => dop_bdnb_pack_id($dep), 'dep' => $dep]; }
-    return ['ok' => true, 'installed' => true, 'pack' => dop_bdnb_pack_id($dep), 'dep' => $dep, 'match' => dop_bdnb_match(dop_bdnb_commune($file, $insee), $addr), 'source' => dop_bdnb_source()];
+    $sk = dop_bdnb_street($addr);
+    return ['ok' => true, 'installed' => true, 'pack' => dop_bdnb_pack_id($dep), 'dep' => $dep, 'match' => dop_bdnb_match(dop_bdnb_streets($file, $insee, [$sk])[$sk] ?? [], $addr), 'source' => dop_bdnb_source()];
 }
 /** GET dop_house&person_id= : les adresses de ses faits (résidence, recensement, naissance, décès…) et l'âge des maisons */
 function dop_house(PDO $pdo, array $q): array
@@ -371,7 +394,7 @@ function dop_house(PDO $pdo, array $q): array
     $st = $pdo->prepare("SELECT e.id, e.year, e.date_text, e.address, e.place_id, t.gedcom_tag, t.label FROM events e JOIN event_types t ON t.id = e.event_type_id
         WHERE TRIM(COALESCE(e.address, '')) != '' AND (e.person_id = ? OR e.family_id IN (SELECT id FROM families WHERE partner1_id = ? OR partner2_id = ?)) ORDER BY e.sort_date, e.year, e.id LIMIT 60");
     $st->execute([$pid, $pid, $pid]);
-    $rows = []; $need = [];
+    $rows = []; $need = []; $ask = []; // $ask : fichier|commune → les rues à y chercher, en une seule lecture
     foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $e) {
         $pl = (int) ($e['place_id'] ?? 0) > 0 ? dp_resolve($pdo, ['id' => (int) $e['place_id']]) : ['insee' => '', 'name' => ''];
         $insee = dop_insee($pl['insee'] ?? '');
@@ -380,10 +403,14 @@ function dop_house(PDO $pdo, array $q): array
         if ($insee !== '' && !preg_match('/^\d+$/', trim((string) $e['address'])) ) {
             $dep = dop_dep_of($insee); $file = dop_bdnb_file($dep);
             $row['pack'] = dop_bdnb_pack_id($dep); $row['dep'] = $dep;
-            if ($file !== null) { $row['installed'] = true; $row['match'] = dop_bdnb_match(dop_bdnb_commune($file, $insee), (string) $e['address']); }
+            if ($file !== null) { $row['installed'] = true; $ask[$file . '|' . $insee][count($rows)] = dop_bdnb_street((string) $e['address']); }
             elseif ($row['pack'] !== '') { $need[$row['pack']] = $dep; }
         }
         $rows[] = $row;
+    }
+    foreach ($ask as $where => $streets) {
+        [$file, $insee] = explode('|', $where); $found = dop_bdnb_streets($file, $insee, array_values($streets));
+        foreach ($streets as $i => $sk) { $rows[$i]['match'] = dop_bdnb_match($found[$sk] ?? [], $rows[$i]['address']); }
     }
     return ['ok' => true, 'rows' => $rows, 'need' => $need, 'source' => dop_bdnb_source()];
 }

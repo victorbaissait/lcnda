@@ -15,6 +15,9 @@ return [
     'unite' => 'ans jours mois semaines heures minutes secondes min h s ms mm cm m km px temps octets pixels kilomètres mètres centimètres points',
     'fin' => [
         ['Tout cocher le seul affiché', 'Cocher le seul affiché'],
+        ['confidentielle, non nommées', 'confidentielle, non nommée'],
+        ['personne, non nommées ici', 'personne, non nommée ici'],
+        ['parle d’une personne vivante ou confidentielle : retirées', 'parle d’une personne vivante ou confidentielle : retirée'],
         ['a leur photo. La frise', 'a sa photo. La frise'],
         ['enregistrée : ils seront dans', 'enregistrée : il sera dans'],
         ['a trouvé leur ligne', 'a trouvé sa ligne'],

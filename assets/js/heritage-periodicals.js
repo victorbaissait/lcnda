@@ -15,6 +15,7 @@
     ext.lists = ext.lists || {};
     const esc = v => A().escapeHtml(v ?? '');
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
+    const plural = (n, one, many) => (window.LCNDA_I18N?.plural ? window.LCNDA_I18N.plural(n, one, many) : `${n} ${Math.abs(n) < 2 ? one : many || one + 's'}`);
     const toast = (...a) => A().toast(...a);
     const api = (...a) => A().api(...a);
     const post = (action, body) => api(action, {}, {method: 'POST', body});
@@ -163,7 +164,7 @@
             ${['issues', 'wanted'].includes(f.view) ? `<div class="h-pr-views h-pr-disp"><label class="ui-toggle"><input type="checkbox" data-pr-group ${groupOf(f) === 'category' ? 'checked' : ''}><i></i>Grouper par catégorie</label></div>` : ''}
             <div data-pr-sortbar data-count="${f.view === 'articles' ? articles.length : f.view === 'periodicals' ? conts.length : f.view === 'wanted' ? wanted.length : issues.length}"></div>
             <div class="h-pr-filters h-pr-then"><span class="h-pr-sorts">Ensuite par ${sortSel(1)} puis ${sortSel(2)}</span></div>
-            <div data-pr-body>${f.view === 'articles' ? articlesTable(articles) : f.view === 'periodicals' ? periodicalCards(conts) : f.view === 'wanted' ? `<p class="h-pr-total">${wanted.length} à acheter ou commandé${wanted.length > 1 ? 's' : ''}${total ? ` · environ <strong>${esc(euro(total))}</strong> au prix affiché` : ''}</p>${issuesShown(wanted, f, true)}` : issuesShown(issues, f)}</div>
+            <div data-pr-body>${f.view === 'articles' ? articlesTable(articles) : f.view === 'periodicals' ? periodicalCards(conts) : f.view === 'wanted' ? `<p class="h-pr-total">${plural(wanted.length, 'numéro à acheter ou commandé', 'numéros à acheter ou commandés')}${total ? ` · ${i18n('environ {x} au prix affiché', {x: `<strong>${esc(euro(total))}</strong>`})}` : ''}</p>${issuesShown(wanted, f, true)}` : issuesShown(issues, f)}</div>
         </section>`;
         bind(ws, {issues, articles, wanted}, {w, conts, kinds, labels, invs});
     }
@@ -572,7 +573,7 @@
                ${field('surnames', 'Noms de famille cités', d.surnames, {span: true})}${field('sources', 'Sources citées', d.sources, {type: 'textarea', span: true, rows: 2})}
                ${field('url', 'Lien (version en ligne)', d.url, {ph: 'https://'})}${field('rating', 'Ma note', d.rating, {type: 'select', list: RATING})}${field('read', 'Lu', d.read, {type: 'check'})}`;
         const sec = tcSec(a?.pages || preset.pages), vurl = isT && sec !== null ? urlAt(pod ? issue.data?.audio_url : issue.data?.video_url, sec) : '';
-        ext.openDialog({eyebrow: `${w.part.toUpperCase()} · ${issueName(issue)}`, title: a ? a.title : `Nouveau${fam === 'doc' ? ' moment' : fam === 'livre' ? ' chapitre ou passage' : ' article'}`, wide: true, labels: ['periodical_article', a?.labels || []],
+        ext.openDialog({eyebrow: `${w.part.toUpperCase()} · ${issueName(issue)}`, title: a ? a.title : i18n(fam === 'doc' ? 'Nouveau moment' : fam === 'livre' ? 'Nouveau chapitre ou passage' : 'Nouvel article'), wide: true, labels: ['periodical_article', a?.labels || []],
             body: `<div class="form-grid">${fields}${field('notes', 'Notes', d.notes, {type: 'textarea', span: true})}</div>
                 ${vurl ? `<p><a href="${esc(vurl)}" target="_blank" rel="noopener">${pod ? '▶ Réécouter ce moment en ligne ↗' : '▶ Revoir ce moment en ligne ↗'}</a></p>` : ''}
                 <section class="h-pr-capture"><h4>📸 ${fam === 'doc' ? 'Capture de ce moment' : 'Capture'}</h4><p class="muted" data-cap-hint>${fam === 'doc' ? 'Colle une capture d’écran (⌘V) ou choisis-la ci-dessous : tu peux ensuite l’annoter (flèches, cercles, texte).' : 'Colle une capture (⌘V) pour l’annoter avant de l’ajouter.'}</p><div data-cap-annot></div></section>

@@ -4,6 +4,7 @@
  *    sont là tout de suite ;
  *  - moins de demandes au serveur à l'ouverture qu'en chargeant tout (LCNDA_SHEET_LAZY_OFF) ;
  *  - un bloc qui arrive à l'écran revient, et les modules qui le remplissent (ext.afterPerson) le remplissent, lui seul ;
+ *  - la fiche redessinée après un enregistrement garde sous les yeux le bloc qu'on regardait (ordinateur et téléphone) ;
  *  - ⌘F (Ctrl+F) et l'impression ramènent toute la fiche ; une adresse de section (#personnes/1/documents) ramène ses blocs ;
  *  - aucune erreur JavaScript.
  *   node tests/test-fiche-lazy.js */
@@ -75,6 +76,32 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
             await p.waitForSelector('.fsec[data-fsec="s_docs"]', {timeout: 15000}); await sleep(1500);
             assert.strictEqual(await p.$$eval('.fsec[data-fsec="s_docs"] [data-pblock].is-lazy', x => x.length), 0);
         });
+        // 📌 après un enregistrement, la fiche est redessinée : on reste devant le bloc qu'on regardait (avant : 2 à 4 écrans plus loin, et tout en haut sur téléphone)
+        const read = async () => { for (let i = 0; i < 70; i++) { const end = await p.evaluate(() => { const w = document.querySelector('#workspace'), a = w.scrollTop + scrollY; w.scrollTop += innerHeight * 0.8; scrollBy(0, innerHeight * 0.8); return w.scrollTop + scrollY === a; }); await sleep(100); if (end) break; } await sleep(1000); };
+        const topOf = k => p.$eval(`#workspace [data-pblock="${k}"]`, e => { const r = e.getBoundingClientRect(); return r.height ? Math.round(r.top) : null; }); // null : caché (un bloc « montré s'il a quelque chose » relit d'abord)
+        for (const [w, h, nom] of [[1440, 900, 'ordinateur'], [390, 800, 'téléphone']]) await t(`après un enregistrement, le bloc regardé reste à sa place (${nom})`, async () => {
+            await p.setViewportSize({width: w, height: h});
+            await p.evaluate(() => { location.hash = '#dashboard'; }); await sleep(800);
+            await p.evaluate(() => { const A = window.LCNDA_APP; A.state.sheetHash = null; A.state.currentPersonId = 1; A.setModule('personnes'); });
+            await p.waitForSelector('#workspace .person-page [data-pblock]'); await sleep(6500); await read(); // (toute la fiche lue, blocs remplis)
+            for (const part of [0.35, 0.8]) {
+                let key; for (let n = 0; n < 6; n++) { // (un bloc qui se cache tant qu'il n'a rien ne compte pas : le suivant)
+                    key = await p.evaluate(([x, n]) => { const L = [...document.querySelectorAll('#workspace [data-pblock]')].filter(e => !e.hidden && e.getBoundingClientRect().height > 40), e = L[Math.min(L.length - 1, Math.floor(L.length * x) + n)]; e.scrollIntoView({block: 'center'}); return e.dataset.pblock; }, [part, n]);
+                    await sleep(1500); if (await p.$eval(`#workspace [data-pblock="${key}"]`, e => e.getBoundingClientRect().height > 40)) break;
+                }
+                const before = await topOf(key), y = await p.evaluate(() => document.querySelector('#workspace').scrollTop + scrollY); assert.ok(y > 300, `assez bas dans la fiche (${y})`);
+                await p.evaluate(() => { window.LCNDA_EXT.refreshView(); }); // ce que fait chaque enregistrement
+                const same = async () => { const now = await topOf(key); assert.ok(now === null || Math.abs(now - before) <= 40, `« ${key} » : ${before} → ${now} px`); return now !== null; };
+                for (const ms of [600, 1500, 3000]) { await sleep(ms); await same(); }
+                for (let i = 0; i < 40 && !await same(); i++) await sleep(250);
+                assert.ok(await same(), `« ${key} » est revenu`);
+            }
+            // et si on défile pendant ce temps, l'app ne ramène pas en arrière
+            await p.evaluate(() => { window.LCNDA_EXT.refreshView(); }); await p.waitForFunction(() => document.querySelector('#workspace .person-page [data-pblock]')); await sleep(500);
+            const y1 = await p.evaluate(() => { const w = document.querySelector('#workspace'); w.scrollTop = 0; scrollTo(0, 0); return 1; }); assert.ok(y1); await sleep(2500);
+            assert.ok(await p.evaluate(() => document.querySelector('#workspace').scrollTop + scrollY) < 60, 'on est resté en haut');
+        });
+        await p.setViewportSize({width: 1440, height: 900});
         await t('aucune erreur JavaScript', async () => assert.deepStrictEqual(B.errs, []));
     } finally { await B.stop(); }
     console.log(fails ? `\n${fails} échec(s)` : '\nTout est bon.');

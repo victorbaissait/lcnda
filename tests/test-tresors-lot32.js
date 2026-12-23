@@ -151,7 +151,7 @@ const SCREEN_OK = ['carnet-genealogiste']; // les pages du journal sur une vivan
         });
         await t('📞 le téléphone compare ; 🎖 le vrai numéro du conscrit ; 💐 l’avis de remerciements dans les Petites annonces (↶)', async () => {
             await open('telephone-generations'); await p.fill('[data-tg-heard]', 'il est né quelque part'); await p.click('[data-tg-cmp]'); await sleep(300);
-            assert.match(await p.$eval('[data-tg-out]', e => e.textContent), /mot\(s\) sur/);
+            assert.match(await p.$eval('[data-tg-out]', e => e.textContent), /mots? sur/);
             for (const v of await p.$$eval('[data-tg-form] [name=who] option', l => l.map(o => o.value))) { // chaque ancêtre : la phrase ne nomme jamais un proche vivant ou confidentiel
                 await p.selectOption('[data-tg-form] [name=who]', v); const say = await p.$eval('[data-tg-say]', e => e.textContent); assert.doesNotMatch(say, LEAK, `phrase de ${v}`); }
             await open('tirage-conscrit'); await p.selectOption('[data-tc-form] [name=who]', '1001'); await sleep(900); await p.click('[data-tc-draw]'); await sleep(1900);

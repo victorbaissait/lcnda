@@ -882,7 +882,8 @@ La grille (dessin SVG) ¦ Lưới (hình vẽ SVG) ¦ Pola (gambar SVG)
 L’aperçu brodé (image PNG) ¦ Bản xem trước đã thêu (ảnh PNG) ¦ Pratinjau sulaman (gambar PNG)
 La grille à symboles et la liste des fils ¦ Lưới có ký hiệu và danh sách chỉ ¦ Pola bersimbol dan daftar benang
 {w} × {h} points · sur {cloth} : {cw} × {ch} cm (prévoir 5 cm de marge tout autour) ¦ {w} × {h} mũi · trên {cloth}: {cw} × {ch} cm (chừa 5 cm lề xung quanh) ¦ {w} × {h} tusuk · di {cloth}: {cw} × {ch} cm (sisakan margin 5 cm di sekelilingnya)
-{n} points ¦ {n} mũi ¦ {n} tusuk
+broderie|{n} points ¦ {n} mũi ¦ {n} tusuk
+{n} points ¦ {n} điểm ¦ {n} poin
 La gravure au laser ¦ Khắc laser ¦ Ukiran laser
 L’éventail des ancêtres en fichier SVG aux vraies dimensions, prêt pour une graveuse laser (gravure et découpe). ¦ Hình quạt tổ tiên dạng tệp SVG đúng kích thước thật, sẵn sàng cho máy khắc laser (khắc và cắt). ¦ Kipas leluhur dalam berkas SVG berukuran asli, siap untuk mesin ukir laser (ukir dan potong).
 Les ancêtres de ¦ Tổ tiên của ¦ Leluhur
@@ -1267,8 +1268,9 @@ Quelle chanson chantait-on à la fin des repas ? ¦ Cuối bữa ăn mọi ngư�
 Qu’est-ce que tu aimerais que tes arrière-petits-enfants sachent de toi ? ¦ Bạn muốn chắt của mình biết điều gì về bạn? ¦ Apa yang ingin kamu sampaikan tentang dirimu kepada cicit-cicitmu?
 Quel conseil donnerais-tu à quelqu’un de vingt ans ? ¦ Bạn sẽ khuyên gì một người hai mươi tuổi? ¦ Nasihat apa yang akan kamu berikan kepada orang berumur dua puluh tahun?
 Qu’est-ce qui a le plus changé dans ta vie ? ¦ Điều gì đã thay đổi nhiều nhất trong đời bạn? ¦ Apa yang paling berubah dalam hidupmu?
-{n} livre ¦ {n} livre ¦ {n} livre
-{n} livres ¦ {n} livre ¦ {n} livre
+monnaie|{n} livre ¦ {n} livre ¦ {n} livre
+monnaie|{n} livres ¦ {n} livre ¦ {n} livre
+{n} livres ¦ {n} cuốn sách ¦ {n} buku
 {n} franc ¦ {n} franc ¦ {n} franc
 {n} francs ¦ {n} franc ¦ {n} franc
 {n} euro ¦ {n} euro ¦ {n} euro

@@ -76,7 +76,7 @@ const t = async (name, fn) => { try { await t.before?.(); await fn(); console.lo
             const its = (await B.api('cx_basket', {basket_id: tem})).items;
             assert.strictEqual(Number(its.find(x => x.title === 'Pierre LACOMBE').done), 1); assert.strictEqual(its.find(x => x.title === 'Jacques DURAND').note, 'témoin de l’époux');
             await clickUndo('Note gardée'); assert.strictEqual((await B.api('cx_basket', {basket_id: tem})).items.find(x => x.title === 'Jacques DURAND').note, '');
-            assert.match(await p.textContent('.cx-bview .cx-tk-say'), /1 utilisés|1 utilisé/);
+            assert.match(await p.textContent('.cx-bview .cx-tk-say'), /1 utilisé(?!s)/);
         });
         await t('glisser un panier dans un dossier ; le dernier panier sorti d’un dossier → « supprimer aussi le dossier ? » (↶ remet tout)', async () => {
             await takeBasket();

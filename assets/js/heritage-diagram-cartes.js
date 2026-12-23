@@ -27,6 +27,7 @@
 (() => {
     'use strict';
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m)));
+    const plural = (n, one, many) => (window.LCNDA_I18N?.plural ? window.LCNDA_I18N.plural(n, one, many) : `${n} ${Math.abs(n) < 2 ? one : many || one + 's'}`);
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const DR = ext.diagramRender; if (!DR?.KINDS) return;
     const A = () => window.LCNDA_APP;
@@ -1721,7 +1722,7 @@
         // les lieux : un rond (plus gros quand plus de monde part ou arrive) et leur nom
         const maxP = Math.max(1, ...F.points.map(p => p.in + p.out)), placed = [], lf = clamp(fs * .8 * (num(o.labelSize) || 1), 6, 40), dotC = color(o.dotColor, '#1d1d1f');
         const pts = F.points.map(p => { const [x, y] = pr.p(p.p[0], p.p[1]); return {...p, x, y, r: o.dots === false ? 0 : 2 + Math.sqrt((p.in + p.out) / maxP) * clamp(num(o.dotSize) || 7, 1, 30)}; }).filter(p => Number.isFinite(p.x) && p.x >= -5 && p.x <= w + 5 && p.y >= -5 && p.y <= h + 5).sort((a, b) => (b.in + b.out) - (a.in + a.out));
-        pts.forEach(p => { if (p.r) svg += `<circle cx="${r1(p.x)}" cy="${r1(p.y)}" r="${r1(p.r)}" fill="#ffffff" stroke="${dotC}" stroke-width="1.2"><title>${esc(`${p.p[2]} : ${fmt(p.out)} départ${p.out > 1 ? 's' : ''}, ${fmt(p.in)} arrivée${p.in > 1 ? 's' : ''}`)}</title></circle>`; });
+        pts.forEach(p => { if (p.r) svg += `<circle cx="${r1(p.x)}" cy="${r1(p.y)}" r="${r1(p.r)}" fill="#ffffff" stroke="${dotC}" stroke-width="1.2"><title>${esc(`${p.p[2]} : ${plural(p.out, 'départ')}, ${plural(p.in, 'arrivée ici', 'arrivées ici')}`)}</title></circle>`; });
         if (o.placeLabels !== 'none') pts.forEach((p, i) => {
             if (i >= (o.placeLabels === 'big' ? 12 : 150) || placed.length > 120) return; // au plus 150 noms essayés : rien ne fige
             const t = p.p[2], tw = textW(t, lf); let bx = p.x + p.r + 3, anchor = 'start'; if (bx + tw > w - 2) { bx = p.x - p.r - 3; anchor = 'end'; }

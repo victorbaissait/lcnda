@@ -248,7 +248,7 @@ function bpb_snap_set(PDO $pdo, array $d): array
     if (!$board || $item === '' || !in_array($mode, ['update', 'mute', 'restore'], true)) { throw new LcndaBadInput('Demande incomplète.'); }
     bpb_schema($pdo);
     $s = $pdo->prepare('SELECT person_id, snap_json, mute FROM board_person_snaps WHERE board_id=? AND item=?'); $s->execute([$board, $item]); $row = $s->fetch(PDO::FETCH_ASSOC);
-    if (!$row) { throw new LcndaBadInput('Cette fiche posée n’est pas suivie.'); }
+    if (!$row) { throw new LcndaBadInput('L’app ne suit pas les changements de cette fiche.'); }
     $before = ['snap' => (string) $row['snap_json'], 'mute' => (string) $row['mute']];
     if ($mode === 'restore') {
         $snap = is_string($d['snap'] ?? null) && strlen($d['snap']) < 20000 && is_array(json_decode($d['snap'], true)) ? $d['snap'] : $row['snap_json'];

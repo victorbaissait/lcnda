@@ -93,6 +93,12 @@ const HISCO_FIX = {fields: ['t', 'lang', 'cc', 'h', 'hc'], rows: [['cordonnier',
         assert.deepStrictEqual(C.splitAddress('12 bis rue du Bourg, Quimper'), {num: '12', rep: 'bis', street: 'rue du bourg'});
         const GP = read('lib/grands_packs_route.php'); assert.match(GP, /t\[kluvwy\]/); assert.match(read('lib/grands_packs.php'), /'y' => 'donnees-ouvertes-plus-bdnb'/);
         assert.match(read('assets/js/app-grands-packs.js'), /t\[kluvwy\]/);
+        assert.deepStrictEqual([C.materials('BRIQUES - PIERRE'), C.materials('INDETERMINE'), C.materials('')], [['briques', 'pierre'], [], []]);
+        // Paris, Lyon, Marseille : la BDNB range les bâtiments par arrondissement ; une commune réunie à une autre : les deux codes
+        const r = spawnSync('php', ['-r', `define('APP_ROOT', ${JSON.stringify(root)}); require APP_ROOT . '/lib/text.php'; require APP_ROOT . '/lib/donnees_ouvertes_plus.php'; echo json_encode(array_map('dop_bdnb_codes', ['75056', '69123', '13055', '19272', '10001']));`], {encoding: 'utf8'});
+        const codes = JSON.parse(r.stdout || 'null'); assert.ok(codes, r.stderr + r.stdout);
+        for (const [i, k] of ['75101', '69381', '13201'].entries()) assert.ok(codes[i].includes(k), JSON.stringify(codes[i]));
+        assert.ok(codes[0].includes('75120') && codes[1].includes('69389') && codes[2].includes('13216')); assert.deepStrictEqual(codes[3], ['19272']); assert.ok(codes[4].length > 1, 'commune réunie');
     });
 
     /* ═════════ les paquets, les licences, le travail GitHub ═════════ */
@@ -336,7 +342,8 @@ echo json_encode(['ok' => 1, 'gp' => SHARED_DATA_DIR.'/grands-packs']);`], {cwd:
             assert.deepStrictEqual(reg.types.sort(), ['dop_frise', 'dop_hisco', 'dop_livres', 'dop_maison', 'dop_noms']); assert.ok(reg.shelf && reg.ll === 'function');
             if (reg.groups.g_people) assert.ok(reg.groups.g_people.includes('dop_hisco'), JSON.stringify(reg.groups));
             for (const k of ['dop_livres', 'dop_frise', 'dop_noms', 'dop_hisco', 'dop_maison']) {
-                await p.evaluate(k => window.LCNDA_EXT.lists[k](window.LCNDA_APP.state.workspaceToken), k);
+                await p.evaluate(() => { document.querySelector('#workspace .dop-page')?.remove(); window.LCNDA_APP.setModule('listes'); });
+                const item = p.locator(`#sidebar-content [data-side-value="${k}"]`).first(); await item.waitFor({state: 'attached', timeout: 15000}); await item.evaluate(e => e.click()); // comme on l'ouvre pour de vrai : depuis la colonne de gauche
                 await p.waitForSelector('#workspace .dop-page', {timeout: 15000}); await sleep(300);
                 const txt = await p.textContent('#workspace'); assert.ok(!/undefined|NaN|\[object/.test(txt), `${k} : ${txt.slice(0, 200)}`);
             }
@@ -344,6 +351,17 @@ echo json_encode(['ok' => 1, 'gp' => SHARED_DATA_DIR.'/grands-packs']);`], {cwd:
             if (has('dop-regnes')) { assert.match(await p.textContent('[data-dop-fr]'), /Louis XVI/); assert.ok(await p.$('svg.dop-frise')); }
             await p.evaluate(() => window.LCNDA_EXT.lists.dop_hisco(window.LCNDA_APP.state.workspaceToken)); await p.waitForSelector('[data-dop-hr] table, [data-dop-hr] .empty, [data-dop-hr] p', {timeout: 15000});
             assert.match(await p.textContent('[data-dop-hr]'), /cordonnier/);
+        });
+        await t('🏠 Âge des maisons : la commune par son nom ou son code ; plusieurs du même nom → le choix ; nom inconnu, case vide → le dit', async () => {
+            await p.evaluate(() => { const A = window.LCNDA_APP; A.state.listType = 'dop_maison'; A.setModule('listes'); }); await p.locator('#workspace [data-dop-mi]').waitFor();
+            const ask = async (town, address) => { await p.fill('#workspace [data-dop-mi]', town); await p.fill('#workspace [data-dop-ma]', address); await p.press('#workspace [data-dop-ma]', 'Enter'); };
+            const said = async re => { let txt = ''; for (let i = 0; i < 150; i++) { txt = await p.evaluate(() => document.querySelector('#workspace [data-dop-mr]')?.textContent || ''); if (re.test(txt)) return txt; await sleep(100); } assert.match(txt, re); };
+            await ask('Quimper', '12 bis rue du Bourg'); await said(/12 bis rue du Bourg, Quimper\s*: bâtie vers 1780/);
+            await ask('29232', '40 rue du Bourg'); await said(/40 rue du Bourg, Quimper\s*: numéro pas trouvé.*1780/);
+            await ask('Saint-Hilaire', '1 rue du Bourg'); await said(/Plusieurs communes portent ce nom/); assert.ok(await p.locator('#workspace [data-dop-town]').count() > 3);
+            await ask('Xyzzy', '1 rue du Bourg'); await said(/Aucune commune ne porte ce nom/);
+            await ask('', '1 rue du Bourg'); await said(/Écris la commune et l’adresse/);
+            await ask('Tulle', '1 rue du Bourg'); await said(/19 n’est pas installé/); assert.strictEqual(await p.locator('#workspace [data-dop-bdnb-install="ty-bdnb_dbj"]').count(), 1);
         });
         await t('listes de données, cartes, à la demande, monographie, village : enregistrés ; thèmes ; rien en ligne', async () => {
             const reg = await p.evaluate(() => { const E = window.LCNDA_EXT; return {lists: E.dataLists.filter(s => /^dop_/.test(s.id)).map(s => [s.id, s.theme]), maps: E.mapLayerSources.filter(s => /^dop_/.test(s.id)).map(s => s.kind),

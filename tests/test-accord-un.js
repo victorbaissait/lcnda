@@ -52,6 +52,7 @@ let ok = 0, ko = 0; const t = async (n, f) => { try { await f(); ok++; console.l
             ['{a} enfant(s) sur {b} mort(s) avant 5 ans', {a: 2, b: 4}, '2 enfants sur 4 morts avant 5 ans'], ['{a} enfant(s) sur {b} mort(s) avant 5 ans', {a: 1, b: 4}, '1 enfant sur 4 mort avant 5 ans'], ['{n} ancêtre(s) sur {g} génération(s)', {n: 1, g: 4}, '1 ancêtre sur 4 générations'],
             ['{k} événement(s) sans année : non compté(s).', {k: 1}, '1 événement sans année : non compté.'], ['{k} événement(s) sans année : non compté(s).', {k: 5}, '5 événements sans année : non comptés.'],
             ['{n} nouvel(s) épisode(s)', {n: 3}, '3 nouveaux épisodes'], ['{n} nouvel(s) épisode(s)', {n: 1}, '1 nouvel épisode'], ['{n} œil(s) rouge(s) corrigé(s)', {n: 2}, '2 yeux rouges corrigés'],
+            ['{n} reconnue(s) ici depuis 1982', {n: '<b>3 catastrophes naturelles</b>'}, '<b>3 catastrophes naturelles</b> reconnues ici depuis 1982'], ['{n} reconnue(s) ici depuis 1982', {n: '<b>1 catastrophe naturelle</b>'}, '<b>1 catastrophe naturelle</b> reconnue ici depuis 1982'], ['{n} photos rangées', {n: '<b>1</b>'}, '<b>1</b> photo rangée'],
             ['{name} est né(e) à {place}', {name: 'Zoé', place: 'Tulle'}, 'Zoé est né(e) à Tulle'], ['{n} photo(s)', {}, '{n} photo(s)']
         ]) assert.equal(T(s, v), w);
     });
@@ -78,6 +79,31 @@ let ok = 0, ko = 0; const t = async (n, f) => { try { await f(); ok++; console.l
         const r = spawnSync(php, [...phpRuntimeArgs(php), '-r', `require 'lib/i18n.php'; $o = []; foreach (json_decode(file_get_contents(getenv('CAS')), true) as [$s, $v]) { $o[] = i18n_fr_agree($s, $v); } echo json_encode($o, JSON_UNESCAPED_UNICODE);`], {cwd: appRoot, env: {...process.env, CAS: f}, encoding: 'utf8', maxBuffer: 1 << 28});
         assert.equal(r.status, 0, String(r.error || r.stderr || r.stdout).slice(0, 500)); const o = JSON.parse(r.stdout); assert.equal(o.length, cas.length);
         const bad = cas.map(([s, v], i) => [I.frAgree(s, v), o[i], JSON.stringify(v)]).filter(x => x[0] !== x[1]); console.log(`   ${cas.length} cas comparés`); assert.deepEqual(bad.slice(0, 12), [], `${bad.length} différences`);
+    });
+    await t('« de Anne » se dit « d’Anne », « avant que Émile » se dit « avant qu’Émile » : au navigateur comme au serveur', () => {
+        const L = [['la fiche de {nm}', {nm: 'Anne DURAND'}, 'la fiche d’Anne DURAND'], ['la fiche de {nm}', {nm: 'Jean'}, 'la fiche de Jean'], ['Près de {p}, des gares', {p: '<b>Uzerche</b>'}, 'Près d’<b>Uzerche</b>, des gares'],
+            ['Mari de <b>{nm}</b>', {nm: 'Élise'}, 'Mari d’<b>Élise</b>'], ['avant que {nm} arrive', {nm: 'Émile'}, 'avant qu’Émile arrive'], ['enfant de {nm}', {nm: 'Yves'}, 'enfant d’Yves'], ['enfant de {nm}', {nm: 'Yann'}, 'enfant de Yann'],
+            ['enfant de {nm}', {nm: 'Hélène'}, 'enfant d’Hélène'], ['près de {p}', {p: 'Honfleur'}, 'près de Honfleur'], ['habitants de {p}', {p: 'Hyères'}, 'habitants d’Hyères'], ['Rue de {p}', {p: 'Le Havre'}, 'Rue de Le Havre'],
+            ['de {n} ans', {n: 11}, 'de 11 ans'], ['de {x} enfants', {x: 'onze'}, 'de onze enfants'], ['l’histoire de {t}', {t: '« Anne »'}, 'l’histoire de « Anne »'], ['Copie de {nm}', {}, 'Copie de {nm}'],
+            ['fiches de {nm} et de {b}', {nm: 'Paul', b: 'Andrée'}, 'fiches de Paul et d’Andrée'], ['{n} photos de {nm}', {n: 1, nm: 'Ève'}, '1 photo d’Ève']];
+        for (const [s, v, w] of L) assert.equal(T(s, v), w);
+        const r = spawnSync(php, [...phpRuntimeArgs(php), '-r', `define('APP_ROOT', getcwd()); require 'lib/i18n.php'; echo json_encode(array_map(fn($x) => i18n_t($x[0], (array)$x[1]), json_decode(getenv('CAS'), true)), JSON_UNESCAPED_UNICODE);`], {cwd: appRoot, env: {...process.env, CAS: JSON.stringify(L.map(x => [x[0], x[1]]))}, encoding: 'utf8'});
+        assert.equal(r.status, 0, String(r.error || r.stderr || r.stdout).slice(0, 400)); assert.deepEqual(JSON.parse(r.stdout), L.map(x => x[2]));
+    });
+    await t('dans une autre langue, une phrase déjà élidée (« la fiche d’Anne ») est reconnue ; un nom propre n’est pas découpé', () => {
+        const J = require('../assets/js/app-i18n.js'); J.provide('en', D.dict || D); J.setLang('en');
+        try {
+            const L = KEYS.filter(x => /^\p{Lu}[^{}:·]* de \{name\}$/u.test(x) && String((D.dict || D)[x] || '').includes('{name}')); assert.ok(L.length >= 5, 'des phrases « … de {name} » traduites');
+            for (const k of L) { const h = k.slice(0, -'de {name}'.length); assert.equal(J.translateText(h + 'd’Anne DURAND'), J.t(k, {name: 'Anne DURAND'}), k); assert.equal(J.translateText(h + 'de Jean DURAND'), J.t(k, {name: 'Jean DURAND'}), k); }
+            for (const nom of ['Quimper', 'Toutain', 'Parthenay']) assert.ok(!J.translateText(nom) || J.translateText(nom) === nom, nom);
+        } finally { J.setLang('fr'); }
+    });
+    await t('dans une autre langue, la phrase la plus précise gagne (« Tout cocher (7) » n’est pas « Tout » + « cocher »)', () => {
+        const J = require('../assets/js/app-i18n.js'); J.provide('en', D.dict || D); J.setLang('en');
+        try {
+            for (const [s, k, v] of [['Tout cocher (7)', 'Tout cocher ({n})', {n: 7}], ['Elle aura 7 ans', 'Elle aura {n} ans', {n: 7}], ['Retirer Tulle du trajet', 'Retirer {place} du trajet', {place: 'Tulle'}], ['Mort(e) à 7 ans', 'Mort(e) à {n} ans', {n: 7}]]) assert.equal(J.translateText(s), J.t(k, v), s);
+            assert.equal(J.t('{n} points', {n: 7}), '7 points', 'les points d’un jeu'); assert.equal(J.t('{n} points', {n: 7, ctx: 'broderie'}), '7 stitches', 'les points de broderie');
+        } finally { J.setLang('fr'); }
     });
     await t('un texte déjà composé par le serveur (historique, journal d’un dossier)', () => {
         const L = [['Fichier de Hélène DURAND fusionné : 3 ajout(s), 2 doublon(s) écarté(s)', 'Fichier de Hélène DURAND fusionné : 3 ajouts, 2 doublons écartés'], ['Courriers en série : premier contact à 1 héritier(s) (n° 12)', 'Courriers en série : premier contact à 1 héritier (n° 12)'],

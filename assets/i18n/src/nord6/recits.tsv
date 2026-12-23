@@ -882,7 +882,8 @@ La grille (dessin SVG) ¦ Schema (SVG piešinys) ¦ Shēma (SVG zīmējums) ¦ S
 L’aperçu brodé (image PNG) ¦ Išsiuvinėta peržiūra (PNG vaizdas) ¦ Izšūtais priekšskatījums (PNG attēls) ¦ Tikitud eelvaade (PNG-pilt)
 La grille à symboles et la liste des fils ¦ Schema su simboliais ir siūlų sąrašas ¦ Shēma ar simboliem un diegu saraksts ¦ Sümbolitega skeem ja niitide loend
 {w} × {h} points · sur {cloth} : {cw} × {ch} cm (prévoir 5 cm de marge tout autour) ¦ {w} × {h} dygsnių · ant {cloth}: {cw} × {ch} cm (palik 5 cm paraštę aplink) ¦ {w} × {h} dūrieni · uz {cloth}: {cw} × {ch} cm (paredzi 5 cm malu visapkārt) ¦ {w} × {h} pistet · kangal {cloth}: {cw} × {ch} cm (jäta igale poole 5 cm varu)
-{n} points ¦ Dygsnių: {n} ¦ Dūrieni: {n} ¦ Pisteid: {n}
+broderie|{n} points ¦ Dygsnių: {n} ¦ Dūrieni: {n} ¦ Pisteid: {n}
+{n} points ¦ Taškų: {n} ¦ Punkti: {n} ¦ Punkte: {n}
 La gravure au laser ¦ Graviravimas lazeriu ¦ Lāzergravēšana ¦ Lasergraveerimine
 L’éventail des ancêtres en fichier SVG aux vraies dimensions, prêt pour une graveuse laser (gravure et découpe). ¦ Protėvių vėduoklė SVG faile tikrais matmenimis, paruošta lazeriniam graviruotuvui (graviravimas ir pjovimas). ¦ Senču vēdeklis SVG failā īstajos izmēros, gatavs lāzergravierim (gravēšana un griešana). ¦ Esivanemate lehvik SVG-failina tegelikus suuruses, valmis lasergraveerijale (graveerimine ja lõikamine).
 Les ancêtres de ¦ Protėviai: ¦ Senči: ¦ Esivanemad:
@@ -1267,8 +1268,9 @@ Quelle chanson chantait-on à la fin des repas ? ¦ Kokią dainą dainuodavo val
 Qu’est-ce que tu aimerais que tes arrière-petits-enfants sachent de toi ? ¦ Ką norėtum, kad tavo proanūkiai apie tave žinotų? ¦ Ko tu gribētu, lai tavi mazmazbērni zinātu par tevi? ¦ Mida sa tahaksid, et su lapselapselapsed sinust teaksid?
 Quel conseil donnerais-tu à quelqu’un de vingt ans ? ¦ Kokį patarimą duotum dvidešimtmečiui? ¦ Kādu padomu tu dotu divdesmitgadniekam? ¦ Mis nõu annaksid kahekümneaastasele?
 Qu’est-ce qui a le plus changé dans ta vie ? ¦ Kas tavo gyvenime labiausiai pasikeitė? ¦ Kas tavā dzīvē ir mainījies visvairāk? ¦ Mis on su elus kõige rohkem muutunud?
-{n} livre ¦ {n} livre ¦ {n} livre ¦ {n} livre
-{n} livres ¦ {n} livres ¦ {n} livres ¦ {n} livres
+monnaie|{n} livre ¦ {n} livre ¦ {n} livre ¦ {n} livre
+monnaie|{n} livres ¦ {n} livres ¦ {n} livres ¦ {n} livres
+{n} livres ¦ Knygos: {n} ¦ Grāmatas: {n} ¦ {n} raamatut
 {n} franc ¦ {n} fr. ¦ {n} franks ¦ {n} frank
 {n} francs ¦ {n} fr. ¦ {n} franki ¦ {n} franki
 {n} euro ¦ {n} € ¦ {n} eiro ¦ {n} €

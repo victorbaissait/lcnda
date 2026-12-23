@@ -76,7 +76,7 @@
         const c = {late: 0, today: 0, week: 0, later: 0}; items.forEach(i => { c[i.urgency] = (c[i.urgency] || 0) + 1; });
         const pills = [['late', i18n('{n} en retard', {n: plural(c.late, 'chose')})], ['today', i18n('{n} aujourd’hui', {n: c.today})], ['week', i18n('{n} cette semaine', {n: c.week})], ['later', i18n('{n} quand tu as le temps', {n: c.later})]]
             .filter(([k]) => c[k]).map(([k, t]) => UI().badge?.(`${URG[k][0]} ${t}`, URG[k][2], {cls: 'msr-count'}) || '');
-        if (done.length) pills.push(UI().badge?.(`✓ ${plural(done.length, 'chose')} faite${done.length > 1 ? 's' : ''}`, 'green', {cls: 'msr-count'}) || '');
+        if (done.length) pills.push(UI().badge?.(`✓ ${plural(done.length, 'chose faite', 'choses faites')}`, 'green', {cls: 'msr-count'}) || '');
         return pills.length ? `<div class="msr-counts">${pills.join('')}</div>` : '';
     }
     /** 🧩 Une chose à la fois : seulement la plus urgente, en grand */

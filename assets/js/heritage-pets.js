@@ -10,6 +10,7 @@
     const A = () => window.LCNDA_APP;
     const esc = v => A().escapeHtml(v ?? '');
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m))); // 🌐 docs/I18N.md
+    const plural = (n, one, many) => (window.LCNDA_I18N?.plural ? window.LCNDA_I18N.plural(n, one, many) : `${n} ${Math.abs(n) < 2 ? one : many || one + 's'}`);
     const pl = (n, one, many) => (A().plural ? A().plural(n, one, many) : `${n} ${n > 1 ? many : one}`);
     const nl = v => esc(v).replace(/\n/g, '<br>');
     const api = (...a) => A().api(...a);
@@ -97,7 +98,7 @@
         let months = (e.getFullYear() - b.getFullYear()) * 12 + e.getMonth() - b.getMonth(); if (e.getDate() < b.getDate()) months--;
         if (months < 0) return '';
         const y = Math.floor(months / 12), mo = months % 12;
-        return (y ? `${y} an${y > 1 ? 's' : ''}` : '') + (y && mo ? ' et ' : '') + (mo || !y ? `${mo} mois` : '');
+        return (y ? plural(y, 'an') : '') + (y && mo ? ` ${i18n('et')} ` : '') + (mo || !y ? plural(mo, 'mois', 'mois') : '');
     }
 
     /* ═════════ Consanguinité (Wright) : F = Σ (½)^(n1+n2+1) × (1 + F_A) sur les ancêtres communs au père et à la mère ═════════ */
@@ -148,7 +149,7 @@
             ${mergedNotice()}<div data-pet-bar></div>
             ${rows.length ? `${view === 'list' && UI?.rowsHtml ? UI.rowsHtml(rows.map(r => ({thumb: r.media?.[0] ? A().mediaThumbHtml(r.media[0]) : `<span class="ui-card-ico">${iconOf(r.species)}</span>`, name: `${r.title}${r.sex ? (r.sex === 'M' ? ' ♂' : ' ♀') : ''}`, open: `data-pet-open="${r.id}"`, cls: r.deceased ? 'is-gone' : '', lines: [r.registered_name && r.registered_name !== r.title ? r.registered_name : '', kind(r), r.owners.length ? r.owners.slice(0, 2).join(', ') : ''], date: lifespan(r) || '', actions: delBtn(r)}))) : UI.cardsHtml(rows.map(r => ({thumb: r.media?.[0] ? A().mediaThumbHtml(r.media[0]) : `<span class="ui-card-ico">${iconOf(r.species)}</span>`, name: `${r.title}${r.sex ? (r.sex === 'M' ? ' ♂' : ' ♀') : ''}`, open: `data-pet-open="${r.id}"`, cls: r.deceased ? 'is-gone' : '', menu: [delItem(r)],
                 lines: [[kind(r), r.registered_name && r.registered_name !== r.title ? r.registered_name : ''].filter(Boolean).join(' · '), [lifespan(r) || 'Dates à compléter', r.owners.length ? r.owners.slice(0, 2).join(', ') : ''].filter(Boolean).join(' · ')],
-                badges: [r.deceased ? {text: '† Disparu', kind: 'black'} : null, r.offspring ? {text: `${fmt(r.offspring)} petit${r.offspring > 1 ? 's' : ''}`, kind: 'grey'} : null, r.titles ? {text: `🏆 ${fmt(r.titles)}`, kind: 'yellow'} : null].filter(Boolean)})))}`
+                badges: [r.deceased ? {text: '† Disparu', kind: 'black'} : null, r.offspring ? {text: `${plural(r.offspring, 'petit')}`, kind: 'grey'} : null, r.titles ? {text: `🏆 ${fmt(r.titles)}`, kind: 'yellow'} : null].filter(Boolean)})))}`
                 : (st.hPetQ || st.hPetSpecies || lifeF.length ? A().emptyState({icon: '🔍', text: 'Aucun animal ne correspond.'}) : A().emptyState({icon: '🐾', text: 'Aucun animal pour l’instant', hint: 'Son nom, sa photo, ses maîtres… et pour un animal de race, ses parents, pour faire son pedigree.', action: {label: '＋ Nouvel animal', attrs: 'data-pet-new'}}))}</section>`;
         const ws = A().$('#workspace');
         const slot = ws.querySelector('[data-pet-bar]');
@@ -235,7 +236,7 @@
         const id = p.id;
         const d = p.data, anc = p.ancestors || {}, people = p.people || {};
         const f = coi(id, anc), contrib = coi.last || {};
-        const parentBox = (pid, name, reg, label) => pid && anc[pid] ? miniPet(anc[pid], label) : name ? `<div class="h-pet-mini is-text"><span class="h-pet-mini-ic">${label.startsWith('Père') ? '♂' : '♀'}</span><span><strong>${esc(name)}</strong><small>${esc(label)} · pas encore dans la base</small>${reg ? `<small class="muted">${esc(reg)}</small>` : ''}</span></div>` : `<div class="h-pet-mini is-empty"><span class="h-pet-mini-ic">?</span><span><small>${esc(label)} inconnu${label.startsWith('Mère') ? 'e' : ''}</small></span></div>`;
+        const parentBox = (pid, name, reg, label) => pid && anc[pid] ? miniPet(anc[pid], label) : name ? `<div class="h-pet-mini is-text"><span class="h-pet-mini-ic">${label.startsWith('Père') ? '♂' : '♀'}</span><span><strong>${esc(name)}</strong><small>${esc(label)} · pas encore dans la base</small>${reg ? `<small class="muted">${esc(reg)}</small>` : ''}</span></div>` : `<div class="h-pet-mini is-empty"><span class="h-pet-mini-ic">?</span><span><small>${esc(i18n(label.startsWith('Mère') ? 'Mère inconnue' : 'Père inconnu'))}</small></span></div>`;
         const gp = (pid, which) => { const a = pid && anc[pid]; if (!a) return ''; return `<div class="h-pet-gp">${a.sire_id && anc[a.sire_id] ? miniPet(anc[a.sire_id], i18n('Père de {nm}', {nm: which})) : a.sire_name ? `<div class="h-pet-mini is-text"><span><strong>${esc(a.sire_name)}</strong><small>${i18n('Père de {nm}', {nm: esc(which)})}</small></span></div>` : ''}${a.dam_id && anc[a.dam_id] ? miniPet(anc[a.dam_id], i18n('Mère de {nm}', {nm: which})) : a.dam_name ? `<div class="h-pet-mini is-text"><span><strong>${esc(a.dam_name)}</strong><small>${i18n('Mère de {nm}', {nm: esc(which)})}</small></span></div>` : ''}</div>`; };
         // portées : les petits regroupés par autre parent et date de naissance
         const litters = {};
@@ -640,7 +641,7 @@
         const today = new Date(); today.setHours(0, 0, 0, 0);
         const soon = rows.filter(r => !r.deceased).map(r => { const b = parseDate(r.birth_date); if (!b || !/\d{1,2}[/.-]\d{1,2}[/.-]\d{4}|\d{4}-\d{1,2}-\d{1,2}/.test(r.birth_date)) return null; const n = new Date(today.getFullYear(), b.getMonth(), b.getDate()); if (n < today) n.setFullYear(n.getFullYear() + 1); const days = Math.round((n - today) / 864e5); return days <= 30 ? {r, days, age: n.getFullYear() - b.getFullYear()} : null; }).filter(Boolean).sort((a, b) => a.days - b.days);
         const shown = (alive.length ? alive : rows).slice(0, 12);
-        return A().card(index, 'Animaux de compagnie', rows.length || '', rows.length ? `${soon.length ? `<p class="h-pet-bday">🎂 ${soon.map(s => `<button type="button" class="table-link" data-pet-goto="${s.r.id}">${esc(s.r.title)}</button> ${s.days ? `dans ${s.days} jour${s.days > 1 ? 's' : ''}` : 'aujourd’hui'} (${s.age} an${s.age > 1 ? 's' : ''})`).join(' · ')}</p>` : ''}
+        return A().card(index, 'Animaux de compagnie', rows.length || '', rows.length ? `${soon.length ? `<p class="h-pet-bday">🎂 ${soon.map(s => `<button type="button" class="table-link" data-pet-goto="${s.r.id}">${esc(s.r.title)}</button> ${s.days ? i18n('dans {n} jours', {n: s.days}) : i18n('aujourd’hui')} (${plural(s.age, 'an')})`).join(' · ')}</p>` : ''}
             <div class="h-pet-wgrid">${shown.map(r => `<button type="button" class="h-pet-wcard ${r.deceased ? 'is-gone' : ''}" data-pet-goto="${r.id}">${r.media?.[0] ? A().mediaThumbHtml(r.media[0]) : `<span class="h-pet-icon">${iconOf(r.species)}</span>`}<strong>${esc(r.title)}</strong><small>${esc(r.breed || String(speciesLabel(r.species) || r.species_label || '').split(/[ ,(]/)[0])}</small></button>`).join('')}</div>
             ${alive.length < rows.length ? `<p class="muted">${i18n('{what} dans la liste.', {what: pl(rows.length - alive.length, 'animal disparu', 'animaux disparus')})}</p>` : ''}`
             : '<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">🐾</span><span class="empty-line-text">Aucun animal. Listes → Animaux de compagnie → « ＋ Nouvel animal ».</span></p>', span, '<button type="button" class="button small secondary" data-pet-all>Tous</button>');

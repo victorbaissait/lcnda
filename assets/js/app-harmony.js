@@ -71,7 +71,7 @@
         try { localStorage.setItem(HR_KEY, JSON.stringify(p)); } catch (_) {} hrApply(); });
     /* 📁 « Choose File » → un bouton en français « 📁 Choisir un fichier » et le nom du fichier choisi (les champs cachés, déclenchés par un autre bouton, ne changent pas) */
     function filePick(inp) {
-        if (inp.dataset.fpDone || inp.hidden || inp.closest('[hidden], .file-pick, label.button') || inp.style.display === 'none') return; inp.dataset.fpDone = '1';
+        if (inp.dataset.fpDone || inp.hidden || inp.closest('[hidden], .file-pick, label.button, label.cl-tb') || inp.style.display === 'none') return; inp.dataset.fpDone = '1';
         const many = inp.multiple, w = document.createElement('span'); w.className = 'file-pick';
         const b = document.createElement('button'); b.type = 'button'; b.className = 'button small secondary'; b.textContent = many ? '📁 Choisir des fichiers' : '📁 Choisir un fichier';
         const n = document.createElement('span'); n.className = 'file-pick-name'; n.textContent = 'Aucun fichier choisi';

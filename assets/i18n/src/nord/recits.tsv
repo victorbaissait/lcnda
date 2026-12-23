@@ -877,7 +877,8 @@ La grille (dessin SVG) ¦ Předloha (kresba SVG) ¦ Mönstret (SVG-ritning) ¦ M
 L’aperçu brodé (image PNG) ¦ Vyšitý náhled (obrázek PNG) ¦ Den broderade förhandsvisningen (PNG-bild) ¦ Den broderede forhåndsvisning (PNG-billede)
 La grille à symboles et la liste des fils ¦ Předloha se symboly a seznam přízí ¦ Symbolmönstret och garnlistan ¦ Symbolmønsteret og garnlisten
 {w} × {h} points · sur {cloth} : {cw} × {ch} cm (prévoir 5 cm de marge tout autour) ¦ {w} × {h} stehů · na {cloth}: {cw} × {ch} cm (počítej s okrajem 5 cm kolem dokola) ¦ {w} × {h} stygn · på {cloth}: {cw} × {ch} cm (räkna med 5 cm marginal runt om) ¦ {w} × {h} sting · på {cloth}: {cw} × {ch} cm (beregn 5 cm margen hele vejen rundt)
-{n} points ¦ Stehů: {n} ¦ {n} stygn ¦ {n} sting
+broderie|{n} points ¦ Stehů: {n} ¦ {n} stygn ¦ {n} sting
+{n} points ¦ Body: {n} ¦ {n} poäng ¦ {n} point
 La gravure au laser ¦ Laserové gravírování ¦ Lasergravyr ¦ Lasergravering
 L’éventail des ancêtres en fichier SVG aux vraies dimensions, prêt pour une graveuse laser (gravure et découpe). ¦ Vějíř předků jako soubor SVG ve skutečných rozměrech, připravený pro laserovou gravírku (gravírování a řezání). ¦ Anfädernas solfjäder som SVG-fil i verklig storlek, klar för en lasergravör (gravyr och skärning). ¦ Anernes vifte som SVG-fil i virkelig størrelse, klar til en lasergravør (gravering og skæring).
 Les ancêtres de ¦ Předkové osoby ¦ Anfäderna till ¦ Anerne til
@@ -1262,8 +1263,9 @@ Quelle chanson chantait-on à la fin des repas ? ¦ Jaká píseň se zpívala na
 Qu’est-ce que tu aimerais que tes arrière-petits-enfants sachent de toi ? ¦ Co bys chtěl(a), aby o tobě věděla tvoje pravnoučata? ¦ Vad vill du att dina barnbarnsbarn ska veta om dig? ¦ Hvad vil du gerne have, at dine oldebørn ved om dig?
 Quel conseil donnerais-tu à quelqu’un de vingt ans ? ¦ Jakou radu bys dal(a) dvacetiletému? ¦ Vilket råd skulle du ge en tjugoåring? ¦ Hvilket råd ville du give en tyveårig?
 Qu’est-ce qui a le plus changé dans ta vie ? ¦ Co se ve tvém životě nejvíc změnilo? ¦ Vad har förändrats mest i ditt liv? ¦ Hvad har ændret sig mest i dit liv?
-{n} livre ¦ {n} livre ¦ {n} livre ¦ {n} livre
-{n} livres ¦ {n} livrů ¦ {n} livres ¦ {n} livres
+monnaie|{n} livre ¦ {n} livre ¦ {n} livre ¦ {n} livre
+monnaie|{n} livres ¦ {n} livrů ¦ {n} livres ¦ {n} livres
+{n} livres ¦ Knihy: {n} ¦ {n} böcker ¦ {n} bøger
 {n} franc ¦ {n} frank ¦ {n} franc ¦ {n} franc
 {n} francs ¦ {n} franků ¦ {n} franc ¦ {n} franc
 {n} euro ¦ {n} euro ¦ {n} euro ¦ {n} euro

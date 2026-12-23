@@ -19,7 +19,7 @@
     const toast = (...args) => A().toast(...args);
     const S = () => A().state;
     const fmt = n => Number(n || 0).toLocaleString('fr-FR');
-    const plural = (n, one, many) => `${fmt(n)} ${n > 1 ? many : one}`;
+    const plural = (n, one, many = one + 's') => (window.LCNDA_I18N && window.LCNDA_I18N.lang !== 'fr' ? window.LCNDA_I18N.plural(n, one, many) : `${fmt(n)} ${n > 1 ? many : one}`);
     const isCurrent = token => token === S().workspaceToken && S().module === 'maintenance';
     // K5 : l’en-tête unique (app-pages.js) ; le sur-titre est l’endroit où l’on est, calculé d’après le menu
     const header = (eyebrow, title, intro, actions = '') => window.LCNDA_UI.pageHeader({title, help: intro || '', detail: !/^(LISTES|RÉGLAGES|ADN|RECHERCHE|STATISTIQUES)$/.test(eyebrow), actions: actions ? [actions] : []});

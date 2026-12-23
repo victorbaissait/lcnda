@@ -8,7 +8,9 @@
 .dop-panel { margin-top: 12px; }
 .dop-filters { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; margin-bottom: 10px; }
 .dop-filters label { display: grid; gap: 4px; min-width: 0; flex: 1 1 160px; }
-.dop-filters input, .dop-filters select { max-width: 100%; min-width: 0; }
+.dop-filters input, .dop-filters select { width: 100%; min-width: 0; box-sizing: border-box; padding: 8px 10px; border: 2px solid var(--ink, #111); border-radius: 0; font: inherit; }
+.dop-towns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.dop-answer { list-style: none; padding: 0; margin: 4px 0 12px; }
 .dop-books { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .dop-book { padding: 8px 10px; border: 2px solid var(--ink, #111); border-radius: 0; box-shadow: 3px 3px 0 rgba(5, 93, 255, .35); background: var(--panel, transparent); overflow-wrap: anywhere; }
 .dop-scroll { overflow-x: auto; max-width: 100%; }

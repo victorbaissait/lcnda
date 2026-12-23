@@ -69,7 +69,7 @@ async function unit() {
     await t('comparer, doublons, résumé, « Qu’est-ce qui manque ? »', async () => {
         const c = C.compare(items.slice(0, 3), [items[1], {kind: 'datum', title: 'Autre', value: ''}]);
         assert.deepStrictEqual([c.onlyA.length, c.both.length, c.onlyB.length], [2, 1, 1]);
-        assert.match(C.summary(items), /4 éléments · 1801–1826 · 2 lieux · 3 sources · 1 utilisés/);
+        assert.match(C.summary(items, require('../assets/js/app-i18n.js').t), /4 éléments · 1801–1826 · 2 lieux · 3 sources · 1 utilisé(?!s)/);
         const m = C.missing(items, {name: 'Mariage 1826', dests: []});
         assert.ok(m.some(x => x.k === 'contrat') && m.some(x => x.k === 'dest') && m.some(x => x.k === 'date') && m.some(x => x.k === 'bans'), JSON.stringify(m));
     });
@@ -266,7 +266,7 @@ const FIXTURES = () => {
             assert.strictEqual(await p.getAttribute('[data-pn-live="ask"]', 'aria-pressed'), 'true');
             await p.evaluate(() => { const ext = window.LCNDA_EXT, L = ext.dataLists.find(x => x.id === 'test_batailles'); ext.dataLists.push({...L, id: 'test_batailles2', load: async () => [...await L.load(), {name: 'Escarmouche du moulin (1590)', year: 1590, place: 'Treignac', lat: 45.540, lon: 1.799}]}); ext.paniersSources.unshift({cat: 'bat', list: 'test_batailles2'}); }); // une liste mise à jour (nouvelle version)
             await p.click('[data-pn-a="live-run"]'); await p.waitForSelector('.pn-news', {timeout: 60000});
-            assert.match(await p.textContent('.pn-news'), /\+1 nouveaux à valider.*Escarmouche du moulin/s);
+            assert.match(await p.textContent('.pn-news'), /\+1 nouveau à valider.*Escarmouche du moulin/s);
             const b = await bBy('Militaire autour de Rochefière');
             assert.match(await p.textContent(`.pn-tr[data-pn-b="${b.id}"]`), /\+1/);
             assert.ok(!(await itemsOf(b.id)).some(x => /Escarmouche/.test(x.title)), 'rien n’entre sans ton clic');
@@ -285,7 +285,7 @@ const FIXTURES = () => {
             const it = await itemsOf(sb.id); await cx('item_set', {id: it[0].id, note: 'ma note perso'});
             await openBasket('À partager');
             await p.click('[data-pn-a="share"]'); await p.waitForSelector(`${dlg} .pn-sum`);
-            assert.match(await p.textContent(`${dlg} .pn-sum`), /1 publics.*2 de ton arbre.*2 bloqués/s);
+            assert.match(await p.textContent(`${dlg} .pn-sum`), /1 public(?!s).*2 de ton arbre.*2 bloqués/s);
             assert.strictEqual(await p.$$eval(`${dlg} [name="inc"]:checked`, l => l.length), 0, 'l’arbre : décoché par défaut');
             await p.locator(`${dlg} li`, {hasText: 'Jean MAZAUD'}).locator('[name="inc"]').check();
             assert.ok(!(await p.$(`${dlg} [name="inc"][aria-label="Sophie DURAND"]`)), 'la vivante ne se coche pas');

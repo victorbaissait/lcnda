@@ -53,6 +53,10 @@
 html, body { margin: 0; min-height: 100%; }
 body { font-family: var(--font-family, Arial, Helvetica, sans-serif); color: var(--ink); background: var(--paper); overflow: hidden; }
 button, input, select, textarea { font: inherit; }
+/* 🧱 Un champ auquel aucune page n'a donné d'allure : celle de l'app, jamais celle du navigateur (liseré gris, case de 20 px).
+   Spécificité nulle : la moindre règle écrite ailleurs l'emporte. */
+:where(input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=hidden], [type=submit], [type=button], [type=reset], [type=image]), select, textarea) { padding: 6px 8px; border: 2px solid var(--ink); border-radius: 0; background-color: var(--white); }
+:where(input, select, textarea):where(:disabled) { border-color: color-mix(in srgb, var(--ink) 35%, transparent); }
 button { color: inherit; }
 a { color: inherit; text-decoration: none; }
 
@@ -4005,7 +4009,7 @@ html.is-screen-embed.is-screen-embed-sidebar .workspace{grid-column:2}
 .mt-group>summary small{color:var(--muted,#777);font-weight:600}.mt-group[open]>summary{margin-bottom:8px}
 .mt-reorder .mt-rbody{max-height:62vh;overflow:auto;padding:0 20px}.mt-openmode{border:var(--line);padding:8px 12px;margin:0 0 12px}.mt-openmode legend{font-weight:800;padding:0 4px}.mt-closedmode{margin-left:22px}
 .mt-rgroup{border:var(--line);padding:8px 10px;margin:0 0 10px}.mt-rghead{display:flex;gap:6px;align-items:center;margin-bottom:6px}.mt-ricon{width:46px;text-align:center}.mt-rlabel{flex:1;min-width:0;font-weight:800}
-.mt-rgroup select{max-width:170px;font-size:12px}.mt-empty{padding:6px 10px}
+.mt-rgroup select{max-width:190px;font-size:12px}.mt-empty{padding:6px 10px}
 .mt-reorder .dashboard-reorder-row b{text-align:left;min-width:0}.mt-reorder .order-number{flex:0 0 auto}.mt-enable{align-items:flex-start;margin:4px 0 10px}.mt-enable small{display:block;font-weight:400}.mt-vis{display:inline-flex;align-items:center}.mt-rmine .mt-rghead small{margin-left:8px}
 .sg-panel .sg-sum{list-style:none;margin:8px 0;padding:0;font-size:.85rem}.sg-panel ol.sg-sum li{padding:3px 0;border-bottom:1px solid var(--line-soft,#e4e4e4)}.sg-panel>small{display:block;margin:-2px 0 4px}
 .mt-reorder .dashboard-reorder-row{grid-template-columns:18px 30px minmax(0,1fr) auto}.mt-reorder .dashboard-reorder-row:has(> .mt-vis){grid-template-columns:18px 22px 30px minmax(0,1fr) auto}

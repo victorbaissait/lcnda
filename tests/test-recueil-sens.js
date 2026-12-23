@@ -76,7 +76,7 @@ echo json_encode(['ok' => 1, 'rid' => $r['id'], 'svc' => $svc]);`], {cwd: root, 
             await p.waitForSelector('[data-rsn-host] .rsn-hist', {timeout: 20000});
             const s = await p.evaluate(() => ({gap: document.querySelectorAll('[data-rsn-host] .rsn-hist i.is-gap').length, bars: document.querySelectorAll('[data-rsn-host] .rsn-hist i').length, txt: document.querySelector('[data-rsn-host]').textContent.replace(/\s+/g, ' ')}));
             assert.deepEqual([s.bars, s.gap], [5, 1]);
-            assert.match(s.txt, /1792 : aucun acte/); assert.match(s.txt, /1794 : 10 décès ou sépultures/); assert.match(s.txt, /Personnes citées\s*5 \(1 reliées à une fiche\)/);
+            assert.match(s.txt, /1792 : aucun acte/); assert.match(s.txt, /1794 : 10 décès ou sépultures/); assert.match(s.txt, /Personnes citées\s*5 \(1 reliée à une fiche\)/);
             assert.match(s.txt, /Métiers\s*(laboureur|vigneron)/); assert.match(s.txt, /Signatures\s*50 % signent/); assert.match(s.txt, /sans acte : 1792/);
             await p.click('[data-rsn-gap]');
             await p.waitForFunction(() => /Lacune ajoutée/.test([...document.querySelectorAll('.ui-toast')].map(x => x.textContent).join(' ')), null, {timeout: 10000});

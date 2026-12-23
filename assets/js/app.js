@@ -1688,7 +1688,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     function personCountLabel(count, animals = state.bootstrap?.stats?.animaux) {
         const n = Number(count) || 0, a = Number(animals) || 0, mode = baseMode();
         const fr = !window.LCNDA_I18N || window.LCNDA_I18N.lang === 'fr';
-        const ppl = fr ? `${n.toLocaleString('fr-FR')} personne${n > 1 ? 's' : ''}` : plural(n, 'personne'), ani = fr ? `${a.toLocaleString('fr-FR')} anima${a > 1 ? 'ux' : 'l'}` : plural(a, 'animal', 'animaux');
+        const ppl = fr ? `${plural(n, 'personne')}` : plural(n, 'personne'), ani = fr ? `${a.toLocaleString('fr-FR')} anima${a > 1 ? 'ux' : 'l'}` : plural(a, 'animal', 'animaux');
         if (mode === 'breeding') return n ? `${ani} · ${ppl}` : ani;
         return a ? `${ppl} · ${ani}` : ppl;
     }
@@ -3457,7 +3457,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             state.currentPerson=d2;
             const ws=$('#workspace'),a=document.activeElement;
             if(state.module!=='personnes'||(a&&ws?.contains(a)&&a.matches('input,textarea,select,[contenteditable]')))return; // en train d'écrire dans la fiche : on ne redessine pas sous ses doigts
-            const top=ws?.scrollTop||0;renderPerson(d2);if(ws)ws.scrollTop=top;
+            renderPerson(d2); // (elle garde sa place toute seule)
             return;
         }
         if(!entry)entry=personCacheFetch(personId);
@@ -3705,7 +3705,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             const attrs=plottable?`data-person-map-lat="${group.latitude}" data-person-map-lon="${group.longitude}"`:'';
             const hint=plottable?'':`<small class="person-map-hint">Lieu trop vague pour être placé sur la carte</small>`;
             const yearAttr=group.minYear!==Infinity?` data-place-year="${group.minYear}"`:'';
-            return `<button type="button" class="${plottable?'':'is-muted'}" ${attrs} data-person-map-place="${escapeHtml(group.place)}"${yearAttr}><strong>${escapeHtml(group.place||'Lieu sans nom')}</strong><small>${group.events.length} événement${group.events.length>1?'s':''}</small>${hint}<span class="person-map-event-list">${group.events.map(event=>`<em>${escapeHtml(event.type_label)} · ${escapeHtml(displayDate(event.date_text)||event.year||'date inconnue')}</em>`).join('')}</span></button>`;
+            return `<button type="button" class="${plottable?'':'is-muted'}" ${attrs} data-person-map-place="${escapeHtml(group.place)}"${yearAttr}><strong>${escapeHtml(group.place||'Lieu sans nom')}</strong><small>${plural(group.events.length, 'événement')}</small>${hint}<span class="person-map-event-list">${group.events.map(event=>`<em>${escapeHtml(event.type_label)} · ${escapeHtml(displayDate(event.date_text)||event.year||'date inconnue')}</em>`).join('')}</span></button>`;
         }).join('');
     }
     function personEventMap(events){
@@ -3784,7 +3784,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         try{return renderPerson({militaryData:{},grave:null,...detail},{htmlOnly:true});}finally{blockKindPreview=null;}
     }
     /** la fiche ouverte redessinée sur place (sans relire la base), à la même hauteur */
-    function rerenderPerson(){if(state.module!=='personnes'||!state.currentPerson)return;const ws=$('#workspace'),top=ws?.scrollTop||0;renderPerson(state.currentPerson);if(ws)ws.scrollTop=top;}
+    function rerenderPerson(){if(state.module!=='personnes'||!state.currentPerson)return;renderPerson(state.currentPerson);} // (elle garde sa place : app-fiche-lazy.js)
     function applyBlockWidth(html,width){return width?html.replace(/\bspan-(3|4|5|6|7|8|9|12)\b/,`span-${width}`):html;}
 
     function renderPerson(detail,{htmlOnly=false}={}) {
@@ -3994,11 +3994,12 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             ${renderPersonBody(person.id,personBlockRenderers,htmlOnly)}
         </article>`;
         if(htmlOnly)return pageHtml;
-        $('#workspace').innerHTML = pageHtml;
+        const where = window.LCNDA_SHEET_LAZY?.place?.(person.id); // 📌 la même fiche redessinée : on reste devant le même bloc (app-fiche-lazy.js)
+        $('#workspace').innerHTML = pageHtml;$('#workspace > .person-page').dataset.sheetId=String(person.id);
         bindPersonPage({...detail,media:orderedMedia});
         paAfterPerson(detail);
         window.LCNDA_SHEET_LAZY?.capture?.(false);
-        window.LCNDA_SHEET_LAZY?.veil($('#workspace .person-page'),detail); // ⏱ les blocs loin de l'écran attendent d'y arriver (app-fiche-lazy.js) : avant ext.afterPerson, qui ne remplit que ceux qui sont là
+        window.LCNDA_SHEET_LAZY?.veil($('#workspace .person-page'),detail,where); // ⏱ les blocs loin de l'écran attendent d'y arriver (app-fiche-lazy.js) : avant ext.afterPerson, qui ne remplit que ceux qui sont là
         (window.LCNDA_EXT?.afterPerson||[]).forEach(fn=>{try{fn(detail);}catch(error){console.error(error);}});
     }
 
@@ -6204,7 +6205,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         const p=data.place;
         const mapEvents=data.events.map(e=>({...e,place_name:[p.label,p.place].filter(Boolean).join(', '),latitude:e.precise_lat??p.lat,longitude:e.precise_lon??p.lon,place_id:'pp'}));
         const years=o=>o.from?`${o.from}${o.to&&o.to!==o.from?` à ${o.to}`:''}`:'dates inconnues';
-        $('#workspace').innerHTML=`<section class="page precise-place-page"><header class="page-header"><div><span class="eyebrow">LIEU PRÉCIS</span><h2>${escapeHtml(p.label)}</h2><p>${escapeHtml(p.place||'')}${p.from?` · de ${p.from} à ${p.to}`:''} · ${p.events} événement${p.events>1?'s':''}, ${p.census} recensement${p.census>1?'s':''}</p></div><div class="page-actions"><button class="button secondary" type="button" id="pp-back">← Tous les lieux précis</button></div></header>
+        $('#workspace').innerHTML=`<section class="page precise-place-page"><header class="page-header"><div><span class="eyebrow">LIEU PRÉCIS</span><h2>${escapeHtml(p.label)}</h2><p>${escapeHtml(p.place||'')}${p.from?` · de ${p.from} à ${p.to}`:''} · ${plural(p.events, 'événement')}, ${plural(p.census, 'recensement')}</p></div><div class="page-actions"><button class="button secondary" type="button" id="pp-back">← Tous les lieux précis</button></div></header>
             <div class="precise-place-grid">
             <section class="card span-6"><header class="card-head"><div class="card-title"><h3>Habitants successifs</h3></div></header><div class="card-body">${data.occupants.length?`<ol class="occupants">${data.occupants.map(o=>`<li><strong>Famille ${escapeHtml(o.family)}</strong> <span class="muted">${escapeHtml(years(o))}</span>${o.people.length?`<div>${o.people.map(personChip).join(' · ')}</div>`:''}</li>`).join('')}</ol>`:empty('Personne de rattaché.',{icon:'👥'})}</div></section>
             <section class="card span-6"><header class="card-head"><div class="card-title"><h3>Sur la carte</h3></div></header><div class="card-body">${p.lat!=null?personEventMap(mapEvents):empty('Pas de coordonnées pour ce lieu.',{icon:'🗺️'})}</div></section>
@@ -6684,13 +6685,14 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     function utcNoon(g){const d=new Date(0);d.setUTCFullYear(g.year,g.month-1,g.day);d.setUTCHours(12);return d;}
     function koreanLunarParts(jdn,cal='dangi'){try{const g=jdnToGregorian(jdn),parts=new Intl.DateTimeFormat(`en-u-ca-${cal}`,{year:'numeric',month:'numeric',day:'numeric',timeZone:'UTC'}).formatToParts(utcNoon(g));const get=t=>parts.find(p=>p.type===t)?.value||'';const monthText=get('month');return {year:Number(get('relatedYear'))||0,month:parseInt(monthText,10)||0,leap:/bis|leap/i.test(monthText),day:Number(get('day'))||0};}catch(_){return null;}}
     function koreanLunarToJdn(year,month,day,leap=false,cal='dangi'){const from=gregorianToJdn(year,1,1),to=gregorianToJdn(year+1,4,1);for(let j=from;j<to;j++){const k=koreanLunarParts(j,cal);if(k&&k.year===year&&k.month===month&&k.day===day&&k.leap===!!leap)return j;}return null;}
-    function formatKoreanLunar(jdn){const k=koreanLunarParts(jdn);return k&&k.year?`${k.day} du ${k.month}${k.month===1?'er':'e'} mois${k.leap?' intercalaire':''} de l’année lunaire ${k.year} (Dangi ${k.year+2333})`:'Non disponible dans ce navigateur';}
+    const lunarMonth=m=>(window.LCNDA_I18N&&window.LCNDA_I18N.lang!=='fr'?String(m):`${m}${m===1?'er':'e'}`); // « 1er mois », « 2e mois » ; ailleurs le numéro seul
+    function formatKoreanLunar(jdn){const k=koreanLunarParts(jdn);return k&&k.year?i18n(k.leap?'{j} du {m} mois intercalaire de l’année lunaire {y} (Dangi {d})':'{j} du {m} mois de l’année lunaire {y} (Dangi {d})',{j:k.day,m:lunarMonth(k.month),y:k.year,d:k.year+2333}):i18n('Non disponible dans ce navigateur');}
     // Chinois : même calcul luni-solaire (calendrier « chinese » du navigateur), avec le nom de l'année (tronc céleste et animal)
     const zodiacAnimals=['Rat','Bœuf','Tigre','Lapin','Dragon','Serpent','Cheval','Chèvre','Singe','Coq','Chien','Cochon'];
     const zodiacElements=['Bois','Feu','Terre','Métal','Eau'];
     function sexagenaryName(lunarYear){const k=((lunarYear-4)%60+60)%60;return `${zodiacElements[Math.floor((k%10)/2)]}-${zodiacAnimals[k%12]}`;}
     function chineseYearHan(jdn){try{const g=jdnToGregorian(jdn);return new Intl.DateTimeFormat('zh-u-ca-chinese',{year:'numeric',timeZone:'UTC'}).formatToParts(utcNoon(g)).find(p=>p.type==='yearName')?.value||'';}catch(_){return '';}}
-    function formatChineseLunar(jdn){const k=koreanLunarParts(jdn,'chinese');if(!k||!k.year)return 'Non disponible dans ce navigateur';const han=chineseYearHan(jdn);return `${k.day} du ${k.month}${k.month===1?'er':'e'} mois${k.leap?' intercalaire':''} de l’année ${k.year} ${han?`(${han}, `:'('}${sexagenaryName(k.year)})`;}
+    function formatChineseLunar(jdn){const k=koreanLunarParts(jdn,'chinese');if(!k||!k.year)return 'Non disponible dans ce navigateur';const han=chineseYearHan(jdn);return i18n(k.leap?'{j} du {m} mois intercalaire de l’année {y} ({x})':'{j} du {m} mois de l’année {y} ({x})',{j:k.day,m:lunarMonth(k.month),y:k.year,x:(han?`${han}, `:'')+sexagenaryName(k.year)});}
     // Bengali (calendrier révisé du Bangladesh, 2019) : l'an commence le 14 avril ; 6 mois de 31 jours, puis 30 ; Falgun 29 jours (30 les années bissextiles)
     const bengaliMonths=['Boishakh','Joishtho','Asharh','Srabon','Bhadro','Ashwin','Kartik','Ogrohayon','Poush','Magh','Falgun','Choitro'];
     function bengaliMonthDays(year,month){return month<=6?31:month===11?(gregLeap(year+594)?30:29):30;}
@@ -8145,7 +8147,7 @@ ${backupSectionHtml()}
             const q=input.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
             if(q.length<1){hide();return;}
             const matches=(state.bootstrap?.surnames||[]).filter(s=>s.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q)).slice(0,8);
-            box.innerHTML=matches.map(s=>`<button type="button" data-surname-name="${escapeHtml(s.name)}"><strong>${escapeHtml(s.name)}</strong><small>${Number(s.person_count).toLocaleString('fr-FR')} personne${Number(s.person_count)>1?'s':''}</small></button>`).join('');
+            box.innerHTML=matches.map(s=>`<button type="button" data-surname-name="${escapeHtml(s.name)}"><strong>${escapeHtml(s.name)}</strong><small>${plural(Number(s.person_count), 'personne')}</small></button>`).join('');
             if(box.innerHTML){position();box.hidden=false;}else hide();
         };
         input.addEventListener('input',debounce(search,150));

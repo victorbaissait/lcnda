@@ -2,6 +2,8 @@
  * FICHIER FABRIQUÉ par scripts/build-frame-css.py : ne pas modifier à la main. */
 :root.lc-frame, :root[data-lc-lines], :root [data-lc-lines] {--line:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 /* app.css */
+:root.lc-frame :where(input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=hidden], [type=submit], [type=button], [type=reset], [type=image]), select, textarea), :root :where(input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=hidden], [type=submit], [type=button], [type=reset], [type=image]), select, textarea):is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame :where(input, select, textarea):where(:disabled), :root :where(input, select, textarea):where(:disabled):is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
 :root.lc-frame .topbar, :root .topbar:is([data-lc-lines], [data-lc-lines] *) {border-bottom:var(--line)}
 :root.lc-frame .brand, :root .brand:is([data-lc-lines], [data-lc-lines] *) {border-right:var(--line)}
 :root.lc-frame .brand span, :root .brand span:is([data-lc-lines], [data-lc-lines] *) {border:1px solid var(--blue)}
@@ -6825,6 +6827,7 @@ html.nav-bottom:not(.is-screen-embed).lc-frame .mc-tab, html.nav-bottom:not(.is-
 :root.lc-frame .tj-quote, :root .tj-quote:is([data-lc-lines], [data-lc-lines] *) {border-left:3px solid var(--border, rgba(127, 127, 127, .35) )}
 :root.lc-frame .tj-ctx, :root .tj-ctx:is([data-lc-lines], [data-lc-lines] *) {border-left:3px solid var(--muted, rgba(127, 127, 127, .5) )}
 /* donnees-ouvertes-plus.css */
+:root.lc-frame .dop-filters input, :root .dop-filters input:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .dop-filters select, :root .dop-filters select:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
 :root.lc-frame .dop-book, :root .dop-book:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
 :root.lc-frame .dop-frise-box, :root .dop-frise-box:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}
 :root.lc-frame .dop-radios, :root .dop-radios:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--ink, #111)}

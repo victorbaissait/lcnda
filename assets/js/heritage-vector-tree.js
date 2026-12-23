@@ -11,6 +11,7 @@
     const api = (...a) => A().api(...a);
     const toast = (...a) => A().toast(...a);
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s); // 🌐 docs/I18N.md
+    const plural = (n, one, many) => (window.LCNDA_I18N?.plural ? window.LCNDA_I18N.plural(n, one, many) : `${n} ${Math.abs(n) < 2 ? one : many || one + 's'}`);
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const n2 = v => Math.round((Number(v) || 0) * 100) / 100;
     let seq = 0; const uid = () => 't' + Date.now().toString(36) + (++seq).toString(36);
@@ -516,7 +517,7 @@
     // Listes → Outils de modification : l'onglet des arbres décoratifs (des dessins vectoriels marqués « tree »)
     ext.editToolsExtra = ext.editToolsExtra || [];
     ext.editToolsExtra.push({key: 'decortree', icon: '🌳', label: 'Arbre décoratif', what: 'arbre',
-        load: async () => ((await api('vector_docs')).docs || []).filter(d => d.kind === 'tree').map(d => ({id: d.id, name: d.name, date: d.updated_at, thumb: d.thumb ? `<img src="${esc(d.thumb)}" alt="">` : '<span class="h-et-ico">🌳</span>', info: `${d.layers ?? d.objects} calque${(d.layers ?? d.objects) > 1 ? 's' : ''}`})),
+        load: async () => ((await api('vector_docs')).docs || []).filter(d => d.kind === 'tree').map(d => ({id: d.id, name: d.name, date: d.updated_at, thumb: d.thumb ? `<img src="${esc(d.thumb)}" alt="">` : '<span class="h-et-ico">🌳</span>', info: `${plural(d.layers ?? d.objects, 'calque')}`})),
         open: (id, again) => ext.openVectorEditor?.({id, onSaved: again, onClose: again}),
         create: again => openMaker(again),
         rename: (id, name) => api('rename_vector_doc', {}, {method: 'POST', body: {id, name}}),

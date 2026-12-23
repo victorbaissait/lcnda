@@ -169,7 +169,7 @@ echo json_encode(['ok' => 1]);`], {cwd: root, encoding: 'utf8', env});
             assert.deepStrictEqual(d.floods.catnat.slice(0, 2).map(x => [x.date, x.kind]), [['1982-11-06', 'ICB'], ['1988-06-16', 'ICB']]);
             await openPerson(8);
             const txt = (await blockText(8)).replace(/\s+/g, ' ');
-            assert.match(txt, /1960 : [^.]*octobre 1960/); assert.match(txt, /Source : Géorisques, base historique des inondations \(BDHI\)/); assert.match(txt, /catastrophes naturelles reconnue\(s\) depuis 1982/);
+            assert.match(txt, /1960 : [^.]*octobre 1960/); assert.match(txt, /Source : Géorisques, base historique des inondations \(BDHI\)/); assert.match(txt, /catastrophes naturelles reconnues depuis 1982/);
         });
         await t('Réglages : tables de frdata.org pour les départements de la base, puis la comparaison sur la fiche (et 🗑 ↶)', async () => {
             await p.evaluate(() => window.LCNDA_EXT.histoire.openSettings());

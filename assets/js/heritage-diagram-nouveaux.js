@@ -8,6 +8,7 @@
 (() => {
     'use strict';
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? String(v[k]) : m)));
+    const plural = (n, one, many) => (window.LCNDA_I18N?.plural ? window.LCNDA_I18N.plural(n, one, many) : `${n} ${Math.abs(n) < 2 ? one : many || one + 's'}`);
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const R = ext.diagramRender; if (!R?.KINDS) return;
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -64,7 +65,7 @@
             list.filter(r => r.gen !== 0).forEach(r => { const [x, yy] = pos.get(r); const fromY = r.gen < 0 ? yy + rowH : yy; const toY = r.gen < 0 ? my : my + rowH, k = kg(r.gen) * 2; if (k <= 0) return; lines += `<path${k < 1 ? AX.dash(k, true) : ''} d="M${r2(x)} ${r2(fromY)}C${r2(x)} ${r2((fromY + toY) / 2)} ${r2(mx)} ${r2((fromY + toY) / 2)} ${r2(mx)} ${r2(toY)}" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="1.2"/>`; });
             svg = lines + svg; }
         const up = list.filter(r => r.gen < 0).length, down = list.filter(r => r.gen > 0).length;
-        return {h: Math.max(num(o.height) || 0, y - gap + 4), svg, legend: [{label: 'Ascendants', color: cUp}, {label: 'La personne', color: cMid}, {label: 'Descendants', color: cDown}], desc: `Sablier : ${up} ascendant${up > 1 ? 's' : ''} au-dessus, ${down} descendant${down > 1 ? 's' : ''} au-dessous.`};
+        return {h: Math.max(num(o.height) || 0, y - gap + 4), svg, legend: [{label: 'Ascendants', color: cUp}, {label: 'La personne', color: cMid}, {label: 'Descendants', color: cDown}], desc: i18n('Sablier : {a} au-dessus, {b} au-dessous.', {a: plural(up, 'ascendant'), b: plural(down, 'descendant')})};
     }
     /** ⏳ la forme « deux éventails » : les ascendants en demi-cercle au-dessus (place = n° Sosa), les descendants en demi-cercle au-dessous */
     function doubleFan(spec, list, W, fs) {

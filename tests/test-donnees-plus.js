@@ -340,7 +340,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
         await t('🔗 partager une liste filtrée : l’aperçu ; jamais une personne vivante (retirée par le serveur) ; publié → famille.php la lit ; ↶', async () => {
             await openKey('data_test_combats'); await p.waitForSelector('[data-dp-share]', {timeout: 20000});
             await p.click('[data-dp-share]'); await p.waitForSelector('dialog[open] [data-dp-prev] table', {timeout: 20000});
-            await p.waitForFunction(() => /1 lignes qui parlent|1 ligne/.test(document.querySelector('dialog[open] [data-dp-sd]')?.textContent || ''), null, {timeout: 10000});
+            await p.waitForFunction(() => /1 ligne(?!s)/.test(document.querySelector('dialog[open] [data-dp-sd]')?.textContent || ''), null, {timeout: 10000});
             assert.match(await p.textContent('dialog[open] [data-dp-sd]'), /personne vivante/);
             assert.strictEqual(await p.locator('dialog[open] [data-dp-aud]').count(), 0, 'plus de choix « Tout le monde » : un seul public');
             assert.match(await p.textContent('dialog[open] .dp-goes ~ .dp-row'), /membres de la famille qui ont un compte/);

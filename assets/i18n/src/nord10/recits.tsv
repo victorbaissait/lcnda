@@ -882,7 +882,8 @@ La grille (dessin SVG) ¦ Skema (vizatim SVG) ¦ Il-grilja (disinn SVG)
 L’aperçu brodé (image PNG) ¦ Parapamja e qëndisur (imazh PNG) ¦ Il-preview rakkmat (stampa PNG)
 La grille à symboles et la liste des fils ¦ Skema me simbole dhe lista e fijeve ¦ Il-grilja bis-simboli u l-lista tal-ħjut
 {w} × {h} points · sur {cloth} : {cw} × {ch} cm (prévoir 5 cm de marge tout autour) ¦ {w} × {h} pika · mbi {cloth}: {cw} × {ch} cm (lër 5 cm hapësirë rreth e rrotull) ¦ {w} × {h} ponta · fuq {cloth}: {cw} × {ch} cm (ħalli 5 cm marġni madwar)
-{n} points ¦ {n} pika ¦ {n} ponta
+broderie|{n} points ¦ {n} pika ¦ {n} ponta
+{n} points ¦ {n} pikë ¦ {n} punti
 La gravure au laser ¦ Gdhendja me lazer ¦ L-inċiżjoni bil-lejżer
 L’éventail des ancêtres en fichier SVG aux vraies dimensions, prêt pour une graveuse laser (gravure et découpe). ¦ Freskorja e paraardhësve në skedar SVG me përmasat e vërteta, gati për një makinë gdhendjeje me lazer (gdhendje dhe prerje). ¦ Il-mewwieħa tal-antenati f’fajl SVG bid-daqs veru, lest għal magna tal-lejżer (inċiżjoni u qtugħ).
 Les ancêtres de ¦ Paraardhësit e ¦ L-antenati ta’
@@ -1267,8 +1268,9 @@ Quelle chanson chantait-on à la fin des repas ? ¦ Cilën këngë këndonit në
 Qu’est-ce que tu aimerais que tes arrière-petits-enfants sachent de toi ? ¦ Çfarë do të doje që stërnipërit e tu të dinin për ty? ¦ X’tixtieq li jkunu jafu dwarek in-neputijiet tan-neputijiet tiegħek?
 Quel conseil donnerais-tu à quelqu’un de vingt ans ? ¦ Çfarë këshille do t’i jepje dikujt njëzet vjeç? ¦ Liema parir tagħti lil xi ħadd ta’ għoxrin sena?
 Qu’est-ce qui a le plus changé dans ta vie ? ¦ Çfarë ka ndryshuar më shumë në jetën tënde? ¦ X’inbidel l-iktar f’ħajtek?
-{n} livre ¦ {n} livre ¦ {n} livre
-{n} livres ¦ {n} livres ¦ {n} livres
+monnaie|{n} livre ¦ {n} livre ¦ {n} livre
+monnaie|{n} livres ¦ {n} livres ¦ {n} livres
+{n} livres ¦ {n} libra ¦ {n} kotba
 {n} franc ¦ {n} frang ¦ {n} frank
 {n} francs ¦ {n} franga ¦ {n} frank
 {n} euro ¦ {n} euro ¦ {n} ewro

@@ -163,7 +163,7 @@ function profils_delete_def(PDO $pdo, array $d): array
     $key = scalar_text($d['key'] ?? '', 'key');
     if (!preg_match('/^u_[a-z0-9_]{1,38}$/', $key)) { throw new RuntimeException('Seuls tes propres profils se suppriment.'); }
     $c = $pdo->prepare('SELECT count(*) FROM person_profiles WHERE profile_key=?'); $c->execute([$key]);
-    if (($n = (int) $c->fetchColumn()) > 0) { throw new RuntimeException("Ce profil est coché sur {$n} fiche" . ($n > 1 ? 's' : '') . ' : décoche-le d’abord.'); }
+    if (($n = (int) $c->fetchColumn()) > 0) { throw new RuntimeException($n > 1 ? "Ce profil est coché sur {$n} fiches : décoche-le d’abord." : 'Ce profil est coché sur une fiche : décoche-le d’abord.'); }
     $s = $pdo->prepare('SELECT * FROM profiles WHERE key=? AND origin=\'user\''); $s->execute([$key]);
     $row = $s->fetch(PDO::FETCH_ASSOC);
     if (!$row) { throw new RuntimeException('Profil introuvable.'); }

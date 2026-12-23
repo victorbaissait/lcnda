@@ -116,10 +116,10 @@
             onOpen: dl => paquetOpen(dl, 'gpkg'), run: form => paquetRun(form, 'gpkg')},
         kml: {icon: '🗺', title: 'Lieux pour Google Earth (KML)', what: 'KML',
             body: () => `<p>Les lieux de ta généalogie sur un globe : un dossier par sorte d’événement (Naissance, Mariage, Décès…), un repère par lieu avec ses événements. Les lieux sans coordonnées sont laissés de côté.</p>${shareBlock(true)}`,
-            onOpen: bindShare, run: form => download('export_plus', {format: 'kml', ...shareParams(form)}, {noun: 'lieu', many: 'lieux', skippedText: n => `${plural(n, 'lieu', 'lieux')} sans coordonnées laissé${n > 1 ? 's' : ''} de côté`})},
+            onOpen: bindShare, run: form => download('export_plus', {format: 'kml', ...shareParams(form)}, {noun: 'lieu', many: 'lieux', skippedText: n => plural(n, 'lieu sans coordonnées laissé de côté', 'lieux sans coordonnées laissés de côté')})},
         geojson: {icon: '🗺', title: 'Lieux en GeoJSON', what: 'GeoJSON',
             body: () => `<p>Les lieux de ta généalogie en GeoJSON (QGIS, uMap, sites de cartes) : un point par lieu, avec le nombre d’événements de chaque sorte.</p>${shareBlock(true)}`,
-            onOpen: bindShare, run: form => download('export_plus', {format: 'geojson', ...shareParams(form)}, {noun: 'lieu', many: 'lieux', skippedText: n => `${plural(n, 'lieu', 'lieux')} sans coordonnées laissé${n > 1 ? 's' : ''} de côté`})},
+            onOpen: bindShare, run: form => download('export_plus', {format: 'geojson', ...shareParams(form)}, {noun: 'lieu', many: 'lieux', skippedText: n => plural(n, 'lieu sans coordonnées laissé de côté', 'lieux sans coordonnées laissés de côté')})},
         obsidian: {icon: '🗒', title: 'Pour Obsidian (notes Markdown)', what: 'dossier de notes',
             body: () => `<p>Un dossier (fichier .zip) de notes Markdown à ouvrir comme « coffre » dans Obsidian (ou Logseq, Zettlr…) : une note par personne (identité, événements, sources, notes) et une par lieu, reliées par des liens <code>[[…]]</code> vers les parents, les enfants, les conjoints et les lieux. La « vue graphique » d’Obsidian montre alors toute la famille.</p>${scopeBlock()}
                 <fieldset class="h-rc-modes"><legend>Dans chaque note</legend><label class="checkbox-line"><input type="checkbox" name="sources" checked> Sources</label><label class="checkbox-line"><input type="checkbox" name="notes" checked> ${T('Notes')}</label></fieldset>${shareBlock(true)}`,

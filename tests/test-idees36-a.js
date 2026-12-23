@@ -157,7 +157,7 @@ const inDays = n => iso(new Date(Date.now() + n * 864e5));
             assert.ok(await p.$('[data-side-value="data_hasard_i36"]'), 'dans la colonne de gauche');
             const n = await p.$$eval('#workspace .i36h-row', l => l.length); assert.ok(n >= 1 && n <= 5, String(n));
             await p.click('#workspace .i36h-row >> nth=0 >> [data-i36h-v="ok"]'); await sleep(1200);
-            assert.match(await p.$eval('#workspace [data-i36h-score]', b => b.innerText), /1 sur 1 justes.*pas une preuve/);
+            assert.match(await p.$eval('#workspace [data-i36h-score]', b => b.innerText), /1 sur 1 juste(?!s).*pas une preuve/);
             await p.click('#workspace [data-i36h-theme="births"]'); await p.waitForSelector('#workspace [data-i36h-theme="births"].is-active', {timeout: 10000});
         });
         await t('🧷 le lien colle-t-il ? les codes de parenté, la jauge et l’avertissement', async () => {

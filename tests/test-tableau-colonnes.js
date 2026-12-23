@@ -103,7 +103,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
             await p.click('.h-board [data-bd-timer]'); await p.click('.h-bd-pop [data-k="end"]');
             await p.waitForSelector('dialog[open] .h-bd-tmsum');
             const txt = await p.textContent('dialog[open] .h-bd-tmsum');
-            assert.match(txt, /1 ajoutés/); assert.match(txt, /À faire/);
+            assert.match(txt, /1 ajouté(?!s)/); assert.match(txt, /À faire/);
             await clean(); assert.match(await p.textContent('.h-board [data-bd-timer]'), /⏱ 25:00/);
         });
         await t('▶ présentation : → / Espace / ← changent d’étape, Échap quitte', async () => {

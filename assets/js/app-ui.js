@@ -1053,7 +1053,7 @@
             $('.ui-listbar-filter').appendChild(fbtn);
             fbtn.addEventListener('click', () => (openPop?.anchor === fbtn ? closePop() : openMenu()));
         } else $('.ui-listbar-filter').remove();
-        const paintBtn = () => { if (!fbtn) return; const n = filters.filter(isActive).length; fbtn.innerHTML = `Filtrer ▾${n ? ` <b class="ui-listbar-n" aria-label="${n} actif${n > 1 ? 's' : ''}">${n}</b>` : ''}`; fbtn.classList.toggle('has-active', n > 0); fbtn.setAttribute('aria-expanded', String(openPop?.anchor === fbtn)); };
+        const paintBtn = () => { if (!fbtn) return; const n = filters.filter(isActive).length; fbtn.innerHTML = `Filtrer ▾${n ? ` <b class="ui-listbar-n" aria-label="${plural(n, 'filtre actif', 'filtres actifs')}">${n}</b>` : ''}`; fbtn.classList.toggle('has-active', n > 0); fbtn.setAttribute('aria-expanded', String(openPop?.anchor === fbtn)); };
         const changed = (f, what = 'filter') => { paintActive(); emit(what); };
         function menuRow(f) {
             const v = st.filters[f.id], nm = `lb-${key || 'x'}-${f.id}`.replace(/[^\w-]/g, '_');

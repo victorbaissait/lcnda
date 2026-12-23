@@ -91,7 +91,7 @@ const gz = f => { const p = path.join(root, 'assets/data', f); return fs.existsS
         await t('village : « 🏰 Autour, dans l’histoire » (catastrophe de Courrières près de Courrières) ; calques et Listes des packs présents', async () => {
             await p.evaluate(() => { document.getElementById('workspace').insertAdjacentHTML('beforeend', '<div class="h-village" id="lopk-essai"><div data-pli-host data-pli-lat="50.41" data-pli-lon="2.95" data-pli-name="Courrières"></div><div class="h-village-grid"></div></div>'); });
             await p.waitForSelector('#lopk-essai [data-lopk-panel]', {timeout: 20000});
-            assert.match(await text('#lopk-essai [data-lopk-panel]'), /catastrophe\(s\) minière\(s\) à moins de 15 km : .*catastrophe de Courrières \(1906\)/);
+            assert.match(await text('#lopk-essai [data-lopk-panel]'), /catastrophes? minières? à moins de 15 km : .*catastrophe de Courrières \(1906\)/);
             await p.evaluate(() => document.getElementById('lopk-essai').remove());
             await p.waitForFunction(() => (window.LCNDA_EXT.dataLists || []).some(d => d.id === 'lo_mines') && (window.LCNDA_EXT.mapLayerSources || []).some(s => s.id === 'lo_mines'), null, {timeout: 20000});
             const r = await p.evaluate(async () => { const L = window.LCNDA_EXT.dataLists; const ids = L.filter(d => /^lo_/.test(d.id)).map(d => [d.id, d.theme]); const f = await window.LCNDA_EXT.mapLayerSources.find(s => s.id === 'lo_mines').run({}); return {ids, n: f.features.length}; });

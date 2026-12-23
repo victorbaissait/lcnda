@@ -93,7 +93,7 @@ async function sandbox() {
         const m = P4.control(v, { method: 'mr' }); near(m.sd, 4 / 1.128, 1e-12, 'étendue mobile');
         const w = [...Array(19).fill(10), 30], c2 = P4.control(w); assert.deepEqual(J(c2.out), [19]); near(c2.mean, 11, 1e-12, 'moyenne 2');
         const svg = svgOf({ kind: 'controlchart', rows: w.map((x, i) => ({ x: String(1900 + i), value: String(x) })) }, 800);
-        assert.equal((svg.match(/data-p4-out="1"/g) || []).length, 1); assert.match(svg, /data-p4-limit="ucl" data-v="24.42"/); assert.match(svg, /1 points hors limites sur 20/);
+        assert.equal((svg.match(/data-p4-out="1"/g) || []).length, 1); assert.match(svg, /data-p4-limit="ucl" data-v="24.42"/); assert.match(svg, /1 points? hors limites sur 20/);
     });
     await t('📉 moindres carrés exacts : y = 2x + 1 → pente 2, R² 1 ; un jeu connu → pente 0,6 et R² 0,6', () => {
         const f = P4.ols([1, 2, 3, 4, 5], [3, 5, 7, 9, 11]); near(f.b, 2, 1e-12, 'pente'); near(f.a, 1, 1e-12, 'ordonnée'); near(f.r2, 1, 1e-12, 'R²'); near(f.band(3), 0, 1e-9, 'aucune marge');

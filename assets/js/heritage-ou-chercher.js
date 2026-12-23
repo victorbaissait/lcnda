@@ -289,7 +289,7 @@
         // le bloc grandit une fois rempli : si on est plus bas dans la fiche (adresse #personnes/1/documents…), rien ne bouge à l'écran
         const keep = fn => {
             const sc = (() => { for (let el = box.parentElement; el; el = el.parentElement) { const o = getComputedStyle(el).overflowY; if (/(auto|scroll)/.test(o) && el.scrollHeight > el.clientHeight) return el; } return document.scrollingElement; })();
-            const above = box.getBoundingClientRect().bottom <= (sc === document.scrollingElement ? 0 : sc.getBoundingClientRect().top) + 1;
+            const above = !window.LCNDA_SHEET_LAZY?.steady?.(box) && box.getBoundingClientRect().bottom <= (sc === document.scrollingElement ? 0 : sc.getBoundingClientRect().top) + 1;
             const h0 = box.offsetHeight; fn();
             if (above) sc.scrollTop += box.offsetHeight - h0;
         };

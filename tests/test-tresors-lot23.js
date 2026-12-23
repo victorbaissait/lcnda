@@ -135,7 +135,7 @@ const LEAK = /\bLéa\b|Hortense|VALOMBRE|Lycéenne|\b1993\b|Trop stylé/;
             await open('memory-portraits');
             const n = await p.$$eval('[data-mem-card]', l => l.length); assert.ok(n >= 6, 'des cartes : ' + n);
             await p.click('[data-mem-card="0"]'); await sleep(150); await p.click('[data-mem-card="1"]'); await sleep(1500);
-            assert.match(await p.$eval('[data-mem-score]', e => e.textContent), /Coups : 1\b|en 1 coups/);
+            assert.match(await p.$eval('[data-mem-score]', e => e.textContent), /Coups : 1\b|en 1 coup(?!s)/);
             await open('plan-table-cousins');
             await p.fill('[data-pt-form] [name=guests]', 'Camille ; Jean\nHugo ; Jean\nLina ; Louise\nNoé ; Louise\nRose ; Paul\nMalo ; Paul\nIris ; Paul\nTom ; Jean');
             await p.selectOption('[data-pt-form] [name=size]', '6'); await sleep(600);

@@ -156,7 +156,7 @@ $pdo->exec("UPDATE persons SET living_status='deceased', is_private=0 WHERE id I
             await closeAll();
         });
         await t('propriétaire, réglage allumé : la vivante nommée (liste, survol, liste complète, 💬 bulle) ; la confidentielle jamais', async () => {
-            const l = await listText(); assert.match(l, /Zoé VALOMBRE/, l); assert.doesNotMatch(l, PRIVATE); assert.match(l, /1 personnes vivantes ou confidentielles, non nommées|1 personne/, l);
+            const l = await listText(); assert.match(l, /Zoé VALOMBRE/, l); assert.doesNotMatch(l, PRIVATE); assert.match(l, /1 personne vivante ou confidentielle, non nommée(?!s)|1 personne/, l);
             const tip = await tipText(); assert.match(tip, /Zoé VALOMBRE/, tip); assert.doesNotMatch(tip, PRIVATE);
             const bl = await bulleText(); assert.match(bl, /Zoé VALOMBRE/, bl); assert.doesNotMatch(bl, PRIVATE);
             await p.evaluate(k => localStorage.setItem(k, JSON.stringify({vivants: true, click: true})), KEY);

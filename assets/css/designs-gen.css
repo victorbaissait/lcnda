@@ -12683,6 +12683,8 @@
 :root[data-lc-density] .dop-filters{gap:calc(8px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .dop-filters{margin-bottom:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .dop-filters label{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .dop-filters input,:root[data-lc-density] .dop-filters select{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .dop-towns{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .dop-books{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .dop-book{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root .dop-book:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}

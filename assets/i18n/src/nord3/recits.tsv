@@ -882,6 +882,7 @@ La grille (dessin SVG) ¦ Grila (desen SVG)
 L’aperçu brodé (image PNG) ¦ Previzualizarea brodată (imagine PNG)
 La grille à symboles et la liste des fils ¦ Grila cu simboluri și lista firelor
 {w} × {h} points · sur {cloth} : {cw} × {ch} cm (prévoir 5 cm de marge tout autour) ¦ {w} × {h} puncte · pe {cloth}: {cw} × {ch} cm (prevede 5 cm de margine de jur împrejur)
+broderie|{n} points ¦ {n} puncte
 {n} points ¦ {n} puncte
 La gravure au laser ¦ Gravura cu laser
 L’éventail des ancêtres en fichier SVG aux vraies dimensions, prêt pour une graveuse laser (gravure et découpe). ¦ Evantaiul strămoșilor ca fișier SVG la dimensiunile reale, gata pentru o mașină de gravat cu laser (gravură și decupare).
@@ -1267,8 +1268,9 @@ Quelle chanson chantait-on à la fin des repas ? ¦ Ce cântec se cânta la sfâ
 Qu’est-ce que tu aimerais que tes arrière-petits-enfants sachent de toi ? ¦ Ce ți-ar plăcea să știe strănepoții tăi despre tine?
 Quel conseil donnerais-tu à quelqu’un de vingt ans ? ¦ Ce sfat i-ai da cuiva de douăzeci de ani?
 Qu’est-ce qui a le plus changé dans ta vie ? ¦ Ce s-a schimbat cel mai mult în viața ta?
-{n} livre ¦ {n} livră
-{n} livres ¦ {n} livre
+monnaie|{n} livre ¦ {n} livră
+monnaie|{n} livres ¦ {n} livre
+{n} livres ¦ {n} cărți
 {n} franc ¦ {n} franc
 {n} francs ¦ {n} franci
 {n} euro ¦ {n} euro

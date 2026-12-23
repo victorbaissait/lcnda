@@ -11,6 +11,7 @@
 (() => {
     'use strict';
     const i18n = (s, v) => { const I = (typeof window !== 'undefined' ? window : globalThis).LCNDA_I18N; if (v) v = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === 'number' ? String(x) : x])); return I ? I.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)) : s); }; // 🌐 textes traduits (docs/I18N.md) ; nombres gardés tels quels
+    const plural = (n, one, many) => (window.LCNDA_I18N?.plural ? window.LCNDA_I18N.plural(n, one, many) : `${n} ${Math.abs(n) < 2 ? one : many || one + 's'}`);
     const A = () => window.LCNDA_APP || {};
     const UI = () => window.LCNDA_UI || {};
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
@@ -88,7 +89,7 @@
             // beaucoup de langues : les plus courantes d'abord, les autres derrière « ＋ N autres langues » (dépliées si l'une est choisie)
             const MAIN = ['fr', 'la', 'grc', 'de', 'it', 'es', 'nl', 'pl', 'pt', 'en'];
             const main = ls.length > 12 && !st.allLangs ? ls.filter(l => MAIN.includes(l.code) || l.code === st.lang) : ls, rest = ls.length - main.length;
-            return `<div class="ui-filters la-langs" role="group" aria-label="Langue">${pill('data-la-lang', '', i18n('Toutes les langues'), c.all, st.lang)}${main.map(l => pill('data-la-lang', l.code, l.name, c[l.code], st.lang, ` title="${esc(l.native || l.name)}"`)).join('')}${rest > 0 ? `<button type="button" class="la-langs-more" data-la-langs-more aria-expanded="false">＋ ${rest} autre${rest > 1 ? 's' : ''} langue${rest > 1 ? 's' : ''}</button>` : ls.length > 12 ? `<button type="button" class="la-langs-more" data-la-langs-more aria-expanded="true">− ${i18n('Moins de langues')}</button>` : ''}</div>`;
+            return `<div class="ui-filters la-langs" role="group" aria-label="Langue">${pill('data-la-lang', '', i18n('Toutes les langues'), c.all, st.lang)}${main.map(l => pill('data-la-lang', l.code, l.name, c[l.code], st.lang, ` title="${esc(l.native || l.name)}"`)).join('')}${rest > 0 ? `<button type="button" class="la-langs-more" data-la-langs-more aria-expanded="false">＋ ${plural(rest, 'autre langue', 'autres langues')}</button>` : ls.length > 12 ? `<button type="button" class="la-langs-more" data-la-langs-more aria-expanded="true">− ${i18n('Moins de langues')}</button>` : ''}</div>`;
         }
         function filters() {
             if (laExtra().some(x => x.id === st.tab)) { $('[data-la-filters]').innerHTML = ''; return; }

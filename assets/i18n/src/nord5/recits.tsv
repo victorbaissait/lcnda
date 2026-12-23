@@ -67,8 +67,9 @@ Quelle chanson chantait-on à la fin des repas ? ¦ Koja se pjesma pjevala na kr
 Qu’est-ce que tu aimerais que tes arrière-petits-enfants sachent de toi ? ¦ Što bi volio/voljela da tvoji praunuci znaju o tebi? ¦ Kaj bi rad/rada, da bi tvoji pravnuki vedeli o tebi?
 Quel conseil donnerais-tu à quelqu’un de vingt ans ? ¦ Koji bi savjet dao/dala nekome tko ima dvadeset godina? ¦ Kakšen nasvet bi dal/dala nekomu, ki ima dvajset let?
 Qu’est-ce qui a le plus changé dans ta vie ? ¦ Što se najviše promijenilo u tvom životu? ¦ Kaj se je v tvojem življenju najbolj spremenilo?
-{n} livre ¦ {n} livre ¦ {n} livre
-{n} livres ¦ {n} livres ¦ {n} livres
+monnaie|{n} livre ¦ {n} livre ¦ {n} livre
+monnaie|{n} livres ¦ {n} livres ¦ {n} livres
+{n} livres ¦ Knjige: {n} ¦ Knjige: {n}
 {n} franc ¦ {n} franak ¦ {n} frank
 {n} francs ¦ {n} franaka ¦ {n} frankov
 {n} euro ¦ {n} euro ¦ {n} evro
@@ -1224,7 +1225,8 @@ La grille (dessin SVG) ¦ Shema (SVG crtež) ¦ Shema (risba SVG)
 L’aperçu brodé (image PNG) ¦ Izvezeni pregled (PNG slika) ¦ Izvezeni predogled (slika PNG)
 La grille à symboles et la liste des fils ¦ Shema sa simbolima i popis konaca ¦ Shema s simboli in seznam niti
 {w} × {h} points · sur {cloth} : {cw} × {ch} cm (prévoir 5 cm de marge tout autour) ¦ {w} × {h} bodova · na {cloth}: {cw} × {ch} cm (predvidi 5 cm ruba svuda okolo) ¦ {w} × {h} vbodov · na {cloth}: {cw} × {ch} cm (predvidi 5 cm roba vsepovsod)
-{n} points ¦ Bodova: {n} ¦ Vbodov: {n}
+broderie|{n} points ¦ Bodova: {n} ¦ Vbodov: {n}
+{n} points ¦ Bodova: {n} ¦ Točk: {n}
 La gravure au laser ¦ Lasersko graviranje ¦ Lasersko graviranje
 L’éventail des ancêtres en fichier SVG aux vraies dimensions, prêt pour une graveuse laser (gravure et découpe). ¦ Lepeza predaka kao SVG datoteka u stvarnim dimenzijama, spremna za laserski graver (graviranje i rezanje). ¦ Pahljača prednikov kot datoteka SVG v resničnih merah, pripravljena za laserski graver (graviranje in rezanje).
 Les ancêtres de ¦ Preci osobe ¦ Predniki osebe

@@ -22,6 +22,7 @@
 (() => {
     'use strict';
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
+    const plural = (n, one, many) => (window.LCNDA_I18N?.plural ? window.LCNDA_I18N.plural(n, one, many) : `${n} ${Math.abs(n) < 2 ? one : many || one + 's'}`);
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP;
     const esc = v => A().escapeHtml(v ?? '');
@@ -221,7 +222,7 @@
         return UI.listTableHtml({label: isTpl ? 'Modèle' : 'Fiche', cls: isTpl ? 'h-fi-ltab is-models' : 'h-fi-ltab',
             cols: [{key: 'subtitle', label: 'Sous-titre', cls: 'is-wrap'}, {key: 'blocks', label: 'Blocs'}, {key: 'updated', label: 'Modifiée'}],
             items: list.map(s => ({thumb: !isTpl && s.cover ? A().mediaThumbHtml(s.cover) : `<span class="ui-card-ico">${esc(s.icon || '📒')}</span>`, name: `${isTpl ? '⭐ ' : ''}${s.title}`, open: `data-fi-open="${s.id}"`, attrs: `data-fi-row="${s.id}"${s.color ? ` style="--fi-c:${esc(s.color)}"` : ''}`,
-                sub: [s.subtitle || '', `${nb(s)} bloc${nb(s) > 1 ? 's' : ''}`].filter(Boolean).join(' · '),
+                sub: [s.subtitle || '', `${plural(nb(s), 'bloc')}`].filter(Boolean).join(' · '),
                 cells: {subtitle: s.subtitle || '', blocks: {text: String(nb(s)), sort: nb(s)}, updated: UI.listTableDate(s.updated_at || '')}}))});
     }
     function renderIndex(token, tpls = []) {
@@ -239,8 +240,8 @@
         if (asFolders && !ftree) { loadFolders().then(() => { if (isCurrent(token) && !Number(S().ficheId)) renderIndex(token, tpls); }); }
         A().$('#workspace').innerHTML = `<section class="page h-fi h-fi-index${asFolders ? ' is-folders' : ''}">
             ${ph}${tagBar}
-            ${asFolders && sheets.length ? foldersHtml(shown) : shown.length ? (asList ? indexTable(shown, false) : `<div class="h-fi-cards">${shown.map(s => `<button type="button" class="h-fi-card" data-fi-open="${s.id}" style="${s.color ? `--fi-c:${esc(s.color)}` : ''}">${s.cover ? `<span class="h-fi-cover">${A().mediaThumbHtml(s.cover)}</span>` : `<span class="h-fi-cover is-icon">${esc(s.icon || '📒')}</span>`}<strong>${esc(s.icon || '')} ${esc(s.title)}</strong><small>${esc(s.subtitle || '')}</small><small class="muted">${s.blocks} bloc${s.blocks > 1 ? 's' : ''}</small></button>`).join('')}</div>`) : sheets.length ? `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">🔍</span><span class="empty-line-text">${esc(i18n('Aucune fiche pour « {nm} »', {nm: filter.trim()}))}</span></p>` : A().emptyState({icon: '📒', text: 'Aucune fiche pour l’instant', hint: 'Une fiche rassemble texte, images, personnes, cartes et listes sur un sujet.', action: kiosk() ? null : {label: '＋ Nouvelle fiche', attrs: 'data-fi-new'}})}
-            ${tplShown.length && !kiosk() ? `<h3 class="h-fi-modhead">⭐ Mes modèles <small class="muted">— des fiches toutes prêtes à remplir, proposées dans « Nouvelle fiche »</small></h3>${asList ? indexTable(tplShown, true) : `<div class="h-fi-cards is-models">${tplShown.map(s => `<button type="button" class="h-fi-card" data-fi-open="${s.id}" style="${s.color ? `--fi-c:${esc(s.color)}` : ''}"><span class="h-fi-cover is-icon">${esc(s.icon || '📒')}</span><strong>⭐ ${esc(s.title)}</strong><small>${esc(s.subtitle || '')}</small><small class="muted">${s.blocks.length} bloc${s.blocks.length > 1 ? 's' : ''}</small></button>`).join('')}</div>`}` : ''}
+            ${asFolders && sheets.length ? foldersHtml(shown) : shown.length ? (asList ? indexTable(shown, false) : `<div class="h-fi-cards">${shown.map(s => `<button type="button" class="h-fi-card" data-fi-open="${s.id}" style="${s.color ? `--fi-c:${esc(s.color)}` : ''}">${s.cover ? `<span class="h-fi-cover">${A().mediaThumbHtml(s.cover)}</span>` : `<span class="h-fi-cover is-icon">${esc(s.icon || '📒')}</span>`}<strong>${esc(s.icon || '')} ${esc(s.title)}</strong><small>${esc(s.subtitle || '')}</small><small class="muted">${plural(s.blocks, 'bloc')}</small></button>`).join('')}</div>`) : sheets.length ? `<p class="empty-line"><span class="empty-line-ico" aria-hidden="true">🔍</span><span class="empty-line-text">${esc(i18n('Aucune fiche pour « {nm} »', {nm: filter.trim()}))}</span></p>` : A().emptyState({icon: '📒', text: 'Aucune fiche pour l’instant', hint: 'Une fiche rassemble texte, images, personnes, cartes et listes sur un sujet.', action: kiosk() ? null : {label: '＋ Nouvelle fiche', attrs: 'data-fi-new'}})}
+            ${tplShown.length && !kiosk() ? `<h3 class="h-fi-modhead">⭐ Mes modèles <small class="muted">— des fiches toutes prêtes à remplir, proposées dans « Nouvelle fiche »</small></h3>${asList ? indexTable(tplShown, true) : `<div class="h-fi-cards is-models">${tplShown.map(s => `<button type="button" class="h-fi-card" data-fi-open="${s.id}" style="${s.color ? `--fi-c:${esc(s.color)}` : ''}"><span class="h-fi-cover is-icon">${esc(s.icon || '📒')}</span><strong>⭐ ${esc(s.title)}</strong><small>${esc(s.subtitle || '')}</small><small class="muted">${plural(s.blocks.length, 'bloc')}</small></button>`).join('')}</div>`}` : ''}
         </section>`;
         const ws = A().$('#workspace');
         if (asList) ws.querySelectorAll('table.ui-ltab').forEach((tb, i) => UIx().listTableSort(tb, {bar: bar?.isConnected ? bar : null, map: {name: ['az', 'za'], updated: ['old', 'recent']}, key: i ? 'fiches-modeles' : 'fiches'}));
@@ -402,7 +403,7 @@
     async function newSheet() {
         let mine = []; const TPLS = allTpls();
         try { mine = (await api('topic_sheet_templates')).templates || []; } catch (_) {}
-        const tplCard = (v, t, i, extra = '') => `<label class="h-fi-tpl"><input type="radio" name="tpl" value="${v}" ${i === 0 ? 'checked' : ''} data-icon="${esc(t.icon || '📒')}"><span>${esc(t.icon || '📒')}</span><strong>${esc(t.name || t.title)}</strong><small>${esc(t.subtitle || (t.blocks.length ? `${t.blocks.length} bloc${t.blocks.length > 1 ? 's' : ''}` : 'Rien : tu ajoutes les blocs toi-même'))}</small>${extra}</label>`;
+        const tplCard = (v, t, i, extra = '') => `<label class="h-fi-tpl"><input type="radio" name="tpl" value="${v}" ${i === 0 ? 'checked' : ''} data-icon="${esc(t.icon || '📒')}"><span>${esc(t.icon || '📒')}</span><strong>${esc(t.name || t.title)}</strong><small>${esc(t.subtitle || (t.blocks.length ? `${plural(t.blocks.length, 'bloc')}` : 'Rien : tu ajoutes les blocs toi-même'))}</small>${extra}</label>`;
         const mineHtml = () => mine.length ? `<div class="h-fi-tpls">${mine.map(t => tplCard('u' + t.id, t, -1, `<span class="h-fi-tplact"><button type="button" class="h-bt" data-fi-tpledit="${t.id}" title="Modifier le modèle">✎</button><button type="button" class="h-bt" data-fi-tpldel="${t.id}" title="Supprimer le modèle">🗑</button></span>`)).join('')}</div>`
             : '<p class="empty-line h-fi-nomodel"><span class="empty-line-ico" aria-hidden="true">🗂️</span><span class="empty-line-text">Aucun modèle pour l’instant : dans une fiche, « ⧉ Dupliquer » → « ⭐ En faire un modèle ».</span></p>';
         ext.openDialog({eyebrow: 'FICHES', title: 'Nouvelle fiche', wide: true, submitLabel: 'Créer la fiche',
@@ -1391,7 +1392,7 @@
             bar?.setCount(`${A().plural(list.length, 'fiche')}${list.length !== sheets.length ? ` sur ${sheets.length}` : ''}`);
             if (!list.length) { box.innerHTML = A().emptyState({icon: '🔎', text: q.trim() ? i18n('Aucune fiche pour « {nm} »', {nm: q.trim()}) : 'Aucune fiche ne correspond', hint: q.trim() ? 'Vérifie l’orthographe, ou cherche un autre mot (titre, sous-titre).' : 'Retire un filtre.'}); return; }
             box.innerHTML = view === 'cards' && UI?.cardsHtml
-                ? UI.cardsHtml(list.map(x => ({thumb: `<span class="ui-card-ico">${esc(x.icon || '📒')}</span>`, name: x.title || 'Fiche sans titre', open: `data-fi-listopen="${x.id}"`, lines: [x.subtitle, `${x.blocks} bloc${x.blocks > 1 ? 's' : ''}`], when: x.updated_at, whenLabel: 'Modifiée'})))
+                ? UI.cardsHtml(list.map(x => ({thumb: `<span class="ui-card-ico">${esc(x.icon || '📒')}</span>`, name: x.title || 'Fiche sans titre', open: `data-fi-listopen="${x.id}"`, lines: [x.subtitle, `${plural(x.blocks, 'bloc')}`], when: x.updated_at, whenLabel: 'Modifiée'})))
                 : `<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Fiche</th><th>Sous-titre</th><th>Blocs</th><th>Modifiée</th></tr></thead><tbody>${list.map(s => `<tr><td><button type="button" class="table-link" data-fi-listopen="${s.id}">${esc((s.icon || '📒') + ' ' + s.title)}</button></td><td>${esc(s.subtitle || '')}</td><td>${s.blocks}</td><td>${fmtDate(s.updated_at)}</td></tr>`).join('')}</tbody></table></div>`;
             box.querySelectorAll('[data-fi-listopen]').forEach(b => b.addEventListener('click', () => { S().ficheId = Number(b.dataset.fiListopen); A().setModule('fiches'); }));
         };

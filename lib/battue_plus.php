@@ -310,7 +310,7 @@ function bplus_item_key(string $insee, string $alias, string $type, string $peri
 function bplus_merge(PDO $pdo, array $d, bool $dry): array
 {
     $data = is_array($d['data'] ?? null) ? $d['data'] : [];
-    if (($data['format'] ?? '') !== 'lcnda-battue-part' || !is_array($data['communes'] ?? null)) { throw new LcndaBadInput('Ce n’est pas une partie de battue.'); }
+    if (($data['format'] ?? '') !== 'lcnda-battue-part' || !is_array($data['communes'] ?? null)) { throw new LcndaBadInput('Ce fichier n’est pas un morceau de battue.'); }
     $from = bplus_str($d['from'] ?? '', 80); $map = is_array($d['map'] ?? null) ? $d['map'] : [];
     $target = bplus_target($pdo, $data, safe_int($d['battue_id'] ?? 0));
     $types = function_exists('battue_target_types') ? battue_target_types() : [];

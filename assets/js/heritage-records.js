@@ -16,7 +16,7 @@
     const empty = (text, o) => A().empty(text, o);
     const S = () => A().state;
     const fmt = (n, d = 0) => Number(n || 0).toLocaleString('fr-FR', {maximumFractionDigits: d});
-    const plural = (n, one, many) => `${fmt(n)} ${n > 1 ? many : one}`;
+    const plural = (n, one, many = one + 's') => (window.LCNDA_I18N && window.LCNDA_I18N.lang !== 'fr' ? window.LCNDA_I18N.plural(n, one, many) : `${fmt(n)} ${n > 1 ? many : one}`);
     // K5 : l’en-tête unique (app-pages.js) ; le sur-titre est l’endroit où l’on est, calculé d’après le menu
     const header = (eyebrow, title, intro, actions = '') => window.LCNDA_UI.pageHeader({title, help: intro || '', detail: !/^(LISTES|RÉGLAGES|ADN|RECHERCHE|STATISTIQUES)$/.test(eyebrow), actions: actions ? [actions] : []});
     const tools = (...args) => ext.tools ? ext.tools(...args) : '';
@@ -267,7 +267,7 @@
                 const metaTxt = meta.map(x => { const t = x.type === 'date' ? dateFr(rec.data[x.key]) : textOf(x, rec.data[x.key], people); return t ? (meta.length > 1 ? `${x.label} : ${t}` : t) : ''; }).filter(Boolean);
                 return `<article class="h-record h-trip ${done && r.status ? 'is-done' : ''}" data-rv-rec="${rec.id}"><header><div><strong>${r.status ? (done ? '✅ ' : (L.icon || '📇') + ' ') : ''}${esc(titleOf(rec))}</strong>${ext.labelChips(rec.labels)}
                     ${metaTxt.length ? `<div class="muted">${esc(metaTxt.join(' · '))}</div>` : ''}
-                    ${rec.steps ? `<div>${plural(rec.steps, stepWord, stepWord.replace(/(?<![sx])$/, 's'))} · ${fmt(rec.steps_done)} faite${rec.steps_done > 1 ? 's' : ''}${done && rec.done_at ? ` · fait le ${esc(dateFr(String(rec.done_at).slice(0, 10)))}` : ''}</div><div class="h-progress"><span style="width:${Math.round(100 * rec.steps_done / rec.steps)}%"></span></div>` : (done && rec.done_at && r.status ? `<div class="muted">fait le ${esc(dateFr(String(rec.done_at).slice(0, 10)))}</div>` : '')}
+                    ${rec.steps ? `<div>${plural(rec.steps, stepWord, stepWord.replace(/(?<![sx])$/, 's'))} · ${plural(rec.steps_done, 'faite')}${done && rec.done_at ? ` · fait le ${esc(dateFr(String(rec.done_at).slice(0, 10)))}` : ''}</div><div class="h-progress"><span style="width:${Math.round(100 * rec.steps_done / rec.steps)}%"></span></div>` : (done && rec.done_at && r.status ? `<div class="muted">fait le ${esc(dateFr(String(rec.done_at).slice(0, 10)))}</div>` : '')}
                     ${rec.media?.length && ext.thumbs ? ext.thumbs('rec-' + rec.id, rec.media.slice(0, 6)) : ''}</div>
                     <div class="page-actions compact">${r.sort === 'manual' ? `<button type="button" class="icon-button" data-rv-move="-1" title="Monter">↑</button><button type="button" class="icon-button" data-rv-move="1" title="Descendre">↓</button>` : ''}<button type="button" class="button small" data-rv-open>Ouvrir</button>${r.status ? `<button type="button" class="button small secondary" data-rv-status="${done ? 'todo' : 'done'}">${done ? 'Remettre ' + esc(r.todo.toLowerCase()) : esc(r.mark)}</button>` : ''}</div></header></article>`; }).join('')
                 || empty(data.rows.length ? (v.q ? 'Aucune fiche ne contient ce texte.' : `Aucune fiche dans « ${esc(v.filter === 'done' ? r.done : r.todo)} ».`) : `Aucune fiche pour l’instant. Crée la première avec « ${esc(r.new)} ».`)}</div></section>`;
@@ -343,7 +343,7 @@
                 if (coords.length > 1) paths.push({coords, color: '#0066cc', width: 2});
                 const ndone = items.filter(it => it.done).length;
                 if (!items.length) return;
-                put(`<section class="h-rec-steps-view"><h3>${esc(x.label)} <small class="muted">${plural(items.length, 'ligne', 'lignes')}${x.checkable !== false && items.length ? ` · ${fmt(ndone)} faite${ndone > 1 ? 's' : ''}` : ''}</small></h3>${x.checkable !== false && items.length ? `<div class="h-progress"><span style="width:${Math.round(100 * ndone / items.length)}%"></span></div>` : ''}
+                put(`<section class="h-rec-steps-view"><h3>${esc(x.label)} <small class="muted">${plural(items.length, 'ligne', 'lignes')}${x.checkable !== false && items.length ? ` · ${plural(ndone, 'faite')}` : ''}</small></h3>${x.checkable !== false && items.length ? `<div class="h-progress"><span style="width:${Math.round(100 * ndone / items.length)}%"></span></div>` : ''}
                     <ol class="h-rec-steplist">${items.map((it, i) => { const rows = x.fields.map(sf => { const h = valueHtml(sf, it[sf.key], people); return h ? `<div class="data-row"><dt>${esc(sf.label)}</dt><dd>${h}</dd></div>` : ''; }).join('');
                         return `<li class="${it.done ? 'is-done' : ''}"><div class="h-rec-step-title">${x.checkable !== false ? `<input type="checkbox" data-rd-step="${esc(x.key)}" data-i="${i}" ${it.done ? 'checked' : ''} title="Fait" aria-label="Fait">` : ''}<strong>${esc(x.item)} ${i + 1}</strong>${it.done ? ' <small class="muted">fait</small>' : ''}</div><dl class="data-list">${rows || '<p class="muted">Vide.</p>'}</dl></li>`; }).join('')}</ol></section>`);
                 return;

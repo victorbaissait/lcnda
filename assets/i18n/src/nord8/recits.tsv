@@ -882,7 +882,8 @@ La grille (dessin SVG) ¦ Desen (SVG çizim)
 L’aperçu brodé (image PNG) ¦ İşlenmiş önizleme (PNG görüntü)
 La grille à symboles et la liste des fils ¦ Simgeli desen ve iplik listesi
 {w} × {h} points · sur {cloth} : {cw} × {ch} cm (prévoir 5 cm de marge tout autour) ¦ {w} × {h} ilmek · kumaş: {cloth}, {cw} × {ch} cm (her yanda 5 cm pay bırak)
-{n} points ¦ {n} ilmek
+broderie|{n} points ¦ {n} ilmek
+{n} points ¦ {n} puan
 La gravure au laser ¦ Lazerle kazıma
 L’éventail des ancêtres en fichier SVG aux vraies dimensions, prêt pour une graveuse laser (gravure et découpe). ¦ Ataların yelpaze şeması, gerçek boyutlarda SVG dosyası olarak, bir lazer kazıma makinesine hazır (kazıma ve kesme).
 Les ancêtres de ¦ Ataları:
@@ -1267,8 +1268,9 @@ Quelle chanson chantait-on à la fin des repas ? ¦ Yemeklerin sonunda hangi şa
 Qu’est-ce que tu aimerais que tes arrière-petits-enfants sachent de toi ? ¦ Torunlarının çocuklarının senin hakkında ne bilmesini isterdin?
 Quel conseil donnerais-tu à quelqu’un de vingt ans ? ¦ Yirmi yaşındaki birine ne öğüt verirdin?
 Qu’est-ce qui a le plus changé dans ta vie ? ¦ Hayatında en çok ne değişti?
-{n} livre ¦ {n} livre
-{n} livres ¦ {n} livre
+monnaie|{n} livre ¦ {n} livre
+monnaie|{n} livres ¦ {n} livre
+{n} livres ¦ {n} kitap
 {n} franc ¦ {n} frank
 {n} francs ¦ {n} frank
 {n} euro ¦ {n} avro

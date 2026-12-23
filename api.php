@@ -7039,7 +7039,7 @@ function compute_issues(PDO $pdo): array
         // Même clé qu'avant : une exception déjà mémorisée reste valable.
         $issues[]=$age<=0
             ?['key'=>"young-parent:{$r['parent_id']}:{$r['child_id']}",'severity'=>'error','person_id'=>(int)$r['parent_id'],'title'=>'Parent né après son enfant','detail'=>"{$r['parent_name']} (né en {$r['parent_birth']}) est indiqué comme parent de {$r['child_name']} (né en {$r['child_birth']}) : date ou filiation à vérifier."]
-            :['key'=>"young-parent:{$r['parent_id']}:{$r['child_id']}",'severity'=>'warning','person_id'=>(int)$r['parent_id'],'title'=>'Âge parental improbable','detail'=>"{$r['parent_name']} aurait {$age} an".($age>1?'s':'')." à la naissance de {$r['child_name']}."];
+            :['key'=>"young-parent:{$r['parent_id']}:{$r['child_id']}",'severity'=>'warning','person_id'=>(int)$r['parent_id'],'title'=>'Âge parental improbable','detail'=>"{$r['parent_name']} aurait {$age} ".($age>1?'ans':'an')." à la naissance de {$r['child_name']}."];
     }
     $afterDeath=$pdo->query("SELECT c.id child_id,trim(c.first_name||' '||c.last_name) child_name,cb.year child_birth,p.id parent_id,trim(p.first_name||' '||p.last_name) parent_name,pd.year parent_death
       FROM family_children fc JOIN families f ON f.id=fc.family_id JOIN persons c ON c.id=fc.child_id

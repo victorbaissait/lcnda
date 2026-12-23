@@ -14,6 +14,7 @@
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const toast = (...a) => A().toast(...a);
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? String(v[k]) : m))); // 🌐 traduction (docs/I18N.md)
+    const plural = (n, one, many) => (window.LCNDA_I18N?.plural ? window.LCNDA_I18N.plural(n, one, many) : `${n} ${Math.abs(n) < 2 ? one : many || one + 's'}`);
     /** le nom affiché d'un objet du catalogue (un objet créé garde le nom qu'on lui a donné) */
     const nW = (n, one, many) => i18n(Math.abs(Number(n) || 0) < 2 ? one : many, {n: Number(n) || 0});
     const trName = l => (l?.[9]?.custom ? l[1] : i18n(l?.[1] || ''));
@@ -683,7 +684,7 @@
                         const best = new Map(); pack.items.forEach(it => { const key = it.path.replace(/\.[^.]+$/, '').toLowerCase().split('/').pop(); if (!best.has(key)) best.set(key, it); });
                         box.innerHTML = `${lt ? `<details class="h-hs-packlic"><summary>${i18n('Licence trouvée dans le pack')}${cc0 ? ' : <span class="h-hs-lic">CC0</span>' : ''}</summary><pre>${esc(lt)}</pre></details>` : '<p class="h-hs-onerr">Aucun fichier de licence dans le pack : vérifie sur le site de l’auteur qu’il est bien libre de droit.</p>'}
                             <div class="form-grid"><label>Licence<input name="plic" value="${cc0 ? 'CC0 1.0 (domaine public)' : ''}" placeholder="CC0 1.0 (domaine public)"></label><label>Auteur, source<input name="psrc" value="${esc(src)}" placeholder="ex. Kenney (kenney.nl)"></label><label>Adresse du pack (facultatif)<input name="purl" placeholder="https://…"></label><label>Ranger aussi dans ${catSel('pcat')}</label></div>
-                            <div class="h-hs-arrb"><b>${pack.items.length} modèle${pack.items.length > 1 ? 's' : ''}</b><button type="button" class="button small secondary" data-packall="1">Tout cocher</button><button type="button" class="button small secondary" data-packall="0">Tout décocher</button></div>
+                            <div class="h-hs-arrb"><b>${plural(pack.items.length, 'modèle')}</b><button type="button" class="button small secondary" data-packall="1">Tout cocher</button><button type="button" class="button small secondary" data-packall="0">Tout décocher</button></div>
                             <ul class="h-hs-packlist">${pack.items.map(it => `<li><label class="checkbox-line"><input type="checkbox" data-pk="${esc(it.path)}" ${best.get(it.path.replace(/\.[^.]+$/, '').toLowerCase().split('/').pop()) === it ? 'checked' : ''}> ${esc(it.path.split('/').pop())} <small class="muted">${esc(it.ext.toUpperCase())} · ${Math.max(1, Math.round(it.size / 1024))} Ko · ${esc(it.path.split('/').slice(0, -1).join('/'))}</small></label></li>`).join('')}</ul>
                             <button type="button" class="button" data-packgo>⤒ Importer les modèles cochés</button><p class="muted" data-packst></p>`;
                     } catch (err) { box.innerHTML = `<p class="h-hs-onerr">⚠️ ${esc(err.message)}</p>`; } finally { e.target.value = ''; } });

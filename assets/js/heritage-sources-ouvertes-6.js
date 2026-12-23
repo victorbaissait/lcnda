@@ -17,6 +17,7 @@
 (() => {
     'use strict';
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m))); // 🌐 app-i18n.js
+    const plural = (n, one, many) => (window.LCNDA_I18N?.plural ? window.LCNDA_I18N.plural(n, one, many) : `${n} ${Math.abs(n) < 2 ? one : many || one + 's'}`);
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const A = () => window.LCNDA_APP;
     const UI = () => window.LCNDA_UI;
@@ -295,7 +296,7 @@
                 const links = sp.parentElement; if (links && !free && sp !== links.lastElementChild && links.classList.contains('web-search-links')) links.appendChild(sp); // les payants à la fin de leur rubrique
             });
             panel.querySelectorAll('.web-search-group').forEach(g => { const all = g.querySelectorAll('.web-search-site'); if (!all.length) return; const h = [...all].every(s => s.hidden); if (g.hidden !== h) g.hidden = h; });
-            const c = panel.querySelector('[data-so6-free-count]'), ct = hidden ? `${hidden} site${hidden > 1 ? 's' : ''} payant${hidden > 1 ? 's' : ''} caché${hidden > 1 ? 's' : ''}` : ''; if (c && c.textContent !== ct) c.textContent = ct;
+            const c = panel.querySelector('[data-so6-free-count]'), ct = hidden ? plural(hidden, 'site payant caché', 'sites payants cachés') : ''; if (c && c.textContent !== ct) c.textContent = ct;
         });
         root.querySelectorAll?.('.web-search-editor').forEach(ed => {
             const list = ed.querySelector('.order-list'); if (!list) return;

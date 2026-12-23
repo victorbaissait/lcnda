@@ -882,7 +882,8 @@ La grille (dessin SVG) ¦ Mynstrið (SVG-teikning)
 L’aperçu brodé (image PNG) ¦ Saumaða forskoðunin (PNG-mynd)
 La grille à symboles et la liste des fils ¦ Táknamynstrið og listi yfir garnið
 {w} × {h} points · sur {cloth} : {cw} × {ch} cm (prévoir 5 cm de marge tout autour) ¦ {w} × {h} spor · á {cloth}: {cw} × {ch} cm (gerðu ráð fyrir 5 cm spássíu allan hringinn)
-{n} points ¦ Spor: {n}
+broderie|{n} points ¦ Spor: {n}
+{n} points ¦ {n} stig
 La gravure au laser ¦ Lasergröftur
 L’éventail des ancêtres en fichier SVG aux vraies dimensions, prêt pour une graveuse laser (gravure et découpe). ¦ Blævængur forfeðranna sem SVG-skrá í raunstærð, tilbúin fyrir lasergrafara (gröftur og skurður).
 Les ancêtres de ¦ Forfeður
@@ -1267,8 +1268,9 @@ Quelle chanson chantait-on à la fin des repas ? ¦ Hvaða lag var sungið í lo
 Qu’est-ce que tu aimerais que tes arrière-petits-enfants sachent de toi ? ¦ Hvað viltu að barnabarnabörnin þín viti um þig?
 Quel conseil donnerais-tu à quelqu’un de vingt ans ? ¦ Hvaða ráð myndirðu gefa tvítugri manneskju?
 Qu’est-ce qui a le plus changé dans ta vie ? ¦ Hvað hefur breyst mest í lífi þínu?
-{n} livre ¦ {n} livre
-{n} livres ¦ {n} livres
+monnaie|{n} livre ¦ {n} livre
+monnaie|{n} livres ¦ {n} livres
+{n} livres ¦ {n} bækur
 {n} franc ¦ {n} franki
 {n} francs ¦ {n} frankar
 {n} euro ¦ {n} evra

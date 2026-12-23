@@ -774,12 +774,16 @@
         if (st.fsecFocus) { // le cadre demandé : défilé jusqu'à lui (encore une fois quand les grands aperçus sont dessinés) et mis en évidence
             const id = st.fsecFocus; st.fsecFocus = '';
             const go = () => document.getElementById(id)?.scrollIntoView({block: 'start'});
-            SPOT.id = id; SPOT.until = Date.now() + 3000;
+            SPOT.id = id; SPOT.until = 0; SPOT.at = Date.now(); // (les 3 s se comptent quand le cadre est vraiment à l'écran : une page lente ne mange pas la mise en évidence)
             setTimeout(() => { go(); const h = document.getElementById(id)?.querySelector('h3'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({preventScroll: true}); } }, 50);
             setTimeout(go, 700);
         }
         // mis en évidence un moment (même si la page se redessine entre-temps)
-        const spot = () => { const el = SPOT.id && document.getElementById(SPOT.id); if (!el) return; const on = Date.now() < SPOT.until; el.classList.toggle('fsec-spot', on); if (on) setTimeout(spot, Math.max(50, SPOT.until - Date.now() + 20)); };
+        const spot = () => {
+            const el = SPOT.id && document.getElementById(SPOT.id); if (!el) return;
+            if (!SPOT.until) { if (Date.now() - SPOT.at > 20000) { SPOT.id = ''; return; } SPOT.until = Infinity; requestAnimationFrame(() => requestAnimationFrame(() => { SPOT.until = Date.now() + 3000; spot(); })); }
+            const on = Date.now() < SPOT.until; el.classList.toggle('fsec-spot', on); if (on && SPOT.until < Infinity) setTimeout(spot, Math.max(50, SPOT.until - Date.now() + 20));
+        };
         spot(); setTimeout(spot, 60);
     }
     ext.afterDesign = ext.afterDesign || [];

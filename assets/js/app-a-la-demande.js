@@ -98,7 +98,7 @@
         // 🎨 Étalonnage pro du montage vidéo : les calculs et l'écran, à la première ouverture d'un montage (heritage-studio-av.js : openVideo, recordMontage)
         etalonnage: ['app-etalonnage-engine.js?v=1', 'heritage-etalonnage-pro.js?v=1'],
         // 🧭 Données ouvertes en plus : le calcul et les écrans (app-donnees-ouvertes-plus.js : ensure())
-        donneesOuvertesPlus: ['app-donnees-ouvertes-plus-core.js?v=3', 'heritage-donnees-ouvertes-plus.js?v=3'],
+        donneesOuvertesPlus: ['app-donnees-ouvertes-plus-core.js?v=4', 'heritage-donnees-ouvertes-plus.js?v=4'],
         // 🗂 Cartes séparées : onglets du classeur, tableur, toutes les données, réglages, imports, côte à côte (heritage-cartes-separees.js, à l'ouverture d'une Carte à dessiner)
         cartesSeparees: ['heritage-cartes-separees-ui.js?v=3'],
         // 🖌 Carte à dessiner : calculs (formes, statistiques, krigeage, relief, chemins, modeleur, petits programmes), au premier clic (heritage-carte-calculs.js : need())

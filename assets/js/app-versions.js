@@ -20,7 +20,7 @@
     const UI = root.LCNDA_UI = root.LCNDA_UI || {};
     const A = () => root.LCNDA_APP || {};
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-    const plural = (n, w) => (A().plural ? A().plural(n, w) : `${n} ${w}${n > 1 ? 's' : ''}`);
+    const plural = (n, w, p) => (A().plural ? A().plural(n, w, p) : `${n} ${n > 1 ? p || w + 's' : w}`);
     const toast = (m, k, o) => (A().toast ? A().toast(m, k, o) : console.info(m));
     const T = (s, v) => (root.LCNDA_I18N?.t ? root.LCNDA_I18N.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)) : s));
 
@@ -201,7 +201,7 @@
                     <audio preload="auto" src="${esc(pa.src)}" data-vers-au="a"></audio><audio preload="auto" src="${esc(pb.src)}" data-vers-au="b"></audio></div>`;
             } else {
                 const d = diff(pa?.text ?? '', pb?.text ?? '');
-                inner = `<p class="muted ui-vers-sum">${d.same ? 'Les deux textes sont pareils.' : `${plural(d.added, 'mot')} ajouté${d.added > 1 ? 's' : ''}, ${plural(d.removed, 'mot')} retiré${d.removed > 1 ? 's' : ''}.`}</p><div class="ui-vers-two"><div>${head(va, la)}<div class="ui-vers-text" data-vers-left>${d.left || '<span class="muted">(vide)</span>'}</div></div><div>${head(vb, lb)}<div class="ui-vers-text" data-vers-right>${d.right || '<span class="muted">(vide)</span>'}</div></div></div>`;
+                inner = `<p class="muted ui-vers-sum">${d.same ? 'Les deux textes sont pareils.' : `${plural(d.added, 'mot ajouté', 'mots ajoutés')}, ${plural(d.removed, 'mot retiré', 'mots retirés')}.`}</p><div class="ui-vers-two"><div>${head(va, la)}<div class="ui-vers-text" data-vers-left>${d.left || '<span class="muted">(vide)</span>'}</div></div><div>${head(vb, lb)}<div class="ui-vers-text" data-vers-right>${d.right || '<span class="muted">(vide)</span>'}</div></div></div>`;
             }
             box.innerHTML = `<div class="ui-vers-ct"><b>⇄ Comparer</b> <span class="muted">${esc(la)} → ${esc(lb)}</span><button type="button" class="link-button" data-vers-uncheck>× Ne plus comparer</button></div>${inner}`;
             bindSlide(box); bindAb(box); drawWaves(box);

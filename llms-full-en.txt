@@ -4264,7 +4264,7 @@ HISCO sorts historical occupations into an international classification (Van Lee
 
 ### 🏠 How can I know the age of a house where an ancestor lived?
 
-Write the address on the fact (birth, residence, census…). The page shows the building’s construction year, floor area and materials, and says whether the house already existed at the time. Lists → “🏠 Age of houses”: an INSEE code and an address. Source: BDNB by CSTB, Licence Ouverte 2.0 ↗ https://www.data.gouv.fr/datasets/base-de-donnees-nationale-des-batiments/ — one pack per département, to install (Settings → 🗂 Data, large packs), then without Internet. The year is often an estimate from land registry files.
+Write the address on the fact (birth, residence, census…). The page shows the building’s construction year, floor area and materials, and says whether the house already existed at the time. Lists → “🏠 Age of houses”: the municipality (name or INSEE code) and an address. Source: BDNB by CSTB, Licence Ouverte 2.0 ↗ https://www.data.gouv.fr/datasets/base-de-donnees-nationale-des-batiments/ — one pack per département, to install (Settings → 🗂 Data, large packs), then without Internet. The year is often an estimate from land registry files.
 
 ### 🗣️ How do I find the Breton, Occitan, Basque or Alsatian name of a village?
 

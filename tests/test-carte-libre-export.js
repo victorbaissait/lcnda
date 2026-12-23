@@ -46,6 +46,7 @@ sb.window.LCNDA_APP = {api: async (action, q) => { apiCalls.push([action, q]); i
     undoToast: (msg, o) => { sb.window.__undo = {msg, undo: o.undo}; }, toast: m => { sb.window.__toast = m; }};
 sb.window.LCNDA_EXT = {diagramCartes: {load: async id => { assert.equal(id, 'fr-communes'); return {zones: ZONES}; }, inZone: (z, x, y) => x >= z.bbox[0] && x <= z.bbox[2] && y >= z.bbox[1] && y <= z.bbox[3]}};
 sb.window.localStorage = (() => { const m = new Map(); return {getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k)}; })();
+sb.window.LCNDA_I18N = require('../assets/js/app-i18n.js'); // les phrases passent par le moteur de l'app (« 1 événement », « 2 événements »)
 vm.createContext(sb);
 for (const f of ['heritage-diagrams-render.js', 'heritage-carte-libre.js', 'heritage-carte-libre-export.js', 'heritage-carte-libre-planche.js']) vm.runInContext(fs.readFileSync(path.join(appRoot, 'assets/js', f), 'utf8'), sb, {filename: f});
 const ext = sb.window.LCNDA_EXT, C = ext.carteLibre, E = ext.carteLibreExport, PL = ext.carteLibrePlanche;

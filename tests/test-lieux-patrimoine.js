@@ -132,7 +132,7 @@ echo json_encode(['aur' => $aur, 'tul' => $tul]);`], {cwd: root, encoding: 'utf8
             await monoParts(['lp_dico', 'lp_lieuxdits', 'lp_patrimoine']);
             const txt = await monoText();
             assert.match(txt, /Aurillac s’écrivait « Aureliacus » en 984/); assert.match(txt, /DicoTopo/);
-            assert.match(txt, /2 lieux-dits à Aurillac, dont 1 habités/); assert.match(txt, /données d’essai/);
+            assert.match(txt, /2 lieux-dits à Aurillac, dont 1 habité(?!s)/); assert.match(txt, /données d’essai/);
             assert.match(txt, /1 monument protégé et 1 objet protégé/);
             assert.ok(await p.$('a[href="https://pop.culture.gouv.fr/notice/palissy/PM99000001"]'));
         });

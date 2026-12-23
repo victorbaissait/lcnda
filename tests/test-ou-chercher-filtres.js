@@ -207,7 +207,8 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env: {...env, XSS}});
             assert.ok(await p.locator('.ui-listbar-menu', {hasText: 'En français seulement'}).count());
             await p.locator('.ui-listbar-menu input[data-lb-f="cats"][value="journaux"]').check();
             await p.keyboard.press('Escape');
-            await p.waitForFunction(() => document.querySelectorAll('.ouc-page .ouc-list .ouc-row').length === 6, null, {timeout: 10000}); // 4 🎖 + 2 📰 : l'un ou l'autre
+            await p.waitForFunction(() => document.querySelectorAll('.ouc-page .ouc-list .ouc-row').length === 6, null, {timeout: 10000}) // 4 🎖 + 2 📰 : l'un ou l'autre
+                .catch(async e => { throw new Error(e.message.split('\n')[0] + ' ' + JSON.stringify(await p.evaluate(() => ({cats: JSON.parse(localStorage.getItem('lcnda-listbar:recherche:ou_chercher') || '{}').f, lignes: [...document.querySelectorAll('.ouc-page .ouc-list .ouc-row')].map(x => x.innerText.replace(/\s+/g, ' ').slice(0, 90))})))); });
             if (SHOTS) await p.screenshot({path: path.join(SHOTS, 'ouf2-page-1440.png')});
         });
         await t('liste vide : ⚓ (tous écartés, avec les raisons) et 📰 + Pologne (aucun dans le registre)', async () => {

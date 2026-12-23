@@ -36,6 +36,7 @@ const sb = {window: {}, console, setTimeout, clearTimeout, Intl, Math, JSON, Dat
 sb.window.LCNDA_APP = {api: async (action, q) => { apiCalls.push([action, q]); if (action === 'map') return {points: q.tag === 'CENS' ? [{id: 5, is_private: 0, year: 1906, gedcom_tag: 'CENS', type_label: 'Recensement', person_id: 14, first_name: 'Paul', last_name: 'VALOMBRE', place_id: 1, name: 'Valombre', latitude: 45.83, longitude: 1.26}] : FAKE_MAP}; return {}; }};
 // une source arrivée avant le moteur (comme heritage-carte-libre-sources.js) : elle attend dans carteLibrePending
 sb.window.LCNDA_EXT = {carteLibrePending: [['essai_avant', {label: 'Avant', group: 'Essais', load: async () => ({type: 'FeatureCollection', features: []})}]]};
+sb.window.LCNDA_I18N = require('../assets/js/app-i18n.js'); // les phrases passent par le moteur de l'app (« 1 événement », « 2 événements »)
 vm.createContext(sb);
 for (const f of ['heritage-diagrams-render.js', 'heritage-carte-libre.js']) vm.runInContext(fs.readFileSync(path.join(appRoot, 'assets/js', f), 'utf8'), sb, {filename: f});
 const ext = sb.window.LCNDA_EXT, C = ext.carteLibre, R = ext.diagramRender;

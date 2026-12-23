@@ -67,8 +67,9 @@ Quelle chanson chantait-on à la fin des repas ? ¦ Какую песню пел
 Qu’est-ce que tu aimerais que tes arrière-petits-enfants sachent de toi ? ¦ Что бы ты хотел(а), чтобы твои правнуки знали о тебе? ¦ Що б ти хотів(ла), щоб твої правнуки знали про тебе?
 Quel conseil donnerais-tu à quelqu’un de vingt ans ? ¦ Какой совет ты дал(а) бы двадцатилетнему? ¦ Яку пораду ти дав(ла) б двадцятирічному?
 Qu’est-ce qui a le plus changé dans ta vie ? ¦ Что больше всего изменилось в твоей жизни? ¦ Що найбільше змінилося в твоєму житті?
-{n} livre ¦ {n} ливр ¦ {n} лівр
-{n} livres ¦ {n} ливр. ¦ {n} лівр.
+monnaie|{n} livre ¦ {n} ливр ¦ {n} лівр
+monnaie|{n} livres ¦ {n} ливр. ¦ {n} лівр.
+{n} livres ¦ Книги: {n} ¦ Книги: {n}
 {n} franc ¦ {n} франк ¦ {n} франк
 {n} francs ¦ {n} фр. ¦ {n} фр.
 {n} euro ¦ {n} евро ¦ {n} євро
@@ -1224,7 +1225,8 @@ La grille (dessin SVG) ¦ Схема (рисунок SVG) ¦ Схема (мал�
 L’aperçu brodé (image PNG) ¦ Вышитый вид (изображение PNG) ¦ Вишитий вигляд (зображення PNG)
 La grille à symboles et la liste des fils ¦ Схема с символами и список ниток ¦ Схема із символами та список ниток
 {w} × {h} points · sur {cloth} : {cw} × {ch} cm (prévoir 5 cm de marge tout autour) ¦ {w} × {h} крестиков · на {cloth}: {cw} × {ch} см (оставь 5 см запаса со всех сторон) ¦ {w} × {h} хрестиків · на {cloth}: {cw} × {ch} см (залиш 5 см запасу з усіх боків)
-{n} points ¦ Крестиков: {n} ¦ Хрестиків: {n}
+broderie|{n} points ¦ Крестиков: {n} ¦ Хрестиків: {n}
+{n} points ¦ Очков: {n} ¦ Очок: {n}
 La gravure au laser ¦ Лазерная гравировка ¦ Лазерне гравіювання
 L’éventail des ancêtres en fichier SVG aux vraies dimensions, prêt pour une graveuse laser (gravure et découpe). ¦ Веер предков в файле SVG в натуральную величину, готовый для лазерного гравёра (гравировка и резка). ¦ Віяло предків у файлі SVG у натуральну величину, готовий для лазерного гравера (гравіювання й різання).
 Les ancêtres de ¦ Предки: ¦ Предки:

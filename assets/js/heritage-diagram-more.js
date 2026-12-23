@@ -12,6 +12,7 @@
 (() => {
     'use strict';
     const i18n = (s, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : s);
+    const plural = (n, one, many) => (window.LCNDA_I18N?.plural ? window.LCNDA_I18N.plural(n, one, many) : `${n} ${Math.abs(n) < 2 ? one : many || one + 's'}`);
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const R = ext.diagramRender; if (!R?.KINDS) return;
     const A = () => window.LCNDA_APP;
@@ -167,7 +168,7 @@
         if (ser) ser.forEach((x, j) => { svg += `<path d="${line(XS[j])}" fill="none" stroke="${x.color}" stroke-width="2" stroke-dasharray="${['7 3', '2 3', '9 3 2 3', '4 4'][j]}" stroke-linejoin="round" data-dmo-line="more" data-dg-ser="${j}"/>`; }); // une courbe de plus, en pointillés (lisible aussi en noir et blanc)
         // une bulle par année (ou période) : naissances et décès
         const step = pts.length > 1 ? (pts[pts.length - 1].y - pts[0].y) / (pts.length - 1) : 1;
-        pts.forEach((p, i) => { if (p.y < from || p.y > to) return; const xa = X(p.y - step / 2), xb = X(p.y + step / 2); svg += `<rect x="${r2(xa)}" y="${r2(top)}" width="${r2(Math.max(.5, xb - xa))}" height="${r2(H)}" fill="#fff" fill-opacity="0">${tip(`${Math.round(p.y)}${step > 1.5 ? '–' + Math.round(p.y + step - 1) : ''} : ${fmt(p.b, 0)} naissance${p.b > 1 ? 's' : ''}, ${fmt(p.d, 0)} décès${ser ? ser.map((x, j) => `, ${x.name} ${fmt(p.x[j], 0)}`).join('') : ''}`)}</rect>`; });
+        pts.forEach((p, i) => { if (p.y < from || p.y > to) return; const xa = X(p.y - step / 2), xb = X(p.y + step / 2); svg += `<rect x="${r2(xa)}" y="${r2(top)}" width="${r2(Math.max(.5, xb - xa))}" height="${r2(H)}" fill="#fff" fill-opacity="0">${tip(`${Math.round(p.y)}${step > 1.5 ? '–' + Math.round(p.y + step - 1) : ''} : ${plural(p.b, 'naissance')}, ${plural(p.d, 'décès', 'décès')}${ser ? ser.map((x, j) => `, ${x.name} ${fmt(p.x[j], 0)}`).join('') : ''}`)}</rect>`; });
         if (o.yLabel) svg += T(labW, top - 2, o.yLabel, {size: fs * .8, fill: '#667', baseline: 'auto'});
         const legend = [{label: 'Naissances', color: cb, type: 'line', width: 3}, {label: 'Décès', color: cd, type: 'line', width: 3}, ...(ser ? ser.map(x => ({label: x.name, color: x.color, type: 'dash', width: 3})) : []), ...(o.excess !== false ? [{label: 'Plus de décès que de naissances', color: '#e1575966'}] : []),
             ...[...new Map(cr.map(c => [c.label, c.col])).entries()].slice(0, 8).map(([label, c]) => ({label, color: c + '55'}))];
@@ -305,8 +306,8 @@
         svg += T(half - 6, head - fs * .3, 'Hommes', {size: fs * .9, anchor: 'end', weight: 600, fill: cM, baseline: 'auto'}) + T(half + labW + 6, head - fs * .3, 'Femmes', {size: fs * .9, weight: 600, fill: cF, baseline: 'auto'});
         for (let i = 0; i < nb; i++) {
             const y = head + (nb - 1 - i) * (bh + 2), wm = cur.m[i] / max * half, wf = cur.f[i] / max * half;
-            svg += `<rect x="${r2(half - wm)}" y="${r2(y)}" width="${r2(wm)}" height="${r2(bh)}" fill="${cM}" data-pb="${i}" data-ps="m">${tip(`${labels[i]} : ${cur.m[i]} homme${cur.m[i] > 1 ? 's' : ''}`)}</rect>`;
-            svg += `<rect x="${r2(half + labW)}" y="${r2(y)}" width="${r2(wf)}" height="${r2(bh)}" fill="${cF}" data-pb="${i}" data-ps="f">${tip(`${labels[i]} : ${cur.f[i]} femme${cur.f[i] > 1 ? 's' : ''}`)}</rect>`;
+            svg += `<rect x="${r2(half - wm)}" y="${r2(y)}" width="${r2(wm)}" height="${r2(bh)}" fill="${cM}" data-pb="${i}" data-ps="m">${tip(`${labels[i]} : ${plural(cur.m[i], 'homme')}`)}</rect>`;
+            svg += `<rect x="${r2(half + labW)}" y="${r2(y)}" width="${r2(wf)}" height="${r2(bh)}" fill="${cF}" data-pb="${i}" data-ps="f">${tip(`${labels[i]} : ${plural(cur.f[i], 'femme')}`)}</rect>`;
             svg += T(half + labW / 2, y + bh / 2, labels[i], {size: Math.min(fs * .85, bh * .95), anchor: 'middle'});
             if (vals) svg += T(half - wm - 4, y + bh / 2, cur.m[i] ? fmt(cur.m[i], 0) : '', {size: Math.min(fs * .78, bh), anchor: 'end'}).replace('<text ', `<text data-pv="${i}" data-ps="m" `) + T(half + labW + wf + 4, y + bh / 2, cur.f[i] ? fmt(cur.f[i], 0) : '', {size: Math.min(fs * .78, bh)}).replace('<text ', `<text data-pv="${i}" data-ps="f" `);
         }
@@ -448,7 +449,7 @@
             if (showEdge && l.kind && !placedL.some(b => !(bx0[2] < b[0] || bx0[0] > b[2] || bx0[3] < b[1] || bx0[1] > b[3]))) placedL.push(bx0); else return;
             labs += T((X(l.i) + X(l.j)) / 2, (Y(l.i) + Y(l.j)) / 2, cut(l.kind, fs * 10, fs * .7), {size: fs * .7, anchor: 'middle', fill: mix(c, '#000000', .35), halo: '#ffffffd9'}); });
         nodes.forEach((n, i) => { const r = n.root ? fs * .85 : fs * (.45 + .25 * Math.min(1, n.deg / 6)), c = o.colorBy === 'none' ? '#55606e' : n.group ? gc.get(n.group) : '#9aa3ad';
-            pts += `<g transform="translate(${r2(X(i))} ${r2(Y(i))})"><circle r="${r2(r)}" fill="${c}" stroke="${n.root ? '#1d1d1f' : '#fff'}" stroke-width="${n.root ? 2.5 : 1.4}">${tip(`${n.name}${n.group ? ' · ' + n.group : ''} : ${n.deg} lien${n.deg > 1 ? 's' : ''}`)}</circle>${T(0, r + fs * .75, cut(n.name, fs * 11, fs * .82), {size: fs * .82, anchor: 'middle', weight: n.root ? 800 : 500, halo: '#ffffffcc'})}</g>`; });
+            pts += `<g transform="translate(${r2(X(i))} ${r2(Y(i))})"><circle r="${r2(r)}" fill="${c}" stroke="${n.root ? '#1d1d1f' : '#fff'}" stroke-width="${n.root ? 2.5 : 1.4}">${tip(`${n.name}${n.group ? ' · ' + n.group : ''} : ${plural(n.deg, 'lien')}`)}</circle>${T(0, r + fs * .75, cut(n.name, fs * 11, fs * .82), {size: fs * .82, anchor: 'middle', weight: n.root ? 800 : 500, halo: '#ffffffcc'})}</g>`; });
         const legend = kinds.filter(Boolean).slice(0, 12).map(k => ({label: i18n(k, {ctx: 'parente'}), color: kc.get(k), type: 'line', width: 3}));
         return {h: H, svg: `<g data-dmo-net="">${edges}${labs}${pts}</g>`, legend, desc: i18n('Graphe des cousinages : {n} personnes, {l} liens.', {n: nodes.length, l: links.length})};
     }
@@ -523,7 +524,7 @@
             if (vs) boxes += T(x + f * .9, y + f * 2.1, cut(vs, bw - f * 1.3, f * .78), {size: f * .78, style: 'italic', fill: '#6b5d4f'});
             boxes += T(x + f * .9, y + f * (vs ? 3.15 : 2.3), cut(info, bw - f * 1.3, f * .78), {size: f * .78, fill: '#55483b'});
             if (n.counts.length) { const cw = Math.min(f * 1.1, (bw - f * 1.4) / n.counts.length), base = y + bh - f * .35, hh = f * (vs ? 1.1 : 1.8);
-                n.counts.forEach((v, i) => { if (!v) return; const hgt = Math.max(1.5, hh * v / maxC); boxes += `<rect x="${r2(x + f * .9 + i * cw)}" y="${r2(base - hgt)}" width="${r2(Math.max(1, cw - 1.5))}" height="${r2(hgt)}" fill="${c}" fill-opacity=".75">${tip(`Génération ${i + 1} : ${v} porteur${v > 1 ? 's' : ''}`)}</rect>`; }); }
+                n.counts.forEach((v, i) => { if (!v) return; const hgt = Math.max(1.5, hh * v / maxC); boxes += `<rect x="${r2(x + f * .9 + i * cw)}" y="${r2(base - hgt)}" width="${r2(Math.max(1, cw - 1.5))}" height="${r2(hgt)}" fill="${c}" fill-opacity=".75">${tip(`Génération ${i + 1} : ${plural(v, 'porteur')}`)}</rect>`; }); }
             boxes += '</g>';
         });
         const legend = gens.slice(0, 10).map(g => ({label: i18n('Entre à la génération {g}', {g: String(g)}), color: gcol(g)}));
