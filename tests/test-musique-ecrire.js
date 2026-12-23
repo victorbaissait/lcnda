@@ -57,7 +57,7 @@ const probe = f => { const r = spawnSync('ffprobe', ['-v', 'error', '-show_entri
     const seed = php(String.raw`
 require 'lib/paths.php';
 $p = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p = null;
-require 'lib/bootstrap.php'; $pdo = db(); echo 'ok';`);
+require 'lib/bootstrap.php'; $pdo = db(); $pdo->exec("INSERT INTO persons(first_name, last_name, gender) VALUES('Jean', 'MAZAUD', 'male')"); echo 'ok';`); // une personne : sinon la page montre le tout premier lancement
     if (seed.status !== 0 || !String(seed.stdout).includes('ok')) { console.error(seed.stderr || seed.stdout); process.exit(1); }
     const sql = q => { const r = php(`require 'lib/paths.php'; $p = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); echo json_encode($p->query(${JSON.stringify(q)})->fetchAll(PDO::FETCH_ASSOC));`); if (r.status !== 0) throw new Error(r.stderr || r.stdout); return JSON.parse(r.stdout); };
 
@@ -192,16 +192,16 @@ require 'lib/bootstrap.php'; $pdo = db(); echo 'ok';`);
                 const p = await ctx.newPage(); p.setDefaultTimeout(90000); p.setDefaultNavigationTimeout(180000);
                 p.on('pageerror', e => errors.push('pageerror ' + e.message));
                 p.on('console', m => { if (m.type() === 'error' && !/net::|Failed to load resource|favicon/.test(m.text())) errors.push('console ' + m.text()); });
-                await p.addInitScript(() => { document.addEventListener('securitypolicyviolation', e => { (window.__csp = window.__csp || []).push(e.violatedDirective + ' ' + e.blockedURI); }); });
+                await p.addInitScript(() => { try { localStorage.setItem('genealogie-messages', '{"ms":20000}'); } catch (_) {} document.addEventListener('securitypolicyviolation', e => { (window.__csp = window.__csp || []).push(e.violatedDirective + ' ' + e.blockedURI); }); });
                 await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
                 await p.goto(base, {waitUntil: 'domcontentloaded'});
-                await p.waitForFunction(() => window.LCNDA_APP?.setModule && window.LCNDA_EXT?.musique?.open);
+                await p.waitForFunction(() => window.LCNDA_APP?.setModule && window.LCNDA_APP.state?.csrf && window.LCNDA_EXT?.musique?.open); // le jeton d’écriture arrive avec les données de départ
                 await p.evaluate(() => window.LCNDA_EXT.musique.open('tracks')); await p.waitForSelector('.mm-page [data-mm-content]', {timeout: 60000});
                 await p.waitForFunction(() => window.LCNDA_EXT.musiqueUI?.writeDialog);
                 const pick = [id.wav, id['nu-flac'], id.upload, id['enchaine.ogg']];
                 const before = {wav: fs.readFileSync(files.wav), flac: fs.readFileSync(files['nu-flac'])};
                 await p.evaluate(ids => window.LCNDA_EXT.musiqueUI.writeDialog(ids), pick);
-                await p.waitForSelector('dialog[open] .mm-wul li', {timeout: 30000});
+                await p.waitForSelector('dialog[open] .mm-wul li', {timeout: 30000}).catch(async e => { throw new Error(`la liste des fichiers : ${e.message.split('\n')[0]} (à l’écran : ${await p.evaluate(() => [...document.querySelectorAll('dialog[open]')].map(d => d.innerText.replace(/\s+/g, ' ').slice(0, 400)).join(' | ') || 'aucune fenêtre')} ; erreurs : ${errors.join(' | ') || 'aucune'})`); });
                 const list = await p.$$eval('dialog[open] .mm-wul li', l => l.map(x => ({ok: x.classList.contains('mm-wok'), text: x.textContent})));
                 assert.equal(list.filter(x => x.ok).length, 3, JSON.stringify(list)); assert.match(list.find(x => !x.ok).text, /dossier de musique suivi/);
                 assert.match(await p.textContent('dialog[open] [type=submit]'), /3 fichiers/);
@@ -211,8 +211,8 @@ require 'lib/bootstrap.php'; $pdo = db(); echo 'ok';`);
                 const st = await p.$$eval('dialog[open] .mm-wul li .mm-wst', l => l.map(x => x.textContent)); assert.deepEqual(st.filter(x => x === '✅').length, 2, st.join(' '));
                 assert.ok(!fs.readFileSync(files.wav).equals(before.wav) && !fs.readFileSync(files['nu-flac']).equals(before.flac), 'écrits');
                 await p.click('dialog[open] [data-h-close] >> nth=-1');
-                const undone = await p.evaluate(() => { const x = [...document.querySelectorAll('.ui-toast, .toast, [class*="toast"]')].reverse().find(y => /Étiquettes écrites dans 2 fichiers/.test(y.textContent)); const b = x && [...x.querySelectorAll('button')].find(z => /Annuler/.test(z.textContent)); if (b) b.click(); return !!b; });
-                assert.ok(undone, 'le toast ↶');
+                // la fenêtre fermée rend ses messages à la page un instant après (app.js, placeToastRegion)
+                await p.locator('.toast', {hasText: 'Étiquettes écrites dans 2 fichiers'}).locator('button', {hasText: 'Annuler'}).click({timeout: 15000});
                 for (let i = 0; i < 100 && !(fs.readFileSync(files.wav).equals(before.wav) && fs.readFileSync(files['nu-flac']).equals(before.flac)); i++) await new Promise(r => setTimeout(r, 200));
                 assert.ok(fs.readFileSync(files.wav).equals(before.wav) && fs.readFileSync(files['nu-flac']).equals(before.flac), '↶ : les deux reviennent octet pour octet');
                 unchanged('enchaine.ogg', odd['enchaine.ogg']);

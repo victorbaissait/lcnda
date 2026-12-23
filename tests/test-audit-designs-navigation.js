@@ -126,8 +126,8 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             await c2.close();
         });
 
-        const LOC = {a4: 'design_sheets', a1: 'design_sheets', a8: 'nav_menus', a3: 'nav_menus', a2: 'nav_menus', a6: 'look_msgs', a7: 'accessibilite'};
-        const SUB = {a8: /Listes/, a3: /Icônes/, a2: /Densité/, a7: /Mouvement/};
+        const LOC = {a4: 'design_sheets', a1: 'design_sheets', a8: 'look_formes', a3: 'look_formes', a2: 'look_formes', a6: 'look_formes', a7: 'accessibilite'};
+        const SUB = {a8: /Listes/, a3: /Icônes/, a2: /Densité/, a6: /Boutons/, a7: /Mouvement/};
         const showFrame = async id => {
             await go(page, '#maintenance/' + LOC[id], 2600);
             const sel = `[data-lcd-sec="${id}"] [data-lcd-v="avant"]`;

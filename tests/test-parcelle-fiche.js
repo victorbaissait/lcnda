@@ -165,7 +165,7 @@ console.log(`  ✓ Node et serveur : ${n} vérifications`);
             ok(/Section AB n° 185/.test(await dlg.locator('.cadr-hit').innerText()) && /2\s860\sm²/.test(await dlg.locator('.cadr-hit').innerText()) && await dlg.locator('.cadr-hit svg path').count() === 1, '« ab185 » : la parcelle, sa forme, sa surface');
             eq((await parcels()).length, 0, 'rien n’est relié ni créé sans le clic');
             await dlg.locator('[data-cadr-ref]').press('Enter'); await page.waitForTimeout(500); eq(await dlg.count(), 1, 'Entrée cherche, elle ne ferme pas la fenêtre');
-            await dlg.locator('.cadr-more summary').click(); await dlg.locator('[data-cadr-from]').fill('1887'); await t.calm(); await fits('dialog.cadr-dlg', 'fenêtre remplie'); await t.shot('fenetre');
+            await dlg.locator('.cadr-more').evaluate(d => { if (!d.open) d.querySelector('summary').click(); }); await dlg.locator('[data-cadr-from]').fill('1887'); await t.calm(); await fits('dialog.cadr-dlg', 'fenêtre remplie'); await t.shot('fenetre');
             await dlg.locator('[data-cadr-put]').click(); await page.waitForSelector(PB); await t.bring();
             const txt = await page.innerText(PB);
             ok(/Propriétaire de…/.test(txt) && /Section AB n° 185 · Tulle/.test(txt) && /depuis 1887/.test(txt), 'le bloc est sur la fiche ' + txt);

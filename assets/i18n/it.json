@@ -33524,6 +33524,7 @@
  "Ce fichier JSON n’est pas du GeoJSON (il faut « type »: « FeatureCollection »).": "Questo file JSON non è GeoJSON (serve «type»: «FeatureCollection»).",
  "Ce fichier KMZ ne peut pas être ouvert ici.": "Questo file KMZ non può essere aperto qui.",
  "ce fichier LibreOffice n’est pas un texte (c’est un classeur ou une présentation)": "questo file LibreOffice non è un testo (è un foglio di calcolo o una presentazione)",
+ "Ce fichier n’a pas de son lisible.": "Questo file non contiene alcun suono leggibile.",
  "Ce fichier n’a pas la taille d’une copie chiffrée LCNDA.": "Questo file non ha la dimensione di una copia cifrata LCNDA.",
  "Ce fichier n’a pas pu être lu : {e}": "Impossibile leggere questo file: {e}",
  "Ce fichier n’est ni du RIS (.ris) ni du BibTeX (.bib).": "Questo file non è né RIS (.ris) né BibTeX (.bib).",

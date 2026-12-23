@@ -55,7 +55,7 @@ function annonceCore() {
     const w = {LCNDA_EXT: {}, LCNDA_I18N: null};
     const doc = {body: {classList: {contains: () => false}}, documentElement: {lang: 'fr'}, addEventListener() {}};
     const sb = {window: w, document: doc, console, setTimeout, clearTimeout, URL, Blob: class {}, Image: class {}, navigator: {}, TextEncoder, TextDecoder};
-    Object.assign(w, sb); vm.createContext(sb); vm.runInContext(read('assets/js/heritage-annonce.js'), sb);
+    Object.assign(w, sb); w.LCNDA_NOMS_DATES = sb.LCNDA_NOMS_DATES = require('../assets/js/app-noms-dates.js'); /* le retrait des noms est celui de toute l'app */ vm.createContext(sb); vm.runInContext(read('assets/js/heritage-annonce.js'), sb);
     return w.LCNDA_EXT.annonce.core;
 }
 
@@ -195,7 +195,7 @@ echo json_encode(['inv' => (int) $pdo->lastInsertId(), 'lucie' => $lucie, 'paul'
             const res = await fetch(base + 'api.php?action=annonce_write', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({op: 'save', scope: 'inv', ref: seed.inv, draft: {title: 'CSRF'}})});
             assert.ok(res.status >= 400, `POST sans jeton : ${res.status}`);
             assert.equal(crypto.createHash('sha1').update(fs.readFileSync(dbFile)).digest('hex'), before, 'la base a changé');
-            assert.deepEqual(count('SELECT COUNT(*) FROM annonces'), [[0]]);
+            { const n = count('SELECT COUNT(*) FROM annonces'); assert.ok(n === null || n[0][0] === 0, 'aucune annonce écrite (la table elle-même ne naît qu’au premier enregistrement)'); }
         });
         if (!pw) { console.log('  – navigateur : sauté (Playwright absent)'); return; }
         console.log('🧨 Audit « Créer et partager » · navigateur');

@@ -238,6 +238,7 @@ const STATS_KINDS = ['columns', 'bars', 'stacked', 'stacked100', 'line', 'area',
                 const setLiving = on => p.evaluate(on => window.LCNDA_EXT.diagramTheme.save({ vivants: on }), on);
                 const want = { scatter: ['birth_death', 'couples'], sankey: ['geo:birth_death:county'], orgchart: ['anc:3', 'desc:2'], timeline: ['anc:3', 'kids'], chrono: ['story', 'anc:3'], kpi: ['ancestors', 'quality'], bullet: ['sourced', 'score'] };
                 // une personne vivante est masquée au départ : pas de frise sans date, et l'app dit où l'allumer (« Montrer aussi les vivants (seulement chez toi) »)
+                await setLiving(false); // le passage précédent (1 440 px) a pu laisser l'option allumée dans la base
                 await closeAll(); await p.evaluate(() => { document.querySelectorAll('.toast').forEach(x => x.remove()); window.LCNDA_EXT.openDiagramEditor(null, { kind: 'timeline' }); }); await p.waitForSelector('dialog[open] [data-dg-tab="app"]'); await p.click('dialog[open] [data-dg-tab="app"]'); await p.selectOption('dialog[open] [data-dg-kapp]', 'kids'); await p.click('dialog[open] [data-dg-kappgo]');
                 await p.waitForFunction(() => [...document.querySelectorAll('.toast')].some(x => /vivantes, donc masquées.*Montrer aussi les vivants/.test(x.textContent)), null, { timeout: 15000 });
                 await setLiving(true);

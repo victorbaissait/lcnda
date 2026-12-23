@@ -206,7 +206,7 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
         'genealogie-recueil-onglets': JSON.stringify({v: 1, tabs: {order: ['sommaire', 'pages'], hidden: ['sources'], def: 'pages'}, custom: []}),
     };
     // ce qui ne doit ni partir ni être effacé
-    const PRIVATE = {'genealogie-artist-keys': JSON.stringify({discogs: 'JETON-SECRET-123'}), 'lcnda-langue': 'fr', 'genealogie-tx-draft-new': 'mon brouillon', 'lcnda-journal-erreurs': '[]', 'lcnda-mode-simple-device': JSON.stringify({start: false})};
+    const PRIVATE = {'genealogie-artist-keys': JSON.stringify({discogs: 'JETONSECRET123'}), 'lcnda-langue': 'fr', 'genealogie-tx-draft-new': 'mon brouillon', 'lcnda-journal-erreurs': '[]', 'lcnda-mode-simple-device': JSON.stringify({start: false})};
     const lsAll = () => page.evaluate(ks => Object.fromEntries(ks.map(k => [k, localStorage.getItem(k)])), [...Object.keys(MINE), ...Object.keys(PRIVATE), 'genealogie-side-order', 'genealogie-dashboard-blocks', 'genealogie-design', 'lcnda-photomaps-shape']);
     const setLs = obj => page.evaluate(o => { for (const [k, v] of Object.entries(o)) { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } }, obj);
     const resetServer = keys => page.evaluate(async ks => {
@@ -230,7 +230,7 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             assert.equal(JSON.parse(preset.settings['genealogie-reglages-ouverts']).design, false, 'les sections repliées');
             for (const k of [...Object.keys(MINE), 'genealogie-side-order', 'genealogie-dashboard-blocks', 'genealogie-design']) assert.ok(k in preset.settings, `gardé : ${k}`);
             for (const k of Object.keys(PRIVATE)) assert.ok(!(k in preset.settings), `pas gardé : ${k}`);
-            assert.ok(!JSON.stringify(preset).includes('JETON-SECRET'), 'aucun jeton');
+            assert.ok(!JSON.stringify(preset).includes('JETONSECRET'), 'aucun jeton');
             assert.deepEqual(JSON.parse(preset.settings['lcnda-ld:hist_gares']), {crit: [], sort: 'name', dir: 'desc', view: 'table', hide: ['code'], gps: true}, 'la liste de données sans la recherche tapée');
             assert.deepEqual(JSON.parse(preset.settings['genealogie-side-order']), JSON.parse(MINE['lcnda-side-order']), 'Réordonner');
         });
@@ -239,7 +239,7 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             const all = [...Object.keys(MINE), 'genealogie-side-order', 'genealogie-dashboard-blocks', 'genealogie-design'];
             await page.evaluate(ks => ks.forEach(k => localStorage.removeItem(k)), all); await resetServer(all);
             await setLs({'genealogie-list-hidden': JSON.stringify(['media']), 'lcnda-sort:listes:persons': 'az', 'lcnda-cartes-couches': 'false', 'lcnda-photomaps-shape': 'square',
-                'lcnda-ld:hist_gares': JSON.stringify({q: 'brive', sort: 'code', gps: false}), 'genealogie-tx-aide-ia-place': 'dessous', 'genealogie-artist-keys': JSON.stringify({discogs: 'AUTRE-JETON'})});
+                'lcnda-ld:hist_gares': JSON.stringify({q: 'brive', sort: 'code', gps: false}), 'genealogie-tx-aide-ia-place': 'dessous', 'genealogie-artist-keys': JSON.stringify({discogs: 'AUTREJETONAMOI'})});
             await page.waitForTimeout(1500); await page.reload({waitUntil: 'load'}); await page.waitForTimeout(1000);
             before = await lsAll();
             assert.equal(before['genealogie-side-order'], null); assert.equal(before['lcnda-sort:listes:persons'], 'az');
@@ -249,10 +249,10 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             for (const k of ['genealogie-side-order', 'genealogie-dashboard-blocks', 'genealogie-design']) assert.equal(s[k], preset.settings[k], `revenu : ${k}`);
             assert.deepEqual(JSON.parse(s['lcnda-ld:hist_gares']), {q: 'brive', crit: [], sort: 'name', dir: 'desc', view: 'table', hide: ['code'], gps: true}, 'colonne GPS et tri revenus, la recherche tapée d’ici reste');
             assert.equal(s['lcnda-photomaps-shape'], null, 'un réglage absent de l’ensemble revient au départ');
-            // au démarrage, un jeton de l'ancien emplacement est rangé, chiffré, dans « 🔑 Mes clés » (heritage-mes-cles.js, migrate) : celui d'ici y reste, celui de l'ensemble ne revient nulle part
-            assert.equal(s['genealogie-artist-keys'], null, 'plus de jeton en clair dans le navigateur'); assert.ok(!(await page.evaluate(() => JSON.stringify({...localStorage}))).includes('JETON-SECRET'), 'le jeton d’avant ne revient pas');
+            // au démarrage, un jeton de l'ancien emplacement est rangé, chiffré, dans « 🔑 Mes clés » (heritage-mes-cles.js, migrate) : il y reste, et ne revient jamais en clair
+            assert.equal(s['genealogie-artist-keys'], null, 'plus de jeton en clair dans le navigateur'); assert.ok(!(await page.evaluate(() => JSON.stringify({...localStorage}))).includes('JETONSECRET'), 'le jeton d’avant ne revient pas');
             const cles = await page.evaluate(() => window.LCNDA_APP.api('mes_cles')), mine = cles.items.filter(i => i.service === 'discogs');
-            assert.equal(mine.length, 1, 'le jeton d’ici est gardé'); assert.match(mine[0].hint, /ETON$/, 'c’est bien celui d’ici'); assert.ok(!JSON.stringify(cles).includes('AUTRE-JETON'), 'jamais montré en entier');
+            assert.equal(mine.length, 1, 'une seule clé gardée'); assert.match(mine[0].hint, /T123$/, 'celle déjà rangée : une copie trouvée plus tard à l’ancien emplacement ne la remplace pas'); assert.ok(!JSON.stringify(cles).includes('JETON'), 'jamais montrée en entier');
             assert.equal(s['lcnda-langue'], 'fr'); assert.equal(s['genealogie-tx-draft-new'], 'mon brouillon', 'le brouillon reste');
             assert.equal(JSON.parse(s['genealogie-design']).preset, 'dark', 'le thème');
             await page.reload({waitUntil: 'load'}); await page.waitForTimeout(1200);

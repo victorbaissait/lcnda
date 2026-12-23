@@ -5798,7 +5798,7 @@ Ma musique → 📻 Radio de la famille → « Lancer la radio » : les morceaux
 
 ### 🎨 Ma musique : comment la personnaliser ?
 
-Ma musique → 🎨 Habillage et réglages : cinq habillages (Classique, Vinyle, Cassette, Poste TSF, Minimal), la couleur et le fond du lecteur, la visualisation (barres, onde, cercle ou rien), les panneaux (pochette, file, paroles, visualisation) qu’on glisse pour les ranger, l’aléatoire, le fondu, le volume égal, l’égaliseur. Les raccourcis (Espace, Alt + flèches…) se changent dans Maintenance › Raccourcis, et les touches multimédia du clavier marchent. Trois widgets du tableau de bord : le mini-lecteur, le morceau de l’ancêtre du jour, la liste en cours.
+Ma musique → 🎨 Habillage et réglages : cinq habillages (Classique, Vinyle, Cassette, Poste TSF, Minimal), la couleur et le fond du lecteur, la visualisation (barres, onde, cercle ou rien), les panneaux (pochette, file, paroles, visualisation) qu’on glisse pour les ranger, l’aléatoire, le fondu, le volume égal, l’égaliseur. Les raccourcis (Espace, Alt + flèches…) se changent dans Réglages → Raccourcis, et les touches multimédia du clavier marchent. Trois widgets du tableau de bord : le mini-lecteur, le morceau de l’ancêtre du jour, la liste en cours.
 
 ### 🎧 Écouter ensemble : que voient les invités du réseau de la maison ?
 

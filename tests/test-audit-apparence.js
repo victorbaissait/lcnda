@@ -88,7 +88,7 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
     const go = async (page, hash, ms = 1800) => { await page.goto(base + hash, {waitUntil: 'load'}); await page.waitForTimeout(ms); };
     const look = page => page.evaluate(() => { const de = document.documentElement, cs = getComputedStyle(de), v = n => cs.getPropertyValue(n).trim().toLowerCase();
         return {blue: v('--blue'), bg: v('--bg'), card: v('--card-bg'), size: de.style.fontSize, font: v('--font-family'), first: document.querySelector('#brand-firstname')?.textContent, last: document.querySelector('#brand-lastname')?.textContent, title: document.title}; });
-    const set = async (page, name, value) => { await page.evaluate(([n, v]) => { const f = document.querySelector(`#design-form [name="${n}"]`); f.value = v; f.dispatchEvent(new Event('input', {bubbles: true})); f.dispatchEvent(new Event('change', {bubbles: true})); }, [name, value]); await page.waitForTimeout(1200); };
+    const set = async (page, name, value) => { await page.evaluate(([n, v]) => { const f = document.querySelector(`#design-form [name="${n}"]`); f.value = v; f.dispatchEvent(new Event('input', {bubbles: true})); f.dispatchEvent(new Event('change', {bubbles: true})); }, [name, value]); /* le réglage est rangé un instant après (machine chargée : plus tard) */ await page.waitForFunction(([n, v]) => String(JSON.parse(localStorage.getItem('genealogie-design') || '{}')[n] ?? '') === String(v), [name, value], {timeout: 15000}).catch(() => {}); await page.waitForTimeout(1200); };
     const stored = page => page.evaluate(() => JSON.parse(localStorage.getItem('genealogie-design') || '{}'));
     try {
         await t('Thème et couleurs : chaque réglage change l’écran, « ✓ Enregistré », gardé après rechargement, ↺ remet comme au départ', async () => {
@@ -151,7 +151,7 @@ $p = null; require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding
             for (const [k, v] of BAD) {
                 const p = await open({inject: {[k]: v}});
                 for (const h of ['#personnes/1', '#maintenance/look_theme', '#maintenance/design_sheets', '#maintenance/nav_menus']) {
-                    await go(p, h, 2000);
+                    await go(p, h, 2000); await p.waitForFunction(() => (document.querySelector('#workspace')?.innerText || '').length > 40, null, {timeout: 15000}).catch(() => {});
                     assert.ok(await p.evaluate(() => (document.querySelector('#workspace')?.innerText || '').length > 40), `${k} = ${v} : ${h} vide`);
                 }
                 assert.equal(await p.evaluate(() => window.__xss || 0), 0, `${k} : rien d’exécuté`);

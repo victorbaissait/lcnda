@@ -444,7 +444,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env });
             });
             await t(`navigateur ${tag} : 🧩 regrouper les notaires tapés (propositions, « Appliquer à … »)`, async () => {
                 await pg.evaluate(() => window.LCNDA_EXT.complEtudes.group()); await pg.waitForSelector('dialog[open] .compl-ce-g', { timeout: 15000 });
-                const txt = await pg.textContent('dialog[open]'); assert.match(txt, /Me H\. Durand/); assert.match(txt, /notaire de Meymac/); assert.match(txt, /Appliquer à \d+ noms/);
+                const txt = await pg.textContent('dialog[open]'); assert.match(txt, /Me H\. Durand/); assert.match(txt, /notaire de Meymac/); assert.match(txt, /Appliquer à \d+ noms?\b/);
                 await shot(pg, `A3-regrouper-${tag}`); await closeAll(pg);
             });
             await t(`navigateur ${tag} : 📁 Dossier → « Étude de notaire » (menu de choix limité aux études) ; ⚠️ bandeau dans ✉️ Écrire`, async () => {

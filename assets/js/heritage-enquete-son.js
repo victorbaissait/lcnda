@@ -164,7 +164,7 @@
         if (Number(resp.headers.get('content-length')) > MAX_BYTES) throw tooLong();
         const buf = await resp.arrayBuffer(); if (buf.byteLength > MAX_BYTES) throw tooLong();
         const AC = window.AudioContext || window.webkitAudioContext; if (!AC) throw new Error(T('Ce navigateur ne sait pas lire le son.'));
-        const ac = new AC(); try { const ab = await ac.decodeAudioData(buf); const n = Math.min(ab.length, Math.round(ab.sampleRate * MAX_SECONDS)), ch = []; for (let c = 0; c < Math.min(2, ab.numberOfChannels); c++) ch.push(ab.getChannelData(c).slice(0, n)); return {ch, sr: ab.sampleRate, cut: ab.length > n, total: ab.duration}; } finally { try { ac.close(); } catch (_) {} }
+        const ac = new AC(); try { const ab = await ac.decodeAudioData(buf).catch(() => { throw new Error(T('Ce fichier n’a pas de son lisible.')); }); const n = Math.min(ab.length, Math.round(ab.sampleRate * MAX_SECONDS)), ch = []; for (let c = 0; c < Math.min(2, ab.numberOfChannels); c++) ch.push(ab.getChannelData(c).slice(0, n)); return {ch, sr: ab.sampleRate, cut: ab.length > n, total: ab.duration}; } finally { try { ac.close(); } catch (_) {} }
     }
     /** les constats (texte et indice prêt à garder) d'après les mesures */
     function findings(a, cut) {

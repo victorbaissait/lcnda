@@ -215,7 +215,7 @@ require 'lib/bootstrap.php'; db(); echo 'ok';`], {cwd: root, encoding: 'utf8', e
         await serve(tmp);
         await t('Réglages → Apparence : 32 langues ; choisir le norvégien, puis ↶ Annuler remet le français', async () => {
             const page = await open();
-            await page.evaluate(() => { window.LCNDA_APP.state.regATab = {...(window.LCNDA_APP.state.regATab || {}), look_theme: 'Langue'}; }); /* la langue : son onglet */ await go(page, 'maint', 'look_theme'); await page.waitForTimeout(1200);
+            await page.evaluate(() => { window.LCNDA_APP.state.regATab = {...(window.LCNDA_APP.state.regATab || {}), look_theme: 'Langue, noms, dates, unités'}; }); /* la langue : son onglet */ await go(page, 'maint', 'look_theme'); await page.waitForTimeout(1200);
             const nav0 = await page.evaluate(() => document.querySelector('.main-nav').innerText);
             const opts = await page.$$eval('select[data-lc-lang] option', o => o.map(x => x.value + ':' + x.textContent));
             assert.equal(opts.length, 32); assert.ok(opts.some(o => /^sk:.*Slovenčina/.test(o)) && opts.some(o => /^nb:.*Norsk \(bokmål\)/.test(o)), opts.join(' '));

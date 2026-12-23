@@ -163,7 +163,7 @@ echo "ok";`], {cwd: appRoot, encoding: 'utf8', env: envFor(dir)});
         await t('navigateur : enregistré avec le diagramme ; le SVG enregistré (export) pareil ; la police mise dans le fichier ; repris par le Studio d’animation', async () => {
             let ok = false; for (let i = 0; i < 40 && !ok; i++) { ok = await p.evaluate(n => window.LCNDA_APP.api('diagrams').then(r => (r.diagrams || []).some(d => d.name === n && d.spec?.o?.tx?.src?.hide)), NAME); if (!ok) await p.waitForTimeout(500); }
             assert.ok(ok, 'enregistré tout seul (« ✓ Enregistré »)');
-            const r2 = await p.evaluate(async n => { const d = (await window.LCNDA_APP.api('diagrams')).diagrams.find(x => x.name === n && x.spec?.o?.tx?.src?.hide); const svg = await window.LCNDA_EXT.diagramSvg(d.id);
+            const r2 = await p.evaluate(async n => { const d = (await window.LCNDA_APP.api('diagrams')).diagrams.find(x => x.name === n && x.spec?.o?.tx?.src?.hide); d.spec = {...d.spec, kind: d.kind}; const svg = await window.LCNDA_EXT.diagramSvg(d.id);
                 const emb = await window.LCNDA_FONTS.embedSvg(svg); const an = await window.LCNDA_EXT.animRender.diagramSvgAt({id: 'sx', type: 'diagram', spec: d.spec, dur: 4, minText: 0}, 640, 360, .5, 1);
                 const an2 = await window.LCNDA_EXT.animRender.diagramSvgAt({id: 'sx2', type: 'diagram', spec: d.spec, dur: 4, minText: 0, els: {dgNote: {text: 'Dans la vidéo, les MAZAUD'}, dgSource: {text: 'Source : registres'}}}, 640, 360, .5, 1);
                 return {tx: d.spec.o.tx, svg, emb: /@font-face\{font-family:"Atkinson Hyperlegible"[^}]*data:/.test(emb), an: an.svg, an2: an2.svg}; }, NAME);

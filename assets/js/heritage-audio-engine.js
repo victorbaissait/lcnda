@@ -28,7 +28,7 @@
     /* ═════ Contexte, lecture d'un fichier ═════ */
     let AC = null;
     E.ctx = () => (AC && AC.state !== 'closed') ? AC : (AC = new (window.AudioContext || window.webkitAudioContext)());
-    E.decode = async ab => E.ctx().decodeAudioData(ab);
+    E.decode = async ab => { try { return await E.ctx().decodeAudioData(ab); } catch (_) { throw new Error(i18n('Ce fichier n’a pas de son lisible.')); } }; // le navigateur, lui, ne le dit qu'en anglais
     E.load = async src => { const r = await fetch(src); if (!r.ok) throw new Error('Fichier introuvable.'); return E.decode(await r.arrayBuffer()); };
     // une cassette d'une heure pèse plus d'un Go par copie : ce que ↶ et les étapes déjà calculées gardent est borné, sinon l'onglet manque de mémoire et s'arrête
     E.KEEP_BYTES = 1e9;

@@ -44,7 +44,8 @@
     }
     /** un son ou une vidéo → Float32Array 16 kHz mono (tout se fait ici) */
     async function pcm16k(blob) {
-        const AC = window.AudioContext || window.webkitAudioContext, ac = new AC(), buf = await ac.decodeAudioData(await blob.arrayBuffer()); ac.close?.();
+        const AC = window.AudioContext || window.webkitAudioContext, ac = new AC(); let buf;
+        try { buf = await ac.decodeAudioData(await blob.arrayBuffer()); } catch (_) { const m = 'Ce fichier n’a pas de son lisible.'; throw new Error(window.LCNDA_I18N ? window.LCNDA_I18N.t(m) : m); } finally { ac.close?.(); } // le navigateur, lui, ne le dit qu'en anglais
         const len = Math.ceil(buf.duration * 16000), off = new OfflineAudioContext(1, Math.max(1, len), 16000), src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start();
         const out = await off.startRendering(); return {pcm: out.getChannelData(0), duration: buf.duration};
     }

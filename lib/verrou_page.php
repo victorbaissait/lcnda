@@ -81,7 +81,7 @@ $lang = i18n_page_lang();
 </main>
 <script<?= csp_nonce_attr() ?>>window.LCNDA_GENEALOGY = <?= json_encode(glock_key()) ?>; window.INSTALL_CSRF = <?= json_encode(csrf_token()) ?>; window.LCNDA_GLOCK_SCREEN = true;</script>
 <?= i18n_page_script(csp_nonce()) ?>
-<script src="assets/js/app-i18n.js?v=50"></script>
+<script src="assets/js/app-i18n.js?v=51"></script>
 <script src="assets/js/app-verrou-ecran.js?v=2"></script>
 </body>
 </html>

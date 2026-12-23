@@ -14,6 +14,8 @@
     const ndName = (p, legacy, o) => (globalThis.LCNDA_NOMS_DATES?.nameOr ? globalThis.LCNDA_NOMS_DATES.nameOr(p, legacy, o) : legacy); // ✍️ Noms et dates : sans réglage, le nom comme avant
     const i18n = (s, v) => (typeof window !== 'undefined' && window.LCNDA_I18N ? window.LCNDA_I18N.t(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : s)); // 🌐 traduction (docs/I18N.md)
     const UIL = () => (window.LCNDA_I18N && window.LCNDA_I18N.lang !== 'fr' ? window.LCNDA_I18N.locale() : 'fr-FR'); // 🌐 nombres selon la langue
+    /** un son décodé ; illisible : dit en français (le navigateur, lui, ne le dit qu'en anglais) */
+    const decodeSon = async (ctx, ab) => { try { return await ctx.decodeAudioData(ab); } catch (_) { throw new Error(i18n('Ce fichier n’a pas de son lisible.')); } };
     const A = () => window.LCNDA_APP;
     const ext = window.LCNDA_EXT = window.LCNDA_EXT || {};
     const UIx = () => window.LCNDA_UI || {};
@@ -151,7 +153,7 @@
         let projId = proj?.id || 0, projName = proj?.name || '';
         let buf;
         const loading = toast('Ouverture du son…');
-        try { if (carry?.buf) buf = carry.buf; else { const res = await fetch(media.src || url(media.filename)); if (!res.ok) throw new Error('Fichier introuvable.'); buf = await ctx.decodeAudioData(await res.arrayBuffer()); } }
+        try { if (carry?.buf) buf = carry.buf; else { const res = await fetch(media.src || url(media.filename)); if (!res.ok) throw new Error('Fichier introuvable.'); buf = await decodeSon(ctx, await res.arrayBuffer()); } }
         catch (e) { toast('Impossible de lire ce son : ' + e.message, 'error'); return; }
         void loading;
         const history = [], future = [];
@@ -363,7 +365,7 @@
                 if (k === 'mono') { if (ch === 1) { toast('Le son est déjà en mono.'); return; } setBuf(await through(buf, null, {ch: 1})); }
                 if (k === 'insert') {
                     const other = await pickOther('audio'); if (!other) return;
-                    const ab = await (await fetch(other.src)).arrayBuffer(), ob = await resample(await ctx.decodeAudioData(ab), sr, ch);
+                    const ab = await (await fetch(other.src)).arrayBuffer(), ob = await resample(await decodeSon(ctx, ab), sr, ch);
                     const pos = await choose2('', {title: i18n('Où mettre « {name} » ?', {name: other.title}), a: i18n('À la fin'), b: i18n('Au repère orange ({time})', {time: fmt(cursor)})}); if (!pos) return;
                     const where = pos === 'a' ? buf.length : Math.round(cursor * sr);
                     setBuf(concatBufs([sliceBuf(buf, 0, where), ob, sliceBuf(buf, where, buf.length)].filter(b => b.length > 1), ch, sr));
@@ -380,7 +382,7 @@
             try {
                 const fd = new FormData(); fd.append('file', f, f.name); fd.append('kind', 'audio'); fd.append('title', f.name.replace(/\.[^.]+$/, '')); fd.append('csrf', S().csrf);
                 const r = await fetch('api.php?action=retouch_media', {method: 'POST', body: fd, headers: {'X-CSRF-Token': S().csrf}}); const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || 'envoi impossible');
-                const ob = await resample(await ctx.decodeAudioData(await f.arrayBuffer()), buf.sampleRate, buf.numberOfChannels), at = buf.length;
+                const ob = await resample(await decodeSon(ctx, await f.arrayBuffer()), buf.sampleRate, buf.numberOfChannels), at = buf.length;
                 setBuf(concatBufs([buf, ob], buf.numberOfChannels, buf.sampleRate)); sel = {a: at / buf.sampleRate, b: buf.duration}; draw();
                 toast(`« ${f.name} » est dans les Médias et ajouté à la fin (il est sélectionné).`);
             } catch (err) { toast(`${f.name} : ${err.message}`, 'error'); }
@@ -1007,7 +1009,7 @@
         const blob = await new Promise(r => { rec.onstop = () => r(new Blob(chunks, {type: mime.split(';')[0]})); rec.stop(); });
         eng.destroy();
         const ac = new (window.AudioContext || window.webkitAudioContext)();
-        try { return await ac.decodeAudioData(await blob.arrayBuffer()); } finally { ac.close(); }
+        try { return await decodeSon(ac, await blob.arrayBuffer()); } finally { ac.close(); }
     }
 
     /* 📐 Stabilisation : de quoi l'image a bougé d'une image à la suivante (déplacement d'ensemble, en pixels de l'image réduite) */
@@ -1079,7 +1081,7 @@
     /** Décode le son d'un fichier (de from à to) et repère ses temps (temps de la source) */
     async function detectBeats(src, from, to, onStep) {
         const r = await fetch(src); if (!r.ok) throw new Error('son introuvable');
-        const ac = new OfflineAudioContext(1, 2, 11025), ab = await ac.decodeAudioData(await r.arrayBuffer()), sr = ab.sampleRate;
+        const ac = new OfflineAudioContext(1, 2, 11025), ab = await decodeSon(ac, await r.arrayBuffer()), sr = ab.sampleRate;
         const a = Math.max(0, Math.floor(from * sr)), b = Math.min(ab.length, Math.ceil(Math.min(to, from + 600) * sr)), x = new Float32Array(Math.max(0, b - a));
         for (let ch = 0; ch < ab.numberOfChannels; ch++) { const d = ab.getChannelData(ch); for (let i = 0; i < x.length; i++) x[i] += d[a + i] / ab.numberOfChannels; }
         const res = await beatsOf(x, sr, onStep);

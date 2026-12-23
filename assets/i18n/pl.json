@@ -33667,6 +33667,7 @@
  "Ce fichier JSON n’est pas du GeoJSON (il faut « type »: « FeatureCollection »).": "Ten plik JSON nie jest GeoJSON (potrzebne „type”: „FeatureCollection”).",
  "Ce fichier KMZ ne peut pas être ouvert ici.": "Tego pliku KMZ nie można tu otworzyć.",
  "ce fichier LibreOffice n’est pas un texte (c’est un classeur ou une présentation)": "ten plik LibreOffice nie jest tekstem (to arkusz lub prezentacja)",
+ "Ce fichier n’a pas de son lisible.": "Ten plik nie zawiera czytelnego dźwięku.",
  "Ce fichier n’a pas la taille d’une copie chiffrée LCNDA.": "Ten plik nie ma rozmiaru zaszyfrowanej kopii LCNDA.",
  "Ce fichier n’a pas pu être lu : {e}": "Nie udało się odczytać pliku: {e}",
  "Ce fichier n’est ni du RIS (.ris) ni du BibTeX (.bib).": "Ten plik nie jest ani RIS (.ris), ani BibTeX (.bib).",

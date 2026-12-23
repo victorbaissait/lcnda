@@ -23,6 +23,8 @@ const { spawn, spawnSync } = require('node:child_process');
 const { findPhp, devBundledPhp, phpRuntimeArgs } = require('../electron/php-server');
 
 const appRoot = path.resolve(__dirname, '..');
+/** trois paquets de données fabriqués sur GitHub (donnees-ouvertes-plus.yml, osm-france.yml lot H) : tant que le fichier n'est pas dans le dossier, l'écran le dit et la réponse 404 est normale */
+const pasFait = r => { const m = /^\/assets\/data\/((?:dop-sncf-lignes|dop-hisco|th-osm-gares)\.json\.gz)$/.exec(new URL(r.url()).pathname); return !!m && r.status() === 404 && !fs.existsSync(path.join(appRoot, 'assets/data', m[1])); };
 const phpPath = findPhp([devBundledPhp()]);
 if (!phpPath) { console.log('— PHP absent : test sauté'); process.exit(0); }
 const SHOTS = process.env.SHOTS || '';
@@ -103,7 +105,7 @@ echo 'ok';`], { cwd: appRoot, encoding: 'utf8', env, maxBuffer: 1 << 26 });
             let errs = [];
             page.on('pageerror', e => errs.push('pageerror ' + e.message));
             page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push('console.error ' + m.text().slice(0, 300)); });
-            page.on('response', r => { if (r.status() >= 400 && r.url().startsWith(base)) errs.push(`HTTP ${r.status()} ${r.url().slice(base.length)}`); });
+            page.on('response', r => { if (r.status() >= 400 && r.url().startsWith(base) && !pasFait(r)) errs.push(`HTTP ${r.status()} ${r.url().slice(base.length)}`); });
             page.on('dialog', d => { errs.push('fenêtre du navigateur ' + d.message().slice(0, 80)); d.dismiss().catch(() => {}); });
             await page.goto(base); await page.waitForFunction(() => window.LCNDA_APP?.state?.csrf, null, { timeout: 30000 });
             await page.waitForTimeout(800);
