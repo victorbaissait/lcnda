@@ -17,7 +17,7 @@
  *   matters: ['bois', …], pieces: ['jeton', …], people: c → nombre d'ancêtres à prendre, scope (true : choisir les personnes), pick(liste, c, rand) → liste (ranger ou choisir les ancêtres), fields: [champs du jeu], ready: [ensembles prêts],
  *   cut(c) → [nombre de pions à découper par joueur], secret (true : chaque téléphone a sa propre image), live(s, c) → bool (redessiné sans arrêt),
  *   panel(s, c, v) → html sous le plateau, onPanel(root, {move, note, refresh, signal, s, c})})
- * UN CHAMP — {k, label, type: 'radio' | 'select' | 'range' | 'check' | 'color' | 'text' | 'area' | 'matter' | 'piece' | 'person', def, choices: [[valeur, texte, '✓ … · ✗ …']], min, max, step, unit,
+ * UN CHAMP — {k, label, type: 'radio' | 'select' | 'range' | 'check' | 'color' | 'text' | 'area' | 'matter' | 'piece' | 'person' ({id, name}) | 'media' (une image de la base : {id, name, src} ; l'image chargée arrive dans v.media[k]), def, choices: [[valeur, texte, '✓ … · ✗ …']], min, max, step, unit,
  *   max (longueur d'un texte), ph, help, sw(D, g, valeur, l, h) (la vignette d'un choix 'matter' ou 'piece' propre au jeu), adv, group, look (l'allure seulement : se change pendant la partie), when(c) → bool}
  * LE MOTEUR — (sans écran ; l'état s est du JSON ; X = {rand, people, seed, n, i} : toujours tirer au sort avec X.rand, jamais Math.random)
  *   size(c) → [L, H] · create(c, X) → s (s.turn : à qui, s.over) · legal(s, c) → [coups] · play(s, m, c, X) → {anim: {ms}, say: [texte, variables], snd}
@@ -27,7 +27,7 @@
  *   facultatif : aim(s, c) → {from: [x, y], reach, back, a: [min, max, pas], f: [min, max, pas], a0, f0, al, fl, go, help} et aimMove(s, c, {a, f}) → coup · dropAt(s, c, sel, {x, y}) → coup ·
  *   lines(s, c, i) → [[texte, variables]] (ce que le téléphone du joueur i écrit pour lui seul : ses cartes…) · hint(s, c, X) → coup · best(s, c) → {v, label, low} (le record d'une partie seul)
  * CE QUE draw REÇOIT — v = {D (dessins), W, H, sel, pts, t (0 → 1 pendant un déplacement), m (le coup joué), info, prev (l'état d'avant), hint (coup conseillé), last (dernier coup), people, names, colors,
- *   me (le joueur qui regarde, sur son téléphone), big, contrast, sign, print, light, line, aim: {a, f}, now, size(n) → taille d'un texte, cache(nom, dessin) → image gardée, T, say}
+ *   me (le joueur qui regarde, sur son téléphone), big, contrast, sign, print, light, line, aim: {a, f}, now, media: {champ: image chargée}, size(n) → taille d'un texte, cache(nom, dessin) → image gardée, T, say}
  */
 (() => {
     'use strict';
@@ -78,6 +78,7 @@
             else if (f.type === 'color') c[f.k] = hexOk(v) ? String(v).toLowerCase() : f.def || '';
             else if (f.type === 'text' || f.type === 'area') c[f.k] = String(v ?? f.def ?? '').slice(0, f.max || (f.type === 'area' ? 4000 : 120));
             else if (f.type === 'person') c[f.k] = v && Number(v.id) > 0 ? {id: Number(v.id), name: String(v.name || '').slice(0, 120)} : null;
+            else if (f.type === 'media') c[f.k] = v && Number(v.id) > 0 && typeof v.src === 'string' && /^media\/[^"'()\\\s]+$/.test(v.src) ? {id: Number(v.id), name: String(v.name || '').slice(0, 160), src: v.src.slice(0, 400)} : null;
             else c[f.k] = f.choices.some(x => String(x[0]) === String(v)) ? f.choices.find(x => String(x[0]) === String(v))[0] : f.def ?? f.choices[0][0];
         }
         return c;
@@ -93,6 +94,7 @@
         if (f.type === 'color') return wrap(`<span class="jt-lab">${lab}</span><span class="jt-color" data-jt-color="${esc(f.k)}"></span>`, 'jt-f-color');
         if (f.type === 'area') return wrap(`<label>${lab}<textarea data-jt="${esc(f.k)}" rows="${f.rows || 3}" maxlength="${f.max || 4000}" placeholder="${esc(f.ph ? T(f.ph) : '')}">${esc(v)}</textarea></label>`);
         if (f.type === 'person') return wrap(`<span class="jt-lab">${lab}</span>${window.LCNDA_PICKER?.pickerField ? window.LCNDA_PICKER.pickerField({name: fid(id, f.k), kind: 'person', value: v ? {id: v.id, title: v.name} : null}) : ''}`, 'jt-f-person');
+        if (f.type === 'media') return wrap(`<span class="jt-lab">${lab}</span>${window.LCNDA_PICKER?.mediaField ? window.LCNDA_PICKER.mediaField({name: fid(id, f.k), types: ['image'], value: v ? {id: v.id, title: v.name, thumb: v.src} : null}) : ''}`, 'jt-f-person');
         return wrap(`<label>${lab}<input data-jt="${esc(f.k)}" maxlength="${f.max || 120}" value="${esc(v)}" placeholder="${esc(f.ph ? T(f.ph) : '')}" autocomplete="off"></label>`);
     }
     /** simples d'abord, puis les avancés rangés par groupe ; only : seulement l'allure (pendant la partie) */
@@ -128,7 +130,7 @@
         };
         root.addEventListener('change', read, opt);
         root.addEventListener('input', e => { if (['TEXTAREA', 'INPUT'].includes(e.target.tagName) && !['checkbox', 'radio'].includes(e.target.type)) read(e); }, opt);
-        root.addEventListener('picker-change', e => { const box = e.target.closest?.('[data-jt-f]'), f = box && F.get(box.dataset.jtF); if (!f || f.type !== 'person') return; const it = e.detail?.item || (e.detail?.items || [])[0]; c[f.k] = it && Number(it.id) > 0 ? {id: Number(it.id), name: String(it.title || it.name || '')} : null; after(f.k); }, opt);
+        root.addEventListener('picker-change', e => { const box = e.target.closest?.('[data-jt-f]'), f = box && F.get(box.dataset.jtF); if (!f || (f.type !== 'person' && f.type !== 'media')) return; const it = e.detail?.item || (e.detail?.items || [])[0]; if (f.type === 'media') { c[f.k] = it && Number(it.id) > 0 && it.filename ? {id: Number(it.id), name: String(it.title || ''), src: `media/${encodeURIComponent(it.filename)}`} : null; return after(f.k); } c[f.k] = it && Number(it.id) > 0 ? {id: Number(it.id), name: String(it.title || it.name || '')} : null; after(f.k); }, opt);
         swatches(root, F);
     }
 
@@ -174,15 +176,17 @@
 
     /* ═════ Le peintre : un état → un canvas ═════ */
     function painter(d) {
-        const cache = new Map(); let sig = '';
+        const cache = new Map(), imgs = new Map(), pics = fieldsOf(d).filter(f => f.type === 'media'); let sig = '';
+        /** les images de la base choisies dans les réglages : demandées une fois ; paint.again() quand l'une arrive */
+        const media = c => Object.fromEntries(pics.filter(f => c[f.k]?.src).map(f => { const src = c[f.k].src; let im = imgs.get(src); if (!im) { im = new Image(); im.onload = () => { cache.clear(); paint.again?.(); }; im.src = src; imgs.set(src, im); } return [f.k, im.complete && im.naturalWidth ? im : null]; }));
         /** o : {s, c, v (ce que le cadre ajoute), css (largeur affichée), dpr} */
-        return function paint(cv, o) {
+        return paint; function paint(cv, o) {
             const E = engineOf(d), {s, c} = o, [W, H] = E.size(c), dpr = o.dpr || Math.min(2.5, window.devicePixelRatio || 1), k = clamp((o.css || W) * dpr / W, .2, 4);
             const w = Math.round(W * k), h = Math.round(H * k); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
             const look = JSON.stringify([w, h, c.matter, c.piece, c.line, c.bg, c.light, c.contrast, c.big, c.sign, o.v?.colors, o.v?.print, ...fieldsOf(d).map(f => c[f.k])]);
             if (look !== sig) { cache.clear(); sig = look; }
             const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(k, 0, 0, k, 0, 0); g.globalAlpha = 1; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-            const v = {D: D(), W, H, sel: null, pts: [], t: 1, m: null, info: null, prev: null, hint: null, last: null, people: [], names: [], colors: [], me: null, aim: null, now: 0, print: false, ...(o.v || {}),
+            const v = {D: D(), W, H, sel: null, pts: [], t: 1, m: null, info: null, prev: null, hint: null, last: null, people: [], names: [], colors: [], me: null, aim: null, now: 0, print: false, media: pics.length ? media(c) : {}, ...(o.v || {}),
                 big: !!c.big, contrast: !!c.contrast, sign: !!c.sign, light: c.light || 'jour', line: c.line || '', bg: c.bg || '', T, say, size: n => n * (c.big ? 1.28 : 1),
                 cache: (name, fn) => { let x = cache.get(name); if (!x) { x = D().off(W, H, fn, k); cache.set(name, x); } g.drawImage(x, 0, 0, W, H); return x; }};
             g.save(); try { E.draw(g, s, c, v); } finally { g.restore(); }
@@ -213,7 +217,7 @@
                 const root = form.querySelector('.jt-setup'), cv = root.querySelector('[data-jt-prev]'), paint = painter(d);
                 let people = [], t = 0;
                 const draw = () => { if (!cv.isConnected || !engineOf(d)) return; try { const E = engineOf(d), s = E.create(c, makeX(c, people, 0)); paint(cv, {s, c, css: cv.clientWidth || 360, v: {people, colors: c.players.map(p => p.color), names: c.players.map(p => p.name)}}); } catch (_) { /* aperçu seulement */ } };
-                const later = () => { clearTimeout(t); t = setTimeout(draw, 40); };
+                const later = () => { clearTimeout(t); t = setTimeout(draw, 40); }; paint.again = later;
                 bindFields(root.querySelector('[data-jt-fields]'), d, c, () => { save(); k.countView?.(); later(); });
                 form.addEventListener('input', e => { if (e.target.dataset?.jfPc != null || e.target.name === 'pname') later(); });
                 need(d).then(ok => { if (!ok) { cv.closest('.jt-prev').innerHTML = `<p class="muted jf-small">${esc(missing())}</p>`; return; } draw(); if (d.people && !d.scope) pickPeople(d, c).then(l => { people = loadFaces(l, draw); draw(); }); });
@@ -241,6 +245,7 @@
         const E = engineOf(d), c = g.cfg, Pl = P(), paint = painter(d);
         cleanFields(d, c); g.moves = g.moves || []; g.by = g.by || []; g.used = Number(g.used) || 0;
         let sel = null, busy = false, token = 0, note = '', hint = null, rep = null, aim = null, raf = 0, aiT = 0, people = loadFaces(g.people, () => redraw()), dead = false, news = '', phones = null;
+        paint.again = () => redraw();
         const name = i => c.players[i]?.name || T('Joueur {n}', {n: i + 1}), names = () => c.players.map((_, i) => name(i)), human = i => !c.players[i]?.ai;
         const over = () => !!g.finished, S = () => (rep ? rep.s : g.s), humans = () => c.players.map((_, i) => i).filter(human);
         /** la fin de la partie : celle du moteur, ou l'abandon */
