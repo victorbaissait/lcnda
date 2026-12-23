@@ -97,7 +97,7 @@
             return `${needCtr}<label class="h-dgp-row"><span>${esc(i18n('Grossissement du centre'))}</span><span class="h-fdc-op"><input type="range" min="5" max="200" step="5" data-prj-zoom value="${z}"${ro}><output>× ${z}</output></span></label>
                 <p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n('fort : les hameaux autour du village se lisent'))} · <b class="h-prj-ko">✗</b> ${esc(i18n('le reste du monde devient un mince anneau'))}</p>`;
         }
-        if (k === 'qsc' || k === 'rhealpix') return `<p><button type="button" class="button small secondary" data-prj-planche="${k}"${ro}>🖨 ${esc(i18n('Planche à découper'))}</button></p>
+        if (k === 'qsc' || k === 'rhealpix') return `<p><button type="button" class="button small secondary" data-prj-planche="${k}"${ro}>🖨 ${esc(i18n('Planche à découper', {ctx: 'papier'}))}</button></p>
                 <p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n(k === 'qsc' ? 'le dé à surfaces justes, à imprimer, découper, plier et coller' : 'six carrés seulement, plus simples à découper'))} · <b class="h-prj-ko">✗</b> ${esc(i18n('il faut des ciseaux et de la colle'))}</p>`;
         if (k === 'geostat') return `${needCtr}<p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n('le satellite est à 35 786 km au-dessus de l’équateur, à la longitude du centre choisi'))} · <b class="h-prj-ko">✗</b> ${esc(i18n('les pôles et l’autre moitié de la Terre restent cachés'))}</p>`;
         if (k === 'imw') { const sh = String(o.projSheet || '').slice(0, 8);
@@ -123,11 +123,11 @@
             return `<label class="h-dgp-row"><span>${esc(i18n('Forme du monde'))}</span><span class="h-fdc-op"><input type="range" min="5" max="100" step="5" data-prj-shape value="${z}"${ro}><output>${z} %</output></span></label>
                 <p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n(hy ? 'faible : une ellipse ; fort : presque un rectangle, surfaces toujours justes' : 'faible : en pointe ; au milieu : une lentille ; fort : presque un rectangle, surfaces toujours justes'))} · <b class="h-prj-ko">✗</b> ${esc(i18n('les bords s’étirent davantage vers le rectangle'))}</p>`;
         }
-        if (k === 'gores') return `<p class="h-prj-btns"><button type="button" class="button small secondary" data-prj-gores${ro}>🖨 ${esc(i18n('Planche à découper'))}</button> <button type="button" class="button small secondary" data-prj-goreslayout${ro}>📐 ${esc(i18n('Améliorer dans l’atelier de mise en page'))}</button></p>
+        if (k === 'gores') return `<p class="h-prj-btns"><button type="button" class="button small secondary" data-prj-gores${ro}>🖨 ${esc(i18n('Planche à découper', {ctx: 'papier'}))}</button> <button type="button" class="button small secondary" data-prj-goreslayout${ro}>📐 ${esc(i18n('Améliorer dans l’atelier de mise en page'))}</button></p>
                 <p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n('12 fuseaux avec les lieux de la famille, à coller sur une balle'))} · <b class="h-prj-ko">✗</b> ${esc(i18n('demande de la patience pour le collage'))}</p>
                 <p class="ui-hint" data-prj-goresmsg role="status"></p>`;
         if (k === 'retro') return `${needCtr}<p class="ui-hint">${esc(i18n('Cette projection se replie sur elle-même au-delà d’un quart de tour de Terre : seule la moitié lisible, autour du lieu choisi, est dessinée.'))}</p>`;
-        if (k === 'cube') return `<p><button type="button" class="button small secondary" data-prj-planche>🖨 ${esc(i18n('Planche à découper'))}</button></p>
+        if (k === 'cube') return `<p><button type="button" class="button small secondary" data-prj-planche>🖨 ${esc(i18n('Planche à découper', {ctx: 'papier'}))}</button></p>
                 <p class="ui-hint h-prj-pc"><b class="h-prj-ok">✓</b> ${esc(i18n('le dé à imprimer, découper, plier et coller, avec ses languettes'))} · <b class="h-prj-ko">✗</b> ${esc(i18n('il faut des ciseaux et de la colle'))}</p>`;
         if (k === 'ribbon') {
             const R = Array.isArray(o.projRoute) ? o.projRoute.slice(0, 30) : [], w = Number.isFinite(numOf(o.projWidth)) ? numOf(o.projWidth) : 300;

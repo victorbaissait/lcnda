@@ -94,7 +94,13 @@
         if (enc === 1 || enc === 2) { for (let i = o; i + 1 < b.length; i += 2) if (b[i] === 0 && b[i + 1] === 0) return i; return b.length; }
         for (let i = o; i < b.length; i++) if (b[i] === 0) return i; return b.length;
     }
-    function decEnc(enc, b) { return id3Text(Uint8Array.from([enc, ...b.subarray(0, Math.min(b.length, 4000))])); }
+    function decEnc(enc, b) { const u = new Uint8Array(b.length + 1); u[0] = enc; u.set(b, 1); return id3Text(u); } // en entier : des paroles coupées ici seraient récrites coupées dans le fichier
+    /** la taille d'un cadre v2.4 : 7 bits par octet, mais iTunes et d'autres y ont écrit un nombre simple, reconnu parce que lui seul mène au cadre suivant (ou à la fin) */
+    function v4size(b, o) {
+        const a = syncsafe(b, o + 4), n = be32(b, o + 4); if (a === n) return a;
+        const ok = q => q === b.length || (q < b.length && (/^[A-Z][A-Z0-9]{3}$/.test(ascii(b, q, 4)) || !b.subarray(q, q + 10).some(x => x)));
+        return !ok(o + 10 + a) && ok(o + 10 + n) ? n : a;
+    }
     function unsync(b) { const o = []; for (let i = 0; i < b.length; i++) { o.push(b[i]); if (b[i] === 0xFF && b[i + 1] === 0) i++; } return Uint8Array.from(o); }
     const ID3MAP = {TIT2: 'title', TT2: 'title', TPE1: 'artist', TP1: 'artist', TALB: 'album', TAL: 'album', TPE2: 'albumArtist', TP2: 'albumArtist', TCON: 'genre', TCO: 'genre',
         TYER: 'year', TYE: 'year', TDRC: 'year', TDOR: 'year0', TORY: 'year0', TRCK: 'track', TRK: 'track', TPOS: 'disc', TPA: 'disc', TLEN: 'tlen', TLE: 'tlen', TCOM: 'composer', TCM: 'composer'};
@@ -110,7 +116,7 @@
         const t = {}, idLen = ver === 2 ? 3 : 4, hLen = ver === 2 ? 6 : 10;
         while (o + hLen <= body.length) {
             const id = ascii(body, o, idLen); if (!/^[A-Z0-9]{3,4}$/.test(id)) break;
-            const fs = ver === 2 ? be24(body, o + 3) : ver === 4 ? syncsafe(body, o + 4) : be32(body, o + 4);
+            const fs = ver === 2 ? be24(body, o + 3) : ver === 4 ? v4size(body, o) : be32(body, o + 4);
             const fflags = ver === 2 ? 0 : be16(body, o + 8);
             if (fs <= 0 || o + hLen + fs > body.length) break;
             let d = body.subarray(o + hLen, o + hLen + fs);

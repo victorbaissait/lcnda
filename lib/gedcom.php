@@ -1156,7 +1156,7 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
     }
     foreach ($repos as $r) {
         $line(0, '@R' . $r['id'] . '@', 'REPO');
-        $line(1, 'NAME', $r['name']);
+        $line(1, 'NAME', $sansNoms((string) $r['name'])); // « Papiers de famille chez… » : le nom d'une personne masquée n'y reste pas
         $tally['repositories']++;
     }
     foreach ($geneanet ? [] : $media as $id => $m) {
@@ -1165,6 +1165,7 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
         // FILE (avec FORM) est obligatoire ; TITL va sous FILE (5.5.1 et 7) ; la date du média est une balise de LCNDA
         $file = trim((string) ($m['filename'] ?? '')); $url = trim((string) ($m['document_url'] ?? ''));
         $isUrl = $file === '' && preg_match('#^https?://\S+$#i', $url);
+        if ($noms && ($neutre = noms_fichier($file, $noms)) !== null) { $file = $media[$id]['nom_parti'] = $neutre; } // le même nom que dans le paquet (paquet_media_files)
         $line(1, 'FILE', $file !== '' ? ($mediaPrefix !== '' ? $mediaPrefix . rawurlencode(basename($file)) : $file) : ($isUrl ? $url : 'media-sans-fichier'));
         $ext = strtolower(pathinfo($file !== '' ? $file : (string) parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION));
         // GEDCOM 7 : FORM est le type du fichier (« image/jpeg ») ; 5.5.1 : l'extension
@@ -1184,7 +1185,7 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
         $writeUid(1, $m['uid'] ?? '');
         // le fichier lui-même : dans un .ged, seulement son nom (le GedZip, lui, le contient) ; absent du dossier des médias : perdu
         if ($file !== '' && !preg_match('#^https?://#i', $file)) {
-            if (!is_file(MEDIA_DIR . '/' . basename(str_replace('\\', '/', $file)))) { $lose('media_missing_file', 1, (string) ($m['title'] ?: $file)); }
+            if (!is_file(MEDIA_DIR . '/' . basename(str_replace('\\', '/', trim((string) $m['filename']))))) { $lose('media_missing_file', 1, (string) ($m['title'] ?: $file)); }
             elseif ($mediaPrefix === '') { $lose('media_files_outside', 1); }
         }
     }

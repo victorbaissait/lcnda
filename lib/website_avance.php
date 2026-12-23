@@ -428,6 +428,39 @@ function website_avA_is_locked(array $site, int $i): bool
 }
 function website_avA_has_locked(array $site): bool { return !empty($site['avA']['locked']); }
 
+/** 🔒 le corps d'une page verrouillée (elle, et chacune de ses traductions) : chiffré avec le mot de passe du verrou, ses photos et médias dedans si demandé ; sans mot de passe, vide */
+function website_avA_lock(string $body, string $lang, array $av, string $mode, array &$files, array &$sum): string
+{
+    $st = function_exists('website_v5a_state') ? website_v5a_state() : null; $key = (string) ($st['key'] ?? '');
+    $media = '#((?:\s(?:src|poster|href)\s*=\s*"|url\(\s*["\']?))((?:images|medias|documents)/[^"\')\s]+)#i';
+    if ($key === '') {
+        if (preg_match_all($media, $body, $mm)) { foreach ($mm[2] as $f) { website_avA_ctx_add('sealed', $f, true); } } // la page part vide : ses photos et ses médias ne partent pas non plus
+        $note = 'Pages verrouillées : sans mot de passe, elles partent vides. Fabrique le site avec « 🌳 Site familial complet » et le verrou.';
+        if (!in_array($note, $sum['avA']['notes'] ?? [], true)) { $sum['avA']['notes'][] = $note; }
+        return '<main class="lc-verrou section"><div class="conteneur"><h1>🔒 ' . website_e(website_avA_t($lang, 'locked')) . '</h1><p>' . website_e(website_avA_t($lang, 'nolock')) . '</p></div></main>';
+    }
+    if ($av['lockMedia'] && $mode === 'export') { // les photos et médias de la page voyagent dans le texte chiffré (data:), et ne restent pas lisibles à côté
+        $body = (string) preg_replace_callback($media, static function ($m) use (&$files) {
+            if (!isset($files[$m[2]])) { return $m[0]; }
+            $ext = strtolower(pathinfo($m[2], PATHINFO_EXTENSION));
+            $mime = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'avif' => 'image/avif', 'gif' => 'image/gif', 'pdf' => 'application/pdf', 'vtt' => 'text/vtt'][$ext] ?? (SITE_AV_EXT[$ext] ?? 'application/octet-stream');
+            website_avA_ctx_add('sealed', $m[2], true);
+            return $m[1] . 'data:' . $mime . ';base64,' . base64_encode($files[$m[2]]);
+        }, (string) preg_replace('#<source\b(?=[^>]*\ssrcset=)[^>]*>|\ssrcset="[^"]*"#i', '', $body)); // les tailles d'une image, pas la <source src> d'une vidéo ou d'un son
+    }
+    $x = website_v5a_seal($body, $key);
+    if ($mode !== 'check' && !isset($files['js/verrou-lcnda.js'])) { $files['js/verrou-lcnda.js'] = 'window.LCNDA_VERROU_CLE=' . json_encode(['s' => base64_encode((string) $st['salt']), 'i' => SITE_V5A_ITER]) . ";\n" . website_v5a_lock_js(); }
+    return '<main class="lc-verrou section" data-lc5-v="' . $x['v'] . '" data-lc5-c="' . $x['c'] . '" data-lc5-bad="' . website_e(website_v5a_t($lang, 'bad')) . '" data-lc5-nocrypto="' . website_e(website_v5a_t($lang, 'nocrypto')) . '"><div class="conteneur">'
+        . '<h1>🔒 ' . website_e(website_avA_t($lang, 'locked')) . '</h1><form class="lc5-form"><label>' . website_e(website_v5a_t($lang, 'password')) . ' <input type="password" autocomplete="current-password" required></label><button type="submit">' . website_e(website_v5a_t($lang, 'open')) . '</button></form>'
+        . '<p class="lc5-err" hidden></p><noscript><p>' . website_e(website_v5a_t($lang, 'noscript')) . '</p></noscript></div></main>';
+}
+/** le titre et la description d'une page verrouillée restent dans la page (son nom, lui, est au menu) */
+function website_avA_hide_meta(array $site): array
+{
+    foreach ($site['pages'] as $i => $p) { if (website_avA_is_locked($site, $i)) { $site['pages'][$i]['title'] = ''; $site['pages'][$i]['desc'] = ''; } }
+    return $site;
+}
+
 /** les corps des pages, avant d'en faire des documents : images légères, légendes de la visionneuse, pages verrouillées */
 function website_avA_pages(PDO $pdo, array $site, array &$pages, array &$files, array &$sum, string $mode): void
 {
@@ -472,27 +505,8 @@ function website_avA_pages(PDO $pdo, array $site, array &$pages, array &$files, 
         }, $body);
         // 🔒 une page écrite à la main, verrouillée : chiffrée avec le mot de passe du verrou (ses photos et médias dedans, si demandé)
         if (website_avA_is_locked($site, $i)) {
-            $st = function_exists('website_v5a_state') ? website_v5a_state() : null; $key = (string) ($st['key'] ?? '');
             $sum['avA']['locked']++;
-            if ($key === '') {
-                $body = '<main class="lc-verrou section"><div class="conteneur"><h1>🔒 ' . website_e(website_avA_t($lang, 'locked')) . '</h1><p>' . website_e(website_avA_t($lang, 'nolock')) . '</p></div></main>';
-                $sum['avA']['notes'][] = 'Pages verrouillées : sans mot de passe, elles partent vides. Fabrique le site avec « 🌳 Site familial complet » et le verrou.';
-            } else {
-                if ($av['lockMedia'] && $mode === 'export') { // les photos et médias de la page voyagent dans le texte chiffré (data:), et ne restent pas lisibles à côté
-                    $body = (string) preg_replace_callback('#(\s(?:src|poster|href)\s*=\s*")((?:images|medias|documents)/[^"]+)(")#i', static function ($m) use (&$files) {
-                        if (!isset($files[$m[2]])) { return $m[0]; }
-                        $ext = strtolower(pathinfo($m[2], PATHINFO_EXTENSION));
-                        $mime = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'avif' => 'image/avif', 'gif' => 'image/gif', 'pdf' => 'application/pdf', 'vtt' => 'text/vtt'][$ext] ?? (SITE_AV_EXT[$ext] ?? 'application/octet-stream');
-                        website_avA_ctx_add('sealed', $m[2], true);
-                        return $m[1] . 'data:' . $mime . ';base64,' . base64_encode($files[$m[2]]) . $m[3];
-                    }, (string) preg_replace('#\ssrcset="[^"]*"|<source\b[^>]*>#i', '', $body));
-                }
-                $x = website_v5a_seal($body, $key);
-                $body = '<main class="lc-verrou section" data-lc5-v="' . $x['v'] . '" data-lc5-c="' . $x['c'] . '" data-lc5-bad="' . website_e(website_v5a_t($lang, 'bad')) . '" data-lc5-nocrypto="' . website_e(website_v5a_t($lang, 'nocrypto')) . '"><div class="conteneur">'
-                    . '<h1>🔒 ' . website_e(website_avA_t($lang, 'locked')) . '</h1><form class="lc5-form"><label>' . website_e(website_v5a_t($lang, 'password')) . ' <input type="password" autocomplete="current-password" required></label><button type="submit">' . website_e(website_v5a_t($lang, 'open')) . '</button></form>'
-                    . '<p class="lc5-err" hidden></p><noscript><p>' . website_e(website_v5a_t($lang, 'noscript')) . '</p></noscript></div></main>';
-                if ($mode !== 'check' && !isset($files['js/verrou-lcnda.js'])) { $files['js/verrou-lcnda.js'] = 'window.LCNDA_VERROU_CLE=' . json_encode(['s' => base64_encode((string) $st['salt']), 'i' => SITE_V5A_ITER]) . ";\n" . website_v5a_lock_js(); }
-            }
+            $body = website_avA_lock($body, $lang, $av, $mode, $files, $sum);
         }
         $pages[$i] = $body;
     }

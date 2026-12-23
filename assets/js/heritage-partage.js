@@ -50,6 +50,7 @@
             line('🔒', n ? `${plural(n, 'personne vivante', 'personnes vivantes')} ${st.living === 'first' ? '<b>au prénom seulement</b> (ni nom, ni date, ni lieu, ni photo)' : '<b>retirée' + (n > 1 ? 's' : '') + '</b>'}` : 'Aucune personne vivante dans ce choix'),
             s.private_removed ? line('🔒', `${plural(s.private_removed, 'fiche confidentielle retirée', 'fiches confidentielles retirées')}`) : '',
             s.media_skipped_hidden ? line('🚫', `${plural(s.media_skipped_hidden, 'image laissée', 'images laissées')} de côté : une personne vivante ou confidentielle y est reliée`) : '',
+            s.media_skipped_sealed ? line('🔐', t('Images qui restent ici : {n} (rangées dans un dossier confidentiel ou une lettre scellée)', {n: s.media_skipped_sealed})) : '',
             s.media_skipped_other ? line('ℹ️', `${plural(s.media_skipped_other, 'fichier laissé', 'fichiers laissés')} de côté (PDF, son, vidéo ou fichier introuvable)`) : '',
             s.texts_skipped_hidden ? line('🚫', t('Récits et souvenirs laissés de côté : {n} (ils parlent d’une personne vivante ou confidentielle)', {n: s.texts_skipped_hidden})) : '',
             s.texts_skipped_alone ? line('ℹ️', t('Souvenirs laissés de côté : {n} (reliés à personne : relie-les à une fiche pour qu’ils partent)', {n: s.texts_skipped_alone})) : '',

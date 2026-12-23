@@ -154,7 +154,8 @@ function ff_keep_texts(PDO $pdo, int $target, string $name, array $texts): void
     $labels = ['prefix' => 'Particule', 'suffix' => 'Suffixe', 'height_text' => 'Taille', 'physical_description' => 'Description physique', 'eye_color' => 'Yeux', 'skin_color' => 'Peau',
         'nationality' => 'Nationalité', 'ethnicity' => 'Origine', 'reference_number' => 'Référence', 'familysearch_id' => 'FamilySearch', 'wikidata_id' => 'Wikidata', 'military_data' => 'Dossier militaire',
         'living_status' => 'Statut', 'artist_discipline' => 'Discipline', 'text' => 'Biographie', 'note' => 'Note', 'notes' => 'Notes', 'reason' => 'Raison', 'nom_de_guerre' => 'Nom de guerre', 'network' => 'Réseau',
-        'movement' => 'Mouvement', 'rank' => 'Grade', 'fate' => 'Sort'];
+        'movement' => 'Mouvement', 'rank' => 'Grade', 'fate' => 'Sort', 'joined' => 'Entrée en résistance', 'left_date' => 'Jusqu’à', 'recognition' => 'Reconnaissance, décorations', 'file_ref' => 'Référence du dossier',
+        'relation' => 'Lien', 'naturalization_date' => 'Naturalisation', 'naturalization_place' => 'Naturalisation', 'naturalization_text' => 'Naturalisation', 'role_label' => 'Rôle'];
     $lines = [];
     foreach ($texts as [$table, $col, $text]) {
         $text = trim($text);

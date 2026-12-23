@@ -1177,7 +1177,7 @@
             const R = ext.siteHtmlRef, fold = t => String(t || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(), q = fold(this.refQ).replace(/^<|>$/g, '').trim();
             const list = R.ELEMENTS.filter(e => !q || e[0] === q || fold(`${e[0]} ${e[1]} ${i18n(e[1])} ${e[5].join(' ')}`).includes(q)).sort((a, b) => (b[0] === q) - (a[0] === q));
             if (!list.length) return '<p class="sw-hint">Aucun élément ne correspond.</p>';
-            return list.slice(0, 120).map(e => `<details class="sw-ref-el"${e[0] === q ? ' open' : ''}><summary><code>&lt;${esc(e[0])}&gt;</code> ${esc(i18n(e[1]))}</summary>${this.htmlRefDetails(e)}</details>`).join('');
+            return list.slice(0, 120).map(e => `<details class="sw-ref-el"${e[0] === q ? ' open' : ''}><summary><code>&lt;${esc(e[0])}&gt;</code> ${esc(i18n(e[1], e[0] === 'sub' ? {ctx: 'typo'} : undefined))}</summary>${this.htmlRefDetails(e)}</details>`).join('');
         }
         attrRefList() {
             const X = ext.siteHtmlAttrs, fold = t => String(t || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(), q = fold(this.refQ).replace(/[="'\s]+$/, '').trim();
@@ -1211,7 +1211,7 @@
         /** la ligne sous « Ceci est… » : ce qu'est cet élément, et un clic pour le détail */
         htmlRefLine(tag) {
             const e = ext.siteHtmlRef?.get(tag); if (!e) return '';
-            return `<details class="sw-ref-el sw-ref-this"><summary>📖 &lt;${esc(e[0])}&gt; : ${esc(i18n(e[1]))}</summary>${this.htmlRefDetails(e).replace(/<div class="sw-row">[\s\S]*?<\/div>/, '')}<small class="sw-hint">D’après la norme HTML du WHATWG (CC BY 4.0), traduit.</small></details>`;
+            return `<details class="sw-ref-el sw-ref-this"><summary>📖 &lt;${esc(e[0])}&gt; : ${esc(i18n(e[1], e[0] === 'sub' ? {ctx: 'typo'} : undefined))}</summary>${this.htmlRefDetails(e).replace(/<div class="sw-row">[\s\S]*?<\/div>/, '')}<small class="sw-hint">D’après la norme HTML du WHATWG (CC BY 4.0), traduit.</small></details>`;
         }
         bindHtmlRef(pane) {
             const q = pane.querySelector('[data-sw-refq]'); if (!q) return;

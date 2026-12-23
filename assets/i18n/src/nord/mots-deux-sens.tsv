@@ -37,3 +37,66 @@ visite|Séjour ¦ Pobyt ¦ Vistelse ¦ Ophold
 ＋ Séjour ¦ ＋ Pobyt ¦ ＋ Vistelse ¦ ＋ Ophold
 # Personne = aucun (pas « une personne »)
 aucun|Personne ¦ Nikdo ¦ Ingen ¦ Ingen
+# Genre : celui d’un film, d’un livre, d’une musique ; une sorte (le mot seul : homme ou femme)
+oeuvre|Genre ¦ Žánr ¦ Kategori ¦ Kategori
+sorte|Genre ¦ Druh ¦ Typ ¦ Type
+# Les rangs d’une espèce animale ou végétale : genre, classe, ordre, famille
+taxon|Genre ¦ Rod ¦ Släkte ¦ Slægt
+taxon|Classe ¦ Třída ¦ Klass ¦ Klasse
+taxon|Ordre ¦ Řád ¦ Ordning ¦ Orden
+taxon|Famille ¦ Čeleď ¦ Familj ¦ Familie
+# Ordre : appris à un chien ; ordre religieux (le mot seul : l’ordre dans lequel on range)
+＋ Ordre ¦ ＋ Povel ¦ ＋ Kommando ¦ ＋ Kommando
+🎓 Ordre ¦ 🎓 Povel ¦ 🎓 Kommando ¦ 🎓 Kommando
+religion|Ordre ¦ Řád ¦ Orden ¦ Orden
+# Chaleur : celle d’une chienne ; une carte de chaleur (le mot seul : la chaleur des couleurs)
+＋ Chaleur ¦ ＋ Hárání ¦ ＋ Löp ¦ ＋ Løbetid
+🌡 Chaleur ¦ 🌡 Hárání ¦ 🌡 Löp ¦ 🌡 Løbetid
+carto|Chaleur ¦ Teplotní mapa ¦ Värmekarta ¦ Varmekort
+# Scène : celle d’un film ou d’un récit (le mot seul : la scène du théâtre)
+film|Scène ¦ Scéna ¦ Scen ¦ Scene
+# Saison : d’une série, d’un sport ou d’un théâtre, d’un nichoir (le mot seul : la saison de l’année)
+serie|Saison ¦ Řada ¦ Säsong ¦ Sæson
+serie|Saisons ¦ Řady ¦ Säsonger ¦ Sæsoner
+sport|Saison ¦ Sezóna ¦ Säsong ¦ Sæson
+nid|Saison ¦ Sezóna ¦ Häckningssäsong ¦ Ynglesæson
+# Tableau : celui où l’on épingle (enquête, annonces) ; une peinture (le mot seul : lignes et colonnes)
+enquete|Tableau ¦ Tabule ¦ Tavla ¦ Tavle
+📌 Tableau ¦ 📌 Nástěnka ¦ 📌 Anslagstavla ¦ 📌 Opslagstavle
+🖼 Tableau ¦ 🖼 Obraz ¦ 🖼 Tavla ¦ 🖼 Maleri
+peinture|Tableau ¦ Obraz ¦ Tavla ¦ Maleri
+# Palmarès : les gagnants d’un concours ; les meilleurs scores (le mot seul : les prix reçus par une personne)
+gagnants|Palmarès ¦ Vítězové ¦ Vinnare ¦ Vindere
+scores|Palmarès ¦ Nejlepší výsledky ¦ Topplista ¦ Bedste resultater
+# Rejouer : refaire un calcul (le mot seul : rejouer une partie ; « forme|Rejouer » : revoir une animation)
+calcul|Rejouer ¦ Spustit znovu ¦ Kör igen ¦ Kør igen
+# Instantané : une copie à un moment donné (le mot seul : tout de suite)
+copie|Instantané ¦ Snímek ¦ Ögonblicksbild ¦ Øjebliksbillede
+📸 Instantané ¦ 📸 Snímek ¦ 📸 Ögonblicksbild ¦ 📸 Øjebliksbillede
+# La feuille : la feuille de marque du Yams (le mot seul : la feuille de papier)
+yams|La feuille ¦ Záznamový list ¦ Protokollet ¦ Pointblokken
+# Diapositive : la photo sur film (le mot seul : la page d’une présentation)
+photo|Diapositive ¦ Diapozitiv ¦ Diabild ¦ Lysbillede
+# Présentation : un diaporama ; qui présente une émission ; quelques mots pour présenter (le mot seul : la disposition à l’écran)
+🖥️ Présentation ¦ 🖥️ Prezentace ¦ 🖥️ Presentation ¦ 🖥️ Præsentation
+emission|Présentation ¦ Moderátoři ¦ Programledare ¦ Værter
+texte|Présentation ¦ Úvod ¦ Introduktion ¦ Introduktion
+# Dossier : une affaire (succession, preuve) ; les papiers d’un animal (le mot seul : le dossier où l’on range des fichiers)
+affaire|Dossier ¦ Spis ¦ Ärende ¦ Sag
+animal|Dossier ¦ Dokumenty ¦ Papper ¦ Papirer
+# Proposer : l’app ou un cousin fait une proposition (le mot seul : proposer une réponse dans un jeu)
+✎ Proposer ¦ ✎ Navrhnout ¦ ✎ Föreslå ¦ ✎ Foreslå
+# Remplir : un formulaire, une salle (le mot seul : remplir de couleur)
+✎ Remplir ¦ ✎ Vyplnit ¦ ✎ Fyll i ¦ ✎ Udfyld
+＋ Remplir ¦ ＋ Vyplnit ¦ ＋ Fyll i ¦ ＋ Udfyld
+champ|Remplir ¦ Vyplnit ¦ Fyll i ¦ Udfyld
+salle|Remplir ¦ Vyplnit ¦ Fyll i ¦ Udfyld
+# Poser : poser des cartes sur la table (le mot seul : insérer)
+jeu|Poser ¦ Vyložit ¦ Lägg ut ¦ Læg ud
+# Analyse : une prise de sang (le mot seul : l’analyse en mathématiques)
+＋ Analyse ¦ ＋ Rozbor ¦ ＋ Prov ¦ ＋ Prøve
+🧪 Analyse ¦ 🧪 Rozbor ¦ 🧪 Prov ¦ 🧪 Prøve
+# Nouveau site : un site web (« ＋ Nouveau site » seul : un lieu où l’on suit des animaux)
+web|＋ Nouveau site ¦ ＋ Nový web ¦ ＋ Ny webbplats ¦ ＋ Nyt websted
+# arrivé : à destination, en avion ou en train (le mot seul : a fini la course)
+voyage|arrivé ¦ na místě ¦ framme ¦ ankommet

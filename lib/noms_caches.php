@@ -5,7 +5,7 @@ declare(strict_types=1);
  * actualité — : le trouver, le retirer. Une seule façon de faire pour le 🌐 site, 📤 le partage, 👪 le site familial, les
  * présentations, le journal d'une période, les colis et les annonces.
  *  - Les écritures d'un nom (noms_caches) : prénoms et nom dans les deux sens, avec ou sans l'autre prénom et la particule, un seul des
- *    prénoms, chaque « autre nom » de la fiche, et pour une femme le nom de famille de son conjoint. Jamais le nom que porte aussi
+ *    prénoms, chaque « variante de nom » de la fiche, et pour une femme le nom de famille de son conjoint. Jamais le nom que porte aussi
  *    une personne montrée (un ancêtre homonyme) ; et le nom d'une personne montrée qui en contient un reste entier (« Jean Martin
  *    DURAND », ancêtre, quand « Jean MARTIN » est vivant).
  *  - La comparaison (noms_re) ignore les capitales, les accents (« HELENE » = « Hélène »), le trait d'union, l'apostrophe, la virgule de
@@ -60,13 +60,17 @@ function noms_caches(PDO $pdo, array $hidden, ?array $shown = null): array
         if ($p['pet']) { unset($hidden[(int) $p['id']]); }
     }
     if (!$hidden) { return []; }
-    try {
-        foreach ($pdo->query('SELECT person_id, first_name, middle_name, last_name, prefix FROM main.name_variants') as $v) {
-            $id = (int) $v['person_id'];
-            if (trim((string) $v['first_name']) !== '') { $first[$id][] = trim($v['first_name'] . ' ' . $v['middle_name']); $first[$id][] = (string) $v['first_name']; }
-            if (trim((string) $v['last_name']) !== '') { $last[$id][] = (string) $v['last_name']; if (trim((string) $v['prefix']) !== '') { $last[$id][] = $v['prefix'] . ' ' . $v['last_name']; } }
-        }
-    } catch (Throwable $_) {} // une base sans « autres noms »
+    foreach (['SELECT person_id, first_name, middle_name, last_name, prefix FROM main.name_variants', // ses « Variantes de nom » : aussi celles relevées dans un acte ou un recensement
+        "SELECT person_id, first_name, '' AS middle_name, last_name, '' AS prefix FROM main.events WHERE person_id IS NOT NULL AND (first_name<>'' OR last_name<>'')",
+        "SELECT person_id, first_name, '' AS middle_name, display_name AS last_name, '' AS prefix FROM main.census_members WHERE person_id IS NOT NULL AND first_name<>''"] as $sql) {
+        try {
+            foreach ($pdo->query($sql) as $v) {
+                $id = (int) $v['person_id'];
+                if (trim((string) $v['first_name']) !== '') { $first[$id][] = trim($v['first_name'] . ' ' . $v['middle_name']); $first[$id][] = (string) $v['first_name']; }
+                if (trim((string) $v['last_name']) !== '') { $last[$id][] = (string) $v['last_name']; if (trim((string) $v['prefix']) !== '') { $last[$id][] = $v['prefix'] . ' ' . $v['last_name']; } }
+            }
+        } catch (Throwable $_) {} // une base sans cette table
+    }
     foreach ($pdo->query('SELECT partner1_id, partner2_id FROM main.families WHERE partner1_id IS NOT NULL AND partner2_id IS NOT NULL') as $f) {
         foreach ([[(int) $f['partner1_id'], (int) $f['partner2_id']], [(int) $f['partner2_id'], (int) $f['partner1_id']]] as [$a, $b]) {
             if (isset($rows[$a], $rows[$b]) && ($rows[$a]['gender'] ?? '') !== 'male') { $last[$a][] = (string) $rows[$b]['last_name']; } // le nom de femme mariée
@@ -222,6 +226,16 @@ function noms_trouver(string $text, array $names): ?string
     if ($found && !mb_check_encoding($text, 'UTF-8')) { $text = mb_scrub($text, 'UTF-8'); }
     foreach ($found as $name) { if (preg_match(noms_re($name, strlen($text) < 20000), $text)) { return $name; } }
     return null;
+}
+
+/** Le nom neutre sous lequel part un fichier qui porte celui d'une personne cachée (« zoe-durand-1999.jpg ») ; null : il garde le sien */
+function noms_fichier(string $file, array $noms): ?string
+{
+    if (!$noms || trim($file) === '' || preg_match('#^https?://#i', $file)) { return null; }
+    $base = basename(str_replace('\\', '/', $file));
+    if (noms_trouver($base, $noms) === null) { return null; }
+    $ext = strtolower(pathinfo($base, PATHINFO_EXTENSION)); $path = MEDIA_DIR . '/' . $base;
+    return 'photo-' . substr(sha1($path . '|' . (int) @filemtime($path)), 0, 12) . ($ext !== '' ? '.' . $ext : '');
 }
 
 /** … dans tout un tableau (jamais dans un nom de fichier) */

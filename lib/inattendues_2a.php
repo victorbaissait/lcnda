@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 const I2A_THEMES = ['guerre', 'ecole', 'recettes', 'fetes', 'travail', 'enfance', 'chansons', 'amour', 'voyages', 'autre'];
 const I2A_BOOK_MAX = 300 * 1024 * 1024;
+const I2A_THREAD_MAX = 100000; // messages d'une conversation : gardés tous et relus tous, ou refusés (jamais coupés sans le dire)
 
 function i2a_ensure(PDO $pdo): void
 {
@@ -386,15 +387,16 @@ function i2a_thread(PDO $pdo, int $id, string $q): array
     if (!$t) { throw new LcndaBadInput(i18n_t('Conversation introuvable.')); }
     $sql = 'SELECT id, ts, sender, me, body, kind FROM i2a_msgs WHERE thread_id=?'; $args = [$id];
     if ($q !== '') { $sql .= ' AND (body LIKE ? OR sender LIKE ?)'; $args[] = '%' . $q . '%'; $args[] = '%' . $q . '%'; }
-    $m = $pdo->prepare($sql . ' ORDER BY ts, id LIMIT 20000'); $m->execute($args);
+    $m = $pdo->prepare($sql . ' ORDER BY ts, id LIMIT ' . I2A_THREAD_MAX); $m->execute($args);
     $t['id'] = (int) $t['id']; $t['person_id'] = (int) $t['person_id'];
     $t['person'] = i2a_persons($pdo, [$t['person_id']])[$t['person_id']]['name'] ?? '';
     return ['thread' => $t, 'messages' => array_map(static fn($r) => ['id' => (int) $r['id'], 'ts' => $r['ts'], 'sender' => $r['sender'], 'me' => (int) $r['me'], 'body' => $r['body'], 'kind' => $r['kind']], $m->fetchAll(PDO::FETCH_ASSOC))];
 }
 function i2a_thread_import(PDO $pdo, array $d): array
 {
-    $msgs = is_array($d['messages'] ?? null) ? array_slice($d['messages'], 0, 50000) : [];
+    $msgs = is_array($d['messages'] ?? null) ? $d['messages'] : [];
     if (!$msgs) { throw new LcndaBadInput(i18n_t('Aucun message à garder.')); }
+    if (count($msgs) > I2A_THREAD_MAX) { throw new LcndaBadInput(i18n_t('Cette conversation a plus de {n} messages : rien n’a été gardé. Coupe le fichier en deux, puis garde chaque moitié.', ['n' => (string) I2A_THREAD_MAX])); }
     $pdo->beginTransaction();
     try {
         $pdo->prepare('INSERT INTO i2a_threads(title, me, person_id, source) VALUES(?,?,?,?)')->execute([i2a_txt($d['title'] ?? '', 160) ?: i2a_txt(i18n_t('Conversation'), 160), i2a_txt($d['me'] ?? '', 80), max(0, safe_int($d['person_id'] ?? 0)), in_array($d['source'] ?? '', ['xml', 'text'], true) ? $d['source'] : 'text']);

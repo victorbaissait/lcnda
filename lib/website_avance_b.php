@@ -199,6 +199,7 @@ function website_avb_extend(PDO $pdo, array $site, array &$files, array &$sum, c
             if ($t['name'] !== '') { $site2['pages'][$i]['name'] = $t['name']; $site2['pages'][$i]['title'] = ''; }
             $isLive = false;
             [$body] = website_html_body($pdo, $site2, $t['html'], $p['slug'], $img, $mode, null, static function () use (&$isLive) { $isLive = true; });
+            if (function_exists('website_avA_is_locked') && website_avA_is_locked($site, $i)) { $body = website_avA_lock($body, $l, $site['avA'], $mode, $files, $sum); } // 🔒 la traduction d'une page protégée l'est aussi
             $x = ['slider' => website_has_slider($body)];
             foreach (['css', 'js'] as $kind) { foreach (website_page_assets($site, $p['slug'], $kind) as $f) { $x[$kind][$f['path']] = (string) ($files[$f['path']] ?? ''); } }
             $add($tf, website_document($site2, $i, $body, null, null, 'export', $isLive, $x));
@@ -311,6 +312,7 @@ function website_avb_extend(PDO $pdo, array $site, array &$files, array &$sum, c
     if (!isset($files['robots.txt'])) { $files['robots.txt'] = $v['seo']['findable'] ? "User-agent: *\nAllow: /\n" : "# Ce site demande à ne pas être indexé par les moteurs de recherche.\nUser-agent: *\nDisallow: /\n"; }
     // 18 📱 installable et hors ligne : en dernier, l'empreinte de tout l'export nomme le cache
     if ($v['pwa']) {
+        if (function_exists('website_avA_final')) { website_avA_final($files); } // ce qui est parti dans une page protégée n'entre pas dans la liste hors ligne
         $name = $v['pwaName'] !== '' ? $v['pwaName'] : (mb_substr(trim((string) $site['settings']['title']), 0, 40) ?: 'Notre famille');
         $files['icone-lcnda.svg'] = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="' . website_e($v['pwaColor']) . '"/><text x="256" y="340" font-size="280" text-anchor="middle" font-family="Georgia,serif" fill="#ffffff">' . website_e(mb_strtoupper(mb_substr($name, 0, 1))) . '</text></svg>';
         foreach ([192, 512] as $px) { $png = website_avb_icon_png($v['pwaColor'], $px); if ($png !== '') { $files["icone-lcnda-{$px}.png"] = $png; } }

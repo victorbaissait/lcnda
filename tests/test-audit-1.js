@@ -97,6 +97,22 @@ echo 'ok';`);
             assert.match((await main('GET', '/api.php?action=qnote_list')).text, /Tulle/);
         });
 
+        await t('🔎 chercher dans les transcriptions marche dès la première transcription ; l’index reste dans la base ; un appareil invité cherche aussi, sans rien y écrire', async () => {
+            const index = () => val("SELECT COUNT(*) FROM sqlite_master WHERE name LIKE 'atelier_fts%'"), q = '/api.php?action=atelier_idees&op=search&q=laboureur';
+            assert.equal((await main('GET', q)).status, 200); assert.equal(index(), '0');
+            php(String.raw`require 'lib/bootstrap.php'; $pdo = db(); act_transcriptions_ensure($pdo); $pdo->exec("INSERT INTO act_transcriptions(title, body, data_json) VALUES('Baptême à Tulle', 'Jean MAZAUD, laboureur', '{}')");`);
+            gate.setSettings({ password: 'facultatif' }); const g = await guest.ask('GET', q); gate.setSettings({ password: 'obligatoire' });
+            assert.equal(g.status, 200, g.text); assert.equal(g.json().hits.length, 1); assert.equal(index(), '0');
+            const r = await main('GET', q); assert.equal(r.status, 200, r.text); assert.equal(r.json().hits.length, 1); assert.notEqual(index(), '0');
+        });
+
+        await t('📜 une généalogie faite avec une ancienne version (des transcriptions, sans les tables ajoutées depuis) montre toujours la transcription d’une image', async () => {
+            php(String.raw`require 'lib/bootstrap.php'; $pdo = db(); act_transcriptions_ensure($pdo); $pdo->exec("INSERT INTO media(id,title,media_type,filename) VALUES(9077,'Registre de Tulle','image','r9077.jpg')");
+                $pdo->exec("INSERT INTO act_transcriptions(title, body, data_json, media_id) VALUES('Mariage à Tulle', 'Jean MAZAUD', '{}', 9077)"); $pdo->exec('DROP TABLE act_transcription_versions'); $pdo->exec('DROP TABLE act_transcription_deleted');`);
+            const r = await main('GET', '/api.php?action=act_transcriptions_media&media_id=9077'); assert.equal(r.status, 200, r.text); assert.equal(r.json().items.length, 1, r.text);
+            assert.equal(val("SELECT COUNT(*) FROM sqlite_master WHERE name IN ('act_transcription_versions','act_transcription_deleted')"), '0');
+        });
+
         await t('🏛️ première ouverture du musée : la page demande le musée et la liste en même temps, un seul musée est créé', async () => {
             for (let i = 0; i < 5; i++) {
                 val('DELETE FROM museum_rooms WHERE museum_id<>5'); val('DELETE FROM museums WHERE id<>5'); val('UPDATE museums SET imported=1');
@@ -136,6 +152,12 @@ echo 'ok';`);
             assert.equal((await main('GET', '/api.php?action=kiosk_state')).json().on, true, 'l’ordinateur est toujours en consultation');
             assert.equal((await mainPost('kiosk_exit', { password: 'secret-1234' })).status, 200);
             assert.equal((await guest.ask('HEAD', '/assets/js/app-i18n.js')).status, 200, 'HEAD sur un fichier de l’app : permis (taille d’un fichier)');
+        });
+
+        await t('📱 un téléphone venu par le QR code (/terrain) et accepté en « 👁 lecture seule » arrive dans l’app, pas sur « Introuvable »', async () => {
+            const phone = await pair('Téléphone de Pierre', { kind: 'lecture', from: '192.168.1.41' });
+            const r = await phone.ask('GET', '/terrain'); assert.equal(r.status, 302, r.text); assert.equal(r.headers.location, '/');
+            assert.match((await phone.ask('GET', '/')).text, /INSTALL_CSRF/);
         });
 
         const cousins = [];

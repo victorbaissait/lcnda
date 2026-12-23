@@ -396,7 +396,7 @@
                   <aside class="lb-side">
                     <div class="lb-bar">
                       ${g.finished ? '' : `<button type="button" class="button small secondary" data-lb-pause data-shortcut="Espace" title="${esc(i18n('Pause (Espace)'))}">⏸ ${esc(i18n('Pause'))}</button>`}
-                      ${hintsOk && !g.finished ? `<button type="button" class="button small secondary" data-lb-hint title="${esc(i18n('Montre quelques cases du bon chemin (H)'))}" data-shortcut="H">💡 ${esc(i18n('Un indice'))}</button>` : ''}
+                      ${hintsOk && !g.finished ? `<button type="button" class="button small secondary" data-lb-hint title="${esc(i18n('Montre quelques cases du bon chemin (H)'))}" data-shortcut="H">💡 ${esc(i18n('Un indice', {ctx: 'exercice'}))}</button>` : ''}
                       ${hintsOk ? `<button type="button" class="button small secondary" data-lb-sol aria-pressed="${!!g.showSol}">${esc(g.showSol ? i18n('🙈 Cacher la solution') : i18n('👁 Montrer la solution'))}</button>` : ''}
                       <button type="button" class="button small secondary" data-lb-print>🖨 ${esc(i18n('Imprimer'))}</button>
                       <button type="button" class="button small secondary" data-lb-export>⤓ ${esc(i18n('Exporter'))} ▾</button>

@@ -428,7 +428,7 @@
         return '';
     }
     function entries() {
-        const list = LIST.map(([k, g, ico, label, help, kind]) => ({k, ico, label: T(label), help: `${T(GROUPS[g])} · ${T(help)}`, on: kind === 'act' || kind === 'off' ? false : isOn(k), act: kind === 'act', unavail: kind === 'off', note: kind === 'off' ? T(RELIEF_NOTE) : '', badge: kind === 'off' ? T('pas disponible') : '', sub: () => subHtml(k)}));
+        const list = LIST.map(([k, g, ico, label, help, kind]) => ({k, ico, label: T(label), help: `${T(GROUPS[g], g === 'l' ? {ctx: 'texte'} : undefined)} · ${T(help)}`, on: kind === 'act' || kind === 'off' ? false : isOn(k), act: kind === 'act', unavail: kind === 'off', note: kind === 'off' ? T(RELIEF_NOTE) : '', badge: kind === 'off' ? T('pas disponible') : '', sub: () => subHtml(k)}));
         const ro = readOnly();
         customs().forEach(c => list.push({k: 'c:' + c.id, ico: c.icon || '⭐', label: c.name || T('Option sans nom'), help: `${T('Option créée')} · ${T((EFFECTS.find(e => e[0] === c.effect) || EFFECTS[0])[1])} · ${condText(c) || T('aucune condition')}`, on: !!c.on, sub: () => '',
             more: ro ? '' : `<button type="button" class="map-opt-more" data-cop-more="${esc(c.id)}" title="${esc(T('Plus d’actions'))}" aria-label="${esc(T('Plus d’actions'))}">⋯</button>`}));

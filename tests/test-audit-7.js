@@ -247,6 +247,7 @@ async function inBrowser() {
             same('un réglage enlevé, puis un autre mis', u({b: 2, c: 3}, {b: 2}, {a: 1, b: 2}), {b: 2, c: 3, a: 1});
             assert.throws(() => u({t: 'un long texte écrit après, qui dépasse quarante signes'}, {t: 'A'}, {t: 'B'}), /annule d’abord les plus récents/, 'un long texte récrit depuis n’est jamais effacé');
             same('case absente avant', r('[{"id":"a"},{"id":"b"}]', '[{"id":"a"}]', null), '[{"id":"b"}]'); same('case inchangée depuis', r('[1,2]', '[1,2]', null), null); same('case que ce geste n’a pas touchée', r('[1]', 'a', 'a'), '[1]');
+            same('réglage absent avant, une forme masquée, puis une autre', r('{"hidden":["a","b"]}', '{"hidden":["a"]}', null), '{"hidden":["b"]}'); same('… puis ↷', r('{"hidden":["b"]}', null, '{"hidden":["a"]}'), '{"hidden":["a","b"]}'); same('un cadre, puis un autre', u({cadres: {p1: 1, p2: 2}}, {cadres: {p1: 1}}, {}), {cadres: {p2: 2}}); same('un élément créé puis complété part en entier', u({m: {c1: {id: 'c1', name: 'N'}}}, {m: {c1: {id: 'c1'}}}, {m: {}}), {m: {}});
         });
         const enquete = () => { // l'enregistrement d'une enquête et la case ✎ (heritage-enquete-perso.js)
             const src = page('heritage-enquete-perso.js'), DB = {1: {custom: [{id: 'c1', text: ''}, {id: 'c2', text: ''}], widths: {}}, 2: {custom: [], widths: {}}}, H = {DB, undo: [], toasts: [], down: false, UI: uiPart(), cur: {id: 1, perso: J(DB[1])}};
@@ -288,16 +289,18 @@ async function inBrowser() {
             const LS = new Map(), W = {LCNDA_UI: uiPart(), LCNDA_EXT: {}, LCNDA_APP: {}}, app = page('app.js'), tdb = page('app-tableau-de-bord.js');
             const localStorage = {getItem: k => (LS.has(k) ? LS.get(k) : null), setItem: (k, v) => { LS.set(k, String(v)); }, removeItem: k => { LS.set(k, null); }}, state = {module: 'dashboard', dashboardPage: 'pg_aa', dashboardBoard: '', suiviPage: ''}, undo = [];
             const add = cutOf(tdb, '        P.open({where,title,recommended,onPick:async type=>{', '\n        }});') + '\n        }});', there = tdb.includes('    function onThatPage(') ? cutOf(tdb, '    function onThatPage(', '\n    }\n') + '\n    }\n' : '';
+            const cadre = cutOf(tdb, '    const dashKey=', '    function cadrePageEdit('), dup = cutOf(tdb, "{icon:'⧉',label:i18n('Dupliquer'),run:", ',\n            ...(others.length');
             const api = new Function('window', 'localStorage', 'state', 'undo', 'i18n', `let n = 0; const W = window, document = {querySelector: () => null}, CSS = {escape: x => x}, toast = () => {}, defaultDashboardBlocks = [['tasks', 'Tâches'], ['note', 'Note']], kiosk = () => false, UI = () => W.LCNDA_UI, dashboardWidgetLabel = t => t, dashboardGroupItem = x => x, applyMenuOrder = () => {}, renderDashboard = async () => {};
                 const dashboardNewWidget = (type, s = {}) => ({id: s.id || type + '-n' + (++n), type, width: '6', limit: 0, config: {...(s.config || {})}}), dashboardNormalizeWidget = w => (w ? dashboardNewWidget(w.type, w) : null), undoToast = (m, o) => undo.push(o);
                 ${cutOf(app, '    const CUSTOM_TAB_ID=', '    function eventsFilterSettings(')}
                 ${cutOf(app, '    function undoLocalChange(', '    /** Suppression gardée dans le journal')}
-                Object.assign(W.LCNDA_APP, {undoToast, undoLocalChange, dashboardSpaceDo});
+                Object.assign(W.LCNDA_APP, {undoToast, undoLocalChange, dashboardSpaceDo, keepDashboardStart: typeof keepDashboardStart === 'function' ? keepDashboardStart : null});
                 ${there}
+                const $ = () => null, cadres = () => ({editor: (a, st, on, o) => { W.cadre = {on, o}; }, clean: x => x, isEmpty: x => !Object.keys(x || {}).length}); ${cadre}
                 let clicks = []; const $$ = () => clicks.map(id => ({dataset: {deleteDashboardWidget: id}, closest: () => null, addEventListener: (t, f) => { W.click = f; }})), P = {open: o => { W.pick = o.onPick; }}, where = '', title = '', recommended = [];
-                return {undoLocalChange, del: async id => { clicks = [id]; ${cutOf(tdb, "        $$('[data-delete-dashboard-widget]')", "        $$('[data-cancel-dashboard-widget]')")} await W.click({preventDefault() {}, stopPropagation() {}}); }, add: async t => { ${add} await W.pick(t); }, settings: dashboardBlockSettings, save: saveDashboardBlockSettings, pages: dashboardPages, savePages: saveDashboardPages};`)(W, localStorage, state, undo, say);
+                return {undoLocalChange, cadreWidget, dup: id => { const key = 'genealogie-dashboard-blocks', w = dashboardBlockSettings().widgets.find(x => x.id === id); (${dup}).run(); }, del: async id => { clicks = [id]; ${cutOf(tdb, "        $$('[data-delete-dashboard-widget]')", "        $$('[data-cancel-dashboard-widget]')")} await W.click({preventDefault() {}, stopPropagation() {}}); }, add: async t => { ${add} await W.pick(t); }, settings: dashboardBlockSettings, save: saveDashboardBlockSettings, pages: dashboardPages, savePages: saveDashboardPages};`)(W, localStorage, state, undo, say);
             const w = (id, text) => ({id, type: 'note', width: '6', limit: 0, config: {text}}); api.savePages([{id: 'pg_aa', name: 'Page A', widgets: [w('w1', 'a'), w('w2', 'b')]}, {id: 'pg_bb', name: 'Page B', widgets: [w('w3', 'mes notes'), w('w4', 'mon texte')]}], 'pg_aa');
-            return {...api, state, undo, w, localStorage, show: () => Object.fromEntries(api.pages().pages.map(p => [p.id, p.widgets.map(x => `${x.id}=${x.config.text ?? ''}`)]))};
+            return {...api, W, state, undo, w, localStorage, show: () => Object.fromEntries(api.pages().pages.map(p => [p.id, p.widgets.map(x => `${x.id}=${x.config.text ?? ''}`)]))};
         };
         await t('tableau de bord : « ↶ Annuler » après avoir changé de page remet le widget dans SA page', async () => {
             const D = board(); await D.del('w1'); D.state.dashboardPage = 'pg_bb'; await D.undo[0].undo(); assert.deepEqual(D.show(), {pg_aa: ['w1=a', 'w2=b'], pg_bb: ['w3=mes notes', 'w4=mon texte']}); assert.equal(D.state.dashboardPage, 'pg_bb', 'la page affichée reste');
@@ -308,6 +311,15 @@ async function inBrowser() {
             const k = D.undo.length; await D.add('tasks'); const id = D.settings().widgets.at(-1).id; await D.del('w5'); await D.undo[k].undo(); assert.ok(!D.settings().widgets.some(x => x.id === id), 'le widget ajouté est retiré'); assert.deepEqual(D.show().pg_aa, ['w1=a', 'w2=écrit après'], 'et rien d’autre');
         });
 
+        await t('tableau de bord jamais changé : « ↶ Annuler » d’un widget dupliqué garde ce qui a été rangé et écrit ensuite', async () => {
+            const D = board(); D.localStorage.removeItem('genealogie-dashboard-blocks'); D.state.dashboardPage = ''; assert.deepEqual(D.settings().widgets.map(x => x.id), ['tasks-defaut', 'note-defaut'], 'la disposition de départ');
+            D.dup('note-defaut'); const s = D.settings(); assert.equal(s.widgets.length, 3); s.widgets.reverse(); s.widgets.find(x => x.id === 'note-defaut').config.text = 'écrit après'; D.save(s);
+            await D.undo.at(-1).undo(); assert.deepEqual(D.settings().widgets.map(x => `${x.id}=${x.config.text ?? ''}`), ['note-defaut=écrit après', 'tasks-defaut=']); await D.undo.at(-1).redo(); assert.equal(D.settings().widgets.length, 3);
+            const C = board(); C.localStorage.removeItem('genealogie-dashboard-blocks'); C.state.dashboardPage = ''; C.cadreWidget('note-defaut'); assert.equal(C.localStorage.getItem('genealogie-dashboard-blocks'), null, 'rien n’est écrit tant que rien ne change'); C.W.cadre.on({bw: 2}); C.W.cadre.o.onClose({bw: 2}, true);
+            const c = C.settings(); assert.deepEqual(c.widgets[1].config, {cadre: {bw: 2}}); c.widgets.reverse(); C.save(c); await C.undo.at(-1).undo(); assert.deepEqual(C.settings().widgets.map(x => [x.id, x.config]), [['note-defaut', {}], ['tasks-defaut', {}]], 'le cadre part, le rangement reste');
+            const Z = board(); Z.state.module = 'suivi'; Z.W.LCNDA_EXT.suivi = {defaultPages: () => [{id: 'pg_suivi', name: 'Vue générale', widgets: [Z.w('v1', 'a'), Z.w('v2', 'b')]}]};
+            Z.undoLocalChange('Bloc dupliqué.', ['genealogie-suivi-blocks'], () => { const s2 = Z.settings(); s2.widgets.push(Z.w('v3', 'copie')); Z.save(s2); }); const z = Z.settings(); z.widgets[0].config.text = 'écrit après'; Z.save(z); await Z.undo.at(-1).undo(); assert.deepEqual(Z.settings().widgets.map(x => `${x.id}=${x.config.text}`), ['v1=écrit après', 'v2=b'], 'Suivi');
+        });
         await t('mes critères de recherche : « ↶ Annuler » d’une suppression garde le critère créé ensuite', () => {
             const src = page('app-tout-chercher-mon.js'), LS = new Map(), undo = [], fix = src.includes('const undoSave = ');
             const M = new Function('localStorage', 'undo', 'i18n', 'window', `const KEY = 'k', norm = x => ({...x}), kiosk = () => false, T = i18n, toast = () => {}, changed = () => {}, label = x => x.name, slugOf = x => x, A = () => ({undoToast: (m, o) => undo.push(o)}), UI = () => ({}), C = () => null;

@@ -180,7 +180,7 @@
         if (!combo) return out;
         const os = K.osConflict(combo); if (os) out.block.push(i18n('Déjà pris par {os} ou le menu de l’application : « {what} ».', {os: K.platformName, what: i18n(os)}));
         const app = K.appConflict(combo); if (app.length) out.block.push(i18n('Déjà pris par l’app (même quand un outil est ouvert) : « {what} ». Change-le d’abord dans Raccourcis clavier si tu veux cette touche.', {what: app.map(x => i18n(x)).join(' », « ')}));
-        const own = BUILTIN[kind]?.[combo]; if (own) out.warn.push(i18n('Dans cet outil, cette touche sert déjà à « {what} » : ton raccourci passera avant.', {what: i18n(own)}));
+        const own = BUILTIN[kind]?.[combo]; if (own) out.warn.push(i18n('Dans cet outil, cette touche sert déjà à « {what} » : ton raccourci passera avant.', {what: i18n(own, own === 'Indice' ? {ctx: 'typo'} : undefined)}));
         const moved = MOVES[kind]?.[id]; if (moved && combo !== moved) out.info.push(i18n('La touche de départ ({key}) ne fera plus cette action : elle est libre pour autre chose.', {key: K.comboLabel(moved)}));
         const p = prefs()[kind], other = Object.keys(p).filter(k => k !== id && p[k] === combo).map(k => cmds(kind).find(r => r[0] === k)?.[1] || k);
         if (other.length) out.warn.push(i18n('Déjà donné à « {what} » : il lui sera retiré.', {what: other.map(x => i18n(x)).join(' », « ')}));

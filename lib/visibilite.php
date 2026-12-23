@@ -501,12 +501,12 @@ function vis_guests_texts(PDO $pdo, string $json): string
     $some = []; // ceux dont tous les mots sont quelque part dans la réponse : souvent aucun
     foreach ($lists as $label => $names) { foreach ($names as $n => $key) { foreach (explode(' ', trim($key)) as $w) { if (!isset($here[$w])) { continue 2; } } $some[$label][] = (string) $n; } }
     if (!$some) { return $json; }
-    $out = preg_replace_callback('/"(?:filename|thumbnail|img)":"(?:[^"\\\\]++|\\\\.)*+"(*SKIP)(*F)|"((?:[^"\\\\]++|\\\\.)*+)"(:?)/s', static function (array $m) use ($some): string {
-        if (strlen($m[1]) < 5 || str_starts_with($m[1], 'data:')) { return $m[0]; } // un mot trop court, une image
-        $t = str_contains($m[1], '\\') ? json_decode('"' . $m[1] . '"') : $m[1];
-        if (!is_string($t) || in_array($t, $_GET, true)) { return $m[0]; } // (ou les mots tapés par l'invité lui-même, redits tels quels)
+    $out = preg_replace_callback('/"(?:filename|thumbnail|img)":"(?:[^"\\\\]++|\\\\.)*+"(*SKIP)(*F)|("(?:q|query|raw)":)?"((?:[^"\\\\]++|\\\\.)*+)"(:?)/s', static function (array $m) use ($some): string {
+        if (strlen($m[2]) < 5 || str_starts_with($m[2], 'data:')) { return $m[0]; } // un mot trop court, une image
+        $t = str_contains($m[2], '\\') ? json_decode('"' . $m[2] . '"') : $m[2];
+        if (!is_string($t) || ($m[1] !== '' && in_array($t, $_GET, true))) { return $m[0]; } // (ou la recherche de l'invité, redite telle quelle sous q, query, raw : jamais un titre, un nom, une note)
         $o = $t; foreach ($some as $label => $names) { $o = noms_retirer($o, $names, $label); }
-        return $o === $t ? $m[0] : json_encode($o, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE) . $m[2]; // une clé (« nom »: …) suit la même règle
+        return $o === $t ? $m[0] : $m[1] . json_encode($o, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE) . $m[3]; // une clé (« nom »: …) suit la même règle
     }, $json);
     return is_string($out) ? $out : (string) json_encode(['error' => i18n_t('Lecture impossible.')], JSON_UNESCAPED_UNICODE); // jamais la réponse avec les noms
 }

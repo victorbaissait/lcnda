@@ -204,11 +204,12 @@ function website_publish(PDO $pdo, array $d): array
     $b = website_build($pdo, $site, 'export');
     if (count($b['files']) > PUB_FILES_MAX) { throw new LcndaBadInput('Trop de fichiers pour une publication.'); }
     if (array_sum(array_map('strlen', $b['files'])) > PUB_ZIP_MAX) { throw new LcndaBadInput('Le site est trop lourd pour être publié d’un coup (plus de 50 Mo).'); }
-    $files = $b['files']; unset($files['LISEZ-MOI.txt']);
+    $files = $b['files']; unset($files['LISEZ-MOI.txt'], $files['LISEZ-MOI.html']); // le mode d'emploi du .zip n'est pas une page du site
     $out = website_redact($pdo, (string) $row['name'])[0]; // le nom du site devient celui d'un site ou d'un dépôt en ligne : sans le nom d'une personne cachée
     $mine = is_array($c['sites'][(string) $id] ?? null) ? $c['sites'][(string) $id] : [];
+    $keep = static function (array $m) use ($id): void { $now = pub_read(); $now['sites'] = array_replace($now['sites'] ?? [], [(string) $id => $m]); pub_write($now); };
     $res = match ($p) { 'netlify' => pub_netlify($c, $mine, $files, $out), 'github' => pub_github($c, $mine, $files, $d, $out, (string) ($site['avb']['domain'] ?? '')),
-        'ftps' => pub_ftps($c, $mine, $files), 'webdav' => pub_webdav($pdo, $c, $mine, $files), 'sftp' => pub_sftp($pdo, $c, $mine, $files) };
+        'ftps' => pub_ftps($c, $mine, $files, $keep), 'webdav' => pub_webdav($pdo, $c, $mine, $files, $keep), 'sftp' => pub_sftp($pdo, $c, $mine, $files, $keep) };
     $mine['last'] = $p; $mine['last_at'] = date('Y-m-d H:i:s');
     $c = array_replace(pub_read(), ['sites' => array_replace(pub_read()['sites'] ?? [], [(string) $id => $mine])]);
     pub_write($c);
@@ -243,6 +244,22 @@ function pub_plan(array $mine, string $target, array $files): array
     $old = is_array($mine['manifest'][$target] ?? null) ? $mine['manifest'][$target] : null;
     [$ch, $rm] = pub_diff($old, $new);
     return [$old, $ch, $rm, $new];
+}
+
+/** La clé d'une destination où l'on envoie fichier par fichier : l'identifiant en fait partie (deux comptes d'un même hébergeur n'ont pas le même dossier). Rangée sans lui par une version d'avant : tout repart une fois. */
+function pub_account(array &$mine, string $kind, string $user, string $where): string
+{
+    $key = $kind . ':' . $user . '@' . $where; $before = $kind . ':' . $where;
+    if (!isset($mine['manifest'][$key]) && is_array($mine['manifest'][$before] ?? null)) { $mine['manifest'][$key] = array_fill_keys(array_keys($mine['manifest'][$before]), ''); unset($mine['manifest'][$before]); }
+    return $key;
+}
+/** Avant un envoi fichier par fichier : ce qui va partir est noté d'avance (empreinte vide). Une publication coupée n'oublie donc rien
+ *  de ce qui est peut-être déjà en ligne : la suivante le renvoie, ou l'efface s'il n'est plus dans le site. */
+function pub_pending(array &$mine, string $key, ?array $old, array $changed, callable $keep): void
+{
+    if (!$changed) { return; }
+    $mine['manifest'][$key] = array_fill_keys($changed, '') + ($old ?? []);
+    $keep($mine);
 }
 
 /* ═════════ journal des publications (sans aucun secret) ═════════ */
@@ -436,13 +453,14 @@ function pub_github(array $c, array &$mine, array $files, array $d, string $name
     return ['url' => $url, 'where' => $repo, 'sent' => count($changed), 'removed' => count($removed)];
 }
 
-function pub_ftps(array $c, array &$mine, array $files): array
+function pub_ftps(array $c, array &$mine, array $files, callable $keep): array
 {
     if (!pub_ftps_ok()) { throw new RuntimeException('Le FTP sécurisé n’est pas disponible avec ce PHP (curl sans FTPS).'); }
     $f = $c['ftps'] ?? null;
     if (!is_array($f) || empty($f['host']) || empty($f['pass'])) { throw new LcndaBadInput('Donne d’abord le serveur, l’identifiant et le mot de passe FTP.'); }
-    $key = 'ftps:' . $f['host'] . ':' . (int) $f['port'] . $f['dir'];
-    [, $changed, $removed, $new] = pub_plan($mine, $key, $files);
+    $key = pub_account($mine, 'ftps', (string) $f['user'], $f['host'] . ':' . (int) $f['port'] . $f['dir']);
+    [$old, $changed, $removed, $new] = pub_plan($mine, $key, $files);
+    pub_pending($mine, $key, $old, $changed, $keep);
     $opts = [CURLOPT_USERPWD => $f['user'] . ':' . $f['pass'], CURLOPT_USE_SSL => CURLUSESSL_ALL, CURLOPT_FTPSSLAUTH => CURLFTPAUTH_TLS, CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2,
         CURLOPT_PROTOCOLS => CURLPROTO_FTP | CURLPROTO_FTPS, CURLOPT_CONNECTTIMEOUT => 15, CURLOPT_TIMEOUT => 120, CURLOPT_RETURNTRANSFER => true] + lcnda_curl_tls();
     $fail = static function (int $err, string $msg): never {
@@ -472,7 +490,7 @@ function pub_ftps(array $c, array &$mine, array $files): array
 }
 
 /** 🗄️ WebDAV (https ; le NAS de la maison avec « serveur de mon réseau ») : PUT, MKCOL, DELETE par lib/services_cle_net.php (anti-SSRF) */
-function pub_webdav(PDO $pdo, array $c, array &$mine, array $files): array
+function pub_webdav(PDO $pdo, array $c, array &$mine, array $files, callable $keep): array
 {
     $w = $c['webdav'] ?? null;
     if (!is_array($w) || empty($w['url'])) { throw new LcndaBadInput('Donne d’abord l’adresse WebDAV, l’identifiant et le mot de passe.'); }
@@ -480,8 +498,9 @@ function pub_webdav(PDO $pdo, array $c, array &$mine, array $files): array
     if ($pass === '') { throw new LcndaBadInput('Le mot de passe WebDAV manque (🔑 Mes clés) : retape-le.'); }
     if (!function_exists('svk_http')) { require_once __DIR__ . '/services_cle_net.php'; }
     $base = (string) $w['url']; $host = strtolower((string) parse_url($base, PHP_URL_HOST));
-    $key = 'webdav:' . $base;
-    [, $changed, $removed, $new] = pub_plan($mine, $key, $files);
+    $key = pub_account($mine, 'webdav', (string) $w['user'], $base);
+    [$old, $changed, $removed, $new] = pub_plan($mine, $key, $files);
+    pub_pending($mine, $key, $old, $changed, $keep);
     $dav = static function (string $method, string $path, ?string $body = null) use ($base, $host, $w, $pass): int {
         $o = ['method' => $method, 'url' => $base . pub_enc_path($path), 'hosts' => [$host], 'private_ok' => !empty($w['private_ok']), 'basic' => [(string) $w['user'], $pass], 'max' => 1024 * 1024, 'timeout' => 120];
         if ($body !== null) { $o['body'] = $body; $o['headers'] = ['Content-Type: application/octet-stream']; }
@@ -496,21 +515,27 @@ function pub_webdav(PDO $pdo, array $c, array &$mine, array $files): array
         if ($code === 0) { throw new RuntimeException(svk_http_error(200)); }
         if ($code < 200 || $code >= 300) { throw new RuntimeException(pub_t('Le serveur WebDAV n’a pas pris « {f} » (erreur {code}).', ['f' => $path, 'code' => $code])); }
     }
-    foreach ($removed as $path) { $dav('DELETE', $path); }
+    $left = [];
+    foreach ($removed as $path) { $code = $dav('DELETE', $path); if (($code < 200 || $code >= 300) && $code !== 404 && $code !== 410) { $left[$path] = $code; } } // 404, 410 : déjà absent
+    if ($left) { // le serveur ne l'a pas effacé : encore en ligne ; on le dit, et la prochaine publication réessaie
+        $mine['manifest'][$key] = $new + array_fill_keys(array_keys($left), ''); $keep($mine);
+        throw new RuntimeException(pub_t('Le serveur WebDAV n’a pas effacé « {f} » (erreur {code}) : ce fichier est encore en ligne. Publie de nouveau pour réessayer.', ['f' => (string) array_key_first($left), 'code' => reset($left)]));
+    }
     $mine['webdav_url'] = $base; $mine['manifest'][$key] = $new;
     return ['url' => '', 'where' => $host, 'sent' => count($changed), 'removed' => count($removed)];
 }
 
 /** 🗄️ SFTP avec une clé : la clé du serveur vérifiée (known_hosts temporaire), la clé privée dans un fichier temporaire (0600) effacé aussitôt */
-function pub_sftp(PDO $pdo, array $c, array &$mine, array $files): array
+function pub_sftp(PDO $pdo, array $c, array &$mine, array $files, callable $keep): array
 {
     if (!pub_sftp_ok()) { throw new RuntimeException('SFTP n’est pas disponible avec ce PHP (curl sans SFTP).'); }
     $f = $c['sftp'] ?? null;
     if (!is_array($f) || empty($f['host']) || empty($f['hostkey'])) { throw new LcndaBadInput('Donne d’abord le serveur SFTP, l’identifiant et la clé du serveur.'); }
     $pk = pub_key($pdo, 'site-sftp');
     if ($pk === '') { throw new LcndaBadInput('La clé SFTP manque (🔑 Mes clés) : colle-la de nouveau.'); }
-    $key = 'sftp:' . $f['host'] . ':' . (int) $f['port'] . $f['dir'];
-    [, $changed, $removed, $new] = pub_plan($mine, $key, $files);
+    $key = pub_account($mine, 'sftp', (string) $f['user'], $f['host'] . ':' . (int) $f['port'] . $f['dir']);
+    [$before, $changed, $removed, $new] = pub_plan($mine, $key, $files);
+    pub_pending($mine, $key, $before, $changed, $keep);
     $old = umask(0077);
     $kf = tempnam(sys_get_temp_dir(), 'lck'); $hf = tempnam(sys_get_temp_dir(), 'lch');
     umask($old);
@@ -536,9 +561,9 @@ function pub_sftp(PDO $pdo, array $c, array &$mine, array $files): array
             $ok = curl_exec($ch); $err = curl_errno($ch); curl_close($ch); fclose($in);
             if ($ok === false) { $fail($err); }
         }
-        if ($removed) {
+        foreach (array_chunk($removed, 200) as $part) {
             $ch = curl_init($root . '/');
-            curl_setopt_array($ch, $opts + [CURLOPT_NOBODY => true, CURLOPT_QUOTE => array_map(static fn($p) => '*rm "' . $f['dir'] . $p . '"', array_slice($removed, 0, 500))]);
+            curl_setopt_array($ch, $opts + [CURLOPT_NOBODY => true, CURLOPT_QUOTE => array_map(static fn($p) => '*rm "' . $f['dir'] . $p . '"', $part)]);
             $ok = curl_exec($ch); $err = curl_errno($ch); curl_close($ch);
             if ($ok === false && $err !== 21) { $fail($err); }
         }

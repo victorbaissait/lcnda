@@ -5,7 +5,7 @@ declare(strict_types=1);
  * ✈️ 🚆 Qui arrive quand ? — le suivi des vols et des trains (maquette validée : docs/design/suivi-vols-trains.html).
  * Dans la Cousinade (🗂 Organisation → « ✈️ 🚆 Qui arrive quand ? »), un carré ✈️ en haut et le widget « ✈️ Vols et trains suivis ».
  *
- * Sources (licences lues le 2026-12-21, voir le rapport et la FAQ) :
+ * Sources (licences vues le 2026-12-21, d'après les phrases citées ci-dessous ; voir la FAQ) :
  *  ✈️ adsb.lol (réseau de passionnés qui captent les avions) : « The license for the API as well as all data ADSB.lol makes
  *     public is ODbL. » — attribution « Source : adsb.lol (ODbL) » sous la carte ; sans clé aujourd'hui (une clé pourra être
  *     demandée : 🔑 Mes clés, service « adsblol », est prêt). On demande UN indicatif (ex. AFR347), jamais un nom ; on ne garde

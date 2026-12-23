@@ -23,7 +23,8 @@ function sealed_letter_media_ids(PDO $pdo): array
     if ($memo !== null) { return $memo; }
     $memo = [];
     if (!$pdo->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='tresor_items'")->fetchColumn()) { return $memo; }
-    $st = $pdo->prepare("SELECT data_json FROM tresor_items WHERE kind='letter' AND open_at<>'' AND open_at>?"); $st->execute([date('Y-m-d')]);
+    $st = $pdo->prepare("SELECT data_json FROM main.tresor_items WHERE kind='letter' AND open_at<>'' AND open_at>?"); // main : une vue qui cache la lettre (écrite à une personne vivante, à un lieu confidentiel) ferait réapparaître ses photos
+    $st->execute([date('Y-m-d')]);
     foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $j) {
         $d = json_decode((string) $j, true);
         foreach ((array) ($d['media'] ?? []) as $m) { $id = (int) (is_array($m) ? ($m['id'] ?? 0) : $m); if ($id > 0) { $memo[$id] = true; } }
@@ -543,13 +544,13 @@ function cited_name_suggestions(PDO $pdo, string $text, array $already = []): ar
         $key = name_key($name);
         if (isset($already[$key]) || isset($out[$key])) { continue; }
         $pos = (int) $match[0][1];
-        $before = mb_strtolower(substr($text, max(0, $pos - 70), min(70, $pos)));
+        $before = mb_strtolower(mb_strcut($text, max(0, $pos - 70), min(70, $pos))); // (mb_strcut : jamais au milieu d'une lettre accentuée)
         $len = (int) $match[2][1] + strlen($match[2][0]) - $pos;
-        $after = substr($text, $pos + $len, 80);
+        $after = mb_strcut($text, $pos + $len, 80);
         $role = '';
         foreach (CITED_ROLES as $r) { if (str_contains($before, $r) || str_contains(mb_strtolower(mb_substr($after, 0, 30)), $r)) { $role = $r; } }
         $occupation = preg_match('/^\s*,\s*([\p{Ll}][\p{L}’\' -]{2,30}?)(?:[,.;]|\s+(?:de|demeurant|habitant|âgé|agé))/u', $after, $o) ? trim($o[1]) : '';
-        $snippet = trim(substr($text, max(0, $pos - 50), $len + 100));
+        $snippet = trim(mb_strcut($text, max(0, $pos - 50), $len + 100));
         $out[$key] = ['name' => $name, 'role' => $role, 'occupation' => $occupation, 'snippet' => mb_convert_encoding($snippet, 'UTF-8', 'UTF-8')];
     }
     return array_values(array_slice($out, 0, 60));

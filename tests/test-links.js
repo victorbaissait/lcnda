@@ -32,16 +32,16 @@ $out = [];
 $q = ask_question($pdo, 'Quels ancêtres étaient boulangers à Lille avant 1850 ?');
 $out['q1'] = [array_column($q['people'], 'id'), $q['understood']];
 $out['q2'] = array_column(ask_question($pdo, 'Qui est né le même jour que moi ?')['people'], 'id');
-$pdo->exec("INSERT INTO persons(id,first_name,last_name,gender) VALUES(6,'Adrien Paul','Baissait','male'),(7,'Louis','Baissait','male'),(8,'Jeanne','Baissait','female'),(9,'Pierre','Baissait','male')");
+$pdo->exec("INSERT INTO persons(id,first_name,last_name,gender) VALUES(6,'Petrus Paul','Mazaud','male'),(7,'Louis','Mazaud','male'),(8,'Jeanne','Mazaud','female'),(9,'Pierre','Mazaud','male')");
 $pdo->exec("INSERT INTO families(id,partner1_id) VALUES(10,6),(11,7)"); $pdo->exec("INSERT INTO family_children(family_id,child_id) VALUES(10,7),(10,8),(11,9)");
 $pdo->exec("INSERT INTO events(scope,person_id,event_type_id,date_text,year) VALUES('person',7,$birt,'1901',1901),('person',8,$birt,'1899',1899)");
-foreach (['enfants' => 'Est-ce que Adrien Paul Baissait a-t-il eu des enfants ?', 'fils' => 'Adrien Paul Baissait a-t-il eu un fils ?', 'petits' => 'Quels sont les petits-enfants de Adrien Baissait ?', 'filles' => 'Louis Baissait a-t-il eu des filles ?'] as $k => $qq) {
+foreach (['enfants' => 'Est-ce que Petrus Paul Mazaud a-t-il eu des enfants ?', 'fils' => 'Petrus Paul Mazaud a-t-il eu un fils ?', 'petits' => 'Quels sont les petits-enfants de Petrus Mazaud ?', 'filles' => 'Louis Mazaud a-t-il eu des filles ?'] as $k => $qq) {
     $a = ask_question($pdo, $qq); $out['rel_' . $k] = [array_column($a['people'], 'id'), $a['answer'], $a['understood']];
 }
 $pdo->exec("INSERT INTO persons(id,first_name,last_name,gender) VALUES(20,'Émile','Le Gall','male'),(21,'Rose','Le Gall','female'),(22,'Jean','Durandeau','male')");
 $pdo->exec("INSERT INTO families(id,partner1_id) VALUES(20,20)"); $pdo->exec("INSERT INTO family_children(family_id,child_id) VALUES(20,21)");
 $pdo->exec("INSERT INTO families(id,partner1_id,partner2_id) VALUES(21,7,22)");
-foreach (['particule' => 'Les enfants de Emile Le Gall', 'debut' => 'Enfants de Émile Le Gall', 'minuscules' => 'les enfants de emile le gall', 'elision' => 'Quels sont les enfants d’Émile Le Gall ?', 'epouse' => 'Qui a épousé Louis Baissait ?', 'filtre' => 'Les enfants de Adrien Paul Baissait nés à Lille'] as $k => $qq) {
+foreach (['particule' => 'Les enfants de Emile Le Gall', 'debut' => 'Enfants de Émile Le Gall', 'minuscules' => 'les enfants de emile le gall', 'elision' => 'Quels sont les enfants d’Émile Le Gall ?', 'epouse' => 'Qui a épousé Louis Mazaud ?', 'filtre' => 'Les enfants de Petrus Paul Mazaud nés à Lille'] as $k => $qq) {
     $a = ask_question($pdo, $qq); $out['rel2_' . $k] = [array_column($a['people'], 'id'), $a['answer'], $a['understood']];
 }
 // Homonymes : deux Rose Le Gall ; la seconde a un enfant, on répond pour elle quand on la choisit
@@ -50,7 +50,7 @@ $pdo->exec("INSERT INTO families(id,partner2_id) VALUES(30,30)"); $pdo->exec("IN
 $h1 = ask_question($pdo, 'Les enfants de Rose Le Gall'); $h2 = ask_question($pdo, 'Les enfants de Rose Le Gall', 30);
 $out['homonyms'] = [array_column($h1['homonyms'], 'id'), array_column($h1['homonyms'], 'chosen'), array_column($h2['people'], 'id'), array_column($h2['homonyms'], 'chosen'), ask_question($pdo, 'Les enfants de Rose Le Gall', 9999)['homonyms'][0]['chosen']];
 $pdo->exec('DELETE FROM family_children WHERE family_id=30'); $pdo->exec('DELETE FROM families WHERE id=30'); $pdo->exec('DELETE FROM persons WHERE id IN (30,31)');
-$sv = save_saved_search($pdo, ['name' => 'Enfants', 'criteria' => ask_question($pdo, 'les enfants de Adrien Paul Baissait')['criteria']]);
+$sv = save_saved_search($pdo, ['name' => 'Enfants', 'criteria' => ask_question($pdo, 'les enfants de Petrus Paul Mazaud')['criteria']]);
 $out['rel_saved'] = [$sv['count'], saved_search_label(saved_searches_data($pdo)['searches'][0]['criteria'])];
 save_person_language($pdo, ['person_id' => 4, 'language' => 'Breton', 'certainty' => 'certain']);
 $out['lang_moi'] = array_column(person_languages_resolved($pdo, 1)['inherited'], 'language');
@@ -61,7 +61,7 @@ save_record_languages($pdo, ['entity_type' => 'event', 'entity_id' => 1, 'langua
 $out['rec'] = record_languages_for($pdo, 'event', [1])[1];
 $pdo->exec("INSERT INTO notes(entity_type,entity_id,title,body) VALUES('person',5,'Voisin','Il habitait à côté de @[Jean Durand|2] en 1820.')");
 $out['mentions'] = array_column(person_mentions($pdo, 2), 'kind');
-$out['ref'] = citation_reference(['archive' => 'AD Nord', 'commune' => 'Halluin', 'register' => 'naissances', 'years' => '1802-1812', 'cote' => '3 E 12345', 'view' => '87', 'view_total' => '240', 'act' => '45']);
+$out['ref'] = citation_reference(['archive' => 'AD Nord', 'commune' => 'Tulle', 'register' => 'naissances', 'years' => '1802-1812', 'cote' => '3 E 12345', 'view' => '87', 'view_total' => '240', 'act' => '45']);
 $msg = help_request_message($pdo, 2, 'parents', '', 'forum');
 $out['help'] = [str_contains($msg, 'Jean Durand'), str_contains($msg, 'Ce que je sais'), str_contains($msg, 'Lille')];
 $v = save_voyage($pdo, ['person_id' => 2, 'departure_port' => 'Le Havre', 'companion_people' => [['person_id' => 3, 'naturalization_date' => '1890'], ['person_id' => 1]]]);
@@ -74,7 +74,7 @@ const out = JSON.parse(r.stdout.trim().split('\n').pop());
 const checks = [
   ['question : ancêtres boulangers à Lille avant 1850', () => { assert.deepEqual(out.q1[0], [2]); assert.ok(out.q1[1].some(u => u.includes('boulanger'))); }],
   ['question : né le même jour que moi', () => assert.deepEqual(out.q2, [5])],
-  ['question : a-t-il eu des enfants ? → oui, 2 (du plus âgé au plus jeune)', () => { assert.deepEqual(out.rel_enfants[0], [8, 7]); assert.equal(out.rel_enfants[1], 'Oui, 2 enfants.'); assert.ok(out.rel_enfants[2][0].startsWith('enfants d’Adrien Paul Baissait')); }],
+  ['question : a-t-il eu des enfants ? → oui, 2 (du plus âgé au plus jeune)', () => { assert.deepEqual(out.rel_enfants[0], [8, 7]); assert.equal(out.rel_enfants[1], 'Oui, 2 enfants.'); assert.ok(out.rel_enfants[2][0].startsWith('enfants de Petrus Paul Mazaud')); }],
   ['question : un fils → seulement les garçons', () => { assert.deepEqual(out.rel_fils[0], [7]); assert.equal(out.rel_fils[1], 'Oui, 1 fils.'); }],
   ['question : petits-enfants (prénom du milieu omis)', () => assert.deepEqual(out.rel_petits[0], [9])],
   ['question : pas de fille → non', () => { assert.deepEqual(out.rel_filles[0], []); assert.ok(out.rel_filles[1].startsWith('Non : aucune fille')); }],
@@ -82,13 +82,13 @@ const checks = [
   ['question : « qui a épousé » ne cherche pas en plus un mariage', () => assert.deepEqual(out.rel2_epouse[0], [22])],
   ['question : des enfants, mais aucun ne répond aux autres critères', () => { assert.deepEqual(out.rel2_filtre[0], []); assert.ok(out.rel2_filtre[1].includes('2 enfants dans l’arbre'), out.rel2_filtre[1]); }],
   ['question : homonymes listés, réponse pour celui qu’on choisit', () => assert.deepEqual(out.homonyms, [[21, 30], [true, false], [31], [false, true], true])],
-  ['recherche enregistrée sur la parenté', () => { assert.equal(out.rel_saved[0], 2); assert.ok(out.rel_saved[1].startsWith('enfants de Adrien Paul Baissait')); }],
+  ['recherche enregistrée sur la parenté', () => { assert.equal(out.rel_saved[0], 2); assert.ok(out.rel_saved[1].startsWith('enfants de Petrus Paul Mazaud')); }],
   ['langue héritée d’un arrière-grand-parent', () => assert.deepEqual(out.lang_moi, ['breton'])],
   ['refus explicite de l’héritage', () => assert.deepEqual(out.lang_jean, [])],
   ['carte des langues : locuteurs déclarés et hérités', () => assert.ok(out.overview >= 2)],
   ['langues d’un acte avec certitude', () => assert.deepEqual(out.rec, [{ language: 'latin', certainty: 'certain' }, { language: 'flamand', certainty: 'doute' }])],
   ['« Cité dans » : note qui cite la fiche avec @', () => assert.deepEqual(out.mentions, ['note'])],
-  ['référence de source rédigée', () => assert.equal(out.ref, 'AD Nord, Halluin, naissances 1802-1812, 3 E 12345, vue 87/240, acte n° 45')],
+  ['référence de source rédigée', () => assert.equal(out.ref, 'AD Nord, Tulle, naissances 1802-1812, 3 E 12345, vue 87/240, acte n° 45')],
   ['demande d’entraide rédigée', () => assert.deepEqual(out.help, [true, true, true])],
   ['voyage commun : sur la fiche du compagnon, naturalisation par personne', () => assert.deepEqual(out.voyage, [1, '1890'])],
 ];

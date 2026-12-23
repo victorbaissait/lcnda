@@ -172,7 +172,7 @@ abbr.h-fx-txabbr { text-decoration: underline dotted var(--blue); cursor: help; 
             return lines.length ? {lines, start: Math.max(1, Math.round(Number(val(box, `${c.name}_start`)?.value) || 1))} : ''; },
         isEmpty: (f, v) => !txOf(v).lines.some(x => x.trim()),
         renderHtml: (f, v) => { const t = txOf(v); if (!t.lines.length) return '';
-            const bar = t.lines.some(l => /\[[^\]]*\]/.test(l)) ? `<div class="h-fx-tx-bar" role="group" aria-label="${esc(T('Lecture'))}"><button type="button" class="button small secondary" data-fx-txmode="exp" aria-pressed="true">${esc(T('Développée'))}</button><button type="button" class="button small secondary" data-fx-txmode="raw" aria-pressed="false">${esc(T('Telle qu’écrite'))}</button></div>` : '';
+            const bar = t.lines.some(l => /\[[^\]]*\]/.test(l)) ? `<div class="h-fx-tx-bar" role="group" aria-label="${esc(T('Lecture', {ctx: 'texte'}))}"><button type="button" class="button small secondary" data-fx-txmode="exp" aria-pressed="true">${esc(T('Développée'))}</button><button type="button" class="button small secondary" data-fx-txmode="raw" aria-pressed="false">${esc(T('Telle qu’écrite'))}</button></div>` : '';
             return `<div class="h-fx-tx">${bar}${txLines(t, f.abbr !== false)}</div>`; },
         toText: (f, v) => { const t = txOf(v); return t.lines.map((l, i) => `${t.start + i}. ${l.replace(/[[\]]/g, '')}`).join('\n'); }});
     document.addEventListener('click', e => { const b = e.target.closest?.('[data-fx-txmode]'); if (!b) return; const box = b.closest('.h-fx-tx'); if (!box) return;

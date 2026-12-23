@@ -359,7 +359,7 @@
                 const it = current(), def = ART.defs[it.kind] || {};
                 const eb = (def.eyebrow ? def.eyebrow(it, store) : def.label || '').toLocaleUpperCase('fr-FR');
                 return `<span class="ar-ticon">${esc(def.icon || '✦')}</span><div class="ar-tname"><span class="eyebrow">${esc(eb)}</span><h2>${esc((S.edit ? S.draft?.title : it.title) || (it.id ? 'Sans titre' : `${def.fem ? 'Nouvelle' : 'Nouveau'} : ${String(def.label || '').toLowerCase()}`))}</h2></div>
-                    ${it.id && !it.summary ? `<span class="segmented ar-mode"><button type="button" class="${S.edit ? '' : 'is-active'}" data-ar-cmd="read">Lecture</button><button type="button" class="${S.edit ? 'is-active' : ''}" data-ar-cmd="edit">✎ Modifier</button></span>` : ''}
+                    ${it.id && !it.summary ? `<span class="segmented ar-mode"><button type="button" class="${S.edit ? '' : 'is-active'}" data-ar-cmd="read">${i18n('Lecture', {ctx: 'texte'})}</button><button type="button" class="${S.edit ? 'is-active' : ''}" data-ar-cmd="edit">✎ Modifier</button></span>` : ''}
                     <span class="spacer"></span>${store.readonly ? `<span class="ar-rotag" title="Rien ne peut être modifié ici">🔒 ${store.person.kiosk ? 'Consultation' : 'Fiche verrouillée'}</span>` : ''}<span class="ar-status" data-ui-status></span>
                     <button type="button" class="button small secondary" data-ar-cmd="fields" title="Afficher, masquer, ranger les champs ; ajouter les tiens">⚙️ Champs affichés</button>
                     ${it.id ? '<button type="button" class="button small secondary" data-ar-cmd="export" title="La fiche en PDF, à imprimer, ou en fichier">⤓ Exporter ▾</button>' : ''}

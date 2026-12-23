@@ -636,7 +636,7 @@
      */
     /** La case d'une incrustation sur l'image : tout l'écran (c.full : adaptée ou remplie) ou sa case (largeur et position en %) */
     function v2Box(c, vw, vh, W, H, tl = null) {
-        if (!c.full && tl !== null && c.track?.length && ext.montageTrack) { const p = ext.montageTrack.trackAt(c.track, tl), w = (c.w || 35) / 100 * W, h = w * vh / vw; return {x: p.x / 100 * W - w / 2, y: p.y / 100 * H - h / 2, w, h}; } // 🎯 centré sur le point suivi
+        if (!c.full && tl !== null && Array.isArray(c.track) && c.track.length && ext.montageTrack) { const p = ext.montageTrack.trackAt(c.track, tl), w = (c.w || 35) / 100 * W, h = w * vh / vw; return {x: p.x / 100 * W - w / 2, y: p.y / 100 * H - h / 2, w, h}; } // 🎯 centré sur le point suivi
         if (c.full) { const k = c.fit === 'fill' ? Math.max(W / vw, H / vh) : Math.min(W / vw, H / vh), w = vw * k, h = vh * k; return {x: (W - w) / 2, y: (H - h) / 2, w, h}; }
         const w = (c.w || 35) / 100 * W; return {x: (c.x ?? 62) / 100 * W, y: (c.y ?? 6) / 100 * H, w, h: w * vh / vw};
     }

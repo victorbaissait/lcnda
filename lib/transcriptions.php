@@ -328,7 +328,7 @@ function act_transcriptions_page(PDO $pdo, array $q): array
 /** les transcriptions d'actes faites sur une image (pour la visionneuse) */
 function act_transcriptions_for_media(PDO $pdo, int $mediaId): array
 {
-    if (!db_tables_exist($pdo, ['act_transcriptions', 'act_transcription_versions', 'act_transcription_deleted'])) { return []; } // 🔒 une lecture ne crée rien : sans ses tables, rien à lire (créées au premier enregistrement)
+    if (!db_table_exists($pdo, 'act_transcriptions')) { return []; } // 🔒 une lecture ne crée rien : sans sa table, rien à lire (créée au premier enregistrement). Celle-là seulement : une généalogie d'une ancienne version a des transcriptions sans les tables ajoutées depuis
     act_transcriptions_ensure($pdo);
     $s = $pdo->prepare('SELECT id, title, kind, date_text, place, source, body, data_json, updated_at, media_id FROM act_transcriptions WHERE media_id=? ORDER BY id LIMIT 20'); $s->execute([$mediaId]);
     $rows = $s->fetchAll();

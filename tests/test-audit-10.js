@@ -290,6 +290,13 @@ const clean = (r, what) => { assert.ok(r.j, `${what} : une réponse JSON (${r.st
         assert.ok(time[2800] <= 9, `2 800 personnes : ${time[2800]} s de calcul (700 : ${time[700]} s)`); // avant : le temps grandissait avec le carré
     });
 
+    await t('livre de famille : écrire la biographie de milliers de fiches ne garde rien de plus en mémoire à chaque fiche', () => {
+        const dir = newBase('bio', 1200), code = `$_SERVER['REMOTE_ADDR']='127.0.0.1';chdir($argv[1]);foreach(['bootstrap','text','biographie'] as $f)require_once $argv[1].'/lib/'.$f.'.php';
+            $p=new LcndaDb('sqlite:'.$argv[2]);$p->setAttribute(3,2);$p->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE,PDO::FETCH_ASSOC);$ids=$p->query('SELECT id FROM persons ORDER BY id')->fetchAll(PDO::FETCH_COLUMN);
+            foreach($ids as $i=>$id){bio_text_for($p,(int)$id);if($i===200)$m=memory_get_usage();}gc_collect_cycles();echo json_encode([count($ids),memory_get_usage()-$m]);`;
+        const r = spawnSync(php, [...phpRuntimeArgs(php), '-d', 'memory_limit=1024M', '-r', code, root, dir + '/genealogy.sqlite'], { encoding: 'utf8', timeout: 200000, env: { ...process.env, GENEALOGY_DATA_DIR: dir, GENEALOGY_SKIP_REFERENCE: '1' } });
+        const [n, more] = JSON.parse(r.stdout.slice(r.stdout.lastIndexOf('['))); assert.ok(n > 1000, `${n} fiches ${r.stderr}`); assert.ok(more < 400000, `${n - 200} fiches de plus : ${Math.round(more / 1024)} Ko restent en mémoire`);
+    });
     await t('toute demande vers l’extérieur vérifie le certificat du site, aussi sous Windows', async () => {
         const bad = []; for (const f of fs.readdirSync(path.join(root, 'lib')).filter(x => x.endsWith('.php'))) { const src = fs.readFileSync(path.join(root, 'lib', f), 'utf8'); if (/CURLOPT_SSL_VERIFY(PEER|HOST)\s*(=>|,)\s*(false|0)\b/.test(src)) bad.push(f + ' : vérification éteinte'); if (/['"]https:\/\/api\.(netlify|github)\.com/.test(src) && /curl_init/.test(src) && !/lcnda_curl_tls/.test(src)) bad.push(f); }
         const cles = fs.readFileSync(path.join(root, 'lib', 'mes_cles.php'), 'utf8'), pub = fs.readFileSync(path.join(root, 'lib', 'website_publish.php'), 'utf8'); if (!/lcnda_curl_tls/.test(cles)) bad.push('mes_cles.php'); if (!/lcnda_curl_tls/.test(pub)) bad.push('website_publish.php');

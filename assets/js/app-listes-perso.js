@@ -198,7 +198,7 @@
             <div class="lpx-row"><button type="button" class="button small secondary" data-lpx-paste-go>${esc(T('Lire ce tableau'))}</button></div>
             <p class="lpx-or"><span>${esc(T('ou'))}</span></p>
             <label class="lpx-field"><span>${esc(T('L’adresse d’un fichier en ligne'))} <small class="muted">${esc(T('(.csv ou .json, public)'))}</small></span>
-                <span class="lpx-url"><input type="url" inputmode="url" data-lpx-url placeholder="https://…" autocomplete="off"><button type="button" class="button small secondary" data-lpx-url-go>⤓ ${esc(T('Lire'))}</button></span></label>`}
+                <span class="lpx-url"><input type="url" inputmode="url" data-lpx-url placeholder="https://…" autocomplete="off"><button type="button" class="button small secondary" data-lpx-url-go>⤓ ${esc(T('Lire', {ctx: 'texte'}))}</button></span></label>`}
             <p class="lpx-msg" data-lpx-msg aria-live="polite"></p></div>`;
     }
     /** relie la zone d'import ; onGot({…}) reçoit ce qui est lu */

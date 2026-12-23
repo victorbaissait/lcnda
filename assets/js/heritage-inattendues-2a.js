@@ -372,7 +372,7 @@
                 ${list.length ? `<ul>${list.map(p => `<li><button type="button" class="link-button${cur && cur.id === p.id ? ' is-active' : ''}" data-i2a-wopen="${p.id}">${esc(p.title)}</button></li>`).join('')}</ul>` : `<p class="muted">${esc(T(W.pages.length ? 'Aucune page ne correspond.' : 'Pas encore de page.'))}</p>`}</nav>
             <article class="i2a-wpage">${cur ? `<h2>${esc(cur.title)}</h2><div class="i2a-wbody">${C().wikiHtml(cur.body) || `<p class="muted">${esc(T('Page vide.'))}</p>`}</div>
                 ${W.cur.backlinks.length ? `<h3>↩ ${esc(T('Pages qui en parlent'))}</h3><p class="i2a-chips">${W.cur.backlinks.map(b => `<button type="button" class="i2a-chip" data-i2a-wopen="${b.id}">${esc(b.title)}</button>`).join('')}</p>` : ''}
-                <p class="muted small">${esc(T('Modifiée le {d}', {d: String(cur.updated_at || '').slice(0, 10)}))}</p>
+                <p class="muted small">${UI().when?.(cur.updated_at, {label: 'Modifiée'}) || ''}</p>
                 ${RO() ? '' : `<p class="i2a-acts"><button type="button" class="button small" data-i2a-wedit>✎ ${esc(T('Modifier'))}</button> <button type="button" class="button small secondary" data-i2a-wdel>🗑 ${esc(T('Retirer'))}</button></p>`}`
                 : `<div class="i2a-whelp">${empty(W.pages.length ? 'Choisis une page à gauche.' : 'Commence par une page sur la maison de famille, le village ou un souvenir : écris « @ » puis un nom pour relier une fiche, et [[Le village]] pour relier une autre page.', '📚')}</div>`}</article></div></section>`;
         const page = w.querySelector('.i2a-wiki');

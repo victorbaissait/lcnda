@@ -106,6 +106,7 @@
           "lib/**/*",
           "assets/**/*",
           "config/**/*",
+          "!config/site-defaults.json",
           "data/schema.sql",
           "data/reference/geo-*.sqlite.gz", "data/reference/frontieres/**",
           "data/reference/catalogue.json", "scripts/htr_recognize.py", "scripts/htr_install.php", "scripts/htr_job.php", "scripts/tx_deep_job.php", "scripts/atelier_train.php", "scripts/atelier_train_qwen.py", "scripts/telech-d/argos_install.php", "scripts/telech-d/argos_translate.py",

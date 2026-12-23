@@ -146,10 +146,11 @@
     function blankOf(form) { const p = {}; fieldsOf(form).forEach(f => { if (f.type === 'oui') p[f.key] = f.def === true || f.def === 'oui'; else if (f.def !== '' && f.def != null) p[f.key] = /^auj/i.test(String(f.def)) ? (f.type === 'date' ? new Date().toISOString().slice(0, 10) : nowY()) : f.type === 'nombre' || f.type === 'annee' ? numOf(f.def) : f.def; }); return p; }
     function dateOk(s) { let m = s.match(/^(\d{4})(?:-(\d{1,2})(?:-(\d{1,2}))?)?$/), y, mo, d; if (m) [, y, mo, d] = m; else { m = s.match(/^(?:(\d{1,2})[/.])?(\d{1,2})[/.](\d{4})$/); if (!m) return null; [, d, mo, y] = m; } y = +y; mo = mo ? +mo : 0; d = d ? +d : 0;
         if (mo > 12 || (mo && mo < 1) || (d && (d < 1 || d > new Date(Date.UTC(2000 + y % 400, mo, 0)).getUTCDate()))) return null; const p2 = n => String(n).padStart(2, '0'); return {iso: String(y).padStart(4, '0') + (mo ? '-' + p2(mo) + (d ? '-' + p2(d) : '') : ''), y}; }
-    function checkForm(form, given) {
+    const shown = (f, v) => (f.type === 'oui' ? v === true || v === 1 || v === 'oui' : v == null ? '' : f.type === 'long' ? String(v).replace(/\r\n?/g, '\n') : String(v).replace(/[\r\n]+/g, '')); // ce que la case montre au départ
+    function checkForm(form, given, was) { // was : la ligne d'avant, quand le formulaire est deviné ; une case pas touchée garde sa valeur telle quelle
         const props = {...(given || {})}, errors = [];
         for (const f of fieldsOf(form)) {
-            const lab = f.label || f.key, bad = (m, v = {}) => errors.push({key: f.key, message: T(m, {c: lab, ...v})}); let v = own(props, f.key); if (typeof v === 'string') v = v.trim();
+            const lab = f.label || f.key, bad = (m, v = {}) => errors.push({key: f.key, message: T(m, {c: lab, ...v})}); let v = own(props, f.key); if (was && v === shown(f, own(was, f.key))) { if (Object.hasOwn(was, f.key)) props[f.key] = was[f.key]; else delete props[f.key]; continue; } if (typeof v === 'string') v = v.trim();
             if (f.type === 'oui') { props[f.key] = v === true || v === 1 || /^(oui|vrai|true|1|on)$/i.test(String(v ?? '')); continue; }
             if (v === '' || v == null) { if (f.required) bad('« {c} » est obligatoire.'); if (own(props, f.key) !== undefined) props[f.key] = null; continue; }
             const min = lim(f.min), max = lim(f.max), range = n => { if (min != null && n < min) bad('« {c} » : {min} au moins.', {min}); else if (max != null && n > max) bad('« {c} » : {max} au plus.', {max}); };
@@ -163,10 +164,10 @@
     const auditForm = (form, features) => features.map((f, i) => ({i, errors: checkForm(form, f.properties).errors})).filter(x => x.errors.length);
     function formFrom(features) {
         const keys = []; features.slice(0, 1000).forEach(f => Object.keys(f.properties || {}).forEach(k => { if (!k.startsWith('_') && !keys.includes(k) && keys.length < 40 && !BAD.test(k)) keys.push(k); }));
-        return {fields: keys.map(k => { const v = features.map(f => own(f.properties, k)).filter(x => x != null && x !== '' && typeof x !== 'object'), s = [...new Set(v.map(String))], allNum = v.length && v.every(x => Number.isFinite(numOf(x)));
+        return {fields: keys.filter(k => !features.some(f => { const v = own(f.properties, k); return v && typeof v === 'object'; })).map(k => { const v = features.map(f => own(f.properties, k)).filter(x => x != null && x !== '' && typeof x !== 'object'), s = [...new Set(v.map(String))], allNum = v.length && v.every(x => (typeof x === 'number' || /^[-+]?(0|[1-9][\d\s\u00a0\u202f]*)([.,]\d+)?$/.test(String(x).trim())) && Number.isFinite(numOf(x)));
             const year = allNum && v.every(x => { const n = numOf(x); return Number.isInteger(n) && n >= 800 && n <= nowY() + 1; }) && /ann|year|date|naiss|d[ée]c/i.test(k);
-            const type = v.length && v.every(x => typeof x === 'boolean') ? 'oui' : year ? 'annee' : allNum ? 'nombre' : v.length > 5 && s.length <= 12 && s.length < v.length / 2 ? 'liste' : s.some(x => x.length > 80) ? 'long' : 'texte';
-            return {key: k, label: k, type, required: false, def: '', ...(type === 'annee' ? {min: 1500, max: 'auj'} : {}), ...(type === 'liste' ? {choices: s.sort((a, b) => a.localeCompare(b, 'fr'))} : {})}; })};
+            const type = v.length && v.every(x => typeof x === 'boolean') ? 'oui' : year ? 'annee' : allNum ? 'nombre' : v.length > 5 && s.length <= 12 && s.length < v.length / 2 ? 'liste' : s.some(x => x.length > 80 || /[\r\n]/.test(x)) ? 'long' : 'texte';
+            return {key: k, label: k, type, required: false, def: '', ...(type === 'annee' ? {min: v.reduce((m, x) => Math.min(m, numOf(x)), 1500), max: 'auj'} : {}), ...(type === 'liste' ? {choices: s.sort((a, b) => a.localeCompare(b, 'fr'))} : {})}; })};
     }
 
     /* ═════════ relations ═════════ */

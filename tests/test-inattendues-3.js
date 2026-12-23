@@ -393,6 +393,23 @@ const GED = ['0 HEAD', '1 CHAR UTF-8', '1 GEDC', '2 VERS 5.5.1', '0 @I1@ INDI', 
                 fs.rmSync(fake, {recursive: true}); await R.post('inat3_write', {op: 'lan_receiver', quota_gb: 50});
                 const ok = await pushAll(false); assert.equal(ok.done, true, 'reprend une fois la place libérée');
             });
+            await t('🖥️ la copie prend aussi les photos à trier, celles des propositions de la famille et les objets 3D des maisons ; un carnet confidentiel est gardé, et l’app dit où il se relit', async () => {
+                const hex = () => crypto.randomBytes(16).toString('hex'), runIn = (dir, code, ...args) => { const r = spawnSync(php, [...phpRuntimeArgs(php), '-r', "require 'lib/paths.php'; require 'lib/bootstrap.php'; " + code, ...args], {cwd: root, encoding: 'utf8', env: {...process.env, GENEALOGY_DATA_DIR: dir, GENEALOGY_MEDIA_DIR: path.join(dir, 'media'), GENEALOGY_SKIP_REFERENCE: '1', LCNDA_KEYRING_KEY: ''}}); assert.equal(r.status, 0, r.stderr || r.stdout); return r.stdout; };
+                const side = {[`a-trier/${hex()}.jpg`]: crypto.randomBytes(3000), [`a-trier/${hex()}-v.jpg`]: crypto.randomBytes(900), [`famille-propositions/${hex()}.png`]: crypto.randomBytes(1200)}, model = `house-models/${hex()}.stl`, foreign = `house-models/${hex()}.stl`, twin = `annexes/a-trier/${hex()}.jpg`;
+                side[model] = crypto.randomBytes(4000);
+                for (const [rel, b] of Object.entries({...side, [foreign]: Buffer.from('objet d’une autre généalogie'), [`media/${twin}`]: Buffer.from('un dossier « annexes » de mes médias')})) { fs.mkdirSync(path.dirname(path.join(txDir, rel)), {recursive: true}); fs.writeFileSync(path.join(txDir, rel), b); }
+                runIn(txDir, String.raw`$p = db(); houses_ensure($p); $p->prepare("INSERT INTO house_models(name, ext, filename) VALUES('Armoire', 'stl', ?)")->execute([$argv[1]]);
+                    require_once 'lib/carnets_vie.php'; require_once 'lib/mes_cles.php'; cv_schema($p); $p->prepare("INSERT INTO cv_items(carnet, kind, sealed, uuid) VALUES('sante', 'note', ?, 'u1')")->execute([mes_cles_seal('carnets-vie:sante', '{"title":"Carnet de Germaine"}')]);`, path.basename(model));
+                const nMedia = walk(path.join(txDir, 'media')).length, st = await S.get('inat3', '&op=lan'); assert.equal(st.sealed, 1, 'dit avant l’envoi'); assert.equal(st.estimate.files, nMedia + 4, 'l’objet 3D d’une autre généalogie ne part pas');
+                const sent = await pushAll(true); assert.equal(sent.files, nMedia + 4); const name = sent.history[0].name;
+                const same = (dir, shared, r) => { for (const [rel, b] of Object.entries(side)) { const f = path.join(rel === model ? shared : dir, rel); assert.ok(fs.existsSync(f), rel); assert.ok(fs.readFileSync(f).equals(b), 'identique : ' + rel); } assert.ok(fs.existsSync(path.join(dir, 'media', twin)), 'un dossier « annexes » des médias reste dans les médias'); assert.equal(r.restored, nMedia + 4); assert.equal(r.n_missing + r.n_damaged + r.n_skipped, 0, JSON.stringify(r)); };
+                const far = await restoreAll(R, {source: 'local', device: dev.id}, name, keyOf()); same(path.join(rxDir, 'genealogies', far.gid), rxDir, far);
+                assert.equal(far.sealed_unreadable, 1, 'illisible ailleurs : dit'); for (const d of ['a-trier', 'famille-propositions']) assert.ok(!fs.existsSync(path.join(rxDir, d)), 'jamais dans la généalogie ouverte là-bas : ' + d);
+                assert.ok(!fs.existsSync(path.join(rxDir, foreign)));
+                const here = await restoreAll(S, {source: 'remote'}, name, ''); same(path.join(txDir, 'genealogies', here.gid), txDir, here); assert.equal(here.sealed_unreadable, 0, 'sur l’ordinateur d’origine, tout se relit');
+                assert.ok((await pushAll(true)).sent < 12000 + fs.statSync(path.join(txDir, 'genealogy.sqlite')).size, 'rien n’a changé : ces fichiers ne repartent pas');
+                await S.post('inat3_write', {op: 'lan_settings', scope: 'db'}); const only = await pushAll(true); assert.equal(only.files, 0, '« La généalogie seule » : aucun fichier'); await S.post('inat3_write', {op: 'lan_settings', scope: 'all'});
+            });
             await t('🖥️ « Oublier cet ordinateur » se reprend (↶) ; réception recoupée : l’envoi le dit', async () => {
                 const f = await S.post('inat3_write', {op: 'lan_forget'}); assert.equal(f.result.target, null); assert.equal(f.result.prev, true);
                 assert.equal((await S.post('inat3_write', {op: 'lan_push'})).status, 422);

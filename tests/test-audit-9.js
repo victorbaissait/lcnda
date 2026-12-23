@@ -75,6 +75,10 @@ fam(32, s1, t1, [[k1, 'biological', 'biological']]);
 fam(33, s2, t2, [[k2, 'biological', 'biological']]);
 fam(34, k1, k2, []);                               // le couple de doubles cousins germains
 
+// le fils d'un homme épouse la fille de sa seconde femme : beau-frère et belle-sœur, aucun ancêtre commun par le sang
+add(200, 'Veuf', 'DURAND', 'male'); add(201, 'Première', 'MAZAUD', 'female'); add(202, 'Seconde', 'LACOMBE', 'female'); add(203, 'Fils', 'DURAND', 'male'); add(204, 'Belle-fille', 'VALOMBRE', 'female');
+fam(40, 200, 201, [[203, 'biological', 'biological']]); fam(41, 200, 202, [[204, 'step', 'biological']]); fam(42, 203, 204, []);
+
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-audit9-'));
 fs.mkdirSync(path.join(dir, 'media'), {recursive: true});
 const sqlFile = path.join(dir, 'base.sql');
@@ -119,6 +123,13 @@ const PHP = JSON.parse(run(`require 'lib/bootstrap.php'; require 'tests/api_func
     $out['liste_manquants'] = array_column(array_filter(sosa_list_rows($pdo, '%%', 500, 0, 100, 'sosa_asc', true, false), static fn(\$r) => \$r['missing']), 'sosa_number');
     require_once APP_ROOT . '/lib/gedcom.php'; require_once APP_ROOT . '/lib/calendars.php';
     foreach (['45 av. J.-C.', '45 B.C.', '12 MAR 45 BC', '450 BCE', '752 a.C.', '45 a. C.', '450 v. Chr.', '450 p.n.e.', '845', '12 mars 1845', '1712 b. Caen'] as $d) { $out['bc'][$d] = [event_year_from_text($d), (event_date_point($d, 'gregorian') ?? [null])[0]]; }
+    $base = $pdo->query('PRAGMA database_list')->fetchAll()[0]['file'];
+    $lu = new class('sqlite:' . $base) extends PDO { public int \$n = 0; public function query(string \$q, ?int \$m = null, mixed ...\$a): PDOStatement|false { \$this->n += str_contains(\$q, 'family_children') ? 1 : 0; return \$m === null ? parent::query(\$q) : parent::query(\$q, \$m, ...\$a); } };
+    $s100 = sosa_positions($lu, 100); $out['sosa_lectures'] = [$lu->n, count($s100['personSosas']), count($s100['positions'])];
+    foreach (['doutes', 'adn_livres', 'controle'] as $f) { require_once APP_ROOT . "/lib/\$f.php"; }
+    $k = array_map('intval', doutes_ancestors($pdo, 1)); sort($k); $out['doutes_ancetres'] = $k;
+    $k = array_map('intval', array_column(adnl_ancestors($pdo, 1)['people'], 'id')); sort($k); $out['bnf_ancetres'] = $k; $out['bnf_ecartes'] = adnl_ancestors($pdo, 1)['skipped'];
+    $k = array_map('intval', controle_scope_ids($pdo, 'desc:4')); sort($k); $out['controle_desc'] = $k;
     foreach ([2, 4, 9, 14, 79, 99] as $n) { $out['romain'][$n] = [gedcom_roman($n), gedcom_roman_value(gedcom_roman($n))]; }
     echo json_encode($out);`));
 
@@ -137,6 +148,12 @@ t('1b. 👪 un parent de sexe inconnu prend la place libre, et tous les écrans 
     assert.deepEqual(cartes, petit, 'cartes perso : le plus petit numéro de chaque personne, comme la liste SOSA');
     assert.deepEqual(Object.fromEntries(Object.entries(PHP.gaps).map(([s, pid]) => [Number(s), Number(pid)])), S, '« Que manque-t-il ? » : les mêmes places');
     assert.deepEqual(PHP.implexe.slice(0, 3), [[1, 1, 1], [2, 2, 2], [3, 4, 4]], 'implexe : 4 places à la 3e génération malgré le sexe inconnu');
+});
+
+t('1d. ⚡ un ancêtre présent à plusieurs places (implexe) n’est lu qu’une fois : 50 000 fiches et 83 000 places en 0,3 s au lieu de 14 s', () => {
+    const [lectures, personnes, places] = PHP.sosa_lectures;
+    assert.ok(places > personnes, 'des ancêtres à plusieurs places : ' + JSON.stringify(PHP.sosa_lectures));
+    assert.equal(lectures, personnes, 'une lecture des parents par personne, pas par place');
 });
 
 t('1c. 📊 le tableau de bord compte les générations complètes (badge « 5 générations SOSA »)', () => {
@@ -265,6 +282,53 @@ t('5. 💶 Droits de succession : la représentation suit le lien du représent�
     assert.deepEqual([30, 31].map(i => taxe(R2, i, 400000)), [28194, 28194], 'ligne directe, une seule souche : 50 000 € d’abattement chacun');
 });
 
+t('5b. 💶 « ⚖️ Droit et parts », l’écran entier : le mort représenté ne reçoit rien, ses enfants ont sa part (art. 751 à 753)', () => {
+    const S = require('../assets/js/heritage-successoral-core.js'), X = require('../assets/js/heritage-successoral-droit-core.js');
+    /** l'écran sans navigateur : [prénom, colonnes…] de chaque tableau (loi : les parts ; testament : les montants ; droits : l'impôt) */
+    const ecran = (gens, liens, saisie, deces) => {
+        const persons = Object.fromEntries(gens.map(([id, first, birth, death]) => [id, {id, first, last: 'MAZAUD', gender: 'male', birth: {date: String(birth), year: Number(String(birth).slice(0, 4))}, death: death ? {date: death, year: Number(death.slice(0, 4))} : null, status: death ? 'deceased' : 'living', dead_event: !!death, children_status: 'unknown'}]));
+        const graph = {persons, unions: [], parents: liens.flatMap(([child, ...pp]) => pp.map(parent => ({child, parent, rel: 'biological'})))}, D = {id: 1, deceased_id: 1, death_iso: deces, graph, options: {}, overrides: {}};
+        const W = sandbox(['heritage-successoral-droit.js'], {LCNDA_SUCC_CORE: S, LCNDA_SUCC_DROIT: X, LCNDA_EXT: {succPlus4: {droitPrefill: () => ({donations: [], legs: [], ...saisie})}}, LCNDA_APP: {empty: () => ''}, LCNDA_UI: {}});
+        const body = {innerHTML: '', querySelector: () => null, querySelectorAll: () => []}, R = S.compute(graph, {deceasedId: 1, deathDate: deces});
+        try { W.LCNDA_EXT.succDroit.tabDroit(body, D, R); } catch (e) { if (!body.innerHTML) throw e; }
+        const table = k => { const s = body.innerHTML.split(`data-bloc-key="${k}"`)[1].split('</section>')[0], m = s.match(/<tbody>.*?<\/tbody>/s); return Object.fromEntries((m ? m[0].match(/<tr>.*?<\/tr>/gs) || [] : []).map(l => l.match(/<td>.*?<\/td>/gs).map(c => c.replace(/<[^>]+>/g, '').replace(/[\s  ]+/g, ' ').trim())).map(([n, ...c]) => [n.split(' ')[0], c])); };
+        return {parts: Object.fromEntries(Object.entries(table('loi')).map(([n, c]) => [n, c[1].split(' ')[0]])), recoit: Object.fromEntries(Object.entries(table('testament')).map(([n, c]) => [n, c[4]])), droits: Object.fromEntries(Object.entries(table('droits')).map(([n, c]) => [n, [c[0], c[2], c[3]]])), html: body.innerHTML};
+    };
+    // Pierre laisse Jean, et Louise, morte avant lui, qui laisse Paul et Lise ; un autre enfant est mort au berceau. 300 000 € nets.
+    const gens = [[1, 'Pierre', 1920, '2020-05-01'], [2, 'Jean', 1950], [3, 'Louise', 1952, '2010-01-01'], [4, 'Paul', 1975], [5, 'Lise', 1978], [6, 'Bébé', '1955-01-01', '1955-01-20']], liens = [[2, 1], [3, 1], [6, 1], [4, 3], [5, 3]];
+    const E = ecran(gens, liens, {net: '300000'}, '2020-05-01');
+    assert.deepEqual(E.parts, {Jean: '1/2', Paul: '1/4', Lise: '1/4'}, 'les parts : Louise n’a plus de part à elle, le total fait 1');
+    assert.deepEqual(E.recoit, {Jean: '150 000 €', Paul: '75 000 €', Lise: '75 000 €'}, 'les montants');
+    assert.deepEqual(E.droits, {Jean: ['ligne directe', '100 000 €', '8 194 €'], Paul: ['ligne directe', '50 000 €', '3 194 €'], Lise: ['ligne directe', '50 000 €', '3 194 €']}, 'les droits : l’abattement de Louise se partage entre Paul et Lise');
+    // la réserve : deux enfants (Jean, et Louise représentée), pas l'enfant mort au berceau (art. 913) : un legs du tiers n'est pas réduit
+    const legs = ecran(gens, liens, {net: '300000', legs: [{to: 2, kind: 'amount', amount: '100000'}]}, '2020-05-01');
+    assert.match(legs.html, /\(2\/3\)/, 'réserve de deux enfants : 2/3'); assert.doesNotMatch(legs.html, /Réductions/, 'legs de 100 000 € sur 300 000 € : dans la quotité disponible');
+    // Marcel laisse sa sœur Suzanne, et son frère Paul, mort avant, qui laisse Claire
+    const M = ecran([[1, 'Marcel', 1920, '2020-05-01'], [9, 'Père', 1890, '1960-01-01'], [2, 'Suzanne', 1922], [3, 'Paul', 1925, '2010-01-01'], [4, 'Claire', 1950]], [[1, 9], [2, 9], [3, 9], [4, 3]], {net: '300000'}, '2020-05-01');
+    assert.deepEqual(M.droits, {Suzanne: ['frère ou sœur', '15 932 €', '57 888 €'], Claire: ['frère ou sœur', '15 932 €', '57 888 €']}, 'moitié chacune, au tarif des frères et sœurs');
+    // Pierre laisse Louise et Jean, qui meurt APRÈS lui en laissant Paul et Lise : l'impôt de cette succession est celui de Jean, un fils
+    const K = ecran([[1, 'Pierre', 1920, '2010-05-01'], [2, 'Jean', 1950, '2012-01-01'], [3, 'Louise', 1952], [4, 'Paul', 1975], [5, 'Lise', 1978]], [[2, 1], [3, 1], [4, 2], [5, 2]], {net: '300000'}, '2010-05-01');
+    assert.deepEqual(K.recoit, {Paul: '75 000 €', Lise: '75 000 €', Louise: '150 000 €'}, 'qui reçoit au bout du compte');
+    assert.deepEqual(K.droits, {Jean: ['ligne directe', '100 000 €', '8 194 €'], Louise: ['ligne directe', '100 000 €', '8 194 €']}, 'pas 60 % comme des étrangers');
+});
+
+t('5c. ⚖️ Une succession en cascade avec un petit-enfant représenté, un don hors part, un héritier venu par deux souches', () => {
+    const S = require('../assets/js/heritage-successoral-core.js'), X = require('../assets/js/heritage-successoral-droit-core.js');
+    const G = (gens, liens) => ({unions: [], parents: liens.flatMap(([child, ...pp]) => pp.map(parent => ({child, parent, rel: 'biological'}))), persons: Object.fromEntries(gens.map(([id, birth, death]) => [id, {id, first: 'P' + id, last: 'LACOMBE', gender: 'male', birth: {date: String(birth), year: birth}, death: death ? {date: death, year: Number(death.slice(0, 4))} : null, status: death ? 'deceased' : 'living', dead_event: !!death, children_status: 'unknown'}]))});
+    // 2 meurt après 1 et laisse 4 (vivant) et 5 (mort avant 2), représenté par 6
+    const g = G([[1, 1900, '2010-05-01'], [2, 1930, '2012-01-01'], [3, 1932], [4, 1960], [5, 1962, '2011-06-01'], [6, 1990]], [[2, 1], [3, 1], [4, 2], [5, 2], [6, 5]]);
+    const R = S.compute(g, {deceasedId: 1}), C = X.cascade(X.historical(R, g).shares, g, {deathDate: '2010-05-01', compute: (a, o) => S.compute(a, o)});
+    assert.deepEqual([C.total, ...C.shares.map(s => s.id + ' ' + X.str(s.share)).sort()], ['1', '3 1/2', '4 1/4', '6 1/4']);
+    // un don hors part de 60 000 € déjà reçu : il reste 300 000 €, la moitié chacun ; trop grand, l'excédent se rend (art. 920)
+    const recoit = L => Object.fromEntries(L.rows.map(r => [r.id, r.aRecevoir])), deux = [{id: 2, share: '1/2', role: 'heir'}, {id: 3, share: '1/2', role: 'heir'}];
+    assert.deepEqual(recoit(X.liberalites({net: 300000, shares: deux, childrenCount: 2, donations: [{to: 2, amount: 60000, hors: true}]})), {2: 150000, 3: 150000});
+    assert.deepEqual(recoit(X.liberalites({net: 100000, shares: [{id: 2, share: '1', role: 'heir'}], childrenCount: 1, donations: [{to: 7, amount: 200000, hors: true}]})), {2: 150000, 7: -50000}, 'réserve de moitié sur 300 000 € : 50 000 € à rendre');
+    // 1 a trois enfants : 2 et 3 (morts), 4 ; 5 (enfant de 2) et 6 (enfant de 3) se sont mariés, morts aussi : 7 vient dans les deux souches
+    const c = S.compute(G([[1, 1880, '2010-05-01'], [2, 1900, '1980-01-01'], [3, 1902, '1981-01-01'], [4, 1904], [5, 1925, '1990-01-01'], [6, 1926, '1991-01-01'], [7, 1950]], [[2, 1], [3, 1], [4, 1], [5, 2], [6, 3], [7, 5, 6]]), {deceasedId: 1});
+    assert.deepEqual(c.rows.filter(r => r.role === 'heir').map(r => [r.id, r.share]), [[7, '2/3'], [4, '1/3']], 'une seule ligne d’héritier, avec ses deux tiers');
+    assert.deepEqual(c.rows.filter(r => r.id === 7 && r.role === 'out').map(r => [r.share, r.reason]), [['0', 'loop']], 'dans l’autre souche : « déjà compté »');
+});
+
 t('6. 📅 Le calendrier républicain s’arrête le 31 décembre 1805 (10 nivôse an XIV) partout', () => {
     const S = require('../assets/js/app-tableur-engine.js');
     assert.deepEqual(S.gregorianToRepublican(1805, 12, 31), {an: 14, mo: 4, d: 10}, 'le dernier jour');
@@ -334,6 +398,14 @@ t('12. 🧬 « Recherche par lien de parenté » et les cartes : le beau-père n
     assert.deepEqual(PHP.lien_descendants_beaupere, [], 'le beau-père n’a pas de descendant');
     assert.equal(PHP.carte_rel[4], 5, 'cartes : le beau-père est un allié (conjoint d’un parent)');
     assert.equal(PHP.carte_rel[2], 2, 'cartes : le père est un ancêtre');
+});
+
+t('12b. 🧬 le même beau-père : « 🤔 Doutes » de mes ancêtres, « Chercher mes ancêtres auteurs », le contrôle des descendants, l’indice de consanguinité', () => {
+    assert.deepEqual(PHP.doutes_ancetres, [2, 3, 5, 6, 7, 8, 9, 10], 'les doutes de mes ancêtres : sans le beau-père (4)');
+    assert.equal(PHP.bnf_ancetres.length + PHP.bnf_ecartes, 9, 'data.bnf.fr : la personne et ses 8 ancêtres, le nom du beau-père n’est pas envoyé : ' + JSON.stringify([PHP.bnf_ancetres, PHP.bnf_ecartes]));
+    assert.deepEqual(PHP.controle_desc, [4], 'contrôle « ses descendants » : pas ses beaux-enfants');
+    const r = JSON.parse(run(`require 'lib/bootstrap.php'; require 'tests/api_functions.php'; $_GET['type'] = 'endogamy_index'; graph_stats_data(db());`)), v = l => r.rows.find(x => x.label === l).value;
+    assert.equal(v('Couples avec ancêtre commun'), 2, 'cousins germains et doubles cousins ; pas les deux enfants d’un remariage');
 });
 
 t('13. 🔢 « SOSA manquants proches » : la copie d’un manquant (implexe) n’est pas comptée deux fois', () => {

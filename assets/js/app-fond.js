@@ -679,7 +679,7 @@
                 <div class="modal-body lcf-mk-home">
                     <p class="muted">${esc(T('Un fond à toi : une petite tuile dessinée qui se répète derrière les pages, toujours très pâle.'))}</p>
                     <div class="lcf-mk-start">
-                        <button type="button" class="button small" data-mk-blank>＋ ${esc(T('Vierge'))}</button>
+                        <button type="button" class="button small" data-mk-blank>＋ ${esc(T('Vierge', {ctx: 'vide'}))}</button>
                         <label class="lcf-mk-from"><span>${esc(T('À partir de…'))}</span><select data-mk-from aria-label="${esc(T('À partir de…'))}">${fromOptions()}</select></label>
                         <button type="button" class="button small secondary" data-mk-fromgo>${esc(T('Partir de ce fond'))}</button>
                         <button type="button" class="button small secondary" data-mk-import>${esc(T('⤒ Importer un fichier…'))}</button>

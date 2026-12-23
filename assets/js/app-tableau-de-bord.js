@@ -739,17 +739,18 @@
     function cadreWidget(id,anchor){
         const C=cadres();if(!C||kiosk())return;
         const s0=dashboardBlockSettings(),w=s0.widgets.find(x=>x.id===id);if(!w)return;
-        const group=w.type==='__group',before=lsRaw(cadreKeys()),name=group?(w.config?.title||i18n('Ensemble')):dashboardWidgetLabel(w.type);
+        let before=null;const first=()=>{if(!before){window.LCNDA_APP.keepDashboardStart?.(cadreKeys());before=lsRaw(cadreKeys());}}; // juste avant le premier changement
+        const group=w.type==='__group',name=group?(w.config?.title||i18n('Ensemble')):dashboardWidgetLabel(w.type);
         const el=()=>$(group?`#workspace [data-dash-group="${CSS.escape(id)}"]`:`#workspace [data-dashboard-widget="${CSS.escape(id)}"]`);
-        const put=st=>{const s=dashboardBlockSettings(),x=s.widgets.find(y=>y.id===id);if(!x)return;const cfg={...(x.config||{})};if(C.isEmpty(st))delete cfg.cadre;else cfg.cadre=C.clean(st);x.config=cfg;saveDashboardBlockSettings(s);};
+        const put=st=>{first();const s=dashboardBlockSettings(),x=s.widgets.find(y=>y.id===id);if(!x)return;const cfg={...(x.config||{})};if(C.isEmpty(st))delete cfg.cadre;else cfg.cadre=C.clean(st);x.config=cfg;saveDashboardBlockSettings(s);};
         C.editor(anchor,w.config?.cadre||{},put,{title:name,base:group?null:pageCadre(),preview:el,
-            all:group?null:st=>{const s=dashboardBlockSettings();s.widgets.forEach(x=>{if(x.type!=='__group'&&x.config?.cadre){const cfg={...x.config};delete cfg.cadre;x.config=cfg;}});saveDashboardBlockSettings(s);savePageCadre(st);renderDashboard(undefined,{reuse:true});cadreToast(i18n('Tous les widgets de la page ont ce cadre'),before);},
+            all:group?null:st=>{first();const s=dashboardBlockSettings();s.widgets.forEach(x=>{if(x.type!=='__group'&&x.config?.cadre){const cfg={...x.config};delete cfg.cadre;x.config=cfg;}});saveDashboardBlockSettings(s);savePageCadre(st);renderDashboard(undefined,{reuse:true});cadreToast(i18n('Tous les widgets de la page ont ce cadre'),before);},
             onClose:(st,changed)=>{if(!changed)return;renderDashboard(undefined,{reuse:true});cadreToast(i18n('Cadre de « {nm} » changé',{nm:name}),before);}});
     }
     function cadrePageEdit(anchor){
         const C=cadres();if(!C||kiosk())return;
-        const before=lsRaw(cadreKeys()),own=new Set(dashboardBlockSettings().widgets.filter(x=>!C.isEmpty(x.config?.cadre)).map(x=>x.id));
-        C.editor(anchor,pageCadre(),st=>savePageCadre(st),{title:i18n('tous les widgets de la page'),preview:()=>$$('#workspace .dashboard-widget').filter(el=>!own.has(el.dataset.dashboardWidget)),
+        let before=null;const first=()=>{if(!before){window.LCNDA_APP.keepDashboardStart?.(cadreKeys());before=lsRaw(cadreKeys());}},own=new Set(dashboardBlockSettings().widgets.filter(x=>!C.isEmpty(x.config?.cadre)).map(x=>x.id));
+        C.editor(anchor,pageCadre(),st=>{first();savePageCadre(st);},{title:i18n('tous les widgets de la page'),preview:()=>$$('#workspace .dashboard-widget').filter(el=>!own.has(el.dataset.dashboardWidget)),
             onClose:(st,changed)=>{if(!changed)return;renderDashboard(undefined,{reuse:true});cadreToast(i18n('Cadre de tous les widgets changé'),before);}});
     }
 

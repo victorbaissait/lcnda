@@ -249,7 +249,7 @@
                       <div class="ttu-act">
                         <button type="button" class="button small secondary" data-ttu-undo ${(g.hist || []).length && left('undos', 'undosUsed') > 0 ? '' : 'disabled'}>↶ ${esc(i18n('Annuler'))} <small>(${esc(leftTxt('undos', 'undosUsed'))})</small></button>
                         <button type="button" class="button small secondary" data-ttu-mix ${over() || !(left('shuffles', 'shufflesUsed') > 0) ? 'disabled' : ''}>🔀 ${esc(i18n('Mélanger', {ctx: 'mahjong'}))} <small>(${esc(leftTxt('shuffles', 'shufflesUsed'))})</small></button>
-                        <button type="button" class="button small secondary" data-ttu-hint ${over() || !(left('hints', 'hintsUsed') > 0) ? 'disabled' : ''}>💡 ${esc(i18n('Indice'))} <small>(${esc(leftTxt('hints', 'hintsUsed'))})</small></button>
+                        <button type="button" class="button small secondary" data-ttu-hint ${over() || !(left('hints', 'hintsUsed') > 0) ? 'disabled' : ''}>💡 ${esc(i18n('Indice', {ctx: 'jeu'}))} <small>(${esc(leftTxt('hints', 'hintsUsed'))})</small></button>
                         ${nextLv ? `<button type="button" class="button small" data-ttu-next>▶ ${esc(i18n('Niveau {n}', {n: o.level + 1}))}</button>` : ''}
                       </div></div></div>
                     <aside class="goose-panel jp-panel"><p class="goose-status jf-big" role="status">${status}</p>

@@ -231,7 +231,7 @@
         // ☰ Liste (la colonne : « Liste | Fiches ») : une ligne par projet — sorte, état, éléments, dossiers, tâches, mots, rendu, modifié
         const UI = window.LCNDA_UI || {}, asList = !!UI.listTableHtml && UI.viewOf?.('atelier-projets', 'cards') === 'list';
         const stLabel = p => (stOf(p) === 'done' ? i18n('Terminé') : stOf(p) === 'paused' ? i18n('En pause') : i18n('En cours'));
-        const table = () => UI.listTableHtml({label: 'Projet', cls: 'h-at-ltab', cols: [{key: 'kind', label: 'Sorte'}, {key: 'status', label: 'État'}, {key: 'items', label: 'Éléments'}, {key: 'folders', label: 'Dossiers'}, {key: 'tasks', label: 'Tâches', cls: 'is-opt'}, {key: 'words', label: 'Mots', cls: 'is-opt'}, {key: 'deadline', label: 'Rendu', cls: 'is-opt'}, {key: 'updated', label: 'Modifié'}],
+        const table = () => UI.listTableHtml({label: 'Projet', cls: 'h-at-ltab', cols: [{key: 'kind', label: 'Sorte'}, {key: 'status', label: 'État'}, {key: 'items', label: 'Éléments'}, {key: 'folders', label: 'Dossiers'}, {key: 'tasks', label: 'Tâches', cls: 'is-opt'}, {key: 'words', label: 'Mots', cls: 'is-opt'}, {key: 'deadline', label: i18n('Rendu', {ctx: 'echeance'}), cls: 'is-opt'}, {key: 'updated', label: 'Modifié'}],
             items: projects.map(p => { const n = v => ({text: fmt(v), sort: Number(v || 0)}), words = Number(p.words || 0), target = Number(p.target_words || 0);
                 return {thumb: `<span class="ui-card-ico">${esc(p.icon || KIND_ICONS[p.kind] || '📚')}</span>`, name: p.title, nameHtml: `<button type="button" class="table-link ui-ltab-title" data-at-open="${p.id}">${esc(p.title)}</button>${p.subtitle ? `<small class="muted ui-ltab-note">${esc(p.subtitle)}</small>` : ''}`, open: `data-at-open="${p.id}"`,
                     attrs: `data-at-row="${p.id}" style="--at-color:${esc(p.color)}"`, cls: ['archived', 'done'].includes(p.status) ? 'is-archived' : '',
@@ -522,7 +522,7 @@
             case 'reference':
                 body = `<div class="h-at-citebox"><span class="section-label">Référence</span><p>${cite(i)}</p></div><dl class="data-list">${row('Sorte', REF_KINDS[d.kind])}${(d.creators || []).map(c => row(ROLES[c.role] || 'auteur', [c.first, c.last].filter(Boolean).join(' '))).join('')}
                     ${row(d.kind === 'article' || d.kind === 'presse' ? 'Revue, journal' : d.kind === 'web' ? 'Site' : 'Dans', d.container)}${row('Année', d.year)}${row('Date', d.date)}${row('Éditeur', d.publisher)}${row('Lieu d’édition', d.place)}${row('Volume', d.volume)}${row('Numéro', d.issue)}${row('Pages', d.pages)}
-                    ${row('Dépôt, institution', d.archive)}${row('Cote', d.call_number)}${row('Technique', d.technique)}${row('Dimensions', d.dimensions)}${row('ISBN', d.isbn)}${row('DOI', d.doi)}${row('Lien', url(d.url), true)}${row('Consulté le', d.accessed)}${row('Langue', d.language)}${row('Lecture', READ[d.read] !== '—' ? READ[d.read] : '')}</dl>
+                    ${row('Dépôt, institution', d.archive)}${row('Cote', d.call_number)}${row('Technique', d.technique)}${row('Dimensions', d.dimensions)}${row('ISBN', d.isbn)}${row('DOI', d.doi)}${row('Lien', url(d.url), true)}${row('Consulté le', d.accessed)}${row('Langue', d.language)}${row(i18n('Lecture', {ctx: 'texte'}), READ[d.read] !== '—' ? READ[d.read] : '')}</dl>
                     ${d.abstract ? `<details><summary>Résumé</summary><p>${nl(d.abstract)}</p></details>` : ''}`;
                 { const quotes = live().filter(q => q.type === 'quote' && Number(q.data.source_id) === Number(i.id)); if (quotes.length) body += `<h4>❝ Citations tirées de cette référence</h4>${quotes.map(q => `<button type="button" class="h-at-quote" data-at-pick="${q.id}">${esc(q.data.text.slice(0, 220))}${q.data.text.length > 220 ? '…' : ''}${q.data.page ? ` <small>p. ${esc(q.data.page)}</small>` : ''}</button>`).join('')}`; }
                 break;
@@ -739,7 +739,7 @@
         switch (type) {
             case 'reference':
                 fields = `<label>Sorte<select name="kind" data-at-refkind>${Object.entries(REF_KINDS).map(([k, l]) => `<option value="${k}" ${(d.kind || 'livre') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
-                    <label>Lecture<select name="read">${Object.entries(READ).map(([k, l]) => `<option value="${k}" ${(d.read || '') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+                    <label>${esc(i18n('Lecture', {ctx: 'texte'}))}<select name="read">${Object.entries(READ).map(([k, l]) => `<option value="${k}" ${(d.read || '') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
                     <label class="span-2">Titre<input name="title" required value="${esc(title)}" placeholder="Titre de l’ouvrage, de l’article, du document"></label>
                     <div class="span-2"><span class="section-label">Auteurs, directeurs, graveurs…</span><div data-at-creators>${(d.creators?.length ? d.creators : [{}]).map(creatorRow).join('')}</div><button type="button" class="button small secondary" data-at-cadd>＋ Personne</button></div>
                     ${inp('container', 'Revue, ouvrage, site, journal', d.container, 'placeholder="Revue d’histoire du XIXe siècle"', 'span-2')}
@@ -1320,7 +1320,7 @@
                     case 'recent': return `<input type="number" min="1" data-vr="value" value="${esc(r.value || '7')}" class="h-lr-year"> jours`;
                     default: return '<small class="muted">rien à régler</small>';
                 } };
-            const rowHtml = (r, i) => `<div class="h-vr-row" data-vr-i="${i}"><span class="h-vr-name">${VIEW_RULES[r.kind][0]} ${esc(VIEW_RULES[r.kind][1])}</span><span class="h-vr-inputs">${inputs(r, i)}</span>
+            const rowHtml = (r, i) => `<div class="h-vr-row" data-vr-i="${i}"><span class="h-vr-name">${VIEW_RULES[r.kind][0]} ${esc(r.kind === 'read' ? i18n('Lecture', {ctx: 'texte'}) : VIEW_RULES[r.kind][1])}</span><span class="h-vr-inputs">${inputs(r, i)}</span>
                 <label class="checkbox-line h-vr-not" title="Inverser : tout sauf ça"><input type="checkbox" data-vr="not" ${r.not ? 'checked' : ''}> pas</label>
                 <span class="h-rb-tools"><button type="button" class="icon-button" data-vr-move="-1" title="Monter" ${i === 0 ? 'disabled' : ''}>↑</button><button type="button" class="icon-button" data-vr-move="1" title="Descendre" ${i === rules.length - 1 ? 'disabled' : ''}>↓</button><button type="button" class="icon-button danger" data-vr-del title="Retirer">🗑</button></span></div>`;
             dialog({eyebrow: 'MA PROPRE VUE', title: copy ? 'Copie à modifier' : isNew ? 'Nouvelle vue' : view.label, wide: true, submitLabel: 'Enregistrer',
@@ -1328,7 +1328,7 @@
                     ${isNew && !copy ? '<br>' + i18n('Tu veux plutôt <b>une nouvelle sorte d’élément</b>, avec tes champs à remplir (texte libre, lien internet, date, personne, lieu…) ?') + ' <button type="button" class="link-button" data-vr-totype>' + i18n('Créer une sorte d’élément à la place →') + '</button>' : ''}</div>
                     <div class="form-grid"><label>Nom<input name="label" required value="${esc(view?.label || '')}" placeholder="À lire"></label><label>Émoji${iconInput('name="icon"', view?.icon || '🔎')}</label></div>
                     <h4>Les critères</h4><p class="muted">${i18n('Clique sur un critère pour l’ajouter, puis règle-le. Range-les avec ↑ ↓ ; « pas » garde tout <i>sauf</i> ce critère. Sans critère : tout le projet.')}</p>
-                    <div class="h-be-palette">${Object.entries(VIEW_RULES).map(([k, [icon, label]]) => `<button type="button" class="button small secondary" data-vr-add="${k}">${icon} ${esc(label)}</button>`).join('')}</div>
+                    <div class="h-be-palette">${Object.entries(VIEW_RULES).map(([k, [icon, label]]) => `<button type="button" class="button small secondary" data-vr-add="${k}">${icon} ${esc(k === 'read' ? i18n(label, {ctx: 'texte'}) : label)}</button>`).join('')}</div>
                     <div class="h-tabs h-vr-match"><label class="checkbox-line"><input type="radio" name="match" value="all" ${f.match !== 'any' ? 'checked' : ''}> tous les critères (ET)</label><label class="checkbox-line"><input type="radio" name="match" value="any" ${f.match === 'any' ? 'checked' : ''}> au moins un (OU)</label></div>
                     <div class="h-vr-list" data-vr-list></div>
                     <h4>L’ordre d’affichage</h4><div class="form-grid"><label>Trier par<select name="sortcol">${SORTS.map(([k, l]) => `<option value="${k}" ${(f.sort?.col || '') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>

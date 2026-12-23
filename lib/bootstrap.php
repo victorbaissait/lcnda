@@ -529,7 +529,7 @@ function db_read_shadow(PDO $pdo, callable $ensure): void
         foreach ($new as $r) {
             $k = $r['type'] . ' ' . $r['name'];
             if (isset($known[$k]) || isset($have[$k])) { continue; }
-            foreach ($virtual as $vp) { if (str_starts_with($r['name'], $vp)) { continue 2; } } // (les tables internes d'une table virtuelle : elle les refait)
+            foreach ($virtual as $vp) { if (str_starts_with($r['name'], $vp) && in_array(substr($r['name'], strlen($vp)), ['data', 'idx', 'content', 'docsize', 'config'], true)) { continue 2; } } // (les tables internes d'un index FTS5 : il les refait ; « atelier_fts_state » n'en est pas une)
             $sql = (string) $r['sql'];
             if ($r['type'] === 'table') {
                 if (preg_match('/^\s*CREATE\s+VIRTUAL\s+TABLE\s+/i', $sql)) { $sql = (string) preg_replace('/^\s*CREATE\s+VIRTUAL\s+TABLE\s+(IF\s+NOT\s+EXISTS\s+)?/i', 'CREATE VIRTUAL TABLE IF NOT EXISTS temp.', $sql); }

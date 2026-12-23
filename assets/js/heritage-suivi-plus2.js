@@ -116,6 +116,8 @@
     for (const key of ['personBlocks', 'dashboard', 'dashboardConfig']) ext[key] = ext[key] || {};
     const A = () => root.LCNDA_APP, UI = () => root.LCNDA_UI || {}, P = () => root.LCNDA_PICKER, SV = () => root.LCNDA_SUIVI;
     const i18n = (s, v) => (root.LCNDA_I18N ? root.LCNDA_I18N.t(s, v) : String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m))); // 🌐 docs/I18N.md
+    /** l'heure d'un passage devant le piège photo, dans la langue de l'app */
+    const passAt = t => { const L = root.LCNDA_I18N, d = new Date(t); return L?.fmtDate ? `${L.fmtDate(d, {day: '2-digit', month: '2-digit', year: 'numeric'})} ${L.fmtTime(d)}` : d.toLocaleString('fr-FR').slice(0, 16); };
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     const api = (...a) => A().api(...a);
     const toast = (...a) => A().toast(...a);
@@ -707,7 +709,7 @@
             groups = groupPassages(photos, Number(form.elements.gap.value));
             const noExif = photos.filter(x => x.fromFile).length, prev = dlg.querySelector('[data-t-prev]');
             prev.innerHTML = `<p><b>${esc(i18n('{n} photos, {g} passages', {n: photos.length, g: groups.length}))}</b>${noExif ? ` · <span class="sp2-warn">${esc(i18n('{n} sans date dans la photo : date du fichier prise', {n: noExif}))}</span>` : ''}</p><p class="muted" data-t-prog></p>
-                <div class="sp2-passages">${groups.map((g, i) => `<section class="sp2-pass"><header><b>${esc(new Date(g.t0).toLocaleString('fr-FR', {dateStyle: 'short', timeStyle: 'short'}))}</b> · ${esc(i18n('{n} photo(s)', {n: g.items.length}))} <label class="checkbox-line"><input type="checkbox" data-t-skip="${i}"> ${esc(i18n('ne pas garder'))}</label></header>
+                <div class="sp2-passages">${groups.map((g, i) => `<section class="sp2-pass"><header><b>${esc(passAt(g.t0))}</b> · ${esc(i18n('{n} photo(s)', {n: g.items.length}))} <label class="checkbox-line"><input type="checkbox" data-t-skip="${i}"> ${esc(i18n('ne pas garder'))}</label></header>
                     <div class="sp2-thumbs">${g.items.slice(0, 3).map(it => `<img alt="" data-t-thumb="${esc(it.name)}">`).join('')}${g.items.length > 3 ? `<span>+${g.items.length - 3}</span>` : ''}</div>
                     <div class="form-grid"><label>${esc(i18n('Espèce vue'))}<input data-t-sp="${i}" maxlength="80" list="sp2-trap-species" placeholder="${esc(i18n('Renard roux, chevreuil…'))}"></label><label>${esc(i18n('Combien'))}<input type="number" min="0" max="10000" data-t-n="${i}"></label><div data-t-pet="${i}"><span class="pk-lab">${esc(i18n('L’animal (s’il a une fiche)'))}</span>${P().pickerField({name: '', hiddenName: false, kind: 'pet'})}</div></div></section>`).join('')}</div>
                 <datalist id="sp2-trap-species">${['Renard roux', 'Chevreuil', 'Sanglier', 'Blaireau', 'Fouine', 'Hérisson', 'Chat', 'Cerf élaphe', 'Lièvre', 'Écureuil roux'].map(s => `<option value="${esc(i18n(s))}">`).join('')}</datalist>`;

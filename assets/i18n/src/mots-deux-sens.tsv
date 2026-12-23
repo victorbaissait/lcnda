@@ -25,3 +25,55 @@ compagnon|Reçu ¦ Received ¦ Recibido ¦ Aufgenommen ¦ Ricevuto ¦ Recebido �
 visite|Séjour ¦ Stay ¦ Estancia ¦ Aufenthalt ¦ Soggiorno ¦ Estadia ¦ Pobyt ¦ Verblijf
 # Personne = aucun (pas « une personne »)
 aucun|Personne ¦ Nobody ¦ Nadie ¦ Niemand ¦ Nessuno ¦ Ninguém ¦ Nikt ¦ Niemand
+# Genre : celui d’un film, d’un livre, d’une musique ; une sorte (le mot seul : homme ou femme)
+oeuvre|Genre ¦ Category ¦ Género ¦ Gattung ¦ Genere ¦ Género ¦ Gatunek ¦ Soort
+sorte|Genre ¦ Type ¦ Tipo ¦ Art ¦ Tipo ¦ Tipo ¦ Rodzaj ¦ Soort
+# Les rangs d’une espèce animale ou végétale : genre, classe, ordre, famille
+taxon|Genre ¦ Genus ¦ Género ¦ Gattung ¦ Genere ¦ Género ¦ Rodzaj ¦ Geslacht
+taxon|Classe ¦ Class ¦ Clase ¦ Klasse ¦ Classe ¦ Classe ¦ Gromada ¦ Klasse
+taxon|Ordre ¦ Order ¦ Orden ¦ Ordnung ¦ Ordine ¦ Ordem ¦ Rząd ¦ Orde
+taxon|Famille ¦ Family ¦ Familia ¦ Familie ¦ Famiglia ¦ Família ¦ Rodzina ¦ Familie
+# Ordre : appris à un chien ; ordre religieux (le mot seul : l’ordre dans lequel on range)
+religion|Ordre ¦ Religious order ¦ Orden ¦ Orden ¦ Ordine ¦ Ordem ¦ Zakon ¦ Orde
+# Chaleur : celle d’une chienne ; une carte de chaleur (le mot seul : la chaleur des couleurs)
+carto|Chaleur ¦ Heat map ¦ Mapa de calor ¦ Heatmap ¦ Mappa di calore ¦ Mapa de calor ¦ Mapa ciepła ¦ Heatmap
+# Scène : celle d’un film ou d’un récit (le mot seul : la scène du théâtre)
+film|Scène ¦ Scene ¦ Escena ¦ Szene ¦ Scena ¦ Cena ¦ Scena ¦ Filmscène
+# Saison : d’une série, d’un sport ou d’un théâtre, d’un nichoir (le mot seul : la saison de l’année)
+serie|Saison ¦ Season ¦ Temporada ¦ Staffel ¦ Stagione ¦ Temporada ¦ Sezon ¦ Seizoen
+serie|Saisons ¦ Seasons ¦ Temporadas ¦ Staffeln ¦ Stagioni ¦ Temporadas ¦ Sezony ¦ Seizoenen
+sport|Saison ¦ Season ¦ Temporada ¦ Spielzeit ¦ Stagione ¦ Época ¦ Sezon ¦ Seizoen
+nid|Saison ¦ Season ¦ Temporada ¦ Brutsaison ¦ Stagione ¦ Época ¦ Sezon ¦ Broedseizoen
+# Tableau : celui où l’on épingle (enquête, annonces) ; une peinture (le mot seul : lignes et colonnes)
+enquete|Tableau ¦ Board ¦ Tablero ¦ Tafel ¦ Lavagna ¦ Quadro ¦ Tablica ¦ Bord
+🖼 Tableau ¦ 🖼 Painting ¦ 🖼 Cuadro ¦ 🖼 Gemälde ¦ 🖼 Quadro ¦ 🖼 Quadro ¦ 🖼 Obraz ¦ 🖼 Schilderij
+peinture|Tableau ¦ Painting ¦ Cuadro ¦ Gemälde ¦ Quadro ¦ Quadro ¦ Obraz ¦ Schilderij
+# Palmarès : les gagnants d’un concours ; les meilleurs scores (le mot seul : les prix reçus par une personne)
+gagnants|Palmarès ¦ Winners ¦ Ganadores ¦ Gewinner ¦ Vincitori ¦ Vencedores ¦ Zwycięzcy ¦ Winnaars
+scores|Palmarès ¦ High scores ¦ Mejores puntuaciones ¦ Bestenliste ¦ Classifica ¦ Melhores pontuações ¦ Najlepsze wyniki ¦ Topscores
+# Rejouer : refaire un calcul (le mot seul : rejouer une partie ; « forme|Rejouer » : revoir une animation)
+calcul|Rejouer ¦ Run again ¦ Volver a ejecutar ¦ Erneut ausführen ¦ Esegui di nuovo ¦ Executar de novo ¦ Uruchom ponownie ¦ Opnieuw uitvoeren
+# Instantané : une copie à un moment donné (le mot seul : tout de suite)
+copie|Instantané ¦ Snapshot ¦ Instantánea ¦ Schnappschuss ¦ Istantanea ¦ Instantâneo ¦ Migawka ¦ Momentopname
+# La feuille : la feuille de marque du Yams (le mot seul : la feuille de papier)
+yams|La feuille ¦ The score sheet ¦ La hoja de puntuación ¦ Das Punkteblatt ¦ Il foglio segnapunti ¦ A folha de pontos ¦ Karta wyników ¦ Het scoreblad
+# Diapositive : la photo sur film (le mot seul : la page d’une présentation)
+photo|Diapositive ¦ Slide ¦ Diapositiva ¦ Dia ¦ Diapositiva ¦ Diapositivo ¦ Przezrocze ¦ Dia
+# Présentation : un diaporama ; qui présente une émission ; quelques mots pour présenter (le mot seul : la disposition à l’écran)
+emission|Présentation ¦ Presenters ¦ Presentadores ¦ Moderation ¦ Conduzione ¦ Apresentadores ¦ Prowadzący ¦ Presentatoren
+texte|Présentation ¦ Introduction ¦ Presentación ¦ Vorstellung ¦ Presentazione ¦ Apresentação ¦ Wprowadzenie ¦ Inleiding
+# Dossier : une affaire (succession, preuve) ; les papiers d’un animal (le mot seul : le dossier où l’on range des fichiers)
+affaire|Dossier ¦ File ¦ Expediente ¦ Akte ¦ Fascicolo ¦ Processo ¦ Teczka ¦ Zaakdossier
+animal|Dossier ¦ Papers ¦ Documentación ¦ Unterlagen ¦ Documenti ¦ Documentação ¦ Dokumenty ¦ Papieren
+# Proposer : l’app ou un cousin fait une proposition (le mot seul : proposer une réponse dans un jeu)
+✎ Proposer ¦ ✎ Suggest ¦ ✎ Sugerir ¦ ✎ Vorschlagen ¦ ✎ Suggerisci ¦ ✎ Sugerir ¦ ✎ Zaproponuj ¦ ✎ Voorstellen
+# Remplir : un formulaire, une salle (le mot seul : remplir de couleur)
+＋ Remplir ¦ ＋ Fill in ¦ ＋ Rellenar ¦ ＋ Ausfüllen ¦ ＋ Compila ¦ ＋ Preencher ¦ ＋ Wypełnij ¦ ＋ Invullen
+champ|Remplir ¦ Fill in ¦ Rellenar ¦ Ausfüllen ¦ Compila ¦ Preencher ¦ Wypełnij ¦ Invullen
+salle|Remplir ¦ Fill ¦ Rellenar ¦ Füllen ¦ Riempi ¦ Preencher ¦ Wypełnij ¦ Vullen
+# Poser : poser des cartes sur la table (le mot seul : insérer)
+jeu|Poser ¦ Lay down ¦ Bajar ¦ Auslegen ¦ Cala ¦ Baixar ¦ Wyłóż ¦ Neerleggen
+# Nouveau site : un site web (« ＋ Nouveau site » seul : un lieu où l’on suit des animaux)
+web|＋ Nouveau site ¦ ＋ New website ¦ ＋ Nuevo sitio web ¦ ＋ Neue Website ¦ ＋ Nuovo sito web ¦ ＋ Novo site ¦ ＋ Nowa strona ¦ ＋ Nieuwe website
+# arrivé : à destination, en avion ou en train (le mot seul : a fini la course)
+voyage|arrivé ¦ arrived ¦ ha llegado ¦ angekommen ¦ arrivato ¦ chegou ¦ na miejscu ¦ aangekomen

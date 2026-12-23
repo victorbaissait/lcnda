@@ -1773,6 +1773,10 @@
         const J = JSON.stringify, box = x => x !== null && typeof x === 'object', list = Array.isArray;
         if (J(from) === J(to)) return now;
         if (J(now) === J(from) || J(now) === J(to)) return to;
+        // une case qui n'existait pas avant ce geste, et où il n'a mis qu'une chose (un élément masqué, un cadre) : seule celle-là repart (ou revient)
+        const size = x => (list(x) ? x : Object.keys(x)).length, one = x => box(x) && box(now) && list(x) === list(now) && size(x) === 1 && !['id', 'key', 'type'].some(k => k in x); // (jamais un élément privé de son numéro)
+        if (to === undefined && one(from)) { const rest = only(now, from, list(from) ? [] : {}); return size(rest) ? rest : undefined; }
+        if (from === undefined && one(to)) return only(now, list(to) ? [] : {}, to);
         if (list(now) && list(from) && list(to)) {
             const ids = a => { const seen = {}; return a.map(x => { const k = String((box(x) ? x.id ?? x.key : null) ?? J(x)), n = seen[k] = (seen[k] || 0) + 1; return n > 1 ? `${k}#${n}` : k; }); };
             const N = ids(now), F = ids(from), T = ids(to), n = now.length;

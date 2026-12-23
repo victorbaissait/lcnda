@@ -63,18 +63,20 @@
         return 'naturelle';
     }
     const WEIGHT = {today: {legitime: 1, naturelle: 1, adulterine: 1}, y2002: {legitime: 1, naturelle: 1, adulterine: 1}, y1972: {legitime: 1, naturelle: 1, adulterine: F(1, 2)}, y1918: {legitime: 1, naturelle: F(1, 2), adulterine: 0}, y1917: {legitime: 1, naturelle: F(1, 2), adulterine: 0}};
+    /** ceux qui reçoivent une part : pas les souches (la part d'un mort représenté est déjà celle de ses représentants) */
+    const recoivent = rows => (rows || []).filter(r => r.role !== 'souche' && !isZero(parse(r.share)));
     /**
      * historical(R, graph, {overrides, regime, recompute}) → {regime, label, notes, shares: [{id, share, role, usufruct}]}
      *  R : le calcul d'aujourd'hui (S().compute) ; recompute(opts) : refaire le calcul (pour enlever le conjoint en propriété).
      */
     function historical(R, graph, {overrides = {}, regime = null, recompute = null, t = T0} = {}) {
         const reg = regime || regimeOf(R.deathDate), out = {regime: reg, label: t(REGIMES[reg].label), notes: (REGIMES[reg].notes || []).map(x => t(x)), shares: [], warnings: []};
-        let rows = R.rows.filter(r => !isZero(parse(r.share))).map(r => ({id: r.id, name: r.name, kin: r.kin, share: parse(r.share), role: r.role, depth: r.depth}));
+        let rows = recoivent(R.rows).map(r => ({id: r.id, name: r.name, kin: r.kin, share: parse(r.share), role: r.role, depth: r.depth}));
         if (reg === 'today' || reg === 'y2002') { out.shares = rows; if (reg === 'y2002') out.warnings.push(t('Si un héritier a renoncé, ses enfants ne le représentent pas : vérifie les renonciations.')); return out; }
         // le conjoint : l'usufruit seulement, sauf s'il est seul
         const sp = rows.find(r => r.role === 'spouse');
         if (sp && recompute) {
-            const R2 = recompute({spouse: {[sp.id]: 'not'}}), others = R2.rows.filter(r => !isZero(parse(r.share)) && r.id !== sp.id);
+            const R2 = recompute({spouse: {[sp.id]: 'not'}}), others = recoivent(R2.rows).filter(r => r.id !== sp.id);
             if (others.length) { rows = others.map(r => ({id: r.id, name: r.name, kin: r.kin, share: parse(r.share), role: r.role, depth: r.depth})); rows.unshift({id: sp.id, name: sp.name, kin: sp.kin, share: ZERO, role: 'spouse', usufruct: R2.order === 1 ? F(1, 4) : F(1, 2)}); out.notes.push(t('Le conjoint reçoit l’usufruit de {u} (pas de propriété) : la propriété va aux parents par le sang.', {u: R2.order === 1 ? t('un quart') : t('la moitié')})); }
         }
         // les enfants du défunt : légitimes, naturels, adultérins
@@ -118,7 +120,7 @@
         if (spouseId && spouseDonation === 'quart_pp_usu') { spousePP = Math.round(masse / 4); spouseUsu = Math.round((masse - spousePP) * up); notes.push(t('Donation entre époux : ¼ en pleine propriété et ¾ en usufruit (usufruit estimé à {p} % selon l’âge, art. 669 du CGI).', {p: String(Math.round(up * 100))})); }
         if (spouseId && spouseDonation === 'usu') { spouseUsu = Math.round(masse * up); notes.push(t('Donation entre époux : l’usufruit de tout (estimé à {p} % selon l’âge, art. 669 du CGI).', {p: String(Math.round(up * 100))})); }
         // 2. les autres libéralités sur ce qui reste de la quotité disponible : dons hors part, puis legs ; réduction si ça dépasse (art. 920, 923, 926)
-        const room = Math.max(0, qd - spousePP), hors = dons.filter(d => d.hors), horsTot = hors.reduce((x, d) => x + d.c, 0), reductions = [];
+        const room = Math.max(0, qd - spousePP), hors = dons.filter(d => d.hors), horsTot = hors.reduce((x, d) => x + d.c, 0), dejaRecu = hors.map(d => [d.to, d.c]), reductions = [];
         const legsC = legs.map(l => ({to: Number(l.to), c: l.kind === 'fraction' ? Math.round(netC * num(parse(l.fraction))) : l.kind === 'qd' ? room : Math.max(0, cents(l.amount)), kind: l.kind || 'amount'}));
         const legsTot = legsC.reduce((x, l) => x + l.c, 0), legsRoom = Math.max(0, room - horsTot);
         if (legsTot > legsRoom) { legsC.forEach(l => { const keep = legsTot ? Math.floor(l.c * legsRoom / legsTot) : 0; reductions.push({to: l.to, kind: 'legs', from: eur(l.c), to_c: eur(keep)}); l.c = keep; }); notes.push(t('Les legs dépassent la quotité disponible : ils sont réduits au marc l’euro (art. 926).')); }
@@ -126,13 +128,14 @@
         // 3. le reste (en pleine propriété) se partage selon la loi ; les donations rapportables sont déjà reçues (art. 843)
         const outPP = spousePP + hors.reduce((x, d) => x + d.c, 0) + legsC.reduce((x, l) => x + l.c, 0), rest = Math.max(0, masse - outPP);
         const law = shares.filter(x => x.role !== 'spouse' || !spouseDonation), lawTot = sum(law.map(x => typeof x.share === 'string' ? parse(x.share) : x.share));
-        const rows = new Map(), row = id => { if (!rows.has(id)) rows.set(id, {id, abIntestat: 0, rapport: 0, liberalites: 0, usufruit: 0}); return rows.get(id); };
+        const rows = new Map(), row = id => { if (!rows.has(id)) rows.set(id, {id, abIntestat: 0, rapport: 0, liberalites: 0, usufruit: 0, deja: 0}); return rows.get(id); };
         law.forEach(x => { const sh = typeof x.share === 'string' ? parse(x.share) : x.share; row(Number(x.id)).abIntestat = isZero(lawTot) ? 0 : Math.floor(rest * num(dv(sh, lawTot))); });
         dons.filter(d => !d.hors).forEach(d => { row(d.to).rapport += d.c; });
+        dejaRecu.forEach(([id, c]) => { row(id).deja += c; }); // un don hors part est déjà reçu : il ne se reçoit pas une seconde fois (réduit, l'excédent se rend)
         hors.forEach(d => { row(d.to).liberalites += d.c; }); legsC.forEach(l => { row(l.to).liberalites += l.c; });
         if (spouseId && spouseDonation) { const r = row(Number(spouseId)); r.liberalites += spousePP; r.usufruit = spouseUsu; }
         if (spouseUsu) notes.push(t('Les héritiers reçoivent leur part en nue-propriété pour ce qui est en usufruit : la colonne « Usufruit » est la valeur gardée par le conjoint.'));
-        const outRows = [...rows.values()].map(r => ({id: r.id, abIntestat: eur(r.abIntestat), rapport: eur(r.rapport), liberalites: eur(r.liberalites), usufruit: eur(r.usufruit), aRecevoir: eur(r.abIntestat + r.liberalites - r.rapport)}));
+        const outRows = [...rows.values()].map(r => ({id: r.id, abIntestat: eur(r.abIntestat), rapport: eur(r.rapport), liberalites: eur(r.liberalites), usufruit: eur(r.usufruit), aRecevoir: eur(r.abIntestat + r.liberalites - r.rapport - r.deja)}));
         return {masse: eur(masse), reserve: eur(res), reserveFraction: str(resF), qd: eur(qd), rows: outRows, reductions, notes};
     }
 
@@ -205,7 +208,7 @@
                 const dd = level < depth && compute ? deadAfter(s.id) : '';
                 if (!dd || seen.has(s.id)) { out.push(s); return; }
                 const R2 = compute(graph, {deceasedId: s.id, deathDate: dkey(dd)});
-                const sub = (R2?.rows || []).filter(r => !isZero(parse(r.share)) && r.id !== s.id);
+                const sub = recoivent(R2?.rows).filter(r => r.id !== s.id);
                 if (!sub.length) { out.push(s); return; }
                 steps.push({from: s.id, date: dd, to: sub.map(r => ({id: r.id, share: str(mul(s.share, parse(r.share)))}))});
                 out.push(...go(sub.map(r => ({id: r.id, share: mul(s.share, parse(r.share)), via: [...(s.via || []), s.id], role: r.role})), level + 1, new Set([...seen, s.id])));

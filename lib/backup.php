@@ -76,11 +76,11 @@ function backup_side_files(PDO $pdo, ?string $data = null): array
     return $out;
 }
 
-/** Où va ce fichier d'une sauvegarde (« …annexes/<dossier>/<nom> ») ? Vide si ce n'en est pas un. */
-function backup_side_target(string $name): string
+/** Où va ce fichier d'une sauvegarde (« …annexes/<dossier>/<nom> ») ? Vide si ce n'en est pas un. $data : une autre généalogie que celle qui est ouverte. */
+function backup_side_target(string $name, ?string $data = null): string
 {
     if (!preg_match('#(?:^|/)annexes/([a-z-]+)/([^/]+)$#D', $name, $m)) { return ''; }
-    $d = backup_side_dirs()[$m[1]] ?? null;
+    $d = backup_side_dirs($data)[$m[1]] ?? null;
     return $d && preg_match($d[1] . 'D', $m[2]) ? $d[0] . '/' . $m[2] : '';
 }
 

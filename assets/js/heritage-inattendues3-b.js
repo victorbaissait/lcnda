@@ -105,7 +105,7 @@
         if (ro()) return locked(host);
         const draw = () => { const st = dState();
             host.innerHTML = `<section class="i3-panel i3-defibox" data-i3-defi></section>
-                <section class="i3-panel"><h3>${esc(i18n('Le défi du jour'))}</h3>${radios('i3-don', [['on', 'Allumé', 'une petite tâche chaque jour, dix minutes', ''], ['off', 'Coupé', 'rien ne s’affiche', 'pas de rappel']], st.off ? 'off' : 'on')}
+                <section class="i3-panel"><h3>${esc(i18n('Le défi du jour'))}</h3>${radios('i3-don', [['on', 'Allumé', 'une petite tâche chaque jour, dix minutes', ''], ['off', i18n('Coupé', {ctx: 'eteint'}), 'rien ne s’affiche', 'pas de rappel']], st.off ? 'off' : 'on')}
                 <details class="i3-adv"><summary>${esc(i18n('⚙️ Réglages avancés ▸'))}</summary><p class="i3-small">${esc(i18n('Les sortes de défis :'))}</p>${C().KINDS.map(k => `<label class="checkbox-line"><input type="checkbox" name="i3-dk" value="${k}"${st.kinds.includes(k) ? ' checked' : ''}> ${DEFI_ICON[k]} ${esc(i18n(DEFI_TXT[k], {a: '…', b: '…'}))}</label>`).join('')}</details>
                 <p class="i3-small">${esc(i18n('Jamais une personne vivante ni une fiche confidentielle. Les ancêtres de la personne de départ passent d’abord.'))}</p></section>`;
             defiBox(host.querySelector('[data-i3-defi]'), {big: true}).catch(e => { host.querySelector('[data-i3-defi]').innerHTML = notice('error', e.message); }); };
@@ -240,6 +240,7 @@
                     ${radios('i3-scope', [['all', 'Tout (généalogie, photos, documents)', i18n('tout revient d’un coup, environ {n}', {n: mb(all)}), 'la première copie est longue et prend de la place là-bas'], ['db', 'La généalogie seule', i18n('rapide et petite, environ {n}', {n: mb(est.db)}), 'sans les photos ni les documents']], s.scope)}
                     ${s.scope === 'db' ? notice('warn', i18n('Cette copie contient toute ta généalogie, mais pas les photos ni les documents : garde aussi une sauvegarde complète.'))
                         : notice('info', i18n('Chaque copie contient la généalogie, les photos et les documents ({n} fichiers). Seuls les fichiers nouveaux ou modifiés partent ; chacun est chiffré ici avant de partir : l’autre ordinateur ne voit ni leurs noms ni leur contenu.', {n: nf(est.files)}))}
+                    ${d.sealed ? notice('info', '🔒 ' + i18n('Tes carnets confidentiels, tes coins secrets et « Préparer l’après » sont chiffrés avec une clé qui reste sur cet ordinateur : les sauvegardes les gardent, mais ils ne se relisent qu’ici. Imprime ceux que tu veux garder ailleurs.')) : ''}
                     <p class="i3-small">${esc(s.last_ok ? i18n('Dernière copie envoyée : {d}.', {d: frDate(s.last_ok.slice(0, 10))}) : i18n('Aucune copie envoyée pour l’instant.'))}</p>
                     ${s.last_error ? notice('warn', s.last_error) : ''}
                     <div class="i3-prog" data-i3-prog hidden><div class="i3-progbar"><i data-i3-progi></i></div><small data-i3-progt></small></div>
@@ -329,6 +330,7 @@
                 if (r?.done && box) {
                     const list = (k, title, n) => (n ? `<details class="i3-more"${k === 'damaged' ? ' open' : ''}><summary>${esc(title)} (${nf(n)})</summary><ul class="i3-wlist">${r[k].map(p => `<li>${esc(p)}</li>`).join('')}</ul></details>` : '');
                     box.innerHTML = `${notice(r.n_missing || r.n_damaged ? 'warn' : 'success', i18n('✓ Nouvelle généalogie « {g} » : {p} personnes, {n} fichiers remis.', {g: r.gname, p: nf(r.persons), n: nf(r.restored)}))}
+                        ${r.sealed_unreadable ? notice('info', '🔒 ' + i18n('Éléments chiffrés sur un autre ordinateur (carnets confidentiels, coins secrets, « Préparer l’après ») : {n}. Ils sont gardés tels quels, mais ne se lisent que là-bas : leur clé n’est jamais dans une sauvegarde.', {n: nf(r.sealed_unreadable)})) : ''}
                         ${list('missing', i18n('Fichiers absents de la copie'), r.n_missing)}${list('damaged', i18n('Fichiers abîmés (non remis)'), r.n_damaged)}${list('skipped', i18n('Fichiers laissés de côté'), r.n_skipped)}
                         <p class="i3-acts"><button type="button" class="button" data-i3-open="${esc(r.gid)}">🌳 ${esc(i18n('Ouvrir la nouvelle généalogie'))}</button></p>`;
                 }

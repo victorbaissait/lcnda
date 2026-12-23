@@ -91,7 +91,7 @@
             const out = el.querySelector('[data-cc-out]'), ok = el.querySelector('[data-clo-ok]');
             if (res) { if (!res.layers?.length) return true; addResult(tool, res.layers, {tool: def.key, label: T(def.short || def.title).replace(/…$/, ''), sentence: res.sentence, params: res.params || values(el), bottom: res.bottom}); return true; }
             const J = job(el.querySelector('[data-cc-job]')), v = values(el); out.innerHTML = '';
-            try { const r = await def.compute(v, J, el); if (J.cancel()) throw stopErr(); res = r;
+            try { const r = await def.compute(v, J, el); if (J.cancel()) throw stopErr(); if (JSON.stringify(values(el)) !== JSON.stringify(v)) { O().msg(el, ''); return false; } res = r; // un réglage a changé pendant le calcul : ce résultat n'est plus le sien
                 out.innerHTML = `${r.sentence ? `<p class="cc-say">${esc(r.sentence)}</p>` : ''}${r.warn ? `<p class="cl-warn">⚠ ${esc(r.warn)}</p>` : ''}${r.note ? `<p class="cl-warn">⚠ ${esc(r.note)}</p>` : ''}${r.removed ? `<p class="cl-mini">${esc(T('{n} événement(s) de personnes vivantes ou confidentielles laissés de côté.', {n: r.removed}))}</p>` : ''}${r.html || ''}`;
                 ok.textContent = r.layers?.length ? T('Ajouter à la carte') : T('Fermer'); O().msg(el, ''); el.dataset.ccDone = '1'; out.scrollIntoView?.({block: 'nearest'}); return false;
             } catch (e) { if (e.stopped) { O().msg(el, e.message || T('Arrêté : rien n’a été ajouté.')); return false; } throw e; } finally { J.done(); }

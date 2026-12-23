@@ -316,6 +316,11 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);
         for (const s of ['Combes', 'Frère', 'Lenfant', 'Quand', 'Qui', 'Combien', 'Durand', 'Jean Durand', 'Marie Durand', 'Frère Jacques', 'Lenfant Pierre', 'Combes 1850', 'Petrus Mazaud', 'Saint-Pierre-des-Corps',
             'Ma', 'Mesnil Durand', 'Monier Jean', 'Mort', 'Lemort Paul', 'Nes', 'Marie Lille', 'Leplus', 'Durand Lille 1850', 'Lamoyenne Paul', 'Pourquoi', 'Quentin Durand']) { assert.equal(QP.isQuestion(s), false, s); }
     });
+    await t('⌘K : les dix langues ajoutées (roumain, tchèque, slovène, hongrois, ukrainien, serbe, suédois, norvégien, danois, finnois) — questions reconnues, prénoms laissés tranquilles', () => {
+        const dir = path.join(appRoot, 'tests/donnees/question-langues');
+        for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.json'))) for (const s of JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).yes) assert.equal(QP.isQuestion(s), true, `${f} : ${s}`);
+        for (const s of ['Ali Marie Durand', 'Jean Marie Kone', 'Mati Durand', 'Minka Marie Durand', 'Baba Kone Durand', 'Zena Marie Durand', 'Mély Marie Durand', 'Sin Durand', 'Marie Sora Lille']) assert.equal(QP.isQuestion(s), false, s);
+    });
     await t('⌘K : la réponse courte (« Petrus MAZAUD : 2 enfants »), les homonymes (« Plusieurs “Jean” : choisir… »)', () => {
         const a = QP.shortAnswer({answer: 'Petrus MAZAUD : 2 enfants.', understood: ['enfants de Petrus MAZAUD (1850-1920)'], count: 2});
         assert.equal(a.label, '🔎 Petrus MAZAUD : 2 enfants'); assert.equal(a.hint, 'J’ai compris : enfants de Petrus MAZAUD (1850-1920)');

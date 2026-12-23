@@ -4510,9 +4510,11 @@ function sosa_positions(PDO $pdo, int $rootId, int $guardLimit = 200000): array
     $queue = [[$rootId, 1]];
     $seen = [];
     $guard = 0;
-    while ($queue && $guard < $guardLimit) {
+    $parents = []; // implexe : un ancêtre à cent places n'est lu qu'une fois dans la base
+    for ($i = 0; isset($queue[$i]) && $guard < $guardLimit; $i++) { // un curseur : array_shift() recopiait toute la file à chaque ancêtre
         $guard++;
-        [$pid, $sosa] = array_shift($queue);
+        [$pid, $sosa] = $queue[$i];
+        unset($queue[$i]);
         if ($sosa < 1 || $sosa > 1048575) continue;
         $key = $pid . ':' . $sosa;
         if (isset($seen[$key])) continue;
@@ -4520,7 +4522,7 @@ function sosa_positions(PDO $pdo, int $rootId, int $guardLimit = 200000): array
         $positions[$sosa] = $pid;
         $personSosas[$pid] ??= [];
         $personSosas[$pid][] = $sosa;
-        [$father, $mother] = sosa_parent_ids($pdo, $pid);
+        [$father, $mother] = $parents[$pid] ??= sosa_parent_ids($pdo, $pid);
         if ($father) $queue[] = [$father, $sosa * 2];
         if ($mother) $queue[] = [$mother, $sosa * 2 + 1];
     }
@@ -5846,14 +5848,14 @@ function graph_stats_data(PDO $pdo): never
             array_merge($hasYearFilter ? $birthYearParams : [], ($hasGenderFilter && $gender !== 'unknown') ? [$gender] : [])],
         'endogamy_index' => ['Indice d’endogamie / consanguinité','Estimation des couples dont les deux conjoints partagent au moins un ancêtre connu jusqu’à 8 générations.','indicator_grid',
             "WITH RECURSIVE ancestors(root,ancestor,depth) AS (
-                -- seulement les ancêtres des personnes mariées (les seules comparées plus bas) : beaucoup moins de lignes sur une grosse base
-                SELECT fc.child_id,f.partner1_id,1 FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE f.partner1_id IS NOT NULL AND fc.child_id IN (SELECT partner1_id FROM families WHERE partner2_id IS NOT NULL UNION SELECT partner2_id FROM families WHERE partner1_id IS NOT NULL)
+                -- seulement les ancêtres des personnes mariées (les seules comparées plus bas) : beaucoup moins de lignes sur une grosse base ; par le sang (consanguinité)
+                SELECT fc.child_id,f.partner1_id,1 FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE f.partner1_id IS NOT NULL AND COALESCE(fc.relation_to_partner1,'') IN ('','biological') AND fc.child_id IN (SELECT partner1_id FROM families WHERE partner2_id IS NOT NULL UNION SELECT partner2_id FROM families WHERE partner1_id IS NOT NULL)
                 UNION ALL
-                SELECT fc.child_id,f.partner2_id,1 FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE f.partner2_id IS NOT NULL AND fc.child_id IN (SELECT partner1_id FROM families WHERE partner2_id IS NOT NULL UNION SELECT partner2_id FROM families WHERE partner1_id IS NOT NULL)
+                SELECT fc.child_id,f.partner2_id,1 FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE f.partner2_id IS NOT NULL AND COALESCE(fc.relation_to_partner2,'') IN ('','biological') AND fc.child_id IN (SELECT partner1_id FROM families WHERE partner2_id IS NOT NULL UNION SELECT partner2_id FROM families WHERE partner1_id IS NOT NULL)
                 UNION ALL
-                SELECT a.root,f.partner1_id,a.depth+1 FROM ancestors a JOIN family_children fc ON fc.child_id=a.ancestor JOIN families f ON f.id=fc.family_id WHERE a.depth<8 AND f.partner1_id IS NOT NULL
+                SELECT a.root,f.partner1_id,a.depth+1 FROM ancestors a JOIN family_children fc ON fc.child_id=a.ancestor JOIN families f ON f.id=fc.family_id WHERE a.depth<8 AND f.partner1_id IS NOT NULL AND COALESCE(fc.relation_to_partner1,'') IN ('','biological')
                 UNION ALL
-                SELECT a.root,f.partner2_id,a.depth+1 FROM ancestors a JOIN family_children fc ON fc.child_id=a.ancestor JOIN families f ON f.id=fc.family_id WHERE a.depth<8 AND f.partner2_id IS NOT NULL
+                SELECT a.root,f.partner2_id,a.depth+1 FROM ancestors a JOIN family_children fc ON fc.child_id=a.ancestor JOIN families f ON f.id=fc.family_id WHERE a.depth<8 AND f.partner2_id IS NOT NULL AND COALESCE(fc.relation_to_partner2,'') IN ('','biological')
             ),
             couples AS (
                 SELECT f.id,f.partner1_id,f.partner2_id,
@@ -7610,8 +7612,7 @@ function restore_last_delete(PDO $pdo,array $data): array
         insert_snapshot_row($pdo,$table,$row);
         if($dependents)restore_dependent_rows($pdo,$dependents,$id);
         foreach($children as $childTable=>$rows){
-            if(!in_array($childTable,$childTables,true)||!is_array($rows))continue;
-            foreach($rows as $child)if(is_array($child)&&$child)insert_snapshot_row($pdo,$childTable,$child,true);
+            if(in_array($childTable,$childTables,true))restore_linked_rows($pdo,$childTable,$rows);
         }
         log_change($pdo,$type,$id,'restore','Suppression annulée : '.change_entity_label($pdo,['entity_type'=>$type,'entity_id'=>$id]),null,['restored_from_change_id'=>(int)$change['id']]);
         return ['entity_type'=>$type,'entity_id'=>$id];
@@ -7651,6 +7652,7 @@ function undo_keep_restore(PDO $pdo,string $type,int $id,array $tables): array
     foreach(($before['_rows']??[]) as $part){
         [$t,$rows]=array_pad((array)$part,2,[]);
         if(!$ok($t)||$t==='persons'||!is_array($rows))continue;
+        if(in_array($t,['label_links','family_collection_media'],true)){$n+=count($rows)-restore_linked_rows($pdo,$t,$rows);continue;}
         foreach($rows as $row)if(is_array($row)&&$row){insert_snapshot_row($pdo,$t,$row,true);$n++;}
     }
     foreach(($before['set']??[]) as $set){
@@ -7718,12 +7720,33 @@ function table_columns(PDO $pdo,string $table): array
     return $cache[$table];
 }
 
-function insert_snapshot_row(PDO $pdo,string $table,array $row,bool $ignore=false): void
+/** Remet une ligne gardée. Faux : le lieu, le groupe… qu'elle désignait a été supprimé depuis ; elle revient sans lui, comme si elle avait été là pendant cette suppression. */
+function insert_snapshot_row(PDO $pdo,string $table,array $row,bool $ignore=false): bool
 {
     $columns=array_values(array_intersect(table_columns($pdo,$table),array_keys($row)));
     if(!$columns)throw new RuntimeException('Snapshot incomplet pour '.$table.'.');
     $sql='INSERT '.($ignore?'OR IGNORE ':'').'INTO '.$table.'('.implode(',',$columns).') VALUES('.implode(',',array_fill(0,count($columns),'?')).')';
-    $pdo->prepare($sql)->execute(array_map(static fn($column)=>$row[$column],$columns));
+    $put=static fn(array $r)=>$pdo->prepare($sql)->execute(array_map(static fn($column)=>$r[$column],$columns));
+    try{return $put($row);}catch(PDOException $e){if(!str_contains($e->getMessage(),'FOREIGN KEY'))throw $e;}
+    $kept=$row;
+    foreach($pdo->query('PRAGMA foreign_key_list("'.$table.'")')->fetchAll() as $fk){
+        $c=(string)$fk['from'];if($fk['on_delete']!=='SET NULL'||empty($row[$c]))continue;
+        if(!$pdo->query('SELECT 1 FROM "'.$fk['table'].'" WHERE "'.($fk['to']?:'id').'"='.(int)$row[$c])->fetchColumn())$row[$c]=null;
+    }
+    if($row===$kept)throw $e;
+    $put($row);
+    return false;
+}
+
+/** Ce qui était relié à un élément remis (étiquettes, sources…). Rend combien ne reviennent pas : ce qu'ils reliaient a été supprimé depuis, l'élément revient quand même. */
+function restore_linked_rows(PDO $pdo,string $table,mixed $rows): int
+{
+    $skipped=0;
+    foreach(is_array($rows)?$rows:[] as $row){
+        if(!is_array($row)||!$row)continue;
+        try{if(!insert_snapshot_row($pdo,$table,$row,true))$skipped++;}catch(PDOException $e){if(!str_contains($e->getMessage(),'FOREIGN KEY'))throw $e;$skipped++;}
+    }
+    return $skipped;
 }
 
 function restore_deleted_event(PDO $pdo,array $change,array $before): array
@@ -7734,17 +7757,14 @@ function restore_deleted_event(PDO $pdo,array $change,array $before): array
     $stmt=$pdo->prepare('SELECT 1 FROM events WHERE id=?');$stmt->execute([$eventId]);if($stmt->fetchColumn())throw new RuntimeException('Cet événement existe déjà.');
     if(!empty($event['person_id'])){$stmt=$pdo->prepare('SELECT 1 FROM persons WHERE id=?');$stmt->execute([(int)$event['person_id']]);if(!$stmt->fetchColumn())throw new RuntimeException('La personne liée à cet événement n’existe plus.');}
     if(!empty($event['family_id'])){$stmt=$pdo->prepare('SELECT 1 FROM families WHERE id=?');$stmt->execute([(int)$event['family_id']]);if(!$stmt->fetchColumn())throw new RuntimeException('La famille liée à cet événement n’existe plus.');}
-    insert_snapshot_row($pdo,'events',$event);
-    foreach(($snapshot['media_links']??[]) as $row)insert_snapshot_row($pdo,'media_links',$row);
-    foreach(($snapshot['source_links']??[]) as $row)insert_snapshot_row($pdo,'source_links',$row);
-    foreach(($snapshot['notes']??[]) as $row)insert_snapshot_row($pdo,'notes',$row);
-    foreach(($snapshot['label_links']??[]) as $row)insert_snapshot_row($pdo,'label_links',$row,true);
+    $skipped=insert_snapshot_row($pdo,'events',$event)?0:1;
+    foreach(['media_links','source_links','notes','label_links'] as $t)$skipped+=restore_linked_rows($pdo,$t,$snapshot[$t]??[]);
     foreach(($snapshot['witnesses']??[]) as $row){if(record_exists($pdo,'persons',(int)($row['person_id']??0)))insert_snapshot_row($pdo,'event_witnesses',$row,true);}
     evp_restore_rows($pdo,is_array($snapshot['participants']??null)?$snapshot['participants']:[]); // 👥
     restore_dependent_rows($pdo,$snapshot['dependents']??[],$eventId);
     if(!empty($event['person_id']))rebuild_search($pdo,(int)$event['person_id']);
     log_change($pdo,'event',$eventId,'restore','Restauration de l’événement supprimé : '.event_label_by_id($pdo,(int)$eventId),null,['restored_from_change_id'=>(int)$change['id'],'event_id'=>$eventId]);
-    return ['entity_type'=>'event','entity_id'=>$eventId];
+    return ['entity_type'=>'event','entity_id'=>$eventId,'skipped'=>$skipped];
 }
 
 /** Ce qui dépendait d'un élément (supprimé ou vidé avec lui, record_dependent_rows) : remis tel quel, dans l'ordre (les lignes « parents » d'abord). */
@@ -7766,7 +7786,7 @@ function restore_deleted_media(PDO $pdo,array $change,array $before): array
     if(!links_targets_exist($pdo,$before['media_links']??[]))throw new RuntimeException('Un rattachement du média n’existe plus.');
     insert_snapshot_row($pdo,'media',$media);
     foreach(($before['media_links']??[]) as $row)insert_snapshot_row($pdo,'media_links',$row);
-    foreach(($before['label_links']??[]) as $row)insert_snapshot_row($pdo,'label_links',$row,true);
+    $skipped=restore_linked_rows($pdo,'label_links',$before['label_links']??[]);
     foreach(($before['media_versions']??[]) as $row)insert_snapshot_row($pdo,'media_versions',$row,true);
     restore_dependent_rows($pdo,$before['dependents']??[],$mediaId);
     foreach(($before['portrait_person_ids']??[]) as $personId){
@@ -7774,7 +7794,7 @@ function restore_deleted_media(PDO $pdo,array $change,array $before): array
         if($personId&&record_exists($pdo,'persons',$personId))$pdo->prepare('UPDATE persons SET portrait_media_id=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND portrait_media_id IS NULL')->execute([$mediaId,$personId]);
     }
     log_change($pdo,'media',$mediaId,'restore','Restauration du média supprimé « '.media_title_by_id($pdo,(int)$mediaId).' »',null,['restored_from_change_id'=>(int)$change['id'],'media_id'=>$mediaId]);
-    return ['entity_type'=>'media','entity_id'=>$mediaId];
+    return ['entity_type'=>'media','entity_id'=>$mediaId,'skipped'=>$skipped];
 }
 
 function restore_deleted_note(PDO $pdo,array $change,array $before): array
@@ -7784,10 +7804,10 @@ function restore_deleted_note(PDO $pdo,array $change,array $before): array
     if(record_exists($pdo,'notes',$noteId))throw new RuntimeException('Cette note existe déjà.');
     if(!entity_target_exists($pdo,(string)($note['entity_type']??''),safe_int($note['entity_id']??0)))throw new RuntimeException('Le rattachement de la note n’existe plus.');
     insert_snapshot_row($pdo,'notes',$note);
-    foreach(($before['label_links']??[]) as $row)insert_snapshot_row($pdo,'label_links',$row,true);
+    $skipped=restore_linked_rows($pdo,'label_links',$before['label_links']??[]);
     foreach(($before['visibility']??[]) as $row)insert_snapshot_row($pdo,'element_visibility',$row,true); // la note d'un mail rangé : confidentielle avant, confidentielle après
     log_change($pdo,'note',$noteId,'restore','Restauration d’une note supprimée',null,['restored_from_change_id'=>(int)$change['id'],'note_id'=>$noteId]);
-    return ['entity_type'=>'note','entity_id'=>$noteId];
+    return ['entity_type'=>'note','entity_id'=>$noteId,'skipped'=>$skipped];
 }
 
 function restore_deleted_source(PDO $pdo,array $change,array $before): array
@@ -7795,15 +7815,16 @@ function restore_deleted_source(PDO $pdo,array $change,array $before): array
     $source=$before['source']??[];$sourceId=safe_int($source['id']??$change['entity_id']??0);
     if(!$sourceId)throw new RuntimeException('Source introuvable dans le snapshot.');
     if(!links_targets_exist($pdo,$before['source_links']??[]))throw new RuntimeException('Un rattachement de la source n’existe plus.');
+    $skipped=0;
     if(!empty($before['source_deleted'])){
         if(record_exists($pdo,'sources',$sourceId))throw new RuntimeException('Cette source existe déjà.');
         insert_snapshot_row($pdo,'sources',$source);
-        foreach(($before['label_links']??[]) as $row)insert_snapshot_row($pdo,'label_links',$row,true);
+        $skipped=restore_linked_rows($pdo,'label_links',$before['label_links']??[]);
         restore_dependent_rows($pdo,$before['dependents']??[],$sourceId);
     }elseif(!record_exists($pdo,'sources',$sourceId))throw new RuntimeException('La source liée à cette citation n’existe plus.');
     foreach(($before['source_links']??[]) as $row)insert_snapshot_row($pdo,'source_links',$row);
     log_change($pdo,'source',$sourceId,'restore','Restauration de la source/citation supprimée « '.(((string)($pdo->query('SELECT title FROM sources WHERE id='.(int)$sourceId)->fetchColumn()))?:'sans titre').' »',null,['restored_from_change_id'=>(int)$change['id'],'source_id'=>$sourceId]);
-    return ['entity_type'=>'source','entity_id'=>$sourceId];
+    return ['entity_type'=>'source','entity_id'=>$sourceId,'skipped'=>$skipped];
 }
 
 function restore_deleted_battue(PDO $pdo,array $change,array $before): array
@@ -14065,7 +14086,7 @@ function assert_text_sizes(string $action, array $data): void
         'save_biography' => ['keys' => ['text' => 60000], 'what' => 'de la biographie'],
         'set_death_cause' => ['keys' => ['cause' => 300], 'what' => 'du décès'],
         'save_pet' => ['in' => 'data', 'keys' => array_filter(PET_TEXT_FIELDS, static fn($n) => $n >= 40), 'what' => 'de l’animal'],
-        'save_voyage' => ['keys' => ['reason' => 2000, 'companions' => 4000, 'stopovers' => 2000, 'passenger_list_text' => 20000, 'naturalization_text' => 20000, 'papers_text' => 40000, 'notes' => 20000], 'what' => 'du départ'],
+        'save_voyage' => ['keys' => ['reason' => 2000, 'companions' => 4000, 'stopovers' => 2000, 'passenger_list_text' => 20000, 'naturalization_text' => 20000, 'papers_text' => 40000, 'notes' => 20000], 'rows' => ['companion_people' => ['naturalization_text' => 8000]], 'what' => 'du départ'],
         'save_placement' => ['keys' => ['notes' => 40000], 'what' => 'du placement'],
         'save_coat_of_arms' => ['keys' => ['blazon' => 4000, 'origin_text' => 4000, 'notes' => 20000], 'what' => 'du blason'],
         'save_field_trip' => ['keys' => ['notes' => 20000], 'what' => 'du circuit'],
@@ -14080,7 +14101,7 @@ function assert_text_sizes(string $action, array $data): void
         'save_village_memo' => ['keys' => ['memo' => 50000], 'what' => 'du village'],
         'save_village_profile' => ['keys' => ['notes' => 40000], 'what' => 'du village'],
         'save_genealogy_fair' => ['keys' => ['access_text' => 8000, 'prepare_text' => 8000, 'stands_text' => 8000, 'links' => 8000, 'notes' => 8000], 'what' => 'du salon'],
-        'save_resistance' => ['keys' => ['notes' => 40000], 'what' => 'de la fiche résistance'],
+        'save_resistance' => ['in' => 'profile', 'keys' => ['notes' => 40000], 'rows' => ['steps' => ['note' => 4000]], 'what' => 'de la fiche résistance'],
         'save_closed_branch' => ['keys' => ['note' => 4000], 'what' => 'de la branche'],
         'hypothesis_option_save' => ['keys' => ['label' => 200, 'value_text' => 120], 'what' => 'de l’hypothèse'],
         'hypothesis_proof_save' => ['keys' => ['note' => 2000], 'what' => 'de la preuve'],
@@ -14101,11 +14122,12 @@ function assert_text_sizes(string $action, array $data): void
         default => null,
     };
     if (!$limits) return;
+    $rows = []; foreach ($limits['rows'] ?? [] as $list => $keys) foreach (is_array($data[$list] ?? null) ? $data[$list] : [] as $row) if (is_array($row)) $rows[] = [$row, $keys]; // les lignes d'une liste (étapes, compagnons de voyage)
     if (isset($limits['in'])) $data = is_array($data[$limits['in']] ?? null) ? $data[$limits['in']] : $data; // 🐾 la fiche est rangée dans une case de la demande
     $names = ['title' => 'Le titre', 'body' => 'Le texte', 'description' => 'La description', 'notes' => 'La note', 'note' => 'La note', 'date_text' => 'La date', 'name' => 'Le nom', 'label' => 'Le nom', 'place_name' => 'Le lieu', 'country' => 'Le pays', 'author' => 'L’auteur', 'url' => 'L’adresse', 'text' => 'Le texte', 'transcription' => 'La transcription', 'document_reference' => 'La cote', 'document_title' => 'Le titre du document', 'cause' => 'La cause', 'memo' => 'Le bloc-notes', 'message' => 'Le message', 'question' => 'La question', 'answer' => 'La réponse', 'blazon' => 'La description', 'conclusion' => 'La conclusion', 'proof' => 'L’argument de preuve', 'story' => 'L’histoire', 'memories' => 'Les souvenirs'];
-    foreach ($data as $key => $value) {
+    foreach ([[$data, $limits['keys'] ?? null], ...$rows] as [$data, $keys]) foreach ($data as $key => $value) {
         if (!is_string($key) || !is_string($value) || $key === 'csrf') continue;
-        if (isset($limits['keys'])) { if (!isset($limits['keys'][$key])) continue; $max = $limits['keys'][$key]; }
+        if ($keys !== null) { if (!isset($keys[$key])) continue; $max = $keys[$key]; }
         else $max = in_array($key, $limits['shortKeys'], true) ? $limits['short'] : $limits['long'];
         $len = mb_strlen($value);
         if ($len > $max) throw new RuntimeException(($names[$key] ?? 'Un des textes') . ' ' . $limits['what'] . ' contient trop de texte (' . $fmt($len) . ' caractères) : ' . $fmt($max) . ' au plus. ' . ($max >= 20000 ? 'Coupe-le, ou range le document complet en média.' : 'Raccourcis-le.'));
@@ -14303,7 +14325,7 @@ function restore_deleted_person(PDO $pdo,array $change,array $before): array
     if(!$personId||record_exists($pdo,'persons',$personId))throw new RuntimeException('Cette fiche existe déjà.');
     $skipped=0;
     $insert=static function(string $table,array $row) use ($pdo,&$skipped): void {
-        try{insert_snapshot_row($pdo,$table,$row,true);}catch(Throwable){$skipped++;} // ex. : la famille liée a été supprimée depuis
+        try{if(!insert_snapshot_row($pdo,$table,$row,true))$skipped++;}catch(Throwable){$skipped++;} // ex. : la famille liée a été supprimée depuis
     };
     // (déjà dans la transaction de l'action d'écriture : tout ou rien)
     {

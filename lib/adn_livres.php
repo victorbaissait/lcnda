@@ -265,7 +265,8 @@ function adnl_lookup(PDO $pdo, int $pid, bool $fresh = false, bool $cachedOnly =
 function adnl_ancestors(PDO $pdo, int $pid): array
 {
     adnl_schema($pdo);
-    $par = $pdo->prepare('SELECT f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE fc.child_id=?');
+    $par = $pdo->prepare("SELECT CASE WHEN COALESCE(fc.relation_to_partner1,'') NOT IN ('step','foster') THEN f.partner1_id END, CASE WHEN COALESCE(fc.relation_to_partner2,'') NOT IN ('step','foster') THEN f.partner2_id END
+        FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE fc.child_id=?"); // un beau-père n'est pas un ancêtre (h_not_blood)
     $gen = [$pid => 0]; $level = [$pid];
     for ($g = 1; $g <= 12 && $level && count($gen) < 600; $g++) {
         $next = [];

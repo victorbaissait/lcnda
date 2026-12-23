@@ -58,7 +58,7 @@
         /* ═════════ 👪 La famille ensemble ═════════ */
         vacances: {icon: '🏖️', title: 'La maison de vacances partagée', group: 'famille', share: true, help: 'Le planning d’occupation entre frères, sœurs et cousins, les frais partagés et « qui doit quoi », l’inventaire, les consignes d’arrivée et de départ. Le livre d’or de la maison existe déjà.',
             pro: 'fini les conflits de dates et de comptes', con: 'chacun doit voir le planning : par le réseau local ou un fichier',
-            types: [{k: 'sejour', icon: '🗓️', label: 'Séjour', fields: [T1('Qui vient', 'les MAZAUD'), F('from', 'date', 'Du'), F('to', 'date', 'Au'), F('people', 'num', 'Nombre de personnes', {adv: true}), NOTE], ents: []},
+            types: [{k: 'sejour', icon: '🗓️', get label() { return window.LCNDA_I18N ? window.LCNDA_I18N.t('Séjour', {ctx: 'visite'}) : 'Séjour'; }, fields: [T1('Qui vient', 'les MAZAUD'), F('from', 'date', 'Du'), F('to', 'date', 'Au'), F('people', 'num', 'Nombre de personnes', {adv: true}), NOTE], ents: []},
                 {k: 'frais', icon: '💶', label: 'Frais', fields: [T1('Quoi', 'taxe foncière, bois, réparation'), F('amount', 'money', 'Montant', {u: '€'}), F('payer', 'text', 'Payé par'), F('for', 'text', 'Pour qui (vide : tout le monde)', {ph: 'Anne, Paul'}), F('day', 'date', 'Le', {adv: true})], ents: []},
                 {k: 'inventaire', icon: '🧺', label: 'Objet de la maison', fields: [T1('Objet', 'draps, vaisselle, vélo'), WHERE, F('qty', 'num', 'Quantité'), STATE], ents: []},
                 {k: 'consigne', icon: '📋', label: 'Consigne', fields: [T1('Consigne', 'À l’arrivée, au départ'), F('text', 'long', 'Ce qu’il faut faire')], ents: []}],

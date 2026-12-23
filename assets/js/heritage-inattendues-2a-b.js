@@ -94,7 +94,7 @@
     }
     function importDialog() {
         if (roStop()) return;
-        dlg({eyebrow: T('💬 MESSAGES D’UN PROCHE'), title: T('Importer des messages'), submitLabel: T('Lire'), body: `<div class="i2a-choices">${box('how', 'file', 'Un fichier (XML ou texte)', 'la sauvegarde du téléphone, ou l’export d’une conversation', '', true)}${box('how', 'paste', 'Coller le texte', 'pour une courte conversation', 'les longues conversations sont plus sûres en fichier', false)}</div>
+        dlg({eyebrow: T('💬 MESSAGES D’UN PROCHE'), title: T('Importer des messages'), submitLabel: T('Lire', {ctx: 'texte'}), body: `<div class="i2a-choices">${box('how', 'file', 'Un fichier (XML ou texte)', 'la sauvegarde du téléphone, ou l’export d’une conversation', '', true)}${box('how', 'paste', 'Coller le texte', 'pour une courte conversation', 'les longues conversations sont plus sûres en fichier', false)}</div>
             <label data-i2a-f>${esc(T('Le fichier'))}<input type="file" name="file" accept=".xml,.txt,text/xml,text/plain"></label><label data-i2a-p hidden>${esc(T('Le texte de la conversation'))}<textarea name="text" rows="8" placeholder="12/03/2021, 14:05 - Jeanne MAZAUD: …"></textarea></label>${confNotice()}`,
         onOpen: d => d.addEventListener('change', e => { if (e.target.name === 'how') { d.querySelector('[data-i2a-f]').hidden = e.target.value !== 'file'; d.querySelector('[data-i2a-p]').hidden = e.target.value !== 'paste'; } }),
         onSubmit: async form => {

@@ -37,3 +37,66 @@ visite|Séjour ¦ Boravak ¦ Bivanje
 ＋ Séjour ¦ ＋ Boravak ¦ ＋ Bivanje
 # Personne = aucun (pas « une personne »)
 aucun|Personne ¦ Nitko ¦ Nihče
+# Genre : celui d’un film, d’un livre, d’une musique ; une sorte (le mot seul : homme ou femme)
+oeuvre|Genre ¦ Žanr ¦ Žanr
+sorte|Genre ¦ Vrsta ¦ Vrsta
+# Les rangs d’une espèce animale ou végétale : genre, classe, ordre, famille
+taxon|Genre ¦ Rod ¦ Rod
+taxon|Classe ¦ Razred ¦ Razred
+taxon|Ordre ¦ Red ¦ Red
+taxon|Famille ¦ Porodica ¦ Družina
+# Ordre : appris à un chien ; ordre religieux (le mot seul : l’ordre dans lequel on range)
+＋ Ordre ¦ ＋ Naredba ¦ ＋ Ukaz
+🎓 Ordre ¦ 🎓 Naredba ¦ 🎓 Ukaz
+religion|Ordre ¦ Red ¦ Red
+# Chaleur : celle d’une chienne ; une carte de chaleur (le mot seul : la chaleur des couleurs)
+＋ Chaleur ¦ ＋ Tjeranje ¦ ＋ Gonitev
+🌡 Chaleur ¦ 🌡 Tjeranje ¦ 🌡 Gonitev
+carto|Chaleur ¦ Toplinska karta ¦ Toplotna karta
+# Scène : celle d’un film ou d’un récit (le mot seul : la scène du théâtre)
+film|Scène ¦ Scena ¦ Prizor
+# Saison : d’une série, d’un sport ou d’un théâtre, d’un nichoir (le mot seul : la saison de l’année)
+serie|Saison ¦ Sezona ¦ Sezona
+serie|Saisons ¦ Sezone ¦ Sezone
+sport|Saison ¦ Sezona ¦ Sezona
+nid|Saison ¦ Sezona ¦ Sezona
+# Tableau : celui où l’on épingle (enquête, annonces) ; une peinture (le mot seul : lignes et colonnes)
+enquete|Tableau ¦ Ploča ¦ Tabla
+📌 Tableau ¦ 📌 Oglasna ploča ¦ 📌 Oglasna deska
+🖼 Tableau ¦ 🖼 Slika ¦ 🖼 Slika
+peinture|Tableau ¦ Slika ¦ Slika
+# Palmarès : les gagnants d’un concours ; les meilleurs scores (le mot seul : les prix reçus par une personne)
+gagnants|Palmarès ¦ Pobjednici ¦ Zmagovalci
+scores|Palmarès ¦ Najbolji rezultati ¦ Najboljši rezultati
+# Rejouer : refaire un calcul (le mot seul : rejouer une partie ; « forme|Rejouer » : revoir une animation)
+calcul|Rejouer ¦ Pokreni ponovno ¦ Zaženi znova
+# Instantané : une copie à un moment donné (le mot seul : tout de suite)
+copie|Instantané ¦ Snimka stanja ¦ Posnetek stanja
+📸 Instantané ¦ 📸 Snimka stanja ¦ 📸 Posnetek stanja
+# La feuille : la feuille de marque du Yams (le mot seul : la feuille de papier)
+yams|La feuille ¦ Bodovni list ¦ Točkovni list
+# Diapositive : la photo sur film (le mot seul : la page d’une présentation)
+photo|Diapositive ¦ Dijapozitiv ¦ Diapozitiv
+# Présentation : un diaporama ; qui présente une émission ; quelques mots pour présenter (le mot seul : la disposition à l’écran)
+🖥️ Présentation ¦ 🖥️ Prezentacija ¦ 🖥️ Predstavitev
+emission|Présentation ¦ Voditelji ¦ Voditelji
+texte|Présentation ¦ Uvod ¦ Predstavitev
+# Dossier : une affaire (succession, preuve) ; les papiers d’un animal (le mot seul : le dossier où l’on range des fichiers)
+affaire|Dossier ¦ Spis ¦ Spis
+animal|Dossier ¦ Dokumenti ¦ Dokumenti
+# Proposer : l’app ou un cousin fait une proposition (le mot seul : proposer une réponse dans un jeu)
+✎ Proposer ¦ ✎ Predloži ¦ ✎ Predlagaj
+# Remplir : un formulaire, une salle (le mot seul : remplir de couleur)
+✎ Remplir ¦ ✎ Popuni ¦ ✎ Izpolni
+＋ Remplir ¦ ＋ Popuni ¦ ＋ Izpolni
+champ|Remplir ¦ Popuni ¦ Izpolni
+salle|Remplir ¦ Popuni ¦ Izpolni
+# Poser : poser des cartes sur la table (le mot seul : insérer)
+jeu|Poser ¦ Izloži ¦ Položi
+# Analyse : une prise de sang (le mot seul : l’analyse en mathématiques)
+＋ Analyse ¦ ＋ Nalaz ¦ ＋ Izvid
+🧪 Analyse ¦ 🧪 Nalaz ¦ 🧪 Izvid
+# Nouveau site : un site web (« ＋ Nouveau site » seul : un lieu où l’on suit des animaux)
+web|＋ Nouveau site ¦ ＋ Novo web-mjesto ¦ ＋ Novo spletno mesto
+# arrivé : à destination, en avion ou en train (le mot seul : a fini la course)
+voyage|arrivé ¦ stigao ¦ prispel

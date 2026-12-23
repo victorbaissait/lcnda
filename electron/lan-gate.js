@@ -517,6 +517,7 @@ class LanGate extends EventEmitter {
         }
         if (dev.kind === 'terrain') { this._terrain(req, res, dev, peer, u, method); return; }
         if (dev.kind === 'sauvegarde') { this._backup(req, res, dev, peer, u, method); return; }
+        if (method === 'GET' && u.pathname === '/terrain') { this._send(res, 302, '', 'text/plain; charset=utf-8', { Location: '/' }); return; } // 📱 venu par le QR code, accepté en « 👁 lecture seule » : l'app
         this._forward(req, res, dev, peer, u);
     }
 

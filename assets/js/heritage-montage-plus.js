@@ -197,7 +197,8 @@
     /* ═════════ 🎯 Suivi d'un point : un titre ou une incrustation qui suit ce qui bouge dans la vidéo ═════════ */
     /** la place (en % de l'écran) au temps t (secondes depuis le début de l'élément) ; track : [{t, x, y}] trié */
     function trackAt(track, t) {
-        if (!track?.length) return null; if (t <= track[0].t) return track[0]; const L = track.at(-1); if (t >= L.t) return L;
+        if (!Array.isArray(track) || !track.length) return null; // (« track » peut aussi être le nom d'une piste : rien à suivre)
+        if (t <= track[0].t) return track[0]; const L = track.at(-1); if (t >= L.t) return L;
         let i = 1; while (track[i].t < t) i++; const a = track[i - 1], b = track[i], f = (t - a.t) / ((b.t - a.t) || 1);
         return {t, x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f};
     }

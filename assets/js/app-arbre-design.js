@@ -163,7 +163,7 @@
     });
     const deep = (a, b) => { const o = clone(a); Object.entries(b).forEach(([k, v]) => { o[k] = v && typeof v === 'object' && !Array.isArray(v) && o[k] && typeof o[k] === 'object' ? deep(o[k], v) : clone(v); }); return o; };
     const START_DEFS = {
-        blank: {label: N('Vierge'), sub: N('tout à faire'), d: {}},
+        blank: {label: N('Vierge'), ctx: 'vide', sub: N('tout à faire'), d: {}},
         lcnda: {label: N('Comme l’application'), sub: N('noir, blanc, bleu'), d: {box: {width: 175, minH: 78, pad: 11, fill: 'sex', text: '', shadow: true, lineGap: 7}, ns: {style: 'outline', width: 4}, fontSize: 13, fields: withRest(CONTENT.lcnda())}},
         // les 4 cases de l'ancienne fenêtre « Couleurs des stats et des arbres » (A5) : la couleur de chaque sexe est celle des portraits
         blanches: {label: N('Blanches'), sub: N('comme avant'), d: () => ({box: {width: 175, pad: 9, fill: 'one', male: '#ffffff', text: '', shadow: true, lineGap: 3}, ns: {style: 'outline', width: 4}, fontSize: 13, fields: withRest(CONTENT.lcnda())})},
@@ -1061,7 +1061,7 @@
         /* points de départ */
         const paintStarts = () => {
             q('[data-td-starts]').innerHTML = Object.entries(START_DEFS).map(([k, s]) => { const d = fromStart(k); const sw = d.rules.sex ? [d.box.male, d.box.female, d.rules.male, d.rules.female] : [d.bg.c1 || '#ffffff', d.box.male, d.box.female, d.border.color || '#080808']; // petit aperçu des couleurs (trait homme / femme compris)
-                return `<button type="button" class="td-start${cfg.start === k ? ' is-active' : ''}" data-td-start="${k}" aria-pressed="${cfg.start === k}"><span class="td-sw" aria-hidden="true">${sw.map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${esc(t(s.label))}</b><small>${esc(t(s.sub))}</small></button>`; }).join('');
+                return `<button type="button" class="td-start${cfg.start === k ? ' is-active' : ''}" data-td-start="${k}" aria-pressed="${cfg.start === k}"><span class="td-sw" aria-hidden="true">${sw.map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${esc(t(s.label, {ctx: s.ctx}))}</b><small>${esc(t(s.sub))}</small></button>`; }).join('');
         };
 
         /* contrôles : jamais de menu déroulant du navigateur — des tuiles, des boutons segmentés, des curseurs et le sélecteur de couleur de l'app */
@@ -1245,7 +1245,7 @@
             if (b.matches('[data-td-x]')) { dlg.close(); return; }
             if (b.dataset.tdTab) { tab = b.dataset.tdTab; paintPane(); schedule(); return; }
             if (b.dataset.tdZoom) { zoomPick = Number(b.dataset.tdZoom); qa('[data-td-zoom]').forEach(x => x.classList.toggle('is-active', x === b)); schedule(); return; }
-            if (b.dataset.tdStart) { const k = b.dataset.tdStart, n = fromStart(k); n.name = cfg.name; replaceCfg(n, t('Départ : {what}', {what: t(START_DEFS[k].label)}), {toastUndo: true}); return; }
+            if (b.dataset.tdStart) { const k = b.dataset.tdStart, n = fromStart(k); n.name = cfg.name; replaceCfg(n, t('Départ : {what}', {what: t(START_DEFS[k].label, {ctx: START_DEFS[k].ctx})}), {toastUndo: true}); return; }
             if (b.dataset.tdTheme) { const th = THEMES[b.dataset.tdTheme], n = clone(cfg); Object.assign(n.bg, th.bg); Object.assign(n.box, th.box); if (n.box.fill === 'one') n.box.fill = 'sex'; Object.assign(n.border, th.border); Object.assign(n.link, th.link); n.theme = b.dataset.tdTheme; replaceCfg(n, t('Thème : {what}', {what: t(th.label)}), {toastUndo: true}); return; }
             if (b.matches('[data-td-fondcat]')) { openFondCat(b); return; }
             if (b.dataset.tile) { pickTile(b.dataset.tile, b.dataset.tv); return; }

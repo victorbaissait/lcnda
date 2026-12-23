@@ -111,7 +111,7 @@
                 if (!human(who)) return `${card()}<p class="jf-big">${esc(i18n('{name} réfléchit…', {name: nameOf(who)}))}</p>`;
                 const max = M.maxHints(r) - g.hints;
                 return `${card()}<form class="jm3-form jrb-form" data-jrb-form><label>${esc(i18n('La réponse de {name}', {name: nameOf(who)}))}<input name="a" value="${esc(draft)}" autocomplete="off" spellcheck="false" maxlength="40"></label>
-                    <div class="jmo-acts"><button type="submit" class="button small">✓ ${esc(i18n('Proposer'))}</button><button type="button" class="button small secondary" data-jrb-hint ${max > 0 ? '' : 'disabled'}>💡 ${esc(i18n('Un indice'))} (${max})</button><button type="button" class="button small secondary" data-jrb-give>🙈 ${esc(i18n('Je donne ma langue au chat'))}</button></div></form>`;
+                    <div class="jmo-acts"><button type="submit" class="button small">✓ ${esc(i18n('Proposer'))}</button><button type="button" class="button small secondary" data-jrb-hint ${max > 0 ? '' : 'disabled'}>💡 ${esc(i18n('Un indice', {ctx: 'exercice'}))} (${max})</button><button type="button" class="button small secondary" data-jrb-give>🙈 ${esc(i18n('Je donne ma langue au chat'))}</button></div></form>`;
             }
             function draw() {
                 const fin = over(), w = g.winners || [];

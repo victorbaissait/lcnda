@@ -149,7 +149,7 @@
         const i = P().byId.get(Number(v.sel[0])); if (!i || Number(i.trashed)) return;
         const ro = RO(), parts = [];
         const pdfs = (i.media || []).filter(isPdf);
-        if (pdfs.length) parts.push(`<div class="h-atp-row">${pdfs.map(m => `<button type="button" class="button small" data-atp="read" data-item="${i.id}" data-media="${m.id}">📄 ${esc(T('Lire'))} ${esc((m.title || m.filename || '').slice(0, 40))}${lastPage(m.id) > 1 ? ` <small>(${esc(T('p. {n}', {n: String(lastPage(m.id))}))})</small>` : ''}</button>`).join('')}</div>`);
+        if (pdfs.length) parts.push(`<div class="h-atp-row">${pdfs.map(m => `<button type="button" class="button small" data-atp="read" data-item="${i.id}" data-media="${m.id}">📄 ${esc(T('Lire', {ctx: 'texte'}))} ${esc((m.title || m.filename || '').slice(0, 40))}${lastPage(m.id) > 1 ? ` <small>(${esc(T('p. {n}', {n: String(lastPage(m.id))}))})</small>` : ''}</button>`).join('')}</div>`);
         if (i.type === 'reference') {
             const d = i.data || {};
             const acts = [];

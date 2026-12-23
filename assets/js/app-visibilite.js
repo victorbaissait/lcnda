@@ -479,7 +479,7 @@
                 const r = await post('vis_mode', {mode: v, password});
                 await refresh();
                 const before = r.before || eff;
-                const names = {all: i18n('Tout le monde'), code: i18n('Avec le mot de passe'), none: i18n('Personne')};
+                const names = {all: i18n('Tout le monde'), code: i18n('Avec le mot de passe'), none: i18n('Personne', {ctx: 'aucun'})};
                 if (before === 'all') undo(i18n('Images masquées : {m}.', {m: names[v]}), async () => { await post('vis_mode', {mode: 'all'}); await refresh(); renderPage(++S().workspaceToken); });
                 else toast(i18n('Images masquées : {m}.', {m: names[v]}));
                 renderPage(++S().workspaceToken);

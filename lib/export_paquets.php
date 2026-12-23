@@ -27,7 +27,7 @@ function paquet_media_files(array $media): array
         if (!$root || !$path || !str_starts_with($path, $root . DIRECTORY_SEPARATOR) || !is_file($path) || is_link(MEDIA_DIR . '/' . $base)) { $missing++; continue; }
         $seen[$base] = true;
         $size = (int) filesize($path);
-        $files[] = ['media/' . $base, $path, $size];
+        $files[] = ['media/' . ($m['nom_parti'] ?? $base), $path, $size];
         $bytes += $size;
     }
     return [$files, $bytes, $missing];

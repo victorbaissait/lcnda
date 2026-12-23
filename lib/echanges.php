@@ -189,6 +189,7 @@ function echanges_dataset(PDO $pdo, bool $shareDefault = true): array
         require_once __DIR__ . '/noms_caches.php';
         $noms = noms_caches($pdo, $branch === null ? $hidden : gedcom_share_hidden($pdo, $pdo->query(person_select())->fetchAll(), []));
         $sans = static function (&$v, $k) use ($noms): void { if (is_string($v) && $k !== 'filename' && $k !== 'thumbnail' && strlen($v) > 4) { $v = noms_retirer($v, $noms, '[nom retiré]'); } };
+        foreach ($noms ? $media : [] as $i => $m) { if (($neutre = noms_fichier((string) ($m['filename'] ?? ''), $noms)) !== null) { $media[$i]['nom_parti'] = $neutre; } }
         if ($noms) { foreach ([&$events, &$sources, &$citations, &$notes, &$media, &$census, &$participants, &$witnesses, &$labels, &$labelList, &$places] as &$part) { array_walk_recursive($part, $sans); } unset($part); }
     }
     return ['participants' => $participants, 'census' => $census, 'share' => $share, 'mode' => $mode, 'persons' => $persons, 'hidden' => array_intersect_key($hidden, $persons), 'families' => $fams, 'children' => $children,

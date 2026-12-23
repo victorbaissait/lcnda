@@ -163,6 +163,8 @@ function mes_cles_sealed_counts(PDO $pdo): array
     $out = ['sealed' => 0, 'unreadable' => 0];
     foreach ([
         'cv_items' => ["SELECT 'carnets-vie:' || carnet AS ad, sealed AS s FROM cv_items WHERE deleted=0 AND sealed<>''", "SELECT 'carnets-vie:spot:' || carnet AS ad, spot AS s FROM cv_items WHERE deleted=0 AND spot<>''"],
+        // les pièces jointes : comptées une par une, lues d'après leur page (même clé ; ouvrir chaque photo serait long)
+        'cv_files' => ["SELECT 'carnets-vie:' || f.carnet AS ad, i.sealed AS s FROM cv_files f JOIN cv_items i ON i.id=f.item_id WHERE f.deleted=0 AND i.deleted=0 AND i.sealed<>''"],
         'gia_items' => ["SELECT 'gia:' || kind AS ad, sealed AS s FROM gia_items WHERE deleted=0 AND sealed<>''"],
         'gia_pages' => ["SELECT 'gia:page:' || kind AS ad, sealed AS s FROM gia_pages WHERE sealed<>'' AND kind NOT LIKE 'garde:%'"],
         'gia_values' => ["SELECT 'gia:value' AS ad, sealed AS s FROM gia_values WHERE sealed<>''"],

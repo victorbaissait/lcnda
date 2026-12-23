@@ -842,7 +842,7 @@
         document.addEventListener('lcnda:workbook-saved', onBook);
         dlg.addEventListener('close', () => document.removeEventListener('lcnda:workbook-saved', onBook));
         const close = async () => { if (dirty && !await A().confirmBox('Fermer sans enregistrer les changements ?', {title: 'Changements non enregistrés', okLabel: 'Fermer sans enregistrer', danger: true})) return; dlg.close(); dlg.remove(); onClose?.(); };
-        if (!inline) { dlg.addEventListener('cancel', e => { e.preventDefault(); close(); }); dlg.querySelector('[data-dg-close]').addEventListener('click', close); }
+        if (!inline) { dlg.addEventListener('cancel', e => { if (e.target !== dlg) return; e.preventDefault(); close(); }); dlg.querySelector('[data-dg-close]').addEventListener('click', close); }
         else {
             dlg.querySelector('[data-dg-back]').addEventListener('click', async () => { if (dirty) await saveInline(); onBack?.(); });
             dlg.querySelector('[data-dg-undo]').addEventListener('click', () => travel(-1)); dlg.querySelector('[data-dg-redo]').addEventListener('click', () => travel(1));
@@ -1016,8 +1016,8 @@
         ws.querySelector('[data-dg-import]')?.addEventListener('change', e => importFile(e.target.files?.[0]));
         if (!d) return;
         ws.querySelector('[data-dg-pexpdlg]').addEventListener('click', () => exportDialog(d.name, () => specOf(d)));
-        ws.querySelector('[data-dg-dup]').addEventListener('click', async () => { try { const frozen = followId(d.spec) ? await resolveLive(specOf(d)) : null; if (frozen?.kind === '_missing') throw new Error('Rien à copier : le graphique est introuvable.'); const {kind: fk, live: _l, ...fspec} = frozen || {};
-            const r = await post('save_diagram', frozen ? {name: d.name + ' (copie)', kind: fk, spec: fspec} : {name: d.name + ' (copie)', kind: d.kind, spec: d.spec}); await list(true); openDiagram(Number(r.result?.id)); toast('Copie créée.'); } catch (e) { toast(e.message, 'error'); } });
+        ws.querySelector('[data-dg-dup]').addEventListener('click', async e => { const btn = e.currentTarget; if (btn.disabled) return; btn.disabled = true; try { const frozen = followId(d.spec) ? await resolveLive(specOf(d)) : null; if (frozen?.kind === '_missing') throw new Error('Rien à copier : le graphique est introuvable.'); const {kind: fk, live: _l, ...fspec} = frozen || {};
+            const r = await post('save_diagram', frozen ? {name: d.name + ' (copie)', kind: fk, spec: fspec} : {name: d.name + ' (copie)', kind: d.kind, spec: d.spec}); await list(true); openDiagram(Number(r.result?.id)); toast('Copie créée.'); } catch (e) { toast(e.message, 'error'); } finally { btn.disabled = false; } });
         ws.querySelector('[data-dg-del]').addEventListener('click', async () => { if (tabOn() && ext.diagrammesOnglet?.trash) return ext.diagrammesOnglet.trash([d.id]); // 📈 onglet allumé : 🗑 Corbeille + ↶ Annuler, sans question
             if (!await A().confirmBox(i18n('Supprimer le diagramme « {name} » ? Il disparaît aussi des widgets, fiches et enquêtes où il est posé.', {name: d.name}), {title: i18n('Supprimer le diagramme'), okLabel: i18n('Supprimer le diagramme')})) return; try { await post('delete_diagram', {id: d.id}); window.LCNDA_SIDE_FOLDERS?.forget('diagram', d.id); await list(true); S().graphDiagramId = cache[0]?.id || 0; if (!cache.length) S().graphMode = 'diagram'; A().setModule('graphiques'); toast(i18n('Diagramme supprimé.')); } catch (e) { toast(e.message, 'error'); } });
         ws.querySelector('[data-dg-dash]').addEventListener('click', () => addToDashboard(d));

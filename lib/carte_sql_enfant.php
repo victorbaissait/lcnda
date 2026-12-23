@@ -130,7 +130,7 @@ function cds_sql(array $in): array
         'st_contains' => [2, static fn($z, $g) => (int) cds_inside(cds_centre(cds_geom($g)), cds_geom($z))], 'st_within' => [2, static fn($g, $z) => (int) cds_inside(cds_centre(cds_geom($g)), cds_geom($z))],
         'annee' => [1, static fn($v) => preg_match('/(?<!\d)(\d{4})(?!\d)/', (string) $v, $m) ? (int) $m[1] : null],
         'sans_accent' => [1, static fn($v) => $v === null ? null : strtr(mb_strtolower((string) $v), ['à' => 'a', 'â' => 'a', 'ä' => 'a', 'ç' => 'c', 'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e', 'î' => 'i', 'ï' => 'i', 'ô' => 'o', 'ö' => 'o', 'ù' => 'u', 'û' => 'u', 'ü' => 'u', 'ÿ' => 'y', 'œ' => 'oe', 'æ' => 'ae'])],
-    ] as $name => [$n, $fn]) { $db->createFunction($name, $fn, $n, $D); }
+    ] as $name => [$n, $fn]) { $db->createFunction($name, static function (...$a) use ($fn) { try { return $fn(...$a); } catch (\TypeError) { return null; } }, $n, $D); } // une forme abîmée : pas de réponse pour elle, les autres lignes restent
     $db->exec('PRAGMA query_only=1'); $db->exec('PRAGMA trusted_schema=0');
     $db->setAuthorizer(static function (int $a, ?string $x = null, ?string $y = null): int {
         if ($a === SQLite3::SELECT || $a === SQLite3::RECURSIVE) { return SQLite3::OK; }
@@ -144,7 +144,7 @@ function cds_sql(array $in): array
     $rows = []; $size = 0; $cut = false;
     while (($row = $r->fetchArray(SQLITE3_NUM)) !== false) {
         if (count($rows) >= $max) { $cut = true; break; }
-        foreach ($row as &$v) { if (is_string($v)) { $size += strlen($v); if (!mb_check_encoding($v, 'UTF-8')) { $v = null; } } } unset($v);
+        foreach ($row as &$v) { if (is_string($v)) { $size += strlen($v); if (!mb_check_encoding($v, 'UTF-8')) { $v = null; } } elseif (is_float($v) && !is_finite($v)) { $v = null; } } unset($v);
         if ($size > 20_000_000) { $cut = true; break; }
         $rows[] = $row;
     }

@@ -4,8 +4,8 @@ declare(strict_types=1);
  * ✍️ Ma musique : écrire les étiquettes corrigées DANS les fichiers (sur demande, propriétaire seulement, fichiers d'un dossier
  * de musique suivi ; les copies rangées dans l'app et les sons des Médias ne sont jamais modifiés).
  *
- *  MP3  : étiquette ID3v2.3 en tête (les autres cadres sont gardés, ceux d'une v2.4 convertis), ID3v1 de fin tenue à jour ; le
- *         remplissage de l'ancienne étiquette est réutilisé quand la nouvelle y tient (le son ne bouge pas).
+ *  MP3  : étiquette ID3v2 en tête, dans la version du fichier (2.3 s'il n'en a pas) ; les autres cadres sont recopiés tels quels, avec
+ *         leurs drapeaux ; ID3v1 de fin tenue à jour ; le remplissage de l'ancienne étiquette est réutilisé quand la nouvelle y tient.
  *  FLAC : bloc VORBIS_COMMENT + bloc PICTURE ; le PADDING existant est réutilisé quand c'est possible (les trames ne bougent pas).
  *  Ogg  : Vorbis et Opus : nouveau paquet de commentaires (pochette METADATA_BLOCK_PICTURE), pages d'en-tête refaites, pages de son
  *         recopiées telles quelles (granules intactes) avec un numéro de page décalé et un CRC recalculé.
@@ -19,7 +19,8 @@ declare(strict_types=1);
  *  compare l'empreinte du son (octets du son ; pour Ogg les paquets et granules ; pour M4A le contenu de mdat et chaque morceau
  *  pointé par stco/co64), puis on remplace d'un coup (rename). L'original exact est gardé (DATA_DIR/musique-originaux, 7 jours) pour ↶ :
  *  ↶ remet le fichier d'avant la dernière écriture, octet pour octet, seulement s'il n'a pas changé depuis.
- *  Un champ vide dans l'app ne touche pas le champ du fichier ; une pochette vide non plus.
+ *  Un champ vide dans l'app ne touche pas le champ du fichier ; une pochette vide non plus ; un champ que le fichier dit déjà non plus
+ *  (l'app n'en montre que la première valeur : le deuxième artiste, le deuxième genre restent dans le fichier).
  *  Essais : tests/test-musique-ecrire.js (aller-retour par format, accents, sans étiquette, grande pochette, fichier tronqué).
  */
 
@@ -136,7 +137,15 @@ function mmw_id3_cut(int $enc, string $b): array
     $p = strpos($b, "\0"); return $p === false ? [$b, ''] : [substr($b, 0, $p), substr($b, $p + 1)];
 }
 function mmw_u16(string $s): string { return "\xFF\xFE" . mb_convert_encoding($s, 'UTF-16LE', 'UTF-8'); }
-/** les cadres d'une étiquette ID3v2 (v2.3 ou v2.4), convertis en v2.3 : [[id, corps]] ; v2.2 : refusé */
+/** la taille d'un cadre v2.4 : sur 7 bits par octet selon la norme, mais iTunes et d'autres y ont écrit un nombre simple ; on le reconnaît parce que lui seul mène au cadre suivant (ou à la fin) */
+function mmw_id3_v4size(string $body, int $p): int
+{
+    $a = mmw_unsyncsafe(substr($body, $p + 4, 4)); $b = unpack('N', substr($body, $p + 4, 4))[1]; $end = strlen($body);
+    if ($a === $b) { return $a; }
+    $ok = static fn(int $q): bool => $q === $end || ($q < $end && (preg_match('/^[A-Z][A-Z0-9]{3}/', substr($body, $q, 4)) === 1 || trim(substr($body, $q), "\0") === ''));
+    return !$ok($p + 10 + $a) && $ok($p + 10 + $b) ? $b : $a;
+}
+/** les cadres d'une étiquette ID3v2 (v2.3 ou v2.4), tels quels : [[id, corps, drapeaux, ce qu'on sait en lire ou null]] ; v2.2, ou une fin qu'on ne comprend pas : refusé */
 function mmw_id3_frames(string $tag): array
 {
     if (strlen($tag) < 10 || !str_starts_with($tag, 'ID3')) { return []; }
@@ -151,71 +160,57 @@ function mmw_id3_frames(string $tag): array
     while ($p + 10 <= strlen($body)) {
         $id = substr($body, $p, 4);
         if (!preg_match('/^[A-Z0-9]{4}$/', $id)) { break; }
-        $sz = $ver === 4 ? mmw_unsyncsafe(substr($body, $p + 4, 4)) : unpack('N', substr($body, $p + 4, 4))[1];
-        $ff = ord($body[$p + 9]);
-        $fb = substr($body, $p + 10, $sz); $p += 10 + $sz;
+        $sz = $ver === 4 ? mmw_id3_v4size($body, $p) : unpack('N', substr($body, $p + 4, 4))[1];
+        $ff = ord($body[$p + 9]); $fb = substr($body, $p + 10, $sz);
         if (strlen($fb) !== $sz) { break; }
-        if ($ver === 3) { if ($ff & 0xE0) { continue; } } // compressé, chiffré, groupé : on ne sait pas le recopier
-        else {
-            if ($ff & 0x4C) { continue; }
-            if (($ff & 0x02) || ($flags & 0x80)) { $fb = str_replace("\xFF\x00", "\xFF", $fb); }
-            if ($ff & 0x01) { $fb = substr($fb, 4); }
-            $c = mmw_id3_v4to3($id, $fb); if ($c === null) { continue; } [$id, $fb] = $c;
-        }
-        $out[] = [$id, $fb];
+        if ($ver === 4 && (($ff & 0x02) || ($flags & 0x80))) { $fb = str_replace("\xFF\x00", "\xFF", $fb); $ff &= ~0x02; }
+        // compressé, chiffré ou groupé : recopié sans être lu ; v2.4 : la « longueur des données » est devant
+        $read = $ff & ($ver === 3 ? 0xE0 : 0x4C) ? null : ($ver === 4 && ($ff & 0x01) ? substr($fb, 4) : $fb);
+        $out[] = [$id, $fb, $body[$p + 8] . chr($ff), $read];
+        $p += 10 + $sz;
     }
+    if (trim(substr($body, $p), "\0") !== '') { mmw_no('Étiquette ID3 inconnue : le fichier n’est pas touché.'); } // il reste des cadres qu'on perdrait
     return $out;
 }
-/** un cadre v2.4 en v2.3 (UTF-8 → UTF-16 ; TDRC → TYER ; TDOR → TORY) ; null : on ne sait pas le convertir sans risque */
-function mmw_id3_v4to3(string $id, string $b): ?array
-{
-    $enc = ord($b[0] ?? "\0");
-    $re = static function (string $t, int $enc): string { return mmw_u16(str_replace("\0", '/', mmw_id3_dec($enc, $t))); };
-    if ($id === 'TDRC' || $id === 'TDOR') { $y = substr(mmw_id3_dec($enc, substr($b, 1)), 0, 4); return preg_match('/^\d{4}$/', $y) ? [$id === 'TDRC' ? 'TYER' : 'TORY', "\0" . $y] : null; }
-    if ($id === 'TXXX' || $id === 'WXXX') { [$d, $rest] = mmw_id3_cut($enc, substr($b, 1)); return [$id, "\x01" . mmw_u16(mmw_id3_dec($enc, $d)) . "\0\0" . ($id === 'TXXX' ? mmw_u16(mmw_id3_dec($enc, $rest)) : $rest)]; }
-    if (in_array($id, ['TDEN', 'TDRL', 'TDTG', 'TIPL', 'TMCL', 'TMOO', 'TPRO', 'TSST'], true)) { return null; } // seulement en v2.4
-    if ($id[0] === 'T') { return [$id, "\x01" . $re(substr($b, 1), $enc)]; }
-    if ($id === 'COMM' || $id === 'USLT') { $lang = substr($b, 1, 3); [$d, $rest] = mmw_id3_cut($enc, substr($b, 4)); return [$id, "\x01" . $lang . mmw_u16(mmw_id3_dec($enc, $d)) . "\0\0" . mmw_u16(mmw_id3_dec($enc, $rest))]; }
-    if ($id === 'APIC') { $q = strpos($b, "\0", 1); if ($q === false) { return null; } $mime = substr($b, 1, $q - 1); $type = $b[$q + 1] ?? "\0"; [$d, $data] = mmw_id3_cut($enc, substr($b, $q + 2)); return [$id, "\x01" . $mime . "\0" . $type . mmw_u16(mmw_id3_dec($enc, $d)) . "\0\0" . $data]; }
-    if ($id[0] === 'W' || in_array($id, ['PRIV', 'UFID', 'POPM', 'PCNT', 'MCDI'], true)) { return [$id, $b]; }
-    return null;
-}
+/** un texte d'un cadre ; plusieurs valeurs (v2.4) : « A ; B », comme l'écran */
+function mmw_id3_text(string $b): string { return implode(' ; ', array_filter(explode("\0", mmw_id3_dec(ord($b[0] ?? "\0"), substr($b, 1))), static fn($x) => $x !== '')); }
 function mmw_apic_type(string $b): int { $q = strpos($b, "\0", 1); return $q === false ? -1 : ord($b[$q + 1] ?? "\xFF"); }
-/** une étiquette ID3v2.3 : les cadres gardés + nos champs ; $room : taille à atteindre si on y tient (remplissage) */
-function mmw_id3_build(array $w, array $old, int $room = 0): string
+/** une étiquette ID3v2.3 ou 2.4 : les cadres gardés + nos champs ; $room : taille à atteindre si on y tient (remplissage) */
+function mmw_id3_build(array $w, array $old, int $room = 0, int $ver = 3): string
 {
     $managed = [];
     $text = ['title' => 'TIT2', 'artist' => 'TPE1', 'album' => 'TALB', 'albumArtist' => 'TPE2', 'genre' => 'TCON'];
-    $oldv = []; foreach ($old as [$id, $b]) { if ($id[0] === 'T' && $id !== 'TXXX' && !isset($oldv[$id])) { $oldv[$id] = mmw_id3_dec(ord($b[0] ?? "\0"), substr($b, 1)); } }
+    $oldv = []; foreach ($old as [$id, , , $t]) { if ($t !== null && $id[0] === 'T' && $id !== 'TXXX' && !isset($oldv[$id])) { $oldv[$id] = mmw_id3_text($t); } }
     $add = [];
     foreach ($text as $k => $id) { if ($w[$k] !== '') { $managed[$id] = true; $add[] = [$id, "\x01" . mmw_u16($w[$k])]; } }
-    if ($w['year'] > 0 && !mmw_same_int($oldv['TYER'] ?? ($oldv['TDRC'] ?? ''), $w['year'])) { $managed['TYER'] = $managed['TDRC'] = true; $add[] = ['TYER', "\0" . sprintf('%04d', $w['year'])]; }
+    if ($w['year'] > 0 && !mmw_same_int($oldv['TYER'] ?? ($oldv['TDRC'] ?? ''), $w['year'])) { $managed['TYER'] = $managed['TDRC'] = true; $add[] = [$ver === 4 ? 'TDRC' : 'TYER', "\0" . sprintf('%04d', $w['year'])]; }
     if ($w['track'] > 0 && !mmw_same_int($oldv['TRCK'] ?? '', $w['track'])) { $managed['TRCK'] = true; $add[] = ['TRCK', "\0" . $w['track']]; }
     if ($w['disc'] > 0 && !mmw_same_int($oldv['TPOS'] ?? '', $w['disc'])) { $managed['TPOS'] = true; $add[] = ['TPOS', "\0" . $w['disc']]; }
     if ($w['lyrics'] !== '') { $managed['USLT'] = true; $add[] = ['USLT', "\x01" . 'und' . mmw_u16('') . "\0\0" . mmw_u16($w['lyrics'])]; }
     $frames = [];
-    foreach ($old as [$id, $b]) {
+    foreach ($old as [$id, $b, $fl, $t]) {
         if (isset($managed[$id])) { continue; }
-        if ($id === 'APIC' && $w['cover'] !== '' && in_array(mmw_apic_type($b), [0, 3], true)) { continue; }
-        $frames[] = [$id, $b];
+        if ($id === 'APIC' && $w['cover'] !== '' && $t !== null && in_array(mmw_apic_type($t), [0, 3], true)) { continue; }
+        $frames[] = [$id, $b, $fl];
     }
     $frames = array_merge($frames, $add);
     if ($w['cover'] !== '') { $frames[] = ['APIC', "\0" . $w['mime'] . "\0" . "\x03" . "\0" . $w['cover']]; }
     $body = '';
-    foreach ($frames as [$id, $b]) { $body .= $id . pack('N', strlen($b)) . "\0\0" . $b; }
+    foreach ($frames as $fr) { [$id, $b] = $fr; $body .= $id . ($ver === 4 ? mmw_syncsafe(strlen($b)) : pack('N', strlen($b))) . ($fr[2] ?? "\0\0") . $b; }
     $pad = ($room > 0 && strlen($body) + 10 <= $room) ? $room - 10 - strlen($body) : 1024;
     $size = strlen($body) + $pad;
     if ($size > 0x0FFFFFFF) { mmw_no('Étiquette trop grande pour ce format.'); }
-    return 'ID3' . "\x03\x00\x00" . mmw_syncsafe($size) . $body . str_repeat("\0", $pad);
+    return 'ID3' . chr($ver) . "\x00\x00" . mmw_syncsafe($size) . $body . str_repeat("\0", $pad);
 }
 /** relire une étiquette ID3v2 */
 function mmw_id3_read(string $tag): array
 {
     $g = [];
-    foreach (mmw_id3_frames($tag) as [$id, $b]) {
+    foreach (mmw_id3_frames($tag) as [$id, , , $b]) {
+        if ($b === null) { continue; }
         $enc = ord($b[0] ?? "\0");
         $map = ['TIT2' => 'title', 'TPE1' => 'artist', 'TALB' => 'album', 'TPE2' => 'albumArtist', 'TCON' => 'genre'];
-        if (isset($map[$id]) && !isset($g[$map[$id]])) { $g[$map[$id]] = mmw_id3_dec($enc, substr($b, 1)); }
+        if (isset($map[$id]) && !isset($g[$map[$id]])) { $g[$map[$id]] = mmw_id3_text($b); }
         if (($id === 'TYER' || $id === 'TDRC') && !isset($g['year'])) { $g['year'] = mmw_int(mmw_id3_dec($enc, substr($b, 1))); }
         if ($id === 'TRCK' && !isset($g['track'])) { $g['track'] = mmw_int(mmw_id3_dec($enc, substr($b, 1))); }
         if ($id === 'TPOS' && !isset($g['disc'])) { $g['disc'] = mmw_int(mmw_id3_dec($enc, substr($b, 1))); }
@@ -253,7 +248,7 @@ function mmw_mp3(string $src, string $dst, array $w): void
 {
     $in = mmw_open($src); $size = (int) filesize($src);
     [$tagLen, $tag, $tail] = mmw_mp3_layout($in, $size);
-    $new = mmw_id3_build($w, $tag !== '' ? mmw_id3_frames($tag) : [], $tagLen);
+    $new = mmw_id3_build($w, $tag !== '' ? mmw_id3_frames($tag) : [], $tagLen, $tag !== '' ? ord($tag[3]) : 3);
     $out = mmw_open($dst, 'wb');
     try {
         mmw_put($out, $new);
@@ -836,7 +831,8 @@ function mmw_wav(string $src, string $dst, array $w): void
         if ($w['year'] > 0 && !in_array('ICRD', $have, true)) { $ni[] = ['ICRD', sprintf('%04d', $w['year']) . "\0"]; }
         if ($w['track'] > 0 && !in_array('ITRK', $have, true)) { $ni[] = ['ITRK', $w['track'] . "\0"]; }
         $lb = 'INFO'; foreach ($ni as [$k, $v]) { $lb .= $k . pack('V', strlen($v)) . $v . (strlen($v) & 1 ? "\0" : ''); }
-        $tag = mmw_id3_build($w, $id3 !== '' && str_starts_with($id3, 'ID3') ? mmw_id3_frames($id3) : [], 0);
+        $has3 = strlen($id3) >= 10 && str_starts_with($id3, 'ID3');
+        $tag = mmw_id3_build($w, $has3 ? mmw_id3_frames($id3) : [], 0, $has3 ? ord($id3[3]) : 3);
         $total = 4; foreach ($chunks as $c) { if (mmw_wav_is_info($in, $c) || $c[0] === 'id3 ' || $c[0] === 'ID3 ') { continue; } $total += 8 + $c[2] + ($c[2] & 1); }
         $total += 8 + strlen($lb) + 8 + strlen($tag) + (strlen($tag) & 1);
         if ($total + 8 > 0xFFFFFFFF) { mmw_no('WAV de plus de 4 Go (RF64) : cas inhabituel, le fichier n’est pas touché.'); }
@@ -907,19 +903,39 @@ function mmw_read_tags(string $fmt, string $f): array
 {
     return match ($fmt) { 'mp3' => mmw_mp3_read($f), 'flac' => mmw_flac_read($f), 'ogg' => mmw_ogg_read($f), 'm4a' => mmw_m4a_read($f), 'wav' => mmw_wav_read($f), default => [] };
 }
-/** écrire $w dans $file, sans base : temporaire à côté, relecture, même son, puis remplacement. Rend le format. */
+/** ce qui reste à écrire : sans les champs que le fichier dit déjà (l'app n'en lit que la première valeur ; les suivantes seraient perdues) */
+function mmw_todo(string $fmt, string $file, array $w): array
+{
+    $cur = mmw_read_tags($fmt, $file); $flat = static fn(string $s): string => trim((string) preg_replace('/\r\n?/', "\n", $s));
+    foreach (MMW_FIELDS as $k) { if ($w[$k] !== '' && $flat((string) ($cur[$k] ?? '')) === $flat($w[$k])) { $w[$k] = ''; } }
+    foreach (['year', 'track', 'disc'] as $k) { if ($w[$k] > 0 && (int) ($cur[$k] ?? 0) === $w[$k]) { $w[$k] = 0; } }
+    if ($w['cover'] !== '' && ($cur['cover'] ?? '') === sha1($w['cover'])) { $w['cover'] = ''; $w['mime'] = ''; }
+    return $w;
+}
+/** sur le disque pour de bon : une coupure de courant juste après le remplacement ne laisse pas un fichier vide */
+function mmw_sync(string $f): void { $fh = @fopen($f, 'r+b'); $ok = $fh && @fsync($fh); if ($fh) { fclose($fh); } if (!$ok) { mmw_fail(); } }
+/** le fichier temporaire à côté (nom court : un titre très long ne doit pas dépasser ce que le disque accepte) ; ceux qu'une coupure a laissés sont enlevés après une heure */
+function mmw_tmp(string $file): string
+{
+    $dir = dirname($file);
+    foreach (@scandir($dir) ?: [] as $n) { if (preg_match('/^\..*\.lcnda-[0-9a-f]{8}\.tmp$/', $n) && time() - (int) @filemtime($dir . '/' . $n) > 3600) { @unlink($dir . '/' . $n); } }
+    return $dir . '/.' . mb_strcut(basename($file), 0, 120) . '.lcnda-' . bin2hex(random_bytes(4)) . '.tmp';
+}
+/** écrire $w dans $file, sans base : temporaire à côté, relecture, même son, puis remplacement ($beforeSwap(empreinte d'avant, temporaire) juste avant). Rend le format. */
 function mmw_apply(string $file, array $w, ?callable $beforeSwap = null): string
 {
     $fmt = mmw_format($file);
     if (!in_array($fmt, MMW_FORMATS, true)) { mmw_no('Ce format ne peut pas recevoir d’étiquettes : la correction reste dans l’app.'); }
     if ($fmt === 'm4a' && !in_array($w['mime'], ['image/jpeg', 'image/png'], true)) { $w['cover'] = ''; $w['mime'] = ''; }
     if (!mmw_has($w)) { mmw_no('Rien à écrire : aucune étiquette n’est remplie dans l’app.'); }
+    $w = mmw_todo($fmt, $file, $w);
+    if (!mmw_has($w)) { mmw_no('Rien à écrire : ce fichier dit déjà la même chose.'); }
     $size = (int) filesize($file); $dir = dirname($file);
     $free = @disk_free_space($dir);
     if ($free !== false && $free < $size + 64 * 1048576) { mmw_no('Pas assez de place sur le disque pour écrire sans risque.'); }
     @set_time_limit(900);
     $before = sha1_file($file);
-    $tmp = $dir . '/.' . basename($file) . '.lcnda-' . bin2hex(random_bytes(4)) . '.tmp';
+    $tmp = mmw_tmp($file);
     try {
         $sig = mmw_sig($fmt, $file);
         mmw_write_file($fmt, $file, $tmp, $w);
@@ -928,7 +944,8 @@ function mmw_apply(string $file, array $w, ?callable $beforeSwap = null): string
         mmw_verify($w, mmw_read_tags($fmt, $tmp));
         if (sha1_file($file) !== $before) { mmw_no('Le fichier a changé pendant l’écriture : il n’est pas touché.'); }
         $perm = @fileperms($file); if ($perm !== false) { @chmod($tmp, $perm & 0777); }
-        if ($beforeSwap) { $beforeSwap($before); }
+        mmw_sync($tmp);
+        if ($beforeSwap) { $beforeSwap($before, $tmp); }
         if (!@rename($tmp, $file)) { mmw_fail(); }
         clearstatcache(true, $file);
     } finally { if (is_file($tmp)) { @unlink($tmp); } }
@@ -989,15 +1006,21 @@ function mmw_write(PDO $pdo, array $d): array
     $w = mmw_wanted($r);
     $bdir = mmw_backup_dir();
     $bk = $bdir . '/' . $id . '-' . bin2hex(random_bytes(6)) . '.orig';
-    $fmt = mmw_apply($file, $w, static function (string $before) use ($file, $bk, $bdir) {
-        $free = @disk_free_space($bdir);
-        if ($free !== false && $free < filesize($file) + 16 * 1048576) { mmw_no('Pas assez de place sur le disque pour garder l’original (↶).'); }
-        if (!@copy($file, $bk) || sha1_file($bk) !== $before) { @unlink($bk); mmw_fail(); }
-    });
-    $old = $pdo->prepare('SELECT orig FROM mm_write_backup WHERE track_id=?'); $old->execute([$id]); $prev = (string) ($old->fetchColumn() ?: ''); $old->closeCursor();
-    if ($prev !== '' && $prev !== $bk && str_starts_with($prev, $bdir . '/')) { @unlink($prev); }
-    $pdo->prepare('INSERT INTO mm_write_backup(track_id, file, orig, orig_sha1, new_sha1, at) VALUES(?,?,?,?,?,?) ON CONFLICT(track_id) DO UPDATE SET file=excluded.file, orig=excluded.orig, orig_sha1=excluded.orig_sha1, new_sha1=excluded.new_sha1, at=excluded.at')
-        ->execute([$id, $file, $bk, (string) sha1_file($bk), (string) sha1_file($file), gmdate('Y-m-d H:i:s')]);
+    $old = $pdo->prepare('SELECT file, orig, orig_sha1, new_sha1, at FROM mm_write_backup WHERE track_id=?'); $old->execute([$id]); $prev = $old->fetch(PDO::FETCH_NUM) ?: null; $old->closeCursor();
+    $row = $pdo->prepare('INSERT INTO mm_write_backup(track_id, file, orig, orig_sha1, new_sha1, at) VALUES(?,?,?,?,?,?) ON CONFLICT(track_id) DO UPDATE SET file=excluded.file, orig=excluded.orig, orig_sha1=excluded.orig_sha1, new_sha1=excluded.new_sha1, at=excluded.at');
+    try {
+        $fmt = mmw_apply($file, $w, static function (string $before, string $tmp) use ($file, $bk, $bdir, $id, $row) {
+            $free = @disk_free_space($bdir);
+            if ($free !== false && $free < filesize($file) + 16 * 1048576) { mmw_no('Pas assez de place sur le disque pour garder l’original (↶).'); }
+            if (!@copy($file, $bk) || sha1_file($bk) !== $before) { mmw_fail(); }
+            mmw_sync($bk);
+            $row->execute([$id, $file, $bk, $before, (string) sha1_file($tmp), gmdate('Y-m-d H:i:s')]); // avant le remplacement : après une coupure, ou si la base refuse, le ↶ existe ou le fichier n'a pas bougé
+        });
+    } catch (Throwable $e) { // le fichier n'a pas été remplacé : le ↶ d'avant reste
+        if (is_file($bk)) { @unlink($bk); if ($prev) { $row->execute([$id, ...$prev]); } else { $pdo->prepare('DELETE FROM mm_write_backup WHERE track_id=?')->execute([$id]); } }
+        throw $e;
+    }
+    if ($prev && $prev[1] !== $bk && str_starts_with((string) $prev[1], $bdir . '/')) { @unlink((string) $prev[1]); }
     clearstatcache(true, $file);
     $pdo->prepare('UPDATE mm_tracks SET size=?, mtime=? WHERE id=?')->execute([(int) filesize($file), (int) filemtime($file), $id]);
     return ['ok' => true, 'id' => $id, 'fmt' => $fmt, 'size' => (int) filesize($file)];
@@ -1016,9 +1039,10 @@ function mmw_undo(PDO $pdo, array $d): array
             $file = mm_file_path($pdo, $id);
             if ($file === '' || $file !== $b['file']) { mmw_no('Fichier introuvable (déplacé ou effacé ?).'); }
             if (sha1_file($file) !== $b['new_sha1']) { mmw_no('Le fichier a changé depuis : il n’est pas remis en arrière.'); }
-            $tmp = dirname($file) . '/.' . basename($file) . '.lcnda-' . bin2hex(random_bytes(4)) . '.tmp';
+            $tmp = mmw_tmp($file);
             try {
                 if (!@copy((string) $b['orig'], $tmp) || sha1_file($tmp) !== $b['orig_sha1']) { mmw_fail(); }
+                mmw_sync($tmp);
                 $perm = @fileperms($file); if ($perm !== false) { @chmod($tmp, $perm & 0777); }
                 if (!@rename($tmp, $file)) { mmw_fail(); }
             } finally { if (is_file($tmp)) { @unlink($tmp); } }

@@ -202,7 +202,7 @@
     }
 
     /* ═════════ 📋 Copier le style d'un autre diagramme ═════════ */
-    const COPY_KEYS = [...STYLE_TOP, 'palette', 'p2', 'p3', 'pp'];
+    const COPY_KEYS = [...STYLE_TOP, 'palette', 'p2', 'p3', 'pp', 'matiere'];
     const PP_OWN = ['alt', 'dsc', 'hl', 'legT']; // propres à ces chiffres-là : la description (et sa phrase réécrite), l'élément mis en avant, le titre de la légende
     function copyButton(el) {
         const acts = el.querySelector('[data-dgp-sec="style"] .h-dgp-acts'); if (!acts || acts.querySelector('[data-dgp-cpbtn]')) return;

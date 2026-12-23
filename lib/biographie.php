@@ -122,7 +122,8 @@ function bio_hidden_persons(?array $set = null): array
     return $hidden;
 }
 
-/** La même demande à la base, préparée une seule fois : une biographie en pose une dizaine, un livre de famille en écrit des milliers. Toujours lue jusqu'au bout (fetchAll, ou closeCursor). */
+/** La même demande à la base, préparée une seule fois : une biographie en pose une dizaine, un livre de famille en écrit des milliers. Toujours lue jusqu'au bout (fetchAll, ou closeCursor).
+ *  Seulement une demande au texte fixe : un texte qui change à chaque fiche resterait en mémoire jusqu'à la fin (11 Mo pour mille fiches). */
 function bio_stmt(PDO $pdo, string $sql): PDOStatement
 {
     static $memo = [];
@@ -183,7 +184,7 @@ function bio_facts(PDO $pdo, int $id): array
     } catch (Throwable $_) {}
     // sources : par événement et pour la personne
     $sources = ['person' => [], 'event' => []];
-    $sq = bio_stmt($pdo, "SELECT sl.entity_type, sl.entity_id, sl.page, s.title, s.author FROM source_links sl JOIN sources s ON s.id=sl.source_record_id WHERE (sl.entity_type='person' AND sl.entity_id=?)" . ($allIds ? ' OR (sl.entity_type=\'event\' AND sl.entity_id IN (' . implode(',', array_map('intval', $allIds)) . '))' : '') . ' ORDER BY sl.id');
+    $sq = $pdo->prepare("SELECT sl.entity_type, sl.entity_id, sl.page, s.title, s.author FROM source_links sl JOIN sources s ON s.id=sl.source_record_id WHERE (sl.entity_type='person' AND sl.entity_id=?)" . ($allIds ? ' OR (sl.entity_type=\'event\' AND sl.entity_id IN (' . implode(',', array_map('intval', $allIds)) . '))' : '') . ' ORDER BY sl.id');
     $sq->execute([$id]);
     foreach ($sq->fetchAll(PDO::FETCH_ASSOC) as $r) {
         $label = trim(implode(', ', array_filter([trim((string) $r['title']), trim((string) $r['page'])]))) ?: 'source sans titre';

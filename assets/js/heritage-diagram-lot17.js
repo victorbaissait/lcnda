@@ -96,6 +96,9 @@
         const couples = (D0.couples || []).filter(c => byId.has(c[0]) && byId.has(c[1]));
         return {...D0, people, byId, kids, isLiving, nameOf, placeName, ll, startId, events, couples};
     }
+    /** les actes, ou les mariages, d'une seule personne : rangés une fois par base (chercher chaque ancêtre dans tous les actes d'une base de 50 000 fiches figeait la fenêtre) */
+    const ownMem = new WeakMap(), ownOf = (list, id, who) => { if (!Array.isArray(list)) return []; let m = ownMem.get(list); if (!m) { ownMem.set(list, m = new Map()); list.forEach(x => new Set(who(x)).forEach(i => { const l = m.get(i); if (l) l.push(x); else m.set(i, [x]); })); } return m.get(id) || []; };
+    const eventsOf = (D, id) => ownOf(D.events, id, e => [e[0]]), couplesOf = (D, id) => ownOf(D.couples, id, c => [c[0], c[1]]);
     /** la personne de départ (de la base) ; sinon une erreur claire */
     const rootOf = D => { const p = D.byId.get(D.startId); if (!p) throw new Error(i18n('Choisis d’abord une personne de départ (dans l’arbre).')); return p; };
     /** les ancêtres par numéro Sosa (gens générations, la personne = 1) */
@@ -697,7 +700,7 @@
     };
     Object.entries(NEW).forEach(([k, kind]) => { kind.app = appOf(k, APPS[k] || []); if (!K[k]) K[k] = kind; });
 
-    const H = {i18n, esc, num, n0, color, clamp, r1, r2, fmt, fmtV, textW, cut, T, tip, rowsOf, str, C, empty, fold, foldMap, contrast, mix, pal, pick, hashN, rnd, yearOf, clone, NOWY, INK, MUTED, LINE, uid, ticks, yearAxis, wrap, lines, legendOf,
+    const H = {eventsOf, couplesOf, i18n, esc, num, n0, color, clamp, r1, r2, fmt, fmtV, textW, cut, T, tip, rowsOf, str, C, empty, fold, foldMap, contrast, mix, pal, pick, hashN, rnd, yearOf, clone, NOWY, INK, MUTED, LINE, uid, ticks, yearAxis, wrap, lines, legendOf,
         base, rootOf, sosaOf, km, appOf, timeBy, shownYear, interp, yearWord, sampleAnc, FIRST, SUR, relatives, dayMonth, PALETTE_OPT, getJson};
     ext.diagramLot17 = {H, KINDS: Object.keys(NEW), kinTerm, nameDist, sound, cluster, dayMonth, minutes, interp, raceSeries};
 })();

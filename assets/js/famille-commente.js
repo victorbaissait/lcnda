@@ -63,7 +63,7 @@
                 <fieldset><legend>${esc(i18n('Qui lit les récits, les souvenirs et les transcriptions ?'))}</legend>
                     ${radio('textes', 'notes', s.textes, i18n('Les comptes qui voient les notes (conseillé)'), i18n('tu choisis compte par compte'), i18n('les autres ne peuvent pas les commenter'))}
                     ${radio('textes', 'tous', s.textes, i18n('Tous les comptes'), i18n('chacun peut corriger et raconter'), i18n('un texte personnel est lu par tous'))}
-                    ${radio('textes', 'non', s.textes, i18n('Personne'), i18n('rien ne sort de tes textes'), i18n('seulement les fiches et les photos à commenter'))}
+                    ${radio('textes', 'non', s.textes, i18n('Personne', {ctx: 'aucun'}), i18n('rien ne sort de tes textes'), i18n('seulement les fiches et les photos à commenter'))}
                     <p class="ui-hint">${esc(i18n('Un passage qui nomme quelqu’un que le compte ne voit pas est toujours retiré.'))}</p></fieldset>
                 <fieldset><legend>${esc(i18n('Comptes de confiance : leurs messages paraissent sans attendre'))}</legend>
                     ${writers.length ? writers.map(a => `<label class="checkbox-line"><input type="checkbox" data-fcm-trust="${a.id}"${a.trusted ? ' checked' : ''}> ${esc(a.name)}</label>`).join('') : `<p class="ui-hint">${esc(i18n('Aucun compte ne peut écrire pour l’instant.'))}</p>`}

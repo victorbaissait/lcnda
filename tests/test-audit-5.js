@@ -244,6 +244,27 @@ const put = (d, rel, text) => { const f = path.join(d, 'media', rel); fs.mkdirSy
     assert.ok(q(b.d, `SELECT group_concat(COALESCE(title,'')||' '||COALESCE(body,''),' ') AS t FROM notes WHERE entity_type='person' AND entity_id=1`)[0].t.includes('R7'), 'la référence de l’autre, différente, est gardée dans une note');
     assert.deepEqual(q(b.d, `SELECT entity_id FROM media_links WHERE entity_type='military' AND media_id=3`), [{ entity_id: 1 }], 'les papiers du dossier militaire suivent');
   });
+  await step('Fusion de deux fiches de résistant : les dates, la reconnaissance et la référence différentes sont gardées dans la note', async () => {
+    const d = base('fr', `$pdo->exec("INSERT INTO persons(first_name,last_name,gender) VALUES('Louis','DURAND','male'),('Louis','DURAND','male')"); $c='INSERT INTO resistance_profiles(person_id,nom_de_guerre,joined,left_date,recognition,file_ref) VALUES(?,?,?,?,?,?)';
+      $pdo->prepare($c)->execute([4,'Merle','1942','1944','CVR','GR 16 P 1']); $pdo->prepare($c)->execute([5,'Merle','juin 1941','septembre 1944','Médaille de la Résistance','GR 16 P 200']);`);
+    await withServer(d, async s => assert.equal((await s.post('merge_people', { target_id: 4, source_id: 5 })).status, 200));
+    const kept = q(d, 'SELECT body FROM notes WHERE entity_id=4').map(n => n.body).join(' '); for (const x of ['juin 1941', 'septembre 1944', 'Médaille de la Résistance', 'GR 16 P 200']) assert.ok(kept.includes(x), x + ' : perdu');
+    assert.equal(q(d, 'SELECT joined FROM resistance_profiles WHERE person_id=4')[0].joined, '1942');
+  });
+  await step('« ↺ Restaurer » quand l’étiquette, la source ou le lieu a été supprimé entre-temps : l’élément revient, et l’app dit ce qui manque', async () => {
+    for (const [kind, del, body, table] of [['note', 'delete_note', { id: 1 }, 'notes'], ['source', 'delete_source', { id: 1, link_id: 0 }, 'sources'], ['media', 'delete_media', { media_id: 1 }, 'media'], ['event', 'delete_event', { id: 1 }, 'events'], ['person', 'delete_person', { id: 2 }, 'persons']]) {
+      const d = base('sm', `$t=(int)$pdo->query("SELECT id FROM event_types WHERE gedcom_tag='BIRT' LIMIT 1")->fetchColumn(); $pdo->exec("INSERT INTO places(name) VALUES('Valombre')"); $pdo->exec("INSERT INTO labels(name) VALUES('À voir')"); $pdo->exec("INSERT INTO media(title,filename) VALUES('Photo A','a.jpg')"); $pdo->exec("INSERT INTO sources(title) VALUES('Registre A'),('Registre B')");
+        $pdo->exec("INSERT INTO notes(entity_type,entity_id,title,body) VALUES('person',1,'Souvenir','un')"); $pdo->exec("INSERT INTO events(scope,person_id,event_type_id,date_text,year,place_id) VALUES('person',2,$t,'1850',1850,1)"); $pdo->exec("INSERT INTO source_links(source_record_id,entity_type,entity_id) VALUES(2,'event',1)"); foreach(['note','source','media','event'] as $k)$pdo->exec("INSERT INTO label_links(label_id,entity_type,entity_id) VALUES(1,'$k',1)");`);
+      put(d, 'a.jpg', 'x');
+      await withServer(d, async s => {
+        assert.equal((await s.post(del, body)).status, 200); const id = q(d, `SELECT max(id) n FROM change_log WHERE action='delete' AND entity_type='${kind}'`)[0].n;
+        assert.equal((await s.post('delete_label', { id: 1 })).status, 200); if (kind !== 'source') assert.equal((await s.post('delete_source', { id: 2, link_id: 0 })).status, 200);
+        php(d, `$c=new PDO('sqlite:'.$argv[1]); $c->exec('PRAGMA foreign_keys=ON'); $c->exec('DELETE FROM places WHERE id=1');`, [path.join(d, 'genealogy.sqlite')]); // un lieu en double, fondu avec l'autre
+        const r = await s.post('restore_change', { id }); assert.equal(r.status, 200, kind + ' ' + JSON.stringify(r.data)); assert.ok(r.data.result.skipped >= 1, kind + ' : dit ce qui manque');
+        assert.equal(q(d, `SELECT count(*) n FROM ${table} WHERE id=${kind === 'person' ? 2 : 1}`)[0].n, 1, kind); assert.deepEqual(q(d, 'SELECT date_text, place_id FROM events WHERE id=1'), [{ date_text: '1850', place_id: null }], kind + ' : la naissance est là, sans son lieu');
+      });
+    }
+  });
   await step('Fusion de deux personnes mariées à la même : les deux couples se fondent, étiquettes et événements compris', async () => {
     const d = base('fc', `$m=(int)$pdo->query("SELECT id FROM event_types WHERE gedcom_tag='MARR' LIMIT 1")->fetchColumn(); $pdo->exec("INSERT INTO persons(first_name,last_name,gender) VALUES('Louis','DURAND','male'),('Louis','DURAND','male'),('Marie','LACOMBE','female')");
       $pdo->exec("INSERT INTO families(partner1_id,partner2_id) VALUES(4,6),(5,6)"); $pdo->exec("INSERT INTO events(scope,family_id,event_type_id,date_text,year) VALUES('family',2,$m,'1850',1850)"); $pdo->exec("INSERT INTO labels(name) VALUES('À voir')"); $pdo->exec("INSERT INTO label_links(label_id,entity_type,entity_id) VALUES(1,'family',2)"); $pdo->exec("INSERT INTO family_children(family_id,child_id) VALUES(2,3)");`);
@@ -446,6 +467,16 @@ const put = (d, rel, text) => { const f = path.join(d, 'media', rel); fs.mkdirSy
       const r = await s.post('save_note', { id: note, title: 'Mien', body: 'un\ndeux', _base: JSON.stringify({ title: 'Ancien', body: 'un\ndeux' }), _force: 1 }), w = await s.post('save_note', { id: note, title: 'Mien', body: 'un\ndeux\ntrois', _base: JSON.stringify({ title: 'Mien', body: 'un\r\ndeux' }) }); assert.deepEqual([r.status, w.status], [200, 200]); assert.equal(q(d, `SELECT body b FROM notes WHERE id=${note}`)[0].b, 'un\ndeux\ntrois');
     });
   });
+  await step('Un texte trop long rangé dans une liste (étape d’un résistant, compagnon de voyage) : refusé avec des mots, jamais coupé', async () => {
+    const d = base('tl');
+    await withServer(d, async s => {
+      for (const [act, body, why] of [['save_resistance', { profile: { notes: 'a'.repeat(41000) }, steps: [] }, '40 000'], ['save_resistance', { profile: {}, steps: [{ note: 'b'.repeat(4100) }] }, '4 000'], ['save_voyage', { reason: 'x', companion_people: [{ person_id: 2, naturalization_text: 'c'.repeat(8100) }] }, '8 000']]) {
+        const r = await s.post(act, { person_id: 1, ...body }); assert.equal(r.status, 422, act); assert.ok(r.data.error.includes(why), r.data.error);
+      }
+      assert.equal((await s.post('save_resistance', { person_id: 1, profile: { nom_de_guerre: 'Merle', notes: 'a'.repeat(39000) }, steps: [{ kind: 'autre', note: 'b'.repeat(3900) }] })).status, 200); assert.equal((await s.post('save_voyage', { person_id: 1, reason: 'x', companion_people: [{ person_id: 2, naturalization_text: 'c'.repeat(7900) }] })).status, 200);
+      assert.deepEqual(q(d, 'SELECT (SELECT length(notes) FROM resistance_profiles) a, (SELECT length(note) FROM resistance_steps) b, (SELECT length(naturalization_text) FROM voyage_people) c'), [{ a: 39000, b: 3900, c: 7900 }]);
+    });
+  });
   await step('Disque plein, clé débranchée, fichier protégé ou abîmé : une phrase qui le dit, et rien d’abîmé', async () => {
     const d = base('dp'), say = m => php(d, `require 'lib/bootstrap.php'; require 'tests/api_functions.php'; ini_set('error_log','/dev/null'); $e=new PDOException('SQLSTATE[HY000]: General error: '.$argv[1]); $e->errorInfo=['HY000',(int)$argv[1],substr($argv[1],3)]; echo readable_error_message($e);`, [m]);
     assert.match(say('13 database or disk is full'), /disque.*plein/i); assert.match(say('10 disk I/O error'), /débranché/); assert.match(say('08 attempt to write a readonly database'), /protégé en écriture/); assert.match(say('11 database disk image is malformed'), /abîmé/);
@@ -462,6 +493,8 @@ const put = (d, rel, text) => { const f = path.join(d, 'media', rel); fs.mkdirSy
       const r = await s.post('restore_change', { id: c.id }); assert.equal(r.status, 200, JSON.stringify(r.data)); assert.equal(q(d, 'SELECT count(*) n FROM events WHERE person_id=2')[0].n, 1);
     });
     assert.deepEqual(JSON.parse(php(d, `require 'lib/bootstrap.php'; require_once 'lib/carres_suite.php'; echo json_encode(cs_sentences('Il aimait beaucoup la petite Zoë. Il a payé tout ce qui était dû.'));`)).filter(t => /Zo$|\\ufffd|�| d$/.test(t)), [], 'jamais une lettre accentuée coupée en deux');
+    // ✍️ les noms repérés dans une transcription : l'extrait n'est pas abîmé et le métier est lu, où que tombe la coupure
+    assert.deepEqual(JSON.parse(php(d, `require 'lib/bootstrap.php'; require_once 'lib/heritage_tools.php'; $o=[]; for($i=0;$i<40;$i++){ $r=cited_name_suggestions(db(), str_repeat('é',30).str_repeat('x',$i%7).' Jean MARTIN, laboureur demeurant '.str_repeat('a',$i).str_repeat('é',60).' fin.')[0]; if($r['occupation']!=='laboureur'||str_contains($r['snippet'],'?'))$o[]=$i; } echo json_encode($o);`)), []);
   });
 
   /* ═════════ les écrans : ce qui change pendant un enregistrement ═════════ */

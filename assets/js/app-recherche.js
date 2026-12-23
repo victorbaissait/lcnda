@@ -149,9 +149,11 @@
 
     /** R2 — la sorte de recherche se choisit dans la colonne de boutons numérotés (comme Graphiques, Listes, Réglages) ;
      *  le menu caché « search_kind » reste la valeur du formulaire (rangé et filtré par « Réordonner »). */
+    /** 🌐 « français, English, español… (18) » : les langues comprises par « Poser une question » (heritage-links.js, Q_LANGS), chacune écrite dans sa langue */
+    const questionLangsShort=()=>{const l=Object.values(window.LCNDA_EXT?.questionLangs||{});return l.length?`${l.slice(0,6).join(', ')}… (${l.length})`:'';};
     function drawResearchKindMenu(content,select){
         const menu=$('[data-rk-menu]',content);if(!menu||!select)return;
-        menu.innerHTML=[...select.options].map((o,i)=>`<button type="button" class="side-menu-item ${o.value===select.value?'is-active':''}" data-rk-pick="${escapeHtml(o.value)}" aria-pressed="${o.value===select.value}"><span class="side-number">${String(i+1).padStart(2,'0')}</span>${o.value==='question'?`<span>${escapeHtml(o.textContent)}<br><small class="rk-help">en français, English, español, Deutsch, italiano, português, polski, Nederlands</small></span>`:escapeHtml(o.textContent)}</button>`).join(''); // 🌐 les 8 langues comprises (lib/question_i18n.php), écrites chacune dans sa langue
+        menu.innerHTML=[...select.options].map((o,i)=>`<button type="button" class="side-menu-item ${o.value===select.value?'is-active':''}" data-rk-pick="${escapeHtml(o.value)}" aria-pressed="${o.value===select.value}"><span class="side-number">${String(i+1).padStart(2,'0')}</span>${o.value==='question'?`<span>${escapeHtml(o.textContent)}<br><small class="rk-help" data-i18n-off>${escapeHtml(questionLangsShort())}</small></span>`:escapeHtml(o.textContent)}</button>`).join(''); // 🌐 les langues comprises (questionLangsShort)
         menu.addEventListener('click',event=>{const b=event.target.closest('[data-rk-pick]');if(!b)return;
             select.value=b.dataset.rkPick;$$('[data-rk-pick]',menu).forEach(x=>{const on=x===b;x.classList.toggle('is-active',on);x.setAttribute('aria-pressed',String(on));});
             select.dispatchEvent(new Event('change',{bubbles:true}));});

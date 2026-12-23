@@ -37,3 +37,66 @@ visite|Séjour ¦ Διαμονή ¦ Престой
 ＋ Séjour ¦ ＋ Διαμονή ¦ ＋ Престой
 # Personne = aucun (pas « une personne »)
 aucun|Personne ¦ Κανένας ¦ Никой
+# Genre : celui d’un film, d’un livre, d’une musique ; une sorte (le mot seul : homme ou femme)
+oeuvre|Genre ¦ Είδος ¦ Жанр
+sorte|Genre ¦ Είδος ¦ Вид
+# Les rangs d’une espèce animale ou végétale : genre, classe, ordre, famille
+taxon|Genre ¦ Γένος ¦ Род
+taxon|Classe ¦ Ομοταξία ¦ Клас
+taxon|Ordre ¦ Τάξη ¦ Разред
+taxon|Famille ¦ Οικογένεια ¦ Семейство
+# Ordre : appris à un chien ; ordre religieux (le mot seul : l’ordre dans lequel on range)
+＋ Ordre ¦ ＋ Εντολή ¦ ＋ Команда
+🎓 Ordre ¦ 🎓 Εντολή ¦ 🎓 Команда
+religion|Ordre ¦ Τάγμα ¦ Орден
+# Chaleur : celle d’une chienne ; une carte de chaleur (le mot seul : la chaleur des couleurs)
+＋ Chaleur ¦ ＋ Οίστρος ¦ ＋ Разгонване
+🌡 Chaleur ¦ 🌡 Οίστρος ¦ 🌡 Разгонване
+carto|Chaleur ¦ Χάρτης θερμότητας ¦ Топлинна карта
+# Scène : celle d’un film ou d’un récit (le mot seul : la scène du théâtre)
+film|Scène ¦ Σκηνή ¦ Сцена
+# Saison : d’une série, d’un sport ou d’un théâtre, d’un nichoir (le mot seul : la saison de l’année)
+serie|Saison ¦ Σεζόν ¦ Сезон
+serie|Saisons ¦ Σεζόν ¦ Сезони
+sport|Saison ¦ Σεζόν ¦ Сезон
+nid|Saison ¦ Περίοδος ¦ Сезон
+# Tableau : celui où l’on épingle (enquête, annonces) ; une peinture (le mot seul : lignes et colonnes)
+enquete|Tableau ¦ Πίνακας ιδεών ¦ Дъска
+📌 Tableau ¦ 📌 Πίνακας ανακοινώσεων ¦ 📌 Табло за обяви
+🖼 Tableau ¦ 🖼 Πίνακας ¦ 🖼 Картина
+peinture|Tableau ¦ Πίνακας ¦ Картина
+# Palmarès : les gagnants d’un concours ; les meilleurs scores (le mot seul : les prix reçus par une personne)
+gagnants|Palmarès ¦ Νικητές ¦ Победители
+scores|Palmarès ¦ Καλύτερες βαθμολογίες ¦ Най-добри резултати
+# Rejouer : refaire un calcul (le mot seul : rejouer une partie ; « forme|Rejouer » : revoir une animation)
+calcul|Rejouer ¦ Εκτέλεση ξανά ¦ Изпълни отново
+# Instantané : une copie à un moment donné (le mot seul : tout de suite)
+copie|Instantané ¦ Στιγμιότυπο ¦ Моментна снимка
+📸 Instantané ¦ 📸 Στιγμιότυπο ¦ 📸 Моментна снимка
+# La feuille : la feuille de marque du Yams (le mot seul : la feuille de papier)
+yams|La feuille ¦ Το φύλλο βαθμολογίας ¦ Листът за точки
+# Diapositive : la photo sur film (le mot seul : la page d’une présentation)
+photo|Diapositive ¦ Σλάιντ ¦ Диапозитив
+# Présentation : un diaporama ; qui présente une émission ; quelques mots pour présenter (le mot seul : la disposition à l’écran)
+🖥️ Présentation ¦ 🖥️ Παρουσίαση ¦ 🖥️ Презентация
+emission|Présentation ¦ Παρουσιαστές ¦ Водещи
+texte|Présentation ¦ Παρουσίαση ¦ Представяне
+# Dossier : une affaire (succession, preuve) ; les papiers d’un animal (le mot seul : le dossier où l’on range des fichiers)
+affaire|Dossier ¦ Φάκελος ¦ Преписка
+animal|Dossier ¦ Έγγραφα ¦ Документи
+# Proposer : l’app ou un cousin fait une proposition (le mot seul : proposer une réponse dans un jeu)
+✎ Proposer ¦ ✎ Πρότεινε ¦ ✎ Предложи
+# Remplir : un formulaire, une salle (le mot seul : remplir de couleur)
+✎ Remplir ¦ ✎ Συμπλήρωση ¦ ✎ Попълни
+＋ Remplir ¦ ＋ Συμπλήρωση ¦ ＋ Попълни
+champ|Remplir ¦ Συμπλήρωση ¦ Попълни
+salle|Remplir ¦ Συμπλήρωση ¦ Попълни
+# Poser : poser des cartes sur la table (le mot seul : insérer)
+jeu|Poser ¦ Κατέβασε ¦ Свали
+# Analyse : une prise de sang (le mot seul : l’analyse en mathématiques)
+＋ Analyse ¦ ＋ Εξέταση ¦ ＋ Изследване
+🧪 Analyse ¦ 🧪 Εξέταση ¦ 🧪 Изследване
+# Nouveau site : un site web (« ＋ Nouveau site » seul : un lieu où l’on suit des animaux)
+web|＋ Nouveau site ¦ ＋ Νέος ιστότοπος ¦ ＋ Нов сайт
+# arrivé : à destination, en avion ou en train (le mot seul : a fini la course)
+voyage|arrivé ¦ έφτασε ¦ пристигна

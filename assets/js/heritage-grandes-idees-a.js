@@ -371,7 +371,7 @@
         const sheet = (only = null) => C.valuablesSheet(only ? sheetObjs().filter(o => Number(o.id) === only) : sheetObjs(), vals, i18n, lang());
         const draw = () => {
             const rows = objs.map(o => { const x = vals[o.id], due = C.valueDue(x, today(), P.years);
-                return `<tr data-gia-obj="${o.id}"><td><b>${esc(o.title)}</b></td><td>${x?.value != null ? esc(C.euro(x.value, lang())) : '<span class="gia-hint">—</span>'}</td>
+                return `<tr data-gia-obj="${o.id}"><td><b>${esc(o.title)}</b></td><td>${x?.value != null ? esc(C.euro(x.value, lang())) : `<span class="gia-hint">${x?.unreadable ? `🔒 ${esc(i18n('chiffré sur un autre ordinateur'))}` : '—'}</span>`}</td>
                     <td>${x?.date ? `${esc(frDate(x.date))}${x.by ? ` · ${esc(x.by)}` : ''}${due.late ? ` <span class="gia-badge is-yellow">${esc(i18n('à refaire'))}</span>` : ''}` : ''}</td><td>${x?.ref ? esc(x.ref) : ''}</td>
                     <td class="gia-noprint"><button type="button" class="button small secondary" data-gia-val="${o.id}">✎ ${esc(i18n('Estimation'))}</button>${x?.value ? ` <button type="button" class="button small secondary" data-gia-val-print="${o.id}">🖨</button>` : ''}</td></tr><tr data-gia-valform="${o.id}" hidden><td colspan="5"></td></tr>`; }).join('');
             const late = objs.filter(o => C.valueDue(vals[o.id], today(), P.years).late).length;

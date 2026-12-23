@@ -271,7 +271,7 @@ echo json_encode(['data' => $p['data'], 'summary' => $p['summary'], 'check' => $
             ['les phrases cultes partent', [[S, "WHERE kind<>'quote' ORDER", 'ORDER']], 'CULTE-XYZ'],
             ['un souvenir relié à personne part', [[S, "if (!$w) { $sum['texts_skipped_alone']++; continue; }", 'if (!$w) { $w = [1]; }'], [C, 'if (!$who) { return null; }', '']], 'SEUL-XYZ'],
             ['un souvenir au titre marqué 🔒 part', [[S, "if (str_contains((string) $mm['title'], trim(BIO_PRIVATE_MARK))) {", 'if (false) {']], 'CADENAS-XYZ'],
-            ['l’image d’un dossier confidentiel suit son souvenir', [[S, "if (isset($never[(int) $m['media_id']])) { continue; }", '']], 'DOSSIER-XYZ'],
+            ['l’image d’un dossier confidentiel suit son souvenir', [[S, "if (isset($never[$mid])) { $sum['media_skipped_sealed']++; continue; }", '']], 'DOSSIER-XYZ'],
             ['une photo reliée à personne, dont le titre nomme une vivante, suit son souvenir', [[S, "if ($r->names((string) $m['title'], $w)) {", 'if (false) {']], 'Hélène'],
         ]) await t('défaut remis : ' + name + ' → attrapé', async () => { if (cutoff) assert.ok(!JSON.stringify(build([], { opts: { cutoff } }).data).includes(secret), 'sans défaut, rien ne passe'); const b = build(muts, { opts: { cutoff } }); assert.ok(JSON.stringify(b.data).includes(secret), 'le défaut n’a pas été vu : ' + JSON.stringify(b.data.texts).slice(0, 400)); });
         await t('défaut remis : dernier contrôle — un récit d’une personne vivante, une phrase 🔒 → rien n’est fabriqué', async () => {

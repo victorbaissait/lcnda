@@ -141,7 +141,7 @@
     /* ═════════ K. 🎭 Pièce de théâtre → mises en scène → représentations → tournées ═════════ */
     const REP = () => OE.kindOf('o_representation'), TOUR = () => OE.kindOf('o_tournee');
     const repsOf = (st, mes) => OE.childrenOf(st, mes, REP(), 'staging');
-    const MESK = [['creation', 'Création'], ['reprise', 'Reprise'], ['adaptation', 'Adaptation'], ['lecture', 'Lecture'], ['captation', 'Captation'], ['autre', 'Autre']];
+    const MESK = [['creation', 'Création'], ['reprise', 'Reprise'], ['adaptation', 'Adaptation'], Object.defineProperty(['lecture', 'Lecture'], 1, {get: () => i18n('Lecture', {ctx: 'theatre'})}), ['captation', 'Captation'], ['autre', 'Autre']];
     OE.make({key: 'o_piece', icon: '🎭', label: 'Pièce de théâtre', many: 'Pièces de théâtre', fem: true, fam: 'stage', chain: 'Pièce → mises en scène → représentations → tournées', dateLabel: 'Écrite',
         eyebrow: it => ['Pièce de théâtre', it.data?.genre].filter(Boolean).join(' · '),
         main: [['author', 'Auteur', 'person', {roleWord: 'auteur'}], ['coauthors', 'Coauteurs, adaptateurs', 'people', {h: 1, rolePh: 'adaptation, d’après…'}], ['genre', 'Genre', 'text', {ph: 'comédie dramatique'}], ['acts', 'Actes', 'number'],

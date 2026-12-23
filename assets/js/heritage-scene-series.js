@@ -106,7 +106,7 @@
                 {key: 'skind', label: 'Sorte', type: 'select', choices: SKINDS, star: true}, {key: 'channel', label: 'Chaîne, station, éditeur', short: 'Chaîne', type: 'text', star: true, ph: 'RTF → ORTF → Antenne 2'},
                 {key: 'country', label: 'Pays', type: 'text', star: true}, {key: 'genre', label: 'Genre', type: 'text', star: true, ph: 'policier, comédie…'},
                 {key: 'creator', label: 'Création', type: 'sc_people', star: true, addLabel: 'Un créateur, une créatrice', rolePh: 'création, d’après…', roleWord: 'création'},
-                {key: 'dates', label: 'Diffusion', type: 'text', star: true, ph: '1958 – 1996'}, {key: 'status', label: 'État', type: 'select', choices: STATUS, star: true},
+                {key: 'dates', get label() { return i18n('Diffusion', {ctx: 'tele'}); }, type: 'text', star: true, ph: '1958 – 1996'}, {key: 'status', label: 'État', type: 'select', choices: STATUS, star: true},
                 {key: 'total_seasons', label: 'Saisons en tout', type: 'number', star: true, help: '(même celles pas encore notées ici)'}, {key: 'total_eps', label: 'Épisodes en tout', type: 'number', star: true},
                 {key: '_size', label: 'Ici', type: 'computed', view: 'sc_series_size', star: true},
                 {key: 'ep_dur', label: 'Durée d’un épisode', type: 'text', star: false}, {key: 'producer', label: 'Production', type: 'text', star: false},

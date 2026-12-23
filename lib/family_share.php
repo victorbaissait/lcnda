@@ -19,6 +19,8 @@ declare(strict_types=1);
  *  - un événement de couple (mariage…) ne part que si aucun des deux n'est caché ;
  *  - une photo ou un document ne part que si AUCUNE personne qui y est reliée ou repérée (fiche, événement, famille, visage
  *    nommé, portrait) n'est cachée ; les images sont réenregistrées (sans les données EXIF : GPS, appareil, date) ;
+ *  - une image rangée dans un dossier confidentiel ou protégé, ou dans une lettre scellée, reste ici, même reliée à quelqu'un qui part
+ *    (fs_never_media) ; le résumé dit combien ;
  *  - dans les textes qui partent (notes, titres, transcriptions), le nom complet d'une personne cachée est remplacé par
  *    « [nom retiré] » (sauf s'il est aussi celui d'une personne qui part, un homonyme ancien) ;
  *  - à la fin, tout le paquet est relu : s'il y reste le nom complet ou le numéro d'une personne cachée, rien n'est envoyé.
@@ -103,10 +105,23 @@ function fs_place(array $r, string $p = ''): string
     return implode(', ', array_values(array_filter(array_map('trim', [(string) ($r[$p . 'place_name'] ?? ''), (string) ($r[$p . 'county'] ?? ''), (string) ($r[$p . 'country'] ?? '')]), static fn($x) => $x !== '' && mb_strtolower($x) !== 'france')));
 }
 
+/** Les images qui ne partent jamais, même reliées à quelqu'un qui part : dans une enquête confidentielle ou protégée, dans une lettre scellée. [id => true] */
+function fs_never_media(PDO $pdo): array
+{
+    require_once __DIR__ . '/comptes_famille.php';
+    $never = function_exists('sealed_letter_media_ids') ? sealed_letter_media_ids($pdo) : [];
+    if (fc_has_table($pdo, 'investigation_media')) { // lu dans main : ici, les vues « sans le confidentiel » (vis_shadow) ont déjà retiré les enquêtes 🔐, plus rien ne dirait qu'elles le sont
+        $sealed = fc_has_table($pdo, 'investigation_conf') ? array_fill_keys($pdo->query("SELECT investigation_id FROM main.investigation_conf WHERE conf=1 OR COALESCE(lock_hash,'')<>''")->fetchAll(PDO::FETCH_COLUMN), true) : [];
+        foreach ($pdo->query('SELECT DISTINCT investigation_id FROM main.investigation_media')->fetchAll(PDO::FETCH_COLUMN) as $i) { if (function_exists('vis_item_blocked') && vis_item_blocked($pdo, 'investigation', (int) $i)) { $sealed[$i] = true; } }
+        foreach ($sealed ? $pdo->query('SELECT media_id, investigation_id FROM main.investigation_media') : [] as $m) { if (isset($sealed[$m['investigation_id']])) { $never[(int) $m['media_id']] = true; } }
+    }
+    return $never;
+}
+
 /**
  * 📖 🕯 Les récits gardés (« ta version » de 📖 Biographie) et les souvenirs qui partent, tels qu'un proche les verrait (fcm_target) ; en plus,
  * ici : au moins une personne du souvenir est dans la copie. Jamais lus : les 💬 phrases cultes (comme en consultation), le coin secret des
- * carnets, les enquêtes ; une image rangée dans une enquête confidentielle ou une lettre scellée ne suit pas son souvenir.
+ * carnets, les enquêtes.
  * @return array{list: array, media: array<int, int[]>} list : ce qui part ; media : numéro d'image => rangs des souvenirs qui la montrent
  */
 function fs_texts(PDO $pdo, array $o, array $hidden, array $num, callable $open, callable $inScope, ?array $cm, array &$sum): array
@@ -140,12 +155,6 @@ function fs_texts(PDO $pdo, array $o, array $hidden, array $num, callable $open,
     foreach (array_keys($num) as $id) { if (isset($bio[$id]) && $open($id)) { $add('recit', $id, [$id]); } }
     if (!$mems) { return $out; }
     $who = []; foreach ($pdo->query('SELECT DISTINCT memory_id, person_id FROM main.family_memory_people ORDER BY id') as $l) { $who[(int) $l['memory_id']][] = (int) $l['person_id']; }
-    $never = function_exists('sealed_letter_media_ids') ? sealed_letter_media_ids($pdo) : [];
-    if (fc_has_table($pdo, 'investigation_media')) { // lu dans main : ici, les vues « sans le confidentiel » (vis_shadow) ont déjà retiré les enquêtes 🔐, plus rien ne dirait qu'elles le sont
-        $sealed = fc_has_table($pdo, 'investigation_conf') ? array_fill_keys($pdo->query("SELECT investigation_id FROM main.investigation_conf WHERE conf=1 OR COALESCE(lock_hash,'')<>''")->fetchAll(PDO::FETCH_COLUMN), true) : [];
-        foreach ($pdo->query('SELECT DISTINCT investigation_id FROM main.investigation_media')->fetchAll(PDO::FETCH_COLUMN) as $i) { if (function_exists('vis_item_blocked') && vis_item_blocked($pdo, 'investigation', (int) $i)) { $sealed[$i] = true; } }
-        foreach ($sealed ? $pdo->query('SELECT media_id, investigation_id FROM main.investigation_media') : [] as $m) { if (isset($sealed[$m['investigation_id']])) { $never[(int) $m['media_id']] = true; } }
-    }
     $imgs = fc_has_table($pdo, 'family_collection_media') ? $pdo->prepare("SELECT c.media_id, m.title FROM main.family_collection_media c JOIN main.media m ON m.id=c.media_id WHERE c.collection_type='family_memory' AND c.collection_id=? ORDER BY c.position, c.id") : null;
     foreach ($mems as $mm) {
         $id = (int) $mm['id']; $w = $who[$id] ?? [];
@@ -158,7 +167,6 @@ function fs_texts(PDO $pdo, array $o, array $hidden, array $num, callable $open,
         if ($k === null || !$imgs) { continue; }
         $imgs->execute([$id]);
         foreach ($imgs->fetchAll(PDO::FETCH_ASSOC) as $m) {
-            if (isset($never[(int) $m['media_id']])) { continue; }
             if ($r->names((string) $m['title'], $w)) { $sum['media_skipped_hidden']++; continue; } // « Hélène au jardin », reliée à personne : son titre dit qui on y voit
             $out['media'][(int) $m['media_id']][] = $k;
         }
@@ -186,7 +194,7 @@ function family_share_build(PDO $pdo, array $o): array
     foreach ($all as $p) { $byId[(int) $p['id']] = $p; }
     $inScope = static fn(int $id) => isset($byId[$id]) && ($branch === null || isset($branch[$id]));
     $sum = ['people' => 0, 'living_hidden' => 0, 'living_first' => 0, 'private_removed' => 0, 'families' => 0, 'events' => 0, 'photos' => 0, 'docs' => 0, 'notes' => 0,
-        'media_skipped_hidden' => 0, 'media_skipped_other' => 0, 'names_redacted' => 0, 'bytes' => 0, 'branches' => count($o['branches']),
+        'media_skipped_hidden' => 0, 'media_skipped_sealed' => 0, 'media_skipped_other' => 0, 'names_redacted' => 0, 'bytes' => 0, 'branches' => count($o['branches']),
         'recits' => 0, 'souvenirs' => 0, 'texts_skipped_hidden' => 0, 'texts_skipped_alone' => 0, 'texts_skipped_size' => 0, 'passages_removed' => 0, 'texts_off' => 0];
     // numéros de la copie : 1, 2, 3… (les numéros de la base ne partent pas)
     $num = []; $n = 0;
@@ -295,7 +303,7 @@ function family_share_build(PDO $pdo, array $o): array
         foreach ($all as $p) { if ((int) ($p['portrait_media_id'] ?? 0)) { $mlinks[(int) $p['portrait_media_id']][(int) $p['id']] = true; } }
         $sortSql = function_exists('picker_media_sort_sql') ? picker_media_sort_sql($pdo) : "CASE WHEN lower(m.media_type) IN ('document','pdf') THEN 'document' ELSE 'photo' END";
         $rows = $pdo->query("SELECT m.id, m.title, m.filename, m.media_type, m.date_text, m.transcription, m.document_reference, {$sortSql} AS sort FROM media m ORDER BY m.id")->fetchAll();
-        $root = realpath(MEDIA_DIR);
+        $root = realpath(MEDIA_DIR); $never = fs_never_media($pdo);
         $k = 0;
         foreach ($rows as $m) {
             $mid = (int) $m['id'];
@@ -307,6 +315,7 @@ function family_share_build(PDO $pdo, array $o): array
             if (($isDoc && !$o['docs']) || (!$isDoc && !$o['photos'])) { continue; }
             $ext = strtolower(pathinfo((string) $m['filename'], PATHINFO_EXTENSION));
             if ((string) $m['media_type'] !== 'image' || !in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) { $sum['media_skipped_other']++; continue; } // PDF, sons, vidéos : pas dans la copie
+            if (isset($never[$mid])) { $sum['media_skipped_sealed']++; continue; } // 🔐 dossier confidentiel, lettre scellée
             $path = $root ? realpath(MEDIA_DIR . '/' . (string) $m['filename']) : false;
             if (!$root || !$path || !str_starts_with($path, $root . DIRECTORY_SEPARATOR) || !is_file($path)) { $sum['media_skipped_other']++; continue; }
             if (count($media) >= FS_MAX_MEDIA) { $sum['media_skipped_other']++; continue; }
@@ -373,6 +382,15 @@ function family_share_build(PDO $pdo, array $o): array
     $start = (int) $pdo->query('SELECT id FROM persons ORDER BY is_start DESC, id LIMIT 1')->fetchColumn();
     $rootId = $o['branches'] ? $o['branches'][0]['person'] : $start;
     if (!$open($rootId)) { $rootId = $open($start) ? $start : 0; }
+    if (!$rootId) { // la personne de départ est vivante ou cachée : son ancêtre le plus proche qui part en entier (le père avant la mère)
+        require_once __DIR__ . '/filiation.php';
+        $up = filiation_parents($pdo); $seen = [$start => 1]; $line = [$start];
+        while ($line && !$rootId) {
+            $next = [];
+            foreach ($line as $id) { foreach ($up[$id] ?? [] as $p) { if (!$p || isset($seen[$p])) { continue; } $seen[$p] = 1; $next[] = $p; if (!$rootId && $open($p)) { $rootId = $p; } } }
+            $line = $next;
+        }
+    }
     if (!$rootId) { foreach ($people as $row) { if (empty($row['lv'])) { $rootId = array_search($row['i'], $num, true) ?: 0; break; } } }
 
     // noms complets des personnes cachées (sauf homonymes de personnes qui partent) : à retirer de tous les textes

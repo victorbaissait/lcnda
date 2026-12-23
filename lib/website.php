@@ -1513,6 +1513,7 @@ function website_build(PDO $pdo, array $site, string $mode = 'export'): array
     $files = []; $assets = []; $k = 0; $sum = ['pages' => 0, 'images' => 0, 'refused' => 0, 'names' => 0, 'missing' => 0, 'bytes' => 0, 'refused_titles' => [], 'av' => 0, 'av_big' => 0,
         'av_clean' => 0, 'av_kept' => 0, 'av_ffmpeg' => false, 'av_note' => ''];
     $site = website_redact_site($pdo, $site, $sum['names']);
+    if (function_exists('website_avA_hide_meta')) { $site = website_avA_hide_meta($site); } // 🔒 une page protégée ne dit pas son titre ni sa description
     $avBytes = 0; $vtt = []; // ♿ « mK » (ou « @md5 » de l'adresse « data: » d'un aperçu) → les sous-titres (.vtt) d'une vidéo ou d'un son
     $ff = website_av_ffmpeg(); $sum['av_ffmpeg'] = $ff !== null; // 🎬 🎧 FFmpeg déjà installé ? (sinon les vidéos et les sons partent tels quels, et on le dit)
     $img = static function (string $file) use ($pdo, &$assets, &$k, &$files, &$sum, &$avBytes, &$vtt, $mode, $ff): string {

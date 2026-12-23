@@ -129,6 +129,8 @@ function anim_people(PDO $pdo): array
     require_once __DIR__ . '/diagram_bulle.php'; require_once __DIR__ . '/visibilite.php';
     $mask = !empty($_GET['share']) || !dbl_viewer_is_owner() ? vis_guest_hidden_ids($pdo) : [];
     $kiosk = anim_kiosk();
+    // tout ce qui part d'ici finit dans une image ou un film : un acte ou un lieu confidentiel n'y est ni nommé ni compté (les vues temporaires des exports ; rien n'est écrit)
+    if (!private_events_shadow($pdo) || !vis_shadow($pdo, true, false)) { throw new RuntimeException('Les éléments confidentiels n’ont pas pu être retirés : rien n’a été compté.'); }
     $hide = $kiosk ? ' AND COALESCE(p.is_private,0)=0' : '';
     $types = [];
     foreach ($pdo->query('SELECT id, slug, gedcom_tag FROM event_types') as $t) { $types[(int) $t['id']] = strtolower((string) ($t['slug'] ?: $t['gedcom_tag'])); }

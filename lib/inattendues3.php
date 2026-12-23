@@ -323,7 +323,7 @@ function i3_lan_public(array $s): array
     return ['target' => $t ? ['host' => $t['host'], 'port' => $t['port'], 'name' => $t['name'], 'paired_at' => $t['paired_at']] : null,
         'pending' => $s['pending'] ? ['code' => $s['pending']['code'], 'host' => $s['pending']['host'], 'port' => $s['pending']['port'], 'at' => $s['pending']['at']] : null,
         'has_key' => $s['key'] !== '', 'keep' => $s['keep'], 'scope' => $s['scope'], 'auto' => $s['auto'], 'last_ok' => $s['last_ok'], 'last_error' => $s['last_error'], 'history' => array_slice((array) $s['history'], 0, 10),
-        'upload' => $s['upload'] ? ['name' => $s['upload']['name'], 'size' => $s['upload']['size'], 'sent' => $s['upload']['sent']] : null];
+        'upload' => $s['upload'] && ($s['upload']['g'] ?? null) === GENEALOGY_ID ? ['name' => $s['upload']['name'], 'size' => $s['upload']['size'], 'sent' => $s['upload']['sent']] : null];
 }
 /** une requête HTTP vers l'autre ordinateur (adresse vérifiée, aucune redirection suivie, délai court) → [statut, en-têtes, corps] */
 function i3_http(string $host, int $port, string $method, string $path, array $headers = [], string $body = '', int $timeout = 20): array
@@ -412,15 +412,15 @@ function i3_get(PDO $pdo, array $q): array
         'defi' => ['unsourced' => i3_unsourced($pdo)],
         'mavie' => ['doc' => i3_doc_get($pdo, 'mavie')],
         'contest' => i3_contest_get($pdo),
-        'lan' => i3_lan_get(),
+        'lan' => i3_lan_get($pdo),
         default => throw new LcndaBadInput(i18n_t('Demande inconnue.')),
     };
 }
-function i3_lan_get(): array
+function i3_lan_get(PDO $pdo): array
 {
-    require_once __DIR__ . '/sauvegarde_reseau.php';
+    require_once __DIR__ . '/sauvegarde_reseau.php'; require_once __DIR__ . '/mes_cles.php';
     $rx = i3_rx_state(); $job = i3_json_read(sr_restore_path()); $ex = i3_json_read(sr_export_path());
-    return ['send' => i3_lan_public(i3_lan_state()), 'estimate' => sr_estimate(), 'receive' => $rx + ['used' => sr_rx_used()], 'received' => i3_rx_list(),
+    return ['send' => i3_lan_public(i3_lan_state()), 'estimate' => sr_estimate($pdo), 'sealed' => mes_cles_sealed_counts($pdo)['sealed'], 'receive' => $rx + ['used' => sr_rx_used()], 'received' => i3_rx_list(),
         'restore' => $job ? sr_restore_public($job, false) + ['src' => $job['src'], 'name' => $job['name']] : null, 'export' => $ex ? ['name' => $ex['name'], 'i' => $ex['i'], 'n' => $ex['n'], 'dest' => $ex['dest']] : null];
 }
 function i3_write(PDO $pdo, array $d): array

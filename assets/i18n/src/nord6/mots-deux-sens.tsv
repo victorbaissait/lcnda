@@ -37,3 +37,66 @@ visite|Séjour ¦ Viešnagė ¦ Uzturēšanās ¦ Viibimine
 ＋ Séjour ¦ ＋ Viešnagė ¦ ＋ Uzturēšanās ¦ ＋ Viibimine
 # Personne = aucun (pas « une personne »)
 aucun|Personne ¦ Niekas ¦ Neviens ¦ Mitte keegi
+# Genre : celui d’un film, d’un livre, d’une musique ; une sorte (le mot seul : homme ou femme)
+oeuvre|Genre ¦ Žanras ¦ Žanrs ¦ Žanr
+sorte|Genre ¦ Tipas ¦ Veids ¦ Tüüp
+# Les rangs d’une espèce animale ou végétale : genre, classe, ordre, famille
+taxon|Genre ¦ Gentis ¦ Ģints ¦ Perekond
+taxon|Classe ¦ Klasė ¦ Klase ¦ Klass
+taxon|Ordre ¦ Būrys ¦ Kārta ¦ Selts
+taxon|Famille ¦ Šeima ¦ Dzimta ¦ Sugukond
+# Ordre : appris à un chien ; ordre religieux (le mot seul : l’ordre dans lequel on range)
+＋ Ordre ¦ ＋ Komanda ¦ ＋ Komanda ¦ ＋ Käsklus
+🎓 Ordre ¦ 🎓 Komanda ¦ 🎓 Komanda ¦ 🎓 Käsklus
+religion|Ordre ¦ Ordinas ¦ Ordenis ¦ Ordu
+# Chaleur : celle d’une chienne ; une carte de chaleur (le mot seul : la chaleur des couleurs)
+＋ Chaleur ¦ ＋ Ruja ¦ ＋ Meklēšanās ¦ ＋ Jooksuaeg
+🌡 Chaleur ¦ 🌡 Ruja ¦ 🌡 Meklēšanās ¦ 🌡 Jooksuaeg
+carto|Chaleur ¦ Šilumos žemėlapis ¦ Siltumkarte ¦ Soojuskaart
+# Scène : celle d’un film ou d’un récit (le mot seul : la scène du théâtre)
+film|Scène ¦ Scena ¦ Aina ¦ Stseen
+# Saison : d’une série, d’un sport ou d’un théâtre, d’un nichoir (le mot seul : la saison de l’année)
+serie|Saison ¦ Sezonas ¦ Sezona ¦ Hooaeg
+serie|Saisons ¦ Sezonai ¦ Sezonas ¦ Hooajad
+sport|Saison ¦ Sezonas ¦ Sezona ¦ Hooaeg
+nid|Saison ¦ Sezonas ¦ Sezona ¦ Pesitsushooaeg
+# Tableau : celui où l’on épingle (enquête, annonces) ; une peinture (le mot seul : lignes et colonnes)
+enquete|Tableau ¦ Lenta ¦ Tāfele ¦ Tahvel
+📌 Tableau ¦ 📌 Skelbimų lenta ¦ 📌 Ziņojumu dēlis ¦ 📌 Teadetetahvel
+🖼 Tableau ¦ 🖼 Paveikslas ¦ 🖼 Glezna ¦ 🖼 Maal
+peinture|Tableau ¦ Paveikslas ¦ Glezna ¦ Maal
+# Palmarès : les gagnants d’un concours ; les meilleurs scores (le mot seul : les prix reçus par une personne)
+gagnants|Palmarès ¦ Nugalėtojai ¦ Uzvarētāji ¦ Võitjad
+scores|Palmarès ¦ Geriausi rezultatai ¦ Labākie rezultāti ¦ Edetabel
+# Rejouer : refaire un calcul (le mot seul : rejouer une partie ; « forme|Rejouer » : revoir une animation)
+calcul|Rejouer ¦ Vykdyti iš naujo ¦ Palaist vēlreiz ¦ Käivita uuesti
+# Instantané : une copie à un moment donné (le mot seul : tout de suite)
+copie|Instantané ¦ Momentinė kopija ¦ Momentuzņēmums ¦ Hetktõmmis
+📸 Instantané ¦ 📸 Momentinė kopija ¦ 📸 Momentuzņēmums ¦ 📸 Hetktõmmis
+# La feuille : la feuille de marque du Yams (le mot seul : la feuille de papier)
+yams|La feuille ¦ Taškų lapas ¦ Punktu lapa ¦ Punktileht
+# Diapositive : la photo sur film (le mot seul : la page d’une présentation)
+photo|Diapositive ¦ Diapozityvas ¦ Diapozitīvs ¦ Diapositiiv
+# Présentation : un diaporama ; qui présente une émission ; quelques mots pour présenter (le mot seul : la disposition à l’écran)
+🖥️ Présentation ¦ 🖥️ Pristatymas ¦ 🖥️ Prezentācija ¦ 🖥️ Esitlus
+emission|Présentation ¦ Vedėjai ¦ Vadītāji ¦ Saatejuhid
+texte|Présentation ¦ Pristatymas ¦ Ievads ¦ Tutvustus
+# Dossier : une affaire (succession, preuve) ; les papiers d’un animal (le mot seul : le dossier où l’on range des fichiers)
+affaire|Dossier ¦ Byla ¦ Lieta ¦ Toimik
+animal|Dossier ¦ Dokumentai ¦ Dokumenti ¦ Dokumendid
+# Proposer : l’app ou un cousin fait une proposition (le mot seul : proposer une réponse dans un jeu)
+✎ Proposer ¦ ✎ Pasiūlyti ¦ ✎ Ieteikt ¦ ✎ Paku
+# Remplir : un formulaire, une salle (le mot seul : remplir de couleur)
+✎ Remplir ¦ ✎ Užpildyti ¦ ✎ Aizpildīt ¦ ✎ Täida
+＋ Remplir ¦ ＋ Užpildyti ¦ ＋ Aizpildīt ¦ ＋ Täida
+champ|Remplir ¦ Užpildyti ¦ Aizpildīt ¦ Täida
+salle|Remplir ¦ Užpildyti ¦ Aizpildīt ¦ Täida
+# Poser : poser des cartes sur la table (le mot seul : insérer)
+jeu|Poser ¦ Padėti ¦ Izlikt ¦ Lao välja
+# Analyse : une prise de sang (le mot seul : l’analyse en mathématiques)
+＋ Analyse ¦ ＋ Tyrimas ¦ ＋ Analīze ¦ ＋ Analüüs
+🧪 Analyse ¦ 🧪 Tyrimas ¦ 🧪 Analīze ¦ 🧪 Analüüs
+# Nouveau site : un site web (« ＋ Nouveau site » seul : un lieu où l’on suit des animaux)
+web|＋ Nouveau site ¦ ＋ Nauja svetainė ¦ ＋ Jauna vietne ¦ ＋ Uus sait
+# arrivé : à destination, en avion ou en train (le mot seul : a fini la course)
+voyage|arrivé ¦ atvyko ¦ ieradies ¦ kohal

@@ -37,3 +37,66 @@ visite|Séjour ¦ Qëndrim ¦ Soġġorn
 ＋ Séjour ¦ ＋ Qëndrim ¦ ＋ Soġġorn
 # Personne = aucun (pas « une personne »)
 aucun|Personne ¦ Askush ¦ Ħadd
+# Genre : celui d’un film, d’un livre, d’une musique ; une sorte (le mot seul : homme ou femme)
+oeuvre|Genre ¦ Zhanri ¦ Ġeneru
+sorte|Genre ¦ Lloji ¦ Tip
+# Les rangs d’une espèce animale ou végétale : genre, classe, ordre, famille
+taxon|Genre ¦ Gjinia ¦ Ġeneru
+taxon|Classe ¦ Klasa ¦ Klassi
+taxon|Ordre ¦ Rendi ¦ Ordni
+taxon|Famille ¦ Familja ¦ Familja
+# Ordre : appris à un chien ; ordre religieux (le mot seul : l’ordre dans lequel on range)
+＋ Ordre ¦ ＋ Komandë ¦ ＋ Kmand
+🎓 Ordre ¦ 🎓 Komandë ¦ 🎓 Kmand
+religion|Ordre ¦ Urdhër ¦ Ordni
+# Chaleur : celle d’une chienne ; une carte de chaleur (le mot seul : la chaleur des couleurs)
+＋ Chaleur ¦ ＋ Afshi ¦ ＋ Estru
+🌡 Chaleur ¦ 🌡 Afshi ¦ 🌡 Estru
+carto|Chaleur ¦ Hartë nxehtësie ¦ Mappa tas-sħana
+# Scène : celle d’un film ou d’un récit (le mot seul : la scène du théâtre)
+film|Scène ¦ Skenë ¦ Xena
+# Saison : d’une série, d’un sport ou d’un théâtre, d’un nichoir (le mot seul : la saison de l’année)
+serie|Saison ¦ Sezoni ¦ Staġun
+serie|Saisons ¦ Sezonet ¦ Staġuni
+sport|Saison ¦ Sezoni ¦ Staġun
+nid|Saison ¦ Sezoni ¦ Staġun
+# Tableau : celui où l’on épingle (enquête, annonces) ; une peinture (le mot seul : lignes et colonnes)
+enquete|Tableau ¦ Paneli ¦ Bord
+📌 Tableau ¦ 📌 Stenda ¦ 📌 Bord tal-avviżi
+🖼 Tableau ¦ 🖼 Pikturë ¦ 🖼 Pittura
+peinture|Tableau ¦ Pikturë ¦ Pittura
+# Palmarès : les gagnants d’un concours ; les meilleurs scores (le mot seul : les prix reçus par une personne)
+gagnants|Palmarès ¦ Fituesit ¦ Rebbieħa
+scores|Palmarès ¦ Rezultatet më të mira ¦ L-aqwa punteġġi
+# Rejouer : refaire un calcul (le mot seul : rejouer une partie ; « forme|Rejouer » : revoir une animation)
+calcul|Rejouer ¦ Ekzekuto përsëri ¦ Erġa’ ħaddem
+# Instantané : une copie à un moment donné (le mot seul : tout de suite)
+copie|Instantané ¦ Pamje e çastit ¦ Stampa tal-mument
+📸 Instantané ¦ 📸 Pamje e çastit ¦ 📸 Stampa tal-mument
+# La feuille : la feuille de marque du Yams (le mot seul : la feuille de papier)
+yams|La feuille ¦ Fleta e pikëve ¦ Il-folja tal-punti
+# Diapositive : la photo sur film (le mot seul : la page d’une présentation)
+photo|Diapositive ¦ Diapozitiv ¦ Dijapożittiva
+# Présentation : un diaporama ; qui présente une émission ; quelques mots pour présenter (le mot seul : la disposition à l’écran)
+🖥️ Présentation ¦ 🖥️ Prezantim ¦ 🖥️ Preżentazzjoni
+emission|Présentation ¦ Prezantuesit ¦ Preżentaturi
+texte|Présentation ¦ Prezantim ¦ Introduzzjoni
+# Dossier : une affaire (succession, preuve) ; les papiers d’un animal (le mot seul : le dossier où l’on range des fichiers)
+affaire|Dossier ¦ Dosja ¦ Fajl
+animal|Dossier ¦ Dokumentet ¦ Dokumenti
+# Proposer : l’app ou un cousin fait une proposition (le mot seul : proposer une réponse dans un jeu)
+✎ Proposer ¦ ✎ Propozo ¦ ✎ Ipproponi
+# Remplir : un formulaire, une salle (le mot seul : remplir de couleur)
+✎ Remplir ¦ ✎ Mbush ¦ ✎ Imla
+＋ Remplir ¦ ＋ Mbush ¦ ＋ Imla
+champ|Remplir ¦ Mbush ¦ Imla
+salle|Remplir ¦ Mbush ¦ Imla
+# Poser : poser des cartes sur la table (le mot seul : insérer)
+jeu|Poser ¦ Shtro ¦ Poġġi fuq il-mejda
+# Analyse : une prise de sang (le mot seul : l’analyse en mathématiques)
+＋ Analyse ¦ ＋ Analizë ¦ ＋ Test
+🧪 Analyse ¦ 🧪 Analizë ¦ 🧪 Test
+# Nouveau site : un site web (« ＋ Nouveau site » seul : un lieu où l’on suit des animaux)
+web|＋ Nouveau site ¦ ＋ Faqe interneti e re ¦ ＋ Sit web ġdid
+# arrivé : à destination, en avion ou en train (le mot seul : a fini la course)
+voyage|arrivé ¦ mbërriti ¦ wasal
