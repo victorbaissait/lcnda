@@ -1,0 +1,343 @@
+<title>Ranger ce que l’IA a trouvé</title>
+<meta name="claude:search" content="Maquette à essayer : une conversation avec une IA (Claude, ChatGPT, Mistral) devient une liste de trouvailles à vérifier une par une : faits, sources, images, personnes, recherches sans résultat. On coche, on corrige, on range sur la fiche ou dans l’enquête, et tout s’annule d’un clic.">
+<style>
+:root{color-scheme:light;--bg:#f4f6fb;--paper:#fff;--ink:#111;--mut:#5b6270;--blue:#055dff;--pale:#e8efff;--line:#111;--new:#b54708;--same:#5b6270;--ok:#0b6b34;--ko:#b42318}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1116;--paper:#171b22;--ink:#eef1f6;--mut:#a4adbd;--blue:#5b93ff;--pale:#1d2840;--line:#d8dde6;--new:#fb923c;--same:#a4adbd;--ok:#4ade80;--ko:#ff8a7a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1116;--paper:#171b22;--ink:#eef1f6;--mut:#a4adbd;--blue:#5b93ff;--pale:#1d2840;--line:#d8dde6;--new:#fb923c;--same:#a4adbd;--ok:#4ade80;--ko:#ff8a7a}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}select,input,textarea{font-weight:400!important}
+[hidden]{display:none!important}
+.top{background:var(--paper);border-bottom:2px solid var(--line);padding:16px max(4vw,16px,calc((100vw - 1180px)/2))}
+.top h1{font-size:30px;margin:0 0 4px;line-height:1.1}
+.top p{margin:0;color:var(--mut);max-width:78ch}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(4vw,16px,calc((100vw - 1180px)/2));background:var(--paper);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:3}
+.scroll a{flex:none;border:2px solid var(--line);padding:7px 11px;font-weight:800;color:var(--ink);text-decoration:none;background:var(--paper)}
+.scroll a:hover{background:var(--blue);color:#fff}
+main{padding:22px max(4vw,16px,calc((100vw - 1180px)/2)) 60px}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border:1.5px solid currentColor;vertical-align:middle;white-space:nowrap}
+.t-new{color:var(--new)}.t-same{color:var(--same)}
+.card{background:var(--paper);border:2px solid var(--line);box-shadow:6px 6px 0 var(--blue);padding:18px;margin:0 0 26px;scroll-margin-top:70px}
+.card h2{margin:0 0 6px;font-size:22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;line-height:1.15}
+.card h3{margin:18px 0 6px;font-size:16px}.card>p{max-width:78ch}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.two.l{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.two>*>h3:first-child{margin-top:0}
+@media(max-width:900px){.two,.two.l{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:901px){.stick{position:sticky;top:72px}}
+ul{padding-left:20px;margin:6px 0}li{margin:5px 0}
+.mut,.pc{color:var(--mut)}.pc{display:block;font-size:12.5px;font-weight:400}
+.radios{display:grid;gap:8px;margin:8px 0;border:0;padding:0}
+.radios legend{font-weight:800;padding:0;margin-bottom:6px}
+.radios label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);padding:9px 11px;cursor:pointer;background:var(--paper)}
+.radios label:has(input:checked){border-color:var(--blue);box-shadow:3px 3px 0 var(--blue)}
+.radios input{margin-top:3px;flex:none;width:18px;height:18px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.f label{display:grid;gap:4px;font-weight:700;font-size:13px;align-content:end}.f .w{grid-column:1/-1}
+input[type=text],select,textarea{border:2px solid var(--line);background:var(--paper);padding:8px;min-height:44px;width:100%;font-size:15px}
+textarea.code{font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);white-space:pre;overflow:auto}
+input[type=color]{width:100%;height:44px;border:2px solid var(--line);padding:3px;background:none;cursor:pointer}
+.ck{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2px 12px}
+.ck label{display:flex;gap:8px;align-items:center;min-height:40px;font-size:14px}.ck input{width:18px;height:18px;flex:none}
+details{margin:10px 0}summary{cursor:pointer;font-weight:800;padding:8px 0}.adv>summary{list-style:none}.adv>summary::-webkit-details-marker{display:none}.adv>summary::after{content:" ▸"}.adv[open]>summary::after{content:" ▾"}
+.btn{border:2px solid var(--line);background:var(--paper);padding:8px 12px;font-weight:800;cursor:pointer;min-height:40px;box-shadow:3px 3px 0 var(--blue)}
+.btn.pri{background:#055dff;color:#fff}.btn:disabled{opacity:.5;cursor:default}
+.sm{border:2px solid var(--line);background:var(--paper);font-weight:800;padding:6px 10px;min-height:40px;cursor:pointer}
+.sm[aria-pressed=true]{background:var(--blue);color:var(--paper)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+:is(button,a,select,input,textarea,summary,label):focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.note{background:var(--pale);border-left:4px solid var(--blue);padding:8px 11px;margin:10px 0;font-size:14px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;margin:0;align-items:start}
+.steps li::before{content:counter(s);border:2px solid var(--line);font-weight:900;text-align:center;line-height:30px;height:34px;background:var(--pale)}
+.trv{border:2px solid var(--line);background:var(--paper);margin:0 0 10px;display:grid;grid-template-columns:46px minmax(0,1fr)}
+.trv>label{display:grid;place-items:start center;padding-top:13px;border-right:2px solid var(--line);background:var(--pale);cursor:pointer}
+.trv>label input{width:22px;height:22px}
+.trv .b{padding:10px 12px;display:grid;gap:5px;overflow-wrap:anywhere}
+.trv.off{border-style:dashed;border-color:var(--mut)}.trv.off>label{background:var(--bg);border-right-style:dashed;border-color:var(--mut)}
+.trv.off .h b{color:var(--mut)}
+.trv .h{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between;align-items:flex-start}.trv .h b{font-size:15.5px;line-height:1.3;flex:1 1 220px}
+.trv .m{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.trv .m .d{flex:1 1 210px}.trv .m .sm{min-height:36px;padding:3px 10px;font-size:13.5px}
+.trv .d{font-size:13.5px;color:var(--mut)}.trv .q{font-size:13.5px;border-left:3px solid var(--line);padding-left:9px;font-style:italic}
+.st{font-size:12px;font-weight:800;border:1.5px solid currentColor;padding:1px 7px;white-space:nowrap}
+.st.n{color:var(--ok)}.st.d{color:var(--mut)}.st.c{color:var(--ko)}.st.s{color:var(--new)}.st.r{color:var(--mut)}.st.p{color:var(--blue)}
+.trv .ch{display:grid;gap:4px;border:2px solid var(--ko);padding:8px 10px;font-size:14px}.trv .ch.p{border-color:var(--blue)}.trv .ch label{display:flex;gap:8px;align-items:center;min-height:32px;cursor:pointer}.trv .ch input{width:18px;height:18px;flex:none}
+.th{display:flex;gap:10px;align-items:center}.th img,.th canvas{width:74px;height:54px;object-fit:cover;border:2px solid var(--line);flex:none}
+.sheet{border:2px solid var(--line);background:var(--bg);padding:12px;display:grid;gap:10px}
+.sheet h4{margin:6px 0 0;font-size:14px;border-bottom:2px solid var(--line);padding-bottom:3px}
+.id{display:flex;gap:12px;align-items:center}.id i{flex:none;width:48px;height:48px;border:2px solid var(--line);background:var(--pale);display:grid;place-items:center;font-style:normal;font-size:22px}
+.ev{overflow-wrap:anywhere;display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;font-size:14px;padding:4px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 25%,transparent)}
+.ev b{font-size:13px}.ev.nv{background:color-mix(in srgb,var(--mk,#ffe08a) 22%,transparent);box-shadow:-4px 0 0 var(--mk,#ffe08a)}.ev.nv>b{padding-left:4px}
+.mk{display:inline-block;background:var(--mk,#ffe08a);color:var(--mki,#111);font-size:11.5px;font-weight:800;padding:0 6px;border:1.5px solid var(--line);white-space:nowrap}
+.src{font-size:12.5px;color:var(--mut)}
+.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:10px 0}
+.im{border:2px solid var(--line);background:var(--bg);display:grid;grid-template-rows:auto 1fr}.im canvas,.im img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;border-bottom:2px solid var(--line)}
+.im div{padding:8px;display:grid;gap:6px;font-size:13px;align-content:start}.im b{overflow-wrap:anywhere}
+.chat{border:2px solid var(--line);background:var(--bg);padding:12px;display:grid;gap:10px;align-content:start}
+.msg{border:2px solid var(--line);background:var(--paper);padding:8px 11px;max-width:92%;font-size:14px}.msg.me{justify-self:end;background:var(--pale)}
+.tray{border:2px solid var(--line);background:var(--paper);box-shadow:4px 4px 0 var(--blue);padding:12px;min-height:230px}
+.tray h4{margin:0 0 8px;font-size:16px;display:flex;justify-content:space-between;gap:8px}
+.tray p{margin:0 0 6px;border:2px solid var(--line);padding:5px 9px;font-size:13.5px;font-weight:700;background:var(--bg)}
+@media(prefers-reduced-motion:no-preference){.tray p.in{animation:ia-in .4s ease-out}}@keyframes ia-in{from{transform:translateX(-40px);opacity:0}}
+.toast{position:fixed;left:16px;bottom:16px;max-width:calc(100vw - 32px);background:#111;color:#fff;border:2px solid #fff;padding:10px 14px;display:flex;gap:12px;align-items:center;z-index:5}
+.toast button{background:none;border:2px solid #fff;color:#fff;font-weight:800;min-height:36px;padding:4px 10px;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+<div class="top"><h1>🤖 Ranger ce que l’IA a trouvé</h1><p>Tu cherches un ancêtre avec Claude, ChatGPT ou une autre IA. À la fin, tout ce qui a été trouvé arrive dans l’app, ligne par ligne : les faits, les sources, les images, les personnes, les pistes. Tu vérifies, tu coches, c’est rangé. Les noms, lieux et cotes de cette page sont inventés.</p></div>
+<nav class="scroll" aria-label="Dans cette page"><a href="#ia-entrer">Le faire entrer</a><a href="#ia-verif">Vérifier</a><a href="#ia-img">Les images</a><a href="#ia-regl">Réglages</a><a href="#ia-pont">Sans rien copier</a><a href="#ia-plus">En plus</a><a href="#ia-faq">FAQ</a><a href="#ia-avis">Je l’ajoute ?</a></nav>
+<main>
+<section class="card"><h2>Ce qui existe, ce qui manque</h2><div class="two"><div><h3>Déjà dans l’app <span class="tag t-same">existait déjà</span></h3><ul>
+<li><b>🤖 Assistant</b>, avec l’IA de ton ordinateur : il propose un événement, une note ou une source, et montre « voici exactement ce qui sera écrit ».</li>
+<li><b>🤖 IA en ligne</b>, avec ta clé : elle lit un acte, elle traduit, elle résume. Elle ne cherche pas.</li>
+<li><b>⤒ Importer ce que tu as trouvé</b> : un document d’archives à la fois.</li>
+<li><b>📧 Ranger un mail reçu</b> : la réponse d’une mairie ou d’un cousin.</li></ul></div>
+<div><h3>Ce qui manque <span class="tag t-new">nouveau</span></h3><ul>
+<li>Prendre une conversation entière et en sortir toutes les trouvailles d’un coup.</li>
+<li>Les comparer à ta base : nouveau, déjà là, ou pas pareil.</li>
+<li>Dire d’où vient chaque ligne : lue sur une image, lue sur un site, ou seulement déduite.</li>
+<li>Mettre la bonne image avec le bon fait.</li>
+<li>Garder aussi ce qui a été cherché sans rien trouver.</li></ul>
+<p class="note">Le nouvel outil se sert de ce qui existe : la source, l’enquête, « 🚫 Recherches sans résultat », « ↶ Annuler ».</p></div></div></section>
+
+<section class="card" id="ia-entrer"><h2>1 · Le faire entrer <span class="tag t-new">nouveau</span></h2>
+<p>Ça marche avec toutes les IA et avec ton abonnement actuel, sans clé. Tu copies une consigne, l’IA répond avec une liste bien rangée, tu colles sa réponse.</p>
+<div class="two"><div><ol class="steps">
+<li><div><b>Copie la consigne</b> et colle-la à la fin de ta conversation.<div class="bar"><button type="button" class="btn pri" id="ia-cop">Copier la consigne</button><span class="mut" id="ia-cop-t" role="status"></span></div><details><summary>Voir la consigne</summary><textarea class="code" id="ia-cons" rows="16" readonly aria-label="La consigne à donner à l’IA"></textarea></details></div></li>
+<li><div><b>Copie sa réponse</b>, et colle-la à droite. Tu peux aussi glisser le fichier qu’elle t’a préparé.</div></li>
+<li><div><b>Ajoute tes images</b>, celles que tu lui avais montrées : l’app met chacune avec le bon fait.</div></li></ol>
+<p class="note">Tu l’as oubliée ? Colle la conversation telle quelle : l’app repère les phrases qui ont une date. C’est moins précis, chaque ligne est à relire.</p></div>
+<div><h3>Colle ici</h3><label class="sr" for="ia-colle">La réponse de l’IA, ou toute la conversation</label><textarea class="code" id="ia-colle" rows="15" spellcheck="false"></textarea>
+<div class="bar"><button type="button" class="btn pri" id="ia-lire">Lire</button><button type="button" class="sm" id="ia-ex">↺ Remettre l’exemple</button><button type="button" class="sm" id="ia-brut">Essayer sans la consigne</button></div>
+<p class="mut" id="ia-lu" role="status"></p><p class="pc">Tu peux déjà essayer avec ta vraie conversation : cette page n’envoie rien et n’enregistre rien.</p></div></div></section>
+
+<section class="card" id="ia-verif"><h2>2 · Vérifier, ligne par ligne <span class="tag t-new">nouveau</span></h2>
+<p>Rien n’est écrit tant que tu n’as pas cliqué « Ajouter ». Une ligne sans preuve n’est jamais cochée d’avance.</p>
+<div class="bar" id="ia-filtres" role="group" aria-label="Montrer"></div>
+<div class="bar"><button type="button" class="sm" data-tous="src">✓ Tout ce qui a une source</button><button type="button" class="sm" data-tous="0">Tout décocher</button><button type="button" class="sm" id="ia-dep">Tout déplier</button></div>
+<div class="two l"><div id="ia-liste"></div><div class="stick"><h3 style="margin-top:0">Ce que ça donne</h3><div class="sheet" id="ia-fiche"></div>
+<div class="bar"><button type="button" class="btn pri" id="ia-add"></button></div><p class="pc">Après, « ↶ Annuler » enlève tout d’un coup, images comprises.</p></div></div></section>
+
+<section class="card" id="ia-img"><h2>3 · Les images <span class="tag t-new">nouveau</span></h2>
+<p>Dépose toutes les images d’un coup. L’app les reconnaît à leur nom, ou au numéro de page écrit dans la source. Sinon, tu choisis dans la liste.</p>
+<div class="bar"><label class="btn" for="ia-fich">＋ Essayer avec tes images</label><input type="file" id="ia-fich" accept="image/*" multiple class="sr"></div>
+<div class="imgs" id="ia-imgs"></div>
+<div class="two"><div><h3>Une image que tu as</h3><ul><li>Rangée dans tes médias, avec la source et la page.</li><li>L’original reste entier ; tu peux recadrer la ligne utile pour le rapport.</li><li>Déjà dans ta base ? L’app le voit et ne la met pas deux fois.</li></ul></div>
+<div><h3>Une image que l’IA a vue sur un site</h3><ul><li>Seul le lien arrive, avec « Ouvrir ↗ ».</li><li>Si le site permet la reprise (Gallica, Wikimedia Commons), « ⤓ Prendre l’image » la télécharge, sur ton clic.</li><li>Sinon, tu l’enregistres toi-même et tu la déposes ici.</li></ul></div></div></section>
+
+<section class="card" id="ia-regl"><h2>4 · Réglages</h2><div class="two"><div>
+<fieldset class="radios"><legend>Où ranger les faits</legend>
+<label><input type="radio" name="ia-ou" value="fiche" checked><span><b>Sur la fiche de la personne</b><span class="pc">✓ tu les retrouves en ouvrant la fiche · ✗ mélangés à tes faits déjà vérifiés, avec une marque</span></span></label>
+<label><input type="radio" name="ia-ou" value="enq"><span><b>Dans une enquête</b><span class="pc">✓ la fiche ne change pas tant que tu cherches · ✗ à ranger plus tard</span></span></label>
+<label><input type="radio" name="ia-ou" value="deux"><span><b>Aux deux endroits</b><span class="pc">✓ la preuve dans l’enquête, le fait sur la fiche · ✗ deux endroits à relire</span></span></label></fieldset>
+<fieldset class="radios"><legend>Ce qui est coché au départ</legend>
+<label><input type="radio" name="ia-co" value="src" checked><span><b>Ce qui a une source</b><span class="pc">✓ prudent et rapide · ✗ le reste demande un clic</span></span></label>
+<label><input type="radio" name="ia-co" value="rien"><span><b>Rien</b><span class="pc">✓ tu décides de tout · ✗ plus long</span></span></label>
+<label><input type="radio" name="ia-co" value="tout"><span><b>Tout ce qui est nouveau</b><span class="pc">✓ un seul clic · ✗ des lignes sans preuve entrent aussi, marquées</span></span></label></fieldset></div><div>
+<fieldset class="radios"><legend>La conversation elle-même</legend>
+<label><input type="radio" name="ia-cv" value="ext" checked><span><b>Garder seulement les phrases utiles</b><span class="pc">✓ on sait d’où ça vient · ✗ le reste n’est pas gardé</span></span></label>
+<label><input type="radio" name="ia-cv" value="tout"><span><b>La garder en entier, avec l’enquête</b><span class="pc">✓ tout relire dans dix ans · ✗ confidentielle, jamais publiée</span></span></label>
+<label><input type="radio" name="ia-cv" value="non"><span><b>Ne rien garder</b><span class="pc">✓ plus léger · ✗ tu ne sauras plus ce que l’IA a dit</span></span></label></fieldset>
+
+</div></div>
+<details class="adv"><summary>⚙️ Réglages avancés</summary><div class="two"><div><h3>La marque</h3><div class="f"><label>Les mots<input type="text" id="ia-mk" maxlength="40"></label><label>Couleur<input type="color" id="ia-mkc"></label></div>
+<div class="ck"><label><input type="checkbox" id="ia-mkv">Montrer la marque sur la fiche</label><label><input type="checkbox" id="ia-mkw">L’enlever quand je coche « Vu sur l’acte »</label></div>
+<h3>Ce que j’accepte</h3><div class="ck" id="ia-types"></div>
+</div><div><h3>Quand ce n’est pas pareil</h3><fieldset class="radios"><legend class="sr">Quand ce n’est pas pareil</legend>
+<label><input type="radio" name="ia-df" value="ask" checked><span><b>Me demander</b><span class="pc">✓ rien n’est remplacé sans toi · ✗ un choix par ligne</span></span></label>
+<label><input type="radio" name="ia-df" value="mine"><span><b>Garder ce que j’ai, noter l’autre</b><span class="pc">✓ ta fiche ne bouge pas · ✗ l’erreur était peut-être chez toi</span></span></label>
+<label><input type="radio" name="ia-df" value="both"><span><b>Garder les deux</b><span class="pc">✓ chaque version avec sa source · ✗ deux dates sur la fiche</span></span></label></fieldset>
+<h3>La consigne</h3><div class="f"><label class="w">Langue de la réponse<select id="ia-lg"><option value="français">Français</option><option value="anglais">Anglais</option><option value="espagnol">Espagnol</option><option value="allemand">Allemand</option><option value="italien">Italien</option></select></label><label class="w">Une phrase en plus<input type="text" id="ia-pl" placeholder="Ex. : ajoute aussi les noms des témoins"></label></div></div></div></details>
+<button type="button" class="sm" id="ia-reset">↺ Remettre comme au départ</button></section>
+
+<section class="card" id="ia-pont"><h2>5 · Et sans rien copier ? <span class="tag t-new">nouveau</span></h2>
+<p>Deux façons plus automatiques. Elles mènent au même endroit : « 📬 À vérifier ».</p>
+<div class="two"><div><h3>🔗 Claude range tout seul</h3>
+<div class="chat" id="ia-chat"><div class="msg me">Retrouve le régiment de Léon MAZAUD, né en 1893.</div><div class="msg">Trouvé sur le registre que tu m’as donné : le 138e d’infanterie, à partir de novembre 1913. Il a été blessé en 1916…</div><div class="msg me">Range tout ça dans LCNDA.</div></div>
+<div class="bar"><button type="button" class="btn" id="ia-go">▶ Voir</button></div>
+<div class="tray"><h4><span>📬 À vérifier</span><span id="ia-nb">0</span></h4><div id="ia-tray"><p class="mut" style="border:0;font-weight:400">Rien pour l’instant.</p></div></div></div>
+<div><h3 class="sr">Ce qu’il faut savoir</h3><ul>
+<li>Il faut l’application Claude installée sur ton ordinateur (Windows ou Mac). On ouvre un fichier fourni par LCNDA, une seule fois.</li>
+<li>Le lien passe par une norme ouverte (MCP) : d’autres IA la connaissent aussi, même celles qui tournent sur ton ordinateur.</li>
+<li>Au départ, Claude peut seulement <b>déposer</b>. Il ne lit rien dans ta base et n’écrit rien lui-même.</li>
+<li>Si tu veux, tu lui ouvres la fiche d’un ancêtre, une par une. Jamais une personne vivante, jamais un dossier confidentiel.</li></ul>
+<p class="note">✓ plus rien à copier, tu parles à Claude comme d’habitude · ✗ pas depuis un navigateur ni un téléphone, et les images se déposent à part</p>
+<h3>🔑 Depuis l’app, avec ta clé</h3><ul>
+<li>Sur la fiche : « 🔎 Chercher avec l’IA ». Tu écris ta question, tu vois ce qui part et le prix le plus haut, puis tu envoies.</li>
+<li>Les réponses arrivent déjà en lignes à vérifier.</li></ul>
+<p class="note">✓ tout se passe dans l’app · ✗ une clé se paie à l’usage, en plus d’un abonnement ; mêmes avertissements que l’IA en ligne d’aujourd’hui, éteinte au départ</p></div></div></section>
+
+<section class="card" id="ia-plus"><h2>6 · En plus <span class="tag t-new">nouveau</span></h2><p>Décoche ce que tu ne veux pas.</p><div class="radios" id="ia-idees"></div></section>
+
+<section class="card"><h2>Les garde-fous</h2><div class="two"><ul>
+<li>L’IA peut se tromper, et même inventer une cote. Chaque ligne garde la phrase lue et l’endroit où la relire.</li>
+<li>« Déduit » n’est jamais une preuve : la ligne va dans les pistes.</li>
+<li>Rien n’est remplacé sans que tu le dises.</li></ul><ul>
+<li>Une personne peut-être vivante : la ligne arrive décochée, avec un cadenas ; ni invité, ni export ne la voit.</li>
+<li>La conversation est confidentielle au départ, et n’est jamais publiée.</li>
+<li>Coller et vérifier se font sans Internet. Un lien ne s’ouvre que si tu cliques.</li></ul></div></section>
+
+<section class="card" id="ia-faq"><h2>Les questions de la FAQ</h2>
+<details><summary>Comment faire entrer dans l’app ce que j’ai trouvé avec Claude ou ChatGPT ?</summary><p>« 🤖 Ranger ce que l’IA a trouvé » : copie la consigne dans ta conversation, colle la réponse dans l’app, puis coche les lignes à garder.</p></details>
+<details><summary>Faut-il payer ou avoir une clé ?</summary><p>Non pour coller une conversation : ton compte habituel suffit, même gratuit. La clé sert seulement à chercher depuis l’app.</p></details>
+<details><summary>Comment savoir si l’IA a inventé ?</summary><p>Regarde d’où vient la ligne. « Lu sur ton image » et « lu sur un site » se vérifient en ouvrant l’image ou le lien. « Déduit » reste une piste.</p></details>
+<details><summary>Mes images entrent-elles aussi ?</summary><p>Oui, dépose-les avec la réponse. Une conversation copiée ne contient que du texte : les images restent sur ton ordinateur.</p></details>
+<details><summary>Je me suis trompé, comment tout enlever ?</summary><p>« ↶ Annuler » juste après, ou plus tard dans « Ce que l’IA a apporté » : chaque arrivée s’enlève d’un bloc.</p></details>
+<details><summary>Claude peut-il lire toute ma base ?</summary><p>Non. Avec le lien direct, il dépose des lignes à vérifier. Il ne lit une fiche que si tu l’ouvres pour lui, et jamais celle d’un vivant.</p></details></section>
+
+<section class="card" id="ia-avis"><h2>Je l’ajoute ?</h2><fieldset class="radios"><legend class="sr">Ta réponse</legend>
+<label><input type="radio" name="ia-rep" value="Tout" checked><span><b>Tout</b><span class="pc">Coller, le lien avec Claude, la recherche avec ta clé, et les idées cochées. ✓ de la plus simple à la plus automatique · ✗ plus long à faire</span></span></label>
+<label><input type="radio" name="ia-rep" value="Coller, et le lien avec Claude"><span><b>Coller, et le lien avec Claude</b><span class="pc">✓ rien à payer en plus · ✗ pas de recherche depuis l’app</span></span></label>
+<label><input type="radio" name="ia-rep" value="Seulement coller"><span><b>Seulement coller</b><span class="pc">✓ prêt en premier, marche avec toutes les IA · ✗ deux copier-coller à chaque fois</span></span></label></fieldset>
+<button type="button" class="btn pri" id="ia-copie">Copier ma réponse</button> <span class="mut" id="ia-copie-t" role="status">Ou écris-la dans la conversation.</span></section>
+</main><div class="toast" id="ia-toast" role="status" hidden><span></span><button type="button">↶ Annuler</button></div>
+<script>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plat=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(),pl=(n,a,b)=>`${n} ${n>1?b:a}`;
+/* ── la consigne ── */
+const consigne=()=>`Fais la liste de tout ce que nous avons trouvé dans cette conversation, pour que je la range dans mon logiciel de généalogie. Écris les textes en ${S.lg}.
+
+Réponds par un seul bloc de code JSON, sans rien autour, dans cette forme :
+{
+ "format": "lcnda-trouvailles", "version": 1,
+ "ia": "ton nom", "date": "AAAA-MM-JJ",
+ "personne": {"nom": "", "prenom": "", "naissance": "", "deces": ""},
+ "trouvailles": [{
+   "type": "naissance | bapteme | mariage | deces | sepulture | metier | residence | militaire | blessure | decoration | signalement | personne | lieu | transcription | note | image | autre",
+   "qui": "", "lien": "frère, mère, témoin…", "date": "", "lieu": "", "texte": "",
+   "vu": "image | site | livre | deduit",
+   "citation": "la phrase exacte que tu as lue",
+   "source": {"titre": "", "depot": "", "cote": "", "page": "", "adresse": ""},
+   "image": "nom du fichier, si je t’ai donné l’image",
+   "vivant": false
+ }],
+ "sans_resultat": [{"ou": "", "cherche": "", "periode": ""}],
+ "pistes": [{"texte": "", "ou": ""}]
+}
+
+Règles :
+- un fait par ligne, dans l’ordre où nous les avons trouvés ; n’en oublie aucun ;
+- n’invente rien : ce que tu ne sais pas reste vide ;
+- « vu » dit d’où vient le fait : « image » si tu l’as lu sur une image que je t’ai donnée, « site » si tu l’as lu sur une page (mets son adresse), « livre », ou « deduit » si c’est ta déduction ;
+- mets « vivant » à true si la personne est peut-être encore en vie ;
+- ajoute ce que nous avons cherché sans rien trouver, et les pistes qui restent.${S.pl?`\n- ${S.pl.replace(/\s*[.;]?\s*$/,'')}.`:''}
+Si tu peux créer un fichier, donne aussi ce bloc sous le nom trouvailles-lcnda.json.`;
+/* ── l’exemple ── */
+const REG={titre:'Registre matricule, classe 1913, n° 1204',depot:'Archives départementales',cote:'1 R 2145',page:'vue 312',adresse:''};
+const EX={format:'lcnda-trouvailles',version:1,ia:'Claude',date:'2026-12-23',personne:{nom:'MAZAUD',prenom:'Léon',naissance:'1893',deces:'1958'},trouvailles:[
+ {type:'militaire',date:'27 novembre 1913',texte:'Incorporé au 138e régiment d’infanterie, soldat de 2e classe',vu:'image',citation:'Incorporé au 138e rég. d’inf. à compter du 27 novembre 1913. Arrivé au corps et soldat de 2e classe le dit jour.',source:REG,image:'matricule.jpg'},
+ {type:'naissance',date:'14 mars 1893',lieu:'Valombre-le-Haut',texte:'Né le 14 mars 1893',vu:'image',citation:'Né le 14 mars 1893 à Valombre-le-Haut',source:REG,image:'matricule.jpg'},
+ {type:'blessure',date:'9 septembre 1916',texte:'Blessé au bras gauche par un éclat d’obus',vu:'image',citation:'Blessé le 9-9-16, plaie bras gauche par éclat d’obus.',source:REG,image:'matricule.jpg'},
+ {type:'signalement',texte:'1 m 64, yeux bleus, cheveux châtains',vu:'image',citation:'Cheveux châtains, yeux bleus, taille 1 m 64',source:REG,image:'matricule.jpg'},
+ {type:'residence',date:'1920',lieu:'Limoges',texte:'Habite route d’Aixe',vu:'image',citation:'10 février 1920 : Limoges, route d’Aixe',source:REG,image:'matricule.jpg'},
+ {type:'personne',qui:'Marcel MAZAUD',lien:'frère',date:'1896',lieu:'Valombre-le-Haut',texte:'Marcel MAZAUD, son frère, né en 1896',vu:'site',citation:'Mazaud Marcel, 1896, fils',source:{titre:'Recensement de 1901, Valombre-le-Haut',depot:'Archives départementales',cote:'6 M 88',page:'vue 14',adresse:'https://archives.example.org/recensement/14'}},
+ {type:'mariage',date:'8 février 1919',lieu:'Valombre-le-Haut',texte:'Marié avec Jeanne DURAND',vu:'site',citation:'',source:{titre:'Mariages 1919, n° 4',depot:'Mairie',cote:'',page:'acte 4',adresse:''}},
+ {type:'image',date:'vers 1913',texte:'La caserne du régiment, carte postale',vu:'site',source:{titre:'Carte postale ancienne',depot:'',cote:'',page:'',adresse:'https://cartes.example.org/caserne'},image:'caserne.jpg'},
+ {type:'decoration',texte:'Aurait reçu la croix de guerre',vu:'deduit',source:{}}],
+ sans_resultat:[{ou:'Base des morts pour la France',cherche:'Léon MAZAUD, né en 1893',periode:'1914-1918'},{ou:'Base Léonore (Légion d’honneur)',cherche:'MAZAUD Léon',periode:''}],
+ pistes:[{texte:'Lire le journal de son régiment autour du 9 septembre 1916',ou:'Mémoire des hommes'},{texte:'Demander sa fiche de soldat blessé',ou:'Archives médicales et hospitalières des armées, à Limoges'}]};
+const BRUT=`Moi : Retrouve le régiment de Léon MAZAUD, né en 1893.
+Claude : Sur le registre que tu m’as envoyé (1 R 2145, vue 312), je lis qu’il est incorporé au 138e régiment d’infanterie le 27 novembre 1913.
+Plus bas, il est blessé le 9 septembre 1916 au bras gauche.
+Moi : Et après la guerre ?
+Claude : En 1920, il habite à Limoges, route d’Aixe. Je suppose qu’il a reçu la croix de guerre, mais je n’ai pas de preuve.
+Voici un recensement utile : https://archives.example.org/recensement/14 (Valombre-le-Haut, 1901).`;
+/* la fiche de l’exemple */
+const BASE={nom:'Léon MAZAUD',ans:'1893–1958',ev:[['naissance','4 mars 1893','Né à Valombre-le-Haut'],['mariage','8 février 1919','Marié avec Jeanne DURAND'],['deces','2 octobre 1958','Mort à Limoges']],gens:[['Marcel MAZAUD','1896–1971']]};
+const TY={naissance:['👶','Naissance'],bapteme:['💧','Baptême'],mariage:['💍','Mariage'],deces:['🕯','Décès'],sepulture:['⚰️','Sépulture'],metier:['🛠','Métier'],residence:['🏠','Adresse'],militaire:['🎖','Armée'],blessure:['🩹','Blessure'],decoration:['🏅','Décoration'],signalement:['📏','Signalement'],personne:['👤','Personne'],lieu:['📍','Lieu'],transcription:['📜','Transcription'],note:['📝','Note'],image:['🖼','Image'],autre:['•','Autre fait']};
+const VU={image:['👁','lu sur ton image'],site:['🌐','lu sur un site'],livre:['📕','lu dans un livre'],deduit:['💭','déduit, sans preuve'],'':['❔','origine pas dite']};
+const KINDS=[['faits','Faits et dates'],['gens','Personnes de la famille'],['image','Images'],['rien','Recherches sans résultat'],['piste','Pistes à suivre'],['doute','Lignes sans preuve']];
+const DEF={ou:'fiche',co:'src',cv:'ext',mk:'🤖 à vérifier',mkc:'#ffe08a',mkv:true,mkw:true,df:'ask',lg:'français',pl:'',ty:{faits:1,gens:1,image:1,rien:1,piste:1,doute:1}};
+const IDEES=[['🔁 Donner à l’IA ce que tu sais déjà','Un résumé de l’ancêtre à coller au début : ses faits, ce qui a été cherché sans résultat, les pistes. ✓ l’IA ne refait pas ce qui est fait · ✗ à relire avant de coller ; jamais une personne vivante'],['⚖️ Comparer deux IA','Tu colles les réponses de deux IA sur la même question. ✓ on voit ce qu’elles disent toutes les deux, et ce qu’une seule affirme · ✗ deux IA peuvent se tromper pareil'],['🔗 Vérifier les liens','Un clic, et l’app dit quels liens s’ouvrent. ✓ une adresse inventée se voit tout de suite · ✗ demande Internet'],['📓 Une ligne dans le journal des recherches','La date, la question, ce qui en est sorti. ✓ tu sais ce que tu as déjà demandé · ✗ une ligne de plus par conversation'],['🗂 « Ce que l’IA a apporté »','Toutes les lignes encore à vérifier, fiche par fiche, et chaque arrivée à enlever d’un bloc. ✓ rien ne reste douteux sans qu’on le sache · ✗ une liste de plus à regarder']];
+const copy=o=>JSON.parse(JSON.stringify(o));let S=copy(DEF),L=[],SUJ=null,filtre='tout',edit=-1,fait=false,exemple=true,VUS=new Set();const PICS=[];
+/* ── lire ce qui est collé ── */
+function json(t){const s=String(t);for(let i=s.indexOf('{');i>=0&&i<s.length;i=s.indexOf('{',i+1)){let p=0,q=false,e=false;for(let j=i;j<s.length;j++){const c=s[j];if(e){e=false;continue}if(c==='\\'){e=q;continue}if(c==='"')q=!q;else if(!q){if(c==='{')p++;else if(c==='}'&&!--p){try{const o=JSON.parse(s.slice(i,j+1));if(o&&(Array.isArray(o.trouvailles)||o.format))return o}catch(_){}break}}}if(i>200000)break}return null}
+const MOIS='janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre',DATE=new RegExp(`(?:\\b\\d{1,2}(?:er)?\\s+)?(?:(?:${MOIS})\\s+)?\\b1[5-9]\\d\\d\\b`,'gi');
+function brut(t){const out=[];String(t).split(/\n+|(?<=[.!?])\s+(?=[A-ZÉÈÀÊÎÔÇ])/).forEach(p=>{p=p.replace(/^\s*(moi|toi|user|vous|claude|chatgpt|assistant|mistral|le chat|gemini)\s*:\s*/i,(m,a)=>/moi|user|vous|toi/i.test(a)?'\u0001':'').trim();if(p[0]==='\u0001'||p.length<12)return;const d=(p.match(DATE)||[]).pop()||'',u=(p.match(/https?:\/\/[^\s)<>"]+/)||[])[0]||'',ct=(p.match(/\b\d{1,2} [A-Z]{1,2} \d{1,5}\b/)||[])[0]||'',pg=(p.match(/\b(?:vue|image|page|folio)\s+\d+/i)||[])[0]||'';if(!d&&!u&&!ct)return;const k=plat(p),type=/incorpore|regiment|bataillon|soldat/.test(k)?'militaire':/blesse/.test(k)?'blessure':/\bne\b|\bnee\b|naissance/.test(k)?'naissance':/marie|mariage/.test(k)?'mariage':/deced|\bmort\b|\bmorte\b/.test(k)?'deces':/habite|demeur|domicil/.test(k)?'residence':/croix de guerre|medaille/.test(k)?'decoration':u&&!d?'note':'autre';
+ out.push({type,date:type==='note'?'':d,texte:p.length>170?p.slice(0,168)+'…':p,vu:/suppose|peut-etre|sans doute|probable|je pense/.test(k)?'deduit':u?'site':ct||pg?'image':'',citation:'',source:{titre:u?'Page citée dans la conversation':ct?'Document cité dans la conversation':'',cote:ct,page:pg,adresse:u}})});return {trouvailles:out,brut:true}}
+const statut=t=>{if(t.k==='rien')return ['r','cherché, rien trouvé'];if(t.k==='piste')return ['p','piste'];if(t.vivant)return ['s','🔒 peut-être vivante'];if(t.pareil)return ['d','déjà sur la fiche'];if(t.ecart)return ['c','⚠ pas pareil'];if(t.vu==='deduit')return ['s','sans preuve'];if(!t.vu)return ['s','origine à dire'];if(t.type==='personne'&&t.ress)return ['p','une fiche ressemble'];return ['n','nouveau']};
+const genre=t=>t.k==='rien'?'rien':t.k==='piste'?'piste':t.vu==='deduit'||!t.vu?'doute':t.type==='personne'?'gens':t.type==='image'?'image':'faits';
+const source=t=>!!(t.vu&&t.vu!=='deduit'&&t.source&&(t.source.titre||t.source.cote||t.source.adresse));
+const coche=t=>t.pareil||t.vivant?false:S.co==='rien'?false:t.k?true:S.co==='tout'?true:source(t);
+function lire(texte,bavard=true){
+ let o=json(texte);const m=$('#ia-lu');if(!o)o=brut(texte);const str=(v,n=400)=>typeof v==='string'||typeof v==='number'?String(v).slice(0,n):'';
+ const a=x=>Array.isArray(x)?x.filter(y=>y&&typeof y==='object').slice(0,400):[];SUJ=o.personne&&typeof o.personne==='object'?{nom:[str(o.personne.prenom),str(o.personne.nom)].filter(Boolean).join(' '),ans:[str(o.personne.naissance),str(o.personne.deces)].filter(Boolean).join('–')}:null;
+ exemple=o.brut?plat(texte).includes('leon mazaud'):plat(SUJ?.nom)==='leon mazaud';if(exemple)SUJ={nom:BASE.nom,ans:BASE.ans};
+ L=[...a(o.trouvailles).map(t=>{const type=TY[plat(t.type)]?plat(t.type):'autre',s=t.source&&typeof t.source==='object'?t.source:{},r={type,qui:str(t.qui),lien:str(t.lien),date:str(t.date,80),lieu:str(t.lieu,160),texte:str(t.texte)||str(t.citation)||str(t.qui),vu:VU[plat(t.vu)]&&t.vu?plat(t.vu):'',citation:str(t.citation,600),source:{titre:str(s.titre),depot:str(s.depot),cote:str(s.cote),page:str(s.page),adresse:/^https?:\/\//.test(str(s.adresse))?str(s.adresse):''},image:str(t.image,160),vivant:t.vivant===true};
+   if(exemple){const b=BASE.ev.find(e=>e[0]===type&&['naissance','mariage','deces'].includes(type));if(b&&r.date){if(plat(b[1])===plat(r.date))r.pareil=true;else r.ecart=b[1]}if(type==='personne'){const g=BASE.gens.find(g=>plat(g[0])===plat(r.qui));if(g)r.ress=g}}r.choix=r.ecart?(S.df==='mine'?'mine':'both'):r.ress?'relier':'';return r}),
+  ...a(o.sans_resultat).map(t=>({k:'rien',type:'autre',texte:str(t.cherche),ou:str(t.ou),date:str(t.periode,60),source:{}})),...a(o.pistes).map(t=>({k:'piste',type:'autre',texte:str(t.texte),ou:str(t.ou),source:{}}))];
+ L.forEach(t=>{t.on=coche(t)});fait=false;edit=-1;filtre='tout';VUS=new Set();
+ if(bavard)m.textContent=!L.length?'Rien trouvé dans ce texte : colle la réponse à la consigne, ou une conversation avec des dates.':o.brut?`Lu sans la consigne : ${pl(L.length,'phrase avec une date ou un lien','phrases avec une date ou un lien')}. Relis chaque ligne.`:`Lu : ${pl(L.length,'ligne','lignes')}, sans rien perdre.${exemple?'':' Dans l’app, elles seraient comparées à la fiche.'}`;tout()}
+/* ── les dessins de l’exemple ── */
+function papier(c,W,H,g){const d=c.createLinearGradient(0,0,W,H);d.addColorStop(0,g[0]);d.addColorStop(1,g[1]);c.fillStyle=d;c.fillRect(0,0,W,H);let s=9;const R=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<900;i++){c.fillStyle=`rgba(80,56,24,${R()*.1})`;c.fillRect(R()*W,R()*H,2,2)}return R}
+function matricule(cv){const W=cv.width=900,H=cv.height=600,c=cv.getContext('2d'),R=papier(c,W,H,['#efe6cf','#dccda6']);c.strokeStyle='#6b4a22';c.lineWidth=2;c.strokeRect(24,24,W-48,H-48);[96,250,300,420].forEach(y=>{c.beginPath();c.moveTo(24,y);c.lineTo(W-24,y);c.stroke()});c.beginPath();c.moveTo(330,96);c.lineTo(330,H-24);c.moveTo(620,250);c.lineTo(620,H-24);c.stroke();
+ c.fillStyle='#3a2410';c.font='700 24px Georgia,serif';c.fillText('Classe 1913',44,70);c.textAlign='right';c.fillText('N° matricule : 1204',W-44,70);c.textAlign='left';c.font='700 17px Georgia,serif';[['État civil',44,122],['Signalement',350,122],['Services et mutations',44,284],['Blessures',640,284],['Adresses',44,448]].forEach(([t,x,y])=>c.fillText(t,x,y));
+ c.fillStyle='#22140a';c.font="italic 25px 'Apple Chancery','Snell Roundhand','URW Chancery L',Z003,'Segoe Script',Georgia,serif";[['Mazaud Léon, maçon',44,160],['né le 14 mars 1893',44,194],['à Valombre-le-Haut',44,228],['Cheveux châtains, yeux bleus',350,160],['Taille 1 m 64',350,196],['Incorporé au 138e rég. d’inf.',44,340],['à compter du 27 nov. 1913.',44,374],['Soldat de 2e classe.',44,406],['Le 9-9-16, plaie bras',638,340],['gauche, éclat d’obus.',638,374],['10 février 1920 : Limoges,',44,490],['route d’Aixe',44,524]].forEach(([t,x,y])=>{c.save();c.translate(x,y);c.rotate((R()-.5)*.012);c.fillText(t,0,0);c.restore()});
+ c.globalCompositeOperation='multiply';c.fillStyle='rgba(255,214,64,.55)';c.fillRect(36,314,282,68);c.globalCompositeOperation='source-over';c.save();c.translate(720,520);c.rotate(-.2);c.strokeStyle='rgba(38,70,150,.75)';c.lineWidth=4;c.beginPath();c.arc(0,0,54,0,7);c.stroke();c.beginPath();c.arc(0,0,42,0,7);c.stroke();c.fillStyle='rgba(38,70,150,.8)';c.font='700 14px Georgia,serif';c.textAlign='center';c.fillText('RECRUTEMENT',0,5);c.restore()}
+function caserne(cv){const W=cv.width=900,H=cv.height=600,c=cv.getContext('2d');papier(c,W,H,['#e9dcc0','#d8c49a']);const g=c.createLinearGradient(0,36,0,360);g.addColorStop(0,'#a99b80');g.addColorStop(1,'#e2d5b8');c.fillStyle=g;c.fillRect(36,36,W-72,H-120);c.fillStyle='#b7a684';c.fillRect(36,380,W-72,136);
+ c.fillStyle='#8a7655';c.beginPath();c.moveTo(120,210);c.lineTo(170,160);c.lineTo(730,160);c.lineTo(780,210);c.fill();c.fillStyle='#cdbb95';c.fillRect(132,210,636,176);c.fillStyle='#bba77e';c.fillRect(380,186,140,200);c.fillStyle='#8a7655';c.beginPath();c.moveTo(368,186);c.lineTo(450,132);c.lineTo(532,186);c.fill();
+ for(let f=0;f<2;f++)for(let i=0;i<13;i++){const x=150+i*47;if(x>360&&x<520)continue;c.fillStyle='#5b4b33';c.fillRect(x,230+f*74,22,42);c.fillStyle='#e6d9ba';c.fillRect(x-2,270+f*74,26,4)}c.fillStyle='#4a3b26';c.beginPath();c.moveTo(418,386);c.lineTo(418,312);c.quadraticCurveTo(450,274,482,312);c.lineTo(482,386);c.fill();c.strokeStyle='#5b4b33';c.lineWidth=4;c.beginPath();c.moveTo(450,132);c.lineTo(450,74);c.stroke();c.fillStyle='#6f5c3e';c.beginPath();c.moveTo(452,76);c.quadraticCurveTo(480,68,506,82);c.lineTo(506,106);c.quadraticCurveTo(480,94,452,104);c.fill();
+ for(let i=0;i<14;i++){const x=110+i*52+(i%3)*4,y=430+(i%2)*26;c.fillStyle='rgba(60,46,26,.35)';c.beginPath();c.ellipse(x+14,y+52,20,5,0,0,7);c.fill();c.fillStyle='#4b3c28';c.fillRect(x-9,y+4,18,30);c.fillStyle='#8d7650';c.fillRect(x-8,y+32,6,20);c.fillRect(x+2,y+32,6,20);c.fillStyle='#d9bf95';c.beginPath();c.arc(x,y-4,7,0,7);c.fill();c.fillStyle='#6d5836';c.fillRect(x-8,y-14,16,7)}
+ c.fillStyle='#3d2e1a';c.font='italic 700 24px Georgia,serif';c.textAlign='center';c.fillText('La caserne, vers 1913',W/2,H-42)}
+/* ── montrer ── */
+const lieuSrc=s=>[s.titre,s.depot,s.cote,s.page].filter(Boolean).join(', ');
+const dest=t=>t.k==='rien'?'🚫 Recherches sans résultat':t.k==='piste'?'🧭 Pistes à suivre':t.vu==='deduit'||!t.vu?'🧭 Pistes à suivre':S.ou==='fiche'?'👤 Sa fiche':S.ou==='enq'?'🕵️ L’enquête':'👤 Sa fiche et 🕵️ l’enquête';
+const picOf=t=>t.image?PICS.find(p=>plat(p.nom)===plat(t.image)):null;
+const vivants=()=>L.map((t,i)=>[t,i]).filter(([t])=>S.ty[genre(t)]);
+function filtres(){const V=vivants(),n=k=>V.filter(([t])=>k==='tout'||statut(t)[0]===k).length;$('#ia-filtres').innerHTML=[['tout','Tout'],['n','Nouveau'],['c','Pas pareil'],['d','Déjà là'],['s','Sans preuve'],['r','Rien trouvé'],['p','Pistes et personnes']].filter(([k])=>k==='tout'||n(k)).map(([k,l])=>`<button type="button" class="sm" data-fi="${k}" aria-pressed="${filtre===k}">${l} · ${n(k)}</button>`).join('')}
+function vignette(p){return p.src?`<img src="${p.src}" alt="">`:`<canvas data-pic="${PICS.indexOf(p)}"></canvas>`}
+function liste(){const V=vivants().filter(([t])=>filtre==='tout'||statut(t)[0]===filtre);
+ $('#ia-liste').innerHTML=V.length?V.map(([t,i])=>{const [c,s]=statut(t),[ic,nm]=t.k==='rien'?['🚫','Cherché']:t.k==='piste'?['🧭','Piste']:TY[t.type],p=picOf(t),v=VU[t.vu||''],ou=lieuSrc(t.source);
+  const plus=!t.k&&(t.citation||p||ou||t.source.adresse),o=VUS.has(i);
+  return `<article class="trv${t.on?'':' off'}"><label><span class="sr">Garder : ${esc(t.texte)}</span><input type="checkbox" data-on="${i}"${t.on?' checked':''}${t.pareil?' disabled':''}></label><div class="b"><div class="h"><b>${ic} ${esc(t.texte||nm)}</b><span class="st ${c}">${esc(s)}</span></div>
+  <div class="m"><span class="d">${esc([t.date,t.lieu,t.ou].filter(Boolean).join(' · ')||nm)}${t.k?'':`<br>${v[0]} ${esc(v[1])}${t.source.page?', '+esc(t.source.page):''}`}</span>${plus?`<button type="button" class="sm" data-voir="${i}" aria-expanded="${o}">Relire ${o?'▾':'▸'}</button>`:''}${t.pareil?'':`<button type="button" class="sm" data-ed="${i}">${edit===i?'✓ Fini':'✎ Corriger'}</button>`}</div>
+  ${edit===i?`<div class="f" style="margin:4px 0"><label class="w">Ce qui sera écrit<input type="text" id="ia-e-texte" data-e="texte" value="${esc(t.texte)}"></label>${t.k?'':`<label>Date<input type="text" id="ia-e-date" data-e="date" value="${esc(t.date)}"></label><label>Lieu<input type="text" id="ia-e-lieu" data-e="lieu" value="${esc(t.lieu)}"></label>`}</div><div class="d">Ira dans : ${dest(t)}</div>`:''}
+  ${plus&&o?`${t.citation?`<div class="q">« ${esc(t.citation)} »</div>`:''}<div class="th">${p?vignette(p):''}<span class="d">${esc(ou)}${p?`<br>${esc(p.nom)}`:''}${t.source.adresse?`<br><a href="${esc(t.source.adresse)}" target="_blank" rel="noopener noreferrer">Ouvrir ↗</a>`:''}</span></div>`:''}
+  ${t.image&&!p&&t.vu==='image'?`<div class="d">🖼 Il manque l’image « ${esc(t.image)} » : dépose-la plus bas.</div>`:''}
+  ${t.ecart?`<div class="ch"><b>Ta fiche dit : ${esc(t.ecart)}</b>${[['mine','Garder ma date, noter l’autre'],['both','Garder les deux, avec leurs sources'],['new','Prendre celle-ci']].map(([k,l])=>`<label><input type="radio" name="ia-c${i}" data-ch="${i}" value="${k}"${t.choix===k?' checked':''}>${l}</label>`).join('')}</div>`:''}
+  ${t.ress?`<div class="ch p"><b>Dans ta base : ${esc(t.ress[0])}, ${esc(t.ress[1])}</b>${[['relier','C’est lui : le relier comme '+(t.lien||'parent')],['creer','Quelqu’un d’autre : créer une fiche']].map(([k,l])=>`<label><input type="radio" name="ia-c${i}" data-ch="${i}" value="${k}"${t.choix===k?' checked':''}>${esc(l)}</label>`).join('')}</div>`:''}</div></article>`}).join(''):'<p class="mut">Rien ici.</p>';dessinePics()}
+function fiche(){const on=L.filter(t=>t.on&&S.ty[genre(t)]),mk=S.mkv?` <span class="mk">${esc(S.mk||'🤖')}</span>`:'';const surF=t=>!t.k&&t.vu&&t.vu!=='deduit'&&!['image','personne'].includes(t.type);
+ const an=d=>{const m=String(d).match(/\d{4}/);return m?+m[0]*100+(MOIS.split('|').findIndex(x=>String(d).toLowerCase().includes(x))+1):999999};
+ const R=(exemple?BASE.ev:[]).map(e=>({d:e[1],t:e[2],o:an(e[1]),k:e[0]}));on.filter(surF).forEach(t=>{if(t.ecart&&t.choix==='mine'){const b=R.find(r=>r.k===t.type&&!r.nv);if(b)b.note=`Autre version notée : ${t.date}`;return}if(t.ecart&&t.choix==='new'){const b=R.findIndex(r=>r.k===t.type&&!r.nv);if(b>=0)R.splice(b,1)}R.push({d:t.date,t:t.texte+(t.lieu&&!plat(t.texte).includes(plat(t.lieu))?`, ${t.lieu}`:''),o:an(t.date),nv:1,s:lieuSrc(t.source),i:!!picOf(t)})});R.sort((a,b)=>a.o-b.o);
+ const F=S.ou!=='enq'?R:R.filter(r=>!r.nv),li=(ti,A,f)=>A.length?`<h4>${ti}</h4>${A.map(f).join('')}`:'',ev=r=>`<div class="ev${r.nv?' nv':''}"><b>${esc(r.d||'—')}</b><span>${esc(r.t)}${r.nv?mk:''}${r.nv&&r.s?`<span class="src"><br>${r.i?'🖼 ':''}${esc(r.s)}</span>`:''}${r.note?`<span class="src"><br>${esc(r.note)}</span>`:''}</span></div>`,simple=(d,t)=>`<div class="ev nv"><b>${esc(d)}</b><span>${esc(t)}</span></div>`;
+ const g=on.filter(t=>t.type==='personne'&&!t.k&&t.vu!=='deduit'),im=on.filter(t=>t.type==='image'&&!t.k),pi=on.filter(t=>t.k==='piste'||(!t.k&&(t.vu==='deduit'||!t.vu))),ri=on.filter(t=>t.k==='rien');
+ $('#ia-fiche').innerHTML=`<div class="id"><i>👤</i><div><b style="font-size:17px">${esc(SUJ?.nom||'La personne choisie')}</b><div class="mut">${esc(SUJ?.ans||'')}</div></div></div>${li('Sa vie',F,ev)}${li('Sa famille',g,t=>simple(t.lien||'lien',`${t.qui||t.texte}${t.ress&&t.choix==='relier'?', fiche reliée':', nouvelle fiche'}`))}${li('Images',im,t=>simple(t.date||'🖼',t.texte+(picOf(t)?'':', le lien seulement')))}${S.ou!=='fiche'?li('Dans l’enquête',R.filter(r=>r.nv),ev):''}${li('Pistes à suivre',pi,t=>simple(t.k?'🧭':'💭',t.texte+(t.ou?` : ${t.ou}`:'')))}${li('Recherches sans résultat',ri,t=>simple('🚫',`${t.ou}${t.texte?' : '+t.texte:''}`))}${S.cv==='non'?'':`<p class="src" style="margin:4px 0 0">${S.cv==='tout'?'🔒 La conversation entière est gardée avec l’enquête.':'Pour chaque ligne, la phrase de l’IA est gardée.'}</p>`}`;
+ const b=$('#ia-add');b.disabled=!on.length||fait;b.textContent=fait?'✓ Ajouté':on.length?`＋ Ajouter ${pl(on.length,'ligne cochée','lignes cochées')}`:'Coche au moins une ligne'}
+function images(){$('#ia-imgs').innerHTML=PICS.map((p,i)=>{const w=L.map((t,j)=>[t,j]).filter(([t])=>!t.k&&plat(t.image)===plat(p.nom));return `<div class="im">${vignette(p)}<div><b>${esc(p.nom)}</b><span class="mut">${w.length?`✓ Va avec ${pl(w.length,'fait','faits')}`:'Pas reconnue'}</span><label class="sr" for="ia-w${i}">Va avec</label><select id="ia-w${i}" data-w="${i}"><option value="">${w.length?'Changer…':'Choisir le fait…'}</option>${L.map((t,j)=>t.k?'':`<option value="${j}">${esc(TY[t.type][1]+' : '+t.texte.slice(0,46))}</option>`).join('')}</select></div></div>`}).join('')||'<p class="mut">Aucune image pour l’instant.</p>';dessinePics()}
+function dessinePics(){$$('canvas[data-pic]').forEach(c=>{const p=PICS[+c.dataset.pic];if(p?.f&&!c.dataset.ok){p.f(c);c.dataset.ok='1'}})}
+function encre(h){const n=parseInt(h.slice(1),16),f=v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4;return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255)>.3?'#111':'#fff'}
+function tout(){document.documentElement.style.setProperty('--mk',S.mkc);document.documentElement.style.setProperty('--mki',encre(S.mkc));$('#ia-cons').value=consigne();filtres();liste();fiche();images()}
+function reglages(){[['ia-ou','ou'],['ia-co','co'],['ia-cv','cv'],['ia-df','df']].forEach(([n,k])=>$$(`[name=${n}]`).forEach(r=>{r.checked=r.value===S[k]}));$('#ia-mk').value=S.mk;$('#ia-mkc').value=S.mkc;$('#ia-mkv').checked=S.mkv;$('#ia-mkw').checked=S.mkw;$('#ia-lg').value=S.lg;$('#ia-pl').value=S.pl;$('#ia-types').innerHTML=KINDS.map(([k,l])=>`<label><input type="checkbox" data-ty="${k}"${S.ty[k]?' checked':''}>${l}</label>`).join('')}
+let undo=null,tt=0;function toast(m,f){undo=f;$('#ia-toast span').textContent=m;$('#ia-toast button').hidden=!f;$('#ia-toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('#ia-toast').hidden=true},9000)}
+const ecris=(t,o,dit)=>Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>{o.textContent=dit},()=>{o.textContent='Ouvre « Voir la consigne » et copie-la à la main.'});
+/* ── les gestes ── */
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.on!==undefined){L[+t.dataset.on].on=t.checked;fait=false;t.closest('.trv').classList.toggle('off',!t.checked);fiche()}
+ else if(t.dataset.ch!==undefined){L[+t.dataset.ch].choix=t.value;L[+t.dataset.ch].on=true;fait=false;liste();fiche()}
+ else if(t.dataset.e){L[edit][t.dataset.e]=t.value;fait=false;fiche()}
+ else if(t.dataset.ty){S.ty[t.dataset.ty]=t.checked?1:0;filtres();liste();fiche()}
+ else if(t.dataset.w!==undefined&&t.value!==''){L[+t.value].image=PICS[+t.dataset.w].nom;images();liste();fiche()}
+ else if(/^ia-(ou|co|cv|df)$/.test(t.name||'')){const k=t.name.slice(3);S[k]=t.value;fait=false;if(k==='co')L.forEach(x=>{x.on=coche(x)});if(k==='df')L.forEach(x=>{if(x.ecart){x.choix=t.value==='mine'?'mine':'both';x.on=coche(x)}});tout()}
+ else if(t.id==='ia-mk'){S.mk=t.value;fiche()}else if(t.id==='ia-mkc'){S.mkc=t.value;tout()}else if(t.id==='ia-mkv'){S.mkv=t.checked;fiche()}else if(t.id==='ia-mkw')S.mkw=t.checked;
+ else if(t.id==='ia-lg'||t.id==='ia-pl'){S[t.id.slice(3)]=t.value;$('#ia-cons').value=consigne()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.fi){filtre=b.dataset.fi;edit=-1;filtres();liste()}
+ else if(b.dataset.voir!==undefined){const i=+b.dataset.voir;VUS.has(i)?VUS.delete(i):VUS.add(i);liste();$(`[data-voir="${i}"]`)?.focus()}
+ else if(b.dataset.ed!==undefined){edit=edit===+b.dataset.ed?-1:+b.dataset.ed;liste();$('#ia-e-texte')?.focus()}
+ else if(b.id==='ia-dep'){const o=VUS.size;VUS=new Set(o?[]:L.keys());b.textContent=o?'Tout déplier':'Tout replier';liste()}
+ else if(b.dataset.tous){L.forEach(t=>{t.on=b.dataset.tous==='src'&&!t.pareil&&!t.vivant&&(!!t.k||source(t))});fait=false;liste();fiche()}
+ else if(b.id==='ia-lire')lire($('#ia-colle').value);
+ else if(b.id==='ia-ex'){$('#ia-colle').value=JSON.stringify(EX,null,1);lire($('#ia-colle').value)}
+ else if(b.id==='ia-brut'){$('#ia-colle').value=BRUT;lire(BRUT)}
+ else if(b.id==='ia-cop')ecris(consigne(),$('#ia-cop-t'),'Copiée : colle-la dans ta conversation.');
+ else if(b.id==='ia-add'){fait=true;fiche();const n=L.filter(t=>t.on&&S.ty[genre(t)]).length;toast(`${pl(n,'ligne ajoutée','lignes ajoutées')}.`,()=>{fait=false;fiche()})}
+ else if(b.id==='ia-reset'){const v=S;S=copy(DEF);reglages();L.forEach(t=>{t.on=coche(t)});tout();toast('Réglages remis comme au départ.',()=>{S=v;reglages();L.forEach(t=>{t.on=coche(t)});tout()})}
+ else if(b.closest('#ia-toast')){const f=undo;$('#ia-toast').hidden=true;f?.()}
+ else if(b.id==='ia-go')pont();
+ else if(b.id==='ia-copie'){const non=$$('[data-id]').filter(x=>!x.checked).map(x=>IDEES[+x.dataset.id][0].replace(/^\S+\s/,'')),t='Ranger ce que l’IA a trouvé : '+$('[name=ia-rep]:checked').value.toLowerCase()+(non.length?`, sauf ${non.map(x=>x.replace(/^«\s|\s»$/g,'')).join(', ')}`:'')+'.';const o=$('#ia-copie-t');Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>{o.textContent=`Copié : « ${t} » Colle-le dans la conversation.`},()=>{o.textContent=`À écrire dans la conversation : « ${t} »`})}});
+let tp=0;function pont(){clearInterval(tp);const T=['🎖 138e régiment d’infanterie, 1913','🩹 Blessé le 9 septembre 1916','🏠 Limoges, route d’Aixe, 1920','👤 Marcel MAZAUD, son frère','🚫 Morts pour la France : rien'],o=$('#ia-tray');o.innerHTML='';$('#ia-nb').textContent='0';let i=0;const un=()=>{const p=document.createElement('p');p.className='in';p.textContent=T[i++];o.append(p);$('#ia-nb').textContent=i;if(i>=T.length)clearInterval(tp)};if(matchMedia('(prefers-reduced-motion:reduce)').matches)while(i<T.length)un();else{un();tp=setInterval(un,520)}}
+$('#ia-fich').addEventListener('change',async e=>{for(const f of [...e.target.files].slice(0,12)){if(!/^image\//.test(f.type)||f.size>15e6)continue;const src=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(f)});if(!src)continue;const j=PICS.findIndex(p=>plat(p.nom)===plat(f.name)),p={nom:f.name,src};if(j>=0)PICS[j]=p;else PICS.push(p);const num=(f.name.match(/\d{2,}/)||[])[0];L.forEach(t=>{if(!t.k&&!t.image&&num&&new RegExp(`\\b0*${+num}\\b`).test(t.source.page||''))t.image=f.name})}e.target.value='';images();liste();fiche()});
+$('#ia-colle').addEventListener('drop',async e=>{const f=e.dataTransfer?.files?.[0];if(!f)return;e.preventDefault();$('#ia-colle').value=(await f.text()).slice(0,2e6);lire($('#ia-colle').value)});
+PICS.push({nom:'matricule.jpg',f:matricule},{nom:'caserne.jpg',f:caserne});
+$('#ia-idees').innerHTML=IDEES.map(([a,b],i)=>`<label><input type="checkbox" data-id="${i}" checked><span><b>${esc(a)}</b><span class="pc">${esc(b)}</span></span></label>`).join('');
+reglages();$('#ia-colle').value=JSON.stringify(EX,null,1);lire($('#ia-colle').value,false);
+}</script>
