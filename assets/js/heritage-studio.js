@@ -169,7 +169,7 @@
             },
             exportOne: p => {
                 downloadText(`mise-en-page-${slug(p.name)}.lcnda-apparence.json`, JSON.stringify({type: 'lcnda-mise-en-page', version: 1, name: p.name, saved: p.saved, settings: p.settings}, null, 1));
-                toast(i18n('Fichier prêt : envoie-le à l’autre personne, elle l’importe dans Réglages → Apparence.'));
+                toast(i18n('Fichier prêt : envoie-le à l’autre personne, elle l’importe dans ses Réglages, cadre « Réglages enregistrés : l’Apparence ».'));
             },
             importOne: async () => {
                 const text = await pickFile('.json,application/json');
@@ -380,7 +380,7 @@
                 if (!await A().confirmBox(i18n('Tous les réglages de l’app seront remplacés (pense à enregistrer les réglages actuels si tu veux les garder). Tes données ne bougent pas. L’écran va se recharger.'), {title: i18n('Appliquer l’ensemble « {name} » ?', {name: p.name}), okLabel: i18n('Appliquer')})) return false;
                 toast(i18n('Ensemble « {name} » appliqué.', {name: p.name})); applyAll(p.settings, {layoutOnly: !!p.layoutOnly, keep: Array.isArray(p.keep) ? p.keep : [], reg: Number(p.reg) || 1, name: p.name}); return false;
             },
-            exportOne: p => { downloadText(`reglages-${slug(p.name)}.lcnda-reglages.json`, fileOf(p.name, p.saved, portableAll(p.settings), p.reg || 1)); toast(i18n('Fichier prêt : il s’importe dans Réglages → Apparence → « Mes ensembles de réglages ».')); },
+            exportOne: p => { downloadText(`reglages-${slug(p.name)}.lcnda-reglages.json`, fileOf(p.name, p.saved, portableAll(p.settings), p.reg || 1)); toast(i18n('Fichier prêt : il s’importe dans les Réglages, cadre « Réglages enregistrés : toute l’app ».')); },
             importOne: async () => {
                 const text = await pickFile('.json,application/json');
                 if (text === null) return false;

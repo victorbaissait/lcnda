@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1742 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1741 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -239,10 +239,6 @@ Dans la fenêtre d’une observation : « 🎙 Enregistrer » (si le navigateur 
 ### Comment faire un croquis sur le terrain ?
 
 Dans la fenêtre d’une observation : « ✏️ Croquis » ouvre une feuille où dessiner au doigt ou à la souris (couleurs, gomme, ↶ Annuler le trait). « Joindre le croquis » l’ajoute aux médias de l’observation.
-
-### Comment être prévenu des fortes chaleurs ou du gel pour mes animaux dehors ?
-
-Sur la fiche, bloc « 🧰 Carnet pratique » : coche « Vit dehors ». Le widget « 🌡 Alerte chaleur et gel » rappelle « eau fraîche, ombre » ou « abri, eau gelée » quand les prévisions dépassent tes seuils (⚙️ Réglages des animaux). Il ne marche que si la météo de l’app donne des prévisions ; sinon il ne fait rien et n’envoie aucune requête.
 
 ### Comment voir les animaux de la famille à travers les générations ?
 
@@ -1216,7 +1212,7 @@ Graphiques → Mes diagrammes → « ＋ Nouveau diagramme », groupe « Évolut
 
 ### Comment mettre plusieurs données dans une même course, ou un dessin par donnée ?
 
-Dans « 📊 Partir des données » : « ＋ Ajouter une donnée ». Tu peux mêler ton arbre, les listes de l’app, une question écrite, un tableau collé ou un CSV, un classeur du Tableur et un diagramme déjà fait, jusqu’à 24 données. ⚙️ règle chacune à part (qui, période, critères, date), × la retire. « Tout dans la même course » les mélange ; « Un dessin par donnée » en montre quatre au plus, côte à côte ou l’un sous l’autre, avec une seule horloge. Les personnes vivantes et confidentielles ne sont jamais comptées.
+Dans « 📊 Partir des données » : « ＋ Ajouter une donnée ». Tu peux mêler ton arbre, les listes de l’app, une question écrite, un tableau collé ou un CSV, un classeur du Tableur et un diagramme déjà fait, jusqu’à 200 données. ⚙️ règle chacune à part (qui, période, critères, date), × la retire. « Tout dans la même course » les mélange ; « Un dessin par donnée » en montre quatre au plus, côte à côte ou l’un sous l’autre, avec une seule horloge. Les personnes vivantes et confidentielles ne sont jamais comptées.
 
 ### Comment mettre en mouvement un diagramme que j’ai déjà fait ?
 
@@ -4334,7 +4330,7 @@ Ouvre le Jeu, choisis « 📅 La bonne date ». Tu reçois un événement de la 
 
 ### Comment jouer au morpion avec mes propres règles ?
 
-Ouvre le Jeu, choisis « ❌ Morpion à règles libres ». Choisis la grille (de 3×3 à 30×30), combien à la suite pour gagner (3, 4, 5…), si les diagonales comptent, la gravité (les pions tombent, comme au « puissance 4 ») ou une grille qui s’agrandit quand on joue au bord. De 2 à 6 joueurs, chacun avec son symbole (❌ ⭕ ⭐ 🌳 ♥…, une lettre ou le portrait d’un ancêtre) et sa couleur ; un joueur peut être l’ordinateur (simple ou moyen). « ↻ Rejouer » lance une nouvelle manche en gardant les scores de la soirée ; « ↶ Annuler le dernier coup » pour se rattraper. Ensembles prêts : Morpion classique, Puissance 4, Cinq à la suite, Grille sans fin. Option « 🧮 Jouer jusqu’à remplir la grille » : on ne s’arrête pas au premier alignement, chaque alignement compte un point (une suite deux fois plus longue en vaut deux), et le plus de points gagne.
+Ouvre le Jeu, choisis « ❌ Morpion à règles libres ». Choisis la grille (de 3×3 à 30×30), combien à la suite pour gagner (3, 4, 5…), si les diagonales comptent, la gravité (les pions tombent, comme au « puissance 4 ») ou une grille qui s’agrandit quand on joue au bord. De 2 à 6 joueurs, chacun avec son symbole (❌ ⭕ ⭐ 🌳 ♥…, une lettre ou le portrait d’un ancêtre) et sa couleur ; un joueur peut être l’ordinateur (simple, moyen, ou fort à deux avec la gravité). « ↻ Rejouer » lance une nouvelle manche en gardant les scores de la soirée ; « ↶ Annuler le dernier coup » pour se rattraper. Ensembles prêts : Morpion classique, Puissance 4, Cinq à la suite, Grille sans fin. Option « 🧮 Jouer jusqu’à remplir la grille » : on ne s’arrête pas au premier alignement, chaque alignement compte un point (une suite deux fois plus longue en vaut deux), et le plus de points gagne.
 
 ### Pousse-cartons : combien de niveaux, et peut-on avoir des conseils sans limite ?
 

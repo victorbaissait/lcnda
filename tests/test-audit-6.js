@@ -801,6 +801,18 @@ $sha=hash('sha256',file_get_contents($argv[4]));try{$o['colis']=filesize(MEDIA_D
             assert.deepEqual(out.split(/\r?\n/).slice(0, 4), ['0 HEAD', '1 CHAR UTF-8', '1 SOUR ESSAI', '1 GEDC']);
             await impOk(Buffer.from(out), 'vieux-utf8.ged'); assert.deepEqual(names(), ['Désiré MAZAUD']);
         });
+        await step('liens : dossier de succession repris d’un fichier tordu — personne n’y devient son propre ancêtre ni son propre conjoint, et c’est dit ; un dossier juste revient entier', async () => {
+            exec("INSERT INTO persons(id, first_name, last_name, living_status) VALUES(1,'Robert','LACOMBE','deceased'),(2,'Jeanne','DURAND','deceased'),(3,'Paul','LACOMBE','deceased'),(4,'Louis','LACOMBE','deceased');INSERT INTO families(id, partner1_id, partner2_id) VALUES(1,1,2),(2,3,NULL);INSERT INTO family_children(family_id, child_id) VALUES(1,3),(2,4)");
+            const w = async b => { const r = await post('successoral_write', b); assert.equal(r.status, 200, JSON.stringify(r.body).slice(0, 300)); return r.body.result; };
+            const id = (await w({ op: 'save', deceased_id: 1, number: '2026-021' })).id; for (const p of [2, 3, 4]) await w({ op: 'attach', case_id: id, person_id: p, role: 'heir' });
+            await w({ op: 'state', id, state: 'clos' }); const a = await w({ op: 'archive_file', id, keep_addresses: 1 }), file = fs.readFileSync(path.join(dir, 'backups', 'succ-archives', a.token));
+            const f = path.join(work, 'boucle.zip'); fs.writeFileSync(f, file); php(`$z=new ZipArchive();$z->open($argv[1]);$j=json_decode($z->getFromName('dossier.json'),true);foreach($j['families'] as &$x){if((int)$x['id']===1){$x['partner2_id']=$x['partner1_id'];}}unset($x);$j['family_children'][]=['family_id'=>2,'child_id'=>1]+$j['family_children'][0];$z->addFromString('dossier.json',json_encode($j));$z->close();`, f);
+            const links = () => [parentsOf('Robert'), parentsOf('Paul'), parentsOf('Louis'), Number(one('SELECT count(*) AS n FROM families WHERE partner1_id=partner2_id').n)];
+            const good = await w({ op: 'reimport', token: (await up('successoral_write', file, a.file, { op: 'reimport_upload' })).body.result.token, to: '' }); assert.deepEqual([good.warnings, links()], [[], [[], ['Robert LACOMBE', 'Jeanne DURAND'], ['Paul LACOMBE'], 0]]);
+            await w({ op: 'reimport_undo', case_id: good.case_id });
+            const bad = await w({ op: 'reimport', token: (await up('successoral_write', fs.readFileSync(f), a.file, { op: 'reimport_upload' })).body.result.token, to: '' });
+            assert.deepEqual(links(), [[], ['Robert LACOMBE'], ['Paul LACOMBE'], 0]); assert.match(bad.warnings.join(' '), /serait en couple avec sa propre fiche/); assert.match(bad.warnings.join(' '), /serait son propre ancêtre/);
+        });
     } finally {
         try { proc.kill('SIGKILL'); } catch (_) { /* déjà arrêté */ }
         try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (_) { /* rien */ }

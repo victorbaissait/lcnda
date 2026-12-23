@@ -14,7 +14,7 @@
     const num = (v, d) => (Number.isFinite(Number(v)) ? Number(v) : d);
     const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
     const hex = (v, d) => (/^#[0-9a-f]{6}$/i.test(v || '') ? String(v).toLowerCase() : d);
-    const r6 = v => Math.round(v * 1e6) / 1e6, clone = o => JSON.parse(JSON.stringify(o));
+    const r6 = v => Math.round(v * 1e6) / 1e6, r5 = v => Math.round(v * 1e5) / 1e5, r3 = v => Math.round(v * 1e3) / 1e3, clone = o => JSON.parse(JSON.stringify(o));
 
     /* ═════════ 1 · 2 couleurs : courbes, balance des blancs, teinte, exposition ═════════ */
     const CHANNELS = ['l', 'r', 'g', 'b'];
@@ -197,10 +197,16 @@
         const N = frames.length, mid = (v, k) => (v[Math.max(0, k - 1)] + 2 * v[k] + v[Math.min(v.length - 1, k + 1)]) / 4, top = (v, k) => Math.max(v[Math.max(0, k - 1)], v[k], v[Math.min(v.length - 1, k + 1)]);
         return [...done, ...open].map(tr => {
             const X = tr.p.map(q => q.cx), Y = tr.p.map(q => q.cy), WW = tr.p.map(q => q.w), HH = tr.p.map(q => q.h); // adouci : la place en moyenne, la taille au plus grand (on déborde plutôt que d'en montrer)
-            const track = tr.p.map((q, k) => ({t: q.t, fx: clamp(mid(X, k) / 100, 0, 1), fy: clamp(mid(Y, k) / 100, 0, 1), w: top(WW, k), h: top(HH, k)})), p0 = track[0];
+            const track = faceThin(tr.p.map((q, k) => ({t: q.t, fx: r5(clamp(mid(X, k) / 100, 0, 1)), fy: r5(clamp(mid(Y, k) / 100, 0, 1)), w: r3(top(WW, k)), h: r3(top(HH, k))}))), p0 = track[0];
             const o = {x: p0.fx * 100 - p0.w / 2, y: p0.fy * 100 - p0.h / 2, w: p0.w, h: p0.h, track, src: 'auto', seen: tr.p.length};
             if (tr.first > 0) o.a = frames[tr.first - 1].t; if (tr.last < N - 1) o.z = frames[tr.last + 1].t; return o;
         }).sort((p, q) => q.seen * q.w * q.h - p.seen * p.w * p.h).slice(0, FACE_MAX).map((o, i) => ({id: `a${i}`, ...o}));
+    }
+    /** un chemin allégé : un point que ses voisins redonnent (à « tol » % de l'image près) s'en va — un visage qui ne bouge pas : deux points au lieu de mille */
+    function faceThin(track, tol = 0.4) {
+        if (track.length < 3) return track; const out = [track[0]], off = (a, b, p) => { const f = (p.t - a.t) / Math.max(1e-6, b.t - a.t), d = (k, m) => Math.abs((a[k] || 0) + ((b[k] || 0) - (a[k] || 0)) * f - (p[k] || 0)) * m; return Math.max(d('fx', 100), d('fy', 100), d('w', 1), d('h', 1)); };
+        for (let a = 0; a < track.length - 1;) { let b = a + 1; while (b + 1 < track.length && b - a < 400) { let ok = true; for (let k = a + 1; k <= b && ok; k++) ok = off(track[a], track[b + 1], track[k]) <= tol; if (!ok) break; b++; } out.push(track[b]); a = b; }
+        return out;
     }
     /** la case d'un visage déplacée ou agrandie au moment « local » : tout son chemin suit (dx, dy en % de l'image ; k : la taille × k) */
     function faceEdit(b, {dx = 0, dy = 0, kw = 1, kh = kw} = {}) {
@@ -318,7 +324,7 @@
     /** les blancs plus longs que minS (seuil : 3 × le 10e centile du volume, comme l'éditeur son) ; keep : le blanc gardé, partagé de chaque côté.
      *  → [{a, b}] en secondes du son : ce qui est À ENLEVER */
     function silenceRanges(x, sr, {minS = 1.5, keep = 0.4, k = 3, floor = 1e-4} = {}) {
-        const hop = Math.max(1, Math.round(sr * 0.02)), rms = frameRms(x, hop), thr = Math.max(floor, percentile(rms, 0.1) * k), out = []; let q = -1;
+        const hop = Math.max(1, Math.round(sr * 0.02)), rms = frameRms(x, hop), thr = Math.max(floor, Math.min(percentile(rms, 0.1) * k, Math.max(0.003, percentile(rms, 0.9) * 0.35 * Math.min(1.25, Math.sqrt(k / 3))))), out = []; let q = -1; // une musique au niveau régulier n'est pas un blanc : le seuil reste loin sous le son fort
         for (let f = 0; f <= rms.length; f++) { const quiet = f < rms.length && rms[f] < thr; if (quiet && q < 0) q = f; if (!quiet && q >= 0) { const a = q * hop / sr, b = Math.min(x.length, f * hop) / sr; if (b - a > minS) out.push({a: Math.round((a + keep / 2) * 1000) / 1000, b: Math.round((b - keep / 2) * 1000) / 1000}); q = -1; } }
         return out.filter(r => r.b - r.a > 0.05);
     }
@@ -544,6 +550,7 @@
             rest.forEach(m => {
                 const k = gkey(m), c = m.c; let o = g.off[k];
                 if (same) { if (o == null || !(Number(c.at) === 0 && at + o < 0)) o = r6(Number(c.at) - at); } // posé ailleurs à la main : c'est sa nouvelle place dans le groupe
+                else if (P.tracks?.find(t => t.id === laneOf(P, c, m.list))?.locked) o = r6(Number(c.at) - at); // 🔒 piste verrouillée : il reste où il est
                 else { if (o == null) o = r6(Number(c.at) - g.at); const n = Math.max(0, r6(at + o)); if (Math.abs(n - c.at) > 1e-6) { c.at = n; moved = true; } }
                 off[k] = o;
             });
@@ -734,7 +741,7 @@
     const snap = P => ({markers: P.markers || [], adj: P.adj || [], groups: P.groups || []});
 
     const api = {clamp, CHANNELS, curveClean, curveLut, wbFromPick, colorClean, colorLuts, applyLuts, chainLuts,
-        ADJ_MAX, adjClean, adjActive, adjFilter, safeZones, gridLines, mirrorClean, PMASK_MODES, pmaskClean, pmaskAt, trackAt, simplify, facesClean, faceAt, boxesFromDetect, FACE_PTS, FACE_MAX, faceTimes, scanFaces, faceLink, faceEdit,
+        ADJ_MAX, adjClean, adjActive, adjFilter, safeZones, gridLines, mirrorClean, PMASK_MODES, pmaskClean, pmaskAt, trackAt, simplify, facesClean, faceAt, boxesFromDetect, FACE_PTS, FACE_MAX, faceTimes, scanFaces, faceLink, faceThin, faceEdit,
         LAYOUTS, layoutCells, cellPlace, SPEED_PRESETS, SPEED_LIST, scurveClean, scurveTable, scurveLen, scurveAt, scurveLocal, scurveRate,
         EQ_BANDS, EQ_PRESETS, EQ_LIST, eqClean, biquadDb, eqCurve, trackMix, peaks, peaksSlice, frameRms, percentile, silenceRanges, cutClip, mergeRanges, struckRanges, lenOf, dtOf, clipPart, cutRanges, cutMap, laneOf, cutTimeline,
         hist, histDiff, sceneCuts, MARK_COLORS, markersClean, nextMarker, SHUTTLE, shuttle, makeHistory, slip, roll, slide,

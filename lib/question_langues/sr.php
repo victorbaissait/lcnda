@@ -43,7 +43,7 @@ foreach ([11 => 'jedanaest', 12 => 'dvanaest', 13 => 'trinaest', 14 => 'cetrnaes
 
 // ── les mots seuls (français => toutes les formes, sans accents ; seulement l'ékavien : « prepare » y ramène le reste)
 $words = [
-    '' => 'mi nam pokazi pokazite nadi nadite pronadi pronadite prikazi prikazite navedi navedite nabroj nabrojte izlistaj reci recite kazi kazite zelim hocu znati videti takode svoj svoja svoje svog svoga svojoj svom svojim svojih svoji svoju ukupno svega zajedno uopste jos vec samo zapravo postoji postoje tada onda negde',
+    '' => 'neko netko neki neka mi nam pokazi pokazite nadi nadite pronadi pronadite prikazi prikazite navedi navedite nabroj nabrojte izlistaj reci recite kazi kazite zelim hocu znati videti takode svoj svoja svoje svog svoga svojoj svom svojim svojih svoji svoju ukupno svega zajedno uopste jos vec samo zapravo postoji postoje tada onda negde',
     'qui' => 'ko koga kome kim', 'quels' => 'koji koja koje kojih kojeg kojega kojem kojemu kojoj kojim kojima koju kom kog kakav kakva kakvo kakvi kakve kakvih ciji cija cije cijih sta', 'quand' => 'kada kad', 'où' => 'gde odakle kuda', 'comment' => 'kako', 'pourquoi' => 'zasto',
     'a' => 'ima', 'ont' => 'imaju', 'avait' => 'imao imala imalo', 'avaient' => 'imali imale', 'aurait' => 'bi',
     'de' => 'od iz', 'et' => 'i', 'ou' => 'ili', 'avec' => 'sa s', 'sans' => 'bez', 'pas' => 'nije nisu ne nema nemaju', 'jamais' => 'nikad nikada', 'aucun' => 'nijedan nijedna nijedno nijednog nijedne niko nikoga', 'mais' => 'ali', 'sauf' => 'osim sem',
@@ -408,7 +408,7 @@ return [
             ['najcesc(?:a|i|e|ih|im|u)(?= (?:(?:zensk|musk)\p{L}{1,2} )?(?:ime|prezime|zanima|profesij|zanat|mest|mesec))|najcesc(?:a|i|ih|im)|(?:najrasprostranjenij|najpopularnij|najuobicajenij|najzastupljenij)(?:i|a|e|ih)', 'les plus fréquents'], ['najcesce|najvise(?! \d)', 'le plus'],
             ['zensk(?:a|ih|o|im) ime(?:na|nima)?|imena zena', 'prénoms des femmes'], ['musk(?:a|ih|o|im) ime(?:na|nima)?|imena muskaraca', 'prénoms des hommes'], ['(?:licn(?:a|o|ih) )?ime(?:na|nima|nu|nom)?', 'prénoms'], ['prezime(?:na|nima|nu|nom)?', 'noms'],
             ["(?:,? ?$rel |ko )?(?:$wed|u braku) (?:dvaput|triput|[2-9] puta|vise puta|vise od jednom|nekoliko puta|(?:po )?drugi put)", ' remariés'],
-            ['stogodisnj(?:ak|aci|aka|akinj(?:a|e))|(?:ko )?(?:doziv(?:eo|ela|eli)|napuni(?:o|la|li)|navrsi(?:o|la|li)) stotu(?: godinu)?', 'centenaires'], ["(?:ko )?nasled(?:uje|uju|io|ila|ili)(?= $E)", 'héritiers de'],
+            ['stogodisnj(?:ak|aci|aka|akinj(?:a|e))|(?:ko )?(?:doziv(?:eo|ela|eli)|napuni(?:o|la|li)|navrsi(?:o|la|li)) stotu(?: godinu)?', 'centenaires'], ["(?:ko )?nasled(?:uje|uju|io|ila|ili)(?= $E)", 'héritiers de'], ['bracn(?:i|og|ih) par(?:ovi|ova|a|u)?', 'couple'],
             ["(?:van|izvan)(?: granica)?(?= $E)", 'hors de'], ['(?:van|izvan) braka', 'hors mariage'], ['u (?:inostranstvu|inozemstvu)|van zemlje', "à l'étranger"],
             // les personnes qui… (« ljudi koji su rođeni… ») ; « rođeni brat » = un frère, pas « né »
             ["roden(?:i|a|e|og|u|oj|ih|om)(?= (?:brat|brac|sest))", ''],

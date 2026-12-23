@@ -564,9 +564,9 @@
             UIx().menuAt?.(b, [{icon: '↗', label: i18n('Voir ses correspondances'), run: () => { filt().group = g.id; go('matches'); }}, ro ? null : {icon: '✎', label: i18n('Modifier'), run: () => groupDialog(g)},
                 ro ? null : '-', ro ? null : {icon: '🗑', label: i18n('Supprimer'), danger: true, run: async () => { const r = await post('delete_dna_group', {id: g.id}); await refresh(); undoRestore(i18n('Groupe « {name} » supprimé', {name: g.name}), r.result?.undo, () => post('delete_dna_group', {id: g.id})); }}].filter(Boolean), {title: `« ${g.name.slice(0, 50)} »`}); }));
         root.querySelectorAll('[data-dna-gmatches]').forEach(b => b.addEventListener('click', () => { filt().group = Number(b.dataset.dnaGmatches); go('matches'); }));
-        root.querySelector('[data-dna-leedsmake]')?.addEventListener('click', async () => { const L = leeds(Number(filt().kit) || 0);
+        root.querySelector('[data-dna-leedsmake]')?.addEventListener('click', async e => { const L = leeds(Number(filt().kit) || 0), b = e.currentTarget; b.disabled = true; // double clic : chaque groupe une seule fois
             try { for (const [i, c] of L.clusters.entries()) { const name = `Leeds ${i + 1} (${c.seed.name})`, old = data.groups.find(g => g.name === name); const gid = old ? old.id : (await post('save_dna_group', {name, color: PALETTE[i % PALETTE.length], notes: i18n('Créé par la méthode de Leeds autour de {name} ({cm} cM).', {name: c.seed.name, cm: fmt(c.seed.shared_cm)})})).result.id; await post('bulk_dna_matches', {ids: c.members.map(m => m.id), add_group: gid}); }
-                toast(`${plural(L.clusters.length, 'groupe créé', 'groupes créés')}.`); await refresh(); } catch (e) { toast(e.message, 'error'); } });
+                toast(`${plural(L.clusters.length, 'groupe créé', 'groupes créés')}.`); await refresh(); } catch (e) { toast(e.message, 'error'); } finally { b.disabled = false; } });
     }};
 
     /* ═════════ 🔗 Groupes automatiques (façon « AutoCluster ») ═════════
@@ -636,11 +636,11 @@
         root.querySelector('[data-auto-kit]')?.addEventListener('change', e => { filt().kit = Number(e.target.value); go('auto'); });
         root.querySelectorAll('[data-auto-p]').forEach(i => i.addEventListener('change', () => { const p = prefs(); p[i.dataset.autoP] = num(i.value); savePrefs(p); go('auto'); }));
         if (kit() && treeKit !== kit()) loadTree(kit()).then(() => { if (S().adnTab === 'auto') go('auto'); });
-        root.querySelector('[data-auto-make]')?.addEventListener('click', async () => { const A2 = autoClusters(kit(), tree);
+        root.querySelector('[data-auto-make]')?.addEventListener('click', async e => { const A2 = autoClusters(kit(), tree), b = e.currentTarget; b.disabled = true;
             try { for (const c of A2.clusters) { const name = `Grappe ${c.k + 1} (${c.members[0].name})`, old = data.groups.find(g => g.name === name);
                 const gid = old ? old.id : (await post('save_dna_group', {name, color: c.color, side: c.side, ancestor: c.couple ? coupleLabel(c.couple, tree) : '', notes: i18n('Groupe automatique : {n} correspondances qui se correspondent entre elles.', {n: c.members.length})})).result.id;
                 await post('bulk_dna_matches', {ids: c.members.map(m => m.id), add_group: gid}); if (c.side) await post('bulk_dna_matches', {ids: c.members.filter(m => !m.side).map(m => m.id), side: c.side}); }
-                toast(i18n(A2.clusters.length > 1 ? '{n} groupes créés ou mis à jour.' : '{n} groupe créé ou mis à jour.', {n: fmt(A2.clusters.length)})); await refresh(); } catch (e) { toast(e.message, 'error'); } });
+                toast(i18n(A2.clusters.length > 1 ? '{n} groupes créés ou mis à jour.' : '{n} groupe créé ou mis à jour.', {n: fmt(A2.clusters.length)})); await refresh(); } catch (e) { toast(e.message, 'error'); } finally { b.disabled = false; } });
     }};
 
     /* ═════════ 📍 Placement probable d'un cousin ═════════

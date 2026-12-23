@@ -280,6 +280,39 @@ step('GIF d’un film : les images ne restent pas toutes en mémoire, et le fich
     const { X, draw, peak } = exportOf(), all = Array.from({ length: 400 }, (_, k) => { const d = new Uint8ClampedArray(160 * 90 * 4); for (let i = 0; i < d.length; i++) d[i] = ((i >> 4) * 7 + k * (3 + (i & 3) * 5)) & 255; return d; }), whole = Buffer.from(X.gif({ w: 160, h: 90, frames: all, delay: 10 })); all.length = 0;
     for (const make of [() => X.makeGif({ scenes: [{}], dur: 40 }, { W: 160, H: 90, fps: 10 }), () => X.encodeFrames({ W: 160, H: 90, fps: 10, total: 40, format: 'gif', draw })]) { peak(); const m0 = process.memoryUsage().arrayBuffers, r = await make(); assert.ok(Buffer.from(r.blob.p[0]).equals(whole), 'le même fichier'); assert.ok(peak() - m0 < 20e6, `mémoire des images : ${Math.round((peak() - m0) / 1e6)} Mo`); }
 });
+step('carte libre : un calque qui ne se charge pas ne fait plus redessiner la carte (ni appeler le serveur) sans fin', async () => {
+    const quiet = { error() {}, log() {}, warn() {} }, noop = () => {}; let asked = 0;
+    const sb = { window: {}, console: quiet, setTimeout, clearTimeout, setInterval, clearInterval, Intl, Math, JSON, Date, Promise, TextDecoder, TextEncoder, Blob, Response, document: { addEventListener: noop, documentElement: { lang: 'fr', dataset: {}, classList: { contains: () => false } }, querySelector: () => null, querySelectorAll: () => [] }, localStorage: { getItem: () => null, setItem: noop } };
+    Object.assign(sb.window, { LCNDA_APP: { api: async () => { asked++; await new Promise(r => setTimeout(r, 5)); throw new Error('Introuvable.'); }, state: {} }, LCNDA_EXT: {}, document: sb.document, localStorage: sb.localStorage, addEventListener: noop }); vm.createContext(sb);
+    const src = fs.readFileSync(path.join(JS, 'heritage-carte-libre.js'), 'utf8'); for (const [f, code] of [['heritage-diagrams-render.js'], ['heritage-carte-libre.js', src.replace('const carteLibre = {open,', 'const carteLibre = {loadLayer, open,')], ['heritage-cartes-separees.js']]) vm.runInContext(code || fs.readFileSync(path.join(root, 'assets/js', f), 'utf8'), sb, { filename: f });
+    const C = sb.window.LCNDA_EXT.carteLibre, a = src.indexOf('function drawMap('), b = src.indexOf('\n', src.indexOf('drawT = setTimeout(', a)); assert.equal(typeof C.loadLayer, 'function'); assert.ok(a > 0 && b > a);
+    for (const [quoi, layer] of [['lignes rangées introuvables', { store: { set: 999999, map: 0 } }], ['source qui n’existe plus', { source: 'nexistepas' }]]) {
+        const spec = C.normalize({ title: 'Essai', layers: [{ id: 'a1', type: 'points', name: 'Lieux', ...layer }] }), el = { isConnected: true }; let draws = 0; asked = 0;
+        const mapBox = { innerHTML: '', style: {}, querySelector: () => ({ getAttribute: () => (/data-cl-pending="([^"]*)"/.exec(mapBox.innerHTML) || [])[1] || null }) };
+        const drawMap = new Function('renderSync', 'spec', 'mapBox', 'layerOf', 'loadLayer', 'el', 'drawLayers', `let drawT = 0; ${src.slice(a, b)}\n}; return drawMap;`)((...x) => { draws++; return C.renderSync(...x); }, spec, mapBox, id => spec.layers.find(L => L.id === id), C.loadLayer, el, noop);
+        drawMap(); await new Promise(r => setTimeout(r, 2000)); el.isConnected = false; assert.ok(draws >= 2 && draws <= 10 && asked <= 10, `${quoi} : ${draws} dessins et ${asked} demandes en 2 secondes`);
+    }
+});
+step('double clic sur « ⧉ » (un livre, un modèle de tableau) : une seule copie, et le bouton resert ensuite', async () => {
+    const late = v => new Promise(r => setTimeout(() => r(v), 20));
+    for (const [f, sel, from, to, data] of [['heritage-layout.js', 'button', "dlg.addEventListener('click', async e => {\n            const b = e.target.closest('button');", "\n        });", { dup: '7' }], ['heritage-boards-plus-b.js', '[data-bpb-m]', "list.addEventListener('click', async e => {\n            const b0 = e.target.closest('[data-bpb-m]');", "\n        });", { bpbM: 'dup', t: 'x' }]]) {
+        const src = fs.readFileSync(path.join(JS, f), 'utf8'), a = src.indexOf(from), b = src.indexOf(to, a) + to.length; assert.ok(a > 0 && b > a, f);
+        let click = null, copies = 0; const on = { addEventListener: (t, fn) => { click = fn; } }, button = { dataset: data }, press = () => click({ target: { closest: s => (s === sel ? button : null) } });
+        new Function('dlg', 'list', 'api', 'post', 'toast', 'draw', 'paint', 'i18n', 'all', src.slice(a, b))(on, on, () => late({ name: 'Livre MAZAUD', doc: {} }), () => { copies++; return late({}); }, () => {}, () => late(), () => late(), s => s, { builtin: [], mine: [{ tkey: 'x', name: 'Modèle' }] });
+        await Promise.all([press(), press(), press()]); assert.equal(copies, 1, `${f} : ${copies} copies pour un triple clic`); await press(); assert.equal(copies, 2, f + ' : le bouton resert');
+    }
+});
+step('l’atelier de niveaux ne garde pas ⌘Z pour lui une fois quitté', () => {
+    const src = fs.readFileSync(path.join(JS, 'app-jeu-atelier-niveaux.js'), 'utf8'), end = '}, {...sig, capture: true});', b = src.indexOf(end) + end.length, a = src.lastIndexOf('window.addEventListener(', b); assert.ok(a > 0 && b > a);
+    let handler = null, undone = 0, shown = true; const ws = { offsetParent: {}, isConnected: true, dataset: {}, querySelector: s => (s === '.atn' && shown ? {} : null), contains: () => true }, here = new Function('ws', 'return ' + src.match(/const here = ([^;]+);/)[1])(ws);
+    new Function('ws', 'window', 'document', 'undo', 'redo', 'view', 'here', 'sig', src.slice(a, b))(ws, { addEventListener: (t, f) => { handler = f; } }, { querySelector: () => null, body: {} }, () => undone++, () => {}, 'atelier', here, {});
+    const press = () => { let kept = false; handler({ key: 'z', metaKey: true, target: { closest: () => null }, preventDefault() {}, stopPropagation() { kept = true; } }); return kept; };
+    assert.equal(press(), true, 'dans l’atelier : le geste'); assert.equal(undone, 1); shown = false; assert.equal(press(), false, 'une autre page est à l’écran : la touche est à l’app'); assert.equal(undone, 1);
+    assert.ok(!/\bws\.dataset\.ownUndo/.test(src), 'la marque va sur l’atelier, jamais sur la page');
+});
+step('« Annuler » dans le choix d’un fichier (l’événement « cancel » remonte jusqu’à la fenêtre) ne ferme pas l’outil', () => {
+    for (const [f, d] of [['heritage-vector.js', 'dlg'], ['heritage-carte-libre.js', 'el'], ['heritage-carte-libre-outils.js', 'el'], ['heritage-layout.js', 'dl'], ['heritage-studio-av.js', 'dl'], ['heritage-studio.js', 'dlg']]) assert.ok(fs.readFileSync(path.join(JS, f), 'utf8').includes(`${d}.addEventListener('cancel', e => { if (e.target !== ${d}) return;`), f);
+});
 step('des listes très longues (plan d’architecte, long parcours, cent mille lieux) passent jusqu’au bout', async () => {
     const D = require(path.join(JS, 'heritage-house-dxf.js')), S = require(path.join(JS, 'heritage-carte-libre-sig.js')), F = require(path.join(JS, 'app-carte-formats-core.js')), { classBreaks } = require(path.join(JS, 'heritage-carte-libre-qgis3.js'));
     const plan = n => ({ units: 0, polys: [], texts: [], skipped: {}, layers: ['MURS'], lines: Array.from({ length: n }, (_, i) => ({ layer: 'MURS', a: [(i % 300) * 9, Math.floor(i / 300) * 9], b: [(i % 300) * 9 + 8, Math.floor(i / 300) * 9 + 7] })) });
@@ -389,6 +422,13 @@ if (!process.argv.includes('--node')) {
         await setup('patience'); await until(() => !!document.querySelector('.jf-patience #jf-setup-form')); await page.click('#jf-setup-form [type=submit]'); await until(() => !!document.querySelector('.pc-board')); await sleep(900); await noFiche(() => page.locator('.pc-board').click({ position: { x: 5, y: 5 } }));
         await setup('cartons'); await until(() => !!document.querySelector('[data-atn-open="atelier"]')); await page.click('[data-atn-open="atelier"]'); await until(() => !!document.querySelector('[data-atn-board]')); await page.click('[data-atn-el="carton"]');
         const cell = () => page.locator('[data-atn-board] .atn-c').nth(20).getAttribute('aria-label'), before = await cell(); await noFiche(async () => { await page.locator('[data-atn-board] .atn-c').nth(20).click(); await sleep(500); assert.notEqual(await cell(), before, 'le carton est posé'); }); assert.equal(await cell(), before, 'atelier : le carton est retiré');
+        await page.locator('[data-atn-board] .atn-c').nth(20).click(); await sleep(400); const steps = () => js(() => LCNDA_ATELIER_NIVEAUX._state().ed.undo.length), n = await steps(); await js(() => LCNDA_APP.setModule('faq')); await sleep(900); await page.keyboard.press('ControlOrMeta+z'); await sleep(400); assert.equal(await steps(), n, 'atelier quitté : ⌘Z n’y touche plus'); await js(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+    });
+    web('« Annuler » dans le choix d’un fichier : la fenêtre de l’outil reste ouverte', async () => {
+        const quit = sel => js(q => { document.querySelector(q).dispatchEvent(new Event('cancel', { bubbles: true })); }, sel); // ce que le navigateur envoie quand on ferme le choix d'un fichier sans rien choisir
+        await js(() => { LCNDA_EXT.openVectorEditor(); }); await until(() => !!document.querySelector('.vx-dlg[open] [data-vx-file]')); await sleep(900); await quit('.vx-dlg[open] [data-vx-file]'); await sleep(600); assert.equal(await js(() => document.querySelectorAll('dialog[open]').length), 1, 'dessin vectoriel : toujours ouvert, aucune question');
+        await js(() => { document.querySelectorAll('dialog[open]').forEach(d => { d.close(); d.remove(); }); LCNDA_EXT.carteLibre.openTool({ name: 'Carte MAZAUD' }); }); await sleep(1500); await js(() => { const f = document.createElement('input'); f.type = 'file'; f.id = 'essai-fichier'; document.querySelector('dialog.cl-tool[open]').appendChild(f); }); await quit('#essai-fichier'); await sleep(500);
+        assert.ok(await js(() => !!document.querySelector('dialog.cl-tool[open]')), 'carte libre : toujours ouverte'); await js(() => document.querySelectorAll('dialog[open]').forEach(d => { d.close(); d.remove(); }));
     });
     web('serveur arrêté : fermer le studio d’animation ou la carte demande avant de perdre le travail', async () => {
         await T.anim.open(); await T.anim.ready(); await sleep(2500); await T.anim.change(3); B.cut(); B.back2 = async () => { await B.back(); B.back2 = null; };

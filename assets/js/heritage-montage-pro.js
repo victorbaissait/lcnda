@@ -724,7 +724,7 @@
                 const {W, H} = fr[0], q = TP(fr, fx * W, fy * H); q.slice(1).forEach(([x, y], i) => pts.push({t: Math.round(ts[i + 1] * 1000) / 1000, fx: x / W, fy: y / H})); fx = q.at(-1)[0] / W; fy = q.at(-1)[1] / H; first = fr.at(-1);
             }
         }
-        pts.sort((p, q) => p.t - q.t); return {...b, x: pts[0].fx * 100 - b.w / 2, y: pts[0].fy * 100 - b.h / 2, track: pts};
+        pts.sort((p, q) => p.t - q.t); return {...b, x: pts[0].fx * 100 - b.w / 2, y: pts[0].fy * 100 - b.h / 2, track: E().faceThin(pts, 0.2)};
     }
     async function facesDialog(c) {
         const P = C.P, video = isVideo(P, c), from = Number(c.from) || 0, to = Math.max(from + 0.1, Number(c.to) || from + 1); let rd; try { rd = await frameReader(P, c, 960); } catch (e) { return toast(e.message, 'error'); }
@@ -770,7 +770,7 @@
             else { const f = drag.f0, w = clamp(f.w + px - drag.px, 1, 100), h = clamp(f.h + py - drag.py, 1, 100); boxes[pick] = E().faceEdit(drag.b0, {kw: w / f.w, kh: h / f.h, dx: (w - f.w) / 2, dy: (h - f.h) / 2}); }
             paint();
         });
-        cv.addEventListener('pointerup', () => { if (!drag) return; const r = drag; drag = null; if (r.mode === 'new' && r.w >= 6 && r.h >= 6) { boxes.push({id: `f${Date.now() % 1e6}${boxes.length}`, x: r.x / cv.width * 100, y: r.y / cv.height * 100, w: r.w / cv.width * 100, h: r.h / cv.height * 100, at: cur, fresh: true}); pick = boxes.length - 1; } list(); paint(); });
+        cv.addEventListener('pointerup', () => { if (!drag) return; const r = drag; drag = null; if (r.mode === 'new' && r.w >= 6 && r.h >= 6) { boxes.push({id: `f${Date.now() % 1e6}${boxes.length}`, x: r.x / cv.width * 100, y: r.y / cv.height * 100, w: r.w / cv.width * 100, h: r.h / cv.height * 100, at: cur, fresh: true}); pick = boxes.length - 1; } else if (r.mode !== 'new' && boxes[pick]?.fresh) boxes[pick].at = cur; list(); paint(); }); // déplacée à un autre moment : elle suit depuis là
         d.addEventListener('click', async e => {
             const z = e.target.closest('[data-mtp-fz]'); if (z && !job) { const [op, n] = z.dataset.mtpFz.split(':'), i = Number(n), b = boxes[i]; if (!b) return;
                 if (op === 'del') { boxes.splice(i, 1); pick = -1; } else { pick = i; if (op !== 'see') boxes[i] = E().faceEdit(b, {kw: op === 'more' ? 1.15 : 1 / 1.15}); }

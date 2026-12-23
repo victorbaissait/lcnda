@@ -1,0 +1,39 @@
+fr ¦ cs ¦ sv ¦ da
+# Mots à deux sens : le même mot français, une autre traduction selon l’endroit (« contexte|Mot », ou le mot avec son pictogramme)
+# Jeux : une partie qu’on joue (pas la partie d’un morceau)
+↺ Nouvelle partie ¦ ↺ Nová hra ¦ ↺ Nytt spel ¦ ↺ Nyt spil
+🔄 Nouvelle partie ¦ 🔄 Nová hra ¦ 🔄 Nytt spel ¦ 🔄 Nyt spil
+▶ Nouvelle partie ¦ ▶ Nová hra ¦ ▶ Nytt spel ¦ ▶ Nyt spil
+🔁 Nouvelle partie ¦ 🔁 Nová hra ¦ 🔁 Nytt spel ¦ 🔁 Nyt spil
+# Réglages avancés (pas « avancé d’un cran »)
+✨ Avancé ¦ ✨ Pokročilé ¦ ✨ Avancerat ¦ ✨ Avanceret
+# Coupé = éteint, arrêté (pas « coupé » du blason)
+correcteur|Coupé ¦ Vypnuto ¦ Av ¦ Fra
+eteint|Coupé ¦ Vypnuto ¦ Av ¦ Fra
+# Rendu : un objet prêté est rendu ; un travail est à rendre (pas le rendu d’une image)
+pret|Rendu ¦ Vráceno ¦ Återlämnat ¦ Returneret
+echeance|Rendu ¦ Odevzdání ¦ Inlämning ¦ Aflevering
+# Vierge = vide, à remplir (pas la constellation)
+vide|Vierge ¦ Prázdné ¦ Tomt ¦ Tom
+# Lire, lecture : un texte, un document (pas un son ni une vidéo)
+texte|Lire ¦ Číst ¦ Läs ¦ Læs
+👁 Lire ¦ 👁 Číst ¦ 👁 Läsa ¦ 👁 Læse
+📖 Lire ¦ 📖 Číst ¦ 📖 Läs ¦ 📖 Læs
+texte|Lecture ¦ Čtení ¦ Läsning ¦ Læsning
+theatre|Lecture ¦ Čtení ¦ Uppläsning ¦ Oplæsning
+# Diffusion : faire connaître un site ; passer à la télévision (pas la lumière diffuse)
+🚀 Diffusion ¦ 🚀 Zveřejnění ¦ 🚀 Spridning ¦ 🚀 Udbredelse
+tele|Diffusion ¦ Vysílání ¦ Sändning ¦ Udsendelse
+# Indice : ce qui met sur la voie (le mot seul) ; un coup de pouce dans un jeu ; le petit chiffre en bas (typographie)
+typo|Indice ¦ Dolní index ¦ Nedsänkt ¦ Sænket skrift
+jeu|Indice ¦ Nápověda ¦ Ledtråd ¦ Hint
+💡 Un indice ¦ 💡 Nápověda ¦ 💡 En ledtråd ¦ 💡 Et hint
+# Planche à découper aux ciseaux (pas celle de la cuisine)
+papier|Planche à découper ¦ Vystřihovánka ¦ Klippark ¦ Klippeark
+# Reçu : un envoi, un document est arrivé (le mot seul) ; un compagnon est reçu, admis
+compagnon|Reçu ¦ Přijat ¦ Antagen ¦ Optaget
+# Séjour : passer quelques jours quelque part (pas la pièce de la maison)
+visite|Séjour ¦ Pobyt ¦ Vistelse ¦ Ophold
+＋ Séjour ¦ ＋ Pobyt ¦ ＋ Vistelse ¦ ＋ Ophold
+# Personne = aucun (pas « une personne »)
+aucun|Personne ¦ Nikdo ¦ Ingen ¦ Ingen

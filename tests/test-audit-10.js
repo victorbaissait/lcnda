@@ -315,5 +315,18 @@ const clean = (r, what) => { assert.ok(r.j, `${what} : une réponse JSON (${r.st
         assert.ok(r, 'une réponse, pas une attente sans fin'); assert.equal(r.info.ok, false); assert.match(r.info.error, /Pas de réponse/);
     });
 
+    await t('panneau « À côté » : cinquante ouvertures et fermetures ne laissent aucune minuterie en marche', async () => {
+        const src = fs.readFileSync(path.join(root, 'assets/js/app.js'), 'utf8'), a = src.indexOf('function openSidePanel('), b = src.indexOf('function bindSidePanelButton('); assert.ok(a > 0 && b > a);
+        let here = null, seq = 0; const timers = new Map(), cl = {add() {}, remove() {}, toggle() {}, contains: () => false};
+        const elem = () => ({style: {setProperty() {}}, classList: cl, dataset: {}, addEventListener() {}, append() {}, contentDocument: null});
+        const panel = () => { const p = elem(); p.remove = () => { here = null; }; Object.defineProperty(p, 'isConnected', {get: () => here === p}); return p; };
+        const ctx = {window: {innerWidth: 1440, innerHeight: 900, open() {}}, localStorage: {getItem: () => null, setItem() {}}, viewSnapshot: () => ({}), viewUrl: () => 'about:blank', applyViewSnapshot() {}, setModule() {},
+            document: {createElement: panel, body: {append(p) { here = p; }, contains: p => here === p, style: {setProperty() {}}, classList: cl}}, $: s => (s === '#side-panel' ? here : elem()), $$: () => [],
+            setInterval: f => { timers.set(++seq, f); return seq; }, clearInterval: i => timers.delete(i), getComputedStyle: () => ({getPropertyValue: () => ''})};
+        const vm = require('vm'); vm.createContext(ctx); vm.runInContext(src.slice(a, b) + ';this.ouvre=openSidePanel;this.ferme=closeSidePanel;', ctx); const tic = () => { for (const f of [...timers.values()]) f(); };
+        for (let i = 0; i < 50; i++) { ctx.ouvre(); assert.ok(here); ctx.ferme(); }
+        tic(); assert.equal(timers.size, 0, 'panneau fermé : plus rien en marche'); ctx.ouvre(); tic(); assert.equal(timers.size, 1, 'panneau ouvert : son titre suit toujours');
+    });
+
     await t('le journal du serveur reste sans erreur PHP', async () => { const w = [...new Set(s.log().match(/PHP (?:Warning|Fatal|Notice|Deprecated)[^\n]{0,200}/g) || [])]; assert.deepEqual(w, []); });
 })().catch(e => { failed++; console.error(e); }).finally(() => { for (const x of servers) { try { x.kill('SIGTERM'); } catch (_) {} } setTimeout(() => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (_) {} console.log(`${passed} réussis, ${failed} en échec`); process.exit(failed ? 1 : 0); }, 300); });

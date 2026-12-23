@@ -89,10 +89,13 @@ const t = async (name, fn) => { try { await fn(); console.log('✓', name); } ca
     const SCREENS = [['look_theme', settings('look_theme')], ['look_portraits', settings('look_portraits')], ['look_msgs', settings('look_msgs')],
         ['look_layouts', settings('look_layouts')], ['nav_menus', settings('nav_menus')], ['designs', settings('designs')], ['tableau de bord', dashboard]];
     const SAMPLE = /1922|1999|LEROY|Buttes-Chaumont|#3851|#1$|MARTIN|DURAND|FAURE|BORIE/; // fausses données des aperçus et de l’arbre d’essai
+    // la licence du Service public de Wallonie (SPW, fonds de carte) : ses mots exacts, « pour toute finalité », sont cités en français puis traduits
+    // entre parenthèses. Seuls ces mots sont retirés avant l’examen : le reste de la phrase doit être traduit
+    const official = s => (/^(↗ )?SPW\s?:/.test(s) ? s.replace('« pour toute finalité »', '') : s);
     try {
         if (PROBE) {
             const isFr = REMAIN.make(PROBE), { page, errors, ctx } = await open(PROBE);
-            for (const [name, go] of SCREENS) { await go(page); const left = (await texts(page, '#workspace, #sidebar-content, #sidebar-footer')).filter(isFr); console.log(`\n══ ${name} (${left.length})`); left.forEach(s => console.log(s)); }
+            for (const [name, go] of SCREENS) { await go(page); const left = (await texts(page, '#workspace, #sidebar-content, #sidebar-footer')).filter(x => isFr(official(x))); console.log(`\n══ ${name} (${left.length})`); left.forEach(s => console.log(s)); }
             console.log('\nerreurs JS :', errors); await ctx.close(); return;
         }
         await t('français : rien ne change, aucune erreur', async () => {
@@ -105,7 +108,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓', name); } ca
         });
         for (const l of ['de', 'pl', 'en']) await t(`${l} : Apparence et tableau de bord presque sans français (au plus ${MAX_PER_SCREEN} par écran)`, async () => {
             const isFr = REMAIN.make(l), { page, errors, ctx } = await open(l), bad = {};
-            for (const [name, go] of SCREENS) { await go(page); const left = (await texts(page, '#workspace, #sidebar-content, #sidebar-footer')).filter(isFr).filter(x => !SAMPLE.test(x)); if (left.length > MAX_PER_SCREEN) bad[name] = left; }
+            for (const [name, go] of SCREENS) { await go(page); const left = (await texts(page, '#workspace, #sidebar-content, #sidebar-footer')).filter(x => isFr(official(x))).filter(x => !SAMPLE.test(x)); if (left.length > MAX_PER_SCREEN) bad[name] = left; }
             assert.deepEqual(bad, {}); assert.deepEqual(errors, []); await ctx.close();
         });
     } finally { await browser.close(); srv.kill(); fs.rmSync(tmp, { recursive: true, force: true }); }

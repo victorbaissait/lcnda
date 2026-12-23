@@ -379,9 +379,9 @@
             if (e.key === 'Escape' && ed.rectA >= 0) { ed.rectA = -1; ed.rectB = -1; drawBoard(); }
         }, sig);
         // ⌘Z : l'atelier, avant le raccourci de l'app (« Annuler la dernière modification d'une fiche », app.js, écouté en capture sur document) ; data-own-undo : le ⌘Z du menu aussi
-        ws.dataset.ownUndo = 'screen';
+        ws.querySelector('.atn').dataset.ownUndo = 'screen'; // sur l'atelier, pas sur la page : la marque part avec lui
         window.addEventListener('keydown', e => {
-            if (!ws?.isConnected || !ws.offsetParent || view !== 'atelier' || !(e.ctrlKey || e.metaKey) || e.altKey || document.querySelector('dialog[open]')) return;
+            if (!here() || !ws.offsetParent || view !== 'atelier' || !(e.ctrlKey || e.metaKey) || e.altKey || document.querySelector('dialog[open]')) return;
             if (!(ws.contains(e.target) || e.target === document.body) || e.target.closest('input, textarea, select, [contenteditable]')) return;
             const k = String(e.key).toLowerCase(); if (k !== 'z' && k !== 'y') return;
             e.preventDefault(); e.stopPropagation(); if (k === 'z' && !e.shiftKey) undo(); else redo();

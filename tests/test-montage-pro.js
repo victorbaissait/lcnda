@@ -60,6 +60,8 @@ const t = async (name, fn) => { try { if (before) await before(); await fn(); co
         const cmd = k => p.evaluate(k => [...document.querySelectorAll('dialog[open]')].find(d => d.__montage).querySelector(`[data-mt-cmd="${k}"]`).click(), k);
         const set = (fn, arg) => p.evaluate(([m, f, a]) => { const X = eval(m); (0, eval)(`(${f})`)(X, a); return X.eng.seek(X.eng.t); }, [mt, fn.toString(), arg ?? null]);
         const top = '[...document.querySelectorAll("dialog[open]")].at(-1)';
+        // une étape dans ↶ (set() change le projet sans l'historique) : une piste cachée puis remontrée
+        const etape = async () => { for (let i = 0; i < 2; i++) await p.evaluate(() => [...document.querySelectorAll('dialog[open]')].find(d => d.__montage).querySelector('[data-mt-tvis]').click()); await p.waitForTimeout(600); };
         before = () => p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => { if (!d.__montage) d.close(); })).catch(() => {}); // une fenêtre restée ouverte par un essai raté ne gêne pas le suivant
         const closeTop = () => p.evaluate(s => { const d = eval(s); if (!d.__montage) d.close(); }, top);
         await t('CSP stricte envoyée ; les menus du montage ont les nouveautés', async () => {
@@ -165,7 +167,7 @@ const t = async (name, fn) => { try { if (before) await before(); await fn(); co
             await p.getByRole('button', { name: '↶ Annuler' }).last().click(); await until(m => eval(m).P.v1.length === 1, mt);
         });
         await t('15 🤫 silences d’une piste son : partout en même temps (images, son et titre raccourcis ensemble), ou un trou ; ↶ Annuler rend tout', async () => {
-            await set(X => { const a = X.P.tracks.find(t => t.kind === 'a').id, tx = X.P.tracks.find(t => t.kind === 't').id; X.P.v1 = [{ id: 'vi', s: 1, from: 0, to: 4, tr: { type: 'none', d: 1 }, look: {}, vol: 1 }]; X.P.audio = [{ id: 'au', s: 2, track: a, at: 0, from: 0, to: 4, vol: 1 }]; X.P.texts = [{ id: 'tt', track: tx, at: 0, dur: 4, text: 'Voix', size: 6 }]; });
+            await set(X => { const a = X.P.tracks.find(t => t.kind === 'a').id, tx = X.P.tracks.find(t => t.kind === 't').id; X.P.v1 = [{ id: 'vi', s: 1, from: 0, to: 4, tr: { type: 'none', d: 1 }, look: {}, vol: 1 }]; X.P.audio = [{ id: 'au', s: 2, track: a, at: 0, from: 0, to: 4, vol: 1 }]; X.P.texts = [{ id: 'tt', track: tx, at: 0, dur: 4, text: 'Voix', size: 6 }]; X.select('audio', 'au'); }); await etape();
             const avant = await p.evaluate(m => JSON.stringify([eval(m).P.v1, eval(m).P.audio, eval(m).P.texts]), mt);
             await cmd('pro:silences'); await p.waitForSelector('dialog[open] [data-mtpe-on]', { timeout: 30000 }); assert.match(await p.evaluate(s => eval(s).textContent, top), /coupe aussi/); await p.click('dialog[open] [data-mtpe-ok]'); await until(m => eval(m).P.audio.length === 2, mt);
             const r = await p.evaluate(m => { const P = eval(m).P; return [P.v1.length, P.v1[0].to, P.audio.at(-1).at + P.audio.at(-1).to - P.audio.at(-1).from, P.texts[0].dur]; }, mt); assert.equal(r[0], 1); assert.ok(r[1] < 3.2 && Math.abs(r[1] - r[2]) < 0.05 && Math.abs(r[1] - r[3]) < 0.05, `tout reste calé : ${JSON.stringify(r)}`);
@@ -207,11 +209,13 @@ const t = async (name, fn) => { try { if (before) await before(); await fn(); co
             await cmd('pro:group'); await p.waitForSelector('dialog[open] [data-mtp-gok]'); await p.click('dialog[open] [data-mtp-gq="none"]'); for (const k of ['v1:g1', 'v1:g3', 'texts:gt']) await p.evaluate(k => document.querySelector(`dialog[open] [data-mtp-gm="${k}"]`).click(), k); await p.click('dialog[open] [data-mtp-gok]');
             await until(m => (eval(m).P.groups || []).length === 1, mt); await p.click('[data-mtp-grp]'); await p.waitForSelector('dialog[open] [data-mtp-ginner] li');
             assert.equal(await p.$$eval('dialog[open] [data-mtp-ginner] li', l => l.length), 3); await p.click('dialog[open] [data-mtp-gdo="ungroup"]'); await until(m => (eval(m).P.groups || []).length === 0, mt); assert.equal(await etat(), avant, 'dégroupé : l’état d’avant');
-            // un morceau ajouté avant : le titre suit son morceau ; puis glisser le titre emmène tout le groupe
+            // glisser le titre emmène tout le groupe (↶ le ramène) ; un morceau ajouté avant : le titre suit son morceau
+            await set(X => { X.P.v1.unshift({ id: 'g0', s: 1, from: 0, to: 3, tr: { type: 'none', d: 1 }, look: {}, vol: 1 }); X.P.texts[0].at = 4; X.select('texts', 'gt'); });
             await cmd('pro:group'); await p.waitForSelector('dialog[open] [data-mtp-gok]'); await p.click('dialog[open] [data-mtp-gq="none"]'); for (const k of ['v1:g1', 'texts:gt']) await p.evaluate(k => document.querySelector(`dialog[open] [data-mtp-gm="${k}"]`).click(), k); await p.click('dialog[open] [data-mtp-gok]'); await until(m => (eval(m).P.groups || []).length === 1, mt);
-            await set(X => { X.P.v1.unshift({ id: 'g0', s: 1, from: 0, to: 3, tr: { type: 'none', d: 1 }, look: {}, vol: 1 }); }); await until(m => Math.abs(eval(m).P.texts[0].at - 4) < 0.01, mt);
-            const b = await p.locator('[data-mt-clip="texts:gt"]').boundingBox(), pxs = b.width; await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.mouse.move(b.x + b.width / 2 - pxs * 3, b.y + b.height / 2, { steps: 6 }); await p.mouse.up();
-            await until(m => eval(m).P.v1[0].id === 'g1' && Math.abs(eval(m).P.texts[0].at - 1) < 0.01, mt); await p.getByRole('button', { name: '↶ Annuler' }).last().click(); await until(m => eval(m).P.v1[0].id === 'g0' && Math.abs(eval(m).P.texts[0].at - 4) < 0.01, mt); await set(X => { X.P.texts = []; X.P.groups = []; X.P.v1.forEach(c => { delete c.grp; }); });
+            const loc = p.locator('[data-mt-clip="texts:gt"]'); await loc.scrollIntoViewIfNeeded(); const b = await loc.boundingBox(), une = b.width; await p.mouse.move(b.x + une / 2, b.y + b.height / 2); await p.mouse.down(); await p.mouse.move(b.x + une / 2 - une * 3, b.y + b.height / 2, { steps: 6 }); await p.mouse.up(); // le titre dure 1 s : sa largeur
+            await until(m => eval(m).P.v1[0].id === 'g1' && Math.abs(eval(m).P.texts[0].at - 1) < 0.01, mt); await p.getByRole('button', { name: '↶ Annuler' }).last().click(); await until(m => eval(m).P.v1[0].id === 'g0' && Math.abs(eval(m).P.texts[0].at - 4) < 0.01, mt);
+            await set(X => { X.P.v1.unshift({ id: 'gx', s: 1, from: 0, to: 2, tr: { type: 'none', d: 1 }, look: {}, vol: 1 }); X.select('v1', 'gx'); }); await until(m => Math.abs(eval(m).P.texts[0].at - 6) < 0.01, mt);
+            await set(X => { X.P.texts = []; X.P.groups = []; X.P.v1.forEach(c => { delete c.grp; }); X.select('v1', X.P.v1[0].id); });
         });
         await t('22 🗂️ chutier : favori, « pas encore utilisés »', async () => {
             await cmd('pro:bin'); await p.waitForSelector('dialog[open] [data-mtp-bfav]'); await p.click('dialog[open] [data-mtp-bfav="0"]');

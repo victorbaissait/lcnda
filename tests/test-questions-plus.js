@@ -7,6 +7,8 @@ process.env.GENEALOGY_SKIP_REFERENCE = process.env.GENEALOGY_SKIP_REFERENCE || '
  *  2. le second essai (moteur « à la française ») seulement quand rien n'est compris ;
  *  3. les nouvelles questions : « moi / mes / ma / mon », parenté élargie, fautes de frappe, « qui est X ? » ;
  *  4. les renvois vers les outils (Que manque-t-il ?, Où chercher ?, dossiers ⚖️, Contrôle) ; rien du ⚖️ en mode consultation ;
+ *  4 bis. les questions à plusieurs morceaux (autre petite base) : parenté en chaîne ou croisée avec un filtre, deux événements, exclusions,
+ *     jour, deux années, date impossible, mot oublié dit une fois, langues mal reconnues ;
  *  5. ⌘K : la détection (vrais et faux positifs), la ligne « Poser la question », la réponse courte, homonymes, XSS ;
  *     captures (SHOTS=dossier : qp-*.png, 1440, 390, sombre).
  * Données fictives.
@@ -142,7 +144,7 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);
         assert.equal(q('les personnes sans date de décès').criteria.missing, 'death', 'gardé dans « Enregistrer comme recherche »');
     });
     await t('« mes ancêtres » inchangé (ancêtres de la personne de départ)', () => { assert.match(u('mes ancêtres'), /^parmi les ancêtres de la personne de départ$/); assert.equal(q('mes ancêtres').count, 12); });
-    await t('garde-fou : « Je n’ai pas tenu compte de : « 1850 » », « pas »', () => { assert.match(q('les boulangers 1850').answer, /Je n’ai pas tenu compte de : « 1850 »/); assert.match(q('les laboureurs mais pas les tisserands').answer, /« pas »/); });
+    await t('garde-fou : « Je n’ai pas tenu compte de : « 1850 » », « pas »', () => { assert.match(q('les boulangers 1850').answer, /Je n’ai pas tenu compte de : « 1850 »/); assert.deepEqual(ids('les laboureurs mais pas les tisserands'), [9, 10]); assert.match(u('les laboureurs mais pas les tisserands'), /^métier : laboureur \| sauf : métier : tisserand$/); assert.doesNotMatch(q('les laboureurs mais pas les tisserands').answer, /tenu compte/); });
 
     /* ── 2. second essai ── */
     await t('second essai (rien compris) : « Durand », « les Le Gall » par la recherche à la française ; « combien de Jean » inchangé', () => {
@@ -221,6 +223,84 @@ echo json_encode($o, JSON_UNESCAPED_UNICODE);`], { cwd: appRoot, env: { ...env, 
         const out = JSON.parse(php(String.raw`require 'lib/paths.php'; require 'lib/bootstrap.php'; $pdo = db(); echo json_encode([run_saved_search($pdo, ['not_place' => 'Lille', 'not_place_event' => 'birth', 'gender' => 'female']), saved_search_label(['missing' => 'death', 'no_parents' => 1])], JSON_UNESCAPED_UNICODE);`));
         assert.deepEqual(out[0].sort((a, b) => a - b), [3, 6, 8, 13, 15, 17, 19, 21]); assert.match(out[1], /sans date de décès · sans parents connus/);
     });
+
+    /* ── 4 bis. les questions à plusieurs morceaux (lib/question_more.php, qs_*) : une autre petite base, les réponses connues à la main ── */
+    const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), 'carnet-qsuite-')), env2 = {...env, GENEALOGY_DATA_DIR: dir2, GENEALOGY_MEDIA_DIR: path.join(dir2, 'media')};
+    const php2 = (code, more = {}) => { const r = spawnSync(phpPath, [...phpRuntimeArgs(phpPath), '-r', code], {cwd: appRoot, env: {...env2, ...more}, encoding: 'utf8', maxBuffer: 1 << 26}); if (r.status !== 0) { throw new Error(r.stderr || r.stdout); } return r.stdout; };
+    // Alice (1) ← Jean DURAND (2) + Marie LACOMBE (3) ; Jean ← Louis DURAND (4) + Rose MAZAUD (5) ; Marie et Paul (10) ← Hervé LACOMBE (6) + Anne MAZAUD (7) ;
+    // Hervé ← Yves LACOMBE (8) + Jeanne DURAND (9) ; Yves ← Émile LACOMBE (20) ; Luc (11) et Emma (12) ← Paul ; Claude (14), Victor (15), Berthe (16) ← Petrus MAZAUD (13)
+    php2(String.raw`
+require 'lib/paths.php';
+(new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'))->exec(file_get_contents(APP_ROOT.'/data/schema.sql'));
+require 'lib/bootstrap.php';
+$pdo = db();
+$t = fn($tag) => (int) $pdo->query("SELECT id FROM event_types WHERE gedcom_tag='$tag' LIMIT 1")->fetchColumn();
+$pdo->exec("INSERT INTO places(id,name,county,state,country) VALUES(1,'Lille','Nord','Hauts-de-France','France'),(2,'Quimper','Finistère','Bretagne','France'),(3,'Tours','Indre-et-Loire','Centre','France'),(4,'Verdun','Meuse','Lorraine','France')");
+$P = [[1,'Alice','DURAND','female','',1],[2,'Jean','DURAND','male','boulanger',0],[3,'Marie','LACOMBE','female','',0],[4,'Louis','DURAND','male','laboureur',0],[5,'Rose','MAZAUD','female','',0],[6,'Hervé','LACOMBE','male','tisserand',0],
+ [7,'Anne','MAZAUD','female','',0],[8,'Yves','LACOMBE','male','laboureur',0],[9,'Jeanne','DURAND','female','',0],[10,'Paul','LACOMBE','male','meunier',0],[11,'Luc','LACOMBE','male','',0],[12,'Emma','LACOMBE','female','',0],
+ [13,'Petrus','MAZAUD','male','laboureur',0],[14,'Claude','MAZAUD','male','laboureur, tisserand',0],[15,'Victor','MAZAUD','male','tisserand',0],[16,'Berthe','MAZAUD','female','',0],[17,'Henri','DURAND','male','laboureur',0],
+ [18,'Julie','DURAND','female','',0],[19,'Marc','DURAND','male','',0],[20,'Émile','LACOMBE','male','',0]];
+foreach ($P as [$id,$f,$l,$g,$o,$s]) { $pdo->prepare('INSERT INTO persons(id,first_name,last_name,gender,occupation,is_start) VALUES(?,?,?,?,?,?)')->execute([$id,$f,$l,$g,$o,$s]); }
+$F = [[1,2,3,[1],['12 juin 1988',1988,1]],[2,4,5,[2],['1955',1955,1]],[3,6,7,[3,10],['1960',1960,2]],[4,8,9,[6],['1930',1930,1]],[5,10,null,[11,12],null],[6,13,null,[14,15,16],null],[7,20,null,[8],null]];
+foreach ($F as [$id,$a,$b,$kids,$m]) {
+  $pdo->prepare('INSERT INTO families(id,partner1_id,partner2_id) VALUES(?,?,?)')->execute([$id,$a,$b]);
+  foreach ($kids as $k) $pdo->exec("INSERT INTO family_children(family_id,child_id) VALUES($id,$k)");
+  if ($m) $pdo->prepare("INSERT INTO events(scope,family_id,event_type_id,date_text,year,place_id) VALUES('family',?,?,?,?,?)")->execute([$id,$t('MARR'),$m[0],$m[1],$m[2]]);
+}
+$mois = [1=>'janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+$today = (date('j') === '1' ? '1er' : date('j')) . ' ' . $mois[(int) date('n')] . ' 1904';
+$E = [[1,'BIRT','1990',1990,1],[2,'BIRT','12 mars 1960',1960,1],[3,'BIRT','1962',1962,2],[4,'BIRT','1930',1930,1],[4,'DEAT','1999',1999,1],[5,'BIRT','1932',1932,3],[5,'DEAT','1985',1985,1],[6,'BIRT','1935',1935,2],[6,'DEAT','2001',2001,2],
+ [7,'BIRT','1937',1937,4],[8,'BIRT','1905',1905,2],[8,'DEAT','1944',1944,4],[9,'BIRT','1908',1908,1],[9,'DEAT','1990',1990,2],[10,'BIRT','1965',1965,2],[11,'BIRT','1995',1995,2],[12,'BIRT','1998',1998,1],[13,'BIRT','1845',1845,3],[13,'DEAT','1920',1920,3],
+ [14,'BIRT','1868',1868,3],[15,'BIRT','1872',1872,1],[15,'DEAT','1932',1932,3],[16,'BIRT','3 novembre 1875',1875,3],[16,'DEAT','20 octobre 1875',1875,3],[17,'BIRT','1916',1916,4],[17,'DEAT','1980',1980,1],[18,'BIRT',$today,1904,3],
+ [19,'BIRT','1890',1890,3],[19,'DEAT','1921',1921,4],[20,'BIRT','1880',1880,2]];
+foreach ($E as [$p,$tag,$d,$y,$pl]) $pdo->prepare("INSERT INTO events(scope,person_id,event_type_id,date_text,year,place_id,cause) VALUES('person',?,?,?,?,?,?)")->execute([$p,$t($tag),$d,$y,$pl,$p === 19 && $tag === 'DEAT' ? 'choléra' : null]);
+echo 'ok';
+`);
+    const ask2 = (list, lang = '') => JSON.parse(php2(String.raw`
+${lang ? `$_SERVER['HTTP_X_LCNDA_LANG'] = '${lang}';` : ''}
+require 'lib/paths.php'; require 'lib/bootstrap.php'; require 'tests/api_functions.php';
+$pdo = db(); $o = [];
+foreach (json_decode(getenv('QS_LIST'), true) as $q) {
+  try { $r = ask_question($pdo, $q); $o[$q] = ['u' => implode(' | ', array_filter($r['understood'], 'is_string')), 'answer' => $r['answer'], 'count' => $r['count'] ?? 0, 'ids' => array_map(fn($p) => (int) $p['id'], $r['people'] ?? []), 'keys' => array_keys($r)]; }
+  catch (Throwable $e) { $o[$q] = ['error' => $e->getMessage()]; }
+}
+echo json_encode($o, JSON_UNESCAPED_UNICODE);
+`, {QS_LIST: JSON.stringify(list)}).trim().split('\n').pop());
+    const HOMMES = [2, 6, 10, 11, 15, 19, 20]; // ceux qui ne sont pas laboureurs
+    const SUITE = { // question → les fiches attendues, un motif de « J'ai compris », un motif de la réponse
+        chaînes: [['les enfants du frère de ma mère', [11, 12], /« mère d’Alice DURAND » = Marie LACOMBE/, /^Paul LACOMBE : 2 enfants\.$/], ['le père de la femme de Jean Durand', [6], null, /^Marie LACOMBE : 1 père\.$/],
+            ['la mère du père de la femme de Jean Durand', [9], null, /^Hervé LACOMBE : 1 mère\.$/], ['le père du père de la mère de la fille de Jean Durand', [8]], ['quand est né le père de la femme de Jean Durand', [6], null, /Hervé LACOMBE.*1935/],
+            ['les oncles du père de ma mère', [], null, /^Aucun oncle n’est connu dans l’arbre pour Hervé LACOMBE\.$/], ['les enfants de Jean Durand et Marie Lacombe', [1]], ['mon père et ma mère', [2, 3]], ['combien d\'enfants avait le frère de ma mère', [11, 12], null, /^Paul LACOMBE : 2 enfants\.$/], ['mes arrière-arrière-grands-parents', [20]]],
+        'parenté et filtre': [['les enfants de Petrus Mazaud nés après le 1er janvier 1870', [15, 16], /enfants de Petrus MAZAUD/], ['les enfants de Petrus Mazaud nés à Lille', [15]], ['les enfants de Petrus Mazaud tisserands', [14, 15]], ['les enfants du frère de ma mère nés à Lille', [12]]],
+        'deux événements': [['né et mort à Lille', [4]], ['nés à Lille et morts à Quimper', [9]], ['nés à Quimper ou morts à Verdun', [3, 6, 8, 10, 11, 19, 20]], ['né à Lille, mort à Quimper', [9]], ['les hommes nés à Lille et les femmes nées à Quimper', [2, 3, 4, 15]], ['combien de personnes sont nées et mortes à Lille', [4], null, /^1 fiche répond/]],
+        exclusions: [['laboureurs mais pas tisserands', [4, 8, 13, 17], /sauf : métier : tisserand/], ['les laboureurs sauf ceux de Lille', [13, 14]] /* Yves (8) s'y est marié, Louis et Henri y sont morts */, ['les hommes sans les laboureurs', HOMMES], ['les hommes qui ne sont pas laboureurs', HOMMES], ['les hommes sauf Petrus Mazaud et Jean Durand', [4, 6, 8, 10, 11, 14, 15, 17, 19, 20]], ['qui n\'est ni laboureur ni tisserand', [1, 2, 3, 5, 7, 9, 10, 11, 12, 16, 18, 19, 20]], ['les hommes sauf les philatélistes', [], null, /pas compris cette partie : « sauf les philatélistes »/]],
+        'un jour, deux années, une date impossible': [['qui est né aujourd\'hui', [18], /ce jour-là/], ['Who died before their birth?', [16]], ['Wer starb vor seiner Geburt?', [16]], ['born 1914-1918', [17], /entre 1914 et 1918/], ['geboren 1914-1918', [17], /entre 1914 et 1918/], ['né en 14-18', [17], /entre 1914 et 1918/], ['morts 1914-1918', [], /morts pendant la Grande Guerre/], ['les morts de la grande guerre', [], /morts pendant la Grande Guerre/], ['nés 1914-1918', [17]]],
+        'choléra, nom de jeune fille': [['morts du choléra', [19], /« choléra »/], ['morts de la peste', [], null, /« peste »/], ['qui vivait pendant l\'épidémie de choléra ?', [], null, /pas compris cette partie : « épidémie de choléra »/], ['nom de jeune fille de ma mère', [3], /nom de naissance/, /Marie LACOMBE/]],
+        'pas compris avant': [['ai-je des cousins', [11, 12]], ['combien de cousins ai-je', [11, 12]], ['à quel âge se mariait-on', [], /âge moyen au premier mariage/, /\d+,\d ans/], ['à quel âge mourait-on', [], /âge moyen au décès/]],
+        'un mot oublié est dit une seule fois, jamais les petits mots': [['les boulangers philatélistes nés à Lille', [2], null, /^Je n’ai pas tenu compte de : « philatélistes »\.$/], ['quels sont donc les boulangers qui sont nés dans la ville de Lille ?', [2], null, /^(?!.*tenu compte)/]],
+        langues: [['mein Papa', [2], /lue en allemand/], ['mój tata', [2], /lue en polonais/], ['tata Jeana Duranda', [4], /lue en polonais/], ['mama Jana Duranda', [], /lue en polonais/], ['parenti di Jean Durand', [1, 3, 4, 5], /lue en italien/], ['que faisait Petrus Mazaud', [13], /^qui est/], ['que sait-on de Petrus Mazaud ?', [13], /^qui est/],
+            ['nato e morto a Lille', [4], /lue en italien/], ['nascido e morto em Lille', [4], /lue en portugais/], ['my mother\'s brother\'s children', [11, 12], /lue en anglais/], ['my mother\'s maiden name', [3], /lue en anglais/, /Marie LACOMBE/], ['do I have cousins', [11, 12], /lue en anglais/], ['at what age did people marry', [], /âge moyen au premier mariage/],
+            ['Die Brüder meiner Mutter', [10], /lue en allemand/], ['bracia mojej matki', [10], /lue en polonais/], ['die Mutter des Vaters der Frau von Jean Durand', [9], /lue en allemand/], ['3 mai 1955', null, /^(?!.*lue en)/], ['que sait-on de lui ?', null]],
+        'mois, lieux, années': [['en quel mois mourait-on le plus', [], /mois des décès/], ['qui s\'est marié deux fois', [], /au moins 2 mariages/], ['Lieux de mariage les plus fréquents', [], null, /« Lille » \(3 fois sur 4\)/], ['en quelle année le plus de décès', [], /années des décès/], ['les hommes sans père connu', [4, 13, 17, 19, 20], /sans père connu/],
+            ['quand se sont mariés Jean Durand et Marie Lacombe', [2, 3], null, /12 juin 1988, Lille/], ['quand se sont mariés Jean Durand et Rose Mazaud', [], null, /^Aucun mariage/]],
+    };
+    const B = ask2(Object.values(SUITE).flat().map(x => x[0]));
+    for (const [name, list] of Object.entries(SUITE)) {
+        await t(`plusieurs morceaux — ${name}`, () => { for (const [s, want, comp, ans] of list) {
+            const r = B[s]; if (want === null && r.error) { assert.match(r.error, /pas compris la question/); continue; }
+            assert.ok(!r.error, `${s} : ${r.error}`); const got = [...r.ids].sort((a, b) => a - b), say = `${s} → ${JSON.stringify(got)} [${r.u}] ${r.answer}`;
+            if (want) { assert.deepEqual(got, want, say); }
+            if (comp) { assert.match(r.u, comp, say); }
+            if (ans) { assert.match(r.answer, ans, say); }
+            assert.ok((r.answer.match(/tenu compte/g) || []).length <= 1, say); assert.ok(!r.keys.some(k => k.startsWith('_') || k === 'ids'), 'format de la réponse inchangé : ' + r.keys);
+        } });
+    }
+    await t('app en anglais : la date impossible est écrite comme les autres dates ; un métier lu n’est pas annoncé comme oublié', () => {
+        const E = ask2(['qui est né le 29 février 1900', 'les boulangers nés à Lille', 'les laboureurs mais pas tisserands', 'les boulangers philatélistes nés à Lille'], 'en');
+        assert.match(E['qui est né le 29 février 1900'].answer, /29 February 1900/); assert.deepEqual(E['les boulangers nés à Lille'].ids, [2]); assert.equal(E['les boulangers nés à Lille'].answer, '');
+        assert.deepEqual(E['les laboureurs mais pas tisserands'].ids.sort((a, b) => a - b), [4, 8, 13, 17]); assert.equal(E['les laboureurs mais pas tisserands'].answer, ''); assert.match(E['les boulangers philatélistes nés à Lille'].answer, /philatélistes/);
+    });
+    fs.rmSync(dir2, {recursive: true, force: true});
 
     /* ── 5. ⌘K : la détection (dans le navigateur, sans serveur) ── */
     const box = {window: {LCNDA_EXT: {}}, document: {body: {classList: {contains: () => false}}}, localStorage: {getItem: () => null, setItem() {}}, setTimeout, Date};

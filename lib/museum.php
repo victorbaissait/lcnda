@@ -784,6 +784,10 @@ function museum_package(PDO $pdo, int $id, string $format, ZipArchive $zip): arr
             $zip->addFromString("fichiers/{$n}.{$ext}", $bytes); return "fichiers/{$n}.{$ext}";
         }
         $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        // 🎬 🎧 une vidéo ou un son part aussi sans ses infos cachées (lieu GPS, appareil) quand FFmpeg est installé, comme sur le site ; le .zip lit ce fichier à sa fermeture
+        require_once __DIR__ . '/website.php';
+        $c = isset(SITE_AV_MUX[$ext]) && filesize($path) <= SITE_AV_MAX ? website_av_clean($path, $ext, website_av_ffmpeg()) : null;
+        if ($c !== null && ($t = tempnam(sys_get_temp_dir(), 'lcmav'))) { register_shutdown_function(static function () use ($t): void { @unlink($t); }); if (file_put_contents($t, $c) === strlen($c)) { $path = $t; } }
         $zip->addFile($path, "fichiers/{$n}.{$ext}"); return "fichiers/{$n}.{$ext}";
         })();
     };

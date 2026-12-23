@@ -1,0 +1,27 @@
+fr ¦ en ¦ es ¦ de ¦ it ¦ pt ¦ pl ¦ nl
+# Mots à deux sens : le même mot français, une autre traduction selon l’endroit (« contexte|Mot », ou le mot avec son pictogramme)
+# Coupé = éteint, arrêté (pas « coupé » du blason)
+eteint|Coupé ¦ Off ¦ Desactivado ¦ Aus ¦ Spento ¦ Desligado ¦ Wyłączone ¦ Uit
+# Rendu : un objet prêté est rendu ; un travail est à rendre (pas le rendu d’une image)
+pret|Rendu ¦ Returned ¦ Devuelto ¦ Zurückgegeben ¦ Restituito ¦ Devolvido ¦ Zwrócone ¦ Teruggegeven
+echeance|Rendu ¦ Due ¦ Entrega ¦ Abgabe ¦ Consegna ¦ Entrega ¦ Termin oddania ¦ Inleveren
+# Vierge = vide, à remplir (pas la constellation)
+vide|Vierge ¦ Blank ¦ En blanco ¦ Leer ¦ Vuoto ¦ Em branco ¦ Pusty ¦ Leeg
+# Lire, lecture : un texte, un document (pas un son ni une vidéo)
+texte|Lire ¦ Read ¦ Leer ¦ Lesen ¦ Leggi ¦ Ler ¦ Czytaj ¦ Lezen
+👁 Lire ¦ 👁 Read ¦ 👁 Leer ¦ 👁 Lesen ¦ 👁 Leggere ¦ 👁 Ler ¦ 👁 Czytanie ¦ 👁 Lezen
+texte|Lecture ¦ Reading ¦ Lectura ¦ Lesen ¦ Lettura ¦ Leitura ¦ Czytanie ¦ Lezen
+theatre|Lecture ¦ Reading ¦ Lectura ¦ Lesung ¦ Lettura ¦ Leitura ¦ Czytanie ¦ Voorlezing
+# Diffusion : faire connaître un site ; passer à la télévision (pas la lumière diffuse)
+tele|Diffusion ¦ Broadcast ¦ Emisión ¦ Ausstrahlung ¦ Trasmissione ¦ Transmissão ¦ Emisja ¦ Uitzending
+# Indice : ce qui met sur la voie (le mot seul) ; un coup de pouce dans un jeu ; le petit chiffre en bas (typographie)
+typo|Indice ¦ Subscript ¦ Subíndice ¦ Tiefgestellt ¦ Pedice ¦ Subscrito ¦ Indeks dolny ¦ Subscript
+jeu|Indice ¦ Hint ¦ Pista ¦ Tipp ¦ Indizio ¦ Pista ¦ Podpowiedź ¦ Hint
+# Planche à découper aux ciseaux (pas celle de la cuisine)
+papier|Planche à découper ¦ Cut-out sheet ¦ Lámina para recortar ¦ Bastelbogen ¦ Tavola da ritagliare ¦ Folha para recortar ¦ Arkusz do wycinania ¦ Knipvel
+# Reçu : un envoi, un document est arrivé (le mot seul) ; un compagnon est reçu, admis
+compagnon|Reçu ¦ Received ¦ Recibido ¦ Aufgenommen ¦ Ricevuto ¦ Recebido ¦ Przyjęty ¦ Aangenomen
+# Séjour : passer quelques jours quelque part (pas la pièce de la maison)
+visite|Séjour ¦ Stay ¦ Estancia ¦ Aufenthalt ¦ Soggiorno ¦ Estadia ¦ Pobyt ¦ Verblijf
+# Personne = aucun (pas « une personne »)
+aucun|Personne ¦ Nobody ¦ Nadie ¦ Niemand ¦ Nessuno ¦ Ninguém ¦ Nikt ¦ Niemand

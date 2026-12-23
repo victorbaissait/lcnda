@@ -1412,7 +1412,7 @@ header('X-Content-Type-Options: nosniff');
 <script<?= csp_nonce_attr() ?>>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=2"></script>
 <?= i18n_page_script(csp_nonce()) ?>
-<script src="assets/js/app-i18n.js?v=297"></script>
+<script src="assets/js/app-i18n.js?v=298"></script>
 <script<?= csp_nonce_attr() ?>>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond-degrade.js?v=1" defer></script><!-- 🌈 le moteur commun des dégradés (fond des pages, design des arbres) et l’éditeur « Dégradé derrière le motif » -->
 <script src="assets/js/app-fond.js?v=17" defer></script>
@@ -2199,6 +2199,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-etonnants-d-def.js?v=1" defer></script><!-- 📊 étonnants d : timbres, cordes à nœuds, matières, portrait en lettres, frise brodée -->
 <script src="assets/js/heritage-diagram-etonnants-e-def.js?v=1" defer></script><!-- 📊 étonnants e : feu d’artifice, système solaire, hélice, cœur, lignes de la main, empreinte, radiographie -->
 <script src="assets/js/heritage-diagram-etonnants-f-def.js?v=1" defer></script><!-- 📊 étonnants f : ligne d’horizon, plongée, immeuble, dominos, pont, train de la fratrie -->
+<script src="assets/js/heritage-diagram-cartes-mots-a-def.js?v=1" defer></script><!-- 🗺 cartes à mots 1 à 6 : un mot par zone, la France vue par Mamie, la carte qui s’écrit toute seule, comment on dit chez nous, les records, mot contre mot -->
 <script src="assets/js/heritage-diagram-cartes-mots-b-def.js?v=1" defer></script><!-- 🗺 cartes à mots 7 à 14 : mots tassés dans la forme, lettres étirées, phrase sur la route, images par zone, bonjour de…, bulles, carte à trous, ma commune -->
 <script src="assets/js/app-course-core.js?v=1" defer></script><!-- 🎢 vidéos d’évolution : les calculs d’une course (maquette docs/design/videos-evolution.html) -->
 <script src="assets/js/heritage-diagram-course.js?v=1" defer></script><!-- 🎢 les six dessins qui bougent, les formes des barres -->
@@ -2206,7 +2207,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-course-mouvement.js?v=1" defer></script><!-- 🎢 l’onglet Mouvement : rythme, numéro 1, année, bulles, placer à la souris -->
 <script src="assets/js/heritage-diagram-course-sorties.js?v=1" defer></script><!-- 🎬 vidéo, GIF, images, fond transparent, 📤 vers tous les outils, 🖱 page à manipuler -->
 <script src="assets/js/heritage-diagram-anime-construit.js?v=5" defer></script><!-- 🎬 diagrammes animés 11 à 20 : arbres, Lexis, spirales, cernes, briques, constellation, cascade, trains, cube, journée -->
-<script src="assets/js/heritage-diagram-anime-temps.js?v=6" defer></script><!-- 📅 diagrammes animés 1 à 10 : classement, radar, rectangles, mots, assemblée, répartitions, accord, réseau, rose des mois, survie -->
+<script src="assets/js/heritage-diagram-anime-temps.js?v=7" defer></script><!-- 📅 diagrammes animés 1 à 10 : classement, radar, rectangles, mots, assemblée, répartitions, accord, réseau, rose des mois, survie -->
 <script src="assets/js/heritage-diagram-anime-tous.js?v=1" defer></script><!-- 🎬 diagrammes animés 21 et 22 : un diagramme devient un autre, l’entrée en scène de toutes les sortes -->
 <script src="assets/js/heritage-diagram-recit.js?v=3" defer></script><!-- 📖 récit défilant avec des diagrammes (lecture commune avec la Carte-récit : ext.storyKit) -->
 <script src="assets/js/heritage-droit-pouvoir.js?v=4" defer></script>

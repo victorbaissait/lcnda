@@ -100,8 +100,13 @@ function export_paquet(PDO $pdo, string $kind): never
         $free = @disk_free_space(sys_get_temp_dir());
         if ($free !== false && $bytes * ($share && $kind === 'gedzip' ? 2 : 1) + $mainSize > $free - 268435456) { json_response(['error' => 'Pas assez de place libre sur l’ordinateur pour fabriquer ce paquet.'], 422); }
         @set_time_limit(0);
-        // 🔒 « Pour partager » : une photo part sans ses métadonnées (lieu GPS, appareil, date), dans le bon sens (comme le site, le colis, le livre)
-        $pure = static function (string $path) use ($share): ?string {
+        // 🔒 « Pour partager » : une photo part sans ses métadonnées (lieu GPS, appareil, date), dans le bon sens (comme le site, le colis, le livre) ;
+        // une vidéo ou un son aussi, quand FFmpeg est installé sur cet ordinateur (comme le site : website_av_clean, rien n'est réencodé)
+        if ($share) { require_once __DIR__ . '/website.php'; }
+        $ff = $share ? website_av_ffmpeg() : null;
+        $pure = static function (string $path) use ($share, $ff): ?string {
+            $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+            if ($ff !== null && isset(SITE_AV_MUX[$ext]) && filesize($path) <= SITE_AV_MAX) { return website_av_clean($path, $ext, $ff); }
             if (!$share || !preg_match('/\.(jpe?g|png|webp)$/i', $path)) { return null; }
             $b = (string) file_get_contents($path); $c = image_strip_metadata($b);
             return $c === $b ? null : $c;

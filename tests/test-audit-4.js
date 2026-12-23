@@ -140,6 +140,22 @@ echo 'ok';`);
             for (const f of ['gedzip', 'gpkg']) { const r = await get('export_plus&share=1&format=' + f); assert.equal(r.status, 200, r.text.slice(0, 200)); assert.match(r.text, /media\/portrait\.jpg/); assert.doesNotMatch(r.text, EXIF, f); clean(r.text, f); }
             assert.match((await get('export_plus&share=0&format=gedzip')).text, EXIF);
         });
+        await t('🎬 GedZip, paquet Gramps « Pour partager » et musée exporté : une vidéo sans son lieu quand FFmpeg est installé (pour soi : telle quelle)', async () => {
+            const ff = php("require 'lib/bootstrap.php'; require_once 'lib/website.php'; echo (string) website_av_ffmpeg();").trim(), film = path.join(mediaDir, 'film.mp4'), SPOT = /LIEU-DU-FILM|48\.8577/;
+            if (!ff) { console.log('  — FFmpeg absent : rien à vérifier'); return; }
+            const made = spawnSync(ff, ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc=size=64x48:rate=5:duration=1', '-pix_fmt', 'yuv420p', '-metadata', 'location=+48.8577+002.2950/', '-metadata', 'title=LIEU-DU-FILM', '-movflags', 'use_metadata_tags', film], { encoding: 'utf8' });
+            assert.equal(made.status, 0, made.stderr); assert.match(fs.readFileSync(film).toString('latin1'), SPOT);
+            const row = sql => php(`$p = new PDO('sqlite:' . getenv('GENEALOGY_DATA_DIR') . '/genealogy.sqlite'); $p->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION); $p->exec(${JSON.stringify(sql)});`);
+            row("INSERT INTO media(id,title,filename,media_type) VALUES(90,'Film de la cousinade','film.mp4','video'); INSERT INTO media_links(media_id,entity_type,entity_id) VALUES(90,'person',1)");
+            try {
+                for (const f of ['gedzip', 'gpkg']) { const r = await get('export_plus&share=1&format=' + f); assert.equal(r.status, 200, r.text.slice(0, 200)); assert.match(r.text, /media\/film\.mp4/, f); assert.doesNotMatch(r.text, SPOT, f); }
+                assert.match((await get('export_plus&share=0&format=gedzip')).text, SPOT);
+                // le musée exporté (site web et fichier) : la même vidéo, accrochée dans une salle
+                const mid = (await get('museums')).json().museums[0].id;
+                row(`INSERT INTO museum_items(room_id,kind,media_id,title) SELECT id,'video',90,'Film' FROM museum_rooms WHERE museum_id=${mid} ORDER BY id LIMIT 1`);
+                for (const f of ['lcnda', 'site']) { const r = await get(`museum_export&id=${mid}&format=${f}`); assert.equal(r.status, 200); assert.match(r.text, /fichiers\/\d+\.mp4/, f); assert.doesNotMatch(r.text, SPOT, 'musée ' + f); }
+            } finally { row('DELETE FROM media_links WHERE media_id=90; DELETE FROM media WHERE id=90'); fs.rmSync(film, { force: true }); }
+        });
         await t('⤓ Exporter la fiche « Masqués (pour partager) » : la fiche lue pour partager', async () => {
             const own = (await get('person&id=1')).text; assert.match(own, /Note tue/); assert.match(own, /DURAND/); // la fiche du propriétaire, elle, ne change pas
             const r = await get('person&id=1&share=1'); assert.equal(r.status, 200); clean(r.text, 'fiche'); const d = r.json();

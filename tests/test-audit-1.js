@@ -279,23 +279,30 @@ $q = ['archive' => 'abc', 'identifier' => '1', 'lang' => 'fr']; ksort($q); $pdo-
             } finally { for (const k of ['GENEALOGY_TEST', 'LCNDA_TEST_BNF_DIR', 'LCNDA_TEST_OPENARCH_DIR']) delete process.env[k]; await other.stop(); }
         });
 
-        await t('👀 un appareil ou la consultation regarde : un mur résolu reste à annoncer à l’ordinateur, l’avancement d’un recueil n’est pas noté à sa place', async () => {
+        await t('👀 un appareil ou la consultation regarde : un mur résolu reste à annoncer à l’ordinateur, l’avancement d’un recueil n’est pas noté à sa place, la corbeille n’est pas vidée', async () => {
             val('INSERT INTO families(id,partner1_id,partner2_id) VALUES(50,1,2)'); val('INSERT INTO family_children(family_id,child_id) VALUES(50,3)'); // les deux parents de Pierre sont connus
             assert.equal((await mainPost('mur_save', { person_id: 3, note: 'à chercher' })).status, 200);
             const rec = await mainPost('save_recueil', { title: 'Registre de Tulle' }); assert.equal(rec.status, 200, rec.text); const rid = +val('SELECT MAX(id) FROM recueils');
             val(`INSERT INTO recueil_pages(recueil_id,position,transcription) VALUES(${rid},1,'Jean MAZAUD')`);
+            php(`require 'lib/bootstrap.php'; require_once 'lib/diagrams.php'; require_once 'lib/telephone_wifi.php'; $pdo = db(); diagrams_ensure($pdo); tw_schema($pdo); $pdo->exec("INSERT INTO diagrams(id,name,kind,deleted_at) VALUES(960,'Ancien arbre','tree',datetime('now','-40 days'))");
+$pdo->exec("INSERT INTO phone_inbox(id,file,status,deleted_ts) VALUES(960,'vieille.jpg','deleted'," . (time() - 40 * 86400) . ")"); echo 'ok';`);
+            // à la corbeille depuis plus de 30 jours (un diagramme, une photo du téléphone) : seul l’ordinateur les efface pour de bon
+            const old = () => val('SELECT (SELECT COUNT(*) FROM diagrams WHERE id=960) || (SELECT COUNT(*) FROM phone_inbox WHERE id=960)');
             const wall = () => val('SELECT status FROM brick_walls WHERE person_id=3'), points = () => +val(`SELECT COUNT(*) FROM recueil_progress WHERE recueil_id=${rid}`);
             val('DELETE FROM recueil_progress'); assert.equal(wall(), 'open');
             const look = async (who, ask) => {
                 const m = await ask('GET', '/api.php?action=murs_de_brique'), r = await ask('GET', '/api.php?action=recueil&id=' + rid);
                 assert.equal(m.status, 200, who + ' : ' + m.text); assert.equal(r.status, 200, who + ' : ' + r.text);
                 assert.equal(wall(), 'open', who + ' : le mur'); assert.deepEqual(m.json().newly_solved, [], who); assert.equal(points(), 0, who + ' : l’avancement');
+                assert.equal((await ask('GET', '/api.php?action=diagrams')).status, 200, who); assert.equal((await ask('GET', '/api.php?action=inbox_list&view=deleted')).status, who === 'appareil' ? 423 : 200, who);
+                assert.equal(old(), '11', who + ' : la corbeille des diagrammes, celle des photos du téléphone');
             };
             gate.setSettings({ password: 'facultatif' }); await look('appareil', guest.ask); gate.setSettings({ password: 'obligatoire' });
             assert.equal((await mainPost('kiosk_enter', { password: 'secret-1234' })).status, 200); await look('consultation', main);
             assert.equal((await mainPost('kiosk_exit', { password: 'secret-1234' })).status, 200);
             assert.match(JSON.stringify((await main('GET', '/api.php?action=murs_de_brique')).json().newly_solved), /DURAND|Pierre/); assert.equal(wall(), 'solved');
             assert.equal((await main('GET', '/api.php?action=recueil&id=' + rid)).status, 200); assert.equal(points(), 1);
+            assert.equal((await main('GET', '/api.php?action=diagrams')).status, 200); assert.equal((await main('GET', '/api.php?action=inbox_list&view=deleted')).status, 200); assert.equal(old(), '00');
         });
 
         await t('🖧 un appareil invité ne lit pas les réglages de l’ordinateur (copies, dossiers, publication, conversations avec l’assistant) et ne voit aucun dossier du disque', async () => {

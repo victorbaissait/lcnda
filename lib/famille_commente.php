@@ -88,7 +88,7 @@ final class FcmReader
     private array $near = [];
     private array $targets = [];
 
-    /** $hidden : les personnes cachées déjà connues (📤 la copie partagée compte aussi les décès récents) ; elles s'ajoutent à la règle d'ici */
+    /** $hidden : les personnes cachées de 📤 la copie partagée, qui compte aussi les décès récents (death_cutoff_year), pas fc_hidden() ; elles s'ajoutent */
     public function __construct(public readonly PDO $pdo, public readonly array $a, ?array $hidden = null)
     {
         require_once __DIR__ . '/donnees_plus.php';
@@ -754,6 +754,7 @@ function fcm_import_read(PDO $pdo, array $d): array
     foreach ($pdo->query('SELECT id FROM media')->fetchAll(PDO::FETCH_COLUMN) as $id) { foreach (['media', 'transcription'] as $k) { $keys[fcm_key($c['secret'], $k, (int) $id)] = [$k, (int) $id]; } }
     foreach (['recit' => 'persons', 'souvenir' => 'family_memories'] as $k => $table) { foreach (fcm_ids_ever($pdo, $table) as $id) { $keys[fcm_key($c['secret'], $k, $id)] = [$k, $id]; } } // même effacés depuis : le commentaire est gardé
     $from = fc_line($j['from'] ?? '', 80);
+    if (fcm_has_code($from)) { throw new LcndaBadInput('Ce n’est pas un fichier de commentaires.'); }
     $at = is_string($j['date'] ?? null) && preg_match('/^(\d{4})-(\d\d)-(\d\d)$/', $j['date'], $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1]) ? min(fc_now(), max((int) $c['created_ts'], gmmktime(12, 0, 0, (int) $m[2], (int) $m[3], (int) $m[1]))) : fc_now();
     $r = new FcmReader($pdo, FCM_OWNER);
     $has = $pdo->prepare('SELECT 1 FROM fcm_posts WHERE uid=?');

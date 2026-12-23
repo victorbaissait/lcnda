@@ -49,6 +49,8 @@
     /** les textes de la forme choisie (son nombre, son nom) : ils la suivent quand on la déplace ou la cache, sauf si on décoche */
     const matesAll = st => { if (st.all || !st.sel.length || !st.m || !RC()?.mates) return []; const sig = st.sel.join('\n'); if (st.mate?.raw !== st.m.raw || st.mate.sig !== sig) st.mate = {raw: st.m.raw, sig, list: RC().mates(st.m.raw, st.sel)}; return st.mate.list; };
     const matesOf = st => (opened().mates === 0 ? [] : matesAll(st));
+    /** les pastilles de la légende qui parlent du morceau choisi : elles prennent sa nouvelle couleur */
+    const chipsOf = st => { if (!st.sel.length || !st.m || !RC()?.chips) return []; const to = targets(st), sig = to.join('\n'); if (st.chip?.raw !== st.m.raw || st.chip.sig !== sig) st.chip = {raw: st.m.raw, sig, list: RC().chips(st.m.raw, to)}; return st.chip.list; };
     /* ↶ ↷ : dans une fenêtre (l'onglet Diagrammes a déjà les siens) */
     let histT = 0;
     const snapNow = st => { const j = JSON.stringify(rdOf(st)); if (j === st.hist[st.hi]) return; st.hist.splice(st.hi + 1); st.hist.push(j); if (st.hist.length > 60) st.hist.shift(); st.hi = st.hist.length - 1; undoBtns(st); };
@@ -73,7 +75,7 @@
             st.prev.append(st.over);
         }
         const box = st.over.querySelector('[data-rf-box]'), others = st.over.querySelector('.h-rf-others'), first = st.before ? '' : st.sel[0], main = first ? els(st, first)[0] : null; st.over.querySelector('.h-rf-was').hidden = !st.before;
-        boxAt(st, main ? rectOf([main]) : null, box); box.classList.toggle('is-fixed', !!first && FIXED.has(piece(st, first)?.role)); box.querySelector('.h-rf-turn').hidden = box.classList.contains('is-fixed'); box.querySelector('.h-rf-size').hidden = box.classList.contains('is-fixed');
+        boxAt(st, main ? rectOf([main]) : null, box); box.classList.toggle('is-fixed', !!first && FIXED.has(piece(st, first)?.role)); box.classList.toggle('is-low', !box.hidden && box.offsetTop - st.prev.scrollTop < 48); box.querySelector('.h-rf-turn').hidden = box.classList.contains('is-fixed'); box.querySelector('.h-rf-size').hidden = box.classList.contains('is-fixed');
         // les autres morceaux touchés par le même réglage : un cadre fin (au plus 150)
         const rest = main ? (st.all ? targets(st).flatMap(k => els(st, k)) : [...st.sel.slice(1), ...matesOf(st)].flatMap(k => els(st, k))).filter(e => e !== main).slice(0, 150) : [];
         while (others.children.length > rest.length) others.lastChild.remove(); while (others.children.length < rest.length) others.append(document.createElement('i')); rest.forEach((e, i) => boxAt(st, rectOf([e]), others.children[i]));
@@ -142,8 +144,11 @@
 
     /* ═════════ Dessiner : appelé par l'éditeur quand l'onglet est ouvert ═════════ */
     function render(prev, draw) { const st = stateOf(prev), M = R().marked && RC() ? R().marked(draw, {bare: !!st.before}) : null; if (!M) return draw(); st.m = M; st.info = new Map(); return M.out; }
+    /** un diagramme reçu (fichier, code collé) : ses retouches passent par le même tri que le dessin avant de servir aux réglages */
+    const sorted = new WeakSet();
+    function tidy(st) { const o = st.api.spec()?.o, rd = o?.rd; if (!rd || !RC() || sorted.has(rd)) return; const c = RC().clean(rd); if (!c) delete o.rd; else if (JSON.stringify(c) !== JSON.stringify(rd)) { o.rd = c; sorted.add(c); } else sorted.add(rd); }
     function after(prev, spec, api) {
-        const st = stateOf(prev); st.api = {...(st.api || {}), ...api, prev}; st.on = true; prev.classList.add('is-refaire'); prev.tabIndex = 0; prev.setAttribute('aria-label', T('Le dessin : touche un morceau pour le changer, les flèches le déplacent')); listen(st);
+        const st = stateOf(prev); st.api = {...(st.api || {}), ...api, prev}; tidy(st); st.on = true; prev.classList.add('is-refaire'); prev.tabIndex = 0; prev.setAttribute('aria-label', T('Le dessin : touche un morceau pour le changer, les flèches le déplacent')); listen(st);
         if (!st.hist.length) snapNow(st);
         const have = new Set((st.m?.pieces || []).map(p => p.key)), kept = st.sel.filter(k => have.has(k)); if (kept.length !== st.sel.length) st.sel = kept;
         overlay(st); paint(st);
@@ -152,9 +157,10 @@
     function seeBefore(st, on) { st.before = !!on && !!rdOf(st); st.card = ''; st.api.redraw(); }
     function leave(prev) { const st = states.get(prev); if (!st?.on) return; st.on = false; st.before = false; st.el?._rfAbort?.abort(); st.over?.remove(); st.over = null; prev.classList.remove('is-refaire', 'is-moving'); prev.removeAttribute('aria-label'); prev.removeAttribute('tabindex'); st.m = null; }
     function choose(st, sel, {focus = false} = {}) {
-        sel = [...new Set(sel)].slice(0, 200); const same = sel.length === st.sel.length && sel.every((k, i) => k === st.sel[i]); if (same) return; st.sel = sel; if (sel.length !== 1) { if (!sel.length) st.all = false; }
+        sel = [...new Set(sel)].slice(0, 200); const same = sel.length === st.sel.length && sel.every((k, i) => k === st.sel[i]); if (same) return; const kin = k => piece(st, k)?.role; if (st.all && (sel.length !== 1 || kin(sel[0]) !== kin(st.sel[0]) || !(piece(st, sel[0])?.n > 1))) st.all = false; st.sel = sel;
         st.card = ''; overlay(st); paint(st); const say = st.el?.querySelector('[data-rf-say]'); if (say) say.textContent = sel.length === 1 ? T('Morceau choisi : {n}', {n: piece(st, sel[0])?.name || ''}) : sel.length ? T('{n} morceaux choisis', {n: sel.length}) : '';
-        if (sel.length && st.el) { const row = [...st.el.querySelectorAll('[data-rf-row]')].find(x => x.dataset.rfRow === sel[0]); row?.scrollIntoView?.({block: 'nearest'}); if (focus) st.el.querySelector('[data-rf-card] input, [data-rf-card] textarea, [data-rf-card] button')?.focus({preventScroll: true}); }
+        if (sel.length && st.el) { const row = [...st.el.querySelectorAll('[data-rf-row]')].find(x => x.dataset.rfRow === sel[0]); const lst = st.el.querySelector('[data-rf-list]'); if (row && lst) { const a = row.getBoundingClientRect(), b = lst.getBoundingClientRect(); if (a.height && a.top < b.top) lst.scrollTop -= b.top - a.top + 4; else if (a.height && a.bottom > b.bottom) lst.scrollTop += a.bottom - b.bottom + 4; } // seulement la liste : la page ne bouge pas
+            if (focus) st.el.querySelector('[data-rf-card] input, [data-rf-card] textarea, [data-rf-card] button')?.focus({preventScroll: true}); }
     }
     function hide(st) { const before = JSON.stringify(rdOf(st)), off = targets(st).every(k => curOf(st, k).h); put(st, {h: off ? 0 : 1}, matesOf(st)); st.card = ''; if (!off) A()?.undoToast?.(st.sel.length > 1 || st.all ? T('Morceaux cachés : ils restent dans la liste.') : T('« {n} » est caché : il reste dans la liste.', {n: piece(st, st.sel[0])?.name || ''}), {undo: () => { write(st, JSON.parse(before)); st.card = ''; }}); }
 
@@ -169,10 +175,10 @@
         if (!st.sel.length) return `<p class="h-rf-empty">👆 ${esc(T('Touche un morceau du dessin, ou choisis-le dans la liste : sa couleur, son texte, sa taille, sa place… tout se change.'))}</p>`;
         const n = st.sel.length, key = st.sel[0], p = piece(st, key) || {name: key, role: '', n: 1}, i = infoOf(st, key), c = curOf(st, st.all ? `${p.role}:*` : key), many = st.all || n > 1, id = ++uid, pct = v => Math.round(v * 100), fixed = FIXED.has(p.role), texts = i.texts || [], tv = Array.isArray(c.t) ? c.t : typeof c.t === 'string' ? [c.t] : [];
         const txt = (s, j) => { const v = tv[j] ?? s; return `<label class="h-rf-row is-text"><span>${esc(texts.length > 1 ? T('Texte {n}', {n: j + 1}) : T('Texte'))}${i.same ? ` ×${i.same}` : ''}</span><textarea rows="${Math.min(5, String(v).split('\n').length)}" maxlength="600" data-rf-t="${j}">${esc(v)}</textarea></label>`; };
-        const group = p.group || T('Les pareils'), mates = matesAll(st), hidden = !!c.h, changed = Object.keys((rdOf(st)?.m || {})[st.all ? `${p.role}:*` : key] || {}).length > 0;
+        const group = p.group || T('Les pareils'), mates = matesAll(st), legend = chipsOf(st), hidden = !!c.h, changed = Object.keys((rdOf(st)?.m || {})[st.all ? `${p.role}:*` : key] || {}).length > 0;
         return `<header class="h-rf-head"><b>${esc(n > 1 ? T('{n} morceaux choisis', {n}) : p.name)}</b>${n === 1 && p.up ? `<button type="button" class="link-button" data-rf-up="${esc(p.up)}">↰ ${esc(piece(st, p.up)?.name || '')}</button>` : ''}<button type="button" class="icon-button small" data-rf-none title="${esc(T('Ne plus choisir'))}" aria-label="${esc(T('Ne plus choisir'))}">×</button></header>
             ${n === 1 && p.n > 1 ? `<fieldset class="h-rf-who"><legend>${esc(T('Ce que je change vaut pour'))}</legend>${radios('rfwho' + id, [['one', T('Ce morceau seulement')], ['all', T('Tous les pareils : {g} ({n})', {g: group.toLowerCase(), n: p.n})]], st.all ? 'all' : 'one')}</fieldset>` : ''}
-            ${i.color || many ? colorRow('c', 'Couleur', !!c.c) : ''}
+            ${i.color || many ? colorRow('c', 'Couleur', !!c.c) : ''}${legend.length ? `<p class="h-rf-tip">${esc(T('La légende prend la même couleur : {list}', {list: legend.slice(0, 4).map(k => `« ${piece(st, k)?.name || ''} »`).join(', ')}))}</p>` : ''}
             ${many ? '' : texts.slice(0, 3).map(txt).join('')}
             ${fixed ? '' : slider('s', 'Taille', pct(c.s ?? 1), 10, 400, 5, '%', c.s !== undefined)}
             ${fixed ? '' : `<p class="h-rf-tip">${esc(T('Sa place : fais-le glisser dans le dessin, ou les flèches du clavier.'))} ${c.dx || c.dy ? `<button type="button" class="link-button" data-rf-del="dx dy">↺ ${esc(T('À sa place d’avant'))}</button>` : ''}</p><p class="h-rf-out" data-rf-out hidden>⚠ ${esc(T('Il dépasse du dessin : ce qui dépasse ne se verra pas.'))}</p>${mates.length ? `<label class="checkbox-line h-rf-mates"><input type="checkbox" data-rf-mates${opened().mates === 0 ? '' : ' checked'}><span>${esc(T('Ses textes le suivent : {list}', {list: mates.map(k => `« ${piece(st, k)?.name || ''} »`).join(', ')}))}</span></label>` : ''}`}
@@ -232,7 +238,7 @@
         const card = el.querySelector('[data-rf-card]'), f = document.activeElement, keep = card.contains(f) ? ['rfT', 'rfN', 'rfR', 'rfK'].map(k => [k, f.dataset?.[k]]).find(x => x[1] !== undefined) : null; card.innerHTML = cardHtml(st);
         const c = st.sel.length ? curOf(st, st.all ? `${piece(st, st.sel[0])?.role}:*` : st.sel[0]) : {}, i = st.sel.length ? infoOf(st, st.sel[0]) : {};
         const init = {c: c.c || i.color || '#4e79a7', st: c.st || i.stroke || '#1d1d1f', tc: c.tc || '#1d1d1f'};
-        card.querySelectorAll('[data-rf-c]').forEach(h => { const k = h.dataset.rfC, F = UI()?.colorField?.({value: init[k]}); if (!F) return; h.append(F); F.input.addEventListener('input', () => { put(st, {[k]: F.input.value}); }); F.input.addEventListener('change', () => { snapNow(st); st.card = ''; }); });
+        card.querySelectorAll('[data-rf-c]').forEach(h => { const k = h.dataset.rfC, F = UI()?.colorField?.({value: init[k]}); if (!F) return; h.append(F); F.input.addEventListener('input', () => { put(st, {[k]: F.input.value}, k === 'c' ? chipsOf(st) : []); }); F.input.addEventListener('change', () => { snapNow(st); st.card = ''; }); });
         if (keep) card.querySelector(`[data-${keep[0].replace(/[A-Z]/g, x => '-' + x.toLowerCase())}="${keep[1]}"]`)?.focus({preventScroll: true});
     }
     function textPut(st) {
@@ -257,13 +263,13 @@
             if (D.rfEye !== undefined) { const h = curOf(st, D.rfEye).h ? 0 : 1; let rd = rdOf(st) || {W: st.m?.W, m: {}}; [D.rfEye, ...(opened().mates === 0 ? [] : RC().mates(st.m.raw, [D.rfEye]))].forEach(k => { rd = RC().merge(rd || {W: st.m?.W, m: {}}, k, norm(st, k, {h})); }); write(st, rd); st.card = ''; return; }
             if (D.rfMore !== undefined) { const h = b.previousElementSibling?.previousElementSibling, g = h?.matches?.('h5') ? h.firstChild.textContent.trim() : ''; st.more.add(g); return paint(st); }
             if (D.rfUp !== undefined) return choose(st, [D.rfUp]);
-            if (D.rfDel !== undefined) { const p = {}; D.rfDel.split(' ').forEach(k => { p[k] = undefined; }); put(st, p, 'dx' in p ? matesOf(st) : []); st.card = ''; return; }
+            if (D.rfDel !== undefined) { const p = {}; D.rfDel.split(' ').forEach(k => { p[k] = undefined; }); put(st, p, 'dx' in p ? matesOf(st) : 'c' in p ? chipsOf(st) : []); st.card = ''; return; }
             if (b.hasAttribute('data-rf-none')) return choose(st, []);
             if (b.hasAttribute('data-rf-hide')) return hide(st);
             if (b.hasAttribute('data-rf-before')) return seeBefore(st, !st.before);
             if (b.hasAttribute('data-rf-undo')) return travel(st, -1);
             if (b.hasAttribute('data-rf-redo')) return travel(st, 1);
-            if (b.hasAttribute('data-rf-reset')) { const before = JSON.stringify(rdOf(st)); let rd = rdOf(st); targets(st).forEach(k => { rd = RC().merge(rd, k, null); }); matesOf(st).forEach(k => { if (rd?.m?.[k]) rd = RC().merge(rd, k, {dx: undefined, dy: undefined, h: undefined}); }); write(st, rd); st.card = ''; A()?.undoToast?.(T('Comme avant.'), {undo: () => { write(st, JSON.parse(before)); st.card = ''; }}); return; }
+            if (b.hasAttribute('data-rf-reset')) { const before = JSON.stringify(rdOf(st)); let rd = rdOf(st); targets(st).forEach(k => { rd = RC().merge(rd, k, null); }); matesOf(st).forEach(k => { if (rd?.m?.[k]) rd = RC().merge(rd, k, {dx: undefined, dy: undefined, h: undefined}); }); chipsOf(st).forEach(k => { if (rd?.m?.[k]) rd = RC().merge(rd, k, {c: undefined}); }); write(st, rd); st.card = ''; A()?.undoToast?.(T('Comme avant.'), {undo: () => { write(st, JSON.parse(before)); st.card = ''; }}); return; }
             if (b.hasAttribute('data-rf-clear')) { const before = JSON.stringify(rdOf(st)); write(st, null); st.card = ''; A()?.undoToast?.(T('Le dessin d’avant est remis.'), {undo: () => { write(st, JSON.parse(before)); st.card = ''; }}); return; }
             if (b.hasAttribute('data-rf-wake')) { const before = JSON.stringify(rdOf(st)), Z = new Set(RC().stats(st.m.raw, rdOf(st)).asleep), rd = rdOf(st); write(st, RC().clean({...rd, m: Object.fromEntries(Object.entries(rd.m).filter(([k]) => !Z.has(k)))})); A()?.undoToast?.(T('Retouches en sommeil oubliées.'), {undo: () => write(st, JSON.parse(before))}); return; }
             if (b.hasAttribute('data-rf-font')) { const i = infoOf(st, st.sel[0]), f = await UI()?.openFontPicker?.({value: curOf(st, targets(st)[0]).f || '', sample: i.texts?.[0] || T('Baptêmes et sépultures'), title: T('Police du morceau')}); if (f) { put(st, {f: String(f)}); st.card = ''; } return; }
@@ -278,17 +284,19 @@
     async function shrink(url, max = 900, limit = 600e3) {
         const r = await fetch(url); if (!r.ok) throw new Error(T('Image illisible.')); const img = new Image(), u = URL.createObjectURL(await r.blob());
         try { await new Promise((ok, ko) => { img.onload = ok; img.onerror = () => ko(new Error(T('Image illisible.'))); img.src = u; });
-            for (let k = Math.min(1, max / Math.max(img.naturalWidth || max, img.naturalHeight || max)), i = 0; i < 6; i++, k *= .75) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round((img.naturalWidth || max) * k)); c.height = Math.max(1, Math.round((img.naturalHeight || max) * k)); const g = c.getContext('2d'); g.drawImage(img, 0, 0, c.width, c.height); const px = g.getImageData(0, 0, c.width, c.height).data; let clear = false; for (let j = 3; j < px.length; j += 397 * 4) if (px[j] < 250) { clear = true; break; }
+            for (let k = Math.min(1, max / Math.max(img.naturalWidth || max, img.naturalHeight || max)), i = 0; i < 9; i++, k *= .75) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round((img.naturalWidth || max) * k)); c.height = Math.max(1, Math.round((img.naturalHeight || max) * k)); const g = c.getContext('2d'); g.drawImage(img, 0, 0, c.width, c.height); const px = g.getImageData(0, 0, c.width, c.height).data; let clear = false; for (let j = 3; j < px.length; j += 397 * 4) if (px[j] < 250) { clear = true; break; }
                 const d = c.toDataURL(clear ? 'image/png' : 'image/jpeg', .86); if (d.length <= limit) return d; }
             throw new Error(T('Image trop grosse, même réduite.'));
         } finally { URL.revokeObjectURL(u); }
     }
+    const noRoom = () => T('Plus de place pour une image de plus dans ce dessin : enlève d’abord une image, ou garde ce diagramme et continue dans un autre.');
     async function pickImage(st) {
         const P = window.LCNDA_PICKER; if (!P?.openMediaPicker) return toast(T('Le choix d’image n’est pas chargé.'), 'error');
         const it = await P.openMediaPicker({types: ['image'], title: T('L’image à mettre à la place')}); if (!it?.filename) return;
         try {
             let cf = !!(window.LCNDA_VIS?.isMasked?.(it)); try { const v = await A().api('vis_get', {kind: 'media', id: it.id}); cf = cf || !!(v?.confidential || v?.masked || v?.blocked); } catch (_) { cf = true; } // on ne sait pas : elle ne sort pas
-            const href = await shrink(`media/${encodeURIComponent(it.filename)}`), k = st.sel[0], i = infoOf(st, k); put(st, (key, c) => ({img: {...(c.img?.fit ? {fit: c.img.fit} : {}), ...(c.img?.shape ? {shape: c.img.shape} : {}), href, ...(cf ? {cf: 1} : {})}, iw: key.endsWith(':*') || st.sel.length > 1 ? undefined : RC().markOf(i).iw})); st.card = '';
+            const k = st.sel[0], i = infoOf(st, k), T1 = targets(st), left = RC().room(rdOf(st), T1) / Math.max(1, T1.length), px = Math.round(clamp(Math.max(i.box?.w || 0, i.box?.h || 0) * (curOf(st, k).s || 1) * 3, 240, 900)); // à la taille du morceau : une vingtaine de photos tiennent dans un dessin
+            if (left < 12e3) return toast(noRoom(), 'error'); const href = await shrink(`media/${encodeURIComponent(it.filename)}`, px, Math.min(6e5, left)); put(st, (key, c) => ({img: {...(c.img?.fit ? {fit: c.img.fit} : {}), ...(c.img?.shape ? {shape: c.img.shape} : {}), href, ...(cf ? {cf: 1} : {})}, iw: key.endsWith(':*') || st.sel.length > 1 ? undefined : RC().markOf(i).iw})); st.card = '';
             if (cf) toast(T('Cette image est confidentielle : elle se voit ici, mais elle est retirée de tout ce qui sort (export, impression, partage).'));
         } catch (e) { toast(e.message || String(e), 'error'); }
     }
@@ -302,7 +310,7 @@
             if (k === 'code') return st.api.goTab?.('code');
             if (k === 'vector') return void await ext.diagramCalques.toVector(JSON.parse(JSON.stringify(spec)), {name, id: st.api.id?.() || 0});
             if (k === 'piece') return void await redrawPiece(st);
-            if (k === 'layout') return void await toPage(R().svg(await shared(st)), name);
+            if (k === 'layout') { const s = JSON.parse(JSON.stringify(await shared(st))); s.o = {...(s.o || {}), rd: s.o?.rd || {v: 1, m: {}}}; return void await toPage(R().svg(s), name, !!s.o.title); } // rd, même vide : le titre porte son nom
             if (k === 'retouch') { const I = ext.diagramsInternals, c = await I.svgToCanvas(R().svg(await shared(st)), 2, '#ffffff'), blob = await new Promise(ok => c.toBlob(ok, 'image/png')); return void await ext.sendTo('image', {blob}, {to: 'retouch', title: name}); }
         } catch (e) { toast(e.message || String(e), 'error'); } finally { btn.disabled = false; paint(st); }
     }
@@ -311,16 +319,18 @@
         const key = st.sel[0]; if (!key || st.sel.length !== 1) return toast(T('Choisis d’abord un seul morceau.'), 'error'); const VI = ext.vectorInternals; if (!VI?.importSvgText || !VI.docSvg) throw new Error(T('Le Dessin vectoriel n’est pas chargé.'));
         const c = curOf(st, key), all = st.all, p = piece(st, key), i = infoOf(st, key), L = RC().lift(st.m.raw, key); if (!L) throw new Error(T('Ce morceau ne peut pas être pris à part.'));
         let svg = L.svg; if (c.c || c.st || c.sw || c.t || c.tc || c.f) { const only = {...c}; ['dx', 'dy', 's', 'r', 'op', 'h', 'img', 'iw', 'z'].forEach(x => delete only[x]); svg = RC().apply(L.svg, {v: 1, m: {[RC().pieces(L.svg)[0]?.key || key]: only}}); } // tel qu'il est maintenant
+        const mine = c.img ? RC().svgText(c.img.href) : '', vb = mine && mine.match(/viewBox="\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/), D = vb ? {w: Number(vb[1]), h: Number(vb[2]), m: c.img.m || 0} : L; if (vb) svg = mine; // déjà refait à la main : on continue ce dessin-là
         const objs = VI.importSvgText(svg); if (!objs.length) throw new Error(T('Ce morceau ne peut pas être pris à part.'));
-        await ext.openVectorEditor({name: p?.name || T('Morceau'), doc: {w: L.w, h: L.h, bg: 'transparent', objs}, use: {label: T('✓ Remettre dans le diagramme'), run: async out => {
-            const href = RC().svgHref(out); if (!href) throw new Error(T('Ce dessin est trop lourd, ou contient quelque chose qui ne peut pas revenir (300 Ko au plus).'));
-            const was = st.sel, wasAll = st.all; st.sel = [key]; st.all = all; put(st, (k) => ({img: {href, fit: 'fill', m: L.m}, iw: k.endsWith(':*') ? undefined : RC().markOf(i).iw, c: undefined, st: undefined, sw: undefined, t: undefined, w: undefined, tc: undefined, f: undefined, ts: undefined, b: undefined, i: undefined})); st.sel = was; st.all = wasAll; st.card = ''; toast(T('« {n} » est redessiné.', {n: p?.name || ''})); }}});
+        await ext.openVectorEditor({name: p?.name || T('Morceau'), doc: {w: D.w, h: D.h, bg: 'transparent', objs}, use: {label: T('✓ Remettre dans le diagramme'), run: async out => {
+            const href = RC().svgHref(out); if (!href) throw new Error(T('Ce dessin est trop lourd, ou contient quelque chose qui ne peut pas revenir (300 Ko au plus).')); if (href.length > RC().room(rdOf(st), [key, `${p?.role}:*`])) throw new Error(noRoom());
+            const was = st.sel, wasAll = st.all; st.sel = [key]; st.all = all; put(st, (k) => ({img: {href, fit: 'fill', m: D.m}, iw: k.endsWith(':*') ? undefined : RC().markOf(i).iw, c: undefined, st: undefined, sw: undefined, t: undefined, w: undefined, tc: undefined, f: undefined, ts: undefined, b: undefined, i: undefined})); st.sel = was; st.all = wasAll; st.card = ''; toast(T('« {n} » est redessiné.', {n: p?.name || ''})); }}});
     }
     /** 📐 une page : un bloc par morceau, à sa place */
-    async function toPage(svg, name) {
-        const Kit = ext.layoutKit, L = RC().explode(svg, 160), vb = String((svg.match(/viewBox="([^"]+)"/) || [])[1] || '0 0 900 600').split(/[\s,]+/).map(Number), W = vb[2] || 900, H = vb[3] || 600, doc = Kit.themeDoc((Kit.THEMES || [])[0], ''); doc.title = name;
-        const k = Math.min(170 / W, 220 / H), x0 = (210 - W * k) / 2, y0 = 42, b64 = s => btoa(unescape(encodeURIComponent(s)));
-        const items = [Kit.textItem({x: x0, y: 20, w: Math.max(60, W * k), h: 20, html: `<p data-ps="ps-title">${esc(name)}</p>`, name: T('Titre')}), ...L.filter(x => x.key !== 'titre').map(x => Kit.shapeItem('frame', {x: x0 + (x.box.x - vb[0]) * k, y: y0 + (x.box.y - vb[1]) * k, w: Math.max(.5, x.box.w * k), h: Math.max(.5, x.box.h * k), src: 'data:image/svg+xml;base64,' + b64(x.svg), srcName: x.name, fit: 'fit', fill: 'none', stroke: {c: 'none', w: 0}, name: x.name.slice(0, 60)}))];
+    async function toPage(svg, name, titled = false) {
+        const seen = RC().info(svg, 'titre')?.texts?.join(' ').replace(/\s+/g, ' ').trim(), head = seen || (titled ? '' : name); // réécrit : le nouveau ; caché : pas de titre
+        const Kit = ext.layoutKit, L = RC().explode(svg, 160), vb = String((svg.match(/viewBox="([^"]+)"/) || [])[1] || '0 0 900 600').split(/[\s,]+/).map(Number), W = vb[2] || 900, H = vb[3] || 600, top = head ? 42 : 20, doc = Kit.themeDoc((Kit.THEMES || [])[0], ''); doc.title = name;
+        const k = Math.min(170 / W, 220 / H), x0 = (210 - W * k) / 2, y0 = top, b64 = s => btoa(unescape(encodeURIComponent(s)));
+        const items = [...(head ? [Kit.textItem({x: x0, y: 20, w: Math.max(60, W * k), h: 20, html: `<p data-ps="ps-title">${esc(head)}</p>`, name: T('Titre')})] : []), ...L.filter(x => x.key !== 'titre').map(x => Kit.shapeItem('frame', {x: x0 + (x.box.x - vb[0]) * k, y: y0 + (x.box.y - vb[1]) * k, w: Math.max(.5, x.box.w * k), h: Math.max(.5, x.box.h * k), src: 'data:image/svg+xml;base64,' + b64(x.svg), srcName: x.name, fit: 'fit', fill: 'none', stroke: {c: 'none', w: 0}, name: x.name.slice(0, 60)}))];
         doc.pages = [{id: Kit.nid ? Kit.nid('p') : 'p1', master: doc.masters?.[0]?.id || 'A', items}]; await Kit.openEditor({id: 0, name, doc});
     }
     function keepModel(st, btn) {
@@ -347,8 +357,8 @@
 .h-dg-svg.is-refaire{position:relative;outline:none}.h-dg-svg.is-refaire svg{cursor:pointer}.h-dg-svg.is-refaire svg [data-geo-map]{cursor:pointer!important}.h-dg-svg.is-refaire:focus-visible{outline:2px solid var(--blue-bright,#055dff);outline-offset:3px}
 .h-rf-over{position:absolute;inset:0;pointer-events:none;z-index:4}.h-rf-over i,.h-rf-hov,.h-rf-box{position:absolute;box-sizing:border-box}.h-rf-over i{border:1px solid #055dff;opacity:.6}.h-rf-was{position:absolute;left:0;top:0;background:#111;color:#fff;font:700 12px/1.6 system-ui,sans-serif;padding:1px 9px}.h-rf-hov{border:1.5px dashed #055dff;background:rgba(5,93,255,.06)}.h-rf-hov span{position:absolute;left:-1.5px;bottom:100%;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#111;color:#fff;font:600 11px/1.5 system-ui,sans-serif;padding:0 6px}
 .h-rf-box{border:2px solid #055dff;box-shadow:0 0 0 1px #fff,inset 0 0 0 1px #fff;pointer-events:auto;cursor:move;touch-action:none;min-width:12px;min-height:12px}.h-rf-box.is-fixed{pointer-events:none;box-shadow:none;border-style:dashed}
-.h-rf-box button{position:absolute;width:22px;height:22px;padding:0;border:2px solid #fff;background:#055dff;color:#fff;border-radius:0;font:700 13px/1 system-ui,sans-serif;display:grid;place-items:center;touch-action:none}.h-rf-size{right:-12px;bottom:-12px;cursor:nwse-resize}.h-rf-turn{left:50%;top:-34px;margin-left:-11px;cursor:grab}.h-rf-box button[hidden]{display:none}.is-moving .h-rf-hov{display:none}
-@media (pointer:coarse){.h-rf-box button{width:32px;height:32px}.h-rf-size{right:-17px;bottom:-17px}.h-rf-turn{top:-46px;margin-left:-16px}}`;
+.h-rf-box button{position:absolute;width:22px;height:22px;padding:0;border:2px solid #fff;background:#055dff;color:#fff;border-radius:0;font:700 13px/1 system-ui,sans-serif;display:grid;place-items:center;touch-action:none}.h-rf-size{right:-12px;bottom:-12px;cursor:nwse-resize}.h-rf-turn{left:50%;top:-34px;margin-left:-11px;cursor:grab}.h-rf-box.is-low .h-rf-turn{top:auto;bottom:-34px}.h-rf-box button[hidden]{display:none}.is-moving .h-rf-hov{display:none}
+@media (pointer:coarse){.h-rf-box button{width:32px;height:32px}.h-rf-size{right:-17px;bottom:-17px}.h-rf-turn{top:-46px;margin-left:-16px}.h-rf-box.is-low .h-rf-turn{bottom:-46px}}`;
         document.head.append(s);
     }
 

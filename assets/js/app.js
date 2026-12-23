@@ -81,7 +81,7 @@
             if(btn&&btn.isConnected&&!btn.disabled){touched=true;btn._lcHtml=btn.innerHTML;btn.classList.add('is-busy');btn.setAttribute('aria-busy','true');btn.setAttribute('aria-disabled','true');btn.innerHTML=`<span class="ui-spin" aria-hidden="true"></span>${busyLabel(btn)}`;}
             setTimeout(()=>{
                 if(done)return;const ps=form._lcPending||[];
-                if(!ps.length){release();return;}
+                if(!ps.length){if(wasDirty&&dlg.open&&(form.querySelector('[aria-invalid="true"]')||document.querySelector('.ui-toast.error')))dlg.dataset.dirty='1';release();return;} // refusé tout de suite (« Écris le titre. ») : Échap demande encore avant de perdre la saisie
                 if(touched&&btn.isConnected&&!btn.disabled){btn.disabled=true;weDisabled=true;}
                 lockClose(dlg,true);
                 Promise.allSettled(ps).then(rs=>{if(wasDirty&&dlg.open&&(out.failSeq!==seq||out.okSeq===okSeq))dlg.dataset.dirty='1';release();rs.forEach(r=>{if(r.status==='rejected')sayWriteError(r.reason);});}); // échec (ou rien d'enregistré) : la saisie reste « modifiée »
@@ -1664,14 +1664,14 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
                 response = await pending;
             } else response = await fetch(url, init);
         }
-        catch (error) { if (error?.name === 'AbortError') throw error; if (writing) SUBMIT_GUARD.failSeq++; const e = new Error(NET_ERROR_MSG); e.network = true; e.lcWrite = lcWrite; e.cause = error; throw e; }
+        catch (error) { if (error?.name === 'AbortError') throw error; if (writing) SUBMIT_GUARD.failSeq++; const e = new Error(NET_ERROR_MSG); e.network = true; e.lcWrite = lcWrite; e.cause = error; if (!writing) SUBMIT_GUARD.readError = e; throw e; }
         finally { if (writing) { SUBMIT_GUARD.inflight--; SUBMIT_GUARD.lastWrite = performance.now(); } }
         if (shared) { try { data = JSON.parse(response.text); } catch (_) { data = {error:'Réponse illisible du serveur'}; } }
         else data = await response.json().catch(e => { if (e?.name === 'AbortError') throw e; return {error:'Réponse illisible du serveur'}; }); // une liste quittée pendant la lecture : abandon silencieux, pas « illisible »
         // une autre généalogie a été ouverte dans une autre fenêtre : on le dit une fois, avec « ↻ Recharger »
         if (response.status === 423 && data.open_lock) window.dispatchEvent(new CustomEvent('lcnda:open-lock', {detail: data})); // 🔒 base ouverte sur un autre ordinateur (heritage-sauvegarde.js)
         if (response.status === 409 && data.genealogy_changed && !api.genealogyWarned) { api.genealogyWarned = true; toast(data.error, 'error', {duration: 60000, action: {label: '↻ Recharger', run: () => location.reload()}}); }
-        if (!response.ok || data.error) { if (writing) SUBMIT_GUARD.failSeq++; const e = new Error(data.error || `Erreur ${response.status}`); e.status = response.status; e.lcWrite = lcWrite; e.conflict = response.status === 409 || !!data.conflict; throw e; }
+        if (!response.ok || data.error) { if (writing) SUBMIT_GUARD.failSeq++; const e = new Error(data.error || `Erreur ${response.status}`); e.status = response.status; e.lcWrite = lcWrite; e.conflict = response.status === 409 || !!data.conflict; if (!writing) SUBMIT_GUARD.readError = e; throw e; }
         // Après une modification, le nombre de personnes affiché est recompté (création, suppression, fusion,
         // ajout d'un parent… : il n'était calculé qu'à l'ouverture de l'application).
         if (writing) SUBMIT_GUARD.okSeq++;
@@ -2928,7 +2928,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             if(snap){ws.replaceChildren(snap.box);ws.dataset.wsMod=module;ws.dataset.wsKiosk=kioskNow();ws.scrollTop=snap.top;}else loading();
         }
         else{titles();loading();}
-        renderSidebar();
+        renderSidebar();SUBMIT_GUARD.readError=null;
         try {
         if (module === 'dashboard') await renderDashboard(renderToken);
         if (module === 'personnes') await loadPeopleAndPerson();
@@ -2954,6 +2954,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             if (module === 'maintenance') await renderMaintenance(renderToken);
             if(renderToken!==state.workspaceToken)return;
             $('#workspace > [data-ws-snap]')?.remove(); // (un écran qui n'a rien redessiné ne garde pas l'image de la dernière fois)
+            if(SUBMIT_GUARD.readError&&(!$('#workspace').firstElementChild||$('#workspace > .loading-screen')))$('#workspace').innerHTML=errorState(SUBMIT_GUARD.readError); // sa lecture a échoué et il n'a rien dessiné : la panne et « Recharger », pas un rond sans fin
             state.hasRendered=true;
             restoreScrollPosition();
         } catch (error) {
@@ -3308,7 +3309,10 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         // « Personnes » sans les animaux (sauf base « les deux » : tout), « Animaux » seulement eux ; base d'élevage : les animaux d'abord
         if (!animalsTabOn() && baseMode() === 'breeding' && state.personTab === 'all' && !loadPeople.modeSet && Number(state.bootstrap?.stats?.animaux)) { state.personTab = 'animals'; loadPeople.modeSet = true; }
         const kind = animalsTabOn() ? (state.peopleScope === 'animals' ? 'animal' : 'human') : state.personTab === 'animals' ? 'animal' : state.personTab === 'all' && baseMode() === 'family' && Number(state.bootstrap?.stats?.animaux) ? 'human' : '';
-        const data = await api('people', {q:state.peopleQuery, limit:180, phonetic:state.peoplePhonetic?1:0, kind, ...peopleFilterParams()});
+        const data = await api('people', {q:state.peopleQuery, limit:180, phonetic:state.peoplePhonetic?1:0, kind, ...peopleFilterParams()}).catch(error=>{
+            const l=$('#person-list');if(l&&seq===peopleSeq&&!l.querySelector('[data-person-id]'))l.innerHTML=emptyState({text:error.message,icon:'⚠️'}); // serveur arrêté : la colonne le dit (elle restait sur « Chargement… »)
+            throw error;
+        });
         if(seq!==peopleSeq)return;
         state.people = state.personTab === 'bookmarked' ? data.people.filter(person => Number(person.is_bookmarked)) : data.people;
         const list = $('#person-list');
@@ -5852,7 +5856,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             const frame=$('#side-panel-frame',panel);
             const current=()=>{try{return frame.contentWindow.lcndaViewSnapshot?.()||null;}catch(_){return null;}};
             const title=()=>{try{const doc=frame.contentDocument;const name=doc.querySelector('.person-hero h1, .page-header h2, .battue-detail h2, h2')?.textContent?.trim();const module=doc.querySelector('#sidebar-title')?.textContent?.trim();$('#side-panel-title').textContent=[module,name&&name!==module?name:''].filter(Boolean).join(' · ')||'À côté';}catch(_){}};
-            frame.addEventListener('load',title);setInterval(()=>{if(document.body.contains(panel))title();},1500);
+            frame.addEventListener('load',title);const tick=setInterval(()=>{if(!panel.isConnected){clearInterval(tick);return;}title();},1500);
             $('#side-panel-close',panel).addEventListener('click',closeSidePanel);
             $('#side-panel-window',panel).addEventListener('click',()=>{const view=current();window.open(viewUrl(view||viewSnapshot()),'_blank');closeSidePanel();});
             $('#side-panel-here',panel).addEventListener('click',()=>{const view=current();if(!view)return;closeSidePanel();applyViewSnapshot(view);setModule(view.module||'personnes');});

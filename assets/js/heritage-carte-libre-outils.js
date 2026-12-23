@@ -705,7 +705,7 @@
         const prev = document.activeElement; document.body.appendChild(el); try { el.showModal(); } catch (_) { el.setAttribute('open', ''); }
         const close = () => { try { el.close(); } catch (_) {} el.remove(); // le clavier revient à l'outil (la touche ↶ Annuler)
             const back = prev?.isConnected && prev.closest?.('dialog.cl-tool[open]') ? prev : document.querySelector('dialog.cl-tool[open] [data-cl-cmd="tools"], dialog.cl-tool[open] [data-cl-cmd="close"]'); try { back?.focus({preventScroll: true}); } catch (_) {} };
-        el.addEventListener('cancel', e => { e.preventDefault(); close(); });
+        el.addEventListener('cancel', e => { if (e.target !== el) return; /* « Annuler » du choix d'un fichier envoie aussi « cancel » : on l'ignore */ e.preventDefault(); close(); });
         el.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } });
         el.querySelectorAll('[data-clo-x]').forEach(b => b.addEventListener('click', close));
         el.querySelector('form').addEventListener('submit', async e => { e.preventDefault(); if (!onOk) return; const b = el.querySelector('[data-clo-ok]'); b.disabled = true; try { const r = await onOk(el); if (r !== false) close(); } catch (err) { msg(el, err.message || String(err), true); } finally { if (el.isConnected) b.disabled = false; } });

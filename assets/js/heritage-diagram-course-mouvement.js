@@ -170,11 +170,23 @@
             out += `<g data-course-place="leader">${card(x, yy, w, h)}${img ? `<image href="${esc(img)}" x="${r1(x + pad)}" y="${r1(yy + 12 * s)}" width="${r1(46 * s)}" height="${r1(50 * s)}" preserveAspectRatio="xMidYMid slice"/>` : `<rect x="${r1(x)}" y="${r1(yy)}" width="${r1(22 * s)}" height="${r1(h)}" fill="${hex(first.color, (R()?.PALETTES?.[o.palette] || R()?.PALETTES?.vive || [fg])[(first.i || 0) % 8] || fg)}"/>${txt(x + 11 * s, yy + h / 2 + 6 * s, '1', 17 * s, {anchor: 'middle', weight: 800, fill: '#ffffff'})}`}${txt(tx, yy + 28 * s, cut(first.label ?? first.key, x + w - pad - tx, 18 * s), 18 * s, {weight: 800})}${txt(tx, yy + 48 * s, cut(nf(Number(first.value)) + (o.unit ? ' ' + o.unit : ''), x + w - pad - tx, 14 * s), 14 * s, {weight: 600})}${since >= 1 ? txt(tx, yy + 64 * s, cut(T(since > 1 ? 'en tête depuis {n} ans' : 'en tête depuis {n} an', {n: since}), x + w - pad - tx, 11 * s), 11 * s, {weight: 400, op: .75}) : ''}</g>`;
         }
         const tb = m.bubbles.some(b => b.key || b.other) ? tableOf(spec) : null, known = tb ? new Set(tb.series.map(x => String(x.key))) : null;
+        // d'avant « De » : pas montrée. Une ligne n'est plus là (un vivant retiré de ce qui sort) : la bulle qui la nomme non plus, celui qui dépasse comme celui qui est dépassé
+        const gone = b => b.at === undefined || b.at < range[0] - 1e-6 || !b.text.trim() || !!(known && [b.key, b.other].some(k => k && !known.has(k)));
+        const put = b => b.pos?.[fmt] || (b.x !== undefined && b.y !== undefined ? b : null), boxes = [];
+        /** une bulle : son texte coupé, sa taille, sa place. Pas déplacée à la main, elle ne cache pas non plus une bulle encore montrée. */
+        const boxOf = i => {
+            if (boxes[i]) return boxes[i]; const b = m.bubbles[i], {X, Y, z, h: home} = at('bubble', put(b)), s = u * z, fs = 17 * s, slim = homeAt(spec.kind, fmt, 'bubble').w, tight = slim && lines(b.text.trim(), slim * s, fs, 9).length <= 3 ? slim : 330, L = lines(b.text.trim(), Math.min(W * .42, tight * s), fs), w = Math.max(...L.map(l => wide(l, fs))) + 24 * s, h = L.length * fs * 1.3 + 16 * s, from = [home.end ? X - w : X - w / 2, Y - h / 2]; let q = from;
+            if (home.x !== undefined && spot) {
+                const t = unwarp(b.at, m, range), d = m.bubbleSec / m.dur, a = warp(Math.max(0, t - d), m, range), z1 = warp(Math.min(1, t + d), m, range), near = [];
+                m.bubbles.forEach((o, j) => { if (j !== i && !gone(o) && o.at >= a && o.at <= z1 && (put(o) || o.at < b.at || (o.at === b.at && j < i))) { const r = boxOf(j); near.push([r.x, r.y, r.w, r.h + 13 * r.s, 5]); } });
+                q = spot(b, w, h + 13 * s, from, near);
+            }
+            return (boxes[i] = {x: clamp(q[0], 4, Math.max(4, W - w - 8)), y: clamp(q[1], 4, Math.max(4, H - h - 18 * s)), w, h, s, fs, L});
+        };
         m.bubbles.forEach((b, i) => {
-            if (b.at === undefined || !b.text.trim() || !Number.isFinite(y) || y < b.at - 1e-6) return;
-            if (known && [b.key, b.other].some(k => k && !known.has(k))) return; // une ligne n'est plus là (un vivant retiré de ce qui sort) : la bulle qui la nomme non plus, celui qui dépasse comme celui qui est dépassé
+            if (gone(b) || !Number.isFinite(y) || y < b.at - 1e-6) return;
             const age = (unwarp(y, m, range) - unwarp(b.at, m, range)) * m.dur, end = y >= range[1] - 1e-9; if (age > m.bubbleSec && !end) return; if (end && (1 - unwarp(b.at, m, range)) * m.dur > m.bubbleSec) return;
-            const {X, Y, z, h: home} = at('bubble', b.pos?.[fmt] || (b.x !== undefined && b.y !== undefined ? b : null)), s = u * z, fs = 17 * s, slim = homeAt(spec.kind, fmt, 'bubble').w, tight = slim && lines(b.text.trim(), slim * s, fs, 9).length <= 3 ? slim : 330, L = lines(b.text.trim(), Math.min(W * .42, tight * s), fs), w = Math.max(...L.map(l => wide(l, fs))) + 24 * s, h = L.length * fs * 1.3 + 16 * s, q = home.x !== undefined && spot ? spot(i, b, w, h + 13 * s, [home.end ? X - w : X - w / 2, Y - h / 2]) : null, x = clamp(q ? q[0] : home.end ? X - w : X - w / 2, 4, Math.max(4, W - w - 8)), yy = clamp(q ? q[1] : Y - h / 2, 4, Math.max(4, H - h - 18 * s)), op = end ? 1 : clamp(Math.min((age + .08) / .3, (m.bubbleSec - age) / .3), 0, 1);
+            const {x, y: yy, w, h, s, fs, L} = boxOf(i), op = end ? 1 : clamp(Math.min((age + .08) / .3, (m.bubbleSec - age) / .3), 0, 1);
             out += `<g data-course-place="bubble" data-course-bubble="${i}"${op < 1 ? ` opacity="${r3(op)}"` : ''}>${card(x, yy, w, h)}<path d="M${r1(x + 22 * s)} ${r1(yy + h - .8 * s)}l0 ${r1(13 * s)}l${r1(15 * s)} ${r1(-13 * s)}" fill="${paper}" stroke="${fg}" stroke-width="${r1(1.6 * s)}"/>${L.map((l, j) => txt(x + 12 * s, yy + 8 * s + fs * (1 + j * 1.3), l, fs, {weight: 700})).join('')}</g>`;
         });
         return `<g data-course-decor="1">${out}</g>`;
@@ -199,12 +211,12 @@
     }
     const spots = new WeakMap(); // par table de chiffres : la place d'une bulle ne se calcule qu'une fois par réglage, et ne dépend pas de l'image qu'on demande
     /** ce qui change la mise en page, en un texte (les chiffres, eux, sont dans la table ; une image collée : sa longueur et ses bouts suffisent) */
-    const layoutKey = s => { const {course, motion, ...o} = s.o || {}, {sources, imgs, ...c} = course || {}, {__real, ...mv} = motion || {}; return JSON.stringify([s.kind, {...o, at: 0}, c, {...(__real || mv), bubbles: 0}], (k, v) => (k[0] === '_' ? undefined : typeof v === 'string' && v.length > 400 ? v.length + v.slice(0, 60) + v.slice(-60) : v)); };
-    const spotter = (s, W, H, {format, width, range, full}) => (i, b, w, h, home) => {
-        const tb = tableOf(s) || s; let mem = spots.get(tb); if (!mem) spots.set(tb, mem = new Map()); const key = `${W}x${H}|${width}|${r1(w)}x${r1(h)}|${b.at}|${range}|${layoutKey(s)}`; if (mem.has(key)) return mem.get(key); if (mem.size > 300) mem.clear();
+    const layoutKey = s => { const o = s.o || {}; return JSON.stringify([s.kind, {...o, at: 0, motion: 0, course: {...o.course, sources: 0, imgs: 0}}, {...(o.motion?.__real || o.motion), bubbles: 0}], (k, v) => (k[0] === '_' ? undefined : typeof v === 'string' && v.length > 400 ? v.length + v.slice(0, 60) + v.slice(-60) : v)); };
+    const spotter = (s, W, H, {format, width, range, full}) => (b, w, h, home, near) => {
+        const tb = tableOf(s) || s; let mem = spots.get(tb); if (!mem) spots.set(tb, mem = new Map()); const key = `${W}x${H}|${width}|${r1(w)}x${r1(h)}|${b.at}|${near.map(r => r.map(r1))}|${range}|${layoutKey(s)}`; if (mem.has(key)) return mem.get(key); if (mem.size > 300) mem.clear();
         const m = real(s), t0 = unwarp(b.at, m, range), calm = {...s, o: {...s.o, motion: {...s.o.motion, __real: {...(s.o.motion?.__real || {}), bubbles: []}}}}; let best = home;
         try {
-            const B = [0, .25, .5, .75, 1].flatMap(k => textBoxes(frame(calm, warp(Math.min(1, t0 + k * m.bubbleSec / m.dur), m, range), {format, width, range, full}))), lim = (v, max) => clamp(v, 6, Math.max(6, max));
+            const B = [0, .25, .5, .75, 1].flatMap(k => textBoxes(frame(calm, warp(Math.min(1, t0 + k * m.bubbleSec / m.dur), m, range), {format, width, range, full}))).concat(near), lim = (v, max) => clamp(v, 6, Math.max(6, max));
             const cost = ([x, y]) => B.reduce((a, [bx, by, bw, bh, k]) => { const dx = Math.min(x + w + 4, bx + bw) - Math.max(x - 4, bx), dy = Math.min(y + h + 4, by + bh) - Math.max(y - 4, by); return dx > 0 && dy > 0 ? a + dx * dy * k : a; }, 0);
             let low = cost(home); if (low > 0) { const L = []; for (let y = .1; y < .97; y += .035) for (const x of [.03, .16, .3, .44, .58, .72, .97]) L.push([lim(x * W - (x > .9 ? w : 0), W - w - 8), lim(y * H, H - h - 6)]);
                 L.map(p => [Math.hypot(p[0] - home[0], p[1] - home[1]), p]).sort((p, q) => p[0] - q[0]).forEach(([, p]) => { if (low <= 0) return; const c = cost(p); if (c < low - 1) { low = c; best = p; } }); }

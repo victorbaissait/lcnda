@@ -116,6 +116,9 @@ function fs_texts(PDO $pdo, array $o, array $hidden, array $num, callable $open,
     // toujours « cachés », même en « prénom seulement » : « Hélène est née à Tulle en 1961 » donnerait une date et un lieu
     $a = ['id' => 0, 'role' => 'lire', 'scope_kind' => 'tout', 'scope_person' => 0, 'living' => 'caches', 'can_notes' => 1];
     if (!fcm_texts_ok($pdo, $a)) { $sum['texts_off'] = 1; return $out; } // réglage « Qui lit les récits, les souvenirs… ? Personne »
+    $bio = fc_has_table($pdo, 'person_biographies') ? array_fill_keys(array_map('intval', $pdo->query("SELECT person_id FROM main.person_biographies WHERE TRIM(COALESCE(text,''))<>''")->fetchAll(PDO::FETCH_COLUMN)), true) : [];
+    $mems = fc_has_table($pdo, 'family_memories') && fc_has_table($pdo, 'family_memory_people') ? $pdo->query("SELECT id, title FROM main.family_memories WHERE kind<>'quote' ORDER BY title COLLATE NOCASE, id")->fetchAll(PDO::FETCH_ASSOC) : [];
+    if (!$bio && !$mems) { return $out; } // rien à lire : pas de calcul des droits (long sur une grande base)
     $r = new FcmReader($pdo, $a, $hidden);
     $left = FS_TEXTS_BYTES; $mark = '[' . i18n_t('passage retiré') . ']';
     $add = static function (string $kind, int $id, array $people) use ($r, $num, $cm, $mark, &$left, &$out, &$sum): ?int {
@@ -133,12 +136,9 @@ function fs_texts(PDO $pdo, array $o, array $hidden, array $num, callable $open,
         $out['list'][] = $row; $sum[$kind === 'recit' ? 'recits' : 'souvenirs']++;
         return count($out['list']) - 1;
     };
-    if (fc_has_table($pdo, 'person_biographies')) {
-        $bio = array_fill_keys(array_map('intval', $pdo->query("SELECT person_id FROM main.person_biographies WHERE TRIM(COALESCE(text,''))<>''")->fetchAll(PDO::FETCH_COLUMN)), true);
-        foreach (array_keys($bio) as $id) { if (isset($hidden[$id]) && $inScope($id)) { $sum['texts_skipped_hidden']++; } }
-        foreach (array_keys($num) as $id) { if (isset($bio[$id]) && $open($id)) { $add('recit', $id, [$id]); } }
-    }
-    if (!fc_has_table($pdo, 'family_memories') || !fc_has_table($pdo, 'family_memory_people')) { return $out; }
+    foreach (array_keys($bio) as $id) { if (isset($hidden[$id]) && $inScope($id)) { $sum['texts_skipped_hidden']++; } }
+    foreach (array_keys($num) as $id) { if (isset($bio[$id]) && $open($id)) { $add('recit', $id, [$id]); } }
+    if (!$mems) { return $out; }
     $who = []; foreach ($pdo->query('SELECT DISTINCT memory_id, person_id FROM main.family_memory_people ORDER BY id') as $l) { $who[(int) $l['memory_id']][] = (int) $l['person_id']; }
     $never = function_exists('sealed_letter_media_ids') ? sealed_letter_media_ids($pdo) : [];
     if (fc_has_table($pdo, 'investigation_media')) { // lu dans main : ici, les vues « sans le confidentiel » (vis_shadow) ont déjà retiré les enquêtes 🔐, plus rien ne dirait qu'elles le sont
@@ -146,18 +146,22 @@ function fs_texts(PDO $pdo, array $o, array $hidden, array $num, callable $open,
         foreach ($pdo->query('SELECT DISTINCT investigation_id FROM main.investigation_media')->fetchAll(PDO::FETCH_COLUMN) as $i) { if (function_exists('vis_item_blocked') && vis_item_blocked($pdo, 'investigation', (int) $i)) { $sealed[$i] = true; } }
         foreach ($sealed ? $pdo->query('SELECT media_id, investigation_id FROM main.investigation_media') : [] as $m) { if (isset($sealed[$m['investigation_id']])) { $never[(int) $m['media_id']] = true; } }
     }
-    $imgs = fc_has_table($pdo, 'family_collection_media') ? $pdo->prepare("SELECT media_id FROM main.family_collection_media WHERE collection_type='family_memory' AND collection_id=? ORDER BY position, id") : null;
-    foreach ($pdo->query("SELECT id, title FROM main.family_memories WHERE kind<>'quote' ORDER BY title COLLATE NOCASE, id")->fetchAll(PDO::FETCH_ASSOC) as $mm) {
+    $imgs = fc_has_table($pdo, 'family_collection_media') ? $pdo->prepare("SELECT c.media_id, m.title FROM main.family_collection_media c JOIN main.media m ON m.id=c.media_id WHERE c.collection_type='family_memory' AND c.collection_id=? ORDER BY c.position, c.id") : null;
+    foreach ($mems as $mm) {
         $id = (int) $mm['id']; $w = $who[$id] ?? [];
-        if (str_contains((string) $mm['title'], trim(BIO_PRIVATE_MARK))) { $sum['texts_skipped_hidden']++; continue; } // un titre marqué 🔒 à la main : gardé ici, comme une phrase 🔒
         if (!$w) { $sum['texts_skipped_alone']++; continue; } // relié à personne : impossible de savoir de qui il parle
         if (array_filter($w, static fn($p) => isset($hidden[$p]))) { if (array_filter($w, $inScope)) { $sum['texts_skipped_hidden']++; } continue; }
         $shown = array_values(array_filter($w, $open));
         if (!$shown) { continue; } // rien à voir avec la copie
+        if (str_contains((string) $mm['title'], trim(BIO_PRIVATE_MARK))) { $sum['texts_skipped_hidden']++; continue; } // un titre marqué 🔒 à la main : gardé ici, comme une phrase 🔒
         $k = $add('souvenir', $id, $shown);
         if ($k === null || !$imgs) { continue; }
         $imgs->execute([$id]);
-        foreach ($imgs->fetchAll(PDO::FETCH_COLUMN) as $m) { if (!isset($never[(int) $m])) { $out['media'][(int) $m][] = $k; } }
+        foreach ($imgs->fetchAll(PDO::FETCH_ASSOC) as $m) {
+            if (isset($never[(int) $m['media_id']])) { continue; }
+            if ($r->names((string) $m['title'], $w)) { $sum['media_skipped_hidden']++; continue; } // « Hélène au jardin », reliée à personne : son titre dit qui on y voit
+            $out['media'][(int) $m['media_id']][] = $k;
+        }
     }
     return $out;
 }

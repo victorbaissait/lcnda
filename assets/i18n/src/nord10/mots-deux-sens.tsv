@@ -1,0 +1,39 @@
+fr ¦ sq ¦ mt
+# Mots à deux sens : le même mot français, une autre traduction selon l’endroit (« contexte|Mot », ou le mot avec son pictogramme)
+# Jeux : une partie qu’on joue (pas la partie d’un morceau)
+↺ Nouvelle partie ¦ ↺ Lojë e re ¦ ↺ Logħba ġdida
+🔄 Nouvelle partie ¦ 🔄 Lojë e re ¦ 🔄 Logħba ġdida
+▶ Nouvelle partie ¦ ▶ Lojë e re ¦ ▶ Logħba ġdida
+🔁 Nouvelle partie ¦ 🔁 Lojë e re ¦ 🔁 Logħba ġdida
+# Réglages avancés (pas « avancé d’un cran »)
+✨ Avancé ¦ ✨ Të avancuara ¦ ✨ Avvanzat
+# Coupé = éteint, arrêté (pas « coupé » du blason)
+correcteur|Coupé ¦ Joaktiv ¦ Mitfi
+eteint|Coupé ¦ Joaktiv ¦ Mitfi
+# Rendu : un objet prêté est rendu ; un travail est à rendre (pas le rendu d’une image)
+pret|Rendu ¦ U kthye ¦ Mogħti lura
+echeance|Rendu ¦ Dorëzimi ¦ Għoti
+# Vierge = vide, à remplir (pas la constellation)
+vide|Vierge ¦ Bosh ¦ Vojt
+# Lire, lecture : un texte, un document (pas un son ni une vidéo)
+texte|Lire ¦ Lexo ¦ Aqra
+👁 Lire ¦ 👁 Lexim ¦ 👁 Qari
+📖 Lire ¦ 📖 Lexo ¦ 📖 Aqra
+texte|Lecture ¦ Leximi ¦ Qari
+theatre|Lecture ¦ Lexim ¦ Qari
+# Diffusion : faire connaître un site ; passer à la télévision (pas la lumière diffuse)
+🚀 Diffusion ¦ 🚀 Shpërndarja ¦ 🚀 Tixrid
+tele|Diffusion ¦ Transmetimi ¦ Xandir
+# Indice : ce qui met sur la voie (le mot seul) ; un coup de pouce dans un jeu ; le petit chiffre en bas (typographie)
+typo|Indice ¦ Mbishkrim i poshtëm ¦ Subscript
+jeu|Indice ¦ Ndihmëz ¦ Ħjiel
+💡 Un indice ¦ 💡 Një ndihmëz ¦ 💡 Ħjiel
+# Planche à découper aux ciseaux (pas celle de la cuisine)
+papier|Planche à découper ¦ Fletë për prerje ¦ Folja għall-qtugħ
+# Reçu : un envoi, un document est arrivé (le mot seul) ; un compagnon est reçu, admis
+compagnon|Reçu ¦ Pranuar ¦ Milqugħ
+# Séjour : passer quelques jours quelque part (pas la pièce de la maison)
+visite|Séjour ¦ Qëndrim ¦ Soġġorn
+＋ Séjour ¦ ＋ Qëndrim ¦ ＋ Soġġorn
+# Personne = aucun (pas « une personne »)
+aucun|Personne ¦ Askush ¦ Ħadd

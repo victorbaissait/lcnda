@@ -591,7 +591,7 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
     const NAMES = {rect: 'Rectangle', circle: 'Rond', ellipse: 'Ovale', line: 'Trait', polyline: 'Trait', polygon: 'Forme', path: 'Forme', image: 'Image', text: 'Texte'};
     const tipOf = n => { const t = nodes(n).find(k => k.tag === 'title'); return t ? t.kids.map(k => (typeof k === 'string' ? unesc(k) : '')).join('').trim() : ''; };
     /** ce qui ne change pas dans une bulle quand les chiffres changent : « Rennes : 42 (40 %) » → « Rennes », « Gauche — 22 sièges » → « Gauche » */
-    const tipKey = tip => { const a = tip.split('\n')[0], c = a.split(/\s:\s/)[0].trim() || a, d = c.replace(/\s[—·]\s[+−-]?\d[^—·]*$/, '').trim(); return d || c; };
+    const tipKey = tip => { const a = tip.split('\n')[0], c = a.split(/\s?:\s/)[0].trim() || a, d = c.replace(/\s[—·]\s[+−-]?\d[^—·]*$/, '').trim(); return d || c; };
     /** le texte d'un <text> sur une ligne (« On mange / à midi ! » → « On mange à midi ! »), le même qu'il soit sur une ou deux lignes */
     const flat = t => linesOf(t).replace(/\s+/g, ' ').trim();
     /** tous les morceaux d'un arbre : [{key, name, role, node, parent, auto, texts, inner}] ; auto : reconnu tout seul (sa clé vient de son texte ou de sa bulle) */
@@ -599,8 +599,9 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
         const out = [], used = new Map(), uniq = k => { const n = (used.get(k) || 0) + 1; used.set(k, n); return n > 1 ? `${k}~${n}` : k; };
         const push = (node, parent, key, name, auto, up) => { const p = {key: uniq(key), name: String(name || '').slice(0, 90), role: key.split(':')[0], node, parent, auto, up}; out.push(p); return p; };
         // les textes d'un morceau sont des morceaux aussi (le nom d'une ville se déplace sans la ville) : « ville.t1:limoges », et « legende.t:naissances » quand le morceau n'a pas de nom à lui
-        const inside = (n, p) => { if (n.tag !== 'g') return; const acc = {texts: [], shapes: 0}; nodes(n).forEach(k => scan(k, n, p, acc)); if (acc.texts.length < 2 && !acc.shapes) return; const own = p.key.slice(p.role.length + 1);
-            acc.texts.forEach(([k, up], i) => { const s = flat(k); if (s) push(k, up, own ? `${p.role}.t${i + 1}:${own}` : `${p.role}.t:${keyOf(s)}`, s, true, p); }); };
+        const inside = (n, p) => { if (n.tag !== 'g') return; const acc = {texts: [], shapes: 0, chips: [], last: null}; nodes(n).forEach(k => scan(k, n, p, acc)); if (acc.texts.length < 2 && !acc.shapes) return; const own = p.key.slice(p.role.length + 1);
+            acc.texts.forEach(([k, up], i) => { const s = flat(k); if (s) push(k, up, own ? `${p.role}.t${i + 1}:${own}` : `${p.role}.t:${keyOf(s)}`, s, true, p); });
+            if (p.key === 'legende') acc.chips.forEach(([k, up, t]) => { const s = flat(t); if (s) push(k, up, `legende.c:${keyOf(s)}`, s, true, p); }); }; // 🟦 le petit carré (ou le trait) devant chaque nom de la légende
         const go = (n, parent, up) => {
             if (SKIP.has(n.tag)) return;
             const pc = get(n, 'data-pc'); if (pc) { inside(n, push(n, parent, pc, get(n, 'data-pn') || pc, false, up)); return; }
@@ -613,14 +614,14 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
             nodes(n).forEach(k => go(k, n, up));
         };
         // dans un morceau : seulement ce qui est nommé, et les textes
-        const scan = (n, parent, up, acc) => { if (SKIP.has(n.tag)) return; if (get(n, 'data-pc')) { acc.shapes++; return go(n, parent, up); } if (n.tag === 'text') { acc.texts.push([n, parent]); return; } if (SHAPE.has(n.tag)) { acc.shapes++; return; } nodes(n).forEach(k => scan(k, n, up, acc)); };
+        const scan = (n, parent, up, acc) => { if (SKIP.has(n.tag)) return; if (get(n, 'data-pc')) { acc.shapes++; return go(n, parent, up); } if (n.tag === 'text') { acc.texts.push([n, parent]); if (acc.last) acc.chips?.push([...acc.last, n]); acc.last = null; return; } if (SHAPE.has(n.tag)) { acc.shapes++; acc.last = [n, parent]; return; } nodes(n).forEach(k => scan(k, n, up, acc)); };
         const svg = nodes(top).find(n => n.tag === 'svg'); if (svg) nodes(svg).forEach(n => go(n, svg, null));
         // des milliers de petites formes sans nom (un semis de points, une grille) : on les laisse ensemble, seuls comptent les morceaux qui ont un nom
         return out.length > FMAX ? out.filter(p => p.role !== 'f').slice(0, FMAX * 2) : out;
     }
     const textsIn = n => { const t = []; const go = k => { if (typeof k === 'string' || SKIP.has(k.tag)) return; if (k.tag === 'text') { t.push(k); return; } k.kids.forEach(go); }; go(n); return t; };
     const linesOf = t => { const s = nodes(t).filter(k => k.tag === 'tspan'); return s.length > 1 && s.every(k => get(k, 'x') !== null) ? s.map(textOf).join('\n') : textOf(t); };
-    const listOf = (L, noms) => { const cnt = {}; L.forEach(p => { cnt[p.role] = (cnt[p.role] || 0) + 1; }); return L.map(p => ({key: p.key, name: p.name, role: p.role, up: p.up?.key || '', auto: p.auto, n: cnt[p.role], group: noms[p.role] ? i18n(noms[p.role]) : /\.t\d*$/.test(p.role) ? (g => (g ? i18n('{g} : les textes', {g: i18n(g)}) : i18n('Les textes des morceaux')))(noms[p.role.replace(/\.t\d*$/, '')] || (CLS.find(x => p.role === x[1] + '.t') || [])[2]) : p.auto ? i18n(p.role === 't' ? 'Les textes' : p.role === 'f' ? 'Les autres formes' : 'Les formes') : ''})); };
+    const listOf = (L, noms) => { const cnt = {}; L.forEach(p => { cnt[p.role] = (cnt[p.role] || 0) + 1; }); return L.map(p => ({key: p.key, name: p.name, role: p.role, up: p.up?.key || '', auto: p.auto, n: cnt[p.role], group: noms[p.role] ? i18n(noms[p.role]) : p.role === 'legende.c' ? i18n('Les couleurs de la légende') : /\.t\d*$/.test(p.role) ? (g => (g ? i18n('{g} : les textes', {g: i18n(g)}) : i18n('Les textes des morceaux')))(noms[p.role.replace(/\.t\d*$/, '')] || (CLS.find(x => p.role === x[1] + '.t') || [])[2]) : p.auto ? i18n(p.role === 't' ? 'Les textes' : p.role === 'f' ? 'Les autres formes' : 'Les formes') : ''})); };
     /** pour l'écran : [{key, name, role, up (le morceau qui le contient), group (nom des pareils), n (combien de pareils), auto}] ; tout : + texts, color, box (plus long) */
     function pieces(svg, noms = {}, {tout = false} = {}) {
         const top = parse(svg); if (!top) return []; const L = find(top), out = listOf(L, noms); if (tout) { const g = gradients(top); L.forEach((p, i) => Object.assign(out[i], detail(p, g))); } return out;
@@ -637,7 +638,7 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
 
     /* ═════════ Nettoyer les retouches ═════════ */
     const IMG = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+=*$/, KMAX = 600, IMG1 = 700e3, IMGS = 1.1e6;
-    const line = (s, n) => String(s ?? '').replace(/[\u0000-\u0009\u000b-\u001f]/g, '').slice(0, n);
+    const line = (s, n) => String(s ?? '').replace(/[\u0000-\u0009\u000b-\u001f]/g, '').slice(0, n).replace(/[\ud800-\udbff]$/, ''); // jamais la moitié d'un émoji
     const B64 = 'data:image/svg+xml;base64,', SVG1 = 300e3;
     const from64 = s => { try { const b = typeof atob === 'function' ? atob(s) : ''; return decodeURIComponent(escape(b)); } catch (_) { return ''; } };
     const to64 = s => btoa(unescape(encodeURIComponent(s)));
@@ -647,10 +648,16 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
     function safeSvg(s) {
         if (typeof s !== 'string' || !s || s.length > SVG1 || /<!DOCTYPE|<!ENTITY|<\?xml-stylesheet/i.test(s)) return false; const top = parse(s); if (!top || nodes(top).filter(n => n.tag === 'svg').length !== 1) return false; let ok = true;
         walk(top, n => { if (!SVG_OK.has(n.tag)) ok = false; for (const [k, v0] of attrs(n)) { const v = unesc(v0).trim(); if (/^on/i.test(k) || /^(xml:base|begin|formaction|srcdoc)$/i.test(k) || (/(^|:)href$/i.test(k) && !(/^#/.test(v) || (n.tag === 'image' && IMG.test(v)))) || (/url\(/i.test(v) && [...v.matchAll(/url\(\s*['"]?([^'")]*)/gi)].some(m => m[1][0] !== '#')) || /javascript:|expression\(|@import/i.test(v)) ok = false; } return ok; });
-        return ok;
+        return ok && !(/<use\b/.test(s) && weigh(top) > 1e5);
+    }
+    /** combien de formes seraient vraiment dessinées une fois les <use> dépliés : emboîtés, quelques lignes en valent des millions et figent la fenêtre */
+    function weigh(top) {
+        const ids = new Map(), memo = new Map(); walk(top, n => { const id = get(n, 'id'); if (id !== null && !ids.has(id)) ids.set(id, n); });
+        const of = n => { if (memo.has(n)) return memo.get(n); memo.set(n, Infinity); let t = 1; nodes(n).forEach(k => { t += of(k); }); if (n.tag === 'use') { const r = ids.get(String(get(n, 'href') ?? get(n, 'xlink:href') ?? '').trim().slice(1)); if (r) t += of(r); } memo.set(n, t); return t; };
+        return of(top);
     }
     const memoSvg = new Map(); // vérifié une fois, pas à chaque dessin
-    const okHref = h => { if (IMG.test(h)) return true; if (!h.startsWith(B64)) return false; if (!memoSvg.has(h)) { if (memoSvg.size > 200) memoSvg.clear(); memoSvg.set(h, safeSvg(from64(h.slice(B64.length)))); } return memoSvg.get(h); };
+    const okHref = h => { if (IMG.test(h)) return true; if (!h.startsWith(B64)) return false; if (!memoSvg.has(h)) { if (memoSvg.size > 200) memoSvg.clear(); let ok = false; try { ok = safeSvg(from64(h.slice(B64.length))); } catch (_) {} memoSvg.set(h, ok); } return memoSvg.get(h); }; // trop emboîté pour être lu : refusé, le diagramme reste dessiné
     /** un SVG de l'utilisateur → une image à poser à la place d'un morceau ('' s'il n'est pas sûr) */
     const svgHref = s => { s = String(s ?? ''); return safeSvg(s) ? B64 + to64(s) : ''; };
     /** un, tout seul (own) : une valeur « normale » se garde (« celui-ci à 100 % » quand tous les pareils sont à 120 %) */
@@ -674,6 +681,11 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
     const looksOnly = (rd, {fixes = false} = {}) => { const c = clean(rd); if (!c) return null; const m = {}; Object.entries(c.m).forEach(([k, v]) => { if (fixes ? FIXES.has(k) : k.endsWith(':*') || !k.includes(':')) { const {t, w, img, iw, ...x} = v; if (Object.keys(x).length) m[k] = x; } }); return Object.keys(m).length ? {v: 1, ...(c.W ? {W: c.W} : {}), m} : null; };
     /** une retouche de plus sur un morceau (undefined ou null dans p : on enlève ce réglage) → le nouveau rd, ou null */
     function merge(rd, key, p) { const m = {...(rd?.m || {})}, c = {...(m[key] || {})}; if (p === null) delete m[key]; else { Object.entries(p || {}).forEach(([k, v]) => { if (v === undefined || v === null || v === '') delete c[k]; else c[k] = v; }); m[key] = c; } return clean({v: 1, W: rd?.W, m}); }
+
+    /** la place qui reste pour des images (en signes), sans compter celles des morceaux qu'on change */
+    const room = (rd, but = []) => { const no = new Set(but); return IMGS - Object.entries(rd?.m || {}).reduce((n, [k, v]) => n + (no.has(k) ? 0 : v?.img?.href?.length || 0), 0); };
+    /** le dessin d'un morceau déjà refait à la main ('' si c'est une photo, ou rien) */
+    const svgText = h => (String(h || '').startsWith(B64) ? from64(String(h).slice(B64.length)) : '');
 
     /** pour une autre sorte de diagramme : les couleurs et les textes restent (« Rennes » est toujours Rennes), pas les places ni les tailles */
     const recast = rd => { const c = clean(rd); if (!c) return null; const m = {}; Object.entries(c.m).forEach(([k, v]) => { const x = {}; ['c', 'st', 'tc', 't', 'w', 'f', 'b', 'i'].forEach(a => { if (v[a] !== undefined) x[a] = v[a]; }); if (Object.keys(x).length) m[k] = x; }); return clean({v: 1, m}); };
@@ -719,7 +731,13 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
         const tr = []; if (ch.dx || ch.dy) tr.push(`translate(${r3((ch.dx || 0) * env.k)} ${r3((ch.dy || 0) * env.k)})`);
         if (box && (ch.s !== undefined || ch.r !== undefined)) { const cx = r3(box.x + box.w / 2), cy = r3(box.y + box.h / 2); tr.push(`translate(${cx} ${cy})`); if (ch.r) tr.push(`rotate(${r3(ch.r)})`); if (ch.s !== undefined && ch.s !== 1) tr.push(`scale(${r3(ch.s)})`); tr.push(`translate(${-cx} ${-cy})`); }
         const wrap = tr.length || ch.op !== undefined ? el('g', {'data-rd': '1', ...(tr.length ? {transform: tr.join(' ')} : {}), ...(ch.op !== undefined ? {opacity: String(ch.op)} : {})}, [body]) : body;
-        p.parent.kids[at] = wrap; if (ch.z) { p.parent.kids.splice(at, 1); if (ch.z > 0) p.parent.kids.push(wrap); else { const first = p.parent.kids.findIndex(k => typeof k !== 'string' && !SKIP.has(k.tag) && !/(^| )dg-bg( |$)/.test(get(k, 'class') || '') && get(k, 'data-pc') !== 'fond'); p.parent.kids.splice(first < 0 ? p.parent.kids.length : first, 0, wrap); } }
+        p.parent.kids[at] = wrap; if (ch.z) env.z.push([p.parent.kids, wrap, ch.z]);
+    }
+    /** « devant tout », « derrière tout » : à la fin, tous ensemble ; entre eux, ils gardent l'ordre du dessin (z : du dernier au premier) */
+    function stack(z) {
+        const out = (K, w) => { const i = K.indexOf(w); if (i < 0) return false; K.splice(i, 1); return true; };
+        z.filter(x => x[2] > 0).reverse().forEach(([K, w]) => { if (out(K, w)) K.push(w); });
+        z.filter(x => x[2] < 0).forEach(([K, w]) => { if (!out(K, w)) return; const first = K.findIndex(k => typeof k !== 'string' && !SKIP.has(k.tag) && !/(^| )dg-bg( |$)/.test(get(k, 'class') || '') && get(k, 'data-pc') !== 'fond'); K.splice(first < 0 ? K.length : first, 0, w); });
     }
     /** « width="100%" » (le fond de la page) écrit en vraies mesures : une fois pris à part, un morceau n'a plus le même cadre */
     function plain(top) {
@@ -735,10 +753,10 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
     /** le dessin avec ses retouches ; sans retouche (ou si le dessin n'est pas lisible) : le même, à l'octet près ; pieces : une liste vide à remplir → chaque morceau porte sa clé (data-rk) pour l'écran */
     function apply(svg, rd, {pieces: list = null, noms = {}, W = 0} = {}) {
         const R0 = clean(rd) || (list ? {m: {}} : null); if (!R0) return svg; const top = parse(svg); if (!top) return svg;
-        const L = find(top); if (list) { list.push(...listOf(L, noms)); L.forEach(p => set(p.node, 'data-rk', p.key)); } const env = {grads: gradients(top), defs: [], k: W > 0 && R0.W > 0 ? W / R0.W : 1, ...places(top)}, all = {}; Object.entries(R0.m).forEach(([k, v]) => { if (k.endsWith(':*')) all[k.slice(0, -2)] = v; }); seq = 0; let n = 0;
+        const L = find(top); if (list) { list.push(...listOf(L, noms)); L.forEach(p => set(p.node, 'data-rk', p.key)); } const env = {grads: gradients(top), defs: [], z: [], k: W > 0 && R0.W > 0 ? W / R0.W : 1, ...places(top)}, all = {}; Object.entries(R0.m).forEach(([k, v]) => { if (k.endsWith(':*')) all[k.slice(0, -2)] = v; }); seq = 0; let n = 0;
         // les morceaux du dedans d'abord : le dehors est ensuite déplacé avec eux
         for (const p of L.slice().reverse()) { const a = all[p.role], b = R0.m[p.key]; if (!a && !b) continue; n++; try { retouch(p, {...(a || {}), ...(b || {})}, env); } catch (e) { root.console?.error?.(e); } }
-        if (!n) return list ? str(top) : svg; if (env.defs.length) { const s = nodes(top).find(k => k.tag === 'svg'); s.kids.unshift(el('defs', {}, env.defs)); }
+        stack(env.z); if (!n) return list ? str(top) : svg; if (env.defs.length) { const s = nodes(top).find(k => k.tag === 'svg'); s.kids.unshift(el('defs', {}, env.defs)); }
         return str(top);
     }
     /** l'empreinte des textes d'un morceau (à garder avec un texte réécrit : w), et de son nom (avec une image : iw) */
@@ -752,11 +770,18 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
     function mates(svg, keys) {
         const top = parse(svg); if (!top) return []; const want = new Set([].concat(keys || [])), L = find(top), shapes = L.filter(p => p.role === 'a'), texts = L.filter(p => p.role === 't' && !p.up); if (!texts.length || !shapes.some(p => want.has(p.key))) return [];
         const at = new Map(), go = (n, m) => nodes(n).forEach(k => { at.set(k, m); go(k, get(k, 'transform') ? mul(m, matrixOf(get(k, 'transform'))) : m); }); go(top, ID);
-        const words = p => new Set(String(p.name).split(/\s(?::|·|—|–)\s|\s*[()]\s*/).filter(w => w.trim()).map(keyOf)), W1 = new Map(shapes.map(p => [p, words(p)])), T1 = new Map(texts.map(t => [t, keyOf(t.name)])), box = new Map(), boxAt = p => { if (!box.has(p)) box.set(p, boxOf(p.node, at.get(p.node) || ID)); return box.get(p); }, out = new Set();
+        const words = p => new Set(String(p.name).split(/\s?:\s|\s(?:·|—|–)\s|\s*[()]\s*/).filter(w => w.trim()).map(keyOf)), W1 = new Map(shapes.map(p => [p, words(p)])), T1 = new Map(texts.map(t => [t, keyOf(t.name)])), box = new Map(), boxAt = p => { if (!box.has(p)) box.set(p, boxOf(p.node, at.get(p.node) || ID)); return box.get(p); }, out = new Set();
         for (const p of shapes) { if (!want.has(p.key)) continue; const r = boxAt(p); if (!r) continue;
             W1.get(p).forEach(w => { const T = texts.filter(t => T1.get(t) === w); if (!T.length || shapes.reduce((n, x) => n + (W1.get(x).has(w) ? 1 : 0), 0) > T.length) return; let best = null, bd = Infinity;
                 T.forEach(t => { const b = boxAt(t); if (!b) return; const d = Math.hypot(Math.max(r.x - b.x - b.w, 0, b.x - r.x - r.w), Math.max(r.y - b.y - b.h, 0, b.y - r.y - r.h)); if (d < bd && d <= b.h * 1.3) { bd = d; best = t; } }); if (best) out.add(best.key); }); }
         return [...out].filter(k => !want.has(k));
+    }
+    /** les pastilles de la légende qui parlent des morceaux choisis, et d'eux seuls : la même couleur dans le dessin nu, portée par aucun autre morceau.
+     *  Elles prennent la nouvelle couleur avec eux. keys : des clés, ou « rôle:* » */
+    function chips(svg, keys) {
+        const top = parse(svg); if (!top) return []; const L = find(top), C = L.filter(p => p.role === 'legende.c'), want = new Set([].concat(keys || [])); if (!C.length) return []; const grads = gradients(top), of = new Map(), roles = new Set(CLS.map(x => x[1]));
+        const chosen = p => want.has(p.key) || want.has(p.role + ':*'); L.forEach(p => { if (p.role === 't' || /\.[tc]\d*$/.test(p.role) || roles.has(p.role)) return; const c = mainColor(p.node, grads); if (!c) return; if (!of.has(c)) of.set(c, [0, 0]); of.get(c)[chosen(p) ? 0 : 1]++; });
+        return C.filter(p => !chosen(p) && (n => n && n[0] > 0 && !n[1])(of.get(mainColor(p.node, grads)))).map(p => p.key);
     }
     /** combien de retouches ont trouvé leur morceau : {used, asleep: [clés]} */
     function stats(svg, rd) { const R0 = clean(rd); if (!R0) return {used: 0, asleep: []}; const top = parse(svg), L = top ? find(top) : [], k = new Set(L.map(p => p.key)), r = new Set(L.map(p => p.role)), asleep = Object.keys(R0.m).filter(x => (x.endsWith(':*') ? !r.has(x.slice(0, -2)) : !k.has(x))); return {used: Object.keys(R0.m).length - asleep.length, asleep}; }
@@ -781,9 +806,9 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
         return {name: p.name, w: r3(B.w * k), h: r3(B.h * k), m, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${r3(B.x)} ${r3(B.y)} ${r3(B.w)} ${r3(B.h)}" width="${r3(B.w * k)}" height="${r3(B.h * k)}"${keep.map(([a, v]) => ` ${a}="${esc(v)}"`).join('')}>${defs.filter(d => [...d.matchAll(/id="([^"]+)"/g)].some(x => inner.includes(`#${x[1]}`))).join('')}${inner}</svg>`};
     }
     /** le même dessin, chaque morceau portant son nom en id (le Dessin vectoriel en fait des groupes nommés) */
-    function named(svg) { const top = parse(svg); if (!top) return svg; find(top).forEach(p => { if (p.node.tag === 'g') set(p.node, 'id', p.name.slice(0, 40) || p.key); }); return str(top); }
+    function named(svg) { const top = parse(svg); if (!top) return svg; find(top).forEach(p => { if (p.node.tag === 'g') set(p.node, 'id', line(p.name, 40) || p.key); }); return str(top); }
 
-    ext.refaireCore = {apply, pieces, info, clean, looksOnly, recast, merge, explode, lift, named, mates, stats, prune, markOf, svgHref, recolorOf, keyOf, parse, write: str, boxOf: s => { const t = parse(s); const n = t && nodes(t)[0]; return n ? boxOf(n) : null; }, hex6, KMAX, IMG1};
+    ext.refaireCore = {apply, pieces, info, clean, looksOnly, recast, merge, explode, lift, named, mates, chips, stats, prune, markOf, svgHref, svgText, room, recolorOf, keyOf, parse, write: str, boxOf: s => { const t = parse(s); const n = t && nodes(t)[0]; return n ? boxOf(n) : null; }, hex6, KMAX, IMG1};
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1964,12 +1989,12 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
         // ⚙️ Personnaliser (heritage-diagram-perso.js) : le style par défaut, les petits multiples → prepare(spec, sorte, largeur) = {spec, kind} ou rien
         const R0 = ext.diagramRender; if (typeof R0?.prepare === 'function') { try { const p = R0.prepare(s, kind, W); if (p) { s = p.spec || s; kind = p.kind || kind; } } catch (e) { console.error(e); } }
         // finish(svg, spec) : le format 16:9, A4, carré (heritage-diagram-donnees.js)
-        // les caractères de contrôle d'un texte collé (PDF, Word) sont interdits dans un fichier SVG : retirés du dessin
+        // les caractères de contrôle d'un texte collé (PDF, Word) sont interdits dans un fichier SVG : retirés du dessin ; et la moitié d'un émoji coupé par un texte raccourci (l'image et la mise en page la refusent)
         const w = want, RC = ext.refaireCore, rd = RC && s.o.rd && !seenRd(s.o.rd) ? s.o.rd : null; want = null; if (rd) rdOn.push(rd); if (rd || w) s.o.__rd = 1;
         try {
             let out = compose(s, kind, W); if (w) { w.raw = out; w.W = W; }
             if (rd || (w && RC)) out = RC.apply(out, w?.bare ? null : rd, {W, pieces: w ? w.pieces : null, noms: kind.pieces || {}});
-            return String(typeof R0?.finish === 'function' ? R0.finish(out, s) : out).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+            return String(typeof R0?.finish === 'function' ? R0.finish(out, s) : out).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]|[\ud800-\udbff](?![\udc00-\udfff])/g, '').replace(/([\ud800-\udbff])?[\udc00-\udfff]/g, (m, a) => (a ? m : ''));
         } catch (e) { console.error(e); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} 60" width="${W}" height="60"><text x="10" y="35" font-size="14" fill="#c00">Dessin impossible : ${esc(e.message)}</text></svg>`; } finally { if (rd) rdOn.pop(); }
     }
     ext.diagramRender = {svg, marked, KINDS, COMMON, PALETTES, when, num, ticks, logTicks, apportion, arcSeats, horseshoeSeats, squarify, color, textW, FONT, TX_KEYS, TX_POS, footOf};
@@ -7602,7 +7627,8 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
         const hMax = num(o.height) > 80 ? num(o.height) : 1e9;
         const Rm = Math.max(40, Math.min(W / 2 - 2, (hMax - (shape === 'half' ? fs * 2 : 0)) / kh));
         const cx = W / 2, cy = Rm + 1;
-        const r0 = Rm * clamp(num(o.center) || 16, 6, 40) / 100, ring = (Rm - r0) / gens;
+        const r0 = Rm * clamp(num(o.center) || 16, 6, 40) / 100, ring = (Rm - r0) / (gens - 1); // la personne au centre est la 1re génération : les autres remplissent tout l'éventail
+        const pc = (s, r, inner) => (o.__rd ? `<g data-pc="ancetre:sosa-${s}" data-pn="${esc(`Sosa ${s} · ${r?.name || i18n('inconnu')}`)}">${inner}</g>` : inner); // 🎨 Refaire le dessin : une case se reconnaît à son numéro, même si une date change
         const emptyFill = '#8882', stroke = o.border === false ? 'none' : '#ffffff', mode = o.labels || 'name';
         let svg = '', filled = 0;
         const lines = r => mode === 'none' || !r ? [] : mode === 'value' ? [r.value] : mode === 'both' ? [r.name, r.value] : mode === 'detail' ? [r.name, r.detail] : [r.name];
@@ -7611,20 +7637,20 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
             for (let k = 0; k < n; k++) {
                 const s = n + k, r = by.get(s), b0 = a0 + span * k / n, b1 = a0 + span * (k + 1) / n, fill = (r && sc.at(r.value)) || (r ? '#d9dde3' : emptyFill);
                 if (r) filled++;
-                svg += `<path d="${wedge(cx, cy, ri, ro, b0, b1)}" fill="${fill}" stroke="${stroke}" stroke-width="${g > 7 ? .4 : 1}" fill-rule="evenodd"><title>${esc(`Sosa ${s}${r ? ' · ' + r.name : ' · inconnu'}${r?.value ? ' · ' + r.value : ''}${r?.detail ? ' · ' + r.detail : ''}`)}</title></path>`;
-                if (r) svg += wedgeText(cx, cy, ri, ro, b0, b1, lines(r), fs * (g > 4 ? .85 : 1), contrast(fill));
+                svg += pc(s, r, `<path d="${wedge(cx, cy, ri, ro, b0, b1)}" fill="${fill}" stroke="${stroke}" stroke-width="${g > 7 ? .4 : 1}" fill-rule="evenodd"><title>${esc(`Sosa ${s}${r ? ' · ' + r.name : ' · inconnu'}${r?.value ? ' · ' + r.value : ''}${r?.detail ? ' · ' + r.detail : ''}`)}</title></path>` + (r ? wedgeText(cx, cy, ri, ro, b0, b1, lines(r), fs * (g > 4 ? .85 : 1), contrast(fill)) : ''));
             }
         }
         // la personne de départ au centre
         const root = by.get(1), rf = (root && sc.at(root.value)) || (root ? '#d9dde3' : emptyFill);
         if (root) filled++;
-        if (shape === 'full') svg += `<circle cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(r0)}" fill="${rf}" stroke="${stroke}"><title>${esc(`Sosa 1 · ${root?.name || ''}${root?.value ? ' · ' + root.value : ''}`)}</title></circle>`;
-        else svg += `<path d="${wedge(cx, cy, 0, r0, a0, a0 + span)}" fill="${rf}" stroke="${stroke}"><title>${esc(`Sosa 1 · ${root?.name || ''}${root?.value ? ' · ' + root.value : ''}`)}</title></path>`;
+        let me = ''; if (shape === 'full') me += `<circle cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(r0)}" fill="${rf}" stroke="${stroke}"><title>${esc(`Sosa 1 · ${root?.name || ''}${root?.value ? ' · ' + root.value : ''}`)}</title></circle>`;
+        else me += `<path d="${wedge(cx, cy, 0, r0, a0, a0 + span)}" fill="${rf}" stroke="${stroke}"><title>${esc(`Sosa 1 · ${root?.name || ''}${root?.value ? ' · ' + root.value : ''}`)}</title></path>`;
         if (root && mode !== 'none') {
             const f = Math.min(fs * 1.05, r0 / 3.2), y0 = shape === 'half' ? cy - r0 * .42 : cy;
             const l = lines(root).map(s => cut(s, r0 * 1.7, f)).filter(Boolean);
-            l.forEach((s, i) => { svg += T(cx, y0 + (i - (l.length - 1) / 2) * f * 1.15, s, {size: f, anchor: 'middle', weight: i ? 400 : 700, fill: contrast(rf)}); });
+            l.forEach((s, i) => { me += T(cx, y0 + (i - (l.length - 1) / 2) * f * 1.15, s, {size: f, anchor: 'middle', weight: i ? 400 : 700, fill: contrast(rf)}); });
         }
+        svg += pc(1, root, me);
         if (shape === 'half' && o.genLabels !== false) for (let g = 1; g < gens; g++) { const ri = r0 + (g - .5) * ring; if (ring > fs * .9) { svg += T(cx - ri, cy + fs * .9, `${g + 1}`, {size: fs * .75, anchor: 'middle', fill: '#888'}) + T(cx + ri, cy + fs * .9, `${g + 1}`, {size: fs * .75, anchor: 'middle', fill: '#888'}); } }
         const H = shape === 'half' ? Rm + fs * 2 : shape === 'three' ? Rm * kh + 2 : Rm * 2 + 2;
         const legend = sc.legend.length ? sc.legend.map(it => ({...it, label: sc.numeric && o.unit ? `${it.label} ${o.unit}` : it.label})) : [];
@@ -8360,7 +8386,7 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
     const NODES_GRID = {key: 'nodes', label: 'Les personnes (facultatif : groupe et couleur)', cols: [C('name', 'Nom'), C('group', 'Groupe (famille, village…)'), C('color', 'Couleur', 'color')]};
     const KINDS_GRID = {key: 'kinds', label: 'Couleur des sortes de liens (facultatif)', cols: [C('kind', 'Sorte'), C('color', 'Couleur', 'color')]};
     const NEW = {
-        fan: {icon: '🪭', label: 'Éventail d’ascendance (mes chiffres)', group: 'Généalogie', render: fan, legend: 'bottom', fromApp: fanApp,
+        fan: {icon: '🪭', label: 'Éventail d’ascendance (mes chiffres)', group: 'Généalogie', render: fan, legend: 'bottom', pieces: {ancetre: 'Les ancêtres'}, fromApp: fanApp,
             grids: [{key: 'rows', label: 'Les ancêtres (n° Sosa → valeur)', cols: [C('sosa', 'N° Sosa', 'number'), C('name', 'Nom'), C('value', 'Valeur (chiffre ou catégorie)'), C('detail', 'Détail (dates, lieu…)')]},
                 {key: 'cats', label: 'Les catégories et leur couleur (facultatif)', cols: [C('value', 'Valeur'), C('color', 'Couleur', 'color')]}],
             options: [C('shape', 'Forme', 'select', {choices: [['half', 'Demi-cercle'], ['three', 'Trois quarts'], ['full', 'Cercle complet']], def: 'half'}), C('gens', 'Générations', 'range', {min: 3, max: 10, def: 5}),
@@ -8525,6 +8551,8 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
     /** les textes de la forme choisie (son nombre, son nom) : ils la suivent quand on la déplace ou la cache, sauf si on décoche */
     const matesAll = st => { if (st.all || !st.sel.length || !st.m || !RC()?.mates) return []; const sig = st.sel.join('\n'); if (st.mate?.raw !== st.m.raw || st.mate.sig !== sig) st.mate = {raw: st.m.raw, sig, list: RC().mates(st.m.raw, st.sel)}; return st.mate.list; };
     const matesOf = st => (opened().mates === 0 ? [] : matesAll(st));
+    /** les pastilles de la légende qui parlent du morceau choisi : elles prennent sa nouvelle couleur */
+    const chipsOf = st => { if (!st.sel.length || !st.m || !RC()?.chips) return []; const to = targets(st), sig = to.join('\n'); if (st.chip?.raw !== st.m.raw || st.chip.sig !== sig) st.chip = {raw: st.m.raw, sig, list: RC().chips(st.m.raw, to)}; return st.chip.list; };
     /* ↶ ↷ : dans une fenêtre (l'onglet Diagrammes a déjà les siens) */
     let histT = 0;
     const snapNow = st => { const j = JSON.stringify(rdOf(st)); if (j === st.hist[st.hi]) return; st.hist.splice(st.hi + 1); st.hist.push(j); if (st.hist.length > 60) st.hist.shift(); st.hi = st.hist.length - 1; undoBtns(st); };
@@ -8549,7 +8577,7 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
             st.prev.append(st.over);
         }
         const box = st.over.querySelector('[data-rf-box]'), others = st.over.querySelector('.h-rf-others'), first = st.before ? '' : st.sel[0], main = first ? els(st, first)[0] : null; st.over.querySelector('.h-rf-was').hidden = !st.before;
-        boxAt(st, main ? rectOf([main]) : null, box); box.classList.toggle('is-fixed', !!first && FIXED.has(piece(st, first)?.role)); box.querySelector('.h-rf-turn').hidden = box.classList.contains('is-fixed'); box.querySelector('.h-rf-size').hidden = box.classList.contains('is-fixed');
+        boxAt(st, main ? rectOf([main]) : null, box); box.classList.toggle('is-fixed', !!first && FIXED.has(piece(st, first)?.role)); box.classList.toggle('is-low', !box.hidden && box.offsetTop - st.prev.scrollTop < 48); box.querySelector('.h-rf-turn').hidden = box.classList.contains('is-fixed'); box.querySelector('.h-rf-size').hidden = box.classList.contains('is-fixed');
         // les autres morceaux touchés par le même réglage : un cadre fin (au plus 150)
         const rest = main ? (st.all ? targets(st).flatMap(k => els(st, k)) : [...st.sel.slice(1), ...matesOf(st)].flatMap(k => els(st, k))).filter(e => e !== main).slice(0, 150) : [];
         while (others.children.length > rest.length) others.lastChild.remove(); while (others.children.length < rest.length) others.append(document.createElement('i')); rest.forEach((e, i) => boxAt(st, rectOf([e]), others.children[i]));
@@ -8618,8 +8646,11 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
 
     /* ═════════ Dessiner : appelé par l'éditeur quand l'onglet est ouvert ═════════ */
     function render(prev, draw) { const st = stateOf(prev), M = R().marked && RC() ? R().marked(draw, {bare: !!st.before}) : null; if (!M) return draw(); st.m = M; st.info = new Map(); return M.out; }
+    /** un diagramme reçu (fichier, code collé) : ses retouches passent par le même tri que le dessin avant de servir aux réglages */
+    const sorted = new WeakSet();
+    function tidy(st) { const o = st.api.spec()?.o, rd = o?.rd; if (!rd || !RC() || sorted.has(rd)) return; const c = RC().clean(rd); if (!c) delete o.rd; else if (JSON.stringify(c) !== JSON.stringify(rd)) { o.rd = c; sorted.add(c); } else sorted.add(rd); }
     function after(prev, spec, api) {
-        const st = stateOf(prev); st.api = {...(st.api || {}), ...api, prev}; st.on = true; prev.classList.add('is-refaire'); prev.tabIndex = 0; prev.setAttribute('aria-label', T('Le dessin : touche un morceau pour le changer, les flèches le déplacent')); listen(st);
+        const st = stateOf(prev); st.api = {...(st.api || {}), ...api, prev}; tidy(st); st.on = true; prev.classList.add('is-refaire'); prev.tabIndex = 0; prev.setAttribute('aria-label', T('Le dessin : touche un morceau pour le changer, les flèches le déplacent')); listen(st);
         if (!st.hist.length) snapNow(st);
         const have = new Set((st.m?.pieces || []).map(p => p.key)), kept = st.sel.filter(k => have.has(k)); if (kept.length !== st.sel.length) st.sel = kept;
         overlay(st); paint(st);
@@ -8628,9 +8659,10 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
     function seeBefore(st, on) { st.before = !!on && !!rdOf(st); st.card = ''; st.api.redraw(); }
     function leave(prev) { const st = states.get(prev); if (!st?.on) return; st.on = false; st.before = false; st.el?._rfAbort?.abort(); st.over?.remove(); st.over = null; prev.classList.remove('is-refaire', 'is-moving'); prev.removeAttribute('aria-label'); prev.removeAttribute('tabindex'); st.m = null; }
     function choose(st, sel, {focus = false} = {}) {
-        sel = [...new Set(sel)].slice(0, 200); const same = sel.length === st.sel.length && sel.every((k, i) => k === st.sel[i]); if (same) return; st.sel = sel; if (sel.length !== 1) { if (!sel.length) st.all = false; }
+        sel = [...new Set(sel)].slice(0, 200); const same = sel.length === st.sel.length && sel.every((k, i) => k === st.sel[i]); if (same) return; const kin = k => piece(st, k)?.role; if (st.all && (sel.length !== 1 || kin(sel[0]) !== kin(st.sel[0]) || !(piece(st, sel[0])?.n > 1))) st.all = false; st.sel = sel;
         st.card = ''; overlay(st); paint(st); const say = st.el?.querySelector('[data-rf-say]'); if (say) say.textContent = sel.length === 1 ? T('Morceau choisi : {n}', {n: piece(st, sel[0])?.name || ''}) : sel.length ? T('{n} morceaux choisis', {n: sel.length}) : '';
-        if (sel.length && st.el) { const row = [...st.el.querySelectorAll('[data-rf-row]')].find(x => x.dataset.rfRow === sel[0]); row?.scrollIntoView?.({block: 'nearest'}); if (focus) st.el.querySelector('[data-rf-card] input, [data-rf-card] textarea, [data-rf-card] button')?.focus({preventScroll: true}); }
+        if (sel.length && st.el) { const row = [...st.el.querySelectorAll('[data-rf-row]')].find(x => x.dataset.rfRow === sel[0]); const lst = st.el.querySelector('[data-rf-list]'); if (row && lst) { const a = row.getBoundingClientRect(), b = lst.getBoundingClientRect(); if (a.height && a.top < b.top) lst.scrollTop -= b.top - a.top + 4; else if (a.height && a.bottom > b.bottom) lst.scrollTop += a.bottom - b.bottom + 4; } // seulement la liste : la page ne bouge pas
+            if (focus) st.el.querySelector('[data-rf-card] input, [data-rf-card] textarea, [data-rf-card] button')?.focus({preventScroll: true}); }
     }
     function hide(st) { const before = JSON.stringify(rdOf(st)), off = targets(st).every(k => curOf(st, k).h); put(st, {h: off ? 0 : 1}, matesOf(st)); st.card = ''; if (!off) A()?.undoToast?.(st.sel.length > 1 || st.all ? T('Morceaux cachés : ils restent dans la liste.') : T('« {n} » est caché : il reste dans la liste.', {n: piece(st, st.sel[0])?.name || ''}), {undo: () => { write(st, JSON.parse(before)); st.card = ''; }}); }
 
@@ -8645,10 +8677,10 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
         if (!st.sel.length) return `<p class="h-rf-empty">👆 ${esc(T('Touche un morceau du dessin, ou choisis-le dans la liste : sa couleur, son texte, sa taille, sa place… tout se change.'))}</p>`;
         const n = st.sel.length, key = st.sel[0], p = piece(st, key) || {name: key, role: '', n: 1}, i = infoOf(st, key), c = curOf(st, st.all ? `${p.role}:*` : key), many = st.all || n > 1, id = ++uid, pct = v => Math.round(v * 100), fixed = FIXED.has(p.role), texts = i.texts || [], tv = Array.isArray(c.t) ? c.t : typeof c.t === 'string' ? [c.t] : [];
         const txt = (s, j) => { const v = tv[j] ?? s; return `<label class="h-rf-row is-text"><span>${esc(texts.length > 1 ? T('Texte {n}', {n: j + 1}) : T('Texte'))}${i.same ? ` ×${i.same}` : ''}</span><textarea rows="${Math.min(5, String(v).split('\n').length)}" maxlength="600" data-rf-t="${j}">${esc(v)}</textarea></label>`; };
-        const group = p.group || T('Les pareils'), mates = matesAll(st), hidden = !!c.h, changed = Object.keys((rdOf(st)?.m || {})[st.all ? `${p.role}:*` : key] || {}).length > 0;
+        const group = p.group || T('Les pareils'), mates = matesAll(st), legend = chipsOf(st), hidden = !!c.h, changed = Object.keys((rdOf(st)?.m || {})[st.all ? `${p.role}:*` : key] || {}).length > 0;
         return `<header class="h-rf-head"><b>${esc(n > 1 ? T('{n} morceaux choisis', {n}) : p.name)}</b>${n === 1 && p.up ? `<button type="button" class="link-button" data-rf-up="${esc(p.up)}">↰ ${esc(piece(st, p.up)?.name || '')}</button>` : ''}<button type="button" class="icon-button small" data-rf-none title="${esc(T('Ne plus choisir'))}" aria-label="${esc(T('Ne plus choisir'))}">×</button></header>
             ${n === 1 && p.n > 1 ? `<fieldset class="h-rf-who"><legend>${esc(T('Ce que je change vaut pour'))}</legend>${radios('rfwho' + id, [['one', T('Ce morceau seulement')], ['all', T('Tous les pareils : {g} ({n})', {g: group.toLowerCase(), n: p.n})]], st.all ? 'all' : 'one')}</fieldset>` : ''}
-            ${i.color || many ? colorRow('c', 'Couleur', !!c.c) : ''}
+            ${i.color || many ? colorRow('c', 'Couleur', !!c.c) : ''}${legend.length ? `<p class="h-rf-tip">${esc(T('La légende prend la même couleur : {list}', {list: legend.slice(0, 4).map(k => `« ${piece(st, k)?.name || ''} »`).join(', ')}))}</p>` : ''}
             ${many ? '' : texts.slice(0, 3).map(txt).join('')}
             ${fixed ? '' : slider('s', 'Taille', pct(c.s ?? 1), 10, 400, 5, '%', c.s !== undefined)}
             ${fixed ? '' : `<p class="h-rf-tip">${esc(T('Sa place : fais-le glisser dans le dessin, ou les flèches du clavier.'))} ${c.dx || c.dy ? `<button type="button" class="link-button" data-rf-del="dx dy">↺ ${esc(T('À sa place d’avant'))}</button>` : ''}</p><p class="h-rf-out" data-rf-out hidden>⚠ ${esc(T('Il dépasse du dessin : ce qui dépasse ne se verra pas.'))}</p>${mates.length ? `<label class="checkbox-line h-rf-mates"><input type="checkbox" data-rf-mates${opened().mates === 0 ? '' : ' checked'}><span>${esc(T('Ses textes le suivent : {list}', {list: mates.map(k => `« ${piece(st, k)?.name || ''} »`).join(', ')}))}</span></label>` : ''}`}
@@ -8708,7 +8740,7 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
         const card = el.querySelector('[data-rf-card]'), f = document.activeElement, keep = card.contains(f) ? ['rfT', 'rfN', 'rfR', 'rfK'].map(k => [k, f.dataset?.[k]]).find(x => x[1] !== undefined) : null; card.innerHTML = cardHtml(st);
         const c = st.sel.length ? curOf(st, st.all ? `${piece(st, st.sel[0])?.role}:*` : st.sel[0]) : {}, i = st.sel.length ? infoOf(st, st.sel[0]) : {};
         const init = {c: c.c || i.color || '#4e79a7', st: c.st || i.stroke || '#1d1d1f', tc: c.tc || '#1d1d1f'};
-        card.querySelectorAll('[data-rf-c]').forEach(h => { const k = h.dataset.rfC, F = UI()?.colorField?.({value: init[k]}); if (!F) return; h.append(F); F.input.addEventListener('input', () => { put(st, {[k]: F.input.value}); }); F.input.addEventListener('change', () => { snapNow(st); st.card = ''; }); });
+        card.querySelectorAll('[data-rf-c]').forEach(h => { const k = h.dataset.rfC, F = UI()?.colorField?.({value: init[k]}); if (!F) return; h.append(F); F.input.addEventListener('input', () => { put(st, {[k]: F.input.value}, k === 'c' ? chipsOf(st) : []); }); F.input.addEventListener('change', () => { snapNow(st); st.card = ''; }); });
         if (keep) card.querySelector(`[data-${keep[0].replace(/[A-Z]/g, x => '-' + x.toLowerCase())}="${keep[1]}"]`)?.focus({preventScroll: true});
     }
     function textPut(st) {
@@ -8733,13 +8765,13 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
             if (D.rfEye !== undefined) { const h = curOf(st, D.rfEye).h ? 0 : 1; let rd = rdOf(st) || {W: st.m?.W, m: {}}; [D.rfEye, ...(opened().mates === 0 ? [] : RC().mates(st.m.raw, [D.rfEye]))].forEach(k => { rd = RC().merge(rd || {W: st.m?.W, m: {}}, k, norm(st, k, {h})); }); write(st, rd); st.card = ''; return; }
             if (D.rfMore !== undefined) { const h = b.previousElementSibling?.previousElementSibling, g = h?.matches?.('h5') ? h.firstChild.textContent.trim() : ''; st.more.add(g); return paint(st); }
             if (D.rfUp !== undefined) return choose(st, [D.rfUp]);
-            if (D.rfDel !== undefined) { const p = {}; D.rfDel.split(' ').forEach(k => { p[k] = undefined; }); put(st, p, 'dx' in p ? matesOf(st) : []); st.card = ''; return; }
+            if (D.rfDel !== undefined) { const p = {}; D.rfDel.split(' ').forEach(k => { p[k] = undefined; }); put(st, p, 'dx' in p ? matesOf(st) : 'c' in p ? chipsOf(st) : []); st.card = ''; return; }
             if (b.hasAttribute('data-rf-none')) return choose(st, []);
             if (b.hasAttribute('data-rf-hide')) return hide(st);
             if (b.hasAttribute('data-rf-before')) return seeBefore(st, !st.before);
             if (b.hasAttribute('data-rf-undo')) return travel(st, -1);
             if (b.hasAttribute('data-rf-redo')) return travel(st, 1);
-            if (b.hasAttribute('data-rf-reset')) { const before = JSON.stringify(rdOf(st)); let rd = rdOf(st); targets(st).forEach(k => { rd = RC().merge(rd, k, null); }); matesOf(st).forEach(k => { if (rd?.m?.[k]) rd = RC().merge(rd, k, {dx: undefined, dy: undefined, h: undefined}); }); write(st, rd); st.card = ''; A()?.undoToast?.(T('Comme avant.'), {undo: () => { write(st, JSON.parse(before)); st.card = ''; }}); return; }
+            if (b.hasAttribute('data-rf-reset')) { const before = JSON.stringify(rdOf(st)); let rd = rdOf(st); targets(st).forEach(k => { rd = RC().merge(rd, k, null); }); matesOf(st).forEach(k => { if (rd?.m?.[k]) rd = RC().merge(rd, k, {dx: undefined, dy: undefined, h: undefined}); }); chipsOf(st).forEach(k => { if (rd?.m?.[k]) rd = RC().merge(rd, k, {c: undefined}); }); write(st, rd); st.card = ''; A()?.undoToast?.(T('Comme avant.'), {undo: () => { write(st, JSON.parse(before)); st.card = ''; }}); return; }
             if (b.hasAttribute('data-rf-clear')) { const before = JSON.stringify(rdOf(st)); write(st, null); st.card = ''; A()?.undoToast?.(T('Le dessin d’avant est remis.'), {undo: () => { write(st, JSON.parse(before)); st.card = ''; }}); return; }
             if (b.hasAttribute('data-rf-wake')) { const before = JSON.stringify(rdOf(st)), Z = new Set(RC().stats(st.m.raw, rdOf(st)).asleep), rd = rdOf(st); write(st, RC().clean({...rd, m: Object.fromEntries(Object.entries(rd.m).filter(([k]) => !Z.has(k)))})); A()?.undoToast?.(T('Retouches en sommeil oubliées.'), {undo: () => write(st, JSON.parse(before))}); return; }
             if (b.hasAttribute('data-rf-font')) { const i = infoOf(st, st.sel[0]), f = await UI()?.openFontPicker?.({value: curOf(st, targets(st)[0]).f || '', sample: i.texts?.[0] || T('Baptêmes et sépultures'), title: T('Police du morceau')}); if (f) { put(st, {f: String(f)}); st.card = ''; } return; }
@@ -8754,17 +8786,19 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
     async function shrink(url, max = 900, limit = 600e3) {
         const r = await fetch(url); if (!r.ok) throw new Error(T('Image illisible.')); const img = new Image(), u = URL.createObjectURL(await r.blob());
         try { await new Promise((ok, ko) => { img.onload = ok; img.onerror = () => ko(new Error(T('Image illisible.'))); img.src = u; });
-            for (let k = Math.min(1, max / Math.max(img.naturalWidth || max, img.naturalHeight || max)), i = 0; i < 6; i++, k *= .75) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round((img.naturalWidth || max) * k)); c.height = Math.max(1, Math.round((img.naturalHeight || max) * k)); const g = c.getContext('2d'); g.drawImage(img, 0, 0, c.width, c.height); const px = g.getImageData(0, 0, c.width, c.height).data; let clear = false; for (let j = 3; j < px.length; j += 397 * 4) if (px[j] < 250) { clear = true; break; }
+            for (let k = Math.min(1, max / Math.max(img.naturalWidth || max, img.naturalHeight || max)), i = 0; i < 9; i++, k *= .75) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round((img.naturalWidth || max) * k)); c.height = Math.max(1, Math.round((img.naturalHeight || max) * k)); const g = c.getContext('2d'); g.drawImage(img, 0, 0, c.width, c.height); const px = g.getImageData(0, 0, c.width, c.height).data; let clear = false; for (let j = 3; j < px.length; j += 397 * 4) if (px[j] < 250) { clear = true; break; }
                 const d = c.toDataURL(clear ? 'image/png' : 'image/jpeg', .86); if (d.length <= limit) return d; }
             throw new Error(T('Image trop grosse, même réduite.'));
         } finally { URL.revokeObjectURL(u); }
     }
+    const noRoom = () => T('Plus de place pour une image de plus dans ce dessin : enlève d’abord une image, ou garde ce diagramme et continue dans un autre.');
     async function pickImage(st) {
         const P = window.LCNDA_PICKER; if (!P?.openMediaPicker) return toast(T('Le choix d’image n’est pas chargé.'), 'error');
         const it = await P.openMediaPicker({types: ['image'], title: T('L’image à mettre à la place')}); if (!it?.filename) return;
         try {
             let cf = !!(window.LCNDA_VIS?.isMasked?.(it)); try { const v = await A().api('vis_get', {kind: 'media', id: it.id}); cf = cf || !!(v?.confidential || v?.masked || v?.blocked); } catch (_) { cf = true; } // on ne sait pas : elle ne sort pas
-            const href = await shrink(`media/${encodeURIComponent(it.filename)}`), k = st.sel[0], i = infoOf(st, k); put(st, (key, c) => ({img: {...(c.img?.fit ? {fit: c.img.fit} : {}), ...(c.img?.shape ? {shape: c.img.shape} : {}), href, ...(cf ? {cf: 1} : {})}, iw: key.endsWith(':*') || st.sel.length > 1 ? undefined : RC().markOf(i).iw})); st.card = '';
+            const k = st.sel[0], i = infoOf(st, k), T1 = targets(st), left = RC().room(rdOf(st), T1) / Math.max(1, T1.length), px = Math.round(clamp(Math.max(i.box?.w || 0, i.box?.h || 0) * (curOf(st, k).s || 1) * 3, 240, 900)); // à la taille du morceau : une vingtaine de photos tiennent dans un dessin
+            if (left < 12e3) return toast(noRoom(), 'error'); const href = await shrink(`media/${encodeURIComponent(it.filename)}`, px, Math.min(6e5, left)); put(st, (key, c) => ({img: {...(c.img?.fit ? {fit: c.img.fit} : {}), ...(c.img?.shape ? {shape: c.img.shape} : {}), href, ...(cf ? {cf: 1} : {})}, iw: key.endsWith(':*') || st.sel.length > 1 ? undefined : RC().markOf(i).iw})); st.card = '';
             if (cf) toast(T('Cette image est confidentielle : elle se voit ici, mais elle est retirée de tout ce qui sort (export, impression, partage).'));
         } catch (e) { toast(e.message || String(e), 'error'); }
     }
@@ -8778,7 +8812,7 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
             if (k === 'code') return st.api.goTab?.('code');
             if (k === 'vector') return void await ext.diagramCalques.toVector(JSON.parse(JSON.stringify(spec)), {name, id: st.api.id?.() || 0});
             if (k === 'piece') return void await redrawPiece(st);
-            if (k === 'layout') return void await toPage(R().svg(await shared(st)), name);
+            if (k === 'layout') { const s = JSON.parse(JSON.stringify(await shared(st))); s.o = {...(s.o || {}), rd: s.o?.rd || {v: 1, m: {}}}; return void await toPage(R().svg(s), name, !!s.o.title); } // rd, même vide : le titre porte son nom
             if (k === 'retouch') { const I = ext.diagramsInternals, c = await I.svgToCanvas(R().svg(await shared(st)), 2, '#ffffff'), blob = await new Promise(ok => c.toBlob(ok, 'image/png')); return void await ext.sendTo('image', {blob}, {to: 'retouch', title: name}); }
         } catch (e) { toast(e.message || String(e), 'error'); } finally { btn.disabled = false; paint(st); }
     }
@@ -8787,16 +8821,18 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
         const key = st.sel[0]; if (!key || st.sel.length !== 1) return toast(T('Choisis d’abord un seul morceau.'), 'error'); const VI = ext.vectorInternals; if (!VI?.importSvgText || !VI.docSvg) throw new Error(T('Le Dessin vectoriel n’est pas chargé.'));
         const c = curOf(st, key), all = st.all, p = piece(st, key), i = infoOf(st, key), L = RC().lift(st.m.raw, key); if (!L) throw new Error(T('Ce morceau ne peut pas être pris à part.'));
         let svg = L.svg; if (c.c || c.st || c.sw || c.t || c.tc || c.f) { const only = {...c}; ['dx', 'dy', 's', 'r', 'op', 'h', 'img', 'iw', 'z'].forEach(x => delete only[x]); svg = RC().apply(L.svg, {v: 1, m: {[RC().pieces(L.svg)[0]?.key || key]: only}}); } // tel qu'il est maintenant
+        const mine = c.img ? RC().svgText(c.img.href) : '', vb = mine && mine.match(/viewBox="\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/), D = vb ? {w: Number(vb[1]), h: Number(vb[2]), m: c.img.m || 0} : L; if (vb) svg = mine; // déjà refait à la main : on continue ce dessin-là
         const objs = VI.importSvgText(svg); if (!objs.length) throw new Error(T('Ce morceau ne peut pas être pris à part.'));
-        await ext.openVectorEditor({name: p?.name || T('Morceau'), doc: {w: L.w, h: L.h, bg: 'transparent', objs}, use: {label: T('✓ Remettre dans le diagramme'), run: async out => {
-            const href = RC().svgHref(out); if (!href) throw new Error(T('Ce dessin est trop lourd, ou contient quelque chose qui ne peut pas revenir (300 Ko au plus).'));
-            const was = st.sel, wasAll = st.all; st.sel = [key]; st.all = all; put(st, (k) => ({img: {href, fit: 'fill', m: L.m}, iw: k.endsWith(':*') ? undefined : RC().markOf(i).iw, c: undefined, st: undefined, sw: undefined, t: undefined, w: undefined, tc: undefined, f: undefined, ts: undefined, b: undefined, i: undefined})); st.sel = was; st.all = wasAll; st.card = ''; toast(T('« {n} » est redessiné.', {n: p?.name || ''})); }}});
+        await ext.openVectorEditor({name: p?.name || T('Morceau'), doc: {w: D.w, h: D.h, bg: 'transparent', objs}, use: {label: T('✓ Remettre dans le diagramme'), run: async out => {
+            const href = RC().svgHref(out); if (!href) throw new Error(T('Ce dessin est trop lourd, ou contient quelque chose qui ne peut pas revenir (300 Ko au plus).')); if (href.length > RC().room(rdOf(st), [key, `${p?.role}:*`])) throw new Error(noRoom());
+            const was = st.sel, wasAll = st.all; st.sel = [key]; st.all = all; put(st, (k) => ({img: {href, fit: 'fill', m: D.m}, iw: k.endsWith(':*') ? undefined : RC().markOf(i).iw, c: undefined, st: undefined, sw: undefined, t: undefined, w: undefined, tc: undefined, f: undefined, ts: undefined, b: undefined, i: undefined})); st.sel = was; st.all = wasAll; st.card = ''; toast(T('« {n} » est redessiné.', {n: p?.name || ''})); }}});
     }
     /** 📐 une page : un bloc par morceau, à sa place */
-    async function toPage(svg, name) {
-        const Kit = ext.layoutKit, L = RC().explode(svg, 160), vb = String((svg.match(/viewBox="([^"]+)"/) || [])[1] || '0 0 900 600').split(/[\s,]+/).map(Number), W = vb[2] || 900, H = vb[3] || 600, doc = Kit.themeDoc((Kit.THEMES || [])[0], ''); doc.title = name;
-        const k = Math.min(170 / W, 220 / H), x0 = (210 - W * k) / 2, y0 = 42, b64 = s => btoa(unescape(encodeURIComponent(s)));
-        const items = [Kit.textItem({x: x0, y: 20, w: Math.max(60, W * k), h: 20, html: `<p data-ps="ps-title">${esc(name)}</p>`, name: T('Titre')}), ...L.filter(x => x.key !== 'titre').map(x => Kit.shapeItem('frame', {x: x0 + (x.box.x - vb[0]) * k, y: y0 + (x.box.y - vb[1]) * k, w: Math.max(.5, x.box.w * k), h: Math.max(.5, x.box.h * k), src: 'data:image/svg+xml;base64,' + b64(x.svg), srcName: x.name, fit: 'fit', fill: 'none', stroke: {c: 'none', w: 0}, name: x.name.slice(0, 60)}))];
+    async function toPage(svg, name, titled = false) {
+        const seen = RC().info(svg, 'titre')?.texts?.join(' ').replace(/\s+/g, ' ').trim(), head = seen || (titled ? '' : name); // réécrit : le nouveau ; caché : pas de titre
+        const Kit = ext.layoutKit, L = RC().explode(svg, 160), vb = String((svg.match(/viewBox="([^"]+)"/) || [])[1] || '0 0 900 600').split(/[\s,]+/).map(Number), W = vb[2] || 900, H = vb[3] || 600, top = head ? 42 : 20, doc = Kit.themeDoc((Kit.THEMES || [])[0], ''); doc.title = name;
+        const k = Math.min(170 / W, 220 / H), x0 = (210 - W * k) / 2, y0 = top, b64 = s => btoa(unescape(encodeURIComponent(s)));
+        const items = [...(head ? [Kit.textItem({x: x0, y: 20, w: Math.max(60, W * k), h: 20, html: `<p data-ps="ps-title">${esc(head)}</p>`, name: T('Titre')})] : []), ...L.filter(x => x.key !== 'titre').map(x => Kit.shapeItem('frame', {x: x0 + (x.box.x - vb[0]) * k, y: y0 + (x.box.y - vb[1]) * k, w: Math.max(.5, x.box.w * k), h: Math.max(.5, x.box.h * k), src: 'data:image/svg+xml;base64,' + b64(x.svg), srcName: x.name, fit: 'fit', fill: 'none', stroke: {c: 'none', w: 0}, name: x.name.slice(0, 60)}))];
         doc.pages = [{id: Kit.nid ? Kit.nid('p') : 'p1', master: doc.masters?.[0]?.id || 'A', items}]; await Kit.openEditor({id: 0, name, doc});
     }
     function keepModel(st, btn) {
@@ -8823,8 +8859,8 @@ ext.diagramData = {saveModel: (spec, n) => { const r = ext.refaireCore.looksOnly
 .h-dg-svg.is-refaire{position:relative;outline:none}.h-dg-svg.is-refaire svg{cursor:pointer}.h-dg-svg.is-refaire svg [data-geo-map]{cursor:pointer!important}.h-dg-svg.is-refaire:focus-visible{outline:2px solid var(--blue-bright,#055dff);outline-offset:3px}
 .h-rf-over{position:absolute;inset:0;pointer-events:none;z-index:4}.h-rf-over i,.h-rf-hov,.h-rf-box{position:absolute;box-sizing:border-box}.h-rf-over i{border:1px solid #055dff;opacity:.6}.h-rf-was{position:absolute;left:0;top:0;background:#111;color:#fff;font:700 12px/1.6 system-ui,sans-serif;padding:1px 9px}.h-rf-hov{border:1.5px dashed #055dff;background:rgba(5,93,255,.06)}.h-rf-hov span{position:absolute;left:-1.5px;bottom:100%;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#111;color:#fff;font:600 11px/1.5 system-ui,sans-serif;padding:0 6px}
 .h-rf-box{border:2px solid #055dff;box-shadow:0 0 0 1px #fff,inset 0 0 0 1px #fff;pointer-events:auto;cursor:move;touch-action:none;min-width:12px;min-height:12px}.h-rf-box.is-fixed{pointer-events:none;box-shadow:none;border-style:dashed}
-.h-rf-box button{position:absolute;width:22px;height:22px;padding:0;border:2px solid #fff;background:#055dff;color:#fff;border-radius:0;font:700 13px/1 system-ui,sans-serif;display:grid;place-items:center;touch-action:none}.h-rf-size{right:-12px;bottom:-12px;cursor:nwse-resize}.h-rf-turn{left:50%;top:-34px;margin-left:-11px;cursor:grab}.h-rf-box button[hidden]{display:none}.is-moving .h-rf-hov{display:none}
-@media (pointer:coarse){.h-rf-box button{width:32px;height:32px}.h-rf-size{right:-17px;bottom:-17px}.h-rf-turn{top:-46px;margin-left:-16px}}`;
+.h-rf-box button{position:absolute;width:22px;height:22px;padding:0;border:2px solid #fff;background:#055dff;color:#fff;border-radius:0;font:700 13px/1 system-ui,sans-serif;display:grid;place-items:center;touch-action:none}.h-rf-size{right:-12px;bottom:-12px;cursor:nwse-resize}.h-rf-turn{left:50%;top:-34px;margin-left:-11px;cursor:grab}.h-rf-box.is-low .h-rf-turn{top:auto;bottom:-34px}.h-rf-box button[hidden]{display:none}.is-moving .h-rf-hov{display:none}
+@media (pointer:coarse){.h-rf-box button{width:32px;height:32px}.h-rf-size{right:-17px;bottom:-17px}.h-rf-turn{top:-46px;margin-left:-16px}.h-rf-box.is-low .h-rf-turn{bottom:-46px}}`;
         document.head.append(s);
     }
 

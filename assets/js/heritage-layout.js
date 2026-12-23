@@ -2845,7 +2845,7 @@ ${chFiles.map((c, k) => `<item id="ch${k + 1}" href="${c.file}" media-type="appl
         await draw();
         const reopen = () => draw();
         dlg.addEventListener('click', async e => {
-            const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+            const b = e.target.closest('button'); if (!b || b._busy) return; const d = b.dataset; b._busy = true; // double clic : une seule copie
             try {
                 if (d.close !== undefined) return dlg.close();
                 if (d.defaults !== undefined) return defaultsDialog();
@@ -2856,11 +2856,11 @@ ${chFiles.map((c, k) => `<item id="ch${k + 1}" href="${c.file}" media-type="appl
                 if (d.usedesign) { const r = await api('layout_doc', {id: Number(d.usedesign)}); return newDocWizard('design', reopen, {designId: r.id}); }
                 if (d.builtin) return newDocWizard('design', reopen, {builtin: d.builtin});
                 if (d.editbuiltin) { const x = builtins().find(y => y.th.id === d.editbuiltin); return openEditor({id: 0, name: `Design ${x.th.name}`, doc: JSON.parse(JSON.stringify(x.doc)), isDesign: true, onSaved: reopen}); }
-                if (d.dup) { const r = await api('layout_doc', {id: Number(d.dup)}); await post('save_layout_doc', {name: `${r.name} (copie)`.slice(0, 160), is_design: r.is_design, doc: r.doc}); toast('Copie faite.'); return draw(); }
+                if (d.dup) { const r = await api('layout_doc', {id: Number(d.dup)}); await post('save_layout_doc', {name: `${r.name} (copie)`.slice(0, 160), is_design: r.is_design, doc: r.doc}); toast('Copie faite.'); return await draw(); }
                 if (d.ren) { const r = await api('layout_doc', {id: Number(d.ren)}), n = await ask('Nouveau nom :', r.name); if (!n) return; await post('save_layout_doc', {id: r.id, name: n, is_design: r.is_design, doc: r.doc}); return draw(); }
                 if (d.exp) { const r = await api('layout_doc', {id: Number(d.exp)}); return download(`${slug(r.name)}.json`, new Blob([JSON.stringify({type: 'lcnda-mise-en-page-livre', version: 1, name: r.name, is_design: r.is_design, doc: r.doc})], {type: 'application/json'})); }
                 if (d.del) { if (!await A().confirmBox('Exporte-le d’abord si tu veux le garder.', {title: 'Supprimer ce document ?', okLabel: 'Supprimer le document'})) return; await post('delete_layout_doc', {id: Number(d.del)}); toast('Document supprimé.'); return draw(); }
-            } catch (err) { toast(err.message, 'error'); }
+            } catch (err) { toast(err.message, 'error'); } finally { b._busy = false; }
         });
         dlg.addEventListener('change', async e => {
             if (!e.target.matches('[data-import]')) return; const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;

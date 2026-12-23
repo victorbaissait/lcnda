@@ -453,7 +453,7 @@ function qp_direct(PDO $pdo, string $q, int $personId = 0): ?array
             ['ids' => $pid ? [$pid] : [], 'open' => [['kind' => 'ou_chercher', 'id' => $pid, 'label' => i18n_t('🌍 Où chercher ?')]]]);
     }
     // ── ✅ les doublons → Contrôle de la base
-    if (preg_match('/ (doublons?|en double|deux fois|fiches? (en )?doubles?) /', $t)) {
+    if (preg_match('/ (doublons?|en double|deux fois|fiches? (en )?doubles?) /', $t) && !preg_match('/ (?:mari|epous|noces)/', $t)) {
         return qm_answer([i18n_t('doublons')], i18n_t('Le Contrôle de la base cherche les doublons probables (mêmes noms, mêmes dates, mêmes parents) et aide à les fusionner.'), ['open' => [['kind' => 'controle', 'label' => i18n_t('✅ Contrôle de la base')]]]);
     }
 

@@ -1,0 +1,39 @@
+fr ¦ sk ¦ nb
+# Mots à deux sens : le même mot français, une autre traduction selon l’endroit (« contexte|Mot », ou le mot avec son pictogramme)
+# Jeux : une partie qu’on joue (pas la partie d’un morceau)
+↺ Nouvelle partie ¦ ↺ Nová hra ¦ ↺ Nytt spill
+🔄 Nouvelle partie ¦ 🔄 Nová hra ¦ 🔄 Nytt spill
+▶ Nouvelle partie ¦ ▶ Nová hra ¦ ▶ Nytt spill
+🔁 Nouvelle partie ¦ 🔁 Nová hra ¦ 🔁 Nytt spill
+# Réglages avancés (pas « avancé d’un cran »)
+✨ Avancé ¦ ✨ Rozšírené ¦ ✨ Avansert
+# Coupé = éteint, arrêté (pas « coupé » du blason)
+correcteur|Coupé ¦ Vypnuté ¦ Av
+eteint|Coupé ¦ Vypnuté ¦ Av
+# Rendu : un objet prêté est rendu ; un travail est à rendre (pas le rendu d’une image)
+pret|Rendu ¦ Vrátené ¦ Levert tilbake
+echeance|Rendu ¦ Odovzdanie ¦ Levering
+# Vierge = vide, à remplir (pas la constellation)
+vide|Vierge ¦ Prázdne ¦ Tomt
+# Lire, lecture : un texte, un document (pas un son ni une vidéo)
+texte|Lire ¦ Čítať ¦ Les
+👁 Lire ¦ 👁 Čítať ¦ 👁 Lese
+📖 Lire ¦ 📖 Čítať ¦ 📖 Les
+texte|Lecture ¦ Čítanie ¦ Lesing
+theatre|Lecture ¦ Čítanie ¦ Opplesning
+# Diffusion : faire connaître un site ; passer à la télévision (pas la lumière diffuse)
+🚀 Diffusion ¦ 🚀 Zverejnenie ¦ 🚀 Spredning
+tele|Diffusion ¦ Vysielanie ¦ Sending
+# Indice : ce qui met sur la voie (le mot seul) ; un coup de pouce dans un jeu ; le petit chiffre en bas (typographie)
+typo|Indice ¦ Dolný index ¦ Senket skrift
+jeu|Indice ¦ Nápoveda ¦ Hint
+💡 Un indice ¦ 💡 Nápoveda ¦ 💡 Et hint
+# Planche à découper aux ciseaux (pas celle de la cuisine)
+papier|Planche à découper ¦ Vystrihovačka ¦ Klippeark
+# Reçu : un envoi, un document est arrivé (le mot seul) ; un compagnon est reçu, admis
+compagnon|Reçu ¦ Prijatý ¦ Opptatt
+# Séjour : passer quelques jours quelque part (pas la pièce de la maison)
+visite|Séjour ¦ Pobyt ¦ Opphold
+＋ Séjour ¦ ＋ Pobyt ¦ ＋ Opphold
+# Personne = aucun (pas « une personne »)
+aucun|Personne ¦ Nikto ¦ Ingen

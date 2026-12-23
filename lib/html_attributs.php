@@ -14,14 +14,19 @@ function html_attr_value(string $raw): string
     return html_entity_decode($v, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 }
 
-/** $ok(nom en minuscules, valeur comprise par le navigateur) : false = l'attribut est retiré ; $removed les compte.
- *  Le reste du texte est rendu tel quel ; seuls les chevrons écrits dans une valeur deviennent &lt; &gt; (même sens). */
-function html_filter_attributes(string $html, callable $ok, int &$removed = 0): string
+/** $ok(nom en minuscules, valeur comprise par le navigateur) : false = l'attribut est retiré. $tags : les noms de balises refusées (une telle
+ *  balise devient du texte). $removed compte les deux. Le reste est rendu tel quel ; seuls les chevrons écrits dans une valeur deviennent
+ *  &lt; &gt; (même sens). Rien n'est recollé : une place retirée laisse une espace. */
+function html_filter_attributes(string $html, callable $ok, int &$removed = 0, array $tags = []): string
 {
     $sp = '[\x09\x0A\x0C\x0D\x20]'; $no = '\x09\x0A\x0C\x0D\x20';
     $attr = "#\\G((?:$sp|/)*+)([^$no/>][^$no/>=]*+)($sp*+=$sp*+(\"[^\"]*+(?:\"|\\z)|'[^']*+(?:'|\\z)|[^$no>\"'][^$no>]*+|\\z))?+#";
     $out = ''; $from = 0; $at = 0;
     while (preg_match("#</?[a-z][^$no/>]*+#i", $html, $m, PREG_OFFSET_CAPTURE, $at)) {
+        $tag = strtolower(ltrim($m[0][0], '</'));
+        if ($tags && (in_array($tag, $tags, true) || (($c = strrpos($tag, ':')) !== false && in_array(substr($tag, $c + 1), $tags, true)))) {
+            $removed++; $out .= substr($html, $from, $m[0][1] - $from) . '&lt;'; $at = $from = $m[0][1] + 1; continue;
+        }
         $at = $m[0][1] + strlen($m[0][0]);
         while (preg_match($attr, $html, $a, 0, $at)) {
             $end = $at + strlen($a[0]); $raw = $a[4] ?? '';

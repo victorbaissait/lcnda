@@ -455,7 +455,8 @@ const JUNK = ['{', 'null', '[]', '{}', '"x"', '-1', '99999', 'true', '[null]', '
 /** tous les réglages que l'app garde dans le navigateur (lus dans son code) */
 const settingKeys = () => { const dir = path.join(root, 'assets/js'); return [...new Set(fs.readdirSync(dir).filter(f => f.endsWith('.js')).flatMap(f => fs.readFileSync(path.join(dir, f), 'utf8').match(/(?<=['"`])genealogie-[a-z0-9-]*[a-z0-9](?=['"`])/g) || []))].sort(); };
 const MAIN = ['#dashboard', '#personnes/8', /* Henri, dans la base « famille » */ '#graphiques', '#listes', '#recherche', '#enquetes', '#fiches', '#documents', '#donnees', '#animaux', '#agenda', '#diagrammes', '#maintenance'];
-const reload = async (B, wait = 90000) => { await B.page.reload({waitUntil: 'commit', timeout: 60000}); await B.page.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP.state.hasRendered, null, {timeout: wait}); await B.quiet(400, 20000); };
+const patience = () => Math.max(1, Math.min(4, os.loadavg()[0] / os.cpus().length / 3)); // machine chargée : l'app met parfois 100 s à s'ouvrir, ce n'est pas un défaut
+const reload = async (B, wait = 90000 * patience()) => { await B.page.reload({waitUntil: 'commit', timeout: 60000}); await B.page.waitForFunction(() => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP.state.hasRendered, null, {timeout: wait}); await B.quiet(400, 20000); };
 const depth = B => B.page.evaluate(() => document.querySelectorAll('dialog[open]').length);
 const GESTES = {
     /** des réglages abîmés (importés, d'une vieille version…) : l'app s'ouvre et chaque écran se montre */
@@ -464,7 +465,7 @@ const GESTES = {
         for (let round = 0; round < Number(o.tours || 3); round++) {
             const set = {}; for (const k of keys) { seed = (seed * 1103515245 + 12345) % 2147483648; set[k] = JUNK[Math.floor(seed / 7) % JUNK.length]; }
             await B.page.evaluate(s => { localStorage.clear(); localStorage.setItem('robot-pret', '1'); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, set); B.take();
-            try { await reload(B); } catch (e) { bad(`réglages abîmés, tour ${round + 1}`, `l’app ne s’ouvre plus : ${B.take().slice(0, 4).join(' ; ')}`); await B.page.evaluate(() => localStorage.clear()); await reload(B); continue; }
+            try { await reload(B); } catch (e) { bad(`réglages abîmés, tour ${round + 1}`, `l’app ne s’ouvre plus (${Math.round(90 * patience())} s) : ${B.take().slice(0, 4).join(' ; ') || 'aucune erreur dans la console'}`); await B.page.evaluate(() => localStorage.clear()); await reload(B); continue; }
             for (const e of B.take()) bad(`réglages abîmés, tour ${round + 1}, ouverture`, e);
             for (const h of MAIN) { await B.go(h); const r = await inspect(B, B.page, {wait: 8000}); for (const p of r.problems) bad(`réglages abîmés, tour ${round + 1}, ${h}`, p); if (!o.left()) return; }
         }
@@ -511,7 +512,8 @@ const GESTES = {
             await B.go(h); await sleep(1500); await B.quiet(300, 6000); const l = await B.look(), said = await B.toasts(), t = await B.page.evaluate(() => (document.querySelector('#workspace')?.innerText || '').replace(/\s+/g, ' ').trim());
             for (const e of B.take()) if (!/requête coupée|Pas de connexion avec LCNDA/.test(e)) bad(`serveur coupé, ${h}`, e); // le journal de la console dit la panne : voulu
             if (l.spin) bad(`serveur coupé, ${h}`, 'rond qui tourne sans fin : ' + l.spin.join(' ; ')); if (l.blank) bad(`serveur coupé, ${h}`, 'écran vide');
-            if (!/serveur|réessayer|répond|connexion/i.test(t + said.join(' '))) bad(`serveur coupé, ${h}`, `aucun message : « ${t.slice(0, 100)} »`);
+            const alone = /^#(listes|recherche|diagrammes)$/.test(h); // ces trois-là s'affichent sans rien lire sur le serveur
+            if (!alone && !/serveur|réessayer|répond|connexion/i.test(t + said.join(' '))) bad(`serveur coupé, ${h}`, `aucun message : « ${t.slice(0, 100)} »`);
         }
         await B.back(); for (const h of MAIN) { await B.go(h); const r = await inspect(B, B.page, {wait: 10000}); for (const p of r.problems) if (!/^message/.test(p)) bad(`serveur revenu, ${h}`, p); const t = await B.page.evaluate(() => document.querySelector('#workspace')?.innerText || ''); if (/ne répond pas|serveur local/i.test(t)) bad(`serveur revenu, ${h}`, 'l’écran montre encore la panne'); if (!o.left()) return; }
     },

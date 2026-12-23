@@ -36,7 +36,7 @@ php(String.raw`
 require 'lib/paths.php';
 $p = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p = null;
 require 'lib/bootstrap.php'; $pdo = db();
-foreach (['bal','groupe','masque','dossier','conf','scelle'] as $i => $f) { $im = imagecreatetruecolor(2400, 1800); imagefill($im, 0, 0, imagecolorallocate($im, 40 * $i, 90, 60)); imagejpeg($im, MEDIA_DIR.'/'.$f.'.jpg', 90); }
+foreach (['bal','groupe','masque','dossier','conf','scelle','jardin'] as $i => $f) { $im = imagecreatetruecolor(2400, 1800); imagefill($im, 0, 0, imagecolorallocate($im, 40 * $i, 90, 60)); imagejpeg($im, MEDIA_DIR.'/'.$f.'.jpg', 90); }
 $pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status,is_private,is_start) VALUES
  (1,'Jean','MAZAUD','male','deceased',0,1),(2,'Marie','LACOMBE','female','deceased',0,0),(3,'Louis','MAZAUD','male','deceased',0,0),
  (4,'Hélène','MAZAUD','female','living',0,0),(5,'Paul','DURAND','male','deceased',1,0),(6,'Jeanne','LACOMBE','female','deceased',0,0),(7,'Lucie','MAZAUD','female','unknown',0,0)");
@@ -46,7 +46,7 @@ $ev = $pdo->prepare("INSERT INTO events(scope,person_id,event_type_id,date_text,
 foreach ([[1,'BIRT',1851],[1,'DEAT',1920],[2,'BIRT',1855],[2,'DEAT',1930],[3,'BIRT',1880],[3,'DEAT',1950],[4,'BIRT',1990],[5,'BIRT',1890],[5,'DEAT',1960],[6,'BIRT',1885],[6,'DEAT',1970],[7,'BIRT',1985]] as $e) { $ev->execute([$e[0], $t($e[1]), (string) $e[2], $e[2]]); }
 $pdo->exec("INSERT INTO families(id,partner1_id,partner2_id) VALUES(1,1,2),(2,3,6)");
 $pdo->exec("INSERT INTO family_children(family_id,child_id,position) VALUES(1,3,1),(1,4,2),(2,7,1)");
-$pdo->exec("INSERT INTO media(id,title,media_type,filename) VALUES(1,'Le bal du village','image','bal.jpg'),(2,'Groupe VIVANT-XYZ','image','groupe.jpg'),(3,'MASQUE-XYZ','image','masque.jpg'),(4,'DOSSIER-XYZ','image','dossier.jpg'),(5,'MASQUE-XYZ bis','image','conf.jpg'),(6,'SCELLE-XYZ','image','scelle.jpg')");
+$pdo->exec("INSERT INTO media(id,title,media_type,filename) VALUES(1,'Le bal du village','image','bal.jpg'),(2,'Groupe VIVANT-XYZ','image','groupe.jpg'),(3,'MASQUE-XYZ','image','masque.jpg'),(4,'DOSSIER-XYZ','image','dossier.jpg'),(5,'MASQUE-XYZ bis','image','conf.jpg'),(6,'SCELLE-XYZ','image','scelle.jpg'),(7,'Hélène au jardin','image','jardin.jpg')");
 $pdo->exec("INSERT INTO media_tags(media_id,person_id) VALUES(2,4)");
 require_once 'lib/visibilite.php'; vis_ensure($pdo);
 $pdo->exec("INSERT INTO element_visibility(entity_type,entity_id,confidential,masked) VALUES('media',3,0,1),('media',5,1,0)");
@@ -56,10 +56,10 @@ $b->execute([1, "Jean naît à Naves en 1851. Il garde les vaches dès sept ans.
 $b->execute([3, "Louis part au front en 1914.\nIl revient décoré."]); $b->execute([4, 'VIVANT-XYZ : le récit d’une vivante.']); $b->execute([5, 'PRIVE-XYZ : le récit d’un confidentiel.']);
 $b->execute([6, str_repeat('Elle brodait des draps. ', 3000)]);
 $m = $pdo->prepare('INSERT INTO family_memories(id,kind,title,content,origin_text,notes) VALUES(?,?,?,?,?,?)');
-foreach ([[1,'story','La clairette de Jean',"Il chantait en fauchant.\nLe soir, il jouait de la vielle."],[2,'story','Le secret VIVANT-XYZ','VIVANT-XYZ relié aussi à une vivante.'],[3,'story','Chez Paul PRIVE-XYZ','PRIVE-XYZ relié à un confidentiel.'],
+foreach ([[1,'story','La clairette de Jean',"Il chantait en fauchant.\nLe soir, il jouait de la vielle.\nLouis MAZAUD l’accompagnait, RECENT-XYZ."],[2,'story','Le secret VIVANT-XYZ','VIVANT-XYZ relié aussi à une vivante.'],[3,'story','Chez Paul PRIVE-XYZ','PRIVE-XYZ relié à un confidentiel.'],
   [4,'story','SEUL-XYZ','SEUL-XYZ relié à personne.'],[5,'quote','CULTE-XYZ','CULTE-XYZ « Ah ben ça ! »'],[6,'recipe','Le gâteau de Hélène MAZAUD','Paul DURAND apporta le vin PRIVE-XYZ. On dansa toute la nuit.'],[7,'tradition','La veillée de Louis','On écossait les châtaignes.'],[8,'story','🔒 Marqué à la main','CADENAS-XYZ']] as $r) { $m->execute([...$r, 'ORIGINE-XYZ', 'ORIGINE-XYZ']); }
 $pdo->exec("INSERT INTO family_memory_people(memory_id,person_id) VALUES(1,1),(2,1),(2,4),(3,1),(3,5),(5,1),(6,1),(7,3),(8,1)");
-$pdo->exec("INSERT INTO family_collection_media(collection_type,collection_id,media_id,position) VALUES('family_memory',1,1,0),('family_memory',1,2,1),('family_memory',1,3,2),('family_memory',1,4,3),('family_memory',1,5,4),('family_memory',1,6,5),('family_memory',2,1,0)");
+$pdo->exec("INSERT INTO family_collection_media(collection_type,collection_id,media_id,position) VALUES('family_memory',1,1,0),('family_memory',1,2,1),('family_memory',1,3,2),('family_memory',1,4,3),('family_memory',1,5,4),('family_memory',1,6,5),('family_memory',1,7,6),('family_memory',2,1,0)");
 require_once 'lib/enquete_modeles.php'; enqm_ensure($pdo);
 $pdo->exec("INSERT INTO investigations(id,person_id,title) VALUES(1,1,'DOSSIER-XYZ')"); $pdo->exec("INSERT INTO investigation_conf(investigation_id,conf) VALUES(1,1)"); $pdo->exec("INSERT INTO investigation_media(investigation_id,media_id) VALUES(1,4)");
 require_once 'lib/carnets_vie.php'; cv_schema($pdo); $pdo->exec("INSERT INTO cv_items(carnet,kind,title,data_json) VALUES('journal','ent','COIN-XYZ','{\"text\":\"COIN-XYZ\"}')");
@@ -116,7 +116,8 @@ function build(muts = [], { opts = {}, file = null, check = false } = {}) {
     }
     return JSON.parse(php(String.raw`
 require 'lib/bootstrap.php'; $pdo = db(); require_once 'lib/gedcom.php'; require_once 'lib/visibilite.php'; require_once 'lib/comptes_famille.php';
-$api = file_get_contents('api.php'); $at = strpos($api, 'function person_select(): string'); eval(substr($api, $at, strpos($api, "\n}\n", $at) + 3 - $at)); function export_death_cutoff_year(): ?int { return null; } // les deux seules fonctions d'api.php dont la copie a besoin
+$api = file_get_contents('api.php'); $at = strpos($api, 'function person_select(): string'); eval(substr($api, $at, strpos($api, "\n}\n", $at) + 3 - $at)); $at = strpos($api, 'function export_death_cutoff_year(): ?int'); eval(substr($api, $at, strpos($api, "\n}\n", $at) + 3 - $at)); // les deux seules fonctions d'api.php dont la copie a besoin
+$cut = json_decode($argv[2], true)['cutoff'] ?? ''; if ($cut !== '') { $_GET['death_cutoff_year'] = $cut; }
 require $argv[1].'/famille_commente.php'; require $argv[1].'/family_share.php';
 private_events_shadow($pdo); vis_shadow($pdo, true, true);
 $o = json_decode($argv[2], true);
@@ -160,7 +161,7 @@ echo json_encode(['data' => $p['data'], 'summary' => $p['summary'], 'check' => $
             const q = { ...ALL }; delete q.recits; assert.equal((await (await get('family_share_preview', q)).json()).summary.recits, 0, 'la mise en ligne (fc_publish_build) ne les demande pas');
             assert.doesNotMatch(read('lib/comptes_famille_en_ligne.php'), /recits/);
         });
-        await t('3. images : réduites, sans EXIF ; celle où une vivante est repérée, la masquée, la confidentielle, celle du dossier et de la lettre scellée restent', async () => {
+        await t('3. images : réduites, sans EXIF ; celle où une vivante est repérée, la masquée, la confidentielle, celle du dossier et de la lettre scellée restent, comme celle dont le titre nomme une vivante', async () => {
             const jpg = Object.keys(copy.z).filter(n => n.endsWith('.jpg')); assert.deepEqual(jpg.sort(), ['photos/m1.jpg', 'photos/t1.jpg']);
             assert.equal(copy.z['photos/m1.jpg'].w, 1600); assert.equal(copy.z['photos/t1.jpg'].w, 360); assert.ok(jpg.every(n => !copy.z[n].exif));
             assert.deepEqual(clairette.md, [0]); assert.equal(copy.data.media[0].t, 'Le bal du village');
@@ -174,6 +175,24 @@ echo json_encode(['data' => $p['data'], 'summary' => $p['summary'], 'check' => $
             const was = await owner('settings', { settings: { textes: 'non' } }); assert.equal(was.status, 200, JSON.stringify(was));
             const n = (await (await get('family_share_preview', ALL)).json()).summary; assert.equal(n.texts_off, 1); assert.equal(n.recits + n.souvenirs, 0);
             await owner('settings', { settings: was.prev || { textes: 'notes' } }); assert.equal((await (await get('family_share_preview', ALL)).json()).summary.recits, 3);
+        });
+        await t('4 bis. « cacher aussi les décès récents » vaut pour les récits et les souvenirs : ni ceux de ces personnes, ni une phrase qui les nomme', async () => {
+            assert.match(clairette.x, /RECENT-XYZ/); const c = await zip({ ...ALL, death_cutoff_year: '1940' });
+            assert.deepEqual(c.data.texts.map(y => y.t || y.k), ['recit', 'La clairette de Jean', 'Un souvenir']); assert.doesNotMatch(JSON.stringify(c.data.texts), /Louis|RECENT-XYZ|front en 1914|brodait/);
+        });
+        await t('4 ter. la fenêtre « Partager » : la case cochée au départ comme les photos, retenue, envoyée ; le résumé dit ce qui reste', async () => {
+            const summary = (await (await get('family_share_preview', ALL)).json()), store = {}, asked = [];
+            const open = async () => {
+                const parts = {}, part = s => s === '[data-fs-crit]' ? null : (parts[s] = parts[s] || { innerHTML: '', hidden: false, ev: {}, addEventListener(k, f) { this.ev[k] = f; }, querySelector: () => null });
+                let dlg = null; const plural = (n, a, b) => `${n} ${n > 1 ? b || a + 's' : a}`;
+                const win = { LCNDA_APP: { escapeHtml: s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'), plural, pickerField: () => '', api: async (a, p) => { asked.push(p); return summary; } }, LCNDA_UI: {}, LCNDA_EXT: { openDialog: o => { dlg = o; return o; } } };
+                vm.runInNewContext(read('assets/js/heritage-partage.js'), { window: win, document: { getElementById: () => null, querySelector: () => null }, localStorage: { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = v; } }, setTimeout: f => { f(); return 0; }, clearTimeout() {}, URL, location: { href: 'http://x/' }, console });
+                win.LCNDA_FAMILY_SHARE.open(); dlg.onOpen({ querySelector: part }); await new Promise(r => setTimeout(r, 30));
+                return { body: dlg.body, sum: () => part('[data-fs-summary]').innerHTML, tick: async (name, on) => { part('.h-dialog-body').ev.change({ target: { name, checked: on, closest: () => null } }); await new Promise(r => setTimeout(r, 30)); } };
+            };
+            const a = await open(); assert.match(a.body, /name="recits" checked> 📖 Les récits et les souvenirs/); assert.equal(asked.at(-1).recits, 1);
+            assert.match(a.sum(), /Récits : 3 · souvenirs : 3/); assert.match(a.sum(), /laissés de côté : 5 \(ils parlent/); assert.match(a.sum(), /laissés de côté : 1 \(reliés à personne/); assert.match(a.sum(), /Passages retirés[^<]*: 4 /);
+            await a.tick('recits', false); assert.equal(asked.at(-1).recits, 0); assert.doesNotMatch(a.sum(), /📖/); assert.doesNotMatch((await open()).body, /name="recits" checked/, 'le choix est retenu');
         });
         await t('5. lire n’écrit rien : résumé, copie et liste des commentaires laissent la base telle quelle', async () => {
             const a = fingerprint(); await zip({ ...ALL, comments: token }); await items(); assert.equal(fingerprint(), a); assert.equal(typeof before, 'string');
@@ -222,7 +241,7 @@ echo json_encode(['data' => $p['data'], 'summary' => $p['summary'], 'check' => $
         const CODE = ['<script>x</script>', 'a <img src=x onerror=alert(1)>', '<svg/onload=alert(1)>', '<a href="javascript:alert(1)">x</a>', '<b onclick = "x">y</b>', '<iframe src=//x>'];
         await t('10. fichier fabriqué ou abîmé : refusé ou mis de côté, et rien n’est écrit', async () => {
             const a0 = fingerprint();
-            for (const bad of ['', sent.slice(0, 200), sent.replace('lcnda-commentaires', 'autre'), file({ a: 1 }), file([{ r: ck(), c: 'x' }], { token: 'b'.repeat(20) }), file(Array(2001).fill({ r: ck(), c: 'x' })), 'x'.repeat(620 * 1024), '['.repeat(9000)]) assert.equal((await owner('fcm_import_analyze', { file: bad })).status, 422, bad.slice(0, 60));
+            for (const bad of ['', sent.slice(0, 200), sent.replace('lcnda-commentaires', 'autre'), file({ a: 1 }), file([{ r: ck(), c: 'x' }], { token: 'b'.repeat(20) }), file([{ r: ck(), c: 'x' }], { from: '<img src=x onerror=alert(1)>' }), file(Array(2001).fill({ r: ck(), c: 'x' })), 'x'.repeat(620 * 1024), '['.repeat(9000)]) assert.equal((await owner('fcm_import_analyze', { file: bad })).status, 422, bad.slice(0, 60));
             const r = await owner('fcm_import_analyze', { file: file([{ r: 'f'.repeat(16), c: 'x', q: 'y' }, { r: '1 OR 1=1', c: 'x' }, { r: ck(), c: 'x', q: ['a'] }, { r: ck(), c: 'x', q: { a: 1 } }, ...CODE.map(c => ({ r: ck(), c })), { r: ck(), c: 'Bien', q: CODE[1] }, { r: ck(), c: 'Je t’aime <3, <i>vraiment</i>, 2 < 3', q: 'Un passage <inventé>' }]) });
             assert.equal(r.status, 200); assert.deepEqual([r.items.length, r.unknown, r.bad, r.code], [1, 1, 3, 7], JSON.stringify(r)); assert.equal(r.items[0].quote_changed, true, 'un passage inventé est signalé'); assert.equal(r.items[0].text, 'Je t’aime <3, <i>vraiment</i>, 2 < 3');
             const q = await owner('fcm_import_analyze', { file: file([{ r: ck(), c: 'y'.repeat(9000), q: 'z '.repeat(9000) }, { r: copy.data.people[0].ck, c: 'Sur la fiche', q: 'pas de passage ici' }]) }); assert.equal(q.items[0].text.length, 2000); assert.ok(q.items[0].quote.length <= 300); assert.equal(q.items[1].quote, '');
@@ -239,20 +258,22 @@ echo json_encode(['data' => $p['data'], 'summary' => $p['summary'], 'check' => $
 
         /* ═════ un défaut remis exprès doit être attrapé ═════ */
         run('UPDATE person_biographies SET text=? WHERE person_id=1', "Jean naît à Naves en 1851.\n\nSa fille Hélène MAZAUD habite Tulle. Hélène tient la BOULANGERIE-XYZ.\n\nIl se marie. 🔒 Il est condamné, CONDAMNATION-XYZ. Il meurt en 1920.\n\nIl parlait de Paul DURAND, PRIVE-XYZ.");
-        run("INSERT INTO family_memories(id,kind,title,content) VALUES(1,'story','La clairette de Jean','Il chantait en fauchant.')"); run('INSERT INTO family_memory_people(memory_id,person_id) VALUES(1,1)');
+        run("INSERT INTO family_memories(id,kind,title,content) VALUES(1,'story','La clairette de Jean','Il chantait en fauchant. Louis MAZAUD l’accompagnait, RECENT-XYZ.')"); run('INSERT INTO family_memory_people(memory_id,person_id) VALUES(1,1)');
         const S = 'family_share.php', C = 'famille_commente.php';
         await t('12. sans défaut, le même montage ne laisse rien passer (sinon les défauts ci-dessous ne prouveraient rien)', async () => { const b = build(); assert.equal(b.check, ''); assert.deepEqual(leaks(JSON.stringify(b.data)), []); assert.equal(b.files, 1); });
-        for (const [name, muts, secret] of [
+        for (const [name, muts, secret, cutoff = ''] of [
             ['les phrases qui nomment quelqu’un ne sont plus retirées', [[C, "'text' => $r->passages($t, [$id])]", "'text' => $t]"]], 'BOULANGERIE-XYZ'],
             ['le lecteur de la copie devient quelqu’un qui voit tout', [[S, "'role' => 'lire', 'scope_kind'", "'role' => 'gerer', 'scope_kind'"]], 'BOULANGERIE-XYZ'],
             ['les phrases 🔒 restent', [[S, "$x = bio_strip_private($t['text'])", "$x = $t['text']"], [C, "$t = bio_strip_private($t);", ''],], 'CONDAMNATION-XYZ'],
             ['un souvenir relié à une vivante part', [[S, 'if (array_filter($w, static fn($p) => isset($hidden[$p]))) {', 'if (false) {'], [C, 'foreach ($who as $p) { if (!$r->full($p)) { return null; } }', '']], 'VIVANT-XYZ'],
             ['le récit d’une fiche cachée part', [[S, 'foreach (array_keys($num) as $id) { if (isset($bio[$id]) && $open($id)) {', '$num[4] = 90; $num[5] = 91; foreach (array_keys($num) as $id) { if (isset($bio[$id])) {'], [C, 'if (!$r->full($id) || !fc_has_table($pdo', 'if (!fc_has_table($pdo']], 'VIVANT-XYZ'],
+            ['la copie oublie les décès récents', [[S, 'new FcmReader($pdo, $a, $hidden)', 'new FcmReader($pdo, $a)']], 'RECENT-XYZ', '1940'],
             ['les phrases cultes partent', [[S, "WHERE kind<>'quote' ORDER", 'ORDER']], 'CULTE-XYZ'],
             ['un souvenir relié à personne part', [[S, "if (!$w) { $sum['texts_skipped_alone']++; continue; }", 'if (!$w) { $w = [1]; }'], [C, 'if (!$who) { return null; }', '']], 'SEUL-XYZ'],
             ['un souvenir au titre marqué 🔒 part', [[S, "if (str_contains((string) $mm['title'], trim(BIO_PRIVATE_MARK))) {", 'if (false) {']], 'CADENAS-XYZ'],
-            ['l’image d’un dossier confidentiel suit son souvenir', [[S, 'if (!isset($never[(int) $m])) {', 'if (true) {']], 'DOSSIER-XYZ'],
-        ]) await t('défaut remis : ' + name + ' → attrapé', async () => { const b = build(muts); assert.ok(leaks(JSON.stringify(b.data)).includes(secret), 'le défaut n’a pas été vu : ' + JSON.stringify(b.data.texts).slice(0, 400)); });
+            ['l’image d’un dossier confidentiel suit son souvenir', [[S, "if (isset($never[(int) $m['media_id']])) { continue; }", '']], 'DOSSIER-XYZ'],
+            ['une photo reliée à personne, dont le titre nomme une vivante, suit son souvenir', [[S, "if ($r->names((string) $m['title'], $w)) {", 'if (false) {']], 'Hélène'],
+        ]) await t('défaut remis : ' + name + ' → attrapé', async () => { if (cutoff) assert.ok(!JSON.stringify(build([], { opts: { cutoff } }).data).includes(secret), 'sans défaut, rien ne passe'); const b = build(muts, { opts: { cutoff } }); assert.ok(JSON.stringify(b.data).includes(secret), 'le défaut n’a pas été vu : ' + JSON.stringify(b.data.texts).slice(0, 400)); });
         await t('défaut remis : dernier contrôle — un récit d’une personne vivante, une phrase 🔒 → rien n’est fabriqué', async () => {
             assert.match(build([[S, "$x = bio_strip_private($t['text'])", "$x = $t['text']"], [C, "$t = bio_strip_private($t);", '']]).check, /Rien n’a été fabriqué/);
             assert.match(build([[S, "$row = ['k' => $kind, 'p' => array_values(array_map(static fn($p) => $num[$p], $people)), 'x' => $x];", "$row = ['k' => $kind, 'p' => [999], 'x' => $x];"]]).check, /Rien n’a été fabriqué/);

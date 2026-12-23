@@ -835,12 +835,12 @@
         // ⚙️ Personnaliser (heritage-diagram-perso.js) : le style par défaut, les petits multiples → prepare(spec, sorte, largeur) = {spec, kind} ou rien
         const R0 = ext.diagramRender; if (typeof R0?.prepare === 'function') { try { const p = R0.prepare(s, kind, W); if (p) { s = p.spec || s; kind = p.kind || kind; } } catch (e) { console.error(e); } }
         // finish(svg, spec) : le format 16:9, A4, carré (heritage-diagram-donnees.js)
-        // les caractères de contrôle d'un texte collé (PDF, Word) sont interdits dans un fichier SVG : retirés du dessin
+        // les caractères de contrôle d'un texte collé (PDF, Word) sont interdits dans un fichier SVG : retirés du dessin ; et la moitié d'un émoji coupé par un texte raccourci (l'image et la mise en page la refusent)
         const w = want, RC = ext.refaireCore, rd = RC && s.o.rd && !seenRd(s.o.rd) ? s.o.rd : null; want = null; if (rd) rdOn.push(rd); if (rd || w) s.o.__rd = 1;
         try {
             let out = compose(s, kind, W); if (w) { w.raw = out; w.W = W; }
             if (rd || (w && RC)) out = RC.apply(out, w?.bare ? null : rd, {W, pieces: w ? w.pieces : null, noms: kind.pieces || {}});
-            return String(typeof R0?.finish === 'function' ? R0.finish(out, s) : out).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+            return String(typeof R0?.finish === 'function' ? R0.finish(out, s) : out).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]|[\ud800-\udbff](?![\udc00-\udfff])/g, '').replace(/([\ud800-\udbff])?[\udc00-\udfff]/g, (m, a) => (a ? m : ''));
         } catch (e) { console.error(e); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} 60" width="${W}" height="60"><text x="10" y="35" font-size="14" fill="#c00">Dessin impossible : ${esc(e.message)}</text></svg>`; } finally { if (rd) rdOn.pop(); }
     }
     ext.diagramRender = {svg, marked, KINDS, COMMON, PALETTES, when, num, ticks, logTicks, apportion, arcSeats, horseshoeSeats, squarify, color, textW, FONT, TX_KEYS, TX_POS, footOf};

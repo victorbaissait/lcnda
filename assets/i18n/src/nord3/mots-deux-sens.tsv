@@ -1,0 +1,39 @@
+fr ¦ ro
+# Mots à deux sens : le même mot français, une autre traduction selon l’endroit (« contexte|Mot », ou le mot avec son pictogramme)
+# Jeux : une partie qu’on joue (pas la partie d’un morceau)
+↺ Nouvelle partie ¦ ↺ Partidă nouă
+🔄 Nouvelle partie ¦ 🔄 Partidă nouă
+▶ Nouvelle partie ¦ ▶ Partidă nouă
+🔁 Nouvelle partie ¦ 🔁 Partidă nouă
+# Réglages avancés (pas « avancé d’un cran »)
+✨ Avancé ¦ ✨ Avansat
+# Coupé = éteint, arrêté (pas « coupé » du blason)
+correcteur|Coupé ¦ Dezactivat
+eteint|Coupé ¦ Dezactivat
+# Rendu : un objet prêté est rendu ; un travail est à rendre (pas le rendu d’une image)
+pret|Rendu ¦ Returnat
+echeance|Rendu ¦ Predare
+# Vierge = vide, à remplir (pas la constellation)
+vide|Vierge ¦ Gol
+# Lire, lecture : un texte, un document (pas un son ni une vidéo)
+texte|Lire ¦ Citește
+👁 Lire ¦ 👁 Citire
+📖 Lire ¦ 📖 Citește
+texte|Lecture ¦ Citire
+theatre|Lecture ¦ Lectură
+# Diffusion : faire connaître un site ; passer à la télévision (pas la lumière diffuse)
+🚀 Diffusion ¦ 🚀 Distribuire
+tele|Diffusion ¦ Difuzare
+# Indice : ce qui met sur la voie (le mot seul) ; un coup de pouce dans un jeu ; le petit chiffre en bas (typographie)
+typo|Indice ¦ Indice inferior
+jeu|Indice ¦ Indiciu
+💡 Un indice ¦ 💡 Un indiciu
+# Planche à découper aux ciseaux (pas celle de la cuisine)
+papier|Planche à découper ¦ Planșă de decupat
+# Reçu : un envoi, un document est arrivé (le mot seul) ; un compagnon est reçu, admis
+compagnon|Reçu ¦ Primit
+# Séjour : passer quelques jours quelque part (pas la pièce de la maison)
+visite|Séjour ¦ Ședere
+＋ Séjour ¦ ＋ Ședere
+# Personne = aucun (pas « une personne »)
+aucun|Personne ¦ Nimeni

@@ -1,0 +1,39 @@
+fr ¦ fi ¦ hu
+# Mots à deux sens : le même mot français, une autre traduction selon l’endroit (« contexte|Mot », ou le mot avec son pictogramme)
+# Jeux : une partie qu’on joue (pas la partie d’un morceau)
+↺ Nouvelle partie ¦ ↺ Uusi peli ¦ ↺ Új játék
+🔄 Nouvelle partie ¦ 🔄 Uusi peli ¦ 🔄 Új játék
+▶ Nouvelle partie ¦ ▶ Uusi peli ¦ ▶ Új játék
+🔁 Nouvelle partie ¦ 🔁 Uusi peli ¦ 🔁 Új játék
+# Réglages avancés (pas « avancé d’un cran »)
+✨ Avancé ¦ ✨ Lisäasetukset ¦ ✨ Speciális
+# Coupé = éteint, arrêté (pas « coupé » du blason)
+correcteur|Coupé ¦ Pois päältä ¦ Kikapcsolva
+eteint|Coupé ¦ Pois päältä ¦ Kikapcsolva
+# Rendu : un objet prêté est rendu ; un travail est à rendre (pas le rendu d’une image)
+pret|Rendu ¦ Palautettu ¦ Visszaadva
+echeance|Rendu ¦ Palautus ¦ Leadás
+# Vierge = vide, à remplir (pas la constellation)
+vide|Vierge ¦ Tyhjä ¦ Üres
+# Lire, lecture : un texte, un document (pas un son ni une vidéo)
+texte|Lire ¦ Lue ¦ Olvasás
+👁 Lire ¦ 👁 Lukea ¦ 👁 Olvasás
+📖 Lire ¦ 📖 Lue ¦ 📖 Olvasás
+texte|Lecture ¦ Lukeminen ¦ Olvasás
+theatre|Lecture ¦ Lukuesitys ¦ Felolvasás
+# Diffusion : faire connaître un site ; passer à la télévision (pas la lumière diffuse)
+🚀 Diffusion ¦ 🚀 Jakelu ¦ 🚀 Terjesztés
+tele|Diffusion ¦ Lähetys ¦ Sugárzás
+# Indice : ce qui met sur la voie (le mot seul) ; un coup de pouce dans un jeu ; le petit chiffre en bas (typographie)
+typo|Indice ¦ Alaindeksi ¦ Alsó index
+jeu|Indice ¦ Vihje ¦ Tipp
+💡 Un indice ¦ 💡 Vihje ¦ 💡 Egy tipp
+# Planche à découper aux ciseaux (pas celle de la cuisine)
+papier|Planche à découper ¦ Leikkausarkki ¦ Kivágóív
+# Reçu : un envoi, un document est arrivé (le mot seul) ; un compagnon est reçu, admis
+compagnon|Reçu ¦ Hyväksytty ¦ Felvéve
+# Séjour : passer quelques jours quelque part (pas la pièce de la maison)
+visite|Séjour ¦ Oleskelu ¦ Tartózkodás
+＋ Séjour ¦ ＋ Oleskelu ¦ ＋ Tartózkodás
+# Personne = aucun (pas « une personne »)
+aucun|Personne ¦ Ei kukaan ¦ Senki

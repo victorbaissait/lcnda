@@ -615,7 +615,7 @@ function question_special(PDO $pdo, string $question, int $personId = 0, string 
             $lab = 'le ' . ($d === 1 ? '1er' : $d) . ' ' . (QM_MONTHS[$mo] ?? $mo) . ' ' . $y;
             if (!qm_valid_date($d, $mo, $y)) {
                 $why = $mo === 2 && $d === 29 ? " : {$y} n’est pas une année bissextile" : '';
-                if (function_exists('qi_fr') && !qi_fr()) { $n = sprintf('%d/%d/%d', $d, $mo, $y); return qm_answer(['date impossible'], $why ? i18n_t('La date {date} n’existe pas : {y} n’est pas une année bissextile.', ['date' => $n, 'y' => $y]) : i18n_t('La date {date} n’existe pas.', ['date' => $n])); } // 🌐
+                if (function_exists('qi_fr') && !qi_fr()) { $n = $mo >= 1 && $mo <= 12 ? qi_date(sprintf('%04d-%02d-%02d', $y, $mo, $d)) : sprintf('%d/%d/%d', $d, $mo, $y); return qm_answer(['date impossible'], $why ? i18n_t('La date {date} n’existe pas : {y} n’est pas une année bissextile.', ['date' => $n, 'y' => $y]) : i18n_t('La date {date} n’existe pas.', ['date' => $n])); } // 🌐
                 return qm_answer(['date impossible'], "Je n’ai pas compris la date : " . ($mo >= 1 && $mo <= 12 ? $lab : "{$d}/{$mo}/{$y}") . " n’existe pas{$why}. Vérifie la date (exemples : « le 7 mai 1950 », « le 08/12/1960 »).");
             }
             $iso = sprintf('%04d-%02d-%02d', $y, $mo, $d);
@@ -677,8 +677,8 @@ function question_special(PDO $pdo, string $question, int $personId = 0, string 
     }
 
     // ── les dates incohérentes : « mort avant sa naissance », « dates impossibles », « incohérences »
-    if (preg_match('/\b(avant (?:sa|son|leur) naissance|incoheren\w*|dates? impossibles?|erreurs? de dates?|dates? fausses?)\b/', $t)) {
-        $onlyBirth = (bool) preg_match('/\bavant (?:sa|son|leur) naissance\b/', $t); if ($onlyBirth && preg_match('/\bmari(?:e|ee|es|ees|age|ages)\b/', $t)) { $evt = 'm'; } // « naissance » n'est pas l'événement cherché
+    if (preg_match('/\b(avant (?:[a-z]{2,8} )?naissance(?! d)|avant (?:de |d )?(?:naitre|etre nee?s?)|incoheren\w*|dates? impossibles?|erreurs? de dates?|dates? fausses?)\b/', $t)) {
+        $onlyBirth = (bool) preg_match('/\bavant (?:(?:[a-z]{2,8} )?naissance(?! d)|(?:de |d )?(?:naitre|etre nee?s?))\b/', $t); if ($onlyBirth && preg_match('/\bmari(?:e|ee|es|ees|age|ages)\b/', $t)) { $evt = 'm'; } // « naissance » n'est pas l'événement cherché
         $tr = function_exists('qi_fr') && !qi_fr(); // 🌐 $tr : l'app n'est pas en français
         $l = [];
         foreach ($P() as $id => $p) {
@@ -784,12 +784,21 @@ function question_special(PDO $pdo, string $question, int $personId = 0, string 
         return qm_answer(array_merge([$what], $fl), $sa ? qm_ucfirst($what) . ' : ' . number_format($sa['avg'], 1, ',', ' ') . ' ans' . ($sm && $sf ? ' (hommes ' . number_format($sm['avg'], 1, ',', ' ') . ', femmes ' . number_format($sf['avg'], 1, ',', ' ') . ')' : '') . '.' . ($what === 'âge moyen au décès' && !preg_match('/\badulte/', $t) ? ' La mortalité des enfants fait beaucoup baisser cette moyenne : demande « âge moyen au décès des adultes ».' : '') : 'Pas assez de dates pour calculer.', ['facts' => $facts]);
     }
 
+    // ── « sans père connu », « sans mère connue » (« sans parents », « sans père ni mère » : question_plus.php)
+    if (preg_match('/\b(?:sans|pas de|aucune?) (pere|mere)\b(?! ni )/', $t, $m) && !preg_match('/\bni (?:de )?(?:pere|mere)\b/', $t)) {
+        $sex = $m[1] === 'pere' ? 'male' : 'female'; $has = [];
+        $s = $pdo->prepare('SELECT DISTINCT fc.child_id FROM family_children fc JOIN families f ON f.id=fc.family_id JOIN persons p ON p.id=f.partner1_id OR p.id=f.partner2_id WHERE p.gender=?'); $s->execute([$sex]);
+        foreach ($s->fetchAll(PDO::FETCH_COLUMN) as $id) { $has[(int) $id] = true; }
+        $ids = []; foreach ($kept() as $id => $p) { if (!isset($has[$id])) { $ids[] = $id; } }
+        return qm_answer(array_merge([$sex === 'male' ? i18n_t('sans père connu') : i18n_t('sans mère connue')], $fl), '', ['ids' => $ids]);
+    }
+
     // ── les plus fréquents
     if (preg_match('/\b(plus (frequent|frequente|frequents|frequentes|courant|courante|courants|courantes|repandu|repandus|donne|donnes|porte|portes|populaire|populaires)|les plus|le plus|la plus|palmares|classement|top|repartition)\b/', $t)
-        && preg_match('/\b(prenoms?|noms?|patronymes?|metiers?|professions?|villes?|communes?|lieux|villages?|mois|saisons?)\b/', $t, $what)) {
+        && (preg_match('/\b(prenoms?|noms?|patronymes?|metiers?|professions?|villes?|communes?|lieux|villages?|mois|saisons?)\b/', $t, $what) || preg_match('/\bquelles? (annee)s?\b/', $t, $what))) {
         $w = $what[1]; $count = []; $who = [];
         $add = static function (string $k, int $id) use (&$count, &$who) { $k = trim($k); if ($k === '') { return; } $count[$k] = ($count[$k] ?? 0) + 1; if (count($who[$k] ?? []) < 400) { $who[$k][] = $id; } };
-        $evt = preg_match('/\b(mari|mariage)/', $t) ? 'm' : (preg_match('/\b(mort|deces|decede)/', $t) ? 'd' : 'b');
+        $evt = preg_match('/\b(mari|mariage)/', $t) ? 'm' : (preg_match('/\b(mort|meur|mour|deces|deced)/', $t) ? 'd' : 'b');
         if (str_starts_with($w, 'prenom')) { foreach ($kept() as $id => $p) { $add(preg_split('/[\s-]+/u', trim($p['first']))[0] ?? '', $id); } $lab = 'prénoms les plus fréquents'; }
         elseif (str_starts_with($w, 'nom') || str_starts_with($w, 'patronyme')) { foreach ($kept() as $id => $p) { $add(mb_strtoupper($p['last']), $id); } $lab = 'noms les plus fréquents'; }
         elseif (str_starts_with($w, 'metier') || str_starts_with($w, 'profession')) { foreach ($kept() as $id => $p) { $add(mb_strtolower(preg_split('/[,;\/]/u', $p['occupation'])[0] ?? ''), $id); } $lab = 'métiers les plus fréquents'; }
@@ -798,6 +807,14 @@ function question_special(PDO $pdo, string $question, int $personId = 0, string 
             if ($evt === 'm') { foreach (qm_couples($pdo) as $c) { if ($c['md'] && ($x = $P()[$c['a']] ?? $P()[$c['b']] ?? null) && qm_keep(['gender' => ''] + $f, $x, $c['my'])) { $m = (int) substr($c['md'], 5, 2); $add($w === 'mois' ? (function_exists('qi_month_alone') ? qi_month_alone($m) : QM_MONTHS[$m]) : i18n_t($seasons[$m]), $c['a'] ?: $c['b']); } } }
             else { foreach ($kept() as $id => $p) { $d = $evt === 'd' ? $p['dd'] : $p['bd']; if ($d) { $m = (int) substr($d, 5, 2); $add($w === 'mois' ? (function_exists('qi_month_alone') ? qi_month_alone($m) : QM_MONTHS[$m]) : i18n_t($seasons[$m]), $id); } } }
             $lab = ($w === 'mois' ? 'mois' : 'saisons') . ' des ' . ['b' => 'naissances', 'd' => 'décès', 'm' => 'mariages'][$evt];
+        } elseif ($w === 'annee') {
+            if ($evt === 'm') { foreach (qm_couples($pdo) as $c) { if ($c['my'] && ($x = $P()[$c['a']] ?? $P()[$c['b']] ?? null) && qm_keep(['gender' => ''] + $f, $x, $c['my'])) { $add((string) $c['my'], $c['a'] ?: $c['b']); } } }
+            else { foreach ($kept() as $id => $p) { $add((string) ($p[$evt === 'd' ? 'dy' : 'by'] ?: ''), $id); } }
+            $lab = 'années des ' . ['b' => 'naissances', 'd' => 'décès', 'm' => 'mariages'][$evt];
+        } elseif ($evt === 'm') { // « lieux de mariage les plus fréquents » : ceux des mariages, pas des naissances
+            $pn = $pdo->query('SELECT id, name FROM places')->fetchAll(PDO::FETCH_KEY_PAIR);
+            foreach (qm_couples($pdo) as $c) { if ($c['mp'] && ($x = $P()[$c['a']] ?? $P()[$c['b']] ?? null) && qm_keep(['gender' => ''] + $f, $x, $c['my'])) { $add(trim(explode(',', (string) ($pn[$c['mp']] ?? ''))[0]), $c['a'] ?: $c['b']); } }
+            $lab = 'lieux de mariage les plus fréquents';
         } else { foreach ($kept() as $id => $p) { $pl = $evt === 'd' ? $p['dplace'] : $p['bplace']; $add(trim(explode(',', $pl)[0]), $id); } $lab = 'lieux de ' . ($evt === 'd' ? 'décès' : 'naissance') . ' les plus fréquents'; }
         arsort($count); $tot = array_sum($count) ?: 1;
         $rows = []; foreach (array_slice($count, 0, 20, true) as $k => $n) { $rows[] = ['ids' => $who[$k] ?? [], 'label' => (string) $k, 'value' => $n . ' (' . round($n / $tot * 100) . ' %)', 'group' => true]; }
@@ -875,7 +892,8 @@ function qs_sub(PDO $pdo, string $q, int $personId = 0, string $placeKey = ''): 
     try { $r = ask_question_fr($pdo, trim($q), $personId, $placeKey); }
     catch (RuntimeException $_) { return null; }
     finally { qs_depth(qs_depth() - 1); }
-    if (!empty($r['_refused']) || !is_array($r['_ids'] ?? null) || !empty($r['place_choices'])) { return null; }
+    if (!empty($r['place_choices'])) { return ['_place' => $r, 'ids' => [], 'understood' => [], 'ignored' => [], 'via' => '', 'homonyms' => []]; } // « laquelle de ces communes ? » : la question est posée telle quelle
+    if (!empty($r['_refused']) || !is_array($r['_ids'] ?? null)) { return null; }
     return ['ids' => array_values(array_unique(array_map('intval', $r['_ids']))), 'understood' => $r['understood'] ?? [], 'ignored' => $r['ignored'] ?? [], 'via' => $r['_via'] ?? '', 'homonyms' => $r['homonyms'] ?? []];
 }
 
@@ -921,11 +939,24 @@ function qs_prepare(PDO $pdo, string $q): array
     $rep = static function (string $re, string|callable $to) use (&$q): bool { $x = is_callable($to) ? preg_replace_callback($re, $to, $q, 1, $n) : preg_replace($re, $to, $q, 1, $n); if ($n && $x !== null) { $q = trim((string) preg_replace('/\s+/u', ' ', $x)); return true; } return false; };
     $L = '(?<![\p{L}\p{M}])'; $R = '(?![\p{L}\p{M}])';
     $kin = '((?:arri[eè]re|grand|petit|petite|beau|belle|demi|beaux|belles|grands|petits|petites)?s?[- ]?(?:cousin|cousine|oncle|tante|neveu|neveux|ni[eè]ce|fr[eè]re|s[oœ]e?ur|enfant|fils|fille|parent|p[eè]re|m[eè]re|gendre|filleul|filleule|parrain|marraine|descendant|conjoint|mari|femme|[eé]poux|[eé]pouse)s?' . $R . '(?:\s+et\s+(?:de\s+|des\s+)?(?:s[oœ]e?urs|cousines|tantes|ni[eè]ces|filles)' . $R . ')?)';
+    // une question traduite sans ses petits mots (« die Brüder meiner Mutter » → « frères mes mères ») : le « de » revient
+    $rep('/' . $L . 'mes\s+femmes?' . $R . '/iu', 'ma femme') || $rep('/' . $L . 'mes\s+(?:hommes?|mari|époux)' . $R . '/iu', 'mon mari');
+    for ($i = 0; $i < 4 && $rep('/' . $L . $kin . '\s+(mes|ma|mon)\s+(?=' . $kin . ')/iu', '$1 de $2 '); $i++) {}
+    if (function_exists('qi_current_map') && qi_current_map()) { // « die Mutter des Vaters der Frau von … », « ojciec Jana … » : le génitif sans « de »
+        for ($i = 0; $i < 4 && $rep('/' . $L . $kin . '\s+(?=' . $kin . $R . '(?:\s+(?:de|du|des)' . $R . '|\s+\p{Lu}))/iu', '$1 de '); $i++) {}
+        $rep('/^(\W*(?:(?:qui|est|sont|était|étaient|les|la|le|quand|où|né|mort|combien|de)\s+)*)(?i:' . $kin . ')\s+(?=\p{Lu}[\p{L}\'’-]+(?:\s+\p{Lu}|\W*$))/u', '$1$2 de ');
+    }
+    // « que faisait Petrus Mazaud », « que sait-on de Jean Durand » : sa fiche en quelques mots
+    $rep('/^\W*(?:que|qu[\'’]\s*est-ce\s+que|qu[\'’])\s*(?:sait-on|sais-tu|savons-nous|faisait|fait|a\s+fait|faisaient)\s+(?:de\s+|d[\'’]\s*|sur\s+|dans\s+la\s+vie\s+)?(?=\p{Lu})/u', 'qui est ') || $rep('/^\W*[QT]ue\s+(?:sait-on|sais-tu|savons-nous|faisait|fait|a\s+fait|faisaient)\s+(?:de\s+|d[\'’]\s*|sur\s+)?(?=\p{Lu})/u', 'qui est ');
     // « ai-je des cousins ? », « est-ce que j'ai un oncle », « combien de cousins ai-je », « combien j'ai de cousins »
     $have = '(?:ai-je|ai\s+je|est-ce\s+que\s+j[\'’]\s*ai|j[\'’]\s*ai)';
     if (!$rep('/^\W*' . $have . '\s+(?:encore\s+|eu\s+|beaucoup\s+)*(?:des|de|un|une|d[\'’])\s*' . $kin . '/iu', 'mes $1')) {
         $rep('/^\W*combien\s+(?:de\s+|d[\'’]\s*)' . $kin . '((?:\s+[\p{L}\'’-]+){0,3}?)\s+' . $have . $R . '/iu', 'combien mes $1$2') || $rep('/^\W*combien\s+' . $have . '\s+(?:eu\s+)?(?:de\s+|d[\'’]\s*)' . $kin . '/iu', 'combien mes $1');
     }
+    // « combien d'enfants avait le frère de ma mère » : les enfants du frère, pas ceux de la mère
+    $rep('/' . $L . 'combien\s+(?:de\s+|d[\'’]\s*)' . $kin . '\s+(?:a|ont|avait|avaient|eut|eurent)(?:-t-(?:il|elle)s?|-(?:il|elle)s?)?' . $R . '(?:\s+eus?)?\s+(?=(?:(?:le|la|les|mon|ma|mes)\s+|l[\'’]\s*)' . $kin . ')/iu', 'combien $1 de ');
+    // « le frère de ma mère a-t-il des enfants » : ceux du frère
+    $rep('/^\W*(?:est-ce\s+que\s+)?((?:(?:mon|ma|mes)\s+' . $kin . '|(?:(?:le|la|les)\s+|l[\'’]\s*)' . $kin . '\s+(?:de|du|des|d[\'’]).{2,80}?))\s+(?:a|ont|avait|avaient)(?:-(?:t-)?(?:ils?|elles?))?\s+(?:eus?\s+)?(?:des|de|d[\'’]|une?)\s*' . $kin . '\W*$/iu', 'les $4 de $1');
     // « à quel âge se mariait-on », « à quel âge mourait-on », « … avait-on son premier enfant » : une moyenne
     $rep('/' . $L . '(?:[àa]\s+)?quel\s+[âa]ge\s+(?:(?:on\s+)?se\s+mari(?:ait|aient|e|ent)' . $R . '|(?:on\s+)?s[\'’]\s*[ée]pous(?:ait|aient)' . $R . ')(?:\s*-\s*(?:on|ils|elles))?/iu', 'âge moyen au mariage')
         || $rep('/' . $L . '(?:[àa]\s+)?quel\s+[âa]ge\s+(?:on\s+)?(?:mour(?:ait|aient)|meur(?:t|ent)|d[ée]c[ée]d(?:ait|aient))' . $R . '(?:\s*-\s*(?:on|ils|elles))?/iu', 'âge moyen au décès')
@@ -943,6 +974,8 @@ function qs_prepare(PDO $pdo, string $q): array
     if (preg_match('/\b(nee?s?|naissances?|baptis\w+|baptemes?|mariee?s?|mariages?|morte?s?|decedee?s?|deces)\b/', $f, $ev)) {
         $q = (string) preg_replace_callback('/(guerre\s+(?:mondiale\s+)?(?:de\s+)?)?(?<![\d\p{L}])(?:en\s+|de\s+|entre\s+|pendant\s+|dans\s+)?(\d{4})\s*[-–—]\s*(\d{4})(?!\d)/iu', static fn($m) => $m[1] !== '' || (int) $m[2] > (int) $m[3] || (preg_match('/^(mort|dece)/', $ev[1]) && in_array($m[2] . $m[3], ['19141918', '19391945'], true)) ? $m[0] : "entre {$m[2]} et {$m[3]}", $q);
     }
+    // « morts 1914-1918 », « gestorben 1914-1918 » (« mort la grande guerre ») : les morts de la guerre, pas les vivants pendant la guerre
+    $rep('/' . $L . '((?:morte?s?|d[ée]c[ée]d[ée]e?s?|d[ée]c[èe]s))\s+(?:(1914\s*[-–—]\s*1918|1939\s*[-–—]\s*1945)|(?:de\s+|à\s+|dans\s+)?(?=la\s+(?:grande|premi[èe]re|seconde|deuxi[èe]me)\s+guerre))/iu', static fn($m) => $m[1] . (isset($m[2]) && $m[2] !== '' ? ' en ' . $m[2] : ' pendant '));
     return ['q' => $q, 'notes' => $notes];
 }
 
@@ -985,7 +1018,10 @@ function qs_name_at(PDO $pdo, string $tail): ?array
 function qs_kin_table(): array
 {
     static $t = null;
-    return $t ??= ['cousine?s? germaine?s?' => ['cousins1', '', ['cousin germain', 'cousins germains']], 'cousines' => ['cousins', 'female', ['cousine', 'cousines']], 'cousine' => ['cousins', 'female', ['cousine', 'cousines']], 'cousins?' => ['cousins', '', ['cousin', 'cousins']]]
+    return $t ??= ['arriere arriere grands? parents?|trisaieux' => ['gg_grandparents', '', ['arrière-arrière-grand-parent', 'arrière-arrière-grands-parents']], 'arriere arriere grands? peres?|trisaieuls?' => ['gg_grandparents', 'male', ['arrière-arrière-grand-père', 'arrière-arrière-grands-pères']],
+        'arriere arriere grands? meres?|trisaieules?' => ['gg_grandparents', 'female', ['arrière-arrière-grand-mère', 'arrière-arrière-grands-mères']], 'arriere arriere petite?s? enfants?' => ['gg_grandchildren', '', ['arrière-arrière-petit-enfant', 'arrière-arrière-petits-enfants']],
+        'arriere arriere petits? fils' => ['gg_grandchildren', 'male', ['arrière-arrière-petit-fils', 'arrière-arrière-petits-fils']], 'arriere arriere petites? filles?' => ['gg_grandchildren', 'female', ['arrière-arrière-petite-fille', 'arrière-arrière-petites-filles']],
+        'cousine?s? germaine?s?' => ['cousins1', '', ['cousin germain', 'cousins germains']], 'cousines' => ['cousins', 'female', ['cousine', 'cousines']], 'cousine' => ['cousins', 'female', ['cousine', 'cousines']], 'cousins?' => ['cousins', '', ['cousin', 'cousins']]]
         + QUESTION_RELATIONS + ['femmes(?= (?:de|du|des|d) )' => ['spouses', 'female', ['épouse', 'épouses']]];
 }
 /** le mot de parenté à cette place du texte replié : [définition, longueur], ou null */
@@ -1006,29 +1042,36 @@ function qs_kin_parse(PDO $pdo, string $q, int $chosen = 0): ?array
     [$t, $map] = qf_fold_map($q); $n = strlen($t);
     for ($s = 0; $s < $n; $s++) {
         if (($s > 0 && $t[$s - 1] !== ' ') || $t[$s] === ' ' || !($k = qs_kin_at($t, $s))) { continue; }
+        $adj = '(premiere?s?|secondes?|seconds?|deuxiemes?|troisiemes?|derniers?|dernieres?|aine|ainee|aines|ainees|cadets?|cadettes?|jeunes?|defunte?s?|feue?)'; $skip = []; // « le premier mari », « le frère aîné » : lu sans l'adjectif, et dit
         $p = $s; $links = []; $base = null; $poss = (bool) preg_match('/(?:^| )(?:mon|ma|mes|notre|nos) $/', substr($t, 0, $s));
         while (true) {
             $alts = [$k[0]]; $p += $k[1];
-            while (preg_match('/\G (?:et|ou) (?:(?:les|la|le|l|des|de|du|d|mes|ses) ){0,2}/', $t, $m, 0, $p) && ($k2 = qs_kin_at($t, $p + strlen($m[0])))) { $alts[] = $k2[0]; $p += strlen($m[0]) + $k2[1]; } // « les parents et les enfants de … »
+            while (preg_match('/\G (?:et|ou) (?:(?:les|la|le|l|des|de|du|d|mes|mon|ma|ses) ){0,2}/', $t, $m, 0, $p) && ($k2 = qs_kin_at($t, $p + strlen($m[0])))) { $alts[] = $k2[0]; $p += strlen($m[0]) + $k2[1]; } // « les parents et les enfants de … »
             $links[] = $alts;
+            if (preg_match('/\G (' . $adj . '|benjamine?s?|jumeaux?|jumelles?|unique)(?= |$)/', $t, $m, 0, $p)) { $skip[] = qs_cut($q, $map, $p + 1, $p + strlen($m[0])); $p += strlen($m[0]); }
             if ($poss) { $base = ['me' => true]; break; }
             if (!preg_match('/\G (?:de|du|des|d)(?= )/', $t, $m, 0, $p)) { break; }
             $p += strlen($m[0]);
-            if (preg_match('/\G (?:mon|ma|mes|notre|nos) /', $t, $m, 0, $p)) { $poss = true; $p += strlen($m[0]); if (!($k = qs_kin_at($t, $p))) { break; } continue; }
-            if (preg_match('/\G +moi(?![a-z0-9])/', $t, $m, 0, $p)) { $base = ['me' => true]; $p += strlen($m[0]); break; }
+            if (preg_match('/\G (?:mon|ma|mes|notre|nos) /', $t, $m, 0, $p)) { $poss = true; $p += strlen($m[0]); if (preg_match('/\G' . $adj . ' /', $t, $m, 0, $p)) { $skip[] = qs_cut($q, $map, $p, $p + strlen($m[1])); $p += strlen($m[0]); } if (!($k = qs_kin_at($t, $p))) { break; } continue; }
+            if (preg_match('/\G +moi(?![a-z0-9])/', $t, $m, 0, $p) && !(($who = qs_name_at($pdo, substr($q, $map[$p][0] ?? strlen($q)))) && $who['loose'] === '' && !isset($who['first']))) { $base = ['me' => true]; $p += strlen($m[0]); break; }
             if (preg_match('/\G (?:(?:tous|toutes) )?(?:les|la|le|l) /', $t, $m, 0, $p) && ($k2 = qs_kin_at($t, $p + strlen($m[0])))) { $p += strlen($m[0]); $k = $k2; continue; }
+            if (preg_match('/\G (?:(?:les|la|le|l) )?' . $adj . ' /', $t, $m, 0, $p) && ($k2 = qs_kin_at($t, $p + strlen($m[0])))) { $skip[] = trim(qs_cut($q, $map, $p + strpos($m[0], $m[1]), $p + strlen($m[0]))); $p += strlen($m[0]); $k = $k2; continue; }
             if (($t[$p] ?? '') === ' ' && ($k2 = qs_kin_at($t, $p + 1))) { $p++; $k = $k2; continue; } // « enfants de frères de … » (question traduite)
             $from = $map[$p][0] ?? strlen($q); $who = qs_name_at($pdo, substr($q, $from));
-            if ($who) { $base = $who + ['at' => $from]; }
+            if ($who) {
+                $base = $who + ['at' => $from]; $e = $from + $who['len'];
+                if (preg_match('/\G\s+et\s+(?:de\s+|d[\'’]\s*)?(?=\p{Lu})/u', $q, $m, 0, $e) && ($w2 = qs_name_at($pdo, substr($q, $e + strlen($m[0])))) && $w2['loose'] === '' && !isset($w2['first'])) { $base['two'] = $w2['ids']; $base['len'] += strlen($m[0]) + $w2['len']; } // « les enfants de Jean Durand et Marie Le Gall »
+            }
             break;
         }
         if (!$base) { continue; }
         $start = $s; if (preg_match('/(?:(?:tous|toutes) )?(?:les|la|le|l|un|une|des|de|du|d|mon|ma|mes|notre|nos) $/', substr($t, 0, $s), $m)) { $start = $s - strlen($m[0]); }
-        $o = ['links' => $links, 'start' => $map[$start][0], 'end' => isset($base['me']) ? ($map[$p][0] ?? strlen($q)) : $base['at'] + $base['len'], 'me' => isset($base['me']), 'loose' => $base['loose'] ?? '', 'homonyms' => []];
+        $o = ['links' => $links, 'start' => $map[$start][0], 'end' => isset($base['me']) ? ($map[$p][0] ?? strlen($q)) : $base['at'] + $base['len'], 'me' => isset($base['me']), 'loose' => $base['loose'] ?? '', 'homonyms' => [], 'skip' => array_values(array_unique(array_map('trim', $skip)))];
         if (isset($base['me'])) { [$root, $rootName] = qp_root_name($pdo); if (!$root) { return null; } $o['base'] = $root; $o['name'] = $rootName !== '' ? $rootName : question_person_name($pdo, $root); return $o; }
         $ids = $base['ids'];
         if (count($ids) > 1 && isset($base['first']) && !($chosen && in_array($chosen, $ids, true))) { return $o + ['ask' => $ids, 'word' => $base['first']]; }
         $o['base'] = $chosen && in_array($chosen, $ids, true) ? $chosen : $ids[0]; $o['name'] = question_person_name($pdo, $o['base']); if (count($ids) > 1) { $o['homonyms'] = $ids; }
+        if (isset($base['two'])) { $o['two'] = (int) $base['two'][0]; $o['name'] .= ' ' . i18n_t('et') . ' ' . question_person_name($pdo, $o['two']); }
         return $o;
     }
     return null;
@@ -1041,7 +1084,8 @@ function qs_kin_step(PDO $pdo, array $ids, array $alts): array
     foreach ($alts as $def) {
         [$rel, $gender] = $def; $half = !empty($def[3]);
         foreach ($ids as $id) {
-            $r = match ($rel) { 'cousins' => array_keys(qm_cousins($pdo, $id)), 'cousins1' => array_keys(array_filter(qm_cousins($pdo, $id, 1), static fn($d) => $d === 1)), default => search_relatives($pdo, $rel, $id) };
+            $r = match ($rel) { 'cousins' => array_keys(qm_cousins($pdo, $id)), 'cousins1' => array_keys(array_filter(qm_cousins($pdo, $id, 1), static fn($d) => $d === 1)), 
+                'gg_grandparents', 'gg_grandchildren' => array_merge([], ...array_map(static fn($x) => search_relatives($pdo, $rel === 'gg_grandparents' ? 'parents' : 'children', (int) $x), search_relatives($pdo, $rel === 'gg_grandparents' ? 'great_grandparents' : 'great_grandchildren', $id))), default => search_relatives($pdo, $rel, $id) };
             if ($half) { $mine = h_parents($pdo, $id, true); $r = array_filter($r, static function ($x) use ($pdo, $mine) { $th = h_parents($pdo, (int) $x, true); return count($mine) >= 2 && count($th) >= 2 && count(array_intersect($mine, $th)) < 2; }); }
             foreach ($r as $x) { $x = (int) $x; if (isset($all[$x]) && $all[$x]['kind'] !== 'animal' && ($gender === '' || $all[$x]['gender'] === $gender)) { $out[$x] = true; } }
         }
@@ -1069,8 +1113,11 @@ function qs_kin_resolve(PDO $pdo, array $k): array
     $ids = [(int) $k['base']]; $chips = []; $names = $k['name']; $fr = !function_exists('qi_fr') || qi_fr(); $links = array_reverse($k['links']); $last = count($links) - 1;
     if ($k['me']) { $chips[] = i18n_t('« moi » = la personne de départ : {name}', ['name' => $k['name']]); }
     if ($k['loose'] !== '') { $chips[] = i18n_t('« {a} » compris comme {b}', ['a' => $k['loose'], 'b' => $k['name']]); }
+    if (isset($k['two'])) { $ids[] = $k['two']; }
     foreach ($links as $i => $alts) {
-        $next = qs_kin_step($pdo, $ids, $alts); $c = count($next);
+        $next = qs_kin_step($pdo, $ids, $alts);
+        if ($i === 0 && isset($k['two']) && count($alts) === 1 && $alts[0][0] === 'children' && ($both = array_intersect(qs_kin_step($pdo, [$ids[0]], $alts), qs_kin_step($pdo, [$ids[1]], $alts)))) { $next = array_values($both); } // les enfants du couple
+        $c = count($next);
         if (!$c) {
             $w = qs_kin_word($alts, 1); $fem = !array_filter($alts, static fn($d) => $d[1] !== 'female' && $d[0] !== 'godmothers');
             $none = $fr ? ($fem ? 'Aucune ' : 'Aucun ') . str_replace(' et ', ' ni ', $w) . ($fem ? ' n’est connue' : ' n’est connu') . " dans l’arbre pour {$names}." : i18n_t('Aucun {kin} connu dans l’arbre pour {name}.', ['kin' => $w, 'name' => $names]);
@@ -1078,7 +1125,7 @@ function qs_kin_resolve(PDO $pdo, array $k): array
             return ['ids' => [], 'chips' => $chips, 'answer' => $none, 'names' => $names, 'broken' => true, 'word' => $w];
         }
         if ($i === $last) {
-            $w = $fr ? $c . ' ' . (count($alts) > 1 ? 'personnes (' . qs_kin_word($alts, 2) . ')' : qs_kin_word($alts, $c)) : $c . ' ' . qs_kin_word($alts, $c);
+            $w = $fr ? $c . ' ' . (count($alts) > 1 ? ($c > 1 ? 'personnes (' : 'personne (') . qs_kin_word($alts, 2) . ')' : qs_kin_word($alts, $c)) : $c . ' ' . qs_kin_word($alts, $c);
             $chips[] = qs_kin_of(qs_kin_word($alts, 2), $names);
             return ['ids' => $next, 'chips' => $chips, 'answer' => $fr ? "{$names} : {$w}." : i18n_t('{name} : {what}.', ['name' => $names, 'what' => $w]), 'names' => $names, 'broken' => false, 'word' => $w];
         }
@@ -1105,7 +1152,7 @@ function qs_chain(PDO $pdo, string $q, int $personId, string $placeKey, bool $si
     $k = qs_kin_parse($pdo, $q, $personId); if (!$k) { return null; }
     $nl = count($k['links']); $multi = (bool) array_filter($k['links'], static fn($a) => count($a) > 1);
     // un seul maillon, ou « les enfants de ma sœur » : les règles d'avant répondent déjà ; ici, seulement le croisement avec un filtre des calculs
-    if (!$single && !$multi && $nl < ($k['me'] ? 3 : 2)) { return null; }
+    if (!$single && !$multi && !($k['skip'] && $nl > 1) && !isset($k['two']) && !str_starts_with($k['links'][0][0][0], 'gg_') && $nl < ($k['me'] ? 3 : 2)) { return null; }
     $before = substr($q, 0, $k['start']); $rest = $before . ' ' . substr($q, $k['end']);
     $f = ' ' . strtolower(ascii_fold($q)) . ' ';
     if (preg_match('/\b(lien|parente|apparentee?s?|rapport|heritiers?|manqu\w*|chercher|doublons?|jeune fille|meme jour|meme date)\b/', $f)) { return null; } // d'autres règles
@@ -1114,11 +1161,12 @@ function qs_chain(PDO $pdo, string $q, int $personId, string $placeKey, bool $si
     if (isset($k['ask'])) { return $single ? null : qm_ask_which($pdo, $k, $k['links'][count($k['links']) - 1][0][2][1]); }
     if ($single) {
         $c = qs_rest($rest); if ($c === '') { return null; }
+        if (preg_match('/^(?:(?:n[ée]e?s?|morte?s?|mari[ée]e?s?|d[ée]c[ée]d[ée]e?s?|baptis[ée]e?s?|inhum[ée]e?s?)(?![\p{L}]))?\s*(?:(?:en|avant|après|vers|depuis)\s+\d{4}|(?:à|en)\s+\p{Lu}[\p{L}\'’ -]*)?$/iu', $c)) { return null; } // une année, un lieu : les règles d'avant, sans poser la question deux fois
         $s = qs_sub($pdo, $c, 0, $placeKey); if (!$s || !in_array($s['via'], ['special', 'direct', 'suite'], true)) { return null; } // les critères ordinaires (année, lieu, métier) : les règles d'avant
     }
     $r = qs_kin_resolve($pdo, $k); $hom = [];
     if (count($k['homonyms']) > 1) { foreach ($k['homonyms'] as $h) { $hom[] = ['id' => (int) $h, 'name' => question_person_name($pdo, (int) $h), 'life' => person_life_years($pdo, (int) $h), 'chosen' => (int) $h === (int) $k['base']]; } }
-    $base = ['homonyms' => $hom, '_via' => 'suite'];
+    $base = ['homonyms' => $hom, '_via' => 'suite', 'ignored' => $k['skip']];
     if ($r['broken']) { return qm_answer($r['chips'], $r['answer'], $base + ['ids' => []]); }
     if ($fact) { // « quand est né le père de la mère de Sophie » : la question sur la personne trouvée ; plusieurs : leur liste
         $nm = count($r['ids']) === 1 ? qm_name(qm_people($pdo)[$r['ids'][0]]) : '';
@@ -1130,19 +1178,19 @@ function qs_chain(PDO $pdo, string $q, int $personId, string $placeKey, bool $si
     }
     $c = qs_rest($rest);
     if ($c === '') { return qm_answer($r['chips'], $r['answer'], $base + ['ids' => $r['ids']]); }
-    $s ??= qs_sub($pdo, $c, 0, $placeKey);
+    $s ??= qs_sub($pdo, $c, 0, $placeKey); if (isset($s['_place'])) { return $s['_place']; }
     if (!$s) { return qs_refuse($c, $r['chips']); }
     $ids = array_values(array_intersect($r['ids'], $s['ids'])); $n = count($ids); $all = count($r['ids']); $chips = array_merge($r['chips'], $s['understood']);
     $fr = !function_exists('qi_fr') || qi_fr(); $w = $k['links'][0]; $kw = $fr ? $n . ' ' . (count($w) > 1 ? 'personnes' : qs_kin_word($w, $n)) : $n . ' ' . qs_kin_word($w, $n);
     $ans = $n ? ($fr ? "{$r['names']} : {$kw}, sur {$all}." : i18n_t('{name} : {what}.', ['name' => $r['names'], 'what' => $kw]))
         : ($fr ? "{$r['names']} : {$r['word']} dans l’arbre, mais personne ne répond aux autres critères de la question." : i18n_t('{name} a {what} dans l’arbre, mais aucun ne répond aux autres critères de la question.', ['name' => $r['names'], 'what' => $r['word']]));
-    return qm_answer($chips, $ans, $base + ['ids' => $ids, 'ignored' => $s['ignored']]);
+    return qm_answer($chips, $ans, ['ignored' => array_values(array_unique(array_merge($k['skip'], $s['ignored'])))] + $base + ['ids' => $ids]);
 }
 
 /** « nom de jeune fille de ma mère » : le nom de naissance (celui de la fiche) */
 function qs_maiden(PDO $pdo, string $q, int $personId): ?array
 {
-    if (!preg_match('/(?<![\p{L}])noms?\s+(?:de\s+(?:jeunes?\s+filles?|naissance|famille)|des?\s+jeunes?\s+filles?|avant\s+(?:son|leur|le)\s+mariage)(?:\s+(?:de|du|des|d[\'’]))?\s*/iu', $q, $m, PREG_OFFSET_CAPTURE)) { return null; }
+    if (!preg_match('/(?<![\p{L}])noms?\s+(?:de\s+(?:jeunes?\s+filles?|naissance|famille(?=\s+d(?:e|u|es)?(?![\p{L}])))|des?\s+jeunes?\s+filles?|avant\s+(?:son|leur|le)\s+mariage)(?![\p{L}])\s*/iu', $q, $m, PREG_OFFSET_CAPTURE)) { return null; }
     $tail = trim((string) preg_replace('/[\s?!.]+$/u', '', substr($q, $m[0][1] + strlen($m[0][0]))));
     $tail = (string) preg_replace('/^(?:de\s+|du\s+|des\s+|d[\'’]\s*)/iu', '', $tail); if ($tail === '') { return null; }
     $chips = []; $ids = [];
@@ -1151,9 +1199,11 @@ function qs_maiden(PDO $pdo, string $q, int $personId): ?array
     if ($k) { $r = qs_kin_resolve($pdo, $k); if ($r['broken']) { return qm_answer($r['chips'], $r['answer'], ['ids' => []]); } $ids = $r['ids']; $chips = $r['chips']; }
     else { $who = qs_name_at($pdo, $tail); if ($who) { $ids = $personId && in_array($personId, $who['ids'], true) ? [$personId] : $who['ids']; } }
     if (!$ids) { return qs_refuse($tail, [i18n_t('nom de naissance')]); }
-    $all = qm_people($pdo); $say = [];
-    foreach (array_slice($ids, 0, 6) as $id) { $p = $all[$id] ?? null; if ($p) { $l = trim($p['last']); $say[] = $l === '' ? i18n_t('{name} : nom de naissance inconnu', ['name' => qm_name($p)]) : i18n_t('{name} : nom de naissance {x}', ['name' => question_person_name($pdo, $id), 'x' => $l]); } }
-    return qm_answer(array_merge([i18n_t('nom de naissance')], $chips), implode(' ; ', $say) . '.', ['ids' => $ids, '_via' => 'suite']);
+    // une fiche est toujours au nom de naissance ; le nom entier (jamais le nom de famille seul) : le masquage des vivants retire un nom entier
+    $all = qm_people($pdo); $known = []; $none = [];
+    foreach (array_slice($ids, 0, 6) as $id) { if (isset($all[$id])) { if (trim($all[$id]['last']) === '') { $none[] = qm_name($all[$id]); } else { $known[] = question_person_name($pdo, (int) $id); } } }
+    $say = array_filter([$known ? i18n_t('Nom de naissance : {x}.', ['x' => implode(', ', $known)]) : '', $none ? i18n_t('Le nom de naissance n’est pas connu pour {name}.', ['name' => implode(', ', $none)]) : '']);
+    return qm_answer(array_merge([i18n_t('nom de naissance')], $chips), implode(' ', $say), ['ids' => $ids, '_via' => 'suite']);
 }
 
 /* ─── deux événements ─── */
@@ -1162,12 +1212,18 @@ function qs_maiden(PDO $pdo, string $q, int $personId): ?array
 function qs_events(PDO $pdo, string $q, int $personId, string $placeKey): ?array
 {
     [$t, $map] = qf_fold_map($q);
+    $E1 = '(?:nee?s?|morte?s?|decedee?s?|mariee?s?|baptisee?s?|inhumee?s?|enterree?s?)';
+    if (preg_match('/^(.*[a-z]{3,} ' . $E1 . ' (?:a|en|au|aux|dans|avant|apres|le|vers|entre) .*?),? (?:et|ou|puis) ((?:les|des) ([a-z]{4,}) ' . $E1 . '(?: .*)?)$/', $t, $g, PREG_OFFSET_CAPTURE) && !preg_match('/\bcombien\b/', $t) && (preg_match('/^(?:hommes|femmes|garcons|filles)$/', $g[3][0]) || isset(qs_occupations($pdo)[q_base($g[3][0])]))) { // « les hommes nés à Lille et les femmes nées à Quimper »
+        $A = qs_sub($pdo, qs_cut($q, $map, 0, strlen($g[1][0])), $personId, $placeKey); $B = $A ? qs_sub($pdo, trim((string) preg_replace('/[\s?!.]+$/u', '', qs_cut($q, $map, $g[2][1]))), $personId, $placeKey) : null;
+        foreach ([$A, $B] as $x) { if (isset($x['_place'])) { return $x['_place']; } }
+        if ($A && $B) { $txt = static fn(array $c): string => implode(', ', array_filter($c['understood'], 'is_string')); return qm_answer([$txt($A) . ' ' . i18n_t('ou') . ' ' . $txt($B)], '', ['ids' => array_values(array_unique(array_merge($A['ids'], $B['ids']))), 'ignored' => array_values(array_unique(array_merge($A['ignored'], $B['ignored']))), '_via' => 'suite']); }
+    }
     if (preg_match('/^\W*(?:dis moi |sais tu )?(?:quand|ou |en quelle annee|(?:a )?quel age|combien de temps|la date|date|quelle)\b/', $t)) { return null; }
     $K = ['b' => 'nee?s?|naquit|naquirent', 'd' => 'morte?s?|decedee?s?|mourut|moururent', 'm' => 'mariee?s?', 'c' => 'baptisee?s?', 'i' => 'inhumee?s?|enterree?s?', 'r' => 'habitaient|habitait|vivaient|vivait|residaient|residait|demeuraient|demeurait|domiciliee?s?'];
     if (!preg_match_all('/(?<![a-z0-9])(?:(' . implode(')|(', $K) . '))(?![a-z0-9])/', $t, $mm, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) { return null; }
     $ev = [];
     foreach ($mm as $m) {
-        $w = $m[0][0]; $at = $m[0][1]; if ($w === 'ne' && preg_match('/\Gne (?:se |s )?(?:sont|est|etai|fu|soi|viv|habit|sav|port|figur)/', $t, $_, 0, $at)) { continue; } // « ne sont pas »
+        $w = $m[0][0]; $at = $m[0][1]; if ($w === 'ne' && !preg_match('/[éÉ\x{301}]/u', qs_cut($q, $map, $at, $at + 2)) && preg_match('/\Gne (?:se |s )?(?:sont|est|etai|fu|soi|viv|habit|sav|port|figur)/', $t, $_, 0, $at)) { continue; } // « ne sont pas »
         $ev[] = [array_keys($K)[count($m) - 2], $at, $at + strlen($w)];
     }
     if (count($ev) < 2 || count($ev) > 4) { return null; }
@@ -1181,7 +1237,8 @@ function qs_events(PDO $pdo, string $q, int $personId, string $placeKey): ?array
         if ($c !== null) { if ($conn !== null && $conn !== $c) { return null; } $conn = $c; }
         $parts[] = [$kind, $word, trim(qs_cut($q, $map, $b, $b + strlen($g[1])))];
     }
-    if ($conn === null) { return null; }
+    $conn ??= 'et'; // « né à Lille, mort à Verdun » : la virgule seule
+    if (count(array_unique(array_column($parts, 0))) === 1) { foreach (array_slice($parts, 0, -1) as $x) { if ($x[2] === '') { return null; } } } // « marié ou s'est marié le plus jeune » : un seul événement
     $lastC = end($parts)[2]; $onlyLast = (bool) preg_match('/^(?:(?:à|a|avant|après|apres|vers|entre)\s+(?:l[\'’]\s*[âa]ge\s+de\s+)?(?:plus\s+de\s+|moins\s+de\s+)?\d{1,3}\s+(?:et\s+\d{1,3}\s+)?ans|pour\s+la\s+france|(?:à|a)\s+la\s+guerre|au\s+combat|au\s+front|jeunes?)/iu', $lastC);
     foreach ($parts as $i => [$kind, , $c]) {
         if ($kind === 'm' && ($c === '' ? $i === count($parts) - 1 : preg_match('/\d\s+ans(?![\p{L}])/u', $c))) { return null; } // « nées à Lille et mariées », « mariés avant 20 ans » : déjà lus (question_famille.php)
@@ -1191,7 +1248,7 @@ function qs_events(PDO $pdo, string $q, int $personId, string $placeKey): ?array
     $out = null; $chips = []; $ign = []; $same = count(array_unique(array_column($parts, 0))) === 1;
     foreach ($parts as $i => [$kind, $word, $c]) {
         if ($c === '' && $i < count($parts) - 1) { if ($onlyLast) { continue; } for ($j = $i + 1; $j < count($parts) && $c === ''; $j++) { $c = $parts[$j][2]; } }
-        $s = qs_sub($pdo, trim($head . ' ' . $word . ' ' . $c), $personId, $placeKey);
+        $s = qs_sub($pdo, trim($head . ' ' . $word . ' ' . $c), $personId, $placeKey); if (isset($s['_place'])) { return $s['_place']; }
         if (!$s) { return qs_refuse(trim($word . ' ' . $c), array_values(array_unique($chips))); }
         $chips[] = $s['understood']; $ign = array_merge($ign, $s['ignored']);
         $out = $out === null ? $s['ids'] : ($conn === 'ou' || $same ? array_values(array_unique(array_merge($out, $s['ids']))) : array_values(array_intersect($out, $s['ids'])));
@@ -1247,10 +1304,14 @@ function qs_exclusion(PDO $pdo, string $q, int $personId, string $placeKey): ?ar
     if (preg_match('/(?<![\p{L}])(?:quand|o[uù])(?![\p{L}])/iu', $head)) { return null; }
     $h = qs_rest($head); $chips = [];
     if ($h === '' || preg_match('/^(?:tout\s+le\s+monde|ceux|celles|personnes?|gens)$/iu', $h)) { $A = ['ids' => array_keys(qm_humans($pdo)), 'understood' => [i18n_t('toutes les personnes')], 'ignored' => []]; }
-    else { $A = qs_sub($pdo, $head, $personId, $placeKey); if (!$A) { return null; } }
+    else { $A = qs_sub($pdo, $head, $personId, $placeKey); if (!$A) { return null; } if (isset($A['_place'])) { return $A['_place']; } }
     $minus = [];
     foreach ($terms as $x) {
-        $B = qs_sub($pdo, $x, 0, $placeKey);
+        $B = qs_sub($pdo, $x, 0, $placeKey); if (isset($B['_place'])) { return $B['_place']; }
+        if ((!$B || $B['ignored']) && count($pc = preg_split('/\s*(?:,|(?<![\p{L}])(?:et|ou|ni)(?![\p{L}]))\s*/iu', $x, -1, PREG_SPLIT_NO_EMPTY)) > 1) { // « sauf Petrus Mazaud et Jean Durand » : chacun
+            $B = ['ids' => [], 'understood' => [], 'ignored' => []];
+            foreach ($pc as $y) { $b = qs_sub($pdo, $y, 0, $placeKey); if (!$b || $b['ignored'] || isset($b['_place'])) { $B = null; break; } $B['ids'] = array_merge($B['ids'], $b['ids']); $B['understood'] = array_merge($B['understood'], $b['understood']); }
+        }
         if (!$B || $B['ignored']) { return qs_refuse($said, $A['understood']); }
         $minus = array_merge($minus, $B['ids']); $chips = array_merge($chips, array_filter($B['understood'], 'is_string'));
     }
@@ -1258,11 +1319,32 @@ function qs_exclusion(PDO $pdo, string $q, int $personId, string $placeKey): ?ar
     return qm_answer(array_merge($A['understood'], [i18n_t('sauf : {x}', ['x' => implode(', ', array_unique($chips))])]), qs_count_answer($q, count($ids)), ['ids' => $ids, 'ignored' => $A['ignored'], '_via' => 'suite']);
 }
 
+/** « quand se sont mariés Jean Durand et Marie Le Gall » : le mariage de ce couple (pas ceux du premier nommé) */
+function qs_wedding(PDO $pdo, string $q): ?array
+{
+    if (!preg_match('/(?<![\p{L}])(?:mari[ée]e?s?|mariages?|noces|[ée]pous[ée]e?s?)(?![\p{L}])/iu', $q) || !preg_match_all('/(?<![\p{L}\'’-])\p{Lu}[\p{L}\'’-]+/u', $q, $m, PREG_OFFSET_CAPTURE)) { return null; }
+    foreach ($m[0] as [$w, $at]) {
+        $a = qs_name_at($pdo, substr($q, $at)); if (!$a || isset($a['first']) || $a['loose'] !== '') { continue; }
+        $e = $at + $a['len']; if (!preg_match('/\G\s+(?:et|avec|à)\s+(?:de\s+|d[\'’]\s*)?(?=\p{Lu})/u', $q, $g, 0, $e)) { return null; }
+        $b = qs_name_at($pdo, substr($q, $e + strlen($g[0]))); if (!$b || isset($b['first']) || $b['loose'] !== '') { return null; }
+        if (qs_rest((string) preg_replace('/(?<![\p{L}])(?:quand|o[uù]|date|lieu|en\s+quelle\s+ann[ée]e|se|s[\'’]|mari[ée]e?s?|mariages?|noces|[ée]pous[ée]e?s?|ils|de|du|la|le|les|ont|a|[ée]t[ée]|jour|quel|quelle|ann[ée]e)(?![\p{L}])/iu', ' ', substr($q, 0, $at) . ' ' . substr($q, $e + strlen($g[0]) + $b['len']))) !== '') { return null; } // un autre critère : les règles d'avant
+        $s = $pdo->prepare("SELECT f.id, f.partner1_id AS a, f.partner2_id AS b, (SELECT trim(COALESCE(e.date_text,'')||'|'||COALESCE(p.name,'')) FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN places p ON p.id=e.place_id WHERE e.family_id=f.id AND t.gedcom_tag='MARR' ORDER BY e.id LIMIT 1) AS m FROM families f WHERE (f.partner1_id=? AND f.partner2_id=?) OR (f.partner1_id=? AND f.partner2_id=?)");
+        foreach ($a['ids'] as $x) { foreach ($b['ids'] as $y) {
+            $s->execute([$x, $y, $y, $x]); $f = $s->fetch(PDO::FETCH_ASSOC); if (!$f) { continue; }
+            $v = ['a' => question_person_name($pdo, $x), 'b' => question_person_name($pdo, $y)]; [$d, $pl] = array_map('trim', explode('|', (string) $f['m'] . '|')); if (function_exists('qi_fr') && !qi_fr() && ($iso = exact_date($d))) { $d = qi_date($iso); } $when = implode(', ', array_filter([$d, $pl], 'strlen'));
+            return qm_answer([i18n_t('mariage'), $v['a'] . ' ' . i18n_t('et') . ' ' . $v['b']], $when !== '' ? i18n_t('Mariage de {a} et {b} : {x}.', $v + ['x' => $when]) : i18n_t('La date n’est pas connue pour {name}.', ['name' => $v['a'] . ' ' . i18n_t('et') . ' ' . $v['b']]), ['ids' => [$x, $y], '_via' => 'suite']);
+        } }
+        $v = ['a' => question_person_name($pdo, $a['ids'][0]), 'b' => question_person_name($pdo, $b['ids'][0])];
+        return qm_answer([i18n_t('mariage'), $v['a'] . ' ' . i18n_t('et') . ' ' . $v['b']], i18n_t('Aucun mariage de {a} et {b} n’est connu dans l’arbre.', $v), ['ids' => [], '_via' => 'suite']);
+    }
+    return null;
+}
+
 /** la question à plusieurs morceaux, ou null */
 function qs_compound(PDO $pdo, string $q, int $personId = 0, string $placeKey = ''): ?array
 {
     if (!function_exists('qf_fold_map') || !function_exists('qp_places')) { return null; }
-    return qs_maiden($pdo, $q, $personId) ?? qs_exclusion($pdo, $q, $personId, $placeKey) ?? qs_events($pdo, $q, $personId, $placeKey) ?? qs_chain($pdo, $q, $personId, $placeKey);
+    return qs_maiden($pdo, $q, $personId) ?? qs_wedding($pdo, $q) ?? qs_exclusion($pdo, $q, $personId, $placeKey) ?? qs_events($pdo, $q, $personId, $placeKey) ?? qs_chain($pdo, $q, $personId, $placeKey);
 }
 
 /* ─── « Je n’ai pas tenu compte de : … » ─── */
@@ -1279,7 +1361,10 @@ const QS_SMALL = 'quel quels quelle quelles lesquels lesquelles lequel laquelle 
     . ' grand grands grande grandes petit petits petite petites long longue longtemps nombreux nombreuse nombreuses premier premiers premiere lointain lointaine lointains tard ecart generation generations implexe palmares classement repartition saison saisons'
     . ' prenom prenoms prenomme prenommes prenommee prenommees nomme nommes nommee nommees appelle appellent appelait appelaient noms patronyme patronymes metier metiers profession professions travail travaille travaillait travaillaient source sources age ages agee agees'
     . ' trois quatre cinq sept huit neuf onze douze treize quatorze quinze seize vingt trente quarante cinquante soixante cent cents centenaire centenaires descendance ascendance cousinage parente ascendants ascendant aieul aieux aieule aieules'
-    . ' remarie remaries remariee remariees celibataire celibataires fois aujourd resume histoire animal animaux compagnie';
+    . ' deux dizaine vingtaine mourait mouraient meurt meurent mariait mariaient epousait epousaient epousee epousees naissait naissaient decedait decedaient'
+    . ' incoherent incoherente incoherents incoherentes incoherence incoherences impossible impossibles erreur erreurs fausse fausses'
+    . ' lien liens rapport apparente apparentes apparentee cousinage relie reliee parent parents'
+    . ' ne nee nes nees venu venue venus venues monde remarie remaries remariee remariees celibataire celibataires fois aujourd resume histoire animal animaux compagnie';
 
 /** les mots importants de la question que la réponse ne cite nulle part et que les règles ne lisent pas */
 function qs_unused(PDO $pdo, string $q, array $r): array
@@ -1289,7 +1374,9 @@ function qs_unused(PDO $pdo, string $q, array $r): array
         $known = array_flip(preg_split('/\s+/', QS_SMALL));
         foreach (qs_kin_table() as $def) { foreach ($def[2] as $w) { foreach (fold_words($w) as $x) { $known[$x] = true; } } }
         foreach (array_merge(QM_MONTHS, QM_REP_MONTHS) as $w) { foreach (fold_words((string) $w) as $x) { $known[$x] = true; } }
-        foreach (['paternel', 'paternels', 'paternelle', 'paternelles', 'maternel', 'maternels', 'maternelle', 'maternelles', 'germain', 'germains', 'germaine', 'germaines'] as $x) { unset($known[$x]); } // dits par la réponse quand ils ont servi
+        if (function_exists('qi_fr') && !qi_fr()) { // la réponse est traduite : les mots que le moteur connaît ne s'y retrouvent pas écrits en français
+            foreach (array_merge(defined('QP_VOCAB_BASE') ? QP_VOCAB_BASE : [], defined('QP_COMMON') ? QP_COMMON : [], array_keys(qs_occupations($pdo))) as $x) { foreach (fold_words((string) $x) as $y) { $known[$y] = $known[q_base($y)] = true; } }
+        } else { foreach (['paternel', 'paternels', 'paternelle', 'paternelles', 'maternel', 'maternels', 'maternelle', 'maternelles', 'germain', 'germains', 'germaine', 'germaines'] as $x) { unset($known[$x]); } } // dits par la réponse quand ils ont servi
     }
     $said = []; $texts = [(string) ($r['answer'] ?? '')]; array_walk_recursive($r['understood'], static function ($x) use (&$texts): void { if (is_string($x)) { $texts[] = $x; } });
     foreach ($r['facts'] ?? [] as $x) { $texts[] = implode(' ', array_filter((array) $x, 'is_string')); }
@@ -1299,19 +1386,30 @@ function qs_unused(PDO $pdo, string $q, array $r): array
     foreach ($mm[0] as $i => $w) {
         $f = fold_lower($w); $up = (bool) preg_match('/^\p{Lu}/u', $w);
         if (preg_match('/^\d+$/', $f)) { if (strlen($f) === 4 && !isset($said[$f]) && in_array($r['_via'] ?? '', ['special', 'direct'], true)) { $out[$f] = $w; } continue; }
-        if (mb_strlen($f) < ($up && $i > 0 ? 3 : 4) || isset($known[$f]) || isset($said[$f]) || isset($said[q_base($f)])) { continue; }
+        if (mb_strlen($f) < ($up && $i > 0 ? 3 : 4) || isset($known[$f]) || (isset($known[q_base($f)]) && function_exists('qi_fr') && !qi_fr()) || isset($said[$f]) || isset($said[q_base($f)])) { continue; }
         if (preg_match('/^[xvi]+e?(?:me)?$/', $f)) { continue; } // un siècle
         $stem = substr($f, 0, max(4, strlen($f) - 3)); foreach ($said as $s => $_) { if (strlen((string) $s) >= 4 && str_starts_with((string) $s, $stem)) { continue 2; } } // « bretonnes », « noyés » : un autre accord du même mot
         $out[$f] = $w;
     }
+    // « avant la naissance de son fils », « comme leur père » : une parenté sans personne que la réponse n'a pas lue
+    if (($r['_via'] ?? '') === 'criteria' && preg_match('/(?:(?:de|du|des|comme|que|avec|avant|après|chez)\s+)(?:la\s+[\p{L}]+\s+de\s+)?((?:son|sa|ses|leurs?)\s+([\p{L}-]{3,}))(?![\p{L}])/iu', $q, $m) && qs_kin_at(strtolower(ascii_fold($m[2])), 0) && !isset($said[fold_lower($m[2])])) { $out[fold_lower($m[2])] = $m[1]; }
     // la négation qu'une règle de calcul n'a pas lue
     if (in_array($r['_via'] ?? '', ['special', 'direct'], true) && !preg_match('/\b(pas|sans|jamais|sauf|aucune?|celibataires?)\b/', implode(' ', array_keys($said))) && preg_match('/ (pas|sans|sauf|ni|excepte|hormis) /', ' ' . implode(' ', fold_words($q)) . ' ', $m)) { $out[$m[1]] = $m[1]; }
     // une parenté lue nulle part : elle est dite entière (« enfants de Petrus Mazaud »)
     if ($out && ($k = qs_kin_parse($pdo, $q)) && !isset($k['ask'])) {
         $txt = trim(substr($q, $k['start'], $k['end'] - $k['start'])); $in = array_intersect(array_keys($out), fold_words($txt));
-        if ($in && count($in) === count(array_diff(array_intersect(fold_words($txt), array_keys($out)), []))) { $first = array_key_first(array_intersect_key($out, array_flip($in))); $new = []; foreach ($out as $x => $w) { if ($x === $first) { $new[$x] = preg_replace('/^(?:les|la|le|l[\'’])\s*/iu', '', $txt); } elseif (!in_array($x, $in, true)) { $new[$x] = $w; } } $out = $new; }
+        if (array_intersect($in, fold_words((string) ($k['name'] ?? '')))) { // la personne elle-même n'a pas servi (« le fils aîné de … » : « aîné » seul)
+            $first = array_key_first(array_intersect_key($out, array_flip($in))); $new = []; foreach ($out as $x => $w) { if ($x === $first) { $new[$x] = preg_replace('/^(?:les|la|le|l[\'’])\s*/iu', '', $txt); } elseif (!in_array($x, $in, true)) { $new[$x] = $w; } } $out = $new; }
     }
-    return array_values(array_map('strval', $out));
+    // « épidémie de choléra », « Marie Le Gall » : des mots voisins sont dits d'un seul morceau
+    $list = array_values(array_map('strval', $out)); $res = [];
+    foreach ($list as $w) {
+        $l = $res ? $res[count($res) - 1] : null;
+        if ($l !== null && preg_match('/' . preg_quote($l, '/') . '((?:[\s\'’-]+(?:de|du|des|d|la|le|les|l|en|à|au|aux))*[\s\'’-]+)' . preg_quote($w, '/') . '(?![\p{L}])/iu', $q, $m)) { $res[count($res) - 1] = $l . $m[1] . $w; } else { $res[] = $w; }
+    }
+    foreach ($res as &$w) { if (preg_match('/^\p{Lu}/u', $w) && preg_match('/((?:\p{Lu}[\p{L}\'’-]*\s+)+)' . preg_quote($w, '/') . '(?![\p{L}])/u', $q, $m, PREG_OFFSET_CAPTURE) && $m[0][1] > 0) { $w = $m[1][0] . $w; } } // le nom entier d'une personne
+    unset($w);
+    return $res;
 }
 
 /** « morts du choléra », « morts noyés » : les décès dont la cause ou la note porte ce mot ; null si la question ne parle pas d'une cause */
@@ -1336,6 +1434,9 @@ function qs_finish(PDO $pdo, string $q, array $r): array
 {
     $via = (string) ($r['_via'] ?? ''); $ign = array_values(array_unique(array_map('strval', $r['ignored'] ?? []))); $crit = is_array($r['criteria'] ?? null) ? $r['criteria'] : [];
     $say = in_array($via, ['special', 'criteria', 'or'], true) || ($via === 'direct' && preg_match('/\b(guerres?|combat|front)\b/', strtolower(ascii_fold($q)))); // les outils (dossiers, actes manquants…) ont leurs propres mots
+    if ($via === 'criteria' && !($r['_ids'] ?? []) && preg_match('/(?<![\p{L}])(?:p[eè]res?|m[eè]res?|parents|enfants|fils|filles?|fr[eè]res?|s[oœ]e?urs?|femmes?|mari|conjoints?|[ée]poux|[ée]pouses?|anc[eê]tres|descendants|oncles?|tantes?|neveux|ni[eè]ces?|cousine?s?)\s+(?:de\s+|d[\'’]\s*)(\p{Lu}[\p{L}\'’-]+(?:\s+\p{Lu}[\p{L}\'’-]+)+)/u', $q, $m) && !isset(qp_places($pdo)[qp_key($m[1])]) && !qs_name_at($pdo, $m[1])) {
+        $r = qs_refuse($m[1]); $r['people'] = []; unset($r['ids']); if (!qs_depth()) { unset($r['_refused']); } return $r; // une personne que l'arbre ne connaît pas, pas un lieu
+    }
     if ($say && empty($r['_refused']) && empty($r['place_choices'])) {
         $new = qs_unused($pdo, $q, $r);
         $had = fold_words(implode(' ', $ign)); $new = array_values(array_filter($new, static fn($w) => array_diff(fold_words($w), $had)));
@@ -1349,6 +1450,8 @@ function qs_finish(PDO $pdo, string $q, array $r): array
         }
         $ign = array_merge($ign, $new);
     }
+    // « mais » a servi à couper la phrase ; « où » n'est pas « ou »
+    $ign = array_values(array_filter($ign, static fn($w) => fold_lower($w) !== 'mais' && !(fold_lower($w) === 'ou' && !preg_match('/(?<![\p{L}])ou(?![\p{L}\p{M}])/iu', $q)))); if (!$ign) { unset($r['ignored']); }
     if ($ign && empty($r['_refused'])) {
         $r['ignored'] = $ign;
         if (!qs_depth()) { $r['answer'] = trim(($r['answer'] ?? '') . ' ' . i18n_t('Je n’ai pas tenu compte de : « {x} ».', ['x' => implode(', ', $ign)])); }

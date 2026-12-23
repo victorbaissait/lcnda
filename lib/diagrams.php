@@ -180,7 +180,7 @@ function diagrams_all(PDO $pdo, array $q = []): array
     // une lecture ne crée rien : sans table, aucun diagramme ; une base d'avant la corbeille (sans deleted_at) se lit telle quelle
     if (!db_table_exists($pdo, 'diagrams') || !db_table_exists($pdo, 'diagram_links')) { return ['diagrams' => []]; }
     $hasTrash = (bool) $pdo->query("SELECT 1 FROM pragma_table_info('diagrams') WHERE name='deleted_at'")->fetchColumn();
-    if ($hasTrash) { diagrams_purge_trash($pdo); } // 🗑 plus de 30 jours dans la corbeille : effacé (au chargement)
+    if ($hasTrash && !(function_exists('kiosk_state') && !empty(kiosk_state()['on']))) { diagrams_purge_trash($pdo); } // 🗑 plus de 30 jours dans la corbeille : effacé (au chargement), jamais par la lecture d'un invité ou de la consultation
     $type = (string) ($q['entity_type'] ?? ''); $eid = safe_int($q['entity_id'] ?? 0);
     // la corbeille est à part : ?trash=1 ne rend qu'elle ; ?with_trash=1 (là où un diagramme est posé) la rend aussi, marquée deleted_at
     $trash = !empty($q['trash']); $withTrash = !empty($q['with_trash']);

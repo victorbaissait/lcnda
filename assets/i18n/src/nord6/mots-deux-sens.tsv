@@ -1,0 +1,39 @@
+fr ¦ lt ¦ lv ¦ et
+# Mots à deux sens : le même mot français, une autre traduction selon l’endroit (« contexte|Mot », ou le mot avec son pictogramme)
+# Jeux : une partie qu’on joue (pas la partie d’un morceau)
+↺ Nouvelle partie ¦ ↺ Naujas žaidimas ¦ ↺ Jauna spēle ¦ ↺ Uus mäng
+🔄 Nouvelle partie ¦ 🔄 Naujas žaidimas ¦ 🔄 Jauna spēle ¦ 🔄 Uus mäng
+▶ Nouvelle partie ¦ ▶ Naujas žaidimas ¦ ▶ Jauna spēle ¦ ▶ Uus mäng
+🔁 Nouvelle partie ¦ 🔁 Naujas žaidimas ¦ 🔁 Jauna spēle ¦ 🔁 Uus mäng
+# Réglages avancés (pas « avancé d’un cran »)
+✨ Avancé ¦ ✨ Išplėstiniai ¦ ✨ Papildu ¦ ✨ Täpsemalt
+# Coupé = éteint, arrêté (pas « coupé » du blason)
+correcteur|Coupé ¦ Išjungta ¦ Izslēgts ¦ Väljas
+eteint|Coupé ¦ Išjungta ¦ Izslēgts ¦ Väljas
+# Rendu : un objet prêté est rendu ; un travail est à rendre (pas le rendu d’une image)
+pret|Rendu ¦ Grąžinta ¦ Atdots ¦ Tagastatud
+echeance|Rendu ¦ Pateikimas ¦ Iesniegšana ¦ Esitamine
+# Vierge = vide, à remplir (pas la constellation)
+vide|Vierge ¦ Tuščias ¦ Tukšs ¦ Tühi
+# Lire, lecture : un texte, un document (pas un son ni une vidéo)
+texte|Lire ¦ Skaityti ¦ Lasīt ¦ Loe
+👁 Lire ¦ 👁 Skaityti ¦ 👁 Lasīt ¦ 👁 Lugeda
+📖 Lire ¦ 📖 Skaityti ¦ 📖 Lasīt ¦ 📖 Loe
+texte|Lecture ¦ Skaitymas ¦ Lasīšana ¦ Lugemine
+theatre|Lecture ¦ Skaitymas ¦ Lasījums ¦ Ettelugemine
+# Diffusion : faire connaître un site ; passer à la télévision (pas la lumière diffuse)
+🚀 Diffusion ¦ 🚀 Sklaida ¦ 🚀 Izplatīšana ¦ 🚀 Levitamine
+tele|Diffusion ¦ Transliacija ¦ Pārraide ¦ Eetriaeg
+# Indice : ce qui met sur la voie (le mot seul) ; un coup de pouce dans un jeu ; le petit chiffre en bas (typographie)
+typo|Indice ¦ Apatinis indeksas ¦ Apakšraksts ¦ Alaindeks
+jeu|Indice ¦ Užuomina ¦ Mājiens ¦ Vihje
+💡 Un indice ¦ 💡 Užuomina ¦ 💡 Mājiens ¦ 💡 Vihje
+# Planche à découper aux ciseaux (pas celle de la cuisine)
+papier|Planche à découper ¦ Iškerpamas lapas ¦ Izgriežamā lapa ¦ Väljalõikeleht
+# Reçu : un envoi, un document est arrivé (le mot seul) ; un compagnon est reçu, admis
+compagnon|Reçu ¦ Priimtas ¦ Uzņemts ¦ Vastu võetud
+# Séjour : passer quelques jours quelque part (pas la pièce de la maison)
+visite|Séjour ¦ Viešnagė ¦ Uzturēšanās ¦ Viibimine
+＋ Séjour ¦ ＋ Viešnagė ¦ ＋ Uzturēšanās ¦ ＋ Viibimine
+# Personne = aucun (pas « une personne »)
+aucun|Personne ¦ Niekas ¦ Neviens ¦ Mitte keegi

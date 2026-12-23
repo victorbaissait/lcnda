@@ -1,0 +1,39 @@
+fr ¦ ru ¦ uk
+# Mots à deux sens : le même mot français, une autre traduction selon l’endroit (« contexte|Mot », ou le mot avec son pictogramme)
+# Jeux : une partie qu’on joue (pas la partie d’un morceau)
+↺ Nouvelle partie ¦ ↺ Новая игра ¦ ↺ Нова гра
+🔄 Nouvelle partie ¦ 🔄 Новая игра ¦ 🔄 Нова гра
+▶ Nouvelle partie ¦ ▶ Новая игра ¦ ▶ Нова гра
+🔁 Nouvelle partie ¦ 🔁 Новая игра ¦ 🔁 Нова гра
+# Réglages avancés (pas « avancé d’un cran »)
+✨ Avancé ¦ ✨ Дополнительно ¦ ✨ Додатково
+# Coupé = éteint, arrêté (pas « coupé » du blason)
+correcteur|Coupé ¦ Выключено ¦ Вимкнено
+eteint|Coupé ¦ Выключено ¦ Вимкнено
+# Rendu : un objet prêté est rendu ; un travail est à rendre (pas le rendu d’une image)
+pret|Rendu ¦ Возвращено ¦ Повернуто
+echeance|Rendu ¦ Сдача ¦ Здача
+# Vierge = vide, à remplir (pas la constellation)
+vide|Vierge ¦ Пустой ¦ Порожній
+# Lire, lecture : un texte, un document (pas un son ni une vidéo)
+texte|Lire ¦ Читать ¦ Читати
+👁 Lire ¦ 👁 Чтение ¦ 👁 Читання
+📖 Lire ¦ 📖 Читать ¦ 📖 Читати
+texte|Lecture ¦ Чтение ¦ Читання
+theatre|Lecture ¦ Читка ¦ Читка
+# Diffusion : faire connaître un site ; passer à la télévision (pas la lumière diffuse)
+🚀 Diffusion ¦ 🚀 Распространение ¦ 🚀 Поширення
+tele|Diffusion ¦ Показ ¦ Показ
+# Indice : ce qui met sur la voie (le mot seul) ; un coup de pouce dans un jeu ; le petit chiffre en bas (typographie)
+typo|Indice ¦ Нижний индекс ¦ Нижній індекс
+jeu|Indice ¦ Подсказка ¦ Підказка
+💡 Un indice ¦ 💡 Подсказка ¦ 💡 Підказка
+# Planche à découper aux ciseaux (pas celle de la cuisine)
+papier|Planche à découper ¦ Лист для вырезания ¦ Аркуш для вирізання
+# Reçu : un envoi, un document est arrivé (le mot seul) ; un compagnon est reçu, admis
+compagnon|Reçu ¦ Принят ¦ Прийнятий
+# Séjour : passer quelques jours quelque part (pas la pièce de la maison)
+visite|Séjour ¦ Пребывание ¦ Перебування
+＋ Séjour ¦ ＋ Пребывание ¦ ＋ Перебування
+# Personne = aucun (pas « une personne »)
+aucun|Personne ¦ Никто ¦ Ніхто

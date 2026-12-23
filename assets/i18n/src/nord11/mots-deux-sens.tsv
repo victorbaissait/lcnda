@@ -1,0 +1,39 @@
+fr ¦ vi ¦ id
+# Mots à deux sens : le même mot français, une autre traduction selon l’endroit (« contexte|Mot », ou le mot avec son pictogramme)
+# Jeux : une partie qu’on joue (pas la partie d’un morceau)
+↺ Nouvelle partie ¦ ↺ Ván mới ¦ ↺ Permainan baru
+🔄 Nouvelle partie ¦ 🔄 Ván mới ¦ 🔄 Permainan baru
+▶ Nouvelle partie ¦ ▶ Ván mới ¦ ▶ Permainan baru
+🔁 Nouvelle partie ¦ 🔁 Ván mới ¦ 🔁 Permainan baru
+# Réglages avancés (pas « avancé d’un cran »)
+✨ Avancé ¦ ✨ Nâng cao ¦ ✨ Lanjutan
+# Coupé = éteint, arrêté (pas « coupé » du blason)
+correcteur|Coupé ¦ Tắt ¦ Nonaktif
+eteint|Coupé ¦ Tắt ¦ Nonaktif
+# Rendu : un objet prêté est rendu ; un travail est à rendre (pas le rendu d’une image)
+pret|Rendu ¦ Đã trả ¦ Dikembalikan
+echeance|Rendu ¦ Ngày nộp ¦ Penyerahan
+# Vierge = vide, à remplir (pas la constellation)
+vide|Vierge ¦ Trống ¦ Kosong
+# Lire, lecture : un texte, un document (pas un son ni une vidéo)
+texte|Lire ¦ Đọc ¦ Baca
+👁 Lire ¦ 👁 Đọc ¦ 👁 Membaca
+📖 Lire ¦ 📖 Đọc ¦ 📖 Baca
+texte|Lecture ¦ Đọc ¦ Membaca
+theatre|Lecture ¦ Đọc kịch bản ¦ Pembacaan naskah
+# Diffusion : faire connaître un site ; passer à la télévision (pas la lumière diffuse)
+🚀 Diffusion ¦ 🚀 Phổ biến ¦ 🚀 Penyebaran
+tele|Diffusion ¦ Phát sóng ¦ Penayangan
+# Indice : ce qui met sur la voie (le mot seul) ; un coup de pouce dans un jeu ; le petit chiffre en bas (typographie)
+typo|Indice ¦ Chỉ số dưới ¦ Subskrip
+jeu|Indice ¦ Gợi ý ¦ Petunjuk
+💡 Un indice ¦ 💡 Một gợi ý ¦ 💡 Petunjuk
+# Planche à découper aux ciseaux (pas celle de la cuisine)
+papier|Planche à découper ¦ Tờ để cắt ¦ Lembar guntingan
+# Reçu : un envoi, un document est arrivé (le mot seul) ; un compagnon est reçu, admis
+compagnon|Reçu ¦ Được công nhận ¦ Diterima
+# Séjour : passer quelques jours quelque part (pas la pièce de la maison)
+visite|Séjour ¦ Lưu trú ¦ Menginap
+＋ Séjour ¦ ＋ Lưu trú ¦ ＋ Menginap
+# Personne = aucun (pas « une personne »)
+aucun|Personne ¦ Không ai ¦ Tidak ada

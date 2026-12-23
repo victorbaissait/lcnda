@@ -83,7 +83,7 @@
             <label class="cl-chk"><input type="checkbox" checked disabled> ${esc(T('Sans les personnes vivantes, peut-être vivantes ou confidentielles (toujours)'))}</label><div data-cso-res aria-live="polite"></div>`, {ok: T('⤓ Exporter vers QGIS'), wide: true, onOk: async el => {
             const all = el.querySelector('[name=what]:checked')?.value === 'all', res = el.querySelector('[data-cso-res]'), list = [], prog = t => O().msg(el, t);
             if (all) { for (let i = 0; i < maps.length; i++) { const m = maps[i]; prog(T('Carte {i} sur {n}…', {i: i + 1, n: maps.length})); list.push(m.current ? {name: m.name, spec} : {name: m.name, spec: (await SEP().loadMap(m.id)).spec}); } } else list.push({name: title, spec});
-            const ready = []; for (const m of list) { prog(T('Vérification des personnes vivantes…')); const P = await X().prepare(m.spec, {hideLiving: true}); ready.push({name: m.name, spec: P.spec, data: P.data, removed: P.removed}); }
+            const ready = []; for (const m of list) { prog(T('Vérification des personnes vivantes…')); const P = await X().prepare(m.spec, {hideLiving: true}); await ext.carteSorties?.ready?.(P.spec); ready.push({name: m.name, spec: P.spec, data: P.data, removed: P.removed}); }
             prog(T('Écriture du projet et des données…')); const r = await pack(ready, {title: all ? title : ''}); save(r.bytes, `${slug(all ? T('classeur') + '-' + title : title)}-QGIS.zip`); res.innerHTML = `<p><b>✓ ${esc(T('Fichier enregistré dans tes téléchargements.'))}</b></p>${lostHtml(r.lost)}`; prog(''); el.dataset.done = '1'; return false; }});
         return d;
     }

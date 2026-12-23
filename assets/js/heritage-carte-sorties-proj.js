@@ -17,7 +17,7 @@
     let tabP = null;
     /** la table : [[code, nom, définition, [ouest, sud, est, nord]], …] ; lue une fois */
     const table = () => tabP || (tabP = (async () => {
-        const r = await fetch('assets/data/carte-epsg.json.gz?v=1'); if (!r.ok) throw new Error(T('La table des projections est introuvable.')); const b = new Uint8Array(await r.arrayBuffer());
+        const r = await fetch('assets/data/carte-epsg.json.gz?v=2'); if (!r.ok) throw new Error(T('La table des projections est introuvable.')); const b = new Uint8Array(await r.arrayBuffer());
         const txt = b[0] === 0x1f && b[1] === 0x8b ? await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text() : new TextDecoder().decode(b); return JSON.parse(txt).rows;
     })().catch(e => { tabP = null; throw e; }));
     const inBox = (b, c) => c[1] >= b[1] && c[1] <= b[3] && (b[0] <= b[2] ? c[0] >= b[0] && c[0] <= b[2] : c[0] >= b[0] || c[0] <= b[2]);

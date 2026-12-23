@@ -839,7 +839,7 @@
             </div>`;
         document.body.appendChild(el); document.documentElement.classList.add('cl-open');
         try { el.showModal(); } catch (_) { el.setAttribute('open', ''); }
-        el.addEventListener('cancel', e => { e.preventDefault(); if (!el.querySelector('.cl-edit')) leave(); });
+        el.addEventListener('cancel', e => { if (e.target !== el) return; e.preventDefault(); if (!el.querySelector('.cl-edit')) leave(); });
         const $ = s => el.querySelector(s), mapBox = $('[data-cl-map]');
         const layerOf = lid => spec.layers.find(L => L.id === lid);
         const status = st => UI().savedStatus ? UI().savedStatus($('[data-ui-status]'), st) : ($('[data-ui-status]').textContent = st === 'saved' ? T('✓ Enregistré') : '');

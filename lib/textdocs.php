@@ -41,7 +41,7 @@ function textdocs_schema(PDO $pdo): void
 /** Retire d'un HTML ce qui pourrait s'exécuter : balises de script et d'objets, attributs on…, liens javascript:/data: hors images. */
 function textdoc_defuse(string $html): string
 {
-    require_once __DIR__ . '/html_attributs.php';
+    require_once __DIR__ . '/html_attributs.php'; $n = 0;
     $html = preg_replace('/[\x00-\x08\x0B\x0E-\x1F]+/', '', $html) ?? '';
     $html = preg_replace('#<\s*(script|style|iframe|object|embed|link|meta|base|form|input|button|textarea|select|svg|math|template|noscript|frame|frameset|applet)\b[^>]*>.*?<\s*/\s*\1\s*>#is', '', $html) ?? '';
     $html = preg_replace('#<\s*/?\s*(script|style|iframe|object|embed|link|meta|base|form|input|button|textarea|select|svg|math|template|noscript|frame|frameset|applet)\b[^>]*(?:>|\z)#is', '', $html) ?? '';
@@ -56,7 +56,8 @@ function textdoc_defuse(string $html): string
     $html = preg_replace_callback('#\s(href|src)\s*=\s*("([^"]*)"|\'([^\']*)\')#i', static fn($m) => $url(strtolower($m[1]), html_entity_decode($m[3] !== '' ? $m[3] : ($m[4] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ? $m[0] : '', $html) ?? '';
     $html = preg_replace('#(java|vb)script\s*:#i', '', $html) ?? '';
     // puis chaque balise relue comme un navigateur la lit (lib/html_attributs.php) : c'est ce passage qui décide
-    return html_filter_attributes($html, static fn(string $n, string $v): bool => !str_starts_with($n, 'on') && !in_array($n, ['formaction', 'srcdoc', 'xlink:href'], true) && (!in_array($n, ['href', 'src'], true) || $url($n, $v)));
+    return html_filter_attributes($html, static fn(string $n, string $v): bool => !str_starts_with($n, 'on') && !in_array($n, ['formaction', 'srcdoc', 'xlink:href'], true) && (!in_array($n, ['href', 'src'], true) || $url($n, $v)),
+        $n, explode('|', 'script|style|iframe|object|embed|link|meta|base|form|input|button|textarea|select|svg|math|template|noscript|frame|frameset|applet'));
 }
 
 /** Le texte d'un HTML, sans balises (pour compter les mots, l'aperçu) */

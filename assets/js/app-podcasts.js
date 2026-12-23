@@ -464,7 +464,7 @@
     };
     (ext.afterPerson = ext.afterPerson || []).push(() => personButtons());
     document.addEventListener('click', e => {
-        const b = e.target.closest?.('[data-pc-person]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+        const b = e.target.closest?.('button[data-pc-person]:not(.pst-who)'); if (!b) return; // .pst-who : un nom de « ⭐ Parents célèbres », il ouvre la fiche e.preventDefault(); e.stopPropagation();
         const pid = Number(b.dataset.pcPerson), nm = A().state?.currentPerson?.person ? (A().personName?.(A().state.currentPerson.person) || '') : '';
         importDialog({type: 'person', id: pid, name: nm, pickLabel: T('Ce passage')});
     }, true);

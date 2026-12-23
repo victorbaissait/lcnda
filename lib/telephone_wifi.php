@@ -703,7 +703,7 @@ function tw_inbox_dispatch(PDO $pdo, string $action, bool $isWrite, array $d): n
         if (!$isWrite && $action === 'inbox_file') { tw_inbox_file($pdo, safe_int($_GET['id'] ?? 0), !empty($_GET['thumb']), !empty($_GET['download'])); }
         if (!$isWrite && $action === 'inbox_list' && isset($_GET['carte'])) { json_response(ct_overview($pdo)); } // 📍 carte de terrain
         if (!$isWrite && $action === 'inbox_list') {
-            $pdo->beginTransaction(); tw_purge($pdo, $set); $pdo->commit();
+            if (!(function_exists('kiosk_state') && !empty(kiosk_state()['on']))) { $pdo->beginTransaction(); tw_purge($pdo, $set); $pdo->commit(); } // en consultation, regarder n'efface rien
             $view = in_array($_GET['view'] ?? '', ['box', 'deleted', 'linked'], true) ? (string) $_GET['view'] : 'box';
             $s = $pdo->prepare('SELECT * FROM phone_inbox WHERE status=? ORDER BY created_ts DESC, id DESC LIMIT 1000'); $s->execute([$view]);
             $rows = $s->fetchAll(PDO::FETCH_ASSOC);

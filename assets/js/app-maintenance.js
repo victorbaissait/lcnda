@@ -978,7 +978,7 @@ ${window.LCNDA_EXT?.importPlusPanel?.()||''}
     function changedSettings(){
         const isSet=window.LCNDA_EXT?.settingsRegistry?.isAllKey;
         const out=[];let n=0;try{n=localStorage.length;}catch(_){return out;}
-        for(let i=0;i<n;i++){const key=localStorage.key(i);if(!key||!/^genealogie-/.test(key)||MC_SKIP.test(key)||(isSet&&!isSet(key)&&!MC_AUTO[key]))continue;
+        for(let i=0;i<n;i++){const key=localStorage.key(i);if(!key||!/^genealogie-/.test(key)||MC_SKIP.test(key)||(isSet&&!isSet(key)&&!MC_AUTO[key]&&!/-\d+$/.test(key) /* le choix fait sur UNE fiche (« …-12 ») reste dans la liste, comme avant */))continue;
             const g=/* « shortcut-presets » : pas de l’apparence */ /^genealogie-shortcut/.test(key)?MC_GROUPS[MC_GROUPS.length-1]:MC_GROUPS.find(x=>x[3].test(key.slice(11)));out.push({key,group:g[0],value:localStorage.getItem(key)});}
         return out.sort((a,b)=>a.key.localeCompare(b.key));
     }

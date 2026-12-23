@@ -93,6 +93,7 @@
         'etonnants-e': ['heritage-diagram-etonnants-e.js?v=1'],
         'etonnants-f': ['heritage-diagram-etonnants-f.js?v=1'],
         // 🗺 Cartes à mots : le moteur commun (placer, écrire sur une ligne, tasser) et les dessins de chaque lot
+        'cartes-mots-a': ['app-cartes-mots-core.js?v=1', 'heritage-diagram-cartes-mots-a.js?v=1'],
         'cartes-mots-b': ['app-cartes-mots-core.js?v=1', 'heritage-diagram-cartes-mots-b.js?v=1'],
         // 🎨 Étalonnage pro du montage vidéo : les calculs et l'écran, à la première ouverture d'un montage (heritage-studio-av.js : openVideo, recordMontage)
         etalonnage: ['app-etalonnage-engine.js?v=1', 'heritage-etalonnage-pro.js?v=1'],

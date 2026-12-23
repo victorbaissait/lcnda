@@ -71,7 +71,7 @@ const QI_MARKERS = [
 ];
 
 /** des petits mots qui s'écrivent pareil dans plusieurs langues : ils ne disent rien de la langue */
-const QI_AMBIGUOUS = 'a o e i y u la le lo de di da do du en in im no na nos me mi te se si un una uno van von die das ist son sale date dates data jour age meme moyen nom noms an qu ma mes mon pas plus ou per con sin tra fra hoe was had al dal del della dei des der den dem met over mais entre';
+const QI_AMBIGUOUS = 'a o e i y u la le lo de di da do du en in im no na nos me mi te se si un una uno van von die das ist son sale date dates data jour age meme moyen nom noms an qu ma mes mon pas plus ou per con sin tra fra hoe was had al dal del della dei des der den dem met over mais entre que mai mars';
 
 /** noms de lieux étrangers (sans accents ni majuscules) → nom français */
 const QI_EXONYMS = [
@@ -226,6 +226,7 @@ function qi_detect_all(string $q, string $ui = 'fr', array $nameWords = []): arr
         // les mots français (les repères, le vocabulaire du moteur, les métiers, les petits mots) : un mot d'une autre langue qui
         // s'écrit aussi en français ne compte pas pour elle
         $fr = $sets['fr'] + array_flip(explode(' ', 'une il elle son ses pour par sur avec sous dans cette ces nos notre vos votre nous vous'
+            . ' on lui sait sais faisait faisaient janvier fevrier avril juin juillet aout septembre octobre novembre decembre'
             . ' papa papas maman mamans papi papy mamie tonton tata tatie nee nees grand grande mere pere fille fils femme mari epouse parrain marraine moyenne ages frequents nombreuses meme lieu ans'));
         $ambig = array_flip(explode(' ', QI_AMBIGUOUS));
         foreach ($sets as $l => $set) { $sets[$l] = array_diff_key($set, $ambig); }
@@ -242,7 +243,7 @@ function qi_detect_all(string $q, string $ui = 'fr', array $nameWords = []): arr
         foreach (preg_split('/[-\']/', $f) as $part) {
             if ($part === '') { continue; }
             if (isset($ambig[$part])) { continue; }
-            if (isset($fr[$part])) { $score['fr']++; }
+            if (isset($fr[$part])) { $score['fr'] += in_array($part, ['papa', 'papas', 'mama', 'tata'], true) ? 0.5 : 1; } // « mein Papa », « mój tata » : le même mot ailleurs
             foreach (qi_langs() as $l) {
                 if (isset($sets[$l][$part])) { $score[$l]++; }
                 elseif (!isset($fr[$part]) && (array_key_exists($part, qi_words($l)) || (strlen($part) > 3 && preg_match(qi_occ_regex($l), $part)))) { $score[$l]++; }
@@ -258,7 +259,13 @@ function qi_detect_all(string $q, string $ui = 'fr', array $nameWords = []): arr
     if (preg_match('/(?<![\p{L}])(?:de|het)\s+\p{Ll}+\s+van(?![\p{L}])/u', $q)) { $score['nl'] += 2; }
     // « papa » se dit aussi en français : l'accent (papá, papà) ou l'article (el papa, il papà) dit la langue
     if (preg_match('/(?<![\p{L}])(?:papás?|(?:el|los)\s+papas?)(?![\p{L}])/iu', $q)) { $score['es'] += 2; }
-    if (preg_match('/(?<![\p{L}])(?:papà|il\s+papa|papa\s+di)(?![\p{L}])/iu', $q)) { $score['it'] += 2; }
+    if (preg_match('/(?<![\p{L}])(?:papà|il\s+papa|papa\s+di|parenti\s+d(?:i|el|ella|ei|egli|elle))(?![\p{L}])/iu', $q)) { $score['it'] += 2; }
+    if (preg_match('/(?<![\p{L}])(?:do|did)\s+(?:i|we)\s+have(?![\p{L}])/iu', $q)) { $score['en'] += 2; }
+    if (preg_match('/(?<![\p{L}])habe?\s+ich(?![\p{L}])/iu', $q)) { $score['de'] += 2; }
+    if (preg_match('/[¿¡]|(?<![\p{L}])[qQ]ué(?![\p{L}])/u', $q)) { $score['es']++; }
+    // « mój tata », « żony » : des lettres qui ne sont qu'au polonais ; « mama Jana Duranda » : un nom de la base au génitif polonais
+    if (preg_match('/(?<![\p{L}])(?:[Mm]ój|\p{Ll}*[łąężśź]\p{Ll}*)(?![\p{L}])/u', $q)) { $score['pl']++; }
+    if (preg_match('/^\W*(?:mama|tata)\s+(?:\p{Lu}\p{L}+\s+)*(\p{Lu}\p{L}{2,})a\W*$/u', $q, $m) && isset($nameWords[qi_fold($m[1])]) && !isset($nameWords[qi_fold($m[1] . 'a')])) { $score['pl'] += 2; }
     // une langue ajoutée : des tournures qui ne sont qu'à elle (« mama lui Jean Durand » : roumain) ; clé facultative « detect » : motif → points
     foreach (qi_langs() as $l) { foreach (qi_pack($l)['detect'] ?? [] as $re => $n) { if (preg_match($re, $q)) { $score[$l] = ($score[$l] ?? 0) + $n; } } }
     $frScore = $score['fr']; unset($score['fr']);
@@ -829,6 +836,20 @@ function qi_rules(string $lang): array
         default => isset($pack['century']) ? $pack['century']($rom, $ord) : [],
     };
     array_unshift($R, ...array_map(static fn($re) => [$re, '⟨C⟩'], $cent));
+    // « died before their birth », « vor seiner Geburt » : une date impossible, pas une liste de naissances ; « parenti di … » : la famille proche
+    $extra = ['en' => [['before (?:(?:their|his|her|his or her) (?:own )?births?|(?:they|he|she) (?:was|were) born|being born)(?! of)', 'avant sa naissance']], 'es' => [['antes de (?:nacer|haber nacido|su (?:propio )?nacimiento)(?! de)', 'avant sa naissance']],
+        'de' => [['vor (?:seiner|ihrer|seiner eigenen|ihrer eigenen|der eigenen) geburt', 'avant sa naissance']], 'it' => [['prima (?:di (?:essere nat[oaie]|nascere)|della (?:sua|propria|loro) nascita)', 'avant sa naissance'], ['(?:chi sono i |i )?parenti(?= (?:di|del|della|dei|degli|delle) )', 'les parents et les frères et sœurs et les conjoints et les enfants']],
+        'pt' => [['antes de (?:nascer|nascerem|ter nascido)|antes do (?:seu|proprio) nascimento', 'avant sa naissance']], 'pl' => [['przed (?:swoim|wlasnym) (?:urodzeniem|narodzeniem)|przed (?:swoimi )?narodzinami(?! [a-z])', 'avant sa naissance']],
+        'nl' => [['voor (?:zijn|haar|hun|de) (?:eigen )?geboorte(?! van)', 'avant sa naissance']]][$lang] ?? [];
+    // « maiden name », « at what age did people marry », « do I have cousins » : les mêmes tournures que le français
+    $more = ['en' => [['maiden name(?: of)?|birth name of|name at birth of', 'nom de jeune fille de'], ['at what age (?:did|do|does|would) (?:people|they|men and women|one|folks|our ancestors) (?:usually |generally )?(?:marry|get married|wed)', 'âge moyen au mariage'], ['(?:do|did) (?:i|we) have(?: any| some)?', 'mes']],
+        'es' => [['apellidos? de (?:soltera|nacimiento)(?: de)?|nombre de soltera(?: de)?', 'nom de jeune fille de'], ['a que edad se (?:casaban|casaba|casan|casa)(?: la gente)?', 'âge moyen au mariage']],
+        'de' => [['(?:madchenname|geburtsname)(?: von)?', 'nom de jeune fille de'], ['(?:in welchem|mit welchem) alter (?:heiratete|heiratet) man|(?:in welchem|mit welchem) alter (?:heirateten|heiraten) (?:die )?(?:leute|menschen)', 'âge moyen au mariage'], ['habe? ich', 'mes']],
+        'it' => [['cognome da (?:nubile|ragazza|signorina)(?: di)?', 'nom de jeune fille de'], ['a (?:che|quale) eta (?:ci si sposava|si sposavano|si sposava)', 'âge moyen au mariage'], ['nat([oaie]) e mort[oaie]', 'né et mort']],
+        'pt' => [['(?:nome|apelido) de solteira(?: de)?', 'nom de jeune fille de'], ['(?:com que|em que) idade se (?:casavam|casava|casa)', 'âge moyen au mariage'], ['nascid[oa]s? e (?:mort|falecid)[oa]s?|nasceu e morreu|nasceram e morreram', 'né et mort']],
+        'pl' => [['nazwisko (?:panienskie|rodowe)', 'nom de jeune fille de'], ['w jakim wieku (?:brano slub|zawierano malzenstwa|sie zeniono|zeniono sie)', 'âge moyen au mariage']],
+        'nl' => [['meisjesnaam(?: van)?', 'nom de jeune fille de'], ['op welke leeftijd (?:trouwde men|trouwden (?:de )?mensen)', 'âge moyen au mariage']]][$lang] ?? [];
+    if ($extra || $more) { $R = array_merge($extra, $more, $R); }
     return $memo[$lang] = $R;
 }
 
@@ -911,18 +932,18 @@ function qi_words(string $lang): array
             'est' => 'ist', 'sont' => 'sind', 'était' => 'war wurde', 'étaient' => 'waren wurden', 'a' => 'hat', 'ont' => 'haben', 'avait' => 'hatte', 'avaient' => 'hatten', 'aurait' => 'ware hatte',
             'de' => 'von vom aus', 'et' => 'und sowie', 'ou' => 'oder', 'avec' => 'mit', 'sans' => 'ohne', 'pas' => 'nicht', 'jamais' => 'nie niemals', 'aucun' => 'kein keine keinen', 'mais' => 'aber', 'sauf' => 'ausser',
             'avant' => 'vor', 'après' => 'nach', 'entre' => 'zwischen', 'vers' => 'um', 'depuis' => 'seit', '⟨IN⟩' => 'in im', 'à' => 'zu zum zur bei', 'pendant' => 'wahrend', 'par' => 'pro je', 'pour' => 'fur', 'chez' => 'unter',
-            'mes' => 'mein meine meinen meiner meines meinem unsere unser', 'moi' => 'mich mir', 'je' => 'ich', 'leurs' => 'sein seine ihre ihr', 'tous' => 'alle',
+            'mes' => 'mein meine meinen meiner meines meinem unsere unser unserer unseres unserem unseren', 'moi' => 'mich mir', 'je' => 'ich', 'leurs' => 'sein seine seiner seines seinem seinen ihre ihr ihrer ihres ihrem ihren', 'tous' => 'alle',
             'femmes' => 'frauen frau weiblich weibliche madchen tochter', 'hommes' => 'manner mann mannlich mannliche jungen', 'personnes' => 'personen person menschen leute',
             'ancêtres' => 'vorfahren vorfahr vorfahre ahnen ahn urahnen', 'descendants' => 'nachkommen nachkomme nachfahren', 'morts' => 'verstorbene verstorbenen', 'vivants' => 'lebenden lebende',
             'né' => 'geboren gebor', 'baptisé' => 'getauft getaufte getauften', 'marié' => 'verheiratet verheiratete verheirateten geheiratet heirateten heiratete', 'mort' => 'gestorben verstorben starb starben tot tote toten',
             'inhumé' => 'begraben beerdigt bestattet', 'vivaient' => 'lebte lebten wohnte wohnten', 'connu' => 'gekannt',
             'mariage' => 'heirat heiraten hochzeit hochzeiten ehe trauung', 'naissance' => 'geburt geburten', 'décès' => 'tod todesfall sterben', 'baptême' => 'taufe', 'inhumation' => 'beerdigung begrabnis',
             'date' => 'datum', 'année' => 'jahr', 'ans' => 'jahre jahren', 'âge' => 'alter', 'mois' => 'monat monate', 'jour' => 'tag tage', 'siècle' => 'jahrhundert', 'aujourd’hui' => 'heute',
-            'enfants' => 'kinder kind', 'fils' => 'sohne sohn', 'filles' => 'tochter', 'petits-enfants' => 'enkel enkelkinder enkelkind', 'petits-fils' => 'enkelsohn enkelsohne', 'petites-filles' => 'enkelin enkelinnen enkeltochter',
-            'arrière-petits-enfants' => 'urenkel urenkelkinder', 'arrière-petites-filles' => 'urenkelin urenkelinnen', 'parents' => 'eltern', 'pères' => 'vater', 'mères' => 'mutter',
-            'grands-parents' => 'grosseltern', 'grands-pères' => 'grossvater opa', 'grands-mères' => 'grossmutter oma', 'arrière-grands-parents' => 'urgrosseltern ururgrosseltern', 'arrière-grands-pères' => 'urgrossvater', 'arrière-grands-mères' => 'urgrossmutter',
-            'frères' => 'bruder', 'sœurs' => 'schwestern schwester', 'demi-frères' => 'halbbruder', 'demi-sœurs' => 'halbschwestern halbschwester',
-            'conjoints' => 'ehepartner ehepartnerin ehegatten ehegatte gatten partner', 'mari' => 'ehemann ehemanner gatte', 'épouse' => 'ehefrau ehefrauen gattin', 'oncles' => 'onkel', 'tantes' => 'tanten tante', 'neveux' => 'neffen neffe', 'nièces' => 'nichten nichte',
+            'enfants' => 'kinder kind', 'fils' => 'sohne sohn sohnes sohns', 'filles' => 'tochter', 'petits-enfants' => 'enkel enkelkinder enkelkind', 'petits-fils' => 'enkelsohn enkelsohne', 'petites-filles' => 'enkelin enkelinnen enkeltochter',
+            'arrière-petits-enfants' => 'urenkel urenkelkinder', 'arrière-petites-filles' => 'urenkelin urenkelinnen', 'parents' => 'eltern', 'pères' => 'vater vaters papa papas vati', 'mères' => 'mutter mama mamas mutti',
+            'grands-parents' => 'grosseltern', 'grands-pères' => 'grossvater grossvaters opa opas', 'grands-mères' => 'grossmutter oma', 'arrière-grands-parents' => 'urgrosseltern ururgrosseltern', 'arrière-grands-pères' => 'urgrossvater', 'arrière-grands-mères' => 'urgrossmutter',
+            'frères' => 'bruder bruders', 'sœurs' => 'schwestern schwester', 'demi-frères' => 'halbbruder', 'demi-sœurs' => 'halbschwestern halbschwester',
+            'conjoints' => 'ehepartner ehepartnerin ehegatten ehegatte gatten partner', 'mari' => 'ehemann ehemanner ehemannes ehemanns gatte mannes', 'épouse' => 'ehefrau ehefrauen gattin', 'oncles' => 'onkel onkels', 'tantes' => 'tanten tante', 'neveux' => 'neffen neffe', 'nièces' => 'nichten nichte',
             'cousins' => 'cousins cousin cousinen cousine vettern vetter basen', 'beaux-parents' => 'schwiegereltern', 'beaux-pères' => 'schwiegervater stiefvater', 'belles-mères' => 'schwiegermutter stiefmutter',
             'beaux-frères' => 'schwager', 'belles-sœurs' => 'schwagerin schwagerinnen', 'gendres' => 'schwiegersohn schwiegersohne', 'belles-filles' => 'schwiegertochter schwiegertochtern',
             'parrains' => 'pate paten taufpate patenonkel', 'marraines' => 'patin patinnen taufpatin patentante', 'filleuls' => 'patenkind patenkinder taufling', 'héritiers' => 'erben erbe', 'animaux' => 'tiere haustiere',
@@ -972,11 +993,11 @@ function qi_words(string $lang): array
             'plus' => 'mais', 'moins' => 'menos', 'jeune' => 'novo nova jovem', 'vieux' => 'velho velha', 'paternels' => 'paternos paterno', 'maternels' => 'maternos materno',
         ],
         'pl' => [
-            '' => 'sie to czy jest sa byl byla byli byly zostal zostala', 'qui' => 'kto', 'quels' => 'ktorzy ktore ktory ktora jakie jaki jaka jacy co', 'quand' => 'kiedy', 'où' => 'gdzie', 'comment' => 'jak',
+            '' => 'sie to czy jest sa byl byla byli byly zostal zostala wzial wziela wzieli wziely', 'qui' => 'kto', 'quels' => 'ktorzy ktore ktory ktora jakie jaki jaka jacy co', 'quand' => 'kiedy', 'où' => 'gdzie', 'comment' => 'jak',
             'a' => 'ma', 'ont' => 'maja', 'avait' => 'mial miala', 'avaient' => 'mieli mialy', 'aurait' => 'mialby mialaby',
             'de' => 'z ze od', 'et' => 'i oraz a', 'ou' => 'lub albo czy', 'avec' => 'z', 'sans' => 'bez', 'pas' => 'nie', 'jamais' => 'nigdy', 'aucun' => 'zaden zadna zadnych', 'mais' => 'ale', 'sauf' => 'oprocz poza',
             'avant' => 'przed', 'après' => 'po', 'entre' => 'miedzy pomiedzy', 'vers' => 'okolo', 'depuis' => 'od', '⟨IN⟩' => 'w we', 'à' => 'do na', 'pendant' => 'podczas', 'par' => 'na',
-            'mes' => 'moi moje moja moj mojego mojej moich moim moimi nasi nasze', 'moi' => 'mnie mna', 'je' => 'ja', 'leurs' => 'jego jej ich',
+            'mes' => 'moi moje moja moj mojego mojej moich moim moimi nasi nasze nasz nasza naszego naszej', 'moi' => 'mnie mna', 'je' => 'ja', 'leurs' => 'jego jej ich',
             'femmes' => 'kobiety kobiet kobieta kobiecie kobietami zony', 'hommes' => 'mezczyzni mezczyzn mezczyzna', 'personnes' => 'osoby osob osoba ludzie ludzi',
             'ancêtres' => 'przodkowie przodkow przodek przodka przodkami przodkiem antenaci', 'descendants' => 'potomkowie potomkow potomek potomstwo', 'morts' => 'zmarli zmarlych',
             'né' => 'urodzilo urodzil urodzila urodzili urodzily urodzony urodzona urodzeni urodzone urodzonych urodzenia', 'baptisé' => 'ochrzczony ochrzczona ochrzczeni ochrzczonych', 'marié' => 'slub slubu slubie zonaty zamezna zamezne zonaci pobrali malzenstwo ozenil',
@@ -984,7 +1005,7 @@ function qi_words(string $lang): array
             'mariage' => 'malzenstwa malzenstwo wesele', 'naissance' => 'urodzin narodziny', 'décès' => 'smierci smierc zgonu zgon', 'baptême' => 'chrztu chrzest', 'inhumation' => 'pogrzebu pogrzeb',
             'date' => 'data daty', 'année' => 'rok roku', 'ans' => 'lat lata', 'âge' => 'wiek wieku', 'mois' => 'miesiac miesiace miesiacu', 'jour' => 'dzien dnia dni', 'aujourd’hui' => 'dzis dzisiaj',
             'enfants' => 'dzieci dziecko dzieciach dziecmi', 'fils' => 'synowie synow syn syna synami', 'filles' => 'corki corek corka corke', 'petits-enfants' => 'wnuki wnukow wnuk wnuka wnuczeta wnukami',
-            'petites-filles' => 'wnuczki wnuczek wnuczka', 'arrière-petits-enfants' => 'prawnuki prawnukow prawnuk', 'parents' => 'rodzice rodzicow', 'pères' => 'ojciec ojca ojcowie ojcow', 'mères' => 'matka matki matke matek',
+            'petites-filles' => 'wnuczki wnuczek wnuczka', 'arrière-petits-enfants' => 'prawnuki prawnukow prawnuk', 'parents' => 'rodzice rodzicow', 'pères' => 'ojciec ojca ojcowie ojcow tata taty tato', 'mères' => 'matka matki matke matek mama mamy',
             'grands-parents' => 'dziadkowie dziadkow', 'grands-pères' => 'dziadek dziadka', 'grands-mères' => 'babcia babci babka babki babcie', 'arrière-grands-parents' => 'pradziadkowie pradziadkow', 'arrière-grands-pères' => 'pradziadek pradziadka', 'arrière-grands-mères' => 'prababcia prababka prababki',
             'frères' => 'bracia braci brat brata', 'sœurs' => 'siostry siostr siostra siostre', 'demi-frères' => 'przyrodni', 'conjoints' => 'malzonkowie malzonek malzonkowie malzonka',
             'mari' => 'maz meza mezowie', 'épouse' => 'zona zony zone', 'oncles' => 'wujkowie wujek wuja wujowie wujow', 'tantes' => 'ciotki ciotka ciocia ciocie ciotek', 'neveux' => 'bratankowie bratanek siostrzency siostrzeniec',
@@ -1095,6 +1116,8 @@ function question_to_french(PDO $pdo, string $q, string $ui = 'fr'): array
     $store = []; $back = []; // $store : ce qui est mis de côté (noms, lieux, et le français déjà écrit) ; $back : mot sans accents → mot de la question
     $ph = static function (string $fr, bool $name = false) use (&$store): string { $store[] = $fr; return ($name ? "\u{E000}" : "\u{E001}") . mb_chr(0xE100 + count($store) - 1); };
     if ($lang === 'en') {
+        // « my mother's brother's children » → « children of brother of my mother » ; « my mother's maiden name »
+        $q = (string) preg_replace_callback('/((?:(?<![\p{L}])my\s+[\p{L}-]+)|(?:\p{Lu}[\p{L}-]*\s+){0,3}\p{Lu}[\p{L}-]*)((?:\'s\s+(?:maiden\s+name|[\p{L}-]+)){2,}|\'s\s+maiden\s+name)(?![\p{L}\'])/u', static fn(array $m): string => implode(' of ', array_reverse(array_merge([$m[1]], preg_split('/\'s\s+/u', $m[2], -1, PREG_SPLIT_NO_EMPTY)))), $q);
         // « Jean Durand's wife », « my father's brothers » → « wife of Jean Durand », « brothers of my father »
         $q = (string) preg_replace('/((?:(?<![\p{L}])my\s+[\p{L}-]+)|(?:\p{Lu}[\p{L}-]*\s+){0,3}\p{Lu}[\p{L}-]*)\'s?\s+([\p{L}]+(?:-in-law)?)(?![\p{L}])/u', '$2 of $1', $q);
         $q = (string) preg_replace('/(\p{L})\'s(?![\p{L}])|(\p{L}s)\'(?![\p{L}])/u', '$1$2', $q); // « women's », « Duponts' »

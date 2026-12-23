@@ -1,0 +1,39 @@
+fr ¦ hr ¦ sl
+# Mots à deux sens : le même mot français, une autre traduction selon l’endroit (« contexte|Mot », ou le mot avec son pictogramme)
+# Jeux : une partie qu’on joue (pas la partie d’un morceau)
+↺ Nouvelle partie ¦ ↺ Nova igra ¦ ↺ Nova igra
+🔄 Nouvelle partie ¦ 🔄 Nova igra ¦ 🔄 Nova igra
+▶ Nouvelle partie ¦ ▶ Nova igra ¦ ▶ Nova igra
+🔁 Nouvelle partie ¦ 🔁 Nova igra ¦ 🔁 Nova igra
+# Réglages avancés (pas « avancé d’un cran »)
+✨ Avancé ¦ ✨ Napredno ¦ ✨ Napredno
+# Coupé = éteint, arrêté (pas « coupé » du blason)
+correcteur|Coupé ¦ Isključeno ¦ Izklopljeno
+eteint|Coupé ¦ Isključeno ¦ Izklopljeno
+# Rendu : un objet prêté est rendu ; un travail est à rendre (pas le rendu d’une image)
+pret|Rendu ¦ Vraćeno ¦ Vrnjeno
+echeance|Rendu ¦ Predaja ¦ Oddaja
+# Vierge = vide, à remplir (pas la constellation)
+vide|Vierge ¦ Prazno ¦ Prazno
+# Lire, lecture : un texte, un document (pas un son ni une vidéo)
+texte|Lire ¦ Čitaj ¦ Beri
+👁 Lire ¦ 👁 Čitanje ¦ 👁 Branje
+📖 Lire ¦ 📖 Čitaj ¦ 📖 Beri
+texte|Lecture ¦ Čitanje ¦ Branje
+theatre|Lecture ¦ Čitanje ¦ Bralna izvedba
+# Diffusion : faire connaître un site ; passer à la télévision (pas la lumière diffuse)
+🚀 Diffusion ¦ 🚀 Dijeljenje ¦ 🚀 Deljenje
+tele|Diffusion ¦ Emitiranje ¦ Predvajanje
+# Indice : ce qui met sur la voie (le mot seul) ; un coup de pouce dans un jeu ; le petit chiffre en bas (typographie)
+typo|Indice ¦ Indeks ¦ Podpisano
+jeu|Indice ¦ Naputak ¦ Namig
+💡 Un indice ¦ 💡 Naputak ¦ 💡 Namig
+# Planche à découper aux ciseaux (pas celle de la cuisine)
+papier|Planche à découper ¦ Arak za izrezivanje ¦ Pola za izrezovanje
+# Reçu : un envoi, un document est arrivé (le mot seul) ; un compagnon est reçu, admis
+compagnon|Reçu ¦ Primljen ¦ Sprejet
+# Séjour : passer quelques jours quelque part (pas la pièce de la maison)
+visite|Séjour ¦ Boravak ¦ Bivanje
+＋ Séjour ¦ ＋ Boravak ¦ ＋ Bivanje
+# Personne = aucun (pas « une personne »)
+aucun|Personne ¦ Nitko ¦ Nihče

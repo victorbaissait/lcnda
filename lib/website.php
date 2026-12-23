@@ -100,12 +100,16 @@ function website_url_ok(string $raw, bool $isSrc): bool
     return true; // une adresse relative (page.html, images/x.jpg, #ancre)
 }
 
+/** Les balises qui n'ont rien à faire dans une page de site */
+const WEBSITE_TAGS_OUT = ['script', 'style', 'iframe', 'object', 'applet', 'template', 'noscript', 'title', 'frameset', 'noembed', 'noframes', 'xmp', 'plaintext', 'embed', 'base', 'meta', 'link', 'frame', 'portal',
+    'animate', 'set', 'animatemotion', 'animatetransform', 'discard', 'foreignobject', 'handler', 'listener', 'param'];
+
 /** Retire d'un HTML de page ce qui pourrait s'exécuter. $removed : combien de choses ont été retirées. */
 function website_defuse(string $html, int &$removed = 0): string
 {
     $html = (string) preg_replace('/[\x00-\x08\x0B\x0E-\x1F]+/', '', $html);
     $paired = 'script|style|iframe|object|applet|template|noscript|title|frameset|noembed|noframes|xmp|plaintext|handler|listener';
-    $single = 'script|style|iframe|object|applet|template|noscript|title|frameset|noembed|noframes|xmp|plaintext|embed|base|meta|link|frame|portal|animate|set|animatemotion|animatetransform|discard|foreignobject|handler|listener|param';
+    $single = implode('|', WEBSITE_TAGS_OUT);
     for ($i = 0; $i < 6; $i++) { // <scr<script>ipt> : on recommence jusqu'à ce que plus rien ne bouge
         $before = $html;
         $html = (string) preg_replace_callback('#<\s*(' . $paired . ')\b[^>]*>.*?<\s*/\s*\1\s*>#is', static function () use (&$removed) { $removed++; return ''; }, $html);
@@ -135,7 +139,7 @@ function website_defuse(string $html, int &$removed = 0): string
     $html = (string) preg_replace('#(java|vb|live)script\s*:#i', '', $html);
     // puis chaque balise relue comme un navigateur la lit (lib/html_attributs.php) : c'est ce passage qui décide
     return html_filter_attributes($html, static fn(string $n, string $v): bool => !str_starts_with($n, 'on') && !in_array($n, ['formaction', 'srcdoc', 'xlink:href', 'ping', 'srcset', 'imagesrcset'], true)
-        && (!in_array($n, ['href', 'src', 'action', 'poster', 'data', 'background', 'cite', 'codebase', 'dynsrc', 'lowsrc'], true) || website_url_ok($v, !in_array($n, ['href', 'action', 'cite'], true))), $removed);
+        && (!in_array($n, ['href', 'src', 'action', 'poster', 'data', 'background', 'cite', 'codebase', 'dynsrc', 'lowsrc'], true) || website_url_ok($v, !in_array($n, ['href', 'action', 'cite'], true))), $removed, WEBSITE_TAGS_OUT);
 }
 
 /** Une page ou un fichier .php : le HTML autour du code est désamorcé comme une page ; le code (<?php … ?>, <?= … ?>) est
@@ -180,7 +184,7 @@ function website_svg_clean(string $svg, int &$removed = 0): string
     $svg = website_defuse($svg, $removed);
     $svg = str_replace('<?', '&lt;?', $svg); // jamais de code PHP dans un dessin
     $svg = (string) preg_replace('#\s(href)\s*=\s*("(?!\#)[^"]*"|\'(?!\#)[^\']*\')#i', '', $svg); // dans un SVG : seulement des liens internes (#…)
-    $svg = html_filter_attributes($svg, static fn(string $n, string $v): bool => $n !== 'href' || str_starts_with($v, '#'), $removed);
+    $svg = html_filter_attributes($svg, static fn(string $n, string $v): bool => $n !== 'href' || str_starts_with($v, '#'), $removed, WEBSITE_TAGS_OUT);
     return preg_match('#^<svg\b#i', ltrim($svg)) ? $svg : '';
 }
 

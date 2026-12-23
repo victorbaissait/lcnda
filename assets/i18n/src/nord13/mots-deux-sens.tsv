@@ -1,0 +1,39 @@
+fr ¦ el ¦ bg
+# Mots à deux sens : le même mot français, une autre traduction selon l’endroit (« contexte|Mot », ou le mot avec son pictogramme)
+# Jeux : une partie qu’on joue (pas la partie d’un morceau)
+↺ Nouvelle partie ¦ ↺ Νέα παρτίδα ¦ ↺ Нова игра
+🔄 Nouvelle partie ¦ 🔄 Νέα παρτίδα ¦ 🔄 Нова игра
+▶ Nouvelle partie ¦ ▶ Νέα παρτίδα ¦ ▶ Нова игра
+🔁 Nouvelle partie ¦ 🔁 Νέα παρτίδα ¦ 🔁 Нова игра
+# Réglages avancés (pas « avancé d’un cran »)
+✨ Avancé ¦ ✨ Για προχωρημένους ¦ ✨ Разширени
+# Coupé = éteint, arrêté (pas « coupé » du blason)
+correcteur|Coupé ¦ Ανενεργό ¦ Изключено
+eteint|Coupé ¦ Ανενεργό ¦ Изключено
+# Rendu : un objet prêté est rendu ; un travail est à rendre (pas le rendu d’une image)
+pret|Rendu ¦ Επιστράφηκε ¦ Върнато
+echeance|Rendu ¦ Παράδοση ¦ Предаване
+# Vierge = vide, à remplir (pas la constellation)
+vide|Vierge ¦ Κενό ¦ Празен
+# Lire, lecture : un texte, un document (pas un son ni une vidéo)
+texte|Lire ¦ Ανάγνωση ¦ Прочети
+👁 Lire ¦ 👁 Ανάγνωση ¦ 👁 Четене
+📖 Lire ¦ 📖 Ανάγνωση ¦ 📖 Прочети
+texte|Lecture ¦ Ανάγνωση ¦ Четене
+theatre|Lecture ¦ Ανάγνωση ¦ Четене
+# Diffusion : faire connaître un site ; passer à la télévision (pas la lumière diffuse)
+🚀 Diffusion ¦ 🚀 Διάδοση ¦ 🚀 Разпространение
+tele|Diffusion ¦ Μετάδοση ¦ Излъчване
+# Indice : ce qui met sur la voie (le mot seul) ; un coup de pouce dans un jeu ; le petit chiffre en bas (typographie)
+typo|Indice ¦ Δείκτης ¦ Долен индекс
+jeu|Indice ¦ Υπόδειξη ¦ Подсказка
+💡 Un indice ¦ 💡 Μια υπόδειξη ¦ 💡 Подсказка
+# Planche à découper aux ciseaux (pas celle de la cuisine)
+papier|Planche à découper ¦ Φύλλο για κόψιμο ¦ Лист за изрязване
+# Reçu : un envoi, un document est arrivé (le mot seul) ; un compagnon est reçu, admis
+compagnon|Reçu ¦ Έγινε δεκτός/ή ¦ Приет/а
+# Séjour : passer quelques jours quelque part (pas la pièce de la maison)
+visite|Séjour ¦ Διαμονή ¦ Престой
+＋ Séjour ¦ ＋ Διαμονή ¦ ＋ Престой
+# Personne = aucun (pas « une personne »)
+aucun|Personne ¦ Κανένας ¦ Никой

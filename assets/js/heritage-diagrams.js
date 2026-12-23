@@ -106,12 +106,23 @@
     const liveMem = new Map();
     /** 🗺 une carte dont le fond est fait de tuiles : lues et mises dans le dessin avant qu'il sorte (heritage-diagram-fond-carte.js) */
     async function resolveLive(spec, ro = {}) {
+        if (ro.share) spec = await sansVivants(spec);
         try { await ext.diagramTard?.ready(spec); } catch (_) {} // 🧩 une sorte dont le dessin se charge à la demande : là avant de dessiner ou d'exporter (heritage-diagram-tard.js)
         let out = await resolveLive0(spec, ro);
         try { if (out && ext.diagramFondCarte?.isMap(out) && ext.diagramFondCarte.read(out.o || {}).tile) await ext.diagramFondCarte.prefetch(out); } catch (_) {}
         if (ro.share && out?.o?.rd) out = await shareRd(out);
         if (out?.o?.devient && ext.diagramAnime?.ready) { try { return await ext.diagramAnime.ready(out, ro); } catch (e) { console.error(e); } } // 🔀 « Devient… » : les autres dessins préparés (heritage-diagram-anime-tous.js)
         return out;
+    }
+    /** 🔒 rempli par l'app (« Partir des données », données prêtes d'un autre écran), pas tapé à la main : le diagramme s'en souvient (viv) */
+    const viv = s => { s.viv = 1; return s; };
+    /** ce qui sort : un diagramme rempli par l'app ne nomme ni ne date aucune personne vivante ou confidentielle, même avec « Montrer aussi les vivants (seulement chez toi) » (diagram_sans_vivants, lib/diagrams.php) ; sans réponse, rien ne sort */
+    async function sansVivants(s) {
+        const tree = s && (s.viv || s.live || Object.values(s).some(v => Array.isArray(v) && v.some(r => Number(r?.pid) > 0)));
+        if (!tree || isKiosk()) return s; // en consultation : déjà fait par le serveur
+        let r = null; try { r = await post('keynote_v5a_privacy', {diagram: s}); } catch (_) {}
+        if (!r?.diagram?.kind) throw new Error(i18n('La vérification des personnes vivantes n’a pas répondu : rien n’est exporté.'));
+        return r.diagram;
     }
     /** 🎨 Refaire le dessin : ce qui sort n'emporte que les retouches qui servent dans CE dessin-là (la clé d'une retouche est le nom du morceau : rien d'une personne masquée ne part) */
     async function shareRd(s) {
@@ -136,7 +147,7 @@
             const key = 'tree:' + spec.kind + ':' + spec.live.tree + ':' + JSON.stringify(spec.live.dg || {});
             let hit = liveMem.get(key);
             if (!hit || Date.now() - hit.t > 60000) { hit = {t: Date.now(), rows: kApp.fill({...clone(spec), __dg: spec.live.dg || {}}, spec.live.tree)}; liveMem.set(key, hit); }
-            try { const s = clone(await hit.rows); delete s.__dg; s.live = spec.live; s.o = {...(s.o || {}), ...(spec.o || {})}; return s; } catch (_) { liveMem.delete(key); return spec; }
+            try { const s = clone(await hit.rows); delete s.__dg; s.live = spec.live; s.o = {...(s.o || {}), ...(spec.o || {})}; return ro.share ? await sansVivants(viv(s)) : s; } catch (_) { liveMem.delete(key); return spec; }
         }
         if (!spec.live?.key || !ext.diagramStatRows) return spec;
         let hit = liveMem.get(spec.live.key);
@@ -252,6 +263,7 @@
             html: c => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(name)}</title><style>body{margin:0;font:11px/1.4 system-ui,sans-serif;color:#111}.dg svg{display:block;margin:0 auto;${c.size === 'fit' ? `width:100%;height:auto;max-height:${Math.round((c.pageMm[1] - 24) * (c.data ? 0.62 : 0.97))}mm` : ''}}table{border-collapse:collapse;margin:6mm auto 0;break-inside:auto}caption{font-weight:700;text-align:left;padding:2px 0}th,td{border:1px solid #bbb;padding:2px 6px;text-align:left}th{background:#f2f3f5}</style></head><body><div class="dg">${c.legend ? full : bare}</div>${c.data ? table() : ''}</body></html>`});
     }
     async function exportAs(fmt, name, spec, o = {}) {
+        if (fmt === 'csv' || fmt === 'json') spec = await sansVivants(spec); // les autres formats : resolveLive
         if (R().KINDS[spec.kind]?.logExport) post('access_note', {what: 'map_export', kind: spec.kind, format: fmt}).catch(() => {}); // 📜 Qui a vu quoi : une carte exportée (lib/verrou.php)
         const shared = await resolveLive(spec, {share: true}); let svg = drawSpec(shared, {exp: true}); // ce qui sort de l'app : figé, sans les vivants (♿ avec la phrase, si elle va dans les exports)
         if (o.fields?.theme === 'screen' && ext.diagramTheme?.exportSvg) { try { svg = ext.diagramTheme.exportSvg(svg); } catch (e) { console.error(e); } } // 🌗 « À l’export : comme à l’écran » (heritage-diagram-theme-survol.js) ; sinon clair, pour imprimer
@@ -497,7 +509,7 @@
      *  onCreated(id) : le premier enregistrement d'un nouveau ; onBack() : « ← Mes diagrammes » ; crumb : le fil d'Ariane (HTML) ; onRename(nom) */
     async function openEditor(id = null, {link = null, kind = null, onSave = null, onClose = null, spec: given = null, name: givenName = '', data: startData0 = null, host = null, onCreated = null, onBack = null, crumb = '', onRename = null, local = null} = {}) {
         let rec, startData = startData0; // data : {src: 'list'|'ask', list?, ask?} → l'onglet « 📊 Partir des données » déjà sur cette source (Listes → « 📊 Faire un diagramme »)
-        if (!id && given && R().KINDS[given.kind]) rec = {id: 0, name: givenName || given.o?.title || R().KINDS[given.kind].label, spec: clone(given), links: link ? [link] : []}; // données déjà prêtes (statistique, import)
+        if (!id && given && R().KINDS[given.kind]) rec = {id: 0, name: givenName || given.o?.title || R().KINDS[given.kind].label, spec: viv(clone(given)), links: link ? [link] : []}; // données déjà prêtes (statistique, import)
         else if (id) { const d = await get(id); if (!d) return toast('Diagramme introuvable.', 'error');
             // 📈 un de mes graphiques posé ici : on le modifie dans l'Éditeur de graphiques (il se met à jour partout)
             if (followId(d.spec)) { document.querySelectorAll('dialog[open]').forEach(x => { try { x.close(); } catch (_) {} }); if (ext.editMyGraph) ext.editMyGraph(followId(d.spec)); return null; }
@@ -542,7 +554,7 @@
         const kindApi = {spec: () => spec, id: () => rec.id, name: () => rec.name, redraw: () => draw(), set: patch => { spec.o = {...(spec.o || {}), ...patch}; later(); if (tab === 'opts') { const y = pane.scrollTop; paint(); pane.scrollTop = y; } }, changed: () => later()};
         const later = () => { dirty = true; clearTimeout(timer); timer = setTimeout(draw, 90); touched(); };
         // 📊 Partir des données (heritage-diagram-donnees.js) : la source, les filtres et les champs changent le diagramme tout de suite
-        const dataApi = {spec: () => spec, setSpec: s => { spec = s; later(); }, setSum: t => setSum(t), dlg, id: () => rec.id, goTab: t => { tab = t; paint(); }, start: () => { const v = startData; startData = null; return v; }};
+        const dataApi = {spec: () => spec, setSpec: s => { spec = tab === 'app' ? viv(s) : s; later(); }, setSum: t => setSum(t), dlg, id: () => rec.id, goTab: t => { tab = t; paint(); }, start: () => { const v = startData; startData = null; return v; }};
         dlg.querySelector('[data-dg-tomotion]')?.addEventListener('click', async e => { const b = e.currentTarget; b.disabled = true; try { await ext.courseData.openMotion(clone(spec), {id: rec.id && !dirty ? rec.id : 0, name: rec.name}); } catch (err) { toast(err.message, 'error'); } finally { b.disabled = false; } });
         let rfOn = false; // 🎨 l'aperçu où l'on touche les morceaux (heritage-diagram-refaire.js) : redessiné en quittant l'onglet
         const paint = () => {
@@ -603,10 +615,10 @@
             const O = DGO(), k = spec.kind;
             // ＋ plusieurs données partout où elles ont un sens (règle de l'interface) : un type à séries sans bloc commun reçoit « 🧮 Ou compter dans ma base » (heritage-diagram-source.js : autoCount)
             setTimeout(() => { if (!pane.isConnected || tab !== 'app' || !O?.countBlock || !ext.diagramSource?.autoCount?.(k)) return;
-                O.countBlock(pane, k, {spec: () => clone(spec), apply: s => { spec = s; delete spec.live; tab = 'data'; paint(); later(); }}, res => { const {names, rows} = O.countSeries(res);
+                O.countBlock(pane, k, {spec: () => clone(spec), apply: s => { spec = viv(s); delete spec.live; tab = 'data'; paint(); later(); }}, res => { const {names, rows} = O.countSeries(res);
                     return {rows: rows.map(r => { const o = {label: r.label}; names.forEach((_, i) => { const x = r.values[i]; o['s' + i] = x === null || x === undefined || !Number.isFinite(x) ? '' : x; }); return o; }), series: names.map((n, i) => ({name: n, ...(spec.series?.[i]?.color ? {color: spec.series[i].color} : {})}))}; }); }, 0);
             // 📅 « époque par époque, pour l'animer » (heritage-diagram-anime-temps.js) : la base avec l'année de chaque chiffre
-            ext.animeTemps?.mountApp?.(pane, k, {spec: () => clone(spec), apply: s => { spec = s; delete spec.live; tab = 'data'; paint(); later(); }});
+            ext.animeTemps?.mountApp?.(pane, k, {spec: () => clone(spec), apply: s => { spec = viv(s); delete spec.live; tab = 'data'; paint(); later(); }});
             if (kindOf().fromApp?.bind) {
                 const c = O?.CUSTOM[k], title = pane.querySelector('h4')?.textContent.replace(/^\W+\s*/u, '') || kindOf().label;
                 // « ＋ Ajouter un critère » dans un panneau sans le bloc ⚙ Options : gardés avec le diagramme (spec.crit)
@@ -615,7 +627,7 @@
                 const keepCrit = s => {
                     if (box && O?.keepQ) { const kq = O.keepQ(O.read(box)); if (Object.keys(kq).length) s.dgq = kq; else delete s.dgq; } // le groupe, les critères, la période du bloc ⚙ Options
                     if (!crit) return s; critFilterSpec(pane, s, crit); const v = crit.get(); if (v.rules.some(r => ext.criteria.useful(r))) s.crit = v; else delete s.crit; critAfter(pane, crit); return s; };
-                kindOf().fromApp.bind(pane, {spec: () => clone(spec), apply: s => { spec = keepCrit(s); delete spec.live; appSum = lastSum; tab = 'data'; paint(); later(); }, set: s => { spec = keepCrit(s); appSum = lastSum; later(); } /* set : sans changer d'onglet, spec.live gardé */});
+                kindOf().fromApp.bind(pane, {spec: () => clone(spec), apply: s => { spec = viv(keepCrit(s)); delete spec.live; appSum = lastSum; tab = 'data'; paint(); later(); }, set: s => { spec = viv(keepCrit(s)); appSum = lastSum; later(); } /* set : sans changer d'onglet, spec.live gardé */});
                 // le groupe de personnes et la période communs, ajoutés au panneau propre du type (heritage-diagram-options.js)
                 if (!c) { ext.diagramGraphique?.mount(pane, k); return; } // « Graphique » : des points de départ tout prêts (heritage-diagram-graphique.js)
                 // la phrase : le premier choix du type (« Naissances (ou baptêmes) »…), puis le groupe et la période
@@ -635,7 +647,7 @@
                 if (tbox && !O.check(tbox)) return;
                 if (tbox) O.setCurrent(tbox);
                 b.disabled = true;
-                try { const tq = tbox ? O.read(tbox) : null; if (acrit && pane._critReady) await pane._critReady; spec = await kindOf().app.fill(clone(spec), key); delete spec.live;
+                try { const tq = tbox ? O.read(tbox) : null; if (acrit && pane._critReady) await pane._critReady; spec = viv(await kindOf().app.fill(clone(spec), key)); delete spec.live;
                     if (acrit) { critFilterSpec(pane, spec, acrit); const cv = acrit.get(); if (cv.rules.some(r => ext.criteria.useful(r))) spec.crit = cv; else delete spec.crit; critAfter(pane, acrit); }
                     if (tq?.live) spec.live = {tree: key, label: kSel.selectedOptions[0]?.textContent || '', dg: O.dgParams(tq), tq: {...tq, live: true}, sum: tsum(tq)};
                     appSum = tq ? tsum(tq) : acrit ? lastSum : ''; // « Seulement : … » ou « ne changent pas ce dessin-ci » (critAfter)
@@ -689,7 +701,7 @@
                 try {
                     if (preset) {
                         const res = await O.count(q); if (!res.rows?.length) return toast('Aucun chiffre pour ces réglages : essaie un autre groupe, une autre période ou montre « Inconnu ».', 'error');
-                        spec = O.toSpec(spec, res, label);
+                        spec = viv(O.toSpec(spec, res, label));
                         if (q.live) spec.live = {key, label, q, preset: preset[0], sum: O.summary(q, cfg)}; else delete spec.live;
                         appSum = O.summary(q, {...cfg, found: res.people});
                         if (!spec.o.title || spec.o.title === kindOf().sample().o?.title) spec.o.title = label;
@@ -698,7 +710,7 @@
                     }
                     let pairs = await ext.diagramStatRows(key); if (!pairs.length) return toast('Aucun chiffre pour ce graphique.', 'error');
                     pairs = O ? O.post(pairs, q) : pairs;
-                    spec = fillFrom(spec, pairs, label);
+                    spec = viv(fillFrom(spec, pairs, label));
                     if (q.live) { spec.live = {key, label}; const po = O?.postOf(q); if (po) { spec.live.post = po; spec.live.sum = O.summary(q, cfg); } } else delete spec.live;
                     appSum = O ? O.summary(q, cfg) : '';
                     if (!spec.o.title || spec.o.title === kindOf().sample().o?.title) spec.o.title = label;
@@ -1062,5 +1074,5 @@
     // la liste est chargée tôt : la colonne de Graphiques la montre sans attendre
     setTimeout(() => { if (window.LCNDA_APP?.api) list().then(() => { if (S().module === 'graphiques') A().renderSidebar?.(); }).catch(() => {}); }, 400);
     ext.diagramsInternals = {parseTable, pasteInto, fillFrom, gridCols, list, specCsv, TEMPLATES, presetSpec, openEditor, chooseType,
-        get, byId, specOf, resolveLive, drawSpec, svgOf, followId, exportDialog, exportAs, goLink, addToDashboard, importFile, openInGraphs, svgToCanvas}; // + 📈 l'onglet Diagrammes (app-diagrammes-onglet.js)
+        get, byId, specOf, resolveLive, sansVivants, drawSpec, svgOf, followId, exportDialog, exportAs, goLink, addToDashboard, importFile, openInGraphs, svgToCanvas}; // + 📈 l'onglet Diagrammes (app-diagrammes-onglet.js)
 })();

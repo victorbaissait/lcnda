@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1742 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1741 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -239,10 +239,6 @@ In an observation window: “🎙 Record” (if the browser may use the micropho
 ### How do I make a field sketch?
 
 In an observation window: “✏️ Sketch” opens a sheet to draw on with your finger or mouse (colours, eraser, ↶ Undo the stroke). “Attach the sketch” adds it to the observation’s media.
-
-### How do I get warned about heat waves or frost for my outdoor animals?
-
-On the record, “🧰 Practical notebook” block: tick “Lives outdoors”. The “🌡 Heat and frost alert” widget reminds you “fresh water, shade” or “shelter, frozen water” when the forecast passes your thresholds (⚙️ Animal settings). It only works if the app’s weather gives forecasts; otherwise it does nothing and sends no request.
 
 ### How do I see the family’s animals across the generations?
 
@@ -1216,7 +1212,7 @@ Charts → My diagrams → “＋ New diagram”, “Trend” group: 🏁 bar ra
 
 ### How do I put several data sources in one race, or one drawing per data source?
 
-In “📊 Start from data”: “＋ Add data”. You can mix your tree, the app’s lists, a written question, a pasted table or a CSV, a Spreadsheet workbook and a diagram already made, up to 24 sources. ⚙️ sets each one separately (who, period, criteria, date), × removes it. “Everything in the same race” mixes them; “One drawing per data source” shows four at most, side by side or one below the other, with a single clock. Living and confidential people are never counted.
+In “📊 Start from data”: “＋ Add data”. You can mix your tree, the app’s lists, a written question, a pasted table or a CSV, a Spreadsheet workbook and a diagram already made, up to 200 sources. ⚙️ sets each one separately (who, period, criteria, date), × removes it. “Everything in the same race” mixes them; “One drawing per data source” shows four at most, side by side or one below the other, with a single clock. Living and confidential people are never counted.
 
 ### How do I set in motion a diagram I have already made?
 
@@ -4334,7 +4330,7 @@ Open the Game, choose “📅 The right date”. You get a family event (birth, 
 
 ### How do I play noughts and crosses with my own rules?
 
-Open the Game, choose “❌ Free-rules noughts and crosses”. Choose the grid (from 3×3 to 30×30), how many in a row to win (3, 4, 5…), whether diagonals count, gravity (the pieces drop, as in “Connect 4”) or a grid that grows when you play at the edge. From 2 to 6 players, each with their symbol (❌ ⭕ ⭐ 🌳 ♥…, a letter or an ancestor’s portrait) and their colour; a player can be the computer (simple or medium). “↻ Play again” starts a new round keeping the evening’s scores; “↶ Undo the last move” to make up for a mistake. Ready-made sets: Classic noughts and crosses, Connect 4, Five in a row, Endless grid. “🧮 Play until the grid is full” option: you don’t stop at the first line, each line scores a point (a line twice as long is worth two), and the most points wins.
+Open the Game, choose “❌ Free-rules noughts and crosses”. Choose the grid (from 3×3 to 30×30), how many in a row to win (3, 4, 5…), whether diagonals count, gravity (the pieces drop, as in “Connect 4”) or a grid that grows when you play at the edge. From 2 to 6 players, each with their symbol (❌ ⭕ ⭐ 🌳 ♥…, a letter or an ancestor’s portrait) and their colour; a player can be the computer (simple, medium, or strong for two players with gravity). “↻ Play again” starts a new round keeping the evening’s scores; “↶ Undo the last move” to make up for a mistake. Ready-made sets: Classic noughts and crosses, Connect 4, Five in a row, Endless grid. “🧮 Play until the grid is full” option: you don’t stop at the first line, each line scores a point (a line twice as long is worth two), and the most points wins.
 
 ### Archive box pusher: how many levels, and can I get unlimited hints?
 

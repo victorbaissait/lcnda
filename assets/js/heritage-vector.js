@@ -1896,7 +1896,7 @@
         }
         /* fermer */
         const close = async () => { if (dirty && !await A().confirmBox('Ce qui n’est pas enregistré sera perdu.', {title: 'Fermer sans enregistrer le dessin ?', okLabel: 'Fermer sans enregistrer', danger: true})) return; document.removeEventListener('keydown', onKey, true); document.removeEventListener('keyup', onKeyUp, true); document.removeEventListener('paste', onPaste); try { blObs.disconnect(); rsObs.disconnect(); } catch (_) {} dlg.close(); dlg.remove(); ctx.onClose?.(); };
-        dlg.addEventListener('cancel', e => { e.preventDefault(); if (penPath) { finishPen(); return; } close(); });
+        dlg.addEventListener('cancel', e => { if (e.target !== dlg) return; /* « Annuler » du choix d'un fichier envoie aussi « cancel » : on l'ignore */ e.preventDefault(); if (penPath) { finishPen(); return; } close(); });
         $('[data-vx-close]').addEventListener('click', close);
         $('[data-vx-name]').addEventListener('input', () => { name = $('[data-vx-name]').value.trim() || 'Mon dessin'; markDirty(); }); // le nom tapé sert tout de suite (export, copie dans les médias…)
         /* largeur du panneau de droite : réglable en le tirant par son bord, comme dans Photoshop */

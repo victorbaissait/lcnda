@@ -1,0 +1,39 @@
+fr ¦ is
+# Mots à deux sens : le même mot français, une autre traduction selon l’endroit (« contexte|Mot », ou le mot avec son pictogramme)
+# Jeux : une partie qu’on joue (pas la partie d’un morceau)
+↺ Nouvelle partie ¦ ↺ Nýr leikur
+🔄 Nouvelle partie ¦ 🔄 Nýr leikur
+▶ Nouvelle partie ¦ ▶ Nýr leikur
+🔁 Nouvelle partie ¦ 🔁 Nýr leikur
+# Réglages avancés (pas « avancé d’un cran »)
+✨ Avancé ¦ ✨ Ítarlegt
+# Coupé = éteint, arrêté (pas « coupé » du blason)
+correcteur|Coupé ¦ Slökkt
+eteint|Coupé ¦ Slökkt
+# Rendu : un objet prêté est rendu ; un travail est à rendre (pas le rendu d’une image)
+pret|Rendu ¦ Skilað
+echeance|Rendu ¦ Skil
+# Vierge = vide, à remplir (pas la constellation)
+vide|Vierge ¦ Autt
+# Lire, lecture : un texte, un document (pas un son ni une vidéo)
+texte|Lire ¦ Lesa
+👁 Lire ¦ 👁 Lesa
+📖 Lire ¦ 📖 Lesa
+texte|Lecture ¦ Lestur
+theatre|Lecture ¦ Leiklestur
+# Diffusion : faire connaître un site ; passer à la télévision (pas la lumière diffuse)
+🚀 Diffusion ¦ 🚀 Dreifing
+tele|Diffusion ¦ Útsending
+# Indice : ce qui met sur la voie (le mot seul) ; un coup de pouce dans un jeu ; le petit chiffre en bas (typographie)
+typo|Indice ¦ Lágletur
+jeu|Indice ¦ Vísbending
+💡 Un indice ¦ 💡 Vísbending
+# Planche à découper aux ciseaux (pas celle de la cuisine)
+papier|Planche à découper ¦ Klippiörk
+# Reçu : un envoi, un document est arrivé (le mot seul) ; un compagnon est reçu, admis
+compagnon|Reçu ¦ Tekinn inn
+# Séjour : passer quelques jours quelque part (pas la pièce de la maison)
+visite|Séjour ¦ Dvöl
+＋ Séjour ¦ ＋ Dvöl
+# Personne = aucun (pas « une personne »)
+aucun|Personne ¦ Enginn

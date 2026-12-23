@@ -91,7 +91,8 @@
         const hMax = num(o.height) > 80 ? num(o.height) : 1e9;
         const Rm = Math.max(40, Math.min(W / 2 - 2, (hMax - (shape === 'half' ? fs * 2 : 0)) / kh));
         const cx = W / 2, cy = Rm + 1;
-        const r0 = Rm * clamp(num(o.center) || 16, 6, 40) / 100, ring = (Rm - r0) / gens;
+        const r0 = Rm * clamp(num(o.center) || 16, 6, 40) / 100, ring = (Rm - r0) / (gens - 1); // la personne au centre est la 1re génération : les autres remplissent tout l'éventail
+        const pc = (s, r, inner) => (o.__rd ? `<g data-pc="ancetre:sosa-${s}" data-pn="${esc(`Sosa ${s} · ${r?.name || i18n('inconnu')}`)}">${inner}</g>` : inner); // 🎨 Refaire le dessin : une case se reconnaît à son numéro, même si une date change
         const emptyFill = '#8882', stroke = o.border === false ? 'none' : '#ffffff', mode = o.labels || 'name';
         let svg = '', filled = 0;
         const lines = r => mode === 'none' || !r ? [] : mode === 'value' ? [r.value] : mode === 'both' ? [r.name, r.value] : mode === 'detail' ? [r.name, r.detail] : [r.name];
@@ -100,20 +101,20 @@
             for (let k = 0; k < n; k++) {
                 const s = n + k, r = by.get(s), b0 = a0 + span * k / n, b1 = a0 + span * (k + 1) / n, fill = (r && sc.at(r.value)) || (r ? '#d9dde3' : emptyFill);
                 if (r) filled++;
-                svg += `<path d="${wedge(cx, cy, ri, ro, b0, b1)}" fill="${fill}" stroke="${stroke}" stroke-width="${g > 7 ? .4 : 1}" fill-rule="evenodd"><title>${esc(`Sosa ${s}${r ? ' · ' + r.name : ' · inconnu'}${r?.value ? ' · ' + r.value : ''}${r?.detail ? ' · ' + r.detail : ''}`)}</title></path>`;
-                if (r) svg += wedgeText(cx, cy, ri, ro, b0, b1, lines(r), fs * (g > 4 ? .85 : 1), contrast(fill));
+                svg += pc(s, r, `<path d="${wedge(cx, cy, ri, ro, b0, b1)}" fill="${fill}" stroke="${stroke}" stroke-width="${g > 7 ? .4 : 1}" fill-rule="evenodd"><title>${esc(`Sosa ${s}${r ? ' · ' + r.name : ' · inconnu'}${r?.value ? ' · ' + r.value : ''}${r?.detail ? ' · ' + r.detail : ''}`)}</title></path>` + (r ? wedgeText(cx, cy, ri, ro, b0, b1, lines(r), fs * (g > 4 ? .85 : 1), contrast(fill)) : ''));
             }
         }
         // la personne de départ au centre
         const root = by.get(1), rf = (root && sc.at(root.value)) || (root ? '#d9dde3' : emptyFill);
         if (root) filled++;
-        if (shape === 'full') svg += `<circle cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(r0)}" fill="${rf}" stroke="${stroke}"><title>${esc(`Sosa 1 · ${root?.name || ''}${root?.value ? ' · ' + root.value : ''}`)}</title></circle>`;
-        else svg += `<path d="${wedge(cx, cy, 0, r0, a0, a0 + span)}" fill="${rf}" stroke="${stroke}"><title>${esc(`Sosa 1 · ${root?.name || ''}${root?.value ? ' · ' + root.value : ''}`)}</title></path>`;
+        let me = ''; if (shape === 'full') me += `<circle cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(r0)}" fill="${rf}" stroke="${stroke}"><title>${esc(`Sosa 1 · ${root?.name || ''}${root?.value ? ' · ' + root.value : ''}`)}</title></circle>`;
+        else me += `<path d="${wedge(cx, cy, 0, r0, a0, a0 + span)}" fill="${rf}" stroke="${stroke}"><title>${esc(`Sosa 1 · ${root?.name || ''}${root?.value ? ' · ' + root.value : ''}`)}</title></path>`;
         if (root && mode !== 'none') {
             const f = Math.min(fs * 1.05, r0 / 3.2), y0 = shape === 'half' ? cy - r0 * .42 : cy;
             const l = lines(root).map(s => cut(s, r0 * 1.7, f)).filter(Boolean);
-            l.forEach((s, i) => { svg += T(cx, y0 + (i - (l.length - 1) / 2) * f * 1.15, s, {size: f, anchor: 'middle', weight: i ? 400 : 700, fill: contrast(rf)}); });
+            l.forEach((s, i) => { me += T(cx, y0 + (i - (l.length - 1) / 2) * f * 1.15, s, {size: f, anchor: 'middle', weight: i ? 400 : 700, fill: contrast(rf)}); });
         }
+        svg += pc(1, root, me);
         if (shape === 'half' && o.genLabels !== false) for (let g = 1; g < gens; g++) { const ri = r0 + (g - .5) * ring; if (ring > fs * .9) { svg += T(cx - ri, cy + fs * .9, `${g + 1}`, {size: fs * .75, anchor: 'middle', fill: '#888'}) + T(cx + ri, cy + fs * .9, `${g + 1}`, {size: fs * .75, anchor: 'middle', fill: '#888'}); } }
         const H = shape === 'half' ? Rm + fs * 2 : shape === 'three' ? Rm * kh + 2 : Rm * 2 + 2;
         const legend = sc.legend.length ? sc.legend.map(it => ({...it, label: sc.numeric && o.unit ? `${it.label} ${o.unit}` : it.label})) : [];
@@ -849,7 +850,7 @@
     const NODES_GRID = {key: 'nodes', label: 'Les personnes (facultatif : groupe et couleur)', cols: [C('name', 'Nom'), C('group', 'Groupe (famille, village…)'), C('color', 'Couleur', 'color')]};
     const KINDS_GRID = {key: 'kinds', label: 'Couleur des sortes de liens (facultatif)', cols: [C('kind', 'Sorte'), C('color', 'Couleur', 'color')]};
     const NEW = {
-        fan: {icon: '🪭', label: 'Éventail d’ascendance (mes chiffres)', group: 'Généalogie', render: fan, legend: 'bottom', fromApp: fanApp,
+        fan: {icon: '🪭', label: 'Éventail d’ascendance (mes chiffres)', group: 'Généalogie', render: fan, legend: 'bottom', pieces: {ancetre: 'Les ancêtres'}, fromApp: fanApp,
             grids: [{key: 'rows', label: 'Les ancêtres (n° Sosa → valeur)', cols: [C('sosa', 'N° Sosa', 'number'), C('name', 'Nom'), C('value', 'Valeur (chiffre ou catégorie)'), C('detail', 'Détail (dates, lieu…)')]},
                 {key: 'cats', label: 'Les catégories et leur couleur (facultatif)', cols: [C('value', 'Valeur'), C('color', 'Couleur', 'color')]}],
             options: [C('shape', 'Forme', 'select', {choices: [['half', 'Demi-cercle'], ['three', 'Trois quarts'], ['full', 'Cercle complet']], def: 'half'}), C('gens', 'Générations', 'range', {min: 3, max: 10, def: 5}),

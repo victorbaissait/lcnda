@@ -722,11 +722,15 @@ function succ_bundle_import(PDO $to, array $b, string $mediaTo, ?callable $media
         $id = (int) $s->fetchColumn();
         $plmap[(int) $pl['id']] = $id ?: succ_insert($to, 'places', $pl, array_intersect_key(['parent_id' => null, 'parent_place_id' => null], array_flip(succ_cols($to, 'places'))));
     }
+    $skipped = []; $couple = [];
     foreach ($b['families'] ?? [] as $f) {
-        $fmap[(int) $f['id']] = succ_insert($to, 'families', $f, ['partner1_id' => $f['partner1_id'] ? ($pmap[(int) $f['partner1_id']] ?? null) : null, 'partner2_id' => $f['partner2_id'] ? ($pmap[(int) $f['partner2_id']] ?? null) : null]);
+        $p1 = $f['partner1_id'] ? ($pmap[(int) $f['partner1_id']] ?? null) : null; $p2 = $f['partner2_id'] ? ($pmap[(int) $f['partner2_id']] ?? null) : null;
+        if ($p1 && $p1 === $p2) { $skipped[] = import_self_couple_message($to, $p1); $p2 = null; }
+        $fmap[(int) $f['id']] = succ_insert($to, 'families', $f, ['partner1_id' => $p1, 'partner2_id' => $p2]); $couple[(int) $f['id']] = array_filter([$p1, $p2]);
     }
     foreach ($b['family_children'] ?? [] as $fc) {
         if (!isset($fmap[(int) $fc['family_id']], $pmap[(int) $fc['child_id']])) { continue; }
+        foreach ($couple[(int) $fc['family_id']] as $p) { if (import_link_loops($to, $pmap[(int) $fc['child_id']], $p)) { $skipped[] = import_loop_message($to, $pmap[(int) $fc['child_id']], $p); continue 2; } }
         succ_insert($to, 'family_children', $fc, ['family_id' => $fmap[(int) $fc['family_id']], 'child_id' => $pmap[(int) $fc['child_id']]]);
     }
     require_once __DIR__ . '/fichier_recu.php';
@@ -803,7 +807,7 @@ function succ_bundle_import(PDO $to, array $b, string $mediaTo, ?callable $media
         if (function_exists('succ_p3_bundle_import')) { succ_p3_bundle_import($to, $b, $caseId, $pmap); } // 🧰 boîte à outils
         if (function_exists('succ_p4_bundle_import')) { succ_p4_bundle_import($to, $b, $caseId, $pmap); } // 🧮 onglet « Succession »
     }
-    return ['map' => $pmap, 'case_id' => $caseId, 'similar' => $similar];
+    return ['map' => $pmap, 'case_id' => $caseId, 'similar' => $similar, 'skipped' => $skipped];
 }
 /** les fiches qu'on peut retirer d'ici (seulement dans ce dossier, sans lien de famille hors du dossier) et celles qui restent */
 function succ_case_removable(PDO $pdo, int $caseId): array
@@ -1142,7 +1146,7 @@ function succ_reimport(PDO $pdo, array $d): array
         if (!$here) { $target->commit(); }
     } catch (Throwable $e) { if (!$here && $target->inTransaction()) { $target->rollBack(); } $zip->close(); foreach ($files as $f) { @unlink($f); } throw $e; }
     $zip->close();
-    return ['warnings' => $damaged ? [zip_damaged_message(array_values($damaged))] : [], 'case_id' => $res['case_id'], 'to' => $to, 'here' => $here, 'persons' => count($res['map']), 'similar' => array_map(static fn($x) => ['id' => $x[0], 'other_id' => $x[1], 'name' => $x[2]], $res['similar'])];
+    return ['warnings' => array_merge($damaged ? [zip_damaged_message(array_values($damaged))] : [], array_slice($res['skipped'], 0, 5)), 'case_id' => $res['case_id'], 'to' => $to, 'here' => $here, 'persons' => count($res['map']), 'similar' => array_map(static fn($x) => ['id' => $x[0], 'other_id' => $x[1], 'name' => $x[2]], $res['similar'])];
 }
 /** la photo d'une archive est-elle encore ici, la même (archiver un dossier laisse ses photos dans les Médias) ? Son numéro, sinon 0 */
 function succ_media_here(PDO $to, string $dir, string $fn, string $title, string $data): int
