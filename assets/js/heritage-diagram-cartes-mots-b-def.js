@@ -29,6 +29,8 @@
     const TIRAGE = C('graine', '🎲 Autre tirage (un nombre)', 'number', {min: 1, max: 999, def: 1});
     const avance = label => [{key: 'avance', label, min: 0, max: 1, step: .01, default: 1}];
 
+    const PAYSAGES = [['', 'Celui que l’app propose'], ['mer', 'La côte et son phare'], ['falaise', 'Des falaises'], ['bocage', 'Un bocage'], ['plaine', 'Des blés et un moulin'], ['vigne', 'Des vignes'], ['sapin', 'Des sapins'], ['mont', 'La montagne'], ['volcan', 'Des volcans'], ['lavande', 'De la lavande'], ['dune', 'Une dune et des pins'], ['chateau', 'Un château'], ['toits', 'Des toits'], ['foret', 'Des châtaigniers'], ['cypres', 'Des cyprès'], ['ile', 'Une île']];
+
     /* ═════════ 🖋 9. La phrase qui suit la route ═════════ */
     const LIEU = {Naves: [45.312, 1.766], Uzerche: [45.425, 1.564], Limoges: [45.834, 1.261], 'La Souterraine': [46.237, 1.487], Argenton: [46.587, 1.517], Châteauroux: [46.811, 1.692], Vierzon: [47.222, 2.069], Orléans: [47.903, 1.909], Étampes: [48.434, 2.162], Paris: [48.857, 2.352]};
     const etape = (name, date = '') => ({name, date, lat: LIEU[name][0], lon: LIEU[name][1]});
@@ -77,10 +79,26 @@
         pieces: {fond: 'Le fond', pays: 'Les pays autour', ombre: 'L’ombre', zone: 'Les zones', perso: 'Les personnages', bulle: 'Les bulles', pied: 'Le bas de page', message: 'Le message'},
         multi: false, multiWhy: 'Une seule conversation.', animParams: avance('Ils parlent tour à tour')};
 
+    /* ═════════ 🏞 11. Un bonjour de… ═════════ */
+    const PERSO = s => s.o?.relief === 'perso', DOS = s => s.o?.face === 'verso' || s.o?.face === 'deux';
+    const bonjour = plus => () => ({o: {title: '', map: 'fr', level: 'dep', lieu: 'Corrèze', haut: i18n('Un bonjour de'), bas: i18n('Toute la famille {n} t’embrasse, été 1912', {n: 'MAZAUD'}), relief: 'rouge', arc: 70, ep: 26, message: i18n('Chère Marie, il fait beau, on a fait les foins et goûté les cerises. Le petit a ri toute la journée. On rentre dimanche.'), adresse: 'Mlle Marie LACOMBE / 3, rue du Puits / 87000 Limoges', cachet: i18n('12 août 1912'), ...plus}});
+    DEFS.cmbonjour = {icon: '🏞', label: 'Un bonjour de… (vieille carte postale à grosses lettres)', group: 'Lieux', sample: bonjour({}),
+        presets: [{id: 'recto', icon: '🏞', label: 'Un bonjour de… (vieille carte postale à grosses lettres)', sample: bonjour({})}, {id: 'dos', icon: '✉', label: 'Un bonjour de… : la carte et son dos écrit', sample: bonjour({face: 'deux', lieu: 'Finistère', relief: 'bleu', graine: 4})}],
+        help: 'Le nom d’un lieu en grosses lettres remplies de paysages, comme sur les cartes postales d’autrefois. Au dos : un message, une adresse, un timbre et un cachet.',
+        grids: [], options: [C('lieu', 'Le lieu (département, région, commune, pays : son nom ou son numéro)', 'text', {def: 'Corrèze'}), C('haut', 'En haut'), C('bas', 'En bas'),
+            C('paysages', 'Images dans les lettres', 'select', {choices: [['', 'Un paysage par lettre'], ['meme', 'Le paysage du lieu, partout'], ...PAYSAGES.slice(1)]}), C('relief', 'Couleur du relief', 'select', {choices: [['rouge', 'Rouge'], ['bleu', 'Bleu'], ['vert', 'Vert'], ['orange', 'Orange'], ['perso', 'Mes couleurs']], def: 'rouge'}),
+            coul('c_face', 'Relief, côté clair', '#b9271c', {when: PERSO}), coul('c_ombre', 'Relief, côté sombre', '#7d140f', {when: PERSO}), coul('c_texte', 'Les mots du haut', '#fff7dd', {when: PERSO}), police('gras'), regle('arc', 'Arrondi du mot', 0, 160, 70), regle('ep', 'Épaisseur du relief', 0, 50, 26), coche('maj', 'En majuscules'), coche('dentele', 'Bord dentelé'), TIRAGE,
+            ...avances([C('mot', 'Un autre mot à écrire (vide : le nom du lieu)'), C('face', 'Ce qu’on voit', 'select', {choices: [['', 'La carte'], ['verso', 'Le dos'], ['deux', 'La carte et le dos']]}), C('sens', 'Sens de la carte', 'select', {choices: [['', 'En largeur'], ['haut', 'En hauteur']]}),
+                C('message', 'Au dos : le message'), C('adresse', 'Au dos : l’adresse (une barre / entre deux lignes)'), C('cachet', 'Au dos : la date du cachet'), C('cachet_lieu', 'Au dos : le lieu du cachet (vide : le lieu de la carte)'), coul('encre', 'Au dos : couleur de l’encre', '#22356b'),
+                coche('forme', 'Montrer la forme du lieu'), coche('rayons', 'Les rayons du soleil'), coul('ciel1', 'Ciel, en haut', '#3f9ec4'), coul('ciel2', 'Ciel, au milieu', '#f6e3b4'), coul('ciel3', 'Ciel, en bas', '#f0a458'), C('ton', 'Couleurs de la carte', 'select', {choices: [['', 'Naturelles'], ['sepia', 'Sépia'], ['nb', 'Noir et blanc'], ['cyan', 'Bleu (cyanotype)']]}),
+                coul('papier', 'Couleur du carton', '#fbf4e2'), coul('table', 'Couleur de la table', '#8d7a63'), C('note', 'Note en bas du dessin'), ...carte(['frame', 'frameZone', 'view', 'context'])])],
+        apps: [['dep', '🌳 Le coin d’où vient la famille'], ['com', '🏡 La commune où l’on est le plus né']],
+        pieces: {fond: 'Le fond', ombre: 'L’ombre', carton: 'Le carton', ciel: 'Le ciel', rayons: 'Les rayons du soleil', zone: 'La forme du lieu', relief: 'Le relief des lettres', lisere: 'Le liseré des lettres', lettre: 'Les lettres', haut: 'Les mots du haut', bas: 'Les mots du bas', ombredos: 'L’ombre du dos', dos: 'Le dos de la carte', lignes: 'Les lignes du dos', message: 'Le message', timbre: 'Le timbre', adresse: 'L’adresse', cachet: 'Le cachet de la poste', pied: 'Le bas de page'},
+        multi: false, multiWhy: 'Une carte postale, un lieu.', animParams: [...avance('Les lettres se posent une à une'), {key: 'tourne', label: 'La carte se retourne', min: 0, max: 1, step: .01, default: 0}]};
+
     TD.declare(LOT, Object.fromEntries(Object.entries(DEFS).map(([k, d]) => [k, {noLegend: true, resolve: GC.resolve, ...d}])));
 
     /* ═════════ 🖼 10. Une image par zone : un habillage de la Carte aux drapeaux (flagmap) ═════════ */
-    const PAYSAGES = [['', 'Celui que l’app propose'], ['mer', 'La côte et son phare'], ['falaise', 'Des falaises'], ['bocage', 'Un bocage'], ['plaine', 'Des blés et un moulin'], ['vigne', 'Des vignes'], ['sapin', 'Des sapins'], ['mont', 'La montagne'], ['volcan', 'Des volcans'], ['lavande', 'De la lavande'], ['dune', 'Une dune et des pins'], ['chateau', 'Un château'], ['toits', 'Des toits'], ['foret', 'Des châtaigniers'], ['cypres', 'Des cyprès'], ['ile', 'Une île']];
     const siImage = x => ({...x, when: s => s.o?.look === 'image' && (!x.when || x.when(s))}), siPhotos = list => list.map(x => { const o = siImage(x), c = Object.getOwnPropertyDescriptor(x, 'choices'); if (c?.get) Object.defineProperty(o, 'choices', c); return o; });
     TD.look(LOT, 'flagmap', {image: {label: '🏞 Une image par zone (paysages dessinés ou mes photos)', pieces: {fond: 'Le fond', ombre: 'L’ombre', socle: 'Le bord blanc', image: 'Les images', bord: 'Les limites', nom: 'Les noms', pied: 'Le bas de page', message: 'Le message'},
         options: siPhotos([C('img_ton', 'Couleurs des images', 'select', {choices: [['', 'Naturelles'], ['sepia', 'Sépia'], ['nb', 'Noir et blanc'], ['cyan', 'Bleu (cyanotype)']]}), coche('img_une', 'Une seule image sur toute la carte', false), C('img_seule', 'Cette image', 'select', {choices: PAYSAGES.slice(1), def: 'foret', when: s => s.o?.img_une === true}),
@@ -109,6 +127,7 @@
 
     /* ═════════ 💬 « Je veux représenter… » ═════════ */
     const WORDS = [
+        {rx: /carte postale|cartes postales|bonjour de|grosses lettres|souvenir de vacances/, kind: 'cmbonjour', first: true, reason: 'Le nom d’un lieu en grosses lettres remplies de paysages, avec le dos à écrire.'},
         {rx: /bulle|dialogue|conversation|faire parler|se parlent|qui parle/, kind: 'cmbulles', first: true, reason: 'Des personnages qui parlent, chacun depuis sa zone sur la carte.'},
         {rx: /(phrase|histoire|texte|recit) (qui suit|le long|autour|au fil)|le long (d|de l|du) ?(une |un |la |le )?(route|riviere|chemin|trajet|frontiere)|ecrire .*(le long|sur la route)/, kind: 'cmphrase', first: true, reason: 'Une histoire écrite le long d’un trajet, d’une rivière ou d’un contour.'},
     ];

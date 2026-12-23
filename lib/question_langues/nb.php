@@ -171,8 +171,8 @@ return [
         return [...$cent, ...$R];
     },
     'century' => static fn(string $rom, string $ord): array => ['(?:(?:pa|i|fra|under) )?(?:det )?(?:(\d{1,2})\.?' . $ord . ') arhundre(?:de|det|t|ts)?'],
-    'century_label' => 'det {n}. århundre',
-    'century_ord' => '{n}.',
+    'century_label' => '{c}-tallet',
+    'century_ord' => '{c}-tallet',
 
     /* ═════ les mots seuls ═════ */
     'words' => [

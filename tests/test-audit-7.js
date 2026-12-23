@@ -307,9 +307,10 @@ async function inBrowser() {
             const late = f => { // dans un gestionnaire async (e) => {…} : e.currentTarget après la première instruction qui attend
                 const src = page(f), out = [], re = /async\s*(?:\(\s*(\w+)[^)]*\)|(\w+))\s*=>\s*\{/g; let m;
                 while ((m = re.exec(src))) { const v = m[1] || m[2], from = m.index + m[0].length; let i = from, d = 1; for (; i < src.length && d && i - from < 20000; i++) { if (src[i] === '{') d++; else if (src[i] === '}') d--; } const body = src.slice(from, i), w = body.search(/\bawait\b/); if (w < 0) continue;
-                    const c = body.slice(w).search(new RegExp('\\b' + v + '\\.currentTarget')); if (c < 0) continue; const between = body.slice(w, w + c); if (/[;}]/.test(between) && !new RegExp('(?:\\(|\\b)' + v + '\\s*(?:\\)|,[^)]*\\))?\\s*=>').test(between)) out.push(`${f}:${src.slice(0, from + w + c).split('\n').length}`); }
+                    let k = w, q = 0; for (; k < body.length; k++) { if ('([{'.includes(body[k])) q++; else if (')]}'.includes(body[k])) { if (!q) break; q--; } else if (body[k] === ';' && !q) break; } // la fin de l'instruction attendue : ses arguments sont lus avant l'attente
+                    const c = body.slice(k).search(new RegExp('\\b' + v + '\\.currentTarget')); if (c < 0) continue; const between = body.slice(k, k + c); if (!new RegExp('(?:\\(|\\b)' + v + '\\s*(?:\\)|,[^)]*\\))?\\s*=>').test(between)) out.push(`${f}:${src.slice(0, from + k + c).split('\n').length}`); }
                 return out; };
-            assert.deepEqual(['app-archives.js', 'app-liens-outils.js', 'app-listes-maj.js', 'heritage-connexions.js', 'heritage-enquete-perso.js', 'heritage-fiches.js'].flatMap(late), []);
+            assert.deepEqual(['app-archives.js', 'app-liens-outils.js', 'app-listes-maj.js', 'heritage-connexions.js', 'heritage-enquete-perso.js', 'heritage-fiches.js', 'app.js'].flatMap(late), []);
         });
 
         await t('« 🌳 Lier un morceau… » (Sa musique, fiche d’une personne) ouvre sa fenêtre avec le nom ; « Les vieux mots des actes » explique les mots reconnus', async () => {
@@ -320,6 +321,40 @@ async function inBrowser() {
             const W = {LCNDA_EXT: {}, LCNDA_AIDE_LECTURE: {tresorWords: () => [['laboureur', 'paysan qui a sa charrue']]}}; new Function('window', page('heritage-tresors-decouvrir.js'))(W);
             const el = {}, host = {set innerHTML(v) {}, querySelector: q => (el[q] ??= {value: '', addEventListener(k, f) { this.on = f; }})}; await W.LCNDA_EXT.tresorFeatures.find(x => x.key === 'vieux-mots').render(host, {tree: async () => ({people: []}), esc: x => String(x)});
             el['[data-w-in]'].value = 'feu Antoine Martin, laboureur'; el['[data-w-in]'].on(); assert.match(el['[data-w-out]'].innerHTML, /laboureur — paysan qui a sa charrue/);
+        });
+
+        await t('réglages retenus sur l’ordinateur : « ↶ Annuler » ne reprend que son geste', async () => {
+            const D = board(), K = 'genealogie-essai', put = v => D.localStorage.setItem(K, JSON.stringify(v)), now = () => D.localStorage.getItem(K);
+            D.undoLocalChange('1', [K], () => put(['a'])); D.undoLocalChange('2', [K], () => put(['a', 'b'])); const n = D.undo.length;
+            await D.undo[n - 2].undo(); assert.equal(now(), '["b"]', 'ce qui a été ajouté ensuite reste'); await D.undo[n - 2].redo(); assert.deepEqual(JSON.parse(now()).sort(), ['a', 'b']); await D.undo[n - 1].undo(); await D.undo[n - 2].undo(); assert.equal(now(), null, 'comme au départ');
+        });
+        await t('demander un texte (askText) : plusieurs lignes, ce qu’on demande, et un texte trop long se dit sans fermer la fenêtre', async () => {
+            const toasts = [], html = []; let dlg;
+            const ask = new Function('document', 'toast', 'i18n', 'escapeHtml', `${cutOf(page('app.js'), '    function askText({', '    /** ✅ Confirmation au style')}\n return askText;`)({body: {appendChild() {}}, createElement: () => { const on = {}, box = () => ({value: '', on: {}, addEventListener(k, f) { this.on[k] = f; }, focus() {}, select() {}}), field = box(), form = box(), ok = box();
+                return dlg = {field, form, open: true, set innerHTML(h) { html.push(h); }, querySelector: q => (q === 'form' ? form : q === '[data-ask-ok]' ? ok : field), querySelectorAll: () => [], addEventListener: (k, f) => { on[k] = f; }, remove() {}, showModal() {}, close() { this.open = false; on.close(); }}; }}, m => toasts.push(m), say, String);
+            const enter = v => { dlg.field.value = v; dlg.form.on.submit({preventDefault() {}}); };
+            const one = ask({title: 'Titres', label: 'Un titre par ligne', value: 'Un\nDeux', multiline: true}); assert.match(html.at(-1), /Un titre par ligne\s*<textarea name="answer"/); enter('Un\nDeux\nTrois'); assert.equal(await one, 'Un\nDeux\nTrois');
+            const two = ask({title: 'Texte', value: '', max: 5}); assert.match(html.at(-1), /<input name="answer"/); enter('beaucoup trop long'); assert.ok(dlg.open, 'la fenêtre reste ouverte'); assert.match(toasts.join(), /Texte trop long \(18 signes\) : 5 au plus/); enter('court'); assert.equal(await two, 'court');
+        });
+        await t('dépouillement : une ligne de transcription supprimée revient à l’écran par « ↶ Annuler » ; un texte tapé n’est jamais remplacé par l’ancien', async () => {
+            const H = {undo: [], toasts: [], shown: [], here: true, down: false, D: {row: {id: 4}, lines: [{id: 1, line_number: 1, page_number: '1', content: 'l’an mil sept cent'}, {id: 2, line_number: 2, page_number: '1', content: 'le dix mars'}]}, DB: {}, n: 9}, el = {};
+            H.post = async (a, d) => { await wait(15); if (H.down) throw new Error('Serveur local interrompu'); if (/^delete/.test(a)) { delete H.DB[d.id]; return {}; } const id = d.id || ++H.n; H.DB[id] = d.content; return {result: {id}}; };
+            const run = new Function('H', 'el', `let D = H.D; const s = {}, p = {number: '1'}, r = D.row, lines = D.lines, post = H.post, toast = m => H.toasts.push(m), autosize = () => {}, A = () => ({undoToast: (m, o) => H.undo.push(o)}), document = {querySelector: () => (H.here ? {} : null)};
+                const body = {isConnected: true, querySelectorAll: () => lines.map(l => ({dataset: {dpLine: l.id}, querySelector: q => (el[q + l.id] = {value: l.content, on: {}, addEventListener(k, f) { this.on[k] = f; }})}))}, paint = () => { body.isConnected = false; H.shown = D.lines.map(l => l.content); };
+                ${cutOf(page('heritage-depouillements.js'), '        const lineSave = async (el, l) => {', "        const nl = body.querySelector('[data-dp-lnew]');")}
+                return {paint, other: () => { D = {row: {id: 5}, lines: [{id: 50, line_number: 1, page_number: '1', content: 'un autre registre'}]}; paint(); }};`)(H, el);
+            const ta = el['[data-dp-ltext]1']; ta.value = 'l’an mil sept cent douze'; const saving = ta.on.blur(); run.paint(); assert.equal(H.shown[0], 'l’an mil sept cent douze', 'redessiné pendant l’enregistrement : le texte tapé'); await saving; assert.equal(H.DB[1], 'l’an mil sept cent douze');
+            H.down = true; ta.value = 'perdu ?'; await ta.on.blur(); H.down = false; assert.deepEqual(H.toasts, ['Serveur local interrompu']); await ta.on.blur(); assert.equal(H.DB[1], 'perdu ?', 'un enregistrement raté repart au passage suivant');
+            await el['[data-dp-ldel]2'].on.click(); assert.deepEqual(H.shown, ['perdu ?']); await H.undo[0].undo(); assert.deepEqual(H.shown, ['perdu ?', 'le dix mars'], 'remise ET montrée'); await H.undo[0].redo(); assert.deepEqual(H.shown, ['perdu ?']);
+            run.other(); await H.undo[0].undo(); assert.deepEqual(H.shown, ['un autre registre'], 'jamais dans le dépouillement ouvert entre-temps');
+        });
+        await t('un téléchargement fini ou « ↶ Annuler » ne dessine jamais la page des réglages par-dessus un autre écran', async () => {
+            const met = page('heritage-meteo.js'), at = met.includes('        const redraw = () => { if (ws.querySelector(') ? '        const redraw = () => {' : '        const refresh = async () => {', n = {met: 0, el: 0, jv: 0, undo: []};
+            const M = new Function('n', `let st = {}, dlRedraw, dlRefresh; const ws = {querySelector: () => null}, api = async () => ({files: {}}), statusErr = () => {}, cache = new Map(), draw = () => { n.met++; };\n${cutOf(met, at, '        // ce qui est en ligne')}\n return {dlRedraw, dlRefresh};`)(n);
+            M.dlRedraw(); await M.dlRefresh(); assert.equal(n.met, 0, 'météo : la page redessinée par-dessus un autre écran');
+            new Function('n', 'i18n', `const on = true, A = () => ({undoToast: (m, o) => n.undo.push(o)}), save = () => {}, settings = () => ({}), register = () => {}, draw = () => { n.el++; }, redraw = () => {};\n${cutOf(page('heritage-elections.js'), '                A().undoToast?.(on ? ', '\n            });')}`)(n, say); await n.undo[0].undo(); assert.equal(n.el, 0, 'élections');
+            new Function('n', 'T', `const e = {target: {closest: () => true}}, JV = () => ({KEY: 'k', reset() {}, apply() {}}), localStorage = {getItem: () => '{}', setItem() {}}, isHere = () => false, draw = () => { n.jv++; }, A = () => ({undoToast: (m, o) => n.undo.push(o)});\n${cutOf(page('app-je-veux-ui.js'), "            if (e.target.closest('[data-jv-reset]'))", "            if (e.target.closest('[data-jv-clear]'))")}`)(n, say); await n.undo[1].undo(); assert.equal(n.jv, 1, 'je veux');
+            assert.doesNotMatch(page('app.js'), /again=\(\)=>renderInvestigationDetail\(/, 'piste d’enquête');
         });
 
         const [good, keys] = B.integrity(); await t('la base est intacte', () => { assert.equal(good, 'ok'); assert.deepEqual(keys, []); });

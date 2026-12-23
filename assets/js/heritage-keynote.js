@@ -1178,7 +1178,8 @@
         async function saveNow() {
             if (editing) stopEdit();
             name = $('[data-kn-name]').value.trim() || 'Ma présentation'; status('Enregistrement…');
-            try { const r = await post('save_slideshow', {id, name, show: forSave()}); id = r.result.id; dirty = false; status('✓ Enregistré'); ctx.onSaved?.(id); }
+            const mark = dirty = dirty && {}; // ce qui change pendant l'envoi remplace cette marque : il reste à enregistrer
+            try { const r = await post('save_slideshow', {id, name, show: forSave()}); id = r.result.id; if (dirty === mark) dirty = false; status(dirty ? 'modifié' : '✓ Enregistré'); ctx.onSaved?.(id); }
             catch (e) { if (UI().savedStatus) UI().savedStatus($('[data-kn-state]'), 'error'); else status(''); toast(e.message, 'error'); }
         }
         async function close() { if (editing) stopEdit(); if (dirty && !await A().confirmBox(i18n('Les dernières modifications de la présentation seront perdues.'), {title: i18n('Fermer sans enregistrer la présentation ?'), okLabel: i18n('Fermer sans enregistrer'), danger: true})) return; closed = true; ro.disconnect(); docAc.abort(); dlg.close(); dlg.remove(); ctx.onClose?.(); }

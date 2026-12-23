@@ -87,7 +87,7 @@
             multi: false, multiWhy: 'Un morceau = une branche et son état (retrouvée, supposée, à trouver) : pas une série de chiffres à laquelle ajouter une donnée.',
             apps: [['eight', '🌳 Mes 8 arrière-grands-parents'], ['sixteen', '🌳 Mes 16 trisaïeuls'], ['places', '📍 Les villages de mes ancêtres'], ['siblings', '👧 Ses frères et sœurs']]},
 
-        etpapillons: {icon: '🦋', label: 'La vitrine aux papillons', group: 'Couples et familles', sample: sampleMoths, noLegend: true,
+        etpapillons: {icon: '🦋', label: 'La vitrine aux papillons', group: 'Couples et familles', sample: sampleMoths,
             help: 'Un papillon par couple, une aile pour chacun. Plus l’aile est grande, plus la vie a été longue. Une tache = un enfant ; une tache vide = un enfant mort jeune (avant 15 ans). Un âge inconnu laisse une aile en pointillé. Très beau imprimé, à encadrer.',
             grids: [{key: 'rows', label: 'Les couples', cols: [C('a', 'Aile gauche'), C('la', 'Ses années', 'number'), C('b', 'Aile droite'), C('lb', 'Ses années', 'number'), C('year', 'Mariage (année)'), C('place', 'Lieu'), C('kids', 'Enfants', 'number'), C('dead', 'Dont morts jeunes', 'number'), C('side', 'Côté', 'select', SIDES)]}],
             options: [C('plaque', 'Texte de la plaque'), C('colorBy', 'Couleur des ailes', 'select', {choices: [['', 'Une par siècle de mariage'], ['side', 'Une par côté (père, mère)'], ['one', 'La même pour tous'], ['each', 'Une par couple']]}),
@@ -111,7 +111,7 @@
             time: {range: s => { const y = [...rowsOf(s).flatMap(r => [yearOf(r.from), yearOf(r.to)])].filter(v => v !== null); return y.length ? [Math.floor(Math.min(...y)), Math.ceil(Math.max(...y))] : [NaN, NaN]; }, at: (s, y) => { s.o = {...(s.o || {}), __year: y}; return s; }},
             pieces: {fond: 'La table', clou: 'Le clou', ombre: 'Les ombres', anneau: 'L’anneau', medaillon: 'Le médaillon', cle: 'Les clés', dents: 'Les dents (les années)', nom: 'Les noms des maisons', duree: 'Les nombres d’années', annee: 'Les années importantes'},
             multi: false, multiWhy: 'La vie d’une seule personne, maison après maison. Pour en comparer deux, fais deux trousseaux.',
-            apps: [['root', '🌳 La personne de départ'], ['longest', '🏠 L’ancêtre qui a le plus déménagé']]},
+            apps: [['closest', '🌳 Mon ancêtre le plus proche'], ['longest', '🏠 L’ancêtre qui a le plus déménagé']]},
     });
 
     /* ═════════ « Je veux représenter… » ═════════ */

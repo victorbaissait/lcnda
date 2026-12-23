@@ -152,6 +152,28 @@ step('« ↶ Annuler » d’un message : défait ce qui est écrit, ou dit que d
     }
 });
 
+step('site web, réglages changés en plusieurs pas : « ↶ Annuler » remet l’avant, sauf si ces réglages ont changé depuis', () => {
+    const src = fs.readFileSync(path.join(JS, 'heritage-site-web.js'), 'utf8').match(/\n        (undoPart\(text, get, put, before\) \{[\s\S]*?\n        \})\n/)[1]; let toast = null;
+    const ed = vm.runInNewContext(`({${src}})`, { A: () => ({ undoToast: (t, o) => { toast = o; } }), i18n: x => x, JSON, Error }); let v = { a: 1 }; const put = x => { v = x; }, say = b => ed.undoPart('Réglages changés', () => v, put, b);
+    v = { a: 2 }; say({ a: 1 }); toast.undo(); assert.equal(v.a, 1); toast.redo(); assert.equal(v.a, 2); toast.undo(); assert.deepEqual({ ...toast.undo() }, { already: true });
+    v = { a: 2 }; say(undefined); v = { a: 3 }; assert.throws(() => toast.undo(), /d’autres changements ont suivi/); assert.equal(v.a, 3); v = { a: 2 }; toast.undo(); assert.equal(v, undefined);
+    v = { a: 2 }; say({ a: 1 }); ed.closed = true; assert.throws(() => toast.undo(), /Le site est fermé/); assert.equal(v.a, 2);
+});
+/* ───────── les fichiers vidéo et GIF ───────── */
+const exportOf = () => { let cur = 0, peak = 0; const sb = { console, TextEncoder, Uint8Array, Uint8ClampedArray, Uint16Array, Uint32Array, Float32Array, DataView, Math, Number, Map, Set, Intl, DOMException, setTimeout, Blob: class { constructor(p) { this.p = p; } }, LCNDA_EXT: {} }; sb.window = sb;
+    const shot = c => { const d = new Uint8ClampedArray(c.width * c.height * 4); for (let i = 0; i < d.length; i++) d[i] = ((i >> 4) * 7 + cur * (3 + (i & 3) * 5)) & 255; peak = Math.max(peak, process.memoryUsage().arrayBuffers); return { data: d }; };
+    sb.document = { createElement: () => ({ width: 0, height: 0, getContext() { return { clearRect() {}, getImageData: () => shot(this) }; } }) };
+    sb.LCNDA_EXT.animRender = { totalDur: p => p.dur, prepare: async () => {}, drawFrame: async (g, p, t) => { cur = Math.round(t * 10); } }; vm.createContext(sb); vm.runInContext(fs.readFileSync(path.join(JS, 'heritage-anim-export.js'), 'utf8'), sb);
+    return { X: sb.LCNDA_EXT.animExport, draw: async (g, t) => { cur = Math.round(t * 10); }, peak: () => { const p = peak; peak = 0; return p; } }; };
+step('vidéo MP4 : un film d’une heure avec le son s’écrit (avant : arrêt à la dernière seconde dès une demi-heure)', () => {
+    const { X } = exportOf(), d = new Uint8Array(3), film = min => X.mp4({ w: 640, h: 360, fps: 25, frames: Array.from({ length: min * 1500 }, (_, i) => ({ data: d, ts: i, key: i % 60 === 0 })), avcC: new Uint8Array(8), audio: { frames: Array.from({ length: Math.round(min * 60 * 48000 / 1024) }, () => d), asc: Uint8Array.from([0x11, 0x90]), sr: 48000, ch: 2 } });
+    assert.ok(film(60).length > 2.8e6); assert.equal(require('node:crypto').createHash('md5').update(film(1)).digest('hex'), 'f0bd09d4f5e03de67b2391470570bf16', 'un film court : le même fichier qu’avant');
+});
+step('GIF d’un film : les images ne restent pas toutes en mémoire, et le fichier est le même', async () => {
+    const { X, draw, peak } = exportOf(), all = Array.from({ length: 400 }, (_, k) => { const d = new Uint8ClampedArray(160 * 90 * 4); for (let i = 0; i < d.length; i++) d[i] = ((i >> 4) * 7 + k * (3 + (i & 3) * 5)) & 255; return d; }), whole = Buffer.from(X.gif({ w: 160, h: 90, frames: all, delay: 10 })); all.length = 0;
+    for (const make of [() => X.makeGif({ scenes: [{}], dur: 40 }, { W: 160, H: 90, fps: 10 }), () => X.encodeFrames({ W: 160, H: 90, fps: 10, total: 40, format: 'gif', draw })]) { peak(); const m0 = process.memoryUsage().arrayBuffers, r = await make(); assert.ok(Buffer.from(r.blob.p[0]).equals(whole), 'le même fichier'); assert.ok(peak() - m0 < 20e6, `mémoire des images : ${Math.round((peak() - m0) / 1e6)} Mo`); }
+});
+
 /* ───────── au navigateur ───────── */
 if (!process.argv.includes('--node')) {
     const Robot = require('./robot-maladroit.js'), sleep = ms => new Promise(r => setTimeout(r, ms)); let B, page;
@@ -209,6 +231,21 @@ if (!process.argv.includes('--node')) {
     web('studio d’animation : ouvrir et fermer aussitôt n’enregistre qu’un seul film', async () => {
         const c = () => Number(B.sql('SELECT count(*) n FROM anim_projects')[0].n), n0 = c(); await T.anim.open(); await T.anim.ready(); await T.anim.change(1); const h = await hold('save_anim_project'); await T.anim.save(); await h.seen; await T.anim.save(); T.anim.close(); await sleep(300); await h.go(); await sleep(1500);
         assert.equal(c() - n0, 1);
+    });
+    web('film d’un montage : fermer deux fois pendant qu’il est refait n’en fabrique qu’un ; fermer pendant « Continuer dans le Montage vidéo » l’arrête', async () => {
+        /* la fabrication est remplacée par une attente : elle finit, ou s'arrête, quand l'essai le dit */
+        await js(() => { const X = LCNDA_EXT.animExport, P = LCNDA_MEDIA_PICKER; window.__mk = []; window.__ouvert = 0; window.__vrai = [X.makeVideo, P.importMediaFile, LCNDA_EXT.openAvEditor];
+            X.makeVideo = (p, o) => new Promise((ok, no) => { const c = { stop: false, end: () => ok({ blob: new Blob(['x'], { type: 'video/mp4' }), ext: 'mp4' }) }; window.__mk.push(c); o.signal?.addEventListener('abort', () => { c.stop = true; no(new DOMException('Arrêté', 'AbortError')); }); });
+            P.importMediaFile = async () => ({ id: 1, filename: 'film.mp4' }); LCNDA_EXT.openAvEditor = () => { window.__ouvert++; }; });
+        const mk = () => js(() => ({ n: window.__mk.length, stop: window.__mk.at(-1)?.stop, ouvert: window.__ouvert })), id = () => Number(B.sql('SELECT max(id) n FROM anim_projects')[0].n), gone = () => js(() => !document.querySelector('.an-dlg[open]'));
+        try {
+            await T.anim.open(); await T.anim.ready(); await sleep(1500); await T.anim.change(1); await T.anim.save(); await sleep(1500);
+            await page.locator('.an-dlg[open] [data-an="export"]').first().dispatchEvent('click'); await until(() => !!document.querySelector('dialog.an-exp[open] [data-montage]')); await page.locator('dialog.an-exp[open] [data-montage]').dispatchEvent('click');
+            await until(() => window.__mk.length === 1); await T.anim.close(); await sleep(2000); assert.deepEqual(await mk(), { n: 1, stop: true, ouvert: 0 }, 'fermé : la fabrication s’arrête, le montage ne s’ouvrira pas tout seul'); assert.ok(await gone());
+            await js(i => { window.__mk = []; window.__retour = 0; LCNDA_EXT.openAnimStudio({ id: i, remake: true, toMontage: async () => { window.__retour++; } }); }, id()); await T.anim.ready(); await sleep(1500); await T.anim.change(2);
+            await T.anim.close(); await until(() => window.__mk.length === 1); await T.anim.close(); await sleep(1200); assert.equal((await mk()).n, 1, 'un seul film à la fois');
+            await js(() => { window.__mk[0].end(); }); await until(() => window.__retour === 1 && !document.querySelector('.an-dlg[open]')); await sleep(500); assert.equal(await js(() => window.__retour), 1, 'un seul retour dans le montage');
+        } finally { await js(() => { [LCNDA_EXT.animExport.makeVideo, LCNDA_MEDIA_PICKER.importMediaFile, LCNDA_EXT.openAvEditor] = window.__vrai; }); }
     });
     web('serveur arrêté : fermer le studio d’animation ou la carte demande avant de perdre le travail', async () => {
         await T.anim.open(); await T.anim.ready(); await sleep(2500); await T.anim.change(3); B.cut(); B.back2 = async () => { await B.back(); B.back2 = null; };

@@ -145,7 +145,7 @@
         // ✎ le Studio d'animation (o.__ae) : chaque élément dans son groupe (titre, sous-titre, légende, source), pour le régler à part
         // 🗂 Calques d'une carte (o.cq, heritage-diagram-calques.js) : titre, légende, source dans leur groupe (masquer, ordre, police, glisser)
         const cq = o.cq && typeof o.cq === 'object' && !Array.isArray(o.cq) ? o.cq : null, cqHide = k => !!(cq?.L?.[k]?.h);
-        const tagOn = !!(o.__ae || cq || kind.group === 'Cartes');
+        const tagOn = !!(o.__ae || o.__rd || cq || kind.group === 'Cartes'); // __rd : 🎨 Refaire le dessin (le titre, la légende, la source sont des morceaux comme les autres)
         const tag = (cls, s) => (tagOn && s ? `<g class="${cls}">${s}</g>` : s);
         // 🔤 titre et sous-titre, chacun réglé à part (o.tx.title, o.tx.sub : taille, couleur, police, graisse ; alignement : o.titleAlign, o.tx.sub.align)
         const ttl = txc(o, 'title'), sub = txc(o, 'sub'), kT = clamp(num(ttl.size) || 1, .3, 6), kS = clamp(num(sub.size) || 1, .3, 6);
@@ -817,6 +817,11 @@
         C('width', 'Largeur de l’image', 'number', {unit: 'px', min: 300, max: 4000, def: 900}), C('scale', 'Taille des textes', 'range', {min: .6, max: 2.5, step: .1, def: 1}),
         C('bg', 'Fond', 'select', {choices: [['', 'Blanc'], ['transparent', 'Transparent'], ['custom', 'Couleur…']]}), C('bgColor', 'Couleur du fond', 'color', {def: '#fdf8ee', when: s => s.o?.bg === 'custom'}), C('fg', 'Couleur des textes', 'color', {def: '#1d1d1f'})];
 
+    // 🎨 Refaire le dessin (app-refaire-core.js) : les retouches gardées dans le diagramme (o.rd) sont posées sur le dessin nu, avant les finitions (format, matières, calques…).
+    // marked(dessiner) : l'écran de retouche demande aussi la liste des morceaux et le dessin d'origine ; un dessin dans un dessin (petits multiples) ne repasse pas les mêmes retouches (rdOn)
+    let want = null; const rdOn = [];
+    const seenRd = rd => rdOn.some(x => x === rd || JSON.stringify(x) === JSON.stringify(rd));
+    function marked(draw) { const w = want = {pieces: [], raw: '', W: 0}; try { const out = draw(); return {...w, out}; } finally { if (want === w) want = null; } }
     function svg(spec, width) {
         let kind = KINDS[spec?.kind] || KINDS.columns, s = {...spec, o: {...(spec?.o || {})}};
         const W = clamp(num(width || s.o.width) || 900, 200, 4000);
@@ -824,7 +829,12 @@
         const R0 = ext.diagramRender; if (typeof R0?.prepare === 'function') { try { const p = R0.prepare(s, kind, W); if (p) { s = p.spec || s; kind = p.kind || kind; } } catch (e) { console.error(e); } }
         // finish(svg, spec) : le format 16:9, A4, carré (heritage-diagram-donnees.js)
         // les caractères de contrôle d'un texte collé (PDF, Word) sont interdits dans un fichier SVG : retirés du dessin
-        try { const out = compose(s, kind, W); return String(typeof R0?.finish === 'function' ? R0.finish(out, s) : out).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ''); } catch (e) { console.error(e); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} 60" width="${W}" height="60"><text x="10" y="35" font-size="14" fill="#c00">Dessin impossible : ${esc(e.message)}</text></svg>`; }
+        const w = want, RC = ext.refaireCore, rd = RC && s.o.rd && !seenRd(s.o.rd) ? s.o.rd : null; want = null; if (rd) rdOn.push(rd); if (rd || w) s.o.__rd = 1;
+        try {
+            let out = compose(s, kind, W); if (w) { w.raw = out; w.W = W; }
+            if (rd || (w && RC)) out = RC.apply(out, rd, {W, pieces: w ? w.pieces : null, noms: kind.pieces || {}});
+            return String(typeof R0?.finish === 'function' ? R0.finish(out, s) : out).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+        } catch (e) { console.error(e); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} 60" width="${W}" height="60"><text x="10" y="35" font-size="14" fill="#c00">Dessin impossible : ${esc(e.message)}</text></svg>`; } finally { if (rd) rdOn.pop(); }
     }
-    ext.diagramRender = {svg, KINDS, COMMON, PALETTES, when, num, ticks, logTicks, apportion, arcSeats, horseshoeSeats, squarify, color, textW, FONT, TX_KEYS, TX_POS, footOf};
+    ext.diagramRender = {svg, marked, KINDS, COMMON, PALETTES, when, num, ticks, logTicks, apportion, arcSeats, horseshoeSeats, squarify, color, textW, FONT, TX_KEYS, TX_POS, footOf};
 })();

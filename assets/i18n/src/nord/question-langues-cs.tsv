@@ -244,6 +244,19 @@ après {y} ¦ po roce {y}
 métier : {x} ¦ povolání: {x}
 prénom : {x} ¦ křestní jméno: {x}
 nom : {x} ¦ příjmení: {x}
+naissance ou baptême ¦ narození nebo křest
+âge moyen au décès ¦ průměrný věk při úmrtí
+Aucune personne. ¦ Nikdo.
+la personne de départ ¦ výchozí osoba
+vivants ¦ žijící
+descendants ¦ potomci
+conjoints ¦ manželé
+petits-enfants ¦ vnoučata
+frères et sœurs ¦ sourozenci
+printemps ¦ jaro
+été ¦ léto
+automne ¦ podzim
+hiver ¦ zima
 # les langues (« otázka přečtena v jazyce: slovinština »)
 anglais ¦ angličtina
 espagnol ¦ španělština

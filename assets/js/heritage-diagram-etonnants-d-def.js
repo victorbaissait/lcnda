@@ -116,6 +116,21 @@
             pieces: {fond: 'Le fond', tricot: 'Le tricot', rang: 'Les rangs', frange: 'Les franges', annee: 'Les années', pelote: 'Les laines', aiguille: 'L’aiguille', patron: 'Le patron'},
             animParams: AVANCE('Rang par rang'),
             sample: () => ({title: 'L’écharpe de la famille', o: {}, rows: exempleTricot()})},
+        etfrise: {icon: '🪡', label: 'Frise brodée d’une vie', group: 'Frises', noLegend: true, multi: false, multiWhy: WHY,
+            help: 'Une vie en quelques scènes, au fil de laine sur toile, à la manière des broderies du Moyen Âge : la naissance, l’école, la noce, la moisson, la forge, la guerre, le départ, le retour, le repos. Les légendes se brodent avec tes mots. Les gens sont dessinés, pas ressemblants. (Le marquoir au point de croix des Trésors, lui, brode des lettres et des grilles.)',
+            grids: [{key: 'rows', label: 'Les scènes', cols: [C('scene', 'Scène (naissance, école, noce, moisson, forge, guerre, départ, retour, repos)'), C('text', 'Légende'), C('year', 'Année'), C('who', 'Prénoms (au-dessus des têtes)')]}],
+            options: [
+                C('cTerre', 'Laine terre', 'color', {def: '#a5432f'}), C('cBleu', 'Laine bleue', 'color', {def: '#3f6a78'}), C('cVert', 'Laine verte', 'color', {def: '#6f8146'}), C('cOcre', 'Laine ocre', 'color', {def: '#c99a3e'}), C('cToile', 'La toile', 'color', {def: '#e8dcc0'}), ADV(),
+                ...advd([
+                    C('parBande', 'Scènes par bande', 'select', {choices: [['', 'Selon la largeur'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']]}),
+                    C('cContour', 'Le fil du contour', 'color', {def: '#4a2c1c'}), C('capitales', 'Légendes en capitales', 'check'), C('annees', 'L’année après la légende', 'check', {def: true}), C('prenoms', 'Les prénoms au-dessus des têtes', 'check', {def: true}),
+                    C('bordure', 'Les bordures (oiseaux, fleurs, chiens)', 'check', {def: true}), C('bord', 'Le bord de la toile', 'select', {choices: [['', 'Ourlé'], ['cadre', 'Encadré'], ['roulee', 'Roulé aux deux bouts']]}), C('usee', 'Toile usée, avec des taches', 'check', {def: true}),
+                    C('fond', 'Fond', 'select', {choices: [['', 'Table sombre'], ['bois', 'Planches de bois'], ['lin', 'Toile de lin'], ['mur', 'Mur blanc']]}),
+                ])],
+            apps: [['best', '👴 L’ancêtre dont on sait le plus'], ['old', '🕰 Mon plus ancien ancêtre daté'], ['start', '🌳 La personne de départ']],
+            pieces: {fond: 'Le fond', toile: 'La toile', bordure: 'Les bordures', scene: 'Les scènes', aiguille: 'L’aiguille'},
+            animParams: AVANCE('Point par point'),
+            sample: () => ({title: 'La vie de Pierre, brodée', o: {}, rows: [['naissance', 'Ici naît Pierre'], ['noce', 'Ici il épouse Jeanne'], ['moisson', 'Ici on moissonne'], ['depart', 'Ici Louis part au loin']].map(([scene, text]) => ({scene, text, year: '', who: ''}))})},
     });
 
     /* ═════════ 🧵 Les matières : o.matiere = {k, f (force, 20 à 100), t (grain, 50 à 200), e (une seule encre, « #rrggbb » ou rien)} ═════════
@@ -197,5 +212,5 @@
     (ext.diagramPersoExtra = ext.diagramPersoExtra || []).push({id: 'matieres', title: '🧵 ' + i18n('Les matières'), hint: i18n('Le même diagramme, dessiné en craie, en bois, au fil… Les textes et le fond ne changent pas.'), html: matHtml, bind: matBind});
     ext.diagramMatieres = {LIST: Object.entries(MAT).map(([k, [label]]) => [k, label]), clean: cleanMat, finish: matiere, html: matHtml, FONDS};
 
-    ext.diagramEtonnantsD = {LOT, KINDS: ['etcordes', 'etecharpe'], tricot, patron, resume, lainesOf};
+    ext.diagramEtonnantsD = {LOT, KINDS: ['etcordes', 'etecharpe', 'etfrise'], tricot, patron, resume, lainesOf};
 })();

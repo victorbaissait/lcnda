@@ -13,7 +13,7 @@ declare(strict_types=1);
  *    amis, associés… de « 🤝 Son réseau » (sauf les liens affectifs : conflit, rupture…) ; links, les deux.
  *  pid, pa, pb : les fiches, jamais écrites ; une fiche devenue confidentielle depuis sort de la vidéo (hide, heritage-diagram-anime-construit.js).
  * → {rows, total, undated, capped?, estimated? : métiers sans date, placés 30 ans après la naissance (écrit en bas du dessin) ;
- *   limited? : la liste s'arrête là ; of? : sur combien de liens (écrit aussi)}. Tout part dans des images, des vidéos ou un site : JAMAIS un vivant, une fiche, un acte ni un lieu confidentiels, même pour
+ *   limited? : la liste s'arrête là ; of? : sur combien de liens (écrit aussi) ; free? : relations vers un nom sans fiche, laissées de côté (dit à l'écran)}. Tout part dans des images, des vidéos ou un site : JAMAIS un vivant, une fiche, un acte ni un lieu confidentiels, même pour
  *   compter (df_hidden_people, les règles de l'export à partager), et sans moyen de le demander autrement. Lecture seule, requêtes bornées.
  */
 
@@ -48,7 +48,7 @@ function diagram_epoques(PDO $pdo, array $q): array
     $all = array_diff_key(dac_people($pdo), $hidden);
     $in = static fn(int $id): bool => isset($all[$id]) && ($grp === null || isset($grp[$id])) && ($gender === '' || $all[$id]['g'] === $gender);
     $sex = static fn(string $g): string => $g === 'male' ? 'Hommes' : ($g === 'female' ? 'Femmes' : 'Inconnu');
-    $rows = []; $undated = 0; $total = 0; $capped = null; $guess = []; $limited = null; $of = null;
+    $rows = []; $undated = 0; $total = 0; $capped = null; $guess = []; $limited = null; $of = null; $free = 0;
 
     if ($what === 'ages_death' || $what === 'lives') {
         $capped = (int) date('Y') - 100; // les vivants ne sont pas comptés : après cette année de naissance, il ne resterait que ceux qui sont morts jeunes
@@ -137,8 +137,9 @@ function diagram_epoques(PDO $pdo, array $q): array
             }
         }
         if ($what !== 'links_acts' && db_table_exists($pdo, 'person_relations')) {
-            foreach ($pdo->query('SELECT person_id, other_id, rel_type, rel_label, year_from, year_to FROM person_relations WHERE other_id IS NOT NULL ORDER BY id LIMIT 60000') as $r) { // un nom libre n'a pas de fiche : on ne sait pas si la personne vit
+            foreach ($pdo->query('SELECT person_id, other_id, rel_type, rel_label, year_from, year_to FROM person_relations ORDER BY id LIMIT 60000') as $r) {
                 [$role, $back] = DAT_RELATIONS[(string) $r['rel_type']] ?? ['', false]; if ($role === '') { continue; }
+                if (!$r['other_id']) { $free += $in((int) $r['person_id']) ? 1 : 0; continue; } // un nom sans fiche : on ne sait pas si la personne vit, elle ne sort pas ; l'écran dit combien
                 $p = (int) $r['person_id']; $o = (int) $r['other_id']; [$a, $b] = $back ? [$p, $o] : [$o, $p]; // $a : celui qui a ce rôle pour l'autre
                 if ($role === 'parrain' && ($all[$a]['g'] ?? '') === 'female') { $role = 'marraine'; }
                 if ($role === 'autre relation' && trim((string) $r['rel_label']) !== '') { $role = mb_substr(trim((string) $r['rel_label']), 0, 40); }
@@ -154,7 +155,7 @@ function diagram_epoques(PDO $pdo, array $q): array
         }
     }
     if (count($rows) > DAT_MAX) { $limited = DAT_MAX; if (in_array($what, ['ages_death', 'ages_marriage', 'lives'], true)) { $total = DAT_MAX; } }
-    return ['what' => $what, 'rows' => array_slice($rows, 0, DAT_MAX), 'total' => $total, 'undated' => $undated] + ($capped !== null ? ['capped' => $capped] : []) + ($guess ? ['estimated' => array_sum($guess)] : []) + ($limited !== null ? ['limited' => $limited] : []) + ($of !== null ? ['of' => $of] : []);
+    return ['what' => $what, 'rows' => array_slice($rows, 0, DAT_MAX), 'total' => $total, 'undated' => $undated] + ($capped !== null ? ['capped' => $capped] : []) + ($guess ? ['estimated' => array_sum($guess)] : []) + ($limited !== null ? ['limited' => $limited] : []) + ($of !== null ? ['of' => $of] : []) + ($free ? ['free' => $free] : []);
 }
 
 function dat_int(array $q, string $k, int $def, int $min, int $max): int

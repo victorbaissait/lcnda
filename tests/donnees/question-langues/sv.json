@@ -62,10 +62,10 @@
   "ui": ["Hur många barn fick Petrus Mazaud?", "^fråga läst på svenska$", "^Petrus MAZAUD: 2 barn\\.$", "^barn till Petrus MAZAUD"],
   "yes": ["Vem är född i Lille före 1850?", "Vilka anfäder var bagare", "barn till Petrus Mazaud", "När föddes Petrus Mazaud", "Hur många barn fick Petrus Mazaud", "födda 1850"],
   "js": {
-    "first": ["vem", "vilka", "vilken", "vilket", "vad", "hur", "nar", "varfor", "visa", "beratta"],
+    "first": ["vem", "vilka", "vilken", "vilket", "vad", "hur", "nar", "varfor", "beratta"],
     "kin": ["barn", "soner", "dotter", "dottrar", "foraldrar", "far", "mor", "bror", "broder", "syster", "systrar", "syskon", "halvsyskon", "kusin", "kusiner", "farbror", "morbror", "faster", "moster", "mostrar", "fastrar", "syskonbarn", "anfader", "forfader", "anor", "attlingar", "efterkommande", "barnbarn", "barnbarnsbarn", "farfar", "morfar", "farmor", "mormor", "farforaldrar", "morforaldrar", "make", "maka", "hustru", "fru", "gudfar", "gudmor", "gudbarn"],
     "of": ["till", "av"],
-    "event": ["fodd", "fodda", "foddes", "dod", "doda", "dog", "gift", "gifta", "gifte", "dopt", "dopta", "doptes", "begravd", "begravda", "begravdes"],
+    "event": ["fodd", "fodda", "foddes", "dod", "doda", "gift", "gifta", "gifte", "dopt", "dopta", "doptes", "begravd", "begravda", "begravdes"],
     "after": ["i", "pa", "fore", "efter", "mellan", "omkring", "runt", "under", "den"]
   }
 }

@@ -2196,8 +2196,8 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-diagram-course-donnees.js?v=1" defer></script><!-- 🎢 plusieurs données dans une course, 🎞 mettre en mouvement -->
 <script src="assets/js/heritage-diagram-course-mouvement.js?v=1" defer></script><!-- 🎢 l’onglet Mouvement : rythme, numéro 1, année, bulles, placer à la souris -->
 <script src="assets/js/heritage-diagram-course-sorties.js?v=1" defer></script><!-- 🎬 vidéo, GIF, images, fond transparent, 📤 vers tous les outils, 🖱 page à manipuler -->
-<script src="assets/js/heritage-diagram-anime-construit.js?v=4" defer></script><!-- 🎬 diagrammes animés 11 à 20 : arbres, Lexis, spirales, cernes, briques, constellation, cascade, trains, cube, journée -->
-<script src="assets/js/heritage-diagram-anime-temps.js?v=4" defer></script><!-- 📅 diagrammes animés 1 à 10 : classement, radar, rectangles, mots, assemblée, répartitions, accord, réseau, rose des mois, survie -->
+<script src="assets/js/heritage-diagram-anime-construit.js?v=5" defer></script><!-- 🎬 diagrammes animés 11 à 20 : arbres, Lexis, spirales, cernes, briques, constellation, cascade, trains, cube, journée -->
+<script src="assets/js/heritage-diagram-anime-temps.js?v=5" defer></script><!-- 📅 diagrammes animés 1 à 10 : classement, radar, rectangles, mots, assemblée, répartitions, accord, réseau, rose des mois, survie -->
 <script src="assets/js/heritage-diagram-anime-tous.js?v=1" defer></script><!-- 🎬 diagrammes animés 21 et 22 : un diagramme devient un autre, l’entrée en scène de toutes les sortes -->
 <script src="assets/js/heritage-diagram-recit.js?v=3" defer></script><!-- 📖 récit défilant avec des diagrammes (lecture commune avec la Carte-récit : ext.storyKit) -->
 <script src="assets/js/heritage-droit-pouvoir.js?v=4" defer></script>

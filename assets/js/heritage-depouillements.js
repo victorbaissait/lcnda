@@ -289,16 +289,16 @@
             await post('save_archive_digest_page', {archive_digest_id: r.id, old_number: p.number, delete: 1, delete_content: 1}); delete DRAFTS[`${r.id}:${p.number}`]; s.page = (next || prev)?.number || ''; toast('Page supprimée.'); reload();
         });
         // transcription : chaque ligne s'enregistre ; Entrée dans la dernière en crée une nouvelle
-        const lineSave = async (el, l) => { const v = el.value.trim(); if (v === l.content) return; if (!v) return; try { await post('save_archive_digest_transcription_line', {id: l.id, archive_digest_id: r.id, media_id: l.media_id || '', page_number: p.number, line_number: l.line_number, content: v, zone_json: l.zone_json || ''}); l.content = v; } catch (e) { toast(e.message, 'error'); } };
+        const lineSave = async (el, l) => { const v = el.value.trim(); const was = l.content; if (v === was) return; if (!v) return; l.content = v; /* tout de suite : un redessin pendant l'enregistrement remontrait l'ancien texte */ try { await post('save_archive_digest_transcription_line', {id: l.id, archive_digest_id: r.id, media_id: l.media_id || '', page_number: p.number, line_number: l.line_number, content: v, zone_json: l.zone_json || ''}); } catch (e) { if (l.content === v) l.content = was; toast(e.message, 'error'); } };
         body.querySelectorAll('[data-dp-line]').forEach(row => {
             const l = lines.find(x => x.id === Number(row.dataset.dpLine)), ta = row.querySelector('[data-dp-ltext]');
             autosize(ta); ta.addEventListener('input', () => autosize(ta)); ta.addEventListener('blur', () => lineSave(ta, l));
             row.querySelector('[data-dp-ldel]').addEventListener('click', async () => { // H7 : supprimée tout de suite, « ↶ Annuler » la remet telle quelle
                 try { await post('delete_archive_digest_transcription_line', {id: l.id}); } catch (e) { toast(e.message, 'error'); return; }
                 D.lines = D.lines.filter(x => x !== l); paint();
-                let line = l; const again = () => { if (body.isConnected) paint(); };
-                A().undoToast?.('Ligne supprimée', {undo: async () => { const res = await post('save_archive_digest_transcription_line', {archive_digest_id: r.id, media_id: line.media_id || '', page_number: line.page_number ?? p.number, line_number: line.line_number, content: line.content, zone_json: line.zone_json || ''}); line = {...line, id: Number((res.result || res).id)}; D.lines.push(line); D.lines.sort((a, b) => (a.page_number - b.page_number) || (a.line_number - b.line_number)); again(); },
-                    redo: async () => { await post('delete_archive_digest_transcription_line', {id: line.id}); D.lines = D.lines.filter(x => x.id !== line.id); again(); }}); });
+                let line = l; const again = add => { if (D?.row?.id !== r.id) return; D.lines = D.lines.filter(x => x.id !== line.id); if (add) { D.lines.push(line); D.lines.sort((a, b) => (a.page_number - b.page_number) || (a.line_number - b.line_number)); } if (document.querySelector('#workspace .h-dp')) paint(); }; // même dépouillement, encore à l'écran (« body » vient d'être refait)
+                A().undoToast?.('Ligne supprimée', {undo: async () => { const res = await post('save_archive_digest_transcription_line', {archive_digest_id: r.id, media_id: line.media_id || '', page_number: line.page_number ?? p.number, line_number: line.line_number, content: line.content, zone_json: line.zone_json || ''}); line = {...line, id: Number((res.result || res).id)}; again(true); },
+                    redo: async () => { await post('delete_archive_digest_transcription_line', {id: line.id}); again(); }}); });
         });
         const nl = body.querySelector('[data-dp-lnew]');
         nl.addEventListener('keydown', async e => {

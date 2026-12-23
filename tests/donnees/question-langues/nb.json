@@ -61,10 +61,10 @@
   "ui": ["Hvor mange barn fikk Petrus Mazaud?", "^spørsmål lest på norsk$", "^Petrus MAZAUD: 2 barn\\.$", "^barn av Petrus MAZAUD"],
   "yes": ["Hvem ble født i Lille før 1850?", "Hvilke aner var bakere", "barna til Petrus Mazaud", "Når ble Petrus Mazaud født", "Hvor mange barn fikk Petrus Mazaud", "født i 1850"],
   "js": {
-    "first": ["hvem", "hva", "hvilke", "hvilken", "hvilket", "hvor", "nar", "hvordan", "hvorfor", "vis", "fortell"],
+    "first": ["hvem", "hva", "hvilke", "hvilken", "hvilket", "hvor", "nar", "hvordan", "hvorfor", "fortell"],
     "kin": ["barn", "barna", "sonner", "sonnene", "datter", "dotre", "dotrene", "foreldre", "foreldrene", "far", "faren", "mor", "moren", "mora", "bror", "brodre", "brodrene", "soster", "sostre", "sostrene", "sosken", "sosknene", "halvsosken", "fetter", "fettere", "kusine", "kusiner", "soskenbarn", "soskenbarna", "onkel", "onkler", "onklene", "tante", "tanter", "tantene", "nevoer", "nieser", "aner", "anene", "forfedre", "forfedrene", "etterkommere", "etterkommerne", "barnebarn", "barnebarna", "oldebarn", "besteforeldre", "besteforeldrene", "farfar", "morfar", "farmor", "mormor", "bestefar", "bestemor", "oldeforeldre", "ektefelle", "ektefellen", "kone", "kona", "mann", "mannen", "svigerforeldre", "gudfar", "gudfaren", "gudmor", "gudbarn", "arvinger", "arvingene"],
     "of": ["til", "av", "mine", "min", "mi"],
-    "event": ["fodt", "dod", "dode", "gift", "dopt", "begravd", "gravlagt"],
+    "event": ["fodt", "dod", "dode", "dopt", "begravd", "gravlagt"],
     "after": ["i", "pa", "for", "etter", "mellom", "rundt", "omkring", "under", "den"]
   }
 }

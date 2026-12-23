@@ -175,7 +175,7 @@ function ba_dl_step(array $data): array
             $from = $have - $start; $to = min($part['size'] - 1, $from + BA_DL_STEP - 1);
             $bytes = ba_dl_get($part['name'], [$from, $to], BA_DL_STEP + 1024);
             if (strlen($bytes) !== $to - $from + 1) { throw new RuntimeException(i18n_t('Morceau incomplet reçu : réessaie (la reprise garde ce qui est déjà là).')); }
-            $out = fopen($path, 'ab'); fwrite($out, $bytes); fclose($out);
+            require_once __DIR__ . '/fichier_recu.php'; received_file_append($path, $bytes);
             clearstatcache(true, $path);
             return ['received' => filesize($path), 'size' => $size, 'done' => filesize($path) >= $size];
         }

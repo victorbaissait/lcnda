@@ -671,7 +671,7 @@
             try {
                 const x = await post('colis_remove_all', {colis_id: cid});
                 for (const it of x.extras || []) { const ty = TYPES.get(it.type); try { await ty?.removeItem?.(it.ref); } catch (_) {} }
-                undoToast(T('🧹 {n} éléments retirés', {n: x.undone}), {icon: '🧹', undo: x.can_reimport ? async () => { const rx = RX.get(cid); await post('colis_reimport', {colis_id: cid, password: rx?.password || ''}); ext.maintenance[TAB](); } : null});
+                undoToast([T('🧹 {n} éléments retirés', {n: x.undone}), x.kept ? T('{n} gardés : tu t’en es servi depuis.', {n: x.kept}) : ''].filter(Boolean).join(' · '), {icon: '🧹', undo: x.can_reimport ? async () => { const rx = RX.get(cid); await post('colis_reimport', {colis_id: cid, password: rx?.password || ''}); ext.maintenance[TAB](); } : null});
                 ext.maintenance[TAB]();
             } catch (err) { toast(err.message, 'error'); }
         });

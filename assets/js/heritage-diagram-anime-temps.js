@@ -456,8 +456,8 @@
         host.append(d); const msg = d.querySelector('[data-epo-msg]'), go = d.querySelector('[data-epo-go]');
         go.addEventListener('click', async () => { const sl = d.querySelector('[data-epo-what]'), what = sl.value, label = sl.selectedOptions[0].textContent; go.disabled = true; msg.textContent = i18n('Lecture de ta généalogie…');
             try { const r = await A().api('diagram_epoques', {what: kind === 'monthrose' ? 'months' : what, ...(TOPN[kind] ? {top: TOPN[kind], others: kind === 'treemap' ? 1 : 0} : {}), ...(kind === 'network' ? {top: d.querySelector('[data-epo-top]').value} : {}), ...(sex ? {gender: d.querySelector('[data-epo-sex]').value} : {}), ...(ext.diagramAppOpts?.extra?.() || {})});
-                if (r?.error) throw new Error(r.error); if (!r?.rows?.length) throw new Error(i18n('Aucune donnée avec une année (sans date : {n}).', {n: r?.undated || 0}));
-                const s = fill(io.spec(), what, r, label), D = prep(s); io.apply(s); A()?.toast?.(D.why !== undefined ? '⚠️ ' + D.why : i18n('{n} données de {a} à {b} : ▶ sous l’aperçu.', {n: fmt(r.total), a: Y(D.from), b: Y(D.to)}) + (r.undated && kind !== 'network' ? ' ' + i18n('Sans date, laissées de côté : {n}.', {n: fmt(r.undated)}) : ''), D.why !== undefined ? 'error' : undefined); }
+                if (r?.error) throw new Error(r.error); const free = r?.free ? ' ' + i18n('Noms sans fiche, laissés de côté : {n}.', {n: fmt(r.free)}) : ''; if (!r?.rows?.length) throw new Error(i18n('Aucune donnée avec une année (sans date : {n}).', {n: r?.undated || 0}) + free);
+                const s = fill(io.spec(), what, r, label), D = prep(s); io.apply(s); A()?.toast?.(D.why !== undefined ? '⚠️ ' + D.why : i18n('{n} données de {a} à {b} : ▶ sous l’aperçu.', {n: fmt(r.total), a: Y(D.from), b: Y(D.to)}) + (r.undated && kind !== 'network' ? ' ' + i18n('Sans date, laissées de côté : {n}.', {n: fmt(r.undated)}) : '') + free, D.why !== undefined ? 'error' : undefined); }
             catch (e) { msg.textContent = '⚠️ ' + (e.message || e); } finally { go.disabled = false; } });
     }
 

@@ -155,7 +155,7 @@
         const before = ed.site.avb ? JSON.parse(JSON.stringify(ed.site.avb)) : undefined;
         if (JSON.stringify(before) === JSON.stringify(v)) return;
         ed.site.avb = v; ed.changed(true);
-        if (label) A().undoToast?.(i18n(label), {undo: () => { if (before === undefined) delete ed.site.avb; else ed.site.avb = before; ed.changed(true); }, redo: () => { ed.site.avb = v; ed.changed(true); }});
+        if (label) ed.undoPart(i18n(label), () => ed.site.avb, x => { if (x === undefined) delete ed.site.avb; else ed.site.avb = x; ed.changed(true); }, before);
     }
     function setPage(ed, idx, html, css, label) {
         const p = ed.site.pages[idx]; if (!p) return;
@@ -306,7 +306,7 @@
                     if (b.matches('[data-avb-eadd]')) { e.preventDefault(); const t = d.querySelector('[name=etext]').value.trim(); if (!t) return UI().fail?.(d.querySelector('[name=etext]'), i18n('⛔ Recopie le message.'));
                         v.contact.entries.unshift({name: d.querySelector('[name=ename]').value.trim(), text: t, date: today()}); d.querySelector('[name=etext]').value = ''; d.querySelector('[name=ename]').value = ''; d.querySelector('[data-avb-entries]').innerHTML = entriesHtml(); apply(f, true); return; }
                     if (b.matches('[data-avb-edel]')) { e.preventDefault(); const i = +b.closest('[data-avb-e]').dataset.avbE, old = v.contact.entries[i]; v.contact.entries.splice(i, 1); d.querySelector('[data-avb-entries]').innerHTML = entriesHtml(); apply(f, true);
-                        A().undoToast?.(i18n('Message retiré'), {undo: () => { v.contact.entries.splice(i, 0, old); if (d.isConnected) { d.querySelector('[data-avb-entries]').innerHTML = entriesHtml(); apply(f, true); } else setAvb(ed, clean({...clean(ed.site.avb), contact: {...v.contact}}), ''); }}); }
+                        A().undoToast?.(i18n('Message retiré'), {undo: () => { if (ed.closed) throw new Error(i18n('Le site est fermé.')); const cur = d.isConnected ? v : clean(ed.site.avb), L = cur.contact.entries; if (L.some(x => JSON.stringify(x) === JSON.stringify(old))) return {already: true}; L.splice(i, 0, old); if (d.isConnected) { d.querySelector('[data-avb-entries]').innerHTML = entriesHtml(); apply(f, true); } else setAvb(ed, cur, ''); }}); }
                 });
             },
             onSubmit: f => apply(f) ? true : false});

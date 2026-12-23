@@ -171,7 +171,7 @@ function merge_gedcom_apply(PDO $main, array $data): never
     $dir = DATA_DIR . '/backups';
     if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) { throw new RuntimeException('Impossible de créer le dossier de sauvegarde.'); }
     $backup = 'genealogie-backup-' . date('Ymd-His') . '-' . bin2hex(random_bytes(2)) . '-avant-fusion.db';
-    $main->exec('VACUUM main INTO ' . $main->quote($dir . '/' . $backup));
+    db_copy_to($main, $dir . '/' . $backup); // écrite à côté puis renommée : disque plein, pas de copie coupée
     $map = []; $sameTargets = []; $touched = []; $newIds = []; $skipped = []; $stats = ['added' => 0, 'completed' => 0, 'ignored' => 0, 'events' => 0, 'families' => 0, 'children_links' => 0, 'notes' => 0];
     $main->beginTransaction();
     try {

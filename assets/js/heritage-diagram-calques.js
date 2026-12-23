@@ -410,7 +410,9 @@
         // un fond pas encore chargé (carte colorée) : on attend qu'il arrive
         for (let i = 0; i < 40 && /data-geo-wait=/.test(R().svg(s0)); i++) await new Promise(r => setTimeout(r, 150));
         const o = s0.o || {}, s1 = {...s0, o: {...o, cq: {...(cqOf(o) || {}), ord: layerKeys(s0)}}};
-        const svg = R().svg(s1), doc = new DOMParser().parseFromString(svg, 'image/svg+xml'), top = doc.documentElement;
+        // 🎨 chaque morceau du dessin (une barre, un nom, une ville) arrive avec son nom : on le retrouve dans la liste des objets (app-refaire-core.js)
+        const mk = R().marked ? R().marked(() => R().svg(s1)) : null, svg = mk ? mk.out : R().svg(s1), doc = new DOMParser().parseFromString(svg, 'image/svg+xml'), top = doc.documentElement;
+        if (mk?.pieces.length) { const nm = new Map(mk.pieces.map(p => [p.key, p.name])); top.querySelectorAll('[data-rk]').forEach(n => { const v = nm.get(n.getAttribute('data-rk')); if (v && !n.hasAttribute('data-pn')) n.setAttribute('data-pn', v); n.removeAttribute('data-rk'); }); }
         const vb = String(top.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number), W = vb[2] || 900, H = vb[3] || 600;
         const ser = new XMLSerializer(), defs = [...top.querySelectorAll('defs')].map(d => ser.serializeToString(d)).join('');
         const head = `<svg xmlns="${SVGNS}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="${esc(top.getAttribute('font-family') || '')}" color="${esc(top.getAttribute('color') || '#1d1d1f')}">`;

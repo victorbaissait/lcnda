@@ -50,10 +50,10 @@
     const el = (tag, at = {}, kids = []) => { const n = {tag, raw: '', kids, at: new Map(), dirty: true}; Object.entries(at).forEach(([k, v]) => { if (v !== null && v !== undefined && v !== '') n.at.set(k, esc(v)); }); return n; };
     function write(n, out = []) {
         if (typeof n === 'string') { out.push(n); return out; }
-        const kids = n.kids || [];
-        if (n.tag !== '#') { if (n.dirty) out.push(`<${n.tag}`, ...[...attrs(n)].map(([k, v]) => ` ${k}="${v.replace(/"/g, '&quot;')}"`), kids.length ? '>' : '/>'); else out.push(n.self && kids.length ? n.raw.replace(/\s*\/>$/, '>') : n.raw); }
+        const kids = n.kids || [], full = kids.length || (n.raw && !n.self); // <rect …></rect> reste écrit ainsi
+        if (n.tag !== '#') { if (n.dirty) out.push(`<${n.tag}`, ...[...attrs(n)].map(([k, v]) => ` ${k}="${v.replace(/"/g, '&quot;')}"`), full ? '>' : '/>'); else out.push(n.self && kids.length ? n.raw.replace(/\s*\/>$/, '>') : n.raw); }
         for (const k of kids) write(k, out);
-        if (n.tag !== '#' && (n.dirty ? kids.length : !n.self || kids.length)) out.push(`</${n.tag}>`);
+        if (n.tag !== '#' && full) out.push(`</${n.tag}>`);
         return out;
     }
     const str = n => write(n).join('');
@@ -206,7 +206,7 @@
     /** les retouches sûres et rangées ; null s'il n'y en a pas. looks : sans ce qui ne vaut que pour ces chiffres-là (pour un style) */
     function clean(rd) {
         const m = rd && typeof rd === 'object' && rd.m && typeof rd.m === 'object' && !Array.isArray(rd.m) ? rd.m : null; if (!m) return null; const out = {}; let n = 0, img = 0;
-        for (const [k, v] of Object.entries(m)) { if (n >= KMAX) break; const key = k.endsWith(':*') ? keyOf(k.slice(0, -2)) + ':*' : k.replace(/[^a-z0-9:_.~-]/g, '').slice(0, 90), c = key && key !== ':*' ? cleanOne(v) : null; if (!c) continue; if (c.img) { img += c.img.href.length; if (img > IMGS) { delete c.img; if (!Object.keys(c).length) continue; } } out[key] = c; n++; }
+        for (const [k, v] of Object.entries(m)) { if (n >= KMAX) break; const key = k.endsWith(':*') ? keyOf(k.slice(0, -2)) + ':*' : k.replace(/[^a-z0-9:_.~-]/g, '').slice(0, 90), c = key && key !== ':*' ? cleanOne(v) : null; if (!c) continue; if (key.endsWith(':*')) { delete c.t; delete c.w; if (!Object.keys(c).length) continue; } /* un même texte partout n'a pas de sens */ if (c.img) { img += c.img.href.length; if (img > IMGS) { delete c.img; if (!Object.keys(c).length) continue; } } out[key] = c; n++; }
         const W = Math.round(Number(rd.W)); return n ? {v: 1, ...(W >= 200 && W <= 8000 ? {W} : {}), m: out} : null;
     }
     const looksOnly = rd => { const c = clean(rd); if (!c) return null; const m = {}; Object.entries(c.m).forEach(([k, v]) => { if (k.endsWith(':*') || !k.includes(':')) { const {t, w, img, iw, ...x} = v; if (Object.keys(x).length) m[k] = x; } }); return Object.keys(m).length ? {v: 1, ...(c.W ? {W: c.W} : {}), m} : null; };

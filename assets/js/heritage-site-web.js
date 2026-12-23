@@ -533,7 +533,7 @@
             const C = window.LCNDA_EXT?.cadres; if (!C) return;
             const before = C.clean(this.site.theme.cadre);
             const put = st => { if (C.isEmpty(st)) delete this.site.theme.cadre; else this.site.theme.cadre = C.clean(st); this.changed(true); this.pushCss(); };
-            C.editor(anchor, before, put, {title: i18n('tous les blocs du site'), head: false, onClose: (st, changed) => { if (changed) A().undoToast?.(i18n('Cadre de tous les blocs changé'), {undo: () => put(before)}); }});
+            C.editor(anchor, before, put, {title: i18n('tous les blocs du site'), head: false, onClose: (st, changed) => { if (changed) this.undoPart(i18n('Cadre de tous les blocs changé'), () => C.clean(this.site.theme.cadre), put, before); }});
         }
         srcdoc() {
             const k = K(), origin = location.origin, play = this.mode === 'play';
@@ -1713,6 +1713,12 @@
             this.hist.commit(); const now = () => JSON.stringify({...this.site, frozen: undefined}), after = now(), pi = this.pageIdx; let before = '';
             const at = s => { if (this.closed) throw new Error(i18n('Le site est fermé.')); if (now() !== s) throw new Error(i18n('d’autres changements ont suivi : utilise ↶ dans la barre de l’outil')); };
             A().undoToast?.(text, {undo: () => { at(after); this.pageIdx = pi; this.undo(); before = now(); then?.(); }, redo: () => { at(before); this.redo(); then?.(); }});
+        }
+        /** le même message pour un morceau du site (réglages, cadre) qui a pu changer en plusieurs pas : get() le lit, put(valeur) le remet ; refusé si ce morceau a changé depuis */
+        undoPart(text, get, put, before) {
+            const J = v => JSON.stringify(v ?? null), was = J(before), is = J(get());
+            const go = (from, to) => () => { if (this.closed) throw new Error(i18n('Le site est fermé.')); const n = J(get()); if (n === to) return {already: true}; if (n !== from) throw new Error(i18n('d’autres changements ont suivi : utilise ↶ dans la barre de l’outil')); put(JSON.parse(to) ?? undefined); };
+            A().undoToast?.(text, {undo: go(is, was), redo: go(was, is)});
         }
         afterRestore() { this.dirty = true; UI()?.savedStatus?.(this.dlg, 'dirty'); this.paintPages(); this.paintLeft(); this.paintPanel(); this.code.value = this.codeValue(); this.reload(); this.whereText(); }
 

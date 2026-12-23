@@ -1143,10 +1143,11 @@ function colis_extract(array $rx, array $pieces, string $ext, string $sha, strin
             $z = new ZipArchive(); if ($z->open($rx['parts'][$n], ZipArchive::RDONLY) !== true) { throw new ColisRefuse(i18n_t('La part {n} est abîmée : redemande seulement celle-là.', ['n' => $n])); }
             if ($pw !== '') { $z->setPassword($pw); }
             $fp = $z->getStream($p); if (!$fp) { $z->close(); throw new ColisRefuse(i18n_t('La part {n} est abîmée : redemande seulement celle-là.', ['n' => $n])); }
-            while (!feof($fp)) { $b = fread($fp, 1048576); if ($b === false || $b === '') { break; } hash_update($h, $b); fwrite($out, $b); }
+            while (!feof($fp)) { $b = fread($fp, 1048576); if ($b === false || $b === '') { break; } hash_update($h, $b); if (fwrite($out, $b) !== strlen($b)) { throw new ColisRefuse('Pas assez de place sur le disque.'); } }
             fclose($fp); $z->close();
         }
-    } finally { fclose($out); }
+        $all = true;
+    } finally { fclose($out); if (empty($all)) { @unlink($dest); } } // arrêté en route : pas de moitié de photo dans les médias
     if (!hash_equals($sha, hash_final($h))) { @unlink($dest); throw new ColisRefuse('Un fichier du colis ne correspond pas à son empreinte : redemande le colis.'); }
     if (!colis_magic_ok($dest, $ext)) { @unlink($dest); return ''; }
     return $name;
@@ -1339,6 +1340,46 @@ function colis_extra_done(PDO $pdo, array $d): array
     return ['ok' => true];
 }
 
+/**
+ * Ce qui est venu du colis et que tu as fait tien depuis : une personne reliée à ta famille, complétée ou corrigée ; une photo mise sur une autre
+ * fiche, dans un autre album, relue… Cela reste, avec ce qui y est accroché. Rend ['person' => [n° => true], 'media' => [n° => true]].
+ */
+function colis_adopted(PDO $pdo, array $steps, string $since): array
+{
+    require_once __DIR__ . '/fusion_fiches.php'; require_once __DIR__ . '/media_sert_ailleurs.php';
+    $names = ['media' => 'media', 'person' => 'persons', 'media_tag' => 'media_tags', 'media_link' => 'media_links', 'event' => 'events', 'album' => 'photo_albums', 'recueil' => 'recueils', 'basket' => 'cx_baskets', 'investigation_media' => 'investigation_media', 'investigation' => 'investigations'];
+    $own = []; foreach ($steps as [$t, $id]) { if (isset($names[$t])) { $own[$names[$t]][(int) $id] = true; } }
+    $in = ['album_id' => 'photo_albums', 'recueil_id' => 'recueils', 'basket_id' => 'cx_baskets', 'investigation_id' => 'investigations'];
+    $mine = static function (string $table, array $row) use ($own, $in): bool { // une ligne du colis lui-même, ou rangée dans un album, un recueil… du colis
+        if (isset($own[$table][(int) ($row['id'] ?? 0)])) { return true; }
+        foreach ($in as $c => $t) { if (isset($row[$c], $own[$t][(int) $row[$c]])) { return true; } }
+        return ($row['collection_type'] ?? '') === 'recueil' && isset($own['recueils'][(int) ($row['collection_id'] ?? 0)]);
+    };
+    $out = ['person' => [], 'media' => []];
+    foreach (['person' => 'persons', 'media' => 'media'] as $kind => $root) {
+        $ids = array_keys($own[$root] ?? []); if (!$ids) { continue; }
+        foreach (array_chunk($ids, 500) as $part) {
+            $list = implode(',', $part);
+            foreach ([...ff_refs($pdo, $kind), ...($kind === 'media' ? [['persons', 'portrait_media_id', null]] : [])] as [$table, $col, $type]) {
+                if (preg_match(MSA_TECHNIQUE, $table) || preg_match('/^(colis_|person_views|element_visibility)/', $table)) { continue; }
+                foreach ($pdo->query('SELECT * FROM ' . ff_q($table) . ' WHERE ' . ff_q($col) . " IN ({$list})" . ($type !== null ? ' AND ' . ff_q($type) . '=' . $pdo->quote($kind) : ''))->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                    if (!$mine($table, $row)) { $out[$kind][(int) $row[$col]] = true; }
+                }
+            }
+            $q = $pdo->prepare("SELECT DISTINCT entity_id FROM change_log WHERE entity_type=? AND action='update' AND created_at>? AND entity_id IN ({$list})"); $q->execute([$kind, $since]);
+            foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $id) { $out[$kind][(int) $id] = true; }
+        }
+    }
+    foreach (array_chunk(array_keys($own['events'] ?? []), 500) as $part) { // un événement reçu puis corrigé : sa personne est à toi
+        $q = $pdo->prepare("SELECT DISTINCT e.person_id FROM events e JOIN change_log c ON c.entity_type='event' AND c.entity_id=e.id AND c.action='update' AND c.created_at>? WHERE e.id IN (" . implode(',', $part) . ')'); $q->execute([$since]);
+        foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $id) { if (isset($own['persons'][(int) $id])) { $out['person'][(int) $id] = true; } }
+    }
+    foreach (array_keys($out['person']) as $p) { // les photos du colis posées sur une personne qui reste
+        foreach ($pdo->query("SELECT media_id FROM media_links WHERE entity_type='person' AND entity_id=" . (int) $p)->fetchAll(PDO::FETCH_COLUMN) as $id) { if (isset($own['media'][(int) $id])) { $out['media'][(int) $id] = true; } }
+    }
+    return $out;
+}
+
 /** ↶ / 🧹 : tout ce qui est venu d'un colis repart, dans l'ordre inverse */
 function colis_undo_log(PDO $pdo, int $logId): array
 {
@@ -1348,11 +1389,17 @@ function colis_undo_log(PDO $pdo, int $logId): array
     if ($r['state'] === 'undone') { throw new ColisRefuse('Ce colis a déjà été retiré.'); }
     $u = json_decode((string) $r['undo_json'], true) ?: [];
     $tables = ['media_tag' => 'media_tags', 'media_link' => 'media_links', 'event' => 'events', 'place' => 'places', 'album' => 'photo_albums', 'text' => 'text_documents', 'basket' => 'cx_baskets', 'investigation_media' => 'investigation_media', 'investigation' => 'investigations'];
-    $n = 0;
+    $n = 0; $kept = 0;
     function_exists('begin_write_transaction') ? begin_write_transaction($pdo) : $pdo->beginTransaction();
     try {
-        foreach (array_reverse(is_array($u['steps'] ?? null) ? $u['steps'] : []) as [$t, $id]) {
+        $steps = is_array($u['steps'] ?? null) ? $u['steps'] : []; $adopted = colis_adopted($pdo, $steps, gmdate('Y-m-d H:i:s', strtotime((string) $r['at']) ?: 0));
+        $row = static function (string $table, int $id) use ($pdo): array { $s = $pdo->prepare("SELECT * FROM {$table} WHERE id=?"); $s->execute([$id]); return $s->fetch(PDO::FETCH_ASSOC) ?: []; };
+        foreach (array_reverse($steps) as [$t, $id]) {
             $id = (int) $id;
+            if (isset($adopted[$t][$id])) { $kept++; continue; } // fait tien depuis : reste
+            if ($t === 'event' && isset($adopted['person'][(int) ($row('events', $id)['person_id'] ?? 0)])) { continue; }
+            if ($t === 'media_link' && ($l = $row('media_links', $id)) && isset($adopted['media'][(int) $l['media_id']]) && ($l['entity_type'] ?? '') === 'person' && isset($adopted['person'][(int) $l['entity_id']])) { continue; }
+            if ($t === 'media_tag' && ($l = $row('media_tags', $id)) && isset($adopted['media'][(int) $l['media_id']]) && (!(int) ($l['person_id'] ?? 0) || isset($adopted['person'][(int) $l['person_id']]))) { continue; }
             if ($t === 'media') { foreach (['media_links' => 'media_id=?', 'media_tags' => 'media_id=?', 'photo_album_items' => 'media_id=?', 'recueil_images' => 'media_id=?', 'family_collection_media' => 'media_id=?', 'colis_media_meta' => 'media_id=?', 'cx_basket_items' => "kind='media' AND ref_id=?"] as $tb => $w) { if (colis_has_table($pdo, $tb)) { $pdo->prepare("DELETE FROM $tb WHERE $w")->execute([$id]); } } $pdo->prepare('DELETE FROM media WHERE id=?')->execute([$id]); }
             elseif ($t === 'person') { foreach (['media_links' => "entity_type='person' AND entity_id=?", 'media_tags' => 'person_id=?', 'events' => 'person_id=?'] as $tb => $w) { if (colis_has_table($pdo, $tb)) { $pdo->prepare("DELETE FROM $tb WHERE $w")->execute([$id]); } } $pdo->prepare('DELETE FROM persons WHERE id=?')->execute([$id]); }
             elseif ($t === 'recueil') { foreach (['recueil_images', 'recueil_pages', 'recueil_versions'] as $tb) { $pdo->prepare("DELETE FROM $tb WHERE recueil_id=?")->execute([$id]); } $pdo->prepare("DELETE FROM family_collection_media WHERE collection_type='recueil' AND collection_id=?")->execute([$id]); $pdo->prepare('DELETE FROM recueils WHERE id=?')->execute([$id]); }
@@ -1369,7 +1416,7 @@ function colis_undo_log(PDO $pdo, int $logId): array
     } catch (Throwable $e) { if ($pdo->inTransaction()) { $pdo->rollBack(); } throw $e; }
     foreach (is_array($u['files'] ?? null) ? $u['files'] : [] as $f) { if (preg_match('/^[a-f0-9]{32}\.[a-z0-9]{2,5}$/', (string) $f)) { lot_drop_file($pdo, (string) $f); } }
     $j = json_decode((string) $r['items_json'], true) ?: [];
-    return ['undone' => $n, 'colis_id' => $r['colis_id'], 'extras' => is_array($j['extras'] ?? null) ? $j['extras'] : []];
+    return ['undone' => $n, 'kept' => $kept, 'colis_id' => $r['colis_id'], 'extras' => is_array($j['extras'] ?? null) ? $j['extras'] : []];
 }
 function colis_undo(PDO $pdo, array $d): array { return colis_undo_log($pdo, safe_int($d['log_id'] ?? 0)); }
 function colis_remove_all(PDO $pdo, array $d): array
@@ -1380,8 +1427,8 @@ function colis_remove_all(PDO $pdo, array $d): array
     // toutes les fois où ce colis a été rangé (le plus récent d'abord)
     $s = $pdo->prepare("SELECT id FROM colis_log WHERE dir='recv' AND colis_id=? AND state='ok' ORDER BY id DESC"); $s->execute([$cid]); $ids = array_map('intval', $s->fetchAll(PDO::FETCH_COLUMN)); $s->closeCursor();
     if (!$ids) { throw new ColisRefuse('Rien de ce colis n’est rangé.'); }
-    $out = ['undone' => 0, 'colis_id' => $cid, 'extras' => []];
-    foreach ($ids as $id) { $r = colis_undo_log($pdo, $id); $out['undone'] += (int) $r['undone']; $out['extras'] = array_merge($out['extras'], $r['extras']); }
+    $out = ['undone' => 0, 'kept' => 0, 'colis_id' => $cid, 'extras' => []];
+    foreach ($ids as $id) { $r = colis_undo_log($pdo, $id); $out['undone'] += (int) $r['undone']; $out['kept'] += (int) $r['kept']; $out['extras'] = array_merge($out['extras'], $r['extras']); }
     return $out + ['can_reimport' => is_dir(colis_dir('colis-recus') . '/' . $cid)];
 }
 /** ↶ après 🧹 : on range de nouveau, avec les mêmes choix (les parts reçues sont gardées 30 jours) */

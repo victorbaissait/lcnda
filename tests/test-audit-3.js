@@ -229,6 +229,14 @@ echo '#R#', json_encode($R, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JS
         assert.deepEqual(r.map(x => [x.key, x.fields.map(f => f.key)]), [['x_ok', ['f1']]]);
     });
 
+    await t('5e. 🗺 « Ouvrir une vue copiée » : un code mal fait ne bloque ni la carte ni la liste des options', () => {
+        const code = v => Buffer.from(JSON.stringify({v: 1, ...v}), 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        for (const [v, name, n] of [[{x: [null]}, '', 0], [{x: [{id: 'b', name: 'x', effect: 'filter', conds: 'oups'}]}, '', 1], [{x: [{id: 'c', name: 'x', effect: 'filter', conds: [null]}]}, '', 1], [{s: {mapSurname: {a: 1}, mapZoom: [3]}}, '', 0],
+            [{s: {mapSurname: 'MAZAUD'}, x: [{id: 'a', name: 'Mes meuniers', effect: 'filter', conds: [{f: 'surname', op: 'is', v: 'MAZAUD'}]}]}, 'MAZAUD', 1]]) {
+            const w = page(['heritage-carte-options-plus.js']), st = {module: 'personnes'}; w.LCNDA_APP = {state: st, persistUiState() {}, setModule() {}, toast() {}}; const O = w.LCNDA_EXT.carteOptionsPlus;
+            assert.equal(O.applyView(code(v)), true); assert.equal(st.mapSurname, name); assert.equal(O.entries().filter(x => String(x.k).startsWith('c:')).length, n);
+        }
+    });
     /* ═════════ 6. 📈 les diagrammes ═════════ */
     await t('6. 📈 Une étiquette « 10 $& puis 5 $` » ressort entière ; les cartes à motifs font un fichier lisible', async () => {
         const label = 'Loyer 10 $& puis 5 $` fin', s = String(R.svg({kind: 'chrono', o: {uncertain: true}, rows: [{date: 'vers 1850', label}, {date: '1860', label: 'b'}]}, 700)); assert.ok(s.includes('Loyer 10 $&amp; puis 5 $` fin'), (/<title>[^<]*/.exec(s) || [''])[0]);
@@ -253,6 +261,18 @@ echo '#R#', json_encode($R, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JS
             await t('6c. 🖼 Un dessin copié de la page avec une espace insécable et un caractère invisible devient une image', async () => {
                 const r = await pg.evaluate(async () => { const box = document.createElement('div'); box.innerHTML = '<svg viewBox="0 0 40 20" width="40" height="20"><text x="2" y="12">Zo\u0002é&nbsp;!</text></svg>'; document.body.appendChild(box);
                     const c = await window.LCNDA_EXT.v2bToLayout.svgToCanvas(new XMLSerializer().serializeToString(box.firstChild), 40, 20).catch(e => ({width: 'non : ' + e.message})); return c.width; }); assert.equal(r, 40);
+            });
+            await t('6d. 🕰 💎 « Image (PNG) » de la chronologie et de « Mes trésors » : le navigateur de l’app rend bien une image', async () => {
+                const one = (f, from) => { const s = js(f), i = s.indexOf(from); assert.ok(i >= 0, from); return s.slice(i, s.indexOf('\n    }\n', i) + 7); };
+                const r = await pg.evaluate(async ([chrono, mine]) => {
+                    const box = document.createElement('div'); box.id = 'chrono-body'; box.innerHTML = '<div class="chrono-bars-inner"><p>1850&nbsp;: naissance de Zoé<br>à Tulle</p></div>'; document.body.appendChild(box); const say = s => s, out = {};
+                    const ask = async (k, fn) => { try { const b = await fn(); out[k] = b.type + (b.size > 200 ? '' : ' vide'); } catch (e) { out[k] = 'non : ' + e.message; } };
+                    await ask('chrono', () => new Function('$', 'T', 'A', chrono + '\nreturn pngBlob;')(q => document.querySelector(q), say, () => ({graphExportCss: () => 'p{color:#000}'}))(1));
+                    const host = document.createElement('div'); host.innerHTML = '<p>Les moulins de la Corrèze&nbsp;<br>1850</p>'; const I = {id: 1, name: 'Mes moulins', icon: '💎', data: {}};
+                    await ask('tresor', async () => (await new Function('outNode', 'printCss', 'esc', 'i18n', 'T', mine + '\nreturn pngBlob;')(async () => ({it: I, page: {remove() {}}, host}), () => '', say, say, () => ({canvasPng: c => new Promise((ok, ko) => { try { c.toBlob(b => (b ? ok(b) : ko(new Error('vide'))), 'image/png'); } catch (e) { ko(e); } })}))(1)).blob);
+                    return out;
+                }, [one('app-chronologie.js', '    async function pngBlob('), one('heritage-tresors-mes-atelier.js', '    async function pngBlob(')]);
+                assert.deepEqual(r, {chrono: 'image/png', tresor: 'image/png'});
             });
         } finally { await br.close(); srv.close(); }
     }

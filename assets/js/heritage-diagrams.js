@@ -1005,7 +1005,7 @@
     }
     async function importFile(file) {
         if (!file) return; if (file.size > 3e6) return toast('Fichier trop gros.', 'error');
-        try { const j = JSON.parse(await file.text()); if (!j || !j.lcnda_diagram || !R().KINDS[j.kind]) throw new Error('Ce fichier n’est pas un diagramme.');
+        try { const j = await file.text().then(JSON.parse).catch(() => null); if (!j || !j.lcnda_diagram || !R().KINDS[j.kind]) throw new Error('Ce fichier n’est pas un diagramme.');
             const r = await post('save_diagram', {name: String(j.name || 'Diagramme importé').slice(0, 200), kind: j.kind, spec: j.spec && typeof j.spec === 'object' ? j.spec : {}});
             await list(true); openDiagram(Number(r.result?.id)); toast('Diagramme importé.'); }
         catch (e) { toast(e.message, 'error'); }

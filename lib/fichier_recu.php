@@ -16,6 +16,29 @@ function received_file_keep(string $tmp, string $dest): bool
     return false;
 }
 
+/** Remplace un fichier d'un seul coup : le nouveau contenu est écrit à côté, en entier, puis renommé. Faux : l'ancien fichier est resté tel quel (plus de place…). */
+function file_replace_bytes(string $path, string $bytes): bool
+{
+    $part = $path . '.part';
+    if ($bytes !== '' && @file_put_contents($part, $bytes) === strlen($bytes)) {
+        for ($i = 0; $i < 10; $i++) { if (@rename($part, $path)) { return true; } usleep(50000); } // Windows : pas pendant que le fichier est lu
+    }
+    @unlink($part);
+    return false;
+}
+
+/**
+ * Ajoute un morceau téléchargé au bout de son fichier. Plus de place : une erreur qui le dit (sinon le fichier n'avance plus et la page
+ * redemande sans fin le même morceau) ; ce qui est déjà écrit reste, la reprise repart de là.
+ */
+function received_file_append(string $path, string $bytes): void
+{
+    $out = @fopen($path, 'ab'); $n = $out ? (int) @fwrite($out, $bytes) : 0;
+    if ($out) { fclose($out); }
+    clearstatcache(true, $path);
+    if ($n !== strlen($bytes)) { throw new RuntimeException(i18n_t('Pas assez de place sur le disque.')); }
+}
+
 /**
  * Un fichier qui s'arrête avant sa fin (copie d'une clé USB ou téléchargement coupé en route) ? Seulement les formats qui disent
  * où ils finissent, et seulement ses en-têtes : rien n'est décodé. Dans le doute, la réponse est non.

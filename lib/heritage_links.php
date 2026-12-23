@@ -562,6 +562,17 @@ function ask_question_fr(PDO $pdo, string $question, int $personId = 0, string $
         $q = substr_replace($q, $name, (int) $c['start'], (int) $c['len']); $personId = $ids[0];
         $rw['notes'][] = i18n_t('« {a} » = {name}', ['a' => $c['said'], 'name' => $name]);
     }
+    // « quand est né le père de Sophie Durand », « où est née ma mère » : d'abord cette personne, puis la question sur elle (pas sur Sophie, ni sur « moi »)
+    if (preg_match('/^\W*(?:dis[- ]moi\s+|sais[- ]tu\s+)?(?:quand|o[uù]|en quelle ann[ée]e|(?:[àa] )?quel [âa]ge|combien de temps|(?:quelle est )?la date|date)(?![\p{L}])/iu', $q)
+        && ($rel = question_relation($pdo, $q, ' ' . strtolower(ascii_fold($q)) . ' ', $personId)) && !empty($rel['person']) && !in_array($rel['relation'], ['ancestors_of', 'descendants'], true)
+        && preg_match($spot = '/(?<![\p{L}])(?:(?:l[ea]s?|l[\'’]|une?)\s*(?:de|d[\'’]|du)(?![\p{L}])|(?:de|du|d[\'’])(?=\s*(?:$|[?.!,;]|(?:à|a|était|est|a été|n[ée]e?|morte?|mari[ée]e?)(?![\p{L}]))))/iu', $rel['rest'])) {
+        $in = ask_question_base($pdo, 'les ' . $rel['labels'][1] . ' ' . question_de($rel['name']), (int) $rel['person'], $placeKey);
+        $ids = array_values(array_unique(array_map('intval', array_column($in['people'] ?? [], 'id'))));
+        $name = count($ids) === 1 && isset(qm_people($pdo)[$ids[0]]) ? qm_name(qm_people($pdo)[$ids[0]]) : '';
+        if ($name === '' || qm_find_people($pdo, $name) !== [$ids[0]]) { return $finish($in); } // personne, plusieurs, ou un homonyme : la liste des proches, jamais une date fausse
+        $rw['notes'][] = i18n_t('« {a} » = {name}', ['a' => function_exists('qi_fr') && !qi_fr() ? i18n_t('{what} de {name}', ['what' => i18n_t($rel['labels'][1], ['n' => 1], 'parenté'), 'name' => $rel['name']]) : $rel['labels'][0] . ' ' . question_de($rel['name']), 'name' => $name]);
+        $q = (string) preg_replace($spot, addcslashes($name, '\\$'), $rel['rest'], 1); $personId = $ids[0];
+    }
     if ($d = qp_direct($pdo, $q, $personId)) { return $finish($people($d)); }
     $neg = qp_negations($q);
     if ($neg['crit']) { $q = $neg['q']; }

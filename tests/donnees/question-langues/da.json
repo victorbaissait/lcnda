@@ -63,10 +63,10 @@
   "ui": ["Hvor mange børn fik Petrus Mazaud?", "^spørgsmål læst på dansk$", "^Petrus MAZAUD: 2 børn\\.$", "^børn af Petrus MAZAUD"],
   "yes": ["Hvem er født i Lille før 1850?", "Hvilke aner var bagere", "børn af Petrus Mazaud", "Hvornår blev Petrus Mazaud født", "Hvor mange børn fik Petrus Mazaud", "født i 1850"],
   "js": {
-    "first": ["hvem", "hvad", "hvilke", "hvilken", "hvilket", "hvor", "hvornar", "hvordan", "hvorfor", "vis", "fortael"],
+    "first": ["hvem", "hvad", "hvilke", "hvilken", "hvilket", "hvor", "hvornar", "hvordan", "hvorfor", "fortael"],
     "kin": ["born", "sonner", "datter", "dotre", "foraeldre", "far", "mor", "bror", "brodre", "soster", "sostre", "soskende", "halvsoskende", "faetter", "faetre", "kusine", "kusiner", "soskendeborn", "onkel", "onkler", "tante", "tanter", "farbror", "morbror", "faster", "fastre", "moster", "mostre", "nevoer", "niecer", "aner", "forfaedre", "efterkommere", "borneborn", "oldeborn", "bedsteforaeldre", "farfar", "morfar", "farmor", "mormor", "oldeforaeldre", "aegtefaelle", "kone", "mand", "hustru", "svigerforaeldre", "gudfar", "gudmor", "gudborn", "arvinger"],
     "of": ["af", "til"],
-    "event": ["fodt", "fodte", "dod", "dode", "gift", "gifte", "dobt", "begravet"],
+    "event": ["fodt", "fodte", "dod", "dode", "gifte", "dobt", "begravet"],
     "after": ["i", "pa", "for", "efter", "mellem", "omkring", "under", "den"]
   }
 }

@@ -375,7 +375,7 @@ function telech_a_osm_dl_step(array $d): array
             $from = $have - $start; $to = min($part['size'] - 1, $from + TA_OSM_STEP - 1);
             $bytes = ta_osm_get($part['name'], [$from, $to], TA_OSM_STEP + 1024);
             if (strlen($bytes) !== $to - $from + 1) { throw new RuntimeException(i18n_t('Morceau incomplet reçu : réessaie (la reprise garde ce qui est déjà là).')); }
-            $out = fopen($path, 'ab'); fwrite($out, $bytes); fclose($out); clearstatcache(true, $path);
+            require_once __DIR__ . '/fichier_recu.php'; received_file_append($path, $bytes); clearstatcache(true, $path);
             return ['received' => filesize($path), 'size' => $size, 'done' => filesize($path) >= $size];
         }
         $start += $part['size'];

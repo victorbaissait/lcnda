@@ -242,7 +242,7 @@
         const more = [t.none ? T('{n} sans surface connue', {n: t.none}) : '', st.year && t.undated ? T('{n} sans date', {n: t.undated}) : ''].filter(Boolean);
         return `<p class="cadb-sum"><b>${esc(m2)}</b> <small class="muted">${esc([st.year ? T('au total, en {y}', {y: st.year}) : T('au total, toutes époques confondues'), ...more].join(' · '))}</small></p>`;
     }
-    const FAR = () => T('Ces parcelles sont loin les unes des autres : elles sont montrées par des points. « Une carte par commune » les montre en vrai.');
+    const FAR = () => T('Ces parcelles sont loin les unes des autres : l’app les montre par des points. « Une carte par commune » les montre en vrai.');
     /** le contenu du bloc (les cartes se remplissent toutes seules quand elles arrivent à l'écran) ; set : les réglages (l'aperçu de la fenêtre donne les siens) */
     function bodyHtml(pid, items, set, {preview = false} = {}) {
         const {style: st, fiche: fi, hand} = set, list = pick(items, st, fi), G = groups(list, st, fi, T, items), RO = C().RO();

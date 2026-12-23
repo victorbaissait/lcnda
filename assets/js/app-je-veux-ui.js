@@ -405,7 +405,7 @@
             const root = ws.querySelector('[data-jv-settings]'); if (!root || !root.contains(e.target)) return;
             let t;
             if ((t = e.target.closest('[data-jv-seg]')) && !t.disabled) { const k = t.dataset.jvSeg; JV().save({[k]: k === 'n' ? Number(t.dataset.v) : t.dataset.v}); saved(); draw(); return; }
-            if (e.target.closest('[data-jv-reset]')) { const before = localStorage.getItem(JV().KEY); JV().reset(); draw(); A().undoToast?.(T('Réglages de « Je veux… » remis comme au départ'), {undo: () => { if (before) localStorage.setItem(JV().KEY, before); JV().apply(); draw(); }}); return; }
+            if (e.target.closest('[data-jv-reset]')) { const before = localStorage.getItem(JV().KEY); JV().reset(); draw(); A().undoToast?.(T('Réglages de « Je veux… » remis comme au départ'), {undo: () => { if (before) localStorage.setItem(JV().KEY, before); JV().apply(); if (isHere()) draw(); }}); return; }
             if (e.target.closest('[data-jv-clear]')) { const h = JV().hist(), before = JSON.stringify(h); h.recent = []; JV().saveHist(h); A().undoToast?.(T('« Récemment demandé » effacé'), {undo: () => { localStorage.setItem(JV().HKEY, before); }}); return; }
             if (e.target.closest('[data-jv-tolist]')) { S().listType = 'je_veux'; A().setModule?.('listes'); return; }
             if (e.target.closest('[data-jv-tobrowse]')) { S().jeVeuxBrowse = true; JV().open(''); }

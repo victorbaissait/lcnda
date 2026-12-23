@@ -163,7 +163,7 @@
         let html = np.html; r.html.slice().reverse().forEach(part => { html = K().insertHtml(html, part, {}).html; });
         // insertHtml pose avant le pied de page : dans l'ordre inverse, chaque partie se retrouve à sa place
         np.html = html; ed.changed(true); ed.goPage(ed.site.pages.indexOf(np));
-        A().undoToast?.(i18n('Page « {name} » créée', {name: np.name}), {undo: () => { const i = ed.site.pages.indexOf(np); if (i > 0) { ed.site.pages.splice(i, 1); ed.changed(true); ed.goPage(0); } }});
+        A().undoToast?.(i18n('Page « {name} » créée', {name: np.name}), {undo: () => { if (ed.closed) throw new Error(i18n('Le site est fermé.')); const i = ed.site.pages.findIndex(x => x.id === np.id); if (i < 0) return {already: true}; if (i > 0) { ed.site.pages.splice(i, 1); ed.changed(true); ed.goPage(0); } }});
     }
     /* le modèle de site « Cousinade » */
     const SITE_TPL = {key: 'cousinade', icon: '🎪', name: 'Cousinade', hint: 'Compte à rebours, programme, inscription, l’arbre, les descendants', make: async () => {
@@ -316,7 +316,7 @@
             <section class="sva-sec"><h3>🌿 ${esc(i18n('Un sous-site par branche'))}</h3><p class="sva-note">${esc(i18n('Le même travail, un site par branche : ses couleurs, une page « Notre branche » (arbre, descendants, frise), et toutes les pages communes. Un bloc réglé sur « Suit la branche » prend la personne de la branche.'))}</p>
                 <div data-sva-branches>${branchesHtml()}</div><div class="sva-row"><input name="bname" maxlength="80" placeholder="${esc(i18n('Côté MAZAUD'))}" aria-label="${esc(i18n('Nom de la branche'))}"><button type="button" class="button small secondary" data-sva-badd>${esc(i18n('＋ Ajouter une branche…'))}</button></div><p class="sva-note" data-sva-bout aria-live="polite"></p></section>
         </div>`;
-        const sync = () => { v = clean(v, pages); ed.site.avA = v; ed.changed(true); ed.pushCss?.(); ed.pushHtml?.(); };
+        const sync = () => { v = clean(v, ed.site.pages); ed.site.avA = v; ed.changed(true); ed.pushCss?.(); ed.pushHtml?.(); };
         ext.openDialog({eyebrow: i18n('MON SITE WEB'), title: i18n('✨ Site avancé'), wide: true, submitLabel: i18n('Fermer'), body,
             onOpen: d => {
                 d.classList.add('sva-dlg'); const f = d.querySelector('form');
@@ -341,14 +341,14 @@
                         const p = await K().pickPerson(i18n('La personne de départ de cette branche ?')); if (!p) return;
                         v.branches.push({id: nid('b'), name, person: p.id, personName: p.name, primary: '#2f4f6f', accent: '#b98b4e'}); f.elements.bname.value = ''; sync(); paintBranches(); return; }
                     const li = e.target.closest('[data-sva-b]'); if (!li) return; const i = Number(li.dataset.svaB), b = v.branches[i];
-                    if (e.target.closest('[data-sva-bdel]')) { v.branches.splice(i, 1); sync(); paintBranches(); A().undoToast?.(i18n('Branche « {name} » retirée', {name: b.name}), {undo: () => { v.branches.splice(i, 0, b); sync(); if (li.isConnected || d.isConnected) paintBranches(); }}); return; }
+                    if (e.target.closest('[data-sva-bdel]')) { v.branches.splice(i, 1); sync(); paintBranches(); A().undoToast?.(i18n('Branche « {name} » retirée', {name: b.name}), {undo: () => { if (ed.closed) throw new Error(i18n('Le site est fermé.')); if (!d.isConnected) v = clean(ed.site.avA, ed.site.pages); if (v.branches.some(x => x.id === b.id)) return {already: true}; v.branches.splice(i, 0, b); sync(); if (d.isConnected) paintBranches(); }}); return; }
                     if (e.target.closest('[data-sva-bzip]')) return branchZip(ed, b, d.querySelector('[data-sva-bout]'));
                 });
                 d.addEventListener('close', () => {
-                    const after = clone({avA: ed.site.avA ?? null, theme: ed.site.theme, v5a: ed.site.v5a ?? null});
-                    if (JSON.stringify(after) === JSON.stringify(before)) return;
+                    const now = () => ({avA: ed.site.avA ?? null, theme: ed.site.theme, v5a: ed.site.v5a ?? null});
+                    if (JSON.stringify(now()) === JSON.stringify(before)) return;
                     const put = x => { if (x.avA) ed.site.avA = x.avA; else delete ed.site.avA; ed.site.theme = x.theme; if (x.v5a) ed.site.v5a = x.v5a; else delete ed.site.v5a; ed.changed(true); ed.pushCss?.(); ed.pushHtml?.(); ed.paintLeft?.(); };
-                    A().undoToast?.(i18n('Réglages du site avancé changés'), {undo: () => put(clone(before)), redo: () => put(clone(after))});
+                    ed.undoPart(i18n('Réglages du site avancé changés'), now, put, before);
                 });
             }, onSubmit: () => true});
     }

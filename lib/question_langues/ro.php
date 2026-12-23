@@ -29,11 +29,16 @@ return [
         '/(?<![\p{L}])f[aă]r[aă] (?:dat[aăe] |deces|p[aă]rin|surs|copi|meseri|ocupa|profesi|c[aă]s[aă]tor|urma[sșş]|na[sșş]ter|nume|nici)/iu' => 2,
         '/(?:^|[ "])cine (?:(?:a|au) \p{L}+t(?![\p{L}])|e |este |era|sunt |s-au? |are |ave|nu |mai |din|locui|tr[aă]|lucr|purt|poart|se |[iî]|mi-)/iu' => 2,
         '/(?<![\p{L}])care (?:nu |este |e |sunt |era|au |a |s-au? |are |ave|dintre |mai |locui|tr[aă]i|se |[iî]mi )/iu' => 1,
+        '/(?<![\p{L}])c[aâ](?:te|[tțţ]i|t[aă]) (?=\p{L})/iu' => 1,
+        '/(?:^|[ "])(?:are|avea|au) (?:[\p{L}\'’-]+ ){1,5}(?:un |o )?(?:copii|copil|fra[tțţ]i|frate|surori|sor[aă]|p[aă]rin[tțţ]i|bunici|nepo[tțţ]i|veri|unchi|m[aă]tu[sșş]i|so[tțţ]ie|so[tțţ]|nevast[aă])(?![\p{L}])/iu' => 2,
+        '/(?:^|[ "])(?:era|erau|a fost|au fost) (?:[\p{L}\'’-]+ ){0,5}(?:plugar|morar|rotar|pitar|pescar|selar|funar|vacar|marinar|gardian|proprietar|primar|comerciant|agricultor|b[aă]can|po[sșş]ta[sșş])i?(?![\p{L}])/iu' => 2,
         '/(?<![\p{L}])mea(?![\p{L}])(?! culpa)/iu' => 1,
         '/(?<![\p{L}])din (?=\p{Lu}\p{Ll}|familia|arbore|partea|sec|anii|anul|\d)/u' => 1,
         '/(?<![\p{L}])(?:a|au) tr[aă]it(?![\p{L}])(?! (?:[aà]|aux?) )/iu' => 1, // pas « a trait à »
         '/(?<![\p{L}])(?:v[aâ]rst[aă] medi(?:e|an[aă])|v[aâ]rstei medii|[iî]n medie)(?![\p{L}])/iu' => 1,
         '/(?<![\p{L}])(?:al|ai|ale) lui (?=\p{Lu})/u' => 1,
+        '/(?<![\p{L}])\p{L}{2,}(?:ii|ile|ele|ul|a) lui (?=\p{Lu})/u' => 1, // un nom avec son article : « verii lui Jean »
+        '/(?<![\p{L}])(?:rud[aă]|rude|[iî]nrudi[tțţ][aăie]?) cu /iu' => 2,
         '/(?<![\p{L}])nu (?:are|au|avea|aveau) (?:o )?dat[aă](?![\p{L}])/iu' => 1,
         '/(?<![\p{L}])al [ivx]{1,5}-?lea(?![\p{L}])/iu' => 2,
         '/(?<![\p{L}])(?:str[aă])?bunic\p{L}* (?:me[aui] |mele )?(?:matern|patern)/iu' => 1,
@@ -53,7 +58,11 @@ return [
         $tata = '(?:patern(?:i|a|e|ul|ei|ilor|elor)?|(?:din|de) partea (?:lui )?' . $my . 'tat(?:alui|ei|a)|(?:din|dinspre|dupa|despre|de pe) tata|(?:pe|din|de pe) linie paterna)';
         $mama = '(?:matern(?:i|a|e|ul|ei|ilor|elor)?|(?:din|de) partea (?:lui )?' . $my . 'mam(?:ei|a)|(?:din|dinspre|dupa|despre|de pe) mama|(?:pe|din|de pe) linie materna)';
         $razboi = 'razboi(?:ul(?:ui)?)?';
+        // « a patra generație », « generația a 4-a », « generația 4 » : la 4e génération
+        $gen = [];
+        foreach (['doua', 'treia', 'patra', 'cincea', 'sasea', 'saptea', 'opta', 'noua', 'zecea'] as $i => $w) { $gen[] = ['(?:a ' . $w . '|a ' . ($i + 2) . '-?a) generatie|generati(?:a|ei) (?:a ' . $w . '|a ' . ($i + 2) . '-?a|' . ($i + 2) . ')', 'la ' . ($i + 2) . 'e génération']; }
         return [
+            ...$gen, ['zzavut', 'a-t-il eu des'], // oui ou non (l'ordre des mots vient de « prepare »)
             // ── le même jour que moi, mon lien avec, les âges
             ['(?:(?:cine|care) )?(?:(?:s-a|s-au|este|e|sunt|a fost|au fost) )?(?:nascut(?:a|i|e)? )?(?:(?:in|la|pe) )?(?:exact )?aceeasi (?:zi|data)(?: de nastere)? (?:cu|ca|ca si) (?:mine|eu)|(?:(?:cine|care) )?(?:are|au|isi serbeaza|isi sarbatoreste|isi serba) (?:ziua(?: de nastere)?|aniversarea) (?:(?:in|pe) aceeasi zi |odata )?(?:cu|ca|ca si) mine', 'qui est né le même jour que moi'],
             ['(?:(?:in|la|pe) )?aceeasi (?:zi|data) (?:cu|ca|ca si)', 'le même jour que'], ['(?:(?:in|la|pe) )?aceeasi zi', 'le même jour'],
@@ -142,9 +151,10 @@ return [
 
             // ── combien, au moins, renvois
             ['cat(?:e|i) (?:persoane|oameni|fise|indivizi)(?: (?:sunt|exista|am|avem|se afla|apar))?(?: in total)?(?: in ' . $my . '(?:arbore(?:le)?(?: genealogic)?|baza(?: de date)?|genealogi[ea]))?', 'combien de personnes'],
+            ['cat(?:e|i) animale(?: (?:sunt|exista|am|avem|se afla|apar))?(?: in total)?(?: in ' . $my . '(?:arbore(?:le)?(?: genealogic)?|baza(?: de date)?|genealogi[ea]))?', 'combien d\'animaux'],
             ['cat timp', 'combien de temps'], ['cat(?:i|e|a)?(?: dintre)?', 'combien de'], ['(?:care|ce) dintre', 'quels'], ['cine dintre', 'qui parmi'],
             ['cel putin|macar|minim(?:um)?', 'au moins'], ['cel mult|maxim(?:um)?', 'au plus'], ['mai mult(?:i|e|a)? de(?:cat)?|peste', 'plus de'], ['mai putin(?:i|e|a)? de(?:cat)?|sub', 'moins de'], ['exact|fix', 'exactement'],
-            ['care (?:a|au) avut copii|cu copii', 'ayant eu des enfants'],
+            ['(?:care|cine) (?:a|au) avut copii', 'qui ont eu des enfants'], ['cu copii', 'ayant eu des enfants'],
             ['ce (?:acte|documente|certificate|inregistrari) (?:(?:imi|ne|mai) )*lipsesc|ce(?:-mi| imi| ne)(?: mai)? lipseste|(?:acte|documente|certificate)(?:le)? (?:lipsa|care (?:imi )?lipsesc)', 'quels actes me manquent'],
             ['unde (?:(?:sa|pot|as putea|ar trebui sa|trebuie sa|e bine sa|se poate)(?: (?:il|o|ii|le|sa|sa-l|sa-i|sa-o))? )?(?:caut(?:a|am|i)?|cauta|gasesc)(?: pe)?', 'où chercher'],
             ['(?:povesteste-mi|spune-mi|vorbeste-mi|zi-mi)(?: ceva| mai multe| totul)? despre|ce (?:stii|se stie|stim) despre|(?:informatii|detalii|date) despre|despre|cine (?:este|e|a fost|era)(?= \x{E000})', 'parle-moi de'],
@@ -159,7 +169,7 @@ return [
             ['femeia(?= (?:lui )?\x{E000}| lui)', 'épouse'], ['barbatul(?= (?:lui )?\x{E000}| lui)', 'mari'],
             ['frat(?:e|ele) vitreg(?:ul)?', 'demi-frères'], ['sor(?:a|i) vitreg[ae]|suror(?:i|ile) vitreg[ae]', 'demi-sœurs'],
             ['frat(?:i|ii|ilor) (?:si suror(?:i|ile|ilor) )?(?:vitregi|vitrege|numai dupa (?:mama|tata)|dupa (?:mama|tata))', 'demi-frères et demi-sœurs'],
-            ['frat(?:i|ii|ilor) si suror(?:i|ile|ilor)|suror(?:i|ile|ilor) si frat(?:i|ii|ilor)|frat(?:i|ii|ilor)', 'frères et sœurs'],
+            ['frat(?:i|ii|ilor) (?:si|sau|ori) suror(?:i|ile|ilor)|suror(?:i|ile|ilor) (?:si|sau|ori) frat(?:i|ii|ilor)|frat(?:e|i|ii|ilor) sau sora|frat(?:i|ii|ilor)', 'frères et sœurs'],
             ['unchi(?:i|ii|ul|lor|ilor)? si ' . $my . 'matus(?:a|i|ile|ilor)|matus(?:a|i|ile|ilor) si ' . $my . 'unchi(?:i|ii|ul|lor|ilor)?', 'oncles et tantes'],
             // « nepot » = petit-enfant ou neveu : seul, le petit-enfant ; « nepot de frate / de soră / de unchi » : le neveu
             ['nepot(?:i|ii|ilor) de (?:frat(?:e|i)|sora|surori|unchi|matusa)', 'neveux et nièces'], ['nepot(?:ul|ului)? de (?:frate|sora|unchi|matusa)', 'neveux'], ['nepoat(?:a|e|ele|ei) de (?:frate|sora|unchi|matusa)', 'nièces'],
@@ -318,6 +328,17 @@ return [
             $sub('(?:atunci )?(?:cand|in ziua in care|in momentul in care|in anul in care) (?:a|au) (?:murit|decedat|raposat)', 'la moarte');
             $sub('(?:atunci )?(?:cand|in ziua in care|in momentul in care|in anul in care) s-(?:a|au) (?:casatorit|insurat|maritat|cununat)', 'la casatorie');
         }
+
+        // oui ou non : « Are Petrus Mazaud frați? », « Petrus Mazaud a avut copii? » → « Petrus Mazaud zzavut copii » (« a-t-il eu des ») ;
+        // « A murit Pierre Durand în război? » : le nom d'abord ; « Este Paul Mazaud rudă cu mine? » : le lien avec Paul Mazaud
+        $names = static function (string $s) use ($isName): bool { foreach (preg_split('/[ -]+/u', trim($s)) ?: [] as $x) { if ($x !== '' && !in_array(qi_fold($x), ['le', 'la', 'de', 'du', 'des', 'saint', 'sainte'], true) && !$isName($x)) { return false; } } return true; };
+        $who = '((?:[\p{L}\'’-]+ ){1,5}?)'; $has = '(?:a avut|au avut|are|avea|aveau)';
+        $what = '((?:un |o |vreun |vreo |și )?' . strtr('(?:copii|copil|fii|fiice|baieti|fete|frati|frate|surori|sora|parinti|bunici|strabunici|nepoti|nepoate|veri|unchi|matusi|sotie|sot|nevasta|cumnati|nasi|nas|fini|stramosi|urmasi|descendenti)', ['a' => '[aăâ]', 'i' => '[iîâ]', 's' => '[sș]', 't' => '[tț]']) . ')(?![\p{L}])';
+        foreach (['/^([^\p{L}]*(?:oare )?)' . $has . ' ' . $who . $what . '/iu', '/^([^\p{L}]*(?:oare )?)' . $who . $has . ' ' . $what . '/iu'] as $yes) {
+            if (preg_match($yes, $q, $m) && $names($m[2])) { $q = $m[1] . $m[2] . 'zzavut ' . preg_replace('/^(?:un|o|vreun|vreo|și) /iu', '', $m[3]) . substr($q, strlen($m[0])); break; }
+        }
+        if (preg_match('/^([^\p{L}]*(?:oare )?)(a murit|a c[aă]zut) ' . $who . '((?:[iî]n|la|pe) (?:r[aă]zboi|front|lupt[aă]).*)$/iu', $q, $m) && $names($m[3])) { $q = $m[1] . $m[3] . $m[2] . ' ' . $m[4]; }
+        if (preg_match('/^([^\p{L}]*(?:oare )?)(?:este|e|era) ' . $who . '(?:o |vreo )?(?:rud[aă]|[iî]nrudit[aă]?) (?:cu mine|cu noi|de-a mea|de-ale mele)/iu', $q, $m) && $names($m[2])) { $q = $m[1] . 'ce legătură am cu ' . trim($m[2]) . substr($q, strlen($m[0])); }
 
         // « meu / mea / mei / mele » devant le nom ; après un génitif (« fratele tatălui meu ») : « fratele de mes pères »
         $my = 'meu|mea|mei|mele|nostru|noastra|nostri|noastre'; $w = '(\p{L}+)';

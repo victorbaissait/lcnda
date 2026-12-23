@@ -42,10 +42,11 @@ function pub_read(): array
 function pub_write(array $data): void
 {
     $file = pub_path();
-    if (@file_put_contents($file, json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), LOCK_EX) === false) {
+    $part = $file . '.' . bin2hex(random_bytes(3)) . '.part'; // à côté puis renommé : disque plein, les réglages d'avant restent
+    if (@file_put_contents($part, json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), LOCK_EX) === false || !@chmod($part, 0600) || !@rename($part, $file)) {
+        @unlink($part);
         throw new RuntimeException('Impossible de garder les réglages de publication (dossier des données en lecture seule ?).');
     }
-    @chmod($file, 0600);
 }
 
 /** L'adresse de l'API d'un service (ou du faux serveur des essais) */

@@ -607,8 +607,9 @@
                 </section></div></section>`;
         };
         draw();
-        const refresh = async () => { try { st = await api('meteo_status'); } catch (e) { statusErr(e); } cache.clear(); draw(); };
-        dlRedraw = draw; dlRefresh = refresh;
+        const redraw = () => { if (ws.querySelector('.wx-settings')) draw(); }; // un pack fini de télécharger, « ↶ Annuler » : jamais par-dessus un autre écran
+        const refresh = async () => { try { st = await api('meteo_status'); } catch (e) { statusErr(e); } cache.clear(); redraw(); };
+        dlRedraw = redraw; dlRefresh = refresh;
         // ce qui est en ligne (taille de chaque pack), et les téléchargements interrompus à reprendre
         api('meteo_dl_info').then(r => { DL.online = r.packs || {}; DL.err = r.error || ''; }).catch(x => { DL.online = {}; DL.err = x.message; }).finally(async () => {
             const ids = dlSaved(); for (const [k, id] of Object.entries(ids)) { if (DL.run[k]) continue; try { const r = await api('meteo_dl_resume', {id}); if (r.exists) DL.paused[k] = {id, received: r.received, size: r.size}; else dlForget(k); } catch (_) {} }

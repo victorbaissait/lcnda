@@ -25,6 +25,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/verrou.php';
+require_once __DIR__ . '/fichier_recu.php';
 require_once __DIR__ . '/carte_terrain.php'; // 📍 carte de terrain : les cartes proposées au téléphone, la place des relevés
 
 const TW_SETTINGS_KEY = 'lcnda-telephone-wifi';
@@ -517,7 +518,7 @@ function tw_phone_deposit(PDO $pdo, array $set, array $dev, array $p): never
     }
     $name = bin2hex(random_bytes(16)) . '.' . $img['ext'];
     $dir = tw_dir();
-    if (@file_put_contents($dir . '/' . $name, $img['bytes']) === false) { tw_phone_json(['error' => 'Impossible de ranger la photo sur l’ordinateur (disque plein ?).'], 507); }
+    if (!file_replace_bytes($dir . '/' . $name, $img['bytes'])) { tw_phone_json(['error' => 'Impossible de ranger la photo sur l’ordinateur (disque plein ?).'], 507); }
     @chmod($dir . '/' . $name, 0600);
     if ($img['thumb'] !== '') { @file_put_contents($dir . '/' . preg_replace('/\.[a-z]+$/', '-v.jpg', $name), $img['thumb']); }
     $pdo->prepare('INSERT INTO phone_inbox(created_ts, device_id, device_name, batch, note, for_kind, for_id, file, ext, size, width, height, taken_at, had_gps, lat, lon) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
@@ -763,7 +764,7 @@ function tw_rotate(PDO $pdo, int $id, string $dir): array
     if (!$img instanceof GdImage) { throw new LcndaBadInput('Image abîmée ou illisible.'); }
     $img = imagerotate($img, $dir === 'left' ? 90 : 270, 0);
     $bytes = tw_encode($img, (string) $r['ext'], 92);
-    if ($bytes === '' || @file_put_contents($path, $bytes) === false) { throw new RuntimeException('Impossible de tourner la photo.'); }
+    if (!file_replace_bytes($path, $bytes)) { throw new RuntimeException('Impossible de tourner la photo.'); }
     @file_put_contents(tw_dir() . '/' . preg_replace('/\.[a-z]+$/', '-v.jpg', (string) $r['file']), tw_encode(tw_resize($img, TW_THUMB_PX), 'jpg', 80));
     $pdo->prepare('UPDATE phone_inbox SET width=?, height=?, size=? WHERE id=?')->execute([imagesx($img), imagesy($img), strlen($bytes), $id]);
     return ['ok' => true];

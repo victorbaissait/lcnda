@@ -482,7 +482,9 @@ function question_special(PDO $pdo, string $question, int $personId = 0, string 
         if (count($ids) === 1) {
             $id = $ids[0]; $p = $all[$id]; $n = qm_name($p); $facts = [];
             // la question sans le nom de la personne (« Marie-Thérèse » n'est pas « mariée »)
-            $tk = ' ' . implode(' ', array_diff(qm_words($q), qm_words($p['first'] . ' ' . $p['last']))) . ' ';
+            // le nom est retiré une fois, pas plus : dans « quand s'est marié Marie Le Gall », « marié » (sans accent, « marie ») doit rester
+            $left = qm_words($q); foreach (qm_words($p['first'] . ' ' . $p['last']) as $w) { if (($k = array_search($w, $left, true)) !== false) { unset($left[$k]); } }
+            $tk = ' ' . implode(' ', $left) . ' ';
             $when = static fn(?string $d, ?int $y) => $d ? (new DateTime($d))->format('j') . ' ' . QM_MONTHS[(int) substr($d, 5, 2)] . ' ' . substr($d, 0, 4) : ($y ? "en {$y}" : '');
             $wd = static fn(?string $d) => $d ? 'le ' : '';
             $marr = array_values(array_filter(qm_couples($pdo), static fn($c) => $c['a'] === $id || $c['b'] === $id));

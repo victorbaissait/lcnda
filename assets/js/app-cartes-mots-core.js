@@ -28,7 +28,8 @@
  *     {dedans: [{f, F}], traits: [{f, lignes, nom, x, y, w, h, taille, ancre: [x, y], bout: [x, y], anchor, tx, ty: [y de chaque ligne], nomY}], liste: [{f, n, x, y}]}
  *     Dans l'ordre pour chaque mot : écrit dedans s'il tient à « min » ou plus ; sinon un trait de rappel vers une place libre (petits: 'trait') ;
  *     sinon un numéro et la liste (petits: 'liste' : toujours ça ; 'petit' : écrit tout petit). cadres : [[x, y, w, h]…] des vignettes (on n'y écrit pas),
- *     noms : le nom de la zone au-dessus du mot. taille, nb, loin, large : texte des traits, leur nombre, leur longueur, leur largeur au plus.
+ *     noms : le nom de la zone au-dessus du mot (mot en une seule chaîne). forme.texte : ce qu'on écrit au bout du trait ou dans la liste (sinon le mot).
+ *     Dans un mot fait de lignes, {t, k, acc: true} est une ligne accessoire : laissée de côté quand elle ferait moins de 8,6 pixels. taille, nb, loin, large : texte des traits, leur nombre, leur longueur, leur largeur au plus.
  *   rappels({L, H, formes, petits: [{f, t}], …}) → {traits, reste} (la partie « traits » seule)
  *   liste(textes, largeur, taille, police, colonnes) → {lignes: [{t, x, y, i, suite}], h, taille} : la liste numérotée, pliée, en colonnes
  *
@@ -241,11 +242,14 @@
             const vig = cadres.some(c => d.b[0] >= c[0] - 1 && d.b[2] <= c[0] + c[2] + 1 && d.b[1] >= c[1] - 1 && d.b[3] <= c[1] + c[3] + 1), nom = noms && d.f.nom ? colle(d.f.nom) : '';
             const T = plie(d.t, police, taille, vig ? large * .55 : large), w = Math.max(...T.map(t => mesure(t, police).w * taille), nom ? mesure(nom, police).w * taille * k : 0) + 6 * ep, h = T.length * taille * 1.12 + (nom ? taille * k * 1.25 : 0) + 4 * ep; let best = null;
             const libres = [], i0 = Math.max(0, Math.floor((d.p[0] - loin - w - m) / pas)), j0 = Math.max(0, Math.floor((d.p[1] - loin - h - m) / pas));
-            if (traits.length < nb) for (let j = j0; m + j * pas + h < H - 2 && m + j * pas < d.p[1] + loin; j++) for (let i = i0; m + i * pas + w < L - 2 && m + i * pas < d.p[0] + loin; i++) {
-                const x = i * pas + m, y = j * pas + m, cx = clamp(d.p[0], x, x + w), cy = clamp(d.p[1], y + h * .3, y + h * .7), ds = Math.hypot(cx - d.p[0], cy - d.p[1]); if (ds > loin) continue;
-                if (plein(Math.floor(x / pas), Math.floor(y / pas), Math.min(O.nx, Math.ceil((x + w) / pas)), Math.min(O.ny, Math.ceil((y + h) / pas)))) continue;
-                if (traits.some(r => x < r.x + r.w + 10 * ep && x + w + 10 * ep > r.x && y < r.y + r.h + 6 * ep && y + h + 6 * ep > r.y)) continue;
-                libres.push({v: ds, ds, x, y, cx, cy});
+            if (traits.length < nb) for (let j = j0; m + j * pas + h < H - 2 && m + j * pas < d.p[1] + loin; j++) {
+                const y = j * pas + m, h3 = y + h * .3, h7 = y + h * .7, cy = d.p[1] < h3 ? h3 : d.p[1] > h7 ? h7 : d.p[1], dy = cy - d.p[1], jb = Math.min(O.ny, Math.ceil((y + h) / pas)), ja = Math.floor(y / pas); if (dy > loin || dy < -loin) continue;
+                for (let i = i0; m + i * pas + w < L - 2 && m + i * pas < d.p[0] + loin; i++) {
+                    const x = i * pas + m, cx = d.p[0] < x ? x : d.p[0] > x + w ? x + w : d.p[0], dx = cx - d.p[0], ds = Math.sqrt(dx * dx + dy * dy); if (ds > loin) continue;
+                    if (plein(Math.floor(x / pas), ja, Math.min(O.nx, Math.ceil((x + w) / pas)), jb)) continue;
+                    if (traits.some(r => x < r.x + r.w + 10 * ep && x + w + 10 * ep > r.x && y < r.y + r.h + 6 * ep && y + h + 6 * ep > r.y)) continue;
+                    libres.push({v: ds, ds, x, y, cx, cy});
+                }
             }
             libres.sort((a, b) => a.ds - b.ds || a.y - b.y || a.x - b.x);
             for (const q of libres) { // de la plus proche à la plus loin : on s'arrête dès que la distance seule coûte plus que la meilleure place
@@ -268,8 +272,10 @@
         const cadre = [0, 0, L, H], out = {dedans: [], traits: [], liste: []}, D = [];
         formes.forEach(f => {
             const m = f.mot; if (m === undefined || m === null || m === '' || (Array.isArray(m) && !m.length)) return;
-            const o = {police: f.police || police, max: Math.min(max, f.max || Infinity), sens: f.sens || sens, lignes: nl, marge, maj, cadre, ...(noms && f.nom ? {sur: f.nom} : {})}, F = ajuste(f.rings, m, o);
-            if (F && (F.s >= min || ((petits === 'petit' || f.petit) && F.s >= 4))) out.dedans.push({f, F}); else if (F) D.push({f, t: Array.isArray(m) ? m.map(x => (typeof x === 'string' ? x : x.t)).join(' ') : maj ? String(m).toLocaleUpperCase('fr') : m}); // hors du cadre : rien à montrer
+            const o = {police: f.police || police, max: Math.min(max, f.max || Infinity), sens: f.sens || sens, lignes: nl, marge, maj, cadre, ...(noms && f.nom ? {sur: f.nom} : {})}; let F = ajuste(f.rings, m, o);
+            // une ligne accessoire (acc : le nom de la zone, le compte…) qu'on ne pourrait pas lire s'en va, la plus petite d'abord : le mot grandit
+            if (Array.isArray(m) && m.some(l => l.acc)) for (let L = m, k = 0; k < 4 && L.length > 1; k++) { const p = L.filter(l => l.acc && (!F || F.s * (l.k || 1) < 8.6)).sort((a, b) => (a.k || 1) - (b.k || 1))[0]; if (!p) break; L = L.filter(l => l !== p); F = ajuste(f.rings, L, o); }
+            if (F && (F.s >= min || ((petits === 'petit' || f.petit) && F.s >= 4))) out.dedans.push({f, F}); else if (F || grille(f.rings, 0, cadre).n) D.push({f, t: f.texte ? f.texte : Array.isArray(m) ? m.map(x => (typeof x === 'string' ? x : x.t)).join(' ') : maj ? String(m).toLocaleUpperCase('fr') : m}); // hors du cadre : rien à montrer
         });
         let R = D; if (D.length && petits === 'trait') { const r = rappels({L, H, formes, petits: D, police, cadres, obstacles, ...(taille ? {taille} : {}), ...(nb !== undefined ? {nb} : {}), ...(loin ? {loin} : {}), ...(large ? {large} : {})}); out.traits = r.traits; R = r.reste; }
         // la liste, dans l'ordre des noms : on y retrouve vite sa zone

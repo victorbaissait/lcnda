@@ -37,7 +37,8 @@
         const thumb = bg => { const p = /^old:/.test(bg) ? plans.find(x => 'old:' + x.id === bg) : null; return bg === 'white' || bg === 'none' ? `data-ui-img="${esc(PICS[bg])}"` : /^old:/.test(bg) ? `data-ui-img="${p ? esc('media/' + encodeURIComponent(p.thumbnail || p.filename)) : ''}"` : `data-ui-thumb="${esc(bg === 'app' ? C().baseBg() : bg)}"`; };
         const bgOptions = (cur, first) => `${first}<option value="white" ${thumb('white')}${cur === 'white' ? ' selected' : ''}>▦ ${esc(T('Cadastre seul, sur blanc'))}</option><option value="none" ${thumb('none')}${cur === 'none' ? ' selected' : ''}>▢ ${esc(T('Aucun fond'))}</option>
             ${plans.length ? `<optgroup label="${esc(T('Mes plans anciens calés'))}">${plans.map(p => `<option value="old:${Number(p.id)}" ${thumb('old:' + Number(p.id))}${cur === 'old:' + p.id ? ' selected' : ''}>📜 ${esc([p.title, p.year_text].filter(Boolean).join(', '))}</option>`).join('')}</optgroup>` : ''}${A().mapBackgroundSelectHtml(cur)}`;
-        const range = (k, lab, unit) => `<label>${esc(T(lab))}<input type="range" data-s="${k}" data-unit="${unit}" min="${{op: 10, sw: 1, fs: 8, h: 140, pad: 5}[k]}" max="${{op: 100, sw: 8, fs: 24, h: 420, pad: 150}[k]}" value="${st()[k]}"></label>`;
+        const LIM = {op: [0, 90], sw: [1, 8], fs: [8, 24], h: [140, 420], pad: [5, 150]}, inv = (k, v) => (k === 'op' ? 100 - v : v); // on écrit la transparence, on garde l'opacité ; la case du nombre est posée par l'app (enhanceRange, app-ui.js)
+        const range = (k, lab, unit) => `<label>${esc(T(lab))}<input type="range" data-s="${k}" data-unit="${unit}" min="${LIM[k][0]}" max="${LIM[k][1]}" value="${inv(k, st()[k])}"></label>`;
         const select = (k, lab) => `<label>${esc(T(lab))}<select data-s="${k}">${opts(LISTS[k], st()[k])}</select></label>`;
         const color = (k, v, lab) => `<span class="cadb-cf" data-cf="${esc(k)}" data-v="${esc(v)}" data-lab="${esc(lab)}"></span>`;
 
@@ -60,7 +61,7 @@
             <div class="cadb-g2 is-one"><label>${esc(T('Fond de carte'))}<select data-s="bg">${bgOptions(st().bg, `<option value="app" ${thumb('app')}${st().bg === 'app' ? ' selected' : ''}>🗺 ${esc(T('Le fond choisi dans l’app'))}</option>`)}</select></label>${select('by', 'Colorier selon')}</div><div data-part="by">${byColors()}</div>
             <h3>${esc(T('Mes parcelles'))}</h3><div data-part="parcels">${parcels()}</div>`;
         const advanced = () => `<h4>${esc(T('Chaque carte'))}</h4><p class="muted">${esc(T('Sur l’aperçu, glisse une carte pour la déplacer, et zoome avec la molette.'))}</p><div data-part="maps">${maps()}</div>
-            <h4>${esc(T('Les parcelles'))}</h4><div class="cadb-g2">${select('fill', 'Remplissage')}${range('op', 'Opacité', '%')}${range('sw', 'Épaisseur du trait', 'px')}${select('dash', 'Style du trait')}
+            <h4>${esc(T('Les parcelles'))}</h4><div class="cadb-g2">${select('fill', 'Remplissage')}${range('op', 'Transparence', '%')}${range('sw', 'Épaisseur du trait', 'px')}${select('dash', 'Style du trait')}
                 <label>${esc(T('Couleur du trait'))}<span class="cadb-row"><select data-stc><option value="">${esc(T('celle de la parcelle'))}</option><option value="1"${st().stc ? ' selected' : ''}>${esc(T('une autre'))}</option></select>${st().stc ? color('stc', st().stc, T('Couleur du trait')) : ''}</span></label>
                 <label>${esc(T('Une année précise'))}<input type="number" data-year min="1000" max="2100" value="${esc(st().year)}" placeholder="${esc(T('toutes'))}"><small class="muted">${esc(T('Ses terres en 1900, par exemple.'))}</small></label></div>
             <h4>${esc(T('Les textes'))}</h4><div class="cadb-g2"><label>${esc(T('Titre du bloc'))}<input type="text" data-title maxlength="80" value="${esc(st().title)}" placeholder="${esc(T(K.title0(items)).replace(/^🗺\s*/, ''))}"></label>${select('lab', 'Écrit sur la parcelle')}${range('fs', 'Taille du texte', 'px')}${select('font', 'Police')}<label>${esc(T('Couleur du texte'))}<span class="cadb-row">${color('tcol', st().tcol, T('Couleur du texte'))}</span></label></div>
@@ -81,7 +82,7 @@
             if (d.c) { onColor(d.c, t.value); if (end && dlg.cadbAuto) { dlg.cadbAuto = false; part('parcels'); } return; }
             if (t.name === 'cadb_lay') { st().lay = t.value; ['parcels', 'maps'].forEach(part); return show(); }
             if (t.name === 'cadb_scope') { scope = t.value; return; }
-            if (d.s) { const num = t.type === 'range' || d.s === 'side'; st()[d.s] = num ? Number(t.value) : t.value; if (d.s === 'by') part('by'); if ((d.s === 'h' || d.s === 'bg') && end) part('maps'); return show(); }
+            if (d.s) { const num = t.type === 'range' || d.s === 'side'; st()[d.s] = num ? inv(d.s, Number(t.value)) : t.value; if (d.s === 'by') part('by'); if ((d.s === 'h' || d.s === 'bg') && end) part('maps'); return show(); }
             if (d.ck) { st()[d.ck] = t.checked; return show(); }
             if (d.stc !== undefined) { st().stc = t.value ? '#111111' : ''; const s = t.parentElement; s.querySelector('.cadb-cf')?.remove(); if (t.value) { s.insertAdjacentHTML('beforeend', color('stc', '#111111', T('Couleur du trait'))); mount(s); } return show(); }
             if (d.title !== undefined) { st().title = t.value.trim().slice(0, 80); return show(); }

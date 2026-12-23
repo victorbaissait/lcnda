@@ -297,6 +297,34 @@ echo $n(), ' '; vis_ensure($pdo); var_export(vis_shadow($pdo, true, true)); fore
             assert.equal(n.trim(), '1/1/2 true true 0/0/2 true 0/0/2');
         });
 
+        await t('💾 disque plein : tourner une photo ne l’abîme pas ; une photo d’un colis ou un modèle d’écriture coupé en route n’est pas gardé', async () => {
+            if (process.platform === 'win32') return;
+            const d = path.join(tmp, 'plein'); for (const x of ['d', 'm']) fs.mkdirSync(path.join(d, x), { recursive: true });
+            const head = String.raw`chdir($argv[1]); require 'lib/paths.php'; if ($argv[3] === 'mk') { $p0 = new PDO('sqlite:'.DATA_DIR.'/genealogy.sqlite'); $p0->exec(file_get_contents(APP_ROOT.'/data/schema.sql')); $p0 = null; }
+require 'lib/bootstrap.php'; require_once 'lib/telephone_wifi.php'; require_once 'lib/colis.php'; require_once 'lib/htr_net.php'; $pdo = db(); $d = $argv[2]; $tel = tw_dir() . '/' . str_repeat('a', 32) . '.jpg';`;
+            const mk = head + String.raw`if (!function_exists('imagecreatetruecolor') || !class_exists('ZipArchive')) { exit(3); }
+$i = imagecreatetruecolor(900, 700); mt_srand(3); for ($k = 0; $k < 60000; $k++) { imagesetpixel($i, mt_rand(0, 899), mt_rand(0, 699), mt_rand(0, 16777215)); } imagejpeg($i, MEDIA_DIR . '/p.jpg', 60); copy(MEDIA_DIR . '/p.jpg', $tel);
+$pdo->exec("INSERT INTO media(id,title,media_type,filename,thumbnail) VALUES(1,'Mariage','image','p.jpg','p.jpg')"); tw_schema($pdo); $pdo->prepare("INSERT INTO phone_inbox(id,created_ts,file,ext,status) VALUES(1,1,?,'jpg','box')")->execute([basename($tel)]);
+$b = "\xFF\xD8\xFF" . str_repeat('photo ', 200000); $z = new ZipArchive; $z->open("$d/part.zip", ZipArchive::CREATE); $z->addFromString('f/m1.jpg', $b); $z->close(); file_put_contents("$d/sha", hash('sha256', $b));`;
+            const run = head + String.raw`require 'tests/api_functions.php'; $o = []; $fake = !function_exists('http_get_last_response_headers'); $sha = file_get_contents("$d/sha");
+$see = function (string $p, callable $do) { $h = sha1_file($p); $e = ''; try { $do(); } catch (Throwable $x) { $e = $x->getMessage(); } clearstatcache(); return [sha1_file($p) === $h ? 'intacte' : (received_file_cut($p, 'image/jpeg') ? 'abîmée' : 'tournée ' . implode('×', array_slice(getimagesize($p), 0, 2))), $e]; };
+$o['photo'] = $see(MEDIA_DIR . '/p.jpg', fn() => rotate_media_image($pdo, ['media_id' => 1, 'direction' => 'right'])); $o['téléphone'] = $see($tel, fn() => tw_rotate($pdo, 1, 'right'));
+$parts = ['parts' => [1 => "$d/part.zip", 2 => "$d/part.zip"]]; $rest = function (callable $do) use ($sha) { try { $n = $do(); $r = hash_file('sha256', MEDIA_DIR . '/' . $n) === $sha ? 'bonne' : 'coupée'; } catch (ColisRefuse $x) { $r = $x->getMessage(); } $l = array_values(array_diff(scandir(MEDIA_DIR), ['.', '..', 'p.jpg'])); foreach ($l as $f) { unlink(MEDIA_DIR . '/' . $f); } return [$r, count($l)]; };
+$o['colis'] = $rest(fn() => colis_extract($parts, [[1, 'f/m1.jpg']], 'jpg', $sha, '')); $o['part absente'] = $rest(fn() => colis_extract($parts, [[1, 'f/m1.jpg'], [2, 'f/m2.jpg']], 'jpg', $sha, ''))[1];
+if ($fake) { function http_get_last_response_headers() { return ['HTTP/1.1 200 OK', 'Content-Length: 1200000']; } final class FauxHttps { public $context; private $at = 0; function stream_open($p, $m, $q, &$r) { return true; } function stream_read($n) { $s = str_repeat('m', min($n, 1200000 - $this->at)); $this->at += strlen($s); return $s; }
+    function stream_eof() { return $this->at >= 1200000; } function stream_stat() { return []; } function stream_close() {} function stream_set_option($a, $b, $c) { return false; } } stream_wrapper_unregister('https'); stream_wrapper_register('https', 'FauxHttps');
+    try { $r = htr_http_get('https://zenodo.org/m.mlmodel', "$d/m.bin"); $e = $r['sha256'] === hash_file('sha256', "$d/m.bin") ? 'bon' : 'coupé'; } catch (RuntimeException $x) { $e = $x->getMessage(); } $o['modèle'] = [$e, is_file("$d/m.bin")]; } else { $o['modèle'] = null; }
+echo json_encode($o, JSON_UNESCAPED_UNICODE);`;
+            // « ulimit -f » : aucun fichier ne peut dépasser 240 Ko (comme un disque plein au milieu de l'écriture)
+            const sh = (limit, code, step = '') => spawnSync('/bin/sh', ['-c', `trap '' XFSZ; ${limit} exec "$0" "$@"`, phpPath, ...phpRuntimeArgs(phpPath), '-d', 'display_errors=0', '-r', code, root, d, step], { cwd: root, encoding: 'utf8', timeout: 120000, env: { ...process.env, GENEALOGY_DATA_DIR: path.join(d, 'd'), GENEALOGY_MEDIA_DIR: path.join(d, 'm') } });
+            const made = sh('', mk, 'mk'); if (made.status === 3) { console.log('  (PHP sans GD ou sans ZIP : sauté)'); return; } assert.equal(made.status, 0, made.stderr + made.stdout);
+            const go = limit => { const r = sh(limit, run); try { return JSON.parse(r.stdout); } catch { throw new Error(r.stdout + r.stderr); } }, full = 'Pas assez de place sur le disque.';
+            const a = go('ulimit -f 480;'); if (a['modèle']) assert.deepEqual(a['modèle'], [full, false]);
+            assert.deepEqual([a.photo, a['téléphone'], a.colis, a['part absente']], [['intacte', 'Impossible d’enregistrer l’image tournée.'], ['intacte', 'Impossible de tourner la photo.'], [full, 0], 0]);
+            const b = go(''); if (b['modèle']) assert.deepEqual(b['modèle'], ['bon', true]);
+            assert.deepEqual([b.photo, b['téléphone'], b.colis, b['part absente']], [['tournée 700×900', ''], ['tournée 700×900', ''], ['bonne', 1], 0]);
+        });
+
         await t('aucune erreur « base occupée » dans le journal du serveur', async () => { assert.equal((log().match(/database is locked/g) || []).length, 0); });
     } finally {
         try { await gate.close('fin'); } catch { /* déjà fermée */ }

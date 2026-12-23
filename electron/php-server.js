@@ -243,10 +243,12 @@ function checkPhpAsync(phpPath, { timeouts = [60000, 120000] } = {}) {
  */
 function ensureWritableDir(dir, label) {
   try {
-    fs.mkdirSync(dir, { recursive: true });
+    try { fs.mkdirSync(dir, { recursive: true }); } catch (e) {
+      if (e.code !== 'ENOENT' || !fs.existsSync(path.dirname(dir))) throw e;
+      fs.mkdirSync(dir); // sur un disque en lecture seule, Node répond « n'existe pas » avec « recursive » : sans lui, la vraie raison
+    }
     const probe = path.join(dir, `.lcnda-ecriture-${process.pid}-${crypto.randomBytes(3).toString('hex')}.tmp`);
-    fs.writeFileSync(probe, 'ok');
-    fs.rmSync(probe, { force: true });
+    try { fs.writeFileSync(probe, 'ok'); } finally { fs.rmSync(probe, { force: true }); } // disque plein : le fichier vide ne reste pas
   } catch (e) {
     const why = {
       EACCES: 'L’application n’a pas le droit d’y écrire (droits du dossier, ou protection des dossiers de l’antivirus, par exemple « Accès contrôlé aux dossiers » de Windows).',

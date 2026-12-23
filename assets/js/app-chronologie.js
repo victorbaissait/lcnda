@@ -461,13 +461,11 @@
         const clone = target.cloneNode(true); clone.querySelectorAll('.no-export, [data-chrono-more]').forEach(n => n.remove()); clone.style.width = `${w}px`;
         const css = (A().graphExportCss ? A().graphExportCss() : '').replace(/\]\]>/g, ']] >');
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="background:#fff"><style><![CDATA[${css}]]></style>${new XMLSerializer().serializeToString(clone)}</div></foreignObject></svg>`;
-        const url = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml;charset=utf-8'}));
-        try {
-            const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(T('Ce navigateur ne sait pas faire une image de la frise : choisis PDF.'))); i.src = url; });
-            const c = document.createElement('canvas'); c.width = Math.round(w * scale); c.height = Math.round(h * scale);
-            const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.scale(scale, scale); g.drawImage(img, 0, 0);
-            return await new Promise((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error(T('Image impossible : la frise est trop grande.')))), mime, 0.92));
-        } finally { URL.revokeObjectURL(url); }
+        const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); // (une adresse « blob: » : Chrome et l'app refusent ensuite de lire l'image d'une page HTML)
+        const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(T('Ce navigateur ne sait pas faire une image de la frise : choisis PDF.'))); i.src = url; });
+        const c = document.createElement('canvas'); c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.scale(scale, scale); g.drawImage(img, 0, 0);
+        return await new Promise((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error(T('Image impossible : la frise est trop grande.')))), mime, 0.92));
     }
     function openExport() {
         if (!cache) return;

@@ -652,15 +652,17 @@ function insee_maj_do_download(PDO $pdo, array &$job, float $deadline): int
             $complete = $buf === '' || $have >= ($size ?: filesize($src));
         } else {
             $out = fopen($part, 'ab');
-            $got = 0;
-            [$code, $err] = insee_maj_http($item['url'], static function ($chunk, $code) use ($out, &$got, &$have, $deadline, $part) {
+            $got = 0; $full = false;
+            [$code, $err] = insee_maj_http($item['url'], static function ($chunk, $code) use ($out, &$got, &$have, &$full, $deadline, $part) {
                 if ($code === 200 && $have > 0 && $got === 0) { ftruncate($out, 0); $have = 0; } // le serveur renvoie tout depuis le début
-                fwrite($out, $chunk); $got += strlen($chunk); $have += strlen($chunk);
+                if (fwrite($out, $chunk) !== strlen($chunk)) { $full = true; return false; }
+                $got += strlen($chunk); $have += strlen($chunk);
                 return microtime(true) < $deadline;
             }, $have, 60);
             fclose($out);
             clearstatcache(true, $part);
             $have = (int) filesize($part);
+            if ($full) { throw new RuntimeException(i18n_t('Pas assez de place sur le disque.')); } // sinon le même morceau serait redemandé sans fin
             if ($code === 416) { $complete = true; }
             elseif ($code !== 200 && $code !== 206) {
                 if ($code === 404 || $code === 410) { throw new RuntimeException(i18n_t('Ce fichier n’est plus sur data.gouv.fr ({name}) : vérifie la liste, puis recommence.', ['name' => $item['name']])); }

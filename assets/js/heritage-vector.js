@@ -495,9 +495,9 @@
         let base = M_ID.slice();
         const W0 = parseFloat(root.getAttribute('width')), H0 = parseFloat(root.getAttribute('height')), pc = k => /%/.test(root.getAttribute(k) || '');
         if (vb.length === 4 && vb.every(Number.isFinite) && vb[2] > 0 && vb[3] > 0) base = mmul([W0 > 0 && !pc('width') ? W0 / vb[2] : 1, 0, 0, H0 > 0 && !pc('height') ? H0 / vb[3] : 1, 0, 0], [1, 0, 0, 1, -vb[0], -vb[1]]);
-        const out = []; let count = 0, left = 0;
+        const out = []; let count = 0, left = 0, frame = vb.length === 4 && vb[2] > 0 && vb[3] > 0 ? [vb[2], vb[3]] : [W0 || 300, H0 || 150]; // frame : ce que valent les « % » (le cadre du svg où l'on est)
         const elD = el => {
-            const a = k => parseFloat(el.getAttribute(k)) || 0, tag = el.nodeName.toLowerCase();
+            const a = k => { const s = el.getAttribute(k) || '', v = parseFloat(s) || 0; return /%\s*$/.test(s) ? v / 100 * (/^(x|cx|x1|x2|width|rx)$/.test(k) ? frame[0] : k === 'r' ? Math.hypot(frame[0], frame[1]) / Math.SQRT2 : frame[1]) : v; }, tag = el.nodeName.toLowerCase(); // un fond « 100 % » : toute la page
             if (tag === 'path') return el.getAttribute('d') || '';
             if (tag === 'rect') { const o = {type: 'rect', x: a('x'), y: a('y'), w: a('width'), h: a('height'), r: a('rx') || a('ry')}; return o.w > 0 && o.h > 0 ? shapeD(o) : ''; }
             if (tag === 'circle') { const r = a('r'); return r > 0 ? shapeD({type: 'ellipse', x: a('cx') - r, y: a('cy') - r, w: 2 * r, h: 2 * r}) : ''; }
@@ -550,8 +550,8 @@
             const clip = st['clip-path'] ? clipOf(el, st, mm) : null, add = kids => { if (!kids.length) return; if (!clip) { into.push(...kids); return; } const only = kids.length === 1 && kids[0].type === 'group' && !kids[0].clip ? kids[0] : null; if (only) { only.clip = clip; into.push(only); } else into.push({id: uid(), type: 'group', name: nameOf(el) || kids[0].name || 'Groupe', children: kids, clip}); };
             if (tag === 'use') { const r = hrefOf(el); if (!r || r.contains(el)) return; const kids = []; walk(r, mmul(mm, [1, 0, 0, 1, parseFloat(el.getAttribute('x')) || 0, parseFloat(el.getAttribute('y')) || 0]), {...st, opacity: undefined, __use: 1}, kids, depth + 1); add(kids); return; }
             if (tag === 'g' || tag === 'svg' || tag === 'a' || tag === 'symbol' || tag === 'switch') {
-                if (tag === 'svg' && el !== root) { const v = (el.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number), w = parseFloat(el.getAttribute('width')), h = parseFloat(el.getAttribute('height')); mm = mmul(mm, [1, 0, 0, 1, parseFloat(el.getAttribute('x')) || 0, parseFloat(el.getAttribute('y')) || 0]); if (v.length === 4 && v[2] > 0 && v[3] > 0) { const s = w > 0 && h > 0 ? Math.min(w / v[2], h / v[3]) : 1; mm = mmul(mm, [s, 0, 0, s, -v[0] * s, -v[1] * s]); } }
-                const kids = [], nm = nameOf(el), op = clamp(num(st.opacity, 1), 0, 1), piece = el.hasAttribute('data-pc') || el.hasAttribute('data-pn') || !!titleOf(el); [...el.children].forEach(c => walk(c, mm, {...st, opacity: undefined, 'clip-path': undefined}, kids, depth + 1)); if (!kids.length) return;
+                const outer = frame; if (tag === 'svg' && el !== root) { const v = (el.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number), w = parseFloat(el.getAttribute('width')), h = parseFloat(el.getAttribute('height')); mm = mmul(mm, [1, 0, 0, 1, parseFloat(el.getAttribute('x')) || 0, parseFloat(el.getAttribute('y')) || 0]); if (v.length === 4 && v[2] > 0 && v[3] > 0) { const s = w > 0 && h > 0 ? Math.min(w / v[2], h / v[3]) : 1; mm = mmul(mm, [s, 0, 0, s, -v[0] * s, -v[1] * s]); frame = [v[2], v[3]]; } else if (w > 0 && h > 0) frame = [w, h]; }
+                const kids = [], nm = nameOf(el), op = clamp(num(st.opacity, 1), 0, 1), piece = el.hasAttribute('data-pc') || el.hasAttribute('data-pn') || !!titleOf(el); [...el.children].forEach(c => walk(c, mm, {...st, opacity: undefined, 'clip-path': undefined}, kids, depth + 1)); frame = outer; if (!kids.length) return;
                 if (tag !== 'svg' && tag !== 'a' && (kids.length > 1 || op < 1 && kids[0].type === 'group')) { add([{id: uid(), type: 'group', name: nm || 'Groupe', children: kids, ...(op < 1 ? {op: n2(op)} : {})}]); return; }
                 if (op < 1) kids.forEach(o => { o.op = n2(num(o.op, 1) * op); }); if (piece && kids.length === 1 && nm) kids[0].name = nm; add(kids); return;
             }
@@ -564,7 +564,7 @@
                 const o = {id: uid(), type: 'image', name: nameOf(el) || 'Image', src: href, x: n2(cx - w * sx / 2), y: n2(cy - h * sy / 2), w: n2(w * sx), h: n2(h * sy), ...(rot ? {rot: n2(rot)} : {}), ...(op < 1 ? {op: n2(op)} : {})}; add(cut ? [{id: uid(), type: 'group', name: o.name, children: [o], clip: cut}] : [o]); return; }
             const d = elD(el); if (!d || !K()) return;
             const tx = mapD(d, mm); if (!tx) return;
-            const fill = paint(st.fill, st.color) ?? '#000000', line = paint(st.stroke, st.color) ?? 'none', sw = line !== 'none' ? clamp(num(st['stroke-width'], 1) * det, 0, 500) : 0, all = clamp(num(st.opacity, 1), 0, 1), fa = clamp(num(st['fill-opacity'], 1), 0, 1), sa = clamp(num(st['stroke-opacity'], 1), 0, 1);
+            const fill = tag === 'line' ? 'none' : paint(st.fill, st.color) ?? '#000000', line = paint(st.stroke, st.color) ?? 'none', sw = line !== 'none' ? clamp(num(st['stroke-width'], 1) * det, 0, 500) : 0, all = clamp(num(st.opacity, 1), 0, 1), fa = clamp(num(st['fill-opacity'], 1), 0, 1), sa = clamp(num(st['stroke-opacity'], 1), 0, 1);
             const o = {id: uid(), type: 'svgpath', name: nameOf(el) || (tag === 'path' ? 'Tracé' : tag), d: tx, fill, stroke: line, sw, evenodd: st['fill-rule'] === 'evenodd', cap: ['round', 'square'].includes(st['stroke-linecap']) ? st['stroke-linecap'] : 'butt', join: ['round', 'bevel'].includes(st['stroke-linejoin']) ? st['stroke-linejoin'] : 'miter'};
             const dash = sw ? dashOf(st['stroke-dasharray'], num(st['stroke-width'], 1)) : ''; if (dash) o.dash = dash;
             const ref = refOf(st.fill), bx = ref ? segsBox(K().absPath(d)) : null, g = ref && bx ? gradFor(ref, bx, rot) : null, pt = ref && !g ? patFor(ref, det) : null; if (g) o.grad = g; if (pt) o.pat = pt;

@@ -626,6 +626,24 @@ $a=false;try{$a=received_file_keep($argv[1],$argv[2].'/a.bin');}catch(LcndaBadIn
             assert.equal(sql("SELECT id FROM fc_proposals WHERE status<>'attente'").length, 0, 'les propositions refusées restent à traiter');
             r = await accept('enfant', 4, 5); assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(links(), '10:3 11:4 12:5 | 3', 'une bonne fiche est reliée');
         });
+        await step('disque plein : un téléchargement de données s’arrête et le dit (le même morceau n’est pas redemandé sans fin), un colis ne range pas une photo coupée', async () => {
+            const libs = { bases_officielles_dl: 'bo', brevets_annuaires: 'ba', elections: 'elections', gov: 'gov', grands_packs: 'gp', histoire: 'hist', lieux_patrimoine: 'lp', meteo_dl: 'meteo', prenoms_pays: 'pp', sources_n1: 'tn', telech_a: 'telech_a_osm' };
+            for (const f of fs.readdirSync(path.join(appRoot, 'lib')).filter(x => x.endsWith('.php'))) assert.ok(!/fwrite\(\$out, \$bytes\);/.test(fs.readFileSync(path.join(appRoot, 'lib', f), 'utf8')), `lib/${f} : ajouter un morceau téléchargé par received_file_append()`);
+            if (process.platform === 'win32') return;
+            const net = path.join(work, 'net'), id = 'ab'.repeat(12); fs.mkdirSync(net, { recursive: true }); fs.writeFileSync(path.join(net, 'x.pack'), Buffer.alloc(5 * 1048576, 7));
+            const photo = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(3 * 1048576, 5)]), part = path.join(work, 'colis.zip'); fs.writeFileSync(part, zip([['m/1', photo]]));
+            const code = `require 'lib/bootstrap.php';foreach(['i18n','meteo','bases_officielles','grands_packs','colis','fichier_recu',...array_keys($L=json_decode($argv[1],true))] as $l)require_once "lib/$l.php";$id=$argv[2];$o=[];
+$up=['bo'=>'bo_upload_path','ba'=>'ba_upload_path','elections'=>'elections_upload_path','gov'=>'gov_upload_path','gp'=>'gp_upload_path','hist'=>'hist_upload_path','lp'=>'lp_upload_path','meteo'=>'meteo_upload_path','pp'=>'pp_upload_path','tn'=>'tn_upload_path','telech_a_osm'=>'ta_osm_upload'];
+foreach($L as $p){$f=$up[$p]($id);file_put_contents($f,'');file_put_contents(substr($f,0,-5).'.dl',json_encode(['parts'=>[['name'=>'x.pack','size'=>5242880]],'name'=>'x.pack','size'=>5242880,'pack'=>$argv[5],'key'=>TN_KEYS[0],'kind'=>'x']));
+$n=0;try{while(++$n<5){$r=("{$p}_dl_step")(['id'=>$id]);if($r['done'])break;}$o[$p]=$r['done']?'fini':'sans fin';}catch(RuntimeException $e){$o[$p]=$e->getMessage();}}
+$sha=hash('sha256',file_get_contents($argv[4]));try{$o['colis']=filesize(MEDIA_DIR.'/'.colis_extract(['parts'=>[1=>$argv[3]]],[[1,'m/1']],'jpg',$sha,''));}catch(RuntimeException $e){$o['colis']=$e->getMessage();}$o['media']=count(glob(MEDIA_DIR.'/*.jpg'));echo json_encode($o,JSON_UNESCAPED_UNICODE);`;
+            const raw = path.join(work, 'photo.jpg'); fs.writeFileSync(raw, photo);
+            const testEnv = { ...env, GENEALOGY_TEST: '1', ...Object.fromEntries(['BO', 'BA', 'ELECTIONS', 'GOV', 'GP', 'HIST', 'LP', 'METEO', 'PRENOMS', 'TN', 'TELECHA'].map(k => [`LCNDA_TEST_${k}_DIR`, net])) };
+            const run = limit => { for (const f of media()) fs.rmSync(path.join(dir, 'media', f)); const r = spawnSync('/bin/sh', ['-c', `trap '' XFSZ; ${limit} exec "$0" "$@"`, phpPath, ...phpRuntimeArgs(phpPath), '-d', 'display_errors=0', '-d', 'memory_limit=512M', '-r', code, JSON.stringify(libs), id, part, raw, 'tl-essai'], { cwd: appRoot, encoding: 'utf8', env: testEnv }); assert.equal(r.status, 0, r.stderr + r.stdout); return JSON.parse(r.stdout); };
+            const all = (v, colis, n) => ({ ...Object.fromEntries(Object.values(libs).map(p => [p, v])), colis, media: n }), full = 'Pas assez de place sur le disque.';
+            assert.deepEqual(run('ulimit -f 4096;'), all(full, full, 0)); // aucun fichier de plus de 2 Mo : comme un disque qui se remplit
+            assert.deepEqual(run(''), all('fini', photo.length, 1));
+        });
     } finally {
         try { proc.kill('SIGKILL'); } catch (_) { /* déjà arrêté */ }
         try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (_) { /* rien */ }

@@ -125,7 +125,7 @@
             const before = ed.site.v5a ? JSON.parse(JSON.stringify(ed.site.v5a)) : undefined; v = read(f);
             if (JSON.stringify(before) === JSON.stringify(v)) return true;
             ed.site.v5a = v; ed.changed(true);
-            if (!quiet) A().undoToast?.(i18n('Réglages du site familial changés'), {undo: () => { if (before === undefined) delete ed.site.v5a; else ed.site.v5a = before; ed.changed(true); }, redo: () => { ed.site.v5a = v; ed.changed(true); }});
+            if (!quiet) ed.undoPart(i18n('Réglages du site familial changés'), () => ed.site.v5a, x => { if (x === undefined) delete ed.site.v5a; else ed.site.v5a = x; ed.changed(true); }, before);
             return true;
         };
         const paintQr = d => { const u = siteUrl(d.querySelector('[name=url]').value), box = d.querySelector('[data-sw5-qrimg]'), info = d.querySelector('[data-sw5-qrinfo]');
@@ -147,7 +147,7 @@
                     f.elements.ntitle.value = ''; f.elements.ntext.value = ''; newsBox.innerHTML = newsHtml(); apply(f, true); });
                 newsBox.addEventListener('click', e => { const li = e.target.closest('[data-sw5-n]'); if (!li) return; const i = Number(li.dataset.sw5N);
                     if (e.target.closest('[data-sw5-ndel]')) { const old = v.news[i]; v.news.splice(i, 1); newsBox.innerHTML = newsHtml(); apply(f, true);
-                        A().undoToast?.(i18n('Actualité supprimée'), {undo: () => { v.news.splice(i, 0, old); if (newsBox.isConnected) { newsBox.innerHTML = newsHtml(); apply(f, true); } else { ed.site.v5a = clean({...ed.site.v5a, news: v.news}); ed.changed(true); } }}); return; }
+                        A().undoToast?.(i18n('Actualité supprimée'), {undo: () => { if (ed.closed) throw new Error(i18n('Le site est fermé.')); const cur = newsBox.isConnected ? v : clean(ed.site.v5a), L = cur.news; if (L.some(n => n.id === old.id)) return {already: true}; L.splice(i, 0, old); if (newsBox.isConnected) { newsBox.innerHTML = newsHtml(); apply(f, true); } else { ed.site.v5a = cur; ed.changed(true); } }}); return; }
                     if (e.target.closest('[data-sw5-nedit]')) { const n = v.news[i]; editing = i; f.elements.ndate.value = n.date; f.elements.ntitle.value = n.title; f.elements.ntext.value = n.text; d.querySelector('[data-sw5-nadd]').textContent = i18n('✓ Garder la modification'); f.elements.ntitle.focus(); } });
                 d.querySelector('[data-sw5-qrlay]').addEventListener('click', () => { const u = siteUrl(f.elements.url.value); if (!u) return UI().fail?.(f.elements.url, i18n('⛔ Donne d’abord l’adresse du site.')); qrToLayout(u, ed.site.settings?.title || ''); });
                 const out = d.querySelector('[data-sw5-out]');

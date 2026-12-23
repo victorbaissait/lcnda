@@ -136,6 +136,18 @@ async function pair(gate, name = 'Portable', kind = 'lecture') {
         } finally { if (before === undefined) delete process.env.PHP_INI_SCAN_DIR; else process.env.PHP_INI_SCAN_DIR = before; await s.stop(); }
     });
 
+    await t('dossier des données : disque en lecture seule ou plein = la vraie raison est dite, et rien ne reste derrière', async () => {
+        const d = dir('dossier-donnees'), { mkdirSync, writeFileSync } = fs, fail = (code) => { throw Object.assign(new Error(code), { code }); };
+        const reason = (sub) => { try { PS.ensureWritableDir(path.join(d, sub), 'des données'); return ''; } catch (e) { assert.equal(e.code, 'LCNDA_DIR'); return e.message; } };
+        try {
+            fs.mkdirSync = (_p, o) => fail(o && o.recursive ? 'ENOENT' : 'EROFS'); // ce que Node répond sur un disque en lecture seule
+            assert.match(reason('data'), /lecture seule/); assert.match(reason('absent/data'), /disque externe débranché/, 'le dossier au-dessus manque vraiment');
+            fs.mkdirSync = mkdirSync; fs.writeFileSync = (f, b, o) => { writeFileSync(f, '', o); fail('ENOSPC'); }; // disque plein : le fichier est créé, vide
+            assert.match(reason('data'), /disque est plein/);
+        } finally { Object.assign(fs, { mkdirSync, writeFileSync }); }
+        assert.deepEqual(fs.readdirSync(path.join(d, 'data')), []); assert.equal(reason('data'), '');
+    });
+
     /* ═════ La porte du wifi ═════ */
     await t('porte : deux ouvertures en même temps = un seul serveur, sur le port habituel, et « Tout couper » coupe tout', async () => {
         const gate = new LanGate({ server: { port: 1, origin: 'http://127.0.0.1:1', secret: 's', gateSecret: 'g' }, dataDir: dir('porte1'), appRoot, test: TEST });
@@ -319,14 +331,38 @@ async function pair(gate, name = 'Portable', kind = 'lecture') {
             assert.equal(r.ok, true, `${size} : ${r.error}`);
         }
     });
-    if (real) await t('convertir : un fichier qui n’est pas une vidéo est refusé, sans rien demander au réseau', async () => {
+    /** trois textes qui ne sont pas des vidéos mais donnent une adresse, et ce qui a été demandé à cette adresse pendant `job(textes)` */
+    const askedDuring = async (job) => {
         const asked = [], s = http.createServer((q, r) => { asked.push(q.url); r.statusCode = 404; r.end(); });
         await new Promise((r) => s.listen(0, '127.0.0.1', r));
         const u = `http://127.0.0.1:${s.address().port}`;
         const texts = [`<?xml version="1.0"?><MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" mediaPresentationDuration="PT5S" profiles="urn:mpeg:dash:profile:isoff-on-demand:2011"><Period><AdaptationSet mimeType="video/mp4"><Representation id="1" bandwidth="1000"><BaseURL>${u}/a.mp4</BaseURL></Representation></AdaptationSet></Period></MPD>`,
             `#EXTM3U\n#EXT-X-TARGETDURATION:5\n#EXTINF:5,\n${u}/b.ts\n#EXT-X-ENDLIST\n`, `ffconcat version 1.0\nfile '${u}/c.mp4'\n`];
-        try { for (const x of texts) for (const ext of ['mp4', 'avi']) assert.equal((await F.toMp4(new Uint8Array(Buffer.from(x)), { ext })).ok, false); } finally { s.closeAllConnections(); s.close(); }
-        assert.deepEqual(asked, []);
+        try { await job(texts); } finally { s.closeAllConnections(); s.close(); }
+        return asked;
+    };
+    if (real) await t('convertir : un fichier qui n’est pas une vidéo est refusé, sans rien demander au réseau', async () => {
+        assert.deepEqual(await askedDuring(async (texts) => { for (const x of texts) for (const ext of ['mp4', 'avi']) assert.equal((await F.toMp4(new Uint8Array(Buffer.from(x)), { ext })).ok, false); }), []);
+    });
+    /** les trois endroits où PHP appelle FFmpeg sur un média : aperçu léger, copie pour le site, vignette de la carte de photos → [aperçu fait ?, octets de la copie, octets de la vignette] */
+    const phpVideo = (bytes) => new Promise((done, bad) => {
+        const d = fs.mkdtempSync(path.join(dir('php-video'), 'v')), php = bundledPhp() || PS.findPhp([]); fs.mkdirSync(path.join(d, 'media')); fs.writeFileSync(path.join(d, 'media', 'film.mp4'), bytes);
+        fs.writeFileSync(path.join(d, 'x.php'), `<?php function json_response($a, $c = 200) { exit(json_encode($a)); } const APP_ROOT = ${JSON.stringify(appRoot)}; const DATA_DIR = __DIR__; const SHARED_DATA_DIR = __DIR__; const MEDIA_DIR = __DIR__ . '/media';
+            foreach (['media_limits', 'outils_v3a', 'website', 'photomaps'] as $f) { require_once APP_ROOT . "/lib/$f.php"; }
+            try { $made = ov3a_proxy_make('media/film.mp4')['made']; } catch (RuntimeException $e) { $made = false; }
+            $copy = website_av_clean(MEDIA_DIR . '/film.mp4', 'mp4', website_av_ffmpeg());
+            $p = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+            $p->exec("CREATE TABLE media(id INTEGER PRIMARY KEY, title TEXT, filename TEXT, original_filename TEXT, media_type TEXT, mime TEXT, thumbnail TEXT, media_date TEXT, latitude REAL, longitude REAL); INSERT INTO media(id, title, filename, media_type) VALUES(1, 'Film', 'film.mp4', 'video')");
+            register_shutdown_function(static function () use ($made, $copy) { while (ob_get_level()) { ob_end_clean(); } $t = glob(DATA_DIR . '/' . PHOTOMAP_THUMB_DIR . '/m1-*.jpg'); echo json_encode([$made, strlen((string) $copy), $t ? filesize($t[0]) : 0]); });
+            ob_start(); pm_thumb($p, 1);`);
+        const c = spawn(php, [...PS.phpRuntimeArgs(php), path.join(d, 'x.php')], { cwd: appRoot }); let o = '', e = '';
+        c.stdout.on('data', (b) => { o += b; }); c.stderr.on('data', (b) => { e += b; });
+        c.on('close', () => { try { done(JSON.parse(o)); } catch { bad(new Error('PHP : ' + (o + e).slice(0, 800))); } });
+    });
+    if (real) await t('vidéo reçue (paquet, partage) : aperçu léger, vignette et copie pour le site marchent, et un fichier qui n’en est pas une ne demande rien au réseau', async () => {
+        const [light, copy, thumb] = await phpVideo(Buffer.from(made(['-f', 'lavfi', '-i', 'testsrc=size=160x120:duration=2:rate=10', '-c:v', 'mpeg4'], 'film.mp4')));
+        assert.equal(light, true, 'aperçu léger'); assert.ok(copy > 1000, 'copie pour le site'); assert.ok(thumb > 300, 'vignette');
+        assert.deepEqual(await askedDuring(async (texts) => { for (const x of texts) assert.deepEqual(await phpVideo(Buffer.from(x)), [false, 0, 0]); }), []);
     });
     await t('convertir : l’app fermée pendant une conversion n’en laisse rien (programme arrêté, copie de la vidéo effacée)', async () => {
         if (process.platform === 'win32') return;

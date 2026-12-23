@@ -160,7 +160,7 @@ function gp_dl_step(array $data): array
     $to = min($size - 1, $have + GP_DL_STEP - 1);
     $bytes = gp_dl_get(gp_lot((string) $meta['pack']), (string) $meta['name'], [$have, $to], GP_DL_STEP + 1024);
     if (strlen($bytes) !== $to - $have + 1) { throw new RuntimeException(i18n_t('Morceau incomplet reçu : réessaie (la reprise garde ce qui est déjà là).')); }
-    $out = fopen($path, 'ab'); fwrite($out, $bytes); fclose($out);
+    require_once __DIR__ . '/fichier_recu.php'; received_file_append($path, $bytes);
     clearstatcache(true, $path);
     return ['received' => (int) filesize($path), 'size' => $size, 'done' => filesize($path) >= $size];
 }

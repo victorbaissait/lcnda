@@ -15089,15 +15089,18 @@ function rotate_media_image(PDO $pdo,array $data): array
     if(!$rotated)throw new RuntimeException('Rotation impossible.');
     imagealphablending($rotated,false);
     imagesavealpha($rotated,true);
+    ob_start(); // jamais écrite par-dessus la photo : GD dit « vrai » même quand le disque est plein
     $saved=match($ext){
-        'jpg','jpeg'=>imagejpeg($rotated,$path,92),
-        'png'=>imagepng($rotated,$path,6),
-        'webp'=>function_exists('imagewebp')?imagewebp($rotated,$path,90):false,
-        'gif'=>imagegif($rotated,$path),
+        'jpg','jpeg'=>imagejpeg($rotated,null,92),
+        'png'=>imagepng($rotated,null,6),
+        'webp'=>function_exists('imagewebp')?imagewebp($rotated,null,90):false,
+        'gif'=>imagegif($rotated),
         default=>false,
     };
+    $bytes=(string)ob_get_clean();
     if(PHP_VERSION_ID<80000)imagedestroy($rotated);
-    if(!$saved)throw new RuntimeException('Impossible d’enregistrer l’image tournée.');
+    require_once APP_ROOT.'/lib/fichier_recu.php';
+    if(!$saved||!file_replace_bytes($path,$bytes))throw new RuntimeException('Impossible d’enregistrer l’image tournée.');
     @touch($path);
     $after=$before;
     $after['_rotated_at']=date('c');
