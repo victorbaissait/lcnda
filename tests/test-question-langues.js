@@ -471,6 +471,19 @@ echo "\n", json_encode($o, JSON_UNESCAPED_UNICODE);`));
         assert.deepEqual(out.filter(([, l, same, eq]) => l !== 'fr' || !same || !eq), []);
     });
 
+    await t('français : chaque exemple proposé dans l’app est compris, avec l’apostrophe droite comme avec la courbe', () => {
+        const src = fs.readFileSync(path.join(__dirname, '..', 'assets/js/heritage-links.js'), 'utf8');
+        const ex = new Function(`${src.match(/const examples = \[.*?\];\n/s)[0]}${src.match(/const examplesMore = \[.*?\]\]\];\n/s)[0]}return [...examples, ...examplesMore.flatMap(([, l]) => l)];`)();
+        assert.ok(ex.length >= 20, `${ex.length} exemples`);
+        const qs = [...ex, ...FR], curly = q => q.replace(/'/g, '’'), straight = q => q.replace(/’/g, "'"), n = qs.length;
+        const r = askAll([...qs.map(straight), ...qs.map(curly)]), bad = [], key = x => JSON.stringify([x.ids, x.a, x.u, x.err]).replace(/’/g, "'");
+        for (let i = 0; i < n; i++) {
+            if (i < ex.length && /^Je n’ai pas compris/.test(r[n + i].err || '')) bad.push(`exemple pas compris : ${curly(qs[i])}`);
+            if (key(r[i]) !== key(r[n + i])) bad.push(`${qs[i]} : ${key(r[i]).slice(0, 160)} ≠ ${key(r[n + i]).slice(0, 160)}`);
+        }
+        assert.deepEqual(bad, []);
+    });
+
     /* ── 4. pas compris ; nom piégé ── */
     await t('pas compris : le message et ses exemples dans la langue de l’app (en, de) ; en français, comme avant', () => {
         const [en] = askAll(['xyzzy plugh'], 'en'), [de] = askAll(['xyzzy plugh'], 'de'), [fr] = askAll(['xyzzy plugh']);

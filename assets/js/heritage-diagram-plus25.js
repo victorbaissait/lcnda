@@ -739,7 +739,9 @@
         const o = spec.o || {}, E = rowsOf(spec).map(r => ({c: str(r.column, 50), y: yearIn(r.year), to: yearIn(r.to), t: str(r.text, 120)})).filter(e => e.c && e.t && ok(e.y));
         if (!E.length) return empty(W, fs, 'Ajoute des entrées : la colonne (une famille, un pays, un thème), l’année, l’année de fin si elle dure, et le texte.');
         const cols = [...new Set(E.map(e => e.c))].slice(0, clamp(num(o.max) || 6, 1, 12)), E2 = E.filter(e => cols.includes(e.c)), ys = E2.flatMap(e => [e.y, ok(e.to) ? e.to : e.y]);
-        const span = Math.max(...ys) - Math.min(...ys), step = num(o.step) > 0 ? num(o.step) : span <= 120 ? 10 : span <= 300 ? 25 : 50, lo = Math.floor(Math.min(...ys) / step) * step, hi = Math.floor(Math.max(...ys) / step) * step;
+        const span = Math.max(...ys) - Math.min(...ys); let step = num(o.step) > 0 ? num(o.step) : span <= 120 ? 10 : span <= 300 ? 25 : 50;
+        while (span / step > 2000) step *= 10; // une année tapée de travers (« 18500512 ») : des tranches plus larges, pas des millions de tranches
+        const lo = Math.floor(Math.min(...ys) / step) * step, hi = Math.floor(Math.max(...ys) / step) * step;
         const aw = fs * 3.4, cw = (W - aw) / cols.length, lh = fs * .95, hh = fs * 2.2, slots = [];
         for (let t = lo; t <= hi; t += step) { const per = cols.map(c => E2.filter(e => e.c === c && Math.floor(e.y / step) * step === t).sort((a, b) => a.y - b.y)); slots.push({t, per, n: Math.max(1, ...per.map(l => Math.min(l.length, 4) + (l.length > 4 ? 1 : 0)))}); }
         let svg = '', y = hh; const ty = new Map();
@@ -881,11 +883,11 @@
         const AX = ext.animeConstruit, av = AX?.av(o) ?? null; let gNow = 0, kNow = 0;
         const put = (g, k, n, one, falls) => { if (av === null) return one; const q = AX.prog(AX.prog(av, g - 1, G, .15) || 0, k, n, Math.max(1, n / 3)); if (q > .5) { gNow = Math.max(gNow, g); if (falls) kNow++; } return AX.slide(q, one, 0, falls ? -(H - g * bh + bh) : 0); };
         let svg = '', known = 0;
-        for (let g = 1; g <= G; g++) { const n = 2 ** (g - 1), bw = (W - 2 * m) / n, y = H - g * bh;
+        for (let g = 1; g <= G; g++) { const n = 2 ** (g - 1), bw = (W - 2 * m) / n, y = H - g * bh, jo = Math.min(1.5, bw / 3); // le joint, plus fin quand les briques n'ont plus que quelques points de large
             for (let k = 0; k < n; k++) { const s = n + k, p = M.get(s), x = m + k * bw;
-                if (!p) { if (o.gaps !== false) svg += put(g, k, n, `<rect data-p25-brick="${s}" data-known="0" x="${r1(x + 1.5)}" y="${r1(y + 1.5)}" width="${r1(bw - 3)}" height="${r1(bh - 3)}" fill="none" stroke="${MUTED}" stroke-width=".6" stroke-dasharray="2 2"/>`, false); continue; }
+                if (!p) { if (o.gaps !== false) svg += put(g, k, n, `<rect data-p25-brick="${s}" data-known="0" x="${r1(x + jo)}" y="${r1(y + 1.5)}" width="${r1(bw - 2 * jo)}" height="${r1(bh - 3)}" fill="none" stroke="${MUTED}" stroke-width=".6" stroke-dasharray="2 2"/>`, false); continue; }
                 known++; const c = g === 1 ? c1 : mix(k < n / 2 ? cP : cM, '#ffffff', ((hashN(p.n + s) % 7) / 7) * .25 + (g - 2) * .03);
-                svg += put(g, k, n, `<g data-p25-brick="${s}" data-known="1">${tip(`${s} · ${p.n || '?'}${ok(p.b) ? ' (' + yw(p.b) + ')' : ''}`)}<rect x="${r1(x + 1.5)}" y="${r1(y + 1.5)}" width="${r1(bw - 3)}" height="${r1(bh - 3)}" fill="${c}" stroke="${INK}" stroke-width=".8"/>`
+                svg += put(g, k, n, `<g data-p25-brick="${s}" data-known="1">${tip(`${s} · ${p.n || '?'}${ok(p.b) ? ' (' + yw(p.b) + ')' : ''}`)}<rect x="${r1(x + jo)}" y="${r1(y + 1.5)}" width="${r1(bw - 2 * jo)}" height="${r1(bh - 3)}" fill="${c}" stroke="${INK}" stroke-width=".8"/>`
                     + (bw > fs * 2.6 ? T(x + bw / 2, y + bh / 2 - (bw > fs * 5 && ok(p.b) ? fs * .22 : 0), cut(p.n, bw - 6, fs * .56), {size: fs * .56, weight: 700, fill: '#ffffff'}) + (bw > fs * 5 && ok(p.b) ? T(x + bw / 2, y + bh / 2 + fs * .42, yw(p.b), {size: fs * .46, fill: '#ffffff'}) : '') : '') + '</g>', true); } }
         if (av !== null) AX.say(i18n('Génération {g} sur {n}', {g: Math.max(1, gNow), n: G}));
         const tot = 2 ** G - 1, sum = av !== null ? i18n('Génération {g} sur {n}', {g: Math.max(1, gNow), n: G}) + ' · ' + i18n('ancêtres connus : {n}', {n: kNow}) : i18n('{n} ancêtres connus sur {t} places, sur {g} générations ({p}) ; les trous sont les ancêtres encore inconnus.', {n: String(known), t: String(tot), g: String(G), p: pctW(known / tot)});

@@ -287,7 +287,7 @@
         const commit = (label = '') => { hist = hist.slice(0, hpos + 1); hist.push(snap0()); if (hist.length > 120) hist.shift(); hpos = hist.length - 1; dirty = true; status(label); render(); };
         const restore = i => { if (i < 0 || i >= hist.length) return; hpos = i; H = JSON.parse(hist[hpos]); fi = clamp(fi, 0, H.floors.length - 1); sel = null; dirty = true; render(); };
         // H7 : une suppression faite sans question ; « ↶ Annuler » dans le message en bas à gauche (tant que rien d'autre n'a changé depuis)
-        const undoable = message => { const at = hpos; A().undoToast?.(message, {undo: () => { if (!dlg.isConnected) throw new Error('la maison est fermée'); if (hpos !== at) throw new Error('d’autres changements ont suivi : utilise ↶ dans la barre de l’outil'); restore(at - 1); }, redo: () => { if (dlg.isConnected && hpos === at - 1) restore(at); }}); };
+        const undoable = message => { const at = hist[hpos]; A().undoToast?.(message, {undo: () => { if (!dlg.isConnected) throw new Error('la maison est fermée'); if (hist[hpos] !== at) throw new Error('d’autres changements ont suivi : utilise ↶ dans la barre de l’outil'); restore(hpos - 1); }, redo: () => { if (dlg.isConnected && hist[hpos + 1] === at) restore(hpos + 1); }}); }; // l'étape elle-même, pas son numéro (⌘Z puis un autre geste redonne le même numéro)
         /* ─── vue ─── */
         const toW = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left - panX) / zoom, (e.clientY - r.top - panY) / zoom]; };
         const applyView = () => world.setAttribute('transform', `translate(${panX} ${panY}) scale(${zoom})`);
@@ -1250,7 +1250,7 @@
         function save() { if (savingP) return savingP; savingP = saveNow().finally(() => { savingP = null; }); return savingP; }
         async function saveNow() {
             name = $('[data-hs-name]').value.trim() || i18n('Maison de famille'); saving = true; savedSt('saving');
-            try { const r = await post('save_house', {id, name, place_id: placeId, place_text: placeText, period, house: H, thumb: await thumb()}); id = r.result.id; dirty = false; saving = false; savedSt('saved'); status(''); ctx.onSaved?.(id); } catch (e) { saving = false; savedSt('error'); toast(e.message, 'error'); }
+            try { const img = await thumb(); dirty = false; /* un changement fait pendant l'envoi la remet à vrai */ const r = await post('save_house', {id, name, place_id: placeId, place_text: placeText, period, house: H, thumb: img}).catch(e => { dirty = true; throw e; }); id = r.result.id; saving = false; savedSt(dirty ? 'dirty' : 'saved'); status(''); ctx.onSaved?.(id); } catch (e) { saving = false; savedSt('error'); toast(e.message, 'error'); }
         }
         async function toggle3d(on) {
             dlg.querySelectorAll('[data-hs-mode]').forEach(b => b.classList.toggle('is-active', b.dataset.hsMode === (on ? '3d' : '2d'))); $('[data-hs-pbar]').hidden = !!on;
@@ -1259,7 +1259,7 @@
             if (!on && view3d) { view3d.destroy(); view3d = null; $('[data-hs-3d]').hidden = true; svg.style.display = ''; hint(HINTS[tool]); render(); }
             paintCompass();
         }
-        async function close() { if (dirty && !await A().confirmBox('Les dernières modifications de la maison seront perdues.', {title: 'Fermer sans enregistrer la maison ?', okLabel: 'Fermer sans enregistrer', danger: true})) return; stopPlay(); view3d?.destroy(); document.removeEventListener('keydown', onKey, true); document.removeEventListener('keyup', onKeyUp, true); dlg.close(); dlg.remove(); ctx.onClose?.(); }
+        async function close() { await savingP; if (dirty && !await A().confirmBox('Les dernières modifications de la maison seront perdues.', {title: 'Fermer sans enregistrer la maison ?', okLabel: 'Fermer sans enregistrer', danger: true})) return; stopPlay(); view3d?.destroy(); document.removeEventListener('keydown', onKey, true); document.removeEventListener('keyup', onKeyUp, true); dlg.close(); dlg.remove(); ctx.onClose?.(); }
         /* ─── 🧰 les outils de la maison (heritage-house-plus.js) : coupe, surfaces, vérifier, visite guidée, photos d'époque, hameau, partager ─── */
         let plusYear = 0; const siteData = new Map();
         async function loadHouseData(hid) { hid = Number(hid); if (!hid || hid === Number(id)) return null; if (siteData.has(hid)) return siteData.get(hid); let h2 = null; try { const r = await api('house', {id: hid}); h2 = {...newHouse(), ...cleanHouse(r.house || {})}; } catch (_) {} siteData.set(hid, h2); return h2; }

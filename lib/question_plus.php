@@ -38,8 +38,8 @@ const QP_COMMON = ['genre', 'entre', 'ventre', 'mortel', 'marie', 'mairie', 'mat
     'cousine', 'enfant', 'parent', 'parrain', 'marraine', 'filleul', 'gendre', 'ancetre', 'descendant', 'conjoint', 'naissance', 'mariage', 'bapteme', 'baptise', 'baptisee', 'inhume', 'inhumee',
     'habitait', 'vivait', 'residait', 'demeurait', 'heritier', 'heritiers', 'dossier', 'piece', 'acte', 'courrier', 'courriers', 'reponse', 'repondu', 'meunier', 'meuniers', 'paternels', 'maternels'];
 
-function qp_fold(string $s): string { return strtolower(ascii_fold($s)); }
-function qp_words(string $s): array { return preg_split('/[^a-z0-9]+/', qp_fold($s), -1, PREG_SPLIT_NO_EMPTY); }
+function qp_fold(string $s): string { return fold_lower($s); }
+function qp_words(string $s): array { return fold_words($s); }
 function qp_key(string $s): string { return implode(' ', qp_words($s)); }
 
 function qp_vocab(PDO $pdo): array
@@ -475,8 +475,8 @@ function qp_direct(PDO $pdo, string $q, int $personId = 0): ?array
             $soldier = $p['gender'] === 'male' && (($age !== null && $age >= 17 && $age <= 50) || preg_match('/\b(soldat|militaire|caporal|sergent|poilu|marin|matelot|officier)/', qp_fold($p['occupation'])));
             if ($era || $soldier) { $maybe[] = $id; $rows[] = [$id, qm_name($p) . " ({$p['dy']})" . ($p['dplace'] !== '' ? ' — ' . $p['dplace'] : ''), $soldier ? i18n_t('mort pendant la guerre, en âge de combattre') : i18n_t('mort pendant la guerre')]; }
         }
-        $lab = $era ? i18n_t('morts pendant {era}', ['era' => $era[2]]) : i18n_t('morts à la guerre');
-        $ans = $era ? i18n_t('Morts pendant {era} : {n}.', ['n' => count($sure) + count($maybe), 'era' => $era[2]])
+        $lab = $era ? i18n_t('morts pendant {era}', ['era' => i18n_t($era[2])]) : i18n_t('morts à la guerre');
+        $ans = $era ? i18n_t('Morts pendant {era} : {n}.', ['n' => count($sure) + count($maybe), 'era' => i18n_t($era[2])])
             : i18n_t('Notés « Mort pour la France » : {n}. Morts pendant une guerre, en âge de combattre ou soldats (à vérifier) : {m}.', ['n' => count($sure), 'm' => count($maybe)]);
         if ($era && $sure) { $ans .= ' ' . i18n_t('Dont « Mort pour la France » : {n}.', ['n' => count($sure)]); }
         return qm_answer([$lab], $ans . ' ' . i18n_t('Pour les soldats : Mémoire des hommes et les registres matricules.'), ['ids' => array_merge($sure, $maybe), 'rows' => qm_rows($rows, 100)]);
@@ -637,7 +637,13 @@ function qp_second(PDO $pdo, string $q): ?array
     $prev = null;
     while ($prev !== $rest) { $prev = $rest; $rest = trim((string) preg_replace('/^' . $stop . '(?![\p{L}])\s*/iu', '', $rest)); }
     if ($rest === '' || mb_strlen($rest) > 80 || count(preg_split('/\s+/u', $rest)) > 5) { return null; }
-    $r = rfr_person_ids($pdo, $rest, ['places' => true, 'limit' => 1000, 'kind' => 'human']);
+    // une autre écriture que la nôtre (cyrillique, grec) : la recherche « à la française » n'en lit rien (elle rendrait toute la base) ; les mots entiers, tels quels
+    if (preg_match('/[\x80-\xFF]/', fold_lower((string) preg_replace('/[^\p{L}\s]+/u', ' ', $rest)))) {
+        [$who, $ix] = qm_name_words($pdo, []); $hit = null;
+        foreach (fold_words($rest) as $x) { $k = array_flip($ix[$x] ?? []); $hit = $hit === null ? $k : array_intersect_key($hit, $k); }
+        $ids = array_values(array_intersect(array_map(static fn($k) => (int) $who[$k][0], array_keys($hit ?? [])), array_keys(qm_humans($pdo))));
+        $r = ['total' => count($ids), 'ids' => array_slice($ids, 0, 1000)];
+    } else { $r = rfr_person_ids($pdo, $rest, ['places' => true, 'limit' => 1000, 'kind' => 'human']); }
     if (!$r['total']) { return null; }
     $u = [i18n_t('recherche de nom : « {x} »', ['x' => $rest])];
     if (!empty($r['fallback'])) { $u[] = i18n_t('orthographe proche'); }

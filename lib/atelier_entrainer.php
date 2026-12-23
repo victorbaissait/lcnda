@@ -248,7 +248,7 @@ function txi_crop_line(string $file, array $l, string $out): bool
     static $cache = [];
     $root = realpath(MEDIA_DIR); $src = realpath(MEDIA_DIR . '/' . str_replace(['\\', "\0"], ['/', ''], $file));
     if (!$root || !$src || !str_starts_with($src, $root . DIRECTORY_SEPARATOR)) { return false; }
-    if (!isset($cache[$src])) { if (count($cache) > 4) { $cache = []; } $cache[$src] = @imagecreatefromstring((string) file_get_contents($src)) ?: null; }
+    if (!isset($cache[$src])) { if (count($cache) > 4) { $cache = []; } $cache[$src] = media_image_too_big($src) ? null : (@imagecreatefromstring((string) file_get_contents($src)) ?: null); }
     $im = $cache[$src]; if (!$im) { return false; }
     $W = imagesx($im); $H = imagesy($im); $pad = $l['h'] * .12;
     $x = max(0, (int) floor($l['x'])); $y = max(0, (int) floor($l['y'] - $pad)); $w = min($W - $x, (int) ceil($l['w'])); $h = min($H - $y, (int) ceil($l['h'] + 2 * $pad));

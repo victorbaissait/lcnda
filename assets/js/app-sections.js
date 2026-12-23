@@ -346,7 +346,7 @@
         const put = st => { const m = model(m0.kind, m0.personId); if (C.isEmpty(st)) delete m.cadres[slot]; else m.cadres[slot] = C.clean(st); save(m); };
         const preview = () => (slot === '__all' ? [...document.querySelectorAll('#workspace .fsec-wrap [data-pblock]')].filter(el => !model(m0.kind, m0.personId).cadres[el.dataset.pblock])
             : isSec ? [...document.querySelectorAll(`#workspace .fsec-wrap > .fsec[data-fsec="${CSS.escape(slot.slice(4))}"]`)] : [...document.querySelectorAll(`#workspace .fsec-wrap [data-pblock="${CSS.escape(slot)}"]`)]);
-        const toastUndo = msg => { const later = lsRaw(keys); A().undoToast?.(msg, {undo: async () => { lsPut(keys, before); afterCadre(); }, redo: async () => { lsPut(keys, later); afterCadre(); }}); };
+        const toastUndo = msg => { const later = lsRaw(keys), only = (to, from) => lsRaw(keys).map((v, i) => window.LCNDA_UI.undoOnlyRaw(v, from[i], to[i])); A().undoToast?.(msg, {undo: async () => { lsPut(keys, only(before, later)); afterCadre(); }, redo: async () => { lsPut(keys, only(later, before)); afterCadre(); }}); };
         C.editor(anchor, m0.cadres[slot] || {}, put, {title, base: slot === '__all' || isSec ? null : m0.cadres.__all, preview,
             all: all ? st => { const m = model(m0.kind, m0.personId); m.cadres = Object.fromEntries(Object.entries(m.cadres).filter(([k]) => k.startsWith('sec:'))); if (!C.isEmpty(st)) m.cadres.__all = C.clean(st); save(m); afterCadre(); toastUndo(i18n('Tous les blocs de la fiche ont ce cadre')); } : null,
             onClose: (st, changed) => { if (!changed) return; afterCadre(); toastUndo(i18n('Cadre de « {nm} » changé', {nm: title})); }});

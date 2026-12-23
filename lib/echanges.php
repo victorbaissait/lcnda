@@ -185,6 +185,12 @@ function echanges_dataset(PDO $pdo, bool $shareDefault = true): array
             $participants[(int) $r['event_id']][] = $r;
         }
     }
+    if ($share) { // le nom d'une personne masquée, écrit à la main dans un texte, n'y reste pas (comme dans le GEDCOM)
+        require_once __DIR__ . '/noms_caches.php';
+        $noms = noms_caches($pdo, $branch === null ? $hidden : gedcom_share_hidden($pdo, $pdo->query(person_select())->fetchAll(), []));
+        $sans = static function (&$v, $k) use ($noms): void { if (is_string($v) && $k !== 'filename' && $k !== 'thumbnail' && strlen($v) > 4) { $v = noms_retirer($v, $noms, '[nom retiré]'); } };
+        if ($noms) { foreach ([&$events, &$sources, &$citations, &$notes, &$media, &$census, &$participants, &$witnesses, &$labels, &$labelList, &$places] as &$part) { array_walk_recursive($part, $sans); } unset($part); }
+    }
     return ['participants' => $participants, 'census' => $census, 'share' => $share, 'mode' => $mode, 'persons' => $persons, 'hidden' => array_intersect_key($hidden, $persons), 'families' => $fams, 'children' => $children,
         'events' => $events, 'byPerson' => $byPerson, 'byFamily' => $byFamily, 'places' => $places, 'sources' => $sources, 'citations' => $citations,
         'notes' => $notes, 'media' => $media, 'mediaBy' => $mediaBy, 'labels' => $labels, 'labelList' => $labelList, 'variants' => $variants, 'witnesses' => $witnesses];
@@ -530,17 +536,15 @@ function echanges_ics_events(PDO $pdo, array $q): array
             (SELECT MIN(e.year) FROM events e JOIN event_types t ON t.id=e.event_type_id WHERE e.person_id=p.id AND t.gedcom_tag IN ('BIRT','CHR','BAPM')) AS birth_year FROM persons p") as $p) {
         $people[(int) $p['id']] = $p;
     }
-    // 🔒 mode confidentialité (Réglages → Exports) : pas d'anniversaire des personnes vivantes ou probablement vivantes
-    // (statut « vivant », ou statut inconnu, né il y a moins de 100 ans et sans décès connu : la règle des autres exports)
+    // 🔒 mode confidentialité (Réglages → Exports) : pas d'anniversaire des personnes vivantes ou probablement vivantes (la règle
+    // commune des exports, lib/vivants.php) ; pour l'agenda en ligne, celle de tous les envois (lib/envoi_prive.php : même sans aucune date)
     $privacy = (function_exists('export_privacy_enabled') && export_privacy_enabled()) || $noLiving;
-    $keepPerson = static function (int $id) use ($people, $ids, $onlyLiving, $privacy): bool {
+    $hidden = [];
+    if ($noLiving) { require_once __DIR__ . '/envoi_prive.php'; $hidden = envoi_regle($pdo)['hidden']; }
+    elseif ($privacy) { $hidden = gedcom_share_hidden($pdo, array_values($people), []); }
+    $keepPerson = static function (int $id) use ($people, $ids, $onlyLiving, $hidden): bool {
         $p = $people[$id] ?? null;
-        if (!$p || (int) $p['is_private'] === 1) { return false; }
-        if ($privacy) {
-            $birth = $p['birth_year'] !== null && $p['birth_year'] !== '' ? (int) $p['birth_year'] : null;
-            $status = (string) ($p['living_status'] ?? '');
-            if ($status === 'living' || (!(int) $p['dead'] && $status !== 'deceased' && $birth && $birth > (int) date('Y') - 100)) { return false; }
-        }
+        if (!$p || (int) $p['is_private'] === 1 || isset($hidden[$id])) { return false; }
         if ($ids !== null && !isset($ids[$id])) { return false; }
         if ($onlyLiving && ((int) $p['dead'] || ($p['living_status'] ?? '') === 'deceased')) { return false; }
         return true;

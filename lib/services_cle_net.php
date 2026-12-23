@@ -142,6 +142,9 @@ function svk_http(array $o): array
 }
 
 /** un message d'erreur lisible pour un code HTTP (jamais l'adresse complète ni la clé) */
+/** une page web (« 200 ») à la place de la réponse attendue : une mauvaise adresse, ou un portail de connexion ; rien n'a été enregistré là-bas */
+function svk_web_page(array $r): bool { return $r['code'] === 200 && str_contains($r['type'], 'html'); }
+
 function svk_http_error(int $code): string
 {
     return match (true) {

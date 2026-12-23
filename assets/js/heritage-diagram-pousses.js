@@ -423,7 +423,8 @@
         const people = [...by.entries()].slice(0, 40).map(([who, sp]) => ({who, sp: sp.sort((x, y) => x.a - y.a)}));
         if (!people.length) return empty(W, fs, 'Ajoute des périodes : qui, de (année), à (année), et le lieu.');
         const a = Math.min(...people.flatMap(p => p.sp.map(s => s.a))), b = Math.max(...people.flatMap(p => p.sp.map(s => s.b)));
-        const st = num(o.step) > 0 ? num(o.step) : [1, 2, 5, 10, 20, 25, 50].find(v => (b - a) / v <= (W < 500 ? 14 : 28)) || 100, steps = []; for (let t = Math.floor(a / st) * st; t <= b; t += st) steps.push(t);
+        let st = num(o.step) > 0 ? num(o.step) : [1, 2, 5, 10, 20, 25, 50].find(v => (b - a) / v <= (W < 500 ? 14 : 28)) || 100; while ((b - a) / st > 2000) st *= 10; // une année tapée de travers (« 18500512 ») : un pas plus large
+        const steps = []; for (let t = Math.floor(a / st) * st; t <= b; t += st) steps.push(t);
         const placeAt = (p, t) => { let r = null; p.sp.forEach(s => { if (t >= s.a && t < Math.max(s.b, s.a + st)) r = s.pl; }); return r; };
         const nameW = Math.min(W * .28, fs * 8), L = nameW + fs * .5, pw = W - L - fs * .8, x = t => L + (t - steps[0]) / ((steps.at(-1) - steps[0]) || 1) * pw, gap = fs * .9, lh = clamp(fs * .75, 6, 12);
         let prev = new Map(); const pos = []; let H = 0;

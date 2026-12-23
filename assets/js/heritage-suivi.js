@@ -409,7 +409,7 @@
     }};
     const weightText = g => g >= 1000 ? `${(g / 1000).toLocaleString('fr-FR', {maximumFractionDigits: 2})} kg` : `${Math.round(g)} g`;
     function causesBars(health, {title = 'Causes de blessures les plus fréquentes'} = {}) {
-        const n = {}; health.filter(h => h.cause).forEach(h => { n[h.cause] = (n[h.cause] || 0) + 1; });
+        const n = Object.create(null); health.filter(h => h.cause).forEach(h => { n[h.cause] = (n[h.cause] || 0) + 1; });
         const list = Object.entries(n).sort((a, b) => b[1] - a[1]); if (!list.length) return '';
         const max = list[0][1];
         return `<div class="sv-causes"><h4>${esc(title)}</h4>${list.map(([k, v]) => `<div class="sv-cause"><span>${esc(C().CAUSES[k] || k)}</span><i style="width:${Math.round(100 * v / max)}%"></i><b>${v}</b></div>`).join('')}</div>`;
@@ -726,7 +726,7 @@
             const zone = C().hull(zonePts);
             const y = new Date().getFullYear(); const per = Array.from({length: 12}, (_, i) => new Set(s.obs.filter(o => (o.iso || '').startsWith(`${y}-${pad(i + 1)}`) && o.pet_id).map(o => o.pet_id)).size);
             const mx = Math.max(1, ...per);
-            const bySite = {}; s.obs.forEach(o => { const k = placeOfObs(o, D) || '?'; bySite[k] = (bySite[k] || 0) + 1; });
+            const bySite = Object.create(null); s.obs.forEach(o => { const k = placeOfObs(o, D) || '?'; bySite[k] = (bySite[k] || 0) + 1; });
             const sites = Object.entries(bySite).sort((a, b) => b[1] - a[1]).slice(0, 8), smx = sites[0]?.[1] || 1;
             const never = s.animals.map(a => ({a, l: lastSeen(a)})).filter(x => x.a.deceased || !x.l || (daysSince(x.l.iso) ?? 0) >= delay).sort((p, q) => (p.l?.iso || '').localeCompare(q.l?.iso || ''));
             dlg.querySelector('[data-out]').innerHTML = `<div class="sv-kpis is-big"><div><b>${fmtN(s.animals.length)}</b><small>animaux suivis</small></div><div><b>${fmtN(s.obs.length)}</b><small>observations · ${esc(plural(observers.size, 'observateur'))}</small></div>

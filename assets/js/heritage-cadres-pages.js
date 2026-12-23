@@ -174,8 +174,8 @@
 
     function undo(msg, before) {
         const after = read();
-        const put = t => { write(t); paint(); };
-        if (A().undoToast) A().undoToast(msg, {undo: () => put(before), redo: () => put(after)});
+        const put = (to, from) => { write(window.LCNDA_UI.undoOnly(read(), from, to)); paint(); }; // les cadres changés depuis restent (app-ui.js)
+        if (A().undoToast) A().undoToast(msg, {undo: () => put(before, after), redo: () => put(after, before)});
     }
     const names = () => { try { const n = JSON.parse(localStorage.getItem(NAMES) || '{}'); return n && typeof n === 'object' && !Array.isArray(n) ? n : {}; } catch (_) { return {}; } };
     const nameSet = (k, v) => { const n = names(); if (!v || n[k] === v) return; n[k] = String(v).slice(0, 80); try { localStorage.setItem(NAMES, JSON.stringify(n)); } catch (_) {} };

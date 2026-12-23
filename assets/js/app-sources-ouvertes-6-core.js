@@ -65,7 +65,7 @@
             old: ['bretagne', 'cotes-du-nord', 'cotes du nord', 'cornouaille', 'leon', 'tregor', 'tregor-goelo', 'pays nantais'],
             near: {'44': 'Loire-Atlantique'}},
     };
-    const DEPT_BY_NAME = {};
+    const DEPT_BY_NAME = Object.create(null); // un lieu nommé « constructor » n'est pas un département
     Object.entries(REGIONS).forEach(([r, o]) => { Object.entries({...o.depts, ...(o.near || {})}).forEach(([code, name]) => { DEPT_BY_NAME[fold(name).replace(/[-’']/g, ' ')] = {code, region: r}; }); });
     Object.assign(DEPT_BY_NAME, {'seine inferieure': {code: '76', region: 'nor'}, 'cotes du nord': {code: '22', region: 'bre'}, 'loire inferieure': {code: '44', region: 'bre'}, 'basses pyrenees': null});
     /** la région d'un lieu : {county, state, insee, postcode, country} ou un texte « Tulle, Corrèze, France » → {key, label, dept, near} ou null */

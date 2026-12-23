@@ -279,6 +279,8 @@ function l9a_keep_undo(PDO $pdo, array $d): array
     if (!preg_match('/^l9a-[0-9a-f]{12}$/', $batch)) { throw new LcndaBadInput('Ajout inconnu.'); }
     $s = $pdo->prepare("SELECT * FROM l9a_keeps WHERE batch=? AND undone_at=''"); $s->execute([$batch]); $r = $s->fetch(PDO::FETCH_ASSOC);
     if (!$r) { throw new RuntimeException(i18n_t('Déjà annulé, ou introuvable.')); }
+    require_once __DIR__ . '/media_sert_ailleurs.php'; // servie ailleurs depuis (fiche, portrait, album…) : elle reste
+    if ((int) $pdo->query('SELECT COUNT(*) FROM media_links WHERE media_id=' . (int) $r['media_id'])->fetchColumn() > 1 || media_sert_ailleurs($pdo, [(int) $r['media_id']], ['media_links'])) { throw new LcndaBadInput(i18n_t('Cette image est déjà utilisée ailleurs : elle reste dans les Documents.')); }
     $pdo->beginTransaction();
     try {
         $pdo->prepare('DELETE FROM media_links WHERE media_id=?')->execute([(int) $r['media_id']]);

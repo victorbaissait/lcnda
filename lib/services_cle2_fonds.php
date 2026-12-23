@@ -210,14 +210,14 @@ function sc2_keep(PDO $pdo, array $d): array
         $media = $j['response']['content']['descriptiveNonRepeating']['online_media']['media'][0] ?? [];
         $img = is_array($media) ? sc2_url($media['content'] ?? '') : '';
         if (!$row || !$row['keep'] || !preg_match('#^https://ids\.si\.edu/ids/deliveryService\?#', $img)) { throw new LcndaBadInput(i18n_t('Cette image n’est pas marquée CC0 : seulement le lien.')); }
-        $r = sc2_http(['url' => sc2_official($img . (str_contains($img, 'max=') ? '' : '&max=2000')), 'hosts' => ['ids.si.edu'], 'max' => 25 * 1024 * 1024, 'timeout' => 60]);
+        $r = sc2_whole(sc2_http(['url' => sc2_official($img . (str_contains($img, 'max=') ? '' : '&max=2000')), 'hosts' => ['ids.si.edu'], 'max' => 25 * 1024 * 1024, 'timeout' => 60]));
     } else {
         if (!preg_match('/^[0-9a-f-]{36}$/', $iid)) { throw new LcndaBadInput(i18n_t('Notice illisible.')); }
         $h = ['Accept: application/json']; if ($key !== '') { $h[] = 'Authorization: Bearer ' . sc2_openverse_token($key); }
         $j = sc2_json(sc2_http(['url' => sc2_official('https://api.openverse.org/v1/images/' . $iid . '/'), 'hosts' => $svc['hosts'], 'headers' => $h, 'secret' => $key]));
         $row = sc2_ov_row($j);
         if (!$row) { throw new LcndaBadInput(i18n_t('La licence de cette image ne permet pas tout usage : seulement le lien.')); }
-        $r = sc2_http(['url' => sc2_official('https://api.openverse.org/v1/images/' . $iid . '/thumb/?full_size=true'), 'hosts' => $svc['hosts'], 'max' => 15 * 1024 * 1024, 'timeout' => 40]);
+        $r = sc2_whole(sc2_http(['url' => sc2_official('https://api.openverse.org/v1/images/' . $iid . '/thumb/?full_size=true'), 'hosts' => $svc['hosts'], 'max' => 15 * 1024 * 1024, 'timeout' => 40]));
     }
     if ($r['code'] !== 200) { throw new RuntimeException(sc2_http_error($r['code'])); }
     $out = sc2_store_image($pdo, $r['body'], ['title' => $row['title'], 'source' => $row['source'], 'licence' => $row['licence'], 'licence_url' => $row['licence_url'], 'creator' => $row['creator'],

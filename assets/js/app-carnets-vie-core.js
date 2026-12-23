@@ -131,13 +131,13 @@
     function champions(parties, lowWins = false) {
         const by = new Map();
         (parties || []).forEach(p => { if (!okIso(p.date)) return; const y = p.date.slice(0, 4), noel = /no[eë]l|christmas/i.test(fold(p.occasion || '')) ; const w = winner(p.scores || scoresOf(p.text), p.lowWins ?? lowWins);
-            const k = y + (noel ? '-noel' : ''); const cur = by.get(k) || {year: y, noel, wins: {}}; w.forEach(n => { cur.wins[n] = (cur.wins[n] || 0) + 1; }); by.set(k, cur); });
+            const k = y + (noel ? '-noel' : ''); const cur = by.get(k) || {year: y, noel, wins: Object.create(null)}; w.forEach(n => { cur.wins[n] = (cur.wins[n] || 0) + 1; }); by.set(k, cur); });
         return [...by.values()].map(x => { const top = Math.max(0, ...Object.values(x.wins)); return {...x, champions: Object.keys(x.wins).filter(n => x.wins[n] === top && top > 0).sort()}; }).sort((a, b) => b.year.localeCompare(a.year) || Number(b.noel) - Number(a.noel));
     }
     /** 🏅 le meilleur résultat de chaque épreuve : {épreuve: {value, who, date}} ; « temps » (h:mm:ss) ou rang : le plus petit gagne */
     const timeVal = v => { const s = String(v ?? '').trim(); if (/^\d+(:\d{1,2}){1,2}$/.test(s)) return s.split(':').map(Number).reduce((a, x) => a * 60 + x, 0); return num(s); };
     function bests(results) {
-        const out = {};
+        const out = Object.create(null);
         (results || []).forEach(r => { const k = String(r.event || '').trim(); if (!k || r.value === '' || r.value == null) return; const low = r.better !== 'high', v = timeVal(r.value);
             if (!out[k] || (low ? v < out[k].n : v > out[k].n)) out[k] = {n: v, value: r.value, who: r.who || '', date: r.date || ''}; });
         return out;

@@ -764,7 +764,7 @@
         }));
         ws.querySelector('[data-cw-import]').addEventListener('change', async e => {
             const file = e.target.files[0]; if (!file) return;
-            try { const d = importDef(JSON.parse(await file.text())); if (mode === 'stats') d.inStats = true; saveDefs([...defs(), d]); toast(mode === 'stats' ? i18n('« {name} » importé : il est dans Graphiques → « Mes graphiques ».', {name: d.name}) : i18n('Widget « {name} » importé : ajoute-le au tableau de bord.', {name: d.name})); backToList(); }
+            try { const d = importDef(await file.text().then(JSON.parse).catch(() => null)); if (mode === 'stats') d.inStats = true; saveDefs([...defs(), d]); toast(mode === 'stats' ? i18n('« {name} » importé : il est dans Graphiques → « Mes graphiques ».', {name: d.name}) : i18n('Widget « {name} » importé : ajoute-le au tableau de bord.', {name: d.name})); backToList(); }
             catch (error) { toast('Fichier de widget illisible : ' + error.message, 'error'); }
         });
     }

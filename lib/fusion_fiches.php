@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * 🔀 Fusions (deux fiches, deux familles du même couple : api.php ; deux sources : lib/sources_gestion.php) : rien de ce qui disparaît ne se perd.
+ * 🔀 Fusions (deux fiches, deux familles du même couple : api.php ; deux sources : lib/sources_gestion.php ; deux photos : lib/image_prints.php) : rien de ce qui disparaît ne se perd.
  *
  *  - ff_move_refs : tout ce qui désigne l'élément passe sur celui qu'on garde, dans toutes les tables, même créées plus tard : clés étrangères,
  *    person_id et *_person_id, quelques noms à part (FF_COLUMNS), liens « sorte + numéro », listes et outils qui rangent « p:12 » ou « person / 12 ».
@@ -15,11 +15,14 @@ declare(strict_types=1);
 
 /** sorte => sa table, et les noms de colonne qui la désignent même sans clé étrangère */
 const FF_KINDS = ['person' => ['persons', '/^(person_id|[a-z0-9_]+_person_id|ancestor_id|ancestor2_id|deceased_id)$/'], 'family' => ['families', '/^(family_id|[a-z0-9_]+_family_id)$/'],
+    'media' => ['media', '/^(media_id|[a-z0-9_]+_media_id|media_a|media_b)$/'],
     'source' => ['sources', '/^source_record_id$/']]; // (« source_id » sans clé étrangère est le n° du fichier d'origine : jamais touché)
 /** Colonnes qui désignent une personne sous un nom à part. */
 const FF_COLUMNS = ['name_origin_choices' => ['child_id', 'source_id'], 'animal_profiles' => ['ringer_id'], 'animal_observations' => ['observer_id'], 'track_counts' => ['observer_id'], 'animal_health' => ['carer_id']];
 /** Numéros rangés dans un mot : table => [colonne, texte avant le numéro, condition] */
-const FF_KEYS = ['person' => ['custom_list_rows' => ['row_key', 'p:', ''], 'tool_links' => ['src_key', '', "src_kind='person'"]], 'family' => [], 'source' => ['tool_links' => ['src_key', '', "src_kind='source'"]]];
+const FF_KEYS = ['person' => ['custom_list_rows' => ['row_key', 'p:', ''], 'tool_links' => ['src_key', '', "src_kind='person'"]], 'family' => [], 'source' => ['tool_links' => ['src_key', '', "src_kind='source'"]], 'media' => ['tool_links' => ['src_key', '', "src_kind='media'"]]];
+/** Le même élément sous un autre nom de sorte (le dossier militaire porte le n° de la personne…) : sorte => [[table, colonne du n°, colonne de la sorte, noms]] */
+const FF_ALIASES = ['person' => [['media_links', 'entity_id', 'entity_type', ['military']], ['fcm_posts', 'target_id', 'target_kind', ['fiche', 'recit']]], 'media' => [['fcm_posts', 'target_id', 'target_kind', ['transcription']]]];
 
 function ff_q(string $name): string { return '"' . str_replace('"', '""', $name) . '"'; }
 
@@ -31,10 +34,10 @@ function ff_refs(PDO $pdo, string $kind): array
         $table = (string) $t['name'];
         if ($table === $root || str_starts_with($table, 'person_search') || stripos((string) $t['sql'], 'VIRTUAL TABLE') !== false) { continue; }
         $cols = array_map(static fn($c) => (string) $c['name'], $pdo->query('PRAGMA table_info(' . ff_q($table) . ')')->fetchAll(PDO::FETCH_ASSOC));
-        $seen = [];
-        foreach ($pdo->query('PRAGMA foreign_key_list(' . ff_q($table) . ')')->fetchAll(PDO::FETCH_ASSOC) as $fk) { if ($fk['table'] === $root) { $seen[(string) $fk['from']] = true; } }
+        $seen = []; $other = []; // $other : la colonne désigne autre chose (investigation_media_id : une photo d'enquête, pas une photo)
+        foreach ($pdo->query('PRAGMA foreign_key_list(' . ff_q($table) . ')')->fetchAll(PDO::FETCH_ASSOC) as $fk) { if ($fk['table'] === $root) { $seen[(string) $fk['from']] = true; } else { $other[(string) $fk['from']] = true; } }
         if (!preg_match('/(^|_)(log|undo|trash)$|^sync_/', $table)) {
-            foreach ($cols as $c) { if (preg_match($names, $c) || ($kind === 'person' && in_array($c, FF_COLUMNS[$table] ?? [], true))) { $seen[$c] = true; } }
+            foreach ($cols as $c) { if ((preg_match($names, $c) && !isset($other[$c])) || ($kind === 'person' && in_array($c, FF_COLUMNS[$table] ?? [], true))) { $seen[$c] = true; } }
             foreach ($cols as $c) {
                 if (preg_match('/^(.+)_(?:type|kind)$/', $c, $m)) { $id = [$m[1] . '_id']; } elseif ($c === 'kind') { $id = ['ref_id', 'target_id']; } else { continue; }
                 foreach ($id as $i) { if (in_array($i, $cols, true) && !isset($seen[$i])) { $out[] = [$table, $i, $c]; } }
@@ -64,6 +67,9 @@ function ff_move_refs(PDO $pdo, string $kind, int $to, int $from, array $skip = 
     foreach (ff_refs($pdo, $kind) as [$table, $col, $type]) { $jobs[] = [$table, $col, $type !== null ? ' AND ' . ff_q($type) . '=' . $pdo->quote($kind) : '', $to, $from]; }
     foreach (FF_KEYS[$kind] as $table => [$col, $head, $cond]) {
         if ($pdo->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name=" . $pdo->quote($table))->fetchColumn()) { $jobs[] = [$table, $col, $cond !== '' ? ' AND ' . $cond : '', $head . $to, $head . $from]; }
+    }
+    foreach (FF_ALIASES[$kind] ?? [] as [$table, $col, $type, $names]) {
+        if ($pdo->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name=" . $pdo->quote($table))->fetchColumn()) { $jobs[] = [$table, $col, ' AND ' . ff_q($type) . ' IN (' . implode(',', array_map(static fn($x) => $pdo->quote($x), $names)) . ')', $to, $from]; }
     }
     foreach ($jobs as [$table, $col, $and, $new, $old]) {
         if (in_array($table, $skip, true)) { continue; }

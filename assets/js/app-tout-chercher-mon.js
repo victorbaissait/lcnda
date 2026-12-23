@@ -198,11 +198,13 @@
             {icon: '🗑', label: T('Supprimer'), danger: true, run: () => remove(x)},
         ], {title: label(x)});
     }
+    /** ↶ / ↷ : seulement ce geste ; les critères faits ou changés depuis restent (UI.undoOnly, app-ui.js) */
+    const undoSave = (before, after) => ({undo: () => save(window.LCNDA_UI.undoOnly(items(), after, before)), redo: () => save(window.LCNDA_UI.undoOnly(items(), before, after))});
     function update(slug, mut, msg) {
         const before = items(), list = before.map(x => ({...x})), x = list.find(y => y.slug === slug); if (!x) return;
         mut(x, list);
         if (!save(list)) return;
-        if (msg) A().undoToast?.(msg, {undo: () => save(before), redo: () => save(list)});
+        if (msg) A().undoToast?.(msg, undoSave(before, list));
     }
     const setHidden = (x, h) => update(x.slug, y => { y.hidden = h; }, h ? T('« {n} » n’est plus affiché (toujours utilisable : mon:{s})', {n: x.name, s: x.slug}) : T('« {n} » de nouveau affiché', {n: x.name}));
     function cardsList() { const c = C(); if (!c) return []; const seen = new Set(); return c.TABS.flatMap(t => t[3]).filter(k => k !== 'results' && c.CARDS[k] && !seen.has(k) && seen.add(k)).map(k => [k, `${c.CARDS[k].icon} ${T(c.CARDS[k].t)}`]); }
@@ -216,11 +218,11 @@
         const names = items().map(y => y.name), nm = UI().freeName ? UI().freeName(x.name, names) : `${x.name} (2)`;
         const copy = {...x, id: `m${Date.now().toString(36)}`, name: nm, slug: freeSlug(nm), hidden: false, at: new Date().toISOString().slice(0, 10)};
         const before = items(), after = [...before, copy];
-        if (save(after)) A().undoToast?.(T('Copie « {n} » créée', {n: copy.name}), {undo: () => save(before), redo: () => save(after)});
+        if (save(after)) A().undoToast?.(T('Copie « {n} » créée', {n: copy.name}), undoSave(before, after));
     }
     function remove(x) {
         const before = items(), after = before.filter(y => y.slug !== x.slug);
-        if (save(after)) A().undoToast?.(T('Mon critère « {n} » supprimé', {n: x.name}), {undo: () => save(before), redo: () => save(after)});
+        if (save(after)) A().undoToast?.(T('Mon critère « {n} » supprimé', {n: x.name}), undoSave(before, after));
     }
     function filterHint(x) {
         const txt = `mon:${x.slug}`;
@@ -355,7 +357,7 @@
             const after = [...before]; if (edit && at >= 0) after[at] = next; else after.push(next);
             if (!save(after)) return;
             d.close();
-            A().undoToast?.(edit ? T('Mon critère « {n} » modifié', {n: name}) : T('Mon critère « {n} » créé : mon:{s}', {n: name, s: slug}), {undo: () => save(before), redo: () => save(after)});
+            A().undoToast?.(edit ? T('Mon critère « {n} » modifié', {n: name}) : T('Mon critère « {n} » créé : mon:{s}', {n: name, s: slug}), undoSave(before, after));
         });
         d.addEventListener('close', () => { bars.forEach(b => b.close?.()); clearTimeout(pt); d.remove(); if (dlg === d) dlg = null; });
         d.showModal();
@@ -399,7 +401,7 @@
             n.id = `m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`; n.at = new Date().toISOString().slice(0, 10); after.push(n); return n;
         });
         if (!added.length) { toast(T('Rien à importer dans ce fichier.'), 'error'); return 0; }
-        if (save(after)) A().undoToast?.(T('{n} critères importés : {x}', {n: added.length, x: added.map(label).join(', ')}), {undo: () => save(before), redo: () => save(after)});
+        if (save(after)) A().undoToast?.(T('{n} critères importés : {x}', {n: added.length, x: added.map(label).join(', ')}), undoSave(before, after));
         return added.length;
     }
     async function importFile() {

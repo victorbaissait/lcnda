@@ -219,8 +219,8 @@
             if (d + len > u.length) return null;
             if (type === 'iCCP') {
                 let p = d; while (p < d + len && u[p]) p++; const name = ascii(u, d, p - d), z = u.subarray(p + 2, d + len);
-                const zl = req('zlib'); if (zl?.inflateSync) return {name, bytes: new Uint8Array(zl.inflateSync(z))};
-                if (typeof DecompressionStream === 'function') { const s = new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate')); return {name, bytes: new Uint8Array(await new Response(s).arrayBuffer())}; }
+                const zl = req('zlib'); if (zl?.inflateSync) return {name, bytes: new Uint8Array(zl.inflateSync(z, {maxOutputLength: 16777216}))};
+                if (root?.LCNDA_SHEET?.inflate) return {name, bytes: await root.LCNDA_SHEET.inflate(z, 16777216, 'deflate')}; // un profil de couleur tient dans 16 Mo
                 return null;
             }
             if (type === 'IDAT' || type === 'IEND') return null;

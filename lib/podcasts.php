@@ -616,7 +616,8 @@ function pc_undownload(PDO $pdo, int $id): array
     if (preg_match('#^(podcasts/episodes/)?podcast-\d+-[a-z0-9-]*\.(mp3|m4a|ogg|wav)$#', $f)) {
         $used = 0;
         if ((int) $e['local_media_id'] > 0) {
-            $c = $pdo->prepare('SELECT COUNT(*) FROM media_links WHERE media_id=?'); $c->execute([(int) $e['local_media_id']]); $used = (int) $c->fetchColumn(); $c->closeCursor();
+            require_once __DIR__ . '/media_sert_ailleurs.php'; // rangé dans un album, étiqueté, cité… : il reste dans les Documents
+            $used = count(media_sert_ailleurs($pdo, [(int) $e['local_media_id']], ['podcast_episodes']));
             if (!$used) { $pdo->prepare('DELETE FROM media WHERE id=? AND filename=?')->execute([(int) $e['local_media_id'], $f]); }
         }
         if (!$used) { @unlink(MEDIA_DIR . '/' . $f); }

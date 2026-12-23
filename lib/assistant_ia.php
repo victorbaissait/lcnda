@@ -1108,6 +1108,8 @@ function aia_rephrase(array $d): array
 
 function aia_api_get(PDO $pdo, string $action, array $q): array
 {
+    // 👀 consultation, appareil invité : les conversations et le journal des envois restent à leur propriétaire (comme les notes rapides)
+    if (in_array($action, ['aia_convs', 'aia_conv', 'aia_log'], true) && function_exists('kiosk_state') && !empty(kiosk_state()['on'])) { throw new LcndaBadInput(i18n_t('Pas en mode consultation.')); }
     return match ($action) {
         'aia_status' => aia_status($q),
         'aia_convs' => aia_convs(),

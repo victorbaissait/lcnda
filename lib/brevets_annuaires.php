@@ -463,6 +463,7 @@ function ba_schema(PDO $pdo): void
 {
     static $done = false;
     if ($done) { return; }
+    if (db_read_request_shadow($pdo, ['ba_marks'], __FUNCTION__)) { return; } // 🔒 une lecture (GET) ne crée rien : tables temporaires vides
     $pdo->exec("CREATE TABLE IF NOT EXISTS ba_marks (person_id INTEGER NOT NULL, rec_key TEXT NOT NULL, verdict TEXT NOT NULL DEFAULT 'no', ids TEXT NOT NULL DEFAULT '{}', summary TEXT NOT NULL DEFAULT '',
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(person_id, rec_key))");
     $done = true;

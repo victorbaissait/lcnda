@@ -437,7 +437,7 @@ function qp_photo_data(array $media): ?string
     }
     if ($size > QP_MAX_PHOTO) { return null; }
     $mime = image_type_to_mime_type($info[2]);
-    return 'data:' . $mime . ';base64,' . base64_encode((string) file_get_contents($real));
+    return 'data:' . $mime . ';base64,' . base64_encode(image_strip_metadata((string) file_get_contents($real))); // sans EXIF (GPS, appareil, date)
 }
 
 function qp_h(string $s): string

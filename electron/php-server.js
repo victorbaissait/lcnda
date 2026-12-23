@@ -488,6 +488,7 @@ class PhpServer extends EventEmitter {
       '-d', 'upload_max_filesize=8G', '-d', 'post_max_size=8G',
       '-d', 'memory_limit=1024M', '-d', 'max_execution_time=300', '-d', 'max_input_time=-1',
       '-d', 'display_errors=0', '-d', 'log_errors=1',
+      '-d', 'register_argc_argv=0', // PHP 8.5 (celui de l'app) : sinon une ligne « Deprecated » au journal pour chaque adresse avec des paramètres
       '-S', `127.0.0.1:${b.port}`, '-t', o.appRoot, path.join(o.appRoot, 'router.php'),
     ];
     const env = this._env();

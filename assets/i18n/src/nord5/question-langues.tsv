@@ -1,0 +1,263 @@
+fr ¦ sl
+# 🌐 Poser une question dans 8 langues (lib/question_i18n.php) : la question récrite en français, la réponse dans la langue de l’app
+question lue en {lang} ¦ vprašanje prebrano v jeziku: {lang}
+Je n’ai pas compris la question. Exemples : « {a} », « {b} », « {c} ». ¦ Vprašanja ne razumem. Primeri: »{a}«, »{b}«, »{c}«.
+# les mots qui ont servi
+né le même jour (jour et mois) que {name} ¦ rojeni na isti dan (dan in mesec) kot {name}
+personne de référence introuvable (« moi » = la personne de départ de l’arbre) ¦ referenčna oseba ni najdena (»jaz« = izhodiščna oseba drevesa)
+plusieurs fiches ¦ več zapisov
+parmi les ancêtres de la personne de départ ¦ med predniki izhodiščne osebe
+lieu : {x} ¦ kraj: {x}
+{what} de « {name} » ¦ {what}: »{name}«
+{what} de {name} ¦ {what}: {name}
+{n} fiches portent ce nom : réponse pour celle-ci ¦ zapisov s tem imenom: {n}; odgovor za tega
+Plusieurs fiches ont le prénom « {word} » : laquelle ? Choisis-la ci-dessus (« Répondre pour celle-ci »), ou écris aussi le nom de famille. ¦ Zapisov z imenom »{word}« je več: kateri je pravi? Izberi ga zgoraj (»Odgovori za to«) ali napiši še priimek.
+1 fiche répond à la question. ¦ Vprašanju ustreza 1 zapis.
+{n} fiches répondent à la question. ¦ Število zapisov, ki ustrezajo vprašanju: {n}.
+# frères et sœurs, réponses de parenté
+même mère : {name} ¦ ista mati: {name}
+même père : {name} ¦ isti oče: {name}
+parent en commun : {name} ¦ skupni starš: {name}
+Mêmes parents : {list}. ¦ Isti starši: {list}.
+{n} demi-frère(s) ou demi-sœur(s) ¦ polbratje in polsestre: {n}
+Un seul parent connu, frère ou demi-frère ? {list}. ¦ Znan je samo en starš: brat (sestra) ali polbrat (polsestra)? {list}.
+Non : ¦ Ne:
+{name} a {what} dans l’arbre, mais aucun ne répond aux autres critères de la question. ¦ {name} ima v drevesu: {what}, vendar nihče od njih ne ustreza drugim pogojem vprašanja.
+Oui, {what}. ¦ Da, {what}.
+Non : aucun {kin} connu dans l’arbre pour {name}. ¦ Ne: pri osebi {name} v drevesu ni nikogar znanega ({kin}).
+{name} : {what}. ¦ {name}: {what}.
+Aucun {kin} connu dans l’arbre pour {name}. ¦ Pri osebi {name} v drevesu ni nikogar znanega ({kin}).
+# les mots de parenté, au singulier et au pluriel (QUESTION_RELATIONS) : pl = un|quelques|beaucoup
+=parenté|arrière-grands-parents ¦ prastari starš|prastara starša|prastari starši|prastarih staršev
+=parenté|arrière-grands-pères ¦ praded|pradeda|pradedje|pradedov
+=parenté|arrière-grands-mères ¦ prababica|prababici|prababice|prababic
+=parenté|grands-parents paternels ¦ stari starš po očetu|stara starša po očetu|stari starši po očetu|starih staršev po očetu
+=parenté|grands-parents maternels ¦ stari starš po materi|stara starša po materi|stari starši po materi|starih staršev po materi
+=parenté|grands-pères paternels ¦ ded po očetu|deda po očetu|dedje po očetu|dedov po očetu
+=parenté|grands-pères maternels ¦ ded po materi|deda po materi|dedje po materi|dedov po materi
+=parenté|grands-mères paternelles ¦ babica po očetu|babici po očetu|babice po očetu|babic po očetu
+=parenté|grands-mères maternelles ¦ babica po materi|babici po materi|babice po materi|babic po materi
+=parenté|oncles paternels ¦ stric po očetu|strica po očetu|strici po očetu|stricev po očetu
+=parenté|oncles maternels ¦ stric po materi|strica po materi|strici po materi|stricev po materi
+=parenté|tantes paternelles ¦ teta po očetu|teti po očetu|tete po očetu|tet po očetu
+=parenté|tantes maternelles ¦ teta po materi|teti po materi|tete po materi|tet po materi
+=parenté|oncles et tantes ¦ stric ali teta|strica ali teti|strici in tete|stricev in tet
+=parenté|neveux et nièces ¦ nečak ali nečakinja|nečaka ali nečakinji|nečaki in nečakinje|nečakov in nečakinj
+=parenté|beaux-parents ¦ tast ali tašča|tasta ali tašči|tasti in tašče|tastov in tašč
+=parenté|beaux-pères ¦ tast|tasta|tasti|tastov
+=parenté|belles-mères ¦ tašča|tašči|tašče|tašč
+=parenté|beaux-frères et belles-sœurs ¦ svak ali svakinja|svaka ali svakinji|svaki in svakinje|svakov in svakinj
+=parenté|beaux-frères ¦ svak|svaka|svaki|svakov
+=parenté|belles-sœurs ¦ svakinja|svakinji|svakinje|svakinj
+=parenté|belles-filles ¦ snaha|snahi|snahe|snah
+=parenté|beaux-fils ¦ zet|zeta|zetje|zetov
+=parenté|parrains et marraines ¦ boter ali botra|botra ali botri|botri in botre|botrov in boter
+=parenté|arrière-petits-enfants ¦ pravnuk|pravnuka|pravnuki|pravnukov
+=parenté|arrière-petits-fils ¦ pravnuk|pravnuka|pravnuki|pravnukov
+=parenté|arrière-petites-filles ¦ pravnukinja|pravnukinji|pravnukinje|pravnukinj
+=parenté|petits-enfants ¦ vnuk|vnuka|vnuki|vnukov
+=parenté|petits-fils ¦ vnuk|vnuka|vnuki|vnukov
+=parenté|petites-filles ¦ vnukinja|vnukinji|vnukinje|vnukinj
+=parenté|grands-parents ¦ stari starš|stara starša|stari starši|starih staršev
+=parenté|grands-pères ¦ ded|deda|dedje|dedov
+=parenté|grands-mères ¦ babica|babici|babice|babic
+=parenté|descendants ¦ potomec|potomca|potomci|potomcev
+=parenté|ancêtres ¦ prednik|prednika|predniki|prednikov
+=parenté|enfants ¦ otrok|otroka|otroci|otrok
+=parenté|fils ¦ sin|sinova|sinovi|sinov
+=parenté|filles ¦ hči|hčeri|hčere|hčera
+=parenté|parents ¦ starš|starša|starši|staršev
+=parenté|pères ¦ oče|očeta|očetje|očetov
+=parenté|mères ¦ mati|materi|matere|mater
+=parenté|demi-frères et demi-sœurs ¦ polbrat ali polsestra|polbrata ali polsestri|polbratje in polsestre|polbratov in polsester
+=parenté|frères et sœurs ¦ brat ali sestra|brata ali sestri|bratje in sestre|bratov in sester
+=parenté|demi-frères ¦ polbrat|polbrata|polbratje|polbratov
+=parenté|demi-sœurs ¦ polsestra|polsestri|polsestre|polsester
+=parenté|frères ¦ brat|brata|bratje|bratov
+=parenté|sœurs ¦ sestra|sestri|sestre|sester
+=parenté|conjoints ¦ zakonec|zakonca|zakonci|zakoncev
+=parenté|oncles ¦ stric|strica|strici|stricev
+=parenté|tantes ¦ teta|teti|tete|tet
+=parenté|neveux ¦ nečak|nečaka|nečaki|nečakov
+=parenté|nièces ¦ nečakinja|nečakinji|nečakinje|nečakinj
+=parenté|gendres ¦ zet|zeta|zetje|zetov
+=parenté|brus ¦ snaha|snahi|snahe|snah
+=parenté|parrains ¦ boter|botra|botri|botrov
+=parenté|marraines ¦ botra|botri|botre|boter
+=parenté|filleuls ¦ krščenec|krščenca|krščenci|krščencev
+# un lien de sang (lib/question_i18n.php, qi_kin_label), sans article
+lien|père ou mère ¦ oče ali mati
+lien|grand-père ou grand-mère ¦ ded ali babica
+lien|arrière-grand-père ou arrière-grand-mère ¦ praded ali prababica
+lien|ancêtre à la {n}e génération ¦ prednik v {n}. rodu
+lien|fils ou fille ¦ sin ali hči
+lien|petit-fils ou petite-fille ¦ vnuk ali vnukinja
+lien|arrière-petit-fils ou arrière-petite-fille ¦ pravnuk ali pravnukinja
+lien|descendant à la {n}e génération ¦ potomec v {n}. rodu
+lien|frère ou sœur ¦ brat ali sestra
+lien|oncle ou tante ¦ stric ali teta
+lien|grand-oncle ou grand-tante ¦ prastric ali prateta
+lien|neveu ou nièce ¦ nečak ali nečakinja
+lien|petit-neveu ou petite-nièce ¦ vnuk ali vnukinja brata ali sestre
+lien|cousin germain ou cousine germaine ¦ bratranec ali sestrična
+lien|cousin au {n}e degré ¦ bratranec v {n}. kolenu
+lien|cousine au {n}e degré ¦ sestrična v {n}. kolenu
+lien|cousin ou cousine au {n}e degré ¦ bratranec ali sestrična v {n}. kolenu
+lien|la même personne ¦ ista oseba
+lien|demi- ¦ pol
+avec {n} génération(s) d’écart ¦ (razlika v rodovih: {n})
+# lien entre deux personnes (lib/question_more.php)
+question|lien de parenté ¦ sorodstvena vez
+{x} est le conjoint de {y}. ¦ {x} in {y} sta zakonca.
+Par alliance : {x} est le conjoint de {o}, qui est {kin} de {y}. ¦ Svaštvo: {x} in {o} sta zakonca, {o} je {kin} osebe {y}.
+Par alliance : {x} est {kin} de {o}, conjoint de {y}. ¦ Svaštvo: {x} je {kin} osebe {o}; {o} in {y} sta zakonca.
+Par alliance : {x} est le conjoint de {ox}, qui est {kin} de {oy}, conjoint de {y}. ¦ Svaštvo: {x} in {ox} sta zakonca, {ox} je {kin} osebe {oy}; {oy} in {y} sta zakonca.
+Aucun ancêtre commun connu dans l’arbre entre {x} et {y}. ¦ {x} in {y} v drevesu nimata znanega skupnega prednika.
+{kin} de {y} ¦ {kin} osebe {y}
+{x} est {kin} de {y}. ¦ {x} je {kin} osebe {y}.
+Ancêtre(s) commun(s) : {anc}. ¦ Skupni prednik (predniki): {anc}.
+question|Ancêtre(s) commun(s) ¦ Skupni prednik (predniki)
+question|Degré (droit civil) ¦ Sorodstvo po civilnem pravu
+question|Lien ¦ Vez
+question|Moyenne ¦ Povprečje
+question|Le plus ¦ Največ
+question|Fiches ¦ Zapisi
+{name} : {n} cousin(s). ¦ {name}: bratranci in sestrične: {n}.
+Aucun cousin connu dans l’arbre pour {name}. ¦ Pri osebi {name} v drevesu ni znanih bratrancev ali sestričen.
+cousins de {name} ¦ bratranci in sestrične: {name}
+# faits d’une personne
+Attention, dates incohérentes : le décès ({d}) est daté avant la naissance ({b}). Vérifie la fiche de {name}. ¦ Pozor, neskladni datumi: smrt ({d}) je vpisana pred rojstvom ({b}). Preveri zapis osebe {name}.
+décès avant la naissance ¦ smrt pred rojstvom
+{name} aurait {age} aujourd’hui (décès en {y}). ¦ {name} bi imel(a) danes {age} (smrt leta {y}).
+{name} aurait {age} aujourd’hui. ¦ {name} bi imel(a) danes {age}.
+{name} avait {age} à son mariage ({y}). ¦ {name} je imel(a) ob poroki {age} ({y}).
+{name} est mort(e) à {age}. ¦ {name} je umrl(a) v starosti: {age}.
+{name} s’est marié(e) {when}. ¦ {name} se je poročil(a) {when}.
+Pas de mariage daté pour {name}. ¦ Pri osebi {name} ni datuma poroke.
+{name} est né(e) à {place}{when}. ¦ {name} se je rodil(a) v {place}{when}.
+{name} est mort(e) à {place}{when}. ¦ {name} je umrl(a) v {place}{when}.
+{name} est né(e) {when}{place}. ¦ {name} se je rodil(a) {when}{place}.
+{name} est mort(e) {when}{place}. ¦ {name} je umrl(a) {when}{place}.
+Le lieu n’est pas connu pour {name}. ¦ Pri osebi {name} kraj ni znan.
+La date n’est pas connue pour {name}. ¦ Pri osebi {name} datum ni znan.
+question|âge aujourd’hui ¦ starost danes
+# époques, comptes, dates
+Plusieurs villes de ta base s’appellent « {w} » : laquelle ? Choisis-la ci-dessous. ¦ Krajev z imenom »{w}« je v tvoji bazi več: kateri je pravi? Izberi ga spodaj.
+question|plusieurs villes ¦ več krajev
+{n} personne(s) avaient environ {a} ans en {y} (nées vers {b}). ¦ Osebe, ki so bile leta {y} stare približno {a} let (rojene okoli leta {b}): {n}.
+vivants pendant {x} ¦ živi v času: {x}
+vivants en {y} ¦ živi leta {y}
+Dont {n} homme(s) en âge d’être mobilisés (18 à 45 ans) : à chercher dans les registres matricules et Mémoire des hommes. ¦ Od tega vojaških obveznikov (18 do 45 let): {n}. Poišči jih v francoskih vojaških matičnih knjigah (registres matricules) in v bazi Mémoire des hommes.
+{n} personne(s) ont vécu {x}. ¦ Osebe, ki so živele v tem času – {x}: {n}.
+{n} personne(s) ont vécu en {y}. ¦ Osebe, ki so živele leta {y}: {n}.
+la Grande Guerre (1914-1918) ¦ prva svetovna vojna (1914–1918)
+la Seconde Guerre mondiale (1939-1945) ¦ druga svetovna vojna (1939–1945)
+la guerre de 1870-1871 ¦ francosko-pruska vojna (1870–1871)
+la guerre d’Algérie (1954-1962) ¦ alžirska vojna (1954–1962)
+la Révolution française (1789-1799) ¦ francoska revolucija (1789–1799)
+le Premier Empire (1804-1815) ¦ prvo francosko cesarstvo (1804–1815)
+la Commune de Paris (1871) ¦ Pariška komuna (1871)
+la grippe espagnole (1918-1919) ¦ španska gripa (1918–1919)
+la Belle Époque (1890-1914) ¦ Belle Époque (1890–1914)
+{n} animal(aux) dans la base. ¦ Živali v bazi: {n}.
+{n} personne(s) dans la base. ¦ Osebe v bazi: {n}.
+(sans compter {n} animal(aux)) ¦ (živali niso vštete: {n})
+question|personnes dans la base ¦ osebe v bazi
+question|animaux ¦ živali
+question|Aucun animal dans la base. ¦ V bazi ni nobene živali.
+{n} personne(s) — {what} {when}. ¦ Osebe: {n} — {what} {when}.
+avant {n} ans ¦ pred {n}. letom
+à moins de {n} ans ¦ v starosti pod {n} let
+après {n} ans ¦ po {n}. letu
+à plus de {n} ans ¦ v starosti nad {n} let
+# records, moyennes, les plus fréquents
+question|plus longue vie ¦ najdaljše življenje
+question|mort le plus jeune ¦ najmlajši ob smrti
+question|familles les plus nombreuses ¦ najštevilčnejše družine
+question|plus grand écart d’âge entre époux ¦ največja starostna razlika med zakoncema
+question|mariés les plus âgés ¦ najstarejši ob poroki
+question|mariés les plus jeunes ¦ najmlajši ob poroki
+question|les plus anciens ¦ najprej rojeni
+question|nombre moyen d’enfants par couple ¦ povprečno število otrok na par
+âge moyen au premier mariage ¦ povprečna starost ob prvi poroki
+âge moyen à la naissance du premier enfant ¦ povprečna starost ob rojstvu prvega otroka
+(adultes) ¦ (odrasli)
+{who} a vécu le plus longtemps : {age}. ¦ Najdlje je živel(a) {who}: {age}.
+{who} : {n} enfant(s). ¦ {who}: število otrok {n}.
+{a} et {b} (mariés en {y}) ¦ {a} in {b} (poroka leta {y})
+{x} d’écart ¦ razlika: {x}
+{who}, né(e) en {y}. ¦ {who}, rojen(a) leta {y}.
+{avg} ans (médiane {med}, sur {n}) ¦ {avg} leta (mediana {med}, od {n})
+En moyenne {avg} enfants par couple (sur {n} couples avec enfants ; de {min} à {max}). ¦ V povprečju {avg} otroka na par (parov z otroki: {n}; od {min} do {max}).
+{what} : {avg} ans ¦ {what}: {avg} leta
+(hommes {m}, femmes {f}) ¦ (moški {m}, ženske {f})
+La mortalité des enfants fait beaucoup baisser cette moyenne : demande « âge moyen au décès des adultes ». ¦ Umrljivost otrok to povprečje močno zniža: vprašaj »povprečna starost odraslih ob smrti«.
+{what} : en tête, « {k} » ({n} fois sur {tot}), puis {rest}. ¦ {what}: na prvem mestu »{k}« ({n}× od {tot}), nato {rest}.
+prénoms les plus fréquents ¦ najpogostejša imena
+noms les plus fréquents ¦ najpogostejši priimki
+métiers les plus fréquents ¦ najpogostejši poklici
+mois des naissances ¦ meseci rojstev
+mois des décès ¦ meseci smrti
+mois des mariages ¦ meseci porok
+saisons des naissances ¦ letni časi rojstev
+saisons des décès ¦ letni časi smrti
+saisons des mariages ¦ letni časi porok
+lieux de naissance les plus fréquents ¦ najpogostejši kraji rojstva
+lieux de décès les plus fréquents ¦ najpogostejši kraji smrti
+question|Aucune fiche avec une naissance et un décès datés. ¦ Noben zapis nima datuma rojstva in datuma smrti.
+question|Pas assez de dates (naissance et mariage). ¦ Premalo datumov (rojstvo in poroka).
+question|Pas assez de dates pour calculer. ¦ Premalo datumov za izračun.
+question|Pas de données. ¦ Ni podatkov.
+question|C’est la même personne. ¦ To je ista oseba.
+question|ancêtres trouvés par génération ¦ najdeni predniki po rodovih
+Génération {g} — {name} ¦ Rod {g} — {name}
+arrière-arrière-grands-parents ¦ praprastari starši
+{n} ancêtres possibles ¦ možnih prednikov: {n}
+la personne de départ ({name}) ¦ izhodiščna oseba ({name})
+ancêtres de {name} ¦ predniki: {name}
+pour la personne de départ : {name} ¦ za izhodiščno osebo: {name}
+{who} : {n} ancêtre(s) connu(s) sur {g} génération(s) ¦ {who}: znani predniki: {n}, rodovi: {g}
+{n} place(s) occupée(s) par un même ancêtre : implexe ¦ mesta, ki jih zaseda isti prednik: {n} (implex)
+sans implexe ¦ brez implexa
+Aucun ancêtre connu pour {who}. ¦ Pri osebi {who} ni znanih prednikov.
+{n} personne(s). ¦ Osebe: {n}.
+question|date impossible ¦ nemogoč datum
+question|dates incohérentes ¦ neskladni datumi
+décès ou inhumation ¦ smrt ali pokop
+# l’écran « Poser une question » (assets/js/heritage-links.js)
+Sans Internet, en français ou dans une autre langue (English, español, Deutsch, italiano, português, polski, Nederlands) : l’app comprend les formules courantes (métier, lieu, avant / après / entre / siècle, prénom, nom, naissance, mariage, décès, « ancêtres », « le même jour que moi », et la parenté d’une fiche : « Jean Dupont a-t-il eu des enfants ? », « les petites-filles de Marie Durand », parents, frères et sœurs, conjoints, descendants). ¦ Brez interneta, v slovenščini ali v drugem jeziku (français, English, español, Deutsch, italiano, português, polski, Nederlands): aplikacija razume običajne izraze (poklic, kraj, pred / po / med / stoletje, ime, priimek, rojstvo, poroka, smrt, »predniki«, »na isti dan kot jaz« in sorodstvo osebe: »Ali je imel Jean Dupont otroke?«, »vnukinje Marie Durand«, starši, bratje in sestre, zakonci, potomci).
+Écris ta question comme tu la dirais, en français ou dans une autre langue (English, español, Deutsch, italiano, português, polski, Nederlands) : l’app cherche dans toute la base, sans Internet. ¦ Vprašanje napiši s svojimi besedami, v slovenščini ali v drugem jeziku (français, English, español, Deutsch, italiano, português, polski, Nederlands): aplikacija išče po vsej bazi, brez interneta.
+# le siècle écrit comme dans chaque langue ({x} : 18th, XVIII, 18., 18e)
+nés au {x} siècle ¦ rojeni v {x} stoletju
+nées au {x} siècle ¦ rojene v {x} stoletju
+au {n}e siècle ¦ v {n}. stoletju
+# la FAQ, quand aucune réponse ne vient (assets/js/heritage-more.js)
+Pas de réponse avec ces mots : essaie d’autres mots (« photo », « sauvegarde », « arbre »…). Pour une question sur ta généalogie elle-même (« Qui était boulanger à Lille ? »), va dans Recherche → « Poser une question ». ¦ S temi besedami ni odgovora: poskusi z drugimi (»fotografija«, »varnostna kopija«, »drevo« …). Vprašanje o svoji genealogiji (»Kdo je bil pek v Lillu?«) postavi v razdelku Raziskovanje → »Postavi vprašanje«.
+# des textes du même moteur dont la clé est dans un autre fichier français, pas encore traduits dans cette langue
+le {date} ¦ {date}
+en {y} ¦ leta {y}
+après {y} ¦ po letu {y}
+{a} ans en {y} ¦ {a} let leta {y}
+âge au décès : {x} ¦ starost ob smrti: {x}
+{n} enfant(s) ¦ število otrok: {n}
+⚖️ Recherche d’héritiers ¦ ⚖️ Iskanje dedičev
+métier : {x} ¦ poklic: {x}
+prénom : {x} ¦ ime: {x}
+nom : {x} ¦ priimek: {x}
+# les langues (« vprašanje prebrano v jeziku: češčina »)
+anglais ¦ angleščina
+espagnol ¦ španščina
+allemand ¦ nemščina
+italien ¦ italijanščina
+portugais ¦ portugalščina
+polonais ¦ poljščina
+roumain ¦ romunščina
+tchèque ¦ češčina
+hongrois ¦ madžarščina
+ukrainien ¦ ukrajinščina
+serbe ¦ srbščina
+slovène ¦ slovenščina
+norvégien ¦ norveščina
+suédois ¦ švedščina
+danois ¦ danščina
+finnois ¦ finščina

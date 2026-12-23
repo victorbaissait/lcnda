@@ -38,6 +38,7 @@ function cx_schema(PDO $pdo): void
 {
     static $done = false;
     if ($done) { return; }
+    if (db_read_request_shadow($pdo, ['cx_baskets'], __FUNCTION__)) { return; } // 🔒 une lecture (GET) ne crée rien : tables temporaires vides
     $pdo->exec("CREATE TABLE IF NOT EXISTS cx_baskets (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
     $pdo->exec("CREATE TABLE IF NOT EXISTS cx_basket_items (id INTEGER PRIMARY KEY AUTOINCREMENT, basket_id INTEGER NOT NULL, kind TEXT NOT NULL DEFAULT 'datum', ref_id INTEGER NOT NULL DEFAULT 0,
         title TEXT NOT NULL DEFAULT '', value TEXT NOT NULL DEFAULT '', data_json TEXT NOT NULL DEFAULT '', origin_json TEXT NOT NULL DEFAULT '', position INTEGER NOT NULL DEFAULT 0,

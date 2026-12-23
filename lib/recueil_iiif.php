@@ -27,7 +27,7 @@ function iiif_get(string $url, int $max): string
     if (!function_exists('curl_init')) { throw new RuntimeException(i18n_t('Téléchargement impossible : PHP n’a pas l’extension curl.')); }
     for ($hop = 0; $hop < 7; $hop++) {
         $resolve = link_safe_resolve($url);
-        if ($resolve === null) { throw new LcndaBadInput(i18n_t('Adresse refusée : seulement une adresse publique en http ou https.')); }
+        if ($resolve === null) { throw new LcndaBadInput(link_refused_text()); }
         $body = ''; $too = false;
         $ch = curl_init($url);
         curl_setopt_array($ch, ($resolve !== '' ? [CURLOPT_RESOLVE => [$resolve]] : []) + [CURLOPT_RETURNTRANSFER => false, CURLOPT_FOLLOWLOCATION => false, CURLOPT_PROXY => '', CURLOPT_NOPROXY => '*',
@@ -40,6 +40,7 @@ function iiif_get(string $url, int $max): string
         if ($too) { throw new LcndaBadInput(i18n_t('Fichier trop gros.')); }
         if (in_array($code, [301, 302, 303, 307, 308], true) && $loc !== '') { $url = link_absolute_url($url, $loc); continue; }
         if ($code < 200 || $code >= 300) { throw new LcndaBadInput($err !== '' ? i18n_t('Le site ne répond pas : {err}', ['err' => $err]) : i18n_t('Adresse introuvable (erreur {code}).', ['code' => (string) $code])); }
+        if ($err !== '') { throw new LcndaBadInput(i18n_t('Téléchargement interrompu : réessaie.')); } // « 200 » puis connexion coupée : une vue tronquée ne serait pas une vue
         return $body;
     }
     throw new LcndaBadInput(i18n_t('Trop de redirections.'));

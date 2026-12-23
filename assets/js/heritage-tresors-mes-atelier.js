@@ -710,7 +710,7 @@
         const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
         inp.addEventListener('change', async () => {
             const f = inp.files?.[0]; if (!f) return;
-            try { const dr = M().fromFile(JSON.parse(await f.text())); const it = await createItem(dr, i18n('Importé d’un fichier')); toast(i18n('📥 « {name} » ajouté à tes trésors.', {name: it.name})); open(it.id); }
+            try { const dr = M().fromFile(await f.text().then(JSON.parse).catch(() => null)); const it = await createItem(dr, i18n('Importé d’un fichier')); toast(i18n('📥 « {name} » ajouté à tes trésors.', {name: it.name})); open(it.id); }
             catch (err) { toast(err?.message || i18n('Ce fichier n’est pas un fichier trésor.'), 'error'); }
         });
         document.body.appendChild(inp); inp.click(); setTimeout(() => inp.remove(), 60000);

@@ -107,13 +107,13 @@ function calc_gen_ok(PDO $pdo): bool
     }
 }
 
-/** La signature des tables $tables (leurs jetons), ou null si on ne peut pas s'y fier. */
-function calc_gen_sig(PDO $pdo, array $tables): ?string
+/** La signature des tables $tables (leurs jetons), ou null si on ne peut pas s'y fier ; $main : le calcul lit les vraies tables (« main. »), une lecture filtrée ne le change pas. */
+function calc_gen_sig(PDO $pdo, array $tables, bool $main = false): ?string
 {
     if (!calc_gen_ok($pdo)) { return null; }
     try {
         // ⚖️ une lecture filtrée (succ_shadow_filter : tables temporaires du même nom qui cachent les vraies) : jamais gardée
-        if ((int) $pdo->query("SELECT count(*) FROM temp.sqlite_master WHERE type IN ('table','view')")->fetchColumn() > 0) {
+        if (!$main && (int) $pdo->query("SELECT count(*) FROM temp.sqlite_master WHERE type IN ('table','view')")->fetchColumn() > 0) {
             $shadow = array_intersect($tables, $pdo->query("SELECT name FROM temp.sqlite_master WHERE type IN ('table','view')")->fetchAll(PDO::FETCH_COLUMN));
             if ($shadow) { return null; }
         }
@@ -140,10 +140,11 @@ function calc_code_sig(): string
 /**
  * Le résultat de $fn, gardé tant que les tables $tables ne changent pas et que $extra (langue, date du jour, mode
  * consultation, paramètres…) est le même. $name : un nom de fichier court. Sans cache possible : $fn() simplement.
+ * $main : $fn ne lit que « main. » (jamais les vues qui cachent ce qui est confidentiel).
  */
-function calc_cached(PDO $pdo, string $name, array $tables, array $extra, callable $fn, bool $store = true): mixed
+function calc_cached(PDO $pdo, string $name, array $tables, array $extra, callable $fn, bool $store = true, bool $main = false): mixed
 {
-    $sig = calc_gen_sig($pdo, $tables);
+    $sig = calc_gen_sig($pdo, $tables, $main);
     if ($sig === null || !defined('DATA_DIR')) { return $fn(); }
     $extra = [$extra, calc_code_sig(), function_exists('i18n_lang') ? i18n_lang() : '']; // la langue de la page : les textes du résultat
     // ✍️ 📅 Réglages → « Noms et dates » changés : les noms et les dates écrits dans le résultat suivent (sans réglage : la même signature qu'avant)
@@ -163,7 +164,7 @@ function calc_cached(PDO $pdo, string $name, array $tables, array $extra, callab
     }
     $v = $fn();
     // relu après le calcul : si la base a changé pendant ce temps, le résultat n'est pas gardé
-    $after = calc_gen_sig($pdo, $tables);
+    $after = calc_gen_sig($pdo, $tables, $main);
     if ($store && $after !== null && md5(json_encode([$after, $extra, CALC_CACHE_VERSION])) === $sig) {
         $dir = dirname($file);
         if (is_dir($dir) || @mkdir($dir, 0775, true)) {

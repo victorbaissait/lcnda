@@ -281,7 +281,7 @@
             body: `<div class="ob rm"><p class="ob-sub">${esc(c.destinataire)}</p><ol class="rm-thread">${steps}</ol><p><span class="rm-statut">${esc(T('Statut : {s}', {s: statut}))}</span>${c.recu_le ? ` <small class="ob-pc rm-inl">${esc(T('réponse reçue le {d}', {d: fmtDay(c.recu_le)}))}</small>` : ''}</p></div>`,
             onOpen: d => { d.classList.add('ob-dlg', 'rm-dlg'); d.addEventListener('click', async e => { const b = e.target.closest('[data-rm-undo]'); if (!b) return;
                 b.disabled = true;
-                try { await A().api('rm_write', {}, {method: 'POST', body: {op: 'undo', id: Number(b.dataset.rmUndo)}}); d.close(); toast(T('↶ Mail retiré : le courrier revient comme avant.')); refresh(); }
+                try { await A().api('rm_write', {}, {method: 'POST', body: {op: 'undo', id: Number(b.dataset.rmUndo)}}).then(r => { d.close(); toast([T('↶ Mail retiré : le courrier revient comme avant.'), r.kept ? T('Pièces jointes gardées dans les Documents, car elles servent ailleurs : {n}.', {n: r.kept}) : ''].filter(Boolean).join(' ')); refresh(); }); }
                 catch (err) { b.disabled = false; toast(err.message, 'error'); } }); }});
     }
 

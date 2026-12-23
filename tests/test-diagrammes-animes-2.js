@@ -149,7 +149,7 @@ const php = ['/opt/homebrew/opt/php@8.4/bin/php', 'php'].find(p => spawnSync(p, 
 const browserPart = async () => {
     let chromium; try { ({chromium} = require('/opt/node22/lib/node_modules/playwright')); } catch (_) { try { ({chromium} = require('playwright')); } catch (__) { /* absent */ } }
     if (!php || !chromium) { console.log('… pas de PHP ou de Playwright : partie navigateur sautée'); return; }
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-dga-')), env = {...process.env, GENEALOGY_DATA_DIR: dir, GENEALOGY_MEDIA_DIR: path.join(dir, 'media'), GENEALOGY_SKIP_REFERENCE: '1'};
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-dga-')), env = {...process.env, GENEALOGY_DATA_DIR: dir, GENEALOGY_MEDIA_DIR: path.join(dir, 'media'), GENEALOGY_SKIP_REFERENCE: '1', PHP_CLI_SERVER_WORKERS: '4'};
     fs.mkdirSync(path.join(dir, 'media'), {recursive: true}); spawnSync(php, ['-r', 'require "lib/paths.php"; (new PDO("sqlite:".DATA_DIR."/genealogy.sqlite"))->exec(file_get_contents(APP_ROOT."/data/schema.sql")); require "lib/bootstrap.php"; db();'], {cwd: root, env});
     const port = 20000 + Math.floor(Math.random() * 20000), base = `http://127.0.0.1:${port}/`, proc = spawn(php, ['-S', `127.0.0.1:${port}`, '-t', root, path.join(root, 'router.php')], {cwd: root, env, stdio: 'ignore'});
     for (let i = 0; i < 100; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); break; } catch (_) { await new Promise(r => setTimeout(r, 100)); } }
@@ -157,10 +157,11 @@ const browserPart = async () => {
     try {
         for (const [w, dark] of [[1440, false], [390, true]]) await t(`navigateur ${w} px${dark ? ', sombre' : ''} : ▶ joue, « Se construit » est là, rien ne déborde`, async () => {
             const p = await (await browser.newContext({viewport: {width: w, height: 900}, colorScheme: dark ? 'dark' : 'light'})).newPage(); p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text())) errors.push(m.text()); });
-            await p.goto(base); await p.waitForFunction(() => window.LCNDA_APP?.state?.bootstrap && window.LCNDA_EXT?.openDiagramEditor && window.LCNDA_EXT?.animeConstruit && window.LCNDA_EXT?.animExport, null, {timeout: 60000});
+            p.setDefaultTimeout(60000); await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort()); // rien d'Internet
+            await p.goto(base, {waitUntil: 'domcontentloaded', timeout: 120000}); await p.waitForFunction(() => window.LCNDA_APP?.state?.bootstrap && window.LCNDA_EXT?.openDiagramEditor && window.LCNDA_EXT?.animeConstruit && window.LCNDA_EXT?.animExport, null, {timeout: 120000});
             for (const k of ['butterfly', 'lexis', 'marey', 'metro']) {
                 await p.evaluate(([s, k2]) => { document.querySelectorAll('.h-dg-dlg').forEach(d => { d.close?.(); d.remove(); }); window.LCNDA_EXT.openDiagramEditor(null, {spec: s, name: k2}); }, [mk(k), k]); await p.waitForSelector('.h-dg-dlg [data-dg-preview] svg');
-                await p.waitForSelector('.h-dg-dlg [data-dgp-play] [data-dgp-p]', {timeout: 15000}); const svg = () => p.$eval('.h-dg-dlg [data-dg-preview] svg', s => s.outerHTML), a = await svg();
+                await p.waitForSelector('.h-dg-dlg [data-dgp-play] [data-dgp-p]'); const svg = () => p.$eval('.h-dg-dlg [data-dg-preview] svg', s => s.outerHTML), a = await svg();
                 await p.$eval('.h-dg-dlg [data-dgp-p]', b => b.click()); await p.waitForTimeout(900); const b = await svg(); await p.waitForTimeout(600); const c = await svg(); assert.ok(a !== b && b !== c, k + ' ne bouge pas'); await p.$eval('.h-dg-dlg [data-dgp-p]', x => x.click());
                 await p.$eval('.h-dg-dlg [data-dgp-play] input[type=range]', r => { r.value = String(Number(r.max) * .55); r.dispatchEvent(new Event('input', {bubbles: true})); }); assert.ok((await p.$eval('.h-dg-dlg [data-dgp-play] output', x => x.textContent)).length > 2);
                 if (SHOTS) { fs.mkdirSync(SHOTS, {recursive: true}); await p.screenshot({path: path.join(SHOTS, `${k}-${w}.png`)}); }

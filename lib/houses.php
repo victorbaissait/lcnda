@@ -268,7 +268,8 @@ function house_model_upload(PDO $pdo, ?array $file, array $post): never
     };
     if (!$ok) { json_response(['error' => 'Ce fichier ne ressemble pas à un fichier ' . strtoupper($ext) . '.'], 422); }
     $name = bin2hex(random_bytes(16)) . '.' . $ext;
-    if (!move_uploaded_file((string) $file['tmp_name'], house_models_dir() . '/' . $name)) { json_response(['error' => 'Enregistrement impossible.'], 500); }
+    require_once __DIR__ . '/fichier_recu.php';
+    if (!received_file_keep((string) $file['tmp_name'], house_models_dir() . '/' . $name)) { json_response(['error' => 'Enregistrement impossible.'], 500); }
     $title = mb_substr(safe_text($post['name'] ?? ''), 0, 120) ?: pathinfo((string) $file['name'], PATHINFO_FILENAME);
     $dims = json_decode((string) ($post['dims'] ?? '{}'), true); $dims = is_array($dims) ? array_map(static fn($v) => is_numeric($v) ? round((float) $v, 2) : 0, array_intersect_key($dims, ['w' => 1, 'd' => 1, 'h' => 1])) : [];
     $thumb = (string) ($post['thumb'] ?? ''); if (strlen($thumb) > 200000 || !preg_match('#^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$#', $thumb)) { $thumb = ''; }

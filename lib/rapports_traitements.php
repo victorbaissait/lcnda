@@ -736,17 +736,16 @@ function rt_place_twin(PDO $pdo, int $id, string $name, string $county, string $
     return (int) $s->fetchColumn();
 }
 
-/** Les lignes d'un lieu (événements, recensements…) passent à un autre lieu ; le lieu vide est supprimé. Tout est gardé pour ↶. */
+/** Tout ce qui désigne un lieu (événements, recensements, étiquettes, notes, parcelles…) passe à un autre ; le lieu vide est supprimé
+ *  (la fusion de lib/lieux_doublons.php). Gardé dans « changes », à sa place dans l'ordre des étapes, pour ↶ et ↷. */
 function rt_place_merge(PDO $pdo, int $from, int $to, array &$undo): int
 {
-    $n = 0;
-    foreach (ro_place_tables($pdo) as $t) {
-        foreach ($pdo->query("SELECT id FROM {$t} WHERE place_id=" . $from)->fetchAll(PDO::FETCH_COLUMN) as $rid) { $undo['changes'][] = ['t' => $t, 'c' => 'place_id', 'id' => (int) $rid, 'before' => $from, 'after' => $to]; $n++; }
-        $pdo->exec("UPDATE OR IGNORE {$t} SET place_id=" . $to . ' WHERE place_id=' . $from); // OR IGNORE : pas de « UNIQUE constraint failed » sur une ligne que le lieu gardé a déjà
-    }
-    $s = $pdo->prepare('SELECT * FROM places WHERE id=?'); $s->execute([$from]);
-    if ($row = $s->fetch(PDO::FETCH_ASSOC)) { $undo['deleted_places'][] = $row; $pdo->prepare('DELETE FROM places WHERE id=?')->execute([$from]); }
-    return $n;
+    require_once __DIR__ . '/lieux_doublons.php';
+    $s = $pdo->prepare('SELECT 1 FROM places WHERE id=?'); $s->execute([$from]);
+    if (!$s->fetchColumn()) { return 0; } // déjà fusionné par une étape d'avant
+    $m = ld_merge_pair($pdo, $from, $to);
+    $undo['changes'][] = ['merge' => $m];
+    return count($m['changes']) + count($m['deleted']);
 }
 
 /**
@@ -852,9 +851,10 @@ function rt_batch_apply(PDO $pdo, array $data): array
                 'dates_vers' => 'dates « vers »', 'names_case' => 'majuscules des noms', 'clean' => 'nettoyage', 'label' => 'étiquette'] + RT4_NAMES;
             $summary = sprintf('Traitement en lot : %s (%d)', implode(' + ', array_map(static fn($st) => $names[$st['op']] ?? $st['op'], $recipe['steps'])), $s['changes']);
             $undoId = ro_undo_save($pdo, 'batch', $summary, rt4_undo_payload($pdo, $r['undo']) + ['backup' => $backup]);
+            $cells = array_slice(array_values(array_filter($r['undo']['changes'], static fn($c) => !isset($c['merge']))), 0, 500);
             log_change($pdo, 'batch', $undoId, 'update', $summary,
-                ['changes' => array_map(static fn($c) => [$c['t'], $c['c'], $c['id'], $c['before']], array_slice($r['undo']['changes'], 0, 500))],
-                ['changes' => array_map(static fn($c) => [$c['t'], $c['c'], $c['id'], $c['after']], array_slice($r['undo']['changes'], 0, 500)), 'merges' => $s['merges'], 'labels' => $s['labels'], 'backup' => $backup]);
+                ['changes' => array_map(static fn($c) => [$c['t'], $c['c'], $c['id'], $c['before']], $cells)],
+                ['changes' => array_map(static fn($c) => [$c['t'], $c['c'], $c['id'], $c['after']], $cells), 'merges' => $s['merges'], 'labels' => $s['labels'], 'backup' => $backup]);
         }
         $pdo->commit();
     } catch (Throwable $e) { if ($pdo->inTransaction()) { $pdo->rollBack(); } throw $e; }
@@ -869,7 +869,7 @@ function rt_undo(PDO $pdo, array $data): array
     if ((int) $row['undone'] === 1) { return ['already' => true]; }
     $p = $row['payload']; $n = 0; $kept = 0;
     foreach ($p['deleted_places'] ?? [] as $snap) { $ex = $pdo->prepare('SELECT 1 FROM places WHERE id=?'); $ex->execute([(int) $snap['id']]); if (!$ex->fetchColumn()) { insert_snapshot_row($pdo, 'places', $snap); } }
-    foreach (array_reverse($p['changes'] ?? []) as $c) { $done = ro_set_if($pdo, (string) $c['t'], (string) $c['c'], (int) $c['id'], $c['after'], $c['before']); $n += $done; if (!$done) { $kept++; } }
+    foreach (array_reverse($p['changes'] ?? []) as $c) { if (isset($c['merge'])) { require_once __DIR__ . '/lieux_doublons.php'; $n += ld_unmerge_pair($pdo, $c['merge']); continue; } $done = ro_set_if($pdo, (string) $c['t'], (string) $c['c'], (int) $c['id'], $c['after'], $c['before']); $n += $done; if (!$done) { $kept++; } }
     $del = $pdo->prepare("DELETE FROM label_links WHERE label_id=? AND entity_type='person' AND entity_id=?");
     foreach ($p['label_links'] ?? [] as [$lid, $pid]) { $del->execute([(int) $lid, (int) $pid]); $n += $del->rowCount(); }
     $n += rt4_undo_extra($pdo, $p); // 📚 sources attachées, 🏷 étiquettes retirées
@@ -886,7 +886,14 @@ function rt_redo(PDO $pdo, array $data): array
     if ($row['kind'] !== 'batch') { throw new LcndaBadInput('Rien à rétablir ici.'); }
     if ((int) $row['undone'] !== 1) { return ['already' => true]; }
     $p = $row['payload']; $n = 0;
-    foreach ($p['changes'] ?? [] as $c) { $n += ro_set_if($pdo, (string) $c['t'], (string) $c['c'], (int) $c['id'], $c['before'], $c['after']); }
+    $changes = $p['changes'] ?? []; $p['changes'] = [];
+    foreach ($changes as $c) {
+        if (isset($c['merge'])) { $n += rt_place_merge($pdo, (int) $c['merge']['from'], (int) $c['merge']['to'], $p); continue; }
+        $n += ro_set_if($pdo, (string) $c['t'], (string) $c['c'], (int) $c['id'], $c['before'], $c['after']); $p['changes'][] = $c;
+    }
+    if (array_filter($changes, static fn($c) => isset($c['merge']))) { // le ↶ d'après défait ces fusions-ci
+        $pdo->prepare('UPDATE ro_undo SET payload_json=? WHERE id=?')->execute([json_encode($p, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE), (int) $row['id']]);
+    }
     $n += rt4_redo_extra($pdo, (int) $row['id'], $p);
     foreach ($p['deleted_places'] ?? [] as $snap) { $pdo->prepare('DELETE FROM places WHERE id=? AND NOT EXISTS (SELECT 1 FROM events WHERE place_id=?)')->execute([(int) $snap['id'], (int) $snap['id']]); }
     foreach ($p['created_labels'] ?? [] as $l) { $ex = $pdo->prepare('SELECT 1 FROM labels WHERE id=?'); $ex->execute([(int) $l['id']]); if (!$ex->fetchColumn()) { insert_snapshot_row($pdo, 'labels', $l); } } // l'étiquette revient telle quelle, avec ses liens

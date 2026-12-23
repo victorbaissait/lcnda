@@ -145,9 +145,18 @@ function htr_dir_size(): int
     return $n;
 }
 
+/** Les options du PHP livré avec l'app, les mêmes que celles du serveur (electron/php-server.js) : il n'a pas de php.ini, ses extensions (mbstring, curl, sqlite…) ne viennent que d'elles sous Windows */
+function htr_php_args(string $php): array
+{
+    if (!is_file(dirname($php) . '/runtime.json')) { return []; } // le PHP de l'ordinateur : son php.ini
+    require_once __DIR__ . '/website_php.php';
+    return ['-n', ...website_php_runtime_args($php)];
+}
+
 function htr_spawn_php(array $args, string $log): void
 {
     $php = PHP_BINARY ?: 'php';
+    $args = [...htr_php_args($php), ...$args];
     if (htr_is_windows()) {
         $cmd = 'start "" /B ' . implode(' ', array_map('escapeshellarg', [$php, ...$args])) . ' >> ' . escapeshellarg($log) . ' 2>&1';
         pclose(popen('cmd /C "' . $cmd . '"', 'r'));
@@ -215,7 +224,8 @@ function htr_upload_model(?array $file, string $target): never
     if ((int) $file['size'] < 1000) { json_response(['error' => 'Ce fichier est trop petit pour être un modèle.'], 422); }
     $dest = htr_dir() . '/models/' . $name;
     if (!htr_inside(htr_dir() . '/models', $dest)) { json_response(['error' => 'Nom de modèle refusé.'], 422); }
-    if (!@move_uploaded_file((string) $file['tmp_name'], $dest) && !@copy((string) $file['tmp_name'], $dest)) { json_response(['error' => 'Impossible de ranger le modèle.'], 500); }
+    require_once __DIR__ . '/fichier_recu.php';
+    if (!received_file_keep((string) $file['tmp_name'], $dest)) { json_response(['error' => 'Impossible de ranger le modèle.'], 500); }
     // un modèle ajouté à la main : son empreinte est notée (pas de source officielle à comparer)
     $man = htr_json_file(htr_dir() . '/models/manifest.json');
     $man[$name] = ['sha256' => hash_file('sha256', $dest), 'checked' => 'à la main', 'license' => (string) (htr_model_files()[$name]['license'] ?? ''), 'bytes' => (int) filesize($dest), 'at' => date('c')];

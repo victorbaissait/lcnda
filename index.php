@@ -1430,7 +1430,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-etiquettes-partout.js?v=5" defer></script><!-- 🏷 « Étiquettes… » sur tout, comme le panier (lib/etiquettes_partout.php) -->
 <script src="assets/js/app-reseau-local.js?v=7" defer></script>
 <script src="assets/js/app-partager.js?v=2" defer></script><!-- 📤 Partager : les 6 façons, expliquées, et un bouton vers chacune (Réglages) -->
-<script src="assets/js/app-colis.js?v=4" defer></script><!-- 📦 Colis : envoyer recueils, photos, vidéos, textes, paniers… avec les vrais fichiers, en une ou plusieurs parts .lcnda-colis (lib/colis.php) -->
+<script src="assets/js/app-colis.js?v=5" defer></script><!-- 📦 Colis : envoyer recueils, photos, vidéos, textes, paniers… avec les vrais fichiers, en une ou plusieurs parts .lcnda-colis (lib/colis.php) -->
 <script src="assets/js/app-colis-types.js?v=1" defer></script><!-- 📦 Colis : tableaux, classeurs, fichiers d’outils (registre ext.colis) -->
 <script src="assets/js/app-corbeille.js?v=1" defer></script><!-- 🗑 Corbeille commune : 30 jours, filtre par sorte, ↶ Remettre (lib/corbeille.php) -->
 <script src="assets/js/app-ce-jour-la.js?v=1" defer></script><!-- 📅 Ce jour-là : une icône, « Voir aussi » entre les versions -->
@@ -1602,7 +1602,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-lecture-autrefois.js?v=10" defer></script>
 <script src="assets/js/heritage-links.js?v=34" defer></script>
 <script src="assets/js/heritage-champs-registre.js?v=6" defer></script><!-- 🧩 registre des sortes de champs des blocs (LCNDA_FIELDS) : palette en catégories, ⚙ Ranger, réglages communs (défaut, largeur, affichage conditionnel) -->
-<script src="assets/js/heritage-more.js?v=589" defer></script>
+<script src="assets/js/heritage-more.js?v=592" defer></script>
 <script src="assets/js/heritage-champs-dates.js?v=3" defer></script><!-- 🧩 champs 📅 dates, durées, nombres : période, heure, siècle, autre calendrier, montant et mesure anciens, étoiles, curseur, compteur, formule -->
 <script src="assets/js/heritage-champs-choix.js?v=2" defer></script><!-- 🧩 champs 📋 choix : oui/non/je ne sais pas, choix multiples, étiquettes, certitude, couleur, langue -->
 <script src="assets/js/heritage-champs-liens.js?v=1" defer></script><!-- 🧩 champs 👤 personnes et liens : plusieurs personnes avec rôle, relation, événement de la fiche, source + page, cote d’archives, lien vers un élément de l’app -->

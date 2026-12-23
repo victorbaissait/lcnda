@@ -227,6 +227,7 @@
         if (list.length < 2) return empty(W, fs, 'Ajoute au moins deux périodes : la date et le prix (clôture).');
         const hl = o.method === 'hl', lo0 = Math.min(...list.map(r => hl ? r.low : r.close)), hi0 = Math.max(...list.map(r => hl ? r.high : r.close));
         let box = Math.abs(num(o.box)) || autoBox(lo0, hi0); if ((hi0 - lo0) / box > 400) box = autoBox(lo0, hi0);
+        box = Math.max(box, Math.abs(lo0) / 1e12, Math.abs(hi0) / 1e12); // des nombres de 17 chiffres : compter case par case ne finirait jamais
         const rev = clamp(Math.round(num(o.rev) || 3), 1, 9), cols = pnf(list, box, rev, hl);
         if (!cols.length) return empty(W, fs, 'Le prix bouge moins d’une case : prends une case plus petite.');
         const minL = Math.min(...cols.map(c => Math.min(c.from, c.to))), maxL = Math.max(...cols.map(c => Math.max(c.from, c.to))), levels = maxL - minL + 1;

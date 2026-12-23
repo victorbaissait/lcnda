@@ -203,8 +203,9 @@ function website_publish(PDO $pdo, array $d): array
     if (count($b['files']) > PUB_FILES_MAX) { throw new LcndaBadInput('Trop de fichiers pour une publication.'); }
     if (array_sum(array_map('strlen', $b['files'])) > PUB_ZIP_MAX) { throw new LcndaBadInput('Le site est trop lourd pour être publié d’un coup (plus de 50 Mo).'); }
     $files = $b['files']; unset($files['LISEZ-MOI.txt']);
+    $out = website_redact($pdo, (string) $row['name'])[0]; // le nom du site devient celui d'un site ou d'un dépôt en ligne : sans le nom d'une personne cachée
     $mine = is_array($c['sites'][(string) $id] ?? null) ? $c['sites'][(string) $id] : [];
-    $res = match ($p) { 'netlify' => pub_netlify($c, $mine, $files, $row['name']), 'github' => pub_github($c, $mine, $files, $d, $row['name'], (string) ($site['avb']['domain'] ?? '')),
+    $res = match ($p) { 'netlify' => pub_netlify($c, $mine, $files, $out), 'github' => pub_github($c, $mine, $files, $d, $out, (string) ($site['avb']['domain'] ?? '')),
         'ftps' => pub_ftps($c, $mine, $files), 'webdav' => pub_webdav($pdo, $c, $mine, $files), 'sftp' => pub_sftp($pdo, $c, $mine, $files) };
     $mine['last'] = $p; $mine['last_at'] = date('Y-m-d H:i:s');
     $c = array_replace(pub_read(), ['sites' => array_replace(pub_read()['sites'] ?? [], [(string) $id => $mine])]);
@@ -463,7 +464,7 @@ function pub_webdav(PDO $pdo, array $c, array &$mine, array $files): array
     $dav = static function (string $method, string $path, ?string $body = null) use ($base, $host, $w, $pass): int {
         $o = ['method' => $method, 'url' => $base . pub_enc_path($path), 'hosts' => [$host], 'private_ok' => !empty($w['private_ok']), 'basic' => [(string) $w['user'], $pass], 'max' => 1024 * 1024, 'timeout' => 120];
         if ($body !== null) { $o['body'] = $body; $o['headers'] = ['Content-Type: application/octet-stream']; }
-        return (int) svk_http($o)['code'];
+        $r = svk_http($o); return svk_web_page($r) ? 0 : (int) $r['code']; // 0 : une page web au lieu du dossier WebDAV (mauvaise adresse)
     };
     $made = [];
     foreach ($changed as $path) {
@@ -471,6 +472,7 @@ function pub_webdav(PDO $pdo, array $c, array &$mine, array $files): array
         foreach ($parts as $dir) { $acc .= $dir . '/'; if (!isset($made[$acc])) { $made[$acc] = true; $dav('MKCOL', $acc); } } // 405 : le dossier existe déjà
         $code = $dav('PUT', $path, (string) $files[$path]);
         if ($code === 401 || $code === 403) { throw new RuntimeException('Le serveur WebDAV refuse l’identifiant ou le mot de passe.'); }
+        if ($code === 0) { throw new RuntimeException(svk_http_error(200)); }
         if ($code < 200 || $code >= 300) { throw new RuntimeException('Le serveur WebDAV n’a pas pris « ' . $path . ' » (erreur ' . $code . ').'); }
     }
     foreach ($removed as $path) { $dav('DELETE', $path); }

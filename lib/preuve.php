@@ -430,7 +430,9 @@ function solidite_signature(PDO $pdo): string
 {
     // 🐘 les comptes de toute la base (0,15 s à 200 000 fiches) relus tant que ces tables ne changent pas (lib/calc_cache.php)
     $tables = ['persons', 'events', 'families', 'family_children', 'source_links', 'sources', 'media_links', 'proof_cases', 'link_strength'];
-    return function_exists('calc_cached') ? calc_cached($pdo, 'solidite_sig', $tables, [], static fn() => solidite_signature_raw($pdo)) : solidite_signature_raw($pdo);
+    $sig = function_exists('calc_cached') ? calc_cached($pdo, 'solidite_sig', $tables, [], static fn() => solidite_signature_raw($pdo)) : solidite_signature_raw($pdo);
+    $vis = function_exists('vis_filter_sig') ? vis_filter_sig($pdo) : ''; // 🙈 les noms cachés à un invité changent le résultat : jamais le même que celui de l'ordinateur
+    return $vis === '' ? $sig : md5($sig . $vis);
 }
 function solidite_signature_raw(PDO $pdo): string
 {

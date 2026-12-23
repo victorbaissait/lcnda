@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1731 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1739 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -1044,7 +1044,7 @@ Dès que les données ont des dates (années en catégories, frises, membres d�
 
 ### Comment faire évoluer mes chiffres époque par époque (métiers, prénoms, villages, âges) ?
 
-Ouvre un de ces diagrammes : classement qui évolue, radar, carte proportionnelle, nuage de mots, violon, histogramme, boîte à moustaches, accord, réseau, rose des mois ou courbe de survie. Dans « Depuis l’app », ouvre « Ou ma base époque par époque, pour l’animer », choisis la donnée et « Prendre ces données ». Le bouton ▶ sous l’aperçu fait alors défiler les années, puis 🎬 en fait une vidéo ou un GIF et 🎞 l’emmène dans le Studio d’animation. Les personnes vivantes et les fiches confidentielles ne sont ni comptées ni nommées.
+Ouvre un de ces diagrammes : classement qui évolue, radar, carte proportionnelle, nuage de mots, violon, histogramme, boîte à moustaches, accord, réseau, rose des mois ou courbe de survie. Dans l’onglet « 📊 Partir des données », ouvre « Ou ma base époque par époque, pour l’animer », choisis la donnée et « Prendre ces données ». Le bouton ▶ sous l’aperçu fait alors défiler les années, puis 🎬 en fait une vidéo ou un GIF et 🎞 l’emmène dans le Studio d’animation. Les personnes vivantes et les fiches confidentielles ne sont ni comptées ni nommées.
 
 ### Animation des époques : pourquoi « valeurs calculées », et pourquoi le bouton ▶ manque-t-il parfois ?
 
@@ -1056,7 +1056,39 @@ Dans le diagramme « Assemblée », onglet Données, remplis « Les élections (
 
 ### Dans l’animation du réseau de relations, que veulent dire les liens pâles, et peut-on les faire disparaître avec le temps ?
 
-▶ fait apparaître chaque lien (témoin, parrain, marraine) à sa date ; les personnes gardent toujours la même place. Un lien très pâle est un lien sans date : il est là depuis le début et la note du bas dit combien il y en a. Dans « ⚙️ Personnaliser » → « 📅 Époque par époque (animation) », choisis « Les liens restent » (on voit le réseau se tisser) ou « Les liens s’effacent avec le temps », et combien d’années un lien dure.
+▶ fait apparaître chaque lien (témoin, parrain, voisin, ami…) à sa date ; les personnes gardent toujours la même place. Les témoins et parrains viennent de tes actes, les voisins et amis du bloc « 🤝 Son réseau » des fiches. Un lien très pâle est un lien sans date : il est là depuis le début et la note du bas dit combien il y en a. Dans « ⚙️ Personnaliser » → « 📅 Époque par époque (animation) », choisis « Les liens restent » (on voit le réseau se tisser) ou « Les liens s’effacent avec le temps », et combien d’années un lien dure. Avec une grande base, l’app garde 120 personnes en tout, les plus reliées de chaque époque ; « Personnes au plus » va jusqu’à 400.
+
+### Comment animer un classement qui évolue (prénoms, noms, métiers) ?
+
+Dans « Classement qui évolue », onglet « 📊 Partir des données », ouvre « Ou ma base époque par époque, pour l’animer » : l’app garde les dix premiers de chaque époque. ▶ fait avancer les lignes, elles se croisent et le nom suit au bout. Pour tes propres chiffres, mets une colonne par époque, dans l’ordre (« 1850s », « 1860s »…). Entre deux colonnes, la ligne relie deux rangs comptés : elle ne dit rien des années du milieu.
+
+### Comment voir un radar se déformer d’un siècle à l’autre (métiers, causes de décès, mois) ?
+
+Dans « Radar », onglet « 📊 Partir des données », ouvre « Ou ma base époque par époque, pour l’animer » et choisis « Métiers », « Causes de décès » ou « Naissances, mariages et décès, mois par mois ». ▶ étire et resserre la toile sans changer l’échelle ; avec une ou deux séries, les époques passées restent en pointillé gris. Dans « ⚙️ Personnaliser » → « 📅 Époque par époque (animation) », compte en parts (%) pour comparer des époques plus ou moins peuplées, ou en nombres. Il faut au moins trois axes.
+
+### Dans la carte proportionnelle animée, pourquoi des cases perdent-elles leur nom ?
+
+Les rangées sont choisies une seule fois, pour toute la période : une case grandit ou rétrécit, mais elle ne saute pas ailleurs. Quand elle devient trop petite, son nom s’efface en douceur ; la case reste, et son nom revient dès qu’elle grandit. Chaque image montre le tout et les parts de son époque. Pour suivre les petites, prends plutôt « Classement qui évolue ».
+
+### Comment faire grossir et s’effacer les prénoms d’un nuage de mots selon l’époque ?
+
+Dans « Nuage de mots », onglet « 📊 Partir des données », ouvre « Ou ma base époque par époque, pour l’animer », puis choisis prénoms, noms de famille, métiers, lieux de naissance ou causes de décès. ▶ fait grossir ou s’effacer chaque mot, toujours au même endroit. C’est joli en vidéo, mais on compare mal deux tailles proches : pour savoir qui double qui, prends « Classement qui évolue ».
+
+### Comment montrer l’âge au décès ou au mariage qui change avec les époques ?
+
+Avec un violon, un histogramme ou une boîte à moustaches : onglet « 📊 Partir des données », « Ou ma base époque par époque, pour l’animer », puis « Âge au décès » ou « Âge au mariage ». Chaque image compte les 50 années autour de l’année lue (tu peux changer ce nombre) et écrit combien de personnes ; s’il y en a trop peu, elle pâlit et le dit. Pour l’âge au décès, seules comptent les naissances d’il y a plus de cent ans : chez les plus récentes, il manquerait toutes les personnes encore en vie.
+
+### Comment voir les mariages entre villages changer avec le temps ?
+
+Dans « Diagramme d’accord », onglet « 📊 Partir des données », ouvre « Ou ma base époque par époque, pour l’animer » : chaque mariage relie les lieux de naissance des deux époux, à sa date. ▶ épaissit, affine ou efface les rubans ; chaque village garde sa place sur le cercle. Les huit villages les plus présents gardent leur nom, les autres vont dans « Autres ». Un mariage sans date, ou un époux sans lieu de naissance, n’est pas compté.
+
+### Comment voir les mois des naissances, des mariages ou des décès changer selon l’époque ?
+
+Dans « Rose des mois », onglet « 📊 Partir des données », ouvre « Ou ma base époque par époque, pour l’animer » et choisis les naissances, les mariages, les décès ou les trois. ▶ fait bouger les douze parts, à la même échelle du début à la fin. Il faut des dates avec le mois : une année seule n’est pas comptée. Pour d’autres saisons (moissons, vendanges), remplis « Les années (pour l’animation) » dans l’onglet « Données » : une ligne par année et par mois.
+
+### Comment voir le recul de la mort des enfants, siècle après siècle ?
+
+Dans « Courbe de survie », onglet « 📊 Partir des données », ouvre « Ou ma base époque par époque, pour l’animer ». ▶ soulève la courbe peu à peu ; les époques passées restent en gris (tu peux les cacher). Il faut la naissance et le décès de chaque personne : les personnes vivantes ne comptent pas, ni les naissances de moins de cent ans. Si des décès d’enfants manquent dans ta base, la courbe paraît meilleure que la réalité.
 
 ### Comment voir mon arbre (papillon, en H, sablier, descendance) ou le mur de briques se construire en vidéo ?
 

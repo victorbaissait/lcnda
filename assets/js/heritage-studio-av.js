@@ -2060,7 +2060,7 @@
                 const send = id => A().api('save_montage_project', {}, {method: 'POST', body: {id, name, project: {...JSON.parse(JSON.stringify(P)), duration: montageEnd(P)}}});
                 const was = dirty; dirty = false; // un changement fait pendant l'envoi la remet à vrai
                 let res; try { res = await send(asNew ? 0 : projId).catch(err => { dirty = dirty || was; throw err; }); }
-                catch (err) { if (asNew || !projId || !/introuvable/i.test(err.message || '')) throw err; res = await send(0); toast('Ce projet avait été supprimé entre-temps : il est enregistré de nouveau.'); } // supprimé ailleurs (liste, autre fenêtre)
+                catch (err) { if (asNew || !projId || !/introuvable/i.test(err.message || '')) throw err; dirty = false; res = await send(0).catch(e => { dirty = true; throw e; }); toast('Ce projet avait été supprimé entre-temps : il est enregistré de nouveau.'); } // supprimé ailleurs (liste, autre fenêtre)
                 projId = res.result.id; projName = res.result.name; const ni = $('[data-avx-name]'); if (ni) ni.value = projName; showProjName();
                 if (local.length) toast(local.length > 1 ? i18n('Les {n} fichiers importés sont maintenant dans les Médias.', {n: local.length}) : i18n('Le fichier importé est maintenant dans les Médias.'));
             } catch (err) { UIx().savedStatus?.(dl, 'error'); toast(err.message, 'error'); }
@@ -2204,7 +2204,7 @@
             if (k === 'subexport') return exportSubs();
             if (k === 'sendto') return sendVideo(dl.querySelector('.h-mt-menubar') || b);
             if (k === 'chapcopy') { if (!(P.chapters || []).length) return toast('Aucun chapitre : « 🔖 Chapitre ici ».', 'error'); const txt = chaptersText(); navigator.clipboard?.writeText(txt).then(() => toast('Chapitres copiés.'), () => prompt('Copie ce texte :', txt)); return; }
-            if (k === 'subimport') { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.srt,.vtt,text/vtt,application/x-subrip'; inp.onchange = async () => { const fl = inp.files?.[0]; if (fl) importSubs(await fl.text()); }; inp.click(); return; }
+            if (k === 'subimport') { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.srt,.vtt,text/vtt,application/x-subrip'; inp.onchange = async () => { const fl = inp.files?.[0]; if (fl) importSubs(window.LCNDA_SHEET?.decodeBytes ? window.LCNDA_SHEET.decodeBytes(await fl.arrayBuffer()).text : await fl.text()); /* accents des .srt de Windows */ }; inp.click(); return; }
             if (a === 'tpl') return templateDialog(v);
             if (k === 'multicam') return ext.montageMulti?.dialog({P, nid, done: (n, offs) => { touch(2); toast(i18n('🎥 {what} à la piste 1 (décalages : {offs}).', {what: A().plural(n, 'plan ajouté', 'plans ajoutés'), offs: offs.map(o => `${o.toFixed(2).replace('.', ',')} s`).join(', ')}), 'success'); }});
         });

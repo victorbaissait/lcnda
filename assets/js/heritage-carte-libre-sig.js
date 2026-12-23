@@ -439,7 +439,9 @@
         const offs = arr(tiled ? tags[324] : tags[273]), cnts = arr(tiled ? tags[325] : tags[279]);
         const nodataTag = tags[42113] != null ? Number(String(tags[42113]).trim()) : NaN;
         const z = new Float32Array(w * h).fill(NaN), across = tiled ? Math.ceil(w / tw) : 1;
-        const inflate = async b => { if (comp === 1) return b; if (typeof DecompressionStream === 'undefined') throw new Error(T('Ce navigateur ne sait pas lire le Deflate : enregistre le TIFF sans compression.')); const ds = new DecompressionStream('deflate'); const out = await new Response(new Blob([b]).stream().pipeThrough(ds)).arrayBuffer(); return new Uint8Array(out); };
+        const inflate = async b => { if (comp === 1) return b; if (typeof DecompressionStream === 'undefined') throw new Error(T('Ce navigateur ne sait pas lire le Deflate : enregistre le TIFF sans compression.')); const cap = Math.min(512e6, tw * (tiled ? th : Math.min(th, h)) * spp * bpsB + 65536), rd = new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate')).getReader(), parts = []; let n = 0; // un bloc ne se gonfle pas au-delà de sa taille
+            for (;;) { const {done, value} = await rd.read().catch(() => { throw new RangeError('deflate'); }); if (done) break; if ((n += value.length) > cap) { rd.cancel().catch(() => {}); throw new RangeError('deflate'); } parts.push(value); }
+            const out = new Uint8Array(n); n = 0; parts.forEach(c => { out.set(c, n); n += c.length; }); return out; };
         for (let b = 0; b < offs.length; b++) {
             let blk = await inflate(u8.subarray(offs[b], offs[b] + (cnts[b] || 0)));
             const bw = tw, rowB = bw * spp * bpsB;

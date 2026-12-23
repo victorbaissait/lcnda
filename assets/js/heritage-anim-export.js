@@ -53,6 +53,7 @@
 
     /* ═════ MP4 : ftyp, mdat, moov (une piste vidéo H.264, une piste son AAC) ═════ */
     const u32 = v => [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255], u16 = v => [(v >> 8) & 255, v & 255];
+    const u32s = L => { const a = new Uint8Array(L.length * 4), d = new DataView(a.buffer); L.forEach((v, i) => d.setUint32(i * 4, v)); return a; }; // une longue liste d'un bloc (un film d'une demi-heure : 80 000 morceaux de son)
     const box = (type, ...kids) => { const body = concat(kids.map(k => (k instanceof Uint8Array ? k : Uint8Array.from(k)))); return concat([Uint8Array.from(u32(body.length + 8)), te.encode(type), body]); };
     const full = (type, ver, flags, ...kids) => box(type, [ver, (flags >> 16) & 255, (flags >> 8) & 255, flags & 255], ...kids);
     const matrix = () => Uint8Array.from([0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x40, 0, 0, 0]);
@@ -67,8 +68,8 @@
         const durSec = frames.length / fps;
         const tkhd = (id, isAudio) => full('tkhd', 0, 3, u32(0), u32(0), u32(id), u32(0), u32(Math.round(durSec * 1000)), u32(0), u32(0), u16(0), u16(isAudio ? 1 : 0), u16(isAudio ? 0x0100 : 0), u16(0), matrix(), u32(isAudio ? 0 : w << 16), u32(isAudio ? 0 : h << 16));
         const stbl = (entry, sizes, offs, stts, stss) => box('stbl', full('stsd', 0, 0, u32(1), entry), full('stts', 0, 0, u32(stts.length), ...stts.map(([c, d]) => Uint8Array.from([...u32(c), ...u32(d)]))),
-            ...(stss ? [full('stss', 0, 0, u32(stss.length), ...stss.map(n => Uint8Array.from(u32(n))))] : []),
-            full('stsc', 0, 0, u32(1), u32(1), u32(1), u32(1)), full('stsz', 0, 0, u32(0), u32(sizes.length), ...sizes.map(s => Uint8Array.from(u32(s)))), full('stco', 0, 0, u32(offs.length), ...offs.map(o => Uint8Array.from(u32(o)))));
+            ...(stss ? [full('stss', 0, 0, u32(stss.length), u32s(stss))] : []),
+            full('stsc', 0, 0, u32(1), u32(1), u32(1), u32(1)), full('stsz', 0, 0, u32(0), u32(sizes.length), u32s(sizes)), full('stco', 0, 0, u32(offs.length), u32s(offs)));
         const dinf = box('dinf', full('dref', 0, 0, u32(1), full('url ', 0, 1)));
         const avc1 = box('avc1', [0, 0, 0, 0, 0, 0], u16(1), new Uint8Array(16), u16(w), u16(h), u32(0x00480000), u32(0x00480000), u32(0), u16(1), new Uint8Array(32), u16(0x18), u16(0xFFFF), box('avcC', avcC));
         const vTrak = box('trak', tkhd(1, false), box('mdia', full('mdhd', 0, 0, u32(0), u32(0), u32(vScale), u32(frames.length * vDur), u16(0x55C4), u16(0)), full('hdlr', 0, 0, u32(0), te.encode('vide'), new Uint8Array(12), te.encode('VideoHandler\0')),
@@ -119,20 +120,22 @@
      *   delays : [centièmes de s par image] · colors : 2 à 256 (moins = plus léger) · dither : tramage (Floyd-Steinberg)
      *   transparent : les points à moitié transparents ou plus deviennent un vrai trou (la dernière couleur de la palette lui est gardée)
      *   loops : nombre de tours en plus du premier quand loop (0 = sans fin) */
-    function gif({w, h, frames, delay = 8, loop = true, delays = null, colors = 256, dither = false, loops = 0, transparent = false}) {
-        const {pal, lut} = palette(frames.filter((_, i) => i % Math.max(1, Math.floor(frames.length / 6)) === 0), transparent ? Math.min(255, colors) : colors);
+    function gif({frames, ...o}) { const m = gifMaker({...o, sample: frames.filter((_, i) => i % gifStep(frames.length) === 0)}); frames.forEach(m.add); return m.end(); }
+    const gifStep = n => Math.max(1, Math.floor(n / 6)); // les couleurs se choisissent sur 6 à 11 images réparties dans le film
+    /** le même fichier, image après image : gifMaker({w, h, sample, …}) → {add(RGBA), end() → Uint8Array} (un long film ne garde pas toutes ses images en mémoire) */
+    function gifMaker({w, h, sample, delay = 8, loop = true, delays = null, colors = 256, dither = false, loops = 0, transparent = false}) {
+        const {pal, lut} = palette(sample, transparent ? Math.min(255, colors) : colors); let k = 0;
         const parts = [te.encode('GIF89a'), Uint8Array.from([w & 255, w >> 8, h & 255, h >> 8, 0xF7, 0, 0]), Uint8Array.from(pal.flat())];
         const nl = clamp(Math.round(loops) || 0, 0, 65535);
         if (loop) parts.push(Uint8Array.from([0x21, 0xFF, 11, ...te.encode('NETSCAPE2.0'), 3, 1, nl & 255, nl >> 8, 0]));
-        frames.forEach((d, k) => {
+        const add = d => {
             const px = dither ? ditherFS(d, w, h, pal, lut) : new Uint8Array(w * h);
             if (!dither) for (let i = 0, j = 0; i < px.length; i++, j += 4) px[i] = lut[((d[j] >> 3) << 10) | ((d[j + 1] >> 3) << 5) | (d[j + 2] >> 3)];
             if (transparent) for (let i = 0; i < px.length; i++) if (d[i * 4 + 3] < 128) px[i] = 255;
-            const dl = clamp(Math.round(Array.isArray(delays) && delays[k] != null ? delays[k] : delay), 2, 65535);
+            const dl = clamp(Math.round(Array.isArray(delays) && delays[k] != null ? delays[k] : delay), 2, 65535); k++;
             parts.push(Uint8Array.from([0x21, 0xF9, 4, transparent ? 0x09 : 0x04, dl & 255, dl >> 8, transparent ? 255 : 0, 0]), Uint8Array.from([0x2C, 0, 0, 0, 0, w & 255, w >> 8, h & 255, h >> 8, 0, 8]), lzw(px));
-        });
-        parts.push(Uint8Array.from([0x3B]));
-        return concat(parts);
+        };
+        return {add, end: () => { parts.push(Uint8Array.from([0x3B])); return concat(parts); }};
     }
 
     /** le tramage : l'erreur de chaque point est répartie sur ses voisins (dégradés sans bandes, fichier un peu plus lourd) */
@@ -347,11 +350,13 @@
     }
     /** makeGif(proj, {W (≤ 960), fps (≤ 15)}) */
     async function makeGif(proj, {W = 640, H = 360, fps = 10, onProgress = null, signal = null} = {}) {
-        const R = RN(), total = R.totalDur(proj), cv = makeCanvas(W, H), g = cv.getContext('2d', {willReadFrequently: true}), n = Math.max(1, Math.round(total * fps)), frames = [];
+        const R = RN(), total = R.totalDur(proj), cv = makeCanvas(W, H), g = cv.getContext('2d', {willReadFrequently: true}), n = Math.max(1, Math.round(total * fps));
         for (const s of proj.scenes) await R.prepare(s, W, H);
-        for (let i = 0; i < n; i++) { if (signal?.aborted) throw new DOMException(T('Arrêté'), 'AbortError'); await R.drawFrame(g, proj, i / fps, W, H); frames.push(g.getImageData(0, 0, W, H).data.slice()); if (i % 3 === 0) onProgress?.(i / n * .8, T('Image {a} sur {b}', {a: String(i + 1), b: String(n)})); }
-        onProgress?.(.85, T('Les couleurs…'));
-        const bytes = gif({w: W, h: H, frames, delay: Math.round(100 / fps), loop: proj.gifLoop !== false});
+        const shot = async i => { if (signal?.aborted) throw new DOMException(T('Arrêté'), 'AbortError'); await R.drawFrame(g, proj, i / fps, W, H); return g.getImageData(0, 0, W, H).data; }, sample = [];
+        onProgress?.(0, T('Les couleurs…')); for (let i = 0; i < n; i += gifStep(n)) sample.push(await shot(i));
+        const m = gifMaker({w: W, h: H, sample, delay: Math.round(100 / fps), loop: proj.gifLoop !== false});
+        for (let i = 0; i < n; i++) { m.add(await shot(i)); if (i % 3 === 0) onProgress?.(i / n * .95, T('Image {a} sur {b}', {a: String(i + 1), b: String(n)})); }
+        const bytes = m.end();
         onProgress?.(1, T('Fini'));
         return {blob: new Blob([bytes], {type: 'image/gif'}), ext: 'gif'};
     }
@@ -376,9 +381,11 @@
         if (!(total > 0)) throw new Error(T('Rien à enregistrer.'));
         const cv = makeCanvas(W, H), n = Math.max(1, Math.round(total * fps));
         if (format === 'gif') {
-            const g = cv.getContext('2d', {willReadFrequently: true}), frames = [];
-            for (let i = 0; i < n; i++) { await draw(g, i / fps); frames.push(g.getImageData(0, 0, W, H).data.slice()); if (i % 3 === 0) onProgress?.(i / n * .8); }
-            onProgress?.(.9); return {blob: new Blob([gif({w: W, h: H, frames, delay: Math.round(100 / fps), loop, transparent})], {type: 'image/gif'}), ext: 'gif'};
+            const g = cv.getContext('2d', {willReadFrequently: true}), shot = async i => { await draw(g, i / fps); return g.getImageData(0, 0, W, H).data; }, sample = [];
+            for (let i = 0; i < n; i += gifStep(n)) { g.clearRect(0, 0, W, H); sample.push(await shot(i)); } g.clearRect(0, 0, W, H);
+            const m = gifMaker({w: W, h: H, sample, delay: Math.round(100 / fps), loop, transparent});
+            for (let i = 0; i < n; i++) { m.add(await shot(i)); if (i % 3 === 0) onProgress?.(i / n * .95); }
+            return {blob: new Blob([m.end()], {type: 'image/gif'}), ext: 'gif'};
         }
         const caps = await capabilities(W, H);
         if (format === 'webm') return encodeWebm({W, H, fps, n, draw, cv, caps, onProgress, total, transparent}); // 🎞 Faiseur de GIF : une petite vidéo WebM

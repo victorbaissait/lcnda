@@ -30,6 +30,7 @@ function recueil_plus_install(PDO $pdo): void
 /** le point d'aujourd'hui (remplacé s'il existe déjà) */
 function recueil_progress_record(PDO $pdo, int $rid, array $c): void
 {
+    if (function_exists('kiosk_state') && !empty(kiosk_state()['on'])) { return; } // 👀 consultation, appareil invité : rien n'est écrit (et ce qu'ils voient peut être incomplet)
     try {
         recueil_plus_ensure($pdo);
         $live = $c['todo'] + $c['doing'] + $c['checked'] + $c['done'];

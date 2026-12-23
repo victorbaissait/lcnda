@@ -101,7 +101,7 @@
     }
     const svgOfDoc = async doc => { const VI = ext.vectorInternals; if (!VI?.docSvg) throw new Error(T('Le dessin vectoriel n’est pas chargé.')); let svg = VI.docSvg(doc); if (window.LCNDA_FONTS?.embedSvg) { try { svg = await window.LCNDA_FONTS.embedSvg(svg); } catch (_) {} } return inlineMedia(svg); };
     function svgToCanvas(svg, W, H, bg = '#ffffff') {
-        return new Promise((ok, ko) => { const img = new Image(), url = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml'}));
+        return new Promise((ok, ko) => { const img = new Image(), url = URL.createObjectURL(new Blob([String(svg).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')], {type: 'image/svg+xml'})); // un caractère de contrôle (collé d'un PDF) : image illisible
             img.onload = () => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(W)); c.height = Math.max(1, Math.round(H)); const g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c); };
             img.onerror = () => { URL.revokeObjectURL(url); ko(new Error(T('Image impossible à fabriquer.'))); }; img.src = url; });
     }

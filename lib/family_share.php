@@ -248,18 +248,19 @@ function family_share_build(PDO $pdo, array $o): array
         }
     }
 
-    // les fiches
+    // les fiches (les familles de chacun : lues une fois, pas une fois par fiche)
+    $parOf = []; $spOf = [];
+    foreach ($famById as $fid => $f) {
+        if (!isset($famNum[$fid])) { continue; }
+        foreach (array_unique($kids[$fid] ?? []) as $kid) { $parOf[$kid][] = $famNum[$fid]; }
+        foreach (array_unique([(int) ($f['partner1_id'] ?? 0), (int) ($f['partner2_id'] ?? 0)]) as $part) { $spOf[$part][] = $famNum[$fid]; }
+    }
     $people = [];
     foreach ($all as $p) {
         $id = (int) $p['id'];
         if (!isset($num[$id])) { continue; }
         $sex = match ((string) $p['gender']) { 'male' => 'm', 'female' => 'f', default => 'u' };
-        $par = []; $sp = [];
-        foreach ($famById as $fid => $f) {
-            if (!isset($famNum[$fid])) { continue; }
-            if (in_array($id, $kids[$fid] ?? [], true)) { $par[] = $famNum[$fid]; }
-            if ((int) ($f['partner1_id'] ?? 0) === $id || (int) ($f['partner2_id'] ?? 0) === $id) { $sp[] = $famNum[$fid]; }
-        }
+        $par = $parOf[$id] ?? []; $sp = $spOf[$id] ?? [];
         if (isset($hidden[$id])) { // vivant, prénom seulement : rien d'autre
             $first = trim(preg_split('/\s+/u', trim((string) $p['first_name']))[0] ?? '');
             $people[] = ['i' => $num[$id], 'f' => $first !== '' ? $first : 'Personne vivante', 'l' => '', 's' => $sex, 'lv' => 1, 'par' => $par, 'fam' => $sp];
@@ -319,7 +320,11 @@ function family_share_build(PDO $pdo, array $o): array
 function family_share_check(array $pkg): void
 {
     require_once __DIR__ . '/noms_caches.php';
-    if (noms_trouver((string) json_encode($pkg['data'], JSON_UNESCAPED_UNICODE), $pkg['forbidden']) !== null) {
+    // texte par texte : des dizaines de milliers de noms cherchés d'un coup dans un paquet de plusieurs Mo ne finiraient jamais
+    $named = static function ($v) use (&$named, $pkg): bool { if (is_string($v)) { return noms_trouver($v, $pkg['forbidden']) !== null; } if (is_array($v)) { foreach ($v as $x) { if ($named($x)) { return true; } } } return false; };
+    $texts = $pkg['data'];
+    foreach ($texts['people'] as $i => $_) { unset($texts['people'][$i]['f'], $texts['people'][$i]['l']); } // le nom de la fiche elle-même ne bouge pas : l'ancêtre « Jean Martin DURAND » n'est pas le vivant « Jean MARTIN »
+    if ($named($texts)) {
         throw new RuntimeException('Contrôle : le nom d’une personne cachée restait dans la copie. Rien n’a été fabriqué.');
     }
     foreach ($pkg['data']['people'] as $p) {

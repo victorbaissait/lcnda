@@ -25,7 +25,7 @@ function artist_ensure(PDO $pdo): void
 /** nettoie récursivement ce qu'envoie le navigateur : clés simples, textes bornés, listes bornées */
 function artist_clean(mixed $v, int $depth = 0): mixed
 {
-    if ($depth > 6) { return null; }
+    if ($depth > 20) { return null; } // un réglage enregistré, ou les colonnes d'un tableau, sont rangés à une dizaine de niveaux
     if (is_array($v)) {
         $out = []; $i = 0;
         foreach ($v as $k => $x) {

@@ -136,7 +136,7 @@ function svk_backup_run(PDO $pdo, string $why = 'manual'): array
             $c = svk_webdav_cfg($pdo, $b);
             try { svk_dav($c, 'MKCOL', $c['base'], ['timeout' => 20]); } catch (Throwable $_) {} // déjà là : 405, sans gravité
             $r = svk_dav($c, 'PUT', $c['base'] . rawurlencode($name), ['file' => $tmp, 'timeout' => 900, 'headers' => ['Content-Type: application/zip']]);
-            if (!in_array($r['code'], [200, 201, 204], true)) { throw new RuntimeException(svk_http_error($r['code'])); }
+            if (!in_array($r['code'], [200, 201, 204], true) || svk_web_page($r)) { throw new RuntimeException(svk_http_error($r['code'])); }
             try {
                 $mine = array_values(array_filter(svk_dav_list($c), static fn($n) => (bool) preg_match('/^lcnda-copie-chiffree-[A-Za-z0-9_-]*\d{8}-\d{6}-[0-9a-f]{4}\.zip$/', $n)));
                 rsort($mine);
@@ -147,7 +147,7 @@ function svk_backup_run(PDO $pdo, string $why = 'manual'): array
             $c = svk_s3_cfg($pdo, $b);
             $url = $c['base'] . str_replace('%2F', '/', rawurlencode($c['prefix'] . $name));
             $r = svk_s3($c, 'PUT', $url, ['file' => $tmp, 'timeout' => 900], (string) hash_file('sha256', $tmp));
-            if (!in_array($r['code'], [200, 201, 204], true)) { throw new RuntimeException(svk_http_error($r['code'])); }
+            if (!in_array($r['code'], [200, 201, 204], true) || svk_web_page($r)) { throw new RuntimeException(svk_http_error($r['code'])); }
             try {
                 $mine = array_values(array_filter(svk_s3_list($c), static fn($n) => (bool) preg_match('/^lcnda-copie-chiffree-[A-Za-z0-9_-]*\d{8}-\d{6}-[0-9a-f]{4}\.zip$/', $n)));
                 rsort($mine);
@@ -228,8 +228,9 @@ function svk_notify(PDO $pdo, string $event, string $anon, string $named = '', a
     if (svk_guest()) { return ['sent' => false, 'why' => 'guest']; }
     $o = svk_options($pdo); $n = $o['ntfy'];
     if (!svk_ready($pdo, 'ntfy', $o)[0]) { return ['sent' => false, 'why' => 'off']; }
-    $flag = ['vol' => 'ev_vol', 'train' => 'ev_vol', 'backup' => 'ev_backup', 'birthday' => 'ev_birthday', 'test' => null][$event] ?? false;
-    if ($flag === false) { return ['sent' => false, 'why' => 'event']; }
+    $flags = ['vol' => 'ev_vol', 'train' => 'ev_vol', 'backup' => 'ev_backup', 'birthday' => 'ev_birthday', 'test' => null]; // null : l'essai, toujours permis
+    if (!array_key_exists($event, $flags)) { return ['sent' => false, 'why' => 'event']; }
+    $flag = $flags[$event];
     if ($flag !== null && !$n[$flag]) { return ['sent' => false, 'why' => 'event_off']; }
     if (svk_sent_count($pdo, 'ntfy', time() - 3600) >= 30) { return ['sent' => false, 'why' => 'rate']; }
     $text = svk_txt($anon, 400);
@@ -331,15 +332,15 @@ function svk_caldav_sync(PDO $pdo): array
         if ($budget-- <= 0) { break; }
         $file = 'lcnda-' . substr(sha1($uid), 0, 24) . '.ics';
         $r = svk_dav($dc, 'PUT', $dc['base'] . $file, ['body' => $ics, 'headers' => ['Content-Type: text/calendar; charset=utf-8'], 'timeout' => 20]);
+        if (svk_web_page($r) || in_array($r['code'], [401, 403], true)) { throw new RuntimeException(svk_http_error($r['code'])); }
         if (in_array($r['code'], [200, 201, 204], true)) { $pdo->prepare('INSERT OR REPLACE INTO svk_caldav(uid, hash, file, updated_at) VALUES(?,?,?,?)')->execute([$uid, $h, $file, time()]); $put++; }
-        elseif (in_array($r['code'], [401, 403], true)) { throw new RuntimeException(svk_http_error($r['code'])); }
         else { $errors++; }
     }
     foreach ($have as $uid => $r) {
         if (isset($want[$uid])) { continue; }
         if ($budget-- <= 0) { break; }
         $x = svk_dav($dc, 'DELETE', $dc['base'] . $r['file'], ['timeout' => 20]);
-        if ($x['code'] < 300 || $x['code'] === 404) { $pdo->prepare('DELETE FROM svk_caldav WHERE uid=?')->execute([$uid]); $del++; } else { $errors++; }
+        if (($x['code'] < 300 && !svk_web_page($x)) || $x['code'] === 404) { $pdo->prepare('DELETE FROM svk_caldav WHERE uid=?')->execute([$uid]); $del++; } else { $errors++; }
     }
     $left = 0;
     $now = []; foreach ($pdo->query('SELECT uid, hash FROM svk_caldav')->fetchAll(PDO::FETCH_KEY_PAIR) as $u => $h) { $now[$u] = $h; }

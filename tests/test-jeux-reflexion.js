@@ -169,7 +169,7 @@ async function t(name, fn) { try { await fn(); ok(name); } catch (e) { failures+
         const a = G.score(s, [], 6.5); assert.equal(a.territory[1], 0, 'la pierre blanche gâche le territoire noir'); assert.equal(a.territory[2], 27);
         const b = G.score(s, [at(s, 'B5')], 6.5); assert.deepEqual([b.territory[1], b.prisoners[2] + b.prisoners[1], b.territory[2]], [27, 1, 27]);
         assert.equal(b.total[1], 28); assert.equal(b.total[2], 33.5); assert.equal(b.winner, 2); assert.equal(b.margin, 5.5);
-        assert.ok(G.guessDead(s).includes(at(s, 'B5')) === false || true);
+        assert.ok(G.guessDead(s).includes(at(s, 'B5')), 'la pierre seule chez noir est proposée comme morte');
     });
     await t('l’ordinateur : coups légaux jusqu’à la fin (9 × 9 et 13 × 13), prend une pierre en atari, sauve la sienne', () => {
         for (const n of [9, 13]) {

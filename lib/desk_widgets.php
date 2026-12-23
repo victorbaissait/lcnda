@@ -37,6 +37,7 @@ function desk_widget_data(PDO $pdo, array $o, bool $file): array
     $pv = website_privacy($pdo);
     $show = static fn(int $id) => $id > 0 && isset($pv['persons'][$id]) && ($file ? !isset($pv['hidden'][$id]) : !in_array($pv['hidden'][$id] ?? '', ['private', 'failed'], true));
     $name = static fn(int $id) => website_name($pv['persons'][$id]);
+    $sans = static fn(string $s): string => $file ? website_redact($pdo, $s)[0] : $s; // un titre écrit à la main ne nomme personne de caché
     $img = static function (string $filename, int $max) use ($file): string {
         if (!$file) { return 'media/' . rawurlencode($filename); }
         $path = website_media_path($filename); $b = $path ? website_image_bytes($path, $max) : null;
@@ -83,7 +84,7 @@ function desk_widget_data(PDO $pdo, array $o, bool $file): array
                 if ($file && !website_media_ok($pdo, (int) $m['id'])) { continue; }
                 if (!preg_match('/\.(jpe?g|png|webp|gif)$/i', (string) $m['filename']) || !website_media_path((string) $m['filename'])) { continue; }
                 $u = $img((string) $m['filename'], 720); if ($u === '') { continue; }
-                $out[] = ['t' => (string) ($m['title'] ?: 'Photo'), 'y' => trim((string) $m['date_text']), 'src' => $u];
+                $out[] = ['t' => $sans((string) ($m['title'] ?: 'Photo')), 'y' => trim((string) $m['date_text']), 'src' => $u];
             }
             return ['photos' => $out];
         case 'calc':

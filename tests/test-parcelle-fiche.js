@@ -70,7 +70,7 @@ $pdo->exec("INSERT INTO places(name,country) VALUES('Genève','Suisse')"); $gen 
 $ty = static fn($t) => (int) $pdo->query("SELECT id FROM event_types WHERE gedcom_tag='$t' LIMIT 1")->fetchColumn();
 $ev = static function ($p, $t, $pl, $y) use ($pdo, $ty) { $pdo->prepare('INSERT INTO events(scope,person_id,event_type_id,place_id,date_text,year) VALUES("person",?,?,?,?,?)')->execute([$p, $ty($t), $pl, (string) $y, $y]); return (int) $pdo->lastInsertId(); };
 $ev($paul, 'BIRT', $tulle, 1850); $ev($paul, 'RESI', $gen, 1880); $evLiving = $ev($antoine, 'RESI', $tulle, 1990); $evDead = $ev($jeanne, 'RESI', $tulle, 1890);
-$o['ids'] = compact('paul', 'jeanne', 'antoine', 'louis', 'tulle');
+$o['ids'] = compact('paul', 'jeanne', 'antoine', 'louis', 'tulle'); require_once 'lib/shortcuts.php'; set_start_person($pdo, ['person_id' => $paul]);
 $look = static fn($q) => cadastre_lookup($pdo, ['mode' => 'ref', 'insee' => '19272'] + $q);
 $a = $look(['numero' => '185']); $o['nosec'] = [$a['source'], array_column($a['parcels'], 'title'), $a['parcels'][0]['geometry'] !== null, isset($a['more'])];
 $w = $look(['numero' => '7']); $o['nosec_wfs'] = [$w['source'], array_column($w['parcels'], 'idu')];
@@ -133,149 +133,120 @@ ok([0, 1, 2, 4].every(i => /consultation|n’ont pas pu/.test(o.guest_net[i].err
 eq(o.guest_write, [true, true], 'invité : aucune écriture');
 console.log(`  ✓ Node et serveur : ${n} vérifications`);
 
-/* ═════ 3. navigateur : la file d'attente est longue, alors chaque étape note ses échecs et la suite continue ═════ */
+/* ═════ 3. navigateur : une seule page pour tout, chaque étape note ses échecs et la suite continue (tests/inc-parcelle-nav.js) ═════ */
 (async () => {
     let pw = null; if (!process.env.PARCELLE_NODE) for (const p of ['playwright', '/opt/node22/lib/node_modules/playwright']) { try { pw = require(p); break; } catch (_) {} }
     if (!pw) { console.log('  – navigateur : sauté'); return; }
-    const fails = [], bad = m => { fails.push(m); console.log('  ✗ ' + m); };
-    const ok = (c, m) => { n++; if (!c) bad(m); }, eq = (a, b, m) => { let same = true; try { assert.deepStrictEqual(a, b); } catch (_) { same = false; } ok(same, same ? m : `${m} : reçu ${JSON.stringify(a)}, attendu ${JSON.stringify(b)}`); };
-    let ctx0 = null; const step = async (name, f) => { try { await f(); } catch (e) { bad(`${name} : ${String(e.message).split('\n').slice(0, 3).join(' ')}`); } finally { await ctx0?.close().catch(() => {}); ctx0 = null; } };
-    const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
     const port = await new Promise(res => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
     const proc = spawn(phpPath, [...phpRuntimeArgs(phpPath), '-S', `127.0.0.1:${port}`, '-t', root, path.join(root, 'router.php')], {cwd: root, env, stdio: 'ignore'});
     const base = `http://127.0.0.1:${port}/`, {paul, jeanne, antoine} = o.ids;
-    let browser = null;
     try {
         for (let i = 0; i < 100; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); break; } catch (_) { await new Promise(r => setTimeout(r, 100)); } }
-        browser = await pw.chromium.launch();
-        const open = async (w, dark, {lang = '', line = false} = {}) => {
-            const ctx = ctx0 = await browser.newContext({viewport: {width: w, height: 860}}), out = [];
-            await ctx.route(/^https:\/\//, rt => { out.push(rt.request().url()); rt.fulfill({status: 200, contentType: 'image/png', body: PNG}); });
-            await ctx.addInitScript(({dark, lang, line}) => { try {
-                if (dark) { const d = JSON.parse(localStorage.getItem('genealogie-design') || '{}'); d.preset = 'dark'; localStorage.setItem('genealogie-design', JSON.stringify(d)); }
-                if (lang) localStorage.setItem('genealogie-lang', lang);
-                if (line) localStorage.setItem('genealogie-sheet-sections', JSON.stringify({cadLine: true}));
-            } catch (_) {} }, {dark, lang, line});
-            const page = await ctx.newPage(); page.setDefaultTimeout(10000); const errors = [];
-            page.on('pageerror', e => errors.push('pageerror ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text())) errors.push('console ' + m.text()); });
-            page.on('dialog', d => { errors.push('dialogue du navigateur ' + d.message()); d.dismiss(); });
-            await page.goto(base); await page.waitForFunction(() => window.LCNDA_APP?.setModule && window.LCNDA_EXT?.cadastreRelier && window.LCNDA_APP.state.csrf, null, {timeout: 60000});
-            const api = (action, body, get = false) => page.evaluate(async ({action, body, get}) => { try { const r = get ? await window.LCNDA_APP.api(action, body || {}) : await window.LCNDA_APP.api(action, {}, {method: 'POST', body}); return {ok: true, r}; } catch (e) { return {ok: false, e: e.message}; } }, {action, body, get});
-            const sheet = async id => { await page.evaluate(id => window.LCNDA_APP.openPersonById(id), id); await page.waitForFunction(id => Number(window.LCNDA_APP.state.currentPerson?.person?.id) === id && document.querySelector('#workspace .person-page'), id, {timeout: 20000}); await page.waitForTimeout(900); };
-            const parcels = async () => (await api('cadastre_parcels', {}, true)).r.items;
-            const undo = async (name = '↶ Annuler') => { await page.getByRole('button', {name}).last().click(); await page.waitForTimeout(1300); };
-            const shot = async name => { if (SHOTS) { fs.mkdirSync(SHOTS, {recursive: true}); await page.screenshot({path: path.join(SHOTS, `${name}-${w}${dark ? '-sombre' : ''}.png`)}); } };
-            return {ctx, page, errors, out, api, sheet, parcels, undo, shot, w, dark};
-        };
-        /** rien ne sort de la fenêtre ou de la bulle, ni de l'écran */
-        const fits = async (t, sel, what) => { const r = await t.page.evaluate(sel => { const e = document.querySelector(sel), b = e.getBoundingClientRect(); return [e.scrollWidth - e.clientWidth, Math.round(b.left), Math.round(b.right), innerWidth]; }, sel); ok(r[0] <= 1 && r[1] >= 0 && r[2] <= r[3] + 1, `${what}, ${t.w} px${t.dark ? ' sombre' : ''} : tient en largeur (${r})`); };
-        const PB = '#workspace .person-page [data-pblock="parcels"]';
-        /** le bloc arrive à l'écran : la fiche ne dessine les blocs éloignés qu'à ce moment (app-fiche-lazy.js) */
-        const bring = async page => { await page.locator(PB).scrollIntoViewIfNeeded(); await page.evaluate(sel => window.LCNDA_SHEET_LAZY?.show(document.querySelector(sel)), PB); await page.waitForSelector(`${PB} .cadb`); await page.waitForTimeout(500); };
+        const {t, page, step, ok, eq, fits, done, BLOCK: PB} = await require('./inc-parcelle-nav')({pw, base, shots: SHOTS, from: n, bye: () => { proc.kill(); fs.rmSync(dir, {recursive: true, force: true}); }});
+        const dlg = {locator: q => page.locator('dialog.cadr-dlg').locator(q), count: () => page.locator('dialog.cadr-dlg').count()};
+        const parcels = async () => (await t.api('cadastre_parcels', {}, true)).r.items, empty = async () => { for (const x of await parcels()) await t.api('delete_cadastre_parcel', {id: x.id}); };
+        const undo = async (name = '↶ Annuler') => { await page.getByRole('button', {name}).last().click(); await page.waitForTimeout(1300); await t.calm(); };
+        const addBlock = async () => { await page.click('[data-fbd-add-open]'); await page.waitForSelector('dialog[open] [data-fbd-pick="cad:parcels"]'); }, pick = async () => { await page.click('[data-fbd-pick="cad:parcels"]'); await page.waitForSelector('dialog[open] .cadr'); await page.waitForTimeout(500); await t.calm(); };
 
-        let first = true;
-        for (const [w, dark] of [[1280, false], [390, false], [1280, true], [390, true]]) await step(`${w} px${dark ? ' sombre' : ''}`, async () => {
-            const t = await open(w, dark), {page} = t;
-            if (first) { ok((await t.api('set_start_person', {person_id: paul})).ok, 'Paul est la personne de départ'); await page.reload(); await page.waitForFunction(() => window.LCNDA_EXT?.cadastreRelier && window.LCNDA_APP.state.csrf && window.LCNDA_APP.state.bootstrap?.startPersonId); }
-            if (dark) ok(await page.evaluate(() => document.documentElement.dataset.theme === 'dark'), 'thème sombre posé');
-            await t.sheet(jeanne); await t.sheet(paul);
+        /* — la fiche puis la carte : tout le chemin à 1280 px clair et à 390 px sombre, les fenêtres aux deux autres — */
+        for (const [w, dark, full] of [[1280, false, true], [390, false, false], [390, true, true], [1280, true, false]]) { t.as(w, dark); await step(full ? 'le chemin' : 'les fenêtres', async () => {
+            await t.shut(); await empty(); await t.sheet(jeanne); await t.sheet(paul);
             eq(await page.locator(`${PB}, .cadr-line`).count(), 0, 'fiche sans parcelle : ni bloc, ni ligne (option éteinte au départ)');
             // ＋ Ajouter un bloc → la fenêtre
-            await page.click('[data-fbd-add-open]'); await page.waitForSelector('dialog[open] [data-fbd-pick="cad:parcels"]');
-            ok(await page.locator('[data-blk-lib-grp="unused"] [data-fbd-pick="cad:parcels"]').count() === 1, 'sous « Pas encore utilisés »');
-            await page.click('[data-fbd-pick="cad:parcels"]'); await page.waitForSelector('dialog[open] .cadr'); await page.waitForTimeout(900);
-            const dlg = page.locator('dialog.cadr-dlg');
+            await addBlock(); eq(await page.locator('[data-blk-lib-grp="unused"] [data-fbd-pick="cad:parcels"]').count(), 1, 'sous « Pas encore utilisés »'); await pick();
             ok(/Tulle/.test(await dlg.locator('[data-cadr-com]').innerText()), 'commune proposée d’avance (Genève n’est pas en France : Tulle, la naissance)');
             ok(/Genève/.test(await dlg.locator('.cadr-chips').innerText()), 'l’autre lieu reste proposé');
-            await fits(t, 'dialog.cadr-dlg', 'fenêtre vide');
-            await dlg.locator('[data-cadr-ref]').fill('0185'); await dlg.locator('.cadr-hit').nth(1).waitFor({timeout: 8000});
+            await fits('dialog.cadr-dlg', 'fenêtre vide');
+            await dlg.locator('[data-cadr-ref]').fill('0185'); await dlg.locator('.cadr-hit').nth(1).waitFor();
             ok(/2 parcelles portent ce numéro/.test(await dlg.locator('[data-cadr-hits]').innerText()), 'sans section : une liste à choisir');
-            await t.shot('fenetre-liste');
+            await fits('dialog.cadr-dlg', 'fenêtre, liste'); await t.shot('fenetre-liste');
             await dlg.locator('[data-cadr-ref]').fill('999'); await page.waitForFunction(() => /Aucune parcelle avec ce numéro/.test(document.querySelector('[data-cadr-hits]')?.textContent || ''));
             await dlg.locator('[data-cadr-ref]').fill('ab185'); await page.waitForFunction(() => document.querySelectorAll('.cadr-hit').length === 1);
             ok(/Section AB n° 185/.test(await dlg.locator('.cadr-hit').innerText()) && /2\s860\sm²/.test(await dlg.locator('.cadr-hit').innerText()) && await dlg.locator('.cadr-hit svg path').count() === 1, '« ab185 » : la parcelle, sa forme, sa surface');
-            eq((await t.parcels()).length, 0, 'rien n’est relié ni créé sans le clic');
+            eq((await parcels()).length, 0, 'rien n’est relié ni créé sans le clic');
             await dlg.locator('[data-cadr-ref]').press('Enter'); await page.waitForTimeout(500); eq(await dlg.count(), 1, 'Entrée cherche, elle ne ferme pas la fenêtre');
-            await dlg.locator('.cadr-more summary').click(); await dlg.locator('[data-cadr-from]').fill('1887'); await fits(t, 'dialog.cadr-dlg', 'fenêtre remplie'); await t.shot('fenetre');
-            await dlg.locator('[data-cadr-put]').click(); await page.waitForSelector(PB); await page.waitForTimeout(600); await bring(page);
+            await dlg.locator('.cadr-more summary').click(); await dlg.locator('[data-cadr-from]').fill('1887'); await t.calm(); await fits('dialog.cadr-dlg', 'fenêtre remplie'); await t.shot('fenetre');
+            await dlg.locator('[data-cadr-put]').click(); await page.waitForSelector(PB); await t.bring();
             const txt = await page.innerText(PB);
             ok(/Propriétaire de…/.test(txt) && /Section AB n° 185 · Tulle/.test(txt) && /depuis 1887/.test(txt), 'le bloc est sur la fiche ' + txt);
-            ok(await page.locator(`${PB} [data-cadr-add]`).count() === 1, 'bloc rempli : « ＋ Ajouter »');
-            await t.shot('bloc');
-            await t.undo(); eq([(await t.parcels()).length, await page.locator(PB).count()], [0, 0], '« ↶ Annuler » : ni lien ni parcelle');
-            await t.undo('↷ Rétablir'); eq([(await t.parcels()).length, await page.locator(PB).count()], [1, 1], '« ↷ Rétablir »');
+            eq(await page.locator(`${PB} [data-cadr-add]`).count(), 1, 'bloc rempli : « ＋ Ajouter »'); await fits(PB, 'bloc'); await t.shot('bloc');
+            if (full) {
+                await undo(); eq([(await parcels()).length, await page.locator(PB).count()], [0, 0], '« ↶ Annuler » : ni lien ni parcelle');
+                await undo('↷ Rétablir'); eq([(await parcels()).length, await page.locator(PB).count()], [1, 1], '« ↷ Rétablir »'); await t.bring();
+            }
             // « ＋ Ajouter » du bloc : déjà sur sa fiche ; puis la carte, personne déjà choisie
-            await page.click(`${PB} [data-cadr-add]`); await page.waitForSelector('dialog.cadr-dlg'); await page.waitForTimeout(700);
+            await page.click(`${PB} [data-cadr-add]`); await page.waitForSelector('dialog.cadr-dlg'); await page.waitForTimeout(500); await t.calm();
             await dlg.locator('[data-cadr-ref]').fill('AB 185'); await page.waitForSelector('.cadr-hit');
             ok(/Déjà sur sa fiche/.test(await dlg.locator('.cadr-hit').innerText()) && !(await dlg.locator('[data-cadr-put]').count()), 'déjà reliée : pas de second bouton');
-            await dlg.locator('[data-cadr-map]').click(); await page.waitForSelector('.cadr-for', {timeout: 15000}); await page.waitForTimeout(1200);
+            await dlg.locator('[data-cadr-map]').click(); await page.waitForSelector('.cadr-for'); await page.waitForTimeout(1200);
             eq([/Paul Mazaud/i.test(await page.innerText('.cadr-for')), await page.locator('[data-cad-pick][aria-pressed="true"]').count()], [true, 1], 'Carte : la personne est déjà choisie, le clic prêt');
             const st = await page.locator('#map-stage').boundingBox();
-            const clickMap = async (dx, dy) => { await page.mouse.click(st.x + st.width / 2 + dx, st.y + st.height / 2 + dy); await page.waitForSelector('.cad-pop .cad-pop-act', {state: 'attached', timeout: 10000}); };
+            const clickMap = async (dx, dy) => { await page.mouse.click(st.x + st.width / 2 + dx, st.y + st.height / 2 + dy); await page.waitForSelector('.cad-pop .cad-pop-act', {state: 'attached'}); await t.calm(); };
             await clickMap(20, 15); await page.waitForSelector('.cad-pop [data-cadr-p]');
             eq(await page.locator('[data-cadr-p][aria-pressed="true"]').getAttribute('data-cadr-p'), String(paul), 'bulle : Paul, coché');
             const people = await page.locator('[data-cadr-p]').allInnerTexts();
-            ok(/Sosa 1/.test(people[0]) && people.some(x => /Jeanne LACOMBE/.test(x)) , 'Sosa 1 en premier, puis les fiches ouvertes récemment ' + JSON.stringify(people));
-            await fits(t, '.cad-pop', 'bulle'); 
-            const inside = await page.evaluate(() => { const p = document.querySelector('.cad-pop').getBoundingClientRect(), s = document.querySelector('#map-stage').getBoundingClientRect(); return p.top >= s.top - 1 && p.bottom <= s.bottom + 1; });
-            ok(inside, 'la bulle reste dans la carte'); await t.shot('bulle');
+            ok(/Sosa 1/.test(people[0]) && people.some(x => /Jeanne LACOMBE/.test(x)), 'Sosa 1 en premier, puis les fiches ouvertes récemment ' + JSON.stringify(people));
+            await fits('.cad-pop', 'bulle');
+            ok(await page.evaluate(() => { const p = document.querySelector('.cad-pop').getBoundingClientRect(), s = document.querySelector('#map-stage').getBoundingClientRect(); return p.top >= s.top - 1 && p.bottom <= s.bottom + 1; }), 'la bulle reste dans la carte'); await t.shot('bulle');
+            if (!full) return t.clean();
             await page.locator('[data-cadr-link]').click(); await page.waitForSelector('.cadr-ok');
-            eq([(await t.parcels()).length, await page.locator('.cadr-for').count()], [2, 0], 'reliée depuis la carte ; le bandeau part');
+            eq([(await parcels()).length, await page.locator('.cadr-for').count()], [2, 0], 'reliée depuis la carte ; le bandeau part');
             // la même bulle (déjà dans la liste) : une autre personne par la recherche, rôle et dates
             await page.locator('.cad-pop-x').click(); if (!(await page.locator('[data-cad-pick][aria-pressed="true"]').count())) await page.click('[data-cad-pick]');
             await clickMap(20, 15); await page.click('[data-cadr-who]'); await page.waitForSelector('[data-cadr-p]');
-            ok(await page.locator('.cad-pop [data-cad-popopen]').count() === 1, 'déjà dans la liste : « ↗ Ouvrir ma fiche » reste');
+            eq(await page.locator('.cad-pop [data-cad-popopen]').count(), 1, 'déjà dans la liste : « ↗ Ouvrir ma fiche » reste');
             await page.locator('.cadr-who .pk-input').fill('Durand'); await page.locator('.cadr-who .pk-row').first().waitFor(); await page.locator('.cadr-who .pk-row').first().click(); await page.waitForTimeout(300);
-            await page.locator('[data-cadr-role]').selectOption('fermier'); await page.locator('[data-cadr-to]').fill('1990'); await page.locator('[data-cadr-link]').click(); await page.waitForSelector('.cadr-ok');
-            let ls = (await t.parcels()).find(x => x.numero === '0233').people;
-            eq([(await t.parcels()).length, ls.map(x => [x.id, x.role, x.to])], [2, [[paul, 'propriétaire', ''], [antoine, 'fermier', '1990']]], 'une autre personne sur la même parcelle, avec son rôle');
-            await t.undo(); ls = (await t.parcels()).find(x => x.numero === '0233')?.people; eq(ls?.map(x => x.id), [paul], '« ↶ Annuler » sur la carte : seul ce lien part');
+            await page.locator('[data-cadr-role]').selectOption('fermier'); await page.locator('[data-cadr-to]').fill('1990'); await fits('.cad-pop', 'bulle, une autre personne'); await t.shot('bulle-autre'); await page.locator('[data-cadr-link]').click(); await page.waitForSelector('.cadr-ok');
+            let ls = (await parcels()).find(x => x.numero === '0233').people;
+            eq([(await parcels()).length, ls.map(x => [x.id, x.role, x.to])], [2, [[paul, 'propriétaire', ''], [antoine, 'fermier', '1990']]], 'une autre personne sur la même parcelle, avec son rôle');
+            await undo(); ls = (await parcels()).find(x => x.numero === '0233')?.people; eq(ls?.map(x => x.id), [paul], '« ↶ Annuler » sur la carte : seul ce lien part');
             // 🔗 Prendre dans ma liste, pour Jeanne
-            await t.sheet(jeanne); await page.click('[data-fbd-add-open]'); await page.click('[data-fbd-pick="cad:parcels"]'); await page.waitForSelector('dialog.cadr-dlg'); await page.waitForTimeout(500);
+            await t.sheet(jeanne); await addBlock(); await pick();
             await dlg.locator('[data-cadr-list]').click(); await dlg.locator('[data-cadr-listbox] .pk-input').fill('ab 185'); await dlg.locator('[data-cadr-listbox] .pk-row').first().waitFor(); await dlg.locator('[data-cadr-listbox] .pk-row').first().click();
-            await page.waitForSelector(PB); eq((await t.parcels()).length, 2, '« 🔗 Prendre dans ma liste » : reliée, pas recréée');
-            ok(!t.errors.length, `aucune erreur (${w} px${dark ? ' sombre' : ''}) : ${t.errors.join(' | ')}`);
-            for (const x of await t.parcels()) await t.api('delete_cadastre_parcel', {id: x.id});
-            first = false;
-        });
+            await page.waitForSelector(PB); eq((await parcels()).length, 2, '« 🔗 Prendre dans ma liste » : reliée, pas recréée'); t.clean();
+        }); }
 
         // le bloc caché : il revient avec la parcelle, « ↶ Annuler » le recache
-        await step('bloc caché', async () => { const t = await open(1280, false); for (const x of await t.parcels()) await t.api('delete_cadastre_parcel', {id: x.id}); // si une étape d'avant s'est arrêtée en route
-        await t.page.evaluate(() => { const s = window.LCNDA_APP.personBlockSettings(0, 'human'); s.hidden = [...s.hidden, 'parcels']; window.LCNDA_APP.savePersonBlockSettings(s, 0, 'human'); });
-        const hidden = () => t.page.evaluate(() => window.LCNDA_APP.personBlockSettings(0, 'human').hidden.includes('parcels'));
-        await t.sheet(paul); await t.page.click('[data-fbd-add-open]'); eq(await t.page.locator('[data-fbd-pick="k:parcels"]').count(), 0, 'caché et vide : une seule carte'); await t.page.click('[data-fbd-pick="cad:parcels"]'); await t.page.waitForSelector('.cadr'); await t.page.waitForTimeout(700);
-        await t.page.fill('[data-cadr-ref]', 'AB151'); await t.page.click('[data-cadr-put]'); await t.page.waitForSelector(PB); ok(!(await hidden()), 'le bloc caché est remis');
-        await t.undo(); ok(await hidden(), '« ↶ Annuler » le recache'); });
-
-        // l'option : la ligne en pointillé
-        for (const [w, dark] of [[1280, false], [390, true]]) await step(`ligne ${w} px`, async () => {
-            const t = await open(w, dark, {line: true}); await t.sheet(paul);
-            await t.page.locator('.cadr-line').scrollIntoViewIfNeeded(); ok(/Aucune parcelle/.test(await t.page.innerText('.cadr-line')), 'option allumée : la ligne'); await fits(t, '.cadr-line', 'ligne'); await t.shot('ligne');
-            await t.page.click('.cadr-line [data-cadr-add]'); await t.page.waitForSelector('dialog.cadr-dlg'); ok(!t.errors.length, t.errors.join(' | '));
+        t.as(); await step('bloc caché', async () => {
+            await t.shut(); await empty();
+            await page.evaluate(() => { const s = window.LCNDA_APP.personBlockSettings(0, 'human'); s.hidden = [...new Set([...s.hidden, 'parcels'])]; window.LCNDA_APP.savePersonBlockSettings(s, 0, 'human'); });
+            const hidden = () => page.evaluate(() => window.LCNDA_APP.personBlockSettings(0, 'human').hidden.includes('parcels'));
+            await t.sheet(paul); await addBlock(); eq(await page.locator('[data-fbd-pick="k:parcels"]').count(), 0, 'caché et vide : une seule carte'); await pick();
+            await page.fill('[data-cadr-ref]', 'AB151'); await page.click('[data-cadr-put]'); await page.waitForSelector(PB); ok(!(await hidden()), 'le bloc caché est remis');
+            await undo(); ok(await hidden(), '« ↶ Annuler » le recache');
+            await page.evaluate(() => { const s = window.LCNDA_APP.personBlockSettings(0, 'human'); s.hidden = s.hidden.filter(k => k !== 'parcels'); window.LCNDA_APP.savePersonBlockSettings(s, 0, 'human'); });
         });
-        await step('l’interrupteur', async () => { const t = await open(1280, false); // l'interrupteur, dans les réglages des fiches
-        await t.page.evaluate(() => window.LCNDA_SECTIONS.openSheetsPage('fsec-cfg')); await t.page.waitForSelector('[data-fsec-opt-check="cadLine"]', {state: 'attached', timeout: 20000});
-        await t.page.evaluate(() => { const c = document.querySelector('[data-fsec-opt-check="cadLine"]'); if (!c.checked) c.click(); }); ok(await t.page.evaluate(() => window.LCNDA_SECTIONS.opts().cadLine === true), 'l’option se règle et se garde'); });
 
-        // anglais
-        await step('anglais', async () => { const t = await open(1280, false, {lang: 'en'}); await t.sheet(paul); await t.page.evaluate(() => window.LCNDA_EXT.cadastreRelier.openAdd({person: {id: window.LCNDA_APP.state.currentPersonId, title: 'Paul MAZAUD'}})); await t.page.waitForTimeout(900);
-        const en = await t.page.innerText('dialog.cadr-dlg'); ok(/Click on the map/.test(en) && /Take from my list/.test(en) && !/Cliquer|Rôle|Écris/.test(en), 'anglais : ' + en); });
+        // l'option, dans les réglages des fiches : la ligne en pointillé
+        await step('l’interrupteur', async () => { await t.shut(); await empty(); await page.evaluate(() => window.LCNDA_SECTIONS.openSheetsPage('fsec-cfg')); await page.waitForSelector('[data-fsec-opt-check="cadLine"]', {state: 'attached'});
+            await page.evaluate(() => { const c = document.querySelector('[data-fsec-opt-check="cadLine"]'); if (!c.checked) c.click(); }); ok(await page.evaluate(() => window.LCNDA_SECTIONS.opts().cadLine === true), 'l’option se règle et se garde'); });
+        for (const [w, dark] of [[1280, false], [390, true]]) { t.as(w, dark); await step('la ligne', async () => {
+            await t.shut(); await empty(); await page.evaluate(() => { const S = window.LCNDA_SECTIONS; if (!S.opts().cadLine) S.saveOpts({...S.opts(), cadLine: true}); }); await t.sheet(paul); await page.waitForSelector('.cadr-line', {state: 'attached'});
+            await page.evaluate(() => { const s = document.querySelector('.cadr-line').closest('.fsec'); if (s?.classList.contains('is-folded')) s.querySelector('[data-fsec-chev], [data-fsec-fold]').click(); }); // sur téléphone, la section est repliée au départ
+            await page.locator('.cadr-line').scrollIntoViewIfNeeded(); ok(/Aucune parcelle/.test(await page.innerText('.cadr-line')), 'option allumée : la ligne'); await fits('.cadr-line', 'ligne'); await t.shot('ligne');
+            await page.click('.cadr-line [data-cadr-add]'); await page.waitForSelector('dialog.cadr-dlg'); await t.shut(); t.clean();
+        }); }
+
+        t.as(1280, false, 'en'); await step('anglais', async () => { await t.shut(); await t.sheet(paul); await page.evaluate(() => window.LCNDA_EXT.cadastreRelier.openAdd({person: {id: window.LCNDA_APP.state.currentPerson.person.id, title: 'Paul MAZAUD'}})); await page.waitForSelector('dialog.cadr-dlg .cadr'); await page.waitForTimeout(700);
+            const en = await page.innerText('dialog.cadr-dlg'); ok(/Click on the map/.test(en) && /Take from my list/.test(en) && !/Cliquer|Rôle|Écris/.test(en), 'anglais : ' + en); await t.shot('anglais'); });
+        t.as();
 
         // consultation : aucun bouton, aucune connexion, ni vivant ni confidentiel
-        await step('consultation', async () => { const t = await open(1280, false, {line: true});
-        const lk = (await t.api('cadastre_lookup', {mode: 'ref', insee: '19272', section: 'AB', numero: '185'}, true)).r.parcels[0];
-        const at = await t.api('cadastre_attach', {person_id: antoine, parcel: {...lk, commune_name: 'Tulle'}, role: 'propriétaire'}); ok(at.ok, 'une parcelle reliée à une personne vivante');
-        const pid = (at.r.result || at.r).parcel_id; ok((await t.api('cadastre_attach', {person_id: jeanne, parcel_id: pid, role: 'propriétaire'})).ok, 'et à Jeanne');
-        const csrf = await t.page.evaluate(async () => (await fetch('api.php?action=cadastre_attach', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'})).status); ok(csrf >= 400, 'sans jeton CSRF : refusé');
-        ok((await t.api('kiosk_enter', {password: 'secret1'})).ok, 'mode consultation'); await t.page.reload(); await t.page.waitForFunction(() => window.LCNDA_EXT?.cadastreRelier && document.body.classList.contains('is-kiosk'), null, {timeout: 60000});
-        for (const [a, b, g] of [['cadastre_attach', {person_id: paul, parcel_id: pid}], ['cadastre_detach', {person_id: jeanne, parcel_id: pid}], ['cadastre_lookup', {mode: 'ref', insee: '19272', numero: '185'}, true]]) { const r = await t.api(a, b, g); ok(!r.ok, `consultation : ${a} refusé`); }
-        const seen = JSON.stringify([(await t.api('cadastre_parcels', {}, true)).r, (await t.api('cadastre_parcel', {id: pid}, true)).r, (await t.api('person', {id: jeanne}, true)).r?.heritage?.parcels]);
-        ok(!/DURAND/.test(seen) && /LACOMBE/.test(seen), 'consultation : la personne vivante n’est pas donnée comme propriétaire');
-        await t.sheet(paul); eq(await t.page.locator('.cadr-line, [data-cadr-add], [data-fbd-add-open]').count(), 0, 'consultation : ni ligne ni bouton');
-        await t.sheet(jeanne); ok(await t.page.locator(PB).count() === 1 && !(await t.page.locator('[data-cadr-add]').count()), 'consultation : le bloc se lit, sans « ＋ Ajouter »');
-        await bring(t.page); t.out.length = 0; await t.page.locator(`${PB} .ui-row-name`).first().click(); await t.page.waitForSelector('dialog[open] .cad-sheet'); await t.page.waitForTimeout(1200); eq(t.out, [], 'consultation : la fiche de la parcelle n’appelle aucun site');
-        await t.page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); window.LCNDA_APP.setModule('carte'); }); await t.page.waitForSelector('#cad-layer', {state: 'attached'}); eq(await t.page.locator('[data-cad-pick]').count(), 0, 'consultation : pas de « 📍 Parcelle ici »');
-        ok(!t.errors.length, 'consultation : aucune erreur ' + t.errors.join(' | ')); await t.api('kiosk_exit', {password: 'secret1'}); });
-        console.log(fails.length ? `  ✗ ${fails.length} échec(s) sur ${n} vérifications` : `  ✓ navigateur : ${n} vérifications en tout`); if (fails.length) process.exitCode = 1;
-    } finally { if (browser) await browser.close(); proc.kill(); }
+        await step('consultation', async () => {
+            if (await page.evaluate(() => document.body.classList.contains('is-kiosk'))) { await t.api('kiosk_exit', {password: 'secret1'}); await page.reload({waitUntil: 'domcontentloaded'}); await t.ready(); } // l'étape recommence
+            await empty(); const lk = (await t.api('cadastre_lookup', {mode: 'ref', insee: '19272', section: 'AB', numero: '185'}, true)).r.parcels[0];
+            const at = await t.api('cadastre_attach', {person_id: antoine, parcel: {...lk, commune_name: 'Tulle'}, role: 'propriétaire'}); ok(at.ok, 'une parcelle reliée à une personne vivante');
+            const pid = (at.r.result || at.r).parcel_id; ok((await t.api('cadastre_attach', {person_id: jeanne, parcel_id: pid, role: 'propriétaire'})).ok, 'et à Jeanne');
+            const csrf = await page.evaluate(async () => (await fetch('api.php?action=cadastre_attach', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'})).status); ok(csrf >= 400, 'sans jeton CSRF : refusé');
+            ok((await t.api('kiosk_enter', {password: 'secret1'})).ok, 'mode consultation'); await page.reload({waitUntil: 'domcontentloaded'}); await t.ready(); await page.waitForFunction(() => document.body.classList.contains('is-kiosk'));
+            for (const [a, b, g] of [['cadastre_attach', {person_id: paul, parcel_id: pid}], ['cadastre_detach', {person_id: jeanne, parcel_id: pid}], ['cadastre_lookup', {mode: 'ref', insee: '19272', numero: '185'}, true]]) { const r = await t.api(a, b, g); ok(!r.ok, `consultation : ${a} refusé`); }
+            const seen = JSON.stringify([(await t.api('cadastre_parcels', {}, true)).r, (await t.api('cadastre_parcel', {id: pid}, true)).r, (await t.api('person', {id: jeanne}, true)).r?.heritage?.parcels]);
+            ok(!/DURAND/i.test(seen) && /LACOMBE/.test(seen), 'consultation : la personne vivante n’est pas donnée comme propriétaire');
+            await t.sheet(paul); eq(await page.locator('.cadr-line, [data-cadr-add], [data-fbd-add-open]').count(), 0, 'consultation : ni ligne ni bouton');
+            await t.sheet(jeanne); eq([await page.locator(PB).count(), await page.locator('[data-cadr-add]').count()], [1, 0], 'consultation : le bloc se lit, sans « ＋ Ajouter »');
+            t.out.length = 0; await page.locator(`${PB} .ui-row-name`).first().click(); await page.waitForSelector('dialog[open] .cad-sheet'); await page.waitForTimeout(1200); eq(t.out, [], 'consultation : la fiche de la parcelle n’appelle aucun site'); await t.shot('consultation');
+            await t.shut(); await page.evaluate(() => window.LCNDA_APP.setModule('carte')); await page.waitForSelector('#cad-layer', {state: 'attached'}); eq(await page.locator('[data-cad-pick]').count(), 0, 'consultation : pas de « 📍 Parcelle ici »'); t.clean();
+        });
+        await done();
+    } finally { proc.kill(); }
 })().catch(e => { console.error(e); process.exitCode = 1; }).finally(() => fs.rmSync(dir, {recursive: true, force: true}));

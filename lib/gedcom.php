@@ -456,6 +456,10 @@ function gedcom_conc_chunks(string $row, int $size): array
     return $chunks;
 }
 
+/** les lignes qui ne portent jamais une phrase : noms d'une fiche montrée, dates, coordonnées, liens, codes */
+const GEDCOM_NO_TEXT = ['NAME', 'GIVN', 'SURN', 'SPFX', 'NPFX', 'NSFX', '_MIDN', 'SEX', 'DATE', '_DATE', 'TIME', 'LATI', 'LONG', 'MAP', 'FORM', 'MEDI', 'UID', '_UID', 'EXID', 'CHAN', 'CHIL', 'HUSB', 'WIFE', 'FAMC', 'FAMS',
+    'SOUR', 'OBJE', 'REPO', 'RESN', 'QUAY', 'LANG', 'CHAR', 'GEDC', 'VERS', '_COLR', '_FREL', '_MREL', '_PRIM', 'PEDI'];
+
 // ─── Export ─────────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -494,9 +498,13 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
         $example = trim($example);
         if ($example !== '' && count($lost[$code]['examples']) < 5 && !in_array($example, $lost[$code]['examples'], true)) { $lost[$code]['examples'][] = mb_substr($example, 0, 120); }
     };
+    // « Pour partager » : le nom d'une personne masquée, écrit à la main dans un texte (note, titre d'une photo, description), n'y reste pas
+    $noms = []; $named = 0;
+    $sansNoms = static function (string $v) use (&$noms, &$named): string { return $noms && strlen($v) > 4 ? noms_retirer($v, $noms, '[nom retiré]', $named) : $v; };
     // une ligne ; en 5.5.1, une valeur de plus de 200 caractères est coupée en CONC (lignes de 255 caractères au plus)
-    $line = static function (int $level, string $tag, string $value = '', bool $raw = false) use ($out, $escape, $geneanet, $version, $lose): void {
+    $line = static function (int $level, string $tag, string $value = '', bool $raw = false) use ($out, $escape, $geneanet, $version, $lose, $sansNoms): void {
         if ($geneanet && $tag[0] === '_') { $lose('ext_dropped', 1, $tag); return; } // Geneanet : pas de balise « _XXX » propre à LCNDA
+        if (!in_array($tag, GEDCOM_NO_TEXT, true)) { $value = $sansNoms($value); }
         $value = $raw ? str_replace(["\r", "\n"], ' ', $value) : gedcom_value($value);
         if ($version !== '7' && mb_strlen($value) > 200 && !preg_match('/^@[^@]+@$/', $value)) {
             foreach (gedcom_conc_chunks($value, 200) as $j => $chunk) {
@@ -524,8 +532,9 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
         if (!$geneanet) { $tally['lcnda_ext']++; } // Geneanet, Ancestry : la ligne n'est pas écrite (comptée dans « ext_dropped »)
     };
     // Texte sur plusieurs lignes (CONT) ; en 5.5.1, lignes coupées à 200 caractères (CONC), sans perdre d'espace.
-    $text = static function (int $level, string $tag, string $value) use ($out, $version, $geneanet): void {
+    $text = static function (int $level, string $tag, string $value) use ($out, $version, $geneanet, $sansNoms): void {
         if ($geneanet && $tag[0] === '_') { return; }
+        $value = $sansNoms($value);
         $rows = explode("\n", str_replace(["\r\n", "\r"], "\n", trim(gedcom_printable($value))));
         foreach ($rows as $i => $row) {
             $chunks = $version === '7' || $row === '' ? [$row] : gedcom_conc_chunks($row, 200);
@@ -592,6 +601,11 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
     // l'arbre mais anonymes (« Personne vivante », sexe et liens familiaux seulement), pour que les branches se rejoignent.
     $share = export_option_enabled('share', false) || export_privacy_enabled() || $geneanet;
     $hidden = $share ? gedcom_share_hidden($pdo, $allPersons, $families) : [];
+    if ($share) {
+        require_once __DIR__ . '/noms_caches.php';
+        $noms = noms_caches($pdo, $branch === null ? $hidden : gedcom_share_hidden($pdo, $chunked ? person_select_rows($pdo, null, true) : $pdo->query(person_select())->fetchAll(), [])); // (une branche : aussi ceux des autres)
+        if ($noms && $raw) { array_walk_recursive($raw, static function (&$v) use ($sansNoms): void { if (is_string($v)) { $v = $sansNoms($v); } }); }
+    }
     $persons = $share ? $allPersons : array_values(array_filter($allPersons, 'export_person_allowed'));
     $lose('excluded_living', count($allPersons) - count($persons));
     // living=drop : les vivants et les fiches confidentielles sont retirés du fichier (au lieu d'y rester anonymes)
@@ -1583,14 +1597,14 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
             $name = basename($path);
             $allowed = (bool) preg_match('/\.(jpe?g|png|gif|webp|heic|tiff?|bmp|pdf|mp3|m4a|wav|aiff?|aifc|ogg|mp4|mov|webm)$/i', $name);
             if (preg_match('#^https?://#i', $raw)) { $allowed = false; } // en ligne : gardé comme lien, jamais téléchargé
-            if ($allowed && $mediaIndex) { $stored = gedimport_store_media($mediaIndex, $path, $mediaBaseDir); } // chemin décodé (« media/a%20b.jpg » d'un GedZip → « media/a b.jpg »)
+            if ($allowed && $mediaIndex) { $stored = gedimport_store_media($mediaIndex, $path, $mediaBaseDir) ?? gedimport_store_media($mediaIndex, $raw, $mediaBaseDir); } // chemin décodé (« media/a%20b.jpg » d'un GedZip → « media/a b.jpg »), sinon tel quel (une photo enregistrée du web s'appelle vraiment « a%20b.jpg »)
             if (!$stored && $allowed && is_file(MEDIA_DIR . '/' . $name)) { $stored = $name; }          // déjà dans LCNDA
             // Fichier sur l'ordinateur : chemin complet Mac/Linux (« /Users/… ») ou Windows (« C:\Users\… », écrit par Hérédis PC).
             // Seulement pour un .ged ouvert depuis l'ordinateur (pas un fichier envoyé), et si le contenu est bien une image, un son, une vidéo ou un PDF.
             if (!$stored && $allowed && $fromDisk && preg_match('#^(/|[A-Za-z]:/)#', $path) && is_file($path) && gedimport_real_media_type($path)) {
                 if (!is_dir(MEDIA_DIR)) { @mkdir(MEDIA_DIR, 0775, true); }
                 $target = bin2hex(random_bytes(16)) . '.' . strtolower(pathinfo($name, PATHINFO_EXTENSION));
-                if (@copy($path, MEDIA_DIR . '/' . $target)) { $stored = $target; }
+                if (ImportMedia::copy($path, $target)) { $stored = $target; }
             }
         }
         if (!$stored) {
@@ -1599,6 +1613,7 @@ function import_gedcom_into_db(PDO $pdo, string $path, ?string $mediaBaseDir = n
             return null;
         }
         $title = ($t = gedimport_child($obje, 'TITL')) ? $textOf($t) : (($fileNode && ($t = gedimport_child($fileNode, 'TITL'))) ? $textOf($t) : '');
+        if ($title === '' && preg_match('/^[0-9a-f]{32}\.\w+$/', $stored) && $stored !== $name) { $title = mb_substr(pathinfo($name, PATHINFO_FILENAME), 0, 300); } // la photo a reçu un nom simple : son vrai nom reste lisible
         // la transcription écrite par LCNDA (« NOTE … / _TYPE transcription ») retrouve sa place ; les autres notes font la description
         $descParts = []; $transcription = '';
         foreach (gedimport_children($obje, 'NOTE') as $nn) {

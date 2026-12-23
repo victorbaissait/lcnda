@@ -1769,7 +1769,7 @@
             const done = () => { listTake = null; bar.remove(); btn.hidden = false; pt.back = null; CHx()?.clear?.(); };
             bar.querySelector('[data-cx-lx]').addEventListener('click', done);
             bar.querySelector('[data-cx-lback]').addEventListener('click', () => { const b = back; done(); backToTake(b.snap, b.target, b.ctx); });
-            bar.querySelector('[data-cx-ltake]').addEventListener('click', async e => { e.currentTarget.disabled = true; const it = await listSet(L); if (!it) { e.currentTarget.disabled = false; return; } const r = await deliver(back.target, [it], {ctx: back.ctx}); if (r) done(); else e.currentTarget.disabled = false; });
+            bar.querySelector('[data-cx-ltake]').addEventListener('click', async e => { const btn = e.currentTarget; btn.disabled = true; const it = await listSet(L); if (!it) { btn.disabled = false; return; } const r = await deliver(back.target, [it], {ctx: back.ctx}); if (r) done(); else btn.disabled = false; });
             bar.querySelector('[data-cx-ltake-sel]').addEventListener('click', async e => {
                 const b0 = e.currentTarget; b0.disabled = true;
                 const rows = await pageSelItems(); if (!rows.length) { b0.disabled = false; return; }

@@ -184,17 +184,17 @@ function delete_recueil(PDO $pdo, array $data): array
     $pdo->prepare('DELETE FROM recueils WHERE id=?')->execute([$id]);
     $deleted = 0;
     if (!empty($data['delete_media']) && $mediaIds) {
+        // servie ailleurs (portrait, album, carte de photos, musée, diaporama, autre recueil, enquête…) : on la garde
+        require_once __DIR__ . '/media_sert_ailleurs.php';
+        $used = media_sert_ailleurs($pdo, $mediaIds); $files = [];
         foreach ($mediaIds as $mid) {
-            // servie ailleurs : fiche, bloc, autre recueil (photo ou couverture), enquête, dépouillement
-            $used = $pdo->prepare('SELECT (SELECT COUNT(*) FROM media_links WHERE media_id=?) + (SELECT COUNT(*) FROM family_collection_media WHERE media_id=?) + (SELECT COUNT(*) FROM recueil_images WHERE media_id=?)
-                + (SELECT COUNT(*) FROM investigation_media WHERE media_id=?) + (SELECT COUNT(*) FROM archive_digest_media WHERE media_id=?) + (SELECT COUNT(*) FROM recueils WHERE cover_media_id=?)');
-            $used->execute([$mid, $mid, $mid, $mid, $mid, $mid]);
-            if ((int) $used->fetchColumn() > 0) { continue; } // la photo sert ailleurs : on la garde
+            if (isset($used[$mid])) { continue; }
             $f = $pdo->prepare('SELECT filename, thumbnail FROM media WHERE id=?'); $f->execute([$mid]); $m = $f->fetch();
             $pdo->prepare('DELETE FROM media WHERE id=?')->execute([$mid]);
-            foreach (array_unique(array_filter([(string) ($m['filename'] ?? ''), (string) ($m['thumbnail'] ?? '')])) as $file) { $path = MEDIA_DIR . '/' . basename($file); if (is_file($path)) { @unlink($path); } }
+            array_push($files, (string) ($m['filename'] ?? ''), (string) ($m['thumbnail'] ?? ''));
             $deleted++;
         }
+        media_fichiers_effacer($pdo, $files);
     }
     log_change($pdo, 'recueil', $id, 'delete', 'Recueil « ' . $r['title'] . ' » supprimé');
     return ['deleted' => true, 'media_deleted' => $deleted, 'media_kept' => count($mediaIds) - $deleted];

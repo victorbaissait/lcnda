@@ -199,7 +199,7 @@
         const D = O().dlg(T('⏱️ Temps au jour près'), body, {wide: true, ok: T('Animer'), onOk: () => {
             const v = read(), r = rangeOf(fcs, v.unit, v); if (!r) throw new Error(T('Aucune date lisible.')); if (r.to - r.from > 400000) throw new Error(T('Trop de crans ({n}) : choisis un cran plus grand.', {n: (r.to - r.from).toLocaleString('fr-FR')}));
             const s = tool.spec(); live = null; s.time = {...v, on: true, from: r.from, to: Math.max(r.to, r.from + 1), at: r.from}; tool.set(s);
-            const text = T('⏱️ Le curseur est sous la carte (▶ pour lire)'); if (A().undoToast) A().undoToast(text, {undo: () => tool.el.querySelector('[data-cl-cmd="undo"]')?.click()}); else A().toast?.(text); return true;
+            const text = T('⏱️ Le curseur est sous la carte (▶ pour lire)'); tool.undoable(text); return true;
         }});
         if (!D) return null;
         const sum = () => { const v = read(), r = rangeOf(fcs, v.unit, v), p = r?.prec, out = D.el.querySelector('[data-ct-sum]'); if (!r) { out.textContent = T('Aucune date lisible.'); return; }

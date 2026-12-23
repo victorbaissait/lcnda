@@ -1,7 +1,7 @@
 /* LCNDA — 🐾 📤 Suivi des animaux : partager et fusionner (serveur : lib/suivi_share.php).
  * Partager : une fiche, des animaux choisis, une espèce, un site ou tout le suivi → un fichier « .lcsuivi » (un ZIP fait par
  * le moteur commun LCNDA_SHEET.makeZip : suivi.json + medias/… + LISEZ-MOI.txt). Jamais les propriétaires ; les noms des
- * observateurs seulement si on coche la case.
+ * observateurs seulement si on coche la case ; sans « Les points GPS », les photos partent aussi sans leur position (EXIF).
  * Recevoir : la fenêtre « ⤒ Importer » (K13, 3 étapes) : « Voilà ce qui va entrer » (nouveaux animaux, lignes nouvelles,
  * doublons écartés, conflits) ; s'il y a des conflits, l'écran de fusion (même aspect que « Fusion de doublons » : merge-row,
  * « Garder le mien / Prendre le sien / Garder les deux », « Tout garder le mien / Tout prendre le sien », « N conflits
@@ -19,6 +19,17 @@
     const SPECIES = ['oiseau', 'chat', 'chien', 'cheval', 'ferme', 'poisson', 'reptile', 'sauvage', 'marin', 'lapin', 'rongeur', 'autre'];
 
     /* ═════════ 📤 Partager ═════════ */
+    /** une photo sans EXIF (position GPS, appareil, date), sans la réencoder ; son sens (orientation) est gardé */
+    function noExif(name, u8) {
+        const B = window.LCNDA_BATCH; if (!B) return u8;
+        if (/\.png$/i.test(name)) return B.stripPng(u8);
+        if (!/\.jpe?g$/i.test(name)) return u8;
+        const o = Number(B.exifInfo(u8)?.orientation) || 1, out = B.stripJpeg(u8);
+        if (!(o > 1 && o < 9)) return out;
+        const seg = [0xff, 0xe1, 0, 34, 0x45, 0x78, 0x69, 0x66, 0, 0, 0x49, 0x49, 0x2a, 0, 8, 0, 0, 0, 1, 0, 0x12, 1, 3, 0, 1, 0, 0, 0, o, 0, 0, 0, 0, 0, 0, 0];
+        const at = out[2] === 0xff && out[3] === 0xe0 ? 4 + ((out[4] << 8) | out[5]) : 2, r = new Uint8Array(out.length + seg.length); // après le JFIF
+        r.set(out.subarray(0, at)); r.set(seg, at); r.set(out.subarray(at), at + seg.length); return r;
+    }
     async function openShare({scope = 'all', ids = [], species = '', site = 0} = {}) {
         if (U().RO()) return U().toast('Mode consultation : pas de partage.');
         const dlg = ext.openDialog({eyebrow: '🐾 SUIVI DES ANIMAUX', title: '📤 Partager le suivi', submitLabel: '📤 Partager',
@@ -38,7 +49,7 @@
                 const pkg = await U().api('suivi', {op: 'share', ...q});
                 if (!pkg.animals?.length && !pkg.sites?.length && !pkg.free_observations?.length) { U().toast('Rien à partager avec ces choix.', 'error'); return false; }
                 const files = [{name: 'suivi.json', data: JSON.stringify(pkg)}, {name: 'LISEZ-MOI.txt', data: `Suivi des animaux partagé depuis LCNDA le ${new Date().toLocaleDateString('fr-FR')}.\r\n${pkg.animals.length} animaux · ${pkg.animals.reduce((n, a) => n + a.observations.length, 0)} observations.\r\nPour l’ouvrir : dans l’app, Suivi des animaux → ⋯ → « ⤒ Recevoir un suivi partagé… ».\r\n`}];
-                for (const m of pkg.media || []) { try { const r = await fetch(m.url); if (r.ok) files.push({name: m.file, data: new Uint8Array(await r.arrayBuffer())}); } catch (_) { /* un média absent : il reste dans le fichier sans image */ } }
+                for (const m of pkg.media || []) { try { const r = await fetch(m.url); if (r.ok) { const u8 = new Uint8Array(await r.arrayBuffer()); files.push({name: m.file, data: q.gps ? u8 : noExif(m.file, u8)}); } } catch (_) { /* un média absent : il reste dans le fichier sans image */ } }
                 const blob = await X().makeZip(files, 'application/zip');
                 const name = q.scope === 'pets' && pkg.animals.length === 1 ? pkg.animals[0].name : q.scope === 'species' ? (q.taxon || ext.speciesLabel?.(q.species) || q.species) : q.scope === 'site' ? 'site' : 'tout';
                 const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (A().safeExportFilename ? A().safeExportFilename(`Suivi des animaux — ${name}`) : `Suivi des animaux - ${name}`) + '.lcsuivi'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);

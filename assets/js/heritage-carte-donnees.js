@@ -53,7 +53,7 @@
         put(spec, L, features, base = null) {
             const seen = new Set(), F = features.map(f => { if (f.rid == null) return f; if (!seen.has(f.rid)) { seen.add(f.rid); return f; } const {rid, ref, ...x} = f; return x; }); // une forme coupée en deux : la première garde son numéro
             const fc = {...(base || L.data || {}), type: 'FeatureCollection', features: F}; L.data = fc; if (spec.frozen?.data?.[L.id]) spec.frozen.data[L.id] = fc; if (L.meta?.count != null) L.meta.count = F.length; return fc; },
-        commit(tool, spec, message) { tool.set(spec); if (!message) return; const undo = () => { const b = tool.el.querySelector('[data-cl-cmd="undo"]'); if (b && !b.disabled) b.click(); }; if (A().undoToast) A().undoToast(message, {undo}); else toast(message); },
+        commit(tool, spec, message) { tool.set(spec); if (message) tool.undoable(message); },
     };
 
     const TOOLS = [

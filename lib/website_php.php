@@ -275,6 +275,7 @@ function website_php_page(PDO $pdo, array $site, string $slug, array $query = []
     $idx = 0;
     foreach ($site['pages'] as $i => $p) { if ($p['slug'] === $slug) { $idx = $i; } }
     $b = website_build($pdo, $site, 'inline');
+    $site = $b['site']; // ses adresses de pages sont celles des fichiers fabriqués
     $page = $site['pages'][$idx];
     $name = website_page_file($page, $idx);
     if (($page['ext'] ?? 'html') !== 'php') { return ['html' => $b['files'][$name], 'errors' => [], 'ms' => 0, 'php' => false, 'idx' => $idx, 'summary' => $b['summary']]; }

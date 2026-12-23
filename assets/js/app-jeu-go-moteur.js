@@ -80,7 +80,7 @@
         const winner = total[1] > total[2] ? 1 : total[2] > total[1] ? 2 : 0;
         return {territory, prisoners, komi, total, owner, winner, margin: Math.abs(total[1] - total[2])};
     }
-    /** les groupes sans doute morts (pour aider au décompte) : petits groupes en atari, ou à deux libertés dans le territoire adverse */
+    /** les groupes sans doute morts (pour aider au décompte) : petits groupes en atari, à deux libertés dans le territoire adverse, ou quelques pierres seules chez l'adversaire */
     function guessDead(s) {
         const out = new Set(), seen = new Set();
         for (let i = 0; i < s.b.length; i++) {
@@ -90,7 +90,15 @@
             if (g.libs.size === 2 && g.stones.length <= 3) {
                 // les libertés touchent-elles des pierres adverses de tous côtés ?
                 const opp = 3 - s.b[i], hostile = [...g.libs].every(l => nb(s.n, l).every(k => s.b[k] !== 0) && nb(s.n, l).some(k => s.b[k] === opp));
-                if (hostile) g.stones.forEach(x => out.add(x));
+                if (hostile) { g.stones.forEach(x => out.add(x)); continue; }
+            }
+            // quelques pierres seules chez l'adversaire : la zone vide autour d'elles ne touche aucune autre pierre à soi, et bien plus de pierres adverses
+            if (g.stones.length <= 4) {
+                const mine = new Set(g.stones), foes = new Set(), todo = [...g.libs], vu = new Set(todo); let friend = false;
+                while (todo.length && !friend) for (const k of nb(s.n, todo.pop())) {
+                    if (!s.b[k]) { if (!vu.has(k)) { vu.add(k); todo.push(k); } } else if (s.b[k] !== s.b[i]) foes.add(k); else if (!mine.has(k)) friend = true;
+                }
+                if (!friend && foes.size >= 3 * g.stones.length + 3) g.stones.forEach(x => out.add(x));
             }
         }
         return [...out];

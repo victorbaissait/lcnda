@@ -230,7 +230,7 @@
      * (azimutales, Transverse Mercator, Cassini : le point tourné vers le centre, puis gardé dans des demi-espaces) ;
      * la Lambert azimutale équivalente (par défaut, la plus rapide, inchangée). */
     const RAD = Math.PI / 180, HALF = Math.PI / 2, SQ2 = Math.SQRT2;
-    const wrap = l => { while (l > Math.PI) l -= 2 * Math.PI; while (l < -Math.PI) l += 2 * Math.PI; return l; };
+    const wrap = l => { if (Math.abs(l) > 40) l %= 2 * Math.PI; /* une longitude sans sa virgule (« 4512345678901 ») : pas des milliards de tours */ while (l > Math.PI) l -= 2 * Math.PI; while (l < -Math.PI) l += 2 * Math.PI; return l; };
     const EE = {A1: 1.340264, A2: -0.081106, A3: 0.000893, A4: 0.003796, M: Math.sqrt(3) / 2};
     const ROB_X = [1, .9986, .9954, .99, .9822, .973, .96, .9427, .9216, .8962, .8679, .835, .7986, .7597, .7186, .6732, .6213, .5722, .5322];
     const ROB_Y = [0, .062, .124, .186, .248, .31, .372, .434, .4958, .5571, .6176, .6769, .7346, .7903, .8435, .8936, .9394, .9761, 1];
@@ -1256,7 +1256,9 @@
     function patternize(target, source = target) {
         const map = new Map(); for (const m of String(source).matchAll(/<pattern id="([^"]+)" data-pat-for="(#[0-9a-f]{6})"/g)) if (!map.has(m[2])) map.set(m[2], m[1]);
         if (!map.size) return target;
-        return String(target).replace(/<(rect|path|circle)\b([^>]*?)\sfill="(#[0-9a-fA-F]{6})"/g, (all, tag, attrs, c) => { const id = map.get(c.toLowerCase()); if (!id || /class="dg-bg"|width="100%"/.test(attrs)) return all; return `<${tag}${attrs} fill="url(#${id})" data-pat="1"${/\sstroke=/.test(attrs) ? '' : ' stroke="#444" stroke-width=".5"'}`; });
+        // un attribut écrit deux fois rendrait l'image illisible une fois enregistrée : le trait du motif remplace celui écrit après « fill »
+        return String(target).replace(/<(rect|path|circle)\b([^>]*?)\sfill="(#[0-9a-fA-F]{6})"([^>]*)/g, (all, tag, attrs, c, rest) => { const id = map.get(c.toLowerCase()); if (!id || /class="dg-bg"|width="100%"/.test(attrs)) return all; const own = /\sstroke=/.test(attrs);
+            return `<${tag}${attrs} fill="url(#${id})" data-pat="1"${own ? rest : ` stroke="#444"${/\sstroke-width=/.test(attrs) ? '' : ' stroke-width=".5"'}${rest.replace(/\sstroke(?:-width)?="[^"]*"/g, '')}`}`; });
     }
 
     /* ═════════ 〰 Faisceaux (edge bundling) : des flux proches et de même sens rapprochés en câbles ═════════

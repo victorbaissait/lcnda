@@ -487,6 +487,10 @@ function restore_website(PDO $pdo, array $data): array
     website_ready($pdo);
     $d = is_array($data['site'] ?? null) ? $data['site'] : [];
     $r = save_website($pdo, ['name' => $d['name'] ?? 'Mon site', 'data' => $d['data'] ?? null]);
+    if ($was = safe_int($d['id'] ?? 0)) { // le même numéro qu'avant, s'il est resté libre : ses étiquettes et ses liens le retrouvent
+        $u = $pdo->prepare('UPDATE websites SET id=? WHERE id=? AND NOT EXISTS (SELECT 1 FROM websites WHERE id=?)'); $u->execute([$was, $r['id'], $was]);
+        if ($u->rowCount()) { $r['id'] = $was; }
+    }
     foreach (array_slice(is_array($d['version_rows'] ?? null) ? $d['version_rows'] : [], 0, SITE_VERSIONS_MAX) as $v) {
         if (!is_array($v)) { continue; }
         try { [$clean] = website_check($v['data'] ?? null); } catch (Throwable $_) { continue; }
@@ -600,6 +604,8 @@ function website_privacy_guard(PDO $pdo): void
     if (function_exists('private_events_masked') && !private_events_masked() && function_exists('private_events_shadow') && !private_events_shadow($pdo)) {
         throw new RuntimeException($msg('Export impossible : les événements confidentiels n’ont pas pu être retirés. Réessaie dans un instant.'));
     }
+    if (!function_exists('vis_shadow')) { require_once __DIR__ . '/visibilite.php'; }
+    if (!vis_shadow($pdo, true, true)) { throw new RuntimeException($msg('Export impossible : les éléments confidentiels n’ont pas pu être retirés. Réessaie dans un instant.')); }
     try { $pv = website_privacy($pdo); } catch (Throwable $_) { $pv = ['failed' => true]; }
     if (!empty($pv['failed'])) { throw new RuntimeException($msg('Export impossible : la vérification des personnes vivantes ou confidentielles n’a pas répondu. Rien n’a été fabriqué.')); }
 }
@@ -669,6 +675,55 @@ function website_redact(PDO $pdo, string $html): array
     $n = 0;
     $html = noms_retirer($html, website_privacy($pdo)['forbidden'], SITE_REDACTED, $n);
     return [$html, $n];
+}
+
+/**
+ * Le nom d'une personne cachée hors du corps des pages : titre et description du site, nom, titre et description d'une page
+ * (« [nom retiré] ») ; l'adresse d'une page ou d'un fichier en plus (« page-2.html », « textes/fichier-1.txt » : les liens suivent).
+ */
+function website_redact_site(PDO $pdo, array $site, int &$n): array
+{
+    $red = static function (string $s) use ($pdo, &$n): string { [$s, $k] = website_redact($pdo, $s); $n += $k; return $s; };
+    $named = static fn(string $s): bool => website_redact($pdo, $s)[1] > 0;
+    foreach (['title', 'desc'] as $k) { $site['settings'][$k] = $red((string) ($site['settings'][$k] ?? '')); }
+    if (isset($site['avb']['pwaName'])) { $site['avb']['pwaName'] = $red((string) $site['avb']['pwaName']); }
+    if (isset($site['avb']['contact']['title'])) { $site['avb']['contact']['title'] = $red((string) $site['avb']['contact']['title']); }
+    $slugs = array_fill_keys(array_column($site['pages'], 'slug'), true); $to = []; $paths = [];
+    foreach ($site['pages'] as $i => $p) {
+        foreach (['name', 'title', 'desc'] as $k) { $site['pages'][$i][$k] = $red((string) ($p[$k] ?? '')); }
+        if ($i === 0 || !$named((string) $p['slug'])) { continue; }
+        for ($k = $i + 1; isset($slugs["page-$k"]); $k++) { }
+        $slugs["page-$k"] = true; $to[(string) $p['slug']] = "page-$k"; $n++;
+    }
+    $files = is_array($site['files'] ?? null) ? $site['files'] : []; $have = array_fill_keys(array_column($files, 'path'), true); $dirs = [];
+    foreach ($files as $i => $f) {
+        $path = (string) $f['path']; if (!$named($path)) { continue; }
+        $old = basename($path); $dir = $path === $old ? '' : dirname($path); $ext = pathinfo($old, PATHINFO_EXTENSION);
+        $both = !$named($old) && !$named($dir); // le nom à cheval : « durand/helene.txt »
+        $base = $both || $named($old) ? 'fichier-' . ($i + 1) . '.' . $ext : $old;
+        if ($dir !== '' && ($both || $named($dir))) { $dirs[$dir] ??= implode('/', array_fill(0, substr_count($dir, '/') + 1, 'dossier-' . (count($dirs) + 1))); $dir = $dirs[$dir]; }
+        for ($new = ($dir !== '' ? $dir . '/' : '') . $base, $k = 2; isset($have[$new]); $k++) { $new = ($dir !== '' ? $dir . '/' : '') . 'fichier-' . ($i + 1) . '-' . $k . '.' . $ext; }
+        $have[$new] = true; $paths[$path] = $new; if ($base !== $old) { $paths[$old] = basename($new); }
+        $site['files'][$i]['path'] = $new; $n++;
+    }
+    if (!$to && !$paths) { return $site; }
+    $links = static function (string $s) use ($to, $paths): string { // les liens suivent (pages, feuilles, scripts, traductions)
+        if ($to) { $s = (string) preg_replace_callback('#(?<![a-z0-9\-])(' . implode('|', array_map(static fn($x) => preg_quote((string) $x, '#'), array_keys($to))) . ')(?=\.(?:html|php)\b)#i', static fn($m) => $to[strtolower($m[1])] ?? $m[1], $s); }
+        return $paths ? strtr($s, $paths) : $s;
+    };
+    foreach ($site['pages'] as $i => $p) { $site['pages'][$i]['slug'] = $to[$p['slug']] ?? $p['slug']; $site['pages'][$i]['html'] = $links((string) $p['html']); }
+    foreach (['css', 'js'] as $k) { $site[$k] = $links((string) ($site[$k] ?? '')); }
+    foreach (is_array($site['files'] ?? null) ? $site['files'] : [] as $i => $f) {
+        if ($f['kind'] !== 'image') { $site['files'][$i]['content'] = $links((string) $f['content']); }
+        $site['files'][$i]['pages'] = array_map(static fn($s) => $to[$s] ?? $s, $f['pages'] ?? []);
+    }
+    foreach (['pages', 'authors'] as $k) { // 🌐 les traductions et les auteurs sont rangés par adresse de page
+        $by = $k === 'pages' ? ($site['avb']['tr']['pages'] ?? null) : ($site['avb']['authors'] ?? null);
+        if (!is_array($by)) { continue; }
+        $out = []; foreach ($by as $slug => $v) { if ($k === 'pages') { foreach ($v as $l => $t) { $v[$l]['html'] = $links((string) ($t['html'] ?? '')); } } $out[$to[$slug] ?? $slug] = $v; }
+        if ($k === 'pages') { $site['avb']['tr']['pages'] = $out; } else { $site['avb']['authors'] = $out; }
+    }
+    return $site;
 }
 
 /**
@@ -1449,6 +1504,7 @@ function website_build(PDO $pdo, array $site, string $mode = 'export'): array
     website_privacy_guard($pdo); // 🔒 rien ne sort si la vérification des personnes cachées (partage + peut-être vivantes) ne répond pas
     $files = []; $assets = []; $k = 0; $sum = ['pages' => 0, 'images' => 0, 'refused' => 0, 'names' => 0, 'missing' => 0, 'bytes' => 0, 'refused_titles' => [], 'av' => 0, 'av_big' => 0,
         'av_clean' => 0, 'av_kept' => 0, 'av_ffmpeg' => false, 'av_note' => ''];
+    $site = website_redact_site($pdo, $site, $sum['names']);
     $avBytes = 0; $vtt = []; // ♿ « mK » (ou « @md5 » de l'adresse « data: » d'un aperçu) → les sous-titres (.vtt) d'une vidéo ou d'un son
     $ff = website_av_ffmpeg(); $sum['av_ffmpeg'] = $ff !== null; // 🎬 🎧 FFmpeg déjà installé ? (sinon les vidéos et les sons partent tels quels, et on le dit)
     $img = static function (string $file) use ($pdo, &$assets, &$k, &$files, &$sum, &$avBytes, &$vtt, $mode, $ff): string {
@@ -1515,7 +1571,10 @@ function website_build(PDO $pdo, array $site, string $mode = 'export'): array
     $extra = []; $imgs = [];
     foreach (is_array($site['files'] ?? null) ? $site['files'] : [] as $f) {
         $c = (string) $f['content'];
-        if ($f['kind'] === 'image') { $imgs[$f['path']] = $c; $extra[$f['path']] = $c; continue; } // ni texte ni noms : l'image telle quelle
+        if ($f['kind'] === 'image') { // ni texte ni noms : l'image, sans ses infos cachées (lieu GPS, appareil, date)
+            $at = (int) strpos($c, ',') + 1; $c = substr($c, 0, $at) . base64_encode(image_strip_metadata((string) base64_decode(substr($c, $at), true)));
+            $imgs[$f['path']] = $c; $extra[$f['path']] = $c; continue;
+        }
         if ($f['kind'] === 'html' || $f['kind'] === 'php') { [$c, $n4] = website_html_body($pdo, $site, $c, '', $img, $mode, $asset); $sum['names'] += $n4; } // inclus depuis une page : adresses depuis la racine
         else {
             if ($f['kind'] === 'css') { $c = website_css_with_media($pdo, $c, $img, $refusedCss, str_repeat('../', substr_count($f['path'], '/'))); }
@@ -1560,7 +1619,7 @@ function website_build(PDO $pdo, array $site, string $mode = 'export'): array
     if (function_exists('website_avb_extend')) { website_avb_extend($pdo, $site, $files, $sum, $img, $mode); } // 🌐 version avancée 14-26 : après le v5a, sur toutes les pages (lib/website_avance_b.php)
     if (function_exists('website_avA_final')) { website_avA_final($files); } // 🔒 ce qui est parti dans une page chiffrée ne reste pas en clair
     $sum['av_note'] = website_av_note($sum); // (les pages de personnes du v5a peuvent avoir ajouté des vidéos ou des sons)
-    return ['files' => $files, 'summary' => $sum, 'extra' => $extra];
+    return ['files' => $files, 'summary' => $sum, 'extra' => $extra, 'site' => $site]; // site : celui qui part (noms cachés retirés)
 }
 
 /** src="img/a.png", url(../img/a.png)… → l'image en « data: » (aperçu dans un seul fichier) */
@@ -1672,7 +1731,7 @@ function website_dispatch(PDO $pdo, string $action, array $q): never
                 exit;
             }
             header('Content-Type: text/html; charset=utf-8');
-            header('Content-Disposition: attachment; filename="' . website_slug($row['name']) . '-' . $site['pages'][$idx]['slug'] . '.html"');
+            header('Content-Disposition: attachment; filename="' . website_slug(website_redact($pdo, (string) $row['name'])[0]) . '-' . website_slug(website_redact($pdo, str_replace('-', ' ', $site['pages'][$idx]['slug']))[0]) . '.html"');
             website_av_headers($r['summary'] ?? []);
             header('X-Content-Type-Options: nosniff');
             header('Cache-Control: no-store, private');
@@ -1687,7 +1746,7 @@ function website_dispatch(PDO $pdo, string $action, array $q): never
         if ($zip->open($tmp, ZipArchive::OVERWRITE) !== true) { throw new RuntimeException('Impossible de préparer le fichier.'); }
         foreach ($b['files'] as $path => $bytes) { $zip->addFromString($path, $bytes); }
         $zip->close();
-        $name = website_slug($row['name']) . '-' . date('Y-m-d') . '.zip'; // nom-du-site-AAAA-MM-JJ.zip
+        $name = website_slug(website_redact($pdo, (string) $row['name'])[0]) . '-' . date('Y-m-d') . '.zip'; // nom-du-site-AAAA-MM-JJ.zip
         header('Content-Type: application/zip');
         header('Content-Disposition: attachment; filename="' . $name . '"');
         header('Content-Length: ' . filesize($tmp));

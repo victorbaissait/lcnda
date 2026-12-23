@@ -320,7 +320,8 @@ function mm_upload(PDO $pdo, ?array $file): array
     }
     $rel = 'musique/' . substr($hash, 0, 2) . '/' . substr($hash, 0, 20) . '.' . $ext;
     mm_dir(substr($hash, 0, 2));
-    if (!@move_uploaded_file($tmp, MEDIA_DIR . '/' . $rel)) { throw new RuntimeException(i18n_t('Enregistrement impossible.')); }
+    require_once __DIR__ . '/fichier_recu.php';
+    if (!received_file_keep($tmp, MEDIA_DIR . '/' . $rel)) { throw new RuntimeException(i18n_t('Enregistrement impossible.')); }
     $id = mm_insert_track($pdo, ['src' => 'upload', 'path' => $rel, 'ext' => $ext, 'size' => (int) filesize(MEDIA_DIR . '/' . $rel), 'fhash' => $hash, 'name' => (string) ($file['name'] ?? '')]);
     return ['track' => mm_track_row($pdo, $id), 'dup' => false];
 }

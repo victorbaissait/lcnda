@@ -23,7 +23,10 @@ Tout se compare **sans accents ni majuscules** (`qi_fold`) : « född » s'écri
 | `numbers`, `ordinals` | `['tva' => 2, …]`, `['adertonde' => 18, …]` |
 | `months`, `month_names` | les 12 mois pour lire (`'januari februari …'`, variantes avec `\|`), et pour écrire (avec accents, au cas qui suit le jour) |
 | `date` | une date complète : `'{d}. {m} {y}'` |
-| `century_label`, `century_ord` | « {n}. århundrade », « {rom}. století » ; `{n}` = 18, `{rom}` = XVIII |
+| `century_label`, `century_ord` | « {n}. århundrade », « {rom}. století », « {c}-luvulla » ; `{n}` = 18, `{rom}` = XVIII, `{c}` = 1700 (le début du siècle) |
+| `detect` | motif (regex) → points : des tournures qui ne sont qu'à cette langue, quand aucun de ses mots ne suffit (« mama lui Jean Durand » : roumain) |
+| `kin_many` | mot de parenté français au pluriel → le mot de la langue au pluriel, sans nombre devant (hongrois « unokák », alors qu'on dit « 3 unoka ») |
+| `month_in_y` | 12 tournures séparées par « \| », avec `{y}` : « en mai 1950 » quand la fin du mot change après l'année (hongrois « {y} májusában ») |
 | `age` | `['pre' => ['fore\|under' => 'avant', 'efter\|over' => 'après', 'vid\|med' => 'à'], 'word' => '(?:ar\|ars alder)', 'of' => '']` |
 | `participles` | si le participe peut finir la phrase : `['aux' => 'ar var har', 'part' => 'fodd dod gift']` |
 | `article` | l'article devant une famille (« les Duponts »), ou rien |

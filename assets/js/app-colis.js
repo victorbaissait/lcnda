@@ -247,7 +247,7 @@
                         prog.querySelector('i').style.width = `${Math.max(2, pct)}%`;
                         prog.querySelector('[data-cl-ptxt]').textContent = r.phase === 'prep' ? T('Empreintes et vignettes : {d} sur {n} fichiers', {d: r.done, n: r.total}) : T('Part {d} sur {n} écrite', {d: r.done, n: r.total});
                     } while (r.phase !== 'done');
-                    results.push({to, token: b0.token, parts: r.parts, code: r.code, living: r.living});
+                    results.push({to, token: b0.token, parts: r.parts, code: r.code, living: r.living, names: r.names});
                 }
             } catch (err) { prog.innerHTML = UI().notice ? UI().notice('error', err.message) : esc(err.message); btn.disabled = false; $('[data-cl-btn="cancel"]').disabled = false; return; }
             setDraft({src: [], extras: []});
@@ -266,6 +266,7 @@
             <p class="cl-code">🔑 ${esc(T('Code de vérification'))} : <b data-cl-code>${esc(r.code)}</b></p>
             <p class="cl-pc">${esc(T('Si c’est le même code chez toi et chez l’envoyeur, le colis vient bien de lui et n’a pas été modifié. Comparez-le par un autre moyen que le colis (téléphone) : sinon il ne prouve rien.'))}</p>
             ${r.living ? `<p class="cl-pc">⚠️ ${esc(T('Contient {n} personne(s) vivante(s), envoyée(s) avec leur accord.', {n: r.living}))}</p>` : ''}
+            ${r.names ? `<p class="cl-pc">✂️ ${esc(T('{what} par « [nom retiré] »', {what: A().plural ? A().plural(r.names, 'nom de personne vivante remplacé', 'noms de personnes vivantes remplacés') : r.names}))}</p>` : ''}
             <div class="cl-btns"><button type="button" class="button secondary" data-cl-label="${i}">🏷 ${esc(T('Étiquette à imprimer'))}</button>${r.to ? `<button type="button" class="button secondary" data-cl-remind="${i}">🗓 ${esc(T('Me rappeler d’envoyer les nouveautés'))}</button>` : ''}</div></section>`).join('')
             + (info.password ? `<p class="cl-note">📱 ${esc(T('Donne le mot de passe autrement que par le même mail : SMS ou téléphone.'))}</p>` : '')
             + `<p class="cl-note">${esc(T('Les parts restent prêtes deux jours sur cet ordinateur. L’app n’envoie rien : donne-les comme tu veux.'))}</p>`;

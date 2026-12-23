@@ -142,10 +142,10 @@ function sc2_immich_take(PDO $pdo, array $d): array
     $aid = (string) ($d['asset'] ?? '');
     if (!preg_match('/^[0-9a-f-]{36}$/', $aid)) { throw new LcndaBadInput(i18n_t('Photo illisible.')); }
     $info = sc2_json(sc2_own_http($s, '/api/assets/' . $aid, ['headers' => sc2_immich_h($s), 'max' => 2 * 1024 * 1024]));
-    $r = sc2_own_http($s, '/api/assets/' . $aid . '/original', ['headers' => ['x-api-key: ' . $s['key']], 'max' => 40 * 1024 * 1024, 'timeout' => 120]);
+    $r = sc2_whole(sc2_own_http($s, '/api/assets/' . $aid . '/original', ['headers' => ['x-api-key: ' . $s['key']], 'max' => 40 * 1024 * 1024, 'timeout' => 120]));
     if ($r['code'] !== 200) { throw new RuntimeException(sc2_http_error($r['code'])); }
     if (sc2_image_ext($r['body']) === '') { // HEIC, RAW… : la version « aperçu » en JPEG
-        $r = sc2_own_http($s, '/api/assets/' . $aid . '/thumbnail?size=preview', ['headers' => ['x-api-key: ' . $s['key']], 'max' => 15 * 1024 * 1024, 'timeout' => 60]);
+        $r = sc2_whole(sc2_own_http($s, '/api/assets/' . $aid . '/thumbnail?size=preview', ['headers' => ['x-api-key: ' . $s['key']], 'max' => 15 * 1024 * 1024, 'timeout' => 60]));
     }
     $name = sc2_txt($info['originalFileName'] ?? '', 120);
     return sc2_store_image($pdo, $r['body'], ['title' => (string) preg_replace('/\.[A-Za-z0-9]{2,5}$/', '', $name) ?: 'Photo', 'source' => i18n_t('Mes albums Immich'), 'licence' => i18n_t('Ma photo'),
@@ -302,10 +302,11 @@ function sc2_test(PDO $pdo, array $d): array
         case 'immich': $a = sc2_immich_albums($pdo); return $ok(i18n_t('✓ Immich répond : {n} albums.', ['n' => (string) count($a['albums'])]));
         case 'languagetool': $r = sc2_lt_check($pdo, ['text' => 'Ceci est un essaie.', 'lang' => 'fr']); return $ok(i18n_t('✓ LanguageTool répond ({n} remarque).', ['n' => (string) count($r['matches'])]));
         case 'transcription': $s = sc2_own($pdo, $id); $h = $s['key'] !== '' ? ['Authorization: Bearer ' . $s['key']] : [];
-            $r = sc2_own_http($s, ($s['opts']['kind'] ?? 'openai') === 'whispercpp' ? '/' : '/v1/models', ['headers' => $h]);
-            if ($r['code'] < 200 || $r['code'] >= 300) { throw new RuntimeException(sc2_http_error($r['code'])); } return $ok(i18n_t('✓ Le serveur de transcription répond.'));
-        case 'ors': $s = sc2_own($pdo, $id); $r = sc2_own_http($s, '/v2/health', ['headers' => $s['key'] !== '' ? ['Authorization: ' . $s['key']] : []]);
-            if ($r['code'] < 200 || $r['code'] >= 300) { throw new RuntimeException(sc2_http_error($r['code'])); } return $ok(i18n_t('✓ Ton serveur OpenRouteService répond.'));
+            $cpp = ($s['opts']['kind'] ?? 'openai') === 'whispercpp';
+            $r = sc2_own_http($s, $cpp ? '/' : '/v1/models', ['headers' => $h]);
+            if (!$cpp) { sc2_json($r); } elseif ($r['code'] < 200 || $r['code'] >= 300) { throw new RuntimeException(sc2_http_error($r['code'])); } return $ok(i18n_t('✓ Le serveur de transcription répond.'));
+        case 'ors': $s = sc2_own($pdo, $id); sc2_json(sc2_own_http($s, '/v2/health', ['headers' => $s['key'] !== '' ? ['Authorization: ' . $s['key']] : []]));
+            return $ok(i18n_t('✓ Ton serveur OpenRouteService répond.'));
         case 'noaa': sc2_need($pdo, $id); return $ok(i18n_t('✓ Allumé. Il répondra au premier jour demandé.'));
         default:
             if (!in_array($id, SC2_SEARCH_IDS, true)) { throw new LcndaBadInput(i18n_t('Ce service n’existe ici que sous forme de lien.')); }

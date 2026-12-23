@@ -241,9 +241,9 @@
         C.editor(anchor, w.cadre || {}, put, {title: label(w.type), preview: () => (cardEl ? [cardEl] : []),
             onClose: (st, changed) => {
                 if (!changed) return; let later = null; try { later = localStorage.getItem(KEY); } catch (_) {}
-                const write = raw => { try { if (raw == null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, raw); } catch (_) {} refresh(scope); };
+                const write = (to, from) => { const raw = window.LCNDA_UI.undoOnlyRaw(localStorage.getItem(KEY), from, to); try { if (raw == null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, raw); } catch (_) {} refresh(scope); }; // les widgets ajoutés depuis restent
                 refresh(scope);
-                A().undoToast?.(T('Cadre de « {name} » changé', {name: label(w.type)}), {undo: () => write(before), redo: () => write(later)});
+                A().undoToast?.(T('Cadre de « {name} » changé', {name: label(w.type)}), {undo: () => write(before, later), redo: () => write(later, before)});
             }});
     }
     function widgetMenu(btn) {

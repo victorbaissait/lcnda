@@ -373,9 +373,9 @@
         const VERB = {birth: P?.gender === 'female' ? 'Née' : 'Né', death: P?.gender === 'female' ? 'Morte' : 'Mort'};
         for (const a of r.acts) {
             const d = instDates(a.i), y = num(a.event.year);
-            const verb = VERB[a.what] || (a.event.type ? cap(a.event.type) : T('Événement'));
-            const lead = a.named ? T('{v} {y} à {i}{d}.', {v: T(verb), y: y !== null ? T('en {y}', {y: String(y)}) : '', i: `<b>${esc(a.i.n)}</b>`, d: d ? ` (${esc(d)})` : ''})
-                : T('{v} {y} « {addr} » : c’était peut-être {i}{d}, à {k}.', {v: T(verb), y: y !== null ? T('en {y}', {y: String(y)}) : '', addr: esc(a.event.address || a.event.description || a.event.place || ''), i: `<b>${esc(a.i.n)}</b>`, d: d ? ` (${esc(d)})` : '', k: kmTxt(a.km)});
+            const verb = esc(T(VERB[a.what] || (a.event.type ? cap(a.event.type) : 'Événement')));
+            const lead = a.named ? T('{v} {y} à {i}{d}.', {v: verb, y: y !== null ? T('en {y}', {y: String(y)}) : '', i: `<b>${esc(a.i.n)}</b>`, d: d ? ` (${esc(d)})` : ''})
+                : T('{v} {y} « {addr} » : c’était peut-être {i}{d}, à {k}.', {v: verb, y: y !== null ? T('en {y}', {y: String(y)}) : '', addr: esc(a.event.address || a.event.description || a.event.place || ''), i: `<b>${esc(a.i.n)}</b>`, d: d ? ` (${esc(d)})` : '', k: kmTxt(a.km)});
             const oth = a.others.length ? `<ul class="hist-ul">${a.others.map(o => `<li>${esc(o.i.n)} <small class="muted">${esc([o.i.kinds.map(k => T(KIND_WORD[k])).join(', '), instDates(o.i), kmTxt(o.km)].filter(Boolean).join(' · '))}</small> ${refLinks(o.i)}</li>`).join('')}</ul>` : '';
             out.push(row('🏥', `${lead.replace(/ {2,}/g, ' ')} ${refLinks(a.i)}`, SRC.institutions(), more(oth ? `<p class="muted">${esc(T('Aussi tout près :'))}</p>${oth}` : '', a.others.length)));
         }

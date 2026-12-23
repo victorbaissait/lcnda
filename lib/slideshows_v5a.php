@@ -60,6 +60,8 @@ function keynote_v5a_clean_slide(mixed $v): ?array
 function keynote_v5a_privacy(PDO $pdo, array $q): array
 {
     if (function_exists('private_events_shadow') && !private_events_shadow($pdo)) { throw new RuntimeException('Les événements confidentiels n’ont pas pu être retirés : rien n’a été fabriqué.'); }
+    if (!function_exists('vis_shadow')) { require_once __DIR__ . '/visibilite.php'; }
+    if (!vis_shadow($pdo, true, true)) { throw new RuntimeException('Les éléments confidentiels n’ont pas pu être retirés : rien n’a été fabriqué.'); }
     $pp = website_v5a_people($pdo);
     if (!empty($pp['failed'])) { throw new RuntimeException('La vérification des personnes vivantes ou confidentielles n’a pas répondu : rien n’a été fabriqué.'); }
     $open = $pp['open'];

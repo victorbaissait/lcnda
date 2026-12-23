@@ -159,10 +159,8 @@
     }
     function setPage(ed, idx, html, css, label) {
         const p = ed.site.pages[idx]; if (!p) return;
-        const before = {html: p.html, css: ed.site.css};
-        const put = s => { ed.site.pages[idx].html = s.html; ed.site.css = s.css; ed.afterRestore(); ed.changed(true); };
-        put({html, css});
-        A().undoToast?.(i18n(label), {undo: () => put(before), redo: () => put({html, css})});
+        p.html = html; ed.site.css = css; ed.afterRestore(); ed.changed(true);
+        ed.undoable(i18n(label));
     }
 
     /* ═════ ♿ l'audit, dans l'éditeur visuel ═════ */
@@ -410,11 +408,10 @@
                 download(`brouillon-${dr.slug}-commente.json`, JSON.stringify({kind: 'lcnda-page-draft', v: 1, slug: dr.slug, name: dr.name, author: dr.author, at: new Date().toISOString(), comment: cm, base: hash(p.html), html: dr.html}, null, 1));
                 toast(i18n('Brouillon commenté enregistré : renvoie le fichier.'), 'success'); }),
             onSubmit: () => {
-                const before = {html: p.html, avb: ed.site.avb ? JSON.parse(JSON.stringify(ed.site.avb)) : undefined};
                 const v2 = clean(ed.site.avb); if (dr.author) v2.authors[dr.slug] = {name: dr.author, at: today()};
                 const put = (html, avb) => { ed.site.pages[idx].html = html; if (avb === undefined) delete ed.site.avb; else ed.site.avb = avb; ed.afterRestore(); ed.changed(true); after?.(); };
                 put(dr.html, v2);
-                A().undoToast?.(i18n('Brouillon accepté'), {undo: () => put(before.html, before.avb), redo: () => put(dr.html, v2)});
+                ed.undoable(i18n('Brouillon accepté'), () => after?.());
                 return true;
             }});
     }

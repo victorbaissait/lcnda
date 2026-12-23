@@ -946,12 +946,13 @@ function mcp_animals(PDO $pdo, array $c): array
 {
     if (!mcp_has_table($pdo, 'animal_observations') || !mcp_has_table($pdo, 'pets')) { return []; }
     $want = $c['f']['pets'] ? array_fill_keys($c['f']['pets'], true) : null;
-    $names = [];
+    $names = []; $conf = []; // 🔒 pour partager : jamais un animal dont la fiche est confidentielle
+    if ($c['hidden'] !== null) { $conf = array_fill_keys(array_map('intval', $pdo->query('SELECT p.id FROM pets p JOIN main.persons f ON f.id=p.person_id WHERE f.is_private=1')->fetchAll(PDO::FETCH_COLUMN)), true); }
     foreach ($pdo->query('SELECT id, data_json FROM pets') as $r) { $d = json_decode((string) $r['data_json'], true) ?: []; $names[(int) $r['id']] = (string) ($d['name'] ?? $d['nom'] ?? ('Animal ' . $r['id'])); }
     $o = [];
     foreach ($pdo->query('SELECT o.id, o.pet_id, o.obs_iso, o.obs_date, o.lat, o.lon, o.place_text, o.note, pl.latitude AS plat, pl.longitude AS plon, pl.name AS pname FROM animal_observations o LEFT JOIN places pl ON pl.id=o.place_id ORDER BY o.obs_iso, o.id') as $r) {
         $pid = (int) $r['pet_id'];
-        if ($want !== null && !isset($want[$pid])) { continue; }
+        if (isset($conf[$pid]) || ($want !== null && !isset($want[$pid]))) { continue; }
         $lat = $r['lat']; $lon = $r['lon']; if (!mcp_ok_coord($lat, $lon)) { $lat = $r['plat']; $lon = $r['plon']; }
         if (!mcp_ok_coord($lat, $lon)) { continue; }
         $y = preg_match('/^(\d{4})/', (string) ($r['obs_iso'] ?? ''), $m) ? (int) $m[1] : (mcp_years((string) $r['obs_date'])[0]);
@@ -960,7 +961,7 @@ function mcp_animals(PDO $pdo, array $c): array
     }
     if (mcp_has_table($pdo, 'animal_gps')) {
         foreach ($pdo->query('SELECT DISTINCT pet_id FROM animal_gps')->fetchAll(PDO::FETCH_COLUMN) as $pid) {
-            $pid = (int) $pid; if ($want !== null && !isset($want[$pid])) { continue; }
+            $pid = (int) $pid; if (isset($conf[$pid]) || ($want !== null && !isset($want[$pid]))) { continue; }
             $n = (int) $pdo->query("SELECT COUNT(*) FROM animal_gps WHERE pet_id=$pid")->fetchColumn();
             $step = max(1, (int) ceil($n / 1500));
             $pts = []; $y0 = null; $y1 = null;

@@ -435,7 +435,7 @@
         const dlg = prev?.closest?.('.h-dg-dlg'), exp = dlg?.querySelector('[data-dg-expdlg]'); if (!exp || kiosk() || dlg.querySelector('[data-p7-layout]')) return;
         const b = document.createElement('button'); b.type = 'button'; b.className = 'button small secondary'; b.dataset.p7Layout = '1';
         b.textContent = '📐 ' + i18n('Améliorer dans l’atelier de mise en page'); b.title = i18n('Le dessin dans une page, avec un titre et une légende à écrire');
-        b.addEventListener('click', () => { const svg = dlg.querySelector('[data-dg-preview] svg')?.outerHTML || R.svg(api.spec()); toLayout(svg, api.spec()).catch(e => A()?.toast?.(e?.message || String(e), 'error')); });
+        b.addEventListener('click', () => { const shown = dlg.querySelector('[data-dg-preview] svg'), svg = shown ? new XMLSerializer().serializeToString(shown) : R.svg(api.spec()); toLayout(svg, api.spec()).catch(e => A()?.toast?.(e?.message || String(e), 'error')); });
         exp.before(b);
     }
 

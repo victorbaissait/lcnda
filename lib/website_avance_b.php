@@ -435,6 +435,7 @@ function website_avb_external_links(array $site): array
 function website_avb_book(PDO $pdo, array $row, array $site): array
 {
     $b = website_build($pdo, $site, 'inline');
+    $site = $b['site']; [$row['name']] = website_redact($pdo, (string) $row['name']); // titres et adresses sans le nom d'une personne cachée
     $chapters = [];
     foreach ($site['pages'] as $i => $p) {
         $doc = (string) ($b['files'][website_page_file($p, $i)] ?? '');

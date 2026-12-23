@@ -87,7 +87,8 @@ echo 'ok';`);
         await t('une lecture ne crée aucune table dans la base : celles d’un outil naissent à son premier enregistrement', async () => {
             const tables = () => val("SELECT group_concat(name) FROM (SELECT name FROM sqlite_master ORDER BY name)").split(',');
             await main('GET', '/api.php?action=bootstrap'); const before = tables();
-            for (const q of ['qnote_list', 'dplus_notes', 'dplus_shares', 'esp_plants', 'fc_state', 'fc_props', 'fc_journal', 'ro_label_rules', 'ro_sources', 'rt_meta', 'oe_meta', 'pa_list', 'pa_faces']) {
+            for (const q of ['qnote_list', 'dplus_notes', 'dplus_shares', 'esp_plants', 'fc_state', 'fc_props', 'fc_journal', 'ro_label_rules', 'ro_sources', 'rt_meta', 'oe_meta', 'pa_list', 'pa_faces',
+                'adn_ancien', 'dna', 'ba_person&id=1', 'cx_item_links', 'cx_count', 'cx_needs_all', 'cx_map', 'cx_hints&tool=place&place_id=1', 'enquetes_plus&op=pistes&state=todo', 'listes_plus&what=sources']) {
                 const r = await main('GET', '/api.php?action=' + q); assert.ok(r.status < 500, `${q} : ${r.status} ${r.text.slice(0, 200)}`);
             }
             gate.setSettings({ password: 'facultatif' }); assert.equal((await guest.ask('GET', '/famille.php?action=state')).status, 200); gate.setSettings({ password: 'obligatoire' });
@@ -224,6 +225,76 @@ echo 'ok';`);
                 const rs = []; for (let i = 0; i < 15; i++) rs.push(await mainPost('suivi_plus2_write', { op: 'hatch_save', species: 'poule', start: '2026-12-0' + (1 + i % 9), eggs: 12, title: 'Couvée ' + i }));
                 assert.deepEqual(count(rs), { 200: 15 }, (rs.find(r => r.status !== 200) || {}).text);
             } finally { fs.writeFileSync(stop, ''); await gone; }
+        });
+
+        await t('👀 un appareil ou la consultation regarde : un mur résolu reste à annoncer à l’ordinateur, l’avancement d’un recueil n’est pas noté à sa place', async () => {
+            val('INSERT INTO families(id,partner1_id,partner2_id) VALUES(50,1,2)'); val('INSERT INTO family_children(family_id,child_id) VALUES(50,3)'); // les deux parents de Pierre sont connus
+            assert.equal((await mainPost('mur_save', { person_id: 3, note: 'à chercher' })).status, 200);
+            const rec = await mainPost('save_recueil', { title: 'Registre de Tulle' }); assert.equal(rec.status, 200, rec.text); const rid = +val('SELECT MAX(id) FROM recueils');
+            val(`INSERT INTO recueil_pages(recueil_id,position,transcription) VALUES(${rid},1,'Jean MAZAUD')`);
+            const wall = () => val('SELECT status FROM brick_walls WHERE person_id=3'), points = () => +val(`SELECT COUNT(*) FROM recueil_progress WHERE recueil_id=${rid}`);
+            val('DELETE FROM recueil_progress'); assert.equal(wall(), 'open');
+            const look = async (who, ask) => {
+                const m = await ask('GET', '/api.php?action=murs_de_brique'), r = await ask('GET', '/api.php?action=recueil&id=' + rid);
+                assert.equal(m.status, 200, who + ' : ' + m.text); assert.equal(r.status, 200, who + ' : ' + r.text);
+                assert.equal(wall(), 'open', who + ' : le mur'); assert.deepEqual(m.json().newly_solved, [], who); assert.equal(points(), 0, who + ' : l’avancement');
+            };
+            gate.setSettings({ password: 'facultatif' }); await look('appareil', guest.ask); gate.setSettings({ password: 'obligatoire' });
+            assert.equal((await mainPost('kiosk_enter', { password: 'secret-1234' })).status, 200); await look('consultation', main);
+            assert.equal((await mainPost('kiosk_exit', { password: 'secret-1234' })).status, 200);
+            assert.match(JSON.stringify((await main('GET', '/api.php?action=murs_de_brique')).json().newly_solved), /DURAND|Pierre/); assert.equal(wall(), 'solved');
+            assert.equal((await main('GET', '/api.php?action=recueil&id=' + rid)).status, 200); assert.equal(points(), 1);
+        });
+
+        await t('🖧 un appareil invité ne lit pas les réglages de l’ordinateur (copies, dossiers, publication, conversations avec l’assistant) et ne voit aucun dossier du disque', async () => {
+            const priv = path.join(tmp, 'Papiers'), id = 'a'.repeat(16), conv = path.join(dataDir, 'assistant-ia/conversations'); fs.mkdirSync(priv); fs.mkdirSync(conv, { recursive: true });
+            fs.writeFileSync(path.join(conv, id + '.json'), JSON.stringify({ id, kind: 'chat', title: 'Qui est Marie LACOMBE ?', person_id: 2, turns: [], updated: '2026-12-01', proposals: [], seen: { p: [], s: [] } }));
+            const chat = ['aia_convs', 'aia_conv&id=' + id, 'aia_log'];
+            const own = ['backup_sqlite_status', 'backup_sqlite_status&dir=' + encodeURIComponent(priv), 'autobackup_status', 'offsite_status', 'scan_inbox_status', 'sd_status', 'sync_status', 'website_publish_state&id=1', ...chat];
+            for (const a of own) { const r = await main('GET', '/api.php?action=' + a); assert.equal(r.status, 200, `ordinateur, ${a} : ${r.text.slice(0, 200)}`); }
+            const seen = d => [d, d.replace(/\\/g, '/')].map(x => JSON.stringify(x).slice(1, -1)), has = (text, d) => seen(d).some(x => text.includes(x) || text.includes(x.replace(/\//g, '\\/')));
+            gate.setSettings({ password: 'facultatif' });
+            for (const a of own) assert.equal((await guest.ask('GET', '/api.php?action=' + a)).status, 423, 'appareil, ' + a);
+            for (const a of ['ba_status', 'hist_status', 'meteo_status']) { // les données installées : l’état se lit, pas le dossier
+                assert.ok(has((await main('GET', '/api.php?action=' + a)).text, dataDir), 'ordinateur, ' + a);
+                const g = await guest.ask('GET', '/api.php?action=' + a); assert.equal(g.status, 200, a); g.json(); assert.ok(!has(g.text, dataDir) && !has(g.text, root), `appareil, ${a} : ${g.text.slice(0, 200)}`);
+            }
+            gate.setSettings({ password: 'obligatoire' });
+            assert.equal((await mainPost('kiosk_enter', { password: 'secret-1234' })).status, 200);
+            for (const a of chat) { const r = await main('GET', '/api.php?action=' + a); assert.equal(r.status, 422, 'consultation, ' + a); assert.doesNotMatch(r.text, /LACOMBE/); }
+            assert.equal((await mainPost('kiosk_exit', { password: 'secret-1234' })).status, 200);
+        });
+
+        await t('🙈 vivants cachés aux invités : le contrôle calculé pour l’ordinateur ne leur donne pas les noms, et le leur ne remplace pas celui de l’ordinateur', async () => {
+            // deux fiches vivantes du même nom, sans aucun événement : rien d’autre que le nom ne les distingue
+            val("INSERT INTO persons(id,first_name,last_name,gender,living_status) VALUES(60,'Zoé','VALOMBRE','female','living'),(61,'Zoé','VALOMBRE','female','living')");
+            val('INSERT INTO families(id,partner1_id,partner2_id) VALUES(60,1,60),(61,1,61)'); val('INSERT INTO family_children(family_id,child_id) VALUES(60,3),(61,3)');
+            assert.equal((await mainPost('vis_guests', { hide: 1 })).status, 200); gate.setSettings({ password: 'facultatif' });
+            const names = async ask => { const r = await ask('GET', '/api.php?action=controle'); assert.equal(r.status, 200, r.text); return /VALOMBRE/.test(r.text); };
+            for (const first of ['ordinateur', 'appareil']) {
+                fs.rmSync(path.join(dataDir, 'cache'), { recursive: true, force: true });
+                if (first === 'appareil') assert.equal(await names(guest.ask), false);
+                assert.equal(await names(main), true, first + ' d’abord : l’ordinateur voit les noms'); assert.equal(await names(guest.ask), false, first + ' d’abord : l’appareil ne les voit pas');
+            }
+            assert.equal((await mainPost('vis_guests', { hide: 0 })).status, 200); gate.setSettings({ password: 'obligatoire' });
+        });
+
+        await t('🔒 un décès confidentiel : le diagramme des époques s’ouvre aussi sur un appareil et en consultation, sans lui', async () => {
+            php(String.raw`require 'lib/bootstrap.php'; $pdo = db(); $t = fn($g) => (int) $pdo->query("SELECT id FROM event_types WHERE gedcom_tag='$g' LIMIT 1")->fetchColumn();
+$pdo->exec("INSERT INTO persons(id,first_name,last_name,gender,living_status) VALUES(70,'Achille','DURAND','male','deceased'),(71,'Bastien','DURAND','male','deceased')");
+$ev = $pdo->prepare("INSERT INTO events(scope,person_id,event_type_id,date_text,sort_date,year,is_private) VALUES('person',?,?,?,?,?,?)");
+foreach ([[70, 'BIRT', 1800, 0], [70, 'DEAT', 1860, 0], [71, 'BIRT', 1810, 0], [71, 'DEAT', 1870, 1]] as [$p, $g, $y, $priv]) { $ev->execute([$p, $t($g), "$y-05-10", "$y-05-10", $y, $priv]); }`);
+            const who = async (ask, label) => { const r = await ask('GET', '/api.php?action=diagram_epoques&what=ages_death'); assert.equal(r.status, 200, label + ' : ' + r.text); return r.json().rows.map(x => x.pid); };
+            assert.deepEqual(await who(main, 'ordinateur'), [70]);
+            gate.setSettings({ password: 'facultatif' }); assert.deepEqual(await who(guest.ask, 'appareil'), [70]); gate.setSettings({ password: 'obligatoire' });
+            assert.equal((await mainPost('kiosk_enter', { password: 'secret-1234' })).status, 200);
+            try { assert.deepEqual(await who(main, 'consultation'), [70]); } finally { assert.equal((await mainPost('kiosk_exit', { password: 'secret-1234' })).status, 200); }
+            // les deux masques posés dans l'autre ordre, puis une deuxième fois : jamais un événement confidentiel de retour, ni sa source
+            const n = php(String.raw`require_once 'lib/bootstrap.php'; require_once 'lib/heritage_tools.php'; require_once 'lib/visibilite.php'; $pdo = db();
+$pdo->exec("INSERT INTO sources(id,title) VALUES(70,'Acte de décès')"); $pdo->exec("INSERT INTO source_links(source_record_id,entity_type,entity_id) SELECT 70,'event',id FROM events WHERE is_private=1");
+$n = fn() => implode('/', $pdo->query('SELECT (SELECT COUNT(*) FROM events WHERE is_private=1), (SELECT COUNT(*) FROM sources WHERE id=70), (SELECT COUNT(*) FROM events WHERE person_id=70)')->fetch(PDO::FETCH_NUM));
+echo $n(), ' '; vis_ensure($pdo); var_export(vis_shadow($pdo, true, true)); foreach ([1, 2] as $_) { echo ' '; var_export(private_events_shadow($pdo)); echo ' ', $n(); }`);
+            assert.equal(n.trim(), '1/1/2 true true 0/0/2 true 0/0/2');
         });
 
         await t('aucune erreur « base occupée » dans le journal du serveur', async () => { assert.equal((log().match(/database is locked/g) || []).length, 0); });

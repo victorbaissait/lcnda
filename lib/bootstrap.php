@@ -305,15 +305,59 @@ function event_dates_sort_ensure(PDO $pdo): void
 }
 
 /**
+ * 📅 Une fois par base : les dates où il manque des chiffres (« 187? », « 18xx », « 19e siècle », « 52 av. J.-C. ») étaient rangées en
+ * l'an 187, 18, 19 ou 52. Relues comme à l'enregistrement (event_year_and_converted, api.php) : les années 1870, ou pas d'année.
+ * Une vraie date ancienne (« vers 845 », « 12.03.187 ») garde la sienne ; le texte tapé n'est jamais touché.
+ */
+function event_dates_missing_digits_once(PDO $pdo): void
+{
+    try {
+        $mark = 'event_dates_missing_digits_1';
+        $s = $pdo->prepare('SELECT 1 FROM app_migrations WHERE name=?'); $s->execute([$mark]);
+        if ($s->fetchColumn()) { return; }
+        $rows = $pdo->query("SELECT id, date_text, COALESCE(date_converted,'') AS conv, COALESCE(date_calendar,'gregorian') AS cal, year FROM events WHERE year BETWEEN 1 AND 209 AND trim(COALESCE(date_text,''))<>''")->fetchAll(PDO::FETCH_ASSOC);
+        if ($rows && !function_exists('event_year_and_converted')) { return; } // (api.php pas chargé) ce sera fait à la prochaine ouverture ; rien à relire : c'est fait
+        $own = !$pdo->inTransaction(); if ($own) { $pdo->beginTransaction(); }
+        try {
+            $up = $pdo->prepare('UPDATE events SET year=?, sort_date=? WHERE id=?');
+            foreach ($rows as $r) {
+                if (!preg_match('/(?<!\d)(?:1\d\d|20\d|1\d|20)\s?[x?_*.…•·-]|\d\s*(?:e|è|[èe]me|th)\s+(?:si[èe]cle|century)|\bav(?:ant|\.)?\s*J[.\s-]*C/iu', (string) $r['date_text'])) { continue; }
+                [$year, , $sort] = event_year_and_converted((string) $r['date_text'], (string) $r['conv'], (string) $r['cal']);
+                if ($year !== (int) $r['year']) { $up->execute([$year, $sort, (int) $r['id']]); }
+            }
+            $pdo->prepare('INSERT OR REPLACE INTO app_migrations(name) VALUES(?)')->execute([$mark]);
+            if ($own) { $pdo->commit(); }
+        } catch (Throwable $e) { if ($own && $pdo->inTransaction()) { $pdo->rollBack(); } throw $e; }
+    } catch (Throwable $_) { /* base occupée : ce sera fait à la prochaine ouverture */ }
+}
+
+/**
  * La base ouverte par db() : PDO, avec deux gestes sûrs.
  *  - Une transaction prend le verrou d'écriture TOUT DE SUITE (sauf pendant une lecture GET, qui n'écrit pas) : sans lui, lire puis
  *    écrire pendant qu'une autre demande enregistre échoue aussitôt (« database is locked » : en mode WAL, ce qui a été lu n'est plus
  *    à jour), sans même attendre son tour. Donc rien de long (réseau, IA, programme) dans une transaction : db_wait_unlocked().
  *  - Un échec grave (disque plein) fait annuler la transaction par SQLite lui-même : rollBack() ne lève pas alors une seconde
  *    erreur (« no transaction is active ») qui cacherait la vraie et empêcherait la suite du nettoyage.
+ *  - Pour un invité ou un export, des vues temporaires du même nom que les tables cachent ce qui est confidentiel (lib/visibilite.php,
+ *    lib/visibilite_annexes.php). SQLite refuse un « CREATE INDEX », un « ALTER TABLE » ou une écriture sur une vue : pour ces tables-là
+ *    ($masked), l'ordre vise la vraie table (main.), comme s'il n'y avait pas de vue.
  */
 final class LcndaDb extends PDO
 {
+    /** @var array<string, true> tables cachées par une vue temporaire */
+    public array $masked = [];
+
+    private function real(string $sql): string
+    {
+        if (!$this->masked || !preg_match('/\b(?:INDEX|ALTER|INSERT|REPLACE|UPDATE|DELETE)\b/i', $sql)) { return $sql; }
+        $t = '"?(?:' . implode('|', array_map(static fn($n) => preg_quote((string) $n, '/'), array_keys($this->masked))) . ')"?';
+        $sql = (string) preg_replace('/\b(CREATE\s+(?:UNIQUE\s+)?INDEX\s+(?:IF\s+NOT\s+EXISTS\s+)?)("?\w+"?\s+ON\s+' . $t . '\s*\()/i', '$1main.$2', $sql);
+        return (string) preg_replace('/\b(ALTER\s+TABLE\s+|INSERT\s+(?:OR\s+\w+\s+)?INTO\s+|REPLACE\s+INTO\s+|DELETE\s+FROM\s+|UPDATE\s+(?:OR\s+\w+\s+)?)(' . $t . ')(?=[\s(;]|$)/i', '$1main.$2', $sql);
+    }
+    public function exec(string $statement): int|false { return parent::exec($this->real($statement)); }
+    public function prepare(string $query, array $options = []): PDOStatement|false { return parent::prepare($this->real($query), $options); }
+    public function query(string $query, ?int $fetchMode = null, mixed ...$fetchModeArgs): PDOStatement|false { return parent::query($this->real($query), $fetchMode, ...$fetchModeArgs); }
+
     public function beginTransaction(): bool
     {
         $ok = parent::beginTransaction();
@@ -381,6 +425,7 @@ function db(): PDO
     cleanup_orphan_witnesses_once($pdo);
     living_status_from_death_ensure($pdo);
     event_dates_sort_ensure($pdo);
+    event_dates_missing_digits_once($pdo);
     // Communes françaises (contours, voisinages, GeoNames) : chargées une fois si la base ne les a pas.
     ensure_reference_data($pdo, DB_PATH);
     return $pdo;
@@ -1592,7 +1637,7 @@ function json_response(mixed $data, int $status = 200): never
     if (!empty($GLOBALS['LCNDA_CRIT_APPLIED']) && is_array($data) && $data && !array_is_list($data)) { $data['_crit_applied'] = true; }
     // un octet mal codé (vieux fichier importé) devient « � » à l'écran : une seule fiche abîmée ne ferme jamais toute l'application
     $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
-    echo function_exists('vis_json_filter') ? vis_json_filter($json) : $json; // 🙈 jamais le nom de fichier d'une image masquée (lib/visibilite.php)
+    echo lan_hide_paths(function_exists('vis_json_filter') ? vis_json_filter($json) : $json); // 🙈 jamais le nom de fichier d'une image masquée (lib/visibilite.php), ni un dossier de l'ordinateur sur un appareil invité
     exit;
 }
 
@@ -1603,7 +1648,7 @@ function json_response_encoded(string $json, int $status = 200): never
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store, private');
     header('X-Content-Type-Options: nosniff');
-    echo function_exists('vis_json_filter') ? vis_json_filter($json) : $json; // 🙈 (lib/visibilite.php)
+    echo lan_hide_paths(function_exists('vis_json_filter') ? vis_json_filter($json) : $json); // 🙈 (lib/visibilite.php)
     exit;
 }
 

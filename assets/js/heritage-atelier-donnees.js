@@ -376,7 +376,7 @@
             sync(); if (t.matches('[data-atd-f]') && !['view', 'n'].includes(t.dataset.atdF)) refreshRows();
         });
         root.addEventListener('input', e => { if (e.target.matches('[data-atd-f="ask"]')) { sync(); refreshRows(); } });
-        q('[data-atd-importfile]')?.addEventListener('change', async e => { const fl = e.target.files?.[0]; if (!fl) return; try { const j = JSON.parse(await fl.text()); if (j?.type !== 'lcnda-widget-donnees' || !j.cfg) throw new Error(T('Ce fichier n’est pas un widget « Données téléchargées ».')); redo(cfgOf(j.cfg), T('Widget importé')); } catch (err) { A().toast?.(err.message, 'error'); } });
+        q('[data-atd-importfile]')?.addEventListener('change', async e => { const fl = e.target.files?.[0]; if (!fl) return; try { const j = await fl.text().then(JSON.parse).catch(() => null); if (j?.type !== 'lcnda-widget-donnees' || !j.cfg) throw new Error(T('Ce fichier n’est pas un widget « Données téléchargées ».')); redo(cfgOf(j.cfg), T('Widget importé')); } catch (err) { A().toast?.(err.message, 'error'); } });
         root.querySelectorAll('details[data-atd-sec]').forEach(dt => dt.addEventListener('toggle', () => { if (dt.open) root.querySelectorAll('details[data-atd-sec]').forEach(x => { if (x !== dt) x.open = false; }); })); // une section ouverte à la fois
         paintChosen(); paintCols(); paintAlso(); paintPresets(); if (chosen) refreshRows();
         /** pour l'élément de l'Atelier : {key, label, extra, ds} (null : rien de choisi) */

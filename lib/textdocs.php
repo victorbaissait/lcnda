@@ -228,6 +228,10 @@ function restore_textdoc(PDO $pdo, array $data): array
     textdoc_ready($pdo);
     $d = is_array($data['doc'] ?? null) ? $data['doc'] : [];
     $r = save_textdoc($pdo, ['name' => $d['name'] ?? 'Document', 'kind' => $d['kind'] ?? 'doc', 'data' => $d['data'] ?? null]);
+    if ($was = safe_int($d['id'] ?? 0)) { // le même numéro qu'avant, s'il est resté libre : ses étiquettes et ses liens le retrouvent
+        $u = $pdo->prepare('UPDATE text_documents SET id=? WHERE id=? AND NOT EXISTS (SELECT 1 FROM text_documents WHERE id=?)'); $u->execute([$was, $r['id'], $was]);
+        if ($u->rowCount()) { $r['id'] = $was; }
+    }
     foreach (array_slice(is_array($d['version_rows'] ?? null) ? $d['version_rows'] : [], 0, TEXTDOC_VERSIONS_MAX) as $v) {
         if (!is_array($v)) { continue; }
         try { [$clean, $info] = textdoc_check($v['data'] ?? null); } catch (Throwable $_) { continue; }

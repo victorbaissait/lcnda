@@ -1168,7 +1168,7 @@
                 case 'layerdel': { const L = layer(); if (!L) return true; const i = s.layers.indexOf(L), k = 'L:' + L.id, kf0 = s.kf?.[k], els0 = s.els?.[k]; s.layers.splice(i, 1); if (s.kf) delete s.kf[k]; if (s.els) delete s.els[k]; cleanKf(s, k); elSel = ''; changed({pane: true}); undoMsg(T('Élément supprimé.'), () => { const s1 = sceneNow(s); if (!back(s1.layers = s1.layers || [], i, L)) return {already: true}; if (kf0) { s1.kf = s1.kf || {}; s1.kf[k] = kf0; } if (els0) { s1.els = s1.els || {}; s1.els[k] = els0; } elSel = k; changed({pane: true}); }); return true; }
                 case 'filmpick': { const L = layer(), f = await pickFilm(); if (L && f) { L.projectId = f.id; L.title = f.name; RN().clearCache(false); changed({pane: true}); } return true; }
                 case 'filmedit': { const L = layer(); if (!L?.projectId) return true; await save(); open({id: L.projectId, onClose: () => { RN().clearCache(false); draw(); }}); return true; }
-                case 'backmontage': sendToMontage(); return true;
+                case 'backmontage': sendToMontage().catch(e => A().toast(e.name === 'AbortError' ? T('Arrêté.') : T('Pas réussi : {e}', {e: e.message}), 'error')); return true;
             }
             return false;
         }
@@ -1222,8 +1222,13 @@
         dlg.addEventListener('change', e => { const sb = e.target.closest('[data-an-snapbeats]'); if (sb && !ro) { if (sb.checked) delete D().snapBeats; else D().snapBeats = false; changed({redraw: false}); } });
         dlg.addEventListener('toggle', e => { const d = e.target; if (d?.dataset?.anSec) { if (d.open) secOpen.add(d.dataset.anSec); else secOpen.delete(d.dataset.anSec); } }, true);
         /** 🎬 refait le film et le renvoie au Montage vidéo (le morceau garde le lien vers ce film : « ✎ Modifier l'animation ») */
+        let making = null; // le film en fabrication pour le montage : un seul à la fois, et fermer le studio l'arrête
         async function sendToMontage({q = Number(D().quality) || 1080, fps = Number(D().fps) || 30, fmt = '', onProgress = null, signal = null, keepOpen = false} = {}) {
-            if (!toMontage && !ext.openAvEditor) return;
+            if ((!toMontage && !ext.openAvEditor) || making) return;
+            const ctl = making = new AbortController(); signal?.addEventListener('abort', () => ctl.abort());
+            try { return await makeForMontage({q, fps, fmt, onProgress, signal: ctl.signal, keepOpen}); } finally { making = null; }
+        }
+        async function makeForMontage({q, fps, fmt, onProgress, signal, keepOpen}) {
             await save(); const [W, H] = RN().sizeOf(D().format, q);
             if (!fmt) { const cap = await EX().capabilities(W, H); fmt = cap.webcodecs && cap.avc ? 'mp4' : cap.webcodecs && (cap.vp9 || cap.vp8) ? 'webm' : 'mp4'; } // le plus rapide que sait cet ordinateur
             let bar = null; if (!onProgress) { bar = document.createElement('div'); bar.className = 'an-recbar an-mkbar'; bar.innerHTML = `⏳ <span>${esc(T('Le film est refait pour le montage…'))}</span>`; $('.an-stage').prepend(bar); onProgress = (k, m) => { const sp = bar.querySelector('span'); if (sp) sp.textContent = `${T('Le film est refait pour le montage…')} ${Math.round(k * 100)} %`; }; }
@@ -1368,7 +1373,7 @@
             if (closing) return; closing = true; stopPlay();
             try { await save(); if (dirty && !ro && !await A().confirmBox('Les dernières modifications seront perdues.', {title: 'Fermer sans enregistrer ?', okLabel: 'Fermer sans enregistrer', danger: true})) return; } finally { closing = false; } // pas enregistré (serveur arrêté…) : on ne perd rien sans le dire
             if (!dlg.isConnected) return;
-            ro2.disconnect(); dlg.close(); dlg.remove(); onClose?.();
+            ro2.disconnect(); dlg.close(); dlg.remove(); making?.abort(); onClose?.();
         }
         function moreMenu(btn) {
             UI().menuAt?.(btn, [

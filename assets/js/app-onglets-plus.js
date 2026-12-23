@@ -175,6 +175,8 @@
         const SNAP = ['genealogie-menu-hidden', 'genealogie-menu-order', 'genealogie-custom-tabs', 'genealogie-menu-added', ...FLAGGED.map(k => `genealogie-menu-${k}`)];
         const snapshot = () => Object.fromEntries(SNAP.map(k => [k, ls.raw(k)]));
         const restore = snap => { Object.entries(snap).forEach(([k, v]) => ls.put(k, v)); A()?.applyMenuOrder?.(); paintPlus(); };
+        /** ↶ d'un geste sur les onglets : seulement lui ; les onglets faits, rangés ou cachés depuis restent (UI.undoOnlyRaw, app-ui.js) */
+        const back = (snap, done = () => refreshDialog()) => { const later = snapshot(); return () => { const now = snapshot(); restore(Object.fromEntries(Object.entries(snap).map(([k, v]) => [k, window.LCNDA_UI.undoOnlyRaw(now[k], later[k], v)]))); done(); }; };
         /** l'ordre actuel du menu (tous les onglets, cachés compris), tel que dessiné */
         const domOrder = () => [...(nav()?.querySelectorAll('.nav-item[data-module]:not([data-board]), .nav-custom-tab[data-board]') || [])].map(b => b.dataset.board || b.dataset.module).filter((k, i, l) => k && l.indexOf(k) === i);
         const menuKeys = () => (A()?.orderedMenuKeys ? A().orderedMenuKeys() : domOrder());
@@ -216,7 +218,7 @@
             }
             paintPlus();
             const msg = on ? i18n('✓ Onglet « {name} » ajouté', {name: label(item)}) : i18n('Onglet « {name} » caché', {name: label(item)});
-            if (A()?.undoToast) A().undoToast(msg, {undo: () => { restore(snap); refreshDialog(); }});
+            if (A()?.undoToast) A().undoToast(msg, {undo: back(snap)});
         }
         /** un de mes raccourcis hors catalogue : caché / remontré (rien n'est effacé) */
         function setOwnShown(id, on) {
@@ -226,7 +228,7 @@
             if (on) toEnd(id);
             paintPlus();
             const name = `${t.icon || ''} ${t.name || ''}`.trim();
-            A()?.undoToast?.(on ? i18n('✓ Onglet « {name} » ajouté', {name}) : i18n('Onglet « {name} » caché', {name}), {undo: () => { restore(snap); refreshDialog(); }});
+            A()?.undoToast?.(on ? i18n('✓ Onglet « {name} » ajouté', {name}) : i18n('Onglet « {name} » caché', {name}), {undo: back(snap)});
         }
         /** ＋ Une autre liste… / ＋ Un autre outil… : le menu de choix des raccourcis (recherche mêlée), réduit aux listes ou aux outils */
         const tabIdFor = target => { let h = 5381; for (const ch of String(target)) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0; return 'ct_p' + h.toString(36) + String(target).length.toString(36); };
@@ -251,7 +253,7 @@
             ids.forEach(toEnd);
             paintPlus(); refreshDialog();
             const msg = names.length === 1 ? i18n('✓ Onglet « {name} » ajouté', {name: names[0]}) : i18n('✓ Onglets ajoutés au menu : {names}', {names: names.join(', ')});
-            A()?.undoToast?.(msg, {undo: () => { restore(snap); refreshDialog(); }});
+            A()?.undoToast?.(msg, {undo: back(snap)});
         }
         /** 👁 l'onglet est-il montré dans le menu ? (Réglages y reste toujours ; même règle que app.js, applyMenuOrder) */
         const keyShown = key => key === 'maintenance' || (!hiddenKeys().includes(key) && !ownTabs().find(t => t.id === key)?.hidden);
@@ -270,7 +272,7 @@
             if (FLAGGED.includes(key)) ls.put(`genealogie-menu-${key}`, '1');
             A()?.applyMenuOrder?.(); paintPlus(); orderChanged = true;
             const b = navButton(key), name = b ? [...b.childNodes].filter(x => !(x.nodeType === 1 && x.tagName === 'SPAN')).map(x => x.textContent).join('').trim() : key;
-            A()?.undoToast?.(on ? i18n('Onglet « {name} » remis dans le menu', {name}) : i18n('Onglet « {name} » caché', {name}), {undo: () => { restore(snap); refreshDialog(); }});
+            A()?.undoToast?.(on ? i18n('Onglet « {name} » remis dans le menu', {name}) : i18n('Onglet « {name} » caché', {name}), {undo: back(snap)});
             return true;
         }
         /** ⠿ l'ordre du menu changé dans la fenêtre : les onglets cachés gardent leur place */
@@ -282,7 +284,7 @@
             const snap = snapshot();
             ls.put('genealogie-menu-order', JSON.stringify(next)); A()?.applyMenuOrder?.(); paintPlus(); orderChanged = true;
             list.querySelectorAll('.order-row .order-number').forEach((n, j) => { n.textContent = String(j + 1).padStart(2, '0'); });
-            A()?.undoToast?.(i18n('Ordre du menu changé'), {undo: () => { restore(snap); refreshDialog(); }});
+            A()?.undoToast?.(i18n('Ordre du menu changé'), {undo: back(snap)});
         }
 
         /* ── la fenêtre « ＋ Ajouter un onglet » ── */
@@ -433,7 +435,7 @@
                         const sw = e.target.closest('button[data-tp-win]'); if (sw) { setWin(sw.dataset.tpWin); dlgState.ask = false; return refreshDialog(); }
                         const ib = e.target.closest('[data-tp-icon]'); if (ib) { e.preventDefault(); return openIconMenu(ib); }
                         const mo = e.target.closest('[data-tp-more]'); if (mo) { addMore(mo.dataset.tpMore); return; }
-                        if (e.target.closest('[data-tp-own-group]')) { const snap = snapshot(); ls.put('genealogie-menu-order', JSON.stringify(ownGrouped(menuKeys()))); A()?.applyMenuOrder?.(); paintPlus(); orderChanged = true; refreshDialog(); A()?.undoToast?.(i18n('Tes onglets sont regroupés à la fin du menu'), {undo: () => { restore(snap); refreshDialog(); }}); return; }
+                        if (e.target.closest('[data-tp-own-group]')) { const snap = snapshot(); ls.put('genealogie-menu-order', JSON.stringify(ownGrouped(menuKeys()))); A()?.applyMenuOrder?.(); paintPlus(); orderChanged = true; refreshDialog(); A()?.undoToast?.(i18n('Tes onglets sont regroupés à la fin du menu'), {undo: back(snap)}); return; }
                         const np = e.target.closest('[data-tp-newpage]'); if (np) { dlg.close(); return ext.tabsEditorStart ? ext.tabsEditorStart(np.dataset.tpNewpage) : null; } // 🌐 📒 heritage-tabs.js (audit §18)
                         if (e.target.closest('[data-tp-editor]')) { dlg.close(); return A()?.openCustomScreen ? A().openCustomScreen('maint:tabs_editor') : (A().state.maintenanceTab = 'tabs_editor', A().setModule('maintenance')); }
                         if (e.target.closest('[data-tp-usage]')) { dlg.close(); A().state.maintenanceTab = 'nav_menus'; A().setModule('maintenance'); setTimeout(() => doc.getElementById('lc-usage')?.scrollIntoView({block: 'start'}), 900); }
@@ -501,7 +503,7 @@
                 const list = ownTabs().filter(x => x.id !== id);
                 if (A()?.saveCustomTabs) A().saveCustomTabs(list); else ls.put('genealogie-custom-tabs', JSON.stringify(list));
                 rm.closest('.order-row')?.remove();
-                A()?.undoToast?.(i18n('Onglet « {name} » retiré du menu', {name: `${tab.icon || ''} ${tab.name || ''}`.trim()}), {undo: () => { restore(snap); if (A()?.state?.module === 'maintenance') A().setModule('maintenance'); }});
+                A()?.undoToast?.(i18n('Onglet « {name} » retiré du menu', {name: `${tab.icon || ''} ${tab.name || ''}`.trim()}), {undo: back(snap, () => { if (A()?.state?.module === 'maintenance') A().setModule('maintenance'); })});
             }
         });
         doc.addEventListener('change', e => {

@@ -365,6 +365,267 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
             assert.equal(a.status, 422, JSON.stringify(a.body)); assert.match(a.body.error, /Jean MAZAUD.*ancêtre.*Paul MAZAUD/); assert.deepEqual(kin(), ['Paul ← Jean', 'Luc ← Jean']);
         });
 
+        // ═══ bases d'autres logiciels ═══
+        const sqliteFile = q => { const p = path.join(work, crypto.randomBytes(5).toString('hex') + '.sqlite'); php(`$d=new PDO('sqlite:'.$argv[1]);$d->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);$d->exec($argv[2]);`, p, q); return fs.readFileSync(p); };
+        const heredis = rows => sqliteFile(`CREATE TABLE Notes (CodeID integer PRIMARY KEY, Note text, NoteRTF text);
+CREATE TABLE Individus (CodeID integer PRIMARY KEY, XrefUnionParents integer, Noms text DEFAULT '', Prenoms text DEFAULT '', Prefixe text DEFAULT '', Suffixe text DEFAULT '', Profession text DEFAULT '', Sexe integer DEFAULT 0, Numero text DEFAULT '', Confidentiel boolean DEFAULT 0, Surnom text DEFAULT '', Titre text DEFAULT '', XrefNote integer, XrefNoteRecherche integer);
+CREATE TABLE Unions (CodeID integer PRIMARY KEY, XrefEpoux integer, XrefEpouse integer, XrefNote integer);
+CREATE TABLE LiensIndividuParents (CodeID integer PRIMARY KEY, XrefIndividu integer, XrefUnionParents integer, TypePere integer DEFAULT 0, TypeMere integer DEFAULT 0);
+CREATE TABLE Lieux (CodeID integer PRIMARY KEY, CodeLieu text DEFAULT '', Ville text DEFAULT '', Departement text DEFAULT '', Region text DEFAULT '', Pays text DEFAULT '', Latitude double DEFAULT 2000000.0, Longitude double DEFAULT 2000000.0, XrefNote integer);
+CREATE TABLE Subdivisions (CodeID integer PRIMARY KEY, Titre text DEFAULT '', Latitude double DEFAULT 2000000.0, Longitude double DEFAULT 2000000.0, XrefLieu integer);
+CREATE TABLE Evenements (CodeID integer PRIMARY KEY, EventType integer DEFAULT 0, XrefLieu integer, XrefSubdivision integer, DateGed text DEFAULT '', Titre text DEFAULT '', Cause text DEFAULT '', XrefNote integer, XrefIndividuProprio integer, XrefUnionProprio integer);
+CREATE TABLE LienIndividuEvenement (CodeID integer PRIMARY KEY, XrefEvenement integer, XrefIndividuOrig integer, TypeLienIndividu integer DEFAULT 0, Commentaire text DEFAULT '', Age text DEFAULT '', Titre text DEFAULT '');
+CREATE TABLE Medias (CodeID integer PRIMARY KEY, FilePath text DEFAULT '', FileName text DEFAULT '', DateGed text DEFAULT '', XrefNote integer);
+CREATE TABLE LiensMediaIndividu (CodeID integer PRIMARY KEY, XrefMedia integer, Ordre integer DEFAULT 0, MediaPrincipal boolean DEFAULT 0, XrefIndividu integer);
+${rows}`);
+        const mft = rows => zip([['F.mftpkg/database', sqliteFile(`CREATE TABLE Z_PRIMARYKEY (Z_ENT INTEGER PRIMARY KEY, Z_NAME VARCHAR);
+INSERT INTO Z_PRIMARYKEY VALUES (15,'Person'),(14,'Family'),(25,'PersonEvent'),(24,'FamilyEvent'),(28,'Place'),(19,'MediaPicture'),(6,'Note'),(53,'ConclusionPersonEventType'),(52,'ConclusionFamilyEventType');
+CREATE TABLE ZBASEOBJECT (Z_PK INTEGER PRIMARY KEY, Z_ENT INTEGER, ZFIRSTNAME VARCHAR, ZLASTNAME VARCHAR, ZGENDER INTEGER, ZMAN INTEGER, ZWOMAN INTEGER, ZCONCLUSIONTYPE INTEGER, ZCONCLUSIONTYPE1 INTEGER, ZPERSON1 INTEGER, ZFAMILY INTEGER, ZDATE2 VARCHAR, ZASSIGNEDPLACE INTEGER, ZPLACE VARCHAR, ZCOORDINATE INTEGER, ZTITLE VARCHAR, ZPICTUREFILEIDENTIFIER VARCHAR, ZTHUMBNAILFILEIDENTIFIER VARCHAR, Z7_OBJECT INTEGER, ZTEXT VARCHAR, ZDATE VARCHAR);
+CREATE TABLE ZADDITIONALNAME (Z_PK INTEGER PRIMARY KEY, ZPERSON INTEGER, ZFIRSTNAME VARCHAR, ZLASTNAME VARCHAR);
+CREATE TABLE ZCHILDRELATION (Z_PK INTEGER PRIMARY KEY, ZFAMILY INTEGER, ZCHILD INTEGER, ZRELATIONTYPETOMANINFAMILY INTEGER, ZRELATIONTYPETOWOMANINFAMILY INTEGER, ZCUSTOMORDER FLOAT);
+CREATE TABLE ZCONCLUSIONTYPE (Z_PK INTEGER PRIMARY KEY, Z_ENT INTEGER, ZIDENTIFIER VARCHAR, ZTYPENAME VARCHAR, ZGEDCOMTAG VARCHAR, ZISUSERCREATED INTEGER, ZISENABLED INTEGER);
+INSERT INTO ZCONCLUSIONTYPE VALUES (40,53,'Birth','Naissance','BIRT',0,1);
+CREATE TABLE ZCOORDINATE (Z_PK INTEGER PRIMARY KEY, ZLATITUDEDEGREES FLOAT, ZLONGITUDEDEGREES FLOAT);
+CREATE TABLE ZMEDIARELATION (Z_PK INTEGER PRIMARY KEY, ZBASEMEDIA INTEGER, ZMEDIACONTAINER INTEGER, Z8_MEDIACONTAINER INTEGER);
+${rows}`)], ['F.mftpkg/resources/portrait.png', PNG], ['F.mftpkg/resources/petit.png', PNG]]);
+        const TREE = (a, b) => `INSERT INTO ZBASEOBJECT (Z_PK,Z_ENT,ZFIRSTNAME,ZLASTNAME,ZGENDER) VALUES (1,15,${a},'MAZAUD',0),(2,15,'Rose','DURAND',1),(3,15,${b},'MAZAUD',0);
+INSERT INTO ZBASEOBJECT (Z_PK,Z_ENT,ZMAN,ZWOMAN) VALUES (10,14,1,2); INSERT INTO ZCHILDRELATION VALUES (1,10,3,0,0,0);
+INSERT INTO ZBASEOBJECT (Z_PK,Z_ENT,ZCONCLUSIONTYPE1,ZPERSON1,ZDATE2) VALUES (20,25,40,1,'12.03.1850');
+INSERT INTO ZBASEOBJECT (Z_PK,Z_ENT,ZTITLE,ZPICTUREFILEIDENTIFIER,ZTHUMBNAILFILEIDENTIFIER) VALUES (30,19,'Portrait','portrait.png','petit.png'); INSERT INTO ZMEDIARELATION VALUES (1,30,1,15);`;
+        const screens = async () => { for (const q of ['action=bootstrap', 'action=list&type=persons', 'action=list&type=places', 'action=search&q=MAZAUD', 'action=person&id=' + one('SELECT min(id) AS i FROM persons').i]) { const t = await get(q); assert.ok(!/^\{"error"/.test(t), q + ' → ' + t.slice(0, 160)); } };
+        await step('bases : un texte abîmé (pas de l’UTF-8) dans un fichier Hérédis ou MacFamilyTree est relu ; listes, recherche et fiches s’affichent', async () => {
+            await impOk(heredis("INSERT INTO Individus(CodeID,Noms,Prenoms,Sexe) VALUES (1,'MAZAUD',CAST(X'4CE96F6E' AS TEXT),109),(2,'DURAND','Zoé',102);INSERT INTO Lieux(CodeID,Ville,Departement) VALUES (1,'Ussac',CAST(X'436F7272E87A65' AS TEXT));INSERT INTO Evenements(CodeID,EventType,XrefLieu,DateGed,XrefIndividuProprio) VALUES (1,4,1,'12 MAR 1851',1);"), 'a.heredis');
+            assert.deepEqual(names(), ['Léon MAZAUD', 'Zoé DURAND']); assert.equal(one('SELECT county AS c FROM places').c, 'Corrèze'); await screens();
+            fresh(); await impOk(mft(TREE("'Éloi'", "CAST(X'4CE96F6E' AS TEXT)")), 'f.zip');
+            assert.deepEqual(names(), ['Éloi MAZAUD', 'Rose DURAND', 'Léon MAZAUD']); await screens();
+        });
+        await step('bases : Hérédis et MacFamilyTree — personne n’est son propre ancêtre ni en couple avec soi-même, une position impossible n’est pas gardée', async () => {
+            const h = await impOk(heredis("INSERT INTO Individus(CodeID,Noms,Prenoms) VALUES (1,'MAZAUD','Jean'),(2,'MAZAUD','Paul');INSERT INTO Unions VALUES (1,1,NULL,NULL),(2,2,NULL,NULL),(3,1,1,NULL);INSERT INTO LiensIndividuParents(CodeID,XrefIndividu,XrefUnionParents) VALUES (1,2,1),(2,1,2),(3,1,1);INSERT INTO Lieux(CodeID,Ville,Latitude,Longitude) VALUES (1,'Ussac',999,-999),(2,'Donzenac',45.23,1.52);INSERT INTO Evenements(CodeID,EventType,XrefLieu,XrefIndividuProprio) VALUES (1,4,1,1),(2,4,2,2);"), 'b.heredis');
+            assert.deepEqual(parentsOf('Paul'), ['Jean MAZAUD']); assert.deepEqual(parentsOf('Jean'), []); assert.equal(h.stats.loops_skipped, 3); assert.equal(count('families WHERE partner1_id=partner2_id'), 0);
+            assert.deepEqual(sql('SELECT name,latitude AS a,longitude AS b FROM places ORDER BY name'), [{ name: 'Donzenac', a: 45.23, b: 1.52 }, { name: 'Ussac', a: null, b: null }]);
+            fresh();
+            const m = await impOk(mft(TREE("'Jean'", "'Paul'") + "INSERT INTO ZBASEOBJECT (Z_PK,Z_ENT,ZMAN,ZWOMAN) VALUES (11,14,3,3);INSERT INTO ZCHILDRELATION VALUES (2,11,1,0,0,0);INSERT INTO ZCOORDINATE VALUES (1,999,-999);INSERT INTO ZBASEOBJECT (Z_PK,Z_ENT,ZPLACE,ZCOORDINATE) VALUES (40,28,'Ussac',1);"), 'f.zip');
+            assert.deepEqual(parentsOf('Paul'), ['Jean MAZAUD', 'Rose DURAND']); assert.deepEqual(parentsOf('Jean'), []); assert.equal(m.stats.loops_skipped, 2);
+            assert.deepEqual(sql('SELECT latitude AS a,longitude AS b FROM places'), [{ a: null, b: null }]);
+        });
+        await step('bases : un second arbre MacFamilyTree entre à côté du premier ; chacun s’annule sans toucher à l’autre', async () => {
+            const both = async () => [(await impOk(mft(TREE("'Jean'", "'Paul'")), 'f.zip')).undo, (await impOk(mft(TREE("'Louis'", "'Marc'")), 'g.zip')).undo];
+            const undo = async token => assert.equal((await post('import_undo', { token })).status, 200);
+            const [a, b] = await both();
+            assert.deepEqual(names(), ['Jean MAZAUD', 'Rose DURAND', 'Paul MAZAUD', 'Louis MAZAUD', 'Rose DURAND', 'Marc MAZAUD']); assert.deepEqual(parentsOf('Marc'), ['Louis MAZAUD', 'Rose DURAND']);
+            assert.equal(count("event_types WHERE slug='naissance-40'"), 1); assert.equal(count('events'), 2);
+            await undo(b); assert.deepEqual(names(), ['Jean MAZAUD', 'Rose DURAND', 'Paul MAZAUD']); assert.deepEqual(parentsOf('Paul'), ['Jean MAZAUD', 'Rose DURAND']); assert.deepEqual(media(), ['petit.png', 'portrait.png'], 'la photo sert encore au premier');
+            await undo(a); assert.equal(count('persons'), 0); assert.deepEqual(media(), []);
+            fresh(); const [c] = await both(); await undo(c); assert.deepEqual(names(), ['Louis MAZAUD', 'Rose DURAND', 'Marc MAZAUD']); assert.equal(count('events'), 1); assert.deepEqual(media(), ['petit.png', 'portrait.png'], 'la photo sert encore au second');
+        });
+        // ═══ archives ═══
+        const ONE = n => ged(`\n0 @I1@ INDI\n1 NAME ${n} /MAZAUD/\n`);
+        await step('archive : faite par le Finder du Mac (« __MACOSX/._arbre.ged »), l’arbre entre quel que soit son nom', async () => {
+            for (const n of ['arbre.ged', 'zz.ged', 'export/geneanet.ged', 'A.ged', 'mazaud-2026.ged', './famille Mazaud.ged']) {
+                fresh(); const junk = '__MACOSX/' + (n.includes('/') ? n.replace(/[^/]*$/, '') : '') + '._' + path.posix.basename(n);
+                for (const list of [[[n, ONE('Jean')], [junk, Buffer.from([0, 5, 22, 7, 0, 2, 0, 0])]], [[junk, Buffer.from([0, 5, 22, 7, 0, 2, 0, 0])], [n, ONE('Jean')]]]) { fresh(); const r = await impOk(zip(list), 'a.zip'); assert.equal(r.preview.persons, 1); assert.deepEqual(names(), ['Jean MAZAUD'], n); }
+            }
+            fresh(); const h = heredis("INSERT INTO Individus(CodeID,Noms,Prenoms) VALUES (1,'MAZAUD','Jean');");
+            for (const list of [[['E.hmw/E.heredis', h], ['__MACOSX/E.hmw/._E.heredis', Buffer.alloc(120, 5)]], [['__MACOSX/A.hmw/._A.heredis', Buffer.alloc(120, 5)], ['A.hmw/A.heredis', h]]]) { fresh(); await impOk(zip(list), 'h.zip'); assert.deepEqual(names(), ['Jean MAZAUD']); }
+        });
+        await step('archive : plusieurs GEDCOM — l’import prend celui que l’aperçu a compté, et le dit', async () => {
+            for (const [x, y] of [['a.ged', 'b.ged'], ['b.ged', 'a.ged'], ['2020/arbre.ged', '2026/arbre.ged'], ['vieux.ged', 'neuf.ged'], ['z.ged', 'sous/y.ged']]) {
+                fresh(); const r = await impOk(zip([[x, ONE('Jean')], [y, ged('\n0 @I1@ INDI\n1 NAME Paul /DURAND/\n0 @I2@ INDI\n1 NAME Rose /DURAND/\n')]]), 'a.zip');
+                assert.equal(r.preview.persons, 1); assert.deepEqual(names(), ['Jean MAZAUD'], x + ' + ' + y); assert.ok(r.preview.notices.some(n => n.kind === 'warn' && /2 fichiers GEDCOM/.test(n.text) && n.text.includes(path.posix.basename(x))), JSON.stringify(r.preview.notices));
+            }
+        });
+        // ═══ médias ═══
+        await step('médias : un import qui échoue après la copie des photos n’en laisse aucune ; « ↶ Annuler » n’efface jamais un fichier déjà là avant', async () => {
+            const twice = "\n0 @F1@ FAM\n1 HUSB @I1@\n1 NOTE même note\n1 NOTE même note\n", photo = "\n0 @I1@ INDI\n1 NAME Jean /MAZAUD/\n1 OBJE\n2 FILE photo.png\n";
+            const cases = [[zip([['arbre.ged', ged(photo + twice.slice(1))], ['photo.png', PNG]]), 'a.zip', 'notes(body)'],
+                [zip([['E.hmw/E.heredis', heredis("INSERT INTO Individus(CodeID,Noms,Prenoms) VALUES (1,'MAZAUD','Jean');INSERT INTO Medias(CodeID,FileName) VALUES (1,'portrait.png');INSERT INTO LiensMediaIndividu(CodeID,XrefMedia,XrefIndividu) VALUES (1,1,1),(2,1,1);")], ['E.hmw/Media/#1/portrait.png', PNG]]), 'h.zip', 'media_links(entity_type,entity_id)'],
+                [mft(TREE("'Jean'", "'Paul'") + 'INSERT INTO ZMEDIARELATION VALUES (2,30,1,15);'), 'f.zip', 'media_links(entity_type,entity_id)']];
+            for (const [buf, name, cols] of cases) {
+                fresh(); const ok = await impOk(buf, name); assert.ok(media().length, name + ' : photo copiée'); assert.equal((await post('import_undo', { token: ok.undo })).status, 200); assert.deepEqual(media(), [], name);
+                exec(`CREATE UNIQUE INDEX panne ON ${cols}`); const r = await imp(buf, name); assert.notEqual(r.status, 200, name + ' : la panne d’essai doit arrêter l’import'); assert.equal(count('persons'), 0); assert.deepEqual(media(), [], name + ' : fichiers laissés');
+            }
+            fresh(); fs.writeFileSync(path.join(dir, 'media', 'deja-la.png'), PNG);
+            const r = await impOk(ged("\n0 @I1@ INDI\n1 NAME Jean /MAZAUD/\n1 OBJE\n2 FILE deja-la.png\n")); assert.equal(one('SELECT filename AS f FROM media').f, 'deja-la.png');
+            assert.equal((await post('import_undo', { token: r.undo })).status, 200); assert.equal(count('media'), 0); assert.deepEqual(media(), ['deja-la.png']);
+        });
+        await step('disque : un fichier reçu ou copié qui ne tient pas ne laisse pas sa moitié ; tous les envois passent par la même fonction', async () => {
+            for (const f of ['upload.php', ...fs.readdirSync(path.join(appRoot, 'lib')).filter(x => x.endsWith('.php')).map(x => 'lib/' + x)]) { if (['lib/fichier_recu.php', 'lib/backup.php'].includes(f)) continue; assert.ok(!/\bmove_uploaded_file\s*\(/.test(fs.readFileSync(path.join(appRoot, f), 'utf8')), f + ' : ranger par received_file_keep()'); }
+            if (process.platform === 'win32') return;
+            const big = path.join(work, 'gros.bin'), out = path.join(work, 'sortie'); fs.writeFileSync(big, Buffer.alloc(3 * 1048576, 7)); fs.mkdirSync(out, { recursive: true });
+            // « ulimit -f » : aucun fichier de plus d'1 Mo ne peut être écrit (comme un disque plein au milieu de la copie)
+            const code = `define('MEDIA_DIR',$argv[2]);class LcndaBadInput extends RuntimeException{}function i18n_t($s,$v=[]){return $s;}require 'lib/fichier_recu.php';require 'lib/imports.php';
+$a=false;try{$a=received_file_keep($argv[1],$argv[2].'/a.bin');}catch(LcndaBadInput $e){}$b=ImportMedia::copy($argv[1],'b.bin');echo json_encode([$a,$b,array_values(array_diff(scandir($argv[2]),['.','..']))]);`;
+            const run = limit => spawnSync('/bin/sh', ['-c', `trap '' XFSZ; ${limit} exec "$0" "$@"`, phpPath, ...phpRuntimeArgs(phpPath), '-d', 'display_errors=0', '-r', code, big, out], { cwd: appRoot, encoding: 'utf8', env });
+            assert.equal(run('ulimit -f 2048;').stdout, '[false,false,[]]'); assert.equal(run('').stdout, '[true,true,["a.bin","b.bin"]]');
+        });
+        // ═══ comparer, analyser ═══
+        await step('comparer deux GEDCOM : une fiche sans événement et un homonyme sont comptés ; seule la fiche changée est dite changée', async () => {
+            const g = (...p) => ged('\n' + p.map(([n, b], i) => `0 @I${i + 1}@ INDI\n1 NAME ${n}\n${b ? `1 BIRT\n2 DATE ${b}\n` : ''}`).join(''));
+            const cmp = async (a, b) => { const r = await upload('compare_gedcom', { file_a: [a, 'a.ged'], file_b: [b, 'b.ged'] }); assert.equal(r.status, 200); const s = r.body.summary; return [s.persons_added, s.persons_removed, s.dates_changed, (r.body.dates_changed || []).map(x => `${x.before.birth}→${x.after.birth}`).join()]; };
+            const J = ['Jean /MAZAUD/', '1850'], J2 = ['Jean /MAZAUD/', '1880'], R = ['Rose /DURAND/'];
+            assert.deepEqual(await cmp(g(J), g(J, R)), [1, 0, 0, '']); assert.deepEqual(await cmp(g(J, R), g(J)), [0, 1, 0, '']); assert.deepEqual(await cmp(g(J), g(J, J2)), [1, 0, 0, '']);
+            assert.deepEqual(await cmp(g(J, J2), g(['Jean /MAZAUD/', '1881'], J)), [0, 0, 1, '1880→1881']); assert.deepEqual(await cmp(g(J, J2, R), g(R, J2, J)), [0, 0, 0, '']);
+        });
+        await step('analyser un CSV : Windows-1252, UTF-16, point-virgule — en-têtes lus, jamais d’erreur du serveur', async () => {
+            const t = 'Prénom;Nom\r\nLéa;DURAND\r\nPaul;MAZAUD\r\n';
+            for (const [k, b] of [['UTF-8', Buffer.from(t)], ['BOM', Buffer.from('\ufeff' + t)], ['Windows-1252', Buffer.from(t, 'latin1')], ['UTF-16', Buffer.from('\ufeff' + t, 'utf16le')]]) { const r = await upload('import_analyse', { file: [b, 'a.csv'] }); assert.equal(r.status, 200, k); assert.deepEqual([r.body.headers, r.body.row_count], [['Prénom', 'Nom'], 2], k); }
+        });
+        await step('dossier : un sous-dossier interdit à côté du .ged ouvert sur place n’empêche pas de trouver les photos', async () => {
+            if (process.platform === 'win32') return;
+            const src = fs.readFileSync(path.join(appRoot, 'api.php'), 'utf8').match(/function gedimport_index_media_dir\([\s\S]*?\n\}\n/)[0];
+            const d = fs.mkdtempSync(path.join(os.tmpdir(), 'lcnda-dossier-')); fs.mkdirSync(path.join(d, 'interdit')); fs.mkdirSync(path.join(d, 'photos')); fs.writeFileSync(path.join(d, 'photos', 'Jean.png'), PNG); fs.chmodSync(d, 0o755); fs.chmodSync(path.join(d, 'photos'), 0o755); fs.chmodSync(path.join(d, 'interdit'), 0o000);
+            try {
+                const root = process.getuid && process.getuid() === 0; // root lit tout : essai fait sous un compte sans droit
+                const r = spawnSync(phpPath, ['-d', 'display_errors=1', '-r', src + 'echo json_encode(array_keys(gedimport_index_media_dir($argv[1])));', d], { encoding: 'utf8', cwd: '/', env: { PATH: process.env.PATH }, ...(root ? { uid: 65534, gid: 65534 } : {}) });
+                if (r.error) return; // changement de compte impossible ici
+                assert.equal(r.stdout.trim(), '["jean.png"]', r.stderr);
+            } finally { fs.chmodSync(path.join(d, 'interdit'), 0o755); fs.rmSync(d, { recursive: true, force: true }); }
+        });
+
+        // ═══ images et textes ═══
+        await step('image : un petit PNG qui annonce une image immense n’est jamais décodé (tourner, musée, entraînement, IA) ; il est gardé intact', async () => {
+            const crcT = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ n >>> 1 : n >>> 1; return n >>> 0; });
+            const chunk = (t, d) => { const b = Buffer.concat([Buffer.from(t), d]), l = Buffer.alloc(4), c = Buffer.alloc(4); let v = -1; for (const x of b) v = crcT[(v ^ x) & 255] ^ v >>> 8; l.writeUInt32BE(d.length); c.writeUInt32BE((v ^ -1) >>> 0); return Buffer.concat([l, b, c]); };
+            const side = 7300, ih = Buffer.alloc(13); ih.writeUInt32BE(side, 0); ih.writeUInt32BE(side, 4); ih[8] = 1; // 53 millions de points, noir et blanc
+            const big = Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', ih), chunk('IDAT', require('node:zlib').deflateSync(Buffer.alloc(side * (Math.ceil(side / 8) + 1)))), chunk('IEND', Buffer.alloc(0))]);
+            assert.ok(big.length < 20000, 'un tout petit fichier : ' + big.length);
+            exec("INSERT INTO persons(id,first_name,last_name,gender) VALUES(1,'Jean','MAZAUD','male')");
+            assert.equal((await post('save_media_limits', { mpx: 50 })).status, 200);
+            const fd = new FormData(); fd.append('files[]', new Blob([big]), 'plan.png'); fd.append('csrf', csrf); fd.append('person_id', '1'); fd.append('title', 'Grand plan');
+            const up = await (await fetch(base + 'upload.php', { method: 'POST', headers: { Cookie: cookie, 'X-CSRF-Token': csrf }, body: fd })).json(); assert.match(String(up.notice), /très grande/);
+            const file = one('SELECT filename FROM media').filename;
+            const r = await post('rotate_media_image', { media_id: up.media[0], direction: 'right' });
+            assert.equal(r.status, 422, JSON.stringify(r).slice(0, 200)); assert.match(r.body.error, /très grande \(7300 × 7300/);
+            const out = JSON.parse(php(String.raw`require 'lib/bootstrap.php'; db(); require_once 'lib/museum.php'; require_once 'lib/atelier_entrainer.php'; require_once 'lib/enquete_photo.php'; $f=$argv[1]; $p=MEDIA_DIR.'/'.$f; $o=[];
+                $o['musee']=museum_shrunk_image($p,2400)[2]; $o['ligne']=txi_crop_line($f,['x'=>10,'y'=>10,'w'=>200,'h'=>40],sys_get_temp_dir().'/l.png'); try { ep_ai_image($p); $o['ia']='lue'; } catch (Throwable $e) { $o['ia']=$e->getMessage(); } echo json_encode($o);`, file));
+            assert.equal(out.musee, 'png', 'le musée la prend telle quelle'); assert.equal(out.ligne, false); assert.match(out.ia, /très grande/);
+            assert.ok(fs.readFileSync(path.join(dir, 'media', file)).equals(big), 'l’image est gardée telle quelle');
+        });
+        await step('psd : un fichier coupé est refusé avec des mots ; un petit fichier qui annonce des calques ou des canaux immenses ne remplit pas la mémoire', async () => {
+            const P = require('../assets/js/heritage-psd.js'), clear = /abîmé ou incomplet|image trop grande/;
+            const W = 40, H = 30, comp = new Uint8ClampedArray(W * H * 4).fill(200), flat = P.write({ w: W, h: H, composite: comp, layers: [] });
+            assert.equal(P.read(flat).w, W); assert.throws(() => P.read(flat.slice(0, Math.floor(flat.length * 0.6))), clear); assert.throws(() => P.read(flat.slice(0, 40)), clear);
+            const two = P.write({ w: W, h: H, composite: comp, layers: [{ name: 'Été', rgba: comp, opacity: 1, visible: true, blend: 'source-over' }, { name: 'deux', rgba: comp, opacity: 1, visible: true, blend: 'multiply' }] });
+            assert.equal(P.read(two).layers.length, 2); assert.equal(P.read(two.slice(0, two.length - 500)).layers.length, 2, 'l’image aplatie manque : les calques entrent quand même'); assert.throws(() => P.read(two.slice(0, Math.floor(two.length / 3))), clear);
+            const trap = (nch, n, w, h, dim) => { const b = [], u16 = v => b.push(v >> 8 & 255, v & 255), u32 = v => b.push(v >>> 24, v >>> 16 & 255, v >>> 8 & 255, v & 255), s = t => { for (const c of t) b.push(c.charCodeAt(0)); };
+                s('8BPS'); u16(1); b.push(0, 0, 0, 0, 0, 0); u16(nch); u32(dim); u32(dim); u16(8); u16(3); u32(0); u32(0); const k = b.length;
+                if (n) { u16(n); for (let i = 0; i < n; i++) { u32(0); u32(0); u32(h); u32(w); u16(1); u16(0); u32(2); s('8BIM'); s('norm'); b.push(255, 0, 0, 0); u32(12); u32(0); u32(0); b.push(0, 0, 0, 0); } for (let i = 0; i < n; i++) u16(0); const L = b.splice(k); u32(L.length + 4); u32(L.length); for (const x of L) b.push(x); } else u32(0);
+                u16(1); for (let i = 0; i < 900; i++) b.push(0); return Uint8Array.from(b); };
+            for (const [name, f] of [['calques', trap(3, 3, 5000, 5000, 16)], ['un calque de 40 milliards de points', trap(3, 1, 200000, 200000, 16)], ['canaux', trap(40, 0, 0, 0, 3000)]]) { const t0 = Date.now(); assert.throws(() => P.read(f), clear, name); assert.ok(Date.now() - t0 < 400, name + ' : refusé avant de prendre la mémoire'); }
+        });
+        await step('textes : un CSV ou un texte enregistré par Excel ou Windows (Windows-1252, UTF-16) garde ses accents ; un autre tableau n’est pas un dépouillement', async () => {
+            const S = require('../assets/js/app-tableur-engine.js'), D = path.join(appRoot, 'assets/js/'), src = fs.readFileSync(D + 'app-recherche.js', 'utf8');
+            const fnSrc = src.slice(src.indexOf('function parseDelimitedCsv(text){'), src.indexOf('\n    }\n', src.indexOf('function parseDelimitedCsv(text){')) + 6), read = new Function('return (' + fnSrc.trim() + ')')(), cols = new Function('return ' + src.match(/ARCHIVE_DIGEST_CSV_COLUMNS=(\[[^\]]*\])/)[1])();
+            const csv = 'Ville;Prénom;Nom;Annotation\r\nSaint-Clément;Étienne;LACOMBE;reçu à l’étude\r\n';
+            const win = Buffer.from(csv.replace('’', '\u0092'), 'latin1');
+            for (const [name, b] of [['UTF-8', Buffer.from(csv)], ['Windows-1252', win], ['UTF-16', Buffer.concat([Buffer.from([255, 254]), Buffer.from(csv, 'utf16le')])]]) assert.deepEqual(read(S.decodeBytes(new Uint8Array(b)).text), [{ ville: 'Saint-Clément', prenom: 'Étienne', nom: 'LACOMBE', annotation: 'reçu à l’étude' }], name);
+            const useful = rows => rows.filter(x => cols.some(n => x[n]));
+            assert.equal(useful(read(csv)).length, 1); assert.equal(useful(read('Date;Libellé;Montant\n01/02/2024;Loyer;12\n02/02/2024;Eau;5\n')).length, 0, 'un relevé de banque'); assert.equal(useful(read(crypto.randomBytes(3000).toString('latin1'))).length, 0, 'n’importe quoi');
+            assert.match(src, /rows=all\.filter\(item=>ARCHIVE_DIGEST_CSV_COLUMNS\.some/); assert.match(src, /undoToast\(message,\{undo:async\(\)=>\{for\(const id of ids\)await api\('ro_digest_trash'/);
+            // partout où l'app ouvre un tableau ou un texte choisi, elle passe par le même décodage (un fichier LCNDA en JSON est toujours en UTF-8)
+            const asked = { 'app-recherche.js': 1, 'heritage-diagram-course-donnees.js': 1, 'heritage-diagram-cartes-plus7.js': 1, 'heritage-diagram-kinds.js': 1, 'heritage-tresors-papiers.js': 1, 'heritage-keynote.js': 1, 'heritage-successoral-plus2b.js': 1, 'heritage-inattendues-2a-b.js': 1, 'heritage-transcribe-v4b.js': 1, 'heritage-studio-av.js': 1, 'heritage-diagrams.js': 1, 'heritage-recueil-table.js': 1, 'heritage-atelier-plus2.js': 1, 'app-podcasts.js': 1 };
+            for (const f of Object.keys(asked)) { const s = fs.readFileSync(D + f, 'utf8'); assert.match(s, /LCNDA_SHEET\b[\s\S]{0,60}decodeBytes\((new Uint8Array\()?await [\w.[\]]+\.arrayBuffer\(\)\)?\)\.text/, f); }
+        });
+        await step('fichiers compressés piégés : diaporama, KMZ, relief GeoTIFF, profil de couleur, police — 40 Ko qui se gonflent à 40 Mo et plus sont refusés, avec des mots', async () => {
+            const zlib = require('node:zlib'), J = path.join(appRoot, 'assets/js/'), S = require(J + 'app-tableur-engine.js'), blank = Buffer.alloc(40e6, 32), raw = zlib.deflateRawSync(blank, { level: 9 }), zl = zlib.deflateSync(blank, { level: 9 }), bad7 = Buffer.from('07ffffffffffff', 'hex');
+            const one = (name, body, says) => { const n = Buffer.from(name), h = Buffer.alloc(30), d = Buffer.alloc(46), e = Buffer.alloc(22); h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(8, 8); h.writeUInt32LE(body.length, 18); h.writeUInt32LE(says, 22); h.writeUInt16LE(n.length, 26); d.writeUInt32LE(0x02014b50, 0); d.writeUInt16LE(8, 10); d.writeUInt32LE(body.length, 20); d.writeUInt32LE(says, 24); d.writeUInt16LE(n.length, 28); const cd = Buffer.concat([d, n]); e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(1, 8); e.writeUInt16LE(1, 10); e.writeUInt32LE(cd.length, 12); e.writeUInt32LE(30 + n.length + body.length, 16); return Uint8Array.from(Buffer.concat([h, n, body, cd, e])); };
+            const src = f => fs.readFileSync(J + f, 'utf8'), fnOf = (f, start) => { const s = src(f), a = s.indexOf(start), ind = /^( *)/.exec(s.slice(s.lastIndexOf('\n', a) + 1))[1]; assert.ok(a > 0, f + ' : ' + start); return s.slice(a, s.indexOf('\n' + ind + '}\n', a) + ind.length + 2); };
+            const i18n = x => x, win = { LCNDA_SHEET: S, DecompressionStream }, big = /trop gros|trop gros une fois|bombe zip/, broken = /abîmé|ne peut pas être ouvert/;
+            await assert.rejects(S.unzip(one('a.xml', raw, 100)).then(z => z.read('a.xml')), big, 'xlsx, ods, docx, odt'); await assert.rejects(S.unzip(one('a.xml', bad7, 100)).then(z => z.read('a.xml')), broken);
+            const kn = new Function('i18n', 'window', 'return (' + fnOf('heritage-keynote.js', 'async function unzip(buf) {') + ')')(i18n, win);
+            await assert.rejects(kn(one('ppt/presentation.xml', raw, 100).buffer).then(z => z.read('ppt/presentation.xml')), big, 'pptx, odp'); await assert.rejects(kn(one('ppt/presentation.xml', bad7, 100).buffer).then(z => z.read('ppt/presentation.xml')), broken);
+            const kmz = new Function('bad', 'KML_MAX', 'return (' + fnOf('heritage-diagram-cartes-plus9.js', 'async function unzipKml(u8) {') + ')')(m => new Error(m), 1e6);
+            await assert.rejects(kmz(one('doc.kml', raw, 100)), big, 'kmz'); await assert.rejects(kmz(one('doc.kml', bad7, 100)), broken); assert.equal(await kmz(one('doc.kml', zlib.deflateRawSync(Buffer.from('<kml>Été</kml>')), 100)), '<kml>Été</kml>');
+            const chunk = (t, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); return Buffer.concat([l, Buffer.from(t), d, Buffer.alloc(4)]); }, icc = z => new Uint8Array(Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', Buffer.alloc(13)), chunk('iCCP', Buffer.concat([Buffer.from('x\0\0'), z])), chunk('IEND', Buffer.alloc(0))]));
+            for (const r of [() => null, require]) { const png = new Function('req', 'ascii', 'root', 'return (' + fnOf('app-infos-fichier-lire.js', 'async function pngIcc(u) {') + ')')(r, (u, a, n) => Buffer.from(u.subarray(a, a + n)).toString('latin1'), win); await assert.rejects(png(icc(zl))); assert.equal((await png(icc(zlib.deflateSync(Buffer.alloc(500))))).bytes.length, 500); }
+            const font = new Function('root', 'return (' + fnOf('app-fonts.js', 'async function inflate(bytes') + ')')(win); assert.equal(await font(new Uint8Array(zl), 4096), null); assert.equal((await font(new Uint8Array(zlib.deflateSync(Buffer.from('nom'))), 3)).length, 3);
+            const tiff = z => { const tags = [[256, 4, 4], [257, 4, 4], [258, 3, 32], [259, 3, 8], [262, 3, 1], [273, 4, 8], [277, 3, 1], [278, 4, 4], [279, 4, z.length], [339, 3, 3]], at = 8 + z.length + z.length % 2, b = Buffer.alloc(at + 70 + tags.length * 12); b.write('II'); b.writeUInt16LE(42, 2); b.writeUInt32LE(at, 4); z.copy(b, 8); b.writeUInt16LE(tags.length, at); tags.forEach(([t, y, v], i) => { const o = at + 2 + i * 12; b.writeUInt16LE(t, o); b.writeUInt16LE(y, o + 2); b.writeUInt32LE(1, o + 4); if (y === 3) b.writeUInt16LE(v, o + 8); else b.writeUInt32LE(v, o + 8); }); return b; };
+            const sig = require(J + 'heritage-carte-libre-sig.js'); for (const z of [zl, bad7]) await assert.rejects(sig.parseGeoTIFF(tiff(z)), /abîmé ou incomplet/, 'GeoTIFF'); await assert.rejects(sig.parseGeoTIFF(tiff(zlib.deflateSync(Buffer.alloc(64)))), /sans géoréférence/, 'un vrai bloc se lit (il ne manque que la position)');
+        });
+        await step('liens : travail à deux (paquet d’un cousin) — personne n’y devient son propre ancêtre ni son propre conjoint, et c’est dit ; un lien retourné par le cousin passe', async () => {
+            exec("INSERT INTO persons(id,first_name,last_name,gender) VALUES(1,'Jean','MAZAUD','male'),(2,'Pierre','MAZAUD','male'),(3,'Anne','LACOMBE','female')");
+            exec("INSERT INTO families(id,partner1_id) VALUES(1,1)"); exec('INSERT INTO family_children(family_id,child_id) VALUES(1,2)');
+            assert.equal((await post('sync_start', { author: 'Louise' })).status, 200);
+            const base_uid = JSON.parse(one("SELECT value FROM app_settings WHERE key='lcnda-sync'").value).base_uid, uid = (t, id) => one(`SELECT uid FROM ${t} WHERE id=${id}`).uid, jean = uid('persons', 1), pierre = uid('persons', 2), anne = uid('persons', 3), fam = uid('families', 1), link = one('SELECT uid FROM family_children').uid;
+            let n = 0; const id = () => String(++n).padStart(20, 'a');
+            const send = async changes => { const p = await upload('sync_preview', { file: [Buffer.from(JSON.stringify({ format: 'lcnda-changes', version: 1, base_uid, package_uid: 'p' + id(), author: 'Louis', changes })), 'a.json'] }); assert.equal(p.status, 200, JSON.stringify(p.body)); const r = await post('sync_apply', { token: p.body.token, accepted: p.body.items.map(i => i.index) }); assert.equal(r.status, 200, JSON.stringify(r.body)); return r.body; };
+            const links = () => sql("SELECT c.first_name||' ← '||p.first_name AS l FROM family_children fc JOIN families f ON f.id=fc.family_id JOIN persons c ON c.id=fc.child_id JOIN persons p ON p.id IN (f.partner1_id,f.partner2_id) ORDER BY 1").map(r => r.l), f2 = id();
+            let r = await send([{ tbl: 'families', uid: f2, op: 'create', before: null, after: { partner1_id: pierre, partner2_id: null } }, { tbl: 'family_children', uid: id(), op: 'create', before: null, after: { family_id: f2, child_id: jean } }]);
+            assert.deepEqual(r.errors, ['Jean MAZAUD serait son propre ancêtre : lien avec Pierre MAZAUD non fait.']); assert.deepEqual(links(), ['Pierre ← Jean']);
+            r = await send([{ tbl: 'families', uid: id(), op: 'create', before: null, after: { partner1_id: anne, partner2_id: anne } }]); assert.match(r.errors.join(), /Anne LACOMBE serait en couple avec sa propre fiche/); assert.equal(count('families'), 2);
+            r = await send([{ tbl: 'families', uid: fam, op: 'update', before: { partner1_id: jean, partner2_id: null }, after: { partner1_id: pierre, partner2_id: null } }]); assert.match(r.errors.join(), /Pierre MAZAUD serait son propre ancêtre/); assert.deepEqual(links(), ['Pierre ← Jean']);
+            // le cousin a retourné le lien (le père était le fils) : l'ancien s'en va, le nouveau entre
+            r = await send([{ tbl: 'family_children', uid: id(), op: 'create', before: null, after: { family_id: f2, child_id: jean } }, { tbl: 'family_children', uid: link, op: 'delete', before: { family_id: fam, child_id: pierre }, after: null }]);
+            assert.deepEqual(r.errors, []); assert.deepEqual(links(), ['Jean ← Pierre']);
+            // la même règle quand deux ordinateurs se mélangent tout seuls, et pour un conflit réglé en « prendre l'autre »
+            const src = fs.readFileSync(path.join(appRoot, 'lib/sync_dossier.php'), 'utf8'); assert.match(src, /sync_apply_core\(\$pdo, \$pkg\['changes'\]/); assert.match(src, /'update', \$theirs, \$errors, true\)/);
+        });
+        await step('coffre d’un cousin : la même copie rangée plusieurs fois n’efface pas les plus anciennes ; un fichier abîmé est refusé avec des mots', async () => {
+            const copy = (when, body) => Buffer.concat([Buffer.from(`LCNDA-COFFRE-2\n{"owner":"Louise MAZAUD","created_at":"${when}","base_uid":"${'ab'.repeat(16)}","salt":"x","iv":"y"}\n`), Buffer.alloc(900, body)]);
+            const [A, B, C] = [copy('2026-10-01T10:00:00+00:00', 'a'), copy('2026-11-01T10:00:00+00:00', 'b'), copy('2026-12-01T10:00:00+00:00', 'c')], where = path.join(dir, 'coffre-cousins'), held = () => fs.readdirSync(where).map(f => fs.readFileSync(path.join(where, f)).at(-1)).map(c => String.fromCharCode(c)).sort().join('');
+            fs.rmSync(where, { recursive: true, force: true });
+            for (const f of [A, B, C, C, C]) assert.equal((await upload('vault_store', { file: [f, 'copie.lcnda-coffre'] })).status, 200);
+            assert.equal(held(), 'abc', 'les trois copies différentes sont toujours là'); assert.equal(count('cousin_vault'), 3);
+            assert.equal((await upload('vault_store', { file: [copy('2026-12-20T10:00:00+00:00', 'd'), 'copie.lcnda-coffre'] })).status, 200); assert.equal(held(), 'bcd', 'une nouvelle copie remplace la plus ancienne');
+            for (const f of [Buffer.alloc(0), Buffer.from('bonjour'), A.subarray(0, 60)]) { const r = await upload('vault_store', { file: [f, 'copie.lcnda-coffre'] }); assert.equal(r.status, 422); assert.match(r.body.error, /pas une copie chiffrée|abîmée/); }
+            assert.equal((await upload('vault_open', { file: [A, 'copie.lcnda-coffre'] }, { password: 'une phrase bien longue' })).status, 422); assert.equal(held(), 'bcd');
+        });
+        await step('pack de modèles 3D : un petit ZIP ne prend jamais toute la mémoire ; un modèle mal écrit est laissé de côté avec des mots ; les chemins « \\ » de Windows passent', async () => {
+            const glb = () => { const j = Buffer.from('{"asset":{"version":"2.0"}}'.padEnd(28)), h = Buffer.alloc(20); h.write('glTF'); h.writeUInt32LE(2, 4); h.writeUInt32LE(20 + j.length, 8); h.writeUInt32LE(j.length, 12); h.writeUInt32LE(0x4e4f534a, 16); return Buffer.concat([h, j]); };
+            const pack = async entries => { const up = await upload('house_pack_upload', { file: [zip(entries), 'pack.zip'] }); assert.equal(up.status, 200, JSON.stringify(up.body).slice(0, 200)); const r = await post('house_pack_import', { token: up.body.result.token, paths: up.body.result.items.map(i => i.path), license: 'CC0', finish: true }); assert.equal(r.status, 200, 'le serveur répond : ' + JSON.stringify(r.body).slice(0, 200)); return r.body.result; };
+            let r = await pack([['chaise.gltf', JSON.stringify({ asset: { version: '2.0' }, buffers: Array.from({ length: 60 }, () => ({ uri: 'z.bin' })) })], ['z.bin', Buffer.alloc(25e6)]]); assert.deepEqual(r.errors, ['chaise.gltf : Modèle trop gros (30 Mo au plus).']);
+            r = await pack([['a.gltf', '{"asset":1,"buffers":5,"bufferViews":[3]}'], ['meubles\\table.glb', glb()]]); assert.deepEqual(r.errors, ['a.gltf : Ce glTF est illisible.']); assert.deepEqual(r.items.map(i => i.name), ['Table']);
+            const none = await upload('house_pack_upload', { file: [Buffer.alloc(0), 'pack.zip'] }); assert.match(none.body.error, /pas un ZIP/);
+        });
+        await step('archive abîmée (clé USB qui s’use) : la sauvegarde se rouvre quand même, et ce qui est abîmé est dit — base, photos, arbre d’un paquet', async () => {
+            exec("INSERT INTO persons(id,first_name,last_name,gender) VALUES(1,'Jean','MAZAUD','male'),(2,'Louis','LACOMBE','male')"); exec("INSERT INTO media(title,media_type,filename) VALUES('A','image','aa.jpg'),('B','image','bb.jpg'),('C','document','cc.pdf')");
+            const base0 = path.join(work, 'copie.db'); fs.rmSync(base0, { force: true }); php(`$d=new PDO('sqlite:'.$argv[1]);$d->exec('VACUUM main INTO '.$d->quote($argv[2]));`, DB, base0);
+            // une archive rangée sans compression, puis une lettre changée dedans (l'empreinte de l'archive, elle, ne change pas)
+            const store = entries => { const spec = path.join(work, 'spec.json'), out = path.join(work, 'sauvegarde.zip'); fs.rmSync(out, { force: true }); fs.writeFileSync(spec, JSON.stringify(entries.map(([n, b, m]) => [n, Buffer.from(b).toString('base64'), m || 'store']))); php(`$z=new ZipArchive();$z->open($argv[2],ZipArchive::CREATE);foreach(json_decode(file_get_contents($argv[1]),true) as [$n,$b,$m]){$z->addFromString($n,base64_decode($b));if($m==='store'){$z->setCompressionName($n,ZipArchive::CM_STORE);}}$z->close();`, spec, out); return fs.readFileSync(out); };
+            const swap = (zipped, a, b) => { const o = Buffer.from(zipped), i = o.indexOf(a); assert.ok(i > 0 && a.length === b.length, a); o.write(b, i, 'latin1'); return o; };
+            const jpg = c => Buffer.concat([Buffer.from('ffd8ffe000104a46494600010100000100010000', 'hex'), Buffer.alloc(5000, c), Buffer.from('ffd9', 'hex')]), db0 = fs.readFileSync(base0), good = store([['genealogie.db', db0], ['media/aa.jpg', jpg('a')], ['media/bb.jpg', jpg('b')], ['media/cc.pdf', '%PDF-1.4 ' + 'x'.repeat(4000), 'deflate']]);
+            const open = async b => { fresh(); return upload('import_package', { file: [b, 'sauvegarde.zip'] }); };
+            let r = await open(good); assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.stats.warnings, undefined, 'intacte : rien à dire'); assert.equal(media().length, 3);
+            r = await open(swap(good, 'b'.repeat(40), 'b'.repeat(20) + 'X' + 'b'.repeat(19))); assert.equal(r.status, 200); assert.match(r.body.stats.warnings.join(), /Fichiers abîmés dans cette archive .*: bb\.jpg\./); assert.equal(media().length, 3); assert.deepEqual(names(), ['Jean MAZAUD', 'Louis LACOMBE']);
+            const cut = Buffer.from(good); cut[good.indexOf('media/cc.pdf') + 12] = 0x07; r = await open(cut); assert.equal(r.status, 200, 'un PDF illisible n’empêche pas de retrouver le reste : ' + JSON.stringify(r.body)); assert.match(r.body.stats.warnings.join(), /cc\.pdf/); assert.deepEqual(media(), ['aa.jpg', 'bb.jpg']);
+            r = await open(swap(good, 'LACOMBE', 'LACOMXE')); assert.equal(r.status, 200); assert.match(r.body.stats.warnings.join(), /La base de cette sauvegarde a été abîmée/); assert.equal(count('persons'), 2);
+            const dead = Buffer.from(good); dead.fill(0x55, good.indexOf('SQLite format 3') + 4096, good.indexOf('SQLite format 3') + 40000); r = await open(dead); assert.equal(r.status, 422); assert.match(r.body.error, /Cette sauvegarde est abîmée/); assert.equal(count('persons'), 0); assert.deepEqual(media(), []);
+            // un arbre reçu en paquet : même contrôle
+            fresh(); const pack = store([['arbre.ged', ged('0 @I1@ INDI\n1 NAME Jean /MAZAUD/\n1 SEX M\n0 @I2@ INDI\n1 NAME Louis /DURAND/\n1 SEX M\n')]]);
+            r = await impOk(pack, 'arbre.zip'); assert.ok(!/abîmés/.test(JSON.stringify(r.stats.warnings || [])));
+            fresh(); r = await impOk(swap(pack, 'DURAND', 'DURXND'), 'arbre.zip'); assert.match(JSON.stringify(r.stats.warnings), /Fichiers abîmés dans cette archive .*arbre\.ged/);
+        });
+        await step('médias coupés en route (clé USB retirée, téléchargement interrompu) : gardés, et l’avis le dit ; un fichier entier n’en a jamais', async () => {
+            exec("INSERT INTO persons(id,first_name,last_name,gender) VALUES(1,'Jean','MAZAUD','male')");
+            const made = JSON.parse(php("$i=imagecreatetruecolor(300,200);for($k=0;$k<900;$k++){imagesetpixel($i,mt_rand(0,299),mt_rand(0,199),mt_rand(0,0xffffff));}$o=[];foreach(['jpeg','png','webp'] as $f){ob_start();('image'.$f)($i);$o[$f]=base64_encode(ob_get_clean());}echo json_encode($o);")), B = k => Buffer.from(made[k], 'base64');
+            const box = (t, d) => { const h = Buffer.alloc(8); h.writeUInt32BE(8 + d.length); h.write(t, 4, 'latin1'); return Buffer.concat([h, d]); };
+            const film = Buffer.concat([box('ftyp', Buffer.from('isom\x00\x00\x02\x00isommp41', 'latin1')), box('mdat', Buffer.alloc(4000, 1)), box('moov', Buffer.alloc(300))]), pdf = Buffer.from('%PDF-1.4\n' + '1 0 obj<<>>endobj\n'.repeat(60) + 'startxref\n0\n%%EOF\n');
+            const thumb = B('jpeg').subarray(0, 60), exif = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe1, 0, 68]), Buffer.from('Exif\0\0', 'latin1'), thumb.subarray(0, 58), Buffer.from([0xff, 0xd9]), B('jpeg').subarray(2)]); // une photo avec sa petite vignette, qui a sa propre fin
+            const send = async (b, n) => { const fd = new FormData(); fd.append('files[]', new Blob([b]), n); fd.append('person_id', '1'); fd.append('csrf', csrf); const r = await fetch(base + 'upload.php', { method: 'POST', headers: { Cookie: cookie, 'X-CSRF-Token': csrf }, body: fd }), j = await r.json(); assert.equal(r.status, 200, n + JSON.stringify(j)); return j.notice || ''; };
+            for (const [n, b] of [['photo.jpg', B('jpeg')], ['appareil.jpg', exif], ['carte.png', B('png')], ['tableau.webp', B('webp')], ['film.mp4', film], ['acte.pdf', pdf], ['animee.jpg', Buffer.concat([B('jpeg'), Buffer.alloc(200000, 7)])]]) {
+                assert.equal(await send(b, n), '', n + ' : entier, rien à dire');
+                if (n === 'animee.jpg') continue;
+                for (const k of [.5, .9]) assert.match(await send(b.subarray(0, Math.floor(b.length * k)), n), new RegExp(n.replace('.', '\\.') + ' : Ce fichier semble coupé avant la fin'), `${n} coupé à ${k * 100} %`);
+            }
+            assert.equal(count('media'), 7 + 12, 'les fichiers coupés sont gardés');
+        });
+        await step('livret de famille et proposition d’un cousin : un homonyme relié ne fait de personne son propre ancêtre, ni un couple avec sa propre fiche', async () => {
+            exec("INSERT INTO persons(id,first_name,last_name,gender) VALUES(1,'Jean','MAZAUD','male'),(2,'Marie','DURAND','female'),(3,'Pierre','MAZAUD','male'),(4,'Louis','MAZAUD','male'),(5,'Rose','LACOMBE','female')");
+            exec('INSERT INTO families(id,partner1_id,partner2_id) VALUES(10,1,NULL),(11,3,NULL),(12,4,2)'); exec('INSERT INTO family_children(family_id,child_id) VALUES(10,3),(11,4)'); // Jean → Pierre → Louis, et Louis avec Marie
+            const links = () => sql('SELECT family_id,child_id FROM family_children ORDER BY family_id,child_id').map(x => x.family_id + ':' + x.child_id).join(' ') + ' | ' + count('families'), before = links();
+            const book = async (wife, child, keys) => { let r = await post('save_booklet', { data: { husband: { written_name: 'Louis', person_id: 4 }, wife: { written_name: 'Marie', person_id: wife }, marriage_date: '1880', children: [{ written_name: 'Jean', person_id: child }] } }); assert.equal(r.status, 200, JSON.stringify(r.body)); return post('apply_booklet', { id: r.body.result.id, keys }); };
+            let r = await book(2, 1, ['child:0:parents']);
+            assert.ok(r.status >= 400 && /Jean MAZAUD serait son propre ancêtre/.test(r.body.error), 'le grand-père en enfant : ' + JSON.stringify(r.body)); assert.equal(links(), before);
+            r = await book(4, 5, ['marriage']); assert.ok(r.status >= 400 && /en couple avec sa propre fiche/.test(r.body.error), 'époux et épouse sur la même fiche : ' + JSON.stringify(r.body)); assert.equal(links(), before);
+            r = await book(2, 5, ['child:0:parents']); assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(links(), '10:3 11:4 12:5 | 3', 'un vrai enfant est relié'); exec('DELETE FROM family_children WHERE child_id=5');
+            await post('fc_write', { op: 'refuse', id: 0 }); // les tables des propositions
+            const accept = async (rel, who, link) => { exec(`INSERT INTO fc_proposals(account_id,account_name,kind,person_id,field,new_json,status,created_ts) VALUES(1,'Anne DURAND','personne',${who},'${rel}','{"first_name":"Jean","last_name":"MAZAUD","gender":"male"}','attente',1766000000)`); return post('fc_write', { op: 'accept', id: Number(one('SELECT max(id) AS n FROM fc_proposals').n), choice: 'link', link_to: link }); };
+            for (const [rel, who, link, re, why] of [['enfant', 4, 1, /propre ancêtre/, 'enfant = le grand-père'], ['enfant', 4, 2, /propre ancêtre/, 'enfant = l’épouse'], ['parent', 1, 4, /propre ancêtre/, 'parent = le petit-fils'], ['conjoint', 4, 1, /ancêtre et le descendant/, 'conjoint = le grand-père']]) {
+                r = await accept(rel, who, link); assert.ok(r.status >= 400 && re.test(r.body.error), why + ' : ' + r.status + ' ' + JSON.stringify(r.body)); assert.equal(links(), before, why);
+            }
+            assert.equal(sql("SELECT id FROM fc_proposals WHERE status<>'attente'").length, 0, 'les propositions refusées restent à traiter');
+            r = await accept('enfant', 4, 5); assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(links(), '10:3 11:4 12:5 | 3', 'une bonne fiche est reliée');
+        });
     } finally {
         try { proc.kill('SIGKILL'); } catch (_) { /* déjà arrêté */ }
         try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (_) { /* rien */ }

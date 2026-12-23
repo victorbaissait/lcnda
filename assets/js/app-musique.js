@@ -165,7 +165,7 @@
         return A().card(index, T('🎵 Sa musique'), '', `<div class="mm-pblock" data-mm-person="${Number(p.id)}"></div>`, 'span-12').replace('<section class="card ', '<section hidden class="card ');
     };
     const REASON = {favorite: '⭐', wedding: '💍', played: '🎻', sung: '🎤', danced: '💃', country: '🗺️', youth: '🌱', other: '📝'};
-    (ext.afterPerson = ext.afterPerson || []).push(() => {
+    (ext.afterPerson = ext.afterPerson || []).push(detail => {
         document.querySelectorAll('#workspace [data-mm-person]').forEach(async h => {
             const pid = Number(h.dataset.mmPerson); let d;
             try { d = await A().api('musique', {op: 'person', id: pid}); } catch (_) { return; }

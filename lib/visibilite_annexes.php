@@ -41,6 +41,9 @@ const VIS_ANNEX_SQL = [
     'custom_list_rows' => ['person' => "(row_key LIKE 'p:%' AND CAST(substr(row_key,3) AS INTEGER) IN (SELECT id FROM temp.vis_hid_person))", 'event' => "(row_key LIKE 'e:%' AND CAST(substr(row_key,3) AS INTEGER) IN (SELECT id FROM temp.vis_hid_event))"],
     // un foyer recensé dont toutes les personnes reliées sont cachées
     'census_records' => ['person' => "(id IN (SELECT census_id FROM main.census_members WHERE person_id IN (SELECT id FROM temp.vis_hid_person)) AND id NOT IN (SELECT census_id FROM main.census_members WHERE person_id IS NOT NULL AND person_id NOT IN (SELECT id FROM temp.vis_hid_person)))"],
+    // la position GPS d'une photo prise dans un lieu confidentiel
+    'photo_media_geo' => ['place' => '(media_id IN (SELECT id FROM main.media WHERE place_id IN (SELECT id FROM temp.vis_hid_place)))'],
+    'photo_map_items' => ['place' => '(media_id IN (SELECT id FROM main.media WHERE place_id IN (SELECT id FROM temp.vis_hid_place)))'],
     'dismissed_issues' => ['person' => "EXISTS (SELECT 1 FROM json_each(CASE WHEN json_valid('[' || people || ']') THEN '[' || people || ']' ELSE '[]' END) j WHERE CAST(j.value AS INTEGER) IN (SELECT id FROM temp.vis_hid_person))"],
 ];
 /** jamais touchées ici : les tables de base (leurs vues sont dans lib/visibilite.php et lib/heritage_tools.php) */
@@ -60,6 +63,8 @@ const VIS_ANNEX_PARENTS = [
 /** la ligne reste, sans ce qui dit où est un lieu confidentiel, ou qui est une personne cachée : table => [colonne du n°, sorte, colonnes vidées] */
 const VIS_ANNEX_BLANK = ['events' => ['place_id', 'place', ['address' => "''", 'precise_lat' => 'NULL', 'precise_lon' => 'NULL', 'former_place_name' => "''", 'former_country' => "''"]],
     'census_records' => ['place_id', 'place', ['address' => "''", 'precise_lat' => 'NULL', 'precise_lon' => 'NULL']],
+    // la photo d'une marque ou d'une observation d'animal : la ligne reste, sans la photo
+    'animal_marks' => ['media_id', 'media', ['media_id' => 'NULL']], 'animal_observations' => ['media_id', 'media', ['media_id' => 'NULL']],
     'family_objects' => ['holder_person_id', 'person', ['holder_text' => "''", 'location_text' => "''"]],
     'child_placements' => ['nurse_person_id', 'person', ['nurse_name' => "''"]]];
 /** une lecture suit leur ordre d'écriture (rowid), qu'une vue n'a pas : il est donné comme une colonne */
@@ -164,6 +169,7 @@ function vis_annex_hidden(PDO $pdo): array
     if (isset($temp['media'])) {
         $on['media'] = vis_hid_fill($pdo, 'media', 'SELECT c.id FROM (' . ($vis ? "SELECT entity_id AS id FROM $V WHERE entity_type='media' AND (confidential=1 OR masked=1)" : 'SELECT NULL AS id WHERE 0')
             . ($has('media_links') ? " UNION SELECT l.media_id FROM main.media_links l WHERE {$out('l')}" : '')
+            . (!empty($on['place']) && vis_has_col($pdo, 'media', 'place_id') ? ' UNION SELECT id FROM main.media WHERE place_id IN (SELECT id FROM temp.vis_hid_place)' : '')
             . ($pers && vis_has_col($pdo, 'persons', 'portrait_media_id') ? ' UNION SELECT portrait_media_id FROM main.persons WHERE portrait_media_id IS NOT NULL AND id IN (SELECT id FROM temp.vis_hid_person)' : '')
             . ') c WHERE NOT EXISTS (SELECT 1 FROM media m WHERE m.id=c.id)');
     }
@@ -194,7 +200,7 @@ function vis_annex_shadow(PDO $pdo): bool
                 if ($kind === null || !isset($cols[$c], $kinds[$kind]) || $c === (VIS_ANNEX_BLANK[$t][0] ?? '')) { continue; }
                 $drop[$t][] = $in("\"$c\"", $kind);
             }
-            foreach (VIS_ANNEX_SQL[$t] ?? [] as $kind => $sql) { if (isset($kinds[$kind])) { $drop[$t][] = $sql; } }
+            foreach (VIS_ANNEX_SQL[$t] ?? [] as $kind => $sql) { if (isset($kinds[$kind]) && ($kind !== 'place' || vis_has_col($pdo, 'media', 'place_id'))) { $drop[$t][] = $sql; } }
             foreach (VIS_ANNEX_PAIRS as [$tc, $ic]) {
                 if (!isset($cols[$tc], $cols[$ic])) { continue; }
                 foreach (VIS_ANNEX_WORDS as $kind => $words) { if (isset($kinds[$kind])) { $drop[$t][] = "(COALESCE(\"$tc\",'') IN ('" . implode("','", $words) . "') AND " . $in("\"$ic\"", $kind) . ')'; } }

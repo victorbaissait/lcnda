@@ -244,16 +244,23 @@
     let saveQ = Promise.resolve();
     /** une écriture du réglage (perso_save) mise dans la file : enregistrements, ↶ Annuler et ↷ Rétablir passent les uns après les autres */
     const queued = fn => { const run = saveQ.then(fn); saveQ = run.catch(() => {}); return run; };
-    function save(mut, msg, opts = {}) { return queued(() => saveNow(mut, msg, opts)); }
-    async function saveNow(mut, msg, {quiet = false, redraw = true} = {}) {
+    // l'enquête est celle du geste : si une autre est ouverte pendant l'attente, le changement va quand même dans la bonne
+    function save(mut, msg, opts = {}) { const c = cur; return queued(() => saveNow(cur.id === c.id ? cur : c, mut, msg, opts)); }
+    async function saveNow(c, mut, msg, {quiet = false, redraw = true} = {}) {
         if (kiosk()) { toast(T('Mode consultation : rien ne peut être modifié.'), 'error'); return false; }
-        const id = cur.id, before = clone(cur.perso), next = fixPerso(clone(cur.perso));
+        const id = c.id, before = clone(c.perso), next = fixPerso(clone(c.perso)); let after = next;
         mut(next);
         try { await post('perso_save', {investigation_id: id, perso: next}); } catch (error) { toast(error.message, 'error'); return false; }
-        if (cur.id === id) cur.perso = next;
-        const again = p => queued(async () => { await post('perso_save', {investigation_id: id, perso: p}); if (cur.id === id) { cur.perso = clone(p); await cur.ctx?.reload?.(); } }); // ↶ / ↷ : dans la file aussi
-        if (!quiet) undoToast(msg, {undo: () => again(before), redo: () => again(next)});
-        if (redraw) await cur.ctx?.reload?.();
+        c.perso = next; if (cur.id === id) cur.perso = next;
+        // ↶ / ↷ : dans la file aussi ; si d'autres changements ont suivi, seul ce geste est repris (UI.undoOnly), le reste est gardé
+        const full = (p, q) => { const o = clone(p); Object.keys(q).forEach(k => { if (!(k in o)) own(o, k); }); return o; }; // une clé pas encore écrite vaut son défaut
+        const again = (from, to) => queued(async () => {
+            const now = fixPerso(clone(cur.id === id ? cur.perso : (await get('detail', {id})).extras?.perso));
+            const p = JSON.stringify(now) === JSON.stringify(from) ? clone(to) : fixPerso(UI().undoOnly(now, full(from, to), full(to, from)));
+            await post('perso_save', {investigation_id: id, perso: p}); if (cur.id === id) { cur.perso = clone(p); await cur.ctx?.reload?.(); }
+        });
+        if (!quiet) undoToast(msg, {undo: () => again(after, before), redo: () => again(before, after)});
+        if (redraw && cur.id === id) { await cur.ctx?.reload?.(); if (cur.id === id) after = clone(cur.perso); } // le serveur a pu remettre un texte en forme
         return true;
     }
     /** une partie du réglage, détachée du défaut : la valeur en cours (eff) recopiée dans l'enquête puis changée */
@@ -1070,6 +1077,7 @@
         bind(page, ctx);
         resolveCotes(page);
         loadAuto(page, ctx).then(() => resolveCotes(page)).catch(error => console.error(error));
+        if (!ro) typedBack(page, id);
     }
     function paintJournal(page, e, data, ro) {
         const jb = page.querySelector('[data-enq-blk="journal"]'); if (!jb) return;
@@ -1152,13 +1160,25 @@
             undoToast(T('Source « {t} » ajoutée à la base', {t: docTitle(line).slice(0, 60)}), {undo: async () => { await post('undo_source', {source_id: r.id}); if (cur.id === id) await save(p => { if (p.docs?.[key]) delete p.docs[key].source; }, '', {quiet: true}); }});
         } catch (error) { toast(error.message, 'error'); } finally { docBusy.delete(key); }
     }
-    /** ✎ écrire sur la page : la question, ce que je sais (mise en forme et @mentions), les documents, un cadre texte */
-    function openEditor(host, {value, rich: withRich, save: onSave, label, hint = ''}) {
+    // ✎ les cases ouvertes, pas encore enregistrées : « enquête|bouton » → la case. La page se redessine (un autre geste) ou un autre écran s'ouvre :
+    // au dessin suivant de cette enquête, elles se rouvrent avec ce qui est tapé
+    const typed = new Map(); let typedAgain = false;
+    function typedBack(page, id) {
+        for (const [k, old] of [...typed]) {
+            const at = k.indexOf('|'); if (Number(k.slice(0, at)) !== id || page.contains(old)) continue;
+            typed.delete(k); if (old.value === old.defaultValue) continue;
+            typedAgain = true; try { page.querySelector(k.slice(at + 1))?.click(); } finally { typedAgain = false; }
+            const ta = typed.get(k); if (ta) ta.value = old.value; else typed.set(k, old); // (bloc caché pour l'instant : gardé)
+        }
+    }
+    window.addEventListener('beforeunload', ev => { if ([...typed.values()].some(ta => ta.value !== ta.defaultValue)) { ev.preventDefault(); ev.returnValue = ''; } }); // comme une fenêtre de saisie (app.js)
+    /** ✎ écrire sur la page : la question, ce que je sais (mise en forme et @mentions), les documents, un cadre texte. from : le bouton qui ouvre la case ; max : la place prévue */
+    function openEditor(host, {value, rich: withRich, save: onSave, label, hint = '', from = '', max = 60000}) {
         if (kiosk() || !host || host.querySelector('.enq-editor')) return;
-        const old = host.innerHTML;
+        const old = host.innerHTML, key = `${cur.id}|${from}`;
         host.innerHTML = `<div class="enq-editor">${withRich ? `<div class="enq-rt-tools" role="toolbar" aria-label="${esc(T('Mise en forme'))}"><button type="button" data-rt="b" title="${esc(T('Gras'))}" aria-label="${esc(T('Gras'))}"><b>G</b></button><button type="button" data-rt="i" title="${esc(T('Italique'))}" aria-label="${esc(T('Italique'))}"><i>I</i></button><button type="button" data-rt="ul" title="${esc(T('Liste'))}" aria-label="${esc(T('Liste'))}">•</button><button type="button" data-rt="ol" title="${esc(T('Liste numérotée'))}" aria-label="${esc(T('Liste numérotée'))}">1.</button><button type="button" data-rt="a" title="${esc(T('Lien'))}" aria-label="${esc(T('Lien'))}">🔗</button><button type="button" data-rt="at" title="${esc(T('Mentionner une personne ou un lieu de la base'))}" aria-label="${esc(T('Mentionner une personne ou un lieu de la base'))}">@</button></div>` : ''}<textarea rows="${Math.min(14, Math.max(4, String(value || '').split('\n').length + 1))}" aria-label="${esc(label)}">${esc(value || '')}</textarea><div class="enq-mention-list" hidden role="listbox"></div><small class="muted">${esc(hint || T(withRich ? '**gras**, *italique*, « - » pour une liste, @ pour une personne ou un lieu de la base' : 'Un document par ligne, avec son adresse'))}</small><div class="enq-editor-acts"><button type="button" class="button small secondary" data-ed-x>${esc(T('Annuler'))}</button><button type="button" class="button small" data-ed-ok>${esc(T('Enregistrer'))}</button></div></div>`;
         const ta = host.querySelector('textarea'), list = host.querySelector('.enq-mention-list');
-        ta.focus();
+        if (from) typed.set(key, ta); if (!typedAgain) ta.focus();
         const wrap = (a, b, ph) => { const s = ta.selectionStart, en = ta.selectionEnd, sel = ta.value.slice(s, en) || ph; ta.setRangeText(a + sel + b, s, en, 'end'); if (!ta.value.slice(s, en - 0)) { ta.selectionStart = s + a.length; ta.selectionEnd = s + a.length + sel.length; } ta.focus(); };
         const linePrefix = p => { const s = ta.selectionStart, ls = ta.value.lastIndexOf('\n', s - 1) + 1; ta.setRangeText(p, ls, ls, 'end'); ta.focus(); };
         host.querySelector('.enq-rt-tools')?.addEventListener('click', ev => {
@@ -1192,8 +1212,14 @@
         };
         if (withRich) ta.addEventListener('input', () => { clearTimeout(t); t = setTimeout(mention, 180); });
         ta.addEventListener('keydown', ev => { if (ev.key === 'Escape') { if (!list.hidden) { list.hidden = true; ev.stopPropagation(); } } if (ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) host.querySelector('[data-ed-ok]').click(); });
-        host.querySelector('[data-ed-x]').addEventListener('click', () => { host.innerHTML = old; });
-        host.querySelector('[data-ed-ok]').addEventListener('click', async ev => { ev.currentTarget.disabled = true; try { await onSave(ta.value.replace(/\s+$/, '')); } catch (error) { ev.currentTarget.disabled = false; toast(error.message, 'error'); } });
+        host.querySelector('[data-ed-x]').addEventListener('click', () => { typed.delete(key); host.innerHTML = old; });
+        host.querySelector('[data-ed-ok]').addEventListener('click', async ev => {
+            const btn = ev.currentTarget, v = ta.value.replace(/\s+$/, ''), nf = n => n.toLocaleString(window.LCNDA_I18N?.locale?.() || 'fr-FR');
+            if (v.length > max) return toast(T('Texte trop long ({n} signes) : {max} au plus.', {n: nf(v.length), max: nf(max)}), 'error');
+            const again = () => { btn.disabled = false; if (from) typed.set(key, ta); }; // 💾 pas enregistré : le texte reste, « Enregistrer » se reclique
+            btn.disabled = true; typed.delete(key);
+            try { if (await onSave(v) === false) again(); } catch (error) { again(); toast(error.message, 'error'); }
+        });
     }
     async function saveText(field, value) {
         const id = cur.id, reload = cur.ctx?.reload;
@@ -1605,7 +1631,7 @@
             if (d.enqTreeFind) { const title = d.title || T('Trouver un ancêtre'); return addPiste({kind: 'lead', title, url: ''}); }
             if (d.enqPreuve !== undefined) return ext.preuve?.chooseQuestion?.(Number(ctx.inv.person_id));
             if (d.enqPcolor) { const c = d.enqPcolor; return saveBx('postit', v => ({...obj(v), color: c}), T('Couleur du post-it changée')); }
-            if (d.enqPostitEdit !== undefined) { const host = page.querySelector('[data-enq-xb="postit"] [data-enq-postit]'); const pv = obj(E().bx.postit); return openEditor(host, {value: pv.text || '', rich: false, hint: T('Une note courte'), label: T('Post-it'), save: v => saveBx('postit', x => ({...obj(x), text: v.slice(0, 2000)}), T('Post-it enregistré'))}); }
+            if (d.enqPostitEdit !== undefined) { const host = page.querySelector('[data-enq-xb="postit"] [data-enq-postit]'); const pv = obj(E().bx.postit); return openEditor(host, {value: pv.text || '', rich: false, from: '[data-enq-postit-edit]', max: 2000, hint: T('Une note courte'), label: T('Post-it'), save: v => saveBx('postit', x => ({...obj(x), text: v.slice(0, 2000)}), T('Post-it enregistré'))}); }
             if (d.enqBxDel) { const [k, iid] = d.enqBxDel.split(':'); const lab = {letters: T('Courrier retiré'), family_q: T('Question retirée'), links: T('Lien retiré'), proscons: T('Hypothèse retirée')}[k] || T('Ligne retirée'); return saveBx(k, v => arr(v).filter(x => String(x.id) !== iid), lab); }
             if (d.enqPcDel) { const [hid, iid] = d.enqPcDel.split(':'); return saveBx('proscons', v => arr(v).map(h => (String(h.id) === hid ? {...h, items: arr(h.items).filter(x => String(x.id) !== iid)} : h)), T('Indice retiré')); }
             if (d.enqOrg !== undefined) { t.closest('details')?.removeAttribute('open'); if (editing.has(id)) editing.delete(id); else editing.add(id); return ctx.reload(); }
@@ -1626,8 +1652,8 @@
             if (d.enqBfold) { const k = d.enqBfold; return save(p => { const L = own(p, 'layout'); L.folded = L.folded.includes(k) ? L.folded.filter(x => x !== k) : [...L.folded, k]; }, '', {quiet: true}); }
             if (d.enqCedit) return openCustomDialog(d.enqCedit);
             if (d.enqFold) { const k = d.enqFold, c = custIn(e().custom, k); if (!c) return; const on = !c.fold, m = MORE.find(x => x[0] === FOLD[c.kind]); return save(p => { const x = custOf(p, k); if (x) x.fold = on; }, T(on ? '« {b} » montré dans ce bloc' : '« {b} » retiré de ce bloc', {b: m ? T(m[2]) : ''})); } // ⇄
-            if (d.enqText) { const f = d.enqText, host = t.closest('.enq-sum')?.querySelector('.enq-sum-body'); return openEditor(host, {value: ctx.inv[f] || '', rich: f === 'known_facts', label: f, save: v => saveText(f, v)}); }
-            if (d.enqCtext) { const k = d.enqCtext, c = custIn(e().custom, k), host = page.querySelector(`[data-enq-cbody="${CSS.escape(k)}"]`); return openEditor(host, {value: c?.text || '', rich: true, label: c?.title || '', save: v => save(p => { const x = custOf(p, k); if (x) x.text = v.slice(0, 60000); }, T('Cadre « {t} » enregistré', {t: c?.title || ''}))}); }
+            if (d.enqText) { const f = d.enqText, host = t.closest('.enq-sum')?.querySelector('.enq-sum-body'); return openEditor(host, {value: ctx.inv[f] || '', rich: f === 'known_facts', from: `[data-enq-text="${f}"]`, label: f, save: v => saveText(f, v)}); }
+            if (d.enqCtext) { const k = d.enqCtext, c = custIn(e().custom, k), host = page.querySelector(`[data-enq-cbody="${CSS.escape(k)}"]`); return openEditor(host, {value: c?.text || '', rich: true, from: `[data-enq-ctext="${k}"]`, label: c?.title || '', save: v => save(p => { const x = custOf(p, k); if (x) x.text = v.slice(0, 60000); }, T('Cadre « {t} » enregistré', {t: c?.title || ''}))}); }
             if (d.enqCiDel !== undefined) { const k = t.closest('[data-enq-cbody]').dataset.enqCbody, i = Number(d.enqCiDel); return save(p => { const x = custOf(p, k); if (x && Array.isArray(x.items)) x.items.splice(i, 1); }, T('Ligne retirée')); }
             if (d.enqDocPiste) { const line = docLines(ctx.inv.documents).find(l => hash(l) === d.enqDocPiste); if (!line) return; const u = cleanUrl(docUrl(line)); return addPiste({kind: u ? 'link' : 'document', title: docTitle(line), url: u, cote: cotesIn(line)[0] || '', docKey: d.enqDocPiste}); }
             if (d.enqDocSource) return docToSource(d.enqDocSource);

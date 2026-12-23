@@ -187,8 +187,9 @@
 
     /* ═════════ 🌿 Tige et feuilles : chaque valeur écrite (tige = les dizaines, feuille = l'unité) ═════════ */
     function stemleaf(spec, W, fs) {
-        const o = spec.o || {}, unit = [1, 10, 100].includes(n0(o.unit)) ? n0(o.unit) : 10, list = rowsOf(spec).map(r => ({g: str(r.group, 30), v: num(r.value)})).filter(r => Number.isFinite(r.v));
+        const o = spec.o || {}, list = rowsOf(spec).map(r => ({g: str(r.group, 30), v: num(r.value)})).filter(r => Number.isFinite(r.v)); let unit = [1, 10, 100].includes(n0(o.unit)) ? n0(o.unit) : 10;
         if (!list.length) return empty(W, fs, 'Une ligne par valeur (un âge au décès, un nombre d’enfants…) ; deux groupes : dos à dos.');
+        for (const vs = list.map(r => r.v), span = Math.max(...vs) - Math.min(...vs); span / unit > 1000;) unit *= 10; // un nombre énorme (une faute de frappe) : des tiges plus larges, jamais des millions de lignes
         const groups = [...new Set(list.map(r => r.g))].slice(0, 2), two = groups.length === 2 && o.back !== false;
         const leafOf = v => Math.floor(Math.abs(v) / (unit / 10)) % 10, stemOf = v => Math.floor(v / unit);
         const stems = []; const s0 = Math.min(...list.map(r => stemOf(r.v))), s1 = Math.max(...list.map(r => stemOf(r.v))); for (let s = s0; s <= s1; s++) stems.push(s);
@@ -273,9 +274,10 @@
             H = 8 + Math.ceil(k / across) * step;
         } else {
             const cw = Math.max(perRow * step + fs, (W - 8) / Math.max(1, cols.length)), base = clamp(n0(o.height) || 0, 0, 1600);
-            let maxRows = 0; const stacks = cols.map(c => { const items = []; groups.forEach(g => { const n = Math.round(list.filter(r => r.col === c && r.g === g).reduce((s, r) => s + r.v, 0) / per); for (let i = 0; i < n; i++) items.push(g); }); maxRows = Math.max(maxRows, Math.ceil(items.length / perRow)); return items; });
+            // 3 000 points au plus par colonne (une population tapée ici en demanderait des millions) ; le nombre écrit au-dessus reste le vrai
+            let maxRows = 0; const stacks = cols.map(c => { const items = []; let all = 0; groups.forEach(g => { const n = Math.round(list.filter(r => r.col === c && r.g === g).reduce((s, r) => s + r.v, 0) / per); all += n; for (let i = 0; i < n && items.length < 3000; i++) items.push(g); }); maxRows = Math.max(maxRows, Math.ceil(items.length / perRow)); return {items, all}; });
             const bottom = Math.max(base - fs * 2, maxRows * step + 6);
-            stacks.forEach((items, ci) => { const x0 = 4 + ci * cw + (cw - perRow * step) / 2; items.slice(0, 3000).forEach((g, i) => { svg += dot(x0 + (i % perRow) * step, bottom - (Math.floor(i / perRow) + 1) * step, colOf(g), tip(`${cols[ci]} · ${g}`)); }); svg += T(4 + ci * cw + cw / 2, bottom + fs * .9, cut(cols[ci], cw - 4, fs * .78), {size: fs * .78, anchor: 'middle'}) + (o.values !== false ? T(4 + ci * cw + cw / 2, bottom - (Math.ceil(items.length / perRow)) * step - fs * .6, String(items.length * per), {size: fs * .72, anchor: 'middle', op: .7}) : ''); });
+            stacks.forEach(({items, all}, ci) => { const x0 = 4 + ci * cw + (cw - perRow * step) / 2; items.forEach((g, i) => { svg += dot(x0 + (i % perRow) * step, bottom - (Math.floor(i / perRow) + 1) * step, colOf(g), tip(`${cols[ci]} · ${g}`)); }); svg += T(4 + ci * cw + cw / 2, bottom + fs * .9, cut(cols[ci], cw - 4, fs * .78), {size: fs * .78, anchor: 'middle'}) + (o.values !== false ? T(4 + ci * cw + cw / 2, bottom - (Math.ceil(items.length / perRow)) * step - fs * .6, String(all * per), {size: fs * .72, anchor: 'middle', op: .7}) : ''); });
             H = bottom + fs * 1.8;
         }
         return {h: Math.max(n0(o.height), H), svg, legend: groups.filter(g => g !== '·').map(g => ({label: g, color: colOf(g)})), desc: per > 1 ? i18n('Un point = {n}.', {n: String(per)}) : i18n('Un point = une personne.')};

@@ -1767,6 +1767,43 @@
     }
     UI.undoHistory = () => hist.map(e => ({id: e.id, label: e.label, at: e.at, state: e.state, canUndo: canUndo(e), canRedo: canRedo(e)}));
     UI.undoHistoryUndo = undoUpTo; UI.undoHistoryRedo = redoUpTo;
+    /** ↶ d'un seul geste quand d'autres ont suivi : dans l'état d'aujourd'hui (now), remet ce que CE geste a changé (from = juste après lui, to = juste avant ; l'inverse pour ↷) et rien d'autre.
+     *  Objets : clé par clé ; listes : chaque élément suivi par son id (ou sa clé, ou son contenu). Un texte encore changé depuis n'est jamais écrasé : une erreur le dit. */
+    UI.undoOnly = function only(now, from, to) {
+        const J = JSON.stringify, box = x => x !== null && typeof x === 'object', list = Array.isArray;
+        if (J(from) === J(to)) return now;
+        if (J(now) === J(from) || J(now) === J(to)) return to;
+        if (list(now) && list(from) && list(to)) {
+            const ids = a => { const seen = {}; return a.map(x => { const k = String((box(x) ? x.id ?? x.key : null) ?? J(x)), n = seen[k] = (seen[k] || 0) + 1; return n > 1 ? `${k}#${n}` : k; }); };
+            const N = ids(now), F = ids(from), T = ids(to), n = now.length;
+            // des lignes sans numéro (un tableau), autant qu'avant, dont ce geste a changé le contenu : ligne par ligne
+            if (n === from.length && n === to.length && ![now, from, to].some(a => a.some(x => box(x) && (x.id ?? x.key) !== undefined)) && [...F].sort().join('\n') !== [...T].sort().join('\n')
+                && N.every((k, i) => k === F[i] || (!F.includes(k) && !T.includes(k)))) return now.map((x, i) => only(x, from[i], to[i]));
+            let out = N.filter(k => !F.includes(k) || T.includes(k));
+            T.forEach((k, i) => { if (F.includes(k) || out.includes(k)) return; let p = -1; for (let j = i - 1; j >= 0 && p < 0; j--) p = out.indexOf(T[j]); out.splice(p + 1, 0, k); });
+            if (T.filter(k => F.includes(k)).join('\n') !== F.filter(k => T.includes(k)).join('\n')) { // ce geste avait changé l'ordre
+                const old = out, rest = old.filter(k => !T.includes(k)); out = T.filter(k => old.includes(k));
+                rest.forEach(k => { let p = -1; for (let j = old.indexOf(k) - 1; j >= 0 && p < 0; j--) p = out.indexOf(old[j]); out.splice(p + 1, 0, k); });
+            }
+            return out.map(k => { const n = N.indexOf(k), f = F.indexOf(k), x = T.indexOf(k); return n < 0 ? to[x] : f >= 0 && x >= 0 ? only(now[n], from[f], to[x]) : now[n]; });
+        }
+        if (box(now) && box(from) && box(to) && !list(now) && !list(from) && !list(to)) {
+            const out = {...now};
+            for (const k of new Set([...Object.keys(from), ...Object.keys(to)])) { const v = only(now[k], from[k], to[k]); if (v === undefined) delete out[k]; else out[k] = v; }
+            return out;
+        }
+        if (typeof now === 'string' && now.length > 40) throw new Error(i18n('d’autres changements ont suivi : annule d’abord les plus récents (🕘 Historique)'));
+        return to;
+    };
+    /** la même chose pour une case gardée sur cet ordinateur (localStorage : texte, JSON ou non, null si elle n'existe pas) */
+    UI.undoOnlyRaw = (now, from, to) => {
+        if (from === to) return now;
+        if (now === from || now === to) return to;
+        const box = x => x !== null && typeof x === 'object', read = t => { try { return t === null || t === undefined ? null : JSON.parse(t); } catch (_) { return null; } };
+        const n = read(now); let f = read(from), t = read(to); const none = Array.isArray(f ?? t) ? [] : {};
+        if (from == null) f = none; if (to == null) t = none;
+        return box(n) && box(f) && box(t) ? JSON.stringify(UI.undoOnly(n, f, t)) : to;
+    };
     UI.openUndoHistory = () => {
         if (histDlg?.open) { paintHist(); return histDlg; }
         histDlg?.remove();

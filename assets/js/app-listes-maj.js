@@ -119,10 +119,10 @@
                     · <button type="button" class="button small" data-dmaj-apply>${esc(T('Mettre à jour ({s})', {s: fmtSize(dl)}))}</button></p>
                     <p class="dmaj-lic"><small class="muted">${esc(T('Source : {s}', {s: rem.source || '—'}))} · ${esc(T('Licence : {l}', {l: rem.licence || '—'}))}${rem.url ? ` · <a href="${esc(rem.url)}" target="_blank" rel="noopener">↗</a>` : ''} · ${esc(T('Téléchargé depuis GitHub, vérifié (sha256) ; l’ancienne version est gardée.'))}</small></p>${wdBtn ? `<p>${wdBtn}</p><p class="dmaj-wd" data-dmaj-wd-res hidden></p>` : ''}`;
                 res.querySelector('[data-dmaj-apply]').addEventListener('click', async ev => {
-                    ev.currentTarget.disabled = true;
+                    const btn = ev.currentTarget; btn.disabled = true;
                     const ok = await applyPacks(newer.map(([id]) => id), {label: line.closest('[data-ld-page]')?.querySelector('h1,h2')?.textContent?.trim() || ''});
                     if (ok) { res.innerHTML = `<p class="dmaj-ok" data-dmaj-done>✓ ${esc(T('Mis à jour.'))} <button type="button" class="dmaj-link" data-dmaj-reload>↻ ${esc(T('Recharger la liste'))}</button></p>`; res.querySelector('[data-dmaj-reload]').addEventListener('click', () => location.reload()); refreshLine(line); }
-                    else ev.currentTarget.disabled = false;
+                    else btn.disabled = false;
                 });
             }
             res.querySelector('[data-dmaj-wd]')?.addEventListener('click', ev => wikidataCount(ev.currentTarget.dataset.dmajWd, res.querySelector('[data-dmaj-wd-res]')));

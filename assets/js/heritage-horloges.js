@@ -453,7 +453,7 @@
             if (e.target.closest('[data-hz-add]')) return addDialog(again);
             if (e.target.closest('[data-hz-style-open]')) return styleDialog(null, again);
             const th = e.target.closest('.hz-cmp thead th'); if (th && /^\d+$/.test(th.textContent)) { cmpHour = Number(th.textContent); return again(); }
-            const del = e.target.closest('[data-hz-del]'); if (del) { const before = mine(), gone = before.find(c => c.id === del.dataset.hzDel); saveMine(before.filter(c => c.id !== gone.id)); again(); A().undoToast?.(T('« {n} » retirée', {n: gone.name}), {undo: () => { saveMine(before); again(); }}); return; }
+            const del = e.target.closest('[data-hz-del]'); if (del) { const before = mine(), gone = before.find(c => c.id === del.dataset.hzDel); if (!gone) return; const after = before.filter(c => c.id !== gone.id); saveMine(after); again(); A().undoToast?.(T('« {n} » retirée', {n: gone.name}), {undo: () => { saveMine(window.LCNDA_UI.undoOnly(mine(), after, before)); again(); }}); return; }
             const mv = e.target.closest('[data-hz-up],[data-hz-down]'); if (mv) { const l = mine(), i = Number(mv.dataset.hzUp ?? mv.dataset.hzDown), j = mv.dataset.hzUp !== undefined ? i - 1 : i + 1; [l[i], l[j]] = [l[j], l[i]]; saveMine(l); again(); }
         });
     }

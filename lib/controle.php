@@ -128,7 +128,8 @@ function controle_signature(PDO $pdo, array $th): string
     unset($th['banner']);
     $ch = ''; // 🏛 le contrôle des communes de l'époque, allumé ou éteint (Réglages)
     try { $ch = (string) ($pdo->query("SELECT value FROM app_settings WHERE key='genealogie-commune-histoire'")->fetchColumn() ?: ''); } catch (Throwable $_) {}
-    return md5(json_encode([$row, $th, CONTROLE_VERSION, $ch]));
+    $vis = function_exists('vis_filter_sig') ? vis_filter_sig($pdo) : ''; // 🙈 un invité ne relit pas le résultat de l'ordinateur (il contient des noms), ni l'inverse
+    return md5(json_encode($vis === '' ? [$row, $th, CONTROLE_VERSION, $ch] : [$row, $th, CONTROLE_VERSION, $ch, $vis]));
 }
 function controle_signature_row(PDO $pdo): array
 {

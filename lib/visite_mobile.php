@@ -412,7 +412,10 @@ function visite_import_undo(PDO $pdo, array $d): array
 }
 function vm_undo_media(PDO $pdo, mixed $ids): void
 {
+    require_once __DIR__ . '/media_sert_ailleurs.php';
+    $used = media_sert_ailleurs($pdo, compl_ids($ids, 2000), ['media_links', 'archive_digest_media']); // servie ailleurs depuis (portrait, album, recueil…) : elle reste
     foreach (compl_ids($ids, 2000) as $mid) {
+        if (isset($used[$mid])) { continue; }
         $s = $pdo->prepare('SELECT filename FROM media WHERE id=?'); $s->execute([$mid]); $f = basename((string) $s->fetchColumn());
         $pdo->prepare('DELETE FROM media_links WHERE media_id=?')->execute([$mid]);
         if (compl_has($pdo, 'archive_digest_media')) { $pdo->prepare('DELETE FROM archive_digest_media WHERE media_id=?')->execute([$mid]); }

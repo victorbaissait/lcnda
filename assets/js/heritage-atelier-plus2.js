@@ -305,7 +305,7 @@
                 d.querySelector('[data-ap2-hide]').addEventListener('change', e => hide(e.target.checked));
                 d.querySelector('[data-ap2-pack]').addEventListener('click', () => { const reader = d.querySelector('[data-ap2-reader]').value.trim(); dlText(D().packageText({title, source: $('[data-tx="source"]')?.value || '', date: $('[data-tx="date_text"]')?.value || '', place: $('[data-tx="place"]')?.value || '', lines: n, reader}), `${A().safeExportFilename ? A().safeExportFilename(title, 'acte') : 'acte'} - ${i18n('seconde lecture')}.txt`); });
                 d.querySelector('[data-ap2-load]').addEventListener('click', () => d.querySelector('[data-ap2-file]').click());
-                d.querySelector('[data-ap2-file]').addEventListener('change', async e => { const f = e.target.files?.[0]; if (!f) return; const r = D().parsePackage(await f.text()); d.querySelector('[data-ap2-second]').value = r.body; if (r.reader && !d.querySelector('[data-ap2-reader]').value.trim()) d.querySelector('[data-ap2-reader]').value = r.reader; e.target.value = ''; });
+                d.querySelector('[data-ap2-file]').addEventListener('change', async e => { const f = e.target.files?.[0]; if (!f) return; const r = D().parsePackage(window.LCNDA_SHEET?.decodeBytes ? window.LCNDA_SHEET.decodeBytes(await f.arrayBuffer()).text : await f.text()); /* accents du Bloc-notes de Windows */ d.querySelector('[data-ap2-second]').value = r.body; if (r.reader && !d.querySelector('[data-ap2-reader]').value.trim()) d.querySelector('[data-ap2-reader]').value = r.reader; e.target.value = ''; });
                 setTimeout(() => d.querySelector('[data-ap2-reader]')?.focus(), 30);
             },
             onSubmit: async f => {

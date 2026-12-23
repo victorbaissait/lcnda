@@ -56,6 +56,7 @@ const COLIS_THUMB_PX = 200;
 const COLIS_CODE_ALPHA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; // ni 0/O, ni 1/I/L
 const COLIS_ENTRY_RX = '#^(LISEZ-MOI\.html|colis\.json|colis-global\.json|f/m\d{1,10}(\.[a-z0-9]{1,5})?(\.p\d{1,6})?|v/m\d{1,10}\.jpg)$#';
 const COLIS_EXTRA_NEVER = ['coffre', 'secret', 'secrets', 'password', 'motdepasse', 'compte', 'comptes', 'account', 'accounts', 'session', 'settings', 'reglages-cles', 'origines'];
+const COLIS_EXTRA_CONSENT = ['depouillement', 'pet_sitter', 'battue'];
 const COLIS_EXTRA_VIS = ['board' => 'board', 'source' => 'source', 'note' => 'note', 'place' => 'place'];
 const COLIS_SOURCES = ['recueil', 'album', 'text', 'basket', 'media', 'investigation', 'person'];
 
@@ -204,7 +205,7 @@ function colis_person_state(PDO $pdo, int $pid): string
 function colis_media_why(PDO $pdo, int $mid, array $masked, array $sealed): string
 {
     if (isset($masked[$mid])) { return 'image masquée'; }
-    if (function_exists('vis_item_blocked') && vis_item_blocked($pdo, 'media', $mid)) { return 'confidentiel'; }
+    if (function_exists('vis_item_blocked') && (vis_item_blocked($pdo, 'media', $mid) || colis_media_only_conf($pdo, $mid))) { return 'confidentiel'; }
     if ($sealed && colis_has_table($pdo, 'investigation_media')) {
         $s = $pdo->prepare('SELECT investigation_id FROM investigation_media WHERE media_id=?'); $s->execute([$mid]);
         foreach ($s->fetchAll(PDO::FETCH_COLUMN) as $iid) { if (isset($sealed[(int) $iid])) { return 'dossier confidentiel ou protégé'; } }
@@ -222,6 +223,16 @@ function colis_media_why(PDO $pdo, int $mid, array $masked, array $sealed): stri
         foreach ($s->fetchAll(PDO::FETCH_COLUMN) as $pid) { if (colis_person_state($pdo, (int) $pid) === 'private') { return 'fiche confidentielle'; } }
     }
     return '';
+}
+
+/** une image jointe seulement à une source confidentielle, ou rangée seulement à un lieu confidentiel : elle part avec lui (comme vis_shadow) */
+function colis_media_only_conf(PDO $pdo, int $mid): bool
+{
+    $s = $pdo->prepare('SELECT DISTINCT entity_type, entity_id FROM media_links WHERE media_id=? LIMIT 300'); $s->execute([$mid]); $links = $s->fetchAll(PDO::FETCH_ASSOC);
+    if ($links) { foreach ($links as $l) { if ($l['entity_type'] !== 'source' || !vis_item_blocked($pdo, 'source', (int) $l['entity_id'])) { return false; } } return true; }
+    if (!pn_has_col($pdo, 'media', 'place_id')) { return false; }
+    $s = $pdo->prepare('SELECT place_id FROM media WHERE id=?'); $s->execute([$mid]);
+    return vis_item_blocked($pdo, 'place', (int) $s->fetchColumn());
 }
 
 /** les personnes vues sur des médias (liens directs, par un événement, identifications) : [mid => [pid…]] */
@@ -247,9 +258,10 @@ function colis_person_min(PDO $pdo, int $pid): ?array
     if (!$p) { return null; }
     $ev = static function (array $tags) use ($pdo, $pid): ?array {
         $in = "'" . implode("','", $tags) . "'";
-        $s = $pdo->prepare("SELECT e.date_text, e.year, pl.name AS place FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN places pl ON pl.id=e.place_id
+        $s = $pdo->prepare("SELECT e.date_text, e.year, e.place_id, pl.name AS place FROM events e JOIN event_types t ON t.id=e.event_type_id LEFT JOIN places pl ON pl.id=e.place_id
             WHERE e.person_id=? AND t.gedcom_tag IN ($in)" . (pn_has_col($pdo, 'events', 'is_private') ? ' AND COALESCE(e.is_private,0)=0' : '') . ' ORDER BY e.id LIMIT 1');
         $s->execute([$pid]); $r = $s->fetch(PDO::FETCH_ASSOC);
+        if ($r && function_exists('vis_item_blocked') && vis_item_blocked($pdo, 'place', (int) $r['place_id'])) { $r['place'] = ''; } // un lieu confidentiel
         return $r ? array_filter(['date' => colis_txt($r['date_text'], 60), 'year' => $r['year'] !== null ? (int) $r['year'] : null, 'place' => colis_txt($r['place'] ?? '', 200)], static fn($x) => $x !== '' && $x !== null) : null;
     };
     $living = colis_person_state($pdo, $pid) === 'living';
@@ -349,7 +361,7 @@ function colis_group(PDO $pdo, string $kind, int|array $id, array $sealed, bool 
         $g['files'] = array_values(array_unique(array_merge(colis_col($pdo, "SELECT media_id FROM media_links WHERE entity_type='person' AND entity_id=? ORDER BY position", [$id]),
             $ev ? colis_col($pdo, "SELECT media_id FROM media_links WHERE entity_type='event' AND entity_id IN (" . implode(',', $ev) . ') ORDER BY position') : [],
             colis_has_table($pdo, 'media_tags') ? colis_col($pdo, 'SELECT media_id FROM media_tags WHERE person_id=?', [$id]) : [])));
-        $g['kind'] = 'media'; $g['key'] = 'person:' . $id;
+        $g['kind'] = 'media'; $g['key'] = 'person:' . $id; $g['of'] = (int) $id;
     } elseif ($kind === 'media') {
         $g['icon'] = '🖼'; $g['title'] = count($id) > 1 ? i18n_t('{n} documents', ['n' => count($id)]) : i18n_t('Document'); $g['files'] = $id;
     }
@@ -489,6 +501,15 @@ function colis_build(PDO $pdo, array $d): array
     $from = $opts['sender'] ? colis_txt($d['from'] ?? '', 120) : '';
     $to = colis_txt($d['to'] ?? '', 120);
     $id = bin2hex(random_bytes(16));
+    // le nom d'une personne vivante (sans son accord) ou confidentielle, écrit à la main dans un titre, une légende, un texte : « [nom retiré] »
+    require_once __DIR__ . '/noms_caches.php'; require_once __DIR__ . '/vivants.php';
+    $mute = vivants_hidden($pdo, $pdo->query('SELECT id, living_status, COALESCE(is_private,0) AS is_private FROM persons')->fetchAll(PDO::FETCH_ASSOC));
+    foreach ($c['persons'] as $pid => $p) { if (!empty($p['living'])) { $mute[(int) $pid] = 'living'; } }
+    $noms = noms_caches($pdo, array_filter($mute, static fn($why, $pid) => $why === 'private' || !isset($consent[$pid]), ARRAY_FILTER_USE_BOTH)); $named = 0;
+    $red = static function (mixed $v) use (&$red, $noms, &$named): mixed {
+        if (is_array($v)) { return array_map($red, $v); }
+        return is_string($v) && $noms && $v !== '' ? noms_retirer($v, $noms, '[nom retiré]', $named) : $v;
+    };
     // les groupes gardés (les extras deviennent leurs propres groupes ; leurs médias passent par les mêmes règles)
     $groups = []; $files = [];
     foreach ($c['groups'] as $g) {
@@ -496,12 +517,15 @@ function colis_build(PDO $pdo, array $d): array
         $g['files'] = array_values(array_filter($g['files'], static fn($m) => !isset($exclude[$m])));
         if ($g['kind'] === 'media' && !$g['files']) { continue; }
         foreach ($g['files'] as $m) { $files[$m] = true; }
+        if (($g['of'] ?? 0) && ($c['persons'][$g['of']]['living'] ?? colis_person_state($pdo, $g['of']) === 'living') && !isset($consent[$g['of']])) { $g['title'] = i18n_t('Personne vivante'); } // sa fiche : seulement avec son accord
+        $g['title'] = $red($g['title']); if (isset($g['data'])) { $g['data'] = $red($g['data']); }
         $groups[] = $g;
     }
     foreach ($extras as $i => $x) {
         $ok = array_values(array_filter($x['media'], static fn($m) => isset($c['media'][$m]) && $c['media'][$m]['why'] === '' && !$c['media'][$m]['missing'] && !isset($exclude[$m])));
         foreach ($ok as $m) { $files[$m] = true; }
-        $groups[] = ['key' => 'x:' . ($i + 1), 'kind' => 'extra', 'type' => $x['type'], 'id' => 0, 'title' => $x['title'], 'icon' => $x['icon'] ?: '📦', 'sub' => '', 'files' => $ok, 'data' => $x['data']];
+        $own = in_array($x['type'], COLIS_EXTRA_CONSENT, true); // ces outils demandent eux-mêmes l'accord des vivants
+        $groups[] = ['key' => 'x:' . ($i + 1), 'kind' => 'extra', 'type' => $x['type'], 'id' => 0, 'title' => $own ? $x['title'] : $red($x['title']), 'icon' => $x['icon'] ?: '📦', 'sub' => '', 'files' => $ok, 'data' => $own ? $x['data'] : $red($x['data'])];
     }
     if (!$groups) { throw new ColisRefuse('Le colis est vide.'); }
     if (count($files) > COLIS_MAX_FILES) { throw new ColisRefuse('Trop de fichiers pour un seul colis (20 000 au plus).'); }
@@ -538,7 +562,7 @@ function colis_build(PDO $pdo, array $d): array
             'description' => colis_txt($r['description'], 8000), 'transcription' => colis_txt($r['transcription'], 100000), 'doc_title' => colis_txt($r['document_title'], 300), 'doc_ref' => colis_txt($r['document_reference'], 300)];
         if ($opts['credits']) { $meta['credit'] = colis_txt($credits[$m]['credit'] ?? '', 300) ?: $from; $meta['licence'] = colis_txt($credits[$m]['licence'] ?? '', 120); }
         if ($opts['notes'] && colis_has_table($pdo, 'notes')) { $n = $pdo->prepare("SELECT body FROM notes WHERE entity_type='media' AND entity_id=? ORDER BY id LIMIT 50"); $n->execute([$m]); $meta['notes'] = colis_txt(implode("\n\n", $n->fetchAll(PDO::FETCH_COLUMN)), 50000); }
-        $fileMeta['m' . $m] = ['src' => MEDIA_DIR . '/' . $fn, 'thumb_src' => basename((string) $r['thumbnail']), 'filename' => $fn] + $meta;
+        $fileMeta['m' . $m] = ['src' => MEDIA_DIR . '/' . $fn, 'thumb_src' => basename((string) $r['thumbnail']), 'filename' => $fn] + array_map($red, $meta);
     }
     $dir = colis_dir('colis') . '/' . bin2hex(random_bytes(16));
     @mkdir($dir, 0700, true);
@@ -546,7 +570,7 @@ function colis_build(PDO $pdo, array $d): array
     $job = ['id' => $id, 'made' => date('Y-m-d'), 'at' => date('c'), 'from' => $from, 'to' => $to, 'message' => colis_txt($d['message'] ?? '', 2000), 'lang' => $lang, 'part' => $part,
         'opts' => $opts, 'encrypted' => $pw !== '', 'living' => $living, 'phase' => 'prep', 'cursor' => 0, 'order' => array_keys($fileMeta), 'files' => $fileMeta,
         'groups' => array_map(static fn($g) => ['key' => $g['key'], 'kind' => $g['kind'], 'type' => $g['type'] ?? '', 'title' => $g['title'], 'icon' => $g['icon'], 'sub' => $g['sub'], 'files' => array_map(static fn($m) => 'm' . $m, $g['files']), 'data' => $g['data'] ?? null], $groups),
-        'persons' => $persons, 'tags' => $tags, 'parts' => [], 'written' => 0, 'base' => colis_txt($d['name'] ?? '', 60)];
+        'persons' => $persons, 'tags' => $tags, 'names' => $named, 'parts' => [], 'written' => 0, 'base' => colis_txt($d['name'] ?? '', 60)];
     colis_job_save($token, $job);
     return ['token' => $token, 'files' => count($fileMeta), 'bytes' => array_sum(array_map(static fn($m) => $c['media'][(int) substr($m, 1)]['size'] ?? 0, array_keys($fileMeta))), 'living' => $living, 'persons' => count($persons)];
 }
@@ -641,9 +665,9 @@ function colis_step(PDO $pdo, array $d): array
         $j['written'] = $n;
         if ($n >= count($j['parts'])) { $j['phase'] = 'done'; colis_log_sent($pdo, $j); }
         colis_job_save($token, $j);
-        return ['phase' => $j['phase'] === 'done' ? 'done' : 'write', 'done' => $n, 'total' => count($j['parts']), 'parts' => colis_parts_out($j, $dir), 'code' => $j['code'], 'living' => $j['living']];
+        return ['phase' => $j['phase'] === 'done' ? 'done' : 'write', 'done' => $n, 'total' => count($j['parts']), 'parts' => colis_parts_out($j, $dir), 'code' => $j['code'], 'living' => $j['living'], 'names' => $j['names'] ?? 0];
     }
-    return ['phase' => 'done', 'done' => count($j['parts']), 'total' => count($j['parts']), 'parts' => colis_parts_out($j, $dir), 'code' => $j['code'], 'living' => $j['living']];
+    return ['phase' => 'done', 'done' => count($j['parts']), 'total' => count($j['parts']), 'parts' => colis_parts_out($j, $dir), 'code' => $j['code'], 'living' => $j['living'], 'names' => $j['names'] ?? 0];
 }
 
 function colis_parts_out(array $j, string $dir): array

@@ -95,6 +95,7 @@ let startHidden = process.argv.includes('--widgets') && !selfTestFile;
 let server = null;
 let win = null;
 let quitting = false;
+let closed = false; // tout est rangé (pages fermées, sauvegarde faite, PHP arrêté) : l'application peut partir
 let preparing = null; // mise à jour de la base en cours (prepareDatabase) : quitter attend qu'elle soit finie
 
 function paths() {
@@ -987,7 +988,7 @@ function openSideWindow(url) {
 
 /** La fenêtre ne peut afficher que l'application ; tout lien externe s'ouvre dans le navigateur. */
 function lockNavigation(webContents, origin) {
-  const external = (url) => { if (/^https?:/i.test(url) || /^mailto:[\w.+-]*@?[\w.-]*\?/i.test(url)) shell.openExternal(url); }; // ✉️ mailto : « Signaler un problème » (app-signaler.js)
+  const external = (url) => { if (/^https?:/i.test(url) || /^mailto:/i.test(url)) shell.openExternal(url); }; // ✉️ mailto : tous les courriels de l'app (services d'archives, courriers, cousinade…), avec ou sans objet
   const sideSafe = (url) => /^https?:/i.test(url) && !sameOrigin(url, origin);
   webContents.setWindowOpenHandler(({ url, frameName }) => {
     // dans la fenêtre « à côté » : un lien « nouvel onglet » s'ouvre dans cette même fenêtre (jamais l'app, jamais d'onglets en rafale)
@@ -1017,6 +1018,13 @@ function lockNavigation(webContents, origin) {
   webContents.on('will-redirect', sideGuard);
   webContents.on('will-frame-navigate', (event) => { if (sideWindows.has(webContents) && !sideSafe(event.url)) event.preventDefault(); });
   watchSitePreview(webContents, origin);
+  // Une saisie pas encore enregistrée retient la page (assets/js/app.js, « beforeunload ») : un navigateur demande alors s'il faut
+  // partir ; Electron ne dit rien et ne fait rien. La question est posée ici (fermer, quitter, recharger).
+  webContents.on('will-prevent-unload', (event) => {
+    const choice = dialog.showMessageBoxSync(BrowserWindow.fromWebContents(webContents), { type: 'question', title: APP_TITLE, message: 'Partir sans enregistrer ?',
+      detail: 'Ce que tu as tapé dans cette page n’est pas encore enregistré.', buttons: ['Rester', 'Partir sans enregistrer'], defaultId: 0, cancelId: 0, noLink: true });
+    if (choice === 1) event.preventDefault(); // partir quand même
+  });
   webContents.on('will-navigate', (event, url) => {
     if (sideWindows.has(webContents)) { if (!sideSafe(url)) event.preventDefault(); return; } // le site consulté navigue librement, sans jamais charger l'application
     if (sameOrigin(url, origin) || url.split('#')[0] === LOADING_URL) return;
@@ -1208,6 +1216,7 @@ async function boot() {
   booted = true;
   appLog(`lancement : PHP vérifié en ${lap.php} ms, ${server.poolSize} PHP prêts à ${lap.server} ms, base prête à ${lap.base} ms, page chargée à ${lap.page ?? '—'} ms`
     + ` (${Math.round(process.uptime() * 1000)} ms depuis l'ouverture du programme)${prepared.noDatabase ? ' ; pas encore de généalogie' : ''}`);
+  if (quitting) return; // fermée pendant la préparation de la base : plus aucune fenêtre ne s'ouvre pendant que l'app se range
   // 🪟 les widgets laissés sur le bureau la dernière fois ; Mac : ouvert au démarrage de la session = les widgets seulement
   if (!selfTestFile && !prepared.noDatabase) {
     try { if (process.platform === 'darwin' && app.getLoginItemSettings().wasOpenedAtLogin && readConfig(p.configFile).deskAutostart) startHidden = true; } catch { /* ignore */ }
@@ -1308,27 +1317,51 @@ async function selfTest(outFile) {
   app.exit(0);
 }
 
+/**
+ * Ferme les fenêtres (la grande après celles qu'elle a ouvertes, puis les widgets du bureau). false : une page est restée, la
+ * personne ne veut pas perdre sa saisie (will-prevent-unload).
+ */
+async function closePages() {
+  const desks = [...deskWins.values()], pages = BrowserWindow.getAllWindows().filter((w) => w !== win && !desks.includes(w));
+  for (const w of [...pages, win, ...desks]) {
+    if (!w || w.isDestroyed()) continue;
+    const gone = await new Promise((resolve) => {
+      w.once('closed', () => resolve(true));
+      w.webContents.on('will-prevent-unload', (event) => { if (!event.defaultPrevented) resolve(false); }); // après la question de lockNavigation
+      setTimeout(() => resolve(true), 10000); // page bloquée : on ferme quand même
+      w.close();
+    });
+    if (!gone) return false;
+  }
+  return true;
+}
+
 if (!app.requestSingleInstanceLock()) {
   app.quit(); // une seule fenêtre à la fois : deux instances se disputeraient la même base
 } else {
   app.on('second-instance', () => { if (quitting) return; if (win && !win.isDestroyed()) { startHidden = false; if (win.isMinimized()) win.restore(); win.show(); win.focus(); } else showMain(); });
-  app.on('activate', () => { if (server && (!win || win.isDestroyed() || !win.isVisible())) showMain(); }); // Mac : clic sur l'icône du Dock
+  app.on('activate', () => { if (server && !quitting && (!win || win.isDestroyed() || !win.isVisible())) showMain(); }); // Mac : clic sur l'icône du Dock
   app.whenReady().then(boot).catch((err) => onStrayError('erreur au démarrage', err));
   app.on('window-all-closed', () => app.quit());
   app.on('will-quit', () => ffmpeg.stop()); // 🔄 une conversion en cours s'arrête, sa copie temporaire est effacée
   app.on('will-quit', () => { if (worldFetch) { try { worldFetch.kill(); fs.rmSync(worldFetch.marker, { force: true }); } catch (_) {} } }); // repris au prochain lancement
   app.on('before-quit', (event) => {
-    if (quitting || !server) { quitting = true; return; } // fermé pendant le démarrage : pas de boîte d'erreur ensuite
+    if (closed || fatalShown || !server) { quitting = true; return; } // fermé pendant le démarrage : pas de boîte d'erreur ensuite
     event.preventDefault();
+    if (quitting) return; // « Quitter » une 2e fois : la fermeture est en cours (base, sauvegarde), PHP ne s'arrête pas au milieu
     quitting = true;
-    appLog('fermeture de l’application');
-    // fenêtre fermée pendant la mise à jour de la base : on la laisse finir (arrêter PHP au milieu la laisserait à moitié faite)
-    const prep = preparing ? (appLog('fermeture : on attend la fin de la mise à jour de la base'), preparing.catch(() => {})) : Promise.resolve();
-    clearInterval(reminderTimer);
-    try { app.setBadgeCount(0); } catch { /* ignore */ }
-    // 🖧 la porte du wifi se ferme d'abord (plus personne ne voit rien), puis 🗓 sauvegarde « à la fermeture » si elle est réglée
-    if (salle && salle.isOn) salle.close('quit').catch(() => {}); // 📱 la salle des jeux : fermée tout de suite
-    prep.then(() => (gate ? gate.close('quit', { keepWasOpen: true }) : Promise.resolve())).catch(() => {})
-      .finally(() => server.closeBackup().finally(() => server.stop().finally(() => app.quit())));
+    // les pages d'abord, PHP encore en marche : ce qu'elles enregistrent en se fermant passe, et une saisie peut retenir la fermeture
+    closePages().then((gone) => {
+      if (!gone) { quitting = false; return; }
+      appLog('fermeture de l’application');
+      // fenêtre fermée pendant la mise à jour de la base : on la laisse finir (arrêter PHP au milieu la laisserait à moitié faite)
+      const prep = preparing ? (appLog('fermeture : on attend la fin de la mise à jour de la base'), preparing.catch(() => {})) : Promise.resolve();
+      clearInterval(reminderTimer);
+      try { app.setBadgeCount(0); } catch { /* ignore */ }
+      // 🖧 la porte du wifi se ferme d'abord (plus personne ne voit rien), puis 🗓 sauvegarde « à la fermeture » si elle est réglée
+      if (salle && salle.isOn) salle.close('quit').catch(() => {}); // 📱 la salle des jeux : fermée tout de suite
+      prep.then(() => (gate ? gate.close('quit', { keepWasOpen: true }) : Promise.resolve())).catch(() => {})
+        .finally(() => server.closeBackup().finally(() => server.stop().finally(() => { closed = true; app.quit(); })));
+    });
   });
 }

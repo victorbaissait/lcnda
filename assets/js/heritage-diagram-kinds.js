@@ -196,8 +196,8 @@
                 const tab = f.closest('dialog')._tab();
                 try {
                     if (tab === 'file') { const file = f.querySelector('[name=file]').files?.[0]; if (!file) return window.LCNDA_UI.fail(f.querySelector('[name=file]'), 'Choisis un fichier.'); if (file.size > 5e6) throw new Error('Fichier trop gros.');
-                        const text = await file.text(), name = file.name.replace(/\.[^.]+$/, '');
-                        if (/\.json$/i.test(file.name)) { const j = JSON.parse(text);
+                        const text = (window.LCNDA_SHEET?.decodeBytes ? window.LCNDA_SHEET.decodeBytes(await file.arrayBuffer()).text : await file.text()), name = file.name.replace(/\.[^.]+$/, ''); // accents des vieux fichiers Excel
+                        if (/\.json$/i.test(file.name)) { let j = null; try { j = JSON.parse(text); } catch (_) {}
                             if (j?.lcnda_diagram && R().KINDS[j.kind]) { done = true; setTimeout(async () => res(await editWith({...(j.spec || {}), kind: j.kind}, String(j.name || name), link)), 0); return; }
                             if (j?.format === 'lcnda-widget') { const st = ext.importCustomStat(j); toast(i18n('Graphique « {name} » ajouté à Mes graphiques.', {name: st.name})); const t = await pickKind('Avec quel dessin ?', x => PAIR_KINDS.has(x.kind) && !x.preset); if (!t) return; const pairs = await ext.diagramStatRows(st.key); const spec = {...DI().fillFrom(DI().presetSpec(t), pairs, st.name), live: {key: st.key, label: st.name}}; spec.o = {...spec.o, title: st.name}; done = true; setTimeout(async () => res(await editWith(spec, st.name, link)), 0); return; }
                             throw new Error('Ce fichier JSON n’est ni un diagramme ni un graphique LCNDA.'); }

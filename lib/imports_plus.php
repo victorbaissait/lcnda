@@ -469,7 +469,8 @@ function ip_bib_escape(string $v, bool $url = false): string
 /** Toutes les sources de l'app en RIS ou en BibTeX (UTF-8 : les accents restent des accents). */
 function sources_export_text(PDO $pdo, string $format): array
 {
-    $rows = $pdo->query('SELECT * FROM sources ORDER BY id')->fetchAll();
+    require_once __DIR__ . '/noms_caches.php';
+    $rows = export_sans_noms($pdo, $pdo->query('SELECT * FROM sources ORDER BY id')->fetchAll()); // « Mode confidentialité »
     if (!$rows) { throw new LcndaBadInput('Aucune source à exporter.'); }
     $out = []; $used = [];
     foreach ($rows as $s) {

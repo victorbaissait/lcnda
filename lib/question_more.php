@@ -200,11 +200,12 @@ function qm_place_filter(PDO $pdo, string $t, string $key = ''): ?array
         $ids = array_merge(...array_values($groups)); $lab = array_key_first($groups);
     } else {
         // le nom le plus long qui suit une préposition (« à Saint-Pierre-des-Corps » plutôt que « à Saint »)
-        $best = ''; $byName = [];
-        foreach ($rows as $r) { $n = trim(preg_replace('/[^a-z0-9]+/', ' ', strtolower(ascii_fold((string) $r['name'])))); if (strlen($n) < 3) { continue; } $byName[$n][] = $r; }
+        $best = ''; $byName = []; $t = fold_lower($t); $tw = implode(' ', fold_words($t));
+        foreach ($rows as $r) { $n = implode(' ', fold_words((string) $r['name'])); if (strlen($n) < 3) { continue; } $byName[$n][] = $r; }
         foreach (array_keys($byName) as $n) {
+            $n = (string) $n; // un lieu écrit en chiffres (« 75012 ») : PHP en fait un nombre
             if (strlen($n) <= strlen($best) || strpos($t, " {$n}") === false) { continue; }
-            if (preg_match('/\b(?:a|en|de|du|des|dans|sur|pres de|vers|au)\s+(?:la |le |les |l )?' . preg_quote($n, '/') . '\b/', preg_replace('/[^a-z0-9]+/', ' ', $t))) { $best = $n; }
+            if (preg_match('/(?<![\p{L}\p{N}])(?:a|en|de|du|des|dans|sur|pres de|vers|au)\s+(?:la |le |les |l )?' . preg_quote($n, '/') . '(?![\p{L}\p{N}])/u', $tw)) { $best = $n; }
         }
         if ($best === '') { return null; }
         foreach ($byName[$best] as $r) { $groups[$label($r)][] = (int) $r['id']; }
@@ -237,7 +238,7 @@ function qm_keep(array $f, array $p, ?int $year = null): bool
     return true;
 }
 /** les mots d'un nom ou d'une question, sans accents ni majuscules, coupés aux espaces, traits d'union et apostrophes */
-function qm_words(string $s): array { return preg_split('/[^a-z0-9]+/', strtolower(ascii_fold($s)), -1, PREG_SPLIT_NO_EMPTY); }
+function qm_words(string $s): array { return fold_words($s); }
 /** les mots des noms de chaque fiche (prénoms ; noms sans les particules $part), et pour chaque mot les fiches qui le portent */
 function qm_name_words(PDO $pdo, array $part): array
 {
@@ -583,8 +584,8 @@ function question_special(PDO $pdo, string $question, int $personId = 0, string 
         if (preg_match('/\b(' . $monthsRe . ') (\d{4})\b/', $t, $m)) { // « nés en mai 1950 »
             $mo = (int) array_search($m[1], array_map(static fn($x) => strtolower(ascii_fold($x)), QM_MONTHS), true); $y = (int) $m[2];
             $ids = array_column(array_filter($dated(), static fn($r) => $r[1] && (int) substr($r[1], 0, 4) === $y && (int) substr($r[1], 5, 2) === $mo), 0);
-            $lab = function_exists('qi_fr') && !qi_fr() ? i18n_t('en {y}', ['y' => qi_month($mo) . ' ' . $y]) : 'en ' . QM_MONTHS[$mo] . ' ' . $y;
-            return qm_answer(array_merge(["{$evLab} {$lab}"], $fl), $say($ids, $lab), ['ids' => array_values(array_unique($ids))]);
+            $lab = function_exists('qi_fr') && !qi_fr() ? qi_month_in($mo, $y) : 'en ' . QM_MONTHS[$mo] . ' ' . $y;
+            return qm_answer(array_merge([i18n_t($evLab) . ' ' . $lab], $fl), $say($ids, $lab), ['ids' => array_values(array_unique($ids))]);
         }
         $repRe = implode('|', QM_REP_MONTHS);
         $an = '(?:\s+(?:de\s+)?(?:l[\'’]\s*)?an\s+([ivx]+|\d{1,2})\b)?';
@@ -724,7 +725,7 @@ function question_special(PDO $pdo, string $question, int $personId = 0, string 
         $facts = [['Tous', $fmtS($sa)], ['Hommes', $fmtS($sm)], ['Femmes', $fmtS($sf)]];
         if ($sa) { $facts[] = ['Écart', i18n_t('{a} à {b}', ['a' => qm_years($sa['min']), 'b' => qm_years($sa['max'])])]; }
         if (function_exists('qi_fr') && !qi_fr()) { // 🌐
-            $whatT = str_ends_with($what, ' (adultes)') ? i18n_t(substr($what, 0, -11)) . ' ' . i18n_t('(adultes)') : i18n_t($what);
+            $whatT = str_ends_with($what, ' (adultes)') ? i18n_t(substr($what, 0, -10)) . ' ' . i18n_t('(adultes)') : i18n_t($what);
             return qm_answer(array_merge([$whatT], $fl), $sa ? i18n_t('{what} : {avg} ans', ['what' => qm_ucfirst($whatT), 'avg' => number_format($sa['avg'], 1, ',', ' ')]) . ($sm && $sf ? ' ' . i18n_t('(hommes {m}, femmes {f})', ['m' => number_format($sm['avg'], 1, ',', ' '), 'f' => number_format($sf['avg'], 1, ',', ' ')]) : '') . '.' . ($what === 'âge moyen au décès' && !preg_match('/\badulte/', $t) ? ' ' . i18n_t('La mortalité des enfants fait beaucoup baisser cette moyenne : demande « âge moyen au décès des adultes ».') : '') : 'Pas assez de dates pour calculer.', ['facts' => $facts]);
         }
         return qm_answer(array_merge([$what], $fl), $sa ? qm_ucfirst($what) . ' : ' . number_format($sa['avg'], 1, ',', ' ') . ' ans' . ($sm && $sf ? ' (hommes ' . number_format($sm['avg'], 1, ',', ' ') . ', femmes ' . number_format($sf['avg'], 1, ',', ' ') . ')' : '') . '.' . ($what === 'âge moyen au décès' && !preg_match('/\badulte/', $t) ? ' La mortalité des enfants fait beaucoup baisser cette moyenne : demande « âge moyen au décès des adultes ».' : '') : 'Pas assez de dates pour calculer.', ['facts' => $facts]);
@@ -741,8 +742,8 @@ function question_special(PDO $pdo, string $question, int $personId = 0, string 
         elseif (str_starts_with($w, 'metier') || str_starts_with($w, 'profession')) { foreach ($kept() as $id => $p) { $add(mb_strtolower(preg_split('/[,;\/]/u', $p['occupation'])[0] ?? ''), $id); } $lab = 'métiers les plus fréquents'; }
         elseif (in_array($w, ['mois', 'saison', 'saisons'], true)) {
             $seasons = [12 => 'hiver', 1 => 'hiver', 2 => 'hiver', 3 => 'printemps', 4 => 'printemps', 5 => 'printemps', 6 => 'été', 7 => 'été', 8 => 'été', 9 => 'automne', 10 => 'automne', 11 => 'automne'];
-            if ($evt === 'm') { foreach (qm_couples($pdo) as $c) { if ($c['md'] && ($x = $P()[$c['a']] ?? $P()[$c['b']] ?? null) && qm_keep(['gender' => ''] + $f, $x, $c['my'])) { $m = (int) substr($c['md'], 5, 2); $add($w === 'mois' ? (function_exists('qi_month') ? qi_month($m) : QM_MONTHS[$m]) : i18n_t($seasons[$m]), $c['a'] ?: $c['b']); } } }
-            else { foreach ($kept() as $id => $p) { $d = $evt === 'd' ? $p['dd'] : $p['bd']; if ($d) { $m = (int) substr($d, 5, 2); $add($w === 'mois' ? (function_exists('qi_month') ? qi_month($m) : QM_MONTHS[$m]) : i18n_t($seasons[$m]), $id); } } }
+            if ($evt === 'm') { foreach (qm_couples($pdo) as $c) { if ($c['md'] && ($x = $P()[$c['a']] ?? $P()[$c['b']] ?? null) && qm_keep(['gender' => ''] + $f, $x, $c['my'])) { $m = (int) substr($c['md'], 5, 2); $add($w === 'mois' ? (function_exists('qi_month_alone') ? qi_month_alone($m) : QM_MONTHS[$m]) : i18n_t($seasons[$m]), $c['a'] ?: $c['b']); } } }
+            else { foreach ($kept() as $id => $p) { $d = $evt === 'd' ? $p['dd'] : $p['bd']; if ($d) { $m = (int) substr($d, 5, 2); $add($w === 'mois' ? (function_exists('qi_month_alone') ? qi_month_alone($m) : QM_MONTHS[$m]) : i18n_t($seasons[$m]), $id); } } }
             $lab = ($w === 'mois' ? 'mois' : 'saisons') . ' des ' . ['b' => 'naissances', 'd' => 'décès', 'm' => 'mariages'][$evt];
         } else { foreach ($kept() as $id => $p) { $pl = $evt === 'd' ? $p['dplace'] : $p['bplace']; $add(trim(explode(',', $pl)[0]), $id); } $lab = 'lieux de ' . ($evt === 'd' ? 'décès' : 'naissance') . ' les plus fréquents'; }
         arsort($count); $tot = array_sum($count) ?: 1;
@@ -787,7 +788,7 @@ function question_special(PDO $pdo, string $question, int $personId = 0, string 
         else { foreach ($kept() as $id => $p) { $d = $p[$evt . 'd']; if ($d && (int) substr($d, 5, 2) === $mon && (!$day || (int) substr($d, 8, 2) === $day)) { $ids[] = $id; } } }
         $lab = ($day ? 'le ' . ($day === 1 ? '1er' : $day) . ' ' : 'en ') . QM_MONTHS[$mon];
         if (function_exists('qi_fr') && !qi_fr()) { // 🌐
-            $labT = $day ? i18n_t('le {date}', ['date' => preg_replace('/\s*\d{4}$/', '', qi_date(sprintf('2000-%02d-%02d', $mon, $day)))]) : i18n_t('en {y}', ['y' => qi_month((int) $mon)]);
+            $labT = $day ? i18n_t('le {date}', ['date' => trim((string) preg_replace('/(?:\s+de)?\s*2000\.?(?:\s+(?:року|р\.))?\s*/u', ' ', qi_date(sprintf('2000-%02d-%02d', $mon, $day))))]) : qi_month_in((int) $mon);
             $n = count(array_unique($ids));
             return qm_answer(array_merge([i18n_t(['b' => 'naissance', 'd' => 'décès', 'm' => 'mariage'][$evt]) . ' ' . $labT], $fl), $n < 1 ? 'Aucune personne.' : i18n_t('{n} personne(s).', ['n' => $n]), ['ids' => array_values(array_unique($ids))]);
         }

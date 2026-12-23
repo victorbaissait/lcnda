@@ -20,6 +20,9 @@ const MEDIA_LIMITS_CHOICES = [
     'mpx' => [50, 80, 120, 200, 300],
 ];
 
+/** Ce que FFmpeg a le droit d'ouvrir (-format_whitelist) : un vrai son ou une vraie vidéo, jamais une liste d'adresses déguisée (comme electron/ffmpeg.js) */
+const MEDIA_FFMPEG_FORMATS = 'mov,mp4,matroska,webm,avi,ogg,mpeg,mpegts,mpegvideo,m4v,asf,flv,mp3,aac,wav,aiff,flac';
+
 /** Les limites en cours (les conseillées si rien n'est réglé, ou si la valeur rangée n'est pas un des choix). */
 function media_limits(?PDO $pdo = null): array
 {

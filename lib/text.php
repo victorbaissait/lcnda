@@ -107,6 +107,20 @@ function ascii_fold(string $value): string
     return $stripped ?? $folded;
 }
 
+/** Sans accents et en minuscules, dans toutes les écritures (« MAZAUD » → mazaud, « МАЗО » → мазо) ; un texte latin : exactement comme avant. */
+function fold_lower(string $s): string
+{
+    $f = ascii_fold(str_replace("\u{02BC}", "'", $s)); // ʼ : l'apostrophe ukrainienne, une « lettre » pour Unicode
+    return preg_match('/[\x80-\xFF]/', $f) ? mb_strtolower($f) : strtolower($f);
+}
+
+/** Les mots d'un nom ou d'une question (fold_lower), coupés aux espaces, traits d'union et apostrophes (« D'ARTOIS » → d, artois ; « Дем’янюк » → дем, янюк). */
+function fold_words(string $s): array
+{
+    $f = fold_lower($s);
+    return preg_split(preg_match('/[\x80-\xFF]/', $f) ? '/[^\p{L}\p{M}\p{Nd}]+/u' : '/[^a-z0-9]+/', $f, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+}
+
 /**
  * Clé de recherche : minuscules, sans accents, tirets et ponctuation remplacés par des espaces.
  * « Jean-Baptiste » → « jean baptiste », « KÉVIN » → « kevin », « Œuvray » → « oeuvray ».

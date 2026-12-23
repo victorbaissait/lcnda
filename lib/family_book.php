@@ -190,9 +190,10 @@ function family_book_model(PDO $pdo, array $o, array $q): array
         'surnames' => array_slice($surnames, 0, 12, true), 'places' => count($places), 'events' => count($chrono)];
     $index = $persons;
     usort($index, static fn($a, $b) => strcoll(mb_strtolower($a['last_name'] . ' ' . $a['first_name']), mb_strtolower($b['last_name'] . ' ' . $b['first_name'])));
-    return ['title' => $o['title'] ?: ($branchTitle !== '' ? $branchTitle : 'Généalogie familiale'), 'subtitle' => $o['subtitle'], 'author' => $o['author'], 'date' => date('d/m/Y'),
+    require_once __DIR__ . '/noms_caches.php'; // « Mode confidentialité » : le nom d'une personne laissée de côté, écrit dans une note, une légende… (l'auteur du livre est un choix : il reste)
+    return ['author' => $o['author']] + export_sans_noms($pdo, ['title' => $o['title'] ?: ($branchTitle !== '' ? $branchTitle : 'Généalogie familiale'), 'subtitle' => $o['subtitle'], 'date' => date('d/m/Y'),
         'persons' => $persons, 'tree' => $tree, 'tables' => $tables, 'tables_info' => $tablesInfo, 'chronology' => $chrono, 'places' => array_values($places), 'stats' => $stats,
-        'index' => array_map(static fn($p) => ['id' => $p['id'], 'name' => ($p['last_name'] !== '' ? mb_strtoupper($p['last_name']) . ' ' : '') . $p['first_name'], 'life' => $p['life'], 'number' => $p['number']], $index)];
+        'index' => array_map(static fn($p) => ['id' => $p['id'], 'name' => ($p['last_name'] !== '' ? mb_strtoupper($p['last_name']) . ' ' : '') . $p['first_name'], 'life' => $p['life'], 'number' => $p['number']], $index)]);
 }
 
 /** Fichier d'une image du livre (pour l'ePub et le document OpenDocument), seulement dans le dossier des médias */

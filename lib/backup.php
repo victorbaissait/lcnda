@@ -240,21 +240,38 @@ function validate_restore_database(string $path): array
 
 /**
  * Copie un fichier de l'archive en s'arrêtant s'il dépasse la taille annoncée (+1 Mo) : une archive dont l'en-tête
- * ment ne peut pas écrire plus que prévu. Renvoie le nombre d'octets copiés, ou false.
+ * ment ne peut pas écrire plus que prévu. Renvoie le nombre d'octets copiés, ou false. $crc : l'empreinte de ce qui a été
+ * copié, à comparer à celle de l'archive (zip_entry_damaged) : PHP ne le fait pas en lisant.
  */
-function backup_bounded_copy($in, $out, int $declared)
+function backup_bounded_copy($in, $out, int $declared, ?string &$crc = null)
 {
     $limit = max(0, $declared) + 1048576;
-    $copied = 0;
+    $copied = 0; $h = hash_init('crc32b');
     while (!feof($in)) {
         $chunk = fread($in, 1048576);
         if ($chunk === false) { return false; }
         $copied += strlen($chunk);
         if ($copied > $limit) { return false; }
-        if (fwrite($out, $chunk) === false) { return false; }
+        if (fwrite($out, $chunk) !== strlen($chunk)) { return false; } // disque plein : la fin n'est pas écrite
+        hash_update($h, $chunk);
         if ($chunk === '') { break; }
     }
+    $crc = hash_final($h);
     return $copied;
+}
+
+/** Vrai si le contenu lu n'est plus celui rangé dans l'archive (clé USB ou disque qui s'use). Un zip chiffré ne garde pas toujours son empreinte (0). */
+function zip_entry_damaged(ZipArchive $zip, int $index, ?string $crc): bool
+{
+    $st = $zip->statIndex($index); $want = (int) ($st['crc'] ?? 0);
+    return $st && $crc !== null && $crc !== sprintf('%08x', $want & 0xFFFFFFFF) && ($want !== 0 || (int) ($st['encryption_method'] ?? 0) === 0);
+}
+
+/** @param list<string> $names */
+function zip_damaged_message(array $names): string
+{
+    return i18n_t('Fichiers abîmés dans cette archive (clé USB ou disque qui s’use ?) : {names}. Ce qui pouvait être repris l’a été ; regarde si une autre copie les a en bon état.',
+        ['names' => implode(', ', array_slice(array_map('basename', $names), 0, 10)) . (count($names) > 10 ? '… (' . count($names) . ')' : '')]);
 }
 
 /**
@@ -296,7 +313,7 @@ function restore_package_upload(array $file): never
     }
     $incoming = $dir . '/.ouverture-' . bin2hex(random_bytes(6)) . '.sqlite';
     $stats = ['format' => 'sqlite', 'media_copied' => 0, 'media_already_present' => 0];
-    $zip = null;
+    $zip = null; $damagedDb = false; $damaged = [];
     $written = []; // médias copiés depuis l'archive (retirés si l'ouverture échoue)
     try {
         $ext = strtolower(pathinfo((string) $file['name'], PATHINFO_EXTENSION));
@@ -340,16 +357,19 @@ function restore_package_upload(array $file): never
             }
             $in = $zip->getStream((string) $zip->getNameIndex($dbEntry));
             $out = fopen($incoming, 'wb');
-            $copied = ($in && $out) ? backup_bounded_copy($in, $out, (int) ($zip->statIndex($dbEntry)['size'] ?? 0)) : false;
+            $copied = ($in && $out) ? backup_bounded_copy($in, $out, (int) ($zip->statIndex($dbEntry)['size'] ?? 0), $crc) : false;
             if ($in) { fclose($in); } if ($out) { fclose($out); }
             if ($copied === false || ($encrypted && !@filesize($incoming))) {
                 if ($encrypted) { @unlink($incoming); $zip->close(); $zip = null; json_response(['error' => 'Mot de passe incorrect.', 'password_required' => true, 'wrong_password' => true], 401); }
                 throw new RuntimeException('Lecture de la base impossible dans l’archive.');
             }
+            $damagedDb = zip_entry_damaged($zip, $dbEntry, $crc);
         } elseif (!(empty($file['local']) && move_uploaded_file((string) $file['tmp_name'], $incoming)) && !copy((string) $file['tmp_name'], $incoming)) {
             throw new RuntimeException('Impossible d’enregistrer le fichier reçu.');
         }
-        $valid = validate_restore_database($incoming);
+        try { $valid = validate_restore_database($incoming); }
+        catch (RuntimeException $e) { throw $damagedDb ? new RuntimeException(i18n_t('Cette sauvegarde est abîmée (clé USB ou disque qui s’use ?) : sa base ne peut pas être ouverte. Essaie une autre sauvegarde.')) : $e; }
+        if ($damagedDb) { $stats['warnings'][] = i18n_t('La base de cette sauvegarde a été abîmée depuis sa création (clé USB ou disque qui s’use ?) : elle s’ouvre, mais un texte ou une date a pu changer. Si tu as une autre sauvegarde, préfère-la.'); }
         // 🔐 une base protégée par un mot de passe (ligne app_lock) d'une AUTRE protection que celle d'ici : ouverte seulement si
         // la personne connaît ce mot de passe (celui d'une sauvegarde protégée l'est d'office). lib/verrou.php
         if (function_exists('glock_db_row') && ($lockRow = glock_db_row($incoming))) {
@@ -376,8 +396,14 @@ function restore_package_upload(array $file): never
                 $out = fopen($target . '.part', 'wb');
                 $written[] = $target . '.part';
                 $index = array_search($name, $mediaEntries, true);
-                if (!$in || !$out || backup_bounded_copy($in, $out, (int) ($zip->statIndex((int) $index)['size'] ?? 0)) === false) { throw new RuntimeException('Copie impossible : ' . $relative); }
-                fclose($in); fclose($out);
+                $copied = $in && $out ? backup_bounded_copy($in, $out, (int) ($zip->statIndex((int) $index)['size'] ?? 0), $crc) : false;
+                if ($in) { fclose($in); } if ($out) { fclose($out); }
+                if ($copied === false) {
+                    $free = @disk_free_space(dirname($target));
+                    if (!$out || ($free !== false && $free < 64 * 1048576)) { throw new RuntimeException('Copie impossible : ' . $relative); }
+                    @unlink($target . '.part'); $damaged[] = $relative; continue; // une photo illisible n'empêche pas de retrouver tout le reste
+                }
+                if (zip_entry_damaged($zip, (int) $index, $crc)) { $damaged[] = $relative; }
                 rename($target . '.part', $target);
                 $written[] = $target;
                 $stats['media_copied']++;
@@ -387,6 +413,7 @@ function restore_package_upload(array $file): never
         foreach ($valid['media_files'] as $name) { if (!is_file(MEDIA_DIR . '/' . $name)) { $missing++; } }
         $stats['media'] = count($valid['media_files']);
         $stats['media_missing'] = $missing;
+        if ($damaged) { $stats['warnings'][] = zip_damaged_message($damaged); }
         if ($refused) {
             $stats['warnings'][] = i18n_t('Fichiers de la sauvegarde qui n’ont pas été repris (l’app ne range pas cette sorte de fichier) : {names}. Ils restent dans la sauvegarde.',
                 ['names' => implode(', ', array_slice($refused, 0, 10)) . (count($refused) > 10 ? '… (' . count($refused) . ')' : '')]);

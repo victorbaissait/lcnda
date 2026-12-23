@@ -343,7 +343,13 @@ function sc2_http(array $o): array
     unset($ch);
     if ($too) { throw new RuntimeException(i18n_t('Réponse trop grosse : arrêtée.')); }
     if ($errno && !$code) { throw new RuntimeException($clean($errno === CURLE_OPERATION_TIMEDOUT ? i18n_t('Le serveur met trop de temps à répondre.') : i18n_t('Le serveur ne répond pas (pas de réseau ?).'))); }
-    return ['code' => $code, 'body' => $body, 'type' => $type];
+    return ['code' => $code, 'body' => $body, 'type' => $type, 'cut' => $errno !== 0];
+}
+/** une image à garder : reçue en entier, sinon refusée (une moitié de photo se rangerait comme la vraie) */
+function sc2_whole(array $r): array
+{
+    if ($r['cut'] && $r['code'] === 200) { throw new RuntimeException(i18n_t('Téléchargement interrompu : réessaie.')); }
+    return $r;
 }
 
 /** une erreur lisible (jamais l'adresse complète ni la clé) */
@@ -451,6 +457,8 @@ function sc2_undo_keep(PDO $pdo, array $d): array
     $st = $pdo->prepare("SELECT id, filename FROM media WHERE id=? AND document_reference LIKE 'sc2:%' AND created_at >= datetime('now', '-1 hour')");
     $st->execute([$id]); $m = $st->fetch(PDO::FETCH_ASSOC); $st->closeCursor();
     if (!$m) { throw new LcndaBadInput(i18n_t('Rien à annuler (déjà retiré, ou trop ancien).')); }
+    require_once __DIR__ . '/media_sert_ailleurs.php'; // servie ailleurs depuis (autre fiche, portrait, album…) : elle reste
+    if ((int) $pdo->query('SELECT COUNT(*) FROM media_links WHERE media_id=' . $id)->fetchColumn() > 1 || media_sert_ailleurs($pdo, [$id], ['media_links'])) { throw new LcndaBadInput(i18n_t('Cette image est déjà utilisée ailleurs : elle reste dans les Documents.')); }
     $pdo->prepare('DELETE FROM media_links WHERE media_id=?')->execute([$id]);
     $pdo->prepare('DELETE FROM media WHERE id=?')->execute([$id]);
     $f = MEDIA_DIR . '/' . basename((string) $m['filename']); if ((string) $m['filename'] !== '' && is_file($f)) { @unlink($f); }

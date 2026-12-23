@@ -54,7 +54,7 @@ function tresors_ensure(PDO $pdo): void
 
 function tresor_clean_data(mixed $v, int $depth = 0): mixed
 {
-    if ($depth > 6) { return null; }
+    if ($depth > 40) { return null; } // un morceau dans une boîte, dans une autre boîte : deux niveaux de plus à chaque fois
     if (is_array($v)) { $out = []; $n = 0; foreach ($v as $k => $x) { if (++$n > 400) { break; } $kk = is_int($k) ? $k : mb_substr(preg_replace('/[^\w\-]/u', '', (string) $k), 0, 40); if ($kk === '') { continue; } $out[$kk] = tresor_clean_data($x, $depth + 1); } return $out; }
     if (is_bool($v) || is_int($v) || is_float($v) || $v === null) { return $v; }
     return mb_substr((string) $v, 0, 20000);

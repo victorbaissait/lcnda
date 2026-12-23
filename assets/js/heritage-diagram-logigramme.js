@@ -187,22 +187,24 @@
         const mids = s => { const a = [...s].sort((x, y) => x - y), o = [...a]; for (let i = 1; i < a.length && o.length < 700; i++) if (a[i] - a[i - 1] > m * 1.6) o.push(Math.round((a[i] + a[i - 1])) / 2); return [...new Set(o)].sort((x, y) => x - y); };
         const xs = mids(xsS), ys = mids(ysS), nx = xs.length, ny = ys.length, ix = new Map(xs.map((v, i) => [v, i])), iy = new Map(ys.map((v, i) => [v, i]));
         const obs = boxes.map(b => ({L: b.x - b.w / 2 - m * .45, R: b.x + b.w / 2 + m * .45, T: b.y - b.h / 2 - m * .45, B: b.y + b.h / 2 + m * .45}));
-        const hB = new Uint8Array(nx * ny), vB = new Uint8Array(nx * ny);
-        for (let j = 0; j < ny; j++) for (let i = 0; i < nx - 1; i++) { const y = ys[j], a = xs[i], b = xs[i + 1]; if (obs.some(o => y > o.T && y < o.B && a < o.R && b > o.L)) hB[j * nx + i] = 1; }
-        for (let i = 0; i < nx; i++) for (let j = 0; j < ny - 1; j++) { const x = xs[i], a = ys[j], b = ys[j + 1]; if (obs.some(o => x > o.L && x < o.R && a < o.B && b > o.T)) vB[i * ny + j] = 1; }
+        const hB = new Uint8Array(nx * ny), vB = new Uint8Array(nx * ny), after = (a, v) => { let lo = 0, hi = a.length; while (lo < hi) { const k = (lo + hi) >> 1; if (a[k] > v) hi = k; else lo = k + 1; } return lo; };
+        obs.forEach(o => { const i0 = after(xs, o.L), j0 = after(ys, o.T); // les morceaux de couloir que cette case barre
+            for (let j = j0; j < ny && ys[j] < o.B; j++) for (let i = Math.max(0, i0 - 1); i < nx - 1 && xs[i] < o.R; i++) hB[j * nx + i] = 1;
+            for (let i = i0; i < nx && xs[i] < o.R; i++) for (let j = Math.max(0, j0 - 1); j < ny - 1 && ys[j] < o.B; j++) vB[i * ny + j] = 1; });
+        const N = nx * ny * 4, g = new Float64Array(N), prev = new Int32Array(N), seen = new Int32Array(N); let turn = 0, left = 400000; // une seule fois pour toutes les flèches (seen : la case écrite pour cette flèche-ci) ; left : au-delà (des centaines de flèches entre les mêmes cases), des coudes tout simples
         const used = new Map(); // segments déjà pris par une flèche : on évite de les doubler
         const segKey = (i, j, d) => (d === 0 || d === 2 ? 'h' + (j * nx + Math.min(i, i + DIRV[d][0])) : 'v' + (i * ny + Math.min(j, j + DIRV[d][1])));
         /** de (sx, sy) en partant vers sd, jusqu'à (tx, ty) en arrivant dans le sens td : points (ou null) */
         function route(sx, sy, sd, tx, ty, td) {
             const si = ix.get(Math.round(sx * 2) / 2), sj = iy.get(Math.round(sy * 2) / 2), ti = ix.get(Math.round(tx * 2) / 2), tj = iy.get(Math.round(ty * 2) / 2);
             if (si === undefined || sj === undefined || ti === undefined || tj === undefined) return null;
-            const N = nx * ny * 4, g = new Float64Array(N).fill(Infinity), prev = new Int32Array(N).fill(-1), bend = m * 2.6;
+            if (left <= 0) return null; const bend = m * 2.6; turn++;
             const heap = [], push = (f, s) => { heap.push([f, s]); let k = heap.length - 1; while (k > 0) { const p = (k - 1) >> 1; if (heap[p][0] <= heap[k][0]) break; [heap[p], heap[k]] = [heap[k], heap[p]]; k = p; } };
             const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let s = k; if (l < heap.length && heap[l][0] < heap[s][0]) s = l; if (r < heap.length && heap[r][0] < heap[s][0]) s = r; if (s === k) break; [heap[s], heap[k]] = [heap[k], heap[s]]; k = s; } } return top; };
             const h = (i, j) => Math.abs(xs[i] - xs[ti]) + Math.abs(ys[j] - ys[tj]);
-            const s0 = (sj * nx + si) * 4 + sd; g[s0] = 0; push(h(si, sj), s0);
+            const s0 = (sj * nx + si) * 4 + sd; g[s0] = 0; prev[s0] = -1; seen[s0] = turn; push(h(si, sj), s0);
             let best = Infinity, bestS = -1, n = 0;
-            while (heap.length && n++ < 250000) {
+            while (heap.length && n++ < Math.min(left, 250000)) {
                 const [f, s] = pop(); if (f >= best) break; const d = s & 3, cell = s >> 2, i = cell % nx, j = (cell - i) / nx, gs = g[s]; if (f - h(i, j) > gs + 1e-6) continue;
                 if (i === ti && j === tj) { const tot = gs + (d === td ? 0 : bend); if (tot < best) { best = tot; bestS = s; } continue; }
                 for (let nd = 0; nd < 4; nd++) {
@@ -211,10 +213,10 @@
                     if (nd === 0 || nd === 2 ? hB[j * nx + Math.min(i, ni)] : vB[i * ny + Math.min(j, nj)]) continue;
                     const len = Math.abs(xs[ni] - xs[i]) + Math.abs(ys[nj] - ys[j]), u = used.get(segKey(i, j, nd)) || 0;
                     const c = gs + len + (nd !== d ? bend : 0) + (u ? u * (len * .9 + m) : 0), ns = (nj * nx + ni) * 4 + nd;
-                    if (c < g[ns] - 1e-9) { g[ns] = c; prev[ns] = s; push(c + h(ni, nj), ns); }
+                    if (seen[ns] !== turn || c < g[ns] - 1e-9) { seen[ns] = turn; g[ns] = c; prev[ns] = s; push(c + h(ni, nj), ns); }
                 }
             }
-            if (bestS < 0) return null;
+            left -= n; if (bestS < 0) return null;
             const cells = []; for (let s = bestS; s >= 0; s = prev[s]) cells.push(s); cells.reverse();
             for (let k = 1; k < cells.length; k++) { const a = cells[k - 1] >> 2, ai = a % nx, aj = (a - ai) / nx, d = cells[k] & 3; const key = segKey(ai, aj, d); used.set(key, (used.get(key) || 0) + 1); }
             return cells.map(s => { const c = s >> 2, i = c % nx; return {x: xs[i], y: ys[(c - i) / nx]}; });

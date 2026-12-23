@@ -71,7 +71,7 @@
                         const input = document.createElement('input'); input.type = 'file'; input.accept = '.txt,.docx,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
                         input.addEventListener('change', async () => {
                             const file = input.files?.[0]; if (!file) return; if (file.size > 5e6) return toast(i18n('Fichier trop gros.'), 'error');
-                            if (/\.txt$/i.test(file.name)) { f.body.value = await file.text(); warn(); return; }
+                            if (/\.txt$/i.test(file.name)) { f.body.value = (window.LCNDA_SHEET?.decodeBytes ? window.LCNDA_SHEET.decodeBytes(await file.arrayBuffer()).text : await file.text()); warn(); return; }
                             const u8 = new Uint8Array(await file.arrayBuffer()); let bin = ''; for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode(...u8.subarray(i, i + 0x8000));
                             try { f.body.value = (await T.post({op: 'p2_docx_text', data: btoa(bin)})).text; warn(); } catch (err) { toast(err.message, 'error'); }
                         });

@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1731 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1739 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -1044,7 +1044,7 @@ As soon as the data has dates (years as categories, timelines, members of a grou
 
 ### How do I make my figures evolve period by period (occupations, first names, villages, ages)?
 
-Open one of these diagrams: changing ranking, radar, treemap, word cloud, violin, histogram, box plot, chord, network, rose of the months or survival curve. In “From the app”, open “Or my database period by period, to animate it”, choose the data and take it. The ▶ button under the preview then runs through the years, 🎬 turns it into a video or a GIF and 🎞 takes it to the Animation Studio. Living people and confidential records are neither counted nor named.
+Open one of these diagrams: changing ranking, radar, treemap, word cloud, violin, histogram, box plot, chord, network, month rose or survival curve. In the “📊 Start from data” tab, open “Or my database period by period, to animate it”, choose the data and click “Use this data”. The ▶ button under the preview then runs through the years, 🎬 turns it into a video or a GIF and 🎞 takes it to the Animation Studio. Living people and confidential records are neither counted nor named.
 
 ### Period animation: why “calculated values”, and why is the ▶ button sometimes missing?
 
@@ -1056,7 +1056,39 @@ In the “Assembly” diagram, Data tab, fill in “The elections (for the anima
 
 ### In the animated relationship network, what do the pale links mean, and can links disappear with time?
 
-▶ makes each link (witness, godfather, godmother) appear on its date; people always keep the same place. A very pale link has no date: it is there from the start and the note at the bottom says how many there are. In “⚙️ Customise” → “📅 Period by period (animation)”, choose “Links stay” (you see the network being woven) or “Links fade with time”, and how many years a link lasts.
+▶ makes each link (witness, godparent, neighbour, friend…) appear on its date; people always keep the same place. Witnesses and godparents come from your civil and parish records, neighbours and friends from each person’s “🤝 Their network” block. A very pale link has no date: it is there from the start and the note at the bottom says how many there are. In “⚙️ Customise” → “📅 Period by period (animation)”, choose “Links stay” (you see the network being woven) or “Links fade with time”, and how many years a link lasts. With a large database, the app keeps 120 people in all, the most connected of each period; “People at most” goes up to 400.
+
+### How do I animate a changing ranking (first names, surnames, occupations)?
+
+In “Changing ranking”, “📊 Start from data” tab, open “Or my database period by period, to animate it”: the app keeps the top ten of each period. ▶ moves the lines forward, they cross and the name follows at the tip. For your own figures, use one column per period, in order (“1850s”, “1860s”…). Between two columns, the line joins two counted ranks: it says nothing about the years in between.
+
+### How do I watch a radar change shape from one century to the next (occupations, causes of death, months)?
+
+In “Radar”, “📊 Start from data” tab, open “Or my database period by period, to animate it” and choose “Occupations”, “Causes of death” or “Births, marriages and deaths, month by month”. ▶ stretches and tightens the web without changing the scale; with one or two series, past periods stay as dashed grey lines. In “⚙️ Customise” → “📅 Period by period (animation)”, count as shares (%) to compare periods with more or fewer people, or as numbers. At least three axes are needed.
+
+### In the animated treemap, why do some boxes lose their name?
+
+The rows are chosen once, for the whole period: a box grows or shrinks, but it does not jump elsewhere. When it becomes too small, its name fades out gently; the box stays, and its name comes back as soon as it grows. Each picture shows the whole and the shares of its period. To follow the small ones, use “Changing ranking” instead.
+
+### How do I make the first names of a word cloud grow and fade with the period?
+
+In “Word cloud”, “📊 Start from data” tab, open “Or my database period by period, to animate it”, then choose first names, surnames, occupations, birthplaces or causes of death. ▶ makes each word grow or fade, always in the same spot. It looks lovely in a video, but two close sizes are hard to compare: to know who overtakes whom, use “Changing ranking”.
+
+### How do I show the age at death or at marriage changing over the periods?
+
+With a violin, a histogram or a box plot: “📊 Start from data” tab, “Or my database period by period, to animate it”, then “Age at death” or “Age at marriage”. Each picture counts the 50 years around the year shown (you can change this number) and writes how many people; if there are too few, it turns pale and says so. For the age at death, only births more than a hundred years ago count: among more recent ones, everyone still alive would be missing.
+
+### How do I watch marriages between villages change over time?
+
+In “Chord diagram”, “📊 Start from data” tab, open “Or my database period by period, to animate it”: each marriage joins the birthplaces of the two spouses, on its date. ▶ thickens, thins or removes the ribbons; each village keeps its place on the circle. The eight most frequent villages keep their name, the others go into “Other”. A marriage without a date, or a spouse without a birthplace, is not counted.
+
+### How do I watch the months of births, marriages or deaths change with the period?
+
+In “Month rose”, “📊 Start from data” tab, open “Or my database period by period, to animate it” and choose births, marriages, deaths or all three. ▶ moves the twelve parts, on the same scale from start to finish. Dates with a month are needed: a year alone is not counted. For other seasons (harvests, grape picking), fill in “The years (for the animation)” in the “Data” tab: one row per year and per month.
+
+### How do I watch child deaths decline, century after century?
+
+In “Survival curve”, “📊 Start from data” tab, open “Or my database period by period, to animate it”. ▶ lifts the curve little by little; past periods stay in grey (you can hide them). Each person’s birth and death are needed: living people do not count, nor do births less than a hundred years ago. If child deaths are missing from your database, the curve looks better than reality.
 
 ### How do I watch my tree (butterfly, H-shaped, hourglass, descendants) or the brick wall build itself in a video?
 

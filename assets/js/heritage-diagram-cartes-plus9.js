@@ -69,7 +69,7 @@
     function b64dec(s) { s = s.replace(/[^A-Za-z0-9+/]/g, ''); s = s.slice(0, s.length - (s.length % 4)); const out = []; for (let i = 0; i < s.length; i += 4) { const n = (B64.indexOf(s[i]) << 18) | (B64.indexOf(s[i + 1]) << 12) | (B64.indexOf(s[i + 2]) << 6) | B64.indexOf(s[i + 3]); out.push((n >> 16) & 255, (n >> 8) & 255, n & 255); } return out; }
 
     /* ═══════════════════════════ 🥾 PARCOURS GPS : la lecture des fichiers (ici, dans le navigateur) ═══════════════════════════ */
-    const FILE_MAX = 20 * 1024 * 1024, STORE_MAX = 1200000, MAXPTS = 5000, RAW_MAX = 3000000;
+    const FILE_MAX = 20 * 1024 * 1024, KML_MAX = 120 * 1024 * 1024, STORE_MAX = 1200000, MAXPTS = 5000, RAW_MAX = 3000000;
     const FORMATS = 'GPX (Strava, Komoot, Wikiloc, Garmin…), KML et KMZ (Google Earth), GeoJSON, TCX et FIT (Garmin), IGC (parapente, vol à voile), NMEA 0183, OziExplorer (.plt, .wpt), OSM, WKT, CSV ou TSV (latitude, longitude, altitude, heure, nom), l’historique des positions Google (Takeout), des photos JPEG avec leur position, ou des coordonnées collées (45°16′N 1°46′E, 45.27, 1.77, liens Google Maps, geo:, Plus Codes)';
     const bad = msg => { const e = new Error(i18n(msg)); e.p9 = true; return e; };
     const okLL = (lat, lon) => Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && !(lat === 0 && lon === 0);
@@ -355,7 +355,13 @@
             if (/\.kml$/i.test(name)) {
                 const raw = u8.subarray(at, at + size);
                 if (method === 0) return new TextDecoder().decode(raw);
-                if (method === 8 && typeof DecompressionStream !== 'undefined') return new TextDecoder().decode(new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()));
+                if (method === 8 && typeof DecompressionStream !== 'undefined') { // un petit fichier piégé peut se gonfler à des Go : on s'arrête à KML_MAX
+                    const rd = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), dec = new TextDecoder(); let out = '', n = 0;
+                    for (;;) {
+                        const {done, value} = await rd.read().catch(() => { throw bad('Ce fichier KMZ ne peut pas être ouvert ici.'); }); if (done) return out + dec.decode();
+                        if ((n += value.length) > KML_MAX) { rd.cancel().catch(() => {}); throw bad('Ce fichier est trop gros (plus de 20 Mo) : exporte une partie seulement du parcours.'); } out += dec.decode(value, {stream: true});
+                    }
+                }
                 throw bad('Ce fichier KMZ ne peut pas être ouvert ici.');
             }
             p = at + size + (flags & 8 ? (dv.getUint32(at + size, true) === 0x08074b50 ? 16 : 12) : 0);

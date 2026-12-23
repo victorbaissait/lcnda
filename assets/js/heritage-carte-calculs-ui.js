@@ -32,7 +32,7 @@
         s.calculs = [...(Array.isArray(s.calculs) ? s.calculs : []), {at: new Date().toISOString(), tool: String(key), label: String(label).slice(0, 80), sentence: String(sentence).slice(0, 400), params, layers: layers.map(L => L.name)}].slice(-60);
         tool.set(s); if (layers.length) tool.select(layers[layers.length - 1].id);
         const text = T('{l} : {n} calque(s) ajouté(s)', {l: label, n: layers.length});
-        if (A().undoToast) A().undoToast(text, {undo: () => { const c = tool.el.querySelector('[data-cl-cmd="undo"]'); if (c && !c.disabled) c.click(); }}); else toast(text);
+        tool.undoable(text);
     }
 
     /* ═════════════ les données d'entrée ═════════════ */

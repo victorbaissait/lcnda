@@ -327,7 +327,7 @@ function heredis_import_into_db(PDO $pdo, string $path, bool $trusted = true): a
             $stored = '';
             if ($from !== null && in_array($ext, BACKUP_MEDIA_EXTENSIONS, true)) {
                 $target = bin2hex(random_bytes(16)) . '.' . $ext;
-                if (@copy($from, MEDIA_DIR . '/' . $target)) { $stored = $target; }
+                if (ImportMedia::copy($from, $target)) { $stored = $target; }
             }
             if ($stored === '') { $stats['media_missing']++; }
             $type = match (true) { $ext === 'pdf' => 'pdf', in_array($ext, ['mp3', 'm4a', 'aac', 'wav', 'aif', 'aiff', 'aifc', 'ogg', 'flac'], true) => 'audio',

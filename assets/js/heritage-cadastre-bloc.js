@@ -103,15 +103,17 @@
         const x = X(p.lon), y = Y(p.lat); return {x0: x, y0: y, x1: x, y1: y, cx: x, cy: y, geo: false};
     }
     const DOT_PX = 12, KMAX = 2 ** 20.5;
-    /** le cadre d'une carte : k = pixels pour une unité, x0, y0 = le coin ; dots : les parcelles trop petites (ou sans contour) sont des points ; far : trop éloignées */
-    function frame(list, W, H, {pad = DEF.pad, view = null} = {}) {
+    /** le cadre d'une carte : k = pixels pour une unité, x0, y0 = le coin ; dots : les parcelles trop petites (ou sans contour) sont des points ; far : trop éloignées ;
+     *  edge : les bords à laisser libres, en pixels [haut, droite, bas, gauche] (l'échelle est en bas, le nord en haut à droite) */
+    function frame(list, W, H, {pad = DEF.pad, view = null, edge = [16, 16, 16, 16]} = {}) {
         const S = list.map(p => spot(p)), ok = S.filter(Boolean); if (!ok.length) return null;
         const x0 = Math.min(...ok.map(s => s.x0)), x1 = Math.max(...ok.map(s => s.x1)), y0 = Math.min(...ok.map(s => s.y0)), y1 = Math.max(...ok.map(s => s.y1));
         let k, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
         if (view) { k = 2 ** view.z; cx = X(view.lon); cy = Y(view.lat); }
         else {
-            const pd = pad / metres(latOf(cy)), e = 16;
-            k = Math.min((W - 2 * e) / Math.max(1e-12, x1 - x0 + 2 * pd), (H - 2 * e) / Math.max(1e-12, y1 - y0 + 2 * pd), ok.some(s => s.geo) ? KMAX : 2 ** 17);
+            const pd = pad / metres(latOf(cy)), [t, r, b, l] = edge;
+            k = Math.min((W - l - r) / Math.max(1e-12, x1 - x0 + 2 * pd), (H - t - b) / Math.max(1e-12, y1 - y0 + 2 * pd), ok.some(s => s.geo) ? KMAX : 2 ** 17);
+            cx += (r - l) / 2 / k; cy += (b - t) / 2 / k;
         }
         const dots = S.map(s => !!s && (!s.geo || Math.max(s.x1 - s.x0, s.y1 - s.y0) * k < DOT_PX));
         return {k, x0: cx - W / 2 / k, y0: cy - H / 2 / k, W, H, spots: S, dots, far: !view && ok.length > 1 && S.some((s, i) => s?.geo && dots[i])};
@@ -215,7 +217,7 @@
 
     /** la carte d'un groupe : {svg, fr, credits: [[texte, lien]]} ; les plans anciens sont lus une fois */
     async function mapSvg(g, W, {style: st, fiche: fi, hand}, items, id) {
-        const m = fi.maps[g.key] || {}, H = m.h || st.h, list = g.list, fr = frame(list, W, H, {pad: st.pad, view: m.view || null}); if (!fr) return null;
+        const m = fi.maps[g.key] || {}, H = m.h || st.h, list = g.list, fr = frame(list, W, H, {pad: st.pad, view: m.view || null, edge: [16, st.nor ? 50 : 16, st.sca ? 42 : 16, 16]}); if (!fr) return null;
         const bg = bgOf(g, st, fi), old = /^old:(\d+)$/.exec(bg), off = offline(), credits = [];
         let images = [], cad = [], plan = null;
         if (old) { const p = (await loadPlans()).find(x => Number(x.id) === Number(old[1])); if (p) { plan = {src: `media/${encodeURIComponent(p.filename)}`, w: Number(p.img_w), h: Number(p.img_h), t: p.transform}; const n = [p.title, p.year_text].filter(Boolean).join(', '); if (planSeen(plan, fr)) credits.push([n, '']); else { plan = null; credits.push([T('« {n} » ne couvre pas cet endroit.', {n}), '']); } } }
@@ -223,11 +225,11 @@
             images = baseTiles(bg, fr);
             if (images.length) { // l'attribution exacte : celle que le fond donne lui-même, celles de ses tuiles ; sinon au moins son nom
                 const own = ownBg(bg)?.attribution, src = ext.fondsLibres?.sourcesOf?.(images.map(t => t.src)) || []; [].concat(own || []).forEach(a => credits.push([T(a), '']));
-                (src.length ? src : [bg]).map(attrOf).filter(Boolean).forEach(a => credits.push(a)); if (!credits.length) credits.push([T('Fond : {n}', {n: bgName(bg)}), '']);
+                (src.length ? src : [bg]).map(attrOf).filter(Boolean).forEach(([a, ...x]) => credits.push([T(a), ...x])); if (!credits.length) credits.push([T('Fond : {n}', {n: bgName(bg)}), '']);
             }
         }
         if ((st.nei || bg === 'white') && bg !== 'none' && !off) cad = C().cadTiles(fr);
-        if (cad.length || list.some(p => p.geometry)) credits.push([C().ATTR, '']);
+        if (cad.length || list.some(p => p.geometry)) credits.push([T(C().ATTR), '']);
         return {fr, credits, svg: draw(list, fr, {st, images, cad, plan, id, title: g.name, col: p => colorOf(p, st, hand, items), label: p => labelOf(p, st), pale: p => st.gone && !st.year && !!p.mine?.to})};
     }
     const bgName = bg => { const s = document.createElement('select'); s.innerHTML = A().mapBackgroundSelectHtml(bg); return s.selectedOptions[0]?.textContent || bg; };

@@ -55,9 +55,32 @@ const LAN_GUEST_WRITES = ['glock_unlock', 'glock_lock_now', 'glock_touch', 'save
 /** Lectures réservées à l'ordinateur principal, en plus de celles du mode consultation (kiosk_blocks) */
 const LAN_GUEST_BLOCKED_READS = ['access_log', 'access_log_csv', 'autobackup_close', 'autobackup_tick', 'autobackup_check', 'lan_note', 'database_profiles',
     'export_sqlite', 'export_full_backup', 'website_live', 'website_live_rev', 'desk_widget_page', 'desk_widget_file',
+    'autobackup_status', 'backup_sqlite_status', 'offsite_status', 'scan_inbox_status', 'sd_status', 'sync_status', 'website_publish_state', // 💾 ses copies, ses dossiers, ses comptes de publication
+    'aia_convs', 'aia_conv', 'aia_log', // 🤖 ses conversations avec l'assistant (lib/assistant_ia.php)
     'inbox_list', 'inbox_count', 'inbox_file', 'inbox_settings', // 📥 À trier : seulement sur l'ordinateur principal (lib/telephone_wifi.php)
     'fc_comments', 'fc_news_sheet', // 💬 🗞️ les commentaires des proches et la feuille « Quoi de neuf » (lib/famille_commente.php)
     'fc_state', 'fc_props', 'fc_journal', 'fc_count', 'fc_prop_file', 'fc_publish_preview', 'fc_publish_export']; // 👪 site familial : comptes, file, journal (lib/comptes_famille.php)
+
+/** Les dossiers de l'ordinateur principal (souvent un nom : /Users/prenom.nom/…) ne partent pas vers un appareil : « … » à la place, dans toute réponse JSON. */
+function lan_hide_paths(string $json): string
+{
+    if (!lan_device()) { return $json; }
+    static $re = null;
+    if ($re === null) {
+        $alt = [];
+        $dirs = [defined('DATA_DIR') ? DATA_DIR : '', defined('SHARED_DATA_DIR') ? SHARED_DATA_DIR : '', defined('MEDIA_DIR') ? MEDIA_DIR : '', defined('APP_ROOT') ? APP_ROOT : '', (string) getenv('HOME'), (string) getenv('USERPROFILE')];
+        foreach (array_filter($dirs) as $d) {
+            foreach ([$d, (string) @realpath($d), str_replace('\\', '/', $d), str_replace('/', '\\', $d)] as $x) {
+                $x = rtrim($x, '/\\');
+                if (strlen($x) < 4) { continue; }
+                foreach ([JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE, JSON_UNESCAPED_UNICODE] as $f) { $alt[preg_quote(substr((string) json_encode($x, $f), 1, -1), '~')] = strlen($x); }
+            }
+        }
+        arsort($alt); // le plus long d'abord
+        $re = $alt ? '~(?<![\p{L}\p{N}_./\\\\-])(?:' . implode('|', array_keys($alt)) . ')(?=[/\\\\"\s»),;:]|$)~iu' : '';
+    }
+    return $re === '' ? $json : (preg_replace($re, '…', $json) ?? $json);
+}
 
 function lan_refuse(int $status, string $error, array $extra = []): bool
 {

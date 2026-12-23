@@ -569,7 +569,7 @@ function website_v5a_dispatch(PDO $pdo, array $q): never
         foreach ($b['files'] as $path => $bytes) { $zip->addFromString($path, $bytes); }
         $zip->close();
         header('Content-Type: application/zip');
-        header('Content-Disposition: attachment; filename="' . website_slug($row['name']) . '-familial-' . date('Y-m-d') . '.zip"');
+        header('Content-Disposition: attachment; filename="' . website_slug(website_redact($pdo, (string) $row['name'])[0]) . '-familial-' . date('Y-m-d') . '.zip"');
         website_av_headers($sum);
         header('Content-Length: ' . filesize($tmp));
         header('Cache-Control: no-store, private');

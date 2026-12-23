@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/lib/bootstrap.php';
+require_once __DIR__ . '/lib/fichier_recu.php';
 require_once __DIR__ . '/lib/tableurs.php'; // 📊 .xlsx, .ods, .csv : contrôlés ici, servis en téléchargement seulement (router.php)
 
 try {
@@ -102,7 +103,8 @@ try {
             if($size>$limitMb*1024*1024)throw new RuntimeException($isAudioVideo?i18n_t('{name} dépasse {n} Mo, la taille la plus grande réglée pour un son ou une vidéo (Réglages → Fichiers des médias).',['name'=>$name,'n'=>$limitMb]):i18n_t('{name} dépasse {n} Mo, la taille la plus grande réglée pour une image ou un document (Réglages → Fichiers des médias).',['name'=>$name,'n'=>$limitMb]));
             // une image immense est gardée ; seuls les outils qui la décodent (vignettes, Mieux voir, lecture, retouche) ne la traiteront pas
             if($mediaType==='image'&&($big=media_image_too_big($tmp,$pdo)))$bigNotices[$name]=media_too_big_message($big);
-            $stored=bin2hex(random_bytes(16)).'.'.($tableExt??$allowed[$mime]);$destination=MEDIA_DIR.'/'.$stored;if(!move_uploaded_file($tmp,$destination))throw new RuntimeException("Impossible de copier {$name}");$movedFiles[]=$destination;
+            if(received_file_cut((string)$tmp,$mime))$bigNotices[$name]=trim(($bigNotices[$name]??'').' '.i18n_t('Ce fichier semble coupé avant la fin (copie ou téléchargement interrompu ?) : il est gardé tel quel. Si tu as encore l’original, ajoute-le de nouveau.'));
+            $stored=bin2hex(random_bytes(16)).'.'.($tableExt??$allowed[$mime]);$destination=MEDIA_DIR.'/'.$stored;if(!received_file_keep((string)$tmp,$destination))throw new RuntimeException("Impossible de copier {$name}");$movedFiles[]=$destination;
             $postcardSide=$isPostcard?($i===0?'recto':'verso'):(($isGroupedUpload&&$count>1)?'image '.($i+1):'');
             $mediaTitle=$title!==''?($count>1?"{$title} — ".($postcardSide?:pathinfo($name,PATHINFO_FILENAME)):$title):pathinfo($name,PATHINFO_FILENAME);if($postcardSide&&stripos($mediaTitle,$postcardSide)===false)$mediaTitle.=' — '.$postcardSide;
 	            $pdo->prepare('INSERT INTO media(title,media_type,filename,thumbnail,document_reference,document_title,document_url,document_pages,postcard_group,postcard_side,is_person_photo,media_subject_type) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)')->execute([$mediaTitle,$mediaType,$stored,$mediaType==='image'?$stored:'',$documentReference,$documentTitle,$documentUrl,$documentPages,$postcardGroup,$postcardSide,$isPersonPhoto,$mediaSubjectType]);$mediaId=(int)$pdo->lastInsertId();
@@ -124,5 +126,13 @@ try {
         else if($archiveDigestId)log_change($pdo,'archive_digest',$archiveDigestId,'upload',count($created).' média(s) ajouté(s)');
         else log_change($pdo,'person',$personId,'upload',count($created).' média(s) ajouté(s)');
         $pdo->commit();json_response(['ok'=>true,'media'=>$created]+(!empty($bigNotices)?['notice'=>implode("\n",array_map(fn($n,$m)=>"{$n} : {$m}",array_keys($bigNotices),$bigNotices))]:[]));
-    }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();foreach($movedFiles??[] as $f)@unlink($f);throw $e;} // envoi refusé : les fichiers déjà copiés repartent
-}catch(Throwable $e){json_response(['error'=>$e->getMessage()],422);}
+    }catch(Throwable $e){foreach($movedFiles??[] as $f)@unlink($f);try{if($pdo->inTransaction())$pdo->rollBack();}catch(Throwable){}throw $e;} // envoi refusé : les fichiers déjà copiés repartent (disque plein : rollBack() lève aussi, SQLite a déjà tout annulé)
+}catch(Throwable $e){
+    $message=$e->getMessage();
+    if($e instanceof PDOException){ // jamais le message brut de SQLite (mêmes phrases que readable_error_message, api.php)
+        error_log('LCNDA erreur base (envoi) : '.$message);
+        $message=stripos($message,'disk is full')!==false?'Le disque est plein : rien n’a été enregistré. Libère de la place, puis réessaie.'
+            :(stripos($message,'database is locked')!==false||stripos($message,'busy')!==false?'La base est occupée par une autre opération. Réessaie dans un instant.':'L’enregistrement a échoué (erreur de la base). Réessaie ; si ça recommence, fais une sauvegarde et signale-le.');
+    }
+    json_response(['error'=>$message],422);
+}

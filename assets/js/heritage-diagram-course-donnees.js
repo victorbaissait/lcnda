@@ -308,7 +308,7 @@
             if (t.hasAttribute('data-crs-unit')) return setSrc(id, x => { x.meta = {...obj(x.meta), unit: t.value.trim()}; }, false);
             if (t.hasAttribute('data-crs-pop')) { st.pop = t.value === '=' ? id : ''; return setSrc(id, x => { delete x.pop; delete x.popOf; if (t.value && t.value !== '=') x.popOf = t.value; }, false); }
             if (t.hasAttribute('data-crs-popn')) return setSrc(id, x => { x.pop = Math.max(0, Number(t.value) || 0) || undefined; }, false);
-            if (t.hasAttribute('data-crs-csv') && t.files?.[0]) return takeCells(DI().parseTable?.(await t.files[0].text()) || [], id);
+            if (t.hasAttribute('data-crs-csv') && t.files?.[0]) { const f = t.files[0]; return takeCells(DI().parseTable?.((window.LCNDA_SHEET?.decodeBytes ? window.LCNDA_SHEET.decodeBytes(await f.arrayBuffer()).text : await f.text())) || [], id); } // accents des vieux fichiers Excel
             if (d.dgdF) { const v = t.value.trim(); if (v && !/^-?\d{1,4}$/.test(v)) { t.setCustomValidity(T('Une année, ex. 1789')); return t.reportValidity(); } t.setCustomValidity(''); return setSrc(id, x => { x.recipe.cfg[d.dgdF] = v; }); }
             if (d.dgdFkey !== undefined) { const c = obj(sourcesOf(cur()).find(x => x.id === id)?.recipe?.cfg); box.querySelector('[data-dgd-addf]').innerHTML = await DD().addFilterHtml(listOf(c.list), c, t.value); }
         });

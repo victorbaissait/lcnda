@@ -111,7 +111,12 @@ function undo_change(PDO $pdo, array $data): array
         }
         if ($candidate['mode'] === 'unrelate') {
             $rel = ['person_id' => (int) $after['person_id'], 'related_id' => (int) $after['related_id'], 'relation_type' => (string) ($after['relation_type'] ?? '')];
-            remove_relation($pdo, $rel);
+            // les familles d'avant, remises telles quelles (celle où l'enfant était) ; retouchées depuis : le lien est seulement retiré
+            require_once __DIR__ . '/liens_avant.php'; $links = $before['_links'] ?? null;
+            if (is_array($links) && la_put_back($pdo, $links['before'], $links['after'])) {
+                log_change($pdo, 'person', $rel['person_id'], 'remove-relation', relation_log_text('Retrait', $pdo, $rel['person_id'], $rel['related_id'], $rel['relation_type']),
+                    ['_links' => ['before' => $links['after'], 'after' => $links['before']], 'related_id' => $rel['related_id'], 'relation_type' => $rel['relation_type']]);
+            } else { remove_relation($pdo, $rel); }
             return ['undone' => (string) $row['summary'], 'person_id' => $rel['person_id'], 'redo' => ['action' => 'add_relation', 'body' => $rel]];
         }
         $id = (int) $row['entity_id'];

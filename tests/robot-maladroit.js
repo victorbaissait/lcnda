@@ -6,8 +6,9 @@
  *   node tests/robot-maladroit.js --base=vide | --base=une | --base=famille    la base d'essai (famille au départ)
  *   node tests/robot-maladroit.js --partie=maladroit --ouvreurs=rapport.json      les fenêtres de saisie (rapport de --partie=clics) : serveur coupé,
  *                                                                  clics répétés sur Enregistrer, Échap pendant l'écriture, 100 000 signes, champs vides
- *   node tests/robot-maladroit.js --partie=gestes --gestes=reglages,decocher,vite,coupure,pile,minuscule,clavier,depot      réglages abîmés, tout décocher
- *                                                                  puis revenir, onglets à toute vitesse, serveur coupé, fenêtres empilées, 320 × 380, clavier seul, fichier lâché
+ *   node tests/robot-maladroit.js --partie=gestes --gestes=reglages,decocher,vite,coupure,pile,minuscule,clavier,depot,annuler,saisie      réglages abîmés, tout décocher
+ *                                                                  puis revenir, onglets à toute vitesse, serveur coupé, fenêtres empilées, 320 × 380, clavier seul, fichier lâché,
+ *                                                                  🗑 puis « ↶ Annuler » (tout doit revenir), un texte commencé dans la page puis un autre onglet
  *   node tests/robot-maladroit.js --partie=inventaire              la liste des écrans (onglet/entrée de la colonne de gauche)
  *
  *  Options : --onglets=a,b · --ecrans=listes/heads,personnes/1 · --largeur=1440,390 · --sombre · --langue=en · --profondeur=1|2 (2 : aussi les
@@ -400,6 +401,11 @@ function formInPage([what, arg]) {
     if (what === 'submit') { if (!btn) return false; for (let i = 0; i < (arg || 1); i++) btn.click(); return true; }
     return null;
 }
+/** toute la base, une empreinte par ligne (sans les dates de modification ni les journaux) */
+const DUMP = String.raw`$p = new PDO('sqlite:'.getenv('GENEALOGY_DATA_DIR').'/genealogy.sqlite'); $p->exec('PRAGMA busy_timeout=20000'); $out = [];
+foreach ($p->query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '%fts%' AND name NOT LIKE '%change%' AND name NOT LIKE 'search%' AND name NOT LIKE '%cache%' AND name NOT LIKE '%journal%' AND name NOT LIKE '%history%' AND name NOT LIKE '%versions%' AND name NOT LIKE '%trash%' AND name NOT LIKE '%deleted%' AND name NOT IN ('app_settings','app_migrations')")->fetchAll(PDO::FETCH_COLUMN) as $t) {
+ $rows = []; foreach ($p->query("SELECT * FROM \"$t\"")->fetchAll(PDO::FETCH_ASSOC) as $r) { unset($r['updated_at'], $r['last_opened_at'], $r['last_viewed_at']); $rows[] = substr(md5(json_encode($r, JSON_PARTIAL_OUTPUT_ON_ERROR)), 0, 12); } if ($rows) $out[$t] = $rows; }
+echo 'R:'.json_encode($out);`;
 const FIND = String.raw`$p = new PDO('sqlite:'.getenv('GENEALOGY_DATA_DIR').'/genealogy.sqlite'); $p->exec('PRAGMA busy_timeout=20000'); $k = getenv('Q'); $out = [];
 foreach ($p->query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '%fts%' AND name NOT LIKE '%change%' AND name NOT LIKE 'search%' AND name NOT LIKE '%cache%'")->fetchAll(PDO::FETCH_COLUMN) as $t)
  foreach ($p->query("PRAGMA table_info(\"$t\")")->fetchAll(PDO::FETCH_ASSOC) as $c) { $n = $c['name']; $q = $p->prepare("SELECT length(\"$n\"), instr(\"$n\", ?) > 0 FROM \"$t\" WHERE instr(\"$n\", ?) > 0 LIMIT 5"); $q->execute(["FIN$k", "DEB$k"]); foreach ($q->fetchAll(PDO::FETCH_NUM) as $r) $out[] = [$t.'.'.$n, (int) $r[0], (bool) $r[1]]; }
@@ -566,6 +572,49 @@ const GESTES = {
             if (!o.left()) return; await B.go(h); await B.quiet(300, 8000);
             const r = await B.page.evaluate(async () => { const out = []; for (const [sel, where] of [['.topbar', 'la barre du haut'], ['#sidebar', 'la colonne de gauche'], ['#workspace', 'l’écran'], ['#workspace button', 'un bouton'], ['body', 'la page']]) { const e = document.querySelector(sel); if (!e) continue; for (const f of [new File(['x'], 'essai.exe', {type: 'application/x-msdownload'}), new File([], 'vide.jpg', {type: 'image/jpeg'}), new File(['pas une image'], 'faux 💥.png', {type: 'image/png'})]) { const dt = new DataTransfer(); dt.items.add(f); const q = e.getBoundingClientRect(), pt = {clientX: q.left + q.width / 2, clientY: q.top + Math.min(q.height / 2, 200)}; const over = new DragEvent('dragover', {bubbles: true, cancelable: true, dataTransfer: dt, ...pt}); e.dispatchEvent(over); const drop = new DragEvent('drop', {bubbles: true, cancelable: true, dataTransfer: dt, ...pt}); e.dispatchEvent(drop); if (!drop.defaultPrevented) { out.push(where); break; } await new Promise(z => setTimeout(z, 60)); } } return out; });
             for (const w of r) bad(`fichier lâché, ${h}`, `sur ${w} : le navigateur quitterait l’app pour l’ouvrir`); await B.quiet(300, 8000); for (const e of B.take()) if (!/HTTP 4\d\d/.test(e)) bad(`fichier lâché, ${h}`, e); for (const t of await B.toasts()) if (/undefined|\[object|Cannot|erreur de la base|forme attendue/i.test(t)) bad(`fichier lâché, ${h}`, 'message ' + t); await B.closeAll();
+        }
+    },
+    /** 🗑 puis ↶ Annuler (une fois sur deux depuis un autre écran) : la base et les réglages redeviennent exactement ce qu'ils étaient, et l'écran où l'on est reste */
+    async annuler(B, bad, o) {
+        const list = o.ecrans ? String(o.ecrans).split(',').map(hash => ({id: hash, hash})) : [...MAIN.map(hash => ({id: hash, hash})), ...['vie', 'documents', 'recherche', 'famille', 'tout'].map(x => ({id: '#personnes/8/' + x, hash: '#personnes/8/' + x})), ...await screens(B, ['maintenance', 'listes'])]; const seen = new Set(); let n = 0;
+        const all = async () => ({db: JSON.parse(B.php(DUMP).split('R:')[1]), ls: await B.page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter(k => k.startsWith('genealogie-')).sort().map(k => [k, localStorage.getItem(k)])))});
+        const diff = (x, y) => { const out = []; for (const t of new Set([...Object.keys(x.db), ...Object.keys(y.db)])) { const p = x.db[t] || [], q = y.db[t] || [], minus = p.filter(v => !q.includes(v)).length, plus = q.filter(v => !p.includes(v)).length; if (minus || plus) out.push(`${t} −${minus} +${plus}`); }
+            for (const k of new Set([...Object.keys(x.ls), ...Object.keys(y.ls)])) if (x.ls[k] !== y.ls[k]) out.push(`${k} : ${String(x.ls[k]).slice(0, 80)} → ${String(y.ls[k]).slice(0, 80)}`); return out; };
+        const undoBtn = click => B.page.evaluate(c => { const b = [...document.querySelectorAll('#toast-region .ui-toast-btn')].filter(x => /↶/.test(x.textContent)).pop(); if (b && c) b.click(); return !!b; }, click), noToast = () => B.page.evaluate(() => { document.querySelectorAll('#toast-region .toast').forEach(t => t.remove()); });
+        await B.page.evaluate(() => { let p = {}; try { p = JSON.parse(localStorage.getItem('genealogie-messages') || '{}'); } catch (_) { /* de départ */ } localStorage.setItem('genealogie-messages', JSON.stringify({...p, ms: 0})); }); // les messages restent (machine lente)
+        for (const s of list) {
+            if (!o.left()) return; await show(B, s); await inspect(B, B.page, {wait: 8000}); B.take(); let k = 0;
+            const picks = (await B.page.evaluate(clickablesInPage, 'workspace')).filter(c => /supprim|retir|enlev|détach|effac|🗑/i.test(c.label + ' ' + c.sig) && !/tout|vider|toutes|tous|la base|définitiv/i.test(c.label)).filter(c => !seen.has(c.sig + '|' + s.id)).slice(0, Number(o.max || 8));
+            for (const c of picks) {
+                if (!o.left()) return; seen.add(c.sig + '|' + s.id); const where = `${s.id} › « ${c.label.slice(0, 60)} » puis ↶`; await noToast(); await B.toasts(); const before = await all();
+                const alive = await B.page.evaluate(x => { const e = document.querySelector(`[data-robot="${x}"]`); if (!e?.isConnected) return false; e.click(); return true; }, c.n); if (!alive) break; await sleep(300); await B.quiet(200, 6000);
+                if (await depth(B)) { await B.closeAll(); continue; } if (!await undoBtn(false)) { const d = diff(before, await all()); if (d.length) bad(where.replace(' puis ↶', ''), `rien pour annuler ; changé : ${d.join(' ; ').slice(0, 300)}`); continue; }
+                const away = (n++ % 2) === 1, other = s.hash.startsWith('#graphiques') ? '#listes' : '#graphiques'; let title = '';
+                if (away) { await B.go(other); await B.quiet(300, 8000); title = await B.page.evaluate(() => (document.querySelector('#workspace h2, #workspace h1')?.textContent || '').trim()); }
+                await undoBtn(true); await sleep(400); await B.quiet(300, 8000); const said = await B.toasts(), d = diff(before, await all());
+                if (said.some(t => /Impossible d’annuler/.test(t))) bad(where, said.filter(t => /Impossible/.test(t)).join(' | ')); else if (d.length) bad(where, `pas tout revenu : ${d.join(' ; ').slice(0, 400)}`);
+                if (away) { const l = await B.page.evaluate(() => ({m: window.LCNDA_APP.state.module, t: (document.querySelector('#workspace h2, #workspace h1')?.textContent || '').trim()})); if ('#' + l.m !== other || l.t !== title) bad(where, `depuis ${other} : l’écran affiché change (« ${title} » → « ${l.t} », ${l.m})`); await show(B, s); await B.quiet(300, 8000); }
+                for (const e of B.take()) if (!/HTTP 4\d\d/.test(e)) bad(where, e); k++;
+                const again = await B.page.evaluate(clickablesInPage, 'workspace'); for (const q of picks) { const w = again.find(x => x.sig === q.sig); q.n = w ? w.n : -1; } // l'écran s'est redessiné
+            }
+            if (k) console.log(`  ${s.id} : ${k} suppression(s) annulée(s)`);
+        }
+    },
+    /** un long texte commencé dans la page (pas dans une fenêtre), puis un autre onglet : au retour il est encore là, enregistré, ou une question a été posée */
+    async saisie(B, bad, o) {
+        const list = o.ecrans ? String(o.ecrans).split(',').map(hash => ({id: hash, hash})) : [...MAIN.map(hash => ({id: hash, hash})), {id: 'fiche', hash: '#fiches/1'}, {id: 'enquête', hash: '#enquetes/1'}, ...['identite', 'vie', 'documents', 'recherche', 'tout'].map(x => ({id: '#personnes/8/' + x, hash: '#personnes/8/' + x}))]; const seen = new Set();
+        const areas = () => B.page.evaluate(() => [...document.querySelectorAll('#workspace textarea')].filter(e => e.checkVisibility?.() && !e.readOnly && !e.disabled).map((e, i) => { e.dataset.robotTa = i; return {i, name: e.name || e.getAttribute('aria-label') || e.placeholder || e.closest('label')?.textContent?.trim().slice(0, 40) || '?'}; }));
+        for (const s of list) {
+            if (!o.left()) return; await show(B, s); await inspect(B, B.page, {wait: 8000}); B.take();
+            const pens = (await B.page.evaluate(clickablesInPage, 'workspace')).filter(c => !DANGER.test(c.label + ' ' + c.sig) && /✎|modifier|écrire|＋|note|edit/i.test(c.label + ' ' + c.sig)).slice(0, Number(o.max || 14));
+            for (const c of [{n: 0, label: 'case déjà là'}, ...pens]) {
+                if (!o.left()) return; if (c.n) { const ok = await B.page.evaluate(x => { const e = document.querySelector(`[data-robot="${x}"]`); if (!e?.isConnected) return false; e.click(); return true; }, c.n); if (!ok) continue; await sleep(350); await B.quiet(150, 4000); if (await depth(B)) { await B.closeAll(); continue; } }
+                const ta = (await areas()).filter(x => !seen.has(s.id + '|' + x.name))[0]; if (!ta) continue; seen.add(s.id + '|' + ta.name); const mark = 'Zt' + (++markN) + 'x', where = `${s.id} › « ${c.label.slice(0, 50)} » › ${ta.name}`;
+                await B.page.fill(`[data-robot-ta="${ta.i}"]`, `DEB${mark} Trois lignes tapées à la main FIN${mark}`, {timeout: 5000}).catch(() => {}); await sleep(150); await B.toasts(); const go = s.hash.startsWith('#graphiques') ? '#listes' : '#graphiques'; await B.go(go); await sleep(300); await B.quiet(300, 8000); const asked = await depth(B); await B.closeAll();
+                await show(B, s); await inspect(B, B.page, {wait: 6000}); const said = await B.toasts(); const kept = await B.page.evaluate(m => [...document.querySelectorAll('textarea,input,[contenteditable]')].some(e => (e.value ?? e.textContent ?? '').includes(m)) || (document.querySelector('#workspace')?.textContent || '').includes(m) || Object.keys(localStorage).some(k => (localStorage.getItem(k) || '').includes(m)), 'FIN' + mark);
+                const db = JSON.parse(B.php(FIND, {Q: mark}).split('R:')[1]).length; console.log(`  ${where} : ${kept ? 'encore là' : db ? 'enregistré' : asked ? 'question posée' : 'PERDU'}`); if (!kept && !db && !asked) bad(where, `le texte tapé est perdu en changeant d’onglet (${said.join(' | ') || 'aucun message'})`);
+                for (const e of B.take()) if (!/HTTP 4\d\d/.test(e)) bad(where, e); const again = await B.page.evaluate(clickablesInPage, 'workspace'); for (const q of pens) { const w = again.find(x => x.sig === q.sig); q.n = w ? w.n : -1; }
+            }
         }
     },
 };

@@ -221,9 +221,9 @@
         if (t.name === 'sva-gmob' && final) { put(el => { el.classList.remove('lc-mob-pile', 'lc-mob-deux'); if (t.value !== 'garder') el.classList.add(`lc-mob-${t.value}`); }); ed.sel.cls = ''; return true; }
         if (t.matches('[data-sva-ghide]') && final) { put(el => el.children[Number(t.dataset.svaGhide)]?.classList.toggle('lc-cache-mob', t.checked)); return true; }
         if (t.matches('[data-sva-gcount]') && final) {
-            const n = Number(t.value) || 3, before = ed.page().html;
+            const n = Number(t.value) || 3;
             put((el, doc) => { while (el.children.length < n) { const c = doc.createElement('div'); c.className = 'lc-col'; c.innerHTML = `<p>${esc(i18n('Colonne {n}', {n: el.children.length + 1}))}</p>`; el.appendChild(c); } while (el.children.length > n) el.lastElementChild.remove(); setStyle(el, 'grid-template-columns', Array(n).fill('1fr').join(' ')); });
-            A().undoToast?.(i18n('Grille : {n} colonnes', {n}), {undo: () => { ed.page().html = before; ed.changed(true); ed.goPage(ed.pageIdx); }});
+            ed.undoable(i18n('Grille : {n} colonnes', {n}));
             ed.paintPanel(); return true;
         }
         return false;

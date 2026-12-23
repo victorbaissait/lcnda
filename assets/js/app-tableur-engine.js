@@ -1232,6 +1232,17 @@
     }
     /** un chemin sûr dans une archive : jamais « ../ », ni absolu, ni lettre de lecteur (🗜 aussi app-archives-engine.js) */
     const zipSafePath = p => !!p && p.length <= 1024 && !/[\0-\x1f]/.test(p) && !/^[\\/]/.test(p) && !/^[a-z]:/i.test(p) && !p.split(/[\\/]+/).some(x => x === '..');
+    /** décompresser sans jamais dépasser « cap » octets, quoi que le fichier annonce (aussi : diaporama, KMZ, GeoTIFF, police, profil de couleur) */
+    async function inflate(data, cap, kind = 'deflate-raw') {
+        if (typeof DecompressionStream !== 'function') throw new Error(i18n('ce navigateur ne sait pas ouvrir les fichiers zip (mets-le à jour)'));
+        const reader = new Blob([data]).stream().pipeThrough(new DecompressionStream(kind)).getReader(), chunks = []; let got = 0;
+        for (;;) {
+            const {done, value} = await reader.read().catch(() => { throw new Error(i18n('fichier zip abîmé')); }); if (done) break;
+            got += value.length; if (got > cap) { try { await reader.cancel(); } catch (_) {} throw new Error(i18n('fichier refusé : il se décompresse en beaucoup trop gros (bombe zip)')); }
+            chunks.push(value);
+        }
+        const out = new Uint8Array(got); let o = 0; chunks.forEach(c => { out.set(c, o); o += c.length; }); return out;
+    }
     /** lire un ZIP (xlsx, ods, pptx, odp) avec garde-fous : nombre d'éléments, tailles, bombe de compression, chemins piégés (refused) ;
      *  password : un ZIP chiffré (AES ou ZipCrypto) se lit avec zip.js (🗜 app-archives-engine.js) */
     async function unzip(buf, {maxTotal = LIMITS.unzipBytes, maxEntry = LIMITS.unzipEntry, maxEntries = LIMITS.zipEntries, maxFile = LIMITS.fileBytes, password = ''} = {}) { // maxFile : ⤒ Importer des photos (export Google Photos)
@@ -1271,13 +1282,8 @@
             if (f.usize > 1048576 && f.csize > 0 && f.usize / f.csize > LIMITS.zipRatio) throw new Error(i18n('fichier refusé : il se décompresse en beaucoup trop gros (bombe zip)'));
             let out;
             if (f.method === 0) out = data;
-            else if (f.method === 8) {
-                if (typeof DecompressionStream !== 'function') throw new Error(i18n('ce navigateur ne sait pas ouvrir les fichiers zip (mets-le à jour)'));
-                const reader = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), chunks = []; let got = 0;
-                const cap = Math.min(maxEntry, f.usize + 1024, maxTotal - total + 1024);
-                for (;;) { const {done, value} = await reader.read(); if (done) break; got += value.length; if (got > cap) { try { await reader.cancel(); } catch (_) {} throw new Error(i18n('fichier refusé : il se décompresse en beaucoup trop gros (bombe zip)')); } chunks.push(value); }
-                out = new Uint8Array(got); let o = 0; chunks.forEach(c => { out.set(c, o); o += c.length; });
-            } else throw new Error(i18n('compression inconnue dans le fichier'));
+            else if (f.method === 8) out = await inflate(data, Math.min(maxEntry, f.usize + 1024, maxTotal - total + 1024));
+            else throw new Error(i18n('compression inconnue dans le fichier'));
             total += out.length;
             return out;
         };
@@ -1850,7 +1856,7 @@
         tokenize, parseFormula, formulaMode, serialize, shiftFormula, adjustFormula, renameInFormula, refsOf, cycleAbs, toEnglish, toFrench,
         Calc, parseInput, formatValue, kindOf, sortKey, compareKeys, fillSeries,
         decodeBytes, ENC_LABEL, sniffSep, parseCSV, toCSV, csvSafe, csvCell, parseClipboard,
-        parseXml, xmlEsc, xmlClean, crc32, zipStore, makeZip, unzip, zipSafePath,
+        parseXml, xmlEsc, xmlClean, crc32, zipStore, makeZip, unzip, inflate, zipSafePath,
         newWorkbook, newSheet, normalize, compact, cleanStyle, styleId, cleanSheetName, usedRange, matrix, rowsToCells,
         toXlsx, fromXlsx, toOds: toOdsFile, fromOds: fromOdsFile, odsFormula: toOds, odsToFormula: fromOds, toJsonData, fromJson, readFile,
     };

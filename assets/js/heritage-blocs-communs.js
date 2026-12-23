@@ -414,7 +414,7 @@
             if (t.dataset.enqPp) { ev.preventDefault(); return A().openPersonById ? A().openPersonById(Number(t.dataset.enqPp)) : null; }
             if (ro()) return;
             const ref = t.dataset.enqCtext, c = H.getC(ref); if (!c) return;
-            const v = A().askText ? await A().askText({title: T('Écrire ici'), label: c.title || T('Texte'), value: c.text || '', multiline: true}) : window.prompt(T('Écrire ici'), c.text || '');
+            const v = A().askText ? await A().askText({title: T('Écrire ici'), label: c.title || T('Texte'), value: c.text || '', multiline: true, max: 60000}) : window.prompt(T('Écrire ici'), c.text || '');
             if (v === null || v === undefined) return;
             H.saveC(ref, x => { x.text = String(v).slice(0, 60000); }, T('« {t} » enregistré', {t: c.title || T('Texte')}));
         });

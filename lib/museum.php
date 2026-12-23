@@ -517,7 +517,8 @@ function museum_upload(PDO $pdo, ?array $file, array $post): never
     try { museum_writable($pdo, $museumId); } catch (RuntimeException $e) { json_response(['error' => $e->getMessage()], 422); }
     $name = bin2hex(random_bytes(10)) . '.' . $ext;
     $dest = museum_dir($museumId) . '/' . $name;
-    if (!@move_uploaded_file((string) $file['tmp_name'], $dest) && !@copy((string) $file['tmp_name'], $dest)) { json_response(['error' => 'Impossible de ranger le fichier.'], 500); }
+    require_once __DIR__ . '/fichier_recu.php';
+    if (!received_file_keep((string) $file['tmp_name'], $dest)) { json_response(['error' => 'Impossible de ranger le fichier.'], 500); }
     $rel = 'musee/' . $museumId . '/' . $name;
     if ($isMusic) {
         $st = $pdo->prepare("SELECT settings_json FROM {$table} WHERE id=?"); $st->execute([$id]);
@@ -742,7 +743,7 @@ function museum_export_size(PDO $pdo, int $id): array
 function museum_shrunk_image(string $path, int $max): array
 {
     $info = @getimagesize($path);
-    if ($info && extension_loaded('gd') && max($info[0], $info[1]) > $max) {
+    if ($info && extension_loaded('gd') && max($info[0], $info[1]) > $max && !media_pixels_too_big((int) $info[0], (int) $info[1])) { // 📎 une image immense part telle quelle
         $loader = match ($info[2]) { IMAGETYPE_JPEG => 'imagecreatefromjpeg', IMAGETYPE_PNG => 'imagecreatefrompng', IMAGETYPE_WEBP => 'imagecreatefromwebp', IMAGETYPE_GIF => 'imagecreatefromgif', default => null };
         $img = $loader && function_exists($loader) ? @$loader($path) : null;
         if ($img) {

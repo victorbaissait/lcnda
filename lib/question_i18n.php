@@ -201,7 +201,7 @@ const QI_OCC = [
 ];
 
 /** la langue de l'app, et la façon d'écrire chaque mot : sans accents (ß → ss, ł → l…), en minuscules */
-function qi_fold(string $s): string { return mb_strtolower(ascii_fold(str_replace(['ẞ', 'ĳ', 'Ĳ', '’', '‘', '´', '`'], ['ss', 'ij', 'IJ', "'", "'", "'", "'"], $s))); }
+function qi_fold(string $s): string { return mb_strtolower(ascii_fold(str_replace(['ẞ', 'ĳ', 'Ĳ', '’', '‘', '´', '`', 'ʼ'], ['ss', 'ij', 'IJ', "'", "'", "'", "'", "'"], $s))); }
 
 /** les mots de la question (lettres, chiffres, traits d'union intérieurs, apostrophes intérieures) avec leur place */
 function qi_tokens(string $q): array
@@ -226,7 +226,7 @@ function qi_detect_all(string $q, string $ui = 'fr', array $nameWords = []): arr
         // les mots français (les repères, le vocabulaire du moteur, les métiers, les petits mots) : un mot d'une autre langue qui
         // s'écrit aussi en français ne compte pas pour elle
         $fr = $sets['fr'] + array_flip(explode(' ', 'une il elle son ses pour par sur avec sous dans cette ces nos notre vos votre nous vous'
-            . ' nee nees grand grande mere pere fille fils femme mari epouse parrain marraine moyenne ages frequents nombreuses meme lieu ans'));
+            . ' papa papas maman mamans papi papy mamie tonton tata tatie nee nees grand grande mere pere fille fils femme mari epouse parrain marraine moyenne ages frequents nombreuses meme lieu ans'));
         $ambig = array_flip(explode(' ', QI_AMBIGUOUS));
         foreach ($sets as $l => $set) { $sets[$l] = array_diff_key($set, $ambig); }
         $fr = array_diff_key($fr, $ambig);
@@ -256,6 +256,11 @@ function qi_detect_all(string $q, string $ui = 'fr', array $nameWords = []): arr
     // « a esposa de… », « o pai de… » : l'article du portugais (l'espagnol dit « la », « el ») ; « de tantes van… » : le néerlandais
     if (preg_match('/^(?:a|o|as|os)\s+\p{Ll}{3,}/u', $q) && !preg_match('/^(?:a|o)\s+(?:la|el|los|las|lo|l\'|le|les)\b/iu', $q)) { $score['pt']++; }
     if (preg_match('/(?<![\p{L}])(?:de|het)\s+\p{Ll}+\s+van(?![\p{L}])/u', $q)) { $score['nl'] += 2; }
+    // « papa » se dit aussi en français : l'accent (papá, papà) ou l'article (el papa, il papà) dit la langue
+    if (preg_match('/(?<![\p{L}])(?:papás?|(?:el|los)\s+papas?)(?![\p{L}])/iu', $q)) { $score['es'] += 2; }
+    if (preg_match('/(?<![\p{L}])(?:papà|il\s+papa|papa\s+di)(?![\p{L}])/iu', $q)) { $score['it'] += 2; }
+    // une langue ajoutée : des tournures qui ne sont qu'à elle (« mama lui Jean Durand » : roumain) ; clé facultative « detect » : motif → points
+    foreach (qi_langs() as $l) { foreach (qi_pack($l)['detect'] ?? [] as $re => $n) { if (preg_match($re, $q)) { $score[$l] = ($score[$l] ?? 0) + $n; } } }
     $frScore = $score['fr']; unset($score['fr']);
     $best = max($score);
     if ($best <= $frScore || $best < 1) { return ['fr']; }
@@ -892,7 +897,7 @@ function qi_words(string $lang): array
             'inhumé' => 'enterrado enterrada enterrados enterradas sepultado sepultados', 'vivaient' => 'vivian vivia residian residia',
             'mariage' => 'boda bodas matrimonio matrimonios casamiento', 'naissance' => 'nacimiento nacimientos', 'décès' => 'muerte muertes defuncion defunciones fallecimiento', 'baptême' => 'bautismo bautizo', 'inhumation' => 'entierro sepultura',
             'date' => 'fecha fechas', 'année' => 'ano', 'ans' => 'anos', 'âge' => 'edad', 'mois' => 'mes meses', 'jour' => 'dia dias', 'siècle' => 'siglo siglos', 'aujourd’hui' => 'hoy',
-            'enfants' => 'hijos hijo ninos', 'filles' => 'hijas hija', 'petits-enfants' => 'nietos nieto', 'petites-filles' => 'nietas nieta', 'parents' => 'padres', 'pères' => 'padre', 'mères' => 'madres madre',
+            'enfants' => 'hijos hijo ninos', 'filles' => 'hijas hija', 'petits-enfants' => 'nietos nieto', 'petites-filles' => 'nietas nieta', 'parents' => 'padres', 'pères' => 'padre papa papas', 'mères' => 'madres madre mama mamas',
             'grands-parents' => 'abuelos', 'grands-pères' => 'abuelo', 'grands-mères' => 'abuelas abuela', 'frères' => 'hermano', 'sœurs' => 'hermanas hermana', 'demi-frères' => 'medio hermano hermanastro', 'demi-sœurs' => 'hermanastras hermanastra',
             'conjoints' => 'conyuges conyuge esposos', 'mari' => 'marido maridos esposo', 'épouse' => 'esposa', 'oncles' => 'tio', 'tantes' => 'tias tia', 'neveux' => 'sobrino', 'nièces' => 'sobrinas sobrina', 'cousins' => 'primos primo primas prima',
             'beaux-parents' => 'suegros', 'beaux-pères' => 'suegro padrastro', 'belles-mères' => 'suegras suegra madrastra', 'beaux-frères' => 'cunado', 'belles-sœurs' => 'cunadas cunada', 'gendres' => 'yernos yerno', 'belles-filles' => 'nueras nuera',
@@ -936,7 +941,7 @@ function qi_words(string $lang): array
             'inhumé' => 'sepolto sepolta sepolti sepolte', 'vivaient' => 'viveva vivevano abitava abitavano',
             'mariage' => 'matrimonio matrimoni nozze', 'naissance' => 'nascita nascite', 'décès' => 'morte decesso decessi', 'baptême' => 'battesimo', 'inhumation' => 'sepoltura',
             'date' => 'data date', 'année' => 'anno', 'ans' => 'anni', 'âge' => 'eta', 'mois' => 'mese mesi', 'jour' => 'giorno giorni', 'siècle' => 'secolo secoli', 'aujourd’hui' => 'oggi',
-            'enfants' => 'figli figlio bambini', 'filles' => 'figlie figlia', 'petits-enfants' => 'nipoti nipote', 'parents' => 'genitori', 'pères' => 'padre padri', 'mères' => 'madre madri',
+            'enfants' => 'figli figlio bambini', 'filles' => 'figlie figlia', 'petits-enfants' => 'nipoti nipote', 'parents' => 'genitori', 'pères' => 'padre padri papa babbo', 'mères' => 'madre madri mamma mamme',
             'grands-parents' => 'nonni', 'grands-pères' => 'nonno', 'grands-mères' => 'nonne nonna', 'frères' => 'fratello', 'sœurs' => 'sorelle sorella', 'demi-frères' => 'fratellastro', 'demi-sœurs' => 'sorellastra',
             'conjoints' => 'coniugi coniuge sposi', 'mari' => 'marito mariti', 'épouse' => 'moglie', 'oncles' => 'zio', 'tantes' => 'zie zia', 'cousins' => 'cugini cugino cugine cugina',
             'beaux-parents' => 'suoceri', 'beaux-pères' => 'suocero patrigno', 'belles-mères' => 'suocere suocera matrigna', 'beaux-frères' => 'cognato', 'belles-sœurs' => 'cognate cognata', 'gendres' => 'generi genero', 'belles-filles' => 'nuore nuora',
@@ -1041,6 +1046,12 @@ function qi_name_base(string $w, string $lang, array $nameWords): ?string
     }
     // une langue ajoutée peut proposer d'autres formes de base (radical changé : « Lacombén » → « lacombe »)
     if (isset(qi_pack($lang)['name_forms'])) { foreach (qi_pack($lang)['name_forms']($f) as $x) { if (isset($nameWords[$x])) { return mb_convert_case($x, MB_CASE_TITLE); } } }
+    // un nom composé (« Івана-Павла », « Дем'янюка ») dans une langue ajoutée : chaque morceau, décliné ou non
+    if (preg_match('/[-\']/', $f) && qi_pack($lang)) {
+        $ok = true;
+        $out = (string) preg_replace_callback('/[^\-\'’]+/u', static function ($m) use ($lang, $nameWords, &$ok) { $b = isset($nameWords[qi_fold($m[0])]) ? $m[0] : qi_name_base($m[0], $lang, $nameWords); if ($b === null) { $ok = false; } return $b ?? $m[0]; }, $w);
+        if ($ok) { return $out; }
+    }
     return null;
 }
 
@@ -1052,7 +1063,7 @@ function question_to_french(PDO $pdo, string $q, string $ui = 'fr'): array
 {
     $orig = $q;
     $nameWords = function_exists('qp_name_words') ? qp_name_words($pdo) : [];
-    $q = trim((string) preg_replace('/\s+/u', ' ', str_replace(['’', '‘', '´', '`', '¿', '¡', '„', '“', '”'], ["'", "'", "'", "'", ' ', ' ', '"', '"', '"'], $q)));
+    $q = trim((string) preg_replace('/\s+/u', ' ', str_replace(['’', '‘', '´', '`', 'ʼ', '¿', '¡', '„', '“', '”'], ["'", "'", "'", "'", "'", ' ', ' ', '"', '"', '"'], $q)));
     [$lang] = $tied = qi_detect_all($q, $ui, $nameWords); $pack = qi_pack($lang);
     if ($lang === 'fr' || !in_array($lang, qi_langs(), true)) { return ['lang' => 'fr', 'text' => $orig, 'map' => [], 'original' => $orig]; }
 
@@ -1197,7 +1208,7 @@ function question_to_french(PDO $pdo, string $q, string $ui = 'fr'): array
     $t = $restore($t);
     $t = trim((string) preg_replace('/\s+([?!.,])/u', '$1', (string) preg_replace('/\s+/u', ' ', $t)));
     $t = (string) preg_replace('/^[^\p{L}\p{N}]+(?=\p{L})/u', '', $t);
-    $t = (string) preg_replace('/(?<![\p{L}])(de|que) (?=[aeiouhâéèêœ]\p{Ll})/u', "$1'", $t); // « de enfants » → « d'enfants »
+    $t = (string) preg_replace('/(?<![\p{L}])(d|qu)e (?=[aeiouhâéèêœ]\p{Ll})/u', "$1'", $t); // « de enfants » → « d'enfants »
     return ['lang' => $lang, 'langs' => $tied, 'text' => $t, 'map' => $map, 'original' => $orig];
 }
 
@@ -1238,7 +1249,7 @@ function qi_century_label(int $n): string
     return match ($lang) {
         'en' => $n . (in_array($n % 100, [11, 12, 13], true) ? 'th' : ([1 => 'st', 2 => 'nd', 3 => 'rd'][$n % 10] ?? 'th')) . ' century',
         'es' => 'siglo ' . $rom, 'de' => $n . '. Jahrhundert', 'it' => $rom . ' secolo', 'pt' => 'século ' . $rom, 'pl' => $rom . ' wiek', 'nl' => $n . 'e eeuw',
-        default => isset(qi_pack($lang)['century_label']) ? strtr(qi_pack($lang)['century_label'], ['{n}' => (string) $n, '{rom}' => $rom]) : (function_exists('i18n_t') ? i18n_t('au {n}e siècle', ['n' => $n]) : "au {$n}e siècle"),
+        default => isset(qi_pack($lang)['century_label']) ? strtr(qi_pack($lang)['century_label'], ['{n}' => (string) $n, '{rom}' => $rom, '{c}' => (string) (($n - 1) * 100)]) : (function_exists('i18n_t') ? i18n_t('au {n}e siècle', ['n' => $n]) : "au {$n}e siècle"),
     };
 }
 
@@ -1249,7 +1260,7 @@ function qi_century_ord(int $n): string
     $rom = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI'][$n] ?? (string) $n;
     return match ($lang) {
         'en' => $n . (in_array($n % 100, [11, 12, 13], true) ? 'th' : ([1 => 'st', 2 => 'nd', 3 => 'rd'][$n % 10] ?? 'th')),
-        'es', 'it', 'pt', 'pl' => $rom, 'de' => $n . '.', default => strtr(qi_pack($lang)['century_ord'] ?? '{n}e', ['{n}' => (string) $n, '{rom}' => $rom]),
+        'es', 'it', 'pt', 'pl' => $rom, 'de' => $n . '.', default => strtr(qi_pack($lang)['century_ord'] ?? '{n}e', ['{n}' => (string) $n, '{rom}' => $rom, '{c}' => (string) (($n - 1) * 100)]),
     };
 }
 
@@ -1259,7 +1270,10 @@ function qi_century_ord(int $n): string
 function qi_fr(): bool { return !function_exists('i18n_lang') || i18n_lang() === 'fr'; }
 
 /** « 1 an », « 78 ans » dans la langue de l'app */
-function qi_years(int $y): string { return $y === 1 ? i18n_t('1 an') : i18n_t('{n} ans', ['n' => $y]); }
+function qi_years(int $y): string { return $y === 1 ? i18n_t('1 an') : i18n_t('{n} ans', ['n' => $y], i18n_lang() === 'hu' ? '' : 'age'); } // « 78 de ani », « 22 роки », « 78 років », « 22 lata » (en hongrois, « age| » donne « 78 éves », un adjectif)
+
+/** un mot de parenté au pluriel, sans nombre devant : « діти », « djeca » (pas la forme d'après 2 à 4 : « 3 дитини », « 3 djeteta ») */
+function qi_rel_many(string $many): string { $own = qi_pack(i18n_lang())['kin_many'][$many] ?? null; if (is_string($own)) { return $own; } return $many === 'enfants' && is_string(i18n_dict()['enfants'] ?? null) ? i18n_t('enfants') : i18n_t($many, ['n' => 3], 'parenté'); }
 
 /** le nom d'un mois (1 à 12) dans la langue de l'app */
 function qi_month(int $m): string
@@ -1269,6 +1283,21 @@ function qi_month(int $m): string
     if ($lang === 'fr' || !isset(QI_MONTH_NAMES[$lang])) { return function_exists('i18n_t') ? i18n_t(QI_FR_MONTHS[$m - 1] ?? '') : (QI_FR_MONTHS[$m - 1] ?? ''); }
     return explode(' ', QI_MONTH_NAMES[$lang])[$m - 1] ?? '';
 }
+/** un mois seul dans une liste (« травень », « maj ») : une langue à cas donne la forme de base (clé facultative « month_alone » de son fichier, 12 mots) */
+function qi_month_alone(int $m): string
+{
+    $x = explode(' ', (string) (qi_pack(i18n_lang())['month_alone'] ?? QI_MONTH_ALONE[i18n_lang()] ?? ''))[$m - 1] ?? '';
+    return $x !== '' ? $x : qi_month($m);
+}
+/** « en mai », « en mai 1950 » (« у травні 1950 », « w maju 1950 ») : clé facultative « month_in » (12 tournures séparées par « | ») */
+function qi_month_in(int $m, ?int $y = null): string
+{
+    if ($y && ($z = explode('|', (string) (qi_pack(i18n_lang())['month_in_y'] ?? ''))[$m - 1] ?? '') !== '') { return strtr($z, ['{y}' => (string) $y]); } // hongrois : « 1950 májusában »
+    $x = explode('|', (string) (qi_pack(i18n_lang())['month_in'] ?? QI_MONTH_IN[i18n_lang()] ?? ''))[$m - 1] ?? ''; $y = $y ? ' ' . $y : '';
+    return $x !== '' ? $x . $y : i18n_t('en {y}', ['y' => qi_month($m) . $y]);
+}
+const QI_MONTH_ALONE = ['pl' => 'styczeń luty marzec kwiecień maj czerwiec lipiec sierpień wrzesień październik listopad grudzień'];
+const QI_MONTH_IN = ['pl' => 'w styczniu|w lutym|w marcu|w kwietniu|w maju|w czerwcu|w lipcu|w sierpniu|we wrześniu|w październiku|w listopadzie|w grudniu'];
 const QI_MONTH_NAMES = [
     'en' => 'January February March April May June July August September October November December',
     'es' => 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre',
@@ -1303,7 +1332,7 @@ function qi_on(?string $iso, ?int $y = null): string
 function qi_kin_label(int $a, int $b, string $g, bool $half): string
 {
     $k = static fn(string $male, string $female, array $v = []) => i18n_t($g === 'female' ? $female : ($g === 'male' ? $male : $male . ' ou ' . $female), $v, 'lien');
-    $half = $half ? i18n_t('demi-', [], 'lien') : '';
+    $half = $half ? str_replace('_', ' ', i18n_t('demi-', [], 'lien')) : ''; // « przyrodni_ » : un mot à part (l'espace finale d'une cellule est retirée à la fabrication)
     if ($a === 0 && $b === 0) { return i18n_t('la même personne', [], 'lien'); }
     if ($a === 0) { return match ($b) { 1 => $k('père', 'mère'), 2 => $k('grand-père', 'grand-mère'), 3 => $k('arrière-grand-père', 'arrière-grand-mère'), default => i18n_t('ancêtre à la {n}e génération', ['n' => $b], 'lien') }; }
     if ($b === 0) { return match ($a) { 1 => $k('fils', 'fille'), 2 => $k('petit-fils', 'petite-fille'), 3 => $k('arrière-petit-fils', 'arrière-petite-fille'), default => i18n_t('descendant à la {n}e génération', ['n' => $a], 'lien') }; }

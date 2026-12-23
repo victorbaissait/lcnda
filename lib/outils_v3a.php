@@ -104,7 +104,7 @@ function ov3a_proxy_make(string $src): array
     foreach ($tries as [$out, $codec]) {
         $tmp = $out . '.' . getmypid() . '.part'; // un fichier à soi : deux demandes en même temps ne se mélangent pas
         @unlink($tmp);
-        $cmd = $to . escapeshellarg($ff) . ' -nostdin -v error -y -i ' . escapeshellarg($file) . ' -t ' . OV3A_PROXY_MAX_SECONDS . ' -vf ' . $vf . ' -r 25 ' . $codec . ' -f ' . (str_ends_with($out, '.mp4') ? 'mp4' : 'webm') . ' ' . escapeshellarg($tmp);
+        $cmd = $to . escapeshellarg($ff) . ' -nostdin -v error -y -format_whitelist ' . MEDIA_FFMPEG_FORMATS . ' -i ' . escapeshellarg($file) . ' -t ' . OV3A_PROXY_MAX_SECONDS . ' -vf ' . $vf . ' -r 25 ' . $codec . ' -f ' . (str_ends_with($out, '.mp4') ? 'mp4' : 'webm') . ' ' . escapeshellarg($tmp);
         $o = []; $code = 1; exec($cmd . ' 2>&1', $o, $code);
         if ($code === 0 && is_file($tmp) && filesize($tmp) > 0 && @rename($tmp, $out)) { ov3a_proxy_trim($dir); return ['src' => $src, 'url' => ov3a_proxy_url($src), 'made' => true]; }
         @unlink($tmp); $err = mb_substr(implode(' ', $o), 0, 200);

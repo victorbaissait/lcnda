@@ -811,9 +811,10 @@ function fc_guest_media(PDO $pdo, array $a, int $mid): never
     header('X-Content-Type-Options: nosniff');
     header('Cache-Control: no-store, private');
     header("Content-Security-Policy: default-src 'none'; sandbox");
-    header('Content-Length: ' . filesize($path));
+    $bytes = str_starts_with($type, 'image/') ? image_strip_metadata((string) file_get_contents($path)) : null; // une photo part sans EXIF (GPS, appareil, date)
+    header('Content-Length: ' . ($bytes !== null ? strlen($bytes) : filesize($path)));
     while (ob_get_level() > 0) { ob_end_clean(); }
-    readfile($path);
+    if ($bytes !== null) { echo $bytes; } else { readfile($path); }
     exit;
 }
 
@@ -1214,6 +1215,10 @@ function fc_apply(PDO $pdo, array $prop, array $o, string $who): array
                 $f = $pdo->prepare('SELECT id FROM families WHERE partner1_id=? OR partner2_id=? ORDER BY id LIMIT 1'); $f->execute([$pid, $pid]);
                 $fid = (int) $f->fetchColumn();
                 if (!$fid) { $pdo->prepare('INSERT INTO families(partner1_id) VALUES(?)')->execute([$pid]); $fid = (int) $pdo->lastInsertId(); $ops[] = ['t' => 'ins', 'table' => 'families', 'id' => $fid]; }
+                if ($link) { // une fiche déjà là : elle ne doit être l'ancêtre d'aucun des deux parents de cette famille
+                    $c = $pdo->prepare('SELECT partner1_id, partner2_id FROM families WHERE id=?'); $c->execute([$fid]);
+                    foreach (array_filter(array_map('intval', $c->fetch(PDO::FETCH_NUM))) as $p) { if (import_link_loops($pdo, $nid, $p)) { throw new FcRefuse(import_loop_message($pdo, $nid, $p)); } }
+                }
                 $e = $pdo->prepare('SELECT 1 FROM family_children WHERE family_id=? AND child_id=?'); $e->execute([$fid, $nid]);
                 if (!$e->fetchColumn()) {
                     $pos = $pdo->prepare('SELECT COALESCE(MAX(position),0)+1 FROM family_children WHERE family_id=?'); $pos->execute([$fid]);
@@ -1221,9 +1226,11 @@ function fc_apply(PDO $pdo, array $prop, array $o, string $who): array
                     $ops[] = ['t' => 'ins', 'table' => 'family_children', 'id' => (int) $pdo->lastInsertId()];
                 }
             } elseif ($rel === 'conjoint') {
+                if ($link && (person_is_ancestor_of($pdo, $pid, $nid) || person_is_ancestor_of($pdo, $nid, $pid))) { throw new FcRefuse(relation_line_couple_message($pdo, $pid, $nid)); }
                 $pdo->prepare('INSERT INTO families(partner1_id, partner2_id) VALUES(?,?)')->execute([$pid, $nid]);
                 $ops[] = ['t' => 'ins', 'table' => 'families', 'id' => (int) $pdo->lastInsertId()];
             } else {
+                if ($link && import_link_loops($pdo, $pid, $nid)) { throw new FcRefuse(import_loop_message($pdo, $pid, $nid)); }
                 $f = $pdo->prepare('SELECT f.id, f.partner1_id, f.partner2_id FROM family_children fc JOIN families f ON f.id=fc.family_id WHERE fc.child_id=? ORDER BY fc.id LIMIT 1'); $f->execute([$pid]);
                 $fam = $f->fetch(PDO::FETCH_ASSOC);
                 if (!$fam) {

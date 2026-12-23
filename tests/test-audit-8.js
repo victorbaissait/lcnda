@@ -13,7 +13,7 @@ const step = (name, fn) => steps.push([name, fn]);
 
 /* ───────── les diagrammes, sans navigateur ───────── */
 const sandbox = { window: {}, console, setTimeout, clearTimeout, Intl }; vm.createContext(sandbox);
-for (const f of ['heritage-diagrams-render.js', 'heritage-diagram-chiffres.js', 'heritage-diagram-vie.js', 'heritage-diagram-manquants.js']) vm.runInContext(fs.readFileSync(path.join(JS, f), 'utf8'), sandbox, { filename: f });
+for (const f of ['heritage-diagrams-render.js', 'heritage-diagram-chiffres.js', 'heritage-diagram-vie.js', 'heritage-diagram-manquants.js', 'heritage-diagram-nouveaux4.js', 'heritage-diagram-logigramme.js', 'heritage-diagram-lot17.js', 'heritage-diagram-plus25.js', 'heritage-diagram-plus40b.js', 'heritage-diagram-cartes.js']) vm.runInContext(fs.readFileSync(path.join(JS, f), 'utf8'), sandbox, { filename: f });
 const R = sandbox.window.LCNDA_EXT.diagramRender, draw = (kind, spec, W = 900) => R.svg({ kind, ...spec }, W);
 const sane = (svg, what) => { assert.doesNotMatch(svg, /Dessin impossible|NaN|undefined|="-?Infinity/, what); assert.equal(svg.match(/<(?:rect|circle|ellipse)[^>]* (?:width|height|r|rx|ry)="-[\d.]+"/)?.[0], undefined, `${what} : une taille négative`);
     assert.doesNotMatch(svg, /font-size="-/, what); const [, , w, h] = svg.match(/viewBox="([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)"/).slice(1).map(Number); assert.ok(w > 0 && h > 20, `${what} : cadre ${w} × ${h}`); };
@@ -39,6 +39,27 @@ step('des nombres énormes et tous pareils : une échelle quand même', () => {
     for (const v of ['1e300', '99999999999999999999', '9007199254740993']) { const t = R.ticks(Number(v), Number(v)); assert.ok(t.hi > t.lo, v); assert.doesNotMatch(draw('scatter', { rows: [{ label: 'a', x: v, y: v }, { label: 'b', x: v, y: v }] }), /NaN/, v); }
     assert.deepEqual([...R.ticks(5, 5).ticks], [5, 5.2, 5.4, 5.6, 5.8, 6]); // les petits nombres : comme avant
 });
+step('point et figure : des prix de 17 chiffres ne bloquent pas la page', () => {
+    const s = R.KINDS.pnf.sample(), normal = draw('pnf', s); assert.match(normal, /class="n4-x"/);
+    for (const v of [1e17, 1e300]) { const c0 = process.cpuUsage(); sane(draw('pnf', { ...s, rows: s.rows.map(r => ({ ...r, open: v, close: v, low: v, high: v })) }), `prix ${v}`); const c = process.cpuUsage(c0); assert.ok((c.user + c.system) / 1000 < 900); }
+});
+step('logigrammes : 150 étapes, ou 300 lignes collées en double, se dessinent sans bloquer la page', () => {
+    const time = f => { const c0 = process.cpuUsage(), svg = f(), c = process.cpuUsage(c0); sane(svg, 'logigramme'); return [(c.user + c.system) / 1000, svg]; }, s = R.KINDS.dichokey.sample();
+    const chain = n => ({ ...s, rows: Array.from({ length: n }, (_, i) => ({ num: String(i + 1), question: `Question ${i + 1}`, choice1: 'Oui', to1: i + 1 < n ? String(i + 2) : 'Fin', choice2: 'Non', to2: `Réponse ${i + 1}` })) });
+    draw('dichokey', s); const [ms, svg] = time(() => draw('dichokey', chain(150))); assert.ok(ms < 4000, `150 étapes : ${Math.round(ms)} ms de calcul`); assert.equal(svg.match(/data-lg-edge="/g).length, 300, 'toutes les flèches y sont');
+    const [ms2, svg2] = time(() => draw('dichokey', { ...s, rows: Array.from({ length: 300 }, (_, i) => ({ ...s.rows[i % s.rows.length] })) })); assert.ok(ms2 < 9000, `300 lignes en double : ${Math.round(ms2)} ms de calcul`); assert.doesNotMatch(svg2, /d="M?"/);
+});
+step('des tranches d’années : une année tapée de travers (« 18500512 ») ne fait pas des millions de tranches', () => {
+    for (const k of ['wordtime', 'p25synchro']) for (const year of ['18500512', '1000000000']) { const s = R.KINDS[k].sample(), c0 = process.cpuUsage(), svg = draw(k, { ...s, rows: s.rows.map((r, i) => (i ? r : { ...r, year })) }), c = process.cpuUsage(c0);
+        sane(svg, `${k} ${year}`); assert.ok((c.user + c.system) / 1000 < 1500 && svg.length < 3e6, `${k} : ${Math.round((c.user + c.system) / 1000)} ms, ${svg.length} caractères`); }
+});
+step('cartes : une longitude collée sans sa virgule (« 1987654321 ») ne fait pas des millions de tours', () => {
+    const G = sandbox.window.LCNDA_EXT.diagramCartes, view = Object.values(G.MAPS)[0].view, at = lon => ['robinson', 'laea', 'mercator', 'ortho'].map(p => [...G.fitProj(p, view, 600, 400, false).p(lon, 45.1)]), c0 = process.cpuUsage(), far = at(1987654321), c = process.cpuUsage(c0);
+    assert.ok((c.user + c.system) / 1000 < 1000, `${Math.round((c.user + c.system) / 1000)} ms de calcul`); assert.ok(far.flat().every(Number.isFinite)); far.flat().forEach((v, i) => assert.ok(Math.abs(v - at(1987654321 % 360).flat()[i]) < .1));
+});
+step('briques des ancêtres : dix générations sur un petit écran, chaque brique garde une largeur', () => {
+    const s = R.KINDS.p25bricks.sample(); for (const [gens, W] of [[10, 900], [8, 360], [10, 360]]) { const svg = draw('p25bricks', { ...s, o: { ...s.o, gens } }, W); sane(svg, `${gens} générations`); assert.equal([...svg.matchAll(/<rect[^>]* width="0(?:\.0)?"/g)].length, 0); }
+});
 step('registres : des années à l’envers sont remises dans l’ordre', () => {
     const s = R.KINDS.vieregistres.sample(), g = R.KINDS.vieregistres.grids[0], [a, b] = g.cols.map(c => c.k).filter(k => /^(from|to|start|end|y0|y1|a|b)$/.test(k));
     assert.ok(a && b, 'les deux colonnes d’années'); const t = structuredClone(s); t[g.key].forEach(r => { [r[a], r[b]] = [r[b], r[a]]; });
@@ -56,6 +77,11 @@ step('comptage en bâtons : un nombre énorme s’arrête à « … », un petit
     const lines = v => (draw('tally', { rows: [{ label: 'Baptêmes', value: String(v) }] }).match(/<line/g) || []).length;
     assert.equal(lines(23), 23); assert.equal(lines(1850), 1850);
     for (const v of ['1000000000', '1e300']) { const c0 = process.cpuUsage(), s = draw('tally', { rows: [{ label: 'Baptêmes', value: v }] }), c = process.cpuUsage(c0); assert.ok(s.length < 6e6 && (c.user + c.system) / 1000 < 1500, `${v} : ${s.length} octets`); assert.match(s, /…/); }
+});
+step('tige et feuilles : un nombre énorme dans la liste élargit les tiges au lieu de dessiner des millions de lignes', () => {
+    const s = R.KINDS.stemleaf.sample(), normal = draw('stemleaf', s); assert.match(normal, /Exemple : \d+ \| 4 = \d+</);
+    for (const v of [36000000, 1e9, 1e300]) { const c0 = process.cpuUsage(), svg = draw('stemleaf', { ...s, rows: [...s.rows, { value: v }] }), c = process.cpuUsage(c0); sane(svg, `valeur ${v}`); assert.ok(svg.length < 400000 && (c.user + c.system) / 1000 < 900, `${v} : ${svg.length} octets`); }
+    assert.equal(draw('stemleaf', { ...s, rows: [...s.rows, { value: 140 }] }).match(/Exemple[^<]+/)[0].replace(/\d+/g, 'n'), normal.match(/Exemple[^<]+/)[0].replace(/\d+/g, 'n'), 'un âge un peu grand ne change pas l’échelle');
 });
 step('nombres collés d’un tableur allemand ou anglais : « 1.234,56 », « 1,234,567 » ; le reste comme avant', () => {
     for (const [t, n] of [['1.234,56', 1234.56], ['1,234.56', 1234.56], ['1,234,567', 1234567], ['1.234.567', 1234567], ['-1.234,5', -1234.5], ['1 234,5', 1234.5], ['1,5', 1.5], ['1,234', 1.234], ['1.234', 1.234], ['12 ans', 12], ['abc', 0], ['', 0], ['12.05.1850', 12.05]]) assert.equal(R.num(t), n, t);
@@ -94,8 +120,109 @@ step('studio son : ↶ garde les dernières étapes quand les sons deviennent lo
     const cutThenSet = [{ base: mk() }, { base: same }, { base: same }, { base: same }]; E.trimHist(cutThenSet, x => x.base); assert.equal(cutThenSet.length, 4, 'une coupe puis des réglages : la coupe s’annule encore');
 });
 
+/* ───────── la carte libre exportée en page web ───────── */
+step('carte exportée avec sa frise : une année tapée de travers (18500512) ne fait pas des centaines de milliers d’images', () => {
+    const w = { window: {}, console, setTimeout, clearTimeout, Intl, document: { addEventListener() {}, documentElement: {}, querySelectorAll: () => [] }, navigator: {} }; vm.createContext(w); vm.runInContext(fs.readFileSync(path.join(JS, 'heritage-carte-libre-export.js'), 'utf8'), w);
+    const ext = w.window.LCNDA_EXT, X = Object.values(ext).find(x => x?.timeFrames); let n = 0; ext.carteLibre = { renderSync: () => { if (++n > 3000) throw new Error('plus de 3 000 images'); return '<svg><defs></defs><g data-cl-layer="a"></g></svg>'; } };
+    const frames = ys => { n = 0; return X.timeFrames({ layers: [{ id: 'a', type: 'points' }] }, { a: { type: 'FeatureCollection', features: ys.map(year => ({ type: 'Feature', properties: { year }, geometry: { type: 'Point', coordinates: [1.77, 45.27] } })) } }).frames; };
+    const f = frames([1700, 1990]); assert.equal(f.length, 30); assert.equal(f.at(-1).y, 1990); assert.ok(frames([1850, 18500512]).length < 500); assert.ok(frames([1, 1e9]).length < 500);
+});
+
+/* ───────── « ↶ Annuler » dans un message : jamais autre chose que ce qui est écrit ───────── */
+/** la fonction « undoable » d'un atelier, sortie de son fichier et branchée sur un faux historique (S.steps : les états, S.pos : où on est) */
+const undoableOf = file => {
+    const src = fs.readFileSync(path.join(JS, file), 'utf8'), a = src.search(/(?:const undoable = |^ {8}undoable\()/m); assert.ok(a > 0, `${file} : pas de garde sur « ↶ Annuler »`);
+    let code = src.slice(a).trimStart(), i = code.startsWith('const') ? code.indexOf('=>') : code.indexOf(')'), d = 0; do { i++; if (code[i] === '{') d++; else if (code[i] === '}') d--; } while (d || code[i] !== '}');
+    code = code.startsWith('const') ? code.slice('const undoable = '.length, i + 1) : `function ${code.slice(0, i + 1)}`;
+    const S = { steps: [{ n: 0 }], pos: 0, toast: null, past: [] }, go = k => { S.past = k < S.pos ? S.past.slice(0, k - S.pos) : [...S.past, {}]; S.pos = k; }, el = { isConnected: true }; // past : la carte libre garde les états d'avant, un nouvel objet à chaque geste
+    const ctx = { A: () => ({ undoToast: (m, o) => { S.toast = o; } }), T: x => x, i18n: x => x, toast: () => {}, dl: el, dlg: el, el, openings: 1, me: 1, histTimer: 0, record: () => {}, restore: go, goHist: go, undoTo: go, undo: () => go(S.pos - 1), redo: () => go(S.pos + 1), travel: n => go(S.pos + n),
+        get history() { return S.steps; }, get timeline() { return S.steps; }, get hist() { return file === 'heritage-carte-libre.js' ? S.past : S.steps; }, get hi() { return S.pos; }, get hpos() { return S.pos; }, get pos() { return S.pos; } };
+    const ed = { get site() { return S.steps[S.pos]; }, pageIdx: 0, closed: false, hist: { commit: () => {} }, undo: ctx.undo, redo: ctx.redo };
+    const fn = new Function('ctx', `with (ctx) { return (${code}); }`)(ctx);
+    return { S, say: () => fn.call(ed, 'Calque supprimé'), act: (n, cap = 99) => { S.steps = [...S.steps.slice(0, S.pos + 1), { n }]; S.past = [...S.past, {}]; if (S.steps.length > cap) { S.steps.shift(); S.past.shift(); } S.pos = S.steps.length - 1; }, back: ctx.undo, at: () => S.steps[S.pos].n };
+};
+step('« ↶ Annuler » d’un message : défait ce qui est écrit, ou dit que d’autres changements ont suivi (jamais autre chose)', async () => {
+    for (const f of ['heritage-vector.js', 'heritage-house.js', 'heritage-studio.js', 'heritage-layout.js', 'heritage-studio-av.js', 'heritage-audio-studio.js', 'heritage-carte-libre.js', 'heritage-site-web.js']) {
+        const no = async u => assert.rejects(async () => u.S.toast.undo(), /d’autres changements ont suivi/, f);
+        let u = undoableOf(f); u.act(1); u.act('supprimé'); u.say(); await u.S.toast.undo(); assert.equal(u.at(), 1, `${f} : tout de suite`);
+        if (u.S.toast.redo) { await u.S.toast.redo(); assert.equal(u.at(), 'supprimé', `${f} : ↷`); }
+        u = undoableOf(f); u.act('supprimé'); u.say(); u.act('déplacé'); await no(u); assert.equal(u.at(), 'déplacé', `${f} : un autre geste après`);
+        u = undoableOf(f); u.act('supprimé'); u.say(); u.back(); u.act('déplacé'); await no(u); assert.equal(u.at(), 'déplacé', `${f} : ⌘Z, puis un autre geste`);
+        u = undoableOf(f); for (let i = 1; i < 6; i++) u.act(i, 6); u.act('supprimé', 6); u.say(); u.act('déplacé', 6); await no(u); assert.equal(u.at(), 'déplacé', `${f} : l’historique est plein`);
+    }
+});
+
 /* ───────── au navigateur ───────── */
+if (!process.argv.includes('--node')) {
+    const Robot = require('./robot-maladroit.js'), sleep = ms => new Promise(r => setTimeout(r, ms)); let B, page;
+    const js = (fn, arg) => page.evaluate(fn, arg), until = (fn, arg, ms = 30000) => page.waitForFunction(fn, arg, { timeout: ms }).then(h => h.jsonValue());
+    /** la réponse du serveur à « action » n'arrive qu'après .go() : le temps de faire un autre geste pendant l'enregistrement */
+    const hold = async action => {
+        let open, came; const gate = new Promise(r => { open = r; }), seen = new Promise(r => { came = r; }), pat = u => u.pathname.endsWith('/api.php') && u.searchParams.get('action') === action, h = async r => { came(); await gate; await r.continue().catch(() => {}); };
+        await page.route(pat, h); return { seen: Promise.race([seen, sleep(30000).then(() => { throw new Error(`${action} : rien n’est parti`); })]), go: async () => { const back = page.waitForResponse(r => pat(new URL(r.url())), { timeout: 30000 }).catch(() => {}); open(); await back; await sleep(700); await page.unroute(pat, h); } };
+    };
+    /** le bouton « ↶ Annuler » du message qui porte ce texte ; renvoie les messages affichés ensuite */
+    const undoFrom = async text => { const b = page.locator('.toast:not(.is-leaving)', { hasText: text }).last().locator('.ui-toast-btn', { hasText: 'Annuler' }); await B.toasts(); await b.dispatchEvent('click'); await sleep(700); return (await B.toasts()).join(' | '); };
+    const menu = async text => { await page.locator('.ui-actmenu-i', { hasText: text }).last().dispatchEvent('click'); await sleep(500); };
+    const ask = () => js(() => { const d = [...document.querySelectorAll('dialog[open]')].at(-1); return /Fermer sans enregistrer/.test(d?.innerText || ''); });
+    const state = sel => js(q => { const t = [...document.querySelectorAll(`${q} .ui-status-txt`)].map(x => x.className).join(' '); return /is-dirty/.test(t) ? 'modifié' : /is-saved/.test(t) ? 'enregistré' : /is-error/.test(t) ? 'erreur' : /is-saving/.test(t) ? 'en cours' : ''; }, sel);
+    const web = (name, fn) => step(name, async () => { if (!B) { B = await Robot.start({ base: 'famille', browserArgs: ['--autoplay-policy=no-user-gesture-required'] }); page = B.page; const rate = 8000, n = rate * 3, w = Buffer.alloc(44 + n * 2); w.write('RIFF', 0); w.writeUInt32LE(36 + n * 2, 4); w.write('WAVEfmt ', 8); w.writeUInt32LE(16, 16); w.writeUInt16LE(1, 20); w.writeUInt16LE(1, 22); w.writeUInt32LE(rate, 24); w.writeUInt32LE(rate * 2, 28); w.writeUInt16LE(2, 32); w.writeUInt16LE(16, 34); w.write('data', 36); w.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) w.writeInt16LE(Math.round(Math.sin(i / 6) * 9000), 44 + i * 2); fs.writeFileSync(path.join(B.data, 'media', 'son.wav'), w);
+            await js(() => { window.confirm = () => { throw new Error('confirm'); }; }); }
+        try { await fn(); } finally { await page.unrouteAll({ behavior: 'ignoreErrors' }).catch(() => {}); await B.back2?.(); await js(() => { document.querySelectorAll('.toast').forEach(t => t.remove()); }).catch(() => {}); } });
+    /** les ateliers : ouvrir, faire un changement n, enregistrer (⌘S), l'état affiché, fermer (×) */
+    const T = {
+        anim: { nom: 'studio d’animation', action: 'save_anim_project', sel: '.an-dlg[open]', open: () => js(() => { LCNDA_EXT.openAnimStudio({ template: 'grandfilm' }); }), ready: () => until(() => !!document.querySelector('.an-dlg[open]') && !!LCNDA_EXT.__anim),
+            change: n => js(n => { const a = LCNDA_EXT.__anim; a.P.data.scenes[0].name = `Geste ${n}`; a.changed(); }, n), save: () => js(() => { LCNDA_EXT.__anim.save(); }), close: () => js(() => { LCNDA_EXT.__anim.close(); }) },
+        montage: { nom: 'montage vidéo', action: 'save_montage_project', sel: 'dialog[open]:has([data-mt-canvas])', open: () => js(() => { LCNDA_EXT.newMontage(() => {}); }), ready: () => until(() => !!document.querySelector('dialog[open] [data-mt-canvas]')),
+            change: n => js(n => { const i = document.querySelector('dialog[open] [data-avx-name]'); i.value = `Montage ${n}`; i.dispatchEvent(new Event('input', { bubbles: true })); }, n), save: () => page.locator('dialog[open] [data-mt-saveproj]').dispatchEvent('click') },
+        vecteur: { nom: 'dessin vectoriel', action: 'save_vector_doc', sel: '.vx-dlg[open]', open: () => js(() => { LCNDA_EXT.openVectorEditor({}); }), ready: () => until(() => !!document.querySelector('.vx-dlg[open] [data-vx-stage]')),
+            change: async n => { await page.locator('.vx-dlg[open] [data-vx-tool="rect"]').dispatchEvent('click'); const b = await page.locator('.vx-dlg[open] [data-vx-stage]').boundingBox(), x = b.x + b.width / 2 + n * 14, y = b.y + b.height / 2; await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 40, y + 30, { steps: 3 }); await page.mouse.up(); await sleep(150); }, save: () => page.locator('.vx-dlg[open] [data-vx-cmd="save"]').first().dispatchEvent('click') },
+        maison: { nom: 'maison', action: 'save_house', sel: '.h-hs-dlg[open]', open: () => js(() => { window.__maison = LCNDA_EXT.openHouse({}); Promise.resolve(window.__maison).then(h => { window.__maison = h; }); }), ready: () => until(() => !!document.querySelector('.h-hs-dlg[open] [data-hs-stage]') && !!window.__maison?.getH || !!window.__maison?.commit),
+            change: n => js(n => { const h = window.__maison; h.house.floors[0].name = `Étage ${n}`; h.commit('nom'); }, n), save: () => js(() => { window.__maison.save(); }) },
+        page: { nom: 'mise en page', action: 'save_layout_doc', sel: '.ly-editor[open]', open: async () => { await js(() => { LCNDA_EXT.newLayoutDoc('blank', () => {}); }); await until(() => !!document.querySelector('dialog[open] button[type=submit]')); await sleep(300); await js(() => { [...document.querySelectorAll('dialog[open] button[type=submit]')].at(-1).click(); }); }, ready: () => until(() => !!document.querySelector('.ly-editor[open]') && !!LCNDA_EXT.layoutInternals?.doc?.pages),
+            change: () => page.locator('.ly-editor[open] [data-ly-cmd="addend"]').first().dispatchEvent('click'), save: () => page.locator('.ly-editor[open] [data-ly-cmd="save"]').first().dispatchEvent('click') },
+        site: { nom: 'site web', action: 'save_website', sel: '.sw-dlg[open]', open: () => js(() => { LCNDA_EXT.openWebsite({ name: 'Mon site' }); }), ready: () => until(() => !!LCNDA_EXT.siteWeb?.current?.site?.pages),
+            change: n => js(n => { const e = LCNDA_EXT.siteWeb.current; e.page().html += `<p>Geste ${n}</p><script>1</script>`; e.changed(true); }, n), save: () => js(() => { LCNDA_EXT.siteWeb.current.save({ quiet: true }); }), close: () => js(() => { LCNDA_EXT.siteWeb.current.close(); }) },
+        son: { nom: 'studio son', action: 'save_audio_project', sel: 'dialog.h-as[open]', open: () => js(() => { LCNDA_EXT.openAudioStudio({ id: 901, title: 'Cassette', filename: 'son.wav', media_type: 'audio' }); }), ready: () => until(() => !!document.querySelector('dialog.h-as[open]')?._as),
+            change: n => js(n => { document.querySelector('dialog.h-as[open]')._as.addFx(['gain', 'reverb', 'limit', 'eqg'][n % 4]); }, n), save: () => js(() => { document.querySelector('dialog.h-as[open]')._as.saveProj(); }) },
+    };
+    const closeBy = t => (t.close ? t.close() : js(q => { document.querySelector(q).querySelector('[data-as-cmd="close"], [data-hs-cmd="close"], [data-ly-cmd="close"], [data-vx-close], [data-avx-close]').click(); }, t.sel));
+    for (const [k, t] of Object.entries(T)) web(`${t.nom} : un geste fait pendant l’enregistrement reste « modifié », et la fermeture ne le perd pas sans rien dire`, async () => {
+        await t.open(); await t.ready(); await sleep(900); await t.change(1); await sleep(300);
+        const h = await hold(t.action); await t.save(); if (k === 'montage') { await sleep(300); await js(() => { const d = [...document.querySelectorAll('dialog[open]')].at(-1); if (!d.querySelector('[data-mt-canvas]')) d.querySelector('button[type=submit]')?.click(); }); }
+        await h.seen; await t.change(2); await h.go();
+        assert.equal(await state(t.sel), 'modifié', 'le geste 2 n’est pas parti : « ✓ Enregistré » serait faux');
+        if (k === 'site') assert.match(await js(() => LCNDA_EXT.siteWeb.current.page().html), /Geste 2/, 'ce qui est tapé pendant l’enregistrement reste dans la page');
+        await closeBy(t); await sleep(1500);
+        if (k === 'anim') { assert.equal(await js(q => !!document.querySelector(q), t.sel), false); assert.match(B.sql('SELECT data FROM anim_projects ORDER BY id DESC LIMIT 1')[0].data, /Geste 2/); return; } // le studio enregistre en fermant
+        assert.ok(await ask(), 'la fermeture demande avant de perdre le geste 2');
+        await js(() => { const d = [...document.querySelectorAll('dialog[open]')].at(-1); [...d.querySelectorAll('button')].find(b => /Fermer sans enregistrer/.test(b.textContent)).click(); }); await sleep(600);
+        assert.equal(await js(q => !!document.querySelector(q), t.sel), false, 'fermé');
+    });
+    web('studio d’animation : la scène supprimée, ⌘Z, puis « ↶ Annuler » du message : une seule scène remise', async () => {
+        await T.anim.open(); await T.anim.ready(); await sleep(900); const n = () => js(() => LCNDA_EXT.__anim.P.data.scenes.length), n0 = await n();
+        await page.locator('.an-dlg[open] [data-an-scm="0"]').dispatchEvent('click'); await menu('Supprimer la scène'); assert.equal(await n(), n0 - 1);
+        await page.keyboard.press('Control+z'); await sleep(500); assert.equal(await n(), n0, '⌘Z a remis la scène'); assert.match(await undoFrom('Scène supprimée'), /Déjà remis/); assert.equal(await n(), n0, 'pas de scène en double');
+        await page.locator('.an-dlg[open] [data-an-scm="0"]').dispatchEvent('click'); await menu('Supprimer la scène'); await T.anim.change(7); assert.match(await undoFrom('Scène supprimée'), /↶ Annulé/); assert.equal(await n(), n0); assert.ok(await js(() => LCNDA_EXT.__anim.P.data.scenes.some(s => s.name === 'Geste 7')), 'le travail fait depuis est gardé');
+        await T.anim.close(); await sleep(1200);
+    });
+    web('studio d’animation : ouvrir et fermer aussitôt n’enregistre qu’un seul film', async () => {
+        const c = () => Number(B.sql('SELECT count(*) n FROM anim_projects')[0].n), n0 = c(); await T.anim.open(); await T.anim.ready(); await T.anim.change(1); const h = await hold('save_anim_project'); await T.anim.save(); await h.seen; await T.anim.save(); T.anim.close(); await sleep(300); await h.go(); await sleep(1500);
+        assert.equal(c() - n0, 1);
+    });
+    web('serveur arrêté : fermer le studio d’animation ou la carte demande avant de perdre le travail', async () => {
+        await T.anim.open(); await T.anim.ready(); await sleep(2500); await T.anim.change(3); B.cut(); B.back2 = async () => { await B.back(); B.back2 = null; };
+        await T.anim.close(); await sleep(2500); assert.ok(await js(() => !!document.querySelector('.an-dlg[open]')), 'le film est toujours là'); assert.ok(await ask(), 'la question est posée');
+        await js(() => { const d = [...document.querySelectorAll('dialog[open]')].at(-1); [...d.querySelectorAll('button')].find(b => /Annuler|Retour|Non/.test(b.textContent)).click(); }); await sleep(400); await B.back2(); await sleep(300);
+        await T.anim.close(); await sleep(2500); assert.equal(await js(() => !!document.querySelector('.an-dlg[open]')), false); assert.match(B.sql('SELECT data FROM anim_projects ORDER BY id DESC LIMIT 1')[0].data, /Geste 3/, 'le serveur revenu, rien n’est perdu');
+        await js(() => { window.__carte = LCNDA_EXT.carteLibre.openTool({ name: 'Carte MAZAUD' }).tool; }); await sleep(1500); await js(() => { window.__carte.mutate(s => { s.layers = [...(s.layers || []), { id: 'texte1', type: 'text', text: 'Bourg', at: [1.77, 45.27] }]; }); }); B.cut(); B.back2 = async () => { await B.back(); B.back2 = null; };
+        await js(() => { const d = document.querySelector('dialog.cl-tool[open]'); d.querySelector('[data-cl-cmd="close"]').click(); }); await sleep(2500); assert.ok(await js(() => !!document.querySelector('dialog.cl-tool[open]')), 'la carte est toujours là');
+        await B.back2();
+    });
+    step('(fin du navigateur)', async () => { await B?.stop(); });
+}
 (async () => {
-    let bad = 0; for (const [name, fn] of steps) { try { await fn(); console.log('  ✓', name); } catch (e) { bad++; console.log('  ✗', name); console.log('   ', String(e?.stack || e).split('\n').slice(0, 6).join('\n    ')); } }
-    console.log(bad ? `${bad} échec(s) sur ${steps.length}` : `${steps.length} essais : tout est bon.`); process.exit(bad ? 1 : 0);
+    const only = process.argv.find(a => a.startsWith('--seulement='))?.slice(12); let bad = 0, n = 0;
+    for (const [name, fn] of steps) { if (only && !name.startsWith('(fin') && !new RegExp(only, 'i').test(name)) continue; n++; try { await fn(); console.log('  ✓', name); } catch (e) { bad++; console.log('  ✗', name); console.log('   ', String(e?.stack || e).split('\n').slice(0, 6).join('\n    ')); } }
+    console.log(bad ? `${bad} échec(s) sur ${n}` : `${n} essais : tout est bon.`); process.exit(bad ? 1 : 0);
 })();

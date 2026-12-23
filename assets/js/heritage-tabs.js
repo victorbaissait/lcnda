@@ -241,9 +241,9 @@
         ws.querySelectorAll('[data-ct-del]').forEach(b => b.addEventListener('click', async () => {
             const t = find(b.dataset.ctDel);
             // H7 : supprimé tout de suite (ses widgets, listes et graphiques restent), « ↶ Annuler » le remet
-            const before = JSON.parse(JSON.stringify(list)), again = () => { if (S().module === 'maintenance') refresh(); };
+            const before = JSON.parse(JSON.stringify(list)), after = before.filter(x => x.id !== t.id), again = () => { if (S().module === 'maintenance') refresh(); };
             save(list.filter(x => x.id !== t.id)); refresh();
-            A().undoToast?.(`Onglet « ${t.name || 'Mon onglet'} » supprimé`, {undo: () => { save(before); again(); }, redo: () => { save(before.filter(x => x.id !== t.id)); again(); }});
+            A().undoToast?.(`Onglet « ${t.name || 'Mon onglet'} » supprimé`, {undo: () => { save(window.LCNDA_UI.undoOnly(tabs(), after, before)); again(); }, redo: () => { save(tabs().filter(x => x.id !== t.id)); again(); }});
         }));
         ws.querySelector('[data-ct-import]').addEventListener('change', async e => {
             const file = e.target.files[0]; if (!file) return;

@@ -830,7 +830,9 @@
         const status = st => { const el = $('[data-ly-state]'); if (!el) return; if (window.LCNDA_UI?.savedStatus) window.LCNDA_UI.savedStatus(el, st); else el.textContent = {saved: '✓ Enregistré', dirty: '• modifié', saving: 'Enregistrement…', error: '⚠️ Pas enregistré'}[st] || st; };
         const setDirty = (v = true) => { dirty = v; dl.dataset.dirty = dirty ? '1' : ''; status(dirty || !docId ? 'dirty' : 'saved'); $('[data-ly-kind]').textContent = design ? '🎨 design' : ''; };
         /* Historique : chaque modification est une étape nommée ; ↶ ↷ (⌘Z, ⇧⌘Z) ou un clic sur une étape y revient */
-        const snapshot = () => JSON.stringify({D, cur});
+        // un dessin posé dans la page (arbre, QR code, diagramme : des centaines de Ko) n'est gardé qu'une fois, pas à chaque étape
+        const pics = [], picAt = new Map(), snapshot = () => JSON.stringify({D, cur}, (k, v) => { if (k !== 'src' || typeof v !== 'string' || v.length < 2000) return v; let i = picAt.get(v); if (i === undefined) { i = pics.push(v) - 1; picAt.set(v, i); } return `@img:${i}`; });
+        const unsnap = s => JSON.parse(s, (k, v) => (k === 'src' && typeof v === 'string' && v.startsWith('@img:') ? pics[Number(v.slice(5))] || '' : v));
         ext.layoutInternals = {get doc() { return D; }, get sel() { return sel.slice(); }, get cur() { return cur; }}; // l'éditeur ouvert (pour les essais)
         let timeline = [{snap: snapshot(), label: 'Ouverture du document', at: new Date()}], pos = 0;
         const commit = (label = '') => {
@@ -838,11 +840,11 @@
             timeline = timeline.slice(0, pos + 1); timeline.push({snap, label: label || act || 'Modification', at: new Date()}); act = '';
             if (timeline.length > 150) timeline.shift(); pos = timeline.length - 1; setDirty(); syncHistory();
         };
-        const goTo = i => { if (i < 0 || i >= timeline.length) return; if (editingId) stopEditing(); const o = JSON.parse(timeline[i].snap); D = o.D; cur = Math.min(o.cur, D.pages.length - 1); sel = []; editingId = null; pos = i; setDirty(); render(); syncHistory(); };
+        const goTo = i => { if (i < 0 || i >= timeline.length) return; if (editingId) stopEditing(); const o = unsnap(timeline[i].snap); D = o.D; cur = Math.min(o.cur, D.pages.length - 1); sel = []; editingId = null; pos = i; setDirty(); render(); syncHistory(); };
         const undo = () => { if (editingId) stopEditing(); if (pos <= 0) return msg('Rien à annuler.'); msg(i18n('Annulé : {x}', {x: i18n(timeline[pos].label)})); goTo(pos - 1); };
         const redo = () => { if (pos >= timeline.length - 1) return msg('Rien à rétablir.'); goTo(pos + 1); msg(i18n('Rétabli : {x}', {x: i18n(timeline[pos].label)})); };
         // H7 : une suppression faite sans question ; « ↶ Annuler » dans le message en bas à gauche (tant que rien d'autre n'a changé depuis)
-        const undoable = message => { const at = pos; A().undoToast?.(message, {undo: () => { if (!dl.isConnected) throw new Error(i18n('la mise en page est fermée')); if (pos !== at) throw new Error(i18n('d’autres changements ont suivi : utilise ↶ dans la barre de l’outil')); undo(); }, redo: () => { if (dl.isConnected && pos === at - 1) redo(); }}); };
+        const undoable = message => { const at = timeline[pos]; A().undoToast?.(message, {undo: () => { if (!dl.isConnected) throw new Error(i18n('la mise en page est fermée')); if (timeline[pos] !== at) throw new Error(i18n('d’autres changements ont suivi : utilise ↶ dans la barre de l’outil')); undo(); }, redo: () => { if (dl.isConnected && timeline[pos + 1] === at) redo(); }}); }; // l'étape elle-même, pas son numéro (⌘Z puis un autre geste redonne le même numéro)
         function syncHistory() {
             const u = dl.querySelector('[data-ly-cmd="undo"].ly-hbtn'), r = dl.querySelector('[data-ly-cmd="redo"].ly-hbtn');
             if (u) { u.disabled = pos <= 0; u.title = pos > 0 ? i18n('Annuler : {x} (⌘Z)', {x: i18n(timeline[pos].label)}) : i18n('Rien à annuler'); }
@@ -1902,9 +1904,9 @@
             if (asCopy || asDesign) { const n = await ask(asDesign ? 'Nom du design (il sera proposé pour les prochains livres) :' : 'Nom de la copie :', asDesign ? `${name} (design)` : `${name} (copie)`); if (!n) return; name = n.trim().slice(0, 160); }
             if (!asCopy && !asDesign) status('saving');
             try {
-                const own = !asCopy && !asDesign;
+                const own = !asCopy && !asDesign, at = timeline[pos]; // ce qui part : un geste fait pendant l'envoi reste à enregistrer
                 const res = (await post('save_layout_doc', {id: own ? docId : 0, name, is_design: asDesign ? 1 : (asCopy ? 0 : (design ? 1 : 0)), doc: D, ...(own && docId && docRev ? {base_rev: docRev} : {}), ...(force ? {force: 1} : {})})).result;
-                if (own) { docId = res.id; docName = res.name; if (res.rev) docRev = res.rev; setDirty(false); } // « ✓ Enregistré » en haut, sans message
+                if (own) { docId = res.id; docName = res.name; if (res.rev) docRev = res.rev; setDirty(timeline[pos] !== at); } // « ✓ Enregistré » en haut, sans message
                 else toast(asDesign ? i18n('Design « {name} » enregistré : il est proposé pour les nouveaux livres.', {name: res.name}) : i18n('Copie « {name} » enregistrée.', {name: res.name}));
                 onSaved?.();
             } catch (err) {

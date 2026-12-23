@@ -74,8 +74,8 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
         const game = () => J(() => window.LCNDA_JEUX_FAMILLE._games()[0]);
         const hintTxt = () => J(() => (document.querySelector('[data-jp-hint]')?.textContent || '').trim());
         const hintOff = () => J(() => !!document.querySelector('[data-jp-hint]')?.disabled);
-        await page.goto(base);
-        await page.waitForFunction(() => window.LCNDA_LAZY?.load('jeux') && window.LCNDA_APP?.state?.csrf && window.LCNDA_JEUX_FAMILLE?.KEYS?.includes('cartons') && window.LCNDA_CARTONS3_UI, null, {timeout: 30000});
+        await page.goto(base, {timeout: 120000}); // la machine de test est partagée : laisser le temps à la première page
+        await page.waitForFunction(() => window.LCNDA_LAZY?.load('jeux') && window.LCNDA_APP?.state?.csrf && window.LCNDA_JEUX_FAMILLE?.KEYS?.includes('cartons') && window.LCNDA_CARTONS3_UI, null, {timeout: 120000});
         await J(async () => { document.documentElement.classList.add('a11y-calm'); localStorage.removeItem('lcnda-jeux-famille-v1'); await window.LCNDA_APP.setModule('jeu'); });
         await page.waitForSelector('select[name="variant"]');
         await page.selectOption('select[name="variant"]', 'cartons'); await page.waitForSelector('.jf-cartons #jf-setup-form');
@@ -90,9 +90,9 @@ echo 'ok';`], {cwd: appRoot, encoding: 'utf8', env});
             await J(async () => { const b = document.querySelector('[data-jf-new]'); if (b) b.click(); });
             await page.waitForSelector('#jf-setup-form');
             await page.click(`#jf-setup-form [data-jf-seg="part"][data-v="${part}"]`);
-            if (part > 1) await page.waitForSelector(`#jf-setup-form [data-jf-seg="ch${part}"]`, {timeout: 30000});
+            if (part > 1) await page.waitForSelector(`#jf-setup-form [data-jf-seg="ch${part}"]`, {timeout: 90000});
             await page.click(`#jf-setup-form [data-jf-seg="hints"][data-v="${hints}"]`);
-            await page.click('#jf-setup-form [type=submit]'); await page.waitForSelector(sel, {timeout: 30000});
+            await page.click('#jf-setup-form [type=submit]'); await page.waitForSelector(sel, {timeout: 90000});
         };
         const twelve = async () => { for (let k = 0; k < 12; k++) { await page.click('[data-jp-hint]'); } };
         for (const [part, sel] of [[1, '.jso-board'], [2, '.c2-board'], [3, '.c3-board']]) {

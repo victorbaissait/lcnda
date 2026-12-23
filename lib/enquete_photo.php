@@ -932,9 +932,11 @@ function ep_delete(PDO $pdo, array $d): array
 {
     $id = safe_int($d['id'] ?? 0); $q = ep_inquiry_row($pdo, $id);
     $parts = [['photo_inquiries', 'id=?', [$id]]];
-    foreach (['photo_inquiry_images', 'photo_inquiry_clues', 'photo_inquiry_hypotheses', 'photo_inquiry_links', 'photo_inquiry_journal'] as $t) { $parts[] = [$t, 'inquiry_id=?', [$id]]; }
+    // … avec ses loupes et ses fragments (lib/enquete_photo_video.php), dont les tables ne naissent qu'au premier
+    $tables = array_values(array_filter(['photo_inquiry_images', 'photo_inquiry_clues', 'photo_inquiry_hypotheses', 'photo_inquiry_links', 'photo_inquiry_journal', 'photo_inquiry_zooms', 'photo_inquiry_fragments'], static fn($t) => db_table_exists($pdo, $t)));
+    foreach ($tables as $t) { $parts[] = [$t, 'inquiry_id=?', [$id]]; }
     undo_keep($pdo, 'photo_inquiry', $id, 'Enquête photo supprimée : ' . $q['title'], $parts);
-    foreach (['photo_inquiry_images', 'photo_inquiry_clues', 'photo_inquiry_hypotheses', 'photo_inquiry_links', 'photo_inquiry_journal'] as $t) { $pdo->prepare("DELETE FROM {$t} WHERE inquiry_id=?")->execute([$id]); }
+    foreach ($tables as $t) { $pdo->prepare("DELETE FROM {$t} WHERE inquiry_id=?")->execute([$id]); }
     $pdo->prepare('DELETE FROM photo_inquiries WHERE id=?')->execute([$id]);
     return ['ok' => true, 'id' => $id];
 }
@@ -1295,6 +1297,7 @@ function ep_ai_ask(PDO $pdo, array $d): array
 /** l'image envoyée à Ollama (sur cet ordinateur) : réduite à 1600 px au plus */
 function ep_ai_image(string $path): string
 {
+    media_image_guard($path); // 📎 une image immense n'est pas décodée (lib/media_limits.php)
     $raw = (string) file_get_contents($path);
     if (function_exists('imagecreatefromstring') && ($im = @imagecreatefromstring($raw))) {
         $w = imagesx($im); $h = imagesy($im); $k = min(1.0, 1600 / max($w, $h));

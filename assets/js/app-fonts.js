@@ -580,10 +580,10 @@
         }
         return best;
     }
-    async function inflate(bytes) {
+    async function inflate(bytes, size) { // size : la taille annoncée ; une police piégée qui se gonfle au-delà n'est pas lue
         if (typeof root.DecompressionStream !== 'function') return null;
-        const st = new Blob([bytes]).stream().pipeThrough(new root.DecompressionStream('deflate'));
-        return new Uint8Array(await new Response(st).arrayBuffer());
+        const rd = new Blob([bytes]).stream().pipeThrough(new root.DecompressionStream('deflate')).getReader(), out = new Uint8Array(size); let n = 0;
+        for (;;) { const {done, value} = await rd.read(); if (done) return out.subarray(0, n); if (n + value.length > size) { rd.cancel().catch(() => {}); return null; } out.set(value, n); n += value.length; }
     }
     /** le nom dans le fichier (TTF, OTF ; WOFF : table décompressée ; WOFF2 : '' — le nom du fichier servira) */
     async function fontName(buf, kind) {
@@ -604,7 +604,7 @@
                     if (String.fromCharCode(dv.getUint8(o), dv.getUint8(o + 1), dv.getUint8(o + 2), dv.getUint8(o + 3)) !== 'name') continue;
                     const off = dv.getUint32(o + 4), comp = dv.getUint32(o + 8), orig = dv.getUint32(o + 12);
                     if (off + comp > buf.byteLength || orig > 4 * 1024 * 1024) return '';
-                    const raw = new Uint8Array(buf, off, comp), data = comp < orig ? await inflate(raw) : raw.slice();
+                    const raw = new Uint8Array(buf, off, comp), data = comp < orig ? await inflate(raw, orig) : raw.slice();
                     return data && data.byteLength >= 6 ? nameTable(new DataView(data.buffer, data.byteOffset, data.byteLength)) : '';
                 }
             }

@@ -155,9 +155,9 @@ async function browserPart() {
     try {
         for (let i = 0; i < 100; i++) { try { await fetch(base + 'api.php?action=kiosk_state'); break; } catch (_) { await new Promise(r => setTimeout(r, 100)); } }
         for (const [label, opts] of [['1440 px', {viewport: {width: 1440, height: 900}, acceptDownloads: true}], ['390 px sombre, mouvements réduits', {viewport: {width: 390, height: 844}, hasTouch: true, colorScheme: 'dark', reducedMotion: 'reduce', acceptDownloads: true}]]) {
-            const ctx = await browser.newContext(opts), p = await ctx.newPage(), errors = [], big = label === '1440 px', tag = big ? 'grand' : 'petit'; p.setDefaultTimeout(30000);
+            const ctx = await browser.newContext(opts), p = await ctx.newPage(), errors = [], big = label === '1440 px', tag = big ? 'grand' : 'petit'; p.setDefaultTimeout(180000); p.setDefaultNavigationTimeout(300000); // machine chargée : on attend, on ne vérifie pas moins
             p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource|ERR_|net::/.test(m.text())) errors.push(m.text()); });
-            await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort()); await p.goto(base);
+            await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort()); await p.goto(base, {waitUntil: 'domcontentloaded'});
             await p.waitForFunction(() => window.LCNDA_APP?.state?.bootstrap && window.LCNDA_EXT?.diagramsInternals && window.LCNDA_EXT?.courseSorties?.openExport && window.LCNDA_EXT?.animExport);
             if (!big) await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
             const shot = async n => { if (SH) { fs.mkdirSync(SH, {recursive: true}); await p.screenshot({path: path.join(SH, `cm-${n}-${tag}.png`)}); } }, D = '.h-dg-dlg ', prev = () => p.$eval(D + '[data-dg-preview]', e => e.innerHTML);
@@ -166,7 +166,7 @@ async function browserPart() {
             await t(`navigateur : l’ancienne course garde son dessin, « ✨ Passer à la nouvelle course », puis ↶ (${label})`, async () => {
                 const s = race(); delete s.o.course; delete s.o.motion; await open(s); const before = await prev(); await p.click(D + '[data-dg-tab="motion"]'); await p.waitForSelector(D + '[data-cm-upgrade]'); assert.equal(await prev(), before);
                 await p.click(D + '[data-cm-upgrade]'); await p.waitForSelector(D + '[data-cm="dur"]'); await p.waitForSelector(D + '[data-course-place="leader"]'); await side('après'); await shot('onglet');
-                await p.evaluate(() => { const b = [...document.querySelectorAll('.toast button, .undo-toast button, [data-undo]')].find(x => /Annuler/.test(x.textContent)); b?.click(); }); await p.waitForSelector(D + '[data-cm-upgrade]', {timeout: 8000});
+                await p.evaluate(() => { const b = [...document.querySelectorAll('.toast button, .undo-toast button, [data-undo]')].find(x => /Annuler/.test(x.textContent)); b?.click(); }); await p.waitForSelector(D + '[data-cm-upgrade]', {timeout: 60000});
             });
             await t(`navigateur : 13. rythme, 14. bulles proposées puis relues, cadran (${label})`, async () => {
                 await open(race()); await p.click(D + '[data-dg-tab="motion"]'); await p.waitForSelector(D + '[data-cm-sug]');

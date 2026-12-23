@@ -354,13 +354,13 @@
             } catch (err) { toast(err.message, 'error'); }
         }));
         $('[data-ar-extract]').addEventListener('click', async e => {
-            const list = chosen(); if (!list.length) return toast(T('Coche au moins un fichier.'), 'error');
-            e.currentTarget.disabled = true;
+            const list = chosen(), btn = e.currentTarget; if (!list.length) return toast(T('Coche au moins un fichier.'), 'error');
+            btn.disabled = true;
             try {
                 if (list.length === 1) { download(new Blob([await r.read(list[0].path)]), list[0].path.split('/').pop()); return; }
                 const files = []; for (const x of list) files.push({name: x.path, data: await r.read(x.path), store: true});
                 download(await SH().makeZip(files), `${name.replace(/\.(zip|7z|rar|tar(\.\w+)?|tgz|\w+)(\.\d{3})?$/i, '') || 'extrait'}-extrait.zip`);
-            } catch (err) { toast(err.message, 'error'); } finally { e.currentTarget.disabled = false; }
+            } catch (err) { toast(err.message, 'error'); } finally { btn.disabled = false; }
         });
         $('[data-ar-import]').addEventListener('click', async e => {
             const list = chosen(); if (!list.length) return toast(T('Coche au moins un fichier.'), 'error');

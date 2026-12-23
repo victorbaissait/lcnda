@@ -72,10 +72,10 @@
     const redraw = () => { try { A().rerenderPerson?.(); } catch (e) { console.error(e); } };
     /** un changement des réglages des fiches avec « ↶ Annuler » / « ↷ Rétablir » ; msg peut dépendre de la fiche redessinée */
     function undoable(c, fn, msg, extra = null) {
-        const keys = keysOf(c), read = () => keys.map(lsRaw), write = v => keys.forEach((k, i) => lsPut(k, v[i]));
+        const keys = keysOf(c), read = () => keys.map(lsRaw), write = (to, from) => read().forEach((v, i) => lsPut(keys[i], window.LCNDA_UI.undoOnlyRaw(v, from[i], to[i]))); // ce qui a suivi reste (app-ui.js)
         const before = read(); fn(); const after = read(); redraw();
         const text = typeof msg === 'function' ? msg() : msg;
-        return A().undoToast?.(text, {undo: async () => { write(before); await extra?.undo?.(); redraw(); }, redo: async () => { write(after); await extra?.redo?.(); redraw(); }});
+        return A().undoToast?.(text, {undo: async () => { write(before, after); await extra?.undo?.(); redraw(); }, redo: async () => { write(after, before); await extra?.redo?.(); redraw(); }});
     }
 
     /* ═════════ 1. « 👁 Ne plus afficher ce bloc… » ═════════ */
@@ -242,8 +242,8 @@
         const after = keys.map(lsRaw), refresh = async () => { document.dispatchEvent(new CustomEvent('lcnda-mes-blocs-changed')); await ext.refreshView?.(); };
         await refresh();
         A().undoToast?.(T('« {b} » ajouté sur la fiche de {name}.', {b: def.name, name: c.name}), {
-            undo: async () => { await post('set_custom_block_flag', {person_id: c.pid, block_id: id, on: 0}); keys.forEach((k, i) => lsPut(k, before[i])); await refresh(); },
-            redo: async () => { await post('set_custom_block_flag', {person_id: c.pid, block_id: id, on: 1}); keys.forEach((k, i) => lsPut(k, after[i])); await refresh(); }});
+            undo: async () => { await post('set_custom_block_flag', {person_id: c.pid, block_id: id, on: 0}); keys.forEach((k, i) => lsPut(k, window.LCNDA_UI.undoOnlyRaw(lsRaw(k), after[i], before[i]))); await refresh(); },
+            redo: async () => { await post('set_custom_block_flag', {person_id: c.pid, block_id: id, on: 1}); keys.forEach((k, i) => lsPut(k, window.LCNDA_UI.undoOnlyRaw(lsRaw(k), before[i], after[i]))); await refresh(); }});
     }
 
     /* ═════════ sur la fiche : le ⋯ qui manque, le bouton en bas ═════════ */

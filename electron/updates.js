@@ -100,15 +100,18 @@ function slimRelease(raw, { downloadPrefix = DOWNLOAD_PREFIX, pagePrefix = PAGE_
   if (!raw || typeof raw !== 'object') return null;
   const tag = String(raw.tag_name || '');
   if (!parseVersion(tag) || raw.draft) return null;
+  const version = tag.replace(/^v/, '').slice(0, 40);
+  // un installateur d'une autre version rangé là par erreur (numéro de package.json oublié) : jamais proposé, il remettrait l'ancienne app
+  const same = (name) => !/^LCNDA-/.test(name) || name.startsWith(`LCNDA-${version}-`);
   return {
     tag: tag.slice(0, 40),
-    version: tag.replace(/^v/, '').slice(0, 40),
+    version,
     page: okPage(raw.html_url, pagePrefix) ? raw.html_url : pagePrefix + 'latest',
     published: /^\d{4}-\d\d-\d\dT[\d:]+Z$/.test(raw.published_at || '') ? raw.published_at : '',
     notes: String(raw.body || '').slice(0, 4000),
     prerelease: !!raw.prerelease,
     assets: (Array.isArray(raw.assets) ? raw.assets : []).slice(0, 60)
-      .filter((a) => a && typeof a.name === 'string' && /^[\w.+-]{1,120}$/.test(a.name) && okDownload(a.browser_download_url, downloadPrefix))
+      .filter((a) => a && typeof a.name === 'string' && /^[\w.+-]{1,120}$/.test(a.name) && same(a.name) && okDownload(a.browser_download_url, downloadPrefix))
       .map((a) => ({ name: a.name, size: Math.max(0, Number(a.size) || 0), url: a.browser_download_url })),
   };
 }

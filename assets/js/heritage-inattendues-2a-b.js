@@ -99,7 +99,7 @@
         onOpen: d => d.addEventListener('change', e => { if (e.target.name === 'how') { d.querySelector('[data-i2a-f]').hidden = e.target.value !== 'file'; d.querySelector('[data-i2a-p]').hidden = e.target.value !== 'paste'; } }),
         onSubmit: async form => {
             let text = ''; const how = form.querySelector('[name=how]:checked')?.value;
-            if (how === 'file') { const f = form.elements.file.files[0]; if (!f) { UI().fail?.(form.elements.file, T('Choisis le fichier.')); return false; } if (f.size > 200 * 1048576) { UI().fail?.(form.elements.file, T('Ce fichier est trop gros (200 Mo au plus).')); return false; } text = await f.text(); }
+            if (how === 'file') { const f = form.elements.file.files[0]; if (!f) { UI().fail?.(form.elements.file, T('Choisis le fichier.')); return false; } if (f.size > 200 * 1048576) { UI().fail?.(form.elements.file, T('Ce fichier est trop gros (200 Mo au plus).')); return false; } text = (window.LCNDA_SHEET?.decodeBytes ? window.LCNDA_SHEET.decodeBytes(await f.arrayBuffer()).text : await f.text()); }
             else text = form.elements.text.value;
             let found;
             try { found = /^\s*(<\?xml|<smses|<sms\b)/i.test(text) ? {kind: 'xml', threads: C().parseSmsXml(text)} : {kind: 'text', chat: C().parseChatText(text)}; }

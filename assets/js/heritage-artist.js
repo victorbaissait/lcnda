@@ -123,13 +123,16 @@
         return d;
     };
 
+    /** un réglage enregistré avant le 23 décembre 2026 a pu perdre ses champs (des vides dans les listes) : les vides sont retirés, le catalogue s'ouvre */
+    const noHoles = s => { Object.values(s?.kinds || {}).forEach(k => ['custom', 'groups'].forEach(x => { if (Array.isArray(k?.[x])) k[x] = k[x].filter(Boolean); })); return s; };
+    ART.noHoles = noHoles;
     /* ═════════ Les données d'un artiste (une « boutique » par catalogue ouvert) ═════════ */
     class Store {
         constructor(pid) { this.pid = pid; this.items = []; this.links = []; this.people = []; this.byId = new Map(); this.extra = new Map(); this.settings = {}; this.global = {}; this.personSet = null; this.presets = []; this.types = []; this.cited = []; this.person = {}; }
         async load() {
             const r = await api('art', {op: 'boot', person_id: this.pid});
             this.person = r.person || {}; this.items = r.items || []; this.links = r.links || []; this.people = r.people || []; this.cited = r.cited || [];
-            this.global = r.settings?.global || {}; this.personSet = r.settings?.person || null; this.presets = Array.isArray(r.settings?.presets?.list) ? r.settings.presets.list : [];
+            this.global = noHoles(r.settings?.global || {}); this.personSet = noHoles(r.settings?.person || null); this.presets = Array.isArray(r.settings?.presets?.list) ? r.settings.presets.list : [];
             this.types = r.types || []; ART.loadTypes(this.types);
             this.items.forEach(it => { it.person_id = this.pid; it.data = ART.sane(it.kind, it.data); try { ART.defs[it.kind]?.upgrade?.(it.data); } catch (_) {} }); // les fiches d'avant : mises au format du moteur (enregistré à la prochaine modification)
             this.byId = new Map(this.items.map(i => [i.id, i]));

@@ -2,12 +2,14 @@
 /**
  * Audit de décembre 2026, équipe 7 (tableau de bord, personnes, fiches, listes, enquêtes, réglages… et une personne maladroite) :
  *     node tests/test-audit-7.js            tout
- *     node tests/test-audit-7.js --serveur  seulement les parties sans navigateur
- *  1. un texte trop long est refusé avec sa taille et rien ne change ; à la taille permise, il est gardé en entier ;
+ *     node tests/test-audit-7.js --serveur  seulement les parties sans navigateur (--navigateur : seulement les autres)
+ *  1. un texte trop long est refusé avec sa taille et rien ne change ; à la taille permise, il est gardé en entier ; un bloc d’images remis retrouve ses images ;
  *  2. une date où il manque des chiffres (« 187? », « 18xx », « 19e siècle », « 52 av. J.-C. ») : la décennie, ou pas d'année ; jamais l'an 187 ni l'an 18 ;
  *  3. des chiffres tapés à la place des mots (« 75012 » comme lieu, « 1870 » comme métier) ; un rappel daté de l'an 20266 ; les preuves du rapport de recherche ;
  *  4. l'envoi d'un formulaire de la page (sans navigateur) : un double clic n'enregistre qu'une fois, une recherche se relance, un refus se voit toujours ;
- *  5. (navigateur) un enregistrement qui échoue laisse la saisie à l'écran ; une fenêtre qui en ouvre une autre ne perd rien.
+ *  5. « ↶ Annuler » ne reprend que son geste (enquêtes, fiches, tableau de bord) : ce qui a été écrit depuis reste, dans la bonne enquête, sur la bonne page ;
+ *  6. (navigateur) un enregistrement qui échoue laisse la saisie à l'écran ; une fenêtre qui en ouvre une autre ne perd rien ; un texte commencé dans la page
+ *     est encore là après un autre onglet ; « ↶ Annuler » cliqué depuis un autre écran.
  * Base et serveur temporaires (tests/robot-maladroit.js), sans Internet. Noms inventés : MAZAUD, LACOMBE, DURAND, VALOMBRE.
  */
 const assert = require('node:assert/strict');
@@ -16,11 +18,77 @@ const path = require('node:path');
 const R = require('./robot-maladroit.js');
 const root = path.join(__dirname, '..');
 const page = name => fs.readFileSync(path.join(process.env.AVANT || path.join(root, 'assets/js'), name), 'utf8'); // AVANT=dossier : les fichiers d'avant la correction
-const onlyServer = process.argv.includes('--serveur');
+const onlyServer = process.argv.includes('--serveur'), onlyBrowser = process.argv.includes('--navigateur');
 let ok = 0, failed = 0;
 const t = async (name, fn) => { try { await fn(); ok++; console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n   ', String(e && e.message || e).slice(0, 900)); } };
 
+/* ─── 6. Dans le navigateur : ce qui est tapé reste, une fenêtre qui en ouvre une autre ne perd rien, ↶ depuis un autre écran ─── */
+async function inBrowser() {
+    const B = await R.start({base: 'famille', w: 1300, h: 850}), p = B.page, sleep = R.sleep, api = '**/api.php*';
+    const until = async (fn, arg, ms = 60000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await p.evaluate(fn, arg).catch(() => false)) return true; await sleep(150); } return false; };
+    const see = async (what, fn, arg, ms) => assert.ok(await until(fn, arg, ms), what), said = async () => (await B.toasts()).filter(x => !/Pense à une copie/.test(x)).join(' | ');
+    const cut = () => p.route(api, r => (r.request().method() === 'POST' ? r.abort('connectionrefused') : r.continue())), back = () => p.unrouteAll({behavior: 'ignoreErrors'}).then(old);
+    const old = async () => { if (process.env.AVANT) for (const f of fs.readdirSync(process.env.AVANT)) await p.route('**/assets/js/' + f + '*', r => r.fulfill({contentType: 'application/javascript; charset=utf-8', body: page(f)})); }; // AVANT : les fichiers d'avant la correction, servis à la place
+    const type = (sel, text) => p.evaluate(([q, v]) => { const e = document.querySelector(q); e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }, [sel, text]), click = sel => p.evaluate(q => document.querySelector(q).click(), sel);
+    const b = async (name, fn) => t(name, async () => { try { await fn(); } finally { await B.closeAll().catch(() => {}); await back().catch(() => {}); B.take(); await B.toasts().catch(() => {}); } });
+    const tab = async m => { await p.evaluate(x => document.querySelector(`.main-nav [data-module="${x}"]`).click(), m); await see('onglet ' + m, x => window.LCNDA_APP.state.module === x, m); await B.quiet(300, 15000); };
+    try {
+        if (process.env.AVANT) { await old(); await p.reload({waitUntil: 'commit', timeout: 180000}); await see('page d’avant', () => window.LCNDA_APP?.state?.csrf && window.LCNDA_APP.state.hasRendered, null, 180000); await B.quiet(400, 20000); }
+        const sheet = async () => { await p.evaluate(id => { window.LCNDA_APP.state.ficheId = id; window.LCNDA_APP.setModule('fiches'); }, B.ids.fiche); await see('la fiche', () => !!document.querySelector('#workspace .h-fi-head')); await B.quiet(300, 15000); }, area = '#workspace form.h-fi-back textarea[name=text]';
+        const seed = await B.post('save_topic_sheet', {id: B.ids.fiche, title: 'Le moulin', blocks: [{id: 'b_aa1', type: 'text', title: 'Premier', text: 'un', width: '6'}, {id: 'b_bb2', type: 'text', title: 'Second', text: 'deux', width: '6'}]}); assert.ok(!seed.error, seed.error);
+        const texts = () => B.sql(`SELECT data_json FROM topic_sheets WHERE id=${B.ids.fiche}`).map(r => JSON.parse(r[0]).blocks.map(x => x.text))[0], val = q => p.evaluate(x => document.querySelector(x)?.value ?? null, q);
+        await b('fiche : un texte commencé dans un bloc est encore là après un autre onglet ; serveur coupé, il reste à l’écran et se réenregistre', async () => {
+            await sheet(); await click('#workspace [data-fi-block="0"] [data-fi-edit]'); await see('l’éditeur', q => !!document.querySelector(q), area); await type(area, 'Trois pages de texte'); await tab('listes'); await sheet();
+            await see('le texte tapé est perdu en changeant d’onglet', q => document.querySelector(q)?.value === 'Trois pages de texte', area, 15000); assert.equal(await p.evaluate(q => document.querySelector(q).closest('[data-fi-block]').dataset.fiBlock, area), '0', 'dans son bloc');
+            await cut(); await B.toasts(); await click('#workspace form.h-fi-back [type=submit]'); await sleep(600); await B.quiet(300, 10000); assert.equal(await val(area), 'Trois pages de texte', 'serveur coupé : la saisie est perdue'); assert.match(await said(), /connexion|serveur/i); await back();
+            await see('le bouton resservait', () => document.querySelector('#workspace form.h-fi-back [type=submit]')?.disabled === false, null, 15000); await click('#workspace form.h-fi-back [type=submit]'); await see('enregistré', () => !document.querySelector('#workspace form.h-fi-back')); assert.deepEqual(texts(), ['Trois pages de texte', 'deux']);
+        });
+        await b('fiche : 🗑 d’un bloc puis « ↶ Annuler » : le bloc revient à sa place', async () => {
+            await sheet(); if (!await p.evaluate(() => !!document.querySelector('#workspace [data-fi-del]'))) await click('#workspace [data-fi-mode]'); await see('l’outil 🗑', () => !!document.querySelector('#workspace [data-fi-del="0"]')); const was = texts(); await click('#workspace [data-fi-del="0"]');
+            const undo = '#toast-region .ui-toast-btn'; await see('le message', q => [...document.querySelectorAll(q)].some(x => /↶/.test(x.textContent)), undo); await B.quiet(400, 10000); assert.deepEqual(texts(), was.slice(1)); await p.evaluate(q => [...document.querySelectorAll(q)].filter(x => /↶/.test(x.textContent)).pop().click(), undo);
+            await see('le bloc revenu', () => document.querySelectorAll('#workspace [data-fi-block]').length === 2, null, 20000); assert.deepEqual(texts(), was); assert.doesNotMatch(await said(), /Impossible/);
+        });
+        await b('enquête : un texte commencé sur la page est encore là quand elle se redessine et après un autre onglet', async () => {
+            const id = B.sql('SELECT MIN(id) FROM investigations')[0][0], pen = '#workspace [data-enq-text="known_facts"]', ta = '#workspace .enq-editor textarea', open = async () => { await B.go('#enquetes/' + id); await see('l’enquête', q => !!document.querySelector(q), pen); await B.quiet(300, 15000); };
+            await open(); await click(pen); await see('la case', q => !!document.querySelector(q), ta); await type(ta, 'Ce que je sais, longuement'); await tab('listes'); await open(); await see('le texte tapé est perdu', q => document.querySelector(q)?.value === 'Ce que je sais, longuement', ta, 15000);
+            await cut(); await B.toasts(); await click('#workspace .enq-editor [data-ed-ok]'); await sleep(600); await B.quiet(300, 10000); assert.equal(await val(ta), 'Ce que je sais, longuement'); assert.match(await said(), /connexion|serveur/i); await back();
+            assert.equal(await p.evaluate(() => document.querySelector('#workspace .enq-editor [data-ed-ok]').disabled), false, 'le bouton reste grisé'); await type(ta, 'x'.repeat(60001)); await click('#workspace .enq-editor [data-ed-ok]'); await sleep(300); assert.match(await said(), /trop long/); assert.equal((await val(ta)).length, 60001);
+            await type(ta, 'Ce que je sais, longuement'); await click('#workspace .enq-editor [data-ed-ok]'); await see('enregistré', q => !document.querySelector(q), ta); assert.equal(B.sql(`SELECT known_facts FROM investigations WHERE id=${id}`)[0][0], 'Ce que je sais, longuement');
+        });
+        await b('tableau de bord : « ↶ Annuler » cliqué depuis un autre écran ne dessine pas le tableau de bord par-dessus', async () => {
+            await tab('dashboard'); await see('un widget', () => !!document.querySelector('[data-delete-dashboard-widget]')); const ids = () => p.evaluate(() => JSON.parse(localStorage.getItem('genealogie-dashboard-blocks') || '{}')), n = await p.evaluate(() => document.querySelectorAll('[data-delete-dashboard-widget]').length);
+            await click('[data-delete-dashboard-widget]'); await see('le message', () => [...document.querySelectorAll('#toast-region .ui-toast-btn')].some(x => /↶/.test(x.textContent))); await p.evaluate(() => { window.__undo = [...document.querySelectorAll('#toast-region .ui-toast-btn')].filter(x => /↶/.test(x.textContent)).pop(); document.querySelector('.main-nav [data-module="listes"]').click(); });
+            await see('les listes', () => window.LCNDA_APP.state.module === 'listes'); await B.quiet(500, 15000); await p.evaluate(() => window.__undo.click()); await sleep(800); await B.quiet(400, 15000);
+            assert.equal(await p.evaluate(() => document.querySelectorAll('#workspace [data-delete-dashboard-widget], #workspace .dashboard-widget').length), 0, 'le tableau de bord par-dessus les listes'); assert.ok(await ids()); await tab('dashboard'); await see('le widget remis', k => document.querySelectorAll('[data-delete-dashboard-widget]').length === k, n, 20000);
+        });
+        const form = '#event-form', openEvent = async who => { await B.go('#personnes/' + who); await see('＋ Événement', () => !!document.querySelector('[data-add-event-inline]')); await B.quiet(400, 15000); await click('[data-add-event-inline]'); await see('la fenêtre', () => document.querySelector('#event-dialog').open); };
+        await b('événement : « Nouveau type » puis Échap : la saisie est encore là', async () => {
+            await openEvent(B.ids.henri); await type(form + ' [name=title]', 'Titre longuement tapé'); await click('#open-event-type'); await see('le nouveau type', () => document.querySelector('#event-type-dialog').open); await p.keyboard.press('Escape'); await see('refermée', () => !document.querySelector('#event-type-dialog').open);
+            assert.deepEqual(await p.evaluate(f => [document.querySelector('#event-dialog').open, document.querySelector(f).elements.title.value], form), [true, 'Titre longuement tapé']);
+        });
+        await b('événement : des témoins pas enregistrés se disent, la fenêtre reste', async () => {
+            await openEvent(B.ids.henri); await p.evaluate(([f, id]) => { const x = document.querySelector(f); x.elements.title.value = 'Avec témoin'; x.elements.date_text.value = '1900'; window.LCNDA_APP.state.eventWitnesses = [{person_id: id, note: 'oncle'}]; }, [form, B.ids.paul]); await B.toasts();
+            await p.route('**/api.php?action=save_event_witnesses*', r => r.abort('connectionrefused')); await p.evaluate(f => { const x = document.querySelector(f); x.requestSubmit(x.querySelector('.modal-actions [type=submit]')); }, form); await see('l’événement enregistré', () => true); await sleep(1500); await B.quiet(500, 15000);
+            assert.ok(await p.evaluate(() => document.querySelector('#event-dialog').open), 'fenêtre fermée'); assert.match(await said(), /connexion|serveur/i);
+        });
+        await b('recensement : « Ajouter ou relier un média » ne perd pas la note tapée', async () => {
+            await B.go(`#personnes/${B.ids.pierre}/tout`); await see('un recensement', () => !!document.querySelector('[data-edit-census-year]'), null, 90000); await B.quiet(400, 15000); await click('[data-edit-census-year]'); await see('la fenêtre', () => document.querySelector('#census-dialog').open);
+            await type('#census-form [name=notes]', 'Note longuement tapée'); await click('#census-manage-media-btn'); await sleep(1200); await B.quiet(400, 10000); const kept = await p.evaluate(() => document.querySelector('#census-dialog').open && document.querySelector('#census-form').elements.notes.value); assert.ok(kept === 'Note longuement tapée' || B.sql("SELECT COUNT(*) FROM census_records WHERE notes='Note longuement tapée'")[0][0] > 0, 'la note est perdue');
+        });
+        await b('recueil : serveur coupé, la fenêtre et sa saisie restent, avec un message', async () => {
+            await p.evaluate(() => { window.LCNDA_EXT.openRecueil(1); window.LCNDA_APP.state.hRecueil.tab = 'versions'; window.LCNDA_APP.setModule('listes'); }); await see('＋ série', () => !!document.querySelector('[data-rc-vnew]')); await B.quiet(300, 10000); await click('[data-rc-vnew]'); await see('la fenêtre', () => !!document.querySelector('dialog[open] form textarea[name=notes]'));
+            await type('dialog[open] form textarea[name=notes]', 'De longues notes'); await p.evaluate(() => { document.querySelector('dialog[open] form').elements.name.value = 'Photos 2026'; }); await cut(); await B.toasts(); await click('dialog[open] form [type=submit]'); await sleep(1200); assert.equal(await val('dialog[open] form textarea[name=notes]'), 'De longues notes'); assert.match(await said(), /connexion|serveur/i);
+        });
+        await b('animal : changer la discipline d’un concours garde ce qui est tapé', async () => {
+            const pet = B.sql(`SELECT id FROM pets WHERE person_id=${B.ids.medor}`)[0][0]; await B.go('#personnes/' + B.ids.medor); await B.quiet(500, 20000); await p.evaluate(id => { const x = document.createElement('button'); x.dataset.sa3Contest = id; document.querySelector('#workspace').append(x); x.click(); }, pet); await see('la fenêtre', () => !!document.querySelector('dialog[open] [name=discipline]'));
+            await p.evaluate(() => { const f = document.querySelector('dialog[open] form'), d = f.elements.discipline; f.elements.event.value = 'Épreuve tapée'; d.value = [...d.options].map(o => o.value).find(v => v !== d.value); d.dispatchEvent(new Event('change', {bubbles: true})); }); await sleep(900); assert.equal(await val('dialog[open] form [name=event]'), 'Épreuve tapée');
+        });
+        const [good, keys] = B.integrity(); await t('la base est intacte (navigateur)', () => { assert.equal(good, 'ok'); assert.deepEqual(keys, []); });
+    } finally { await B.stop(); }
+}
+
 (async () => {
+    if (onlyBrowser) { await inBrowser(); console.log(`\n${ok} réussi(s), ${failed} raté(s)`); process.exit(failed ? 1 : 0); }
     const B = await R.start({base: 'famille', browser: false, workers: 2}); const I = B.ids;
     const first = await fetch(B.url + 'api.php?action=bootstrap'), cookie = (first.headers.getSetCookie?.() || []).map(x => x.split(';')[0]).join('; '), csrf = (await first.json()).csrf;
     const post = async (action, body) => { const r = await fetch(B.url + 'api.php?action=' + action, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrf, cookie}, body: JSON.stringify({...body, csrf})}); const j = await r.json().catch(() => null); return {status: r.status, j, error: j?.error || '', id: Number(j?.result?.id || 0)}; };
@@ -57,8 +125,21 @@ const t = async (name, fn) => { try { await fn(); ok++; console.log('✓', name)
                 if (has() !== before) bad.push(`${action}.${key} : quelque chose a été écrit (${before} → ${has()})`);
                 const yes = await post(action, {...body, [key]: long(max)}); if (yes.status !== 200) bad.push(`${action}.${key} à ${max} → ${yes.status} ${yes.error.slice(0, 160)}`); else if (has() !== max) bad.push(`${action}.${key} à ${max} : gardé ${has()}`);
             }
+            const inv = (await post('save_investigation', {title: 'Qui était le père de Jean ?'})).id || B.sql('SELECT MAX(id) FROM investigations')[0][0], write = value => post('enquetes_plus', {op: 'set_text', investigation_id: inv, field: 'known_facts', value}), facts = () => B.sql(`SELECT known_facts FROM investigations WHERE id=${inv}`)[0][0] || '';
+            const big = await write(long(60000)); if (big.status !== 200 || [...facts()].length !== 60000) bad.push(`texte d’enquête à 60000 → ${big.status} ${big.error}`); const over = await write(long(60500)); if (over.status !== 422 || !TOO.test(over.error) || [...facts()].length !== 60000) bad.push(`texte d’enquête trop long → ${over.status} ${over.error}`);
             const pet = B.sql(`SELECT id FROM pets WHERE person_id=${I.medor}`)[0][0], no = await post('save_pet', {id: pet, data: {name: 'Médor', species: 'chien', notes: long(9000)}}); if (no.status !== 422 || !TOO.test(no.error)) bad.push(`save_pet.notes → ${no.status} ${no.error.slice(0, 120)}`);
             assert.deepEqual(bad, []);
+        });
+
+        await t('un bloc « Images » supprimé puis remis (↶ Annuler, ou une version d’avant) retrouve ses images', async () => {
+            const img = {id: 'b_img001', type: 'images', title: 'Cartes', layout: 'grid', width: '12'}, txt = {id: 'b_txt001', type: 'text', title: 'Texte', text: 'bonjour', width: '12'}, two = B.sql('SELECT id FROM media ORDER BY id LIMIT 2').map(r => r[0]);
+            const save = async blocks => { const r = await post('save_topic_sheet', {id: I.fiche, title: 'Cartes du pays', blocks}); assert.equal(r.status, 200, r.error); }, imgs = async () => (await get({action: 'topic_sheet', id: I.fiche})).j.media.filter(m => m.role === 'b_img001').map(m => Number(m.media_id ?? m.id)), rows = () => B.sql(`SELECT COUNT(*) FROM family_collection_media WHERE collection_type='topic_sheet' AND collection_id=${I.fiche} AND role LIKE 'b%'`)[0][0];
+            await save([img, txt]); two.forEach((m, i) => B.sql(`INSERT INTO family_collection_media(collection_type,collection_id,media_id,position,role) VALUES('topic_sheet',${I.fiche},${m},${1 - i},'b_img001')`));
+            const start = await imgs(); assert.equal(start.length, 2);
+            await save([txt]); assert.equal(rows(), 0, 'une image d’un bloc supprimé reste rattachée à la fiche'); await save([img, txt]); assert.deepEqual(await imgs(), start, '↶ Annuler');
+            await save([txt]); await save([img, txt]); await save([img, txt]); assert.deepEqual(await imgs(), start, 'deux fois de suite : ni perdues ni en double');
+            const kept = await post('save_topic_sheet', {id: I.fiche, keep_version: 1, label: 'avec les cartes'}); assert.equal(kept.status, 200, kept.error); await save([txt]);
+            const v = (await post('save_topic_sheet', {versions_of: I.fiche})).j.result.versions.find(x => x.reason === 'avec les cartes'); assert.equal((await post('save_topic_sheet', {id: I.fiche, restore_version: v.id})).status, 200); assert.deepEqual(await imgs(), start, 'version d’avant');
         });
 
         /* ─── 2. Dates où il manque des chiffres ─── */
@@ -76,11 +157,21 @@ const t = async (name, fn) => { try { await fn(); ok++; console.log('✓', name)
             const php = JSON.parse(B.php(`require 'lib/bootstrap.php'; db(); echo 'R:'.json_encode(array_map(static fn($s) => event_date_point($s, 'gregorian')[3] ?? null, json_decode(getenv('Q'), true)));`, {Q: JSON.stringify(list)}).split('R:')[1]);
             assert.deepEqual(list.map(js), php); assert.deepEqual(php, [1870, 1860, 1870, 1870, null, null, null, null, 1870, 1870, 845, 187, 1850]);
         });
+        await t('les dates incomplètes déjà en base sont relues une fois ; le texte et les vraies dates anciennes ne changent pas', async () => {
+            const type = tag('RESI'), bad = [], WANT = {'187?': [187, '0187', 1870, '1870'], '18xx': [18, null, null, null], '19e siècle': [19, null, null, null], '52 av. J.-C.': [52, '0052', null, null], 'été 186?': [186, null, 1860, '1860'],
+                /* inchangées */ 'vers 845': [845, '0845', 845, '0845'], '12.03.187': [187, '0187-03-12', 187, '0187-03-12'], 'n° 12': [12, null, 12, null], '1870?': [1870, '1870', 1870, '1870'], 'an 12': [12, 'x', 12, 'x']};
+            const q = v => v === null ? 'NULL' : typeof v === 'number' ? v : `'${v}'`; for (const [text, [y, k]] of Object.entries(WANT)) B.sql(`INSERT INTO events(scope,person_id,event_type_id,date_text,date_calendar,year,sort_date,title) VALUES('person',${I.voisin},${type},'${text}','gregorian',${q(y)},${q(k)},'avant')`);
+            B.sql("DELETE FROM app_migrations WHERE name='event_dates_missing_digits_1'"); assert.equal((await get({action: 'bootstrap'})).status, 200);
+            const rows = B.sql("SELECT date_text,year,sort_date FROM events WHERE title='avant' ORDER BY id"); assert.deepEqual(rows.map(r => r[0]), Object.keys(WANT));
+            for (const [text, y, k] of rows) if (y !== WANT[text][2] || k !== WANT[text][3]) bad.push(`« ${text} » → ${y}, ${k}`); assert.deepEqual(bad, []);
+            assert.equal(B.sql("SELECT COUNT(*) FROM app_migrations WHERE name='event_dates_missing_digits_1'")[0][0], 1); B.sql("DELETE FROM events WHERE title='avant'");
+        });
         /* ─── 3. Des chiffres à la place des mots ─── */
         await t('un métier, un nom, un lieu écrits en chiffres : la liste des métiers, l’harmonisation et les questions marchent encore', async () => {
             B.sql(`UPDATE persons SET occupation='1870' WHERE id=${I.henri}`); B.sql(`UPDATE persons SET occupation='1870.',last_name='12' WHERE id=${I.voisin}`); B.sql("INSERT INTO places(name,country) VALUES('75012','France')");
             const bad = [];
-            for (const q of [{action: 'old_trades'}, {action: 'old_trades', mine: 1}, {action: 'old_trade', text: '1870'}, ...['occupation', 'last_name', 'first_name', 'place'].map(field => ({action: 'variant_groups', field})), {action: 'ask_question', q: 'Qui est né à Tulle ?'}, {action: 'ask_question', q: 'Qui est né à 75012 ?'}]) { const r = await get(q); if (r.status !== 200) bad.push(`${JSON.stringify(q)} → ${r.status} ${r.error.slice(0, 90)}`); }
+            for (const q of [{action: 'old_trades'}, {action: 'old_trades', mine: 1}, {action: 'old_trade', text: '1870'}, ...['occupation', 'last_name', 'first_name', 'place'].map(field => ({action: 'variant_groups', field})), {action: 'ask_question', q: 'Qui est né à Tulle ?'}, {action: 'ask_question', q: 'Mariages à Tulle'}]) { const r = await get(q); if (r.status !== 200) bad.push(`${JSON.stringify(q)} → ${r.status} ${r.error.slice(0, 90)}`); }
+            const ask = await get({action: 'ask_question', q: 'Qui est né à 75012 ?'}); if (ask.status !== 200 && !/Je n’ai pas compris la date/.test(ask.error)) bad.push(`né à 75012 → ${ask.error.slice(0, 120)}`); // un nombre que rien n'explique : la question est refusée clairement
             assert.deepEqual(bad, []);
             const own = (await get({action: 'old_trades'})).j.trades.filter(x => /1870/.test(x.name)); assert.ok(own.some(x => x.name === '1870' && x.people >= 1), JSON.stringify(own).slice(0, 300));
             const v = (await get({action: 'variant_groups', field: 'occupation'})).j.groups.find(g => g.variants.some(x => x.value === '1870')); assert.deepEqual(v?.variants.map(x => x.value).sort(), ['1870', '1870.']);
@@ -126,8 +217,114 @@ const t = async (name, fn) => { try { await fn(); ok++; console.log('✓', name)
             try { form.addEventListener('submit', async () => { await G.api('save_label', {}, {method: 'POST', body: {}}); }); G.submit(form); await wait(60); G.api('save_branch', {}, {method: 'POST', body: {}}); await wait(60); assert.ok(un.length >= 2); assert.deepEqual(G.toasts, [['Ce nom existe déjà.', 'error']]);
                 G.api('save_settings', {}, {method: 'POST', body: {}}); await wait(40); assert.equal(G.toasts.length, 1, 'les réglages gardés en arrière-plan ne disent rien'); } finally { process.off('unhandledRejection', h); }
         });
+        /* ─── 5. « ↶ Annuler », échecs et textes tapés (le vrai code des écrans, sans navigateur) ─── */
+        const cutOf = (src, from, to) => { const a = src.indexOf(from), b = src.indexOf(to, a + 1); assert.ok(a >= 0 && b > a, 'introuvable : ' + from.trim().slice(0, 60)); return src.slice(a, b); };
+        const J = x => JSON.parse(JSON.stringify(x)), say = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m));
+        const uiPart = () => { const UI = {}, src = page('app-ui.js'); if (src.includes('UI.undoOnly = ')) new Function('UI', 'i18n', cutOf(src, '    UI.undoOnly = ', '    UI.openUndoHistory = '))(UI, say); return UI; };
+        await t('↶ ne reprend que son geste : listes, tableaux, objets, cases de réglage (UI.undoOnly, UI.undoOnlyRaw)', () => {
+            const {undoOnly: u, undoOnlyRaw: r} = uiPart(); assert.ok(u && r, 'app-ui.js');
+            const same = (what, a, b) => assert.deepEqual(a, b, what);
+            same('rien d’autre : exactement l’état d’avant', u([1, 2, 3], [1, 2, 3], [1, 3]), [1, 3]);
+            same('supprimé, puis un autre ajouté', u([{id: 'b'}, {id: 'd'}], [{id: 'b'}], [{id: 'a'}, {id: 'b'}]), [{id: 'a'}, {id: 'b'}, {id: 'd'}]);
+            same('ajouté, puis un autre écrit', u([{id: 'a', t: 'neuf'}, {id: 'n'}], [{id: 'a', t: ''}, {id: 'n'}], [{id: 'a', t: ''}]), [{id: 'a', t: 'neuf'}]);
+            same('déplacé, puis un ajout', u([{id: 'b'}, {id: 'a'}, {id: 'c'}, {id: 'x'}], [{id: 'b'}, {id: 'a'}, {id: 'c'}], [{id: 'a'}, {id: 'b'}, {id: 'c'}]).map(x => x.id), ['a', 'b', 'c', 'x']);
+            same('une case d’un tableau, puis une autre ligne', u([['a', 'X'], ['c', 'Y']], [['a', 'X'], ['c', 'd']], [['a', 'b'], ['c', 'd']]), [['a', 'b'], ['c', 'Y']]);
+            same('un réglage enlevé, puis un autre mis', u({b: 2, c: 3}, {b: 2}, {a: 1, b: 2}), {b: 2, c: 3, a: 1});
+            assert.throws(() => u({t: 'un long texte écrit après, qui dépasse quarante signes'}, {t: 'A'}, {t: 'B'}), /annule d’abord les plus récents/, 'un long texte récrit depuis n’est jamais effacé');
+            same('case absente avant', r('[{"id":"a"},{"id":"b"}]', '[{"id":"a"}]', null), '[{"id":"b"}]'); same('case inchangée depuis', r('[1,2]', '[1,2]', null), null); same('case que ce geste n’a pas touchée', r('[1]', 'a', 'a'), '[1]');
+        });
+        const enquete = () => { // l'enregistrement d'une enquête et la case ✎ (heritage-enquete-perso.js)
+            const src = page('heritage-enquete-perso.js'), DB = {1: {custom: [{id: 'c1', text: ''}, {id: 'c2', text: ''}], widths: {}}, 2: {custom: [], widths: {}}}, H = {DB, undo: [], toasts: [], down: false, UI: uiPart(), cur: {id: 1, perso: J(DB[1])}};
+            H.post = async (action, d) => { await wait(20); if (H.down) throw new Error('Serveur local interrompu'); DB[d.investigation_id] = J(d.perso); };
+            const api = new Function('H', `const clone = x => JSON.parse(JSON.stringify(x ?? null)), fixPerso = x => x, kiosk = () => false, T = H.say, toast = m => H.toasts.push(m), own = (p, k) => (p[k] = p[k] ?? null), get = async (op, q) => ({extras: {perso: clone(H.DB[q.id])}}), undoToast = (m, o) => H.undo.push(o), post = H.post, UI = () => H.UI; let cur = H.cur;
+                ${cutOf(src, '    let saveQ = Promise.resolve();', '    /** une partie du réglage, détachée du défaut')}
+                return {save, open: id => { cur = {id, perso: clone(H.DB[id])}; }};`)(Object.assign(H, {say}));
+            return Object.assign(H, api);
+        };
+        await t('enquête : « ↶ Annuler » d’un vieux message garde tout ce qui a été écrit depuis', async () => {
+            const E = enquete(); await E.save(p => { p.widths = {c1: '6'}; }, 'Largeur'); await E.save(p => { p.custom[1].text = 'Trois pages de texte'; }, 'Texte'); await E.save(p => { p.custom.push({id: 'c3', text: 'autre'}); }, 'Cadre ajouté');
+            await E.undo[0].undo(); assert.deepEqual(E.DB[1], {custom: [{id: 'c1', text: ''}, {id: 'c2', text: 'Trois pages de texte'}, {id: 'c3', text: 'autre'}], widths: {}});
+            await E.undo[0].redo(); assert.deepEqual(E.DB[1].widths, {c1: '6'}); await E.undo[1].undo(); await E.undo[2].undo(); await E.undo[0].undo(); assert.deepEqual(E.DB[1], {custom: [{id: 'c1', text: ''}, {id: 'c2', text: ''}], widths: {}});
+        });
+        await t('enquête : un changement fait pendant un enregistrement va dans SON enquête, même si une autre s’ouvre', async () => {
+            const E = enquete(), x = E.save(p => { p.a = 1; }, 'A'), y = E.save(p => { p.b = 'écrit dans l’enquête 1'; }, 'B'); await wait(5); E.open(2); await x; await y;
+            assert.equal(E.DB[1].b, 'écrit dans l’enquête 1'); assert.deepEqual(E.DB[2], {custom: [], widths: {}});
+        });
+        const fiche = () => { // les blocs d'une fiche : 🗑, ↶ (heritage-fiches.js) ; « refresh » relit la fiche sur le serveur, comme l'écran
+            const src = page('heritage-fiches.js'), H = {server: {id: 7, title: 'Le moulin', blocks: ['a', 'b', 'c'].map(id => ({id, type: 'text', title: id, text: 'texte ' + id}))}, undo: [], toasts: [], down: false, say, UI: uiPart()};
+            H.api = async () => J(H.server); H.post = async (action, d) => { if (H.down) throw new Error('Serveur local interrompu'); H.server = {...H.server, title: d.title, blocks: J(d.blocks)}; };
+            const old = !src.includes('const putSheet = ');
+            Object.assign(H, new Function('H', `let cur = JSON.parse(JSON.stringify(H.server)), editing = true; const window = {LCNDA_UI: H.UI}, i18n = H.say, api = H.api, post = H.post, toast = m => H.toasts.push(m), S = () => ({module: 'fiches'}), A = () => ({undoToast: (m, o) => H.undo.push(o)}), titleOf = b => b.title, typed = new Map(), renderSheet = () => {}, refresh = async () => { cur = await api(); };
+                ${cutOf(src, old ? '    const save = async (quiet = true' : '    const putSheet = ', '    /* Le contenu d’un bloc'.replace('’', "'"))}
+                ${cutOf(src, '    async function putBlocks(', '    /** un geste dans un bloc riche')}
+                const click = async (d, c = cur, i = Number(d.fiDel)) => { ${cutOf(src, 'if (d.fiDel !== undefined)', 'if (d.fiEdit !== undefined)')} };
+                return {del: async i => { await click({fiDel: i}); }, now: () => cur, write: async (id, text) => { cur.blocks.find(b => b.id === id).text = text; await save(); await refresh(); }, reload: refresh};`)(H));
+            return H;
+        };
+        await t('fiche : un bloc supprimé revient à sa place par « ↶ Annuler », avec ce qui a été écrit depuis dans les autres', async () => {
+            const F = fiche(); await F.del(1); await wait(5); assert.deepEqual(F.server.blocks.map(b => b.id), ['a', 'c']); await F.write('c', 'écrit après');
+            await F.undo[0].undo(); assert.deepEqual(F.server.blocks.map(b => b.text), ['texte a', 'texte b', 'écrit après']); await wait(5);
+            await F.undo[0].redo(); assert.deepEqual(F.server.blocks.map(b => b.text), ['texte a', 'écrit après']);
+        });
+        await t('fiche : serveur coupé pendant 🗑 : le bloc reste à l’écran, pas de faux « supprimé »', async () => {
+            const F = fiche(); F.down = true; await F.del(1); assert.deepEqual(F.now().blocks.map(b => b.id), ['a', 'b', 'c']); assert.equal(F.undo.length, 0, 'message « Bloc supprimé » alors que rien n’est enregistré'); assert.deepEqual(F.toasts, ['Serveur local interrompu']);
+        });
+        const board = () => { // les widgets du tableau de bord (app.js, app-tableau-de-bord.js) sur un faux localStorage
+            const LS = new Map(), W = {LCNDA_UI: uiPart(), LCNDA_EXT: {}, LCNDA_APP: {}}, app = page('app.js'), tdb = page('app-tableau-de-bord.js');
+            const localStorage = {getItem: k => (LS.has(k) ? LS.get(k) : null), setItem: (k, v) => { LS.set(k, String(v)); }, removeItem: k => { LS.set(k, null); }}, state = {module: 'dashboard', dashboardPage: 'pg_aa', dashboardBoard: '', suiviPage: ''}, undo = [];
+            const add = cutOf(tdb, '        P.open({where,title,recommended,onPick:async type=>{', '\n        }});') + '\n        }});', there = tdb.includes('    function onThatPage(') ? cutOf(tdb, '    function onThatPage(', '\n    }\n') + '\n    }\n' : '';
+            const api = new Function('window', 'localStorage', 'state', 'undo', 'i18n', `let n = 0; const W = window, document = {querySelector: () => null}, CSS = {escape: x => x}, toast = () => {}, defaultDashboardBlocks = [['tasks', 'Tâches'], ['note', 'Note']], kiosk = () => false, UI = () => W.LCNDA_UI, dashboardWidgetLabel = t => t, dashboardGroupItem = x => x, applyMenuOrder = () => {}, renderDashboard = async () => {};
+                const dashboardNewWidget = (type, s = {}) => ({id: s.id || type + '-n' + (++n), type, width: '6', limit: 0, config: {...(s.config || {})}}), dashboardNormalizeWidget = w => (w ? dashboardNewWidget(w.type, w) : null), undoToast = (m, o) => undo.push(o);
+                ${cutOf(app, '    const CUSTOM_TAB_ID=', '    function eventsFilterSettings(')}
+                ${cutOf(app, '    function undoLocalChange(', '    /** Suppression gardée dans le journal')}
+                Object.assign(W.LCNDA_APP, {undoToast, undoLocalChange, dashboardSpaceDo});
+                ${there}
+                let clicks = []; const $$ = () => clicks.map(id => ({dataset: {deleteDashboardWidget: id}, closest: () => null, addEventListener: (t, f) => { W.click = f; }})), P = {open: o => { W.pick = o.onPick; }}, where = '', title = '', recommended = [];
+                return {undoLocalChange, del: async id => { clicks = [id]; ${cutOf(tdb, "        $$('[data-delete-dashboard-widget]')", "        $$('[data-cancel-dashboard-widget]')")} await W.click({preventDefault() {}, stopPropagation() {}}); }, add: async t => { ${add} await W.pick(t); }, settings: dashboardBlockSettings, save: saveDashboardBlockSettings, pages: dashboardPages, savePages: saveDashboardPages};`)(W, localStorage, state, undo, say);
+            const w = (id, text) => ({id, type: 'note', width: '6', limit: 0, config: {text}}); api.savePages([{id: 'pg_aa', name: 'Page A', widgets: [w('w1', 'a'), w('w2', 'b')]}, {id: 'pg_bb', name: 'Page B', widgets: [w('w3', 'mes notes'), w('w4', 'mon texte')]}], 'pg_aa');
+            return {...api, state, undo, w, localStorage, show: () => Object.fromEntries(api.pages().pages.map(p => [p.id, p.widgets.map(x => `${x.id}=${x.config.text ?? ''}`)]))};
+        };
+        await t('tableau de bord : « ↶ Annuler » après avoir changé de page remet le widget dans SA page', async () => {
+            const D = board(); await D.del('w1'); D.state.dashboardPage = 'pg_bb'; await D.undo[0].undo(); assert.deepEqual(D.show(), {pg_aa: ['w1=a', 'w2=b'], pg_bb: ['w3=mes notes', 'w4=mon texte']}); assert.equal(D.state.dashboardPage, 'pg_bb', 'la page affichée reste');
+        });
+        await t('tableau de bord : « ↶ Annuler » garde les widgets ajoutés et les textes écrits depuis', async () => {
+            const D = board(); await D.del('w1'); const s = D.settings(); s.widgets.push(D.w('w5', 'nouveau')); s.widgets.find(x => x.id === 'w2').config.text = 'écrit après'; D.save(s);
+            await D.undo[0].undo(); assert.deepEqual(D.show().pg_aa, ['w1=a', 'w2=écrit après', 'w5=nouveau']);
+            const k = D.undo.length; await D.add('tasks'); const id = D.settings().widgets.at(-1).id; await D.del('w5'); await D.undo[k].undo(); assert.ok(!D.settings().widgets.some(x => x.id === id), 'le widget ajouté est retiré'); assert.deepEqual(D.show().pg_aa, ['w1=a', 'w2=écrit après'], 'et rien d’autre');
+        });
+
+        await t('mes critères de recherche : « ↶ Annuler » d’une suppression garde le critère créé ensuite', () => {
+            const src = page('app-tout-chercher-mon.js'), LS = new Map(), undo = [], fix = src.includes('const undoSave = ');
+            const M = new Function('localStorage', 'undo', 'i18n', 'window', `const KEY = 'k', norm = x => ({...x}), kiosk = () => false, T = i18n, toast = () => {}, changed = () => {}, label = x => x.name, slugOf = x => x, A = () => ({undoToast: (m, o) => undo.push(o)}), UI = () => ({}), C = () => null;
+                ${cutOf(src, '    function items() {', '    const label = x => ')}
+                ${cutOf(src, fix ? '    /** ↶ / ↷ : seulement ce geste' : '    function update(slug, mut, msg) {', '    const setHidden = ')}
+                ${cutOf(src, '    function duplicate(x) {', '    function filterHint(x)')}
+                return {items, save, remove, duplicate, update};`)({getItem: k => LS.get(k) ?? null, setItem: (k, v) => LS.set(k, v)}, undo, say, {LCNDA_UI: uiPart()});
+            M.save([{id: 'm1', slug: 'tisserands', name: 'tisserands'}, {id: 'm2', slug: 'marins', name: 'marins'}]); M.remove(M.items()[0]); M.duplicate(M.items()[0]); M.update('marins', x => { x.name = 'marins de Brest'; }, 'renommé');
+            undo[0].undo(); assert.deepEqual(M.items().map(x => x.name), ['tisserands', 'marins de Brest', 'marins (2)']); undo[1].undo(); assert.deepEqual(M.items().map(x => x.name), ['tisserands', 'marins de Brest']);
+        });
+        await t('un bouton n’est jamais laissé grisé parce que « e.currentTarget » est relu après une attente (il vaut alors null)', () => {
+            const late = f => { // dans un gestionnaire async (e) => {…} : e.currentTarget après la première instruction qui attend
+                const src = page(f), out = [], re = /async\s*(?:\(\s*(\w+)[^)]*\)|(\w+))\s*=>\s*\{/g; let m;
+                while ((m = re.exec(src))) { const v = m[1] || m[2], from = m.index + m[0].length; let i = from, d = 1; for (; i < src.length && d && i - from < 20000; i++) { if (src[i] === '{') d++; else if (src[i] === '}') d--; } const body = src.slice(from, i), w = body.search(/\bawait\b/); if (w < 0) continue;
+                    const c = body.slice(w).search(new RegExp('\\b' + v + '\\.currentTarget')); if (c < 0) continue; const between = body.slice(w, w + c); if (/[;}]/.test(between) && !new RegExp('(?:\\(|\\b)' + v + '\\s*(?:\\)|,[^)]*\\))?\\s*=>').test(between)) out.push(`${f}:${src.slice(0, from + w + c).split('\n').length}`); }
+                return out; };
+            assert.deepEqual(['app-archives.js', 'app-liens-outils.js', 'app-listes-maj.js', 'heritage-connexions.js', 'heritage-enquete-perso.js', 'heritage-fiches.js'].flatMap(late), []);
+        });
+
+        await t('« 🌳 Lier un morceau… » (Sa musique, fiche d’une personne) ouvre sa fenêtre avec le nom ; « Les vieux mots des actes » explique les mots reconnus', async () => {
+            const mus = cutOf(page('app-musique.js'), "    const REASON = {favorite: '⭐'", '\n    });\n') + '\n    });\n', ext = {musiqueUI: {linkDialog: o => { ext.asked = o; }}}; let click = null;
+            const h = {dataset: {mmPerson: '7'}, isConnected: true, closest: () => ({hidden: true}), addEventListener: (k, f) => { click = f; }}, on = {dataset: {}, hasAttribute: k => k === 'data-mmp-link'};
+            new Function('ext', 'document', 'A', 'window', `const RO = () => false, T = x => x, esc = x => x, ensure = async () => true, play = () => {}, open = () => {};\n${mus}`)(ext, {querySelectorAll: () => [h]}, () => ({api: async () => ({lib: true, tracks: [], links: []})}), {});
+            ext.afterPerson.at(-1)({person: {id: 7, first_name: 'Henri', last_name: 'MAZAUD'}}); await wait(20); await click({target: {closest: () => on}}); assert.deepEqual(ext.asked, {personId: 7, personName: 'Henri MAZAUD'});
+            const W = {LCNDA_EXT: {}, LCNDA_AIDE_LECTURE: {tresorWords: () => [['laboureur', 'paysan qui a sa charrue']]}}; new Function('window', page('heritage-tresors-decouvrir.js'))(W);
+            const el = {}, host = {set innerHTML(v) {}, querySelector: q => (el[q] ??= {value: '', addEventListener(k, f) { this.on = f; }})}; await W.LCNDA_EXT.tresorFeatures.find(x => x.key === 'vieux-mots').render(host, {tree: async () => ({people: []}), esc: x => String(x)});
+            el['[data-w-in]'].value = 'feu Antoine Martin, laboureur'; el['[data-w-in]'].on(); assert.match(el['[data-w-out]'].innerHTML, /laboureur — paysan qui a sa charrue/);
+        });
+
         const [good, keys] = B.integrity(); await t('la base est intacte', () => { assert.equal(good, 'ok'); assert.deepEqual(keys, []); });
     } finally { await B.stop(); }
+    if (!onlyServer) await inBrowser();
 
     console.log(`\n${ok} réussi(s), ${failed} raté(s)`); process.exit(failed ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

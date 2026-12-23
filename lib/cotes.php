@@ -225,6 +225,7 @@ function cote_merge(PDO $pdo, array $d): array
     $f = ['aliases' => json_encode($aliases)];
     if ($b) { // ce que la fiche gardée n'a pas, elle le prend de l'autre
         foreach (['title', 'series', 'url', 'dates', 'description', 'doc_type', 'note', 'consulted_on', 'state'] as $k) { if ((string) $a[$k] === '' && (string) $b[$k] !== '') { $f[$k] = $b[$k]; } }
+        foreach (['description', 'note'] as $k) { if ((string) $a[$k] !== '' && (string) $b[$k] !== '' && !str_contains((string) $a[$k], (string) $b[$k])) { $f[$k] = $a[$k] . "\n\n" . $b['cote'] . ' : ' . $b[$k]; } } // deux textes : l'un à la suite de l'autre
         foreach (['archive_service_id', 'source_id', 'recueil_id'] as $k) { if (!(int) $a[$k] && (int) $b[$k]) { $f[$k] = (int) $b[$k]; } }
         $f['links_json'] = json_encode(array_values(array_unique([...cote_dec((string) $a['links_json']), ...cote_dec((string) $b['links_json'])], SORT_REGULAR)));
         $pdo->prepare('DELETE FROM archive_cotes WHERE id=?')->execute([(int) $b['id']]);

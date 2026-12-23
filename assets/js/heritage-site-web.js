@@ -512,8 +512,8 @@
             const k = K(), read = () => C.fromAttr(k.elByPath(k.parse(this.page().html), s.path)?.getAttribute('data-cadre') || ''), before = read(), name = s.name || i18n(KIND_LABEL[s.block] || s.block);
             const put = st => { const v = C.toAttr(st); this.mutate((doc, el) => { if (!el || !el.hasAttribute('data-lc-block')) return false; if (v) el.setAttribute('data-cadre', v); else el.removeAttribute('data-cadre'); }); this.pushCss(); };
             C.editor(anchor, before, put, {title: name, head: false, base: this.site.theme.cadre || null,
-                all: st => { put({}); if (C.isEmpty(st)) delete this.site.theme.cadre; else this.site.theme.cadre = C.clean(st); this.changed(true); this.pushCss(); A().undoToast?.(i18n('Tous les blocs du site ont ce cadre'), {undo: () => this.undo()}); },
-                onClose: (st, changed) => { if (changed) A().undoToast?.(i18n('Cadre de « {nm} » changé', {nm: name}), {undo: () => put(before)}); }});
+                all: st => { put({}); if (C.isEmpty(st)) delete this.site.theme.cadre; else this.site.theme.cadre = C.clean(st); this.changed(true); this.pushCss(); this.undoable(i18n('Tous les blocs du site ont ce cadre')); },
+                onClose: (st, changed) => { if (!changed) return; const pg = this.page().id; A().undoToast?.(i18n('Cadre de « {nm} » changé', {nm: name}), {undo: () => { if (this.page().id !== pg || this.sel?.path !== s.path) throw new Error(i18n('d’autres changements ont suivi : utilise ↶ dans la barre de l’outil')); put(before); }}); }});
         }
         /** 🧩 le motif du fond du site : la grille commune des fonds (app-fond-partout.js) ; gardé dans le thème (fond, fondP) avec son CSS tout fait
          *  (fondImg, fondSize, fondRep, fondCol : revérifiés par lib/website.php), pour que le site exporté ou publié ait le même fond */
@@ -905,7 +905,7 @@
             gone.forEach(f => { if (this.tabs?.includes(`f:${f.id}`)) this.tabs = this.tabs.filter(k => k !== `f:${f.id}`); });
             if (gone.some(f => this.codeTab === `f:${f.id}`)) this.setCodeTab('html', true);
             this.changed(true); this.paintLeft(); this.paintTabs(); this.pushCss(); this.pushHtml();
-            A().undoToast?.(`📁 ${d}/ supprimé (${plural(gone.length, 'fichier')})`, {undo: () => this.undo()});
+            this.undoable(`📁 ${d}/ supprimé (${plural(gone.length, 'fichier')})`);
         }
         /** glisser un fichier sur un dossier de la liste */
         bindFileDrag(pane) {
@@ -937,7 +937,9 @@
             if (act === 'del' && i > 0) {
                 const gone = pages.splice(i, 1)[0]; if (this.pageIdx >= pages.length) this.pageIdx = pages.length - 1; else if (this.pageIdx === i) this.pageIdx = Math.max(0, i - 1);
                 this.changed(true); this.goPage(this.pageIdx);
-                A().undoToast?.(i18n('Page « {name} » supprimée', {name: gone.name}), {undo: () => { pages.splice(i, 0, gone); this.changed(true); this.goPage(i); }});
+                A().undoToast?.(i18n('Page « {name} » supprimée', {name: gone.name}), {undo: () => { // la page revient dans le site d'aujourd'hui (⌘Z l'a peut-être déjà remise)
+                    if (this.closed) throw new Error(i18n('Le site est fermé.')); const now = this.site.pages; if (now.some(x => x.id === gone.id)) return {already: true};
+                    const k = Math.min(i, now.length); now.splice(k, 0, gone); gone.slug = this.uniqueSlug(gone.slug, k); this.changed(true); this.goPage(k); }});
             }
         }
         uniqueSlug(s, self) { let out = s === 'index' ? 'page' : s, k = 2; while (this.site.pages.some((p, j) => j !== self && p.slug === out)) out = `${s}-${k++}`; return out; }
@@ -1100,10 +1102,10 @@
             if (np) { this.sel.path = np; this.post({type: 'select', path: np, report: true}); this.hist.commit(); }
         }
         remove() {
-            if (!this.sel) return; const what = this.sel.name || this.label(this.sel); const before = this.page().html, pi = this.pageIdx;
+            if (!this.sel) return; const what = this.sel.name || this.label(this.sel);
             this.mutate((doc, el) => { if (!el) return false; el.remove(); });
             this.sel = null; this.paintPanel(); this.whereText(); this.hist.commit();
-            A().undoToast?.(`« ${what} » retiré de la page`, {undo: () => { this.site.pages[pi].html = before; this.goPage(pi); this.changed(true); this.hist.commit(); }});
+            this.undoable(`« ${what} » retiré de la page`);
         }
         async insertBlock(key, at = null) {
             const k = K(), b = k.BLOCKS.find(x => x.key === key); if (!b) return;
@@ -1492,7 +1494,7 @@
             }
             if (t.page) items.push({icon: '⧉', label: 'Dupliquer la page', run: () => this.pageAction('dup', this.site.pages.indexOf(t.page))});
             items.push('-', {icon: '×', label: 'Fermer l’onglet', disabled: this.tabs.length < 2 || this.ftStyle !== 'tabs', run: () => this.closeTab(key)});
-            if (t.file) items.push({icon: '🗑', label: 'Supprimer le fichier', danger: true, run: () => { if (this.tabs.includes(key)) this.closeTab(key); if (this.codeTab === key) this.setCodeTab('html', true); this.site.files = this.site.files.filter(f => f !== t.file); this.changed(true); this.paintTabs(); this.paintLeft(); this.pushCss(); A().undoToast?.(i18n('{x} supprimé', {x: t.file.path}), {undo: () => this.undo()}); }});
+            if (t.file) items.push({icon: '🗑', label: 'Supprimer le fichier', danger: true, run: () => { if (this.tabs.includes(key)) this.closeTab(key); if (this.codeTab === key) this.setCodeTab('html', true); this.site.files = this.site.files.filter(f => f !== t.file); this.changed(true); this.paintTabs(); this.paintLeft(); this.pushCss(); this.undoable(i18n('{x} supprimé', {x: t.file.path})); }});
             if (t.page && this.site.pages.indexOf(t.page) > 0) items.push({icon: '🗑', label: 'Supprimer la page', danger: true, run: () => this.pageAction('del', this.site.pages.indexOf(t.page))});
             UI().menuAt(at, items, {title: t.file ? t.file.path : t.name});
         }
@@ -1706,6 +1708,12 @@
         undo() { clearTimeout(this.histT); this.hist.commit(); if (this.hist.undo()) this.flash('↶ Annulé'); }
         redo() { if (this.hist.redo()) this.flash('↷ Rétabli'); }
         flash(t) { this.status?.flash?.(t); }
+        /** « ↶ Annuler » dans un message : le même pas que ↶ du haut, tant que rien d'autre n'a changé depuis (then : après ↶ ou ↷) */
+        undoable(text, then = null) {
+            this.hist.commit(); const now = () => JSON.stringify({...this.site, frozen: undefined}), after = now(), pi = this.pageIdx; let before = '';
+            const at = s => { if (this.closed) throw new Error(i18n('Le site est fermé.')); if (now() !== s) throw new Error(i18n('d’autres changements ont suivi : utilise ↶ dans la barre de l’outil')); };
+            A().undoToast?.(text, {undo: () => { at(after); this.pageIdx = pi; this.undo(); before = now(); then?.(); }, redo: () => { at(before); this.redo(); then?.(); }});
+        }
         afterRestore() { this.dirty = true; UI()?.savedStatus?.(this.dlg, 'dirty'); this.paintPages(); this.paintLeft(); this.paintPanel(); this.code.value = this.codeValue(); this.reload(); this.whereText(); }
 
         /* ── enregistrer, versions, exporter ── */
@@ -1718,24 +1726,24 @@
         }
         async _saveNow({asNew = false, name = this.name, quiet = false, force = false} = {}) {
             clearTimeout(this.histT); this.pruneFrozen();
-            UI()?.savedStatus?.(this.dlg, 'saving');
+            UI()?.savedStatus?.(this.dlg, 'saving'); const was = this.dirty; if (!asNew) this.dirty = false; // un changement fait pendant l'envoi la remet à vrai : il reste à l'écran, et à enregistrer
             try {
                 const r = await post('save_website', {id: asNew ? 0 : this.id, name, data: this.site, rev: asNew ? '' : this.rev, force}), res = r.result || r, id = Number(res.id || 0);
                 if (!asNew) {
-                    const first = !this.id; this.id = id; this.rev = res.rev || ''; this.dirty = false; UI()?.savedStatus?.(this.dlg, 'saved');
-                    if (res.data && JSON.stringify(res.data.pages.map(p => p.html)) !== JSON.stringify(this.site.pages.map(p => p.html))) { this.site = normalizeSite({...this.site, ...res.data}); this.afterRestore(); this.dirty = false; UI()?.savedStatus?.(this.dlg, 'saved'); }
+                    const first = !this.id; this.id = id; this.rev = res.rev || ''; UI()?.savedStatus?.(this.dlg, this.dirty ? 'dirty' : 'saved');
+                    if (!this.dirty && res.data && JSON.stringify(res.data.pages.map(p => p.html)) !== JSON.stringify(this.site.pages.map(p => p.html))) { this.site = normalizeSite({...this.site, ...res.data}); this.afterRestore(); this.dirty = false; UI()?.savedStatus?.(this.dlg, 'saved'); }
                     if (res.removed) toast(i18n('{what} du HTML (scripts, cadres, attributs on…, liens javascript:) : mets ton JavaScript dans l’onglet JS.', {what: plural(res.removed, 'chose retirée', 'choses retirées')}), 'warning');
                     else if (first && !quiet) toast('Rangé dans Listes → 🛠️ Outils de modification → 🌐 Mon site web.');
                 } else { UI()?.savedStatus?.(this.dlg, this.dirty ? 'dirty' : 'saved'); toast(i18n('Copie « {name} » enregistrée.', {name})); }
                 this.ctx.onSaved?.(this.id);
                 return id;
             } catch (e) {
-                UI()?.savedStatus?.(this.dlg, 'error');
+                if (!asNew) this.dirty = this.dirty || was; UI()?.savedStatus?.(this.dlg, 'error');
                 if (/modifié ailleurs/.test(e.message || '')) { if (await A().confirmBox('Une autre fenêtre a enregistré ce site entre-temps. Garder ta version effacera la sienne.', {title: 'Site modifié ailleurs', okLabel: 'Garder ma version', danger: true})) return this._saveNow({asNew, name, quiet, force: true}); return 0; }
                 toast(i18n('Impossible d’enregistrer : {err}', {err: e.message}), 'error', {retry: () => this.save({asNew, name})}); return 0;
             }
         }
-        async ensureSaved() { if (this.id && !this.dirty) return true; return !!await this.save({quiet: true}); }
+        async ensureSaved() { if (this.id && !this.dirty && !this._saving) return true; return !!await this.save({quiet: true}); }
         saveAs() { A().askText({title: '⧉ Enregistrer une copie', message: 'Le nom de la copie :', value: i18n('{name} (copie)', {name: this.name}), okLabel: 'Enregistrer'}).then(n => { n = String(n || '').trim(); if (n) this.save({asNew: true, name: n.slice(0, 200)}); }); }
         async saveVersion() {
             if (!await this.ensureSaved()) return;
@@ -1795,7 +1803,7 @@
                             const q = qi.value; if (!q) return; const list = C.replaceAcross(this.textFiles(), q, opts, ri?.value ?? ''); if (!list) return; if (!list.length) { sum.textContent = i18n('Aucun'); return; }
                             this.hist.commit(); list.forEach(x => this.setText(x.key, x.text)); this.refreshAll(); this.hist.commit();
                             const n = list.reduce((a, x) => a + x.n, 0);
-                            A().undoToast?.(i18n('{n} remplacés dans {f}', {n: String(n), f: plural(list.length, 'fichier')}), {undo: () => { list.forEach(x => this.setText(x.key, x.before)); this.refreshAll(); this.hist.commit(); }});
+                            this.undoable(i18n('{n} remplacés dans {f}', {n: String(n), f: plural(list.length, 'fichier')}));
                             run();
                         }
                     });
@@ -1966,6 +1974,7 @@
                 }});
         }
         async close() {
+            if (this._saving) await this._saving;
             if (this.dirty && !await A().confirmBox('Les changements faits depuis le dernier enregistrement seront perdus.', {title: 'Fermer sans enregistrer ?', okLabel: 'Fermer sans enregistrer', danger: true})) return;
             window.removeEventListener('message', this.onMsg); document.removeEventListener('keydown', this.onDocKey, true); this.ro?.disconnect();
             this.dlg.close(); this.dlg.remove(); this.closed = true;
@@ -2135,13 +2144,15 @@
         ed.sel = r.path ? {path: r.path, tag: '', cls: '', id: '', name: b.label} : null;
         ed.pushHtml(); ed.hist.commit();
         if (r.path) setTimeout(() => ed.post({type: 'select', path: r.path, report: true}), 160);
-        const id = await ed.save({quiet: true}), pageName = ed.page().name, pageIdx = ed.pageIdx;
+        const id = await ed.save({quiet: true}), pageName = ed.page().name, pageIdx = ed.pageIdx, rev0 = ed.rev, all = () => JSON.stringify({...ed.site, frozen: undefined}), after = all();
         if (!id) return null;
         A().undoToast?.(i18n('{what} est sur la page « {page} » de « {site} »', {what: i18n(RECEIVE_WHAT[type]), page: pageName, site: ed.name}), {undo: async () => {
+            const cur2 = ed.closed ? await api('website', {id}) : null; // le site a changé depuis (ou un nouveau site a grandi) : on ne le remet pas comme avant, on ne le retire pas
+            if (cur2 ? cur2.rev !== rev0 : all() !== after) throw new Error(i18n('d’autres changements ont suivi : utilise ↶ dans la barre de l’outil'));
             try {
                 if (newSite) { if (!ed.closed) { ed.dirty = false; await ed.close(); } await post('delete_website', {id}); return toast(i18n('Site retiré.')); }
                 if (!ed.closed) { ed.site.pages = JSON.parse(JSON.stringify(before)); ed.pageIdx = clamp(beforeIdx, 0, ed.site.pages.length - 1); ed.sel = null; ed.afterRestore(); ed.hist.commit(); await ed.save({quiet: true}); return; }
-                const cur2 = await api('website', {id}); const data = {...cur2.data, pages: before};
+                const data = {...cur2.data, pages: before};
                 await post('save_website', {id, name: cur2.name, data, rev: cur2.rev});
             } catch (e) { toast(e.message, 'error'); }
         }});

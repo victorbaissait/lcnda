@@ -147,7 +147,8 @@ function lot_store_upload(?array $file, string $origName): array
     };
     if (!$ok) { throw new LcndaBadInput(i18n_t('Le contenu du fichier ne correspond pas à son extension (.{ext}).', ['ext' => $ext])); }
     $name = bin2hex(random_bytes(16)) . '.' . $ext;
-    if (!@move_uploaded_file($tmp, MEDIA_DIR . '/' . $name) && !@copy($tmp, MEDIA_DIR . '/' . $name)) { throw new RuntimeException('Impossible de ranger le fichier dans les médias.'); }
+    require_once __DIR__ . '/fichier_recu.php';
+    if (!received_file_keep($tmp, MEDIA_DIR . '/' . $name)) { throw new RuntimeException('Impossible de ranger le fichier dans les médias.'); }
     return ['name' => $name, 'family' => $family, 'media_type' => $mediaType, 'ext' => $ext];
 }
 

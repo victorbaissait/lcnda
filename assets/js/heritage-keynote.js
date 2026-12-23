@@ -1447,8 +1447,7 @@
             if (f.method === 0) return data;
             if (f.method !== 8) throw new Error(i18n('compression inconnue dans le fichier'));
             if (f.usize > 400e6) throw new Error(i18n('un élément du fichier est trop gros'));
-            if (typeof DecompressionStream !== 'function') throw new Error(i18n('ce navigateur ne sait pas ouvrir les fichiers zip (mets-le à jour)'));
-            return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+            return window.LCNDA_SHEET.inflate(data, f.usize + 1024); // jamais plus que la taille annoncée (app-tableur-engine.js)
         };
         return {names: [...files.keys()], has: n2 => files.has(n2), read, text: async n2 => { const b = await read(n2); return b ? new TextDecoder().decode(b) : null; }};
     }
@@ -1784,7 +1783,7 @@
                 if (['pptx', 'potx', 'ppsx', 'pptm'].includes(ex)) r = await importPptx(await f.arrayBuffer(), f.name, ctl.show);
                 else if (['odp', 'otp', 'fodp'].includes(ex)) r = await importOdp(await f.arrayBuffer(), f.name, ctl.show);
                 else if (ex === 'pdf') r = await importPdf(await f.arrayBuffer(), f.name, ctl.show);
-                else if (['md', 'markdown', 'txt', 'text'].includes(ex)) r = {slides: importText(await f.text(), ctl.show, ex !== 'txt')};
+                else if (['md', 'markdown', 'txt', 'text'].includes(ex)) r = {slides: importText((window.LCNDA_SHEET?.decodeBytes ? window.LCNDA_SHEET.decodeBytes(await f.arrayBuffer()).text : await f.text()), ctl.show, ex !== 'txt')};
                 else if (ex === 'json') r = importJson(await f.text(), ctl.show);
                 else if (/^image\//.test(f.type) || ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'tif', 'tiff'].includes(ex)) { const fn = await storeImage(new Uint8Array(await f.arrayBuffer()), f.name, f.name.replace(/\.[^.]+$/, '')); if (!fn) { notes.push(`${f.name} : image illisible.`); continue; } r = {slides: [photoSlide(ctl.show, fn)]}; }
                 else { notes.push(i18n('{name} : format non reconnu.', {name: f.name})); continue; }

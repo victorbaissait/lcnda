@@ -154,7 +154,8 @@ function openInAppHash(url, origin) {
 
 /** Le fichier de démarrage automatique de Linux (~/.config/autostart/…desktop). */
 function linuxAutostartEntry({ exec, args = [], name = 'LCNDA' }) {
-    const q = (s) => /[\s"'\\$`]/.test(s) ? '"' + String(s).replace(/(["\\$`])/g, '\\$1') + '"' : String(s);
+    // norme Desktop Entry : « % » s'écrit « %% », et tout nom qui n'est pas tout simple va entre guillemets (« LCNDA(1).AppImage »)
+    const q = (s) => { const v = String(s).replace(/%/g, '%%'); return /^[\w@%+=:,./-]+$/.test(v) ? v : '"' + v.replace(/(["\\$`])/g, '\\$1') + '"'; };
     return ['[Desktop Entry]', 'Type=Application', `Name=${name} — widgets`, `Exec=${[exec, ...args].map(q).join(' ')}`, 'X-GNOME-Autostart-enabled=true', 'NoDisplay=false', 'Comment=Les widgets de LCNDA sur le bureau', ''].join('\n');
 }
 

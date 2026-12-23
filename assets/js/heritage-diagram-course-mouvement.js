@@ -133,7 +133,7 @@
     const HOME_COLS = {'16:9': {year: {x: .97, y: .22}, leader: {x: .97, y: .36}}, '1:1': {year: {x: .96, y: .2}, leader: {x: .96, y: .31}}, '9:16': {year: {x: .95, y: .16}, leader: {x: .95, y: .24}}};
     const homeAt = (kind, f, k) => (kind === 'coursecols' && HOME_COLS[f]?.[k]) || HOME[f][k];
     const wide = (s, fs) => [...String(s)].reduce((w, ch) => w + (/[ilI.,:;'!|]/.test(ch) ? .3 : /[mwMW@]/.test(ch) ? .9 : /[A-Z]/.test(ch) ? .7 : /\s/.test(ch) ? .3 : .57), 0) * fs;
-    const cut = (s, max, fs) => { s = String(s ?? ''); if (wide(s, fs) <= max) return s; while (s.length > 1 && wide(s + '…', fs) > max) s = s.slice(0, -1); return s + '…'; };
+    const cut = (s, max, fs) => { s = String(s ?? ''); const n = Math.max(2, Math.ceil(max / fs / .29) + 2); if (s.length > n) s = s.slice(0, n); if (wide(s, fs) <= max) return s; while (s.length > 1 && wide(s + '…', fs) > max) s = s.slice(0, -1); return s + '…'; }; // d'abord la longueur : un texte de 2 000 signes collé dans une case se redessine aussi vite
     const lines = (s, max, fs, n = 3) => { const out = ['']; String(s).split(/\s+/).forEach(w => { const c = out[out.length - 1]; if (c && wide(c + ' ' + w, fs) > max) out.push(w); else out[out.length - 1] = c ? c + ' ' + w : w; }); if (out.length > n) { out.length = n; out[n - 1] = cut(out[n - 1] + ' …', max, fs); } return out.map(l => cut(l, max, fs)); };
     /** decor(spec, état, {W, H, format, range}) → le groupe SVG (coordonnées de l'image entière) */
     function decor(spec, state, {W = 1280, H = 720, format = '', range = null} = {}) {

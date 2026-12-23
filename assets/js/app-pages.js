@@ -278,7 +278,8 @@
         const tt = (x, v) => (window.LCNDA_I18N ? window.LCNDA_I18N.t(x, v) : x); // 🌐 app-i18n.js
         const msg = lbl === 'Réglages remis comme au départ' ? tt(lbl) : lbl ? tt('Réglage changé : « {what} »', {what: tt(lbl)}) : tt('Réglage changé');
         const again = async () => { A().applyDesign?.(); if (page === p && p.redraw) await p.redraw(); else await A().refreshScreen?.(); if (page === p) p.base = snap(); };
-        A().undoToast?.(msg, {undo: async () => { write(before); await again(); }, redo: async () => { write(after); await again(); }});
+        const only = (to, from) => { const cur = snap(); return Object.fromEntries(Object.keys(to).map(k => [k, UI.undoOnlyRaw ? UI.undoOnlyRaw(cur[k] ?? null, from[k], to[k]) : to[k]])); }; // ↶ : seulement ce geste, ce qui a suivi reste (app-ui.js)
+        A().undoToast?.(msg, {undo: async () => { write(only(before, after)); await again(); }, redo: async () => { write(only(after, before)); await again(); }});
     }
     const later = (ms, t) => { const p = fresh(); if (!p.key) return; const l = labelOf(t); if (l) p.label = l; if (!p.pending) p.toasts = new Set(document.querySelectorAll('.toast')); p.pending = true; clearTimeout(p.timer); p.timer = setTimeout(check, ms); };
     const watchSettings = () => {

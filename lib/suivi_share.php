@@ -10,7 +10,8 @@ declare(strict_types=1);
  *   Chaque animal et chaque ligne (marque, observation, santé, appartenance, site, comptage, groupe) porte un identifiant
  *   stable (uuid), donné au premier partage, pour être reconnu chez l'autre.
  *   Confidentialité : jamais les propriétaires ni les fiches de personnes ; les noms des observateurs, bagueurs et soigneurs
- *   seulement si on coche « inclure les noms des observateurs » (names=1).
+ *   seulement si on coche « inclure les noms des observateurs » (names=1) ; jamais un animal dont la fiche est confidentielle, un
+ *   lieu, un événement, une note ou un média confidentiel, ni une image masquée.
  * Recevoir : POST suivi_write {op: 'share_analyze', package} → « Voilà ce qui va entrer » : nouveaux animaux, lignes nouvelles,
  *   doublons exacts écartés, et les CONFLITS (même animal reconnu par uuid ou par une bague, une puce… ; champ différent,
  *   ligne de même uuid modifiée).
@@ -66,7 +67,11 @@ function suivi_share_build(PDO $pdo, array $q): array
     $scope = in_array($q['scope'] ?? 'all', ['pets', 'species', 'site', 'all'], true) ? (string) ($q['scope'] ?? 'all') : 'all';
     $names = (string) ($q['names'] ?? '0') === '1'; $photos = (string) ($q['photos'] ?? '1') === '1'; $withGps = (string) ($q['gps'] ?? '1') === '1';
     $preview = (string) ($q['preview'] ?? '') === '1';
+    require_once __DIR__ . '/visibilite.php';
+    if (!private_events_shadow($pdo) || !vis_shadow($pdo, true, true)) { throw new RuntimeException('Export impossible : les éléments confidentiels n’ont pas pu être retirés. Réessaie dans un instant.'); }
     $ov = suivi_overview($pdo);
+    $conf = array_fill_keys(array_map('intval', $pdo->query('SELECT p.id FROM pets p JOIN main.persons f ON f.id=p.person_id WHERE f.is_private=1')->fetchAll(PDO::FETCH_COLUMN)), true);
+    $ov['animals'] = array_values(array_filter($ov['animals'], static fn($a) => !isset($conf[$a['id']])));
     $tracked = array_values(array_filter($ov['animals'], static fn($a) => $a['tracked']));
     $pick = match ($scope) {
         'pets' => (static function () use ($ov, $q) { $ids = array_map('intval', array_filter(explode(',', (string) ($q['ids'] ?? '')))); return array_values(array_filter($ov['animals'], static fn($a) => in_array($a['id'], $ids, true))); })(),
@@ -87,7 +92,12 @@ function suivi_share_build(PDO $pdo, array $q): array
     suivi_fill_uuids($pdo);
     $uuidOf = static function (string $table, int $id) use ($pdo): string { $s = $pdo->prepare("SELECT uuid FROM $table WHERE " . ($table === 'animal_profiles' ? 'pet_id' : 'id') . '=?'); $s->execute([$id]); return (string) $s->fetchColumn(); };
     // une photo où paraît une personne vivante ou une fiche confidentielle ne part pas (même règle que Mon site web)
-    $media = []; $mediaKey = static function (?int $id) use (&$media, $photos, $pdo): ?string { if (!$photos || !$id || (function_exists('website_media_ok') && !website_media_ok($pdo, $id))) { return null; } $k = 'm' . $id; $media[$k] = $id; return $k; };
+    $there = $pdo->prepare('SELECT 1 FROM media WHERE id=?'); // ni confidentielle, ni masquée
+    $media = []; $mediaKey = static function (?int $id) use (&$media, $photos, $pdo, $there): ?string {
+        if (!$photos || !$id || (function_exists('website_media_ok') && !website_media_ok($pdo, $id))) { return null; }
+        $there->execute([$id]); $ok = (bool) $there->fetchColumn(); $there->closeCursor(); if (!$ok) { return null; }
+        $k = 'm' . $id; $media[$k] = $id; return $k;
+    };
     $people = static fn(?int $id, string $txt, array $pp) => $names ? ($id ? ($pp[$id]['name'] ?? '') : $txt) : '';
     $siteUuid = []; $groupUuid = [];
     foreach ($pdo->query('SELECT id, uuid FROM track_sites') as $r) { $siteUuid[(int) $r['id']] = (string) $r['uuid']; }
@@ -147,7 +157,13 @@ function suivi_share_build(PDO $pdo, array $q): array
         $s = $pdo->prepare('SELECT id, filename, title, media_type FROM media WHERE id IN (' . implode(',', array_fill(0, count($media), '?')) . ')'); $s->execute(array_values($media));
         foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $m) { $ext = strtolower(pathinfo((string) $m['filename'], PATHINFO_EXTENSION)); if (!preg_match('/^(jpe?g|png|gif|webp|mp3|m4a|ogg|wav|mp4|webm)$/', $ext)) { continue; } $mrows[] = ['key' => 'm' . $m['id'], 'file' => 'medias/m' . $m['id'] . '.' . $ext, 'url' => 'media/' . rawurlencode((string) $m['filename']), 'title' => (string) $m['title'], 'type' => (string) $m['media_type']]; }
     }
-    return ['format' => 'lcnda-suivi', 'version' => 1, 'exported_at' => date('c'), 'scope' => $scope, 'names' => $names, 'animals' => $animals, 'sites' => $sites, 'groups' => $groups, 'free_observations' => $free, 'media' => array_slice($mrows, 0, SUIVI_SHARE_MAX['media'])];
+    $out = ['format' => 'lcnda-suivi', 'version' => 1, 'exported_at' => date('c'), 'scope' => $scope, 'names' => $names, 'animals' => $animals, 'sites' => $sites, 'groups' => $groups, 'free_observations' => $free, 'media' => array_slice($mrows, 0, SUIVI_SHARE_MAX['media'])];
+    if (!$names) { // sans les noms : celui d'une personne vivante, écrit à la main dans une note, n'y reste pas non plus
+        require_once __DIR__ . '/noms_caches.php';
+        $noms = noms_caches($pdo, vis_guest_hidden_ids($pdo));
+        if ($noms) { array_walk_recursive($out, static function (&$v, $k) use ($noms): void { if (is_string($v) && !in_array($k, ['uuid', 'site', 'group', 'key', 'file', 'url', 'media'], true)) { $v = noms_retirer($v, $noms, '[nom retiré]'); } }); }
+    }
+    return $out;
 }
 
 /* ═════════ Recevoir ═════════ */

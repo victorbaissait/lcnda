@@ -200,6 +200,7 @@ function addr_ban_download(PDO $pdo, array $data): array
         CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_USERAGENT => 'LCNDA (logiciel de genealogie)', CURLOPT_FAILONERROR => true] + (function_exists('lcnda_curl_tls') ? lcnda_curl_tls() : []));
     $ok = db_wait_unlocked($pdo, static fn() => curl_exec($ch)); $err = curl_error($ch); unset($ch); fclose($fh);
     if (!$ok || filesize($tmp) < 1000) { @unlink($tmp); throw new RuntimeException('Téléchargement interrompu' . ($err !== '' ? ' (' . $err . ')' : '') . '. Vérifie la connexion à Internet.'); }
+    if (file_get_contents($tmp, false, null, 0, 2) !== "\x1f\x8b") { @unlink($tmp); throw new RuntimeException(i18n_t('C’est une page web, pas un fichier de données.')); } // portail d'un wifi public… : le bon fichier déjà là n'est pas remplacé
     rename($tmp, $final);
     $out = ['dept' => $dept, 'size' => filesize($final)];
     if (!empty($data['insee'])) { $out += addr_ban_import($pdo, ['insee' => $data['insee']]); }

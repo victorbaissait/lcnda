@@ -47,7 +47,7 @@ function i18n_t(string $text, array $vars = [], string $ctx = ''): string
             // roumain : 1 → one ; 0, 2 à 19 (et 101 à 119…) → few ; 20 et plus → other (« 20 de persoane »), comme Intl.PluralRules('ro')
             $few = i18n_lang() === 'ro' && $n != 1.0 && ($n == 0.0 || floor($n) != $n || (fmod($n, 100.0) >= 1 && fmod($n, 100.0) <= 19));
             // finnois, hongrois, estonien, turc, luxembourgeois, albanais, grec et bulgare : 1 → one, sinon other ; vietnamien et indonésien : toujours other (une seule forme) (hongrois et turc : le nom reste au singulier après un nombre, « 5 személy », « 5 kişi »)
-            $cat = i18n_plural_cat(i18n_lang(), $n); // croate, slovène, lituanien, letton, islandais, maltais, vietnamien, indonésien, russe, ukrainien : leur propre règle (les autres langues ne changent pas)
+            $cat = i18n_plural_cat(i18n_lang(), $n); // croate, slovène, lituanien, letton, islandais, maltais, vietnamien, indonésien, russe, ukrainien, tchèque, slovaque, polonais : leur propre règle (les autres langues ne changent pas)
             if ($cat !== null) { $v = $v[$cat] ?? $v['other'] ?? $v['one'] ?? null; }
             else { $v = ($few ? ($v['few'] ?? null) : null) ?? ($n == 1.0 ? ($v['one'] ?? null) : null) ?? $v['other'] ?? $v['many'] ?? $v['one'] ?? null; } // un mot au pluriel lu tout seul : la forme « un »
         }
@@ -114,12 +114,22 @@ function i18n_fr_agree(string $s, array $vars): string
  *  vietnamien (vi) et indonésien (id) : une seule forme, other, pour tous les nombres (« 1 người », « 5 orang ») ;
  *  russe (ru) et ukrainien (uk) : one (1, 21, 31… sauf 11) | few (2–4, 22–24… sauf 12–14) | many (0, 5–20, 25–30…) |
  *  other (les nombres à virgule ; dans le dictionnaire = la forme few, « 1,5 человека ») —
- *  comme Intl.PluralRules('hr' / 'sl' / 'lt' / 'lv' / 'is' / 'mt' / 'vi' / 'id' / 'ru' / 'uk') ; null pour les autres langues (leur règle d'avant reste) */
+ *  tchèque (cs) et slovaque (sk) : one (1) | few (2–4) | many (les nombres à virgule) | other (0, 5 et plus) ;
+ *  polonais (pl) : one (1) | few (2–4, 22–24… sauf 12–14) | many (0, 5–21, 25–31…) | other (les nombres à virgule) —
+ *  comme Intl.PluralRules('hr' / 'sl' / 'lt' / 'lv' / 'is' / 'mt' / 'vi' / 'id' / 'ru' / 'uk' / 'cs' / 'sk' / 'pl') ; null pour les autres langues (leur règle d'avant reste) */
 function i18n_plural_cat(string $lang, float $n): ?string
 {
     if ($lang === 'vi' || $lang === 'id') { return 'other'; }
-    if (!in_array($lang, ['hr', 'sl', 'lt', 'lv', 'is', 'mt', 'ru', 'uk'], true)) { return null; }
+    if (!in_array($lang, ['hr', 'sl', 'lt', 'lv', 'is', 'mt', 'ru', 'uk', 'cs', 'sk', 'pl'], true)) { return null; }
     $n = abs($n);
+    // cs, sk : 1 · 2 à 4 · le reste (« many » = un nombre à virgule, écrit comme « few » par scripts/i18n-build.js)
+    if ($lang === 'cs' || $lang === 'sk') { return floor($n) != $n ? 'many' : ($n == 1.0 ? 'one' : ($n >= 2.0 && $n <= 4.0 ? 'few' : 'other')); }
+    if ($lang === 'pl') {
+        if (floor($n) != $n) { return 'other'; }
+        if ($n == 1.0) { return 'one'; }
+        $m10 = fmod($n, 10.0); $m100 = fmod($n, 100.0);
+        return ($m10 >= 2.0 && $m10 <= 4.0 && ($m100 < 12.0 || $m100 > 14.0)) ? 'few' : 'many';
+    }
     if ($lang === 'ru' || $lang === 'uk') {
         if (floor($n) != $n) { return 'other'; }
         $m10 = fmod($n, 10.0); $m100 = fmod($n, 100.0);

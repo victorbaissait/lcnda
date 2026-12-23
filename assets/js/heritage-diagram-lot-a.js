@@ -373,7 +373,7 @@
                     defs += gradDefs(gid, c); add += `<g>${tip(`${str(e.label, 80)} : ${str(e.date, 60)}`)}${fuzz(o, xa, xm, mid - hh / 2, hh, c, 'u', gid)}${fuzz(o, xm, xb, mid - hh / 2, hh, c, 'd', gid)}</g>`; }
                 else if (d.exact && o.uncDiamond !== false) add += diamond(X(d.lo), mid, 6.5, c); });
             if (!add) return res;
-            return {...res, svg: `<defs>${defs}</defs>` + res.svg.replace(/<\/g>$/, add + '</g>')};
+            return {...res, svg: `<defs>${defs}</defs>` + res.svg.replace(/<\/g>$/, () => add + '</g>')};
         };
     }
 

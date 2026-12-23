@@ -28,7 +28,8 @@ function retouch_store_upload(?array $file, string $kind = 'image'): string
     $ext = $types[$mime];
     if ($kind === 'audio' && $ext === 'mp4') { $ext = 'm4a'; } // un son AAC est souvent vu comme « video/mp4 »
     $name = bin2hex(random_bytes(16)) . '.' . $ext;
-    if (!@move_uploaded_file((string) $file['tmp_name'], MEDIA_DIR . '/' . $name) && !@copy((string) $file['tmp_name'], MEDIA_DIR . '/' . $name)) {
+    require_once __DIR__ . '/fichier_recu.php';
+    if (!received_file_keep((string) $file['tmp_name'], MEDIA_DIR . '/' . $name)) {
         throw new RuntimeException('Impossible d’enregistrer l’image retouchée.');
     }
     return $name;

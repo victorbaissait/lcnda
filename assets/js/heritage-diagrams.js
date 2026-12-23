@@ -226,10 +226,10 @@
     }
     const fileName = name => (A().safeExportFilename ? A().safeExportFilename(name || 'diagramme', 'diagramme') : 'diagramme');
     function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
-    const csvCell = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[;"\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+    const csvCell = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t) && !/^[-+]?\d+(?:[.,]\d+)?(?:[eE][-+]?\d+)?$/.test(t)) t = "'" + t; return /[;"\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; }; // un vrai nombre (-12,5) reste un nombre
     function specCsv(spec) {
         const kind = R().KINDS[spec.kind]; if (!kind) return '';
-        return kind.grids.map(g => { const cols = gridCols(g, spec); return [g.label, cols.map(c => c.label).join(';'), ...(spec[g.key] || []).map(r => cols.map(c => csvCell(r[c.k])).join(';'))].join('\n'); }).join('\n\n');
+        return kind.grids.map(g => { const cols = gridCols(g, spec); return [csvCell(g.label), cols.map(c => csvCell(c.label)).join(';'), ...(spec[g.key] || []).map(r => cols.map(c => csvCell(r[c.k])).join(';'))].join('\n'); }).join('\n\n');
     }
     /** L1 : titre et légende, tableau des données dessous, ajuster à la page ou taille réelle */
     async function printSpec(name, spec) {

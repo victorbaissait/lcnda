@@ -1089,7 +1089,8 @@ function succ_archive_upload(): string
     if ((int) $f['size'] > 200 * 1048576) { throw new LcndaBadInput('Fichier trop gros.'); }
     $name = date('Ymd-His') . '-dossier-reimport-' . bin2hex(random_bytes(3)) . SUCC_ARCHIVE_EXT;
     $dest = succ_archive_dir() . '/' . $name;
-    if (!move_uploaded_file((string) $f['tmp_name'], $dest)) { throw new LcndaBadInput('Le fichier n’a pas été reçu.'); }
+    require_once __DIR__ . '/fichier_recu.php';
+    if (!received_file_keep((string) $f['tmp_name'], $dest)) { throw new LcndaBadInput('Le fichier n’a pas été reçu.'); }
     if (function_exists('succ_p2_archive_encrypted') && succ_p2_archive_encrypted($dest)) { return $name; } // 📦 protégée : lue après le mot de passe
     [$b, $zip] = succ_archive_read($dest); $zip->close();
     return $name;

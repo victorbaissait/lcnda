@@ -676,11 +676,11 @@
     /* ═════════ Ailleurs dans l'app : tableau de bord, mise en page, site web ═════════ */
     function toDashboard(m) {
         const app = A(); if (!app.dashboardBlockSettings || !app.saveDashboardBlockSettings) { toast('Le tableau de bord n’est pas chargé.', 'error'); return; }
-        const s = app.dashboardBlockSettings(), before = clone(s);
+        const s = app.dashboardBlockSettings();
         const w = app.dashboardNewWidget ? app.dashboardNewWidget('custommap_widget', {}) : {id: `custommap_widget-${Date.now().toString(36)}`, type: 'custommap_widget', width: '12', limit: 0, config: {}};
         w.config = {...(w.config || {}), mapId: m.id, mapName: m.name, height: 360};
         s.widgets = [...(s.widgets || []), w]; app.saveDashboardBlockSettings(s);
-        app.undoToast?.(i18n('Carte « {nm} » ajoutée au tableau de bord', {nm: m.name}), {undo: async () => { app.saveDashboardBlockSettings(before); }});
+        app.undoToast?.(i18n('Carte « {nm} » ajoutée au tableau de bord', {nm: m.name}), {undo: async () => { const now = app.dashboardBlockSettings(); now.widgets = now.widgets.filter(x => x.id !== w.id); app.saveDashboardBlockSettings(now); }});
     }
     async function toLayout(m) {
         const Kit = ext.layoutKit; if (!Kit) { toast('La mise en page n’est pas chargée.', 'error'); return; }

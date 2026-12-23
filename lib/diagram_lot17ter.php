@@ -78,7 +78,7 @@ function dl17t_households(PDO $pdo, bool $mask): array
     $places = []; foreach ($pdo->query('SELECT id, name FROM places') as $p) { $places[(int) $p['id']] = (string) $p['name']; }
     $rec = [];
     foreach ($pdo->query('SELECT id, year, address, place_id FROM census_records ORDER BY year, id LIMIT 400') as $r) { $rec[(int) $r['id']] = $r; }
-    $rows = [];
+    $rows = []; $shown = []; // les foyers où au moins une personne est nommée
     foreach ($pdo->query('SELECT census_id, person_id, display_name, age_text, occupation, household_position FROM census_members ORDER BY census_id, is_primary DESC, id') as $m) {
         $cid = (int) $m['census_id']; if (!isset($rec[$cid])) { continue; }
         $y = (int) $rec[$cid]['year']; $pid = $m['person_id'] !== null ? (int) $m['person_id'] : 0;
@@ -93,12 +93,13 @@ function dl17t_households(PDO $pdo, bool $mask): array
             // une personne non reliée d'un recensement récent : peut-être vivante, on ne la nomme pas
             if ($y >= $lim && ($age === null || $y - $age > $lim)) { $living = true; }
         }
-        if ($living && $mask) { $name = 'Personne vivante'; }
+        if ($living && $mask) { $name = 'Personne vivante'; } else { $shown[$cid] = true; }
         $where = trim(implode(', ', array_filter([trim((string) $rec[$cid]['address']), $places[(int) $rec[$cid]['place_id']] ?? ''])));
         $rows[] = ['house' => (string) $cid, 'year' => $y, 'place' => mb_substr($where, 0, 100), 'name' => $name, 'role' => mb_substr(trim((string) $m['household_position']), 0, 40),
             'age' => $living ? null : $age, 'occ' => $living ? '' : mb_substr(trim((string) $m['occupation']), 0, 60), 'pid' => $living ? 0 : $pid];
         if (count($rows) >= 3000) { break; }
     }
+    foreach ($rows as &$r) { if (!isset($shown[(int) $r['house']])) { $r['place'] = ''; } } unset($r); // 🔒 un foyer où personne n'est nommé : pas son adresse
     return ['rows' => $rows];
 }
 

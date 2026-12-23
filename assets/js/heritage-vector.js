@@ -307,7 +307,7 @@
         if (only) { const b = unionBox(only) || {x: 0, y: 0, w: 1, h: 1}; vb = `${n2(b.x - pad)} ${n2(b.y - pad)} ${n2(b.w + 2 * pad)} ${n2(b.h + 2 * pad)}`; W = b.w + 2 * pad; H = b.h + 2 * pad; }
         else if (page || bleed) { const pg = page || {x: 0, y: 0, w: doc.w, h: doc.h}; vb = `${n2(pg.x - bleed)} ${n2(pg.y - bleed)} ${n2(pg.w + 2 * bleed)} ${n2(pg.h + 2 * bleed)}`; W = pg.w + 2 * bleed; H = pg.h + 2 * bleed; }
         const bg = !only && doc.bg && doc.bg !== 'transparent' ? `<rect x="${n2(-bleed)}" y="${n2(-bleed)}" width="${n2(doc.w + 2 * bleed)}" height="${n2(doc.h + 2 * bleed)}" fill="${col(doc.bg, '#fff')}"/>` : '';
-        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${n2(W)}" height="${n2(H)}">${only ? '' : infoSvg(doc.info)}<defs>${defs.join('')}</defs>${bg}${ref}${body}</svg>`;
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${n2(W)}" height="${n2(H)}">${only ? '' : infoSvg(doc.info)}<defs>${defs.join('')}</defs>${bg}${ref}${body}</svg>`.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ''); // un caractère de contrôle collé (PDF, Word) rendrait le fichier illisible
     }
     /** ℹ️ les informations du document dans le SVG : <title>, <desc> et <metadata> (Dublin Core, comme Illustrator / Inkscape) */
     function infoSvg(info) {
@@ -445,20 +445,57 @@
         }
         return m;
     }
+    /** la taille d'une image embarquée, lue dans son en-tête (png, jpeg, gif, webp) : [largeur, hauteur] ou null */
+    function imgSize(src) {
+        try {
+            const b = atob(String(src).split(',')[1].slice(0, 200000).replace(/=+$/, '').replace(/^((?:.{4})*).*$/, '$1')), u = i => b.charCodeAt(i), be = i => u(i) << 8 | u(i + 1), le = i => u(i) | u(i + 1) << 8;
+            if (b.startsWith('\x89PNG')) return [be(18), be(22)]; if (b.startsWith('GIF8')) return [le(6), le(8)];
+            if (b.startsWith('RIFF')) { const k = b.slice(12, 16); return k === 'VP8X' ? [1 + (u(24) | u(25) << 8 | u(26) << 16), 1 + (u(27) | u(28) << 8 | u(29) << 16)] : k === 'VP8L' ? [1 + ((u(22) & 63) << 8 | u(21)), 1 + ((u(24) & 15) << 10 | u(23) << 2 | u(22) >> 6)] : [le(26) & 16383, le(28) & 16383]; }
+            for (let i = 2; i + 9 < b.length && u(i) === 255;) { const m = u(i + 1); if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return [be(i + 7), be(i + 5)]; i += 2 + be(i + 2); }
+        } catch (_) {} return null;
+    }
+    const IMPORT_MAX = 60000; // au-delà, le reste est laissé de côté, et on le dit (objs.left)
+    /**
+     * Un SVG → des objets modifiables, au plus près de l'original : textes (centrés, à droite, tournés, espacés, en italique, sur plusieurs lignes, le long d'un tracé),
+     * dégradés, motifs, pointillés, bouts de trait, transparence, découpes (clip-path), images (entières ou recadrées), <use>. Un groupe garde son nom
+     * (data-pn : un morceau de diagramme ; sinon sa bulle <title>, sinon son id). Pas repris : les filtres et les masques en niveaux de gris.
+     */
     function importSvgText(text) {
-        if (String(text).length > 6e6) throw new Error('SVG trop gros.');
+        if (String(text).length > 12e6) throw new Error('SVG trop gros.');
         const docx = new DOMParser().parseFromString(String(text), 'image/svg+xml'), root = docx.documentElement;
         if (!root || root.nodeName.toLowerCase() !== 'svg' || docx.querySelector('parsererror')) throw new Error('Ce fichier n’est pas un SVG lisible.');
-        // couleurs des classes (<style> .cls-1{fill:#…}) et des dégradés (première couleur)
-        const cls = {}; docx.querySelectorAll('style').forEach(st => { for (const m of String(st.textContent).matchAll(/((?:\.[\w-]+\s*,?\s*)+)\{([^}]*)\}/g)) m[1].split(',').map(s => s.trim().slice(1)).filter(Boolean).forEach(c => { cls[c] = {...(cls[c] || {}), ...styleMap(m[2])}; }); });
-        const grads = {}; docx.querySelectorAll('linearGradient, radialGradient').forEach(g => { const s = g.querySelector('stop'); if (g.id && s) grads[g.id] = s.getAttribute('stop-color') || styleMap(s.getAttribute('style') || '')['stop-color']; });
         function styleMap(css) { const o = {}; String(css || '').split(';').forEach(kv => { const i = kv.indexOf(':'); if (i > 0) o[kv.slice(0, i).trim().toLowerCase()] = kv.slice(i + 1).trim(); }); return o; }
-        const paint = v => { if (v === undefined || v === null || v === '') return undefined; const t = String(v).trim(); if (t === 'none' || t === 'transparent') return 'none'; if (t === 'currentColor') return '#000000'; const u = t.match(/^url\(\s*#([^)]+)\)/); if (u) return col(grads[u[1]], '#888888'); return col(t, '#000000'); };
+        // couleurs des classes (<style> .cls-1{fill:#…})
+        const cls = {}; docx.querySelectorAll('style').forEach(st => { for (const m of String(st.textContent).matchAll(/((?:\.[\w-]+\s*,?\s*)+)\{([^}]*)\}/g)) m[1].split(',').map(s => s.trim().slice(1)).filter(Boolean).forEach(c => { cls[c] = {...(cls[c] || {}), ...styleMap(m[2])}; }); });
+        const ids = new Map(); docx.querySelectorAll('[id]').forEach(e => { if (!ids.has(e.id)) ids.set(e.id, e); });
+        const refOf = v => { const m = String(v || '').match(/^url\(\s*['"]?#([^'")]+)['"]?\s*\)/); return m ? ids.get(m[1]) || null : null; }, hrefOf = e => ids.get(String(e.getAttribute('href') || e.getAttribute('xlink:href') || '').replace(/^#/, '')) || null;
+        const part = (v, d) => { const s = String(v ?? '').trim(); if (!s) return d; const n = parseFloat(s); return Number.isFinite(n) ? (s.endsWith('%') ? n / 100 : n) : d; };
+        /** les arrêts et la géométrie d'un dégradé (un dégradé peut en reprendre un autre) */
+        const gradOf = (g, depth = 0) => { if (!g || !/^(linear|radial)gradient$/i.test(g.nodeName) || depth > 6) return null; const up = gradOf(hrefOf(g), depth + 1), A = k => (g.hasAttribute(k) ? g.getAttribute(k) : null);
+            let stops = [...g.children].filter(s => s.nodeName.toLowerCase() === 'stop').map(s => { const c = {...((s.getAttribute('class') || '').split(/\s+/).reduce((o, k) => ({...o, ...(cls[k] || {})}), {})), ...styleMap(s.getAttribute('style'))}; return {o: clamp(part(s.getAttribute('offset'), 0), 0, 1), c: col(s.getAttribute('stop-color') || c['stop-color'], '#000000'), a: clamp(num(s.getAttribute('stop-opacity') ?? c['stop-opacity'], 1), 0, 1)}; });
+            if (!stops.length) stops = up?.stops || []; return {lin: /^linear/i.test(g.nodeName), stops, user: (A('gradientUnits') ?? (up?.user ? 'userSpaceOnUse' : '')) === 'userSpaceOnUse', at: {...(up?.at || {}), ...Object.fromEntries(['x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r'].filter(k => A(k) !== null).map(k => [k, A(k)]))}, tr: A('gradientTransform') ?? up?.tr ?? ''}; };
+        const hex = c => { const t = String(c || '').trim(), m = t.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i); if (m) return [0, 1, 2].map(i => parseInt(m[1].length === 3 ? m[1][i] + m[1][i] : m[1].slice(i * 2, i * 2 + 2), 16)); const r = t.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i); return r ? [+r[1], +r[2], +r[3]] : [0, 0, 0]; };
+        const mix = (a, b, t) => { const A = hex(a.c), B = hex(b.c); return {o: 0, c: '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''), a: a.a + (b.a - a.a) * t}; };
+        /** un dégradé dans le modèle d'ici (en % de la boîte) : b = boîte de la forme dans son repère, rot = l'angle dont la forme est tournée */
+        const gradFor = (el, b, rot) => { const g = gradOf(el); if (!g || !g.stops.length) return null; let S = g.stops.slice().sort((x, y) => x.o - y.o); if (S.length === 1) S = [{...S[0], o: 0}, {...S[0], o: 1}];
+            const T = parseTransform(g.tr), pt = (x, y) => { const X = T[0] * x + T[2] * y + T[4], Y = T[1] * x + T[3] * y + T[5]; return g.user ? [(X - b.x) / (b.w || 1), (Y - b.y) / (b.h || 1)] : [X, Y]; }, u = (k, d) => part(g.at[k], d);
+            if (!g.lin) { const cx = u('cx', .5), cy = u('cy', .5), r = u('r', .5), c = pt(cx, cy), e = pt(cx + r, cy), f = pt(cx, cy + r); return {type: 'radial', stops: S, angle: 0, cx: n2(c[0] * 100), cy: n2(c[1] * 100), r: n2((Math.hypot(e[0] - c[0], e[1] - c[1]) + Math.hypot(f[0] - c[0], f[1] - c[1])) * 50)}; }
+            const p = pt(u('x1', 0), u('y1', 0)), q = pt(u('x2', g.user ? b.x + b.w : 1), u('y2', 0)), L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < 1e-6) return {type: 'linear', stops: [{...S[S.length - 1], o: 0}, {...S[S.length - 1], o: 1}], angle: 0};
+            const ux = (q[0] - p[0]) / L, uy = (q[1] - p[1]) / L, s0 = (p[0] - .5) * ux + (p[1] - .5) * uy + .5; let M = S.map(s => ({...s, o: s0 + s.o * L}));
+            // la ligne du dégradé va d'un bord à l'autre : ce qui dépasse est coupé, à la bonne couleur
+            const at = v => { if (v <= M[0].o) return {...M[0], o: v}; for (let i = 1; i < M.length; i++) if (v <= M[i].o) return {...mix(M[i - 1], M[i], (v - M[i - 1].o) / Math.max(1e-9, M[i].o - M[i - 1].o)), o: v}; return {...M[M.length - 1], o: v}; };
+            if (M[0].o < 0 || M[M.length - 1].o > 1) M = [...(M[0].o < 0 ? [at(0)] : []), ...M.filter(s => s.o >= 0 && s.o <= 1), ...(M[M.length - 1].o > 1 ? [at(1)] : [])];
+            if (M.length < 2) M = [at(0), at(1)]; return {type: 'linear', stops: M.slice(0, 16).map(s => ({o: n2(s.o), c: s.c, a: n2(s.a)})), angle: n2(Math.atan2(uy, ux) * 180 / Math.PI + rot)}; };
+        /** un motif → le motif d'ici le plus proche (hachures, points, quadrillage) */
+        const patFor = (el, k) => { if (!el || el.nodeName.toLowerCase() !== 'pattern') return null; const kids = [...el.querySelectorAll('*')], bg = kids.find(e => e.nodeName.toLowerCase() === 'rect' && e.getAttribute('fill') && e.getAttribute('fill') !== 'none'), dots = kids.find(e => /^(circle|ellipse)$/i.test(e.nodeName)), ln = kids.filter(e => /^(path|line|polyline)$/i.test(e.nodeName)), one = dots || ln[0] || kids.find(e => e !== bg);
+            const size = clamp((parseFloat(el.getAttribute('width')) || 8) * k, 2, 400), T = parseTransform(el.getAttribute('patternTransform')), d = ln.map(e => e.getAttribute('d') || '').join(' '), diag = ln.length && !/[HV]/i.test(d) && /[Ll]/.test(d), a = Math.atan2(T[1], T[0]) * 180 / Math.PI;
+            return {kind: dots ? 'dots' : ln.length > 1 || (d.match(/M/g) || []).length === 2 && /H/i.test(d) && /V/i.test(d) ? 'grid' : 'lines', color: col(one?.getAttribute('stroke') || one?.getAttribute('fill'), '#888888'), bg: bg ? col(bg.getAttribute('fill'), '#ffffff') : '#ffffff', size: n2(size), width: n2(clamp((parseFloat(one?.getAttribute('stroke-width')) || (parseFloat(one?.getAttribute('r')) || 1)) * k, .2, size)), angle: n2(a + (diag ? 45 : /H/i.test(d) && !/V/i.test(d) ? 90 : 0))}; };
+        const paint = (v, cur) => { if (v === undefined || v === null || v === '') return undefined; const t = String(v).trim(); if (t === 'none' || t === 'transparent') return 'none'; if (/^currentcolor$/i.test(t)) return col(cur, '#000000'); if (/^url\(/.test(t)) { const e = refOf(t), g = gradOf(e); return g?.stops.length ? g.stops[0].c : e ? '#888888' : paint(t.replace(/^url\([^)]*\)\s*/, ''), cur) ?? 'none'; } return col(t, '#000000'); };
         const vb = (root.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number);
         let base = M_ID.slice();
-        const W0 = parseFloat(root.getAttribute('width')), H0 = parseFloat(root.getAttribute('height'));
-        if (vb.length === 4 && vb.every(Number.isFinite) && vb[2] > 0 && vb[3] > 0) base = mmul([W0 > 0 ? W0 / vb[2] : 1, 0, 0, H0 > 0 ? H0 / vb[3] : 1, 0, 0], [1, 0, 0, 1, -vb[0], -vb[1]]);
-        const out = []; let count = 0;
+        const W0 = parseFloat(root.getAttribute('width')), H0 = parseFloat(root.getAttribute('height')), pc = k => /%/.test(root.getAttribute(k) || '');
+        if (vb.length === 4 && vb.every(Number.isFinite) && vb[2] > 0 && vb[3] > 0) base = mmul([W0 > 0 && !pc('width') ? W0 / vb[2] : 1, 0, 0, H0 > 0 && !pc('height') ? H0 / vb[3] : 1, 0, 0], [1, 0, 0, 1, -vb[0], -vb[1]]);
+        const out = []; let count = 0, left = 0;
         const elD = el => {
             const a = k => parseFloat(el.getAttribute(k)) || 0, tag = el.nodeName.toLowerCase();
             if (tag === 'path') return el.getAttribute('d') || '';
@@ -469,29 +506,75 @@
             if (tag === 'polyline' || tag === 'polygon') { const v = String(el.getAttribute('points') || '').trim().split(/[\s,]+/).map(Number).filter(Number.isFinite); if (v.length < 4) return ''; let d = `M${v[0]} ${v[1]}`; for (let k = 2; k + 1 < v.length; k += 2) d += `L${v[k]} ${v[k + 1]}`; return d + (tag === 'polygon' ? 'Z' : ''); }
             return '';
         };
-        function walk(el, m, inh, into) {
-            if (++count > 20000) return;
+        const mapD = (d, m) => K().pathStr(K().absPath(d).map(([c, ...v]) => { const o = [c]; for (let k = 0; k < v.length; k += 2) o.push(m[0] * v[k] + m[2] * v[k + 1] + m[4], m[1] * v[k] + m[3] * v[k + 1] + m[5]); return o; }));
+        const detOf = m => Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2])) || 1, rotOf = m => { const a = Math.atan2(m[1], m[0]) * 180 / Math.PI; return Math.abs(a) < .05 || Math.abs(Math.abs(a) - 180) < .05 && m[0] * m[3] - m[1] * m[2] < 0 ? 0 : a; };
+        const dashOf = (v, sw) => { const a = String(v || '').split(/[\s,]+/).map(parseFloat).filter(x => x >= 0); if (!a.length || String(v).trim() === 'none' || !a.some(x => x > 0)) return ''; return a.length >= 4 ? 'dashdot' : a[0] <= Math.max(2.5, sw * 1.2) ? 'dot' : a[0] >= 12 ? 'long' : 'dash'; };
+        /** ce que coupe un clip-path, dans le dessin : un seul tracé */
+        const clipOf = (el, st, mm) => { const c = refOf(st['clip-path']); if (!c || c.nodeName.toLowerCase() !== 'clippath' || c.getAttribute('clipPathUnits') === 'objectBoundingBox' || !K()) return null; const m0 = mmul(mm, parseTransform(c.getAttribute('transform')));
+            const d = [...c.children].map(e => { const k = e.nodeName.toLowerCase() === 'use' ? hrefOf(e) : e, dd = k ? elD(k) : ''; return dd ? mapD(dd, mmul(m0, parseTransform(e.getAttribute('transform')))) : ''; }).filter(Boolean).join(' '); return d ? {id: uid(), type: 'svgpath', name: 'Découpe', d, fill: '#000000', stroke: 'none', sw: 0} : null; };
+        const PROPS = ['fill', 'stroke', 'stroke-width', 'opacity', 'fill-opacity', 'stroke-opacity', 'fill-rule', 'display', 'visibility', 'font-size', 'font-family', 'font-weight', 'font-style', 'letter-spacing', 'text-anchor', 'dominant-baseline', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'paint-order', 'color', 'clip-path'];
+        const titleOf = el => { const t = [...el.children].find(c => c.nodeName.toLowerCase() === 'title'); return t ? String(t.textContent || '').split('\n')[0].trim() : ''; };
+        const nameOf = el => (el.getAttribute('data-pn') || titleOf(el) || el.getAttribute('id') || '').slice(0, 60);
+        const own = el => ({...(el.getAttribute('class') || '').split(/\s+/).filter(Boolean).reduce((o, c) => ({...o, ...(cls[c] || {})}), {}), ...Object.fromEntries(PROPS.filter(k => el.hasAttribute(k)).map(k => [k, el.getAttribute(k)])), ...styleMap(el.getAttribute('style'))});
+        const px = (v, size) => { const s = String(v ?? '').trim(), n = parseFloat(s); return Number.isFinite(n) ? (/em$/i.test(s) ? n * size : n) : 0; };
+        /** un texte : une ligne, plusieurs lignes (tspan), des morceaux de styles différents, ou le long d'un tracé */
+        function putText(el, mm, st, into) {
+            const k = detOf(mm), rot = rotOf(mm), raw = parseFloat(st['font-size']) || 16, F = s => ({font: font(s['font-family'] || 'Georgia'), bold: /bold|[6-9]00/.test(s['font-weight'] || ''), ...(/italic|oblique/.test(s['font-style'] || '') ? {italic: true} : {}), ...(num(s['letter-spacing']) ? {ls: n2(px(s['letter-spacing'], raw) * k)} : {}), fill: paint(s.fill, s.color) ?? '#000000', sw: 0,
+                ...(/stroke/.test(s['paint-order'] || '') && (paint(s.stroke, s.color) ?? 'none') !== 'none' ? {halo: paint(s.stroke, s.color)} : {}), ...(num(s.opacity, 1) * num(s['fill-opacity'], 1) < 1 ? {op: n2(clamp(num(s.opacity, 1) * num(s['fill-opacity'], 1), 0, 1))} : {})});
+            const al = {middle: 'middle', end: 'end'}[st['text-anchor']] || 'start', tidy = s => String(s || '').replace(/[ \t\r\n]+/g, ' '), nm = nameOf(el);
+            const tp = [...el.querySelectorAll('*')].find(c => c.nodeName.toLowerCase() === 'textpath'), path = tp && hrefOf(tp), size = clamp(raw * k, 2, 2000);
+            if (path && K()) { const t = tidy(tp.textContent).trim(), one = t && dToPts(mapD(elD(path), mmul(mm, parseTransform(path.getAttribute('transform'))))); if (one) { const inner = {...st, ...own(tp)}, so = tp.getAttribute('startOffset') || '0', L = pathLen({pts: one.pts, closed: one.closed}) || 1, sh = [...tp.children].find(c => c.hasAttribute('dy'));
+                into.push({id: uid(), type: 'textpath', name: nm || t.slice(0, 30), text: t, pts: one.pts, ...(one.closed ? {closed: true} : {}), size, ...F(inner), align: {middle: 'middle', end: 'end'}[inner['text-anchor']] || al, start: n2(/%$/.test(so) ? parseFloat(so) || 0 : (parseFloat(so) || 0) * k / L * 100), offset: n2(-(px(el.getAttribute('dy'), raw) + (sh ? px(sh.getAttribute('dy'), raw) : 0)) * k)}); return; } }
+            // des morceaux : [{t, st, x?, dy}] ; un tspan qui a son x commence une ligne
+            const runs = []; const go = (n, s) => { for (const c of n.childNodes) { if (c.nodeType === 3 || c.nodeType === 4) { const t = tidy(c.nodeValue); if (t && (t.trim() || runs.length)) runs.push({t, st: s}); } else if (c.nodeType === 1 && /^(tspan|a)$/i.test(c.nodeName)) { const at = runs.length; go(c, {...s, ...own(c)}); if (runs[at]) { if (c.hasAttribute('x') && runs[at].x === undefined) runs[at].x = parseFloat(c.getAttribute('x')) || 0; if (c.hasAttribute('y')) runs[at].y = parseFloat(c.getAttribute('y')) || 0; runs[at].dy = (runs[at].dy || 0) + px(c.getAttribute('dy'), raw); runs[at].dx = (runs[at].dx || 0) + px(c.getAttribute('dx'), raw); } } } }; go(el, st);
+            if (!runs.length) return; const x0 = (parseFloat(el.getAttribute('x')) || 0) + px(el.getAttribute('dx'), raw); let y = (parseFloat(el.getAttribute('y')) || 0) + px(el.getAttribute('dy'), raw); const bl = String(st['dominant-baseline'] || ''), up = /middle|central/.test(bl) ? .35 : /hanging|before-edge|text-top/.test(bl) ? .78 : /after-edge|ideographic|text-bottom/.test(bl) ? -.2 : 0; y += up * raw;
+            const lines = []; runs.forEach((r, i) => { if (r.y !== undefined) y = r.y + up * raw; if (r.dy) y += r.dy; if (!i || r.x !== undefined || r.dy) lines.push({x: (r.x !== undefined ? r.x : i ? lines[lines.length - 1].x : x0) + (r.dx || 0), y, runs: [r]}); else lines[lines.length - 1].runs.push(r); });
+            lines.forEach(l => { l.runs[0].t = l.runs[0].t.replace(/^ /, ''); const z = l.runs[l.runs.length - 1]; z.t = z.t.replace(/ $/, ''); }); const good = lines.filter(l => l.runs.some(r => r.t)); if (!good.length) return;
+            const same = (a, b) => ['fill', 'font-weight', 'font-style', 'font-size', 'font-family'].every(p => (a[p] ?? '') === (b[p] ?? '')), plain = good.every(l => l.runs.every(r => same(r.st, st)));
+            const put = (t, x, yy, s, align, n = 1) => { const sz = clamp((parseFloat(s['font-size']) || raw) * k, 2, 2000), o = {id: uid(), type: 'text', name: (nm || t).slice(0, 40), text: t.slice(0, 2000), size: sz, ...F(s), align}; let X = mm[0] * x + mm[2] * yy + mm[4], Y = mm[1] * x + mm[3] * yy + mm[5];
+                // un texte tourné ici tourne autour du milieu de sa boîte : on le pose pour que son point d'attache tombe au même endroit
+                if (rot) { const w = measure(t, o), h = sz * 1.2 * n, vx = (align === 'middle' ? w / 2 : align === 'end' ? w : 0) - w / 2, vy = sz - h / 2, c = Math.cos(rot * Math.PI / 180), q = Math.sin(rot * Math.PI / 180); X += vx - (c * vx - q * vy); Y += vy - (q * vx + c * vy); o.rot = n2(rot); }
+                return {...o, x: n2(X), y: n2(Y)}; };
+            const gap = good.length > 1 ? (good[good.length - 1].y - good[0].y) / (good.length - 1) : 0, regular = good.length === 1 || good.every((l, i) => Math.abs(l.x - good[0].x) < .5 && Math.abs(l.y - good[0].y - gap * i) < .5) && Math.abs(gap - raw * 1.2) * (good.length - 1) <= raw * .3;
+            if (plain && regular) { into.push(put(good.map(l => l.runs.map(r => r.t).join('')).join('\n'), good[0].x, good[0].y, st, al, good.length)); return; }
+            const parts = []; good.forEach(l => { if (l.runs.every(r => same(r.st, l.runs[0].st))) { parts.push(put(l.runs.map(r => r.t).join(''), l.x, l.y, l.runs[0].st, al)); return; }
+                const ws = l.runs.map(r => measure(r.t, {size: parseFloat(r.st['font-size']) || raw, ...F(r.st)})), W = ws.reduce((a, b) => a + b, 0); let x = l.x - (al === 'middle' ? W / 2 : al === 'end' ? W : 0); l.runs.forEach((r, i) => { if (r.t.trim()) parts.push(put(r.t, x, l.y, r.st, 'start')); x += ws[i]; }); });
+            if (parts.length > 1) into.push({id: uid(), type: 'group', name: nm || parts[0].name, children: parts}); else into.push(...parts);
+        }
+        function walk(el, m, inh, into, depth = 0) {
+            if (++count > IMPORT_MAX) { left++; return; }
             const tag = el.nodeName.toLowerCase();
-            if (['defs', 'style', 'script', 'clippath', 'mask', 'symbol', 'metadata', 'title', 'desc', 'lineargradient', 'radialgradient', 'pattern', 'filter', 'foreignobject'].includes(tag)) return;
-            const own = {...(el.getAttribute('class') || '').split(/\s+/).filter(Boolean).reduce((o, c) => ({...o, ...(cls[c] || {})}), {}), ...Object.fromEntries(['fill', 'stroke', 'stroke-width', 'opacity', 'fill-opacity', 'fill-rule', 'display', 'visibility', 'font-size', 'font-family', 'font-weight'].filter(k => el.hasAttribute(k)).map(k => [k, el.getAttribute(k)])), ...styleMap(el.getAttribute('style'))};
-            const st = {...inh, ...own}; if (st.display === 'none' || st.visibility === 'hidden') return;
-            const mm = mmul(m, parseTransform(el.getAttribute('transform')));
-            if (tag === 'g' || tag === 'svg' || tag === 'a') { const kids = []; [...el.children].forEach(c => walk(c, mm, st, kids)); if (kids.length > 1 && tag === 'g') into.push({id: uid(), type: 'group', name: el.getAttribute('id')?.slice(0, 40) || 'Groupe', children: kids}); else into.push(...kids); return; }
-            const det = Math.sqrt(Math.abs(mm[0] * mm[3] - mm[1] * mm[2])) || 1;
-            if (tag === 'text') { const t = (el.textContent || '').trim().slice(0, 2000); if (!t) return; const x = parseFloat(el.getAttribute('x')) || 0, y = parseFloat(el.getAttribute('y')) || 0;
-                into.push({id: uid(), type: 'text', name: t.slice(0, 30), text: t, x: mm[0] * x + mm[2] * y + mm[4], y: mm[1] * x + mm[3] * y + mm[5], size: clamp((parseFloat(st['font-size']) || 16) * det, 2, 2000), font: font(st['font-family'] || 'Georgia'), bold: /bold|[6-9]00/.test(st['font-weight'] || ''), fill: paint(st.fill) ?? '#000000', sw: 0}); return; }
+            if (depth > 200 || ['defs', 'style', 'script', 'clippath', 'mask', 'symbol', 'metadata', 'title', 'desc', 'lineargradient', 'radialgradient', 'pattern', 'filter', 'foreignobject'].includes(tag) && !(tag === 'symbol' && inh.__use)) return;
+            const mine = own(el), {opacity: _o, 'clip-path': _c, display: _d, __use: _u, ...pass} = inh, st = {...pass, opacity: '1', ...mine}; if (st.display === 'none' || st.visibility === 'hidden') return;
+            let mm = mmul(m, parseTransform(el.getAttribute('transform')));
+            const clip = st['clip-path'] ? clipOf(el, st, mm) : null, add = kids => { if (!kids.length) return; if (!clip) { into.push(...kids); return; } const only = kids.length === 1 && kids[0].type === 'group' && !kids[0].clip ? kids[0] : null; if (only) { only.clip = clip; into.push(only); } else into.push({id: uid(), type: 'group', name: nameOf(el) || kids[0].name || 'Groupe', children: kids, clip}); };
+            if (tag === 'use') { const r = hrefOf(el); if (!r || r.contains(el)) return; const kids = []; walk(r, mmul(mm, [1, 0, 0, 1, parseFloat(el.getAttribute('x')) || 0, parseFloat(el.getAttribute('y')) || 0]), {...st, opacity: undefined, __use: 1}, kids, depth + 1); add(kids); return; }
+            if (tag === 'g' || tag === 'svg' || tag === 'a' || tag === 'symbol' || tag === 'switch') {
+                if (tag === 'svg' && el !== root) { const v = (el.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number), w = parseFloat(el.getAttribute('width')), h = parseFloat(el.getAttribute('height')); mm = mmul(mm, [1, 0, 0, 1, parseFloat(el.getAttribute('x')) || 0, parseFloat(el.getAttribute('y')) || 0]); if (v.length === 4 && v[2] > 0 && v[3] > 0) { const s = w > 0 && h > 0 ? Math.min(w / v[2], h / v[3]) : 1; mm = mmul(mm, [s, 0, 0, s, -v[0] * s, -v[1] * s]); } }
+                const kids = [], nm = nameOf(el), op = clamp(num(st.opacity, 1), 0, 1), piece = el.hasAttribute('data-pc') || el.hasAttribute('data-pn') || !!titleOf(el); [...el.children].forEach(c => walk(c, mm, {...st, opacity: undefined, 'clip-path': undefined}, kids, depth + 1)); if (!kids.length) return;
+                if (tag !== 'svg' && tag !== 'a' && (kids.length > 1 || op < 1 && kids[0].type === 'group')) { add([{id: uid(), type: 'group', name: nm || 'Groupe', children: kids, ...(op < 1 ? {op: n2(op)} : {})}]); return; }
+                if (op < 1) kids.forEach(o => { o.op = n2(num(o.op, 1) * op); }); if (piece && kids.length === 1 && nm) kids[0].name = nm; add(kids); return;
+            }
+            const det = detOf(mm), rot = rotOf(mm), bag = [];
+            if (tag === 'text') { putText(el, mm, st, bag); add(bag); return; }
             if (tag === 'image') { const href = el.getAttribute('href') || el.getAttribute('xlink:href') || ''; if (!/^data:image\/(png|jpeg|webp|gif);base64,/.test(href) || !imgOk(href)) return;
-                const x = parseFloat(el.getAttribute('x')) || 0, y = parseFloat(el.getAttribute('y')) || 0, w = parseFloat(el.getAttribute('width')) || 0, h = parseFloat(el.getAttribute('height')) || 0;
-                into.push({id: uid(), type: 'image', name: 'Image', src: href, x: mm[0] * x + mm[4], y: mm[3] * y + mm[5], w: w * Math.abs(mm[0]), h: h * Math.abs(mm[3])}); return; }
+                let x = parseFloat(el.getAttribute('x')) || 0, y = parseFloat(el.getAttribute('y')) || 0, w = parseFloat(el.getAttribute('width')) || 0, h = parseFloat(el.getAttribute('height')) || 0; const par = el.getAttribute('preserveAspectRatio') || 'xMidYMid meet', nat = /none/.test(par) ? null : imgSize(href); if (!w && nat) w = nat[0]; if (!h && nat) h = nat[1]; const fr = {x, y, w, h}; let cut = null;
+                if (nat && nat[0] > 0 && nat[1] > 0 && w > 0 && h > 0) { const s = /slice/.test(par) ? Math.max(w / nat[0], h / nat[1]) : Math.min(w / nat[0], h / nat[1]), nw = nat[0] * s, nh = nat[1] * s, ax = /xMin/.test(par) ? 0 : /xMax/.test(par) ? 1 : .5, ay = /YMin/.test(par) ? 0 : /YMax/.test(par) ? 1 : .5; if (/slice/.test(par) && (nw > w + .5 || nh > h + .5)) cut = {id: uid(), type: 'svgpath', name: 'Découpe', d: mapD(`M${fr.x} ${fr.y}H${fr.x + w}V${fr.y + h}H${fr.x}Z`, mm), fill: '#000000', stroke: 'none', sw: 0}; x += (w - nw) * ax; y += (h - nh) * ay; w = nw; h = nh; }
+                const sx = Math.hypot(mm[0], mm[1]) || 1, sy = Math.hypot(mm[2], mm[3]) || 1, cx = mm[0] * (x + w / 2) + mm[2] * (y + h / 2) + mm[4], cy = mm[1] * (x + w / 2) + mm[3] * (y + h / 2) + mm[5], op = clamp(num(st.opacity, 1), 0, 1);
+                const o = {id: uid(), type: 'image', name: nameOf(el) || 'Image', src: href, x: n2(cx - w * sx / 2), y: n2(cy - h * sy / 2), w: n2(w * sx), h: n2(h * sy), ...(rot ? {rot: n2(rot)} : {}), ...(op < 1 ? {op: n2(op)} : {})}; add(cut ? [{id: uid(), type: 'group', name: o.name, children: [o], clip: cut}] : [o]); return; }
             const d = elD(el); if (!d || !K()) return;
-            const tx = K().pathStr(K().absPath(d).map(([c, ...v]) => { const o = [c]; for (let k = 0; k < v.length; k += 2) o.push(mm[0] * v[k] + mm[2] * v[k + 1] + mm[4], mm[1] * v[k] + mm[3] * v[k + 1] + mm[5]); return o; }));
-            if (!tx) return;
-            const fill = paint(st.fill) ?? '#000000', op = clamp(num(st.opacity, 1) * num(st['fill-opacity'], 1), 0, 1);
-            const o = {id: uid(), type: 'svgpath', name: tag === 'path' ? 'Tracé' : tag, d: tx, fill, stroke: paint(st.stroke) ?? 'none', sw: paint(st.stroke) && paint(st.stroke) !== 'none' ? clamp(num(st['stroke-width'], 1) * det, 0, 500) : 0, evenodd: st['fill-rule'] === 'evenodd', op};
+            const tx = mapD(d, mm); if (!tx) return;
+            const fill = paint(st.fill, st.color) ?? '#000000', line = paint(st.stroke, st.color) ?? 'none', sw = line !== 'none' ? clamp(num(st['stroke-width'], 1) * det, 0, 500) : 0, all = clamp(num(st.opacity, 1), 0, 1), fa = clamp(num(st['fill-opacity'], 1), 0, 1), sa = clamp(num(st['stroke-opacity'], 1), 0, 1);
+            const o = {id: uid(), type: 'svgpath', name: nameOf(el) || (tag === 'path' ? 'Tracé' : tag), d: tx, fill, stroke: line, sw, evenodd: st['fill-rule'] === 'evenodd', cap: ['round', 'square'].includes(st['stroke-linecap']) ? st['stroke-linecap'] : 'butt', join: ['round', 'bevel'].includes(st['stroke-linejoin']) ? st['stroke-linejoin'] : 'miter'};
+            const dash = sw ? dashOf(st['stroke-dasharray'], num(st['stroke-width'], 1)) : ''; if (dash) o.dash = dash;
+            const ref = refOf(st.fill), bx = ref ? segsBox(K().absPath(d)) : null, g = ref && bx ? gradFor(ref, bx, rot) : null, pt = ref && !g ? patFor(ref, det) : null; if (g) o.grad = g; if (pt) o.pat = pt;
+            // un fond transparent sous un trait plein : la transparence reste au fond seul
+            if (fill !== 'none' && fa < 1 && sw && sa >= 1 && !o.pat) { if (o.grad) o.grad.stops.forEach(s => { s.a = n2(s.a * fa); }); else o.grad = {type: 'linear', angle: 0, stops: [{o: 0, c: fill, a: n2(fa)}, {o: 1, c: fill, a: n2(fa)}]}; o.op = n2(all); } else o.op = n2(all * (fill !== 'none' ? fa : sa));
             const one = dToPts(tx); if (one) { o.type = 'path'; o.pts = one.pts; o.closed = one.closed; delete o.d; }
-            into.push(o);
+            add([o]);
         }
         walk(root, base, {}, out);
+        if (left) Object.defineProperty(out, 'left', {value: left});
         return out;
     }
 
@@ -530,7 +613,7 @@
         return {obj: blason, blazon: txt.replace(/\s+/g, ' ').trim() + '.'};
     }
 
-    ext.vectorInternals = {boxPts, ptsD, shapeD, box, rbox, mapObj, toPath, dToPts, objSvg, docSvg, traceMask, rasterOp, vectorizeImage, importSvgText, parseTransform, makeBlason, TINCTURES, ESCUTCHEONS, DIVISIONS, ORDINARIES, CHARGE_KEYS, col, imgOk, unionBox, loopsD};
+    ext.vectorInternals = {boxPts, ptsD, shapeD, box, rbox, mapObj, toPath, dToPts, objSvg, docSvg, traceMask, rasterOp, vectorizeImage, importSvgText, imgSize, parseTransform, makeBlason, TINCTURES, ESCUTCHEONS, DIVISIONS, ORDINARIES, CHARGE_KEYS, col, imgOk, unionBox, loopsD};
 
     /* ═════════ L'éditeur ═════════ */
     const TOOLS = [['select', '➤', 'Sélection', 'V'], ['direct', '⌖', 'Sélection directe (points et poignées)', 'A'], ['pen', '✒️', 'Plume (clic : point, glisser : courbe)', 'P'], ['pencil', '✏️', 'Crayon (à main levée)', 'N'],
@@ -1599,6 +1682,7 @@
             const b = unionBox(objs); if (b && (b.w > doc.w || b.h > doc.h)) { const f = Math.min(doc.w / b.w, doc.h / b.h) * .9; objs.forEach(o => mapObj(o, (x, y) => [(x - b.x) * f, (y - b.y) * f], f)); }
             const b2 = unionBox(objs); if (b2) objs.forEach(o => moveObj(o, (doc.w - b2.w) / 2 - b2.x, (doc.h - b2.h) / 2 - b2.y));
             cur().push(...objs); sel = objs.map(o => o.id); setTool('select'); commit(label);
+            if (objs.left) toast(i18n('Ce dessin a trop de morceaux : {n} n’ont pas été repris.', {n: objs.left}), 'error');
         }
         async function importFile(f) {
             if (!f) return; { const big = window.LCNDA_APP?.mediaLimits?.fileError(f, 'image') ?? (f.size > 100 * 1048576 ? i18n('Fichier trop gros.') : ''); if (big) return toast(big, 'error'); } // 📎 la taille réglée (Réglages → Fichiers des médias)
@@ -1898,5 +1982,5 @@
     const sheetFor = (w, h) => { for (const [a, b] of [[794, 1123], [1123, 1587]]) { if (w <= a && h <= b) return [a, b]; if (w <= b && h <= a) return [b, a]; } return [w, h]; };
 
     ext.openVectorEditor = ctx => openEditor(ctx || {});
-    ext.vectorInternals = {boxPts, ptsD, shapeD, box, rbox, mapObj, toPath, dToPts, objSvg, docSvg, traceMask, rasterOp, vectorizeImage, importSvgText, parseTransform, makeBlason, TINCTURES, ESCUTCHEONS, DIVISIONS, ORDINARIES, CHARGE_KEYS, col, imgOk, unionBox, loopsD, svgCanvas, ringPts, revPts, guideD, pathLen, gradStops, patDef, HATCH, makePdf, sheetSvg, presetBox, paintObj}; // paintObj : ✂ Diviser, 🔪 cutter, 🧽 gomme (heritage-vector-v1b.js)
+    ext.vectorInternals = {boxPts, ptsD, shapeD, box, rbox, mapObj, toPath, dToPts, objSvg, docSvg, traceMask, rasterOp, vectorizeImage, importSvgText, imgSize, parseTransform, makeBlason, TINCTURES, ESCUTCHEONS, DIVISIONS, ORDINARIES, CHARGE_KEYS, col, imgOk, unionBox, loopsD, svgCanvas, ringPts, revPts, guideD, pathLen, gradStops, patDef, HATCH, makePdf, sheetSvg, presetBox, paintObj}; // paintObj : ✂ Diviser, 🔪 cutter, 🧽 gomme (heritage-vector-v1b.js)
 })();

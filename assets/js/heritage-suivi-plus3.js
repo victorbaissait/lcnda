@@ -459,12 +459,12 @@
             {k: 'intensity', label: T('Intensité'), type: 'radios', opts: [['1', T('1 · très douce')], ['2', T('2 · douce')], ['3', T('3 · moyenne')], ['4', T('4 · forte')], ['5', T('5 · très forte')]], value: '3'}, {k: 'ground', label: T('Terrain'), value: '', hint: T('carrière, herbe, forêt…')}, {k: 'note', label: T('Une note'), value: ''}],
             onSubmit: async v => { const m = Math.round(K.num(v.minutes) || 0); if (m <= 0) { toast(T('Donne la durée de la séance (en minutes).'), 'error'); return false; } await saveLog(pet, 'training', v.date, {minutes: m, intensity: Number(v.intensity) || 1, ground: v.ground, note: v.note}); toast(T('Séance notée.'), 'success'); }});
     }
-    function contestDialog(pet, disc0 = '') {
+    function contestDialog(pet, disc0 = '', typed = {}) { // typed : ce qui était déjà tapé quand la discipline change (la fenêtre se rouvre avec ses colonnes)
         const first = disc0 || 'agility', cols = (K.DISCIPLINES[first] || K.DISCIPLINES.autre)[1];
-        formDialog({title: T('🏅 Résultat de concours'), intro: esc(T('Chaque discipline a son barème : seules ses colonnes sont demandées.')),
-            fields: [{k: 'discipline', label: T('Discipline'), type: 'select', opts: Object.entries(K.DISCIPLINES).map(([k, [l]]) => [k, T(l)]), value: first}, {k: 'date', label: T('Date'), type: 'date', value: today(), req: true}, {k: 'event', label: T('Épreuve'), value: ''}, {k: 'place', label: T('Lieu'), value: ''},
-                ...K.CONTEST_COLS.filter(([k]) => cols.includes(k)).map(([k, l]) => ({k, label: T(l), type: 'number', min: 0, value: ''}))],
-            onOpen: dlg => dlg.querySelector('[name="discipline"]')?.addEventListener('change', e => { dlg.close(); contestDialog(pet, e.target.value); }),
+        return formDialog({title: T('🏅 Résultat de concours'), intro: esc(T('Chaque discipline a son barème : seules ses colonnes sont demandées.')),
+            fields: [{k: 'discipline', label: T('Discipline'), type: 'select', opts: Object.entries(K.DISCIPLINES).map(([k, [l]]) => [k, T(l)]), value: first}, {k: 'date', label: T('Date'), type: 'date', value: typed.date || today(), req: true}, {k: 'event', label: T('Épreuve'), value: typed.event || ''}, {k: 'place', label: T('Lieu'), value: typed.place || ''},
+                ...K.CONTEST_COLS.filter(([k]) => cols.includes(k)).map(([k, l]) => ({k, label: T(l), type: 'number', min: 0, value: typed[k] ?? ''}))],
+            onOpen: dlg => dlg.querySelector('[name="discipline"]')?.addEventListener('change', e => { const all = {...typed, ...Object.fromEntries(new FormData(dlg.querySelector('form')))}; dlg.close(); const next = contestDialog(pet, e.target.value, all); if (next && Object.entries(all).some(([k, v]) => !['discipline', 'date'].includes(k) && String(v).trim())) next.dataset.dirty = '1'; }),
             onSubmit: async v => { const data = {discipline: v.discipline, event: v.event, place: v.place}; K.CONTEST_COLS.forEach(([k]) => { if (v[k] !== undefined && v[k] !== '') data[k] = K.num(v[k]); }); await saveLog(pet, 'contest', v.date, data); toast(T('Résultat noté.'), 'success'); }});
     }
     async function storyDialog(pet) {

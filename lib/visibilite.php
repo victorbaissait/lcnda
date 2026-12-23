@@ -178,9 +178,11 @@ function vis_shadow_elements(PDO $pdo, bool $conf = true, bool $masked = true): 
         // une image jointe seulement à une source confidentielle part avec elle (comme pour un événement confidentiel)
         $srcOnly = $conf ? " AND NOT (id IN (SELECT media_id FROM main.media_links WHERE entity_type='source' AND entity_id IN {$c('source')})"
             . " AND id NOT IN (SELECT media_id FROM main.media_links WHERE NOT (entity_type='source' AND entity_id IN {$c('source')})))" : '';
+        // de même une photo rangée seulement à un lieu confidentiel (media.place_id, aucun autre lien)
+        $placeOnly = $conf && vis_has_col($pdo, 'media', 'place_id') ? " AND NOT (COALESCE(place_id,0) IN {$c('place')} AND id NOT IN (SELECT media_id FROM main.media_links))" : '';
         $ownOf = static fn(string $col): string => "NOT ((entity_type IN ('media','medium') AND $col IN $mediaOut) OR (entity_type='source' AND $col IN {$c('source')}) OR (entity_type='place' AND $col IN {$c('place')}))";
         $conds = [
-            'media' => "id NOT IN $mediaOut$srcOnly",
+            'media' => "id NOT IN $mediaOut$srcOnly$placeOnly",
             'media_links' => "media_id NOT IN $mediaOut AND NOT (entity_type='source' AND entity_id IN {$c('source')})",
             'notes' => "id NOT IN {$c('note')} AND " . $ownOf('entity_id'),
             'sources' => "id NOT IN {$c('source')}",
@@ -311,6 +313,21 @@ function vis_guests_set(PDO $pdo, array $d): array
     $hide = !empty($d['hide']) && $d['hide'] !== '0' && $d['hide'] !== 'false';
     $pdo->prepare('INSERT OR REPLACE INTO app_settings(key, value, updated_at) VALUES(?, ?, CURRENT_TIMESTAMP)')->execute([VIS_GUESTS_KEY, json_encode(['hide' => $hide])]);
     return ['hide' => $hide, 'before' => $before];
+}
+
+/**
+ * Ce que cette requête cache : '' si rien n'est filtré. À mettre dans la signature d'un résultat gardé sur le disque : les comptes d'une
+ * table peuvent être les mêmes avec et sans les vues (une personne cachée sans aucun événement), pas le résultat (les noms).
+ */
+function vis_filter_sig(PDO $pdo): string
+{
+    $o = $pdo->query("SELECT name, sql FROM temp.sqlite_master WHERE name IN (SELECT name FROM main.sqlite_master WHERE type='table') ORDER BY name")->fetchAll(PDO::FETCH_KEY_PAIR);
+    if (!$o) { return ''; }
+    foreach ($pdo->query("SELECT name FROM temp.sqlite_master WHERE type='table' AND substr(name, 1, 8)='vis_hid_' ORDER BY name")->fetchAll(PDO::FETCH_COLUMN) as $t) {
+        $o[$t] = $pdo->query("SELECT count(*)||'.'||total(id*(id%97+1)) FROM temp.\"$t\"")->fetchColumn();
+    }
+    if (vis_has_table($pdo)) { $o[VIS_TABLE] = $pdo->query("SELECT count(*)||'.'||COALESCE(max(updated_at),'')||'.'||total(entity_id*(1+confidential+2*masked)) FROM main." . VIS_TABLE)->fetchColumn(); }
+    return md5((string) json_encode($o));
 }
 
 function vis_guests_shadow(PDO $pdo): bool

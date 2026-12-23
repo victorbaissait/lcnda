@@ -82,7 +82,7 @@ function ro_dispatch(PDO $pdo, string $action, bool $isWrite, array $data): neve
 
 function ro_undo_save(PDO $pdo, string $kind, string $summary, array $payload): int
 {
-    $pdo->prepare('INSERT INTO ro_undo(kind, summary, payload_json) VALUES(?,?,?)')->execute([$kind, $summary, json_encode($payload, JSON_UNESCAPED_UNICODE)]);
+    $pdo->prepare('INSERT INTO ro_undo(kind, summary, payload_json) VALUES(?,?,?)')->execute([$kind, $summary, json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)]);
     return (int) $pdo->lastInsertId();
 }
 
@@ -104,6 +104,7 @@ function ro_undo(PDO $pdo, array $data): array
     switch ($row['kind']) {
         case 'replace':
         case 'place_replace':
+            if (!empty($p['merge'])) { require_once __DIR__ . '/lieux_doublons.php'; $n = ld_unmerge_pair($pdo, $p['merge']); break; }
             if (!empty($p['deleted_place'])) { $snap = $p['deleted_place']; $ex = $pdo->prepare('SELECT 1 FROM places WHERE id=?'); $ex->execute([(int) $snap['id']]); if (!$ex->fetchColumn()) { insert_snapshot_row($pdo, 'places', $snap); $n++; } } // le lieu d'abord : les lignes pointent vers lui
             foreach (array_reverse($p['changes'] ?? []) as $c) { $n += ro_set_if($pdo, (string) $c['t'], (string) $c['c'], (int) $c['id'], $c['after'], $c['before']); }
             break;
@@ -142,6 +143,12 @@ function ro_redo(PDO $pdo, array $data): array
     switch ($row['kind']) {
         case 'replace':
         case 'place_replace':
+            if (!empty($p['merge'])) {
+                require_once __DIR__ . '/lieux_doublons.php';
+                $p['merge'] = ld_merge_pair($pdo, (int) $p['merge']['from'], (int) $p['merge']['to'], null, false); $n = count($p['merge']['changes']) + count($p['merge']['deleted']);
+                $pdo->prepare('UPDATE ro_undo SET payload_json=? WHERE id=?')->execute([json_encode($p, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE), (int) $row['id']]);
+                break;
+            }
             foreach ($p['changes'] ?? [] as $c) { $n += ro_set_if($pdo, (string) $c['t'], (string) $c['c'], (int) $c['id'], $c['before'], $c['after']); }
             if (!empty($p['deleted_place'])) { $pdo->prepare('DELETE FROM places WHERE id=? AND NOT EXISTS (SELECT 1 FROM events WHERE place_id=?)')->execute([(int) $p['deleted_place']['id'], (int) $p['deleted_place']['id']]); }
             break;
@@ -655,17 +662,23 @@ function ro_place_replace_apply(PDO $pdo, array $data): array
     $from = safe_int($data['from'] ?? 0); $to = safe_int($data['to'] ?? 0);
     if (!$from || !$to || $from === $to) { throw new RuntimeException('Choisis deux lieux différents.'); }
     $a = ro_place_row($pdo, $from); $b = ro_place_row($pdo, $to);
+    if (!empty($data['delete_from']) && $data['delete_from'] !== '0') { // le lieu s'en va : tout ce qui le désigne (étiquettes, notes, parcelles, sources…) passe à l'autre
+        require_once __DIR__ . '/lieux_doublons.php';
+        $m = ld_merge_pair($pdo, $from, $to, null, false); $n = count($m['changes']) + count($m['deleted']);
+        $summary = sprintf('Lieu « %s » remplacé par « %s » (%d)', $a['name'], $b['name'], $n);
+        $undoId = ro_undo_save($pdo, 'place_replace', $summary, ['merge' => $m]);
+        log_change($pdo, 'place', $from, 'update', $summary, ['place' => $a, 'rows' => $n], ['place_id' => $to]);
+        return ['count' => $n, 'deleted' => true, 'undo_id' => $undoId];
+    }
     $changes = [];
     foreach (ro_place_tables($pdo) as $t) {
         foreach ($pdo->query("SELECT id FROM {$t} WHERE place_id=" . $from)->fetchAll(PDO::FETCH_COLUMN) as $rid) { $changes[] = ['t' => $t, 'c' => 'place_id', 'id' => (int) $rid, 'before' => $from, 'after' => $to]; }
         $pdo->exec("UPDATE OR IGNORE {$t} SET place_id=" . $to . ' WHERE place_id=' . $from); // OR IGNORE : une ligne que le lieu gardé a déjà (population de la même année…) reste au lieu remplacé au lieu de « UNIQUE constraint failed »
     }
-    $deleted = null;
-    if (!empty($data['delete_from']) && $data['delete_from'] !== '0') { $deleted = $a; $pdo->prepare('DELETE FROM places WHERE id=?')->execute([$from]); }
     $summary = sprintf('Lieu « %s » remplacé par « %s » (%d)', $a['name'], $b['name'], count($changes));
-    $undoId = ro_undo_save($pdo, 'place_replace', $summary, ['changes' => $changes, 'deleted_place' => $deleted]);
+    $undoId = ro_undo_save($pdo, 'place_replace', $summary, ['changes' => $changes]);
     log_change($pdo, 'place', $from, 'update', $summary, ['place' => $a, 'rows' => count($changes)], ['place_id' => $to]);
-    return ['count' => count($changes), 'deleted' => (bool) $deleted, 'undo_id' => $undoId];
+    return ['count' => count($changes), 'deleted' => false, 'undo_id' => $undoId];
 }
 
 /* ═════ 🏷 Étiquettes : règles automatiques ═════ */

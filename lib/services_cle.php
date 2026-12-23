@@ -92,6 +92,8 @@ function svk_options_patch(PDO $pdo, array $patch): array
             if ($k === 's3_prefix') { $s = trim((string) preg_replace('/[^A-Za-z0-9_\/-]/', '', $s), '/'); }
             if ($k === 's3_region' && !preg_match('/^[a-z0-9-]{1,40}$/', $s)) { $s = 'us-east-1'; }
             if ($k === 'host' && $s !== '' && !preg_match('/^[A-Za-z0-9.-]{1,253}$|^\[[0-9a-fA-F:]+\]$|^\d{1,3}(\.\d{1,3}){3}$/', $s)) { throw new LcndaBadInput(i18n_t('Nom de serveur invalide.')); }
+            // une autre adresse, un autre agenda : ce qui a été envoyé à l'ancien n'est pas dans le nouveau
+            if ($svc === 'caldav' && $k === 'url' && $s !== $o[$svc][$k] && db_table_exists($pdo, 'svk_caldav')) { $pdo->exec('DELETE FROM svk_caldav'); }
             $o[$svc][$k] = $s;
         }
     }
@@ -367,6 +369,7 @@ function svk_escr_req(array $c, string $method, string $path, mixed $body = null
     $r = svk_http(['method' => $method, 'url' => $url, 'hosts' => [$c['host']], 'private_ok' => $c['private_ok'], 'max' => 8 * 1024 * 1024, 'timeout' => 120, 'headers' => $h, 'body' => $body]);
     if ($r['code'] < 200 || $r['code'] >= 300) { throw new RuntimeException(svk_http_error($r['code'])); }
     $j = json_decode($r['body'], true);
+    if (!is_array($j) && ($method === 'GET' || trim($r['body']) !== '')) { throw new RuntimeException(i18n_t('Réponse illisible du service.')); }
     return is_array($j) ? $j : [];
 }
 

@@ -87,6 +87,11 @@ const PHP = JSON.parse(run(`require 'lib/bootstrap.php'; require 'tests/api_func
     $out['goals'] = dashplus_goal_values($pdo);
     $out['progress'] = dashboard_sosa_progress($pdo);
     $out['dab_beaupere'] = daboville_positions($pdo, 4)['positions'];
+    require_once APP_ROOT . '/lib/cousinade.php'; require_once APP_ROOT . '/lib/question_more.php';
+    $g = cous_graph($pdo);
+    $out['cous_parents'] = ['1' => array_map('intval', array_keys($g['parents'][1] ?? [])), '12' => array_map('intval', array_keys($g['parents'][12] ?? []))];
+    $out['cous_kids_beaupere'] = array_map('intval', array_keys($g['kids'][4] ?? []));
+    $out['qm_parents_1'] = array_values(array_unique(qm_parents($pdo, 1)));
     $out['dab_mere'] = daboville_positions($pdo, 3)['positions'];
     $out['f_cousins'] = filiation_kinship($pdo, ${e1}, ${f1});
     $out['f_doubles'] = filiation_kinship($pdo, ${k1}, ${k2});
@@ -251,6 +256,14 @@ t('9. 🔢 d’Aboville : un beau-fils n’est pas un descendant', () => {
     const mere = Object.entries(PHP.dab_mere).map(([n, id]) => [n, Number(id)]);
     assert.deepEqual(mere.find(x => x[1] === 1), ['1.1', 1], 'depuis la mère : son enfant de sang porte 1.1');
     assert.equal(mere.some(x => x[1] === 12), false, 'son beau-fils (step des deux côtés) n’a pas de numéro');
+});
+
+t('10. 🎉 Cousinade : la même famille que « Quel lien ? » (pas les beaux-enfants)', () => {
+    const n = l => [...l].sort((x, y) => x - y);
+    assert.deepEqual(n(PHP.cous_parents['1']), [2, 3, 5, 6], 'parents de sang et d’adoption, jamais le beau-père (4)');
+    assert.deepEqual(n(PHP.cous_parents['1']), n(PHP.qm_parents_1), 'la cousinade et la question « Quel lien ? » d’accord');
+    assert.deepEqual(PHP.cous_parents['12'], [], 'deux beaux-parents : aucun ascendant');
+    assert.deepEqual(PHP.cous_kids_beaupere, [], 'le beau-père n’a aucun descendant à inviter');
 });
 
 fs.rmSync(dir, {recursive: true, force: true});

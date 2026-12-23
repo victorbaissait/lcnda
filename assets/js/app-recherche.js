@@ -627,6 +627,7 @@
     function archiveDigestCsvTemplate(){
         return 'ville;commune_liee;departement;region;archives;cote;lien_archive;periode;type_acte;modele;etat;ce_que_je_cherche;ce_que_j_ai_trouve;annotation;prenom;nom;page;adresse;foyer;age;profession\nVulaines-sur-Seine;;Seine-et-Marne;Ile-de-France;AD 77;6 M 24;https://archives.example;1921;recensement;recensement;a_faire;Famille Martin;;;Jean;Martin;42;Rue de la Mairie;12;42 ans;Cultivateur';
     }
+    const ARCHIVE_DIGEST_CSV_COLUMNS=['ville','commune','commune_liee','ville_liee','departement','region','archives','service','cote','registre','lien_archive','url','periode','annee','ce_que_je_cherche','cherche','ce_que_j_ai_trouve','trouve','annotation','note','prenom','nom','nom_releve'];
     function parseDelimitedCsv(text){
         const delimiter=(text.match(/;/g)||[]).length>=(text.match(/,/g)||[]).length?';':',';
         const rows=[];let row=[],cell='',quoted=false;
@@ -672,18 +673,22 @@
         $('[data-download-archive-digest-csv]',dialog).addEventListener('click',()=>{const blob=new Blob([archiveDigestCsvTemplate()],{type:'text/csv;charset=utf-8'});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='modele-depouillement.csv';link.click();URL.revokeObjectURL(link.href);});
         form.addEventListener('submit',async event=>{
             event.preventDefault();const file=form.elements.file.files?.[0];if(!file)return;
-            const rows=parseDelimitedCsv(await file.text());if(!rows.length){status.textContent='Aucune ligne exploitable trouvée.';return;}
-            form.querySelector('button[type="submit"]').disabled=true;let imported=0,people=0,failed=0;
+            // les accents d'un CSV d'Excel (Windows-1252, UTF-16) ; une ligne sans aucune colonne du modèle (autre tableau, image…) n'est pas un dépouillement
+            const all=parseDelimitedCsv(window.LCNDA_SHEET?.decodeBytes?window.LCNDA_SHEET.decodeBytes(await file.arrayBuffer()).text:await file.text()),rows=all.filter(item=>ARCHIVE_DIGEST_CSV_COLUMNS.some(name=>item[name]));
+            if(!rows.length){status.textContent=i18n('Aucune ligne exploitable trouvée.');return;}
+            form.querySelector('button[type="submit"]').disabled=true;let imported=0,people=0,failed=all.length-rows.length;const ids=[];
             for(const item of rows){
                 try{
                     const type=archiveDigestCsvType(item.type_acte||item.type||'');
                     const payload={city_name:item.ville||item.commune||'',city_alias:item.commune_liee||item.ville_liee||'',department:item.departement||'',region:item.region||'',archive_service:item.archives||item.service||'',archive_reference:item.cote||item.registre||'',archive_url:item.lien_archive||item.url||'',year_text:item.periode||item.annee||'',record_type:type,template_key:archiveDigestCsvTemplateKey(item.modele||'',type),status:archiveDigestCsvStatus(item.etat||''),searched:item.ce_que_je_cherche||item.cherche||'',found:item.ce_que_j_ai_trouve||item.trouve||'',notes:item.annotation||item.note||'',pages_json:'[]'};
-                    const saved=await api('save_archive_digest',{}, {method:'POST',body:payload}); imported++;
+                    const saved=await api('save_archive_digest',{}, {method:'POST',body:payload}); imported++;if(saved.result?.id)ids.push(saved.result.id);
                     if((item.prenom||item.nom||item.nom_releve)&&saved.result?.id){await api('save_archive_digest_person',{}, {method:'POST',body:{archive_digest_id:saved.result.id,first_name:item.prenom||'',last_name:item.nom||item.nom_releve||'',page_number:item.page||'',address:item.adresse||'',household_key:item.foyer||'',age_text:item.age||'',occupation:item.profession||''}});people++;}
                 }catch(_){failed++;}
                 status.textContent=i18n(failed?'Import : {done}/{total}, {people}, {failed}.':'Import : {done}/{total}, {people}.',{done:imported,total:plural(rows.length,'suivi'),people:plural(people,'personne relevée','personnes relevées'),failed:failed?plural(failed,'ligne ignorée','lignes ignorées'):''});
             }
-            toast(plural(imported,'dépouillement importé','dépouillements importés')+'.');dialog.close();await renderResearch();
+            dialog.close();await renderResearch();const message=plural(imported,'dépouillement importé','dépouillements importés')+'.';
+            if(!ids.length)return toast(message);
+            window.LCNDA_APP.undoToast(message,{undo:async()=>{for(const id of ids)await api('ro_digest_trash',{}, {method:'POST',body:{id}});if(state.module==='recherche'&&state.researchKind==='archive_digest')await renderResearch();}});
         });
         dialog.addEventListener('close',()=>dialog.remove());dialog.showModal();
     }

@@ -655,6 +655,7 @@ function iael_models(array $d): array
     iael_journal_add(['at' => date('c'), 'provider' => $pid, 'label' => $p['label'], 'host' => (string) parse_url(iael_endpoint($cfg, 'models'), PHP_URL_HOST), 'model' => '', 'task' => 'modeles', 'in' => 0, 'out' => 0, 'cost' => 0.0, 'estimated' => false, 'ok' => $r['ok'], 'code' => (int) ($r['code'] ?? 0)]);
     if (!$r['ok']) { throw new RuntimeException(iael_error_text($r, $key)); }
     $j = json_decode((string) $r['raw'], true);
+    if (!is_array($j)) { throw new RuntimeException(i18n_t('Réponse illisible du service.')); } // une page web (mauvaise adresse) : la liste d'avant reste
     $ids = [];
     foreach ((array) (is_array($j) ? ($j['data'] ?? $j['models'] ?? []) : []) as $m) { $id = is_array($m) ? iael_str($m['id'] ?? '', 120) : ''; if (iael_model_ok($id)) { $ids[] = $id; } if (count($ids) >= 200) { break; } }
     $all = iael_config(true); $all['models'][$pid] = array_values(array_unique($ids));

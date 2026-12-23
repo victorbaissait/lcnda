@@ -649,7 +649,7 @@ function website_avA_dispatch(PDO $pdo, bool $isWrite, array $q): never
             foreach ($b['files'] as $path => $bytes) { $zip->addFromString((string) $path, $bytes); }
             $zip->close();
             header('Content-Type: application/zip');
-            header('Content-Disposition: attachment; filename="' . website_slug($row['name']) . '-' . website_slug($br['name']) . '-' . date('Y-m-d') . '.zip"');
+            header('Content-Disposition: attachment; filename="' . website_slug(website_redact($pdo, (string) $row['name'])[0]) . '-' . website_slug(website_redact($pdo, (string) $br['name'])[0]) . '-' . date('Y-m-d') . '.zip"');
             header('Content-Length: ' . filesize($tmp)); header('Cache-Control: no-store, private'); header('X-Content-Type-Options: nosniff');
             readfile($tmp); @unlink($tmp);
             exit;

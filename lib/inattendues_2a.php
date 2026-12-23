@@ -206,7 +206,8 @@ function i2a_book_upload(PDO $pdo, ?array $file, array $d): array
     if ($old) { $pdo->prepare("UPDATE i2a_books SET removed_at='' WHERE id=?")->execute([$old]); return ['id' => $old, 'dup' => true]; }
     $dir = MEDIA_DIR . '/livres'; if (!is_dir($dir)) { @mkdir($dir, 0775, true); }
     $rel = 'livres/' . substr($hash, 0, 24) . '.' . $kind;
-    if (!@move_uploaded_file($tmp, MEDIA_DIR . '/' . $rel)) { throw new RuntimeException(i18n_t('Enregistrement impossible.')); }
+    require_once __DIR__ . '/fichier_recu.php';
+    if (!received_file_keep($tmp, MEDIA_DIR . '/' . $rel)) { throw new RuntimeException(i18n_t('Enregistrement impossible.')); }
     $title = i2a_txt($d['title'] ?? '', 200); if ($title === '') { $title = i2a_txt(preg_replace('/\.(epub|pdf)$/i', '', (string) ($file['name'] ?? '')) ?? '', 200); }
     $pdo->prepare('INSERT INTO i2a_books(kind, title, author, path, fhash, size) VALUES(?,?,?,?,?,?)')->execute([$kind, $title, i2a_txt($d['author'] ?? '', 200), $rel, $hash, (int) filesize(MEDIA_DIR . '/' . $rel)]);
     return ['id' => (int) $pdo->lastInsertId(), 'dup' => false];

@@ -164,7 +164,8 @@
     }
 
     /* ═════ ＋ options créées ═════ */
-    const customs = () => { const v = lsGet(CUST_KEY, []); return Array.isArray(v) ? v.filter(c => c && c.id) : []; };
+    const isO = x => !!x && typeof x === 'object';
+    const customs = () => { const v = lsGet(CUST_KEY, []); return Array.isArray(v) ? v.filter(c => c && c.id).map(c => (!c.conds || (Array.isArray(c.conds) && c.conds.every(isO)) ? c : {...c, conds: [].concat(c.conds).filter(isO)})) : []; }; // une vue reçue mal faite n'empêche pas la liste de s'afficher
     const setCustoms = list => lsSet(CUST_KEY, list);
     const ICONS = ['⭐', '📍', '🌿', '🔴', '🔵', '🟢', '👪', '⚒', '🏷', '⛪', '⚓', '🌾'];
     const EFFECTS = [['filter', 'Filtrer (garder seulement)'], ['hl', 'Mettre en avant'], ['color', 'Colorer'], ['size', 'Grossir'], ['label', 'Étiqueter'], ['ghost', 'Les autres en fantôme']];
@@ -637,11 +638,12 @@
         let v; try { v = JSON.parse(unb64(code)); } catch (_) { return false; }
         if (!v || v.v !== 1) return false;
         const st = S();
-        VIEW_KEYS.forEach(k => { st[k] = v.s?.[k] ?? (k === 'mapZoom' ? st.mapZoom : k === 'mapSurnameMode' ? 'last_name' : k === 'mapLocationMode' ? 'city' : k === 'mapTag' ? 'all' : k === 'mapDisplay' ? 'markers' : k === 'mapMode' ? 'standard' : ''); });
+        const said = k => (['string', 'number'].includes(typeof v.s?.[k]) ? v.s[k] : null);
+        VIEW_KEYS.forEach(k => { st[k] = said(k) ?? (k === 'mapZoom' ? st.mapZoom : k === 'mapSurnameMode' ? 'last_name' : k === 'mapLocationMode' ? 'city' : k === 'mapTag' ? 'all' : k === 'mapDisplay' ? 'markers' : k === 'mapMode' ? 'standard' : ''); });
         if (Array.isArray(v.c) && isF(v.c[0]) && isF(v.c[1])) st.mapCenter = {lat: v.c[0], lon: v.c[1]};
         if (v.l && typeof v.l === 'object') lsSet(LIN_KEY, v.l);
         if (v.o && typeof v.o === 'object') lsSet(OPT_KEY, v.o);
-        if (Array.isArray(v.x)) { const mine = customs(), ids = new Set(v.x.map(c => c.id)); mine.forEach(c => { c.on = ids.has(c.id); }); v.x.forEach(c => { if (c?.id && !mine.some(m => m.id === c.id)) mine.push({...c, on: true}); }); setCustoms(mine); }
+        if (Array.isArray(v.x)) { const mine = customs(), ids = new Set(v.x.map(c => c?.id)); mine.forEach(c => { c.on = ids.has(c.id); }); v.x.forEach(c => { if (c?.id && !mine.some(m => m.id === c.id)) mine.push({...c, on: true}); }); setCustoms(mine); }
         st.mapTab = 'types'; st.mapKeepCenter = true;
         A().persistUiState?.();
         if (st.module === 'carte') { A().renderSidebar?.(); PARTS().renderMap?.(); } else A().setModule?.('carte');

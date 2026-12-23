@@ -681,7 +681,7 @@
         file?.addEventListener('change', async () => {
             const f0 = file.files?.[0]; file.value = ''; if (!f0) return;
             try {
-                const d = JSON.parse(await f0.text());
+                const d = await f0.text().then(JSON.parse).catch(() => null);
                 if (d?.format !== 'lcnda-modele-tableau' || (!d.data && !d.base)) throw new Error(i18n('Ce fichier n’est pas un modèle de tableau.'));
                 const r = await post('bpb_tpl_save', {name: String(d.name || i18n('Modèle importé')).slice(0, 60), icon: d.icon || '⭐', hint: d.hint || '', ask: d.ask || '', base: d.data ? '' : d.base, data: d.data || null});
                 if (r.error) throw new Error(r.error);

@@ -120,8 +120,9 @@ function photomaps_media_cols(PDO $pdo): array
 
 function photomaps_purge(PDO $pdo): void
 {
-    $pdo->exec("DELETE FROM photo_map_items WHERE deleted_at IS NOT NULL AND deleted_at < datetime('now', '-2 days')");
-    $pdo->exec("DELETE FROM photo_maps WHERE deleted_at IS NOT NULL AND deleted_at < datetime('now', '-2 days')");
+    // 30 jours, comme l’annonce la corbeille commune (lib/corbeille.php, CORB_DAYS)
+    $pdo->exec("DELETE FROM photo_map_items WHERE deleted_at IS NOT NULL AND deleted_at < datetime('now', '-30 days')");
+    $pdo->exec("DELETE FROM photo_maps WHERE deleted_at IS NOT NULL AND deleted_at < datetime('now', '-30 days')");
 }
 
 /* ═══════════════════════ Petits contrôles ═══════════════════════ */
@@ -1027,7 +1028,8 @@ function pm_upload(PDO $pdo, array $post, ?array $files): never
                 $file = $stored . '.jpg'; $kind = 'image';
             } else {
                 $file = $stored . '.' . $outExt;
-                if (!@move_uploaded_file($tmp, MEDIA_DIR . '/' . $file)) { $refused[] = ['name' => $label, 'reason' => 'copie impossible']; continue; }
+                require_once __DIR__ . '/fichier_recu.php';
+                if (!received_file_keep($tmp, MEDIA_DIR . '/' . $file)) { $refused[] = ['name' => $label, 'reason' => 'copie impossible']; continue; }
             }
             $moved[] = MEDIA_DIR . '/' . $file;
             $pending[] = [$name, $label, $kind, $file, $meta];

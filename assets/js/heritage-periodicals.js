@@ -384,7 +384,7 @@
         const fam = i ? famOf(i) : (per0?.family || fam0 || prefs().fam || 'revue'), w = Wf(fam), bf = baseOf(fam), isT = timed(fam);
         const conts = D.periodicals.filter(p => (p.family || 'revue') === fam);
         if (bf === 'revue' && !conts.length) { toast(fam === 'revue' ? i18n('Ajoute d’abord une revue.') : i18n('Ajoute d’abord une « {kind} ».', {kind: w.cont})); return periodicalDialog(null, fam); }
-        const d = i?.data || {}, arts = i ? partsOf(i) : [], vid = i && bf === 'doc' ? videoOf(i) : null, aud = i && bf === 'podcast' ? audioOf(i) : null;
+        const d = i?.data || {}; let arts = i ? partsOf(i) : []; const vid = i && bf === 'doc' ? videoOf(i) : null, aud = i && bf === 'podcast' ? audioOf(i) : null;
         const pid = i?.periodical_id ?? (per0 && (per0.family || 'revue') === fam ? per0.id : (bf === 'revue' ? conts[0].id : 0));
         const one = f => { const c = FIELD_CAT[f.k] || {}, lab = fieldLabel(f, bf), v = c.data || f.k.startsWith('cf_') ? d[f.k] : i?.[f.k], ph = typeof c.ph === 'function' ? c.ph(bf) : c.ph || '';
             if (f.k === 'periodical_id') return field('periodical_id', bf === 'revue' ? w.cont : w.cont + ' (facultatif)', pid, {type: 'select', list: [...(bf === 'revue' ? [] : [[0, '— aucune —']]), ...conts.map(p => [p.id, p.title])]});
@@ -407,14 +407,15 @@
                 <div class="h-pr-playbar"><b data-pr-now>0:00</b><button type="button" class="button small" data-pr-mark>📌 Noter ce moment</button><small class="muted">Le minutage du moment se remplit tout seul.</small></div></div>`
             : bf === 'podcast' ? `<p class="muted h-pr-hint">${i18n('🎧 Pour écouter l’épisode ici et noter ses moments d’un clic, ajoute le fichier audio plus bas. Sinon : écoute-le {where}, puis « ＋ Moment » avec son minutage.', {where: urlAt(d.audio_url, null) ? `<a href="${esc(urlAt(d.audio_url, null))}" target="_blank" rel="noopener">${i18n('en ligne ↗')}</a>` : i18n('où tu veux')})}</p>`
             : `<p class="muted h-pr-hint">${i18n('🎞️ Pour regarder le film ici et capturer ses images d’un clic, ajoute le fichier vidéo plus bas. Sinon : regarde-le {where}, fais une capture d’écran ({keys}), puis « ＋ Moment » et colle-la (⌘V).', {where: urlAt(d.video_url, null) ? `<a href="${esc(urlAt(d.video_url, null))}" target="_blank" rel="noopener">${i18n('en ligne ↗')}</a>` : i18n('où tu veux'), keys: /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '') ? '⌘⇧4' : (window.LCNDA_I18N && window.LCNDA_I18N.lang !== 'fr' ? 'Win+Shift+S' : 'Win+Maj+S')})}</p>`;
+        const artsHead = () => `${isT ? (bf === 'podcast' ? '🎙️' : '🎬') : '📄'} ${esc(w.parts)}${arts.length ? ` (${arts.length})` : ''}`, artsList = () => arts.length ? `<ol class="${isT ? 'is-moments' : ''}">${arts.map(partLine).join('')}</ol>` : `<p class="muted">${esc(w.none)}</p>`;
         const newTitle = {revue: 'Nouveau numéro', livre: 'Nouveau livre', doc: 'Nouveau documentaire', podcast: 'Nouvel épisode'}[fam] || `Nouveau : ${w.item}`;
         ext.openDialog({eyebrow: w.item.toUpperCase(), title: i ? issueName(i) : newTitle, wide: true, labels: ['periodical_issue', i?.labels || []],
             body: `<div class="form-grid">${fields}${field('notes', 'Notes', d.notes, {type: 'textarea', span: true})}</div>
                 <p class="muted h-pr-setnote">Les champs montrés et leur ordre se règlent dans « ⚙️ Réglages » (en haut de la liste).</p>
                 ${linksField(i?.links || [])}
                 ${ext.mediaEditorHtml ? ext.mediaEditorHtml('periodical_issue', i?.id || 0, i?.media || [], roles) : ''}
-                <section class="h-pr-arts"><h3>${isT ? (bf === 'podcast' ? '🎙️' : '🎬') : '📄'} ${esc(w.parts)}${arts.length ? ` (${arts.length})` : ''}</h3>${player}
-                    ${i ? `${arts.length ? `<ol class="${isT ? 'is-moments' : ''}">${arts.map(partLine).join('')}</ol>` : `<p class="muted">${esc(w.none)}</p>`}<div class="page-actions compact"><button type="button" class="button small" data-art-add>＋ ${esc(w.part)}</button><button type="button" class="button small secondary" data-to-atelier>📚 Vers l’Atelier</button></div>` : `<p class="muted">${isT ? i18n('Enregistre d’abord, puis ajoute ses moments.') : bf === 'livre' ? i18n('Enregistre d’abord, puis ajoute ses chapitres et passages.') : i18n('Enregistre d’abord, puis ajoute ses articles.')}</p>`}</section>`,
+                <section class="h-pr-arts"><h3 data-pr-arth>${artsHead()}</h3>${player}
+                    ${i ? `<div data-pr-artl>${artsList()}</div><div class="page-actions compact"><button type="button" class="button small" data-art-add>＋ ${esc(w.part)}</button><button type="button" class="button small secondary" data-to-atelier>📚 Vers l’Atelier</button></div>` : `<p class="muted">${isT ? i18n('Enregistre d’abord, puis ajoute ses moments.') : bf === 'livre' ? i18n('Enregistre d’abord, puis ajoute ses chapitres et passages.') : i18n('Enregistre d’abord, puis ajoute ses articles.')}</p>`}</section>`,
             onOpen: dl => {
                 bindLinks(dl);
                 const video = dl.querySelector('[data-pr-video]');
@@ -426,12 +427,17 @@
                     });
                     dl.querySelector('[data-pr-mark]').addEventListener('click', () => { video.pause(); articleDialog(null, i, {pages: fmtTc(video.currentTime)}); });
                 }
+                const bindArts = () => {
                 dl.querySelectorAll('[data-seek]').forEach(b => b.addEventListener('click', () => { const s = Number(b.dataset.seek); if (b.dataset.seek === '') return;
                     if (video) { video.currentTime = s; video.play().catch(() => {}); video.scrollIntoView({block: 'nearest', behavior: 'smooth'}); } else if (urlAt(onlineUrl, s)) window.open(urlAt(onlineUrl, s), '_blank', 'noopener'); }));
+                dl.querySelectorAll('[data-art-edit]').forEach(b => b.addEventListener('click', () => articleDialog(D.articles.find(a => a.id === Number(b.closest('[data-art]').dataset.art)), i)));
+                dl.querySelectorAll('[data-art-move]').forEach(b => b.addEventListener('click', async () => { const ids = arts.map(a => a.id), k = ids.indexOf(Number(b.closest('[data-art]').dataset.art)), j = k + Number(b.dataset.artMove); [ids[k], ids[j]] = [ids[j], ids[k]]; await post('reorder_periodical_articles', {issue_id: i.id, ids}); await reload(); dl._refreshArts(); dl.querySelector(`[data-art="${ids[j]}"] [data-art-move="${b.dataset.artMove}"]`)?.focus(); }));
+                };
+                // un article ajouté, changé, déplacé ou supprimé : seule la liste est refaite (rouvrir la fenêtre perdait ce qui y était tapé)
+                dl._refreshArts = () => { i = D.issues.find(x => x.id === i.id) || i; arts = partsOf(i); dl.querySelector('[data-pr-arth]').innerHTML = artsHead(); dl.querySelector('[data-pr-artl]').innerHTML = artsList(); bindArts(); };
+                bindArts();
                 dl.querySelector('[data-art-add]')?.addEventListener('click', () => articleDialog(null, i, video ? {pages: video.currentTime ? fmtTc(video.currentTime) : ''} : {}));
                 dl.querySelector('[data-to-atelier]')?.addEventListener('click', () => atelierDialog([{type: 'issue', id: i.id}], true));
-                dl.querySelectorAll('[data-art-edit]').forEach(b => b.addEventListener('click', () => articleDialog(D.articles.find(a => a.id === Number(b.closest('[data-art]').dataset.art)), i)));
-                dl.querySelectorAll('[data-art-move]').forEach(b => b.addEventListener('click', async () => { const ids = arts.map(a => a.id), k = ids.indexOf(Number(b.closest('[data-art]').dataset.art)), j = k + Number(b.dataset.artMove); [ids[k], ids[j]] = [ids[j], ids[k]]; await post('reorder_periodical_articles', {issue_id: i.id, ids}); await reload(); dl.close(); issueDialog(D.issues.find(x => x.id === i.id)); }));
             },
             onSubmit: async form => {
                 const v = A().formObject(form);
@@ -548,6 +554,7 @@
     }
 
     /* ─── Un article, un chapitre, un moment ─── */
+    const refreshOpenIssue = () => [...document.querySelectorAll('dialog[open] .h-pr-arts')].pop()?.closest('dialog')._refreshArts?.();
     function articleDialog(a, issue, preset = {}) {
         if (!issue) return toast('Introuvable.', 'error');
         const d = a?.data || {}, fam0 = famOf(issue), w = Wf(fam0), bf = baseOf(fam0), isT = timed(fam0), fam = isT ? 'doc' : bf, pod = bf === 'podcast';
@@ -590,9 +597,9 @@
                 if (ext.uploadMediaEditor) await ext.uploadMediaEditor(form, 'periodical_article', id);
                 if (cap && ext.uploadFiles) await ext.uploadFiles('periodical_article', id, [cap], '');
                 toast('Enregistré.'); await reload();
-                const open = [...document.querySelectorAll('dialog[open] .h-pr-arts')].pop(); if (open) { open.closest('dialog').close(); setTimeout(() => issueDialog(D.issues.find(x => x.id === issue.id)), 50); }
+                refreshOpenIssue();
             },
-            onDelete: a ? async () => { if (!await A().deleteWithUndo({action: 'delete_periodical_item', body: {what: 'article', id: a.id}, type: 'periodical_article', id: a.id, message: i18n('Article « {name} » supprimé', {name: a.title}), after: () => reload()})) return false; } : null}); // H7 : ↶ Annuler au lieu de demander
+            onDelete: a ? async () => { if (!await A().deleteWithUndo({action: 'delete_periodical_item', body: {what: 'article', id: a.id}, type: 'periodical_article', id: a.id, message: i18n('Article « {name} » supprimé', {name: a.title}), after: async () => { await reload(); refreshOpenIssue(); }})) return false; } : null}); // H7 : ↶ Annuler au lieu de demander
     }
 
     /* ─── 📚 Vers un projet de l'Atelier ─── */

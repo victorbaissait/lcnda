@@ -763,9 +763,9 @@
         const redraw = () => { try { if (o.after) o.after(); else paint(); } catch (e) { console.error(e); } };
         const toast = (msg, before) => {
             const after = last || map();
-            const put = async m => { pending = null; clearTimeout(timer); last = m; await o.set(m); redraw(); };
+            const put = async (to, from) => { const m = cleanMap(window.LCNDA_UI.undoOnly(pending || map(), from, to)); pending = null; clearTimeout(timer); last = m; await o.set(m); redraw(); }; // les cadres changés depuis restent
             const A = window.LCNDA_APP;
-            if (A?.undoToast) A.undoToast(msg, {undo: () => put(before), redo: () => put(after)});
+            if (A?.undoToast) A.undoToast(msg, {undo: () => put(before, after), redo: () => put(after, before)});
         };
         function paint() {
             const m = map(), noTools = ro();
@@ -880,8 +880,8 @@
     }
     const appToast = (msg, before, after) => {
         const A = window.LCNDA_APP;
-        const put = t => { appWrite(t); appRefresh(); document.querySelectorAll('[data-cadres-app]').forEach(appDraw); };
-        if (A?.undoToast) A.undoToast(msg, {undo: () => put(before), redo: () => put(after)});
+        const put = (to, from) => { appWrite(window.LCNDA_UI.undoOnly(appRead(), from, to)); appRefresh(); document.querySelectorAll('[data-cadres-app]').forEach(appDraw); };
+        if (A?.undoToast) A.undoToast(msg, {undo: () => put(before, after), redo: () => put(after, before)});
     };
     /** le panneau d'une famille de « Cadres de l'app » ; app.editHook({fam, before, opts}) → opts : l'écran des cadres des pages y ajoute
      *  « Seulement les cadres sans règle à eux / Tous les cadres » (heritage-cadres-pages.js) et fait alors son propre « ↶ Annuler » (opts.ownUndo) */

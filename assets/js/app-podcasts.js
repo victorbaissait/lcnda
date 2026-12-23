@@ -279,7 +279,7 @@
             $('[data-pc-url]').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('[data-pc-go]').click(); } });
             $('[data-pc-opml]').addEventListener('change', async e => {
                 const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
-                try { const {feeds} = await post({op: 'opml_parse', text: await f.text()}); if (!feeds.length) return say(esc(T('Aucun podcast dans cette liste.')), true);
+                try { const {feeds} = await post({op: 'opml_parse', text: (window.LCNDA_SHEET?.decodeBytes ? window.LCNDA_SHEET.decodeBytes(await f.arrayBuffer()).text : await f.text()).replace(/^(\s*<\?xml[^>]*?\bencoding\s*=\s*["'])[^"']*/i, '$1UTF-8')}); if (!feeds.length) return say(esc(T('Aucun podcast dans cette liste.')), true);
                     // les dossiers de la liste deviennent des dossiers (sous le dossier choisi)
                     const F = FT(); const made = new Map();
                     if (F && feeds.some(x => x.path.length)) { await fcommit(T('Dossiers de la liste OPML créés'), w => { feeds.forEach(x => { let parent = folder || null, key = ''; x.path.forEach(nm => { key += '/' + nm; if (!made.has(key)) { const id = F.newId(); made.set(key, id); w.folders.push({id, name: F.cleanName(nm) || T('Dossier'), parent}); } parent = made.get(key); }); }); }); }

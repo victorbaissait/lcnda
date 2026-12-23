@@ -1,0 +1,263 @@
+fr ¦ cs
+# 🌐 Poser une question dans 8 langues (lib/question_i18n.php) : la question récrite en français, la réponse dans la langue de l’app
+question lue en {lang} ¦ otázka přečtena v jazyce: {lang}
+Je n’ai pas compris la question. Exemples : « {a} », « {b} », « {c} ». ¦ Otázce nerozumím. Příklady: „{a}“, „{b}“, „{c}“.
+# les mots qui ont servi
+né le même jour (jour et mois) que {name} ¦ narození ve stejný den (den a měsíc) jako {name}
+personne de référence introuvable (« moi » = la personne de départ de l’arbre) ¦ referenční osoba nenalezena („já“ = výchozí osoba stromu)
+plusieurs fiches ¦ více karet
+parmi les ancêtres de la personne de départ ¦ mezi předky výchozí osoby
+lieu : {x} ¦ místo: {x}
+{what} de « {name} » ¦ {what}: „{name}“
+{what} de {name} ¦ {what}: {name}
+{n} fiches portent ce nom : réponse pour celle-ci ¦ karet s tímto jménem: {n}; odpověď pro tuto
+Plusieurs fiches ont le prénom « {word} » : laquelle ? Choisis-la ci-dessus (« Répondre pour celle-ci »), ou écris aussi le nom de famille. ¦ Karet s křestním jménem „{word}“ je více: kterou myslíš? Vyber ji výše („Odpovědět pro tuto“), nebo napiš i příjmení.
+1 fiche répond à la question. ¦ Otázce odpovídá 1 karta.
+{n} fiches répondent à la question. ¦ Počet karet, které odpovídají otázce: {n}.
+# frères et sœurs, réponses de parenté
+même mère : {name} ¦ stejná matka: {name}
+même père : {name} ¦ stejný otec: {name}
+parent en commun : {name} ¦ společný rodič: {name}
+Mêmes parents : {list}. ¦ Stejní rodiče: {list}.
+{n} demi-frère(s) ou demi-sœur(s) ¦ nevlastní sourozenci: {n}
+Un seul parent connu, frère ou demi-frère ? {list}. ¦ Je znám jen jeden rodič: vlastní, nebo nevlastní sourozenec? {list}.
+Non : ¦ Ne:
+{name} a {what} dans l’arbre, mais aucun ne répond aux autres critères de la question. ¦ {name} má ve stromu: {what}, ale nikdo z nich nesplňuje ostatní podmínky otázky.
+Oui, {what}. ¦ Ano, {what}.
+Non : aucun {kin} connu dans l’arbre pour {name}. ¦ Ne: u osoby {name} není ve stromu nikdo známý ({kin}).
+{name} : {what}. ¦ {name}: {what}.
+Aucun {kin} connu dans l’arbre pour {name}. ¦ U osoby {name} není ve stromu nikdo známý ({kin}).
+# les mots de parenté, au singulier et au pluriel (QUESTION_RELATIONS) : pl = un|quelques|beaucoup
+=parenté|arrière-grands-parents ¦ praprarodič|praprarodiče|praprarodičů
+=parenté|arrière-grands-pères ¦ pradědeček|pradědečkové|pradědečků
+=parenté|arrière-grands-mères ¦ prababička|prababičky|prababiček
+=parenté|grands-parents paternels ¦ prarodič z otcovy strany|prarodiče z otcovy strany|prarodičů z otcovy strany
+=parenté|grands-parents maternels ¦ prarodič z matčiny strany|prarodiče z matčiny strany|prarodičů z matčiny strany
+=parenté|grands-pères paternels ¦ dědeček z otcovy strany|dědečkové z otcovy strany|dědečků z otcovy strany
+=parenté|grands-pères maternels ¦ dědeček z matčiny strany|dědečkové z matčiny strany|dědečků z matčiny strany
+=parenté|grands-mères paternelles ¦ babička z otcovy strany|babičky z otcovy strany|babiček z otcovy strany
+=parenté|grands-mères maternelles ¦ babička z matčiny strany|babičky z matčiny strany|babiček z matčiny strany
+=parenté|oncles paternels ¦ strýc z otcovy strany|strýcové z otcovy strany|strýců z otcovy strany
+=parenté|oncles maternels ¦ strýc z matčiny strany|strýcové z matčiny strany|strýců z matčiny strany
+=parenté|tantes paternelles ¦ teta z otcovy strany|tety z otcovy strany|tet z otcovy strany
+=parenté|tantes maternelles ¦ teta z matčiny strany|tety z matčiny strany|tet z matčiny strany
+=parenté|oncles et tantes ¦ strýc nebo teta|strýcové a tety|strýců a tet
+=parenté|neveux et nièces ¦ synovec nebo neteř|synovci a neteře|synovců a neteří
+=parenté|beaux-parents ¦ tchán nebo tchyně|tcháni a tchyně|tchánů a tchyní
+=parenté|beaux-pères ¦ tchán|tcháni|tchánů
+=parenté|belles-mères ¦ tchyně|tchyně|tchyní
+=parenté|beaux-frères et belles-sœurs ¦ švagr nebo švagrová|švagři a švagrové|švagrů a švagrových
+=parenté|beaux-frères ¦ švagr|švagři|švagrů
+=parenté|belles-sœurs ¦ švagrová|švagrové|švagrových
+=parenté|belles-filles ¦ snacha|snachy|snach
+=parenté|beaux-fils ¦ zeť|zeťové|zeťů
+=parenté|parrains et marraines ¦ kmotr nebo kmotra|kmotři a kmotry|kmotrů a kmoter
+=parenté|arrière-petits-enfants ¦ pravnouče|pravnoučata|pravnoučat
+=parenté|arrière-petits-fils ¦ pravnuk|pravnuci|pravnuků
+=parenté|arrière-petites-filles ¦ pravnučka|pravnučky|pravnuček
+=parenté|petits-enfants ¦ vnouče|vnoučata|vnoučat
+=parenté|petits-fils ¦ vnuk|vnuci|vnuků
+=parenté|petites-filles ¦ vnučka|vnučky|vnuček
+=parenté|grands-parents ¦ prarodič|prarodiče|prarodičů
+=parenté|grands-pères ¦ dědeček|dědečkové|dědečků
+=parenté|grands-mères ¦ babička|babičky|babiček
+=parenté|descendants ¦ potomek|potomci|potomků
+=parenté|ancêtres ¦ předek|předkové|předků
+=parenté|enfants ¦ dítě|děti|dětí
+=parenté|fils ¦ syn|synové|synů
+=parenté|filles ¦ dcera|dcery|dcer
+=parenté|parents ¦ rodič|rodiče|rodičů
+=parenté|pères ¦ otec|otcové|otců
+=parenté|mères ¦ matka|matky|matek
+=parenté|demi-frères et demi-sœurs ¦ nevlastní sourozenec|nevlastní sourozenci|nevlastních sourozenců
+=parenté|frères et sœurs ¦ sourozenec|sourozenci|sourozenců
+=parenté|demi-frères ¦ nevlastní bratr|nevlastní bratři|nevlastních bratrů
+=parenté|demi-sœurs ¦ nevlastní sestra|nevlastní sestry|nevlastních sester
+=parenté|frères ¦ bratr|bratři|bratrů
+=parenté|sœurs ¦ sestra|sestry|sester
+=parenté|conjoints ¦ manžel nebo manželka|manželé a manželky|manželů a manželek
+=parenté|oncles ¦ strýc|strýcové|strýců
+=parenté|tantes ¦ teta|tety|tet
+=parenté|neveux ¦ synovec|synovci|synovců
+=parenté|nièces ¦ neteř|neteře|neteří
+=parenté|gendres ¦ zeť|zeťové|zeťů
+=parenté|brus ¦ snacha|snachy|snach
+=parenté|parrains ¦ kmotr|kmotři|kmotrů
+=parenté|marraines ¦ kmotra|kmotry|kmoter
+=parenté|filleuls ¦ kmotřenec|kmotřenci|kmotřenců
+# un lien de sang (lib/question_i18n.php, qi_kin_label), sans article
+lien|père ou mère ¦ otec nebo matka
+lien|grand-père ou grand-mère ¦ dědeček nebo babička
+lien|arrière-grand-père ou arrière-grand-mère ¦ pradědeček nebo prababička
+lien|ancêtre à la {n}e génération ¦ předek v {n}. generaci
+lien|fils ou fille ¦ syn nebo dcera
+lien|petit-fils ou petite-fille ¦ vnuk nebo vnučka
+lien|arrière-petit-fils ou arrière-petite-fille ¦ pravnuk nebo pravnučka
+lien|descendant à la {n}e génération ¦ potomek v {n}. generaci
+lien|frère ou sœur ¦ bratr nebo sestra
+lien|oncle ou tante ¦ strýc nebo teta
+lien|grand-oncle ou grand-tante ¦ prastrýc nebo prateta
+lien|neveu ou nièce ¦ synovec nebo neteř
+lien|petit-neveu ou petite-nièce ¦ prasynovec nebo praneteř
+lien|cousin germain ou cousine germaine ¦ bratranec nebo sestřenice
+lien|cousin au {n}e degré ¦ bratranec z {n}. kolena
+lien|cousine au {n}e degré ¦ sestřenice z {n}. kolena
+lien|cousin ou cousine au {n}e degré ¦ bratranec nebo sestřenice z {n}. kolena
+lien|la même personne ¦ tatáž osoba
+lien|demi- ¦ nevlastní_
+avec {n} génération(s) d’écart ¦ (rozdíl generací: {n})
+# lien entre deux personnes (lib/question_more.php)
+question|lien de parenté ¦ příbuzenský vztah
+{x} est le conjoint de {y}. ¦ {x} a {y} jsou manželé.
+Par alliance : {x} est le conjoint de {o}, qui est {kin} de {y}. ¦ Příbuzenství sňatkem: {x} a {o} jsou manželé, {o} je {kin} osoby {y}.
+Par alliance : {x} est {kin} de {o}, conjoint de {y}. ¦ Příbuzenství sňatkem: {x} je {kin} osoby {o}; {o} a {y} jsou manželé.
+Par alliance : {x} est le conjoint de {ox}, qui est {kin} de {oy}, conjoint de {y}. ¦ Příbuzenství sňatkem: {x} a {ox} jsou manželé, {ox} je {kin} osoby {oy}; {oy} a {y} jsou manželé.
+Aucun ancêtre commun connu dans l’arbre entre {x} et {y}. ¦ {x} a {y} nemají ve stromu žádného známého společného předka.
+{kin} de {y} ¦ {kin} osoby {y}
+{x} est {kin} de {y}. ¦ {x} je {kin} osoby {y}.
+Ancêtre(s) commun(s) : {anc}. ¦ Společný předek (předkové): {anc}.
+question|Ancêtre(s) commun(s) ¦ Společný předek (předkové)
+question|Degré (droit civil) ¦ Stupeň (občanské právo)
+question|Lien ¦ Vztah
+question|Moyenne ¦ Průměr
+question|Le plus ¦ Nejvíce
+question|Fiches ¦ Karty
+{name} : {n} cousin(s). ¦ {name}: bratranci a sestřenice: {n}.
+Aucun cousin connu dans l’arbre pour {name}. ¦ U osoby {name} není ve stromu znám žádný bratranec ani sestřenice.
+cousins de {name} ¦ bratranci a sestřenice: {name}
+# faits d’une personne
+Attention, dates incohérentes : le décès ({d}) est daté avant la naissance ({b}). Vérifie la fiche de {name}. ¦ Pozor, rozporná data: úmrtí ({d}) je uvedeno před narozením ({b}). Zkontroluj kartu osoby {name}.
+décès avant la naissance ¦ úmrtí před narozením
+{name} aurait {age} aujourd’hui (décès en {y}). ¦ {name} by dnes měl(a) {age} (úmrtí v roce {y}).
+{name} aurait {age} aujourd’hui. ¦ {name} by dnes měl(a) {age}.
+{name} avait {age} à son mariage ({y}). ¦ {name} měl(a) při sňatku {age} ({y}).
+{name} est mort(e) à {age}. ¦ {name} zemřel(a) ve věku: {age}.
+{name} s’est marié(e) {when}. ¦ {name} uzavřel(a) sňatek {when}.
+Pas de mariage daté pour {name}. ¦ U osoby {name} není uvedeno datum sňatku.
+{name} est né(e) à {place}{when}. ¦ {name} se narodil(a) v {place}{when}.
+{name} est mort(e) à {place}{when}. ¦ {name} zemřel(a) v {place}{when}.
+{name} est né(e) {when}{place}. ¦ {name} se narodil(a) {when}{place}.
+{name} est mort(e) {when}{place}. ¦ {name} zemřel(a) {when}{place}.
+Le lieu n’est pas connu pour {name}. ¦ U osoby {name} není místo známo.
+La date n’est pas connue pour {name}. ¦ U osoby {name} není datum známo.
+question|âge aujourd’hui ¦ věk dnes
+# époques, comptes, dates
+Plusieurs villes de ta base s’appellent « {w} » : laquelle ? Choisis-la ci-dessous. ¦ Míst s názvem „{w}“ je v tvé databázi více: které myslíš? Vyber ho níže.
+question|plusieurs villes ¦ více míst
+{n} personne(s) avaient environ {a} ans en {y} (nées vers {b}). ¦ Osoby, kterým bylo v roce {y} asi {a} let (narozené kolem roku {b}): {n}.
+vivants pendant {x} ¦ žijící v době: {x}
+vivants en {y} ¦ žijící v roce {y}
+Dont {n} homme(s) en âge d’être mobilisés (18 à 45 ans) : à chercher dans les registres matricules et Mémoire des hommes. ¦ Z toho mužů v branném věku (18 až 45 let): {n}. Hledej je ve francouzských vojenských kmenových listech (registres matricules) a v databázi Mémoire des hommes.
+{n} personne(s) ont vécu {x}. ¦ Osoby, které žily v té době – {x}: {n}.
+{n} personne(s) ont vécu en {y}. ¦ Osoby, které žily v roce {y}: {n}.
+la Grande Guerre (1914-1918) ¦ první světová válka (1914–1918)
+la Seconde Guerre mondiale (1939-1945) ¦ druhá světová válka (1939–1945)
+la guerre de 1870-1871 ¦ prusko-francouzská válka (1870–1871)
+la guerre d’Algérie (1954-1962) ¦ alžírská válka (1954–1962)
+la Révolution française (1789-1799) ¦ Velká francouzská revoluce (1789–1799)
+le Premier Empire (1804-1815) ¦ první francouzské císařství (1804–1815)
+la Commune de Paris (1871) ¦ Pařížská komuna (1871)
+la grippe espagnole (1918-1919) ¦ španělská chřipka (1918–1919)
+la Belle Époque (1890-1914) ¦ Belle Époque (1890–1914)
+{n} animal(aux) dans la base. ¦ Zvířata v databázi: {n}.
+{n} personne(s) dans la base. ¦ Osoby v databázi: {n}.
+(sans compter {n} animal(aux)) ¦ (zvířata nejsou započítána: {n})
+question|personnes dans la base ¦ osoby v databázi
+question|animaux ¦ zvířata
+question|Aucun animal dans la base. ¦ V databázi není žádné zvíře.
+{n} personne(s) — {what} {when}. ¦ Osoby: {n} — {what} {when}.
+avant {n} ans ¦ před {n}. rokem
+à moins de {n} ans ¦ ve věku pod {n} let
+après {n} ans ¦ po {n}. roce
+à plus de {n} ans ¦ ve věku nad {n} let
+# records, moyennes, les plus fréquents
+question|plus longue vie ¦ nejdelší život
+question|mort le plus jeune ¦ nejmladší při úmrtí
+question|familles les plus nombreuses ¦ nejpočetnější rodiny
+question|plus grand écart d’âge entre époux ¦ největší věkový rozdíl mezi manželi
+question|mariés les plus âgés ¦ nejstarší při sňatku
+question|mariés les plus jeunes ¦ nejmladší při sňatku
+question|les plus anciens ¦ nejdříve narození
+question|nombre moyen d’enfants par couple ¦ průměrný počet dětí na pár
+âge moyen au premier mariage ¦ průměrný věk při prvním sňatku
+âge moyen à la naissance du premier enfant ¦ průměrný věk při narození prvního dítěte
+(adultes) ¦ (dospělí)
+{who} a vécu le plus longtemps : {age}. ¦ Nejdéle žil(a) {who}: {age}.
+{who} : {n} enfant(s). ¦ {who}: počet dětí {n}.
+{a} et {b} (mariés en {y}) ¦ {a} a {b} (sňatek v roce {y})
+{x} d’écart ¦ rozdíl: {x}
+{who}, né(e) en {y}. ¦ {who}, narozen(a) v roce {y}.
+{avg} ans (médiane {med}, sur {n}) ¦ {avg} roku (medián {med}, z {n})
+En moyenne {avg} enfants par couple (sur {n} couples avec enfants ; de {min} à {max}). ¦ V průměru {avg} dítěte na pár (párů s dětmi: {n}; od {min} do {max}).
+{what} : {avg} ans ¦ {what}: {avg} roku
+(hommes {m}, femmes {f}) ¦ (muži {m}, ženy {f})
+La mortalité des enfants fait beaucoup baisser cette moyenne : demande « âge moyen au décès des adultes ». ¦ Dětská úmrtnost tento průměr hodně snižuje: zeptej se „průměrný věk dospělých při úmrtí“.
+{what} : en tête, « {k} » ({n} fois sur {tot}), puis {rest}. ¦ {what}: na prvním místě „{k}“ ({n}× z {tot}), pak {rest}.
+prénoms les plus fréquents ¦ nejčastější křestní jména
+noms les plus fréquents ¦ nejčastější příjmení
+métiers les plus fréquents ¦ nejčastější povolání
+mois des naissances ¦ měsíce narození
+mois des décès ¦ měsíce úmrtí
+mois des mariages ¦ měsíce sňatků
+saisons des naissances ¦ roční období narození
+saisons des décès ¦ roční období úmrtí
+saisons des mariages ¦ roční období sňatků
+lieux de naissance les plus fréquents ¦ nejčastější místa narození
+lieux de décès les plus fréquents ¦ nejčastější místa úmrtí
+question|Aucune fiche avec une naissance et un décès datés. ¦ Žádná karta nemá datum narození i datum úmrtí.
+question|Pas assez de dates (naissance et mariage). ¦ Příliš málo dat (narození a sňatek).
+question|Pas assez de dates pour calculer. ¦ Příliš málo dat pro výpočet.
+question|Pas de données. ¦ Žádné údaje.
+question|C’est la même personne. ¦ Je to tatáž osoba.
+question|ancêtres trouvés par génération ¦ nalezení předkové po generacích
+Génération {g} — {name} ¦ Generace {g} — {name}
+arrière-arrière-grands-parents ¦ prapraprarodiče
+{n} ancêtres possibles ¦ možných předků: {n}
+la personne de départ ({name}) ¦ výchozí osoba ({name})
+ancêtres de {name} ¦ předkové: {name}
+pour la personne de départ : {name} ¦ pro výchozí osobu: {name}
+{who} : {n} ancêtre(s) connu(s) sur {g} génération(s) ¦ {who}: známí předkové: {n}, generace: {g}
+{n} place(s) occupée(s) par un même ancêtre : implexe ¦ místa obsazená týmž předkem: {n} (implex)
+sans implexe ¦ bez implexu
+Aucun ancêtre connu pour {who}. ¦ U osoby {who} není znám žádný předek.
+{n} personne(s). ¦ Osoby: {n}.
+question|date impossible ¦ nemožné datum
+question|dates incohérentes ¦ rozporná data
+décès ou inhumation ¦ úmrtí nebo pohřeb
+# l’écran « Poser une question » (assets/js/heritage-links.js)
+Sans Internet, en français ou dans une autre langue (English, español, Deutsch, italiano, português, polski, Nederlands) : l’app comprend les formules courantes (métier, lieu, avant / après / entre / siècle, prénom, nom, naissance, mariage, décès, « ancêtres », « le même jour que moi », et la parenté d’une fiche : « Jean Dupont a-t-il eu des enfants ? », « les petites-filles de Marie Durand », parents, frères et sœurs, conjoints, descendants). ¦ Bez internetu, česky nebo v jiném jazyce (français, English, español, Deutsch, italiano, português, polski, Nederlands): aplikace rozumí běžným formulacím (povolání, místo, před / po / mezi / století, křestní jméno, příjmení, narození, sňatek, úmrtí, „předkové“, „ve stejný den jako já“ a příbuzní osoby: „Měl Jean Dupont děti?“, „vnučky Marie Durand“, rodiče, sourozenci, manželé, potomci).
+Écris ta question comme tu la dirais, en français ou dans une autre langue (English, español, Deutsch, italiano, português, polski, Nederlands) : l’app cherche dans toute la base, sans Internet. ¦ Napiš otázku vlastními slovy, česky nebo v jiném jazyce (français, English, español, Deutsch, italiano, português, polski, Nederlands): aplikace hledá v celé databázi, bez internetu.
+# le siècle écrit comme dans chaque langue ({x} : 18th, XVIII, 18., 18e)
+nés au {x} siècle ¦ narození v {x} století
+nées au {x} siècle ¦ narozené v {x} století
+au {n}e siècle ¦ v {n}. století
+# la FAQ, quand aucune réponse ne vient (assets/js/heritage-more.js)
+Pas de réponse avec ces mots : essaie d’autres mots (« photo », « sauvegarde », « arbre »…). Pour une question sur ta généalogie elle-même (« Qui était boulanger à Lille ? »), va dans Recherche → « Poser une question ». ¦ Na tato slova není žádná odpověď: zkus jiná („fotka“, „záloha“, „strom“…). Otázku o své genealogii („Kdo byl pekařem v Lille?“) polož ve Výzkumu → „Položit otázku“.
+# des textes du même moteur dont la clé est dans un autre fichier français, pas encore traduits dans cette langue
+le {date} ¦ {date}
+en {y} ¦ v roce {y}
+après {y} ¦ po roce {y}
+{a} ans en {y} ¦ {a} let v roce {y}
+âge au décès : {x} ¦ věk při úmrtí: {x}
+{n} enfant(s) ¦ počet dětí: {n}
+⚖️ Recherche d’héritiers ¦ ⚖️ Hledání dědiců
+métier : {x} ¦ povolání: {x}
+prénom : {x} ¦ křestní jméno: {x}
+nom : {x} ¦ příjmení: {x}
+# les langues (« otázka přečtena v jazyce: slovinština »)
+anglais ¦ angličtina
+espagnol ¦ španělština
+allemand ¦ němčina
+italien ¦ italština
+portugais ¦ portugalština
+polonais ¦ polština
+roumain ¦ rumunština
+tchèque ¦ čeština
+hongrois ¦ maďarština
+ukrainien ¦ ukrajinština
+serbe ¦ srbština
+slovène ¦ slovinština
+norvégien ¦ norština
+suédois ¦ švédština
+danois ¦ dánština
+finnois ¦ finština

@@ -132,7 +132,11 @@
         })();
         return loading;
     }
-    const norm = it => { const d = {...blank(), ...(it.data && typeof it.data === 'object' && !Array.isArray(it.data) ? it.data : {})}; d.pieces = arr(d.pieces); d.where = {...blank().where, ...(d.where || {})}; d.about = {...{mode: 'base'}, ...(d.about || {})}; d.share = {...blank().share, ...(d.share || {})}; return {...it, id: Number(it.id), data: d}; };
+    /** un morceau rangé dans une boîte avant le 23 décembre 2026 a pu perdre ses champs et ses filtres (des vides dans les listes) : les vides sont retirés */
+    const noHoles = v => Array.isArray(v) ? v.filter(x => x != null).map(noHoles) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, noHoles(x)])) : v;
+    const mend = l => arr(l).filter(p => p && typeof p === 'object' && p.kind).map(p => { const holes = arr(p.show?.fields).includes(null), q = noHoles({...p, children: undefined});
+        if (p.children) q.children = mend(p.children); else delete q.children; if (holes && !q.show.fields.length) q.show.fields = ['photo', 'name', 'dates', 'occ', 'place']; return q; });
+    const norm = it => { const d = {...blank(), ...(it.data && typeof it.data === 'object' && !Array.isArray(it.data) ? it.data : {})}; d.pieces = mend(d.pieces); d.where = {...blank().where, ...(d.where || {})}; d.about = {...{mode: 'base'}, ...(d.about || {})}; d.share = {...blank().share, ...(d.share || {})}; return {...it, id: Number(it.id), data: d}; };
     const list = () => arr(ITEMS);
     const byId = id => list().find(x => x.id === Number(id)) || null;
     /** 🎨 le design gardé dans le trésor (versions, fichier) repasse dans le réglage de l'app quand il y manque */

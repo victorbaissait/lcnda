@@ -4,6 +4,7 @@
  * Rien d'extérieur : dossiers temporaires, serveurs locaux, aucun appel à Internet.   node tests/test-audit-2.js [mot du nom]
  */
 const assert = require('node:assert/strict');
+const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const http = require('node:http');
 const net = require('node:net');
@@ -75,6 +76,64 @@ async function pair(gate, name = 'Portable', kind = 'lecture') {
         const missing = [...called].filter((f) => fs.existsSync(path.join(appRoot, f)) && !filter.includes(f));
         for (const f of ['api.php', 'terrain.php', 'famille.php', 'sauvegarde-recue.php']) assert.ok(called.has(f), 'page trouvée dans le code : ' + f);
         assert.deepEqual(missing, [], 'pages appelées mais pas livrées (package.json → extraResources)');
+    });
+
+    await t('app construite : chaque programme lancé en arrière-plan (scripts/) est livré', () => {
+        const filter = JSON.parse(fs.readFileSync(path.join(appRoot, 'package.json'), 'utf8')).build.extraResources.find((e) => e.to === 'php-app').filter;
+        const run = new Set(), read = [...filter.filter((f) => /^[\w/.-]+\.php$/.test(f)), ...fs.readdirSync(path.join(appRoot, 'lib')).filter((f) => f.endsWith('.php')).map((f) => 'lib/' + f)];
+        for (const f of read) for (const m of fs.readFileSync(path.join(appRoot, f), 'utf8').matchAll(/(?:APP_ROOT|__DIR__|\$appRoot) \. '\/(scripts\/[\w/.-]+)'/g)) run.add(m[1]);
+        assert.ok(run.size >= 8 && run.has('scripts/htr_install.php'), 'programmes trouvés dans le code : ' + [...run]);
+        assert.deepEqual([...run].filter((f) => !filter.includes(f)), [], 'lancés mais pas livrés (package.json → extraResources)');
+    });
+
+    /* ═════ Le PHP de l'app : aucun php.ini, ses extensions ne viennent que des options données au lancement (runtime.json) ═════ */
+    const PS = require('../electron/php-server');
+    /** le PHP embarqué s'il est là ; sinon une copie de celui de l'ordinateur, rangée comme lui (ext/, runtime.json) ; null si ce n'est pas possible ici */
+    const bundledPhp = () => {
+        const php = PS.findPhp([PS.devBundledPhp()]);
+        if (!php || PS.phpRuntimeArgs(php).length) return php;
+        if (process.platform === 'win32') return null;
+        const d = dir('php-embarque'), copy = path.join(d, 'php');
+        if (!fs.existsSync(copy)) {
+            const [ext, loaded] = JSON.parse(spawnSync(php, ['-r', 'echo json_encode([PHP_EXTENSION_DIR, get_loaded_extensions()]);'], { encoding: 'utf8' }).stdout);
+            const order = (n) => ['mysqlnd', 'pdo', 'xml', 'dom'].indexOf(n) + 1 || 9; // celles dont d'autres ont besoin d'abord
+            const separate = loaded.map((n) => n.toLowerCase()).filter((n) => fs.existsSync(path.join(ext, n + '.so'))).sort((a, b) => order(a) - order(b));
+            fs.copyFileSync(fs.realpathSync(php), copy); fs.chmodSync(copy, 0o755); fs.symlinkSync(ext, path.join(d, 'ext'));
+            fs.writeFileSync(path.join(d, 'runtime.json'), JSON.stringify({ extensions: separate }));
+        }
+        return copy;
+    };
+    await t('PHP de l’app : pas une ligne de plus au journal à chaque demande (les paramètres d’une adresse ne vont pas dans argv)', async () => {
+        const phpPath = bundledPhp(); if (!phpPath) { console.log('— essai sauté ici'); return; }
+        const web = dir('mini-site'), user = dir('mini-donnees');
+        fs.writeFileSync(path.join(web, 'router.php'), '<?php echo json_encode([(int) ini_get("register_argc_argv"), $_SERVER["argv"] ?? null, $_GET["action"] ?? null]);');
+        const s = new PS.PhpServer({ phpPath, appRoot: web, dataDir: path.join(user, 'data'), mediaDir: path.join(user, 'media'), sessionDir: path.join(user, 'sessions'), logFile: path.join(user, 'php.log') });
+        await s.start();
+        try { assert.deepEqual(JSON.parse((await s.request('/api.php?action=person&id=3')).body.toString()), [0, null, 'person']); } finally { await s.stop(); }
+        assert.doesNotMatch(fs.readFileSync(path.join(user, 'php.log'), 'utf8'), /PHP (Deprecated|Warning)/);
+    });
+
+    await t('PHP de l’app : les programmes lancés en arrière-plan (lecture d’actes, traduction…) ont les mêmes extensions que le serveur', async () => {
+        const phpPath = bundledPhp(); if (!phpPath) { console.log('— essai sauté ici'); return; }
+        const web = dir('fond-site'), user = dir('fond-donnees'), out = path.join(user, 'sonde.json'), noIni = dir('sans-ini');
+        fs.writeFileSync(path.join(web, 'sonde.php'), '<?php $e = get_loaded_extensions(); sort($e); file_put_contents($argv[1] . ".tmp", json_encode([PHP_SAPI, $e, $argv[2]])); rename($argv[1] . ".tmp", $argv[1]);');
+        fs.writeFileSync(path.join(web, 'router.php'), `<?php
+            define('APP_ROOT', ${JSON.stringify(appRoot)}); define('DATA_DIR', ${JSON.stringify(user)}); define('SHARED_DATA_DIR', DATA_DIR);
+            if ($_SERVER['REQUEST_URI'] === '/__health') { exit('ok'); }
+            require APP_ROOT . '/lib/htr_setup.php';
+            htr_spawn_php([__DIR__ . '/sonde.php', DATA_DIR . '/sonde.json', 'l’été à « Valombre »'], DATA_DIR . '/sonde.log');
+            $e = get_loaded_extensions(); sort($e); echo json_encode($e);`);
+        const s = new PS.PhpServer({ phpPath, appRoot: web, dataDir: path.join(user, 'data'), mediaDir: path.join(user, 'media'), sessionDir: path.join(user, 'sessions'), logFile: path.join(user, 'php.log') });
+        const before = process.env.PHP_INI_SCAN_DIR; process.env.PHP_INI_SCAN_DIR = noIni; // comme dans l'app : aucun réglage ne vient d'ailleurs que des options
+        try {
+            await s.start();
+            const server = JSON.parse((await s.request('/')).body.toString());
+            for (let i = 0; i < 200 && !fs.existsSync(out); i++) await sleep(50);
+            const [sapi, ext, word] = JSON.parse(fs.readFileSync(out, 'utf8'));
+            const same = (l) => l.filter((n) => !/^(cli.server|readline)$/.test(n)).join(' '); // readline : seulement en ligne de commande
+            assert.equal(sapi, 'cli'); assert.equal(word, 'l’été à « Valombre »'); assert.ok(server.includes('mbstring') && server.includes('pdo_sqlite'));
+            assert.equal(same(ext), same(server));
+        } finally { if (before === undefined) delete process.env.PHP_INI_SCAN_DIR; else process.env.PHP_INI_SCAN_DIR = before; await s.stop(); }
     });
 
     /* ═════ La porte du wifi ═════ */
@@ -220,8 +279,36 @@ async function pair(gate, name = 'Portable', kind = 'lecture') {
         assert.equal(asked, 1); assert.equal(r.info.ok, false);
     });
 
+    await t('mises à jour : un installateur d’une autre version que celle publiée n’est jamais proposé (il remettrait l’ancienne app)', async () => {
+        const raw = (v) => ({ tag_name: 'v9.1.0', assets: [`LCNDA-${v}-windows-x64.exe`, 'SHA256SUMS.txt'].map((name) => ({ name, size: 1, browser_download_url: `${U.DOWNLOAD_PREFIX}v9.1.0/${name}` })) });
+        const seen = (v) => U.summarize(U.slimRelease(raw(v)), '1.0.0', { platform: 'win32', arch: 'x64', format: 'exe' });
+        assert.equal(seen('9.1.0').asset.name, 'LCNDA-9.1.0-windows-x64.exe');
+        for (const v of ['0.9.2', '9.1', '9.1.0.1', '19.1.0']) assert.equal(seen(v).asset, null, v);
+        assert.equal(seen('0.9.2').newer, true, 'la nouvelle version est annoncée quand même (page des versions)');
+    });
+
+    /* ═════ Les widgets au démarrage de l'ordinateur (Linux) ═════ */
+    await t('widgets au démarrage (Linux) : l’entrée lance bien ce programme-là, même dans un dossier au nom difficile', () => {
+        const { linuxAutostartEntry } = require('../electron/desk-widgets');
+        /** relit « Exec » comme le dit la norme Desktop Entry : échappements, guillemets, « %% » ; hors guillemets, aucun caractère réservé */
+        const read = (entry) => {
+            const s = entry.split('\n').find((l) => l.startsWith('Exec=')).slice(5).replace(/\\(.)/g, (m, c) => ({ s: ' ', n: '\n', t: '\t', r: '\r', '\\': '\\' }[c] ?? m));
+            const out = []; let cur = '', quoted = false, any = false;
+            for (let i = 0; i < s.length; i++) {
+                const c = s[i];
+                if (quoted) { if (c === '"') quoted = false; else if (c === '\\' && '"`$\\'.includes(s[i + 1])) cur += s[++i]; else cur += c; }
+                else if (c === '"') { quoted = any = true; } else if (c === ' ') { if (cur || any) out.push(cur); cur = ''; any = false; }
+                else { assert.ok(!/['\\><~|&;$*?#()`]/.test(c), 'caractère réservé hors des guillemets : ' + c); cur += c; }
+            }
+            if (cur || any) out.push(cur);
+            return out.map((a) => a.replace(/%(.)/g, (m, c) => { assert.equal(c, '%', 'code « %' + c + ' »'); return '%'; }));
+        };
+        for (const exec of ['/opt/LCNDA/lcnda', '/home/zoé/Mes logiciels/LCNDA-1.0 (été).AppImage', '/home/zoe/LCNDA(1).AppImage', '/home/zoe/a&b;c/lcnda', '/home/zoe/100% sûr/lcnda', '/home/zoe/100%/lcnda', '/home/zoe/$x/`y`/lc"nda']) {
+            assert.deepEqual(read(linuxAutostartEntry({ exec, args: ['--widgets'] })), [exec, '--widgets']);
+        }
+    });
+
     /* ═════ Convertir une vidéo (FFmpeg déjà installé) ═════ */
-    const { spawnSync, spawn } = require('node:child_process');
     const F = require('../electron/ffmpeg');
     const real = (await F.detect()).path || '';
     const made = (args, name) => { const f = path.join(dir('video'), name); const r = spawnSync(real, ['-hide_banner', '-loglevel', 'error', '-y', ...args, f]); assert.equal(r.status, 0, String(r.stderr)); return new Uint8Array(fs.readFileSync(f)); };
@@ -287,6 +374,64 @@ async function pair(gate, name = 'Portable', kind = 'lecture') {
         assert.equal(pickLanAddress({ Ethernet: v4('192.168.1.21'), 'Wi-Fi': v4('192.168.1.20') }).ip, '192.168.1.21', 'deux vraies cartes : l’ordre du système');
         assert.equal(pickLanAddress({ 'vEthernet (Wi-Fi)': v4('192.168.1.20') }).ip, '192.168.1.20', 'rien d’autre : celle-là');
     });
+
+    /* ═════ Le vrai electron/main.js, avec un faux Electron (tests/lib/faux-electron.js) : les liens et la fermeture ═════ */
+    const { findPhp, devBundledPhp } = require('../electron/php-server');
+    const php = findPhp([devBundledPhp()]);
+    if (!php) console.log('— PHP absent : essais de la fermeture sautés');
+    /** l'app lancée ; do(ordre), seen(clé) : ce qui s'est passé, until(fn), php() : ses PHP encore en marche */
+    const startApp = async (name, env = {}, { config, ready = 'page' } = {}) => {
+        const data = dir('app-' + name), msgs = []; let out = '', rest = '';
+        if (config) fs.writeFileSync(path.join(data, 'config.json'), JSON.stringify(config));
+        const child = spawn(process.execPath, [path.join(__dirname, 'lib/faux-electron.js'), appRoot], { env: { ...process.env, CARNET_USER_DATA_DIR: data, LCNDA_NO_WORLD_FETCH: '1', GENEALOGY_SKIP_REFERENCE: '1', ...env }, stdio: ['pipe', 'pipe', 'pipe'] });
+        child.stdout.on('data', (d) => { rest += d; for (let i; (i = rest.indexOf('\n')) >= 0;) { const l = rest.slice(0, i); rest = rest.slice(i + 1); if (l.startsWith('@@')) msgs.push(JSON.parse(l.slice(2))); else out += l + '\n'; } });
+        child.stderr.on('data', (d) => { out += d; }); child.stdin.on('error', () => {});
+        const a = { msgs, gone: false, do: (o) => child.stdin.write(JSON.stringify(o) + '\n'), seen: (k) => msgs.filter((m) => k in m) };
+        child.on('exit', () => { a.gone = true; });
+        a.until = async (fn, ms = 60000) => { const t0 = Date.now(); while (!fn() && Date.now() - t0 < ms) await sleep(40); return !!fn(); };
+        a.php = () => { try { const p = JSON.parse(fs.readFileSync(path.join(data, 'php-en-cours.json'), 'utf8')).php; return p.filter((x) => { try { process.kill(x.pid, 0); return true; } catch { return false; } }).map((x) => x.pid); } catch { return []; } };
+        a.kill = () => { const left = a.php(); child.kill('SIGKILL'); for (const pid of left) { try { process.kill(pid, 'SIGKILL'); } catch { /* déjà fini */ } } };
+        process.on('exit', a.kill);
+        assert.ok(await a.until(() => a.seen(ready).length || a.gone, 120000) && !a.gone, 'app lancée\n' + out);
+        await sleep(300);
+        return a;
+    };
+    if (php && (!ONLY || 'liens quitter'.includes(ONLY.toLowerCase()))) {
+        let a = await startApp('un');
+        await t('liens : une adresse e-mail, avec ou sans objet, un ou plusieurs destinataires, ouvre la messagerie ; rien d’autre que le web et le courrier ne sort', async () => {
+            const mails = ['mailto:archives@exemple.fr', 'mailto:mairie%40exemple.fr?subject=Demande', 'mailto:a%40exemple.fr,b%40exemple.fr?subject=Cousinade', 'mailto:?bcc=a%40exemple.fr&subject=x', 'https://exemple.fr/page?a=1'];
+            const never = ['file:///etc/passwd', 'smb://exemple.fr/x', 'javascript:1', 'ms-settings:'];
+            for (const lien of [...mails, ...never]) a.do({ lien });
+            assert.ok(await a.until(() => a.seen('lien').length === mails.length + never.length, 10000));
+            assert.deepEqual(a.seen('dehors').map((m) => m.dehors), mails);
+            assert.ok(a.seen('lien').every((m) => m.retenu), 'la fenêtre de l’app n’y va jamais elle-même');
+        });
+        await t('quitter avec une saisie pas encore enregistrée : la question est posée ; « Rester » laisse l’app en marche, et on peut quitter ensuite', async () => {
+            a.do({ modifiee: true, reponse: 0 }); a.do({ quitter: true });
+            assert.ok(await a.until(() => a.seen('reste').length, 20000), 'la page est restée');
+            assert.deepEqual(a.seen('boite')[0], { boite: 'Partir sans enregistrer ?', boutons: ['Rester', 'Partir sans enregistrer'] });
+            await sleep(1500);
+            assert.equal(a.gone, false); assert.equal(a.php().length, 4, 'PHP est toujours là : on peut enregistrer');
+            a.do({ modifiee: false }); a.do({ quitter: true });
+            assert.ok(await a.until(() => a.gone, 60000), 'puis l’app se ferme'); assert.deepEqual(a.php(), []);
+        });
+        a.kill(); a = await startApp('deux', { FAUX_SAUVEGARDE_MS: '1500' });
+        a.do({ motDeLaFin: true }); a.do({ quitter: true });
+        await a.until(() => a.seen('sauvegarde').length || a.gone, 60000); await sleep(200); a.do({ quitter: true });
+        await a.until(() => a.gone, 60000);
+        await t('quitter deux fois : la sauvegarde de fermeture se finit, aucun PHP ne reste derrière', async () => {
+            assert.deepEqual(a.seen('sauvegarde').map((m) => m.sauvegarde), ['début', 'fin']); assert.deepEqual(a.php(), []); assert.equal(a.seen('parti').length, 1);
+        });
+        await t('quitter : ce que la page enregistre en se fermant arrive encore (PHP s’arrête après les fenêtres)', async () => { assert.deepEqual(a.seen('dernier'), [{ dernier: 200 }]); });
+        a.kill(); a = await startApp('trois', { FAUX_PREPARATION_MS: '1500', FAUX_SAUVEGARDE_MS: '300' }, { config: { deskWidgets: { calc: { open: true }, today: { open: true } } }, ready: 'base' });
+        a.do({ quitter: true });
+        await a.until(() => a.gone, 60000);
+        await t('quitter pendant la mise à jour de la base : elle se finit, puis la sauvegarde ; aucune fenêtre ni aucun widget ne s’ouvre entre-temps', async () => {
+            assert.deepEqual(a.msgs.map((m) => m.base || m.sauvegarde).filter(Boolean), ['début', 'fin', 'début', 'fin']);
+            assert.deepEqual(a.seen('page'), []); assert.deepEqual(a.php(), []); assert.equal(a.seen('parti').length, 1);
+        });
+        a.kill();
+    }
 
     void COOKIE;
     fs.rmSync(tmp, { recursive: true, force: true });

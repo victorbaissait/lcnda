@@ -1,0 +1,11 @@
+# file douce n° 3 (au plus 3 générateurs, nice 19), nuit du 22 au 23 : ce qui manque encore pour 300, ce qui avance le mieux d'abord
+# — usage : nohup ./file-douce.sh jobs-douce3.txt 3 &   (arrêtée vers 03:00 UTC pour la sélection finale)
+p3|fusion+gardien 745 120 0.3 1.4 50
+p3|chrono+tapis 744 120 0.3 1.4 50
+p2|20 540 120 0.4 1.2 60
+p3|fusion+tourniquet 746 120 0.3 1.4 40
+p3g|40|chrono+gardien+reflet 871 10 1.6 2.1 40
+p3|chrono+fuite 743 60 0.3 1.4 30
+p2|18 548 120 0.4 1.2 50
+p2h|21 1007 25 1.2 1.9 60
+p2|20 550 120 0.4 1.2 60
