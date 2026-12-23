@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sauver les carnets confidentiels</title>
+<meta name="claude:search" content="Maquette à essayer : un mot de passe de secours pour rouvrir ses carnets confidentiels sur un autre ordinateur quand le sien est perdu ou en panne. On choisit le mot de passe, on imprime une feuille de secours, puis on essaie la restauration avec le bon mot de passe, un faux, ou le mot de passe oublié. Réglages avancés, trois façons de faire comparées, ce qui existe déjà et la FAQ.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light;--bg:#f4f6fb;--paper:#fff;--ink:#111;--mut:#5b6270;--blue:#055dff;--pale:#e8efff;--line:#111;--new:#b54708;--same:#5b6270;--ok:#1f7a3f;--ko:#b3261e;--onblue:#fff;--side:max(5vw,16px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1116;--paper:#171b22;--ink:#eef1f6;--mut:#a4adbd;--blue:#5b93ff;--pale:#1d2840;--line:#d8dde6;--new:#fb923c;--same:#a4adbd;--ok:#7dd69a;--ko:#ff9b90;--onblue:#0b1220}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1116;--paper:#171b22;--ink:#eef1f6;--mut:#a4adbd;--blue:#5b93ff;--pale:#1d2840;--line:#d8dde6;--new:#fb923c;--same:#a4adbd;--ok:#7dd69a;--ko:#ff9b90;--onblue:#0b1220}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+h1,h2,h3{text-wrap:balance}
+.top{background:var(--paper);border-bottom:2px solid var(--line);padding:16px max(var(--side),calc((100% - 1150px)/2)) 14px}
+.top h1{font-size:30px;margin:0 0 4px;line-height:1.1}
+.top p{margin:0;color:var(--mut);max-width:110ch}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:10px max(var(--side),calc((100% - 1150px)/2));background:var(--paper);border-bottom:2px solid var(--line)}
+.scroll a{flex:none;border:2px solid var(--line);padding:6px 11px;font-weight:800;color:var(--ink);text-decoration:none;background:var(--paper)}
+.screen{scroll-margin-top:12px}.scroll a:hover{background:var(--blue);color:var(--onblue)}
+@media(min-width:901px){.scroll{position:sticky;top:0;z-index:7}}
+main{padding:22px var(--side) 60px;max-width:calc(1150px + 2*var(--side));margin:0 auto}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border:1.5px solid currentColor;vertical-align:middle;white-space:nowrap}
+.t-new{color:var(--new)}.t-same{color:var(--same)}.t-ok{color:var(--ok)}
+.card{background:var(--paper);border:2px solid var(--line);box-shadow:6px 6px 0 var(--blue);padding:18px;margin:0 0 26px;scroll-margin-top:70px}
+.card>h2{margin:0 0 10px;font-size:22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;line-height:1.15}
+.card h3{margin:0 0 6px;font-size:16px;line-height:1.3}
+.card p{max-width:80ch;margin:0 0 10px}
+.card p:last-child{margin-bottom:0}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+.half{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+@media(max-width:820px){.two,.half{grid-template-columns:minmax(0,1fr)}}
+.half>div{border:2px solid var(--line);padding:14px 16px;background:var(--paper)}
+ol,ul{padding-left:20px;margin:6px 0}li{margin:5px 0}
+.mut,.pc{color:var(--mut)}.pc{display:block;font-size:13px;font-weight:400}
+.row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin:12px 0 0}
+.btn{border:2px solid var(--line);background:var(--paper);padding:8px 12px;font-weight:800;cursor:pointer;min-height:44px;box-shadow:3px 3px 0 var(--blue)}
+.btn:hover:not(:disabled){background:var(--pale)}
+.btn.pri{background:var(--blue);color:var(--onblue)}.btn.pri:hover:not(:disabled){background:var(--blue);box-shadow:4px 4px 0 var(--line)}
+.btn:disabled{opacity:.45;cursor:default;box-shadow:none}
+.lien{border:0;background:none;color:var(--blue);text-decoration:underline;cursor:pointer;padding:8px 0;font-weight:700;text-align:left;min-height:40px}
+:is(.btn,.lien,a,select,input,button,summary):focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+/* un écran de l’app */
+.screen{border:2px solid var(--line);background:var(--bg)}
+.screen>header{background:var(--pale);border-bottom:2px solid var(--line);font-weight:800;font-size:13px;padding:7px 12px}
+.screen>div{padding:14px;display:grid;gap:12px}
+.pan{border:2px solid var(--line);background:var(--paper);padding:12px 14px}
+.note{border:2px solid var(--line);background:var(--paper);padding:12px 14px}
+.note.warn{border-color:var(--new)}.note.ok{border-color:var(--ok)}.note.ko{border-color:var(--ko)}
+.note h3{font-size:17px}.note.warn h3{color:var(--new)}.note.ok h3{color:var(--ok)}.note.ko h3{color:var(--ko)}
+.was{border:2px dashed var(--mut);padding:12px 14px;font-size:14px;color:var(--mut);margin:0 0 14px}.was b{color:var(--ink);display:block;margin:0 0 4px}
+/* les champs */
+.champ{display:block;font-weight:800;font-size:14px;margin:14px 0 4px}
+.saisie{display:flex;flex-wrap:wrap;gap:8px}
+.saisie input{flex:1 1 210px}
+input[type=text],input[type=password]{width:100%;border:2px solid var(--line);background:var(--paper);padding:8px 10px;min-height:44px;font-size:16px;border-radius:0}
+select{border:2px solid var(--line);background:var(--paper);padding:6px 8px;min-height:44px;border-radius:0;max-width:100%}
+.force{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:10px 0 6px}
+.force i{height:12px;border:2px solid var(--line);background:var(--paper)}
+.force[data-n="1"] i:nth-child(-n+1){background:var(--ko)}.force[data-n="2"] i:nth-child(-n+2){background:var(--new)}.force[data-n="3"] i:nth-child(-n+3),.force[data-n="4"] i{background:var(--ok)}
+.dit{min-height:46px;font-size:14px}
+.essai{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:13px;color:var(--mut);margin:8px 0 0}
+.essai button{border:1.5px solid var(--line);background:var(--paper);padding:4px 9px;min-height:36px;cursor:pointer;font-weight:700;color:var(--ink)}.essai button:hover{background:var(--pale)}
+.coche{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;cursor:pointer;font-size:14px}
+.coche input,.car input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--blue)}
+.err{color:var(--ko);font-weight:700;margin:10px 0 0!important}
+/* la liste des carnets */
+.cars{display:grid;border:2px solid var(--line);background:var(--paper);margin:10px 0}
+.car{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 11px;border-top:1.5px solid var(--line);min-height:44px}
+.car:first-child{border-top:0}.car .st{font-size:13px;font-weight:800;text-align:right}.car b{line-height:1.25;display:block}
+label.car{cursor:pointer}label.car:hover{background:var(--pale)}
+.st.f{color:var(--new)}.st.o{color:var(--ok)}
+/* la feuille : du papier, blanc le jour comme la nuit */
+.feuille{background:#fff;color:#111;border:2px solid #111;box-shadow:5px 5px 0 var(--blue);padding:18px 20px;max-width:430px}
+.feuille header{display:flex;justify-content:space-between;gap:10px;font-weight:800;border-bottom:2px solid #111;padding:0 0 8px;margin:0 0 10px}
+.feuille p{margin:0 0 9px;font-size:13.5px}.feuille ol{font-size:13.5px}
+.code{font:800 21px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:2px solid #111;padding:9px 6px;text-align:center;margin:0 0 10px;letter-spacing:.03em}
+.code span{white-space:nowrap}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;overflow-wrap:anywhere}
+/* réglages et choix */
+details{margin:10px 0}summary{cursor:pointer;font-weight:800;padding:6px 0}
+.lig{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;border-top:1.5px solid var(--line);padding:11px 0}
+.lig:first-of-type{border-top:0;padding-top:4px}.lig:last-child{padding-bottom:2px}
+@media(max-width:480px){.lig{grid-template-columns:minmax(0,1fr)}.lig .btn,.lig select{justify-self:start}}
+.radios{display:grid;gap:10px;margin:8px 0;border:0;padding:0}
+.radios label{display:flex;gap:11px;align-items:flex-start;border:2px solid var(--line);padding:11px 13px;cursor:pointer;background:var(--paper)}
+.radios label:has(input:checked){border-color:var(--blue);box-shadow:4px 4px 0 var(--blue)}
+.radios label:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+.radios input{margin-top:3px;flex:none;width:19px;height:19px;accent-color:var(--blue)}
+.radios ul{list-style:none;padding:0;margin:4px 0 0;font-size:14px}.radios li{margin:2px 0;padding-left:20px;text-indent:-20px}
+.y{color:var(--ok);font-weight:800;display:inline-block;width:20px;text-indent:0}.n{color:var(--ko);font-weight:800;display:inline-block;width:20px;text-indent:0}
+.faq details{border:2px solid var(--line);margin:0 0 9px;padding:2px 14px}.faq details[open]{box-shadow:3px 3px 0 var(--blue)}.faq summary{min-height:44px;display:flex;align-items:center}.card.faq details p{margin:0 0 12px}.faq summary::after{content:"＋";margin-left:auto;padding-left:12px;color:var(--blue)}.faq details[open] summary::after{content:"−"}
+.toast{position:fixed;left:16px;bottom:max(16px,env(safe-area-inset-bottom,0px));max-width:min(560px,calc(100vw - 32px));background:#111;color:#fff;border:2px solid #fff;padding:10px 14px;display:flex;gap:12px;align-items:center;z-index:50}
+.toast button{background:none;border:2px solid #fff;color:#fff;font-weight:800;min-height:40px;padding:4px 10px;cursor:pointer;flex:none}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:820px){.card{padding:12px}.pan,.note{padding:10px 11px}.car{padding:8px 9px;gap:8px}.top h1{font-size:26px}.top{padding-block:12px 10px}.scroll{padding-block:8px}.feuille{max-width:none;padding:14px}.screen>div{padding:8px;gap:8px}.code{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="top"><h1>🔒 Sauver les carnets confidentiels</h1><p>Ils partent déjà dans ta sauvegarde, mais leur clé reste sur ton ordinateur : s’il est perdu ou en panne, personne ne peut plus les ouvrir. Voici la solution que je te propose, à essayer ici.</p></div>
+<nav class="scroll" aria-label="Dans cette page"><a href="#p1">1 · Le rappel</a><a href="#p2">2 · Le mot de passe</a><a href="#p3">3 · L’autre ordinateur</a><a href="#p4">⚙️ Réglages avancés</a><a href="#p5">Trois façons</a><a href="#p6">Ce qui existe déjà</a><a href="#faq">❓ La FAQ</a></nav>
+<main>
+
+<section class="card" id="p1"><h2>1 · Le rappel, dans l’écran Sauvegarde <span class="tag t-new">nouveau</span></h2>
+<div class="two"><div class="screen"><header>Réglages → Sauvegarde automatique</header><div id="rappel" aria-live="polite"></div></div>
+<div><div class="was"><b>Aujourd’hui, cet écran dit seulement :</b>« 🔒 Tes carnets confidentiels, tes coins secrets et « Préparer l’après » sont chiffrés avec une clé qui reste sur cet ordinateur : les sauvegardes les gardent, mais ils ne se relisent qu’ici. Imprime ceux que tu veux garder ailleurs. »</div>
+<ul><li>Le rappel n’apparaît que si tu as des carnets fermés.</li><li>« Plus tard » le réduit à une ligne. Il ne bloque jamais rien.</li><li>Le même se trouve dans Réglages → Export, là où tu télécharges la sauvegarde complète.</li></ul></div></div>
+</section>
+
+<section class="card" id="p2"><h2>2 · Choisir ton mot de passe de secours <span class="tag t-new">nouveau</span></h2>
+<div class="two"><div class="screen"><header>Sauvegarde automatique → 🔒 Mot de passe de secours</header><div id="choix"></div></div>
+<div><div class="feuille" id="feuille"></div><div class="row"><button type="button" class="btn" data-a="imprimer" id="fimp">🖨 Imprimer la feuille</button><span class="mut" id="fetat"></span></div></div></div>
+</section>
+
+<section class="card" id="p3"><h2>3 · Sur un autre ordinateur <span class="tag t-new">nouveau</span></h2>
+<div class="two"><div class="screen"><header>L’autre ordinateur, juste après « Importer un fichier »</header><div id="ailleurs" aria-live="polite"></div></div>
+<div><h3>Essaie les trois cas</h3><p id="bon"></p>
+<div class="row" style="margin:0 0 16px"><button type="button" class="btn" data-a="cas-bon">✓ Le bon mot de passe</button><button type="button" class="btn" data-a="cas-faux">✗ Un faux</button><button type="button" class="btn" data-a="cas-oubli">❓ Je l’ai oublié</button><button type="button" class="btn" data-a="cas-debut">↺ Recommencer</button></div>
+<div class="was"><b>Aujourd’hui, après l’import :</b>« Éléments chiffrés sur un autre ordinateur (carnets confidentiels, coins secrets, « Préparer l’après ») : 302. Ils sont gardés tels quels, mais ne se lisent que là-bas : leur clé n’est jamais dans une sauvegarde. »</div></div></div>
+</section>
+
+<section class="card" id="p4"><h2>⚙️ Réglages avancés <span class="tag t-new">nouveau</span></h2>
+<p>Dans l’app, ils sont repliés sous « ⚙️ Réglages avancés ▸ ».</p>
+<div class="two"><div class="screen"><header>Quels carnets s’ouvriront ailleurs ?</header><div id="quels"></div></div>
+<div class="screen"><header>Mon mot de passe de secours</header><div id="regl"></div></div></div>
+</section>
+
+<section class="card" id="p5"><h2>Trois façons de faire</h2>
+<fieldset class="radios"><legend class="sr-only">Quelle façon préfères-tu ?</legend>
+<label><input type="radio" name="voie" value="a" checked><span><b>A · Un mot de passe de secours, et une feuille à imprimer</b> <span class="tag t-ok">je conseille</span><ul><li><span class="y">✓</span>Deux chances de rouvrir tes carnets : ta mémoire, ou le papier.</li><li><span class="y">✓</span>Toutes tes sauvegardes sont couvertes, même celles qui se font toutes seules.</li><li><span class="n">✗</span>Un mot de passe de plus à retenir.</li></ul></span></label>
+<label><input type="radio" name="voie" value="b"><span><b>B · La feuille seulement</b><ul><li><span class="y">✓</span>Rien à inventer, rien à retenir. Le code est très solide.</li><li><span class="n">✗</span>Si la feuille brûle ou se perd avec l’ordinateur, les carnets aussi.</li></ul></span></label>
+<label><input type="radio" name="voie" value="c"><span><b>C · Seulement dans la sauvegarde protégée par un mot de passe</b>, celle qui existe déjà<ul><li><span class="y">✓</span>Un seul mot de passe, pour toute la généalogie.</li><li><span class="n">✗</span>Elle se fait à la main : si tu oublies de la faire, les copies automatiques gardent les carnets fermés.</li></ul></span></label></fieldset>
+<p id="voie" class="mut" aria-live="polite"></p>
+<div class="note" style="margin-top:14px"><h3>Deux questions pour toi</h3><ol><li>A, B ou C ?</li><li>Au départ, tous les carnets sont-ils cochés (je conseille), ou préfères-tu les cocher un par un ?</li></ol></div>
+</section>
+
+<div id="p6">
+<section class="card"><h2>Ce qui existe déjà</h2>
+<div class="half"><div><h3><span class="tag t-same">existe déjà</span></h3><ul>
+<li><b>Tes carnets confidentiels sont dans toutes les copies</b>, fermés : la complète, l’automatique, celle vers un autre ordinateur.</li>
+<li><b>L’app prévient</b> dans Sauvegarde automatique, dans Export et après l’import.</li>
+<li><b>La sauvegarde protégée par un mot de passe.</b> Elle ferme toute la généalogie, mais les carnets restent illisibles ailleurs.</li>
+<li><b>Une « clé de secours » à garder sur papier</b>, pour la copie vers un autre ordinateur et pour la copie en ligne. La feuille reprend cette idée.</li></ul></div>
+<div><h3><span class="tag t-new">serait nouveau</span></h3><ul>
+<li><b>Le mot de passe de secours</b> et sa feuille.</li>
+<li><b>L’écran « Ces carnets sont fermés »</b> après l’import, au lieu d’une simple phrase.</li>
+<li><b>Le choix carnet par carnet.</b></li>
+<li><b>Une clé à part pour les carnets.</b> Aujourd’hui, ils partagent la même que tes clés de services : il faut les séparer pour que le mot de passe n’ouvre qu’eux.</li></ul></div></div>
+<h3 style="margin-top:16px">Ce que ça concerne</h3>
+<ul><li><b>4 carnets, avec leurs pièces jointes</b> : 🤝 l’aidant, 🎓 le parcours scolaire, 💶 les comptes partagés, 📔 mon journal.</li>
+<li><b>Les coins secrets</b> du carnet 🎣 Pêche et cueillette : seulement leur position.</li>
+<li><b>🕊️ Préparer l’après</b> : héritage numérique, volontés funéraires, directives anticipées, papiers importants. Et la page 💾 <span style="white-space:nowrap">Plan 3-2-1</span>.</li>
+<li><b>💍 La valeur des objets</b> de famille, pour l’assurance.</li>
+<li><b>Jamais 🔑 Mes clés</b> : tes clés de services ne s’ouvrent ni avec le mot de passe, ni avec la feuille.</li></ul>
+</section>
+
+<section class="card faq" id="faq"><h2>❓ La FAQ</h2>
+<details open><summary>Et si j’oublie mon mot de passe ?</summary><p>Personne ne peut le retrouver : il n’est écrit nulle part. Ta feuille de secours ouvre les carnets à sa place. Et tant que ton ordinateur marche, tu peux en choisir un autre sans connaître l’ancien.</p></details>
+<details><summary>Faudra-t-il le taper tous les jours ?</summary><p>Non. Sur ton ordinateur, rien ne change. Tu le tapes une seule fois, sur un nouvel ordinateur, après l’import.</p></details>
+<details><summary>Mes anciennes sauvegardes seront-elles couvertes ?</summary><p>Non, seulement celles faites après. L’app en refait donc une dès que le mot de passe est choisi. De même, si tu changes de mot de passe, les anciennes copies gardent l’ancien.</p></details>
+<details><summary>Quelqu’un qui trouve ma clé USB peut-il lire mon journal ?</summary><p>Pas sans ton mot de passe ou ta feuille. Comme il pourrait en essayer beaucoup, l’app refuse un mot de passe trop facile. Le reste de ta généalogie, lui, se lit, sauf dans une sauvegarde protégée.</p></details>
+<details><summary>Un proche pourra-t-il les ouvrir après moi ?</summary><p>Oui, si tu lui confies la feuille et une sauvegarde. C’est utile pour « Préparer l’après ». Sans la feuille ni le mot de passe, il ne pourra pas.</p></details>
+<details><summary>Et si mon ordinateur est seulement réparé ?</summary><p>S’il est remis à neuf, la clé disparaît aussi. Le mot de passe de secours sert dans ce cas-là, comme sur un autre ordinateur.</p></details>
+</section></div>
+
+<p class="mut">Noms, nombres et textes inventés. Ce que tu tapes ici reste dans cette page : rien n’est gardé, rien n’est envoyé.</p>
+</main>
+<div id="toast" aria-live="polite"></div>
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const CARNETS = [
+    {k: 'journal', i: '📔', n: 'Mon journal', q: '212 jours écrits', c: 1},
+    {k: 'aidant', i: '🤝', n: 'Le carnet de l’aidant', q: '46 lignes, 3 pièces jointes', c: 1},
+    {k: 'comptes', i: '💶', n: 'Les comptes partagés', q: '18 lignes', c: 1},
+    {k: 'coins', i: '🎣', n: 'Coins secrets', q: '5 positions de pêche et de cueillette', p: '5 coins secrets'},
+    {k: 'apres', i: '🕊️', n: 'Préparer l’après', q: '9 comptes, 6 papiers, 2 pages', p: '« Préparer l’après »'},
+    {k: 'valeurs', i: '💍', n: 'Valeur des objets', q: '4 estimations', p: 'la valeur de 4 objets'}];
+const ESSAI = 'tilleul moulin sabot cerise lampe', FAUX = 'moulin de mazaud';
+const SIGNES = 'ACDEFGHJKMNPQRTUVWXY34679'; // comme la clé de secours de l’app : sans 0/O, 1/I/L
+const MOTS = ('abeille ardoise armoire avoine balai balcon bassine bateau beurre biscuit bougie boussole bouton brouette buffet cabane cadran cahier caillou canard carafe carotte cerise chaise chalet charbon chardon chemin '
+    + 'cigale citron cloche colline compas coquille cuisine dentelle dindon domino encrier escalier falaise farine fauteuil fenouil ficelle flocon fontaine fourche framboise fromage galet girafe glacier grange grenier grillon '
+    + 'guitare hameau hirondelle horloge jardin jonquille lampe lanterne lavande lucarne marmite marron moulin mouton moustache muguet navire noisette nuage orage oreiller osier panier papillon parapluie pelote peuplier pigeon '
+    + 'pinceau pioche plume poireau pommier potager poulain prairie radeau raisin renard rideau ruche ruisseau sabot salade sandale sapin savon serrure sifflet soupe tabouret tambour tilleul tisane tonneau torchon tortue tracteur '
+    + 'truelle tuile vague valise vallon vanille verger violon volet wagon zeste').split(' ');
+const ARBRE = ['mazaud', 'lacombe', 'durand', 'louise', 'pierre', 'marie', 'jean', 'paul'];
+const CONNUS = ['motdepasse', 'mot de passe', 'password', 'azerty', 'qwerty', 'bonjour', 'soleil', 'doudou', 'loulou', 'chouchou', 'genealogie', 'famille', 'secret', 'journal', 'carnet', 'maman', 'papa', 'france', 'coucou', 'jetaime'];
+const PETITS = new Set('le la les l de du des d un une et ou au aux a en j m t s n c qu ma ta sa mon ton son'.split(' '));
+const S = {pw: '', code: 'H7KQ-W3TC-9MPD-RV4X-EJ6A-N7FY', imprimee: false, tard: false, change: false, quand: '0', on: new Set(CARNETS.map(x => x.k))};
+let vue = {e: 'ferme', n: 0}; // l’autre ordinateur : ferme | ouvert | oubli | feuille | vieux | rien | tard
+
+const hasard = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+const liste = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1];
+const titre = x => `« ${esc(x.n)} »`;
+const pl = (n, a, b) => n + ' ' + (n < 2 ? a : b);
+const bon = () => S.pw || ESSAI;
+const norme = s => s.trim().replace(/\s+/g, ' ').normalize('NFC');
+const groupes = c => { const g = c.split('-'); return `<span>${g.slice(0, 3).join(' - ')}</span><br><span>${g.slice(3).join(' - ')}</span>`; };
+
+/* ── la force du mot de passe : ce qu’un voleur essaie en premier compte presque pour rien ── */
+function force(pw) {
+    let r = pw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), b = 0;
+    const vu = {nom: '', connu: '', an: '', suite: false};
+    for (const n of ARBRE) if (r.includes(n)) { vu.nom = vu.nom || n.toUpperCase(); b += 4; r = r.split(n).join(' '); }
+    for (const n of CONNUS) if (r.includes(n)) { vu.connu = vu.connu || n; b += 4; r = r.split(n).join(' '); }
+    r = r.replace(/(1[4-9]|20)\d\d/g, m => { vu.an = vu.an || m; b += 5; return ' '; });
+    r = r.replace(/(.)\1{2,}|0123\d*|1234\d*|abcd[a-z]*/g, () => { vu.suite = true; b += 3; return ' '; });
+    const mots = [...new Set(r.match(/[a-z]+/g) || [])];
+    for (const m of mots) b += PETITS.has(m) ? 1.5 : m.length > 2 && /[aeiouy]/.test(m) ? Math.min(11, m.length * 2.6) : m.length * 4.2;
+    b += (r.match(/\d/g) || []).length * 3.2 + Math.min(12, (r.match(/[^a-z0-9\s]/g) || []).length * 4) + (mots.length > 1 ? 3 : 0) + (/[a-z][A-Z]/.test(pw) ? 3 : 0);
+    return {b, vu, n: !pw ? 0 : b < 28 ? 1 : b < 40 ? 2 : b < 52 ? 3 : 4};
+}
+function duree(b) {
+    const s = 2 ** (b - 1) / 1000, an = s / 31557600;
+    if (s < 60) return 'moins d’une minute'; if (s < 3600) return 'moins d’une heure'; if (s < 86400) return 'moins d’un jour';
+    if (s < 86400 * 60) return 'quelques jours'; if (an < 1) return 'quelques mois'; if (an < 2) return 'environ un an'; if (an < 1000) return `environ ${Number(an.toPrecision(an < 100 ? 1 : 2))} ans`;
+    return 'plus de 1 000 ans';
+}
+function avis(f) {
+    if (!f.n) return '<b>Le plus simple :</b> 5 mots sans rapport entre eux, ou une petite phrase à toi.';
+    const p = [];
+    if (f.vu.nom) p.push(`un nom de ton arbre (${f.vu.nom})`); if (f.vu.an) p.push(`une année (${f.vu.an})`);
+    if (f.vu.connu) p.push('un mot trop courant'); if (f.vu.suite) p.push('une suite trop simple');
+    const nom = ['', 'Trop facile.', 'Moyen.', 'Solide.', 'Très solide.'][f.n];
+    return `<b>${nom}</b> ${f.n < 3 ? (p.length ? `On y lit ${liste(p)} : c’est ce qu’un voleur essaie en premier. ` : 'Ajoute un ou deux mots. ') : ''}Pour le deviner : ${duree(f.b)} <span class="mut">(estimé, à mille essais par seconde).</span>`;
+}
+
+/* ── ↶ Annuler ── */
+let tt = 0;
+function toast(txt, undo) {
+    clearTimeout(tt); const h = $('#toast');
+    h.innerHTML = `<div class="toast"><span>${esc(txt)}</span>${undo ? '<button type="button" data-a="annuler">↶ Annuler</button>' : ''}</div>`; h._undo = undo || null;
+    tt = setTimeout(() => { h.innerHTML = ''; }, 7000);
+}
+function geste(txt, fn) { const avant = {...S, on: new Set(S.on)}; fn(); dessine(); toast(txt, () => { Object.assign(S, avant); dessine(); }); }
+
+/* ── 1 · le rappel ── */
+function rappel() {
+    const c = CARNETS.filter(x => x.c), oui = c.filter(x => S.on.has(x.k)), non = CARNETS.filter(x => !S.on.has(x.k));
+    const ligne = `<div class="pan">Dernière sauvegarde : <b>${S.pw ? 'à l’instant' : 'aujourd’hui à 18 h 40'}</b> <span class="tag t-ok">Vérifiée</span><span class="pc">Prochaine : demain, et à la fermeture de l’app.</span></div>`;
+    let h;
+    if (!S.pw && S.tard) h = `<div class="note warn">🔒 ${pl(c.length, 'carnet ne s’ouvrirait', 'carnets ne s’ouvriraient')} pas sur un autre ordinateur. <button type="button" class="lien" data-a="choisir">Choisir un mot de passe</button></div>`;
+    else if (!S.pw) h = `<div class="note warn"><h3>🔒 ${pl(c.length, 'carnet confidentiel ne s’ouvrirait', 'carnets confidentiels ne s’ouvriraient')} pas sur un autre ordinateur</h3>
+        <p>${liste(c.map(titre))} sont bien dans ta sauvegarde, mais fermés. Pareil pour ${liste(CARNETS.filter(x => !x.c).map(x => x.p))}.</p>
+        <div class="row"><button type="button" class="btn pri" data-a="choisir">Choisir un mot de passe de secours</button><button type="button" class="btn" data-a="tard">Plus tard</button></div></div>`;
+    else h = `<div class="note ok"><h3>✓ ${oui.length ? `${pl(oui.length, 'carnet confidentiel s’ouvrira', 'carnets confidentiels s’ouvriront')} sur un autre ordinateur` : 'Mot de passe de secours en place'}</h3>
+        <p>Avec ton mot de passe de secours, ou avec ta feuille. Une sauvegarde vient d’être refaite ; celles d’avant restent fermées ailleurs.</p>
+        ${non.length ? `<p>🔒 Fermé ailleurs, à ta demande : ${liste(non.map(titre))}.</p>` : ''}
+        <p>📄 Feuille de secours : <b>${S.imprimee ? 'imprimée' : 'pas encore imprimée'}</b></p></div>`;
+    $('#rappel').innerHTML = ligne + h;
+}
+
+/* ── 2 · le mot de passe et la feuille ── */
+function choix() {
+    const h = $('#choix'), etat = S.pw && !S.change ? `ok${S.imprimee}` : `f${!!S.pw}`;
+    if (h.dataset.etat === etat) return;
+    h.dataset.etat = etat;
+    if (S.pw && !S.change) {
+        h.innerHTML = `<div class="note ok"><h3>✓ Ton mot de passe de secours est en place</h3><p>Tes carnets s’ouvrent ici comme d’habitude. Une sauvegarde vient d’être refaite, avec leur clé fermée dedans.</p>
+            <p>${S.imprimee ? 'Ta feuille est imprimée : range-la loin de l’ordinateur.' : 'Il reste une chose : imprimer ta feuille, au cas où tu l’oublies.'}</p>
+            <div class="row"><button type="button" class="btn${S.imprimee ? '' : ' pri'}" data-a="imprimer">🖨 Imprimer la feuille</button><button type="button" class="btn${S.imprimee ? ' pri' : ''}" data-a="aller3">Essayer sur un autre ordinateur ↓</button><button type="button" class="lien" data-a="changer">Changer</button></div></div>`;
+        return;
+    }
+    h.innerHTML = `<form class="pan" id="fpw" autocomplete="off"><p>${S.pw ? 'Choisis le nouveau. L’ancien n’est pas demandé : tes carnets sont déjà ouverts ici.' : 'Il ferme une copie de la clé de tes carnets, rangée dans la sauvegarde. Ici, rien ne change : tes carnets s’ouvrent sans rien taper.'}</p>
+        <label class="champ" for="mp1">Ton mot de passe de secours</label>
+        <div class="saisie"><input id="mp1" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="fdit"><button type="button" class="btn" data-a="voir" aria-pressed="false">👁 Montrer</button></div>
+        <div class="row" style="margin-top:8px"><button type="button" class="btn" data-a="mots">🎲 Propose-moi 5 mots</button></div>
+        <div class="force" id="fbar" data-n="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <p class="dit" id="fdit" aria-live="polite">${avis(force(''))}</p>
+        <div class="essai">Pour voir : <button type="button" data-a="ex" data-v="mazaud1898">mazaud1898</button><button type="button" data-a="ex" data-v="tilleul moulin sabot">tilleul moulin sabot</button></div>
+        <label class="champ" for="mp2">Le retaper</label><input id="mp2" type="password" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <label class="coche"><input type="checkbox" id="compris"><span>J’ai compris : si je perds le mot de passe <b>et</b> la feuille, personne ne pourra ouvrir ces carnets ailleurs.</span></label>
+        <p class="err" id="perr" role="alert" hidden></p>
+        <div class="row"><button type="submit" class="btn pri">Enregistrer</button>${S.pw ? '<button type="button" class="btn" data-a="garder-ancien">Garder l’ancien</button>' : ''}</div></form>`;
+}
+function mesure() { const f = force($('#mp1').value); $('#fbar').dataset.n = f.n; $('#fdit').innerHTML = avis(f); $('#perr').hidden = true; }
+function montre(oui) { const b = $('[data-a=voir]', $('#choix')); for (const i of ['#mp1', '#mp2']) $(i).type = oui ? 'text' : 'password'; b.setAttribute('aria-pressed', oui); b.textContent = oui ? '🙈 Cacher' : '👁 Montrer'; }
+function enregistre() {
+    const a = norme($('#mp1').value), b = norme($('#mp2').value), f = force(a), e = $('#perr');
+    const dit = (t, el) => { e.textContent = t; e.hidden = false; $(el).focus(); };
+    if (!a) return dit('Écris d’abord ton mot de passe.', '#mp1');
+    if (f.n < 3) return dit('Il est trop facile à deviner. Ajoute un ou deux mots.', '#mp1');
+    if (a !== b) return dit('Les deux mots de passe ne sont pas les mêmes.', '#mp2');
+    if (!$('#compris').checked) return dit('Coche la case : c’est le point le plus important.', '#compris');
+    geste(S.pw ? 'Mot de passe changé. Les anciennes sauvegardes gardent l’ancien.' : 'Mot de passe de secours enregistré, sauvegarde refaite.', () => { S.pw = a; S.change = false; vue = {e: 'ferme', n: 0}; });
+}
+function feuille() {
+    $('#feuille').innerHTML = `<header><span>Feuille de secours</span><span>LCNDA</span></header>
+        <p>Généalogie <b>MAZAUD</b>, le 23 décembre 2026</p><p>Pour ouvrir mes carnets confidentiels sur un autre ordinateur, si j’ai oublié mon mot de passe.</p>
+        <div class="code">${groupes(S.code)}</div>
+        <ol><li>Installer LCNDA et importer ma sauvegarde.</li><li>À « Ces carnets sont fermés », choisir « Mot de passe oublié ? ».</li><li>Taper ce code.</li></ol>
+        <p><b>À ranger loin de l’ordinateur</b>, avec les papiers importants ou chez quelqu’un de confiance : avec cette feuille et ma sauvegarde, on peut lire mes carnets.</p>`;
+    $('#fimp').disabled = !S.pw;
+    $('#fetat').textContent = !S.pw ? 'Dès que ton mot de passe est enregistré.' : S.imprimee ? '✓ imprimée' : 'pas encore imprimée';
+}
+
+/* ── 3 · l’autre ordinateur ── */
+const rangs = ouvert => `<div class="cars">${CARNETS.map(x => { const o = S.on.has(x.k); return `<div class="car"><span aria-hidden="true">${x.i}</span><span><b>${esc(x.n)}</b>${ouvert && o ? `<span class="pc">${esc(x.q)}</span>` : ''}</span><span class="st ${ouvert && o ? 'o' : 'f'}">${ouvert && o ? '✓ ouvert' : o ? '🔒 fermé' : '🔒 reste fermé'}</span></div>`; }).join('')}</div>`;
+function ailleurs(focus) {
+    const tete = '<div class="pan">✓ Import terminé : <b>4 812 personnes</b>, 1 306 médias.</div>', v = vue; let h = '';
+    if (v.e === 'ferme') h = `<form class="note warn" id="fouvre" autocomplete="off"><h3>🔒 Ces carnets sont fermés : tape ton mot de passe de secours</h3>${rangs(false)}
+        ${v.n ? `<div class="note ko" role="alert" style="margin:0 0 10px"><b>Ce n’est pas le bon mot de passe.</b> Rien n’est changé, tu peux réessayer.${v.n > 2 ? ' Tu as imprimé une feuille de secours ? Elle ouvre aussi tes carnets.' : ' Vérifie les majuscules et les accents.'}</div>` : ''}
+        <label class="champ" for="mpo" style="margin-top:0">Mot de passe de secours</label><input id="mpo" type="text" value="${esc(v.t || '')}" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <div class="row"><button type="submit" class="btn pri">Ouvrir mes carnets</button><button type="button" class="btn" data-v="tard">Plus tard</button><button type="button" class="lien" data-v="oubli">Mot de passe oublié ?</button></div></form>`;
+    else if (v.e === 'ouvert') h = `<div class="note ok"><h3>✓ Tes carnets sont ouverts</h3><p>Ils s’ouvriront maintenant tout seuls sur cet ordinateur.</p>${rangs(true)}
+        ${S.on.has('journal') ? '<div class="pan"><b>📔 Mon journal, 14 juillet 2026</b><p>Pique-nique chez les LACOMBE. Louise a retrouvé la photo du moulin, avec le nom des DURAND au dos.</p></div>' : ''}
+        ${v.feuille ? '<p style="margin-top:12px">Tu as utilisé ta feuille : choisis un nouveau mot de passe de secours pour cet ordinateur.</p>' : ''}
+        <p style="margin-top:12px">🔑 Tes clés de services, elles, ne s’ouvrent jamais ailleurs : retape-les dans « Mes clés ».</p></div>`;
+    else if (v.e === 'oubli') h = `<div class="note warn"><h3>Mot de passe oublié : qu’est-ce qu’il te reste ?</h3><div class="row" style="display:grid"><button type="button" class="btn" data-v="feuille">📄 J’ai ma feuille de secours</button><button type="button" class="btn" data-v="vieux">💻 J’ai encore l’ancien ordinateur, et il marche</button><button type="button" class="btn" data-v="rien">Ni l’un ni l’autre</button></div><button type="button" class="lien" data-v="ferme">← Je m’en souviens, finalement</button></div>`;
+    else if (v.e === 'feuille') h = `<form class="note warn" id="fcode" autocomplete="off"><h3>📄 Tape le code de ta feuille</h3>${v.n ? '<div class="note ko" role="alert" style="margin:0 0 10px"><b>Ce code n’ouvre pas ces carnets.</b> Compare-le signe par signe avec la feuille.</div>' : ''}
+        <label class="champ" for="mpc" style="margin-top:0">Les 6 groupes de 4 signes</label><input id="mpc" type="text" class="mono" value="${esc(v.t || '')}" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <div class="essai">Pour l’essai : <button type="button" data-v="recopie">Recopier le code de la feuille</button></div>
+        <div class="row"><button type="submit" class="btn pri">Ouvrir mes carnets</button><button type="button" class="lien" data-v="oubli">← Retour</button></div></form>`;
+    else if (v.e === 'vieux') h = `<div class="note ok"><h3>💻 Rien n’est perdu</h3><ol><li>Ouvre LCNDA sur l’ancien ordinateur : tes carnets s’y ouvrent sans mot de passe.</li><li>Choisis un nouveau mot de passe de secours.</li><li>Refais une sauvegarde, puis importe-la ici.</li></ol><button type="button" class="lien" data-v="oubli">← Retour</button></div>`;
+    else if (v.e === 'rien') h = `<div class="note ko"><h3>Alors personne ne peut les ouvrir</h3><p>Ni l’app, ni un spécialiste : le mot de passe n’est écrit nulle part. C’est ce qui protège tes carnets d’un voleur.</p><p>Ils restent rangés ici, fermés, au cas où tu retrouves le mot de passe ou la feuille. <b>Tout le reste de ta généalogie est là.</b></p><button type="button" class="lien" data-v="oubli">← Retour</button></div>`;
+    else h = `<div class="note"><h3>🔒 Tes carnets restent fermés</h3>${rangs(false)}<p>Pour les ouvrir quand tu veux : Réglages → Sauvegarde automatique → « Ouvrir mes carnets fermés ».</p><button type="button" class="lien" data-v="ferme">Les ouvrir maintenant</button></div>`;
+    $('#ailleurs').innerHTML = tete + h;
+    if (focus) $('#ailleurs input')?.focus({preventScroll: true});
+    $('#bon').innerHTML = `Le mot de passe de l’essai${S.pw ? ', celui que tu as choisi' : ''} : <span class="mono">${esc(bon())}</span>`;
+}
+function va(e, plus = {}, focus = true) { vue = {e, n: 0, ...plus}; ailleurs(focus); }
+function ouvre(t, focus = true) { if (norme(t) === norme(bon())) va('ouvert', {}, focus); else va('ferme', {n: vue.n + 1, t}, focus); }
+const montreEcran = () => { if (innerWidth <= 820) file('#p3 .screen'); };
+
+/* ── ⚙️ réglages avancés ── */
+function quels() {
+    const n = S.on.size, tout = CARNETS.length;
+    $('#quels').innerHTML = `<div class="pan"><p>Au départ, tout est coché.</p><div class="cars">${CARNETS.map(x => `<label class="car"><input type="checkbox" data-c="${x.k}"${S.on.has(x.k) ? ' checked' : ''}><span><b>${x.i} ${esc(x.n)}</b><span class="pc">${esc(x.q)}</span></span><span class="st ${S.on.has(x.k) ? 'o' : 'f'}">${S.on.has(x.k) ? 'ailleurs aussi' : 'ici seulement'}</span></label>`).join('')}</div>
+        <p>${n === tout ? 'Avec le mot de passe ou la feuille, tout s’ouvrira sur un autre ordinateur.' : n ? '« Ici seulement » : le carnet reste dans la sauvegarde, mais fermé partout ailleurs, même avec le mot de passe.' : 'Plus rien ne s’ouvrirait ailleurs : autant retirer le mot de passe.'}</p></div>`;
+}
+function regl() {
+    const d = S.pw ? '' : ' disabled';
+    $('#regl').innerHTML = `<div class="pan">${S.pw ? '<p><b>En place depuis le 23 décembre 2026.</b></p>' : '<p>Pas encore choisi. <button type="button" class="lien" data-a="comme-si">Faire comme si c’était fait</button></p>'}
+        <div class="lig"><div><b>Le changer</b><span class="pc">Tes anciennes sauvegardes gardent l’ancien.</span></div><button type="button" class="btn" data-a="changer"${d}>Changer</button></div>
+        <div class="lig"><div><b>Refaire la feuille</b><span class="pc">Un nouveau code. L’ancienne feuille n’ouvre plus les prochaines sauvegardes.</span></div><button type="button" class="btn" data-a="refaire"${d}>Nouvelle feuille</button></div>
+        <div class="lig"><div><label for="quand"><b>Vérifier que je m’en souviens</b></label><span class="pc">L’app te le demande, sans rien bloquer.</span></div><select id="quand"${d}>${[['0', 'Jamais'], ['6', 'Tous les 6 mois'], ['12', 'Une fois par an']].map(([v, l]) => `<option value="${v}"${S.quand === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+        <div class="lig"><div><b>Le retirer</b><span class="pc">Les prochaines sauvegardes redeviennent comme aujourd’hui : carnets fermés ailleurs.</span></div><button type="button" class="btn" data-a="retirer"${d}>Retirer</button></div></div>`;
+}
+function voie() {
+    $('#voie').innerHTML = {a: '<b>A :</b> c’est ce que tu viens d’essayer.', b: '<b>B :</b> la partie 2 n’aurait plus de mot de passe, seulement la feuille. L’app attendrait que tu l’aies imprimée.',
+        c: '<b>C :</b> la partie 2 disparaît. Les carnets s’ouvrent avec le mot de passe de la sauvegarde protégée, et seulement avec elle.'}[$('input[name=voie]:checked').value];
+}
+function dessine() { rappel(); choix(); feuille(); ailleurs(); quels(); regl(); }
+const file = id => $(id).scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+
+const FAIRE = {
+    choisir() { file('#p2'); $('#mp1')?.focus({preventScroll: true}); },
+    tard() { S.tard = true; rappel(); },
+    voir(b) { montre(b.getAttribute('aria-pressed') !== 'true'); },
+    mots() { const t = new Set(); while (t.size < 5) t.add(MOTS[hasard(MOTS.length)]); const p = [...t].join(' '); $('#mp1').value = p; $('#mp2').value = p; montre(true); mesure(); },
+    ex(b) { $('#mp1').value = b.dataset.v; $('#mp2').value = ''; montre(true); mesure(); },
+    imprimer() { geste('Dans l’app, l’imprimante s’ouvre ici. Feuille notée comme imprimée.', () => { S.imprimee = true; }); },
+    aller3() { va('ferme', {}, false); file('#p3'); },
+    changer() { S.change = true; choix(); file('#p2'); $('#mp1').focus({preventScroll: true}); },
+    'garder-ancien'() { S.change = false; choix(); },
+    'comme-si'() { geste('Mot de passe d’essai mis en place.', () => { S.pw = ESSAI; }); },
+    refaire() { geste('Nouvelle feuille prête : imprime-la et jette l’ancienne.', () => { S.code = Array.from({length: 6}, () => Array.from({length: 4}, () => SIGNES[hasard(SIGNES.length)]).join('')).join('-'); S.imprimee = false; vue = {e: 'ferme', n: 0}; }); },
+    retirer() { geste('Mot de passe de secours retiré.', () => { S.pw = ''; S.change = false; S.tard = false; S.imprimee = false; vue = {e: 'ferme', n: 0}; }); },
+    annuler() { const h = $('#toast'), u = h._undo; h.innerHTML = ''; h._undo = null; u?.(); },
+    'cas-bon'() { ouvre(bon(), false); montreEcran(); }, 'cas-faux'() { ouvre(FAUX, false); montreEcran(); }, 'cas-oubli'() { va('oubli', {}, false); montreEcran(); }, 'cas-debut'() { va('ferme', {}, false); montreEcran(); },
+};
+document.addEventListener('click', e => {
+    const a = e.target.closest('[data-a]'); if (a) return FAIRE[a.dataset.a]?.(a);
+    const v = e.target.closest('#ailleurs [data-v]'); if (!v) return;
+    if (v.dataset.v === 'recopie') { $('#mpc').value = S.code; return; }
+    va(v.dataset.v);
+});
+document.addEventListener('submit', e => {
+    e.preventDefault(); const id = e.target.id;
+    if (id === 'fpw') enregistre();
+    if (id === 'fouvre') ouvre($('#mpo').value);
+    if (id === 'fcode') { const t = $('#mpc').value, k = s => s.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (k(t) === k(S.code)) va('ouvert', {feuille: true}); else va('feuille', {n: 1, t}); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'mp1') mesure(); });
+document.addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.c) { const x = CARNETS.find(c => c.k === t.dataset.c); geste(t.checked ? `« ${x.n} » : s’ouvrira aussi ailleurs.` : `« ${x.n} » : ici seulement.`, () => { if (t.checked) S.on.add(x.k); else S.on.delete(x.k); }); $(`[data-c=${x.k}]`).focus({preventScroll: true}); }
+    if (t.id === 'quand') { S.quand = t.value; toast(t.value === '0' ? 'L’app ne te le demandera pas.' : 'C’est noté.'); }
+    if (t.name === 'voie') voie();
+});
+dessine(); voie();
+})();
+</script>
+</body>
+</html>
