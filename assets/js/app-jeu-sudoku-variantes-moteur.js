@@ -125,7 +125,7 @@
         throw new Error('sudoku irrégulier : pas de grille');
     }
 
-    /* ═════ ➕ Tueur ═════ */
+    /* ═════ ＋ Tueur ═════ */
     const KILL_LV = {facile: {sizes: [2, 2, 3], keep: {4: 4, 6: 8, 9: 18}}, moyen: {sizes: [2, 3, 3, 4], keep: {4: 1, 6: 3, 9: 6}}, difficile: {sizes: [2, 3, 3, 4, 5], keep: {4: 0, 6: 0, 9: 2}}};
     /** des cages d'un seul tenant, sans deux fois le même chiffre de la solution */
     function cutCages(n, sol, sizes, R) {

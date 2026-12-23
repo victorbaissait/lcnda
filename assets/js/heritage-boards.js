@@ -2090,7 +2090,7 @@
         // 🪄 v4a (heritage-boards-v4a.js) : relier les fiches posées, ranger, vue Kanban, votes, liens vers le tableau ou un élément
         Object.assign(ext.boardsInternals.current, {v4a: {get items() { return items; }, render, commit, ro, kiosk: kioskOn, isLocked: () => boardLocked, sel: () => [...sel], setSel: ids => { sel = new Set(ids); }, byId, topZ, uid, personData, focusOn, freeSpot, toWorld, root, stage, layer: () => activeLayer, hidden: id0 => hiddenIds.has(id0)}});
         ext.boardsV4a?.opened?.(ext.boardsInternals.current);
-        // ➕ plus-a (heritage-boards-plus-a.js) : gestes au doigt, stylet, barre de téléphone, exports en plus, filtres, minuteur réglable, rejeu, focus, mise en page
+        // ＋ plus-a (heritage-boards-plus-a.js) : gestes au doigt, stylet, barre de téléphone, exports en plus, filtres, minuteur réglable, rejeu, focus, mise en page
         Object.assign(ext.boardsInternals.current, {plusA: {view, applyView, zoomAt, fitAll, cancelDrag, get drag() { return drag; }, setItems: l => { items = l; }, undo: () => restore(hpos - 1), thumbnail, bbox, framed, els, media, steps: () => steps, hiddenIds: () => hiddenIds,
             baseState: () => history[hpos], timerStart: m => tmStart(m), timerShow: () => { if (tmBtn) tmShow(); }, timerOn: () => !!tm, saveNow, tool: () => tool, setTool, title: boardTitle, place}});
         ext.boardsPlusA?.opened?.(ext.boardsInternals.current);

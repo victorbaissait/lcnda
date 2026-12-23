@@ -6,7 +6,7 @@
  *   · 🪪 Fiche matricule · ⚓ Rôle d'équipage · 🎖 État de services · 🏅 Médailles et décorations · 💶 Dossier de pension
  *   · ✍ Comparaison de signatures · 🧰 Vie de travail · 🏘 Recensements successifs.
  *  (📣 Mes annonces, le 13e, est le bloc « annonces » de l'enquête : heritage-annonce.js.)
- *  Et trois petits ajouts aux blocs d'avant : 🔒 « texte verrouillé » pour 📌 À retenir et ➕ En savoir plus (lockTools), le contenu prêt
+ *  Et trois petits ajouts aux blocs d'avant : 🔒 « texte verrouillé » pour 📌 À retenir et ＋ En savoir plus (lockTools), le contenu prêt
  *  « 🤝 Préparer une rencontre » (READY) pour la ☑️ Liste à cocher des fiches et le cadre « liste » de l'enquête.
  * Vérifié côté serveur par lib/enquete_modeles.php (enqm_one, enqm_fix, enqm_kiosk). Chaque geste : ↶ Annuler (H.saveC).
  * Les sites officiels sont nommés, jamais d'adresse web : « à vérifier sur le site officiel ↗ ». Essais : tests/test-enquete-modeles.js */
@@ -331,7 +331,7 @@
         } catch (e) { A().toast?.(e?.message || String(e), 'error'); }
     }
 
-    /* ═════════ 🔒 texte verrouillé (📌 À retenir, ➕ En savoir plus) ═════════ */
+    /* ═════════ 🔒 texte verrouillé (📌 À retenir, ＋ En savoir plus) ═════════ */
     const lockTools = (o, c, html) => (o.ro || o.plain ? '' : c.lock ? `<div class="enq-k-tools">${btn('data-enq-k7-unlock', `🔒 ${esc(T('Texte verrouillé : déverrouiller'))}`)}</div>` : `<div class="enq-k-tools">${html}${btn('data-enq-k7-lock', `🔓 ${esc(T('Verrouiller le texte'))}`)}</div>`);
 
     /* ═════════ les gestes ═════════ */
