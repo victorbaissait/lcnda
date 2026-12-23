@@ -23,7 +23,7 @@ module.exports = async ({pw, base, shots = '', prefix = '', from = 0, bye = () =
     t.revive = async () => {
         await t.page?.close().catch(() => {}); if (!browser.isConnected()) { browser = await pw.chromium.launch(); t.ctx = null; }
         if (!t.ctx) { t.ctx = await browser.newContext({viewport: {width: t.w, height: 900}, acceptDownloads: true});
-            await t.ctx.addInitScript(() => { try { if (!localStorage.getItem('genealogie-messages')) localStorage.setItem('genealogie-messages', '{"ms":20000,"stack":"one"}'); } catch (_) {} }); // machine chargée : « ↶ Annuler » reste assez longtemps
+            await t.ctx.addInitScript(() => { try { if (!localStorage.getItem('genealogie-messages')) localStorage.setItem('genealogie-messages', '{"ms":20000,"max":1}'); } catch (_) {} }); // machine chargée : « ↶ Annuler » reste assez longtemps
             await t.ctx.route(/^https:\/\//, rt => { t.out.push(rt.request().url()); rt.fulfill({status: 200, contentType: 'image/png', headers: {'access-control-allow-origin': '*'}, body: PNG}); }); }
         const p = t.page = await t.ctx.newPage(); p.setDefaultTimeout(45000); p.setDefaultNavigationTimeout(300000); await p.setViewportSize({width: t.w, height: 900});
         p.on('pageerror', e => t.errors.push('pageerror ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource|ERR_INTERNET/.test(m.text())) t.errors.push('console ' + m.text()); }); p.on('dialog', d => { t.errors.push('dialogue du navigateur ' + d.message()); d.dismiss(); });

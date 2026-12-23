@@ -1878,6 +1878,11 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     const TOAST_PREFS='genealogie-messages';
     const TOAST_KINDS=[['info','Information','#111111','#ffffff','Réglages enregistrés.'],['success','Réussite','#14532d','#ffffff','✓ Fiche enregistrée.'],['error','Interdit ou erreur','#7f1020','#ffffff','⛔ Impossible : cette fiche est verrouillée.'],['undo','Suppression (avec « Annuler »)','#111111','#ffffff','🗑 Réglage « test » supprimé']];
     const TOAST_DURATIONS=[[2000,'2 secondes'],[3000,'3 secondes'],[4000,'4 secondes'],[5000,'5 secondes'],[6000,'6 secondes (de départ)'],[7000,'7 secondes'],[8000,'8 secondes'],[9000,'9 secondes'],[10000,'10 secondes'],[11000,'11 secondes'],[12000,'12 secondes'],[13000,'13 secondes'],[14000,'14 secondes'],[15000,'15 secondes'],[16000,'16 secondes'],[17000,'17 secondes'],[18000,'18 secondes'],[19000,'19 secondes'],[20000,'20 secondes'],[21000,'21 secondes'],[22000,'22 secondes'],[23000,'23 secondes'],[24000,'24 secondes'],[25000,'25 secondes'],[26000,'26 secondes'],[27000,'27 secondes'],[28000,'28 secondes'],[29000,'29 secondes'],[30000,'30 secondes'],[35000,'35 secondes'],[45000,'45 secondes'],[50000,'50 secondes'],[55000,'55 secondes'],[60000,'1 minute'],[75000,'1 minute 15'],[90000,'1 minute 30'],[105000,'1 minute 45'],[120000,'2 minutes'],[150000,'2 minutes 30'],[180000,'3 minutes'],[240000,'4 minutes'],[300000,'5 minutes'],[0,'Jusqu’à ce que je le ferme']];
+    const TOAST_MAX=4,TOAST_MAX_LIMIT=6,TOAST_VOL=40; // messages affichés à la fois (au départ, au plus) ; volume du petit son
+    /** 🔈 les sons prêts : nom, puis notes [hauteur en Hz, départ s, durée s, forme de l’onde (« bruit » = un souffle), hauteur à la fin, force] */
+    const TOAST_SOUNDS={tic:['Un « tic » discret',[[880,0,.08]]],goutte:['Goutte d’eau',[[520,0,.07,'sine',1250],[900,.1,.06,'sine',1700,.7]]],bulle:['Bulle qui éclate',[[300,0,.12,'sine',900,1.3]]],bois:['Toc sur du bois',[[330,0,.06,'triangle',170,2],[820,0,.025,'square',400,.4]]],
+        clochette:['Clochette',[[2093,0,.8],[4186,0,.4,'sine',0,.4],[6271,0,.16,'sine',0,.2]]],dingdong:['Ding dong',[[784,0,.45],[1568,0,.2,'sine',0,.3],[622,.28,.7],[1244,.28,.25,'sine',0,.3]]],
+        monte:['Trois notes qui montent',[[523,0,.16],[659,.11,.16],[784,.22,.36]]],machine:['Machine à écrire',[[2600,0,.03,'bruit',0,5],[1300,.06,.04,'bruit',0,5]]]};
     const TOAST_CORNERS=[['tl','En haut à gauche'],['tr','En haut à droite'],['bl','En bas à gauche'],['br','En bas à droite']];
     function toast(message, type = '', opts = {}) {
         if(typeof opts!=='object'||!opts)opts={};
@@ -1916,9 +1921,9 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         item.addEventListener('focusin',pause);item.addEventListener('focusout',()=>setTimeout(resume));
         function close(){if(closed)return;closed=true;cancelAnimationFrame(raf);item.classList.add('is-leaving');setTimeout(()=>{item.remove();if(toastRegion&&!toastRegion.children.length){try{toastRegion.hidePopover?.();}catch(_){}liftToastRegion();/* la colonne rend sa place du bas */}},160);}
         item.close=close;
-        // pas plus de 4 messages à la fois : le plus ancien part (💬 « Un seul à la fois » : le dernier seulement)
-        const old=[...region.querySelectorAll('.toast:not(.is-leaving)')];if(tp.stack==='one')old.forEach(o=>o.close?.()??o.remove());else if(old.length>=4)old[0].close?.()??old[0].remove();
-        if(tp.sound==='tic')toastTic();
+        // pas plus de messages à la fois que le nombre choisi (4 au départ) : les plus anciens partent
+        const old=[...region.querySelectorAll('.toast:not(.is-leaving)')];old.slice(0,Math.max(0,old.length-tp.max+1)).forEach(o=>o.close?.()??o.remove());
+        if(!opts.quiet)playToastSound(tp);
         region.append(item);
         showToastLayer();
         raf=requestAnimationFrame(tick);
@@ -2619,10 +2624,31 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     /* 💬 Messages après une action : le coin de l'écran où ils apparaissent et les couleurs (fond, texte) de chaque sorte */
     function toastPrefs(){let v={};try{v=JSON.parse(localStorage.getItem(TOAST_PREFS)||'{}')||{};}catch(_){}const hex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:null;
         return {pos:TOAST_CORNERS.some(c=>c[0]===v.pos)?v.pos:'bl',ms:v.ms!=null&&v.ms!==''&&TOAST_DURATIONS.some(d=>d[0]===Number(v.ms))?Number(v.ms):TOAST_MS,
-            size:['13','15','18'].includes(String(v.size))?String(v.size):'15',stack:v.stack==='one'?'one':'stack',sound:v.sound==='tic'?'tic':'none', /* 💬 « Plus de choix » (maquette look-navigation-bilan.html) */
+            size:['13','15','18'].includes(String(v.size))?String(v.size):'15',max:toastMax(v),sound:v.sound==='moi'&&v.own?.filename||Object.hasOwn(TOAST_SOUNDS,v.sound)?v.sound:'none',vol:v.vol!=null&&v.vol!==''&&Number(v.vol)>=0?Math.min(100,Math.round(Number(v.vol))):TOAST_VOL,own:v.own?.filename?{id:Number(v.own.id)||0,filename:String(v.own.filename),title:String(v.own.title||'').slice(0,120)}:null, /* 💬 « Plus de choix » (maquette look-navigation-bilan.html) */
             colors:Object.fromEntries(TOAST_KINDS.map(([k,,bg,fg])=>[k,{bg:hex(v.colors?.[k]?.bg)||bg,fg:hex(v.colors?.[k]?.fg)||fg}]))};}
-    /** 🔈 le petit « tic » discret d’un message (Web Audio, sans fichier) */
-    let toastAudio=null;function toastTic(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;toastAudio=toastAudio||new C();const o=toastAudio.createOscillator(),g=toastAudio.createGain(),t=toastAudio.currentTime;o.frequency.value=880;g.gain.setValueAtTime(0.05,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.08);o.connect(g).connect(toastAudio.destination);o.start(t);o.stop(t+0.09);}catch(_){}}
+    /** combien de messages à la fois : 1 à 6 (avant : « stack » valait one = 1, ou stack = 4) */
+    function toastMax(v){const n=Math.round(Number(v?.max));return n>=1?Math.min(TOAST_MAX_LIMIT,n):v?.stack==='one'?1:TOAST_MAX;}
+    /** 🔈 le son d’un message. Les sons prêts sont faits par l’ordinateur (Web Audio, sans fichier) ; « moi » = un son des Médias, coupé au bout de 4 secondes.
+     *  Plusieurs messages en moins d’une seconde : un seul son. missing() : appelé quand le son à soi n’est plus là (sans lui, on joue le « tic »). */
+    let toastAudio=null,toastOwn=null,toastSoundAt=0;
+    function playToastSound(p=toastPrefs(),missing=null){
+        const now=performance.now();if(p.sound==='none'||!(p.vol>0)||now-toastSoundAt<1000)return;toastSoundAt=now;
+        try{
+            if(p.sound==='moi'){
+                toastOwn?.pause();const a=toastOwn=new Audio(`media/${encodeURIComponent(p.own.filename)}`),v=p.vol/100;a.volume=v;
+                a.addEventListener('timeupdate',()=>{const left=4-a.currentTime;if(left<=0)a.pause();else if(left<.6)a.volume=v*left/.6;});
+                a.addEventListener('error',()=>{if(missing)missing();else{toastSoundAt=0;playToastSound({...p,sound:'tic'});}},{once:true});
+                a.play().catch(()=>{});return;
+            }
+            const C=window.AudioContext||window.webkitAudioContext;if(!C)return;toastAudio=toastAudio||new C();const x=toastAudio;if(x.state==='suspended')x.resume().catch(()=>{});
+            const loud=.3*(p.vol/100)**2;
+            TOAST_SOUNDS[p.sound][1].forEach(([hz,at,d,wave='sine',end=0,part=1])=>{
+                const t=x.currentTime+.01+at,g=x.createGain();g.gain.setValueAtTime(Math.max(.0002,loud*part),t);g.gain.exponentialRampToValueAtTime(.0001,t+d);g.connect(x.destination);
+                if(wave==='bruit'){const n=Math.ceil(x.sampleRate*d),buf=x.createBuffer(1,n,x.sampleRate),c=buf.getChannelData(0);for(let i=0;i<n;i++)c[i]=Math.random()*2-1;const f=x.createBiquadFilter();f.type='bandpass';f.frequency.value=hz;const s=x.createBufferSource();s.buffer=buf;s.connect(f).connect(g);s.start(t);return;}
+                const o=x.createOscillator();o.type=wave;o.frequency.setValueAtTime(hz,t);if(end)o.frequency.exponentialRampToValueAtTime(end,t+d);o.connect(g);o.start(t);o.stop(t+d+.02);
+            });
+        }catch(_){}
+    }
     function applyToastPrefs(){const p=toastPrefs(),root=document.documentElement;root.dataset.toastPos=p.pos;if(p.size==='15')delete root.dataset.toastSize;else root.dataset.toastSize=p.size;TOAST_KINDS.forEach(([k,,bg,fg])=>{const c=p.colors[k];['bg','fg'].forEach(x=>{const v=c[x],d=x==='bg'?bg:fg;if(v.toLowerCase()===d)root.style.removeProperty(`--toast-${k}-${x}`);else root.style.setProperty(`--toast-${k}-${x}`,v);});});}
     function toastPrefsPanelHtml(){const p=toastPrefs();
         return `<section class="person-block-config toast-prefs" data-toast-prefs><header><span class="eyebrow">MESSAGES</span><h3>Messages après une action</h3><p>Où ils apparaissent, et leurs couleurs (fond et texte) selon la sorte de message. Gardé sur cet ordinateur ; « Essayer » montre le message tel qu’il sera.</p></header>
@@ -2631,9 +2657,12 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             <div class="page-actions action-zone"><button type="button" class="button small secondary" data-toast-reset>↺ Remettre comme au départ</button></div></div>
             <div class="maintenance-panel toast-more"><h4>${escapeHtml(i18n('Plus de choix'))} <span class="lnv-tag is-new">${escapeHtml(i18n('Nouveau'))}</span></h4><div class="toast-more-row">
                 <label>${escapeHtml(i18n('Taille du texte'))}<select data-toast-size>${[['13','Petite'],['15','Normale'],['18','Grande']].map(([v,l])=>`<option value="${v}" ${p.size===v?'selected':''}>${escapeHtml(i18n(l))}</option>`).join('')}</select></label>
-                <label>${escapeHtml(i18n('Plusieurs messages'))}<select data-toast-stack><option value="stack" ${p.stack==='stack'?'selected':''}>${escapeHtml(i18n('Empilés (4 au plus, comme aujourd’hui)'))}</option><option value="one" ${p.stack==='one'?'selected':''}>${escapeHtml(i18n('Un seul à la fois (le dernier)'))}</option></select></label>
-                <label>${escapeHtml(i18n('Petit son'))}<select data-toast-sound><option value="none" ${p.sound==='none'?'selected':''}>${escapeHtml(i18n('Aucun (de départ)'))}</option><option value="tic" ${p.sound==='tic'?'selected':''}>${escapeHtml(i18n('Un « tic » discret'))}</option></select></label></div>
+                <label>${escapeHtml(i18n('Messages affichés en même temps'))}<select data-toast-max>${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${p.max===n?'selected':''}>${escapeHtml(n===1?i18n('1 (le dernier seulement)'):n===TOAST_MAX?i18n('4 (de départ)'):n===TOAST_MAX_LIMIT?i18n('6 (le plus possible)'):String(n))}</option>`).join('')}</select></label>
+                <label>${escapeHtml(i18n('Petit son'))}<select data-toast-sound><option value="none" ${p.sound==='none'?'selected':''}>${escapeHtml(i18n('Aucun (de départ)'))}</option>${Object.entries(TOAST_SOUNDS).map(([k,[l]])=>`<option value="${k}" ${p.sound===k?'selected':''}>${escapeHtml(i18n(l))}</option>`).join('')}<option value="moi" ${p.sound==='moi'?'selected':''}>${escapeHtml(i18n('Mon son à moi…'))}</option></select></label></div>
+                <div class="toast-son" data-toast-son ${p.sound==='none'?'hidden':''}>${toastSoundRowHtml(p)}</div>
                 <p class="muted">${escapeHtml(i18n('Existait déjà, ne change pas : les icônes ✓ ⛔ 🗑 au début des messages ; l’arrivée des messages et la barre bleue du temps qui reste se règlent dans Accessibilité › 🎞 Mouvement.'))} <button type="button" class="link-button" data-toast-go-motion>${escapeHtml(i18n('↗ Mouvement'))}</button></p></div></div></section>`;}
+    /** 🔈 sous « Petit son » : volume, ▶ Écouter, et le nom du son à soi */
+    function toastSoundRowHtml(p){return `<label class="toast-vol">${escapeHtml(i18n('Volume'))}<input type="range" min="5" max="100" step="5" value="${p.vol}" data-toast-vol></label><button type="button" class="button small secondary" data-toast-listen>${escapeHtml(i18n('▶ Écouter'))}</button>${p.sound==='moi'?`<span class="toast-own"><b>🎵 ${escapeHtml(p.own?.title||i18n('Son choisi'))}</b><small class="muted">${escapeHtml(i18n('Un son de tes médias, coupé au bout de 4 secondes.'))}</small></span><button type="button" class="button small secondary" data-toast-own-pick>${escapeHtml(i18n('Choisir un autre son…'))}</button>`:''}`;}
     /** ⏱ une seule durée (maquette look-navigation-bilan.html) : « 2 fois plus / 3 fois plus » d’Accessibilité › Mouvement multiplient celle-ci, écrite en clair */
     function toastDurationNoteHtml(p=toastPrefs()){const x=Number(document.documentElement.dataset.a11yToast)||1;if(x<=1||p.ms===0)return '';const sec=Math.round(p.ms/1000);
         return `<p class="muted toast-dur-x" data-toast-dur-x>${escapeHtml(i18n('Avec Accessibilité › Mouvement : {a} s × {x} = {b} s.',{a:sec,x,b:sec*x}))}</p>`;}
@@ -2645,7 +2674,16 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             if(e.target.closest('[data-toast-go-motion]')){state.maintenanceTab='accessibilite';try{window.LCNDA_EXT?.modeSimple?.setTab?.('motion');}catch(_){}setModule('maintenance');return;}
             if(e.target.closest('[data-toast-reset]')){undoLocalChange('Messages remis comme au départ',[TOAST_PREFS],()=>{localStorage.removeItem(TOAST_PREFS);applyToastPrefs();},()=>{applyToastPrefs();if(state.module==='maintenance')renderDesignTools();});renderDesignTools();}});
         box.addEventListener('input',e=>{const el=e.target.closest('[data-toast-c]');if(!el)return;const [k,x]=el.dataset.toastC.split('.'),p=toastPrefs();p.colors[k][x]=el.value;save(p);const d=box.querySelector(`[data-toast-kind="${k}"] .toast-color-demo`);if(d){d.style.background=p.colors[k].bg;d.style.color=p.colors[k].fg;}});
-        box.addEventListener('change',e=>{const more=[['[data-toast-size]','size'],['[data-toast-stack]','stack'],['[data-toast-sound]','sound']].find(([q])=>e.target.matches(q));if(more){const p=toastPrefs();p[more[1]]=e.target.value;save(p);toast(i18n('Voici un message avec ce réglage.'));return;}
+        const soundRow=()=>{const p=toastPrefs(),r=box.querySelector('[data-toast-son]'),s=box.querySelector('[data-toast-sound]');s.value=p.sound;r.innerHTML=toastSoundRowHtml(p);r.hidden=p.sound==='none';window.LCNDA_UI?.scan?.(r);};
+        // « Mon son à moi » : pris dans les Médias (ou apporté de l'ordinateur par la même fenêtre) ; fermer sans choisir garde le son d'avant
+        const pickOwn=async()=>{const PK=window.LCNDA_PICKER;if(!PK?.openMediaPicker){soundRow();toast(i18n('Le choix des médias n’est pas prêt.'),'error');return;}
+            const r=await PK.openMediaPicker({types:['audio'],title:i18n('Un son pour les messages')}),m=Array.isArray(r)?r[0]:r,nm=m?.title||m?.filename;if(!m?.filename){if(box.isConnected)soundRow();return;}
+            toastSoundAt=0;undoLocalChange(i18n('Son des messages : {nm}',{nm}),[TOAST_PREFS],()=>{save({...toastPrefs(),sound:'moi',own:{id:Number(m.id)||0,filename:m.filename,title:nm}});if(box.isConnected)soundRow();},()=>{if(box.isConnected)soundRow();});window.LCNDA_UI?.settingsRebase?.();};
+        const listen=()=>{toastSoundAt=0;playToastSound(toastPrefs(),()=>toast(i18n('Ce son n’est plus dans tes médias : choisis-en un autre.'),'error',{quiet:true}));};
+        box.addEventListener('click',e=>{if(e.target.closest('[data-toast-listen]'))listen();else if(e.target.closest('[data-toast-own-pick]'))pickOwn();});
+        box.addEventListener('change',e=>{if(e.target.matches('[data-toast-vol]')){save({...toastPrefs(),vol:Number(e.target.value)});listen();return;}
+            if(e.target.matches('[data-toast-sound]')){if(e.target.value==='moi'&&!toastPrefs().own){pickOwn();return;}save({...toastPrefs(),sound:e.target.value});soundRow();toastSoundAt=0;toast(i18n('Voici un message avec ce réglage.'));return;}
+            const more=[['[data-toast-size]','size'],['[data-toast-max]','max']].find(([q])=>e.target.matches(q));if(more){const p=toastPrefs();p[more[1]]=more[1]==='max'?Number(e.target.value):e.target.value;save(p);toast(i18n('Voici un message avec ce réglage.'));return;}
             if(e.target.matches('[data-toast-ms]')){const p=toastPrefs();p.ms=Number(e.target.value);save(p);if(p.ms===0){toast(i18n('Les messages restent jusqu’à ce que tu les fermes (×).'));return;}toast(i18n('Les messages restent {x}.',{x:i18n(TOAST_DURATIONS.find(d=>d[0]===p.ms)[1].replace(/ \(.*\)/,''))}));return;}const el=e.target.closest('[data-toast-c]');if(el)tryKind(el.dataset.toastC.split('.')[0]);});}
     /** le fond des cartes : celui du thème, ou le « Fond des cartes » choisi ; en mode sombre, les fonds clairs (bleu, archive, vert…) donneraient du texte clair sur fond clair : on garde ceux du thème sombre */
     function designCardBg(preset,cardBackground){

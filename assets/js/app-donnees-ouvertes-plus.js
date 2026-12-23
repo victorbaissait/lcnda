@@ -106,7 +106,7 @@
         L('dop_tempetes', '🌪️', 'Grandes tempêtes en Europe depuis 1500', 'ciel', 'Wikidata (CC0)', 'https://www.wikidata.org/wiki/Q81054', 'tempetes',
             [F('date', 'Date', 'date'), F('name', 'Nom'), F('countries', 'Pays', 'enum'), F('dead', 'Morts', 'number'), F('src', 'Source', 'url')], {pack: 'dop-tempetes', file: 'tempetes', period: r => [r.year, r.year], geo: r => [r.lat, r.lon], familyColumn: true, familyKm: 150}),
         L('dop_sncf', '🚂', 'Lignes du réseau ferré national et leur statut', 'routes', 'SNCF Réseau (ODbL)', 'https://www.data.gouv.fr/datasets/lignes-par-statut', 'trains',
-            [F('code', 'Code de la ligne'), F('name', 'Ligne'), F('statut', 'Statut', 'enum')], {pack: 'dop-sncf-lignes', file: 'sncf', geo: r => [r.lat, r.lon], group: 'Le lieu'}),
+            [F('name', 'Ligne'), F('statut', 'Statut', 'enum'), F('from', 'Ouverte en', 'year'), F('code', 'Code de la ligne'), F('src', 'Source', 'url')], {pack: 'dop-sncf-lignes', file: 'sncf', geo: r => [r.lat, r.lon], group: 'Le lieu'}),
         L('dop_gares', '🚉', 'Gares et haltes fermées (OpenStreetMap)', 'routes', 'OpenStreetMap (ODbL)', 'https://www.openstreetmap.org/copyright', 'trains',
             [F('name', 'Gare', 'place'), F('kind', 'Sorte', 'enum'), F('from', 'Ouverte en', 'year'), F('to', 'Fermée en', 'year'), F('src', 'Source', 'url')], {pack: 'th-osm-gares', file: 'gares', period: r => [r.from, r.to], geo: r => [r.lat, r.lon], group: 'Le lieu'}),
         L('dop_souverains', '👑', 'Régimes de la France et souverains d’Europe depuis 1500', 'pouvoirs', 'Wikidata (CC0)', 'https://www.wikidata.org/', 'regnes',

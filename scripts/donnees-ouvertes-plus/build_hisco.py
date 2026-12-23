@@ -7,9 +7,12 @@ OFFICIELS Dataverse (API native : /api/datasets/:persistentId/ puis /api/access/
   - Institut international d'histoire sociale (IISH) : « Files from HISCO database » (hdl:10622/JA9B8O) ;
   - DataverseNL : HSN « Standardized, HISCO-coded and classified occupational titles » (doi:10.34894/TCFH8N).
 La LICENCE de chaque jeu est lue dans sa notice Dataverse à chaque fabrication : seulement CC0, CC BY ou CC BY-SA ; sinon le jeu est
-SAUTÉ (et si aucun n'est ouvert, rien n'est écrit : l'app garde alors seulement le lien vers le site History of Work). Au 2026-12-22,
-ces notices n'ont pas pu être lues depuis l'atelier de développement : le premier passage de l'atelier GitHub tranchera.
+SAUTÉ (et si aucun n'est ouvert, rien n'est écrit : l'app garde alors seulement le lien vers le site History of Work). Lu le 2026-12-23 :
+le jeu HSN (DataverseNL) est sous CC BY-SA 4.0 ; le dépôt de l'IISH refuse la lecture automatique (403) : sauté.
 Colonnes reconnues par leur nom (intitulé / code HISCO / langue / pays / HISCLASS) ; codes négatifs (inconnu) écartés.
+🇫🇷 La liste HSN est en néerlandais. hisco-fr.tsv (écrit pour LCNDA) dit, pour les métiers courants des actes français, le même métier en
+néerlandais ; chaque intitulé français reçoit ainsi le code que HSN donne à ce métier. Le paquet dit cette modification (CC BY-SA le demande)
+et reste sous la même licence.
   python3 -I scripts/donnees-ouvertes-plus/build_hisco.py [dossier de sortie]
   python3 -I scripts/donnees-ouvertes-plus/build_hisco.py --parse fichier.tsv     (essai : imprime les lignes lues)
 """
@@ -17,6 +20,8 @@ import csv, io, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dop  # noqa: E402
 
+FR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hisco-fr.tsv')
+SKIP = re.compile(r'^HSN_DOUBLE_', re.I)   # les intitulés doubles : leur « code » n'est qu'un numéro d'ordre
 SOURCES = [{'api': 'https://datasets.iisg.amsterdam', 'pid': 'hdl:10622/JA9B8O', 'name': 'IISH — Files from HISCO database'},
            {'api': 'https://dataverse.nl', 'pid': 'doi:10.34894/TCFH8N', 'name': 'HSN — Standardized, HISCO-coded and classified occupational titles', 'lang': 'nl'}]   # (un fichier sans colonne de langue : celle du jeu)
 OPEN = re.compile(r'^(cc0|cc[- ]?by(?:[- ]sa)?)\b|creativecommons\.org/(publicdomain/zero|licenses/by(-sa)?/)', re.I)
@@ -74,6 +79,25 @@ def parse(text):
     return out
 
 
+def french(rows, path=FR):
+    """les intitulés français de hisco-fr.tsv, avec le code (et la classe HISCLASS) de leur équivalent néerlandais dans rows"""
+    by = {}
+    for t, lang, _, code, hc in rows:
+        if lang == 'nl' and (t.lower() not in by or (hc is not None and by[t.lower()][1] is None)):
+            by[t.lower()] = (code, hc)
+    out, absent = [], []
+    for line in open(path, encoding='utf-8'):
+        if not line.strip() or line.startswith('#'):
+            continue
+        fr, nl = line.rstrip('\n').split('\t')
+        if nl.lower() not in by:
+            absent.append(nl); continue
+        out += [[t.strip(), 'fr', '', *by[nl.lower()]] for t in fr.split('|') if t.strip()]
+    if absent:
+        dop.log(f"⚠️ hisco-fr.tsv : {len(absent)} intitulés néerlandais absents de la liste HSN : {', '.join(absent[:20])}")
+    return out, absent
+
+
 def main():
     if len(sys.argv) > 2 and sys.argv[1] == '--parse':
         for r in parse(open(sys.argv[2], encoding='utf-8', errors='replace').read()):
@@ -94,7 +118,7 @@ def main():
         for f in (meta['data']['latestVersion'].get('files') or []):
             df = f.get('dataFile') or {}
             fn = str(df.get('filename') or '')
-            if not re.search(r'\.(tab|tsv|csv|txt)$', fn, re.I) or int(df.get('filesize') or 0) > 200_000_000:
+            if not re.search(r'\.(tab|tsv|csv|txt)$', fn, re.I) or SKIP.search(fn) or int(df.get('filesize') or 0) > 200_000_000:
                 continue
             try:
                 body = dop.get(f"{s['api']}/api/access/datafile/{int(df['id'])}", 'text/plain,text/tab-separated-values,text/csv,*/*', cache=True, max_bytes=200_000_000)
@@ -109,8 +133,12 @@ def main():
             used.append({'name': s['name'], 'pid': s['pid'], 'licence': name, 'licence_uri': uri, 'url': f"{s['api']}/dataset.xhtml?persistentId={s['pid']}"})
     if not rows:
         dop.log('⛔ aucun jeu HISCO sous licence ouverte : rien n’est écrit (l’app garde le lien vers History of Work)'); sys.exit(3)
+    fr, absent = french(rows)
+    if len(absent) > 25:
+        dop.log('⛔ la liste HSN a changé : trop d’équivalents introuvables, rien n’est écrit (le fichier précédent reste)'); sys.exit(4)
+    dop.log(f'  {len(fr)} intitulés français ajoutés (hisco-fr.tsv)')
     seen, uniq = set(), []
-    for r in rows:
+    for r in rows + fr:
         k = (r[0].lower(), r[1], r[3])
         if k not in seen:
             seen.add(k); uniq.append(r)
@@ -119,8 +147,8 @@ def main():
     meta = {'v': 1, 'built': dop.TODAY, 'what': 'Intitulés de métiers historiques et leur code HISCO (plusieurs pays et langues)', 'source': ' ; '.join(u['name'] for u in used),
             'url': used[0]['url'], 'licence': ' ; '.join(sorted({u['licence'] for u in used})), 'licence_url': lic['licence_uri'] or lic['url'],
             'licence_read': {'name': lic['licence'], 'url': lic['url'], 'read': dop.TODAY, 'quote': f"license: {lic['licence']}"}, 'datasets': used,
-            'fields': ['t', 'lang', 'cc', 'h', 'hc'], 'rows': uniq,
-            'credit': 'HISCO : Van Leeuwen, M.H.D., Maas, I. et Miles, A., HISCO. Historical International Standard Classification of Occupations, Leuven University Press, 2002.'}
+            'fields': ['t', 'lang', 'cc', 'h', 'hc'], 'rows': uniq, 'changed': f'{len(fr)} intitulés français ajoutés par LCNDA, avec le code de leur équivalent néerlandais',
+            'credit': f'Liste modifiée par LCNDA : {len(fr)} intitulés français ajoutés. HISCO : Van Leeuwen, M.H.D., Maas, I. et Miles, A., HISCO. Historical International Standard Classification of Occupations, Leuven University Press, 2002.'}
     dop.write_gz('dop-hisco.json.gz', meta, OUT)
 
 

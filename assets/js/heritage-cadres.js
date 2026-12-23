@@ -32,6 +32,7 @@
  *   attrs(style)                 → {cls, css} pour écrire le style dans un gabarit HTML (class="… ${cls}" style="${css}")
  *   inline(style)                → CSS simple (border, border-radius, box-shadow) pour un export ou une impression sans cadres.css
  *   shadowCss(sh, flat)          → la valeur de box-shadow d'une liste d'ombres validée (flat : couleurs rgba, sans variables)
+ *   shadowPanel(host, liste, onChange, {onLive}) → le réglage d'une ombre seule (sens, distance, flou, couleur, réglages avancés), posé dans une page
  *   label(style)                 → « 2 px · Bleu · coins 8 px » (ou « Comme avant »)
  *   buttonHtml(attrs, {title})   → le petit bouton 🖌 « Cadre » à mettre dans une barre d'outils
  *   editor(anchor, style, onChange, {title, allowNone, preview, base, all, allLabel, head, sides, onClose})
@@ -229,6 +230,13 @@
         ['s', -20, 40, 0, 'Étendue', 'px'], ['o', 0, 100, 100, 'Opacité', '%']];
     const SH_MAX = 3;
     const APP_SH = {x: 4, y: 4, b: 0, s: 0, c: 'bleu', o: 28};
+    /** le sens de l'ombre, au clic : [x, y, flèche, nom] (le signe des décalages X et Y ; au milieu : pas de décalage) */
+    const SENS = [[-1, -1, '↖', 'En haut à gauche'], [0, -1, '↑', 'En haut'], [1, -1, '↗', 'En haut à droite'], [-1, 0, '←', 'À gauche'], [0, 0, '●', 'Tout autour'], [1, 0, '→', 'À droite'], [-1, 1, '↙', 'En bas à gauche'], [0, 1, '↓', 'En bas'], [1, 1, '↘', 'En bas à droite']];
+    const shDist = h => Math.max(Math.abs(h.x), Math.abs(h.y));
+    /** la même ombre tournée vers (sx, sy), à la même distance (4 px si elle n'en avait pas) ; tout autour : sans flou ni étendue elle ne se verrait pas */
+    const turn = (h, sx, sy, d = shDist(h) || 4) => (sx || sy ? {...h, x: sx * d, y: sy * d} : {...h, x: 0, y: 0, ...(h.b || h.s > 0 ? {} : {s: 3})});
+    /** la même ombre, plus ou moins loin, dans le même sens */
+    const farther = (h, d) => { const m = shDist(h); return m ? {...h, x: Math.round(h.x * d / m), y: Math.round(h.y * d / m)} : {...h, x: d, y: d}; };
     /** préréglages de l'ombre, en un clic */
     const PRESETS = [
         ['app', 'Décalée de l’app', [APP_SH]],
@@ -491,7 +499,8 @@
     /* ═════════════ Le petit panneau de réglage ═════════════ */
     let open = null;
     function editor(anchor, style, onChange, opts = {}) {
-        if (open) open.close();
+        const only = opts.only === 'sh' && opts.host; // l'ombre seule, posée dans une page : shadowPanel
+        if (open && !only) open.close();
         const {title = '', allowNone = true, base = null, all = null, allLabel = '', head = true, sides: withSides = true, onClose = null} = opts;
         const previews = () => [].concat(typeof opts.preview === 'function' ? opts.preview() : (opts.preview || [])).filter(Boolean);
         let cur = clean(style);
@@ -499,16 +508,16 @@
         let side = cur.sides ? 't' : ''; // '' : les 4 côtés pareils ; 't'… : le côté réglé
         let pdDef = [PD_DEF, PD_DEF, PD_DEF, PD_DEF]; // l'espace dedans « Par défaut » du bloc, mesuré (padOf) : le curseur part de là, pas de 0
         const pdShown = () => Math.min(...pdDef);
-        const folds = {}; // les groupes de traits ouverts ou fermés à la main dans ce panneau (pas gardés ensuite)
+        const folds = opts.folds || {}; // les groupes ouverts ou fermés à la main dans ce panneau (pas gardés ensuite ; folds : gardés par l'écran qui le redessine)
         const host = anchor?.closest?.('dialog[open]') || document.body;
         const pop = document.createElement('div');
-        pop.className = 'cadre-pop';
-        pop.setAttribute('role', 'dialog');
-        pop.setAttribute('aria-label', T('Cadre'));
+        pop.className = only ? 'cadre-in' : 'cadre-pop'; // (pas « cadre-pop » : l'app cherche cette classe pour savoir si une fenêtre est ouverte)
+        pop.setAttribute('role', only ? 'group' : 'dialog');
+        pop.setAttribute('aria-label', only ? T('L’ombre') : T('Cadre'));
         pop.setAttribute('data-ui-off', '1'); // nos curseurs ont déjà leur case : pas de seconde case ajoutée par app-ui.js
         pop.tabIndex = -1;
         const P = k => (side && /^(bw|bs|bc)$/.test(k) ? `sides.${side}.${({bw: 'w', bs: 's', bc: 'c'})[k]}` : k);
-        const shList = () => cur.sh || (cur.shadow === 'on' ? [APP_SH] : null);
+        const shList = (o = cur) => o.sh || (o.shadow === 'on' ? [APP_SH] : null);
         const shMode = () => (shList() ? 'custom' : cur.shadow === 'off' ? 'off' : '');
         const seg = (k, list, none, val) => window.LCNDA_UI.segmented({tag: 'div', cls: 'cadre-seg', attrs: `data-cadre-seg="${esc(k)}"`, items: [...(none ? [{on: val == null, attrs: `data-cadre-set="${esc(k)}" data-v=""`, html: esc(T(none))}] : []), ...list.map(([v, l]) => ({on: String(val) === String(v), attrs: `data-cadre-set="${esc(k)}" data-v="${esc(v)}"`, html: esc(T(l))}))]});
         /** une ligne à curseur : le titre et « Par défaut » au-dessus ; le curseur et sa case (avec l'unité) dessous */
@@ -519,11 +528,21 @@
         const swatches = (k, val, {small = false, none = true} = {}) => `<div class="cadre-sws${small ? ' is-small' : ''}" role="group" aria-label="${esc(T('Couleur'))}">${none ? `<button type="button" class="cadre-sw is-def" data-cadre-set="${esc(k)}" data-v="" aria-pressed="${!val}" title="${esc(T('Par défaut'))}"><span>${esc(T('Par défaut'))}</span></button>` : ''}${PALETTE.map(([n, c, l]) => `<button type="button" class="cadre-sw" data-cadre-set="${esc(k)}" data-v="${n}" aria-pressed="${val === n}" title="${esc(T(l))}" aria-label="${esc(T(l))}"><i style="background:${c}"></i></button>`).join('')}<button type="button" class="cadre-sw is-other" data-cadre-other="${esc(k)}" aria-pressed="${!!val && val.startsWith('#')}" title="${esc(T('Autre couleur…'))}" aria-label="${esc(T('Autre couleur…'))}"><i style="background:${val && val.startsWith('#') ? val : 'conic-gradient(red, yellow, lime, cyan, blue, magenta, red)'}"></i></button></div>`;
         /** les styles du trait, chacun avec son petit dessin (stylesHtml, plus bas : le même choix sert au design des arbres) */
         const styles = (k, val) => stylesHtml(k, val, liveColor(cur.bc || 'encre'), folds);
-        const shBox = (h, i, n) => `<div class="cadre-shbox" data-cadre-shbox="${i}"><div class="cadre-shbox-head"><b>${esc(n > 1 ? T('Ombre {n}', {n: i + 1}) : T('Ton ombre'))}</b><button type="button" class="button small secondary cadre-shreset" data-cadre-shreset="${i}" title="${esc(T('Remettre cette ombre comme au départ (l’ombre décalée de l’app)'))}">${esc(T('↺ Remettre comme au départ'))}</button><button type="button" class="icon-button small" data-cadre-shdel="${i}" title="${esc(T('Retirer cette ombre'))}" aria-label="${esc(T('Retirer cette ombre'))}">×</button></div>
-                ${SH_NUM.map(([k, , , d, lab, unit]) => slider(`sh.${i}.${k}`, lab, {def: d, unit, compact: true})).join('')}
-                <div class="cadre-row is-col is-compact"><span class="cadre-lab">${esc(T('Couleur de l’ombre'))}</span>${swatches(`sh.${i}.c`, h.c, {small: true, none: false})}</div>
-                <div class="cadre-row is-col is-compact"><span class="cadre-lab">${esc(T('Intérieure (dans le cadre)'))}</span>${seg(`sh.${i}.i`, [['', 'Non'], ['1', 'Oui']], '', h.i ? '1' : '')}</div></div>`;
+        const sensHtml = (h, i) => `<div class="cadre-sens" role="group" aria-label="${esc(T('Sens de l’ombre'))}">${SENS.map(([x, y, a, l]) => `<button type="button" data-cadre-sens="${i}" data-x="${x}" data-y="${y}" aria-pressed="${Math.sign(h.x) === x && Math.sign(h.y) === y}" title="${esc(T(l))}" aria-label="${esc(T(l))}">${a}</button>`).join('')}</div>`;
+        const shBox = (h, i, n) => {
+            const row = k => { const [, , , d, lab, unit] = SH_NUM.find(x => x[0] === k); return slider(`sh.${i}.${k}`, lab, {def: d, unit, compact: true}); };
+            const dist = `<div class="cadre-row is-compact"><span class="cadre-lab">${esc(T('Distance'))}</span><input type="range" min="0" max="40" step="1" value="${shDist(h)}" data-cadre-dist="${i}" aria-label="${esc(T('Distance'))}"><label class="cadre-num"><input type="number" min="0" max="40" step="1" value="${shDist(h)}" data-cadre-dist="${i}" aria-label="${esc(T('Distance'))}"><small>px</small></label></div>`;
+            const col = `<div class="cadre-row is-col is-compact"><span class="cadre-lab">${esc(T('Couleur de l’ombre'))}</span>${swatches(`sh.${i}.c`, h.c, {small: true, none: false})}</div>`;
+            const inner = `<div class="cadre-row is-col is-compact"><span class="cadre-lab">${esc(T('Intérieure (dans le cadre)'))}</span>${seg(`sh.${i}.i`, [['', 'Non'], ['1', 'Oui']], '', h.i ? '1' : '')}</div>`;
+            const sens = `<div class="cadre-row is-col is-compact"><span class="cadre-lab">${esc(T('Sens de l’ombre'))}</span>${sensHtml(h, i)}</div>`;
+            return `<div class="cadre-shbox" data-cadre-shbox="${i}"><div class="cadre-shbox-head"><b>${esc(n > 1 ? T('Ombre {n}', {n: i + 1}) : T('Ton ombre'))}</b><button type="button" class="button small secondary cadre-shreset" data-cadre-shreset="${i}" title="${esc(T('Remettre cette ombre comme au départ (l’ombre décalée de l’app)'))}">${esc(T('↺ Remettre comme au départ'))}</button>${only && n < 2 ? '' : `<button type="button" class="icon-button small" data-cadre-shdel="${i}" title="${esc(T('Retirer cette ombre'))}" aria-label="${esc(T('Retirer cette ombre'))}">×</button>`}</div>
+                ${only ? `<div class="cadre-shcols">${sens}<div class="cadre-shcol">${dist}${row('b')}${col}</div></div>
+                <details class="cadre-shplus" data-cadre-shplus="${i}" data-ui-noremember${folds['sh' + i] ? ' open' : ''}><summary>${esc(T('⚙️ Réglages avancés'))}</summary><div class="cadre-shcol">${['x', 'y', 's', 'o'].map(row).join('')}${inner}</div></details>`
+                : `${sens}${SH_NUM.map(([k]) => row(k)).join('')}${col}${inner}`}</div>`; };
+        const presetsHtml = () => `<div class="cadre-presets" role="group" aria-label="${esc(T('Préréglages'))}">${PRESETS.map(([k, l, v]) => `<button type="button" class="cadre-preset" data-cadre-preset="${k}" title="${esc(T(l))}"><i style="box-shadow:${esc(shadowCss(v))}"></i><small>${esc(T(l))}</small></button>`).join('')}</div>`;
+        const moreHtml = list => (list.length < SH_MAX ? `<button type="button" class="button small secondary cadre-shadd" data-cadre-shadd>${esc(T('＋ Une autre ombre'))}</button>` : '');
         const draw = () => {
+            if (only) { const l = shList() || [APP_SH]; pop.innerHTML = `${l.map((h, i) => shBox(h, i, l.length)).join('')}${moreHtml(l)}`; live(); return; } // l'ombre seule, posée dans une page (shadowPanel)
             const sd = side ? (cur.sides?.[side] || {}) : null, list = shList();
             const curBw = side ? sd.w : cur.bw, curBs = side ? sd.s : cur.bs, curBc = side ? sd.c : cur.bc;
             pop.innerHTML = `<div class="cadre-pop-head"><b>🖌 ${esc(title ? T('Cadre — {t}', {t: title}) : T('Cadre'))}</b><button type="button" class="icon-button small" data-cadre-close title="${esc(T('Fermer'))}" aria-label="${esc(T('Fermer'))}">×</button></div>${typeof opts.top === 'function' ? opts.top({...cur}) || '' : ''}
@@ -541,9 +560,9 @@
                     : `${slider(k, lab, {def: k === 'pd' ? pdShown() : 0})}<button type="button" class="link-button cadre-link" data-cadre-sp="${k}" data-on="1">${esc(T('Régler chaque côté à part…'))}</button>`)).join('')}</div>
                 <div class="cadre-grp"><h4>${esc(T('L’ombre'))}</h4>
                 ${window.LCNDA_UI.segmented({tag: 'div', cls: 'cadre-seg', attrs: 'data-cadre-seg="shmode"', items: [['', 'Par défaut'], ['off', 'Aucune'], ['custom', 'Sur mesure']].map(([v, l]) => ({on: shMode() === v, attrs: `data-cadre-shmode="${v}"`, html: esc(T(l))}))})}
-                ${list ? `<div class="cadre-presets" role="group" aria-label="${esc(T('Préréglages'))}">${PRESETS.map(([k, l, v]) => `<button type="button" class="cadre-preset" data-cadre-preset="${k}" title="${esc(T(l))}"><i style="box-shadow:${esc(shadowCss(v))}"></i><small>${esc(T(l))}</small></button>`).join('')}</div>
+                ${list ? `${presetsHtml()}
                     ${list.map((h, i) => shBox(h, i, list.length)).join('')}
-                    ${list.length < SH_MAX ? `<button type="button" class="button small secondary cadre-shadd" data-cadre-shadd>${esc(T('＋ Une autre ombre'))}</button>` : ''}` : `<p class="cadre-hint muted">${esc(shMode() === 'off' ? T('Le bloc n’a pas d’ombre.') : T('L’ombre de l’app (ou celle de « Cadres de l’app »).'))}</p>`}</div>
+                    ${moreHtml(list)}` : `<p class="cadre-hint muted">${esc(shMode() === 'off' ? T('Le bloc n’a pas d’ombre.') : T('L’ombre de l’app (ou celle de « Cadres de l’app »).'))}</p>`}</div>
                 ${head ? `<div class="cadre-grp"><h4>${esc(T('En-tête'))}</h4>${seg('head', HEAD, 'Comme maintenant', cur.head)}</div>` : ''}
                 <p class="cadre-sum" data-cadre-sum></p>${typeof opts.extra === 'function' ? opts.extra({...cur}) || '' : ''}
                 <div class="cadre-foot"><button type="button" class="button small secondary" data-cadre-undo ${hist.length ? '' : 'disabled'}>${esc(T('↶ Annuler'))}</button><button type="button" class="button small secondary" data-cadre-reset ${isEmpty(cur) ? 'disabled' : ''}>${esc(T('↺ Remettre comme au départ'))}</button>${all ? `<button type="button" class="button small secondary" data-cadre-all>${esc(allLabel || T('Pour tous les blocs de cette page'))}</button>` : ''}<button type="button" class="button small" data-cadre-close>${esc(T('Fermer'))}</button></div>`;
@@ -560,17 +579,25 @@
             const sum = pop.querySelector('[data-cadre-sum]'); if (sum) sum.textContent = isEmpty(cur) ? T('Rien de réglé : le bloc reste comme avant.') : T('Ton réglage : {s}', {s: label(cur)});
             try { opts.onLive?.(pop, {...cur}); } catch (e) { console.error(e); } // (extra : une partie ajoutée par l'écran, tenue à jour ici)
         };
+        /** où est le clavier : le même bouton (ou curseur) est retrouvé après un nouveau dessin du panneau */
+        const spot = () => { const f = document.activeElement; return f && f !== pop && pop.contains(f) ? [...f.attributes].filter(a => a.name.startsWith('data-cadre') || /^data-(v|x|y|on)$/.test(a.name)).map(a => `[${a.name}="${a.value.replace(/["\\]/g, '\\$&')}"]`).join('') : ''; };
         const commit = (next, redraw = true) => {
             next = clean(next);
             if (JSON.stringify(next) === JSON.stringify(cur)) { if (redraw) draw(); return; }
             hist.push(cur); cur = next;
-            if (redraw) draw(); else { live(); syncFoot(); }
+            if (redraw) { const at = spot(); draw(); if (at) pop.querySelector(at)?.focus({preventScroll: true}); } else { live(); syncFoot(); }
             try { onChange?.({...cur}); } catch (e) { console.error(e); }
         };
         const syncFoot = () => { const u = pop.querySelector('[data-cadre-undo]'); if (u) u.disabled = !hist.length; const r = pop.querySelector('[data-cadre-reset]'); if (r) r.disabled = isEmpty(cur); };
         let viaAll = false; // « Pour tous les blocs » : l'écran fait son propre « ↶ Annuler » (onClose dit « rien de changé »)
         let dragFrom = null; // le style d'avant un glissé de curseur (une seule entrée d'↶ par glissé)
+        const shiftAt = (i, fn) => { const list = J(shList() || [APP_SH]); if (list[i]) list[i] = fn(list[i]); const {shadow, ...rest} = cur; return clean({...rest, sh: list}); };
+        /** les curseurs X, Y et Distance se suivent (le reste du panneau n'est pas redessiné pendant le glissé) */
+        const syncSh = i => { const h = cur.sh?.[i]; if (!h) return; pop.querySelectorAll(`[data-cadre-dist="${i}"]`).forEach(x => { if (x !== document.activeElement) x.value = shDist(h); }); ['x', 'y'].forEach(k => pop.querySelectorAll(`[data-cadre-range="sh.${i}.${k}"], [data-cadre-num="sh.${i}.${k}"]`).forEach(x => { if (x !== document.activeElement) x.value = h[k]; }));
+            pop.querySelectorAll(`[data-cadre-sens="${i}"]`).forEach(b => b.setAttribute('aria-pressed', String(Math.sign(h.x) === Number(b.dataset.x) && Math.sign(h.y) === Number(b.dataset.y)))); };
         pop.addEventListener('input', e => {
+            const di = e.target.closest('[data-cadre-dist]');
+            if (di) { if (di.value === '' || !Number.isFinite(Number(di.value))) return; if (!dragFrom) dragFrom = {...cur}; const i = Number(di.dataset.cadreDist), h0 = (shList(dragFrom) || [APP_SH])[i], d = Math.max(0, Math.min(40, Math.round(Number(di.value)))); cur = shiftAt(i, h => farther(shDist(h0) ? {...h, x: h0.x, y: h0.y} : h, d)); live(); syncSh(i); return; }
             const r = e.target.closest('[data-cadre-range], [data-cadre-num]'); if (!r) return;
             const k = r.dataset.cadreRange || r.dataset.cadreNum; if (r.value === '' || !Number.isFinite(Number(r.value))) return;
             if (!dragFrom) dragFrom = {...cur};
@@ -579,8 +606,10 @@
             const other = pop.querySelector(r.dataset.cadreRange ? `[data-cadre-num="${k}"]` : `[data-cadre-range="${k}"]`); if (other && other !== r) other.value = v;
             pop.querySelectorAll(`[data-cadre-range="${k}"], [data-cadre-num="${k}"]`).forEach(x => x.classList.remove('is-default'));
             const d = pop.querySelector(`.cadre-def[data-cadre-set="${k}"]`); if (d) { d.classList.remove('is-on'); d.setAttribute('aria-pressed', 'false'); }
+            const m = /^sh\.(\d)\.[xy]$/.exec(k); if (m) syncSh(Number(m[1]));
         });
         pop.addEventListener('change', e => {
+            const di = e.target.closest('[data-cadre-dist]'); if (di) { const next = cur, from = dragFrom || {...cur}; dragFrom = null; cur = from; commit(next); return; }
             const r = e.target.closest('[data-cadre-range], [data-cadre-num]'); if (!r) return;
             const k = r.dataset.cadreRange || r.dataset.cadreNum;
             const from = dragFrom || {...cur}; dragFrom = null;
@@ -627,6 +656,7 @@
                 return;
             }
             if (b.matches('[data-cadre-preset]')) { const p = PRESETS.find(x => x[0] === b.dataset.cadrePreset); if (p) { const {shadow, ...rest} = cur; commit({...rest, sh: J(p[2])}); } return; }
+            if (b.matches('[data-cadre-sens]')) { const i = Number(b.dataset.cadreSens), x = Number(b.dataset.x), y = Number(b.dataset.y); commit(shiftAt(i, h => turn(h, x, y))); return; }
             if (b.matches('[data-cadre-shadd]')) { const list = J(shList() || []); if (list.length < SH_MAX) { list.push({...(list[list.length - 1] || APP_SH), i: undefined}); const {shadow, ...rest} = cur; commit({...rest, sh: list}); } return; }
             if (b.matches('[data-cadre-shreset]')) { const list = J(shList() || []), k = Number(b.dataset.cadreShreset); if (list[k]) { list[k] = {...APP_SH}; const {shadow, ...rest} = cur; commit({...rest, sh: list}); } return; } // ↺ cette ombre comme au départ
             if (b.matches('[data-cadre-shdel]')) { const list = J(shList() || []); list.splice(Number(b.dataset.cadreShdel), 1); const {sh, shadow, ...rest} = cur; commit(list.length ? {...rest, sh: list} : rest); return; }
@@ -653,7 +683,9 @@
             try { onClose?.({...cur}, !viaAll && JSON.stringify(cur) !== JSON.stringify(start)); } catch (e) { console.error(e); }
             try { anchor?.focus?.({preventScroll: true}); } catch (_) {}
         }
+        pop.addEventListener('toggle', e => { const d = e.target.closest?.('[data-cadre-shplus]'); if (d) folds['sh' + d.dataset.cadreShplus] = d.open; }, true);
         draw();
+        if (only) { opts.host.appendChild(pop); return {el: pop, close: () => pop.remove(), get: () => ({...cur}), set: st => { cur = clean(st); hist.length = 0; draw(); }}; }
         const canPop = typeof pop.showPopover === 'function';
         if (canPop) pop.setAttribute('popover', 'manual'); // au-dessus de tout, fenêtres comprises (la fenêtre des couleurs vient encore par-dessus)
         host.appendChild(pop);
@@ -664,6 +696,15 @@
         try { pop.querySelector('[data-cadre-range="bw"]')?.focus({preventScroll: true}); } catch (_) {}
         open = {el: pop, close, get: () => ({...cur})};
         return open;
+    }
+
+    /** 🌗 l'ombre seule, posée dans une page (Réglages → Colonne, Style des fiches) : le sens, la distance, le flou, la couleur, puis « ⚙️ Réglages avancés »
+     *  (X, Y, étendue, opacité, intérieure, jusqu'à 3 ombres). list = [{x, y, b, s, c, o, i}] ; onChange(list) à chaque changement gardé, onLive(list) pendant un glissé.
+     *  → {el, set(list), close()} */
+    function shadowPanel(host, list, onChange, {onLive = null, folds = {}} = {}) {
+        const first = clean({sh: list}).sh || [APP_SH]; let quiet = true;
+        const ed = editor(null, {sh: first}, st => onChange?.(st.sh || [{...APP_SH}]), {only: 'sh', host, folds, onLive: (_, st) => { if (!quiet) onLive?.(st.sh || [{...APP_SH}]); }}); quiet = false;
+        return {el: ed.el, close: ed.close, set: l => { quiet = true; ed.set({sh: clean({sh: l}).sh || [APP_SH]}); quiet = false; }};
     }
 
     /* ═════════════ Le choix « Style du trait » seul (Lignes, Motifs, Ornements, Mes traits, ✏️ Créer mon trait) ═════════════
@@ -912,7 +953,7 @@
     }
 
     // (ext.cadres.on / set : « Un cadre par personne » des listes de recherche, heritage-research-gaps.js ; gardés)
-    ext.cadres = Object.assign(ext.cadres || {}, {clean, isEmpty, merge, apply, attrs, inline, shadowCss, label, buttonHtml, editor, colorCss, toAttr, fromAttr, cleanMap, blocks, PALETTE, KEYS, STYLES, DRAWN: DRAWN.map(([k, l, g]) => ({k, label: l, group: g})), DRAWN_GROUPS: DRAWN_GROUPS.map(([k, l]) => ({k, label: l})), drawnSvg, drawnCss, isDrawn, liveColor, pickTrait,
+    ext.cadres = Object.assign(ext.cadres || {}, {clean, isEmpty, merge, apply, attrs, inline, shadowCss, shadowPanel, turnShadow: turn, SHADOWS: PRESETS.map(([k, l, v]) => ({k, label: l, sh: v})), APP_SHADOW: APP_SH, label, buttonHtml, editor, colorCss, toAttr, fromAttr, cleanMap, blocks, PALETTE, KEYS, STYLES, DRAWN: DRAWN.map(([k, l, g]) => ({k, label: l, group: g})), DRAWN_GROUPS: DRAWN_GROUPS.map(([k, l]) => ({k, label: l})), drawnSvg, drawnCss, isDrawn, liveColor, pickTrait,
         traits: {KEY: TRAITS_KEY, MAX: TRAIT_MAX, cleanSvg, clean: cleanTrait, cleanList: cleanTraits, read: traitsRead, write: traitsWrite, get: traitOf, css: traitCss, tile: drawnTile, size: svgSize, isPerso}, PRESETS: PRESETS.map(([k, l, v]) => ({k, label: l, sh: J(v)})),
         app: Object.assign(ext.cadres?.app || {}, {KEY: APP_KEY, FAMS, read: appRead, write: appWrite, clean: appClean, apply: appApply, mount: appMount, edit: appEdit, draw: () => document.querySelectorAll('[data-cadres-app]').forEach(appDraw)}), close: () => open?.close()});
     // au lancement (une fois ext.cadres.app en place : applyDesign d'app.js l'appelle, puis à chacun de ses appels)

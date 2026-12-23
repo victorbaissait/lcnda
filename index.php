@@ -30,7 +30,7 @@ header('X-Content-Type-Options: nosniff');
     <script src="assets/js/app-csp.js?v=1"<?= csp_nonce_attr() ?>></script><!-- 🛡 le jeton de la page pour ce que l’app dessine dans un cadre, et les petits gestes sans « onclick=… » (lib/csp.php) -->
     <script src="assets/js/app-observateurs.js?v=5"></script>
     <script src="assets/js/heritage-desk-view.js?v=1"></script><!-- 🪟 la vue « un seul widget, lecture seule » d’un widget posé sur le bureau (avant app.js ; sans ?view={…"desk"…} elle ne fait rien) -->
-    <link rel="stylesheet" href="assets/css/app.css?v=321">
+    <link rel="stylesheet" href="assets/css/app.css?v=322">
     <link rel="stylesheet" href="assets/css/picker.css?v=7">
     <link rel="stylesheet" href="assets/css/lieux-doublons.css?v=2">
     <link rel="stylesheet" href="assets/css/heritage.css?v=305">
@@ -68,7 +68,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/tresors-t2.css?v=3"><!-- 🖼 portraits, 🎨 styles tout prêts, l’accueil des trésors (📌 🎁 tri, affichage, 🏷 étiquettes), 📚 livret -->
     <link rel="stylesheet" href="assets/css/tresors-mes.css?v=4"><!-- 🪄 Créer son trésor -->
     <link rel="stylesheet" href="assets/css/diagrams.css?v=30">
-    <link rel="stylesheet" href="assets/css/ui.css?v=51">
+    <link rel="stylesheet" href="assets/css/ui.css?v=52">
     <link rel="stylesheet" href="assets/css/saisies.css?v=4">
     <link rel="stylesheet" href="assets/css/board-shapelib.css?v=2">
     <link rel="stylesheet" href="assets/css/boards-plus-b.css?v=2">
@@ -119,7 +119,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/blocs-personne-plus.css?v=3"><!-- 🧩 blocs de la fiche en plus, modèles de l’Éditeur de blocs -->
     <link rel="stylesheet" href="assets/css/fiche-blocs-direct.css?v=2"><!-- 👁 cacher / ＋ ajouter un bloc depuis la fiche -->
     <link rel="stylesheet" href="assets/css/blocs-fenetres.css?v=2"><!-- 🧩 les fenêtres « ajouter / créer un bloc » : une seule mise en page (Nouveau bloc, Fiche, Enquête, bloc composé) -->
-    <link rel="stylesheet" href="assets/css/cadres.css?v=20"><!-- 🖌 cadres des blocs, widgets et sections -->
+    <link rel="stylesheet" href="assets/css/cadres.css?v=21"><!-- 🖌 cadres des blocs, widgets et sections -->
     <link rel="stylesheet" href="assets/css/creations.css?v=1">
     <link rel="stylesheet" href="assets/css/puzzle.css?v=3">
     <link rel="stylesheet" href="assets/css/labyrinthe.css?v=1">
@@ -352,9 +352,9 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/editeurs.css?v=4">
     <link rel="stylesheet" href="assets/css/versions.css?v=2">
     <link rel="stylesheet" href="assets/css/premier.css?v=2">
-    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=78" id="lc-frame-css" media="not all">
-    <link rel="stylesheet" href="assets/css/designs-gen.css?v=128" id="lc-designs-gen" media="not all">
-    <link rel="stylesheet" href="assets/css/designs.css?v=15">
+    <link rel="stylesheet" href="assets/css/apparence-traits.css?v=79" id="lc-frame-css" media="not all">
+    <link rel="stylesheet" href="assets/css/designs-gen.css?v=129" id="lc-designs-gen" media="not all">
+    <link rel="stylesheet" href="assets/css/designs.css?v=16">
     <link rel="stylesheet" href="assets/css/a-trier.css?v=2">
     <link rel="stylesheet" href="assets/css/colonne-espacement.css?v=2">
     <link rel="stylesheet" href="assets/css/fiche-village-organiser.css?v=3">
@@ -369,7 +369,7 @@ header('X-Content-Type-Options: nosniff');
     <link rel="stylesheet" href="assets/css/cartes-comparer.css?v=1"><!-- ⊞ Comparer : la planche de cartes (heritage-cartes-comparer.js) -->
     <link rel="stylesheet" href="assets/css/battue-carte.css?v=1"><!-- 🗺 Battue « Sur la carte » (heritage-battue-carte.js) -->
     <link rel="stylesheet" href="assets/css/reglages-ouverture.css?v=1"><!-- 🌗 thème qui suit l’ordinateur, 🚪 écran d’ouverture -->
-    <link rel="stylesheet" href="assets/css/look-nav.css?v=2"><!-- ✨ Réglages › Look et Navigation : pastilles, texte sélectionné, barres de défilement, interrupteurs, icônes par endroit (app-look-nav.js) -->
+    <link rel="stylesheet" href="assets/css/look-nav.css?v=3"><!-- ✨ Réglages › Look et Navigation : pastilles, texte sélectionné, barres de défilement, interrupteurs, icônes par endroit (app-look-nav.js) -->
     <link rel="stylesheet" href="assets/css/widgets-choisir.css?v=1"><!-- ＋ Choisir un widget, 📏 hauteur d’un widget (heritage-widget-picker.js) -->
     <link rel="stylesheet" href="assets/css/manques-garder.css?v=1"><!-- 🕊 Transmettre, 💾 clé USB, 🗓 entre deux dates, 🧠 par le sens -->
     <link rel="stylesheet" href="assets/css/fiche-widgets.css?v=1"><!-- 🧩 le bloc « Widgets » des fiches et des enquêtes (heritage-fiche-widgets.js) -->
@@ -1412,7 +1412,7 @@ header('X-Content-Type-Options: nosniff');
 <script<?= csp_nonce_attr() ?>>window.LCNDA_FIRST_HASH=location.hash;</script>
 <script src="assets/js/app-journal.js?v=3"></script>
 <?= i18n_page_script(csp_nonce()) ?>
-<script src="assets/js/app-i18n.js?v=303"></script>
+<script src="assets/js/app-i18n.js?v=304"></script>
 <script<?= csp_nonce_attr() ?>>window.LCNDA_GENEALOGY = <?= json_encode(GENEALOGY_ID === '' ? 'main' : GENEALOGY_ID) ?>;window.GENEALOGY_READY = <?= $ready ? 'true' : 'false' ?>;window.INSTALL_CSRF = <?= json_encode($installCsrf) ?>;window.LCNDA_GLOCK = <?= json_encode(['on' => glock_info()['locked'], 'minutes' => glock_info()['minutes']]) ?>;window.LCNDA_GUEST = <?= json_encode(lan_device() ? ['name' => lan_device()['name']] : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_SETTINGS = <?= json_encode($ready ? app_settings_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;window.LCNDA_GRAPHS = <?php require_once __DIR__ . '/lib/graphs.php'; echo json_encode($ready ? graphs_for_page() : null, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE); ?>;</script>
 <script src="assets/js/app-fond-degrade.js?v=1" defer></script><!-- 🌈 le moteur commun des dégradés (fond des pages, design des arbres) et l’éditeur « Dégradé derrière le motif » -->
 <script src="assets/js/app-fond.js?v=18" defer></script>
@@ -1423,7 +1423,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-recherche-fr.js?v=1" defer></script>
 <script<?= csp_nonce_attr() ?>>window.LCNDA_MEDIA_LIMITS = <?= json_encode($ready ? media_limits_for_page() : null) ?>;</script>
 <script src="assets/js/app-fiche-lazy.js?v=16" defer></script><!-- ⏱ la fiche se charge à mesure qu’on la lit -->
-<script src="assets/js/app.js?v=832" defer></script>
+<script src="assets/js/app.js?v=833" defer></script>
 <script src="assets/js/app-media-limits.js?v=3" defer></script>
 <script src="assets/js/app-verrou.js?v=18" defer></script>
 <script src="assets/js/app-visibilite.js?v=4" defer></script><!-- 🔒 Visibilité… : confidentiel partout, 🙈 images masquées (lib/visibilite.php) -->
@@ -1437,9 +1437,9 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-indicateurs.js?v=2" defer></script>
 <script src="assets/js/app-picker.js?v=40" defer></script>
 <script src="assets/js/app-lieux-doublons.js?v=2" defer></script>
-<script src="assets/js/app-media-picker.js?v=6" defer></script>
+<script src="assets/js/app-media-picker.js?v=7" defer></script>
 <script src="assets/js/app-piece-archives.js?v=10" defer></script>
-<script src="assets/js/app-a-la-demande.js?v=59" defer></script><!-- ⏳ les jeux (puzzle, labyrinthe, cartes, plateau… ≈ 0,8 Mo) : chargés la première fois qu’on ouvre le Jeu (la liste et les ?v= sont dans ce fichier) -->
+<script src="assets/js/app-a-la-demande.js?v=60" defer></script><!-- ⏳ les jeux (puzzle, labyrinthe, cartes, plateau… ≈ 0,8 Mo) : chargés la première fois qu’on ouvre le Jeu (la liste et les ?v= sont dans ce fichier) -->
 <script src="assets/js/app-jeu.js?v=50" defer></script>
 <script src="assets/js/app-chronologie.js?v=24" defer></script>
 <script src="assets/js/app-comparaison.js?v=17" defer></script>
@@ -1480,7 +1480,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-fonts.js?v=9" defer></script><!-- 🔤 la liste commune des polices (toutes, en familles, + mes polices, ordinateur) et le sélecteur commun -->
 <script src="assets/js/app-ui.js?v=69" defer></script>
 <script src="assets/js/app-menus.js?v=4" defer></script><!-- ⚙ menus d’actions à la carte : « ⚙ Réorganiser ce menu… » au bout de tout ⋯ et clic droit -->
-<script src="assets/js/heritage-cadres.js?v=16" defer></script><!-- 🖌 cadres : trait, couleur, coins des blocs, widgets et sections -->
+<script src="assets/js/heritage-cadres.js?v=17" defer></script><!-- 🖌 cadres : trait, couleur, coins des blocs, widgets et sections -->
 <script src="assets/js/heritage-cadres-traits.js?v=5" defer></script><!-- ✏️ Mes traits : dessiner un trait de cadre à soi -->
 <script src="assets/js/heritage-cadres-pages.js?v=25" defer></script><!-- 🖼 Cadres… de chaque page, onglet et carte -->
 <script src="assets/js/app-tableur-engine.js?v=14" defer></script>
@@ -1535,7 +1535,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-forms.js?v=4" defer></script>
 <script src="assets/js/app-mots.js?v=3" defer></script>
 <script src="assets/js/app-portraits.js?v=5" defer></script>
-<script src="assets/js/app-colonne.js?v=15" defer></script>
+<script src="assets/js/app-colonne.js?v=16" defer></script>
 <script src="assets/js/app-tips.js?v=3" defer></script>
 <script src="assets/js/app-actions.js?v=21" defer></script>
 <script src="assets/js/app-editeurs.js?v=6" defer></script>
@@ -1569,7 +1569,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-listes-personnes.js?v=3" defer></script>
 <script src="assets/js/app-listes-perso-core.js?v=2" defer></script>
 <script src="assets/js/app-listes-perso.js?v=5" defer></script>
-<script src="assets/js/app-maintenance.js?v=92" defer></script>
+<script src="assets/js/app-maintenance.js?v=93" defer></script>
 <script src="assets/js/app-recherche.js?v=51" defer></script>
 <script src="assets/js/app-recherche-outils.js?v=8" defer></script>
 <script src="assets/js/app-tout-chercher-barre.js?v=4" defer></script><!-- 🔎 Tout chercher : la barre en couleur, ses fautes, ses propositions (la liste standard du menu de choix) -->
@@ -1602,7 +1602,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-lecture-autrefois.js?v=11" defer></script>
 <script src="assets/js/heritage-links.js?v=34" defer></script>
 <script src="assets/js/heritage-champs-registre.js?v=6" defer></script><!-- 🧩 registre des sortes de champs des blocs (LCNDA_FIELDS) : palette en catégories, ⚙ Ranger, réglages communs (défaut, largeur, affichage conditionnel) -->
-<script src="assets/js/heritage-more.js?v=596" defer></script>
+<script src="assets/js/heritage-more.js?v=597" defer></script>
 <script src="assets/js/heritage-champs-dates.js?v=3" defer></script><!-- 🧩 champs 📅 dates, durées, nombres : période, heure, siècle, autre calendrier, montant et mesure anciens, étoiles, curseur, compteur, formule -->
 <script src="assets/js/heritage-champs-choix.js?v=2" defer></script><!-- 🧩 champs 📋 choix : oui/non/je ne sais pas, choix multiples, étiquettes, certitude, couleur, langue -->
 <script src="assets/js/heritage-champs-liens.js?v=1" defer></script><!-- 🧩 champs 👤 personnes et liens : plusieurs personnes avec rôle, relation, événement de la fiche, source + page, cote d’archives, lien vers un élément de l’app -->
@@ -2274,7 +2274,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/heritage-telech-k.js?v=8" defer></script>
 <script src="assets/js/heritage-telech-l.js?v=4" defer></script><!-- 🌐 Les équivalents d’ailleurs (lot L) -->
 <script src="assets/js/heritage-telech-j.js?v=2" defer></script>
-<script src="assets/js/app-donnees-ouvertes-plus.js?v=2" defer></script><!-- 🧭 Données ouvertes en plus : entrées, bloc de la fiche, listes ; les écrans à la demande (LCNDA_LAZY « donneesOuvertesPlus ») -->
+<script src="assets/js/app-donnees-ouvertes-plus.js?v=3" defer></script><!-- 🧭 Données ouvertes en plus : entrées, bloc de la fiche, listes ; les écrans à la demande (LCNDA_LAZY « donneesOuvertesPlus ») -->
 <script src="assets/js/noms-lieux-monde.js?v=4" defer></script><!-- 🔎 Noms de lieux d’autrefois, tous pays : « un nom → le lieu d’aujourd’hui » (vue de 🗺 Anciens noms de lieux, 📊 Récap, ⌘K) -->
 <script src="assets/js/heritage-fiche-edifice.js?v=8" defer></script>
 <script src="assets/js/app-suivi-core.js?v=3" defer></script>
@@ -2328,7 +2328,7 @@ header('X-Content-Type-Options: nosniff');
 <script src="assets/js/app-outils-b-transcrire.js?v=4" defer></script><!-- 🎙 Transcrire un enregistrement (whisper.cpp WebAssembly à la demande : assets/vendor/whisper ; modèle téléchargé avec accord) -->
 <script src="assets/js/app-look-nav.js?v=2" defer></script><!-- ✨ Réglages › Look et Navigation : les morceaux ajoutés, ✓ Les 25 changements, 🧾 Où est passé… (maquette docs/design/look-navigation-bilan.html) -->
 <script src="assets/js/app-liens-style.js?v=4" defer></script><!-- 🔗 Style des liens (Réglages → Apparence) -->
-<script src="assets/js/app-designs.js?v=34" defer></script>
+<script src="assets/js/app-designs.js?v=35" defer></script>
 <script src="assets/js/app-sections.js?v=30" defer></script>
 <script src="assets/js/app-fiche-blocs-direct.js?v=4" defer></script><!-- 👁 « Ne plus afficher ce bloc… » dans le ⋯ d’un bloc, « ＋ Ajouter un bloc » en bas de la fiche -->
 <script src="assets/js/village-blocs-menu.js?v=1" defer></script><!-- ⋯ 🖌 sur chaque bloc de la fiche d’un village : taille, ne plus afficher, panier (toutes les fiches ou celle-ci) -->

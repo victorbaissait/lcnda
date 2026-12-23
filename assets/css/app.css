@@ -4111,6 +4111,8 @@ html.is-screen-embed.is-screen-embed-sidebar .workspace{grid-column:2}
 .maintenance-panel { min-width: 0; }
 /* un menu déroulant ne déborde jamais de son panneau : il rétrécit (le texte choisi se coupe dans la case) */
 select { max-width: 100%; }
+/* … ni du nom écrit devant lui : sans cela, dans une rangée, la case prend la largeur du plus long des choix et sort du cadre */
+:where(label:has(> select)) { min-width: 0; }
 /* fiche personne → complétude : 3 colonnes seulement s'il y a la place, et les longs mots passent à la ligne */
 .completion-groups { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
 .completion-group { min-width: 0; }
@@ -4555,6 +4557,7 @@ dialog .modal-actions > :is(.danger:not([type=submit]), [data-h-delete]) { margi
 .lck-colprev .lck-c-side.has-bw { border-right-width: max(1px, calc(2px * var(--pc-k))); }
 .lck-c-side.sh-douces:not(.st-continue):not(.st-aeree) .lck-c-item { box-shadow: 0 2px 8px rgba(25,35,60,.12); }
 .lck-c-side.sh-aucune .lck-c-item { box-shadow: none; }
+.lck-c-side.sh-perso:not(.st-continue):not(.st-aeree) .lck-c-item { box-shadow: var(--pc-sh); }
 .st-aeree.compact .lck-c-item { min-height: 30px; }
 .lck-c-lf { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid #080808; margin-top: auto; }
 .lck-c-lf span { padding: 4px; text-align: center; font: 700 11px system-ui, sans-serif; }
@@ -4615,6 +4618,13 @@ dialog .modal-actions > :is(.danger:not([type=submit]), [data-h-delete]) { margi
 .lck-vside i { background: #fff; }
 .lck-vside .c { background: var(--blue); }
 .lck-ms { display: grid; gap: 4px; width: 80px; }
+/* 🌗 Ombres : un petit cadre avec son ombre ; dessous, le réglage du sens et du reste (cadres.css, .cadre-in) */
+.lck-msh { display: grid; place-items: center; width: 100%; height: 46px; }
+.lck-msh i { width: 64px; height: 22px; border: 1.5px solid #111; background: #fff; }
+:root[data-theme="dark"] .lck-msh i { border-color: #ddd; background: #2a2a2a; }
+.lck-shp { margin-top: 10px; }
+.lck-shp[hidden] { display: none; }
+@media (max-width: 700px) { #lck-c-sh > :last-child:nth-child(odd) { grid-column: 1 / -1; } } /* 9 choix sur 2 colonnes : le dernier prend la ligne */
 .lck-ms i { height: 10px; border: 1.5px solid #111; background: #fff; box-shadow: 2px 2px 0 rgba(5,93,255,.25); }
 .lck-ms .s { background: #2b66c9; box-shadow: 2px 2px 0 #111; }
 .lck-ms.cont { gap: 0; border: 1.5px solid #111; }

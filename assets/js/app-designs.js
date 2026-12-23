@@ -4,7 +4,7 @@
  * Un design change seulement la FORME : traits, ombres, coins, densité, icônes, en-tête de fiche, cases d'arbre, boutons,
  *   mouvements, listes. Jamais la police, la taille du texte ni les couleurs : le premier cadre de Réglages → Apparence
  *   (Preset, Couleur principale, Police de caractères, Taille typographique, Menu des onglets…) passe toujours devant.
- * Réglage : localStorage['genealogie-designs'] = {ver: 2, a1: {v: 'avant'|'doux'|'papier'|'sobre', r, bw, sh} (les fiches seulement), a2: {…}, … a8: {…}}
+ * Réglage : localStorage['genealogie-designs'] = {ver: 2, a1: {v: 'avant'|'doux'|'papier'|'sobre', r, bw, sh, shp (l'ombre à soi)} (les fiches seulement), a2: {…}, … a8: {…}}
  *   (v = la grande carte choisie, le reste = les « Réglages en plus » ; une valeur différente de celle de la carte = « retouché »).
  *   Un ancien réglage (sans ver : A1 à A10, A7 police, A10 tableau de bord) est relu tel quel sans erreur : A7 et A10 sont
  *   ignorés, A8 Mouvements devient A7, A9 Listes devient A8, la couleur d'accent d'A1 est oubliée (migrate). Au chargement,
@@ -58,7 +58,8 @@
             settings: [
                 {k: 'r', type: 'range', label: 'Arrondi des coins', min: 0, max: 50, step: 1, unit: 'px', why: 'Des coins droits font « dossier d’archives » ; arrondis, l’app paraît plus douce et plus moderne. Le même arrondi va sur toute la fiche (blocs, boutons, champs).'},
                 {k: 'bw', type: 'range', label: 'Épaisseur des traits', min: .5, max: 6, step: .5, unit: 'px', why: 'Des traits épais séparent nettement les blocs (utile si tu vois mal) ; des traits fins allègent les pages pleines de cadres. Leur couleur suit les couleurs de l’Apparence ; un thème à toi qui a ses propres traits (Apparence → ✎ Mes thèmes) garde les siens.'},
-                {k: 'sh', type: 'select', label: 'Ombres', options: [['franches', 'Franches, décalées en bleu (comme avant)'], ['douces', 'Douces et floues'], ['aucune', 'Aucune ombre']], why: 'L’ombre dit « ceci est un bloc qu’on peut toucher ». Franches, elles donnent du relief ; douces, elles sont presque invisibles ; sans ombre, c’est le plus sobre (et le plus net à l’impression).'},
+                {k: 'sh', type: 'select', label: 'Ombres', options: [['franches', 'Franches, décalées en bleu (comme avant)'], ['douces', 'Douces et floues'], ['aucune', 'Aucune ombre'], ['perso', 'La mienne, à régler']], why: 'L’ombre dit « ceci est un bloc qu’on peut toucher ». Franches, elles donnent du relief ; douces, elles sont presque invisibles ; sans ombre, c’est le plus sobre (et le plus net à l’impression).'},
+                {k: 'shp', type: 'shadow', label: 'Ton ombre', why: 'Choisis le sens d’un clic, puis la distance, le flou et la couleur : la même ombre va sur tous les blocs de la fiche.'}, // seulement avec « La mienne » : 1 à 3 ombres, celles des cadres (heritage-cadres.js)
             ]},
         a2: {n: 'A2', icon: '↕', title: 'Densité', q: 'Combien d’espace autour des choses ?', help: 'L’espace dans et entre les blocs, la hauteur des lignes de liste, la marge des boutons.', cols: 'three', screens: ['liste', 'fiche', 'dash'],
             variants: [
@@ -214,6 +215,9 @@
         if (isObj(raw.a9)) o.a8 = raw.a9;
         return o;
     }
+    /** 🌗 une ombre à soi : vérifiée par les cadres (nombres bornés, couleurs connues) ; gardée telle quelle tant qu'ils ne sont pas chargés, jamais écrite sans eux */
+    const CAD = () => (typeof window !== 'undefined' && window.LCNDA_EXT?.cadres) || null;
+    const cleanSh = l => (Array.isArray(l) && l.length ? (CAD()?.clean ? CAD().clean({sh: l}).sh || null : l.slice(0, 3)) : null);
     /** seulement des valeurs connues (elles sont écrites telles quelles dans les styles) */
     function clean(raw, colors = null) {
         const r = migrate(raw);
@@ -229,6 +233,7 @@
                     else if (s.type === 'select') { if (s.options.some(([ov]) => ov === val)) o[k] = val; }
                     else if (s.type === 'toggle') { if (typeof val === 'boolean') o[k] = val; }
                     else if (s.type === 'colors') { if (HEX.test(String(val || ''))) o[k] = String(val).toLowerCase(); }
+                    else if (s.type === 'shadow') { const l = o.sh === 'perso' ? cleanSh(val) : null; if (l) o[k] = l; else if (o.sh === 'perso') o.sh = defOf(id, v).sh; }
                 });
             });
             G[id] = o;
@@ -267,7 +272,7 @@
     /* ═════════════════════════ Attributs et variables posés sur <html> ═════════════════════════ */
     const ATTRS = ['style', 'lines', 'sh', 'r', 'density', 'dauto', 'icons', 'icred', 'iclbl', 'fiche', 'fphoto', 'funder', 'fbadges', 'tree', 'tw', 'tlinks', 'tdates', 'tsosa',
         'btn', 'bsize', 'bshadow', 'bshape', 'motion', 'mhover', 'mbar', 'mreduce', 'list', 'lhover', 'lsel', 'lav', 'lsticky'].map(a => 'data-lc-' + a);
-    const VARS = ['--lc-k', '--lc-r', '--lc-sp', '--lc-rowh', '--lc-ic', '--lc-icw', '--lc-bh', '--lc-tw', '--lc-tm', '--lc-tf',
+    const VARS = ['--lc-k', '--lc-r', '--lc-sh-l', '--lc-sh-m', '--lc-sh-s', '--lc-sp', '--lc-rowh', '--lc-ic', '--lc-icw', '--lc-bh', '--lc-tw', '--lc-tm', '--lc-tf',
         '--lc-tm-bg', '--lc-tf-bg', '--lc-tm-tx', '--lc-tf-tx', '--lc-tm-bgd', '--lc-tf-bgd', '--lc-tm-txd', '--lc-tf-txd', '--lc-dur'];
     // posés par les anciennes versions (couleur d'accent, palette, A7 police, A10 tableau de bord) : toujours retirés
     const OLD_ATTRS = ['acc', 'cards', 'font', 'fz', 'lh', 'caps', 'titles', 'dash', 'wgap', 'dnum', 'dempty'].map(a => 'data-lc-' + a);
@@ -279,7 +284,8 @@
             const d = G.a1, b = B('a1');
             a['data-lc-style'] = d.v; // (jamais de couleur : celles de l'Apparence restent)
             if (d.v !== 'avant' || d.bw !== b.bw) { a['data-lc-lines'] = '1'; v['--lc-k'] = String(d.bw / 2); }
-            if (d.sh !== b.sh) a['data-lc-sh'] = d.sh;
+            const own = d.sh === 'perso' && CAD()?.shadowCss ? CAD().shadowCss(d.shp) : ''; // l'ombre à soi passe par les règles des ombres « douces », avec ses propres valeurs
+            if (own) { a['data-lc-sh'] = 'douces'; ['l', 'm', 's'].forEach(z => { v[`--lc-sh-${z}`] = own; }); } else if (d.sh !== b.sh && d.sh !== 'perso') a['data-lc-sh'] = d.sh;
             if (d.r !== b.r) { a['data-lc-r'] = '1'; v['--lc-r'] = `${d.r}px`; }
         }
         if (isOn(G, 'a2')) {
@@ -331,7 +337,7 @@
     }
     /* A1 (traits, ombres, coins) ne vaut que dans les fiches : ses attributs vont sur la fiche ouverte, pas sur <html>
        (les feuilles disent « :is([data-lc-r], [data-lc-r] *) », scripts/scope-a1-css.py). La colonne de gauche a les siens (app-colonne.js). */
-    const A1_ATTRS = ['data-lc-style', 'data-lc-lines', 'data-lc-sh', 'data-lc-r'], A1_VARS = ['--lc-k', '--lc-r'];
+    const A1_ATTRS = ['data-lc-style', 'data-lc-lines', 'data-lc-sh', 'data-lc-r'], A1_VARS = ['--lc-k', '--lc-r', '--lc-sh-l', '--lc-sh-m', '--lc-sh-s'];
     const pick = (o, keep) => Object.fromEntries(Object.entries(o).filter(([k]) => keep(k)));
     /** les attributs du style A1 d'un réglage : {attrs, vars} */
     const a1Of = G => { const {attrs, vars} = attrsOf(G); return {attrs: pick(attrs, k => A1_ATTRS.includes(k)), vars: pick(vars, k => A1_VARS.includes(k))}; };
@@ -977,21 +983,31 @@
             return `<div class="lcd-choice${on ? ' is-active' : ''}" role="radio" tabindex="0" aria-checked="${on}" data-lcd-v="${v.k}"><div class="lcd-choice-top"><span class="lcd-radio"></span><h3>${esc(v.t)}</h3>${tagHtml(v, mod)}</div><div class="lcd-choice-sub muted">${esc(v.sub || '')}</div><div class="lcd-stage${id === 'a7' ? ' is-tall' : ''}" data-lcd-stage></div>${whyList(v.why)}</div>`; }).join('');
         host.querySelectorAll('[data-lcd-v]').forEach(c => { const S = clone(G); S[id] = c.dataset.lcdV === curV ? clone(G[id]) : {...defOf(id, c.dataset.lcdV), ...(id === 'a5' ? {m: G.a5.m, f: G.a5.f} : {})}; mountFrame(c.querySelector('[data-lcd-stage]'), {G: S, dark: false, screens: PCARD[id], data, W: ({a5: 880, a7: 560})[id] || 880}); });
     }
+    const SH_FOLDS = {}, SH_EDS = {}; // 🌗 le panneau d'une ombre à soi : gardé (avec « ⚙️ Réglages avancés » ouvert) quand le cadre se redessine
     function settingsFill(box, id, G) {
         const host = box.querySelector(`[data-lcd-set="${id}"]`); if (!host) return;
         const o = G[id];
-        host.innerHTML = DEFS[id].settings.map((s, i) => {
+        const shEd = SH_EDS[id], shAt = shEd?.el?.contains(document.activeElement) ? document.activeElement : null;
+        const setts = DEFS[id].settings.filter(s => s.type !== 'shadow' || o.sh === 'perso');
+        host.innerHTML = setts.map((s, i) => {
             const off = s.only && !s.only.includes(o.v);
             const onlyNames = s.only ? s.only.map(k => `« ${i18n(V(id, k).t)} »`).join(i18n(' ou ')) : '';
             let ctl = '';
             const key = Array.isArray(s.k) ? s.k.join('-') : s.k;
             if (s.type === 'select') ctl = `<select data-lcd-k="${s.k}" aria-label="${esc(s.label)}"${off ? ' disabled' : ''}>${s.options.map(([v, t]) => `<option value="${v}"${o[s.k] === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
             if (s.type === 'toggle') ctl = `<label class="ui-toggle"><input type="checkbox" data-lcd-k="${s.k}"${o[s.k] ? ' checked' : ''}${off ? ' disabled' : ''}><i></i><span>${esc(s.text)}</span></label>`;
-            if (s.type === 'range' || s.type === 'colors') ctl = `<span class="lcd-slot" data-lcd-slot="${key}"></span>`;
-            return `<div class="lcd-set${off ? ' is-off' : ''}" data-lcd-row="${key}"><div class="lcd-set-row"><span class="lcd-lab">${esc(s.label)}</span><div class="lcd-ctl">${ctl}</div></div>${off ? `<span class="lcd-offnote">${i18n('Seulement avec {what}.', {what: esc(onlyNames)})}</span>` : ''}<p class="lcd-why"><b>Pourquoi ?</b> ${esc(s.why)}</p></div>`;
+            if (s.type === 'range' || s.type === 'colors' || s.type === 'shadow') ctl = `<span class="lcd-slot" data-lcd-slot="${key}"></span>`;
+            return `<div class="lcd-set${off ? ' is-off' : ''}" data-lcd-row="${key}"><div class="lcd-set-row">${s.type === 'shadow' ? '' : `<span class="lcd-lab">${esc(s.label)}</span>`}<div class="lcd-ctl">${ctl}</div></div>${off ? `<span class="lcd-offnote">${i18n('Seulement avec {what}.', {what: esc(onlyNames)})}</span>` : ''}<p class="lcd-why"><b>Pourquoi ?</b> ${esc(s.why)}</p></div>`;
         }).join('');
-        DEFS[id].settings.forEach(s => {
+        setts.forEach(s => {
             const off = s.only && !s.only.includes(o.v);
+            if (s.type === 'shadow') { // le sens, la distance, le flou, la couleur… (cadres.shadowPanel) : le même réglage que la colonne de gauche
+                const slot = host.querySelector(`[data-lcd-slot="${s.k}"]`); if (!slot || !CAD()?.shadowPanel) return; slot.classList.add('is-wide');
+                if (shEd && shEd.sig === JSON.stringify(o.shp)) { slot.appendChild(shEd.el); shAt?.focus({preventScroll: true}); return; } // le même panneau, avec le clavier à sa place
+                const ed = SH_EDS[id] = {sig: JSON.stringify(o.shp)};
+                ed.el = CAD().shadowPanel(slot, o.shp, l => { ed.sig = JSON.stringify(l); const N = clone(cur()); N[id].sh = 'perso'; N[id].shp = l; commit(N, `${i18n(DEFS[id].title)} : ${i18n(s.label)}`, id); }, {folds: SH_FOLDS, onLive: l => live(id, s.k, l)}).el;
+                return;
+            }
             if (s.type === 'range') {
                 const slot = host.querySelector(`[data-lcd-slot="${s.k}"]`); if (!slot) return;
                 const d = defOf(id, o.v)[s.k];
@@ -1135,6 +1151,7 @@
             if (s.type === 'colors' && !HEX.test(val)) return;
             if (N[id][k] === val) return;
             N[id][k] = val;
+            if (k === 'sh' && val === 'perso') N[id].shp = [{...(CAD()?.APP_SHADOW || {x: 4, y: 4, b: 0, s: 0, c: 'bleu', o: 28})}]; else if (k === 'sh') delete N[id].shp;
             const shown = s.type === 'toggle' ? i18n(val ? 'activé' : 'désactivé') : s.type === 'select' ? i18n((s.options.find(o => o[0] === val) || [0, val])[1]) : s.type === 'range' ? `${String(val).replace('.', ',')} ${s.unit}` : val;
             const lab = s.labels ? s.labels[s.k.indexOf(k)] : s.label;
             commit(N, `${i18n(DEFS[id].title)} : ${i18n(lab)} — ${shown}`, id);

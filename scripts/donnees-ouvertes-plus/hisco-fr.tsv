@@ -1,0 +1,299 @@
+# Métiers français → le même métier en néerlandais, tel qu'il est écrit dans la liste HSN (d'où vient le code HISCO).
+# Une ligne : formes françaises séparées par « | », tabulation, intitulé néerlandais. build_hisco.py refuse un intitulé absent de la liste.
+# ── terre et bêtes
+agriculteur|agricultrice|cultivateur|cultivatrice|fermier|fermière|exploitant agricole	landbouwer
+laboureur|laboureuse	akkerbouwer
+métayer|métayère|closier|closière|bordier|bordière|colon partiaire	pachter
+journalier|journalière|brassier|brassière|manouvrier|manouvrière	dagloner
+ouvrier agricole|ouvrière agricole|journalier agricole|journalière agricole|faucheur|faucheuse|moissonneur|moissonneuse	landarbeider
+batteur en grange	dorser
+manœuvre|homme de peine|tâcheron|ouvrier|ouvrière	arbeider
+domestique de ferme|garçon de ferme|valet de ferme|valet de labour|fille de ferme|servante de ferme	boerenknecht
+berger|bergère|pâtre	schaapherder
+vacher|vachère|bouvier|bouvière	koeherder
+porcher|porchère	varkenshoeder
+éleveur|éleveuse|herbager|herbagère	veehouder
+maraîcher|maraîchère	groentekweker
+jardinier|jardinière	tuinman
+pépiniériste	boomkweker
+apiculteur|apicultrice	bijenhouder
+vigneron|vigneronne	wijngaardenier
+bûcheron|bûcheronne	houthakker
+garde forestier|garde-forestier|garde des forêts	boswachter
+garde-chasse|garde chasse	jachtopziener
+garde champêtre|garde-champêtre	veldwachter
+pêcheur|pêcheuse|marin-pêcheur|marin pêcheur	visser
+tourbier|tourbière	turfgraver
+taupier	mollenvanger
+marchand de bestiaux|marchande de bestiaux|maquignon	veekoopman
+# ── bouche
+boulanger|boulangère	bakker
+pâtissier|pâtissière	banketbakker
+confiseur|confiseuse	suikerbakker
+chocolatier|chocolatière	chocolademaker
+boucher|bouchère	slager
+charcutier|charcutière	spekslager
+meunier|meunière	molenaar
+garçon meunier|garde-moulin	molenaarsknecht
+brasseur|brasseuse	bierbrouwer
+distillateur|distillatrice|bouilleur de cru	brander
+vinaigrier|vinaigrière	azijnmaker
+fromager|fromagère	kaasmaker
+laitier|laitière	melkboer
+poissonnier|poissonnière	visverkoper
+huilier|huilière	olieslager
+cuisinier	kok
+cuisinière	keukenmeid
+aubergiste|hôtelier|hôtelière	herbergier
+cabaretier|cabaretière|cafetier|cafetière|limonadier|limonadière	koffiehuishouder
+garçon de café|serveur|serveuse	kelner
+épicier|épicière	kruidenier
+marchand de vin|marchande de vin|marchand de vins|marchande de vins	wijnhandelaar
+# ── fil, tissu, vêtement
+tisserand|tisserande|tisseur|tisseuse|tissier|tissière	wever
+fileur	spinner
+fileuse	spinster
+cardeur|cardeuse	kaarder
+peigneur de laine|peigneuse de laine	wolkammer
+dévideur|dévideuse	spoelster
+teinturier|teinturière	verver
+foulon	voller
+bonnetier|bonnetière|faiseur de bas|faiseuse de bas	kousenwever
+rubanier|rubanière	lintwever
+passementier|passementière	passementwerker
+cordier|cordière	touwslager
+drapier|drapière	lakenkoper
+dentellière|dentellier	kantwerkster
+brodeuse|brodeur	borduurster
+couturière|couturier	naaister
+tailleur|tailleur d'habits|tailleuse	kleermaker
+modiste	hoedenmaakster
+lingère	linnennaaister
+tricoteuse|tricoteur	breister
+chapelier|chapelière	hoedenmaker
+gantier|gantière	handschoenmaker
+blanchisseuse|blanchisseur|lavandière|laveuse	wasvrouw
+repasseuse|repasseur	strijkster
+matelassier|matelassière	matrassenmaker
+tapissier|tapissière	stoffeerder
+fripier|fripière	uitdrager
+chiffonnier|chiffonnière	voddenraper
+# ── cuir et peau
+cordonnier|cordonnière|savetier|savetière|bottier|bottière	schoenmaker
+sabotier|sabotière	klompenmaker
+tanneur|tanneuse|corroyeur|mégissier	leerlooier
+bourrelier|bourrelière|sellier|sellière|bourrelier-sellier	zadelmaker
+pelletier|pelletière|fourreur|fourreuse	bontwerker
+# ── bois
+menuisier|menuisière	schrijnwerker
+charpentier|charpentière	timmerman
+charpentier de marine|charpentier de navires	scheepstimmerman
+ébéniste	meubelmaker
+charron|charronne	wagenmaker
+tonnelier|tonnelière	kuiper
+tourneur sur bois	houtdraaier
+scieur|scieur de long	houtzager
+vannier|vannière	mandenmaker
+chaisier|chaisière|rempailleur de chaises|rempailleuse de chaises	stoelenmaker
+brossier|brossière	borstelmaker
+charbonnier|charbonnière	kolenbrander
+# ── fer et métaux
+forgeron|forgeronne|forgeur	smid
+maréchal-ferrant|maréchal ferrant	hoefsmid
+serrurier|serrurière	slotenmaker
+taillandier	bijlenmaker
+cloutier|cloutière	spijkermaker
+coutelier|coutelière	messenmaker
+rémouleur|rémouleuse|repasseur de couteaux	scharenslijper
+chaudronnier|chaudronnière	koperslager
+ferblantier|ferblantière|étameur|étameuse|zingueur	blikslager
+potier d'étain	tinnegieter
+fondeur|fondeuse	ijzergieter
+armurier|armurière	geweermaker
+orfèvre	goudsmid
+bijoutier|bijoutière|joaillier|joaillière	juwelier
+horloger|horlogère	horlogemaker
+diamantaire	diamantslijper
+ajusteur|ajusteuse	bankwerker
+tourneur sur métaux	metaaldraaier
+mécanicien|mécanicienne	monteur
+mécanicien de locomotive|mécanicien de chemin de fer|conducteur de locomotive	locomotiefmachinist
+chauffeur de chaudière	stoker
+mineur|mineuse|houilleur|houilleuse	mijnwerker
+# ── bâtiment, pierre, terre
+maçon|maçonne	metselaar
+tailleur de pierre|tailleur de pierres	steenhouwer
+carrier|carrière	steengraver
+couvreur|couvreuse	leidekker
+chaumier|couvreur en chaume	rietdekker
+plâtrier|plâtrière|plafonneur	stukadoor
+peintre en bâtiment|peintre en bâtiments	huisschilder
+vitrier|vitrière	glazenmaker
+plombier|plombière	loodgieter
+paveur|paveuse	stratenmaker
+terrassier|terrassière	grondwerker
+cantonnier|cantonnière	wegwerker
+puisatier	putgraver
+ramoneur|ramoneuse	schoorsteenveger
+marbrier|marbrière	marmerwerker
+potier|potière	pottenbakker
+briquetier|briquetière|tuilier|tuilière	steenbakker
+chaufournier|chaufournière	kalkbrander
+verrier|verrière|souffleur de verre	glasblazer
+fossoyeur|fossoyeuse	doodgraver
+entrepreneur|entrepreneuse|entrepreneur de bâtiment	aannemer
+# ── route, eau, rail
+charretier|charretière|voiturier|voiturière|roulier	voerman
+cocher|cochère	koetsier
+postillon	postiljon
+palefrenier|palefrenière|valet d'écurie	stalknecht
+marin|matelot	matroos
+batelier|batelière|marinier|marinière	schipper
+capitaine de navire	zeekapitein
+pilote	loods
+passeur|passeuse	veerman
+éclusier|éclusière	sluiswachter
+docker|débardeur|portefaix	sjouwer
+facteur|factrice	brievenbesteller
+messager|messagère	bode
+garde-barrière|garde barrière	overwegwachter
+chef de gare|cheffe de gare	stationschef
+colporteur|colporteuse	marskramer
+marchand ambulant|marchande ambulante|marchand forain|marchande foraine	venter
+# ── commerce, bureau
+marchand|marchande|négociant|négociante	koopman
+boutiquier|boutiquière|commerçant|commerçante	winkelier
+mercier|mercière	winkelier in garen en band
+quincaillier|quincaillière	ijzerkoopman
+libraire	boekhandelaar
+commis|commis de magasin|employé de commerce|employée de commerce	winkelbediende
+employé|employée|employé de bureau|employée de bureau	kantoorbediende
+clerc	klerk
+comptable	boekhouder
+banquier|banquière	bankier
+industriel|industrielle|manufacturier|fabricant|fabricante	fabrikant
+contremaître|contremaîtresse|chef d'atelier	voorman
+ouvrier de fabrique|ouvrière de fabrique|ouvrier d'usine|ouvrière d'usine	fabrieksarbeider
+imprimeur|imprimeuse	boekdrukker
+typographe	letterzetter
+relieur|relieuse	boekbinder
+papetier|papetière	papiermaker
+graveur|graveuse	graveur
+photographe	fotograaf
+# ── soin, savoir, foi, droit
+médecin	arts
+chirurgien|chirurgienne	chirurgijn
+sage-femme|sage femme|matrone	vroedvrouw
+pharmacien|pharmacienne|apothicaire	apotheker
+dentiste	tandarts
+vétérinaire	veearts
+infirmière|infirmier	verpleegster
+instituteur|institutrice|maître d'école|maîtresse d'école	schoolmeester
+professeur|professeure	leraar
+curé|prêtre|abbé|vicaire	pastoor
+pasteur	predikant
+religieuse|sœur	kloosterzuster
+moine	monnik
+sacristain|sacristaine|bedeau	koster
+organiste	organist
+musicien|musicienne	muzikant
+ménétrier	speelman
+comédien|comédienne	toneelspeler
+artiste peintre|peintre	kunstschilder
+sculpteur|sculptrice	beeldhouwer
+architecte	architect
+géomètre|arpenteur	landmeter
+ingénieur|ingénieure	ingenieur
+notaire	notaris
+avocat|avocate	advocaat
+juge	rechter
+greffier|greffière	griffier
+huissier|huissière	deurwaarder
+maire	burgemeester
+percepteur|perceptrice|receveur|receveuse	ontvanger
+douanier|douanière	douaneambtenaar
+# ── maison, service, armes
+domestique|valet|servant	bediende
+servante|bonne|fille de service	dienstbode
+valet de chambre	huisknecht
+laquais|valet de pied	lakei
+femme de chambre	kamenier
+nourrice	min
+femme de ménage	werkster
+concierge	conciërge
+portier|portière	portier
+barbier	barbier
+coiffeur|coiffeuse	kapper
+perruquier|perruquière	pruikenmaker
+gardien|gardienne|veilleur de nuit	nachtwaker
+soldat|militaire	soldaat
+sergent	sergeant
+officier	officier
+gendarme	marechaussee
+agent de police|policier|policière	politieagent
+# ── autres métiers
+chandelier|cirier	kaarsenmaker
+savonnier|savonnière	zeepzieder
+cigarière|cigarier	sigarenmaakster
+amidonnier|amidonnière	stijfselmaker
+pipier|pipière	pijpenmaker
+luthier	vioolmaker
+doreur|doreuse	vergulder
+épinglier|épinglière	speldenmaker
+peignier	kammenmaker
+garde-malade|garde-malades	ziekenoppasser
+journaliste	journalist
+secrétaire de mairie	gemeentesecretaris
+secrétaire	secretaris
+voyageur de commerce|commis voyageur|commis-voyageur|représentant de commerce	handelsreiziger
+agent d'assurances|assureur	verzekeringsagent
+caissier|caissière	kassier
+cheminot|employé de chemin de fer|employé au chemin de fer|employé des chemins de fer|employé aux chemins de fer	spoorwegbeambte
+aiguilleur	wisselwachter
+télégraphiste	telegrafist
+électricien|électricienne	elektricien
+chauffeur d'automobile|chauffeur de taxi|chauffeur de camion	chauffeur
+wattman|conducteur de tramway	trambestuurder
+soudeur|soudeuse	lasser
+fraiseur|fraiseuse	frezer
+mouleur|mouleuse	vormer
+lamineur	walser
+carreleur	tegelzetter
+tambour de ville|crieur public	stadsomroeper
+bourreau	beul
+geôlier|geôlière|gardien de prison	cipier
+pompier|sapeur-pompier	brandweerman
+allumeur de réverbères	lantaarnopsteker
+faïencier|faïencière	plateelbakker
+porcelainier|porcelainière	porseleinwerker
+polisseur|polisseuse	polijster
+chanvrier|chanvrière|peigneur de chanvre|peigneuse de chanvre	hennephekelaar
+canut|ouvrier en soie|ouvrière en soie	zijdewever
+tondeur de draps	lakenscheerder
+lithographe	lithograaf
+missionnaire	missionaris
+évêque	bisschop
+rabbin	rabbijn
+sonneur de cloches	klokkenluider
+opticien|opticienne	opticien
+droguiste	drogist
+marchand de grains|marchande de grains|grainetier|grainetière	graanhandelaar
+marchand de bois	houthandelaar
+marchand de charbon	kolenhandelaar
+marchand de tabac|marchande de tabac|buraliste	tabakshandelaar
+marchand de beurre|marchande de beurre	boterhandelaar
+volailler|volaillère	poelier
+marchand de légumes|marchande de légumes|fruitier|fruitière|marchand de fruits|marchande de fruits	groenteboer
+fleuriste	bloemist
+boisselier	emmermaker
+layetier	kistenmaker
+malletier|coffretier	koffermaker
+carrossier	rijtuigmaker
+marchand de cycles	rijwielhandelaar
+coupeur|coupeuse	coupeur
+poêlier|poêlière|fumiste|poêlier-fumiste	kachelsmid
+maître de poste|maîtresse de poste	postmeester
+agent de change	wisselagent
+courtier|courtière	makelaar
+chef de train	hoofdconducteur bij de spoorwegen
+vivandière|vivandier|cantinière|cantinier	vivandier

@@ -197,7 +197,7 @@
                 if (!st.items.length) {
                     const what = st.q ? i18n(`Aucun${fem ? 'e' : ''} ${one} pour « {q} ».`, {q: st.q}) : (st.personOn || st.sort !== 'all' || st.recent || st.portraits || st.flag) ? i18n(`Aucun${fem ? 'e' : ''} ${one} avec ces filtres.`) : i18n(`Aucun${fem ? 'e' : ''} ${one} dans tes médias pour l’instant.`);
                     const hint = i18n((st.q ? 'Vérifie l’orthographe, enlève un filtre' : st.personOn ? 'Retire le filtre de la personne' : '') + (allowImport ? `${st.q || st.personOn ? ', ou importe' : 'Importe'}-${fem ? 'la' : 'le'} depuis l’ordinateur.` : '.'));
-                    grid.innerHTML = A().emptyState ? A().emptyState({icon: '🖼', text: what, hint: hint.replace(/^\./, ''), action: allowImport ? {label: '📁 Importer…', attrs: 'data-mp="import" data-ia-done="1"'} : null}) : `<p class="pk-empty">${esc(what)}</p>`;
+                    grid.innerHTML = A().emptyState ? A().emptyState({icon: types.length === 1 && types[0] === 'audio' ? '🎧' : types.length === 1 && types[0] === 'video' ? '🎬' : '🖼', text: what, hint: hint.replace(/^\./, ''), action: allowImport ? {label: '📁 Importer…', attrs: 'data-mp="import" data-ia-done="1"'} : null}) : `<p class="pk-empty">${esc(what)}</p>`;
                 } else grid.innerHTML = st.items.map(tileHtml).join('') + (st.more ? `<div class="mpk-more"><span class="pk-spin"></span> ${i18n('La suite arrive en descendant…')}</div>` : '');
                 if (more) scroller.scrollTop = top;
                 counter(); preview();

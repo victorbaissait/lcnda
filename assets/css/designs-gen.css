@@ -588,9 +588,6 @@
 :root[data-lc-density] .modal-actions{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .modal-actions{padding:calc(15px * var(--lc-sp)) calc(20px * var(--lc-sp)) calc(20px * var(--lc-sp))}
 :root[data-lc-density] :where(.modal) > .modal-body,:root[data-lc-density] :where(.modal) > form > .modal-body{padding:calc(16px * var(--lc-sp)) calc(20px * var(--lc-sp))}
-:root[data-lc-density] :where(dialog.modal, dialog.modal > form:first-child) > :where(:not(.modal-head,:root[data-lc-density] .modal-actions,:root[data-lc-density] .modal-body,:root[data-lc-density] .h-dialog-body,:root[data-lc-density] .form-grid,:root[data-lc-density] label,:root[data-lc-density] form:first-child,:root[data-lc-density] input,:root[data-lc-density] dialog,:root[data-lc-density] script,:root[data-lc-density] style,:root[data-lc-density] template,:root[data-lc-density] img,:root[data-lc-density] video,:root[data-lc-density] iframe,:root[data-lc-density] hr,:root[data-lc-density] table,:root[data-lc-density] .segmented,:root[data-lc-density] [role=tablist],:root[data-lc-density] .ui-form-errors,:root[data-lc-density] :has(.modal-head, .modal-actions, .modal-body, .h-dialog-body, > .form-grid))){padding-left:calc(20px * var(--lc-sp))}
-:root[data-lc-density] :where(dialog.modal, dialog.modal > form:first-child) > :where(:not(.modal-head,:root[data-lc-density] .modal-actions,:root[data-lc-density] .modal-body,:root[data-lc-density] .h-dialog-body,:root[data-lc-density] .form-grid,:root[data-lc-density] label,:root[data-lc-density] form:first-child,:root[data-lc-density] input,:root[data-lc-density] dialog,:root[data-lc-density] script,:root[data-lc-density] style,:root[data-lc-density] template,:root[data-lc-density] img,:root[data-lc-density] video,:root[data-lc-density] iframe,:root[data-lc-density] hr,:root[data-lc-density] table,:root[data-lc-density] .segmented,:root[data-lc-density] [role=tablist],:root[data-lc-density] .ui-form-errors,:root[data-lc-density] :has(.modal-head, .modal-actions, .modal-body, .h-dialog-body, > .form-grid))){padding-right:calc(20px * var(--lc-sp))}
-:root[data-lc-density] :where(dialog.modal, dialog.modal > form:first-child) > :where(.modal-head) + :where(:not(.modal-body,:root[data-lc-density] .h-dialog-body,:root[data-lc-density] .form-grid,:root[data-lc-density] label,:root[data-lc-density] input,:root[data-lc-density] :has(.modal-body, .h-dialog-body, > .form-grid))){padding-top:calc(12px * var(--lc-sp))}
 :root[data-lc-density] :where(.h-dialog-body > label:not([class]), .h-sc-newname, .sc-good label, .h-cmp-right label, .ct-ac > label, .cx-body > label, .h-block-label):where(:not(:has(> input[type=checkbox], > input[type=radio]))){gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .sd-wiz .sd-wroot > form > :not(.modal-head, .modal-actions){padding-left:calc(20px * var(--lc-sp))}
 :root[data-lc-density] .sd-wiz .sd-wroot > form > :not(.modal-head, .modal-actions){padding-right:calc(20px * var(--lc-sp))}
@@ -598,7 +595,7 @@
 :root[data-lc-density] dialog.cq3g-dlg{padding-bottom:calc(12px * var(--lc-sp))}
 :root[data-lc-density] dialog .cq3g-row > label{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] dialog .tp-cat .tp-own{gap:calc(6px * var(--lc-sp))}
-:root[data-lc-density] dialog :is(.sv-form, .sv-obs) label:not(.sv-tag, .checkbox-line):has(> :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea),:root[data-lc-density] > span > input:not([type=checkbox], [type=radio], [type=hidden])){gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] dialog :is(.sv-form, .sv-obs) label:not(.sv-tag, .checkbox-line):has(> :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea), > span > input:not([type=checkbox], [type=radio], [type=hidden])){gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .fe-dlg .modal-body > p{padding:calc(12px * var(--lc-sp)) calc(20px * var(--lc-sp))}
 :root[data-lc-density] dialog.modal > :is(.empty-box, .empty-state),:root[data-lc-density] dialog.modal > form > :is(.empty-box, .empty-state){margin-top:calc(12px * var(--lc-sp))}
 :root[data-lc-density] dialog.modal > :is(.empty-box, .empty-state),:root[data-lc-density] dialog.modal > form > :is(.empty-box, .empty-state){margin-bottom:calc(12px * var(--lc-sp))}
@@ -6009,6 +6006,14 @@
 :root[data-lc-density] .toast-color-demo{padding:calc(9px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root .toast-color-demo:is([data-lc-sh="douces"], [data-lc-sh="douces"] *) {box-shadow:var(--lc-sh-m)}
 :root .toast-color-demo:is([data-lc-sh="aucune"], [data-lc-sh="aucune"] *) {box-shadow:none}
+:root[data-lc-density] .toast-more-row{gap:calc(14px * var(--lc-sp)) calc(22px * var(--lc-sp))}
+:root[data-lc-density] .toast-more-row label{gap:calc(6px * var(--lc-sp))}
+:root[data-lc-density] .toast-more-row select{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .toast-son{gap:calc(10px * var(--lc-sp)) calc(18px * var(--lc-sp))}
+:root[data-lc-density] .toast-son{margin-top:calc(14px * var(--lc-sp))}
+:root[data-lc-density] .toast-son{padding-top:calc(14px * var(--lc-sp))}
+:root[data-lc-density] .toast-son label{gap:calc(6px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] .toast-own{gap:calc(2px * var(--lc-sp))}
 :root[data-lc-density] .toast-prefs .maintenance-panel h4:not(:first-child){margin-top:calc(18px * var(--lc-sp))}
 :root[data-lc-density] .reg-a-tabs button{padding:0 calc(16px * var(--lc-sp))}
 :root[data-lc-density] .reg-a-switch{margin-top:calc(10px * var(--lc-sp))}
@@ -8250,10 +8255,10 @@
 :root[data-lc-density] .cadre-row{gap:calc(4px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .cadre-row.is-compact:not(.is-col){gap:calc(2px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .cadre-num{gap:calc(4px * var(--lc-sp))}
-:root[data-lc-density] .cadre-pop .cadre-num input{padding:calc(2px * var(--lc-sp)) calc(6px * var(--lc-sp))}
+:root[data-lc-density] :is(.cadre-pop, .cadre-in) .cadre-num input{padding:calc(2px * var(--lc-sp)) calc(6px * var(--lc-sp))}
 :root .cadre-def:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
 :root[data-lc-density] .cadre-def{padding:calc(3px * var(--lc-sp)) calc(8px * var(--lc-sp))}
-:root[data-lc-density] .cadre-pop .segmented.cadre-seg button{padding:calc(4px * var(--lc-sp)) calc(8px * var(--lc-sp))}
+:root[data-lc-density] :is(.cadre-pop, .cadre-in) .segmented.cadre-seg button{padding:calc(4px * var(--lc-sp)) calc(8px * var(--lc-sp))}
 :root[data-lc-density] .cadre-sides{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .cadre-bsx{padding:calc(2px * var(--lc-sp)) 0 0 calc(2px * var(--lc-sp))}
 :root[data-lc-density] .cadre-bsx button{gap:calc(3px * var(--lc-sp))}
@@ -8302,6 +8307,13 @@
 :root[data-lc-density] .cadre-shbox{gap:calc(4px * var(--lc-sp))}
 :root[data-lc-density] .cadre-shbox{padding:calc(8px * var(--lc-sp))}
 :root .cadre-shbox:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
+:root[data-lc-density] .cadre-sens{gap:calc(4px * var(--lc-sp))}
+:root[data-lc-density] .cadre-in{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .cadre-in .cadre-shbox{padding:calc(12px * var(--lc-sp))}
+:root[data-lc-density] .cadre-in .cadre-shbox{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .cadre-shcols{gap:calc(14px * var(--lc-sp)) calc(24px * var(--lc-sp))}
+:root[data-lc-density] .cadre-shcol{gap:calc(10px * var(--lc-sp))}
+:root[data-lc-density] .cadre-shplus > .cadre-shcol{margin-top:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .cadre-shbox-head{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .cadre-foot{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .cadre-foot .button{padding:calc(5px * var(--lc-sp)) calc(9px * var(--lc-sp))}
@@ -10060,7 +10072,6 @@
 :root[data-lc-density] .bar-cfg-dlg .bar-cfg-menu{margin-top:calc(16px * var(--lc-sp))}
 :root[data-lc-density] .bar-cfg-dlg .bar-cfg-menu{padding-top:calc(12px * var(--lc-sp))}
 :root[data-lc-density] .bar-cfg-dlg .bar-cfg-mhead{gap:calc(8px * var(--lc-sp))}
-:root[data-lc-density] .ui-ph-menu > .bar-mi :is(.graph-zoom-control{gap:calc(6px * var(--lc-sp))}
 /* menus.css */
 :root[data-lc-density] .ui-actmenu-cfg{gap:1px calc(8px * var(--lc-sp))}
 :root[data-lc-density] .ui-actmenu-cfg{padding:calc(9px * var(--lc-sp)) calc(12px * var(--lc-sp))}
@@ -15302,7 +15313,7 @@
 :root[data-lc-density] .cadr-people button,:root[data-lc-density] .cadr-way{padding:calc(7px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .cadr-f{gap:calc(8px * var(--lc-sp))}
 :root[data-lc-density] .cadr-f label{gap:calc(4px * var(--lc-sp))}
-:root[data-lc-density] :is(.cadr-f, .cadb-g2) > label > :where(input[type=text],:root[data-lc-density] input[type=number],:root[data-lc-density] input[type=search],:root[data-lc-density] input:not([type]), select),:root[data-lc-density] :is(.cadb-row, .cadb-pp) > select{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
+:root[data-lc-density] :is(.cadr-f, .cadb-g2) > label > :where(input[type=text], input[type=number], input[type=search], input:not([type]), select),:root[data-lc-density] :is(.cadb-row, .cadb-pp) > select{padding:calc(8px * var(--lc-sp)) calc(10px * var(--lc-sp))}
 :root[data-lc-density] .cadr-quick{gap:calc(10px * var(--lc-sp))}
 :root[data-lc-density] .cadr-quick{padding:calc(12px * var(--lc-sp))}
 :root .cadr-quick:is([data-lc-r], [data-lc-r] *) {border-radius:var(--lc-r)}
@@ -16833,8 +16844,6 @@
 :root[data-lc-density] .lnv-bilan-list{gap:calc(6px * var(--lc-sp))}
 :root[data-lc-density] .lnv-bilan-list{padding-left:calc(26px * var(--lc-sp))}
 :root[data-lc-density] .lnv-table th,:root[data-lc-density] .lnv-table td{padding:calc(6px * var(--lc-sp)) calc(8px * var(--lc-sp))}
-:root[data-lc-density] .toast-more{margin-top:calc(10px * var(--lc-sp))}
-:root[data-lc-density] .toast-more .lnv-row,:root[data-lc-density] .toast-more-row{gap:calc(10px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .lnv-annonce{gap:calc(8px * var(--lc-sp)) calc(14px * var(--lc-sp))}
 :root[data-lc-density] .lnv-annonce{padding:calc(10px * var(--lc-sp)) calc(44px * var(--lc-sp)) calc(10px * var(--lc-sp)) calc(12px * var(--lc-sp))}
 :root[data-lc-density] .lnv-annonce-acts{gap:calc(6px * var(--lc-sp))}

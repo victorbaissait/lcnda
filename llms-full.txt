@@ -1,6 +1,6 @@
 # LCNDA — Le Carnet numérique des ancêtres : la FAQ complète
 
-> 1761 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
+> 1763 questions et réponses, par thème (version 0.11.0). Page : carnet-numerique-des-ancetres.php#faq
 
 ## Fiches
 
@@ -2146,6 +2146,14 @@ Réglages → « Portraits et avatars ». « 1 · La forme » : une seule forme 
 
 Réglages → « Menus et colonne » → onglet « Colonne ». « Où ? » : à gauche ou à droite. « Le dessin de la colonne » : « Partir de » Comme avant (au départ) ou Nouveau (numéros qui se suivent, mêmes onglets partout, « Liste | Fiches » au-dessus de la liste), puis chaque choix en image : style des entrées (boutons encadrés par défaut, liste continue, liste aérée, boutons sans ombre, barre de côté, pastilles arrondies, onglets de classeur, cartes avec repère, fond doux), onglets du haut, numéros (qui se suivent, lettres d’origine ou aucun), taille, « Liste | Fiches » et largeur (240 à 420 px). L’aperçu suit chaque clic. Ça vaut pour toutes les colonnes (Personnes, Graphiques, Carte, Enquêtes, Recherche, Comparaison…).
 
+### Comment choisir le sens, le flou et la couleur d’une ombre ?
+
+Pour la colonne : Réglages → Menus et colonne → Colonne → « Ombres ». Pour les fiches : Réglages → Fiches personnes et animaux → « Style des fiches » → « La mienne, à régler ». Pour un bloc ou un widget : la fenêtre de son cadre. C’est le même réglage partout : huit flèches pour le sens (ou « Tout autour »), puis la distance, le flou et la couleur. « ⚙️ Réglages avancés » ajoute l’étendue, l’opacité, X et Y au pixel près, et l’ombre à l’intérieur.
+
+### Comment régler les petits messages de l’app (combien à la fois, son, durée) ?
+
+Réglages → Look → Notifications : le coin de l’écran, la durée, les couleurs et la taille. « Plus de choix » : de 1 à 6 messages affichés en même temps (4 au départ), et un petit son : huit sons prêts, ou « Mon son à moi… », pris dans tes médias ou sur ton ordinateur (coupé à 4 secondes), avec son volume et « ▶ Écouter ». Plusieurs messages d’un coup ne font qu’un seul son.
+
 ### Comment changer la forme des éléments de l’app (coins ronds, traits fins, sobre, compact…) ?
 
 Il n’y a plus de page « Designs au choix » : chaque forme est rangée là où on s’en sert. Le style des fiches (traits, ombres, coins : Comme avant, Doux, Papier ancien, Sobre) dans Réglages → « Fiches personnes et animaux », avec la forme de l’en-tête : il ne change que les fiches des personnes et des animaux ; les traits, les coins et les ombres de la colonne de gauche dans « Menus et colonne » → Colonne ; le fond des pages dans « Thème et couleurs » (🧩 Fond des pages) ; les Mouvements dans Réglages → « ♿ Accessibilité » → onglet « 🎞 Mouvement » ; Boutons, Interrupteurs, Listes, Icônes et Densité dans Réglages → « Formes et tailles » (un onglet chacun) ; l’en-tête des fiches dans « Fiches personnes et animaux » → « Forme de l’en-tête » ; les cases des arbres dans Graphiques → « 🎨 Couleurs des stats et des arbres ». Pour chacun : clique la grande carte que tu préfères (👍 / 👎 pour t’aider), puis affine dans « Réglages en plus » ; l’aperçu montre de vrais écrans de l’app avec tes données. C’est gardé tout de suite (« ✓ Enregistré »), avec « ↶ Annuler ». La police, la taille du texte et les couleurs se règlent dans « Thème et couleurs ».
@@ -4252,7 +4260,7 @@ Sur la fiche d’un village, dans la monographie et sur la fiche d’une personn
 
 ### 🧑‍🏭 Qu’est-ce que la classification HISCO des métiers ?
 
-HISCO range les métiers anciens dans une classification internationale (Van Leeuwen, Maas et Miles, 2002). Listes → « 🧑‍🏭 Métiers classés (HISCO) » montre les métiers de ta base et leur grand groupe ; la fiche aussi. Les codes ne sont mis dans l’app que si la licence lue sur le dépôt officiel (Dataverse de l’IISH) est ouverte (CC0, CC BY ou CC BY-SA) : sinon, seulement un lien ↗ https://iisg.amsterdam/en/data/data-websites/history-of-work
+HISCO range les métiers anciens dans une classification internationale (Van Leeuwen, Maas et Miles, 2002). Listes → « 🧑‍🏭 Métiers classés (HISCO) » montre les métiers de ta base et leur grand groupe ; la fiche aussi. Les codes viennent de la liste ouverte HSN (CC BY-SA 4.0), où plus de 600 intitulés français ont été ajoutés ; un métier introuvable reste sans code. Le site d’origine : ↗ https://iisg.amsterdam/en/data/data-websites/history-of-work
 
 ### 🏠 Comment connaître l’âge d’une maison où un ancêtre a vécu ?
 

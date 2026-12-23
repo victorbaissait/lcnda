@@ -896,6 +896,8 @@ html:root.lc-frame.lc-frame :is(.icon-action, .icon-button, .button.small, .stat
 :root.lc-frame .lck-start, :root .lck-start:is([data-lc-lines], [data-lc-lines] *) {border:1px dashed var(--line-color)}
 :root.lc-frame .lck-vc, :root .lck-vc:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .lck-vside, :root .lck-vside:is([data-lc-lines], [data-lc-lines] *) {border:calc(1.5px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame .lck-msh i, :root .lck-msh i:is([data-lc-lines], [data-lc-lines] *) {border:1.5px solid #111}
+:root[data-theme="dark"].lc-frame .lck-msh i, :root[data-theme="dark"] .lck-msh i:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--lc-frame-color)}
 :root.lc-frame .lck-ms i, :root .lck-ms i:is([data-lc-lines], [data-lc-lines] *) {border:1.5px solid #111}
 :root.lc-frame .lck-ms.cont, :root .lck-ms.cont:is([data-lc-lines], [data-lc-lines] *) {border:1.5px solid #111}
 :root.lc-frame .lck-ms.cont i, :root .lck-ms.cont i:is([data-lc-lines], [data-lc-lines] *) {border:0;border-bottom:1px solid #ddd}
@@ -3458,6 +3460,8 @@ html.side-right:not(.is-screen-embed).lc-frame .sidebar-reopen, html.side-right:
 :root.lc-frame .toast-corner, :root .toast-corner:is([data-lc-lines], [data-lc-lines] *) {border:1.5px dashed #9aa4b2}
 :root.lc-frame .toast-corner:hover, :root .toast-corner:hover:is([data-lc-lines], [data-lc-lines] *) {border-color:#111}
 :root.lc-frame .toast-corner.is-on, :root .toast-corner.is-on:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #111}
+:root.lc-frame .toast-more-row select, :root .toast-more-row select:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame .toast-son, :root .toast-son:is([data-lc-lines], [data-lc-lines] *) {border-top:1px solid var(--line-soft)}
 :root.lc-frame .lc-theme-foot, :root .lc-theme-foot:is([data-lc-lines], [data-lc-lines] *) {border-top:2px solid var(--ui-line)}
 :root.lc-frame .ui-person-card, :root .ui-person-card:is([data-lc-lines], [data-lc-lines] *) {border:var(--line, 1px solid #d0d4dc)}
 :root.lc-frame .ui-person-card-head, :root .ui-person-card-head:is([data-lc-lines], [data-lc-lines] *) {border-bottom:1px solid var(--line-color, #d6d6d6)}
@@ -4692,8 +4696,8 @@ html.nav-bottom:not(.is-screen-embed).lc-frame .mc-tab, html.nav-bottom:not(.is-
 :root.lc-frame .cadre-pop, :root .cadre-pop:is([data-lc-lines], [data-lc-lines] *) {border:var(--line)}
 :root.lc-frame .cadre-pv-wrap, :root .cadre-pv-wrap:is([data-lc-lines], [data-lc-lines] *) {border:1px dashed var(--line-color, var(--muted) )}
 :root.lc-frame .cadre-grp, :root .cadre-grp:is([data-lc-lines], [data-lc-lines] *) {border-top:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
-:root.lc-frame .cadre-pop input[type=range], :root .cadre-pop input[type=range]:is([data-lc-lines], [data-lc-lines] *) {border:0}
-:root.lc-frame .cadre-pop .cadre-num input, :root .cadre-pop .cadre-num input:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame :is(.cadre-pop, .cadre-in) input[type=range], :root :is(.cadre-pop, .cadre-in) input[type=range]:is([data-lc-lines], [data-lc-lines] *) {border:0}
+:root.lc-frame :is(.cadre-pop, .cadre-in) .cadre-num input, :root :is(.cadre-pop, .cadre-in) .cadre-num input:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .cadre-def, :root .cadre-def:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .cadre-bsx button, :root .cadre-bsx button:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .cadre-bsx button i, :root .cadre-bsx button i:is([data-lc-lines], [data-lc-lines] *) {border:4px solid currentColor}
@@ -4716,6 +4720,7 @@ html.nav-bottom:not(.is-screen-embed).lc-frame .mc-tab, html.nav-bottom:not(.is-
 :root.lc-frame .cadre-preset, :root .cadre-preset:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .cadre-preset i, :root .cadre-preset i:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .cadre-shbox, :root .cadre-shbox:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame .cadre-sens button, :root .cadre-sens button:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .cadre-pop.is-sheet .cadre-foot, :root .cadre-pop.is-sheet .cadre-foot:is([data-lc-lines], [data-lc-lines] *) {border-top:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .cadres-app, :root .cadres-app:is([data-lc-lines], [data-lc-lines] *) {border-top:var(--line)}
 :root.lc-frame .cadres-app-pv, :root .cadres-app-pv:is([data-lc-lines], [data-lc-lines] *) {border:1px dashed var(--line-color, var(--muted) )}
@@ -7982,7 +7987,7 @@ html[data-theme="dark"].lc-frame .dop-book, html[data-theme="dark"] .dop-book:is
 :root.lc-frame .cadr-people button, :root .cadr-people button:is([data-lc-lines], [data-lc-lines] *), :root.lc-frame .cadr-way, :root .cadr-way:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #111}
 :root.lc-frame .cadr-people button[aria-pressed="true"], :root .cadr-people button[aria-pressed="true"]:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--blue)}
 :root.lc-frame .cadr-way:hover, :root .cadr-way:hover:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--blue)}
-:root.lc-frame :is(.cadr-f, .cadb-g2) > label > :where(input[type=text],:root:is(.lc-frame,[data-lc-lines]) input[type=number],:root:is(.lc-frame,[data-lc-lines]) input[type=search],:root:is(.lc-frame,[data-lc-lines]) input:not([type]), select), :root :is(.cadr-f, .cadb-g2) > label > :where(input[type=text],:root:is(.lc-frame,[data-lc-lines]) input[type=number],:root:is(.lc-frame,[data-lc-lines]) input[type=search],:root:is(.lc-frame,[data-lc-lines]) input:not([type]), select):is([data-lc-lines], [data-lc-lines] *), :root.lc-frame :is(.cadb-row, .cadb-pp) > select, :root :is(.cadb-row, .cadb-pp) > select:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
+:root.lc-frame :is(.cadr-f, .cadb-g2) > label > :where(input[type=text], input[type=number], input[type=search], input:not([type]), select), :root :is(.cadr-f, .cadb-g2) > label > :where(input[type=text], input[type=number], input[type=search], input:not([type]), select):is([data-lc-lines], [data-lc-lines] *), :root.lc-frame :is(.cadb-row, .cadb-pp) > select, :root :is(.cadb-row, .cadb-pp) > select:is([data-lc-lines], [data-lc-lines] *) {border:calc(2px * var(--lc-frame-k)) var(--lc-frame-style, solid) var(--lc-frame-color)}
 :root.lc-frame .cadr-quick, :root .cadr-quick:is([data-lc-lines], [data-lc-lines] *) {border:2px solid var(--blue)}
 :root.lc-frame .cadr-chips .is-on, :root .cadr-chips .is-on:is([data-lc-lines], [data-lc-lines] *) {border-color:var(--blue)}
 :root.lc-frame .cadr-hit, :root .cadr-hit:is([data-lc-lines], [data-lc-lines] *) {border:2px solid #111}

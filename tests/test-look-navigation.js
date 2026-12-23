@@ -166,7 +166,7 @@ const t = async (name, fn) => { try { await fn(); console.log('✓ ' + name); } 
             await go('look_theme', 'Cadres');
             assert.ok(await DO(() => /↺ Remettre comme au départ/.test(document.getElementById('workspace').textContent)), 'un seul nom pour remettre à zéro');
             await go('look_msgs');
-            assert.ok(await DO(() => !!document.querySelector('select[data-toast-size]') && !!document.querySelector('[data-toast-stack]') && !!document.querySelector('[data-toast-sound]')), 'messages : taille, empilement, son');
+            assert.ok(await DO(() => !!document.querySelector('select[data-toast-size]') && document.querySelectorAll('[data-toast-max] option').length === 6 && document.querySelectorAll('[data-toast-sound] option').length >= 8), 'messages : taille, nombre affiché, sons');
             assert.ok(await DO(() => [...document.querySelectorAll('.toast-prefs option, .toast-prefs label')].some(o => /Jusqu’à ce que je le ferme/.test(o.textContent))), '« jusqu’à ce que je le ferme »');
             await go('look_formes', 'Interrupteurs');
             assert.ok(await DO(() => ['swSize', 'swColor', 'swText'].every(k => document.querySelector(`[data-lnv="${k}"]`))));

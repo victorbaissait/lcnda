@@ -4,7 +4,8 @@
  *    Chronologie, Fiches, ADN, Réglages, Tableau de bord…)
  *    localStorage['genealogie-left-column'] = {mode: 'avant'|'nouveau', style: 'boutons'|'continue'|'aeree'|'plat'|'barre'|'pastilles'|'classeur'|'icones'|'doux', nums,
  *      numstyle: 'origine'|'suite', tabs: 'avant'|'ligne'|'dessus'|'texte', size: 'normale'|'compacte', width (240–420), lf: 'bas'|'barre',
- *      r (0–50 px), bw (0,5–6 px), sh: 'franches'|'douces'|'aucune'} — traits, coins et ombres posés sur #sidebar seul (data-lc-lines/sh/r)
+ *      r (0–50 px), bw (0,5–6 px), sh: 'franches'|'douces'|'aucune'|'perso', shp: [1 à 3 ombres sur mesure, celles des cadres (heritage-cadres.js)]}
+ *      — traits, coins et ombres posés sur #sidebar seul (data-lc-lines/sh/r)
  *    « Comme avant » (par défaut) : rien ne change. Sinon des attributs sur :root (data-lc-col-*) pour les styles (app.css),
  *    et un petit passage sur #sidebar-content après chaque dessin de la colonne : numéros qui se suivent, onglets
  *    « icône + nom », « Liste | Fiches » posé dans la barre au-dessus de la liste (le bouton d'origine reste caché dans
@@ -27,12 +28,15 @@
     /* ═════════════════════════ 1. La colonne de gauche ═════════════════════════ */
     const KEY = 'genealogie-left-column';
     const PRESETS = {
-        avant: {style: 'boutons', nums: true, numstyle: 'origine', tabs: 'avant', size: 'normale', width: 320, lf: 'bas', r: 0, bw: 2, sh: 'franches'},
-        nouveau: {style: 'boutons', nums: true, numstyle: 'suite', tabs: 'ligne', size: 'normale', width: 320, lf: 'barre', r: 0, bw: 2, sh: 'franches'},
+        avant: {style: 'boutons', nums: true, numstyle: 'origine', tabs: 'avant', size: 'normale', width: 320, lf: 'bas', r: 0, bw: 2, sh: 'franches', shp: null},
+        nouveau: {style: 'boutons', nums: true, numstyle: 'suite', tabs: 'ligne', size: 'normale', width: 320, lf: 'barre', r: 0, bw: 2, sh: 'franches', shp: null},
     };
     const CKEYS = Object.keys(PRESETS.avant);
     const STYLES = ['boutons', 'continue', 'aeree', 'plat', 'barre', 'pastilles', 'classeur', 'icones', 'doux'];
     const FRAMED = ['continue', 'aeree']; // tout dans un seul cadre (data-lc-col-style) ; les autres dessinent chaque entrée (data-lc-col-look)
+    /** 🌗 l'ombre à soi : vérifiée par les cadres (nombres bornés, couleurs connues) ; gardée telle quelle tant qu'ils ne sont pas chargés */
+    const shp = l => (Array.isArray(l) && l.length ? (ext.cadres?.clean ? ext.cadres.clean({sh: l}).sh || null : l.slice(0, 3)) : null);
+    const shCss = S => (S.sh === 'perso' && ext.cadres?.shadowCss ? ext.cadres.shadowCss(S.shp) : '');
     function clean(raw) {
         const r = raw && typeof raw === 'object' ? raw : {};
         const mode = r.mode === 'nouveau' ? 'nouveau' : 'avant', b = PRESETS[mode];
@@ -48,7 +52,8 @@
             // traits, coins et ombres de la colonne seulement (les mêmes réglages que le style des fiches)
             r: Number.isFinite(Number(r.r)) && r.r !== null && r.r !== '' ? Math.round(Math.max(0, Math.min(50, Number(r.r)))) : b.r,
             bw: Number.isFinite(Number(r.bw)) && r.bw !== null && r.bw !== '' ? Math.round(Math.max(.5, Math.min(6, Number(r.bw))) * 2) / 2 : b.bw,
-            sh: ['franches', 'douces', 'aucune'].includes(r.sh) ? r.sh : b.sh};
+            sh: ['franches', 'douces', 'aucune'].includes(r.sh) || (r.sh === 'perso' && shp(r.shp)) ? r.sh : b.sh,
+            shp: r.sh === 'perso' ? shp(r.shp) : null};
     }
     function read() { try { return clean(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (_) { return clean(null); } }
     function write(s) { try { localStorage.setItem(KEY, JSON.stringify(clean(s))); } catch (_) { toast('Enregistrement impossible : la place du navigateur est pleine ?', 'error'); } apply(); }
@@ -60,7 +65,7 @@
     const NUM_SEL = '.side-number, .dashboard-widget-catalog-item > div:first-child > span';
 
     function apply() {
-        const S = read(), root = document.documentElement, on = S.mode !== 'avant' || CKEYS.some(k => S[k] !== PRESETS.avant[k]);
+        const S = read(), root = document.documentElement, on = S.mode !== 'avant' || CKEYS.some(k => S[k] !== PRESETS.avant[k]); // (shp : null au départ)
         const set = (n, v) => (v ? root.setAttribute(n, v) : root.removeAttribute(n));
         set('data-lc-col-style', on && FRAMED.includes(S.style) ? S.style : '');
         set('data-lc-col-look', on && S.style !== 'boutons' && !FRAMED.includes(S.style) ? S.style : '');
@@ -78,10 +83,11 @@
         const el = document.getElementById('sidebar'); if (!el) return;
         const attrs = {}, vars = {};
         if (S.bw !== 2) { attrs['data-lc-lines'] = '1'; vars['--lc-k'] = String(S.bw / 2); }
-        if (S.sh !== 'franches') attrs['data-lc-sh'] = S.sh;
+        const own = shCss(S); // l'ombre à soi passe par les règles des ombres « douces », avec ses propres valeurs
+        if (S.sh === 'perso') { if (own) { attrs['data-lc-sh'] = 'douces'; ['l', 'm', 's'].forEach(z => { vars[`--lc-sh-${z}`] = own; }); } } else if (S.sh !== 'franches') attrs['data-lc-sh'] = S.sh;
         if (S.r) { attrs['data-lc-r'] = '1'; vars['--lc-r'] = `${S.r}px`; }
         ['data-lc-style', 'data-lc-lines', 'data-lc-sh', 'data-lc-r'].forEach(n => { if (n in attrs) el.setAttribute(n, attrs[n]); else el.removeAttribute(n); });
-        ['--lc-k', '--lc-r'].forEach(n => { if (n in vars) el.style.setProperty(n, vars[n]); else el.style.removeProperty(n); });
+        ['--lc-k', '--lc-r', '--lc-sh-l', '--lc-sh-m', '--lc-sh-s'].forEach(n => { if (n in vars) el.style.setProperty(n, vars[n]); else el.style.removeProperty(n); });
         if (attrs['data-lc-lines']) { const f = document.getElementById('lc-frame-css'); if (f && f.media !== 'all') f.media = 'all'; }
         if (Object.keys(attrs).length) { const g = document.getElementById('lc-designs-gen'); if (g && g.media !== 'all') g.media = 'all'; }
     }
@@ -256,8 +262,8 @@
         if (T.more) body += `<div class="lck-c-more">${S.numstyle === 'suite' ? T.moreNew : T.more}</div>`;
         const lf = T.list && S.lf === 'bas' ? '<div class="lck-c-lf"><span>' + i18n('Liste') + '</span><span class="is-active">' + i18n('Fiches') + '</span></div>' : '';
         // traits, coins et ombres de la colonne : l'aperçu suit aussi (app.css, .lck-c-side.has-r / has-bw / sh-*)
-        const look = `${S.r ? ' has-r' : ''}${S.bw !== 2 ? ' has-bw' : ''}${S.sh !== 'franches' ? ` sh-${S.sh}` : ''}`;
-        return `<div class="lck-c-side st-${st}${S.size === 'compacte' ? ' compact' : ''}${look}" style="width:${Math.round(S.width * scale)}px;--pc-r:${S.r}px;--pc-k:${S.bw / 2}"><div class="lck-hd"><div><div class="lck-eb">${T.eb}</div><h4>${T.h}</h4></div><span class="lck-back">←</span></div>${tabs}${t === 'enq' ? '<div class="lck-h10" style="border:0;padding:0"><span class="lck-s">🔍 Chercher une enquête…</span></div>' : ''}<div class="lck-c-list">${body}</div>${lf}</div>`;
+        const look = `${S.r ? ' has-r' : ''}${S.bw !== 2 ? ' has-bw' : ''}${S.sh !== 'franches' ? ` sh-${S.sh}` : ''}`, own = shCss(S);
+        return `<div class="lck-c-side st-${st}${S.size === 'compacte' ? ' compact' : ''}${look}" style="width:${Math.round(S.width * scale)}px;--pc-r:${S.r}px;--pc-k:${S.bw / 2}${own ? `;--pc-sh:${esc(own)}` : ''}"><div class="lck-hd"><div><div class="lck-eb">${T.eb}</div><h4>${T.h}</h4></div><span class="lck-back">←</span></div>${tabs}${t === 'enq' ? '<div class="lck-h10" style="border:0;padding:0"><span class="lck-s">🔍 Chercher une enquête…</span></div>' : ''}<div class="lck-c-list">${body}</div>${lf}</div>`;
     }
     function mainHtml(S, t) {
         const T = TOOLS[t];
@@ -280,6 +286,16 @@
         size: ['Taille des entrées', 'lck-vis2', [['normale', 'Normale', '', '<span class="lck-mz"><i></i><i></i><i></i></span>'], ['compacte', 'Compacte', 'la Densité ne s’y ajoute pas', '<span class="lck-mz c"><i></i><i></i><i></i><i></i><i></i></span>']]],
         lf: ['« Liste | Fiches »', 'lck-vis2', [['barre', 'Dans la barre au-dessus', 'juste au-dessus de la liste', '<span class="lck-ml"><b>Liste | Fiches</b><i></i><i></i></span>'], ['bas', 'En bas de la colonne', 'là où il était', '<span class="lck-ml"><i></i><i></i><b>Liste | Fiches</b></span>']]],
     };
+    /* 🌗 Ombres : les trois d'avant, puis les ombres prêtes des cadres (heritage-cadres.js PRESETS) ; dessous, le sens et les réglages (cadres.shadowPanel) */
+    const SH_READY = {douce: 0, app: 0}; // déjà là sous un autre nom : « Franches » et « Douces et floues »
+    const DOUCES = [{x: 0, y: 2, b: 8, s: 0, c: 'encre', o: 12}];
+    const shReady = () => (ext.cadres?.SHADOWS || []).filter(p => !(p.k in SH_READY));
+    const shSame = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const shPic = css => `<span class="lck-msh"><i style="box-shadow:${esc(css)}"></i></span>`;
+    const shTiles = S => { const ready = shReady().map(p => ({...p, sh: ext.cadres.clean({sh: p.sh}).sh})), mine = S.sh === 'perso' && !ready.some(p => shSame(p.sh, S.shp));
+        const tile = (v, name, sub, css, on) => `<button type="button" class="lck-vc${on ? ' is-active' : ''}" data-lck-sh="${v}" aria-pressed="${on}" aria-label="${esc(i18n('{group} : {choice}', {group: i18n('Ombres'), choice: i18n(name)}))}">${shPic(css)}<span>${esc(i18n(name))}</span>${sub ? `<small>${esc(i18n(sub))}</small>` : ''}</button>`;
+        return [tile('franches', 'Franches, décalées', 'en bleu, comme avant', '4px 4px 0 rgba(5,93,255,.28)', S.sh === 'franches'), tile('douces', 'Douces et floues', 'presque invisibles', '0 2px 8px rgba(25,35,60,.28)', S.sh === 'douces'), tile('aucune', 'Aucune ombre', 'tout à plat', 'none', S.sh === 'aucune'),
+            ...ready.map(p => tile(p.k, p.label, '', ext.cadres.shadowCss(p.sh), S.sh === 'perso' && shSame(p.sh, S.shp))), tile('perso', 'La mienne', 'sens, flou, couleur…', mine ? ext.cadres.shadowCss(S.shp) : '-4px 5px 6px rgba(208,24,47,.55)', mine)].join(''); };
     const numsOf = S => (S.nums ? S.numstyle : 'aucun');
     const vcHtml = (g, v, name, sub, pic, on) => `<button type="button" class="lck-vc${on ? ' is-active' : ''}" data-lck-c="${g}" data-v="${v}" aria-pressed="${on}" aria-label="${esc(i18n('{group} : {choice}', {group: i18n(C_GROUPS[g][0]), choice: i18n(name)}))}">${pic}<span>${esc(name)}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
     function columnPageHtml() {
@@ -292,7 +308,7 @@
                 <div class="lck-lab2"><label for="lck-c-width">Largeur de la colonne</label></div><div class="lck-row lck-row-w">${range('lck-c-width', 240, 420, 10, 'px', 320)}<span class="lck-legend">Double-clic : 320 px, la valeur de départ.</span></div>
                 <div class="lck-lab2"><label for="lck-c-r">Arrondi des coins</label></div><div class="lck-row lck-row-w">${range('lck-c-r', 0, 50, 1, 'px', 0)}<span class="lck-legend">Des boutons, cadres et champs de la colonne.</span></div>
                 <div class="lck-lab2"><label for="lck-c-bw">Épaisseur des traits</label></div><div class="lck-row lck-row-w">${range('lck-c-bw', .5, 6, .5, 'px', 2)}<span class="lck-legend">2 px : comme avant.</span></div>
-                <div class="lck-lab2"><label for="lck-c-sh">Ombres</label></div><div class="lck-row"><select id="lck-c-sh"><option value="franches">Franches, décalées en bleu (comme avant)</option><option value="douces">Douces et floues</option><option value="aucune">Aucune ombre</option></select></div>
+                <div class="lck-lab2">Ombres</div><div class="lck-vis lck-vis3" id="lck-c-sh"></div><div id="lck-c-shp" class="lck-shp"></div>
             </div>
             <aside class="lck-preview"><div class="lck-preview-head"><b>👁 Aperçu</b><div class="ui-tabs lck-mini-tabs" id="lck-c-tool" role="tablist"><button type="button" data-tool="carte" class="is-active">${i18n('Carte')}</button><button type="button" data-tool="graph">Graphiques</button><button type="button" data-tool="enq">Enquêtes</button></div></div><div class="lck-preview-body"><div id="lck-c-prev"></div><p class="lck-legend" id="lck-c-prev-note"></p></div>
                 <div class="lck-foot"><button type="button" class="button secondary" id="lck-c-reset">↺ Remettre comme au départ</button></div></aside>
@@ -392,10 +408,20 @@
             const val = {style: S.style, tabs: S.tabs, nums: numsOf(S), size: S.size, lf: S.lf};
             Object.entries(C_GROUPS).forEach(([g, [, , items]]) => { $(`[data-lck-g="${g}"]`).innerHTML = items.map(([v, n, sub, pic]) => vcHtml(g, v, n, sub, pic, val[g] === v)).join(''); });
             syncRangeIn(box, 'lck-c-width', S.width); syncRangeIn(box, 'lck-c-r', S.r); syncRangeIn(box, 'lck-c-bw', S.bw);
-            if ($('#lck-c-sh').value !== S.sh) $('#lck-c-sh').value = S.sh;
+            $('#lck-c-sh').innerHTML = shTiles(S); shPanel(S);
             $('#lck-c-prev').innerHTML = prevHtml(S);
             $('#lck-c-prev-note').textContent = TOOLS[tool].list ? (S.lf === 'barre' ? '« Liste | Fiches » est dans la barre au-dessus des enquêtes.' : '« Liste | Fiches » est en bas de la colonne.') : 'Ici pas de liste : « Liste | Fiches » ne concerne que Recherche, Enquêtes et les autres listes.';
             box.querySelectorAll('#lck-c-tool [data-tool]').forEach(b => b.classList.toggle('is-active', b.dataset.tool === tool));
+        }
+        /** 🌗 sous les ombres : le sens, la distance, le flou, la couleur… de l'ombre choisie ; y toucher fait « La mienne » (rien pour « Aucune ombre ») */
+        let shEd = null, shNow = '';
+        function shPanel(S) {
+            const host = $('#lck-c-shp'), C = ext.cadres; if (!C?.shadowPanel) return;
+            host.hidden = S.sh === 'aucune'; if (host.hidden) return;
+            const list = S.sh === 'perso' ? S.shp : S.sh === 'douces' ? DOUCES : [{...C.APP_SHADOW}], sig = JSON.stringify(list);
+            if (!shEd) shEd = C.shadowPanel(host, list, l => { shNow = JSON.stringify(l); setC({sh: 'perso', shp: l}); }, {onLive: l => { $('#lck-c-prev').innerHTML = prevHtml({...read(), sh: 'perso', shp: l}); }});
+            else if (sig !== shNow) shEd.set(list);
+            shNow = sig;
         }
         const setC = patch => { write({...read(), ...patch}); renderC(); flash('c'); refreshApp(); };
         const undoC = (msg, change) => { if (A().undoLocalChange) A().undoLocalChange(msg, [KEY], () => { change(); renderC(); flash('c'); refreshApp(); }, () => { apply(); renderC(); refreshApp(); }); else { change(); renderC(); flash('c'); } };
@@ -410,6 +436,8 @@
             if (cm) { const k = cm.dataset.lckCmode, c = C_CARDS.find(x => x.k === k); undoC(i18n('Colonne de gauche : partir de « {name} »', {name: i18n(c.t)}), () => write({mode: k, ...PRESETS[k]})); return; }
             const ch = e.target.closest('[data-lck-c]');
             if (ch) { const g = ch.dataset.lckC, v = ch.dataset.v; setC(g === 'nums' ? (v === 'aucun' ? {nums: false} : {nums: true, numstyle: v}) : {[g]: v}); return; }
+            const st = e.target.closest('[data-lck-sh]');
+            if (st) { const v = st.dataset.lckSh, S = read(), p = shReady().find(x => x.k === v); if (v === 'perso') { if (S.sh !== 'perso') setC({sh: 'perso', shp: S.sh === 'douces' ? DOUCES : [{...ext.cadres.APP_SHADOW}]}); $('#lck-c-shp [data-cadre-sens][aria-pressed="true"]')?.focus(); return; } setC(p ? {sh: 'perso', shp: p.sh} : {sh: v}); $(`[data-lck-sh="${v}"]`)?.focus({preventScroll: true}); return; }
             const tl = e.target.closest('[data-tool]'); if (tl) { tool = tl.dataset.tool; renderC(); return; }
             if (e.target.closest('#lck-c-reset')) { undoC('Colonne de gauche remise comme au départ', () => write({mode: 'avant', ...PRESETS.avant})); }
         });
@@ -417,7 +445,6 @@
         $('#lck-c-r').addEventListener('change', e => setC({r: Number(e.target.value)}));
         $('#lck-c-bw').addEventListener('change', e => setC({bw: Number(e.target.value)}));
         ['r', 'bw'].forEach(k => $(`#lck-c-${k}`).addEventListener('input', e => { $('#lck-c-prev').innerHTML = prevHtml({...read(), [k]: Number(e.target.value)}); }));
-        $('#lck-c-sh').addEventListener('change', e => setC({sh: e.target.value}));
         $('#lck-c-width').addEventListener('input', e => { $('#lck-c-prev').innerHTML = prevHtml({...read(), width: Number(e.target.value)}); });
         box.lckRender = renderC;
         renderC();

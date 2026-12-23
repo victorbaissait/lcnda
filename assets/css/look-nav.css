@@ -96,8 +96,6 @@
 /* 💬 messages : la taille du texte, « jusqu’à ce que je le ferme » */
 :root[data-toast-size="13"] .toast-region .toast { font-size: 13px; }
 :root[data-toast-size="18"] .toast-region .toast { font-size: 18px; }
-.toast-more { margin-top: 10px; }
-.toast-more .lnv-row, .toast-more-row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; }
 .toast-dur-note { font-size: 12.5px; }
 
 /* ═════ 🗂 Présentation des réglages (carte) et le bandeau « Les réglages ont été rangés autrement » ═════ */

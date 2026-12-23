@@ -77,7 +77,7 @@ def parse(css):
 
 def decls(body):
     res = []
-    for d in re.split(r';(?![^()]*\))', body):
+    for d in split_top(body, ';'):
         if ':' not in d:
             continue
         p, v = d.split(':', 1)
@@ -90,6 +90,7 @@ def decls(body):
 
 
 def split_top(v, sep=','):
+    """coupe aux virgules (ou ';') hors des parenthèses, même imbriquées : « :is(.a, .b) > :where(input:not([type]), select) » reste entier"""
     parts, depth, cur = [], 0, ''
     for ch in v:
         if ch == '(':
@@ -115,7 +116,7 @@ def prefix(sel, attr):
 
 
 def sels_of(sel):
-    return [s.strip() for s in re.split(r',(?![^()]*\))', sel) if s.strip()]
+    return split_top(sel)
 
 
 def hard_shadow(part):

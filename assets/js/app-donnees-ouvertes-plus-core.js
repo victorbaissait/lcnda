@@ -168,7 +168,8 @@
 
     /* ═════════════ 5. 🚂 chemins de fer d'autrefois ═════════════ */
     /** statuts de la liste des lignes du réseau ferré national (texte du fichier → mot simple ; « disparue » quand on n'y roule plus) */
-    const STATUTS = [[/exploit/i, 'en service', false], [/ferm|neutralis/i, 'fermée', true], [/d[ée]pos|retranch|d[ée]class/i, 'voie déposée', true], [/transf|c[ée]d/i, 'cédée', true]];
+    const STATUTS = [[/exploit/i, 'en service', false], [/travaux/i, 'en travaux', false], [/transf|voie de service/i, 'devenue voie de service', true], [/non d[ée]pos/i, 'fermée', true], [/d[ée]pos/i, 'voie déposée', true],
+        [/non vendu|retranch/i, 'retirée du réseau', true], [/d[ée]class|vendu/i, 'retirée du réseau, terrain vendu', true], [/ferm|neutralis/i, 'fermée', true]]; // l'ordre compte (« Fermée non déposée », « Déclassée non vendue »)
     const statutOf = s => { const x = STATUTS.find(t => t[0].test(String(s || ''))); return x ? {label: x[1], gone: x[2]} : {label: clean(s) || '?', gone: false}; };
     /** la distance d'un point à une ligne (suite de [lat, lon]), en km (assez juste à l'échelle d'un département) */
     function distLine(pts, lat, lon) {
@@ -263,14 +264,21 @@
         (pack?.rows || []).forEach(r => { const o = Object.fromEntries(F.map((k, i) => [k, r[i]])); const k = fold(o.t); if (!k) return; if (!idx.has(k)) idx.set(k, []); idx.get(k).push(o); });
         return idx;
     }
+    /** les mots trop vagues pour dire un métier à eux seuls : cherchés en dernier (« ouvrier tisserand » est un tisserand) */
+    const HISCO_VAGUE = new Set('ouvrier ouvriere compagnon apprenti apprentie marchand marchande domestique valet servant servante bonne employe employee commis aide patron patronne entrepreneur entrepreneuse journalier journaliere fabricant fabricante industriel chef agent garcon fille maitre maitresse gardien gardienne'.split(' '));
+    /** faux amis : le même mot, mais un autre métier dans une autre langue (la liste d'origine est néerlandaise) */
+    const HISCO_FAUX = {fr: new Set(['chauffeur', 'chauffeuse', 'compagnon', 'tripier', 'tripiere'])};
     /** un métier écrit dans un acte → {code, title, major, n (intitulés semblables)} ; « laboureur », « Bauer », « boer » donnent le même code */
     function hiscoLookup(index, label, lang = '') {
-        const f = fold(label).replace(/\b(ancien|ancienne|journalier a|maitre|garcon|fils de|veuve de|veuve)\b/g, ' ').replace(/\s+/g, ' ').trim();
-        if (!f || !index) return null;
-        let hits = index.get(f);
-        if (!hits) { const w = f.split(' ').filter(x => x.length > 2); for (let n = w.length; n >= 1 && !hits; n--) for (let i = 0; i + n <= w.length && !hits; i++) hits = index.get(w.slice(i, i + n).join(' ')); }
-        if (!hits || !hits.length) return null;
-        const pick = (lang && hits.find(h => h.lang === lang)) || hits[0];
+        const f = fold(label); if (!f || !index) return null;
+        const mine = k => (index.get(k) || []).find(h => !lang || h.lang === lang), whole = k => { const hits = index.get(k); return hits ? mine(k) || (HISCO_FAUX[lang]?.has(k) ? null : hits[0]) : null; };
+        const short = f.replace(/\b(ancien|ancienne|journalier a|maitre|garcon|fils de|veuve de|veuve)\b/g, ' ').replace(/\s+/g, ' ').trim();
+        let pick = whole(f) || (short && whole(short)) || null; // l'intitulé entier : dans n'importe quelle langue
+        if (!pick) { // un morceau (« cultivateur propriétaire », « ouvrier tisserand ») : seulement dans la langue demandée, le plus long d'abord, les mots vagues en dernier
+            const w = f.split(' '), big = x => x.length > 2;
+            for (const vague of [false, true]) for (let n = w.length - 1; n >= 1 && !pick; n--) for (let i = 0; i + n <= w.length && !pick; i++) if (big(w[i]) && big(w[i + n - 1]) && (n > 1 || HISCO_VAGUE.has(w[i]) === vague)) pick = mine(w.slice(i, i + n).join(' ')) || null;
+        }
+        if (!pick) return null;
         const code = String(pick.h ?? ''), major = majorOf(code);
         return {code, title: pick.t, lang: pick.lang || '', cc: pick.cc || '', hisclass: pick.hc ?? null, major, group: major === null ? '' : HISCO_MAJOR[major] || ''};
     }

@@ -44,17 +44,21 @@ Seulement les auteurs morts depuis plus de 70 ans (domaine public en France).
 Source : SNCF Réseau, « Lignes par statut » — https://www.data.gouv.fr/datasets/lignes-par-statut
 Licence : Open Database License (ODbL 1.0) — « odc-odbl » sur data.gouv.fr (relue à chaque fabrication).
 La base produite reste sous ODbL 1.0 ; tracés simplifiés (≈ 150 m).
+Noms des lignes, années d'ouverture et articles de Wikipédia : Wikidata, CC0 1.0 (numéro officiel de la ligne, propriété P1671).
 th-osm-gares.json.gz — 🚉 Gares et haltes fermées : OpenStreetMap, ODbL 1.0, « © les contributeurs d'OpenStreetMap »
 (https://www.openstreetmap.org/copyright) ; extrait Geofabrik filtré par osmium (.github/workflows/osm-france.yml, lot H).
 Les voies disparues elles-mêmes : th-osm-traces.json.gz (déjà dans l'app, lot H).
 
 6. dop-hisco.json.gz — 🧑‍🏭 Métiers classés (HISCO)
 --------------------------------------------------
-Sources : dépôts Dataverse officiels — IISH « Files from HISCO database » (hdl:10622/JA9B8O) et HSN « Standardized,
-HISCO-coded and classified occupational titles » (doi:10.34894/TCFH8N).
-Licence : lue dans la notice Dataverse de chaque jeu à chaque fabrication ; un jeu n'est pris que sous CC0, CC BY ou
-CC BY-SA. Au 22/12/2026 elle n'a pas pu être lue depuis l'atelier : tant que le paquet n'existe pas, l'app donne
-seulement un lien vers History of Work (https://iisg.amsterdam/en/data/data-websites/history-of-work).
+Source : HSN (Historical Sample of the Netherlands), « Standardized, HISCO-coded and classified occupational titles »,
+DataverseNL, doi:10.34894/TCFH8N — https://dataverse.nl/dataset.xhtml?persistentId=doi:10.34894/TCFH8N
+Licence : Creative Commons Attribution - Partage dans les mêmes conditions 4.0 (CC BY-SA 4.0), lue dans la notice du dépôt à
+chaque fabrication (un jeu n'est pris que sous CC0, CC BY ou CC BY-SA) ; le paquet produit reste sous CC BY-SA 4.0.
+Modification : la liste est en néerlandais ; LCNDA y a ajouté des intitulés français (scripts/donnees-ouvertes-plus/hisco-fr.tsv),
+avec le code de leur équivalent néerlandais.
+La liste de l'IISH « Files from HISCO database » (hdl:10622/JA9B8O) ne se lit pas automatiquement : elle n'est pas reprise, l'app
+donne seulement un lien vers History of Work (https://iisg.amsterdam/en/data/data-websites/history-of-work).
 Référence : Van Leeuwen, Maas et Miles, HISCO, Leuven University Press, 2002.
 
 7. ty-bdnb_d<département>.json.gz — 🏠 Âge des maisons (grands packs, lot Y, installés à la demande)

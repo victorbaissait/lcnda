@@ -99,6 +99,23 @@ def prefix(sel):
     return ':root' + ON + ' ' + sel
 
 
+def split_top(v, sep=','):
+    """coupe aux virgules hors des parenthèses, même imbriquées (la même que dans build-designs-css.py)"""
+    parts, depth, cur = [], 0, ''
+    for ch in v:
+        if ch == '(':
+            depth += 1
+        elif ch == ')':
+            depth -= 1
+        if ch == sep and depth == 0:
+            parts.append(cur)
+            cur = ''
+        else:
+            cur += ch
+    parts.append(cur)
+    return [p.strip() for p in parts if p.strip()]
+
+
 def build():
     out = []
     for name in sheets():
@@ -121,7 +138,7 @@ def build():
                 if PROP.match(p):
                     decls.append(rewrite(p, v, dark))
             if decls:
-                sels = [s for s in re.split(r',(?![^()]*\))', sel) if s.strip() and '::' not in s]
+                sels = [s for s in split_top(sel) if '::' not in s]
                 if sels:
                     rules.append('%s{%s}' % (','.join(prefix(s) for s in sels), ';'.join(decls)))
         if rules:

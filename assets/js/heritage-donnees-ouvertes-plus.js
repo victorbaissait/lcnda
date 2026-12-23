@@ -120,15 +120,18 @@
     async function railNear(lat, lon, maxKm = 3) {
         const [G, S] = await Promise.all([rowsOf('gares'), rowsOf('sncf')]);
         const st = C.stationsNear(G.rows.map(r => ({...r, lat: r.lat, lon: r.lon})), lat, lon, maxKm, 5);
-        const ln = C.linesNear(S.rows.filter(r => C.statutOf(r.statut).gone), lat, lon, maxKm).slice(0, 5);
+        // une ligne est coupée en tronçons (un par statut) : le plus proche de chaque ligne et de chaque statut
+        const vu = new Set(), ln = C.linesNear(S.rows.filter(r => C.statutOf(r.statut).gone), lat, lon, maxKm).filter(x => { const k = `${x.r.code || x.r.n}|${C.statutOf(x.r.statut).label}`; return !vu.has(k) && vu.add(k); }).slice(0, 5);
         return {st, ln, G, S};
     }
     const osmUrl = id => { const m = /^([nwr])(\d+)$/.exec(String(id || '')); return m ? `https://www.openstreetmap.org/${{n: 'node', w: 'way', r: 'relation'}[m[1]]}/${m[2]}` : ''; };
+    const kmTxt = n => (n < 0.5 ? T('sur place') : T('à {n} km', {n: Number(n.toFixed(1))}));
+    const lineName = r => r.n || (r.code ? T('Ligne {c}', {c: r.code}) : '?'), lineWiki = r => (r.w ? `https://fr.wikipedia.org/wiki/${encodeURIComponent(String(r.w).replace(/ /g, '_'))}` : '');
     const railHtml = ({st, ln}, name) => {
-        const li = [...st.map(x => `<li>🚉 <b>${esc(x.r.n || T('gare sans nom'))}</b> <small class="muted">(${esc([x.r.k === 'halte' ? T('halte fermée') : T('gare fermée'), x.km < 0.5 ? T('sur place') : T('à {n} km', {n: x.km.toFixed(1)}), x.r.to ? T('fermée en {y}', {y: String(x.r.to)}) : ''].filter(Boolean).join(' · '))})</small> ${link(osmUrl(x.r.osm), 'OpenStreetMap')}</li>`),
-            ...ln.map(x => `<li>🛤 <b>${esc(x.r.n || x.r.code)}</b> <small class="muted">(${esc([C.statutOf(x.r.statut).label, x.r.code ? T('ligne {c}', {c: x.r.code}) : '', x.km < 0.5 ? T('sur place') : T('à {n} km', {n: x.km.toFixed(1)})].filter(Boolean).join(' · '))})</small></li>`)];
+        const li = [...st.map(x => `<li>🚉 <b>${esc(x.r.n || T('gare sans nom'))}</b> <small class="muted">(${esc([x.r.k === 'halte' ? T('halte fermée') : T('gare fermée'), kmTxt(x.km), x.r.to ? T('fermée en {y}', {y: String(x.r.to)}) : ''].filter(Boolean).join(' · '))})</small> ${link(osmUrl(x.r.osm), 'OpenStreetMap')}</li>`),
+            ...ln.map(x => `<li>🛤 <b>${esc(lineName(x.r))}</b> <small class="muted">(${esc([T(C.statutOf(x.r.statut).label), x.r.y ? T('ouverte en {y}', {y: String(x.r.y)}) : '', x.r.n && x.r.code ? T('ligne {c}', {c: x.r.code}) : '', kmTxt(x.km)].filter(Boolean).join(' · '))})</small>${lineWiki(x.r) ? ` ${link(lineWiki(x.r), T('Wikipédia'))}` : ''}</li>`)];
         if (!li.length) return '';
-        const src = [st.length ? `${link('https://www.openstreetmap.org/copyright', '© les contributeurs d’OpenStreetMap')} (ODbL)` : '', ln.length ? `${link('https://www.data.gouv.fr/datasets/lignes-par-statut', 'SNCF Réseau — Lignes par statut')} (ODbL)` : ''].filter(Boolean).join(' ; ');
+        const src = [st.length ? `${link('https://www.openstreetmap.org/copyright', '© les contributeurs d’OpenStreetMap')} (ODbL)` : '', ln.length ? `${link('https://www.data.gouv.fr/datasets/lignes-par-statut', 'SNCF Réseau — Lignes par statut')} (ODbL)${ln.some(x => x.r.n) ? ` ; ${link('https://www.wikidata.org/wiki/Property:P1671', 'Wikidata')} (CC0)` : ''}` : ''].filter(Boolean).join(' ; ');
         return row('🚂', T('Près de {p}, des gares et des lignes de chemin de fer aujourd’hui fermées.', {p: `<b>${esc(name)}</b>`}), src, `<ul class="hist-ul dop-ul">${li.join('')}</ul>`);
     };
     async function partTrains(life) {
@@ -153,7 +156,7 @@
         const idx = await hiscoIndex();
         const lis = await Promise.all(jobs.map(hiscoLine));
         const lic = idx ? (await rowsOf('hisco')).meta.licence || '' : T('lien seulement : licence pas encore vérifiée');
-        const src = `${link(HISCO_URL, 'HISCO — History of Work')} (${esc(lic)})`;
+        const src = idx ? `${link('https://dataverse.nl/dataset.xhtml?persistentId=doi:10.34894/TCFH8N', 'HISCO — HSN')} (${esc(lic)})` : `${link(HISCO_URL, 'HISCO — History of Work')} (${esc(lic)})`;
         return row('🧑‍🏭', esc(T('Ses métiers, et leur place dans la classification HISCO.')), src, `<ul class="hist-ul dop-ul">${lis.join('')}</ul>`);
     }
 
@@ -380,7 +383,7 @@
             const idx = await hiscoIndex(); if (stale(token)) return;
             const out = w.querySelector('[data-dop-hr]');
             const rows = (d?.rows || []).slice(0, 400);
-            const lic = idx ? '' : `<p class="muted">${esc(T('Les codes HISCO ne sont pas encore dans l’app : leur licence doit d’abord être vérifiée sur le dépôt officiel.'))} ${link(HISCO_URL, 'History of Work')}</p>`;
+            const lic = idx ? `<p class="muted">${link('https://dataverse.nl/dataset.xhtml?persistentId=doi:10.34894/TCFH8N', 'HISCO — HSN')} (${esc((await rowsOf('hisco')).meta.licence || '')}) · ${link(HISCO_URL, 'History of Work')}</p>` : `<p class="muted">${esc(T('Les codes HISCO ne sont pas encore dans l’app : leur licence doit d’abord être vérifiée sur le dépôt officiel.'))} ${link(HISCO_URL, 'History of Work')}</p>`;
             if (!rows.length) { out.innerHTML = lic + emptyLine(T('Aucun métier dans la base.')); return; }
             const groups = {};
             const lines = await Promise.all(rows.map(async r => { const h = idx ? C.hiscoLookup(idx, r.t, 'fr') : null, tr = await tradeOf(r.t); if (h) groups[h.group] = (groups[h.group] || 0) + r.n;
@@ -421,7 +424,7 @@
         ['sncf', '🚂 Lignes du réseau ferré (statut)'], ['gares', '🚉 Gares fermées'], ['hisco', '🧑‍🏭 HISCO']];
     const LINK_ONLY = [
         ['kerofis', '🗣️ KerOfis — noms de lieux bretons officiels (Office public de la langue bretonne)', 'https://www.fr.brezhoneg.bzh/', 'Aucune licence ouverte trouvée pour la base : en lien seulement.'],
-        ['hisco', '🧑‍🏭 HISCO — History of Work (IISH)', HISCO_URL, 'La licence des fichiers HISCO sur le Dataverse de l’IISH n’a pas pu être lue d’ici : le paquet n’est fabriqué que si elle est ouverte (CC0, CC BY, CC BY-SA).'],
+        ['hisco', '🧑‍🏭 HISCO — History of Work (IISH)', HISCO_URL, 'La liste de l’IISH ne se lit pas toute seule : en lien seulement. Les codes de l’app viennent de la liste HSN (CC BY-SA 4.0), avec les métiers français courants ajoutés.'],
         ['xws', '🌪️ XWS — catalogue scientifique des tempêtes d’Europe', 'https://www.europeanwindstorms.org/', 'Licence illisible d’ici : en lien seulement.'],
         ['mf', '🌪️ Météo-France — tempêtes marquantes', 'https://meteofrance.com/', 'Licence de la liste illisible d’ici : en lien seulement.'],
         ['se_dl', '📚 Standard Ebooks — fichiers des livres', 'https://standardebooks.org/', 'Le catalogue est dans l’app (CC0) ; le fichier se télécharge sur la page du livre (l’adresse exacte du fichier n’a pas pu être vérifiée).'],
@@ -477,7 +480,7 @@
     /* ═════════════ les listes de données (calculées à la demande) ═════════════ */
     const lists = {
         dop_tempetes: async () => (await rowsOf('tempetes')).rows.map(s => ({date: s.d, year: C.yearOf(s.d), name: s.n, countries: String(s.cc || '').split(' ').map(c => T(C.COUNTRY_FR[c] || c)).join(', '), dead: s.dead, lat: s.lat ?? s.pl?.[0]?.[1] ?? null, lon: s.lon ?? s.pl?.[0]?.[2] ?? null, src: s.w || wd(s.q)})),
-        dop_sncf: async () => (await rowsOf('sncf')).rows.map(r => { const p = (Array.isArray(r.g?.[0]?.[0]) ? r.g[0] : r.g || [])[0] || []; return {code: r.code, name: r.n, statut: C.statutOf(r.statut).label, lat: p[0] ?? null, lon: p[1] ?? null}; }),
+        dop_sncf: async () => (await rowsOf('sncf')).rows.map(r => { const p = (Array.isArray(r.g?.[0]?.[0]) ? r.g[0] : r.g || [])[0] || []; return {code: r.code, name: lineName(r), statut: T(C.statutOf(r.statut).label), from: r.y ?? null, src: lineWiki(r), lat: p[0] ?? null, lon: p[1] ?? null}; }),
         dop_souverains: async () => { const D = await rowsOf('regnes'); const st = Object.fromEntries((D.meta.states || []).map(s => [s.q, s])); return [...(D.meta.regimes_fr || []).map(r => ({name: r.n, title: T('régime politique'), state: T('France'), from: C.yearOf(r.s), to: C.yearOf(r.e), src: wd(r.q)})),
             ...(D.meta.holders || []).map(h => ({name: h.n, title: h.offn, state: st[h.st]?.n || '', from: C.yearOf(h.s), to: C.yearOf(h.e), src: wd(h.q)}))]; },
         dop_noms: async () => { const D = await rowsOf('noms'); return (D.meta.rows || []).flatMap(r => Object.entries(r[3] || {}).map(([l, n]) => ({name: n, lang: T(C.REG_LANGS[l] || l), fr: r[2], insee: r[0], src: wd(r[1])}))); },
@@ -486,7 +489,7 @@
     const layers = {
         dop_tempetes: async () => (await rowsOf('tempetes')).rows.flatMap(s => [...(C.okLL(s) ? [{lat: s.lat, lon: s.lon, label: `${s.n} — ${dayTxt(s.d)}`, y: C.yearOf(s.d)}] : []), ...(s.pl || []).map(p => ({lat: p[1], lon: p[2], label: `${s.n} — ${p[0]}`, y: C.yearOf(s.d)}))]),
         dop_gares: async () => (await rowsOf('gares')).rows.filter(C.okLL).map(r => ({lat: r.lat, lon: r.lon, label: r.n || T('gare fermée'), y: r.to})),
-        dop_sncf: async () => (await rowsOf('sncf')).rows.filter(r => C.statutOf(r.statut).gone).flatMap(r => (Array.isArray(r.g?.[0]?.[0]) ? r.g : r.g?.length ? [r.g] : []).map(pts => ({pts, label: `${r.n || r.code} (${C.statutOf(r.statut).label})`})))};
+        dop_sncf: async () => (await rowsOf('sncf')).rows.filter(r => C.statutOf(r.statut).gone).flatMap(r => (Array.isArray(r.g?.[0]?.[0]) ? r.g : r.g?.length ? [r.g] : []).map(pts => ({pts, label: `${lineName(r)} (${[T(C.statutOf(r.statut).label), r.y ? T('ouverte en {y}', {y: String(r.y)}) : ''].filter(Boolean).join(' · ')})`})))};
 
     ext.dop = {ready: true, core: C, load, rowsOf, settings, personInto, placeInto, placePart, drawSettings, pages: PAGES, lists, layers, friseSvg, lifeOf, LINK_ONLY, FILES, addBook, KEY};
 })(typeof window !== 'undefined' ? window : globalThis);

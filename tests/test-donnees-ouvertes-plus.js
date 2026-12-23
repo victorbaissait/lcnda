@@ -192,16 +192,34 @@ print(json.dumps([pos, rows, [b.house_key('12.0', ''), b.house_key('12', 'bis')]
         r = run(`b.load_csv(sqlite3.connect(':memory:'), 'batiment_groupe', io.StringIO('batiment_groupe_id;code_departement_insee;geom_groupe\\n' + 'x;01;illisible\\n' * 500001))`);
         assert.strictEqual(r.status, 4, r.stderr); assert.match(r.stderr, /⛔ batiment_groupe : « geom_groupe » illisible ou vide sur 500,000/);
     });
-    await t('SNCF : un numéro n’est pas un nom de ligne ; le vrai nom vient du fichier de formes (même licence, relue) ; licence changée → sans nom', async () => {
+    await t('SNCF : un numéro n’est pas un nom de ligne ; nom, année d’ouverture et article viennent de Wikidata, par le numéro officiel', async () => {
         const r = spawnSync('python3', ['-I', '-c', `import sys, json; sys.path.insert(0, ${JSON.stringify(path.join(root, 'scripts/donnees-ouvertes-plus'))}); import build_sncf as b
 fc = {'features': [{'properties': {'code_ligne': '123000', 'lib_ligne': '123000', 'statut': 'Déclassée vendue'}, 'geometry': {'type': 'LineString', 'coordinates': [[1, 45], [1.5, 45.5]]}}, {'properties': {'code_ligne': '9', 'lib_ligne': 'Ligne de Brive à Tulle', 'statut': 'Fermée'}, 'geometry': None}]}
-lic = ['odc-odbl']
-b.dop.get_json = lambda u, **k: {'license': lic[0], 'resources': [{'url': 'https://x/exports/csv?a'}, {'url': 'https://x/exports/json'}]}
-b.dop.get = lambda *a, **k: json.dumps([{'code_ligne': '123000', 'lib_ligne': ' Ligne de  Lure à Loulans '}, {'code_ligne': '123000', 'lib_ligne': 'autre'}, {'code_ligne': '2', 'lib_ligne': '2'}]).encode()
-one = b.names(); lic[0] = 'notspecified'
-print(json.dumps([[x[:3] for x in b.parse(fc)], one, b.names()]))`], {encoding: 'utf8'});
-        assert.strictEqual(r.status, 0, r.stderr.slice(-600)); const [rows, names, none] = JSON.parse(r.stdout);
-        assert.deepStrictEqual(rows, [['123000', '', 'Déclassée vendue'], ['9', 'Ligne de Brive à Tulle', 'Fermée']]); assert.deepStrictEqual(names, {123000: 'Ligne de Lure à Loulans'}); assert.deepStrictEqual(none, {});
+w = lambda c, n, y='', t='': {k: {'value': v} for k, v in {'c': c, 'name': n, 'y': y, 'title': t}.items() if v}
+b.dop.sparql = lambda q: [w('123 000', ' ligne de  Lure à Loulans ', '1905', 'Ligne de Lure à Loulans-les-Forges'), w('123 000', 'Le Tacot', '1878'), w('752 000', 'LGV Méditerranée', '2001'), w('752 000', 'LGV Rhône-Alpes', '1992', 'LGV Rhône-Alpes'), w('2', 'Ligne trop courte'), w('765 000', '765000'), w('766 000', 'Ligne sans date', '14')]
+print(json.dumps([[x[:3] for x in b.parse(fc)], b.names()]))`], {encoding: 'utf8'});
+        assert.strictEqual(r.status, 0, r.stderr.slice(-600)); const [rows, names] = JSON.parse(r.stdout);
+        assert.deepStrictEqual(rows, [['123000', '', 'Déclassée vendue'], ['9', 'Ligne de Brive à Tulle', 'Fermée']]);
+        assert.deepStrictEqual(names, {123000: ['Ligne de Lure à Loulans', 1905, 'Ligne de Lure à Loulans-les-Forges'], 752000: ['LGV Méditerranée · LGV Rhône-Alpes', 1992, 'LGV Rhône-Alpes'], 766000: ['Ligne sans date', null, '']});
+    });
+    await t('🚂 statuts de la SNCF : chacun dit la vérité (« non déposée », « non vendue », « voie de service »), et une ligne en service ne compte pas comme disparue', async () => {
+        const L = {'Exploitée': ['en service', false], 'S9A3 - Ligne en travaux': ['en travaux', false], 'Transférée en voie de service': ['devenue voie de service', true], 'Fermée': ['fermée', true], 'Neutralisée': ['fermée', true], 'Fermée non déposée (Plus utilisable)': ['fermée', true],
+            'Fermée et déposée (Plus utilisable)': ['voie déposée', true], 'Fermée avec maintien en place de la voie': ['fermée', true], 'Déclassée non vendue': ['retirée du réseau', true], 'Retranchée (Plus utilisable)': ['retirée du réseau', true], 'Déclassée vendue': ['retirée du réseau, terrain vendu', true]};
+        for (const [s, [label, gone]] of Object.entries(L)) assert.deepStrictEqual(C.statutOf(s), {label, gone}, s);
+        assert.deepStrictEqual(C.statutOf('Autre chose'), {label: 'Autre chose', gone: false});
+    });
+    await t('🧑‍🏭 HISCO en français : intitulés ajoutés par leur équivalent néerlandais ; un mot vague cherché en dernier ; un faux ami ne donne rien', async () => {
+        const r = spawnSync('python3', ['-I', '-c', `import sys, json; sys.path.insert(0, ${JSON.stringify(path.join(root, 'scripts/donnees-ouvertes-plus'))}); import build_hisco as b, os, tempfile
+f = os.path.join(tempfile.mkdtemp(), 'fr.tsv'); open(f, 'w', encoding='utf-8').write('# un commentaire\\n\\ntisserand|tisserande\\twever\\nouvrier\\tarbeider\\nmarchand de vin\\twijnhandelaar\\nfée\\ttoverfee\\n')
+nl = [['Wever', 'nl', '', '75400', None], ['wever', 'nl', '', '75400', 7], ['arbeider', 'nl', '', '99900', 11], ['wijnhandelaar', 'nl', '', '41025', 4], ['chauffeur', 'nl', '', '98500', 9], ['wever', 'de', '', '11111', 1]]
+rows, absent = b.french(nl, f); print(json.dumps([rows, absent, nl + rows, [b.SKIP.search(x) is not None for x in ('HSN_DOUBLE_release_2020_02.csv', 'HSN_HISCO_release_2020_02.csv')], len(b.french([[l.rstrip('\\n').split('\\t')[1], 'nl', '', '1', 1] for l in open(b.FR, encoding='utf-8') if l.strip() and l[0] != '#'])[0])]))`], {encoding: 'utf8'});
+        assert.strictEqual(r.status, 0, r.stderr.slice(-600)); const [rows, absent, all, skip, nb] = JSON.parse(r.stdout);
+        assert.deepStrictEqual(rows, [['tisserand', 'fr', '', '75400', 7], ['tisserande', 'fr', '', '75400', 7], ['ouvrier', 'fr', '', '99900', 11], ['marchand de vin', 'fr', '', '41025', 4]]); assert.deepStrictEqual(absent, ['toverfee']); assert.deepStrictEqual(skip, [true, false]); assert.ok(nb > 600, `${nb} intitulés français`);
+        const I = C.hiscoIndex({rows: all, fields: ['t', 'lang', 'cc', 'h', 'hc']}), code = x => C.hiscoLookup(I, x, 'fr')?.code || null;
+        assert.strictEqual(code('ouvrier tisserand'), '75400', 'le métier avant le mot vague'); assert.strictEqual(code('Ouvrier'), '99900'); assert.strictEqual(code('ouvrier à la verrerie'), '99900'); assert.strictEqual(code('marchand de vin en gros'), '41025');
+        assert.strictEqual(code('wever'), '75400', 'un acte en néerlandais'); assert.strictEqual(code('chauffeur'), null, '« chauffeur » d’autrefois n’est pas un conducteur'); assert.strictEqual(C.hiscoLookup(I, 'chauffeur', 'nl').code, '98500'); assert.strictEqual(code('employé des postes'), null);
+        const lines = fs.readFileSync(path.join(root, 'scripts/donnees-ouvertes-plus/hisco-fr.tsv'), 'utf8').split('\n').filter(l => l && l[0] !== '#'), seen = new Set();
+        for (const l of lines) { const c = l.split('\t'); assert.strictEqual(c.length, 2, l); for (const f of c[0].split('|')) { assert.ok(f.trim() && f === f.trim(), l); assert.ok(!seen.has(f), 'deux fois : ' + f); seen.add(f); } }
     });
     await t('HISCO --parse : un fichier délimité (en-têtes par leur nom) → intitulé, langue, pays, code sur 5 chiffres', async () => {
         const f = path.join(work, 'hisco.tsv');

@@ -1,6 +1,6 @@
 # LCNDA — The Digital Ancestors' Notebook: the full FAQ
 
-> 1761 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
+> 1763 questions and answers, by topic (version 0.11.0). Page: carnet-numerique-des-ancetres-en.php#faq
 
 ## Records
 
@@ -2146,6 +2146,14 @@ Settings → “Portraits and avatars”. “1 · The shape”: one shape for ev
 
 Settings → “Menus and column” → “Column” tab. “Where?”: left or right. “The column’s design”: “Start from” As before (at first) or New (consecutive numbers, the same tabs everywhere, “List | Cards” above the list), then each choice as a picture: style of entries (framed buttons by default, continuous list, airy list, buttons without shadow, side bar, rounded badges, binder tabs, cards with a marker, soft background), top tabs, numbers (consecutive, original letters or none), size, “List | Cards” and width (240 to 420 px). The preview follows each click. It applies to all the columns (People, Charts, Map, Investigations, Research, Comparison…).
 
+### How do I choose the direction, blur and colour of a shadow?
+
+For the column: Settings → Menus and column → Column → “Shadows”. For records: Settings → Person and animal records → “Record style” → “My own, to adjust”. For a block or a widget: its frame window. The setting is the same everywhere: eight arrows for the direction (or “All around”), then the distance, the blur and the colour. “⚙️ Advanced settings” adds the spread, the opacity, X and Y to the pixel, and a shadow on the inside.
+
+### How do I set the app’s little messages (how many at a time, sound, duration)?
+
+Settings → Look → Notifications: the corner of the screen, how long they stay, the colours and the size. “More choices”: from 1 to 6 messages shown at the same time (4 by default), and a small sound: eight ready-made sounds, or “My own sound…”, taken from your media or your computer (cut after 4 seconds), with its volume and “▶ Listen”. Several messages at once make a single sound.
+
 ### How do I change the shape of the app’s elements (rounded corners, thin lines, plain, compact…)?
 
 There is no longer a “Designs to choose from” page: each shape is stored where it is used. The style of records (lines, shadows, corners: As before, Soft, Old paper, Plain) in Settings → “Person and animal records”, with the shape of the header: it only changes the records of people and animals; the lines, corners and shadows of the left column in “Menus and column” → Column; the page background in “Theme and colours” (🧩 Page background); Movements in Settings → “♿ Accessibility” → “🎞 Movement” tab; Buttons, Switches, Lists, Icons and Density in Settings → “Shapes and sizes” (one tab each); the header of records in “Person and animal records” → “Shape of the header”; the boxes of trees in Charts → “🎨 Colours of statistics and trees”. For each: click the large card you prefer (👍 / 👎 to help you), then fine-tune in “More settings”; the preview shows real screens of the app with your data. It is saved straight away (“✓ Saved”), with “↶ Undo”. The font, the text size and the colours are set in “Theme and colours”.
@@ -4252,7 +4260,7 @@ On a village page, in the monograph and on a person’s page: closed stations an
 
 ### 🧑‍🏭 What is the HISCO occupational classification?
 
-HISCO sorts historical occupations into an international classification (Van Leeuwen, Maas and Miles, 2002). Lists → “🧑‍🏭 Classified occupations (HISCO)” shows the occupations in your database and their major group; so does the person’s page. The codes are only put in the app if the licence read on the official repository (IISH Dataverse) is open (CC0, CC BY or CC BY-SA): otherwise, only a link ↗ https://iisg.amsterdam/en/data/data-websites/history-of-work
+HISCO sorts historical occupations into an international classification (Van Leeuwen, Maas and Miles, 2002). Lists → “🧑‍🏭 Classified occupations (HISCO)” shows the occupations in your database and their major group; so does the person’s page. The codes come from the open HSN list (CC BY-SA 4.0), to which more than 600 French job titles have been added; an occupation that is not found is left without a code. The original site: ↗ https://iisg.amsterdam/en/data/data-websites/history-of-work
 
 ### 🏠 How can I know the age of a house where an ancestor lived?
 

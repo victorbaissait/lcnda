@@ -626,6 +626,17 @@ html:not(.nav-bottom)[data-toast-pos="tl"] .toast-region,html:not(.nav-bottom)[d
 .toast-color-row label{display:flex;align-items:center;gap:6px;font-size:13px}
 .toast-color-demo{padding:9px 12px;font-weight:600;font-size:13.5px;box-shadow:4px 4px 0 rgba(5,93,255,.35)}
 .toast-dur select{min-width:200px}
+/* « Plus de choix » : sur toute la largeur sous les deux autres cadres, chaque liste sous son nom et jamais plus large que sa case */
+.toast-prefs-grid>.maintenance-panel{max-width:none;margin-top:0}
+.toast-more{grid-column:1/-1}
+.toast-more-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px 22px}
+.toast-more-row label{display:grid;gap:6px;align-content:start;min-width:0;font-weight:700}
+.toast-more-row select{width:100%;min-width:0;min-height:42px;padding:8px 10px;border:2px solid var(--ink);border-radius:0;background:var(--white);color:var(--ink);font-weight:400}
+.toast-son{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line-soft)}
+.toast-son label{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;min-width:0;font-weight:700}
+.toast-son input[type=range]{width:min(200px,100%);min-width:0}
+.toast-own{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.toast-more>p{margin:14px 0 0}
 .toast-prefs h4+.toast-corner-pick{margin-top:0}.toast-prefs .maintenance-panel h4:not(:first-child){margin-top:18px}
 /* Réglages en trois groupes : ce qui n’est pas de cette page */
 .reg-a-off { display: none !important; }
