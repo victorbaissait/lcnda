@@ -259,12 +259,13 @@
             }
             libres.sort((a, b) => a.ds - b.ds || a.y - b.y || a.x - b.x);
             for (const q of libres) { // de la plus proche à la plus loin : on s'arrête dès que la distance seule coûte plus que la meilleure place
-                if (best && q.ds >= best.v) break; const {cx, cy, ds} = q; let v = ds;
-                segs.forEach(s => { if (croise(d.p[0], d.p[1], cx, cy, ...s)) v += L * .22; });
-                traits.forEach(r => { if (croise(d.p[0], d.p[1], cx, cy, r.x, r.y, r.x + r.w, r.y + r.h) || croise(d.p[0], d.p[1], cx, cy, r.x + r.w, r.y, r.x, r.y + r.h)) v += L * .22; });
-                const np = Math.ceil(ds / pas); let terre = 0; // un trait qui traverse d'autres zones se lit mal
-                for (let t = 1; t < np; t++) { const X = d.p[0] + (cx - d.p[0]) * t / np, Y = d.p[1] + (cy - d.p[1]) * t / np, a = clamp(Math.floor(X / pas), 0, O.nx - 1), b = clamp(Math.floor(Y / pas), 0, O.ny - 1); if (O.I[b * O.nx + a] && (X < d.b[0] || X > d.b[2] || Y < d.b[1] || Y > d.b[3])) terre++; }
-                v += Math.max(0, terre - 2) * (vig ? .6 : 3.4) * pas; if (!best || v < best.v) best = {v, x: q.x, y: q.y, cx, cy};
+                if (best && q.ds >= best.v) break; const {cx, cy, ds} = q, trop = best ? Math.min(best.v, loin) : loin, np = Math.ceil(ds / pas); let v = ds, terre = 0; // un trait qui traverse d'autres zones se lit mal
+                // une place déjà trop chère n'est pas comptée jusqu'au bout : avec les cantons ou les communes, la fenêtre restait figée
+                for (let i = 0; i < segs.length && v <= trop; i++) { const s = segs[i]; if (croise(d.p[0], d.p[1], cx, cy, s[0], s[1], s[2], s[3])) v += L * .22; }
+                for (let i = 0; i < traits.length && v <= trop; i++) { const r = traits[i]; if (croise(d.p[0], d.p[1], cx, cy, r.x, r.y, r.x + r.w, r.y + r.h) || croise(d.p[0], d.p[1], cx, cy, r.x + r.w, r.y, r.x, r.y + r.h)) v += L * .22; }
+                if (v > trop) continue; const cher = (vig ? .6 : 3.4) * pas;
+                for (let t = 1; t < np && v + (terre - 2) * cher <= trop; t++) { const X = d.p[0] + (cx - d.p[0]) * t / np, Y = d.p[1] + (cy - d.p[1]) * t / np, a = clamp(Math.floor(X / pas), 0, O.nx - 1), b = clamp(Math.floor(Y / pas), 0, O.ny - 1); if (O.I[b * O.nx + a] && (X < d.b[0] || X > d.b[2] || Y < d.b[1] || Y > d.b[3])) terre++; }
+                v += Math.max(0, terre - 2) * cher; if (!best || v < best.v) best = {v, x: q.x, y: q.y, cx, cy};
             }
             if (!best || best.v > loin) { reste.push(d); return; }
             if (vig) { const c = cadres.find(c => d.b[0] >= c[0] - 1 && d.b[2] <= c[0] + c[2] + 1 && d.b[1] >= c[1] - 1 && d.b[3] <= c[1] + c[3] + 1); d.p = [clamp(best.cx, c[0], c[0] + c[2]), clamp(best.cy, c[1], c[1] + c[3])]; } // une vignette : le trait part de son bord, pas par-dessus son titre

@@ -100,3 +100,56 @@ jeu|Poser ¦ Vyložiť ¦ Legg ut
 web|＋ Nouveau site ¦ ＋ Nový web ¦ ＋ Nytt nettsted
 # arrivé : à destination, en avion ou en train (le mot seul : a fini la course)
 voyage|arrivé ¦ na mieste ¦ fremme
+# Classe : celle de l’école ; une catégorie (le mot seul : l’année de recrutement des soldats)
+ecole|Classe ¦ Trieda ¦ Klasse
+Classe : ¦ Trieda: ¦ Klasse:
+sorte|Classe ¦ Trieda ¦ Klasse
+# Capitale : la ville (le mot seul : la première lettre en majuscule)
+⭑ Capitale ¦ ⭑ Hlavné mesto ¦ ⭑ Hovedstad
+# Carnet : le carnet d’adresses des soignants (le mot seul : les nouvelles de la famille dans un journal)
+🧑‍⚕️ Carnet ¦ 🧑‍⚕️ Adresár ¦ 🧑‍⚕️ Adressebok
+# Couverture : celle d’un livre (le mot seul : celle d’un toit)
+Couverture… ¦ Obálka… ¦ Omslag…
+# Entrée, Sortie : les deux dates du ticket de caisse d’une vie (le mot seul « Entrée » : la touche du clavier)
+ticket|Entrée ¦ Príchod ¦ Inn
+ticket|Sortie ¦ Odchod ¦ Ut
+# Fin : un trait fin (le mot seul : la fin)
+trait|Fin ¦ Tenký ¦ Tynn
+# Garde : qui garde l’animal (le mot seul : tiens, dans un exercice)
+🐕 Garde ¦ 🐕 Stráženie ¦ 🐕 Dyrepasser
+# Lancer : démarrer (le mot seul : lancer les dés)
+▶ Lancer ¦ ▶ Spustiť ¦ ▶ Start
+# mesure : prendre une mesure (le mot seul : la mesure en musique)
+projet|mesure ¦ meranie ¦ måling
+# pièces : celles d’une maison (le mot seul : celles d’un puzzle)
+maison|pièce ¦ miestnosť ¦ rom
+maison|pièces ¦ miestností ¦ rom
+# Portée : les petits d’une chienne (le mot seul : jusqu’où ça va)
+＋ Portée ¦ ＋ Vrh ¦ ＋ Kull
+# Signe : la personne signe (le mot seul : le signe)
+perfo|Signe ¦ Podpisuje ¦ Signerer
+# deniers : la couleur des cartes (le mot seul : la monnaie)
+carte|deniers ¦ mince ¦ mynter
+# Le lien : l’adresse à envoyer (le mot seul : le lien de parenté)
+🔗 Le lien ¦ 🔗 Odkaz ¦ 🔗 Lenken
+# Le plan de métro des familles : lignes, noms de lignes, correspondances (les mots seuls : lignes d’un tableau, nom de famille, ressemblances)
+metro|Ligne ¦ Linka ¦ Linje
+metro|Lignes ¦ Linky ¦ Linjer
+metro|Les lignes ¦ Linky ¦ Linjene
+metro|Nom ¦ Názov ¦ Navn
+metro|Correspondances ¦ Prestupy ¦ Overganger
+# Mélanger : les cartes, les pièces (le mot seul : mélanger des couleurs)
+mahjong|Mélanger ¦ Zamiešať ¦ Stokk
+🔀 Mélanger ¦ 🔀 Zamiešať ¦ 🔀 Stokk
+🔄 Mélanger ¦ 🔄 Zamiešať ¦ 🔄 Stokk
+# Nouveau plan : le plan des lieux où vivent les animaux (le mot seul : le plan d’un texte)
+＋ Nouveau plan ¦ ＋ Nový plánik ¦ ＋ Ny situasjonsplan
+# Annuler : revenir en arrière (le mot seul : renoncer)
+cartons3|Annuler ¦ Späť ¦ Angre
+# Page de garde : la première page (les mots seuls : la feuille collée sous la couverture)
+📕 Page de garde ¦ 📕 Titulná strana ¦ 📕 Tittelside
+📕 Page de garde… ¦ 📕 Titulná strana… ¦ 📕 Tittelside…
+# Ranger : mettre dans l’ordre (le mot seul : mettre à sa place)
+↕ Ranger ¦ ↕ Zoradiť ¦ ↕ Sorter
+# Bataille : une vraie bataille (le mot seul : le jeu de cartes)
+histoire|Bataille ¦ Bitka ¦ Slag

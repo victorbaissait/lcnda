@@ -500,6 +500,7 @@ function ask_question(PDO $pdo, string $question, int $personId = 0, string $pla
     // 🌐 une question en anglais, espagnol, allemand, italien, portugais, polonais ou néerlandais : récrite en français
     // (lib/question_i18n.php), lue par le même moteur ; « J'ai compris » le dit, et cite les mots de la personne
     if (mb_strlen($question) > 300) { $question = mb_substr($question, 0, 300); }
+    if (function_exists('qm_turn')) { qm_turn($pdo); }
     $tr = function_exists('question_to_french') ? question_to_french($pdo, $question, function_exists('i18n_lang') ? i18n_lang() : 'fr') : ['lang' => 'fr', 'map' => []];
     // rien de compris, l'app dans une autre langue : des exemples dans cette langue (on peut poser la question en 18 langues)
     $notUnderstood = static function (RuntimeException $e): RuntimeException {
@@ -515,7 +516,10 @@ function ask_question(PDO $pdo, string $question, int $personId = 0, string $pla
     $r['understood'] = array_merge([$chip], $r['understood'] ?? []);
     if (!empty($r['ignored'])) {
         $back = array_map(static fn($x) => is_string($x) ? qi_back($x, $tr['map']) : $x, $r['ignored']);
-        $r['answer'] = str_replace('« ' . implode(', ', $r['ignored']) . ' »', '« ' . implode(', ', $back) . ' »', (string) ($r['answer'] ?? ''));
+        // la phrase entière, dans la langue de l'app : ses guillemets ne sont pas toujours « »
+        foreach (['Je n’ai pas tenu compte de : « {x} ».', 'Je n’ai pas compris cette partie : « {x} ». Je ne réponds donc pas par une liste qui serait fausse.'] as $say) {
+            $r['answer'] = str_replace(i18n_t($say, ['x' => implode(', ', $r['ignored'])]), i18n_t($say, ['x' => implode(', ', $back)]), (string) ($r['answer'] ?? ''));
+        }
         $r['ignored'] = $back;
     }
     $r['question_lang'] = $tr['lang'];

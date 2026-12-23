@@ -429,7 +429,7 @@
             [F('word', 'Formule'), F('alt', 'Autres formes'), F('meaning', 'Ce que ça veut dire'), F('kind', 'Sorte', 'enum'), F('tip', 'Pour la recherche')], {chips: 'kind', group: 'La personne'}),
         L('ln2_ordres', 'tn2-ordres', '✝️', 'Abbayes et couvents : leur ordre religieux', 'croire', 'Wikidata (CC0)', 'https://www.wikidata.org/wiki/Property:P611', 'ordres',
             async () => (await rowsOf('ordres')).rows.map(r => ({name: r.n, order: (r.o || []).map(o => o[1]).join(', '), from: r.from, to: r.to, commune: r.commune, country: r.country, lat: r.lat, lon: r.lon, src: r.fr || wd(r.q)})),
-            [F('name', 'Abbaye, couvent'), F('order', 'Ordre', 'enum'), F('from', 'Fondation', 'year'), F('to', 'Suppression', 'year'), F('commune', 'Commune', 'place'), F('country', 'Pays', 'enum'), F('src', 'Source', 'url')],
+            [F('name', 'Abbaye, couvent'), F('order', T('Ordre', {ctx: 'religion'}), 'enum'), F('from', 'Fondation', 'year'), F('to', 'Suppression', 'year'), F('commune', 'Commune', 'place'), F('country', 'Pays', 'enum'), F('src', 'Source', 'url')],
             {period: r => [r.from, r.to ?? r.from], geo: r => [r.lat, r.lon], group: 'Le lieu'}),
         L('ln2_patrons', 'tn2-patrons', '⛪', 'Églises et leur saint patron (fête patronale)', 'croire', 'Wikidata (CC0)', 'https://www.wikidata.org/wiki/Property:P825', 'patron',
             async () => (await rowsOf('patrons')).rows.map(r => ({name: r.n, saint: (r.s || []).map(s => s[1]).join(', '), feast: r.feast, commune: r.commune, ins: r.ins, lat: r.lat, lon: r.lon, src: wd(r.q)})),

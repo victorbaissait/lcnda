@@ -592,7 +592,7 @@
             <ol class="q2-steps" data-q2-steps></ol>
             ${R0 ? '' : `<div class="clo-row"><input type="text" data-q2-sname maxlength="60" placeholder="${esc(T('Nom de la suite (ex. : naissances par canton)'))}" aria-label="${esc(T('Nom de la suite'))}"><button type="button" class="cl-tb" data-q2-ssave>💾 ${esc(T('Garder la suite'))}</button></div>
             <div class="clo-row q2-replay"><label class="sig-inl">${esc(T('Rejouer sur'))} <select data-q2-tgt><option value="same">${esc(T('la même source'))}</option><option value="branch">${esc(T('une autre branche'))}</option><option value="family">${esc(T('un autre nom de famille'))}</option><option value="layer">${esc(T('un calque de la carte'))}</option><option value="village">${esc(T('autour d’un autre village'))}</option></select></label>
-              <span data-q2-tgx></span><button type="button" class="cl-tb cl-pri" data-q2-play>▶ ${esc(T('Rejouer'))}</button></div>`}
+              <span data-q2-tgx></span><button type="button" class="cl-tb cl-pri" data-q2-play>▶ ${esc(T('Rejouer', {ctx: 'calcul'}))}</button></div>`}
             <h5 class="q2-h">${esc(T('Mes suites'))}</h5><ul class="q2-slist" data-q2-slist></ul>
             ${R0 ? '' : `<div class="clo-row"><label class="cl-tb clo-pick">⤒ ${esc(T('Importer une suite (.json)'))}<input type="file" data-q2-simp accept=".json,application/json" hidden></label></div>`}
             <p class="cl-mini" data-q2-smsg aria-live="polite"></p>

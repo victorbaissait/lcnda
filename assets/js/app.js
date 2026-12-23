@@ -1934,7 +1934,8 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             let r;try{r=await undo?.();}
             catch(error){toast(i18n('Impossible d’annuler : {err}',{err:error.message||error}),'error',{retry:doUndo});return;}
             if(r&&r.already){toast(i18n('Déjà remis : rien à annuler de plus.'),'',redo?{action:{label:i18n('↷ Rétablir'),run:doRedo}}:{});return;} // deuxième « ↶ Annuler » de la même chose
-            const what=undoneText||msg.replace(/[.!]+$/,'');toast(/«/.test(what)?i18n('↶ Annulé : {what}',{what}):i18n('↶ Annulé : « {what} »',{what}),'',redo?{action:{label:i18n('↷ Rétablir'),run:doRedo}}:{});
+            const what=undoneText||msg.replace(/[.!]+$/,''),left=r?.left?restoreLeftText({skipped:r.left}):''; // { left: n } : n liens dont l'autre bout n'existe plus
+            toast((/«/.test(what)?i18n('↶ Annulé : {what}',{what}):i18n('↶ Annulé : « {what} »',{what}))+(left?`. ${left}`:''),'',redo?{action:{label:i18n('↷ Rétablir'),run:doRedo}}:{});
         };
         const doRedo=async()=>{
             try{await redo?.();}
@@ -1962,9 +1963,9 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
     }
     /** Suppression gardée dans le journal des modifications (événement, note, source, média, enquête, piste, battue…) :
      *  undoDelete({type:'note', id, message, redo, after}) → « ↶ Annuler » remet l'élément en base (restore_last_delete), puis after(). */
-    function undoDelete({type, id, message='Supprimé.', redo=null, after=null}={}){
+    function undoDelete({type, id, link=0, message='Supprimé.', redo=null, after=null}={}){
         return undoToast(message,{
-            undo:async()=>{const r=await api('restore_last_delete',{}, {method:'POST',body:{entity_type:type,entity_id:Number(id)}});await after?.('undo');return (r?.result||r)?.already?{already:true}:undefined;},
+            undo:async()=>{const r=await api('restore_last_delete',{}, {method:'POST',body:{entity_type:type,entity_id:Number(id),...(Number(link)?{link_id:Number(link)}:{})}});await after?.('undo');const x=r?.result||r;return x?.already?{already:true}:{left:Number(x?.skipped)||0};},
             redo:redo?async()=>{await redo();await after?.('redo');}:null,
         });
     }
@@ -3167,11 +3168,16 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         const limitMin=bt==='person_quiz'?3:1;
         return `<div class="order-row dashboard-order-row" data-widget-id="${escapeHtml(widget.id)}" data-widget-type="${escapeHtml(widget.type)}"><span class="order-grip" draggable="true" aria-hidden="true">⠿</span><span class="order-number">${String(index+1).padStart(2,'0')}</span><b>${escapeHtml(label)}${subtitle}</b><div class="block-widths" aria-label="Largeur du widget">${personBlockWidthChoices.map(([value,text])=>`<button type="button" data-block-width="${value}" aria-pressed="${String(widget.width)===value?'true':'false'}" title="Largeur ${text}">${text}</button>`).join('')}</div>${defaultDashboardBlockLimits[bt]?`<label class="dashboard-limit" title="${bt==='person_quiz'?'Nombre de propositions':'Nombre d’éléments'}">${limitLabel} <input type="number" min="${limitMin}" max="${limitMax}" value="${escapeHtml(widget.limit||defaultDashboardBlockLimits[bt])}"></label>`:'<span></span>'}</div>`;
     }
+    /** Ce qu'une suppression remise a laissé de côté (« skipped » : l'autre bout du lien n'existe plus) ; '' si tout est revenu. */
+    function restoreLeftText(result){
+        const skipped=Number(result?.skipped)||0;
+        return !skipped?'':skipped<2?i18n('{what} n’a pas pu être remis (un élément lié a été supprimé depuis).',{what:plural(skipped,'élément')}):i18n('{what} n’ont pas pu être remis (un élément lié a été supprimé depuis).',{what:plural(skipped,'élément')});
+    }
     /** Message après une restauration (une fiche restaurée peut avoir perdu un lien vers un élément supprimé depuis). */
     function restoreDoneText(result){
-        const r=result?.result||result||{};const skipped=Number(r.skipped)||0;
+        const r=result?.result||result||{},left=restoreLeftText(r);
         const what=r.entity_type==='person'?'Fiche restaurée avec ses événements, liens familiaux, notes, médias et sources.':'Suppression restaurée.';
-        return skipped?`${i18n(what)} ${Number(skipped)<2?i18n('{what} n’a pas pu être remis (un élément lié a été supprimé depuis).',{what:plural(skipped,'élément')}):i18n('{what} n’ont pas pu être remis (un élément lié a été supprimé depuis).',{what:plural(skipped,'élément')})}`:i18n(what);
+        return left?`${i18n(what)} ${left}`:i18n(what);
     }
     /** Widget « Bilan de recherche » : le chemin parcouru, d'après le journal des modifications. */
     function dashboardRecentPeople(){
@@ -4429,8 +4435,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
                 if (!await confirmBox('L’élément supprimé sera remis dans la base.', {title: 'Restaurer cette suppression ?', okLabel: 'Restaurer', danger: false})) return;
                 button.disabled = true;
                 try {
-                    await api('restore_change', {}, {method: 'POST', body: {id: button.dataset.personHistoryRestore}});
-                    toast('Suppression restaurée.');
+                    toast(restoreDoneText(await api('restore_change', {}, {method: 'POST', body: {id: button.dataset.personHistoryRestore}})));
                     dialog.close();
                     await selectPerson(personId);
                 } catch (error) {
@@ -4636,7 +4641,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         $$('[data-edit-source]').forEach(button => button.addEventListener('click', () => openSourceDialog(detail.person.id, detail.sources.find(item => Number(item.id) === Number(button.dataset.editSource) && String(item.link_id || '') === String(button.dataset.sourceLink || '')) || detail.sources.find(item => Number(item.id) === Number(button.dataset.editSource)))));
         $$('[data-delete-source]').forEach(button => button.addEventListener('click', async () => {
             const id = Number(button.dataset.deleteSource), linkId = button.dataset.sourceLink || 0, pid = state.currentPersonId, del = () => api('delete_source',{}, {method:'POST',body:{id,link_id:linkId}});
-            try { await del(); undoDelete({type: 'source', id, message: 'Source supprimée', redo: del, after: () => state.module === 'personnes' && state.currentPersonId === pid && selectPerson(pid)}); await selectPerson(pid); } catch (error) { toast(error.message,'error'); }
+            try { await del(); undoDelete({type: 'source', id, link: linkId, message: 'Source supprimée', redo: del, after: () => state.module === 'personnes' && state.currentPersonId === pid && selectPerson(pid)}); await selectPerson(pid); } catch (error) { toast(error.message,'error'); }
         }));
         bindEntityLabelsFields();
     }
@@ -5387,6 +5392,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         const matches=SHORTCUT_DEFS.filter(def=>{const c=shortcutFor(def);return c&&(c===combo||(c===shortcutDefault(def)&&(def.aliases||[]).includes(combo)));})
             .sort((a,b)=>SHORTCUT_CTX_ORDER.indexOf(a.ctx)-SHORTCUT_CTX_ORDER.indexOf(b.ctx));
         for(const def of matches){
+            if(def.id==='undo'&&event.target.closest?.('[data-own-undo]'))continue; // ⌘Z dans un outil qui a son propre « ↶ Annuler » : c'est le sien, pas la fiche
             const allowedTyping=!def.noTyping&&(shortcutHasMod(combo)||shortcutIsFKey(combo));
             if(typing&&!allowedTyping)continue;
             if(!shortcutContextActive(def.ctx))continue;
@@ -5688,7 +5694,8 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
         // H7 : défaire au lieu de demander — tout de suite, puis « ↶ Annulé : … » avec « ↷ Rétablir » (qui défait l'annulation)
         const r=await api('undo_change',{},{method:'POST',body:{id:c.id}});
         const redoRevert=async()=>{try{const n=await api('undo_candidate');if(!n.available||!['revert','restore','uncreate','lock','unrelate'].includes(n.mode))throw new Error(i18n(n.reason||'plus possible'));await api('undo_change',{},{method:'POST',body:{id:n.id}});toast(i18n('↷ Rétabli : « {nm} »',{nm:c.summary}));refresh();}catch(error){toast(i18n('Impossible de rétablir : {err}',{err:error.message||error}),'error',{retry:redoRevert});}};
-        toast(i18n('↶ Annulé : « {what} »',{what:r.result?.undone||c.summary}),'',{action:{label:i18n('↷ Rétablir'),run:redoRevert}});
+        const left=restoreLeftText(r.result?.result);
+        toast(i18n('↶ Annulé : « {what} »',{what:r.result?.undone||c.summary})+(left?`. ${left}`:''),'',{action:{label:i18n('↷ Rétablir'),run:redoRevert}});
         refresh();
     }
 
@@ -6509,6 +6516,7 @@ while(out.length<100)out.push(statsDefaultAt(out.length));return out.slice(0,STA
             applyButton.disabled=true;
             try{const result=await api('merge_gedcom_apply',{}, {method:'POST',body:{token:m.token,origin:m.origin,decisions:m.decisions}});const s=result.stats;state.merge=null;clearLineageCache();
                 $('#workspace').innerHTML=`<section class="page merge-page"><header class="page-header"><div><span class="eyebrow">FUSION TERMINÉE</span><h2>L’arbre a été fusionné</h2><p>${i18n('{a}, {b}{c}, {d}, {e} et {f} ajoutés, {g}. Les personnes concernées portent l’étiquette « {label} ». Copie de sécurité faite avant : {backup}.',{a:plural(s.added,'personne ajoutée','personnes ajoutées'),b:plural(s.completed,'fiche complétée','fiches complétées'),c:s.unchanged?' '+i18n('({n} déjà à jour)',{n:plural(s.unchanged,'autre')}):'',d:plural(s.events,'événement'),e:plural(s.families,'famille'),f:plural(s.children_links,'lien parent-enfant','liens parent-enfant'),g:plural(s.notes,'note'),label:escapeHtml(result.label),backup:escapeHtml(result.backup)})}</p></div></header><div class="page-actions"><button class="button" type="button" data-open-list="labels">Voir les étiquettes</button><button class="button secondary" type="button" id="merge-again">Fusionner un autre arbre</button></div></section>`;
+                if(result.skipped?.length)$('#workspace .page-actions')?.insertAdjacentHTML('afterend',`<details class="merge-skipped" open><summary>⚠️ ${escapeHtml(plural(result.skipped.length,'lien impossible laissé de côté','liens impossibles laissés de côté'))}</summary><ul>${result.skipped.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></details>`);
                 $('#merge-again').addEventListener('click',()=>renderMergeTool());toast('Fusion terminée.');
             }catch(error){applyButton.disabled=false;toast(error.message,'error');}});
         bindTableLinks();
@@ -7825,7 +7833,9 @@ ${backupSectionHtml()}
                 updateMediaPreview();
             });
             $('#media-folder-input')?.addEventListener('change',event=>{
-                const newFiles=[...(event.target.files||[])].filter(f=>/\.(jpe?g|png|webp|gif|pdf|mp3|m4a|wav|ogg|mp4|mov|webm)$/i.test(f.name));
+                const all=[...(event.target.files||[])].filter(f=>!/^\.|^(thumbs\.db|desktop\.ini)$/i.test(f.name)); // sans les petits fichiers que le système pose dans ses dossiers
+                const newFiles=all.filter(f=>/\.(jpe?g|png|webp|gif|pdf|mp3|m4a|wav|ogg|mp4|mov|webm)$/i.test(f.name));
+                if(newFiles.length<all.length)toast(i18n('{what} (type non accepté ici).',{what:plural(all.length-newFiles.length,'fichier laissé de côté','fichiers laissés de côté')}),'error');
                 const existing=new Set(_mediaFiles.map(f=>f.name+'|'+f.size));
                 newFiles.forEach(f=>{if(!existing.has(f.name+'|'+f.size)){_mediaFiles.push(f);existing.add(f.name+'|'+f.size);}});
                 updateMediaPreview();

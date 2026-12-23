@@ -254,7 +254,7 @@
         let ai = s.from === 'ai' ? {model: s.model || ''} : null;
         ext.openDialog({eyebrow: i18n('RÉSUMÉ'), title: `🧾 ${i18n('Résumé de l’acte')}`, submitLabel: i18n('Enregistrer'),
             body: `<div class="ap2-sum-form">${F.map(([k, l, ph]) => `<label class="ap2-f"><span>${esc(i18n(l))}</span><input data-ap2-sum="${k}" maxlength="240" value="${esc(s[k] || '')}" placeholder="${esc(ph)}" data-i18n-off></label>`).join('')}</div>
-                <div class="ap2-sum-ai"><button type="button" class="button small secondary" data-ap2-sumai>🤖 ${esc(i18n('Proposer'))}</button><span class="ui-hint">${esc(i18n('Avec l’IA de cet ordinateur (Ollama), si elle est lancée ; rien ne part sur Internet. Relis avant de garder.'))}</span></div>
+                <div class="ap2-sum-ai"><button type="button" class="button small secondary" data-ap2-sumai>🤖 ${esc(i18n('Proposer', {ctx: 'diagramme'}))}</button><span class="ui-hint">${esc(i18n('Avec l’IA de cet ordinateur (Ollama), si elle est lancée ; rien ne part sur Internet. Relis avant de garder.'))}</span></div>
                 <div data-ap2-summsg></div>`,
             onOpen: dg => {
                 dg.classList.add('ap2-sumdlg');

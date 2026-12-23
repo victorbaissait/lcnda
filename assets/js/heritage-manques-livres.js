@@ -265,7 +265,7 @@
             const tr = await tree(); if (!isHere(token, SLIST)) return;
             const res = souches(tr), rows = res.rows.filter(r => r.n >= min), shown = rows.slice(0, top), out = ws.querySelector('[data-ml-out]');
             lastSouches = shown;
-            if (!rows.length) { out.innerHTML = `<p class="muted">${esc(T('Aucune souche : ajoute des parents et des enfants à tes fiches.'))}</p>`; return; }
+            if (!rows.length) { out.innerHTML = `${window.LCNDA_APP.empty(T('Aucune souche : ajoute des parents et des enfants à tes fiches.'))}`; return; }
             out.innerHTML = `<p class="ml-sum">${esc(T('{n} souches en tout ; les {k} plus grandes :', {n: rows.length, k: shown.length}))}${res.partial ? ' ' + esc(T('(base très grande : le calcul s’est arrêté avant la fin)')) : ''}</p>
                 <ol class="ml-souches">${shown.map((r, i) => { const p = r.p, hid = masked(p) && kiosk(), place = hid ? '' : placeOf(tr, p);
                     return `<li><span class="ml-rank">${i + 1}</span><div class="ml-s-main">${hid ? `<b>${esc(maskName(p))}</b>` : `<button type="button" class="table-link" data-open-person="${p.id}"><b>${esc(nm(p))}</b></button>`}

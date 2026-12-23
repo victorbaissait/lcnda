@@ -456,7 +456,7 @@ function sa_sealed(): int
         $c = new PDO('sqlite:' . DB_PATH, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
         $c->exec('PRAGMA busy_timeout = 1000'); $c->exec('PRAGMA query_only = 1');
         require_once __DIR__ . '/mes_cles.php';
-        return mes_cles_sealed_counts($c)['sealed'];
+        $n = mes_cles_sealed_counts($c); return $n['sealed'] - $n['unreadable']; // ceux d'un autre ordinateur (sauvegarde ouverte ici) ne se relisent pas ici
     } catch (Throwable) { return 0; }
 }
 

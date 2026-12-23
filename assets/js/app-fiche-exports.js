@@ -641,7 +641,7 @@
     }
     const TOOLS = [
         {key: 'textdoc', icon: '📝', label: 'Traitement de texte', hint: 'en texte riche', ready: () => sendOk('textdoc'), run: r => EXT().sendTo('text', {html: r.html, name: r.title}, {to: 'textdoc', title: r.title})},
-        {key: 'keynote', icon: '🎞️', label: 'Présentation', hint: 'des diapositives', ready: () => sendOk('keynote'), run: r => EXT().sendTo('text', {html: r.html, name: r.title}, {to: 'keynote', title: r.title})},
+        {key: 'keynote', icon: '🎞️', get label() { return T('Présentation', {ctx: 'forme'}); }, hint: 'des diapositives', ready: () => sendOk('keynote'), run: r => EXT().sendTo('text', {html: r.html, name: r.title}, {to: 'keynote', title: r.title})},
         {key: 'layout', icon: '📐', label: 'Mise en page', hint: 'un nouveau livre', ready: () => !!EXT().layoutKit?.openEditor, run: r => toLayout(r)},
         {key: 'sheet', icon: '🧾', label: 'Tableur', hint: 'les lignes', needs: 'rows', ready: () => sendOk('sheet'), run: r => EXT().sendTo('rows', {rows: r.rows.map(x => x.map(v => (typeof v === 'string' && /^\s*[=+\-@]/.test(v) ? "'" + v : v))), name: r.title}, {to: 'sheet', title: r.title})},
         {key: 'book', icon: '📖', label: 'Livre de famille', hint: 'à la fin du livre', ready: () => !!dropT('book') && !!EXT().connexions?.deliver, run: viaDrop('book')},
@@ -650,7 +650,7 @@
         {key: 'anim', icon: '🎞', label: 'Studio d’animation', hint: 'avec sa photo', needs: 'image', ready: () => sendOk('anim-new'), run: r => EXT().sendTo('image', {media: r.medias[0]}, {to: 'anim-new', title: r.title})},
         {key: 'montage', icon: '🎬', label: 'Montage vidéo', hint: 'ses images', needs: 'image', ready: () => sendOk('montage-new'), run: r => EXT().sendTo('images', {medias: r.medias}, {to: 'montage-new', title: r.title})},
         {key: 'basket', icon: '🧺', label: 'Panier', hint: 'pour plus tard', ready: () => !!dropT('basket') && !!EXT().connexions?.deliver, run: viaDrop('basket')},
-        {key: 'board', icon: '🧩', label: 'Tableau', hint: 'posé sur un tableau', ready: () => !!dropT('board') && !!EXT().connexions?.deliver, run: viaDrop('board')},
+        {key: 'board', icon: '🧩', get label() { return T('Tableau', {ctx: 'enquete'}); }, hint: 'posé sur un tableau', ready: () => !!dropT('board') && !!EXT().connexions?.deliver, run: viaDrop('board')},
         {key: 'other', icon: '📤', label: 'Un autre outil…', hint: 'Envoyer vers…', ready: () => !!EXT().sendTo, run: (r, {anchor}) => EXT().sendTo('text', {html: r.html, name: r.title}, {anchor, title: r.title, exclude: ['textdoc', 'keynote', 'site']})},
     ];
 

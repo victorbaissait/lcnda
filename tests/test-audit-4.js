@@ -129,6 +129,10 @@ echo 'ok';`);
         await t('GEDCOM « Pour partager » : le dépôt d’archives d’une source qui ne part pas ne part pas non plus', async () => {
             const r = await get('export_gedcom&gedcom_version=7&share=1'); assert.match(r.text, /Archives de Corrèze/); assert.doesNotMatch(r.text, /Étude tue|Mairie discrète/);
         });
+        await t('GEDCOM pour soi, « Inclure les personnes vivantes » décochée : leur nom ne reste pas dans un texte (comme le CSV, le JSON et le livre) ; cochée, rien ne change', async () => {
+            const r = await get('export_gedcom&gedcom_version=7&share=0&include_living=0'); assert.equal(r.status, 200); clean(r.text, 'GEDCOM sans vivants', [LIVING, MAYBE]); assert.match(r.text, /Jeanne \/VALOMBRE\//); assert.match(r.text, /Louis MAZAUD/);
+            assert.match((await get('export_gedcom&gedcom_version=7&share=0&include_living=1')).text, /Vue par Helene Durand/);
+        });
         await t('GEDCOM, GedZip et Gramps « Pour partager » : ni le nom d’un dépôt ni celui d’un fichier ne nomme une personne cachée, et la photo reste reliée', async () => {
             php(String.raw`require 'lib/bootstrap.php'; $p = db(); copy(MEDIA_DIR . '/portrait.jpg', MEDIA_DIR . '/helene-durand-1999.jpg'); $p->exec("UPDATE sources SET agency='Papiers gardés chez Hélène DURAND' WHERE id=1");
 $p->exec("INSERT INTO media(id,title,media_type,filename) VALUES(50,'Au bord de l’eau','image','helene-durand-1999.jpg')"); $p->exec("INSERT INTO media_links(media_id,entity_type,entity_id) VALUES(50,'person',1)");`);
@@ -255,6 +259,10 @@ echo json_encode(['f' => [fc_fact_value($p, 3, 'BURI'), fc_fact_value($p, 3, 'BU
             assert.equal((await get('research&q=' + h, guest)).json().query, 'Hélène DURAND');
             php(`require 'lib/bootstrap.php'; db()->exec('DELETE FROM media WHERE id=40');`);
         });
+        await t('📤 la copie pour la famille et le paquet « Publier » ne disent pas combien de vivants et de fiches confidentielles restent ici ; l’aperçu, si', async () => {
+            const s = (await get('family_share_preview')).json().summary; assert.ok(s.living_hidden >= 1 && s.private_removed === 1);
+            for (const q of ['family_share_export', 'fc_publish_export']) { const z = await get(q); assert.equal(z.status, 200, q + z.text.slice(0, 200)); assert.doesNotMatch(z.text, /living_hidden|living_left_home|private_left_home|"private": ?[1-9]/, q); assert.match(z.text, /"counts": ?\{\s*"people": ?\d/, q); }
+        });
         await t('📤 une photo rangée dans un dossier confidentiel ou protégé, ou dans une lettre scellée, reste ici même si elle montre quelqu’un qui part', async () => {
             php(String.raw`require 'lib/bootstrap.php'; $p = db(); require_once 'lib/enquete_modeles.php'; enqm_ensure($p); require_once 'lib/tresors.php'; tresors_ensure($p);
 foreach (['confidentiel', 'protege', 'lettre', 'libre'] as $i => $n) { $im = imagecreatetruecolor(300, 200); imagefill($im, 0, 0, imagecolorallocate($im, 50 * $i, 90, 60)); imagejpeg($im, MEDIA_DIR . "/r-$n.jpg", 90); }
@@ -272,10 +280,88 @@ $p->exec("INSERT INTO tresor_items(id,kind,title,data_json,open_at) VALUES(41,'l
             }
             php(`require 'lib/bootstrap.php'; $p = db(); foreach (['media WHERE id>40', 'media_links WHERE media_id>40', 'investigations WHERE id>40', 'investigation_conf WHERE investigation_id>40', 'investigation_media WHERE media_id>40', 'tresor_items WHERE id=41'] as $x) { $p->exec('DELETE FROM ' . $x); }`);
         });
+        await t('✉️ la photo d’une lettre encore scellée : absente de la fiche et de son adresse pour un invité, là chez soi ; le jour venu, là pour tous', async () => {
+            php(String.raw`require 'lib/bootstrap.php'; $p = db(); require_once 'lib/tresors.php'; tresors_ensure($p); $im = imagecreatetruecolor(300, 200); imagejpeg($im, MEDIA_DIR . '/r-scellee.jpg', 90);
+$p->exec("INSERT INTO media(id,title,media_type,filename) VALUES(46,'Photo de la surprise','image','r-scellee.jpg')"); $p->exec("INSERT INTO media_links(media_id,entity_type,entity_id) VALUES(46,'person',1)");
+$p->exec("INSERT INTO tresor_items(id,kind,title,data_json,open_at) VALUES(46,'letter','Lettre','{\"media\":[46]}','2090-01-01')");`);
+            const see = async (who) => [/Photo de la surprise|r-scellee/.test((await get('person&id=1', who)).text), (await call('GET', '/media/r-scellee.jpg', who)).status];
+            assert.deepEqual(await see(guest), [false, 404]); assert.deepEqual(await see({ cookie }), [true, 200]);
+            assert.match((await get('person&id=1', guest)).text, /Pierre/);
+            php(`require 'lib/bootstrap.php'; db()->exec("UPDATE tresor_items SET open_at='2020-01-01' WHERE id=46");`); assert.deepEqual(await see(guest), [true, 200]);
+            php(`require 'lib/bootstrap.php'; $p = db(); foreach (['media WHERE id=46', 'media_links WHERE media_id=46', 'tresor_items WHERE id=46'] as $x) { $p->exec('DELETE FROM ' . $x); }`);
+        });
+        /* ═════════ 🔐 la photo d'un dossier confidentiel ou protégé, d'une lettre scellée : une seule règle pour toutes les sorties ═════════ */
+        const SEALED = /Papier (du|de|des)|r5-secret/, seal = (on) => php(on ? String.raw`require 'lib/bootstrap.php'; $p = db(); require_once 'lib/enquete_modeles.php'; enqm_ensure($p); require_once 'lib/tresors.php'; tresors_ensure($p); require_once 'lib/connexions.php'; cx_schema($p);
+foreach ([51 => ['du confidentiel', 1], 52 => ['du protégé', 3], 53 => ['de la lettre', 1], 54 => ['', 1], 55 => ['des deux dossiers', 1], 56 => ['de la piste', 1], 57 => ['du marqué', 1]] as $i => [$n, $who]) {
+    $f = $n === '' ? 'r5-jardin.jpg' : "r5-secret$i.jpg"; $im = imagecreatetruecolor(300, 200); imagefill($im, 0, 0, imagecolorallocate($im, 4 * ($i - 50), 90, 60)); imagejpeg($im, MEDIA_DIR . '/' . $f, 90);
+    $p->prepare("INSERT INTO media(id,title,media_type,filename) VALUES(?,?,'image',?)")->execute([$i, $n === '' ? 'Le jardin clos' : "Papier $n", $f]); $p->exec("INSERT INTO media_links(media_id,entity_type,entity_id) VALUES($i,'person',$who)");
+}
+$p->exec("INSERT INTO investigations(id,person_id,title) VALUES(51,1,'Recherche une'),(52,1,'Recherche deux'),(54,1,'Recherche trois'),(57,1,'Recherche quatre')");
+$p->exec("INSERT INTO investigation_conf(investigation_id,conf,lock_hash) VALUES(51,1,''),(52,0,'x')"); $p->exec("INSERT INTO element_visibility(entity_type,entity_id,confidential,masked) VALUES('investigation',57,1,0)");
+$p->exec("INSERT INTO investigation_media(investigation_id,media_id) VALUES(51,51),(52,52),(54,54),(51,55),(54,55),(57,57)");
+$p->exec("INSERT INTO investigation_items(id,investigation_id,kind,title) VALUES(51,51,'lead','Une piste')"); $p->exec("INSERT INTO investigation_item_links(investigation_item_id,entity_type,entity_id) VALUES(51,'media',56)");
+$p->exec("INSERT INTO tresor_items(id,kind,title,data_json,open_at) VALUES(51,'letter','Lettre','{\"media\":[53]}','2090-01-01')");` : `require 'lib/bootstrap.php'; $p = db(); foreach (['media WHERE id BETWEEN 51 AND 57', 'media_links WHERE media_id BETWEEN 51 AND 57', 'investigations WHERE id>50', 'investigation_conf WHERE investigation_id>50', 'investigation_media WHERE media_id>50', 'investigation_items WHERE id=51', 'investigation_item_links WHERE entity_id=56', 'tresor_items WHERE id=51', "element_visibility WHERE entity_type='investigation' AND entity_id=57"] as $x) { $p->exec('DELETE FROM ' . $x); }`);
+        const sealedOut = (r, what) => { assert.equal(r.status, 200, what + ' ' + r.text.slice(0, 200)); assert.doesNotMatch(r.text, SEALED, what); assert.match(r.text, /Le jardin clos|r5-jardin/, what + ' : la photo d’un dossier ordinaire'); };
+        seal(true);
+        for (const [what, out, mine] of [
+            ['GEDCOM « Pour partager »', 'export_gedcom&gedcom_version=7&share=1', 'export_gedcom&gedcom_version=7&share=0'],
+            ['GedZip', 'export_plus&format=gedzip&share=1', 'export_plus&format=gedzip&share=0'],
+            ['GedZip, sans rien préciser', 'export_plus&format=gedzip', null],
+            ['paquet Gramps .gpkg', 'export_plus&format=gpkg&share=1', 'export_plus&format=gpkg&share=0'],
+            ['Gramps .xml', 'export_plus&format=gramps&share=1', 'export_plus&format=gramps&share=0'],
+            ['médias .csv « Mode confidentialité »', 'export_csv&type=media&privacy=1', 'export_csv&type=media'],
+            ['tout en .csv « Mode confidentialité »', 'export_csv_global&privacy=1', 'export_csv_global']]) {
+            await t(`🔐 ${what} : ni photo d’un dossier confidentiel ou protégé, ni photo d’une lettre scellée${mine ? ' ; « tout, pour moi » les garde' : ''}`, async () => {
+                const read = async q => { const x = await get(q); if (/gpkg/.test(q) && x.status === 200) { const tar = zlib.gunzipSync(x.buf); x.text = tar.toString('latin1') + zlib.gunzipSync(tar.subarray(512)).toString('utf8'); } return x; }; // .gpkg : un .xml.gz dans une archive
+                sealedOut(await read(out), what);
+                if (mine) { const r = await read(mine); assert.equal(r.status, 200); for (const w of ['du confidentiel', 'du protégé', 'de la lettre', 'des deux dossiers', 'de la piste', 'du marqué']) assert.ok(r.text.includes('Papier ' + w), what + ', pour moi : ' + w); }
+            });
+        }
+        await t('🔐 📤 la copie pour la famille et « Publier » : ces photos restent ici, et le résumé dit combien', async () => {
+            sealedOut(await get('family_share_export'), '📤'); sealedOut(await get('fc_publish_export&photos=1'), 'Publier');
+            const s = (await get('family_share_preview')).json(); assert.equal((s.summary || s).media_skipped_sealed, 6);
+        });
+        await t('🔐 📦 un colis : ces photos n’y entrent pas, même demandées une par une', async () => {
+            const b = await post('colis_build', { src: 'media:51-52-53-54-55-56-57', to: 'Léa', from: 'Moi', message: '', opts: { notes: 1 }, consent: [] }), j = b.json(), token = j.token || j.result?.token; assert.ok(token, b.text.slice(0, 200));
+            for (let i = 0; i < 60; i++) { const s = await post('colis_step', { token }), x = s.json(), r = x.result || x; if (r.phase === 'done' || s.status !== 200) break; }
+            sealedOut(await get(`colis_dl&token=${token}&n=1`), 'colis');
+        });
+        await t('🔐 invité et consultation : ni sur la fiche, ni dans la galerie, ni par l’adresse du fichier ; « à partager » non plus ; chez soi, tout est là', async () => {
+            for (const q of ['person&id=1', 'list&type=media']) sealedOut(await get(q, guest), 'invité ' + q);
+            assert.doesNotMatch((await get('person&id=3', guest)).text, SEALED); sealedOut(await get('person&id=1&share=1'), 'fiche à partager');
+            for (const i of [51, 52, 53, 55, 56, 57]) { assert.equal((await call('GET', `/media/r5-secret${i}.jpg`, guest)).status, 404, 'invité, fichier ' + i); assert.equal((await call('GET', `/media/r5-secret${i}.jpg`, { cookie })).status, 200); }
+            assert.equal((await call('GET', '/media/r5-jardin.jpg', guest)).status, 200);
+            const mine = (await get('person&id=1')).text + (await get('list&type=media')).text; for (const w of ['du confidentiel', 'du protégé', 'de la lettre', 'des deux dossiers']) assert.ok(mine.includes('Papier ' + w), 'chez soi : ' + w);
+        });
+        await t('🔐 le site : ces photos n’y paraissent pas, même posées à la main dans une galerie', async () => {
+            const sv = await post('save_website', { name: 'Galerie', data: { ...site, settings: { title: 'Galerie', lang: 'fr' }, pages: [page('p1', 'Accueil', '<h1>Photos</h1><img src="media/r5-jardin.jpg" alt="Le jardin clos">' + [51, 52, 53, 55, 56, 57].map(i => `<img src="media/r5-secret${i}.jpg" alt="Vue ${i}">`).join('') )] } }), id = Number(sv.json().result?.id || sv.json().id); assert.ok(id, sv.text.slice(0, 200));
+            const z = await get('website_export&id=' + id); sealedOut(z, 'site .zip'); assert.equal(new Set(z.text.match(/images\/m\d+\.jpg/g) || []).size, 1, 'une seule image : le jardin');
+            sealedOut(await post('website_v5a', { id, mode: 'zip' }), 'site avancé');
+        });
+        await t('🔐 « Questions à un proche » et « Qui est sur cette photo ? » : le fichier envoyé part sans ces photos ni leur titre', async () => {
+            const ids = [51, 52, 53, 55, 56, 57, 54], idOf = r => { assert.equal(r.status, 200, r.text.slice(0, 200)); return Number((r.text.match(/"id": ?(\d+)/) || [])[1]); };
+            const q = idOf(await post('qp_write', { op: 'save', title: 'Souvenirs', recipient_text: 'Léa', recipient: '', questions: ids.map(i => ({ text: 'Et là ?', kind: 'photo', media_id: i })) }));
+            const a = idOf(await post('pa_write', { op: 'save', title: 'Qui est-ce ?', media_ids: ids, faces: ids.map(i => ({ media_id: i, x: 10, y: 10, w: 20, h: 20 })), names: [] }));
+            for (const [w, id] of [['qp_write', q], ['pa_write', a]]) { const r = await post(w, { op: 'render', id, mode: 'file' }); sealedOut(r, w); assert.equal((r.text.match(/data:image/g) || []).length, 1, w + ' : une seule photo jointe'); assert.match(r.text, /pas pu être jointe/); }
+        });
+        await t('🔐 livre de famille « Mode confidentialité », musée et présentation : ces photos restent ici', async () => {
+            const book = await get('export_family_book&format=html&privacy=1'); sealedOut(book, 'livre'); assert.match((await get('export_family_book&format=html')).text, /Papier du confidentiel/);
+            const mid = (await get('museums')).json().museums[0].id; php(`require 'lib/bootstrap.php'; $p = db(); foreach ([51, 53, 54] as $m) { $p->exec("INSERT INTO museum_items(room_id,kind,media_id,title) SELECT id,'photo',$m,'' FROM museum_rooms WHERE museum_id=${mid} ORDER BY id LIMIT 1"); }`);
+            for (const f of ['lcnda', 'site']) { const r = await get(`museum_export&id=${mid}&format=${f}`); assert.equal(r.status, 200); assert.doesNotMatch(r.text, SEALED, 'musée ' + f); }
+            php("require 'lib/bootstrap.php'; db()->exec('DELETE FROM museum_items WHERE media_id>50');");
+            const d = (await post('keynote_v5a_privacy', { ids: [1], files: ['r5-secret51.jpg', 'r5-secret52.jpg', 'r5-secret53.jpg', 'r5-jardin.jpg'] })).json(); assert.deepEqual([...d.refused].sort(), ['r5-secret51.jpg', 'r5-secret52.jpg', 'r5-secret53.jpg']);
+        });
+        seal(false);
         await t('📊 un diagramme qui sort : ni nom, ni date d’une personne cachée ; les autres lignes entières', async () => {
             const spec = { kind: 'timeline', viv: 1, o: { title: 'Autour de Hélène DURAND' }, rows: [{ name: 'Hélène DURAND', start: '3 mai 1985', end: '', job: 'Dentiste' }, { name: 'Louis MAZAUD', start: '1850', end: '1920', note: 'Vu par Helene Durand' }, { name: 'H. D.', pid: 4, start: '1985' }] };
             const r = await post('keynote_v5a_privacy', { diagram: spec }); assert.equal(r.status, 200, r.text.slice(0, 200)); const d = r.json().diagram;
             clean(JSON.stringify(d), 'diagramme'); assert.doesNotMatch(JSON.stringify(d), /1985|Dentiste|H\. D\./); assert.equal(d.rows.length, 3); assert.equal(d.rows[1].name, 'Louis MAZAUD'); assert.equal(d.rows[1].start, '1850');
+        });
+        await t('📊 « les contradictions entre sources » à partager : jamais la date ni le lieu de naissance d’un vivant, même sans son nom', async () => {
+            php(`require 'lib/bootstrap.php'; $p = db(); foreach ([[901, 4, '7 juin 1986', 1986], [902, 3, '1851', 1851]] as [$i, $w, $d, $y]) { $p->exec("INSERT INTO events(id,scope,person_id,event_type_id,date_text,year,sort_date,place_id) SELECT $i,'person',$w,id,'$d',$y,'$y',1 FROM event_types WHERE gedcom_tag='BIRT' LIMIT 1"); }`);
+            const r = await get('diagram_lot17&what=contradictions&share=1'); assert.equal(r.status, 200); assert.doesNotMatch(r.text, /198[56]|Personne vivante/); assert.match(r.text, /Louis MAZAUD/);
+            assert.match((await get('diagram_lot17&what=contradictions')).text, /3 mai 1985/); // à l'écran, chez soi
+            php(`require 'lib/bootstrap.php'; db()->exec('DELETE FROM events WHERE id IN (901,902)');`);
         });
         await t('🎬 films : la carte de la vie et les modèles du Studio ne nomment, ne datent ni ne comptent une personne cachée', async () => {
             php(`require 'lib/bootstrap.php'; $p = db(); $p->exec("INSERT INTO families(id,partner1_id,partner2_id) VALUES(9,3,4)"); $p->exec("INSERT INTO events(scope,family_id,event_type_id,date_text,year,sort_date,place_id) SELECT 'family',9,id,'3 mai 1910',1910,'1910-05-03',1 FROM event_types WHERE gedcom_tag='MARR' LIMIT 1");`);

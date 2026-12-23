@@ -19,7 +19,7 @@
         key: 'yams', short: 'Yams', icon: '🎲', label: '🎲 Yams', title: 'Yams', eyebrow: 'YAMS',
         desc: 'Le Yams (Yahtzee) : 5 dés, 3 lancers et la feuille de marque complète avec la prime. Seul, à plusieurs sur le même écran ou contre l’ordinateur.',
         rulesHint: 'Lance, garde les dés qui t’intéressent, relance deux fois au plus, puis remplis une case. Les règles complètes sont dans le « ? » de la partie.',
-        namePh: 'Ex : Le Yams de Noël', fieldsTitle: 'La feuille',
+        namePh: 'Ex : Le Yams de Noël', get fieldsTitle() { return i18n('La feuille', {ctx: 'yams'}); },
         scope: false, players: {min: 1, max: 4, def: 2},
         playerExtra: i => ({ai: i === 0 ? '' : 'moyen'}),
         defaults: () => ({variant: 'fr', names: true, hints: 3}),

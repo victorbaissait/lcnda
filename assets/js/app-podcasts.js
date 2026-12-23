@@ -433,7 +433,7 @@
     async function fillWidget(box) {
         const lim = Math.max(1, Math.min(30, Number(box.dataset.limit) || 6));
         try { await loadLib(); const l = (await papi('new', {limit: lim})).episodes; box._eps = l;
-            box.innerHTML = l.length ? `<ul class="pc-eps is-w">${l.map(e => epRow(e)).join('')}</ul>` : (A().emptyState ? A().emptyState({icon: '🎧', text: T('Aucun nouvel épisode.'), action: ro() ? null : {label: T('⤒ Importer un podcast…'), attrs: 'data-pc-wimport'}}) : `<p class="muted">${esc(T('Aucun nouvel épisode.'))}</p>`);
+            box.innerHTML = l.length ? `<ul class="pc-eps is-w">${l.map(e => epRow(e)).join('')}</ul>` : (A().emptyState ? A().emptyState({icon: '🎧', text: T('Aucun nouvel épisode.'), action: ro() ? null : {label: T('⤒ Importer un podcast…'), attrs: 'data-pc-wimport'}}) : `${window.LCNDA_APP.empty(T('Aucun nouvel épisode.'))}`);
         } catch (err) { box.innerHTML = `<p class="muted">${esc(err.message)}</p>`; }
     }
     ext.dashboard = ext.dashboard || {}; ext.dashboardConfig = ext.dashboardConfig || {};
@@ -478,7 +478,7 @@
     async function drawHost(h) {
         const [type, id] = h.dataset.pcHost.split(':'), tok = h._tok = (h._tok || 0) + 1; let l = null, html = '';
         try { await loadLib(); l = (await papi('links', {type, target_id: Number(id)})).episodes;
-            html = `${l.length ? `<ul class="pc-eps is-w">${l.map(e => epRow(e)).join('')}</ul>` : `<p class="muted">${esc(T('Aucun épisode rattaché.'))}</p>`}${ro() ? '' : `<p class="pc-row no-export"><button type="button" class="button small secondary" data-pc-hostimp>⤒ ${esc(T('Importer un podcast…'))}</button></p>`}`;
+            html = `${l.length ? `<ul class="pc-eps is-w">${l.map(e => epRow(e)).join('')}</ul>` : `${window.LCNDA_APP.empty(T('Aucun épisode rattaché.'))}`}${ro() ? '' : `<p class="pc-row no-export"><button type="button" class="button small secondary" data-pc-hostimp>⤒ ${esc(T('Importer un podcast…'))}</button></p>`}`;
         } catch (err) { html = `<p class="muted">${esc(err.message)}</p>`; }
         if (tok !== h._tok) return; // un dessin plus récent est en route
         h._eps = l; h.innerHTML = html; h._after?.(l);

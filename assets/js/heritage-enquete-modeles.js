@@ -345,7 +345,7 @@
         const paint = () => {
             const list = all({withHidden: true}), mines = list.filter(t => t.src === 'mine');
             const fam = f => { const ts = list.filter(t => t.src === 'builtin' && t.fam === f.id); return ts.length ? `<details class="enqm-fam" data-enqm-fam="${esc(f.id)}"><summary><span aria-hidden="true">${esc(f.i)}</span> ${esc(T(f.n))} <small>· ${ts.length}</small></summary><ul class="enqm-rows">${ts.map(row).join('')}</ul></details>` : ''; };
-            body.innerHTML = `<section class="enqm-grp is-mine" data-enqm-grp="mine"><h3>🧩 ${esc(T('Mes modèles'))} <small>· ${mines.length}</small></h3>${mines.length ? `<ul class="enqm-rows">${mines.map(row).join('')}</ul>` : `<p class="muted">${esc(T('Aucun modèle à toi pour l’instant : ＋ Créer un modèle, ou « 🗂 Enregistrer comme modèle » depuis une enquête.'))}</p>`}</section>
+            body.innerHTML = `<section class="enqm-grp is-mine" data-enqm-grp="mine"><h3>🧩 ${esc(T('Mes modèles'))} <small>· ${mines.length}</small></h3>${mines.length ? `<ul class="enqm-rows">${mines.map(row).join('')}</ul>` : `${window.LCNDA_APP.empty(T('Aucun modèle à toi pour l’instant : ＋ Créer un modèle, ou « 🗂 Enregistrer comme modèle » depuis une enquête.'))}`}</section>
                 ${GROUPS.map(([g, ic, n]) => `<section class="enqm-grp" data-enqm-grp="${g}"><h3>${ic} ${esc(T(n))}</h3>${DATA.fams.filter(f => f.g === g).map(fam).join('')}</section>`).join('')}<p class="muted" data-enqm-none hidden>${esc(T('Aucun modèle ne correspond.'))}</p>`;
             if (q.value) filterList(body, q.value);
         };

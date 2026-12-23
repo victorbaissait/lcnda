@@ -144,7 +144,7 @@
     const MESK = [['creation', 'Création'], ['reprise', 'Reprise'], ['adaptation', 'Adaptation'], Object.defineProperty(['lecture', 'Lecture'], 1, {get: () => i18n('Lecture', {ctx: 'theatre'})}), ['captation', 'Captation'], ['autre', 'Autre']];
     OE.make({key: 'o_piece', icon: '🎭', label: 'Pièce de théâtre', many: 'Pièces de théâtre', fem: true, fam: 'stage', chain: 'Pièce → mises en scène → représentations → tournées', dateLabel: 'Écrite',
         eyebrow: it => ['Pièce de théâtre', it.data?.genre].filter(Boolean).join(' · '),
-        main: [['author', 'Auteur', 'person', {roleWord: 'auteur'}], ['coauthors', 'Coauteurs, adaptateurs', 'people', {h: 1, rolePh: 'adaptation, d’après…'}], ['genre', 'Genre', 'text', {ph: 'comédie dramatique'}], ['acts', 'Actes', 'number'],
+        main: [['author', 'Auteur', 'person', {roleWord: 'auteur'}], ['coauthors', 'Coauteurs, adaptateurs', 'people', {h: 1, rolePh: 'adaptation, d’après…'}], ['genre', 'Genre', 'text', {ph: 'comédie dramatique', ctx: 'oeuvre'}], ['acts', 'Actes', 'number'],
             ['ncharacters', 'Personnages', 'o_inline', {view: 'o_nchar'}], ['language', 'Langue', 'text', {h: 1, ph: 'français, occitan…'}], ['published', 'Publiée', 'item', {kinds: ['book']}], ['adapted', 'Adaptée', 'items', {kinds: ['film', 'o_emission_radio', 'o_feuilleton', 'o_emission_tv']}],
             ['rights', 'Droits (SACD…)', 'text', {h: 1}], ['manuscript', 'Manuscrit, tapuscrit', 'document', {h: 1}]],
         photos: [['affiche', 'Affiche'], ['scene', 'Photo de scène'], ['manuscrit', 'Manuscrit'], ['programme', 'Programme'], ['autre', 'Autre']],

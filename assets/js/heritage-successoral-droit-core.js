@@ -236,7 +236,7 @@
         const found = String(text || '').split(/\n+/).map(l => { const m = l.match(/(\d+)\s*\/\s*(\d+)|(\d+(?:[.,]\d+)?)\s*%|(moiti[eé]|tiers|quart|totalit[eé]|tout)/i), w = {moitie: '1/2', tiers: '1/3', quart: '1/4', totalite: '1', tout: '1'};
             const fr = !m ? null : m[1] ? str(F(BigInt(m[1]), BigInt(m[2]))) : m[3] ? null : w[foldName(m[4])] || null, pc = m && m[3] ? Number(m[3].replace(',', '.')) : null;
             return {line: l.trim(), name: foldName(l.replace(/\d+\s*\/\s*\d+|\d+(?:[.,]\d+)?\s*%/g, '')), fr, pc}; }).filter(x => x.line);
-        const out = rows.filter(r => r.share !== '0').map(r => { const n = foldName(r.name), words = n.split(' ').filter(w => w.length > 2);
+        const out = recoivent(rows).map(r => { const n = foldName(r.name), words = n.split(' ').filter(w => w.length > 2);
             const hit = found.find(f => words.length && words.every(w => f.name.includes(w)));
             const ok = hit ? (hit.fr ? hit.fr === r.share : hit.pc !== null ? Math.abs(hit.pc - num(parse(r.share)) * 100) < .02 : null) : null;
             return {id: r.id, name: r.name, share: r.share, act: hit ? (hit.fr || (hit.pc !== null ? `${hit.pc} %` : '?')) : '', state: !hit ? 'missing' : ok === null ? 'unknown' : ok ? 'same' : 'diff'}; });

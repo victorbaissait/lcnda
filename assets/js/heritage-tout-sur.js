@@ -570,9 +570,11 @@
         try { const h = A().personBlockSettings?.(pid)?.hidden || [], labels = Object.fromEntries((A().defaultPersonBlocks || []).map(b => b)); return h.filter(k => k !== BLOCK[0] && labels[k] && ext.personBlocks?.[k]).map(k => [k, labels[k]]); } catch (_) { return []; }
     }
     function showBlock(pid, key, redraw) {
-        const s = A().personBlockSettings?.(pid); if (!s) return; const before = JSON.parse(JSON.stringify(s));
+        const s = A().personBlockSettings?.(pid); if (!s) return;
         s.hidden = s.hidden.filter(k => k !== key); A().savePersonBlockSettings?.(s, pid);
-        A().undoToast?.(T('👁 Remis sur sa fiche.'), {undo: () => { A().savePersonBlockSettings?.(before, pid); redraw?.(); }}); redraw?.();
+        A().undoToast?.(T('👁 Remis sur sa fiche.'), {undo: () => { // ce bloc seulement : ce qui a été changé depuis sur la fiche reste
+            const now = A().personBlockSettings?.(pid); if (!now) return; if (!now.hidden.includes(key)) { now.hidden = [...now.hidden, key]; A().savePersonBlockSettings?.(now, pid); } redraw?.();
+        }}); redraw?.();
     }
     /** subject = {person?: id, place?: lieu, year?: n, only?: [ids]} ; host : l'endroit du rapport ; o.focus = 'missing' */
     async function renderReport(host, subject, o = {}) {

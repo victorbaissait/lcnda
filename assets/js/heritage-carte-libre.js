@@ -1296,7 +1296,21 @@
             help: 'Comme un logiciel de dessin : calques, styles tout faits, textes et annotations, sur les lieux de ta famille.',
             sample: () => ({...blank(), kind: KIND, o: {}}),
             render: (s, W) => { const ss = normalize(s); const w = Math.max(200, Math.round(W)), h = Math.round(w * ss.view.height / ss.view.width); return {svg: renderSync(s, {width: w, height: h, data: s.__cl}), h}; },
-            resolve: async s0 => { let s = s0; if (SEP()?.loose(s)) { s = clone(s); await SEP().hydrate(s); } return {...s, __cl: normalize(s).frozen?.data ? null : await collect(s)}; },
+            /** ro.share : ce qui sort de l'app (image, PDF, film, panier…), figé, sans les personnes vivantes ni confidentielles ; si la vérification échoue, une carte sans calque */
+            resolve: async (s0, ro = {}) => {
+                try {
+                    let s = s0; if (SEP()?.loose(s)) { s = clone(s); await SEP().hydrate(s); }
+                    if (ro.share) return {...s, ...(await ext.carteLibreExport.prepare(s)).spec, kind: s.kind, __cl: null};
+                    return {...s, __cl: normalize(s).frozen?.data ? null : await collect(s)};
+                } catch (e) { if (!ro.share) throw e; console.error(e); const {frozen, __cl, ...rest} = s0; void frozen; void __cl; return {...rest, layers: []}; }
+            },
+            /** 🔒 la Spec telle qu'elle part dans un fichier : les données rangées dedans, sans ces personnes (un calque lié ne garde que le nom de sa source) */
+            sansVivants: async s0 => {
+                const s = clone(s0), clean = async d => (await ext.carteLibreExport.cleanData(d)).data, own = (s.layers || []).filter(L => L?.data?.features); delete s.__cl;
+                if (s.frozen?.data) s.frozen.data = await clean(s.frozen.data);
+                if (own.length) { const d = await clean(Object.fromEntries(own.map(L => [L.id, L.data]))); own.forEach(L => { L.data = d[L.id]; }); }
+                return s;
+            },
             openTool, describe: s => T('Carte à dessiner : {n} calques.', {n: (s.layers || []).length})};
         return true;
     }

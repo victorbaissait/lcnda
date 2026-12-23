@@ -27,7 +27,7 @@ function fc_publish_build(PDO $pdo, array $q): array
     if (!function_exists('family_share_build')) { require_once __DIR__ . '/family_share.php'; }
     if (function_exists('private_events_shadow') && !private_events_shadow($pdo)) { throw new RuntimeException('Les événements confidentiels n’ont pas pu être retirés : rien n’a été fabriqué.'); }
     require_once __DIR__ . '/visibilite.php'; // 🔒 🙈 ni élément confidentiel ni image masquée en ligne
-    if (!vis_shadow($pdo, true, true)) { throw new RuntimeException('Les éléments confidentiels n’ont pas pu être retirés : rien n’a été fabriqué.'); }
+    if (!vis_shadow($pdo, true, true, false)) { throw new RuntimeException('Les éléments confidentiels n’ont pas pu être retirés : rien n’a été fabriqué.'); } // (les photos des dossiers 🔐 et des lettres scellées : family_share_build les retire et les compte)
     $saved = $_GET['death_cutoff_year'] ?? null; unset($_GET['death_cutoff_year']);
     try {
         $o = fs_options(['living' => 'hide', 'photos' => !empty($q['photos']) && $q['photos'] !== '0' ? '1' : '0', 'docs' => '0', 'notes' => '0', 'title' => is_string($q['title'] ?? null) ? $q['title'] : '', 'crit' => is_scalar($q['crit'] ?? null) ? (string) $q['crit'] : '']); // « personnes qui répondent à des critères »
@@ -64,7 +64,7 @@ function fc_publish_dispatch(PDO $pdo, string $action): never
             $files["photos/m{$f['n']}.jpg"] = $big; $files["photos/t{$f['n']}.jpg"] = $small;
         }
         $files['arbre.json'] = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
-        $manifest = ['format' => FC_PUB_FORMAT, 'version' => FC_PUB_VERSION, 'publication' => $token, 'made' => gmdate('c', fc_now()), 'title' => (string) $data['title'], 'counts' => $counts,
+        $manifest = ['format' => FC_PUB_FORMAT, 'version' => FC_PUB_VERSION, 'publication' => $token, 'made' => gmdate('c', fc_now()), 'title' => (string) $data['title'], 'counts' => array_diff_key($counts, ['living_left_home' => 1, 'private_left_home' => 1]), // combien restent ici : dans l'aperçu seulement
             'files' => array_map(static fn(string $b) => ['sha256' => hash('sha256', $b), 'size' => strlen($b)], $files),
             'boite' => ['format' => FC_BOX_FORMAT, 'version' => FC_PUB_VERSION, 'kinds' => ['fait', 'note', 'personne'], 'fields' => array_keys(FC_FIELDS), 'relations' => FC_RELATIONS]];
         foreach ($files as $n => $b) { $zip->addFromString($n, $b); }

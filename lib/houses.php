@@ -288,11 +288,27 @@ function house_model_file(PDO $pdo, int $id): never
     readfile($path); exit;
 }
 
+/** Ces fichiers sont rangés ensemble pour toutes les généalogies de l'ordinateur : l'objet d'une copie remise à côté est aussi celui de la première. Une autre généalogie s'en sert-elle ? (illisible : oui, dans le doute le fichier reste) */
+function house_model_used_elsewhere(string $file): bool
+{
+    require_once __DIR__ . '/sauvegarde_auto.php';
+    foreach (sa_targets(true) as $t) {
+        if ($t['db'] === DB_PATH) { continue; }
+        try {
+            $c = new PDO('sqlite:' . $t['db'], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+            if (!$c->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='house_models'")->fetchColumn()) { continue; }
+            $s = $c->prepare('SELECT 1 FROM house_models WHERE filename=?'); $s->execute([$file]);
+            if ($s->fetchColumn()) { return true; }
+        } catch (Throwable) { return true; }
+    }
+    return false;
+}
+
 function delete_house_model(PDO $pdo, array $data): array
 {
     houses_ensure($pdo);
     $s = $pdo->prepare('SELECT filename FROM house_models WHERE id=?'); $s->execute([safe_int($data['id'] ?? 0)]); $f = $s->fetchColumn();
-    if ($f) { @unlink(house_models_dir() . '/' . basename((string) $f)); }
+    if ($f && !house_model_used_elsewhere((string) $f)) { @unlink(house_models_dir() . '/' . basename((string) $f)); }
     $pdo->prepare('DELETE FROM house_models WHERE id=?')->execute([safe_int($data['id'] ?? 0)]);
     return ['ok' => true];
 }

@@ -205,11 +205,11 @@ function colis_person_state(PDO $pdo, int $pid): string
 function colis_media_why(PDO $pdo, int $mid, array $masked, array $sealed): string
 {
     if (isset($masked[$mid])) { return 'image masquée'; }
-    if (function_exists('vis_item_blocked') && vis_item_blocked($pdo, 'media', $mid)) { return 'confidentiel'; }
     if ($sealed && colis_has_table($pdo, 'investigation_media')) {
         $s = $pdo->prepare('SELECT investigation_id FROM investigation_media WHERE media_id=?'); $s->execute([$mid]);
         foreach ($s->fetchAll(PDO::FETCH_COLUMN) as $iid) { if (isset($sealed[(int) $iid])) { return 'dossier confidentiel ou protégé'; } }
     }
+    if (function_exists('vis_item_blocked') && vis_item_blocked($pdo, 'media', $mid)) { return 'confidentiel'; } // (aussi : jointe à une lettre encore scellée)
     $s = $pdo->prepare("SELECT entity_type, entity_id FROM media_links WHERE media_id=? AND entity_type IN ('person','event') LIMIT 300"); $s->execute([$mid]);
     foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $l) {
         if ($l['entity_type'] === 'person' && colis_person_state($pdo, (int) $l['entity_id']) === 'private') { return 'fiche confidentielle'; }

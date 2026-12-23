@@ -109,7 +109,7 @@ function cp8_names(PDO $pdo): array
         $k = cp8_fold((string) $p['last_name']); $names[$k] ??= ['name' => mb_substr(trim((string) $p['last_name']), 0, 80), 'n' => 0]; $names[$k]['n']++;
     }
     $gl = []; foreach ($groups as $id => $n) { $gl[] = ['id' => $id, 'name' => $gname[$id], 'n' => $n]; }
-    usort($gl, static fn($a, $b) => strcasecmp($a['name'], $b['name']));
+    usort($gl, static fn($a, $b) => fold_cmp((string) $a['name'], (string) $b['name']));
     $nl = array_values($names); usort($nl, static fn($a, $b) => $b['n'] <=> $a['n'] ?: strcmp($a['name'], $b['name']));
     return ['groups' => array_slice($gl, 0, 400), 'names' => array_slice($nl, 0, 60)];
 }

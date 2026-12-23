@@ -101,6 +101,7 @@ const put = (d, rel, text) => { const f = path.join(d, 'media', rel); fs.mkdirSy
       assert.equal(r.data.stats.sealed_unreadable, 4); assert.ok(/chiffrés/.test(r.data.stats.warnings.join(' ')), 'dit à l’ouverture');
       await s.login();
       const before = sealed(b); assert.equal(before, sealed(a), 'les textes chiffrés sont dans la sauvegarde, tels quels');
+      assert.equal((await s.get('autobackup_status')).data.sealed, 0, 'aucun ne se relit ici : la page des sauvegardes ne dit pas « ils ne se relisent qu’ici »'); assert.equal((await s.get('inat3', { op: 'lan' })).data.sealed, 0, 'l’envoi vers un autre ordinateur non plus');
       const j = (await s.get('carnets_vie', { op: 'all', carnet: 'journal' })).data.items[0]; assert.equal(j.unreadable, true); assert.equal(j.title, '');
       for (const body of [{ op: 'save', id: id.journal, title: '', data: {} }, { op: 'done', id: id.rappel, done: true }]) { const x = await s.post('carnets_vie_write', body); assert.equal(x.status, 422, JSON.stringify(x.data)); assert.match(x.data.error, /autre ordinateur/); }
       const sp = await s.get('carnets_vie', { op: 'spot', id: id.coin }); assert.match(String(sp.data.error), /autre ordinateur/, 'pas « Aucune position gardée »');
@@ -114,7 +115,7 @@ const put = (d, rel, text) => { const f = path.join(d, 'media', rel); fs.mkdirSy
     fs.copyFileSync(path.join(a, '.mes-cles.key'), path.join(b, '.mes-cles.key'));
     await withServer(b, async s => {
       assert.equal((await s.get('carnets_vie', { op: 'all', carnet: 'journal' })).data.items[0].data.text, 'Un mot à moi');
-      assert.equal((await s.get('gia', { op: 'page', kind: 'funeral' })).data.data.place, 'Le Puy');
+      assert.equal((await s.get('gia', { op: 'page', kind: 'funeral' })).data.data.place, 'Le Puy'); assert.equal((await s.get('autobackup_status')).data.sealed, 4);
     });
   });
   await step('Coin secret : « ↶ Annuler » remet la position d’avant (déplacée, enlevée, ajoutée)', async () => {
@@ -264,6 +265,78 @@ const put = (d, rel, text) => { const f = path.join(d, 'media', rel); fs.mkdirSy
         assert.equal(q(d, `SELECT count(*) n FROM ${table} WHERE id=${kind === 'person' ? 2 : 1}`)[0].n, 1, kind); assert.deepEqual(q(d, 'SELECT date_text, place_id FROM events WHERE id=1'), [{ date_text: '1850', place_id: null }], kind + ' : la naissance est là, sans son lieu');
       });
     }
+  });
+  await step('Photo ou source supprimée, puis l’un de ses rattachements : « ↺ Restaurer », « ↶ Annuler » et ⌘Z la remettent avec ceux qui restent, et le disent', async () => {
+    const seed = `$t=(int)$pdo->query("SELECT id FROM event_types WHERE gedcom_tag='BIRT' LIMIT 1")->fetchColumn(); $pdo->exec("INSERT INTO media(title,filename) VALUES('Photo A','a.jpg')"); $pdo->exec("INSERT INTO sources(title) VALUES('Registre A')");
+        $pdo->exec("INSERT INTO events(scope,person_id,event_type_id,date_text,year) VALUES('person',1,$t,'1850',1850)"); $pdo->exec("INSERT INTO media_links(media_id,entity_type,entity_id) VALUES(1,'person',1),(1,'event',1)"); $pdo->exec("INSERT INTO source_links(source_record_id,entity_type,entity_id) VALUES(1,'person',1),(1,'event',1)");`;
+    const last = (d, k) => q(d, `SELECT max(id) n FROM change_log WHERE action='delete' AND entity_type='${k}'`)[0].n;
+    const sql = (d, code) => php(d, `$c=new PDO('sqlite:'.$argv[1]); $c->exec('PRAGMA foreign_keys=ON'); $c->exec($argv[2]);`, [path.join(d, 'genealogy.sqlite'), code]);
+    for (const [kind, del, body, table, links] of [['media', 'delete_media', { media_id: 1 }, 'media', 'media_links'], ['source', 'delete_source', { id: 1, link_id: 0 }, 'sources', 'source_links']]) {
+      for (const [how, gone, back] of [
+        ['↺ Restaurer', (s, d) => s.post('delete_event', { id: 1 }), (s, d) => s.post('restore_change', { id: last(d, kind) })],
+        ['↶ Annuler', (s, d) => s.post('delete_event', { id: 1 }), s => s.post('restore_last_delete', { entity_type: kind, entity_id: 1 })],
+        ['⌘Z', (s, d) => sql(d, 'DELETE FROM events WHERE id=1'), async (s, d) => { const c = (await s.get('undo_candidate')).data; assert.equal(c.available, true, JSON.stringify(c)); const r = await s.post('undo_change', { id: c.id }); return { status: r.status, data: { result: r.data.result?.result } }; }], // l’événement parti sans une ligne de plus dans le journal : la photo est la dernière suppression
+      ]) {
+        const d = base('ratt', seed); put(d, 'a.jpg', 'x'); const what = `${kind}, ${how} : `;
+        await withServer(d, async s => {
+          assert.equal((await s.post(del, body)).status, 200); await gone(s, d);
+          const row = (await s.get('changes')).data.changes.find(x => Number(x.id) === last(d, kind)); assert.ok(row.restore_available && !row.restore_blocked, what + 'le journal propose « Restaurer »');
+          const r = await back(s, d); assert.equal(r.status, 200, what + JSON.stringify(r.data)); assert.equal(r.data.result.skipped, 1, what + 'un rattachement laissé de côté, et dit');
+          assert.equal(q(d, `SELECT count(*) n FROM ${table}`)[0].n, 1, what); assert.deepEqual(q(d, `SELECT entity_type, entity_id FROM ${links}`), [{ entity_type: 'person', entity_id: 1 }], what + 'le rattachement qui reste');
+        });
+      }
+    }
+    // plus aucune fiche : la photo et la source reviennent seules
+    const d = base('ratt-seule', seed);
+    await withServer(d, async s => {
+      for (const [a, b] of [['delete_media', { media_id: 1 }], ['delete_source', { id: 1, link_id: 0 }], ['delete_person', { id: 1 }]]) assert.equal((await s.post(a, b)).status, 200);
+      for (const k of ['media', 'source']) { const r = await s.post('restore_change', { id: last(d, k) }); assert.equal(r.status, 200, k + JSON.stringify(r.data)); assert.equal(r.data.result.skipped, 2, k); }
+      assert.deepEqual(q(d, `SELECT (SELECT count(*) FROM media) m, (SELECT count(*) FROM sources) s, (SELECT count(*) FROM media_links) + (SELECT count(*) FROM source_links) l`), [{ m: 1, s: 1, l: 0 }]);
+    });
+    // ce qui ne peut pas exister sans sa cible reste refusé, avec sa raison : la note et l’événement d’une personne supprimée, une citation seule
+    const e = base('ratt-non', seed + ` $pdo->exec("INSERT INTO notes(entity_type,entity_id,title,body) VALUES('person',1,'Souvenir','un')");`);
+    await withServer(e, async s => {
+      const cite = q(e, `SELECT id FROM source_links WHERE entity_type='event'`)[0].id;
+      for (const [a, b] of [['delete_note', { id: 1 }], ['delete_source', { id: 1, link_id: cite }], ['delete_event', { id: 1 }], ['delete_person', { id: 1 }]]) assert.equal((await s.post(a, b)).status, 200, a);
+      for (const k of ['note', 'source', 'event']) assert.equal((await s.post('restore_change', { id: last(e, k) })).status, 422, k);
+      assert.deepEqual(q(e, `SELECT (SELECT count(*) FROM notes) n, (SELECT count(*) FROM events) e, (SELECT count(*) FROM source_links WHERE entity_type='event') c`), [{ n: 0, e: 0, c: 0 }]);
+    });
+    // rien ne manque : rien n’est dit
+    const f = base('ratt-tout', seed);
+    await withServer(f, async s => { for (const [k, a, b] of [['media', 'delete_media', { media_id: 1 }], ['source', 'delete_source', { id: 1, link_id: 0 }]]) { await s.post(a, b); const r = await s.post('restore_last_delete', { entity_type: k, entity_id: 1 }); assert.equal(r.data.result.skipped, 0, k); } });
+  });
+  await step('« ↶ Annuler », ⌘Z, l’historique d’une fiche et les suppressions en nombre disent à l’écran ce qui n’est pas revenu', async () => {
+    const js = f => fs.readFileSync(path.join(APP, 'assets/js', f), 'utf8'), app = js('app.js'), cut = (src, head, end = '\n    }\n') => { const a = src.indexOf(head); return a < 0 ? '' : src.slice(a, src.indexOf(end, a) + end.length); };
+    const said = []; let answer = {};
+    const P = new Function('toast', 'api', 'i18n', 'plural', 'setModule', 'state', ['function undoToast(', 'function undoDelete(', 'function restoreLeftText(', 'async function undoLastChangeNow('].map(h => cut(app, h)).join('') + 'return { undoDelete, undoLastChangeNow };')(
+      (m, k, o) => { said.push(m); return o; }, async a => a === 'undo_candidate' ? { available: true, mode: 'restore', id: 1, summary: 'Suppression de la photo' } : answer[a], (t, v = {}) => t.replace(/\{(\w+)\}/g, (_, k) => v[k]), (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`, () => {}, {});
+    for (const [skipped, left] of [[0, ''], [1, '. 1 élément n’a pas pu être remis (un élément lié a été supprimé depuis).'], [2, '. 2 éléments n’ont pas pu être remis (un élément lié a été supprimé depuis).']]) {
+      answer = { restore_last_delete: { ok: true, result: { skipped } }, undo_change: { ok: true, result: { undone: 'Suppression de la photo', result: { skipped } } } };
+      await P.undoDelete({ type: 'media', id: 1, message: 'Photo supprimée' }).action.run(); assert.equal(said.at(-1), '↶ Annulé : « Photo supprimée »' + left);
+      await P.undoLastChangeNow(); assert.equal(said.at(-1), '↶ Annulé : « Suppression de la photo »' + left);
+    }
+    assert.match(app, /restoreDoneText\(await api\('restore_change', \{\}, \{method: 'POST', body: \{id: button\.dataset\.personHistoryRestore\}\}\)\)/);
+    for (const [file, name, end] of [['app-sources-liste.js', 'deleteSources', '\n    }\n'], ['app-sources-liste.js', 'deleteNotes', '\n        }\n'], ['heritage-onglets-documents.js', 'deleteMany', '\n    }\n']]) {
+      let back; const none = async () => {}, A = () => ({ toast() {}, api: async () => ({ result: { skipped: 1 } }), undoToast: (m, o) => { back = o; } });
+      await new Function('A', 'T', 'plural', 'toast', 'reload', 'load', 'reloadAll', 'docsOf', 'render', 'cur', cut(js(file), `async function ${name}(`, end) + `return ${name};`)(A, t => t, n => n, none, none, none, none, l => l.map(id => ({ id, title: 'A' })), none, 9)([1, 2]);
+      assert.deepEqual(await back.undo(), { left: 2 }, name);
+    }
+  });
+  await step('Citation retirée d’une source qui sert encore ailleurs : « ↶ Annuler » remet celle-là, au lieu de dire « Déjà remis »', async () => {
+    const d = base('cite', `$t=(int)$pdo->query("SELECT id FROM event_types WHERE gedcom_tag='BIRT' LIMIT 1")->fetchColumn(); $pdo->exec("INSERT INTO sources(title) VALUES('Registre A')"); $pdo->exec("INSERT INTO events(scope,person_id,event_type_id,date_text,year) VALUES('person',1,$t,'1850',1850)");
+      $pdo->exec("INSERT INTO source_links(source_record_id,entity_type,entity_id,page) VALUES(1,'person',1,'3'),(1,'event',1,'7'),(1,'person',2,'9')");`);
+    const cites = () => q(d, 'SELECT * FROM source_links ORDER BY id'), before = cites(), pages = () => cites().map(c => c.page).join(' ');
+    await withServer(d, async s => {
+      const cut = id => s.post('delete_source', { id: 1, link_id: id }), undo = id => s.post('restore_last_delete', { entity_type: 'source', entity_id: 1, link_id: id }).then(r => { assert.equal(r.status, 200, JSON.stringify(r.data)); return r.data.result; });
+      await cut(2); assert.equal(pages(), '3 9'); assert.ok(!(await undo(2)).already, 'pas « Déjà remis »'); assert.deepEqual(cites(), before); assert.equal((await undo(2)).already, true, 'un deuxième « ↶ Annuler » : déjà remis'); assert.deepEqual(cites(), before);
+      await cut(2); await cut(3); assert.equal(pages(), '3'); assert.ok(!(await undo(2)).already); assert.equal(pages(), '3 7', 'le ↶ de la première remet la première'); assert.ok(!(await undo(3)).already); assert.deepEqual(cites(), before);
+      await cut(1); await cut(2); await cut(3); assert.equal(q(d, 'SELECT count(*) n FROM sources')[0].n, 0, 'plus citée nulle part : elle part avec sa dernière citation');
+      assert.ok(!(await undo(3)).already); assert.ok(!(await undo(1)).already); assert.ok(!(await undo(2)).already); assert.deepEqual(cites(), before);
+      await s.post('delete_source', { id: 1 }); assert.ok(!(await s.post('restore_last_delete', { entity_type: 'source', entity_id: 1 })).data.result.already); assert.deepEqual(cites(), before, 'la source entière, comme avant');
+    });
+    const app = fs.readFileSync(path.join(APP, 'assets/js/app.js'), 'utf8'), a = app.indexOf('function undoDelete('); let sent; // la page dit quelle citation
+    await new Function('undoToast', 'api', app.slice(a, app.indexOf('\n    }\n', a) + 7) + 'return undoDelete;')((m, o) => o, async (x, p, o) => { sent = o.body; return {}; })({ type: 'source', id: 1, link: '2' }).undo(); assert.deepEqual(sent, { entity_type: 'source', entity_id: 1, link_id: 2 });
+    assert.match(app, /undoDelete\(\{type: 'source', id, link: linkId,/);
   });
   await step('Fusion de deux personnes mariées à la même : les deux couples se fondent, étiquettes et événements compris', async () => {
     const d = base('fc', `$m=(int)$pdo->query("SELECT id FROM event_types WHERE gedcom_tag='MARR' LIMIT 1")->fetchColumn(); $pdo->exec("INSERT INTO persons(first_name,last_name,gender) VALUES('Louis','DURAND','male'),('Louis','DURAND','male'),('Marie','LACOMBE','female')");
@@ -615,6 +688,17 @@ const put = (d, rel, text) => { const f = path.join(d, 'media', rel); fs.mkdirSy
       for (const a of ['switch_database', 'delete_database']) for (const key of ['data/factures-cabinet.sqlite', 'data/Factures-Cabinet.sqlite']) assert.notEqual((await s.post(a, { key })).status, 200, a);
       assert.ok(fs.existsSync(f)); assert.equal((await s.get('bootstrap')).status, 200);
     });
+  });
+  await step('🏠 Un objet 3D effacé dans une copie remise à côté : celui de la première généalogie reste ; sans autre usage, son fichier part', async () => {
+    const f = 'c'.repeat(32) + '.glb', seed = `houses_ensure($pdo); $pdo->exec("INSERT INTO house_models(name,ext,filename) VALUES('Armoire','glb','${f}')");`;
+    const d = base('objet3d', seed), copie = path.join(d, 'genealogies', 'copie-1'), file = path.join(d, 'house-models', f);
+    fs.mkdirSync(copie, { recursive: true }); fs.copyFileSync(path.join(base('objet3d-b', seed), 'genealogy.sqlite'), path.join(copie, 'genealogy.sqlite'));
+    fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, 'glTF armoire');
+    const open = active => fs.writeFileSync(path.join(d, 'genealogies.json'), JSON.stringify({ active, main_name: 'La première', list: [{ id: 'copie-1', name: 'La copie' }] }));
+    const drop = () => withServer(d, async s => { const r = await s.post('delete_house_model', { id: 1 }); assert.equal(r.status, 200, JSON.stringify(r.data)); });
+    open('copie-1'); await drop(); assert.ok(fs.existsSync(file), 'la première généalogie montre encore cet objet');
+    open(''); await withServer(d, async s => assert.equal((await s.raw('house_model', { id: 1 })).status, 200));
+    await drop(); assert.ok(!fs.existsSync(file), 'plus personne ne s’en sert : le fichier part');
   });
   await step('Tables créées à la première utilisation : plusieurs premiers enregistrements en même temps passent tous', async () => {
     const d = base('ensemble'); await withServer(d, async s => {

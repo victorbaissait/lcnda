@@ -618,7 +618,7 @@
             if (sorted) { const was = t.id && area.value.trim() ? {...snapText(), noms: JSON.parse(JSON.stringify(t.data.noms || [])), pages: pages.slice()} : null;
                 if (was) versionBefore('Avant « Texte remis dans l’ordre des pages »');
                 reorderText(sorted); pages = sorted.pages; changed = true;
-                if (was) setTimeout(() => A().undoToast?.(i18n('📑 Le texte suit l’ordre des pages du document'), {icon: '📑', undo: () => { putText(was); t.data.noms = was.noms; t.data.pages = was.pages; touch(); BK?.paint(); runDetect({quiet: true, silent: true}); }}), 300); }
+                if (was) setTimeout(() => A().undoToast?.(i18n('📑 Le texte suit l’ordre des pages du document'), {icon: '📑', ...still(() => { putText(was); t.data.noms = was.noms; t.data.pages = was.pages; touch(); BK?.paint(); runDetect({quiet: true, silent: true}); })}), 300); }
             // les repères suivent l'ordre des pages (« — page 3 — » après un glisser)
             const mk = PG.marks(area.value);
             for (let j = mk.length - 1; j >= 0; j--) { const n = ids.indexOf(Number(pages[j + 1])) + 1; if (n > 0 && mk[j].n !== n) { spliceText(mk[j].at, mk[j].end, PG.markerText(n)); changed = true; } }
@@ -649,7 +649,7 @@
             const now = {...snapText(), noms: JSON.parse(JSON.stringify(t.data.noms || []))};
             const put = x => { putText(x); t.data.noms = JSON.parse(JSON.stringify(x.noms)); touch(); BK?.paint(); runDetect({quiet: true, silent: true}); };
             status(msg);
-            A().undoToast?.(msg, {icon: '📑', undo: () => put(was), redo: () => put(now)});
+            A().undoToast?.(msg, {icon: '📑', ...still(() => put(was), () => put(now))});
         }
         /** 📑 clic droit sur des lignes choisies : « Mettre dans la page N » (les lignes entières ; à la fin d'une page d'avant, au début d'une page d'après) */
         function toPageItems() {
@@ -762,7 +762,7 @@
                 if (b.dataset.txDraft === 'drop') { dropDraft(); return; }
                 const was = {...snapText(), fields: Object.fromEntries(['title', 'kind', 'date_text', 'place', 'source'].map(k => [k, $(`[data-tx="${k}"]`).value]))};
                 const put = x => { Object.entries(x.fields || {}).forEach(([k, val]) => { const el = $(`[data-tx="${k}"]`); if (el && typeof val === 'string') { el.value = val; t[k] = val; } }); putText({body: x.body, zones: Array.isArray(x.zones) ? x.zones : [], people: Array.isArray(x.people) ? x.people : [], reviewed: Array.isArray(x.reviewed) ? x.reviewed : []}); };
-                put(d); A().undoToast?.(i18n('Brouillon repris (pas encore enregistré)'), {undo: () => put(was), redo: () => put(d), icon: '📝'}); });
+                put(d); A().undoToast?.(i18n('Brouillon repris (pas encore enregistré)'), {...still(() => put(was), () => put(d)), icon: '📝'}); });
         }
         /** « (page 3, ligne 7) » d'une position du texte (un seul texte sur plusieurs pages) ; null sinon */
         const pageRef = pos => { if (pageForm !== 'one' || PAGES.length < 2 || !(pos >= 0)) return null; const li = PG.lineOf(area.value, pos), id = Number((t.data.pages || [])[li.seg] || 0), i = PAGES.findIndex(p => Number(p.media_id) === id); if (i < 0) return null;
@@ -1453,6 +1453,8 @@
         const snapText = () => ({body: area.value, zones: t.data.zones.map(z => ({...z})), people: t.data.people.map(p => ({...p})), reviewed: [...(t.data.reviewed || [])]});
         function putText(x) { flushCommit(); area.value = x.body; before = x.body; t.body = x.body; t.data.zones = (x.zones || []).map(z => ({...z})); t.data.people = (x.people || []).map(p => ({...p})); t.data.reviewed = [...(x.reviewed || [])];
             if (!t.data.zones.some(z => z.id === selZone)) selZone = null; txFix = []; touch(); drawZones(); paintPeople(); if (!findBar.hidden) findRun(); flushCommit(); }
+        /** « ↶ Annuler » / « ↷ Rétablir » d'un geste qui a remplacé tout le texte : seulement tant que rien n'a été tapé depuis ; après, le ↶ de l'outil défait pas à pas */
+        const still = (undo, redo = null) => { let last = area.value; const go = f => f && (() => { if (area.value !== last) throw new Error(i18n('d’autres changements ont suivi : utilise ↶ dans la barre de l’outil')); f(); last = area.value; }); return {undo: go(undo), redo: go(redo)}; };
         /** juste avant un gros changement (tout remplacer, propositions sûres, lecture mise dans le texte) : une version automatique, si l'acte est enregistré */
         function versionBefore(label, x = null) { const b = x ? x.body : area.value; if (!t.id || !b.trim()) return; post('save_act_transcription_version', {act_id: t.id, label, body: b, data: {zones: x ? x.zones : t.data.zones, people: x ? x.people : t.data.people, reviewed: (x ? x.reviewed : t.data.reviewed) || []}, auto: 1}).then(() => VS?.soon(), () => {}); }
         async function openVersions() {
@@ -1467,7 +1469,7 @@
                 preview: async v => ({text: v ? (await get(v.id)).body : area.value}),
                 keepNow: label => post('save_act_transcription_version', {act_id: t.id, label, body: area.value, data: dataOf(), auto: 1}),
                 restore: async v => { const x = await get(v.id), was = snapText(), to = {body: x.body, zones: x.data?.zones || [], people: x.data?.people || [], reviewed: x.data?.reviewed || []}; putText(to);
-                    return {undo: () => putText(was), redo: () => putText(to)}; },
+                    return still(() => putText(was), () => putText(to)); },
                 rename: (v, label) => post('rename_act_transcription_version', {id: v.id, label}),
                 remove: async v => { const r = await post('delete_act_transcription_version', {id: v.id}); full.delete(v.id); return {undo: () => post('restore_act_transcription_version', {version: (r.result || r).version})}; },
                 removeMany: async vs => { const r = await ext.txCtx.removeVersions(vs); vs.forEach(v => full.delete(v.id)); return r; }, onChange: () => VS?.soon(), // 🗑 plusieurs cochées, une seule ↶ Annuler ; la bande suit
@@ -1499,7 +1501,7 @@
                 const was = snapText(), to = {body: x.body, zones: x.data?.zones || [], people: x.data?.people || [], reviewed: x.data?.reviewed || []};
                 const hWas = Number(t.data.hinted) || 0, hTo = Number(x.data?.meta?.hints) || 0, put = (o, h) => { t.data.hinted = h; putText(o); }; // 🧠 les mots [?] de cette lecture : « lu avec un indice »
                 put(to, hTo); status(i18n('Version mise dans le texte (à relire)'));
-                A().undoToast?.(i18n('« {x} » est maintenant ta version (l’ancienne est gardée dans 🕘 Versions)', {x: ext.txCtx.chipOf(v)[1]}), {undo: () => put(was, hWas), redo: () => put(to, hTo), icon: '🕘'}); },
+                A().undoToast?.(i18n('« {x} » est maintenant ta version (l’ancienne est gardée dans 🕘 Versions)', {x: ext.txCtx.chipOf(v)[1]}), {...still(() => put(was, hWas), () => put(to, hTo)), icon: '🕘'}); },
             compare: v => openCompare([v.id]),
             compareLines: v => openCompare([v.id], 'line'), // ⚖️ « Comparer ligne à ligne » (≡ Par lignes, ✍ Ma lecture)
             current: () => area.value, zones: () => t.data.zones.map((z, i) => ({s: z.s, e: z.e, c: z.c || COLORS[i % COLORS.length]})), // ≡ l'aperçu « Par lignes » : mes lignes, leurs couleurs
@@ -1525,10 +1527,10 @@
                 const to = {body, zones: R.zones, people: x.data?.people || [], reviewed: []}, hTo = Number(x.data?.meta?.hints) || 0, w = {v, body, was: mine, wasHinted: cur ? cur.wasHinted : hHere};
                 const put = (o, h, ww) => { t.data.hinted = h; putText(o); VS.setWorking(ww); };
                 put(to, hTo, w); status(R.unlinked ? i18n(R.unlinked > 1 ? '{n} zones à relier aux lignes de cette version' : '{n} zone à relier aux lignes de cette version', {n: R.unlinked}) : i18n('Zones reliées aux lignes de cette version'));
-                A().undoToast?.(i18n('Tu travailles sur « {x} » dans l’éditeur (ton texte est gardé)', {x: C.chipOf(v)[1]}), {undo: () => put(here, hHere, cur), redo: () => put(to, hTo, w), icon: '✎'}); },
+                A().undoToast?.(i18n('Tu travailles sur « {x} » dans l’éditeur (ton texte est gardé)', {x: C.chipOf(v)[1]}), {...still(() => put(here, hHere, cur), () => put(to, hTo, w)), icon: '✎'}); },
             back: async () => { const w = VS.working(); if (!w) return; await keepWork(w); const here = snapText(), hHere = Number(t.data.hinted) || 0;
                 const put = (o, h, ww) => { t.data.hinted = h; putText(o); VS.setWorking(ww); }; put(w.was, w.wasHinted, null); status(i18n('Retour à ta version'));
-                A().undoToast?.(i18n('Retour à ta version'), {undo: () => put(here, hHere, w), redo: () => put(w.was, w.wasHinted, null), icon: '↩'}); },
+                A().undoToast?.(i18n('Retour à ta version'), {...still(() => put(here, hHere, w), () => put(w.was, w.wasHinted, null)), icon: '↩'}); },
             keep: w => keepWork(w),
             dim: on => $('[data-tx-editor]')?.classList.toggle('is-dim', on)}) : null;
         /** ✎ en quittant une version : elle garde ses zones reliées ; son texte corrigé → une copie (une lecture n'est jamais écrasée) */
@@ -1543,7 +1545,7 @@
             ext.txCompare.open({actId: t.id, title: $('[data-tx="title"]').value || i18n('Acte'), current: () => area.value, api, post, pick: Array.isArray(pick) ? pick : null, mode: mode === 'line' || mode === 'word' ? mode : '', // 👥 « Seconde lecture » : mot à mot // ⚖️ « Comparer avec ma version » : ces lectures cochées
                 images: PAGES.length > 1 ? PAGES.map((p, i) => ({src: `media/${encodeURIComponent(p.filename)}`, label: pageName(p, i)})) : t.filename ? [{src: origSrc()}] : [], // 🖼 l'image de l'acte à côté des lectures
                 apply: (txt, label) => { versionBefore(label); const was = snapText(), to = {...was, body: txt + (txt.endsWith('\n') ? '' : '\n')}; putText(to); status(i18n('Texte fusionné (à relire)'));
-                    A().undoToast?.(i18n('Lectures fusionnées dans le texte.'), {undo: () => putText(was), redo: () => putText(to)}); }});
+                    A().undoToast?.(i18n('Lectures fusionnées dans le texte.'), still(() => putText(was), () => putText(to))); }});
         }
         /* ─── 🧠 « Aider l'IA » (heritage-transcribe-contexte.js) : le titre, de quoi parle l'acte, les personnes reliées, les indices de la base ;
          * cochés au départ : l'événement, les noms, les lieux (et ❓ pourquoi l'acte). Envoyés avec l'image à la lecture approfondie. ─── */

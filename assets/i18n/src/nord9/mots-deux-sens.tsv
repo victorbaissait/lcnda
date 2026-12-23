@@ -100,3 +100,56 @@ jeu|Poser ¦ Leeën
 web|＋ Nouveau site ¦ ＋ Nei Websäit
 # arrivé : à destination, en avion ou en train (le mot seul : a fini la course)
 voyage|arrivé ¦ ukomm
+# Classe : celle de l’école ; une catégorie (le mot seul : l’année de recrutement des soldats)
+ecole|Classe ¦ Klass
+Classe : ¦ Klass:
+sorte|Classe ¦ Klass
+# Capitale : la ville (le mot seul : la première lettre en majuscule)
+⭑ Capitale ¦ ⭑ Haaptstad
+# Carnet : le carnet d’adresses des soignants (le mot seul : les nouvelles de la famille dans un journal)
+🧑‍⚕️ Carnet ¦ 🧑‍⚕️ Adressbuch
+# Couverture : celle d’un livre (le mot seul : celle d’un toit)
+Couverture… ¦ Titelbild…
+# Entrée, Sortie : les deux dates du ticket de caisse d’une vie (le mot seul « Entrée » : la touche du clavier)
+ticket|Entrée ¦ Eran
+ticket|Sortie ¦ Eraus
+# Fin : un trait fin (le mot seul : la fin)
+trait|Fin ¦ Dënn
+# Garde : qui garde l’animal (le mot seul : tiens, dans un exercice)
+🐕 Garde ¦ 🐕 Betreiung
+# Lancer : démarrer (le mot seul : lancer les dés)
+▶ Lancer ¦ ▶ Starten
+# mesure : prendre une mesure (le mot seul : la mesure en musique)
+projet|mesure ¦ Miessung
+# pièces : celles d’une maison (le mot seul : celles d’un puzzle)
+maison|pièce ¦ Raum
+maison|pièces ¦ Raim
+# Portée : les petits d’une chienne (le mot seul : jusqu’où ça va)
+＋ Portée ¦ ＋ Wurf
+# Signe : la personne signe (le mot seul : le signe)
+perfo|Signe ¦ Ënnerschreift
+# deniers : la couleur des cartes (le mot seul : la monnaie)
+carte|deniers ¦ Mënzen
+# Le lien : l’adresse à envoyer (le mot seul : le lien de parenté)
+🔗 Le lien ¦ 🔗 De Link
+# Le plan de métro des familles : lignes, noms de lignes, correspondances (les mots seuls : lignes d’un tableau, nom de famille, ressemblances)
+metro|Ligne ¦ Linn
+metro|Lignes ¦ Linnen
+metro|Les lignes ¦ D’Linnen
+metro|Nom ¦ Numm
+metro|Correspondances ¦ Ëmsteigen
+# Mélanger : les cartes, les pièces (le mot seul : mélanger des couleurs)
+mahjong|Mélanger ¦ Mëschen
+🔀 Mélanger ¦ 🔀 Mëschen
+🔄 Mélanger ¦ 🔄 Mëschen
+# Nouveau plan : le plan des lieux où vivent les animaux (le mot seul : le plan d’un texte)
+＋ Nouveau plan ¦ ＋ Neie Plang
+# Annuler : revenir en arrière (le mot seul : renoncer)
+cartons3|Annuler ¦ Réckgängeg
+# Page de garde : la première page (les mots seuls : la feuille collée sous la couverture)
+📕 Page de garde ¦ 📕 Titelsäit
+📕 Page de garde… ¦ 📕 Titelsäit…
+# Ranger : mettre dans l’ordre (le mot seul : mettre à sa place)
+↕ Ranger ¦ ↕ Uerdnen
+# Bataille : une vraie bataille (le mot seul : le jeu de cartes)
+histoire|Bataille ¦ Schluecht

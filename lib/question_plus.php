@@ -572,7 +572,7 @@ function qp_where(PDO $pdo, array $c): array
     }
     if (!empty($c['not_ancestors'])) {
         $start = (int) $pdo->query('SELECT id FROM persons ORDER BY is_start DESC, id LIMIT 1')->fetchColumn();
-        $anc = $start ? h_ancestors($pdo, $start, 40) : []; unset($anc[$start]);
+        $anc = $start ? h_ancestors($pdo, $start, 40, true) : []; unset($anc[$start]);
         if ($anc) { $w[] = 'p.id NOT IN (' . implode(',', array_map('intval', array_keys($anc))) . ')'; } else { $w[] = '1=1'; }
     }
     return [$w, $p];

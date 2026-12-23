@@ -130,13 +130,14 @@
         const s = String(xml || ''); if (!/<(smses|sms|mms)\b/i.test(s)) throw new Error('Ce fichier n’est pas une sauvegarde de messages (XML).');
         const threads = new Map();
         const add = (address, name, msg) => { const dg = String(address || '').replace(/\D/g, ''), key = dg.length >= 9 ? dg.slice(-9) : (dg || name || '?'); /* +33 6 12… et 06 12… : le même numéro (les 9 derniers chiffres) */ if (!threads.has(key)) threads.set(key, {key, name: name && name !== '(Unknown)' ? name : '', address: address || '', messages: []}); const t = threads.get(key); if (!t.name && name && name !== '(Unknown)') t.name = name; t.messages.push(msg); };
-        const reSms = /<sms\b([^>]*?)\/?>/gi; let m;
-        while ((m = reSms.exec(s))) { const a = attrs(m[1]); const me = a.type === '2' || a.type === '4' || a.type === '5' || a.type === '6'; add(a.address, a.contact_name, {ts: isoOf(a.date), me, body: a.body || '', sender: me ? '' : (a.contact_name || a.address || '')}); }
-        const reMms = /<mms\b([^>]*)>([\s\S]*?)<\/mms>/gi;
+        const tag = n => new RegExp(`<${n}\\b((?:[^>"']|"[^"<]*"|'[^'<]*')*|[^>]*)>`, 'gi'); // un « > » écrit dans un message (permis dans un attribut) ne coupe pas la balise
+        const reSms = tag('sms'); let m;
+        while ((m = reSms.exec(s))) { const a = attrs(m[1]); const me = /^[2-6]$/.test(a.type || ''); /* 1 reçu ; 2 envoyé, 3 brouillon, 4 à envoyer, 5 échec, 6 en attente : écrits ici */ add(a.address, a.contact_name, {ts: isoOf(a.date), me, body: a.body || '', sender: me ? '' : (a.contact_name || a.address || '')}); }
+        const reMms = new RegExp(`${tag('mms').source}([\\s\\S]*?)</mms>`, 'gi');
         while ((m = reMms.exec(s))) {
-            const a = attrs(m[1]); const texts = (m[2].match(/<part\b[^>]*>/gi) || []).map(attrs).filter(p => /^text\/plain/i.test(p.ct || '') && p.text).map(p => p.text);
-            const media = (m[2].match(/<part\b[^>]*>/gi) || []).map(attrs).filter(p => /^(image|video|audio)\//i.test(p.ct || '')).length;
-            const me = a.msg_box === '2'; let body = texts.join('\n'); if (media) body += (body ? '\n' : '') + `[${media} 📎]`;
+            const a = attrs(m[1]); const texts = (m[2].match(tag('part')) || []).map(attrs).filter(p => /^text\/plain/i.test(p.ct || '') && p.text).map(p => p.text);
+            const media = (m[2].match(tag('part')) || []).map(attrs).filter(p => /^(image|video|audio)\//i.test(p.ct || '')).length;
+            const me = /^[2-5]$/.test(a.msg_box || ''); let body = texts.join('\n'); if (media) body += (body ? '\n' : '') + `[${media} 📎]`;
             add((a.address || '').split('~')[0], a.contact_name, {ts: isoOf(a.date), me, body, sender: me ? '' : (a.contact_name || a.address || '')});
         }
         const out = [...threads.values()]; out.forEach(t => t.messages.sort((x, y) => (x.ts < y.ts ? -1 : x.ts > y.ts ? 1 : 0)));
@@ -171,6 +172,13 @@
             return {ts, sender, body: sm[2].trim(), kind: 'text'};
         });
         return {participants: [...counts].map(([name, n]) => ({name, n})).sort((x, y) => y.n - x.n), messages, order};
+    }
+
+    /** 🎬 les chapitres d'un film, un par ligne (« 4:30 Les mariés ») → {chapters: [{t, title}], lost: la première ligne écrite autrement ('' : aucune)} ; une heure sans titre ne compte pas */
+    function parseChapters(text) {
+        const chapters = []; let lost = '';
+        String(text || '').split('\n').map(l => l.trim()).filter(l => l && !/^[\d:]+$/.test(l)).forEach(l => { const m = /^([\d:]+)\s+(.+)$/.exec(l); if (m) chapters.push({t: m[1].split(':').reduce((a, n) => a * 60 + Number(n), 0), title: m[2]}); else lost = lost || l; });
+        return {chapters, lost};
     }
 
     /* ═════════ ✍️ roman : l'âge à la date d'une scène ═════════ */
@@ -229,7 +237,7 @@
     }
 
     const api = {esc, unent, attrs, resolvePath, fragOf, isRemote, containerPath, parseOpf, parseToc, drmOf, KEEP_TAGS, DROP_TAGS, KEEP_ATTRS,
-        isFromLine, mboxSplitter, mailHead, mboxMessageText, parseSmsXml, parseChatText, isoOf, sceneAges, timelineJumps, words, wikiHtml, wikiLinks, alarmDue, nextAlarm};
+        isFromLine, mboxSplitter, mailHead, mboxMessageText, parseSmsXml, parseChatText, isoOf, parseChapters, sceneAges, timelineJumps, words, wikiHtml, wikiLinks, alarmDue, nextAlarm};
     root.LCNDA_I2A_CORE = api;
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

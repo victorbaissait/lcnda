@@ -56,7 +56,7 @@
             window: clamp(num(c.window) || 10, 1, 200), gap: GAPS.includes(c.gap) ? c.gap : 'smooth', top: clamp(Math.round(num(c.top) || num(o.top) || 10), 1, 60),
             order: c.order === 'fixed' ? 'fixed' : 'rank', merge: !!c.merge && spec?.kind !== 'bubblemove', colorBy: c.colorBy === 'src' && spec?.kind !== 'bubblemove' ? 'src' : 'key', from: yearOf(c.from), to: yearOf(c.to), hide: Array.isArray(c.hide) ? c.hide.map(x => str(x, 160)) : []};
     }
-    const EASE = {__proto__: null, none: 'none', linear: 'none', in: 'in', out: 'out', both: 'both', inout: 'both', smooth: 'both'}, OVER = ['slide', 'snap', 'slow'];
+    const EASE = {none: 'none', linear: 'none', in: 'in', out: 'out', both: 'both', inout: 'both', smooth: 'both'}, OVER = ['slide', 'snap', 'slow'];
     function motionOf(m) {
         m = obj(m);
         return {...m, dur: clamp(num(m.dur) || 20, 1, 600), ease: EASE[m.ease] || 'none', enter: str(m.enter, 20) || 'bottom', exit: str(m.exit, 20) || 'bottom',

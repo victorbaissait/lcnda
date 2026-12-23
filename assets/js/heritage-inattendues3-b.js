@@ -193,7 +193,7 @@
         };
         function palmares(c, board) {
             const el = document.createElement('div'); el.className = 'i3-palm';
-            el.innerHTML = `<h1>🏆 ${esc(i18n('Palmarès'))}</h1><h2>${esc(c.name)}</h2>${c.prize ? `<p>🎁 ${esc(c.prize)}</p>` : ''}<ol>${board.map(b => `<li><b>${b.rank === 1 ? '🥇' : b.rank === 2 ? '🥈' : b.rank === 3 ? '🥉' : ''} ${esc(b.cousin)}</b> — ${esc(i18n('{n} points', {n: b.points}))} <small>(${esc(i18n('{a} actes, {b} ancêtres, {c} photos, {d} faits', {a: b.acts, b: b.ancestors, c: b.photos, d: b.facts}))})</small></li>`).join('')}</ol>`;
+            el.innerHTML = `<h1>🏆 ${esc(i18n('Palmarès', {ctx: 'gagnants'}))}</h1><h2>${esc(c.name)}</h2>${c.prize ? `<p>🎁 ${esc(c.prize)}</p>` : ''}<ol>${board.map(b => `<li><b>${b.rank === 1 ? '🥇' : b.rank === 2 ? '🥈' : b.rank === 3 ? '🥉' : ''} ${esc(b.cousin)}</b> — ${esc(i18n('{n} points', {n: b.points}))} <small>(${esc(i18n('{a} actes, {b} ancêtres, {c} photos, {d} faits', {a: b.acts, b: b.ancestors, c: b.photos, d: b.facts}))})</small></li>`).join('')}</ol>`;
             T.printNode(i18n('Palmarès : {t}', {t: c.name}), el, 'h1{text-align:center;font-size:28pt}h2{text-align:center}ol{list-style:none;padding:0}li{font-size:14pt;margin:3mm 0}');
         }
         function newContest() {

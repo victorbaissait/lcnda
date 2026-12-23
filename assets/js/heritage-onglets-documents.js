@@ -493,7 +493,7 @@
         await reloadAll(); if (!cur) render();
         if (!gone.length) return;
         A().undoToast?.(gone.length > 1 ? T('{n} supprimés', {n: plural(gone.length, 'document')}) : T('Document « {t} » supprimé', {t: gone[0].title}), {
-            undo: async () => { for (const d of gone.slice().reverse()) await A().api('restore_last_delete', {}, {method: 'POST', body: {entity_type: 'media', entity_id: d.id}}); await reloadAll(); },
+            undo: async () => { let left = 0; for (const d of gone.slice().reverse()) left += Number((await A().api('restore_last_delete', {}, {method: 'POST', body: {entity_type: 'media', entity_id: d.id}})).result?.skipped) || 0; await reloadAll(); return {left}; },
             redo: async () => { for (const d of gone) await A().api('delete_media', {}, {method: 'POST', body: {media_id: d.id}}); await reloadAll(); }});
     }
     /* ⤓ un .zip « rangé » (sans compression : les images le sont déjà) : les fichiers + documents.csv — par le fabricant commun LCNDA_SHEET.zipStore (app-tableur-engine.js ; 🗜 plus de second fabricant ici) */

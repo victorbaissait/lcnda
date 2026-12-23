@@ -176,7 +176,7 @@
             const albums = async () => {
                 try { const r = await A().api('sc2_immich_albums');
                     body.innerHTML = `<p class="sc2-muted">${esc(i18n('Rien ne part : l’app lit tes albums. Rien n’est repris de la reconnaissance des visages d’Immich.'))}</p>
-                        <ul class="sc2-albums">${r.albums.map(a => `<li><button type="button" class="button secondary" data-sc2-album="${esc(a.id)}">📁 ${esc(a.name || i18n('Sans nom'))} <small>(${a.count})</small></button></li>`).join('') || `<li>${esc(i18n('Aucun album.'))}</li>`}</ul>`; }
+                        <ul class="sc2-albums">${r.albums.map(a => `<li><button type="button" class="button secondary" data-sc2-album="${esc(a.id)}">📁 ${esc(a.name || i18n('Sans nom'))} <small>(${a.count})</small></button></li>`).join('') || `<li>${window.LCNDA_APP.empty(i18n('Aucun album.'))}</li>`}</ul>`; }
                 catch (e) { body.innerHTML = notice('error', e.message); }
             };
             body.addEventListener('click', async e => {

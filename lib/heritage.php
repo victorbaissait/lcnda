@@ -598,26 +598,26 @@ function h_children(PDO $pdo, array $parentIds, bool $blood = false): array
     return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
 }
 
-/** Une personne et ses ascendants (jusqu'à $generations générations au-dessus). */
-function h_ancestors(PDO $pdo, int $id, int $generations = 30): array
+/** Une personne et ses ascendants (jusqu'à $generations générations au-dessus). $blood : sans le beau-parent ni ses parents (comme h_parents). */
+function h_ancestors(PDO $pdo, int $id, int $generations = 30, bool $blood = false): array
 {
     $seen = [$id => 1]; $level = [$id];
     for ($g = 0; $g < $generations && $level; $g++) {
         $next = [];
-        foreach ($level as $pid) { foreach (h_parents($pdo, $pid) as $parent) { if (!isset($seen[$parent])) { $seen[$parent] = $g + 2; $next[] = $parent; } } }
+        foreach ($level as $pid) { foreach (h_parents($pdo, $pid, $blood) as $parent) { if (!isset($seen[$parent])) { $seen[$parent] = $g + 2; $next[] = $parent; } } }
         $level = $next;
     }
     return $seen;
 }
 
-/** Un couple (ou une personne) et tous ses descendants, avec les conjoints des descendants. */
-function h_descendants(PDO $pdo, array $rootIds, int $generations = 30, bool $withSpouses = true): array
+/** Un couple (ou une personne) et tous ses descendants, avec les conjoints des descendants. $blood : sans les beaux-enfants (comme h_children). */
+function h_descendants(PDO $pdo, array $rootIds, int $generations = 30, bool $withSpouses = true, bool $blood = false): array
 {
     $keep = array_fill_keys(array_filter(array_map('intval', $rootIds)), true);
     $level = array_keys($keep);
     for ($g = 0; $g < $generations && $level; $g++) {
         $next = [];
-        foreach (h_children($pdo, $level) as $child) { if (!isset($keep[$child])) { $keep[$child] = true; $next[] = $child; } }
+        foreach (h_children($pdo, $level, $blood) as $child) { if (!isset($keep[$child])) { $keep[$child] = true; $next[] = $child; } }
         $level = $next;
     }
     if ($withSpouses && $keep) {
@@ -1242,12 +1242,12 @@ function search_relatives(PDO $pdo, string $relation, int $id): array
 {
     $ids = match ($relation) {
         'children' => h_children($pdo, [$id]),
-        'grandchildren' => h_children($pdo, h_children($pdo, [$id])),
-        'great_grandchildren' => h_children($pdo, h_children($pdo, h_children($pdo, [$id]))),
-        'descendants' => array_keys(h_descendants($pdo, [$id], 30, false)),
+        'grandchildren' => h_children($pdo, h_children($pdo, [$id], true), true), // au-delà des enfants : de sang ou d'adoption, comme les grands-parents
+        'great_grandchildren' => h_children($pdo, h_children($pdo, h_children($pdo, [$id], true), true), true),
+        'descendants' => array_keys(h_descendants($pdo, [$id], 30, false, true)),
         'parents' => h_parents($pdo, $id),
         'grandparents' => array_merge(...array_map(static fn($p) => h_parents($pdo, $p, true), h_parents($pdo, $id, true) ?: [0])), // de sang ou d'adoption
-        'ancestors_of' => array_keys(h_ancestors($pdo, $id, 40)),
+        'ancestors_of' => array_keys(h_ancestors($pdo, $id, 40, true)),
         'siblings' => h_children($pdo, h_parents($pdo, $id, true), true), // pas les quasi-frères (enfant d'un beau-parent)
         'spouses' => (static function () use ($pdo, $id) {
             $s = $pdo->prepare('SELECT CASE WHEN partner1_id=? THEN partner2_id ELSE partner1_id END FROM families WHERE partner1_id=? OR partner2_id=?');
@@ -1360,7 +1360,7 @@ function run_saved_search(PDO $pdo, array $criteria): array
     $ids = array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
     if ($c['ancestors']) { // seulement les ancêtres de la personne de départ de l'arbre
         $start = (int) $pdo->query('SELECT id FROM persons ORDER BY is_start DESC, id LIMIT 1')->fetchColumn(); // sans personne de départ cochée : la première fiche (comme ailleurs)
-        $anc = $start ? h_ancestors($pdo, $start, 40) : [];
+        $anc = $start ? h_ancestors($pdo, $start, 40, true) : [];
         unset($anc[$start]);
         $ids = array_values(array_filter($ids, static fn($id) => isset($anc[$id])));
     }

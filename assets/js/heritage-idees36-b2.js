@@ -97,7 +97,7 @@
             btn.disabled = !rows.length; btn.textContent = i18n('Décaler les {n}', {n: rows.length});
             box.innerHTML = rows.length ? `<p>${esc(i18n('{n} pendant ton absence. Ils seront décalés de {d} : ils reviennent à ton retour, dans le même ordre.', {n: plural(rows.length, 'rappel'), d: plural(days, 'jour')}))}</p>
                 <ul class="i36b-away">${rows.map(r => `<li><span data-i18n-off>${esc(r.title || i18n('Rappel'))}</span><span>${esc(short(r.due))} → <b>${esc(short(addDays(r.due, days)))}</b></span></li>`).join('')}</ul>`
-                : `<p class="muted">${esc(i18n('Aucun rappel ne tombe pendant ton absence.'))}</p>`;
+                : `${window.LCNDA_APP.empty(i18n('Aucun rappel ne tombe pendant ton absence.'))}`;
         };
         dlg({eyebrow: i18n('RAPPELS'), title: `🏖 ${i18n('Je pars…')}`, body: `<div class="i36b-grid"><label>${esc(i18n('du'))}<input type="date" name="from" value="${from0}"></label><label>${esc(i18n('au'))}<input type="date" name="to" value="${to0}"></label></div><div data-i36b-away></div>`,
             buttons: [['', i18n('Annuler'), 'secondary'], ['go', i18n('Décaler'), '']],

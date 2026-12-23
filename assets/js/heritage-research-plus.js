@@ -545,7 +545,7 @@
         const plan = X().visitPlan(refs(), C().live().filter(i => i.type === 'task' && !Number(i.data?.done)));
         const seen = cfgPart('visit');
         const html = (printing = false) => plan.length ? plan.map(g => `<section class="h-atp-visit"><h3>🏛 ${esc(g.archive)} <small>(${esc(plural(g.rows.length, 'cote', 'cotes'))})</small></h3><ul>${g.rows.map(r => `<li${seen[r.id] ? ' class="is-seen"' : ''}><label class="checkbox-line">${printing ? '☐' : `<input type="checkbox" data-atp-seen="${r.id}" ${seen[r.id] ? 'checked' : ''}>`} <span><b>${esc(r.cote || (r.task ? '✓ ' + T('tâche') : '—'))}</b> ${esc(r.title)}${r.look ? `<br><small>${esc(T('À chercher :'))} ${esc(r.look)}</small>` : ''}${r.read === 'a_lire' ? ` <small>· 📕 ${esc(T('à lire'))}</small>` : ''}</span></label></li>`).join('')}</ul></section>`).join('')
-            : `<p class="muted">${esc(T('Aucune référence n’a de dépôt (champ « Dépôt, institution ») : rien à préparer.'))}</p>`;
+            : `${window.LCNDA_APP.empty(T('Aucune référence n’a de dépôt (champ « Dépôt, institution ») : rien à préparer.'))}`;
         dialog({eyebrow: T('ATELIER'), title: `🏛 ${T('Préparer une visite aux archives')}`, wide: true, submitLabel: 'Fermer', onSubmit: () => true,
             body: `<p class="muted">${esc(T('Les références rangées par dépôt, avec leurs cotes et ce qu’il faut y chercher (le début des notes). Coche ce que tu as vu : c’est gardé sur cet ordinateur.'))}</p>
                 <p><button type="button" class="button small secondary" data-atp-vprint>🖨 ${esc(T('Imprimer'))}</button></p><div class="h-atp-visits">${html()}</div>`,

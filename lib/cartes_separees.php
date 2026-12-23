@@ -296,7 +296,7 @@ function csep_tree(PDO $pdo, array $refs): array
 function csep_people(string $json): array
 {
     if (!preg_match_all('/"_?person(?:ne)?_?id"\s*:\s*"?(\d+)/i', $json, $m)) { $m = [[], []]; } $ids = array_map('intval', $m[1]);
-    if (preg_match('/"(?:person_ids|persons|pids)"\s*:\s*\[([\d,\s"]+)\]/', $json, $n)) { $ids = array_merge($ids, array_map('intval', preg_split('/[^\d]+/', $n[1]) ?: [])); }
+    if (preg_match('/"(?:person_ids|persons|pids|ids)"\s*:\s*\[([\d,\s"]+)\]/', $json, $n)) { /* « ids » : les calques « Ma famille dans la rue » */ $ids = array_merge($ids, array_map('intval', preg_split('/[^\d]+/', $n[1]) ?: [])); }
     return array_values(array_filter(array_unique($ids)));
 }
 /**
@@ -327,11 +327,11 @@ function csep_rows_get(PDO $pdo, array $q): never
     $s = $pdo->prepare("SELECT r.rid, r.pos, r.json FROM csep_rows r WHERE $w ORDER BY r.pos, r.rid"); foreach ($a as $i => $v) { $s->bindValue($i + 1, $v, is_int($v) ? PDO::PARAM_INT : PDO::PARAM_STR); if (is_float($v)) { $s->bindValue($i + 1, sprintf('%.17g', $v), PDO::PARAM_STR); } }
     $s->execute(); $rows = []; $bytes = 0; $next = '';
     while ($r = $s->fetch(PDO::FETCH_NUM)) { $rows[] = [(string) $r[0], (float) $r[1], (string) $r[2]]; $bytes += strlen((string) $r[2]); if (count($rows) >= 8000 || $bytes > 6000000) { $next = sprintf('%.17g', $r[1]) . '|' . $r[0]; break; } }
-    $s->closeCursor(); [$rows, $off] = csep_present($pdo, $rows, $mask); $on = [];
+    $s->closeCursor(); [$rows] = csep_present($pdo, $rows, $mask); $on = [];
     if ($states && $rows) { foreach (csep_q($pdo, 'SELECT rid, map_id FROM csep_on WHERE set_id=? AND state>0', [$set]) as $r) { $on[$r['rid']][] = (int) $r['map_id']; } }
     $rev = csep_q($pdo, 'SELECT n FROM csep_seq WHERE k=1')[0]['n'] ?? 0;
     // le texte rangé sort tel quel (une chaîne dans la réponse) : jamais relu ni réécrit par PHP
-    json_response(['rows' => array_map(static fn($r) => $states ? [$r[0], $r[1], $r[2], $on[$r[0]] ?? []] : $r, $rows), 'next' => $next, 'rev' => (int) $rev, 'masked' => $mask ? $off : 0]);
+    json_response(['rows' => array_map(static fn($r) => $states ? [$r[0], $r[1], $r[2], $on[$r[0]] ?? []] : $r, $rows), 'next' => $next, 'rev' => (int) $rev]); // jamais le nombre des lignes ôtées
 }
 
 /** 🔒 les calques d'une carte d'avant (données dans la Spec) : mêmes règles que les lignes rangées. → nombre d'ôtées */

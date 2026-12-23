@@ -130,6 +130,7 @@ async function inBrowser() {
             }
             const inv = (await post('save_investigation', {title: 'Qui était le père de Jean ?'})).id || B.sql('SELECT MAX(id) FROM investigations')[0][0], write = value => post('enquetes_plus', {op: 'set_text', investigation_id: inv, field: 'known_facts', value}), facts = () => B.sql(`SELECT known_facts FROM investigations WHERE id=${inv}`)[0][0] || '';
             const big = await write(long(60000)); if (big.status !== 200 || [...facts()].length !== 60000) bad.push(`texte d’enquête à 60000 → ${big.status} ${big.error}`); const over = await write(long(60500)); if (over.status !== 422 || !TOO.test(over.error) || [...facts()].length !== 60000) bad.push(`texte d’enquête trop long → ${over.status} ${over.error}`);
+            const img = B.sql('SELECT MIN(id) FROM media')[0][0], lien = await post('recueil_link_media', {media_id: img, target: `investigation:${inv}:0`, note: long(4000)}), kept = (B.sql(`SELECT length(reason) FROM investigation_media WHERE investigation_id=${inv} AND media_id=${img}`)[0] || [])[0]; if (lien.status !== 200 || kept !== 4000) bad.push(`note d’une page de registre liée à une enquête, à 4000 → ${lien.status} ${lien.error}, gardé ${kept}`);
             const pet = B.sql(`SELECT id FROM pets WHERE person_id=${I.medor}`)[0][0], no = await post('save_pet', {id: pet, data: {name: 'Médor', species: 'chien', notes: long(9000)}}); if (no.status !== 422 || !TOO.test(no.error)) bad.push(`save_pet.notes → ${no.status} ${no.error.slice(0, 120)}`);
             assert.deepEqual(bad, []);
         });
@@ -343,7 +344,7 @@ async function inBrowser() {
         await t('« 🌳 Lier un morceau… » (Sa musique, fiche d’une personne) ouvre sa fenêtre avec le nom ; « Les vieux mots des actes » explique les mots reconnus', async () => {
             const mus = cutOf(page('app-musique.js'), "    const REASON = {favorite: '⭐'", '\n    });\n') + '\n    });\n', ext = {musiqueUI: {linkDialog: o => { ext.asked = o; }}}; let click = null;
             const h = {dataset: {mmPerson: '7'}, isConnected: true, closest: () => ({hidden: true}), addEventListener: (k, f) => { click = f; }}, on = {dataset: {}, hasAttribute: k => k === 'data-mmp-link'};
-            new Function('ext', 'document', 'A', 'window', `const RO = () => false, T = x => x, esc = x => x, ensure = async () => true, play = () => {}, open = () => {};\n${mus}`)(ext, {querySelectorAll: () => [h]}, () => ({api: async () => ({lib: true, tracks: [], links: []})}), {});
+            new Function('ext', 'document', 'A', 'window', `const RO = () => false, T = x => x, esc = x => x, ensure = async () => true, play = () => {}, open = () => {};\n${mus}`)(ext, {querySelectorAll: () => [h]}, () => ({api: async () => ({lib: true, tracks: [], links: []})}), {LCNDA_APP: {empty: String}});
             ext.afterPerson.at(-1)({person: {id: 7, first_name: 'Henri', last_name: 'MAZAUD'}}); await wait(20); await click({target: {closest: () => on}}); assert.deepEqual(ext.asked, {personId: 7, personName: 'Henri MAZAUD'});
             const W = {LCNDA_EXT: {}, LCNDA_AIDE_LECTURE: {tresorWords: () => [['laboureur', 'paysan qui a sa charrue']]}}; new Function('window', page('heritage-tresors-decouvrir.js'))(W);
             const el = {}, host = {set innerHTML(v) {}, querySelector: q => (el[q] ??= {value: '', addEventListener(k, f) { this.on = f; }})}; await W.LCNDA_EXT.tresorFeatures.find(x => x.key === 'vieux-mots').render(host, {tree: async () => ({people: []}), esc: x => String(x)});
@@ -374,6 +375,17 @@ async function inBrowser() {
             H.down = true; ta.value = 'perdu ?'; await ta.on.blur(); H.down = false; assert.deepEqual(H.toasts, ['Serveur local interrompu']); await ta.on.blur(); assert.equal(H.DB[1], 'perdu ?', 'un enregistrement raté repart au passage suivant');
             await el['[data-dp-ldel]2'].on.click(); assert.deepEqual(H.shown, ['perdu ?']); await H.undo[0].undo(); assert.deepEqual(H.shown, ['perdu ?', 'le dix mars'], 'remise ET montrée'); await H.undo[0].redo(); assert.deepEqual(H.shown, ['perdu ?']);
             run.other(); await H.undo[0].undo(); assert.deepEqual(H.shown, ['un autre registre'], 'jamais dans le dépouillement ouvert entre-temps');
+        });
+        await t('transcription : « ↶ Annuler » d’un texte fusionné ou réparti en pages ne remplace jamais ce qui a été tapé depuis', () => {
+            const src = page('heritage-transcribe.js'), H = {undo: [], area: {value: ''}}, api = new Function('H', 'i18n', `const area = H.area, t = {data: {zones: [], people: [], reviewed: [], noms: []}}, findBar = {hidden: true}, nop = () => {}, flushCommit = nop, touch = nop, drawZones = nop, paintPeople = nop, versionBefore = nop, status = nop, snap = nop, paintMirror = nop, runDetect = nop, BK = null, A = () => ({undoToast: (m, o) => H.undo.push(o)}), reorderText = x => { area.value = x.body; }; let before = '', selZone = null, txFix = [];
+                ${cutOf(src, '        const snapText = ', '        /** juste avant un gros changement')}
+                ${cutOf(src, '        function applyPages({body, remap}', '\n        }\n')}\n}
+                return {applyPages, merge: ${cutOf(src, '(txt, label) => { versionBefore(label); const was', '});\n        }')}};`)(H, say);
+            for (const [what, go] of [['fusion', () => api.merge('L’an mil sept cent douze', 'x')], ['pages', () => api.applyPages({body: '— page 1 —\nL’an mil sept cent'}, 'v', 'm')]]) {
+                H.area.value = 'L’an mil sept cent'; H.undo.length = 0; go(); const made = H.area.value, {undo, redo} = H.undo[0], typed = made + '\net le dix mars'; assert.notEqual(made, 'L’an mil sept cent');
+                H.area.value = typed; let said = ''; try { undo(); } catch (e) { said = e.message; } assert.equal(H.area.value, typed, what + ' : ce qui a été tapé reste'); assert.match(said, /d’autres changements ont suivi/);
+                H.area.value = made; undo(); assert.equal(H.area.value, 'L’an mil sept cent'); redo(); assert.equal(H.area.value, made); undo(); assert.equal(H.area.value, 'L’an mil sept cent', what);
+            }
         });
         await t('un téléchargement fini ou « ↶ Annuler » ne dessine jamais la page des réglages par-dessus un autre écran', async () => {
             const met = page('heritage-meteo.js'), at = met.includes('        const redraw = () => { if (ws.querySelector(') ? '        const redraw = () => {' : '        const refresh = async () => {', n = {met: 0, el: 0, jv: 0, undo: []};

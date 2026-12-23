@@ -341,7 +341,7 @@
             <p class="etp-note">${esc(T('Aucune LUT de fabricant n’est copiée dans l’app : importe celle fournie avec ton appareil. Elle se pose avant tous les autres réglages.'))}</p>`, !!g.inp));
         const fd = E().fadeClean(g.fade); // toujours complet (force, retouche par couche), même pour un projet venu d’ailleurs
         out.push(sec('fade', '🎞️ Raviver les couleurs passées', `<p class="etp-note">${esc(T('Pour les films Super 8, 8 mm et les diapositives numérisés qui ont viré au rouge ou au magenta.'))}</p>
-            ${radios('fkind', [['film', 'Film (Super 8, 8 mm)', 'corrige fort la dérive', ''], ['slide', 'Diapositive', 'garde les noirs profonds', '']], fd?.kind || 'film', 'data-etp-fkind')}
+            ${radios('fkind', [['film', 'Film (Super 8, 8 mm)', 'corrige fort la dérive', ''], ['slide', T('Diapositive', {ctx: 'photo'}), 'garde les noirs profonds', '']], fd?.kind || 'film', 'data-etp-fkind')}
             <div class="etp-row">${btn('fadeauto', '🪄 Corriger automatiquement (cette image)')}${fd ? btn('fadeoff', '✕ Enlever la correction') : ''}</div>
             ${fd ? `${rangeF('fade.amt', 'Force', 0, 1, 0.02, fd.amt)}${adv(`<p class="etp-note">${esc(T('Retouche à la main, couche par couche :'))}</p><div class="etp-grid">${rangeF('fade.bal.0', 'Rouge', -1, 1, 0.02, fd.bal[0])}${rangeF('fade.bal.1', 'Vert', -1, 1, 0.02, fd.bal[1])}${rangeF('fade.bal.2', 'Bleu', -1, 1, 0.02, fd.bal[2])}</div>`, 'fade')}` : ''}
             <p class="etp-pc">✓ ${esc(T('grand-mère retrouve ses vraies couleurs'))} · ✗ ${esc(T('ne recrée pas une couleur complètement disparue'))}</p>`, !!fd));

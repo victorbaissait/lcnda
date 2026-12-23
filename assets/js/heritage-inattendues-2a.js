@@ -45,7 +45,6 @@
     const empty = (t, icon) => (A().empty ? A().empty(T(t), {icon}) : `<p class="muted">${esc(T(t))}</p>`);
     const spin = t => (UI().spinner ? UI().spinner(T(t)) : esc(T(t)));
     const fmtT = s => { s = Math.max(0, Math.round(Number(s) || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`; };
-    const parseT = s => { const p = String(s || '').trim().split(':').map(Number); if (p.some(n => !Number.isFinite(n))) return NaN; return p.reduce((a, n) => a * 60 + n, 0); };
     const lang = () => document.documentElement.lang || 'fr';
     const H = {A, UI, T, esc, RO, GUEST, toast, get, post, multipart, undo, roStop, box, adv, dlg, pickPersons, idsOf, openPerson, ws, here, head, empty, spin, fmtT, lang};
     const pages = {};
@@ -132,7 +131,8 @@
             <div class="span-2"><span class="pk-lab">${esc(T('Qui est à l’écran'))}</span>${pickPersons('persons', v.own_persons)}</div>
             <label class="span-2">${esc(T('Chapitres : une ligne par chapitre, « minutes:secondes titre »'))}<textarea name="chapters" rows="6" placeholder="0:00 ${esc(T('Le repas'))}&#10;4:30 ${esc(T('Les mariés sortent de l’église'))}">${esc(chaps)}</textarea></label></div>`,
         onSubmit: async form => {
-            const chapters = form.elements.chapters.value.split('\n').map(l => { const m = /^\s*([\d:]+)\s+(.+)$/.exec(l); return m && Number.isFinite(parseT(m[1])) ? {t: parseT(m[1]), title: m[2].trim()} : null; }).filter(Boolean);
+            const {chapters, lost} = C().parseChapters(form.elements.chapters.value); // une ligne mal écrite est dite, pas perdue
+            if (lost) { UI().fail?.(form.elements.chapters, T('Cette ligne ne commence pas par « minutes:secondes » : {l}', {l: lost.slice(0, 60)})); return false; }
             const r = await post('video_save', {media_id: v.id, year: Number(form.elements.year.value) || 0, place: form.elements.place.value, persons: idsOf(form.elements.persons.value), chapters});
             const before = r.before; V.data = await get('videos'); drawVideos({video: v.id});
             undo(T('Film rangé.'), () => post('video_save', before), async () => { V.data = await get('videos'); drawVideos({video: v.id}); });
@@ -340,7 +340,7 @@
     function drawPanel() {
         const pn = ws()?.querySelector('[data-i2a-rp]'); if (!pn || pn.hidden) return;
         const icon = {mark: '🔖', hl: '🖍', note: '📝'};
-        pn.innerHTML = `<h3>📑 ${esc(T('Mes notes'))}</h3>${L.marks.length ? `<ul class="i2a-marks">${L.marks.map(m => { const loc = JSON.parse(m.loc || '{}'); return `<li><button type="button" class="link-button" data-i2a-mgo="${m.id}">${icon[m.kind] || '•'} ${esc(L.pdf ? T('Page {p}', {p: loc.page || 1}) : T('Chapitre {p}', {p: (loc.ch || 0) + 1}))}</button>${m.text ? `<q>${esc(m.text.slice(0, 200))}</q>` : ''}${m.note ? `<p>${esc(m.note)}</p>` : ''}${RO() ? '' : `<button type="button" class="h-tr-link" data-i2a-mdel="${m.id}">${esc(T('Retirer'))}</button>`}</li>`; }).join('')}</ul>` : `<p class="muted">${esc(T('Aucun marque-page ni note pour l’instant.'))}</p>`}`;
+        pn.innerHTML = `<h3>📑 ${esc(T('Mes notes'))}</h3>${L.marks.length ? `<ul class="i2a-marks">${L.marks.map(m => { const loc = JSON.parse(m.loc || '{}'); return `<li><button type="button" class="link-button" data-i2a-mgo="${m.id}">${icon[m.kind] || '•'} ${esc(L.pdf ? T('Page {p}', {p: loc.page || 1}) : T('Chapitre {p}', {p: (loc.ch || 0) + 1}))}</button>${m.text ? `<q>${esc(m.text.slice(0, 200))}</q>` : ''}${m.note ? `<p>${esc(m.note)}</p>` : ''}${RO() ? '' : `<button type="button" class="h-tr-link" data-i2a-mdel="${m.id}">${esc(T('Retirer'))}</button>`}</li>`; }).join('')}</ul>` : `${window.LCNDA_APP.empty(T('Aucun marque-page ni note pour l’instant.'))}`}`;
         const b = ws()?.querySelector('[data-i2a-rpanel]'); if (b) b.textContent = `📑 ${T('Mes notes')} (${L.marks.length})`;
     }
     async function addMark(kind) {
@@ -442,7 +442,7 @@
                 <ol class="i2a-chrono">${all.filter(x => x.sc.year).sort((x, y) => x.sc.year - y.sc.year).map(x => `<li><b>${x.sc.year}</b> — ${esc(x.sc.title || T('Sans titre'))} <small class="muted">${esc(x.a.title)}${x.sc.place ? ' · ' + esc(x.sc.place) : ''}</small>${C().sceneAges(x.sc, P).map(a => `<br><span class="${a.kind === 'unborn' || a.kind === 'dead' ? 'i2a-bad' : 'muted'}">${esc(ageText(a))}</span>`).join('')}</li>`).join('')}</ol>
                 ${all.some(x => !x.sc.year) ? `<p class="muted">${esc(T('{n} scènes sans année.', {n: all.filter(x => !x.sc.year).length}))}</p>` : ''}`;
         }
-        if (R.tab === 'versions') body = `<p><button type="button" class="button small" data-i2a-rver>📸 ${esc(T('Garder une version maintenant'))}</button></p>${(R.versions || []).length ? `<ul class="i2a-rlist">${R.versions.map(v => `<li>📜 ${esc(v.label)} <small class="muted">${esc(v.at)}</small> <button type="button" class="button small secondary" data-i2a-rvback="${v.id}">↶ ${esc(T('Revenir à cette version'))}</button></li>`).join('')}</ul>` : `<p class="muted">${esc(T('Aucune version gardée.'))}</p>`}`;
+        if (R.tab === 'versions') body = `<p><button type="button" class="button small" data-i2a-rver>📸 ${esc(T('Garder une version maintenant'))}</button></p>${(R.versions || []).length ? `<ul class="i2a-rlist">${R.versions.map(v => `<li>📜 ${esc(v.label)} <small class="muted">${esc(v.at)}</small> <button type="button" class="button small secondary" data-i2a-rvback="${v.id}">↶ ${esc(T('Revenir à cette version'))}</button></li>`).join('')}</ul>` : `${window.LCNDA_APP.empty(T('Aucune version gardée.'))}`}`;
         w.innerHTML = `<section class="page i2a-page i2a-roman">${head('✍️ L’atelier du roman familial', 'Passer de l’arbre à un vrai récit : un plan en actes et en scènes, les personnages tirés de l’arbre, une chronologie vérifiée (« il avait 12 ans à cette date »), des versions. L’atelier ne rédige rien à ta place.')}
             <div class="i2a-bar"><button type="button" class="button small secondary" data-i2a-rlist>← ${esc(T('Mes récits'))}</button><input class="i2a-rname" data-rf="title" value="${esc(r.title)}" aria-label="${esc(T('Titre du récit'))}"><span class="muted">${esc(T('{n} mots', {n: nWords}))}</span>
                 <button type="button" class="button" data-i2a-rsave>💾 ${esc(T('Enregistrer'))}</button><button type="button" class="button small secondary" data-i2a-rprint>🖨 ${esc(T('Imprimer'))}</button><button type="button" class="button small secondary" data-i2a-rlayout>📐 ${esc(T('Améliorer dans l’atelier de mise en page'))}</button>${r.id ? `<button type="button" class="button small secondary" data-i2a-rdel aria-label="${esc(T('Retirer le récit'))}">🗑</button>` : ''}</div>

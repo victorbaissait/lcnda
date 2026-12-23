@@ -58,7 +58,7 @@ function desk_widget_data(PDO $pdo, array $o, bool $file): array
             return ['items' => $items];
         case 'ancestor':
             $root = (int) $pdo->query('SELECT id FROM persons ORDER BY is_start DESC, id LIMIT 1')->fetchColumn();
-            $ids = $root ? array_keys(h_ancestors($pdo, $root, 30)) : [];
+            $ids = $root ? array_keys(h_ancestors($pdo, $root, 30, true)) : [];
             $ids = array_values(array_filter($ids, static fn($id) => (int) $id !== $root && $show((int) $id) && !isset($pv['hidden'][(int) $id])));
             if (!$ids) { $ids = array_values(array_filter(array_keys($pv['persons']), static fn($id) => !isset($pv['hidden'][$id]))); }
             sort($ids);

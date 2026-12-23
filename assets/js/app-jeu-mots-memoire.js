@@ -236,7 +236,7 @@
                       <button type="button" class="button small secondary" data-jvo-end>⏹ ${esc(i18n('J’ai fini'))}</button>`;
                 } else {
                     const res = g.res || V.compare(g.lists, {uniques: c.uniques}), found = new Set(g.lists.flat());
-                    body = `<div class="jvo-res">${res.map((r, i) => `<section class="jvo-pl" style="--pc:${esc(c.players[i].color)}"><h4>${esc(name(i))} <b>${r.total}</b></h4><ul>${r.words.sort((a, b) => b.pts - a.pts || a.w.localeCompare(b.w)).map(x => `<li class="${x.pts ? '' : 'is-shared'}" ${x.pts ? '' : `title="${esc(i18n('Trouvé par plusieurs : 0 point'))}"`}>${esc(x.w)} <small>${x.pts}</small></li>`).join('') || `<li class="muted">${esc(i18n('Aucun mot'))}</li>`}</ul></section>`).join('')}</div>
+                    body = `<div class="jvo-res">${res.map((r, i) => `<section class="jvo-pl" style="--pc:${esc(c.players[i].color)}"><h4>${esc(name(i))} <b>${r.total}</b></h4><ul>${r.words.sort((a, b) => b.pts - a.pts || a.w.localeCompare(b.w)).map(x => `<li class="${x.pts ? '' : 'is-shared'}" ${x.pts ? '' : `title="${esc(i18n('Trouvé par plusieurs : 0 point'))}"`}>${esc(x.w)} <small>${x.pts}</small></li>`).join('') || `<li>${window.LCNDA_APP.empty(i18n('Aucun mot'))}</li>`}</ul></section>`).join('')}</div>
                       <details class="jvo-more"><summary>${esc(i18n('Les mots qu’on aurait pu trouver ({n})', {n: g.all.length}))}</summary><p>${g.all.slice(0, 120).map(w => `<span class="${found.has(w) ? 'is-found' : ''}">${esc(w)}</span>`).join(' ')}</p></details>
                       <div class="jvo-grid is-small" style="--n:${n}" aria-hidden="true">${g.grid.map(t => `<span class="jvo-c">${esc(t === 'QU' ? 'Qu' : t)}</span>`).join('')}</div>`;
                 }

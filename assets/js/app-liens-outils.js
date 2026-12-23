@@ -33,7 +33,7 @@
 
     /* ═════ ↗ ouvrir ce qu'une chose est devenue ═════ */
     const KIND = {journal: ['📒', 'Journal'], reminder: ['⏰', 'Rappel'], lead: ['📌', 'Piste'], investigation: ['🔎', 'Enquête'], budget: ['💶', 'Budget'], proof: ['🔬', 'Dossier de preuve'],
-        field_trip: ['🚗', 'Circuit'], archive_visit: ['🏛', 'Visite aux archives'], person: ['👤', 'Fiche'], hypothesis: ['🤔', 'Hypothèse'], board: ['🗂', 'Tableau'], photo: ['📷', 'Enquête photo'],
+        field_trip: ['🚗', 'Circuit'], archive_visit: ['🏛', 'Visite aux archives'], person: ['👤', 'Fiche'], hypothesis: ['🤔', 'Hypothèse'], board: Object.defineProperty(['🗂', 'Tableau'], 1, {get: () => T('Tableau', {ctx: 'enquete'})}), photo: ['📷', 'Enquête photo'],
         succ_act: ['📜', 'Acte ancien'], succ_case: ['⚖️', 'Dossier d’héritiers']};
     function go(set, mod) { Object.assign(S(), set); A().persistUiState?.(); return A().setModule?.(mod); }
     function openTarget(kind, id, more = {}) {

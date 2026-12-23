@@ -127,7 +127,7 @@
             <label class="dw-size">${esc(i18n('Taille'))} <select data-dw-dsize="${esc(w.id)}">${SIZES.map(([k, l]) => `<option value="${k}"${(w.size || 'medium') === k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
             <button type="button" class="button small secondary" data-dw-dforget="${esc(w.id)}" title="${esc(i18n('Le retirer aussi de cette liste'))}">${esc(i18n('Oublier'))}</button></div></div>`;
         const dashHtml = () => DD
-            ? `${(state.dash || []).length ? `<div class="dw-dashes">${state.dash.map(dashRow).join('')}</div>` : `<p class="muted">${esc(i18n('Aucun pour l’instant. Ouvre le ⋯ d’un widget du tableau de bord → 🪟 Mettre sur le bureau, ou choisis-en un ici.'))}</p>`}
+            ? `${(state.dash || []).length ? `<div class="dw-dashes">${state.dash.map(dashRow).join('')}</div>` : `${window.LCNDA_APP.empty(i18n('Aucun pour l’instant. Ouvre le ⋯ d’un widget du tableau de bord → 🪟 Mettre sur le bureau, ou choisis-en un ici.'))}`}
                <div class="dw-acts"><button type="button" class="button small" data-dw-pick>＋ ${esc(i18n('Choisir un widget…'))}</button></div><div data-dw-pickbox hidden></div>`
             : UI().notice?.('info', i18n('Les autres widgets du tableau de bord (Stats, Horloges du monde, tes widgets à toi…) se posent sur le bureau avec l’application de bureau LCNDA : dans un navigateur, ils ne se téléchargent pas en fichier.')) || '';
         const radio = (name, val, label, pc, cur) => `<label class="dw-opt"><input type="radio" name="${name}" value="${val}"${cur === val ? ' checked' : ''}><span><b>${esc(label)}</b><small>${esc(pc)}</small></span></label>`;

@@ -363,8 +363,9 @@ function website_check(mixed $data): array
         if ($kind === 'css' && $clean !== $content) { $removed++; }
         $paths[$path] = true;
         $id = is_string($f['id'] ?? null) && preg_match('/^[a-z0-9\-_]{1,40}$/i', $f['id']) ? $f['id'] : 'f' . bin2hex(random_bytes(4));
-        $on = [];
-        if (in_array($kind, ['css', 'js'], true) && is_array($f['pages'] ?? null)) { foreach (array_slice($f['pages'], 0, SITE_PAGES_MAX) as $s) { if (is_string($s) && isset($slugs[$s])) { $on[] = $s; } } }
+        $on = []; $gone = [];
+        if (in_array($kind, ['css', 'js'], true) && is_array($f['pages'] ?? null)) { foreach (array_slice($f['pages'], 0, SITE_PAGES_MAX) as $s) { if (is_string($s) && isset($slugs[$s])) { $on[] = $s; } elseif (is_string($s) && preg_match('/^[a-z0-9-]{1,80}$/', $s)) { $gone[] = $s; } } }
+        $on = $on ?: $gone; // toutes ses pages ont été supprimées : il ne sert plus nulle part (une liste vide voudrait dire « sur toutes les pages »)
         $files[] = ['id' => $id, 'path' => $path, 'kind' => $kind, 'content' => $clean, 'pages' => array_values(array_unique($on))];
     }
     // les tailles d'écran de l'éditeur (📱 💻) : gardées telles quelles, seulement des valeurs simples

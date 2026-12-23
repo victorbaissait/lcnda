@@ -926,6 +926,10 @@
             if (!from || !to || (from === to && fromExt === toExt)) return;
             const re = new RegExp(`(\\shref\\s*=\\s*["'])${from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\.${fromExt}(?=[#"'?])`, 'gi');
             this.site.pages.forEach(pg => { pg.html = pg.html.replace(re, `$1${to}.${toExt}`); }); this.site.files.forEach(f => { if (f.kind === 'php' || f.kind === 'html') f.content = f.content.replace(re, `$1${to}.${toExt}`); });
+            if (from !== to) this.site.files.forEach(f => { if (f.pages?.includes(from)) f.pages = f.pages.map(x => (x === from ? to : x)); }); // un fichier CSS ou JS réservé à cette page le reste
+            const av = this.site.avb, tr = av?.tr?.pages; // 🌍 🤝 traductions et auteur sont rangés par l'adresse de la page : ils la suivent (sinon l'enregistrement les perd)
+            Object.values(tr || {}).forEach(by => Object.values(by || {}).forEach(x => { if (typeof x?.html === 'string') x.html = x.html.replace(re, `$1${to}.${toExt}`); }));
+            if (from !== to) [tr, av?.authors].forEach(m => { if (m?.[from]) { m[to] = m[from]; delete m[from]; } });
             if (this.codeTab === 'html') this.code.value = this.page().html;
         }
         async pageAction(act, i) {
@@ -2178,5 +2182,5 @@
         create: again => chooseTemplate({onSaved: again, onClose: again}),
         rename: (id, name) => post('rename_website', {id, name}),
         remove: async id => { const r = await post('delete_website', {id}), site = (r?.result || r)?.site; if (!site) return null; const o = {undo: async () => { const x = (await post('restore_website', {site}))?.result; o.restoredId = Number(x?.id) || 0; return x; }}; return o; }, undo: true, // ↶ Annuler : le site revient avec ses versions
-        createLabel: '＋ Nouveau site'});
+        get createLabel() { return i18n('＋ Nouveau site', {ctx: 'web'}); }});
 })();

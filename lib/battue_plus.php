@@ -193,10 +193,10 @@ function bplus_visit(PDO $pdo, array $q): array
         if ($url !== '' && $r['status'] !== 'not_online') { $online[] = $it; continue; }
         $groups[$depot][] = $it;
     }
-    $nat = static fn($a, $b) => strnatcasecmp($a['cote'] ?: '~', $b['cote'] ?: '~') ?: strcasecmp($a['commune'], $b['commune']) ?: strnatcasecmp($a['period'], $b['period']);
+    $nat = static fn($a, $b) => strnatcasecmp($a['cote'] ?: '~', $b['cote'] ?: '~') ?: fold_cmp((string) $a['commune'], (string) $b['commune']) ?: strnatcasecmp($a['period'], $b['period']);
     $out = [];
     foreach ($groups as $depot => $items) { usort($items, $nat); $out[] = ['depot' => (string) $depot, 'items' => $items]; }
-    usort($out, static fn($a, $b) => count($b['items']) <=> count($a['items']) ?: strcasecmp($a['depot'], $b['depot']));
+    usort($out, static fn($a, $b) => count($b['items']) <=> count($a['items']) ?: fold_cmp((string) $a['depot'], (string) $b['depot']));
     usort($online, $nat);
     return ['battue' => ['id' => $id, 'title' => (string) $b['title']], 'groups' => $out, 'online' => $online];
 }

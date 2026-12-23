@@ -100,3 +100,56 @@ jeu|Poser ¦ Shtro ¦ Poġġi fuq il-mejda
 web|＋ Nouveau site ¦ ＋ Faqe interneti e re ¦ ＋ Sit web ġdid
 # arrivé : à destination, en avion ou en train (le mot seul : a fini la course)
 voyage|arrivé ¦ mbërriti ¦ wasal
+# Classe : celle de l’école ; une catégorie (le mot seul : l’année de recrutement des soldats)
+ecole|Classe ¦ Klasa ¦ Klassi
+Classe : ¦ Klasa: ¦ Klassi:
+sorte|Classe ¦ Klasa ¦ Klassi
+# Capitale : la ville (le mot seul : la première lettre en majuscule)
+⭑ Capitale ¦ ⭑ Kryeqytet ¦ ⭑ Belt kapitali
+# Carnet : le carnet d’adresses des soignants (le mot seul : les nouvelles de la famille dans un journal)
+🧑‍⚕️ Carnet ¦ 🧑‍⚕️ Fletore adresash ¦ 🧑‍⚕️ Ktieb tal-indirizzi
+# Couverture : celle d’un livre (le mot seul : celle d’un toit)
+Couverture… ¦ Kopertina… ¦ Qoxra…
+# Entrée, Sortie : les deux dates du ticket de caisse d’une vie (le mot seul « Entrée » : la touche du clavier)
+ticket|Entrée ¦ Hyrje ¦ Dħul
+ticket|Sortie ¦ Dalje ¦ Ħruġ
+# Fin : un trait fin (le mot seul : la fin)
+trait|Fin ¦ I hollë ¦ Rqiq
+# Garde : qui garde l’animal (le mot seul : tiens, dans un exercice)
+🐕 Garde ¦ 🐕 Kujdestari ¦ 🐕 Min jieħu ħsiebu
+# Lancer : démarrer (le mot seul : lancer les dés)
+▶ Lancer ¦ ▶ Nis ¦ ▶ Ibda
+# mesure : prendre une mesure (le mot seul : la mesure en musique)
+projet|mesure ¦ matjeje ¦ kejl
+# pièces : celles d’une maison (le mot seul : celles d’un puzzle)
+maison|pièce ¦ dhomë ¦ kamra
+maison|pièces ¦ dhoma ¦ kmamar
+# Portée : les petits d’une chienne (le mot seul : jusqu’où ça va)
+＋ Portée ¦ ＋ Pjellë ¦ ＋ Frieħ
+# Signe : la personne signe (le mot seul : le signe)
+perfo|Signe ¦ Nënshkruan ¦ Jiffirma
+# deniers : la couleur des cartes (le mot seul : la monnaie)
+carte|deniers ¦ monedha ¦ muniti
+# Le lien : l’adresse à envoyer (le mot seul : le lien de parenté)
+🔗 Le lien ¦ 🔗 Lidhja ¦ 🔗 Il-link
+# Le plan de métro des familles : lignes, noms de lignes, correspondances (les mots seuls : lignes d’un tableau, nom de famille, ressemblances)
+metro|Ligne ¦ Linjë ¦ Linja
+metro|Lignes ¦ Linjat ¦ Linji
+metro|Les lignes ¦ Linjat ¦ Il-linji
+metro|Nom ¦ Emri ¦ Isem
+metro|Correspondances ¦ Ndërrimet ¦ Konnessjonijiet
+# Mélanger : les cartes, les pièces (le mot seul : mélanger des couleurs)
+mahjong|Mélanger ¦ Përziej ¦ Ħawwad
+🔀 Mélanger ¦ 🔀 Përziej ¦ 🔀 Ħawwad
+🔄 Mélanger ¦ 🔄 Përziej ¦ 🔄 Ħawwad
+# Nouveau plan : le plan des lieux où vivent les animaux (le mot seul : le plan d’un texte)
+＋ Nouveau plan ¦ ＋ Plan i ri ¦ ＋ Pjanta ġdida tal-post
+# Annuler : revenir en arrière (le mot seul : renoncer)
+cartons3|Annuler ¦ Zhbëj ¦ Ħassar
+# Page de garde : la première page (les mots seuls : la feuille collée sous la couverture)
+📕 Page de garde ¦ 📕 Faqja e titullit ¦ 📕 Paġna tal-qoxra
+📕 Page de garde… ¦ 📕 Faqja e titullit… ¦ 📕 Paġna tal-qoxra…
+# Ranger : mettre dans l’ordre (le mot seul : mettre à sa place)
+↕ Ranger ¦ ↕ Rendit ¦ ↕ Irranġa
+# Bataille : une vraie bataille (le mot seul : le jeu de cartes)
+histoire|Bataille ¦ Betejë ¦ Battalja

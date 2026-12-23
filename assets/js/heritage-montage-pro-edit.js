@@ -73,7 +73,7 @@
             st.textContent = found.length ? T('{n} blancs, {s} s en tout.', {n: l.length, s: fmtN(l.reduce((s, f) => s + f.b - f.a, 0))}) : ''; $('[data-mtpe-ok]').disabled = !l.length || !!lk.length || kiosk();
         };
         const list = () => {
-            $('[data-mtpe-list]').innerHTML = found.map((f, i) => { const o = how === 'all' ? others(f) : []; return `<li><label class="ui-toggle"><input type="checkbox" data-mtpe-on="${i}" ${f.on ? 'checked' : ''}><i></i>${esc(T('{t} : blanc de {s} s', {t: fmtT(f.a), s: fmtN(f.b - f.a)}))}</label><button type="button" class="button small secondary" data-mtpe-seek="${f.a}">▶ ${esc(T('Voir'))}</button>${o.length ? `<span class="mtp-pc">${esc(T('coupe aussi : {l}', {l: o.join(', ')}))}</span>` : ''}</li>`; }).join('') || `<li>${esc(T('Aucun blanc assez long.'))}</li>`;
+            $('[data-mtpe-list]').innerHTML = found.map((f, i) => { const o = how === 'all' ? others(f) : []; return `<li><label class="ui-toggle"><input type="checkbox" data-mtpe-on="${i}" ${f.on ? 'checked' : ''}><i></i>${esc(T('{t} : blanc de {s} s', {t: fmtT(f.a), s: fmtN(f.b - f.a)}))}</label><button type="button" class="button small secondary" data-mtpe-seek="${f.a}">▶ ${esc(T('Voir'))}</button>${o.length ? `<span class="mtp-pc">${esc(T('coupe aussi : {l}', {l: o.join(', ')}))}</span>` : ''}</li>`; }).join('') || `<li>${window.LCNDA_APP.empty(T('Aucun blanc assez long.'))}</li>`;
             state();
         };
         const look = async () => {
@@ -175,7 +175,7 @@
         const clip = () => P.v1.find(c => c.id === $('[data-mtpe-clip]').value);
         const show = () => {
             const thr = Number($('[data-mtpe="thr"]').value); cuts = E().sceneCuts(diffs, times, thr, 0.6); const c = clip();
-            $('[data-mtpe-list]').innerHTML = cuts.map(k => { const ti = times.indexOf(k.t); return `<li><span class="mtp-thumb-box" data-mtpe-th="${ti}"></span><b>${fmtT(k.t - Number(c.from))}</b><span class="mtp-pc">${esc(T('écart {p} %', {p: Math.round(k.d * 100)}))}</span></li>`; }).join('') || (times.length ? `<li>${esc(T('Aucun changement de plan au-dessus du seuil.'))}</li>` : '');
+            $('[data-mtpe-list]').innerHTML = cuts.map(k => { const ti = times.indexOf(k.t); return `<li><span class="mtp-thumb-box" data-mtpe-th="${ti}"></span><b>${fmtT(k.t - Number(c.from))}</b><span class="mtp-pc">${esc(T('écart {p} %', {p: Math.round(k.d * 100)}))}</span></li>`; }).join('') || (times.length ? `<li>${window.LCNDA_APP.empty(T('Aucun changement de plan au-dessus du seuil.'))}</li>` : '');
             d.querySelectorAll('[data-mtpe-th]').forEach(el => { const cv = thumbs[Number(el.dataset.mtpeTh)]; if (cv) { const cl = document.createElement('canvas'); cl.width = cv.width; cl.height = cv.height; cl.className = 'mtp-thumb'; cl.getContext('2d').drawImage(cv, 0, 0); el.replaceWith(cl); } });
             $('[data-mtpe-st]').textContent = times.length ? T('{n} changements de plan.', {n: cuts.length}) : ''; $('[data-mtpe-ok]').disabled = !cuts.length || kiosk();
         };

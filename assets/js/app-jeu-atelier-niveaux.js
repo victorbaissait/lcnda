@@ -482,7 +482,7 @@
             ${ro() ? '' : `<div class="atn-meline"><label class="atn-name"><span>🏆 ${esc(T('Ton nom dans les records de la famille'))}</span><input type="text" maxlength="30" value="${esc(st.me)}" placeholder="${esc(T('Moi'))}" data-atn-me></label>
               <div class="jdf-acts"><button type="button" class="button small" data-atn-m="new">🛠 ${esc(T('Nouveau niveau'))}</button><button type="button" class="button small secondary" data-atn-m="import" aria-expanded="${importOpen}">⤒ ${esc(T('Ajouter un niveau reçu'))}</button>${list.some(verified) ? `<button type="button" class="button small secondary" data-atn-m="all">⤓ ${esc(T('Tous mes niveaux vérifiés'))}</button>` : ''}</div></div>`}
             ${importOpen && !ro() ? importHtml() : ''}
-            ${list.length ? `<ul class="atn-list">${list.map(rowHtml).join('')}</ul>` : `<p class="muted">${esc(T('Pas encore de niveau. Ouvre l’🛠 Atelier de niveaux pour dessiner le premier, ou ajoute un niveau reçu.'))}</p>`}
+            ${list.length ? `<ul class="atn-list">${list.map(rowHtml).join('')}</ul>` : `${window.LCNDA_APP.empty(T('Pas encore de niveau. Ouvre l’🛠 Atelier de niveaux pour dessiner le premier, ou ajoute un niveau reçu.'))}`}
             <div class="atn-card atn-more"><h3 class="atn-h">4 · ${esc(T('Pour aller plus loin'))}</h3>
               <p>🏆 <b>${esc(T('Défi de la famille'))}</b> : ${esc(T('chaque niveau garde le record de chacun, et le fichier « niveaux » les emporte avec lui.'))}</p>
               <p>📅 <b>${esc(T('Cartons aux années des ancêtres'))}</b> : ${esc(T('en partie 3, les cartons datés prennent les années de naissance d’ancêtres décédés. Jamais de vivants.'))}</p>

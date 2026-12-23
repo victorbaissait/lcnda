@@ -249,7 +249,7 @@
             if (my !== seq) return;
             const items = r.items || [];
             box.innerHTML = items.length ? items.map(it => `<li><button type="button" class="label-list-card etq-card" data-etq-pickit="${Number(it.id)}"><span class="label-list-icon">${esc(TYPES[sel.value]?.[0] || '🏷')}</span><div><strong>${esc(it.title)}</strong>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</div></button></li>`).join('')
-                : `<li class="muted">${esc(T('Rien trouvé.'))}</li>`;
+                : `<li>${window.LCNDA_APP.empty(T('Rien trouvé.'))}</li>`;
             box._items = items;
         };
         let timer = 0;

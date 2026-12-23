@@ -685,7 +685,7 @@
             if ((this.inq.settings?.marks || {})[k] && !cs.length) return T('passée');
             return cs.slice(0, 2).map(c => c.text).join(' · ');
         }
-        chips(group, list) { return `<div class="ep-chipset" data-ep-chips="${group}">${list.map(c => `<button type="button" class="ep-tag" data-ep-chip="${esc(c)}" ${this.ro ? 'disabled' : ''}>${esc(T(c))}</button>`).join('')}</div>`; }
+        chips(group, list) { return `<div class="ep-chipset" data-ep-chips="${group}">${list.map(c => `<button type="button" class="ep-tag" data-ep-chip="${esc(c)}" ${this.ro ? 'disabled' : ''}>${esc(T(c, c === 'Diapositive' ? {ctx: 'photo'} : undefined))}</button>`).join('')}</div>`; }
         qBody(k) {
             const X = ext.enquetePhotoAides, XP = ext.enquetePhotoPlus, roOk = ['frise', 'missing', 'journal', 'nearby', 'sisters', 'plaque', 'coque', 'avion', ...(XP?.READONLY || [])]; // 🚘 ⚓ ✈ : on lit aussi en consultation (rien ne s'écrit)
             const mk = (attrs, label, cls = 'button small secondary') => `<button type="button" class="${cls}" ${attrs} ${this.ro && !(/data-ep-guide/.test(attrs) || roOk.some(k => attrs.includes(`data-ep-aide="${k}"`))) ? 'disabled' : ''}>${esc(label)}</button>`;

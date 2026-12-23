@@ -682,7 +682,7 @@
     }
     function fillDialog(room, done) {
         const P = window.LCNDA_PICKER;
-        const d = ext.openDialog({eyebrow: 'MUSÉE · ' + (room.name || ''), title: '✨ ' + i18n('Remplir la salle'), wide: true, submitLabel: i18n('Remplir'),
+        const d = ext.openDialog({eyebrow: 'MUSÉE · ' + (room.name || ''), title: '✨ ' + i18n('Remplir la salle'), wide: true, submitLabel: i18n('Remplir', {ctx: 'salle'}),
             body: `<div class="form-grid"><fieldset class="span-2 h-me-fs"><legend>${esc(i18n('Avec quoi'))}</legend>${[['person', i18n('Une personne')], ['branch', i18n('Une branche')], ['period', i18n('Une période')]].map(([v, l], i) => `<label class="checkbox-line"><input type="radio" name="mode" value="${v}" ${i ? '' : 'checked'}> ${esc(l)}</label>`).join('')}</fieldset>
                 <div class="span-2" data-me-fwho><span class="pk-lab">${esc(i18n('Personne'))}</span>${P?.pickerField ? P.pickerField({name: 'person_id', kind: 'person', allowCreate: false, value: A().state?.bootstrap?.startPersonId || null}) : ''}</div>
                 <label data-me-fdir hidden>${esc(i18n('Branche'))}<select name="dir"><option value="desc">${esc(i18n('ses descendants'))}</option><option value="anc">${esc(i18n('ses ancêtres'))}</option></select></label>

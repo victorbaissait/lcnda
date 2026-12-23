@@ -136,7 +136,7 @@
             const run = async () => {
                 let r; try { r = await get('lio2_search', {kind, q: q.value.trim(), sort}); } catch (e) { box.innerHTML = `<li class="muted">${esc(e.message)}</li>`; return; }
                 items = r.items || [];
-                box.innerHTML = items.length ? items.map((it, i) => `<li><button type="button" class="lio2-pick" data-lio2-pick="${i}"><span aria-hidden="true">${ICON[it.kind] || ICON[kind] || '🔗'}</span> ${esc(it.title)}${it.sub ? ` <small class="muted">${esc(it.sub)}</small>` : ''}</button></li>`).join('') : `<li class="muted">${esc(T('Rien trouvé.'))}</li>`;
+                box.innerHTML = items.length ? items.map((it, i) => `<li><button type="button" class="lio2-pick" data-lio2-pick="${i}"><span aria-hidden="true">${ICON[it.kind] || ICON[kind] || '🔗'}</span> ${esc(it.title)}${it.sub ? ` <small class="muted">${esc(it.sub)}</small>` : ''}</button></li>`).join('') : `<li>${window.LCNDA_APP.empty(T('Rien trouvé.'))}</li>`;
             };
             q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 220); });
             box.addEventListener('click', e => { const b = e.target.closest('[data-lio2-pick]'); if (!b) return; done = true; resolve(items[Number(b.dataset.lio2Pick)] || null); dlg.close(); });

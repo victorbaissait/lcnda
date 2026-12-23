@@ -183,7 +183,7 @@
             const shapes = []; const walk = list => list.forEach(o => { if (o.type === 'group' && o.children) walk(o.children); else if (V?.shapeD && V.shapeD(o)) shapes.push(o); }); walk(selection || []);
             const tool0 = c?.tool || (shapes.length ? 'msym' : 'mline'), opt = (list, cur) => list.map(([k, l]) => `<option value="${esc(k)}" ${k === cur ? 'selected' : ''}>${esc(l)}</option>`).join('');
             ext.openDialog({eyebrow: 'MODE PLAN', title: c ? '✎ Mon élément' : '＋ Créer un élément', submitLabel: c ? 'Enregistrer' : 'Créer l’élément',
-                body: `<div class="form-grid"><label>Nom<input name="label" maxlength="60" value="${esc(c?.label || '')}" placeholder="ex. Chemin de halage, Lavoir communal…" required></label><label>Genre<select name="tool">${opt(TOOLS_L, tool0)}</select></label>
+                body: `<div class="form-grid"><label>Nom<input name="label" maxlength="60" value="${esc(c?.label || '')}" placeholder="ex. Chemin de halage, Lavoir communal…" required></label><label>${esc(i18n('Genre', {ctx: 'sorte'}))}<select name="tool">${opt(TOOLS_L, tool0)}</select></label>
                     <label>Allure de départ<select name="base"></select></label><label>Groupe<select name="g">${opt(BASE_GROUPS().filter(g => g[0] !== 'deco').map(g => [g[0], g[1]]), c?.g || HOME[tool0])}</select></label>
                     <label class="checkbox-line"><input type="checkbox" name="usecolor" ${c?.color ? 'checked' : ''}> Ma couleur</label><label>Couleur<input type="color" name="color" value="${esc(c?.color || '#8a5a2b')}"></label>
                     <label data-only="mline">Largeur (vide = celle de départ)<input type="number" name="w" min="0.5" max="60" step="0.5" value="${c?.w || ''}"></label></div>
@@ -520,7 +520,7 @@
             if (!mapDoc().on && !o.map) return '';
             const m = o.map || {}, kinds = o.type === 'msym' ? [['building', 'Bâtiment'], ...SYMS.map(s => [s[0], s[1]])] : o.type === 'mdeco' ? DECOS.map(d => [d[0], d[1]]) : isZone(o) ? ZONES.map(z => [z[0], z[1]]) : isLine(o) ? LINES.map(l => [l[0], l[1]]) : o.type === 'text' && m.k ? LABELS.map(l => [l[0], l[1]]) : null;
             let h = '<div class="vx-mprops"><h4>🗺️ Plan</h4>';
-            if (kinds) h += `<label>Genre<select data-vmp="k">${kinds.map(([k, l]) => `<option value="${k}" ${m.k === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
+            if (kinds) h += `<label>${esc(i18n('Genre', {ctx: 'sorte'}))}<select data-vmp="k">${kinds.map(([k, l]) => `<option value="${k}" ${m.k === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
             if (o.map && o.type !== 'text' && o.type !== 'mdeco') h += `<label>Nom (s’écrit sur la carte)<input data-vmp="name" value="${esc(m.name || '')}" maxlength="120"></label><label class="ui-toggle"><input type="checkbox" data-vmp="label" ${m.label !== false ? 'checked' : ''}><i></i>Écrire le nom</label>`;
             if (o.map && (isLine(o) || isZone(o) || o.type === 'msym')) { const mpp = metersPerPx(), P2 = (o.pts || []).map(q => [num(q.x), num(q.y)]);
                 const len = P2.reduce((a, q, i) => i ? a + Math.hypot(q[0] - P2[i - 1][0], q[1] - P2[i - 1][1]) : 0, 0) + (isZone(o) && P2.length > 2 ? Math.hypot(P2[0][0] - P2.at(-1)[0], P2[0][1] - P2.at(-1)[1]) : 0), ar = Math.abs(P2.reduce((a, q, i) => { const r2 = P2[(i + 1) % P2.length]; return a + q[0] * r2[1] - r2[0] * q[1]; }, 0)) / 2;

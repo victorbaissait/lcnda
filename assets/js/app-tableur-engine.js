@@ -128,7 +128,7 @@
         return {an, mo: Math.floor(t / 30) + 1, d: (t % 30) + 1};
     }
     function oneDate(s) {
-        s = s.trim().replace(/^(le|du|au)\s+/, '').replace(/\s+/g, ' '); let m;
+        s = s.trim().replace(/^(le|du|au)\s+/, '').replace(/\s+/g, ' ').replace(/^(1er|\d{1,2})(?:e|eme)?\s+jours?\s+complementaires?(?=\s)/, '$1 sansculottide'); let m;
         const day = (d, mo, y) => {
             if (mo < 1 || mo > 12) return {error: `mois impossible : ${mo}`};
             if (d < 1 || d > dim(mo, y)) return {error: `« ${d} ${MONTHS[mo - 1]} ${y} » : date impossible`};

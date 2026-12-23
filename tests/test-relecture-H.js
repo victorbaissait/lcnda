@@ -46,11 +46,12 @@ async function musique() {
     console.log('🎵 Les étiquettes des fichiers de musique');
     const dir = mkdir('mus'), lib = mkdir('mus', 'Musique'); seed(dir);
     const M = require('../assets/js/app-musique-core.js'), JPG = Buffer.concat([Buffer.from([0xFF, 0xD8, 0xFF, 0xE0]), crypto.randomBytes(5000)]);
-    await t('ID3v2.4 aux tailles simples (comme iTunes) : pochette, compositeur et commentaire gardés en entier, le son intact', () => {
+    const titre = async f => (await M.readTagsBuffer(fs.readFileSync(f))).title;
+    await t('ID3v2.4 aux tailles simples (comme iTunes) : pochette, compositeur et commentaire gardés en entier, le son intact', async () => {
         const f = path.join(lib, 'itunes.mp3'), pic = Buffer.concat([Buffer.from('\0image/jpeg\0\x03\0', 'latin1'), JPG]);
         fs.writeFileSync(f, id3([['TIT2', txt('Ancien titre')], ['APIC', pic], ['TCOM', txt('Zoé MAZAUD')], ['COMM', Buffer.concat([txt('fra'), Buffer.from('\0Le bal de 1925')])]], be));
         const r = ecrire(dir, f, {title: 'Valse du bal'}); assert.ok(r.ok, r.error);
-        const b = fs.readFileSync(f); for (const x of [JPG, 'Zoé MAZAUD', 'Le bal de 1925', 'Valse du bal']) assert.ok(b.includes(x), 'perdu : ' + String(x).slice(0, 20)); assert.ok(b.subarray(-SON.length).equals(SON), 'le son a changé');
+        const b = fs.readFileSync(f); assert.equal(await titre(f), 'Valse du bal'); for (const x of [JPG, 'Zoé MAZAUD', 'Le bal de 1925']) assert.ok(b.includes(x), 'perdu : ' + String(x).slice(0, 20)); assert.ok(b.subarray(-SON.length).equals(SON), 'le son a changé');
     });
     await t('un cadre propre à ID3v2.4 (rôles, chapitre) reste tel quel ; des octets inconnus : le fichier n’est pas touché', () => {
         const f = path.join(lib, 'roles.mp3'), tipl = txt('accordéon\0Luc LACOMBE'), chap = Buffer.concat([Buffer.from('ch1\0'), be(0), be(1000), Buffer.alloc(8, 255)]);
@@ -63,12 +64,12 @@ async function musique() {
         const f = path.join(lib, 'deux.flac'), le = n => { const b = Buffer.alloc(4); b.writeUInt32LE(n); return b; }, s = x => Buffer.concat([le(Buffer.byteLength(x)), Buffer.from(x)]);
         const c = ['TITLE=Valse', 'ARTIST=Zoé MAZAUD', 'ARTIST=Luc LACOMBE', 'GENRE=Valse', 'GENRE=Musette', 'COMPOSER=A'], vc = Buffer.concat([s('essai'), le(c.length), ...c.map(s)]);
         const info = Buffer.alloc(34); info.set([16, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0x0A, 0xC4, 0x40, 0xF0, 0, 0, 0x10, 0]); const bl = (n, b) => Buffer.concat([Buffer.from([n]), be(b.length).subarray(1), b]);
-        const au = Buffer.concat([Buffer.from([0xFF, 0xF8, 0xC9, 0x18]), crypto.randomBytes(4000)]); fs.writeFileSync(f, Buffer.concat([Buffer.from('fLaC'), bl(0, info), bl(0x84, vc), au]));
+        const tr = Buffer.concat([Buffer.from([0xFF, 0xF8, 0xC9, 0x08]), Buffer.alloc(3000, 7)]); let k = 0; for (const x of tr) { k ^= x << 8; for (let i = 0; i < 8; i++) k = (k & 0x8000 ? (k << 1) ^ 0x8005 : k << 1) & 0xFFFF; } const au = Buffer.concat([tr, Buffer.from([k >> 8, k & 255])]); /* une trame, son CRC-16 à la fin */ fs.writeFileSync(f, Buffer.concat([Buffer.from('fLaC'), bl(0, info), bl(0x84, vc), au]));
         const lu = await M.readTagsBuffer(fs.readFileSync(f)), r = ecrire(dir, f, {title: 'Valse corrigée', artist: lu.artist, genre: lu.genre}); assert.ok(r.ok, r.error);
         const b = fs.readFileSync(f); for (const x of ['Valse corrigée', 'Zoé MAZAUD', 'Luc LACOMBE', 'GENRE=Valse', 'GENRE=Musette', 'COMPOSER=A']) assert.ok(b.includes(x), 'perdu : ' + x); assert.ok(b.subarray(-au.length).equals(au));
     });
-    await t('un nom de fichier de 240 octets s’écrit ; un disque plein : fichier intact, rien de laissé', () => {
-        const f = path.join(lib, 'a'.repeat(236) + '.mp3'); fs.writeFileSync(f, id3([['TIT2', txt('Ancien')]], sync)); const r = ecrire(dir, f, {title: 'Neuf'}); assert.ok(r.ok, r.error); assert.ok(fs.readFileSync(f).includes('Neuf')); fs.unlinkSync(f);
+    await t('un nom de fichier de 240 octets s’écrit ; un disque plein : fichier intact, rien de laissé', async () => {
+        const f = path.join(lib, 'a'.repeat(236) + '.mp3'); fs.writeFileSync(f, id3([['TIT2', txt('Ancien')]], sync)); const r = ecrire(dir, f, {title: 'Neuf'}); assert.ok(r.ok, r.error); assert.equal(await titre(f), 'Neuf'); fs.unlinkSync(f);
         if (WIN) return; const g = path.join(lib, 'gros.mp3'), raw = id3([['TIT2', txt('Ancien')]], sync, Buffer.concat(Array(20).fill(SON))); fs.writeFileSync(g, raw);
         const x = ecrire(dir, g, {title: 'Neuf'}, {ko: 40}); assert.equal(x.ok, false); assert.ok(fs.readFileSync(g).equals(raw)); assert.deepEqual(fs.readdirSync(lib).filter(n => n.endsWith('.tmp')), []);
     });
@@ -113,6 +114,14 @@ async function site() {
             const fr = ouvre('coffre.html'), an = ouvre('coffre.en.html'); assert.match(fr, /NOIXCACHEE/); assert.match(an, /WALNUTHIDDEN/); for (const x of [fr, an]) assert.match(x, /<img[^>]+src="data:image\/(jpeg|webp|png);base64,/);
             assert.match(fr, /<source[^>]+src="data:audio\/mpeg;base64,/, 'la vidéo a perdu son fichier');
         });
+        await t('l’adresse d’une page change : ses traductions, son auteur et ses fichiers la suivent ; page supprimée : son fichier ne passe pas sur les autres', async () => {
+            const js = fs.readFileSync(path.join(R, 'assets/js/heritage-site-web.js'), 'utf8'), a = js.indexOf('        relink(from, to'), relink = new Function(`return ({${js.slice(a, js.indexOf('        async pageAction(', a))}}).relink`)();
+            const d = JSON.parse(JSON.stringify(data)); d.avb.authors = {coffre: {name: 'Sophie DURAND'}}; d.avb.tr.pages.index = {en: {name: 'Home', html: '<a href="coffre.html">Safe</a>', src: ''}};
+            d.files = [{id: 'f1', path: 'css/coffre.css', kind: 'css', content: 'h1{color:#123456}', pages: ['coffre']}]; d.pages[1].slug = 'notre-coffre'; relink.call({site: d, codeTab: 'css'}, 'coffre', 'notre-coffre'); const n = (await s.post('save_website', {name: 'Renommé', data: d})).body.result.id, v = (await s.get('website', {id: n})).body.data.avb;
+            assert.match(v.tr.pages['notre-coffre']?.en?.html || '', /WALNUTHIDDEN/, 'traduction perdue'); assert.equal(v.authors['notre-coffre']?.name, 'Sophie DURAND'); assert.match(v.tr.pages.index.en.html, /href="notre-coffre\.html"/);
+            const lie = async () => { const z = unzip(dir, (await s.get('website_export', {id: n})).buf); return Object.keys(z).filter(f => /^(index|notre-coffre)\.html$/.test(f) && z[f].includes('coffre.css')); }; assert.deepEqual((await s.get('website', {id: n})).body.data.files[0].pages, ['notre-coffre']);
+            assert.equal((await lie()).includes('index.html'), false); d.pages.splice(1, 1); await s.post('save_website', {id: n, name: 'Renommé', data: d}); assert.deepEqual(await lie(), []);
+        });
     } finally { s.stop(); }
 }
 
@@ -151,7 +160,7 @@ async function sauvegarde() {
         assert.match(r.dit || '', /disque de cet ordinateur est plein/, JSON.stringify(r));
     });
     if (!WIN) await t('disque plein pendant la copie de la base : une phrase claire, rien de laissé', () => {
-        const dir = mkdir('plein2'); seed(dir); php(dir, `require 'lib/bootstrap.php'; $s = db()->prepare("INSERT INTO persons(first_name,last_name,notes) VALUES('Paul','DURAND',?)"); for ($i = 0; $i < 200; $i++) { $s->execute([bin2hex(random_bytes(1500))]); } echo '@@1';`);
+        const dir = mkdir('plein2'); seed(dir); php(dir, `require 'lib/bootstrap.php'; db()->prepare("INSERT INTO persons(first_name,last_name) VALUES('Paul',?)")->execute([bin2hex(random_bytes(300000))]); echo '@@1';`);
         const r = php(dir, `require 'lib/bootstrap.php'; require_once 'lib/inattendues3.php'; require_once 'lib/sauvegarde_reseau.php'; $s = i3_lan_state(); $s['target'] = ['host' => '192.168.1.20', 'port' => 8080, 'token' => 'x', 'name' => 'x']; $s['key'] = i3_lan_newkey(); i3_json_write(i3_lan_path(), $s);
             try { sr_push(true); $o = ['dit' => '']; } catch (Throwable $e) { $o = ['sorte' => get_class($e), 'dit' => $e->getMessage()]; } clearstatcache(); $o['reste'] = array_map('basename', glob(i3_lan_dir() . '/lcnda-*') ?: []); echo '@@', json_encode($o);`, {ko: 200});
         assert.equal(r.sorte, 'LcndaBadInput', JSON.stringify(r)); assert.match(r.dit, /copie de la base/); assert.deepEqual(r.reste, []);
@@ -165,7 +174,7 @@ async function sauvegarde() {
         await gate.open({passwordOk: true}); process.env.LCNDA_I3_TEST_DIAL = `127.0.0.1:${gate.port}`; tx = await srv('tx', txDir); const S = main(tx); await main(rx).post({op: 'lan_receiver', on: true});
         await S.post({op: 'lan_pair_start', host: `${HOME.ip}:${gate.port}`, invite: gate.status().invite?.code || '', name: 'Portable'}); gate.accept(gate.status().requests.find(x => x.name === 'Portable').id, 'sauvegarde'); assert.equal((await S.post({op: 'lan_pair_poll'})).state, 'accepte');
         const stF = path.join(txDir, 'sauvegarde-reseau.json'), st = f => { const j = JSON.parse(fs.readFileSync(stF)); f(j); fs.writeFileSync(stF, JSON.stringify(j)); }, g2 = path.join(txDir, 'genealogies', 'durand'), reg = active => fs.writeFileSync(path.join(txDir, 'genealogies.json'), JSON.stringify({active, main_name: 'MAZAUD', list: [{id: 'durand', name: 'DURAND', created_at: '2026-12-01'}]}));
-        for (const n of ['a.jpg', 'b.jpg', 'c.jpg']) fs.writeFileSync(path.join(txDir, 'media', n), crypto.randomBytes(3 << 20)); seed(g2, 'DURAND'); const dj = crypto.randomBytes(200000), ej = crypto.randomBytes(90000); fs.writeFileSync(path.join(g2, 'media', 'd.jpg'), dj); fs.writeFileSync(path.join(g2, 'media', 'e.jpg'), ej);
+        for (const n of ['a.jpg', 'b.jpg', 'c.jpg']) fs.writeFileSync(path.join(txDir, 'media', n), crypto.randomBytes(1 << 20)); seed(g2, 'DURAND'); const dj = crypto.randomBytes(200000), ej = crypto.randomBytes(90000); fs.writeFileSync(path.join(g2, 'media', 'd.jpg'), dj); fs.writeFileSync(path.join(g2, 'media', 'e.jpg'), ej);
         await t('un envoi commencé dans une généalogie n’est jamais fini avec les photos d’une autre ; un retour repris recompte ce qui est déjà revenu', async () => {
             reg(''); st(j => { j.test_step = 0; }); let r = await S.post({op: 'lan_push', fresh: true}), n = 0; while (r.sent === 0 && n++ < 60) r = await S.post({op: 'lan_push'}); assert.ok(!r.done && r.sent > 0, 'l’envoi devait être en route : ' + JSON.stringify(r));
             reg('durand'); S.reset(); st(j => { delete j.test_step; }); assert.equal((await S.get('inat3', '&op=lan')).upload ?? null, null, '« Reprendre » proposé pour l’envoi d’une autre généalogie'); n = 0; do { r = await S.post({op: 'lan_push', fresh: false}); } while (!r.done && n++ < 200); assert.ok(r.done);
@@ -178,16 +187,35 @@ async function sauvegarde() {
 
 async function conversation() {
     console.log('💬 Les longues conversations');
+    await t('sauvegarde des SMS d’un téléphone : un brouillon ou un envoi raté n’est jamais mis dans la bouche du proche ; un « > » dans un message ne l’efface pas', () => {
+        const C = require('../assets/js/app-inattendues-2a-core.js'), sms = (type, body) => `<sms address="0612345678" date="${1355000000000 + type}" type="${type}" body="${body}" contact_name="Rose" />`, mms = (box, text) => `<mms address="0612345678" date="${1355000000100 + box}" msg_box="${box}" contact_name="Rose"><parts><part ct="text/plain" text="${text}" /></parts></mms>`;
+        const l = C.parseSmsXml(`<?xml version="1.0"?><smses>${[1, 2, 3, 4, 5, 6].map(k => sms(k, `n° ${k} :> j'arrive`)).join('')}${[1, 2, 3, 4].map(k => mms(k, `image ${k} > suite`)).join('')}</smses>`)[0].messages;
+        assert.deepEqual(l.map(m => `${m.me ? 'moi' : m.sender} : ${m.body}`), ['Rose', 'moi', 'moi', 'moi', 'moi', 'moi'].map((w, i) => `${w} : n° ${i + 1} :> j'arrive`).concat(['Rose', 'moi', 'moi', 'moi'].map((w, i) => `${w} : image ${i + 1} > suite`)));
+    });
+    await t('🎬 les chapitres d’un film : une ligne qui ne commence pas par « minutes:secondes » est dite, jamais perdue sans un mot', () => {
+        const {parseChapters} = require('../assets/js/app-inattendues-2a-core.js');
+        assert.deepEqual(parseChapters('0:00 Le repas\n 1:02:10  Le gâteau \n\n25:00\n'), {chapters: [{t: 0, title: 'Le repas'}, {t: 3730, title: 'Le gâteau'}], lost: ''});
+        for (const l of ['4.30 Les mariés sortent', 'La danse 12:05', '1h02:10 Le gâteau', '- 20:00 Le feu']) assert.equal(parseChapters('0:00 Le repas\n' + l).lost, l);
+        assert.match(fs.readFileSync(path.join(R, 'assets/js/heritage-inattendues-2a.js'), 'utf8'), /parseChapters\(form\.elements\.chapters\.value\)/);
+    });
     const dir = mkdir('conv'); seed(dir); const s = await serve(dir), mk = n => Array.from({length: n}, (_, i) => ({ts: new Date(Date.UTC(2012, 0, 1) + i * 6e5).toISOString().slice(0, 19), sender: i % 2 ? 'Rose' : 'Moi', me: 1 - i % 2, body: i === n - 1 ? 'Le dernier message' : 'message ' + i, kind: 'text'})), imp = n => s.post('i2a_write', {op: 'thread_import', title: 'Rose', me: 'Moi', source: 'text', messages: mk(n)});
     try {
         await t('60 000 messages : tous gardés, tous relus ; plus de 100 000 : refusé, rien n’est coupé sans le dire', async () => {
             const r = await imp(60000); assert.equal(r.body.n, 60000); const m = (await s.get('i2a', {op: 'thread', id: r.body.id})).body.messages; assert.equal(m.length, 60000); assert.equal(m.at(-1).body, 'Le dernier message');
             const x = await imp(100001); assert.equal(x.status, 422); assert.match(x.body.error, /100000/);
         });
+        await t('l’atelier du roman et le wiki : un long texte revient en entier, ou il est refusé avec des mots (jamais coupé sans le dire)', async () => {
+            const sc = text => ({title: '', year: 1912, place: '', persons: [], text}), save = data => s.post('i2a_write', {op: 'roman_save', id: 0, title: 'Les Moulins', data}), acts = n => Array.from({length: n}, () => ({title: 'Acte', scenes: [sc('x')]}));
+            const r = await save({acts: [{title: 'Acte I', scenes: [sc('é'.repeat(100000))]}], era: 'Corrèze. '.repeat(60).trim(), notes: 'n'.repeat(20000)}); assert.equal(r.status, 200, JSON.stringify(r.body).slice(0, 200));
+            const d = (await s.get('i2a', {op: 'roman', id: r.body.id})).body.roman.data; assert.equal(d.acts[0].scenes[0].text.length, 100000); assert.equal(d.era, 'Corrèze. '.repeat(60).trim()); assert.equal(d.notes.length, 20000);
+            for (const [quoi, x] of [['scène', {acts: [{title: 'A', scenes: [sc('é'.repeat(100001) + 'fin')]}]}], ['notes', {acts: [], notes: 'n'.repeat(20001)}], ['31 actes', {acts: acts(31)}], ['121 scènes', {acts: [{title: 'A', scenes: Array.from({length: 121}, () => sc('x'))}]}]]) { const e = await save(x); assert.equal(e.status, 422, quoi); assert.match(e.body.error, /rien n’a été enregistré/, quoi); }
+            const w = await s.post('i2a_write', {op: 'wiki_save', title: 'Le moulin', body: 'é'.repeat(200001)}); assert.equal(w.status, 422); assert.equal((await s.get('i2a', {op: 'romans'})).body.romans.length, 1);
+        });
     } finally { s.stop(); }
 }
 
 (async () => {
-    try { for (const f of [musique, site, publication, sauvegarde, conversation]) await f(); } catch (e) { fail++; console.error(e); } finally { fs.rmSync(TMP, {recursive: true, force: true}); }
+    const seul = process.argv[2] || ''; // node tests/test-relecture-H.js musique : cette partie seulement
+    try { for (const f of [musique, site, publication, sauvegarde, conversation]) { if (!seul || f.name === seul) await f(); } } catch (e) { fail++; console.error(e); } finally { fs.rmSync(TMP, {recursive: true, force: true}); }
     console.log(`\n${pass} réussi(s), ${fail} échec(s)`); process.exit(fail ? 1 : 0);
 })();

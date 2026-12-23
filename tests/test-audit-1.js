@@ -88,7 +88,7 @@ echo 'ok';`);
             const tables = () => val("SELECT group_concat(name) FROM (SELECT name FROM sqlite_master ORDER BY name)").split(',');
             await main('GET', '/api.php?action=bootstrap'); const before = tables();
             for (const q of ['qnote_list', 'dplus_notes', 'dplus_shares', 'esp_plants', 'fc_state', 'fc_props', 'fc_journal', 'ro_label_rules', 'ro_sources', 'rt_meta', 'oe_meta', 'pa_list', 'pa_faces',
-                'adn_ancien', 'dna', 'ba_person&id=1', 'cx_item_links', 'cx_count', 'cx_needs_all', 'cx_map', 'cx_hints&tool=place&place_id=1', 'enquetes_plus&op=pistes&state=todo', 'listes_plus&what=sources']) {
+                'adn_ancien', 'adn_livres&op=ancestors&person_id=1', 'adn_livres&op=cached&person_id=1', 'dna', 'ba_person&id=1', 'cx_item_links', 'cx_count', 'cx_needs_all', 'cx_map', 'cx_hints&tool=place&place_id=1', 'enquetes_plus&op=pistes&state=todo', 'listes_plus&what=sources']) {
                 const r = await main('GET', '/api.php?action=' + q); assert.ok(r.status < 500, `${q} : ${r.status} ${r.text.slice(0, 200)}`);
             }
             gate.setSettings({ password: 'facultatif' }); assert.equal((await guest.ask('GET', '/famille.php?action=state')).status, 200); gate.setSettings({ password: 'obligatoire' });
@@ -108,9 +108,11 @@ echo 'ok';`);
 
         await t('📜 une généalogie faite avec une ancienne version (des transcriptions, sans les tables ajoutées depuis) montre toujours la transcription d’une image', async () => {
             php(String.raw`require 'lib/bootstrap.php'; $pdo = db(); act_transcriptions_ensure($pdo); $pdo->exec("INSERT INTO media(id,title,media_type,filename) VALUES(9077,'Registre de Tulle','image','r9077.jpg')");
-                $pdo->exec("INSERT INTO act_transcriptions(title, body, data_json, media_id) VALUES('Mariage à Tulle', 'Jean MAZAUD', '{}', 9077)"); $pdo->exec('DROP TABLE act_transcription_versions'); $pdo->exec('DROP TABLE act_transcription_deleted');`);
+                $pdo->exec("INSERT INTO act_transcriptions(id, title, body, data_json, media_id) VALUES(9077, 'Mariage à Tulle', 'Jean MAZAUD', '{}', 9077)"); $pdo->exec('DROP TABLE act_transcription_versions'); $pdo->exec('DROP TABLE act_transcription_deleted');
+                $pdo->exec("CREATE TABLE act_transcription_versions (id INTEGER PRIMARY KEY AUTOINCREMENT, act_id INTEGER NOT NULL, label TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '', data_json TEXT NOT NULL DEFAULT '{}', auto INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"); // telle qu'elle était, sans « source »
+                $pdo->exec("INSERT INTO act_transcription_versions(act_id, label, body) VALUES(9077, 'avant', 'Jean')");`);
+            const v = await main('GET', '/api.php?action=act_transcription_versions&act_id=9077'); assert.equal(v.status, 200, v.text); assert.match(v.text, /"avant"/);
             const r = await main('GET', '/api.php?action=act_transcriptions_media&media_id=9077'); assert.equal(r.status, 200, r.text); assert.equal(r.json().items.length, 1, r.text);
-            assert.equal(val("SELECT COUNT(*) FROM sqlite_master WHERE name IN ('act_transcription_versions','act_transcription_deleted')"), '0');
         });
 
         await t('🏛️ première ouverture du musée : la page demande le musée et la liste en même temps, un seul musée est créé', async () => {
@@ -401,6 +403,14 @@ $pdo->exec("INSERT INTO sources(id,title) VALUES(70,'Acte de décès')"); $pdo->
 $n = fn() => implode('/', $pdo->query('SELECT (SELECT COUNT(*) FROM events WHERE is_private=1), (SELECT COUNT(*) FROM sources WHERE id=70), (SELECT COUNT(*) FROM events WHERE person_id=70)')->fetch(PDO::FETCH_NUM));
 echo $n(), ' '; vis_ensure($pdo); var_export(vis_shadow($pdo, true, true)); foreach ([1, 2] as $_) { echo ' '; var_export(private_events_shadow($pdo)); echo ' ', $n(); }`);
             assert.equal(n.trim(), '1/1/2 true true 0/0/2 true 0/0/2');
+        });
+
+        await t('💾 disque plein pendant un enregistrement : c’est bien « disque plein » qui est dit, même quand SQLite et PHP ont déjà tout annulé', () => {
+            const out = php(String.raw`require 'lib/bootstrap.php'; $pdo = db(); $pdo->exec('PRAGMA max_page_count=1'); $pdo->beginTransaction();
+                try { $pdo->exec('CREATE TABLE zz_plein(x)'); $pdo->exec('INSERT INTO zz_plein VALUES(zeroblob(4000000))'); echo 'écrit'; }
+                catch (Throwable $e) { $pdo->rollBack(); $pdo->rollBack(); echo $e->getMessage(); } // deux fois : au premier appel, PHP 8.5 est déjà dans l'état où PHP 8.3 n'arrive qu'au deuxième
+                echo ' / ', $pdo->beginTransaction() && $pdo->commit() ? 'la suite marche' : 'bloqué';`);
+            assert.match(out, /disk is full \/ la suite marche/);
         });
 
         await t('💾 disque plein : tourner une photo ne l’abîme pas ; une photo d’un colis ou un modèle d’écriture coupé en route n’est pas gardé', async () => {

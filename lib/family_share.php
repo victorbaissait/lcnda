@@ -20,7 +20,7 @@ declare(strict_types=1);
  *  - une photo ou un document ne part que si AUCUNE personne qui y est reliée ou repérée (fiche, événement, famille, visage
  *    nommé, portrait) n'est cachée ; les images sont réenregistrées (sans les données EXIF : GPS, appareil, date) ;
  *  - une image rangée dans un dossier confidentiel ou protégé, ou dans une lettre scellée, reste ici, même reliée à quelqu'un qui part
- *    (fs_never_media) ; le résumé dit combien ;
+ *    (vis_never_media, lib/visibilite.php) ; le résumé dit combien ;
  *  - dans les textes qui partent (notes, titres, transcriptions), le nom complet d'une personne cachée est remplacé par
  *    « [nom retiré] » (sauf s'il est aussi celui d'une personne qui part, un homonyme ancien) ;
  *  - à la fin, tout le paquet est relu : s'il y reste le nom complet ou le numéro d'une personne cachée, rien n'est envoyé.
@@ -103,19 +103,6 @@ function fs_plain(string $html): string
 function fs_place(array $r, string $p = ''): string
 {
     return implode(', ', array_values(array_filter(array_map('trim', [(string) ($r[$p . 'place_name'] ?? ''), (string) ($r[$p . 'county'] ?? ''), (string) ($r[$p . 'country'] ?? '')]), static fn($x) => $x !== '' && mb_strtolower($x) !== 'france')));
-}
-
-/** Les images qui ne partent jamais, même reliées à quelqu'un qui part : dans une enquête confidentielle ou protégée, dans une lettre scellée. [id => true] */
-function fs_never_media(PDO $pdo): array
-{
-    require_once __DIR__ . '/comptes_famille.php';
-    $never = function_exists('sealed_letter_media_ids') ? sealed_letter_media_ids($pdo) : [];
-    if (fc_has_table($pdo, 'investigation_media')) { // lu dans main : ici, les vues « sans le confidentiel » (vis_shadow) ont déjà retiré les enquêtes 🔐, plus rien ne dirait qu'elles le sont
-        $sealed = fc_has_table($pdo, 'investigation_conf') ? array_fill_keys($pdo->query("SELECT investigation_id FROM main.investigation_conf WHERE conf=1 OR COALESCE(lock_hash,'')<>''")->fetchAll(PDO::FETCH_COLUMN), true) : [];
-        foreach ($pdo->query('SELECT DISTINCT investigation_id FROM main.investigation_media')->fetchAll(PDO::FETCH_COLUMN) as $i) { if (function_exists('vis_item_blocked') && vis_item_blocked($pdo, 'investigation', (int) $i)) { $sealed[$i] = true; } }
-        foreach ($sealed ? $pdo->query('SELECT media_id, investigation_id FROM main.investigation_media') : [] as $m) { if (isset($sealed[$m['investigation_id']])) { $never[(int) $m['media_id']] = true; } }
-    }
-    return $never;
 }
 
 /**
@@ -303,7 +290,7 @@ function family_share_build(PDO $pdo, array $o): array
         foreach ($all as $p) { if ((int) ($p['portrait_media_id'] ?? 0)) { $mlinks[(int) $p['portrait_media_id']][(int) $p['id']] = true; } }
         $sortSql = function_exists('picker_media_sort_sql') ? picker_media_sort_sql($pdo) : "CASE WHEN lower(m.media_type) IN ('document','pdf') THEN 'document' ELSE 'photo' END";
         $rows = $pdo->query("SELECT m.id, m.title, m.filename, m.media_type, m.date_text, m.transcription, m.document_reference, {$sortSql} AS sort FROM media m ORDER BY m.id")->fetchAll();
-        $root = realpath(MEDIA_DIR); $never = fs_never_media($pdo);
+        $root = realpath(MEDIA_DIR); require_once __DIR__ . '/visibilite.php'; $never = vis_never_media($pdo);
         $k = 0;
         foreach ($rows as $m) {
             $mid = (int) $m['id'];
@@ -404,7 +391,7 @@ function family_share_build(PDO $pdo, array $o): array
     $title = $o['title'] !== '' ? $o['title'] : 'L’arbre de la famille';
     $data = ['v' => 1, 'title' => $title, 'made' => date('Y-m-d'), 'living' => $o['living'], 'root' => $rootId ? ($num[$rootId] ?? 0) : 0,
         'people' => array_values($people), 'fams' => $fams, 'media' => $media,
-        'counts' => ['people' => $sum['people'], 'living_hidden' => $sum['living_hidden'] + $sum['living_first'], 'private' => $sum['private_removed']]];
+        'counts' => ['people' => $sum['people']]]; // (combien de vivants et de fiches confidentielles restent ici : dit dans l'aperçu seulement, jamais dans la copie)
     if ($rv) { $data['review'] = ['t' => $rv['token'], 'n' => $rvCount, 'title' => $rv['title']]; $sum['review_facts'] = $rvCount; }
     if ($cm) { $data['comments'] = ['t' => $cm['token'], 'e' => FCM_REACTIONS]; }
     if ($texts) { $data['texts'] = $texts; if (i18n_lang() !== 'fr') { foreach (FS_WORDS as $w) { $data['w'][$w] = i18n_t($w); } } }

@@ -454,7 +454,7 @@ function website_avb_book(PDO $pdo, array $row, array $site): array
         foreach ($chapters as $k => $c) { if (mb_stripos($c['text'], $nm) !== false || mb_stripos($c['text'], trim((string) $pp['last_name'] . ' ' . (string) $pp['first_name'])) !== false) { $where[] = $k; } }
         if ($where) { $index[mb_strtoupper((string) $pp['last_name']) . ' ' . $pp['first_name']] = ['name' => website_name($pp), 'ch' => $where]; }
     }
-    ksort($index, SORT_FLAG_CASE | SORT_STRING);
+    uksort($index, static fn($a, $b) => fold_cmp((string) $a, (string) $b));
     $title = $site['settings']['title'] !== '' ? $site['settings']['title'] : (string) $row['name'];
     [$css] = website_redact($pdo, website_full_css($site));
     $toc = ''; $main = '';

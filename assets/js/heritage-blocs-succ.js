@@ -58,7 +58,7 @@
         const dlg = H.dialog('ks-dlg', T('DOSSIER DE SUCCESSION'), `⚖️ ${T('Choisir le dossier')}`, `<p class="muted" data-ks-list>⏳ ${esc(T('Chargement…'))}</p>`);
         get('kssucclist').then(r => {
             const items = arr(r?.items), box = dlg.querySelector('[data-ks-list]'); if (!box) return;
-            box.outerHTML = items.length ? `<label>${esc(T('Dossier'))}<select name="cid">${items.map(x => `<option value="${Number(x.id)}" data-n="${esc(x.number)}">${esc(x.number)} · ${esc(x.title)}</option>`).join('')}</select></label>` : `${window.LCNDA_APP.empty(T('Aucun dossier de succession.'))}`;
+            box.outerHTML = items.length ? `<label>${esc(T('Dossier', {ctx: 'affaire'}))}<select name="cid">${items.map(x => `<option value="${Number(x.id)}" data-n="${esc(x.number)}">${esc(x.number)} · ${esc(x.title)}</option>`).join('')}</select></label>` : `${window.LCNDA_APP.empty(T('Aucun dossier de succession.'))}`;
         }).catch(e => { const box = dlg.querySelector('[data-ks-list]'); if (box) box.textContent = e.message; });
         dlg.querySelector('form').addEventListener('submit', ev => {
             ev.preventDefault(); const s = ev.target.querySelector('[name=cid]'); if (!s) { dlg.close(); return; }

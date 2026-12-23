@@ -213,14 +213,14 @@
         const nextLine = (kind, weeks, rkey) => { const l = lastOf(care, kind), r = rem[`${rkey}:${id}`]; const n = r?.due || (l ? nextDue(l.iso, l.data?.weeks || weeks) : ''); return n ? `<p class="sp2-next ${n < today() ? 'is-late' : ''}">${esc(i18n('Prochaine fois : {d}', {d: dFr(n)}))}${r ? ` <small>${esc(i18n('🔔 dans ⏰ Rappels'))}</small>` : ''}</p>` : ''; };
         if (p.on.hoof && SHOW.hoof(d)) {
             const list = care.filter(c => c.kind === 'hoof');
-            sec.push(`<section class="sp2-sec"><h4>${esc(i18n('🐴 Sabots : maréchal-ferrant et parage'))}</h4>${nextLine('hoof', p.hoofWeeks, 'hoof')}${list.length ? `<ul class="sp2-list">${list.slice(0, 6).map(visitRow).join('')}</ul>` : `<p class="muted">${esc(i18n('Aucune visite notée.'))}</p>`}${ro ? '' : `<button type="button" class="button small" data-sp2-care-new="hoof" data-sp2-pet="${id}">${esc(i18n('＋ Visite des sabots'))}</button>`}</section>`);
+            sec.push(`<section class="sp2-sec"><h4>${esc(i18n('🐴 Sabots : maréchal-ferrant et parage'))}</h4>${nextLine('hoof', p.hoofWeeks, 'hoof')}${list.length ? `<ul class="sp2-list">${list.slice(0, 6).map(visitRow).join('')}</ul>` : `${window.LCNDA_APP.empty(i18n('Aucune visite notée.'))}`}${ro ? '' : `<button type="button" class="button small" data-sp2-care-new="hoof" data-sp2-pet="${id}">${esc(i18n('＋ Visite des sabots'))}</button>`}</section>`);
         }
         if (p.on.groom && (SHOW.groom(d) || SHOW.shear(d))) {
             const list = care.filter(c => c.kind === 'groom' || c.kind === 'shear'), wool = care.filter(c => c.kind === 'shear' && c.data?.wool_kg != null);
             const byYear = {}; wool.forEach(c => { const y = (c.iso || '').slice(0, 4); byYear[y] = (byYear[y] || 0) + Number(c.data.wool_kg); });
             sec.push(`<section class="sp2-sec"><h4>${esc(SHOW.shear(d) ? i18n('✂️ Tonte et toilettage') : i18n('✂️ Toilettage'))}</h4>${nextLine(SHOW.shear(d) && !SHOW.groom(d) ? 'shear' : 'groom', p.groomWeeks, SHOW.shear(d) && !SHOW.groom(d) ? 'shear' : 'groom')}
                 ${Object.keys(byYear).length ? `<p class="sp2-wool">🧶 ${Object.entries(byYear).sort().slice(-4).map(([y, k]) => `${esc(y)} : <b>${esc(String(Math.round(k * 10) / 10).replace('.', ','))} kg</b>`).join(' · ')}</p>` : ''}
-                ${list.length ? `<ul class="sp2-list">${list.slice(0, 6).map(visitRow).join('')}</ul>` : `<p class="muted">${esc(i18n('Aucune séance notée.'))}</p>`}
+                ${list.length ? `<ul class="sp2-list">${list.slice(0, 6).map(visitRow).join('')}</ul>` : `${window.LCNDA_APP.empty(i18n('Aucune séance notée.'))}`}
                 ${ro ? '' : `<div class="sp2-row">${SHOW.groom(d) ? `<button type="button" class="button small" data-sp2-care-new="groom" data-sp2-pet="${id}">${esc(i18n('＋ Toilettage'))}</button>` : ''}${SHOW.shear(d) ? `<button type="button" class="button small" data-sp2-care-new="shear" data-sp2-pet="${id}">${esc(i18n('＋ Tonte'))}</button>` : ''}</div>`}</section>`);
         }
         if (p.on.ident && SHOW.ident(d)) {
@@ -292,7 +292,7 @@
         const list = (info.care || []).filter(c => c.kind === 'bcs').sort((a, b) => (a.iso || '').localeCompare(b.iso || ''));
         const last = list[list.length - 1];
         const spark = list.length > 1 ? (() => { const W = 220, H = 50, x = i => 6 + i * (W - 12) / (list.length - 1), y = s => H - 6 - (Number(s) - 1) / ((c => c)(list[0].data?.scale || scale) - 1) * (H - 12); return `<svg class="sp2-bcs-spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(i18n('Les notes dans le temps'))}"><path d="${list.map((c, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(c.data?.score).toFixed(1)}`).join(' ')}" fill="none" stroke="currentColor" stroke-width="2"/>${list.map((c, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(c.data?.score).toFixed(1)}" r="3"><title>${esc(`${frOf(c.iso)} : ${c.data?.score}`)}</title></circle>`).join('')}</svg>`; })() : '';
-        h.innerHTML = `<div class="sp2-bcs"><h4>${esc(i18n('⚖️ Note d’état corporel'))}</h4>${last ? `<div class="sp2-bcs-main">${bcsFigure(last.data.score, last.data.scale || scale)}<div><p class="sp2-big"><b>${esc(String(last.data.score).replace('.', ','))}</b> / ${last.data.scale || scale}</p>${bcsGauge(last.data.score, last.data.scale || scale)}<p>${esc(i18n(bcsWords(last.data.score, last.data.scale || scale)))}</p><p class="muted">${esc(i18n('Le {d}', {d: dFr(last.iso)}))}</p></div></div>${spark}` : `<p class="muted">${esc(i18n('Pas encore de note. Elle dit ce que le poids ne dit pas : maigre, juste bien ou trop gras.'))}</p>`}
+        h.innerHTML = `<div class="sp2-bcs"><h4>${esc(i18n('⚖️ Note d’état corporel'))}</h4>${last ? `<div class="sp2-bcs-main">${bcsFigure(last.data.score, last.data.scale || scale)}<div><p class="sp2-big"><b>${esc(String(last.data.score).replace('.', ','))}</b> / ${last.data.scale || scale}</p>${bcsGauge(last.data.score, last.data.scale || scale)}<p>${esc(i18n(bcsWords(last.data.score, last.data.scale || scale)))}</p><p class="muted">${esc(i18n('Le {d}', {d: dFr(last.iso)}))}</p></div></div>${spark}` : `${window.LCNDA_APP.empty(i18n('Pas encore de note. Elle dit ce que le poids ne dit pas : maigre, juste bien ou trop gras.'))}`}
             <p class="muted sp2-small">${esc(i18n('Échelle de 1 à {n} ; une note d’œil et de main, à refaire au même moment de l’année. Pas un avis vétérinaire.', {n: scale}))}</p>
             ${ro ? '' : `<button type="button" class="button small" data-sp2-bcs-new="${id}">${esc(i18n('＋ Noter l’état'))}</button>`}</div>`;
     };
@@ -775,7 +775,7 @@
     async function specOfField(field, host) {
         const MP = root.LCNDA_MEDIA_PICKER, ids = MP?.mediaValue?.(field) || [];
         const items = ids.length && MP?.loadMedia ? await MP.loadMedia(ids) : [], au = items.find(m => m.media_type === 'audio');
-        if (!au) { host.innerHTML = `<p class="muted">${esc(i18n('Aucun son dans cette observation.'))}</p>`; return; }
+        if (!au) { host.innerHTML = `${window.LCNDA_APP.empty(i18n('Aucun son dans cette observation.'))}`; return; }
         const r = await fetch(mediaUrl(au.filename)); if (!r.ok) { host.innerHTML = `<p class="muted">${esc(i18n('Ce son n’a pas pu être lu ici.'))}</p>`; return; }
         await specOf(await r.arrayBuffer(), host);
     }
@@ -852,7 +852,7 @@
     };
     FILL.beasts = async h => {
         const pid = Number(h.dataset.sp2Id), B = await get('beasts', {person_id: pid}), ro = RO();
-        if (!B.items.length) { h.innerHTML = `<p class="muted">${esc(i18n('Aucune bête relevée. Dans un inventaire après décès, un contrat de mariage ou un recensement agricole, note les animaux cités : on voit la ferme à chaque époque.'))}</p>`; return; }
+        if (!B.items.length) { h.innerHTML = `${window.LCNDA_APP.empty(i18n('Aucune bête relevée. Dans un inventaire après décès, un contrat de mariage ou un recensement agricole, note les animaux cités : on voit la ferme à chaque époque.'))}`; return; }
         const by = {}; B.items.forEach(x => { const k = x.year ? String(x.year) : (x.date || '?'); (by[k] = by[k] || []).push(x); });
         h.innerHTML = `<div class="sp2-beasts">${Object.entries(by).sort(([a], [b]) => a.localeCompare(b)).map(([k, list]) => `<section><h4>${esc(k)}</h4><ul class="sp2-list">${list.map(x => `<li><b>${x.count ?? '?'}</b> ${esc(x.species)}${x.value ? ` · ${esc(x.value)}` : ''}${x.act_id ? ` · 📜 ${esc(B.acts?.[x.act_id] || i18n('acte'))}` : ''}${x.note ? ` <small class="muted">${esc(x.note)}</small>` : ''}${ro ? '' : ` <button type="button" class="icon-button small" data-sp2-beast-edit="${x.id}" data-sp2-person="${pid}" aria-label="${esc(i18n('Modifier'))}">✎</button><button type="button" class="icon-button small" data-sp2-beast-del="${x.id}" data-sp2-person="${pid}" aria-label="${esc(i18n('Supprimer'))}">🗑</button>`}</li>`).join('')}</ul></section>`).join('')}</div>`;
         h._items = B.items;

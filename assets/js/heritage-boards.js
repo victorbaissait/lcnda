@@ -520,7 +520,7 @@
             bdBar = UIb.editorStatus({magnetTitle: 'Aimanter : grille aimantée et guides d’alignement',
                 magnet: {get: () => snapOn, set: () => root.querySelector('[data-bd-snapgrid]')?.click()},
                 zoom: {get: () => view.k, set: k => zoomAt(k), fit: () => { fitAll(); queueSave(false); }, min: .1, max: 6}});
-            root.appendChild(bdBar); bdBar.setWhere(`${b.title || i18n('Tableau')} · ${A().plural ? A().plural(items.length, 'élément') : items.length}`);
+            root.appendChild(bdBar); bdBar.setWhere(`${b.title || i18n('Tableau', {ctx: 'enquete'})} · ${A().plural ? A().plural(items.length, 'élément') : items.length}`);
         }
         // ── traits et flèches : bouts accrochés aux éléments ──
         const centerOf = it => [it.x + it.w / 2, it.y + it.h / 2];
@@ -1582,7 +1582,7 @@
         function renderInspector() {
             const p = P(), l = selItems();
             if (!l.length) {
-                inspector.innerHTML = `<h4>Tableau</h4><p class="muted">${esc(i18n('{n}. Choisis un élément pour le régler.', {n: plural(items.length, 'élément')}))}</p>
+                inspector.innerHTML = `<h4>${esc(i18n('Tableau', {ctx: 'enquete'}))}</h4><p class="muted">${esc(i18n('{n}. Choisis un élément pour le régler.', {n: plural(items.length, 'élément')}))}</p>
                     <label>Fond du tableau</label><div class="h-bd-sws">${pal('bg').map(c => `<button type="button" class="h-sw" style="background:${c}" data-bd-bgset="${c}" title="${c}"></button>`).join('')}<input type="color" data-bd-bgset2 value="${esc(bgColor)}" title="Autre couleur"></div>
                     <p class="muted h-bd-keys">⌘Z annuler · ⌘D dupliquer · ⌘G grouper (⇧ pour dégrouper) · ⌘L verrouiller · ] [ devant / derrière · flèches pour pousser · espace pour se déplacer · ⌘ + molette pour zoomer · coller une image ou une adresse web.</p>
                     <p class="muted"><small>Couleurs, formes, polices, tailles, ordre des menus : Réglages → Tableaux.</small></p>`;
@@ -1905,7 +1905,7 @@
             :root[data-theme="dark"] .h-bi-data{background:#212121;color:#e8e8e8;border-color:#464b53}
             :root[data-theme="dark"] .h-bi-src,:root[data-theme="dark"] .h-bi-srcline a,:root[data-theme="dark"] .h-bi-srcline button,:root[data-theme="dark"] .h-bi-dsrc button{color:#8fb6ff}
             :root[data-theme="dark"] .h-bd-bklist label{border-color:#464b53}:root[data-theme="dark"] .h-bd-bklist small{color:#aab}</style>`);
-        const boardTitle = () => root.querySelector('[data-bd-title]')?.value.trim() || b.title || i18n('Tableau');
+        const boardTitle = () => root.querySelector('[data-bd-title]')?.value.trim() || b.title || i18n('Tableau', {ctx: 'enquete'});
         /** mode consultation ou tableau verrouillé : rien ne se pose */
         const noAdd = (quiet = false) => { if (kioskOn()) { if (!quiet) toast(i18n('Mode consultation : rien ne peut être ajouté au tableau.')); return true; } if (boardLocked) { if (!quiet) ro(); return true; } return false; };
         const srcsOf = it => [...(Array.isArray(it.srcs) ? it.srcs : []), ...(it.type !== 'card' && it.type !== 'weblink' && (it.source || okUrl(it.url)) ? [{label: it.source || okUrl(it.url), url: okUrl(it.url)}] : [])].filter(s => s && (s.label || s.url));
@@ -2250,7 +2250,7 @@
             const isAuto = l => /^(⏱|Avant le retour à)/.test(String(l || ''));
             const reopen = () => { dirty = false; go(b.id); };
             U.openVersions({title: root.querySelector('[data-bd-title]')?.value.trim() || b.title || 'Tableau', tool: 'Tableaux', kind: 'board',
-                list: async () => ((await api('board_snapshots', {board_id: b.id})).snapshots || []).map(x => ({id: x.id, label: String(x.label || '').replace(/^⏱\uFE0F?\s*/u, '') || i18n('Instantané'), created_at: x.created_at, auto: isAuto(x.label), info: plural(x.item_count, 'élément'), thumb: x.thumb})),
+                list: async () => ((await api('board_snapshots', {board_id: b.id})).snapshots || []).map(x => ({id: x.id, label: String(x.label || '').replace(/^⏱\uFE0F?\s*/u, '') || i18n('Instantané', {ctx: 'copie'}), created_at: x.created_at, auto: isAuto(x.label), info: plural(x.item_count, 'élément'), thumb: x.thumb})),
                 now: {hint: i18n('le tableau à l’écran')},
                 preview: async v => { const t = v ? v.thumb : (await api('board', {id: b.id}).catch(() => ({}))).thumb; return t ? {src: t, kind: 'image'} : {text: ''}; },
                 restore: async v => { if (ro()) throw new Error('Tableau verrouillé : 🔒 en haut pour le déverrouiller.'); clearTimeout(saveT); await api('restore_board_snapshot', {}, {method: 'POST', body: {id: v.id}});
@@ -3114,7 +3114,7 @@
             const here = new Set(rows.map(r => Number(r.id))), list = all.filter(b => !here.has(Number(b.id)));
             if (!list.length) { toast(i18n('Pas d’autre tableau à ajouter.')); return; }
             const label = (document.querySelector('#workspace .page-header h1, #workspace .page-header h2, #workspace h1')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 160);
-            window.LCNDA_UI?.menuAt?.(btn, list.slice(0, 60).map(b => ({icon: b.icon || '🧩', label: b.title || i18n('Tableau'), help: b.part || '', run: async () => {
+            window.LCNDA_UI?.menuAt?.(btn, list.slice(0, 60).map(b => ({icon: b.icon || '🧩', label: b.title || i18n('Tableau', {ctx: 'enquete'}), help: b.part || '', run: async () => {
                 try {
                     const nb = await api('board', {id: b.id}), links = [...(nb.data?.links || [])];
                     if (links.some(l => l.kind === owner_type && Number(l.id) === owner_id)) { toast(i18n('Déjà associé.')); return; }
@@ -3156,7 +3156,7 @@
         else { try { rows = (await api('research_lists', {kind: conf[1]})).rows || []; } catch (e) { toast(e.message, 'error'); return; } }
         if (token !== st.workspaceToken || st.module !== 'listes') return;
         const colsFr = kind === 'boards_list' ? [['Tableau', r => `<button type="button" class="table-link" data-bd-go="${r.id}">${esc((r.icon || '🧩') + ' ' + r.title)}</button>`, r => r.title], ['Rangé dans', r => `${OWNER_ICONS[r.owner_type] || '🧩'} ${esc(r.owner_type ? r.owner_label || i18n(OWNERS[r.owner_type]) : i18n('Libre'))}`, r => r.owner_label], ['Partie', r => esc(r.part), r => r.part], ['Éléments', r => fmt(r.item_count), r => Number(r.item_count)], ['Dossiers', r => fmt(r.sub_count), r => Number(r.sub_count)], ['Modifié', r => window.LCNDA_UI?.when?.(r.updated_at) || '', r => r.updated_at]] : conf[2];
-        const cols = colsFr.map(c => [i18n(c[0]), ...c.slice(1)]); // 🌐 les titres des colonnes dans la langue choisie (colsFr : pour reconnaître les dates)
+        const cols = colsFr.map(c => [i18n(c[0], c[0] === 'Tableau' ? {ctx: 'enquete'} : undefined), ...c.slice(1)]); // 🌐 les titres des colonnes dans la langue choisie (colsFr : pour reconnaître les dates)
         const title = kind === 'boards_list' ? 'Tableaux' : conf[0];
         st.bdListSort = st.bdListSort || {};
         // H10 : la barre commune (🔍 Chercher · Filtrer ▾ · Liste | Fiches · Trier), retenue pour chaque liste ; la liste se redessine seule

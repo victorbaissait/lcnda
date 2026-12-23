@@ -422,7 +422,7 @@ function ro_compare(PDO $pdo, array $q): array
     $people = array_values(array_map(static fn($p) => ['id' => (int) $p['id'], 'first_name' => $p['first_name'] ?? '', 'last_name' => $p['last_name'] ?? '', 'gender' => $p['gender'] ?? 'unknown',
         'birth_year' => $p['birth_year'] ?? null, 'birth_date' => $p['birth_date'] ?? '', 'death_year' => $p['death_year'] ?? null, 'death_date' => $p['death_date'] ?? '', 'living_status' => $p['living_status'] ?? ''],
         collection_people($pdo, array_slice($ids, 0, 2000))));
-    usort($people, static fn($x, $y) => strcasecmp($x['last_name'] . ' ' . $x['first_name'], $y['last_name'] . ' ' . $y['first_name']));
+    usort($people, static fn($x, $y) => fold_cmp($x['last_name'] . ' ' . $x['first_name'], $y['last_name'] . ' ' . $y['first_name']));
     return ['people' => $people, 'count' => count($ids), 'a' => ['name' => $na, 'count' => count($a)], 'b' => ['name' => $nb, 'count' => count($b)], 'op' => $op];
 }
 

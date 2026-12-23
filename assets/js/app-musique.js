@@ -175,7 +175,7 @@
             const rows = (d.links || []).filter(l => byT.has(l.track_id));
             h.innerHTML = rows.length ? `<ul class="mm-plist">${rows.map(l => { const t = byT.get(l.track_id); return `<li><button type="button" class="link-button" data-mmp-play="${t.id}">▶ ${esc(t.title || t.file)}</button>${t.artist ? ` <span class="muted">· ${esc(t.artist)}</span>` : ''} <small>${REASON[l.reason] || '📝'} ${esc(T(window.LCNDA_MUSIQUE_REASONS?.[l.reason] || ''))}${l.note ? ` — ${esc(l.note)}` : ''}${l.role === 'perf' ? ` · 🎙️ ${esc(T('enregistrement de la famille'))}` : ''}</small></li>`; }).join('')}</ul>
                 <p class="mm-pacts"><button type="button" class="button small" data-mmp-all>▶ ${esc(T('Tout écouter'))}</button> <button type="button" class="button small secondary" data-mmp-open>🎵 ${esc(T('Ouvrir dans Ma musique'))}</button>${RO() ? '' : ` <button type="button" class="button small secondary" data-mmp-link>🌳 ${esc(T('Lier un autre morceau…'))}</button>`}</p>`
-                : `<p class="muted">${esc(T('Aucun morceau lié pour l’instant.'))}</p><p><button type="button" class="button small secondary" data-mmp-link>🌳 ${esc(T('Lier un morceau…'))}</button></p>`;
+                : `${window.LCNDA_APP.empty(T('Aucun morceau lié pour l’instant.'))}<p><button type="button" class="button small secondary" data-mmp-link>🌳 ${esc(T('Lier un morceau…'))}</button></p>`;
             if (card) card.hidden = false;
             h.addEventListener('click', async e => {
                 const b = e.target.closest('button'); if (!b) return;

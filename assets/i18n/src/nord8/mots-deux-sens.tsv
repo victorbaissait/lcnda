@@ -100,3 +100,56 @@ jeu|Poser ¦ Yere aç
 web|＋ Nouveau site ¦ ＋ Yeni web sitesi
 # arrivé : à destination, en avion ou en train (le mot seul : a fini la course)
 voyage|arrivé ¦ vardı
+# Classe : celle de l’école ; une catégorie (le mot seul : l’année de recrutement des soldats)
+ecole|Classe ¦ Sınıf
+Classe : ¦ Sınıf:
+sorte|Classe ¦ Sınıf
+# Capitale : la ville (le mot seul : la première lettre en majuscule)
+⭑ Capitale ¦ ⭑ Başkent
+# Carnet : le carnet d’adresses des soignants (le mot seul : les nouvelles de la famille dans un journal)
+🧑‍⚕️ Carnet ¦ 🧑‍⚕️ Rehber
+# Couverture : celle d’un livre (le mot seul : celle d’un toit)
+Couverture… ¦ Kapak…
+# Entrée, Sortie : les deux dates du ticket de caisse d’une vie (le mot seul « Entrée » : la touche du clavier)
+ticket|Entrée ¦ Giriş
+ticket|Sortie ¦ Çıkış
+# Fin : un trait fin (le mot seul : la fin)
+trait|Fin ¦ İnce
+# Garde : qui garde l’animal (le mot seul : tiens, dans un exercice)
+🐕 Garde ¦ 🐕 Bakıcı
+# Lancer : démarrer (le mot seul : lancer les dés)
+▶ Lancer ¦ ▶ Başlat
+# mesure : prendre une mesure (le mot seul : la mesure en musique)
+projet|mesure ¦ ölçüm
+# pièces : celles d’une maison (le mot seul : celles d’un puzzle)
+maison|pièce ¦ oda
+maison|pièces ¦ oda
+# Portée : les petits d’une chienne (le mot seul : jusqu’où ça va)
+＋ Portée ¦ ＋ Yavrular
+# Signe : la personne signe (le mot seul : le signe)
+perfo|Signe ¦ İmzalar
+# deniers : la couleur des cartes (le mot seul : la monnaie)
+carte|deniers ¦ paralar
+# Le lien : l’adresse à envoyer (le mot seul : le lien de parenté)
+🔗 Le lien ¦ 🔗 Bağlantı
+# Le plan de métro des familles : lignes, noms de lignes, correspondances (les mots seuls : lignes d’un tableau, nom de famille, ressemblances)
+metro|Ligne ¦ Hat
+metro|Lignes ¦ Hatlar
+metro|Les lignes ¦ Hatlar
+metro|Nom ¦ Ad
+metro|Correspondances ¦ Aktarmalar
+# Mélanger : les cartes, les pièces (le mot seul : mélanger des couleurs)
+mahjong|Mélanger ¦ Karıştır
+🔀 Mélanger ¦ 🔀 Karıştır
+🔄 Mélanger ¦ 🔄 Karıştır
+# Nouveau plan : le plan des lieux où vivent les animaux (le mot seul : le plan d’un texte)
+＋ Nouveau plan ¦ ＋ Yeni plan
+# Annuler : revenir en arrière (le mot seul : renoncer)
+cartons3|Annuler ¦ Geri al
+# Page de garde : la première page (les mots seuls : la feuille collée sous la couverture)
+📕 Page de garde ¦ 📕 Kapak sayfası
+📕 Page de garde… ¦ 📕 Kapak sayfası…
+# Ranger : mettre dans l’ordre (le mot seul : mettre à sa place)
+↕ Ranger ¦ ↕ Sırala
+# Bataille : une vraie bataille (le mot seul : le jeu de cartes)
+histoire|Bataille ¦ Muharebe

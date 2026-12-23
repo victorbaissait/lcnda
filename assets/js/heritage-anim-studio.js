@@ -149,11 +149,11 @@
                 <button type="button" class="icon-button small" data-an="more" title="${esc(T('Plus'))}" aria-label="${esc(T('Plus'))}">⋯</button>
                 ${ext.fullButton ? ext.fullButton('anim') : ''}<button type="button" class="icon-button" data-an="close" aria-label="${esc(T('Fermer'))}" title="${esc(T('Fermer'))}">×</button></header>
             <div class="an-main">
-                <aside class="an-scenes"><div data-an-list data-ord-off></div><button type="button" class="button small secondary an-add" data-an="add" ${ro ? 'hidden' : ''}>＋ ${esc(T('Scène'))}</button></aside>
+                <aside class="an-scenes"><div data-an-list data-ord-off></div><button type="button" class="button small secondary an-add" data-an="add" ${ro ? 'hidden' : ''}>＋ ${esc(T('Scène', {ctx: 'film'}))}</button></aside>
                 <section class="an-stage"><div class="an-view" data-an-view><canvas data-an-cv></canvas><div class="an-camhint" data-an-camhint hidden></div><div class="an-elsel" data-an-elsel hidden></div><svg class="an-path" data-an-path hidden aria-hidden="true"></svg><svg class="an-guides" data-an-guides aria-hidden="true"></svg><div class="an-wait" data-an-wait hidden>⏳ ${esc(T('Préparation (données, fond de carte)…'))}</div></div>
                     <div class="an-ctl"><button type="button" class="icon-button small" data-an="prev" title="${esc(T('Scène d’avant'))}" aria-label="${esc(T('Scène d’avant'))}">⏮</button><button type="button" class="button small an-play" data-an="play" aria-label="${esc(T('Lire'))}">▶</button><button type="button" class="icon-button small" data-an="next" title="${esc(T('Scène suivante'))}" aria-label="${esc(T('Scène suivante'))}">⏭</button><button type="button" class="icon-button small" data-an="viewmenu" title="${esc(T('Cadres de sécurité, règles, repères d’alignement'))}" aria-label="${esc(T('Cadres de sécurité, règles, repères d’alignement'))}">📐</button>
                         <input type="range" class="an-scrub" data-an-scrub data-ui-done="1" min="0" max="1000" step="1" value="0" aria-label="${esc(T('Moment du film'))}"><span class="an-time" data-an-time></span><span class="an-cambar" data-an-cambar></span></div></section>
-                <aside class="an-side"><nav class="segmented an-tabs"><button type="button" data-an-tab="scene">${esc(T('Scène'))}</button><button type="button" data-an-tab="son">🔊 ${esc(T('Son'))}</button><button type="button" data-an-tab="film">${esc(T('Film'))}</button></nav><div class="an-pane" data-an-pane></div></aside>
+                <aside class="an-side"><nav class="segmented an-tabs"><button type="button" data-an-tab="scene">${esc(T('Scène', {ctx: 'film'}))}</button><button type="button" data-an-tab="son">🔊 ${esc(T('Son'))}</button><button type="button" data-an-tab="film">${esc(T('Film'))}</button></nav><div class="an-pane" data-an-pane></div></aside>
             </div>
             <footer class="an-time-area"><div data-an-tl></div></footer></div>`;
         document.body.appendChild(dlg); ext.fullInit?.(dlg, 'anim', true); dlg.showModal();
@@ -704,7 +704,7 @@
             v.len = k; v.fadeOut = 0; v.env = (v.env || []).filter(x => x.t <= k); D().voices.splice(D().voices.indexOf(v) + 1, 0, b); aSel = b.id; changed({pane: true});
         }
         function removeClip(id) {
-            if (id === 'bg') { const old = D().music; D().music = null; aSel = ''; changed({pane: true}); undoMsg(T('Musique retirée.'), () => { D().music = old; changed({pane: true}); }); return; }
+            if (id === 'bg') { const old = D().music; D().music = null; aSel = ''; changed({pane: true}); undoMsg(T('Musique retirée.'), () => { if (D().music === old) return {already: true}; if (D().music) throw later(); D().music = old; changed({pane: true}); }); return; }
             const i = (D().voices || []).findIndex(v => v.id === id); if (i < 0) return; const old = D().voices.splice(i, 1)[0]; aSel = ''; changed({pane: true});
             undoMsg(T('Son retiré.'), () => { if (!back(D().voices = D().voices || [], i, old)) return {already: true}; changed({pane: true}); });
         }
@@ -1322,7 +1322,7 @@
                     s.captions.push(Number.isFinite(y) ? {year: Math.round(y), text: n.trim().slice(0, 300), dur: 3.5} : {t: pOfScene(), text: n.trim().slice(0, 300), dur: 3.5}); changed(); return; }
                 case 'picadd': { const m = await pickImage(); if (!m) return; s.pics.push({media: m, t: pOfScene(), dur: 3, pos: 'tr', size: .28}); changed(); return; }
                 case 'mus': { const m = await pickAudio(); if (!m) return; D().music = {media: m, vol: .7, fadeIn: 2, fadeOut: 3, loop: true, duck: true, duckLevel: .3, start: 0, ...(D().music || {}), media: m}; changed({pane: true}); return; }
-                case 'musdel': { const old = D().music; D().music = null; changed({pane: true}); undoMsg(T('Musique retirée.'), () => { D().music = old; changed({pane: true}); }); return; }
+                case 'musdel': { const old = D().music; D().music = null; changed({pane: true}); undoMsg(T('Musique retirée.'), () => { if (D().music === old) return {already: true}; if (D().music) throw later(); D().music = old; changed({pane: true}); }); return; }
                 case 'voicepick': { const m = await pickAudio(); if (!m) return; await placeSound(m, 'voice'); return; }
                 case 'rec': return recordVoice();
                 case 'defaults': return defaultsDialog();

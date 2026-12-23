@@ -118,6 +118,7 @@
     const viv = s => { s.viv = 1; return s; };
     /** ce qui sort : un diagramme rempli par l'app ne nomme ni ne date aucune personne vivante ou confidentielle, même avec « Montrer aussi les vivants (seulement chez toi) » (diagram_sans_vivants, lib/diagrams.php) ; sans réponse, rien ne sort */
     async function sansVivants(s) {
+        const own = R().KINDS[s?.kind]?.sansVivants; if (own && !isKiosk()) return own(s); // 🖌 une sorte qui range les personnes dans ses calques (Carte à dessiner : heritage-carte-libre.js)
         const tree = s && (s.viv || s.live || Object.values(s).some(v => Array.isArray(v) && v.some(r => Number(r?.pid) > 0)));
         if (!tree || isKiosk()) return s; // en consultation : déjà fait par le serveur
         let r = null; try { r = await post('keynote_v5a_privacy', {diagram: s}); } catch (_) {}

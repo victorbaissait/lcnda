@@ -355,7 +355,7 @@
         const c0 = common[0], da = c0.pa.length - 1, db = c0.pb.length - 1;
         // les ancêtres communs : ceux qui sont au même rang, en couple (le père et la mère d'un même enfant du chemin)
         const ids = [...new Set(common.map(x => x.id))];
-        let half = false; if (da && db) { const ca = tr.byId.get(c0.pa[da - 1]), cb = tr.byId.get(c0.pb[db - 1]); half = !(ca?.father && ca.father === cb?.father && ca?.mother && ca.mother === cb?.mother); }
+        let half = false; if (da && db) { const ca = tr.byId.get(c0.pa[da - 1]), cb = tr.byId.get(c0.pb[db - 1]); half = ['father', 'mother'].some(k => (ca?.[k] || 0) !== (cb?.[k] || 0)); } // un parent qu’on ne connaît pas ne prouve pas un demi-frère (comme qm_kinship)
         return {anc: c0.id, ancs: ids, pa: c0.pa, pb: c0.pb, da, db, half};
     };
     G.kinName = (k, female) => { const t = ext.L25?.kinTerm ? ext.L25.kinTerm(k, female) : ''; return t || (k.da === 0 || k.db === 0 ? i18n('parent en ligne directe ({n} générations)', {n: String(Math.max(k.da, k.db))}) : i18n('parent au {n}e degré', {n: String(k.da + k.db)})); };

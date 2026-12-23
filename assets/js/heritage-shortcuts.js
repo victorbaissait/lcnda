@@ -48,7 +48,7 @@
         investigation: {icon: '🔍', label: 'Enquête', open: id => { const st = S(); st.enquetesTab = 'enquetes'; st.currentBattueId = 0; st.currentInvestigationId = id; st.investigationFolderId = 0; return A().setModule('enquetes'); }},
         battue: {icon: '🔦', label: 'Battue', open: id => { const st = S(); st.enquetesTab = 'battue'; st.currentInvestigationId = 0; st.currentBattueId = id; return A().setModule('enquetes'); }},
         atelier: {icon: '📚', label: 'Projet de l’Atelier', open: id => { const st = S(); st.atelier = {...(st.atelier && typeof st.atelier === 'object' ? st.atelier : {}), project: id, node: 'overview', sel: []}; st.enquetesTab = 'atelier'; st.currentInvestigationId = 0; st.currentBattueId = 0; return A().setModule('enquetes'); }},
-        board: {icon: '🧩', label: 'Tableau', thumb: true, open: id => ext.openBoardById?.(id)},
+        board: {icon: '🧩', get label() { return window.LCNDA_I18N ? window.LCNDA_I18N.t('Tableau', {ctx: 'enquete'}) : 'Tableau'; }, thumb: true, open: id => ext.openBoardById?.(id)},
         layout: {icon: '📐', label: 'Mise en page', open: id => ext.openLayoutDoc?.(id)},
         media: {icon: '🖼', label: 'Média', thumb: true, open: async id => { const [m] = await PK().loadMedia([id]).catch(() => []); if (m && A().openLightbox) A().openLightbox([m], 0, true); else toast('Ce média est introuvable.', 'error'); }},
         diagram: {icon: '🏛️', label: 'Diagramme', open: id => ext.openDiagram?.(id)},

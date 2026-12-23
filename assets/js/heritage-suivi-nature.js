@@ -218,7 +218,7 @@
 
     /* ═════════════════════ 🪺 1. Les nichoirs ═════════════════════ */
     function nestFrise(seasons) {
-        if (!seasons.length) return `<p class="muted">${esc(i18n('Aucune saison notée pour l’instant.'))}</p>`;
+        if (!seasons.length) return `${window.LCNDA_APP.empty(i18n('Aucune saison notée pour l’instant.'))}`;
         return `<ol class="sn-frise">${seasons.sort((a, b) => a.year - b.year).map(s => `<li class="${s.occupied ? 'is-on' : s.occupied === false ? 'is-off' : ''}"><button type="button" class="sn-season" data-sn-nest-edit="${s.id}" title="${esc(i18n('Voir ou changer la saison {y}', {y: s.year}))}"><b>${s.year}</b><span>${s.occupied ? esc(s.species || i18n('occupé')) : s.occupied === false ? esc(i18n('vide')) : '?'}</span>${s.occupied ? `<small>🥚 ${s.eggs ?? '–'} · 🐣 ${s.hatched ?? '–'} · 🕊 ${s.fledged ?? '–'}</small>` : ''}</button></li>`).join('')}</ol>`;
     }
     function nestsHtml(D, N) {
@@ -228,7 +228,7 @@
         if (!nests.length) return head + (A().empty ? A().empty(i18n('Aucun nichoir pour l’instant.'), {icon: '🪺'}) : '');
         return head + nests.map(s => {
             const ss = (N.nests || []).filter(x => x.site_id === s.id), tot = ss.reduce((a, x) => a + (x.fledged || 0), 0);
-            return `<section class="sn-card"><header><h4>🪺 ${esc(s.name)}</h4><small class="muted">${esc(i18n('{n} saisons · {f} jeunes envolés en tout', {n: ss.length, f: tot}))}</small>${RO() ? '' : `<button type="button" class="button small secondary" data-sn-nest-season="${s.id}">＋ ${esc(i18n('Saison'))}</button>`}</header>${nestFrise(ss)}</section>`;
+            return `<section class="sn-card"><header><h4>🪺 ${esc(s.name)}</h4><small class="muted">${esc(i18n('{n} saisons · {f} jeunes envolés en tout', {n: ss.length, f: tot}))}</small>${RO() ? '' : `<button type="button" class="button small secondary" data-sn-nest-season="${s.id}">＋ ${esc(i18n('Saison', {ctx: 'nid'}))}</button>`}</header>${nestFrise(ss)}</section>`;
         }).join('');
     }
     function openNests() { return view({eyebrow: '🪺 ' + i18n('NICHOIRS'), title: i18n('Suivi des nichoirs'), paint: nestsHtml}); }
@@ -306,7 +306,7 @@
         return head + evs.map(ev => {
             const cmp = phenoCompare((N.pheno_dates || []).filter(d => d.event_id === ev.id)), last = cmp[cmp.length - 1];
             return `<section class="sn-card"><header><h4>${esc(ev.icon || '🌸')} ${esc(ev.label)}</h4>${RO() ? '' : `<button type="button" class="button small" data-sn-pheno-date="${ev.id}">＋ ${esc(i18n('Date de cette année'))}</button><button type="button" class="icon-button small" data-sn-pheno-del="${ev.id}" aria-label="${esc(i18n('Supprimer'))}" title="${esc(i18n('Supprimer'))}">🗑</button>`}</header>
-                ${last ? `<p><b>${last.year} : ${esc(dayMonth(last.iso))}</b> · ${esc(gapText(last))}</p>${phenoFrise(cmp)}<ul class="sn-years">${cmp.slice().reverse().map(c => `<li><button type="button" class="link-button" data-sn-pheno-edit="${c.id}" data-ev="${ev.id}"${RO() ? ' disabled' : ''}>${c.year}</button> ${esc(dayMonth(c.iso))}${c.gap != null ? ` <small class="muted">(${c.gap > 0 ? '+' : ''}${c.gap} j)</small>` : ''}</li>`).join('')}</ul>` : `<p class="muted">${esc(i18n('Pas encore de date.'))}</p>`}</section>`;
+                ${last ? `<p><b>${last.year} : ${esc(dayMonth(last.iso))}</b> · ${esc(gapText(last))}</p>${phenoFrise(cmp)}<ul class="sn-years">${cmp.slice().reverse().map(c => `<li><button type="button" class="link-button" data-sn-pheno-edit="${c.id}" data-ev="${ev.id}"${RO() ? ' disabled' : ''}>${c.year}</button> ${esc(dayMonth(c.iso))}${c.gap != null ? ` <small class="muted">(${c.gap > 0 ? '+' : ''}${c.gap} j)</small>` : ''}</li>`).join('')}</ul>` : `${window.LCNDA_APP.empty(i18n('Pas encore de date.'))}`}</section>`;
         }).join('');
     }
     function openPheno() { return view({eyebrow: '🌸 ' + i18n('PHÉNOLOGIE'), title: i18n('Les dates d’arrivée'), paint: phenoHtml}); }
@@ -353,7 +353,7 @@
         h += tanks.length ? tanks.map(t => {
             const ser = measureSeries(N.measures, t.id), ch = (N.changes || []).filter(c => c.site_id === t.id).sort((a, b) => b.iso.localeCompare(a.iso)), last = ch[0];
             return `<section class="sn-card"><header><h4>🐠 ${esc(t.name)} <small class="muted">${esc(t.kind || '')}</small></h4>${RO() ? '' : `<button type="button" class="button small" data-sn-measure="${t.id}">＋ ${esc(i18n('Mesure'))}</button><button type="button" class="button small secondary" data-sn-change="${t.id}">💧 ${esc(i18n('Changement d’eau'))}</button>`}</header>
-                ${ser.length ? `<div class="sn-params">${ser.map(s => `<div class="sn-param"><small>${esc(s.param)}</small><b>${num(s.last.v, 2)} ${esc(s.unit)}</b>${sparkSvg(s.pts, {label: s.param})}<small class="muted">${esc(dateFr(s.last.iso))}</small></div>`).join('')}</div>` : `<p class="muted">${esc(i18n('Pas encore de mesure.'))}</p>`}
+                ${ser.length ? `<div class="sn-params">${ser.map(s => `<div class="sn-param"><small>${esc(s.param)}</small><b>${num(s.last.v, 2)} ${esc(s.unit)}</b>${sparkSvg(s.pts, {label: s.param})}<small class="muted">${esc(dateFr(s.last.iso))}</small></div>`).join('')}</div>` : `${window.LCNDA_APP.empty(i18n('Pas encore de mesure.'))}`}
                 <p>${last ? esc(i18n('Dernier changement d’eau : {d} ({n} jours){p}', {d: dateFr(last.iso), n: daysBetween(last.iso, todayIso()), p: last.percent != null ? ` · ${num(last.percent, 0)} %` : ''})) : esc(i18n('Aucun changement d’eau noté.'))}</p>
                 ${ch.length && !RO() ? `<details><summary>${esc(i18n('Historique'))}</summary><ul class="sn-years">${ch.slice(0, 20).map(c => `<li>${esc(dateFr(c.iso))} · ${esc(c.kind)}${c.percent != null ? ` ${num(c.percent, 0)} %` : ''} <button type="button" class="icon-button small" data-sn-del="change" data-id="${c.id}" aria-label="${esc(i18n('Supprimer'))}">🗑</button></li>`).join('')}</ul></details>` : ''}</section>`;
         }).join('') : (A().empty ? A().empty(i18n('Aucun bac pour l’instant.'), {icon: '🐠'}) : '');

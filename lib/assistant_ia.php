@@ -296,7 +296,8 @@ function aia_tool(PDO $pdo, string $name, array $a, array &$conv, ?array &$step 
             $list = array_map(static fn($i) => aia_brief($pdo, $i), array_slice($vis, 0, 30)); $see($list);
             $step['detail'] = i18n_t('{n} trouvée(s)', ['n' => count($vis)]);
             $und = array_map(static fn($x) => aia_scrub($pdo, is_string($x) ? $x : (string) json_encode($x, JSON_UNESCAPED_UNICODE)), array_slice((array) ($r['understood'] ?? []), 0, 8));
-            return ['compris' => $und, 'reponse_de_l_app' => aia_scrub($pdo, mb_substr(strip_tags((string) ($r['answer'] ?? '')), 0, 600)), 'nombre' => count($vis), 'personnes' => $list, 'personnes_vivantes_non_montrees' => $hidden];
+            return ['compris' => $und, // une réponse sur quelqu'un de caché (« Quel âge a … ? ») ne sort pas, même sans son nom : seulement le nombre
+                'reponse_de_l_app' => $hidden ? '' : aia_scrub($pdo, mb_substr(strip_tags((string) ($r['answer'] ?? '')), 0, 600)), 'nombre' => count($vis), 'personnes' => $list, 'personnes_vivantes_non_montrees' => $hidden];
         }
         case 'ancetres': {
             $g = max(1, min(8, $int($a['generations'] ?? 4) ?: 4));

@@ -79,6 +79,7 @@ function dl17_sources(PDO $pdo): array
 function dl17_contradictions(PDO $pdo, bool $mask, bool $all): array
 {
     $names = dl17_names($pdo, $mask);
+    if ($mask) { $names = array_filter($names, static fn($n) => !$n['living']); } // la date et le lieu de naissance d'un vivant ne se donnent pas, même sans son nom
     $WHAT = ['BIRT' => 'Naissance', 'CHR' => 'Baptême', 'BAPM' => 'Baptême', 'MARR' => 'Mariage', 'DEAT' => 'Décès', 'BURI' => 'Sépulture'];
     $fam = []; foreach ($pdo->query('SELECT id, partner1_id, partner2_id FROM families') as $f) { $fam[(int) $f['id']] = array_values(array_filter([(int) $f['partner1_id'], (int) $f['partner2_id']])); }
     $src = [];

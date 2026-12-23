@@ -206,7 +206,7 @@ step('tableaux : « poser du panier » sans rien pouvoir poser rend le bouton, a
 });
 step('atelier de niveaux : « ↶ Annuler » cliqué après avoir quitté l’atelier ne se dessine pas sur la page qu’on lit', () => {
     const store = {}, said = [], w = { window: {}, console, setTimeout, clearTimeout, Intl, AbortController, localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } }, document: { body: { classList: { contains: () => false } }, documentElement: { classList: { contains: () => false } }, createElement: () => ({ className: '', innerHTML: '', querySelector: () => ({ addEventListener() {} }), appendChild() {} }), addEventListener() {} } };
-    Object.assign(w.window, { localStorage: w.localStorage, document: w.document, LCNDA_APP: { undoToast: (m, o) => said.push(o), toast() {} } }); w.globalThis = w; vm.createContext(w); for (const f of ['app-jeu-atelier-niveaux-moteur.js', 'app-jeu-atelier-niveaux.js']) vm.runInContext(fs.readFileSync(path.join(JS, f), 'utf8'), w, { filename: f });
+    Object.assign(w.window, { localStorage: w.localStorage, document: w.document, LCNDA_APP: { undoToast: (m, o) => said.push(o), toast() {}, empty: String } }); w.globalThis = w; vm.createContext(w); for (const f of ['app-jeu-atelier-niveaux-moteur.js', 'app-jeu-atelier-niveaux.js']) vm.runInContext(fs.readFileSync(path.join(JS, f), 'utf8'), w, { filename: f });
     const lv = { uid: 'abcdefgh', part: 1, w: 7, h: 5, name: 'Le grenier de VALOMBRE', d: '#######' + '#     #'.repeat(3) + '#######', o: ' '.repeat(35), x: {}, recs: [] }; store['genealogie-cartons-mes-niveaux'] = JSON.stringify({ v: 1, me: '', list: [lv] });
     const on = [], ws = { innerHTML: '', isConnected: true, contains: () => true, querySelectorAll: () => [], querySelector: q => (q === '.atn' && ws.innerHTML.includes(' atn"') ? {} : null), addEventListener: (k, f) => on.push(f) }, AT = w.window.LCNDA_ATELIER_NIVEAUX, saved = () => JSON.parse(store['genealogie-cartons-mes-niveaux']).list.length;
     assert.equal(AT.open(ws, {}, 'mes'), true); const b = { dataset: { atnR: 'del' }, closest: q => (q === 'button' ? b : { dataset: { uid: 'abcdefgh' } }) }; on.at(-1)({ target: b }); assert.equal(saved(), 0);
@@ -321,6 +321,13 @@ step('des listes très longues (plan d’architecte, long parcours, cent mille l
     const places = { type: 'FeatureCollection', features: Array.from({ length: 130000 }, (_, i) => ({ type: 'Feature', properties: { nom: `L${i}`, h: i % 977 }, geometry: { type: 'Point', coordinates: [1 + (i % 1000) / 1000, 45 + (i % 777) / 777] } })) }, land = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[0, 44], [3, 44], [3, 47], [0, 47], [0, 44]]] } }] };
     const [z] = S.pointsInZones(land, places, { field: 'h' }); assert.deepEqual([z.n, z.min, z.max], [130000, 0, 976]); assert.equal(classBreaks(Array.from({ length: 160000 }, (_, i) => i % 500), 5).length, 5);
     assert.ok((await F.writeShapefileZip([{ name: 'Lieux', fc: places }])).bytes.length > 1e6, 'Shapefile : tous les lieux');
+});
+step('film : « ↶ Annuler » de « Musique retirée » n’écrase jamais une musique choisie depuis', () => {
+    const geste = [...fs.readFileSync(path.join(JS, 'heritage-anim-studio.js'), 'utf8').matchAll(/\{ const old = D\(\)\.music; D\(\)\.music = null;.*?return; \}/g)].map(m => m[0]); assert.equal(geste.length, 2, 'la liste des sons, le panneau');
+    for (const g of geste) {
+        const P = { music: { title: 'Valse' } }, said = [], [undo] = [() => said[0]()]; new Function('D', 'changed', 'undoMsg', 'T', 'later', `let aSel = ''; (() => ${g})();`)(() => P, () => {}, (m, fn) => said.push(fn), x => x, () => new Error('d’autres changements ont suivi'));
+        assert.equal(P.music, null); P.music = { title: 'Bourrée' }; assert.throws(undo, /d’autres changements/); assert.equal(P.music.title, 'Bourrée', 'la musique choisie depuis reste'); P.music = null; undo(); assert.equal(P.music.title, 'Valse'); assert.deepEqual(undo(), { already: true });
+    }
 });
 step('film sans scène : le GIF et les images le disent (avant : une image noire)', async () => {
     const { X } = exportOf(); for (const make of [X.makeGif, X.makePngZip]) await assert.rejects(make({ scenes: [], dur: 0 }, { W: 160, H: 90 }), /Le film est vide/);

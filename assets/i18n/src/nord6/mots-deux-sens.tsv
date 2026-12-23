@@ -100,3 +100,56 @@ jeu|Poser ¦ Padėti ¦ Izlikt ¦ Lao välja
 web|＋ Nouveau site ¦ ＋ Nauja svetainė ¦ ＋ Jauna vietne ¦ ＋ Uus sait
 # arrivé : à destination, en avion ou en train (le mot seul : a fini la course)
 voyage|arrivé ¦ atvyko ¦ ieradies ¦ kohal
+# Classe : celle de l’école ; une catégorie (le mot seul : l’année de recrutement des soldats)
+ecole|Classe ¦ Klasė ¦ Klase ¦ Klass
+Classe : ¦ Klasė: ¦ Klase: ¦ Klass:
+sorte|Classe ¦ Klasė ¦ Klase ¦ Klass
+# Capitale : la ville (le mot seul : la première lettre en majuscule)
+⭑ Capitale ¦ ⭑ Sostinė ¦ ⭑ Galvaspilsēta ¦ ⭑ Pealinn
+# Carnet : le carnet d’adresses des soignants (le mot seul : les nouvelles de la famille dans un journal)
+🧑‍⚕️ Carnet ¦ 🧑‍⚕️ Adresų knygelė ¦ 🧑‍⚕️ Adrešu grāmata ¦ 🧑‍⚕️ Aadressiraamat
+# Couverture : celle d’un livre (le mot seul : celle d’un toit)
+Couverture… ¦ Viršelis… ¦ Vāks… ¦ Kaas…
+# Entrée, Sortie : les deux dates du ticket de caisse d’une vie (le mot seul « Entrée » : la touche du clavier)
+ticket|Entrée ¦ Įėjimas ¦ Ieeja ¦ Sisse
+ticket|Sortie ¦ Išėjimas ¦ Izeja ¦ Välja
+# Fin : un trait fin (le mot seul : la fin)
+trait|Fin ¦ Plonas ¦ Plāns ¦ Peen
+# Garde : qui garde l’animal (le mot seul : tiens, dans un exercice)
+🐕 Garde ¦ 🐕 Prižiūrėtojas ¦ 🐕 Pieskatītājs ¦ 🐕 Hoidja
+# Lancer : démarrer (le mot seul : lancer les dés)
+▶ Lancer ¦ ▶ Paleisti ¦ ▶ Palaist ¦ ▶ Käivita
+# mesure : prendre une mesure (le mot seul : la mesure en musique)
+projet|mesure ¦ matavimas ¦ mērīšana ¦ mõõtmine
+# pièces : celles d’une maison (le mot seul : celles d’un puzzle)
+maison|pièce ¦ patalpa ¦ telpa ¦ ruum
+maison|pièces ¦ patalpų ¦ telpas ¦ ruumi
+# Portée : les petits d’une chienne (le mot seul : jusqu’où ça va)
+＋ Portée ¦ ＋ Vada ¦ ＋ Metiens ¦ ＋ Pesakond
+# Signe : la personne signe (le mot seul : le signe)
+perfo|Signe ¦ Pasirašo ¦ Paraksta ¦ Kirjutab alla
+# deniers : la couleur des cartes (le mot seul : la monnaie)
+carte|deniers ¦ monetos ¦ monētas ¦ mündid
+# Le lien : l’adresse à envoyer (le mot seul : le lien de parenté)
+🔗 Le lien ¦ 🔗 Nuoroda ¦ 🔗 Saite ¦ 🔗 Link
+# Le plan de métro des familles : lignes, noms de lignes, correspondances (les mots seuls : lignes d’un tableau, nom de famille, ressemblances)
+metro|Ligne ¦ Linija ¦ Līnija ¦ Liin
+metro|Lignes ¦ Linijos ¦ Līnijas ¦ Liinid
+metro|Les lignes ¦ Linijos ¦ Līnijas ¦ Liinid
+metro|Nom ¦ Pavadinimas ¦ Nosaukums ¦ Nimi
+metro|Correspondances ¦ Persėdimai ¦ Pārsēšanās ¦ Ümberistumised
+# Mélanger : les cartes, les pièces (le mot seul : mélanger des couleurs)
+mahjong|Mélanger ¦ Maišyti ¦ Sajaukt ¦ Sega
+🔀 Mélanger ¦ 🔀 Maišyti ¦ 🔀 Sajaukt ¦ 🔀 Sega
+🔄 Mélanger ¦ 🔄 Maišyti ¦ 🔄 Sajaukt ¦ 🔄 Sega
+# Nouveau plan : le plan des lieux où vivent les animaux (le mot seul : le plan d’un texte)
+＋ Nouveau plan ¦ ＋ Naujas planas ¦ ＋ Jauns plāns ¦ ＋ Uus plaan
+# Annuler : revenir en arrière (le mot seul : renoncer)
+cartons3|Annuler ¦ Atšaukti ¦ Atsaukt ¦ Võta tagasi
+# Page de garde : la première page (les mots seuls : la feuille collée sous la couverture)
+📕 Page de garde ¦ 📕 Titulinis puslapis ¦ 📕 Titullapa ¦ 📕 Tiitelleht
+📕 Page de garde… ¦ 📕 Titulinis puslapis… ¦ 📕 Titullapa… ¦ 📕 Tiitelleht…
+# Ranger : mettre dans l’ordre (le mot seul : mettre à sa place)
+↕ Ranger ¦ ↕ Rikiuoti ¦ ↕ Kārtot ¦ ↕ Järjesta
+# Bataille : une vraie bataille (le mot seul : le jeu de cartes)
+histoire|Bataille ¦ Mūšis ¦ Kauja ¦ Lahing

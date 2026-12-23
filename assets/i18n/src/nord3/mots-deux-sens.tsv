@@ -83,7 +83,7 @@ emission|Présentation ¦ Prezentatori
 texte|Présentation ¦ Prezentare
 # Dossier : une affaire (succession, preuve) ; les papiers d’un animal (le mot seul : le dossier où l’on range des fichiers)
 affaire|Dossier ¦ Dosar
-animal|Dossier ¦ Acte
+animal|Dossier ¦ Documente
 # Proposer : l’app ou un cousin fait une proposition (le mot seul : proposer une réponse dans un jeu)
 ✎ Proposer ¦ ✎ Propune
 # Remplir : un formulaire, une salle (le mot seul : remplir de couleur)
@@ -100,3 +100,56 @@ jeu|Poser ¦ Etalează
 web|＋ Nouveau site ¦ ＋ Site web nou
 # arrivé : à destination, en avion ou en train (le mot seul : a fini la course)
 voyage|arrivé ¦ a ajuns
+# Classe : celle de l’école ; une catégorie (le mot seul : l’année de recrutement des soldats)
+ecole|Classe ¦ Clasa
+Classe : ¦ Clasa:
+sorte|Classe ¦ Clasă
+# Capitale : la ville (le mot seul : la première lettre en majuscule)
+⭑ Capitale ¦ ⭑ Capitală
+# Carnet : le carnet d’adresses des soignants (le mot seul : les nouvelles de la famille dans un journal)
+🧑‍⚕️ Carnet ¦ 🧑‍⚕️ Agendă
+# Couverture : celle d’un livre (le mot seul : celle d’un toit)
+Couverture… ¦ Copertă…
+# Entrée, Sortie : les deux dates du ticket de caisse d’une vie (le mot seul « Entrée » : la touche du clavier)
+ticket|Entrée ¦ Intrare
+ticket|Sortie ¦ Ieșire
+# Fin : un trait fin (le mot seul : la fin)
+trait|Fin ¦ Subțire
+# Garde : qui garde l’animal (le mot seul : tiens, dans un exercice)
+🐕 Garde ¦ 🐕 Îngrijitor
+# Lancer : démarrer (le mot seul : lancer les dés)
+▶ Lancer ¦ ▶ Pornește
+# mesure : prendre une mesure (le mot seul : la mesure en musique)
+projet|mesure ¦ măsurare
+# pièces : celles d’une maison (le mot seul : celles d’un puzzle)
+maison|pièce ¦ cameră
+maison|pièces ¦ camere
+# Portée : les petits d’une chienne (le mot seul : jusqu’où ça va)
+＋ Portée ¦ ＋ Pui
+# Signe : la personne signe (le mot seul : le signe)
+perfo|Signe ¦ Semnează
+# deniers : la couleur des cartes (le mot seul : la monnaie)
+carte|deniers ¦ denari
+# Le lien : l’adresse à envoyer (le mot seul : le lien de parenté)
+🔗 Le lien ¦ 🔗 Linkul
+# Le plan de métro des familles : lignes, noms de lignes, correspondances (les mots seuls : lignes d’un tableau, nom de famille, ressemblances)
+metro|Ligne ¦ Linie
+metro|Lignes ¦ Linii
+metro|Les lignes ¦ Liniile
+metro|Nom ¦ Nume
+metro|Correspondances ¦ Corespondențe
+# Mélanger : les cartes, les pièces (le mot seul : mélanger des couleurs)
+mahjong|Mélanger ¦ Amestecă
+🔀 Mélanger ¦ 🔀 Amestecă
+🔄 Mélanger ¦ 🔄 Amestecă
+# Nouveau plan : le plan des lieux où vivent les animaux (le mot seul : le plan d’un texte)
+＋ Nouveau plan ¦ ＋ Plan nou
+# Annuler : revenir en arrière (le mot seul : renoncer)
+cartons3|Annuler ¦ Anulează
+# Page de garde : la première page (les mots seuls : la feuille collée sous la couverture)
+📕 Page de garde ¦ 📕 Pagină de titlu
+📕 Page de garde… ¦ 📕 Pagină de titlu…
+# Ranger : mettre dans l’ordre (le mot seul : mettre à sa place)
+↕ Ranger ¦ ↕ Ordonează
+# Bataille : une vraie bataille (le mot seul : le jeu de cartes)
+histoire|Bataille ¦ Bătălie

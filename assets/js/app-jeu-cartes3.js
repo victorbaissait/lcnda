@@ -144,7 +144,7 @@
             if (!myTurn() || isTrick) return '';
             if (S.phase === 'draw') return b('stock', esc(i18n('Prendre dans la pioche')), '', '') + b('discard-take', esc(i18n('Prendre la défausse')), S.discard.length ? '' : 'disabled');
             const one = sel.length === 1 ? findCard(sel[0]) : null;
-            return b('meld', esc(sel.length ? i18n('Poser ces {n} cartes', {n: String(sel.length)}) : i18n('Poser')), sel.length >= 3 ? '' : 'disabled', '')
+            return b('meld', esc(sel.length ? i18n('Poser ces {n} cartes', {n: String(sel.length)}) : i18n('Poser', {ctx: 'jeu'})), sel.length >= 3 ? '' : 'disabled', '')
                 + b('throw', esc(i18n('Jeter cette carte')), one && E.canDiscard(S, S.hands[me], one) ? '' : 'disabled')
                 + (sel.length ? b('clear', esc(i18n('Tout désélectionner'))) : '');
         }

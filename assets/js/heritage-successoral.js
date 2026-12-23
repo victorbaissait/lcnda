@@ -178,7 +178,7 @@
         if (!rows.length) { body.innerHTML = A().emptyState({icon: '👥', text: i18n('Aucun héritier à contacter dans les dossiers en cours.'), hint: i18n('Les héritiers vivants (ou au statut inconnu) des dossiers ouverts viennent ici, avec leur adresse et l’état du contact.')}) + fullLink('living_contacts'); return; }
         const cases = [...new Map(rows.map(r => [r.caseId, r.number])).entries()];
         const bar = UI().listBar({key: vctx.key || 'succ:heirs', search: {placeholder: i18n('Chercher… (nom, dossier, ville)')}, view: {dflt: 'list', what: 'fiches'},
-            filters: [{id: 'case', label: i18n('Dossier'), type: 'select', options: [['', i18n('Tous les dossiers')], ...cases.map(([id, n]) => [String(id), i18n('Dossier {n}', {n})])]},
+            filters: [{id: 'case', label: i18n('Dossier', {ctx: 'affaire'}), type: 'select', options: [['', i18n('Tous les dossiers')], ...cases.map(([id, n]) => [String(id), i18n('Dossier {n}', {n})])]},
                 {id: 'state', label: i18n('État du contact'), type: 'check', options: CSTATE.map(([v, l]) => [v, i18n(l)])},
                 {id: 'reach', label: i18n('Introuvable ou silencieux'), type: 'check', options: Object.entries(CONTACT).map(([k, x]) => [k, `${x[0]} ${i18n(x[1])}`])}],
             sort: {options: [['case', i18n('Par dossier')], ['todo', i18n('À contacter d’abord')], ['az', i18n('A → Z')]], value: 'case'}, onChange: st => { vctx.onState?.(st); draw(st); }});
@@ -244,11 +244,11 @@
         const cases = [...new Map(mailRows.map(r => [r.case_id, r.number])).entries()];
         const statuts = (A().courrierStatuts || [['envoye', 'Envoyé'], ['en_attente', 'En attente'], ['reponse_recue', 'Réponse reçue']]);
         const bar = UI().listBar({key: vctx.key || 'succ:mail', search: {placeholder: i18n('Chercher… (destinataire, dossier)')},
-            filters: [{id: 'case', label: i18n('Dossier'), type: 'select', options: [['', i18n('Tous les dossiers')], ...cases.map(([id, n]) => [String(id), i18n('Dossier {n}', {n})])]},
+            filters: [{id: 'case', label: i18n('Dossier', {ctx: 'affaire'}), type: 'select', options: [['', i18n('Tous les dossiers')], ...cases.map(([id, n]) => [String(id), i18n('Dossier {n}', {n})])]},
                 {id: 'rep', label: i18n('Réponse'), type: 'check', options: ANSWER.map(([v, l]) => [v || 'nil', v ? i18n(l) : i18n('Pas encore')])},
                 {id: 'statut', label: i18n('État'), type: 'check', options: statuts.map(([v, l]) => [v, i18n(l)])}],
             sort: {options: [['recent', i18n('Les plus récents')], ['old', i18n('Les plus anciens')], ['az', i18n('A → Z')]], value: 'recent'}, onChange: st => { vctx.onState?.(st); draw(st); }});
-        body.innerHTML = `<div class="succ-scroll"><table class="succ-table succ-mail"><thead><tr><th>${esc(i18n('Dossier'))}</th><th>${esc(i18n('Destinataire'))}</th><th>${esc(i18n('Sorte'))}</th><th>${esc(i18n('Date'))}</th><th>${esc(i18n('Réponse'))}</th><th>${esc(i18n('Signé le'))}</th><th></th></tr></thead><tbody data-succ-mrows></tbody></table></div><p class="ui-hint succ-swipe">${esc(i18n('↔ Faire glisser le tableau.'))}</p>${fullLink('courriers')}`;
+        body.innerHTML = `<div class="succ-scroll"><table class="succ-table succ-mail"><thead><tr><th>${esc(i18n('Dossier', {ctx: 'affaire'}))}</th><th>${esc(i18n('Destinataire'))}</th><th>${esc(i18n('Sorte'))}</th><th>${esc(i18n('Date'))}</th><th>${esc(i18n('Réponse'))}</th><th>${esc(i18n('Signé le'))}</th><th></th></tr></thead><tbody data-succ-mrows></tbody></table></div><p class="ui-hint succ-swipe">${esc(i18n('↔ Faire glisser le tableau.'))}</p>${fullLink('courriers')}`;
         body.prepend(bar);
         const M = UI().listMatch;
         function draw(st = bar.state) {

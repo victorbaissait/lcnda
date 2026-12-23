@@ -36,6 +36,8 @@ function adnl_schema(PDO $pdo): void
 {
     static $done = false;
     if ($done) { return; }
+    $kept = in_array($_GET['op'] ?? '', ['ancestors', 'cached'], true) || !empty(kiosk_state()['on']); // 🔒 regarder ce qui est déjà gardé (ou la consultation, un appareil invité) ne crée rien : tables temporaires vides ; une recherche en ligne, elle, garde sa réponse
+    if ($kept && db_read_request_shadow($pdo, ['adn_livres_cache', 'adn_livres_marks', 'adn_livres_seen'], __FUNCTION__)) { return; }
     $pdo->exec("CREATE TABLE IF NOT EXISTS adn_livres_cache (qkey TEXT PRIMARY KEY, body TEXT NOT NULL, fetched_at INTEGER NOT NULL)");
     $pdo->exec("CREATE TABLE IF NOT EXISTS adn_livres_marks (person_id INTEGER NOT NULL, ark TEXT NOT NULL, verdict TEXT NOT NULL DEFAULT 'no', batch TEXT NOT NULL DEFAULT '',
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(person_id, ark))");

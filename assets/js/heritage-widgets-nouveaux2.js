@@ -170,7 +170,7 @@
         layoutOn(box, i18n('⛪ Un édifice de la famille'), () => [`${i18n(s.kind_label, {ctx: 'édifice'})} · ${s.name}`, [s.commune, s.county].filter(Boolean).join(', '), ...s.acts.map(a => `${a.label} : ${a.n}`)]);
         box.innerHTML = `<div class="wn2-card"><p class="muted">${esc(i18n(s.kind_label, {ctx: 'édifice'}))}${built ? ` · ${esc(built)}` : ''}</p><p class="wn2-big">${esc(s.name)}</p>
             <p>📍 ${esc([s.commune, s.county].filter(Boolean).join(', ') || i18n('Commune à préciser'))}${s.patron_saint ? ` · ${esc(i18n('saint patron : {s}', {s: s.patron_saint}))}` : ''}</p>
-            ${s.acts.length ? `<ul class="wn2-chips">${s.acts.map(a => `<li><b>${nf(a.n)}</b> ${esc(a.label)}</li>`).join('')}</ul>` : `<p class="muted">${esc(i18n('Aucun acte de la famille relié à cet édifice pour l’instant.'))}</p>`}
+            ${s.acts.length ? `<ul class="wn2-chips">${s.acts.map(a => `<li><b>${nf(a.n)}</b> ${esc(a.label)}</li>`).join('')}</ul>` : `${window.LCNDA_APP.empty(i18n('Aucun acte de la famille relié à cet édifice pour l’instant.'))}`}
             ${s.people ? `<p class="muted">${esc(plural(s.people, '{n} personne notée (seigneur, curé…)', '{n} personnes notées (seigneurs, curés…)'))}</p>` : ''}
             <div class="wn2-actions"><button type="button" class="button small" data-wn2-site>↗ ${esc(i18n('La fiche de l’édifice'))}</button>${r.total > 1 ? reroll() : ''}</div></div>`;
         bindReroll(box, w, again); bindCommon(box);

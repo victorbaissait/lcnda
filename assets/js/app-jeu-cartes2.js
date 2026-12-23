@@ -164,7 +164,7 @@
             return `<div class="cx2-pads">${hIdx.map((p, k) => { const keys = KEYS[k] || KEYS[0], n = S.hands[p].length, canFlip = myTurn() && S.turn === p && CC.legal(S)[0]?.t === 'flip';
                 return `<div class="cx2-pad${S.turn === p && !S.over ? ' is-turn' : ''}" data-pad="${p}"><span class="cx-name"><i class="cx-dot" style="--pc:${esc(g.colors?.[p] || '#000')}" aria-hidden="true"></i>${esc(name(p))}</span>
                     <span class="cx2-pack">${n ? back('', i18n('Ton tas')) : '<span class="pc-slot cx-slot"></span>'}<em class="pc-count">${n}</em></span>
-                    <span class="cx2-padb"><button type="button" class="button small secondary" data-co="flip" data-p="${p}" ${canFlip ? '' : 'disabled'}>${esc(i18n('Poser'))} <kbd>${esc(keyName(keys[0]))}</kbd></button>
+                    <span class="cx2-padb"><button type="button" class="button small secondary" data-co="flip" data-p="${p}" ${canFlip ? '' : 'disabled'}>${esc(i18n('Poser', {ctx: 'jeu'}))} <kbd>${esc(keyName(keys[0]))}</kbd></button>
                     <button type="button" class="button small cx2-slap${hintA?.t === 'slap' && hintA.p === p ? ' is-hint' : ''}" data-co="slap" data-p="${p}" ${!over() && !paused() && n ? '' : 'disabled'}>✋ ${esc(i18n('Taper !'))} <kbd>${esc(keyName(keys[1]))}</kbd></button></span></div>`; }).join('')}</div>`;
         }
 

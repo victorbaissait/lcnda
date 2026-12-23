@@ -159,7 +159,7 @@
         return `<span class="ar-badge ${bad ? 'w' : ok ? 'ok' : ''}">${esc(s === 'tombe' ? i18n('tombé') : lab(PSTAT, s))}${p.end ? ` (${esc(p.end)})` : ''}</span>`; };
     SC.patentNo = patentNo; SC.pBadge = pBadge; SC.espacenet = espacenet;
     const patentCard = (p, ctx) => { const claims = String(p.claims || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
-        const dl = [['Classe', p.cls], ['Mandataire', p.agent], [i18n('Annuités'), p.annuities], [i18n('Publié'), p.published], [i18n('Cité par'), p.cited_by && (/^\d+$/.test(String(p.cited_by).trim()) ? plural(Number(p.cited_by), i18n('brevet ultérieur'), i18n('brevets ultérieurs')) : p.cited_by)], ['Famille', p.family]].filter(x => x[1]);
+        const dl = [[i18n('Classe', {ctx: 'sorte'}), p.cls], ['Mandataire', p.agent], [i18n('Annuités'), p.annuities], [i18n('Publié'), p.published], [i18n('Cité par'), p.cited_by && (/^\d+$/.test(String(p.cited_by).trim()) ? plural(Number(p.cited_by), i18n('brevet ultérieur'), i18n('brevets ultérieurs')) : p.cited_by)], ['Famille', p.family]].filter(x => x[1]);
         if (!claims.length && !dl.length && !p.title && !p.doc && !p.url) return '';
         const url = safeUrl(p.url) || espacenet(p);
         return `<div class="ar-reccard sc-patent ${p.main ? 'is-main' : ''}"><div class="sci-rhd"><span class="sci-kind">BREVET ${esc(patentNo(p))}</span>${p.title ? `<b>« ${esc(p.title)} »</b>` : ''}<span class="spacer"></span>${p.doc ? `<span class="ar-ochip"><i>📄</i>${esc(p.doc)}</span>` : ''}${url ? extLink(url, /espacenet/.test(url) ? 'Espacenet' : i18n('Voir en ligne')) : ''}</div>

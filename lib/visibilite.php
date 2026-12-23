@@ -21,6 +21,8 @@ declare(strict_types=1);
  *    page, et toute lecture en consultation (kiosque) ou par un appareil invité : vis_shadow() pose, le temps de la requête, des vues
  *    temporaires du même nom (media, media_links, notes, sources, source_links, places, custom_lists, boards, investigations) sans les
  *    éléments confidentiels ni les images masquées ; elles se posent PAR-DESSUS celles de private_events_shadow(). Rien n'est écrit.
+ *  - une photo ou un document rangé dans un dossier confidentiel ou protégé, ou joint à une lettre encore scellée : partout pareil, même
+ *    relié à une personne visible ou rangé aussi dans un dossier ordinaire (vis_never_media) ; un export « tout, pour moi » le garde.
  *  - diaporamas, économiseur, photo du jour, jeux, puzzle, collages, trésors : sans les images masquées (VIS_NO_MASKED_PREFIXES).
  *  - le site de la famille (famille.php) : vis_shadow() aussi (lib/comptes_famille.php).
  *  - les fichiers : router.php refuse en consultation et aux invités le fichier d'un élément confidentiel ou d'une image masquée
@@ -153,12 +155,45 @@ function vis_kiosk(): bool { return function_exists('kiosk_state') && !empty(kio
  * ($masked). Posées après private_events_shadow() : une vue déjà là est reprise (enveloppée), une copie temporaire (⚖️) est
  * vidée de ce qui doit partir. Rien n'est écrit dans la base. false : le masquage a échoué (la requête doit alors être refusée).
  */
-function vis_shadow(PDO $pdo, bool $conf = true, bool $masked = true): bool
+function vis_shadow(PDO $pdo, bool $conf = true, bool $masked = true, bool $never = true): bool
 {
     if (!vis_shadow_elements($pdo, $conf, $masked)) { return false; }
     if (!$conf) { return true; }
     require_once __DIR__ . '/visibilite_annexes.php'; // les lignes rattachées à un élément caché, dans toutes les autres tables
-    return vis_annex_shadow($pdo);
+    return (!$never || vis_never_shadow($pdo)) && vis_annex_shadow($pdo);
+}
+
+/**
+ * 🔐 ✉️ Les images et documents qui ne sortent jamais et qu'un invité ne voit pas, même reliés à une personne visible ou rangés aussi
+ * ailleurs : dans un dossier confidentiel ou protégé (ou joints à une de ses pistes), dans une lettre encore scellée. [id => true]
+ * Lu dans main : les vues ont déjà retiré les dossiers 🔐, plus rien ne dirait qu'ils le sont.
+ */
+function vis_never_media(PDO $pdo): array
+{
+    static $memo = [];
+    $k = spl_object_id($pdo);
+    if (isset($memo[$k])) { return $memo[$k]; }
+    if (!function_exists('sealed_letter_media_ids')) { require_once __DIR__ . '/heritage_tools.php'; }
+    $never = sealed_letter_media_ids($pdo); $in = [];
+    if (vis_table_exists($pdo, 'investigation_conf')) { $in[] = "SELECT investigation_id FROM main.investigation_conf WHERE conf=1 OR COALESCE(lock_hash,'')<>''"; }
+    if (vis_has_table($pdo)) { $in[] = 'SELECT entity_id FROM main.' . VIS_TABLE . " WHERE entity_type='investigation' AND confidential=1"; }
+    $in = '(' . implode(' UNION ALL ', $in) . ')'; $sql = [];
+    if ($in !== '()' && vis_table_exists($pdo, 'investigation_media')) { $sql[] = "SELECT media_id FROM main.investigation_media WHERE investigation_id IN $in"; }
+    if ($in !== '()' && vis_table_exists($pdo, 'investigation_item_links')) { $sql[] = "SELECT l.entity_id FROM main.investigation_item_links l JOIN main.investigation_items i ON i.id=l.investigation_item_id WHERE l.entity_type='media' AND i.investigation_id IN $in"; }
+    foreach ($sql as $q) { foreach ($pdo->query($q)->fetchAll(PDO::FETCH_COLUMN) as $id) { $never[(int) $id] = true; } }
+    return $memo[$k] = $never;
+}
+
+/**
+ * Cette demande garde-t-elle les images de vis_never_media() ? Un export « tout, pour moi » (ni « Pour partager », ni « Mode
+ * confidentialité », ni « sans les vivants »), oui ; la copie 📤 aussi : elle les retire et les compte elle-même (family_share_build).
+ */
+function vis_never_kept(string $action): bool
+{
+    if (vis_kiosk()) { return false; }
+    if (in_array($action, ['family_share_preview', 'family_share_export'], true)) { return true; }
+    return in_array($action, [...VIS_PRIVACY_EXPORTS, 'export_gedcom', 'gedcom_rapport_export', 'export_plus'], true) && !export_option_enabled('share', $action === 'export_plus') // (« Pour partager » d'office pour les paquets)
+        && !export_privacy_enabled() && export_option_enabled('include_living') && !in_array($_GET['target'] ?? '', ['geneanet', 'ancestry'], true);
 }
 
 /** Les éléments eux-mêmes et leurs liens directs (sans les tables annexes : vis_shadow) */
@@ -231,7 +266,7 @@ function vis_shadow_for(PDO $pdo, string $action, bool $isWrite): bool
         $ids = vivants_export_hidden($pdo);
         if ($ids) { vis_guest_hidden_ids($pdo, $ids); $ok = vis_guests_shadow($pdo); }
     }
-    if ($ok && $out) { require_once __DIR__ . '/visibilite_annexes.php'; $ok = vis_annex_shadow($pdo); } // en dernier : ce qui est rattaché à tout ce qui vient d'être caché
+    if ($ok && $out) { require_once __DIR__ . '/visibilite_annexes.php'; $ok = (vis_never_kept($action) || vis_never_shadow($pdo)) && vis_annex_shadow($pdo); } // en dernier : ce qui est rattaché à tout ce qui vient d'être caché
     return $ok;
 }
 
@@ -577,7 +612,7 @@ function vis_guest_files(): ?array
     clearstatcache();
     $state = []; $last = 0;
     foreach ([$db, $db . '-wal'] as $f) { $st = @stat($f); $state[] = $st ? [$st['mtime'], $st['size']] : null; $last = max($last, $st ? (int) $st['mtime'] : 0); }
-    $sig = md5(json_encode([$state, date('Y'), MEDIA_DIR, (int) @filemtime(__FILE__), 1]));
+    $sig = md5(json_encode([$state, date('Y-m-d'), MEDIA_DIR, (int) @filemtime(__FILE__), 1]));
     $file = DATA_DIR . '/cache/vis-fichiers-' . substr(sha1($db), 0, 12) . '.json';
     $c = is_file($file) ? json_decode((string) @file_get_contents($file), true) : null;
     if (is_array($c) && ($c['sig'] ?? '') === $sig && is_array($c['files'] ?? null)) { return array_fill_keys($c['files'], true); }
@@ -587,7 +622,7 @@ function vis_guest_files(): ?array
         $pdo->exec('PRAGMA busy_timeout = 5000');
         $names = [];
         if (vis_table_exists($pdo, 'media')) {
-            if (!private_events_shadow($pdo) || !vis_shadow_elements($pdo, true, true) || (vis_guests_hide($pdo) && !vis_guests_shadow($pdo))) { return null; }
+            if (!private_events_shadow($pdo) || !vis_shadow_elements($pdo, true, true) || (vis_guests_hide($pdo) && !vis_guests_shadow($pdo)) || !vis_never_shadow($pdo)) { return null; }
             if (in_array('media', vis_annex_hidden($pdo), true)) {
                 $in = 'IN (SELECT id FROM temp.vis_hid_media)';
                 $sql = ["SELECT filename AS f FROM main.media WHERE id $in", "SELECT thumbnail FROM main.media WHERE id $in"];
@@ -940,6 +975,7 @@ function vis_item_blocked(PDO $pdo, string $kind, int $id): bool
     if (!$id || !isset(VIS_KINDS[$kind]) || in_array($kind, ['person', 'event'], true)) { return false; } // fiches et événements : leurs propres règles
     [$table, , $own] = VIS_KINDS[$kind];
     try {
+        if ($kind === 'media' && isset(vis_never_media($pdo)[$id])) { return true; } // 🔐 dossier confidentiel ou protégé, lettre scellée
         if ($own) {
             if (!vis_has_col($pdo, $table, $own)) { return false; }
             $s = $pdo->prepare("SELECT COALESCE($own,0) FROM main.$table WHERE id=?"); $s->execute([$id]); $v = (int) $s->fetchColumn(); $s->closeCursor();

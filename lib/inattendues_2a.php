@@ -63,6 +63,13 @@ function i2a_txt(mixed $v, int $max): string
     $s = preg_replace('/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/u', '', $s) ?? '';
     return mb_substr(trim($s), 0, $max);
 }
+/** un long texte écrit par la personne : gardé en entier, ou refusé avec des mots (jamais coupé sans le dire) */
+function i2a_whole(mixed $v, int $max): string
+{
+    $s = i2a_txt($v, PHP_INT_MAX);
+    if (mb_strlen($s) > $max) { throw new LcndaBadInput(i18n_t('Un des textes est trop long ({n} signes au plus) : rien n’a été enregistré. Coupe-le en deux, puis recommence.', ['n' => number_format($max, 0, ',', ' ')])); }
+    return $s;
+}
 function i2a_ids(mixed $v, int $max = 200): array
 {
     return array_values(array_unique(array_filter(array_map('intval', is_array($v) ? array_slice($v, 0, $max) : []), static fn($x) => $x > 0)));
@@ -294,7 +301,7 @@ function i2a_wiki_page(PDO $pdo, int $id): array
 }
 function i2a_wiki_save(PDO $pdo, array $d): array
 {
-    $id = safe_int($d['id'] ?? 0); $title = i2a_txt($d['title'] ?? '', 120); $body = i2a_txt($d['body'] ?? '', 200000);
+    $id = safe_int($d['id'] ?? 0); $title = i2a_txt($d['title'] ?? '', 120); $body = i2a_whole($d['body'] ?? '', 200000);
     if ($title === '') { throw new LcndaBadInput(i18n_t('Donne un titre à la page.')); }
     $dup = $pdo->prepare("SELECT id FROM i2a_wiki WHERE title=? COLLATE NOCASE AND removed_at='' AND id<>?"); $dup->execute([$title, $id]); $d2 = (int) $dup->fetchColumn(); $dup->closeCursor();
     if ($d2) { throw new LcndaBadInput(i18n_t('Une page porte déjà ce titre.')); }
@@ -337,18 +344,21 @@ function i2a_roman_get(PDO $pdo, int $id): array
 }
 function i2a_roman_clean(mixed $data): array
 {
-    $acts = [];
-    foreach (array_slice(is_array($data['acts'] ?? null) ? $data['acts'] : [], 0, 30) as $a) {
+    $acts = []; $list = is_array($data['acts'] ?? null) ? $data['acts'] : [];
+    if (count($list) > 30 || array_filter($list, static fn($a) => is_array($a) && is_array($a['scenes'] ?? null) && count($a['scenes']) > 120)) {
+        throw new LcndaBadInput(i18n_t('Un récit garde 30 actes au plus, et 120 scènes par acte : rien n’a été enregistré. Réunis des actes ou des scènes, puis recommence.'));
+    }
+    foreach ($list as $a) {
         if (!is_array($a)) { continue; }
         $scenes = [];
-        foreach (array_slice(is_array($a['scenes'] ?? null) ? $a['scenes'] : [], 0, 120) as $sc) {
+        foreach (is_array($a['scenes'] ?? null) ? $a['scenes'] : [] as $sc) {
             if (!is_array($sc)) { continue; }
             $scenes[] = ['title' => i2a_txt($sc['title'] ?? '', 160), 'year' => max(0, min(2200, safe_int($sc['year'] ?? 0))), 'place' => i2a_txt($sc['place'] ?? '', 160),
-                'persons' => i2a_ids($sc['persons'] ?? [], 40), 'text' => i2a_txt($sc['text'] ?? '', 100000)];
+                'persons' => i2a_ids($sc['persons'] ?? [], 40), 'text' => i2a_whole($sc['text'] ?? '', 100000)];
         }
         $acts[] = ['title' => i2a_txt($a['title'] ?? '', 160), 'scenes' => $scenes];
     }
-    return ['acts' => $acts, 'characters' => i2a_ids($data['characters'] ?? [], 200), 'era' => i2a_txt($data['era'] ?? '', 200), 'notes' => i2a_txt($data['notes'] ?? '', 20000)];
+    return ['acts' => $acts, 'characters' => i2a_ids($data['characters'] ?? [], 200), 'era' => i2a_whole($data['era'] ?? '', 20000), 'notes' => i2a_whole($data['notes'] ?? '', 20000)];
 }
 function i2a_roman_save(PDO $pdo, array $d): array
 {

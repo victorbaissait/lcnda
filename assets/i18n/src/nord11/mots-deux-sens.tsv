@@ -100,3 +100,56 @@ jeu|Poser ¦ Hạ bài ¦ Turunkan
 web|＋ Nouveau site ¦ ＋ Trang web mới ¦ ＋ Situs web baru
 # arrivé : à destination, en avion ou en train (le mot seul : a fini la course)
 voyage|arrivé ¦ đã đến ¦ sudah tiba
+# Classe : celle de l’école ; une catégorie (le mot seul : l’année de recrutement des soldats)
+ecole|Classe ¦ Lớp ¦ Kelas
+Classe : ¦ Lớp: ¦ Kelas:
+sorte|Classe ¦ Lớp ¦ Kelas
+# Capitale : la ville (le mot seul : la première lettre en majuscule)
+⭑ Capitale ¦ ⭑ Thủ đô ¦ ⭑ Ibu kota
+# Carnet : le carnet d’adresses des soignants (le mot seul : les nouvelles de la famille dans un journal)
+🧑‍⚕️ Carnet ¦ 🧑‍⚕️ Sổ địa chỉ ¦ 🧑‍⚕️ Buku alamat
+# Couverture : celle d’un livre (le mot seul : celle d’un toit)
+Couverture… ¦ Ảnh bìa… ¦ Sampul…
+# Entrée, Sortie : les deux dates du ticket de caisse d’une vie (le mot seul « Entrée » : la touche du clavier)
+ticket|Entrée ¦ Vào ¦ Masuk
+ticket|Sortie ¦ Ra ¦ Keluar
+# Fin : un trait fin (le mot seul : la fin)
+trait|Fin ¦ Mảnh ¦ Tipis
+# Garde : qui garde l’animal (le mot seul : tiens, dans un exercice)
+🐕 Garde ¦ 🐕 Người trông ¦ 🐕 Pengasuh
+# Lancer : démarrer (le mot seul : lancer les dés)
+▶ Lancer ¦ ▶ Chạy ¦ ▶ Jalankan
+# mesure : prendre une mesure (le mot seul : la mesure en musique)
+projet|mesure ¦ đo đạc ¦ pengukuran
+# pièces : celles d’une maison (le mot seul : celles d’un puzzle)
+maison|pièce ¦ phòng ¦ ruangan
+maison|pièces ¦ phòng ¦ ruangan
+# Portée : les petits d’une chienne (le mot seul : jusqu’où ça va)
+＋ Portée ¦ ＋ Lứa con ¦ ＋ Anak sekelahiran
+# Signe : la personne signe (le mot seul : le signe)
+perfo|Signe ¦ Ký tên ¦ Menandatangani
+# deniers : la couleur des cartes (le mot seul : la monnaie)
+carte|deniers ¦ đồng tiền ¦ koin
+# Le lien : l’adresse à envoyer (le mot seul : le lien de parenté)
+🔗 Le lien ¦ 🔗 Liên kết ¦ 🔗 Tautan
+# Le plan de métro des familles : lignes, noms de lignes, correspondances (les mots seuls : lignes d’un tableau, nom de famille, ressemblances)
+metro|Ligne ¦ Tuyến ¦ Jalur
+metro|Lignes ¦ Các tuyến ¦ Jalur
+metro|Les lignes ¦ Các tuyến ¦ Jalur
+metro|Nom ¦ Tên ¦ Nama
+metro|Correspondances ¦ Điểm chuyển tuyến ¦ Transit
+# Mélanger : les cartes, les pièces (le mot seul : mélanger des couleurs)
+mahjong|Mélanger ¦ Xáo trộn ¦ Acak
+🔀 Mélanger ¦ 🔀 Xáo trộn ¦ 🔀 Acak
+🔄 Mélanger ¦ 🔄 Xáo trộn ¦ 🔄 Acak
+# Nouveau plan : le plan des lieux où vivent les animaux (le mot seul : le plan d’un texte)
+＋ Nouveau plan ¦ ＋ Sơ đồ mới ¦ ＋ Denah baru
+# Annuler : revenir en arrière (le mot seul : renoncer)
+cartons3|Annuler ¦ Hoàn tác ¦ Urungkan
+# Page de garde : la première page (les mots seuls : la feuille collée sous la couverture)
+📕 Page de garde ¦ 📕 Trang bìa ¦ 📕 Halaman sampul
+📕 Page de garde… ¦ 📕 Trang bìa… ¦ 📕 Halaman sampul…
+# Ranger : mettre dans l’ordre (le mot seul : mettre à sa place)
+↕ Ranger ¦ ↕ Sắp xếp ¦ ↕ Urutkan
+# Bataille : une vraie bataille (le mot seul : le jeu de cartes)
+histoire|Bataille ¦ Trận đánh ¦ Pertempuran

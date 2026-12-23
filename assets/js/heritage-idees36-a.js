@@ -185,7 +185,7 @@
         let rows = [];
         const visitDay = () => { const v = String(form.elements.visit_date?.value || '').trim(); return /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : (A().freeDateToIso ? String(A().freeDateToIso(v) || '').slice(0, 10) : ''); };
         const draw = () => {
-            fs.querySelector('[data-i36-clo-list]').innerHTML = rows.map(c => `<li><span>🚪 ${esc(T('du {a} au {b}', {a: dayText(c.date_from), b: dayText(c.date_to)}))}${c.reason ? ` · ${esc(c.reason)}` : ''}</span><button type="button" class="icon-button small" data-i36-clo-rm="${c.id}" aria-label="${esc(T('Retirer'))}" title="${esc(T('Retirer'))}">×</button></li>`).join('') || `<li class="muted">${esc(T('Aucune fermeture notée pour ce centre.'))}</li>`;
+            fs.querySelector('[data-i36-clo-list]').innerHTML = rows.map(c => `<li><span>🚪 ${esc(T('du {a} au {b}', {a: dayText(c.date_from), b: dayText(c.date_to)}))}${c.reason ? ` · ${esc(c.reason)}` : ''}</span><button type="button" class="icon-button small" data-i36-clo-rm="${c.id}" aria-label="${esc(T('Retirer'))}" title="${esc(T('Retirer'))}">×</button></li>`).join('') || `<li>${window.LCNDA_APP.empty(T('Aucune fermeture notée pour ce centre.'))}</li>`;
             const d = visitDay(), hit = d && rows.find(c => d >= c.date_from && d <= c.date_to);
             fs.querySelector('[data-i36-clo-warn]').innerHTML = hit ? (UI().notice ? UI().notice('warning', T('Ta visite du {d} tombe pendant la fermeture du {a} au {b}.', {d: dayText(d), a: dayText(hit.date_from), b: dayText(hit.date_to)})) : '') : '';
         };
@@ -253,7 +253,7 @@
     }
     function blankHtml(detail) {
         const r = blankYears(detail), locked = ro() || Number(detail?.person?.is_locked) === 1;
-        if (!r.years.length) return `<p class="muted">${esc(T('Aucun événement daté : ajoute une naissance pour voir les trous de sa vie.'))}</p>`;
+        if (!r.years.length) return `${window.LCNDA_APP.empty(T('Aucun événement daté : ajoute une naissance pour voir les trous de sa vie.'))}`;
         if (!r.gaps.length) return `<div class="i36-blank" data-i36-blank>${blankSvg(r)}<p class="i36-blank-ok">✓ ${esc(T('Pas de période de {n} ans ou plus sans rien.', {n: String(GAP)}))}</p></div>`;
         return `<div class="i36-blank" data-i36-blank><div class="i36-blank-head"><b>${esc(plural(r.gaps.length, '{n} période de {g} ans ou plus sans rien', '{n} périodes de {g} ans ou plus sans rien').replace('{g}', GAP))}</b>
                 <button type="button" class="icon-button small" data-i36-blank-more title="${esc(T('Imprimer, atelier de mise en page'))}" aria-label="${esc(T('Plus d’actions'))}">⋯</button></div>${blankSvg(r)}

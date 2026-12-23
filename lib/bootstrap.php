@@ -99,6 +99,7 @@ require_once __DIR__ . '/blocs.php'; // 📰 🏆 🎓 blocs communs à toute pe
 require_once __DIR__ . '/faces.php'; // 🏷️ « Qui est qui ? » : empreintes des visages (reconnaissance en local)
 require_once __DIR__ . '/question_more.php'; // 🔎 questions en français qui demandent un calcul (parenté, records, moyennes…)
 require_once __DIR__ . '/question_famille.php'; // 🔎 questions en français : mariage (âge, remariage, célibataires) et nombre d'enfants
+require_once __DIR__ . '/question_tours.php'; // 🔎 les tournures courantes (« De qui Louis est-il le fils ? », « métier de … », « sans lieu de décès »)
 require_once __DIR__ . '/question_plus.php'; // 🔎 questions en français : fautes, dates, « moi », négations, OU, parenté élargie, renvois vers les outils
 require_once __DIR__ . '/question_i18n.php'; // 🌐 « Poser une question » en anglais, espagnol, allemand, italien, portugais, polonais, néerlandais : récrite en français
 require_once __DIR__ . '/collections.php';
@@ -377,6 +378,7 @@ final class LcndaDb extends PDO
     {
         try { return parent::rollBack(); }
         catch (PDOException $e) {
+            if (stripos($e->getMessage(), 'there is no active transaction') !== false) { return true; } // PHP 8.5 (livré avec l'app) sait déjà que SQLite a tout annulé, et le dit autrement que PHP 8.3 : rien à remettre d'accord
             if (stripos($e->getMessage(), 'no transaction is active') === false) { throw $e; }
             try { parent::exec('BEGIN'); parent::rollBack(); } catch (Throwable $_) {} // PDO se croit encore dans la transaction : les remettre d'accord
             return true;

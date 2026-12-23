@@ -284,7 +284,7 @@ function pa_html(PDO $pdo, array $row, string $mode = 'file'): array
     $checksum = pa_checksum($row);
     $photos = []; $missing = 0; $blocks = ''; $pn = 0;
     $m = $media ? $pdo->query('SELECT id, title, filename, date_text FROM media WHERE id IN (' . implode(',', $media) . ')')->fetchAll(PDO::FETCH_ASSOC) : [];
-    $byId = []; foreach ($m as $x) { $byId[(int) $x['id']] = $x; }
+    $byId = []; foreach ($m as $x) { $byId[(int) $x['id']] = qp_media_sent($pdo, $x); }
     $num = 0; $faceNum = [];
     foreach ($media as $mid) {
         $mm = $byId[$mid] ?? null; if (!$mm) { continue; }

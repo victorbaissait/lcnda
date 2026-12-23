@@ -116,6 +116,14 @@ function fold_lower(string $s): string
     return preg_match('/[\x80-\xFF]/', $f) ? mb_strtolower($f) : strtolower($f);
 }
 
+/** Comparer deux noms pour les ranger comme dans un répertoire : « Émile » avec les E (et non après Z), « 9 » avant « 10 ». Une même forme sans accents : l'ordre des textes tels quels. */
+function fold_cmp(string $a, string $b): int
+{
+    static $k = [];
+    if (count($k) > 60000) { $k = []; } // un très grand tri : chaque nom n'est replié qu'une fois
+    return strnatcasecmp($k[$a] ??= fold_lower($a), $k[$b] ??= fold_lower($b)) ?: strcmp($a, $b);
+}
+
 /** Les mots d'un nom ou d'une question (fold_lower), coupés aux espaces, traits d'union et apostrophes (« D'ARTOIS » → d, artois ; « Дем’янюк » → дем, янюк). */
 function fold_words(string $s): array
 {

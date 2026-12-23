@@ -1033,7 +1033,7 @@
     const ringsMem = new WeakMap();
     const ringsBad = L => { const d = L?.data; if (!/Shapefile/.test(L?.meta?.format || '') || !Array.isArray(d?.features)) return 0; if (!ringsMem.has(d)) { let n = 0; try { n = repairRings(d).n; } catch (_) {} ringsMem.set(d, n); } return ringsMem.get(d); };
     /* ── le panneau de style : données, représentation, filtres, calendrier ── */
-    const REPRS = [['source', '◆', 'Symboles'], ['zones', '▦', 'Zones colorées'], ['points', '●', 'Points'], ['heat', '🔥', 'Chaleur'], ['hex', '⬡', 'Hexagones']];
+    const REPRS = [['source', '◆', 'Symboles'], ['zones', '▦', 'Zones colorées'], ['points', '●', 'Points'], Object.defineProperty(['heat', '🔥', 'Chaleur'], 2, {get: () => T('Chaleur', {ctx: 'carto'})}), ['hex', '⬡', 'Hexagones']];
     function panel(c) {
         const {L, spec, sel, sec, opt, seg, range, check, esc: e} = c; let h = '';
         const cals = calendars(), calSel = (k, cur, first) => `<select data-cl-k="${k}">${first ? `<option value="">${e(first)}</option>` : ''}${cals.map(([v, l]) => opt(v, l, cur)).join('')}</select>`;

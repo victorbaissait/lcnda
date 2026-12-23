@@ -62,7 +62,7 @@
         if (st.module === 'documents' && t.closest('[data-ong-list], #workspace')) { const ids = ext.onglets?.documents?.visibleIds?.() || []; if (ids.length) return {kind: 'media', ids, title: T('Ce que montre la liste ({n})', {n: nf(ids.length)})}; }
         if (!t.closest('#workspace')) return null;
         if (st.module === 'personnes' && st.currentPersonId) return {kind: 'person', id: num(st.currentPersonId), title: (document.querySelector('#workspace .page-header h1, #workspace h1')?.textContent || '').trim().slice(0, 60)};
-        if (st.currentBoardId) return {kind: 'board', id: num(st.currentBoardId), title: T('Tableau')};
+        if (st.currentBoardId) return {kind: 'board', id: num(st.currentBoardId), title: T('Tableau', {ctx: 'enquete'})};
         if (st.currentInvestigationId) return {kind: 'investigation', id: num(st.currentInvestigationId), title: T('Enquête')};
         return null;
     }

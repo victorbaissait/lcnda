@@ -213,7 +213,7 @@
     }
     function fieldsHtml(c, o, H, ref) {
         const f = arr(c.fields);
-        const tools = o.ro || o.plain ? '' : `<div class="enq-k-tools">${f.length ? btn('data-enq-k-fields-edit', `✎ ${esc(T('Remplir'))}`, 'button small') : ''}${btn('data-enq-k-cols', `⚙ ${esc(T('Champs'))}`)}</div>`;
+        const tools = o.ro || o.plain ? '' : `<div class="enq-k-tools">${f.length ? btn('data-enq-k-fields-edit', `✎ ${esc(T('Remplir', {ctx: 'champ'}))}`, 'button small') : ''}${btn('data-enq-k-cols', `⚙ ${esc(T('Champs'))}`)}</div>`;
         if (!f.length) return empty('🧾', T(o.ro ? 'Aucun champ.' : 'Aucun champ : « ⚙ Champs » pour en créer.')) + tools;
         return `<dl class="enq-kv enq-k-fields">${f.map(x => `<dt>${esc(x.n)}</dt><dd data-enq-k-field="${esc(x.id)}">${x.t === 'check' || (x.v !== '' && x.v != null) ? cellHtml(x, x.v, o, H, ref, '_') : '<span class="muted">—</span>'}</dd>`).join('')}</dl>${tools}`;
     }

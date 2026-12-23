@@ -100,3 +100,56 @@ jeu|Poser ¦ Выложить ¦ Викласти
 web|＋ Nouveau site ¦ ＋ Новый сайт ¦ ＋ Новий сайт
 # arrivé : à destination, en avion ou en train (le mot seul : a fini la course)
 voyage|arrivé ¦ прибыл ¦ прибув
+# Classe : celle de l’école ; une catégorie (le mot seul : l’année de recrutement des soldats)
+ecole|Classe ¦ Класс ¦ Клас
+Classe : ¦ Класс: ¦ Клас:
+sorte|Classe ¦ Класс ¦ Клас
+# Capitale : la ville (le mot seul : la première lettre en majuscule)
+⭑ Capitale ¦ ⭑ Столица ¦ ⭑ Столиця
+# Carnet : le carnet d’adresses des soignants (le mot seul : les nouvelles de la famille dans un journal)
+🧑‍⚕️ Carnet ¦ 🧑‍⚕️ Записная книжка ¦ 🧑‍⚕️ Записник
+# Couverture : celle d’un livre (le mot seul : celle d’un toit)
+Couverture… ¦ Обложка… ¦ Обкладинка…
+# Entrée, Sortie : les deux dates du ticket de caisse d’une vie (le mot seul « Entrée » : la touche du clavier)
+ticket|Entrée ¦ Вход ¦ Вхід
+ticket|Sortie ¦ Выход ¦ Вихід
+# Fin : un trait fin (le mot seul : la fin)
+trait|Fin ¦ Тонкий ¦ Тонкий
+# Garde : qui garde l’animal (le mot seul : tiens, dans un exercice)
+🐕 Garde ¦ 🐕 Присмотр ¦ 🐕 Догляд
+# Lancer : démarrer (le mot seul : lancer les dés)
+▶ Lancer ¦ ▶ Запустить ¦ ▶ Запустити
+# mesure : prendre une mesure (le mot seul : la mesure en musique)
+projet|mesure ¦ измерение ¦ вимірювання
+# pièces : celles d’une maison (le mot seul : celles d’un puzzle)
+maison|pièce ¦ комната ¦ кімната
+maison|pièces ¦ комнат ¦ кімнат
+# Portée : les petits d’une chienne (le mot seul : jusqu’où ça va)
+＋ Portée ¦ ＋ Помёт ¦ ＋ Приплід
+# Signe : la personne signe (le mot seul : le signe)
+perfo|Signe ¦ Подписывает ¦ Підписує
+# deniers : la couleur des cartes (le mot seul : la monnaie)
+carte|deniers ¦ монеты ¦ монети
+# Le lien : l’adresse à envoyer (le mot seul : le lien de parenté)
+🔗 Le lien ¦ 🔗 Ссылка ¦ 🔗 Посилання
+# Le plan de métro des familles : lignes, noms de lignes, correspondances (les mots seuls : lignes d’un tableau, nom de famille, ressemblances)
+metro|Ligne ¦ Линия ¦ Лінія
+metro|Lignes ¦ Линии ¦ Лінії
+metro|Les lignes ¦ Линии ¦ Лінії
+metro|Nom ¦ Название ¦ Назва
+metro|Correspondances ¦ Пересадки ¦ Пересадки
+# Mélanger : les cartes, les pièces (le mot seul : mélanger des couleurs)
+mahjong|Mélanger ¦ Перемешать ¦ Перемішати
+🔀 Mélanger ¦ 🔀 Перемешать ¦ 🔀 Перемішати
+🔄 Mélanger ¦ 🔄 Перемешать ¦ 🔄 Перемішати
+# Nouveau plan : le plan des lieux où vivent les animaux (le mot seul : le plan d’un texte)
+＋ Nouveau plan ¦ ＋ Новый план ¦ ＋ Новий план
+# Annuler : revenir en arrière (le mot seul : renoncer)
+cartons3|Annuler ¦ Отменить ¦ Скасувати
+# Page de garde : la première page (les mots seuls : la feuille collée sous la couverture)
+📕 Page de garde ¦ 📕 Титульная страница ¦ 📕 Титульна сторінка
+📕 Page de garde… ¦ 📕 Титульная страница… ¦ 📕 Титульна сторінка…
+# Ranger : mettre dans l’ordre (le mot seul : mettre à sa place)
+↕ Ranger ¦ ↕ Упорядочить ¦ ↕ Упорядкувати
+# Bataille : une vraie bataille (le mot seul : le jeu de cartes)
+histoire|Bataille ¦ Битва ¦ Битва

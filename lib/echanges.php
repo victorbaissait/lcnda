@@ -529,7 +529,7 @@ function echanges_ics_events(PDO $pdo, array $q): array
     $ids = null;
     if ($who !== 'all') {
         if ($root <= 0) { throw new RuntimeException($who === 'sosa' ? 'Aucune personne n°1 (Sosa) : choisis-la dans Réglages → Apparence.' : 'Choisis la personne en haut de la branche.'); }
-        $ids = $who === 'sosa' ? h_ancestors($pdo, $root, 60) : h_descendants($pdo, [$root], 60, true);
+        $ids = $who === 'sosa' ? h_ancestors($pdo, $root, 60, true) : h_descendants($pdo, [$root], 60, true);
     }
     $people = [];
     foreach ($pdo->query("SELECT p.id, p.first_name, p.last_name, p.gender, p.is_private, p.living_status, p.kind,
@@ -757,7 +757,7 @@ function export_places_geo(PDO $pdo, string $format): never
     // KML : un dossier par sorte d'événement, un repère par lieu (avec tous ses événements de cette sorte)
     $folders = [];
     foreach ($byPlace as $id => $p) { foreach ($p['events'] as $ev) { $folders[$ev['kind']]['color'] = $ev['color']; $folders[$ev['kind']]['places'][$id][] = $ev; } }
-    ksort($folders, SORT_STRING | SORT_FLAG_CASE);
+    uksort($folders, static fn($a, $b) => fold_cmp((string) $a, (string) $b));
     $kmlColor = static function (string $hex): string { // #rrggbb → aabbggrr
         if (!preg_match('/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i', $hex, $m)) { return 'ff0066cc'; }
         return strtolower('ff' . $m[3] . $m[2] . $m[1]);

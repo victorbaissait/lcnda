@@ -400,11 +400,11 @@
         };
         let html = box('retract', i18n('⏳ Délai de rétractation de 14 jours'), `${pc('évite un contrat contesté', 'à vérifier au cas par cas (contrat fait au cabinet ou à distance)')}
             <p>${out(C().LINKS.conso221, i18n('Code de la consommation, art. L221-18'))} <small class="muted">${esc(i18n('à vérifier'))}</small></p>
-            ${signed.length ? `<ul class="sp3-list">${signed.map(card).join('')}</ul>` : `<p class="muted">${esc(i18n('Aucun contrat signé pour l’instant : la date « Signé le » ci-dessus le fait apparaître ici.'))}</p>`}`, {open: signed.some(c => C().retract(c.signe_le, mode(c), today()).open)});
+            ${signed.length ? `<ul class="sp3-list">${signed.map(card).join('')}</ul>` : `${window.LCNDA_APP.empty(i18n('Aucun contrat signé pour l’instant : la date « Signé le » ci-dessus le fait apparaître ici.'))}`}`, {open: signed.some(c => C().retract(c.signe_le, mode(c), today()).open)});
         const H_ = C().households(D, heirs(R).map(h => h.id));
         html += box('foyer', i18n('🏠 Un seul courrier par foyer'), `${pc('moins d’envois et de frais', 'certains préfèrent une lettre chacun')}
             ${H_.length ? `<ul class="sp3-list">${H_.map((g, i) => `<li class="sp3-card"><div class="sp3-line"><b>${esc(g.ids.map(id => nameOf(D, id)).join(' · '))}</b></div><div class="sp3-meta">${esc(g.lines.join(', '))}</div>${shut(D) ? '' : `<div class="sp3-act"><button type="button" class="button small" data-sp9-foyer="${i}">✉️ ${esc(i18n('Un courrier commun'))}</button></div>`}</li>`).join('')}</ul>`
-                : `<p class="muted">${esc(i18n('Aucun héritier à la même adresse.'))}</p>`}`, {sum: H_.length ? badge(String(H_.length), 'blue') : ''});
+                : `${window.LCNDA_APP.empty(i18n('Aucun héritier à la même adresse.'))}`}`, {sum: H_.length ? badge(String(H_.length), 'blue') : ''});
         html += `<div class="sp9-acts">${shut(D) ? '' : `<button type="button" class="button small secondary" data-sp9-call>📞 ${esc(i18n('Fiche d’appel'))}</button>`}</div>`;
         wrap.innerHTML = html; P9._foyers = H_;
         body.appendChild(wrap);

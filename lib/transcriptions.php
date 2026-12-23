@@ -21,7 +21,7 @@ function act_transcriptions_ensure(PDO $pdo): void
 {
     static $done = false;
     if ($done) { return; }
-    if (db_read_request_shadow($pdo, ['act_transcriptions', 'act_transcription_versions', 'act_transcription_deleted'], __FUNCTION__)) { return; } // 🔒 une lecture (GET) ne crée rien : tables temporaires vides
+    if (db_read_request_shadow($pdo, ['act_transcriptions'], __FUNCTION__)) { return; } // 🔒 une lecture (GET) ne crée rien : tables temporaires vides. Déjà là (généalogie d'une ancienne version) : la suite la met à jour (tables et colonne ajoutées depuis)
     $pdo->exec("CREATE TABLE IF NOT EXISTS act_transcriptions (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL DEFAULT '', kind TEXT NOT NULL DEFAULT 'apreciser',
         media_id INTEGER, date_text TEXT NOT NULL DEFAULT '', place TEXT NOT NULL DEFAULT '', source TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '',
         data_json TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");

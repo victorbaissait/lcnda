@@ -423,7 +423,7 @@
         const pages = ed.site.pages.filter(p => p.ext !== 'php'); if (!pages.length) return;
         const v = clean(ed.site.avb), delay = v.present.delay * 1000;
         let code = ''; try { const r = await post('website_avb', {op: 'present_start'}); code = (r.result || r).code; } catch (e) { toast(e.message, 'error'); }
-        const ov = document.createElement('div'); ov.className = 'avb-show'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', i18n('Présentation'));
+        const ov = document.createElement('div'); ov.className = 'avb-show'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', i18n('Présentation', {ctx: 'forme'}));
         ov.innerHTML = `<iframe class="avb-show-frame" sandbox="allow-scripts" referrerpolicy="no-referrer" title="${esc(i18n('Page du site'))}"></iframe>
             <div class="avb-show-bar"><button type="button" class="button small secondary" data-p="prev">‹ ${esc(i18n('Précédente'))}</button><button type="button" class="button small secondary" data-p="pause" aria-pressed="false">⏸ ${esc(i18n('Pause'))}</button><button type="button" class="button small secondary" data-p="next">${esc(i18n('Suivante'))} ›</button>
             <span class="avb-show-code">${code ? esc(i18n('📱 Télécommande : …#telecommande, code {c}', {c: code})) : ''}</span><button type="button" class="button small" data-p="close">✕ ${esc(i18n('Fermer'))}</button></div>`;

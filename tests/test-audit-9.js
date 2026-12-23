@@ -118,6 +118,7 @@ const PHP = JSON.parse(run(`require 'lib/bootstrap.php'; require 'tests/api_func
     $out['berceau'] = array_column(dvi_cradle($pdo, 1, 3, 'root', 0)['rows'], 'median', 'gen');
     foreach (['ancestors', 'grandparents', 'siblings', 'parents'] as $r) { $k = array_map('intval', array_keys(ro_kin_ids($pdo, 1, $r))); sort($k); $out['lien_' . $r] = $k; }
     $k = array_map('intval', array_keys(ro_kin_ids($pdo, 4, 'descendants'))); $out['lien_descendants_beaupere'] = $k;
+    foreach ([['ancestors_of', 1], ['descendants', 4], ['grandchildren', 4], ['children', 4], ['parents', 1], ['grandparents', 1]] as [$r, $qui]) { $k = array_map('intval', search_relatives($pdo, $r, $qui)); sort($k); $out['cherche'][$r] = $k; }
     $out['carte_rel'] = cop_part_kin($pdo, static fn(\$id) => true)['rel'];
     $out['manquants'] = array_column(dashboard_sosa_missing_near($pdo, 100), 'sosa');
     $out['liste_manquants'] = array_column(array_filter(sosa_list_rows($pdo, '%%', 500, 0, 100, 'sosa_asc', true, false), static fn(\$r) => \$r['missing']), 'sosa_number');
@@ -234,6 +235,14 @@ t('4b. 🔗 un parent qu’on ne connaît pas ne fait pas un demi-frère', () =>
     assert.equal(kin.of(seul, 2, 3).half, false, 'même père, mère inconnue des deux côtés : frère et sœur');
     const deux = kin.links([{a: 1, b: 9, c: [2]}, {a: 1, b: 8, c: [3]}]).par; // deux mères connues et différentes
     assert.equal(kin.of(deux, 2, 3).half, true, 'deux mères connues et différentes : demi-frère');
+    // la même règle dans « Devine le lien de parenté » et « L’affiche de notre lien »
+    for (const [f, nom] of [['heritage-tresors-lot25.js', 'X'], ['heritage-tresors-lot29g.js', 'G']]) {
+        const lien = vm.runInNewContext('(' + fs.readFileSync(path.join(root, 'assets/js', f), 'utf8').match(new RegExp(`^ {4}${nom}\\.kin = (\\([\\s\\S]*?\\n {4}\\});`, 'm'))[1] + ')');
+        const arbre = (m1, m2) => ({byId: new Map([[1, {}], [8, {}], [9, {}], [2, {father: 1, mother: m1}], [3, {father: 1, mother: m2}]])});
+        assert.equal(lien(arbre(0, 0), 2, 3).half, false, `${f} : même père, mère inconnue des deux côtés`);
+        assert.equal(lien(arbre(9, 9), 2, 3).half, false, `${f} : mêmes père et mère`);
+        assert.equal(lien(arbre(9, 8), 2, 3).half, true, `${f} : deux mères différentes`);
+    }
 });
 
 t('5. 💶 Droits de succession : la représentation suit le lien du représenté (art. 777 et 779 du CGI)', () => {
@@ -329,6 +338,21 @@ t('5c. ⚖️ Une succession en cascade avec un petit-enfant représenté, un do
     assert.deepEqual(c.rows.filter(r => r.id === 7 && r.role === 'out').map(r => [r.share, r.reason]), [['0', 'loop']], 'dans l’autre souche : « déjà compté »');
 });
 
+t('5d. 📜 le mort représenté n’est pas un héritier non plus dans le tableau de dévolution (pour le notaire), le suivi des héritiers, la comparaison avec l’acte', () => {
+    const S = require('../assets/js/heritage-successoral-core.js'), X = require('../assets/js/heritage-successoral-droit-core.js');
+    const gens = [[1, 'Pierre', 1920, 2020], [2, 'Jean', 1950], [3, 'Louise', 1952, 2010], [4, 'Paul', 1975], [5, 'Lise', 1978]];
+    const persons = Object.fromEntries(gens.map(([id, first, b, d]) => [id, {id, first, last: 'MAZAUD', gender: 'male', birth: {date: `${b}-01-01`, year: b}, death: d ? {date: `${d}-05-01`, year: d} : null, status: d ? 'deceased' : 'living', dead_event: !!d, children_status: 'unknown'}]));
+    const graph = {persons, unions: [], parents: [[2, 1], [3, 1], [4, 3], [5, 3]].map(([child, parent]) => ({child, parent, rel: 'biological'}))}, D = {id: 1, number: '2020-1', deceased: 'Pierre MAZAUD', deceased_id: 1, death_iso: '2020-05-01', graph, options: {}, overrides: {}};
+    const R = S.compute(graph, {deceasedId: 1, deathDate: '2020-05-01'}), texte = h => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    const W = sandbox(['heritage-successoral-audit.js', 'heritage-successoral-droit.js'], {LCNDA_SUCC_CORE: S, LCNDA_SUCC_DROIT: X, LCNDA_EXT: {}, LCNDA_APP: {empty: () => ''}, LCNDA_UI: {}});
+    const table = W.LCNDA_EXT.succDevolutionHtml(D, R, {list: [], groups: [], perHeir: {}}).split('succ-devo-t')[1].match(/<tbody>.*?<\/tbody>/s)[0];
+    assert.deepEqual([...table.matchAll(/<b>(\S+)[^<]*<\/b>.*?<td>(\d+\/\d+)<\/td>/gs)].map(m => [m[1], m[2]]), [['Jean', '1/2'], ['Paul', '1/4'], ['Lise', '1/4']], 'le tableau à joindre à l’acte de notoriété : pas Louise, morte en 2010, « de son chef » pour 1/2');
+    const body = {innerHTML: '', querySelector: () => null, querySelectorAll: () => []};
+    try { W.LCNDA_EXT.succDroit.tabSuivi(body, D, R); } catch (e) { if (!body.innerHTML) throw e; }
+    assert.match(texte(body.innerHTML), /Jean MAZAUD.*Paul MAZAUD.*Lise MAZAUD/); assert.doesNotMatch(texte(body.innerHTML), /Louise/, 'suivi : une morte n’est pas « à trouver »');
+    assert.deepEqual(X.notoriete('Jean MAZAUD 1/2\nPaul MAZAUD 1/4\nLise MAZAUD 1/4', R.rows).rows.map(r => [r.name.split(' ')[0], r.state]), [['Jean', 'same'], ['Paul', 'same'], ['Lise', 'same']], 'un acte juste : rien ne manque');
+});
+
 t('6. 📅 Le calendrier républicain s’arrête le 31 décembre 1805 (10 nivôse an XIV) partout', () => {
     const S = require('../assets/js/app-tableur-engine.js');
     assert.deepEqual(S.gregorianToRepublican(1805, 12, 31), {an: 14, mo: 4, d: 10}, 'le dernier jour');
@@ -396,6 +420,10 @@ t('12. 🧬 « Recherche par lien de parenté » et les cartes : le beau-père n
     assert.deepEqual(PHP.lien_siblings, [11], 'l’enfant des mêmes parents adoptifs, pas le fils du beau-père (12)');
     assert.deepEqual(PHP.lien_parents, [2, 3, 4, 5, 6], 'les parents directs : tous, comme sur la fiche');
     assert.deepEqual(PHP.lien_descendants_beaupere, [], 'le beau-père n’a pas de descendant');
+    // la même question posée par la page Recherche (search_relatives) : la même réponse
+    assert.deepEqual(PHP.cherche.ancestors_of, PHP.lien_ancestors, 'Recherche : les ancêtres, sans le beau-père (4)');
+    assert.deepEqual([PHP.cherche.descendants, PHP.cherche.grandchildren], [[], []], 'Recherche : le beau-père n’a ni descendant ni petit-enfant');
+    assert.deepEqual([PHP.cherche.parents, PHP.cherche.children], [[2, 3, 4, 5, 6], [1, 12]], 'Recherche : les parents et les enfants directs, tous (même les beaux-fils 1 et 12), comme sur la fiche');
     assert.equal(PHP.carte_rel[4], 5, 'cartes : le beau-père est un allié (conjoint d’un parent)');
     assert.equal(PHP.carte_rel[2], 2, 'cartes : le père est un ancêtre');
 });
@@ -406,6 +434,16 @@ t('12b. 🧬 le même beau-père : « 🤔 Doutes » de mes ancêtres, « Cherch
     assert.deepEqual(PHP.controle_desc, [4], 'contrôle « ses descendants » : pas ses beaux-enfants');
     const r = JSON.parse(run(`require 'lib/bootstrap.php'; require 'tests/api_functions.php'; $_GET['type'] = 'endogamy_index'; graph_stats_data(db());`)), v = l => r.rows.find(x => x.label === l).value;
     assert.equal(v('Couples avec ancêtre commun'), 2, 'cousins germains et doubles cousins ; pas les deux enfants d’un remariage');
+});
+
+t('12c. 📅 « Mes ancêtres directs (numérotés Sosa) » : le calendrier des anniversaires et les actes en ligne, sans le beau-père', () => {
+    const r = JSON.parse(run(`require 'lib/bootstrap.php'; require 'tests/api_functions.php'; require_once 'lib/echanges.php'; require_once 'lib/archives_dispo.php'; $pdo = db(); $pdo->beginTransaction();
+        $ajoute = static function (int $p, int $an) use ($pdo) { $pdo->prepare("INSERT INTO events(scope,person_id,event_type_id,date_text,year,place_id) VALUES('person',?,(SELECT id FROM event_types WHERE gedcom_tag='BIRT' LIMIT 1),?,?,9001)")->execute([$p, "12/03/$an", $an]); };
+        $total = static function () use ($pdo) { $c = ad_counts_raw($pdo, true, '2026-12-23'); return $c['todo'] + array_sum($c['others']); };
+        $avant = $total(); $ajoute(4, 1815); $beau = $total() - $avant; $ajoute(3, 1811); $mere = $total() - $avant - $beau;
+        $ics = json_encode(echanges_ics_events($pdo, ['who' => 'sosa', 'root_id' => 1, 'groups' => 'birth']), JSON_UNESCAPED_UNICODE); $pdo->rollBack();
+        echo json_encode(['beau' => $beau, 'mere' => $mere, 'ics_mere' => str_contains($ics, '18110312'), 'ics_beau' => str_contains($ics, '18150312')]);`));
+    assert.deepEqual(r, {beau: 0, mere: 1, ics_mere: true, ics_beau: false});
 });
 
 t('13. 🔢 « SOSA manquants proches » : la copie d’un manquant (implexe) n’est pas comptée deux fois', () => {
@@ -444,6 +482,27 @@ t('16. 🕰 l’heure légale d’autrefois : celle de la base des fuseaux (IANA
 t('17. 📅 « 45 B.C. », « 450 v. Chr. » : pas l’an 45 après ; l’an républicain en vrais chiffres romains', () => {
     for (const [d, [annee, point]] of Object.entries(PHP.bc)) { const juste = {845: 845, '12 mars 1845': 1845, '1712 b. Caen': 1712}[d] ?? null; assert.equal(annee, juste, `« ${d} » : année ${annee}`); assert.equal(point, juste, `« ${d} » : point ${point}`); }
     assert.deepEqual(PHP.romain, {2: ['II', 2], 4: ['IV', 4], 9: ['IX', 9], 14: ['XIV', 14], 79: ['LXXIX', 79], 99: ['XCIX', 99]}); // (an LXXIX : la Commune de Paris, 1871)
+});
+
+t('18. 🇫🇷 une date républicaine garde sa vraie année : champs de date (tri, frises, âges), tableur, feuille reliée', () => {
+    const ui = fs.readFileSync(path.join(root, 'assets/js/app-ui.js'), 'utf8'), src = fs.readFileSync(path.join(root, 'assets/js/app.js'), 'utf8'), ligne = n => src.match(new RegExp(`^ {4}function ${n}\\(.*$`, 'm'))[0];
+    const lire = vm.runInNewContext(`(() => { const UI = {}; ${['gregorianToJdn', 'jdnToGregorian', 'republicanLeap', 'republicanYearDays', 'republicanToJdn'].map(ligne).join('\n')}; const A = () => ({republicanToJdn, jdnToGregorian});
+        ${ui.match(/^ {4}const fold = .*$/m)[0]}\n${ui.slice(ui.indexOf('    /* ═════ C4 Dates'), ui.indexOf('    const dateHelpHtml = r =>'))}\nreturn UI.readDate; })()`);
+    const v = x => { const r = lire(x); return r.ok ? [r.y, r.k] : r.text; };
+    assert.deepEqual(v('15 brumaire an II'), [1793, 17931105], '15 brumaire an II = 5 novembre 1793 (pas 1794)');
+    assert.deepEqual(v('9 thermidor an II'), [1794, 17940727], '9 thermidor an II = 27 juillet 1794');
+    assert.deepEqual(v('10 nivôse an XIV'), [1805, 18051231], 'le dernier jour du calendrier');
+    assert.deepEqual(v('2e jour complémentaire an II'), [1794, 17940918], 'les jours complémentaires se lisent aussi');
+    assert.match(lire('6e jour complémentaire an II').text, /impossible/, 'l’an II n’en a que cinq');
+    assert.equal(lire('entre 15 brumaire an II et 1er décembre 1793').ok, true, 'dans le bon ordre : acceptée');
+    const T = require('../assets/js/app-tableur-engine.js').readActDate('3e jour complémentaire an VII');
+    assert.deepEqual([T?.y, T?.m, T?.d], [1799, 9, 19], 'tableur et calculette : 3e jour complémentaire an VII = 19 septembre 1799');
+    // une feuille reliée : deux lignes justes, l'une avec un décès, l'autre avec une naissance en calendrier républicain
+    const A = JSON.parse(run(`require 'lib/bootstrap.php'; require 'tests/api_functions.php'; require_once 'lib/sheet_link.php';
+        $vide = array_fill_keys(['first_name', 'last_name', 'age', 'occupation', 'event_type', 'event_date', 'birth', 'death', 'person_id', 'position', 'household', 'house', 'street'], '');
+        $rows = []; foreach ([['Jean', 'MAZAUD', '7 mai 1790', '12 frimaire an XII'], ['Louise', 'LACOMBE', '12 thermidor an II', '3 mars 1850'], ['Paul', 'DURAND', '1870', '1812']] as $i => [$p, $n, $b, $d]) { $rows[] = ['i' => $i, 'row' => $i, 'key' => "k$i", 'f' => ['first_name' => $p, 'last_name' => $n, 'birth' => $b, 'death' => $d] + $vide]; }
+        echo json_encode(array_map(fn($a) => [$a['problem'], $a['by']], sheet_push_analyze(db(), 'persons', $rows, [], [])), JSON_UNESCAPED_UNICODE);`));
+    assert.deepEqual(A, [['', 1790], ['', 1794], ['Décès avant la naissance', 1870]], 'mort le 12 frimaire an XII (1803), pas en l’an 12 ; née en 1794');
 });
 
 /** Un OfflineAudioContext juste assez grand pour les filtres : les formules de la norme Web Audio (le Q d'un passe-haut est en décibels) */

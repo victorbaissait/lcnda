@@ -601,9 +601,10 @@ function export_gedcom(PDO $pdo, ?array &$sink = null): void
     // l'arbre mais anonymes (« Personne vivante », sexe et liens familiaux seulement), pour que les branches se rejoignent.
     $share = export_option_enabled('share', false) || export_privacy_enabled() || $geneanet;
     $hidden = $share ? gedcom_share_hidden($pdo, $allPersons, $families) : [];
-    if ($share) {
+    require_once __DIR__ . '/vivants.php'; $left = $share ? [] : vivants_export_hidden($pdo); // « Inclure les personnes vivantes » décochée : leur nom ne reste pas non plus dans un texte
+    if ($share || $left) {
         require_once __DIR__ . '/noms_caches.php';
-        $noms = noms_caches($pdo, $branch === null ? $hidden : gedcom_share_hidden($pdo, $chunked ? person_select_rows($pdo, null, true) : $pdo->query(person_select())->fetchAll(), [])); // (une branche : aussi ceux des autres)
+        $noms = noms_caches($pdo, $left ?: ($branch === null ? $hidden : gedcom_share_hidden($pdo, $chunked ? person_select_rows($pdo, null, true) : $pdo->query(person_select())->fetchAll(), []))); // (une branche : aussi ceux des autres)
         if ($noms && $raw) { array_walk_recursive($raw, static function (&$v) use ($sansNoms): void { if (is_string($v)) { $v = $sansNoms($v); } }); }
     }
     $persons = $share ? $allPersons : array_values(array_filter($allPersons, 'export_person_allowed'));

@@ -631,7 +631,7 @@
     }
     function useHtml(c) {
         return `<label class="ui-toggle"><input type="checkbox" data-dgd-live${c.live !== false ? ' checked' : ''}><i></i>${esc(T('Tenir à jour'))}</label><p class="ui-hint">${esc(T('Dans l’app, il suit tes nouvelles données. Ce qui part (PNG, SVG, PDF, Studio, présentation) garde ses chiffres et sa date, sans les personnes vivantes.'))}</p>
-            <div class="dgd-use"><button type="button" class="button small secondary" data-dgd-poser>📄 ${esc(T('Poser dans…'))}</button><button type="button" class="button small secondary" data-dgd-export>⤓ ${esc(T('Exporter'))}</button><button type="button" class="button small secondary" data-dgd-send="anim-new">🎬 ${esc(T('Studio'))}</button><button type="button" class="button small secondary" data-dgd-send="keynote">🖥 ${esc(T('Présentation'))}</button><button type="button" class="button small secondary" data-dgd-send="">📤 ${esc(T('Envoyer vers…'))}</button></div>`;
+            <div class="dgd-use"><button type="button" class="button small secondary" data-dgd-poser>📄 ${esc(T('Poser dans…'))}</button><button type="button" class="button small secondary" data-dgd-export>⤓ ${esc(T('Exporter'))}</button><button type="button" class="button small secondary" data-dgd-send="anim-new">🎬 ${esc(T('Studio'))}</button><button type="button" class="button small secondary" data-dgd-send="keynote">🖥 ${esc(T('Présentation', {ctx: 'forme'}))}</button><button type="button" class="button small secondary" data-dgd-send="">📤 ${esc(T('Envoyer vers…'))}</button></div>`;
     }
     function srcLinks(d, c) {
         const two = c.two?.list ? listById(c.two.list) : null;

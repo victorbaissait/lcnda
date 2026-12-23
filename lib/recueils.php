@@ -676,7 +676,7 @@ function recueil_link_media(PDO $pdo, array $data): array
             $iid = (int) ($parts[1] ?? 0); $fid = (int) ($parts[2] ?? 0);
             $e = $pdo->prepare('SELECT 1 FROM investigation_media WHERE investigation_id=? AND media_id=?'); $e->execute([$iid, $mid]);
             if ($e->fetchColumn()) { $already = true; break; }
-            link_investigation_media($pdo, ['investigation_id' => $iid, 'media_ids' => [$mid], 'folder_id' => $fid, 'verdict' => 'interesting', 'reason' => mb_substr(safe_text($data['note'] ?? ''), 0, 500)]);
+            link_investigation_media($pdo, ['investigation_id' => $iid, 'media_ids' => [$mid], 'folder_id' => $fid, 'verdict' => 'interesting', 'reason' => mb_substr(safe_text($data['note'] ?? ''), 0, 4000)]);
             break;
         case 'battue_item':
             $bid = (int) ($parts[1] ?? 0);
@@ -823,7 +823,7 @@ function recueil_places_of(PDO $pdo, int $mediaId): array
             'chapters' => function_exists('recueil_toc_path') ? array_column(recueil_toc_path($pdo, $rid, $num), 'title') : [],
             'total' => count($list), 'other_page' => (int) $i['media_id'] !== $mediaId, 'prev' => $nb($num - 2), 'next' => $nb($num)];
     }
-    usort($out, static fn($a, $b) => strcasecmp($a['title'], $b['title']));
+    usort($out, static fn($a, $b) => fold_cmp((string) $a['title'], (string) $b['title']));
     return ['places' => $out];
 }
 

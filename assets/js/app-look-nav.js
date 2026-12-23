@@ -238,7 +238,7 @@
             `${why('Comme « Mes thèmes » pour les couleurs : garde l’ordre du menu, la colonne, les boutons du haut et l’écran d’ouverture sous un nom, et passe de l’un à l’autre (par exemple « Recherche » et « Présentation à la famille »).')}
             <div class="lnv-list" data-lnv-sets>${sets.length ? sets.map(s => `<div class="lnv-li" data-lnv-set="${esc(s.id)}"><span><b>${esc(s.name)}</b><small class="muted"> · ${esc(s.at ? new Date(s.at).toLocaleDateString(window.LCNDA_I18N?.intlLocale?.() || 'fr-FR') : '')}</small></span>
                 <button type="button" class="button small" data-lnv-set-use${off ? ' disabled' : ''}>${esc(T('Utiliser'))}</button><button type="button" class="icon-button" data-lnv-set-more aria-label="${esc(T('Plus d’actions pour « {name} »', {name: s.name}))}" title="${esc(T('Plus d’actions'))}">⋯</button></div>`).join('')
-                : `<p class="muted">${esc(T('Aucune navigation gardée pour l’instant.'))}</p>`}</div>
+                : `${window.LCNDA_APP.empty(T('Aucune navigation gardée pour l’instant.'))}`}</div>
             <div class="lnv-saverow" data-lnv-saverow hidden><label class="lnv-field">${esc(T('Nom de cette navigation'))}<input type="text" maxlength="60" data-lnv-set-name></label><button type="button" class="button small" data-lnv-set-save>${esc(T('💾 Garder'))}</button><button type="button" class="button small secondary" data-lnv-set-cancel>${esc(T('Annuler'))}</button></div>
             <div class="page-actions action-zone"><button type="button" class="button small" data-lnv-set-new${off ? ' disabled' : ''}>${esc(T('＋ Garder la navigation actuelle…'))}</button></div>`);
     }

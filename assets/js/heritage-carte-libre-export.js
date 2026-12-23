@@ -411,7 +411,7 @@ ${body}
     function wrapKind() {
         const C = CL(), K = ext.diagramRender?.KINDS?.[C?.KIND]; if (!K || K.__clx || typeof K.resolve !== 'function') return false;
         const orig = K.resolve;
-        K.resolve = async s => { const r = await orig(s); if (!s?.hideLiving) return r; const raw = r.__cl || r.frozen?.data || await C.collect(r); const c = await cleanData(raw, {hideLiving: true}); return {...r, __cl: c.data}; };
+        K.resolve = async (s, ro) => { const r = await orig(s, ro); if (!s?.hideLiving) return r; const raw = r.__cl || r.frozen?.data || await C.collect(r); const c = await cleanData(raw, {hideLiving: true}); return {...r, __cl: c.data}; };
         K.__clx = true; return true;
     }
     const api = {prepare, cleanData, buildHtml, layeredSvg, vectorGroup, toVector, editInVector, groupOf, timeFrames, openSend, send, freeze, relink, refresh, canSend, wire, wrapKind, TARGETS, summary};

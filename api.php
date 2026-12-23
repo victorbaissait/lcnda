@@ -7461,9 +7461,7 @@ function restore_change_state(PDO $pdo,array $row,array $before=[]): array
     if($type==='media'&&$kind==='media_delete'){
         $media=$before['media']??[];$id=safe_int($media['id']??$row['entity_id']??0);
         if(!$id||record_exists($pdo,'media',$id))return ['state'=>'none','reason'=>''];
-        return links_targets_exist($pdo,$before['media_links']??[])
-            ? ['state'=>'available','reason'=>'']
-            : ['state'=>'blocked','reason'=>'Un rattachement du média n’existe plus.'];
+        return ['state'=>'available','reason'=>'']; // un rattachement dont la fiche a été supprimée depuis est laissé de côté (links_with_target) : la photo revient quand même
     }
     if($type==='note'&&$kind==='note_delete'){
         $note=$before['note']??[];$id=safe_int($note['id']??$row['entity_id']??0);
@@ -7478,7 +7476,9 @@ function restore_change_state(PDO $pdo,array $row,array $before=[]): array
         $sourceStillExists=record_exists($pdo,'sources',$id);
         if(empty($before['source_deleted'])&&!$sourceStillExists)return ['state'=>'blocked','reason'=>'La source liée à cette citation n’existe plus.'];
         if(!empty($before['source_deleted'])&&$sourceStillExists)return ['state'=>'none','reason'=>''];
-        return links_targets_exist($pdo,$before['source_links']??[])
+        // la source revient avec les citations qui restent ; une citation seule ne revient pas sans ce qu'elle citait
+        $links=$before['source_links']??[];
+        return !empty($before['source_deleted'])||!$links||links_with_target($pdo,$links)
             ? ['state'=>'available','reason'=>'']
             : ['state'=>'blocked','reason'=>'Un rattachement de la source n’existe plus.'];
     }
@@ -7494,7 +7494,6 @@ function restore_change_state(PDO $pdo,array $row,array $before=[]): array
         $battueId=safe_int($item['battue_id']??0);
         if(!$id||record_exists($pdo,'battue_search_items',$id))return ['state'=>'none','reason'=>''];
         if(!$battueId||!record_exists($pdo,'battues',$battueId))return ['state'=>'blocked','reason'=>'La battue liée n’existe plus.'];
-        if(!media_links_media_exist($pdo,$before['media_links']??[]))return ['state'=>'blocked','reason'=>'Un média lié n’existe plus.'];
         return ['state'=>'available','reason'=>''];
     }
     if($type==='battue_alias'&&$kind==='battue_alias_delete'){
@@ -7619,15 +7618,23 @@ function restore_last_delete(PDO $pdo,array $data): array
     }
     $allowed=['event','note','source','media','battue','battue_item','battue_alias','investigation','investigation_item','investigation_media','pet'];
     if(!$id||!in_array($type,$allowed,true))throw new RuntimeException('Rien à remettre.');
-    $stmt=$pdo->prepare("SELECT id FROM change_log WHERE action='delete' AND entity_type=? AND entity_id=? ORDER BY id DESC LIMIT 1");
+    // « link_id » : une citation d'une source ; celle-là, même si une autre citation de la même source a été retirée depuis
+    $link=$type==='source'?safe_int($data['link_id']??0):0;$changeId=0;$alone=[];
+    $stmt=$pdo->prepare("SELECT id,before_json FROM change_log WHERE action='delete' AND entity_type=? AND entity_id=? ORDER BY id DESC".($link?'':' LIMIT 1'));
     $stmt->execute([$type,$id]);
-    $changeId=(int)$stmt->fetchColumn();
+    foreach($stmt->fetchAll() as $row){
+        $before=$type==='source'?(json_decode((string)$row['before_json'],true)?:[]):[];
+        $cites=array_map('intval',array_column($before['source_links']??[],'id'));
+        if($link&&!in_array($link,$cites,true))continue;
+        $changeId=(int)$row['id'];$alone=($before['source_deleted']??true)?[]:$cites;break; // $alone : la source sert encore ailleurs, seules ses citations sont parties
+    }
     if(!$changeId)throw new RuntimeException('Cette suppression n’a pas été trouvée dans le journal.');
     // un deuxième « ↶ Annuler » de la même suppression : l'élément est déjà revenu → « Déjà remis » (pas une erreur)
     $tables=['event'=>'events','note'=>'notes','source'=>'sources','media'=>'media','battue'=>'battues','battue_item'=>'battue_search_items','battue_alias'=>'battue_commune_aliases',
         'investigation'=>'investigations','investigation_item'=>'investigation_items','investigation_media'=>'investigation_media','pet'=>'pets'];
     $restored=$pdo->prepare("SELECT 1 FROM change_log WHERE action='restore' AND entity_type=? AND entity_id=? AND id>? LIMIT 1");$restored->execute([$type,$id,$changeId]);
-    if($restored->fetchColumn()||record_exists($pdo,$tables[$type],$id))return ['entity_type'=>$type,'entity_id'=>$id,'already'=>true];
+    $there=$alone?(bool)$pdo->query('SELECT 1 FROM source_links WHERE id IN ('.implode(',',$alone).') LIMIT 1')->fetchColumn():($restored->fetchColumn()||record_exists($pdo,$tables[$type],$id));
+    if($there)return ['entity_type'=>$type,'entity_id'=>$id,'already'=>true];
     return restore_change($pdo,['id'=>$changeId]);
 }
 
@@ -7696,21 +7703,16 @@ function entity_target_exists(PDO $pdo,string $entityType,int $entityId): bool
     };
 }
 
-function links_targets_exist(PDO $pdo,array $links): bool
+/** Les rattachements d'un élément supprimé dont la cible existe encore : ceux-là reviennent avec lui ; les autres sont laissés de côté, et la réponse dit combien (« skipped »). */
+function links_with_target(PDO $pdo,array $links): array
 {
-    foreach($links as $link){
-        if(!entity_target_exists($pdo,(string)($link['entity_type']??''),safe_int($link['entity_id']??0)))return false;
-    }
-    return true;
+    return array_values(array_filter($links,static fn($link)=>entity_target_exists($pdo,(string)($link['entity_type']??''),safe_int($link['entity_id']??0))));
 }
 
-function media_links_media_exist(PDO $pdo,array $links): bool
+/** La même chose pour les photos posées sur un élément : celles qui existent encore. */
+function links_with_media(PDO $pdo,array $links): array
 {
-    foreach($links as $link){
-        $mediaId=safe_int($link['media_id']??0);
-        if(!$mediaId||!record_exists($pdo,'media',$mediaId))return false;
-    }
-    return true;
+    return array_values(array_filter($links,static fn($link)=>record_exists($pdo,'media',safe_int($link['media_id']??0))));
 }
 
 function table_columns(PDO $pdo,string $table): array
@@ -7783,10 +7785,10 @@ function restore_deleted_media(PDO $pdo,array $change,array $before): array
     $media=$before['media']??[];$mediaId=safe_int($media['id']??$change['entity_id']??0);
     if(!$mediaId)throw new RuntimeException('Média introuvable dans le snapshot.');
     if(record_exists($pdo,'media',$mediaId))throw new RuntimeException('Ce média existe déjà.');
-    if(!links_targets_exist($pdo,$before['media_links']??[]))throw new RuntimeException('Un rattachement du média n’existe plus.');
+    $links=links_with_target($pdo,$before['media_links']??[]);$skipped=count($before['media_links']??[])-count($links);
     insert_snapshot_row($pdo,'media',$media);
-    foreach(($before['media_links']??[]) as $row)insert_snapshot_row($pdo,'media_links',$row);
-    $skipped=restore_linked_rows($pdo,'label_links',$before['label_links']??[]);
+    foreach($links as $row)insert_snapshot_row($pdo,'media_links',$row);
+    $skipped+=restore_linked_rows($pdo,'label_links',$before['label_links']??[]);
     foreach(($before['media_versions']??[]) as $row)insert_snapshot_row($pdo,'media_versions',$row,true);
     restore_dependent_rows($pdo,$before['dependents']??[],$mediaId);
     foreach(($before['portrait_person_ids']??[]) as $personId){
@@ -7814,15 +7816,15 @@ function restore_deleted_source(PDO $pdo,array $change,array $before): array
 {
     $source=$before['source']??[];$sourceId=safe_int($source['id']??$change['entity_id']??0);
     if(!$sourceId)throw new RuntimeException('Source introuvable dans le snapshot.');
-    if(!links_targets_exist($pdo,$before['source_links']??[]))throw new RuntimeException('Un rattachement de la source n’existe plus.');
-    $skipped=0;
+    $links=links_with_target($pdo,$before['source_links']??[]);$skipped=count($before['source_links']??[])-count($links);
+    if(empty($before['source_deleted'])&&$skipped&&!$links)throw new RuntimeException('Un rattachement de la source n’existe plus.'); // une citation seule, sans ce qu'elle citait
     if(!empty($before['source_deleted'])){
         if(record_exists($pdo,'sources',$sourceId))throw new RuntimeException('Cette source existe déjà.');
         insert_snapshot_row($pdo,'sources',$source);
-        $skipped=restore_linked_rows($pdo,'label_links',$before['label_links']??[]);
+        $skipped+=restore_linked_rows($pdo,'label_links',$before['label_links']??[]);
         restore_dependent_rows($pdo,$before['dependents']??[],$sourceId);
     }elseif(!record_exists($pdo,'sources',$sourceId))throw new RuntimeException('La source liée à cette citation n’existe plus.');
-    foreach(($before['source_links']??[]) as $row)insert_snapshot_row($pdo,'source_links',$row);
+    foreach($links as $row)insert_snapshot_row($pdo,'source_links',$row);
     log_change($pdo,'source',$sourceId,'restore','Restauration de la source/citation supprimée « '.(((string)($pdo->query('SELECT title FROM sources WHERE id='.(int)$sourceId)->fetchColumn()))?:'sans titre').' »',null,['restored_from_change_id'=>(int)$change['id'],'source_id'=>$sourceId]);
     return ['entity_type'=>'source','entity_id'=>$sourceId,'skipped'=>$skipped];
 }
@@ -7854,11 +7856,12 @@ function restore_deleted_battue_item(PDO $pdo,array $change,array $before): arra
     if(!$battueId||!record_exists($pdo,'battues',$battueId))throw new RuntimeException('La battue liée à cette annotation n’existe plus.');
     if(!empty($item['alias_id'])&&!record_exists($pdo,'battue_commune_aliases',(int)$item['alias_id']))$item['alias_id']=null;
     insert_snapshot_row($pdo,'battue_search_items',$item);
-    foreach(($before['media_links']??[]) as $row)insert_snapshot_row($pdo,'media_links',$row);
+    $links=links_with_media($pdo,$before['media_links']??[]);
+    foreach($links as $row)insert_snapshot_row($pdo,'media_links',$row);
     restore_dependent_rows($pdo,$before['dependents']??[],$itemId);
     $pdo->prepare('UPDATE battues SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$battueId]);
     log_change($pdo,'battue_item',$itemId,'restore','Restauration d’une annotation de battue',null,['restored_from_change_id'=>(int)$change['id'],'item_id'=>$itemId]);
-    return ['entity_type'=>'battue_item','entity_id'=>$itemId,'battue_id'=>$battueId];
+    return ['entity_type'=>'battue_item','entity_id'=>$itemId,'battue_id'=>$battueId,'skipped'=>count($before['media_links']??[])-count($links)];
 }
 
 function restore_deleted_battue_alias(PDO $pdo,array $change,array $before): array
@@ -10080,7 +10083,7 @@ function battue_detail(PDO $pdo,int $id): never
         $row['status_counts']=[];
         $communes[$insee]=$row;
     }
-    uasort($communes,static fn($a,$b)=>((int)$a['level']<=>(int)$b['level']) ?: strcasecmp((string)$a['name'],(string)$b['name']));
+    uasort($communes,static fn($a,$b)=>((int)$a['level']<=>(int)$b['level']) ?: fold_cmp((string)$a['name'],(string)$b['name']));
 
     $aliases=$pdo->prepare('SELECT * FROM battue_commune_aliases WHERE battue_id=? ORDER BY name COLLATE NOCASE,id');
     $aliases->execute([$id]);

@@ -35,8 +35,10 @@
     Object.assign(ART, {defs: ART.defs || {}, ft: ART.ft || {}, views: ART.views || {}, pageSections: ART.pageSections || {}, models: ART.models || {}, after: ART.after || []});
     /** une sorte de fiche ; les champs reçoivent leurs valeurs par défaut */
     ART.define = def => {
-        const d = {icon: '✦', many: `${def.label}s`, fem: false, domain: 'autre', list: [], card: [], export: [], ...def};
-        d.groups = (d.groups || []).map(g => ({zone: 'main', icon: '', ...g, fields: (g.fields || []).map(f => ({type: 'text', ...f}))}));
+        // comme {...base, ...o}, mais un libellé « get label() » reste calculé à l’affichage (la langue peut changer sans recharger la page)
+        const garde = (base, o) => Object.defineProperties(base, Object.getOwnPropertyDescriptors(o));
+        const d = garde({icon: '✦', many: `${def.label}s`, fem: false, domain: 'autre', list: [], card: [], export: []}, def);
+        d.groups = (d.groups || []).map(g => { const n = garde({zone: 'main', icon: ''}, g); n.fields = (g.fields || []).map(f => garde({type: 'text'}, f)); return n; });
         // « 🔗 Lié à » partout, en bas de la colonne de droite (se cache dans le panneau comme le reste)
         if (!d.groups.some(g => g.key === '_linked') && d.linked !== false) d.groups.push({key: '_linked', label: 'Lié à', icon: '🔗', zone: 'right', fields: [{key: '_linked', label: 'Fiches et personnes liées', type: 'computed', view: 'linked', star: true}]});
         ART.defs[d.key] = d; return d;

@@ -68,7 +68,7 @@
 
     /* 🎞️ Présentation */
     const kn = () => { const k = ext.keynoteCurrent; return k && !k.closed && k.dlg?.isConnected ? k : null; };
-    tool({id: 'keynote', icon: '🎞️', dlg: '.kn-dlg', bar: '.kn-dlg .kn-top', inst: kn, name: k => T('la présentation « {n} »', {n: k.name || T('Présentation')}),
+    tool({id: 'keynote', icon: '🎞️', dlg: '.kn-dlg', bar: '.kn-dlg .kn-top', inst: kn, name: k => T('la présentation « {n} »', {n: k.name || T('Présentation', {ctx: 'forme'})}),
         explain: () => T('une diapositive par élément (un ensemble : un tableau), la source dans les notes'),
         receive: async (items, k) => {
             const KI = ext.keynoteInternals; if (!KI?.slidesFromText) throw new Error(T('La présentation n’est pas chargée.'));

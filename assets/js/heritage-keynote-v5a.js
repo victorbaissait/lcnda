@@ -245,7 +245,7 @@ draw();})();`;
     /** 📐 la planche de la table lumineuse dans l'atelier de mise en page : une image par diapositive, son titre en dessous */
     async function toLayoutBoard(ctl) {
         const K = ext.layoutKit, I = ext.keynoteInternals; if (!K?.openEditor || !I?.slideCanvas) return toast(i18n('L’atelier de mise en page n’est pas disponible ici.'), 'error');
-        const show = ctl.show, th = (K.THEMES || [])[0], doc = K.themeDoc(th, K.defaults?.().size), name = ctl.name || i18n('Présentation'); doc.title = name; const master = doc.pages?.[0]?.master || 'A'; doc.pages = [];
+        const show = ctl.show, th = (K.THEMES || [])[0], doc = K.themeDoc(th, K.defaults?.().size), name = ctl.name || i18n('Présentation', {ctx: 'forme'}); doc.title = name; const master = doc.pages?.[0]?.master || 'A'; doc.pages = [];
         const pg = {id: K.nid('p'), master, items: []}; doc.pages.push(pg); const b = K.box(doc, 0), cols = 3, gap = 4, list = show.slides.slice(0, 24);
         const w = (b.w - gap * (cols - 1)) / cols, ratio = num(show.h, 1080) / num(show.w, 1920), h = w * ratio;
         pg.items.push(K.textItem({x: b.x, y: b.y, w: b.w, h: 14, html: `<p data-ps="ps-chapter">${esc(name)}</p>`, name: i18n('Titre')}));
@@ -376,7 +376,7 @@ draw();})();`;
                     rec.ondataavailable = ev => { if (ev.data?.size) chunks.push(ev.data); };
                     rec.onstop = async () => { rb.textContent = i18n('🎙 Enregistrer ma voix'); rb.classList.remove('danger'); const sec = (Date.now() - t0) / 1000; const blob = new Blob(chunks, {type: rec.mimeType || 'audio/webm'}); if (!blob.size) return;
                         d.querySelector('[data-kn5-rt]').textContent = i18n('J’enregistre le son dans les médias…');
-                        try { const m = await uploadBlob(blob, 'voix-off.webm', i18n('Voix off — {name} — diapositive {n}', {name: ctl.name || i18n('Présentation'), n: ctl.cur + 1}));
+                        try { const m = await uploadBlob(blob, 'voix-off.webm', i18n('Voix off — {name} — diapositive {n}', {name: ctl.name || i18n('Présentation', {ctx: 'forme'}), n: ctl.cur + 1}));
                             change(ctl, i18n('Voix off enregistrée'), () => { V5(s).voice = {media_id: m.media_id, filename: m.filename, dur: Math.round(sec * 10) / 10}; if (sec + 1 > num(s.dur, 5)) s.dur = clamp(Math.ceil(sec + 1), 1, 600); });
                             d.querySelector('[data-kn5-rt]').textContent = ''; if (d.isConnected) paint(d); }
                         catch (er) { d.querySelector('[data-kn5-rt]').textContent = ''; toast(er.message, 'error'); } };
@@ -493,7 +493,7 @@ draw();})();`;
             if (voices && s.v5a?.voice?.filename && fileOk(s.v5a.voice.filename)) { try { const r = await fetch(mediaUrl(s.v5a.voice.filename)); const b = r.ok ? await r.blob() : null; if (b && voiceBytes + b.size <= VOICE_MAX && /^(audio|video)\//.test(b.type || 'audio/webm')) { voice = (await blobToData(b)).replace(/^data:video\//, 'data:audio/'); voiceBytes += b.size; bytes += voice.length; } /* un son .webm est servi en « video/webm » */ else voiceSkipped++; } catch (_) { voiceSkipped++; } }
             const q = s.v5a?.quiz; out.push({title: slideTitle(s, i), img, links, sub: s.v5a?.sub || '', notes: notes ? String(s.notes || '') : '', voice, quiz: q && q.q && Array.isArray(q.choices) && q.choices.length >= 2 ? {q: String(q.q), choices: q.choices.map(String), ans: clamp(num(q.ans), 0, q.choices.length - 1), why: String(q.why || '')} : null});
         }
-        const html = standaloneHtml({title: redactText(ctl.name || i18n('Présentation'), res), lang: document.documentElement.lang || 'fr', W, H, slides: out,
+        const html = standaloneHtml({title: redactText(ctl.name || i18n('Présentation', {ctx: 'forme'}), res), lang: document.documentElement.lang || 'fr', W, H, slides: out,
             labels: {prev: i18n('‹ Précédente'), next: i18n('Suivante ›'), back: i18n('↩ Retour'), subs: i18n('Sous-titres'), notes: i18n('Notes'), hint: i18n('← → : diapositives · C : sous-titres')}});
         if (html.length > HTML_MAX) throw new Error(i18n('La page dépasserait {n} Mo : moins de diapositives, ou une qualité plus basse.', {n: Math.round(HTML_MAX / 1048576)}));
         return {html, slides: out.length, masked, voiceSkipped, bytes: html.length};

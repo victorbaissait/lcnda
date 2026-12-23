@@ -100,3 +100,56 @@ jeu|Poser ¦ Κατέβασε ¦ Свали
 web|＋ Nouveau site ¦ ＋ Νέος ιστότοπος ¦ ＋ Нов сайт
 # arrivé : à destination, en avion ou en train (le mot seul : a fini la course)
 voyage|arrivé ¦ έφτασε ¦ пристигна
+# Classe : celle de l’école ; une catégorie (le mot seul : l’année de recrutement des soldats)
+ecole|Classe ¦ Τάξη ¦ Клас
+Classe : ¦ Τάξη: ¦ Клас:
+sorte|Classe ¦ Κατηγορία ¦ Клас
+# Capitale : la ville (le mot seul : la première lettre en majuscule)
+⭑ Capitale ¦ ⭑ Πρωτεύουσα ¦ ⭑ Столица
+# Carnet : le carnet d’adresses des soignants (le mot seul : les nouvelles de la famille dans un journal)
+🧑‍⚕️ Carnet ¦ 🧑‍⚕️ Ατζέντα ¦ 🧑‍⚕️ Тефтер с адреси
+# Couverture : celle d’un livre (le mot seul : celle d’un toit)
+Couverture… ¦ Εξώφυλλο… ¦ Корица…
+# Entrée, Sortie : les deux dates du ticket de caisse d’une vie (le mot seul « Entrée » : la touche du clavier)
+ticket|Entrée ¦ Είσοδος ¦ Вход
+ticket|Sortie ¦ Έξοδος ¦ Изход
+# Fin : un trait fin (le mot seul : la fin)
+trait|Fin ¦ Λεπτό ¦ Тънък
+# Garde : qui garde l’animal (le mot seul : tiens, dans un exercice)
+🐕 Garde ¦ 🐕 Φύλαξη ¦ 🐕 Гледане
+# Lancer : démarrer (le mot seul : lancer les dés)
+▶ Lancer ¦ ▶ Εκκίνηση ¦ ▶ Стартирай
+# mesure : prendre une mesure (le mot seul : la mesure en musique)
+projet|mesure ¦ μέτρηση ¦ измерване
+# pièces : celles d’une maison (le mot seul : celles d’un puzzle)
+maison|pièce ¦ δωμάτιο ¦ стая
+maison|pièces ¦ δωμάτια ¦ стаи
+# Portée : les petits d’une chienne (le mot seul : jusqu’où ça va)
+＋ Portée ¦ ＋ Γέννα ¦ ＋ Котило
+# Signe : la personne signe (le mot seul : le signe)
+perfo|Signe ¦ Υπογράφει ¦ Подписва
+# deniers : la couleur des cartes (le mot seul : la monnaie)
+carte|deniers ¦ νομίσματα ¦ монети
+# Le lien : l’adresse à envoyer (le mot seul : le lien de parenté)
+🔗 Le lien ¦ 🔗 Ο σύνδεσμος ¦ 🔗 Връзката
+# Le plan de métro des familles : lignes, noms de lignes, correspondances (les mots seuls : lignes d’un tableau, nom de famille, ressemblances)
+metro|Ligne ¦ Γραμμή ¦ Линия
+metro|Lignes ¦ Γραμμές ¦ Линии
+metro|Les lignes ¦ Οι γραμμές ¦ Линиите
+metro|Nom ¦ Όνομα ¦ Име
+metro|Correspondances ¦ Μετεπιβιβάσεις ¦ Прекачвания
+# Mélanger : les cartes, les pièces (le mot seul : mélanger des couleurs)
+mahjong|Mélanger ¦ Ανακάτεμα ¦ Разбъркай
+🔀 Mélanger ¦ 🔀 Ανακάτεμα ¦ 🔀 Разбъркай
+🔄 Mélanger ¦ 🔄 Ανακάτεμα ¦ 🔄 Разбъркай
+# Nouveau plan : le plan des lieux où vivent les animaux (le mot seul : le plan d’un texte)
+＋ Nouveau plan ¦ ＋ Νέο σχέδιο χώρου ¦ ＋ Нов план
+# Annuler : revenir en arrière (le mot seul : renoncer)
+cartons3|Annuler ¦ Αναίρεση ¦ Отмени
+# Page de garde : la première page (les mots seuls : la feuille collée sous la couverture)
+📕 Page de garde ¦ 📕 Σελίδα τίτλου ¦ 📕 Титулна страница
+📕 Page de garde… ¦ 📕 Σελίδα τίτλου… ¦ 📕 Титулна страница…
+# Ranger : mettre dans l’ordre (le mot seul : mettre à sa place)
+↕ Ranger ¦ ↕ Ταξινόμηση ¦ ↕ Подреди
+# Bataille : une vraie bataille (le mot seul : le jeu de cartes)
+histoire|Bataille ¦ Μάχη ¦ Битка

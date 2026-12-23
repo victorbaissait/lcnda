@@ -64,7 +64,7 @@
         if (mod === 'personnes' && st.currentPerson?.person?.id) { const p = st.currentPerson.person; ouNote('fiche', {id: Number(p.id), title: A().personName ? A().personName(p) : `${p.first_name || ''} ${p.last_name || ''}`.trim(), living: p.living_status === 'living' || Number(p.is_private) === 1}); }
         if (mod !== 'enquetes') return;
         const t = wsTitle();
-        if (Number(st.currentBoardId)) ouNote('tableau', {id: Number(st.currentBoardId), title: t || T('Tableau')});
+        if (Number(st.currentBoardId)) ouNote('tableau', {id: Number(st.currentBoardId), title: t || T('Tableau', {ctx: 'enquete'})});
         else if (Number(st.currentInvestigationId) && st.enquetesTab === 'enquetes') ouNote('enquete', {id: Number(st.currentInvestigationId), title: t || T('Enquête')});
         else if (st.enquetesTab === 'atelier' && Number(st.atelier?.project)) ouNote('atelier', {id: Number(st.atelier.project), title: t || T('Projet d’atelier')});
     }
@@ -86,7 +86,7 @@
     reg({id: 'oujenetais', icon: '⏮', label: 'Où j’en étais', tip: 'Où j’en étais : la dernière enquête, le dernier tableau, la dernière piste, fiche, projet d’atelier et transcription', group: 'Mon travail', pop: true,
         go: a => {
             const all = ouAll(), rows = OU_KINDS.filter(([k]) => all[k]?.title && (!readOnly() || k === 'fiche')).sort((x, y) => (all[y[0]].at || 0) - (all[x[0]].at || 0));
-            const p = pop(a, {title: `⏮ ${esc(T('Où j’en étais'))}`, body: rows.length ? `<ul class="lc-cr-list">${rows.map(([k, ic, l]) => `<li><button type="button" class="lc-cr-li" data-cs-ou="${k}"><span aria-hidden="true">${ic}</span> <b>${esc(all[k].title)}</b><small>${esc(T(l))} · ${esc(agoTxt(all[k].at || Date.now()))}</small></button></li>`).join('')}</ul>`
+            const p = pop(a, {title: `⏮ ${esc(T('Où j’en étais'))}`, body: rows.length ? `<ul class="lc-cr-list">${rows.map(([k, ic, l]) => `<li><button type="button" class="lc-cr-li" data-cs-ou="${k}"><span aria-hidden="true">${ic}</span> <b>${esc(all[k].title)}</b><small>${esc(T(l, k === 'tableau' ? {ctx: 'enquete'} : undefined))} · ${esc(agoTxt(all[k].at || Date.now()))}</small></button></li>`).join('')}</ul>`
                 : empty(T('Rien pour l’instant : ouvre une fiche, une enquête ou un tableau, il apparaîtra ici.')),
                 foot: rows.length ? foot(T('↻ Reprendre le plus récent'), 'data-cs-ou-last') : ''});
             p.el.addEventListener('click', e => {

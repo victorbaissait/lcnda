@@ -629,7 +629,7 @@
             titleIf(s, 'n2cmhist', 'Répartition des cM partagés'); return i18n('{n} correspondances prises dans l’onglet ADN.', {n: s.rows.length}); }, dnaInit);
     // ⚖️ Succession : un dossier de l'onglet Successions, calculé par l'app
     const succHtml = (title, extra = '') => box(title, 'Un dossier de l’onglet ⚖️ Successions : les héritiers et leurs parts, comme l’app les calcule (indicatif, à vérifier par un notaire).',
-        `<label>${esc(i18n('Dossier'))}<select data-dn2="case"><option value="">${esc(i18n('Chargement…'))}</option></select></label>${extra}`);
+        `<label>${esc(i18n('Dossier', {ctx: 'affaire'}))}<select data-dn2="case"><option value="">${esc(i18n('Chargement…'))}</option></select></label>${extra}`);
     const succInit = pane => { const s = pane.querySelector('[data-dn2="case"]'); if (!s) return;
         if (kiosk()) { s.innerHTML = `<option value="">${esc(i18n('Mode consultation : les dossiers ne se montrent pas'))}</option>`; return; }
         A().api('successoral', {op: 'list'}).then(d => { const l = d.items || []; s.innerHTML = l.length ? l.map(c => `<option value="${Number(c.id) || 0}">${esc([c.number, c.deceased || c.title].filter(Boolean).join(' — '))}</option>`).join('') : `<option value="">${esc(i18n('Aucun dossier de succession'))}</option>`; }).catch(() => { s.innerHTML = '<option value="">—</option>'; }); };

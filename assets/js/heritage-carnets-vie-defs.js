@@ -94,7 +94,7 @@
             views: ['records'], links: [['🏅 Les profils sportifs des ancêtres', 'list:profiles_list']]},
         scolaire: {icon: '🎓', title: 'Le parcours scolaire des enfants', group: 'famille', conf: true, help: 'Bulletins, diplômes, écoles, enseignants, photos de classe, année par année, pour chaque enfant. Le bloc « Diplômes » existe pour les ancêtres : on le prolonge. Confidentiel.',
             pro: 'le dossier est prêt pour l’adulte plus tard', con: 'confidentiel : jamais montré aux invités',
-            types: [{k: 'annee', icon: '🏫', label: 'Année scolaire', fields: [T1('Année', '2025-2026'), F('child', 'persons', 'Enfant'), F('child_text', 'text', 'Prénom (sans fiche)', {adv: true}), F('school', 'text', 'École'), F('grade', 'text', 'Classe'), F('teacher', 'text', 'Enseignant'), NOTE], ents: ['bulletin', 'diplome', 'souvenir']}],
+            types: [{k: 'annee', icon: '🏫', label: 'Année scolaire', fields: [T1('Année', '2025-2026'), F('child', 'persons', 'Enfant'), F('child_text', 'text', 'Prénom (sans fiche)', {adv: true}), F('school', 'text', 'École'), {k: 'grade', t: 'text', get l() { return window.LCNDA_I18N ? window.LCNDA_I18N.t('Classe', {ctx: 'ecole'}) : 'Classe'; }}, F('teacher', 'text', 'Enseignant'), NOTE], ents: ['bulletin', 'diplome', 'souvenir']}],
             ents: {bulletin: {label: 'Bulletin', icon: '📄', fields: [T1('Période', '1er trimestre'), F('text', 'long', 'Appréciation')]}, diplome: {label: 'Diplôme', icon: '🎓', fields: [T1('Diplôme'), F('mention', 'text', 'Mention')]}, souvenir: PHOTO_E},
             views: ['annees'], links: []},
         /* ═════════ 🌿 Passions et nature ═════════ */

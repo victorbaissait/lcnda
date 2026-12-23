@@ -187,6 +187,13 @@ function qp_media(PDO $pdo, array $ids): array
     return $out;
 }
 
+/** 🔐 Une photo qui ne sort jamais (vis_item_blocked, lib/visibilite.php) : le fichier envoyé dit qu'elle n'a pas pu être jointe, sans son titre ni sa date */
+function qp_media_sent(PDO $pdo, array $m): array
+{
+    require_once __DIR__ . '/visibilite.php';
+    return vis_item_blocked($pdo, 'media', (int) $m['id']) ? ['title' => '', 'filename' => '', 'thumbnail' => '', 'date_text' => ''] + $m : $m;
+}
+
 /** Le prénom à qui l'on dit « Bonjour » : celui du contact, ou le premier mot du nom libre. */
 function qp_greeting_name(array $row, ?array $contact): string
 {
@@ -467,6 +474,7 @@ function qp_html(PDO $pdo, array $row, string $mode = 'file', array $answers = [
         $n = $i + 1;
         $img = '';
         if ($qq['media']) {
+            $qq['media'] = qp_media_sent($pdo, $qq['media']);
             $data = $photos[$qq['media']['id']] ??= qp_photo_data($qq['media']);
             if ($data) { $img = '<figure class="qp-ph"><img src="' . qp_h($data) . '" alt="' . qp_h($qq['media']['title'] ?: 'Photo') . '">' . ($qq['media']['title'] !== '' && !preg_match('/\.(jpe?g|png|gif|webp|heic|tiff?)$/i', $qq['media']['title']) ? '<figcaption>' . qp_h($qq['media']['title']) . '</figcaption>' : '') . '</figure>'; }
             else { $img = '<p class="qp-noph">(La photo « ' . qp_h($qq['media']['title'] ?: 'photo') . ' » n’a pas pu être jointe : demande-la-moi.)</p>'; }

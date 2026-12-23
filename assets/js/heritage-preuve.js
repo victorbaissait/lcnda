@@ -541,7 +541,7 @@
                 return {thumb: avatarOf(x.parent), name: `${nm(x.parent)}${x.parent.years ? ` (${x.parent.years})` : ''}`, open: `data-pv-link-open="${x.child_id}:${x.parent_id}"`, openLabel: 'Pourquoi ?', attrs: `data-pv-frow="${x.child_id}:${x.parent_id}"`,
                     lines: cards ? [l1, x.why] : [{html: `${solBadge(x.level)} ${esc(l1)}`}, x.why],
                     badges: cards ? [{text: `Sosa ${x.sosa}`, kind: 'sosa'}, {text: SOL[x.level][0], kind: SOL[x.level][1]}] : [],
-                    actions: `<button type="button" class="button small secondary" data-pv-frag-case="${x.child_id}:${x.parent_id}">🔬 Dossier</button>${ext.ouChercher ? `<button type="button" class="button small secondary" data-pv-ouc="${x.child_id}">🌍 Où chercher ?</button>` : ''}`};
+                    actions: `<button type="button" class="button small secondary" data-pv-frag-case="${x.child_id}:${x.parent_id}">🔬 ${esc(i18n('Dossier', {ctx: 'affaire'}))}</button>${ext.ouChercher ? `<button type="button" class="button small secondary" data-pv-ouc="${x.child_id}">🌍 Où chercher ?</button>` : ''}`};
             })) : A().emptyState({icon: '🔍', text: 'Aucun lien ne correspond', hint: 'Retire un filtre ou change la recherche.'});
             more.innerHTML = '';
             if (l.length > shown && UI().moreButton) more.appendChild(UI().moreButton({remaining: l.length - shown, step: 40, onClick: () => { shown += 40; paint(); }}));

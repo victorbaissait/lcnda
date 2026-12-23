@@ -457,7 +457,7 @@
         const sc = arr(tags[33550]), tp = arr(tags[33922]);
         if (sc.length < 2 || tp.length < 6) throw new Error(T('TIFF sans géoréférence (pas un GeoTIFF) : utilise une grille ASCII (.asc) ou un GeoTIFF.'));
         const gk = arr(tags[34735]), key = id => { for (let k = 4; k + 3 < gk.length; k += 4) if (gk[k] === id && gk[k + 1] === 0) return gk[k + 3]; return 0; }, epsg = key(3072) || key(2048);
-        const x0 = tp[3] - tp[0] * sc[0], y1 = tp[4] + tp[1] * sc[1];
+        const half = key(1025) === 2 ? .5 : 0, x0 = tp[3] - (tp[0] + half) * sc[0], y1 = tp[4] + (tp[1] + half) * sc[1]; // « point » : le repère est au centre de la case (comme readGeoTIFFInfo)
         const crs = epsg === 2154 ? 'l93' : epsg === 4326 || epsg === 4258 || epsg === 4171 ? 'wgs84' : epsg === 3857 || epsg === 900913 ? 'webmerc' : guessCrs(x0, y1);
         return {w, h, x0, y1, cx: sc[0], cy: sc[1], nodata: nodataTag, z, crs, epsg};
     }

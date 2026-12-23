@@ -37,8 +37,8 @@
     function isoOf(v) {
         if (v === null || v === undefined || v === '') return '';
         const s = String(v).trim();
-        let m = /^(-?\d{1,4})-(\d\d)-(\d\d)/.exec(s); if (m) return `${String(Number(m[1])).padStart(4, '0')}-${m[2] === '00' ? '07' : m[2]}-${m[3] === '00' ? '01' : m[3]}`;
-        m = /\b(\d{1,2})[/.](\d{1,2})[/.](\d{3,4})\b/.exec(s); if (m) return `${m[3].padStart(4, '0')}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+        let m = /^(-?\d{1,4})-(\d\d)-(\d\d)(?!\d)/.exec(s); if (m) return `${String(Number(m[1])).padStart(4, '0')}-${m[2] === '00' ? '07' : m[2]}-${m[3] === '00' ? '01' : m[3]}`;
+        m = /\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{3,4})\b/.exec(s); if (m) return `${m[3].padStart(4, '0')}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
         const MO = [['jan', 1], ['fev', 2], ['feb', 2], ['mar', 3], ['avr', 4], ['apr', 4], ['mai', 5], ['may', 5], ['juin', 6], ['jun', 6], ['juil', 7], ['jul', 7], ['aou', 8], ['aug', 8], ['sep', 9], ['oct', 10], ['nov', 11], ['dec', 12]];
         const f = fold(s); m = /\b(\d{1,2})(?:er)? ([a-z]+) (\d{3,4})\b/.exec(f);
         if (m) { const mo = MO.find(x => m[2].startsWith(x[0])); if (mo) return `${m[3].padStart(4, '0')}-${String(mo[1]).padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
@@ -215,8 +215,11 @@
         const s = isoOf(start), d = isoOf(iso); if (!s || !d || d < s) return null;
         let n = Number(d.slice(0, 4)) - Number(s.slice(0, 4)); if (d.slice(5) >= s.slice(5)) n += 1; return Math.max(1, n);
     }
+    /** Wikidata ne donne que l'année de certains changements (« 1830-01-01 ») et compte la première Restauration dans l'Empire : les jours exacts */
+    const REGIME_DAYS = {Q71084: [['1804-05-18', '1814-04-06'], ['1815-03-20', '1815-07-08']], Q207162: [['1814-04-06', '1815-03-20'], ['1815-07-08', '1830-08-09']],
+        Q58202: [['1830-08-09', '1848-02-24']], Q69808: [['1940-07-10', '1944-08-29']], Q69829: [['1946-10-27', '1958-10-04']]};
     /** le régime politique de la France à une date (pack.regimes_fr) */
-    const regimeAt = (pack, iso) => (pack?.regimes_fr || []).filter(r => inSpan(isoOf(iso), r.s, r.e)).sort((a, b) => String(b.s).localeCompare(String(a.s)))[0] || null;
+    const regimeAt = (pack, iso) => (pack?.regimes_fr || []).flatMap(r => (REGIME_DAYS[r.q] || [[r.s, r.e]]).map(([s, e]) => ({...r, s, e}))).filter(r => inSpan(isoOf(iso), r.s, r.e)).sort((a, b) => String(b.s).localeCompare(String(a.s)))[0] || null;
     /** qui gouvernait tel pays à telle date :
      *  - France : chef de l'État de dp-pouvoir (france) + régime ;
      *  - autres pays : chefs d'État de dp-pouvoir (world, code ISO numérique) puis souverains des États anciens de dop-regnes dont la capitale

@@ -224,11 +224,11 @@
     /** ▶ Rejouer : les points apparaissent dans l'ordre (curseur du temps, vitesse) */
     function replayBar(host, t0, t1, onTime) {
         if (!(t1 > t0)) { host.innerHTML = ''; return null; }
-        host.innerHTML = `<div class="sv-replay"><button type="button" class="button small" data-play>▶ Rejouer</button><small class="muted">${esc(dateFr(tIso(t0)))}</small><input type="range" min="${t0}" max="${t1}" step="60" value="${t1}" aria-label="Le temps" data-ui-off><small class="muted">${esc(dateFr(tIso(t1)))}</small><b data-at>${esc(dateFr(tIso(t1)))}</b>
+        host.innerHTML = `<div class="sv-replay"><button type="button" class="button small" data-play>▶ ${esc(i18n('Rejouer', {ctx: 'forme'}))}</button><small class="muted">${esc(dateFr(tIso(t0)))}</small><input type="range" min="${t0}" max="${t1}" step="60" value="${t1}" aria-label="Le temps" data-ui-off><small class="muted">${esc(dateFr(tIso(t1)))}</small><b data-at>${esc(dateFr(tIso(t1)))}</b>
             <select data-speed aria-label="Vitesse"><option value="3600">1 heure par seconde</option><option value="86400" selected>1 jour par seconde</option><option value="604800">1 semaine par seconde</option><option value="2592000">1 mois par seconde</option></select></div>`;
         const r = host.querySelector('input'), b = host.querySelector('[data-play]'), at = host.querySelector('[data-at]'); let timer = null;
         const set = v => { r.value = v; const d = new Date(v * 1000); at.textContent = `${dateFr(tIso(v))}${t1 - t0 < 3 * 86400 ? `, ${timeFr(tTime(v))}` : ''}`; onTime(v >= t1 ? null : Number(v)); void d; };
-        const stop = () => { clearInterval(timer); timer = null; b.textContent = '▶ Rejouer'; };
+        const stop = () => { clearInterval(timer); timer = null; b.textContent = `▶ ${i18n('Rejouer', {ctx: 'forme'})}`; };
         r.addEventListener('input', () => { stop(); set(Number(r.value)); });
         b.addEventListener('click', () => {
             if (timer) return stop();

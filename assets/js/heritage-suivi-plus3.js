@@ -386,7 +386,7 @@
             ${S.symptoms.filter(r => r.kind === 'litter' && r.data.type === 'accident').length ? `<li>${esc(T('{n} accident(s) de propreté', {n: S.symptoms.filter(r => r.kind === 'litter' && r.data.type === 'accident').length}))}</li>` : ''}
             ${S.courses.map(cr => `<li>💊 ${esc(cr.name || T('Traitement'))} ${esc(T('depuis le {d}', {d: dFr(cr.iso, false)}))}</li>`).join('')}
             ${vac.map(v => `<li>💉 ${esc(T('À faire : {v} ({d})', {v: v.vaccine, d: dFr(toIso(v.next), false)}))}</li>`).join('')}${S.allergies ? `<li>⚠️ ${esc(T('Allergies : {x}', {x: S.allergies}))}</li>` : ''}</ul>
-            <h2>${esc(T('Mes questions'))}</h2>${(x.questions || []).length ? (x.questions || []).map(q => `<p><b>${esc(q.q)}</b></p><div class="ans">${esc(q.a || '')}</div>`).join('') : `<p class="muted">${esc(T('Aucune question écrite.'))}</p>`}
+            <h2>${esc(T('Mes questions'))}</h2>${(x.questions || []).length ? (x.questions || []).map(q => `<p><b>${esc(q.q)}</b></p><div class="ans">${esc(q.a || '')}</div>`).join('') : `<p>${esc(T('Aucune question écrite.'))}</p>`}
             <h2>${esc(T('Notes'))}</h2><div class="ans"></div><div class="ans"></div>`;
         printDoc(T('Visite de {n}', {n: S.title}), body);
     }
@@ -544,7 +544,7 @@
                 const md = K.pupKitModel(S, v), row = (k, x) => (x ? `<tr><th>${esc(k)}</th><td>${esc(x)}</td></tr>` : '');
                 printDoc(T('Dossier de {n}', {n: md.name || T('Petit')}), `<h1>🐶 ${esc(md.name || T('Petit'))}</h1><p class="muted">${esc([md.species && (ext.speciesLabel?.(md.species) || md.species), md.breed, md.sex === 'M' ? '♂' : md.sex === 'F' ? '♀' : '', md.color, md.birth && T('né(e) le {d}', {d: md.birth})].filter(Boolean).join(' · '))}</p>
                     <h2>${esc(T('Identification'))}</h2><table>${row(T('Puce'), md.ident.microchip)}${row(T('Tatouage'), md.ident.tattoo)}${row(T('Passeport'), md.ident.passport)}${row(T('Livre des origines'), md.ident.registry)}</table>${!md.ident.microchip && !md.ident.tattoo ? `<p class="muted">${esc(T('À compléter : l’identification.'))}</p>` : ''}
-                    <h2>${esc(T('Vaccins et soins'))}</h2>${md.vaccines.length ? `<ul>${md.vaccines.map(x => `<li>${esc(x.date)} : ${esc(x.what)}${x.next ? ` · ${esc(T('rappel le {d}', {d: x.next}))}` : ''}</li>`).join('')}</ul>` : `<p class="muted">${esc(T('Aucun vaccin noté.'))}</p>`}${md.weight ? `<p>${esc(T('Dernier poids : {w} le {d}', {w: kgText(md.weight.g), d: md.weight.date}))}</p>` : ''}${md.weaned ? `<p>${esc(T('Sevré le {d}', {d: md.weaned}))}</p>` : ''}
+                    <h2>${esc(T('Vaccins et soins'))}</h2>${md.vaccines.length ? `<ul>${md.vaccines.map(x => `<li>${esc(x.date)} : ${esc(x.what)}${x.next ? ` · ${esc(T('rappel le {d}', {d: x.next}))}` : ''}</li>`).join('')}</ul>` : `<p>${esc(T('Aucun vaccin noté.'))}</p>`}${md.weight ? `<p>${esc(T('Dernier poids : {w} le {d}', {w: kgText(md.weight.g), d: md.weight.date}))}</p>` : ''}${md.weaned ? `<p>${esc(T('Sevré le {d}', {d: md.weaned}))}</p>` : ''}
                     <h2>${esc(T('Alimentation'))}</h2><p>${esc(md.food).replace(/\n/g, '<br>')}</p><h2>${esc(T('Conseils'))}</h2><p>${esc(md.advice).replace(/\n/g, '<br>')}</p>${md.next ? `<h2>${esc(T('À faire ensuite'))}</h2><p>${esc(md.next).replace(/\n/g, '<br>')}</p>` : ''}
                     <h2>${esc(T('Pedigree'))}</h2><table>${row(T('Mère'), [md.mother, md.motherReg].filter(Boolean).join(' · '))}${row(T('Père'), md.sire)}${row(T('Affixe'), md.affix)}</table>`);
             }});
@@ -647,7 +647,7 @@
         });
         if (isOn('pupkit') && !RO()) document.querySelectorAll('[data-ss-pup]:not([data-sa3-kit])').forEach(b => {
             b.dataset.sa3Kit = '1'; const care = Number(b.dataset.ssPup) || 0, kid = Number(b.dataset.ssKid) || 0; if (!care && !kid) return;
-            b.insertAdjacentHTML('afterend', `<button type="button" class="button small secondary sa3-kit-btn" data-sa3-pupkit="${Number(b.dataset.ssPet) || 0}" data-care="${care}" data-kid="${kid}" title="${esc(T('🐶 Dossier du petit à remettre'))}">🐶 ${esc(T('Dossier'))}</button>`);
+            b.insertAdjacentHTML('afterend', `<button type="button" class="button small secondary sa3-kit-btn" data-sa3-pupkit="${Number(b.dataset.ssPet) || 0}" data-care="${care}" data-kid="${kid}" title="${esc(T('🐶 Dossier du petit à remettre'))}">🐶 ${esc(T('Dossier', {ctx: 'animal'}))}</button>`);
         });
     }
     /** la bande du poids visé sur la courbe « 📈 Poids et croissance » (app.js, paGrowthSvg : W 640, H 220, haut 12, bas 30) */

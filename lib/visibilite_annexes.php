@@ -134,6 +134,26 @@ function vis_annex_plan(PDO $pdo): array
     return $plan;
 }
 
+/** 🔐 ✉️ Les images de vis_never_media() : ni dans media, ni dans media_links (les autres tables : vis_annex_shadow, juste après) */
+function vis_never_shadow(PDO $pdo): bool
+{
+    static $done = [];
+    $k = spl_object_id($pdo);
+    if (isset($done[$k])) { return $done[$k]; }
+    try {
+        $ids = array_keys(vis_never_media($pdo));
+        if (!$ids || !vis_table_exists($pdo, 'media')) { return $done[$k] = true; }
+        foreach (array_chunk($ids, 400) as $c) { vis_hid_fill($pdo, 'never', 'SELECT column1 AS id FROM (VALUES (' . implode('),(', $c) . '))'); }
+        vis_hid_fill($pdo, 'media', 'SELECT id FROM temp.vis_hid_never');
+        $temp = vis_temp_objects($pdo);
+        foreach (['media' => 'id', 'media_links' => 'media_id'] as $t => $c) { if (vis_table_exists($pdo, $t)) { vis_put_view($pdo, $temp, $t, "$c NOT IN (SELECT id FROM temp.vis_hid_never)"); } }
+        return $done[$k] = true;
+    } catch (Throwable $e) {
+        error_log('LCNDA : photos d’un dossier 🔐 ou d’une lettre scellée non retirées : ' . $e->getMessage());
+        return $done[$k] = false;
+    }
+}
+
 /** Les n° cachés de chaque sorte pour cette requête : les sortes où il y en a. À appeler quand les vues des tables de base sont posées. */
 function vis_annex_hidden(PDO $pdo): array
 {

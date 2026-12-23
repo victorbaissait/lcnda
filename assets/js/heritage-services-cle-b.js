@@ -38,7 +38,7 @@
         if (!dg) return;
         const out = dg.querySelector('[data-svk-gout]');
         const find = async () => { out.innerHTML = `<li>${esc(T('Recherche…'))}</li>`;
-            try { results = (await post('geonames', {q: dg.querySelector('[data-svk-gq]').value})).results || []; out.innerHTML = results.length ? results.map(g => geoRow(g, !!placeId)).join('') : `<li>${esc(T('Rien trouvé.'))}</li>`; }
+            try { results = (await post('geonames', {q: dg.querySelector('[data-svk-gq]').value})).results || []; out.innerHTML = results.length ? results.map(g => geoRow(g, !!placeId)).join('') : `<li>${window.LCNDA_APP.empty(T('Rien trouvé.'))}</li>`; }
             catch (e) { out.innerHTML = `<li class="svk-err">⛔ ${esc(e.message)}</li>`; } };
         dg.addEventListener('click', async e => {
             if (e.target.closest('[data-svk-gfind]')) return find();
@@ -67,7 +67,7 @@
     /* ═════════ 📷 Mapillary ═════════ */
     const photosHtml = list => list.length ? `<div class="svk-photos">${list.map(p => `<figure class="svk-photo">${p.thumb ? `<img src="${esc(p.thumb)}" alt="${esc(T('Photo de la rue ({d})', {d: p.date}))}" loading="lazy">` : ''}
         <figcaption><small>${esc(p.date)}${p.user ? ' · @' + esc(p.user) : ''}</small><small>${S().link(p.url, T('Voir sur Mapillary'))} · ${S().link(p.source.licence_url, p.source.licence)}</small></figcaption></figure>`).join('')}</div>`
-        : `<p class="muted">${esc(T('Aucune photo de la rue ici : quelqu’un doit y être passé avec Mapillary.'))}</p>`;
+        : `${window.LCNDA_APP.empty(T('Aucune photo de la rue ici : quelqu’un doit y être passé avec Mapillary.'))}`;
     const mapBox = (lat, lon) => `<div class="svk-mly" data-svk-mly="${Number(lat)},${Number(lon)}"><p class="muted"><small>${esc(T('Seule la position ({p}) part chez Mapillary.', {p: `${Number(lat).toFixed(4)}, ${Number(lon).toFixed(4)}`}))}</small></p>
         <button type="button" class="button small" data-svk-mlygo>📷 ${esc(T('Voir les photos de la rue'))}</button><div data-svk-mlyout aria-live="polite"></div></div>`;
     async function mapillaryRun(box) {
@@ -91,7 +91,7 @@
             hostEl.querySelector('[data-svk-gmono]').addEventListener('click', async () => {
                 const out = hostEl.querySelector('[data-svk-gmout]'); out.innerHTML = `<li>${esc(T('Recherche…'))}</li>`;
                 try { const r = await post('geonames', hasPos ? {lat: Number(place.latitude), lon: Number(place.longitude)} : {q: [place.name, place.country].filter(Boolean).join(' ')});
-                    out.innerHTML = (r.results || []).slice(0, hasPos ? 1 : 3).map(g => geoRow(g, false)).join('') || `<li>${esc(T('Rien trouvé.'))}</li>`; }
+                    out.innerHTML = (r.results || []).slice(0, hasPos ? 1 : 3).map(g => geoRow(g, false)).join('') || `<li>${window.LCNDA_APP.empty(T('Rien trouvé.'))}</li>`; }
                 catch (e) { out.innerHTML = `<li class="svk-err">⛔ ${esc(e.message)}</li>`; }
             });
             ctx.source?.('GeoNames (CC BY 4.0)');

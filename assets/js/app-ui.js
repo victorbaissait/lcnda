@@ -616,7 +616,7 @@
     const MIN_YEAR = 1; // la base range l'année des dates de l'an 1 à 2099 (api.php, event_year_and_converted)
     const NOW_Y = new Date().getFullYear();
     function oneDate(s) {
-        s = s.trim().replace(/^le\s+/, ''); let m;
+        s = s.trim().replace(/^le\s+/, '').replace(/^(1er|\d{1,2})(?:e|eme)?\s+jours?\s+complementaires?(?=\s)/, '$1 sansculottide'); let m; // « 2e jour complémentaire an II »
         const day = (d, mo, y) => {
             if (mo < 1 || mo > 12) return {error: `mois impossible : ${mo}`};
             if (d < 1 || d > dim(mo, y)) return {error: `date impossible : ${d} ${MONTHS[mo - 1]}${d <= 31 ? '' : ''}${mo === 2 && d === 29 ? ` ${y} (année non bissextile)` : ''}`};
@@ -632,9 +632,10 @@
             // jours complémentaires (sans-culottides) : 5, ou 6 les années sextiles (III, VII, XI)
             if (mi === 12 && d === 6 && ![3, 7, 11].includes(y)) return {error: `date impossible : 6e jour complémentaire de l’an ${toRoman(y)} (seules les années III, VII et XI en ont un 6e)`};
             if (d < 1 || d > (mi === 12 ? 6 : 30)) return {error: `date impossible : ${d} ${REP[mi]}`};
-            const app = A(); let g = '';
-            if (app.republicanToJdn && app.jdnToGregorian) { const gd = app.jdnToGregorian(app.republicanToJdn(y, mi + 1, d)); g = ` (${gd.day === 1 ? '1er' : gd.day} ${MONTHS[gd.month - 1]} ${gd.year})`; }
-            return {label: `${d === 1 ? '1er' : d} ${(app.republicanMonths?.[mi] || REP[mi]).toLowerCase()} an ${toRoman(y)}`, extra: g, y: 1792 + y, k: (1792 + y) * 10000 + mi * 100 + d};
+            const app = A(); let g = '', at = {y: 1792 + y, k: (1792 + y) * 10000 + mi * 100 + d};
+            // l'année et la clé de tri sont grégoriennes : 15 brumaire an II = 5 novembre 1793 (l'an II commence en septembre 1793)
+            if (app.republicanToJdn && app.jdnToGregorian) { const gd = app.jdnToGregorian(app.republicanToJdn(y, mi + 1, d)); g = ` (${gd.day === 1 ? '1er' : gd.day} ${MONTHS[gd.month - 1]} ${gd.year})`; at = {y: gd.year, k: gd.year * 10000 + gd.month * 100 + gd.day}; }
+            return {label: `${d === 1 ? '1er' : d} ${(app.republicanMonths?.[mi] || REP[mi]).toLowerCase()} an ${toRoman(y)}`, extra: g, ...at};
         }
         if ((m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{3,4})$/))) return day(+m[1], +m[2], +m[3]);
         if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) return day(+m[3], +m[2], +m[1]);
