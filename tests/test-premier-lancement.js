@@ -299,6 +299,7 @@ async function server(dir) {
         assert.deepEqual(own.map(x => x.target).sort(), ['tool:cartelibre', 'tool:dessin', 'tool:tableaux']);
     });
     await t('un modèle prêt → l’éditeur ; 🖌 Carte à dessiner (onglet à soi) ouvre l’outil', async () => {
+        await p5.waitForSelector('[data-vg="later"]', {timeout: 10000}).catch(() => {}); await p5.evaluate(() => document.querySelector('[data-vg="later"]')?.click()); // « Une petite visite ? » est par-dessus : plus tard
         await p5.click('[data-dgo-cmodel]:first-child');
         await p5.waitForFunction(() => /^#diagrammes\/(0|\d+)$/.test(location.hash) || document.querySelector('[data-dgo-page="edit"]'), null, {timeout: 8000});
         await p5.evaluate(() => document.querySelector('.main-nav .nav-item[data-board="ct_uscarte"]').click());
